@@ -276,8 +276,8 @@ they stay: a pack carries no code.
   are memory-mapped from the file. When a pack changes, `PackStore.state` bumps a generation and the
   service makes the keyboard and engine anew.
 - **Tests.** JVM tests use `TestShelves` (a shelf of tiny test-key packs, `PackStore.useShelf`;
-  `KeyboardHarness` installs both), and engine-data tests read the build's generated directories as
-  before. Devices: the debug build's `PackImportProvider` (shell or root only) takes `content write` +
+  `KeyboardHarness` installs both; the text pack has the build's pinyin and tables linked in, which the Rust engine
+  `EngineBridge` makes maps), and engine-data tests read the build's generated directories as before. Devices: the debug build's `PackImportProvider` (shell or root only) takes `content write` +
   `content call import`, as `uat/tools/uat.py packs` and CI's emulator job do; a release UAT imports
   through the picker.
 

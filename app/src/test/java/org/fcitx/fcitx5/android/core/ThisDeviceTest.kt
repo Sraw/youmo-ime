@@ -82,6 +82,8 @@ class ThisDeviceTest {
     @Test
     fun theKernelNamedIsTheJvmsWithoutTheLibrary() {
         ThisDevice.profiles = Recorded().profiles
+        // an earlier test's engine of this JVM would be named
+        RustEngineSetup.countPanicsAfresh()
         assertEquals("JVM", ThisDevice.kernelName)
     }
 

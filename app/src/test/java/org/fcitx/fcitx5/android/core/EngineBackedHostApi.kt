@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.core
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.runtime.Engines
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.reading.CardReading
@@ -14,7 +14,7 @@ import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 
 /** [HostApi] whose lexicon and learning calls go to a real [engines]; the rest is [fake]'s. [im] is the input method a learning op acts in. */
 class EngineBackedHostApi(
-    val engines: Engines,
+    val engines: EngineDoors,
     val fake: FakeHostApi = FakeHostApi(),
     var im: String = InputMethodCatalog.PINYIN,
 ) : HostApi by fake {

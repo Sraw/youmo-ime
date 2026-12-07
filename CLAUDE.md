@@ -27,7 +27,9 @@ any change to behaviour or settings.
 - `lib/engine-rs` — the engine's port to Rust, for other platforms (specs/rust-engine.md): a Cargo
   workspace outside Gradle, part by part, held to the Kotlin engine's answers bit for bit. Every build runs the
   Rust engine and only it (`RustEngineSetup`); Kotlin's (ime-core `engine/`) stays only in tests: the parity oracle
-  (goldens, uatRust, hostCoreOnRust) and the engine of the app's Robolectric tests (`KotlinBridgeEngines`). A library
+  (goldens, uatRust, hostCoreOnRust). The engines the app's JVM tests make (`EngineBridge` through `RustEngineSetup`,
+  `tinyEngineSide`, `TestRustDoors`) are Rust's, the host's build of the library, JNA's doors alone under Robolectric;
+  most keyboard tests (`KeyboardHarness` on `FakeHostApi`) have none. A library
   that does not load leaves the keyboard unable to type Chinese, said above it; a change to decoding re-records the golden files (`-Pparity.record=true`).
 - Pattern to follow (see `PendingInputPolicy`, `LayoutSwitchPolicy`, `BackspaceSwipeBehavior`):
   pure class, preferences passed in as arguments, no `AppPrefs`, no `Context`.
@@ -70,7 +72,8 @@ any change to behaviour or settings.
 | Pinyin glide typing measured the same way, a dictionary word at a time (`--word nihao`: one clean path's readings; 双拼, the nine keys, a table's codes instead) | `ime-eval pinyin-glide <pinyin.data> lib/ime-eval/data/pinyin-chat.tsv [--shuangpin Ziranma \| --keys nine [--fuzzy off\|all] \| --table <wbx.data>] [--misses <out.tsv>]` |
 | Voice post-processing measured on recorded stretches (voice-eval's `seg_app.py <set>`, `ENDPOINTS=1` for the app's endpoint segments: the recognizer and rerank, each segment's n-best and time; no recognizer runs here): CER, written CER, marks P/R/F1, ends | `ime-eval voice-post <seg-<set>.jsonl>... [--source app\|top\|tagged] [--tagger <polish-tagger.json>] [--guard on\|off] [--fun-marks strip\|keep] [--misses <out.tsv>] [--texts <out.tsv>] [--writing units[,<rules.txt>]\|<rules.txt>] [--words <lib/ime-eval/data/voice-words/words-*.tsv> --data app/build/generated/engine-assets [--bonus <added>,<learned>] [--picked <out dir>]]` (the user's words: lib/ime-eval/data/voice-words/README.md) |
 
-Unit tests need no NDK or CMake (the repo has no submodules); they need cargo for the Rust binding, the APK also cargo-ndk. Instrumented tests (`HostTest`, `SoftKeyboardTest`)
+Unit tests need no NDK or CMake (the repo has no submodules); they need cargo for the Rust binding (the app's JVM tests
+and `:lib:engine-binding`'s build it for this machine, `cargoHostFfi`), the APK also cargo-ndk. Instrumented tests (`HostTest`, `SoftKeyboardTest`)
 need an APK build and an emulator; CI runs them weekly / on PRs labelled `emulator`.
 
 ## Conventions

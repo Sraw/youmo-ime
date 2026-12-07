@@ -17,10 +17,11 @@ import org.fcitx.fcitx5.android.data.pinyin.MergedDictionary
 import org.fcitx.fcitx5.android.data.pinyin.customphrase.PinyinCustomPhrase
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.replaceDirectory
+import org.fcitx.fcitx5.android.debug.TestRustDoors
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
 import org.fcitx.fcitx5.android.engine.handwriting.HandwritingSession
-import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.learn.LearnLog
 import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
@@ -30,9 +31,11 @@ import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.rs.Opened
+import org.fcitx.fcitx5.android.engine.rs.RustEngines
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
@@ -65,7 +68,6 @@ import org.robolectric.annotation.Config
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
-import java.nio.ByteBuffer
 import java.nio.file.Files
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -243,11 +245,13 @@ class EngineBridgeTest {
         val latched = ArrayList<String>()
         val unloadable = EngineBridge.Unloadable { im, _ -> latched += im }
         // the first event, as the addon sends it on activate
-        fun Engines.reset(im: String) = unloadable.call(im) { onEvent(im, EngineEvent.RESET, 0) }
-        Engines({ throw FileNotFoundException(it) }, null).use { engines ->
-            assertThrows(FileNotFoundException::class.java) { engines.reset(InputMethodCatalog.PINYIN) }
+        fun EngineDoors.reset(im: String) = unloadable.call(im) { onEvent(im, EngineEvent.RESET, 0) }
+        fun rust(open: (String) -> Opened) = RustEngines(RustEngines.Parts(open = open, background = false))
+        rust { Opened.Missing("no $it") }.use { engines ->
+            assertThrows(IOException::class.java) { engines.reset(InputMethodCatalog.PINYIN) }
         }
-        Engines({ ByteBuffer.allocate(0) }, null).use { engines ->
+        val empty = folder.newFile()
+        rust { TestRustDoors.region(empty) }.use { engines ->
             assertThrows(DataFormatException::class.java) { engines.reset(InputMethodCatalog.SHUANGPIN) }
         }
         assertEquals(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN), latched)

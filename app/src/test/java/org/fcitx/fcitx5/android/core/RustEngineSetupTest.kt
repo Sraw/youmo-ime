@@ -40,8 +40,6 @@ class RustEngineSetupTest {
     @Before
     fun packs() {
         TestShelves.use()
-        // the JNI door's natives bind in one class loader a JVM: JNA alone here, as TestRustDoors
-        RustEngineSetup.newEngine = { RustEngines(it.withoutJni()) }
     }
 
     @After
@@ -52,13 +50,6 @@ class RustEngineSetupTest {
         EngineBridge.engineMaker = maker
         TestShelves.use()
     }
-
-    private fun RustEngines.Parts.withoutJni() = RustEngines.Parts(
-        open = open, userDir = userDir, onError = onError, additions = additions, emojiShows = emojiShows, textShows = textShows,
-        simplifier = simplifier, installFile = installFile, appVersion = appVersion, legacyFiles = legacyFiles, clock = clock,
-        background = false, addresses = addresses, putAddresses = putAddresses, unkept = unkept, kernel = kernel,
-        kernelTested = kernelTested, between = between, log = log, packUnavailable = packUnavailable, panicked = panicked, jni = false,
-    )
 
     // a fresh install: Rust's all the same, its data-free doors answering as the host calls them where nothing catches
     @Test

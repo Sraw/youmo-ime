@@ -5,21 +5,21 @@
 package org.fcitx.fcitx5.android.core
 
 import kotlinx.coroutines.test.runTest
+import org.fcitx.fcitx5.android.debug.TestRustDoors
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
-import org.fcitx.fcitx5.android.engine.runtime.Engines
-import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.platform.Blobs
+import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
+import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.FileNotFoundException
 import java.nio.ByteBuffer
-import java.util.concurrent.Executor
 
 class EngineBackedHostApiTest {
 
@@ -32,10 +32,8 @@ class EngineBackedHostApiTest {
         .build()
         .toByteArray()
 
-    private fun engines() = Engines(
-        blobs = { path -> if (path == InputMethodCatalog.PINYIN_DATA) ByteBuffer.wrap(pinyin) else throw FileNotFoundException(path) },
-        userDir = null,
-        warmUps = Executor(Runnable::run),
+    private fun engines() = TestRustDoors()(
+        Blobs { path -> if (path == InputMethodCatalog.PINYIN_DATA) ByteBuffer.wrap(pinyin) else throw FileNotFoundException(path) },
     )
 
     @Test

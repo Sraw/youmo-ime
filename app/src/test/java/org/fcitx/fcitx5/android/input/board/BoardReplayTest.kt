@@ -277,7 +277,7 @@ class BoardReplayTest(private val name: String) {
 
         /**
          * The device's edits (and ends) that differ here, each with what is written here instead: the engine here
-         * lacks the text pack's data, not the keys decided otherwise (their actions match). Every other edit of these
+         * lacks the text pack's sentence models, not the keys decided otherwise (their actions match). Every other edit of these
          * recordings is held to the device's like any other's.
          */
         private val OTHER_WORDS = mapOf(
@@ -286,8 +286,6 @@ class BoardReplayTest(private val name: String) {
             "cursor-moves" to listOf("""edit commit "世界" 1""" to """edit commit "时节" 1""", """end text="你好世界" sel=4,4""" to """end text="你好时节" sel=4,4"""),
             // the sentence model again
             "swipes" to listOf("""edit commit "为" 1""" to """edit commit "位" 1""", """end text="1为" sel=2,2""" to """end text="1位" sel=2,2"""),
-            // the glide's data is in the text pack: no words here, only the space after
-            "glide" to listOf("""edit commit "鸟世界" 1""" to """edit commit " " 1""", """end text="鸟世界" sel=3,3""" to """end text=" " sel=1,1"""),
         )
 
         // what the test tasks build (compileEngineData, compileEngineTables), without the text pack's data: `packs`
