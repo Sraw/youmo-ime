@@ -5,8 +5,7 @@
 
 package org.fcitx.fcitx5.android.input.keyboard
 
-import android.os.Handler
-import android.os.Looper
+import android.os.SystemClock
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -21,6 +20,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.input.BoardLog
+import org.fcitx.fcitx5.android.input.MainWake
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.broadcast.PreeditEmptyStateComponent
 import org.fcitx.fcitx5.android.input.dependency.TypedComponent
@@ -146,7 +146,7 @@ class CommonKeyActionListener :
         if (untaken == null && reversed && !swipeSelection.lining) select(CursorRange(swipeSelection.headAt, swipeSelection.anchorAt))
     }
 
-    private val linesTimeout by lazy { Handler(Looper.getMainLooper()) }
+    private val linesWake = MainWake({ swipeSelection.linesWakeAt }, ::linesTick)
 
     // each unpredicted report is a line landing; none a while on (an editor ignoring shift+arrow), the
     // waiting steps go on, a later report still where the free end is
@@ -158,26 +158,27 @@ class CommonKeyActionListener :
             }
             if (!swipeSelection.awaitingLines) linesDone()
         }
-        linesTimeout.removeCallbacksAndMessages(null)
-        linesTimeout.postDelayed({
-            if (inSwipeSelectField()) swipeSelection.linesUnreported()?.let(::select)
-            if (!swipeSelection.awaitingLines) linesDone()
-        }, LINES_WAIT_MS)
+        swipeSelection.linesWait(SystemClock.uptimeMillis(), touchEnded = false)
+        linesWake.rewake()
     }
 
     // waited a while more, then a report is the editor's own, not a line to set in order
     private fun linesAfterTouch() {
-        linesTimeout.removeCallbacksAndMessages(null)
-        linesTimeout.postDelayed({
-            if (inSwipeSelectField()) swipeSelection.linesUnreported()?.let(::select)
-            swipeSelection.linesForgotten()
-            linesDone()
-        }, LINES_WAIT_MS)
+        swipeSelection.linesWait(SystemClock.uptimeMillis(), touchEnded = true)
+        linesWake.rewake()
+    }
+
+    private fun linesTick(now: Long) {
+        val touchEnded = swipeSelection.linesTimedOut(now) ?: return
+        if (inSwipeSelectField()) swipeSelection.linesUnreported()?.let(::select)
+        if (touchEnded) swipeSelection.linesForgotten()
+        if (touchEnded || !swipeSelection.awaitingLines) linesDone()
     }
 
     private fun linesDone() {
         service.unpredictedSelection = null
-        linesTimeout.removeCallbacksAndMessages(null)
+        swipeSelection.linesWaitDone()
+        linesWake.rewake()
     }
 
     // below Android 12 the field's read has only the tracked place, true once all predicted is reported.
@@ -426,6 +427,3 @@ private fun takenAsIs(key: String, address: Boolean, reads: (Int) -> Boolean): S
 
 // at most, for the editor's report of what was committed first
 private const val SETTLE_MS = 200L
-
-// at most, for the editor to report the free end: one that ignores the lines never does
-private const val LINES_WAIT_MS = 300L

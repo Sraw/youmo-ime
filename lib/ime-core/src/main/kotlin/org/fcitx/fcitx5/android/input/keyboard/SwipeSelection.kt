@@ -219,6 +219,29 @@ class SwipeSelection {
         linesLate = 0
     }
 
+    /** Uptime ms the platform is to call [linesTimedOut] at; [NEVER] for none. */
+    var linesWakeAt = NEVER
+        private set
+
+    private var linesTouchEnded = false
+
+    /** Lines out, or the touch over and late ones taken: given up [LINES_WAIT_MS] after [nowMs] with no report. */
+    fun linesWait(nowMs: Long, touchEnded: Boolean) {
+        linesWakeAt = nowMs + LINES_WAIT_MS
+        linesTouchEnded = touchEnded
+    }
+
+    fun linesWaitDone() {
+        linesWakeAt = NEVER
+    }
+
+    /** Null before [linesWakeAt]; at it, whether the touch had ended, when late reports are forgotten too and the wait is over. */
+    fun linesTimedOut(nowMs: Long): Boolean? {
+        if (nowMs < linesWakeAt) return null
+        linesWakeAt = NEVER
+        return linesTouchEnded
+    }
+
     private fun afterLines(): CursorRange? {
         val n = liningSteps
         liningSteps = 0
@@ -299,6 +322,11 @@ class SwipeSelection {
     }
 
     companion object {
+        const val NEVER = Long.MAX_VALUE
+
+        // at most, for the editor to report the free end: one that ignores the lines never does
+        const val LINES_WAIT_MS = 300L
+
         const val READ = 500
     }
 }

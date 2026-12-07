@@ -610,7 +610,8 @@ internal class ScrollColumns(
         // the menu stays after the finger lifts, picked by a tap: its moves and lift until then do nothing
         private var menuShown = false
         private val slop = ViewConfiguration.get(context).scaledTouchSlop
-        private val longPress = Runnable { showMenu() }
+        private val hold = KeyHoldClock()
+        private val longPress = Runnable { if (hold.tick(SystemClock.uptimeMillis()) and KeyHoldClock.LONG_PRESS != 0) showMenu() }
         private var gone = false
 
         /** Another finger landed on the column. */
@@ -634,15 +635,25 @@ internal class ScrollColumns(
                     scrolled = v.scrollX + v.scrollY
                     item = column.view.itemAt(x - v.left, y - v.top)
                     pressed = column.items.getOrNull(item)
-                    if (menuFor(column, item) != null) keyboard.postDelayed(longPress, AppPrefs.getInstance().keyboard.longPressDelay.getValue().toLong())
+                    if (menuFor(column, item) != null) {
+                        val delay = AppPrefs.getInstance().keyboard.longPressDelay.getValue().toLong()
+                        val now = SystemClock.uptimeMillis()
+                        hold.down(now, delay, longPress = true, repeat = false)
+                        keyboard.postDelayed(longPress, hold.wakeAt - now)
+                    }
                 }
-                MotionEvent.ACTION_UP -> keyboard.removeCallbacks(longPress)
+                MotionEvent.ACTION_UP -> unhold()
             }
             forward(event.eventTime, action, x - v.left, y - v.top)
             // held still: a drag stopped would pick the item it started on
             if (action == MotionEvent.ACTION_MOVE && (beyondSlop(x, y) || v.scrollX + v.scrollY != scrolled)) {
-                keyboard.removeCallbacks(longPress)
+                unhold()
             }
+        }
+
+        private fun unhold() {
+            hold.cancelLongPress()
+            keyboard.removeCallbacks(longPress)
         }
 
         private fun beyondSlop(x: Float, y: Float) = abs(x - downX) > slop || abs(y - downY) > slop
@@ -667,7 +678,7 @@ internal class ScrollColumns(
         }
 
         override fun cancel() {
-            keyboard.removeCallbacks(longPress)
+            unhold()
             if (!menuShown) forward(SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, 0f, 0f)
         }
     }

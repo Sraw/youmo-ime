@@ -17,6 +17,11 @@ open class KeyDef(
     /** The cursor sideways, the shortcuts up and down, each locked to its axis. */
     open val swipesBothWays: Boolean get() = false
 
+    /** What its swipes read of it; one, so a touch's reach knows its key. */
+    val swipeKey: SwipeKey by lazy(LazyThreadSafetyMode.NONE) {
+        SwipeKey(shortcut, behaviors.any { it is Behavior.Swipe }, swipesBothWays)
+    }
+
     sealed class Behavior {
         class Press(
             val action: KeyAction

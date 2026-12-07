@@ -12,32 +12,9 @@ import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.CoroutineScope
+import org.fcitx.fcitx5.android.input.keyboard.KeyGesture.Event
 
 open class CustomGestureView(ctx: Context) : FrameLayout(ctx), KeyGesture.Key {
-
-    enum class GestureType { Down, Move, Up }
-
-    data class Event(
-        val type: GestureType,
-        val consumed: Boolean,
-        val x: Float,
-        val y: Float,
-        val countX: Int,
-        val countY: Int,
-        val totalX: Int,
-        val totalY: Int,
-        /** an Up for a touch the system took away (ACTION_CANCEL): end what it shows, type nothing */
-        val cancelled: Boolean = false,
-        /** reached a step at some point this touch, though [totalY] may be back at 0 */
-        val swipedY: Boolean = false,
-        /** finger up negative */
-        val countCrossY: Int = 0,
-        /** [KeyGestureRecognizer.tapGone]: the lift types nothing */
-        val tapGone: Boolean = false,
-        /** An Up's: no other finger down on the key, whose pressed look and bubble stay for it */
-        val lastFinger: Boolean = true,
-    )
 
     fun interface OnGestureListener {
         fun onGesture(view: View, event: Event): Boolean
@@ -47,11 +24,9 @@ open class CustomGestureView(ctx: Context) : FrameLayout(ctx), KeyGesture.Key {
         }
     }
 
-    override val timers: CoroutineScope by lazy {
-        findViewTreeLifecycleOwner()?.lifecycleScope!!
-    }
+    private val timer = KeyWakeTimer({ this }, { findViewTreeLifecycleOwner()!!.lifecycleScope }) { keyGesture.wake(it) }
 
-    val keyGesture = KeyGesture(this, ViewConfiguration.get(ctx).scaledTouchSlop.toFloat())
+    val keyGesture: KeyGesture = KeyGesture(this, timer, ViewConfiguration.get(ctx).scaledTouchSlop.toFloat())
 
     val touchPointer get() = keyGesture.touchPointer
 
@@ -108,7 +83,6 @@ open class CustomGestureView(ctx: Context) : FrameLayout(ctx), KeyGesture.Key {
     }
 
     final override fun hotspot(x: Float, y: Float) = drawableHotspotChanged(x, y)
-    final override val feedback: View get() = this
     final override fun click() = performClick()
     final override fun longClick() = performLongClick()
     final override fun doubleTap() {

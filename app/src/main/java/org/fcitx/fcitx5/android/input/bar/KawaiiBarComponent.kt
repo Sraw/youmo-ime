@@ -77,6 +77,7 @@ import org.fcitx.fcitx5.android.input.keyboard.HandwritingMode
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
+import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneTrace
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
@@ -254,7 +255,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     }
 
     private val swipeDownExpandCallback = CustomGestureView.OnGestureListener { _, e ->
-        if (e.type == CustomGestureView.GestureType.Up && !e.cancelled && e.totalY > 0) {
+        if (e.type == KeyGesture.GestureType.Up && !e.cancelled && e.totalY > 0) {
             service.requestHideSelf(0)
             true
         } else false
@@ -275,14 +276,14 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             var angle = atan2(-centerX, centerY) * (180f / PI.toFloat())
 
             when (e.type) {
-                CustomGestureView.GestureType.Move -> {
+                KeyGesture.GestureType.Move -> {
                     angle = if (angle in -45f..45f) {
                         angle.coerceIn(-10f, 10f)
                     } else abs(angle).coerceIn(90f - 10f, 90f + 10f) * dir
                     // a theme's icon is no arrow to turn
                     if (!v.themed) v.iconRotation = angle
                 }
-                CustomGestureView.GestureType.Up -> {
+                KeyGesture.GestureType.Up -> {
                     val handled = !e.cancelled && when (angle) {
                         in -45f..45f if distance > v.swipeThresholdY -> {
                             service.requestHideSelf(0)
@@ -303,7 +304,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         }
 
         val swipedDown = abs(e.totalY) > abs(e.totalX) && e.totalY > 0
-        if (e.type == CustomGestureView.GestureType.Up && !e.cancelled && swipedDown) {
+        if (e.type == KeyGesture.GestureType.Up && !e.cancelled && swipedDown) {
             service.requestHideSelf(0)
             true
         } else false

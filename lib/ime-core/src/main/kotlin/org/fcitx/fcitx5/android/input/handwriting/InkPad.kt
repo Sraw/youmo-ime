@@ -77,6 +77,27 @@ class InkPad {
         return true
     }
 
+    /** Uptime ms the platform is to [tick] at; [NEVER] for none. */
+    var wakeAt = NEVER
+        private set
+
+    /** [finish] tried [finishMillis] after [nowMs], the platform's now rather than the stroke's time, as a timer started then. */
+    fun finishLater(nowMs: Long) {
+        wakeAt = nowMs + finishMillis
+    }
+
+    fun finishOff() {
+        wakeAt = NEVER
+    }
+
+    /** At [wakeAt], [finish]: the strokes that piece ended with, null where none ended. */
+    fun tick(nowMs: Long): List<FloatArray>? {
+        if (nowMs < wakeAt) return null
+        wakeAt = NEVER
+        val strokes = done.toList()
+        return if (finish(nowMs)) strokes else null
+    }
+
     /** The pad hidden: wiped, the next stroke another's. */
     fun next() {
         done.clear()
@@ -119,6 +140,8 @@ class InkPad {
     }
 
     companion object {
+        const val NEVER = Long.MAX_VALUE
+
         /** Unless set: [finishMillis]. */
         const val FINISH_MILLIS = 700L
 

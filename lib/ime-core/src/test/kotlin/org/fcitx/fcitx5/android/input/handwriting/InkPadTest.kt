@@ -156,4 +156,36 @@ class InkPadTest {
         assertTrue(pad.strokes.isEmpty())
         assertTrue(pad.piece > before)
     }
+
+    @Test
+    fun `the finish is tried its pause after it was asked, the stroke's own time judging`() {
+        val pad = InkPad().apply { finishMillis = 500 }
+        assertNull(pad.tick(10_000))
+        val stroke = pad.stroke(1_000, 0f, 0f, 10f, 0f)
+        // asked a little after the lift, as the platform runs it
+        pad.finishLater(1_020)
+        assertEquals(1_520L, pad.wakeAt)
+        assertNull(pad.tick(1_519))
+        assertEquals(1, pad.finished.size)
+        val ended = pad.tick(1_520)
+        assertArrayEquals(stroke.strokes[0], ended!![0], 0f)
+        assertTrue(pad.finished.isEmpty())
+        assertEquals(InkPad.NEVER, pad.wakeAt)
+    }
+
+    @Test
+    fun `a wait called off or come too soon after an undo ends nothing`() {
+        val pad = InkPad().apply { finishMillis = 500 }
+        pad.stroke(0, 0f, 0f, 10f, 0f)
+        pad.finishLater(0)
+        pad.finishOff()
+        assertEquals(InkPad.NEVER, pad.wakeAt)
+        pad.stroke(100, 0f, 5f, 10f, 5f)
+        pad.finishLater(100)
+        // the pause counts from the undo, the wait from before it
+        pad.undo(400)
+        assertNull(pad.tick(600))
+        assertEquals(1, pad.finished.size)
+        assertEquals(InkPad.NEVER, pad.wakeAt)
+    }
 }

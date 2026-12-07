@@ -30,7 +30,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyAppearance
-import org.fcitx.fcitx5.android.input.keyboard.CustomGestureView.GestureType
+import org.fcitx.fcitx5.android.input.keyboard.KeyGesture.GestureType
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard
@@ -308,12 +308,18 @@ abstract class BaseKeyboard(
         spaceKeys.forEach { it.keyGesture.longPressFeedbackEnabled = takes }
     }
 
-    sealed interface SwipeChoice {
-        data object BuiltIn : SwipeChoice
+    sealed interface SwipeChoice : SwipeFirst {
+        data object BuiltIn : SwipeChoice {
+            override val kind get() = SwipeFirst.Kind.BuiltIn
+        }
 
-        data object None : SwipeChoice
+        data object None : SwipeChoice {
+            override val kind get() = SwipeFirst.Kind.None
+        }
 
-        data class Output(val action: KeyAction, val shown: String, val fresh: (() -> KeyAction)? = null) : SwipeChoice
+        data class Output(val action: KeyAction, val shown: String, val fresh: (() -> KeyAction)? = null) : SwipeChoice {
+            override val kind get() = SwipeFirst.Kind.Output
+        }
 
         fun typed(builtIn: KeyAction): Pair<KeyAction, KeyActionListener.Source>? = when (this) {
             BuiltIn -> builtIn to KeyActionListener.Source.Keyboard
@@ -321,7 +327,7 @@ abstract class BaseKeyboard(
             is Output -> (fresh?.invoke() ?: action) to KeyActionListener.Source.Popup
         }
 
-        fun preview(alternative: String): String = when (this) {
+        override fun preview(alternative: String): String = when (this) {
             BuiltIn -> alternative
             None -> ""
             is Output -> shown
