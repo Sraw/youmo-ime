@@ -496,6 +496,27 @@ pub fn sync_directory(dir: &Path) -> bool {
     File::open(dir).and_then(|d| d.sync_all()).is_ok()
 }
 
+/// The first `g<ms>-<n>` from [n] not in [dir]: the replaced generations stay till [Shelf::sweep], and a rename
+/// onto one of them fails; the ports' clock can stand still and the wall clock ticks in microseconds here.
+pub(crate) fn fresh_generation(dir: &Path, ms: i64, mut n: u128) -> PathBuf {
+    loop {
+        let g = dir.join(format!("g{ms}-{n}"));
+        if !g.exists() {
+            return g;
+        }
+        n += 1;
+    }
+}
+
+#[cfg(test)]
+type RenameHook = Option<Box<dyn Fn(&Path)>>;
+
+#[cfg(test)]
+thread_local! {
+    /// A test's hook: what takes an import's generation name between its choice and the rename.
+    pub(crate) static BEFORE_RENAME: std::cell::RefCell<RenameHook> = const { std::cell::RefCell::new(None) };
+}
+
 fn nanos() -> u128 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0)
 }
@@ -719,9 +740,12 @@ impl Shelf {
             write_synced(&staging.join(manifest::NAME), &bytes).map_err(io)?;
             write_synced(&staging.join(manifest::SIGNATURE), &signature).map_err(io)?;
             let ms = self.ports.now_ms();
-            let generation = dir.join(format!("g{ms}-{}", nanos() % 1_000_000));
-            unused = Some(generation.clone());
+            let generation = fresh_generation(&dir, ms, nanos() % 1_000_000);
+            #[cfg(test)]
+            BEFORE_RENAME.with_borrow(|hook| hook.as_ref().map(|h| h(&generation)));
             fs::rename(&staging, &generation).map_err(io)?;
+            // only now ours: a failed rename leaves whatever took the name, maybe the pack in use
+            unused = Some(generation.clone());
             // or a power cut could leave `current` naming a generation whose rename was lost
             sync_directory(&dir);
             let pointer = dir.join(format!("{CURRENT}.tmp"));

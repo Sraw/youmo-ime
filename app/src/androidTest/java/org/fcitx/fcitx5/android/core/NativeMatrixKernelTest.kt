@@ -54,7 +54,7 @@ class NativeMatrixKernelTest {
     // the kernel is the process's: a failed test must not leave the next on a forced one, nor on another than ThisDevice chose
     @After
     fun reset() {
-        val profile = ThisDevice.profile
+        val profile = ThisDevice.profile!!
         NativeMatrixKernel.useKernel(ThisDevice.kind(profile.kernel), profile.trial == SdotTrial.PASSED)
     }
 

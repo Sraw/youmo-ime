@@ -9,6 +9,7 @@ mod background;
 mod bound;
 mod convert;
 mod error;
+mod guide_door;
 mod host;
 mod jni_door;
 mod listener;
@@ -16,6 +17,7 @@ mod mapped;
 mod owner;
 mod pack_door;
 mod scene;
+mod settings_door;
 mod text;
 
 #[cfg(test)]

@@ -1624,9 +1624,13 @@ the default), the engine's matrix kernel and the pinning read, and the settings 
   The kernel is SDOT where HWCAP says dotprod, MLAL on other arm64, the portable one elsewhere; a dotprod
   known by MIDR alone (pytorch/cpuinfo's list) runs MLAL until tried. The big cores are those above the midpoint of
   `cpu_capacity`, else of the top frequency; none where all are alike.
-- `DeviceProfiles` decides once per key (`Build.FINGERPRINT`, version code, commit) and keeps it in
+- `youmo-settings` decides (engine-binding's `RustDeviceProfiles`; ime-core's `DeviceProfiles` is its oracle in tests) in
+  two steps on Android: Kotlin reads the store and hands it and the CPU facts to `device_profile_open`, writes what it says
+  and the trial's mark, runs the trial, and writes back what `RsDeviceTrial.tried` returns (`load`, which takes no
+  callback, is for the other Rust callers); a trial's crash safety rests on Kotlin writing the mark synchronously first. It
+  decides once per key (`Build.FINGERPRINT`, version code, commit) and keeps it in
   device-protected preferences (`device_profile`, `PrefsProfileStore`, so before the first unlock too); `MainActivity`
-  starts it on a thread of its own (`ThisDevice.warm`; none once decided, as a rotation calls it again), so a page finds it decided or waits for the rest. A trial
+  starts it on a thread of its own (`ThisDevice.warm`; none once decided, as a rotation calls it again), so a page finds it decided or waits for the rest. Without the engine's library nothing is decided: the level row's 本机 says 引擎加载失败, the about page's processor row that the engine failed to load. A trial
   that died is recorded by `Build.FINGERPRINT` (`sdot_died`), so an app update does not retry it; a system update
   does. The SDOT trial for a MIDR-only dotprod writes `sdot_trial`
   (`commit()`) before running `CpuNative.sdotSelfTest` pinned to each core in turn, the thread put back on every
@@ -1664,8 +1668,12 @@ the default), the engine's matrix kernel and the pinning read, and the settings 
 
 ## The guide and the version intros (`ui/setup/`, `ui/guide/`, ime-core `guide/`)
 
-What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本换过来」. What is decided lives in ime-core `guide/`
-(`GuideState`, `GuidePolicy`, `GuideFeature`, `ImPicks`, `GuidePackPage`); the app reads prefs and the engine, passes values in, and shows what comes back.
+What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本换过来」. What is decided is `youmo-settings`' guide and
+`youmo-pack`'s `guide_page`, through engine-binding's `RustGuide`/`RustGuideOpening` (ime-core `guide/`'s `GuideState`,
+`GuidePolicy`, `GuideOpening`, `GuidePackPage` are their oracle in tests); who a feature is for (`GuideFeature.availableTo`)
+and the input method page's picks (`ImPicks`) are still ime-core's. The app reads prefs and the engine, passes values in, and
+shows what comes back. Without the engine's library there is no guide: nothing is judged (judged at a start that has it) and
+the launcher opens the settings' home, which says the engine failed.
 
 - **New install or upgrade** is judged once, in `FcitxApplication.judgeGuide` after the retired prefs are dropped, and only
   while `intro_seen` is absent: data from before (`first_run` stored false, `files/engine`, a pack in the device-protected `files/packs`)
@@ -1678,8 +1686,8 @@ What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本
   「需要导入文字包」: the guide's pack page even after a back this process), `KEYBOARD_ROUTE` (a page opened from the keyboard,
   or a dictionary to import's question: nothing pops; a file not opened is the launcher's). It is decided at an opening and at
   a return after the user left the app (`onUserLeaveHint` not from a page `MainActivity` opened, followed by a stop; a rotation
-  keeps what was due), never back from a picker, a permission's dialog or the system's settings opened from a page (ime-core
-  `GuideOpening` holds when, told the activity's lifecycle). The intros wait for the engine's read of the input methods in use without a
+  keeps what was due), never back from a picker, a permission's dialog or the system's settings opened from a page (`RustGuideOpening`,
+  `youmo-settings`' `RsGuideOpening`, holds when, told the activity's lifecycle; ime-core's `GuideOpening` is its oracle in tests). The intros wait for the engine's read of the input methods in use without a
   limit while the home page stays resumed; a page opened, a pause or a leave meanwhile drops it (not seen) until the next return.
   `Timber.i` lines `guide: …` say which: the read dropped and why, the decision, and a none for a skip this process. A back on the first page sets `SetupActivity.skipped` for the process: no
   guide and no intro again in it (an intro left on its system steps is not seen), the next process decides again.
@@ -1692,7 +1700,8 @@ What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本
   not list (a downgrade, a newer backup) counts as all seen. A test build that showed 0.7.0's intros keeps the release from showing them again.
 - **One look for every page**: left-aligned, 24 dp in, every heading the same row (`guide_heading.xml`: the app's icon at
   36 dp beside the title), the welcome and the system steps from the top, a feature page's under its picture. The text-pack page says the pack in use once: its status line, the import
-  results without the one that only repeats it, and the 「不导入的话…」 note only while the pack is not usable (ime-core `GuidePackPage`).
+  results without the one that only repeats it, and the 「不导入的话…」 note only while the pack is not usable (`youmo-pack`'s `guide_pack_warns`/`guide_pack_restates` through `RustGuide`; ime-core's
+  `GuidePackPage` is their oracle in tests).
   Each listed input method has its own line (`ImPicksFragment.DESCRIPTIONS`).
 - **The input method page** reads the engine each time it is entered (a restore or the system's settings may have changed
   the list); picks not touched follow, touched ones are kept in the `SavedStateHandle`. 下一步 writes only what changed
@@ -1714,7 +1723,12 @@ Two stores, deliberately:
    (`switch`, `int`, `enumList`, `twinInt`, `levels`). A page is a `ManagedPreferenceFragment` over
    a category, or some sections of it (`createUi(group, section)`: of `Keyboard`, 按键 draws three, 语音输入 two,
    声音与振动 one; each page's `build` draws only those, as search reads it, the rows a page adds in its fragment).
-   These are what the keyboard reads.
+   These are what the keyboard reads. When a row is greyed out (`enableUiOn`) or an input method page's row or section
+   is shown (`shown`, `Unless`), the shared schema says (`SettingConditions` over ime-core's `SettingsSchema`, the
+   resource `/settings/schema.json` that `lib/engine-rs/settings` exports, the platform's facts passed in); every key's
+   type, default and range in `AppPrefs`, `ThemePrefs` and `EngineOptions` is held to the schema by `SettingsSchemaTest`
+   and `EngineOptionsSchemaTest`, so a new or changed setting goes into the Rust table first (`SETTINGS_RECORD=1
+   cargo test -p youmo-settings` writes the export anew).
 2. **fcitx config** of the input methods: `conf/androidengine.conf`, its options in ime-core's
    `EngineOptions` (the former addon's table), read by the engine (`EngineSettings`). The pages for the app's own input
    methods are built by `InputMethodSettings` from a list of `Item`s (`Toggle`, `Choice`, `Flags`,
@@ -1805,19 +1819,20 @@ Rules for settings, all decided:
   a route opened by a uri or the user's data is its parent page's), `pref:<key>`,
   `value:<key>=<value>` for a list's choice, `cmd:<KeyCommand.key>` (the five strokes one,
   `cmd:stroke`), `view:<page>/<name>`; an input method's page adds `@<uniqueName>` to its settings' and choices'. Results
-  are kept once by id. A choice is in the index if its label is worth one (ime-core
-  `SettingsSearch.isWorthAValue`: not one Han character, two Latin letters or a number) and found only
+  are kept once by id. A choice is in the index if its label is worth one (`RustSettingsSearch.isWorthAValue`: not one Han character, two Latin letters or a number) and found only
   when a word of the query is in its own name; it opens its setting's row. A command opens 按键字符和快捷键
   and says how to set it in a Snackbar. Pages carry the home page's line under them as their summary;
   界面语言 pops back to the home page already under the search. Other names a user may type are
   `SearchKeywords` (id → `R.array.kw_*`, in `res/values*/search_keywords.xml`, three languages); a
-  parent's or group's name is no other name. Ranking (ime-core `SettingsSearch`, NFKC and
+  parent's or group's name is no other name. Ranking (`youmo-settings`' search through engine-binding's
+  `RustSettingsSearch`, held to ime-core's `SettingsSearch` by the parity files; NFKC and
   `lowercase(Locale.ROOT)` on both sides): the title is the query; it starts with it, or another name
   is it; the title has every word; other names have every word; the rest (summary, path); among equals
   the shorter title, then the index's order, entries of one title and tier kept together where the first of them
   stands, a page first among them (搜「语音」: 语音输入 the page ahead of the 语音输入 value and command, 语音写法 not moved); a `demoted` entry a tier lower. `SearchHighlight` keeps
   the id whole in its three slots; a preference page reads `pref:` ids, leaves `view:` ones to the page drawn
-  by hand around it (外观's tabs: a built-in theme's card is on the first), and lets any other go.
+  by hand around it (外观's tabs: a built-in theme's card is on the first), and lets any other go. Where the
+  engine's library does not load the page finds nothing and says so in one line (`search_settings_engine_failed`).
   `SettingsIndexTest` holds each id unique, every `SearchKeywords` id indexed in the three languages and
   the arrays in all three files, and 笔画筛选's four results in order in each language. `SettingsPagesTest`
   keeps the rest in step: every route registered; every titled preference of a `Managed` page and each of

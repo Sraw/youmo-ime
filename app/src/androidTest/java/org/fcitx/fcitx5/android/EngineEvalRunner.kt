@@ -179,7 +179,7 @@ class EngineEvalRunner {
         val back = {
             BigCorePin.enabled = pinBefore
             // as ThisDevice chose it: the name it reports may match no Kernel
-            if (portable) NativeMatrixKernel.useKernel(ThisDevice.kind(ThisDevice.profile.kernel), ThisDevice.profile.trial == SdotTrial.PASSED)
+            if (portable) NativeMatrixKernel.useKernel(ThisDevice.kind(ThisDevice.profile!!.kernel), ThisDevice.profile?.trial == SdotTrial.PASSED)
         }
         try {
             BigCorePin.enabled = !unpinned

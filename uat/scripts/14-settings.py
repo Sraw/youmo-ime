@@ -1272,6 +1272,9 @@ def st90(d):
         d.sh(f"input motionevent DOWN {x} {y}; sleep 0.15; screencap -p /sdcard/uat-p.png; input motionevent UP {x} {y}")
         d.shot("kb", note + "：按下的样子（有气泡时气泡上也是主题的图标）",
                png=d.adb("exec-out", "cat", "/sdcard/uat-p.png", binary=True))
+        if name == "enter":
+            # screencap outlasts the 300 ms long-press: Return's menu opened and the lift chose its Emoji
+            d.to_letters()
     if "shift" in k:
         x, y = k["shift"]
         # the release after a held Shift leaves it 单次, not 锁定; each tap waits out the double-tap window, else it locks
@@ -2260,14 +2263,38 @@ def result_rows(s):
 
 
 def flash_shot(d, id, note):
-    """the screen the moment the page flashes id (SearchHighlight logs 「search: flashed <id>」): the press lasts
-    600 ms, past a dump of the screen; a page that never flashes it fails here"""
-    end = time.time() + 15
-    while "search: flashed " + id not in d.sh(f"logcat -d | grep -F 'search: flashed {id}'"):
-        if time.time() > end:
-            raise Fail(f"没有闪 {id}")
-        time.sleep(0.05)
-    d.shot("app", note, png=d.adb("exec-out", "screencap", "-p", binary=True))
+    """the screen ~300 ms into the page's flash of id (SearchHighlight logs 「search: flashed <id>」 as it presses, for
+    600 ms): frames taken on the device from just after the tap, as one PNG screencap after the line (~600 ms) came
+    too late; a page that never flashes it fails here"""
+    import io, struct
+    from PIL import Image
+    tmp = "/data/local/tmp/uat-flash"
+    # a raw screencap takes ~70 ms; the last 30 kept, the cap ending a loop left behind
+    rec = subprocess.Popen(["adb", "-s", d.serial, "shell",
+                            f"rm -rf {tmp}; mkdir -p {tmp}; i=0; while [ ! -e {tmp}/stop ] && [ $i -lt 400 ]; do "
+                            f"t=$(date +%s.%N); screencap {tmp}/$i.raw; echo $i $t >> {tmp}/at; rm -f {tmp}/$((i-30)).raw; i=$((i+1)); done"],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        end = time.time() + 15
+        while not (line := d.sh(f"logcat -d -v epoch | grep -F 'search: flashed {id}'").strip()):
+            if time.time() > end:
+                raise Fail(f"没有闪 {id}")
+            time.sleep(0.05)
+        at = float(line.splitlines()[0].split()[0]) + 0.3
+        time.sleep(0.8)
+    finally:
+        d.sh(f"touch {tmp}/stop")
+        rec.wait(20)
+    frames = [(abs(float(t) - at), i) for i, t in (ln.split() for ln in d.sh(f"cat {tmp}/at").splitlines())]
+    gap, i = min(frames)
+    raw = d.adb("exec-out", "cat", f"{tmp}/{i}.raw", binary=True)
+    d.sh(f"rm -rf {tmp}")
+    if gap > 0.15 or len(raw) < 16:
+        raise Blocked(f"没拍到闪 {id} 的那一下（最近的一帧差 {gap:.2f} 秒）")
+    w, h, _, _ = struct.unpack("<4I", raw[:16])
+    out = io.BytesIO()
+    Image.frombuffer("RGBA", (w, h), raw[16:16 + w * h * 4], "raw", "RGBA", 0, 1).convert("RGB").save(out, "PNG")
+    d.shot("app", note, png=out.getvalue())
 
 
 @case("ST-165", base="B0-设置", visual=True)
@@ -2831,6 +2858,8 @@ def number_ones(d, page="text", testbed=False):
         d.open_page(page)
     keys = d.keys(refresh=True)
     if page == "text":
+        if "123" not in keys:
+            raise Blocked(f"键盘上没有 123：{sorted(keys)[:30]}")
         d.tap(keys["123"], 1.0)
         d.keys(refresh=True)
     # by the faces: keys() also knows a key by its scene id, and the 壹 key's id is 1
@@ -2852,6 +2881,8 @@ def st170(d):
     check(d.wait_text("用在：数字键盘", timeout=5, where="all"), f"卡片下没写「用在：数字键盘」：{d.screen().texts()[:20]}")
     d.shot("app", "导入数字键盘布局后用上：卡片下写「用在：数字键盘」")
     d.step("123、数字框、电话框、日期框都用它")
+    # the browser left on the last run's number page opened the text page on the number board, every other run
+    d.sh("am force-stop org.chromium.webview_shell")
     check(number_ones(d) == ["壹"], f"123 的数字键盘不是导入的：{number_ones(d)}")
     d.shot("ime", "123 的数字键盘：1 键写「壹」")
     d.tap(d.keys(refresh=True)["壹"], 1.0)

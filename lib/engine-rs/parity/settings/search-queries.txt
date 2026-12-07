@@ -1,0 +1,701 @@
+I
+In
+Input Methods
+P
+Pi
+Pinyin
+K
+Ke
+Keyboard
+F
+Fu
+Full keyboard
+1
+18
+18 keys
+14
+14 keys
+9
+9 
+9 keys
+Z
+Zh
+Zhuyin 9 keys
+Zhuyin (Dachen)
+Y
+Yo
+Your own layout
+M
+Mu
+Multi-tap letters
+O
+Of
+Off
+Fa
+Fast (0.4 s)
+Me
+Medium (0.6 s)
+S
+Sl
+Slow (0.9 s)
+L
+Le
+Letters on the keys
+Sh
+Shuangpin
+Shuangpin scheme
+Zi
+Ziranma
+Mi
+Microsoft
+X
+Xi
+Xiaohe
+Shoudao
+Lu
+Luan 17
+Show the keys in the code row
+C
+Co
+Correct slips mid-key
+W
+Wu
+Wubi
+V
+Ve
+Version
+Wubi 86
+Wubi 98 (needs text pack v2)
+Wh
+What the keys show
+Letters
+Key names (王土大木工…)
+A
+Al
+All roots (key names at the Compact keyboard height)
+Commit a lone candidate at once
+Show the keys left
+Or
+Order by use
+Offer words typed a character at a time
+R
+Re
+Restore the table's order
+Ca
+Cangjie
+Ro
+Roots on the keys
+E
+Er
+Erbi
+Wubi + Pinyin
+St
+Stroke
+En
+English
+9-
+9-key English typing
+Pr
+Predictive
+Multi-tap
+Wo
+Word suggestions
+Capitalize sentences
+English words
+Shared typing
+D
+Dr
+Drawing on keys
+G
+Gl
+Glide typing
+Stroke filter
+Stroke filter sensitivity
+H
+Hi
+High
+Medium
+Lo
+Low
+Si
+Single characters on the first page
+T
+Ty
+Type brackets and quotes in pairs
+Ta
+Tapping a sum's result replaces the sum
+We
+Web and email addresses
+Pa
+Pause that ends a character
+Very short (0.3 s)
+Short (0.5 s)
+Medium (0.7 s)
+Long (1 s)
+Very long (1.5 s)
+Su
+Suggest the next word
+Sp
+Space types the suggestion
+Em
+Emoji among the candidates
+B
+Bu
+Built-in date and time
+Pe
+Performance level
+Au
+Auto: suggested from the CPU (this device: medium)
+Low: by how common words and pairs are, least battery
+Medium: weighs the whole sentence at every key
+High: a larger model checks where unsure, most accurate
+Candidate readings
+Zhuyin
+Fi
+Fix typos and slipped keys
+Type English words
+Ch
+Characters by their parts
+Initials alone
+Fuzzy pinyin
+u
+u 
+u ↔ v
+a
+an
+an ↔ ang
+e
+en
+en ↔ eng
+i
+ia
+ian ↔ iang
+in
+in ↔ ing
+u ↔ ou
+ua
+uan ↔ uang
+c
+c 
+c ↔ ch
+f
+f 
+f ↔ h
+l
+l 
+l ↔ n
+l ↔ r
+s
+s 
+s ↔ sh
+z
+z 
+z ↔ zh
+Email endings
+Web address endings
+Remember email addresses typed
+Remembered addresses
+Words and phrases
+Im
+Imported lists
+Import a dictionary
+U
+Us
+User dictionary
+Use my typing habits
+Ba
+Back up automatically
+Words you added
+Words learned as you type
+Bl
+Blocked words
+Suggestions turned off
+Pinned words
+Mo
+Moved-down words
+Cl
+Clear what was learned
+Learning backups
+Ex
+Export
+Restore from a backup
+Sa
+Save a copy where you can see it
+Un
+Undo the last restore
+Cu
+Custom phrases
+Import
+Common words
+De
+Delete all
+Ra
+Rare characters
+Ho
+Hold back rare characters
+Extensions
+Level 3
+Tr
+Traditional
+Ot
+Other unlisted
+Undo
+Restore defaults
+Q
+Qu
+Quick input
+Ka
+Kaomoji (words such as yawn, happy)
+Emoji codes (such as :smile:)
+La
+LaTeX symbols (such as \alpha)
++
++ 
++ Folder
+Look
+Keyboard height
+Fo
+Follow the theme
+Compact
+Standard
+Tall
+Taller
+Keyboard side padding
+N
+No
+None
+Na
+Narrow
+Wi
+Wide
+Keyboard bottom padding
+Fl
+Flush
+A 
+A little
+More
+Code row
+In the keyboard
+Ov
+Over the keyboard
+In the text box (experimental)
+Candidate text size
+Highlight the first candidate
+Po
+Portrait keyboard style
+Normal
+Split
+Floating
+On
+One-handed
+Landscape keyboard style
+Other panels when split
+Ri
+Right side
+Left side
+Full width
+Floating keyboard handle
+Bo
+Bottom
+To
+Top
+Always show the floating handle
+Let the pet stand on the keyboard
+Key borders
+Borders
+No borders
+Key spacing, across
+Roomy
+Key spacing, up and down
+Very compact
+Key corners
+Sq
+Square
+Rounded
+Round
+Follow system light/dark theme
+Li
+Light mode theme
+Da
+Dark mode theme
+Di
+Disable animation
+Keyboard motion
+Dy
+Dynamic color
+Ma
+Material
+Pixel
+AM
+AMOLED Black
+Keys
+Popup on key press
+Letter case on Chinese keys
+Always lowercase
+Follow Shift
+Always uppercase
+Key long press delay
+Short
+Long
+Sw
+Swipe up
+Swipe up mark position
+Top right
+Bottom right
+Top left
+Bottom left
+Swipe down
+Swipe down mark position
+Long press on space
+Enumerate input methods
+Toggle input method activate state
+Show input method picker dialog
+Vo
+Voice input
+Swipe space to move the cursor
+Show language switch key
+Key characters and shortcuts
+Full
+Zhuyin full
+Nu
+Number pad
+Sc
+Scroll lists
+Function keys
+Pet
+Scroll lists · Nine keys
+Scroll lists · Nine keys, English
+Scroll lists · Number pad
+Scroll lists · Web address
+Scroll lists · Email
+Pet · Tap
+Pet · Double tap
+Pet · Swipe
+Pu
+Put the pet back
+Presets
+Flip up and down
+Se
+Select keys
+Reset all
+Select all
+Copy
+Cut
+Paste
+Redo
+Clear
+Restore what was deleted
+To the start
+To the end
+Select to start
+Select to end
+Ed
+Edit menu
+Swipe to select
+Clipboard
+Emoji
+Traditional / Simplified
+Choose keyboard
+Switch input method
+Choose input method
+Hide keyboard
+Strokes: horizontal, vertical, left-falling, dot, turning
+Toolbar buttons
+Reset to default
+Pause playback while talking
+Full stop at the end
+By
+By the field: none in chats, search boxes and one-line fields
+As
+As spoken (one-line fields still none)
+Ne
+Never
+Voice pack
+How to start talking
+Ask to remember after a fix
+Voice writing
+Units as symbols
+So
+Sound & vibration
+Ha
+Haptic feedback on keypress
+Follow system settings
+Enabled
+Disabled
+Vi
+Vibration strength
+Sy
+System default
+Light
+Strong
+Sound on keypress
+Keypress sound tone
+Follow theme
+System
+Keypress sound volume
+Clipboard and emoji
+Clipboard listening
+Clipboard history limit
+Move pasted entries to the top
+Show clipboard suggestions
+Back to the keyboard after pasting
+Mask sensitive data (such as passwords)
+Remove tracking parameters from links
+Default emoji skin tone modifier
+No modifier
+?
+🏻
+🏻 Type-1-2
+🏼
+🏼 Type-3
+🏽
+🏽 Type-4
+🏾
+🏾 Type-5
+🏿
+🏿 Type-6
+Ph
+Physical keyboard
+Show candidates window
+Depends on input device
+Hardware keyboard shortcuts
+Candidates list orientation
+Automatic
+Horizontal
+Vertical
+Floating candidate window text size
+Candidates per page
+Backup and restore
+Back up everything
+Restore a backup
+Resource packs
+Te
+Text pack
+Import packs
+Ap
+App language
+Developer
+Real-time logs
+Verbose logging
+EditorInfo Inspector
+Restart fcitx instance
+Clear clipboard database
+Capture heap dump
+Ab
+About
+Privacy policy
+Op
+Open source licenses
+Source code
+License
+Current version
+Version intros
+Build Git hash
+Commit time
+Engine data
+Th
+This device's processor
+0
+0.
+0.7.0
+QWERTY
+T9
+nine keys
+preedit
+composition
+Shuangpin keys
+slips
+typos
+autocorrect
+capitalize
+capitals
+swipe typing
+gesture typing
+glide
+strokes
+stroke filter
+prediction
+next word
+battery
+slow
+lag
+processor
+CPU
+auto
+show pinyin
+characters by their parts
+parts
+radicals
+rare characters
+Shuangpin parts
+U key
+fuzzy
+dictionary
+dictionaries
+base dictionary
+my words
+learned words
+shortcuts
+text expansion
+kaomoji
+LaTeX
+emoji codes
+skin
+colors
+background
+keyboard size
+bigger
+smaller
+composing
+font size
+text size
+highlight
+first candidate
+split keyboard
+one-handed
+floating keyboard
+key spacing
+gap
+dark mode
+night mode
+animation
+Space key long press behavior
+voice
+speech
+microphone
+dictation
+cursor
+Swipe on space key to move cursor
+long press
+scroll list
+symbol column
+left column
+traditional
+simplified
+globe
+language
+toolbar
+word suggestions
+Pause playback during voice input
+Full stop at the end of voice text
+Voice recognition
+Ask after fixing voice's words
+haptic
+vibrate
+sound
+click
+favorites
+copy history
+unlimited
+Ctrl+Space
+switch shortcut
+export
+new phone
+migrate
+Chinese
+中文
+new features
+what's new
+release notes
+Ｉｎｐｕｔ Ｍｅｔｈｏｄｓ
+Ｚｈｕｙｉｎ ９ ｋｅｙｓ
+Ｓｌｏｗ （０．９ ｓ）
+Ｓｈｏｕｄａｏ
+Ｙｏｕｒ ｏｗｎ ｌａｙｏｕｔ
+Ｗｈａｔ ｔｈｅ ｋｅｙｓ ｓｈｏｗ
+Ｏｆｆｅｒ ｗｏｒｄｓ ｔｙｐｅｄ ａ ｃｈａｒａｃｔｅｒ ａｔ ａ ｔｉｍｅ
+Ｒｅｓｔｏｒｅ ｔｈｅ ｔａｂｌｅ＇ｓ ｏｒｄｅｒ
+Ｗｕｂｉ ＋ Ｐｉｎｙｉｎ
+Ａｌｌ ｒｏｏｔｓ （ｋｅｙ ｎａｍｅｓ ａｔ ｔｈｅ Ｃｏｍｐａｃｔ ｋｅｙｂｏａｒｄ ｈｅｉｇｈｔ）
+Ｏｒｄｅｒ ｂｙ ｕｓｅ
+９－ｋｅｙ Ｅｎｇｌｉｓｈ ｔｙｐｉｎｇ
+Ｇｌｉｄｅ ｔｙｐｉｎｇ
+Ｓｉｎｇｌｅ ｃｈａｒａｃｔｅｒｓ ｏｎ ｔｈｅ ｆｉｒｓｔ ｐａｇｅ
+Ｓｈｏｒｔ （０．５ ｓ）
+Ｂｕｉｌｔ－ｉｎ ｄａｔｅ ａｎｄ ｔｉｍｅ
+Ｏｆｆ
+Ｆｕｚｚｙ ｐｉｎｙｉｎ
+ｕａｎ ↔ ｕａｎｇ
+Ｅｍａｉｌ ｅｎｄｉｎｇｓ
+Ｕｓｅｒ ｄｉｃｔｉｏｎａｒｙ
+Ｐｉｎｎｅｄ ｗｏｒｄｓ
+Ｒｅｓｔｏｒｅ ｆｒｏｍ ａ ｂａｃｋｕｐ
+Ｉｍｐｏｒｔ
+Ｔｒａｄｉｔｉｏｎａｌ
+ＬａＴｅＸ ｓｙｍｂｏｌｓ （ｓｕｃｈ ａｓ ＼ａｌｐｈａ）
+Ｃｏｍｐａｃｔ
+Ｎｏｎｅ
+Ａ ｌｉｔｔｌｅ
+Ｈｉｇｈｌｉｇｈｔ ｔｈｅ ｆｉｒｓｔ ｃａｎｄｉｄａｔｅ
+Ｎｏｒｍａｌ
+Ｆｕｌｌ ｗｉｄｔｈ
+Ｆｏｌｌｏｗ ｔｈｅ ｔｈｅｍｅ
+Ｒｏｏｍｙ
+Ｋｅｙ ｃｏｒｎｅｒｓ
+Ｄａｒｋ ｍｏｄｅ ｔｈｅｍｅ
+Ｋｅｙｓ
+Ｓｈｏｒｔ
+Ｔｏｐ ｌｅｆｔ
+Ｔｏｐ ｒｉｇｈｔ
+Ｌｏｎｇ ｐｒｅｓｓ ｏｎ ｓｐａｃｅ
+Ｓｈｏｗ ｌａｎｇｕａｇｅ ｓｗｉｔｃｈ ｋｅｙ
+Ｚｈｕｙｉｎ ｆｕｌｌ
+Ｓｃｒｏｌｌ ｌｉｓｔｓ · Ｎｉｎｅ ｋｅｙｓ， Ｅｎｇｌｉｓｈ
+Ｐｕｔ ｔｈｅ ｐｅｔ ｂａｃｋ
+Ｃｏｐｙ
+Ｔｏ ｔｈｅ ｓｔａｒｔ
+Ｑｕｉｃｋ ｉｎｐｕｔ
+Ｈｉｄｅ ｋｅｙｂｏａｒｄ
+Ｂｙ ｔｈｅ ｆｉｅｌｄ： ｎｏｎｅ ｉｎ ｃｈａｔｓ， ｓｅａｒｃｈ ｂｏｘｅｓ ａｎｄ ｏｎｅ－ｌｉｎｅ ｆｉｅｌｄｓ
+Ｕｎｉｔｓ ａｓ ｓｙｍｂｏｌｓ
+Ｅｎａｂｌｅｄ
+Ｓｏｕｎｄ ｏｎ ｋｅｙｐｒｅｓｓ
+Ｋｅｙｐｒｅｓｓ ｓｏｕｎｄ ｖｏｌｕｍｅ
+Ｍａｓｋ ｓｅｎｓｉｔｉｖｅ ｄａｔａ （ｓｕｃｈ ａｓ ｐａｓｓｗｏｒｄｓ）
+🏾 Ｔｙｐｅ－５
+Ｈａｒｄｗａｒｅ ｋｅｙｂｏａｒｄ ｓｈｏｒｔｃｕｔｓ
+Ｂａｃｋｕｐ ａｎｄ ｒｅｓｔｏｒｅ
+Ａｐｐ ｌａｎｇｕａｇｅ
+Ｃａｐｔｕｒｅ ｈｅａｐ ｄｕｍｐ
+Ｖｅｒｓｉｏｎ ｉｎｔｒｏｓ
+In　P
+Of　F
+Lu　K
+Wu　W
+Ca　R
+Of　R
+Or　O
+St　O
+Pa　V
+Au　L
+In　F
+l 　l
+Us　U
+Le　E
+Ex　D
+Ka　E
+St　T
+No　A
+Sp　F
+Fu　F
+Fo　C
+Fo　S
+Pi　A
+Lo　S
+Sw　T
+To　S
+Zh　N
+Pe　P
+Cu　P
+Sw　C
+To　R
+Vo　U
+Sy　L
+Ke　C
+🏻　?
+Ca　A
+Vo　I
+Pr　O
+ime
+UP
+  

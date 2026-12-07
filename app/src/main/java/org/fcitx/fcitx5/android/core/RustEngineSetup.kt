@@ -162,7 +162,7 @@ object RustEngineSetup {
         pin = ThisDevice.kernel.pin,
         // as Kotlin's engine picks it (a trial passed where the CPU does not report SDOT)
         kernel = ThisDevice.rustKernelWanted,
-        kernelTested = ThisDevice.profile.trial == SdotTrial.PASSED,
+        kernelTested = ThisDevice.profile?.trial == SdotTrial.PASSED,
     )
 
     private fun panicked(engines: Int) {

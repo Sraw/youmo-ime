@@ -389,3 +389,39 @@ fn text_from_a_pack_is_shown_without_control_or_direction_marks() {
     assert_eq!(crate::shelf::shown("release"), "release");
     assert_eq!(crate::shelf::shown(&"x".repeat(100)).chars().count(), 65);
 }
+
+#[test]
+fn a_generation_name_taken_by_a_kept_generation_is_not_chosen_again() {
+    let dir = scratch("fresh-generation");
+    std::fs::create_dir_all(dir.join("g5000-7/engine")).unwrap();
+    std::fs::create_dir_all(dir.join("g5000-8")).unwrap();
+    assert_eq!(crate::shelf::fresh_generation(&dir, 5000, 7), dir.join("g5000-9"));
+    assert_eq!(crate::shelf::fresh_generation(&dir, 5000, 3), dir.join("g5000-3"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_rename_that_fails_on_a_name_taken_meanwhile_leaves_what_took_it() {
+    let root = scratch("shelf-rename-fails");
+    let (s, ..) = shelf(&root);
+    s.load(true);
+    assert!(matches!(import(&s, &good(2)), ImportResult::Imported { .. }));
+    let installed = s.dir(PackKind::Text).unwrap();
+    // the name taken by the pack in use: the rename onto its non-empty directory fails
+    crate::shelf::BEFORE_RENAME.set(Some(Box::new(move |generation: &Path| {
+        std::fs::rename(&installed, generation).unwrap();
+        std::fs::write(
+            generation.parent().unwrap().join("current"),
+            generation.file_name().unwrap().as_encoded_bytes(),
+        )
+        .unwrap();
+    })));
+    let r = import(&s, &good(3));
+    crate::shelf::BEFORE_RENAME.set(None);
+    assert!(!matches!(r, ImportResult::Imported { .. }), "{r:?}");
+    let (again, ..) = shelf(&root);
+    again.load(true);
+    assert!(matches!(again.status(PackKind::Text), Status::Ready(m) if m.version == 2));
+    assert_eq!(std::fs::read(again.dir(PackKind::Text).unwrap().join("engine/pinyin.data")).unwrap(), PINYIN);
+    let _ = std::fs::remove_dir_all(&root);
+}

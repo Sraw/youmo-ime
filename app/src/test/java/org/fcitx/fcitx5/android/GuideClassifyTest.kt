@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android
 import android.content.Context
 import androidx.core.content.edit
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.rs.InternalException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -74,6 +75,28 @@ class GuideClassifyTest {
         judge(prefs)
         assertFalse(prefs.internal.guidePending.getValue())
         assertEquals("", prefs.internal.guideState().introSeen)
+    }
+
+    /** The engine's library missing: nothing judged nor written, judged at the next start that has it. */
+    @Test
+    fun withoutTheEngineNothingIsJudged() {
+        val prefs = AppPrefs(sp)
+        FcitxApplication.judgeGuide(prefs, false, { engine }, { packs }, NEWEST) { _, _, _ -> throw UnsatisfiedLinkError("no libyoumo_engine_ffi.so") }
+        assertFalse(sp.contains(prefs.internal.introSeen.key))
+        assertFalse(prefs.internal.guidePending.getValue())
+        judge(prefs)
+        assertTrue(prefs.internal.guidePending.getValue())
+    }
+
+    /** A panic in the judgement (uniffi's InternalException) as the library missing: the start goes on, nothing judged. */
+    @Test
+    fun aPanicInTheEngineJudgesNothing() {
+        val prefs = AppPrefs(sp)
+        FcitxApplication.judgeGuide(prefs, false, { engine }, { packs }, NEWEST) { _, _, _ -> throw InternalException("panicked") }
+        assertFalse(sp.contains(prefs.internal.introSeen.key))
+        assertFalse(prefs.internal.guidePending.getValue())
+        judge(prefs)
+        assertTrue(prefs.internal.guidePending.getValue())
     }
 
     /** Before the first unlock nothing is read nor written; the unlocked start judges by what it has. */

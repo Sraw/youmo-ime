@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.device.DeviceProfiles
 import org.fcitx.fcitx5.android.device.ProfileStore
+import org.fcitx.fcitx5.android.engine.rs.RustDeviceProfiles
 import org.fcitx.fcitx5.android.uat.SettingsHarness
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -38,11 +39,11 @@ class ThisDeviceTest {
     private class Recorded {
         val threads: MutableList<Thread> = Collections.synchronizedList(ArrayList())
         val asked = CountDownLatch(1)
-        val profiles = DeviceProfiles(Store(), "", {
+        val profiles = RustDeviceProfiles(Store(), "", {
             threads += Thread.currentThread()
             asked.countDown()
             ThisDevice.TEST_FACTS
-        }, null)
+        }, null)::get
     }
 
     @After

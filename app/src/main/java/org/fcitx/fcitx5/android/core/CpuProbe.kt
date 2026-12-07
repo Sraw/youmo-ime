@@ -14,13 +14,13 @@ import org.fcitx.fcitx5.android.device.CoreFacts
 import org.fcitx.fcitx5.android.device.CorePin
 import org.fcitx.fcitx5.android.device.CpuFacts
 import org.fcitx.fcitx5.android.device.DeviceProfile
-import org.fcitx.fcitx5.android.device.DeviceProfiles
 import org.fcitx.fcitx5.android.device.Kernel
 import org.fcitx.fcitx5.android.device.ProfileStore
 import org.fcitx.fcitx5.android.device.SdotChecks
 import org.fcitx.fcitx5.android.device.SdotResult
 import org.fcitx.fcitx5.android.device.SdotTrial
 import org.fcitx.fcitx5.android.engine.rerank.MatrixKernel
+import org.fcitx.fcitx5.android.engine.rs.RustDeviceProfiles
 import timber.log.Timber
 import org.fcitx.fcitx5.android.utils.appContext
 import java.io.File
@@ -73,21 +73,46 @@ object ThisDevice {
     val TEST_FACTS = CpuFacts(arm64 = false, hwcap = 0, hwcap2 = 0, cores = emptyList())
 
     @Volatile
-    private var made: DeviceProfiles? = null
+    private var made: (() -> DeviceProfile)? = null
 
-    var profiles: DeviceProfiles
+    /** The decision, made once: [RustDeviceProfiles.get]. */
+    var profiles: () -> DeviceProfile
         get() = made ?: synchronized(this) { made ?: create(appContext).also { made = it } }
         // under the lock: a warm-up creating the profiles meanwhile would replace the test's
         @VisibleForTesting set(value) = synchronized(this) {
             made = value
             decided = false
+            failed = false
         }
 
     @Volatile
     private var decided = false
 
-    /** Decided on the caller's thread the first time: a few milliseconds, the SDOT trial included. */
-    val profile: DeviceProfile get() = profiles.get().also { if (!decided) decided = true }
+    // a library that did not load does not load later in this process: not tried, nor its stack logged, at each read
+    @Volatile
+    private var failed = false
+
+    /**
+     * Decided on the caller's thread the first time: a few milliseconds, the SDOT trial included. Null where the engine's
+     * library did not load or the decision failed (a panic is uniffi's InternalException, a kotlin.Exception): nothing
+     * decides without it.
+     */
+    val profile: DeviceProfile?
+        get() = if (failed) {
+            null
+        } else {
+            try {
+                profiles()
+            } catch (e: LinkageError) {
+                Timber.w(e, "device profile: the engine did not load")
+                failed = true
+                null
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                Timber.w(e, "device profile: the engine failed")
+                failed = true
+                null
+            }
+        }.also { if (!decided) decided = true }
 
     /**
      * Decides [profile] on a thread of its own, so a settings page asking next need not probe and try on the main thread;
@@ -104,6 +129,7 @@ object ThisDevice {
     fun forget() = synchronized(this) {
         made = null
         decided = false
+        failed = false
     }
 
     @Volatile
@@ -118,10 +144,10 @@ object ThisDevice {
 
     /** The int8 loop the engine in use runs (`JVM` without the library), for the about page: what the native side took once made. */
     val kernelName: String
-        get() = rustKernel() ?: usedKernel ?: if (native() == null) JVM else profile.kernel.name
+        get() = rustKernel() ?: usedKernel ?: native()?.let { profile?.kernel?.name } ?: JVM
 
     /** The profile's kernel as the Rust engine is told it ([DeviceProfile.rustKernel]). */
-    val rustKernelWanted: String? get() = profile.rustKernel
+    val rustKernelWanted: String? get() = profile?.rustKernel
 
     /** The engine's kernel: the profile's int8 loop, its stretches pinned to the big cores; [MatrixKernel.JVM] without the library. */
     var kernel: MatrixKernel
@@ -132,7 +158,7 @@ object ThisDevice {
 
     private fun makeKernel(): MatrixKernel {
         val native = native() ?: return MatrixKernel.JVM.also { usedKernel = JVM }
-        val profile = profile
+        val profile = profile ?: return MatrixKernel.JVM.also { usedKernel = JVM }
         val used = NativeMatrixKernel.useKernel(kind(profile.kernel), profile.trial == SdotTrial.PASSED)
         usedKernel = nameOf(used)
         Timber.d("kernel %d for %s, big cores 0x%x", used, profile.kernel, profile.bigMask)
@@ -170,14 +196,14 @@ object ThisDevice {
     /** The library's [CpuNative], null where it did not load (the JVM kernel runs, nothing native is asked). */
     private fun native(): CpuNative? = NativeMatrixKernel.loaded as? CpuNative
 
-    private fun create(context: Context): DeviceProfiles {
+    private fun create(context: Context): () -> DeviceProfile {
         val native = native()
         val probe = CpuProbe(File("/"), native, Build.SUPPORTED_ABIS.firstOrNull() == "arm64-v8a")
         // device-protected: the same profile before the first unlock and after
         val store = PrefsProfileStore(context.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE))
-        // JVM tests: never the host's /sys and /proc, which differ from machine to machine
-        if (Build.FINGERPRINT == ROBOLECTRIC) return DeviceProfiles(store, key(), { TEST_FACTS }, null)
-        return DeviceProfiles(store, key(), probe::facts, native?.let(::checks), probe::cpuset, trialKey = Build.FINGERPRINT)
+        // JVM tests: never the host's /sys and /proc, which differ from machine to machine, nor a trial on the host
+        if (Build.FINGERPRINT == ROBOLECTRIC) return RustDeviceProfiles(store, key(), { TEST_FACTS }, null)::get
+        return RustDeviceProfiles(store, key(), probe::facts, native?.let(::checks), probe::cpuset, trialKey = Build.FINGERPRINT)::get
     }
 
     // an app or system update may bring another kernel or other rules; a debug build's commit, rules changed in development

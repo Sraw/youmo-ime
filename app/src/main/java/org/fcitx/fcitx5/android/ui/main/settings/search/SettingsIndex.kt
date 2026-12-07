@@ -21,7 +21,7 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.ui.main.MainFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodSettings
-import org.fcitx.fcitx5.android.ui.search.SettingsSearch
+import org.fcitx.fcitx5.android.engine.rs.RustSettingsSearch
 import org.fcitx.fcitx5.android.ui.search.SettingsSearch.Entry
 import org.fcitx.fcitx5.android.ui.search.SettingsSearch.Kind
 import org.fcitx.fcitx5.android.ui.main.settings.search.SettingsPages.Source
@@ -187,7 +187,7 @@ object SettingsIndex {
 
     // none for one worth none (关, 1, Up)
     private fun value(label: String, key: String, value: String, path: List<String>, via: String? = null): Row? =
-        if (SettingsSearch.isWorthAValue(label)) Row(label, "", key, via, path, "value:$key=$value", Kind.VALUE) else null
+        if (RustSettingsSearch.isWorthAValue(label)) Row(label, "", key, via, path, "value:$key=$value", Kind.VALUE) else null
 
     // the setting may be hidden: in a section a keyboard choice shows, that choice's row
     private fun items(

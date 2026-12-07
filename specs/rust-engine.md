@@ -447,6 +447,15 @@ per line.
 
 `lib/engine-rs` is a Cargo workspace, outside Gradle:
 
+- `settings` (`youmo-settings`): no dependencies. Every setting the three platforms share (key, where it is stored,
+  type, default, range, the conditions that grey out or show its row, its platforms), exported as
+  `export/settings/schema.json` with `conditions.tsv` (every condition over every mix of values, which Android's
+  evaluator is held to); settings search, the device's level (`DeviceProfile`, `DeviceProfiles`) and what opening the
+  app shows (`GuidePolicy`, `GuideOpening`), each held to Kotlin by golden files in `parity/settings/` (ime-eval's and
+  the app's parity tests write them). Android reads the schema's conditions and searches settings with it
+  (engine-binding's `RustSettingsSearch`), decides the device's level with it (`RustDeviceProfiles`) and what opening the
+  app shows (`RustGuide`, `RustGuideOpening`; the 导入文字包 page's lines through `youmo-pack`'s `guide_page`). The guide's
+  door takes values only (who a page is for comes in as the features available), so Robolectric runs it too.
 - `core` (`youmo-engine`): no dependencies. `data` (the container, bit-packed and Elias-Fano arrays,
   `PinyinData` with its `WordLayers` and `ToneTable`, `NgramModel`, `CodeTable`, `WordIndex`, `CharInfo`, `CharLevels`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
   the segmenters `PinyinSegmenter`, `ShuangpinSegmenter`, `T9Segmenter` for the grouped keyboards and 注音,

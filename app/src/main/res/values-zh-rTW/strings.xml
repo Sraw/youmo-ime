@@ -547,6 +547,7 @@
     <string name="search_settings">搜尋設定</string>
     <string name="search_settings_hint">搜尋設定</string>
     <string name="search_settings_none">沒有找到相關的設定</string>
+    <string name="search_settings_engine_failed">輸入引擎載入失敗，搜尋用不了。</string>
     <string name="search_stroke_commands">筆畫：橫、豎、撇、點、折</string>
     <string name="search_strokes_one">五個筆畫命令（筆畫：橫…筆畫：折）之一</string>
     <string name="search_command_hint">點一個鍵，展開「上滑」或「下滑」，點「換」，選 %1$s</string>
@@ -823,6 +824,7 @@
     <string name="device_level_low">低</string>
     <string name="device_level_medium">中</string>
     <string name="device_level_high">高</string>
+    <string name="tier_engine_failed">引擎載入失敗</string>
     <plurals name="device_reason_offline">
         <item quantity="other">偵測時 %1$d 核離線</item>
     </plurals>

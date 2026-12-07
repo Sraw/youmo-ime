@@ -1,0 +1,300 @@
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=-9223372036854775808 complete=true reason=NEW_BIG_CORE midr=2:1092604065,3:1092605952,1:1094701234,5:1093652690 trial=PENDING untested=0
+version=1 auto=MEDIUM kernel=PORTABLE dotprod=NONE big=0 complete=false reason=UNREAD midr= trial=PENDING untested=1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0x1 complete=false reason=I8MM midr=0:1094701104,6:1094701104,10:,12:1094702099,15:1093653568 trial=PASSED untested=1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=12 complete=true reason=I8MM midr=+1:5 trial=PENDING untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=28 complete=true reason=I8MM midr=0:9223372036854775807 trial=PASSED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=8193 complete=true reason=NEW_BIG_CORE midr=0:1091556467,3:1094702099,6:1091557378,11:1092604066,13:1094701106,15:1093652659 trial= untested=1
+version=1 auto=+HIGH kernel=SDOT dotprod=HWCAP big=34979 complete=false reason=I8MM midr=11:,15:1093652688,3:1093653618,1:1092604995,5:1094702145,0:1359937553,13:1094702096,8:,7:1094703105,6:1091557379,4:1363116113,14:1093653617 trial=FAILED untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0 complete=true reason=NEW_BIG_CORE midr=7:1091555505,9:1093652688,10:1093653570 trial=NONE untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=4736 complete=false reason= midr=7:1092605984,8:1361018963,9:1092604067,12:,13:1093652563,14:1091555537 trial=NONE untested=0
+version=1 x=y auto=HIGH kernel=SDOT dotprod=HWCAP big=276 complete=false reason=NEW_BIG_CORE midr=0:1092603952,1:1093654530,2:1094702144,3:1361018944,4:,5:1359970371,6:1091557376,7:2567901747,8:,9:1093652563 trial=FAILED untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=17424 complete=true reason=NEW_BIG_CORE midr=11:1094702178,10:1094702193,8:1092604944,4:1091555504,12:1092605955,0:1362034704,15:1092605024,14:2569998897 trial=FAILED untested=2
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=1830 complete=true reason=NEW_BIG_CORE midr=0:5,,1: trial=PENDING untested=2
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=0 complete=true reason=NEW_BIG_CORE midr=0:1091555537,1:1091556418 trial=PENDING untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=51353 complete=false reason=NEW_BIG_CORE midr=0:5,,1: trial=NONE untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP garbage big=2149 complete=true reason=NEW_BIG_CORE midr=0:1093653601,2:1363116112,5:1092604082,6:1094701137,11:1094702147,12:1094702097 trial=PASSED untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=25153 complete=false reason=NEW_BIG_CORE midr=0:1093653618,1:1093654561,6:1094701216,8:1091557378,9:1094701233,13:,14:1093653617,15:2568950321 trial=NONE untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=1741 complete=true reason=NEW_BIG_CORE midr=2147483648:5 trial=PENDING untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=6 complete=false reason=NEW_BIG_CORE midr=0:1092605025,1:1092605042,2:,3:2571047474 trial=FAILED untested=1
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=-9223372036854775808 complete=false reason=UNREAD midr= trial=PENDING untested=2
+version=1 auto=HIGH kernel=MLAL = dotprod=NONE big=35969 complete=false reason=NEW_BIG_CORE midr=15:2568950323,10:1094703137,1:1094702179,7:,0:1092604115,11:1092604081,6: trial=PASSED untested=1
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=16384 complete=true reason=DOTPROD midr=2147483648:5 trial=NONE untested=0
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=false reason=UNREAD midr=+ trial=PASSED untested=2
+version=1 auto= kernel=SDOT dotprod=HWCAP big=201 complete=false reason=I8MM midr=0:1093652689,1:2571047475,2:1093652531,3:1094701218,4:1363116112,5:1094701107,6:,7:,8:1093652688 trial=PENDING untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE version=2 big=32950 complete=false reason=I8MM midr=4:,13:1093652689,15:1093652691,5:1093653522,12:1092603953,7:1092604994,10:,2:1091555378,6:1092603985,1:1092605043 trial=FAILED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=16 complete=false reason=I8MM midr=13:1361018960,4:,0:1094701105,11:1092605027,8:1092604993,12:1092605024,10:1093652561 x=y trial=FAILED untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=16384 complete=true reason=I8MM midr=5:1363116099,14:2571047473,10:1091556464,1:1093652659 trial=FAILED untested=2147483647
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=8 complete=false reason=NEW_BIG_CORE midr=0:,1:1092603955,2:1092604947,3:1093653571,4:2568950323 trial=PASSED untested=1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=32992 complete=true reason=I8MM midr=2:1093652561,5:1093652641,6:1360986128,7:1094703137,15:1363083283 trial=PASSED untested=2
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=32768 complete=false reason=I8MM midr=11:1094701266,15: trial=+NONE untested=3
+version=1 kernel=MLAL dotprod=NONE big=16448 complete=true reason=NEW_BIG_CORE midr=8:1092603987,14:1093652560,6:1093654562 trial=FAILED untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=64 complete=true reason=NEW_BIG_CORE midr=0:5,,1: trial=NONE untested=1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=2072 complete= reason=NEW_BIG_CORE midr=4:1092603955,0:1091557411,10:1091557410,9:2571047474,11:2568950321,3:1092605985,12:2569998896 trial=FAILED untested=0
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=false reason=UNREAD = midr= trial=NONE untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=1046 complete=false reason=I8MM midr=0:1092605955,1:1093652691,2:1091556417,3:1094702146,4:1094703137,5:2567901745,6:1094701233,7:1362034705,8:1093652642,9:1363083282,10:,11:1093654531 trial=PASSED untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=819 complete=true reason=NEW_BIG_CORE midr=0:9223372036854775807 trial=NONE untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=16 complete=true reason=I8MM midr=+1:5 trial=NONE untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=1 complete= reason=I8MM midr=0:1363116097,1:1091556465 trial=FAILED untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=2 complete=true reason=I8MM midr=0:1092605952,1:1093653619,14:1092605987 trial=PENDING untested=3
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=561 complete=false reason=OFFLINE midr=0:1361018947,1:1092604113,2:1362067538,3:1094701235,4:1092603987,5:2568950320,6:1094702193,7:1092605954,8:,9:1094701136,10:1091556416 trial=+PASSED untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=16 complete=true reason=NEW_BIG_CORE midr=0:1091557377,1:1363116098,2:1092604082,3:1092605985,4:1091556466 trial=PASSED untested=2147483647
+version=1 auto=LOW kernel=SDOT dotprod=HWCAP big=32 complete=true reason=LITTLE_ONLY midr=15:1091555376,5:1091555410 trial=PENDING untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=41996 complete=false reason=NEW_BIG_CORE midr= trial=PENDING untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP = big=49680 complete=true reason=I8MM midr=0:1092604112,1:1091555507,2:1091555504,4:1092603952,8:1093653568,9:1093652641,14:1094702144,15:1359970368 trial=PASSED untested=1
+version=1 auto=LOW kernel=MLAL dotprod=NONE big=0 reason=LITTLE_ONLY midr=0:1094701107 trial=PASSED untested=3
+version=1 auto=HIGH kernel=SDOT garbage dotprod=HWCAP big=2850 complete=false reason=NEW_BIG_CORE midr=0:,1:1363083281,3:1091557377,5:1091555488,6:1362067523,8:1092604945,9:1093653522,10:,11:1094702097,12:,15:1093654560 trial=PENDING untested=0
+version=1 auto=MEDIUM kernel=PORTABLE dotprod=NONE big=45 complete=false reason=OFFLINE midr=0:1093652656,1:1359970369,2:1361018945,3:1092603954,4:,5: trial=FAILED untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=36906 complete=false reason=NEW_BIG_CORE midr=0:1091556467,1:1091556419,3:2568950323,5:,6:,8:1094702177,9:1094702177,10:1094702178,12:1093653619,13:,15:1093652530 trial=PASSED untested=2 version=HIGH
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=0 complete=true reason=new_big_core midr=0:1094701267 trial=PASSED untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=2308 complete=false reason=NEW_BIG_CORE midr=2147483647:1 trial=NONE untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=4624 complete=false reason=I8MM midr=0:9223372036854775808 trial=NONE untested=1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=6 complete=true reason=I8MM midr=0:1361018963,1:1093652529,2:1092604946,70:1093653601 trial=PENDING untested=3 complete=HIGH
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=260 complete=false reason=I8MM midr=0:,1:1093652690,2:1092604112,4:1092605026,6:1093653570,7:1361018962,8:1091556418,9:1093652531,13:1092605954 trial=passed untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=4096 complete=true reason=NEW_BIG_CORE midr=0:2569998896,1:1092603952,12:1093653521 trial=PENDING untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=2754 complete=true reason=NEW_BIG_CORE midr=+1:5 trial=FAILED untested=0
+version=1 auto=medium kernel=SDOT dotprod=HWCAP big=0 complete=true reason=DOTPROD midr=1:2571047472,6:1091555491 trial=PASSED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=2072 complete=false reason=NEW_BIG_CORE midr=+1:5 trial=FAILED untested=3
+version=1 auto=MEDIUM kernel=PORTABLE dotprod=NONE big=34176 complete=false reason=OFFLINE midr=0: trial=NONE untested=2
+auto=MEDIUM kernel=SDOT dotprod=HWCAP big=60673 complete=false reason=OFFLINE midr=1:1093653569,14:1092604067,5:,13:,0:2571047472,6:1092605026,10:1091555491,15:1094703107,8:1091555505,11:1093652531 trial=PENDING untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=5152 complete=false reason=new_big_core midr=1:1094702145,3:2569998896,5:1093653602,6:1091555377,8:1093654531,9:1091555379,10:,11:1092604944,12:1091557410,14:1093652563,15:1092604994 trial=FAILED untested=2
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=4112 complete=true reason=NO_DOTPROD midr=3 trial=FAILED untested=1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=32 complete=true reason=NEW_BIG_CORE midr=0: trial=FAILED untested=1
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=32776 complete=false reason=OFFLINE midr=1:,2:2569998898,3:1091555491,5:1094703136,6:1092604946,10:1091556418,13:1093653569,14:2568950321,15:2568950321 trial=NONE untested=1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=33811 complete=false reason=NEW_BIG_CORE midr=5:1094701217,0:1091555506,3:1363116115,6:1363083282,10:1091555490,1:1094702177,2:,9:1094702145,15:1093653523,7:1094701219,4:1094701217 trial=NONE untested=2
+version=1 auto=MEDIUM kernel= dotprod=NONE big=2 complete=true reason=NO_DOTPROD midr=0:1094701105,1:1363116097,2:1359970386,3:1092605955,4:1092605984 trial=PASSED untested=2
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=0 complete=true reason=NO_DOTPROD midr=0:2567901747 trial=FAILED untested=2 midr=NONE
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=2 complete=false reason=NEW_BIG_CORE midr=0:5:7 trial=NONE untested=2
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=998 complete=false reason=NEW_BIG_CORE midr=0:1093654528,1:1092605041,2:1094701104,3:1092605955,4:2571047474,5:,6:,7:1091556418,8:2567901747,9:1363116098,10: trial=NONE untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=59658 complete=false reason=I8MM midr=0:5:7 trial=PASSED untested=3
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=false reason=UNREAD midr= trial=NONE untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=1 complete=true reason=NEW_BIG_CORE midr=0:1092604944,1:1093652689 trial=PASSED untested=-1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=513 complete=false reason=NEW_BIG_CORE midr=2147483648:5 trial=PASSED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=3966 complete=false version=2 reason=NEW_BIG_CORE midr=0:,1:1093652562,2:1092604945,3:1092603987,4:1091556371,5:1093652656,6:2568950322,7:,8:1094702179,9:1092604945,10:1093652643,11:1363083283,63:2569998897 trial=NONE untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=14 complete=false reason=I8MM midr=0:1091555491,1:1094702099,2:,3:1094703139 trial=PASSED untested=2 version=2
+version=1 auto=MEDIUM dotprod=NONE big=0 complete=false reason=UNREAD midr= trial=NONE untested=2
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=16 complete=true reason=NO_DOTPROD midr=9:1092605986,14:1092605955,4:1091555411,6:1093653601,8:1092603985 trial=NONE untested=
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=false reason=UNREAD midr=1: trial=NONE
+version=1 auto=HIGH kernel=MLAL dotprod=MIDR big=0 complete=true reason=I8MM midr= trial=FAILED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0 complete=true reason=I8MM midr=1:1094703137,15:1359970369 trial=PASSED untested=1
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=40 complete=true reason=DOTPROD midr=0:1093652642,1:1094702194,2:1361018944,3:1092605953,4:1361018945,5:2567901744 trial=PASSED untested=1.0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=14 complete=true reason=I8MM midr=+1:5 trial=NONE untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=468 complete=true reason=I8MM midr=8:1093652691,2:1094701216,10:1093652688,7:1092603955,4:1363116113,3:1092604112,1:1362067538,5:1093654560,6:1091556450,13:1093652689 trial=FAILED untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0 complete=true reason=I8MM midr=0:5,,1: trial=NONE untested=1
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=320 complete=false reason=OFFLINE midr=6:,8:1363116099,10:1094701106,11:1091555377,14: trial=NONE untested=2
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=8192 complete=true reason=NEW_BIG_CORE midr=3 trial=PENDING untested=3
+version=1 auto=LOW kernel=SDOT dotprod=HWCAP big=0 complete=true reason=LITTLE_ONLY midr=0:9223372036854775807 trial=NONE untested=3
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=16640 complete=true reason=NEW_BIG_CORE midr=0:-5 trial=NONE untested=2
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=409 complete=false reason=I8MM midr=0:,1:1091555538,2:1094701218,3:1093652656,4:1360986131,5:1091555536,6:1091555507,7:,8:1092605986,9:1091557379 trial=NONE untested=0
+auto=HIGH kernel=SDOT dotprod=HWCAP big=151 complete=false reason=NEW_BIG_CORE midr=0:1093653521,1:1362067537,2:,3:1359970384,4:1094701218,5:1361018960,6:2568950320,7:1092605955,8:1091555409,9:1091555379,10:1092605955 trial=PENDING untested=1
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=337 complete=true reason=DOTPROD midr=0:1362067537,1:1091555409,2:1363083280,3:1093654531,4:1091555507,5:1359970385,6:1091557376,7:1094702178,8:2567901747,9:1093653603,10:1092605024 trial=FAILED untested=2
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=1 complete=false reason=OFFLINE midr=0:,3:1091555379,5:,7:,13:,14:1363083282 trial=PENDING untested=0
+version=1 auto=HIGH dotprod=NONE big=6144 complete=true reason=NEW_BIG_CORE midr=12:1094701216,1:1092605987,7:1093653569,11:1359937553,10:1092603954 trial=PENDING untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=24576 complete=true reason=NEW_BIG_CORE midr=+9:1093653570,14:1092604944,13:1092604944 trial=FAILED untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP version=2 big=1152 complete=true reason=NEW_BIG_CORE midr=1:1091555537,3:1092603954,4:1093653571,5:2568950322,6:1363083281,7:1362034705,10:1092603984 trial=NONE untested=1
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=1640 complete=false reason= midr=0:,1:1362034707,2:1093653618,3:2567901746,4:2569998896,5:1094701216,6:1361018944,7:,8:1363116096,9:1093653603,10:1092603954,11:1094703104 trial=FAILED untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=89 complete=false reason=NEW_BIG_CORE midr=0:1094703105,1:1094701139,2:1091556369,3:1094701107,4:1092604113,5:,6:1093653603,71:1094701217 trial=FAILED untested=1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=53765 complete=false reason=NEW_BIG_CORE midr=0:1093652688,2:1091555410,3:,6:1092604065,8:1091556417,9:1094701216,12:1092604944,13:2567901747,14:1093652562,15:2567901746 trial=PENDING untested=2147483647
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=0 complete=false reason=UNREAD midr=1: trial=PENDING untested=0
+version=+1 auto=HIGH kernel=PORTABLE dotprod=NONE big=1542 complete=false reason=NEW_BIG_CORE midr=0:1094701104,1:2569998898,2:1091556418,3:1093652659,4:1093652689,5:1091555379,6:,7:1093652658,8:1092604081,9:1091555489,10:1094701105 trial=FAILED untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=4096 complete=false reason=I8MM midr=-1:5 trial=FAILED untested=3
+version=1 auto=HIGH kernel=SDOT dotprod= big=0 complete=true reason=I8MM midr=0:1094702146,1:1363083281 trial=NONE untested=2
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=40971 complete=false reason=NEW_BIG_CORE midr=0:5,,1: trial=PASSED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=42008 complete=false reason=NEW_BIG_CORE midr=13:,7:1091556466,9:1092605984,8:1093652528,3:1092604944,5:1093654529,12:1093654560,15:1092605986,10:1093652657,4:1094703106,11:1094701136,0:2567901746 trial=PENDING untested=3 reason=false
+version=1 auto=HIGH kernel=SDOT dotprod= big=53545 complete=true reason=NEW_BIG_CORE midr=0:1091556418,3:1094702194,4:1093654528,5:2571047472,6:1361018944,8:1093653602,10:1094701137,12:1091556450,14:1094702147,15:1361018962 trial=NONE untested=1
+version=1 auto=LOW kernel=MLAL dotprod=NONE big=1024 complete=true reason=LITTLE_ONLY midr=8:1093654529,10:1093653600 trial=NONE untested=2
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=217 complete=true reason=NEW_BIG_CORE midr=0:1092604994,1:2568950320,2:1091556466,3:2567901746,4:1091557408,5:1091555488,6:1092604992,7:1363083280 trial=PENDING untested=1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big= complete=false reason=NEW_BIG_CORE midr=0:1093652642,1:2569998896,2:1361018961,3:1094703137,4:1091556448,5:1091555409,6:1093652691,7:1360986129,8:1093654561,9: trial=PASSED untested=1
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=391 complete=false reason=OFFLINE midr=0:1093652562,1:1361018947,2:,3:1094701219,4:1094703138,5:1093654560,6:1094701233,7:2567901747,8:1092604065 trial=FAILED untested=0
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=3 complete=true reason=NO_DOTPROD midr=0:1361018944,1:1091557377,2:1092604113,3:2567901746,62:1092605041 trial=NONE untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=912 complete=false reason=I8MM midr=0:9223372036854775807 trial=PENDING untested=1
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=76 complete=false reason=NEW_BIG_CORE midr=0:1092604992,1:1094701265,2:1093653617,3:1091557410,4:,5:1094702146,6:1094701106 trial=FAILED untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=0x1 complete=true reason=NEW_BIG_CORE midr=0:1091557411,1:1091555378,2:1092604083,4:1091557378,10:1094702192,13:1093652657 trial=PENDING untested=3
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=true reason=DOTPROD midr=0:9223372036854775808 trial=PENDING untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0 complete=false reason=I8MM midr=0:5:7 trial=PENDING untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=18528 complete=false midr=0:1091555505,1:1093654531,2:1092604992,5:1092604993,6:,7:1094702178,9:1091555410,11:,12:1091555376,13:1091555506,14:,15:2568950323 trial=PASSED untested=2
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=98 complete=false reason=OFFLINE midr=0:1360986131,1:,2:1362067537,3:1091555377,4:1360986130,5:1362067539,6: trial=NONE untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=17480 complete=true reason=NEW_BIG_CORE midr=14:1363083280,4:1094702146,3:1094701266,12:1093652643,11:1361018963,10:1092603953,15:1092604992,6:1094703104,69:1363116112 trial=NONE untested=3 big=14:1363083280,4:1094702146,3:1094701266,12:1093652643,11:1361018963,10:1092603953,15:1092604992,6:1094703104,69:1363116112
+version=1 auto=MEDIUM kernel=SDOT big=1 complete=false reason=OFFLINE midr=12:1360986129,8:,9:1094703137,0:1093653602 trial=FAILED untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=22432 complete=true reason=I8MM midr=5:1094702178,3:1092605041,8:1091555376,9:1362034707,12:1094701233,14:1093654561,10:2571047475,7:1091555377,15:1092604081,2:1091555538,67:1091555378 trial=FAILED untested=0
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=false reason=UNREAD midr= trial=PENDING untested=
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=21546 complete=false reason=NEW_BIG_CORE midr=0: trial=PASSED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=25672 x=y complete=false reason=NEW_BIG_CORE midr=1:1093653602,3:1359970368,4:1093652656,5:,6:1094702146,7:1091555411,9:1092604994,10:1091556370,11:,13:1092605024,14: trial=FAILED untested=3
+version=1 auto=LOW kernel=MLAL dotprod=NONE big=0 complete=true reason=LITTLE_ONLY midr=0:1091557377,1:1361018960,2:1093652529 trial=PASSED untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=8448 complete=false reason=NEW_BIG_CORE midr=1:1359970386,4:1363116099,6:,8:1092604994,10:1094701106,11:1093653520,13:2568950320 trial=PASSED untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=20500 reason=NEW_BIG_CORE midr=1:1091555376,2:1094703137,4:1362067537,5:1091555536,6:1092605952,10:1093652642,11:1359937554,12:1093653619,13:1092604081,14: trial=FAILED untested=0
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=false reason=UNREAD midr= trial=NONE untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=21072 complete=false reason=NEW_BIG_CORE midr=0:1092604994,2:1091555410,4:1359970387,5:1091556368,6:1092605027,9:,11:1091556418,12:,14:1093653618 trial=PENDING untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=37064 complete=true reason=I8MM midr=0:9223372036854775808 trial=NONE untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=6 complete=false reason=I8MM midr=0:,1:1093652688,2:1093653602,3:2568950320,4:2568950321,5:1363116098 trial=+PASSED untested=1
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=8214 complete=true reason=NEW_BIG_CORE midr=1:2568950320,2:1094701233,4:1091556419,6:1093652562,7:1361018946,8:2567901745,9:1091555539,11:1091557411,13:1094703137,15:1363116098 trial=FAILED untested=2
+version=1 auto=MEDIUM kernel=PORTABLE dotprod=NONE big=50264 complete=false reason=OFFLINE midr=2:1094701265,3:1363116098,4:1093652642,6:1094701136,7:,9:1092605024,10:1359970368,12:1359970387,13:1362067522,14:,15:1359970370 trial=NONE untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=258 complete=false reason=NEW_BIG_CORE midr=0:9223372036854775807 trial=PASSED untested=1
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=2112 complete=true reason=NO_DOTPROD midr=3:1094703105,6:1362067520,11:1093652658 trial=FAILED untested=0 midr=1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=5120 complete=false reason=NEW_BIG_CORE midr=5:,12:1093654561,14:1363116112,10:,7:,3:1363116114,13:1094701136 trial=FAILED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=9412 complete=false reason=NEW_BIG_CORE midr=0:,1:1093653568,2:1092604065,6:1092605040,7:1091556368,10:1093652688,11:1094701136,12:1092605025,13: trial=FAILED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0 complete=false reason=I8MM midr=0:9223372036854775807 trial=NONE untested=1
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=3 complete=true reason=NO_DOTPROD midr=0:1093652563,1:1363116099,2:1094702144,3:1092604064,4:1361018946,5:1363116097,6:1092604946 trial=NONE untested=2147483648
+version=1 x=y auto=HIGH kernel=SDOT dotprod=HWCAP big=36 complete=true reason=I8MM midr=12:1094702147,3:1094701105,0:1091556419,5:1359970371,2:1091556370 trial=FAILED untested=1
+version=1 auto=LOW kernel=MLAL dotprod=NONE big=0 complete=true reason=LITTLE_ONLY midr=15:1094701106 trial=PENDING untested=3
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=3072 complete=false reason=NEW_BIG_CORE midr=2147483647:1 trial=PASSED untested=3
+version=1 auto=MEDIUM kernel=PORTABLE dotprod=NONE big=0 complete= reason=UNREAD midr= trial=PENDING untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=0 complete=true reason=I8MM midr=-1:5 trial=PASSED untested=1
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=true reason=DOTPROD midr=0:1094701217 trial=PASSED untested=+3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=16400 complete=false reason=I8MM midr=0:1093653523,1:1361018963,3:1092605952,4:1363116099,5:1092605040,7:1091555537,8:1094703106,10:1093652528,12:,14:1094702178 trial=PASSED untested=1
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=43 complete=false reason=NEW_BIG_CORE midr=0: trial=NONE untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=32904 complete=true reason=NEW_BIG_CORE midr=+1:5 trial=FAILED untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=18241 complete=true reason=I8MM midr=0:1091555377,2:1093654560,5:1359970386,6:1359970368,7:1094701265,8:1093654560,9:1094701107,10:1093652561,11:1091555410,12:1360986131,14:1093653619 trial=FAILED untested=2
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=337 complete=true reason=DOTPROD midr=0:1363116112,1:1092604114,2:2567901747,3:1091556451,4:1094701104,5:1093653521,6:1359970384,7:1093653521,8:1093652531 trial=NONE untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=0 complete=true reason=NEW_BIG_CORE midr=7:1093653571,1:1361018960,15:1091555408,68:1092603984 trial=PASSED untested=3
+version=1 auto=MEDIUM kernel=PORTABLE dotprod=NONE big=0 complete=false reason=UNREAD midr=0: trial=NONE untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=137 complete=true reason=NEW_BIG_CORE midr=0:1093653601,1:1091557376,2:1094701232,3:1093653571,4:2571047475,5:1094703137,6:1094703137,7:1361018946 trial=FAILED untested=2147483648
+version=1 auto=LOW kernel=MLAL dotprod=NONE big=0 complete=true reason=LITTLE_ONLY midr=0: trial=PENDING untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=54982 complete=true reason=NEW_BIG_CORE midr=3 trial=FAILED untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=16384 complete=true reason=NEW_BIG_CORE midr=2147483647:1 trial=PASSED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0 complete=true reason=NEW_BIG_CORE midr= trial=PASSED untested=1
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=160 complete=true reason=NEW_BIG_CORE midr=5:1094702194,7:1094701139,12:1091557376 trial=PASSED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=1525 complete=false reason=NEW_BIG_CORE midr=0:1092604083,1:1093652640,2:1093653603,3:1363083282,4:,5:1093654560,6:1359970384,7:1092605985,8:1091557410,9:1359970368,10:1093653520 trial=PENDING untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=467 complete=false reason=NEW_BIG_CORE midr=0:1092603987,1:2568950320,4:1091556418,5:1094702144,6:1092603987,7:,8:,10:1359970384,11:1092605984,12:1093653601,15:1094702099,67:1094701233 trial=FAILED untested=2
+version=1 auto=MEDIUM kernel=PORTABLE dotprod=NONE big=4 complete=false reason=OFFLINE midr=1:1093653603,2:1091556448,3:,6:1363116112,7:,13:1093652530 trial=PENDING untested=1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=12 complete=false reason=I8MM midr=0:1362067520,1:1361018947,2:2568950323,3:1360986131,4:1092605987,5:1094703106,6:1094701232,9:1091557379,10:1094701267,13:1092605955,15: trial=PENDING untested=2
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=1034 complete=false reason=NEW_BIG_CORE midr=0:1093652530,6:1091555409,8:1091555377,12:1094703139,1:1092605040,14:1093654531,11:,3:1092603986,15:1094701233,4:1092603955,10:1093654563 trial= untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=2 complete=false reason=NEW_BIG_CORE midr=0:9223372036854775807 trial=PENDING untested=3
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=1216 complete=false reason=OFFLINE midr=0:9223372036854775808 trial=NONE untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=2208 complete=+true reason=I8MM midr=1:1092605041,2:1092603952,4:1092604065,5:1361018947,6:1093652643,7:1093653523,11:1091557377,12:1092605953,14:1091555536,15:2567901744 trial=NONE untested=3
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=8 complete=false reason=OFFLINE midr=0:,1:,2:1094702177,3:1093653602 trial=FAILED untested=2
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=512 complete=false reason=NEW_BIG_CORE midr=9:1362034704,3: trial=NONE untested=3
+version= auto=HIGH kernel=MLAL dotprod=NONE big=43565 complete=false reason=NEW_BIG_CORE midr=0:1094701233,1:1094701106,2:1093652643,3:1091555506,4:1092604945,5:1094701106,8:,9:1091555507,10:,11:1091556467,13:1091556451,15:,66: trial=FAILED untested=2
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=20488 complete=false reason=NEW_BIG_CORE midr=11:1092603955,1:1093653603,12:,3:1359937552,14:1094701219 trial=FAILED untested=0
+version=+1 auto=HIGH kernel=SDOT dotprod=HWCAP big=4121 complete=false reason=NEW_BIG_CORE midr=0:1093653617,1:1363116112,3:1093652659,4:,7:1361018960,12:1092604944,15:1093652642 trial=NONE untested=2
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=-9223372036854774272 complete=true reason=NEW_BIG_CORE midr=7:1360986129,8:1094701234,9:1094702146,10:1092605024,63:1093652657 trial=PENDING untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=1673 complete=false reason=I8MM midr=0:-5 trial=PENDING untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=0 complete=false reason=I8MM midr=0:5,,1: trial=PENDING untested=3
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=16 complete=true reason=DOTPROD midr=2147483648:5 trial=PASSED untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=20544 complete=true reason=NEW_BIG_CORE midr=+1:5 trial=FAILED untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=38982 complete=true reason=NEW_BIG_CORE midr=14:1093652690,11:1092605986,15:1359970371,1:1093654563,13:1362067538,6:1091557409,12:1362067539,10:1094701266,2:1363116098,9:1092604992,0:1359970384,4:1094702192 trial=PASSED untested=+0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=3 complete=false = reason=I8MM midr=0:1091555537,1:,2:1092604992,3:1362067538 trial=PENDING untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=39 complete=true reason=NEW_BIG_CORE midr=0:1094701105,1:1091556451,2:1091556451,3:1092604947,4:1363116112,5:1094702097 trial=PASSED untested=1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=1589 complete=false reason=I8MM midr=0:,1:1363116099,2:1094702177,3:1091556465,4:1094702194,5:1092605026,6:,7:1093654563,8:1094701267,9:1359970386,10:1363116113,11:1094702194 trial=PASSED untested=
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=128 complete=true reason=NO_DOTPROD midr=0:1093654562,4:2571047473,7:1093652531 trial=PASSED untested=2
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=false reason=OFFLINE midr=0:1093652657,1: trial=FAILED untested=3
+version=1 auto=LOW kernel= dotprod=HWCAP big=7 complete=true reason=LITTLE_ONLY midr=0:1094701104,1:1363116115,2:1091557376,3:1092605027 trial=PENDING untested=1
+version=1 auto=LOW kernel=MLAL dotprod=NONE big=0 complete=true reason=LITTLE_ONLY midr=2:1094701106,3:1092605955,8:1091556449 trial=FAILED untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=43098 complete=true reason= midr=7:1092605987,13:1093654563,11:1091557379,1:1092603984,2:1091555505,4:1362034707,6:2571047474,3:1363116099,10:1091555379,5:1094701233,15:1091555378,14:1092603953 trial=PENDING untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=+NONE big=23 complete=true reason=I8MM midr=0:1092605984,1:1094702193,2:1094701139,3:1092604082,4:1091555409 trial=PASSED untested=3
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=4096 complete=false reason=OFFLINE midr=0:1093654562,2:1091555379,12:,14: trial=NONE untested=0
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=699 complete=false reason=OFFLINE midr=0:1092603984,1:1093654529,2:1092604064,3:1093653600,4:1092603985,5:1093654530,6:1091555505,7:,8:,9:1091555488,71:1091555491 trial=PASSED untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=-9223372036854775808 complete=false reason=NEW_BIG_CORE midr=0:1092603985,2:1094703105,4:1363116096,11:,13:,14:,15:1359937554 trial=PASSED untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=-1 complete=false reason=NEW_BIG_CORE midr=7:1093652656,0:,8:1092604113,9:1093653570,4:1092604082,15:,2:1094701232,13:1091556416,6:1092603987,14:2569998898 trial=PASSED untested=2
+version=1 auto=LOW kernel=MLAL dotprod=NONE big=8193 complete=true reason=LITTLE_ONLY midr=-1:5 trial=PASSED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=24 complete=true reason=I8MM midr=0:1091555504,1:1091556370,2:1091557411,3:1092604946,4:1093652688,5:1093652562,6:1092605952,7:1092604115 trial=PENDING untested=1
+version=1 auto=LOW kernel=MLAL dotprod=MIDR big=2 complete=true reason=LITTLE_ONLY midr=1:1363116114,5:1093652560 trial=+PASSED untested=3
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=47112 complete=false reason=NEW_BIG_CORE midr=-1:5 trial=PASSED untested=2
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=18446744073709551615 complete=true reason=NEW_BIG_CORE midr=0:1093653570,1:1094702097,2:1094701107,3:1362034707,4:1091556371,5:1093652530 trial=PENDING untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=16454 complete=true reason=NEW_BIG_CORE midr=0:1092603955,1:1092605987,2:1093653570,3:1094702193,4:1094701219,5:1093653570,6:1093652657,8:1094703136,9:1091555408,11:1094702144,13:1359937555,14:2568950323 trial=PASSED untested=0
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=false reason=UNREAD midr=2147483648:5 trial=FAILED untested=1
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=34816 complete=true reason=NEW_BIG_CORE midr=0:9223372036854775808 trial=PENDING untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=16384 complete=true reason=NEW_BIG_CORE midr=0:5:7 trial=PENDING untested=3
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=32832 complete=true reason=dotprod midr=13:1360986128,6:1363116099,10:1092605027,4:1094703107,15:2571047474,11:1094702098,14:1093653603,1:1093653568 trial=FAILED untested=1
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=18446744073709551615 complete=true reason=NO_DOTPROD midr=1:1363116115,2:1094702146,7:1361018945,10:1093652690,15:1093654530 trial=PENDING untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0x1 complete=true reason=I8MM midr=10:1092604083,9:1091557411,0:1093652642 trial=NONE untested=0
+garbage version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=41361 complete=true reason=NEW_BIG_CORE midr=0:1093652640,4:1360986131,5:1091555539,6:1092604114,7:1093652560,8:1094701265,10:1093654562,11:1363116115,12:2569998898,13:1092604115,15:1362034706 trial=FAILED untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=41778 complete=false reason=NEW_BIG_CORE midr=4:2571047473,13:1094702192,5:2567901746,11:1091555536,0:1363083283,9:1091556416,1:1091556419,8:,7:1093653521,15:1362067536 trial=PENDING untested=1 big=false
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=33792 complete=true reason=NEW_BIG_CORE midr=0:9223372036854775807 trial=FAILED untested=1
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=1584 complete=false reason=NEW_BIG_CORE midr=0:1092605955,1:1093652529,2:1094702145,3:1363116114,4:1091555489,5:1363083282,6:1091555378,7:1094702096,8:1091555410,9:,10:1094702194 trial=FAILED untested=2147483647
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=4096 complete=true reason=DOTPROD midr=3:1094701265,7:1361018961,12:1093652562 trial=FAILED untested=1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=320 complete=true reason=I8MM midr=3:1092604947,4:1362067521,5:1092605041,6:1091556467,8:1362067536,13:1363083282,14:1361018963,15:1091557376 trial=PENDING untested=1
+version=1 auto=HIGH kernel= dotprod=HWCAP big=1610 complete=true reason=NEW_BIG_CORE midr=0:1094701219,1:1094702194,2:1092605984,3:1362067523,4:1359970387,5:1091555488,6:1092603953,7:1093653522,8:1092603954,9:1091557376,10:1091556466,11:2567901746 trial=PENDING untested=0
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=34816 complete=true reason=NO_DOTPROD midr=0:9223372036854775808 trial=NONE untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0 complete=true reason=NEW_BIG_CORE midr=5:1091556368,0:1094701106 trial=PENDING untested=1.0
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=false reason=UNREAD midr=+1:5 trial=PASSED untested=0
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=5 complete=false reason=OFFLINE midr=0:5,,1: trial=NONE untested=0
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=0 complete=false reason=+UNREAD midr=0: trial=PENDING untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0 complete=false reason=NEW_BIG_CORE midr=2:,13:1093653568 trial=NONE untested=3
+garbage version=1 auto=HIGH kernel=MLAL dotprod=NONE big=8448 complete=true reason=I8MM midr=8:1094702145,13:1359970370,11:1092604113,7:1094703106,12:2571047473 trial=NONE untested=3
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=5 reason=DOTPROD midr=0:1093652659,1:1091555489,2:1092603986,3:1091556466,4:1363083282,5:1360986130 trial=FAILED untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=5256 complete=false reason=NEW_BIG_CORE midr=1:1094702179,3:,6:1093652658,7:,10:1094702193,12:1092604947,14:1359970385,63:1094703107 trial=PASSED untested=3
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=false reason=UNREAD midr= trial=NONE untested=1
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=4 complete=false reason=OFFLINE midr=14:1362067539,11:,8:1091556450,10:1094702147,2:2569998896 trial=PASSED untested=1 kernel=NONE
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=114 complete=true reason=NEW_BIG_CORE midr=0:1094702098,1:1091555488,2:1359970369,3:1363116096,4:1094702098,5:1094702099,6:1093652641,7:1092603985,8:1093654530,9:1092603985 trial=PASSED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=1032 complete=false reason=I8MM midr= trial=PENDING untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=128 complete=true reason=NEW_BIG_CORE midr=0:1091555410,1:1091556369,6:1092604994,7:1092604946,9:1094703106,12:1094702098 trial=PASSED x=y untested=3
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=true reason=DOTPROD midr=-1:5 trial=PENDING untested=2
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=4 complete=true reason=I8MM midr=0:1091557379,1:2569998896,2:2567901746,3:1093652531,4:1362034706,5:1091556368,6:1093654528,7:1091557379,8:1094703136,9:1093652656,10:1094702176 trial=NONE untested=-1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=18446744073709551615 complete=true reason=NEW_BIG_CORE midr=0:1093653521,1:1093652641 trial=NONE untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=none big=214 complete=false reason=NEW_BIG_CORE midr=4:1091555488,11:1092604066,2:,3:1360986130,7:1094703137,6:1093653520,8:1360986128,1:1093654530,15: trial=PENDING untested=1
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=33049 complete=true reason=NEW_BIG_CORE midr=0:5,,1: trial=FAILED untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=0 complete=false reason=I8MM midr= trial=PENDING untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=1344 complete=true reason=NEW_BIG_CORE midr=0:1091555378,2:1093654562,6:1092604992,8:1092605953,10:1361018962,14:1093654562 trial=NONE untested=0
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=0 complete=true reason=NEW_BIG_CORE midr=13:1361018947,7:1359970385,2:1093654560 garbage trial=NONE untested=3
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=0 complete=false reason=UNREAD midr= trial=FAILED x=y untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=8385 complete=false reason=I8MM midr=0:1093652560,1:,5:1094703138,6:1092604081,7:1091555379,10:1094701137,13:1091555539 trial=PENDING untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=0 complete=true reason=NEW_BIG_CORE midr=7:1091556370 trial=PENDING untested=2 version=PENDING
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=8193 complete=false reason=NEW_BIG_CORE midr=3 trial=PASSED untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=2116 complete=false reason=NEW_BIG_CORE midr=0:,1:1094701105,2:,6:1091557409,7:1091555411,8:2569998898,9:1093653569,11:,13:1092603954,14:1092604992,15:1093652529 trial=PASSED untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=16 complete=true reason=NEW_BIG_CORE midr=1:1093652560,2:1093652656,4:1094701264,13:1092605987 trial=NONE untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=4298 complete=false reason=I8MM midr=0:1093652563,1:1091555490,2:,3:1091555506,5:1091555505,6:1094701138,7:1092603986,8:1094702193,9:1094701266,10:,12:2571047472,13:1359970386 trial=FAILED untested=1
+version=1 auto= kernel=SDOT dotprod=HWCAP big=0 complete=false reason=UNREAD midr= trial=PENDING untested=3
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=false reason=UNREAD midr=2147483647:1 trial=FAILED untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=1537 complete=true reason=NEW_BIG_CORE midr=0:1092605026,1:1092605986,2:1094701219,3:1094702098,4:2567901744,5:1093652643,8:1094702145,9:1092604114,10:1359970368,11:1093653619,14:1094703106,15:1091556450 trial=PENDING untested=
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=0 complete=false reason=UNREAD midr=13: trial=PASSED untested=3 garbage
+version=1 auto=HIGH kernel=sdot dotprod=HWCAP big=83 complete=true reason=NEW_BIG_CORE midr=0:1093652640,1:1091556416,2:1093653603,3:1092605986,4:1363116112,5:1094701107,6:1091556465,7:1091557410,8:1359970386,9:2571047473,10:1094702145 trial=FAILED untested=3
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=true reason=DOTPROD midr=12:1363116097,8:1093654530 trial=FAILED untested=3
+version=1 auto=MEDIUM kernel=MLAL big=16384 complete=true reason=NO_DOTPROD midr=1:1359970384,3:1092605954,8:1363116097,14:1361018960 trial=PASSED untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0 complete=false reason= midr= trial=PENDING untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=776 complete=false reason=I8MM midr=0:-5 trial=FAILED untested=3
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=28 complete=false reason=OFFLINE midr=0:1091555506,1:1093652689,2:,3:1094703107,4:,5:1094701218 trial=FAILED untested=3
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=-9223372036854775808 complete=false reason=I8MM midr= trial=FAILED untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=40977 complete=false reason=NEW_BIG_CORE midr=15:,9:1094702146,2:1362067522,0:1360986128,12:1091555377,4:2571047474,13:1091555376 trial=FAILED untested=2147483648
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=67 complete=true reason=NEW_BIG_CORE midr=0:1093654562,1:1094703104,2:1363116115,6:1093652640,7:1094701105 trial=NONE untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0 complete=false reason=NEW_BIG_CORE midr=1:,8:1359937555 trial=PASSED untested=1
+auto=HIGH kernel=SDOT dotprod=HWCAP big=9 complete=false reason=NEW_BIG_CORE midr=0:1363116112,3:1091556467,9:1093652563,13:1093653619,6:,15:2567901746,7:1360986128,11:1091556449,69:1092605987 trial=NONE untested=3
+version=1 auto=MEDIUM kernel=PORTABLE dotprod=NONE big=128 complete=true reason=NO_DOTPROD midr=7:2569998897,8:1092604066 trial=PENDING untested=1
+auto=HIGH kernel=MLAL dotprod=NONE big=6149 complete=false reason=NEW_BIG_CORE midr=0:1091555539,1:1094701219,2:1362067537,4:,7:1093653571,11:1094701104,12:1093652530,13:1091556371 trial=PASSED untested=3
+version=1 auto=MEDIUM kernel=PORTABLE dotprod=NONE big=1 complete=true reason=NO_DOTPROD trial=PENDING untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0 complete=false reason=NEW_BIG_CORE midr=0: trial=PASSED untested=1
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=122 complete=false reason=I8MM midr=0:-5 trial=NONE untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=4465 complete=false reason=NEW_BIG_CORE midr=2147483647:1 trial=NONE untested=2
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=32777 complete=true reason=NO_DOTPROD midr=0:1094701219,3:1092605027,5:1091556417,8:1093652643,10:1091557378,11:1092603984,13:1091555379,14:1091555491,15:1092603984 trial=PENDING untested=2 kernel=NONE
+garbage version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=2056 complete=false reason=OFFLINE midr=2:1093652689,11:1094701218,8:1094701234,9:,13:,3:2568950321 trial=PASSED untested=2
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=57984 complete=false reason=NEW_BIG_CORE midr=13:1362034707,0:,9:1093652658,15:1092604112,7:1362067536,1:1092604945,14:1362067537 trial=PASSED untested=1
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=2752 complete=false reason=NEW_BIG_CORE midr=+1:5 trial=NONE untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=2 complete=false reason=NEW_BIG_CORE midr=8:1091555377,10:1093653617,11:,1:1359937555,2:1091555536 trial=PENDING untested=2 untested=false
+version=1 auto=HIGH kernel=MLAL dotprod= big=0 complete=false reason=I8MM midr=0:,1:,2:1093653520,3:1091555489 trial=PENDING untested=3
+auto=MEDIUM kernel=SDOT dotprod=HWCAP big=256 complete=false reason=OFFLINE midr=8:,14:1092604945 trial=PENDING untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=4384 complete=true reason=NEW_BIG_CORE midr=6:1091555539,12:1359970369,8:1092604065,3:1361018947,5:1093653617,10:1094702147,9:1094701217,1:1092605041,4:1091556370 trial=PENDING untested=3 kernel=4384
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=5 complete=true reason=NEW_BIG_CORE midr=0:-5 trial=PASSED untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=50848 complete=true reason=I8MM midr= trial=FAILED untested=1
+auto=HIGH kernel=PORTABLE dotprod=NONE big=0 complete=true reason=NEW_BIG_CORE midr=0:1093652657,1:1362034705 trial=PASSED untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=8386 complete=true reason=NEW_BIG_CORE midr=1:1092604067,6:1092605954,7:1091556416,8:1362067537,11:1362067522,13:1094701107 trial=PASSED untested=0 version=2
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=10 complete=true reason=DOTPROD midr=0:5:7 trial=PENDING untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=18446744073709551615 complete=true reason=NEW_BIG_CORE midr=0:2569998898,1:1094703139 trial=PENDING untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0 complete=true reason=I8MM midr=-1:5 trial=PENDING untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0 complete=true reason=I8MM midr=8:1092604065 trial=PENDING untested=3
+version=1 auto=+MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=true reason=DOTPROD midr=11:1093652642,15:1091555409,9:1363116112 trial=NONE untested=3
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=5 complete=true reason=NO_DOTPROD midr= trial=PENDING untested=3
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=4 complete=true reason=NO_DOTPROD midr=+1:5 trial=PASSED untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=4480 complete=false reason=new_big_core midr=0:1093654561,3:,4:,6:1362067539,7:1094701139,8:1094701265,10:1094702146,12:1361018962,14:1093652656 trial=NONE untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=8204 complete=false reason=NEW_BIG_CORE midr=0:5:7 trial=PENDING untested=0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP version=2 big=162 complete=false reason=NEW_BIG_CORE midr=0:1093654563,1:1092604947,2:1093653522,3:1094703139,4:1091556467,5:1359970370,6:,7:1092603954 trial=PASSED untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=9348 complete=true reason=I8MM midr=0: trial=NONE untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=326 complete=false reason=NEW_BIG_CORE midr=0:,1:1093653522,2:1092604993,3:1361018960,4:1093652560,5:1361018963,6:1092603953,7:1092604066,8:1359970369 trial=FAILED untested=1.0
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=4144 complete=false reason=I8MM midr=1:,2:1361018961,4:1362067521,5:1092605954,10:1091555538,11:,12:1093653522,15:1091556419 trial=FAILED = untested=2
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=1650 complete=true reason=NEW_BIG_CORE midr=0:2571047472,1:1091555408,2:1359937552,3:1091555506,4:1093652656,5:1091555505,6:1092604992,7:1091555376,8:1094702146,9:1361018963,10:1363116098,11:1092604112 trial=NONE untested=
+version=1 auto=MEDIUM kernel=MLAL dotprod=+NONE big=144 complete=false reason=OFFLINE midr=0:2571047475,1:1363116096,2:1363116114,3:,4:2571047474,5:1361018962,6:2568950323,7:1362067522 trial=PENDING untested=2
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=12320 complete=false reason=I8MM midr=0:9223372036854775807 trial=NONE untested=3
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=131 complete=false reason=OFFLINE midr=0:1362067521,1:1361018960,2:1094701136,3:1091556417,4:1092604115,5:1363116114,6:1094701235,7:,8:1359970387,9:1362067539 trial=PASSED untested=1 trial=SDOT
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=34920 complete=false reason=I8MM midr=0:1359937555,1:,3:,4:1092604944,5:2567901747,6:1094702147,8:1091555536,11:1363116115,15: trial=PASSED untested=2147483648
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=-1 complete=false reason=NEW_BIG_CORE midr=9:,6:,1:1091557409 trial=PASSED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0x1 complete=true reason=NEW_BIG_CORE midr=0:1094702195,1:1094702194,2:1091556371,3:1362067536,4:2567901746,5:1093652528,6:1094702098,7:1093652658,8:1092605953,9:1094701218,10:2569998896,11:1091555506,62:1091556464 trial=NONE untested=0
+version=1 auto=HIGH kernel=PORTABLE dotprod=NONE big=1316 complete=false reason=NEW_BIG_CORE midr=2:1362067538,5:,6:1093654561,8:1363116098,9:1092603952,10:1094701267,11:1359970387,12:2567901745 trial=PASSED untested=3 dotprod=PORTABLE
+version=1 auto=MEDIUM kernel=MLAL dotprod=NONE big=2 complete=true reason=NO_DOTPROD midr=0:1093652641,1:1094703106,2:1094702145,3:1093652530,4:1361018961,5:1094702146 trial=NONE untested=2147483648
+version=1 auto=HIGH kernel=SDOT dotprod=HWCAP big=33164 complete=true reason=NEW_BIG_CORE midr=3 trial=PASSED untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=37904 complete=false reason=NEW_BIG_CORE midr=3:2567901747,12:1093653520,10:1093652642,8:1359970385,6:1360986128,9:1091555490,2:1091555538,1:,4:1363116098,15:1091555537,14:1092604065 trial=NONE untested=0 dotprod=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=0 complete=false reason=I8MM midr=3 trial=PASSED untested=1
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=0 complete=true reason=DOTPROD midr=13:1094701235 trial=PENDING untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=2 complete=true reason=NEW_BIG_CORE midr=2147483648:5 trial=PASSED untested=1
+version=1 auto=MEDIUM kernel=SDOT dotprod=HWCAP big=778 complete=false reason=OFFLINE midr=0:1092604995,1:,3:1093653601,4:1361018944,8:1362067520,9:1093652642,10:1094701267,13:1362067538 trial=NONE untested=3
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=2320 complete=true reason=NEW_BIG_CORE trial=NONE untested=2
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=39936 complete=true reason=NEW_BIG_CORE midr=0:1093654560,2:1093653600,6:1093652642,9:1091555379,10:1092603987,11:1092605042,12:1093652657,15:1092603985 trial=PASSED untested=1
+version=1 auto=HIGH kernel=SDOT dotprod= big=68 complete=false reason=I8MM midr=2:1093653618,4:1091555491,6:,12: trial=PENDING untested=0
+version=1 auto=HIGH kernel=MLAL dotprod=NONE big=1 complete=true reason=NEW_BIG_CORE midr=0:1092604945,7:1093653570,2:1091555377,9:1093653522 trial=NONE untested=3

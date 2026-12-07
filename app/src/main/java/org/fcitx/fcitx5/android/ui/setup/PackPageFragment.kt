@@ -27,7 +27,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.databinding.GuideHeadingBinding
-import org.fcitx.fcitx5.android.guide.GuidePackPage
+import org.fcitx.fcitx5.android.engine.rs.RustGuide
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.utils.styledColor
@@ -110,11 +110,11 @@ class PackPageFragment : Fragment() {
         }
         status.setCompoundDrawablesRelativeWithIntrinsicBounds(if (now is PackStatus.Ready) R.drawable.ic_baseline_check_circle_24 else 0, 0, 0, 0)
         status.isVisible = !status.text.isNullOrEmpty()
-        note.isVisible = GuidePackPage.warns(now)
+        note.isVisible = RustGuide.warns(now)
         val running = PackImports.running.value
         progress.text = running?.takeIf { it.file.isNotEmpty() }?.let { ctx.getString(R.string.pack_importing, it.file, it.percent) }
         progress.isVisible = !progress.text.isNullOrEmpty()
-        results.text = PackImports.results.value?.filterNot { GuidePackPage.restates(it.result, now) }
+        results.text = PackImports.results.value?.filterNot { RustGuide.restates(it.result, now) }
             ?.joinToString("\n\n") { PackImports.describe(ctx, it) }
         results.isVisible = !results.text.isNullOrEmpty()
         val guide = activity as? SetupActivity

@@ -1,0 +1,13 @@
+[package]
+name = "youmo-settings"
+description = "youmo-ime's settings for every platform: each one's key, type, default, range and when it is shown; settings search; the device's performance level"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

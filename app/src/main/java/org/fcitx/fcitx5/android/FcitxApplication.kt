@@ -29,6 +29,7 @@ import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.importedUserDataMarker
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustGuide
 import org.fcitx.fcitx5.android.guide.GuideState
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.ui.guide.IntroPages
@@ -219,15 +220,31 @@ class FcitxApplication : Application() {
             imported.delete()
         }
 
-        /** Once an install: a new one is given the full guide, an upgrade every version intro ([GuideState.classify]). */
-        internal fun judgeGuide(prefs: AppPrefs, directBoot: Boolean, engineDir: () -> File, packsDir: () -> File, newest: String = IntroPages.newest) {
+        /** Once an install: a new one is given the full guide, an upgrade every version intro ([RustGuide.classify]). */
+        internal fun judgeGuide(
+            prefs: AppPrefs,
+            directBoot: Boolean,
+            engineDir: () -> File,
+            packsDir: () -> File,
+            newest: String = IntroPages.newest,
+            classify: (firstRun: Boolean?, engineDir: Boolean, packs: Boolean) -> GuideState = { f, e, p -> RustGuide.classify(RustGuide.hadData(f, e, p), newest) },
+        ) {
             // the credential-encrypted prefs cannot be read before the first unlock
             if (directBoot) return
             val internal = prefs.internal
             if (internal.introSeen.sharedPreferences.contains(internal.introSeen.key)) return
             val firstRun = internal.firstRun.takeIf { it.sharedPreferences.contains(it.key) }?.getValue()
-            val had = GuideState.hadData(firstRun, engineDir().exists(), packsDir().list().orEmpty().isNotEmpty())
-            val state = GuideState.classify(had, newest)
+            val state = try {
+                classify(firstRun, engineDir().exists(), packsDir().list().orEmpty().isNotEmpty())
+            } catch (e: LinkageError) {
+                // no guide without the engine: judged at a start that has it
+                Timber.w(e, "guide: not judged, the engine did not load")
+                return
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                // a panic is uniffi's InternalException, a kotlin.Exception: thrown here it would end every start until judged
+                Timber.w(e, "guide: not judged, the engine failed")
+                return
+            }
             internal.guidePending.setValue(state.guidePending)
             internal.introSeen.setValue(state.introSeen.orEmpty())
         }

@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.graphics.drawable.DrawerArrowDrawable
@@ -33,7 +34,8 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.ThisDevice
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.databinding.ActivityMainBinding
-import org.fcitx.fcitx5.android.guide.GuideOpening
+import org.fcitx.fcitx5.android.engine.rs.RustGuide
+import org.fcitx.fcitx5.android.engine.rs.RustGuideOpening
 import org.fcitx.fcitx5.android.guide.GuidePolicy
 import org.fcitx.fcitx5.android.guide.Intro
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
@@ -56,8 +58,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var navController: NavController
 
-    // a singleTask keeps its intent: how this opening came is used once, at its resume
-    private var opening = GuideOpening()
+    // a singleTask keeps its intent: how this opening came is used once, at its resume; null where the engine did not load,
+    // the guide then skipped for the settings' home (which says the engine failed)
+    private var opening: RustGuideOpening? = null
 
     private var introRead: Job? = null
 
@@ -93,43 +96,52 @@ class MainActivity : AppCompatActivity() {
         }
         // recreated: the pages are restored and the intent was acted on
         val entry = if (savedInstanceState == null) processIntent(intent) else GuidePolicy.Entry.LAUNCHER
-        opening = GuideOpening(entry, savedInstanceState?.getBoolean(KEY_DECIDE))
+        opening = try {
+            Hooks.opening(entry, savedInstanceState?.getBoolean(KEY_DECIDE))
+        } catch (e: LinkageError) {
+            Timber.w(e, "guide: skipped, the engine did not load")
+            null
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            // a panic is uniffi's InternalException, a kotlin.Exception
+            Timber.w(e, "guide: skipped, the engine failed")
+            null
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean(KEY_DECIDE, opening.saved(reading = introRead?.isActive == true))
+        opening?.let { outState.putBoolean(KEY_DECIDE, it.saved(reading = introRead?.isActive == true)) }
     }
 
     override fun onResume() {
         super.onResume()
         // the system's settings open this singleTask activity over the gone setup, and the launcher only brings the task back
-        opening.resumed()?.let(::showGuide)
+        opening?.resumed()?.let(::showGuide)
     }
 
     override fun onRestart() {
         super.onRestart()
-        opening.restarted()
+        opening?.restarted()
     }
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        dropRead(opening.userLeft())
+        opening?.userLeft()?.let(::dropRead)
     }
 
     override fun onPause() {
-        opening.paused(isChangingConfigurations)?.let(::dropRead)
+        opening?.paused(isChangingConfigurations)?.let(::dropRead)
         super.onPause()
     }
 
     @Deprecated("Deprecated in Java")
     @Suppress("DEPRECATION")
     override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
-        opening.opened()
+        opening?.opened()
         try {
             super.startActivityForResult(intent, requestCode, options)
         } catch (e: ActivityNotFoundException) {
-            opening.notOpened()
+            opening?.notOpened()
             throw e
         }
     }
@@ -144,7 +156,7 @@ class MainActivity : AppCompatActivity() {
     private fun showGuide(entry: GuidePolicy.Entry) {
         val state = AppPrefs.getInstance().internal.guideState()
         val intros = IntroPages.intros()
-        fun decide(shown: List<Intro>) = GuidePolicy.decide(
+        fun decide(shown: List<Intro>) = RustGuide.decide(
             state,
             enabled = InputMethodUtil.isEnabled(),
             selected = InputMethodUtil.isSelected(),
@@ -156,7 +168,7 @@ class MainActivity : AppCompatActivity() {
             val bySkip = (it as? GuidePolicy.Decision.None)?.bySkip == true
             Timber.i("guide: %s from %s%s", it, entry, if (bySkip) ", skipped this process" else "")
         }
-        if (!GuidePolicy.mayShowIntro(state, entry, intros)) return show(decide(intros))
+        if (!RustGuide.mayShowIntro(state, entry, intros)) return show(decide(intros))
         if (introRead?.isActive == true) return
         introRead = lifecycleScope.launch {
             val now = try {
@@ -168,9 +180,9 @@ class MainActivity : AppCompatActivity() {
                 null
             }
             // the intros are for the input methods in use: unread, none this time (nor marked seen)
-            val shown = now?.uses(AppPrefs.getInstance().keyboard.imKeyboards())?.let { uses -> intros.map { it.shownTo(uses) } }.orEmpty()
+            val shown = now?.uses(AppPrefs.getInstance().keyboard.imKeyboards())?.let { uses -> intros.map { RustGuide.shownTo(it, uses) } }.orEmpty()
             // a leave or a page opened cancels it; STARTED, as an answer at once comes in onResume before the lifecycle says resumed
-            if (opening.answered(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED), isChangingConfigurations)) {
+            if (opening?.answered(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED), isChangingConfigurations) == true) {
                 show(decide(shown))
             } else {
                 Timber.i("guide: intro read dropped, not resumed")
@@ -194,7 +206,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        opening.newIntent(processIntent(intent))
+        opening?.newIntent(processIntent(intent))
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -264,6 +276,12 @@ class MainActivity : AppCompatActivity() {
             save()
         }
         super.onStop()
+    }
+
+    /** Tests fail the library. */
+    @VisibleForTesting
+    internal object Hooks {
+        var opening: (GuidePolicy.Entry, Boolean?) -> RustGuideOpening = ::RustGuideOpening
     }
 
     companion object {

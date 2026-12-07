@@ -30,7 +30,7 @@ import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.databinding.ActivitySetupBinding
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.guide.GuidePage
+import org.fcitx.fcitx5.android.engine.rs.RustGuide
 import org.fcitx.fcitx5.android.guide.GuidePolicy
 import org.fcitx.fcitx5.android.guide.GuidePolicy.ENABLE
 import org.fcitx.fcitx5.android.guide.GuidePolicy.FEATURE
@@ -154,7 +154,7 @@ class SetupActivity : AppCompatActivity() {
         return intent.getStringArrayExtra(EXTRA_VERSIONS)?.getOrNull(at)?.takeIf { it.isNotEmpty() }
     }
 
-    private fun guidePages(): List<String> = GuidePolicy.SETUP + GuidePage.shownTo(IntroPages.guide(), uses()).map { FEATURE + it.id }
+    private fun guidePages(): List<String> = GuidePolicy.SETUP + RustGuide.shownTo(IntroPages.guide(), uses()).map { FEATURE + it.id }
 
     /** As ticked on the input method page; before it is read, a new install's pinyin. */
     private fun uses(): Uses {
@@ -167,19 +167,19 @@ class SetupActivity : AppCompatActivity() {
             val on = pages.getOrNull(current)
             pages = shown
             adapter.notifyDataSetChanged()
-            on?.let { binding.viewpager.setCurrentItem(GuidePolicy.landOn(it, shown, IntroPages.guide()), false) }
+            on?.let { binding.viewpager.setCurrentItem(RustGuide.landOn(it, shown, IntroPages.guide()), false) }
             updateBar()
         }
         if (model.read.value is GuideModel.Read.Reading) return
         landing?.let {
             landing = null
-            binding.viewpager.setCurrentItem(GuidePolicy.landOn(it, pages, IntroPages.guide()), false)
+            binding.viewpager.setCurrentItem(RustGuide.landOn(it, pages, IntroPages.guide()), false)
             selected(current)
         }
     }
 
     private fun startAt(): Int = when (mode) {
-        Mode.GUIDE -> GuidePolicy.landOn(intent.getStringExtra(EXTRA_START) ?: WELCOME, pages, IntroPages.guide())
+        Mode.GUIDE -> RustGuide.landOn(intent.getStringExtra(EXTRA_START) ?: WELCOME, pages, IntroPages.guide())
         // the system steps, alone or before an intro: one already enabled starts on 选为默认
         Mode.SYSTEM, Mode.INTRO -> if (pages.firstOrNull() == ENABLE && InputMethodUtil.isEnabled()) pages.indexOf(SELECT) else 0
         else -> 0
@@ -342,6 +342,8 @@ class SetupActivity : AppCompatActivity() {
         }
     }
 
+    // GUIDE, INTRO and SYSTEM call RustGuide unguarded: only MainActivity opens them, and only once its RustGuideOpening was
+    // made, so the engine's library has loaded; another way in must handle the library missing (VIEW calls no Rust)
     companion object {
         private const val EXTRA_MODE = "guide_mode"
         private const val EXTRA_START = "guide_start"

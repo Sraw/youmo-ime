@@ -12,12 +12,15 @@ import kotlinx.coroutines.CompletableDeferred
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.engine.rs.InternalException
 import org.fcitx.fcitx5.android.guide.GuidePolicy
 import org.fcitx.fcitx5.android.ui.main.MainActivity
+import org.fcitx.fcitx5.android.ui.main.MainFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.uat.SettingsHarness
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -168,6 +171,41 @@ class MainActivityGuideTest : SetupActivityFixture() {
         SettingsHarness(api, host = slowHost(gate)).use { st ->
             st.activity
             row(st, gate)
+        }
+    }
+
+    /** The engine's library missing: no guide, the settings' home (which says the engine failed), nothing after a return. */
+    @Test
+    fun withoutTheEngineTheHomeOpensInsteadOfTheGuide() {
+        val made = MainActivity.Hooks.opening
+        MainActivity.Hooks.opening = { _, _ -> throw UnsatisfiedLinkError("no libyoumo_engine_ffi.so") }
+        try {
+            SettingsHarness(api).use { st ->
+                assertNull(st.started())
+                assertTrue(st.page.toString(), st.page is MainFragment)
+                st.leaveAndReturn()
+                st.recreate()
+                assertNull(st.started())
+            }
+        } finally {
+            MainActivity.Hooks.opening = made
+        }
+    }
+
+    /** A panic in the opening (uniffi's InternalException) as the library missing: the settings' home, no guide. */
+    @Test
+    fun aPanicInTheOpeningOpensTheHome() {
+        val made = MainActivity.Hooks.opening
+        MainActivity.Hooks.opening = { _, _ -> throw InternalException("panicked") }
+        try {
+            SettingsHarness(api).use { st ->
+                assertNull(st.started())
+                assertTrue(st.page.toString(), st.page is MainFragment)
+                st.recreate()
+                assertNull(st.started())
+            }
+        } finally {
+            MainActivity.Hooks.opening = made
         }
     }
 
