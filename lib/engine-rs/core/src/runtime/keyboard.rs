@@ -238,6 +238,40 @@ pub fn keyboard_of_code(c: i32, own: Option<&NineKeyLetters>) -> Option<&NineKey
     [NineKeyLetters::g14(), NineKeyLetters::g18(), NineKeyLetters::nine_sp()].into_iter().find(|k| k.is_code(c as u16))
 }
 
+/// `tappedCode`: a tap's code; None for any other.
+pub fn tapped_code(c: i32) -> Option<u16> {
+    is_tap(c).then(|| untapped(c).0)
+}
+
+/// `typedLetter`: the letter [c] types for a temporary mode (quick phrase, Unicode) that reads only letters: a tap
+/// its half's letter, a grouped code its key's first letter, pinyin's nine-key code (and 笔画's 0) its digit; None
+/// for others. [own] is the layout's own grouped keyboard in use (`NineKeyLetters.current`).
+pub fn typed_letter(c: i32, own: Option<&NineKeyLetters>) -> Option<u16> {
+    if PINYIN_NINE.has(c) || c == STROKE_ZERO {
+        return keyed_char(c);
+    }
+    let internal = keyed_char(c).map_or(c, i32::from);
+    // a code alone has no side: its key's first letter
+    if PLACES.has(internal) {
+        let (code, place) = untapped(internal);
+        let letters = keyboard_of_code(code as i32, own)?;
+        let group = letters.letters(code);
+        // the letter the tap went least against, the first of ties; NaN last, as Kotlin's minBy orders floats
+        return (0..group.len())
+            .min_by(|&a, &b| letters.against(code, a, place).total_cmp(&letters.against(code, b, place)))
+            .map(|i| group[i]);
+    }
+    if !TAPS.has(internal) && !TAPS_18.has(internal) {
+        return keyboard_of_code(internal, own).and_then(|k| k.letters(internal as u16).first().copied());
+    }
+    let (code, at) = untapped(c);
+    let letters = if TAPS_18.has(internal) { NineKeyLetters::g18() } else { NineKeyLetters::g14() };
+    let group = letters.letters(code);
+    let first = *group.first()?;
+    // the place runs along the group's letters as sent, so these halves are its letters' own
+    Some(if letters.weighs(code) && NineKeyLetters::against_halves(0, at) > 0.0 { group[1] } else { first })
+}
+
 /// Whether [c] is a code of one of the built-in grouped blocks (`G14_BLOCK`, `G18_BLOCK`).
 pub fn in_block(c: i32, first: i32) -> bool {
     (first..first + LETTERS_IN_BLOCK).contains(&c)
@@ -598,6 +632,68 @@ fn utf16_offset(text: &[u16], code_points: i32) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // KeyboardTapsTest, EnginesImKeyboardsTest and KeyboardCustomTest's typedLetter cases
+    #[test]
+    fn a_temporary_mode_gets_the_letter_of_the_half_tapped() {
+        // GroupedCodes.kt's g14Code: the code by its key's first letter
+        let g14 = |c: char| (G14_FIRST + (c as i32 - 'a' as i32)) as u16;
+        let g18 = |c: char| NineKeyLetters::g18().key(c as u16);
+        let tap18 = |code: u16, at: f32| TAPS_18.0 + (code as i32 - G18_FIRST) * TAP_STEPS + (at * 16.0).round() as i32;
+        let letter = |c: i32| typed_letter(c, None).map(|l| char::from_u32(l as u32).unwrap());
+        let rows = [
+            (tap_key(g14('b'), 0.75), 'n'),
+            (tap_key(g14('b'), 0.25), 'b'),
+            (tap_key(g14('b'), 0.5), 'b'),
+            (tap_key(g14('q'), 1.0), 'w'),
+            (g14('b') as i32, 'b'),
+            (g14('u') as i32, 'u'),
+            (tap_key(g14('l'), 0.9), 'l'),
+            (tap18(g18('b'), 0.75), 'n'),
+            (tap18(g18('b'), 0.25), 'b'),
+            (tap18(g18('w'), 1.0), 'e'),
+            (0xF8C1, 'b'),
+            (0xF8C8, 'i'),
+            (0xF8CB, 'l'),
+            (NINE_SP_FIRST, 'a'),
+            (NINE_SP_FIRST + 3, 'j'),
+            (pinyin_nine_key(b'6' as u16), '6'),
+            (STROKE_ZERO, '0'),
+            (
+                PINYIN_18.0 + (g18('n') as i32 - G18_FIRST),
+                char::from_u32(NineKeyLetters::g18().letters(g18('n'))[0] as u32).unwrap(),
+            ),
+        ];
+        for (c, want) in rows {
+            assert_eq!(letter(c), Some(want), "{c:x}");
+        }
+        for c in [g14('v') as i32, 0xF8C2, 0xF8FD, '⒈' as i32, 0x249C, 'b' as i32, letter_key(b'b' as u16, false), INK]
+        {
+            assert_eq!(letter(c), None, "{c:x}");
+        }
+        assert_eq!(tapped_code(tap_key(g14('b'), 0.75)), Some(g14('b')));
+        assert_eq!(tapped_code(g14('b') as i32), None);
+    }
+
+    #[test]
+    fn a_temporary_mode_gets_the_letter_tapped_on_a_layouts_own_keys() {
+        let own = NineKeyLetters::custom(&["abc", "def", "ghi", "jkl", "mno", "pq rs", "tuv", "wxyz"]);
+        let code = |g: usize| own.codes[g];
+        let place = |code: u16, x: f32, y: f32| {
+            let across = (x * (TAP_STEPS - 1) as f32).round() as i32;
+            let down = (y * (TAP_ROWS - 1) as f32).round() as i32;
+            PLACES.0 + ((code as i32 - CUSTOM_BLOCK.0) * TAP_STEPS + across) * TAP_ROWS + down
+        };
+        let letter = |c: i32| typed_letter(c, Some(&own)).map(|l| char::from_u32(l as u32).unwrap());
+        assert_eq!(letter(place(code(5), 0.0, 0.0)), Some('p'));
+        assert_eq!(letter(place(code(5), 1.0, 0.0)), Some('q'));
+        assert_eq!(letter(place(code(5), 0.1, 1.0)), Some('r'));
+        assert_eq!(letter(place(code(5), 0.9, 0.9)), Some('s'));
+        assert_eq!(letter(place(code(0), 1.0, 0.5)), Some('c'));
+        assert_eq!(letter(code(7) as i32), Some('w'));
+        // not the layout in use: nothing
+        assert_eq!(typed_letter(place(code(5), 0.0, 0.0), None), None);
+    }
 
     #[test]
     fn taps_round_trip_their_code() {

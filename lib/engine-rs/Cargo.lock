@@ -1233,6 +1233,7 @@ dependencies = [
  "uniffi",
  "youmo-engine",
  "youmo-engine-kernel",
+ "youmo-host",
  "youmo-pack",
 ]
 
@@ -1261,6 +1262,14 @@ dependencies = [
  "napi-ohos",
  "youmo-pack",
  "youmo-typist",
+]
+
+[[package]]
+name = "youmo-host"
+version = "0.1.0"
+dependencies = [
+ "sha2",
+ "youmo-engine",
 ]
 
 [[package]]

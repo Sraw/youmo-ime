@@ -1,0 +1,130 @@
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+tick 2000
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> unicode
+e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+> type smile
+e	panel	s:0@1	Unicode: :0@-1	@-1	0	0
+e	candidates	2	0	0	0
+c		s	LATIN SMALL LETTER S	
+c		I	LATIN CAPITAL LETTER I	
+e	panel	sm:0@2	Unicode: :0@-1	@-1	0	0
+e	candidates	3946	0	0	0
+c		a	LATIN SMALL LETTER A	
+c		b	LATIN SMALL LETTER B	
+c		c	LATIN SMALL LETTER C	
+c		d	LATIN SMALL LETTER D	
+c		e	LATIN SMALL LETTER E	
+c		f	LATIN SMALL LETTER F	
+c		g	LATIN SMALL LETTER G	
+c		h	LATIN SMALL LETTER H	
+c		i	LATIN SMALL LETTER I	
+c		j	LATIN SMALL LETTER J	
+c		k	LATIN SMALL LETTER K	
+c		l	LATIN SMALL LETTER L	
+c		m	LATIN SMALL LETTER M	
+c		n	LATIN SMALL LETTER N	
+c		o	LATIN SMALL LETTER O	
+c		p	LATIN SMALL LETTER P	
+e	panel	smi:0@3	Unicode: :0@-1	@-1	0	0
+e	candidates	51	0	0	0
+c		⌣	SMILE	
+c		⍨	APL FUNCTIONAL SYMBOL TILDE DIAERESIS	
+c		☺	WHITE SMILING FACE	
+c		☻	BLACK SMILING FACE	
+c		㗛	CJK UNIFIED IDEOGRAPH-35DB	
+c		㗨	CJK UNIFIED IDEOGRAPH-35E8	
+c		㰹	CJK UNIFIED IDEOGRAPH-3C39	
+c		㱆	CJK UNIFIED IDEOGRAPH-3C46	
+c		䛇	CJK UNIFIED IDEOGRAPH-46C7	
+c		冁	CJK UNIFIED IDEOGRAPH-5181	
+c		吲	CJK UNIFIED IDEOGRAPH-5432	
+c		咲	CJK UNIFIED IDEOGRAPH-54B2	
+c		哂	CJK UNIFIED IDEOGRAPH-54C2	
+c		唹	CJK UNIFIED IDEOGRAPH-5539	
+c		囅	CJK UNIFIED IDEOGRAPH-56C5	
+c		抿	CJK UNIFIED IDEOGRAPH-62BF	
+e	panel	smil:0@4	Unicode: :0@-1	@-1	0	0
+e	candidates	48	0	0	0
+c		⌣	SMILE	
+c		☺	WHITE SMILING FACE	
+c		☻	BLACK SMILING FACE	
+c		㗛	CJK UNIFIED IDEOGRAPH-35DB	
+c		㗨	CJK UNIFIED IDEOGRAPH-35E8	
+c		㰹	CJK UNIFIED IDEOGRAPH-3C39	
+c		㱆	CJK UNIFIED IDEOGRAPH-3C46	
+c		䛇	CJK UNIFIED IDEOGRAPH-46C7	
+c		冁	CJK UNIFIED IDEOGRAPH-5181	
+c		吲	CJK UNIFIED IDEOGRAPH-5432	
+c		咲	CJK UNIFIED IDEOGRAPH-54B2	
+c		哂	CJK UNIFIED IDEOGRAPH-54C2	
+c		唹	CJK UNIFIED IDEOGRAPH-5539	
+c		囅	CJK UNIFIED IDEOGRAPH-56C5	
+c		抿	CJK UNIFIED IDEOGRAPH-62BF	
+c		欨	CJK UNIFIED IDEOGRAPH-6B28	
+e	panel	smile:0@5	Unicode: :0@-1	@-1	0	0
+e	candidates	19	0	0	0
+c		⌣	SMILE	
+c		㗛	CJK UNIFIED IDEOGRAPH-35DB	
+c		㗨	CJK UNIFIED IDEOGRAPH-35E8	
+c		㰹	CJK UNIFIED IDEOGRAPH-3C39	
+c		㱆	CJK UNIFIED IDEOGRAPH-3C46	
+c		䛇	CJK UNIFIED IDEOGRAPH-46C7	
+c		冁	CJK UNIFIED IDEOGRAPH-5181	
+c		吲	CJK UNIFIED IDEOGRAPH-5432	
+c		咲	CJK UNIFIED IDEOGRAPH-54B2	
+c		哂	CJK UNIFIED IDEOGRAPH-54C2	
+c		唹	CJK UNIFIED IDEOGRAPH-5539	
+c		囅	CJK UNIFIED IDEOGRAPH-56C5	
+c		抿	CJK UNIFIED IDEOGRAPH-62BF	
+c		欨	CJK UNIFIED IDEOGRAPH-6B28	
+c		笑	CJK UNIFIED IDEOGRAPH-7B11	
+c		𝨾	SIGNWRITING MOUTH SMILE	
+= 1
+? candidates 0 3
+= 3
+c		⌣	SMILE	
+c		㗛	CJK UNIFIED IDEOGRAPH-35DB	
+c		㗨	CJK UNIFIED IDEOGRAPH-35E8	
+> select 0
+e	commit	⌣	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> unicode
+e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+> type U+4e00
+e	panel	U:0@1	Unicode: :0@-1	@-1	0	0
+e	candidates	2	0	0	0
+c		U	LATIN CAPITAL LETTER U	
+c		7	DIGIT SEVEN	
+e	panel	U+:0@2	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	U+4:0@3	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	U+4e:0@4	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	U+4e0:0@5	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	U+4e00:0@6	Unicode: :0@-1	@-1	0	0
+e	candidates	1	0	0	0
+c		一	CJK UNIFIED IDEOGRAPH-4E00	
+= 1
+> select 0
+e	commit	一	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1

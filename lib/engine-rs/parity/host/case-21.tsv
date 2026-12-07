@@ -1,0 +1,451 @@
+@halfwidth 1
+@chttrans engine-pinyin
+> activate 1
+> caps 0
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> key 65361 0
+e	key	65361	0	0	0	-1
+= 0
+> type n
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+= 1
+> type u
+e	panel	n u:0@3	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乭u		
+c		買u		
+c		乮u		
+c		乯u		
+c		乬u		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乬		
+= 1
+> type u
+e	panel	n :0;ju:512@4	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乭乗		
+c		買乗		
+c		乮乗		
+c		乯乗		
+c		乬乗		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乬		
+= 1
+> unicode
+e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+> key 65363 0
+e	panel	:0@-1	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type a
+e	panel	a:0@1	Unicode: :0@-1	@-1	0	0
+e	candidates	2	0	0	0
+c		a	LATIN SMALL LETTER A	
+c		=	EQUALS SIGN	
+= 1
+> activate 2
+> type e
+e	key	101	0	101	0	-1
+= 0
+> select 4
+= 0
+> type n
+e	key	110	0	110	0	-1
+= 0
+> type d
+e	key	100	0	100	0	-1
+= 0
+> page -1
+> key 32 0
+e	key	32	0	32	0	-1
+= 0
+> type azh
+e	key	97	0	97	0	-1
+e	key	122	0	122	0	-1
+e	key	104	0	104	0	-1
+= 0
+> type h
+e	key	104	0	104	0	-1
+= 0
+> type wg
+e	key	119	0	119	0	-1
+e	key	103	0	103	0	-1
+= 0
+> key 65288 0
+e	key	65288	0	8	0	-1
+= 0
+> type sa
+e	key	115	0	115	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type un
+e	key	117	0	117	0	-1
+e	key	110	0	110	0	-1
+= 0
+> type dww
+e	key	100	0	100	0	-1
+e	key	119	0	119	0	-1
+e	key	119	0	119	0	-1
+= 0
+> type oo
+e	key	111	0	111	0	-1
+e	key	111	0	111	0	-1
+= 0
+> type e
+e	key	101	0	101	0	-1
+= 0
+> type z
+e	key	122	0	122	0	-1
+= 0
+> caps 8
+> type oa
+e	key	111	0	111	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type wh
+e	key	119	0	119	0	-1
+e	key	104	0	104	0	-1
+= 0
+> type a
+e	key	97	0	97	0	-1
+= 0
+> im engine-shuangpin
+> select 5
+= 0
+> act 0 13
+= 0
+> select 4
+= 0
+> type isu
+e	key	105	0	105	0	-1
+e	key	115	0	115	0	-1
+e	key	117	0	117	0	-1
+= 0
+> select 5
+= 0
+> type vn
+e	key	118	0	118	0	-1
+e	key	110	0	110	0	-1
+= 0
+> type au
+e	key	97	0	97	0	-1
+e	key	117	0	117	0	-1
+= 0
+tick 10
+> type ioe
+e	key	105	0	105	0	-1
+e	key	111	0	111	0	-1
+e	key	101	0	101	0	-1
+= 0
+> type oz
+e	key	111	0	111	0	-1
+e	key	122	0	122	0	-1
+= 0
+> key 65288 0
+e	key	65288	0	8	0	-1
+= 0
+> type na
+e	key	110	0	110	0	-1
+e	key	97	0	97	0	-1
+= 0
+> select 5
+= 0
+> key 65307 0
+e	key	65307	0	27	0	-1
+= 0
+> type zg
+e	key	122	0	122	0	-1
+e	key	103	0	103	0	-1
+= 0
+> type ndh
+e	key	110	0	110	0	-1
+e	key	100	0	100	0	-1
+e	key	104	0	104	0	-1
+= 0
+> type g
+e	key	103	0	103	0	-1
+= 0
+tick 10
+> focusoutin
+e	imchanged	keyboard-us
+e	astyped	
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	keyboard-us	0	
+> caps 8
+> select 5
+= 0
+> type h
+e	astyped	, .
+e	key	104	0	104	0	-1
+= 0
+> action 1
+e	persist	conf	conf/punctuation.conf
+e	astyped	
+e	status	keyboard-us	0	
+> type h
+e	key	104	0	104	0	-1
+= 0
+> type i
+e	key	105	0	105	0	-1
+= 0
+> type vzg
+e	key	118	0	118	0	-1
+e	key	122	0	122	0	-1
+e	key	103	0	103	0	-1
+= 0
+> type s
+e	key	115	0	115	0	-1
+= 0
+> type z
+e	key	122	0	122	0	-1
+= 0
+> key 65307 0
+e	key	65307	0	27	0	-1
+= 0
+> key 65361 0
+e	key	65361	0	0	0	-1
+= 0
+> type iue
+e	key	105	0	105	0	-1
+e	key	117	0	117	0	-1
+e	key	101	0	101	0	-1
+= 0
+> type go
+e	key	103	0	103	0	-1
+e	key	111	0	111	0	-1
+= 0
+> type aa
+e	key	97	0	97	0	-1
+e	key	97	0	97	0	-1
+= 0
+> key 65364 0
+e	key	65364	0	0	0	-1
+= 0
+> type aos
+e	key	97	0	97	0	-1
+e	key	111	0	111	0	-1
+e	key	115	0	115	0	-1
+= 0
+> caps 8
+> select 2
+= 0
+tick 10
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+> type h
+e	key	104	0	104	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 0
+> type hsz
+e	key	104	0	104	0	-1
+e	key	115	0	115	0	-1
+e	key	122	0	122	0	-1
+= 0
+> caps 34
+e	imchanged	engine-pinyin
+e	status	engine-pinyin	0	
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-inactive	Half width punctuation	0
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> type nz
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+e	panel	n z:0@3	@-1	@-1	0	1
+e	candidates	13	0	0	0
+c		乴仇		
+c		乴仈		
+c		乲僕		
+c		乴僕		
+c		乴𠜎		
+c		乴		
+c		乭		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乳		
+c		乬		
+= 1
+> select 1
+e	commit	乴仈	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> activate 3
+> type sw
+e	key	115	0	115	0	-1
+e	key	119	0	119	0	-1
+= 0
+> type ass
+e	key	97	0	97	0	-1
+e	key	115	0	115	0	-1
+e	key	115	0	115	0	-1
+= 0
+> caps 34
+> key 65361 0
+e	key	65361	0	0	0	-1
+= 0
+> type aa
+e	key	97	0	97	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type au
+e	key	97	0	97	0	-1
+e	key	117	0	117	0	-1
+= 0
+> type s
+e	key	115	0	115	0	-1
+= 0
+> paging 0
+e	candidates	0	0	0	0
+> key 65293 0
+e	key	65293	0	13	0	-1
+= 0
+> select 2
+= 0
+> reset
+> key 46 0
+e	key	46	0	46	0	-1
+= 0
+> type nv
+e	key	110	0	110	0	-1
+e	key	118	0	118	0	-1
+= 0
+> type s
+e	key	115	0	115	0	-1
+= 0
+> type hva
+e	key	104	0	104	0	-1
+e	key	118	0	118	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type ade
+e	key	97	0	97	0	-1
+e	key	100	0	100	0	-1
+e	key	101	0	101	0	-1
+= 0
+> type a
+e	key	97	0	97	0	-1
+= 0
+> type i
+e	key	105	0	105	0	-1
+= 0
+> select 0
+= 0
+> type hi
+e	key	104	0	104	0	-1
+e	key	105	0	105	0	-1
+= 0
+tick 10
+> key 32 0
+e	key	32	0	32	0	-1
+= 0
+> type u
+e	key	117	0	117	0	-1
+= 0
+> page -1
+> type v
+e	key	118	0	118	0	-1
+= 0
+> type e
+e	key	101	0	101	0	-1
+= 0
+> type wnn
+e	key	119	0	119	0	-1
+e	key	110	0	110	0	-1
+e	key	110	0	110	0	-1
+= 0
+> action 1
+e	persist	conf	conf/punctuation.conf
+e	astyped	
+e	status	engine-pinyin	0	
+> paging 1
+e	paged	-1	0	0	NotSet
+> type eu
+e	key	101	0	101	0	-1
+e	key	117	0	117	0	-1
+= 0
+> type vu
+e	key	118	0	118	0	-1
+e	key	117	0	117	0	-1
+= 0
+> type swu
+e	key	115	0	115	0	-1
+e	key	119	0	119	0	-1
+e	key	117	0	117	0	-1
+= 0
+> select 0
+= 0
+> type un
+e	key	117	0	117	0	-1
+e	key	110	0	110	0	-1
+= 0
+> key 65363 0
+e	key	65363	0	0	0	-1
+= 0
+tick 3000
+> type gz
+e	key	103	0	103	0	-1
+e	key	122	0	122	0	-1
+= 0
+> type eh
+e	key	101	0	101	0	-1
+e	key	104	0	104	0	-1
+= 0
+> select 2
+= 0
+> select 2
+= 0
+> key 44 0
+e	key	44	0	44	0	-1
+= 0
+tick 1500
+> type swn
+e	key	115	0	115	0	-1
+e	key	119	0	119	0	-1
+e	key	110	0	110	0	-1
+= 0
+? candidates 0 4
+= 0
+> enumerate 0
+> type wz
+e	key	119	0	119	0	-1
+e	key	122	0	122	0	-1
+= 0
+> type ssd
+e	key	115	0	115	0	-1
+e	key	115	0	115	0	-1
+e	key	100	0	100	0	-1
+= 0

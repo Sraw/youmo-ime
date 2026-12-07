@@ -5,6 +5,7 @@ mod background;
 mod bound;
 mod convert;
 mod error;
+mod host;
 mod jni_door;
 mod listener;
 mod mapped;
@@ -18,6 +19,7 @@ mod tests;
 pub use bound::{Door, ThreadBound};
 pub use convert::*;
 pub use error::EngineError;
+pub use host::*;
 pub use listener::{AddressData, EngineListener, ErrorKind, Opened};
 pub use text::Utf16;
 
@@ -42,6 +44,7 @@ use youmo_engine::rerank::kernel::MatrixKernel;
 use youmo_engine::runtime::Engines;
 use youmo_engine::runtime::learner::OnError;
 use youmo_engine::runtime::lexicon::{Additions, MergedRef};
+use youmo_engine::runtime::settings::{EngineSettings, ModelLevel};
 use youmo_engine::runtime::upkeep::Start;
 use youmo_engine::session::{Action, Clock};
 use youmo_engine::store::Executor;
@@ -156,7 +159,7 @@ fn read_pinyin(bytes: Bytes) -> Read {
 
 // the doors the host calls before READY, needing no data: answered as the engine would, done on it once made
 enum Held {
-    Settings(RsSettings),
+    Settings(EngineSettings),
     UseHabits(Time, bool),
     AutoBackup(Time, bool),
 }
@@ -204,9 +207,9 @@ fn kernel_of(name: Option<&str>, tested: bool) -> &'static Neon {
     }
 }
 
-// what a level past LOW reads first: the small model (`ModelLevel` by its Kotlin name, as RsSettings converts it)
-fn reads_models(s: &RsSettings) -> bool {
-    s.model_level != "LOW"
+// what a level past LOW reads first: the small model
+fn reads_models(s: &EngineSettings) -> bool {
+    s.model_level != ModelLevel::Low
 }
 
 fn additions(a: RsAdditions, listener: &Arc<dyn EngineListener>) -> Additions {
@@ -323,6 +326,14 @@ fn learning_in(
 }
 
 impl RustEngine {
+    /// `set_settings` in the core's terms, as the host door passes them: held until the engine is made.
+    fn settings(&self, settings: EngineSettings) -> Result<(), EngineError> {
+        if self.held(|| Held::Settings(settings.clone()))? {
+            return Ok(());
+        }
+        self.call(None, |e, _| e.set_settings(settings))
+    }
+
     /// While the engine is not yet made: [held] kept for it, a crossing counted, true.
     fn held(&self, held: impl FnOnce() -> Held) -> Result<bool, EngineError> {
         let inner = self.inner.get()?;
@@ -398,7 +409,7 @@ impl RustEngine {
     fn replay(&self, inner: &Inner, held: Held) {
         let door = &inner.door;
         let done = catch_unwind(AssertUnwindSafe(|| match held {
-            Held::Settings(s) => door.with(|e| e.set_settings((&s).into())),
+            Held::Settings(s) => door.with(|e| e.set_settings(s)),
             Held::UseHabits(t, on) => {
                 self.at(inner, &t);
                 door.with(|e| e.set_use_habits(on))
@@ -566,10 +577,7 @@ impl RustEngine {
     }
 
     pub fn set_settings(&self, settings: RsSettings) -> Result<(), EngineError> {
-        if self.held(|| Held::Settings(settings.clone()))? {
-            return Ok(());
-        }
-        self.call(None, |e, _| e.set_settings((&settings).into()))
+        self.settings(EngineSettings::from(&settings))
     }
 
     pub fn use_habits(&self) -> Result<bool, EngineError> {

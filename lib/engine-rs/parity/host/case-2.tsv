@@ -1,0 +1,58 @@
+> activate 1
+> caps 8
+> focus 1
+e	imchanged	keyboard-us
+e	astyped	
+e	status	keyboard-us	0	
+? im
+= keyboard-us
+> type abc1
+e	key	97	0	97	0	-1
+e	key	98	0	98	0	-1
+e	key	99	0	99	0	-1
+e	key	49	0	49	0	-1
+= 0
+> focus 0
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+? im
+= engine-pinyin
+> type ni
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		买		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+e	panel	ni:0@2	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乲		
+c		乭i		
+c		买i		
+c		乮i		
+c		乯i		
+c		乭		
+c		买		
+c		乮		
+c		乯		
+c		乬		
+= 1
+> focusoutin
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0

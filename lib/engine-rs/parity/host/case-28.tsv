@@ -1,0 +1,543 @@
+@halfwidth 0
+@chttrans engine-pinyin
+> activate 1
+> caps 8
+> focus 1
+e	imchanged	keyboard-us
+e	astyped	
+e	status	keyboard-us	0	
+> key 49 0
+e	key	49	0	49	0	-1
+= 0
+> commitcode
+= 0
+> type dwv
+e	key	100	0	100	0	-1
+e	key	119	0	119	0	-1
+e	key	118	0	118	0	-1
+= 0
+> type e
+e	key	101	0	101	0	-1
+= 0
+> type awh
+e	key	97	0	97	0	-1
+e	key	119	0	119	0	-1
+e	key	104	0	104	0	-1
+= 0
+> select 0
+= 0
+> im engine-shuangpin
+> key 44 0
+e	key	44	0	44	0	-1
+= 0
+> select 2
+= 0
+> key 65307 0
+e	key	65307	0	27	0	-1
+= 0
+> type iz
+e	key	105	0	105	0	-1
+e	key	122	0	122	0	-1
+= 0
+tick 300
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+> key 49 0
+e	key	49	0	49	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 0
+> type uh
+e	key	117	0	117	0	-1
+e	key	104	0	104	0	-1
+= 0
+> key 65363 0
+e	key	65363	0	0	0	-1
+= 0
+> type uu
+e	key	117	0	117	0	-1
+e	key	117	0	117	0	-1
+= 0
+> select 5
+= 0
+> enumerate 1
+> act 2 11
+= 0
+> key 46 0
+e	key	46	0	46	0	-1
+= 0
+> activate 1
+> type w
+e	key	119	0	119	0	-1
+= 0
+> type va
+e	key	118	0	118	0	-1
+e	key	97	0	97	0	-1
+= 0
+> select 4
+= 0
+> type zou
+e	key	122	0	122	0	-1
+e	key	111	0	111	0	-1
+e	key	117	0	117	0	-1
+= 0
+? empty
+= 1
+> type g
+e	key	103	0	103	0	-1
+= 0
+> select 3
+= 0
+? empty
+= 1
+> type oaz
+e	key	111	0	111	0	-1
+e	key	97	0	97	0	-1
+e	key	122	0	122	0	-1
+= 0
+> type vew
+e	key	118	0	118	0	-1
+e	key	101	0	101	0	-1
+e	key	119	0	119	0	-1
+= 0
+> key 49 0
+e	key	49	0	49	0	-1
+= 0
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> type ou
+e	panel	o:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	2	0	0	0
+c		_(:з」∠)_	orz	
+c		user-over	over	
+e	panel	ou:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 65363 0
+e	panel	ou:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type di
+e	panel	oud:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudi:0@4	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type ah
+e	panel	oudia:0@5	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiah:0@6	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type sw
+e	panel	oudiahs:0@7	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsw:0@8	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type e
+e	panel	oudiahswe:0@9	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type ehw
+e	panel	oudiahswee:0@10	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweeh:0@11	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweehw:0@12	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type usg
+e	panel	oudiahsweehwu:0@13	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweehwus:0@14	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweehwusg:0@15	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 65288 0
+e	panel	oudiahsweehwus:0@14	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 65288 0
+e	panel	oudiahsweehwu:0@13	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type gv
+e	panel	oudiahsweehwug:0@14	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweehwugv:0@15	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> focus 1
+> action 3
+> type d
+e	panel	oudiahsweehwugvd:0@16	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> unicode
+e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+> im engine-shuangpin
+> type ggd
+e	panel	oudiahsweehwugvdg:0@17	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweehwugvdgg:0@18	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweehwugvdggd:0@19	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type uia
+e	panel	oudiahsweehwugvdggdu:0@20	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweehwugvdggdui:0@21	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweehwugvdggduia:0@22	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 65364 0
+e	panel	oudiahsweehwugvdggduia:0@22	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> droppred
+= 0
+> select 0
+= 0
+> type su
+e	panel	oudiahsweehwugvdggduias:0@23	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	oudiahsweehwugvdggduiasu:0@24	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> reset
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> type ns
+e	key	110	0	110	0	-1
+e	key	115	0	115	0	-1
+= 0
+> type a
+e	key	97	0	97	0	-1
+= 0
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+tick 3000
+> select 1
+e	commit	https://www.sina.com.cn	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type he
+e	key	104	0	104	0	-1
+e	key	101	0	101	0	-1
+= 0
+> type a
+e	key	97	0	97	0	-1
+= 0
+> type gs
+e	key	103	0	103	0	-1
+e	key	115	0	115	0	-1
+= 0
+> type gn
+e	key	103	0	103	0	-1
+e	key	110	0	110	0	-1
+= 0
+> key 65288 0
+e	key	65288	0	8	0	-1
+= 0
+tick 10
+> type e
+e	key	101	0	101	0	-1
+= 0
+> focusoutin
+e	imchanged	keyboard-us
+e	astyped	
+e	status	keyboard-us	0	
+> select 4
+= 0
+tick 3000
+> type as
+e	key	97	0	97	0	-1
+e	key	115	0	115	0	-1
+= 0
+> key 32 0
+e	key	32	0	32	0	-1
+= 0
+> type iw
+e	key	105	0	105	0	-1
+e	key	119	0	119	0	-1
+= 0
+> key 46 4
+e	key	46	4	46	0	-1
+= 0
+> droppred
+= 0
+> key 32 0
+e	key	32	0	32	0	-1
+= 0
+> select 0
+= 0
+> key 46 4
+e	key	46	4	46	0	-1
+= 0
+> select 2
+= 0
+> action 1
+e	persist	conf	conf/punctuation.conf
+e	status	keyboard-us	0	
+> type ddw
+e	key	100	0	100	0	-1
+e	key	100	0	100	0	-1
+e	key	119	0	119	0	-1
+= 0
+> select 4
+= 0
+> type v
+e	key	118	0	118	0	-1
+= 0
+> focusoutin
+e	imchanged	keyboard-us
+e	astyped	
+e	status	keyboard-us	0	
+> type wau
+e	key	119	0	119	0	-1
+e	key	97	0	97	0	-1
+e	key	117	0	117	0	-1
+= 0
+> page 1
+tick 3000
+> im engine-shuangpin
+> type iz
+e	key	105	0	105	0	-1
+e	key	122	0	122	0	-1
+= 0
+> type gew
+e	key	103	0	103	0	-1
+e	key	101	0	101	0	-1
+e	key	119	0	119	0	-1
+= 0
+> toggle
+> type dei
+e	key	100	0	100	0	-1
+e	key	101	0	101	0	-1
+e	key	105	0	105	0	-1
+= 0
+> select 1
+= 0
+> key 65293 0
+e	key	65293	0	13	0	-1
+= 0
+> unicode
+e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+> action 1
+e	persist	conf	conf/punctuation.conf
+e	status	keyboard-us	0	
+> key 32 0
+e	panel	 :0@1	Unicode: :0@-1	@-1	0	0
+e	candidates	2	0	0	0
+c		 	SPACE	
+c			<control>	
+= 1
+> key 44 0
+e	panel	 ,:0@2	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> commitcode
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type azd
+e	panel	 ,a:0@3	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	 ,az:0@4	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	 ,azd:0@5	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> droppred
+= 0
+> type gn
+e	panel	 ,azdg:0@6	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	 ,azdgn:0@7	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> type ue
+e	panel	 ,azdgnu:0@8	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	 ,azdgnue:0@9	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> focusoutin
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	imchanged	keyboard-us
+e	astyped	
+e	status	keyboard-us	0	
+> cursor 3
+? candidates 2 4
+= 0
+> im engine-wubi
+> type u
+e	key	117	0	117	0	-1
+= 0
+> caps 34
+e	imchanged	keyboard-us
+e	status	keyboard-us	0	
+> action 3
+> type hug
+e	clientpreedit	h:8@1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		h		
+c		heawkagea		
+c		had		
+c		hznletq		
+c		hihp		
+c		Hood		
+c		hsffsp		
+c		hoyutvn		
+c		hrkadejaqfi		
+c		hvmdhfjtn		
+e	clientpreedit	hu:8@2
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		uue		
+c		hu		
+c		fu		
+c		huyefedap		
+c		y		
+c		i		
+c		uk		
+c		ai		
+c		B		
+c		ojy		
+e	clientpreedit	hug:8@3
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		hug		
+c		hihp		
+c		uue		
+c		huyefedap		
+c		bmg		
+c		hwt		
+c		yfhg		
+c		u		
+c		bi		
+c		g		
+= 1
+> key 46 0
+e	commit	hug	-1
+e	clientpreedit	@-1
+e	key	46	0	46	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 0
+> type oi
+e	clientpreedit	o:8@1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		o		
+c		onvsqoat		
+c		oksespoaebbf		
+c		Oyoaeemeae		
+c		ofufrtv'x		
+c		ofensudu'n		
+c		onegenjxm		
+c		Oqet		
+c		oles'e		
+c		ovefsebate		
+e	clientpreedit	oi:8@2
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		oi		
+c		oitleoi		
+c		i		
+c		oyi		
+c		ai		
+c		doo		
+c		ojy		
+c		Rio		
+c		too		
+c		uk		
+= 1
+> select 5
+e	commit	doo 	-1
+e	clientpreedit	@-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type n
+e	clientpreedit	n:8@1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		n		
+c		netetdbh'e		
+c		Nosegds		
+c		Nwcsfouig		
+c		nwndg		
+c		npreetmed'e		
+c		nybthpntual		
+c		nnwahuowmj		
+c		novyge		
+c		nejgeo		
+= 1
+> type ed
+e	clientpreedit	ne:8@2
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		ne		
+c		netetdbh'e		
+c		nejgeo		
+c		nelzuno		
+c		ns		
+c		e		
+c		nefttrmk		
+c		d		
+c		und		
+c		te		
+e	clientpreedit	ned:8@3
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		ned		
+c		ndelka		
+c		er		
+c		ex		
+c		wed		
+c		jediutz		
+c		ee		
+c		Eer		
+c		ns		
+c		nefttrmk		
+= 1
+> reset
+e	clientpreedit	@-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> key 70 5
+e	key	70	5	70	0	-1
+= 0
+> type v
+e	clientpreedit	v:8@1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		v		
+c		vek		
+c		vp		
+c		vptoq		
+c		Vums		
+c		vrronpobnd		
+c		Vuencrs		
+c		veatrdm		
+c		B		
+c		vsx		
+= 1

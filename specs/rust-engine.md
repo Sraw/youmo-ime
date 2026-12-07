@@ -511,6 +511,11 @@ per line.
   products are exact integers. The Kotlin one's read ahead on another thread is a call here (`Scorer::read_next`).
   The int8 products go through `rerank::kernel::MatrixKernel` (Kotlin's `MatrixKernel`); `Scalar` is the reference,
   and `SentenceModel::load_with` takes another.
+- `host` (`youmo-host`): ime-core's `host/` in Rust, part by part, over `core`. So far the Chinese addons: punctuation,
+  full width, chttrans with its s2tw converter (`opencc-s2tw.data` read in place) and the status area. They know no
+  input context type nor key pipeline: a context is a key the caller keeps (never reused), keys come in as sym and
+  states, and their callbacks come out in order as `ModuleEvent`s. `tests/chinese_converter_golden.rs` holds s2tw to
+  ime-eval's 82,800 OpenCC cases; `tests/chinese_addons.rs` ports ChineseAddonsTest's module cases.
 - `kernel` (`youmo-engine-kernel`): youmo-matrix's C++ kernel as that `MatrixKernel`, the one crate besides the
   bindings with `unsafe`: SDOT where the CPU has dotprod (detected at run time) and the columns are 16s, NEON's
   widening multiplies (MLAL) for several vectors, else the scalar loop; the scalar bits on each, held by its tests,

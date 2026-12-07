@@ -1,0 +1,254 @@
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+tick 2000
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> type ni
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		买		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+e	panel	ni:0@2	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乲		
+c		乭i		
+c		买i		
+c		乮i		
+c		乯i		
+c		乭		
+c		买		
+c		乮		
+c		乯		
+c		乬		
+= 1
+? candidates 0 5
+= 5
+c		乲		
+c		乭i		
+c		买i		
+c		乮i		
+c		乯i		
+> select 1
+e	commit	乭i	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type nihao
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		买		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+e	panel	ni:0@2	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乲		
+c		乭i		
+c		买i		
+c		乮i		
+c		乯i		
+c		乭		
+c		买		
+c		乮		
+c		乯		
+c		乬		
+e	panel	ni h:0@4	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲义		
+c		乲之		
+c		乲乇		
+c		乲与		
+c		乲么		
+c		乭		
+c		买		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+e	panel	ni ha:0@5	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲义		
+c		乲乇		
+c		乲与		
+c		乲么		
+c		乲乊		
+c		乭		
+c		买		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+e	panel	ni hao:0@6	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲义		
+c		乲乇		
+c		乲与		
+c		乲么		
+c		乲乊		
+c		乭		
+c		买		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> key 65288 0
+e	panel	ni ha:0@5	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲义		
+c		乲乇		
+c		乲与		
+c		乲么		
+c		乲乊		
+c		乭		
+c		买		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> key 32 0
+e	commit	乲义	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		什		
+= 1
+> key 44 0
+e	commit	，	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> key 46 0
+e	commit	。	-1
+= 1
+> type hao
+e	panel	h:0@1	@-1	@-1	0	1
+e	candidates	6	0	0	0
+c		义		
+c		之		
+c		乇		
+c		与		
+c		么		
+c		乊		
+e	panel	ha:0@2	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		义		
+c		乇		
+c		与		
+c		么		
+c		乊		
+e	panel	hao:0@3	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		义		
+c		乇		
+c		与		
+c		么		
+c		乊		
+= 1
+> key 65293 0
+e	commit	hao	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> toggle
+e	imchanged	keyboard-us
+e	switch	Trigger	engine-pinyin
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	keyboard-us	0	
+? im
+= keyboard-us
+> type ab
+e	clientpreedit	a:8@1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		a		
+c		azooelc		
+c		avfoytvdoo		
+c		Afne		
+c		aiarex		
+c		az		
+c		apzw's		
+c		ai		
+c		atok		
+c		atzp		
+e	clientpreedit	ab:8@2
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		ab		
+c		Abvab		
+c		az		
+c		ai		
+c		B		
+c		at		
+c		amv		
+c		a		
+c		aeh		
+c		sni		
+= 1
+> toggle
+e	commit	ab	-1
+e	clientpreedit	@-1
+e	imchanged	engine-pinyin
+e	switch	Trigger	keyboard-us
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> type ni
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		买		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+e	panel	ni:0@2	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乲		
+c		乭i		
+c		买i		
+c		乮i		
+c		乯i		
+c		乭		
+c		买		
+c		乮		
+c		乯		
+c		乬		
+= 1
+> focus 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+? empty
+= 1

@@ -31,6 +31,9 @@ class VirtualHostClock(private val epochMillis: Long = 0) : HostClock, Clock {
 
     override fun offset(at: Long) = 0
 
+    /** When the next timer not cancelled is due, if any. */
+    val nextDue: Long? get() = timers.filter { !it.cancelled }.minOfOrNull { it.at }
+
     /** Timers not yet run and not cancelled, due or not. */
     val pending get() = timers.count { !it.cancelled }
 

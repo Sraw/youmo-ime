@@ -95,6 +95,19 @@ dependencies {
     testImplementation(testFixtures(project(":lib:ime-core")))
 }
 
+// HostSandboxesTest's own class loaders point Rust's process-wide callback tables at their handles, after which the
+// pack shelf's callbacks in the test task's JVM miss (every import Unreadable): it gets a JVM of its own
+val hostSandboxes = tasks.register<Test>("hostSandboxes") {
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    filter { includeTestsMatching("*.HostSandboxesTest") }
+    dependsOn(cargoHostFfi)
+    systemProperty("jna.library.path", hostLib.asFile.parentFile.path)
+    systemProperty("parity.dir", engineRs.dir("parity").asFile.path)
+    inputs.file(hostLib).withPathSensitivity(PathSensitivity.NONE).withPropertyName("library")
+    testLogging { events("failed") }
+}
+
 tasks.test {
     dependsOn(cargoHostFfi)
     systemProperty("jna.library.path", hostLib.asFile.parentFile.path)
@@ -102,10 +115,19 @@ tasks.test {
     val parity = engineRs.dir("parity").asFile
     systemProperty("parity.dir", parity.path)
     inputs.dir(parity).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("parity")
+    // HostDumpTest: `-Pparity.record=true` writes parity/host anew; the modules' data is the app's and OpenCC's
+    systemProperty("parity.record", providers.gradleProperty("parity.record").getOrElse("false"))
+    inputs.files(
+        rootProject.layout.projectDirectory.dir("app/src/main/host-assets/pkgdata"),
+        rootProject.layout.projectDirectory.dir("lib/ime-dict-tool/opencc"),
+        rootProject.layout.projectDirectory.dir("lib/ime-core/src/test/resources/host/quickphrase-fixture/user"),
+    ).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("hostDumpData")
     inputs.file(hostLib).withPathSensitivity(PathSensitivity.NONE).withPropertyName("library")
     // JniDoorTest's timed run (build/door-boundary.tsv): -Pdoor.bench=true
     systemProperty("door.bench", providers.gradleProperty("door.bench").orNull ?: "false")
     testLogging { events("failed") }
+    filter { excludeTestsMatching("*.HostSandboxesTest") }
+    dependsOn(hostSandboxes)
 }
 
 // G4: ime-core's tests of HostCore on a real engine, run as they are with the Rust engine's doors in its place

@@ -18,7 +18,7 @@ use youmo_engine::runtime::settings::{EngineSettings, ModelLevel, TableSettings}
 use youmo_engine::runtime::table_doors::TableKeyboard;
 use youmo_engine::runtime::word_import::{ImportBatch, ImportWord, Imported};
 use youmo_engine::runtime::{UserWord, UserWordKind};
-use youmo_engine::session::{Action, Choice, Context, GlidePath, GlideReading, OfferedWord, Snapshot};
+use youmo_engine::session::{Action, Choice, Context, GlidePath, GlideReading, OfferedWord, Snapshot, WordOffer};
 use youmo_engine::table::KeyLabels;
 use youmo_engine::user::RareGrid;
 use youmo_engine::voice::edits::{Ask, Reply};
@@ -50,8 +50,12 @@ pub struct RsWordOffer {
     pub words: Vec<RsOfferedWord>,
 }
 
-fn offered(w: OfferedWord) -> RsOfferedWord {
+pub(crate) fn offered(w: OfferedWord) -> RsOfferedWord {
     RsOfferedWord { text: w.text.into(), code: w.code.into() }
+}
+
+pub(crate) fn word_offer(o: WordOffer) -> RsWordOffer {
+    RsWordOffer { id: o.id, words: o.words.into_iter().map(offered).collect() }
 }
 
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
@@ -109,9 +113,7 @@ impl From<Snapshot> for RsSnapshot {
             looking_up: s.looking_up,
             readings: s.readings.into_iter().map(texts).collect(),
             picked: s.picked,
-            word_offer: s
-                .word_offer
-                .map(|o| RsWordOffer { id: o.id, words: o.words.into_iter().map(offered).collect() }),
+            word_offer: s.word_offer.map(word_offer),
             space_picks: s.space_picks,
             space_marks: s.space_marks,
             space_picks_in: s.space_picks_in,
@@ -481,11 +483,7 @@ impl From<&RsSettings> for EngineSettings {
             chaizi: s.chaizi,
             built_in_phrases: s.built_in_phrases,
             page_size: s.page_size,
-            model_level: match s.model_level.as_str() {
-                "LOW" => ModelLevel::Low,
-                "MEDIUM" => ModelLevel::Medium,
-                _ => ModelLevel::High,
-            },
+            model_level: model_level(&s.model_level),
             latin_words: s.latin_words,
             abbreviations: s.abbreviations,
             tables: s
@@ -1326,5 +1324,14 @@ pub struct RsReply {
 impl From<Reply> for RsReply {
     fn from(r: Reply) -> Self {
         RsReply { open: r.open, ask: r.ask.map(Into::into) }
+    }
+}
+
+/// `ModelLevel` by its Kotlin name.
+pub(crate) fn model_level(name: &str) -> ModelLevel {
+    match name {
+        "LOW" => ModelLevel::Low,
+        "MEDIUM" => ModelLevel::Medium,
+        _ => ModelLevel::High,
     }
 }

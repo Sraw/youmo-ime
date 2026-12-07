@@ -18,6 +18,7 @@ debug-seams = []
 [dependencies]
 youmo-engine = { path = "../core" }
 youmo-engine-kernel = { path = "../kernel" }
+youmo-host = { path = "../host" }
 youmo-pack = { path = "../pack" }
 uniffi = "0.33"
 memmap2 = "0.9"

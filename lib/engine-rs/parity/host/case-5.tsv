@@ -1,0 +1,153 @@
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+tick 2000
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> type a
+e	panel	a:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	8	0	0	0
+c		user-main-a	a	
+c		´_>`	ah	
+c		(´_>`)	ah	
+c		╮(￣▽￣)╭	ah	
+c		●﹏●	ah	
+c		(°Д°)	amazed	
+c		( ﾟДﾟ)σ	amazed	
+c		Σ(っ°Д °;)っ	amazed	
+= 1
+> select 0
+e	commit	user-main-a	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> type wzz
+e	panel	w:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	2	0	0	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+e	panel	wz:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	2	0	0	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+e	panel	wzz:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 65288 0
+e	panel	wz:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	2	0	0	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+= 1
+? candidates 0 4
+= 2
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+? actions 0
+? actions 1
+> select 1
+e	commit	https://www.sina.com.cn	-1
+e	quickused	wz	https://www.sina.com.cn	新浪		1765000002000
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.sina.com.cn	新浪	
+c		https://www.baidu.com	百度	
+c		+ Add		
+> select 2
+e	quickadd
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.sina.com.cn	新浪	
+c		https://www.baidu.com	百度	
+c		+ Add		
+> type sm
+e	panel	s:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	7	0	0	0
+c		¯\\_(ツ)_/¯	shrug	
+c		☺	smile	
+c		~^_^~	smile	
+c		(・∀・)	smile	
+c		ლ(╹◡╹ლ)	smile	
+c		>_<	sob	
+c		( >﹏<。)	sob	
+e	panel	sm:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	4	0	0	0
+c		☺	smile	
+c		~^_^~	smile	
+c		(・∀・)	smile	
+c		ლ(╹◡╹ლ)	smile	
+= 1
+> select 0
+e	commit	☺	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.sina.com.cn	新浪	
+c		https://www.baidu.com	百度	
+c		+ Add		
+> type m
+e	panel	m:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	1	0	0	0
+c		main-only	m	
+= 1
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+? empty
+= 1
+> caps 8
+e	imchanged	keyboard-us
+e	status	keyboard-us	0	
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.sina.com.cn	新浪	
+c		https://www.baidu.com	百度	
+c		+ Add		
+> type wz
+e	panel	w:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	2	0	0	0
+c		https://www.sina.com.cn	新浪	
+c		https://www.baidu.com	百度	
+e	panel	wz:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	2	0	0	0
+c		https://www.sina.com.cn	新浪	
+c		https://www.baidu.com	百度	
+= 1
+> select 0
+e	commit	https://www.sina.com.cn	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1

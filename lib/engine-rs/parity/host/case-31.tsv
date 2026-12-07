@@ -1,0 +1,778 @@
+@halfwidth 1
+@chttrans engine-pinyin
+> activate 1
+> caps 2
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> type ivh
+e	panel	i:0@1	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		i		
+e	panel	iv:0@2	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		iv		
+e	panel	iv h:0@4	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		iv義		
+c		iv之		
+c		iv乇		
+c		iv與		
+c		iv麼		
+= 1
+> type isg
+e	panel	ivhi:0@4	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		ivhi		
+e	panel	ivhi s:0@6	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		ivhi亃		
+c		ivhi於		
+c		ivhi二		
+c		ivhi丅		
+c		ivhi予		
+e	panel	ivhi s g:0@8	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		ivhi二乂		
+c		ivhi丅乂		
+c		ivhi亟乂		
+c		ivhi亃乂		
+c		ivhi二丿		
+= 1
+> type ni
+e	panel	ivhi s g n:0@10	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		ivhi二乀乴		
+c		ivhi二丿乴		
+c		ivhi丅乀乴		
+c		ivhi亟乀乴		
+c		ivhi亃乀乴		
+e	panel	ivhi s g ni:0@11	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		ivhi二乀乲		
+c		ivhi二丿乲		
+c		ivhi丅乀乲		
+c		ivhi亟乀乲		
+c		ivhi亃乀乲		
+= 1
+> type zn
+e	panel	ivhi s g ni z:0@13	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		ivhi二乀乲僕		
+c		ivhi二丿乲僕		
+c		ivhi丅乀乲僕		
+c		ivhi亟乀乲僕		
+c		ivhi亃乀乲僕		
+e	panel	ivhi s g ni z n:0@15	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		ivhi二乀乲僕乴		
+c		ivhi二丿乲僕乴		
+c		ivhi丅乀乲僕乴		
+c		ivhi亟乀乲僕乴		
+c		ivhi亃乀乲僕乴		
+= 1
+> key 65293 0
+e	astyped	, .
+e	commit	ivhisgnizn	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> im engine-shuangpin
+> type i
+e	panel	i:0@1	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		i		
+= 1
+? candidates 1 4
+= 0
+> key 46 0
+e	commit	i	-1
+e	astyped	
+e	key	46	0	46	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 0
+> type z
+e	panel	z:0@1	@-1	@-1	0	1
+e	candidates	19	0	0	0
+c		仇		
+c		仈		
+c		僕		
+c		𠜎		
+c		丐		
+c		仁		
+c		僅		
+c		仄		
+c		丗		
+c		仃		
+c		什		
+c		絲		
+c		叢		
+c		仉		
+c		介		
+c		今		
+= 1
+? candidates 0 4
+= 4
+c		仇		
+c		仈		
+c		僕		
+c		𠜎		
+> type ezs
+e	panel	ze:0@2	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		ze		
+e	panel	ze z:0@4	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		ze仇		
+c		ze仈		
+c		ze僕		
+c		ze𠜎		
+c		ze丐		
+e	panel	ze z s:0@6	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		ze仈亃		
+c		ze仈於		
+c		ze仇亃		
+c		ze仇於		
+c		ze仈二		
+= 1
+> select 4
+e	commit	ze仈二	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> droppred
+= 0
+tick 1500
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> type s
+e	panel	s:0@1	@-1	@-1	0	1
+e	candidates	41	0	0	0
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		予		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+c		虧		
+c		五		
+c		亍		
+c		亓		
+= 1
+> type sdn
+e	panel	s s:0@3	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二亃		
+c		二於		
+c		丅亃		
+c		亟亃		
+c		亃亃		
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+e	panel	s s d:0@5	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二二丯		
+c		二二豐		
+c		二丅丯		
+c		丅二丯		
+c		亟二丯		
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+e	panel	s s d n:0@7	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二二豐乴		
+c		二丅豐乴		
+c		丅二豐乴		
+c		亟二豐乴		
+c		二亟豐乴		
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+= 1
+> type wi
+e	panel	s s d n w:0@9	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二二豐乴亭		
+c		二二豐乴京		
+c		二丅豐乴亭		
+c		丅二豐乴亭		
+c		亟二豐乴亭		
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+e	panel	s s d n :0;ai:512@10	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二二豐乴丅		
+c		二丅豐乴丅		
+c		丅二豐乴丅		
+c		亟二豐乴丅		
+c		二亟豐乴丅		
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+= 1
+> type vzo
+e	panel	s s d n :0;ai:512; v:0@12	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二二豐乴丅v		
+c		二丅豐乴丅v		
+c		丅二豐乴丅v		
+c		亟二豐乴丅v		
+c		二亟豐乴丅v		
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+e	panel	s s d n :0;ai:512; v z:0@14	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二二豐乴丅v仇		
+c		二二豐乴丅v仈		
+c		二丅豐乴丅v仇		
+c		丅二豐乴丅v仇		
+c		亟二豐乴丅v仇		
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+e	panel	s s d n :0;ai:512; v z o:0@16	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二二豐乴丅v仈乵		
+c		二二豐乴丅v仇乵		
+c		二丅豐乴丅v仈乵		
+c		丅二豐乴丅v仈乵		
+c		亟二豐乴丅v仈乵		
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+= 1
+> droppred
+= 0
+> type ih
+e	panel	s s d n :0;ai:512; v z :0;ou:512@17	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二二豐乴丅v仈乸		
+c		二二豐乴丅v仇乸		
+c		二丅豐乴丅v仈乸		
+c		丅二豐乴丅v仈乸		
+c		亟二豐乴丅v仈乸		
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+e	panel	s s d n :0;ai:512; v z :0;ou:512; h:0@19	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二二豐乴丅v仈乸義		
+c		二二豐乴丅v仇乸義		
+c		二丅豐乴丅v仈乸義		
+c		丅二豐乴丅v仈乸義		
+c		亟二豐乴丅v仈乸義		
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+= 1
+? candidates 0 4
+= 4
+c		二二豐乴丅v仈乸義		
+c		二二豐乴丅v仇乸義		
+c		二丅豐乴丅v仈乸義		
+c		丅二豐乴丅v仈乸義		
+> type di
+e	panel	s s d n :0;ai:512; v z :0;ou:512; h d:0@21	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二二豐乴丅v仈乸義丯		
+c		二二豐乴丅v仈乸義豐		
+c		二二豐乴丅v仇乸義丯		
+c		二丅豐乴丅v仈乸義丯		
+c		丅二豐乴丅v仈乸義丯		
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+e	panel	s s d n :0;ai:512; v z :0;ou:512; h di:0@22	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二二豐乴丅v仈乸義di		
+c		二二豐乴丅v仇乸義di		
+c		二丅豐乴丅v仈乸義di		
+c		丅二豐乴丅v仈乸義di		
+c		亟二豐乴丅v仈乸義di		
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+= 1
+> type s
+e	panel	s s d n :0;ai:512; v z :0;ou:512; h dis:0@23	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二二豐乴丅v仈乸義dis		
+c		二二豐乴丅v仇乸義dis		
+c		二丅豐乴丅v仈乸義dis		
+c		丅二豐乴丅v仈乸義dis		
+c		亟二豐乴丅v仈乸義dis		
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+= 1
+> type g
+e	panel	s s d n :0;ai:512; v z :0;ou:512; h dis g:0@25	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二二豐乴丅v仈乸義dis乂		
+c		二二豐乴丅v仇乸義dis乂		
+c		二丅豐乴丅v仈乸義dis乂		
+c		丅二豐乴丅v仈乸義dis乂		
+c		亟二豐乴丅v仈乸義dis乂		
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+= 1
+> select 3
+e	commit	丅二豐乴丅v仈乸義dis乂	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	3	1	-1	0
+c		亁嚴		
+c		習亂乬乖		
+c		亪亞乞		
+= 1
+> key 65288 0
+e	key	65288	0	8	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 0
+> type usd
+e	panel	u:0@1	@-1	@-1	0	1
+e	candidates	0	0	0	0
+e	panel	u丨:0@2	@-1	@-1	0	1
+e	candidates	-1	0	0	0
+c		乭		n
+c		丐		ang
+c		烏		jia
+c		丸		er
+c		中		de
+c		串		de
+c		丷		de
+c		介		zi
+c		乫		men
+c		兩		da
+c		享		wo
+c		仂		zai
+c		伊		
+c		伽		
+c		倁		
+c		倯		
+e	panel	u s d:0@5	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		u二丯		
+c		u二豐		
+c		u丅丯		
+c		u亟丯		
+c		u亃丯		
+= 1
+> reset
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> caps 8
+e	imchanged	keyboard-us
+e	status	keyboard-us	0	
+> type oa
+e	astyped	, .
+e	key	111	0	111	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type iws
+e	key	105	0	105	0	-1
+e	key	119	0	119	0	-1
+e	key	115	0	115	0	-1
+= 0
+> action 3
+> commitcode
+= 0
+> type a
+e	key	97	0	97	0	-1
+= 0
+> select 2
+= 0
+> type h
+e	key	104	0	104	0	-1
+= 0
+> type da
+e	key	100	0	100	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type h
+e	key	104	0	104	0	-1
+= 0
+> type e
+e	key	101	0	101	0	-1
+= 0
+> type ee
+e	key	101	0	101	0	-1
+e	key	101	0	101	0	-1
+= 0
+> key 46 0
+e	astyped	
+e	key	46	0	46	0	-1
+= 0
+tick 1500
+> key 49 0
+e	astyped	, .
+e	key	49	0	49	0	-1
+= 0
+> select 5
+= 0
+> type g
+e	key	103	0	103	0	-1
+= 0
+> type w
+e	key	119	0	119	0	-1
+= 0
+> key 65363 0
+e	astyped	
+e	key	65363	0	0	0	-1
+= 0
+> select 2
+= 0
+> type uzd
+e	astyped	, .
+e	key	117	0	117	0	-1
+e	key	122	0	122	0	-1
+e	key	100	0	100	0	-1
+= 0
+> type ihi
+e	key	105	0	105	0	-1
+e	key	104	0	104	0	-1
+e	key	105	0	105	0	-1
+= 0
+> type as
+e	key	97	0	97	0	-1
+e	key	115	0	115	0	-1
+= 0
+> type zai
+e	key	122	0	122	0	-1
+e	key	97	0	97	0	-1
+e	key	105	0	105	0	-1
+= 0
+> type sa
+e	key	115	0	115	0	-1
+e	key	97	0	97	0	-1
+= 0
+> reset
+e	astyped	
+> key 44 0
+e	key	44	0	44	0	-1
+= 0
+> reset
+> type ss
+e	astyped	, .
+e	key	115	0	115	0	-1
+e	key	115	0	115	0	-1
+= 0
+> focus 1
+> type ga
+e	key	103	0	103	0	-1
+e	key	97	0	97	0	-1
+= 0
+> page 1
+> select 1
+= 0
+tick 10
+tick 10
+> type us
+e	key	117	0	117	0	-1
+e	key	115	0	115	0	-1
+= 0
+> type uhg
+e	key	117	0	117	0	-1
+e	key	104	0	104	0	-1
+e	key	103	0	103	0	-1
+= 0
+> type z
+e	key	122	0	122	0	-1
+= 0
+> type ouv
+e	key	111	0	111	0	-1
+e	key	117	0	117	0	-1
+e	key	118	0	118	0	-1
+= 0
+> act 2 11
+= 0
+tick 10
+> type dw
+e	key	100	0	100	0	-1
+e	key	119	0	119	0	-1
+= 0
+? candidates 1 4
+= 0
+> type hzg
+e	key	104	0	104	0	-1
+e	key	122	0	122	0	-1
+e	key	103	0	103	0	-1
+= 0
+> focus 0
+> key 46 4
+e	key	46	4	46	0	-1
+= 0
+> type vie
+e	key	118	0	118	0	-1
+e	key	105	0	105	0	-1
+e	key	101	0	101	0	-1
+= 0
+> key 65361 0
+e	key	65361	0	0	0	-1
+= 0
+> type eid
+e	key	101	0	101	0	-1
+e	key	105	0	105	0	-1
+e	key	100	0	100	0	-1
+= 0
+> select 3
+= 0
+> type dnz
+e	key	100	0	100	0	-1
+e	key	110	0	110	0	-1
+e	key	122	0	122	0	-1
+= 0
+> key 65288 0
+e	key	65288	0	8	0	-1
+= 0
+> type na
+e	key	110	0	110	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type vzv
+e	key	118	0	118	0	-1
+e	key	122	0	122	0	-1
+e	key	118	0	118	0	-1
+= 0
+> type gs
+e	key	103	0	103	0	-1
+e	key	115	0	115	0	-1
+= 0
+tick 300
+> type viv
+e	key	118	0	118	0	-1
+e	key	105	0	105	0	-1
+e	key	118	0	118	0	-1
+= 0
+> reset
+> page 1
+> type v
+e	key	118	0	118	0	-1
+= 0
+tick 10
+> select 5
+= 0
+> type vo
+e	key	118	0	118	0	-1
+e	key	111	0	111	0	-1
+= 0
+> droppred
+= 0
+> type n
+e	key	110	0	110	0	-1
+= 0
+> type e
+e	key	101	0	101	0	-1
+= 0
+> key 49 0
+e	key	49	0	49	0	-1
+= 0
+> type zow
+e	key	122	0	122	0	-1
+e	key	111	0	111	0	-1
+e	key	119	0	119	0	-1
+= 0
+> type iod
+e	key	105	0	105	0	-1
+e	key	111	0	111	0	-1
+e	key	100	0	100	0	-1
+= 0
+> caps 8
+> select 2
+= 0
+> key 65361 0
+e	key	65361	0	0	0	-1
+= 0
+> type uai
+e	key	117	0	117	0	-1
+e	key	97	0	97	0	-1
+e	key	105	0	105	0	-1
+= 0
+> type s
+e	key	115	0	115	0	-1
+= 0
+> type adh
+e	key	97	0	97	0	-1
+e	key	100	0	100	0	-1
+e	key	104	0	104	0	-1
+= 0
+> select 5
+= 0
+> type s
+e	key	115	0	115	0	-1
+= 0
+> type z
+e	key	122	0	122	0	-1
+= 0
+> key 65364 0
+e	key	65364	0	0	0	-1
+= 0
+> type dwd
+e	key	100	0	100	0	-1
+e	key	119	0	119	0	-1
+e	key	100	0	100	0	-1
+= 0
+? candidates 2 4
+= 0
+> type hi
+e	key	104	0	104	0	-1
+e	key	105	0	105	0	-1
+= 0
+> key 44 0
+e	key	44	0	44	0	-1
+= 0
+> type zhd
+e	key	122	0	122	0	-1
+e	key	104	0	104	0	-1
+e	key	100	0	100	0	-1
+= 0
+> type veh
+e	key	118	0	118	0	-1
+e	key	101	0	101	0	-1
+e	key	104	0	104	0	-1
+= 0
+> type s
+e	key	115	0	115	0	-1
+= 0
+> key 65364 0
+e	key	65364	0	0	0	-1
+= 0
+> key 70 5
+e	key	70	5	70	0	-1
+= 0
+> enumerate 1
+> select 3
+= 0
+> select 2
+= 0

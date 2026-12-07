@@ -1,0 +1,543 @@
+@halfwidth 0
+@chttrans engine-pinyin
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> type d
+e	panel	d:0@1	@-1	@-1	0	1
+e	candidates	22	0	0	0
+c		丯		
+c		豐		
+c		丵		
+c		丶		
+c		丬		
+c		丫		
+c		臨		
+c		並		
+c		喪		
+c		丱		
+c		丩		
+c		丣		
+c		丨		
+c		個		
+c		中		
+c		串		
+= 1
+> select 5
+e	commit	丫	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	3	1	-1	0
+c		乣醜		
+c		乩		
+c		乖乧且		
+= 1
+> im engine-shuangpin
+> type hg
+e	panel	h:0@1	@-1	@-1	0	1
+e	candidates	6	0	0	0
+c		義		
+c		之		
+c		乇		
+c		與		
+c		麼		
+c		乊		
+e	panel	h g:0@3	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		義乂		
+c		義丿		
+c		義乀		
+c		義乄		
+c		乇乂		
+c		義		
+c		之		
+c		乇		
+c		與		
+c		麼		
+c		乊		
+= 1
+> act 2 19
+e	panel	h g:0@3	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		義乂		
+c		義丿		
+c		義乄		
+c		乇乂		
+c		義		
+c		之		
+c		乇		
+c		義乀		
+c		與		
+c		麼		
+c		乊		
+= 1
+> type uwd
+e	panel	h gu:0@4	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		義乄		
+c		義乃		
+c		乇乄		
+c		之乄		
+c		義乆		
+c		義		
+c		之		
+c		乇		
+c		與		
+c		麼		
+c		乊		
+e	panel	h guw:0@5	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		義guw		
+c		之guw		
+c		乇guw		
+c		義gu亭		
+c		與guw		
+c		義		
+c		之		
+c		乇		
+c		與		
+c		麼		
+c		乊		
+e	panel	h guw d:0@7	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		義guw丯		
+c		義guw豐		
+c		義guw丵		
+c		義guw丶		
+c		義guw丬		
+c		義		
+c		之		
+c		乇		
+c		與		
+c		麼		
+c		乊		
+= 1
+> im engine-wubi
+> type uw
+e	panel	h guwdu:0@7	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		義guwdu		
+c		之guwdu		
+c		乇guwdu		
+c		義gu亭du		
+c		與guwdu		
+c		義		
+c		之		
+c		乇		
+c		與		
+c		麼		
+c		乊		
+e	panel	h guwdu w:0@9	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		義guwdu亭		
+c		義guwdu京		
+c		義guwdu七		
+c		義guwdu享		
+c		之guwdu亭		
+c		義		
+c		之		
+c		乇		
+c		與		
+c		麼		
+c		乊		
+= 1
+> type n
+e	panel	h guwduwn:0@9	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		義guwduwn		
+c		之guwduwn		
+c		乇guwduwn		
+c		義gu亭duwn		
+c		與guwduwn		
+c		義		
+c		之		
+c		乇		
+c		與		
+c		麼		
+c		乊		
+= 1
+> enumerate 1
+e	commit	hguwduwn	-1
+e	imchanged	keyboard-us
+e	switch	Enumerate	engine-pinyin
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	keyboard-us	0	
+tick 3000
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> unicode
+e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+> type dv
+e	panel	d:0@1	Unicode: :0@-1	@-1	0	0
+e	candidates	2	0	0	0
+c		d	LATIN SMALL LETTER D	
+c		@	COMMERCIAL AT	
+e	panel	dv:0@2	Unicode: :0@-1	@-1	0	0
+e	candidates	21	0	0	0
+c		Ꮫ	CHEROKEE LETTER DV	
+c		᳚	VEDIC TONE DOUBLE SVARITA	
+c		᳞	VEDIC TONE TWO DOTS BELOW	
+c		᳡	VEDIC TONE ATHARVAVEDIC INDEPENDENT SVARITA	
+c		ꠂ	SYLOTI NAGRI SIGN DVISVARA	
+c		꣢	COMBINING DEVANAGARI DIGIT TWO	
+c		ꣴ	DEVANAGARI SIGN DOUBLE CANDRABINDU VIRAMA	
+c		ꮫ	CHEROKEE SMALL LETTER DV	
+c		𜼽	ZNAMENNY COMBINING MARK DVOETOCHIE	
+c		𜽓	ZNAMENNY NEUME DVA V CHELNU	
+c		𜽹	ZNAMENNY NEUME SKAMEYTSA DVOECHELNAYA PROSTAYA	
+c		𜽺	ZNAMENNY NEUME SKAMEYTSA DVOECHELNAYA SVETLAYA	
+c		𜽻	ZNAMENNY NEUME SKAMEYTSA DVOECHELNAYA NEPOSTOYANNAYA	
+c		𜽼	ZNAMENNY NEUME SKAMEYTSA DVOECHELNAYA KLYUCHEVAYA	
+c		𜾎	ZNAMENNY NEUME STATYA S DVUMYA ZAPYATYMI	
+c		𜾛	ZNAMENNY NEUME STRELA DVOECHELNAYA	
+= 1
+> type uvg
+e	panel	dvu:0@3	Unicode: :0@-1	@-1	0	0
+e	candidates	1	0	0	0
+c		𜾎	ZNAMENNY NEUME STATYA S DVUMYA ZAPYATYMI	
+e	panel	dvuv:0@4	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	dvuvg:0@5	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> im keyboard-us
+> type ov
+e	panel	dvuvgo:0@6	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	dvuvgov:0@7	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> cursor 1
+> type s
+e	panel	dvuvgovs:0@8	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> activate 2
+> type shh
+e	key	115	0	115	0	-1
+e	key	104	0	104	0	-1
+e	key	104	0	104	0	-1
+= 0
+> paging 0
+e	candidates	0	0	0	0
+> type ns
+e	key	110	0	110	0	-1
+e	key	115	0	115	0	-1
+= 0
+> type wai
+e	key	119	0	119	0	-1
+e	key	97	0	97	0	-1
+e	key	105	0	105	0	-1
+= 0
+> type gvg
+e	key	103	0	103	0	-1
+e	key	118	0	118	0	-1
+e	key	103	0	103	0	-1
+= 0
+tick 1500
+> select 3
+= 0
+> type nn
+e	key	110	0	110	0	-1
+e	key	110	0	110	0	-1
+= 0
+> select 5
+= 0
+tick 1500
+> type wg
+e	key	119	0	119	0	-1
+e	key	103	0	103	0	-1
+= 0
+> paging 1
+e	paged	-1	0	0	NotSet
+> type ua
+e	key	117	0	117	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type gg
+e	key	103	0	103	0	-1
+e	key	103	0	103	0	-1
+= 0
+> type zz
+e	key	122	0	122	0	-1
+e	key	122	0	122	0	-1
+= 0
+> select 3
+= 0
+> select 0
+= 0
+> type in
+e	key	105	0	105	0	-1
+e	key	110	0	110	0	-1
+= 0
+> type wn
+e	key	119	0	119	0	-1
+e	key	110	0	110	0	-1
+= 0
+> im engine-shuangpin
+> type guw
+e	key	103	0	103	0	-1
+e	key	117	0	117	0	-1
+e	key	119	0	119	0	-1
+= 0
+> key 65363 0
+e	key	65363	0	0	0	-1
+= 0
+> type g
+e	key	103	0	103	0	-1
+= 0
+> key 65364 0
+e	key	65364	0	0	0	-1
+= 0
+> key 46 4
+e	key	46	4	46	0	-1
+= 0
+> key 46 4
+e	key	46	4	46	0	-1
+= 0
+> type zu
+e	key	122	0	122	0	-1
+e	key	117	0	117	0	-1
+= 0
+> select 4
+= 0
+> key 49 0
+e	key	49	0	49	0	-1
+= 0
+> type ww
+e	key	119	0	119	0	-1
+e	key	119	0	119	0	-1
+= 0
+> type w
+e	key	119	0	119	0	-1
+= 0
+> act 1 19
+= 0
+> type n
+e	key	110	0	110	0	-1
+= 0
+> select 5
+= 0
+> type v
+e	key	118	0	118	0	-1
+= 0
+> type u
+e	key	117	0	117	0	-1
+= 0
+> key 65293 0
+e	key	65293	0	13	0	-1
+= 0
+> type eda
+e	key	101	0	101	0	-1
+e	key	100	0	100	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type n
+e	key	110	0	110	0	-1
+= 0
+> type a
+e	key	97	0	97	0	-1
+= 0
+> key 46 0
+e	key	46	0	46	0	-1
+= 0
+> unicode
+e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
+> type o
+e	key	111	0	111	0	-1
+= 0
+> type w
+e	key	119	0	119	0	-1
+= 0
+> type vdi
+e	key	118	0	118	0	-1
+e	key	100	0	100	0	-1
+e	key	105	0	105	0	-1
+= 0
+> page -1
+> toggle
+> type es
+e	key	101	0	101	0	-1
+e	key	115	0	115	0	-1
+= 0
+> type h
+e	key	104	0	104	0	-1
+= 0
+> paging 0
+e	candidates	0	0	-1	0
+? candidates 2 4
+= 0
+> im engine-pinyin
+> type wgg
+e	key	119	0	119	0	-1
+e	key	103	0	103	0	-1
+e	key	103	0	103	0	-1
+= 0
+> type hag
+e	key	104	0	104	0	-1
+e	key	97	0	97	0	-1
+e	key	103	0	103	0	-1
+= 0
+> type hg
+e	key	104	0	104	0	-1
+e	key	103	0	103	0	-1
+= 0
+> key 65364 0
+e	key	65364	0	0	0	-1
+= 0
+> key 65361 0
+e	key	65361	0	0	0	-1
+= 0
+> act 2 13
+= 0
+> type nn
+e	key	110	0	110	0	-1
+e	key	110	0	110	0	-1
+= 0
+> droppred
+= 0
+> type w
+e	key	119	0	119	0	-1
+= 0
+> commitcode
+= 0
+> type dow
+e	key	100	0	100	0	-1
+e	key	111	0	111	0	-1
+e	key	119	0	119	0	-1
+= 0
+> type o
+e	key	111	0	111	0	-1
+= 0
+> type ovz
+e	key	111	0	111	0	-1
+e	key	118	0	118	0	-1
+e	key	122	0	122	0	-1
+= 0
+> type eha
+e	key	101	0	101	0	-1
+e	key	104	0	104	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type hv
+e	key	104	0	104	0	-1
+e	key	118	0	118	0	-1
+= 0
+> im engine-shuangpin
+tick 1500
+> type sua
+e	key	115	0	115	0	-1
+e	key	117	0	117	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type wa
+e	key	119	0	119	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type o
+e	key	111	0	111	0	-1
+= 0
+> type eg
+e	key	101	0	101	0	-1
+e	key	103	0	103	0	-1
+= 0
+> key 49 0
+e	key	49	0	49	0	-1
+= 0
+> type zi
+e	key	122	0	122	0	-1
+e	key	105	0	105	0	-1
+= 0
+> type eha
+e	key	101	0	101	0	-1
+e	key	104	0	104	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type na
+e	key	110	0	110	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type au
+e	key	97	0	97	0	-1
+e	key	117	0	117	0	-1
+= 0
+> select 4
+= 0
+> select 3
+= 0
+> type ih
+e	key	105	0	105	0	-1
+e	key	104	0	104	0	-1
+= 0
+tick 10
+> type o
+e	key	111	0	111	0	-1
+= 0
+> type z
+e	key	122	0	122	0	-1
+= 0
+> type vag
+e	key	118	0	118	0	-1
+e	key	97	0	97	0	-1
+e	key	103	0	103	0	-1
+= 0
+> key 65307 0
+e	key	65307	0	27	0	-1
+= 0
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> type o
+e	key	111	0	111	0	-1
+= 0
+> type uz
+e	key	117	0	117	0	-1
+e	key	122	0	122	0	-1
+= 0
+> type wn
+e	key	119	0	119	0	-1
+e	key	110	0	110	0	-1
+= 0
+? empty
+= 0
+> type vig
+e	key	118	0	118	0	-1
+e	key	105	0	105	0	-1
+e	key	103	0	103	0	-1
+= 0
+> key 44 0
+e	key	44	0	44	0	-1
+= 0
+> im engine-pinyin#keys
+> type e
+e	key	101	0	101	0	-1
+= 0
+> im engine-pinyin
+> im engine-shuangpin
+> paging 1
+e	paged	-1	0	0	NotSet
+c	1. 	https://www.baidu.com	百度	
+c	2. 	https://www.sina.com.cn	新浪	
+c	3. 	+ Add		
+> type n
+e	key	110	0	110	0	-1
+= 0
+> type zio
+e	key	122	0	122	0	-1
+e	key	105	0	105	0	-1
+e	key	111	0	111	0	-1
+= 0
+tick 300

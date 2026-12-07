@@ -13,19 +13,23 @@ import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.File
 import java.nio.ByteBuffer
+import java.security.MessageDigest
 import java.util.zip.GZIPInputStream
 import kotlin.random.Random
 
 /** contract: the Kotlin s2tw against OpenCC itself (golden.tsv.gz, `opencc -c s2tw.json` over every dictionary key and data/ sentence). */
 class ChineseConverterGoldenTest {
 
-    private val converter = ChineseConverter.s2tw(
-        OpenCCData.read(
-            ByteBuffer.wrap(
-                OpenCCData.write(ChineseConverter.S2TW.map { OpenCCData.parse(File("../ime-dict-tool/opencc/$it.txt").readText()) }),
-            ),
-        ),
-    )
+    private val written = OpenCCData.write(ChineseConverter.S2TW.map { OpenCCData.parse(File("../ime-dict-tool/opencc/$it.txt").readText()) })
+
+    private val converter = ChineseConverter.s2tw(OpenCCData.read(ByteBuffer.wrap(written)))
+
+    // the Rust reader's test holds its writer to the same digest, so it reads the bytes the app ships
+    @Test
+    fun theWrittenFileIsTheOneTheRustTestReads() {
+        val digest = MessageDigest.getInstance("SHA-256").digest(written).joinToString("") { "%02x".format(it) }
+        assertEquals(javaClass.getResource("/opencc/s2tw-data.sha256")!!.readText().trim(), digest)
+    }
 
     private fun goldenLines() = GZIPInputStream(javaClass.getResourceAsStream("/opencc/golden.tsv.gz")!!).readBytes().split('\n'.code.toByte())
 

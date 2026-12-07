@@ -1,0 +1,435 @@
+@chttrans engine-pinyin
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+tick 2000
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> type nihao
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+e	panel	ni:0@2	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乲		
+c		乭i		
+c		買i		
+c		乮i		
+c		乯i		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乬		
+e	panel	ni h:0@4	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲義		
+c		乲之		
+c		乲乇		
+c		乲與		
+c		乲麼		
+c		乭		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+e	panel	ni ha:0@5	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲義		
+c		乲乇		
+c		乲與		
+c		乲麼		
+c		乲乊		
+c		乭		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+e	panel	ni hao:0@6	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲義		
+c		乲乇		
+c		乲與		
+c		乲麼		
+c		乲乊		
+c		乭		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> key 44 0
+e	commit	乲義	-1
+e	commit	，	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> key 46 0
+e	commit	。	-1
+= 1
+> type 3
+e	key	51	0	51	0	-1
+= 0
+> key 46 0
+e	commit	。	-1
+= 1
+> type nihao
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+e	panel	ni:0@2	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乲		
+c		乭i		
+c		買i		
+c		乮i		
+c		乯i		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乬		
+e	panel	ni h:0@4	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲義		
+c		乲之		
+c		乲乇		
+c		乲與		
+c		乲麼		
+c		乲		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乬		
+e	panel	ni ha:0@5	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲義		
+c		乲乇		
+c		乲與		
+c		乲麼		
+c		乲乊		
+c		乲		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乬		
+e	panel	ni hao:0@6	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲義		
+c		乲乇		
+c		乲與		
+c		乲麼		
+c		乲乊		
+c		乲		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乬		
+= 1
+> focus 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> im keyboard-us
+e	imchanged	keyboard-us
+e	switch	Other	engine-pinyin
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	keyboard-us	0	
+> type wor
+e	clientpreedit	w:8@1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		w		
+c		were		
+c		wejihgmby		
+c		wfuwjpe		
+c		wuetgkn		
+c		wed		
+c		will		
+c		we're		
+c		whpdizt		
+c		weddesgdee		
+e	clientpreedit	wo:8@2
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		wo		
+c		woot		
+c		won't		
+c		ai		
+c		e		
+c		i		
+c		uk		
+c		er		
+c		do		
+c		az		
+e	clientpreedit	wor:8@3
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		er		
+c		wor		
+c		Eer		
+c		woot		
+c		ai		
+c		wed		
+c		Eaoe		
+c		Ke		
+c		eorhefhtd		
+c		orq		
+= 1
+> focus 0
+e	clientpreedit	@-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> focus 1
+e	imchanged	keyboard-us
+e	astyped	
+e	status	keyboard-us	0	
+> key 32 0
+e	key	32	0	32	0	-1
+= 0
+> im engine-pinyin
+e	imchanged	engine-pinyin
+e	switch	Other	keyboard-us
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> type shi
+e	panel	s:0@1	@-1	@-1	0	1
+e	candidates	41	0	0	0
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		予		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+c		虧		
+c		五		
+c		亍		
+c		亓		
+e	panel	sh:0@2	@-1	@-1	0	1
+e	candidates	41	0	0	0
+c		亃		
+c		於		
+c		二		
+c		丅		
+c		予		
+c		亟		
+c		些		
+c		亅		
+c		亢		
+c		亄		
+c		一		
+c		亞		
+c		虧		
+c		五		
+c		亍		
+c		亓		
+e	panel	shi:0@3	@-1	@-1	0	1
+e	candidates	26	0	0	0
+c		於		
+c		二		
+c		些		
+c		一		
+c		亞		
+c		虧		
+c		五		
+c		亍		
+c		亓		
+c		井		
+c		萬		
+c		事		
+c		亜		
+c		雲		
+c		爭		
+c		予		
+= 1
+> key 65366 0
+e	panel	shi:0@3	@-1	@-1	0	1
+e	candidates	26	0	7	0
+c		於		
+c		二		
+c		些		
+c		一		
+c		亞		
+c		虧		
+c		五		
+c		亍		
+c		亓		
+c		井		
+c		萬		
+c		事		
+c		亜		
+c		雲		
+c		爭		
+c		予		
+= 1
+> key 65365 0
+e	panel	shi:0@3	@-1	@-1	0	1
+e	candidates	26	0	0	0
+c		於		
+c		二		
+c		些		
+c		一		
+c		亞		
+c		虧		
+c		五		
+c		亍		
+c		亓		
+c		井		
+c		萬		
+c		事		
+c		亜		
+c		雲		
+c		爭		
+c		予		
+= 1
+> key 61 0
+e	panel	shi:0@3	@-1	@-1	0	1
+e	candidates	26	0	7	0
+c		於		
+c		二		
+c		些		
+c		一		
+c		亞		
+c		虧		
+c		五		
+c		亍		
+c		亓		
+c		井		
+c		萬		
+c		事		
+c		亜		
+c		雲		
+c		爭		
+c		予		
+= 1
+> key 45 0
+e	panel	shi:0@3	@-1	@-1	0	1
+e	candidates	26	0	0	0
+c		於		
+c		二		
+c		些		
+c		一		
+c		亞		
+c		虧		
+c		五		
+c		亍		
+c		亓		
+c		井		
+c		萬		
+c		事		
+c		亜		
+c		雲		
+c		爭		
+c		予		
+= 1
+> select 0
+e	commit	於	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		丳於		
+= 1
+> type ta
+e	panel	t:0@1	@-1	@-1	0	1
+e	candidates	6	0	0	0
+c		亦		
+c		交		
+c		畝		
+c		亥		
+c		產		
+c		亨		
+e	panel	ta:0@2	@-1	@-1	0	1
+e	candidates	6	0	0	0
+c		亦		
+c		交		
+c		亨		
+c		畝		
+c		亥		
+c		產		
+= 1
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> type sm
+e	panel	s:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	7	0	0	0
+c		¯\\_(ツ)_/¯	shrug	
+c		☺	smile	
+c		~^_^~	smile	
+c		(・∀・)	smile	
+c		ლ(╹◡╹ლ)	smile	
+c		>_<	sob	
+c		( >﹏<。)	sob	
+e	panel	sm:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	4	0	0	0
+c		☺	smile	
+c		~^_^~	smile	
+c		(・∀・)	smile	
+c		ლ(╹◡╹ლ)	smile	
+= 1
+> select 0
+e	commit	☺	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> caps 8
+e	commit	ta	-1
+e	imchanged	keyboard-us
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	keyboard-us	0	
+> type abc
+e	key	97	0	97	0	-1
+e	key	98	0	98	0	-1
+e	key	99	0	99	0	-1
+= 0
+> key 65293 0
+e	key	65293	0	13	0	-1
+= 0

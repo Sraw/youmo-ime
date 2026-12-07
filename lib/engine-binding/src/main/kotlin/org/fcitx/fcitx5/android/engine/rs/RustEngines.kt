@@ -129,7 +129,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     private val listener = Listener()
 
-    private val rust: RustEngineInterface = open(
+    internal val rust: RustEngineInterface = open(
         listener,
         RsStart(
             userDir = parts.userDir?.path, installFile = parts.installFile?.path, appVersion = parts.appVersion,
