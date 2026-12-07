@@ -825,7 +825,8 @@ impl LearnState {
         }
     }
 
-    /// Forgets [text] under every code and after every word; no undo restores its firsts.
+    /// Forgets [text] under every code and after every word, and its pieces' habits of following each other in it;
+    /// no undo restores its firsts.
     fn forget(&mut self, text: &[u16]) {
         self.changes.recount = true;
         self.changes.forgotten.push(text.to_vec());
@@ -838,8 +839,10 @@ impl LearnState {
                 continue;
             }
             let f = self.firsts.get(&key).unwrap();
-            let first = f.first.clone().filter(|w| w.text != text);
-            let set: Vec<Words> = f.set.iter().filter(|w| w.text != text).cloned().collect();
+            // a piece picked after the piece before it in [text] would rank the deleted word first again
+            let gone = |w: &Words| w.text == text || within(text, &key.prev, &w.text);
+            let first = f.first.clone().filter(|w| !gone(w));
+            let set: Vec<Words> = f.set.iter().filter(|w| !gone(w)).cloned().collect();
             if first != f.first || set.len() != f.set.len() {
                 let last_day = f.last_day;
                 self.firsts.insert(key, First { first, set, last_day, last_by: FORGOTTEN });
@@ -847,7 +850,7 @@ impl LearnState {
         }
         self.pending.remove(text);
         self.drop_mine(text);
-        self.pairs.retain(|k, _| k.prev != text && k.next != text);
+        self.pairs.retain(|k, _| k.prev != text && k.next != text && !within(text, &k.prev, &k.next));
         let changed = self.imports.forget(text);
         self.note_imports(changed);
     }
@@ -1088,6 +1091,12 @@ fn spelled_key(key: &StatKey) -> Option<(Text, u16)> {
     Some((kind, first))
 }
 
+/// Whether [prev] then [next], neither empty, is a stretch of [text]: two of its pieces one after the other.
+fn within(text: &[u16], prev: &[u16], next: &[u16]) -> bool {
+    let n = prev.len() + next.len();
+    !prev.is_empty() && !next.is_empty() && text.windows(n).any(|w| w.starts_with(prev) && w.ends_with(next))
+}
+
 // a table's or handwriting's whole commit, under no keys: its words' uses and pairs only, for 联想
 fn keyed(row: &Row) -> bool {
     !row.code.keys.is_empty() || !kinds::by_text(&row.code.kind)
@@ -1209,6 +1218,80 @@ mod tests {
         assert_eq!(s.demoted.get(&code()).map(Vec::len), Some(1));
         s.apply(&demote(false));
         assert!(s.demoted.is_empty() && s.is_empty());
+    }
+
+    // `LearnStateForgetTest.aForgottenWordTakesItsPiecesFollowingEachOther`: deleted 莫猴 no longer comes first from 莫
+    // then 猴 picked apart, while each piece's own habits stay
+    #[test]
+    fn a_forgotten_word_takes_its_pieces_following_each_other() {
+        let mut s = LearnState::new();
+        let pair = |p: &str, n: &str| PairKey { prev: u16s(p), next: u16s(n), next_reading: Text::new() };
+        for (p, n) in [("莫", "猴"), ("我", "莫"), ("莫", "后"), ("猴", "子")] {
+            s.pairs.insert(pair(p, n), Counted { count: 3, last_day: 1 });
+        }
+        let hou = Code::new(u16s("qp"), u16s("hou"));
+        let after = |prev: &str| FirstKey { code: hou.clone(), prev: u16s(prev) };
+        let monkey = || Some(words("猴", "hou"));
+        s.firsts.insert(after("莫"), First { first: monkey(), set: vec![words("厚", "hou")], last_day: 1, last_by: 5 });
+        s.firsts.insert(after("末"), First { first: monkey(), set: Vec::new(), last_day: 1, last_by: 5 });
+        s.firsts.insert(after(""), First { first: None, set: vec![words("猴", "hou")], last_day: 1, last_by: 5 });
+        s.apply(&LearnRecord::Forget { minute: 2, day: 1, text: u16s("莫猴"), older: false });
+        let mut left: Vec<(String, String)> =
+            s.pairs.keys().map(|k| (String::from_utf16_lossy(&k.prev), String::from_utf16_lossy(&k.next))).collect();
+        left.sort();
+        let expected = [("我", "莫"), ("猴", "子"), ("莫", "后")].map(|(p, n)| (p.to_string(), n.to_string()));
+        assert_eq!(left, expected);
+        let f = s.firsts.get(&after("莫")).unwrap();
+        assert_eq!((&f.first, &f.set, f.last_by), (&None, &vec![words("厚", "hou")], FORGOTTEN));
+        assert_eq!(s.firsts.get(&after("末")).unwrap().first, monkey());
+        assert_eq!(s.firsts.get(&after("")).unwrap().set, vec![words("猴", "hou")]);
+    }
+
+    // `LearnStateForgetTest.withinIsTwoPiecesOneAfterTheOther`
+    #[test]
+    fn within_is_two_pieces_one_after_the_other() {
+        let w = |t: &str, p: &str, n: &str| within(&u16s(t), &u16s(p), &u16s(n));
+        assert!(w("莫猴子", "猴", "子"));
+        assert!(w("莫猴", "莫", "猴"));
+        assert!(!w("莫猴", "猴", "莫"));
+        assert!(!w("莫猴", "", "莫猴"));
+        assert!(!w("猴", "猴", ""));
+        // a character alone holds no two pieces
+        assert!(!w("莫", "莫", "莫"));
+        assert!(w("哈哈", "哈", "哈"));
+        assert!(w("𠜎好", "𠜎", "好"));
+        assert!(!w("𠜎好", "好", "𠜎"));
+    }
+
+    // `LearnStateForgetTest.aStretchLearnedElsewhereGoesAndALongerWordStays`: a pair of a stretch of the deleted word
+    // goes wherever it was learned, a longer word of the user's that holds it stays
+    #[test]
+    fn a_stretch_learned_elsewhere_goes_and_a_longer_word_stays() {
+        let mut s = LearnState::new();
+        for (p, n) in [("我", "爱"), ("爱", "猫"), ("莫", "猴"), ("猴", "子")] {
+            s.pairs.insert(
+                PairKey { prev: u16s(p), next: u16s(n), next_reading: Text::new() },
+                Counted { count: 3, last_day: 1 },
+            );
+        }
+        let mine = Mine {
+            reading: u16s("mo'hou'zi"),
+            how: Mine::TAKEN_IN,
+            since: 0,
+            since_seq: 1,
+            last_used_day: 1,
+            last_used_local_day: 1,
+            last_by: 0,
+        };
+        s.apply(&LearnRecord::MineRow { text: u16s("莫猴子"), value: mine });
+        s.word_uses.entry(u16s("莫猴子")).or_default().entry(u16s("mo'hou'zi")).or_default().add(1, 2);
+        s.apply(&LearnRecord::Forget { minute: 2, day: 1, text: u16s("我爱猫"), older: false });
+        s.apply(&LearnRecord::Forget { minute: 3, day: 1, text: u16s("莫猴"), older: false });
+        let mut left: Vec<String> =
+            s.pairs.keys().map(|k| String::from_utf16_lossy(&[&k.prev[..], &k.next[..]].concat())).collect();
+        left.sort();
+        assert_eq!(left, ["猴子"]);
+        assert!(s.mine.contains_key(&u16s("莫猴子")) && s.word_uses.contains_key(&u16s("莫猴子")));
     }
 
     // `DemoteLogTest.theLiftedComeBackInTheirOrder`: 取消往后排 takes the first that matches
