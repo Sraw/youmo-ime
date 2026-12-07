@@ -12,12 +12,11 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.CoroutineScope
-import org.fcitx.fcitx5.android.input.keyboard.CustomGestureView
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.KeyHandle
 import org.fcitx.fcitx5.android.input.keyboard.KeyPlace
+import org.fcitx.fcitx5.android.input.keyboard.KeyWakeTimer
 import org.fcitx.fcitx5.android.input.keyboard.TouchTarget
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.scene.KeyNode
@@ -35,7 +34,9 @@ class SceneKey(
     /** Over its [def]'s: a node redrawn so keeps its key (SceneKeys). */
     var bubble: String? = null
 
-    override val keyGesture = KeyGesture(this, ViewConfiguration.get(keyboard.context).scaledTouchSlop.toFloat())
+    override val platform = KeyWakeTimer({ keyboard }, { keyboard.findViewTreeLifecycleOwner()!!.lifecycleScope }) { keyGesture.wake(it) }
+
+    override val keyGesture: KeyGesture = KeyGesture(this, platform, ViewConfiguration.get(keyboard.context).scaledTouchSlop.toFloat())
 
     // the finger's cell: past it the finger is off the key, as a view's was
     private val frame = Rect()
@@ -45,7 +46,7 @@ class SceneKey(
     private var longClick: ((KeyHandle) -> Boolean)? = null
     private var repeatAction: ((KeyHandle) -> Unit)? = null
     private var doubleTapAction: ((KeyHandle) -> Unit)? = null
-    override var gestureListener: ((KeyHandle, CustomGestureView.Event) -> Boolean)? = null
+    override var gestureListener: ((KeyHandle, KeyGesture.Event) -> Boolean)? = null
 
     override val keyWidth get() = frame.width()
     override val keyHeight get() = frame.height()
@@ -60,10 +61,6 @@ class SceneKey(
 
     override val previewBounds: Rect?
         get() = Rect().takeIf { canvas.popupBounds(ref, it, head = true) }
-
-    override val feedback: View get() = keyboard
-
-    override val timers: CoroutineScope by lazy { keyboard.findViewTreeLifecycleOwner()!!.lifecycleScope }
 
     // [frame] is the key's cell in the keyboard, the canvas laid in it at its own place
     override fun hotspot(x: Float, y: Float) = canvas.touchedAt(ref, frame.left + x - canvas.left, frame.top + y - canvas.top)
@@ -103,7 +100,7 @@ class SceneKey(
         repeatAction?.invoke(this)
     }
 
-    override fun onGesture(event: CustomGestureView.Event): Boolean? = gestureListener?.invoke(this, event)
+    override fun onGesture(event: KeyGesture.Event): Boolean? = gestureListener?.invoke(this, event)
 
     /** Its touch long cancelled ([KeyGesture.tap]). */
     internal fun tap(cell: Rect, x: Float, y: Float) {

@@ -282,15 +282,20 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         return drawn.copy(auxDown = FormattedText(arrayOf(head) + aux.strings, intArrayOf(0) + aux.flags, cursor))
     }
 
-    val keptLine: String? get() = kept.line
+    val keptLine: String? get() = kept.shown?.let { getString(R.string.commit_kept, it) }
 
-    fun writeKept() = kept.write()
+    fun writeKept() {
+        kept { write() }
+    }
 
-    private val kept = KeptCommits(this, editingSession, started = { startedWith != null }) { line ->
+    private val kept = KeptCommits(editingSession, started = { startedWith != null }) {
         inputView?.codePlaceChanged()
         candidatesView?.codePlaceChanged()
-        line?.let(::announce)
+        keptLine?.let(::announce)
     }
+
+    // on the commit clock, set to uptime in onCreate
+    private val keptWake = MainWake({ kept.wakeAt }, kept::tick)
 
     /**
      * The row is no focus a screen reader follows. The deprecated announce is kept: a live region
@@ -594,7 +599,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             codeInField.fallBack()
             syncCodePlace()
         }
-        editingSession.commits.changed = kept::changed
+        editingSession.commits.changed = {
+            kept { changed() }
+        }
         editingSession.commits.clock = SystemClock::uptimeMillis
         EngineNotices.sayer = engineSayer
         localeResources?.pickedChanged()
@@ -810,7 +817,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private var phoneField = false
 
     private fun commitTyped(text: String, cursor: Int = -1) {
-        kept.writeBeforeCommit()
+        kept { writeBeforeCommit() }
         if (cursor != -1 || !pairing || !editingSession.pairs.type(text)) {
             val start = editingSession.commitStart
             commitText(text, cursor)
@@ -922,7 +929,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     fun commitText(text: String, cursor: Int = -1) {
-        kept.writeBeforeCommit()
+        kept { writeBeforeCommit() }
         val landed = editingSession.commitText(text, cursor)
         contextMemory.committed(landed, if (landed.length == text.length) cursor else -1, SystemClock.elapsedRealtime())
         voiceAsking.put(landed)
@@ -1107,12 +1114,25 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         get() = selection.settled
 
     private val settleWaiters = SettleWaiters { selection.settled }
+    private val settleWake = MainWake({ settleWaiters.wakeAt }, settleWaiters::tick)
 
     /**
      * Or after [timeoutMs] where it never does. Below Android 12 滑选's read is placed by the tracked
      * cursor, true only once reported.
      */
-    fun whenSelectionSettled(timeoutMs: Long, block: () -> Unit) = settleWaiters.add(timeoutMs, block)
+    fun whenSelectionSettled(timeoutMs: Long, block: () -> Unit) {
+        settle { add(SystemClock.uptimeMillis(), timeoutMs, block) }
+    }
+
+    private inline fun settle(change: SettleWaiters.() -> Unit) {
+        settleWaiters.change()
+        settleWake.rewake()
+    }
+
+    private inline fun kept(change: KeptCommits.() -> Unit) {
+        kept.change()
+        keptWake.rewake()
+    }
 
     /**
      * The editor ignores a selection past the end without a report: else [currentInputSelection]
@@ -1381,7 +1401,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // EditorInfo may change between onStartInput and onStartInputView
         inputDeviceMgr.notifyOnStartInput(attribute)
         Timber.d("onStartInput: initialSel=${selection.current}, restarting=$restarting")
-        settleWaiters.wake()
+        settle { wake() }
         val isNullType = attribute.isTypeNull()
         if (!isNullType) hardwareKeyboard.fieldStarted()
         // wait until InputContext created/activated
@@ -1488,7 +1508,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (update != EditingSession.CursorUpdate.None) unpredictedSelection?.invoke(CursorRange(newSelStart, newSelEnd))
         if (quoteReset && update == EditingSession.CursorUpdate.None) tellContextLater()
         inputView?.updateSelection(newSelStart, newSelEnd)
-        settleWaiters.wake()
+        settle { wake() }
     }
 
     private val contentSize = floatArrayOf(0f, 0f)
@@ -1736,7 +1756,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         lastPosted.forget()
         contextReads.forget()
         fieldPolicy.finish()
-        settleWaiters.drop()
+        settle { drop() }
         voiceAsk.reset()
         postFcitxJob { voiceEditsEnd() }
     }
@@ -1754,7 +1774,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     override fun onDestroy() {
         if (BoardLog.opened === boardOpened) BoardLog.opened = null
         if (EngineNotices.sayer === engineSayer) EngineNotices.sayer = null
-        kept.cancel()
+        kept { cancel() }
         getSystemService(InputManager::class.java).unregisterInputDeviceListener(inputDeviceListener)
         watchedPrefs.forEach { (pref, listener) -> pref.unregisterOnChangeListener(listener) }
         keyboardStylePrefs.forEach { it.unregisterOnChangeListener(keyboardStyleListener) }
@@ -1763,7 +1783,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         InputFeedbacks.releaseSounds()
         // learned as the service goes, not at a hide: the same field may come back. A killed process loses it
         addressLearning.end(AddressStore.forgotten)?.let(AddressStore::learn)
-        settleWaiters.drop()
+        settle { drop() }
         super.onDestroy()
         // Fcitx might be used in super.onDestroy()
         HostDaemon.disconnect(javaClass.name)

@@ -1,0 +1,279 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.input.keyboard
+
+import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch.Action
+import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch.Out
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class GlideInputTouchTest {
+
+    // keys 100 by 140: a b c on the left half, g past a gap of one key
+    private val keys = listOf(
+        'a' to intArrayOf(0, 0, 100, 140),
+        'b' to intArrayOf(100, 0, 200, 140),
+        'c' to intArrayOf(200, 0, 300, 140),
+        'g' to intArrayOf(400, 0, 500, 140),
+    )
+
+    private class Pointer(val id: Int, val x: Float, val y: Float)
+
+    private class Ev(
+        override val action: Action,
+        override val time: Long,
+        private val pointers: List<Pointer>,
+        override val index: Int = 0,
+        // the older places first, each of every pointer in [pointers]' order
+        private val history: List<List<Pointer>> = emptyList(),
+    ) : GlideInputTouch.Event {
+        override val historySize = history.size
+        override fun id(i: Int) = pointers[i].id
+        override fun x(i: Int) = pointers[i].x
+        override fun y(i: Int) = pointers[i].y
+        override fun historicalX(i: Int, h: Int) = history[h][i].x
+        override fun historicalY(i: Int, h: Int) = history[h][i].y
+        override fun indexOf(id: Int) = pointers.indexOfFirst { it.id == id }
+    }
+
+    private fun ev(action: Action, time: Long, x: Float, y: Float) = Ev(action, time, listOf(Pointer(0, x, y)))
+
+    private class FakeInk : GlideInputTouch.Ink {
+        val calls = mutableListOf<String>()
+        override val loadable = true
+        override fun down(x: Float, y: Float) {
+            calls += "down $x,$y"
+        }
+        override fun move(x: Float, y: Float) {
+            calls += "move $x,$y"
+        }
+        override fun up(time: Long) {
+            calls += "up $time"
+        }
+        override fun cancel() {
+            calls += "cancel"
+        }
+    }
+
+    private inner class FakePort : GlideInputTouch.Port<IntArray> {
+        override var enabled = true
+        override var strokes = false
+        override var writes = false
+        override var ink: GlideInputTouch.Ink? = null
+        override val longPressMillis = 300L
+        override val strokeLift = 48f
+        val glides = mutableListOf<Pair<FloatArray, GlideLayout>>()
+        val strokesDrawn = mutableListOf<FloatArray>()
+        val taps = mutableListOf<Pair<Float, Float>>()
+        val logged = mutableListOf<String>()
+
+        override fun letters() = keys
+        override fun place(key: IntArray, out: GlideInputTouch.Box) = out.set(key[0], key[1], key[2], key[3])
+        override fun stroked(path: FloatArray) {
+            strokesDrawn += path
+        }
+        override fun tapKey(x: Float, y: Float) {
+            taps += x to y
+        }
+        override fun strokeKeys() = emptyList<IntArray>()
+        override fun ownWays(x: Float, y: Float) = KeySwipe.Ways.None
+        override fun writingArea(x: Float, y: Float) = y < 140f
+        override fun glided(path: FloatArray, layout: GlideLayout) {
+            glides += path to layout
+        }
+        override fun log(line: String) {
+            logged += line
+        }
+    }
+
+    private fun touch(port: FakePort, trace: StrokeTapTrace? = null) =
+        GlideInputTouch(GlideGesture.DOWN, strokeStart = 24f, trace = trace, traced = "Test", port = port)
+
+    @Test
+    fun aGlideAcrossTheLettersCancelsTheKeysOnceAndGivesTheLayoutInKeyUnits() {
+        val port = FakePort()
+        val t = touch(port)
+        assertEquals(Out.KEYS_KEPT, t.dispatch(ev(Action.DOWN, 0, 50f, 70f)))
+        assertEquals(Out.KEYS, t.dispatch(ev(Action.MOVE, 20, 60f, 70f)))
+        assertEquals(Out.CANCEL_KEYS, t.dispatch(ev(Action.MOVE, 40, 150f, 70f)))
+        assertTrue(t.trailDrawn)
+        assertEquals(Out.REDRAW, t.dispatch(ev(Action.MOVE, 60, 250f, 70f)))
+        assertEquals(Out.REDRAW, t.dispatch(ev(Action.UP, 80, 250f, 70f)))
+        assertFalse(t.shown)
+        val (path, layout) = port.glides.single()
+        assertEquals(0.5f, path[0], 1e-5f)
+        val unitY = 140f / GlideLayout.ROW_HEIGHT
+        // the centres: x in key widths, y in rows
+        assertEquals(listOf('a' to (0.5f to 70f / unitY), 'b' to (1.5f to 70f / unitY)), layout.keys.take(2))
+        assertEquals('g' to (4.5f to 70f / unitY), layout.keys.last())
+    }
+
+    @Test
+    fun glideTypingOffADownIsTheKeysAlone() {
+        val port = FakePort().apply { enabled = false }
+        val t = touch(port)
+        assertEquals(Out.KEYS, t.dispatch(ev(Action.DOWN, 0, 50f, 70f)))
+        assertEquals(Out.KEYS, t.dispatch(ev(Action.MOVE, 40, 250f, 70f)))
+        assertEquals(Out.KEYS, t.dispatch(ev(Action.UP, 60, 250f, 70f)))
+        assertTrue(port.glides.isEmpty())
+    }
+
+    @Test
+    fun aStrokeIsReadAsDrawnDownInKeyWidthsAndAShortOneIsItsKeysTap() {
+        val port = FakePort().apply { strokes = true }
+        val t = touch(port)
+        t.dispatch(ev(Action.DOWN, 0, 50f, 20f))
+        assertEquals(Out.CANCEL_KEYS, t.dispatch(ev(Action.MOVE, 30, 50f, 60f)))
+        assertEquals(Out.REDRAW, t.dispatch(ev(Action.UP, 50, 50f, 120f)))
+        val drawn = port.strokesDrawn.single()
+        // 100 pixels down is a key width, not 100 / unitY rows
+        assertEquals(1f, drawn[drawn.size - 1] - drawn[1], 1e-5f)
+        assertTrue(port.glides.isEmpty())
+        // lifted short of its 48 pixels: the key it came down on tapped, where it came down
+        t.dispatch(ev(Action.DOWN, 100, 150f, 70f))
+        assertEquals(Out.CANCEL_KEYS, t.dispatch(ev(Action.MOVE, 130, 180f, 70f)))
+        assertEquals(Out.REDRAW, t.dispatch(ev(Action.UP, 140, 190f, 70f)))
+        assertEquals(listOf(150f to 70f), port.taps)
+        assertEquals(1, port.strokesDrawn.size)
+    }
+
+    @Test
+    fun theSplitGapIsInTheGapAndAStrokeFromItIsKeptThoughNoKeyTakesIt() {
+        val port = FakePort()
+        val t = touch(port)
+        assertTrue(t.inGap(350f, 70f))
+        assertFalse(t.inGap(150f, 70f))
+        assertFalse(t.inGap(350f, 200f))
+        // glide typing: not from the gap
+        assertEquals(Out.KEYS, t.dispatch(ev(Action.DOWN, 0, 350f, 70f)))
+        t.dispatch(ev(Action.UP, 10, 350f, 70f))
+        port.strokes = true
+        assertEquals(Out.KEYS_KEPT, t.dispatch(ev(Action.DOWN, 100, 350f, 70f)))
+    }
+
+    @Test
+    fun inkIsFedToItsPadFromTheDownAndLiftedOrCancelled() {
+        val ink = FakeInk()
+        val port = FakePort().apply {
+            writes = true
+            this.ink = ink
+        }
+        val t = touch(port)
+        // the glide's from its down: no key pressed
+        assertEquals(Out.REDRAW, t.dispatch(ev(Action.DOWN, 0, 50f, 70f)))
+        assertEquals(Out.REDRAW, t.dispatch(ev(Action.MOVE, 20, 60f, 80f)))
+        // drawn by its pad, not as a trail
+        assertTrue(t.shown)
+        assertFalse(t.trailDrawn)
+        assertEquals(Out.REDRAW, t.dispatch(ev(Action.UP, 40, 70f, 90f)))
+        assertEquals(listOf("down 50.0,70.0", "move 60.0,80.0", "move 70.0,90.0", "up 40"), ink.calls)
+        // ink is no path read
+        assertTrue(port.glides.isEmpty())
+        ink.calls.clear()
+        t.dispatch(ev(Action.DOWN, 100, 50f, 70f))
+        t.dispatch(ev(Action.CANCEL, 120, 60f, 80f))
+        assertEquals(listOf("down 50.0,70.0", "cancel"), ink.calls)
+        // off the letter area: the keys'
+        ink.calls.clear()
+        assertEquals(Out.KEYS, t.dispatch(ev(Action.DOWN, 200, 50f, 300f)))
+        assertTrue(ink.calls.isEmpty())
+    }
+
+    @Test
+    fun aKeyHeldWhileWritingAFingerOnTheLettersWritesTheHeldKeyCancelled() {
+        val ink = FakeInk()
+        val port = FakePort().apply {
+            writes = true
+            this.ink = ink
+        }
+        val t = touch(port)
+        // a thumb on space, below the letters
+        assertEquals(Out.KEYS, t.dispatch(ev(Action.DOWN, 0, 50f, 300f)))
+        val second = Ev(Action.POINTER_DOWN, 20, listOf(Pointer(0, 50f, 300f), Pointer(1, 150f, 70f)), index = 1)
+        assertEquals(Out.CANCEL_KEYS, t.dispatch(second))
+        assertEquals(listOf("down 150.0,70.0"), ink.calls)
+    }
+
+    @Test
+    fun aTracedTouchIsLoggedAtItsLiftAndABackspaceAfter() {
+        val port = FakePort()
+        val t = touch(port, StrokeTapTrace(density = 2f, touchSlop = 16f))
+        t.dispatch(ev(Action.DOWN, 0, 50f, 70f))
+        t.dispatch(ev(Action.UP, 30, 52f, 70f))
+        val line = port.logged.single()
+        assertTrue(line, line.startsWith("kb=Test ") && line.endsWith("res=L"))
+        t.backspaced(130)
+        assertEquals("bksp since=100", port.logged.last())
+        // off every letter: no trace
+        t.dispatch(ev(Action.DOWN, 200, 350f, 300f))
+        t.dispatch(ev(Action.UP, 230, 350f, 300f))
+        assertEquals(2, port.logged.size)
+    }
+
+    @Test
+    fun aMovesHistoryIsInThePathBeforeItsPlaceInTheOrderItCame() {
+        val port = FakePort()
+        val t = touch(port)
+        t.dispatch(ev(Action.DOWN, 0, 50f, 70f))
+        val move = Ev(
+            Action.MOVE, 40, listOf(Pointer(0, 150f, 70f)),
+            history = listOf(listOf(Pointer(0, 60f, 70f)), listOf(Pointer(0, 100f, 70f))),
+        )
+        assertEquals(Out.CANCEL_KEYS, t.dispatch(move))
+        t.dispatch(ev(Action.UP, 60, 250f, 70f))
+        val path = port.glides.single().first
+        // x in key widths
+        assertEquals(listOf(0.5f, 0.6f, 1f, 1.5f, 2.5f), path.filterIndexed { i, _ -> i % 2 == 0 })
+    }
+
+    @Test
+    fun theGlidingFingerLiftedFirstEndsTheGlideAndTheOtherIsSwallowedToItsLiftTracedAllTheSame() {
+        val port = FakePort()
+        val t = touch(port, StrokeTapTrace(density = 2f, touchSlop = 16f))
+        t.dispatch(ev(Action.DOWN, 0, 50f, 70f))
+        assertEquals(Out.CANCEL_KEYS, t.dispatch(ev(Action.MOVE, 40, 150f, 70f)))
+        // a thumb down below the letters while it glides: the glide's
+        val both = listOf(Pointer(0, 150f, 70f), Pointer(1, 50f, 300f))
+        assertEquals(Out.REDRAW, t.dispatch(Ev(Action.POINTER_DOWN, 50, both, index = 1)))
+        // a move without the gliding finger in it keeps the glide
+        assertEquals(Out.REDRAW, t.dispatch(Ev(Action.MOVE, 55, listOf(Pointer(1, 50f, 300f)))))
+        assertEquals(Out.REDRAW, t.dispatch(Ev(Action.POINTER_UP, 60, listOf(Pointer(0, 250f, 70f), Pointer(1, 50f, 300f)), index = 0)))
+        assertEquals(listOf(0.5f, 1.5f, 2.5f), port.glides.single().first.filterIndexed { i, _ -> i % 2 == 0 })
+        // the thumb is none of the keys' till it lifts, its lift the trace's
+        assertEquals(Out.TAKEN, t.dispatch(Ev(Action.MOVE, 70, listOf(Pointer(1, 60f, 300f)))))
+        assertTrue(port.logged.isEmpty())
+        assertEquals(Out.TAKEN, t.dispatch(Ev(Action.UP, 80, listOf(Pointer(1, 60f, 300f)))))
+        assertEquals(1, port.logged.size)
+        // the next touch is its own
+        assertEquals(Out.KEYS_KEPT, t.dispatch(ev(Action.DOWN, 200, 50f, 70f)))
+    }
+
+    @Test
+    fun writingWithAThumbRestingTheWritingFingerLiftedEndsItsStrokeAndAFingerDownAgainWritesTheNext() {
+        val ink = FakeInk()
+        val port = FakePort().apply {
+            writes = true
+            this.ink = ink
+        }
+        val t = touch(port)
+        assertEquals(Out.REDRAW, t.dispatch(ev(Action.DOWN, 0, 50f, 70f)))
+        val thumb = Pointer(1, 50f, 300f)
+        assertEquals(Out.REDRAW, t.dispatch(Ev(Action.POINTER_DOWN, 10, listOf(Pointer(0, 50f, 70f), thumb), index = 1)))
+        // the writing finger up first: its stroke ends where it lifted
+        assertEquals(Out.REDRAW, t.dispatch(Ev(Action.POINTER_UP, 20, listOf(Pointer(0, 60f, 80f), thumb), index = 0)))
+        assertEquals(listOf("down 50.0,70.0", "move 60.0,80.0", "up 20"), ink.calls)
+        ink.calls.clear()
+        // a finger down off the letters: still swallowed, nothing written
+        assertEquals(Out.TAKEN, t.dispatch(Ev(Action.POINTER_DOWN, 30, listOf(thumb, Pointer(2, 150f, 300f)), index = 1)))
+        assertTrue(ink.calls.isEmpty())
+        // one down on them: the next stroke, from there
+        assertEquals(Out.REDRAW, t.dispatch(Ev(Action.POINTER_DOWN, 40, listOf(thumb, Pointer(3, 150f, 70f)), index = 1)))
+        assertEquals(Out.REDRAW, t.dispatch(Ev(Action.MOVE, 50, listOf(thumb, Pointer(3, 160f, 80f)))))
+        assertEquals(listOf("down 150.0,70.0", "move 160.0,80.0"), ink.calls)
+    }
+}

@@ -66,8 +66,8 @@ class CustomGestureViewTest {
             swipeThresholdY = 20f
             setOnClickListener { at += keyGesture.clickAt to keyGesture.clickDown }
             onGestureListener = CustomGestureView.OnGestureListener { view, e ->
-                if (e.type == CustomGestureView.GestureType.Up && e.totalY != 0) view.performClick()
-                e.type == CustomGestureView.GestureType.Up && e.totalY != 0
+                if (e.type == KeyGesture.GestureType.Up && e.totalY != 0) view.performClick()
+                e.type == KeyGesture.GestureType.Up && e.totalY != 0
             }
         }
         listOf(MotionEvent.ACTION_DOWN to 50f, MotionEvent.ACTION_MOVE to 110f, MotionEvent.ACTION_UP to 110f).forEach { (action, y) ->

@@ -17,6 +17,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
+import org.fcitx.fcitx5.android.input.MainWake
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingRecognition
 import org.fcitx.fcitx5.android.input.handwriting.InkKeys
 import org.fcitx.fcitx5.android.input.handwriting.InkPad
@@ -31,7 +32,7 @@ class KeyInk(
     private val deliver: (InkReading, piece: Int) -> Unit,
     // asked for once written on: a keyboard of one who never writes makes no recognizer (its thread)
     recognition: () -> HandwritingRecognition = { HandwritingRecognition.shared },
-) : InkKeys.Pad {
+) : InkKeys.Pad, GlideInputTouch.Ink {
 
     override val pad = InkPad()
 
@@ -50,7 +51,7 @@ class KeyInk(
         private set
 
     /** Asked as a touch may start one: the recognizer is [warmUp] then, if 手写 was not turned on here. */
-    val loadable: Boolean get() {
+    override val loadable: Boolean get() {
         warmUp()
         return reads.value.loadable
     }
@@ -79,30 +80,32 @@ class KeyInk(
     private var fading: List<FloatArray> = emptyList()
     private var fadeFrom = 0L
 
-    private val finishCheck = Runnable {
-        val done = pad.finished.toList()
-        if (pad.finish(SystemClock.uptimeMillis())) fade(done)
+    private val finishWake = MainWake({ pad.wakeAt }) { now -> pad.tick(now)?.let(::fade) }
+
+    private fun finishOff() {
+        pad.finishOff()
+        finishWake.rewake()
     }
 
     @VisibleForTesting
     val shown: Boolean get() = pad.finished.isNotEmpty() || pad.drawing || fading.isNotEmpty()
 
-    fun down(x: Float, y: Float) {
-        view.removeCallbacks(finishCheck)
+    override fun down(x: Float, y: Float) {
+        finishOff()
         pad.finishMillis = pause()
         writtenOn = true
         pad.down(x, y)
     }
 
-    fun move(x: Float, y: Float) = pad.move(x, y)
+    override fun move(x: Float, y: Float) = pad.move(x, y)
 
-    fun up(time: Long) {
+    override fun up(time: Long) {
         pad.up(time)?.let(keys::read)
         checkLater()
     }
 
     /** The strokes before still end their piece. */
-    fun cancel() {
+    override fun cancel() {
         pad.cancel()
         if (pad.finished.isNotEmpty()) checkLater()
     }
@@ -112,7 +115,7 @@ class KeyInk(
         val read = pad.undo(now) ?: return false
         // timed again from here, else the strokes left end the piece before the one taken back is rewritten
         if (read.strokes.isEmpty()) {
-            view.removeCallbacks(finishCheck)
+            finishOff()
         } else {
             checkLater()
         }
@@ -122,7 +125,7 @@ class KeyInk(
     }
 
     override fun next() {
-        view.removeCallbacks(finishCheck)
+        finishOff()
         pad.next()
         view.invalidate()
     }
@@ -130,7 +133,7 @@ class KeyInk(
     fun ended(latest: Int) {
         val done = pad.finished.toList()
         if (!pad.ended(latest)) return
-        view.removeCallbacks(finishCheck)
+        finishOff()
         fade(done)
     }
 
@@ -156,9 +159,9 @@ class KeyInk(
     }
 
     private fun checkLater() {
-        view.removeCallbacks(finishCheck)
         pad.finishMillis = pause()
-        view.postDelayed(finishCheck, pad.finishMillis)
+        pad.finishLater(SystemClock.uptimeMillis())
+        finishWake.rewake()
         view.invalidate()
     }
 

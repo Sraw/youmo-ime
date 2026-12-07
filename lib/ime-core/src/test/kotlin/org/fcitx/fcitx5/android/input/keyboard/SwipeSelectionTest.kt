@@ -434,4 +434,29 @@ class SwipeSelectionTest {
         assertEquals(false, s.awaitingLines)
         assertEquals("on from the late line's end", "3..10", s.move(-1).text())
     }
+
+    @Test
+    fun theLinesWaitIsATimeEachSetAnewAndOnceDue() {
+        val s = SwipeSelection()
+        val none = s.linesTimedOut(1_000)
+        s.linesWait(100, touchEnded = false)
+        val wakeAt = s.linesWakeAt
+        val early = s.linesTimedOut(99 + SwipeSelection.LINES_WAIT_MS)
+        // the touch ended meanwhile: waited anew from then
+        s.linesWait(200, touchEnded = true)
+        val moved = s.linesWakeAt
+        val notYet = s.linesTimedOut(100 + SwipeSelection.LINES_WAIT_MS)
+        val due = s.linesTimedOut(200 + SwipeSelection.LINES_WAIT_MS)
+        val again = s.linesTimedOut(10_000)
+        s.linesWait(300, touchEnded = false)
+        s.linesWaitDone()
+        assertRows(
+            "none set: nothing due" to { assertNull(none) },
+            "due its wait after it was set" to { assertEquals(100 + SwipeSelection.LINES_WAIT_MS, wakeAt) },
+            "not before" to { assertNull(early) },
+            "set again: from then" to { assertEquals(200 + SwipeSelection.LINES_WAIT_MS, moved); assertNull(notYet) },
+            "due once, saying the touch had ended" to { assertEquals(true, due); assertNull(again) },
+            "done: none left" to { assertEquals(SwipeSelection.NEVER, s.linesWakeAt) },
+        )
+    }
 }

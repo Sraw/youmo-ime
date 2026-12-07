@@ -6,14 +6,13 @@ package org.fcitx.fcitx5.android.input
 
 import android.view.KeyEvent
 import org.fcitx.fcitx5.android.core.HostApi
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.input.hardware.HardwareKeys
 import org.fcitx.fcitx5.android.input.hardware.HardwareShortcuts
-import org.fcitx.fcitx5.android.input.hardware.InputMethodSwitch
 import timber.log.Timber
 
 /**
- * What it does to fcitx is [post]ed, in order with the keys' own jobs. [inTextField]: not one of raw keys
- * (`EditorInfo.isTypeNull`, a game's or a terminal), where every key is the app's, Ctrl+Space too.
+ * The decisions are [HardwareKeys]'; what it does to fcitx is [post]ed. [inTextField]: not one of raw keys
+ * (`EditorInfo.isTypeNull`).
  */
 class HardwareKeyboard(
     private val post: (suspend HostApi.() -> Unit) -> Unit,
@@ -21,82 +20,35 @@ class HardwareKeyboard(
     private val shortcutsOn: () -> Boolean,
 ) {
 
-    private val shortcuts = HardwareShortcuts()
+    private val keys = HardwareKeys(object : HardwareKeys.Port {
+        override val shortcutsOn get() = this@HardwareKeyboard.shortcutsOn()
+        override val inTextField get() = this@HardwareKeyboard.inTextField()
+        override fun post(job: suspend HardwareKeys.Host.() -> Unit) = this@HardwareKeyboard.post { Host(this).job() }
+    })
 
-    // the fcitx thread's: the Chinese input method last in use, for Shift or Ctrl+Space to come back to from English
-    private var leftForEnglish: String? = null
-
-    // for Ctrl+Space to tell on the main thread whether a toggle has somewhere to go; nothing seen yet, it has
-    @Volatile
-    private var seen: Pair<String, List<String>>? = null
+    private class Host(private val api: HostApi) : HardwareKeys.Host {
+        override val current get() = api.inputMethodEntryCached.uniqueName
+        override suspend fun enabled() = api.enabledIme().map { it.uniqueName }
+        override suspend fun activate(to: String, from: String, shortcut: HardwareShortcuts.Action) {
+            Timber.d("hardware keyboard $shortcut: $from -> $to")
+            api.activateIme(to)
+        }
+    }
 
     /** [others]: Alt, Meta. Whether it goes no further. */
-    fun down(keyCode: Int, ctrl: Boolean, shift: Boolean, others: Boolean, repeat: Boolean, timeMs: Long): Boolean {
-        if (!shortcutsApply()) {
-            if (!repeat) shortcuts.passed(keyOf(keyCode))
-            return false
-        }
-        return applyShortcut(shortcuts.down(keyOf(keyCode), ctrl, shift, others, repeat, timeMs, ::hasToggle))
-    }
+    fun down(keyCode: Int, ctrl: Boolean, shift: Boolean, others: Boolean, repeat: Boolean, timeMs: Long): Boolean =
+        keys.down(keyOf(keyCode), ctrl, shift, others, repeat, timeMs)
 
-    fun up(keyCode: Int, timeMs: Long): Boolean {
-        val decision = shortcuts.up(keyOf(keyCode), timeMs)
-        // no longer applying since it went down, nothing is switched; a Space taken then still goes no further
-        return applyShortcut(if (shortcutsApply()) decision else decision.copy(action = null))
-    }
+    fun up(keyCode: Int, timeMs: Long): Boolean = keys.up(keyOf(keyCode), timeMs)
 
-    private fun shortcutsApply() = shortcutsOn() && inTextField()
+    fun fieldStarted() = keys.fieldStarted()
 
-    // with nowhere to go, Ctrl+Space is no shortcut: it goes on, through fcitx (whose own TriggerKeys native-lib
-    // clears), to the app (an editor's completion)
-    private fun hasToggle(): Boolean {
-        val (current, enabled) = seen ?: return true
-        return InputMethodSwitch.canToggle(current, enabled, InputMethodCatalog.ENGLISH)
-    }
-
-    private suspend fun HostApi.see() {
-        seen = inputMethodEntryCached.uniqueName to enabledIme().map { it.uniqueName }
-    }
-
-    /** The list maybe changed in the settings. */
-    fun fieldStarted() = post { see() }
+    fun inputMethodChanged(im: String) = keys.inputMethodChanged(im)
 
     private fun keyOf(keyCode: Int) = when (keyCode) {
         KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT -> HardwareShortcuts.Key.SHIFT
         KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_CTRL_RIGHT -> HardwareShortcuts.Key.CTRL
         KeyEvent.KEYCODE_SPACE -> HardwareShortcuts.Key.SPACE
         else -> HardwareShortcuts.Key.OTHER
-    }
-
-    private fun applyShortcut(decision: HardwareShortcuts.Decision): Boolean {
-        when (decision.action) {
-            HardwareShortcuts.Action.TOGGLE -> switchInputMethod(HardwareShortcuts.Action.TOGGLE) { current, enabled ->
-                InputMethodSwitch.toggle(current, enabled, leftForEnglish, InputMethodCatalog.ENGLISH)
-            }
-            HardwareShortcuts.Action.NEXT -> switchInputMethod(HardwareShortcuts.Action.NEXT) { current, enabled ->
-                InputMethodSwitch.next(current, enabled)
-            }
-            null -> {}
-        }
-        return decision.consumed
-    }
-
-    private fun switchInputMethod(
-        shortcut: HardwareShortcuts.Action,
-        target: (current: String, enabled: List<String>) -> String?
-    ) = post job@{
-        val from = inputMethodEntryCached.uniqueName
-        val enabled = enabledIme().map { it.uniqueName }
-        // a Ctrl held across several Spaces sees it here
-        seen = from to enabled
-        val to = target(from, enabled) ?: return@job
-        Timber.d("hardware keyboard $shortcut: $from -> $to")
-        activateIme(to)
-    }
-
-    /** Androidfrontend tells the enabled list set anew as a change too. */
-    fun inputMethodChanged(im: String) = post {
-        if (im != InputMethodCatalog.ENGLISH) leftForEnglish = im
-        see()
     }
 }

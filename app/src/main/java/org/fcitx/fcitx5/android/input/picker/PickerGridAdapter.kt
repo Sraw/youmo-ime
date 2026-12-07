@@ -14,13 +14,13 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.data.RecentlyUsed
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.input.keyboard.CustomGestureView
 import org.fcitx.fcitx5.android.input.keyboard.CustomGestureView.OnGestureListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.CommitAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.HostKeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener.Source
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef
+import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
@@ -169,13 +169,13 @@ class PickerGridAdapter(
         swipeEnabled = true
         onGestureListener = OnGestureListener { view, event ->
             when (event.type) {
-                CustomGestureView.GestureType.Down -> {
+                KeyGesture.GestureType.Down -> {
                     showPreview(view, item)
                     // never "consume" the gesture on touch down
                     false
                 }
-                CustomGestureView.GestureType.Move -> changeFocus(view.keyRef, event.x, event.y)
-                CustomGestureView.GestureType.Up -> (!event.cancelled && trigger(view.keyRef)).also {
+                KeyGesture.GestureType.Move -> changeFocus(view.keyRef, event.x, event.y)
+                KeyGesture.GestureType.Up -> (!event.cancelled && trigger(view.keyRef)).also {
                     popupActionListener.onPopupAction(PopupAction.DismissAction(view.keyRef))
                 }
             }

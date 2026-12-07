@@ -4,25 +4,32 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
-import android.os.SystemClock
-import android.view.MotionEvent
-import android.view.View
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import org.fcitx.fcitx5.android.data.InputFeedbacks
-import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.input.keyboard.CustomGestureView.Event
-import org.fcitx.fcitx5.android.input.keyboard.CustomGestureView.GestureType
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
 
 /**
- * A key's touch, apart from whatever draws it: decodes the finger's steps and runs the long press and
- * repeat timers in [Key.timers]; what a gesture *means* is the recognizer's ([KeyGestureRecognizer]).
+ * A key's touch, apart from whatever draws it: decodes the finger's steps and asks the platform to [wake] it when
+ * [clock] says; what a gesture *means* is the recognizer's ([KeyGestureRecognizer]), when a hold fires the clock's ([KeyHoldClock]).
  */
-class KeyGesture(private val key: Key, touchSlop: Float) {
+class KeyGesture(private val key: Key, private val platform: Platform, touchSlop: Float) {
+
+    /** A key's platform services, all called on the touch's thread. */
+    interface Platform {
+        /** Monotonic ms, [wakeAt]'s clock. */
+        val uptimeMs: Long
+
+        /** A live setting, read at every event; a hold's delay is its down's. */
+        val longPressDelayMs: Long
+
+        /**
+         * [wake] the gesture at this uptime; [NEVER] calls off the one set. One at a time: a call replaces the last. Never
+         * called from inside [wake], which returns the next time instead, so the timer that fired cannot shadow it.
+         */
+        fun wakeAt(atMs: Long)
+
+        fun buzz(longPress: Boolean)
+
+        fun sound(key: SoundKey, system: SoundKey)
+    }
 
     interface Key {
         /** Px: a finger past it has left the key. */
@@ -36,11 +43,6 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
         /** For a ripple's start. */
         fun hotspot(x: Float, y: Float) = Unit
 
-        val feedback: View
-
-        /** The main thread's, the window's lifetime. */
-        val timers: CoroutineScope
-
         fun click(): Boolean
 
         fun longClick(): Boolean
@@ -51,12 +53,37 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
         fun onGesture(event: Event): Boolean?
     }
 
+    enum class GestureType { Down, Move, Up }
+
+    data class Event(
+        val type: GestureType,
+        val consumed: Boolean,
+        val x: Float,
+        val y: Float,
+        val countX: Int,
+        val countY: Int,
+        val totalX: Int,
+        val totalY: Int,
+        /** an Up for a touch the system took away (ACTION_CANCEL): end what it shows, type nothing */
+        val cancelled: Boolean = false,
+        /** reached a step at some point this touch, though [totalY] may be back at 0 */
+        val swipedY: Boolean = false,
+        /** finger up negative */
+        val countCrossY: Int = 0,
+        /** [KeyGestureRecognizer.tapGone]: the lift types nothing */
+        val tapGone: Boolean = false,
+        /** An Up's: no other finger down on the key, whose pressed look and bubble stay for it */
+        val lastFinger: Boolean = true,
+    )
+
     private val recognizer = KeyGestureRecognizer().also { it.touchSlop = touchSlop }
 
-    @Volatile
     private var longPressTriggered = false
 
-    var touchPointer = MotionEvent.INVALID_POINTER_ID
+    private val clock = KeyHoldClock()
+    private var wokenFor = NEVER
+
+    var touchPointer = INVALID_POINTER
         private set
 
     // 0 left edge, 1 right, across its cell: nearest what was aimed at, as a lift is dragged off it
@@ -93,22 +120,18 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
         set(value) {
             recognizer.longPressEnabled = value
         }
-    private var longPressJob: Job? = null
 
-    @Volatile
     var longPressFeedbackEnabled = true
 
     /** Asked as it would fire: where not, neither felt nor told, the touch still a tap (a named key's list off or empty). */
     var longPressNow: () -> Boolean = { true }
 
-    @Volatile
-    private var repeatStarted = false
+    private val repeatStarted get() = clock.repeatStarted
     var repeatEnabled
         get() = recognizer.repeatEnabled
         set(value) {
             recognizer.repeatEnabled = value
         }
-    private var repeatJob: Job? = null
 
     /**
      * Made anew at each down. Once seen stopped (what was typed as it began all deleted) the key repeats no
@@ -194,11 +217,45 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
      */
     private fun stopTimers() {
         longPressTriggered = false
-        longPressJob?.cancel()
-        longPressJob = null
-        repeatStarted = false
-        repeatJob?.cancel()
-        repeatJob = null
+        clock.stop()
+        rewake()
+    }
+
+    private fun rewake() {
+        if (waking) return
+        val at = clock.wakeAt
+        // a move re-asks every step: the timer already set stays
+        if (at == wokenFor) return
+        wokenFor = at
+        platform.wakeAt(at)
+    }
+
+    // in [wake]: what it sets is returned, not asked for
+    private var waking = false
+
+    /** The time [Platform.wakeAt] asked for came, and that timer is spent: the next to set is returned, [NEVER] for none. A late or stray call is harmless. */
+    fun wake(nowMs: Long): Long {
+        waking = true
+        try {
+            tick(nowMs)
+        } finally {
+            waking = false
+        }
+        wokenFor = clock.wakeAt
+        return wokenFor
+    }
+
+    private fun tick(nowMs: Long) {
+        val due = clock.tick(nowMs)
+        if (due and KeyHoldClock.LONG_PRESS != 0 && recognizer.longPressMayFire() && longPressNow()) {
+            if (longPressFeedbackEnabled) platform.buzz(longPress = true)
+            longPressTriggered = key.longClick()
+        }
+        // the long press may have stopped the touch, as two timers it would have taken the repeat with it
+        if (due and KeyHoldClock.REPEAT != 0 && clock.repeatArmed) {
+            if (key.keyEnabled && !hold.stopped) key.repeat() else clock.cancelRepeat()
+        }
+        rewake()
     }
 
     fun cancelGestures() {
@@ -209,17 +266,23 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
         recognizer.cancel()
     }
 
+    /**
+     * The platform's touch, on [Platform.wakeAt]'s thread: [action] one of the ACTION_ values (MotionEvent's); [pointerId]
+     * a small number the platform reuses, only 0 to 31 taking part in several fingers; [eventTime]
+     * monotonic ms, only its differences used (a double tap).
+     */
     fun onTouch(action: Int, x: Float, y: Float, pointerId: Int, eventTime: Long): Boolean {
         // per touch: the key's size changes with the scene's
         recognizer.viewWidth = key.keyWidth
         recognizer.viewHeight = key.keyHeight
-        // a live preference: frozen per touch like the timers, else the two drift apart after the user changes it
-        recognizer.doubleTapTimeoutMs = longPressDelay.toLong()
+        // a double tap's window is the long press's, else the two drift apart after the user changes it
+        val longPressDelay = platform.longPressDelayMs
+        recognizer.doubleTapTimeoutMs = longPressDelay
         when (action) {
-            MotionEvent.ACTION_DOWN -> down(x, y, pointerId)
-            MotionEvent.ACTION_UP -> up(x, y, pointerId, eventTime)
-            MotionEvent.ACTION_MOVE -> return move(x, y, pointerId)
-            MotionEvent.ACTION_CANCEL -> {
+            ACTION_DOWN -> down(x, y, pointerId, longPressDelay)
+            ACTION_UP -> up(x, y, pointerId, eventTime)
+            ACTION_MOVE -> return move(x, y, pointerId)
+            ACTION_CANCEL -> {
                 clickAt = Float.NaN
                 clickDown = Float.NaN
                 fellAt = Float.NaN
@@ -228,10 +291,10 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
                 cancelGestures()
             }
         }
-        return action != MotionEvent.ACTION_DOWN || key.keyEnabled
+        return action != ACTION_DOWN || key.keyEnabled
     }
 
-    private fun down(x: Float, y: Float, pointerId: Int) {
+    private fun down(x: Float, y: Float, pointerId: Int, longPressDelay: Long) {
         if (!key.keyEnabled) return
         // split from the keyboard's touch, the event keeps the finger's id
         touchPointer = pointerId
@@ -248,35 +311,12 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
         fellDown = Float.NaN
         key.hotspot(x, y)
         key.showPressed(true)
-        InputFeedbacks.hapticFeedback(key.feedback)
-        InputFeedbacks.soundEffect(soundEffect, systemSound)
+        platform.buzz(longPress = false)
+        platform.sound(soundEffect, systemSound)
         dispatchGestureEvent(GestureType.Down, x, y)
-        if (longPressEnabled) {
-            longPressJob?.cancel()
-            longPressJob = key.timers.launch {
-                delay(longPressDelay.toLong())
-                if (!recognizer.longPressMayFire() || !longPressNow()) return@launch
-                if (longPressFeedbackEnabled) {
-                    InputFeedbacks.hapticFeedback(key.feedback, true)
-                }
-                longPressTriggered = key.longClick()
-            }
-        }
-        if (repeatEnabled) {
-            repeatJob?.cancel()
-            hold = BackspaceHold().also { holdBegan?.invoke(it) }
-            repeatJob = key.timers.launch {
-                delay(longPressDelay.toLong())
-                repeatStarted = true
-                var lastTriggerTime: Long
-                while (isActive && key.keyEnabled && !hold.stopped) {
-                    lastTriggerTime = SystemClock.uptimeMillis()
-                    key.repeat()
-                    val t = lastTriggerTime + RepeatInterval - SystemClock.uptimeMillis()
-                    if (t > 0) delay(t)
-                }
-            }
-        }
+        if (repeatEnabled) hold = BackspaceHold().also { holdBegan?.invoke(it) }
+        clock.down(platform.uptimeMs, longPressDelay, longPressEnabled, repeatEnabled)
+        rewake()
         recognizer.swipesOff = swipesOff()
         recognizer.onDown(x, y, pointerId)
     }
@@ -337,14 +377,9 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
         if (!key.keyEnabled) return false
         key.hotspot(x, y)
         val outcome = recognizer.onMove(x, y, longPressTriggered, repeatStarted, pointerId)
-        if (outcome.cancelLongPress) {
-            longPressJob?.cancel()
-            longPressJob = null
-        }
-        if (outcome.cancelRepeat) {
-            repeatJob?.cancel()
-            repeatJob = null
-        }
+        if (outcome.cancelLongPress) clock.cancelLongPress()
+        if (outcome.cancelRepeat) clock.cancelRepeat()
+        rewake()
         // another finger still down on the key keeps it pressed, its bubble too (14 键's UI typed fast)
         val alone = alone(pointerId)
         if (outcome.releasePressedState && alone) key.showPressed(false)
@@ -383,8 +418,14 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
     }
 
     companion object {
-        val longPressDelay by AppPrefs.getInstance().keyboard.longPressDelay
-        const val RepeatInterval = 50L
+        const val NEVER = KeyHoldClock.NEVER
+
+        // MotionEvent's values, which the platforms' touches are put in
+        const val ACTION_DOWN = 0
+        const val ACTION_UP = 1
+        const val ACTION_MOVE = 2
+        const val ACTION_CANCEL = 3
+        const val INVALID_POINTER = -1
 
         // MotionEvent pointer ids run 0 to 31
         private const val POINTER_IDS = 32

@@ -17,16 +17,15 @@ import org.fcitx.fcitx5.android.input.editing.TextEditingWindow
 import org.fcitx.fcitx5.android.input.editing.copyIsSaid
 import org.fcitx.fcitx5.android.input.editing.fieldEdgeCtrl
 import org.fcitx.fcitx5.android.input.editing.toEditorTraits
+import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutCommands.Said
 import org.fcitx.fcitx5.android.input.learning.UndoChip
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
-import org.fcitx.fcitx5.android.input.shortcut.ClearedText
 import org.fcitx.fcitx5.android.input.shortcut.EditPlan
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
-import org.fcitx.fcitx5.android.input.shortcut.SelectToEdge
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 
-/** On the main thread, what was typed already put in; clears kept ([ClearedText]) and said with 撤销. */
+/** On the main thread; the decisions are [KeyShortcutCommands]'s, this runs them on the service. */
 class KeyShortcutRunner(
     private val service: FcitxInputMethodService,
     private val windowManager: InputWindowManager,
@@ -40,51 +39,80 @@ class KeyShortcutRunner(
     /** No clear is put back over it. */
     private val typing: () -> Boolean,
 ) {
-    private val cleared: ClearedText get() = service.clearedText
+    private val commands = KeyShortcutCommands(service.clearedText, KeyClock::calendar, object : KeyShortcutCommands.Port {
+        override val field get() = service.startedField
+        override val selection get() = service.currentInputSelection
+        override val editor = InputConnectionEditor { service.currentInputConnection }
+        override val connected get() = service.currentInputConnection != null
+        override fun textBefore(limit: Int) = service.currentInputConnection?.getTextBeforeCursor(limit, 0)?.toString()
+        override fun textAfter(limit: Int) = service.currentInputConnection?.getTextAfterCursor(limit, 0)?.toString()
+        override fun selectedText() = service.currentInputConnection?.getSelectedText(0)?.toString()
+        override val rawKeys get() = service.currentInputEditorInfo?.toEditorTraits()?.isRawKeyInput == true
+        override val sensitive get() = service.inSensitiveField
+        override val copySaid get() = copyIsSaid(service.currentInputEditorInfo)
+        override val typing get() = this@KeyShortcutRunner.typing()
 
-    private val editor = InputConnectionEditor { service.currentInputConnection }
-
-    fun run(shortcut: KeyShortcut) {
-        when (shortcut) {
-            // filling in nothing, nothing typed
-            is KeyShortcut.Text -> shortcut.typed(KeyClock.calendar()).takeIf { it.isNotEmpty() }?.let { service.commitOverEngine(it) }
-            is KeyShortcut.Command -> run(shortcut.command)
-            KeyShortcut.None -> {}
+        override fun say(said: Said, undo: (() -> Unit)?) {
+            service.say(service.getString(said.text), undo?.let { UndoChip.Undo(it) })
         }
-    }
 
-    @Suppress("CyclomaticComplexMethod")
-    private fun run(command: KeyCommand) {
-        val range = service.currentInputSelection
+        override fun commit(text: String) {
+            service.commitOverEngine(text)
+        }
+
+        override fun quietly(block: () -> Unit) = service.quietly(block)
+        override fun changedPastSession() = service.changedPastSession()
+
+        override fun menu(action: EditPlan.Menu) {
+            service.performContextMenuAction(
+                when (action) {
+                    EditPlan.Menu.SelectAll -> android.R.id.selectAll
+                    EditPlan.Menu.Copy -> android.R.id.copy
+                    EditPlan.Menu.Cut -> android.R.id.cut
+                },
+            )
+        }
+
+        override fun fieldEdge(start: Boolean, shift: Boolean) = service.sendCombinationKeyEvents(
+            if (start) KeyEvent.KEYCODE_MOVE_HOME else KeyEvent.KEYCODE_MOVE_END,
+            ctrl = fieldEdgeCtrl(rawKeys),
+            shift = shift,
+        )
+
+        override fun retype(typed: HostCore.Retyping, failed: () -> Unit) {
+            val keyboard = keyboardOf(typed.im)
+            service.postFcitxJob {
+                if (!retype(typed, keyboard)) ContextCompat.getMainExecutor(service).execute(failed)
+            }
+        }
+
+        override fun pass(command: KeyCommand) = passOn(command)
+    })
+
+    private val Said.text
+        get() = when (this) {
+            Said.NothingToCopy -> R.string.nothing_to_copy
+            Said.TextCopied -> R.string.text_copied
+            Said.NothingToCut -> R.string.nothing_to_cut
+            Said.FieldCleared -> R.string.field_cleared
+            Said.NothingToRestore -> R.string.nothing_to_restore
+            Said.CannotSelectHere -> R.string.cannot_select_here
+        }
+
+    fun run(shortcut: KeyShortcut) = commands.run(shortcut)
+
+    /** [KeyShortcutCommands.clear]. */
+    fun clear(typing: HostCore.Retyping?, field: Any? = service.startedField) = commands.clear(typing, field)
+
+    fun restore() = commands.restore()
+
+    private fun passOn(command: KeyCommand) {
         when (command) {
-            KeyCommand.SelectAll -> menu(EditPlan.Menu.SelectAll)
-            // nothing selected in a field read empty: the clipboard kept, that said (one not read is taken whole)
-            KeyCommand.Copy -> if (nothingToTake(range.start, range.end)) {
-                service.say(R.string.nothing_to_copy)
-            } else {
-                // the field as it was: a run of Backspaces goes on after it, as after the panel's copy
-                service.quietly { apply(EditPlan.copy(range.start, range.end)) }
-                if (copyIsSaid(service.currentInputEditorInfo)) service.say(R.string.text_copied)
-            }
-            KeyCommand.Cut -> if (nothingToTake(range.start, range.end)) {
-                service.say(R.string.nothing_to_cut)
-            } else {
-                apply(EditPlan.cut(range.start, range.end))
-            }
             KeyCommand.Paste -> service.performContextMenuAction(android.R.id.paste)
             KeyCommand.Undo -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true)
             KeyCommand.Redo -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true, shift = true)
-            // 清除 drops what is typed first, 恢复 must not commit it
-            KeyCommand.Clear -> clear(null)
-            KeyCommand.Restore -> restore()
-            KeyCommand.FieldStart -> fieldEdge(KeyEvent.KEYCODE_MOVE_HOME)
-            KeyCommand.FieldEnd -> fieldEdge(KeyEvent.KEYCODE_MOVE_END)
-            KeyCommand.SelectToStart -> selectToEdge(KeyEvent.KEYCODE_MOVE_HOME, SelectToEdge.collapseAt(range.start, range.end, true))
-            KeyCommand.SelectToEnd -> selectToEdge(KeyEvent.KEYCODE_MOVE_END, SelectToEdge.collapseAt(range.start, range.end, false))
             // the menu opens as the swipe passes its threshold; a lift that got here without it, the panel
             KeyCommand.EditMenu -> windowManager.attachWindow(TextEditingWindow())
-            // selects as a swipe that reached it moves on (KeySwipes); run any other way, nothing to select by
-            KeyCommand.SwipeSelect -> {}
             KeyCommand.Clipboard -> windowManager.attachWindow(ClipboardWindow())
             // what is typed put in first, as 符's long press does: else its pinyin is the keyword's start, and the full
             // keyboard's Shift still 分词 over it
@@ -103,98 +131,16 @@ class KeyShortcutRunner(
             // its menu opens as the swipe passes its threshold; a lift that got here without it, 🌐's picker
             KeyCommand.ChooseInputMethod -> chooseInputMethod()
             KeyCommand.HideKeyboard -> service.requestHideSelf(0)
-            // sent by the listener as a stroke drawn is: nothing here
-            KeyCommand.StrokeHeng, KeyCommand.StrokeShu, KeyCommand.StrokePie, KeyCommand.StrokeDian, KeyCommand.StrokeZhe -> {}
+            // the field's commands are KeyShortcutCommands' own, never passed on
+            KeyCommand.SelectAll, KeyCommand.Copy, KeyCommand.Cut, KeyCommand.Clear, KeyCommand.Restore,
+            KeyCommand.FieldStart, KeyCommand.FieldEnd, KeyCommand.SelectToStart, KeyCommand.SelectToEnd,
+            KeyCommand.SwipeSelect, KeyCommand.StrokeHeng, KeyCommand.StrokeShu, KeyCommand.StrokePie,
+            KeyCommand.StrokeDian, KeyCommand.StrokeZhe,
+            -> {}
         }
     }
-
-    /** [typing] kept to type again; nothing done once input has moved on to another field. */
-    fun clear(typing: HostCore.Retyping?, field: Any? = service.startedField) {
-        if (field == null || field !== service.startedField) return
-        val kept = if (typing != null) {
-            // a field not read is said cleared. A sensitive field's keys the host kept back itself. With a side not
-            // given, text committed there since cannot be told: not whole
-            typing.keys?.let { read()?.let { now -> EditPlan.Cleared(now.field, emptyList(), typing, whole = now.beforeGiven && now.afterGiven) } }
-        } else {
-            val now = read() ?: return
-            // kept from learning is kept from this too
-            val sensitive = service.inSensitiveField
-            val range = service.currentInputSelection
-            val clearing = EditPlan.clear(now.field, range.start, range.end, READ_LIMIT, sensitive, now.beforeGiven, now.afterGiven)
-            if (clearing.steps.isEmpty()) return
-            apply(clearing.steps)
-            clearing.cleared
-        }
-        cleared.remember(field, kept)
-        if (kept == null) {
-            service.say(R.string.field_cleared)
-            return
-        }
-        service.say(service.getString(R.string.field_cleared), UndoChip.Undo({ restore() }))
-    }
-
-    fun restore() {
-        val field = service.startedField
-        // a side not given reads as nothing on it: where that does not match what a clear left, the clears kept are forgotten
-        val back = field?.let { read()?.let { now -> cleared.take(field, now.field, typing()) } } ?: return service.say(R.string.nothing_to_restore)
-        val typed = back.typed as? HostCore.Retyping
-        if (typed == null) return apply(back.restoreAt(service.currentInputSelection.let { minOf(it.start, it.end) }))
-        // the input method changed since, its keyboard, or the field: said, the clear gone all the same
-        val keyboard = keyboardOf(typed.im)
-        service.postFcitxJob {
-            if (!retype(typed, keyboard)) ContextCompat.getMainExecutor(service).execute { service.say(R.string.nothing_to_restore) }
-        }
-    }
-
-    // no text read is no empty field. A side the app gives none of is read as nothing on it: an app with no text
-    // before its cursor returned null here for all it had after it. [bothSides]: null where either is not given
-    private fun read(limit: Int = READ_LIMIT, bothSides: Boolean = false): Read? {
-        val ic = service.currentInputConnection ?: return null
-        val before = ic.getTextBeforeCursor(limit, 0)?.toString()
-        val after = ic.getTextAfterCursor(limit, 0)?.toString()
-        if (if (bothSides) before == null || after == null else before == null && after == null) return null
-        return Read(EditPlan.Field(before.orEmpty(), ic.getSelectedText(0)?.toString() ?: "", after.orEmpty()), before != null, after != null)
-    }
-
-    // one not given is "" in it
-    private class Read(val field: EditPlan.Field, val beforeGiven: Boolean, val afterGiven: Boolean)
-
-    // a character each side tells an empty field. A side not read is no empty one: the field is then taken whole
-    private fun nothingToTake(start: Int, end: Int) = start == end &&
-        EditPlan.nothingToTake(start, end, read(1, bothSides = true)?.field, rawKeys)
-
-    private val rawKeys get() = service.currentInputEditorInfo?.toEditorTraits()?.isRawKeyInput == true
-
-    private fun fieldEdge(keyCode: Int, shift: Boolean = false) = service.sendCombinationKeyEvents(keyCode, ctrl = fieldEdgeCtrl(rawKeys), shift = shift)
-
-    // a terminal selects nothing by keys: Termux sends Shift+Home on as ESC[1;2H, which a shell types out
-    private fun selectToEdge(keyCode: Int, collapseAt: Int?) {
-        if (rawKeys) {
-            service.say(R.string.cannot_select_here)
-            return
-        }
-        collapseAt?.let { apply(listOf(EditPlan.Step.Select(it, it))) }
-        fieldEdge(keyCode, shift = true)
-    }
-
-    // past the session: a commit waiting can no longer be read back (CommitCheck.moved)
-    private fun apply(steps: List<EditPlan.Step>) {
-        if (steps.isNotEmpty()) service.changedPastSession()
-        EditPlan.apply(steps, editor, ::menu)
-    }
-
-    private fun menu(action: EditPlan.Menu) = service.performContextMenuAction(
-        when (action) {
-            EditPlan.Menu.SelectAll -> android.R.id.selectAll
-            EditPlan.Menu.Copy -> android.R.id.copy
-            EditPlan.Menu.Cut -> android.R.id.cut
-        },
-    )
 
     companion object {
-        // a field longer is cleared with nothing kept
-        private const val READ_LIMIT = 10_000
-
         /** What was typed is typed again on the same alone ([HostCore.retype]). */
         fun keyboardOf(im: String): ImKeyboards.TypedWith =
             ImKeyboards.typedWith(im, AppPrefs.getInstance().keyboard.imKeyboards(), EngineState.shuangpinScheme)
