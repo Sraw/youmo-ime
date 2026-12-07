@@ -472,7 +472,7 @@ class SoftKeyboardTest {
 
         /**
          * Unbinds this input method from the process, where it would share the native engine with the next class.
-         * Where this app is the device's keyboard it stays bound, and HostTest refuses to start (checkThisInputMethodIsNotBound).
+         * Where this app is the device's keyboard it stays bound till the next class's unbindThisInputMethod selects another.
          */
         @AfterClass
         @JvmStatic

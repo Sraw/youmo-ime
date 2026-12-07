@@ -76,7 +76,7 @@ class EngineEvalRunner {
         val args = InstrumentationRegistry.getArguments()
         val set = args.getString("evalSet")
         assumeTrue("pass -e evalSet <name> to run", set != null)
-        checkThisInputMethodIsNotBound()
+        unbindThisInputMethod()
         val history = args.getString("evalHistory")
         val ime = args.getString("evalIme") ?: InputMethodCatalog.PINYIN
         nine = args.getString("evalNine") == "true"

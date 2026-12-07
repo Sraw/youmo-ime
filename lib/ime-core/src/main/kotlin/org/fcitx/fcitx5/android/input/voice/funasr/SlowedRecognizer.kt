@@ -31,12 +31,13 @@ class SlowedRecognizer(private val inner: FunRecognizer, private val k: Double) 
     // the phone is told the inner call's time, FunTalk sees k times it: ticksLate counts against the latter
     override fun pace(pace: FunPace, draftMs: Long) = inner.pace(pace, draftMs)
 
+    // the inner one told first: a call woken here returns to a caller that goes on as if the runtime had been aborted
     override fun abort() {
+        inner.abort()
         lock.withLock {
             aborted = true
             woken.signalAll()
         }
-        inner.abort()
     }
 
     override fun resetAbort() {

@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.ui.main.settings.behavior
 import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
 import android.os.SystemClock
@@ -49,9 +50,9 @@ class VoiceSettingsLanguageDeviceTest {
 
     @After
     fun phonesLanguage() {
-        appLocales(LocaleList.getEmptyLocaleList())
         VoiceSettingsFragment.lastEngineLine = null
         SetupActivity.skipped = false
+        appLocales(LocaleList.getEmptyLocaleList())
     }
 
     @Test
@@ -81,10 +82,21 @@ class VoiceSettingsLanguageDeviceTest {
         }
     }
 
-    /** From 13 appcompat hands this to the system through a live activity's context and drops it when none is up, as here. */
+    /**
+     * From 13 appcompat hands this to the system through a live activity's context and drops it when none is up, as here.
+     * The system then sends the process its new configuration later: an activity launched before it lands is in the old
+     * language, and one put back late lands on the next test.
+     */
     private fun appLocales(locales: LocaleList) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             app.getSystemService(LocaleManager::class.java).applicationLocales = locales
+            val want = (if (locales.isEmpty) Resources.getSystem().configuration.locales else locales)[0]
+            val until = SystemClock.uptimeMillis() + WAIT_MS
+            // by language and region: the system may hand back a script too (zh_Hans_CN for zh-CN)
+            while (app.resources.configuration.locales[0].let { it.language != want.language || it.country != want.country }) {
+                check(SystemClock.uptimeMillis() < until) { "the process still in ${app.resources.configuration.locales}, not $want" }
+                SystemClock.sleep(STEP_MS)
+            }
         } else {
             instrumentation.runOnMainSync { AppCompatDelegate.setApplicationLocales(LocaleListCompat.wrap(locales)) }
         }

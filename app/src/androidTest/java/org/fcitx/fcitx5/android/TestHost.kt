@@ -50,7 +50,7 @@ class TestHost {
     private var enabledIme: List<String> = listOf()
 
     fun start(setUp: suspend HostInstance.() -> Unit = {}) {
-        checkThisInputMethodIsNotBound()
+        unbindThisInputMethod()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         fcitx = KotlinHost(context).apply { showInputMethodInformation = false }
 
