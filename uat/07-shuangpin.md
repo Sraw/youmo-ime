@@ -203,7 +203,7 @@
 - **前提**：B0-18键（自然码）。点 U IO，长按第五个候选选 **固定首位**。
 - **操作**：打开 **用户词库** 的"固定的词"。再到 **输入法 → 双拼** 把 **键盘** 改成「全键盘」，回测试页换到双拼打 u i，长按第五个候选选 **固定首位**，再看"固定的词"。再把 **键盘** 改成「九键」，打 8 4（自然码 u i），长按第五个候选选 **固定首位**，再看"固定的词"。
 - **预期**：18 键那一条写着「双拼 18 键 · 自然码」，按键显示成 `u io`，不是看不见或看不懂的字符；全键盘那一条写着「双拼 · 自然码」；九键那一条写着「双拼九键 · 自然码」，按键显示成九键上的字母（`tuv ghi`）。
-- **JVM**：`WordsUatTest.pinsOnTheEighteenKeysAndTheFullListedUnderTheirKinds`（:lib:ime-eval:uatTest，真数据：18 键 U IO 和全键盘 u i 各固定一个，记成各自键盘和自然码的码）、`SettingsPagesUatTest.aPinOnTheEighteenKeysSaysSoWithItsSchemeAndLetters`（"固定的词"里写「双拼 18 键 · 自然码」按键 `u io`，和「双拼 · 自然码」）、`LearnedItemsFragmentTest.eachKeyboardsKindIsNamed`、`.aGroupedKeyboardsKeysAreShownAsTheirLetters`（双拼九键的条目标「双拼九键」，按键是九键上的字母）；设备上不跑。
+- **JVM**：`WordsUatTest.pinsOnTheEighteenKeysAndTheFullListedUnderTheirKinds`（:lib:ime-eval:uatTest，真数据：18 键 U IO 和全键盘 u i 各固定一个，记成各自键盘和自然码的码）、`WordsPagesUatTest.aPinOnTheEighteenKeysSaysSoWithItsSchemeAndLetters`（"固定的词"里写「双拼 18 键 · 自然码」按键 `u io`，和「双拼 · 自然码」）、`LearnedItemsFragmentTest.eachKeyboardsKindIsNamed`、`.aGroupedKeyboardsKeysAreShownAsTheirLetters`（双拼九键的条目标「双拼九键」，按键是九键上的字母）；设备上不跑。
 
 ### SP-20 [P1] 18 键没有中/英，用 🌐 到英文再回来
 - **前提**：B0-18键。

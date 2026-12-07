@@ -767,7 +767,7 @@ case("WD-46", needs="jvm:StatusAreaNotSavingTest.thePanelSaysLearningIsNotSavedO
      "BackupControlTest.aRecordThatStoppedTakingWritesIsNeitherRestoredToNorRevertedAndAStashWaits、"
      "LearningClearedTest.aBackupActThatFailedSaysToRestartOnlyIfItRewritesTheRecord、"
      "CandidateMenuUatTest.anUndoThatFailedSaysWhatToDo、"
-     "SettingsPagesUatTest.anUndoOfARemovalNotTakenBackSaysWhy、"
+     "WordsPagesUatTest.anUndoOfARemovalNotTakenBackSaysWhy、"
      "UnwrittenLearningControlTest.aForgetOnARecordThatDidNotOpenIsNoLongerTakenBack、"
      "UnwrittenLearningControlTest.aPinOrANoPredictIsTakenBackByItsOppositeWhateverIsUnwritten、"
      "UnwrittenLearningControlTest.whatIsUnwrittenIsCountedARecordAndAnewOnceTheStateIsTheFiles、"

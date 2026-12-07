@@ -562,7 +562,7 @@
 - **操作**：长按 B，选 **不再联想**；点 **。**，再点 n i h a o 空格；点 **。**，点 B 的拼音看候选；打开 **用户词库** 的"屏蔽的词"，点页顶那一行。
 - **预期**：「你好」后面的联想里不再有 B；打 B 的拼音时 B 照常在候选里；"屏蔽的词"页顶有"不再联想的搭配：1 个 ›"，点进去列着这一对，记在模型切出的最后一词下面：「你好」没被切开时是 你好 → B，列表写「不再跟在「你好」后面联想」；被切成 你|好 时是 好 → B，列表写「不再跟在「好」后面联想」。两种切法都算对，点一下能恢复；"不再联想的搭配"在用户词库里紧挨着"屏蔽的词"。
   因为选过又出现的联想（整词打出后选过、已掉出联想前 30 的）再关掉，手工难造，由单元测试 `PredictionOrderTest.aWordPutBackAfterTheWholeWordIsTurnedOffAfterIt` 管。
-- **JVM**：`PinyinUatTest.aWordNoLongerOfferedAfterAnother`（:lib:ime-eval:uatTest，真数据：联想里没了、照常能打、记下了一对）、`SettingsPagesUatTest.aPredictionTurnedOffListedUnderBlockedAndTakenBack`（"屏蔽的词"页顶"不再联想的搭配：1 个 ›"，点进去写「不再跟在「你好」后面联想」，点一下恢复；用户词库里紧挨着"屏蔽的词"）；设备上不跑。
+- **JVM**：`PinyinUatTest.aWordNoLongerOfferedAfterAnother`（:lib:ime-eval:uatTest，真数据：联想里没了、照常能打、记下了一对）、`WordsPagesUatTest.aPredictionTurnedOffListedUnderBlockedAndTakenBack`（"屏蔽的词"页顶"不再联想的搭配：1 个 ›"，点进去写「不再跟在「你好」后面联想」，点一下恢复；用户词库里紧挨着"屏蔽的词"）；设备上不跑。
 
 ### PY-73 [P1] 框里原来就有的字也算前文
 <!-- learning: U-50 -->
@@ -658,7 +658,7 @@
 - **前提**：B0-14键。点 AS GH UI，长按第五个候选选 **固定首位**。
 - **操作**：打开 **用户词库** 的"固定的词"。
 - **预期**：那一条写着「14 键」，按键显示成 `as gh ui`，不是键盘内部的码（私用区字符）。
-- **JVM**：`WordsUatTest.aPinOnTheFourteenKeysIsListedUnderItsKeys`（:lib:ime-eval:uatTest，真数据：AS GH UI 上固定首位，记成 14 键的码）、`SettingsPagesUatTest.aPinOnTheFourteenKeysSaysSoAndShowsItsLetters`（"固定的词"那一条写「14 键」、按键 `as gh ui`）；设备上不跑。
+- **JVM**：`WordsUatTest.aPinOnTheFourteenKeysIsListedUnderItsKeys`（:lib:ime-eval:uatTest，真数据：AS GH UI 上固定首位，记成 14 键的码）、`WordsPagesUatTest.aPinOnTheFourteenKeysSaysSoAndShowsItsLetters`（"固定的词"那一条写「14 键」、按键 `as gh ui`）；设备上不跑。
 
 ### PY-95 [P1] 14 键上的自带短语和自定义短语
 - **前提**：B0-14键。
