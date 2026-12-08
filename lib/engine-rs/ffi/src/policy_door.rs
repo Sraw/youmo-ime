@@ -1,0 +1,378 @@
+//! Which keyboard shows and what its keys mean in a field (the board crate's `im_keyboards`, `layout_switch`, `number_pad`,
+//! `sticky_numbers`, `multi_tap`, `auto_caps`, `field_track`, `pending_input`, `letter_keys`) for Android, through plain JNI
+//! on Kotlin's `KeyPolicyDoor`. Values cross packed in one String each way ([In], [Out]); nothing calls back.
+
+use jni_sys::{JNIEnv, jclass, jint, jlong, jobject, jstring};
+use std::cell::RefCell;
+use std::ffi::c_void;
+use youmo_board::auto_caps::{AutoCaps, Caps, NineKeyShift};
+use youmo_board::field::EditorTraits;
+use youmo_board::field_track::{Field, FieldTrack};
+use youmo_board::im_keyboards::{self as im, Chosen, CustomChoice, ImKeyboard};
+use youmo_board::layout_switch::{LayoutSwitch, LettersLayout, Target};
+use youmo_board::letter_keys::{AddressKeys, semicolon_key, shift_separates};
+use youmo_board::multi_tap::MultiTap;
+use youmo_board::number_pad::{FieldPad, NumberPad};
+use youmo_board::pending_input::{self, Resolution};
+use youmo_board::space_cursor::LineRush;
+use youmo_board::sticky_numbers::StickyNumbers;
+
+use crate::board_door::{string, units};
+use crate::board_touch_door::{boxed, release};
+use crate::jni_door::method;
+use crate::keys_door;
+use crate::touch_door::{bind, guarded};
+
+/// Kotlin's `Packed`: each value its length (two units, -1 for none) and its text.
+pub(crate) struct In<'a>(pub(crate) &'a [u16]);
+
+impl In<'_> {
+    pub(crate) fn units(&mut self) -> Option<Vec<u16>> {
+        let n = (self.0[0] as i32) << 16 | self.0[1] as i32;
+        self.0 = &self.0[2..];
+        let (value, rest) = self.0.split_at(usize::try_from(n).ok()?);
+        self.0 = rest;
+        Some(value.into())
+    }
+
+    pub(crate) fn maybe(&mut self) -> Option<String> {
+        self.units().map(|t| String::from_utf16_lossy(&t))
+    }
+
+    pub(crate) fn text(&mut self) -> String {
+        self.maybe().expect("a text")
+    }
+
+    pub(crate) fn number(&mut self) -> i64 {
+        self.text().parse().expect("a number")
+    }
+
+    pub(crate) fn flag(&mut self) -> bool {
+        self.number() != 0
+    }
+
+    pub(crate) fn many<T>(&mut self, mut read: impl FnMut(&mut Self) -> T) -> Vec<T> {
+        (0..self.number()).map(|_| read(self)).collect()
+    }
+
+    fn texts(&mut self) -> Vec<String> {
+        self.many(Self::text)
+    }
+
+    fn keyboard(&mut self) -> ImKeyboard {
+        use ImKeyboard::*;
+        [Full, Keys18, Keys14, NineKeys, ZhuyinNine, ZhuyinFull, Custom][self.number() as usize]
+    }
+
+    fn custom(&mut self) -> Option<CustomChoice> {
+        let id = self.maybe()?;
+        Some(CustomChoice {
+            id,
+            name: String::new(),
+            family: self.text(),
+            based_on: self.maybe(),
+            groups: self.texts(),
+            drawn: self.flag(),
+            table_extras: self.flag(),
+            stamp: self.text(),
+            pads: self.texts(),
+        })
+    }
+
+    fn customs(&mut self) -> Vec<CustomChoice> {
+        self.many(|i| i.custom().expect("a layout"))
+    }
+
+    fn chosen(&mut self) -> Chosen {
+        Chosen {
+            pinyin: self.keyboard(),
+            shuangpin: self.keyboard(),
+            english: self.keyboard(),
+            table: self.keyboard(),
+            layouts: self.many(|i| (i.text(), i.text())),
+            customs: self.texts().into_iter().zip(self.customs()).collect(),
+        }
+    }
+
+    fn target(&mut self) -> Target {
+        match self.number() {
+            0 => Target::Keyboard(self.text()),
+            1 => Target::Unchanged,
+            _ => Target::SymbolPicker,
+        }
+    }
+
+    fn field(&mut self) -> Field {
+        Field {
+            package: self.maybe(),
+            id: self.number() as i32,
+            input_type: self.number() as i32,
+            name: self.maybe(),
+            hint: self.maybe(),
+        }
+    }
+}
+
+/// [In]'s other way.
+#[derive(Default)]
+pub(crate) struct Out(pub(crate) Vec<u16>);
+
+impl Out {
+    pub(crate) fn units(mut self, text: Option<&[u16]>) -> Self {
+        let n = text.map_or(-1, |t| t.len() as i32);
+        self.0.extend([(n >> 16) as u16, n as u16]);
+        self.0.extend(text.unwrap_or_default());
+        self
+    }
+
+    pub(crate) fn maybe(self, text: Option<&str>) -> Self {
+        self.units(text.map(|t| t.encode_utf16().collect::<Vec<_>>()).as_deref())
+    }
+
+    pub(crate) fn text(self, text: &str) -> Self {
+        self.maybe(Some(text))
+    }
+
+    pub(crate) fn number(self, n: i32) -> Self {
+        self.text(&n.to_string())
+    }
+
+    pub(crate) fn flag(self, on: bool) -> Self {
+        self.number(on as i32)
+    }
+
+    pub(crate) fn all<T>(self, values: impl IntoIterator<Item = T>, write: impl Fn(Self, T) -> Self) -> Self {
+        values.into_iter().fold(self, write)
+    }
+
+    fn slots(self, after: impl IntoIterator<Item = (&'static str, ImKeyboard)>) -> Self {
+        self.all(after, |o, (slot, k)| o.text(slot).number(k as i32))
+    }
+
+    fn target(self, target: &Target) -> Self {
+        match target {
+            Target::Keyboard(name) => self.number(0).text(name),
+            Target::Unchanged => self.number(1),
+            Target::SymbolPicker => self.number(2),
+        }
+    }
+}
+
+// RustImKeyboards' and RustKeyRules' ops
+fn answer(op: jint, i: &mut In) -> Out {
+    let o = Out::default();
+    match op {
+        0 => o.all(im::choices(&i.text(), &i.text()), |o, k| o.number(*k as i32)),
+        1 => o.flag(im::own_keyboard(&i.text())),
+        2 => {
+            let (im, scheme, all) = (i.text(), i.text(), i.customs());
+            let usable = (0..all.len()).filter(|n| im::usable(&im, &all[*n], &scheme));
+            o.all(usable, |o, n| o.number(n as i32))
+        }
+        3 => o.flag(im::offers(&i.text(), &i.text(), &i.customs())),
+        4 | 5 => {
+            let (im, chosen, scheme, custom) = (i.text(), i.keyboard(), i.text(), i.custom());
+            if op == 4 {
+                return o.number(im::effective(&im, chosen, &scheme, custom.as_ref()) as i32);
+            }
+            match im::fallback(&im, chosen, &scheme, custom.as_ref()) {
+                Some(k) => o.number(k as i32),
+                None => o.maybe(None),
+            }
+        }
+        6 | 7 => {
+            let (chosen, id, scheme, layout) = (i.chosen(), i.text(), i.text(), i.custom());
+            match layout {
+                Some(layout) if op == 7 => o.slots(im::after_replace(&chosen, &id, &layout, &scheme)),
+                layout => o.slots(im::after_delete(&chosen, &id, layout.as_ref(), &scheme)),
+            }
+        }
+        8 => o.all(im::used_by(&i.chosen(), &i.text()), Out::text),
+        9 => o.all(im::in_use(&i.chosen(), &i.text()), |o, c| o.text(&c.id)),
+        10 => {
+            let scheme = i.text();
+            o.all(im::usable_by(&i.custom().expect("a layout"), &scheme), Out::text)
+        }
+        11 => {
+            let (im, scheme) = (i.text(), i.text());
+            let typed = im::typed_with(&im, &i.chosen(), &scheme);
+            let o = o.number(typed.layout as i32).flag(typed.scheme.is_some()).flag(typed.groups.is_some());
+            o.all(typed.groups.unwrap_or_default(), |o, g| o.text(&g))
+        }
+        12 => {
+            let (im, scheme, password, chosen) = (i.text(), i.text(), i.flag(), i.chosen());
+            let shown = im::shown(&im, &chosen, &scheme, password);
+            o.number(shown.layout as i32).flag(shown.custom.is_some())
+        }
+        13 => o.flag(im::spells_words(i.flag(), i.flag(), i.flag(), i.flag(), i.flag())),
+        14 => o.number(match pending_input::resolve(&i.text(), i.flag(), i.flag()) {
+            Resolution::SelectFirstCandidate => 0,
+            Resolution::FinishComposing => 1,
+            Resolution::CommitAsTyped => 2,
+            Resolution::None => 3,
+        }),
+        15 => o.flag(pending_input::types_as_is(&i.text(), true, |_| false)),
+        16 => o.flag(shift_separates(&i.text(), &i.text(), true)),
+        17 => o.flag(semicolon_key(&i.text(), &i.text())),
+        18 => {
+            let traits = EditorTraits { is_uri: i.flag(), is_email: i.flag(), ..EditorTraits::default() };
+            o.number(match AddressKeys::of(&traits) {
+                AddressKeys::None => 0,
+                AddressKeys::Url => 1,
+                AddressKeys::Email => 2,
+            })
+        }
+        _ => keys_door::answer(op, i),
+    }
+}
+
+/// What RustKeyboardSwitch.kt's classes keep here.
+enum Kept {
+    Letters(LettersLayout),
+    Pad(FieldPad),
+    Sticky(StickyNumbers),
+    Track(FieldTrack),
+    Taps(MultiTap),
+    Shift(NineKeyShift),
+    Caps(AutoCaps),
+    Keys(Box<keys_door::Resolver>),
+    Rush(LineRush),
+}
+
+impl Kept {
+    fn new(kind: jint, i: &mut In) -> Self {
+        match kind {
+            0 => Self::Letters(LettersLayout::new(LayoutSwitch {
+                keyboards: i.texts(),
+                text_keyboard: i.text(),
+                symbol_picker: i.text(),
+            })),
+            1 => Self::Pad(FieldPad::default()),
+            2 => Self::Sticky(StickyNumbers::default()),
+            3 => Self::Track(FieldTrack::default()),
+            4 => Self::Taps(MultiTap::new(i.number())),
+            5 => Self::Shift(NineKeyShift::default()),
+            6 => Self::Caps(AutoCaps::default()),
+            7 => Self::Keys(Box::new(keys_door::Resolver::new(i))),
+            _ => Self::Rush(LineRush::default()),
+        }
+    }
+
+    fn call(&mut self, op: jint, i: &mut In) -> Out {
+        let o = Out::default();
+        match self {
+            Self::Letters(l) if op == 0 => {
+                let outcome = l.switch_to(&i.text(), &i.text(), &i.text(), i.flag());
+                o.target(&outcome.target).maybe(outcome.remember.as_deref())
+            }
+            Self::Letters(l) => {
+                let shows = l.input_method_changed(&i.text(), &i.text());
+                o.text(l.letters()).maybe(shows.as_deref())
+            }
+            Self::Pad(p) if op == 0 => o.text(p.known(&i.text())),
+            Self::Pad(p) => {
+                p.field = i.flag().then_some(NumberPad::Full);
+                p.numbers = i.custom();
+                o.target(&p.shown(i.target(), &i.text()))
+            }
+            Self::Sticky(s) => {
+                let mut kept = false;
+                match op {
+                    0 => kept = s.field_started(i.flag(), i.flag(), i.field(), i.flag(), i.flag()),
+                    1 => s.shown(i.flag(), i.flag()),
+                    2 => s.hidden(),
+                    _ => s.toggle_lock(),
+                }
+                o.number(s.mode() as i32).flag(kept)
+            }
+            Self::Track(t) => o.flag(t.started(i.field(), i.flag(), i.flag())),
+            Self::Taps(t) => {
+                if op == 2 {
+                    t.reset();
+                    return o;
+                }
+                let (key, letters, time) = (i.number() as u16, i.units().unwrap_or_default(), i.number());
+                if op == 1 {
+                    return o.units(t.peek(key, &letters, time).as_ref().map(std::slice::from_ref));
+                }
+                // what was typed stays with Kotlin: a mark here tells a run begun anew, which empties it
+                t.typed = "typed".into();
+                let letter = t.press(key, &letters, time);
+                o.flag(t.typed.is_empty()).units(letter.as_ref().map(std::slice::from_ref))
+            }
+            Self::Shift(s) => {
+                let on = i.flag();
+                let told = match op {
+                    0 => {
+                        s.pressed(on);
+                        false
+                    }
+                    1 => s.auto(on),
+                    2 => s.typed(),
+                    _ => {
+                        s.reset();
+                        false
+                    }
+                };
+                o.number(s.caps() as i32).flag(told)
+            }
+            Self::Caps(c) if op == 0 => {
+                let current = [Caps::None, Caps::Once, Caps::Lock][i.number() as usize];
+                o.number(c.next(current, i.flag()) as i32)
+            }
+            Self::Caps(c) => {
+                c.changed();
+                o
+            }
+            Self::Keys(k) => k.call(op, i),
+            Self::Rush(r) => keys_door::rushed(r, op, i),
+        }
+    }
+}
+
+/// # Safety
+/// [env] the calling thread's, [values] a live String.
+unsafe extern "system" fn ask(env: *mut JNIEnv, _: jclass, op: jint, values: jstring) -> jstring {
+    // SAFETY: as above
+    unsafe {
+        let values = units(env, values);
+        string(env, guarded(env, None, || Some(answer(op, &mut In(&values)).0)).as_deref())
+    }
+}
+
+/// # Safety
+/// As [ask].
+unsafe extern "system" fn make(env: *mut JNIEnv, _: jclass, kind: jint, values: jstring) -> jlong {
+    crate::error::hook_panics();
+    // SAFETY: as above
+    unsafe {
+        let values = units(env, values);
+        guarded(env, 0, || boxed(RefCell::new(Kept::new(kind, &mut In(&values)))))
+    }
+}
+
+/// # Safety
+/// As [ask]; [handle] [make]'s, which Kotlin releases once its object is no more; main thread only.
+unsafe extern "system" fn call(env: *mut JNIEnv, _: jobject, handle: jlong, op: jint, values: jstring) -> jstring {
+    // SAFETY: as above
+    unsafe {
+        let (kept, values) = (&*(handle as usize as *const RefCell<Kept>), units(env, values));
+        string(env, guarded(env, None, || Some(kept.borrow_mut().call(op, &mut In(&values)).0)).as_deref())
+    }
+}
+
+/// # Safety
+/// As [crate::touch_door::register].
+pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
+    let door = [
+        method(b"ask\0", b"(ILjava/lang/String;)Ljava/lang/String;\0", ask as *mut c_void),
+        method(b"make\0", b"(ILjava/lang/String;)J\0", make as *mut c_void),
+        method(b"release\0", b"(J)V\0", release::<RefCell<Kept>> as *mut c_void),
+    ];
+    let kept = [method(b"call\0", b"(JILjava/lang/String;)Ljava/lang/String;\0", call as *mut c_void)];
+    // SAFETY: as above
+    unsafe {
+        bind(env, c"org/fcitx/fcitx5/android/engine/rs/KeyPolicyDoor", &door).is_some()
+            && bind(env, c"org/fcitx/fcitx5/android/engine/rs/KeyPolicyDoor$Kept", &kept).is_some()
+    }
+}

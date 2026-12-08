@@ -167,9 +167,9 @@ object CustomLayouts {
         File(dir, CustomLayoutFiles.fileName(id)).inputStream().use { it.copyTo(out) }
     }
 
-    /** Each restorable layout replaces the phone's of its id, others stay; a new id only below the limit. Record merged. */
+    /** Into [out], what to put in [to]: each restorable layout replaces the phone's of its id, others stay; a new id only below the limit. Record merged. */
     @Throws(IOException::class)
-    fun restore(from: File, to: File, versionName: String?) {
+    fun restore(from: File, to: File, versionName: String?, out: File = to) {
         if (!from.isDirectory) return
         val appVersion = LayoutImport.appVersion(versionName)
         val phone = to.list().orEmpty().mapNotNull(CustomLayoutFiles::idOf).toMutableSet()
@@ -182,7 +182,7 @@ object CustomLayouts {
             }
             val bytes = File(from, name).takeIf { it.length() <= CustomLayoutFiles.MAX_BYTES }?.readBytes()
             if (bytes != null && CustomLayoutFiles.restorable(name, bytes, sources, appVersion)) {
-                save(id, bytes.decodeToString(), to)
+                save(id, bytes.decodeToString(), out)
                 phone += id
             } else {
                 Timber.w("layout %s of the backup not restored", name)
@@ -192,7 +192,7 @@ object CustomLayouts {
         if (converted != null) {
             val mine = File(to, CustomLayoutFiles.CONVERTED)
             val phoneRecord = mine.takeIf { it.isFile && it.length() <= CustomLayoutFiles.MAX_CONVERTED_BYTES }?.readText()
-            putInPlace(mine, CustomLayoutFiles.mergeConverted(phoneRecord, converted.readBytes().let(CustomLayoutFiles::decode)))
+            putInPlace(File(out, mine.name), CustomLayoutFiles.mergeConverted(phoneRecord, converted.readBytes().let(CustomLayoutFiles::decode)))
         }
     }
 

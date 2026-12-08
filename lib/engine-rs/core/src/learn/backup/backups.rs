@@ -18,6 +18,9 @@ pub const EVERY: i32 = 7;
 pub const KEEP: usize = 2;
 pub const DIR: &str = "backups";
 pub const BEFORE_RESTORE: &str = "before-restore.fxlb";
+/// Beside [BEFORE_RESTORE]: the stashes merged since that copy was made, a name a line. What undoing a whole restore
+/// asks before it goes back to the copy: the copy is that restore's alone only where its stash is the one listed.
+pub const BEFORE_RESTORE_STASHES: &str = "before-restore.stashes";
 const AUTO_PREFIX: &str = "auto-";
 
 /// A backup kept (`BackupInfo`).
@@ -265,7 +268,26 @@ impl Backups {
 
     pub fn save_before_restore(&self, bytes: &[u8]) -> io::Result<()> {
         let dir = self.shared.dir.as_ref().ok_or_else(|| io::Error::other("no directory for backups"))?;
+        // first: the old copy's stashes are never the new one's
+        dir.file(BEFORE_RESTORE_STASHES).delete();
         write(&*dir.file(BEFORE_RESTORE), bytes)
+    }
+
+    /// The stashes merged since the pre-restore copy was made.
+    pub fn before_restore_stashes(&self) -> Vec<i64> {
+        let Some(dir) = &self.shared.dir else { return Vec::new() };
+        let f = dir.file(BEFORE_RESTORE_STASHES);
+        if f.exists() { f.read().map(|b| parse_stashes(&b)).unwrap_or_default() } else { Vec::new() }
+    }
+
+    /// None listed where they do not write: the copy is then no restore's alone.
+    pub fn set_before_restore_stashes(&self, stashes: &[i64]) {
+        let Some(dir) = &self.shared.dir else { return };
+        let f = dir.file(BEFORE_RESTORE_STASHES);
+        let lines: String = stashes.iter().map(|s| format!("{s}\n")).collect();
+        if stashes.is_empty() || write(&*f, lines.as_bytes()).is_err() {
+            f.delete();
+        }
     }
 
     pub fn before_restore(&self) -> io::Result<Option<Vec<u8>>> {
@@ -293,6 +315,7 @@ impl Backups {
 
     pub fn drop_before_restore(&self) {
         if let Some(d) = &self.shared.dir {
+            d.file(BEFORE_RESTORE_STASHES).delete();
             d.file(BEFORE_RESTORE).delete();
         }
     }
@@ -313,6 +336,11 @@ impl Backups {
         self.drop_before_restore();
         *locked(&self.shared.last_auto) = None;
     }
+}
+
+/// [BEFORE_RESTORE_STASHES]' bytes; none where a line is not a name.
+pub fn parse_stashes(bytes: &[u8]) -> Vec<i64> {
+    String::from_utf8_lossy(bytes).lines().map(|l| l.parse().ok()).collect::<Option<_>>().unwrap_or_default()
 }
 
 fn write(file: &dyn LogFile, bytes: &[u8]) -> io::Result<()> {

@@ -274,14 +274,14 @@ fn crc(bytes: &[u8]) -> String {
     format!("{:08x}", crc32(bytes))
 }
 
-// every file under [dir] but the log, with its length and CRC
+// every file under [dir] but the log and the list Kotlin never had, with its length and CRC
 fn tree(dir: &Path) -> String {
     let Ok(read) = std::fs::read_dir(dir) else { return String::new() };
     let mut names: Vec<String> = read.map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
     names.sort();
     let shown: Vec<String> = names
         .into_iter()
-        .filter(|n| n != "learn.log")
+        .filter(|n| n != "learn.log" && n != backups::BEFORE_RESTORE_STASHES)
         .map(|n| {
             let f = dir.join(&n);
             if f.is_dir() {

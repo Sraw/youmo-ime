@@ -10,11 +10,14 @@ import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.data.UserDataManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.prefs.HeldStore
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.utils.appContext
 import org.robolectric.shadows.ShadowEnvironment
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.InputStream
+import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -76,5 +79,19 @@ internal fun directBoot(on: Boolean) {
 }
 
 /** AppPrefs outlives each test's application, so not this one's default prefs. */
-internal fun rawPrefs(): SharedPreferences =
-    AppPrefs::class.java.getDeclaredField("sharedPreferences").apply { isAccessible = true }.get(AppPrefs.getInstance()) as SharedPreferences
+internal fun rawPrefs(): SharedPreferences = AppPrefs.getInstance().store()
+
+/** After a restore, whose process ends: until then no setting is written ([HeldStore]), a test's own put back after it neither. */
+internal fun startedAgain() {
+    HeldStore(rawPrefs())
+}
+
+/**
+ * [backup] restored over a host's [home], up to the next start. The rest of the phone is a directory of its own, not deleted:
+ * youmo-backup's thread still deletes there what the restore replaced, and a deleteRecursively meeting it throws.
+ */
+internal fun restoredOver(home: File, backup: InputStream) {
+    val rest = Files.createTempDirectory(appContext.filesDir.toPath(), "restore").toFile()
+    UserDataManager.import(backup, dirsUnder(rest, external = home, config = File(home, "config"))).getOrThrow()
+    startedAgain()
+}

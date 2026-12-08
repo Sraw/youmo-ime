@@ -11,7 +11,7 @@ struct YoumoApp: App {
         #if DEBUG
         // UI tests pick the sentence models the keyboard runs: `-modelLevel LOW|MEDIUM|HIGH`
         if let level = UserDefaults.standard.string(forKey: "modelLevel") {
-            Shared.settings?.set(level, forKey: Shared.modelLevelKey)
+            Shared.setModelLevel(engine: level)
         }
         // and the pinyin keyboard: `-pinyinKeyboard Full|NineKeys`
         if let keyboard = UserDefaults.standard.string(forKey: "pinyinKeyboard") {
@@ -173,7 +173,7 @@ struct HomeView: View {
                         Text("高").tag("HIGH")
                     }
                     .pickerStyle(.segmented)
-                    .onChange(of: level) { _, v in Shared.settings?.set(v, forKey: Shared.modelLevelKey) }
+                    .onChange(of: level) { _, v in Shared.setModelLevel(engine: v) }
                 }
                 Section("启用键盘") {
                     Text("设置 → 通用 → 键盘 → 键盘 → 添加新键盘 → 幽默输入法，再点它打开「允许完全访问」。")

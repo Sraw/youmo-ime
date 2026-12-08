@@ -663,6 +663,13 @@ test("the preview draws the theme's own icons over the app's, by name; one that 
   assert.equal(icons.enter, 'app');
   assert.ok(!('star' in icons));
   assert.equal(M.iconsOf(E, base, d, cache).backspace, icons.backspace, 'read once per file');
+  const asked = [];
+  const counted = { readIcon: (text) => { asked.push(text.length); return E.readIcon(text); } };
+  assert.equal(M.iconsOf(counted, base, d, new WeakMap(), {}, svg.length).backspace.vy, -960);
+  assert.ok(asked.includes(svg.length));
+  asked.length = 0;
+  assert.equal(M.iconsOf(counted, base, d, new WeakMap(), {}, svg.length - 1).backspace, 'app', 'too big for the app');
+  assert.ok(!asked.includes(svg.length), 'and not sent to the engine');
   assert.equal(base.backspace, 'app');
 });
 

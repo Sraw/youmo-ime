@@ -117,6 +117,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
     }
     private var busy = false
 
+    // the main thread's alone, outside the lock: a call that is not a read must not come from another
     private val reports = ArrayDeque<() -> Unit>()
     private var reporting = false
 
@@ -145,14 +146,22 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         if (!Thread.holdsLock(port)) runReports()
     }
 
-    private fun runReports() {
+    // one that throws keeps none behind it waiting: left, it would be answered over the next input start's cursor
+    @Suppress("TooGenericExceptionCaught")
+    private fun runReports(cause: Throwable? = null) {
         if (reporting) return
+        var first = cause
         reporting = true
-        try {
-            while (true) (reports.removeFirstOrNull() ?: break)()
-        } finally {
-            reporting = false
+        while (true) {
+            val report = reports.removeFirstOrNull() ?: break
+            try {
+                report()
+            } catch (e: Throwable) {
+                if (first == null) first = e else if (e !== first) first.addSuppressed(e)
+            }
         }
+        reporting = false
+        if (cause == null && first != null) throw first
     }
 
     // [none]'s answer where the library did not load; [reads]: nothing is told or reported by it
@@ -162,17 +171,23 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         if (handle == NOT_LOADED) return none()
         var told: IntArray? = null
         // one off the main thread waits instead of sharing the session
-        val r = synchronized(port) {
-            check(!busy) { "RustEditing called from inside its own call" }
-            busy = true
-            try {
-                block().also { if (!reads) told = events(handle) }
-            } catch (e: Throwable) {
-                port.endBatches(e)
-                throw e
-            } finally {
-                busy = false
+        val r = try {
+            synchronized(port) {
+                check(!busy) { "RustEditing called from inside its own call" }
+                busy = true
+                try {
+                    block().also { if (!reads) told = events(handle) }
+                } catch (e: Throwable) {
+                    port.endBatches(e)
+                    throw e
+                } finally {
+                    busy = false
+                }
             }
+        } catch (e: Throwable) {
+            // one refused inside another call leaves them to that call
+            if (!reads && !Thread.holdsLock(port)) runReports(cause = e)
+            throw e
         }
         if (!reads) {
             told?.let(::tell)

@@ -26,6 +26,7 @@ import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.main.modified.MySwitchPreference
+import org.fcitx.fcitx5.android.ui.main.settings.openOutputStreamOrThrow
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
@@ -59,7 +60,7 @@ class DeveloperFragment : PaddingPreferenceFragment() {
             lifecycleScope.launch {
                 try {
                     withContext(Dispatchers.IO) {
-                        ctx.contentResolver.openOutputStream(uri)!!.use { o ->
+                        ctx.contentResolver.openOutputStreamOrThrow(uri).use { o ->
                             file.inputStream().use { i -> i.copyTo(o) }
                         }
                     }

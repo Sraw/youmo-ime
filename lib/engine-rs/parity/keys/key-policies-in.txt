@@ -1,0 +1,425 @@
+resolve	zh_CN	0	0
+resolve	zh_CN	0	1
+resolve	zh_CN	1	0
+resolve	zh_CN	1	1
+resolve	zh	0	0
+resolve	zh	0	1
+resolve	zh	1	0
+resolve	zh	1	1
+resolve	en	0	0
+resolve	en	0	1
+resolve	en	1	0
+resolve	en	1	1
+resolve		0	0
+resolve		0	1
+resolve		1	0
+resolve		1	1
+resolve	z	0	0
+resolve	z	0	1
+resolve	z	1	0
+resolve	z	1	1
+resolve	ZH	0	0
+resolve	ZH	0	1
+resolve	ZH	1	0
+resolve	ZH	1	1
+resolve	ja_zh	0	0
+resolve	ja_zh	0	1
+resolve	ja_zh	1	0
+resolve	ja_zh	1	1
+as-is		0	0
+as-is		0	1
+as-is		1	0
+as-is		1	1
+as-is	a	0	0
+as-is	a	0	1
+as-is	a	1	0
+as-is	a	1	1
+as-is	Z	0	0
+as-is	Z	0	1
+as-is	Z	1	0
+as-is	Z	1	1
+as-is	é	0	0
+as-is	é	0	1
+as-is	é	1	0
+as-is	é	1	1
+as-is	中	0	0
+as-is	中	0	1
+as-is	中	1	0
+as-is	中	1	1
+as-is	𠀀	0	0
+as-is	𠀀	0	1
+as-is	𠀀	1	0
+as-is	𠀀	1	1
+as-is	ª	0	0
+as-is	ª	0	1
+as-is	ª	1	0
+as-is	ª	1	1
+as-is	ʰ	0	0
+as-is	ʰ	0	1
+as-is	ʰ	1	0
+as-is	ʰ	1	1
+as-is	1	0	0
+as-is	1	0	1
+as-is	1	1	0
+as-is	1	1	1
+as-is	１	0	0
+as-is	１	0	1
+as-is	１	1	0
+as-is	１	1	1
+as-is	_	0	0
+as-is	_	0	1
+as-is	_	1	0
+as-is	_	1	1
+as-is	@	0	0
+as-is	@	0	1
+as-is	@	1	0
+as-is	@	1	1
+as-is	。	0	0
+as-is	。	0	1
+as-is	。	1	0
+as-is	。	1	1
+as-is	——	0	0
+as-is	——	0	1
+as-is	——	1	0
+as-is	——	1	1
+as-is	.com	0	0
+as-is	.com	0	1
+as-is	.com	1	0
+as-is	.com	1	1
+as-is	 	0	0
+as-is	 	0	1
+as-is	 	1	0
+as-is	 	1	1
+as-is	　	0	0
+as-is	　	0	1
+as-is	　	1	0
+as-is	　	1	1
+as-is	 	0	0
+as-is	 	0	1
+as-is	 	1	0
+as-is	 	1	1
+as-is	 	0	0
+as-is	 	0	1
+as-is	 	1	0
+as-is	 	1	1
+as-is	 	0	0
+as-is	 	0	1
+as-is	 	1	0
+as-is	 	1	1
+as-is	 	0	0
+as-is	 	0	1
+as-is	 	1	0
+as-is	 	1	1
+as-is	 	0	0
+as-is	 	0	1
+as-is	 	1	0
+as-is	 	1	1
+as-is	 	0	0
+as-is	 	0	1
+as-is	 	1	0
+as-is	 	1	1
+as-is	\t	0	0
+as-is	\t	0	1
+as-is	\t	1	0
+as-is	\t	1	1
+as-is	\n	0	0
+as-is	\n	0	1
+as-is	\n	1	0
+as-is	\n	1	1
+as-is		0	0
+as-is		0	1
+as-is		1	0
+as-is		1	1
+as-is		0	0
+as-is		0	1
+as-is		1	0
+as-is		1	1
+as-is	​	0	0
+as-is	​	0	1
+as-is	​	1	0
+as-is	​	1	1
+as-is		0	0
+as-is		0	1
+as-is		1	0
+as-is		1	1
+as-is		0	0
+as-is		0	1
+as-is		1	0
+as-is		1	1
+as-is	́	0	0
+as-is	́	0	1
+as-is	́	1	0
+as-is	́	1	1
+as-is	Ⅷ	0	0
+as-is	Ⅷ	0	1
+as-is	Ⅷ	1	0
+as-is	Ⅷ	1	1
+as-is	😀	0	0
+as-is	😀	0	1
+as-is	😀	1	0
+as-is	😀	1	1
+as-is	👍🏽	0	0
+as-is	👍🏽	0	1
+as-is	👍🏽	1	0
+as-is	👍🏽	1	1
+as-is	󰀀	0	0
+as-is	󰀀	0	1
+as-is	󰀀	1	0
+as-is	󰀀	1	1
+separator	engine-pinyin	engine-pinyin	0
+separator	engine-pinyin	engine-pinyin	1
+separator	engine-pinyin	engine-shuangpin	0
+separator	engine-pinyin	engine-shuangpin	1
+separator	engine-pinyin	keyboard-us	0
+separator	engine-pinyin	keyboard-us	1
+separator	engine-pinyin	engine-wubi	0
+separator	engine-pinyin	engine-wubi	1
+separator	engine-pinyin	engine-erbi	0
+separator	engine-pinyin	engine-erbi	1
+separator	engine-pinyin	engine-stroke	0
+separator	engine-pinyin	engine-stroke	1
+separator	engine-pinyin	engine-t9	0
+separator	engine-pinyin	engine-t9	1
+separator	engine-shuangpin	engine-pinyin	0
+separator	engine-shuangpin	engine-pinyin	1
+separator	engine-shuangpin	engine-shuangpin	0
+separator	engine-shuangpin	engine-shuangpin	1
+separator	engine-shuangpin	keyboard-us	0
+separator	engine-shuangpin	keyboard-us	1
+separator	engine-shuangpin	engine-wubi	0
+separator	engine-shuangpin	engine-wubi	1
+separator	engine-shuangpin	engine-erbi	0
+separator	engine-shuangpin	engine-erbi	1
+separator	engine-shuangpin	engine-stroke	0
+separator	engine-shuangpin	engine-stroke	1
+separator	engine-shuangpin	engine-t9	0
+separator	engine-shuangpin	engine-t9	1
+separator	keyboard-us	engine-pinyin	0
+separator	keyboard-us	engine-pinyin	1
+separator	keyboard-us	engine-shuangpin	0
+separator	keyboard-us	engine-shuangpin	1
+separator	keyboard-us	keyboard-us	0
+separator	keyboard-us	keyboard-us	1
+separator	keyboard-us	engine-wubi	0
+separator	keyboard-us	engine-wubi	1
+separator	keyboard-us	engine-erbi	0
+separator	keyboard-us	engine-erbi	1
+separator	keyboard-us	engine-stroke	0
+separator	keyboard-us	engine-stroke	1
+separator	keyboard-us	engine-t9	0
+separator	keyboard-us	engine-t9	1
+separator	engine-wubi	engine-pinyin	0
+separator	engine-wubi	engine-pinyin	1
+separator	engine-wubi	engine-shuangpin	0
+separator	engine-wubi	engine-shuangpin	1
+separator	engine-wubi	keyboard-us	0
+separator	engine-wubi	keyboard-us	1
+separator	engine-wubi	engine-wubi	0
+separator	engine-wubi	engine-wubi	1
+separator	engine-wubi	engine-erbi	0
+separator	engine-wubi	engine-erbi	1
+separator	engine-wubi	engine-stroke	0
+separator	engine-wubi	engine-stroke	1
+separator	engine-wubi	engine-t9	0
+separator	engine-wubi	engine-t9	1
+separator	engine-erbi	engine-pinyin	0
+separator	engine-erbi	engine-pinyin	1
+separator	engine-erbi	engine-shuangpin	0
+separator	engine-erbi	engine-shuangpin	1
+separator	engine-erbi	keyboard-us	0
+separator	engine-erbi	keyboard-us	1
+separator	engine-erbi	engine-wubi	0
+separator	engine-erbi	engine-wubi	1
+separator	engine-erbi	engine-erbi	0
+separator	engine-erbi	engine-erbi	1
+separator	engine-erbi	engine-stroke	0
+separator	engine-erbi	engine-stroke	1
+separator	engine-erbi	engine-t9	0
+separator	engine-erbi	engine-t9	1
+separator	engine-stroke	engine-pinyin	0
+separator	engine-stroke	engine-pinyin	1
+separator	engine-stroke	engine-shuangpin	0
+separator	engine-stroke	engine-shuangpin	1
+separator	engine-stroke	keyboard-us	0
+separator	engine-stroke	keyboard-us	1
+separator	engine-stroke	engine-wubi	0
+separator	engine-stroke	engine-wubi	1
+separator	engine-stroke	engine-erbi	0
+separator	engine-stroke	engine-erbi	1
+separator	engine-stroke	engine-stroke	0
+separator	engine-stroke	engine-stroke	1
+separator	engine-stroke	engine-t9	0
+separator	engine-stroke	engine-t9	1
+separator	engine-t9	engine-pinyin	0
+separator	engine-t9	engine-pinyin	1
+separator	engine-t9	engine-shuangpin	0
+separator	engine-t9	engine-shuangpin	1
+separator	engine-t9	keyboard-us	0
+separator	engine-t9	keyboard-us	1
+separator	engine-t9	engine-wubi	0
+separator	engine-t9	engine-wubi	1
+separator	engine-t9	engine-erbi	0
+separator	engine-t9	engine-erbi	1
+separator	engine-t9	engine-stroke	0
+separator	engine-t9	engine-stroke	1
+separator	engine-t9	engine-t9	0
+separator	engine-t9	engine-t9	1
+semicolon	engine-pinyin	ZIRANMA
+semicolon	engine-pinyin	MICROSOFT
+semicolon	engine-pinyin	XIAOHE
+semicolon	engine-pinyin	SHOUDAO
+semicolon	engine-pinyin	LUAN17
+semicolon	engine-shuangpin	ZIRANMA
+semicolon	engine-shuangpin	MICROSOFT
+semicolon	engine-shuangpin	XIAOHE
+semicolon	engine-shuangpin	SHOUDAO
+semicolon	engine-shuangpin	LUAN17
+semicolon	keyboard-us	ZIRANMA
+semicolon	keyboard-us	MICROSOFT
+semicolon	keyboard-us	XIAOHE
+semicolon	keyboard-us	SHOUDAO
+semicolon	keyboard-us	LUAN17
+semicolon	engine-wubi	ZIRANMA
+semicolon	engine-wubi	MICROSOFT
+semicolon	engine-wubi	XIAOHE
+semicolon	engine-wubi	SHOUDAO
+semicolon	engine-wubi	LUAN17
+semicolon	engine-erbi	ZIRANMA
+semicolon	engine-erbi	MICROSOFT
+semicolon	engine-erbi	XIAOHE
+semicolon	engine-erbi	SHOUDAO
+semicolon	engine-erbi	LUAN17
+semicolon	engine-stroke	ZIRANMA
+semicolon	engine-stroke	MICROSOFT
+semicolon	engine-stroke	XIAOHE
+semicolon	engine-stroke	SHOUDAO
+semicolon	engine-stroke	LUAN17
+semicolon	engine-t9	ZIRANMA
+semicolon	engine-t9	MICROSOFT
+semicolon	engine-t9	XIAOHE
+semicolon	engine-t9	SHOUDAO
+semicolon	engine-t9	LUAN17
+address	0	0
+address	0	1
+address	1	0
+address	1	1
+spells	0	0	0	0	0
+spells	0	0	0	0	1
+spells	0	0	0	1	0
+spells	0	0	0	1	1
+spells	0	0	1	0	0
+spells	0	0	1	0	1
+spells	0	0	1	1	0
+spells	0	0	1	1	1
+spells	0	1	0	0	0
+spells	0	1	0	0	1
+spells	0	1	0	1	0
+spells	0	1	0	1	1
+spells	0	1	1	0	0
+spells	0	1	1	0	1
+spells	0	1	1	1	0
+spells	0	1	1	1	1
+spells	1	0	0	0	0
+spells	1	0	0	0	1
+spells	1	0	0	1	0
+spells	1	0	0	1	1
+spells	1	0	1	0	0
+spells	1	0	1	0	1
+spells	1	0	1	1	0
+spells	1	0	1	1	1
+spells	1	1	0	0	0
+spells	1	1	0	0	1
+spells	1	1	0	1	0
+spells	1	1	0	1	1
+spells	1	1	1	0	0
+spells	1	1	1	0	1
+spells	1	1	1	1	0
+spells	1	1	1	1	1
+name	Text	a@1
+name	Text	a@2
+name	Text	b@1
+name	Text	a
+name	Text	a@b@1
+name	Text	
+name	Text	@
+name	Number	a@1
+name	Number	a@2
+name	Number	b@1
+name	Number	a
+name	Number	a@b@1
+name	Number	
+name	Number	@
+name	T9	a@1
+name	T9	a@2
+name	T9	b@1
+name	T9	a
+name	T9	a@b@1
+name	T9	
+name	T9	@
+name	Pinyin14	a@1
+name	Pinyin14	a@2
+name	Pinyin14	b@1
+name	Pinyin14	a
+name	Pinyin14	a@b@1
+name	Pinyin14	
+name	Pinyin14	@
+name	Editing	a@1
+name	Editing	a@2
+name	Editing	b@1
+name	Editing	a
+name	Editing	a@b@1
+name	Editing	
+name	Editing	@
+name	Symbol	a@1
+name	Symbol	a@2
+name	Symbol	b@1
+name	Symbol	a
+name	Symbol	a@b@1
+name	Symbol	
+name	Symbol	@
+name	Number|a@1	a@1
+name	Number|a@1	a@2
+name	Number|a@1	b@1
+name	Number|a@1	a
+name	Number|a@1	a@b@1
+name	Number|a@1	
+name	Number|a@1	@
+name	Number|b@0	a@1
+name	Number|b@0	a@2
+name	Number|b@0	b@1
+name	Number|b@0	a
+name	Number|b@0	a@b@1
+name	Number|b@0	
+name	Number|b@0	@
+name	T9|a@1	a@1
+name	T9|a@1	a@2
+name	T9|a@1	b@1
+name	T9|a@1	a
+name	T9|a@1	a@b@1
+name	T9|a@1	
+name	T9|a@1	@
+name	Text|a@b@1	a@1
+name	Text|a@b@1	a@2
+name	Text|a@b@1	b@1
+name	Text|a@b@1	a
+name	Text|a@b@1	a@b@1
+name	Text|a@b@1	
+name	Text|a@b@1	@
+name	Text|a	a@1
+name	Text|a	a@2
+name	Text|a	b@1
+name	Text|a	a
+name	Text|a	a@b@1
+name	Text|a	
+name	Text|a	@
+name	Text|	a@1
+name	Text|	a@2
+name	Text|	b@1
+name	Text|	a
+name	Text|	a@b@1
+name	Text|	
+name	Text|	@
+pad	null
+pad	NUMBER
+pad	PHONE
+pad	DATETIME

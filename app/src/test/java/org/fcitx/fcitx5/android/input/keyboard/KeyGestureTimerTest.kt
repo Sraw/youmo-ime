@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.engine.rs.RustKeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture.Event
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.After
@@ -54,7 +55,7 @@ class KeyGestureTimerTest {
         /** False: its view taken off the window, no scope to look up. */
         var attached = true
         val timer = KeyWakeTimer({ view }, { check(attached); scope }) { gesture.wake(it) }
-        lateinit var gesture: KeyGesture
+        lateinit var gesture: RustKeyGesture
         override fun click() = true
         override fun longClick() = true
 
@@ -69,7 +70,7 @@ class KeyGestureTimerTest {
     }
 
     private val key = HeldKey()
-    private val gesture = KeyGesture(key, key.timer, touchSlop = 8f).also { key.gesture = it }
+    private val gesture = RustKeyGesture(key, key.timer, touchSlop = 8f).also { key.gesture = it }
 
     @After
     fun stopTimers() {

@@ -1,5 +1,5 @@
 // youmo-ui: the theme maker page's controls; the document and its edits are youmo-maker's (node tests them).
-(function () {
+(async function () {
   'use strict';
   /** [was] with [key] of the board [on] ({board, layout}) tapped: alone, or with [more] added to or dropped from the keys picked on it. */
   function pickKey(was, key, more, on) {
@@ -14,7 +14,8 @@
   globalThis.YoumoUi = { pickKey };
   // node loads this file for pickKey alone
   if (typeof document === 'undefined') return;
-  const E = globalThis['youmo-engine'] && globalThis['youmo-engine'].YoumoEngine;
+  // compiled off the page's thread: nothing here is wired until it is in
+  const E = globalThis['youmo-engine'] && await globalThis['youmo-engine'].ready;
   const L = window.YoumoLib;
   const M = window.YoumoMaker;
   const F = window.YoumoForm;
@@ -25,10 +26,10 @@
   const ICONS = json('youmo-engine-icons');
   const BAR_ICONS = json('youmo-bar-icons');
   const iconCache = new WeakMap();
-  const iconsNow = () => M.iconsOf(E, ICONS, history.current, iconCache, assets.images);
+  const iconsNow = () => M.iconsOf(E, ICONS, history.current, iconCache, assets.images, FORMAT.limits.iconBytes);
   // the app's bar icons (hide-keyboard's ▾) under the theme's own
   const BAR_BASE = Object.assign({}, ICONS, BAR_ICONS.toolbarFallback);
-  const barIconsNow = () => M.iconsOf(E, BAR_BASE, history.current, iconCache, assets.images);
+  const barIconsNow = () => M.iconsOf(E, BAR_BASE, history.current, iconCache, assets.images, FORMAT.limits.iconBytes);
   const $ = (id) => document.getElementById(id);
 
   const THEME_LABEL = { material: 'Material', pixel: 'Pixel', nord: 'Nord', 'deep-blue': 'Deep Blue', monokai: 'Monokai', 'amoled-black': 'AMOLED', monet: '系统取色' };
@@ -1227,7 +1228,9 @@
 
   async function start() {
     if (!E) {
-      document.body.textContent = '这个页面没有带绘制引擎：./gradlew :lib:keyboard-scene:youmoEngine，再 node web/theme-maker/tools/assemble.mjs --engine';
+      document.body.textContent = globalThis['youmo-engine']
+        ? '这个浏览器运行不了绘制引擎（WebAssembly）：请换新版的 Chrome、Edge、Firefox 或 Safari 打开，关掉会禁用它的模式（如 iPhone 的锁定模式）'
+        : '这个页面没有带绘制引擎：./gradlew :lib:keyboard-scene:youmoEngine，再 node web/theme-maker/tools/assemble.mjs --engine';
       return;
     }
     wire();

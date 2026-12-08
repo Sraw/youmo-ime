@@ -1,0 +1,5000 @@
+afresh
+switch		Number	Text|a	0
+im	T9|a@1	Number|b@0
+shown	Pinyin14	Text
+switch	Number	Editing	Symbol	1
+switch			Text|a@b@1	1
+im	Pinyin14	Number|b@0
+field	0
+field	0
+shown	Number	Text|a@b@1
+im	Pinyin14	T9
+im	Text	Symbol
+numbers	
+numbers	d|nine|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|
+field	1
+switch	Number	Text	T9	0
+numbers	
+im	T9	Pinyin14
+switch		Symbol	Editing	0
+switch	Number	Editing	T9	0
+shown	Number|b@0	Number
+numbers	
+switch		Number	Number|b@0	1
+numbers	c|other||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|phone
+shown	Text|a@b@1	Symbol
+field	1
+switch			Number	1
+field	0
+shown	Text|a@b@1	Editing
+field	1
+switch		Symbol	Text|a@b@1	0
+switch	Editing		Editing	0
+field	1
+switch		Symbol	Editing	1
+switch	Editing	Text	Pinyin14	0
+numbers	
+numbers	
+switch	Number	Number	Number	0
+shown	Number|b@0	Text|a@b@1
+numbers	
+field	1
+switch	Editing	Number	Pinyin14	0
+switch			Number	1
+switch			Text	1
+switch	Symbol	Symbol	Pinyin14	1
+im	T9	Symbol
+shown	Symbol	Editing
+switch		Number	Number|b@0	0
+im	T9	Symbol
+field	0
+shown	Pinyin14	Number|b@0
+switch			Text|a	1
+switch	Text	Editing	Pinyin14	1
+switch	Symbol	Text	Symbol	0
+switch	Number	Text	Symbol	1
+field	0
+switch	Number	Symbol	Symbol	1
+numbers	
+im	T9	Text|a@b@1
+numbers	
+switch	Editing	Text	Pinyin14	0
+switch			Text	0
+numbers	d|grouped|qwerty|qw,qw|1|0|2|
+field	1
+switch			Number|b@0	1
+switch	Editing	Editing	Text|a@b@1	1
+switch	Number	Text	Text|a@b@1	1
+switch	Editing	Editing	Editing	0
+field	1
+shown	Number|a@1	Text
+shown	Number|b@0	Number|b@0
+field	1
+shown	Editing	Symbol
+shown	T9|a@1	Pinyin14
+im	Pinyin14	T9
+numbers	d|grouped|qwerty|qw,qw|1|0|2|
+im	T9	Number|b@0
+switch	Editing	Number	Number	0
+shown	Number|b@0	Symbol
+switch	Symbol	Symbol	T9	0
+im	Text	Number|b@0
+shown	Editing	Number|a@1
+shown	Number|b@0	T9
+im	T9	Pinyin14
+numbers	a|grouped|k18|q,xc,we,fg,sd,jk,v,rt,l;,m,y,a,z,io,h,bn,u,p|1|1|0|full
+shown	Pinyin14	Editing
+im	Pinyin14	Number|a@1
+field	0
+switch	Text	Text	Symbol	1
+field	1
+shown	Number|b@0	Text
+numbers	
+field	1
+switch		Symbol	Text	0
+switch			Text	0
+switch	Text		T9|a@1	1
+im	T9	Number|a@1
+numbers	
+switch	Number	Symbol	Number|b@0	0
+switch	Symbol	Text	Number|a@1	1
+switch	Editing	Editing	Text	0
+field	1
+switch	Text	Editing	Text	1
+shown	T9	Number|a@1
+numbers	
+im	T9	Text|a@b@1
+numbers	
+im	T9|a@1	Text|a
+im	Text	Pinyin14
+shown	Text	Symbol
+field	0
+numbers	c|grouped|k14|as,l,wq,cv,ui,df,zx,gh,op,m,jk,er,bn,ty|0|1|0|full
+im	T9	Text|a
+im	T9	Number
+numbers	d|symbols||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|full
+im	Pinyin14	Text|a
+im	Text	Number|a@1
+im	Pinyin14	Number|b@0
+switch	Text	Symbol	Symbol	0
+switch	Number		Pinyin14	1
+numbers	c|other||qw,qw|0|0|1|full
+im	Pinyin14	Editing
+im	Text	Editing
+switch	Number	Editing	Text|a@b@1	0
+numbers	
+numbers	c|letters|number|gh,zx,ui,as,df,qw,jk,op,m,l,cv,er,bn,ty|1|1|2|phone
+im	T9	Number|a@1
+numbers	
+im	Text	Number|a@1
+field	0
+im	T9	T9|a@1
+field	1
+field	1
+im	T9	Text|a
+switch	Number		T9|a@1	0
+switch		Text	Editing	0
+switch		Editing	Editing	1
+field	1
+im	T9	T9|a@1
+numbers	c|other|qwerty|qw,qw|1|0|1|full
+im	T9|a@1	Number
+switch		Number	Symbol	1
+switch		Editing	Number	1
+switch	Text	Number	T9|a@1	1
+switch	Text	Number	Text|a	1
+switch			T9	0
+field	1
+im	T9	Number
+switch		Text	Text|a@b@1	0
+switch	Editing		Text|a	1
+switch	Text		Symbol	1
+im	T9|a@1	Number
+switch	Editing	Number	Number|a@1	1
+im	T9	Editing
+switch	Editing	Editing	Text	0
+shown	Number|a@1	T9|a@1
+im	T9|a@1	Pinyin14
+switch		Editing	Number|b@0	1
+im	Text	Text|a@b@1
+im	T9	T9|a@1
+im	Text	Number
+im	T9|a@1	Number|b@0
+switch	Text	Symbol	Text|a	1
+shown	Pinyin14	Editing
+switch	Number	Text	Number|b@0	0
+im	T9	Number
+field	0
+switch	Symbol	Editing	Number|b@0	1
+shown	T9|a@1	Text
+im	T9	Number
+numbers	
+numbers	
+shown	T9|a@1	Text
+switch	Text		Text|a	0
+switch	Editing	Editing	Text|a	1
+numbers	
+switch	Symbol	Editing	Editing	1
+im	Text	Text|a@b@1
+im	T9	Symbol
+numbers	b|symbols|nine|op,as,bn,df,ui,ty,m,cv,jk,gh,l,zx,wq,er|1|1|1|
+field	0
+switch	Number	Text	T9|a@1	1
+switch	Symbol		T9|a@1	1
+im	Text	T9
+im	T9|a@1	Text
+switch			Text|a@b@1	1
+switch			Text|a@b@1	0
+switch	Editing	Editing	Number|a@1	0
+switch	Text	Text	Symbol	1
+im	T9	T9
+switch	Text	Editing	Symbol	0
+shown	Symbol	Symbol
+field	0
+switch	Number	Text	Number	1
+field	0
+numbers	b|symbols|number|qw,qw|1|0|0|
+numbers	
+field	0
+switch			Symbol	0
+numbers	
+switch			Editing	0
+im	Text	Text|a
+numbers	b|number|k14|sd,y,io,we,p,q,fg,m,rt,l;,v,xc,a,z,jk,u,h,bn|0|1|1|full
+field	1
+switch	Symbol		Text|a@b@1	1
+im	T9	Pinyin14
+shown	Number	Number
+numbers	
+im	Pinyin14	Text|a
+switch		Symbol	Number	1
+im	Text	Editing
+numbers	
+im	Pinyin14	Number|b@0
+switch		Text	Number|a@1	1
+switch	Symbol	Editing	Number|b@0	1
+numbers	d|grouped|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|
+shown	Number|b@0	Editing
+shown	Symbol	Editing
+switch	Text		Pinyin14	0
+shown	T9|a@1	Text|a@b@1
+field	0
+shown	Text	Editing
+switch			Number|b@0	0
+field	0
+im	Pinyin14	Number|b@0
+numbers	d|symbols|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|phone
+im	Pinyin14	T9
+im	Text	Number
+shown	Number|a@1	T9|a@1
+switch		Editing	Pinyin14	0
+numbers	d|symbols|k18|q w,jk,bn,ui,zx,df,er,m,as,l,gh,op,ty,cv|1|1|1|
+field	1
+im	T9	Editing
+field	1
+shown	Text|a@b@1	Number|a@1
+switch		Text	Number	0
+im	Pinyin14	T9
+im	T9|a@1	Text
+im	T9	Editing
+im	Pinyin14	Pinyin14
+shown	Text|a	Number
+switch			Symbol	0
+im	T9|a@1	Pinyin14
+switch		Number	Text	0
+switch	Symbol	Editing	Number	1
+im	Text	T9
+im	T9	Number|a@1
+switch			T9|a@1	0
+im	T9	T9
+switch	Symbol		Number|a@1	1
+switch	Symbol		Text	1
+switch		Editing	Symbol	0
+switch		Symbol	Symbol	0
+switch		Text	Number|a@1	1
+switch	Editing	Number	Number|a@1	1
+im	Pinyin14	Number|b@0
+switch	Text	Text	Symbol	0
+numbers	a|grouped|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full
+switch	Symbol	Editing	Symbol	1
+field	1
+switch	Symbol	Number	Text	0
+switch			Pinyin14	1
+im	T9	Editing
+switch	Number	Number	T9	0
+im	T9	Number|b@0
+field	0
+im	T9	Number|b@0
+shown	Text|a	Pinyin14
+shown	T9	T9|a@1
+im	T9|a@1	T9|a@1
+shown	T9	Number
+im	T9|a@1	T9
+im	T9	Pinyin14
+switch	Editing		Pinyin14	1
+field	1
+switch			T9	0
+im	Text	Text
+shown	Number	Number
+numbers	
+field	1
+im	T9	Number|a@1
+switch	Symbol	Text	Editing	1
+field	1
+switch	Number		Editing	1
+switch	Symbol	Number	Text|a	1
+im	T9	Editing
+field	0
+field	0
+shown	Editing	Text|a
+switch	Text	Editing	Text|a@b@1	0
+im	Text	Pinyin14
+im	T9	Text
+shown	T9	Text|a
+field	1
+numbers	
+switch		Editing	Number|a@1	1
+switch	Symbol		Text|a@b@1	1
+im	Text	Editing
+switch	Text	Text	Number	1
+switch	Number	Symbol	Symbol	0
+im	T9	T9
+switch	Text	Text	Number	0
+switch			Pinyin14	0
+im	T9	Editing
+numbers	d|symbols|||1|1|0|full
+field	0
+numbers	
+field	0
+switch	Symbol	Text	Number|a@1	0
+switch	Editing	Number	Number	1
+switch	Editing		Number|a@1	1
+im	T9	T9
+switch	Text		Text	0
+field	1
+switch	Number	Text	Pinyin14	0
+switch		Text	T9|a@1	0
+switch		Number	Text|a	1
+switch	Number	Editing	Editing	1
+field	1
+shown	Symbol	Text
+im	T9|a@1	T9|a@1
+im	T9	Pinyin14
+im	T9|a@1	T9
+im	T9|a@1	Text|a
+switch	Text	Symbol	Symbol	1
+switch	Text	Editing	Number|a@1	0
+numbers	
+shown	Number|a@1	T9|a@1
+numbers	d|nine|nine|l,q w,df,bn,er,gh,as,m,ui,jk,ty,cv,op,zx|0|1|0|full,phone
+field	0
+shown	Text	Number|a@1
+numbers	
+numbers	
+switch	Text		Number|b@0	1
+switch	Text		Text|a@b@1	0
+im	Text	Text
+switch			T9|a@1	1
+field	0
+im	T9|a@1	Number|b@0
+im	T9	Text|a@b@1
+im	Text	Editing
+field	1
+im	T9|a@1	Number|b@0
+im	T9	Symbol
+im	T9	T9|a@1
+switch	Editing	Text	Text|a@b@1	0
+switch			Text	1
+im	Pinyin14	Number|a@1
+im	T9	T9
+im	T9	Symbol
+shown	Number	Pinyin14
+switch	Number	Editing	Text|a@b@1	1
+im	Pinyin14	Symbol
+switch	Editing	Number	T9|a@1	1
+im	T9|a@1	Text
+switch		Symbol	Symbol	1
+field	0
+im	T9	Text|a
+switch		Text	Text|a@b@1	0
+switch	Editing	Number	T9	0
+numbers	b|letters|nine||0|0|1|full,phone
+numbers	a|letters||a,fg,bn,z,xc,y,sd,u,h,q,rt,l;,io,jk,we,p,v,m|1|1|1|full,phone
+im	T9	Number|b@0
+switch	Symbol	Text	Text|a	1
+im	T9	T9|a@1
+switch	Symbol	Editing	T9|a@1	0
+switch		Symbol	Text|a@b@1	1
+shown	Number	Number|a@1
+switch		Text	T9|a@1	1
+switch	Editing		T9	0
+switch	Editing		Number|a@1	0
+shown	Text|a	Number|a@1
+switch	Text		Number|b@0	0
+field	1
+im	T9	Symbol
+im	Text	Pinyin14
+switch	Symbol		Symbol	0
+field	0
+switch	Editing		Text	1
+switch		Editing	Text|a	0
+switch		Editing	Editing	1
+numbers	d|other|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full
+im	T9	Number|a@1
+im	Text	Number|a@1
+numbers	d|letters|nine||0|1|2|full,phone
+im	Pinyin14	Text|a
+shown	Pinyin14	Number
+switch	Number	Editing	Text	1
+switch	Symbol	Symbol	T9	1
+numbers	c|grouped|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|
+switch			Text	1
+field	1
+numbers	
+switch	Number	Editing	Text|a@b@1	1
+numbers	
+switch	Symbol	Text	Text|a@b@1	1
+im	T9	Symbol
+switch			Number|b@0	0
+im	T9|a@1	Number
+im	T9	Number
+im	Pinyin14	Text|a@b@1
+switch	Text	Symbol	Text|a@b@1	0
+numbers	
+im	Pinyin14	Symbol
+numbers	d|grouped|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone
+switch	Number		Pinyin14	1
+switch	Editing		T9|a@1	1
+field	0
+shown	Number|a@1	Text
+shown	Symbol	T9|a@1
+switch		Editing	Symbol	1
+numbers	d|letters||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|
+shown	Editing	T9|a@1
+shown	Editing	Number
+shown	T9|a@1	Text
+shown	Number	Number
+im	T9	Text|a@b@1
+switch		Number	Symbol	1
+im	Text	Text
+im	T9	T9|a@1
+im	Text	Number
+im	Text	Pinyin14
+numbers	d|symbols||bn,df,cv,op,m,l,gh,zx,ui,jk,er,ty,as,qw|1|0|0|full
+switch	Editing	Number	T9|a@1	1
+field	1
+switch		Number	Number	1
+im	T9	Number|a@1
+im	T9|a@1	Text|a
+im	Text	Number|b@0
+im	T9|a@1	T9|a@1
+numbers	a|nine|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full,phone
+numbers	d|nine||qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|1|0|
+switch	Symbol	Text	Text	1
+switch	Editing	Text	Symbol	0
+numbers	b|nine|k18|qw,qw|1|0|1|
+shown	Number	T9
+switch	Text	Number	Text|a@b@1	0
+switch	Text	Symbol	T9|a@1	0
+im	Pinyin14	Text|a@b@1
+im	Pinyin14	T9
+switch	Editing	Number	Number|a@1	0
+switch	Number		Number|a@1	1
+switch		Number	Pinyin14	0
+switch	Number	Editing	T9|a@1	1
+switch	Editing	Text	T9	1
+switch	Symbol		Pinyin14	0
+numbers	d|other||qw,qw|1|1|2|full
+field	0
+switch	Editing	Number	T9|a@1	1
+switch	Text	Number	Number|a@1	1
+field	0
+switch		Editing	Number|a@1	0
+switch	Number		Text|a	1
+switch	Editing	Number	Number|a@1	0
+switch	Editing	Number	Editing	0
+numbers	c|nine|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full
+shown	Text|a@b@1	Text|a@b@1
+shown	Pinyin14	Editing
+switch		Text	Number	0
+field	0
+im	Pinyin14	Number|b@0
+numbers	d|symbols|k18|df,bn,jk,gh,m,cv,as,ty,qw,ui,zx,l,er,op|1|0|2|phone
+im	T9|a@1	Number|b@0
+im	T9|a@1	Symbol
+shown	Number|a@1	Editing
+im	T9	Symbol
+switch	Text	Number	Text	1
+switch			Editing	0
+switch	Number	Text	Text	1
+shown	Pinyin14	T9
+numbers	b|nine|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full
+im	Text	T9
+im	Text	Pinyin14
+numbers	c|symbols|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|
+numbers	d|grouped|nine||1|0|2|full
+field	1
+im	T9	Editing
+field	1
+numbers	a|letters||ty,op,bn,m,qw,jk,gh,df,er,as,l,ui,zx,cv|1|1|0|full,phone
+switch	Text	Editing	Text|a	0
+shown	Text|a	Text|a
+numbers	a|other|k18|qw,qw|1|0|1|
+numbers	
+switch	Text	Symbol	Editing	1
+field	0
+switch	Editing		Number	0
+field	0
+numbers	
+switch		Editing	Text|a@b@1	0
+switch	Editing	Number	Text|a@b@1	0
+switch	Editing	Editing	T9|a@1	0
+im	Text	T9
+switch			Number|a@1	0
+numbers	a|letters|number|qw,qw|1|1|2|
+im	T9|a@1	Editing
+switch	Number	Symbol	Number|b@0	1
+field	1
+switch	Number	Symbol	Text|a@b@1	0
+shown	Number|a@1	Symbol
+shown	Text|a	Symbol
+switch	Text	Text	T9|a@1	1
+im	Text	Number|b@0
+switch		Symbol	Pinyin14	0
+switch		Symbol	Number	0
+im	T9	Text|a
+im	Pinyin14	T9
+switch		Symbol	T9	1
+shown	Text|a@b@1	Number
+switch	Number	Number	T9|a@1	0
+switch	Symbol	Number	T9|a@1	1
+switch			Editing	1
+im	Pinyin14	Text
+switch	Number	Symbol	Number	0
+switch	Editing		Number|a@1	1
+field	0
+im	Pinyin14	T9|a@1
+switch			T9|a@1	1
+switch		Symbol	Number|a@1	1
+shown	Number|a@1	Pinyin14
+im	T9|a@1	Pinyin14
+field	0
+field	1
+shown	Text|a@b@1	Editing
+switch	Editing	Text	Text|a	0
+switch	Text	Number	Pinyin14	0
+field	1
+numbers	
+field	0
+switch	Number	Symbol	Symbol	1
+im	T9	Number
+field	0
+switch		Number	Text|a	0
+im	T9	Number|b@0
+switch	Text		Editing	1
+switch	Editing	Editing	Pinyin14	0
+im	Pinyin14	Text|a
+switch		Symbol	Text|a	0
+im	Text	Text
+switch	Text	Text	Text|a@b@1	1
+switch	Editing	Editing	Text|a@b@1	0
+switch	Text	Symbol	T9	1
+im	Pinyin14	Text
+im	T9|a@1	Text|a
+switch		Text	Pinyin14	0
+switch		Text	Text|a@b@1	0
+im	T9	Number
+shown	T9	Text|a@b@1
+switch	Symbol	Text	Text	0
+switch		Text	Text|a@b@1	0
+switch	Symbol	Symbol	T9	1
+switch		Text	T9	0
+im	T9	Text|a@b@1
+switch		Text	Pinyin14	1
+field	1
+im	T9	T9|a@1
+switch	Text	Number	Text|a@b@1	0
+switch		Text	Editing	1
+shown	T9	Editing
+switch	Editing	Symbol	Text	0
+switch	Number	Editing	Pinyin14	1
+switch	Editing	Symbol	Text|a@b@1	1
+shown	Number|b@0	T9|a@1
+im	T9	Editing
+field	1
+im	Text	T9
+numbers	a|letters|qwerty|cv,as,l,jk,op,wq,gh,bn,df,er,ty,zx,m,ui|1|1|1|full,phone
+switch	Editing	Text	Editing	0
+field	1
+shown	Text	Number
+numbers	
+numbers	d|letters|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full
+shown	T9	T9|a@1
+switch	Symbol		Pinyin14	1
+field	0
+field	0
+im	Pinyin14	T9|a@1
+switch	Number	Text	T9	0
+shown	Pinyin14	Text|a@b@1
+switch			Number|b@0	0
+switch	Editing	Editing	T9	1
+shown	Symbol	Symbol
+field	1
+im	Text	Editing
+field	0
+numbers	a|letters|nine|bn,l,gh,jk,m,zx,df,er,ui,as,qw,ty,cv,op|0|0|1|full,phone
+switch	Number		Number|b@0	1
+numbers	d|letters|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|
+im	Text	T9|a@1
+numbers	d|grouped|k14|df,as,op,cv,m,zx,ty,wq,ui,jk,bn,er,gh,l|1|0|2|
+field	0
+switch	Number	Text	Symbol	0
+field	0
+switch	Editing	Number	Editing	1
+switch		Symbol	T9	0
+numbers	a|letters|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full
+shown	Text|a	Number|b@0
+switch			Symbol	0
+shown	Number|b@0	Number|a@1
+switch	Editing	Text	Number|b@0	0
+numbers	c|nine|number|q,y,bn,io,z,fg,p,rt,xc,u,m,sd,we,a,h,l;,jk,v|1|0|0|full,phone
+switch		Text	Text|a@b@1	1
+im	T9	Editing
+numbers	
+im	T9	Pinyin14
+switch	Editing	Number	Number|a@1	0
+shown	Editing	Text|a@b@1
+switch			Editing	0
+field	0
+field	1
+field	1
+shown	Number|a@1	Number|a@1
+field	1
+switch		Editing	T9	1
+switch	Number	Number	T9|a@1	0
+field	1
+numbers	d|number|k18|jk,q w,gh,zx,df,ui,m,l,bn,cv,as,ty,er,op|0|0|0|full
+switch			Text	1
+im	Text	Text|a
+switch	Editing	Symbol	Pinyin14	0
+field	1
+field	0
+switch	Symbol	Number	T9|a@1	0
+switch	Text	Number	Number|a@1	0
+switch		Editing	Pinyin14	1
+im	T9	Pinyin14
+switch	Symbol		Symbol	0
+switch	Symbol		T9|a@1	1
+switch		Editing	Text|a@b@1	1
+switch	Editing	Editing	T9|a@1	0
+field	0
+numbers	d|other|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|full
+shown	Text|a@b@1	Number|b@0
+switch	Editing	Text	T9|a@1	0
+numbers	
+shown	Number	Number|b@0
+switch			Text	1
+im	T9	Pinyin14
+im	Pinyin14	Text|a
+switch			T9	1
+switch			Pinyin14	1
+shown	Text|a@b@1	T9
+field	0
+field	0
+switch	Text	Text	Symbol	1
+switch	Symbol	Number	Pinyin14	1
+shown	Number|a@1	Number|b@0
+im	Pinyin14	Symbol
+im	Text	Text|a@b@1
+im	T9	Text
+switch	Editing	Text	Text|a	1
+field	0
+shown	Text	Symbol
+field	1
+shown	Text|a@b@1	Pinyin14
+switch	Number	Number	Text	0
+shown	Number|a@1	Text
+field	1
+switch		Text	Pinyin14	0
+numbers	
+im	Pinyin14	Editing
+switch	Number		Number	1
+field	1
+shown	Text|a@b@1	Number|a@1
+field	1
+switch	Symbol		Text|a	0
+switch	Number		T9|a@1	0
+numbers	
+shown	Editing	Text
+im	Text	Text|a@b@1
+shown	Number|a@1	Editing
+shown	T9|a@1	T9|a@1
+shown	Text|a	T9|a@1
+switch	Text	Symbol	Number	0
+field	1
+switch	Editing	Text	Text|a@b@1	0
+im	Text	Number|b@0
+im	Text	T9
+im	Pinyin14	T9|a@1
+switch	Text	Symbol	T9|a@1	0
+numbers	c|letters|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full
+shown	Number|a@1	Symbol
+shown	T9|a@1	Number|a@1
+switch			Number	1
+im	Pinyin14	Number|b@0
+switch	Symbol	Symbol	Pinyin14	1
+im	T9|a@1	Number|b@0
+shown	Text|a@b@1	Text
+numbers	
+switch	Symbol	Text	T9|a@1	0
+switch		Number	Text|a@b@1	1
+switch	Text	Number	Number	0
+field	0
+switch	Number	Editing	Pinyin14	0
+im	T9|a@1	Number|b@0
+field	0
+switch			T9|a@1	1
+im	Pinyin14	T9
+switch			Text|a	1
+numbers	
+switch			Text	0
+switch	Symbol		Text	0
+field	1
+im	Text	Text
+shown	T9	Symbol
+im	T9	Symbol
+numbers	b|symbols|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full
+switch	Text	Text	T9	1
+im	Pinyin14	Number
+shown	T9|a@1	T9
+numbers	d|nine|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full
+switch	Text	Number	Number|a@1	1
+switch	Number		Text|a@b@1	0
+switch			Editing	1
+shown	T9|a@1	Symbol
+shown	T9	Text|a@b@1
+numbers	
+switch	Symbol		Number	0
+shown	Number	Symbol
+im	Pinyin14	Text|a
+field	1
+switch		Number	Number|b@0	1
+field	1
+im	T9|a@1	Text|a@b@1
+im	T9	Pinyin14
+switch			T9|a@1	1
+field	1
+switch	Symbol	Symbol	Number|a@1	0
+switch		Symbol	Text	1
+switch	Symbol	Number	Pinyin14	1
+switch	Text	Symbol	Pinyin14	0
+switch	Symbol	Text	Number	0
+numbers	a|other||qw,qw|1|0|0|full,phone
+field	1
+switch	Editing	Number	Editing	1
+shown	Text|a	Symbol
+field	0
+switch	Number	Symbol	Text|a@b@1	1
+field	0
+shown	Number|b@0	Symbol
+im	Text	Number
+shown	Number|b@0	Text|a
+im	T9	Text
+switch	Text	Number	Number|b@0	0
+field	1
+field	1
+switch	Symbol	Text	Editing	0
+switch	Text	Number	Number|b@0	0
+numbers	a|grouped|k18||0|0|0|full
+shown	T9	Number
+im	T9	T9
+numbers	
+switch	Number	Editing	T9|a@1	0
+switch	Symbol	Number	Number|b@0	1
+switch	Number	Symbol	Pinyin14	0
+switch	Number	Text	Text|a	1
+im	T9	Symbol
+field	1
+switch			Pinyin14	0
+switch			Text	0
+shown	T9	Text|a@b@1
+im	Text	T9|a@1
+switch	Editing	Text	Text|a	0
+shown	Text|a	T9|a@1
+switch		Text	Text	0
+im	Pinyin14	Pinyin14
+switch			Symbol	1
+switch	Number		T9|a@1	0
+shown	Editing	Symbol
+switch		Editing	Number|b@0	0
+switch	Number	Number	Text	1
+shown	Text|a	T9|a@1
+switch			T9	1
+shown	T9	Number
+shown	Text	Editing
+field	0
+switch	Symbol		Pinyin14	0
+switch	Editing	Text	Number	1
+switch		Text	T9|a@1	0
+im	T9|a@1	T9|a@1
+im	T9	T9|a@1
+switch	Text	Symbol	Symbol	1
+im	T9	Text
+shown	T9|a@1	Pinyin14
+numbers	
+im	Pinyin14	Pinyin14
+switch	Number	Number	Pinyin14	0
+im	T9	Text|a
+switch	Symbol		Pinyin14	0
+im	Text	Text|a@b@1
+switch		Symbol	T9|a@1	0
+field	0
+im	T9|a@1	Symbol
+im	T9|a@1	Pinyin14
+im	Text	Number
+shown	T9	Number
+field	0
+im	T9	Text|a@b@1
+switch	Text		Editing	1
+shown	Symbol	Text
+switch		Text	Number|b@0	1
+field	1
+numbers	
+im	Pinyin14	T9|a@1
+switch	Text	Text	Text|a@b@1	0
+switch	Number	Symbol	Number	0
+im	Pinyin14	T9|a@1
+shown	Text|a	Text|a
+im	Pinyin14	Editing
+im	T9	Text
+switch	Text		Symbol	1
+switch	Symbol		Text|a@b@1	1
+field	0
+switch	Number		Text|a@b@1	1
+shown	Number	Number|b@0
+switch		Editing	Text	0
+shown	Text|a@b@1	Pinyin14
+im	T9	Number
+shown	Text|a@b@1	Number
+field	1
+im	Text	Text
+im	T9	Symbol
+switch			Text	1
+im	T9	Number|a@1
+im	T9	T9
+im	T9	Symbol
+field	1
+field	0
+switch	Number	Text	Pinyin14	1
+numbers	
+im	T9|a@1	Editing
+shown	Number|b@0	Symbol
+switch			Text	0
+switch			Number	0
+switch	Number	Text	Text|a	1
+switch	Editing		T9|a@1	1
+switch		Editing	Editing	1
+field	0
+numbers	c|symbols|k14|qw,qw|1|1|1|phone
+switch			Editing	0
+numbers	
+im	T9|a@1	T9|a@1
+shown	Number|a@1	T9|a@1
+shown	T9	Number
+numbers	a|grouped||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full
+im	T9|a@1	Pinyin14
+shown	Text	Text|a
+switch	Editing	Number	Text|a	0
+switch	Editing	Text	Number	1
+im	Text	Editing
+field	0
+switch		Editing	T9	1
+switch		Symbol	Pinyin14	1
+switch	Text	Text	T9	1
+switch	Editing	Number	Text	0
+switch	Text	Editing	Number|a@1	1
+im	T9	Text|a
+switch			Pinyin14	0
+numbers	a|nine|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|
+switch			Number|a@1	1
+im	Pinyin14	Editing
+numbers	a|grouped|qwerty|op,jk,ui,as,cv,er,q w,m,df,l,gh,zx,bn,ty|1|0|1|
+shown	Number|b@0	Number|a@1
+switch	Text		T9	1
+field	0
+shown	Number	T9|a@1
+field	1
+numbers	
+im	T9|a@1	Number
+switch	Symbol	Symbol	Number	1
+shown	Pinyin14	Number|b@0
+numbers	d|grouped|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full
+im	T9	Pinyin14
+im	Pinyin14	Number|b@0
+switch	Number		Pinyin14	1
+im	Text	Editing
+field	0
+switch	Editing	Number	T9	1
+numbers	b|symbols||yuiop,ghjkl,bnm,zxcv,asdf,qwert|0|0|1|full,phone
+im	Text	Number|b@0
+im	T9	Text
+switch			Editing	0
+im	T9	Symbol
+switch		Text	Number|b@0	0
+im	T9|a@1	Text|a@b@1
+switch	Text	Symbol	T9|a@1	0
+im	Pinyin14	Number
+switch	Editing		Text	1
+switch	Text		Number	0
+switch	Text	Symbol	Text|a	1
+numbers	a|letters|nine|qw,qw|1|0|1|full
+shown	Number|a@1	Text|a
+im	Pinyin14	T9|a@1
+switch		Symbol	T9	1
+im	T9	Number|a@1
+im	T9	Pinyin14
+field	1
+field	1
+switch	Text		Editing	0
+switch		Number	Number|b@0	1
+field	1
+field	1
+numbers	b|number||m,l,df,jk,er,qw,ui,op,as,ty,gh,bn,zx,cv|1|0|0|phone
+im	T9	Pinyin14
+shown	Editing	Text|a
+switch	Text	Editing	Number|b@0	0
+switch		Number	Text|a	0
+im	T9|a@1	Text|a@b@1
+im	T9	Number|b@0
+switch			Text	1
+switch	Editing	Number	T9	0
+shown	Number|b@0	Text|a@b@1
+field	0
+switch	Number	Editing	Text|a@b@1	1
+field	1
+switch	Text	Editing	T9	0
+im	T9|a@1	Number
+im	Pinyin14	Symbol
+switch		Symbol	Editing	1
+switch	Symbol	Text	Symbol	1
+switch		Number	Text|a	1
+im	Pinyin14	Text|a@b@1
+shown	Number	Pinyin14
+numbers	d|symbols|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full,phone
+switch	Symbol		Number|b@0	0
+switch	Text	Text	Symbol	0
+switch		Number	Pinyin14	0
+im	T9	Number|b@0
+switch			Number|a@1	1
+numbers	
+switch	Text	Number	Editing	1
+switch		Text	Text|a	1
+im	T9	T9|a@1
+shown	Text|a	Pinyin14
+field	1
+switch	Text	Text	Symbol	1
+im	Text	Pinyin14
+switch	Text	Editing	Number|a@1	0
+im	T9	Text
+switch	Text	Text	Pinyin14	0
+switch		Editing	Number	1
+field	1
+numbers	
+switch	Editing		Text|a@b@1	0
+switch	Symbol	Text	Text	0
+numbers	c|letters|number|ui,q w,as,bn,op,jk,m,gh,cv,l,ty,df,er,zx|1|0|0|
+switch	Number	Text	Text|a@b@1	1
+im	T9	Number|a@1
+field	1
+switch	Symbol	Editing	T9|a@1	1
+shown	Number|a@1	Number|a@1
+shown	Editing	Text|a@b@1
+switch	Symbol	Number	Pinyin14	0
+field	0
+im	T9	Text
+im	Text	Editing
+switch	Text	Number	Text	0
+im	T9	T9
+switch		Number	Text	0
+im	Pinyin14	Text|a@b@1
+field	1
+switch	Symbol	Number	Number|b@0	1
+shown	Number|b@0	Text|a@b@1
+switch	Symbol	Editing	Text|a@b@1	0
+switch			Text|a	0
+im	Text	Pinyin14
+switch	Number	Symbol	Text|a	1
+switch			Number|a@1	0
+numbers	
+switch		Text	Number|b@0	0
+field	1
+switch	Symbol	Editing	Text|a	0
+im	T9|a@1	Editing
+field	0
+numbers	d|grouped|k18|io,y,m,bn,xc,q,u,p,l;,h,v,a,we,sd,fg,jk,rt,z|1|0|2|full
+im	T9	Text|a
+switch		Text	Editing	1
+im	Text	Text
+numbers	
+im	T9|a@1	Number|b@0
+im	T9	Pinyin14
+switch	Editing	Editing	Text|a	0
+shown	Text|a@b@1	Text|a
+switch	Editing	Symbol	T9|a@1	0
+field	0
+shown	T9	T9|a@1
+switch	Text		Number|b@0	1
+shown	Symbol	Number|a@1
+switch	Text	Editing	Text|a@b@1	1
+switch	Symbol	Editing	Number	0
+shown	Pinyin14	Text|a
+switch	Symbol	Editing	Symbol	1
+field	0
+im	T9	Text
+field	1
+switch		Number	T9|a@1	0
+switch	Editing	Editing	Number|b@0	0
+switch	Text	Editing	Text	1
+shown	Text	Symbol
+im	T9|a@1	Symbol
+im	T9	Text|a
+field	1
+im	T9	Number|b@0
+switch	Symbol	Editing	Text|a	1
+im	T9	Number
+shown	Number|b@0	Number
+field	0
+switch			Text|a@b@1	0
+im	T9	Text|a
+switch	Number	Symbol	Number|b@0	1
+switch	Number	Editing	Text|a@b@1	1
+im	T9	Number
+field	0
+switch	Number	Symbol	Number|b@0	1
+im	Pinyin14	Editing
+numbers	a|nine|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full
+switch	Editing		Number|b@0	0
+field	0
+field	0
+im	T9	Number|a@1
+numbers	
+im	Text	Number
+im	T9	Number
+switch	Number	Symbol	Symbol	0
+switch	Text	Text	Text|a	0
+switch	Symbol	Number	Text|a	0
+switch	Text		T9|a@1	1
+switch	Text		Number	0
+shown	Text	Number|a@1
+field	0
+im	Pinyin14	Editing
+switch	Text	Symbol	Number|a@1	1
+switch	Text		Text|a	1
+switch	Symbol		T9	0
+numbers	d|number||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full
+numbers	b|grouped|nine|qw,qw|1|1|1|phone
+switch			Number	0
+numbers	
+switch	Symbol		Text|a@b@1	1
+shown	Text|a@b@1	Text
+switch	Number	Text	T9	1
+im	T9	Text|a@b@1
+switch		Symbol	Editing	1
+im	Pinyin14	T9|a@1
+switch	Text	Symbol	Pinyin14	0
+im	Text	Text
+im	Pinyin14	Text
+shown	Symbol	T9|a@1
+switch	Symbol	Number	Number|a@1	1
+shown	Number|a@1	Number
+im	T9	Pinyin14
+switch		Text	Number|a@1	0
+shown	Text	Text
+switch	Editing		Text	0
+numbers	b|number|nine|qw,qw|1|0|2|full,phone
+switch	Symbol	Number	Number|a@1	1
+im	T9|a@1	Text
+shown	Text	Text
+switch	Text	Number	Text|a@b@1	1
+switch	Text		Number	1
+switch	Symbol		Symbol	0
+im	T9|a@1	Editing
+im	Text	Symbol
+switch		Editing	Number	0
+switch	Text	Number	Symbol	1
+switch	Number	Editing	T9	1
+field	0
+numbers	b|nine|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full
+field	1
+im	Text	Number|a@1
+im	Pinyin14	Number
+switch		Text	Pinyin14	1
+shown	Number|a@1	Text|a@b@1
+shown	Pinyin14	Pinyin14
+field	0
+shown	Number	Text|a@b@1
+field	1
+field	0
+switch		Editing	Symbol	1
+switch	Symbol	Text	Text|a@b@1	1
+im	Text	Symbol
+field	0
+field	0
+shown	Number|b@0	Text|a@b@1
+im	Text	Symbol
+field	1
+switch			Text|a	1
+shown	Pinyin14	Text|a@b@1
+switch	Editing	Text	Pinyin14	1
+field	1
+im	T9	Number
+field	1
+field	0
+shown	Number	Pinyin14
+field	1
+numbers	b|number|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|full
+im	Pinyin14	T9|a@1
+switch	Number	Symbol	Symbol	0
+im	T9	Text|a
+im	Pinyin14	T9
+shown	Number|a@1	Symbol
+numbers	
+field	1
+switch	Number		Number	0
+switch	Symbol	Number	T9	0
+im	T9	Symbol
+switch		Editing	Number|b@0	0
+switch	Text	Editing	Number|a@1	0
+switch	Editing		Text|a@b@1	0
+numbers	a|other|qwerty|qw,qw|1|1|2|full
+switch		Number	Number|b@0	0
+switch	Text		T9|a@1	0
+im	T9	T9|a@1
+shown	T9|a@1	Text|a
+switch	Number	Symbol	Text|a@b@1	1
+numbers	
+switch		Symbol	T9	0
+im	Text	Number|a@1
+im	T9	Pinyin14
+shown	T9	Pinyin14
+shown	Number|b@0	Text|a
+im	T9	Symbol
+im	Text	T9|a@1
+switch	Symbol	Text	Number|b@0	1
+numbers	
+im	T9	Pinyin14
+switch	Editing		Editing	0
+im	T9	Number
+numbers	
+im	T9	Pinyin14
+field	1
+switch	Number	Symbol	Text|a@b@1	0
+im	Pinyin14	T9
+switch	Number		Number	0
+switch	Editing	Text	Number|a@1	1
+numbers	d|symbols|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full
+switch		Number	Symbol	0
+switch	Symbol	Editing	Symbol	1
+switch			Editing	1
+switch	Text	Text	Text|a	0
+switch	Editing		Number|b@0	0
+switch	Text	Number	Number|a@1	1
+switch	Number	Editing	T9	1
+im	Pinyin14	Number|a@1
+switch	Number	Editing	T9	0
+im	T9	Number
+switch		Editing	T9	1
+im	T9	Number|a@1
+switch		Text	Number	1
+switch	Text	Editing	Symbol	1
+im	T9	Text|a@b@1
+field	1
+shown	Text|a@b@1	T9|a@1
+switch	Number	Number	Pinyin14	1
+switch	Symbol	Text	Text|a	1
+im	Text	Number|b@0
+switch	Editing	Number	Text|a@b@1	0
+switch	Symbol	Symbol	Number|b@0	1
+numbers	
+field	1
+shown	T9	Number|a@1
+switch	Text		Text|a	0
+im	T9	T9|a@1
+field	0
+field	1
+numbers	
+numbers	b|symbols|||1|1|2|
+switch		Editing	Text|a	0
+numbers	
+field	0
+numbers	c|other|k14|qw,qw|0|1|0|phone
+switch		Symbol	Text|a	0
+field	1
+numbers	c|nine|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|
+switch	Editing	Number	Text|a	1
+switch	Symbol	Number	Text|a@b@1	1
+switch	Number		Number|a@1	1
+shown	Text|a	Text|a
+im	T9|a@1	Number|b@0
+shown	Symbol	Text|a
+field	0
+switch	Number	Number	Symbol	1
+switch		Text	T9|a@1	0
+switch	Text	Number	T9|a@1	1
+numbers	c|nine|qwerty|m,qw,ty,jk,zx,df,er,cv,l,ui,gh,bn,op,as|1|0|0|
+im	T9	Text
+numbers	b|other|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|phone
+field	0
+shown	Text|a@b@1	Number|a@1
+switch		Number	T9	1
+switch	Text	Number	Text|a@b@1	1
+numbers	c|other|number|qw,qw|1|0|1|full
+switch	Editing	Text	Number|b@0	0
+switch	Symbol		Text	1
+switch	Text	Number	Editing	1
+switch	Number		Text	0
+im	Pinyin14	T9
+im	T9	Symbol
+switch			Text	1
+im	Text	Number|b@0
+shown	Text|a@b@1	Symbol
+im	T9	T9
+im	T9|a@1	Symbol
+im	T9|a@1	T9
+field	1
+shown	Text	Text
+shown	T9	Number
+switch	Text	Number	Number	0
+field	0
+im	Text	Number|a@1
+im	T9	T9
+shown	Number	Symbol
+switch	Text		Editing	0
+switch			T9|a@1	0
+switch		Editing	Pinyin14	0
+switch	Editing	Number	T9	0
+switch	Text	Text	Text	0
+switch	Symbol	Text	Pinyin14	0
+field	1
+switch	Number	Number	Text	1
+switch	Text	Text	Editing	1
+shown	Symbol	Editing
+im	Text	Number|b@0
+switch	Number		Pinyin14	1
+numbers	
+shown	Text|a@b@1	Number|a@1
+numbers	a|nine|k14|op,er,as,bn,l,cv,ty,ui,zx,df,jk,gh,wq,m|0|0|0|full,phone
+field	0
+im	T9	Text
+switch		Editing	Editing	1
+shown	T9	Pinyin14
+numbers	
+numbers	
+shown	Text|a@b@1	Symbol
+im	T9	Number|b@0
+switch		Number	Number|b@0	0
+switch	Editing	Editing	T9	1
+switch		Text	Number	1
+shown	Symbol	Text|a
+im	T9|a@1	Symbol
+field	1
+shown	Number|b@0	Number|b@0
+switch	Editing		Symbol	1
+numbers	
+switch	Text		Symbol	0
+switch		Number	Number|b@0	1
+switch		Editing	Text	0
+im	T9|a@1	T9
+field	0
+switch	Number		Number	0
+numbers	
+switch		Text	Editing	1
+switch	Symbol		Pinyin14	1
+switch	Number	Symbol	T9|a@1	1
+im	T9	Number|a@1
+switch	Symbol	Number	Number|b@0	0
+switch	Number	Editing	Symbol	1
+switch	Text	Symbol	Text|a	1
+shown	Number|a@1	T9|a@1
+im	Text	T9
+shown	Text	T9
+switch			Text	1
+im	Text	Pinyin14
+im	T9	T9
+switch	Number	Editing	Editing	0
+switch	Editing	Number	Number|a@1	1
+im	T9|a@1	Number
+switch			Symbol	0
+im	Pinyin14	Text|a@b@1
+switch	Number		Text	1
+switch			Editing	0
+switch		Number	Symbol	1
+switch	Editing	Symbol	Symbol	1
+im	Pinyin14	Number
+im	T9	T9
+im	T9	Number|b@0
+switch		Symbol	Pinyin14	1
+shown	Pinyin14	T9
+switch	Symbol	Editing	Number|b@0	0
+switch	Text		Text|a	1
+im	T9	Text|a
+switch	Symbol	Text	Text|a@b@1	1
+shown	Symbol	Pinyin14
+im	Pinyin14	T9|a@1
+numbers	
+field	1
+switch			Editing	0
+field	0
+shown	Text|a@b@1	T9|a@1
+im	T9	Text|a
+shown	T9	Editing
+numbers	
+field	0
+switch	Number	Number	Pinyin14	1
+field	0
+switch	Editing	Editing	Text	1
+numbers	c|grouped||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone
+shown	Symbol	Text|a@b@1
+numbers	d|symbols|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full,phone
+numbers	
+im	T9|a@1	Number|b@0
+switch		Symbol	Number	0
+numbers	d|grouped|k14||0|1|2|full
+numbers	d|symbols||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full
+shown	Text	Symbol
+switch	Number	Editing	Text	0
+numbers	
+switch		Editing	Text|a@b@1	0
+switch		Number	Text|a	1
+field	0
+switch			Number|a@1	0
+im	T9	Pinyin14
+field	0
+shown	T9	T9|a@1
+switch	Editing		Text|a	1
+field	0
+numbers	a|grouped|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full
+switch	Editing		T9|a@1	0
+im	T9|a@1	Text|a@b@1
+switch	Symbol	Text	Text|a@b@1	1
+numbers	
+field	0
+shown	Text|a	T9
+im	T9	T9|a@1
+numbers	
+field	1
+shown	T9|a@1	Text|a
+switch	Text		Editing	0
+switch	Symbol		Text|a@b@1	0
+switch	Text	Number	T9	1
+field	0
+switch	Symbol	Symbol	Text	0
+shown	Text	Text|a@b@1
+field	0
+im	Text	T9|a@1
+switch			Pinyin14	1
+im	T9	Number
+shown	Editing	Number|b@0
+field	1
+switch	Text	Text	Number	0
+field	0
+field	0
+shown	Symbol	Editing
+field	0
+im	Text	Editing
+im	Text	Text|a
+numbers	d|grouped|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone
+field	0
+switch		Editing	Pinyin14	1
+im	T9	Text|a@b@1
+numbers	c|grouped|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|phone
+switch	Symbol		T9|a@1	1
+shown	Number|b@0	T9|a@1
+switch	Editing	Text	Text|a@b@1	0
+numbers	
+switch	Number	Number	Number|b@0	1
+switch	Text		T9	0
+im	Text	Text|a
+switch	Number	Symbol	T9	0
+im	T9|a@1	Text
+field	1
+im	T9|a@1	Editing
+switch	Editing		Pinyin14	0
+shown	Symbol	Editing
+switch	Symbol	Number	Text|a@b@1	0
+switch		Editing	Number	1
+im	T9	Number
+switch		Editing	Number|b@0	0
+switch		Editing	Symbol	1
+switch	Editing	Number	Symbol	1
+field	1
+im	Text	Text|a@b@1
+shown	Number|a@1	Number|b@0
+im	T9	Symbol
+switch	Symbol	Editing	Pinyin14	1
+switch	Number	Editing	Number|a@1	0
+switch	Number	Editing	Number|b@0	0
+switch		Number	T9	0
+shown	Number	Number
+switch			Text	0
+switch		Editing	Editing	0
+switch	Text		T9	1
+shown	Number|b@0	Text|a
+switch	Editing	Symbol	Number|a@1	0
+switch		Symbol	Number|b@0	1
+switch			Pinyin14	0
+field	1
+switch		Symbol	Symbol	1
+switch			Text|a	1
+switch		Symbol	Number|b@0	1
+field	1
+switch			T9|a@1	0
+im	T9	Symbol
+switch	Number		Editing	1
+switch	Number	Text	Text|a@b@1	0
+im	T9	Text|a
+shown	Text	Pinyin14
+im	T9	Number|a@1
+switch			Number	0
+im	T9	T9|a@1
+im	Text	T9
+field	1
+switch	Number	Editing	Text|a@b@1	0
+field	1
+shown	Text	Pinyin14
+shown	Editing	Pinyin14
+switch	Number		Number|a@1	1
+switch	Symbol		T9	1
+switch		Text	Number|a@1	0
+shown	Symbol	Number
+switch	Symbol		T9	0
+im	T9|a@1	Pinyin14
+field	1
+switch			Number|a@1	1
+switch			Symbol	0
+switch	Text	Number	Number|b@0	0
+im	T9	Number
+switch	Number	Editing	T9	1
+switch		Editing	Text	0
+switch	Number	Symbol	Text|a	1
+im	T9	T9|a@1
+numbers	a|letters|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|
+numbers	
+numbers	b|nine||qw,qw|0|1|1|phone
+numbers	b|number|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|
+switch	Text	Number	Text|a	1
+im	T9	Number|a@1
+shown	Number|b@0	Number|b@0
+field	1
+shown	Text|a	Number|b@0
+switch	Editing	Symbol	T9	1
+im	Text	Number
+im	Pinyin14	Text
+switch		Text	Number|a@1	1
+numbers	
+switch		Text	Number|a@1	0
+switch	Number	Number	T9	0
+field	1
+im	T9	T9
+switch		Text	T9	1
+switch		Number	Number|a@1	0
+numbers	b|number|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|
+switch	Symbol	Symbol	Text	1
+numbers	
+switch	Editing	Editing	Editing	0
+switch	Text	Editing	Number|a@1	1
+field	1
+switch	Symbol	Text	T9	0
+im	T9	Text|a
+im	T9	Number
+switch		Text	Text|a	0
+im	T9|a@1	Text|a@b@1
+switch	Text		Symbol	1
+field	1
+im	T9	Text|a
+switch			Text|a	1
+shown	Number|a@1	Pinyin14
+switch		Editing	T9	0
+field	1
+field	1
+switch	Symbol	Number	T9	0
+numbers	
+numbers	b|grouped|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|phone
+im	T9	T9
+shown	Pinyin14	Text|a@b@1
+numbers	
+switch			Symbol	0
+switch	Symbol		Number	1
+switch	Editing		Pinyin14	1
+switch			T9|a@1	1
+switch	Text	Symbol	T9|a@1	1
+im	Text	Text|a@b@1
+switch	Number	Symbol	Text|a	0
+shown	Symbol	Editing
+im	Text	Symbol
+switch	Number		Number	1
+switch	Editing	Editing	Pinyin14	0
+im	T9|a@1	Editing
+im	T9|a@1	T9|a@1
+switch	Editing		Number|a@1	0
+switch	Symbol		Text	0
+field	1
+im	T9	Text|a@b@1
+field	0
+numbers	c|grouped|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full
+shown	T9|a@1	Number
+shown	T9|a@1	Pinyin14
+switch	Editing	Symbol	Pinyin14	1
+im	T9	Pinyin14
+field	1
+switch	Text	Editing	Text	0
+field	1
+switch		Number	Text	1
+im	Text	Number
+switch	Symbol	Text	Editing	0
+numbers	
+im	Text	T9|a@1
+im	Pinyin14	Number|b@0
+im	T9	Pinyin14
+im	Pinyin14	Text|a@b@1
+im	Text	Number|b@0
+im	Text	Symbol
+im	Pinyin14	Pinyin14
+im	T9	T9|a@1
+switch		Number	Number|a@1	0
+switch	Number		Text	0
+im	T9	Text|a@b@1
+switch	Number	Text	T9	1
+switch		Editing	T9	1
+im	Text	T9|a@1
+numbers	
+im	Pinyin14	T9|a@1
+numbers	
+im	T9	Pinyin14
+shown	Number	Number
+field	0
+shown	T9	Symbol
+im	T9|a@1	Number|b@0
+field	1
+im	Pinyin14	Number|a@1
+switch	Editing	Editing	T9|a@1	1
+numbers	
+switch	Number		Symbol	1
+switch	Text	Text	Text|a@b@1	1
+numbers	
+switch	Symbol		T9|a@1	0
+im	Text	Number|b@0
+switch		Symbol	T9	1
+shown	T9|a@1	Number|b@0
+im	Pinyin14	Symbol
+shown	Text|a@b@1	Text|a@b@1
+switch			T9|a@1	0
+shown	Symbol	Text|a@b@1
+numbers	
+switch	Symbol	Symbol	Text|a	1
+switch	Number	Number	Symbol	0
+switch	Symbol		T9|a@1	0
+numbers	
+im	T9	Symbol
+field	0
+field	0
+im	T9	Number
+im	T9|a@1	Pinyin14
+shown	Number|b@0	Number
+switch	Number	Symbol	Number|a@1	1
+field	0
+switch		Symbol	T9	0
+switch	Symbol		Number|b@0	1
+shown	Pinyin14	Editing
+im	Text	Pinyin14
+im	T9	Text|a
+im	T9	Number
+switch		Number	Text|a@b@1	0
+switch	Editing	Editing	Text	1
+switch		Editing	T9|a@1	0
+shown	Editing	Editing
+field	1
+field	1
+shown	Editing	Number|b@0
+switch	Text	Symbol	T9|a@1	1
+switch	Editing	Number	Text|a	1
+field	0
+im	T9	Text|a@b@1
+numbers	c|letters|nine|jk,q w,ty,as,bn,er,op,ui,l,zx,df,gh,cv,m|1|0|1|
+im	T9	Number|a@1
+shown	T9|a@1	Text
+switch		Number	Text	1
+field	0
+switch	Number	Number	Symbol	1
+field	0
+im	Text	Editing
+field	0
+im	T9	Pinyin14
+im	Text	Number
+field	1
+im	Text	Number
+im	T9|a@1	Symbol
+im	Text	T9
+shown	Number|a@1	T9|a@1
+field	0
+switch	Text	Number	T9|a@1	1
+numbers	
+shown	Number	Text
+numbers	d|nine|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|
+im	T9	Number|b@0
+im	Text	Text
+switch			Editing	0
+im	T9|a@1	Symbol
+switch	Editing		Number|a@1	0
+switch	Symbol	Symbol	Text|a@b@1	0
+switch	Text	Symbol	Number|b@0	1
+shown	Pinyin14	Text|a@b@1
+switch	Editing	Number	Text|a@b@1	1
+field	0
+shown	Editing	Text|a@b@1
+field	0
+shown	Text	Number|b@0
+switch		Text	Text	0
+numbers	
+im	Text	Number
+shown	Symbol	Symbol
+shown	Text	Text|a
+shown	T9|a@1	Pinyin14
+field	0
+switch	Text	Number	Symbol	1
+im	T9|a@1	Text|a@b@1
+field	1
+switch	Symbol	Editing	Editing	1
+shown	Number|b@0	T9
+switch			Number|a@1	0
+switch	Number	Text	Number|a@1	1
+switch	Number	Editing	Text	1
+field	1
+im	T9|a@1	Symbol
+im	Pinyin14	Text|a
+shown	T9|a@1	Editing
+im	Text	Symbol
+im	T9|a@1	T9
+im	T9|a@1	Number|a@1
+im	T9	Number|a@1
+im	Pinyin14	Pinyin14
+shown	Text	Symbol
+switch	Number	Number	T9	1
+shown	Pinyin14	Number
+switch		Text	Symbol	0
+shown	T9|a@1	Text|a
+im	Text	Number
+numbers	b|number|k18|bnm,zxcv,yuiop,ghjkl,qwert,asdf|1|1|1|
+switch	Number		Number	0
+switch	Symbol	Symbol	Number|b@0	0
+switch			Text|a@b@1	0
+switch	Symbol		Symbol	1
+switch		Number	Editing	0
+switch	Text	Text	Number	0
+shown	T9	Number|a@1
+numbers	
+im	Text	T9
+shown	Text	Number|b@0
+shown	Editing	Editing
+switch			Number|a@1	1
+im	T9|a@1	Pinyin14
+switch		Number	Pinyin14	1
+switch	Text	Symbol	Text|a	1
+shown	T9|a@1	Text
+switch			Text	0
+im	T9|a@1	Symbol
+im	Pinyin14	Number|a@1
+field	1
+switch	Editing		T9	0
+field	0
+numbers	b|nine|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|phone
+switch	Editing	Editing	Text	1
+field	0
+switch	Number	Number	Editing	0
+field	0
+numbers	
+numbers	b|nine|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|2|full,phone
+im	Text	T9|a@1
+shown	T9|a@1	T9
+im	T9	Text|a@b@1
+numbers	d|grouped|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full
+switch	Editing		Number|a@1	0
+switch	Editing	Text	T9|a@1	0
+switch	Text	Number	Symbol	1
+numbers	a|letters|qwerty||1|0|0|full,phone
+shown	Number	Text
+switch		Number	Pinyin14	0
+switch			Symbol	0
+switch	Number		Text|a@b@1	1
+im	T9|a@1	T9|a@1
+numbers	d|nine|||1|0|1|
+switch	Number		T9	1
+im	Text	Pinyin14
+numbers	
+field	0
+im	T9	Symbol
+numbers	
+im	T9|a@1	Pinyin14
+field	1
+switch	Text	Text	T9	1
+numbers	d|symbols|nine|ui,gh,er,op,m,ty,df,zx,cv,bn,as,wq,l,jk|1|1|2|full
+switch	Number		T9	1
+numbers	a|nine|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone
+shown	Symbol	Pinyin14
+numbers	d|letters|||1|0|0|full,phone
+numbers	
+switch	Text		Text|a@b@1	1
+field	1
+switch	Symbol	Text	Number|b@0	1
+switch			Text	1
+numbers	
+switch		Text	Pinyin14	1
+numbers	b|grouped|k14|qw,qw|1|0|0|full
+numbers	b|grouped|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone
+field	0
+switch	Number	Text	Pinyin14	0
+switch	Number		Text|a	0
+switch	Editing	Editing	Symbol	1
+switch	Symbol		Symbol	0
+switch	Editing		Editing	0
+numbers	
+field	1
+switch	Editing	Number	Text|a	1
+im	Pinyin14	T9
+switch		Symbol	Number	1
+switch	Text	Number	Number|b@0	1
+im	Pinyin14	Text
+switch	Number		Text|a@b@1	1
+switch	Editing		Symbol	0
+im	T9|a@1	T9|a@1
+im	T9|a@1	Number|a@1
+im	Pinyin14	T9|a@1
+field	1
+im	Pinyin14	Text
+im	Text	T9|a@1
+switch	Text		Text	1
+im	T9|a@1	Number|a@1
+field	1
+im	Pinyin14	Number
+switch	Editing	Text	T9|a@1	0
+numbers	d|grouped|number|qw,qw|1|0|1|phone
+im	T9	Text|a
+shown	T9|a@1	Editing
+shown	Text|a@b@1	Text
+field	1
+im	T9	Editing
+numbers	
+numbers	
+im	T9	Number
+im	Text	Number|a@1
+shown	Text|a@b@1	Pinyin14
+numbers	c|letters|k18|qw,qw|0|0|2|
+numbers	d|other|nine|asdf,yuiop,qwert,zxcv,bnm,ghjkl|1|1|2|full
+field	1
+switch		Text	T9	0
+switch	Text	Symbol	Pinyin14	0
+field	1
+numbers	c|number|k18||1|1|0|
+field	0
+im	Pinyin14	T9
+switch	Symbol	Number	Symbol	0
+field	0
+switch	Symbol		Text|a@b@1	1
+switch	Symbol	Text	Text|a	1
+field	0
+im	Text	Number|b@0
+numbers	
+switch	Number	Number	T9|a@1	0
+field	0
+field	0
+switch	Text		Number	1
+im	Pinyin14	Text|a
+shown	Number	T9
+switch	Symbol	Symbol	Number|b@0	0
+switch	Text	Number	Number	0
+field	0
+im	Text	Text|a
+field	0
+field	0
+switch	Text		Number	1
+switch		Symbol	T9|a@1	0
+switch	Number		Text	1
+shown	Editing	Editing
+numbers	c|symbols|k14|v,u,rt,m,l;,fg,q,y,jk,sd,bn,io,h,a,xc,p,z,we|1|0|1|phone
+numbers	b|nine||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full,phone
+im	Text	Text|a
+switch	Text		Pinyin14	0
+switch	Symbol	Text	Editing	0
+im	Pinyin14	Text
+switch		Text	T9	0
+shown	Number|b@0	T9
+field	1
+im	T9	Text|a
+switch	Text		T9|a@1	1
+numbers	b|other|nine|qw,qw|0|1|1|
+field	0
+numbers	d|letters|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone
+switch		Editing	Number|b@0	0
+shown	Number	Symbol
+im	Pinyin14	Pinyin14
+im	T9|a@1	Text|a@b@1
+numbers	
+switch	Symbol		Number|b@0	0
+field	1
+numbers	
+switch	Symbol	Number	Number	0
+shown	Text	T9
+im	T9|a@1	Text|a@b@1
+switch	Number	Number	Number|b@0	1
+im	T9	Number
+im	Pinyin14	Editing
+shown	Text	Text
+field	0
+switch		Text	Pinyin14	0
+switch	Number		Text|a@b@1	0
+switch		Editing	Text|a	0
+numbers	a|nine|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone
+shown	Editing	Text|a@b@1
+field	0
+switch	Number	Editing	Pinyin14	0
+im	T9|a@1	Text|a@b@1
+switch	Text	Number	Editing	1
+switch	Text		Pinyin14	1
+im	T9	Pinyin14
+field	0
+numbers	a|symbols||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full,phone
+numbers	
+shown	Text|a@b@1	Text
+numbers	d|number|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|phone
+switch	Number		T9	1
+im	T9	T9|a@1
+field	0
+shown	Number	Text
+numbers	b|nine|k14|qw,qw|1|0|1|phone
+im	T9|a@1	Number|b@0
+field	1
+im	Text	Text|a
+field	0
+switch		Editing	Number	0
+im	T9	T9|a@1
+im	T9|a@1	Number
+field	0
+numbers	
+switch	Symbol		Number	1
+im	Text	Pinyin14
+numbers	d|nine||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone
+switch			T9|a@1	0
+im	T9	Number|b@0
+switch		Number	Text|a@b@1	0
+im	T9	T9|a@1
+switch	Number	Editing	Text	1
+numbers	c|letters||qw,qw|1|0|2|phone
+switch	Number		Symbol	0
+im	Pinyin14	T9
+switch	Symbol	Number	Pinyin14	0
+shown	Text|a@b@1	T9
+switch		Text	T9	1
+switch	Symbol	Editing	Text	1
+im	Pinyin14	Text|a
+switch	Editing	Editing	Text	1
+field	1
+switch	Number	Number	Text|a@b@1	0
+field	0
+switch			T9	0
+switch		Editing	Editing	0
+im	Text	Number
+numbers	b|letters|k14|qw,qw|1|1|2|full
+shown	Editing	Symbol
+im	T9	T9
+field	0
+switch	Symbol	Text	Editing	0
+im	Pinyin14	Text|a@b@1
+im	T9	Text|a
+im	T9	Pinyin14
+im	T9|a@1	Text
+field	0
+im	Text	Number
+numbers	
+numbers	
+numbers	a|grouped|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full
+numbers	d|letters|k14|qw,qw|1|1|2|full
+field	1
+shown	Symbol	Text
+im	Pinyin14	Text|a@b@1
+shown	Symbol	Text
+field	1
+shown	Text|a@b@1	Symbol
+switch	Editing		Text	1
+shown	Pinyin14	Text|a
+switch		Text	T9|a@1	0
+field	1
+numbers	
+numbers	d|grouped||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|
+field	1
+switch	Symbol	Editing	T9	1
+im	T9	Number
+numbers	c|other||qw,qw|1|0|0|phone
+im	Text	Editing
+switch	Symbol		Number|a@1	0
+im	T9	Text|a@b@1
+field	1
+shown	T9|a@1	Number|a@1
+im	T9	Text|a
+switch		Number	T9	0
+numbers	
+field	0
+im	T9	Symbol
+switch	Text	Text	Number|b@0	0
+switch		Number	T9|a@1	0
+shown	Text|a	Number|a@1
+shown	Number	Text|a@b@1
+im	Pinyin14	Number|b@0
+switch	Symbol	Text	Number|b@0	1
+switch			Pinyin14	0
+shown	Text|a	Number
+field	1
+switch			Number	0
+numbers	
+switch	Editing		T9|a@1	0
+field	0
+im	T9|a@1	Text
+im	T9|a@1	Number
+switch	Editing	Symbol	Pinyin14	1
+im	T9|a@1	Number|b@0
+numbers	c|nine|k14|qw,qw|0|0|0|full,phone
+field	0
+im	Pinyin14	Text
+field	1
+switch	Editing	Number	Text	1
+im	Text	Text
+switch	Number	Editing	Text|a@b@1	1
+im	Pinyin14	Text|a
+switch	Number		Text|a	0
+shown	Text|a@b@1	Number|a@1
+switch	Editing	Text	T9	0
+switch	Number	Symbol	Number|a@1	0
+im	T9|a@1	Number|a@1
+switch		Editing	Symbol	0
+switch		Editing	Number	0
+numbers	
+field	1
+switch	Editing	Text	Text	0
+field	0
+im	T9	Symbol
+switch	Symbol	Number	Text|a@b@1	1
+switch	Text		Text	1
+switch	Symbol	Symbol	Number|a@1	1
+im	T9|a@1	Pinyin14
+im	T9	T9
+field	1
+im	T9	Text|a
+im	T9	Text|a
+switch	Editing	Number	Number|a@1	1
+switch	Editing	Editing	Editing	1
+shown	Symbol	Text|a@b@1
+numbers	d|grouped|k14|yuiop,asdf,bnm,zxcv,qwert,ghjkl|1|0|2|
+switch		Number	T9|a@1	1
+switch	Number	Symbol	Text|a	0
+shown	Number|b@0	Editing
+field	1
+switch	Symbol	Symbol	Number|b@0	0
+switch		Text	Symbol	0
+switch		Text	Number|a@1	0
+shown	Number|b@0	Number
+switch	Editing	Number	T9	1
+switch	Number	Text	Pinyin14	0
+im	T9	Number
+shown	Text|a	Number|b@0
+numbers	a|grouped|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone
+switch	Symbol	Symbol	Text|a	1
+im	T9	Number|b@0
+switch	Symbol	Editing	Text|a@b@1	1
+shown	T9|a@1	T9|a@1
+shown	Editing	Number|a@1
+shown	Number|b@0	Text|a
+field	1
+switch	Symbol	Symbol	T9|a@1	1
+im	Pinyin14	Text|a@b@1
+shown	Number|b@0	Number|b@0
+im	Text	Editing
+switch	Editing	Number	Text	1
+im	T9	Editing
+switch		Number	Editing	1
+switch		Symbol	Editing	1
+switch	Text	Number	T9	1
+switch	Symbol	Number	Text	1
+switch	Text	Symbol	Text|a@b@1	1
+numbers	
+switch			Text|a	1
+switch	Editing		Pinyin14	0
+switch		Text	Text|a@b@1	0
+numbers	b|letters|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full
+field	1
+shown	Number|b@0	Symbol
+im	T9|a@1	Number
+field	1
+switch		Editing	T9|a@1	0
+field	1
+im	T9	Number|b@0
+im	Pinyin14	Number|a@1
+switch		Symbol	T9|a@1	0
+shown	Symbol	Text|a
+numbers	d|grouped|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|phone
+im	Text	T9|a@1
+switch			Number|a@1	1
+numbers	
+switch		Text	T9|a@1	1
+numbers	d|letters|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|full
+switch		Text	Text|a@b@1	1
+im	Pinyin14	T9|a@1
+field	1
+field	1
+im	T9|a@1	Number
+im	T9	Symbol
+field	0
+numbers	
+switch	Text		Number	0
+im	Text	Pinyin14
+im	Text	Number|b@0
+im	T9	Symbol
+im	T9	Text|a@b@1
+shown	Number|b@0	T9
+switch	Editing	Number	Number|b@0	1
+switch	Number	Text	Text	1
+im	Pinyin14	Number|a@1
+im	T9|a@1	Number|b@0
+im	Text	Symbol
+field	0
+im	T9	Text|a@b@1
+im	Pinyin14	T9|a@1
+field	1
+im	Text	Number
+im	Text	Number|a@1
+switch	Symbol		Number|b@0	1
+im	T9	Number|b@0
+field	1
+im	Pinyin14	Symbol
+im	T9|a@1	Editing
+shown	Symbol	Text
+im	Pinyin14	Number|a@1
+shown	T9	Text|a@b@1
+switch	Number	Number	Number|b@0	0
+switch	Number	Text	Text|a	1
+im	T9	Text|a
+im	T9	Text|a@b@1
+field	1
+switch	Text		Pinyin14	1
+shown	Text|a@b@1	Symbol
+switch	Symbol	Text	Editing	0
+field	0
+shown	T9|a@1	Text|a@b@1
+shown	Number|a@1	Number
+im	Pinyin14	Number
+switch			T9|a@1	1
+field	0
+switch	Symbol	Number	Text|a	1
+numbers	
+switch	Number	Text	Number|b@0	0
+im	Pinyin14	Editing
+im	Text	T9|a@1
+switch		Text	Text|a	0
+switch	Text	Text	Number	0
+numbers	
+switch	Number	Symbol	Pinyin14	1
+numbers	
+im	Pinyin14	Text|a@b@1
+im	T9|a@1	Text
+field	1
+shown	Number|a@1	Text
+im	T9	T9
+switch		Number	Number|b@0	0
+switch		Text	Editing	1
+im	Pinyin14	Editing
+im	T9	Pinyin14
+field	0
+im	T9|a@1	T9|a@1
+im	T9|a@1	Editing
+switch		Editing	Number|b@0	1
+switch	Editing		Editing	1
+im	Text	Text
+numbers	d|grouped|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|1|0|full
+switch		Text	T9	1
+switch		Text	T9	0
+field	1
+numbers	b|letters|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full
+field	0
+im	Pinyin14	Number
+numbers	
+shown	Number|a@1	Editing
+shown	Number	Number|b@0
+switch	Editing		T9	0
+shown	Number|a@1	Editing
+numbers	
+shown	Number|b@0	Editing
+switch	Symbol	Text	Text|a	1
+switch		Number	T9	0
+shown	Number|b@0	Number|a@1
+switch	Symbol	Number	Number|a@1	1
+switch	Symbol		Symbol	0
+switch	Editing		Pinyin14	0
+switch	Number	Text	Symbol	0
+im	T9	Text|a@b@1
+im	Pinyin14	Number
+switch	Editing	Symbol	Text|a	1
+switch			Pinyin14	0
+field	1
+switch			Text|a	0
+shown	Editing	Editing
+field	0
+switch	Editing	Editing	Pinyin14	0
+im	T9	T9
+field	1
+shown	Text|a@b@1	Editing
+shown	T9|a@1	Editing
+switch			Number	0
+switch			Editing	1
+switch			Number|b@0	0
+field	0
+switch	Symbol	Text	Symbol	1
+switch		Number	Symbol	1
+field	0
+switch			Number|a@1	1
+numbers	b|grouped|k14|zx,df,ui,cv,ty,er,jk,l,as,gh,op,bn,m,wq|1|1|0|
+numbers	
+switch	Text		T9	0
+im	T9	Text|a
+im	Text	Pinyin14
+shown	Number	Pinyin14
+im	T9|a@1	Pinyin14
+switch	Editing	Number	Number|a@1	1
+switch			Text|a@b@1	0
+switch			T9|a@1	0
+im	Pinyin14	Number|b@0
+im	T9	Number
+field	1
+switch			Pinyin14	1
+numbers	
+numbers	c|number|number|io,l;,jk,we,xc,z,p,q,m,y,bn,u,rt,a,sd,fg,h,v|1|0|0|full
+im	T9	Editing
+switch	Symbol	Editing	Number	0
+shown	Symbol	Number|b@0
+numbers	c|grouped|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|full,phone
+field	0
+shown	T9|a@1	T9|a@1
+numbers	
+shown	Number|b@0	Text|a
+switch		Text	Pinyin14	1
+im	T9|a@1	Number
+switch		Text	T9|a@1	1
+switch		Number	Number|a@1	0
+im	T9	Editing
+switch	Number	Text	Number|b@0	0
+switch	Text	Number	Number	0
+shown	T9|a@1	Number|a@1
+im	Pinyin14	Editing
+im	T9	Number
+im	T9	T9
+numbers	c|nine|k14|qw,qw|1|1|1|
+field	0
+field	1
+switch	Number	Symbol	T9|a@1	1
+switch	Text	Symbol	Editing	1
+switch	Text		Editing	0
+im	Text	Number
+shown	Number|a@1	Text|a@b@1
+switch	Symbol	Symbol	Editing	1
+switch	Editing	Symbol	Pinyin14	0
+im	T9	Editing
+numbers	c|letters|qwerty||0|1|0|full
+field	1
+switch		Number	Symbol	0
+numbers	
+switch	Number		Editing	0
+im	Text	Text|a
+switch			Number|b@0	0
+field	0
+switch	Symbol	Text	Editing	0
+shown	Pinyin14	Symbol
+field	1
+im	Pinyin14	T9
+im	T9	T9
+switch	Editing		Text|a	1
+switch	Editing		Text	0
+im	Text	Number|b@0
+im	Pinyin14	Text|a@b@1
+im	T9	Symbol
+switch	Editing	Text	Text|a	0
+switch		Text	T9|a@1	1
+im	T9	Text
+numbers	
+switch	Number	Text	Symbol	1
+im	T9|a@1	T9
+im	T9|a@1	T9|a@1
+numbers	
+im	T9|a@1	Number|a@1
+shown	Number|a@1	T9|a@1
+numbers	
+shown	Number|a@1	Text|a@b@1
+im	T9	Text|a
+field	1
+switch	Symbol		Pinyin14	0
+switch	Symbol		Number|b@0	0
+switch		Symbol	Number|a@1	0
+im	Pinyin14	Text|a@b@1
+switch	Editing		Text|a@b@1	0
+switch	Symbol	Editing	T9	1
+im	T9|a@1	Number|a@1
+switch	Text	Number	Text|a	0
+shown	Text	Number
+shown	Text|a@b@1	Text
+im	Text	Symbol
+switch	Symbol	Number	Number	0
+shown	Symbol	Number
+im	T9|a@1	Pinyin14
+im	T9|a@1	Text|a
+switch	Symbol		Symbol	0
+switch	Editing		T9	1
+shown	Number	Number|a@1
+numbers	b|grouped|k14||1|0|1|full
+switch		Symbol	Text|a@b@1	0
+switch			Text|a@b@1	1
+switch			Text|a@b@1	1
+im	Pinyin14	T9
+numbers	b|letters|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|phone
+switch			T9	0
+im	T9|a@1	Symbol
+im	T9	T9|a@1
+shown	T9|a@1	Text
+switch	Symbol	Symbol	Editing	1
+im	T9	Number|a@1
+field	1
+im	T9|a@1	Number|b@0
+numbers	b|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|0|full
+field	0
+shown	Text|a	Pinyin14
+switch	Editing	Number	Number|b@0	0
+switch	Number	Number	Text	1
+im	Pinyin14	Text
+shown	Text|a	T9|a@1
+im	Text	Text
+shown	Number|b@0	Pinyin14
+switch	Text		Number	1
+shown	Symbol	Number|a@1
+switch	Editing	Number	Number	1
+field	1
+im	Text	T9|a@1
+switch	Text		Number|b@0	1
+switch		Symbol	Number|a@1	0
+switch			Number|a@1	0
+shown	Text|a@b@1	Symbol
+numbers	d|grouped|k18|qw,qw|1|0|2|full,phone
+numbers	b|symbols|k14|rt,q,m,z,y,h,a,l;,xc,u,io,bn,sd,jk,we,v,fg,p|1|0|0|
+switch	Number		Number|b@0	0
+switch	Editing	Editing	Number|a@1	0
+field	0
+im	T9	Editing
+field	1
+switch	Editing	Text	Editing	0
+numbers	
+shown	Text|a	T9|a@1
+switch	Symbol	Text	Number|a@1	0
+field	1
+im	T9	Text
+shown	Text|a	Number
+switch		Number	Editing	0
+numbers	c|other|k18|qw,qw|1|1|0|phone
+im	Text	Editing
+switch		Symbol	Editing	1
+im	Pinyin14	Text
+numbers	
+shown	Number	Number|a@1
+im	Pinyin14	Symbol
+shown	Text	T9|a@1
+shown	Number	Text
+im	Pinyin14	Editing
+switch		Text	Text	0
+switch	Text		T9	0
+im	Pinyin14	T9
+im	Text	T9|a@1
+switch	Number		Text|a@b@1	0
+switch		Editing	Number	0
+im	T9|a@1	Editing
+switch		Text	T9|a@1	0
+im	Text	Number
+shown	Number	T9|a@1
+switch			Number|a@1	1
+switch	Editing		Number|b@0	0
+switch		Text	Number	1
+shown	Number|a@1	Text|a@b@1
+switch	Number		T9	0
+shown	Text|a	Number
+switch	Symbol	Number	Text|a@b@1	1
+im	Text	T9|a@1
+im	Pinyin14	Text|a@b@1
+numbers	
+shown	Number|b@0	Text|a
+im	T9	Text|a
+numbers	
+numbers	
+numbers	d|other|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|phone
+numbers	
+im	T9	Number|a@1
+im	T9	T9|a@1
+switch	Number	Editing	Text|a	1
+im	T9|a@1	Text|a
+switch		Text	Editing	1
+field	1
+im	T9|a@1	Number|a@1
+shown	Text	Symbol
+field	1
+switch	Number	Editing	T9|a@1	1
+switch	Symbol	Text	Number|b@0	1
+shown	Number	Number
+shown	Text	T9|a@1
+im	T9	Text
+switch			T9|a@1	1
+switch	Editing	Text	Pinyin14	0
+field	1
+switch	Text		Number|b@0	0
+im	T9	Number|a@1
+switch			Editing	1
+numbers	
+switch	Symbol	Symbol	Number|a@1	1
+switch	Number		T9|a@1	0
+switch	Number	Symbol	Number	0
+numbers	a|symbols|k14|qw,qw|1|0|0|
+switch		Number	Text	0
+im	Pinyin14	Pinyin14
+im	T9	Symbol
+im	T9	Text
+im	T9	Symbol
+im	Pinyin14	Pinyin14
+im	Pinyin14	T9|a@1
+im	T9	Number|b@0
+field	1
+field	1
+shown	Number|b@0	Number|a@1
+im	T9	Number|b@0
+shown	T9	Text|a@b@1
+numbers	a|number|qwerty|io,a,l;,bn,y,xc,jk,z,we,fg,p,u,v,rt,m,h,q,sd|1|1|1|full,phone
+im	T9	Symbol
+field	1
+switch	Number	Editing	Number	0
+switch		Editing	T9|a@1	1
+numbers	b|nine|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full
+numbers	
+im	T9|a@1	Text|a@b@1
+im	Pinyin14	Number|b@0
+switch	Symbol	Symbol	T9	1
+shown	Text|a@b@1	Text|a@b@1
+switch	Symbol	Text	Number|b@0	1
+switch	Symbol		Symbol	1
+numbers	
+switch	Number	Symbol	Number	1
+switch	Symbol	Text	Editing	1
+shown	T9|a@1	Text|a@b@1
+switch	Symbol	Symbol	Text	1
+numbers	
+numbers	b|grouped|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full
+switch		Text	Symbol	1
+im	Pinyin14	Number
+im	T9	Text|a
+field	0
+shown	T9|a@1	Number|b@0
+field	1
+shown	T9	Editing
+im	T9	Text
+field	1
+im	Pinyin14	Symbol
+switch	Symbol	Symbol	Text|a@b@1	1
+switch	Number	Number	Text|a	0
+field	0
+switch	Editing		Editing	1
+switch	Symbol		Text|a@b@1	0
+im	Pinyin14	Text|a
+shown	Text|a	Text
+switch	Number		Text	0
+shown	Editing	Number
+im	Pinyin14	T9|a@1
+shown	Number|a@1	Number|b@0
+switch	Number	Editing	Text|a	0
+field	1
+im	T9	Text
+switch	Symbol	Number	Text	1
+im	T9	Symbol
+field	1
+switch	Symbol	Symbol	T9	0
+numbers	
+numbers	
+field	1
+numbers	
+field	1
+im	Text	Number|a@1
+im	Pinyin14	Text
+im	Pinyin14	Pinyin14
+im	T9	T9|a@1
+im	T9	Number|a@1
+switch	Text	Symbol	Number|a@1	1
+numbers	d|grouped|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full
+switch			Number|a@1	0
+switch		Editing	Number|a@1	1
+switch	Number	Number	Pinyin14	1
+field	0
+switch			Text|a@b@1	0
+numbers	
+field	1
+im	Pinyin14	Pinyin14
+im	Pinyin14	Symbol
+field	1
+numbers	
+im	T9	Editing
+switch		Text	Text|a@b@1	0
+numbers	
+switch	Number	Editing	Symbol	0
+switch	Number		Symbol	0
+switch	Text		T9	0
+switch		Symbol	Text|a@b@1	0
+switch		Symbol	Editing	1
+im	Text	Number|b@0
+switch	Number	Text	Number|b@0	0
+switch	Text	Number	Editing	0
+switch		Text	Text|a@b@1	1
+field	0
+switch	Editing	Text	T9	1
+im	T9	Editing
+shown	Number	Text|a@b@1
+switch			Text	0
+switch	Editing	Number	Pinyin14	1
+switch			Text	0
+switch		Editing	Number|b@0	1
+im	T9|a@1	Text
+switch	Number	Symbol	Number|a@1	1
+im	T9	Symbol
+field	1
+im	T9|a@1	Text
+numbers	b|grouped||qw,qw|0|1|0|
+field	0
+im	T9	T9|a@1
+shown	Symbol	Text|a
+im	Text	Text|a@b@1
+switch	Text		Text|a	1
+shown	Symbol	T9|a@1
+switch	Symbol		Pinyin14	1
+im	Pinyin14	Number|b@0
+numbers	c|grouped|k18|as,cv,l,zx,ui,bn,df,qw,m,ty,gh,jk,er,op|1|1|0|full
+shown	T9|a@1	Number|a@1
+switch			Text	1
+numbers	
+numbers	d|nine|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|full
+numbers	
+switch			Text	1
+switch	Number	Symbol	Number|a@1	0
+field	0
+switch	Text	Symbol	Number|a@1	0
+im	T9	Text
+im	T9	Text|a@b@1
+shown	T9|a@1	Symbol
+shown	Text	Text|a
+switch	Editing	Text	Number|a@1	0
+im	T9	Text|a
+im	T9|a@1	Text|a
+switch			Number|a@1	1
+switch		Number	Text	0
+switch	Editing	Number	T9|a@1	1
+switch	Editing	Text	T9|a@1	0
+im	T9	Text|a
+switch		Text	Number|b@0	0
+shown	Symbol	Editing
+im	T9	Number|b@0
+switch		Text	Text	0
+field	0
+numbers	
+im	T9	Text|a@b@1
+shown	Symbol	Text
+switch		Symbol	Text	0
+field	1
+shown	Text|a	T9|a@1
+numbers	
+numbers	d|grouped|number|qw,qw|0|1|1|full
+switch		Editing	Number|b@0	1
+switch			Pinyin14	0
+im	T9|a@1	Pinyin14
+im	Text	Text
+im	T9	T9
+switch		Text	Number	0
+shown	T9|a@1	Number|a@1
+switch	Number	Text	T9	0
+switch		Text	Text|a	0
+switch		Number	Editing	0
+numbers	
+switch	Number		T9	1
+im	T9|a@1	Number
+switch	Editing	Number	Number|a@1	1
+switch		Text	Text|a@b@1	1
+im	Text	Number|b@0
+switch	Editing		T9	0
+switch	Editing	Text	Number|b@0	1
+switch	Number	Text	Pinyin14	0
+im	Text	Number|a@1
+im	T9	Editing
+field	0
+switch			T9	0
+shown	Symbol	T9
+switch	Symbol	Number	Text|a	1
+im	T9	T9|a@1
+switch	Editing	Text	Text|a	0
+field	1
+im	T9	Pinyin14
+field	1
+switch			Number	0
+shown	Number|a@1	Editing
+switch	Number		T9|a@1	1
+switch	Editing		Number	0
+im	T9|a@1	T9
+im	Pinyin14	T9
+switch	Symbol	Number	Number|a@1	0
+shown	Text|a@b@1	Editing
+im	T9|a@1	Number|a@1
+switch		Text	Number|b@0	1
+im	T9|a@1	T9
+im	T9|a@1	Text|a
+im	T9|a@1	T9|a@1
+im	T9	Text|a@b@1
+switch	Editing	Number	Editing	1
+numbers	
+im	Text	Text|a
+switch		Editing	Number|a@1	0
+im	Pinyin14	Number|a@1
+switch		Editing	Number|a@1	0
+switch	Symbol	Symbol	Pinyin14	1
+im	T9	Pinyin14
+field	1
+im	T9	T9|a@1
+switch	Number	Number	Text|a@b@1	1
+field	1
+switch	Symbol	Number	Editing	0
+switch	Text		Number|a@1	1
+switch		Number	Text|a@b@1	1
+switch		Symbol	Number	1
+switch		Symbol	Editing	0
+im	Text	Number|a@1
+switch	Symbol		T9|a@1	0
+im	T9	Editing
+im	Text	Pinyin14
+switch	Symbol	Symbol	Editing	1
+im	Pinyin14	Text
+field	0
+switch	Editing	Editing	Text|a@b@1	1
+im	T9	Text|a
+shown	Text|a	Number
+field	0
+im	T9	Number|a@1
+shown	T9|a@1	Text|a
+field	1
+switch	Text		T9|a@1	1
+im	T9	Text|a
+im	T9	Number|a@1
+shown	Number	Text|a
+field	1
+im	Text	Text
+switch	Editing	Editing	Pinyin14	1
+shown	Number|a@1	Text
+switch	Text		T9	0
+im	Pinyin14	Editing
+im	T9	Text|a@b@1
+im	T9	Number|a@1
+shown	T9|a@1	Text|a@b@1
+switch		Symbol	Number	1
+im	T9|a@1	T9|a@1
+switch	Text		Number|b@0	0
+im	T9|a@1	Number|a@1
+shown	Text|a	Number|a@1
+switch	Editing	Number	Text|a@b@1	1
+im	Text	Text|a
+switch	Text		Number|a@1	0
+numbers	
+switch	Editing		Editing	1
+im	Pinyin14	Pinyin14
+field	1
+numbers	
+im	Pinyin14	Number|a@1
+switch	Editing	Text	Text|a	0
+shown	Text|a	Text
+im	T9	Editing
+im	T9	Pinyin14
+shown	Pinyin14	Number|a@1
+switch	Editing	Symbol	Text|a	0
+switch	Symbol	Symbol	Number|a@1	1
+switch			Text|a@b@1	1
+switch		Symbol	Symbol	0
+im	T9	Number|a@1
+switch	Symbol		T9	0
+numbers	
+switch	Text	Symbol	T9|a@1	1
+switch	Text	Text	Number|b@0	1
+switch		Symbol	Number|b@0	1
+im	Text	Number
+field	0
+switch			Number|a@1	1
+numbers	
+shown	Editing	T9
+shown	Number|b@0	Number|b@0
+switch		Number	T9|a@1	1
+im	T9	Number
+switch			Number	1
+switch	Editing	Number	Number	0
+shown	Symbol	Symbol
+switch			Text|a	1
+field	1
+im	Text	Number
+numbers	b|symbols|number|qw,qw|1|1|1|phone
+numbers	b|letters|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full
+switch	Text	Symbol	Symbol	1
+im	Pinyin14	Number|b@0
+field	1
+numbers	c|number|k14|bn,a,y,xc,p,sd,m,we,jk,l;,v,fg,h,u,io,q,rt,z|1|0|0|full,phone
+im	Text	Symbol
+switch	Symbol		Symbol	0
+switch		Editing	T9	0
+switch	Symbol		Editing	1
+im	T9	T9
+switch	Number	Editing	Text|a@b@1	1
+numbers	
+switch		Text	Editing	0
+field	0
+im	T9	Number
+switch		Editing	T9|a@1	0
+switch	Editing	Editing	Text|a	1
+im	T9	Number
+switch	Editing		Symbol	1
+switch		Text	Number	0
+im	Pinyin14	Text
+switch	Number	Symbol	Number|a@1	1
+switch	Editing	Number	Text	1
+switch		Editing	Number	0
+im	T9	T9|a@1
+im	T9	Editing
+shown	T9	Text|a
+numbers	a|number|qwerty|jk,wq,cv,er,df,l,bn,m,ui,gh,op,zx,as,ty|0|0|1|full,phone
+im	Text	Text
+switch	Symbol	Text	Pinyin14	1
+switch	Editing		Pinyin14	1
+shown	T9|a@1	T9
+switch	Editing	Editing	Text	1
+im	T9	Number|b@0
+im	Pinyin14	Text|a@b@1
+shown	Number	Number|b@0
+field	1
+numbers	
+shown	Number|a@1	Number
+im	T9	Symbol
+shown	Number|b@0	T9|a@1
+switch	Editing	Text	T9|a@1	1
+switch	Editing	Editing	Number|b@0	0
+switch	Text		Text|a@b@1	0
+switch	Number	Text	T9|a@1	0
+im	Pinyin14	Text|a
+switch	Symbol		T9	1
+field	1
+im	Pinyin14	Number|b@0
+im	T9	Number
+numbers	
+switch	Text		Number|b@0	0
+shown	Number	Number
+im	Text	T9
+switch	Symbol		Number	0
+im	Pinyin14	Pinyin14
+switch	Text	Text	T9	0
+im	T9|a@1	Number
+switch	Editing		Symbol	1
+field	1
+numbers	
+im	T9	T9
+switch	Editing		Text	0
+field	1
+im	T9	T9
+switch			Pinyin14	1
+shown	Symbol	Text|a
+switch		Editing	T9|a@1	0
+im	T9|a@1	T9
+shown	Number	Number|a@1
+shown	Text|a@b@1	T9|a@1
+im	T9	T9|a@1
+switch	Number	Editing	Pinyin14	0
+field	1
+im	T9	Text
+im	Text	Pinyin14
+im	T9|a@1	T9
+im	T9	Editing
+field	1
+im	Text	T9
+switch			T9	0
+switch	Number	Symbol	Symbol	1
+field	1
+switch	Text		T9|a@1	0
+im	T9	Number|b@0
+switch		Text	Text|a@b@1	0
+switch	Symbol		Number|b@0	1
+switch		Number	Text	0
+field	0
+im	T9	T9|a@1
+field	1
+shown	Symbol	Editing
+switch			Number|b@0	1
+switch	Number	Number	T9	1
+switch	Editing	Editing	Number|b@0	1
+numbers	b|number||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone
+im	Text	T9
+field	1
+switch	Text		Text|a@b@1	0
+shown	T9|a@1	Editing
+im	T9	Editing
+im	T9	Number|a@1
+im	T9|a@1	Text|a
+field	0
+im	Pinyin14	T9
+switch		Editing	Number	1
+switch	Symbol	Editing	T9	1
+im	T9|a@1	Text|a
+im	T9|a@1	Symbol
+shown	Symbol	T9|a@1
+numbers	
+shown	Number|a@1	T9|a@1
+numbers	
+switch	Editing	Text	Text|a	1
+switch	Number		Pinyin14	0
+switch	Text	Number	Number|a@1	1
+numbers	a|letters|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full
+im	T9	Text|a
+im	Pinyin14	Text|a@b@1
+im	T9	Editing
+switch	Number		Text|a	0
+im	Pinyin14	Text|a@b@1
+im	Text	T9
+im	T9|a@1	Text
+switch	Text		Number|b@0	0
+switch		Editing	Editing	1
+numbers	a|letters|number|qw,qw|1|1|1|phone
+switch		Number	T9	1
+switch	Number	Symbol	Pinyin14	0
+switch	Number	Editing	Text	0
+im	T9|a@1	T9
+shown	Number	Number
+switch		Symbol	Pinyin14	1
+field	0
+switch			T9	1
+switch	Editing	Symbol	Editing	1
+field	0
+switch			Text|a@b@1	0
+im	T9|a@1	Number
+switch	Editing		Text|a	1
+switch		Editing	Text|a@b@1	1
+switch			Number|a@1	0
+switch		Editing	Symbol	0
+shown	T9|a@1	Symbol
+switch	Symbol	Symbol	Text|a@b@1	1
+switch	Symbol	Number	Text	1
+switch	Symbol		T9|a@1	0
+field	0
+switch	Symbol	Editing	Text|a@b@1	0
+shown	Text	Number|a@1
+shown	Number|b@0	T9|a@1
+switch	Symbol	Number	T9|a@1	1
+switch	Editing	Editing	T9|a@1	1
+shown	Text	T9|a@1
+im	T9|a@1	Pinyin14
+switch		Number	Pinyin14	1
+switch	Text	Symbol	Number|b@0	0
+im	T9	T9
+numbers	b|grouped||ui,op,zx,cv,jk,ty,bn,as,df,gh,wq,er,l,m|1|0|2|full
+im	Pinyin14	Text|a
+switch	Number	Editing	Text	0
+numbers	a|number|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full
+switch	Editing		Pinyin14	0
+im	Pinyin14	Symbol
+switch	Text	Symbol	Text	0
+numbers	
+switch			Text|a@b@1	0
+numbers	
+im	T9|a@1	Text|a
+im	T9	Text|a@b@1
+im	Text	Text|a
+numbers	b|nine|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full
+numbers	b|symbols|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|2|full,phone
+switch	Editing		Number|b@0	1
+field	0
+numbers	
+im	T9|a@1	Text
+switch		Editing	Number|b@0	1
+switch	Number	Number	Editing	1
+shown	Text|a	Text|a@b@1
+switch	Number		T9|a@1	1
+numbers	
+field	1
+field	0
+shown	Text	T9
+switch		Editing	T9	0
+switch	Editing	Number	Text|a@b@1	0
+shown	T9|a@1	T9
+field	0
+numbers	
+switch		Editing	Number|b@0	0
+switch	Number	Symbol	Number|b@0	0
+numbers	b|symbols|||0|1|0|phone
+shown	Text|a@b@1	Number|a@1
+switch		Text	Number|a@1	1
+im	T9|a@1	Pinyin14
+switch	Editing	Symbol	Number|b@0	1
+field	0
+switch	Symbol	Editing	Text|a	0
+im	Pinyin14	Text|a@b@1
+switch	Number	Text	Text|a	1
+switch	Symbol	Text	Text|a@b@1	0
+field	0
+shown	Editing	Number|a@1
+switch	Text		Text|a@b@1	1
+shown	Text|a	T9
+shown	Pinyin14	Number|b@0
+switch		Text	Pinyin14	1
+im	T9	Editing
+field	0
+switch	Number	Text	Number	1
+im	Pinyin14	T9|a@1
+switch			Symbol	1
+field	0
+switch	Editing	Number	Symbol	0
+switch	Editing	Number	Symbol	0
+im	Text	Text|a
+shown	Number|a@1	T9|a@1
+switch	Text	Number	Number	0
+shown	Symbol	Symbol
+im	Pinyin14	Pinyin14
+switch	Editing		Pinyin14	1
+numbers	
+switch	Number	Editing	Text	1
+switch	Editing	Text	Pinyin14	1
+numbers	
+switch	Number		Pinyin14	0
+numbers	c|grouped|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone
+switch	Number		Text|a	0
+im	T9|a@1	Text|a@b@1
+field	0
+switch	Editing	Editing	Number|a@1	1
+switch	Symbol	Number	T9|a@1	0
+switch	Number	Editing	Text	1
+switch	Number	Number	T9|a@1	1
+im	T9	Text
+switch	Editing		Text|a@b@1	1
+field	0
+switch	Text	Symbol	Symbol	0
+switch	Symbol	Number	T9|a@1	0
+shown	Text	Editing
+switch			Pinyin14	0
+im	T9	T9|a@1
+numbers	
+field	1
+shown	T9|a@1	Number|b@0
+numbers	b|nine||df,ui,jk,op,as,q w,cv,l,gh,m,bn,er,zx,ty|1|0|1|full
+numbers	c|letters||bnm,asdf,ghjkl,qwert,yuiop,zxcv|1|1|0|phone
+field	1
+numbers	d|grouped|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full
+switch	Text	Number	Pinyin14	1
+shown	Symbol	T9|a@1
+field	0
+im	T9|a@1	Number|b@0
+numbers	a|nine|k18||0|1|2|
+shown	Pinyin14	Text|a
+switch	Symbol		Symbol	0
+shown	Number	Pinyin14
+field	0
+im	Text	Number|a@1
+switch	Text	Number	Editing	0
+field	1
+field	1
+field	0
+shown	Symbol	Number|b@0
+switch	Editing		T9|a@1	0
+im	T9	Number|a@1
+switch	Editing	Editing	Text	0
+switch		Number	Text|a	1
+switch	Text	Number	Editing	0
+field	0
+shown	Number|a@1	Pinyin14
+numbers	b|other|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full,phone
+im	T9	Text
+switch	Editing		Pinyin14	1
+shown	Text	Number
+im	Pinyin14	Number
+im	T9	Editing
+im	T9|a@1	Text|a
+im	Pinyin14	Editing
+switch	Text		Symbol	1
+numbers	
+switch	Number		Editing	0
+field	1
+field	1
+im	T9	Text|a
+switch	Text	Number	Symbol	0
+im	Pinyin14	Text|a@b@1
+switch		Number	Symbol	1
+numbers	
+switch			T9|a@1	0
+shown	Number	T9
+switch		Symbol	Text|a	1
+im	T9	Pinyin14
+switch	Symbol	Number	T9	0
+switch			T9	1
+im	Text	Number
+im	T9	Number
+field	1
+field	1
+im	T9|a@1	Symbol
+im	T9|a@1	Text|a@b@1
+im	T9	Text|a
+im	T9|a@1	Number
+shown	Text	Text
+im	T9	Text|a
+field	1
+field	1
+im	Text	Pinyin14
+switch	Number	Symbol	Number	0
+shown	Text|a	T9|a@1
+switch			Symbol	1
+switch	Text	Symbol	Text	0
+switch	Editing	Number	T9	1
+field	1
+im	T9	Pinyin14
+im	T9|a@1	T9|a@1
+switch	Text		T9	1
+im	Pinyin14	Editing
+switch	Text	Text	Editing	1
+im	T9	Number|b@0
+numbers	
+shown	Pinyin14	Editing
+shown	Number	Text
+switch			Editing	0
+switch	Text	Text	Number|a@1	1
+numbers	
+switch	Number	Text	Editing	0
+switch			T9|a@1	0
+shown	T9|a@1	Text|a@b@1
+numbers	
+field	0
+switch		Editing	Number|b@0	1
+shown	Text	Editing
+shown	Text|a@b@1	Text|a@b@1
+numbers	
+switch	Symbol	Number	Number|b@0	1
+switch	Text		Text|a	1
+im	Text	Text|a
+im	T9	Text
+field	0
+shown	T9|a@1	T9|a@1
+field	0
+shown	Text|a	Text|a
+numbers	
+switch	Text	Number	T9|a@1	1
+switch			Number|b@0	0
+numbers	d|nine||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full
+numbers	
+shown	T9	Number
+switch	Text		Text|a	0
+switch		Number	T9|a@1	1
+numbers	a|nine|k14||1|0|2|full,phone
+numbers	a|number|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full,phone
+switch		Number	Pinyin14	0
+shown	Symbol	T9
+im	T9	Text
+switch	Editing	Number	Text|a	1
+switch		Number	T9	1
+shown	Symbol	T9|a@1
+shown	Text|a@b@1	Text
+switch		Editing	Number|a@1	1
+im	Pinyin14	Number|a@1
+shown	Text|a@b@1	Text
+switch	Editing	Number	T9	1
+switch	Symbol		Editing	1
+numbers	
+numbers	
+switch	Text		Pinyin14	0
+shown	Pinyin14	Text
+shown	Text|a	Editing
+im	T9	Text
+numbers	
+im	Pinyin14	Number|a@1
+shown	Number|b@0	Number
+switch	Symbol	Editing	Editing	0
+shown	Text	Text
+im	Text	Number|b@0
+field	1
+numbers	b|nine||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|
+im	T9	T9|a@1
+switch		Text	Pinyin14	1
+switch			Number	1
+shown	Number|b@0	T9
+numbers	
+numbers	b|number|k18|qw,qw|0|1|0|full
+switch	Symbol		T9	1
+switch			Text|a@b@1	1
+im	Pinyin14	Number|b@0
+shown	T9|a@1	Pinyin14
+switch	Number		Number|a@1	0
+shown	Pinyin14	Pinyin14
+switch	Number		Symbol	1
+numbers	
+shown	Text|a@b@1	T9|a@1
+shown	Number	Pinyin14
+switch	Symbol		Editing	1
+im	Text	Pinyin14
+im	Text	Text
+im	Pinyin14	Pinyin14
+im	Text	Editing
+shown	Editing	Number|b@0
+switch	Symbol	Editing	T9|a@1	1
+shown	Text|a	Number|b@0
+switch			Text|a@b@1	1
+switch	Symbol		Text	0
+numbers	
+switch	Symbol	Text	Number|b@0	1
+im	T9	T9|a@1
+numbers	d|grouped|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full
+im	T9	T9|a@1
+switch	Text		Text|a@b@1	1
+switch	Symbol	Number	Number	1
+im	T9	T9
+switch	Editing		T9|a@1	1
+switch			T9|a@1	1
+shown	Number	T9|a@1
+numbers	
+numbers	d|grouped|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|
+im	Pinyin14	Number|a@1
+im	Text	Pinyin14
+switch		Number	Number|b@0	0
+switch		Symbol	Text|a	1
+numbers	
+switch	Editing	Number	Symbol	0
+field	0
+switch	Symbol	Editing	Text|a	0
+switch	Number		Pinyin14	0
+field	1
+switch	Number	Symbol	Symbol	1
+field	0
+shown	Symbol	T9
+im	Text	T9
+im	T9|a@1	Text
+shown	Symbol	Pinyin14
+im	T9	Number
+field	1
+switch		Text	Text|a	1
+switch	Editing	Editing	Pinyin14	0
+shown	T9|a@1	T9
+im	Pinyin14	Number|a@1
+im	T9	Text
+im	Pinyin14	T9|a@1
+im	Text	Symbol
+shown	Symbol	Text|a@b@1
+switch	Text	Editing	Text|a@b@1	0
+switch	Number	Text	Number|b@0	0
+im	Text	T9
+switch	Number	Symbol	Number	0
+field	0
+switch		Editing	Text|a	1
+switch	Text	Editing	Text	0
+switch	Text	Editing	Number|b@0	1
+switch	Editing		T9	1
+switch	Editing	Symbol	Number	1
+switch	Text	Editing	Editing	0
+shown	Number|b@0	Number
+switch		Text	Text|a@b@1	1
+switch	Symbol	Number	Text|a@b@1	1
+numbers	a|number|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full
+switch		Symbol	Number|b@0	0
+im	T9	Text|a
+im	Pinyin14	Pinyin14
+switch	Editing		Symbol	0
+switch	Number		T9|a@1	1
+field	0
+switch	Text		Text|a	0
+switch	Number	Editing	Text|a@b@1	1
+im	T9	Text
+switch	Editing		Text|a	0
+switch	Symbol	Symbol	Text|a	1
+switch	Editing	Symbol	Text|a	1
+shown	T9	T9
+numbers	a|number|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|
+im	Text	Symbol
+im	T9|a@1	Text|a
+switch	Symbol		Text|a	0
+numbers	
+switch		Text	Text	1
+numbers	c|nine|qwerty|qw,qw|1|0|2|full,phone
+numbers	
+im	Text	T9|a@1
+numbers	
+switch	Editing	Text	Text|a@b@1	1
+shown	Number	Text
+switch	Symbol	Number	Number|a@1	1
+switch			Editing	0
+field	1
+field	1
+shown	Symbol	Symbol
+switch	Text	Editing	Number|b@0	1
+switch	Text	Text	Number	0
+switch	Editing	Editing	Editing	0
+im	T9|a@1	T9|a@1
+im	T9|a@1	T9
+switch	Editing	Number	Number|b@0	1
+field	1
+numbers	c|grouped|||1|1|2|full
+switch	Number	Number	Number	0
+field	1
+shown	Number	Number
+switch		Editing	Editing	0
+switch	Symbol	Editing	Editing	1
+numbers	b|grouped|qwerty|bnm,qwert,zxcv,ghjkl,yuiop,asdf|1|1|0|full
+field	0
+switch	Editing		Text|a	0
+switch	Number		Number|b@0	1
+shown	T9	Editing
+switch	Symbol	Number	T9|a@1	0
+switch		Editing	T9	1
+switch		Number	Editing	0
+switch	Number	Text	Text|a	0
+switch	Editing	Text	T9|a@1	1
+switch		Symbol	Editing	1
+switch	Editing	Editing	T9	0
+switch		Editing	Text|a	1
+switch		Text	Text|a@b@1	0
+switch	Editing		Number|b@0	0
+switch		Text	Text|a	0
+im	Pinyin14	Text|a@b@1
+switch	Symbol		Text|a@b@1	1
+im	T9	T9
+numbers	
+im	T9	Symbol
+numbers	c|letters|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|full,phone
+switch	Number	Text	Number	1
+im	Text	T9
+im	T9	Pinyin14
+shown	Symbol	Text|a
+switch			Pinyin14	1
+shown	Number|b@0	Number
+im	T9	Pinyin14
+im	T9	Number|a@1
+switch	Symbol	Text	T9	0
+switch		Text	Editing	0
+switch		Number	T9	1
+numbers	c|grouped|nine|cv,m,ty,jk,zx,gh,op,ui,l,q w,er,df,bn,as|1|0|1|full,phone
+numbers	b|letters|nine|as,zx,m,ty,ui,op,bn,l,df,gh,cv,er,jk,qw|1|1|0|full,phone
+shown	Editing	Text|a
+im	T9	Pinyin14
+switch		Symbol	T9	1
+field	0
+switch	Text	Symbol	T9	1
+numbers	a|other|k14|qw,qw|1|0|1|phone
+switch	Text	Editing	T9	0
+switch		Symbol	Pinyin14	1
+switch			T9	0
+switch	Editing		Symbol	1
+im	T9	Symbol
+field	1
+im	T9	T9
+switch	Editing	Symbol	T9|a@1	0
+switch	Editing	Text	T9	1
+field	1
+numbers	a|nine|k18||1|1|2|phone
+im	Text	Text|a
+im	T9|a@1	Text|a@b@1
+switch	Editing	Number	Symbol	0
+im	Pinyin14	Editing
+im	T9|a@1	Text
+switch	Number	Symbol	Text|a@b@1	0
+field	1
+im	T9	T9
+switch			Text|a@b@1	1
+shown	Pinyin14	Symbol
+switch	Text		Number|b@0	1
+numbers	c|symbols|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|
+switch	Text	Text	Pinyin14	1
+shown	Number|a@1	Text|a
+switch	Editing	Text	Number|b@0	0
+switch			Text|a	0
+switch	Editing	Number	Text|a	1
+switch	Text	Text	T9|a@1	1
+switch	Editing	Editing	Text|a	0
+switch		Text	Editing	0
+switch	Number	Number	Pinyin14	0
+im	Pinyin14	T9
+im	Text	T9|a@1
+shown	Number|b@0	Text|a@b@1
+switch	Text	Symbol	Text	1
+im	T9	T9
+im	T9	Number
+field	1
+im	T9	T9
+shown	Number	Text
+switch	Editing	Editing	T9|a@1	0
+numbers	
+switch	Symbol	Text	Text|a	1
+im	Pinyin14	Number|b@0
+shown	Number|b@0	T9|a@1
+im	Text	Text
+switch	Text	Symbol	Symbol	0
+field	1
+im	T9	Text
+switch			T9|a@1	0
+numbers	a|nine|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full
+field	0
+im	Pinyin14	Number
+numbers	
+im	Text	Editing
+numbers	d|nine||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full
+switch	Number	Text	Text	1
+switch			T9|a@1	1
+shown	Editing	Pinyin14
+im	Text	T9
+im	Text	Symbol
+field	1
+numbers	
+switch	Number	Number	Text|a@b@1	0
+shown	Number|a@1	T9
+switch	Text	Symbol	T9|a@1	1
+shown	Text|a	Editing
+switch	Editing	Text	Editing	1
+im	T9	Symbol
+switch	Editing	Editing	Editing	0
+switch	Number	Editing	Text|a	1
+field	0
+shown	Symbol	Number
+switch	Editing		Number|b@0	1
+im	T9|a@1	Editing
+switch	Symbol		Text	1
+numbers	
+numbers	
+shown	Text|a	Text
+im	T9	T9
+switch	Number	Text	T9	1
+im	Pinyin14	Number
+im	Pinyin14	Text|a@b@1
+switch	Symbol		Number|a@1	0
+shown	Text|a	Text|a
+numbers	
+switch	Symbol		Editing	1
+switch	Number		Number	1
+numbers	
+switch		Text	Number|b@0	1
+switch	Symbol		Text	0
+switch			Text|a	1
+numbers	b|number|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|full
+switch	Symbol	Number	Editing	0
+switch	Editing	Number	Text|a@b@1	0
+switch	Editing	Editing	Number|a@1	1
+shown	Text|a	Text
+numbers	
+numbers	
+shown	Text|a@b@1	Text|a
+im	T9|a@1	Text
+switch		Editing	Text|a@b@1	1
+shown	Text|a@b@1	Number|a@1
+im	T9|a@1	Number|b@0
+im	T9|a@1	Text|a
+shown	Number	Pinyin14
+field	1
+switch	Editing		Text|a	1
+numbers	d|number|k14||1|0|1|full
+switch	Text	Editing	Editing	0
+switch	Symbol	Text	T9|a@1	1
+switch		Text	Text|a@b@1	1
+switch	Number	Number	Text|a	0
+im	T9	Number
+switch		Number	Editing	0
+switch	Number	Number	Editing	0
+shown	T9|a@1	Pinyin14
+shown	Pinyin14	Number
+field	1
+switch		Number	Text|a@b@1	1
+field	0
+switch	Symbol	Symbol	Symbol	0
+field	0
+im	Pinyin14	Text|a
+numbers	c|letters|qwerty||1|1|1|phone
+switch	Editing		Number|b@0	1
+field	1
+switch	Symbol	Text	Number|b@0	0
+numbers	d|number|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|full
+im	Pinyin14	Text|a
+switch	Symbol	Symbol	T9|a@1	0
+switch	Symbol		Text	0
+switch			Number	1
+switch	Symbol		Number	0
+im	T9	T9
+numbers	c|grouped|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|full
+field	1
+field	0
+im	T9	Symbol
+shown	Editing	Number
+shown	Text|a	T9|a@1
+field	1
+switch	Number		T9	0
+numbers	d|nine|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone
+switch	Number		Text|a@b@1	0
+field	0
+im	T9	Number|b@0
+im	T9	Editing
+shown	Text|a@b@1	T9
+im	Text	Text|a@b@1
+shown	T9|a@1	T9
+im	T9|a@1	Text|a
+im	T9	Editing
+field	0
+field	1
+switch	Number	Symbol	Symbol	1
+shown	T9	Text
+numbers	
+switch	Number	Symbol	Text	1
+switch	Number		Text	1
+field	0
+switch			Number|b@0	1
+switch	Editing	Editing	T9	1
+field	1
+im	Pinyin14	Text|a
+im	Pinyin14	Number
+switch		Number	T9|a@1	1
+numbers	b|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|phone
+switch	Editing	Number	Number	1
+switch		Number	Text|a	1
+im	T9	Text|a@b@1
+numbers	b|grouped|k14|qw,qw|1|0|1|full,phone
+switch	Symbol		Editing	0
+numbers	
+field	1
+shown	Number|a@1	Pinyin14
+im	Pinyin14	Text|a
+numbers	b|number||qw,qw|0|0|2|
+switch		Editing	T9	1
+switch	Number	Symbol	T9|a@1	1
+field	0
+switch	Symbol	Editing	Symbol	1
+im	T9|a@1	T9|a@1
+im	T9	Symbol
+im	T9	Text
+switch	Text	Editing	Editing	1
+switch	Symbol		Text	0
+im	T9	Symbol
+numbers	
+switch	Number	Editing	Text|a	0
+im	Pinyin14	Symbol
+im	T9	Pinyin14
+switch		Editing	T9	0
+switch	Text	Editing	Symbol	1
+switch	Text	Editing	Pinyin14	1
+im	Text	Number|a@1
+im	Pinyin14	Text|a@b@1
+numbers	
+numbers	b|number|number|sd,v,fg,rt,l;,h,bn,q,m,y,p,io,u,a,z,xc,we,jk|1|1|1|full
+field	1
+numbers	a|grouped||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full
+switch	Symbol	Text	Text|a@b@1	1
+switch	Number	Symbol	T9|a@1	0
+im	Pinyin14	Number|b@0
+switch	Editing	Editing	Number	1
+shown	Number|b@0	Text|a
+switch			Symbol	1
+switch		Editing	Number|b@0	0
+im	Text	Text|a
+im	Text	Symbol
+switch	Number	Text	Text|a	1
+switch	Symbol		Symbol	0
+shown	Text|a	Symbol
+numbers	d|grouped|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|
+numbers	
+im	Pinyin14	Text
+field	0
+switch		Symbol	Text|a	1
+im	Text	T9
+im	Pinyin14	Text
+field	0
+shown	Number	Number|b@0
+field	1
+numbers	a|letters|k14||1|0|0|full
+im	T9	Number|b@0
+switch		Text	Text	1
+im	T9|a@1	Number
+field	0
+im	Pinyin14	Symbol
+switch	Symbol	Text	Text	0
+switch	Text	Editing	Symbol	0
+field	1
+shown	Pinyin14	T9
+numbers	c|grouped|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone
+shown	Text|a@b@1	Symbol
+switch	Text	Text	Text	1
+switch	Symbol	Number	Number|b@0	0
+numbers	
+field	0
+shown	Number	Text|a
+im	Text	Editing
+switch	Number	Editing	Number|a@1	0
+shown	T9	Editing
+shown	Editing	Text
+switch	Number	Symbol	T9|a@1	1
+switch	Number		Symbol	1
+switch	Symbol		Number	1
+switch		Editing	Number	1
+numbers	
+im	T9|a@1	Text
+shown	T9|a@1	T9|a@1
+switch	Number		Editing	1
+im	Text	Symbol
+switch	Symbol		T9|a@1	0
+switch	Editing	Text	Text	0
+field	0
+im	Pinyin14	T9|a@1
+im	Text	T9|a@1
+switch	Symbol		Pinyin14	1
+field	1
+shown	Editing	Editing
+numbers	c|nine|nine|qw,qw|1|1|1|full
+switch	Text		Number	1
+switch	Text	Text	Pinyin14	0
+field	1
+switch	Text	Symbol	Number|b@0	1
+switch		Editing	Number	1
+switch		Text	Text|a	1
+im	T9	Number|b@0
+switch	Editing		T9	1
+shown	Number|b@0	Number
+im	Pinyin14	Text
+switch	Text	Text	Pinyin14	1
+field	0
+im	Text	Number
+switch	Editing	Number	T9	1
+switch	Symbol		Number|a@1	0
+im	T9	Number|b@0
+numbers	
+numbers	
+switch		Text	Editing	0
+switch		Text	Pinyin14	1
+field	0
+shown	T9	Pinyin14
+switch		Editing	Symbol	0
+switch			Pinyin14	1
+im	T9	Editing
+field	1
+shown	Text|a@b@1	Number
+switch	Editing	Editing	Number|a@1	1
+switch	Text		Editing	0
+im	Text	Symbol
+numbers	c|grouped||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone
+im	Pinyin14	Text
+shown	Editing	Text|a@b@1
+switch	Number	Text	Text	0
+shown	T9|a@1	T9
+im	Text	Text|a
+shown	Text	Text
+field	1
+field	0
+switch	Symbol		Text	1
+im	Text	Editing
+switch	Number	Symbol	Symbol	0
+im	T9	Symbol
+switch	Number		T9	0
+switch	Number	Editing	Symbol	1
+im	T9|a@1	Symbol
+im	T9	Number|a@1
+switch	Symbol		Number	1
+numbers	
+switch	Editing	Number	Number|a@1	1
+im	T9	Text
+im	T9|a@1	Text
+switch		Text	T9|a@1	0
+numbers	b|other|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full
+im	T9|a@1	T9|a@1
+numbers	d|nine|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|1|full,phone
+switch			Text|a	0
+switch	Number	Symbol	Number|b@0	1
+switch		Editing	Number	0
+switch			Pinyin14	0
+field	1
+switch		Editing	Number|b@0	1
+switch	Symbol	Text	Text|a@b@1	0
+im	T9	T9|a@1
+im	T9|a@1	Text
+im	Text	Text|a
+switch	Text	Text	Number|a@1	0
+switch	Number	Number	Editing	0
+switch	Text		Text|a	0
+switch			Symbol	0
+field	0
+numbers	
+shown	Pinyin14	T9|a@1
+im	Text	Pinyin14
+switch		Editing	Number|a@1	1
+numbers	
+numbers	
+shown	Number|b@0	T9|a@1
+im	Pinyin14	Text
+field	1
+switch	Editing		T9|a@1	0
+im	Text	Text|a@b@1
+switch			Number	1
+im	T9	Editing
+field	1
+im	T9	T9
+numbers	b|nine|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full,phone
+numbers	
+numbers	
+field	0
+im	Pinyin14	Number
+shown	Text	Text|a
+switch	Symbol		T9	1
+switch	Text	Number	Text|a	0
+shown	Text|a	Text
+im	T9	T9|a@1
+switch	Editing	Editing	Text|a	1
+switch	Editing	Symbol	Number|a@1	0
+field	1
+numbers	
+im	T9	Number
+im	T9	Number
+switch	Symbol		Text|a@b@1	0
+switch	Editing		Text	1
+im	T9	Number
+im	T9|a@1	T9|a@1
+field	1
+switch		Number	T9|a@1	1
+im	T9|a@1	Number
+field	1
+numbers	b|other||qw,qw|0|0|1|full
+switch		Editing	Text	1
+numbers	
+im	Text	T9|a@1
+field	1
+field	0
+im	T9	Symbol
+im	T9|a@1	Editing
+switch	Text	Editing	Editing	0
+switch	Text	Editing	Text|a@b@1	0
+field	0
+shown	Editing	Text
+numbers	
+switch	Text	Symbol	Text|a	0
+numbers	a|symbols|qwerty|er,df,zx,op,ty,l,gh,cv,jk,q w,bn,m,as,ui|0|1|1|phone
+im	Text	T9|a@1
+numbers	d|grouped||z,q,m,h,io,u,a,y,rt,l;,bn,sd,jk,xc,v,fg,we,p|1|1|2|full,phone
+switch	Number		Editing	1
+switch	Number		T9|a@1	1
+im	Pinyin14	Text|a@b@1
+switch			Text	1
+switch		Symbol	Editing	1
+im	Text	Text|a@b@1
+numbers	
+field	0
+field	0
+switch	Number	Symbol	T9|a@1	0
+im	T9|a@1	Text
+shown	Text|a	Pinyin14
+numbers	a|nine|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|
+im	T9	Text|a@b@1
+shown	T9	Text
+im	Pinyin14	Number
+numbers	
+shown	Text	Pinyin14
+field	0
+switch			Number	1
+im	T9|a@1	Text
+switch	Text	Text	Symbol	1
+switch		Symbol	T9	0
+switch		Text	T9	1
+numbers	
+switch	Editing		Number	1
+switch	Text	Text	Pinyin14	1
+im	T9	Text|a
+switch	Symbol	Text	Symbol	0
+im	Pinyin14	Text
+im	Pinyin14	T9
+field	0
+switch	Editing	Editing	Number	0
+switch		Editing	Text|a@b@1	0
+field	0
+shown	Text	Text
+im	Text	Number|b@0
+field	0
+numbers	c|grouped|k14||1|1|2|
+field	0
+switch		Editing	Symbol	0
+numbers	
+switch	Text		Text	0
+switch			Number	0
+field	1
+im	T9	T9
+numbers	c|symbols|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full
+im	Text	Number
+im	T9|a@1	Text|a@b@1
+switch	Symbol	Editing	T9	1
+field	1
+field	0
+numbers	
+switch	Symbol		Number	1
+switch	Editing	Text	Text	0
+field	1
+field	1
+switch	Symbol	Editing	Text	0
+switch	Editing		Text	1
+switch	Text	Text	Pinyin14	0
+field	1
+field	0
+numbers	a|other|qwerty|qw,qw|1|1|0|phone
+switch		Number	Text|a@b@1	1
+shown	Number	T9
+im	Pinyin14	Number|a@1
+im	Text	Text|a
+switch		Number	T9|a@1	1
+shown	Symbol	Editing
+switch	Editing	Editing	Symbol	1
+shown	Pinyin14	Text
+switch		Text	Number	0
+switch	Editing	Symbol	Text	0
+switch	Editing	Editing	Editing	0
+im	Text	Number|a@1
+numbers	d|symbols||wq,op,zx,df,jk,as,er,cv,bn,l,gh,ui,ty,m|0|1|2|full
+switch		Text	Text	0
+shown	T9|a@1	Number|b@0
+switch	Symbol		Number|a@1	1
+switch	Symbol	Symbol	Pinyin14	1
+im	Pinyin14	Number|b@0
+im	T9	T9|a@1
+field	1
+im	T9|a@1	Number
+switch		Text	T9|a@1	1
+switch		Number	Editing	1
+shown	Symbol	Number|b@0
+switch			Number|b@0	0
+switch	Editing	Symbol	Text|a	0
+numbers	
+shown	Editing	Number|a@1
+switch	Number		T9|a@1	0
+field	1
+numbers	
+switch	Text		Number|a@1	1
+im	T9	T9
+switch			Symbol	0
+im	T9|a@1	Text
+switch		Symbol	Pinyin14	0
+switch	Symbol	Symbol	T9|a@1	0
+im	T9	Symbol
+field	1
+numbers	d|other|k14|bnm,yuiop,zxcv,qwert,asdf,ghjkl|1|1|0|full
+im	T9	T9|a@1
+numbers	
+switch	Text		T9	1
+switch	Editing		Number	0
+switch	Editing	Number	Symbol	1
+switch	Number	Text	Pinyin14	1
+im	Pinyin14	Text|a@b@1
+switch			Text|a@b@1	1
+field	1
+im	T9|a@1	Number|a@1
+field	0
+numbers	c|symbols|k14||1|1|1|phone
+im	T9	Number
+switch	Number	Symbol	Number|a@1	0
+switch	Editing		Symbol	1
+field	1
+im	T9	Symbol
+numbers	d|grouped|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full,phone
+switch	Editing		T9|a@1	0
+switch	Symbol		Number	0
+switch	Text	Text	Number|a@1	0
+switch		Text	Editing	1
+switch	Number	Text	Text|a	1
+im	T9	Editing
+switch			Symbol	1
+switch	Number	Text	Number|b@0	1
+field	1
+switch		Editing	Text|a@b@1	1
+field	0
+shown	Number|a@1	Number|b@0
+shown	Text|a	T9
+shown	Number|a@1	Number
+switch	Text	Text	Text|a@b@1	0
+im	T9	Text
+switch		Symbol	Number|b@0	1
+field	0
+im	T9|a@1	Symbol
+switch	Symbol		Text|a@b@1	0
+switch		Number	Text|a@b@1	0
+field	0
+im	T9|a@1	Number|a@1
+numbers	a|grouped|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone
+im	Text	Editing
+im	T9	Editing
+switch		Editing	T9	1
+im	Text	Text|a@b@1
+im	Pinyin14	Symbol
+switch	Symbol	Number	Text|a@b@1	1
+im	T9	Text|a
+switch	Editing		Text	1
+switch		Text	Editing	1
+field	1
+switch	Text	Symbol	T9|a@1	1
+switch		Number	Editing	0
+im	Text	Pinyin14
+switch	Text	Number	Number|a@1	0
+switch	Number	Number	T9	0
+im	Text	Number|b@0
+field	1
+im	T9	T9|a@1
+switch		Symbol	Text	1
+im	Text	T9|a@1
+im	T9|a@1	Text|a@b@1
+switch			Number|a@1	1
+im	T9	Text|a
+field	0
+numbers	
+field	1
+im	T9	T9
+im	Pinyin14	Symbol
+switch		Symbol	Number|b@0	0
+im	Pinyin14	T9
+switch	Number	Number	T9|a@1	1
+numbers	
+switch	Symbol	Symbol	Pinyin14	1
+switch		Editing	Pinyin14	0
+im	T9|a@1	T9
+im	Text	Number|a@1
+numbers	
+switch	Number	Symbol	Number	0
+switch	Editing	Number	Pinyin14	0
+shown	Text	Editing
+switch	Number	Number	Editing	1
+im	T9	Pinyin14
+shown	Pinyin14	T9
+switch	Number	Editing	T9|a@1	0
+switch			Number	0
+numbers	d|grouped|number|df,er,gh,jk,cv,ty,bn,op,m,zx,as,ui,l,wq|1|1|2|
+field	1
+field	1
+switch	Number	Symbol	T9	0
+switch	Editing		T9	0
+switch	Editing	Symbol	T9|a@1	0
+shown	Editing	Text|a@b@1
+switch		Symbol	Number	1
+shown	T9|a@1	Symbol
+switch	Number		Number|b@0	0
+switch		Symbol	Text|a	0
+im	Pinyin14	Editing
+im	T9	Number|a@1
+im	T9	Text
+switch			Text|a	0
+switch		Number	Symbol	0
+switch	Number	Editing	T9	0
+switch	Number	Number	Number|b@0	1
+switch		Editing	Symbol	1
+im	T9	Pinyin14
+switch	Editing	Editing	Editing	0
+field	1
+numbers	
+shown	T9	Pinyin14
+shown	Number|b@0	Text|a
+shown	Number	Text|a@b@1
+switch		Editing	Text|a	1
+switch	Editing	Number	Pinyin14	0
+switch		Symbol	Text	1
+shown	Text|a@b@1	T9|a@1
+switch	Editing	Text	Number|b@0	1
+field	0
+shown	Text|a	T9
+shown	Text	Text|a
+switch	Number	Editing	Text	0
+switch	Number		Number|a@1	1
+switch	Editing		Number	0
+switch	Number		Pinyin14	0
+switch	Number	Editing	Text|a	1
+shown	T9|a@1	Number|a@1
+field	1
+numbers	
+switch	Editing	Symbol	T9	1
+switch	Editing	Number	Text	0
+field	0
+switch	Number	Symbol	Pinyin14	1
+im	Text	Number|b@0
+im	T9|a@1	T9
+shown	Pinyin14	Text
+numbers	
+field	1
+switch	Text		Editing	0
+im	Pinyin14	Text|a
+shown	Editing	T9|a@1
+im	Text	Number|b@0
+numbers	c|number|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|phone
+switch	Editing	Editing	Number|a@1	0
+shown	Number|a@1	Symbol
+switch		Editing	Text|a	1
+im	T9	Pinyin14
+shown	Number|b@0	Number|b@0
+shown	Number	Number|b@0
+im	Text	Symbol
+switch	Symbol	Editing	Text	0
+switch	Number	Text	Symbol	0
+switch	Symbol	Text	Symbol	1
+switch		Number	Number|b@0	1
+switch	Number	Number	Number|b@0	1
+shown	T9	Editing
+im	T9|a@1	Number
+numbers	
+shown	Number	Number|a@1
+field	0
+shown	Number|b@0	Symbol
+switch	Symbol	Symbol	Number	1
+switch		Editing	Symbol	1
+im	Text	Text|a
+switch		Symbol	Editing	0
+switch			Symbol	0
+field	1
+switch	Symbol		Number|a@1	1
+numbers	
+im	T9|a@1	Number
+switch		Editing	Number|a@1	1
+switch	Text	Text	Symbol	1
+shown	Text	Text|a
+switch			Number|b@0	1
+switch		Text	Text|a@b@1	0
+shown	Text|a@b@1	Number|a@1
+shown	Number|a@1	Number|b@0
+numbers	c|grouped|qwerty|we,fg,u,h,z,jk,v,xc,y,l;,bn,q,rt,p,a,sd,io,m|0|0|2|full
+im	T9	Pinyin14
+switch	Text		Number|a@1	0
+im	T9	Number|b@0
+numbers	d|number||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone
+shown	Text|a	Text
+im	T9	T9
+numbers	a|number|nine|qw,qw|1|0|1|full,phone
+switch	Text		Pinyin14	1
+switch	Number		Number	0
+switch	Number		Text|a@b@1	1
+switch	Symbol		T9|a@1	0
+numbers	
+switch	Symbol	Editing	Number	0
+im	Text	Pinyin14
+shown	Number|b@0	Text|a@b@1
+field	1
+shown	Pinyin14	Number|a@1
+switch	Text	Text	T9	1
+numbers	
+im	T9	Pinyin14
+shown	Text|a	T9|a@1
+im	Pinyin14	T9
+shown	Number|a@1	Number
+switch		Text	Symbol	1
+field	0
+field	0
+field	1
+numbers	d|nine|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone
+switch	Text	Number	Number|b@0	0
+im	T9	Number
+field	0
+numbers	b|letters|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|
+switch		Editing	T9	0
+shown	Text|a	T9|a@1
+switch		Number	Pinyin14	1
+switch	Editing	Editing	Number|b@0	1
+numbers	
+switch			Number	0
+im	T9	Pinyin14
+im	T9|a@1	Number|b@0
+switch		Number	Editing	1
+switch		Symbol	Number	0
+field	0
+shown	T9|a@1	Text|a
+switch	Number		Symbol	1
+field	1
+numbers	
+im	T9|a@1	Pinyin14
+im	Pinyin14	Editing
+im	T9	Text|a
+field	0
+switch	Editing		Editing	0
+switch	Number		Editing	0
+switch	Text	Number	Symbol	1
+im	Pinyin14	Number
+numbers	b|symbols|k18||1|0|0|phone
+numbers	b|grouped|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full
+im	T9|a@1	Symbol
+field	0
+shown	T9|a@1	Pinyin14
+switch	Number	Text	Pinyin14	0
+im	T9	Text
+numbers	c|number||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full
+shown	Text	Pinyin14
+switch	Number	Text	Number	0
+switch			Text	1
+switch	Number	Text	Text|a	0
+numbers	
+switch	Number		Editing	0
+switch	Number	Editing	Number|b@0	1
+shown	Number|b@0	Text|a@b@1
+switch	Text		Text|a	1
+switch	Number		Number|b@0	0
+switch			Text|a	1
+im	T9|a@1	T9
+shown	Number|b@0	Symbol
+switch	Symbol	Editing	Number|b@0	0
+switch			Text|a	1
+shown	Pinyin14	Text|a
+field	0
+numbers	b|grouped|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone
+im	Pinyin14	Editing
+field	1
+field	1
+field	0
+switch		Text	Pinyin14	0
+field	0
+im	T9	Number
+im	T9	Number|b@0
+switch	Editing		Text	1
+shown	Number|a@1	Editing
+shown	Symbol	Text|a
+switch	Number	Text	Number|b@0	1
+switch			Text|a@b@1	0
+shown	Text|a	Number
+shown	Number|b@0	T9|a@1
+shown	Text	Number|a@1
+im	T9	T9
+im	T9	Text|a@b@1
+im	T9|a@1	Editing
+numbers	b|symbols|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|full
+numbers	b|grouped||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|phone
+switch	Symbol	Editing	Number	1
+switch			Text	0
+numbers	
+shown	Number|b@0	Number
+im	T9	Number|b@0
+im	Pinyin14	Pinyin14
+switch	Symbol	Editing	Text	1
+shown	Text|a	T9|a@1
+switch	Number		Symbol	1
+numbers	
+im	T9	Symbol
+numbers	c|symbols|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone
+field	0
+shown	Number|b@0	Editing
+switch	Editing	Number	Number|a@1	1
+switch			Editing	1
+im	T9	Number
+field	0
+switch		Editing	Number	1
+field	1
+switch	Text	Text	Number	0
+switch	Text		Number|a@1	0
+im	T9	Symbol
+field	1
+switch	Symbol		Text|a@b@1	1
+switch	Editing	Text	Text	0
+field	0
+switch	Editing	Symbol	T9|a@1	1
+numbers	
+shown	Editing	Text
+switch	Number	Number	Symbol	0
+numbers	
+switch	Number	Text	Text|a	1
+switch	Number		Number|a@1	1
+shown	Pinyin14	T9
+numbers	
+shown	Symbol	T9|a@1
+switch	Text		Pinyin14	0
+im	T9	Text|a
+field	0
+im	Pinyin14	T9
+switch	Editing		Number|b@0	0
+im	T9	Symbol
+shown	Number	Number|a@1
+shown	Text	Text|a
+switch	Symbol	Number	Pinyin14	1
+field	0
+im	T9	Number|b@0
+im	Pinyin14	Pinyin14
+shown	Text|a@b@1	Number
+field	1
+shown	Editing	Pinyin14
+switch			Text|a@b@1	1
+im	T9	Number
+numbers	
+im	T9|a@1	Pinyin14
+switch	Symbol	Text	Text|a@b@1	1
+numbers	
+im	Pinyin14	Number|b@0
+switch		Number	Pinyin14	1
+numbers	
+im	T9	Symbol
+switch			T9	0
+im	Text	Symbol
+switch	Symbol	Editing	T9	0
+im	T9	Symbol
+switch		Symbol	Text|a	1
+im	T9	Number
+field	1
+shown	T9	T9
+field	1
+im	T9|a@1	Number
+switch		Text	T9	1
+switch	Editing	Symbol	Editing	0
+switch	Number		Number	0
+switch		Text	T9|a@1	1
+switch		Text	Text	0
+im	T9|a@1	Editing
+switch	Text	Text	T9	1
+im	T9|a@1	Pinyin14
+im	Text	Pinyin14
+im	Pinyin14	Number
+shown	Number|b@0	Pinyin14
+switch	Number	Text	Number	0
+numbers	b|symbols|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full
+im	Pinyin14	T9|a@1
+shown	T9|a@1	Text|a
+numbers	d|grouped|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|
+field	1
+field	0
+switch			Text|a	1
+shown	Text|a@b@1	Text
+switch			Number	1
+numbers	d|grouped|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone
+switch		Symbol	Number	1
+numbers	d|grouped|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|
+switch			Number|a@1	0
+shown	Text	T9
+switch		Number	Text	1
+shown	Editing	Editing
+switch	Symbol	Number	Number|b@0	0
+im	Pinyin14	Number|b@0
+im	Text	Pinyin14
+switch	Text		Pinyin14	0
+field	0
+im	T9	Text|a@b@1
+switch	Editing	Symbol	Text|a@b@1	1
+im	T9	Symbol
+switch	Text		Text|a	1
+switch	Text	Text	Text|a	0
+field	0
+im	Pinyin14	Text
+switch		Text	Symbol	1
+switch	Number	Editing	T9	0
+switch	Text	Symbol	Number|a@1	0
+im	T9|a@1	Number|b@0
+shown	Text|a@b@1	Number|b@0
+im	T9	Number
+switch	Text	Text	Number	0
+switch	Number	Number	Number|b@0	0
+switch		Editing	T9	1
+switch	Text		Pinyin14	0
+switch		Number	Editing	0
+switch	Editing	Symbol	Number|a@1	0
+im	Text	Pinyin14
+numbers	
+field	1
+switch	Symbol	Number	Text|a@b@1	1
+switch	Symbol	Editing	T9|a@1	0
+im	Pinyin14	Number|a@1
+im	T9	Text
+numbers	
+switch	Text	Editing	Text|a@b@1	1
+field	0
+im	Pinyin14	Text|a@b@1
+field	0
+switch		Symbol	T9|a@1	0
+numbers	
+numbers	c|other|k18||1|1|2|
+switch			Number|b@0	0
+switch		Text	Pinyin14	1
+im	T9|a@1	Number|b@0
+switch	Symbol	Text	Pinyin14	0
+switch	Editing	Editing	Number|a@1	0
+field	0
+im	T9	Pinyin14
+switch	Text	Text	Text	0
+im	T9|a@1	Symbol
+switch	Symbol		Symbol	0
+switch		Text	T9|a@1	0
+field	0
+switch	Editing		Number|a@1	1
+im	Text	Symbol
+switch	Number		Number|b@0	0
+im	T9|a@1	Number|a@1
+shown	Text	T9
+switch	Number	Editing	Pinyin14	0
+numbers	a|other|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|phone
+shown	Number|b@0	Number
+im	T9	Editing
+switch	Number	Text	Editing	0
+field	1
+field	0
+im	T9|a@1	Text|a
+numbers	b|grouped|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full
+field	1
+im	Pinyin14	Number|a@1
+numbers	
+switch	Number	Editing	Text|a	0
+field	1
+switch	Symbol	Symbol	Number|b@0	1
+im	Pinyin14	Text|a
+im	Text	Number|b@0
+im	T9	Editing
+shown	T9	Text
+switch		Editing	Pinyin14	1
+shown	Editing	Text|a
+im	T9	Editing
+im	T9	Text|a
+im	Text	T9|a@1
+shown	Number|b@0	T9
+field	0
+im	Text	Number
+shown	T9	Editing
+numbers	
+switch			Text|a	1
+numbers	
+im	T9	T9|a@1
+switch		Number	Number|b@0	0
+switch	Text	Editing	Editing	0
+shown	Text|a	Text|a
+im	T9|a@1	Text|a@b@1
+im	T9|a@1	Number
+numbers	d|other|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full
+switch	Symbol		T9|a@1	0
+numbers	d|other|||0|1|0|phone
+switch	Symbol	Text	Symbol	0
+im	Text	Number|a@1
+im	T9|a@1	Text|a@b@1
+switch	Symbol	Text	T9|a@1	1
+field	0
+im	Text	Number|b@0
+switch	Number	Text	Number|b@0	0
+im	T9|a@1	Number
+numbers	
+switch	Number	Text	Text	1
+field	1
+shown	Number|a@1	Text|a@b@1
+switch	Symbol	Text	Editing	1
+switch		Text	Symbol	1
+shown	T9	Text|a@b@1
+im	T9	Editing
+switch	Text	Editing	Text|a	0
+numbers	
+im	T9|a@1	Number|a@1
+im	T9|a@1	Text|a@b@1
+switch	Editing		Number	0
+switch	Editing	Editing	Text|a	0
+switch	Editing		Text	1
+im	T9	Number|b@0
+switch			Pinyin14	1
+switch	Editing	Number	T9|a@1	0
+numbers	b|other|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full
+field	1
+shown	Pinyin14	Number|b@0
+field	1
+field	0
+switch			Number|a@1	1
+numbers	
+shown	Text|a	Pinyin14
+switch	Symbol	Symbol	Number	1
+im	T9	Editing
+shown	Text|a@b@1	Pinyin14
+numbers	
+im	T9	Text
+im	T9	Text|a
+switch	Editing		T9|a@1	1
+im	T9	Text
+numbers	c|number|nine|op,df,bn,cv,er,zx,m,as,l,wq,gh,ty,ui,jk|0|0|2|phone
+switch	Symbol	Number	Number|a@1	1
+switch	Editing		Text	0
+shown	Text	Text
+switch	Symbol	Editing	Editing	0
+switch	Text	Editing	Text|a@b@1	1
+field	1
+im	T9|a@1	T9|a@1
+switch			T9|a@1	1
+im	T9|a@1	T9
+numbers	c|letters|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|1|full,phone
+im	T9	Editing
+switch		Editing	Symbol	1
+switch	Symbol		Text|a	1
+switch	Symbol	Text	T9	1
+shown	Text|a@b@1	Text
+im	T9|a@1	Text
+im	Text	Text
+switch		Symbol	Number|a@1	1
+switch	Editing		Number	0
+field	0
+numbers	
+numbers	
+shown	Text|a@b@1	Number|b@0
+switch	Text	Text	T9	0
+numbers	
+numbers	
+switch	Text	Editing	Pinyin14	1
+im	T9	T9|a@1
+numbers	b|grouped|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone
+im	Pinyin14	Symbol
+field	0
+switch			Number|a@1	0
+im	Pinyin14	Text|a@b@1
+im	T9	Editing
+switch		Editing	Pinyin14	1
+im	Text	Text|a@b@1
+field	0
+im	T9	Symbol
+switch			Text|a@b@1	0
+switch		Number	Number|b@0	1
+switch	Text	Symbol	Text|a@b@1	1
+im	Text	Text|a@b@1
+im	Text	Text|a
+switch	Text	Editing	Symbol	0
+numbers	
+shown	Editing	Text|a
+switch	Symbol	Number	Editing	1
+im	Pinyin14	Text
+numbers	
+numbers	c|number|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full
+im	Text	Number|a@1
+shown	Editing	T9|a@1
+shown	Number|b@0	Number|b@0
+im	Text	Editing
+im	Text	T9
+im	T9	Number|b@0
+switch	Text	Symbol	Pinyin14	1
+switch	Symbol		Text	0
+field	0
+switch			T9	1
+im	Pinyin14	Number|b@0
+switch	Text	Number	T9|a@1	1
+im	T9	Text|a@b@1
+im	T9	Number|a@1
+numbers	
+switch	Editing		T9	0
+shown	T9|a@1	Number|a@1
+im	Text	T9|a@1
+shown	Editing	Number
+switch	Editing	Editing	Text	0
+field	0
+im	T9	Text|a
+im	Pinyin14	T9
+numbers	
+shown	Number|a@1	Number|a@1
+switch	Number		Text|a@b@1	0
+im	T9	T9
+im	T9	Symbol
+im	Text	Text
+im	T9	Symbol
+switch	Number	Text	T9|a@1	1
+shown	T9	Text|a
+im	Text	Number|a@1
+switch	Text		T9|a@1	0
+numbers	b|grouped||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full,phone
+shown	T9|a@1	Symbol
+im	T9|a@1	Text|a
+shown	T9|a@1	Number
+switch	Number	Number	Text|a	1
+switch	Symbol	Editing	Number|b@0	1
+numbers	
+im	Text	Number
+switch	Editing	Editing	Number|b@0	0
+field	0
+switch	Number	Symbol	T9	0
+field	0
+numbers	b|other||qwert,bnm,ghjkl,zxcv,yuiop,asdf|1|0|1|phone
+shown	Number|b@0	Text|a@b@1
+numbers	c|letters|number|z,io,q,jk,a,we,xc,h,m,bn,v,u,l;,sd,y,rt,p,fg|1|1|0|full
+switch	Number	Symbol	Number|b@0	1
+numbers	d|other|k14|qw,qw|1|0|0|full
+switch		Editing	Symbol	0
+switch		Symbol	Editing	1
+switch	Symbol	Text	Text	0
+im	T9	Editing
+im	Text	Editing
+im	T9|a@1	Number|a@1
+switch	Text		Pinyin14	1
+field	1
+switch	Symbol	Number	Text|a	0
+switch	Number	Text	Number	1
+numbers	d|other|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|
+shown	T9	Number|a@1
+im	T9	Pinyin14
+im	T9	Symbol
+switch	Number	Text	Number	0
+switch		Number	Pinyin14	0
+shown	Number|a@1	Editing
+field	0
+field	1
+switch	Text		T9	0
+switch	Number	Symbol	T9|a@1	0
+switch	Text	Symbol	T9	0
+im	Pinyin14	Text
+switch			Number|b@0	0
+switch	Number		Pinyin14	1
+field	1
+numbers	a|grouped|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|2|full
+switch		Editing	Number	0
+im	Text	Pinyin14
+switch		Text	Number|a@1	0
+switch	Text	Editing	Editing	0
+switch			Number	0
+field	1
+switch	Number		Pinyin14	1
+switch			Pinyin14	0
+switch	Number	Symbol	Pinyin14	1
+numbers	
+shown	Number|b@0	Number
+shown	Symbol	Text|a@b@1
+switch	Number	Text	T9|a@1	1
+numbers	b|other|k14|qw,qw|1|0|1|full
+switch	Text	Editing	Pinyin14	1
+switch	Number	Symbol	Text|a	1
+switch	Number	Number	Text	0
+switch	Editing	Text	Number	1
+im	T9|a@1	Text|a@b@1
+shown	Number|b@0	T9|a@1
+switch			T9	0
+field	1
+switch		Text	T9	0
+shown	Editing	T9|a@1
+switch	Text	Editing	Number|a@1	1
+switch	Editing	Editing	T9	0
+field	0
+im	Text	Number|a@1
+switch	Number		Symbol	0
+switch	Number	Number	Symbol	0
+switch		Text	Number	1
+switch	Symbol		Number|b@0	1
+field	1
+field	0
+switch			Number	0
+shown	Symbol	Text|a@b@1
+numbers	
+switch		Text	Symbol	0
+field	0
+im	Text	Text|a@b@1
+shown	Editing	Text
+switch	Editing	Symbol	Text	1
+im	T9	Number|b@0
+im	T9|a@1	T9
+numbers	d|letters|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full
+switch	Editing	Number	T9|a@1	1
+field	0
+im	T9	Number
+im	Text	T9
+switch	Text	Editing	Pinyin14	0
+switch	Text		Text|a@b@1	1
+switch	Symbol	Number	Symbol	1
+field	0
+field	0
+im	Text	Text|a@b@1
+field	0
+switch		Editing	Number	0
+field	0
+numbers	
+im	Pinyin14	Text|a
+field	0
+shown	Symbol	Text|a
+numbers	
+shown	Text|a@b@1	Text
+field	1
+field	0
+shown	Symbol	T9|a@1
+switch	Number	Symbol	Editing	1
+im	T9|a@1	Text|a
+shown	T9|a@1	Editing
+im	Pinyin14	T9|a@1
+switch		Editing	T9	0
+im	Pinyin14	Editing
+switch		Symbol	Number|a@1	0
+shown	Text	Editing
+field	1
+field	1
+im	T9	T9|a@1
+shown	Symbol	T9|a@1
+im	T9|a@1	Text|a@b@1
+shown	Number|a@1	Text
+numbers	
+switch			Number|b@0	0
+im	Text	Text|a@b@1
+switch	Text	Symbol	Editing	1
+shown	Text	Number|b@0
+switch		Text	Editing	1
+shown	Text	Text|a
+shown	Number	Pinyin14
+switch	Editing	Text	Number|b@0	0
+switch	Text		Text	0
+im	T9|a@1	Text|a
+switch		Symbol	T9|a@1	0
+switch	Number		Symbol	1
+im	Text	Number|a@1
+numbers	
+numbers	
+im	Text	Text|a@b@1
+im	T9|a@1	Pinyin14
+switch	Symbol		Number	1
+switch		Text	Number	1
+numbers	
+switch		Number	Pinyin14	0
+im	T9	T9|a@1
+switch	Number	Text	T9	1
+switch		Symbol	Number|a@1	0
+field	0
+field	1
+switch			Text|a@b@1	0
+switch	Number	Editing	Number|b@0	1
+shown	Number	Text|a@b@1
+shown	Text|a	Symbol
+switch		Number	Number	1
+switch		Number	Number|b@0	1
+field	1
+switch	Number	Number	Symbol	1
+im	T9	Text|a
+switch	Text		Text	0
+im	T9	Pinyin14
+numbers	
+shown	Number|b@0	Pinyin14
+switch	Editing	Text	T9|a@1	0
+switch	Text	Editing	Editing	1
+im	Pinyin14	Number
+switch	Symbol		T9|a@1	0
+switch	Editing	Symbol	T9	0
+switch	Symbol	Number	Pinyin14	1
+switch	Text		T9|a@1	0
+switch	Number	Number	Text|a	1
+shown	Number|b@0	Symbol
+shown	Number|a@1	Editing
+switch		Number	T9	1
+shown	Pinyin14	Number|a@1
+im	T9|a@1	Pinyin14
+switch	Number	Number	Text|a	0
+switch	Text	Symbol	Symbol	1
+im	Text	Text
+im	Pinyin14	Text|a
+im	T9	Text|a@b@1
+switch	Text	Editing	Number|a@1	0
+im	Text	Pinyin14
+field	1
+numbers	a|other|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|
+switch	Text		T9	1
+switch	Text	Symbol	Number	0
+numbers	a|grouped|k18||1|1|2|full
+field	0
+im	T9|a@1	T9
+switch	Editing	Symbol	Text|a@b@1	0
+numbers	
+field	0
+switch		Symbol	Number|b@0	0
+switch	Number	Text	T9	0
+shown	Number|a@1	Text|a
+numbers	a|grouped|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|phone
+shown	Number	Number|b@0
+shown	Number|b@0	Pinyin14
+im	T9|a@1	T9
+im	Text	T9|a@1
+im	Text	Editing
+field	1
+im	T9|a@1	Number|b@0
+im	T9	Text|a
+numbers	
+shown	Pinyin14	Number
+switch		Text	Symbol	1
+switch		Number	Number|b@0	0
+switch	Number	Number	Symbol	0
+switch	Symbol	Text	T9	0
+im	T9|a@1	Symbol
+im	Text	Text|a
+switch	Text		Number|b@0	0
+switch	Number		T9|a@1	0
+switch		Number	Number|b@0	0
+numbers	d|grouped|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|full
+switch	Editing	Number	Number	0
+switch			Symbol	1
+im	T9	Symbol
+numbers	
+im	T9|a@1	Pinyin14
+im	T9	Number|b@0
+numbers	
+switch	Symbol		Symbol	1
+switch			Text|a@b@1	1
+im	T9	Number|b@0
+switch	Editing	Text	Number|a@1	0
+im	T9|a@1	Text|a
+switch	Editing	Editing	T9	0
+switch		Editing	Text|a@b@1	0
+shown	Number|b@0	Number|b@0
+im	T9|a@1	Text|a
+switch	Number		Text|a@b@1	1
+numbers	c|other|nine|qw,qw|1|0|0|full
+field	0
+switch			Pinyin14	0
+switch		Editing	Number|a@1	0
+im	Pinyin14	Symbol
+field	1
+switch	Text	Symbol	Symbol	0
+switch	Editing	Text	Text	1
+im	Text	Number|b@0
+shown	Number	Text
+switch		Editing	Text|a	0
+numbers	
+switch		Text	T9	0
+numbers	c|nine|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|full
+switch	Text	Text	T9|a@1	1
+im	Text	Number
+field	1
+switch	Symbol	Symbol	Number|b@0	1
+switch	Number	Symbol	Editing	1
+im	T9|a@1	Text|a
+numbers	
+switch		Symbol	Text|a@b@1	0
+field	1
+switch	Text	Symbol	Text|a@b@1	0
+field	1
+im	Text	Number|a@1
+numbers	a|grouped|nine||1|1|1|phone
+shown	Text	Number|b@0
+im	Text	Text
+field	1
+shown	Text|a	T9
+shown	Pinyin14	T9
+field	1
+numbers	
+im	T9	Text|a
+switch		Number	T9|a@1	1
+switch	Number		Number	0
+field	1
+im	T9	Number
+switch	Editing		Number	0
+switch	Number	Number	Symbol	0
+switch	Symbol	Number	Pinyin14	0
+switch			Text	1
+numbers	c|nine|k14|h,p,io,z,m,sd,jk,u,q,bn,rt,v,a,we,y,xc,l;,fg|1|1|2|full
+im	T9	Number
+field	0
+im	Pinyin14	Number
+im	Pinyin14	Text
+field	1
+im	Pinyin14	Number|b@0
+shown	Text|a	Symbol
+switch	Symbol	Symbol	Text	0
+im	T9	Text
+im	Text	Number|b@0
+field	1
+numbers	
+shown	Number|b@0	Number
+switch		Symbol	Text|a@b@1	1
+im	Text	Number
+switch	Text		T9	0
+switch	Text		Text|a	0
+im	T9	Number|a@1
+switch		Symbol	Pinyin14	0
+im	T9	Text|a
+field	1
+switch	Number	Editing	Symbol	1
+switch	Symbol	Symbol	Text|a@b@1	1
+switch	Number		Text	1
+im	T9	Number
+numbers	b|grouped|k14||1|1|0|full
+im	Pinyin14	Text|a
+im	T9	Number|a@1
+switch	Number	Editing	Pinyin14	0
+im	Text	T9
+numbers	
+switch			Text|a@b@1	1
+im	Pinyin14	T9|a@1
+im	T9	T9|a@1
+im	Text	Number|b@0
+switch			Number	1
+field	1
+im	T9|a@1	Pinyin14
+field	0
+im	T9|a@1	Text|a@b@1
+switch	Number	Symbol	Text|a	1
+switch	Symbol		Number|a@1	0
+shown	Editing	Editing
+im	Pinyin14	T9
+numbers	d|nine|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|full
+im	Text	Text
+numbers	
+numbers	
+shown	Text|a	Editing
+field	0
+switch	Number	Editing	Number	1
+im	Text	Editing
+shown	Text	T9
+switch	Symbol	Text	Text|a	0
+switch	Editing	Symbol	Number	1
+im	Pinyin14	Symbol
+shown	Editing	Text|a@b@1
+im	T9	Symbol
+switch			T9	1
+im	T9|a@1	T9
+switch			T9|a@1	1
+switch	Editing		Text|a@b@1	1
+im	T9|a@1	Editing
+im	T9	Text
+switch	Editing	Editing	Number	1
+im	T9|a@1	Number
+numbers	a|number|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|phone
+switch		Number	Text|a	1
+switch	Editing		Number|a@1	0
+numbers	b|grouped|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full
+im	T9	Pinyin14
+shown	Symbol	Pinyin14
+switch			Text|a	1
+switch	Number	Editing	Symbol	1
+switch	Editing	Editing	Text	0
+field	1
+im	Pinyin14	Symbol
+im	T9	T9|a@1
+im	Text	Pinyin14
+switch	Editing		T9|a@1	1
+numbers	
+field	0
+switch	Text	Number	Symbol	1
+switch	Text	Number	Number	1
+im	T9	Number|a@1
+switch		Editing	T9	0
+im	T9|a@1	T9|a@1
+im	T9|a@1	Editing
+switch	Number	Text	Number|a@1	1
+switch	Number	Text	Text|a	1
+field	1
+switch			T9	1
+switch	Number	Number	Pinyin14	0
+im	Text	T9
+numbers	
+shown	Pinyin14	Text|a
+shown	Symbol	Text|a@b@1
+switch	Symbol	Symbol	Number|b@0	1
+switch	Editing	Number	Text|a	0
+im	T9	Text|a
+switch	Text	Number	Number|a@1	0
+field	1
+im	T9|a@1	Text
+im	T9	T9|a@1
+switch			T9	0
+field	0
+shown	T9	Editing
+switch	Number		Number	1
+switch	Symbol	Editing	Number|b@0	0
+im	T9	Symbol
+switch		Symbol	Text|a@b@1	0
+switch		Symbol	Number	1
+switch	Editing	Number	Text	1
+im	Text	Text|a@b@1
+shown	Editing	Text|a@b@1
+shown	T9|a@1	Text
+numbers	
+shown	Symbol	Number|b@0
+switch		Number	Text	0
+im	Pinyin14	Pinyin14
+numbers	d|grouped|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone
+field	0
+im	T9	Number
+switch	Number		Number	0
+shown	Symbol	Number
+numbers	c|letters|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|full
+numbers	
+switch	Text	Number	Text|a@b@1	0
+switch	Symbol		Number|b@0	0
+switch	Text	Editing	Editing	0
+im	Text	Number|a@1
+switch	Text	Editing	Symbol	0
+field	1
+numbers	c|letters|qwerty|gh,as,ty,jk,m,er,bn,op,cv,zx,l,qw,df,ui|0|1|0|full,phone
+switch	Text		Number	1
+im	T9|a@1	Number|b@0
+switch	Editing	Number	T9|a@1	0
+numbers	
+shown	Text|a@b@1	Symbol
+shown	Number|a@1	Pinyin14
+im	T9	Text
+im	Text	Number|b@0
+field	0
+im	T9|a@1	Text|a@b@1
+switch		Symbol	Editing	0
+numbers	b|letters|qwerty|yuiop,bnm,asdf,zxcv,qwert,ghjkl|1|0|1|
+im	T9	Number|a@1
+switch	Editing		Editing	1
+im	Pinyin14	Symbol
+numbers	
+im	Pinyin14	Symbol
+numbers	
+im	T9	Text|a
+switch			Number|b@0	1
+switch		Text	Text	1
+shown	Text	Number|a@1
+numbers	b|letters||qw,qw|1|1|2|phone
+switch	Editing	Text	Text	0
+switch		Editing	Number	0
+switch		Symbol	Number|a@1	1
+im	Pinyin14	Number|b@0
+switch		Editing	Text	1
+numbers	d|nine|qwerty||1|1|0|full
+im	Text	Symbol
+switch	Editing		Number|b@0	0
+im	Pinyin14	Pinyin14
+switch	Text	Editing	Text|a@b@1	0
+switch	Editing	Text	Editing	1
+im	T9	Number|b@0
+field	0
+switch	Symbol		Editing	0
+field	1
+switch	Editing	Number	T9	0
+im	T9	Number|a@1
+im	T9|a@1	Number|b@0
+im	T9|a@1	Text|a
+field	0
+im	T9	Editing
+switch	Text		Editing	0
+im	T9	Editing
+shown	Number|b@0	Number|a@1
+field	0
+switch	Text	Text	Text|a@b@1	1
+switch	Editing		Text	0
+switch	Text	Number	Text|a@b@1	1
+numbers	c|nine||cv,gh,qw,ty,zx,m,jk,bn,op,df,er,as,l,ui|1|0|2|phone
+switch			Symbol	1
+im	T9|a@1	Text|a
+im	Pinyin14	Number|a@1
+numbers	
+im	T9	Number|a@1
+field	1
+im	T9	Number
+switch			Number	0
+im	Pinyin14	Number|a@1
+switch	Editing		T9|a@1	0
+switch	Editing		Symbol	1
+field	0
+numbers	
+switch		Text	T9|a@1	0
+switch			Text|a	0
+switch	Text	Number	Number|b@0	0
+shown	Text|a@b@1	Text|a
+im	Pinyin14	T9|a@1
+im	T9	Number|a@1
+shown	T9|a@1	T9|a@1
+switch	Number	Number	Number|b@0	0
+im	T9	Text|a@b@1
+shown	Text	T9|a@1
+shown	Symbol	Number|a@1
+switch	Number		Pinyin14	1
+numbers	
+im	Pinyin14	Number
+switch	Text	Number	Text|a	1
+numbers	
+switch	Number		Number	1
+shown	Number|b@0	Pinyin14
+numbers	
+switch			Symbol	0
+im	T9|a@1	T9|a@1
+switch	Number		Text	0
+switch			T9|a@1	0
+shown	T9	Text|a
+shown	Text|a	Editing
+shown	Text|a	Text|a@b@1
+im	T9	Editing
+im	T9	Text|a
+field	0
+switch	Text	Number	Symbol	1
+switch		Text	Symbol	1
+im	Text	Number
+numbers	a|symbols|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|
+switch		Number	Text|a	0
+switch		Number	Text|a@b@1	1
+switch	Editing	Text	T9|a@1	0
+switch	Number	Editing	Text|a	1
+switch		Symbol	Text	1
+switch	Text	Editing	Number|a@1	1
+switch	Text		Pinyin14	1
+switch	Editing	Number	T9	1
+im	T9	Pinyin14
+shown	Number|b@0	Symbol
+field	0
+switch		Number	Text|a@b@1	0
+field	0
+shown	Number|a@1	Text
+numbers	d|number|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full,phone
+numbers	
+im	T9	Symbol
+switch	Text		T9|a@1	0
+switch			Symbol	0
+im	T9	Text|a
+switch	Editing	Symbol	T9|a@1	0
+im	T9	Number|a@1
+field	1
+switch	Number		Pinyin14	0
+shown	Symbol	Symbol
+im	T9	Text
+numbers	c|nine|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|phone
+switch	Text		Number	1
+switch	Symbol		Number	0
+numbers	b|grouped|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full
+switch	Symbol	Number	Number|b@0	0
+shown	Text	T9
+switch	Editing	Symbol	T9|a@1	0
+im	Pinyin14	Editing
+field	0
+shown	T9	Text|a
+im	T9	Text
+switch	Number	Editing	T9|a@1	0
+im	T9	Text|a@b@1
+im	Text	Symbol
+field	0
+switch	Text	Number	T9	1
+shown	Number|a@1	T9
+switch	Text	Symbol	Text	1
+shown	T9	Symbol
+field	1
+im	T9	Text|a@b@1
+switch		Symbol	Number|b@0	0
+numbers	
+im	Pinyin14	Text|a
+switch	Number		Text|a@b@1	1
+switch		Number	T9|a@1	1
+switch			T9	1
+switch		Text	Text|a@b@1	0
+switch	Symbol	Symbol	T9|a@1	0
+shown	Text	Number
+im	T9	Text|a
+switch	Text		Number	0
+switch	Symbol	Text	Text|a@b@1	1
+field	0
+im	T9	Pinyin14
+shown	Text|a	T9|a@1
+switch			T9|a@1	0
+numbers	
+switch	Editing	Symbol	Text	1
+switch	Text	Symbol	Text|a	1
+shown	Pinyin14	Symbol
+im	T9	Number|b@0
+switch	Number	Symbol	Symbol	0
+im	T9	Editing
+shown	Number|a@1	Number|b@0
+switch		Number	T9	0
+im	T9	Number|b@0
+switch			Pinyin14	0
+numbers	a|letters|k14|qw,qw|1|1|0|full,phone
+switch	Number		Text	1
+im	T9	T9
+numbers	d|symbols|qwerty|op,q w,df,er,ui,as,ty,jk,gh,l,cv,bn,zx,m|1|1|0|full,phone
+field	0
+switch	Number	Symbol	Text|a@b@1	0
+im	Pinyin14	Pinyin14
+numbers	d|letters|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|phone
+im	T9	T9|a@1
+numbers	
+field	0
+switch	Symbol		Editing	1
+switch	Text	Number	Number	1
+switch	Editing	Editing	Number|b@0	1
+numbers	
+switch	Symbol		Pinyin14	1
+field	1
+shown	Number	Pinyin14
+switch	Editing		Number|b@0	1
+switch			Pinyin14	1
+im	Pinyin14	Symbol
+field	0
+shown	T9	T9
+numbers	
+field	0
+field	0
+im	Text	Text
+shown	T9	T9|a@1
+shown	Text|a	Text|a
+field	1
+numbers	
+field	1
+im	T9	Number|a@1
+im	Pinyin14	Pinyin14
+shown	Text|a	Number|b@0
+im	T9	Number|b@0
+im	Pinyin14	Pinyin14
+switch		Number	Text|a	0
+switch		Editing	T9|a@1	0
+im	T9	Number|a@1
+im	T9	Number|b@0
+switch	Symbol	Editing	Symbol	0
+switch		Symbol	Text	1
+switch		Text	Number|b@0	0
+im	T9	T9|a@1
+field	0
+field	0
+im	T9|a@1	Pinyin14
+field	1
+switch		Symbol	T9|a@1	0
+switch	Symbol	Editing	Editing	1
+im	T9	Text|a@b@1
+switch			Pinyin14	1
+field	1
+im	Text	Text|a
+switch	Number	Number	Number|b@0	0
+numbers	d|nine|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|
+im	Pinyin14	Text|a@b@1
+numbers	d|letters|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|phone
+im	T9	Editing
+im	T9	Number|a@1
+field	0
+im	Text	Number
+im	T9	Number
+shown	Number	Pinyin14
+switch		Number	Pinyin14	0
+switch		Editing	Number	1
+switch		Number	Number|b@0	0
+switch			Pinyin14	0
+numbers	d|other||yuiop,zxcv,qwert,asdf,bnm,ghjkl|1|1|1|full
+switch		Editing	Pinyin14	0
+field	0
+switch	Editing	Symbol	Text|a	1
+im	T9|a@1	Pinyin14
+switch	Editing		Number|b@0	1
+field	1
+switch	Editing	Symbol	T9	1
+switch	Editing	Editing	Number	1
+im	T9	Number
+switch	Text		Text|a	1
+numbers	c|other|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|phone
+switch	Editing		Number|b@0	1
+switch	Symbol	Editing	Number|a@1	0
+field	1
+field	1
+field	0
+switch		Symbol	T9	0
+switch	Text	Text	Pinyin14	0
+im	Text	T9|a@1
+switch		Text	Pinyin14	0
+field	0
+numbers	a|nine|qwerty|qw,qw|1|0|1|full
+numbers	c|nine||as,cv,zx,gh,op,m,l,ty,wq,ui,er,df,bn,jk|0|0|2|phone
+switch			Number	1
+switch	Number	Editing	Pinyin14	1
+im	T9	Editing
+switch		Editing	Editing	1
+switch	Editing		Editing	1
+switch		Text	Symbol	1
+shown	T9|a@1	Number
+numbers	c|number|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|
+numbers	c|grouped|||1|1|0|
+switch	Number	Editing	Editing	0
+im	T9	Text
+switch	Number	Number	Editing	1
+switch			T9|a@1	1
+switch	Text	Text	Number|a@1	1
+im	Text	Pinyin14
+field	0
+im	T9|a@1	Number|a@1
+numbers	
+switch	Number	Editing	T9|a@1	1
+im	T9	Text|a
+field	0
+field	1
+shown	Text|a@b@1	Text
+switch	Editing		Symbol	0
+switch	Editing	Symbol	Number	1
+im	T9	Text|a
+switch	Editing		Pinyin14	1
+numbers	a|letters|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|phone
+im	T9	Number|b@0
+switch	Editing	Editing	Text	0
+switch	Editing	Editing	Symbol	1
+numbers	c|grouped|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone
+switch	Symbol		Text|a	0
+shown	Text	Number|a@1
+switch	Editing	Number	T9|a@1	1
+shown	Number|a@1	Symbol
+im	T9	Text
+switch	Symbol	Symbol	Text|a@b@1	0
+im	T9	Text
+numbers	
+numbers	c|nine||bn,l,as,zx,gh,wq,ui,m,jk,cv,df,op,ty,er|1|1|0|phone
+field	0
+im	T9	Editing
+im	T9	T9|a@1
+switch	Text	Number	Number|a@1	1
+im	Pinyin14	T9
+shown	Text|a	Pinyin14
+switch	Text	Text	Text|a	1
+field	1
+numbers	d|nine|nine|er,jk,df,as,cv,op,q w,gh,l,bn,zx,ty,ui,m|0|0|0|full,phone
+field	0
+switch	Number	Editing	T9|a@1	0
+switch	Editing		Number|a@1	1
+im	Text	Text|a
+field	1
+field	0
+switch	Editing		Number|a@1	1
+shown	Text	Symbol
+im	T9	Text
+switch	Editing	Editing	Symbol	1
+im	T9|a@1	Text|a
+switch	Number		Number|a@1	1
+numbers	b|letters|nine|er,op,bn,l,cv,gh,zx,ty,jk,m,as,qw,ui,df|1|0|0|full
+switch			Text|a	0
+shown	Number	Editing
+switch	Text	Symbol	Editing	1
+im	T9|a@1	T9
+im	Pinyin14	Symbol
+field	0
+im	Text	T9|a@1
+field	1
+switch	Symbol	Symbol	Symbol	1
+switch		Editing	Pinyin14	1
+im	T9	Text
+switch		Text	T9	1
+shown	Text	Pinyin14
+switch		Text	Pinyin14	1
+im	T9	Text|a@b@1
+switch			Text|a@b@1	1
+im	T9	Number|a@1
+im	T9	Text|a
+im	T9	Text|a@b@1
+numbers	
+field	1
+field	1
+switch		Editing	Text|a	0
+shown	Pinyin14	Pinyin14
+field	0
+numbers	b|grouped|k18|qw,qw|1|1|1|full,phone
+switch		Text	Text|a@b@1	1
+shown	Text|a	Text

@@ -1,0 +1,4000 @@
+new
+move 1.0 2.5
+up 11
+up 37
+move 4.0 8.5
+up 26
+later 25
+tick 10
+down 8.0 16.5
+move 9.0 18.5
+move 10.0 20.5
+down 11.0 22.5
+later 400
+up 19
+move 14.0 28.5
+next
+up 400
+down 17.0 34.5
+down 18.0 36.5
+down 19.0 38.5
+up 37
+later 400
+move 22.0 44.5
+later 5
+move 24.0 48.5
+later 54
+tick 16
+down 27.0 54.5
+undo 16
+up 7
+up 11
+ended 0
+tick 51
+later 39
+finish 51
+later 20
+move 36.0 72.5
+tick 400
+move 38.0 76.5
+pause 400
+tick 51
+move 41.0 82.5
+move 42.0 84.5
+down 43.0 86.5
+move 44.0 88.5
+tick 400
+down 46.0 92.5
+move 47.0 94.5
+move 48.0 96.5
+up 4
+ended -1
+up 12
+up 36
+move 53.0 106.5
+later 45
+finish 58
+down 56.0 112.5
+down 57.0 114.5
+later 56
+next
+tick 31
+pause 800
+pause 400
+off
+cancel
+move 65.0 130.5
+finish 59
+undo 3
+undo 55
+undo 53
+up 400
+down 71.0 142.5
+up 47
+later 20
+move 74.0 148.5
+undo 39
+up 24
+move 77.0 154.5
+later 38
+move 79.0 158.5
+move 80.0 160.5
+move 81.0 162.5
+up 400
+later 11
+down 84.0 168.5
+undo 27
+move 86.0 172.5
+up 34
+move 88.0 176.5
+move 89.0 178.5
+up 15
+undo 400
+up 20
+undo 400
+up 400
+down 95.0 190.5
+move 96.0 192.5
+move 97.0 194.5
+pause 200
+undo 33
+later 400
+up 3
+down 102.0 204.5
+move 103.0 206.5
+cancel
+down 105.0 210.5
+up 43
+move 107.0 214.5
+move 108.0 216.5
+move 109.0 218.5
+later 59
+tick 400
+next
+down 113.0 226.5
+down 114.0 228.5
+later 44
+pause 200
+move 117.0 234.5
+later 37
+pause 800
+later 35
+undo 43
+tick 10
+later 400
+later 23
+down 125.0 250.5
+up 27
+next
+later 400
+undo 42
+up 56
+up 5
+move 132.0 264.5
+undo 26
+move 134.0 268.5
+move 135.0 270.5
+finish 400
+later 51
+finish 13
+tick 59
+down 140.0 280.5
+ended 1
+undo 18
+up 51
+down 144.0 288.5
+move 145.0 290.5
+off
+down 147.0 294.5
+move 148.0 296.5
+up 1
+later 6
+move 151.0 302.5
+undo 35
+later 1
+down 154.0 308.5
+move 155.0 310.5
+new
+later 400
+tick 12
+up 24
+move 160.0 320.5
+up 400
+move 162.0 324.5
+down 163.0 326.5
+move 164.0 328.5
+down 165.0 330.5
+down 166.0 332.5
+down 167.0 334.5
+undo 50
+off
+undo 400
+up 46
+up 400
+later 30
+move 174.0 348.5
+up 51
+up 46
+later 56
+move 178.0 356.5
+up 23
+move 180.0 360.5
+undo 38
+finish 400
+undo 59
+finish 57
+move 185.0 370.5
+move 186.0 372.5
+tick 44
+finish 51
+move 189.0 378.5
+later 400
+down 191.0 382.5
+move 192.0 384.5
+move 193.0 386.5
+down 194.0 388.5
+down 195.0 390.5
+finish 42
+move 197.0 394.5
+ended 0
+move 199.0 398.5
+down 200.0 400.5
+later 30
+up 2
+move 203.0 406.5
+finish 53
+tick 52
+ended -1
+move 207.0 414.5
+tick 400
+up 400
+finish 400
+tick 19
+cancel
+tick 400
+move 214.0 428.5
+move 215.0 430.5
+down 216.0 432.5
+finish 6
+move 218.0 436.5
+later 400
+up 400
+new
+down 222.0 444.5
+move 223.0 446.5
+undo 6
+up 33
+down 226.0 452.5
+down 227.0 454.5
+down 228.0 456.5
+down 229.0 458.5
+up 21
+move 231.0 462.5
+tick 400
+down 233.0 466.5
+up 44
+down 235.0 470.5
+ended 1
+move 237.0 474.5
+down 238.0 476.5
+finish 400
+down 240.0 480.5
+down 241.0 482.5
+up 57
+up 41
+up 42
+move 245.0 490.5
+up 34
+undo 400
+down 248.0 496.5
+next
+ended 0
+off
+cancel
+new
+up 57
+move 255.0 510.5
+later 3
+up 400
+later 400
+up 45
+off
+down 261.0 522.5
+tick 400
+move 263.0 526.5
+ended 1
+up 400
+later 3
+undo 18
+ended -1
+up 52
+tick 400
+move 271.0 542.5
+new
+down 273.0 546.5
+undo 27
+ended -1
+later 13
+ended -1
+undo 58
+down 279.0 558.5
+down 280.0 560.5
+tick 32
+move 282.0 564.5
+move 283.0 566.5
+down 284.0 568.5
+later 400
+tick 400
+down 287.0 574.5
+finish 400
+tick 3
+tick 3
+up 35
+undo 400
+move 293.0 586.5
+new
+finish 23
+move 296.0 592.5
+tick 28
+down 298.0 596.5
+tick 400
+down 300.0 600.5
+down 301.0 602.5
+tick 400
+down 303.0 606.5
+tick 35
+down 305.0 610.5
+move 306.0 612.5
+undo 1
+finish 40
+move 309.0 618.5
+move 310.0 620.5
+move 311.0 622.5
+move 312.0 624.5
+up 35
+tick 12
+tick 400
+undo 37
+down 317.0 634.5
+up 37
+up 400
+down 320.0 640.5
+down 321.0 642.5
+finish 400
+up 10
+move 324.0 648.5
+undo 24
+undo 41
+move 327.0 654.5
+down 328.0 656.5
+move 329.0 658.5
+later 3
+up 32
+move 332.0 664.5
+up 32
+down 334.0 668.5
+move 335.0 670.5
+later 3
+tick 5
+move 338.0 676.5
+up 20
+move 340.0 680.5
+up 42
+later 5
+move 343.0 686.5
+next
+move 345.0 690.5
+down 346.0 692.5
+move 347.0 694.5
+tick 5
+move 349.0 698.5
+move 350.0 700.5
+finish 400
+move 352.0 704.5
+undo 400
+undo 400
+off
+new
+finish 30
+ended 0
+up 400
+move 360.0 720.5
+down 361.0 722.5
+down 362.0 724.5
+move 363.0 726.5
+up 49
+down 365.0 730.5
+down 366.0 732.5
+tick 41
+next
+finish 46
+down 370.0 740.5
+later 58
+down 372.0 744.5
+down 373.0 746.5
+up 59
+undo 10
+move 376.0 752.5
+move 377.0 754.5
+down 378.0 756.5
+up 400
+up 49
+down 381.0 762.5
+up 12
+up 58
+tick 25
+move 385.0 770.5
+ended -1
+later 26
+move 388.0 776.5
+pause 800
+undo 56
+up 400
+ended 0
+down 393.0 786.5
+cancel
+tick 19
+move 396.0 792.5
+move 397.0 794.5
+later 400
+move 399.0 798.5
+later 400
+undo 33
+move 402.0 804.5
+later 5
+up 33
+later 45
+up 30
+up 40
+off
+tick 400
+move 410.0 820.5
+tick 400
+move 412.0 824.5
+down 413.0 826.5
+move 414.0 828.5
+up 6
+down 416.0 832.5
+down 417.0 834.5
+down 418.0 836.5
+move 419.0 838.5
+move 420.0 840.5
+down 421.0 842.5
+cancel
+move 423.0 846.5
+up 400
+down 425.0 850.5
+down 426.0 852.5
+up 55
+tick 27
+move 429.0 858.5
+undo 31
+down 431.0 862.5
+move 432.0 864.5
+finish 59
+down 434.0 868.5
+up 400
+move 436.0 872.5
+up 11
+finish 51
+down 439.0 878.5
+pause 600
+down 441.0 882.5
+move 442.0 884.5
+down 443.0 886.5
+move 444.0 888.5
+up 41
+down 446.0 892.5
+move 447.0 894.5
+move 448.0 896.5
+down 449.0 898.5
+move 450.0 900.5
+tick 54
+tick 400
+down 453.0 906.5
+off
+up 400
+later 400
+new
+ended 1
+later 400
+up 46
+move 461.0 922.5
+move 462.0 924.5
+down 463.0 926.5
+later 400
+up 54
+undo 400
+move 467.0 934.5
+move 468.0 936.5
+down 469.0 938.5
+undo 42
+move 471.0 942.5
+down 472.0 944.5
+move 473.0 946.5
+down 474.0 948.5
+pause 400
+cancel
+pause 800
+off
+ended -1
+move 480.0 960.5
+move 481.0 962.5
+off
+tick 400
+cancel
+up 47
+up 9
+down 487.0 974.5
+next
+later 18
+ended 0
+later 23
+move 492.0 984.5
+up 400
+tick 5
+later 39
+move 496.0 992.5
+up 44
+next
+new
+down 500.0 1000.5
+later 23
+tick 400
+move 503.0 1006.5
+pause 600
+down 505.0 1010.5
+up 400
+move 507.0 1014.5
+move 508.0 1016.5
+down 509.0 1018.5
+move 510.0 1020.5
+move 511.0 1022.5
+up 53
+off
+later 37
+move 515.0 1030.5
+move 516.0 1032.5
+later 51
+move 518.0 1036.5
+down 519.0 1038.5
+down 520.0 1040.5
+move 521.0 1042.5
+move 522.0 1044.5
+move 523.0 1046.5
+down 524.0 1048.5
+next
+move 526.0 1052.5
+later 39
+cancel
+down 529.0 1058.5
+move 530.0 1060.5
+later 400
+tick 14
+down 533.0 1066.5
+move 534.0 1068.5
+later 53
+tick 18
+down 537.0 1074.5
+down 538.0 1076.5
+down 539.0 1078.5
+down 540.0 1080.5
+down 541.0 1082.5
+tick 50
+down 543.0 1086.5
+move 544.0 1088.5
+move 545.0 1090.5
+up 32
+up 6
+later 28
+next
+tick 400
+up 400
+undo 38
+cancel
+new
+up 8
+move 556.0 1112.5
+move 557.0 1114.5
+finish 32
+tick 43
+next
+move 561.0 1122.5
+down 562.0 1124.5
+finish 43
+tick 22
+off
+ended 1
+move 567.0 1134.5
+finish 59
+move 569.0 1138.5
+up 400
+tick 400
+down 572.0 1144.5
+move 573.0 1146.5
+down 574.0 1148.5
+finish 51
+move 576.0 1152.5
+down 577.0 1154.5
+move 578.0 1156.5
+undo 26
+tick 59
+tick 50
+later 0
+finish 12
+tick 13
+later 400
+finish 41
+undo 400
+tick 0
+move 589.0 1178.5
+down 590.0 1180.5
+ended 1
+move 592.0 1184.5
+pause 800
+tick 36
+cancel
+down 596.0 1192.5
+pause 800
+up 19
+later 400
+off
+move 601.0 1202.5
+down 602.0 1204.5
+finish 400
+down 604.0 1208.5
+tick 1
+move 606.0 1212.5
+down 607.0 1214.5
+tick 46
+new
+move 610.0 1220.5
+ended -1
+move 612.0 1224.5
+tick 44
+tick 400
+later 16
+down 616.0 1232.5
+off
+up 57
+move 619.0 1238.5
+move 620.0 1240.5
+up 20
+down 622.0 1244.5
+tick 46
+new
+down 625.0 1250.5
+off
+move 627.0 1254.5
+move 628.0 1256.5
+move 629.0 1258.5
+tick 16
+tick 400
+down 632.0 1264.5
+undo 400
+later 44
+new
+new
+move 637.0 1274.5
+off
+tick 25
+move 640.0 1280.5
+down 641.0 1282.5
+cancel
+cancel
+up 400
+tick 29
+move 646.0 1292.5
+later 42
+cancel
+tick 400
+down 650.0 1300.5
+up 37
+down 652.0 1304.5
+later 400
+off
+finish 24
+cancel
+down 657.0 1314.5
+tick 50
+new
+up 400
+later 0
+move 662.0 1324.5
+move 663.0 1326.5
+tick 400
+up 28
+up 18
+undo 19
+undo 31
+pause 200
+up 56
+down 671.0 1342.5
+up 400
+next
+ended 1
+move 675.0 1350.5
+later 400
+down 677.0 1354.5
+up 400
+ended 1
+down 680.0 1360.5
+later 39
+move 682.0 1364.5
+undo 58
+move 684.0 1368.5
+later 19
+down 686.0 1372.5
+undo 400
+move 688.0 1376.5
+down 689.0 1378.5
+down 690.0 1380.5
+down 691.0 1382.5
+undo 400
+undo 42
+off
+later 400
+up 400
+down 697.0 1394.5
+down 698.0 1396.5
+move 699.0 1398.5
+down 700.0 1400.5
+up 19
+move 702.0 1404.5
+move 703.0 1406.5
+tick 3
+later 12
+move 706.0 1412.5
+cancel
+up 400
+tick 17
+later 19
+move 711.0 1422.5
+move 712.0 1424.5
+next
+move 714.0 1428.5
+tick 28
+tick 47
+up 34
+pause 600
+move 719.0 1438.5
+down 720.0 1440.5
+pause 200
+down 722.0 1444.5
+up 49
+move 724.0 1448.5
+finish 47
+off
+finish 43
+tick 17
+later 37
+up 400
+tick 400
+later 35
+move 733.0 1466.5
+move 734.0 1468.5
+up 23
+later 400
+move 737.0 1474.5
+new
+down 739.0 1478.5
+next
+move 741.0 1482.5
+move 742.0 1484.5
+down 743.0 1486.5
+move 744.0 1488.5
+cancel
+up 46
+later 59
+down 748.0 1496.5
+pause 400
+down 750.0 1500.5
+down 751.0 1502.5
+down 752.0 1504.5
+tick 400
+later 17
+move 755.0 1510.5
+undo 19
+cancel
+up 9
+later 46
+pause 200
+new
+up 400
+tick 400
+move 764.0 1528.5
+move 765.0 1530.5
+down 766.0 1532.5
+ended 1
+down 768.0 1536.5
+up 400
+later 35
+tick 50
+move 772.0 1544.5
+cancel
+move 774.0 1548.5
+later 11
+move 776.0 1552.5
+down 777.0 1554.5
+move 778.0 1556.5
+pause 200
+new
+move 781.0 1562.5
+up 0
+pause 800
+move 784.0 1568.5
+down 785.0 1570.5
+up 45
+finish 35
+move 788.0 1576.5
+next
+up 27
+later 17
+undo 26
+finish 400
+off
+later 23
+next
+move 797.0 1594.5
+move 798.0 1596.5
+down 799.0 1598.5
+move 800.0 1600.5
+later 12
+move 802.0 1604.5
+down 803.0 1606.5
+move 804.0 1608.5
+down 805.0 1610.5
+up 400
+tick 8
+finish 47
+up 5
+up 15
+undo 37
+pause 200
+up 400
+tick 33
+new
+up 22
+ended 1
+move 818.0 1636.5
+move 819.0 1638.5
+move 820.0 1640.5
+tick 400
+later 400
+up 400
+later 28
+up 38
+undo 54
+later 43
+tick 53
+up 19
+down 830.0 1660.5
+undo 8
+move 832.0 1664.5
+move 833.0 1666.5
+tick 400
+next
+down 836.0 1672.5
+tick 7
+finish 400
+down 839.0 1678.5
+tick 10
+move 841.0 1682.5
+up 13
+up 5
+off
+later 400
+finish 9
+down 847.0 1694.5
+finish 9
+move 849.0 1698.5
+later 34
+undo 3
+down 852.0 1704.5
+tick 8
+down 854.0 1708.5
+next
+later 45
+up 10
+tick 26
+tick 9
+down 860.0 1720.5
+later 46
+up 59
+up 400
+tick 3
+undo 42
+up 26
+move 867.0 1734.5
+later 48
+move 869.0 1738.5
+tick 12
+down 871.0 1742.5
+down 872.0 1744.5
+down 873.0 1746.5
+up 400
+move 875.0 1750.5
+up 400
+move 877.0 1754.5
+move 878.0 1756.5
+off
+up 8
+up 400
+up 4
+tick 10
+tick 37
+tick 32
+finish 35
+next
+move 888.0 1776.5
+later 400
+undo 53
+tick 25
+move 892.0 1784.5
+ended 0
+cancel
+up 42
+tick 400
+down 897.0 1794.5
+pause 400
+off
+off
+down 901.0 1802.5
+move 902.0 1804.5
+off
+tick 38
+down 905.0 1810.5
+cancel
+off
+finish 400
+move 909.0 1818.5
+up 57
+move 911.0 1822.5
+finish 3
+move 913.0 1826.5
+finish 41
+down 915.0 1830.5
+undo 400
+undo 47
+up 43
+new
+up 13
+up 6
+up 54
+move 923.0 1846.5
+move 924.0 1848.5
+ended -1
+tick 45
+ended 1
+up 43
+move 929.0 1858.5
+move 930.0 1860.5
+move 931.0 1862.5
+undo 57
+move 933.0 1866.5
+later 14
+move 935.0 1870.5
+new
+next
+down 938.0 1876.5
+undo 19
+move 940.0 1880.5
+move 941.0 1882.5
+down 942.0 1884.5
+move 943.0 1886.5
+move 944.0 1888.5
+tick 54
+move 946.0 1892.5
+pause 800
+move 948.0 1896.5
+tick 400
+down 950.0 1900.5
+later 50
+pause 600
+move 953.0 1906.5
+up 10
+up 42
+later 11
+tick 57
+up 55
+finish 8
+move 960.0 1920.5
+pause 400
+down 962.0 1924.5
+undo 19
+move 964.0 1928.5
+up 16
+move 966.0 1932.5
+down 967.0 1934.5
+move 968.0 1936.5
+later 400
+later 53
+ended 1
+up 0
+tick 23
+down 974.0 1948.5
+ended -1
+next
+move 977.0 1954.5
+move 978.0 1956.5
+tick 400
+move 980.0 1960.5
+move 981.0 1962.5
+move 982.0 1964.5
+up 1
+down 984.0 1968.5
+finish 47
+later 55
+up 0
+move 988.0 1976.5
+down 989.0 1978.5
+move 990.0 1980.5
+down 991.0 1982.5
+later 400
+next
+next
+down 995.0 1990.5
+up 400
+ended -1
+move 998.0 1996.5
+down 999.0 1998.5
+move 1000.0 2000.5
+finish 32
+move 1002.0 2004.5
+move 1003.0 2006.5
+down 1004.0 2008.5
+up 47
+move 1006.0 2012.5
+tick 15
+move 1008.0 2016.5
+undo 54
+later 38
+up 30
+move 1012.0 2024.5
+down 1013.0 2026.5
+next
+move 1015.0 2030.5
+down 1016.0 2032.5
+new
+down 1018.0 2036.5
+move 1019.0 2038.5
+move 1020.0 2040.5
+tick 18
+down 1022.0 2044.5
+up 46
+pause 800
+down 1025.0 2050.5
+up 30
+move 1027.0 2054.5
+down 1028.0 2056.5
+undo 30
+move 1030.0 2060.5
+up 400
+later 18
+finish 16
+new
+up 14
+cancel
+up 400
+move 1038.0 2076.5
+up 24
+undo 55
+up 52
+up 400
+move 1043.0 2086.5
+down 1044.0 2088.5
+cancel
+later 53
+up 31
+move 1048.0 2096.5
+finish 17
+tick 39
+down 1051.0 2102.5
+tick 46
+tick 31
+move 1054.0 2108.5
+up 14
+finish 400
+down 1057.0 2114.5
+move 1058.0 2116.5
+finish 49
+up 0
+finish 15
+up 400
+move 1063.0 2126.5
+move 1064.0 2128.5
+down 1065.0 2130.5
+up 42
+move 1067.0 2134.5
+down 1068.0 2136.5
+up 400
+move 1070.0 2140.5
+up 33
+cancel
+down 1073.0 2146.5
+move 1074.0 2148.5
+ended 0
+up 0
+next
+later 2
+move 1079.0 2158.5
+move 1080.0 2160.5
+up 50
+move 1082.0 2164.5
+up 54
+later 48
+finish 21
+up 400
+move 1087.0 2174.5
+move 1088.0 2176.5
+ended 0
+tick 6
+up 37
+later 4
+up 45
+move 1094.0 2188.5
+down 1095.0 2190.5
+finish 400
+move 1097.0 2194.5
+next
+tick 36
+up 17
+later 400
+up 42
+move 1103.0 2206.5
+undo 400
+up 7
+off
+undo 400
+later 400
+later 59
+tick 400
+down 1111.0 2222.5
+undo 12
+move 1113.0 2226.5
+down 1114.0 2228.5
+down 1115.0 2230.5
+up 400
+undo 21
+finish 57
+next
+up 43
+undo 35
+later 400
+up 400
+move 1124.0 2248.5
+up 46
+later 28
+next
+move 1128.0 2256.5
+move 1129.0 2258.5
+tick 9
+pause 800
+off
+undo 28
+down 1134.0 2268.5
+tick 44
+down 1136.0 2272.5
+down 1137.0 2274.5
+move 1138.0 2276.5
+finish 400
+cancel
+down 1141.0 2282.5
+up 47
+up 57
+next
+undo 44
+new
+up 32
+tick 400
+finish 400
+move 1150.0 2300.5
+ended 0
+later 23
+later 400
+finish 52
+next
+tick 55
+move 1157.0 2314.5
+down 1158.0 2316.5
+down 1159.0 2318.5
+down 1160.0 2320.5
+down 1161.0 2322.5
+down 1162.0 2324.5
+down 1163.0 2326.5
+down 1164.0 2328.5
+move 1165.0 2330.5
+undo 13
+later 56
+up 12
+up 400
+move 1170.0 2340.5
+tick 4
+finish 21
+up 400
+undo 15
+finish 6
+up 28
+later 400
+up 400
+ended -1
+later 400
+up 59
+up 10
+move 1183.0 2366.5
+move 1184.0 2368.5
+pause 400
+down 1186.0 2372.5
+up 56
+up 20
+move 1189.0 2378.5
+cancel
+undo 400
+tick 24
+up 48
+move 1194.0 2388.5
+finish 33
+up 2
+undo 55
+down 1198.0 2396.5
+down 1199.0 2398.5
+off
+tick 39
+down 1202.0 2404.5
+cancel
+later 8
+tick 50
+down 1206.0 2412.5
+ended -1
+up 11
+down 1209.0 2418.5
+next
+move 1211.0 2422.5
+undo 36
+up 400
+finish 400
+tick 27
+later 30
+down 1217.0 2434.5
+move 1218.0 2436.5
+move 1219.0 2438.5
+move 1220.0 2440.5
+move 1221.0 2442.5
+later 49
+later 15
+later 17
+up 400
+move 1226.0 2452.5
+tick 31
+next
+move 1229.0 2458.5
+down 1230.0 2460.5
+cancel
+move 1232.0 2464.5
+finish 25
+up 29
+move 1235.0 2470.5
+pause 800
+move 1237.0 2474.5
+move 1238.0 2476.5
+move 1239.0 2478.5
+move 1240.0 2480.5
+finish 47
+tick 30
+later 400
+undo 8
+move 1245.0 2490.5
+move 1246.0 2492.5
+undo 3
+up 50
+up 35
+up 19
+tick 28
+up 400
+down 1253.0 2506.5
+new
+up 40
+off
+next
+down 1258.0 2516.5
+down 1259.0 2518.5
+off
+up 13
+move 1262.0 2524.5
+up 54
+move 1264.0 2528.5
+up 50
+down 1266.0 2532.5
+down 1267.0 2534.5
+down 1268.0 2536.5
+tick 40
+up 0
+down 1271.0 2542.5
+move 1272.0 2544.5
+later 4
+up 36
+move 1275.0 2550.5
+down 1276.0 2552.5
+move 1277.0 2554.5
+pause 600
+cancel
+cancel
+later 29
+off
+up 43
+new
+up 21
+down 1286.0 2572.5
+up 0
+down 1288.0 2576.5
+down 1289.0 2578.5
+up 400
+move 1291.0 2582.5
+down 1292.0 2584.5
+move 1293.0 2586.5
+move 1294.0 2588.5
+down 1295.0 2590.5
+tick 56
+tick 400
+move 1298.0 2596.5
+undo 59
+up 59
+finish 58
+later 400
+later 34
+down 1304.0 2608.5
+move 1305.0 2610.5
+move 1306.0 2612.5
+move 1307.0 2614.5
+undo 56
+tick 400
+off
+tick 400
+tick 31
+move 1313.0 2626.5
+tick 22
+up 26
+next
+move 1317.0 2634.5
+tick 14
+move 1319.0 2638.5
+undo 26
+ended 1
+tick 7
+finish 50
+move 1324.0 2648.5
+pause 200
+down 1326.0 2652.5
+tick 0
+tick 4
+move 1329.0 2658.5
+ended 1
+tick 400
+move 1332.0 2664.5
+move 1333.0 2666.5
+down 1334.0 2668.5
+down 1335.0 2670.5
+down 1336.0 2672.5
+up 48
+finish 56
+up 52
+cancel
+tick 1
+undo 52
+move 1343.0 2686.5
+undo 32
+later 49
+down 1346.0 2692.5
+up 41
+pause 200
+tick 39
+later 27
+move 1351.0 2702.5
+next
+up 51
+tick 11
+off
+up 27
+down 1357.0 2714.5
+move 1358.0 2716.5
+down 1359.0 2718.5
+move 1360.0 2720.5
+down 1361.0 2722.5
+down 1362.0 2724.5
+undo 5
+tick 40
+tick 400
+move 1366.0 2732.5
+move 1367.0 2734.5
+up 54
+undo 400
+cancel
+pause 600
+later 12
+pause 400
+down 1374.0 2748.5
+up 38
+down 1376.0 2752.5
+down 1377.0 2754.5
+up 23
+up 55
+later 20
+up 25
+up 400
+down 1383.0 2766.5
+move 1384.0 2768.5
+up 45
+down 1386.0 2772.5
+down 1387.0 2774.5
+later 400
+up 46
+later 400
+move 1391.0 2782.5
+move 1392.0 2784.5
+later 20
+up 13
+up 400
+down 1396.0 2792.5
+up 400
+finish 400
+move 1399.0 2798.5
+later 400
+down 1401.0 2802.5
+tick 15
+tick 400
+later 7
+tick 400
+move 1406.0 2812.5
+down 1407.0 2814.5
+move 1408.0 2816.5
+move 1409.0 2818.5
+down 1410.0 2820.5
+tick 41
+up 400
+tick 2
+up 18
+undo 33
+next
+up 3
+up 58
+up 400
+up 400
+move 1421.0 2842.5
+finish 36
+up 28
+up 31
+move 1425.0 2850.5
+up 56
+move 1427.0 2854.5
+tick 32
+down 1429.0 2858.5
+tick 400
+undo 6
+new
+up 19
+move 1434.0 2868.5
+tick 23
+down 1436.0 2872.5
+cancel
+up 12
+undo 50
+down 1440.0 2880.5
+move 1441.0 2882.5
+tick 7
+up 0
+off
+next
+down 1446.0 2892.5
+move 1447.0 2894.5
+later 400
+up 22
+up 3
+next
+off
+down 1453.0 2906.5
+finish 1
+move 1455.0 2910.5
+up 27
+down 1457.0 2914.5
+down 1458.0 2916.5
+down 1459.0 2918.5
+move 1460.0 2920.5
+later 400
+finish 400
+down 1463.0 2926.5
+up 27
+tick 31
+up 7
+move 1467.0 2934.5
+off
+move 1469.0 2938.5
+move 1470.0 2940.5
+move 1471.0 2942.5
+move 1472.0 2944.5
+up 23
+next
+ended 1
+tick 400
+ended -1
+up 400
+undo 400
+tick 25
+move 1481.0 2962.5
+finish 16
+move 1483.0 2966.5
+up 6
+finish 400
+tick 57
+up 44
+ended -1
+undo 46
+move 1490.0 2980.5
+down 1491.0 2982.5
+up 21
+move 1493.0 2986.5
+ended 0
+tick 42
+cancel
+down 1497.0 2994.5
+up 7
+later 0
+move 1500.0 3000.5
+down 1501.0 3002.5
+undo 400
+later 35
+up 0
+tick 16
+move 1506.0 3012.5
+later 11
+tick 49
+new
+tick 400
+down 1511.0 3022.5
+up 12
+up 39
+move 1514.0 3028.5
+up 7
+up 54
+finish 35
+tick 43
+finish 41
+undo 22
+next
+tick 400
+up 23
+down 1524.0 3048.5
+next
+move 1526.0 3052.5
+move 1527.0 3054.5
+down 1528.0 3056.5
+down 1529.0 3058.5
+up 1
+move 1531.0 3062.5
+new
+move 1533.0 3066.5
+tick 38
+new
+up 23
+undo 31
+later 17
+move 1539.0 3078.5
+up 400
+tick 21
+up 7
+tick 28
+move 1544.0 3088.5
+off
+down 1546.0 3092.5
+up 31
+cancel
+move 1549.0 3098.5
+finish 49
+tick 6
+move 1552.0 3104.5
+finish 43
+ended 1
+later 12
+off
+move 1557.0 3114.5
+up 400
+down 1559.0 3118.5
+off
+undo 5
+move 1562.0 3124.5
+move 1563.0 3126.5
+finish 39
+tick 48
+later 41
+next
+down 1568.0 3136.5
+up 39
+down 1570.0 3140.5
+move 1571.0 3142.5
+up 27
+new
+down 1574.0 3148.5
+up 400
+move 1576.0 3152.5
+up 21
+finish 31
+down 1579.0 3158.5
+new
+new
+move 1582.0 3164.5
+down 1583.0 3166.5
+new
+cancel
+pause 600
+later 400
+down 1588.0 3176.5
+new
+move 1590.0 3180.5
+off
+finish 27
+undo 40
+tick 40
+down 1595.0 3190.5
+down 1596.0 3192.5
+up 37
+finish 39
+up 16
+move 1600.0 3200.5
+undo 23
+new
+ended 0
+move 1604.0 3208.5
+up 51
+up 8
+down 1607.0 3214.5
+ended -1
+move 1609.0 3218.5
+up 400
+later 27
+down 1612.0 3224.5
+down 1613.0 3226.5
+finish 58
+move 1615.0 3230.5
+tick 4
+undo 5
+undo 400
+up 32
+finish 50
+up 400
+finish 3
+undo 400
+up 32
+up 52
+move 1626.0 3252.5
+move 1627.0 3254.5
+move 1628.0 3256.5
+down 1629.0 3258.5
+cancel
+up 15
+up 400
+finish 5
+up 400
+cancel
+finish 19
+up 44
+up 20
+up 13
+ended 1
+down 1641.0 3282.5
+later 19
+tick 42
+tick 400
+tick 40
+undo 23
+down 1647.0 3294.5
+up 3
+move 1649.0 3298.5
+next
+down 1651.0 3302.5
+cancel
+move 1653.0 3306.5
+undo 400
+undo 44
+finish 40
+tick 8
+move 1658.0 3316.5
+up 13
+up 15
+next
+move 1662.0 3324.5
+new
+tick 39
+up 16
+up 400
+later 400
+down 1668.0 3336.5
+later 1
+finish 400
+tick 31
+ended 0
+tick 28
+undo 400
+move 1675.0 3350.5
+new
+undo 400
+up 22
+up 400
+down 1680.0 3360.5
+later 56
+move 1682.0 3364.5
+undo 35
+move 1684.0 3368.5
+later 400
+up 47
+off
+down 1688.0 3376.5
+pause 600
+down 1690.0 3380.5
+down 1691.0 3382.5
+later 12
+down 1693.0 3386.5
+tick 4
+up 26
+off
+finish 25
+down 1698.0 3396.5
+up 400
+pause 600
+down 1701.0 3402.5
+up 400
+later 400
+up 21
+undo 18
+tick 51
+tick 400
+move 1708.0 3416.5
+down 1709.0 3418.5
+later 34
+down 1711.0 3422.5
+finish 26
+down 1713.0 3426.5
+move 1714.0 3428.5
+move 1715.0 3430.5
+tick 53
+move 1717.0 3434.5
+ended 0
+tick 32
+undo 400
+tick 12
+move 1722.0 3444.5
+move 1723.0 3446.5
+up 22
+undo 25
+move 1726.0 3452.5
+tick 400
+down 1728.0 3456.5
+down 1729.0 3458.5
+move 1730.0 3460.5
+undo 400
+up 2
+tick 43
+down 1734.0 3468.5
+up 55
+ended -1
+off
+move 1738.0 3476.5
+up 7
+finish 0
+down 1741.0 3482.5
+new
+off
+tick 400
+move 1745.0 3490.5
+up 4
+undo 44
+pause 800
+later 21
+down 1750.0 3500.5
+tick 32
+cancel
+down 1753.0 3506.5
+tick 56
+off
+down 1756.0 3512.5
+down 1757.0 3514.5
+move 1758.0 3516.5
+finish 52
+down 1760.0 3520.5
+later 59
+down 1762.0 3524.5
+move 1763.0 3526.5
+cancel
+move 1765.0 3530.5
+down 1766.0 3532.5
+tick 40
+undo 9
+down 1769.0 3538.5
+move 1770.0 3540.5
+down 1771.0 3542.5
+tick 400
+undo 33
+down 1774.0 3548.5
+tick 16
+down 1776.0 3552.5
+undo 31
+down 1778.0 3556.5
+move 1779.0 3558.5
+down 1780.0 3560.5
+tick 55
+move 1782.0 3564.5
+finish 400
+later 45
+pause 800
+up 34
+tick 400
+down 1788.0 3576.5
+tick 400
+move 1790.0 3580.5
+up 11
+move 1792.0 3584.5
+undo 18
+up 15
+cancel
+later 400
+up 53
+up 6
+move 1799.0 3598.5
+down 1800.0 3600.5
+move 1801.0 3602.5
+pause 200
+down 1803.0 3606.5
+new
+move 1805.0 3610.5
+tick 59
+undo 40
+move 1808.0 3616.5
+next
+tick 400
+later 12
+later 27
+off
+tick 5
+cancel
+tick 16
+move 1817.0 3634.5
+next
+up 20
+pause 400
+next
+move 1822.0 3644.5
+tick 400
+finish 21
+tick 22
+down 1826.0 3652.5
+undo 400
+undo 31
+up 27
+tick 25
+pause 200
+move 1832.0 3664.5
+pause 400
+move 1834.0 3668.5
+tick 56
+tick 13
+later 44
+down 1838.0 3676.5
+down 1839.0 3678.5
+later 400
+next
+tick 1
+tick 24
+tick 400
+move 1845.0 3690.5
+down 1846.0 3692.5
+down 1847.0 3694.5
+ended -1
+down 1849.0 3698.5
+down 1850.0 3700.5
+finish 400
+down 1852.0 3704.5
+down 1853.0 3706.5
+next
+off
+finish 15
+undo 29
+down 1858.0 3716.5
+off
+up 11
+later 400
+move 1862.0 3724.5
+later 13
+new
+undo 45
+down 1866.0 3732.5
+later 400
+down 1868.0 3736.5
+finish 47
+move 1870.0 3740.5
+down 1871.0 3742.5
+finish 11
+up 47
+down 1874.0 3748.5
+down 1875.0 3750.5
+move 1876.0 3752.5
+ended 0
+tick 52
+pause 800
+up 38
+up 400
+new
+tick 28
+up 56
+move 1885.0 3770.5
+down 1886.0 3772.5
+move 1887.0 3774.5
+later 10
+tick 4
+up 29
+move 1891.0 3782.5
+later 34
+move 1893.0 3786.5
+move 1894.0 3788.5
+down 1895.0 3790.5
+move 1896.0 3792.5
+later 29
+move 1898.0 3796.5
+move 1899.0 3798.5
+up 30
+undo 55
+down 1902.0 3804.5
+down 1903.0 3806.5
+down 1904.0 3808.5
+ended -1
+move 1906.0 3812.5
+move 1907.0 3814.5
+up 400
+down 1909.0 3818.5
+tick 31
+move 1911.0 3822.5
+next
+tick 19
+tick 45
+down 1915.0 3830.5
+down 1916.0 3832.5
+later 52
+ended -1
+up 400
+next
+finish 47
+down 1922.0 3844.5
+tick 400
+later 39
+up 400
+tick 22
+up 400
+up 11
+tick 400
+finish 42
+undo 400
+tick 400
+tick 50
+tick 13
+cancel
+new
+up 1
+new
+tick 13
+move 1940.0 3880.5
+down 1941.0 3882.5
+move 1942.0 3884.5
+later 55
+cancel
+up 17
+off
+up 400
+finish 400
+later 27
+new
+tick 51
+later 0
+later 16
+later 400
+up 13
+move 1956.0 3912.5
+up 44
+pause 600
+next
+later 400
+finish 42
+up 49
+down 1963.0 3926.5
+new
+up 38
+next
+move 1967.0 3934.5
+undo 16
+finish 40
+up 400
+move 1971.0 3942.5
+move 1972.0 3944.5
+up 22
+finish 41
+off
+finish 400
+next
+down 1978.0 3956.5
+move 1979.0 3958.5
+finish 35
+later 39
+up 400
+undo 55
+move 1984.0 3968.5
+up 400
+undo 18
+up 400
+finish 49
+move 1989.0 3978.5
+undo 31
+later 53
+up 400
+down 1993.0 3986.5
+up 400
+pause 800
+move 1996.0 3992.5
+up 59
+off
+down 1999.0 3998.5
+move 2000.0 4000.5
+ended 0
+down 2002.0 4004.5
+down 2003.0 4006.5
+finish 19
+move 2005.0 4010.5
+up 5
+move 2007.0 4014.5
+next
+later 27
+down 2010.0 4020.5
+up 59
+tick 17
+up 15
+tick 14
+pause 400
+up 56
+move 2017.0 4034.5
+undo 56
+up 11
+down 2020.0 4040.5
+later 20
+tick 31
+tick 38
+move 2024.0 4048.5
+down 2025.0 4050.5
+down 2026.0 4052.5
+tick 32
+move 2028.0 4056.5
+down 2029.0 4058.5
+off
+down 2031.0 4062.5
+move 2032.0 4064.5
+down 2033.0 4066.5
+tick 52
+move 2035.0 4070.5
+undo 56
+tick 22
+down 2038.0 4076.5
+up 51
+up 400
+later 33
+up 33
+move 2043.0 4086.5
+move 2044.0 4088.5
+up 13
+move 2046.0 4092.5
+move 2047.0 4094.5
+move 2048.0 4096.5
+undo 400
+move 2050.0 4100.5
+later 28
+undo 7
+pause 400
+new
+later 44
+pause 200
+later 30
+up 45
+down 2059.0 4118.5
+undo 9
+up 400
+move 2062.0 4124.5
+up 47
+finish 50
+ended -1
+undo 24
+off
+later 3
+move 2069.0 4138.5
+tick 400
+later 17
+up 400
+down 2073.0 4146.5
+move 2074.0 4148.5
+down 2075.0 4150.5
+down 2076.0 4152.5
+finish 27
+pause 800
+up 18
+up 400
+later 59
+down 2082.0 4164.5
+tick 400
+down 2084.0 4168.5
+down 2085.0 4170.5
+ended 1
+tick 3
+later 400
+up 21
+pause 600
+move 2091.0 4182.5
+move 2092.0 4184.5
+down 2093.0 4186.5
+move 2094.0 4188.5
+undo 2
+new
+move 2097.0 4194.5
+pause 200
+tick 15
+down 2100.0 4200.5
+down 2101.0 4202.5
+down 2102.0 4204.5
+move 2103.0 4206.5
+down 2104.0 4208.5
+tick 50
+move 2106.0 4212.5
+up 35
+down 2108.0 4216.5
+move 2109.0 4218.5
+finish 400
+tick 400
+ended 0
+down 2113.0 4226.5
+off
+up 13
+move 2116.0 4232.5
+undo 34
+ended -1
+up 37
+up 8
+later 53
+tick 50
+down 2123.0 4246.5
+undo 7
+later 9
+move 2126.0 4252.5
+move 2127.0 4254.5
+move 2128.0 4256.5
+up 35
+down 2130.0 4260.5
+move 2131.0 4262.5
+later 400
+move 2133.0 4266.5
+move 2134.0 4268.5
+move 2135.0 4270.5
+finish 400
+up 39
+move 2138.0 4276.5
+move 2139.0 4278.5
+down 2140.0 4280.5
+later 7
+new
+move 2143.0 4286.5
+up 28
+later 40
+next
+new
+later 400
+undo 24
+move 2150.0 4300.5
+down 2151.0 4302.5
+down 2152.0 4304.5
+later 46
+down 2154.0 4308.5
+move 2155.0 4310.5
+new
+later 59
+later 30
+tick 24
+next
+down 2161.0 4322.5
+move 2162.0 4324.5
+up 400
+later 21
+cancel
+later 400
+tick 53
+later 400
+down 2169.0 4338.5
+cancel
+move 2171.0 4342.5
+up 400
+up 23
+later 34
+tick 35
+move 2176.0 4352.5
+later 18
+up 400
+up 40
+down 2180.0 4360.5
+move 2181.0 4362.5
+up 57
+move 2183.0 4366.5
+undo 18
+down 2185.0 4370.5
+down 2186.0 4372.5
+down 2187.0 4374.5
+undo 30
+next
+down 2190.0 4380.5
+later 21
+finish 400
+move 2193.0 4386.5
+later 55
+move 2195.0 4390.5
+up 20
+move 2197.0 4394.5
+up 16
+finish 400
+move 2200.0 4400.5
+up 5
+pause 600
+tick 19
+down 2204.0 4408.5
+finish 13
+move 2206.0 4412.5
+later 31
+move 2208.0 4416.5
+move 2209.0 4418.5
+move 2210.0 4420.5
+tick 16
+down 2212.0 4424.5
+later 3
+later 59
+down 2215.0 4430.5
+move 2216.0 4432.5
+up 7
+down 2218.0 4436.5
+up 38
+up 400
+up 47
+move 2222.0 4444.5
+pause 600
+up 400
+up 58
+finish 39
+new
+move 2228.0 4456.5
+down 2229.0 4458.5
+move 2230.0 4460.5
+undo 6
+move 2232.0 4464.5
+new
+down 2234.0 4468.5
+down 2235.0 4470.5
+up 14
+finish 400
+down 2238.0 4476.5
+pause 400
+later 23
+up 40
+undo 400
+move 2243.0 4486.5
+later 40
+move 2245.0 4490.5
+pause 800
+new
+next
+up 400
+move 2250.0 4500.5
+tick 27
+move 2252.0 4504.5
+new
+off
+down 2255.0 4510.5
+down 2256.0 4512.5
+new
+later 19
+move 2259.0 4518.5
+move 2260.0 4520.5
+up 2
+move 2262.0 4524.5
+tick 44
+down 2264.0 4528.5
+later 57
+up 400
+down 2267.0 4534.5
+up 27
+undo 10
+move 2270.0 4540.5
+move 2271.0 4542.5
+down 2272.0 4544.5
+up 15
+next
+down 2275.0 4550.5
+move 2276.0 4552.5
+move 2277.0 4554.5
+ended 1
+down 2279.0 4558.5
+down 2280.0 4560.5
+off
+down 2282.0 4564.5
+tick 22
+move 2284.0 4568.5
+move 2285.0 4570.5
+move 2286.0 4572.5
+down 2287.0 4574.5
+off
+later 400
+undo 33
+off
+move 2292.0 4584.5
+tick 56
+tick 400
+down 2295.0 4590.5
+undo 5
+move 2297.0 4594.5
+down 2298.0 4596.5
+move 2299.0 4598.5
+undo 4
+tick 400
+move 2302.0 4604.5
+off
+up 16
+move 2305.0 4610.5
+move 2306.0 4612.5
+cancel
+cancel
+later 10
+tick 36
+move 2311.0 4622.5
+later 25
+finish 30
+tick 2
+down 2315.0 4630.5
+tick 18
+up 57
+next
+finish 34
+tick 32
+ended 0
+down 2322.0 4644.5
+pause 400
+later 400
+up 400
+ended 0
+finish 8
+undo 5
+move 2329.0 4658.5
+down 2330.0 4660.5
+off
+move 2332.0 4664.5
+up 12
+finish 32
+later 400
+move 2336.0 4672.5
+tick 400
+up 400
+next
+move 2340.0 4680.5
+new
+off
+move 2343.0 4686.5
+later 49
+down 2345.0 4690.5
+undo 44
+move 2347.0 4694.5
+up 19
+tick 2
+up 28
+later 400
+tick 48
+down 2353.0 4706.5
+tick 400
+move 2355.0 4710.5
+move 2356.0 4712.5
+finish 47
+next
+up 4
+move 2360.0 4720.5
+move 2361.0 4722.5
+up 41
+move 2363.0 4726.5
+move 2364.0 4728.5
+tick 29
+tick 400
+up 31
+move 2368.0 4736.5
+later 2
+undo 27
+up 400
+up 11
+down 2373.0 4746.5
+cancel
+up 400
+later 27
+up 400
+ended 1
+next
+move 2380.0 4760.5
+move 2381.0 4762.5
+down 2382.0 4764.5
+up 45
+down 2384.0 4768.5
+ended -1
+move 2386.0 4772.5
+next
+move 2388.0 4776.5
+tick 43
+undo 400
+move 2391.0 4782.5
+later 26
+move 2393.0 4786.5
+move 2394.0 4788.5
+down 2395.0 4790.5
+off
+later 45
+later 28
+move 2399.0 4798.5
+down 2400.0 4800.5
+pause 600
+up 10
+finish 37
+tick 54
+down 2405.0 4810.5
+off
+up 53
+tick 400
+down 2409.0 4818.5
+ended -1
+down 2411.0 4822.5
+up 400
+up 400
+move 2414.0 4828.5
+up 21
+up 0
+up 41
+tick 38
+move 2419.0 4838.5
+up 52
+up 400
+down 2422.0 4844.5
+ended 0
+next
+pause 200
+down 2426.0 4852.5
+tick 44
+pause 800
+pause 800
+finish 58
+down 2431.0 4862.5
+down 2432.0 4864.5
+undo 28
+tick 21
+later 400
+move 2436.0 4872.5
+off
+next
+up 400
+tick 11
+up 5
+move 2442.0 4884.5
+move 2443.0 4886.5
+move 2444.0 4888.5
+down 2445.0 4890.5
+move 2446.0 4892.5
+up 38
+tick 47
+up 400
+tick 42
+later 400
+move 2452.0 4904.5
+move 2453.0 4906.5
+undo 21
+down 2455.0 4910.5
+up 31
+tick 400
+tick 45
+next
+cancel
+down 2461.0 4922.5
+move 2462.0 4924.5
+down 2463.0 4926.5
+tick 41
+pause 800
+tick 32
+up 11
+up 11
+move 2469.0 4938.5
+up 400
+down 2471.0 4942.5
+later 7
+pause 800
+finish 20
+down 2475.0 4950.5
+cancel
+move 2477.0 4954.5
+up 13
+up 58
+tick 17
+move 2481.0 4962.5
+next
+cancel
+down 2484.0 4968.5
+down 2485.0 4970.5
+down 2486.0 4972.5
+up 3
+later 25
+up 9
+undo 1
+up 15
+up 14
+move 2493.0 4986.5
+ended 0
+later 3
+down 2496.0 4992.5
+up 400
+new
+finish 3
+up 4
+cancel
+move 2502.0 5004.5
+move 2503.0 5006.5
+finish 28
+up 7
+down 2506.0 5012.5
+move 2507.0 5014.5
+tick 8
+move 2509.0 5018.5
+later 31
+tick 4
+new
+down 2513.0 5026.5
+tick 35
+up 25
+tick 47
+move 2517.0 5034.5
+down 2518.0 5036.5
+tick 400
+off
+pause 400
+up 400
+up 10
+up 400
+later 24
+tick 400
+move 2527.0 5054.5
+move 2528.0 5056.5
+next
+later 400
+new
+tick 400
+move 2533.0 5066.5
+move 2534.0 5068.5
+move 2535.0 5070.5
+pause 600
+next
+down 2538.0 5076.5
+move 2539.0 5078.5
+tick 59
+later 400
+down 2542.0 5084.5
+down 2543.0 5086.5
+later 14
+tick 8
+move 2546.0 5092.5
+up 18
+up 400
+later 34
+finish 400
+down 2551.0 5102.5
+undo 53
+down 2553.0 5106.5
+finish 5
+cancel
+down 2556.0 5112.5
+up 38
+tick 45
+undo 33
+up 400
+up 400
+tick 3
+down 2563.0 5126.5
+down 2564.0 5128.5
+down 2565.0 5130.5
+off
+finish 28
+down 2568.0 5136.5
+move 2569.0 5138.5
+tick 54
+tick 44
+up 15
+tick 0
+down 2574.0 5148.5
+up 400
+up 400
+move 2577.0 5154.5
+move 2578.0 5156.5
+move 2579.0 5158.5
+finish 400
+down 2581.0 5162.5
+down 2582.0 5164.5
+ended 0
+later 6
+later 46
+down 2586.0 5172.5
+up 400
+tick 400
+up 400
+tick 42
+move 2591.0 5182.5
+pause 800
+up 400
+down 2594.0 5188.5
+down 2595.0 5190.5
+move 2596.0 5192.5
+down 2597.0 5194.5
+down 2598.0 5196.5
+tick 31
+up 32
+up 38
+move 2602.0 5204.5
+up 16
+tick 50
+up 55
+later 21
+up 20
+down 2608.0 5216.5
+next
+tick 400
+down 2611.0 5222.5
+undo 6
+undo 400
+move 2614.0 5228.5
+down 2615.0 5230.5
+down 2616.0 5232.5
+move 2617.0 5234.5
+up 9
+up 53
+up 40
+down 2621.0 5242.5
+up 44
+down 2623.0 5246.5
+later 21
+later 2
+off
+up 58
+move 2628.0 5256.5
+later 53
+undo 17
+up 49
+up 39
+tick 2
+tick 4
+undo 20
+move 2636.0 5272.5
+up 32
+down 2638.0 5276.5
+later 19
+down 2640.0 5280.5
+next
+up 400
+down 2643.0 5286.5
+down 2644.0 5288.5
+up 14
+undo 37
+move 2647.0 5294.5
+up 400
+down 2649.0 5298.5
+finish 45
+tick 400
+undo 0
+up 30
+off
+move 2655.0 5310.5
+down 2656.0 5312.5
+tick 400
+down 2658.0 5316.5
+up 29
+move 2660.0 5320.5
+up 400
+down 2662.0 5324.5
+move 2663.0 5326.5
+up 45
+down 2665.0 5330.5
+move 2666.0 5332.5
+cancel
+next
+cancel
+finish 36
+tick 400
+down 2672.0 5344.5
+later 51
+finish 4
+new
+down 2676.0 5352.5
+new
+up 30
+move 2679.0 5358.5
+ended 1
+cancel
+down 2682.0 5364.5
+move 2683.0 5366.5
+down 2684.0 5368.5
+finish 400
+up 42
+later 45
+up 400
+up 57
+new
+tick 26
+tick 44
+up 400
+undo 29
+undo 54
+move 2696.0 5392.5
+move 2697.0 5394.5
+undo 6
+finish 42
+ended 0
+later 400
+down 2702.0 5404.5
+up 36
+up 59
+pause 600
+later 2
+later 52
+later 400
+move 2709.0 5418.5
+move 2710.0 5420.5
+undo 18
+up 400
+move 2713.0 5426.5
+finish 53
+move 2715.0 5430.5
+undo 15
+down 2717.0 5434.5
+new
+cancel
+down 2720.0 5440.5
+up 47
+new
+move 2723.0 5446.5
+down 2724.0 5448.5
+move 2725.0 5450.5
+later 35
+down 2727.0 5454.5
+up 400
+down 2729.0 5458.5
+tick 32
+later 400
+move 2732.0 5464.5
+down 2733.0 5466.5
+undo 53
+move 2735.0 5470.5
+finish 58
+move 2737.0 5474.5
+tick 10
+up 29
+later 48
+up 36
+move 2742.0 5484.5
+up 5
+down 2744.0 5488.5
+cancel
+up 400
+move 2747.0 5494.5
+off
+move 2749.0 5498.5
+down 2750.0 5500.5
+up 27
+undo 32
+up 400
+down 2754.0 5508.5
+pause 400
+later 6
+move 2757.0 5514.5
+next
+down 2759.0 5518.5
+up 33
+move 2761.0 5522.5
+down 2762.0 5524.5
+down 2763.0 5526.5
+down 2764.0 5528.5
+cancel
+move 2766.0 5532.5
+move 2767.0 5534.5
+up 48
+off
+move 2770.0 5540.5
+up 15
+new
+ended 0
+up 400
+up 400
+down 2776.0 5552.5
+move 2777.0 5554.5
+move 2778.0 5556.5
+later 44
+next
+tick 50
+down 2782.0 5564.5
+move 2783.0 5566.5
+off
+down 2785.0 5570.5
+tick 11
+pause 400
+tick 10
+down 2789.0 5578.5
+move 2790.0 5580.5
+move 2791.0 5582.5
+down 2792.0 5584.5
+new
+up 31
+next
+tick 400
+pause 600
+tick 3
+undo 23
+tick 44
+up 6
+move 2802.0 5604.5
+later 16
+down 2804.0 5608.5
+tick 38
+up 48
+move 2807.0 5614.5
+up 59
+down 2809.0 5618.5
+down 2810.0 5620.5
+off
+down 2812.0 5624.5
+down 2813.0 5626.5
+move 2814.0 5628.5
+down 2815.0 5630.5
+up 46
+move 2817.0 5634.5
+later 55
+up 50
+down 2820.0 5640.5
+down 2821.0 5642.5
+down 2822.0 5644.5
+move 2823.0 5646.5
+move 2824.0 5648.5
+later 23
+down 2826.0 5652.5
+down 2827.0 5654.5
+up 3
+down 2829.0 5658.5
+up 34
+undo 22
+down 2832.0 5664.5
+move 2833.0 5666.5
+up 41
+finish 34
+down 2836.0 5672.5
+move 2837.0 5674.5
+move 2838.0 5676.5
+tick 56
+up 24
+ended 0
+off
+tick 400
+up 7
+tick 57
+move 2846.0 5692.5
+tick 400
+tick 16
+off
+off
+down 2851.0 5702.5
+move 2852.0 5704.5
+later 33
+pause 400
+undo 55
+cancel
+up 34
+down 2858.0 5716.5
+next
+pause 600
+tick 31
+down 2862.0 5724.5
+up 400
+down 2864.0 5728.5
+tick 48
+down 2866.0 5732.5
+later 8
+down 2868.0 5736.5
+down 2869.0 5738.5
+later 3
+pause 200
+move 2872.0 5744.5
+up 19
+new
+up 28
+later 53
+finish 400
+tick 12
+move 2879.0 5758.5
+move 2880.0 5760.5
+finish 48
+undo 52
+down 2883.0 5766.5
+cancel
+up 16
+finish 400
+ended 1
+down 2888.0 5776.5
+move 2889.0 5778.5
+down 2890.0 5780.5
+off
+up 28
+pause 400
+up 33
+down 2895.0 5790.5
+up 3
+down 2897.0 5794.5
+tick 400
+up 10
+finish 38
+down 2901.0 5802.5
+move 2902.0 5804.5
+down 2903.0 5806.5
+later 48
+down 2905.0 5810.5
+move 2906.0 5812.5
+down 2907.0 5814.5
+pause 400
+later 400
+finish 41
+down 2911.0 5822.5
+move 2912.0 5824.5
+move 2913.0 5826.5
+undo 41
+move 2915.0 5830.5
+move 2916.0 5832.5
+undo 400
+later 41
+later 400
+down 2920.0 5840.5
+up 47
+ended 0
+move 2923.0 5846.5
+up 400
+later 11
+up 30
+cancel
+up 29
+move 2929.0 5858.5
+next
+down 2931.0 5862.5
+new
+up 20
+up 38
+tick 2
+down 2936.0 5872.5
+down 2937.0 5874.5
+up 400
+tick 400
+new
+up 46
+move 2942.0 5884.5
+down 2943.0 5886.5
+down 2944.0 5888.5
+undo 45
+move 2946.0 5892.5
+ended 0
+move 2948.0 5896.5
+move 2949.0 5898.5
+up 13
+move 2951.0 5902.5
+move 2952.0 5904.5
+move 2953.0 5906.5
+up 33
+up 18
+up 32
+down 2957.0 5914.5
+tick 55
+ended 1
+down 2960.0 5920.5
+new
+next
+up 30
+up 400
+move 2965.0 5930.5
+move 2966.0 5932.5
+down 2967.0 5934.5
+down 2968.0 5936.5
+ended -1
+cancel
+move 2971.0 5942.5
+cancel
+undo 6
+down 2974.0 5948.5
+ended 0
+later 9
+up 26
+tick 400
+cancel
+finish 11
+move 2981.0 5962.5
+down 2982.0 5964.5
+tick 29
+pause 600
+off
+pause 200
+tick 15
+move 2988.0 5976.5
+down 2989.0 5978.5
+undo 51
+later 14
+next
+tick 11
+up 400
+move 2995.0 5990.5
+tick 21
+up 9
+tick 400
+up 23
+pause 200
+tick 400
+down 3002.0 6004.5
+down 3003.0 6006.5
+next
+up 29
+move 3006.0 6012.5
+later 3
+down 3008.0 6016.5
+off
+finish 4
+move 3011.0 6022.5
+pause 400
+up 6
+move 3014.0 6028.5
+move 3015.0 6030.5
+move 3016.0 6032.5
+undo 400
+next
+pause 600
+up 17
+finish 14
+up 37
+tick 8
+move 3024.0 6048.5
+finish 400
+next
+move 3027.0 6054.5
+later 17
+later 50
+pause 400
+move 3031.0 6062.5
+undo 400
+up 16
+tick 400
+move 3035.0 6070.5
+move 3036.0 6072.5
+down 3037.0 6074.5
+move 3038.0 6076.5
+down 3039.0 6078.5
+tick 44
+later 400
+down 3042.0 6084.5
+up 400
+later 6
+move 3045.0 6090.5
+up 400
+move 3047.0 6094.5
+move 3048.0 6096.5
+move 3049.0 6098.5
+up 21
+later 35
+move 3052.0 6104.5
+next
+later 400
+move 3055.0 6110.5
+up 400
+pause 200
+later 400
+undo 34
+later 2
+move 3061.0 6122.5
+up 25
+move 3063.0 6126.5
+move 3064.0 6128.5
+finish 48
+move 3066.0 6132.5
+off
+undo 58
+later 46
+up 400
+later 7
+move 3072.0 6144.5
+finish 24
+move 3074.0 6148.5
+finish 37
+up 54
+pause 400
+move 3078.0 6156.5
+up 54
+down 3080.0 6160.5
+move 3081.0 6162.5
+move 3082.0 6164.5
+up 17
+up 400
+down 3085.0 6170.5
+move 3086.0 6172.5
+new
+undo 400
+down 3089.0 6178.5
+move 3090.0 6180.5
+up 26
+undo 13
+down 3093.0 6186.5
+move 3094.0 6188.5
+move 3095.0 6190.5
+down 3096.0 6192.5
+up 400
+move 3098.0 6196.5
+down 3099.0 6198.5
+later 400
+finish 400
+down 3102.0 6204.5
+move 3103.0 6206.5
+next
+down 3105.0 6210.5
+move 3106.0 6212.5
+up 400
+tick 25
+move 3109.0 6218.5
+down 3110.0 6220.5
+tick 17
+up 53
+move 3113.0 6226.5
+tick 53
+move 3115.0 6230.5
+tick 400
+up 53
+off
+down 3119.0 6238.5
+tick 39
+down 3121.0 6242.5
+move 3122.0 6244.5
+move 3123.0 6246.5
+up 24
+pause 800
+tick 51
+up 38
+down 3128.0 6256.5
+down 3129.0 6258.5
+later 400
+up 400
+move 3132.0 6264.5
+new
+new
+cancel
+up 35
+up 51
+later 20
+move 3139.0 6278.5
+move 3140.0 6280.5
+down 3141.0 6282.5
+next
+up 400
+down 3144.0 6288.5
+move 3145.0 6290.5
+down 3146.0 6292.5
+down 3147.0 6294.5
+later 22
+move 3149.0 6298.5
+cancel
+new
+next
+next
+down 3154.0 6308.5
+move 3155.0 6310.5
+cancel
+undo 50
+finish 400
+down 3159.0 6318.5
+down 3160.0 6320.5
+up 400
+up 50
+ended 0
+later 400
+up 400
+down 3166.0 6332.5
+up 38
+undo 53
+off
+move 3170.0 6340.5
+up 400
+up 48
+move 3173.0 6346.5
+move 3174.0 6348.5
+later 56
+ended 1
+move 3177.0 6354.5
+pause 400
+later 40
+cancel
+ended 1
+ended -1
+next
+down 3184.0 6368.5
+move 3185.0 6370.5
+move 3186.0 6372.5
+down 3187.0 6374.5
+move 3188.0 6376.5
+down 3189.0 6378.5
+tick 400
+move 3191.0 6382.5
+down 3192.0 6384.5
+finish 28
+later 43
+move 3195.0 6390.5
+later 8
+up 400
+up 7
+move 3199.0 6398.5
+tick 51
+ended 1
+next
+down 3203.0 6406.5
+undo 400
+move 3205.0 6410.5
+up 58
+tick 1
+new
+move 3209.0 6418.5
+down 3210.0 6420.5
+finish 32
+ended -1
+up 400
+later 400
+down 3215.0 6430.5
+finish 53
+move 3217.0 6434.5
+undo 400
+up 47
+off
+move 3221.0 6442.5
+pause 400
+later 400
+tick 13
+down 3225.0 6450.5
+up 14
+finish 18
+move 3228.0 6456.5
+up 39
+move 3230.0 6460.5
+down 3231.0 6462.5
+down 3232.0 6464.5
+down 3233.0 6466.5
+move 3234.0 6468.5
+ended 1
+up 28
+later 400
+tick 33
+off
+undo 400
+tick 400
+up 400
+up 400
+finish 15
+up 55
+move 3246.0 6492.5
+move 3247.0 6494.5
+move 3248.0 6496.5
+later 10
+tick 400
+tick 29
+up 22
+pause 800
+cancel
+undo 4
+move 3256.0 6512.5
+undo 14
+undo 50
+finish 51
+cancel
+move 3261.0 6522.5
+move 3262.0 6524.5
+tick 400
+finish 400
+down 3265.0 6530.5
+next
+move 3267.0 6534.5
+up 57
+down 3269.0 6538.5
+undo 12
+later 43
+finish 20
+new
+up 400
+up 39
+later 20
+up 24
+down 3278.0 6556.5
+new
+up 52
+later 25
+down 3282.0 6564.5
+later 400
+finish 2
+tick 45
+down 3286.0 6572.5
+tick 58
+tick 33
+tick 400
+off
+tick 50
+move 3292.0 6584.5
+move 3293.0 6586.5
+move 3294.0 6588.5
+tick 20
+down 3296.0 6592.5
+pause 800
+up 1
+up 15
+move 3300.0 6600.5
+down 3301.0 6602.5
+off
+move 3303.0 6606.5
+up 400
+next
+up 0
+undo 400
+new
+up 400
+down 3310.0 6620.5
+up 400
+down 3312.0 6624.5
+tick 400
+up 8
+up 9
+off
+up 16
+later 8
+pause 200
+later 400
+up 45
+move 3322.0 6644.5
+up 400
+move 3324.0 6648.5
+down 3325.0 6650.5
+down 3326.0 6652.5
+up 4
+up 51
+ended 0
+move 3330.0 6660.5
+next
+later 39
+down 3333.0 6666.5
+down 3334.0 6668.5
+move 3335.0 6670.5
+up 400
+later 19
+up 400
+down 3339.0 6678.5
+new
+move 3341.0 6682.5
+undo 27
+finish 400
+cancel
+move 3345.0 6690.5
+tick 26
+up 38
+down 3348.0 6696.5
+finish 16
+finish 30
+up 400
+move 3352.0 6704.5
+next
+up 400
+move 3355.0 6710.5
+down 3356.0 6712.5
+up 8
+undo 400
+next
+tick 400
+up 400
+finish 400
+up 42
+tick 400
+later 21
+down 3366.0 6732.5
+later 28
+tick 2
+finish 25
+down 3370.0 6740.5
+up 4
+tick 400
+down 3373.0 6746.5
+move 3374.0 6748.5
+move 3375.0 6750.5
+up 400
+cancel
+down 3378.0 6756.5
+new
+ended 0
+down 3381.0 6762.5
+down 3382.0 6764.5
+up 4
+tick 47
+tick 24
+move 3386.0 6772.5
+undo 6
+later 400
+next
+pause 800
+up 22
+move 3392.0 6784.5
+move 3393.0 6786.5
+move 3394.0 6788.5
+tick 400
+move 3396.0 6792.5
+up 400
+pause 200
+down 3399.0 6798.5
+tick 43
+up 400
+undo 15
+ended 1
+move 3404.0 6808.5
+tick 400
+later 12
+up 400
+tick 45
+down 3409.0 6818.5
+up 58
+up 400
+up 28
+up 18
+move 3414.0 6828.5
+move 3415.0 6830.5
+tick 11
+down 3417.0 6834.5
+undo 34
+tick 22
+tick 400
+up 48
+new
+undo 5
+undo 39
+later 11
+move 3426.0 6852.5
+down 3427.0 6854.5
+ended 1
+down 3429.0 6858.5
+move 3430.0 6860.5
+down 3431.0 6862.5
+down 3432.0 6864.5
+move 3433.0 6866.5
+move 3434.0 6868.5
+up 29
+finish 40
+down 3437.0 6874.5
+move 3438.0 6876.5
+finish 19
+down 3440.0 6880.5
+move 3441.0 6882.5
+move 3442.0 6884.5
+up 400
+move 3444.0 6888.5
+later 400
+move 3446.0 6892.5
+move 3447.0 6894.5
+later 50
+move 3449.0 6898.5
+later 48
+up 49
+finish 9
+undo 400
+move 3454.0 6908.5
+move 3455.0 6910.5
+down 3456.0 6912.5
+up 400
+ended 1
+up 400
+down 3460.0 6920.5
+move 3461.0 6922.5
+finish 33
+up 58
+cancel
+later 35
+undo 9
+down 3467.0 6934.5
+finish 20
+ended -1
+down 3470.0 6940.5
+off
+up 7
+move 3473.0 6946.5
+finish 52
+up 5
+move 3476.0 6952.5
+move 3477.0 6954.5
+finish 47
+up 55
+move 3480.0 6960.5
+finish 18
+later 41
+later 41
+cancel
+down 3485.0 6970.5
+next
+up 400
+finish 400
+later 9
+down 3490.0 6980.5
+cancel
+up 54
+undo 23
+up 5
+later 47
+move 3496.0 6992.5
+up 11
+down 3498.0 6996.5
+ended -1
+down 3500.0 7000.5
+up 23
+down 3502.0 7004.5
+finish 400
+down 3504.0 7008.5
+move 3505.0 7010.5
+move 3506.0 7012.5
+undo 46
+up 400
+later 9
+move 3510.0 7020.5
+finish 400
+down 3512.0 7024.5
+off
+up 30
+up 5
+tick 14
+next
+up 16
+down 3519.0 7038.5
+off
+later 30
+up 10
+tick 400
+tick 53
+tick 10
+move 3526.0 7052.5
+ended -1
+move 3528.0 7056.5
+down 3529.0 7058.5
+down 3530.0 7060.5
+down 3531.0 7062.5
+later 400
+move 3533.0 7066.5
+up 36
+move 3535.0 7070.5
+move 3536.0 7072.5
+tick 8
+later 39
+move 3539.0 7078.5
+pause 600
+later 400
+up 40
+off
+undo 54
+down 3545.0 7090.5
+later 44
+down 3547.0 7094.5
+move 3548.0 7096.5
+down 3549.0 7098.5
+up 32
+ended 0
+finish 29
+up 28
+down 3554.0 7108.5
+move 3555.0 7110.5
+off
+tick 15
+up 43
+new
+move 3560.0 7120.5
+cancel
+up 41
+up 39
+tick 400
+move 3565.0 7130.5
+up 14
+down 3567.0 7134.5
+move 3568.0 7136.5
+down 3569.0 7138.5
+move 3570.0 7140.5
+tick 11
+move 3572.0 7144.5
+tick 400
+up 400
+later 400
+pause 400
+finish 54
+down 3578.0 7156.5
+up 2
+down 3580.0 7160.5
+off
+up 48
+move 3583.0 7166.5
+move 3584.0 7168.5
+up 18
+move 3586.0 7172.5
+tick 55
+down 3588.0 7176.5
+down 3589.0 7178.5
+later 27
+down 3591.0 7182.5
+up 400
+new
+tick 24
+ended 0
+move 3596.0 7192.5
+later 49
+up 400
+up 28
+tick 53
+later 400
+move 3602.0 7204.5
+down 3603.0 7206.5
+up 40
+move 3605.0 7210.5
+down 3606.0 7212.5
+down 3607.0 7214.5
+down 3608.0 7216.5
+up 43
+ended -1
+undo 20
+up 400
+up 58
+down 3614.0 7228.5
+move 3615.0 7230.5
+down 3616.0 7232.5
+down 3617.0 7234.5
+cancel
+down 3619.0 7238.5
+finish 400
+up 3
+move 3622.0 7244.5
+tick 400
+cancel
+finish 50
+down 3626.0 7252.5
+off
+down 3628.0 7256.5
+down 3629.0 7258.5
+tick 43
+down 3631.0 7262.5
+tick 47
+down 3633.0 7266.5
+down 3634.0 7268.5
+pause 200
+finish 26
+down 3637.0 7274.5
+move 3638.0 7276.5
+down 3639.0 7278.5
+pause 400
+next
+later 400
+move 3643.0 7286.5
+move 3644.0 7288.5
+tick 59
+move 3646.0 7292.5
+move 3647.0 7294.5
+up 3
+undo 400
+down 3650.0 7300.5
+later 53
+up 27
+cancel
+up 400
+up 400
+down 3656.0 7312.5
+up 13
+later 4
+undo 400
+off
+undo 41
+up 25
+undo 400
+up 11
+move 3665.0 7330.5
+later 29
+later 400
+finish 29
+later 12
+undo 7
+next
+up 400
+off
+move 3674.0 7348.5
+later 400
+up 14
+later 400
+later 35
+move 3679.0 7358.5
+cancel
+tick 400
+up 400
+move 3683.0 7366.5
+move 3684.0 7368.5
+next
+later 47
+move 3687.0 7374.5
+down 3688.0 7376.5
+move 3689.0 7378.5
+down 3690.0 7380.5
+tick 44
+move 3692.0 7384.5
+new
+up 39
+finish 20
+later 21
+up 400
+up 400
+down 3699.0 7398.5
+up 56
+up 400
+later 16
+down 3703.0 7406.5
+undo 20
+tick 30
+move 3706.0 7412.5
+down 3707.0 7414.5
+up 22
+move 3709.0 7418.5
+up 51
+up 30
+later 6
+up 11
+move 3714.0 7428.5
+move 3715.0 7430.5
+finish 17
+finish 41
+later 53
+down 3719.0 7438.5
+move 3720.0 7440.5
+off
+tick 50
+undo 400
+move 3724.0 7448.5
+tick 11
+tick 2
+down 3727.0 7454.5
+move 3728.0 7456.5
+up 18
+cancel
+undo 39
+up 32
+later 10
+up 400
+move 3735.0 7470.5
+move 3736.0 7472.5
+finish 400
+down 3738.0 7476.5
+move 3739.0 7478.5
+undo 29
+tick 46
+undo 7
+move 3743.0 7486.5
+tick 16
+next
+next
+undo 400
+new
+move 3749.0 7498.5
+new
+up 24
+tick 400
+down 3753.0 7506.5
+down 3754.0 7508.5
+down 3755.0 7510.5
+later 36
+up 400
+ended -1
+up 1
+tick 45
+cancel
+move 3762.0 7524.5
+tick 8
+cancel
+down 3765.0 7530.5
+undo 41
+down 3767.0 7534.5
+down 3768.0 7536.5
+next
+down 3770.0 7540.5
+undo 17
+cancel
+tick 20
+move 3774.0 7548.5
+tick 49
+down 3776.0 7552.5
+down 3777.0 7554.5
+undo 4
+ended -1
+undo 7
+tick 36
+new
+move 3783.0 7566.5
+down 3784.0 7568.5
+cancel
+undo 400
+down 3787.0 7574.5
+up 400
+move 3789.0 7578.5
+down 3790.0 7580.5
+up 4
+cancel
+up 16
+cancel
+pause 800
+down 3796.0 7592.5
+next
+move 3798.0 7596.5
+later 57
+pause 200
+down 3801.0 7602.5
+move 3802.0 7604.5
+up 2
+tick 15
+up 6
+later 38
+tick 400
+down 3808.0 7616.5
+down 3809.0 7618.5
+undo 19
+move 3811.0 7622.5
+down 3812.0 7624.5
+move 3813.0 7626.5
+cancel
+move 3815.0 7630.5
+ended 1
+down 3817.0 7634.5
+up 46
+off
+up 33
+finish 28
+ended -1
+move 3823.0 7646.5
+up 400
+move 3825.0 7650.5
+finish 52
+later 400
+move 3828.0 7656.5
+off
+later 16
+finish 400
+down 3832.0 7664.5
+later 19
+finish 8
+later 58
+move 3836.0 7672.5
+tick 40
+move 3838.0 7676.5
+cancel
+move 3840.0 7680.5
+new
+undo 36
+later 33
+move 3844.0 7688.5
+down 3845.0 7690.5
+down 3846.0 7692.5
+down 3847.0 7694.5
+up 16
+move 3849.0 7698.5
+next
+later 44
+down 3852.0 7704.5
+new
+up 24
+next
+down 3856.0 7712.5
+down 3857.0 7714.5
+tick 400
+down 3859.0 7718.5
+tick 44
+tick 7
+later 59
+move 3863.0 7726.5
+down 3864.0 7728.5
+down 3865.0 7730.5
+tick 0
+tick 45
+tick 28
+move 3869.0 7738.5
+pause 600
+ended 0
+new
+up 8
+undo 400
+later 59
+up 18
+undo 45
+later 400
+up 14
+move 3880.0 7760.5
+move 3881.0 7762.5
+ended 0
+undo 36
+up 400
+up 54
+tick 400
+down 3887.0 7774.5
+up 54
+later 46
+move 3890.0 7780.5
+up 44
+off
+up 14
+tick 400
+move 3895.0 7790.5
+move 3896.0 7792.5
+finish 44
+later 21
+tick 9
+finish 23
+finish 36
+move 3902.0 7804.5
+down 3903.0 7806.5
+finish 400
+undo 44
+down 3906.0 7812.5
+up 400
+pause 800
+tick 18
+down 3910.0 7820.5
+down 3911.0 7822.5
+tick 46
+off
+up 31
+next
+undo 23
+up 0
+later 4
+up 59
+finish 4
+undo 400
+up 17
+later 1
+move 3924.0 7848.5
+up 59
+later 16
+finish 39
+undo 2
+later 4
+tick 38
+up 7
+cancel
+up 23
+tick 45
+down 3935.0 7870.5
+tick 400
+up 0
+later 49
+next
+cancel
+up 3
+finish 400
+ended 0
+later 400
+down 3945.0 7890.5
+down 3946.0 7892.5
+tick 32
+down 3948.0 7896.5
+up 33
+pause 600
+later 27
+tick 400
+up 56
+move 3954.0 7908.5
+down 3955.0 7910.5
+undo 56
+down 3957.0 7914.5
+up 13
+up 10
+later 29
+up 13
+next
+up 0
+later 49
+down 3965.0 7930.5
+move 3966.0 7932.5
+undo 400
+move 3968.0 7936.5
+down 3969.0 7938.5
+move 3970.0 7940.5
+down 3971.0 7942.5
+later 28
+move 3973.0 7946.5
+down 3974.0 7948.5
+down 3975.0 7950.5
+move 3976.0 7952.5
+up 28
+down 3978.0 7956.5
+later 400
+up 51
+finish 400
+finish 40
+down 3983.0 7966.5
+pause 200
+down 3985.0 7970.5
+ended 1
+down 3987.0 7974.5
+new
+undo 400
+later 1
+up 0
+later 55
+down 3993.0 7986.5
+up 44
+move 3995.0 7990.5
+ended -1
+up 4
+down 3998.0 7996.5
+down 3999.0 7998.5

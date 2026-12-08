@@ -6,21 +6,30 @@
 compile_error!("the doors catch panics with catch_unwind: build with panic = \"unwind\"");
 
 mod background;
+#[path = "../../backup/door/uniffi.rs"]
+mod backup;
 mod board_door;
+mod board_touch_door;
 mod bound;
 mod convert;
+mod edit_door;
 mod error;
 mod guide_door;
+mod hardware_door;
 mod host;
 mod jni_door;
+mod keys_door;
 mod listener;
 mod mapped;
 mod owner;
 mod pack_door;
+mod policy_door;
 mod replay_door;
 mod scene;
 mod settings_door;
+mod swipe_door;
 mod text;
+mod touch_door;
 
 #[cfg(test)]
 mod tests;

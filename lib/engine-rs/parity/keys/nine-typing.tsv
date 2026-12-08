@@ -1,0 +1,4000 @@
+
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+			ONCE	true
+			LOCK	true
+			LOCK	true
+			LOCK	true
+false			LOCK	true
+true			LOCK	true
+null			LOCK	true
+false			LOCK	true
+null			LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	5	j	ONCE	true
+null	5	j	ONCE	true
+	5	j	NONE	false
+null	1	,。?!	NONE	false
+null	5	j	NONE	false
+	5	j	ONCE	true
+false	5	j	ONCE	true
+false	5	j	ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+			ONCE	true
+true			NONE	false
+			ONCE	true
+true			NONE	false
+false			NONE	false
+			ONCE	true
+null	5	j	ONCE	true
+null	6		ONCE	true
+null	4	ghi	ONCE	true
+			ONCE	true
+NONE			ONCE	true
+false			ONCE	true
+null	6		ONCE	true
+null	4	ghi	ONCE	true
+null	6		ONCE	true
+null	6		ONCE	true
+LOCK	6		ONCE	true
+			ONCE	true
+false			ONCE	true
+false			ONCE	true
+			NONE	false
+			ONCE	true
+			ONCE	true
+null	5	j	ONCE	true
+null	5	j	ONCE	true
+true	5	j	NONE	false
+false	5	j	NONE	false
+null	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	6		NONE	false
+null	6		NONE	false
+			NONE	false
+false			NONE	false
+ONCE			NONE	false
+null	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+true	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+null	5	j	NONE	false
+			NONE	false
+			NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+true	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+NONE	1	,。?!	ONCE	true
+false	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+			NONE	false
+true			ONCE	true
+			NONE	false
+null	6		NONE	false
+LOCK	6		NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	5	j	NONE	false
+true	5	j	ONCE	true
+true	5	j	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+			NONE	false
+false			NONE	false
+false			NONE	false
+ONCE			NONE	false
+null			NONE	false
+			LOCK	true
+			LOCK	true
+false			LOCK	true
+			LOCK	true
+null	4	ghi	LOCK	true
+null	5	j	LOCK	true
+null	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+null	1	,。?!	LOCK	true
+			LOCK	true
+ONCE			LOCK	true
+false			LOCK	true
+true			LOCK	true
+			NONE	false
+null	5	j	NONE	false
+	5	j	ONCE	true
+null	6		ONCE	true
+			ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	LOCK	true
+null	5	j	LOCK	true
+	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+	5	j	NONE	false
+			NONE	false
+false			NONE	false
+ONCE			NONE	false
+			ONCE	true
+null			ONCE	true
+false			ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	ONCE	true
+null	6		ONCE	true
+true	6		NONE	false
+null	4	ghi	NONE	false
+null	5	j	NONE	false
+true	5	j	ONCE	true
+true	5	j	NONE	false
+ONCE	5	j	NONE	false
+NONE	5	j	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+false	5	j	NONE	false
+null	5	j	NONE	false
+ONCE	5	j	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	ONCE	true
+ONCE	5	j	ONCE	true
+	5	j	LOCK	true
+	5	j	NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+null	4h	ghi	NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+null	6		NONE	false
+true	6		ONCE	true
+null	6		ONCE	true
+false	6		ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+NONE	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+			ONCE	true
+ONCE			ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+null	1	,。?!	ONCE	true
+null	5	j	ONCE	true
+true	5	j	NONE	false
+false	5	j	NONE	false
+			NONE	false
+			NONE	false
+false			NONE	false
+			ONCE	true
+true			NONE	false
+ONCE			NONE	false
+			ONCE	true
+false			ONCE	true
+false			ONCE	true
+null	5	j	ONCE	true
+null	1	,。?!	ONCE	true
+false	1	,。?!	ONCE	true
+			ONCE	true
+null			ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+null	1	,。?!	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+NONE	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+h	4	ghi	LOCK	true
+	4	ghi	NONE	false
+	4	ghi	NONE	false
+	4	ghi	ONCE	true
+			ONCE	true
+false			ONCE	true
+null	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+。	1。	,。?!	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+LOCK	4	ghi	NONE	false
+LOCK	4	ghi	NONE	false
+false	4	ghi	NONE	false
+			NONE	false
+null			NONE	false
+null	1	,。?!	NONE	false
+。	1。	,。?!	NONE	false
+false	1。	,。?!	NONE	false
+ONCE	1。	,。?!	NONE	false
+null	1。	,。?!	NONE	false
+	1。	,。?!	NONE	false
+ONCE	1。	,。?!	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	6		NONE	false
+	6		NONE	false
+true	6		ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+	4	ghi	NONE	false
+			NONE	false
+			NONE	false
+			ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+null	6		ONCE	true
+	6		NONE	false
+null	6		NONE	false
+	6		ONCE	true
+null	5	j	ONCE	true
+LOCK	5	j	ONCE	true
+true	5	j	NONE	false
+	5	j	LOCK	true
+true	5	j	LOCK	true
+			LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+null	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+null	6		LOCK	true
+false	6		LOCK	true
+null	6		LOCK	true
+null	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+			LOCK	true
+			LOCK	true
+			LOCK	true
+null	4	ghi	LOCK	true
+h	4	ghi	LOCK	true
+NONE	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	ONCE	true
+			ONCE	true
+			ONCE	true
+			NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+。	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+	1	,。?!	LOCK	true
+null	1	,。?!	LOCK	true
+null	6		LOCK	true
+	6		NONE	false
+			NONE	false
+null			NONE	false
+			ONCE	true
+ONCE			ONCE	true
+null			ONCE	true
+			ONCE	true
+null	5	j	ONCE	true
+null	1	,。?!	ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+			NONE	false
+null			NONE	false
+			ONCE	true
+			NONE	false
+null	6		NONE	false
+null	6		NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+。	1	,。?!	NONE	false
+null	6		NONE	false
+	6		NONE	false
+null	6		NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	ONCE	true
+			ONCE	true
+null	5	j	ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+h	4	ghi	ONCE	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+			NONE	false
+			NONE	false
+null			NONE	false
+			NONE	false
+ONCE			NONE	false
+null			NONE	false
+false			NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+h	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+			NONE	false
+false			NONE	false
+false			NONE	false
+null			NONE	false
+			ONCE	true
+true			NONE	false
+ONCE			NONE	false
+false			NONE	false
+null			NONE	false
+false			NONE	false
+			ONCE	true
+null			ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	ONCE	true
+h	4h	ghi	ONCE	true
+null	4	ghi	ONCE	true
+h	4h	ghi	ONCE	true
+i	4h	ghi	ONCE	true
+i	4hi	ghi	ONCE	true
+false	4hi	ghi	ONCE	true
+ONCE	4hi	ghi	ONCE	true
+NONE	4hi	ghi	ONCE	true
+			ONCE	true
+null	6		ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+。	1。	,。?!	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+h	4	ghi	NONE	false
+h	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+h	4h	ghi	ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	1	,。?!	ONCE	true
+false	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+null	6		NONE	false
+LOCK	6		NONE	false
+ONCE	6		NONE	false
+	6		LOCK	true
+null	6		LOCK	true
+	6		NONE	false
+null	5	j	NONE	false
+j	5	j	NONE	false
+true	5	j	ONCE	true
+true	5	j	NONE	false
+			NONE	false
+null	6		NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+LOCK	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	4	ghi	NONE	false
+			NONE	false
+			NONE	false
+true			ONCE	true
+			ONCE	true
+			NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+null	1	,。?!	NONE	false
+null	6		NONE	false
+null	6		NONE	false
+false	6		NONE	false
+	6		LOCK	true
+null	6		LOCK	true
+null	6		LOCK	true
+null	6		LOCK	true
+ONCE	6		LOCK	true
+	6		NONE	false
+ONCE	6		NONE	false
+			NONE	false
+			ONCE	true
+null			ONCE	true
+			LOCK	true
+null			LOCK	true
+			LOCK	true
+true			LOCK	true
+true			LOCK	true
+null			LOCK	true
+			LOCK	true
+false			LOCK	true
+null	6		LOCK	true
+false	6		LOCK	true
+null	6		LOCK	true
+true	6		LOCK	true
+null	6		LOCK	true
+null	6		LOCK	true
+	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+true	6		ONCE	true
+true	6		NONE	false
+			NONE	false
+false			NONE	false
+ONCE			NONE	false
+null	4	ghi	NONE	false
+null	6		NONE	false
+			NONE	false
+null			NONE	false
+null			NONE	false
+			NONE	false
+			NONE	false
+false			NONE	false
+ONCE			NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	6		NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+	5	j	NONE	false
+null	5	j	NONE	false
+true	5	j	ONCE	true
+	5	j	NONE	false
+	5	j	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+null	6		NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+	5	j	LOCK	true
+false	5	j	LOCK	true
+true	5	j	LOCK	true
+true	5	j	LOCK	true
+			LOCK	true
+null	5	j	LOCK	true
+false	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+false	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	6		NONE	false
+			NONE	false
+			NONE	false
+null			NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+NONE	4	ghi	ONCE	true
+NONE	4	ghi	ONCE	true
+	4	ghi	NONE	false
+	4	ghi	LOCK	true
+			LOCK	true
+true			LOCK	true
+ONCE			LOCK	true
+false			LOCK	true
+true			LOCK	true
+true			LOCK	true
+null	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	6		LOCK	true
+ONCE	6		LOCK	true
+NONE	6		LOCK	true
+null	6		LOCK	true
+null	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+			LOCK	true
+ONCE			LOCK	true
+null	6		LOCK	true
+true	6		LOCK	true
+true	6		LOCK	true
+	6		NONE	false
+null	6		NONE	false
+ONCE	6		NONE	false
+			NONE	false
+false			NONE	false
+false			NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	NONE	false
+h	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+ONCE	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+null	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	6		NONE	false
+null	1	,。?!	NONE	false
+。	1。	,。?!	NONE	false
+false	1。	,。?!	NONE	false
+null	1。	,。?!	NONE	false
+false	1。	,。?!	NONE	false
+null	6		NONE	false
+	6		NONE	false
+ONCE	6		NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	6		ONCE	true
+false	6		ONCE	true
+ONCE	6		ONCE	true
+null	5	j	ONCE	true
+j	5j	j	ONCE	true
+			ONCE	true
+null			ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+	4h	ghi	ONCE	true
+false	4h	ghi	ONCE	true
+			ONCE	true
+true			NONE	false
+			LOCK	true
+			LOCK	true
+true			LOCK	true
+			LOCK	true
+false			LOCK	true
+null			LOCK	true
+true			LOCK	true
+			LOCK	true
+true			LOCK	true
+false			LOCK	true
+ONCE			LOCK	true
+true			LOCK	true
+null			LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	6		LOCK	true
+null	1	,。?!	LOCK	true
+NONE	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	1	,。?!	LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	NONE	false
+			NONE	false
+false			NONE	false
+			LOCK	true
+			LOCK	true
+			NONE	false
+LOCK			NONE	false
+ONCE			NONE	false
+			NONE	false
+null			NONE	false
+false			NONE	false
+false			NONE	false
+false			NONE	false
+false			NONE	false
+			NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+			NONE	false
+			ONCE	true
+null	5	j	ONCE	true
+null	5	j	ONCE	true
+null	1	,。?!	ONCE	true
+null	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+NONE	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+null	5	j	NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+NONE	4	ghi	LOCK	true
+LOCK	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+LOCK	4	ghi	LOCK	true
+null	6		LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	6		LOCK	true
+false	6		LOCK	true
+			LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+null	5	j	LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	5	j	NONE	false
+	5	j	ONCE	true
+null	5	j	ONCE	true
+true	5	j	NONE	false
+null	5	j	NONE	false
+	5	j	ONCE	true
+ONCE	5	j	ONCE	true
+false	5	j	ONCE	true
+			ONCE	true
+null	6		ONCE	true
+	6		NONE	false
+	6		LOCK	true
+false	6		LOCK	true
+null	4	ghi	LOCK	true
+h	4h	ghi	LOCK	true
+true	4h	ghi	LOCK	true
+LOCK	4h	ghi	LOCK	true
+false	4h	ghi	LOCK	true
+ONCE	4h	ghi	LOCK	true
+i	4h	ghi	LOCK	true
+i	4hi	ghi	LOCK	true
+g	4hi	ghi	LOCK	true
+			LOCK	true
+true			LOCK	true
+true			LOCK	true
+true			LOCK	true
+false			LOCK	true
+false			LOCK	true
+null	6		LOCK	true
+false	6		LOCK	true
+false	6		LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+null	6		LOCK	true
+null	5	j	LOCK	true
+true	5	j	LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+null	5	j	LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	5	j	NONE	false
+ONCE	5	j	NONE	false
+			NONE	false
+true			ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+	4	ghi	LOCK	true
+	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+null	4	ghi	LOCK	true
+NONE	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+			NONE	false
+false			NONE	false
+NONE			NONE	false
+false			NONE	false
+			ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+i	4hi	ghi	NONE	false
+false	4hi	ghi	NONE	false
+	4hi	ghi	ONCE	true
+			ONCE	true
+LOCK			ONCE	true
+false			ONCE	true
+ONCE			ONCE	true
+null	4	ghi	ONCE	true
+LOCK	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	6		ONCE	true
+	6		NONE	false
+null	4	ghi	NONE	false
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+h	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+true	5	j	ONCE	true
+false	5	j	ONCE	true
+	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+j	5	j	LOCK	true
+	5	j	NONE	false
+true	5	j	ONCE	true
+	5	j	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+			NONE	false
+false			NONE	false
+false			NONE	false
+null	1	,。?!	NONE	false
+NONE	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+			NONE	false
+null			NONE	false
+null			NONE	false
+null			NONE	false
+ONCE			NONE	false
+			ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+null	6		NONE	false
+null	6		NONE	false
+	6		NONE	false
+			NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	ONCE	true
+	4	ghi	NONE	false
+null	6		NONE	false
+null	6		NONE	false
+false	6		NONE	false
+null	4	ghi	NONE	false
+null	5	j	NONE	false
+			NONE	false
+null			NONE	false
+null			NONE	false
+false			NONE	false
+null	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	NONE	false
+			NONE	false
+			ONCE	true
+null			ONCE	true
+false			ONCE	true
+false			ONCE	true
+ONCE			ONCE	true
+null			ONCE	true
+			NONE	false
+true			ONCE	true
+true			NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+			ONCE	true
+			ONCE	true
+null	4	ghi	ONCE	true
+LOCK	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+null	6		LOCK	true
+null	6		LOCK	true
+false	6		LOCK	true
+false	6		LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+			LOCK	true
+LOCK			LOCK	true
+null			LOCK	true
+true			LOCK	true
+			NONE	false
+null	6		NONE	false
+false	6		NONE	false
+ONCE	6		NONE	false
+NONE	6		NONE	false
+	6		NONE	false
+null	66		NONE	false
+false	66		NONE	false
+null	66		NONE	false
+true	66		ONCE	true
+null	6		ONCE	true
+null	6		ONCE	true
+true	6		NONE	false
+ONCE	6		NONE	false
+null	4	ghi	NONE	false
+h	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+null	6		ONCE	true
+false	6		ONCE	true
+	6		LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	6		LOCK	true
+false	6		LOCK	true
+null	6		LOCK	true
+null	6		LOCK	true
+false	6		LOCK	true
+ONCE	6		LOCK	true
+	6		NONE	false
+	6		ONCE	true
+	6		NONE	false
+null	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	5	j	NONE	false
+LOCK	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	ONCE	true
+null	5	j	ONCE	true
+null	1	,。?!	ONCE	true
+null	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+			ONCE	true
+false			ONCE	true
+null	4	ghi	ONCE	true
+null	1	,。?!	ONCE	true
+ONCE	1	,。?!	ONCE	true
+null	4	ghi	ONCE	true
+LOCK	4	ghi	ONCE	true
+h	4h	ghi	ONCE	true
+	4h	ghi	NONE	false
+	4h	ghi	LOCK	true
+	4h	ghi	NONE	false
+true	4h	ghi	ONCE	true
+null	4h	ghi	ONCE	true
+false	4h	ghi	ONCE	true
+true	4h	ghi	NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+false	1	,。?!	ONCE	true
+ONCE	1	,。?!	ONCE	true
+ONCE	1	,。?!	ONCE	true
+false	1	,。?!	ONCE	true
+null	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+i	4hi	ghi	NONE	false
+NONE	4hi	ghi	NONE	false
+null	4hi	ghi	NONE	false
+ONCE	4hi	ghi	NONE	false
+null	4hi	ghi	NONE	false
+	4hi	ghi	LOCK	true
+null	4	ghi	LOCK	true
+h	4	ghi	LOCK	true
+	4	ghi	NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	ONCE	true
+null	5	j	ONCE	true
+false	5	j	ONCE	true
+			ONCE	true
+			ONCE	true
+null	6		ONCE	true
+true	6		NONE	false
+null	6		NONE	false
+null	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+NONE	4h	ghi	NONE	false
+i	4h	ghi	NONE	false
+null	4h	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+			ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+null	6		LOCK	true
+	6		NONE	false
+	6		ONCE	true
+false	6		ONCE	true
+true	6		NONE	false
+NONE	6		NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+	4h	ghi	NONE	false
+			NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+null	6		LOCK	true
+null	66		LOCK	true
+true	66		LOCK	true
+NONE	66		LOCK	true
+false	66		LOCK	true
+true	66		LOCK	true
+null	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+			LOCK	true
+null			LOCK	true
+			NONE	false
+ONCE			NONE	false
+			ONCE	true
+			LOCK	true
+false			LOCK	true
+null	6		LOCK	true
+false	6		LOCK	true
+	6		NONE	false
+ONCE	6		NONE	false
+	6		NONE	false
+false	6		NONE	false
+	6		ONCE	true
+true	6		NONE	false
+	6		ONCE	true
+null	6		ONCE	true
+			ONCE	true
+true			NONE	false
+			ONCE	true
+null			ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+			NONE	false
+null			NONE	false
+true			ONCE	true
+null			ONCE	true
+true			NONE	false
+false			NONE	false
+false			NONE	false
+false			NONE	false
+ONCE			NONE	false
+null			NONE	false
+false			NONE	false
+null			NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+			ONCE	true
+			NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+			ONCE	true
+ONCE			ONCE	true
+null	5	j	ONCE	true
+true	5	j	NONE	false
+	5	j	ONCE	true
+	5	j	NONE	false
+false	5	j	NONE	false
+			NONE	false
+			NONE	false
+false			NONE	false
+null			NONE	false
+null	5	j	NONE	false
+ONCE	5	j	NONE	false
+true	5	j	ONCE	true
+true	5	j	NONE	false
+true	5	j	ONCE	true
+	5	j	NONE	false
+	5	j	LOCK	true
+true	5	j	LOCK	true
+LOCK	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+false	5	j	LOCK	true
+	5	j	NONE	false
+false	5	j	NONE	false
+false	5	j	NONE	false
+j	5j	j	NONE	false
+null	4	ghi	NONE	false
+h	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+			NONE	false
+false			NONE	false
+true			ONCE	true
+			NONE	false
+ONCE			NONE	false
+			NONE	false
+true			ONCE	true
+false			ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+h	4h	ghi	LOCK	true
+false	4h	ghi	LOCK	true
+ONCE	4h	ghi	LOCK	true
+NONE	4h	ghi	LOCK	true
+	4h	ghi	NONE	false
+i	4hi	ghi	NONE	false
+false	4hi	ghi	NONE	false
+LOCK	4hi	ghi	NONE	false
+null	5	j	NONE	false
+ONCE	5	j	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	LOCK	true
+null	5	j	LOCK	true
+null	1	,。?!	LOCK	true
+			LOCK	true
+true			LOCK	true
+null			LOCK	true
+null	5	j	LOCK	true
+true	5	j	LOCK	true
+null	5	j	LOCK	true
+true	5	j	LOCK	true
+	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	LOCK	true
+null	4	ghi	LOCK	true
+h	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+	4	ghi	LOCK	true
+	4	ghi	NONE	false
+	4	ghi	ONCE	true
+h	4	ghi	ONCE	true
+null	5	j	ONCE	true
+	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+h	4h	ghi	ONCE	true
+null	4h	ghi	ONCE	true
+			ONCE	true
+			NONE	false
+false			NONE	false
+			NONE	false
+			ONCE	true
+			NONE	false
+			LOCK	true
+true			LOCK	true
+null			LOCK	true
+true			LOCK	true
+			NONE	false
+null	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+			NONE	false
+false			NONE	false
+false			NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+LOCK	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+null	5	j	LOCK	true
+false	5	j	LOCK	true
+false	5	j	LOCK	true
+null	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+			NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	LOCK	true
+null	4	ghi	LOCK	true
+LOCK	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	6		LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+			LOCK	true
+true			LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	NONE	false
+null	5	j	NONE	false
+	5	j	ONCE	true
+			ONCE	true
+false			ONCE	true
+null			ONCE	true
+			NONE	false
+false			NONE	false
+false			NONE	false
+false			NONE	false
+false			NONE	false
+null	4	ghi	NONE	false
+null	6		NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+NONE	4	ghi	ONCE	true
+	4	ghi	NONE	false
+null	5	j	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+	1	,。?!	LOCK	true
+	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+true	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+true	1	,。?!	ONCE	true
+null	4	ghi	ONCE	true
+h	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+null	6		ONCE	true
+null	4	ghi	ONCE	true
+null	6		ONCE	true
+null	4	ghi	ONCE	true
+null	5	j	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+	4	ghi	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+			NONE	false
+null			NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+			ONCE	true
+false			ONCE	true
+true			NONE	false
+false			NONE	false
+true			ONCE	true
+null			ONCE	true
+			NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+h	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+NONE	4	ghi	ONCE	true
+null	6		ONCE	true
+null	4	ghi	ONCE	true
+h	4h	ghi	ONCE	true
+true	4h	ghi	NONE	false
+	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+			NONE	false
+false			NONE	false
+			NONE	false
+null			NONE	false
+null			NONE	false
+null	1	,。?!	NONE	false
+null	5	j	NONE	false
+null	6		NONE	false
+	6		ONCE	true
+false	6		ONCE	true
+ONCE	6		ONCE	true
+	6		NONE	false
+null	6		NONE	false
+false	6		NONE	false
+null	6		NONE	false
+false	6		NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+null	5	j	ONCE	true
+	5	j	NONE	false
+null	6		NONE	false
+null	6		NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+ONCE	4h	ghi	NONE	false
+i	4hi	ghi	NONE	false
+null	4hi	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+null	6		LOCK	true
+null	6		LOCK	true
+null	4	ghi	LOCK	true
+			LOCK	true
+			LOCK	true
+ONCE			LOCK	true
+true			LOCK	true
+null			LOCK	true
+null			LOCK	true
+null			LOCK	true
+false			LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+h	4	ghi	NONE	false
+	4	ghi	NONE	false
+	4	ghi	ONCE	true
+			ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+null	6		LOCK	true
+null	1	,。?!	LOCK	true
+null	1	,。?!	LOCK	true
+	1	,。?!	NONE	false
+true	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+true	1	,。?!	ONCE	true
+LOCK	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+。	1	,。?!	NONE	false
+			NONE	false
+false			NONE	false
+			LOCK	true
+			LOCK	true
+true			LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+h	4	ghi	LOCK	true
+null	1	,。?!	LOCK	true
+null	5	j	LOCK	true
+j	5	j	LOCK	true
+null	5	j	LOCK	true
+true	5	j	LOCK	true
+j	5	j	LOCK	true
+null	5	j	LOCK	true
+false	5	j	LOCK	true
+false	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+	5	j	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+NONE	1	,。?!	NONE	false
+			NONE	false
+			NONE	false
+null			NONE	false
+true			ONCE	true
+null	5	j	ONCE	true
+false	5	j	ONCE	true
+			ONCE	true
+null	4	ghi	ONCE	true
+h	4h	ghi	ONCE	true
+	4h	ghi	LOCK	true
+null	4h	ghi	LOCK	true
+null	5	j	LOCK	true
+null	6		LOCK	true
+true	6		LOCK	true
+true	6		LOCK	true
+false	6		LOCK	true
+NONE	6		LOCK	true
+null	66		LOCK	true
+	66		NONE	false
+false	66		NONE	false
+false	66		NONE	false
+false	66		NONE	false
+	66		ONCE	true
+LOCK	66		ONCE	true
+	66		NONE	false
+null	5	j	NONE	false
+null	6		NONE	false
+	6		ONCE	true
+null	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+			ONCE	true
+LOCK			ONCE	true
+null	5	j	ONCE	true
+true	5	j	NONE	false
+true	5	j	ONCE	true
+null	6		ONCE	true
+null	4	ghi	ONCE	true
+null	6		ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+NONE	4h	ghi	NONE	false
+	4h	ghi	ONCE	true
+i	4hi	ghi	ONCE	true
+			ONCE	true
+null	6		ONCE	true
+null	4	ghi	ONCE	true
+null	1	,。?!	ONCE	true
+null	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+			NONE	false
+false			NONE	false
+null			NONE	false
+			NONE	false
+false			NONE	false
+null			NONE	false
+			ONCE	true
+false			ONCE	true
+false			ONCE	true
+false			ONCE	true
+false			ONCE	true
+			NONE	false
+false			NONE	false
+false			NONE	false
+false			NONE	false
+null	6		NONE	false
+false	6		NONE	false
+	6		ONCE	true
+	6		NONE	false
+			NONE	false
+false			NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+h	4h	ghi	LOCK	true
+NONE	4h	ghi	LOCK	true
+null	4h	ghi	LOCK	true
+true	4h	ghi	LOCK	true
+null	4h	ghi	LOCK	true
+false	4h	ghi	LOCK	true
+false	4h	ghi	LOCK	true
+ONCE	4h	ghi	LOCK	true
+			LOCK	true
+false			LOCK	true
+ONCE			LOCK	true
+null	1	,。?!	LOCK	true
+null	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+h	4	ghi	LOCK	true
+h	4h	ghi	LOCK	true
+null	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+LOCK	1	,。?!	LOCK	true
+			LOCK	true
+			LOCK	true
+			NONE	false
+			NONE	false
+LOCK			NONE	false
+true			ONCE	true
+null	1	,。?!	ONCE	true
+ONCE	1	,。?!	ONCE	true
+			ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+false	4	ghi	NONE	false
+h	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+i	4hi	ghi	NONE	false
+NONE	4hi	ghi	NONE	false
+false	4hi	ghi	NONE	false
+g	4hi	ghi	NONE	false
+	4hi	ghi	LOCK	true
+true	4hi	ghi	LOCK	true
+ONCE	4hi	ghi	LOCK	true
+g	4hig	ghi	LOCK	true
+	4hig	ghi	NONE	false
+true	4hig	ghi	ONCE	true
+	4hig	ghi	ONCE	true
+	4hig	ghi	NONE	false
+	4hig	ghi	ONCE	true
+	4hig	ghi	LOCK	true
+	4hig	ghi	NONE	false
+null	4hig	ghi	NONE	false
+	4hig	ghi	ONCE	true
+null	1	,。?!	ONCE	true
+null	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+ONCE	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+			NONE	false
+null			NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+true	4h	ghi	ONCE	true
+true	4h	ghi	NONE	false
+	4h	ghi	ONCE	true
+i	4h	ghi	ONCE	true
+i	4hi	ghi	ONCE	true
+			ONCE	true
+null	6		ONCE	true
+ONCE	6		ONCE	true
+null	6		ONCE	true
+null	6		ONCE	true
+true	6		NONE	false
+null	6		NONE	false
+null	6		NONE	false
+false	6		NONE	false
+null	6		NONE	false
+	6		LOCK	true
+true	6		LOCK	true
+false	6		LOCK	true
+false	6		LOCK	true
+true	6		LOCK	true
+false	6		LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+LOCK	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	1	,。?!	LOCK	true
+NONE	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+null	6		LOCK	true
+ONCE	6		LOCK	true
+false	6		LOCK	true
+false	6		LOCK	true
+true	6		LOCK	true
+ONCE	6		LOCK	true
+false	6		LOCK	true
+null	5	j	LOCK	true
+null	5	j	LOCK	true
+NONE	5	j	LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+h	4h	ghi	LOCK	true
+i	4hi	ghi	LOCK	true
+true	4hi	ghi	LOCK	true
+	4hi	ghi	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+	4h	ghi	ONCE	true
+			ONCE	true
+			ONCE	true
+			ONCE	true
+true			NONE	false
+ONCE			NONE	false
+false			NONE	false
+false			NONE	false
+null	1	,。?!	NONE	false
+			NONE	false
+false			NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+ONCE	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+			NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	5	j	NONE	false
+			NONE	false
+true			ONCE	true
+ONCE			ONCE	true
+false			ONCE	true
+true			NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	6		NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+null	4h	ghi	NONE	false
+i	4hi	ghi	NONE	false
+	4hi	ghi	ONCE	true
+ONCE	4hi	ghi	ONCE	true
+			ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+	4	ghi	ONCE	true
+null	5	j	ONCE	true
+null	6		ONCE	true
+false	6		ONCE	true
+true	6		NONE	false
+null	66		NONE	false
+false	66		NONE	false
+false	66		NONE	false
+false	66		NONE	false
+false	66		NONE	false
+	66		ONCE	true
+null	66		ONCE	true
+null	4	ghi	ONCE	true
+h	4	ghi	ONCE	true
+	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	5	j	NONE	false
+	5	j	ONCE	true
+true	5	j	NONE	false
+	5	j	NONE	false
+	5	j	ONCE	true
+null	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+null	5	j	NONE	false
+	5	j	LOCK	true
+	5	j	NONE	false
+	5	j	LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+	4	ghi	NONE	false
+null	6		NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+			ONCE	true
+			NONE	false
+null	4	ghi	NONE	false
+	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	LOCK	true
+null	1	,。?!	LOCK	true
+	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+			NONE	false
+NONE			NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+null	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	5	j	NONE	false
+			NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	NONE	false
+	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+			LOCK	true
+true			LOCK	true
+false			LOCK	true
+null			LOCK	true
+			NONE	false
+null			NONE	false
+null	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+false	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	5	j	NONE	false
+	5	j	ONCE	true
+true	5	j	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+null	1	,。?!	ONCE	true
+NONE	1	,。?!	ONCE	true
+false	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	6		NONE	false
+null	1	,。?!	NONE	false
+true	1	,。?!	ONCE	true
+null	6		ONCE	true
+null	6		ONCE	true
+null	4	ghi	ONCE	true
+null	5	j	ONCE	true
+LOCK	5	j	ONCE	true
+	5	j	NONE	false
+false	5	j	NONE	false
+null	1	,。?!	NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+	4	ghi	NONE	false
+null	5	j	NONE	false
+true	5	j	ONCE	true
+	5	j	NONE	false
+null	5	j	NONE	false
+	5	j	LOCK	true
+null	5	j	LOCK	true
+			LOCK	true
+false			LOCK	true
+true			LOCK	true
+true			LOCK	true
+			NONE	false
+			ONCE	true
+null			ONCE	true
+null			ONCE	true
+false			ONCE	true
+true			NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+			NONE	false
+			ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+null	6		ONCE	true
+null	6		ONCE	true
+null	6		ONCE	true
+	6		NONE	false
+false	6		NONE	false
+LOCK	6		NONE	false
+null	5	j	NONE	false
+			NONE	false
+			ONCE	true
+			LOCK	true
+null			LOCK	true
+			NONE	false
+LOCK			NONE	false
+			NONE	false
+			NONE	false
+false			NONE	false
+null			NONE	false
+			NONE	false
+null			NONE	false
+ONCE			NONE	false
+false			NONE	false
+			NONE	false
+ONCE			NONE	false
+null	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+			NONE	false
+false			NONE	false
+false			NONE	false
+null			NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	NONE	false
+			NONE	false
+			NONE	false
+			NONE	false
+ONCE			NONE	false
+true			ONCE	true
+true			NONE	false
+			NONE	false
+NONE			NONE	false
+false			NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+null	6		NONE	false
+null	4	ghi	NONE	false
+null	5	j	NONE	false
+ONCE	5	j	NONE	false
+false	5	j	NONE	false
+false	5	j	NONE	false
+null	6		NONE	false
+true	6		ONCE	true
+null	6		ONCE	true
+null	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+	1	,。?!	NONE	false
+。	1。	,。?!	NONE	false
+true	1。	,。?!	ONCE	true
+false	1。	,。?!	ONCE	true
+NONE	1。	,。?!	ONCE	true
+true	1。	,。?!	NONE	false
+	1。	,。?!	LOCK	true
+null	1。	,。?!	LOCK	true
+true	1。	,。?!	LOCK	true
+true	1。	,。?!	LOCK	true
+	1。	,。?!	NONE	false
+			NONE	false
+null			NONE	false
+true			ONCE	true
+true			NONE	false
+false			NONE	false
+LOCK			NONE	false
+			NONE	false
+null			NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	NONE	false
+ONCE	5	j	NONE	false
+	5	j	NONE	false
+NONE	5	j	NONE	false
+	5	j	ONCE	true
+null	4	ghi	ONCE	true
+			ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	ONCE	true
+	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+	4h	ghi	ONCE	true
+	4h	ghi	NONE	false
+NONE	4h	ghi	NONE	false
+null	4h	ghi	NONE	false
+	4h	ghi	ONCE	true
+null	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+null	6		NONE	false
+			NONE	false
+null	5	j	NONE	false
+	5	j	LOCK	true
+	5	j	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+h	4h	ghi	ONCE	true
+false	4h	ghi	ONCE	true
+i	4h	ghi	ONCE	true
+	4h	ghi	ONCE	true
+			ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+null	4h	ghi	NONE	false
+i	4hi	ghi	NONE	false
+null	4hi	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+			NONE	false
+ONCE			NONE	false
+false			NONE	false
+false			NONE	false
+ONCE			NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+null	4	ghi	NONE	false
+h	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+ONCE	6		NONE	false
+false	6		NONE	false
+	6		NONE	false
+ONCE	6		NONE	false
+null	6		NONE	false
+ONCE	6		NONE	false
+	6		LOCK	true
+	6		NONE	false
+	6		NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+j	5j	j	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+			NONE	false
+false			NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+h	4	ghi	NONE	false
+null	4	ghi	NONE	false
+			NONE	false
+			ONCE	true
+			NONE	false
+			NONE	false
+LOCK			NONE	false
+false			NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+false	5	j	NONE	false
+			NONE	false
+false			NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+h	4	ghi	NONE	false
+	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+null	6		NONE	false
+			NONE	false
+			NONE	false
+			NONE	false
+			NONE	false
+null			NONE	false
+false			NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+。	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+。	1。	,。?!	NONE	false
+NONE	1。	,。?!	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+LOCK	4	ghi	NONE	false
+h	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+h	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+	4	ghi	LOCK	true
+h	4h	ghi	LOCK	true
+NONE	4h	ghi	LOCK	true
+null	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+			LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+null	6		NONE	false
+true	6		ONCE	true
+true	6		NONE	false
+false	6		NONE	false
+true	6		ONCE	true
+			ONCE	true
+null			ONCE	true
+false			ONCE	true
+null			ONCE	true
+true			NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+	4h	ghi	NONE	false
+null	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+ONCE	4h	ghi	NONE	false
+	4h	ghi	LOCK	true
+false	4h	ghi	LOCK	true
+null	6		LOCK	true
+null	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+null	6		LOCK	true
+false	6		LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+i	4hi	ghi	NONE	false
+	4hi	ghi	ONCE	true
+false	4hi	ghi	ONCE	true
+false	4hi	ghi	ONCE	true
+true	4hi	ghi	NONE	false
+	4hi	ghi	ONCE	true
+null	1	,。?!	ONCE	true
+false	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+true	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+NONE	1	,。?!	NONE	false
+。	1。	,。?!	NONE	false
+false	1。	,。?!	NONE	false
+false	1。	,。?!	NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+LOCK	1	,。?!	NONE	false
+	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+			NONE	false
+null	5	j	NONE	false
+	5	j	LOCK	true
+	5	j	NONE	false
+false	5	j	NONE	false
+			NONE	false
+ONCE			NONE	false
+false			NONE	false
+null	4	ghi	NONE	false
+	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+null	4	ghi	NONE	false
+h	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+h	4	ghi	NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+i	4hi	ghi	NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+i	4hi	ghi	NONE	false
+NONE	4hi	ghi	NONE	false
+false	4hi	ghi	NONE	false
+null	6		NONE	false
+null	66		NONE	false
+false	66		NONE	false
+	66		ONCE	true
+false	66		ONCE	true
+null	4	ghi	ONCE	true
+null	6		ONCE	true
+false	6		ONCE	true
+null	5	j	ONCE	true
+null	5	j	ONCE	true
+			ONCE	true
+ONCE			ONCE	true
+null	5	j	ONCE	true
+null	4	ghi	ONCE	true
+NONE	4	ghi	ONCE	true
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+null	6		NONE	false
+NONE	6		NONE	false
+null	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+			NONE	false
+			NONE	false
+			ONCE	true
+			ONCE	true
+false			ONCE	true
+null	6		ONCE	true
+true	6		NONE	false
+ONCE	6		NONE	false
+true	6		ONCE	true
+false	6		ONCE	true
+false	6		ONCE	true
+null	6		ONCE	true
+true	6		NONE	false
+null	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	ONCE	true
+null	4	ghi	ONCE	true
+null	6		ONCE	true
+	6		NONE	false
+	6		ONCE	true
+false	6		ONCE	true
+false	6		ONCE	true
+false	6		ONCE	true
+true	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+null	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+ONCE	6		NONE	false
+ONCE	6		NONE	false
+false	6		NONE	false
+ONCE	6		NONE	false
+ONCE	6		NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+null	5	j	NONE	false
+ONCE	5	j	NONE	false
+	5	j	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+NONE	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+			NONE	false
+null	5	j	NONE	false
+ONCE	5	j	NONE	false
+	5	j	ONCE	true
+true	5	j	NONE	false
+false	5	j	NONE	false
+null	5	j	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+	1	,。?!	LOCK	true
+null	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+null	6		LOCK	true
+null	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+NONE	1	,。?!	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	6		LOCK	true
+null	1	,。?!	LOCK	true
+null	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+null	1	,。?!	LOCK	true
+			LOCK	true
+null			LOCK	true
+			LOCK	true
+true			LOCK	true
+			LOCK	true
+ONCE			LOCK	true
+			LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	5	j	LOCK	true
+j	5j	j	LOCK	true
+true	5j	j	LOCK	true
+true	5j	j	LOCK	true
+false	5j	j	LOCK	true
+ONCE	5j	j	LOCK	true
+NONE	5j	j	LOCK	true
+null	6		LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+null	6		NONE	false
+ONCE	6		NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+			NONE	false
+false			NONE	false
+			ONCE	true
+true			NONE	false
+null			NONE	false
+false			NONE	false
+false			NONE	false
+false			NONE	false
+null	4	ghi	NONE	false
+null	6		NONE	false
+null	6		NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+LOCK	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+NONE	1	,。?!	NONE	false
+。	1。	,。?!	NONE	false
+null	1。	,。?!	NONE	false
+NONE	1。	,。?!	NONE	false
+	1。	,。?!	LOCK	true
+false	1。	,。?!	LOCK	true
+null	6		LOCK	true
+null	6		LOCK	true
+null	4	ghi	LOCK	true
+h	4h	ghi	LOCK	true
+LOCK	4h	ghi	LOCK	true
+false	4h	ghi	LOCK	true
+null	6		LOCK	true
+false	6		LOCK	true
+	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+null	6		NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+LOCK	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	5	j	NONE	false
+			NONE	false
+			NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	NONE	false
+			NONE	false
+false			NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+null	5	j	ONCE	true
+null	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	5	j	NONE	false
+	5	j	NONE	false
+LOCK	5	j	NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+ONCE	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+			NONE	false
+			ONCE	true
+null			ONCE	true
+null			ONCE	true
+null	1	,。?!	ONCE	true
+			ONCE	true
+			ONCE	true
+false			ONCE	true
+null			ONCE	true
+null			ONCE	true
+			NONE	false
+			ONCE	true
+true			NONE	false
+true			ONCE	true
+null	5	j	ONCE	true
+true	5	j	NONE	false
+false	5	j	NONE	false
+null	5	j	NONE	false
+j	5j	j	NONE	false
+null	5j	j	NONE	false
+null	5j	j	NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+null	5	j	ONCE	true
+	5	j	NONE	false
+LOCK	5	j	NONE	false
+	5	j	NONE	false
+ONCE	5	j	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	LOCK	true
+	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+h	4h	ghi	LOCK	true
+ONCE	4h	ghi	LOCK	true
+false	4h	ghi	LOCK	true
+null	5	j	LOCK	true
+false	5	j	LOCK	true
+	5	j	NONE	false
+LOCK	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	LOCK	true
+LOCK	5	j	LOCK	true
+null	5	j	LOCK	true
+			LOCK	true
+false			LOCK	true
+null	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+null	5	j	LOCK	true
+null	4	ghi	LOCK	true
+null	1	,。?!	LOCK	true
+ONCE	1	,。?!	LOCK	true
+NONE	1	,。?!	LOCK	true
+			LOCK	true
+null			LOCK	true
+true			LOCK	true
+null	6		LOCK	true
+ONCE	6		LOCK	true
+			LOCK	true
+true			LOCK	true
+true			LOCK	true
+NONE			LOCK	true
+null	6		LOCK	true
+	6		NONE	false
+null	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+			NONE	false
+null			NONE	false
+ONCE			NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+ONCE	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+null	5	j	NONE	false
+			NONE	false
+false			NONE	false
+false			NONE	false
+false			NONE	false
+true			ONCE	true
+LOCK			ONCE	true
+false			ONCE	true
+null	1	,。?!	ONCE	true
+false	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+true	1	,。?!	ONCE	true
+NONE	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+null	5	j	NONE	false
+ONCE	5	j	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+			NONE	false
+null	6		NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	NONE	false
+LOCK	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	6		NONE	false
+	6		LOCK	true
+			LOCK	true
+			NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+null	1	,。?!	LOCK	true
+			LOCK	true
+NONE			LOCK	true
+null	1	,。?!	LOCK	true
+ONCE	1	,。?!	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	5	j	LOCK	true
+true	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+null	5	j	LOCK	true
+true	5	j	LOCK	true
+			LOCK	true
+ONCE			LOCK	true
+ONCE			LOCK	true
+			LOCK	true
+null	5	j	LOCK	true
+true	5	j	LOCK	true
+null	5	j	LOCK	true
+null	5	j	LOCK	true
+false	5	j	LOCK	true
+null	5	j	LOCK	true
+false	5	j	LOCK	true
+null	5	j	LOCK	true
+null	5	j	LOCK	true
+true	5	j	LOCK	true
+false	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+true	5	j	LOCK	true
+null	4	ghi	LOCK	true
+null	5	j	LOCK	true
+LOCK	5	j	LOCK	true
+false	5	j	LOCK	true
+false	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+			LOCK	true
+			LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+			LOCK	true
+null	6		LOCK	true
+	6		NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+			NONE	false
+			NONE	false
+null	5	j	NONE	false
+j	5j	j	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	5	j	LOCK	true
+false	5	j	LOCK	true
+	5	j	NONE	false
+	5	j	NONE	false
+false	5	j	NONE	false
+false	5	j	NONE	false
+false	5	j	NONE	false
+null	5	j	NONE	false
+	5	j	ONCE	true
+LOCK	5	j	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+null	5	j	LOCK	true
+true	5	j	LOCK	true
+LOCK	5	j	LOCK	true
+true	5	j	LOCK	true
+true	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+	5	j	NONE	false
+null	5	j	NONE	false
+	5	j	ONCE	true
+false	5	j	ONCE	true
+false	5	j	ONCE	true
+	5	j	NONE	false
+false	5	j	NONE	false
+null	5	j	NONE	false
+j	5	j	NONE	false
+false	5	j	NONE	false
+j	5j	j	NONE	false
+	5j	j	NONE	false
+	5j	j	ONCE	true
+true	5j	j	NONE	false
+	5j	j	ONCE	true
+	5j	j	NONE	false
+null	5j	j	NONE	false
+	5j	j	LOCK	true
+true	5j	j	LOCK	true
+false	5j	j	LOCK	true
+LOCK	5j	j	LOCK	true
+false	5j	j	LOCK	true
+true	5j	j	LOCK	true
+true	5j	j	LOCK	true
+	5j	j	NONE	false
+			NONE	false
+			NONE	false
+			NONE	false
+			ONCE	true
+null	6		ONCE	true
+null	5	j	ONCE	true
+null	5	j	ONCE	true
+true	5	j	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+			NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+			ONCE	true
+			ONCE	true
+			NONE	false
+null	5	j	NONE	false
+ONCE	5	j	NONE	false
+	5	j	ONCE	true
+			ONCE	true
+false			ONCE	true
+true			NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+	1	,。?!	LOCK	true
+null	6		LOCK	true
+null	4	ghi	LOCK	true
+null	5	j	LOCK	true
+null	1	,。?!	LOCK	true
+	1	,。?!	LOCK	true
+	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+LOCK	4	ghi	NONE	false
+			NONE	false
+false			NONE	false
+false			NONE	false
+false			NONE	false
+false			NONE	false
+false			NONE	false
+false			NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+			NONE	false
+false			NONE	false
+null	6		NONE	false
+true	6		ONCE	true
+			ONCE	true
+false			ONCE	true
+false			ONCE	true
+true			NONE	false
+			ONCE	true
+false			ONCE	true
+false			ONCE	true
+			LOCK	true
+null	4	ghi	LOCK	true
+null	6		LOCK	true
+true	6		LOCK	true
+			LOCK	true
+			NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	LOCK	true
+null	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+true	5	j	LOCK	true
+			LOCK	true
+null	4	ghi	LOCK	true
+			LOCK	true
+			NONE	false
+null			NONE	false
+			NONE	false
+			ONCE	true
+			LOCK	true
+true			LOCK	true
+true			LOCK	true
+			NONE	false
+null			NONE	false
+			ONCE	true
+false			ONCE	true
+			ONCE	true
+null	6		ONCE	true
+	6		ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+	4	ghi	ONCE	true
+			ONCE	true
+false			ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+	4	ghi	ONCE	true
+	4	ghi	NONE	false
+	4	ghi	ONCE	true
+LOCK	4	ghi	ONCE	true
+null	6		ONCE	true
+true	6		NONE	false
+ONCE	6		NONE	false
+NONE	6		NONE	false
+			NONE	false
+			ONCE	true
+null	5	j	ONCE	true
+			ONCE	true
+true			NONE	false
+ONCE			NONE	false
+false			NONE	false
+null	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+NONE	6		NONE	false
+	6		NONE	false
+true	6		ONCE	true
+true	6		NONE	false
+null	6		NONE	false
+	6		ONCE	true
+null	66		ONCE	true
+			ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+true	1	,。?!	ONCE	true
+null	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+true	6		ONCE	true
+null	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+null	5	j	NONE	false
+			NONE	false
+true			ONCE	true
+true			NONE	false
+ONCE			NONE	false
+null	4	ghi	NONE	false
+h	4	ghi	NONE	false
+	4	ghi	LOCK	true
+null	6		LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+LOCK	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+			NONE	false
+false			NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+h	4h	ghi	LOCK	true
+true	4h	ghi	LOCK	true
+true	4h	ghi	LOCK	true
+false	4h	ghi	LOCK	true
+i	4hi	ghi	LOCK	true
+	4hi	ghi	NONE	false
+true	4hi	ghi	ONCE	true
+ONCE	4hi	ghi	ONCE	true
+true	4hi	ghi	NONE	false
+	4hi	ghi	LOCK	true
+null	4hi	ghi	LOCK	true
+ONCE	4hi	ghi	LOCK	true
+g	4hig	ghi	LOCK	true
+false	4hig	ghi	LOCK	true
+null	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+ONCE	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+	1	,。?!	LOCK	true
+null	4	ghi	LOCK	true
+			LOCK	true
+			LOCK	true
+			NONE	false
+null			NONE	false
+false			NONE	false
+			LOCK	true
+ONCE			LOCK	true
+null	5	j	LOCK	true
+ONCE	5	j	LOCK	true
+	5	j	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+null	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+	4h	ghi	ONCE	true
+null	5	j	ONCE	true
+null	5	j	ONCE	true
+true	5	j	NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+null	5	j	ONCE	true
+			ONCE	true
+			NONE	false
+			ONCE	true
+false			ONCE	true
+null	6		ONCE	true
+ONCE	6		ONCE	true
+	6		LOCK	true
+	6		NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	6		ONCE	true
+true	6		NONE	false
+false	6		NONE	false
+true	6		ONCE	true
+	6		ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+NONE	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+			ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	6		NONE	false
+null	6		NONE	false
+null	6		NONE	false
+ONCE	6		NONE	false
+null	6		NONE	false
+null	6		NONE	false
+null	6		NONE	false
+			NONE	false
+null	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+true	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+	1	,。?!	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	6		LOCK	true
+			LOCK	true
+null			LOCK	true
+			LOCK	true
+			NONE	false
+false			NONE	false
+			NONE	false
+null	5	j	NONE	false
+	5	j	ONCE	true
+null	6		ONCE	true
+ONCE	6		ONCE	true
+false	6		ONCE	true
+LOCK	6		ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	6		ONCE	true
+false	6		ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	5	j	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	6		ONCE	true
+true	6		NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+LOCK	4	ghi	LOCK	true
+			LOCK	true
+true			LOCK	true
+NONE			LOCK	true
+null			LOCK	true
+false			LOCK	true
+null			LOCK	true
+false			LOCK	true
+			NONE	false
+true			ONCE	true
+			NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+LOCK	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	6		NONE	false
+null	6		NONE	false
+	6		ONCE	true
+	6		LOCK	true
+true	6		LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	6		LOCK	true
+	6		NONE	false
+			NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+true	1	,。?!	ONCE	true
+false	1	,。?!	ONCE	true
+null	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+			NONE	false
+null			NONE	false
+null	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+i	4hi	ghi	NONE	false
+null	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+h	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	5	j	ONCE	true
+NONE	5	j	ONCE	true
+false	5	j	ONCE	true
+	5	j	LOCK	true
+null	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+	4	ghi	NONE	false
+			NONE	false
+NONE			NONE	false
+true			ONCE	true
+null	6		ONCE	true
+null	6		ONCE	true
+	6		NONE	false
+false	6		NONE	false
+	6		ONCE	true
+false	6		ONCE	true
+true	6		NONE	false
+null	6		NONE	false
+false	6		NONE	false
+null	6		NONE	false
+null	4	ghi	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	NONE	false
+			NONE	false
+true			ONCE	true
+true			NONE	false
+null	4	ghi	NONE	false
+null	5	j	NONE	false
+j	5j	j	NONE	false
+	5j	j	ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+null	6		ONCE	true
+null	5	j	ONCE	true
+true	5	j	NONE	false
+false	5	j	NONE	false
+false	5	j	NONE	false
+			NONE	false
+null	6		NONE	false
+null	6		NONE	false
+true	6		ONCE	true
+ONCE	6		ONCE	true
+			ONCE	true
+true			NONE	false
+			NONE	false
+NONE			NONE	false
+			NONE	false
+			ONCE	true
+null			ONCE	true
+			NONE	false
+ONCE			NONE	false
+false			NONE	false
+			NONE	false
+false			NONE	false
+			NONE	false
+LOCK			NONE	false
+false			NONE	false
+ONCE			NONE	false
+false			NONE	false
+null	1	,。?!	NONE	false
+			NONE	false
+ONCE			NONE	false
+false			NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+			NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+LOCK	4	ghi	ONCE	true
+	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	1	,。?!	LOCK	true
+null	4	ghi	LOCK	true
+LOCK	4	ghi	LOCK	true
+	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	6		NONE	false
+			NONE	false
+false			NONE	false
+			NONE	false
+true			ONCE	true
+null			ONCE	true
+false			ONCE	true
+false			ONCE	true
+NONE			ONCE	true
+null	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+null	6		ONCE	true
+	6		NONE	false
+null	1	,。?!	NONE	false
+			NONE	false
+true			ONCE	true
+			ONCE	true
+			ONCE	true
+false			ONCE	true
+NONE			ONCE	true
+null			ONCE	true
+false			ONCE	true
+ONCE			ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+			ONCE	true
+			NONE	false
+true			ONCE	true
+null			ONCE	true
+LOCK			ONCE	true
+null	1	,。?!	ONCE	true
+null	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+LOCK	4	ghi	NONE	false
+false	4	ghi	NONE	false
+LOCK	4	ghi	NONE	false
+			NONE	false
+false			NONE	false
+false			NONE	false
+			ONCE	true
+ONCE			ONCE	true
+true			NONE	false
+			NONE	false
+true			ONCE	true
+null	5	j	ONCE	true
+null	5	j	ONCE	true
+true	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	ONCE	true
+null	5	j	ONCE	true
+true	5	j	NONE	false
+NONE	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	ONCE	true
+false	5	j	ONCE	true
+			ONCE	true
+			NONE	false
+null	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+			NONE	false
+			NONE	false
+			ONCE	true
+			ONCE	true
+			ONCE	true
+null			ONCE	true
+false			ONCE	true
+			NONE	false
+false			NONE	false
+			NONE	false
+false			NONE	false
+ONCE			NONE	false
+LOCK			NONE	false
+			NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+ONCE	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+			LOCK	true
+null	4	ghi	LOCK	true
+h	4h	ghi	LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+			LOCK	true
+null			LOCK	true
+null			LOCK	true
+false			LOCK	true
+true			LOCK	true
+ONCE			LOCK	true
+NONE			LOCK	true
+true			LOCK	true
+false			LOCK	true
+			NONE	false
+false			NONE	false
+false			NONE	false
+null			NONE	false
+ONCE			NONE	false
+null	5	j	NONE	false
+true	5	j	ONCE	true
+null	6		ONCE	true
+true	6		NONE	false
+false	6		NONE	false
+	6		ONCE	true
+ONCE	6		ONCE	true
+null	66		ONCE	true
+null	4	ghi	ONCE	true
+h	4h	ghi	ONCE	true
+true	4h	ghi	NONE	false
+	4h	ghi	ONCE	true
+false	4h	ghi	ONCE	true
+true	4h	ghi	NONE	false
+i	4hi	ghi	NONE	false
+ONCE	4hi	ghi	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+false	5	j	NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+null	5	j	ONCE	true
+null	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+	1	,。?!	LOCK	true
+false	1	,。?!	LOCK	true
+null	4	ghi	LOCK	true
+null	6		LOCK	true
+			LOCK	true
+null			LOCK	true
+false			LOCK	true
+null			LOCK	true
+			NONE	false
+ONCE			NONE	false
+null			NONE	false
+false			NONE	false
+			NONE	false
+ONCE			NONE	false
+false			NONE	false
+null			NONE	false
+			NONE	false
+null			NONE	false
+null			NONE	false
+			NONE	false
+null	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+NONE	1	,。?!	ONCE	true
+。	1。	,。?!	ONCE	true
+null	1。	,。?!	ONCE	true
+			ONCE	true
+null	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+NONE	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+			NONE	false
+null			NONE	false
+true			ONCE	true
+false			ONCE	true
+			NONE	false
+false			NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+NONE	4	ghi	ONCE	true
+	4	ghi	NONE	false
+	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+			LOCK	true
+			NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	LOCK	true
+			LOCK	true
+null	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	6		LOCK	true
+null	6		LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	6		LOCK	true
+NONE	6		LOCK	true
+	6		NONE	false
+	6		LOCK	true
+false	6		LOCK	true
+	6		NONE	false
+null	6		NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	NONE	false
+	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+null	5	j	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+null	5	j	NONE	false
+NONE	5	j	NONE	false
+null	5	j	NONE	false
+NONE	5	j	NONE	false
+false	5	j	NONE	false
+			NONE	false
+false			NONE	false
+null			NONE	false
+			ONCE	true
+null			ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+			ONCE	true
+false			ONCE	true
+ONCE			ONCE	true
+false			ONCE	true
+true			NONE	false
+true			ONCE	true
+null			ONCE	true
+			ONCE	true
+true			NONE	false
+false			NONE	false
+false			NONE	false
+true			ONCE	true
+			NONE	false
+			NONE	false
+false			NONE	false
+null	4	ghi	NONE	false
+LOCK	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+			LOCK	true
+true			LOCK	true
+true			LOCK	true
+null	5	j	LOCK	true
+j	5j	j	LOCK	true
+true	5j	j	LOCK	true
+null	4	ghi	LOCK	true
+	4	ghi	NONE	false
+	4	ghi	ONCE	true
+	4	ghi	NONE	false
+			NONE	false
+ONCE			NONE	false
+false			NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	6		NONE	false
+true	6		ONCE	true
+true	6		NONE	false
+	6		ONCE	true
+	6		NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	LOCK	true
+null	1	,。?!	LOCK	true
+null	1	,。?!	LOCK	true
+null	5	j	LOCK	true
+			LOCK	true
+			LOCK	true
+null			LOCK	true
+null	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+null	5	j	LOCK	true
+true	5	j	LOCK	true
+null	4	ghi	LOCK	true
+h	4	ghi	LOCK	true
+null	6		LOCK	true
+true	6		LOCK	true
+null	4	ghi	LOCK	true
+null	6		LOCK	true
+null	1	,。?!	LOCK	true
+			LOCK	true
+false			LOCK	true
+null			LOCK	true
+null			LOCK	true
+true			LOCK	true
+ONCE			LOCK	true
+false			LOCK	true
+true			LOCK	true
+LOCK			LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+h	4h	ghi	LOCK	true
+true	4h	ghi	LOCK	true
+null	5	j	LOCK	true
+true	5	j	LOCK	true
+LOCK	5	j	LOCK	true
+null	5	j	LOCK	true
+true	5	j	LOCK	true
+null	4	ghi	LOCK	true
+			LOCK	true
+null	1	,。?!	LOCK	true
+ONCE	1	,。?!	LOCK	true
+null	5	j	LOCK	true
+null	5	j	LOCK	true
+false	5	j	LOCK	true
+false	5	j	LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+NONE	4	ghi	LOCK	true
+	4	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+			ONCE	true
+null			ONCE	true
+null			ONCE	true
+null	5	j	ONCE	true
+null	5	j	ONCE	true
+null	4	ghi	ONCE	true
+			ONCE	true
+true			NONE	false
+false			NONE	false
+null	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+h	4	ghi	NONE	false
+null	6		NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+	4	ghi	NONE	false
+h	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	6		ONCE	true
+null	6		ONCE	true
+LOCK	6		ONCE	true
+	6		LOCK	true
+	6		NONE	false
+true	6		ONCE	true
+	6		NONE	false
+	6		NONE	false
+false	6		NONE	false
+null	4	ghi	NONE	false
+h	4	ghi	NONE	false
+false	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+			NONE	false
+			NONE	false
+null			NONE	false
+null	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	6		NONE	false
+	6		ONCE	true
+null	6		ONCE	true
+			ONCE	true
+false			ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+			ONCE	true
+false			ONCE	true
+			LOCK	true
+null	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+h	4h	ghi	LOCK	true
+true	4h	ghi	LOCK	true
+LOCK	4h	ghi	LOCK	true
+			LOCK	true
+			LOCK	true
+			LOCK	true
+null			LOCK	true
+true			LOCK	true
+false			LOCK	true
+null	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+h	4	ghi	LOCK	true
+			LOCK	true
+			LOCK	true
+true			LOCK	true
+null	6		LOCK	true
+	6		NONE	false
+false	6		NONE	false
+false	6		NONE	false
+	6		LOCK	true
+LOCK	6		LOCK	true
+	6		NONE	false
+	6		NONE	false
+	6		ONCE	true
+null	1	,。?!	ONCE	true
+null	4	ghi	ONCE	true
+			ONCE	true
+true			NONE	false
+false			NONE	false
+null	6		NONE	false
+	6		ONCE	true
+	6		NONE	false
+null	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+true	1	,。?!	ONCE	true
+ONCE	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+			NONE	false
+null			NONE	false
+null	6		NONE	false
+null	6		NONE	false
+null	6		NONE	false
+null	6		NONE	false
+	6		LOCK	true
+null	1	,。?!	LOCK	true
+	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	5	j	NONE	false
+null	6		NONE	false
+true	6		ONCE	true
+null	4	ghi	ONCE	true
+	4	ghi	NONE	false
+false	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	NONE	false
+	4	ghi	ONCE	true
+null	6		ONCE	true
+null	6		ONCE	true
+null	6		ONCE	true
+null	5	j	ONCE	true
+null	5	j	ONCE	true
+null	5	j	ONCE	true
+false	5	j	ONCE	true
+true	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	ONCE	true
+ONCE	5	j	ONCE	true
+true	5	j	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+null	5	j	NONE	false
+ONCE	5	j	NONE	false
+			NONE	false
+false			NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+true	5	j	ONCE	true
+	5	j	NONE	false
+LOCK	5	j	NONE	false
+ONCE	5	j	NONE	false
+	5	j	NONE	false
+false	5	j	NONE	false
+ONCE	5	j	NONE	false
+false	5	j	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+NONE	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+NONE	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	5	j	NONE	false
+			NONE	false
+ONCE			NONE	false
+null	5	j	NONE	false
+			NONE	false
+true			ONCE	true
+true			NONE	false
+			ONCE	true
+null			ONCE	true
+false			ONCE	true
+null			ONCE	true
+true			NONE	false
+null			NONE	false
+NONE			NONE	false
+false			NONE	false
+true			ONCE	true
+true			NONE	false
+			LOCK	true
+null	4	ghi	LOCK	true
+null	4	ghi	LOCK	true
+null	1	,。?!	LOCK	true
+null	1	,。?!	LOCK	true
+NONE	1	,。?!	LOCK	true
+	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+null	6		NONE	false
+NONE	6		NONE	false
+false	6		NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+h	4	ghi	NONE	false
+false	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+true	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+h	4h	ghi	ONCE	true
+true	4h	ghi	NONE	false
+null	4h	ghi	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+NONE	5	j	NONE	false
+ONCE	5	j	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+h	4h	ghi	ONCE	true
+			ONCE	true
+null			ONCE	true
+null	1	,。?!	ONCE	true
+ONCE	1	,。?!	ONCE	true
+null	4	ghi	ONCE	true
+null	4	ghi	ONCE	true
+NONE	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+false	4h	ghi	NONE	false
+i	4hi	ghi	NONE	false
+false	4hi	ghi	NONE	false
+null	6		NONE	false
+false	6		NONE	false
+null	6		NONE	false
+false	6		NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	LOCK	true
+true	1	,。?!	LOCK	true
+	1	,。?!	NONE	false
+NONE	1	,。?!	NONE	false
+。	1。	,。?!	NONE	false
+?	1。	,。?!	NONE	false
+LOCK	1。	,。?!	NONE	false
+false	1。	,。?!	NONE	false
+false	1。	,。?!	NONE	false
+	1。	,。?!	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+			NONE	false
+true			ONCE	true
+null	1	,。?!	ONCE	true
+null	1	,。?!	ONCE	true
+ONCE	1	,。?!	ONCE	true
+			ONCE	true
+true			NONE	false
+			NONE	false
+null			NONE	false
+false			NONE	false
+null			NONE	false
+			NONE	false
+LOCK			NONE	false
+			NONE	false
+			ONCE	true
+NONE			ONCE	true
+true			NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+LOCK	4	ghi	NONE	false
+false	4	ghi	NONE	false
+			NONE	false
+			ONCE	true
+false			ONCE	true
+true			NONE	false
+true			ONCE	true
+			NONE	false
+			NONE	false
+null	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+null	6		NONE	false
+	6		ONCE	true
+true	6		NONE	false
+	6		NONE	false
+null	6		NONE	false
+null	1	,。?!	NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+			NONE	false
+null			NONE	false
+null			NONE	false
+null	1	,。?!	NONE	false
+LOCK	1	,。?!	NONE	false
+			NONE	false
+			ONCE	true
+ONCE			ONCE	true
+null	4	ghi	ONCE	true
+			ONCE	true
+			LOCK	true
+ONCE			LOCK	true
+true			LOCK	true
+false			LOCK	true
+false			LOCK	true
+null	4	ghi	LOCK	true
+			LOCK	true
+false			LOCK	true
+false			LOCK	true
+null	6		LOCK	true
+	6		NONE	false
+null	1	,。?!	NONE	false
+	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	LOCK	true
+h	4	ghi	LOCK	true
+	4	ghi	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+j	5	j	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+null	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+false	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+null	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	6		NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+ONCE	5	j	NONE	false
+true	5	j	ONCE	true
+false	5	j	ONCE	true
+true	5	j	NONE	false
+null	5	j	NONE	false
+true	5	j	ONCE	true
+null	4	ghi	ONCE	true
+null	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+ONCE	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+false	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+null	4	ghi	NONE	false
+false	4	ghi	NONE	false
+NONE	4	ghi	NONE	false
+h	4h	ghi	NONE	false
+null	1	,。?!	NONE	false
+null	4	ghi	NONE	false
+			NONE	false
+null			NONE	false
+null	6		NONE	false
+false	6		NONE	false
+null	6		NONE	false
+true	6		ONCE	true
+null	5	j	ONCE	true
+	5	j	NONE	false
+false	5	j	NONE	false
+null	4	ghi	NONE	false
+	4	ghi	ONCE	true
+h	4	ghi	ONCE	true
+true	4	ghi	NONE	false
+ONCE	4	ghi	NONE	false
+null	4	ghi	NONE	false
+			NONE	false
+true			ONCE	true
+LOCK			ONCE	true
+			NONE	false
+true			ONCE	true
+			NONE	false
+ONCE			NONE	false
+LOCK			NONE	false
+null			NONE	false
+false			NONE	false
+true			ONCE	true
+			NONE	false
+false			NONE	false
+			NONE	false
+NONE			NONE	false
+null	4	ghi	NONE	false
+null	5	j	NONE	false
+LOCK	5	j	NONE	false
+true	5	j	ONCE	true
+			ONCE	true
+null	5	j	ONCE	true
+ONCE	5	j	ONCE	true
+j	5j	j	ONCE	true
+	5j	j	NONE	false
+	5j	j	LOCK	true
+null	5j	j	LOCK	true
+null	4	ghi	LOCK	true
+			LOCK	true
+			LOCK	true
+null			LOCK	true
+null			LOCK	true
+true			LOCK	true
+			LOCK	true
+null	4	ghi	LOCK	true
+null	1	,。?!	LOCK	true
+			LOCK	true
+false			LOCK	true
+null	6		LOCK	true
+ONCE	6		LOCK	true
+null	5	j	LOCK	true
+j	5	j	LOCK	true
+true	5	j	LOCK	true
+false	5	j	LOCK	true
+null	4	ghi	LOCK	true
+ONCE	4	ghi	LOCK	true
+true	4	ghi	LOCK	true
+LOCK	4	ghi	LOCK	true
+false	4	ghi	LOCK	true
+	4	ghi	NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+null	5	j	NONE	false
+false	5	j	NONE	false
+	5	j	NONE	false
+false	5	j	NONE	false
+			NONE	false
+true			ONCE	true
+null	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+ONCE	4	ghi	ONCE	true
+false	4	ghi	ONCE	true
+			ONCE	true
+true			NONE	false
+false			NONE	false
+false			NONE	false
+null	1	,。?!	NONE	false
+true	1	,。?!	ONCE	true
+true	1	,。?!	NONE	false
+	1	,。?!	ONCE	true
+	1	,。?!	NONE	false
+null	6		NONE	false

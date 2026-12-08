@@ -1,7 +1,7 @@
 # The engine in Rust (specs/rust-engine.md): the core library, its command line, which the parity checks run, and
 # the sentence model's SIMD kernel.
 [workspace]
-members = ["core", "cli", "kernel", "ffi", "bindgen", "scene", "pack", "typist", "ffi-ios", "ffi-ohos", "host", "settings", "board", "replay"]
+members = ["core", "cli", "kernel", "ffi", "bindgen", "scene", "pack", "typist", "ffi-ios", "ffi-ohos", "ffi-web", "host", "settings", "zip", "backup", "board", "replay"]
 resolver = "3"
 
 [workspace.package]
@@ -18,7 +18,7 @@ unsafe_code = "forbid"
 # the engine mirrors the Kotlin one call for call; long argument lists come with that
 too_many_arguments = "allow"
 
-# every profile stays panic = "unwind": the scene's readers and builders catch a panic as a problem (parsed::safely)
+# every profile but web stays panic = "unwind": the scene's readers and builders catch a panic as a problem (parsed::safely)
 [profile.release]
 lto = true
 codegen-units = 1
@@ -33,3 +33,11 @@ codegen-units = 16
 # the benchmark build's, timed as a release would ship it
 [profile.android-bench]
 inherits = "release"
+
+# the theme maker's page carries the module in its HTML, so size first; wasm cannot unwind, a panic there traps and the
+# page goes on with a new instance
+[profile.web]
+inherits = "release"
+opt-level = "z"
+panic = "abort"
+strip = true

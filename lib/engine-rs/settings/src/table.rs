@@ -1,7 +1,7 @@
 //! The table itself: the settings whose rows are enabled or shown by a condition and those the conditions read; the
 //! others are in `plain` and `engine`.
 
-use crate::schema::{Cond, EVERY, Kind, SettingDef, Store, Value};
+use crate::schema::{Check, Cond, EVERY, Kind, SettingDef, Store, TextRule, Value};
 
 const FEEDBACK: &[&str] = &["FollowingSystem", "Enabled", "Disabled"];
 const NOT_IOS: &[&str] = &["android", "ohos"];
@@ -25,12 +25,17 @@ fn def(
         disabled_note: "",
         shown_when: None,
         via: "",
+        renamed_from: &[],
+        local: false,
         platforms: EVERY,
     }
 }
 
 fn section(key: &'static str, page: &'static str) -> SettingDef {
-    SettingDef { default: None, ..def(key, Store::Row, Kind::Text, Value::Bool(false), page, "keyboard_nine") }
+    SettingDef {
+        default: None,
+        ..def(key, Store::Row, Kind::Text(TextRule::Free), Value::Bool(false), page, "keyboard_nine")
+    }
 }
 
 fn int(min: i64, max: i64) -> Kind {
@@ -155,11 +160,25 @@ fn conditioned() -> Vec<SettingDef> {
         ),
         def("follow_system_dark_mode", Store::Theme, Kind::Bool, Value::Bool(true), THEME, "section_day_night"),
         when(
-            def("light_mode_theme", Store::Theme, Kind::Text, text("pixel#light"), THEME, "section_day_night"),
+            def(
+                "light_mode_theme",
+                Store::Theme,
+                Kind::Text(TextRule::Checked(Check::ThemeRef)),
+                text("pixel#light"),
+                THEME,
+                "section_day_night",
+            ),
             follow(),
         ),
         when(
-            def("dark_mode_theme", Store::Theme, Kind::Text, text("pixel#dark"), THEME, "section_day_night"),
+            def(
+                "dark_mode_theme",
+                Store::Theme,
+                Kind::Text(TextRule::Checked(Check::ThemeRef)),
+                text("pixel#dark"),
+                THEME,
+                "section_day_night",
+            ),
             follow(),
         ),
         def(
@@ -201,7 +220,7 @@ fn conditioned() -> Vec<SettingDef> {
         shown(section("pinyin_nine_keys", "im:pinyin"), Cond::Fact("pinyin_nine_drawn"), "pinyin_keyboard"),
         shown(section("english_nine_keys", "im:english"), Cond::Fact("english_nine_drawn"), "english_keyboard"),
         shown(
-            def("table_keyboard_layout", Store::App, Kind::Text, text(""), "im:table", ""),
+            def("table_keyboard_layout", Store::App, Kind::Text(TextRule::Free), text(""), "im:table", ""),
             Cond::Fact("user_letter_layouts"),
             "",
         ),

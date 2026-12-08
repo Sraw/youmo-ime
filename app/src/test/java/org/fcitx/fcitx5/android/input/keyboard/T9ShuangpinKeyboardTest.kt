@@ -23,6 +23,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.Near
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.pinyin.nineSpCode
+import org.fcitx.fcitx5.android.engine.rs.RustMultiTap
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -55,7 +56,7 @@ class T9ShuangpinKeyboardTest {
 
     @Test
     fun aDigitKeySendsItsGroupsCodeEveryPressItsOwn() {
-        val tap = MultiTap(400)
+        val tap = RustMultiTap(400)
         for (d in '2'..'9') {
             assertEquals(code(NineKeyLetters.NINE_SP.codes[d - '2']), T9Keyboard.resolveShuangpin(KeyAction.HostKeyAction("$d"), keys, tap, 0L, composing = false, semicolon = false))
         }
@@ -68,7 +69,7 @@ class T9ShuangpinKeyboardTest {
     @Uat("SP-50")
     fun aDigitKeysTapGoesWithWhereItFellAndTheKeysAroundItByTheirCodes() {
         val touch = Touch(0f, -0.45f, 72f, 50f, listOf(Near(nineSpCode('6'), 0f, -1f)))
-        val sent = T9Keyboard.resolveShuangpin(KeyAction.HostKeyAction("9", touch = touch), keys, MultiTap(0), 0L, composing = true, semicolon = false)
+        val sent = T9Keyboard.resolveShuangpin(KeyAction.HostKeyAction("9", touch = touch), keys, RustMultiTap(0), 0L, composing = true, semicolon = false)
         assertEquals(code(nineSpCode('9')).copy(touch = touch), sent)
         val keyboard = T9Keyboard(context, TestThemes.PixelDark, shuangpin = true, semicolon = true)
         assertEquals(('2'..'9').map { nineSpCode(it) to KeyRef(it.toString()) }, keyboard.typingKeys())
@@ -79,7 +80,7 @@ class T9ShuangpinKeyboardTest {
 
     @Test
     fun oneIsTheSeparatorWhileTypingElsePunctuation() {
-        val tap = MultiTap(0)
+        val tap = RustMultiTap(0)
         assertEquals(KeyAction.HostKeyAction("'"), T9Keyboard.resolveShuangpin(KeyAction.HostKeyAction("1"), keys, tap, 0L, composing = true, semicolon = false))
         assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Keyboard.resolveShuangpin(KeyAction.HostKeyAction("1"), keys, tap, 0L, composing = false, semicolon = false, marks = zh))
     }
@@ -87,7 +88,7 @@ class T9ShuangpinKeyboardTest {
     // 微软's: 1 while typing is ;'s code (ing or the separator); else punctuation as ever
     @Test
     fun oneIsTheSemicolonsCodeWhileTypingOnMicrosofts() {
-        val tap = MultiTap(0)
+        val tap = RustMultiTap(0)
         val one = KeyAction.HostKeyAction("1")
         assertEquals(code(NineKeyLetters.NINE_SP_SEMICOLON), T9Keyboard.resolveShuangpin(one, keys, tap, 0L, composing = true, semicolon = true))
         assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Keyboard.resolveShuangpin(one, keys, tap, 0L, composing = false, semicolon = true, marks = zh))
@@ -95,7 +96,7 @@ class T9ShuangpinKeyboardTest {
 
     @Test
     fun theLongPressAndOtherKeysAreAsNineKeysHasThem() {
-        val tap = MultiTap(0)
+        val tap = RustMultiTap(0)
         val popup = KeyActionListener.Source.Popup
         assertEquals(KeyAction.CommitAction("j"), T9Keyboard.resolveShuangpin(KeyAction.HostKeyAction("j"), popup, tap, 0L, composing = true, semicolon = false))
         assertEquals(KeyAction.CommitAction("5"), T9Keyboard.resolveShuangpin(KeyAction.HostKeyAction("5"), popup, tap, 0L, composing = true, semicolon = false))

@@ -47,7 +47,7 @@ class BackupLayoutsTest {
 
     // named as the app's (Robolectric's package need not be the one the import checks)
     private fun exported(dirs: UserDataManager.Dirs) = ByteArrayOutputStream().also { bytes ->
-        val export = ByteArrayOutputStream().also { UserDataManager.export(it, 0L, dirs).getOrThrow() }
+        val export = ByteArrayOutputStream().also { oldBackup(it, dirs) }
         ZipInputStream(export.toByteArray().inputStream()).use { from ->
             ZipOutputStream(bytes).use { zip ->
                 generateSequence { from.nextEntry }.forEach {

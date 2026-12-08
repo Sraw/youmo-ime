@@ -43,6 +43,7 @@ any change to behaviour or settings.
 | Everything CI checks, one list for CI and local runs (`verifyCore`, `verifyApp`, `verifyApp29`; not the APK nor `:lib:ime-eval:uatTest`) | `./gradlew verify` |
 | Core logic tests + API-level check + coverage floors | `./gradlew :lib:ime-core:check` |
 | Drawing engine (060 redraw) tests on JVM and JS, API-level check, coverage floors; snapshots anew: `:lib:keyboard-scene:jvmTest -Psnapshots.record=true` | `./gradlew :lib:keyboard-scene:check` |
+| The theme maker's engine (the Rust scene as wasm, rustup's `wasm32-unknown-unknown`; specs/testing.md), then the page's node tests | `./gradlew :lib:keyboard-scene:youmoEngine`; `node --test web/theme-maker/test/*.test.mjs` |
 | App JVM tests (Robolectric where needed) | `./gradlew :app:testDebugUnitTest` |
 | The same at SDK 29 (Android 10, minSdk: must keep working; specs/testing.md) | `./gradlew :app:testDebugUnitTestAt29` |
 | Engine UAT replay (uat/ cases through Engines with the app's data; not in check, minutes the first time) | `./gradlew :lib:ime-eval:uatTest` |

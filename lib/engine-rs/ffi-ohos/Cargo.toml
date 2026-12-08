@@ -13,6 +13,7 @@ name = "youmo_ohos"
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
+youmo-backup = { path = "../backup" }
 youmo-typist = { path = "../typist" }
 youmo-pack = { path = "../pack" }
 youmo-scene = { path = "../scene" }
@@ -30,6 +31,9 @@ replay = ["dep:youmo-replay"]
 [build-dependencies]
 # its link flags are added only when building for HarmonyOS (build.rs)
 napi-build-ohos = "1.2"
+
+[dev-dependencies]
+tempfile = "3"
 
 [lints.rust]
 # the N-API glue the macros write, hilog, and descriptors handed to the binding (ohos.rs alone)

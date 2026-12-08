@@ -10,7 +10,6 @@ import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.data.UserDataManager
 import org.fcitx.fcitx5.android.data.UserDataOrigin
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.assertRows
@@ -282,13 +281,10 @@ class KotlinHostSchemeTest {
                 assertEquals(EngineSettings.XIAOHE, schemeRead(null, firstRun = true).scheme)
                 told.setValue(true)
                 fcitx.stop()
-                val other = File(home.parentFile, "kotlin-host-restore").apply { deleteRecursively() }
                 val settledPref = if (settled) """<boolean name="${prefs.internal.schemeSettled.key}" value="true" />""" else ""
                 val zeroFourPrefs = """<map><boolean name="first_run" value="false" />$settledPref</map>"""
-                val dirs = dirsUnder(other, external = home, config = File(home, "config"))
                 val prefsFile = UserDataOrigin.preferencesFile(BuildConfig.APPLICATION_ID)
-                UserDataManager.import(backupZip("external/config/${EngineOptions.PATH}" to conf, "shared_prefs/$prefsFile" to zeroFourPrefs), dirs).getOrThrow()
-                other.deleteRecursively()
+                restoredOver(home, backupZip("external/config/${EngineOptions.PATH}" to conf, "shared_prefs/$prefsFile" to zeroFourPrefs))
                 // the restore restarts the app, which reads the backup's settings (JVM prefs are in memory)
                 raw.edit(commit = true) {
                     remove(told.key)

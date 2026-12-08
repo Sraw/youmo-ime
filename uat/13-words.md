@@ -244,11 +244,6 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 
 升级时删不掉已转换文本的那一下（F3660：`.txt` 已转成 `.gz` 但删除被拒）没有用例：当初在 redroid 上 adb 改不了应用目录的权限让删除被拒而旁边的改名照常，用 root 去改又不像真手机，单元测试也造不出。它留下的状态（`.merged.left` 记着的文本）之后的合成怎么处理，由 WD-14t2 用 adb 直接造出来测。
 
-### WD-14v [P1] 装回 0.3.2：导入的基础词库藏起来，文件留着
-- **前提**：这一版正式版，按 WD-14d 把雾凇拼音并入基础词库，再按 WD-11 导入 `dict-words.txt` 并入基础词库后把它 **关闭**（目录里是 `frost_dict_for_fcitx5.txt.gz`、`dict-words.txt.gz.disable`）。
-- **操作**：照用户装回旧版的路（docs/faq.md「想装回旧版本」；正式版不能 `install -r -d` 留着数据降级，手机上只能卸载）：**备份全部**，把文件拷到电脑；卸载；装 v0.3.2 正式版，走完向导，把备份推回"下载"，**从备份恢复** 选它；回测试页打 x i m u z h e n；打开词库页；看词库目录。
-- **预期**：0.3.2 里键盘照常打字，不崩；ximuzhen 的候选里没有「溪木镇」（frost 才有的词，0.3.2 和这一版的基础词库都没有；「阿坝州」基础词库本来就有，测不出），词库页"基础词库"一节没有 frost；词库目录里 `frost_dict_for_fcitx5.txt.gz`、`dict-words.txt.gz.disable` 还在。从 0.3.2 再回到这一版要先升到 0.6.2（0.4 及更早不再直接升级），由 0.6.2 把这些词库合回来，这里不测。这一条在发版时用正式版跑。
-
 ### WD-14w [P1] 升级转换词库时导入新词库
 - **前提**：B0-设置，按 WD-14h 的前提放好 0.3.1 样子的 `frost.txt`（不放 `old.txt.disable`）；`dict-words.txt` 已放到"下载"目录；`frost.txt` 照 WD-14t 接上注释行。
 - **操作**：回测试页点输入框弹出键盘；空闲栏出现「正在升级词库格式 N%」、N 还不到 30 时，回 **词库与短语 → 导入词库** 选 `dict-words.txt`，选"基础词库（推荐）"点 **导入词库**，点之前看一眼词库目录（还有 `frost.txt` 才算；没有就是转换已经做完，重新放好前提再来），看对话框里的进度，等它关上（最多五分钟）；对话框里没出现「正在转换」时，看点下去之后目录里还有没有 `frost.txt`：没有就是转换在点之前刚做完，重新放好前提再来；回测试页打 k e m i a o t a n g p u、a b a z h o u；打开词库页。
@@ -274,7 +269,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **JVM**：`DictionaryUatTest.aTextNotConvertedForSpaceIsKeptTillThereIsRoom`（写不出时列为没转换成（不是读不了），small.txt 留着、没有氪喵星港；腾出后重开页面转换成 small.txt.gz、有氪喵星港）；设备上不跑。
 
 ### WD-14u [P1] 新装后恢复 0.3.2 的备份：不开词库页，导入的词也回来
-- **前提**：B0-设置，按 WD-11 把 `dict-words.txt` 并入基础词库；**备份与恢复 → 备份全部** 存到"下载"；把这份备份改成 0.3.2 的样子：里面的 `external/data/pinyin/dictionaries/dict-words.txt.gz` 换成解压后的 `dict-words.txt`（0.3.2 的备份就是这样），存成 `youmo_032.zip` 放回"下载"；重置应用（README「重置」）。
+- **前提**：B0-设置，按 WD-11 把 `dict-words.txt` 并入基础词库；在 0.7.1 上 **备份与恢复 → 备份全部** 存到"下载"（0.7.2 起的格式带校验，改不了）；把这份备份改成 0.3.2 的样子：里面的 `external/data/pinyin/dictionaries/dict-words.txt.gz` 换成解压后的 `dict-words.txt`（0.3.2 的备份就是这样），存成 `youmo_032.zip` 放回"下载"；重置应用（README「重置」）。
 - **操作**：**备份与恢复 → 从备份恢复** 选 `youmo_032.zip` 并确认；等应用重启；不打开设置里的词库页，直接回测试页弹出键盘，打 k e m i a o t a n g p u（没有就过几秒再打，最多一分钟）；然后看词库目录和词库页。
 - **预期**：一分钟内 kemiaotangpu 的候选里有「氪喵糖铺」；词库目录里是 `dict-words.txt.gz` 和 `merged.ymd`，没有 `dict-words.txt`；词库页"基础词库"一节列出 dict-words，已开启，写着词数。
 - **JVM**：`BackupUatTest.a032BackupOnAFreshInstallBringsItsDictionaryWithoutThePage`（0.3.2 样子的备份恢复到新装，不开词库页，启动后转换成 dict-words.txt.gz、有氪喵糖铺）；设备上不跑。

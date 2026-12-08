@@ -1,0 +1,31 @@
+[package]
+name = "youmo-backup"
+description = "The portable backup every platform writes and reads: its manifest, the names a backup may carry, its limits, read and written as a zip"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.98"
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "youmo_backup"
+
+[[bin]]
+name = "youmo-backup"
+path = "src/main.rs"
+
+[dependencies]
+youmo-engine = { path = "../core" }
+youmo-scene = { path = "../scene" }
+youmo-settings = { path = "../settings" }
+youmo-zip = { path = "../zip" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = { version = "0.10", default-features = false }
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

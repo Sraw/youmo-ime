@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.data.clipboard
 
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.database.sqlite.SQLiteAccessPermException
@@ -31,6 +32,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import org.fcitx.fcitx5.android.backup.RestorePlan
+import org.fcitx.fcitx5.android.data.Restores
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.Kept
@@ -160,6 +163,7 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     }
 
     fun init(context: Context) {
+        Restores.beforeClipboard(context)
         open(context)
         enabledListener.onChange(enabledPref.key, enabledPref.getValue())
         enabledPref.registerOnChangeListener(enabledListener)
@@ -303,6 +307,17 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     /** A page's entries in its order, read whole: what a search looks through. */
     suspend fun entries(favorite: Boolean): List<ClipboardEntry> = orNeutral(emptyList()) { clbDao.entries(favorite) }
 
+    /** For a backup: the file's, though this run is on a database in memory; null where they cannot be read, which is not none. */
+    suspend fun favoritesToBackUp(): List<ClipboardEntry>? = withContext(Dispatchers.IO) {
+        val file = appContext.getDatabasePath(CLIPBOARD_DATABASE)
+        try {
+            if (countedTheFile) clbDao.entries(true) else favoritesOf(file)
+        } catch (e: SQLiteException) {
+            Timber.w("favourites not read for a backup: %s", e.javaClass.name)
+            null
+        }
+    }
+
     enum class Favorited { Added, AddedSensitive, Already, Gone }
 
     /** A copy of the entry, first among the favourites; the entry stays in 最近. Null if it could not be written. */
@@ -408,6 +423,7 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         val ids = clbDao.findRecentIds()
         written { inBatches(ids) { clbDao.markAsDeleted(*it) } }
         updateItemCount()
+        Restores.clipboardCleared(appContext, all = false)
         ids
     }
 
@@ -435,15 +451,33 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     /** False when some may be left: in an unopenable file, one kept for what may pass, or tables not cleared. */
     suspend fun nukeTable(): Boolean = withContext(coroutineContext) {
         // else a restore's favourites would come back at the next open
-        val toMerge = favoritesToMerge(appContext.getDatabasePath(CLIPBOARD_DATABASE).parentFile!!)
-        toMerge.delete()
-        File(toMerge.parentFile, "${toMerge.name}.tmp").delete()
+        dropFavoritesToMerge(appContext)
         val deleted = deleteAFileKeptUnopenable(appContext)
         val cleared = written { clearTables() }
         orNeutral(Unit) { updateItemCount() }
+        Restores.clipboardCleared(appContext, all = true)
         val mayOpen = kept == Kept.MAY_OPEN
         if (mayOpen) Timber.w("Clipboard database kept for what may pass left at the user's clearing: its clips back once it opens")
         deleted && cleared && !mayOpen
+    }
+
+    internal fun dropFavoritesToMerge(context: Context) {
+        val toMerge = favoritesToMerge(context.getDatabasePath(CLIPBOARD_DATABASE).parentFile!!)
+        toMerge.delete()
+        File(toMerge.parentFile, "${toMerge.name}.tmp").delete()
+    }
+
+    /** Everything from before [all] and 最近's from before [recent] cleared again. */
+    internal suspend fun clearBefore(all: Long, recent: Long) = withContext(coroutineContext) {
+        if (all > 0) deleteAFileKeptUnopenable(appContext)
+        orNeutral(Unit) {
+            written {
+                clbDao.deleteEarlierThan(all, recent)
+                // its VACUUM too
+                if (clbDao.countAll() == 0) clearTables()
+            }
+            updateItemCount()
+        }
     }
 
     // cleared even if it threw after its DELETE: Room's clearAllTables then VACUUMs, which a full disk fails
@@ -643,10 +677,10 @@ internal fun idBatches(ids: IntArray): List<IntArray> =
 const val CLIPBOARD_UNLIMITED = Int.MAX_VALUE
 
 /** The app exits after a successful import, so the next open takes the file as imported. */
-internal fun importedClipboardMarker(databases: File) = File(databases, "$CLIPBOARD_DATABASE.imported")
+internal fun importedClipboardMarker(databases: File) = File(databases, CLIPBOARD_DATABASE + RestorePlan.IMPORTED)
 
 /** Not named after the database: it would be taken for one of its journals, and exported (it holds the sensitive ones). */
-internal fun favoritesToMerge(databases: File) = File(databases, "favorites-to-merge.json")
+internal fun favoritesToMerge(databases: File) = File(databases, RestorePlan.FAVORITES)
 
 @Serializable
 internal class KeptFavorite(val text: String, val type: String, val sensitive: Boolean, val timestamp: Long)
@@ -659,8 +693,9 @@ private fun readKept(file: File): List<KeptFavorite> =
 /**
  * Before a restore replaces the phone's database: its favourites, the sensitive ones the backup lacks too, for the
  * next open to merge back. With those of a restore not yet opened, whose database this one replaces.
+ * @param to the directory they are written in, if any: the restore's, put in place with the rest
  */
-internal fun keepFavoritesToMerge(databases: File) {
+internal fun keepFavoritesToMerge(databases: File, to: File = databases) {
     val db = File(databases, CLIPBOARD_DATABASE)
     val phone = runCatching { if (db.isFile) phonesFavorites(db) else emptyList() }.getOrElse {
         // one that may open later still holds favourites in no backup: the restore fails; one that never will holds none to save
@@ -674,16 +709,30 @@ internal fun keepFavoritesToMerge(databases: File) {
     val all = (pending + phone).distinctBy { it.text to it.sensitive }
     if (all.isEmpty()) return
     // half written, the next open could not read it and the phone's sensitive ones, in no backup, would be gone
-    val tmp = File(databases, "${file.name}.tmp")
+    val tmp = File(to.apply { mkdirs() }, "${file.name}.tmp")
     try {
         tmp.writeText(keptJson.encodeToString(all))
-        if (!tmp.renameTo(file)) throw IOException("cannot rename ${tmp.name}")
+        if (!tmp.renameTo(favoritesToMerge(to))) throw IOException("cannot rename ${tmp.name}")
     } finally {
         tmp.delete()
     }
 }
 
+/** [texts], a backup's favourites with their times, with those of a restore not yet opened: the next open merges them into the phone's. */
+internal fun keepFavoritesToMerge(databases: File, texts: List<Pair<String, Long>>, to: File) {
+    val pending = runCatching { readKept(favoritesToMerge(databases)) }.getOrElse { emptyList() }
+    val all = (pending + texts.map { (text, time) -> KeptFavorite(text, ClipDescription.MIMETYPE_TEXT_PLAIN, false, time) }).distinctBy { it.text to it.sensitive }
+    if (all.isNotEmpty()) favoritesToMerge(to).writeText(keptJson.encodeToString(all))
+}
+
 // read-write: a read-only open cannot rebuild the WAL index a connection not closed left, and would miss its rows
+/** Of a database this run is not on, with those of a restore that wait for it to open; their newest first, as a list has them. */
+internal fun favoritesOf(db: File): List<ClipboardEntry> {
+    val pending = runCatching { readKept(favoritesToMerge(db.parentFile!!)) }.getOrElse { emptyList() }
+    return (pending + if (db.isFile) phonesFavorites(db) else emptyList()).distinctBy { it.text to it.sensitive }.sortedByDescending { it.timestamp }
+        .map { ClipboardEntry(text = it.text, favorite = true, timestamp = it.timestamp, type = it.type, sensitive = it.sensitive) }
+}
+
 private fun phonesFavorites(db: File) = SQLiteDatabase.openDatabase(db.path, null, SQLiteDatabase.OPEN_READWRITE).use {
     it.rawQuery("SELECT text, type, sensitive, timestamp FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=1 AND deleted=0", null).use { c ->
         buildList { while (c.moveToNext()) add(KeptFavorite(c.getString(0), c.getString(1), c.getInt(2) != 0, c.getLong(3))) }

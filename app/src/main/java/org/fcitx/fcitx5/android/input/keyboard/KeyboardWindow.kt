@@ -28,6 +28,11 @@ import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.data.InputFeedbacks
+import org.fcitx.fcitx5.android.engine.rs.RustFieldPad
+import org.fcitx.fcitx5.android.engine.rs.RustFieldTrack
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
+import org.fcitx.fcitx5.android.engine.rs.RustLettersLayout
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.broadcast.PunctuationComponent
@@ -322,7 +327,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     private var lettersLayout = newLettersLayout()
 
-    private fun newLettersLayout() = LettersLayout(makers.keys, TextKeyboard.Name, PickerWindow.Key.Symbol.name)
+    private fun newLettersLayout() = RustLettersLayout(makers.keys, TextKeyboard.Name, PickerWindow.Key.Symbol.name)
 
     fun remakeKeyboards() {
         if (!::keyboardView.isInitialized) return
@@ -337,7 +342,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         if (windowManager.isAttached(this)) notifyBarLayoutChanged()
     }
 
-    private val padSwitch = FieldPad()
+    private val padSwitch = RustFieldPad()
 
     private val sticky get() = service.sticky
 
@@ -383,7 +388,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     private var noSuggestions = false
 
-    private val fieldTrack = FieldTrack()
+    private val fieldTrack = RustFieldTrack()
 
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
         standingInFor = null
@@ -401,7 +406,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         val kept = sticky.fieldStarted(traits.isPlainText, traits.number, info.fieldIdentity(), identical, service.restartingInput)
         if (kept) Timber.d("number keyboard kept: %s", was) else if (sticky.mode != was) Timber.d("number keyboard let go: %s", was)
         syncLock()
-        address = AddressKeys.of(traits)
+        address = RustKeyRules.addressKeys(traits)
         multiLine = traits.showsLines
         typingField = SceneTyping.field(traits, service.inPasswordField)
         typingChanged()
@@ -534,7 +539,7 @@ internal fun lettersOf(
     chosen: ImKeyboards.Chosen = ImKeyboards.Chosen(),
     scheme: ShuangpinScheme = ShuangpinScheme.XIAOHE,
     password: Boolean = false,
-): String = ImKeyboards.shown(ime, chosen, scheme, password).let { KeyboardNames.of(nameOf(it.layout, scheme), it.custom) }
+): String = RustImKeyboards.shown(ime, chosen, scheme, password).let { KeyboardNames.of(nameOf(it.layout, scheme), it.custom) }
 
 internal fun nameOf(layout: ImKeyboards.Layout, scheme: ShuangpinScheme = ShuangpinScheme.XIAOHE): String = when (layout) {
     ImKeyboards.Layout.TEXT -> TextKeyboard.Name

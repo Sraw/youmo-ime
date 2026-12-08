@@ -6,7 +6,6 @@
 
 use crate::ed25519;
 use crate::manifest::{self, Manifest, PackKind, Requirement};
-use crate::zipstream::{ZipError, ZipStream};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashSet};
 use std::fs::{self, File};
@@ -14,6 +13,7 @@ use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, RwLock};
 use std::time::{SystemTime, UNIX_EPOCH};
+use youmo_zip::{ZipError, ZipStream};
 
 pub const CURRENT: &str = "current";
 pub const VERIFIED: &str = "verified";
@@ -308,7 +308,7 @@ impl StoredWriter {
     fn write(&mut self, b: &[u8]) -> io::Result<()> {
         if let Some((n, crc)) = self.open.as_mut() {
             *n += b.len() as u64;
-            *crc = crate::zipstream::crc32_update(*crc, b);
+            *crc = youmo_zip::crc32_update(*crc, b);
         }
         self.put(b)
     }
@@ -368,6 +368,7 @@ fn from_zip(e: ZipError) -> Refusal {
         ZipError::Zip(m) => Refusal::Unreadable(m),
         ZipError::Io(e) => Refusal::Unreadable(e.to_string()),
         ZipError::Name(m) => Refusal::NotAPack(m),
+        ZipError::TooBig(m) => Refusal::Unreadable(m),
     }
 }
 

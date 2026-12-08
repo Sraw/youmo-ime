@@ -50,7 +50,9 @@ class KeyShortcutCommands(
 
         fun say(said: Said, undo: (() -> Unit)? = null)
         fun commit(text: String)
-        fun quietly(block: () -> Unit)
+
+        /** The edits till its false are the field as it was. */
+        fun quiet(on: Boolean)
 
         /** Past the session: a commit waiting can no longer be read back. */
         fun changedPastSession()
@@ -87,7 +89,12 @@ class KeyShortcutCommands(
                 port.say(Said.NothingToCopy)
             } else {
                 // the field as it was: a run of Backspaces goes on after it, as after the panel's copy
-                port.quietly { apply(EditPlan.copy(range.start, range.end)) }
+                port.quiet(true)
+                try {
+                    apply(EditPlan.copy(range.start, range.end))
+                } finally {
+                    port.quiet(false)
+                }
                 if (port.copySaid) port.say(Said.TextCopied)
             }
             KeyCommand.Cut -> if (nothingToTake(range.start, range.end)) {

@@ -252,6 +252,18 @@ class EngineOptions {
         return tree
     }
 
+    /** One option by its path; a value it does not take is left out. */
+    fun set(path: String, value: String) {
+        val kind = entries.firstNotNullOfOrNull { entry ->
+            when (entry) {
+                is Option -> entry.kind.takeIf { entry.key == path }
+                is Group -> entry.options.firstOrNull { path(entry, it) == path }?.kind
+                else -> null
+            }
+        }
+        kind?.read(value)?.let { values[path] = it }
+    }
+
     /** `setConfigForInputMethod`, partial: a table's keys into its group, a bad value resets; false without a page. */
     fun setPage(im: String, page: ConfigTree): Boolean {
         if (pageOf(im) == null) return false

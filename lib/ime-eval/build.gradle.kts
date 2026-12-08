@@ -138,6 +138,10 @@ tasks.test {
     // word lists (UserImportParityTest, UserWordListParityTest), the simplifier's tables (HabitsParityTest)
     inputs.dir(rootProject.file("lib/ime-core/src/test/resources/libime")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("libimeFixtures")
     inputs.dir(rootProject.file("uat/fixtures")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("uatFixtures")
+    // the recorded touches (XR), TouchParityTest's
+    val boards = rootProject.file("app/src/test/resources/board")
+    systemProperty("board.dir", boards.absolutePath)
+    inputs.dir(boards).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("boards")
     inputs.files(rootProject.file("app/src/main/assets/learn/TSCharacters.txt"), rootProject.file("app/src/main/assets/learn/STCharacters.txt"))
         .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("simplifier")
 }

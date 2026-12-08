@@ -75,7 +75,14 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceProvider
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustBackspaceHold
 import org.fcitx.fcitx5.android.engine.rs.RustEditing
+import org.fcitx.fcitx5.android.engine.rs.RustClearedText
+import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
+import org.fcitx.fcitx5.android.engine.rs.RustLineRush
+import org.fcitx.fcitx5.android.engine.rs.RustStickyNumbers
+import org.fcitx.fcitx5.android.engine.rs.RustTakenKey
+import org.fcitx.fcitx5.android.engine.rs.TouchLibrary
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ui.idle.InlineSuggestionsUi
 import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
@@ -97,14 +104,11 @@ import org.fcitx.fcitx5.android.input.editing.KeyEventRelay
 import org.fcitx.fcitx5.android.input.editing.NumberKind
 import org.fcitx.fcitx5.android.input.editing.WatchedEditor
 import org.fcitx.fcitx5.android.input.editing.toEditorTraits
-import org.fcitx.fcitx5.android.input.hardware.TakenKey
 import org.fcitx.fcitx5.android.input.keyboard.AddressKeys
-import org.fcitx.fcitx5.android.input.keyboard.BackspaceHold
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyleState
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
 import org.fcitx.fcitx5.android.input.keyboard.SpaceCursor
-import org.fcitx.fcitx5.android.input.keyboard.StickyNumbers
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.fcitx.fcitx5.android.input.keyboard.SwipeSelection
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneTrace
@@ -240,19 +244,18 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     /** Read on the main thread at key press: by the time fcitx handles it another field may have started. */
     val inAddressField: Boolean
-        get() = currentInputEditorInfo?.let { AddressKeys.of(it.toEditorTraits()) != AddressKeys.NONE } == true
+        get() = currentInputEditorInfo?.let { RustKeyRules.addressKeys(it.toEditorTraits()) != AddressKeys.NONE } == true
 
     private val fieldEditor = WatchedEditor(InputConnectionEditor { currentInputConnection }) { clearedText.edited() }
 
-    private val editingSession = RustEditing(
-        fieldEditor,
-        checkThread = if (BuildConfig.DEBUG) ({
-            if (Looper.myLooper() != Looper.getMainLooper()) {
-                // logged rather than thrown: a debug build is also someone's daily keyboard
-                Timber.e(IllegalStateException("RustEditing used off the main thread"))
-            }
-        }) else ({})
-    )
+    private val mainThreadChecked: () -> Unit = if (BuildConfig.DEBUG) ({
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            // logged rather than thrown: a debug build is also someone's daily keyboard
+            Timber.e(IllegalStateException("the field's or a touch's code used off the main thread"))
+        }
+    }) else ({})
+
+    private val editingSession = RustEditing(fieldEditor, mainThreadChecked)
 
     @get:VisibleForTesting
     internal val keptShown: String? get() = editingSession.kept.shown
@@ -336,7 +339,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     val startedField: EditorInfo? get() = startedWith
 
     // here, not in the keyboard window: replacing the input view (a turn, floating, a theme) keeps the lock
-    val sticky = StickyNumbers()
+    val sticky = RustStickyNumbers()
 
     /** The field the keys last started in; [startedWith] already holds the next one when they start. */
     var stickyInfo: EditorInfo? = null
@@ -345,9 +348,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     var restartingInput = false
         private set
 
-    val clearedText = ClearedText()
+    val clearedText = RustClearedText()
 
-    fun <T> quietly(block: () -> T): T = fieldEditor.quietly(block)
+    fun quiet(on: Boolean) = fieldEditor.quiet(on)
 
     private var cursorField: EditorInfo? = null
 
@@ -585,6 +588,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         editingSession.commits.clock = SystemClock::uptimeMillis
         editingSession.panicked = RustEngineSetup::countPanic
+        TouchLibrary.onPanic = RustEngineSetup::countPanic
+        TouchLibrary.checkThread = mainThreadChecked
         EngineNotices.sayer = engineSayer
         localeResources?.pickedChanged()
         PunctuationStartKeys.preload(this)
@@ -822,7 +827,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     // a slide may send two lines at once: the editor applies keys later, so the second reads where the first was
-    private val lineRush = SpaceCursor.LineRush()
+    private val lineRush = RustLineRush()
 
     /** The selection is first set from [anchor] to [head] where [head] is the left end, unless [anchored]. */
     fun extendLine(line: SpaceCursor.Line, anchor: Int, head: Int, anchored: Boolean = false): Boolean {
@@ -833,7 +838,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     var unpredictedSelection: ((CursorRange) -> Unit)? = null
 
-    // none at the field's very start or end, where the key would move the focus away (SpaceCursor.sendable)
+    // none at the field's very start or end, where the key would move the focus away (RustLineRush.sendable)
     private fun sendLine(line: SpaceCursor.Line, ends: CursorRange?): Boolean {
         val ic = currentInputConnection ?: return false
         val up = line == SpaceCursor.Line.Up
@@ -845,10 +850,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             val side = before ?: after
             // only rushed lines not landed yet: a read is not stale by those the editor already applied
             val rushed = lineRush.unlanded(line, now, side)
-            if (!SpaceCursor.sendable(line, before, after, rushed)) {
+            if (!lineRush.sendable(line, before, after, rushed)) {
                 // the edge only while none of the rushed lines landed: read after them, it would skip lines
                 return side != null && lineRush.unmoved(line, now, side.length) &&
-                    SpaceCursor.toEdge(line, before, after, rushed, whole = side.length < LINE_REACH) &&
+                    lineRush.toEdge(line, before, after, rushed, whole = side.length < LINE_REACH) &&
                     moveToFieldEdge(ic, line, ends?.start)
             }
             lineRush.sent(line, now, read = side?.length ?: -1, lines = side?.count { it == '\n' } ?: 0)
@@ -994,7 +999,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     // there should be a new fcitx API for this
     suspend fun HostApi.commitAndReset(address: Boolean) {
-        val resolution = PendingInputPolicy.resolve(
+        val resolution = RustKeyRules.resolve(
             inputMethodEntryCached.languageCode,
             hasPreedit = composingCached,
             address = address
@@ -1238,7 +1243,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     override fun onEvaluateFullscreenMode() = false
 
-    private var backspaceHold: BackspaceHold? = null
+    private var backspaceHold: RustBackspaceHold? = null
 
     private fun forwardKeyEvent(event: KeyEvent): Boolean {
         val sym = KeySym.fromKeyEvent(event)
@@ -1248,7 +1253,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             val hold = if (event.keyCode != KeyEvent.KEYCODE_DEL || up) {
                 null
             } else {
-                if (event.repeatCount == 0 || backspaceHold == null) backspaceHold = BackspaceHold()
+                if (event.repeatCount == 0 || backspaceHold == null) backspaceHold = RustBackspaceHold()
                 backspaceHold
             }
             val timestamp = keyEventRelay.remember(event)
@@ -1265,7 +1270,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     // its repeats and release must not reach fcitx alone
-    private val keyTaken = TakenKey()
+    private val keyTaken = RustTakenKey()
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         // Shift+Delete forgets the highlighted candidate: taken while one is highlighted, since the engine's

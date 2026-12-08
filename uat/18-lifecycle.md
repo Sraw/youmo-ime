@@ -223,10 +223,10 @@
 - **预期**：第一次重启后 **学习备份** 里有这次安装存的自动备份（重启时排着的写入等完了，没丢）。两次重启后都一样：「汪小明」「澜境花园」排第一，s h i 的第一个是固定的那个词，t a 的第一个不是往后排的那个，n i h a o 的候选里没有屏蔽的词；重启好后点的第一个 n i 两个字母都在（编码行「ni」，有候选）。`get` 的 `failed` 是 `none`。
 - **注**：重启时正好有压缩或备份在跑、压 200 次的是插桩测试 `HostRestartWritesStressTest`（G8，`app/src/androidTest`，debug 包，`am instrument -e class org.fcitx.fcitx5.android.engine.HostRestartWritesStressTest`）；本用例只有这一次排着的备份，重启前脚本先读 `content query --uri content://<包名>.uat.idle` 的 `background`，不大于 0 就说明备份已经写完、这次没测到等待，判失败。release 包没有拖慢写入的开关：记为阻塞。
 
-### LC-39 [P1] 0.7.1 和这一版之间互相恢复「备份全部」，学到的都在
+### LC-39 [P1] 0.7.1 的「备份全部」恢复到这一版，学到的都在
 - **前提**：v0.7.1 正式版和要测的这一版正式版，两台设备或先后装（清数据），都导入各自的文字包。
-- **操作**：(1) 在 0.7.1 上照 PY-34 把「汪小明」选两次、添加「澜境花园 lan jing hua yuan」，**备份与恢复 → 备份全部** 存到下载；在这一版上 **从备份恢复** 选这份。(2) 反过来：在这一版上学、加同样的词，**备份全部**，在 0.7.1 上恢复。每次恢复后应用重启，打 w a n g x i a o m i n g、l a n j i n g h u a y u a n。
-- **预期**：两个方向都恢复成功，「汪小明」「澜境花园」都排第一（0.7.1 的 Kotlin 引擎和这一版的 Rust 引擎读写同一种格式）。这一条在发版时手工跑。
+- **操作**：在 0.7.1 上照 PY-34 把「汪小明」选两次、添加「澜境花园 lan jing hua yuan」，**备份与恢复 → 备份全部** 存到下载；在这一版上 **从备份恢复** 选这份。恢复后应用重启，打 w a n g x i a o m i n g、l a n j i n g h u a y u a n。
+- **预期**：恢复成功，「汪小明」「澜境花园」都排第一（0.7.1 的 Kotlin 引擎和这一版的 Rust 引擎读写同一种学习备份；反过来 0.7.1 恢复不了这一版的，见 PR-85）。这一条在发版时手工跑。
 
 ### LC-40 [P1] 引擎库没加载上：提示一次，字母原样上屏，词库各页、语音、资源包都说用不了
 - **前提**：debug 包去掉引擎库：从打好的 debug APK 里 `zip -d <apk> 'lib/*/libyoumo_engine_ffi.so'`，用 build-tools 的 `zipalign -f -P 16 4 <apk> <对齐后的 apk>` 重新对齐（没对齐的包装不上，`apksigner` 不管对齐），再用 debug 密钥 `apksigner sign` 重签后装上（Gradle 的 `check<Variant>EngineLibs` 不让直接打出这种包）；已导入文字包和语音包。

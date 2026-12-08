@@ -2473,6 +2473,8 @@ def home(d, *path):
 
 def choose(d, title, option):
     """a list preference: its row, then the option whose text starts with option (确定 if any)"""
+    # the last page's 已修改 撤销 bar stays up over this one's bottom rows and takes a tap meant for them
+    d.wait(lambda s: not s.find(rid="snackbar_text"), 10, step=0.15, what="the undo bar to go")
     d.tap_text(title, after=0.2 if not SLOW else 1.0, owe=None)
 
     def dialog(s):

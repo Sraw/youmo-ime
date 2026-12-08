@@ -959,6 +959,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "tinyvec"
+version = "1.13.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
+
+[[package]]
 name = "toml"
 version = "1.2.3+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1008,6 +1014,15 @@ name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+
+[[package]]
+name = "unicode-normalization"
+version = "0.1.26"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d"
+dependencies = [
+ "tinyvec",
+]
 
 [[package]]
 name = "unicode-properties"
@@ -1218,11 +1233,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "youmo-backup"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "unicode-normalization",
+ "youmo-engine",
+ "youmo-scene",
+ "youmo-settings",
+ "youmo-zip",
+]
+
+[[package]]
 name = "youmo-board"
 version = "0.1.0"
 dependencies = [
  "unicode-properties",
  "unicode-segmentation",
+ "youmo-engine",
+ "youmo-scene",
 ]
 
 [[package]]
@@ -1245,6 +1277,7 @@ dependencies = [
  "memmap2",
  "self_cell",
  "uniffi",
+ "youmo-backup",
  "youmo-board",
  "youmo-engine",
  "youmo-engine-kernel",
@@ -1260,6 +1293,7 @@ name = "youmo-engine-ios"
 version = "0.1.0"
 dependencies = [
  "uniffi",
+ "youmo-backup",
  "youmo-pack",
  "youmo-replay",
  "youmo-scene",
@@ -1280,10 +1314,19 @@ dependencies = [
  "napi-build-ohos",
  "napi-derive-ohos",
  "napi-ohos",
+ "tempfile",
+ "youmo-backup",
  "youmo-pack",
  "youmo-replay",
  "youmo-scene",
  "youmo-typist",
+]
+
+[[package]]
+name = "youmo-engine-web"
+version = "0.1.0"
+dependencies = [
+ "youmo-scene",
 ]
 
 [[package]]
@@ -1302,6 +1345,7 @@ dependencies = [
  "miniz_oxide",
  "serde_json",
  "sha2",
+ "youmo-zip",
 ]
 
 [[package]]
@@ -1336,6 +1380,13 @@ name = "youmo-uniffi-bindgen"
 version = "0.1.0"
 dependencies = [
  "uniffi",
+]
+
+[[package]]
+name = "youmo-zip"
+version = "0.1.0"
+dependencies = [
+ "miniz_oxide",
 ]
 
 [[package]]

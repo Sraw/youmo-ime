@@ -20,7 +20,7 @@ one-time-code fields type keys as they are (`,` `.`), as password fields do. Not
 | `entry/src/main/ets/ime/YoumoIme.ets` | the extension: the panel, `inputStart`/`inputStop` |
 | `entry/src/main/ets/ime/Typing.ets` | keys to the engine, its reply applied to the field (`InputClient`) |
 | `entry/src/main/ets/ime/KeyboardPage.ets` | the keyboard: the bar, and the Rust engine's scene on a canvas (taps hit-test its keys) |
-| `entry/src/main/ets/ime/scene/` | the scene's bytes read (`SceneBytes`, as engine-binding's) and drawn (`ScenePainter`, as keyboard-scene's web `CanvasPainter`) |
+| `entry/src/main/ets/ime/scene/` | the scene's bytes read (`SceneBytes`, as engine-binding's) and drawn (`ScenePainter`, as web/theme-maker's `CanvasPainter`) |
 | `entry/src/main/resources/rawfile/scene/` | the built-in themes (all but monet), layout (qwerty) and app icons, copied by `tools/build-hap.sh`, not committed |
 | `entry/src/main/ets/pages/Index.ets` | the app's page: how to turn the input method on |
 | `entry/src/main/ets/pages/Settings.ets`, `About.ets` | the settings a test build has, and 关于 (version, licences from `rawfile/licenses/`, copied by `tools/build-hap.sh`) |

@@ -140,8 +140,9 @@
         // the app keeps any other icon only as an SVG of filled paths (SvgSubset)
         let text = null;
         try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (e) { /* not text: no SVG */ }
-        const r = text == null ? null : E.readIcon(text);
-        if (lim.iconBytes != null && bytes.length > lim.iconBytes) bad(file + ' 超过 ' + lim.iconBytes + ' 字节');
+        const over = lim.iconBytes != null && bytes.length > lim.iconBytes;
+        const r = text == null || over ? null : E.readIcon(text);
+        if (over) bad(file + ' 超过 ' + lim.iconBytes + ' 字节');
         else if (!r) bad(file + ' 不是 SVG（不是 .png、.webp 的图标 App 当 SVG 读）');
         else if (!r.ok) bad(file + '：' + r.problems[0].message);
       } else if (role === 'sound') {
@@ -711,7 +712,7 @@
    * engine reads it (readIcon, what the app draws), a PNG or WebP one as [images] has it decoded. One that does not read is left out, so
    * the app's of that name is drawn (as the app does with a broken file). Read once per file's bytes ([cache], a WeakMap).
    */
-  function iconsOf(E, base, d, cache, images = {}) {
+  function iconsOf(E, base, d, cache, images = {}, most = Infinity) {
     const out = Object.assign({}, base);
     for (const e of F.elements(d.xml, 'icon')) {
       const a = Object.fromEntries(e.attrs);
@@ -725,7 +726,10 @@
       }
       if (!cache.has(bytes)) {
         let r = null;
-        try { r = E.readIcon(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); } catch (e) { /* not text: not drawn */ }
+        // past [most] (the format's iconBytes) the app refuses it: not copied into the engine's memory, which never shrinks
+        if (bytes.length <= most) {
+          try { r = E.readIcon(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); } catch (e) { /* not text: not drawn */ }
+        }
         cache.set(bytes, r && r.ok ? r.icon : null);
       }
       if (cache.get(bytes)) out[name] = cache.get(bytes);
@@ -802,7 +806,11 @@
         for (const p of check(E, d, board, e, null).problems) add(p);
       }
     }
-    if (!all.some((p) => p.level === 'error')) for (const p of saveProblems(E, L, format, d)) add(p);
+    try {
+      if (!all.some((p) => p.level === 'error')) for (const p of saveProblems(E, L, format, d)) add(p);
+    } catch (e) {
+      add({ level: 'error', line: 0, message: '引擎出错：' + (e && e.message ? e.message : e) });
+    }
     return { errors: all.filter((p) => p.level === 'error'), warnings: all.filter((p) => p.level !== 'error'), minApp };
   }
 

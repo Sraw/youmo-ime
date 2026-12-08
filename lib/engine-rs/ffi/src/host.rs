@@ -742,6 +742,7 @@ pub fn open_host(
     let clipboard = Arc::new(Mutex::new(modules.as_ref().map_or_else(Text::new, |m| m.clipboard.0.clone())));
     let background = modules.as_ref().is_some_and(|m| m.background);
     let modules = modules.map(|m| ChineseModules::new(inputs(m, &engine, &now, &clipboard), &strings));
+    host.strings = strings;
     let answered = Rc::new(RefCell::new(None));
     let overlay = Rc::new(RefCell::new(Overlay::new()));
     let door = EngineDoor { engine, time: cell.clone(), answered: answered.clone(), overlay: overlay.clone() };

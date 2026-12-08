@@ -81,6 +81,9 @@ interface ClipboardDao {
     @Query("DELETE FROM ${ClipboardEntry.TABLE_NAME} WHERE timestamp<:timestamp AND pinned=0 AND deleted=0")
     suspend fun deleteRecentEarlierThan(timestamp: Long)
 
+    @Query("DELETE FROM ${ClipboardEntry.TABLE_NAME} WHERE timestamp<:all OR (pinned=0 AND timestamp<:recent)")
+    suspend fun deleteEarlierThan(all: Long, recent: Long)
+
     @Query("SELECT COUNT(*) FROM ${ClipboardEntry.TABLE_NAME} WHERE timestamp<:timestamp AND pinned=0 AND deleted=0")
     suspend fun countRecentEarlierThan(timestamp: Long): Int
 

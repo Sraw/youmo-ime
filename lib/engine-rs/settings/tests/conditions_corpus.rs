@@ -29,7 +29,7 @@ fn candidates(kind: Option<Kind>, named: &[&Value]) -> Vec<Option<Value>> {
         Some(Kind::Bool) => vec![Value::Bool(false), Value::Bool(true)],
         Some(Kind::Int { min, .. }) => vec![Value::Int(min), Value::Int(min + 1)],
         Some(Kind::Choice(names)) => names.iter().map(|n| Value::Text(n.to_string())).collect(),
-        Some(Kind::Float) => vec![Value::Float(0.0), Value::Float(0.5)],
+        Some(Kind::Float { .. }) => vec![Value::Float(0.0), Value::Float(0.5)],
         _ => vec![Value::Text(String::new()), Value::Text("~".into())],
     });
     let mut seen = Vec::new();

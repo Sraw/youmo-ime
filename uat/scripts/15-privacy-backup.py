@@ -78,13 +78,7 @@ def restore(d, fname, refused=None, took=None):
     d.hide_keyboard()
     home(d, "备份与恢复")
     d.tap_text("从备份恢复", after=1.2)
-    # the warning comes first, then the file
-    s = d.screen()
-    warn = " ".join(n.text for n in s.nodes if n.rid == "message")
-    b = next((n for n in s.nodes if n.rid == "button1"), None)
-    if not b:
-        raise Blocked(f"没有确认：{[n.text for n in s.nodes if n.text][:8]}")
-    d.tap(b.c, 2.5)
+    in_picker(d)
     if "documentsui" not in d.top_activity():
         raise Blocked(f"没出文件选择：{d.top_activity()}")
     # a file pushed over adb is in 下载 but not in 近期的文件, where the picker may open
@@ -101,7 +95,16 @@ def restore(d, fname, refused=None, took=None):
         raise Blocked(f"下载里没有 {fname}")
     pid = d.sh(f"pidof {PKG}").strip()
     tapped = time.time()
-    d.tap(n.c, 1.0)
+    d.tap(n.c, 0.3)
+    # the file comes first, then the warning: none where its content alone is refused
+    said = d.wait(lambda s: "documentsui" not in d.top_activity() and [n for n in s.nodes if n.rid in ("message", "button1", "button2")],
+                  timeout=20, what="选好文件后的确认")
+    warn = " ".join(n.text for n in said if n.rid == "message")
+    # read again once it stands still: a place read as it opens may be beside the button, and a tap outside closes it
+    time.sleep(0.8)
+    b = next((n for n in d.screen().nodes if n.rid == "button1"), None)
+    if b and any(n.rid == "button2" for n in said):
+        d.tap(b.c, 0.3)
     if refused:
         # the refusal itself, not a picker tapped on nothing or a crash: no restart alone proves neither
         try:
@@ -123,10 +126,6 @@ def restore(d, fname, refused=None, took=None):
             d.tap(b.c, 0.5)
         ensure_ime(d)
         return msg, False
-    s = d.screen()
-    b = next((n for n in s.nodes if n.rid == "button1"), None)   # a second confirmation, if any
-    if b:
-        d.tap(b.c, 1.0)
     # polled, not slept: the process changes, then ours is set again and the restarted page shows
     end, now = time.time() + 20, pid
     while time.time() < end:
@@ -139,8 +138,19 @@ def restore(d, fname, refused=None, took=None):
     if not restarted:
         return warn, restarted
     # the new process can be up before its page is, and a tap made meanwhile is lost
+    def up(s):
+        return "MainActivity" in d.top_activity() and d.at_home(s)
+
+    def skip(s):
+        return s.find(text="跳过引导") or s.find(text="跳过介绍")
     try:
-        d.wait(lambda s: "MainActivity" in d.top_activity() and d.at_home(s), timeout=15, what="恢复后重启的设置首页")
+        # over a clean install (the gates') the guide, and over an old backup's settings the intros since, open first
+        s = d.wait(lambda s: s if up(s) or skip(s) else None, timeout=15, what="恢复后重启的设置首页")
+        if skip(s):
+            # read again once it stands still: 下一步 is beside it
+            time.sleep(1.0)
+            d.tap(skip(d.screen()).c, 1.0)
+            d.wait(up, timeout=15, what="跳过介绍后的设置首页")
     except Blocked:
         s = d.screen()
         raise Blocked(f"恢复后：{d.top_activity()} {s.texts()[:8]}")
@@ -170,12 +180,12 @@ def pr10(d):
     d.step("备份")
     setup_dz_word(d)
     name, new, msgs = backup(d)
-    check(new and new[0].startswith("youmo_") and new[0].endswith(".zip"), f"下载里新文件 {new}（保存名 {name}）")
+    check(new and new[0].startswith("youmo_") and new[0].endswith(".youmobackup"), f"下载里新文件 {new}（保存名 {name}）")
     d.step("重置后恢复")
     reset(d, "B0-设置", "设置")
     warn, restarted = restore(d, new[0])
     # checked before anything else: the rest means nothing without a restart
-    check("覆盖" in warn and "标点用自带的" in warn and "剪贴板" in warn, f"确认前的提示「{warn[:60]}」")
+    check("覆盖" in warn and "标点用自带的" in warn and "剪贴板最近记录不动" in warn, f"确认前的提示「{warn[:60]}」")
     check(restarted, "应用没有重启")
     c1 = words13().page_cands(d, "dz")
     d.clear()
@@ -206,7 +216,7 @@ def pr10(d):
     d.hide_keyboard()
     home(d, "实体键盘")
     choose(d, "每页候选数", "5")
-    # copied after the backup: the restore replaces the clipboard, it does not merge
+    # copied after the backup: the restore leaves 最近 as the phone has it
     tb = script("05-toolbar")
     tb.copy_word(d, "公园")
     tb.clip_panel(d)
@@ -235,7 +245,7 @@ def pr10(d):
     check(n == "7", f"再恢复后每页候选数「{n}」")
     check("test@example.com" not in c, f"再恢复后 yx {c[:4]}")
     check(pt == "，", f"再恢复后点底排的，打出「{pt}」")
-    check(not any(x.startswith("公园") for x in clip), f"再恢复后剪贴板 {clip[:4]}")
+    check(any(x.startswith("公园") for x in clip), f"再恢复后剪贴板 {clip[:4]}")
     return f"{new[:1]}；提示 {msgs[:1] or '（看截图）'}；重启了；dz {c1[:1]}；{c2[:1]}；基础词库 {rows[:3]}；kemiaotangpu {k[:2]}；再恢复后每页 {n}，yx {c[:2]}，标点「{pt}」"
 
 
@@ -301,16 +311,15 @@ def backups(d):
 
 
 
-case("PR-35", needs="release:gate 3（gates.py backups，只支持 redroid；模拟器上手工做）恢复 fixtures/upgrade/v0.3.0 的备份")(lambda d: None)
+case("PR-35", needs="release:gate 3（gates.py backups，在模拟器上跑）恢复 fixtures/upgrade/v0.3.0 的备份")(lambda d: None)
 
 
-case("PR-36", needs="release:gate 3（gates.py backups，只支持 redroid；模拟器上手工做）恢复 fixtures/upgrade/v0.3.1 的备份")(lambda d: None)
+case("PR-36", needs="release:gate 3（gates.py backups，在模拟器上跑）恢复 fixtures/upgrade/v0.3.1 的备份")(lambda d: None)
 
 
-case("PR-37", needs="release:gate 3（gates.py backups，只支持 redroid；模拟器上手工做）恢复 fixtures/upgrade/v0.3.2 的备份")(lambda d: None)
+case("PR-37", needs="release:gate 3（gates.py backups，在模拟器上跑）恢复 fixtures/upgrade/v0.3.2 的备份")(lambda d: None)
 
 
-case("PR-38", needs="release:这一版正式版的备份装回 v0.3.2 正式版恢复")(lambda d: None)
 
 
 case("PR-42", needs="jvm:KotlinHostTest.anUnreadableFileIsNeverWrittenOverAndTheUserIsTold、"
@@ -429,7 +438,43 @@ case("PR-68", needs="jvm:ThemeLayoutsToListTest.aBackupOf060sPacksIsListedAtTheS
                      "ThemeLayoutsToListTest.aRestoreWaitsForASwitchBegunBeforeIt")(lambda d: None)
 
 
-case("PR-71", needs="release:这一版的备份卸载后装 0.6.2 恢复；发版时手动跑")(lambda d: None)
+@case("PR-77", base="B0-设置", mutates=True)
+def pr77(d):
+    d.step("放好数据，备份")
+    setup_dz_word(d)
+    home(d, "实体键盘")
+    choose(d, "每页候选数", "5")
+    _, new, _ = backup(d)
+    check(new and new[0].endswith(".youmobackup"), f"下载里新文件 {new}")
+    d.step("改掉，同一台恢复")
+    home(d, "实体键盘")
+    choose(d, "每页候选数", "7")
+    tb = script("05-toolbar")
+    tb.copy_word(d, "公园")
+    d.hide_keyboard()
+    warn, restarted = restore(d, new[0])
+    check(restarted, "应用没有重启")
+    check("剪贴板最近记录不动" in warn and "留 7 天" in warn, f"确认框「{warn[:60]}」")
+    n = per_page(d)
+    c = words13().page_cands(d, "dz")
+    d.clear()
+    tb.clip_panel(d)
+    clip = [x.text for x in tb.clip_items(d)]
+    tb.back_to_keys(d)
+    check(n == "5", f"恢复后每页候选数「{n}」")
+    check(first(c) == "北京市海淀区", f"dz {c[:3]}")
+    check(any(x.startswith("公园") for x in clip), f"恢复后剪贴板 {clip[:4]}")
+    return f"每页 {n}，dz {c[:1]}，剪贴板 {clip[:2]}"
+
+
+case("PR-79", needs="manual:要 0.7.1 正式版做的 .zip；两种备份各恢复、撤销一次")(lambda d: None)
+case("PR-81", needs="manual:要改过清单的备份；跳过的留手机上的由 PortableRestoreTest.aSkippedItemLeavesThePhonesOwn 查")(lambda d: None)
+case("PR-82", needs="manual:截断的、改了一个字节的备份")(lambda d: None)
+case("PR-83", needs="manual:恢复后撤销，还没写成脚本")(lambda d: None)
+case("PR-85", needs="release:这一版的备份拿到 0.7.1 正式版；发版时手动跑")(lambda d: None)
+case("PR-86", needs="manual:恢复中途 kill -9，还没写成脚本")(lambda d: None)
+case("PR-87", needs="release:0.7.1 正式版放满数据后升级，两份备份各恢复到新装的这一版；发版时手动跑")(lambda d: None)
+case("PR-89", needs="manual:模拟器 debug 包，adb root 后让恢复做不完")(lambda d: None)
 
 
 case("PR-05", needs="manual:密码框里展开的工具栏和数字行的截图、收起键盘再点回框里又展开；栏上的规则由 ToolbarSituationsUatTest 查，还没写成脚本，在模拟器上手工跑")(lambda d: None)

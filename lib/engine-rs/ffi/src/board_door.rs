@@ -272,7 +272,7 @@ impl Board {
 
 /// # Safety
 /// [env] is the calling thread's, [s] a live String or null.
-unsafe fn units(env: *mut JNIEnv, s: jstring) -> Vec<u16> {
+pub(crate) unsafe fn units(env: *mut JNIEnv, s: jstring) -> Vec<u16> {
     if s.is_null() {
         return Vec::new();
     }
@@ -299,7 +299,7 @@ unsafe fn thrown(env: *mut JNIEnv) -> bool {
 ///
 /// # Safety
 /// [env] is the calling thread's.
-unsafe fn string(env: *mut JNIEnv, text: Option<&[u16]>) -> jstring {
+pub(crate) unsafe fn string(env: *mut JNIEnv, text: Option<&[u16]>) -> jstring {
     match text {
         // SAFETY: NewString copies the units
         Some(t) if unsafe { !thrown(env) } => unsafe {

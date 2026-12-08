@@ -1,0 +1,700 @@
+
+full/b\tnone\nt9/2\ttext:b\nfn/zero.up\ttext:2\nt9/9\ttext:yyyyyyyyyyyyyyyy\nfn/zero.down\ttext:\\q\nfull/q.down\tselect_to_start\nnothing\tnone\nfull/q\tnone
+full/b\tnone\nt9/1.up\ttext:x\nUp/a\tnone\nzyfull/a\tnone\nUp/a\ttext:\\\nnum/5\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/q\thide_keyboard\nfn/backspace.down\tnone
+\nfn/comma\ttext:b\nfull/a\tvoice
+\nzy9/question.up\tselect_to_start\nfn/backspace\ttext:\nfn/comma.up\tchoose_input_method
+\nfull/a.upnone\nfull/.down\tnone\nt9/9\tnone\nnothing\tselect_to_start
+full/b\tnone\nt9/2.down\tnone\nfn/zero\ttext:
+full/b\tnone\nfull/h\tnone\nt9/2.down\ttext:yyyyyyyyyyyyyyyy\nfull/q\ttext: \nfull/a\tfield_start\nt9/2.down\ttext:copy\nstroke/1.down\ttext:a\nfn/backspace.up\ttext:x
+
+full/b\tnone\r\nfull/\ttext:a|b\r\ng14/as.down\tnone
+full/b\tnone\nzyfull/atext:a\\tb
+full/b\tnone\nzyfull/a\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\no/😀.down\tnone\nstroke/0\tnone\ng14/as\tstroke_p\nfull/\tnone\ng14/as\tstroke_z\nt9/2.up\tfield_start\nfull/\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:
+\nluan17/h\tundo\nfull/q\tclipboard\nt9/1\ttext:\nluan17/h\tfield_end\nnothing.up\tnone\nfn/zero.up\tnone\ng14/as\tunheard_of
+full/b\tnone\nfull/h\ttext:yyyyyyyyyyyyyyyy\nt9/2.down\ttext:\\q\nx/\\\\\tnone\nUp/a\tedit_menu\nfn/zero.down\tredo\nx/\\\\.up\ttext: \nx/\\\\\tnone
+full/b\tnone\nzy9/question\tclear\nluan17/h\tchoose_input_method\nx/\\\\.up\tpaste\nfull/a\ttext:$year年\nUp/a.down\tnone\nfn/zero\tredo
+full/b\tnone\nfull/h.down\tselect_all\nnothing\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nnum/5\temoji\no/😀\ttext:copy\nfn/space\tnone\nfull/q\tnone\nfull/q\ttext:yyyyyyyyyyyyyyyyy
+\ng14/as\temoji\no/😀\tunheard_of\nfull/q.down\tfield_end\nt9/2\ttext:　\nt9/9.up\tswipe_select\nt9/1\tnone
+full/b\tnone\nt9/2\tnone\nt9/2.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nnum/5\ttext:2\ng14/as.down\ttext:2\no/😀.down\ttext:copy\nluan17/h\ttext:a|b
+full/b\tnone\nfn/zero\tfield_start\nzyfull/a\tselect_all\nstroke/0\ttext:\nstroke/1\ttext:xxxxxxxxxxxxxxxxxxxx/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/q\tnone
+\nluan17/h\tnone\nfull/\tfield_end\nfull/\tfield_start\nfull/q\tnone\nfullh\tnone
+\ng14/as\tnone\nt9/9\tquick_input\nfull/\ttext:yyyyyyyyyyyyyyyy
+full/b\tnone\ng14/as\tnone\nt9/1.up\tvoice\nfull/h.down\ttext:x\nluan17/h\tnone\nluan17/h.up\ttext:\nfull/q\tnon
+full/b\tnone\nUp/a\tnone\no/😀\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/.up\ttext:
+full/b\tnone\r\no/😀.do\rwn\tnone\r\nfn/space\tnone\r\nt9/9\tcut
+full/b\tnone\r\no/.up\ttext:a\r\nfull/q.up\tnone\r\nfull/\tnone
+\nt9/2.up\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/1\tnone\nt9/2.up\tchoose_keyboard\nx/\\\\\tnone\nt9/1\ttext:2\nt9/1\tnone
+\nt9/1\tnone\nluan17/h\tchoose_input_method\nfn/comma\ttext:　\nnum/5\tredo\nstroke/0\tclear\nfull/\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀
+\ng14/as.down\ttext:\\q\nx/\\\\\tnone\nzyfull/a\tstroke_s
+\nt9/9\tclear\nt9/9\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\ng14/as\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/1.up\ttext:copy\no/😀\ttext:\\n\\r x\ng14/as\tnone
+\nt9/2.down\tstroke_p\ng14/as\ttext:\\q\nfull/q.up\tnone
+full/b\tnone
+/\nluan17/h\ttext: 
+full/b\tnone\nfull/a\tunheard_of\nfull/a.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:
+\nfn/space.down\tchoose_keyboard\nfull/q\tnone\nnothing\ttext:2\nfn/comma\tswipe_select
+full/b\tnone\nfn/backspace\tswitch_input_method\nt9/1\tcopy
+full/b\tnone\nfull/a\tstroke_n\ng14/as\tnone
+\nfn/backspace\ttext:
+\r\no/😀.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\r\nstroke/0\ttext:\r\nzyfull/a.down\ttext:2\r\nnum/5\tcut\r\nstroke/0.up\tstroke_z\r\nt9/9\tunheard_of\r\nstroke/1\tfield_start
+full/b\tnone\nfull/q.up\tcopy\nfn/space\tnone\nt9/2\tnone\nfull/h\tnone\nfull/a.up\ttext:你好\nfull/a\tnone
+full/b\tnone\nfull/a.up\tunheard_of\nUp/a\tchoose_input_method\nnothing.up\tnone\nstroke/1.down\ttext:yyyyyyyyyyyyyyyy\nstroke/0\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nUp/a\tstroke_h\no/\tstroke_n
+full/b\tnone\nfn/backspace\tunheard_of\nUp/a\ttext:a\nfn/backspace\ttext:$$\nfull/a\ttext:a\nfull/h\tredo\no/😀.down\ttext:你好\nt9/9\ttext:　
+full/b\tnone\r\nt9/1\tnone\r\nnum/5\tchoose_keyboard\r\nfn/space.up\tnone\r\nt9/1\tnone\r\nzy9/question\tnone
+\nluan17/h\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/2.down\tselect_to_end\nt9/1\thide_keyboard\nzy9/question\ttext:\\q
+full/b\tnone\nfull/a\tnone\nt9/2\ttext: 
+\nt9/2.own\tcut\nstroke/0.up\tnone\nfn/zero\tnone\nfull/a\tcopy\nt9/1.up\ttext:a\\tb
+\ng14/as\ttext:　
+\nt9/2\tnone\nluan17/h\ttext: \nnum/5\tfield_start\nfull/\ttext:\nfn/space\tnone
+
+\r\no/\ttext:a|b\r\nfn/zero\tnone\r\nfn/comma\ttext:x\r\no/\ttext:a|b
+
+full/b\tnone\nnothing.up\ttext:　\nt9/2\tnone\nt9/1.up\tnone
+
+
+\nfull/a\ttext:　\nzyfull/a.down\tnone
+\nzyfull/a.down\tnone\nfn/comma\tnone\nfn/comma\ttext:yyyyyyyyyyyyyyyy
+full/b\tnone\nfull/q\tnone\nnum/5\tnone\no/😀\tstroke_h\no/\ttext:\\n\\r \nt9/9.up\ttext:\nzy9/question\tredo\nt9/1\tvoice
+full/b\tnone\nzyfull/@a.down\tselect_all
+full/b\tnone\nx/\\\\.up\tnone\nnum/5.up\tunheard_of\nful:l/h\tnone\nstroke/0\tnone\nzy9/question.down\tstroke_n
+full/b\tnone\nt9/2\tnone\nx/\\\\.down\tnone\nfull/h.down\tclipboard\nnum/5.down\tunheard_of\nfull/q\ttext:\nfull/q.down\ttext:a
+full/b\tnone\nstroke/1\tnone\nx/\\\\\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/2\tnone\nnum/5\ttext:$$\nfn/space.up\tunheard_of\nt9/2\tnone\nzyfull/a\ttext:你好
+
+\no/😀\ttext:\nx/\\\\\trestore\nt9/1.up\tnone\nfn/space.down\ttext:你好\nzy9/question\tnone\nzy9/question\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀
+\nfull/q.up\tselect_to_end
+\r\nt9/9\ttext:$$
+full/b\tnone\nx/\\\\\tnone\ng14/as\tvoice\nt9/2\ttext:2
+full/b\tnone\nfull/h.down\ttext:你好
+\nfull/.up\trestore\nfn/zero\ttext:copy\nfn/comma\tedit_menu\nfn/space\ttrad_simp\no/😀\tselect_to_end
+full/b\tnone
+\nt9/9.down\ttext:yyyyyyyyyyyyyyyy\nfull/a\ttext:　\nt9/2\trestore\nstroke/0\tnone
+full/b\tnone\nzyfull/a\tnone\nfn/space\ttex:　
+\nfn/space.down\tnone\nx/\\\\\tcopy\nfull/q.up\tselect_to_end\nx/\\\\.down\tnone
+full/b\tnone
+full/b\tnone\nfn/comma.up\ttext:\nx/\\\\\\\tunheard_of\nt9/9.up\ttext:你好\nt9/9\temoji\nfn/backspace\tnone
+
+full/b\tnone\nzy9/question\ttext:b\nnum/5.up\tnone\nfull/q.down\ttext:x\nfn/space.down\ttext:2\nt9/9\ttext:$$
+full/b\tnone\nt9/9.down\tfield_start\nzyfull/a.up\tnone
+\nstroke/0\tstroke_z\nUp/a\tstroke_z\nfn/space.up\tunheard_of\nluan17/h\ttext:yyyyyyyyyyyyyyyy\nt9/2\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/2\tnone\no/😀\tnone\nnothing\ttext:a\\tb
+\nt9/2.up\tundo\nfull/a\tundo\nt9/1.up\ttrad_simp\nstroke/1\tnone\nnothing\ttext:a
+\nnothing.up\tnone\nnothing\tv\\oice
+\nfn/space.up\tredo\nzyfull/a.down\tnone\nzy9/question.down\ttext:\\\nstrokex/0\ttext:$$\nfull/.down\ttext:A\nstroke/1\tclear\nfn/space\tnone\nnum/5\tnone
+full/b\tnone\nUp/a.down\tnone\nfn/backspace\ttext:a\no/😀\tnone\nluan17/h\ttext:x\nUp/a\ttext:yyyyyyyyyyyyyyyy\nfull/h\tnone
+full/b\tnone\nstroke/0.up\ttext:$$\nt9/2\ttrad_simp\nUp/a\ttext:你好\nfull/\ttext:yyyyyyyyyyyyyyyy\nx/\\\\\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nluan17/h\tfield_end
+\ng14/as\tnone
+full/b\tnone\r\no/\tnone\r\ng14/as\ttext:a\\tb\r\no/😀\tunheard_of\r\nnothing\ttext:A\r\ng14/as\trestore\r\nx/\\\\.up\ttext:　\r\nzyfull/a\tselect_all\r\nnothing\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:
+\nUp/a\ttext:\nfn/backspace\tnone\nfull/h\tfield_start\nfn/backspace\tnone\nt9/9\ttext:yyyyyyyyyyyyyyyy\nzy9/question\t　text:　
+\nfull/q.down\tquick_input\nt9/1\tnone\nstroke/1\tchoose_keyboard\nt9/2\tnone\nfull/a.up\tcut\nfull/a.up\tcut
+\nfull/a\tnone\nfn/space\tnone\nfull/q\ttext:a\no/😀\tnone\nt9/9\tunheard_of\nfull/q\tcut\nUp/a\tvoice
+\ng14/as\ttext:yyyyyyyyyyyyyyyy\nnothing.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nstroke/1.up\tunheard_of\nfn/zero\ttext:\\
+\ng14/as\tnone\nfull/a\ttext:x\nt9/1.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nUp/a\tselect_to_end\nt9/1\ttext:copy
+\ng14/as\tnone\nfull/a\tnone\no/😀\tnone\nfull/a.up\tvoice\nfull/h.up\ttext:a|b\nfn/space\tnone\nfn/backspace.down\tnone
+full/b\tnone\nfn/comma.dwn\tnone
+\nx/\\\\\tpaste\nfull/q\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:
+full/b\tnone\nfull/q\tchoose_input_method\nt9/9\ttext:\nfull/a.down\trestore\nfn/zero\tswitch_input_method\nUp/a.up\tclipboard\nfn/comma.up\tnone
+\nfull/a.down\ttext:你好\nfn/backspace\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nx/\\\\\tselect_to_start\nfn/comma\trestore\no/\ttext:b\nt9/1.up\ttext:x\nfull/q.down\temoji
+\nfn/space\ttext:\\\nfull/a.up\tnone
+\nt9/2\tcut\nnothing\tnone\nluan17/h.up\tvoice\nfull/a\ttext:你好\nnum/5\tunheard_of\ng14/as.down\ttext:yyyyyyyyyyyyyyyy\nfull/q\ttext:2\nnothing\tnone
+
+\r\nt9/2.down\ttext:a|b\r\nfn/zero.up\tnone
+\nt9/2\ttext:\\\nzy9/qestion\tclipboard\nfn/space\ttext:a\nfull/a\tswipe_select\nfull/\tnone
+\nstroke/1.down\tnone\nfn/comma\tnone\nfull/a\tnone\nfn/space.down\tnone\nfull/h.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\no/😀\tnone
+full/b\tnone\nfn/space\ttext:你好\nt9/1.up\tunheard_of
+full/b\tnone\nt9/2.up\ttext:x\nfn/space\tnone\nfull/a.down\ttext:\\q\nfull/a\ttext:b
+full/b\tnone\nfn/comma\tres﻿tore\nnum/5.up\tundo\nt9/9.up\ttext: \nt9/2\ttext:a|b\nt9/2\tnone
+full/b\tnone
+\r\nt9/2\tpaste\r\nfull/a\tnone\r\no/.up\tnone\r\nfull/a.down\tnone\r\nzy9/question.up\ttext:\\\r\no/😀\tselect_all\r\nfull/a.up\tfield_end
+full/b\tnone\nluan17/h.up\tswipe_select\nt9/9.down\tselect_to_end\nnum/5\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nnum/5\tclipboard\nfn/zero\tclear
+\nzy9/question\tnone\nfull/\ttext:a|b\nfull/\tselect_to_start\nfull/q.down\tnone\nfull/a\tnone\nfn/zero.down\tnone
+full/b\tnone
+\nfull/q.up\ttext:a\\tb\nfull/a\ttext:yyyyyyyyyyyyyyyy\nt9/2\tnone\nluan17/h.up\tnone\nfull/a.down\ttext:A\nzyfull/a\tnone\nzyfull/a\tnone
+full/b\tnone\nfull/a\tnone\nt9/2.up\ttext: \nfn/space\ttext:yyyyyyyyyyyyyyyy\nnum/5.down\tedit_menu\nfull/\tnone\nfull/q\ttext:a
+full/b\tnone\nt9/2.up\tundo\nfull/a\ttext:b\nfull/q\tnone\nluan17/h\tredo\nnum/5.down\tnone\nfull/h\tnone\nt9/1.up\tselect_to_end
+\no/\ttext:copy\nluan17/h\ttext:$$\no/\tstroke_p\nfn/zero\tnone\nfull/\tnone\nfull/a\ttext:A
+full/b\tnone\nt9/1\tnone\nfull/a.up\ttext:$$\nt9/1\tnone\ng14/as\tnone
+full/b\tnone
+\no/😀.down\tswitch_input_method\ng14/as\tnone\nt9/2\tchoose_keyboard
+\r\nfn/space\ttext: \r\nzyfull/a\thide_keyboard\r\nnothing.up\tnone\r\nUp/a.down\tnone\r\nfull/q.up\tstroke_h\r\nt9/1\ttext:b\r\nt9/9.down\tnone
+full/b\tnone\nfull/a\ttext:opy\nstroke/1\ttext:$year年
+full/b\tnone\nnum/5\tunheard_of\nx/\\\\.up\tnone\nnum/5\tnone\no/😀\tnone\nfull/q.down\tnone\nt9/2.down\tfield_start\nzyfull/a\ttext:\nfull/h\tunheard_of
+full/b\tnone\nt9/9\tchoose_keyboard\nzy9/question\tedit_menu\nt9/1\tstroke_h\nx/\\\\\tchoose_input_method\nt9/2\ttext:$$
+full/b\tnone\nfull/q.up\tnone\nfull/a\tnone\no/\ttext:x
+full/b\tnone\nfull/a\tnone\nfn/comma\tquick_input\ng14/as\ttext:你好\nfn/zero.up\tnone\nstroke/0\tnone
+\r\nt9/2\tstroke_z\r\nt9/9\tnone\r\nfn/space.down\ttext:a\\tb\r\nt9/2.up\tnone\r\nfn/backspace\tnone\r\nfull/.down\tnone\r\nt9/2\tnone\r\nfn/backspace\tnone
+full/b\tnone\nluan17/h\ttext:\nfull/a\ttext:\nx/\\\\\tnone\nt9/1\tchoose_input_method\nstroke/1\tnone\nzy9/question.up\ttext:yyyyyyyyyyyyyyyy\ng14/as\tclipboard
+\nt9/2.down\tnone\nx/\\\\\tnone\nt9/9.down\tunheard_of\nfull/q\ttext:　\nt9/1\tfield_end
+full/b\tnone
+\nstroke/0\tunheard_of\nt/9\tnone
+full/b\tnone\no/.up\tnone\nUp/a\tunheard_of\nzy9/question\tnone\nt9/9\ttext:copy\nfn/comma\ttext:a
+\nluan17/h.up\temoji\nnum/5\ttext:　\nUp@/a\ttext:a
+\nfull/h.down\tundo\nfull/a.up\tselect_to_start\nfn/comma\tclipboard\nfull/a\ttext:\\n\\r x\nfull/a.down\tnone
+full/b\tnone\nstroke/1.up\ttext:A\nt9/9\tnone\nfull/h\ttext:$$
+\nnothing.up\ttext:\nstroke/1.down\tfield_end\nfn/backspace\tstroke_h\no/\ttext:yyyyyyyyyyyyyyyy\nstroke/0\tswitch_input_method\nluan17/h\tselect_to_start\nfull/q\tunheard_of
+\nfull/h\tswpe_select\nzy9/question.up\tnone\ng14/as.down\ttext:
+full/b\tnone\ng14/s.up\tedit_menu\nnum/5\tcopy
+\no/😀\tnone\nnum/5\ttext:yyyyyyyyyyyyyyyyy\nfull/\ttext:copy\nfn/backspace\tnone\nfn/space\ttext:你好
+\nfn/space\tnone\nzy9/question\tnone\nluan17/h\tchoose_input_method
+\nfull/q\tswitch_input_method\no/😀\ttext:copy\nzy9/question\ttext:$$\nt9/9\tclear\nfull/a.up\ttext:\\
+\nt9/2\tstroke_n\nfull/q\tnone\nfull/a.up\tnone\nnothing.up\tnone\nfn/space\tnone\nstroke/0\ttext:\\\nstroke/0.down\ttext:yyyyyyyyyyyyyyyy
+full/b\tnone\nfn/comma.up\ttext:a|b\ng14/as.down\ttext:a\\tb\nt9/2\ttex:t:\\\nfn/zero\tstroke_n\nstroke/1.down\ttext:A
+\ng14/as.up\tnone\nt9/9\tstroke_z\nzy9/question.down\tnone\nx/\\\\\ttext:yyyyyyyyyyyyyyyy\nt9/2\ttrad_simp\nt9/2.up\ttext:a
+full/b\tnone\ng14/as.up\tnone\nt9/1\tnone\nfn/comma\ttext:\\\nx/\\\\\tnone\ng14/as\tclipboard\nfull/\tstroke_s\ng14/as.up\tclear
+full/b\tnone
+\nt9/2\tnone\nfull/a\tnone\nt9/9\tselect_to_end\nfn/comma\tnone\nstroke/0\tnone\nUp/a\tnone\ng14/as.down\ttext:2\ng14/as\tswitch_input_method
+\nnum/5.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\no/😀\tunheard_of\nstroke/0\ttext:\\\nfull/.down\tnone\nt9/9.down\ttext:\\q
+\nnum/5\tselect_to_end\nstroke/1.down\ttext:yyyyyyyyyyyyyyyy\nzy9/question\ttext:x\nzyfull/a\tnone\no/\tnone\nfn/backspace\ttext:$year年\nt9/2.down\ttext:a
+full/b\tnone\nfull/q\tnone\nstroke/0\tclipboard\nUp/a|\tredo\nx/\\\\\tnone\ng14/as\tnone\no/😀\tnone\nfull/\ttext:　\nfull/a.up\tstroke_z
+full/b\tnone\ng14/as\tnone\nnothing.up\tnone\nfn/backspace.down\tfield_end
+\nzy9/question.up\tnone\nstroke/1\tnone\nnothing\tfield_start\nfull/a.up\ttext:你好\nfull/a.up\ttext:\nt9/9down\tstroke_h\nt9/9.up\tcut
+\nfn/comma\ttext:　\nstroke/0\tunheard_of\nfull/.up\ttext:a\nt9/1.up\tnone\nfn/comma.down\ttext: \nt9/2\ttext:$hour:$hour :$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nstroke/0\tstroke_h\nfull/.up\ttext:2
+\nfn/comma.down\tchoose_keyboard\nfn/space.up\ttext:a\nnothing.down\tnone\nfn/zero\tnone
+\nnothing\ttext:你好\no/😀\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\no/😀.up\ttext:\\n\\r x\no/\tnone\nstroke/1\tnone\nluan17/h\tclipboard
+full/b\tnone\nfull/a.up\ttext:\nzy9/question\tnone\nnothing\ttext:$year年\nfn/space.up\tchoose_input_method\nzyfull/a\tnone\nluan17/h\tnone\nfull/a\tchoose_keyboard\nfull/q.up\ttrad_simp
+full/b\tnone\nstroke/1.down\tnone\nfn/comma\tnone\nt9/1\tfield_end\nluan17/h\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nluan17/h\ttext:\nt9/1.up\ttext:yyyyyyyyyyyyyyyy\nfull/q\tstroke_h\nnothing\tunheard_of
+full/b\tnone\nx/\\\\\tchoose_keyboard\nluan17/h\tselect_to_start\nfull/q\tnone
+\nfull/a\tstroke_n\nnothing.up\tedit_menu\nfn/comma\ttext: \nfull/q\tun﻿heard_of\nfn/zero\tnone\nt9/2\tnone\nt9/9\tnone\no/😀.up\ttext:b
+\r　\no/😀\ttext:\\
+full/b\tnone\nzy9/question\ttext:copy\nfn/space.\\up\tnone\nfn/zero.up\tquick_input\nfull/a.down\ttext:\\\nfn/space\ttext:$$
+\nt9/2\tnone\nluan17/h\tnone\nfull/a\ttext:A\nnothing\tquick_input\nfn/space\tfield_start\ng14/as\tnone\nzy9/question\ttext:\\\nfn/backspace.up\ttext:$$
+full/b\tnone
+full/b\tnone\nluan17/h\tchoose_input_method\nstroke/0\tnone\nzy9/question\tundo\nt9/9\tcopy
+full/b\tone
+full/b\tnone\no/😀\ttext:a\ng14/as.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
+\nzyfull/a\tnone\nfull/h\tclipboard\no/\tunheard_of\nt9/1\tnone\nfull/\ttext:\nnum/5.down\tnone
+\nfull/h.down\trestore\nstroke/0\tnone\nt9/2\ttext:co﻿py
+full/b\tnone\nx/\\\\\tselect_to_end\nstroke/1\ttext:　\nfn/backspace.down\tnone\ng14/as\tswipe_select
+full/b\tnone\nfull/q\ttext:\\n\\r x\nfn/zero\tnone\nnum/5\tnone\nfn/comma\tnone
+\nfull/q\ttext:a\nt9/2\ttext:\\n\\r x\nfull/h\ttext:a\\tb\nt9/2.down\ttext:\nstroke/0\ttext:a\nnothing.down\tclipboard\no/😀\tcut\nt9/2.down\ttext:$year年
+\r\nnothing\tunheard_of\r\nfull/q.down\tstroke_z\r\nfn/zero.down\tstroke_h\r\nfull/a.up\tclipboard\r\no/\tpaste
+full/b\tnone\nnum/5\tchoose_keyboard\nnum/5\tvoice\nnum/5\ttext:copy\nstroke/0\tswitch_input_metho/d
+full/b\tnone\nx/\\\\\tselect_to_start\nUp/\ttext:$$\nUp/a.down\tunheard_of
+full/b\tnone\nzyfull/a\tnone\nt9/9.down\tnone\nfull/h\tnone\nfull/\tunheard_of\nfull/q\tnone\nfn/backspace\tnone\nx/\\\\\tstroke_z
+full/b\tnone\nt9/2\tnone\nt9/9\ttext:a
+full/b\tnone\r\nzy9/question.up\tchoose_keyboard\r\nt9/2.down\ttext:a|b\r\nUp/a\ttext:
+full/b\tnone\nt9/9\ttext:　
+full/b\tnone\nstroke/1.up\tswipe_select
+\no/😀\tnone\nt9/1\temoji\nfn/zero\ttext:a|b\nfn/zero\ttext:yyyyyyyyyyyyyyyy\nfn/zero\tnone\nnothing\tnone
+\nfull/q\tnone\nzy9/question\tunheard_of\nfull/a\tpaste\nt9/1\tnone\nfull/a\ttext:copy\nfull/a\ttext:x
+\nfn/comma\tnone\nfull/h.down\tswitch_input_method\nfull/\tnone\ng14/as.up\tstroke_n\nfull/q\tnone\nfull/a\tnone\nzy9/question\tunheard_of\nfull/a\thide_keyboard
+\nzyfull/a\tclear\nnum/5\ttext:yyyyyyyyyyyyyyyy
+\nUp/a\tnone\nluan17/h.up\ttext:A\nfull/\ttext:$year年\nzy9/question\tchoose_keyboard\nfull/:a\tunheard_of
+full/b\tnone\nfull/q.up\trestore\nx/\\\\\tunheard_of
+\nfull/a\tclipboard\nfn/zero\tnone\no/\tunheard_of\ng14/as\tnone\no/\ttext:a\\tb
+\nx/\\\\\tselect_to_end\nfn/space\tnone\no/😀\tclear\nfull/a\tnone\nfull/q\tnone
+full/b\tnone\no/😀\tnone\no/😀\tpaste\no/\ttext:$$
+\r\no/\ttext:\\q\r\nfull/q.up\ttext:yyyyyyyyyyyyyyyyy\r\nfn/space\tnone\r\nUp/a.down\ttext:\\\r\ng14/as\ttext:a\\tb\r\nfull/h\tnone\r\nt9/1\tvoice
+\nluan17/h\ttext:\nstroke/0.down\ttext:\\q\nfn/zero.down\ttext:a\nUp/a\ttext:\\\nt9/9.up\tnone\nfull/h\tstroke_p
+full/b\tnone\r\nt9/1\ttext:copy\r\nt9/2.down\tunheard_of\r\nt9/2\ttext:　\r\nstroke/0\ttext:\\\r\nstroke/0\tcut\r\nfn/zero.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\r\nfull/q\ttext:\\q
+full/b\tnone\nfn/zero\ttext:你好
+full/b\tnone\nnothing.down\ttext:$$\nstroke/1.down\tunheard_of\nfull/a\ttext:yyyyyyyyyyyyyyy\ng14/as.up\ttext:$$\nnothing.up\ttext:　\nt9/9.up\tstroke_n\nluan17/h\thide_keyboard
+full/b\tnone\nx/\\\\\tnone\nnothing\ttext: \nfn/zero.down\tnone\nfull/q\ttext:a\nstroke/0\ttext:b
+\nnum/5.up\tcopy\nluan17/h\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/q\ttext:$$
+full/b\tnone\nstroke/1\tstroke_z\nfull/h.down\ttrad_simp\ng14/as\tundo
+\nt9/1\tnone\nt9/1\tnone\nt9/9.down\tnone\nluan17/h\tselect_to_start
+\nt9/2\tselect_to_end
+\nfull/q.up\tnone\nfn/backspace\ttext:\\\nluan17/h.own\tchoose_keyboard\nstroke/1.up\ttext:\ng14/as\temoji
+full/b\tnone\nfn/space\tselect_to_start\nzy9/question\ttext:yyyyyyyyyyyyyyyyy\nfull/q.down\tnone\nUp/a\tnone
+full/b\tnone\nfull/a\tpaste\nt9/2\tstroke_s\nfull/a\tswitch_input_method\nzy9/question\tswipe_select
+full/b\tnone\no/\tstroke_n\nluan17/h\tnone
+\nt9/2.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/9\tnone\nzyfull/a\tnone\no/😀\ttext:yyyyyyyyyyyyyyyy\nfull/h\tvoice\nnum/5\ttext:b\nfull/a\ttrad_simp\nt9/2.up\tnone
+\nt9/2.down\ttext:\\
+\nx/\\\\.down\tfield_start\nt9/9\tswitch_input_method\nluan17/h\tnone\nfn/zero.down\ttext:\\q
+
+\nluan17/h\tvoice\nfull/a\ttext: \nnothing\tstr\toke_s\ng14/as\ttext:\nfull/a\tnone\nfull/\tstroke_z
+\nt9/1.down\tnone\nt9/9\tunheard_of\nzyfull/a.down\tnone\nzyfull/a\tcut\nt9/2\ttext:$year年
+full/b\tnone\nzyfull/a\ttext:$$\nluan17/h\tnone\nstroke/1\tnone\nfull/q\tstroke_s\nfull/a\tpaste
+\nt9/9.up\tnne\nfn/backspace.down\tcopy\nt9/2\ttext:　\nnothing\tnone\nfull/q\tunheard_of
+\nnum/5.down\tcut\nstroke/0\tcopy\nnum/5.down\tnone\nfull/a.up\thide_keyboard
+full/b\tnone\no/😀\tundo\nUp/a\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/q\ttrad_simp\nfn/space.up\ttext:　\nzyfull/a\tnone\nstroke/0\ttext:　\nfull/q\tselect_to_end\nfull/q.down\ttext:yyyyyyyyyyyyyyyyy
+\nt9/2\tnone\nluan17/h\tnone\ng14/a:s\ttrad_simp
+full/b\tnone\no/😀\ttext:\\n\\r x\nluan17/h\tpaste\nnothing\thide_keyboard\nt9/2\tstroke_n\nx/\\\\\tclipboard\nt9/2.down\tnone
+\nstroke/0\tstroke_z\nfn/zero.down\tunheard_of\nstroke/0.up\tswitch_input_method\no/😀\ttext:a|b\nfn/space\ttext:a\nt9/9.up\tnone\nx/\\\\\tquick_input\nzyfull/a.down\tcut
+full/b\tnone\nfn/comma\ttext:A\no/\tnone\nstroke/1\tnone\nt9/2\tnone
+full/b\tnone\nUp/a\tnone\nUp/a.down\tstroke_p\nfull/h\tnone
+full/b\tnone
+full/b\tnone\nfn/backspace\tfield_start\nstroke/0\tstroke_s\nzy9/question.up\tchoose_input_meth\\od\nfull/\tselect_to_start\nfn/zero\tnone
+\no/😀\tnone\nluan17/h.down\ttext:a\nfull/a\ttext:yyyyyyyyyyyyyyyyy\nt9/2\ttext:\\n\\r x\nnothing\tunheard_of
+full/b\tnone\r\nt9/2\tnone\r\nt9/9.down\tundo\r\nUp/a\ttext:2\r\nfn/comma\temoji\r\nfn/space\tunheard_of\r\nnum/5.up\ttext:　\r\nt9/9\tnone
+full/b\tnone\nfull/a.up\tstroke_s
+\nstroke/1.down\ttext:A\nx/\\\\\tstroke_n\nfull/h\tnone
+full/b\tnone\r\nt9/2\tquick_input\r\nnum/5\ttext:\\\r\ng14/as\ttext:a|b\r\nt9/1\ttext:\\n\\r x\r\nfull/a.down\tnone
+\nfn/comma\ttext:b\nt9/2\tfield_end
+\nstroke/0\tredo\nt9/2\tnone
+full/b\tnone\nstroke/0.down\tselect_all\no/😀.down\tunheard_of\no/\ttext:\nzyfull/a\ttext:\\q\no/😀\tunheard_of\nUp/a.up\ttext:\\n\\r x
+full/b\tnone\no/😀.up\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\ng14/as\tnone\nt9/2.up\ttext:x
+full/b\tnone\nfull/q.up\tclipboard\nnum/5\tnone\nfn/zero\ttext:yyyyyyyyyyyyyyyyy\nfn/comma\tnone
+full/b\tnon/e\nfull/a\tnone
+full/b\tnone\nfull/a\tnone\nfn/space\tnone\no/\tstroke_h\nt9/2\ttext:　\nfn/comma\ttrad_simp\nstroke/0\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/2\ttext:\\n\\r x\nt9/1.down\tnone
+full/b\tnone\nstroke/0\tnon\nfn/comma.down\tredo\no/😀.up\ttext:a\\tb\no/😀.up\tunheard_of\nfn/backspace\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfn/zero\ttext:\\n\\r x
+full/b\tnone
+full/b\tnone\nnum/5\tnone\nt9/9\tnone
+\nzy9/question\tnone\nzy9/question\tstroke_p\nnum/5\tnone\nfull/a\thide_keyboard\nfull/q\tnone\no/\tnone\nfull/q\tnone
+f|ull/b\tnone
+full/b\tnone\nstroke/0\tnone\nnum/5.down\tnone\nt9/2\tstroke_z\nt9/1\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nnothing\ttext:yyyyyyyyyyyyyyyyy
+\nfull/h.up\ttext:\\q\nfull/\ttext:yyyyyyyyyyyyyyyy\nzy9/question\tcut\nluan17/h\tnone\nx/\\\\.up\ttext:a|b\nUp/a\tnone\nt9/1.up\ttext:a\\tb
+\nnothing\ttext:你好\nfull/a\tunheard_of\nfull/a.up\tnone\nt9/1.up\tnone
+\nzy9/question\tnone\no/😀\ttext:yyyyyyyyyyyyyyy\nfull/q\tstroke_n\nt9/2\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
+full/b\tnone\ng14/as\ttext: \nfn/zero.down\ttext:a\\tb\nx/\\\\.down\ttext:$year年
+full/b\tnone\nstroke/0.up\tnone\nstroke/0\ttext: \nfn/backspace\tnone\no/😀.down\ttext:$year年\nfn/zero.up\tswipe_select
+\no/\ttext:a\nUp/a\tfield_end
+full/b\tnone\r\nx/\\\\\tedit_menu\r\nUp/a.up\tnone\r\ng14/as\tswitch_input_method\r\nluan17/h\tunheard_of\r\nx/\\\\\tnone\r\nnothing\tstroke_n\r\nfull/\tnone
+\nstroke/1.down\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/\tnone\nnum/5\ttrad_simp\nfn/space\tswitch_input_method\nt9/2\ttext:\\\nt9/9.up\tfield_start\nfn/space\ttext:你\nnum/5\tnone
+full/b\tnone\nt9/2\tnone\nfull/a.up\tclear\nUp/a\tnone\nfull/a\tunheard_of\nfull/q\tnone\nstroke/0\tnone\nfull/.down\tchoose_input_method
+\nfull/\tstroke_n\nx/\\\\\ttext:a
+\n　full/.up\ttext:　\nfull/q\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:
+
+\nx/\\\\.down\ttext:2\nfull/q.up\tchoose_input_method\no/😀\tclear\nx/\\\\\tnone\nfull/a.up\tfield_end\nluan17/h\tnone
+\nfn/zero\tcopy\nfull/q\tselect_all\nfull/a\ttext:$$
+\nfull/q.up\tstroke_z\nfull/.down\tnone
+\no/.down\ttext:copy\nnum/5.down\tnone\nfn/backspace.up\ttext:yyyyyyyyyyyyyyyy\nfull/\tnone\nfn/zero.up\tswipe_select\nfn/zero\tredo\nfull/q\ttrad_simp
+\r\ng14/as\tnone\r\nfull/a.up\tnone\r\nnothing\tclear\r\nt9/2.down\tnone\r\nfull/a\tnone\r\nzyfull/a\tnone
+\nfull/a.down\tswitch_input_method\nlua\\n17/h\ttext:x\nfull/q\tnone\nt9/9.up\temoji\no/😀.up\tfield_start
+full/b\tnone
+
+\r\nfull/a\tnone\r\no/.down\tswitch_input_method\r\nt9/9\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\r\nfn/zero\tfield_start\r\nfull/a\ttext:
+\nt9/2\ttext: 
+full/b\tnone\nfn/comma.up\tvoice\nUp/a\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
+full/bx\tnone
+\nx/\\\\\tnone
+\nt9/2.up\ttext:copy
+full/b\tnone\nfull/h\tnone\nfull/h\tchoose_input_method\nfull/.down\tfield_end\nfull/\tstroke_n
+full/b\tnone\nfull/q.up\ttext:\\q\nx/\\\\.down\tswipe_select\ng14/as\tedit_menu\nx/\\\\\tnone\nluan17/h\tundo\nzy9/ques\rtion\tunheard_of
+full/b\tnone\no/😀\tfield_start
+full/b\tnone\nfn/space\tnone\nfull/q\tnone
+\no/\tstroke_z
+full/b\tnone\nfull/q\tredo\no/.down\tunheard_of\ng14/as.up\tnone\nnothing\tnone
+full/b\tnone
+full/b\tnone\ng14/as.down\ttext:x\nfull/a\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\ng14/as.up\tnone\nUp/a\ttext:\\q\nstroke/0.down\ttext:2\no/😀.down\tnone
+\nnum/5\tselect_to_end\nnum/5\tnone\nluan17/h\tnone\nUp/a\tnone
+\r\nstroke/1.down\ttext:\\n\\r x
+\nfull/q\tstroke_h\nfn/backspace\tpaste\nfull/h\tnone\nfull/\ttext:$year年
+\nzy9/question\tnone\nfull/a.down\tnone\nfull/a.down\tnone
+\nt9/9\tnone\nfull/q.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
+\nstroke/0\tnone\nfull/q.down\tstroke_p\nfn/backspace\tstroke_h\nUp/a\ttext:A\no/😀\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nstroke/1\tnone
+\nUp/a\tswitch_input_method\nfull/q\tnone\ng14/as\tchoose_input_method\nfull/a\tcopy\nUp/a\tnone\nt9/2\ttext:copy\nfn/comma\ttext:2\nfn/space.up\tunheard_of
+full/b\tnone\nstroke/1\tnone\nfull/.up\tnone
+\nx/\\\\\tnne\no/\ttext:A
+full/b\tnone\ng14/as\ttext:$year年\nt9/2\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
+
+full/b\tnone\nt9/1.up\tnone\nfn/zero\tselect_to_end\nfull/q\ttext:a\no/\tstroke_p\nfn/comma.up\tnone\nfn/backspace\ttext:b
+full/b\tnone\nfull/a\ttext:yyyyyyyyyyyyyyyy\nfull/a\tundo\no/😀\tnone
+\nUp/a\ttext:\nfull/q\tnone\nfull/h.up\tnone\nluan17/h\tnone
+\nfull/q\thide_keyboard\nfull/a\ttext:copy\nfull/a\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfn/backspace\tundo\nfull/q\tnone\nfull/\ttext:copy
+full/b\tnone\nluan17/h\thide_keyboard\nfull/\tswipe_select\nzy9/question.down\ttext:a|b\nfull/q\tswitch_input_method\nfn/space\tclear
+\nt9/2\tnone\nfull/h.up\tunheard_of\nstroke/1\tnone
+\no/\tclipboard\no/😀.down\tclipboard\nzyfull/a\ttext:x\nnothing\ttext:$year年\nt9/2.up\tnone\nfn/comma.down\ttext:x\nfull/q.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/q.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
+full/b\tnone\nx/\\\\\tvoice\nfn/zero.down\tstroke_p\nt9/9\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nzy9/question\tnone
+full/b\tnone\nfn/backspace\tnone\nluan17/h\ttext:$$\nstroke/1\tnone\nzy9/question.up\tcut
+full/b\tnone\nstroke/0\ttrad_simp\nUp/a.down\ttext:$$\nzyfull/a\tnone\nfn/space\ttext:2
+\nfull/q.down\ttext:\nt9/2\ttext:A\nnothing.up\ttext:　
+full/b\tnone\nUp/a.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/2\tstroke_s\nfn/comma.down\trestore\nt9/9.up\tnone\nt9/1\tnone\nUp/a\ttext:$year年
+full/b\tnone\nnothing.up\tnone\nUp/a\tselect_to_end\nfull/a\tunheard_of
+
+\nzy9/question.up\ttext:2\nfn/zero.down\tnone\nfull/q\tnone\nstroke/0.up\ttext:\\n\\r x\nzyfull/a\ttext:\nfull/q\tnone\nfn/space.down\tchoose_keyboard
+\nfn/backspace\tnone\nnum/5.up\tstroke_n\nstroke/1\ttext:\nt9/1\tnone\no/😀\tnone
+\nluan17/h\ttext:你好\nt9/2\tchoose_input_method\nstroke/1\tedit_menu
+full/b\tnone
+\nx/\\\\\tnone\nx/\\\\.down\tquick_input\no/\tunheard_of\nfull/\tnone\nnum/5\tnone\no/😀.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\ng14/as\ttext: 
+full/b\tnone\nt9/2.up\ttext:\\q\nfull/.up\tstroke_h\nzy9/question.up\tnone\nfn/spa\nce\tnone\no/😀.up\ttext:copy\nfull/a\tchoose_input_method\nfn/comma\ttext:a
+\nfn/space\ttext:$$\no/😀\tpaste\nzyfull/a\ttrad_simp\nfull/.up\ttext:yyyyyyyyyyyyyyyyy\nstroke/1.down\tselect_all
+full/b\tnone\r\nt9/1.down\tnone\r\nfn/space\ttext:\r\nluan17/h.up\tnone\r\nfull/q\ttext:yyyyyyyyyyyyyyyy\r\nzy9/question\tnone\r\nfull/q\ttext:A\r\nstroke/1\tunheard_of
+full/b\tnone
+\nfull/a\ttext:2\nfull/q\tvoice\nfull/h\tnone
+full/b\tnone\nnum/5.down\tnone\nfull/h\tchoose_input_method
+\r\nfull/q\tnone\r\nfn/comma\ttext:2\r\nt9/2\ttext:\\n\\r x\r\nt9/9.up\tnone\r\nluan17/h.down\ttext:a\\tb\r\nt9/9\tcut\r\nt9/1\ttext:2
+\no/\ttext:yyyyyyyyyyyyyyyyy
+\nfn/backspace\ttext:$$\no/\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nt9/1\tnone\no/\tclear\nfull/a\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:
+full/b\tnone\nt9/1.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/2\thide_keyboard\nfull/\ttext:a|b\nt9/9.do\rwn\tnone\nstroke/0.up\tunheard_of\nstroke/0\ttext:yyyyyyyyyyyyyyyy\nfn/backspace.down\tselect_to_start
+full/b\tnone\nnum/5\ttext:a\nfn/zero\tnone\nt9/9\tswitch_input_method\nt9/2\tnone\nx/\\\\.down\ttext: \nfull/q\ttext:a\nUp/a\tselect_to_end
+\nt9/9.down\ttext:a|b\nUp/a\tcut\nfn/zero.down\tchoose_keyboard\nt9/1\tnone\nfn/space\thide_keyboard\nUp/a.up\ttext:x\nfull/a\tfield_end
+full/b\tnone\nfn/backspace\tunheard_of\nluan17/h.up\tnone\nnothing\tcut
+full/b\tnone\r\nt9/2\tnone\r\nstroke/0\tswitch_input_method
+\nstroke/1\temoji\no/😀\tnone\nfull/a.down\tnone\nstroke/1\tfield_start\nfn/comma\tstroke_h
+\nt9/1\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nzyfull/a.up\ttext:a\nfn/space\tclear\ng14/as\tstroke_p\nluan17/h\tnone
+full/b\tnone\nfn/space\ttext:x\nfull/q\tnone\nfn/space\tclear\nt9/1\tswitch_input_method\ng14/as\tunheard_of\nfull/a\tnone
+\r\nx/\\\\\ttext:b\r\nfull/a.down\tselect_to_start
+\no/.down\tchoose_input_method
+full/b\tnone\nfn/backspace\tnone\nluan17/h\tnone\nnum/5\tnone
+
+full/b\tnone\nfull/q\tnone\nstroke/1\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nnum/5\tchoose_keyboard\nfull/\tnone\nfn/space\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nt9/1\tclipboard\nfull/q\ttext:2\nUp/a.up\tnone
+full/b\tnone\nfull/q.down\tnone\nzy9/question.down\tselect_to_start\nt9/9.up\ttext:yyyyyyyyyyyyyyyy﻿\nfull/\tclipboard\nnothing\tswitch_input_method\nt9/9\tundo\nnum/5\ttext:$$\nfull/q\tchoose_input_method
+full/b\tnone\ng14/as\tselect_to_end
+full/b\tnone\nfn/backspace\tedit_menu\nnothing.up\ttext: \nzyfull/a\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/\ttext:yyyyyyyyyyyyyyyyy\ng14/as.down\trestore
+\nt9/2\tnone\nzy9/question\tnone\nfull/a.up\tvoice\nfull/q.up\tfield_start\nt9/1.down\ttext:\\n\\r x\nfull/\ttext:a|b\nfull/.up\tnone
+\nnothing\tnone\nt9/2\tundo\nt9/1\tfield_start\nluan17/h\ttext:\\n\\r x\nfull/q\tnone\nfull/a.up\ttext:b\nstroke/1.down\tpaste\nt9/2\tnone
+
+\nt9/2\ttext:x\nt9/9\tnone\nfull/a\tnon﻿e\nfull/.up\tpaste\ng14/as.up\tnone\nfn/space\tnone\nfull/q.up\tnone
+full/b\tnone\nfull/q\tquick_input\nnum/5\ttext:\\n\\r x\nstroke/1.up\tnone\nt9/2\ttext:\nt9/1\tnone
+\nstroke/0\tnone\ng14/as.down\ttext:yyyyyyyyyyyyyyyy\nfn/space\tedit_menu\nfn/zero\tnone
+\no/😀\ttext:a\nUp/a.down \tnone\nt9/9.down\tnone
+ful/b\tnone\nt9/2\tnone
+full/b\tnone\nfull/h\tnone\nfull/a\ttext:\\q\nfull/q\tnone
+\nfull/a.up\tnone\nstroke/0\trestore\nx/\\\\.down\ttext:2\nfn/comma.up\ttext:$year年\no/.up\tnone\nfull/h\tnone\nfull/a.up\ttext:\\q
+\nfull/h\ttext:a|b\nfull/q\tcut\nfn/space.down\tnone\nfull/q\ttrad_simp
+\nt9/2\ttext:a\\tb\no/😀.down\ttext:
+full/b\tnone\r\no/😀\ttext:\\\r\nt9/2\tnone\r\nfn/zero\tfield_start\r\nnum/5\tcopy\r\nfull/h.up\tnone\r\nt9/1.up\tquick_input
+\nstroke/0.up\tstroke_h\nstroke/0\tchoose_input_method\nt9/9\ttext:你好
+\nzy9/question\tstroke_h\nfull/q\ttext: 
+\nfn/backspace\ttext:x\nt9/2\tchoose_keyboard\nstroke/0\temoji\nfull/q\tunheard_of\ng14/as.up\ttext:\\
+\nt9/9.down\tselect_to_end\nfull/a\ttext:\\\nstroke/1\tselect_to_start\nzyfull/a.down\tnone\nfull/h\tnone\no/😀\tnone\nfn/comma\tunheard_of\no/\tnone
+\no/.down\tselect_to_end\nfull/\tedit_menu\nt9/1.down\ttext:a|b\nzyfull/a\tundo\nt9/2.down\tstroke_s
+full/b\tnone\nt9/1.up\thide_keyboard\nfull/q\ttext:\\n\\r x\nnothing\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/a\ttext:\nt9/2.down\ttext:yyyyyyyyyyyyyyyyy\no/😀\tswitch_input_method
+full/b\tnone\nzy9/question.up\tnone\nfull/q\ttext:yyyyyyyyyyyyyyyy\nfn/zero\temoji
+\nt9/2\tnone\nfull/a\tnone\nt9/1\tchoose_keyboard\nfull/h\tnone\nt9/2\tvoice\nfull/q\ttext:$$\nfn/zero\tnone\no/😀\tselect_to_end
+\nt9/9.down\tunheard_of\ng14/as\tnone\nUp/a\tstroke_p\nt9/2\ttext:\nfn/comma\tnone\nfn/backspace\ttext:a\nx/\\\\\tredo\no/\tcut
+full/b\tnone
+ful\rl/b\tnone\nzyfull/a\tnone\ng14/as\ttext:a\\tb\nfull/\ttext: \no/😀\ttext:A\nstroke/1\tquick_input
+full/b\tnone\nzyfull/a\ttext:A\nstroke/0\ttext:yyyyyyyyyyyyyyyyy\nUp/a\tnone\nx/\\\\.down\tnone\nfull/a\tnone\nfull/h\tnone\nt9/2\tstroke_s\nzy9/question\ttext:a
+\nnum/5.up\ttext:yyyyyyyyyyyyyyyyy\nstroke/0\ttext:A\nnothing\tpaste
+full/b\tnone\nt9/1\tquick_input
+full/b\tnone
+full/b\tnone\nfull/\tnone\nt9/2\tnone
+\nfull/h\tfield_start\nfn/zero\tnone
+
+full/b\tnone\nzyfull/a\tnone\nx/\\\\.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀
+\nfull/h\ttext:yyyyyyyyyyyyyyyy\nzy9/question.up\ttext:yyyyyyyyyyyyyyyy\nt9/2\ttext:$year年\no/😀\tstroke_p\nfull/\trestore\nzyfull/a\tnone\nfull/q\tnone
+full/b\tnone
+full/b\tnone\nnum/5.up\ttrad_simp\nfull/q\trestore\nfull/\tnone\nt9/9\tnone\nnum/5.down\ttext:　\nfull/q.down\ttext:yyyyyyyyyyyyyyyy\no/😀\ttext:\\q\nfull/a.down\ttext:yyyyyyyyyyyyyyyyy
+\no/\tnone
+\r\nnum/5.down\tredo
+\nzyfull/a\ttext:A\nfull/q.down\tnone\nfull/q\tstroke_s\nnothing\ttext:yyyyyyyyyyyyyyyyy\nnum/5\tnone\no/\tnon:e\nt9/9.up\tnone\nfull/h\tselect_to_end
+\nnum/5\tnone\nfull/.down\ttext:b\no/😀\tnone\nfn/space.down\tnone\ns\rtroke/1.down\tundo
+full/b\tnone\nUp/a\tunheard_of
+full/b\tnone\nt9/9\tstroke_s\ng14/as\tcopy\nstroke/1\tedit_menu\nt9/9\tnone\nfn/backspace.down\ttext:$$\no/😀\ttext:b\no/.up\ttext:\\q
+full/b\tnone
+\nluan17/h\ttext:2\nt9/2\ttext:a|b\nfull/q\tstroke_z\nfn/space.up\ttext:yyyyyyyyyyyyyyyy\nx/\\\\.down\ttext:copy\nx/\\\\.up\ttext:\nfn/space.up\tedit_menu
+\no/😀\ttext:copy\nfull/q.down\tnone\nnothing\thide_keyboard\nstroke/0\ttext:\\n\\r x\nfn/zero.down\ttext:yyyyyyyyyyyyyyyy\nUp/a\temoji
+\nfull/\tchoose_input_method\nfn/space\tnone
+full/b\tnone\nstroke/1\tnone\nt9/9\ttext: \nstroke/0\ttext:A
+\nt9/2\ttext:
+
+full/b\tnone\no/😀\tnone\nUp/a.down\tnone\nt9/2\tcut\ng14/as.down\ttext:2\nfull/q\ttext:yyyyyyyyyyyyyyyyy\ng14/as\tfield_end\nt9/2\tnone
+ful/b\tnone
+full/b\tnone\nnothing\ttext:c\\opy
+\r\nfull/a\ttext:$$\r\nfull/q.up\ttext:\r\nt9/2\tstroke_n\r\nx/\\\\.d\town\tstroke_n\r\nt9/1\tnone
+\nt9/1\tnone\nfn/backspace.up\tnone\no/\ttra﻿d_simp
+
+\nt9/2\trestore\no/\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/q\tswitch_input_method\nfull/q.up\tcut\nzyfull/a\tchoose_input_method\nt9/1.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
+full/b\tnone\r\nstroke/0\ttext:\\\r\nfull/h.down\tnone\r\nzy9/question\tredo\r\no/.up\tnone
+\ng14/as\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nnum/5\tunheard_of\nfn/space\tstroke_p
+\nzyfull/a.down\tswipe_select\nx/\\\\\tnone\nfull/a\ttext:yyyyyyyyyyyyyyyy\nfull/a.up\ttext:\\n\\r x\nx/\\\\\trestore\nfn/space.down\tnone\nfull/h\temoji
+\nfull/a\ttext:yyyyyyyyyyyyyyyy\nnothing.up\tnone\nt9/2.down\tnone
+full/b\tnone\nzyfull/a\tnone\nnum/5.up\ttxext:2\nfull/a\tundo\nt9/1\tnone\no/😀\tnone\nt9/1\tvoice
+\nstroke/1\tstroke_h\nfull/a.down\ttext:a\\tb\nfull/q\t\\text:\\n\\r x\nt9/2.down\tnone
+full/b\tnone\r\nnothing\tselect_to_start\r\nt9/9.down\tedit_menu
+full/b\tnone\nfn/zero\ttext:\nluan17/h.down\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nzyfull/a\tedit_menu\no/😀\tnone\nt9/1.down\ttext:copy\nstroke/0\tnone\nt9/1\tnone\nfull/q\tnone
+full/b\tnone\nluan17/h.up\ttext:\nluan17/h\tvoice\nt9/1\ttext:yyyyyyyyyyyyyyyy\nfull/q.down\temoji\nluan17/h\tnone\nfull/a\tswitch_input_method\nt9/9\tnone\nfn/backspace\tnone
+\nx/\\\\.up\tnone\nzyfull/a\tclear\nstroke/0\tselect_all\nt9/1\tnone\nt9/2.down\tunheard_of\nfull/a\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/.up\tredo
+\nfn/space\tstroe_s
+\nfn/comma\tfield_start\nt9/2\tredo\nzy9/question\tunhard_of\nstroke/1\tnone\nfn/comma\tunheard_of\nfull/\tnone
+
+full/b\tnone\nfn/space.up\ttext:b\nfn/backspace\tvoice\nt9/9\tnone\nluan17/h\tcopy\nzy9/question.down\ttext:\\q\nnum/5\ttext:\\q\nfn/space.up\tquick_input\nt9/2\tvoice
+full/b\tnone\nfull/q\tnone
+full/b\tnone\r\nfn/comma\tunheard_of\r\nt9/9\ttext:copy\r\nt9/1.up\ttext: \r\nfull/\tclear\r\nt9/2\ttext:yyyyyyyyyyyyyyyyy\r\nt9/9.up\ttext:a
+\ng14/as.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\no/😀.up\ttext:2
+\nfull/q\tnone\nstroke/0.up\tfield_start\nlu\tan17/h\tnone\nfn/space.down\ttext:$year年\nnum/5\ttext:2
+\nfull/h\tnone\no/😀\tnone\ng14/as.up\tpaste\nx/\\\\\ttext:a|b\nfull/\ttext:a|b\nfull/h\tcopy\nstroke/0\tnone
+full/b\tnone\r\nfull/a.down\ttext:你好\r\nx/\\\\.up\tnone\r\nfull/q\ttext:\\n\\r x\r\nstroke/1\ttext:a\r\nfull/q.up\tselect_to_start\r\nx/\\\\.down\tselect_to_start
+\nt9/1.up\tstroke_p\nt9/9\tedit_menu\nUp/a\tchoose_input_method\nluan17/h\tnone\nt9/9\ttext:\\\nfull/\tnone\nzyfull/a.up\ttext:A
+\nstroke/0\ttext:你好\nfull/a\tcut\nzyfull/a.up\tswipe_select\nfull/h.up\tnone\nfull/a.up\tnone\nfull/h.up\ttext:yyyyyyyyyyyyyyyyy\nstroke/0.up\ttext:2\nnum/5\tstroke_s
+full/b\tnone\nfull/\tnone\nt9/9\tselect_to_start\no/😀\tunheard_of\nfn/zero\tunheard_of\nfull/h\tnone\nfull/a\tnone\nfn/backspace.down\tchoose_keyboard
+
+\nzyfull/a\ttext:$year年\nfn/comma\tstroke_z\nfull/a.down\tnone\nfull/h.up\tvoice\nx/\\\\\trestore\nstroke/0.down\ttrad_simp
+
+
+\nfn/comma\tswitch_input_method\nfull/q\tnone\nfull/a\ttext:x
+\r\ng14/as\tstroke_h\r\nfull/.up\tnone\r\nt9/9.up\tfield_end\r\no/😀.up\ttext:\\q\r\nstroke/1\ttext:b\r\nfn/zero.down\tswitch_input_method\r\nfn/comma\tnone\r\nfn/comma\tnone
+full/b\tnone\nt9/9.up\ttext:$year年\nzyfull/a.down\ttext:a\\tb\nzyfull/a.up\tnone\nfull/\tstroke_h\no/😀\tnone\nfull/\tstroke_s\nx/\\\\\ttext: 
+full/b\tnone\nfn/backspace.down\ttext:\\\nfull//.down\tnone\nnum/5\tunheard_of\no/\tnone
+full/b\tnone\nt9/2.down\tnone\nt9/1\tnone\no/😀.down\ttext:copy\nfull/a.down\ttext:\\q\nfull/h.down\tnone\nfull/a\tunheard_of
+\r\nzy9/question.down\tpaste\r\nfull/q\ttext:a|b\r\nfn/space\tnone\r\nluan17/h.up\tcopy\r\nt9/1\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\r\nt9/2\tredo\r\nfn/space\ttext:x
+full/b\tnone\ng14/as\ttext:\\q\nfull/h\tpaste\nx/\\\\.up\tnone\no/😀\tvoice\nstroke/0\tnone
+\nUp/a\tedit_menu\nx/\\\\\ttext:a\nfull/h.down\ttext:\nfull/\tnone\nfull/a\tselect_to_end
+full/b\tnone\r\nt9/1\tstroke_h\r\nzyfull/a\ttext:yyyyyyyyyyyyyyyy
+full/b|\tnone\nt9/2.up\ttext:\\
+full/b\tnone\nluan17/h\ttext: \nnothing.up\ttext:b\nfull/\tnone\nnothing.up\tnone\nstroke/1.down\tnone\nstroke/1.up\tnone
+full/b\tnone\nzy9/question.down\ttext:\\q\nt9/2.down\tnone
+\r\nfull/h.up\tcopy\r\nfull/h.down\ttext:你好\r\nfull/q\tclear\r\nnum/5\tredo\r\nfn/zero.down\ttext:yyyyyyyyyyyyyyyy\r\nstroke/1\ttext:a\\tb
+full/b\tnone\nluan17/h\tnone\nnothing.down\tnone\nfull/h\temoji\nzyfull/a\tnone\nfull/q\tnone\nluan17/h\tnone\nstroke/1\tswitch_input_method\ng14/as.up\tstroke_p
+
+full/b\tnone\nfull/q\tnone\nfn/backspace\tnone\nfn/comma\tedit_menu\nluan17/h.up\tnone
+full/b\tnone\nfull/q\tnone\nnothing\tnone\nnum/5\ttext:yyyyyyyyyyyyyyyy\nluan17/h.up\tvoice\nx/\\\\\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/a.down\tnone
+full/b\tnone\nt9/1\tundo\nnum/5\tswipe_select\nfull/a\ttext:yyyyyyyyyyyyyyyy\nfull/q\tse　lect_to_start\nluan17/h\tnone\nfull/h\tnone\nstroke/1\tnone\nzyfull/a\tstroke_s
+\nfull/q.up\ttext:b\nfn/backspace\tstroke_s\nUp/a\tcopy\nfull/q.up\tswipe_select
+full/b\tnone\r\nfn/zero.down\ttext:　\r\nfull/a.down\tnone
+full/b\tnone\no/\ttrad_simp\nfn/zero\tvoice\nt9/2.up\tnone\nUp/a\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/a.up\ttext:$$\nt9/2\tnone\nt9/9.down\tstroke_z\nstroke/0\ttext:\\n\\r x
+full/b\tnone\no/\tnone\nfull/a.down\tvoice\nfn/backspace\ttext:$$\nfn/space\tnone\nnothing\ttext:x\nt9/2\thide_keyboard\nt9/1\tstroke_s\nzy9/question.down\tselect_to_start
+\nfn/space.up\tcut\ng14/as.up\trestore\nstoke/0.down\tnone\nfull/a.down\tunheard_of\nfn/comma\ttext:\\\nzyfull/a.down\tselect_all\nt9/9\tstroke_n
+\nfull/a\ttext:$year年\nluan17/h\tquick_input\nt9/9\tstroke_n\nzyfull/a.down\tselect_all\nfull/q\tnone\nfull/q\ttext:$$
+\nt9/9\ttext: \nzy9/question.down\tundo\nUp/a.down\ttext:　\nt9/2\text:copy
+full/b\tnone\nstroke/0\tnone\nx/\\\\\tnone\nt9/1\ttext:$year年
+\nfull/a\tnone\nfull/\tswitch_input_method\nt9/2.down\tnone\nfull/a\tnone\no/😀\tnone\nstroke/1\tnone\nt9/9.down\tselect_to_end\nt9/2.up\ttext:copy
+\nfull/q\tnone\nfull/.up\tnone\nnothing.down\tswipe_select\nfn/zero\tvoice\nstroke/0.down\ttext: 
+\no/.up\ttext:\\q\nfn/backsace\ttext:A\ng14/as\tnone\nnothing\tswipe_select\nfull/a\tcut
+full/b\tnone\nstroke/0\ttext:yyyyyyyyyyyyyyyyy\nfn/backspace\temoji
+full/b\tnone\nnum/5.down\tquick_input\nfull/\tnone\no/\tnone\nt9/1.up\thide_keyboar:d\nnothing\ttext:b\no/\tnone\nfull/q\tselect_to_end
+full/b\tnone\ng14/as\ttext:a\nstroke/1.down\tclipboard\nt9/1\ttext:$year年\nnothing\tstroke_s\nfull/.down\tnone\nfull/.down\tnone
+\nfull/q\ttext:\\\nnum/5\tnone\nzyfull/a.down\tquick_input\nfn/zero.up\tedit_menu\nfull/a\tnone\nstroke/0\tchoose_input_method\nnum/5\tnone
+\nt9/2\tnone\nx/\\\\.up\tnone\nfull/q\tnone
+full/b\tnone\nfull/h\tnone\nstroke/1\tfield_end\nx/\\\\\tnone\nzy9/question.up\tselect_to_start\no/\ttext:a
+full/b\tnone\nzyfull/a.up\thide_keyboard\nfn/backspace\tclear\ng14/as\ttext:a|b\nstroke/0.up\ttext:copy\no/\tnone
+full/b\tnone\no/.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nstroke/1.up\trestore\nfn/space\tunheard_of\no/😀\tnone\nluan17/h\ttext:a|b\nfn/zero\tpaste
+\nfn/zero.down\ttext:a\nnothing\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\ng14/as.up\tswipe_select\nx/\\\\\ttext:\\
+full/b\tnone\nfn/backspace\tstroke_h\nfull/a.down\tclipboard\nfull/q\ttext:$$
+full/b\tnone\r\nfn/space.up\ttext:\r\nt9/2\tnone\r\nfull/a.down\tnone\r\nt9/9.down\tnone\r\nstroke/0.down\tnone\r\nfn/space\ttext:yyyyyyyyyyyyyyyy
+full/b\tnone\nstroke/1\tnone\nx/\\\\.down\tunheard_of
+full/b\tnone\nluan17/h\tnone\ng14/as\tnone
+full/b\tnone\nt9/2\ttext:copy\nfn/comma\ttext:$$\ng14/as\ttext:\\n\\r x\nfn/space\tstroke_s\nt9/1.up\ttext:﻿$$\nt9/2.up\tundo\nzyfull/a\ttext:a\\tb
+full/b\tnone\nluan17/h\ttext:\nnum/5\tnone\nzyfull/a\trestore\nfn/backspace\tnone\nfull/.down\tnone
+\nfull/a.down\tnone\nfull/a\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\ng14/as\ttext:a\nfull/a.down\tnone\nfull/h.up\tnone\nnothing\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nt9/9\ttext:2\nluan17/h.up\tnone
+\nx/\\\\.up\tnone\nstroke/1.up\tnone\nstroke/0\ttext:copy\nstroke/1\tnone\nt9/2\tswitch_input_method
+
+\no/😀\ttext:\nluan17/h\ttext:a\\tb\nfull/h\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/q\tnone\nfull/h.up\tundo
+
+full/b\tnone\r\nUp/a\ttext:yyyyyyyyyyyyyyyyy\r\nluan17/h\ttext:b\r\nstroke/0\tunheard_of\r\nnothing.up\ttext:yyyyyyyyyyyyyyyy
+full/b\tnone\nfn/space.up\ttext:a\\tb\nt9/1\tfield_end\nt9/9\tswipe_select\nnum/5\tnone\nnothing\ttext:A\nzyfull/a.down\ttext:$$\nstroke/1\ttext:$$
+full/b\tnone\nfn/zero\tnone\nt9/2\tcut\nstroke/0\tstroke_s\nnothing\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\no/😀\ttext:\\\nfull/h\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/q.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀
+
+\no/\tstroke_n\nfull/h\tredo\nnothing.up\ttext:a\\tb\nt9/2.down\ttext:\\n\\r x\nfull/h\tnone
+\nfull/q\tnone\nfn/comma\tclear
+\r\nt9/2\ttext:a|b\r\nfn/comma\tfield_start\r\nfull/q\tredo\r\ng14/as.up\tnone
+\nx/\\\\.up\tnone\nt9/9.up\tunheard_of\nt9/9\tfield_end\nluan17/h\ttext:2\nt9/1\tselect_all
+\nx/\\\\.up\tnone
+\nzyfull/a.down\tnone\nUp/a\tswipe_select\nnum/5.down\ttext:x\nnothing\ttext:2\nzyfull/a.down\tchoose_input_method\nfn/backspace\tnone\nUp/a\ttext:a|b
+
+full/b\tnone\nfn/zero\ttext:A\no/😀\ttext:\\n\\r x\nfull/q.down\tcut\nfn/space\ttext:$$\nfull/q\ttext:b\nt9/2.up\tunheard_of\nfn/backspace.down\tnone\ng14/as.up\tunheard_of
+
+\r\nstroke/0.down\tnone\r\nt9/2\tswitch_input_method\r\nnothing.up\tclear\r\nt9/2.down\tnone\r\nfull/.up\tstroke_h\r\nnothing.down\ttrad_simp\r\nzyfull/a.down\tchoose_input_method\r\nfull/h.down\tnone
+full/b\tnone\no/😀.up\tnone\nt9/9\ttext:\nfull/\temoji\nfn/comma.down\tcut\nx/\\\\\ttext:你好\nfull/q\tnone\no/\ttext:\\q
+full/b\tnone\r\nfull/q.down\ttext:\r\nluan17/h.down\ttext:\\\r\nnothing\tquick_input\r\nt9/9.up\ttext:\\q\r\nzy9/question.up\tswitch_input_method\r\nt9/2\tnone
+\nluan17/h\tfield_start\nx/\\\\\tclear\nt9/9\ttext:a\\tb\nfull/a\tnone\nt9/9.down\ttrad_simp\nfn/space\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/h\ttext:a|b
+full/b\tnone\nzyfull/a\tnone\nnothing.up\tnone\nfull/q.up\tnone\ng14/as\tchoose_input_method\nnothing\ttext:b
+full/b\tnone\nfn/zero.up\ttext:a|b
+\nnum/5\tnone\nfn/space\tnone\nstroke/0.up\tnone\nstroke/1\tnone\ng14/as\ttext: \nstroke/1\tnone\nfull/q.up\tpaste\nzy9/question\tstroke_s
+\nnothing\ttext:a
+full/b\tnone\nfn/comma.up\ttext:a\nt9/2.down\ttext:你好
+full/b\tnone\nfull/h.up\ttext:a\nx/\\\\.down\tnone
+\nfull/a\ttext:　
+full/b\tnone\nt9/1\tnone\nzyfull/\na\ttext:$year年
+\nfn/space\ttext:你好\nnum/5.up\tredo\nnothing\tt\\ext:\\q\nx/\\\\\tnone\nzyfull/a.down\tnone
+full/b\tnone\no/.down\tnone
+full/b\tnone\nstroke/1\tfield_end\nfull/h\tnone
+full/b\tnone\r\nfull/a\ttext:2\r\no/😀.up\tnone\r\nfn/backspace\ttrad_simp\r\nfull/h.down\tclipboard\r\nfull/.up\ttext:copy\r\nfull/h\ttext:yyyyyyyyyyyyyyyyy
+full/b\tnone\nfn/comma\tnone\no/😀\tc@opy\nzy9/question\ttext:你好
+full/b\tnone\r\nt9/2\ttext:$$\r\nnum/5\tselect_all\r\nfn/comma.up\tfield_start\r\ng14/as.down\tselect_to_end\r\nzy9/question\tnone\r\nzy9/question\tnone\r\nfn/zero\tnone\r\nfull/q\ttext:copy
+\nfn/comma\ttext:a|b\nfn/comma\tnone\nfn/space\ttext:\\n\\r x\nfn/comma\tstroke_z\nt9/2\tchoose_keyboard
+\nUp/a\tchoose_input_method
+\nfull/a\tundo
+full/b\tnone/\nstroke/1\tselect_to_end\nzyfull/a.up\tnone\nt9/1\tnone\nUp/a\tnone\nt9/2\tedit_menu\nfull/q\tstroke_p\nt9/9\ttext:
+full/b\tnone\nfull/q.down\tcut\nstroke/0\tstroke_p\ng14/as\tnone\nt9/2.up\ttext:copy\nt9/9\tnone\ng14/as.down\ttext:copy
+\nt9/2\tstroke_p\nnothing.up\tstroke_p\nfull/h\tnone
+full/b\tnone\ng14/as.up\tnone\nUp/a\tswitch_ input_method\nluan17/h\tnone
+full/b\tnone\nt9/2\tnone\nfull/a\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@xx😀\nt9/9\tcopy\nUp/a\tpaste\no/😀.down\ttext:你好
+\nzy9/question.up\thide_keyboard\nstroke/0.up\tswipe_select\nfn/space\ttxt:yyyyyyyyyyyyyyyy\no/😀\tnone\nnothing\ttext:$$\nnothing\tunheard_of
+full/b\tnone\no/.up\ttext:a\\tb\nzyfull/a\tstroke_p\nt9/2\ttext:\\n\\r x\nnothing\tnone\nfull/a\tnone\no/😀\ttext:a\nfull/\tnone
+\nt9/9.down\tswipe_select\nzyfull/a\ttext:yyyyyyyyyyyyyyyy\nfull/h.down\ttext:$$\nstroke/1\tnone\nt9/1.down\tunheard_of
+full/b\tnone\nx/\\\\\ttext:\nluan17/h.down\ttext:yyyyyyyyyyyyyyyy\nt9/2\tnone\nx/\\\\\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/q\tclipboard\nx/\\\\\tnone\nnothing.up\tredo\nluan17/h\tnone
+\nfull/a.down\tselect_to_start\nfull/a.down\tnone\nfull/a\tnone\nx/\\\\\tclipboard\nfull/a\ttext:x\nt9/2\tselect_all\nfn/comma.up\ttext:copy
+\nnum/5\ttext:　\nt9/1.up\tunheard_of\nfn/zero.up\tnone\nfull/q\ttext:copy\nt9/9.down\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfn\t/space.down\tswipe_select\nnum/5\tnone\nt9/2.down\tclear
+\nnothing\tnone\nfull/h\ttext:a\nfull/h\tvoice\nfull/a\tnone\nfn/backspace.down\thide_keyboard\nt9/2\tunheard_of\nfull/\ttrad_simp\nfull/a\tnone
+full/b\tnone\nzyfull/a.down\ttext:x\nfull/h.down\ttrad_simp\nfull/a\tnone\nfn/space.down\tcopy\nfn/comma\ttext:A\nx/\\\\.down\ttext:\\q\nfn/zero\ttext:a\\tb
+
+full/b\tnone\nfull/a.up\tnone\no/\tnone\nfull/q\tnone\nfull/.down\ttext:b\nfn/zero\ttext:
+\r\no/\t:none
+full/b\tnone\nfull/a\tnone\nUp/a\ttext:\nluan17/h\ttext:a|b\nx/\\\\\ttext:$year年\nfull/a.down\tclear\nfn/zero.up\tnone
+\nfn/space\tnone\nUp/a\tedit_menu\nstroke/1.down\t﻿none
+\nstroke/0\tclear\nluan17/h.up\tpaste\nluan17/h.down\tselect_to_start\nfull/a\ttext:\\\nUp/a.up\ttext:yyyyyyyyyyyyyyyy\nt9/1.down\ttext:2
+\nstroke/1\tclipboard\nt9/2\tnone\nUp/a\tnone\ng14/as\tfield_end\nt9/2.down\tstroke_p\nfn/zero.up\tnone\nzyfull/a.down\ttext:yyyyyyyyyyyyyyyy
+\r\nluan17/h.down\tnone\r\nt9/2.down\tnone\r\no/😀\tnone
+full/b\tnone\nx/\\\\\tredo\nfull/a\tnone\nfull/.down\ttext:\ng14/as.up\tnone\nfll/\tnone\no/😀\tnone
+\nfull/\tnone
+\no/.up\tnone\nfn/comma.up\tnone\nfull/a\ttext:yyyyyyyyyyyyyyyyy\nful/q\ttext:yyyyyyyyyyyyyyyyy\nfull/q.down\ttext:a\\tb\nfull/a.up\tnone\nt9/9.down\ttext:　\nfull/h\ttext: 
+full/b\tnone
+\nstroke/1\tnone
+\nfn/space\ttext:\nluan17/h.down\tunheard_of\nfull/h\trestore\nt9/2.down\ttext:\\\no/😀.down\ttext:2
+full/b\tnone\nfull/a\tcopy\nzyfull/a.down\tstroke_s\nluan17/h.down\tnone\nfn/space\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nx/\\\\\tstroke_p\nfull/h\tnone\nUp/a\tnone
+\nfn/comma.up\tundo
+\nfull/\ttext:2\nfn/space\ttext: \nfn/zero.up\tnone\nt9/2text:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfn/backspace\tstroke_p\nzy9/question\tnone\nstroke/1\tstroke_s
+\no/😀.do wn\ttrad_simp\nt9/2\tnone\nluan17/h\tnone\nfull/a.up\tcut\nt9/9\tchoose_keyboard\ng14/as.down\tpaste
+\nt9/2.up\ttext:　\nUp/a\ttext:yyyyyyyyyyyyyyyy\nfn/space\tnone
+full/b\tnone\nfn/space.up\tnone\nfull/q\tnone\nfull/a\tnone\nfull/h\tchoose_keyboard\nx/\\\\.down\ttext:yyyyyyyyyyyyyyyyy
+　full/b\tnone
+full/b\tnone\nluan17/h\temoji\nstroke/1\ttext:b\nstroke/1\ttext:b
+
+full/b\tnone
+full/b\tnone\nfn/zero\tunheard_of\nt9/2.down\tstroke_p\nstroke/0\tnone\nfull/a\tpaste\nt9/9\tnone\nzyfull/a\tnone
+full/b\tnone\nfn/bacspace\tedit_menu\nfn/space\ttext:你好
+\nfull/.up\ttext:\\\ng14/as\tclear\nstroke/1.up\tredo\nfull/q.down\tselect_to_start\nfn/zero\tnone\nt9/1.down\ttext:你好
+\nfull/a.up\tpaste\no/😀\tnone
+full/b\tnone\nluan17/h\ttext:2\nfull/\tswipe_select\nzy9/question\ttext:\nnothing\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nUp/a\tnone\nfn/zero\ttext:　\nfull/a\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
+full/b\tnone\nzyfull/a\tnone\nt9/1\ttext:a\no/.up\trestore\nfn/zero\tnone\nfull/\ttrad_simp\nx/\\\\\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:
+full/b\tnone
+\nfn/backspac|e\ttext:x\nzyfull/a\tstroke_p\nt9/2\tquick_input\nt9/2.down\ttext:a|b
+full/b\tnone\ng14/as.up\tnone\nfull/h\ttext:$year年\nfull/h.down\ttext:\\\nluan17/h\ttext:yyyyyyyyyyyyyyyyy\no/😀.up\ttext:yyyyyyyyyyyyyyyyy\nstroke/0\tclear\nt9/2\tclipboard\nluan17/h.up\tunheard_of
+\nfull/h\tstroke_z
+full/b\tnone\nfull/\ttext:2\ng14/as\tstroke_h\nx/\\\\\ttext:a\nfull/a.down\tstroke_p\nfull/h\tnone\nfn/comma\ttext:a
+\nfull/q.up\temoji\nnothing\tstroke_h\nfn/space.down\tcopy\nt9/9\tnone
+full/b\tnone\nfn/ze\nro\ttext:\nt9/2\ttext: \nx/\\\\.down\ttext:\\\nnum/5\tnone\nzyfull/a\ttext:x\nfn/comma\tnone
+full/b\tnone
+\nUp/a\tn\\one
+\ng14/as.up\ttext:\\q\nfn/zero\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/h\tunheard_of\nfn/zero\tcut
+\nstroke/1\ttext:a|b\nx/\\\\\tnone
+full/b\tnone
+\no/😀\ttext:x\nnothing.up\tchoose_input_method\nnum/5\tnone\no/.down\ttext:a
+\nt9/2\ttext:a\\tb\nfn/zero.up\tcut\nstroke/1\tnone\nfull/q.down\tnone\nUp/a\ttext: \nfn/backspace.down\tstroke_n\nt9/1\ttrad_simp\nfn/backspace\ttext:a
+full/b\tnone\ng14/as.down\tundo\no/\tvoice\nfn/comma\ttext:a\\tb\nluan17/h\tchoose_input_method\nfull/q.down\tredo\nnothing.up\ttext:a\nluan17/h\tchoose_input_method\nfull/h\tnone
+full/b\tnone
+full/b\tnone\nt9/9\ttext:2\nfull/a\tchoose_input_method\nfull/.down\tunheard_of\nluan17/h.up\tnone\nfn/comma\ttext:a|b\nzyfull/a\tnone\nfn/comma\ttext:
+\nfull/q\tselect_all
+full/b\tnone\nt9/1.up\tstroke_h
+full/b\tnone\no/\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nnum/5.down\tnone\nx/\\\\\ttext:\nfull/a\tnone
+full/b\tnone\nfull/h\tnone\ng14/as.down\tnone\nstroke/0\tredo\nfull/a.up\tnone\nfull/h\tfield/_end\nnothing\tnone
+full/b\tnone\nfull/q\tnone\nstroke/0.down\ttext:A\ng14/as\tunheard_of
+\r\nx/\\.up\ttext:你好\r\ng14/as\tnone
+\nfull/q.down\tnone\nfull/q.up\tnone\no/😀\tnone
+\r\nluan17/h\tpaste
+full/b\tnone\nzyfull/a.up\tnone\nfull/q\tnone\nfn/zero\ttext:你好
+full/b\tnone\nfull/.down\ttext|:yyyyyyyyyyyyyyyy\nnothing\tnone\nfn/backspace\ttext:\\q\nx/\\\\\ttext:yyyyyyyyyyyyyyyyy
+\nx/\\\\\ttext:yyyyyyyyyyyyyyyy\nfn/backspace\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfn/backspace\ttext:b\nUp/a\tstroke_s\nUp/a.down\ttext:2\nnothing\ttext:
+\nzy9/question\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/q\ttext:\\\nnum/5\tvoice\nluan17/h.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:
+\nfn/backspace.up\tnone\nfn/zero\ttext:a\nstroke/1\tselect_all\nfn/space.down\ttext:a\nfull/a\ttext: \nzyfull/a\ttext:\\q\nt9/2.down\tnone\nUp/a\ttext:
+\nt9/9\temoji\nfn/backspace\tunheard_of\nfull/q\tcopy\nfn/zero\tunheard_of\nt9/9\tnone\nnum/5\ttext:a|b\nfull/h\tclear　\nluan17/h\ttext:\\q
+full/b\tnone\nUp/a.down\tselect_to_start\nx/\\\\\tfield_end\nx/\\\\.up\tstroke_n\nfn/backspace\tnone\nfull/a\tselect_to_end\nt9/2\tswipe_select\nfn/backspace.up\tedit_menu
+full/b\tnone\nfull/a\tchoose_input_method\nfull/q.up\tswipe_select\nnothing\tchoose_input_metho:d\nx/\\\\.up\ttext:yyyyyyyyyyyyyyyyy\nfn/space.up\ttext:\nfn/backspace.up\tnone
+full/b\tnone\nfull/a\ttext:a\\tb\no/😀\ttext:yyyyyyyyyyyyyyyy\nt9/2\ttext:a\nnum/5\ttext:copy\nfn/comma.down\tnone\nfull/q\tnone\nfn/zero\tnone\nfull/a\tnone
+\r\nfn/comma\tstroke_s\r\nfull/\tnone\r\nfn/zero\ttext:\\\r\no/😀\tnone\r\nfull/h\tnone\r\no/😀\tnone
+full/b\tnone\nfn/comma\tstroke_n
+\r\nt9/2\tstroke_h\r\nzyfull/a.up\ttext:a\\tb\r\nfull/q.down\ttext:\\\r\nnum/5.down\tnone\r\nfn/backspace\ttext:\r\nfull/a\tswipe_select\r\nt9/1\tnone\r\nnothing\tselect_to_start
+\nfull/a.down\ttext:\\q\nfn/zero\tedit_menu\nfull/\tstroke_h\nful　l/q.down\tnone\nfull/a\ttext:$year年
+full/b\tnone\nluan17/h\tselect_all\ng14/as\ttext:你好\nluan17/h.up\ttext:x\nfull/q\tselect_all\nfn/space\ttext:\\q\nfull/q.up\tnone
+\nfn/zero\tunheard_of\nfull/a.up\tswipe_select\nnothing.down\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nx/\\\\\tnone\nfn/zero\tredo\nstroke/0\ttext:
+\r\nt9/1\tselect_all\r\nfn/comma.up\tedit_menu\r\nt9/2.down\tnone\r\nUp/a\ttext:a\r\no/😀\tnone
+\r\nfull/q\tnone\r\nt9/9\tnone\r\ng14/as.up\ttext:\\\r\nt9/9\tnone\r\nzy9/qu@estion\tunheard_of\r\no/😀.up\ttext:\r\nx/\\\\\ttext:copy
+full/b\tnone\r\nUp/a.down\tnone\r\nfull/a\tnone\r\nUp/a\tnone\r\nstroke/1\tnone\r\nnum/5.up\ttext:yyyyyyyyyyyyyyyy\r\r\nx/\\\\.up\ttext:　
+
+full/b\tnone\nnothing\ttext:x\nfn/space.down\tundo\nfn/zero.down\tnone\nfull/q\ttext:$$\nluan17/h\tnone
+full/b\tnone\nt9/2.down\ttrad_simp\nt9/9\tnone\nfull/q.down\tclipboard\nt9/1.down\tnone\nzyfull/a.up\ttext:a|b\nfull/a.down\tquick_input
+\no/.down\tredo\nx/\\\\\ttext:yyyyyyyyyyyyyyyy\nstroke/0\tnone\nzy9/question\tunheard_of\nt9/2.down\tnone\nstroke/1\tnone\nfull/a.down\tnone
+\no/😀\trestore\ng14/as.down\tnone\nfn/zero.down\ttext:a\nstroke/1.up\tnone\nfull/h\ttext:a\nfull/a\ttext:a\nfull/q.up\ttext:$year年
+
+full/b\tnone\r\nnothing\tcut\r\nnthing\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\r\nfull/\tquick_input
+\nfn/backspace\ttext:\\\nfull/\tstroke_n\nstroke/0.down\tnone
+full/b\tnone\nt9/1\tswipe_select\nnothing.down\ttext:a\nluan17/h\tfield_end\nstroke/0\tclear\no/\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:
+\nfull/a\tunheard_of\nfull/\tnone
+\nluan17/h\tnone\nnothing\tnone\nt9/1\tnone
+\ng14/as.up\ttext:\nUp/a\tfield_start\nt9/9.up\tnone\nt9/2.up\ttext:你好\nluan17/h.up\ttext:a|b\nfn/space\tpaste
+full/b\tnone\nx/\\\\.up\tnone
+full/b\tnone\nx/\\\\\tnone\nx/\\\\\ttext:$$\nluan17/h\tchoose_keyboard\nnum/5.up\ttext:x\nt9/2\ttext:2\nfn/backspace\tnone\nfn/backspace\ttext:\\\nluan17/hup\tselect_to_end
+full/b\tnone\nfull/q.down\ttext:\\\nfn/comma\tnone\nUp/a\tcut\nfn/space\ttext:x\nstroke/0\tclipboard\ng14/as.up\tswipe_select\nfull/a\tnone\nnthing.down\tnone
+\nUp/a\tnone\nzyfull/a\tnone\nnum/5\ttext:\nUp/a\ttext:\\\nt9/2\tselect_all\no/\ttext:$$\nfull/q\ttext:$year年
+full/b\tnone\nstroke/1\ttext:$$
+\nluan17/h\tfield_start\nx/\\\\\ttext:a\\tb\nfn/comma\tquick_input\ng14/as.down\ttext:$year年\nfull/h.up\tpaste\nt9/9.down\ttext:$year年
+full/b\tnone\nt9/2.up\ttext:a\\tb
+full/b\tnone\nfull/q.up\ttext:\\q\nzyfull/a\ttext: \nluan17/h\tredo\nnothing\tswipe_select\nfull/q.down\ttext:A\nfull/a\tnone
+\nzyfull/a\tnone\nt9/2.up\ttext:a\\tb\nfn/backspace.up\tfield_end\nt9/1.up\ttext:A
+\nstroke/1.up\tunheard_of\nx/\\\\.down\tstroke_p\nfull/q\ttext:yyyyyyyyyyyyyyyyy\nfull/h.down\tswitch_input_method\nfull/h.up\ttext:
+\nstroke/0.down\tvoice
+
+full/b\tnone\nluan17/h\tnone\nfull/a\tnone\nfull/q\tnone\nnothing\tfield_start\nUp/a.down\ttext:\\q
+full/b\tnone\no/.down\tunheard_of\nfn/comma.down\ttext:　\nfull/q.up\tnone\nfull/a\tnone\nUp/a.up\ttext:A\nt9/1\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:
+\nfn/co\rmma\tselect_to_end\nx/\\\\.up\tclear\nfull/a\ttext: \nfull/a\tnone\nfull/a.up\tnone
+full/:b\tnone\nfn/backspace\tnone\nx/\\\\.down\tvoice\no/😀.up\tnone\nfull/h\tredo\nnum/5\tnone\nt9/2.up\ttext:yyyyyyyyyyyyyyyy\nt9/9\tnone
+\ng14/as.up\ttext:a|b\nzy9/question\ttext:yyyyyyyyyyyyyyyyy\nnum/5\tundo
+\nfn/zero\tnone\no/\tcut
+\nx/\\\\\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nzyfulla\ttext:\\n\\r x\nfn/backspace.down\tstroke_z\nx/\\\\\tnone\nfull/q\tswipe_select\nUp/a\tfield_end
+\nfull/q\tclipboard\nluan17/h\tedit_menu\nfn/backspace\ttext:a|b\nfn/zero\ttext:yyyyyyyyyyyyyyyy
+\nt9/1\tunheard_of\nnothing\tstroke_p\nfull/h.down\tchoose_input_method\nt9/2\ttext:\nzyfull/a.up\ttext:$$\nnum/5.up\tnone\nfull/h\tnone\no/\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
+full/b\tnone\nfn/space\ttext:yyyyyyyyyyyyyyyy\nt9/1\tunheard_of\nfn/backspace\tstroke_z\nfull/a.up\tnone\nfull/q\tnone\nfull/\tstroke_z\nfull/.down\tnone\nx/\\\\.up\tnone
+full/b\tnone\nfn/space.up\ttext:$year年
+full/b\tnone\nt9/1\tnone\ng14/as\tvoice\nfull/.up\tnone\nfull/q\tchoose_input_method\ng14/as\ttext:b\nzy9/question\ttext:a|b\ng14/as\ttext:$$\nfull/a.down\tnone
+\nfn/comma\ttext:　\nstroke/1\tvoie
+\no/\ttext:a\\tb\nnothing\tselect_to_start\nfull/a\ttext:x\nt9/2\tselect_to_end\nt9/9.down\tnone\nt9/9\tstroke_h
+\nt9/2\tchoose_input_method\nstroke/1.down\tnone\nx/\\\\.down\tstroke_p\no/.up\tswitch_input_method
+\n g14/as\ttext:a\nfn/comma\tcopy\nzyfull/a.down\tnone\nluan17/h\tstroke_s\nfull/a\tstroke_h\nt9/1\tnone\nfull/a.up\tunheard_of\nUp/a.down\ttext:
+full/b\tnone\nfull/a.down\ttext:a
+full/b\tnone\r\nnum/5\ttext:\r\nt9/9\ttext:\r\nnum/5\tvoice\r\nfull/h\tnone\r\nluan17/h.down\tnone\r\nfull/a\tnone\r\nt9/1\ttext:yyyyyyyyyyyyyyyy\r\nfull/q.up\tundo
+\nfn/zero\thide_keyboard\nfull/h.up\tredo\nzy9/question.up\tselect_to_start\no/.down\tnone\nnothing\tnone\no/\ttext:yyyyyyyyyyyyyyyy
+full/b\tnone\nfn/zero\tnone\nzyfull/a\ttext:x\nstroke/1\tnone\ng14/as\tclipboard\nt9/1\tredo\nfull/\tstroke_h\no/.down\trestore\nfn/zero\tclipboard
+full/b\tnone\nfull/a.up\ttext:2\nfn/space\ttext:\nfn/backspace\tnone\no/😀.down\tnone\no/😀.up\tnone\nfull/a\ttext:A
+\r\nt9/9\ttext:a|b\r\nstroke/1.down\ttext:cop\r\nzy9/question\ttext:a\r\nt9/2\tstroke_s\r\nfull/q\tnone\r\nt9/1.up\tswitch_input_method
+full/b\tnone\\\nnothing.down\tnone
+full/b\tnone\nstroke/0.up\temoji\nfull/h.down\ttext:\nfull/\tselect_all\nfull/q\tnone\nt9/2.up\ttext: \nzy9/question.down\tstroke_p\nfull/a.up\ttext:a|b
+full/b\tnone
+full/b\tnone\nzy9/question\tpaste\nnothing\tredo
+\nfull/q.up\ttext:x\nzyfull/a\tunheard_of
+full/b\tnone\nnum/5\tnone\nstroke/1\tnone\nfn/zero\tnone\nt9/2.down\ttext:a\\tb\nfull/a\tnone
+\r\nfull/a\tselect_to_start
+\nstroke/0.down\ttext:yyyyyyyyyyyyyyyy\nstroke/1\tselect_to_start\nUp/a\tunheard_of\nt9\r/2.down\tnone\no/😀\tredo\nfn/comma\tswitch_input_method
+\nzy9/question.up\tredo\nfn/comma\tnone
+\nfull/a\tnone\nfull/q\ttext:$$\nluan17/h.up\ttext:你好\nfn/zero\tnone\nfull/q\tquick_input\nfull/h.up\tnone\nt9/1\tchoose_input_method\nt9/2\ttext:x
+full/b\tnone\nfull/a\ttext:A\nt9/2\ttext:$$\nzy9/question\tnone\nt9/2\tnone\nt9/2\ttext:\\q\nt9/2.up\tnone
+
+full/b\tnone\nzyfull/a\ttext:\\q
+full/b\tnone
+full/b\tnone\nnothing\tselect_to_start
+\nfull/q\tunheard_of\nfull/.up\tnone\nfull/q\tnone
+full/b\tnone\r\nfn/space.down\ttext:A
+full/b\tnone\nfull/q\tnone\nnum/5\tclear\nfull/q\ttext:\nUp/a\ttext:$year年\nfull/h\tnone\nfull/a\ttext:\nzyfull/a\tnone\nnothing\tfield_start
+ull/b\tnone
+full/b\tnone\r\nstroke/0\tte|xt:A\r\nzyfull/a\tnone\r\nt9/9.down\tunheard_of\r\nstroke/0\tselect_all\r\nstroke/0.down\temoji\r\nluan17/h\ttext:　\r\nfull/q\ttrad_simp
+\nx/\\\\\tstroke_n\nluan17/h\tclipboard\no/😀\tunheard_of\nstroke/1.up\tnone
+full/b\tnone\nfn/zero.down\ttext:yyyyyyyyyyyyyyyyy\nt9/9\tnone\nfn/comma\ttext:　yyyyyyyyyyyyyyyy
+\nfn/backspace\trestore\nt9/1\ttext:$$\nfull/\tnone\nUp/a.down\tnone\nfull/q.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nUp/a.down\ttext:yyyyyyyyyyyyyyyy\nzy9/question\ttext:a\nfn/comma.down\ttext:yyyyyyyyyyyyyyyyy
+full/b\tnone\r\nUp/a.down\tnone\r\nx/\\\\.up\tquick_input
+full/b\tnone\nfn/backspace\ttrad_simp\nt9/2\ttext:a\nnum/5\tvoice\nstroke/1.down\ttrad_simp\nfull/a.up\ttext:
+full/b\tnone\r\nfull/h\ttext:2\r\nfull/q\tnone\r\no/\tnone
+\nfull/q\tnone\no/😀\tswixpe_select\nzyfull/a.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/q\ttext:$year年\no/😀.down\tstroke_s\nnothing\ttext:yyyyyyyyyyyyyyyy
+\ng14/as.down\tquick_input\nluan17/h\tnone\nfn/zero.down\tnone\nUp/a\tchoose_keyboard\nfull/\tnone\nstroke/1\tnone\nfn/space.down\tnone\no/😀\tnone
+
+\nt9/2\ttext:\nnothing\tchoose_keyboard\nfull/q\tnone\nfn/space\tquick_input\nfull/q\tselect_to_end
+full/b\tno/ne\nt9/1.down\tnone\nfn/comma\tcopy\nfn/comma\ttext:copy\nfn/space.down\tnone
+
+\nfull/a\tnone\nt9/9\tstroke_p\nt9/2.down\tnone
+
+full/b\tnone
+full/b\tnone\nt9/2\ttext:x\nnum/5\ttext:\\n\\r x
+full/b\tnone\no/\ttext:yyyyyyyyyyyyyyyy\no/\tnone\nzy9/question\ttext: \nnothing\ttext:yyyyyyyyyyyyyyyy
+\nfn/backspace.up\trestore\nfull/q.up\thide_keyboard\nluan17/h\ttext:a\nx/\\\\.down\tcut
+full/b\tnone\nzy9/question\ttext:a\nfn/comma\tnone\nt9/1.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/2\ttext:a|b\nt9/2\tedit_menu\nzyfull/a\tnone
+\nUp/a\tnone\nzyfull/a.down\tnone\nstroke/0\ttext:copy\nx/\\\\.up\ttext: \nt9/9.down\trestore\nstroke/1.down\tselect_to_end
+full/b\tnone\no/😀\ttext:2\nfull/h\tclear\nt9/1\tswipe_select
+full/b\tnone\r\nzy9/question.up\tstroke_z\r\nzy9/question\ttext:yyyyyyyyyyyyyyyyy\r\nluan17/h.down\tcut\r\no/\tclear\r\nfull/a.down\tnone
+full/b\tnone\nluan17/h\tnone\nfull/a\ttex:t:A
+full/b\tnone\r\nfull/q\tnone\r\nt9/2\tstroke_h\r\no/\ttext:\\n\\r x
+full/b\tnon\no/😀\temoji\nt9/2\ttext:\\\nt9/9\trestore\nfn/backspace\ttext:\nzyfull/a\tnone\nfn/backspace\tunheard_of\nt9/2\tnone
+full/b\tnone\no/.up\tnone\nnum/5\ttext:\nt9/1\ttext:$$\nfull/\ttext:yyyyyyyyyyyyyyyy\nzy9/question\ttext:2\nfull/h\tunheard_of
+\nfn/zero\ttext:\nfull/a.down\tfield_start\nfn/commatext:$year年\nt9/1\ttext:a|b\nzy9/question\tnone
+full/b\tnone\nfn/comma\ttext:A
+\nzyfull/a.down\ttext:x\nnothing.up\ttext:$year年\nstroke/1\tswitch_input_method
+full/b\tnone\nstroke/0\tnone\nfull/q\ttext:\\\nstroke/0\tnone\nfull/\tvoice
+\nx/\\\\\ttext:a\\tb\nfull/a.up\tnone
+\ng14/as\ttext:yyyyyyyyyyyyyyyyy\nstroke/1\tswipe_select\nfn/zero\ttext:A\nUp/a.up\tnone\nx/\\\\.up\ttext:\no/\tselect_to_end
+\nfull/q\tselect_to_end\nnum/5\tnone\nzyfull/a\tfield_start\nstroke/0\ttext: \nfull/q\tstroke_p\nUp/a.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
+full/b\tnone\nfn/comma\ttext:a|b
+full/\nb\tnone
+full/b\tnone\nfn/backspae.down\ttext:a\nzy9/question\tclipboard
+\nluan17/h.down\tunheard_of
+\nt9/1.down\tundo\n@t9/9\tredo
+full/b\tnone\nzyfull/a\ttext:x\nnum/5\temoji\no/😀\ttext:yyyyyyyyyyyyyyyy\no/😀\trestore\nt9/2.down\tnone
+\no/😀\tcopy\nfn/comma\ttext:你好\ng14/as\tclipboard\nfull/a\tnone\no/😀\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nUp/a.up\ttext:A
+\nluan17/h\tnone\nzy9/question\tnone\nnum/5\tnone\nfull/a.down\tfield_start\nf\tn/space\tnone\nt9/1\ttext:yyyyyyyyyyyyyyyy
+full/b\tnone\nfull/h\tnone\nstroke/1\tunheard_of\nt9/2\ttext:　\nstroke/1\tnone\no/\tnone\no/\ttext:a\\tb
+full/b\tnone\r\nUp/a\tnone\r\nfull/a\ttext:x\r\nfn/zero\ttext:A\r\no/\ttext:yyyyyyyyyyyyyyyy\r\nfn/comma\tnone\r\nt9/2\tnone\r\nzyfull/a.down\tnone\r\nluan17/h.down\tnone
+:full/b\tnone
+full/b\tnone\nluan17/h\ttext:a\\tb\nx/\\\\\ttext:a\\tb\nfull/q.up\tnone\nfn/space\tnone
+\nzy9/question\tnone\nstroke/0.up\trestore
+\nnum/5.down\tnone\nfull/h\ttext:$$\nfull/q\ttext:copy\nfull/h\tnone
+\nfull/h\tnone\nzyfull/a\tnone\nfull/.up\ttext:b\nzyfull/a.down\tclipboard\nt9/9\tnone
+full/b\tnone\nfull/\tnone\nfull/a\temoji\nt9/2\tfield_end\nfull/q\tselect_to_end\nfull/q.up\tstroke_h\nt9/2\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:
+x\nluan17/h\tnone\nnum/5.up\ttext:$$\no/😀.down\tnone\nfn/backspace\ttext:x\nfn/backspace\tfield_start\nfull/q\tnone\no/\ttrad_simp
+\ng14/as\tunheard_of\nnothing\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nUp/a\ttext:a\\tb\no/😀.down\tnone
+\nUp/a\ttext:yyyyyyyyyyyyyyyy\nstroke/0.down\ttext:$$\nluan17/h\tnone\no/\tnone
+\nstroke/1\ttext:A\nUp/a\tnone\nt9/2\tcli﻿pboard\nt9/1.up\tstroke_z
+\nnothing.down\trestore\nt9/9\ttext:copy\nstroke/0\tedit_menu\nt9/2\tnone
+full/b\tnone\no/😀.down\tswipe_select\nfull/\tnone\nzy9/question\ttext:\nfn/backspace\tnone
+full/b\tnon
+\nx/\\\\\tundo\nfull/a\ttext:\\
+
+full/b\tnone\nfn/zero.up\tselect_all\nfull/q\tnone\no/\tnone\nfull/h\tnone
+full/bnone
+fullb\tnone
+full/b\tnone\nzyfull/a\tpaste\nfn/space\tvoice\nfull/h\tnone

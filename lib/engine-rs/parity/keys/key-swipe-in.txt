@@ -1,0 +1,700 @@
+@1\tfirst-down\nfn/space.down\tswipe_select	comma	3	0	true	true	false	true	false
+@1\tfirst-up\nfn/backspace.down\tswipe_select\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t:\nfn/space.up\tstroke_z		0	1	false	false	true	true	true
+@1\tfirst-down\nfn/backspace.down\tnone\nfn/comma.down\tstroke_z\nfn/comma.down.look\ttext\nfn/comma.down.label\t😀	full/a	3	1	true	false	false	false	false
+@1\tfirst-down\nfull/a.down\tvtext:\\\\\nfull/a.up\tnone	full/a	3	2	false	false	false	false	false
+@1\tfirst-down\nfn/backspace.up\tnone\nfn/backspace.up\ttext:$no\nfn/backspace.up.look\ttext	fn/backspace	2	-2	false	true	false	false	true
+@1\tfirst-up\nfull/a.down\tedit_menu\nfn/comma.down\tedit_menu		0	1	true	true	false	false	false
+@1\tfirst-up\nfn/space.down\tswipe_select\nfn/.up\tfirst\nfn/.up.look\ttext		0	0	true	true	false	false	true
+@1\tfirst-up\nfull/a.up\tstroke_z\nfull/a.down\tedit_menu	full/a	3	-1	true	false	false	false	true
+@1\tfirst-down\nfn/comma.down\ttext:😀\nfn/backspace.down\tstroke_z\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t$second		0	-1	true	false	false	true	true
+@1\tfirst-up\nfn/comma.down\tswipe_select\nfn/backspace.down\tstroke_h	fn/backspace	2	-1	true	false	true	false	true
+@1\tfirst-down\nfn/backspace.down\tswipe_select\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t$second\nfn/backspace.up\tselect_to_start	full/a	3	0	false	false	false	true	true
+@1\tfirst-up\nfn/.down\tswipe_select\nfn/.down.look\ttext\nfn/.down.label\ta$no\nfn/backspace.up\tedit_menu		1	2	false	true	false	false	true
+@1\tfirst-up\nfn/space.down\tedit_menu\nfn/space.down.look\ttext	space	0	1	true	false	false	true	false
+@1\tfirst-down\nfn/comma.up\tcopy\nfn/comma.up.look\ttext\nfn/comma.up.label\t$no\nfn/comma.up\tvoice		1	0	true	false	false	true	true
+@1\tfirst-up\nfull/a.down\tswipe_select\nfn/space.down\tchoose_input_method		2	-2	true	false	false	false	true
+@1\tfirst-down\nfn/space.up\tedit_menu\nfn/space.up.look\ttext\nfn/space.up.label\t.\nfn/space.down\ttext:$hour:$minute\nfn/space.down.look\ttext		3	-2	false	false	false	false	true
+@1\tfirst-up\nfn/space.down\tswipe_select\nfn/space.down.look\ttext\nfn/space.down.label\ta\nfull/a.down\tfirst	full/a	2	0	true	false	false	true	false
+@1\tfirst-down\nfull/a.down\tchoose_input_method	full/a	1	-2	true	false	false	true	true
+@1\tfirst-down\nfn/backspace.down\tswipe_select\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t$minute\nfn/space.up\tvtext:😀		1	1	false	false	true	false	true
+@1\tfirst-up\nfn/backspace.down\tcopy\nfn/comma.down\tselect_to_start\nfn/comma.down.look\ttext\nfn/comma.down.label\t\\\\		2	-1	true	false	true	true	false
+@1\tfirst-up\nfn/space.down\tfirst\nfn/space.down.look\ttext\nfn/space.down.label\t$no	full/a	1	0	true	false	false	false	false
+@1\tfirst-up\nfn/.down\tnone\nfn/space.up\tnone		0	2	true	true	false	false	true
+@1\tfirst-up\nfull/a.down\tvtext:$hour:$minute\nfull/a.down.look\ttext\nfn/comma.down\tchoose_input_method\nfn/comma.down.look\ttext	comma	3	0	true	false	true	true	true
+@1\tfirst-down\nfn/space.down\tvtext:é\nfn/space.down.look\ttext		1	-1	false	false	true	true	false
+@1\tfirst-down\nfn/backspace.up\tvtext:a\nfull/a.down\tfirst\nfull/a.down.look\ttext	full/a	3	1	true	false	false	true	false
+@1\tfirst-up\nfn/.down\tcopy\nfn/.up\tswipe_select\nfn/.up.look\ttext\nfn/.up.label\txyz		0	-2	false	false	true	false	true
+@1\tfirst-down\nfull/a.down\tfirst\nfn/comma.up\tswipe_select	full/a	1	0	false	false	false	true	false
+@1\tfirst-down\nfull/a.down\tstroke_z\nfn/backspace.up\tedit_menu		2	2	true	false	false	false	false
+@1\tfirst-up\nfn/space.down\tvtext:\\\\\nfn/space.down.look\ttext\nfn/space.down.label\t\\\\	comma	2	-2	true	false	false	true	true
+@1\tfirst-down\nfn/comma.up\tchoose_input_method\nfn/comma.up.look\ttext	fn/backspace	2	-1	false	false	false	true	true
+@1\tfirst-down\nfn/comma.up\tchoose_input_method\nfn/space.up\tchoose_input_method\nfn/space.up.look\ttext\nfn/space.up.label\t$minute	comma	1	0	false	true	false	false	true
+@1\tfirst-up\nfn/backspace.down\tpaste\nfn/backspace.down.look\ttext	fn/backspace	1	-1	true	false	false	false	false
+@1\tfirst-down\nfn/comma.up\tstroke_z\nfn/comma.up.look\ttext	comma	2	-2	false	false	false	true	true
+@1\tfirst-down\nfn/space.up\tcopy\nfn/.up\tswipe_select		3	1	true	false	false	true	false
+@1\tfirst-up\nfn/backspace.down\tstroke_z\nfn/space.down\tedit_menu\nfn/space.down.look\ttext\nfn/space.down.label\t1		1	2	false	false	false	true	true
+@1\tfirst-down\nfn/.up\tedit_menu\nfn/.down\tclear		0	0	true	false	false	false	false
+@1\tfirst-up\nfn/backspace.up\tnone\nfn/comma.down\tfirst\nfn/comma.down.look\ttext	space	2	2	false	false	false	false	false
+@1\tfirst-down\nfn/space.down\tchoose_input_method\nfn/space.down.look\ttext\nfn/space.down.label\t1\nfn/comma.up\tvtext:\\\\		1	0	true	true	false	false	false
+@1\tfirst-up\nfn/comma.up\ttext:é\nfn/comma.up.look\ttext	comma	2	1	false	false	false	false	false
+@1\tfirst-down\nfn/.down\tchoose_input_method\nfn/comma.up\tswipe_select		3	0	true	false	false	false	false
+@1\tfirst-down\nfn/backspace.down\ttext:$minute\nfn/backspace.down.look\ttext\nfn/backspace.down.label\tß\nfn/comma.down\tswipe_select	fn/backspace	2	0	false	false	true	true	false
+@1\tfirst-down\nfn/.up\tcopy\nfn/backspace.down\tedit_menu\nfn/backspace.down.look\ttext		3	0	false	false	false	true	true
+@1\tfirst-up\nfull/a.up\tvtext:你好\nfn/.down\tvtext:ß		2	-2	true	false	false	false	true
+@1\tfirst-up\nfn/.down\tvtext:$hour:$minute		1	1	false	false	false	false	false
+@1\tfirst-down\nfull/a.down\tfirst		0	1	false	false	false	false	true
+@1\tfirst-down\nfn/.up\tvtext:，		1	-1	false	false	true	true	false
+@1\tfirst-up\nfn/backspace.down\tswipe_select\nfn/backspace.down.look\ttext\nfn/backspace.down.label\té\nfn/backspace.down\tswipe_select	fn/backspace	1	-1	true	false	false	false	true
+@1\tfirst-up\nfn/backspace.down\tcopy\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t$hour:$minute\nfn/space.down\ttext:é		0	1	true	false	false	false	true
+@1\tfirst-down\nfn/comma.down\tfirst\nfn/space.up\tvtext:a$no\nfn/space.up.look\ttext	comma	0	1	true	false	false	false	false
+@1\tfirst-up\nfn/.up\tedit_menu\nfn/.up.look\ttext\nfn/.up.label\t\\\\\nfn/.down\tedit_menu\nfn/.down.look\ttext\nfn/.down.label\ta		0	1	false	true	false	true	true
+@1\tfirst-down\nfn/space.down\tswipe_select\nfn/space.down.look\ttext\nfn/space.down.label\t你好	space	3	0	true	false	false	true	true
+@1\tfirst-up\nfull/a.up\tstroke_z\nfn/comma.down\tstroke_z\nfn/comma.down.look\ttext	full/a	2	0	false	false	false	false	true
+@1\tfirst-down	space	3	-1	true	false	false	false	true
+@1\tfirst-down\nfn/space.up\tswipe_select\nfn/space.up.look\ttext\nfn/space.up.label\t.		3	0	true	false	false	false	false
+@1\tfirst-up\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfull/a.up.label\t$minute\nfn/comma.down\tedit_menu	comma	1	0	true	false	false	true	false
+@1\tfirst-up\nfn/backspace.down\tstroke_h\nfn/backspace.down.look\ttext		3	0	false	true	false	false	false
+@1\tfirst-up\nfull/a.up\tswipe_select	space	3	-2	true	true	false	false	false
+@1\tfirst-down\nfull/a.up\tchoose_input_method\nfn/space.up\tswipe_select	full/a	2	-2	true	false	false	false	false
+@1\tfirst-up\nfn/.up\ttext::\nfn/.up.look\ttext		1	2	false	false	false	false	true
+@1\tfirst-down\nfull/a.down\tselect_to_end\nfull/a.down.look\ttext\nfull/a.down.label\tb	full/a	2	-2	true	true	false	false	false
+@1\tfirst-up\nfn/backspace.up\tswipe_select\nfn/backspace.up.look\ttext\nfull/a.down\tnone	full/a	0	0	false	false	false	true	true
+@1\tfirst-down\nfn/backspace.up\tvtext:$second\nfn/space.down\tvtext:你好\nfn/space.down.look\ttext\nfn/space.down.label\tb	full/a	0	2	true	false	false	true	false
+@1\tfirst-up\nfn/space.down\tfirst\nfn/comma.down\tchoose_input_method	fn/backspace	0	1	false	false	false	true	true
+@1\tfirst-up\nfull/a.down\tstroke_z	full/a	0	-1	false	false	false	true	true
+@1\tfirst-up\nfn/.up\tredo\nfn/.up\tswipe_select\nfn/.up.look\ttext\nfn/.up.label\t$no		0	2	false	true	false	false	false
+@1\tfirst-down\nfn/space.down\tedit_menu\nfn/backspace.up\ttext:$minute\nfn/backspace.up.look\ttext		3	0	true	false	false	true	true
+@1\tfirst-down\nfn/backspace.up\tedit_menu\nfn/backspace.up.look\ttext\nfn/.up\tfirst		2	1	false	false	false	false	true
+@1\tfirst-down\nfn/backspace.up\tnone		1	1	true	false	false	false	true
+@1\tfirst-up\nfn/space.down\tedit_menu	comma	2	0	true	false	true	true	true
+@1\tfirst-up\nfn/comma.down\tfirst	full/a	1	0	true	false	false	true	false
+@1\tfirst-down\nfull/a.up\tfirst\nfull/a.up.look\ttext	space	0	0	true	false	true	false	false
+@1\tfirst-down\nfn/comma.down\tvtext:a$no\nfn/.down\tedit_menu\nfn/.down.look\ttext		2	-1	false	false	false	false	false
+@1\tfirst-down\nfn/backspace.down\tedit_menu\nfn/backspace.down.look\ttext\nfn/backspace.down.label\té\nfn/space.down\tswipe_select	space	0	-2	false	false	false	false	true
+@1\tfirst-down\nfn/comma.up\tedit_menu\nfn/comma.up.look\ttext	comma	1	-2	false	false	false	true	false
+@1\tfirst-up\nfull/a.down\tclear\nfn/comma.up\tvtext:é\nfn/comma.up.look\ttext\nfn/comma.up.label\té		0	0	false	true	false	false	true
+@1\tfirst-down\nfn/space.up\tstroke_z\nfn/space.up.look\ttext\nfn/space.up.label\t$second\nfn/.up\tswipe_select\nfn/.up.look\ttext		1	1	true	true	false	false	false
+@1\tfirst-up\nfn/space.down\tswipe_select\nfn/comma.down\tedit_menu	comma	0	2	false	false	false	true	true
+@1\tfirst-up\nfn/comma.up\tedit_menu\nfn/backspace.up\tswipe_select\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t$hour:$minute	full/a	1	-1	true	false	false	true	true
+@1\tfirst-down\nfn/backspace.down\ttext:1\nfn/comma.down\tswitch_input_method\nfn/comma.down.look\ttext	fn/backspace	3	1	false	false	false	false	false
+@1\tfirst-down\nfull/a.up\ttext:你好\nfull/a.up.look\ttext\nfull/a.up.label\t，	full/a	1	2	true	false	false	false	false
+@1\tfirst-down\nfn/.down\tedit_menu\nfn/.down.look\ttext\nfn/.up\tfirst\nfn/.up.look\ttext		3	0	true	true	false	false	false
+@1\tfirst-up\nfull/a.up\tstroke_z\nfull/a.up.look\ttext\nfull/a.up.label\tß	full/a	2	1	true	false	false	false	true
+@1\tfirst-up\nfn/.up\tswipe_select\nfn/.up\tchoose_input_method\nfn/.up.look\ttext		1	1	true	false	false	false	false
+@1\tfirst-up\nfn/backspace.up\tfirst\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t.\nfn/backspace.up\ttext:\\\\		1	0	true	false	false	false	true
+@1\tfirst-down\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfull/a.up.label\txyz\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfull/a.up.label\t$minute		3	2	false	false	false	false	true
+@1\tfirst-down\nfn/comma.down\tedit_menu\nfn/comma.down\tedit_menu	full/a	3	0	true	false	false	false	true
+@1\tfirst-down\nfn/.up\tcopy\nfn/.up.look\ttext		1	1	true	false	false	false	false
+@1\tfirst-up\nfn/backspace.down\tedit_menu\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t$second\nfull/a.up\tcopy	fn/backspace	2	-2	false	false	false	true	true
+@1\tfirst-down\nfn/.down\tstroke_z\nfn/backspace.down\tswipe_select		3	2	false	false	true	true	true
+@1\tfirst-down	comma	1	-1	true	false	false	false	true
+@1\tfirst-down\nfn/.down\tswipe_select\nfn/.down.look\ttext\nfn/.down.label\txyz		1	0	true	false	false	true	true
+@1\tfirst-up\nfn/.up\tchoose_input_method\nfn/.up\tnone\nfn/.up.look\ttext		0	-2	true	false	false	false	true
+@1\tfirst-down\nfn/.up\tredo		3	0	true	false	false	true	false
+@1\tfirst-up		1	2	true	false	true	false	false
+@1\tfirst-down\nfn/.up\tnone\nfn/backspace.up\tstroke_z		1	1	false	false	false	true	true
+@1\tfirst-down\nfull/a.up\tnone	full/a	0	0	false	false	false	false	true
+@1\tfirst-down	full/a	1	0	true	true	false	false	true
+@1\tfirst-down\nfn/.up\tswipe_select\nfull/a.down\tswipe_select		1	-2	true	true	false	true	false
+@1\tfirst-up\nfull/a.down\tedit_menu\nfn/comma.down\tpaste\nfn/comma.down.look\ttext	full/a	3	-2	false	false	true	true	false
+@1\tfirst-down\nfn/.up\tswipe_select\nfn/.up.look\ttext\nfn/.down\tvtext:你好		2	-2	true	false	false	false	false
+@1\tfirst-up	space	0	1	true	false	false	true	false
+@1\tfirst-down\nfn/space.down\tnone\nfn/space.down.look\ttext\nfn/.up\tswipe_select		1	-1	true	false	true	true	true
+@1\tfirst-up\nfull/a.down\tswipe_select		2	0	true	true	false	false	true
+@1\tfirst-down\nfn/space.down\tedit_menu\nfn/comma.up\ttext:1\nfn/comma.up.look\ttext	space	1	2	true	false	false	false	true
+@1\tfirst-down\nfn/space.down\tedit_menu\nfn/space.down.look\ttext\nfn/space.down.label\txyz\nfn/backspace.up\tswipe_select\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t.	space	3	1	false	false	false	true	false
+@1\tfirst-down\nfn/.up\tvtext:，\nfn/.up.look\ttext\nfull/a.up\ttext:a\nfull/a.up.look\ttext		3	2	false	false	false	false	false
+@1\tfirst-up\nfn/comma.up\tcopy\nfn/.down\tnone		1	0	true	true	false	false	false
+@1\tfirst-down\nfn/space.up\tvtext:B\nfn/space.up.look\ttext\nfn/space.up.label\tb\nfn/comma.down\tcopy\nfn/comma.down.look\ttext\nfn/comma.down.label\txyz	comma	0	-2	false	true	false	false	true
+@1\tfirst-up\nfn/space.up\tvtext:a\nfn/space.up.look\ttext\nfn/space.down\trestore\nfn/space.down.look\ttext\nfn/space.down.label\t1	space	3	2	true	false	false	false	false
+@1\tfirst-down\nfn/backspace.down\tstroke_z\nfn/backspace.down.look\ttext\nfn/backspace.up\tvtext::\nfn/backspace.up.look\ttext	fn/backspace	2	0	true	false	false	false	true
+@1\tfirst-up\nfull/a.up\tcopy\nfull/a.up.look\ttext		2	-1	false	false	false	false	true
+@1\tfirst-up\nfull/a.down\tchoose_keyboard\nfull/a.up\tcopy\nfull/a.up.look\ttext	full/a	3	2	true	false	false	true	false
+@1\tfirst-down\nfull/a.down\tstroke_h\nfn/comma.up\tswipe_select		1	0	false	false	false	true	true
+@1\tfirst-down\nfn/.down\tnone\nfn/.down.look\ttext\nfn/.down.label\tB		3	-1	false	false	false	false	true
+@1\tfirst-up\nfn/.down\tedit_menu\nfn/.down.look\ttext		1	-2	false	false	false	true	false
+@1\tfirst-down\nfn/.down\tedit_menu\nfn/.down.look\ttext\nfn/.down.label\t:		1	1	false	true	true	true	false
+@1\tfirst-up\nfull/a.up\tfirst		2	-1	false	false	false	false	false
+@1\tfirst-down\nfull/a.down\ttrad_simp\nfull/a.down.look\ttext\nfull/a.down\tchoose_input_method\nfull/a.down.look\ttext	fn/backspace	0	0	false	false	false	false	false
+@1\tfirst-up\nfull/a.up\tswipe_select\nfull/a.up.look\ttext	full/a	0	1	false	false	false	true	false
+@1\tfirst-down\nfull/a.up\tcopy\nfull/a.up.look\ttext\nfull/a.down\tedit_menu	full/a	2	2	true	false	false	false	true
+@1\tfirst-up\nfn/space.down\tstroke_z\nfn/space.down\tstroke_z		1	-1	true	false	true	true	false
+@1\tfirst-down\nfull/a.down\tredo\nfull/a.down.look\ttext\nfull/a.down.label\tB\nfn/.down\tvtext::\nfn/.down.look\ttext\nfn/.down.label\t，		2	0	false	false	false	false	false
+@1\tfirst-up\nfn/comma.down\tchoose_input_method\nfn/comma.down.look\ttext\nfn/backspace.down\ttext:你好\nfn/backspace.down.look\ttext	comma	1	-1	true	false	false	true	true
+@1\tfirst-up\nfull/a.up\tnone\nfull/a.down\tstroke_z\nfull/a.down.look\ttext\nfull/a.down.label\t$hour:$minute	full/a	3	-1	true	false	false	false	false
+@1\tfirst-down	comma	3	-1	true	true	false	true	true
+@1\tfirst-up\nfull/a.down\tedit_menu\nfull/a.down.look\ttext	full/a	0	-1	false	false	true	false	true
+@1\tfirst-up\nfn/comma.down\tswipe_select\nfn/comma.down.look\ttext\nfn/comma.down.label\t$second	fn/backspace	1	1	false	false	false	true	false
+@1\tfirst-down\nfn/comma.up\tchoose_input_method\nfull/a.up\tswipe_select	comma	1	0	true	false	true	true	false
+@1\tfirst-up\nfn/comma.up\tcopy\nfn/comma.up.look\ttext\nfn/comma.up.label\t$minute\nfull/a.up\tedit_menu\nfull/a.up.look\ttext\nfull/a.up.label\ta$no	comma	1	0	false	false	true	true	true
+@1\tfirst-up\nfn/backspace.down\tchoose_input_method\nfn/comma.up\tchoose_input_method	comma	3	-2	true	false	false	true	false
+@1\tfirst-down\nfn/backspace.up\tstroke_z\nfn/backspace.down\tfield_start\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t\\\\	fn/backspace	3	-1	false	false	false	false	true
+@1\tfirst-up\nfull/a.down\ttext::\nfull/a.down.look\ttext\nfn/backspace.down\tedit_menu\nfn/backspace.down.look\ttext	comma	1	1	false	false	false	true	true
+@1\tfirst-up\nfn/backspace.up\tclear\nfn/backspace.up.look\ttext\nfull/a.down\tvtext:1\nfull/a.down.look\ttext\nfull/a.down.label\t$hour:$minute		0	-1	true	false	false	false	true
+@1\tfirst-up\nfull/a.up\tchoose_input_method\nfull/a.up.look\ttext\nfull/a.up.label\t1\nfull/a.down\tedit_menu	full/a	0	-1	false	false	false	false	true
+@1\tfirst-down\nfn/comma.down\tswipe_select\nfn/comma.down.look\ttext\nfn/space.up\ttext:é	full/a	3	1	true	false	false	false	false
+@1\tfirst-up\nfn/backspace.up\tfirst\nfn/backspace.up.look\ttext\nfn/backspace.up.label\txyz\nfn/backspace.down\tswipe_select	comma	2	0	false	false	false	true	false
+@1\tfirst-up\nfull/a.down\tfirst\nfull/a.up\tedit_menu		2	1	false	false	false	true	true
+@1\tfirst-down\nfn/.down\tselect_to_start		1	0	true	false	false	false	true
+@1\tfirst-up\nfn/space.up\tnone\nfn/comma.up\tcopy	comma	3	1	true	false	false	true	false
+@1\tfirst-up\nfn/comma.down\tcopy	full/a	1	2	false	true	false	false	true
+@1\tfirst-up\nfull/a.down\ttext:.\nfn/space.down\tcopy\nfn/space.down.look\ttext	full/a	3	-1	false	false	false	true	false
+@1\tfirst-up\nfn/space.down\tnone\nfn/space.down.look\ttext\nfn/space.down.label\t，\nfn/space.up\tfirst	space	0	-2	false	false	true	false	true
+@1\tfirst-up\nfn/backspace.down\tchoose_input_method\nfn/backspace.down.look\ttext	comma	2	-1	true	false	false	false	false
+@1\tfirst-down\nfull/a.down\tcopy\nfn/.up\tedit_menu\nfn/.up.look\ttext		3	-2	false	false	false	false	true
+@1\tfirst-down\nfn/backspace.down\tcopy\nfn/backspace.down.look\ttext	full/a	3	-1	false	false	false	false	true
+@1\tfirst-down\nfull/a.down\tvtext:，\nfull/a.down\tvtext:😀	comma	0	-2	false	true	false	true	true
+@1\tfirst-down\nfn/space.down\tcopy	space	2	0	false	false	false	true	true
+@1\tfirst-down		0	0	false	true	false	true	true
+@1\tfirst-up\nfn/space.down\tvtext:$no\nfn/backspace.up\tedit_menu	space	3	1	false	false	false	false	false
+@1\tfirst-up\nfn/comma.up\tswipe_select\nfn/comma.up\tvtext:$second\nfn/comma.up.look\ttext\nfn/comma.up.label\t，	comma	1	2	false	false	false	false	false
+@1\tfirst-down\nfn/space.down\tswipe_select\nfn/comma.down\tvtext:é\nfn/comma.down.look\ttext	space	3	0	true	false	false	true	false
+@1\tfirst-down\nfn/backspace.up\tstroke_z\nfn/backspace.up.look\ttext\nfn/backspace.down\tchoose_input_method	fn/backspace	2	0	true	true	false	false	false
+@1\tfirst-down\nfn/comma.up\tedit_menu\nfn/.down\tswipe_select\nfn/.down.look\ttext\nfn/.down.label\t:		0	0	true	false	false	false	false
+@1\tfirst-up\nfull/a.up\tedit_menu\nfn/comma.down\tcopy	fn/backspace	3	1	false	false	false	false	true
+@1\tfirst-down\nfn/space.down\tcopy\nfn/space.down.look\ttext\nfn/space.down.label\tß\nfn/space.down\tfirst\nfn/space.down.look\ttext\nfn/space.down.label\tB	comma	1	-2	false	false	true	false	false
+@1\tfirst-up\nfull/a.down\ttext::\nfull/a.up\ttext:\\\\\nfull/a.up.look\ttext	full/a	3	2	false	false	false	false	false
+@1\tfirst-up\nfn/.up\tedit_menu\nfn/.down\tcopy\nfn/.down.look\ttext		3	1	true	false	true	true	true
+@1\tfirst-down\nfn/.up\tvtext:ß\nfn/.up.look\ttext\nfn/.up.label\t1\nfn/comma.down\tnone\nfn/comma.down.look\ttext		3	-1	false	false	true	true	false
+@1\tfirst-down\nfn/comma.up\tswipe_select\nfull/a.up\tedit_menu	full/a	3	-1	false	false	false	false	true
+@1\tfirst-up\nfn/space.up\tswipe_select\nfull/a.up\tswipe_select		0	-1	false	false	false	false	false
+@1\tfirst-down\nfn/comma.up\tcut\nfn/comma.up.look\ttext\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext	comma	1	0	false	false	false	false	false
+@1\tfirst-down\nfn/backspace.down\tstroke_z\nfn/space.down\ttext:$minute\nfn/space.down.look\ttext\nfn/space.down.label\t$minute	comma	2	-2	false	false	false	true	true
+@1\tfirst-down\nfn/.down\tfirst\nfn/.down.look\ttext\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext		0	-2	true	false	false	false	false
+@1\tfirst-up\nfn/space.down\tfirst\nfn/space.down.look\ttext\nfn/space.down\tfirst\nfn/space.down.look\ttext	space	0	2	true	true	false	false	false
+@1\tfirst-up\nfn/backspace.up\tedit_menu\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t你好	fn/backspace	0	1	false	false	false	false	false
+@1\tfirst-up\nfn/space.down\tstroke_z\nfn/space.down.look\ttext\nfn/space.down.label\t:\nfull/a.up\tswipe_select	space	0	-2	false	false	false	true	false
+@1\tfirst-down\nfn/backspace.down\tswipe_select\nfn/backspace.down.look\ttext\nfn/space.down\tvtext:a\nfn/space.down.look\ttext	fn/backspace	3	0	true	false	false	true	true
+@1\tfirst-down\nfull/a.down\tedit_menu\nfull/a.down.look\ttext\nfn/comma.down\tvtext:ß		3	-2	false	true	false	true	false
+@1\tfirst-up\nfn/space.down\tstroke_s\nfn/space.down.look\ttext\nfn/space.down\tvoice	comma	3	1	true	false	true	false	true
+@1\tfirst-down\nfn/space.up\tswipe_select\nfn/space.up.look\ttext\nfn/space.up.label\té	comma	0	-2	true	false	false	false	true
+@1\tfirst-down\nfn/comma.up\tchoose_input_method\nfn/comma.up.look\ttext\nfn/comma.up.label\tß\nfn/backspace.down\tnone	fn/backspace	2	-2	false	true	false	true	false
+@1\tfirst-down\nfn/backspace.up\tstroke_z\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t$second\nfn/space.down\ttext:b	comma	3	1	true	true	false	false	false
+@1\tfirst-up\nfn/comma.up\tswipe_select\nfn/comma.down\tswipe_select\nfn/comma.down.look\ttext	comma	2	-2	false	false	false	true	true
+@1\tfirst-down\nfn/comma.down\tswipe_select\nfn/backspace.up\tselect_to_start	full/a	1	1	true	true	false	true	false
+@1\tfirst-down\nfull/a.down\tstroke_z\nfn/space.up\tedit_menu\nfn/space.up.look\ttext	space	3	-2	false	false	false	true	true
+@1\tfirst-up\nfull/a.down\tedit_menu\nfull/a.down.look\ttext\nfull/a.down.label\t，	full/a	1	-2	false	false	false	true	true
+@1\tfirst-up\nfn/.up\ttext:1\nfull/a.up\tedit_menu		1	1	false	false	false	true	false
+@1\tfirst-up\nfn/space.down\tswipe_select\nfn/space.down.look\ttext\nfn/space.down\tchoose_input_method	space	3	0	false	false	true	false	false
+@1\tfirst-up\nfn/comma.up\tstroke_z\nfn/comma.up.look\ttext		0	-1	true	false	false	true	true
+@1\tfirst-down\nfull/a.up\ttext:$second\nfn/comma.down\tvtext:，\nfn/comma.down.look\ttext		0	-2	false	false	false	true	false
+@1\tfirst-down\nfn/.down\tselect_to_start\nfn/.down.look\ttext\nfn/.down.label\t你好\nfn/.up\tswipe_select\nfn/.up.look\ttext\nfn/.up.label\t，		0	-2	false	true	false	true	true
+@1\tfirst-up\nfn/space.up\tedit_menu\nfn/space.up.look\ttext	comma	3	-2	true	true	false	true	true
+@1\tfirst-down\nfn/space.up\tedit_menu\nfn/space.up.look\ttext\nfn/comma.down\tfirst\nfn/comma.down.look\ttext	comma	0	-1	false	true	false	false	true
+@1\tfirst-down\nfn/backspace.down\tswipe_select\nfn/backspace.up\tchoose_input_method	fn/backspace	3	-1	false	false	false	false	true
+@1\tfirst-down\nfn/comma.down\tswipe_select\nfn/space.up\tchoose_input_method	comma	0	-2	true	true	false	true	false
+@1\tfirst-down\nfn/backspace.up\tswipe_select\nfn/backspace.up.look\ttext\nfull/a.up\tnone	fn/backspace	3	-2	true	false	false	true	false
+@1\tfirst-down\nfn/.down\tswipe_select\nfn/.down.look\ttext		3	2	false	false	false	true	true
+@1\tfirst-up\nfn/backspace.down\tchoose_input_method\nfn/backspace.down.look\ttext\nfn/comma.down\tswipe_select	fn/backspace	3	2	false	false	false	false	false
+@1\tfirst-up\nfn/comma.down\tvtext:ß	fn/backspace	0	-2	true	true	false	true	false
+@1\tfirst-up\nfn/backspace.up\tfirst\nfn/backspace.down\tedit_menu\nfn/backspace.down.look\ttext		1	2	true	false	false	true	true
+@1\tfirst-down\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfn/space.down\tnone	full/a	3	-2	true	false	false	true	false
+@1\tfirst-down\nfull/a.up\ttext:，\nfull/a.up.look\ttext\nfn/backspace.down\tstroke_z\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t$no	full/a	0	-2	true	false	false	false	true
+@1\tfirst-up\nfull/a.down\tcopy\nfull/a.down.look\ttext\nfull/a.down.label\tB\nfn/backspace.up\tnone\nfn/backspace.up.look\ttext		1	-1	true	false	false	true	false
+@1\tfirst-up\nfn/space.down\tswipe_select\nfn/space.down.look\ttext\nfn/.down\tedit_menu		2	2	false	false	true	false	false
+@1\tfirst-down\nfn/backspace.up\tedit_menu\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t:\nfn/backspace.up\tswipe_select\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t:	fn/backspace	3	-2	false	false	false	false	false
+@1\tfirst-up\nfn/.down\tnone		2	2	true	true	false	false	false
+@1\tfirst-down\nfn/space.down\tchoose_input_method\nfn/space.down\tswipe_select\nfn/space.down.look\ttext	space	3	0	true	true	false	true	true
+@1\tfirst-up\nfull/a.up\tfirst\nfull/a.up.look\ttext\nfull/a.up.label\t:	space	2	-1	false	true	false	false	false
+@1\tfirst-up\nfn/comma.down\tstroke_z\nfn/comma.down.look\ttext\nfull/a.down\tselect_to_start\nfull/a.down.look\ttext\nfull/a.down.label\t.	full/a	3	-1	true	false	true	true	false
+@1\tfirst-down\nfn/space.down\tstroke_z\nfull/a.down\tswipe_select\nfull/a.down.look\ttext	space	3	-2	false	false	false	false	true
+@1\tfirst-down\nfn/.up\tnone\nfn/.up.look\ttext		3	-1	false	false	true	false	false
+@1\tfirst-up\nfull/a.down\tvtext:xyz\nfull/a.down.look\ttext\nfull/a.down.label\t$minute\nfull/a.down\tswipe_select\nfull/a.down.look\ttext\nfull/a.down.label\tB	full/a	1	2	true	false	false	false	true
+@1\tfirst-down\nfn/backspace.up\tchoose_input_method\nfn/comma.down\tnone\nfn/comma.down.look\ttext\nfn/comma.down.label\tb	comma	1	2	true	false	false	false	false
+@1\tfirst-down\nfn/comma.up\tswipe_select\nfn/comma.up\tcopy	comma	0	0	true	true	false	false	true
+@1\tfirst-up\nfn/comma.down\tedit_menu\nfn/backspace.up\tswipe_select\nfn/backspace.up.look\ttext	fn/backspace	0	2	true	false	false	false	true
+@1\tfirst-down\nfn/.up\tswipe_select\nfn/.up.look\ttext\nfn/.up.label\ta$no\nfn/.up\tcopy\nfn/.up.look\ttext		0	0	false	false	false	false	true
+@1\tfirst-down\nfn/.up\tedit_menu		0	-2	false	false	false	true	true
+@1\tfirst-up\nfn/backspace.up\tvtext:ß\nfn/backspace.up.look\ttext\nfn/backspace.up\tedit_menu\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t😀	fn/backspace	2	-2	true	true	false	false	false
+@1\tfirst-down\nfn/backspace.up\ttext:，\nfull/a.up\tswipe_select		3	2	false	false	false	true	false
+@1\tfirst-down	fn/backspace	3	-1	false	false	false	true	false
+@1\tfirst-up\nfn/backspace.down\tnone\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t$second	full/a	0	-2	false	false	false	false	true
+@1\tfirst-down\nfn/space.down\tvtext::\nfn/space.down.look\ttext\nfn/space.down.label\t$hour:$minute\nfull/a.up\tnone	comma	0	0	true	false	false	true	true
+@1\tfirst-down\nfn/backspace.down\tvtext:$no\nfn/backspace.down.look\ttext\nfn/backspace.down.label\ta\nfn/comma.up\tchoose_input_method\nfn/comma.up.look\ttext\nfn/comma.up.label\t$hour:$minute	full/a	3	0	false	false	false	true	false
+@1\tfirst-up\nfn/comma.down\tswipe_select	comma	3	1	true	false	true	false	false
+@1\tfirst-down\nfull/a.down\tstroke_z		0	1	false	false	false	false	false
+@1\tfirst-down\nfn/.up\tswipe_select\nfn/comma.up\tcopy\nfn/comma.up.look\ttext\nfn/comma.up.label\t，		2	-2	false	false	false	false	false
+@1\tfirst-up	comma	1	-1	true	false	false	false	false
+@1\tfirst-up\nfn/comma.up\tswipe_select\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfull/a.up.label\t$no		0	2	false	false	false	false	true
+@1\tfirst-down\nfn/comma.down\tchoose_input_method\nfn/backspace.up\tswipe_select\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t😀	full/a	1	2	false	true	false	true	false
+@1\tfirst-down\nfn/comma.up\trestore\nfn/comma.down\tswipe_select\nfn/comma.down.look\ttext\nfn/comma.down.label\t，	comma	0	-2	false	true	false	false	false
+@1\tfirst-up\nfn/backspace.up\tstroke_z\nfn/backspace.up.look\ttext		3	-2	true	false	false	false	false
+@1\tfirst-up\nfn/backspace.up\tvoice\nfn/backspace.up.look\ttext\nfull/a.up\tstroke_z	comma	2	0	true	true	false	true	true
+@1\tfirst-up\nfn/comma.down\tchoose_input_method\nfn/comma.down\tchoose_input_method\nfn/comma.down.look\ttext\nfn/comma.down.label\t$no	comma	0	0	false	true	true	true	false
+@1\tfirst-down\nfull/a.up\tswipe_select	comma	3	-1	true	false	false	true	false
+@1\tfirst-up\nfn/space.up\ttext:，\nfn/space.up.look\ttext\nfn/space.up.label\t😀\nfn/comma.down\tredo	space	0	1	false	false	false	true	false
+@1\tfirst-up\nfull/a.up\tswipe_select\nfn/space.up\tedit_menu\nfn/space.up.look\ttext	space	0	1	false	false	false	true	false
+@1\tfirst-up\nfull/a.down\tfirst\nfull/a.down\tedit_menu\nfull/a.down.look\ttext	full/a	2	1	false	true	false	false	true
+@1\tfirst-down\nfn/.down\tchoose_input_method\nfn/comma.down\tedit_menu\nfn/comma.down.look\ttext		3	2	false	true	false	false	true
+@1\tfirst-up\nfn/space.up\tchoose_input_method\nfn/space.up.look\ttext\nfn/comma.up\tstroke_p\nfn/comma.up.look\ttext\nfn/comma.up.label\ta	comma	2	2	false	false	false	true	true
+@1\tfirst-up\nfull/a.up\tnone\nfull/a.up.look\ttext\nfull/a.up.label\t.\nfn/comma.down\tedit_menu\nfn/comma.down.look\ttext	fn/backspace	0	-2	false	false	true	true	true
+@1\tfirst-down\nfn/space.down\tedit_menu\nfn/space.down.look\ttext\nfull/a.up\tstroke_z	full/a	2	0	true	false	false	false	false
+@1\tfirst-down\nfn/space.up\tnone\nfull/a.up\ttext:$second	space	2	0	true	false	false	true	true
+@1\tfirst-up\nfull/a.down\tswipe_select\nfull/a.down.look\ttext\nfull/a.down.label\t$hour:$minute\nfn/space.up\tswipe_select\nfn/space.up.look\ttext\nfn/space.up.label\tß	space	1	-2	true	false	true	false	false
+@1\tfirst-down\nfn/comma.down\tchoose_input_method\nfn/comma.down.look\ttext\nfn/comma.down.label\t$minute\nfn/space.up\trestore		3	-2	true	false	false	false	false
+@1\tfirst-down\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfull/a.up.label\t:		3	0	true	false	false	true	false
+@1\tfirst-down\nfn/backspace.up\tcopy\nfn/comma.up\tcopy	space	2	0	false	false	false	false	false
+@1\tfirst-up\nfn/comma.down\tnone\nfull/a.down\tundo	comma	0	0	true	false	false	true	false
+@1\tfirst-up\nfn/.down\tedit_menu\nfn/.down.look\ttext\nfn/.down.label\t$no\nfn/backspace.down\tswipe_select		2	-1	false	false	true	true	true
+@1\tfirst-down\nfn/backspace.down\tedit_menu\nfn/space.down\tvtext:xyz\nfn/space.down.look\ttext		1	1	true	true	false	false	true
+@1\tfirst-up\nfull/a.down\tedit_menu	full/a	3	-2	true	false	true	false	true
+@1\tfirst-up\nfull/a.down\tstroke_z\nfull/a.down.look\ttext\nfull/a.down.label\t$second\nfull/a.up\tvtext:你好\nfull/a.up.look\ttext		0	1	true	true	true	false	false
+@1\tfirst-up\nfn/backspace.down\tswipe_select	fn/backspace	0	-2	true	false	false	false	true
+@1\tfirst-up\nfn/.up\tswipe_select\nfn/comma.up\tstroke_h\nfn/comma.up.look\ttext		2	2	false	false	false	true	false
+@1\tfirst-down\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext	comma	2	0	false	false	false	true	true
+@1\tfirst-down\nfn/backspace.up\tcopy\nfull/a.down\tswipe_select	space	3	0	true	true	false	true	true
+@1\tfirst-up\nfn/comma.up\tchoose_input_method\nfn/comma.up.look\ttext	comma	3	-1	false	false	true	true	true
+@1\tfirst-down\nfn/.down\tedit_menu\nfn/.down\tswipe_select		2	2	false	false	false	true	true
+@1\tfirst-down\nfn/.up\tvtext:$minute		0	0	false	false	true	false	true
+@1\tfirst-up\nfn/.down\tnone\nfn/space.up\tnone\nfn/space.up.look\ttext		1	-2	true	false	false	true	true
+@1\tfirst-down\nfn/comma.down\ttext:a\nfn/comma.down.look\ttext\nfn/comma.down.label\t，\nfn/backspace.down\tswipe_select\nfn/backspace.down.look\ttext	comma	3	2	true	false	false	true	false
+@1\tfirst-up\nfn/comma.down\tstroke_z\nfn/comma.down.look\ttext\nfn/comma.up\tswipe_select	comma	1	-2	false	false	false	true	false
+@1\tfirst-up\nfn/backspace.up\tedit_menu\nfn/backspace.up.look\ttext\nfull/a.up\ttext:，	full/a	0	0	true	false	true	true	false
+@1\tfirst-up\nfn/backspace.down\tchoose_input_method\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t.	fn/backspace	1	0	true	false	false	false	false
+@1\tfirst-down\nfn/backspace.down\tedit_menu\nfn/comma.up\tedit_menu\nfn/comma.up.look\ttext	fn/backspace	1	2	true	false	false	true	false
+@1\tfirst-down\nfn/space.up\tnone\nfn/space.up.look\ttext\nfn/backspace.down\tswipe_select	fn/backspace	1	1	false	false	false	true	true
+@1\tfirst-down\nfn/.down\tswipe_select\nfn/backspace.down\tswipe_select		0	-1	false	false	false	false	false
+@1\tfirst-up\nfn/space.down\tedit_menu		2	1	true	false	false	false	true
+@1\tfirst-up\nfn/backspace.down\tnone\nfn/backspace.down.look\ttext\nfn/backspace.down\tswipe_select	fn/backspace	0	0	false	false	false	false	true
+@1\tfirst-down\nfn/space.up\tfirst\nfn/space.up.look\ttext\nfn/space.up.label\t$no\nfull/a.down\tstroke_z	space	2	1	true	false	false	false	true
+@1\tfirst-down\nfn/comma.up\tcopy\nfn/comma.up\tchoose_input_method		0	-1	false	true	false	false	false
+@1\tfirst-down\nfn/comma.down\tfirst\nfn/comma.down.look\ttext\nfn/comma.down.label\t你好		0	-1	true	false	false	true	false
+@1\tfirst-up\nfn/space.up\tswipe_select\nfn/space.up.look\ttext\nfn/space.up.label\t$second\nfn/backspace.down\tclear\nfn/backspace.down.look\ttext\nfn/backspace.down.label\tb	fn/backspace	2	-2	true	true	false	false	true
+@1\tfirst-down\nfn/comma.down\tedit_menu\nfn/comma.down.look\ttext\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext\nfn/comma.up.label\t:	full/a	1	0	true	false	false	false	true
+@1\tfirst-up\nfn/space.down\tedit_menu\nfn/space.down.look\ttext\nfn/space.down.label\tB	space	3	2	true	false	false	true	true
+@1\tfirst-up\nfull/a.up\tfirst	full/a	3	0	true	false	false	true	true
+@1\tfirst-down\nfn/.down\tswipe_select\nfn/.down.look\ttext		3	-2	false	false	false	false	true
+@1\tfirst-down\nfn/comma.down\tvtext:$hour:$minute\nfull/a.up\tcopy	comma	3	1	true	false	false	false	true
+@1\tfirst-down\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext\nfn/backspace.down\tedit_menu\nfn/backspace.down.look\ttext	space	2	-1	false	false	false	true	false
+@1\tfirst-up\nfn/comma.down\tswipe_select\nfn/space.down\tchoose_input_method\nfn/space.down.look\ttext	comma	1	-2	false	false	false	false	true
+@1\tfirst-down\nfn/backspace.up\tcopy	comma	3	0	false	false	false	false	true
+@1\tfirst-down\nfn/.down\tstroke_z		2	1	false	false	false	false	true
+@1\tfirst-up\nfull/a.up\tedit_menu\nfull/a.up\tedit_menu\nfull/a.up.look\ttext\nfull/a.up.label\tß	full/a	2	2	true	false	false	false	true
+@1\tfirst-up\nfn/backspace.up\tswipe_select	full/a	2	-1	false	false	false	false	false
+@1\tfirst-up\nfn/backspace.up\tfirst		0	0	false	false	false	true	true
+@1\tfirst-down\nfn/backspace.up\ttext:a\nfn/backspace.up.look\ttext\nfn/backspace.down\tswipe_select	fn/backspace	2	0	false	false	false	true	true
+@1\tfirst-up\nfn/comma.up\tstroke_z\nfn/comma.up.look\ttext\nfull/a.down\tedit_menu	full/a	1	-1	false	false	false	false	false
+@1\tfirst-down\nfn/.down\tselect_all\nfn/.down.look\ttext		0	1	false	false	false	true	false
+@1\tfirst-down\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfull/a.up.label\t1\nfn/backspace.up\tedit_menu\nfn/backspace.up.look\ttext	comma	3	1	true	false	false	true	false
+@1\tfirst-down\nfn/comma.up\tcopy\nfn/comma.up.look\ttext		3	2	true	false	false	true	true
+@1\tfirst-up\nfull/a.down\tfirst\nfull/a.down.look\ttext\nfull/a.up\tcopy\nfull/a.up.look\ttext\nfull/a.up.label\t$second	full/a	1	-2	true	false	false	true	false
+@1\tfirst-down\nfn/.up\tswipe_select		2	1	true	true	false	true	false
+@1\tfirst-down\nfull/a.up\tcopy	full/a	2	-1	true	false	false	true	true
+@1\tfirst-down\nfn/.up\tcopy\nfn/.up.look\ttext		2	0	false	true	false	true	true
+@1\tfirst-up\nfn/space.up\thide_keyboard\nfn/space.up.look\ttext\nfn/space.up.label\t$hour:$minute\nfn/backspace.down\tnone\nfn/backspace.down.look\ttext	fn/backspace	2	1	false	false	true	false	true
+@1\tfirst-down\nfn/backspace.up\tswipe_select	comma	0	2	true	false	false	false	true
+@1\tfirst-down\nfn/space.down\tedit_menu\nfn/space.down.look\ttext\nfn/space.down.label\ta\nfn/space.down\tswipe_select\nfn/space.down.look\ttext\nfn/space.down.label\ta	space	0	0	true	false	false	true	false
+@1\tfirst-down\nfull/a.down\tstroke_z	full/a	2	-1	false	false	false	true	true
+@1\tfirst-up\nfn/backspace.down\tedit_menu\nfn/space.down\tnone\nfn/space.down.look\ttext	fn/backspace	3	-1	true	false	true	false	false
+@1\tfirst-up\nfn/space.down\tstroke_z\nfn/space.down.look\ttext\nfull/a.down\tvtext:$minute\nfull/a.down.look\ttext		0	0	true	false	false	true	false
+@1\tfirst-down\nfn/backspace.up\tpaste\nfn/space.up\tswipe_select	full/a	0	-1	false	true	false	false	false
+@1\tfirst-up\nfull/a.down\tswipe_select\nfull/a.down.look\ttext	full/a	1	-2	false	false	true	true	false
+@1\tfirst-down\nfn/comma.up\tchoose_input_method\nfn/comma.up.look\ttext\nfn/.down\tfirst		0	-1	false	false	true	true	true
+@1\tfirst-down\nfn/comma.up\tstroke_z\nfn/comma.up.look\ttext	space	3	-2	true	false	true	true	true
+@1\tfirst-down\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfull/a.up.label\t\\\\	full/a	0	0	false	false	false	false	false
+@1\tfirst-up\nfn/space.down\tswipe_select\nfn/space.down.look\ttext\nfn/space.down.label\t:\nfn/space.down\tedit_menu\nfn/space.down.look\ttext	space	1	-1	true	true	false	true	true
+@1\tfirst-up\nfull/a.up\tnone\nfull/a.up.look\ttext\nfn/comma.down\tedit_menu\nfn/comma.down.look\ttext\nfn/comma.down.label\txyz	full/a	2	-2	true	false	false	false	true
+@1\tfirst-up	comma	0	0	true	true	false	false	true
+@1\tfirst-down\nfn/backspace.up\tnone\nfn/backspace.up\tswipe_select	fn/backspace	0	-1	false	false	false	false	false
+@1\tfirst-down\nfn/comma.up\tchoose_input_method\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext\nfn/comma.up.label\ta	comma	3	0	true	false	false	true	true
+@1\tfirst-up\nfn/comma.down\tedit_menu\nfn/space.up\tedit_menu	space	2	-2	false	false	false	false	true
+@1\tfirst-down\nfn/backspace.down\tcopy\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t:	comma	2	0	true	false	false	true	false
+@1\tfirst-down\nfn/space.down\tedit_menu\nfn/space.down.look\ttext	comma	2	-1	false	false	true	true	true
+@1\tfirst-down\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext\nfn/comma.up.label\t.	comma	1	-2	false	false	false	true	false
+@1\tfirst-down\nfn/backspace.down\tswipe_select	space	2	-2	true	false	false	true	false
+@1\tfirst-down\nfn/space.up\tnone\nfull/a.down\tswipe_select	comma	0	-2	false	true	false	true	false
+@1\tfirst-down\nfn/space.up\tnone\nfn/space.up\tchoose_input_method\nfn/space.up.look\ttext	space	3	-2	true	false	false	true	false
+@1\tfirst-down\nfull/a.down\tswipe_select\nfull/a.down.look\ttext\nfn/backspace.down\tchoose_input_method	full/a	1	0	false	false	false	false	false
+@1\tfirst-down\nfn/space.down\tswipe_select\nfn/backspace.up\tedit_menu\nfn/backspace.up.look\ttext	space	0	0	true	false	false	true	false
+@1\tfirst-up\nfn/comma.up\tswipe_select\nfn/backspace.up\tchoose_input_method\nfn/backspace.up.look\ttext	comma	3	1	false	false	false	true	false
+@1\tfirst-down\nfull/a.down\tcopy\nfn/.up\tswipe_select\nfn/.up.look\ttext		3	-2	false	false	true	false	true
+@1\tfirst-down\nfn/.down\tstroke_z		1	-1	true	false	false	true	true
+@1\tfirst-down\nfn/space.up\tstroke_z	space	1	0	false	false	false	true	false
+@1\tfirst-down\nfn/comma.up\tredo\nfn/comma.up.look\ttext	comma	2	0	false	false	true	true	true
+@1\tfirst-down\nfn/.up\tswipe_select		0	0	true	false	false	false	true
+@1\tfirst-up\nfn/comma.down\tstroke_z\nfn/comma.down.look\ttext\nfn/comma.down\tnone\nfn/comma.down.look\ttext\nfn/comma.down.label\ta$no	fn/backspace	1	2	false	false	false	true	false
+@1\tfirst-down\nfn/backspace.down\tchoose_input_method\nfn/comma.down\tchoose_input_method	comma	2	1	false	false	false	false	false
+@1\tfirst-down	comma	2	2	true	false	false	true	true
+@1\tfirst-up\nfn/space.up\tchoose_input_method\nfn/space.up.look\ttext\nfn/space.up.label\tB		2	-2	false	false	true	true	false
+@1\tfirst-up\nfn/comma.down\tchoose_input_method\nfn/comma.down\tnone	comma	2	2	true	false	false	true	true
+@1\tfirst-down\nfn/backspace.down\ttext::\nfn/backspace.down.look\ttext\nfn/backspace.up\tfirst\nfn/backspace.up.look\ttext\nfn/backspace.up.label\ta$no	fn/backspace	2	-2	true	false	false	false	true
+@1\tfirst-up\nfn/comma.down\tcopy\nfn/comma.down.look\ttext\nfn/backspace.down\tfirst	fn/backspace	1	2	true	true	false	true	true
+@1\tfirst-down\nfn/comma.up\tswipe_select\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext\nfn/comma.up.label\t你好	comma	1	-2	false	true	false	false	false
+@1\tfirst-down\nfn/space.down\ttext:a$no\nfn/space.down.look\ttext\nfn/space.down.label\tB	full/a	0	-2	true	false	false	true	false
+@1\tfirst-up\nfn/backspace.down\tswipe_select\nfn/backspace.down.look\ttext\nfn/.up\tstroke_n\nfn/.up.look\ttext		2	0	true	false	false	false	false
+@1\tfirst-down\nfn/space.down\tswipe_select\nfull/a.up\tchoose_input_method\nfull/a.up.look\ttext	fn/backspace	3	-2	true	false	false	false	true
+@1\tfirst-up\nfull/a.down\tvtext:$second	full/a	3	-2	false	false	false	false	false
+@1\tfirst-down\nfn/space.down\tchoose_input_method\nfn/space.down.look\ttext	space	3	1	false	true	false	true	false
+@1\tfirst-up\nfn/space.down\ttext:$no\nfn/comma.up\tchoose_input_method\nfn/comma.up.look\ttext	full/a	2	0	true	false	false	false	true
+@1\tfirst-down\nfn/space.down\tedit_menu\nfn/space.down.look\ttext	space	0	1	true	false	true	false	true
+@1\tfirst-up\nfn/backspace.up\tfirst\nfn/backspace.up.look\ttext	fn/backspace	1	2	false	false	true	true	true
+@1\tfirst-up\nfn/backspace.up\tvtext:ß\nfn/backspace.up\tnone\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t$minute	fn/backspace	2	0	false	false	true	true	false
+@1\tfirst-up\nfn/space.up\tstroke_z\nfn/space.up.look\ttext\nfn/space.up.label\tb\nfn/backspace.up\tnone	space	0	1	true	false	true	true	false
+@1\tfirst-down\nfull/a.down\tswipe_select\nfn/space.up\tfirst\nfn/space.up.look\ttext	full/a	3	1	false	false	false	false	false
+@1\tfirst-down\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext\nfn/comma.up.label\t你好		3	0	true	false	false	true	true
+@1\tfirst-up\nfn/space.down\tedit_menu\nfn/space.up\tstroke_z	comma	2	-1	false	true	false	false	true
+@1\tfirst-down\nfn/backspace.down\tstroke_z\nfn/comma.down\tswipe_select	fn/backspace	2	-2	false	false	false	true	true
+@1\tfirst-up\nfn/comma.up\tedit_menu\nfn/comma.up.look\ttext\nfn/comma.up.label\t😀\nfn/backspace.down\tfirst	space	1	0	true	false	false	true	false
+@1\tfirst-down\nfull/a.down\ttext:xyz\nfull/a.down.look\ttext\nfull/a.down.label\t$minute\nfn/comma.down\tchoose_input_method	fn/backspace	3	-1	true	false	false	false	true
+@1\tfirst-down\nfull/a.down\tswipe_select	fn/backspace	1	1	true	false	false	false	true
+@1\tfirst-down\nfn/backspace.down\tvoice\nfn/backspace.down\tvtext:\\\\	space	0	2	false	false	false	true	false
+@1\tfirst-up\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfull/a.up\tswipe_select	full/a	0	2	false	false	true	false	false
+@1\tfirst-down\nfn/comma.up\tchoose_input_method\nfn/comma.up.look\ttext\nfn/comma.up.label\t，\nfn/comma.down\tclear\nfn/comma.down.look\ttext	comma	1	2	true	false	true	false	true
+@1\tfirst-down\nfn/backspace.up\tfirst\nfn/.down\tnone\nfn/.down.look\ttext\nfn/.down.label\t😀		0	-2	false	false	false	true	true
+@1\tfirst-down\nfull/a.down\tswipe_select\nfull/a.up\tswipe_select	comma	2	-1	true	false	false	false	false
+@1\tfirst-down\nfull/a.up\ttext:😀\nfn/space.up\ttext:\\\\		3	1	false	false	false	true	false
+@1\tfirst-down	fn/backspace	1	1	false	false	true	false	true
+@1\tfirst-down\nfn/space.down\tedit_menu\nfn/space.up\tedit_menu\nfn/space.up.look\ttext	space	1	1	false	true	false	false	false
+@1\tfirst-down\nfn/backspace.up\tswipe_select\nfn/backspace.up.look\ttext		3	-2	true	true	true	false	true
+@1\tfirst-down\nfn/space.down\tchoose_input_method	fn/backspace	2	-2	true	false	false	false	false
+@1\tfirst-up\nfn/space.up\tedit_menu\nfull/a.up\tedit_menu		3	-2	false	false	false	false	true
+@1\tfirst-up\nfn/.up\tvtext:$minute\nfn/.up.look\ttext\nfn/.up.label\t，		2	-1	true	false	false	true	false
+@1\tfirst-up\nfn/backspace.up\tfirst\nfn/backspace.up.look\ttext\nfn/backspace.up.label\tß	fn/backspace	1	-2	true	false	false	true	false
+@1\tfirst-down\nfull/a.down\tswipe_select\nfull/a.down.look\ttext		3	-2	true	false	false	false	true
+@1\tfirst-up\nfn/space.up\tedit_menu\nfn/space.up.look\ttext\nfn/space.up.label\t.\nfn/comma.up\tswipe_select	space	1	2	true	false	false	false	false
+@1\tfirst-up\nfn/backspace.down\tswipe_select	comma	2	0	true	false	false	false	true
+@1\tfirst-down\nfn/space.down\tswipe_select\nfn/space.down.look\ttext\nfn/space.down.label\t你好\nfn/space.up\tnone	space	2	1	false	false	true	true	true
+@1\tfirst-down\nfn/space.down\tnone\nfn/space.down.look\ttext\nfn/space.down.label\t你好\nfn/space.up\tcopy	full/a	1	-2	false	false	false	true	true
+@1\tfirst-up\nfn/comma.down\tswipe_select\nfn/comma.down.look\ttext\nfn/comma.down.label\t$minute\nfn/comma.down\tchoose_input_method\nfn/comma.down.look\ttext\nfn/comma.down.label\t，	comma	3	2	true	false	true	false	false
+@1\tfirst-down\nfn/backspace.down\tvtext:B\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t你好\nfn/backspace.down\tfirst\nfn/backspace.down.look\ttext	comma	0	-1	false	false	false	false	false
+@1\tfirst-down	full/a	0	-1	true	true	true	false	true
+@1\tfirst-up\nfn/space.down\tswipe_select	space	1	2	true	false	false	false	true
+@1\tfirst-up\nfn/.up\tvtext:$hour:$minute\nfn/.up.look\ttext		1	-2	true	false	false	false	true
+@1\tfirst-down\nfn/space.down\tswipe_select	fn/backspace	3	-1	false	false	false	false	true
+@1\tfirst-up\nfull/a.down\tstroke_z\nfn/comma.down\tcopy\nfn/comma.down.look\ttext\nfn/comma.down.label\t你好	comma	0	1	true	false	false	false	true
+@1\tfirst-up\nfn/comma.up\tnone\nfn/comma.up.look\ttext\nfn/comma.up.label\ta\nfn/comma.down\tedit_menu\nfn/comma.down.look\ttext	comma	1	-2	true	false	false	true	false
+@1\tfirst-up\nfn/backspace.down\ttext:$hour:$minute\nfn/space.up\tswipe_select\nfn/space.up.look\ttext	space	3	-2	true	false	true	true	true
+@1\tfirst-up\nfn/space.down\tnone	space	1	1	false	false	false	true	false
+@1\tfirst-down	comma	1	-2	true	true	false	true	true
+@1\tfirst-up\nfull/a.down\tstroke_z\nfull/a.down.look\ttext\nfn/space.up\tcopy	space	0	1	false	true	false	true	false
+@1\tfirst-up\nfn/.up\tchoose_input_method		0	-1	true	false	true	false	true
+@1\tfirst-down\nfn/.down\tchoose_input_method\nfn/.down.look\ttext\nfn/.down.label\t$second\nfn/backspace.up\tvtext:B\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t1		0	2	false	false	false	false	true
+@1\tfirst-down\nfn/space.down\tedit_menu\nfull/a.down\ttext:b	full/a	3	1	true	true	true	false	true
+@1\tfirst-up\nfn/backspace.down\tnone\nfn/backspace.down.look\ttext\nfn/backspace.down.label\txyz		2	-2	false	false	false	true	false
+@1\tfirst-up\nfull/a.up\tedit_menu\nfull/a.up.look\ttext\nfull/a.up.label\t$minute\nfn/space.up\tnone	space	2	-1	false	false	false	true	false
+@1\tfirst-down\nfn/.down\tswipe_select\nfn/.down.look\ttext\nfn/.down.label\t\\\\		1	-2	true	false	false	false	false
+@1\tfirst-down\nfn/backspace.down\tedit_menu\nfn/backspace.up\ttext:\\\\	fn/backspace	3	1	false	true	false	false	true
+@1\tfirst-up\nfn/comma.up\tedit_menu		3	2	true	false	false	false	true
+@1\tfirst-down\nfn/comma.up\tswipe_select		1	-2	true	false	false	false	true
+@1\tfirst-up\nfn/backspace.down\tswipe_select\nfn/backspace.down.look\ttext	fn/backspace	2	0	false	false	false	true	true
+@1\tfirst-down\nfn/space.down\tswipe_select\nfn/space.down\tedit_menu	space	2	0	true	false	false	true	false
+@1\tfirst-down	full/a	2	1	true	false	false	true	true
+@1\tfirst-up\nfn/backspace.down\temoji\nfn/backspace.down.look\ttext\nfn/.up\tedit_menu\nfn/.up.look\ttext\nfn/.up.label\t.		0	-1	true	true	false	true	true
+@1\tfirst-up\nfn/.down\tedit_menu\nfn/.down.look\ttext\nfn/.down.label\t😀\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfull/a.up.label\tB		3	-1	false	false	false	false	true
+@1\tfirst-down\nfn/space.up\tcopy\nfn/space.up\tundo\nfn/space.up.look\ttext	space	3	2	false	true	false	false	false
+@1\tfirst-down\nfull/a.down\tundo\nfull/a.down.look\ttext	space	1	2	false	false	false	false	false
+@1\tfirst-down\nfn/backspace.down\tedit_menu\nfn/backspace.down\tswipe_select	fn/backspace	0	-1	false	false	false	true	false
+@1\tfirst-down\nfn/.up\tcopy\nfull/a.down\tedit_menu\nfull/a.down.look\ttext\nfull/a.down.label\t，		0	-1	false	false	true	false	true
+@1\tfirst-down\nfn/comma.down\tnone\nfn/comma.down.look\ttext\nfn/comma.down.label\t$second\nfn/space.up\tswipe_select\nfn/space.up.look\ttext	comma	3	-2	true	true	false	false	false
+@1\tfirst-up\nfn/backspace.up\tswipe_select	fn/backspace	0	1	false	false	false	false	true
+@1\tfirst-down\nfull/a.down\tstroke_z\nfull/a.down.look\ttext\nfn/space.down\tchoose_input_method\nfn/space.down.look\ttext	comma	1	-2	true	false	false	true	false
+@1\tfirst-up\nfn/.down\tedit_menu\nfn/.down.look\ttext\nfn/.down.label\t，\nfn/.up\tselect_to_start\nfn/.up.look\ttext		0	-2	true	false	false	false	true
+@1\tfirst-up\nfn/space.up\tedit_menu\nfn/space.up.look\ttext\nfn/space.up.label\t.\nfn/space.up\tstroke_z	comma	3	-2	false	false	false	false	false
+@1\tfirst-down\nfull/a.down\tchoose_input_method\nfull/a.down\tvtext:xyz	space	1	-1	true	false	false	false	false
+@1\tfirst-down\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfn/space.down\tfirst\nfn/space.down.look\ttext\nfn/space.down.label\t:		2	-2	true	false	false	true	false
+@1\tfirst-down\nfull/a.down\tcopy\nfull/a.down.look\ttext\nfn/space.up\tvtext:b\nfn/space.up.look\ttext\nfn/space.up.label\t😀	full/a	3	-1	true	false	true	true	true
+@1\tfirst-up\nfn/space.up\tswipe_select\nfn/space.up.look\ttext\nfn/space.up\tstroke_z\nfn/space.up.look\ttext\nfn/space.up.label\ta$no	space	2	0	false	false	true	false	true
+@1\tfirst-up\nfn/comma.down\tswipe_select	fn/backspace	2	-1	true	false	false	true	false
+@1\tfirst-up\nfn/space.up\tedit_menu\nfn/space.up.look\ttext\nfull/a.up\tswipe_select\nfull/a.up.look\ttext	space	2	0	false	false	false	false	true
+@1\tfirst-up\nfn/comma.up\tchoose_input_method\nfull/a.up\tfirst	comma	2	-2	true	false	false	false	false
+@1\tfirst-down\nfn/.up\tvoice		2	1	true	false	true	false	true
+@1\tfirst-up\nfull/a.up\tcopy\nfn/comma.up\tcopy	full/a	0	-1	true	false	false	false	false
+@1\tfirst-up\nfn/backspace.down\ttext:a$no	fn/backspace	0	-2	false	false	false	false	false
+@1\tfirst-up\nfull/a.down\tedit_menu		0	1	false	false	false	true	true
+@1\tfirst-up\nfn/backspace.up\tstroke_z\nfn/backspace.up.look\ttext\nfull/a.up\tswipe_select\nfull/a.up.look\ttext	fn/backspace	2	-2	true	false	false	false	true
+@1\tfirst-down\nfn/backspace.up\tswipe_select\nfn/backspace.up\tedit_menu	fn/backspace	1	2	true	false	false	false	false
+@1\tfirst-down\nfn/space.up\tstroke_z\nfn/space.up.look\ttext\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext	comma	2	1	true	false	false	false	true
+@1\tfirst-down\nfn/comma.down\tstroke_z\nfn/comma.down.look\ttext		0	-2	true	false	false	true	false
+@1\tfirst-up\nfull/a.up\tedit_menu\nfn/backspace.up\tedit_menu\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t$no	fn/backspace	2	-1	true	false	true	true	false
+@1\tfirst-down\nfull/a.up\tnone\nfn/comma.down\tnone\nfn/comma.down.look\ttext\nfn/comma.down.label\ta$no	full/a	2	-1	true	false	false	true	true
+@1\tfirst-down\nfn/backspace.up\tnone\nfn/backspace.up.look\ttext\nfn/backspace.up\tfirst	fn/backspace	3	-2	true	true	true	false	false
+@1\tfirst-down\nfn/.up\tswipe_select\nfn/.up.look\ttext\nfn/.up.label\t$hour:$minute\nfn/space.up\tcopy		1	0	false	true	false	true	true
+@1\tfirst-up\nfn/backspace.up\tvtext::\nfn/backspace.up.look\ttext\nfn/backspace.up.label\tB\nfn/space.down\tstroke_z\nfn/space.down.look\ttext\nfn/space.down.label\t$minute	space	0	0	true	false	false	false	false
+@1\tfirst-down\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfull/a.up.label\ta\nfn/backspace.up\tedit_menu\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t$minute	full/a	2	-2	true	false	false	true	false
+@1\tfirst-up\nfull/a.down\tstroke_z\nfull/a.down.look\ttext\nfn/backspace.up\tfirst	fn/backspace	3	-2	false	false	false	true	false
+@1\tfirst-down\nfn/space.down\tswipe_select\nfn/space.down.look\ttext	full/a	0	2	false	false	false	true	true
+@1\tfirst-down\nfn/space.down\tfirst\nfn/space.down.look\ttext\nfn/space.down.label\té\nfn/.up\tedit_menu		0	1	true	false	false	true	true
+@1\tfirst-up\nfn/comma.down\temoji\nfn/space.down\tswipe_select	full/a	1	1	true	false	false	false	true
+@1\tfirst-down\nfn/.up\tchoose_input_method\nfn/.up.look\ttext\nfn/.up.label\t:		2	0	true	false	false	true	false
+@1\tfirst-down\nfull/a.down\tswipe_select\nfull/a.down.look\ttext\nfull/a.down.label\té\nfn/space.up\tcopy\nfn/space.up.look\ttext	space	1	0	false	false	false	true	false
+@1\tfirst-down\nfn/comma.down\ttext:1\nfn/comma.down.look\ttext\nfn/comma.down.label\t$minute\nfn/comma.down\ttext:😀\nfn/comma.down.look\ttext	comma	1	-1	false	true	false	true	true
+@1\tfirst-down\nfn/space.up\tvtext:ß\nfn/space.down\tswipe_select\nfn/space.down.look\ttext\nfn/space.down.label\tB	space	3	-1	true	false	false	true	true
+@1\tfirst-down\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext		1	-2	true	false	false	false	true
+@1\tfirst-down\nfn/space.up\tswipe_select\nfn/backspace.up\tcopy\nfn/backspace.up.look\ttext\nfn/backspace.up.label\té	full/a	0	-2	true	false	false	false	false
+@1\tfirst-down\nfn/backspace.up\tedit_menu\nfn/backspace.up\tchoose_input_method	fn/backspace	3	1	true	false	false	true	false
+@1\tfirst-up\nfn/space.down\tswipe_select\nfn/space.down.look\ttext\nfn/space.down.label\t$second\nfn/space.up\tnone\nfn/space.up.look\ttext\nfn/space.up.label\tB	space	0	-2	true	false	false	false	true
+@1\tfirst-down\nfull/a.up\tedit_menu\nfull/a.up.look\ttext\nfn/.down\tedit_menu\nfn/.down.look\ttext\nfn/.down.label\txyz		3	-1	true	false	true	true	false
+@1\tfirst-down\nfn/comma.down\tfirst\nfn/comma.down.look\ttext\nfn/comma.down.label\t$minute\nfull/a.up\tswipe_select\nfull/a.up.look\ttext		2	1	true	true	false	true	false
+@1\tfirst-up\nfn/comma.down\tchoose_input_method\nfull/a.up\tstroke_z	comma	2	0	false	false	false	false	false
+@1\tfirst-down\nfn/comma.down\tfirst\nfn/comma.down.look\ttext\nfn/comma.down.label\t😀\nfn/backspace.down\tswipe_select\nfn/backspace.down.look\ttext	space	0	-1	true	false	false	true	false
+@1\tfirst-down\nfn/comma.up\tcopy\nfn/comma.up.look\ttext\nfn/comma.up\tfield_start	comma	1	1	true	false	true	true	true
+@1\tfirst-up\nfn/comma.down\tswipe_select		0	1	true	true	false	true	true
+@1\tfirst-up\nfn/.up\tedit_menu\nfn/.up.look\ttext\nfn/.up.label\txyz		3	2	true	false	false	true	false
+@1\tfirst-down\nfn/backspace.up\tswipe_select\nfn/backspace.up\tredo	fn/backspace	3	2	false	false	false	false	true
+@1\tfirst-down\nfull/a.down\tcopy		2	2	false	false	false	false	true
+@1\tfirst-down\nfn/comma.down\tfirst\nfull/a.up\tcopy	comma	1	0	false	false	false	false	true
+@1\tfirst-up\nfn/comma.up\tvtext:B\nfn/comma.up.look\ttext\nfn/comma.up.label\tß	comma	3	-1	false	false	false	true	true
+@1\tfirst-down\nfn/space.up\tedit_menu\nfull/a.down\tcopy	full/a	3	-1	true	false	false	true	false
+@1\tfirst-up\nfn/comma.down\ttext:，		2	-1	false	true	false	false	false
+@1\tfirst-up\nfn/backspace.up\tvtext:😀\nfn/backspace.up.look\ttext	space	0	-1	true	false	false	true	true
+@1\tfirst-up\nfn/backspace.down\tedit_menu\nfn/comma.up\tvtext:a\nfn/comma.up.look\ttext	fn/backspace	0	-1	false	false	false	false	true
+@1\tfirst-down\nfn/backspace.up\tvtext:\\\\\nfn/backspace.down\tchoose_input_method\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t，	fn/backspace	0	2	false	false	false	true	false
+@1\tfirst-down\nfn/.up\tswipe_select\nfull/a.down\tstroke_z\nfull/a.down.look\ttext		3	-1	true	false	true	true	true
+@1\tfirst-up\nfull/a.up\tedit_menu\nfull/a.down\tvtext:$second\nfull/a.down.look\ttext	full/a	3	2	false	false	false	false	false
+@1\tfirst-up\nfn/backspace.up\tswipe_select\nfn/comma.up\tstroke_z\nfn/comma.up.look\ttext	space	1	2	false	false	false	true	true
+@1\tfirst-up\nfn/.up\tswipe_select\nfn/.up.look\ttext		1	1	false	false	false	false	true
+@1\tfirst-down	full/a	0	0	false	false	false	false	false
+@1\tfirst-up\nfn/space.up\tselect_all\nfull/a.up\tedit_menu		0	1	true	false	false	false	true
+@1\tfirst-down\nfull/a.down\tchoose_input_method\nfn/backspace.up\tswipe_select	full/a	0	-1	false	false	false	false	false
+@1\tfirst-down\nfn/comma.up\tswipe_select	space	0	-1	true	true	false	true	true
+@1\tfirst-down\nfull/a.up\tswipe_select	fn/backspace	2	1	false	false	false	true	true
+@1\tfirst-up\nfn/backspace.up\tvtext:\\\\\nfn/backspace.up.look\ttext\nfn/space.up\tswipe_select	space	2	1	false	false	false	false	true
+@1\tfirst-down\nfull/a.up\ttext:.\nfull/a.up.look\ttext		1	2	true	false	false	true	true
+@1\tfirst-down\nfn/backspace.up\tnone\nfn/backspace.up.look\ttext\nfn/backspace.down\tcopy\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t$minute	fn/backspace	2	1	true	false	false	true	true
+@1\tfirst-down\nfn/comma.up\tnone\nfn/comma.up.look\ttext\nfn/backspace.up\tswipe_select\nfn/backspace.up.look\ttext	fn/backspace	3	1	true	true	false	true	true
+@1\tfirst-up\nfn/backspace.down\tswipe_select\nfn/comma.up\tswipe_select	space	1	-2	true	true	false	false	false
+@1\tfirst-down\nfn/space.down\tfirst\nfn/space.down.look\ttext\nfn/space.down.label\txyz\nfull/a.up\tnone	full/a	2	-1	false	false	true	false	false
+@1\tfirst-up\nfn/backspace.up\ttext:ß\nfn/backspace.up.look\ttext\nfn/backspace.up\tswipe_select		2	2	true	true	false	true	false
+@1\tfirst-up\nfn/comma.down\tstroke_z\nfn/comma.up\tedit_menu\nfn/comma.up.look\ttext	comma	0	2	false	false	false	true	false
+@1\tfirst-down\nfn/backspace.up\tstroke_s\nfn/.up\tpaste		3	1	true	false	true	false	true
+@1\tfirst-up\nfn/.down\tfirst\nfn/backspace.down\tnone		3	2	false	true	false	true	false
+@1\tfirst-down\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext\nfn/comma.up.label\t你好\nfull/a.down\tswipe_select\nfull/a.down.look\ttext\nfull/a.down.label\ta		0	0	true	false	false	false	true
+@1\tfirst-down\nfn/backspace.up\tswipe_select\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t，		2	1	false	false	false	false	false
+@1\tfirst-down\nfull/a.up\tcopy\nfn/comma.up\tnone	comma	2	-2	true	false	false	true	false
+@1\tfirst-down\nfn/backspace.up\tcopy\nfn/backspace.up.look\ttext	space	3	-2	true	true	false	true	true
+@1\tfirst-up\nfull/a.up\tstroke_z\nfn/space.down\tcopy	full/a	2	2	true	false	true	true	false
+@1\tfirst-down\nfn/comma.up\tchoose_input_method\nfn/comma.up.look\ttext		3	-2	false	false	false	true	false
+@1\tfirst-down\nfn/space.up\tnone\nfn/space.up.look\ttext	space	1	1	false	false	false	false	false
+@1\tfirst-up\nfn/comma.up\ttext:，\nfn/comma.up.look\ttext\nfull/a.down\tvtext:\\\\\nfull/a.down.look\ttext\nfull/a.down.label\t，		2	-2	false	false	false	true	false
+@1\tfirst-up	full/a	1	0	true	false	false	false	true
+@1\tfirst-down		1	0	true	true	false	false	true
+@1\tfirst-down\nfull/a.up\tnone\nfull/a.up.look\ttext\nfull/a.up.label\t😀\nfn/space.up\tvtext:\\\\	space	0	-2	false	false	false	false	true
+@1\tfirst-down\nfn/.up\tchoose_input_method\nfn/.up\tswipe_select		3	-1	true	false	false	true	false
+@1\tfirst-down\nfull/a.down\tstroke_z\nfn/backspace.down\tswipe_select\nfn/backspace.down.look\ttext	fn/backspace	3	2	false	false	false	true	false
+@1\tfirst-up\nfn/space.down\tswipe_select\nfn/space.down\tedit_menu		2	2	false	false	false	false	true
+@1\tfirst-down\nfull/a.down\tnone\nfull/a.down\tstroke_s	full/a	1	1	true	true	false	false	true
+@1\tfirst-up\nfn/space.down\tswipe_select		1	1	false	true	false	true	false
+@1\tfirst-up\nfull/a.down\tswipe_select\nfull/a.down.look\ttext\nfull/a.down.label\t$minute\nfn/space.up\ttext:$minute	space	3	-1	true	false	false	false	true
+@1\tfirst-down\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfn/comma.up\tnone\nfn/comma.up.look\ttext\nfn/comma.up.label\t:		1	1	false	false	false	true	false
+@1\tfirst-up\nfull/a.up\tfirst	full/a	0	1	true	false	false	true	true
+@1\tfirst-up\nfn/space.up\tstroke_z\nfn/backspace.up\tfirst	full/a	0	-2	false	true	false	true	false
+@1\tfirst-up\nfn/comma.down\tswipe_select\nfn/backspace.up\tcopy	comma	2	0	false	false	false	false	false
+@1\tfirst-up\nfn/space.down\tedit_menu\nfn/space.down.look\ttext\nfn/space.down.label\t:\nfn/comma.down\ttext:$second	comma	0	1	false	true	true	true	true
+@1\tfirst-up\nfn/backspace.down\tvtext:xyz\nfn/backspace.up\tswipe_select		2	2	true	false	false	false	true
+@1\tfirst-up\nfn/backspace.up\tnone\nfn/backspace.up.look\ttext	fn/backspace	3	-1	true	false	false	false	false
+@1\tfirst-down\nfn/comma.up\ttext:é	comma	3	-2	true	false	false	false	true
+@1\tfirst-up\nfn/backspace.up\tstroke_z\nfn/backspace.up.look\ttext\nfn/space.down\tedit_menu	space	2	2	false	false	false	true	true
+@1\tfirst-up\nfn/space.up\tedit_menu\nfn/space.up\tedit_menu\nfn/space.up.look\ttext\nfn/space.up.label\t$second	space	0	0	false	false	false	true	false
+@1\tfirst-up\nfn/comma.up\tstroke_z	space	2	-2	false	false	false	true	true
+@1\tfirst-up\nfn/backspace.down\tvtext:\\\\\nfn/backspace.down.look\ttext	fn/backspace	3	2	false	false	true	true	true
+@1\tfirst-down\nfn/comma.up\ttext:xyz\nfn/comma.up.look\ttext\nfn/.up\tselect_to_end		2	-2	true	false	false	false	false
+@1\tfirst-up\nfn/comma.down\tswipe_select\nfn/comma.down.look\ttext\nfn/comma.down.label\t\\\\	comma	2	-1	false	false	false	false	true
+@1\tfirst-up\nfn/space.down\tswipe_select\nfn/space.down.look\ttext	space	1	-2	false	false	false	false	false
+@1\tfirst-up		0	-1	false	false	false	true	true
+@1\tfirst-up\nfn/comma.up\tchoose_input_method\nfn/comma.up.look\ttext\nfn/backspace.down\trestore		2	-2	false	false	false	true	true
+@1\tfirst-down\nfn/.up\tnone\nfn/.up.look\ttext		2	2	true	false	false	true	false
+@1\tfirst-up\nfull/a.down\tfirst\nfull/a.down.look\ttext\nfn/space.up\tfirst\nfn/space.up.look\ttext	full/a	0	2	false	false	false	false	true
+@1\tfirst-up\nfull/a.up\tswipe_select\nfn/backspace.down\tfirst\nfn/backspace.down.look\ttext	full/a	0	-2	false	true	false	false	true
+@1\tfirst-up\nfull/a.up\tstroke_z		0	-2	false	false	true	true	false
+@1\tfirst-down\nfn/space.up\tstroke_z\nfn/space.up.look\ttext\nfn/space.up.label\t$minute\nfn/.down\tedit_menu		2	1	false	false	false	false	false
+@1\tfirst-up\nfn/backspace.up\ttext:é\nfn/backspace.up.look\ttext\nfn/.up\ttext:B		2	0	false	false	false	false	false
+@1\tfirst-down\nfn/comma.up\tpaste\nfn/space.up\tswipe_select	space	0	1	true	false	false	false	false
+@1\tfirst-up\nfn/.down\tchoose_input_method		3	0	true	false	false	true	false
+@1\tfirst-down\nfn/backspace.up\tstroke_z\nfull/a.down\ttext:$no	fn/backspace	1	2	true	false	false	false	false
+@1\tfirst-up\nfn/backspace.up\tcut\nfn/backspace.up.look\ttext\nfn/backspace.up.label\té\nfn/space.up\tvtext:b\nfn/space.up.look\ttext\nfn/space.up.label\t:	space	1	1	true	false	false	true	true
+@1\tfirst-up\nfn/backspace.up\tfirst\nfn/backspace.up.look\ttext	fn/backspace	0	0	true	false	false	true	false
+@1\tfirst-down\nfn/.up\tchoose_input_method		3	-2	false	true	false	false	false
+@1\tfirst-down\nfn/backspace.down\tfirst\nfn/backspace.down\tswipe_select	fn/backspace	2	-2	false	false	false	true	true
+@1\tfirst-up\nfn/space.up\tswipe_select\nfn/comma.up\ttext:\\\\	comma	1	-2	true	false	false	false	false
+@1\tfirst-down\nfn/space.up\ttext:你好\nfn/comma.down\tfirst\nfn/comma.down.look\ttext		0	-1	true	false	false	true	true
+@1\tfirst-up\nfn/comma.down\tchoose_input_method\nfn/space.up\tcopy	space	3	-2	true	false	false	true	false
+@1\tfirst-down\nfn/backspace.up\tswipe_select\nfn/backspace.up.look\ttext\nfn/.up\tedit_menu		3	-1	false	false	false	false	true
+@1\tfirst-down\nfull/a.down\tnone\nfull/a.down.look\ttext\nfull/a.down.label\t1\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfull/a.up.label\t😀	full/a	0	0	true	false	true	false	false
+@1\tfirst-down		1	-2	false	false	true	true	false
+@1\tfirst-up\nfn/backspace.down\tchoose_input_method		2	0	false	false	false	false	false
+@1\tfirst-up\nfn/space.up\tnone\nfn/space.up.look\ttext\nfn/space.up.label\t1	fn/backspace	0	0	false	true	false	false	false
+@1\tfirst-up\nfn/backspace.down\tvtext:ß	fn/backspace	3	1	true	false	false	true	false
+@1\tfirst-down\nfn/backspace.up\tstroke_z\nfn/backspace.up.look\ttext\nfn/comma.up\tfirst\nfn/comma.up.look\ttext	comma	2	2	true	false	false	true	true
+@1\tfirst-down\nfn/backspace.down\tswipe_select\nfn/comma.down\tedit_menu	fn/backspace	3	0	false	false	false	false	false
+@1\tfirst-down\nfn/backspace.down\tswipe_select\nfull/a.up\tvtext:é\nfull/a.up.look\ttext\nfull/a.up.label\tß	space	2	-2	true	true	false	false	false
+@1\tfirst-up\nfn/backspace.up\tedit_menu\nfull/a.down\tedit_menu	space	2	-2	false	false	false	false	true
+@1\tfirst-down\nfn/backspace.up\tvtext:B\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t😀\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfull/a.up.label\tß	fn/backspace	3	-2	true	false	false	false	true
+@1\tfirst-down\nfn/space.down\tchoose_input_method\nfn/comma.up\tstroke_z\nfn/comma.up.look\ttext		2	-1	true	true	false	true	true
+@1\tfirst-down\nfn/.up\tstroke_z\nfn/.up.look\ttext		3	-1	false	false	false	true	true
+@1\tfirst-up\nfn/.up\tedit_menu\nfn/comma.down\tswipe_select		2	2	false	true	false	false	false
+@1\tfirst-up\nfull/a.down\tedit_menu\nfn/backspace.up\tswipe_select	space	0	2	false	false	false	true	false
+@1\tfirst-up\nfn/space.down\tswipe_select\nfn/backspace.down\tfirst\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t$no	fn/backspace	3	-2	false	false	false	false	false
+@1\tfirst-up\nfn/comma.up\tstroke_s	comma	0	1	false	false	false	false	true
+@1\tfirst-down\nfn/.up\tnone\nfn/.up.look\ttext\nfn/space.down\tclear\nfn/space.down.look\ttext		2	-1	true	false	false	false	true
+@1\tfirst-down\nfn/backspace.down\tswipe_select\nfn/backspace.up\tchoose_input_method\nfn/backspace.up.look\ttext	fn/backspace	1	1	false	true	false	false	false
+@1\tfirst-down\nfn/backspace.down\tswipe_select\nfn/backspace.down.look\ttext\nfn/space.down\tstroke_z\nfn/space.down.look\ttext\nfn/space.down.label\t$hour:$minute		0	1	true	true	false	true	true
+@1\tfirst-down\nfn/space.down\tswipe_select\nfn/comma.down\tswitch_input_method\nfn/comma.down.look\ttext\nfn/comma.down.label\t$second		3	1	true	true	false	true	false
+@1\tfirst-up\nfull/a.down\tvtext:$second\nfull/a.down.look\ttext\nfull/a.up\tvtext:1	full/a	0	-2	true	false	true	false	false
+@1\tfirst-down\nfn/backspace.down\tstroke_z\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t$minute\nfull/a.down\tswipe_select	full/a	1	-2	false	false	false	true	true
+@1\tfirst-up\nfn/space.down\tfirst\nfn/space.down.look\ttext\nfn/space.down.label\ta\nfn/comma.down\tcopy		0	-2	true	false	false	true	true
+@1\tfirst-up\nfn/.down\tchoose_keyboard\nfn/.down.look\ttext\nfn/.down.label\t$no\nfn/backspace.down\tcopy\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t\\\\		1	-2	false	false	false	false	false
+@1\tfirst-down\nfn/space.up\tswipe_select\nfn/space.down\tstroke_z	space	1	-1	false	false	false	true	false
+@1\tfirst-up\nfn/backspace.down\tstroke_z\nfn/.up\tvtext:😀\nfn/.up.look\ttext		2	-2	false	false	false	true	true
+@1\tfirst-down\nfn/backspace.down\tedit_menu\nfn/backspace.down.look\ttext	space	0	2	true	false	false	true	true
+@1\tfirst-down\nfn/space.down\tedit_menu\nfn/comma.up\tswipe_select	fn/backspace	1	0	false	false	false	true	false
+@1\tfirst-up\nfn/space.down\tswipe_select\nfn/.up\tswipe_select		0	1	true	true	false	false	true
+@1\tfirst-up\nfn/comma.down\tvtext:你好\nfn/comma.down.look\ttext	comma	2	0	false	false	false	true	false
+@1\tfirst-down\nfn/comma.down\tchoose_input_method\nfn/comma.up\tswipe_select	comma	2	2	false	false	false	true	false
+@1\tfirst-up\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext\nfn/comma.up.label\ta\nfn/space.up\tcopy		1	-2	true	false	false	false	true
+@1\tfirst-up\nfn/backspace.down\tswipe_select\nfn/backspace.down.look\ttext		1	0	true	true	false	true	true
+@1\tfirst-up\nfn/backspace.down\tswitch_input_method		0	2	false	false	false	true	false
+@1\tfirst-up\nfull/a.up\tedit_menu\nfull/a.up.look\ttext\nfull/a.up.label\t.\nfn/.up\tcopy		2	0	true	false	false	false	true
+@1\tfirst-down\nfn/backspace.up\tquick_input\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t😀\nfn/comma.down\tedit_menu	comma	1	-1	true	false	false	false	true
+@1\tfirst-up\nfull/a.down\tswipe_select\nfull/a.down.look\ttext\nfull/a.down.label\t你好\nfn/space.down\tswipe_select\nfn/space.down.look\ttext\nfn/space.down.label\t😀	fn/backspace	0	2	true	false	false	true	true
+@1\tfirst-up\nfn/backspace.down\tchoose_input_method\nfn/backspace.down.look\ttext\nfn/backspace.down.label\ta	comma	2	2	false	false	true	true	false
+@1\tfirst-down\nfull/a.down\tcopy	full/a	0	-1	true	false	false	true	true
+@1\tfirst-down\nfn/space.down\tstroke_p\nfull/a.down\ttext:，\nfull/a.down.look\ttext	full/a	3	-2	false	true	false	true	false
+@1\tfirst-down\nfn/comma.down\tedit_menu\nfn/comma.down.look\ttext\nfn/comma.down.label\té	comma	3	0	false	false	false	false	false
+@1\tfirst-up\nfn/space.down\tswipe_select\nfn/space.down.look\ttext\nfn/backspace.down\tedit_menu	fn/backspace	3	2	true	false	false	false	true
+@1\tfirst-up\nfn/comma.up\tswipe_select		0	2	false	true	false	false	true
+@1\tfirst-down\nfn/comma.down\tcopy\nfn/.up\tstroke_z\nfn/.up.look\ttext		3	0	false	false	false	false	false
+@1\tfirst-down\nfull/a.up\ttext:，	fn/backspace	1	0	true	false	false	true	true
+@1\tfirst-up\nfn/comma.up\tedit_menu\nfn/comma.up.look\ttext\nfn/backspace.down\tvtext:ß\nfn/backspace.down.look\ttext	comma	1	0	false	false	false	false	true
+@1\tfirst-up\nfn/backspace.up\tfirst	full/a	0	2	false	false	false	false	true
+@1\tfirst-down\nfn/backspace.down\tswipe_select\nfn/space.down\tchoose_input_method\nfn/space.down.look\ttext\nfn/space.down.label\t$minute	comma	1	-1	false	false	false	true	false
+@1\tfirst-up\nfn/comma.up\tfirst\nfn/comma.up.look\ttext\nfn/comma.up.label\t:\nfn/comma.up\thide_keyboard\nfn/comma.up.look\ttext\nfn/comma.up.label\txyz	comma	2	-1	false	false	false	true	true
+@1\tfirst-down\nfn/comma.up\tnone\nfn/comma.up.look\ttext\nfn/backspace.down\tswitch_input_method	space	3	-1	false	false	false	true	true
+@1\tfirst-up\nfn/space.up\ttext:.\nfn/.down\tstroke_z		2	1	false	false	false	true	true
+@1\tfirst-down\nfull/a.down\ttext:$no		3	1	true	false	false	true	false
+@1\tfirst-down\nfn/comma.up\tedit_menu\nfn/comma.up.look\ttext\nfn/comma.down\tswipe_select	comma	3	1	false	true	false	true	false
+@1\tfirst-up\nfn/backspace.up\tfield_start\nfull/a.up\tnone\nfull/a.up.look\ttext\nfull/a.up.label\t:	fn/backspace	2	-1	false	true	true	false	false
+@1\tfirst-down\nfn/backspace.up\tedit_menu		1	1	false	false	true	false	true
+@1\tfirst-down\nfn/.down\tswipe_select\nfn/.down.look\ttext\nfn/.down.label\tß\nfn/.up\tswipe_select\nfn/.up.look\ttext\nfn/.up.label\t:		2	0	true	false	false	false	true
+@1\tfirst-down\nfn/backspace.down\tchoose_input_method\nfn/backspace.up\tnone		3	2	true	false	false	false	true
+@1\tfirst-down\nfn/comma.up\tfirst	fn/backspace	2	-2	false	false	false	false	true
+@1\tfirst-up\nfn/.down\tchoose_input_method\nfn/.down.look\ttext\nfn/comma.down\tvtext:a\nfn/comma.down.look\ttext		2	0	true	false	false	true	false
+@1\tfirst-up\nfn/backspace.up\tvtext:a\nfn/backspace.up.look\ttext\nfn/.up\tchoose_input_method\nfn/.up.look\ttext		0	2	false	false	true	true	true
+@1\tfirst-up\nfn/backspace.up\tpaste\nfn/comma.down\ttext:é\nfn/comma.down.look\ttext\nfn/comma.down.label\ta	comma	1	-2	true	false	true	false	false
+@1\tfirst-down\nfn/comma.up\tvtext:\\\\\nfn/comma.up.look\ttext\nfn/comma.up.label\tB\nfn/comma.down\tnone	comma	3	1	true	false	false	false	true
+@1\tfirst-up\nfn/space.down\tedit_menu	space	3	1	true	true	false	false	true
+@1\tfirst-up\nfn/comma.up\tstroke_z\nfn/comma.up.look\ttext\nfn/comma.up\tvtext:a	comma	0	1	true	false	false	false	true
+@1\tfirst-up\nfn/.down\tedit_menu\nfn/.down\tswipe_select\nfn/.down.look\ttext\nfn/.down.label\t$second		2	0	false	false	true	false	false
+@1\tfirst-down\nfn/space.down\ttext:ß\nfn/space.up\tvtext:😀\nfn/space.up.look\ttext\nfn/space.up.label\t$no		0	0	true	false	false	false	true
+@1\tfirst-down\nfn/space.up\tstroke_z	space	2	0	false	false	false	false	true
+@1\tfirst-down\nfn/comma.down\tchoose_input_method\nfn/comma.down.look\ttext\nfn/space.up\tedit_menu\nfn/space.up.look\ttext	comma	0	-2	true	true	false	false	true
+@1\tfirst-down\nfn/.down\tnone\nfn/.down.look\ttext\nfn/.down.label\t😀\nfn/.down\tswipe_select		3	2	false	false	false	true	false
+@1\tfirst-down\nfull/a.down\tstroke_z\nfull/a.down.look\ttext\nfull/a.down.label\ta	space	1	1	false	false	false	true	false
+@1\tfirst-up\nfn/comma.up\tvtext:B	space	3	-2	true	false	false	false	true
+@1\tfirst-down\nfn/comma.up\tfirst\nfn/backspace.up\tedit_menu\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t\\\\	space	3	2	false	false	false	true	false
+@1\tfirst-down\nfn/backspace.down\tswipe_select\nfn/backspace.down.look\ttext\nfull/a.up\ttext:😀	fn/backspace	0	-2	false	false	false	false	false
+@1\tfirst-down\nfn/comma.down\tstroke_z\nfn/.down\tchoose_input_method\nfn/.down.look\ttext		1	1	false	false	false	false	true
+@1\tfirst-up\nfull/a.up\tvtext:你好\nfull/a.up.look\ttext\nfull/a.up.label\t😀\nfn/space.up\tnone\nfn/space.up.look\ttext	full/a	2	2	true	true	false	true	true
+@1\tfirst-down\nfn/comma.down\tedit_menu\nfn/comma.up\tchoose_input_method\nfn/comma.up.look\ttext\nfn/comma.up.label\ta	comma	3	1	false	true	true	true	false
+@1\tfirst-up\nfull/a.up\tswipe_select	full/a	3	1	false	true	false	true	false
+@1\tfirst-up\nfn/space.up\tswipe_select\nfn/backspace.up\tnone	space	3	2	false	false	false	false	false
+@1\tfirst-up\nfn/backspace.up\tstroke_z\nfn/backspace.up.look\ttext\nfn/backspace.up.label\té\nfn/backspace.up\tstroke_z\nfn/backspace.up.look\ttext		0	-1	false	false	false	true	false
+@1\tfirst-down\nfn/space.down\tcopy\nfn/comma.down\tchoose_input_method	comma	1	1	true	false	true	true	false
+@1\tfirst-down\nfn/comma.down\tfirst\nfn/backspace.up\tedit_menu\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t，	comma	2	-2	true	false	false	false	true
+@1\tfirst-up\nfn/.down\tcopy\nfn/.down.look\ttext\nfn/.down.label\t你好\nfn/.down\tnone\nfn/.down.look\ttext		3	2	true	false	true	false	true
+@1\tfirst-up\nfn/backspace.up\tcut\nfn/backspace.up.look\ttext\nfn/space.up\tcopy	space	3	1	true	false	false	false	false
+@1\tfirst-up\nfn/comma.down\tedit_menu		0	1	false	false	false	true	true
+@1\tfirst-up\nfn/.up\tswipe_select\nfull/a.up\tswipe_select\nfull/a.up.look\ttext		1	1	false	false	false	true	false
+@1\tfirst-up\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext\nfn/backspace.down\tchoose_keyboard	fn/backspace	0	-1	true	false	false	false	false
+@1\tfirst-down\nfull/a.down\ttext:\\\\\nfull/a.down.look\ttext		3	1	true	true	true	true	false
+@1\tfirst-down\nfull/a.down\tfirst\nfull/a.down.look\ttext\nfn/comma.up\tedit_menu\nfn/comma.up.look\ttext\nfn/comma.up.label\t.	fn/backspace	0	1	false	false	false	true	false
+@1\tfirst-down\nfn/backspace.up\tchoose_input_method\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t，\nfn/backspace.up\tswipe_select	fn/backspace	2	2	true	false	false	false	false
+@1\tfirst-up\nfn/backspace.up\tswipe_select\nfn/backspace.up.look\ttext\nfn/backspace.up\tchoose_input_method\nfn/backspace.up.look\ttext	fn/backspace	3	1	true	true	false	false	true
+@1\tfirst-down\nfull/a.down\tcopy\nfn/space.up\tedit_menu	full/a	2	-1	false	false	false	false	true
+@1\tfirst-down\nfull/a.down\tchoose_input_method\nfull/a.down.look\ttext	fn/backspace	2	-2	true	false	false	true	false
+@1\tfirst-down\nfull/a.down\tswipe_select\nfull/a.up\tcopy	full/a	2	1	false	false	true	false	true
+@1\tfirst-up\nfn/comma.up\tstroke_z\nfn/backspace.up\tcopy\nfn/backspace.up.look\ttext\nfn/backspace.up.label\ta	fn/backspace	3	1	true	false	false	false	false
+@1\tfirst-up\nfn/space.up\tswipe_select\nfn/space.up.look\ttext\nfn/space.up.label\t😀\nfull/a.up\tvtext:b\nfull/a.up.look\ttext\nfull/a.up.label\t:	full/a	0	2	true	false	false	true	false
+@1\tfirst-up\nfull/a.down\tstroke_z	full/a	0	0	false	false	false	false	false
+@1\tfirst-down\nfull/a.down\tchoose_keyboard\nfull/a.down\tchoose_input_method	full/a	3	0	true	false	false	true	false
+@1\tfirst-down\nfn/space.up\tedit_menu	space	2	1	false	false	false	true	true
+@1\tfirst-down\nfn/comma.down\ttext:\\\\		2	0	true	true	true	false	true
+@1\tfirst-up\nfn/.down\tfirst\nfn/.down.look\ttext		3	0	false	false	false	false	true
+@1\tfirst-down\nfn/backspace.down\tswipe_select\nfn/backspace.up\tnone\nfn/backspace.up.look\ttext		3	-2	false	true	false	false	false
+@1\tfirst-down\nfn/space.up\tstroke_z	space	1	0	true	false	false	false	true
+@1\tfirst-up\nfn/comma.down\ttext:\\\\\nfn/comma.down.look\ttext\nfn/comma.down.label\t你好		2	2	true	false	false	false	true
+@1\tfirst-up\nfull/a.down\tedit_menu\nfull/a.up\ttext:a$no	fn/backspace	0	0	false	false	false	false	false
+@1\tfirst-up\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfn/backspace.down\tedit_menu	full/a	0	-1	false	true	false	true	true
+@1\tfirst-down\nfn/comma.down\tfirst	full/a	3	0	false	false	false	false	false
+@1\tfirst-down\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext	space	0	-2	false	false	false	true	true
+@1\tfirst-up\nfn/comma.down\tedit_menu\nfn/comma.down.look\ttext\nfn/comma.down.label\tb\nfn/backspace.down\tfirst	comma	1	-1	true	false	false	false	true
+@1\tfirst-down\nfn/comma.up\tedit_menu\nfn/comma.up.look\ttext\nfn/space.down\tstroke_z	comma	3	-2	false	false	false	false	false
+@1\tfirst-down\nfull/a.up\tswipe_select\nfull/a.up.look\ttext\nfull/a.up.label\tB\nfn/backspace.down\tnone	fn/backspace	3	-2	true	false	false	true	false
+@1\tfirst-up\nfn/comma.up\tswipe_select		2	-1	true	false	false	false	false
+@1\tfirst-down\nfn/backspace.up\tswitch_input_method\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t$no\nfn/backspace.up\tstroke_h\nfn/backspace.up.look\ttext	space	0	-1	true	false	false	false	false
+@1\tfirst-up\nfn/space.up\tswipe_select\nfn/space.up.look\ttext\nfull/a.down\tstroke_z\nfull/a.down.look\ttext\nfull/a.down.label\tß	full/a	3	-1	true	false	false	false	false
+@1\tfirst-down\nfn/comma.down\tswipe_select\nfn/comma.down.look\ttext\nfull/a.down\tfirst	full/a	1	-2	false	false	false	true	true
+@1\tfirst-up\nfn/comma.down\tedit_menu\nfn/comma.down.look\ttext\nfn/comma.down.label\t:	space	1	0	false	false	true	true	true
+@1\tfirst-down\nfn/space.down\tedit_menu\nfn/space.down.look\ttext	fn/backspace	3	-1	true	false	false	true	false
+@1\tfirst-up\nfn/space.up\tcopy\nfn/space.up.look\ttext\nfn/space.up.label\t$hour:$minute\nfn/backspace.up\tstroke_z\nfn/backspace.up.look\ttext	space	3	2	false	false	false	false	false
+@1\tfirst-down\nfn/backspace.down\tnone\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t😀\nfn/.up\tstroke_z		2	2	true	false	false	true	true
+@1\tfirst-down\nfull/a.up\tfield_end\nfull/a.up.look\ttext\nfull/a.up.label\t😀	fn/backspace	1	0	false	false	false	true	false
+@1\tfirst-down\nfull/a.up\tvtext:$minute\nfull/a.up.look\ttext\nfull/a.up.label\txyz	full/a	2	-1	true	true	false	true	false
+@1\tfirst-down\nfn/space.down\tedit_menu\nfn/space.down.look\ttext\nfull/a.up\tnone\nfull/a.up.look\ttext	full/a	0	1	false	false	false	true	true
+@1\tfirst-down\nfull/a.up\ttext:a$no\nfull/a.up.look\ttext	full/a	2	2	true	false	false	false	true
+@1\tfirst-down\nfn/backspace.down\tnone\nfn/backspace.down.look\ttext		2	-2	false	false	false	false	true
+@1\tfirst-down\nfn/backspace.up\tcopy\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t:\nfull/a.up\tedit_menu	full/a	0	0	false	true	false	true	true
+@1\tfirst-down\nfn/.up\ttext:😀\nfn/.up.look\ttext\nfn/.up.label\t.\nfn/space.down\tedit_menu		2	0	true	true	true	true	false
+@1\tfirst-up\nfn/space.up\tfirst	comma	3	2	false	false	true	true	false
+@1\tfirst-down\nfn/.up\tvtext:é\nfn/.down\tedit_menu\nfn/.down.look\ttext\nfn/.down.label\t😀		1	0	true	false	false	false	false
+@1\tfirst-up\nfn/space.up\tnone\nfn/space.up.look\ttext\nfn/space.up.label\txyz\nfn/comma.down\tswipe_select	comma	3	2	false	false	false	false	false
+@1\tfirst-up\nfn/backspace.down\tchoose_input_method	fn/backspace	1	-2	false	false	false	false	false
+@1\tfirst-down	comma	3	-2	false	true	false	false	true
+@1\tfirst-down\nfn/.up\tundo\nfn/backspace.up\tpaste\nfn/backspace.up.look\ttext		0	1	false	false	false	false	false
+@1\tfirst-down\nfn/space.up\tstroke_z\nfn/space.up.look\ttext\nfn/comma.down\tstroke_z\nfn/comma.down.look\ttext		0	-1	true	false	false	true	false
+@1\tfirst-down\nfn/space.down\tstroke_z\nfn/space.down.look\ttext\nfn/space.down.label\té		0	-1	true	true	true	true	false
+@1\tfirst-down\nfn/space.down\tswipe_select	space	0	-1	true	false	true	true	true
+@1\tfirst-down\nfn/comma.up\tfirst\nfn/comma.up.look\ttext\nfn/comma.up.label\t$hour:$minute\nfn/backspace.down\tvtext:$second\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t$hour:$minute	fn/backspace	3	-2	false	false	false	false	true
+@1\tfirst-up\nfull/a.down\tstroke_z	full/a	0	1	true	false	false	false	true
+@1\tfirst-down\nfn/comma.up\tedit_menu\nfull/a.up\tchoose_input_method\nfull/a.up.look\ttext\nfull/a.up.label\t$second	comma	2	2	true	false	false	true	true
+@1\tfirst-up\nfn/.down\tundo\nfn/space.up\tedit_menu\nfn/space.up.look\ttext		3	-1	true	true	true	true	true
+@1\tfirst-up\nfn/backspace.down\tchoose_input_method\nfn/space.down\tswipe_select\nfn/space.down.look\ttext\nfn/space.down.label\t:	space	0	-1	false	false	false	true	false
+@1\tfirst-up\nfn/backspace.down\tedit_menu\nfn/backspace.down.look\ttext\nfull/a.up\tnone\nfull/a.up.look\ttext		1	-2	false	false	true	false	true
+@1\tfirst-down\nfull/a.up\ttext:B\nfull/a.up.look\ttext\nfull/a.up.label\t😀		0	-2	true	true	true	false	true
+@1\tfirst-down\nfn/comma.up\ttext:😀\nfn/comma.up.look\ttext\nfn/space.up\tswipe_select\nfn/space.up.look\ttext\nfn/space.up.label\t$minute	full/a	0	1	false	false	false	true	true
+@1\tfirst-down\nfn/backspace.up\tedit_menu\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t.\nfull/a.up\tstroke_z\nfull/a.up.look\ttext\nfull/a.up.label\tß	full/a	2	-2	true	false	true	true	true
+@1\tfirst-up\nfn/space.down\tvtext::\nfn/comma.up\tvtext:，\nfn/comma.up.look\ttext\nfn/comma.up.label\té	comma	1	2	false	false	true	false	true
+@1\tfirst-down\nfn/comma.up\ttext:$second\nfn/space.down\tswipe_select\nfn/space.down.look\ttext		1	1	false	false	false	false	false
+@1\tfirst-down\nfn/comma.down\tselect_all\nfn/comma.down.look\ttext\nfn/comma.down.label\ta$no\nfn/backspace.down\tedit_menu	full/a	1	-1	true	true	false	false	false
+@1\tfirst-up\nfn/space.up\tcopy\nfn/space.up.look\ttext\nfn/space.up.label\tß\nfn/comma.down\tnone	fn/backspace	2	-2	true	false	false	false	true
+@1\tfirst-up\nfn/backspace.down\tnone\nfn/backspace.up\tcopy\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t😀		0	-1	false	true	false	true	true
+@1\tfirst-down\nfn/comma.up\tvoice\nfn/backspace.up\tswipe_select	fn/backspace	2	-2	false	true	false	false	true
+@1\tfirst-down\nfn/backspace.up\tfirst\nfull/a.down\tchoose_input_method	space	2	2	false	false	false	true	true
+@1\tfirst-up\nfn/comma.down\tnone\nfn/comma.down.look\ttext\nfn/comma.down.label\t:\nfn/space.up\tswipe_select\nfn/space.up.look\ttext\nfn/space.up.label\t:	space	3	2	true	false	false	true	false
+@1\tfirst-down\nfn/.up\tnone\nfn/.up.look\ttext\nfn/.up.label\t，		1	-1	false	false	true	true	true
+@1\tfirst-down\nfn/backspace.up\tnone		3	-2	true	false	true	true	true
+@1\tfirst-up	full/a	3	1	false	false	false	false	false
+@1\tfirst-down\nfull/a.up\ttext:1	comma	2	1	true	false	false	false	false
+@1\tfirst-up\nfn/backspace.down\tchoose_input_method\nfn/backspace.down.look\ttext	fn/backspace	1	0	false	false	false	false	false
+@1\tfirst-up\nfull/a.up\tswipe_select\nfull/a.up.look\ttext	full/a	2	-2	false	true	false	true	false
+@1\tfirst-down\nfn/space.up\tcopy\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext	comma	1	-2	true	false	true	true	true
+@1\tfirst-up\nfn/backspace.down\tnone\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t\\\\\nfn/space.down\tswipe_select	fn/backspace	1	-1	true	false	false	false	false
+@1\tfirst-down\nfull/a.up\thide_keyboard\nfull/a.up.look\ttext\nfull/a.up.label\tb	space	2	0	true	false	false	false	true
+@1\tfirst-up\nfull/a.down\tswipe_select\nfn/space.up\tchoose_input_method\nfn/space.up.look\ttext	full/a	2	-1	true	true	true	false	false
+@1\tfirst-down\nfn/space.up\tundo\nfn/space.down\tswipe_select\nfn/space.down.look\ttext	space	0	2	true	true	false	true	true
+@1\tfirst-down\nfull/a.up\tswipe_select\nfn/space.up\tfirst\nfn/space.up.look\ttext	full/a	1	1	true	false	false	true	false
+@1\tfirst-up\nfn/comma.up\tedit_menu\nfn/comma.up.look\ttext\nfn/comma.up.label\t$hour:$minute\nfn/comma.up\tswipe_select\nfn/comma.up.look\ttext		1	-1	true	false	true	false	true
+@1\tfirst-up\nfull/a.down\tchoose_input_method\nfull/a.down.look\ttext	fn/backspace	0	1	false	false	false	false	true
+@1\tfirst-up\nfn/space.down\tswipe_select\nfn/comma.down\tvtext:a$no		1	0	false	false	false	false	false
+@1\tfirst-down\nfn/space.down\tswipe_select\nfn/space.down\tchoose_input_method\nfn/space.down.look\ttext	space	1	2	true	false	false	false	false
+@1\tfirst-up\nfn/backspace.up\tfirst\nfn/backspace.up.look\ttext\nfn/backspace.up.label\ta$no\nfn/comma.down\tswipe_select\nfn/comma.down.look\ttext	fn/backspace	3	-1	false	false	false	true	true
+@1\tfirst-up\nfn/backspace.up\tcopy\nfn/backspace.up.look\ttext\nfn/space.down\tedit_menu\nfn/space.down.look\ttext\nfn/space.down.label\txyz	comma	0	0	true	true	false	false	false
+@1\tfirst-up\nfn/space.up\tnone	comma	2	0	true	false	false	false	true
+@1\tfirst-down\nfn/backspace.up\tchoose_input_method\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t:\nfn/comma.up\tchoose_input_method\nfn/comma.up.look\ttext		3	-2	true	false	false	false	false
+@1\tfirst-down\nfull/a.up\tswipe_select	full/a	3	2	true	false	false	false	false
+@1\tfirst-down\nfn/backspace.down\tcopy\nfn/comma.up\tselect_to_start\nfn/comma.up.look\ttext		1	2	true	false	false	true	false
+@1\tfirst-up\nfull/a.down\tchoose_keyboard\nfn/backspace.down\tstroke_z		2	-2	false	false	false	true	true
+@1\tfirst-up\nfn/.up\tedit_menu\nfn/backspace.up\tfirst\nfn/backspace.up.look\ttext\nfn/backspace.up.label\tß		1	1	false	false	false	false	false
+@1\tfirst-up\nfn/backspace.up\tedit_menu\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t$no	fn/backspace	2	-1	true	true	false	false	false
+@1\tfirst-up\nfn/space.down\tedit_menu	space	0	-2	false	true	false	false	false
+@1\tfirst-down\nfull/a.up\tnone\nfull/a.up.look\ttext\nfn/space.up\tnone	fn/backspace	0	0	false	true	false	true	false
+@1\tfirst-down\nfn/backspace.up\tedit_menu\nfn/backspace.down\tnone	fn/backspace	2	2	false	false	false	false	true
+@1\tfirst-up\nfn/space.down\tswipe_select\nfn/comma.down\tcopy	comma	1	1	false	false	false	false	true
+@1\tfirst-down	fn/backspace	1	0	true	false	false	false	false
+@1\tfirst-down\nfn/space.up\tswipe_select		3	-2	true	false	false	true	false
+@1\tfirst-up\nfn/backspace.down\tvtext:B\nfn/backspace.down.look\ttext\nfn/space.up\tcopy\nfn/space.up.look\ttext	fn/backspace	3	0	true	false	false	false	false
+@1\tfirst-up\nfn/space.down\tvtext:ß\nfn/space.up\ttext:ß		1	0	false	false	false	false	false
+@1\tfirst-up	full/a	2	1	false	false	true	false	false
+@1\tfirst-up\nfn/comma.down\ttext:a$no\nfn/comma.down.look\ttext	space	1	2	false	false	false	false	true
+@1\tfirst-down\nfn/backspace.up\tvtext:a	fn/backspace	2	-2	true	false	false	false	false
+@1\tfirst-down\nfn/.down\tswipe_select\nfn/.down\tswipe_select\nfn/.down.look\ttext\nfn/.down.label\tb		0	0	false	true	true	false	false
+@1\tfirst-down\nfn/space.down\tswipe_select\nfn/backspace.up\tedit_menu	space	2	0	false	false	false	false	true

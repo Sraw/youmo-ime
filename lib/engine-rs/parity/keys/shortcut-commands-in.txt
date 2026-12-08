@@ -1,0 +1,12000 @@
+new 0 0 1 1 1 1 1 0 0 1 0 1 1 10000	abcdefghijklmnopqrstuvwxyz
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 0 0 1 1 1 1 1 0 0 1 0 1 1 10000	abcdefgh
+delete cp	
+select 5 7	
+delete cp	
+delete cp	
+select 2 4	
+delete cp	
+delete cp	
+run restore	
+new 0 0 1 1 1 1 1 0 0 1 0 1 1 10000	abcde
+delete none	
+delete none	
+select 4 5	
+delete cp	
+run restore	
+select 3 5	
+run cut	
+run restore	
+new 0 0 1 1 1 1 1 0 0 1 0 1 1 10000	abc
+delete cp	
+delete none	
+select 1 2	
+run restore	
+new 0 0 1 1 1 1 1 0 0 1 0 1 1 5	́́́́́́́́
+delete cp	
+run restore	
+new 0 0 1 1 1 1 1 0 0 1 0 1 1 6	😀😀😀😀😀😀
+delete cp	
+delete cp	
+run restore	
+new 0 0 1 1 1 1 1 0 0 0 0 1 1 10000	👨‍👩‍👧a\nba你\r\n
+run field_start	
+run select_to_end	
+run clear	
+delete cluster	
+run stroke_z	
+typed kept	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+app a	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+edited	
+run select_to_end	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+select 5 5	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+forget	
+run clear	
+set 1 1 0 1 0 0 1 0 1 1 3	
+run restore	
+delete cluster	
+run select_to_start	
+field 0	
+select 6 1	
+delete cluster	
+forget	
+delete cluster	
+delete cluster	
+set 1 0 1 1 0 0 1 0 0 1 10000	
+delete none	
+delete none	
+delete cluster	
+delete none	
+delete none	
+delete cp	
+delete none	
+delete cp	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+new 5 0 3000 1 1 1 1 0 0 1 0 0 0 5	ba🇨🇳́ba‍👨‍👩‍👧‍
+delete none	
+forget	
+run restore	
+app z	
+typed kept	
+text true $minute	
+run copy	
+delete cp	
+run cut	
+run restore	
+text false $no	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+field 0	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+select 6 1	
+type b́	
+text true $minute	
+run quick_input	
+delete cluster	
+delete cluster	
+set 1 0 1 1 0 0 0 0 1 1 5	
+delete cluster	
+delete cp	
+app z	
+run restore	
+run restore	
+moved	
+delete cluster	
+run stroke_z	
+delete cluster	
+run copy	
+delete cp	
+delete none	
+run restore	
+run restore	
+run select_to_end	
+run restore	
+run restore	
+run field_start	
+typed moved	
+field 0	
+type b́	
+run restore	
+delete cluster	
+app z	
+delete cp	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run cut	
+new 7 0 3000 1 1 1 1 0 0 0 0 1 1 5	aaaaaaaaa
+set 1 0 1 1 0 0 1 0 1 1 3	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+text true $minute	
+typed lost	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run stroke_s	
+delete cp	
+delete cluster	
+select 4 3	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+select 2 3	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+select 4 5	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+select 1 3	
+delete none	
+app a	
+moved	
+typed kept	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+text true $no	
+delete cluster	
+run restore	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+select 6 6	
+run restore	
+run restore	
+new 0 1 1 1 1 1 1 0 1 1 0 1 1 5	👨‍👩‍👧‍́é🇨🇳\n你‍
+run field_end	
+delete cp	
+field 1	
+field 1	
+app z	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+run cut	
+delete none	
+delete cp	
+text true $minute	
+delete cluster	
+edited	
+text false hi	
+delete cluster	
+edited	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+run select_to_end	
+select 0 6	
+delete cluster	
+typed lost	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+select 5 6	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+select 6 2	
+undo	
+delete cp	
+moved	
+delete cluster	
+select 3 1	
+delete cp	
+select 6 2	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete none	
+delete cluster	
+delete cluster	
+select 5 5	
+delete cluster	
+select 4 3	
+run restore	
+run restore	
+run restore	
+new 6 0 1 1 1 1 1 0 0 0 0 1 1 10000	a😀a😀
+delete cluster	
+app a	
+typed kept	
+app z	
+typed moved	
+field 0	
+typed moved	
+field 1	
+delete cluster	
+delete cp	
+app z	
+delete none	
+delete none	
+delete cluster	
+delete none	
+delete none	
+delete cp	
+run clipboard	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete none	
+delete cp	
+delete none	
+delete cluster	
+delete none	
+run restore	
+delete cp	
+field 0	
+delete cluster	
+delete cp	
+run clear	
+type b́	
+type x	
+type b́	
+set 1 0 1 1 0 0 0 0 1 1 10000	
+field 1	
+run select_to_start	
+undo	
+delete cluster	
+delete cluster	
+undo	
+run restore	
+field 1	
+delete cluster	
+moved	
+run cut	
+delete cp	
+select 3 2	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete none	
+delete cluster	
+run select_to_end	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+select 1 3	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+new 5 0 1 1 1 1 1 0 0 1 0 0 1 10000	😀😀😀😀😀😀😀😀😀😀😀😀
+delete none	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+delete cluster	
+field 0	
+delete cp	
+type a	
+run edit_menu	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+app a	
+typed kept	
+moved	
+delete cluster	
+select 3 0	
+delete cp	
+moved	
+delete none	
+moved	
+delete none	
+select 2 3	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+app a	
+delete cp	
+delete cluster	
+select 1 4	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+select 5 5	
+delete none	
+moved	
+delete cluster	
+select 2 2	
+delete cluster	
+delete cluster	
+set 0 1 1 1 0 0 1 0 1 1 10000	
+typed kept	
+delete cluster	
+delete cluster	
+select 5 5	
+delete cp	
+moved	
+delete none	
+moved	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 9 0 1 1 1 1 1 0 0 0 0 0 1 10000	😀😀😀😀😀😀😀😀😀
+run restore	
+delete none	
+delete cp	
+select 5 1	
+delete cp	
+moved	
+delete none	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_end	
+run restore	
+run restore	
+run restore	
+delete cluster	
+set 1 1 0 1 0 0 0 0 1 1 10000	
+select 5 1	
+app a	
+field 0	
+delete cp	
+app z	
+set 1 1 1 1 0 0 0 1 1 1 5	
+run choose_input_method	
+run clear	
+select 3 5	
+delete cluster	
+edited	
+delete cluster	
+moved	
+delete none	
+delete cluster	
+delete cp	
+type a	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+set 1 1 1 1 0 0 1 0 1 1 5	
+run restore	
+delete cluster	
+undo	
+app a	
+app z	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+select 2 0	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+delete cluster	
+select 2 5	
+delete cp	
+moved	
+delete cp	
+moved	
+new 9 1 1 1 1 0 1 0 0 1 0 1 1 10	́́́́́́́́́
+field 1	
+undo	
+run restore	
+type a	
+select 6 1	
+run redo	
+app z	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+select 3 5	
+run select_to_end	
+text false $no	
+moved	
+run restore	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+select 3 5	
+delete cp	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+run select_to_end	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete none	
+moved	
+select 6 4	
+delete cluster	
+moved	
+delete cluster	
+new 7 0 1 1 1 0 1 1 0 1 0 0 1 10000	aaaa
+run stroke_n	
+delete cp	
+run select_to_end	
+run cut	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+moved	
+run restore	
+run restore	
+run quick_input	
+delete cp	
+run field_start	
+typed kept	
+run restore	
+select 0 1	
+app z	
+text false $no	
+run select_to_start	
+delete cp	
+run trad_simp	
+select 0 0	
+undo	
+delete none	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+select 6 4	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app z	
+delete cp	
+delete cp	
+run restore	
+text false hi	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+text true $no	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+app a	
+delete cluster	
+moved	
+typed kept	
+run restore	
+run select_to_start	
+select 6 1	
+delete none	
+new 7 0 1 0 1 1 1 0 0 1 0 1 1 10	abababab
+run copy	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+select 1 5	
+delete cluster	
+moved	
+delete cp	
+moved	
+run select_to_start	
+delete cp	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+select 5 3	
+delete cluster	
+select 4 6	
+delete cp	
+delete cluster	
+delete cluster	
+type x	
+moved	
+edited	
+delete cluster	
+moved	
+delete cluster	
+select 0 0	
+delete cluster	
+select 5 1	
+delete cp	
+delete cluster	
+moved	
+delete none	
+moved	
+delete none	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run trad_simp	
+run field_end	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+new 8 0 1 1 0 1 1 0 0 1 0 0 1 10000	a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀
+delete cp	
+app a	
+type b́	
+delete cp	
+delete cp	
+undo	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run emoji	
+run select_to_start	
+delete cluster	
+app z	
+edited	
+run copy	
+delete cp	
+set 1 1 1 1 0 0 0 0 1 0 10000	
+select 1 6	
+field 1	
+delete cp	
+run choose_keyboard	
+delete cp	
+select 2 3	
+delete cluster	
+delete cluster	
+select 4 1	
+delete cluster	
+moved	
+delete none	
+delete cluster	
+delete cluster	
+select 1 5	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+run restore	
+app z	
+app z	
+delete cp	
+type a	
+field 1	
+select 1 2	
+field 1	
+delete cluster	
+app z	
+select 0 1	
+run select_to_start	
+delete cp	
+delete cp	
+select 6 4	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+set 1 1 1 1 0 0 1 0 1 1 3	
+delete none	
+new 1 1 1 0 1 1 1 0 1 1 0 1 0 10000	\r\na
+delete cluster	
+app a	
+delete cp	
+delete cluster	
+delete cluster	
+select 3 6	
+app z	
+run choose_keyboard	
+edited	
+delete cp	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+app z	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+run select_to_start	
+delete none	
+moved	
+delete cluster	
+select 4 6	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+app a	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+edited	
+run restore	
+typed moved	
+field 1	
+select 0 2	
+type a	
+run restore	
+delete cluster	
+typed lost	
+select 0 0	
+text true $no	
+delete cluster	
+run cut	
+delete cluster	
+delete cluster	
+new 3 1 400 0 1 1 1 0 0 1 0 0 1 10000	你a\n你b
+moved	
+delete cp	
+run restore	
+delete cluster	
+text true $no	
+run restore	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+run copy	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete none	
+delete cluster	
+text false $no	
+delete cp	
+moved	
+type a	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+field 1	
+delete cp	
+select 3 1	
+run restore	
+app z	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+field 0	
+typed kept	
+run cut	
+undo	
+run select_to_start	
+select 0 3	
+run select_to_end	
+edited	
+run clear	
+delete cluster	
+run restore	
+run select_to_start	
+select 5 2	
+app a	
+new 4 0 1 1 1 1 1 0 0 1 0 1 1 10000	
+select 6 5	
+set 1 1 1 1 0 0 0 0 0 0 3	
+typed kept	
+delete cluster	
+type x	
+undo	
+delete none	
+delete cluster	
+run restore	
+run redo	
+run restore	
+delete cluster	
+undo	
+run field_end	
+select 1 5	
+field 0	
+delete none	
+run select_to_start	
+moved	
+typed kept	
+select 6 5	
+delete cluster	
+select 5 3	
+run restore	
+edited	
+delete cp	
+run redo	
+delete cp	
+undo	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+field 1	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+type b́	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_start	
+run restore	
+run restore	
+delete cluster	
+delete cluster	
+run cut	
+type b́	
+run restore	
+undo	
+run restore	
+run clear	
+delete cluster	
+select 6 3	
+run cut	
+run restore	
+run select_to_start	
+delete cp	
+delete cluster	
+delete none	
+moved	
+delete cp	
+moved	
+delete cp	
+run clear	
+delete cluster	
+delete none	
+run restore	
+new 7 0 1 1 1 1 1 0 0 1 0 0 1 10000	🇨🇳\r\n👨‍👩‍👧\r\n你你
+forget	
+run restore	
+delete cluster	
+moved	
+app z	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+text true $no	
+app z	
+typed kept	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+select 4 0	
+delete cluster	
+select 2 6	
+delete cluster	
+select 2 1	
+run stroke_h	
+delete cluster	
+moved	
+delete cluster	
+forget	
+moved	
+typed lost	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+select 2 4	
+delete cp	
+select 3 2	
+delete cluster	
+select 3 2	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+select 4 6	
+delete none	
+select 2 4	
+run restore	
+run restore	
+type a	
+run restore	
+run restore	
+run restore	
+select 6 4	
+text false $no	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+new 2 0 1 1 1 1 1 1 1 1 0 1 1 10000	éééé
+delete cp	
+select 5 5	
+delete cluster	
+moved	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+typed lost	
+select 6 3	
+type b́	
+delete cluster	
+delete cluster	
+delete none	
+select 2 1	
+delete cluster	
+moved	
+delete cluster	
+select 1 4	
+delete none	
+delete cp	
+moved	
+delete cluster	
+select 0 3	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+select 4 6	
+run copy	
+delete cluster	
+select 4 5	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+select 0 6	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run cut	
+delete cp	
+run restore	
+run restore	
+delete cluster	
+moved	
+delete none	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run restore	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+new 8 1 1 1 1 1 1 0 1 1 0 1 1 5	👨‍👨‍👨‍👨‍👨‍👨‍👨‍👨‍👨‍👨‍👨‍👨‍
+run clear	
+delete none	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete none	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete none	
+moved	
+delete cp	
+moved	
+delete none	
+field 0	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+run swipe_select	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app z	
+run select_all	
+delete cluster	
+select 1 0	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 7 0 1 1 1 1 1 0 0 1 0 0 1 10	👨‍👨‍👨‍👨‍👨‍👨‍👨‍👨‍
+undo	
+run cut	
+app z	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+run cut	
+run restore	
+field 1	
+run stroke_s	
+app z	
+select 6 5	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+delete cluster	
+delete none	
+run cut	
+delete cp	
+delete cp	
+run restore	
+run restore	
+run clear	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+edited	
+run restore	
+run restore	
+select 6 6	
+delete cluster	
+moved	
+delete none	
+run select_to_start	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+field 0	
+delete cp	
+undo	
+text false hi	
+delete none	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 1 1 1 1 1 1 1 0 0 0 0 0 1 10000	aaaaaaaaaa
+app z	
+select 6 2	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+run restore	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+delete cluster	
+undo	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cp	
+moved	
+select 4 6	
+delete cluster	
+delete cluster	
+run restore	
+typed moved	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+select 4 5	
+run restore	
+app a	
+set 1 1 1 1 0 0 1 0 0 1 3	
+set 1 1 1 1 0 0 1 0 0 1 5	
+delete cp	
+app z	
+select 2 3	
+delete cluster	
+run redo	
+run restore	
+run cut	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+select 5 2	
+delete cluster	
+delete cluster	
+type x	
+field 0	
+run restore	
+delete cp	
+delete cluster	
+new 7 0 1 1 1 1 1 1 0 0 0 1 1 3	‍a你é👨‍👩‍👧👨‍👩‍👧b
+delete cp	
+delete cp	
+run restore	
+delete cluster	
+field 1	
+app z	
+delete cp	
+forget	
+delete none	
+select 3 3	
+run select_to_end	
+run restore	
+app z	
+run restore	
+run select_to_start	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete cp	
+delete none	
+delete cp	
+delete cluster	
+delete cluster	
+delete none	
+delete cp	
+run restore	
+delete cp	
+delete none	
+delete cp	
+delete cp	
+delete cluster	
+delete none	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+undo	
+delete cp	
+delete none	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+delete cp	
+delete none	
+delete cp	
+delete cp	
+delete cp	
+delete none	
+delete cluster	
+delete cp	
+delete cp	
+run restore	
+run restore	
+run clear	
+run restore	
+run restore	
+text false $no	
+new 1 1 1 1 1 1 1 0 0 0 0 1 1 10000	́́́́́́́́́́́́
+text true $minute	
+delete cp	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+app z	
+delete cp	
+delete cluster	
+delete none	
+delete cp	
+delete cluster	
+delete none	
+delete cp	
+delete none	
+delete cp	
+delete none	
+delete cluster	
+delete none	
+typed moved	
+field 0	
+run copy	
+app a	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete none	
+delete cluster	
+field 0	
+delete cluster	
+delete cluster	
+run clear	
+delete cp	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app z	
+new 3 1 3000 1 1 1 1 0 0 1 0 0 1 10	́🇨🇳😀áb
+run clear	
+delete cp	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+delete cluster	
+moved	
+delete none	
+moved	
+typed lost	
+delete cluster	
+run clear	
+moved	
+delete cluster	
+delete none	
+run copy	
+delete cluster	
+delete cp	
+moved	
+run select_to_end	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+run copy	
+moved	
+delete cluster	
+delete cluster	
+undo	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 1 1 1 1 1 0 1 0 0 0 0 0 1 10000	a😀a😀a😀a😀
+delete none	
+delete none	
+app a	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete none	
+delete cp	
+delete cp	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete none	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+select 0 5	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+select 4 6	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+select 3 6	
+app a	
+delete cluster	
+moved	
+delete cluster	
+select 0 3	
+delete none	
+delete cp	
+moved	
+delete none	
+moved	
+delete cluster	
+select 4 2	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+select 5 6	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 2 0 1 1 1 1 1 0 0 1 0 1 0 3	aéaa😀🇨🇳
+delete cluster	
+select 6 4	
+delete none	
+text true $no	
+text true $no	
+moved	
+delete cp	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+delete none	
+moved	
+delete cp	
+type a	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cluster	
+run cut	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run select_to_start	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+new 4 0 1 1 0 0 1 0 0 0 0 0 1 3	aaaaaa
+app a	
+delete cp	
+field 1	
+run edit_menu	
+field 1	
+delete cp	
+app a	
+app z	
+app z	
+run select_to_end	
+moved	
+select 5 2	
+delete cluster	
+app z	
+delete cp	
+undo	
+delete cluster	
+type b́	
+delete cp	
+run clear	
+field 1	
+delete cluster	
+app a	
+delete cluster	
+delete none	
+text true $no	
+app z	
+run quick_input	
+app a	
+delete cluster	
+delete cluster	
+run paste	
+delete cp	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run hide_keyboard	
+run clear	
+delete none	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+select 6 0	
+delete cluster	
+select 5 1	
+delete none	
+select 1 5	
+delete none	
+delete cluster	
+delete cp	
+run copy	
+delete cluster	
+delete cp	
+select 5 5	
+delete cp	
+moved	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+select 5 1	
+delete cp	
+moved	
+new 0 0 1 1 1 1 1 0 0 1 0 0 1 3	👨‍👨‍👨‍👨‍👨‍👨‍👨‍👨‍👨‍👨‍
+app a	
+field 0	
+delete cp	
+select 1 3	
+delete cp	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_start	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete none	
+delete cp	
+undo	
+delete cp	
+run restore	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+select 5 5	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+set 1 1 1 1 0 0 1 0 1 1 3	
+delete cp	
+run restore	
+delete cp	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+text false $no	
+app a	
+delete cluster	
+run restore	
+app a	
+delete cp	
+delete cluster	
+delete none	
+moved	
+delete none	
+moved	
+new 0 1 1 1 1 1 1 0 0 0 0 0 1 10000	😀😀
+delete cluster	
+delete none	
+delete cluster	
+run redo	
+delete cp	
+moved	
+run restore	
+run restore	
+delete cp	
+typed moved	
+set 1 1 0 1 0 0 0 0 1 1 3	
+field 0	
+moved	
+delete cluster	
+run choose_keyboard	
+type a	
+run select_to_end	
+delete cp	
+set 1 1 1 1 0 0 1 0 0 1 10	
+delete cluster	
+run clear	
+run select_to_end	
+edited	
+run restore	
+delete cp	
+select 5 5	
+text false hi	
+run copy	
+run cut	
+edited	
+run restore	
+delete cluster	
+moved	
+delete cluster	
+moved	
+text false hi	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run switch_input_method	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+select 5 5	
+type a	
+run clear	
+run restore	
+run choose_keyboard	
+delete cp	
+set 1 1 1 1 0 0 1 0 0 1 10000	
+app a	
+run restore	
+typed kept	
+delete none	
+run restore	
+run switch_input_method	
+delete cp	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 9 0 1 1 1 1 1 0 0 0 0 1 1 5	ababababababababababab
+app z	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+run cut	
+moved	
+delete cluster	
+delete none	
+moved	
+run restore	
+run restore	
+run copy	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+typed kept	
+typed moved	
+moved	
+delete none	
+app z	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+delete none	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+run restore	
+delete none	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+select 4 0	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+field 1	
+new 7 0 1 1 1 1 1 0 0 1 0 1 1 10000	🇨🇳🇨🇳b你aabé\n
+type a	
+app z	
+app z	
+run clear	
+app z	
+type b́	
+app z	
+delete cp	
+delete cluster	
+select 0 1	
+delete cluster	
+select 2 5	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+run restore	
+run restore	
+run select_to_start	
+run restore	
+run restore	
+run restore	
+delete cp	
+delete cluster	
+run restore	
+delete cluster	
+type b́	
+delete cluster	
+delete cluster	
+delete none	
+type x	
+delete cluster	
+run restore	
+run restore	
+run select_all	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+type a	
+run restore	
+field 0	
+forget	
+text false hi	
+delete none	
+run copy	
+run restore	
+run restore	
+delete cluster	
+field 0	
+run restore	
+delete cp	
+select 3 3	
+delete cluster	
+select 2 0	
+delete cp	
+select 1 4	
+delete cluster	
+select 5 6	
+run restore	
+run clear	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run copy	
+run restore	
+new 6 0 1 1 1 1 1 0 0 0 0 0 1 3	你
+forget	
+run clear	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+select 5 2	
+delete cp	
+select 1 6	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+forget	
+select 6 1	
+delete cluster	
+delete none	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+type x	
+delete cp	
+delete none	
+delete none	
+delete cluster	
+delete none	
+delete cp	
+delete cp	
+delete cluster	
+delete cp	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_end	
+run cut	
+delete none	
+delete cluster	
+delete cluster	
+run select_to_start	
+delete cp	
+delete cluster	
+delete none	
+delete cluster	
+delete none	
+delete cp	
+delete cluster	
+delete cp	
+delete cp	
+delete cp	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+new 9 1 1 1 1 1 1 0 0 0 0 1 1 3	é你́
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+run restore	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_end	
+run restore	
+run restore	
+typed kept	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run select_to_end	
+set 1 1 1 1 0 1 0 0 1 1 5	
+select 0 5	
+delete cluster	
+delete cluster	
+app a	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+text true $no	
+moved	
+delete cp	
+delete cluster	
+moved	
+delete cp	
+moved	
+undo	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run cut	
+run clipboard	
+app a	
+delete cp	
+app z	
+select 0 4	
+new 6 0 3000 1 1 1 1 0 0 1 0 1 1 3	👨‍👨‍
+delete cluster	
+select 4 3	
+delete cp	
+app a	
+delete cluster	
+select 4 5	
+set 1 1 1 0 0 0 1 0 0 1 10000	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+moved	
+app a	
+delete none	
+moved	
+run restore	
+run select_to_start	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+delete cp	
+text false $no	
+delete cluster	
+delete cluster	
+set 1 1 0 1 1 0 1 0 0 1 10000	
+delete cp	
+undo	
+delete cluster	
+run restore	
+run restore	
+typed moved	
+delete none	
+set 1 1 1 1 0 0 0 0 1 1 10000	
+moved	
+delete cp	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+select 0 0	
+delete cluster	
+select 4 6	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+select 0 6	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+select 0 4	
+delete cp	
+select 6 1	
+delete cluster	
+select 5 2	
+run select_to_end	
+new 5 0 1 1 1 1 1 0 0 0 0 0 1 10000	aaaa
+run select_to_start	
+text true $minute	
+undo	
+moved	
+delete cluster	
+delete cp	
+moved	
+delete none	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete none	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete none	
+delete cluster	
+delete none	
+moved	
+delete none	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+forget	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+select 3 6	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+select 4 0	
+delete cluster	
+run undo	
+app a	
+delete cluster	
+delete cluster	
+undo	
+type x	
+text false hi	
+select 3 2	
+field 1	
+type x	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+run restore	
+new 3 0 1 1 1 1 1 0 0 1 0 0 0 3	b
+delete cp	
+undo	
+run clear	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+app z	
+delete none	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+undo	
+app z	
+delete none	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+set 1 0 1 1 0 0 0 0 0 1 5	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+text true $minute	
+run field_start	
+app z	
+delete cp	
+run undo	
+type x	
+run clear	
+set 1 1 1 1 0 0 0 0 0 1 5	
+run clear	
+select 1 2	
+typed kept	
+delete cp	
+delete cluster	
+delete none	
+delete cp	
+type x	
+delete cluster	
+delete cp	
+delete none	
+delete cp	
+delete cp	
+delete cluster	
+delete cp	
+typed kept	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+delete cp	
+new 4 0 1 1 0 1 1 0 0 0 0 1 1 10000	👨‍👩‍👧😀‍
+app z	
+undo	
+run cut	
+type a	
+run restore	
+delete none	
+run edit_menu	
+run restore	
+run swipe_select	
+run restore	
+field 0	
+run restore	
+select 6 5	
+moved	
+app z	
+set 1 1 1 1 0 0 0 0 1 1 10000	
+delete none	
+delete cluster	
+run hide_keyboard	
+select 0 2	
+type a	
+undo	
+delete cluster	
+delete cp	
+type x	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run choose_keyboard	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+select 1 3	
+delete cp	
+select 3 0	
+delete none	
+select 3 6	
+delete cp	
+select 2 6	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+select 1 0	
+delete cluster	
+delete cluster	
+delete cluster	
+select 5 2	
+delete cp	
+delete cluster	
+delete cluster	
+select 5 6	
+delete cluster	
+select 3 4	
+delete cp	
+delete cluster	
+delete cluster	
+select 4 1	
+new 0 0 1 1 1 0 1 0 0 0 0 0 1 10000	́
+run cut	
+delete none	
+typed kept	
+delete cp	
+text false hi	
+select 5 6	
+select 6 0	
+run cut	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+select 2 6	
+delete cluster	
+moved	
+run restore	
+undo	
+run restore	
+select 2 1	
+forget	
+run select_to_end	
+type x	
+run copy	
+delete cp	
+delete cp	
+delete cluster	
+delete none	
+run restore	
+run restore	
+delete cluster	
+run select_to_start	
+delete cp	
+run restore	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete none	
+delete none	
+delete cp	
+delete none	
+delete none	
+delete cp	
+delete none	
+delete none	
+delete cp	
+delete cluster	
+delete cp	
+delete none	
+delete cluster	
+delete none	
+delete none	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+moved	
+delete none	
+select 1 0	
+delete none	
+delete cluster	
+run restore	
+run restore	
+new 0 0 1 1 1 1 1 0 0 0 0 1 1 10000	你👨‍👩‍👧👨‍👩‍👧
+run cut	
+select 2 1	
+delete cp	
+delete none	
+delete cp	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run stroke_h	
+text true $minute	
+app z	
+run restore	
+run restore	
+run restore	
+text false $no	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+set 1 1 1 1 0 0 0 0 0 1 10	
+run clear	
+forget	
+run copy	
+delete none	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete cp	
+delete cp	
+delete cp	
+delete cp	
+delete cp	
+app a	
+delete cluster	
+delete none	
+delete cluster	
+delete none	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+run stroke_z	
+select 1 6	
+field 1	
+text false hi	
+delete cluster	
+delete cp	
+run restore	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete none	
+delete cluster	
+delete cp	
+delete none	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete cp	
+forget	
+delete cp	
+delete none	
+delete cp	
+delete cp	
+undo	
+run restore	
+new 5 0 1 1 1 1 0 0 0 0 1 1 1 5	\r\naaéaba‍
+select 0 2	
+select 6 0	
+delete cp	
+app a	
+run copy	
+select 6 0	
+moved	
+run clear	
+run copy	
+select 6 6	
+delete cluster	
+moved	
+app z	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+moved	
+app z	
+run restore	
+text true $minute	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+text true $minute	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+select 5 2	
+run copy	
+undo	
+set 1 1 1 1 0 1 1 0 1 1 10000	
+run restore	
+undo	
+field 1	
+set 1 1 1 1 0 0 0 0 0 1 3	
+app a	
+field 0	
+delete cluster	
+field 1	
+delete cluster	
+run cut	
+run select_to_start	
+undo	
+text false $no	
+undo	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 5 0 1 1 1 1 1 0 0 1 0 1 1 10	🇨🇨🇨🇨🇨
+app z	
+run quick_input	
+run undo	
+run paste	
+app z	
+delete cp	
+select 3 2	
+select 1 5	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+select 4 1	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+undo	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+set 1 1 1 1 0 0 0 0 0 1 3	
+delete cp	
+select 2 6	
+delete cluster	
+typed kept	
+moved	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+select 1 2	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cp	
+moved	
+select 2 6	
+delete none	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+type b́	
+type a	
+text false hi	
+set 1 1 1 1 0 0 1 0 1 1 5	
+field 0	
+text true $minute	
+field 1	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+delete cp	
+delete cp	
+delete cluster	
+delete cp	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+new 2 1 1 1 1 1 1 0 0 0 0 0 1 10	abababababababababab
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+moved	
+run select_to_start	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+run restore	
+run restore	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+typed kept	
+delete cluster	
+run select_to_start	
+delete none	
+run select_all	
+field 0	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+moved	
+run select_to_end	
+text false $no	
+app z	
+delete none	
+run restore	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+field 0	
+delete cp	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+edited	
+moved	
+delete cp	
+moved	
+edited	
+run restore	
+run restore	
+new 9 0 1 1 1 1 1 0 0 0 0 1 1 5	你aaéá
+undo	
+delete cluster	
+select 6 4	
+type x	
+delete cluster	
+delete cluster	
+run restore	
+delete none	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+field 0	
+run restore	
+run restore	
+field 0	
+select 1 4	
+select 6 0	
+delete cp	
+typed lost	
+undo	
+run cut	
+set 0 1 1 1 1 0 0 0 0 1 10	
+text false $no	
+type a	
+run restore	
+run cut	
+type b́	
+app z	
+delete none	
+moved	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+run restore	
+run restore	
+run copy	
+delete cp	
+set 0 1 1 1 0 0 1 1 0 1 10000	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+select 3 2	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete cp	
+delete cp	
+run stroke_s	
+forget	
+run select_to_start	
+new 3 0 3000 0 1 1 1 0 0 1 0 0 1 10000	ababababababab
+delete none	
+delete cp	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+typed moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+text true $minute	
+delete cp	
+moved	
+run restore	
+run restore	
+run cut	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+field 0	
+run restore	
+delete cluster	
+delete cluster	
+field 0	
+run undo	
+select 0 3	
+delete cp	
+moved	
+delete none	
+delete cluster	
+run restore	
+run restore	
+delete cluster	
+run field_start	
+run clear	
+set 1 1 1 1 0 0 1 1 1 1 10000	
+delete cluster	
+delete cluster	
+run copy	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+new 6 0 1 1 1 1 1 0 0 1 0 0 1 5	aaaa
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+typed moved	
+delete cluster	
+delete cp	
+select 5 6	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+typed moved	
+run restore	
+run restore	
+text false $no	
+run restore	
+run restore	
+run restore	
+forget	
+typed moved	
+app a	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+undo	
+app a	
+typed lost	
+app a	
+run copy	
+undo	
+delete cluster	
+delete cp	
+run copy	
+set 1 1 1 1 0 0 1 0 1 1 5	
+delete cp	
+select 1 5	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+undo	
+typed lost	
+type b́	
+delete cluster	
+run restore	
+delete cp	
+run select_to_start	
+delete cluster	
+moved	
+select 6 0	
+type a	
+run trad_simp	
+delete cluster	
+run select_to_start	
+run choose_keyboard	
+new 1 0 400 1 1 1 1 0 0 1 0 1 1 10000	🇨🇳́a
+run clear	
+field 1	
+run choose_keyboard	
+delete cluster	
+run select_to_end	
+run copy	
+delete cluster	
+type a	
+delete cp	
+run select_to_start	
+run restore	
+run restore	
+select 6 2	
+delete cluster	
+delete cluster	
+delete cp	
+delete none	
+select 2 5	
+set 1 1 1 1 0 0 1 0 1 1 10000	
+delete cp	
+delete cp	
+run restore	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+app z	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+field 1	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+text false hi	
+delete none	
+set 1 1 1 1 0 0 0 0 0 1 10000	
+delete cluster	
+run copy	
+run clear	
+undo	
+delete cp	
+run clear	
+forget	
+delete cluster	
+undo	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+undo	
+run restore	
+run restore	
+run copy	
+app z	
+edited	
+delete cluster	
+delete cluster	
+forget	
+new 2 1 1 1 1 1 1 0 0 1 0 0 1 10000	aaaaaaaaaaaaa
+set 1 1 0 1 0 1 0 0 0 1 10000	
+delete cluster	
+field 0	
+delete cp	
+forget	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_start	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+type x	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run clear	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+forget	
+run restore	
+run restore	
+delete cp	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+select 5 0	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+select 4 4	
+delete none	
+delete cluster	
+new 5 1 1 1 1 1 1 0 0 0 0 0 1 10000	
+moved	
+delete none	
+delete cp	
+run clear	
+run restore	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+type b́	
+delete cluster	
+edited	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+set 1 1 1 1 0 0 1 0 1 1 10000	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+text false $no	
+delete cp	
+delete cluster	
+delete none	
+moved	
+run restore	
+field 0	
+run restore	
+delete cluster	
+run voice	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete none	
+moved	
+delete cp	
+new 8 0 1 1 1 1 1 0 0 0 0 1 1 10000	🇨🇨🇨🇨
+delete cp	
+select 6 6	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+run copy	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+select 0 6	
+delete cp	
+moved	
+delete cp	
+select 3 3	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+run field_end	
+delete cluster	
+moved	
+undo	
+delete cluster	
+select 3 6	
+run stroke_s	
+delete cp	
+moved	
+delete cluster	
+select 1 1	
+delete none	
+select 6 5	
+delete none	
+moved	
+delete cp	
+select 4 3	
+delete cluster	
+delete cp	
+moved	
+select 5 1	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+select 3 1	
+run restore	
+run cut	
+run restore	
+run restore	
+delete cluster	
+select 5 1	
+run restore	
+delete cluster	
+moved	
+undo	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+select 6 6	
+delete cluster	
+select 3 3	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+new 1 1 1 1 1 0 1 0 0 0 0 1 1 5	ééééééé
+delete cluster	
+run cut	
+run select_all	
+delete cluster	
+typed moved	
+select 6 5	
+delete cluster	
+undo	
+select 6 3	
+app z	
+run restore	
+run select_to_start	
+set 1 0 1 0 1 0 0 0 1 1 10000	
+forget	
+delete cluster	
+run clear	
+delete cluster	
+field 0	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete cp	
+delete cluster	
+select 1 1	
+delete cp	
+delete none	
+typed kept	
+select 5 5	
+delete cluster	
+select 4 6	
+delete cluster	
+select 0 4	
+delete cp	
+select 3 4	
+run restore	
+delete cluster	
+select 5 6	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+field 1	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+select 1 4	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+new 4 0 1 1 1 1 1 0 0 1 0 1 0 10	éé
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+undo	
+set 1 0 1 1 0 0 1 0 0 1 3	
+run cut	
+delete cluster	
+select 2 4	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+run select_to_start	
+delete none	
+set 1 1 0 1 0 1 0 0 0 0 10000	
+select 0 6	
+type a	
+delete none	
+delete cluster	
+set 1 1 1 1 0 0 0 1 0 1 10000	
+delete none	
+select 2 5	
+typed kept	
+moved	
+text true $minute	
+field 1	
+undo	
+type b́	
+delete cluster	
+run select_to_start	
+run restore	
+field 0	
+run copy	
+typed kept	
+delete cluster	
+run restore	
+run emoji	
+delete none	
+delete none	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 3 1 3000 1 1 1 1 0 0 0 1 1 1 10000	a😀a😀a😀a😀a😀a😀a😀a😀a😀
+run copy	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+app a	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app z	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run clear	
+delete none	
+run restore	
+run copy	
+delete cp	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+edited	
+run restore	
+run restore	
+new 4 1 1 0 1 1 1 0 1 0 1 1 1 5	🇨🇳́a😀a‍é
+delete cp	
+delete none	
+delete cluster	
+delete cluster	
+run select_to_start	
+app z	
+text true $minute	
+run restore	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete cp	
+delete none	
+run select_to_end	
+delete none	
+delete cluster	
+delete cp	
+delete cp	
+delete cp	
+delete none	
+delete cp	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_start	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+typed lost	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+select 2 0	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+new 4 1 1 1 1 1 1 0 0 0 0 1 1 10000	́‍‍🇨🇳‍😀
+select 0 1	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+delete none	
+delete cp	
+delete none	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+app z	
+delete cp	
+delete cp	
+delete cluster	
+delete none	
+run choose_keyboard	
+delete cluster	
+delete none	
+run restore	
+run restore	
+run cut	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+select 3 0	
+new 5 0 3000 1 1 1 1 0 0 0 0 1 1 5	
+delete cp	
+app z	
+select 1 6	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+typed lost	
+moved	
+delete cp	
+run restore	
+delete cp	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+run restore	
+forget	
+delete cp	
+moved	
+set 1 1 1 1 0 1 0 0 0 1 10	
+delete none	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+typed lost	
+new 7 0 1 1 1 1 1 0 0 1 1 1 1 10	a
+delete cluster	
+edited	
+set 0 1 1 0 0 0 1 0 0 1 3	
+delete cluster	
+moved	
+delete cp	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run cut	
+run restore	
+run clear	
+run restore	
+run restore	
+run restore	
+delete cp	
+run copy	
+app a	
+field 0	
+run restore	
+run restore	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run clear	
+set 1 1 1 1 0 0 1 0 1 1 5	
+app z	
+delete cluster	
+edited	
+set 1 0 1 1 0 1 0 0 0 1 10	
+delete cluster	
+type x	
+run copy	
+delete cluster	
+run restore	
+run restore	
+run select_to_start	
+run clear	
+delete none	
+run restore	
+run restore	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+typed kept	
+run clear	
+run cut	
+edited	
+new 1 0 1 1 0 1 1 0 1 1 0 1 0 3	‍
+run cut	
+delete cp	
+app a	
+select 0 0	
+run select_to_end	
+edited	
+run clear	
+delete cp	
+set 1 1 0 1 0 0 0 0 0 1 10000	
+set 1 1 1 1 0 1 1 0 1 1 10000	
+run restore	
+delete cp	
+delete cp	
+forget	
+select 1 2	
+delete none	
+delete cp	
+run clear	
+type a	
+delete cluster	
+field 0	
+undo	
+delete none	
+app a	
+app z	
+run clear	
+delete cp	
+forget	
+run select_to_end	
+type b́	
+delete cp	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app z	
+run restore	
+run restore	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_start	
+run restore	
+app a	
+undo	
+run clear	
+forget	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+moved	
+run restore	
+typed lost	
+forget	
+text true $no	
+run stroke_h	
+delete cluster	
+set 1 1 1 1 1 0 0 0 1 1 3	
+delete cluster	
+run edit_menu	
+undo	
+delete none	
+edited	
+undo	
+select 6 0	
+run clear	
+run restore	
+run select_to_start	
+new 3 1 1 1 1 1 1 0 0 1 0 0 0 10000	a👨‍👩‍👧áaaaa
+delete cluster	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run switch_input_method	
+typed moved	
+edited	
+run undo	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+text false hi	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+moved	
+delete cluster	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+text true $no	
+delete cluster	
+delete cluster	
+select 4 2	
+app a	
+delete cluster	
+select 5 4	
+app z	
+run cut	
+run restore	
+delete cluster	
+run hide_keyboard	
+delete cluster	
+moved	
+undo	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+new 6 0 1 1 1 1 1 0 0 0 0 1 1 5	́😀👨‍👩‍👧a🇨🇳
+run restore	
+delete cp	
+field 0	
+field 1	
+set 1 0 1 1 0 0 1 0 1 1 10	
+run restore	
+select 6 6	
+delete none	
+delete cluster	
+undo	
+delete none	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+select 5 5	
+run restore	
+run restore	
+edited	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+text true $minute	
+app a	
+undo	
+run cut	
+select 5 2	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete none	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+select 5 5	
+undo	
+typed kept	
+run stroke_n	
+run choose_keyboard	
+text true $minute	
+text false $no	
+delete cp	
+run copy	
+delete cp	
+delete cp	
+delete cp	
+delete cp	
+run restore	
+app a	
+run restore	
+delete cluster	
+moved	
+new 7 1 1 0 1 1 1 1 0 1 0 1 1 5	a😀a😀a😀a😀a😀a😀a😀a😀a😀
+text false $no	
+forget	
+delete none	
+delete cluster	
+moved	
+run restore	
+delete cluster	
+delete cluster	
+run restore	
+typed lost	
+select 5 1	
+run restore	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+select 6 4	
+moved	
+delete cp	
+delete cluster	
+set 1 1 1 1 0 0 0 0 1 1 10	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+edited	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+select 6 0	
+run restore	
+delete cp	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run clear	
+run restore	
+run restore	
+run select_to_start	
+field 0	
+delete cluster	
+run copy	
+app a	
+run select_to_end	
+app z	
+delete cp	
+delete none	
+delete cluster	
+field 0	
+run cut	
+undo	
+delete cp	
+app z	
+moved	
+run copy	
+new 1 0 1 1 1 1 1 0 0 1 0 0 1 5	ééééééééé
+select 6 4	
+app z	
+delete cluster	
+app a	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+moved	
+delete none	
+set 1 1 1 1 0 0 0 0 1 1 10000	
+delete cluster	
+run copy	
+delete none	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+run restore	
+run select_to_start	
+delete none	
+delete cp	
+run restore	
+field 0	
+delete cluster	
+field 0	
+run select_to_end	
+delete cp	
+moved	
+delete cluster	
+select 4 4	
+delete cp	
+moved	
+run restore	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+delete cluster	
+delete none	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+app a	
+moved	
+delete cluster	
+delete cp	
+moved	
+delete none	
+delete cluster	
+delete cluster	
+new 4 1 3000 1 1 1 1 0 0 1 0 1 1 10000	a🇨🇳\r\naé
+run cut	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+delete cp	
+run select_to_start	
+moved	
+app a	
+delete cluster	
+delete cp	
+select 2 2	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run cut	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete none	
+moved	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+typed lost	
+run restore	
+run restore	
+run restore	
+run select_to_end	
+run restore	
+run restore	
+run restore	
+run restore	
+app z	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run copy	
+typed kept	
+delete cluster	
+new 4 1 1 1 1 1 0 0 0 0 0 1 1 5	😀😀😀😀😀😀😀😀😀😀
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+delete cp	
+delete none	
+delete cluster	
+delete cluster	
+delete cp	
+delete none	
+delete cp	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+delete none	
+delete cp	
+delete none	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+run restore	
+run clear	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+forget	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+typed kept	
+run copy	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+undo	
+run clear	
+run select_to_start	
+delete cp	
+delete cp	
+delete cluster	
+moved	
+new 5 1 1 1 1 1 1 0 0 0 0 1 1 3	a你😀😀
+select 5 4	
+run restore	
+set 1 1 1 1 0 0 0 0 0 1 10000	
+app z	
+set 1 1 1 1 0 0 0 0 1 1 10000	
+delete cp	
+select 6 5	
+delete cluster	
+delete cp	
+delete cluster	
+undo	
+run restore	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete none	
+type b́	
+delete none	
+delete cp	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete none	
+delete cp	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cp	
+delete none	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete cluster	
+run clear	
+field 1	
+delete cp	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+text false $no	
+typed kept	
+delete cp	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+delete cp	
+new 5 0 1 1 1 1 0 0 0 1 0 1 1 3	a😀a😀a😀a😀a😀
+text true $minute	
+app z	
+delete cp	
+undo	
+delete cp	
+text false $no	
+delete cluster	
+select 5 4	
+delete cp	
+moved	
+delete cp	
+field 1	
+select 1 6	
+delete cluster	
+delete cluster	
+delete cp	
+select 0 5	
+select 2 2	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+select 3 6	
+delete cluster	
+moved	
+delete cluster	
+select 5 2	
+delete cluster	
+select 1 2	
+delete cp	
+select 0 5	
+delete none	
+run clear	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+app a	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+run restore	
+run restore	
+app a	
+run select_to_start	
+run copy	
+field 0	
+delete cp	
+delete cluster	
+run restore	
+run edit_menu	
+new 8 0 1 1 1 1 1 0 0 1 1 1 1 10000	éééééééééé
+field 0	
+delete cluster	
+run stroke_n	
+run edit_menu	
+run stroke_h	
+delete cluster	
+run clear	
+run restore	
+field 1	
+delete none	
+field 1	
+app z	
+set 1 1 1 1 0 0 0 0 1 1 10000	
+text false $no	
+run clear	
+app a	
+run restore	
+delete cluster	
+delete cp	
+field 1	
+delete cp	
+delete cp	
+type a	
+delete cp	
+run cut	
+run cut	
+delete none	
+delete cp	
+delete cp	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+forget	
+field 0	
+set 1 1 0 1 0 0 0 0 1 1 10	
+delete cluster	
+field 0	
+typed lost	
+field 1	
+app a	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+text false hi	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+app z	
+field 1	
+delete cluster	
+delete cp	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 4 0 1 1 1 0 1 0 0 0 1 1 1 10000	‍\n\r\na\n
+app z	
+delete cp	
+app a	
+app a	
+delete cp	
+select 2 3	
+delete none	
+moved	
+delete cp	
+app a	
+moved	
+run restore	
+run restore	
+run restore	
+run select_to_end	
+app a	
+select 0 2	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete none	
+select 1 2	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete none	
+select 4 2	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+delete cluster	
+delete none	
+typed lost	
+moved	
+delete cluster	
+moved	
+app a	
+delete cluster	
+delete cluster	
+delete none	
+run restore	
+select 5 4	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_end	
+text true $minute	
+delete cluster	
+moved	
+delete cluster	
+select 6 1	
+new 2 0 1 0 1 1 1 0 0 1 0 0 1 10	a😀a😀a😀a😀a😀a😀a😀a😀a😀
+undo	
+select 4 0	
+field 0	
+delete cluster	
+typed moved	
+app z	
+delete cluster	
+moved	
+delete cp	
+moved	
+run restore	
+select 0 2	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+select 3 5	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+type x	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+typed kept	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+delete cp	
+delete cluster	
+run hide_keyboard	
+delete cluster	
+moved	
+delete cp	
+select 3 0	
+run restore	
+run restore	
+run restore	
+delete cluster	
+select 0 2	
+delete cp	
+new 9 1 1 0 1 0 0 0 0 0 0 0 1 3	é́👨‍👩‍👧\r\n
+run restore	
+delete none	
+run copy	
+run select_to_end	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+select 3 0	
+delete none	
+set 1 1 1 1 0 0 1 0 0 1 10000	
+text true $minute	
+delete cluster	
+delete cp	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+typed kept	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+new 1 0 1 0 1 1 1 0 0 1 0 1 1 3	́éa👨‍👩‍👧‍́\n‍
+delete cluster	
+set 1 1 1 1 0 0 0 1 0 1 5	
+app a	
+run select_to_end	
+delete cp	
+run restore	
+app a	
+field 0	
+delete cluster	
+app z	
+undo	
+typed lost	
+run restore	
+set 1 1 0 1 0 0 0 1 0 1 5	
+app z	
+delete cluster	
+delete cluster	
+edited	
+run cut	
+text false hi	
+type b́	
+delete cluster	
+type a	
+type x	
+run restore	
+text false $no	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+app z	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+delete none	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+run select_to_start	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+select 4 0	
+app a	
+delete cp	
+new 2 0 1 1 1 1 0 0 0 1 0 1 1 5	ababababababababab
+run clear	
+type b́	
+select 1 3	
+delete none	
+set 1 1 1 1 0 0 0 1 1 1 10000	
+delete cp	
+select 0 1	
+delete cp	
+moved	
+app z	
+delete cp	
+delete cluster	
+delete none	
+moved	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app z	
+run restore	
+run restore	
+run restore	
+select 1 0	
+run select_to_end	
+delete none	
+app z	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+delete cp	
+text false hi	
+forget	
+set 1 1 0 0 0 0 1 0 1 1 10000	
+delete cluster	
+undo	
+app a	
+run copy	
+app z	
+delete cp	
+delete cp	
+select 3 4	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+type b́	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete cp	
+new 7 0 3000 0 1 1 1 1 0 1 0 0 1 5	🇨🇳a
+run clear	
+set 1 1 1 1 0 0 1 0 1 1 10000	
+delete cluster	
+run select_to_start	
+delete cp	
+moved	
+field 0	
+delete cp	
+moved	
+delete none	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+select 4 5	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+typed moved	
+delete cluster	
+delete cluster	
+delete cluster	
+select 4 5	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete none	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+field 1	
+run restore	
+run restore	
+run restore	
+app z	
+delete none	
+text true $minute	
+select 4 3	
+typed kept	
+delete cp	
+typed moved	
+field 1	
+select 6 4	
+delete cp	
+delete cluster	
+app a	
+run clear	
+run copy	
+app z	
+set 1 1 1 1 0 1 1 0 0 1 3	
+delete none	
+delete cluster	
+delete cp	
+run field_start	
+select 0 1	
+run select_to_end	
+delete cp	
+select 5 3	
+new 8 1 1 0 0 1 1 0 0 0 0 0 1 10000	abab
+field 1	
+delete none	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run copy	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+moved	
+delete cluster	
+run voice	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+set 1 0 1 1 0 0 1 0 0 1 10000	
+delete cluster	
+delete none	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+run stroke_s	
+select 5 6	
+delete cp	
+text true $no	
+delete cp	
+type x	
+run restore	
+select 6 4	
+set 1 1 1 1 0 1 1 0 0 1 5	
+field 1	
+app z	
+run select_all	
+run clear	
+delete cluster	
+edited	
+app z	
+new 2 0 1 0 1 0 1 0 1 0 0 0 1 10000	ééé
+undo	
+delete cp	
+run clear	
+run restore	
+run select_to_end	
+type x	
+delete cluster	
+run copy	
+field 1	
+delete cp	
+moved	
+delete none	
+select 6 6	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app z	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run field_end	
+delete cp	
+text true $no	
+select 2 5	
+delete cp	
+run clear	
+app a	
+field 1	
+delete none	
+run cut	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+app z	
+run restore	
+run select_to_end	
+run restore	
+set 1 1 1 1 0 0 0 0 0 1 10000	
+typed moved	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete none	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+typed lost	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+run restore	
+new 6 0 1 1 1 1 1 0 1 1 0 1 1 3	👨‍👩‍👧\r\n\r\na😀b😀‍
+delete cluster	
+select 2 0	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run stroke_n	
+select 6 0	
+run restore	
+app z	
+run select_to_end	
+run restore	
+delete none	
+select 6 3	
+delete cp	
+app z	
+delete none	
+delete cluster	
+delete cp	
+run restore	
+moved	
+delete cluster	
+moved	
+run restore	
+delete cluster	
+moved	
+run restore	
+run restore	
+select 3 0	
+run restore	
+run restore	
+run restore	
+run copy	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+run restore	
+run copy	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_start	
+delete cluster	
+delete cp	
+run select_to_start	
+field 0	
+app z	
+new 3 1 1 1 1 0 1 0 0 0 0 1 1 3	
+type b́	
+text true $no	
+type b́	
+run cut	
+app z	
+type x	
+forget	
+run redo	
+undo	
+run stroke_h	
+field 0	
+run restore	
+select 1 5	
+field 0	
+delete cluster	
+forget	
+run cut	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run edit_menu	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+run stroke_h	
+delete cluster	
+run restore	
+delete cluster	
+delete cluster	
+run select_to_start	
+app a	
+delete cp	
+typed kept	
+run undo	
+delete cp	
+run select_to_start	
+app z	
+delete cluster	
+delete cluster	
+text false hi	
+app a	
+run restore	
+run restore	
+app a	
+delete cluster	
+moved	
+delete none	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+field 0	
+run restore	
+run restore	
+run restore	
+app a	
+run clear	
+forget	
+new 6 0 1 1 1 1 1 0 1 1 0 1 1 10000	́́́́́́
+run copy	
+delete none	
+select 5 4	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+select 5 0	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+select 1 1	
+delete cp	
+select 1 5	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+set 1 1 1 1 0 0 1 0 0 1 10000	
+select 5 5	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete none	
+delete cp	
+run clear	
+moved	
+app a	
+delete cluster	
+delete cp	
+select 6 1	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+select 3 6	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run choose_keyboard	
+typed lost	
+run clear	
+typed moved	
+run select_to_end	
+field 1	
+delete cluster	
+moved	
+app a	
+delete cp	
+delete cluster	
+delete none	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 4 0 1 1 1 1 1 0 0 1 0 1 1 10000	ababababab
+undo	
+delete cp	
+delete cluster	
+run hide_keyboard	
+run voice	
+run copy	
+field 0	
+run select_to_end	
+field 0	
+delete cluster	
+delete cp	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete none	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+delete none	
+set 1 1 1 0 0 0 1 1 1 1 5	
+run clear	
+delete cluster	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+text false hi	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+new 2 0 1 1 1 0 1 0 1 0 0 1 1 10000	éééééé
+typed moved	
+run clear	
+app z	
+run restore	
+run copy	
+set 0 1 1 1 0 0 0 0 0 1 10000	
+typed moved	
+typed moved	
+text false $no	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+run restore	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+text false hi	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+delete cluster	
+delete cluster	
+run stroke_h	
+delete cp	
+delete cp	
+delete cp	
+delete cluster	
+delete none	
+delete none	
+delete cp	
+delete cp	
+delete none	
+delete cluster	
+delete none	
+delete cp	
+delete none	
+delete cp	
+new 8 0 1 1 1 1 1 0 0 1 1 0 1 10000	🇨🇨🇨🇨🇨🇨🇨🇨🇨🇨🇨🇨🇨
+field 1	
+set 1 1 1 1 0 0 0 0 0 1 10	
+undo	
+typed kept	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete none	
+select 2 0	
+moved	
+delete cp	
+moved	
+delete cluster	
+run restore	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+select 2 4	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+select 6 2	
+delete none	
+moved	
+new 9 1 1 1 1 1 1 0 0 1 0 0 1 10	́́́́́́́́́́́
+undo	
+field 0	
+set 1 1 1 1 1 0 1 0 0 1 10	
+run select_to_end	
+delete cp	
+delete cluster	
+forget	
+select 0 0	
+delete cp	
+delete cp	
+delete cp	
+type x	
+typed lost	
+type a	
+delete cp	
+delete none	
+delete cp	
+delete none	
+run restore	
+run restore	
+run restore	
+app z	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+text true $no	
+delete none	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cp	
+delete none	
+delete cluster	
+typed moved	
+delete cp	
+delete cp	
+delete cluster	
+run clear	
+delete none	
+delete cluster	
+delete none	
+delete none	
+delete cp	
+delete cp	
+delete cp	
+delete cluster	
+delete none	
+delete none	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+run restore	
+run restore	
+run swipe_select	
+text true $no	
+app a	
+delete none	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+new 3 1 1 1 1 1 1 0 0 0 0 0 1 10	a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+text false $no	
+delete none	
+select 6 2	
+delete cp	
+select 6 6	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+select 4 4	
+delete none	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+select 4 0	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run select_to_start	
+delete cluster	
+select 5 0	
+delete none	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+select 1 3	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 1 1 1 1 1 1 1 0 0 1 0 1 1 10000	👨‍👩‍👧aa👨‍👩‍👧́👨‍👩‍👧\r\n你a
+typed kept	
+app a	
+select 4 6	
+run restore	
+text false hi	
+run clear	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+delete cp	
+delete cp	
+run restore	
+run restore	
+run restore	
+delete none	
+set 1 1 1 1 0 1 0 0 0 1 5	
+run cut	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+moved	
+run restore	
+set 1 1 1 1 0 0 0 0 1 1 5	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run choose_input_method	
+run clear	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+run restore	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cp	
+run select_to_end	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete none	
+moved	
+delete none	
+moved	
+delete cluster	
+app z	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+new 9 1 1 1 1 1 1 1 0 0 0 1 1 3	\n👨‍👩‍👧🇨🇳é
+app z	
+run emoji	
+delete cp	
+delete cp	
+select 4 2	
+select 6 3	
+delete cluster	
+delete cp	
+app a	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_start	
+delete cluster	
+run restore	
+run restore	
+select 6 2	
+run clear	
+delete cluster	
+select 6 0	
+forget	
+text false $no	
+delete cluster	
+delete cluster	
+app z	
+delete cluster	
+delete cluster	
+typed moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+delete none	
+delete cluster	
+delete cp	
+delete cp	
+delete cp	
+run stroke_s	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+select 5 1	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+select 5 4	
+delete cluster	
+delete cluster	
+new 4 0 1 1 1 1 1 0 0 1 0 0 1 10	́́́́́́
+run select_to_end	
+typed lost	
+edited	
+field 1	
+delete none	
+delete cp	
+delete cp	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+run restore	
+run restore	
+select 6 3	
+run restore	
+run restore	
+run restore	
+set 1 0 1 1 0 0 1 0 1 1 3	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+delete cluster	
+delete none	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+typed kept	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run undo	
+delete cluster	
+run stroke_z	
+delete cp	
+new 2 0 1 1 1 1 1 0 0 0 0 1 1 3	🇨🇨🇨🇨🇨🇨🇨🇨🇨
+delete none	
+field 1	
+run select_to_start	
+select 6 6	
+run cut	
+type b́	
+app a	
+type a	
+run clear	
+run restore	
+run select_to_start	
+run select_to_end	
+delete cluster	
+select 3 6	
+delete cp	
+delete cluster	
+moved	
+delete none	
+moved	
+run restore	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+select 2 0	
+delete cluster	
+delete cluster	
+delete cp	
+select 0 3	
+delete none	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+typed lost	
+delete cluster	
+set 1 1 1 1 0 0 0 0 1 1 3	
+run select_to_end	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run restore	
+delete cp	
+delete cluster	
+delete cluster	
+select 1 3	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+new 7 1 1 1 1 1 1 1 0 0 0 0 1 10000	ééééé
+app z	
+delete cp	
+delete cluster	
+field 0	
+text true $minute	
+run choose_input_method	
+app z	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+app z	
+run restore	
+run clipboard	
+run voice	
+edited	
+delete none	
+app a	
+field 1	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+app a	
+delete cp	
+text false $no	
+app a	
+undo	
+edited	
+set 1 1 1 1 1 0 0 0 0 1 10000	
+field 1	
+delete cp	
+moved	
+set 1 1 1 1 0 0 1 0 0 1 10000	
+delete cluster	
+delete cluster	
+app a	
+set 1 1 1 1 0 0 0 0 0 1 5	
+undo	
+delete cluster	
+run restore	
+run cut	
+app z	
+undo	
+run restore	
+set 1 1 1 1 0 0 0 0 0 1 5	
+typed moved	
+delete cluster	
+select 0 2	
+app a	
+app z	
+delete none	
+delete cluster	
+run clear	
+field 0	
+field 0	
+delete cluster	
+new 8 0 1 1 0 1 1 0 0 1 1 0 1 10	‍你\r\né
+delete cp	
+moved	
+delete cp	
+moved	
+delete none	
+select 0 0	
+delete none	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run quick_input	
+run clear	
+edited	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+moved	
+run clear	
+app z	
+delete cluster	
+delete cp	
+run restore	
+app a	
+type x	
+delete cluster	
+select 5 5	
+run choose_keyboard	
+delete cluster	
+run restore	
+field 0	
+select 3 0	
+delete cp	
+delete cp	
+select 4 3	
+run copy	
+run field_end	
+type b́	
+text false hi	
+delete cp	
+run restore	
+typed moved	
+type x	
+undo	
+set 1 1 1 1 0 0 1 1 1 1 5	
+delete cp	
+forget	
+run select_to_end	
+moved	
+app a	
+delete cp	
+new 2 0 1 1 1 1 1 0 0 1 0 0 1 10000	a你aéa👨‍👩‍👧👨‍👩‍👧
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+delete cp	
+select 4 0	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+select 3 6	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+undo	
+select 2 3	
+delete cluster	
+delete cluster	
+delete cluster	
+select 5 1	
+delete none	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cp	
+select 1 1	
+delete cp	
+select 0 0	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete none	
+select 6 4	
+delete cluster	
+select 2 6	
+run restore	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+run restore	
+set 1 1 1 1 0 0 0 0 1 1 10	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 2 1 400 1 1 1 1 1 0 1 0 1 1 10000	🇨🇨🇨🇨
+forget	
+app a	
+field 1	
+delete cluster	
+run select_all	
+delete cluster	
+run clear	
+text true $minute	
+delete cp	
+delete cluster	
+run select_to_end	
+run restore	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+delete cp	
+delete none	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete none	
+run restore	
+run restore	
+run cut	
+run restore	
+text false hi	
+type b́	
+app z	
+set 1 1 1 1 0 0 0 0 1 1 10000	
+app z	
+run restore	
+set 1 1 1 1 0 0 0 0 0 1 10000	
+set 1 1 1 1 0 1 1 0 0 1 10000	
+run select_to_end	
+delete cluster	
+run restore	
+select 3 5	
+select 5 5	
+field 0	
+select 5 2	
+delete cluster	
+delete cluster	
+delete cp	
+select 4 1	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+select 6 0	
+delete cluster	
+select 6 6	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+select 5 5	
+run cut	
+delete cp	
+moved	
+delete cluster	
+moved	
+new 1 1 1 1 1 1 1 0 0 1 0 1 1 5	👨‍👨‍👨‍👨‍👨‍👨‍
+forget	
+run cut	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+run restore	
+run restore	
+run restore	
+select 3 5	
+select 1 0	
+run clear	
+delete cp	
+delete cp	
+delete cp	
+delete none	
+text false $no	
+select 5 1	
+field 0	
+app a	
+type x	
+select 3 5	
+type b́	
+delete cp	
+delete none	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+type a	
+run restore	
+run restore	
+set 1 1 1 0 0 0 1 1 0 1 10000	
+delete cp	
+app a	
+select 3 6	
+typed moved	
+run restore	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+new 1 0 400 0 1 1 1 1 0 0 0 1 1 5	👨‍👨‍👨‍👨‍
+delete cluster	
+delete cluster	
+delete none	
+delete none	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+set 1 1 1 0 1 0 0 0 0 1 10000	
+delete cp	
+select 2 1	
+delete cluster	
+text false $no	
+delete cp	
+delete none	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete cp	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+type b́	
+delete cluster	
+forget	
+select 1 3	
+delete cluster	
+delete cluster	
+delete cp	
+select 0 5	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete none	
+select 6 2	
+delete cluster	
+delete cluster	
+delete cp	
+select 6 0	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+select 3 0	
+new 1 1 1 1 1 1 1 0 0 1 0 0 1 10	你́éb
+delete cluster	
+type a	
+run clear	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+delete cp	
+delete cp	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+text true $no	
+typed moved	
+undo	
+run copy	
+typed kept	
+forget	
+run select_to_end	
+delete none	
+run stroke_n	
+field 0	
+delete cp	
+moved	
+delete none	
+run restore	
+moved	
+delete cluster	
+undo	
+moved	
+delete cluster	
+moved	
+run restore	
+run clear	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+run restore	
+run restore	
+run restore	
+select 2 1	
+delete cluster	
+moved	
+delete none	
+delete cluster	
+delete cluster	
+select 3 5	
+delete cp	
+moved	
+run restore	
+new 8 0 1 1 0 1 0 0 0 1 0 1 1 10	é\n你a🇨🇳áé
+run copy	
+field 1	
+delete cluster	
+undo	
+delete cp	
+type b́	
+edited	
+select 3 5	
+run choose_input_method	
+delete cluster	
+delete none	
+delete cluster	
+select 1 6	
+edited	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+run swipe_select	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+type x	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+undo	
+select 3 0	
+delete cp	
+select 6 5	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+select 1 5	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run field_end	
+run restore	
+delete none	
+set 1 1 1 1 0 1 0 0 0 1 10000	
+type b́	
+select 2 0	
+select 4 1	
+app z	
+run restore	
+delete cluster	
+moved	
+delete cluster	
+new 9 0 1 1 1 1 1 0 0 0 0 0 1 10	a你🇨🇳
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+select 4 2	
+run restore	
+delete none	
+moved	
+run restore	
+delete cluster	
+moved	
+delete cluster	
+select 1 2	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+select 1 0	
+delete cp	
+edited	
+undo	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+text true $minute	
+delete cp	
+type x	
+undo	
+run cut	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+select 2 1	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+select 1 1	
+run clear	
+delete none	
+select 2 0	
+new 8 0 1 1 1 1 1 0 1 1 0 0 1 10	b\r\n
+set 1 1 1 1 0 0 0 0 1 1 10	
+moved	
+run restore	
+run restore	
+text true $no	
+undo	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+type x	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+select 2 6	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+text true $no	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+app a	
+delete cp	
+delete cluster	
+delete none	
+moved	
+delete cp	
+delete cluster	
+run restore	
+type a	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+run select_to_end	
+select 0 4	
+run edit_menu	
+run stroke_z	
+delete cluster	
+undo	
+delete cp	
+delete cluster	
+run restore	
+delete cp	
+run restore	
+select 0 5	
+select 3 6	
+new 9 0 400 1 1 1 1 0 0 0 0 1 0 10	ab你a👨‍👩‍👧😀a
+run restore	
+run stroke_z	
+app a	
+run copy	
+forget	
+forget	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+run restore	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+select 1 5	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+delete cluster	
+run select_to_end	
+undo	
+typed kept	
+run restore	
+select 6 4	
+delete cluster	
+typed kept	
+delete none	
+type x	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+field 1	
+delete none	
+delete none	
+delete none	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+run restore	
+run restore	
+delete cluster	
+run select_to_start	
+delete cluster	
+delete cluster	
+new 4 1 400 1 1 1 1 0 1 0 0 0 1 5	éééé
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+undo	
+run copy	
+type b́	
+run clear	
+type x	
+run copy	
+delete cluster	
+delete cp	
+run restore	
+typed lost	
+run copy	
+delete cp	
+run clear	
+select 5 3	
+edited	
+type x	
+delete cp	
+run clear	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+text false $no	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+delete cluster	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+run restore	
+run restore	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+select 6 3	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+moved	
+new 2 0 3000 1 1 0 1 0 0 1 0 0 1 10000	éé🇨🇳😀a‍😀
+type x	
+delete cluster	
+delete cp	
+delete cp	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app z	
+run restore	
+undo	
+run restore	
+forget	
+run field_end	
+run clear	
+run emoji	
+run voice	
+select 5 3	
+run copy	
+run quick_input	
+text false hi	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+delete cp	
+run restore	
+run restore	
+select 4 4	
+run restore	
+run restore	
+run restore	
+select 0 6	
+delete cluster	
+run stroke_p	
+run clear	
+delete none	
+text true $no	
+delete none	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+forget	
+forget	
+run cut	
+forget	
+delete cluster	
+run select_to_end	
+set 1 1 1 1 0 1 0 1 1 1 5	
+field 0	
+delete cp	
+text true $no	
+delete cluster	
+field 0	
+app z	
+run edit_menu	
+delete cp	
+delete cluster	
+moved	
+run select_to_end	
+delete cluster	
+new 7 0 1 1 1 1 1 0 0 1 0 0 1 3	aa
+app a	
+delete none	
+select 3 2	
+delete cluster	
+text true $no	
+moved	
+field 1	
+delete cluster	
+typed moved	
+undo	
+app a	
+run stroke_z	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run clear	
+set 1 0 1 1 0 0 1 0 1 1 5	
+type x	
+undo	
+run restore	
+run stroke_p	
+delete none	
+delete none	
+moved	
+delete cluster	
+app a	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+run restore	
+moved	
+new 8 1 1 1 1 1 1 0 0 0 0 0 0 10000	aaaaaaaaa
+forget	
+app z	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+select 3 4	
+run cut	
+run select_to_start	
+run stroke_n	
+select 4 6	
+run hide_keyboard	
+forget	
+delete none	
+delete cluster	
+delete cp	
+select 1 2	
+delete cluster	
+moved	
+delete none	
+select 4 3	
+delete cluster	
+moved	
+delete cp	
+select 4 5	
+delete none	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete none	
+delete none	
+select 6 3	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+select 1 5	
+delete cp	
+select 0 5	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+typed kept	
+run restore	
+run restore	
+delete cluster	
+text false $no	
+type x	
+new 3 0 400 1 1 1 1 0 0 1 0 0 1 10000	👨‍👩‍👧a‍\nba
+type x	
+delete cluster	
+run restore	
+delete cluster	
+delete cp	
+run stroke_s	
+run restore	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+type a	
+delete none	
+run restore	
+moved	
+type b́	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run cut	
+delete cluster	
+select 2 0	
+delete none	
+moved	
+delete cluster	
+select 1 5	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+run clear	
+moved	
+delete cluster	
+select 0 2	
+moved	
+new 0 0 400 1 1 0 0 0 0 0 0 1 1 10000	你a👨‍👩‍👧
+run redo	
+app z	
+edited	
+run cut	
+undo	
+run stroke_z	
+delete cp	
+moved	
+delete cluster	
+run select_to_start	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+type a	
+delete cluster	
+moved	
+delete cp	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_start	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+field 1	
+run restore	
+run restore	
+run select_to_start	
+run select_to_end	
+run hide_keyboard	
+run clear	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+moved	
+delete cluster	
+select 0 0	
+run cut	
+delete none	
+moved	
+delete cp	
+delete cluster	
+delete none	
+delete none	
+typed moved	
+moved	
+delete cluster	
+moved	
+delete cluster	
+run select_to_start	
+select 4 2	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+new 4 0 1 1 1 1 1 0 0 1 0 1 1 3	a😀a😀a😀
+run clear	
+select 3 1	
+select 2 4	
+undo	
+run clear	
+set 1 1 1 1 1 0 0 0 0 1 10	
+select 1 4	
+delete cp	
+set 1 0 1 1 0 0 0 0 1 1 10000	
+delete cluster	
+typed moved	
+select 6 5	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+typed kept	
+run restore	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+text true $no	
+delete none	
+delete cluster	
+moved	
+delete cp	
+select 4 1	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+set 0 1 1 1 0 0 1 0 0 1 3	
+run restore	
+run restore	
+run restore	
+run restore	
+new 1 0 400 1 1 1 1 0 0 1 0 0 1 10	👨‍👩‍👧a‍😀😀👨‍👩‍👧😀
+app z	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run cut	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+select 6 6	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+select 0 2	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+app a	
+delete cluster	
+moved	
+delete none	
+select 3 0	
+delete none	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+new 0 0 1 1 1 1 1 0 0 0 0 0 1 3	
+app z	
+moved	
+select 5 1	
+typed kept	
+undo	
+run copy	
+delete cp	
+type a	
+delete cluster	
+run stroke_h	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete none	
+select 0 4	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+moved	
+delete none	
+run clear	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+set 1 1 1 0 0 0 0 0 0 1 10000	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+select 4 1	
+run restore	
+run cut	
+undo	
+select 6 2	
+run restore	
+typed kept	
+run restore	
+run cut	
+run select_to_end	
+delete cluster	
+new 8 0 1 1 1 1 1 0 0 0 0 1 1 3	😀aéé你
+run clear	
+app z	
+set 1 1 1 1 0 0 0 0 1 1 10000	
+run clear	
+run restore	
+run select_to_start	
+delete cluster	
+delete cluster	
+delete cp	
+app z	
+delete cluster	
+run restore	
+delete cp	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_end	
+run restore	
+run restore	
+run restore	
+forget	
+run restore	
+forget	
+text false hi	
+run clear	
+delete none	
+delete cluster	
+delete cp	
+delete cp	
+delete cp	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+new 0 0 1 1 1 1 1 0 0 1 0 1 1 3	aaa
+run restore	
+delete cluster	
+delete cluster	
+typed moved	
+delete cp	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+app z	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+text false $no	
+delete cluster	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run swipe_select	
+type a	
+run restore	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+run restore	
+delete none	
+run restore	
+run restore	
+run restore	
+app a	
+text false hi	
+run select_to_end	
+run restore	
+text false $no	
+moved	
+delete cluster	
+app a	
+delete cluster	
+delete none	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+delete cluster	
+run cut	
+delete cluster	
+delete cp	
+delete cp	
+new 1 1 1 1 1 1 0 0 0 0 0 1 1 10	😀😀😀😀😀😀😀
+field 0	
+undo	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+forget	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+set 1 1 1 1 0 0 1 0 1 0 3	
+run stroke_s	
+delete cp	
+type a	
+forget	
+delete cluster	
+field 1	
+run restore	
+run cut	
+run restore	
+set 1 0 1 1 0 0 0 0 1 1 5	
+delete cp	
+typed kept	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 3 0 1 1 1 1 1 0 1 1 0 1 0 3	\r\nab́
+run cut	
+run redo	
+app z	
+field 0	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+typed lost	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+select 3 0	
+delete none	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+app a	
+select 6 5	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+edited	
+delete cp	
+moved	
+delete none	
+delete cluster	
+delete none	
+moved	
+delete cp	
+app z	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+moved	
+delete cluster	
+select 0 2	
+delete none	
+new 8 1 1 1 1 1 1 0 0 1 1 0 1 10	ababababababababab
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+typed moved	
+type a	
+app z	
+run redo	
+run restore	
+delete none	
+delete cluster	
+field 0	
+type a	
+delete cp	
+delete none	
+run restore	
+forget	
+delete cluster	
+moved	
+edited	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+edited	
+select 6 5	
+run hide_keyboard	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+set 1 1 1 1 0 0 1 0 0 1 10000	
+app z	
+select 5 2	
+run clear	
+delete cluster	
+undo	
+run redo	
+run swipe_select	
+delete cp	
+run restore	
+delete cp	
+run cut	
+undo	
+delete none	
+undo	
+set 1 1 1 1 0 0 1 0 0 1 10000	
+delete none	
+moved	
+delete cluster	
+select 2 4	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 3 0 1 1 1 1 1 0 1 0 0 1 1 10	\r\n你你🇨🇳
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+select 0 3	
+delete cluster	
+moved	
+run clear	
+delete none	
+moved	
+delete cluster	
+select 5 5	
+delete cluster	
+select 0 6	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+delete none	
+moved	
+delete cp	
+select 4 5	
+delete none	
+moved	
+delete cluster	
+select 4 2	
+undo	
+delete cp	
+select 4 0	
+delete cp	
+delete cluster	
+delete cp	
+text true $minute	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+select 1 6	
+run choose_keyboard	
+select 1 6	
+run field_start	
+run cut	
+delete none	
+delete cluster	
+run copy	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+new 9 1 1 1 1 1 1 0 0 0 0 0 1 5	‍é🇨🇳a🇨🇳a
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete none	
+run switch_input_method	
+delete none	
+delete cp	
+run cut	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+delete none	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+edited	
+set 1 1 0 1 0 0 0 0 0 1 10000	
+forget	
+select 4 2	
+delete cp	
+run copy	
+run restore	
+run select_all	
+delete cluster	
+run restore	
+run emoji	
+delete none	
+delete none	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+set 0 0 1 1 0 0 0 0 1 1 10	
+field 0	
+run select_to_start	
+run restore	
+app z	
+run restore	
+set 1 1 1 1 0 0 0 0 1 1 10000	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+new 0 1 1 1 1 1 1 0 0 1 0 0 1 10000	🇨🇨🇨🇨🇨
+run restore	
+delete none	
+run trad_simp	
+run clear	
+typed kept	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+typed moved	
+run stroke_h	
+app z	
+text false $no	
+run select_to_start	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+select 4 3	
+delete cluster	
+delete cluster	
+delete cp	
+select 0 5	
+delete cluster	
+select 4 0	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete none	
+select 3 0	
+delete cluster	
+moved	
+delete cp	
+select 2 5	
+delete cluster	
+moved	
+delete cp	
+typed moved	
+moved	
+delete cp	
+moved	
+delete cluster	
+run emoji	
+delete cluster	
+delete cluster	
+edited	
+moved	
+delete cp	
+select 5 1	
+run restore	
+run restore	
+run restore	
+run restore	
+app z	
+run restore	
+run restore	
+run restore	
+run restore	
+new 1 0 1 1 1 1 1 0 0 1 1 0 1 10	́́́́́́́́́́́́́
+run restore	
+run select_to_end	
+run cut	
+type x	
+run clear	
+run restore	
+run cut	
+run cut	
+select 6 3	
+run switch_input_method	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete none	
+delete cp	
+delete cp	
+delete cluster	
+delete none	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+delete cp	
+run copy	
+select 1 0	
+delete cluster	
+delete cluster	
+run cut	
+delete cp	
+select 5 5	
+delete cp	
+select 5 6	
+run restore	
+run restore	
+run restore	
+run cut	
+run restore	
+run select_to_end	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run stroke_z	
+run restore	
+app z	
+app z	
+delete cluster	
+app z	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+select 4 5	
+run restore	
+run cut	
+type a	
+delete cluster	
+app a	
+run stroke_p	
+new 4 0 1 1 0 1 1 0 0 1 0 0 1 10	🇨🇨
+delete cluster	
+delete none	
+run restore	
+select 3 3	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+text true $no	
+run emoji	
+run clear	
+app a	
+run select_to_end	
+delete cluster	
+run select_to_end	
+select 2 5	
+run clear	
+run undo	
+delete cp	
+run restore	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+run restore	
+run clear	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete cp	
+delete cluster	
+delete none	
+delete cp	
+delete none	
+delete cluster	
+delete cluster	
+delete cp	
+delete none	
+delete none	
+delete cp	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+moved	
+delete cp	
+delete cluster	
+typed kept	
+delete cluster	
+delete none	
+moved	
+run restore	
+delete cluster	
+moved	
+new 0 0 1 1 1 1 1 0 0 1 0 0 1 10000	
+delete cluster	
+text false $no	
+type a	
+delete cluster	
+delete none	
+run clear	
+run restore	
+run clear	
+type a	
+select 1 0	
+select 3 2	
+delete cluster	
+type x	
+select 2 2	
+delete cp	
+run choose_keyboard	
+delete cluster	
+delete cp	
+text false $no	
+moved	
+undo	
+run clear	
+delete cluster	
+run select_to_end	
+delete cluster	
+select 3 5	
+delete cluster	
+delete cluster	
+run select_to_start	
+type b́	
+delete cluster	
+select 3 0	
+run clear	
+edited	
+run select_to_end	
+delete cluster	
+delete cp	
+run restore	
+set 1 1 1 1 0 1 0 0 1 0 10000	
+run stroke_h	
+delete none	
+run stroke_p	
+run clear	
+run cut	
+forget	
+run hide_keyboard	
+run restore	
+select 6 1	
+run swipe_select	
+delete cluster	
+moved	
+delete cp	
+undo	
+moved	
+delete cp	
+select 5 6	
+delete cp	
+select 5 3	
+delete cp	
+app a	
+run restore	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+select 4 5	
+delete none	
+run restore	
+moved	
+delete cluster	
+moved	
+delete cluster	
+select 3 2	
+delete cp	
+select 2 5	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+new 5 0 1 1 1 0 1 0 1 1 0 1 1 10000	́a
+run clear	
+run select_to_start	
+undo	
+undo	
+type x	
+run select_to_end	
+delete cluster	
+run select_to_end	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run stroke_z	
+run restore	
+delete cp	
+app z	
+select 0 2	
+delete cluster	
+delete cluster	
+run restore	
+set 1 1 1 1 0 0 0 1 0 1 3	
+run copy	
+run cut	
+run select_to_end	
+type b́	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+delete cp	
+delete none	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+run cut	
+delete none	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+set 1 1 0 1 0 1 1 0 0 1 10	
+new 2 0 1 0 0 1 1 0 0 0 0 1 1 10000	🇨🇨🇨🇨🇨🇨🇨🇨
+run restore	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run clipboard	
+run restore	
+select 2 4	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+type a	
+run cut	
+run clear	
+select 4 4	
+run clear	
+delete cp	
+delete cluster	
+delete cluster	
+field 0	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+set 1 1 1 1 0 1 1 0 1 1 10	
+select 0 5	
+app z	
+text false hi	
+run clipboard	
+undo	
+delete cluster	
+undo	
+select 5 4	
+undo	
+typed kept	
+app a	
+run cut	
+run select_to_end	
+run restore	
+new 7 1 1 1 1 1 1 0 0 1 0 0 1 5	🇨🇨🇨🇨
+run restore	
+undo	
+run restore	
+run select_to_end	
+run cut	
+run switch_input_method	
+delete none	
+run restore	
+delete cp	
+select 4 3	
+delete none	
+typed lost	
+app z	
+delete cluster	
+set 1 1 1 0 0 0 0 0 1 1 10000	
+delete cp	
+delete cluster	
+delete none	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+app a	
+undo	
+delete cluster	
+select 6 1	
+text false hi	
+edited	
+field 0	
+field 1	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+select 1 2	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run cut	
+delete cluster	
+field 1	
+delete cp	
+select 2 4	
+typed kept	
+app z	
+delete cp	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+select 5 2	
+run restore	
+field 0	
+run restore	
+run restore	
+new 4 1 1 0 0 1 1 0 0 1 0 0 1 5	😀a你‍
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+field 0	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run redo	
+delete cp	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_end	
+typed kept	
+field 1	
+delete cp	
+run copy	
+app z	
+edited	
+app a	
+delete cluster	
+select 2 5	
+delete cp	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+run restore	
+delete cluster	
+moved	
+run clear	
+text false hi	
+undo	
+forget	
+run cut	
+run cut	
+moved	
+run restore	
+run select_to_start	
+run restore	
+select 6 0	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+new 8 1 1 1 0 1 1 0 0 0 0 0 0 10000	你\n‍a\r\na‍a
+app z	
+delete cluster	
+field 0	
+run select_to_end	
+app z	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run choose_input_method	
+run restore	
+run restore	
+run paste	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+delete none	
+delete cp	
+text true $minute	
+delete cluster	
+delete cp	
+delete none	
+text false $no	
+field 1	
+run field_end	
+run restore	
+forget	
+delete cluster	
+select 3 6	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run select_to_start	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+field 0	
+delete none	
+run choose_input_method	
+delete cluster	
+moved	
+delete none	
+run restore	
+moved	
+run clear	
+delete cp	
+delete none	
+delete cluster	
+select 0 3	
+select 2 5	
+select 1 6	
+field 1	
+delete cluster	
+select 3 4	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+new 3 0 1 1 1 1 0 0 1 1 0 1 1 10	😀a\r\n\n🇨🇳你🇨🇳b́
+delete none	
+edited	
+run cut	
+delete cluster	
+moved	
+delete cp	
+select 4 5	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run edit_menu	
+run restore	
+run restore	
+run restore	
+select 2 6	
+run select_to_end	
+delete cp	
+moved	
+delete none	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+typed moved	
+run field_start	
+text true $no	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+delete cluster	
+moved	
+delete cp	
+select 4 4	
+delete cp	
+run select_to_end	
+select 6 0	
+delete cluster	
+delete cluster	
+run restore	
+delete cp	
+new 0 1 400 1 1 1 1 0 1 0 0 1 1 10	́́́
+delete none	
+edited	
+delete cluster	
+app a	
+text true $minute	
+delete cp	
+moved	
+delete cluster	
+moved	
+text false $no	
+delete cp	
+select 0 6	
+delete none	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run hide_keyboard	
+delete none	
+moved	
+delete cp	
+run clear	
+delete cluster	
+select 3 2	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete none	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+select 6 3	
+delete cluster	
+delete cluster	
+delete cp	
+select 0 3	
+delete cluster	
+run hide_keyboard	
+type b́	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+typed lost	
+delete cluster	
+delete none	
+run cut	
+run select_to_end	
+run copy	
+delete cluster	
+delete cluster	
+delete none	
+delete none	
+run restore	
+delete none	
+select 5 4	
+run select_to_end	
+delete cluster	
+delete cp	
+new 9 1 1 1 1 1 1 0 0 0 0 1 1 10000	ééééééééééééé
+delete cluster	
+run clear	
+delete cluster	
+select 2 2	
+run clear	
+run restore	
+delete none	
+delete cp	
+run trad_simp	
+delete cp	
+type b́	
+run clear	
+text true $no	
+typed lost	
+undo	
+field 0	
+typed kept	
+field 1	
+delete cluster	
+app z	
+delete none	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete none	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+moved	
+select 0 1	
+run restore	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+run clear	
+text false $no	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+select 2 4	
+select 3 6	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+select 6 5	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+select 5 1	
+delete cp	
+new 2 0 1 0 1 1 1 0 0 0 0 1 1 10000	é👨‍👩‍👧b\nab你
+run hide_keyboard	
+set 1 1 0 1 0 0 1 0 1 1 10000	
+text false hi	
+delete cp	
+delete cp	
+forget	
+select 2 5	
+set 1 1 1 1 0 1 0 0 0 1 10000	
+delete cluster	
+run copy	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run quick_input	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app a	
+app a	
+run restore	
+run restore	
+run restore	
+run restore	
+select 1 3	
+run select_to_end	
+type x	
+delete cp	
+forget	
+delete cp	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+edited	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+set 1 1 1 1 0 0 0 0 1 1 10000	
+run swipe_select	
+set 1 0 1 1 0 0 0 0 1 1 10000	
+delete cluster	
+delete cp	
+text true $no	
+delete cluster	
+delete none	
+app z	
+delete cluster	
+new 6 1 400 1 1 1 1 0 0 0 0 0 1 3	🇨🇳aé\nbé‍
+run select_to_end	
+select 3 5	
+type a	
+run restore	
+run clear	
+app z	
+run restore	
+delete cluster	
+delete cluster	
+typed kept	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+set 1 1 1 1 0 0 1 0 1 1 10000	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+delete none	
+field 0	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+app z	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+new 8 1 3000 1 1 1 1 0 0 0 0 1 1 10000	\r\n😀\n
+delete cluster	
+run restore	
+set 1 1 1 1 1 0 0 0 0 1 3	
+app z	
+app z	
+delete cluster	
+run stroke_p	
+field 1	
+delete cluster	
+delete cluster	
+run restore	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run hide_keyboard	
+run cut	
+type a	
+run restore	
+delete cp	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+text false $no	
+delete cluster	
+delete none	
+forget	
+moved	
+run choose_keyboard	
+field 1	
+field 1	
+run cut	
+run restore	
+undo	
+delete cluster	
+delete cp	
+app a	
+field 0	
+select 6 5	
+field 0	
+text false hi	
+app a	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+run restore	
+run restore	
+app z	
+new 2 1 1 1 1 1 1 0 0 0 0 1 0 5	aaaaa
+typed lost	
+delete cp	
+delete cluster	
+run stroke_s	
+delete cluster	
+type a	
+run clear	
+select 6 1	
+select 4 5	
+delete none	
+delete cp	
+delete cp	
+undo	
+delete cluster	
+app z	
+undo	
+delete cp	
+delete none	
+moved	
+delete cp	
+run cut	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+select 6 1	
+delete cluster	
+delete cluster	
+delete cp	
+select 2 1	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete none	
+select 2 1	
+undo	
+delete cluster	
+delete cluster	
+moved	
+run clear	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app z	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+new 6 1 1 1 1 1 1 0 0 1 0 1 1 10000	‍👨‍👩‍👧́👨‍👩‍👧a‍‍́\n
+edited	
+undo	
+delete none	
+delete cluster	
+app z	
+delete cluster	
+moved	
+delete cp	
+select 2 5	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run clear	
+delete cluster	
+select 1 4	
+typed lost	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+delete none	
+moved	
+run restore	
+delete cp	
+select 4 0	
+delete cp	
+delete cluster	
+delete none	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+undo	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+new 7 0 1 1 1 1 1 0 0 0 0 0 1 3	́́́
+run clear	
+delete cp	
+delete cluster	
+type a	
+run swipe_select	
+delete cp	
+select 4 6	
+delete cluster	
+delete cluster	
+delete cluster	
+run field_start	
+run select_to_end	
+run paste	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+run clear	
+run restore	
+run restore	
+run clear	
+delete cp	
+app z	
+run restore	
+select 1 4	
+delete cp	
+select 3 4	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+set 1 1 1 1 0 0 1 0 1 1 3	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+run undo	
+run restore	
+field 0	
+set 1 1 1 1 0 0 0 1 0 1 5	
+run restore	
+delete cluster	
+type x	
+delete cluster	
+run clipboard	
+app z	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+type a	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+select 3 3	
+delete cluster	
+new 6 1 1 1 0 1 0 0 1 1 0 1 1 10	abababababababab
+run restore	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+app a	
+run edit_menu	
+delete cp	
+typed kept	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_end	
+run restore	
+run restore	
+run restore	
+text true $no	
+select 1 1	
+delete cluster	
+moved	
+delete cluster	
+select 4 5	
+delete cp	
+select 4 4	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+delete cp	
+moved	
+text true $minute	
+run stroke_z	
+run restore	
+delete cluster	
+delete cluster	
+select 5 1	
+delete cp	
+typed lost	
+delete none	
+delete none	
+app z	
+field 0	
+run copy	
+run field_end	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+text false $no	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+delete cluster	
+delete none	
+moved	
+new 6 0 1 1 1 1 1 0 0 1 0 0 1 10	你‍́‍
+app z	
+edited	
+delete cp	
+run clear	
+run clipboard	
+select 3 5	
+type x	
+delete cp	
+text false $no	
+run trad_simp	
+delete cluster	
+delete cluster	
+delete none	
+delete none	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+edited	
+run restore	
+run restore	
+run restore	
+run restore	
+typed moved	
+run cut	
+run emoji	
+run undo	
+run emoji	
+delete cp	
+delete cluster	
+delete none	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run select_to_end	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+new 8 1 1 1 1 1 1 0 0 0 0 1 1 10000	éééééééé
+run restore	
+type a	
+app z	
+delete cp	
+delete cluster	
+delete cp	
+delete none	
+app z	
+app z	
+type a	
+delete cluster	
+forget	
+select 1 5	
+run restore	
+set 1 1 1 1 0 0 0 0 1 1 10000	
+forget	
+set 0 1 1 1 0 0 0 0 1 1 10	
+typed moved	
+delete cluster	
+moved	
+delete cp	
+select 0 5	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+app z	
+field 1	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+typed moved	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+run restore	
+run select_to_end	
+set 1 1 1 1 0 0 1 0 1 1 5	
+undo	
+select 6 2	
+run copy	
+typed kept	
+app z	
+delete cp	
+delete cluster	
+moved	
+delete cluster	
+select 4 1	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+new 5 0 1 1 0 1 1 0 0 1 0 0 1 10000	́\naa
+run restore	
+set 1 1 1 1 0 0 0 0 1 1 5	
+run restore	
+select 1 0	
+run quick_input	
+moved	
+run clear	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+set 1 1 1 1 0 0 1 0 1 1 3	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+run restore	
+run cut	
+delete cp	
+app a	
+type x	
+typed kept	
+delete none	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+select 5 2	
+run restore	
+select 0 5	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run emoji	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+app z	
+delete cluster	
+run clipboard	
+select 0 1	
+run restore	
+run restore	
+run restore	
+run cut	
+select 4 2	
+run copy	
+new 5 0 400 1 1 1 0 0 0 1 0 0 1 10	éééééééééé
+run restore	
+set 0 1 1 1 0 0 1 0 1 1 10000	
+run choose_input_method	
+set 1 0 1 1 0 0 1 0 1 1 10000	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+type b́	
+run restore	
+run restore	
+run emoji	
+select 1 1	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+run restore	
+delete cluster	
+run stroke_z	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete none	
+moved	
+delete cp	
+moved	
+delete none	
+delete cluster	
+set 1 1 1 1 0 0 0 0 0 1 3	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+type x	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+text true $no	
+moved	
+delete cluster	
+type x	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete cp	
+new 3 1 1 1 1 1 1 0 0 0 0 1 1 10	aaaaaa
+set 1 1 1 1 0 0 0 0 1 1 10000	
+delete cluster	
+delete cp	
+moved	
+delete none	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+run restore	
+delete cluster	
+run restore	
+run cut	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cp	
+moved	
+delete cluster	
+typed moved	
+moved	
+delete none	
+moved	
+moved	
+delete cp	
+moved	
+delete cluster	
+set 1 1 1 1 0 0 0 0 0 0 10000	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+typed kept	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+field 0	
+delete cluster	
+delete cp	
+moved	
+run restore	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+run select_to_start	
+new 5 0 1 1 0 1 1 0 1 0 0 1 0 5	a👨‍👩‍👧\r\n
+run select_to_end	
+select 2 3	
+app a	
+run select_to_start	
+app a	
+delete none	
+select 4 3	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+undo	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run copy	
+set 1 0 1 1 0 0 1 0 0 1 10000	
+select 2 2	
+run restore	
+run select_to_start	
+delete none	
+select 2 5	
+run choose_keyboard	
+field 0	
+delete none	
+delete cp	
+typed kept	
+delete none	
+moved	
+delete cluster	
+moved	
+select 5 0	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+select 2 5	
+delete cp	
+select 1 1	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+run edit_menu	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+forget	
+select 4 4	
+delete cluster	
+delete cp	
+select 4 2	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+select 6 0	
+delete none	
+moved	
+delete cluster	
+select 1 0	
+delete none	
+new 8 1 1 0 1 1 1 0 1 1 1 1 1 10000	́́́́́́
+run copy	
+run restore	
+run select_to_end	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+select 4 3	
+delete cp	
+select 1 0	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+delete cluster	
+delete none	
+select 3 6	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+delete cluster	
+set 0 1 1 1 0 0 0 0 0 1 3	
+delete cluster	
+run cut	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+run select_to_end	
+run restore	
+select 4 6	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run stroke_s	
+run restore	
+run restore	
+run restore	
+run restore	
+forget	
+run restore	
+app z	
+type b́	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run clear	
+run restore	
+run restore	
+run restore	
+new 3 0 1 1 0 1 1 0 0 1 0 0 1 10000	b
+text false $no	
+undo	
+run select_to_end	
+edited	
+set 1 0 1 1 0 0 1 0 1 1 5	
+run cut	
+delete cp	
+typed kept	
+run select_to_end	
+run restore	
+select 0 6	
+moved	
+delete cluster	
+delete none	
+moved	
+delete cp	
+delete cluster	
+delete cp	
+moved	
+delete none	
+select 3 3	
+delete cp	
+select 5 1	
+delete none	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+select 6 4	
+delete cluster	
+delete cluster	
+delete none	
+select 4 4	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+select 6 0	
+delete cluster	
+moved	
+set 1 1 1 1 0 0 0 0 1 1 10000	
+delete cp	
+field 0	
+moved	
+delete none	
+delete cluster	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+moved	
+run restore	
+run restore	
+app a	
+delete cp	
+select 1 3	
+typed kept	
+delete cp	
+delete cp	
+new 3 1 1 1 1 0 1 0 0 1 0 0 0 10000	á́👨‍👩‍👧🇨🇳👨‍👩‍👧你a
+run select_to_end	
+delete cp	
+delete cluster	
+run clear	
+delete none	
+delete cluster	
+typed moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+delete cluster	
+run restore	
+run select_to_start	
+undo	
+delete cp	
+moved	
+delete cp	
+delete cluster	
+delete none	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+run restore	
+moved	
+delete cluster	
+moved	
+undo	
+delete cluster	
+moved	
+text false hi	
+delete cluster	
+moved	
+run restore	
+run choose_input_method	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 4 0 1 1 1 1 1 0 0 0 0 1 1 3	😀😀😀
+delete cluster	
+moved	
+select 4 4	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+select 2 0	
+run select_to_end	
+undo	
+type x	
+run restore	
+run restore	
+moved	
+app a	
+delete cluster	
+select 6 6	
+delete cp	
+run select_to_end	
+run clear	
+delete cluster	
+delete cluster	
+delete cluster	
+app z	
+app a	
+select 2 4	
+run select_to_start	
+delete cluster	
+field 1	
+select 4 4	
+app z	
+run restore	
+run copy	
+undo	
+run cut	
+run clear	
+app z	
+type x	
+delete cp	
+type a	
+select 2 5	
+app a	
+run clear	
+undo	
+run restore	
+undo	
+type a	
+text true $no	
+run select_to_start	
+delete cluster	
+delete cluster	
+delete cp	
+select 2 1	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete cp	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cp	
+delete none	
+delete cluster	
+delete none	
+delete none	
+delete cp	
+new 6 1 1 1 1 1 1 0 0 0 0 0 1 3	👨‍👩‍👧a😀😀你🇨🇳
+select 6 6	
+delete cp	
+select 5 2	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete none	
+delete cluster	
+delete cluster	
+forget	
+moved	
+delete cluster	
+run copy	
+moved	
+delete cp	
+select 1 1	
+delete cluster	
+select 4 2	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+select 0 4	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+select 0 5	
+delete cluster	
+select 2 0	
+run restore	
+run restore	
+run restore	
+typed lost	
+run restore	
+run restore	
+delete cp	
+moved	
+delete cp	
+select 6 2	
+app z	
+delete cluster	
+select 4 3	
+delete none	
+moved	
+delete cluster	
+select 3 2	
+delete cluster	
+moved	
+delete none	
+delete cluster	
+type x	
+delete cluster	
+select 2 3	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+select 6 2	
+delete cluster	
+select 1 6	
+delete none	
+select 0 3	
+delete none	
+new 8 1 400 1 1 1 1 0 0 0 0 1 1 10	👨‍👨‍👨‍👨‍👨‍👨‍👨‍👨‍👨‍
+set 1 1 1 0 0 0 1 1 0 1 10000	
+select 3 4	
+delete cluster	
+text false hi	
+typed moved	
+delete cluster	
+run cut	
+run stroke_s	
+delete cluster	
+app a	
+delete cluster	
+moved	
+delete none	
+moved	
+select 0 5	
+select 5 0	
+run stroke_h	
+moved	
+moved	
+delete cp	
+text true $no	
+undo	
+text false hi	
+run edit_menu	
+delete cluster	
+app z	
+type a	
+delete cp	
+moved	
+delete none	
+select 6 6	
+delete cp	
+moved	
+delete none	
+moved	
+delete cp	
+select 5 6	
+delete cp	
+moved	
+delete none	
+forget	
+moved	
+delete cluster	
+select 2 1	
+delete none	
+select 0 3	
+select 1 3	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+select 6 4	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+new 0 0 1 1 0 1 1 0 0 1 0 0 1 5	
+delete cluster	
+run select_to_end	
+typed lost	
+run restore	
+run restore	
+run copy	
+delete none	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+field 1	
+delete none	
+moved	
+delete cluster	
+select 3 6	
+delete cp	
+moved	
+delete none	
+select 1 5	
+run restore	
+run restore	
+run restore	
+type x	
+run restore	
+run restore	
+run restore	
+run restore	
+type b́	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+app z	
+run restore	
+field 0	
+select 6 4	
+run clear	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+select 4 6	
+delete cp	
+moved	
+delete cp	
+moved	
+field 1	
+delete cp	
+delete cluster	
+delete cp	
+new 0 1 1 1 1 1 1 0 0 1 0 1 1 10000	a😀a😀a😀a😀a😀
+type a	
+delete none	
+delete cp	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete none	
+delete none	
+delete cp	
+delete cp	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete cp	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+typed lost	
+delete cluster	
+delete none	
+delete cluster	
+run select_to_end	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+run select_to_end	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+run clear	
+moved	
+delete cp	
+delete cluster	
+moved	
+delete none	
+moved	
+delete cluster	
+set 1 1 0 1 0 0 0 1 0 1 10000	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete none	
+moved	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+run restore	
+delete none	
+moved	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+run clear	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+new 0 0 400 1 1 1 1 1 0 0 0 0 1 10000	👨‍👨‍👨‍👨‍👨‍👨‍👨‍👨‍👨‍
+run select_to_end	
+app a	
+delete none	
+delete none	
+run restore	
+text false hi	
+undo	
+delete cp	
+run copy	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+select 2 0	
+moved	
+app a	
+app a	
+run restore	
+delete cluster	
+delete cp	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run cut	
+app a	
+run restore	
+app a	
+delete cluster	
+select 6 4	
+delete cluster	
+app z	
+delete cluster	
+delete cluster	
+undo	
+run clear	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete cp	
+delete none	
+run restore	
+run restore	
+run restore	
+run restore	
+field 0	
+run restore	
+run restore	
+new 2 1 1 1 0 0 1 0 0 1 0 0 1 10000	́你ba
+undo	
+text true $no	
+delete cluster	
+run restore	
+run restore	
+run copy	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+type b́	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+delete none	
+run restore	
+run restore	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+typed moved	
+run restore	
+run restore	
+run restore	
+run copy	
+delete none	
+moved	
+delete cluster	
+app z	
+run restore	
+moved	
+run restore	
+delete cluster	
+run field_start	
+select 4 4	
+delete none	
+select 3 4	
+delete cluster	
+select 4 1	
+delete cluster	
+select 5 4	
+delete cluster	
+delete cluster	
+delete none	
+set 0 0 1 1 0 0 0 0 1 1 10	
+new 8 1 1 1 1 0 1 0 0 1 1 1 1 3	👨‍👩‍👧aa🇨🇳a😀👨‍👩‍👧\r\n\n
+app a	
+delete cluster	
+run clipboard	
+delete cluster	
+typed kept	
+app z	
+type b́	
+field 0	
+delete cp	
+select 3 3	
+delete none	
+moved	
+delete cluster	
+select 3 4	
+delete cluster	
+moved	
+run restore	
+run restore	
+run restore	
+field 0	
+run cut	
+run restore	
+typed lost	
+text false hi	
+typed kept	
+delete cp	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+type x	
+app z	
+type b́	
+delete cp	
+run cut	
+delete cluster	
+delete cp	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cp	
+delete cp	
+delete cp	
+delete cp	
+delete cluster	
+run stroke_s	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete none	
+set 1 0 1 1 0 0 0 0 0 1 10000	
+delete none	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+type a	
+delete none	
+delete cp	
+delete none	
+new 3 0 1 1 1 1 1 0 0 1 0 1 1 10	aa‍你a‍áa
+field 0	
+run copy	
+typed kept	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete none	
+select 5 6	
+delete cluster	
+moved	
+delete cluster	
+select 1 3	
+delete cluster	
+select 6 1	
+run select_to_start	
+delete cp	
+moved	
+delete none	
+delete cluster	
+typed moved	
+select 5 0	
+delete cluster	
+moved	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cluster	
+forget	
+select 0 4	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete none	
+moved	
+delete cluster	
+select 6 4	
+delete cp	
+delete cluster	
+select 6 6	
+delete cluster	
+delete cluster	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run copy	
+delete cluster	
+select 5 2	
+delete cp	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cp	
+moved	
+delete none	
+select 2 2	
+delete cp	
+moved	
+delete cp	
+select 4 6	
+delete none	
+new 9 0 400 1 1 1 1 0 1 0 0 0 1 5	aaa😀a\r\n你
+delete cp	
+typed kept	
+moved	
+delete cluster	
+moved	
+run restore	
+run restore	
+field 0	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+moved	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+delete cluster	
+delete cluster	
+delete cluster	
+moved	
+delete cp	
+delete cp	
+moved	
+delete cluster	
+moved	
+delete cp	
+moved	
+run restore	
+run restore	
+run restore	
+run restore	
+set 0 0 1 1 0 0 1 0 1 1 10000	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+run restore	
+undo	
+run restore	
+run stroke_h	
+delete cp	
+delete cluster	
+delete cluster	
+delete cp	
+delete cluster	
+run restore	
+delete cp	
+run restore	

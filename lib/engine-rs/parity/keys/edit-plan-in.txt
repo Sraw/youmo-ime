@@ -1,0 +1,2500 @@
+́	é\n\n🇨🇳	́🇨🇳	6	-9	99	4	true	true	0
+👨‍👩‍👧	👨‍👩‍👧b	é‍ba	-1	6	99	0	true	false	3
+\n‍a👨‍👩‍👧		‍	5	-9	99	2	true	true	2
+			3	1	99	0	true	true	4
+\n你\r\n	你	👨‍👩‍👧	4	-9	3	2	false	false	-1
+	\na🇨🇳😀		4	-9	3	3	true	true	3
+		aáa	2	-9	99	0	true	true	0
+	a\n		3	-9	5	4	true	true	3
+		\r\naa	4	0	3	1	false	true	-1
+\n👨‍👩‍👧你👨‍👩‍👧	\r\n‍		5	-9	3	0	true	true	2
+‍			-1	-9	5	4	true	true	2
+	‍‍🇨🇳b	aa	2	-9	99	3	true	true	4
+	a	é\n	1	-9	3	0	true	true	3
+́		\r\n👨‍👩‍👧a	-1	-9	99	2	true	false	0
+			2	-9	5	4	true	true	3
+a\r\ń	\n	😀😀	2	1	3	2	true	true	0
+			2	-9	3	4	true	false	1
+		a\r\n	2	-9	5	5	true	false	0
+			4	-9	99	4	true	true	4
+	‍\r\n		-1	-9	3	5	true	true	0
+🇨🇳你́\n	a	🇨🇳	5	2	5	1	true	true	0
+			1	4	99	4	true	true	4
+\r\naa	\r\n🇨🇳		-1	-9	99	2	true	true	1
+	\na你b		4	1	99	2	true	false	3
+	‍‍a	😀	6	3	3	4	true	true	-1
+́👨‍👩‍👧		👨‍👩‍👧	3	1	5	3	true	true	4
+é😀👨‍👩‍👧😀	‍a你		0	-9	5	1	true	true	3
+\r\n👨‍👩‍👧bb		b🇨🇳你é	5	-9	3	1	true	true	1
+	a	你	2	4	99	4	true	false	2
+a\n😀\n	\r\ń🇨🇳	\r\n\na	4	2	5	5	true	true	-1
+		\nb你	2	-9	3	0	true	true	-1
+			2	-9	5	0	true	true	0
+é\r\né\n		a‍a	5	-9	5	5	true	true	-1
+	😀aa👨‍👩‍👧	\r\n\r\n	-1	-9	5	4	true	true	1
+	é👨‍👩‍👧😀	👨‍👩‍👧b	3	-9	3	3	true	true	1
+\r\na‍	bé\r\n	🇨🇳	1	-9	3	1	true	true	1
+b	你		6	3	99	1	true	true	2
+		a	-1	2	99	5	false	true	-1
+b		b\n	3	-9	3	0	true	false	4
+		👨‍👩‍👧你\n	3	-9	99	5	true	true	-1
+	‍a🇨🇳		1	3	99	1	true	true	0
+		\r\n	4	1	99	1	true	true	2
+á			0	-9	5	5	true	true	3
+😀你é	b́	\r\naa	-1	-9	99	3	true	false	-1
+\r\n👨‍👩‍👧	\r\n	a	2	-9	3	5	false	true	4
+\r\n\n		👨‍👩‍👧	1	-9	5	0	true	true	1
+		\na	-1	-9	99	0	true	false	3
+			0	-9	3	3	true	true	4
+			5	-9	5	3	true	true	-1
+	🇨🇳\r\n你‍	a	0	-9	3	4	true	true	0
+		b‍	5	-9	99	4	false	true	0
+aaá	é\n\n👨‍👩‍👧		-1	0	99	1	true	true	4
+		🇨🇳a🇨🇳👨‍👩‍👧	0	-9	99	5	true	true	0
+b		‍‍\r\n\r\n	4	-9	99	5	true	false	-1
+			3	0	5	2	true	false	1
+	a	🇨🇳	-1	3	5	4	true	true	1
+🇨🇳	́	aa	6	-9	99	4	true	true	4
+			3	-9	99	4	true	true	1
+a			1	3	3	1	true	true	-1
+	aé́😀		-1	2	3	0	true	true	4
+b́		👨‍👩‍👧👨‍👩‍👧‍‍	2	-9	3	5	true	true	0
+	‍aa\n		3	1	5	2	false	true	-1
+你👨‍👩‍👧			2	-1	5	1	true	true	1
+		́	3	-1	99	1	false	false	-1
+			5	4	99	1	true	true	-1
+		\n😀	0	-9	3	3	false	true	3
+😀\n			-1	-9	99	0	true	true	2
+‍́b😀			5	-9	3	0	true	true	1
+	b	🇨🇳	1	2	3	3	true	true	1
+🇨🇳b\r\n	\n	a👨‍👩‍👧你é	4	-9	5	0	true	true	1
+a		😀a	2	-9	3	5	true	true	-1
+			2	0	5	5	true	true	0
+́\n\r\n	👨‍👩‍👧🇨🇳b		5	-9	3	4	true	true	-1
+	你👨‍👩‍👧你👨‍👩‍👧		-1	-9	5	4	true	true	3
+		aa你	1	0	5	3	false	true	4
+	a\r\n\r\n	你	2	-9	3	4	true	true	3
+a	áa	👨‍👩‍👧	2	-9	5	3	false	true	4
+\r\n\r\n	\n	‍🇨🇳a	1	-9	5	5	true	false	0
+	🇨🇳🇨🇳‍		0	0	99	2	false	true	0
+\r\n‍‍			1	-9	5	4	true	true	2
+	👨‍👩‍👧😀	你	3	-9	3	3	true	false	4
+👨‍👩‍👧a‍🇨🇳		a	4	-9	99	2	true	true	1
+\r\n👨‍👩‍👧			3	-9	5	5	true	true	3
+a你🇨🇳		🇨🇳\na	-1	-9	99	5	true	true	-1
+é👨‍👩‍👧		\r\n	2	-9	99	4	true	true	4
+		bé‍	3	2	5	0	true	true	-1
+	你aa	\na🇨🇳a	1	-9	99	2	false	true	2
+aa🇨🇳b	ab	‍aa\r\n	6	-1	99	4	false	true	2
+			3	-9	5	4	false	true	-1
+́́	\n	\n	6	-9	3	5	true	true	2
+	👨‍👩‍👧é\r\n		-1	-9	3	0	false	true	1
+aá	👨‍👩‍👧	👨‍👩‍👧\nb	3	0	99	2	true	true	3
+		é🇨🇳🇨🇳	2	-9	5	5	true	true	2
+a你\ń	🇨🇳a🇨🇳\n		1	5	3	5	true	false	0
+	你a😀		-1	-9	3	3	true	true	4
+́😀	a你	👨‍👩‍👧👨‍👩‍👧	4	5	99	0	true	true	-1
+	🇨🇳bé🇨🇳	‍	0	-1	5	4	true	true	2
+́\r\n😀		\r\n你👨‍👩‍👧é	2	-9	99	1	true	true	1
+		\ńb	5	-1	3	3	true	false	0
+		a\n🇨🇳a	5	-1	5	3	true	true	1
+		a	-1	-9	3	1	true	true	1
+你\r\n😀b	ab‍	a	6	3	99	2	false	true	1
+👨‍👩‍👧‍你	é👨‍👩‍👧	éa🇨🇳	-1	-9	5	2	true	true	0
+aaba	aa\r\n	🇨🇳a🇨🇳	3	-9	99	5	false	true	4
+aa😀🇨🇳	bé	a\r\n	-1	-9	99	0	true	false	0
+a\r\n\n\n	😀你		2	0	99	5	false	true	-1
+		\na‍\r\n	1	2	3	1	false	false	4
+	́😀	😀a	1	-9	99	0	true	true	1
+	👨‍👩‍👧‍🇨🇳é		0	5	3	5	false	true	-1
+‍a	abb你		2	-9	99	1	true	true	2
+	\r\n🇨🇳\n		1	-9	99	3	true	false	2
+aa你			6	-9	99	1	false	true	4
+a	ba🇨🇳́		4	1	99	2	false	false	2
+	́́😀😀		1	4	3	4	true	true	0
+			2	-9	99	5	true	true	3
+\r\n\r\n	👨‍👩‍👧́a		4	-1	3	5	true	true	-1
+\n			6	-9	3	3	false	true	2
+👨‍👩‍👧a	́🇨🇳‍你	你\r\n	-1	0	5	0	true	true	0
+	éa你é	a👨‍👩‍👧a	6	0	5	3	true	true	1
+		a你\n👨‍👩‍👧	4	-9	99	5	false	true	-1
+👨‍👩‍👧	👨‍👩‍👧aa	a你	3	-1	3	0	true	true	0
+	aa		6	-9	3	3	true	true	4
+			0	-9	3	1	true	true	2
+你\n‍\r\n		a👨‍👩‍👧‍	2	-9	5	5	true	false	-1
+́😀			5	-9	99	0	true	true	2
+a\nb			1	5	99	4	true	true	2
+	🇨🇳a	\n‍\n🇨🇳	2	-9	5	5	true	true	0
+	👨‍👩‍👧		0	-9	99	2	false	true	4
+	́\r\n	a你‍b	6	0	3	1	false	true	2
+a\r\na		😀\n😀	0	-9	5	1	true	false	-1
+	a👨‍👩‍👧	\n‍b	1	2	5	4	true	true	-1
+	a\r\n🇨🇳🇨🇳	é😀a	3	-9	5	2	true	true	1
+́		\r\n	5	-9	5	0	true	true	4
+b			5	2	5	0	true	true	3
+		‍é	0	0	5	5	true	true	2
+aa		éa	1	4	5	5	true	true	2
+👨‍👩‍👧́	👨‍👩‍👧🇨🇳\r\n		0	-9	3	3	true	true	2
+‍‍		a	4	-9	3	1	true	true	0
+	a	́	0	3	3	3	true	true	4
+	\na		-1	-9	5	3	false	true	0
+	你🇨🇳		-1	-9	3	0	true	true	1
+\r\n\r\n		aa😀	0	-9	5	2	true	true	0
+	‍👨‍👩‍👧		-1	-9	3	1	true	false	3
+		‍👨‍👩‍👧á	6	4	3	0	true	true	0
+	🇨🇳\r\ń\r\n		-1	-9	5	2	false	true	-1
+	\n	\né́	5	1	3	3	true	true	0
+a\r\n\r\n		́‍	2	-9	99	5	true	true	1
+🇨🇳	é́😀́		2	3	99	2	true	true	1
+你	你	\r\n😀a🇨🇳	5	-9	5	2	true	true	2
+	你	你a‍👨‍👩‍👧	1	1	99	0	true	false	1
+b́🇨🇳			1	5	99	0	true	true	0
+	\r\n	\r\n\n	0	-9	3	4	true	true	3
+		\r\n🇨🇳\r\n	0	-9	3	5	true	true	4
+	\n	\r\ń‍👨‍👩‍👧	3	6	99	1	true	true	-1
+b🇨🇳́	́	aa\r\na	-1	3	99	3	false	true	4
+a👨‍👩‍👧		你a‍👨‍👩‍👧	4	6	99	3	true	true	3
+😀‍é	á👨‍👩‍👧‍		3	-9	3	5	true	false	-1
+aé́	‍aá		0	0	5	4	true	true	-1
+😀é👨‍👩‍👧́	a	bá	2	-9	3	5	true	false	-1
+\r\n你a			2	5	99	3	true	true	2
+🇨🇳b			2	-9	5	3	true	true	4
+👨‍👩‍👧éa🇨🇳	👨‍👩‍👧\né	👨‍👩‍👧	4	-9	99	5	false	true	1
+🇨🇳́		b́👨‍👩‍👧🇨🇳	6	2	3	1	true	true	1
+😀b🇨🇳👨‍👩‍👧	b‍a	\n🇨🇳b\r\n	4	1	3	3	true	true	3
+		👨‍👩‍👧aa\r\n	1	-9	5	2	true	false	2
+🇨🇳😀	a😀	\nb	1	-9	3	4	true	true	4
+			6	-9	99	4	true	true	-1
+b	é\r\n🇨🇳	b😀😀👨‍👩‍👧	2	-9	99	4	true	true	3
+		\n👨‍👩‍👧\r\nb	0	-9	99	4	true	false	2
+🇨🇳😀	a	b	0	-9	99	4	true	true	4
+		b‍\na	5	-9	3	1	true	true	0
+‍a	é		5	-9	99	2	false	true	3
+		😀😀	6	-1	5	3	true	false	3
+ab		\r\na😀é	3	-9	5	0	true	true	-1
+	éé👨‍👩‍👧a	ab	0	-9	5	2	true	true	3
+\nb🇨🇳a	🇨🇳‍		-1	-9	3	0	true	true	-1
+\n\r\n		b👨‍👩‍👧😀	2	-1	5	1	true	true	0
+	b你🇨🇳		1	-9	99	2	true	true	4
+‍a‍‍		🇨🇳	3	-9	99	2	true	true	-1
+	\r\na\r\n		0	-9	99	5	true	true	4
+́👨‍👩‍👧	🇨🇳‍	你😀🇨🇳\n	6	6	3	2	true	true	3
+	🇨🇳😀你👨‍👩‍👧		6	-9	3	2	false	false	4
+			1	-9	5	0	true	true	1
+aa🇨🇳	aaaé	a你\r\n	1	3	5	0	true	true	2
+ba🇨🇳é	a‍		3	2	5	0	true	true	4
+ba‍	a👨‍👩‍👧		1	6	3	2	true	false	2
+́\r\n		bb́你	4	5	99	4	true	false	3
+a	bb́\n		5	-9	3	4	true	false	1
+	😀	a‍	-1	-9	5	1	true	true	2
+	b	a😀é	2	-9	5	4	true	false	4
+🇨🇳			6	-9	5	5	true	true	4
+你你b			0	-9	5	5	true	false	2
+		👨‍👩‍👧é‍\n	5	-1	5	1	true	true	-1
+a	你🇨🇳		6	-9	3	2	true	true	1
+	a😀́		-1	5	99	2	true	true	3
+	\n		2	-9	5	4	false	false	1
+a👨‍👩‍👧‍́		aa🇨🇳a	6	-9	5	3	true	true	-1
+	éa‍b		1	-9	99	4	true	true	2
+	\r\n		2	-9	3	1	false	true	2
+éaa		aa\r\n你	-1	-9	99	3	false	true	-1
+		a\n‍a	1	-9	3	1	true	false	2
+👨‍👩‍👧😀é你			4	-9	3	2	false	true	2
+́b́👨‍👩‍👧		你‍\n你	6	-1	3	0	true	true	2
+́\n\n\r\n			-1	3	3	5	true	true	3
+	‍🇨🇳	a😀	0	-9	99	1	true	true	3
+	a你\na		0	-9	3	4	false	true	2
+\r\n👨‍👩‍👧	ba😀👨‍👩‍👧	😀你a	5	0	99	2	true	true	3
+		👨‍👩‍👧	3	-9	3	1	true	true	-1
+	ééa		-1	-9	5	5	true	true	1
+a‍́é			4	6	3	5	true	true	1
+	\ńaa	\r\n\r\n‍	4	4	99	3	true	false	-1
+😀🇨🇳a	😀bba	é你🇨🇳a	6	-9	99	3	true	true	4
+		你👨‍👩‍👧	4	-1	3	1	true	true	3
+🇨🇳́a👨‍👩‍👧			0	-9	3	2	true	true	1
+a\r\n你		é👨‍👩‍👧	1	-9	99	0	false	true	-1
+		‍	4	6	99	0	true	true	3
+	😀é	́‍a	3	5	3	4	true	true	4
+́b		你👨‍👩‍👧你	6	-9	99	0	true	true	0
+			5	-9	5	1	true	true	4
+😀你		\r\n	1	-9	5	5	true	true	3
+	\n	🇨🇳éa🇨🇳	3	-9	3	0	true	false	-1
+😀a🇨🇳			2	-9	3	0	true	false	3
+👨‍👩‍👧		你	4	-9	5	0	true	true	-1
+\r\n\r\n		\na	6	-1	99	2	true	true	1
+aa你			0	-9	99	4	true	true	1
+\na		👨‍👩‍👧\r\na👨‍👩‍👧	4	-9	5	4	true	true	-1
+			6	4	3	0	true	true	2
+aa🇨🇳‍			2	-9	5	2	true	false	3
+	b		4	-1	5	2	true	true	4
+	bb你\n		4	-9	99	0	true	false	4
+			1	-9	3	5	true	true	3
+😀éa		👨‍👩‍👧\r\n	2	-9	99	5	true	false	1
+aa\n\r\n		a	5	-9	3	5	true	false	2
+b́🇨🇳🇨🇳	🇨🇳a	😀a\r\n👨‍👩‍👧	6	0	3	4	true	true	0
+‍\r\n\n	a👨‍👩‍👧́	\r\na\n\r\n	6	3	99	5	false	true	1
+	éa👨‍👩‍👧	😀	0	-9	5	1	true	false	2
+	\n你b你	ab你👨‍👩‍👧	3	-9	3	2	false	true	0
+👨‍👩‍👧👨‍👩‍👧	👨‍👩‍👧你😀你	‍a	5	-9	5	2	true	true	3
+	👨‍👩‍👧		2	-9	99	3	true	false	0
+			4	-9	5	3	true	true	4
+你😀			1	-9	99	5	true	false	4
+́			4	-9	3	3	false	true	3
+́b‍		é你	0	1	3	3	false	true	4
+		‍a	3	-9	99	5	true	true	1
+\r\nab	\n😀‍	a	1	5	99	1	true	true	-1
+🇨🇳👨‍👩‍👧🇨🇳‍	́ba	ab😀a	0	-9	3	4	true	true	2
+	é😀		6	-9	3	2	true	true	1
+👨‍👩‍👧🇨🇳a			4	-9	99	2	true	true	4
+		\n\r\n	4	3	99	0	true	true	4
+	‍éaa		6	-9	99	0	true	true	-1
+		ába	3	-9	5	2	true	true	0
+a你👨‍👩‍👧\r\n	a🇨🇳你é	🇨🇳‍a	-1	3	3	3	true	true	0
+‍	\r\na👨‍👩‍👧\n		4	-9	5	1	true	true	2
+	\néb	😀a\r\n	-1	-9	3	0	true	false	0
+😀😀́🇨🇳	\n	🇨🇳aa	6	-9	5	0	true	true	4
+a		́‍b	3	-9	3	4	true	true	-1
+a\n	\n\r\n	👨‍👩‍👧\r\n🇨🇳a	0	-9	3	2	true	true	3
+\n😀a你	你a🇨🇳		2	-9	5	0	true	false	1
+\r\n		aa	0	4	5	1	true	true	3
+\r\n\n👨‍👩‍👧b	😀🇨🇳	é	3	-9	5	3	false	true	2
+a‍			4	6	5	4	true	true	1
+	b\n\r\n		4	-9	5	4	true	true	1
+你a‍		\n\n	0	6	5	5	false	true	2
+	a\n		3	3	3	0	false	false	1
+			-1	-9	5	5	true	true	-1
+你\naa		你é	-1	-9	99	4	true	true	4
+			2	-9	3	0	false	true	0
+	你		0	-9	5	5	true	true	2
+́	é😀😀		6	-9	5	3	true	true	0
+		á́	0	-9	99	1	true	true	1
+		a	1	-9	5	5	false	true	3
+‍😀		👨‍👩‍👧🇨🇳😀a	5	5	5	2	true	true	1
+		👨‍👩‍👧	4	-9	5	3	true	true	3
+́\n		a你b\r\n	2	5	3	4	true	true	2
+	‍b́b		0	-9	5	5	true	true	3
+		🇨🇳ba	1	-9	99	2	true	true	4
+😀‍	́	😀你👨‍👩‍👧a	-1	-1	5	2	true	true	3
+ba‍	👨‍👩‍👧a😀\n		-1	-9	3	2	true	false	3
+😀aé		\r\na	6	-9	3	4	true	true	0
+a	\nba		1	5	3	0	true	true	4
+你👨‍👩‍👧			-1	-9	5	2	true	true	4
+\r\n👨‍👩‍👧	👨‍👩‍👧	🇨🇳	1	-9	5	4	true	true	-1
+‍		a	5	-9	5	3	true	true	4
+\n😀ab			-1	4	99	5	true	true	4
+a	é🇨🇳b\r\n		1	1	99	5	true	true	0
+		😀a\n\r\n	2	6	99	0	true	true	4
+		👨‍👩‍👧aa	5	-9	3	2	true	true	1
+	a		5	0	5	3	false	true	4
+	🇨🇳		1	-9	99	1	true	true	-1
+🇨🇳	b\n🇨🇳你	🇨🇳你é‍	4	4	3	4	true	true	4
+你bb́		‍	2	4	99	5	true	true	2
+👨‍👩‍👧b😀	a	\n‍👨‍👩‍👧́	5	-9	3	4	true	true	4
+	👨‍👩‍👧‍\r\n		3	3	99	1	false	true	3
+baéb			4	6	99	2	true	true	0
+😀\na👨‍👩‍👧	a	b🇨🇳aa	5	1	99	0	true	true	2
+é		aab你	4	-9	5	5	true	false	0
+	a\n	😀	2	-9	99	4	true	true	3
+	baa		5	-9	5	4	true	true	4
+a	‍a		4	-9	3	1	false	true	0
+👨‍👩‍👧你😀	🇨🇳	‍🇨🇳你	4	-9	5	4	true	true	3
+b你👨‍👩‍👧	\r\nb👨‍👩‍👧		0	-9	5	1	false	true	3
+		你😀	4	-9	5	3	true	true	4
+你‍aa			5	-9	99	2	true	true	1
+aa👨‍👩‍👧			4	4	3	5	true	true	2
+		aa	5	-9	99	5	true	true	1
+	aa😀		1	-9	3	1	true	true	4
+	éa😀a		2	-9	5	4	true	true	3
+	́👨‍👩‍👧‍	áé😀	1	-9	99	4	false	true	2
+b́👨‍👩‍👧a	a‍\r\n		0	6	5	1	true	true	-1
+你‍‍			4	-9	99	4	false	false	2
+			-1	-9	5	2	false	true	3
+\r\nb\n		b	2	-9	3	2	true	true	-1
+\ń		aa\n🇨🇳	0	-9	99	2	true	true	4
+	你😀😀	a🇨🇳	6	-9	99	1	true	true	3
+			6	-9	5	3	true	true	1
+			4	4	99	3	true	true	3
+bb		\r\n‍	1	-9	99	2	true	true	-1
+a\r\n\n	🇨🇳é👨‍👩‍👧́	👨‍👩‍👧́a	3	-9	5	3	true	true	1
+			2	-9	99	3	true	false	1
+a			3	-9	5	5	false	true	2
+‍é‍é	\r\na	́a👨‍👩‍👧	5	6	5	5	false	true	2
+🇨🇳🇨🇳	a	é	5	-9	3	1	true	true	2
+			2	-9	3	2	true	true	0
+a😀\r\na			2	1	3	0	true	true	-1
+你	ab		3	-9	99	2	false	true	1
+́😀a👨‍👩‍👧			3	-9	5	5	true	true	4
+\na		a	5	-9	99	1	true	true	4
+		😀‍	1	-9	3	3	true	true	1
+\r\n‍é	\n😀a	你é\n	5	-9	3	2	true	false	0
+	é🇨🇳a	👨‍👩‍👧🇨🇳a	1	-9	99	5	false	true	-1
+a\ń́	aé\n🇨🇳		-1	-9	5	3	true	true	4
+\na			3	4	5	3	true	true	2
+b😀你			0	-9	99	3	true	true	0
+\r\n\n\n\n			2	-9	5	0	true	false	-1
+é👨‍👩‍👧你a			4	-9	99	3	true	false	2
+			4	3	3	0	true	true	2
+a	aa‍	a‍👨‍👩‍👧	2	-9	5	4	true	true	0
+			5	3	3	1	true	true	1
+		你	3	0	5	0	true	true	1
+		a🇨🇳é	3	4	99	5	true	false	-1
+👨‍👩‍👧		‍	-1	-9	99	4	true	false	-1
+\r\n	‍a	👨‍👩‍👧🇨🇳‍́	4	-9	5	3	true	true	1
+		b👨‍👩‍👧́😀	4	-9	5	4	true	true	0
+你😀\r\n			6	-9	99	2	true	true	3
+ab你你	a	🇨🇳👨‍👩‍👧	4	-9	5	0	true	true	2
+aa	\r\n	‍	5	-9	5	2	true	true	2
+é		a‍👨‍👩‍👧a	0	6	5	5	true	true	1
+你a			0	-9	5	0	true	true	3
+你‍\r\na		a你\r\nb	3	6	99	3	true	true	3
+\r\n		🇨🇳	1	0	3	2	true	false	3
+			-1	5	3	0	true	true	4
+	ébá		6	-9	3	2	true	true	3
+		🇨🇳	2	-1	5	2	true	false	1
+		😀éa	6	-9	5	2	true	true	4
+	👨‍👩‍👧你‍	‍a🇨🇳👨‍👩‍👧	4	-9	5	0	true	true	4
+			0	-9	99	4	true	true	-1
+😀́a\r\n	éé😀	a	4	-9	5	5	false	true	-1
+	\n你🇨🇳	a‍\r\n	4	-9	99	4	true	false	4
+		🇨🇳‍👨‍👩‍👧	-1	-9	3	4	false	true	3
+			6	-9	99	5	true	false	1
+		é	1	-9	5	2	true	true	0
+\r\n🇨🇳é			4	-9	5	1	true	true	2
+\n\r\n	🇨🇳b́	\r\n	5	-9	3	5	true	true	0
+	́\n\r\n	b‍🇨🇳你	6	-9	99	0	true	true	1
+	你́	🇨🇳🇨🇳👨‍👩‍👧‍	5	-9	3	4	true	true	1
+		😀é	4	-9	3	2	true	true	-1
+́́你a			2	1	99	0	true	true	3
+́			-1	-9	99	3	true	true	-1
+	áa👨‍👩‍👧	👨‍👩‍👧aa	5	2	3	5	true	true	1
+\r\n\r\n😀‍	👨‍👩‍👧a\n‍	aa\na	4	-1	99	1	true	true	2
+	\r\nb́a		-1	-9	3	5	false	true	3
+\r\n👨‍👩‍👧́		🇨🇳́	0	-9	3	5	true	true	0
+	a	a	0	0	5	5	true	true	3
+😀́	🇨🇳aé	a😀a	6	-9	5	3	true	true	0
+\ń🇨🇳a		b	5	3	99	1	true	true	2
+🇨🇳a			4	-9	99	0	false	false	-1
+\r\n你\ń	é	́	3	-9	99	2	true	true	2
+éb😀a			4	3	99	4	true	true	-1
+aa		你	-1	-9	99	2	true	false	0
+‍👨‍👩‍👧\r\n	🇨🇳👨‍👩‍👧你	a	1	-9	99	1	true	true	1
+	😀aé	\n\na	4	-9	99	1	true	true	3
+́\r\ń	🇨🇳🇨🇳🇨🇳	a	4	-9	3	2	true	true	4
+👨‍👩‍👧😀		a	3	-9	3	4	false	true	1
+	a🇨🇳		5	-9	99	0	true	true	4
+‍\n	abaa		2	-9	5	4	true	true	-1
+👨‍👩‍👧a🇨🇳	a\r\na		-1	0	99	4	true	true	3
+			0	3	3	5	true	true	0
+			5	-9	5	3	true	true	4
+	ba\r\na	a🇨🇳‍\n	3	-9	3	0	true	true	2
+\n‍\r\na			0	-9	5	0	true	false	1
+		🇨🇳	5	4	3	3	true	true	4
+🇨🇳	‍‍a		6	0	5	3	false	true	4
+é́	😀😀\r\n	́	-1	-1	5	4	true	false	2
+\na			1	-1	3	0	true	true	4
+‍	a‍🇨🇳👨‍👩‍👧		6	-9	99	3	true	true	4
+	\n‍👨‍👩‍👧́	a	4	-9	3	1	true	true	-1
+	\r\na\r\na		5	-9	3	2	true	true	2
+	😀aa	你你é	5	-9	5	0	true	true	1
+		a\n🇨🇳a	1	-9	3	5	true	true	2
+b	b😀		2	2	5	3	true	true	2
+👨‍👩‍👧	🇨🇳🇨🇳👨‍👩‍👧\n	a🇨🇳	1	2	5	5	true	true	0
+a‍a‍	\n‍👨‍👩‍👧	😀\n🇨🇳a	0	-9	5	0	true	true	3
+aaa	a👨‍👩‍👧é	😀😀\na	-1	-9	3	3	true	true	0
+‍			0	-9	99	2	true	false	3
+b😀😀	\r\n		-1	-9	5	0	true	true	1
+			6	-9	3	3	true	true	3
+			0	-9	3	4	false	true	3
+你‍b	́	\n	0	-9	3	0	true	false	-1
+‍b	éaa	‍é😀	4	-9	5	2	true	true	4
+bb😀	😀	a\r\n😀	2	-9	5	1	true	true	3
+a‍👨‍👩‍👧\r\n			5	-9	99	3	true	true	1
+́	\né		6	2	5	2	true	true	3
+你👨‍👩‍👧😀		a	5	-9	5	4	false	true	4
+b		ab	0	2	99	5	false	false	-1
+😀😀́👨‍👩‍👧			4	-9	99	0	true	true	2
+a	áa	\r\n你	1	-9	3	0	true	true	4
+😀👨‍👩‍👧			5	-9	99	0	true	true	4
+😀😀👨‍👩‍👧́	́a	👨‍👩‍👧	3	-9	99	1	true	true	1
+aéaa		b	6	-9	5	1	false	true	-1
+	a😀\na	́\r\ń🇨🇳	2	6	3	0	false	true	2
+\n你	👨‍👩‍👧b		2	-9	3	3	true	true	4
+‍\r\n‍\n	a		3	-9	99	4	true	true	2
+👨‍👩‍👧		\n😀b	2	-9	3	5	true	false	2
+a‍		你\r\n	0	5	3	3	true	true	0
+			0	-9	99	0	true	true	4
+\n		🇨🇳\n👨‍👩‍👧	4	-1	99	5	true	false	2
+	🇨🇳\nb🇨🇳	👨‍👩‍👧😀🇨🇳	0	6	99	3	true	true	0
+你ab	b\r\né\r\n		4	-9	99	5	true	true	2
+é你bb		😀a	4	5	99	5	false	true	4
+	\n	\n👨‍👩‍👧	2	-9	3	2	true	true	-1
+	éb你	‍	4	4	99	0	true	true	4
+b	\r\n	🇨🇳😀́	-1	-9	99	2	true	true	-1
+	你\r\na‍	a	2	3	5	3	true	true	4
+		éa	6	-9	3	2	true	true	2
+😀			1	-9	99	0	true	false	3
+		🇨🇳\n你	1	0	99	5	true	false	2
+\n👨‍👩‍👧		aa\n👨‍👩‍👧	0	-9	99	3	true	true	0
+	a		4	-9	5	2	true	true	0
+\n\r\n		😀a	4	-9	3	4	true	false	2
+	b	́b👨‍👩‍👧	1	-9	99	3	false	true	2
+		́‍	5	-9	3	2	true	true	0
+		👨‍👩‍👧😀́🇨🇳	3	-9	3	4	true	true	1
+	😀🇨🇳́你		1	-9	3	3	true	true	0
+你́🇨🇳a			2	-9	99	3	true	true	2
+‍ba		你a你😀	4	2	5	2	true	true	0
+	\n	你	0	-9	99	1	false	true	1
+			-1	-9	3	5	true	true	2
+é‍́👨‍👩‍👧	́你́	b🇨🇳é	4	-9	5	1	false	false	3
+	é😀		2	2	99	2	true	true	3
+́\né		🇨🇳你🇨🇳你	3	6	5	1	false	true	2
+éa	b		5	-9	5	3	true	true	2
+aa😀			4	-9	5	2	true	false	-1
+	ab😀a		4	-9	3	0	true	true	-1
+		👨‍👩‍👧aa\r\n	3	-1	5	0	true	true	3
+	́́	\na	3	0	99	4	false	false	-1
+́		\n\n😀	5	2	3	4	true	true	0
+😀			5	2	3	5	true	false	-1
+👨‍👩‍👧			3	2	5	5	true	true	4
+	é		-1	2	99	1	true	true	4
+\r\nb	\r\n\ńb	\r\n	1	1	5	2	true	true	3
+🇨🇳b🇨🇳			-1	-9	3	2	true	true	2
+é🇨🇳	é😀	aaa	3	-9	99	1	true	true	3
+			4	-9	3	4	true	true	3
+你́🇨🇳	\r\n‍👨‍👩‍👧😀	👨‍👩‍👧é你	0	-9	99	4	true	true	-1
+🇨🇳		\n	2	-9	3	4	true	true	4
+aa	\n你é	😀	4	2	99	2	true	true	1
+	😀👨‍👩‍👧	\ń🇨🇳	2	-9	99	2	true	true	-1
+a👨‍👩‍👧́👨‍👩‍👧	👨‍👩‍👧\n	b	6	-9	99	2	true	true	-1
+á\n	你		-1	-9	5	5	true	true	1
+\r\n👨‍👩‍👧😀			6	-9	5	2	false	true	3
+你áa	é你👨‍👩‍👧a	́\n👨‍👩‍👧	2	2	99	5	true	false	0
+‍́		😀\néa	0	-9	99	2	false	true	1
+	😀	😀\r\na	4	-9	5	3	true	true	2
+	a🇨🇳́	b‍你	3	4	5	3	true	true	3
+\nb\n		你🇨🇳	4	-9	5	0	true	true	4
+‍		你你\r\na	0	-9	5	1	true	false	3
+é	\na		5	5	99	0	true	true	4
+bbaa	\r\ń‍\r\n		1	-9	5	1	true	true	2
+\na\r\n👨‍👩‍👧	aab́	é👨‍👩‍👧	1	3	5	2	true	true	1
+👨‍👩‍👧	a	😀a	-1	-9	99	4	true	true	1
+			-1	6	5	3	true	true	3
+\ń🇨🇳	b‍😀	👨‍👩‍👧́\n😀	3	-9	3	4	true	true	4
+👨‍👩‍👧	🇨🇳\n		4	-9	3	3	true	true	2
+		🇨🇳😀	6	-9	5	4	true	false	1
+	🇨🇳\n😀	́	4	6	5	2	true	true	3
+🇨🇳bé🇨🇳	\r\ń😀‍	你é‍🇨🇳	2	-9	99	2	true	true	-1
+🇨🇳😀‍	\n😀́		-1	-9	99	0	false	true	4
+a‍	é😀		-1	-9	5	3	true	true	4
+	abb	你baa	0	-9	5	2	true	false	4
+\r\na\r\n	é	😀a	3	-9	3	5	true	true	2
+	a\r\n		4	-9	99	0	true	false	2
+👨‍👩‍👧\r\naa			4	-9	5	3	true	true	1
+		\r\n🇨🇳aa	-1	-9	5	0	true	true	1
+	b\r\n	你😀😀a	5	0	5	2	true	true	0
+́́b	\r\n‍		1	4	99	0	false	true	4
+é😀	ba		4	2	3	0	true	true	2
+		\r\n	-1	-9	3	1	true	false	2
+	👨‍👩‍👧é		5	-9	99	1	true	true	4
+😀\na		a	5	5	99	0	true	true	3
+你👨‍👩‍👧aa			0	-9	99	5	true	true	1
+			6	0	99	4	true	true	2
+	🇨🇳́	éa🇨🇳	4	2	3	0	true	true	-1
+		🇨🇳😀\r\n	0	-9	3	2	true	true	1
+aa🇨🇳a			6	-9	99	4	false	true	3
+	é		6	-9	3	2	true	true	-1
+	b	a	5	-9	5	2	true	true	1
+		\n\né	0	0	5	4	true	true	0
+		a	5	-9	3	0	true	true	4
+			0	-9	5	4	true	true	-1
+		你你😀́	6	1	3	2	true	true	-1
+🇨🇳‍	a\r\n你	\n	3	-1	3	0	true	true	2
+‍\ná	aaéé	ab	4	5	99	0	true	false	0
+́		👨‍👩‍👧a	3	-9	3	4	true	true	-1
+ba		\r\ń	1	0	3	3	true	true	-1
+			4	6	3	1	true	true	-1
+你\r\n\r\n‍		a🇨🇳	0	-9	99	0	true	true	1
+👨‍👩‍👧éb́			2	-9	3	5	true	false	3
+👨‍👩‍👧	é\n\r\n	a👨‍👩‍👧	6	-9	3	4	true	false	1
+		你éb\r\n	4	-9	99	5	true	true	2
+			0	-9	3	2	true	true	0
+	🇨🇳	😀a	4	-9	3	2	true	true	0
+a\r\n	😀	á	4	-9	5	0	true	true	0
+ba	🇨🇳👨‍👩‍👧ab	🇨🇳	6	-9	3	5	true	true	1
+a	👨‍👩‍👧👨‍👩‍👧你a		5	-9	5	0	true	false	0
+🇨🇳		🇨🇳\r\n👨‍👩‍👧	2	-9	99	5	true	true	2
+ab	b👨‍👩‍👧aé		2	-9	99	0	true	true	0
+	‍aa‍		2	-9	5	0	true	true	4
+	́aaa	\ná\n	0	-9	3	1	true	true	0
+	你‍‍\r\n		6	-9	3	0	true	true	0
+\r\n👨‍👩‍👧	a		5	-9	99	0	true	true	1
+aa\n🇨🇳	aa	😀🇨🇳‍🇨🇳	0	1	5	0	false	true	2
+	😀	\na	4	-9	99	1	true	true	1
+			-1	-1	3	1	true	false	4
+a	🇨🇳‍‍	a\n	-1	-9	5	3	true	true	1
+‍😀	aa你b	a你	4	2	99	5	false	true	1
+́		a你	4	1	99	5	true	true	0
+	́😀	\r\n\n👨‍👩‍👧a	5	4	3	5	true	true	1
+👨‍👩‍👧\r\nbb	😀	‍	0	-9	3	5	false	false	4
+é\r\na	‍		6	-9	99	4	false	false	0
+\r\n🇨🇳			6	4	99	2	false	false	-1
+‍́́🇨🇳	ba	ab	-1	-9	5	3	false	true	1
+😀a	😀😀é		6	-9	5	0	true	true	4
+🇨🇳	\n你́🇨🇳		3	2	99	0	true	false	3
+	b‍́\n		2	1	99	1	true	true	3
+aa👨‍👩‍👧🇨🇳		b‍	4	-9	5	0	true	true	3
+			6	-9	5	2	true	true	-1
+			1	-1	99	1	true	true	4
+🇨🇳b		b🇨🇳é	6	2	3	3	true	true	-1
+			5	-9	5	4	true	true	4
+aé你	a		6	-9	99	3	true	true	0
+aab\r\n			2	-9	3	4	false	false	1
+	😀a	😀😀	4	4	3	1	true	true	4
+́		aa\n	1	-9	5	2	true	true	1
+\né🇨🇳你		‍aaa	4	3	3	1	true	true	0
+a		áé\n	1	-9	99	5	false	true	1
+		\na	2	-1	99	4	true	true	1
+a\r\n👨‍👩‍👧	bé😀		-1	-9	5	4	true	true	1
+	😀	a‍a	1	-9	3	5	true	true	-1
+你你👨‍👩‍👧a			2	-9	3	3	true	false	0
+			3	5	5	5	true	true	4
+		́	5	3	5	3	true	true	0
+你abb	😀́	a😀你	3	-9	99	5	false	true	3
+😀		\naa\n	2	-9	99	5	true	true	-1
+			0	-9	5	3	true	true	-1
+́👨‍👩‍👧\r\n\r\n	‍	́你́	2	-9	99	2	true	true	2
+\na你😀		ba👨‍👩‍👧\r\n	1	-9	3	2	true	true	0
+\n	é		-1	0	99	4	true	true	4
+你b\n\n		\r\n‍	1	-9	99	1	true	true	3
+\r\nab	😀a	你́🇨🇳\r\n	4	-9	3	3	true	true	2
+\r\n\n你👨‍👩‍👧	😀		6	-9	3	5	true	true	3
+a		🇨🇳b́́	2	-9	3	2	false	true	0
+	👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧你		2	-9	99	0	true	true	3
+a			1	-1	3	1	true	true	3
+		éab	2	-9	99	3	true	true	0
+			1	-9	99	5	true	true	-1
+			1	-9	5	2	true	true	4
+a👨‍👩‍👧	‍	a‍	0	4	3	5	false	true	3
+b́😀	aa🇨🇳a		1	-9	3	4	true	true	3
+	🇨🇳é	a你	4	5	99	3	true	true	3
+		\r\né👨‍👩‍👧	0	-9	5	3	true	true	0
+😀aé	a		-1	-9	5	1	true	true	1
+é你	a‍👨‍👩‍👧a	🇨🇳	5	-9	5	1	true	false	3
+\n\n你	‍🇨🇳\r\n😀	🇨🇳	-1	-9	99	5	true	true	3
+		á	0	-9	99	4	false	true	2
+🇨🇳aa你			5	-9	99	0	true	true	4
+bab́	́‍		2	-1	5	0	true	false	1
+éaba	👨‍👩‍👧😀😀́	👨‍👩‍👧	1	-9	5	2	true	false	-1
+	́\n\n		5	-9	5	3	true	true	-1
+👨‍👩‍👧\r\naé		a你你	4	-9	5	3	true	true	1
+a	👨‍👩‍👧b\r\né	你👨‍👩‍👧	1	5	99	4	true	true	-1
+		\r\n	5	2	3	3	true	false	1
+‍\r\n		你你‍	4	-9	99	1	true	true	4
+a‍			0	3	99	1	true	true	0
+		😀\r\na😀	2	-9	99	2	true	true	3
+	你a	\naa	3	-9	5	3	true	false	2
+‍a	a🇨🇳😀	a‍a\r\n	6	-9	3	3	true	true	3
+			3	-9	3	0	true	true	0
+			2	-9	5	4	true	true	4
+	😀🇨🇳👨‍👩‍👧	b你	-1	-9	99	3	true	true	3
+👨‍👩‍👧🇨🇳👨‍👩‍👧🇨🇳	ab	a	6	6	5	3	true	true	-1
+é		ab́	4	-9	99	3	true	false	0
+	áaa	\n👨‍👩‍👧	4	2	3	4	true	false	2
+b		a👨‍👩‍👧é	4	-9	99	4	true	true	1
+🇨🇳👨‍👩‍👧a\r\n		\n	4	-9	5	1	false	true	-1
+	😀éaé		4	-9	99	2	true	true	1
+			0	-9	5	2	true	true	0
+👨‍👩‍👧你́b	👨‍👩‍👧\r\n	🇨🇳aa	3	-9	3	5	true	true	1
+		a	2	-9	3	3	true	true	4
+a‍		\ń	3	-9	5	0	false	true	2
+	‍a	👨‍👩‍👧	4	-9	5	1	true	false	3
+\n👨‍👩‍👧你é			0	-9	5	5	false	false	1
+🇨🇳	\n	🇨🇳\n\n\r\n	5	-9	99	3	true	true	3
+ab😀b			0	2	3	5	true	true	2
+	aa😀🇨🇳		2	6	99	1	true	false	-1
+́a😀😀	ba👨‍👩‍👧	ba😀\n	2	-9	5	2	true	true	3
+	你é	é😀🇨🇳a	0	-9	99	0	false	false	2
+	\r\n🇨🇳🇨🇳👨‍👩‍👧		2	-1	3	1	true	true	1
+	😀aa\r\n	a	3	-9	99	3	false	true	3
+b\r\n‍		🇨🇳́	1	-9	99	0	true	true	3
+			3	-9	99	5	true	true	0
+	‍你é		-1	4	99	1	false	true	2
+🇨🇳\r\n			4	1	5	2	true	true	1
+b😀你	b	aaa	4	-9	3	3	false	true	-1
+	\na	éa	4	-9	5	4	true	false	1
+a你a	ba		6	-9	99	0	true	true	0
+ab\ń	bé\r\n	́́b	1	-9	3	3	true	true	0
+	\r\n	\n🇨🇳你\r\n	4	-9	3	3	true	true	1
+🇨🇳	\n		0	-9	3	4	true	true	0
+	á你a	a😀‍a	3	-9	3	4	true	true	1
+😀你́			4	4	99	2	true	true	3
+		a‍	2	-9	3	3	false	true	2
+	\n你		4	-9	5	0	true	true	2
+	é		6	-9	99	1	true	false	-1
+	😀‍		0	-9	99	5	true	true	-1
+😀	aa	aa👨‍👩‍👧	1	1	5	0	true	true	3
+	aé🇨🇳		4	6	3	1	true	true	0
+é	aa		6	-9	5	1	true	true	-1
+	b👨‍👩‍👧aa	́😀	2	2	3	1	true	false	3
+́\n	\r\n‍	b	1	4	99	1	false	false	4
+	😀éa‍		2	-1	5	2	true	true	3
+	你🇨🇳é‍		0	-9	3	1	true	true	3
+a		😀́‍🇨🇳	2	-9	99	0	true	false	1
+a	b\naa		0	-9	3	0	true	false	-1
+		a\n你	6	-9	5	0	true	true	4
+́\nb́		🇨🇳\r\n	5	2	5	0	true	true	3
+\r\n👨‍👩‍👧\r\na	😀		2	-9	3	5	true	true	3
+😀́\n	\r\n👨‍👩‍👧á	\ń	1	6	5	2	true	true	1
+a		a	6	-9	5	3	true	true	3
+a👨‍👩‍👧á			2	-1	99	5	true	true	1
+b👨‍👩‍👧́b	\r\na	́\n	4	-9	3	5	true	true	0
+你		你é‍\r\n	5	-9	5	2	true	true	0
+	́‍é‍		2	-9	5	0	true	true	4
+👨‍👩‍👧ba	a\r\nb		1	-9	99	1	true	true	4
+	‍	🇨🇳\r\n😀	5	0	3	4	true	true	3
+	你😀👨‍👩‍👧		0	-9	3	5	true	true	2
+	🇨🇳😀		2	-9	99	4	true	true	-1
+\na🇨🇳a		a😀\n你	1	-9	99	2	false	true	3
+aé你			-1	-9	99	0	true	true	1
+‍\r\n	你👨‍👩‍👧‍é		4	5	99	2	true	true	3
+你́😀b	\na		4	-9	3	2	true	true	2
+	́👨‍👩‍👧		-1	-9	99	1	true	false	-1
+			6	1	3	1	false	true	-1
+\n🇨🇳	a👨‍👩‍👧a		0	-9	99	1	true	true	1
+\r\n\nb			6	-9	3	0	true	true	2
+	‍́	‍a	5	3	5	2	false	true	-1
+	你	bb👨‍👩‍👧\n	0	-9	5	3	true	true	3
+	\r\na👨‍👩‍👧😀	b	3	-9	99	2	true	true	2
+		🇨🇳\ń	1	-9	5	3	true	true	1
+	\n🇨🇳aa	\r\né‍	6	5	3	2	true	true	3
+	b		5	-9	99	4	false	true	-1
+a你		b😀a	-1	3	5	2	true	true	-1
+			2	-9	5	3	true	true	-1
+b	b		6	-9	3	3	true	true	4
+	á😀		1	-9	99	4	true	true	2
+éa	👨‍👩‍👧🇨🇳\r\nb	‍\n‍	3	-9	5	5	true	true	1
+	🇨🇳a\n		2	-9	3	4	true	true	-1
+é👨‍👩‍👧	aa		1	6	5	0	false	true	1
+\n		🇨🇳éb	2	-9	99	4	true	true	1
+́ééé	‍ab你	a\ń	3	-9	3	1	true	true	4
+			-1	-9	5	5	true	true	4
+aa🇨🇳	‍a\r\n		-1	3	3	3	true	false	3
+	‍😀		1	-9	5	1	true	true	0
+	🇨🇳你	🇨🇳你éa	5	-9	5	4	true	true	0
+		👨‍👩‍👧👨‍👩‍👧	4	-9	5	3	true	false	0
+		é	6	-9	3	5	true	false	1
+			3	-9	5	3	true	true	2
+a	aaa	bab	4	-9	3	5	false	true	3
+			-1	-9	99	3	true	true	-1
+	a👨‍👩‍👧		0	1	5	4	true	true	4
+👨‍👩‍👧😀你a		b🇨🇳	3	1	3	2	true	true	1
+ab😀	́é	👨‍👩‍👧b😀́	3	-9	3	0	true	true	0
+			1	5	3	2	true	false	-1
+b😀😀			-1	-9	3	3	true	true	-1
+			3	2	99	4	true	false	1
+a‍	b	\r\na	3	-9	3	4	true	false	3
+	\n\r\n🇨🇳é		4	-9	5	0	true	true	4
+😀a🇨🇳	你你́		6	4	99	0	true	true	0
+			4	2	99	4	false	true	0
+\n‍\nb	你你👨‍👩‍👧	é👨‍👩‍👧	1	3	99	4	true	true	3
+		你你😀\n	-1	-9	3	4	true	true	0
+	👨‍👩‍👧你a		3	3	99	4	true	true	1
+			1	-9	5	0	true	true	0
+	你á	baéa	4	-9	3	3	true	false	3
+😀\r\né‍		🇨🇳👨‍👩‍👧éa	1	-9	5	3	true	true	2
+🇨🇳aa	😀\r\n\na	😀\n	5	-9	5	0	true	true	0
+a😀😀	́\r\n	ba你	5	-9	99	0	true	false	-1
+a😀😀a			2	2	5	2	true	true	4
+‍😀😀			6	1	3	4	true	true	2
+	‍👨‍👩‍👧\r\né		2	-9	99	1	true	true	4
+	‍		4	-9	99	0	true	true	4
+			-1	-9	5	1	true	true	2
+	éé		4	-9	99	4	true	true	-1
+aaé	👨‍👩‍👧你b		5	5	99	2	true	false	3
+a🇨🇳ba	é\r\n\n	‍	3	-9	3	0	true	true	4
+	你		0	-9	5	4	true	true	2
+😀b		\r\n	-1	1	5	4	false	true	1
+			3	-9	99	4	true	true	1
+a		́b😀\n	5	-9	99	1	false	true	4
+ab́			5	3	99	5	true	true	3
+a		b	1	-9	3	5	true	true	-1
+	\na		4	-9	3	1	true	false	0
+\n\r\n	🇨🇳👨‍👩‍👧ba	é😀a👨‍👩‍👧	5	6	5	1	true	false	0
+b\n			6	-9	3	5	false	true	1
+	a👨‍👩‍👧	a	4	3	3	2	true	true	0
+	́	ba\n\n	0	-9	99	2	true	true	3
+	\r\naab	🇨🇳\na	6	-9	3	5	true	true	2
+	😀é🇨🇳		2	-9	99	2	true	true	-1
+a👨‍👩‍👧\na	aba😀		3	-1	5	2	true	true	1
+你aa	你é你你		1	-1	5	5	true	false	1
+			5	-1	99	3	true	true	4
+\r\n你b\n	🇨🇳		4	-9	99	1	true	false	4
+你\r\nb😀			1	-9	99	0	true	true	1
+			6	-9	99	5	false	false	2
+	\r\n👨‍👩‍👧‍🇨🇳		6	-9	5	1	true	true	4
+🇨🇳́b\r\n	😀́́a		4	-9	99	4	true	true	1
+		‍́́	0	-9	5	1	true	true	4
+		😀	1	-9	3	3	false	true	1
+b‍			3	-9	3	4	false	true	3
+			-1	-9	5	0	true	true	0
+你🇨🇳é	́你		6	-9	3	2	false	true	0
+		\r\n🇨🇳	-1	-9	5	3	true	true	-1
+		ab	1	6	5	3	true	true	2
+	\n\n\né	\r\ń	6	1	3	1	true	false	0
+		\né	4	-9	3	1	true	true	3
+		🇨🇳aa	0	-9	3	1	true	true	2
+\n		🇨🇳\r\n🇨🇳	-1	4	5	0	true	true	3
+	🇨🇳		4	-9	99	3	false	true	-1
+\r\n👨‍👩‍👧é\r\n	a🇨🇳		6	-9	5	0	false	true	2
+\né你‍	👨‍👩‍👧aaé	😀\r\n😀a	2	-9	3	5	true	true	4
+你	‍\n\r\n		2	-9	5	0	true	true	-1
+	é👨‍👩‍👧́	你́a	-1	-9	5	2	true	true	0
+\n‍aé			-1	-9	3	1	true	true	3
+a🇨🇳́		\r\n\n‍	1	-9	5	5	true	true	3
+		é	6	-9	99	0	true	true	2
+		‍🇨🇳	1	3	99	3	true	true	1
+			0	-9	3	1	false	false	-1
+aáa	👨‍👩‍👧b		-1	3	3	2	true	true	3
+😀			3	-9	5	5	true	true	-1
+🇨🇳a	éa	😀😀😀	6	3	3	4	true	true	3
+	a\n👨‍👩‍👧	a	6	-9	5	5	false	true	4
+	你👨‍👩‍👧é	a	6	-9	5	2	true	true	3
+👨‍👩‍👧👨‍👩‍👧你a			2	-9	99	5	true	true	0
+你🇨🇳你👨‍👩‍👧	bé\na		2	-9	5	5	true	false	2
+👨‍👩‍👧🇨🇳			0	0	5	0	true	true	1
+ab			6	-9	3	0	true	true	4
+\na		‍你	2	-9	99	3	true	true	3
+😀	é	a👨‍👩‍👧	3	0	3	1	true	true	-1
+bab‍	a你👨‍👩‍👧👨‍👩‍👧	é\nb	0	2	3	3	false	false	-1
+👨‍👩‍👧a👨‍👩‍👧a			3	-9	5	2	false	true	3
+a😀👨‍👩‍👧		a😀́	4	-9	5	2	true	true	-1
+	a🇨🇳́	‍	6	-9	5	3	true	true	4
+	a	你\n\n👨‍👩‍👧	1	-9	5	1	true	true	1
+你👨‍👩‍👧bé	👨‍👩‍👧é\r\n🇨🇳		5	-9	99	4	true	true	0
+\né	👨‍👩‍👧	👨‍👩‍👧\n👨‍👩‍👧	0	-9	5	0	true	true	0
+		👨‍👩‍👧\n	5	-9	3	5	true	false	1
+\nb\n			1	5	99	0	true	false	2
+👨‍👩‍👧a\n	‍‍		3	3	5	5	true	true	0
+😀a🇨🇳		a😀b😀	2	-9	3	2	false	true	-1
+🇨🇳é			3	-9	99	1	true	true	0
+😀a你a		‍	6	-9	5	3	true	false	2
+		a🇨🇳	4	-9	3	5	false	true	3
+́🇨🇳éé			1	-9	99	4	true	true	2
+éb	‍你a		5	4	3	3	true	true	3
+		a	4	4	3	0	true	true	0
+😀\n	‍🇨🇳a😀		4	-9	3	4	true	true	3
+b	‍		6	4	5	2	true	true	0
+aa你‍	你		4	2	3	0	true	true	2
+			4	2	3	2	false	true	3
+	é́😀a		0	-9	3	0	true	false	2
+́é\r\n		a	0	-9	99	5	true	true	4
+́		👨‍👩‍👧😀🇨🇳你	0	-9	99	1	true	true	-1
+á‍	\r\n‍	aa\n🇨🇳	5	-9	3	3	true	false	-1
+\nb	a\n👨‍👩‍👧😀		0	-9	99	4	true	true	1
+	🇨🇳a👨‍👩‍👧		4	3	3	3	true	true	1
+	é́\n	á😀	-1	-9	5	0	true	false	1
+\na‍	b‍a	a👨‍👩‍👧🇨🇳	3	5	3	2	true	true	0
+‍\na		\n\n你	3	1	99	3	true	true	4
+aa			1	5	3	1	true	true	-1
+	😀\n		4	-9	99	4	true	true	0
+你é́́		‍a‍	2	-9	99	2	true	true	2
+‍b🇨🇳			-1	-9	99	2	true	true	0
+	é😀a👨‍👩‍👧	\n	6	-9	99	5	true	true	0
+\n	a‍\n		-1	-9	5	4	true	true	2
+á👨‍👩‍👧	👨‍👩‍👧你a你		4	-9	5	0	true	true	3
+	👨‍👩‍👧\r\n	́	0	-1	99	4	false	true	3
+			1	-9	3	2	true	true	4
+a🇨🇳👨‍👩‍👧👨‍👩‍👧	😀́	b👨‍👩‍👧a	3	-9	5	4	false	true	2
+	\n		5	-9	5	3	true	true	2
+é			3	-9	5	1	true	true	3
+😀aé	́‍é		4	0	5	1	true	true	0
+a\r\n‍🇨🇳		👨‍👩‍👧	2	-9	3	0	true	true	0
+	😀👨‍👩‍👧‍\r\n		6	-9	5	3	false	true	-1
+a😀🇨🇳é			1	2	3	3	true	true	1
+		👨‍👩‍👧🇨🇳你‍	0	-9	99	2	true	false	-1
+		你\r\n	3	6	3	1	true	true	-1
+	你a你你		3	3	5	4	true	true	-1
+áa		́a	-1	5	99	4	false	true	-1
+			1	-9	5	3	true	true	-1
+́😀你			3	-9	5	0	true	true	-1
+a\r\n			2	-9	99	0	false	true	3
+	😀你		5	-9	99	0	true	true	1
+a‍	́🇨🇳\r\n		1	-9	5	0	true	true	2
+		áa‍	6	-9	99	3	true	true	3
+á‍\n	a	a你aa	1	6	5	2	false	true	2
+	😀😀‍		5	-9	5	5	true	true	0
+你\r\n\r\n	b\n	😀	0	6	5	0	true	true	-1
+a	b‍́		0	2	3	4	true	true	1
+👨‍👩‍👧😀́	\n	你你👨‍👩‍👧你	6	-9	5	2	true	true	-1
+	👨‍👩‍👧b‍	你🇨🇳a	0	-9	5	1	true	true	-1
+👨‍👩‍👧é́a	\n	\n	2	-9	5	2	true	true	2
+	a🇨🇳a	b你b	2	-9	5	1	true	true	4
+́\r\nba			4	-9	5	0	true	false	4
+	👨‍👩‍👧é́👨‍👩‍👧		3	-9	99	3	true	true	2
+a😀	́a🇨🇳	a👨‍👩‍👧́	2	-9	99	2	true	false	3
+a你	a	a	3	-9	99	2	true	true	-1
+ba你		👨‍👩‍👧a	6	4	99	2	true	true	4
+\r\ńaé		́́	2	0	99	2	false	false	0
+	😀a‍	‍éb	6	-9	99	1	true	true	3
+aa	🇨🇳a	é́́é	-1	4	99	2	true	true	1
+你	👨‍👩‍👧b‍	a🇨🇳\r\ń	6	-9	5	4	false	true	4
+	a你aa		-1	1	3	3	false	true	1
+a	🇨🇳		4	2	3	0	true	true	3
+\r\na		\r\n	5	-9	3	0	true	true	2
+		́‍	4	-9	3	5	true	true	-1
+aa👨‍👩‍👧\n	́🇨🇳́		-1	-9	3	2	true	false	1
+	‍‍́👨‍👩‍👧		0	-1	99	3	true	true	1
+			5	-1	99	2	true	true	2
+😀🇨🇳			-1	-9	99	1	true	false	1
+		😀	-1	-9	99	3	true	true	4
+aaa👨‍👩‍👧	a👨‍👩‍👧👨‍👩‍👧	😀b	4	-9	3	1	true	true	1
+		aé	3	-9	3	2	true	true	3
+		🇨🇳	1	-9	99	2	true	true	1
+	😀		2	1	99	4	true	true	2
+你é你	‍a\r\n\r\n		4	-1	99	5	false	true	1
+	你		2	-9	99	4	true	true	2
+你a			0	-9	3	3	true	true	1
+\n👨‍👩‍👧a	👨‍👩‍👧		4	-9	99	0	true	false	0
+		́	2	-9	3	1	true	true	1
+🇨🇳😀		你\r\n	4	-9	5	5	true	true	0
+🇨🇳👨‍👩‍👧		你é‍b	6	6	99	4	true	false	1
+🇨🇳	你\nb		6	-9	3	1	true	true	-1
+			2	-9	3	1	true	false	0
+aaa			5	6	3	0	true	true	-1
+			0	-9	5	1	false	true	4
+你😀é👨‍👩‍👧		🇨🇳éa🇨🇳	4	-9	3	0	true	true	0
+		🇨🇳‍👨‍👩‍👧\r\n	1	-9	5	2	true	true	1
+	é你	a	6	-9	5	3	false	false	1
+bb			4	-9	5	1	false	true	2
+́\r\n\r\n‍	a👨‍👩‍👧		0	-9	99	0	true	true	3
+a👨‍👩‍👧aa	\n		3	-9	3	5	true	true	1
+	\r\n👨‍👩‍👧你		3	-9	99	5	true	true	4
+‍ba你		👨‍👩‍👧\na	2	2	3	5	true	true	3
+a👨‍👩‍👧\r\n		🇨🇳	6	-9	3	0	false	true	3
+ba	\r\n		-1	-9	3	4	true	true	-1
+🇨🇳\n\né	a		6	-9	5	3	true	false	-1
+			1	-9	5	4	true	true	3
+			0	-9	3	4	true	true	3
+\ń🇨🇳a		你🇨🇳\n‍	1	-9	5	1	true	true	4
+	a	a	3	-9	5	5	true	true	3
+é		́	6	2	3	5	true	true	1
+	🇨🇳👨‍👩‍👧	\n\n	0	5	5	3	true	true	2
+🇨🇳🇨🇳b👨‍👩‍👧	a		3	-9	5	5	true	true	1
+🇨🇳	‍🇨🇳👨‍👩‍👧	你	4	4	99	3	false	true	0
+a	🇨🇳a\r\n\r\n		2	3	99	3	true	false	1
+🇨🇳你			-1	-9	99	1	true	true	-1
+	éb		2	-9	99	2	true	true	1
+b			6	6	99	4	true	true	3
+🇨🇳		aa	5	1	99	4	true	true	3
+b		b\r\naa	4	-9	5	1	true	false	2
+😀é	é😀		3	3	99	5	true	true	-1
+	😀👨‍👩‍👧́́	a	4	1	99	5	true	true	3
+🇨🇳a你		ab	4	-9	99	0	true	true	-1
+á		‍a你b	4	-9	5	2	true	true	-1
+		b你	-1	-9	3	5	true	true	1
+́\n			6	-9	99	0	true	true	0
+	b\né👨‍👩‍👧		5	6	5	4	true	true	0
+	😀	a	5	1	99	1	true	true	0
+			1	-9	5	0	true	true	1
+你🇨🇳👨‍👩‍👧		😀\n👨‍👩‍👧👨‍👩‍👧	4	-9	99	1	true	true	1
+\n👨‍👩‍👧́			6	-9	99	4	true	true	4
+	‍\n	aa‍😀	2	-9	99	0	true	true	2
+	你	́‍b	5	5	3	5	true	true	-1
+‍	aa	ab	5	-9	99	1	true	true	2
+	́ba‍		4	-9	5	1	true	true	3
+		ba	6	-9	5	1	false	true	4
+👨‍👩‍👧a‍a			1	-9	5	3	true	true	2
+		á	1	-9	5	0	true	true	3
+é		🇨🇳bb👨‍👩‍👧	-1	5	3	2	true	true	0
+ba你			1	2	5	2	false	true	-1
+aé	‍你		4	-9	99	2	true	true	-1
+aaa😀			1	0	3	3	true	true	3
+é‍			-1	-9	99	0	false	true	4
+béé	‍‍é		2	6	99	2	true	false	4
+	😀a你		6	-9	3	1	false	true	4
+你\r\na	😀é	aaaa	0	-9	99	2	true	false	2
+\n😀b	你b	\n😀a	0	6	99	2	true	true	2
+	😀		4	-9	5	1	true	true	4
+		‍👨‍👩‍👧a	3	5	5	1	true	true	-1
+aa😀	aa	́	4	5	3	0	true	true	0
+			4	5	99	2	true	true	4
+	😀a🇨🇳́		3	-1	5	2	true	true	4
+		👨‍👩‍👧	3	-9	5	3	true	true	1
+😀👨‍👩‍👧	👨‍👩‍👧a\r\n		2	-9	3	4	true	true	0
+\n	\r\n‍	😀	3	-9	3	5	true	true	0
+			4	-9	5	1	false	false	-1
+			1	-9	99	3	false	true	4
+	你👨‍👩‍👧a		5	5	3	2	false	true	2
+	🇨🇳́a你	😀\n👨‍👩‍👧	-1	-9	5	3	false	true	0
+́	\na		-1	-1	5	1	true	true	4
+a‍	‍		6	-9	3	4	true	true	0
+			1	4	99	0	false	true	0
+	🇨🇳		5	-9	99	5	true	true	2
+́a\r\n			4	-9	5	5	true	true	-1
+	😀\n你		-1	-9	3	5	true	true	0
+	🇨🇳😀\r\n你	🇨🇳	1	3	3	3	false	true	3
+😀🇨🇳‍		b́	-1	-9	3	5	true	true	-1
+	\r\n😀👨‍👩‍👧		5	5	5	2	true	true	4
+áb	éaa	👨‍👩‍👧	-1	-9	99	0	true	true	3
+\r\n\r\né	\n\r\n\r\n‍	你b	-1	-9	3	0	false	true	3
+aaé		́	2	1	99	5	true	true	1
+		é	6	6	3	4	true	true	2
+é🇨🇳\r\n	👨‍👩‍👧		5	2	99	0	true	true	2
+你	‍aa	a	0	-9	5	5	true	false	4
+	a🇨🇳b👨‍👩‍👧	🇨🇳👨‍👩‍👧‍	1	-9	5	5	true	true	3
+	b😀a👨‍👩‍👧		3	-1	5	0	true	true	2
+a\n\n			1	6	5	5	true	false	3
+		‍你	3	-9	5	3	true	true	2
+			3	-9	99	1	false	true	3
+a‍	🇨🇳😀	🇨🇳😀\n	-1	-9	5	1	true	true	0
+👨‍👩‍👧你\r\n🇨🇳	👨‍👩‍👧你		6	3	99	0	true	true	1
+		‍	0	-9	99	4	true	true	3
+a\n		😀	1	-9	99	4	true	true	3
+\na😀	‍́你‍	́你👨‍👩‍👧b	4	-9	3	3	true	true	4
+aé			2	-9	3	4	true	true	3
+\r\na	a	a你‍	4	-1	5	3	true	true	0
+\r\n\r\n			0	-9	3	1	true	false	1
+🇨🇳			-1	-9	5	4	true	true	2
+	éa		1	-9	5	1	false	true	2
+éa👨‍👩‍👧	‍		1	5	99	1	true	true	4
+aa👨‍👩‍👧			1	-9	5	3	true	false	1
+		👨‍👩‍👧\n‍	3	-9	5	2	false	true	0
+你a	a		6	-9	3	0	false	true	-1
+	aa		6	-9	3	4	true	true	0
+aé😀			2	3	99	3	true	true	4
+a‍é👨‍👩‍👧	‍	aé	1	-9	99	4	true	true	3
+\r\n😀	‍‍a		5	-9	5	0	true	true	3
+	‍😀👨‍👩‍👧🇨🇳		1	-9	5	3	true	true	0
+		🇨🇳́	4	-9	3	4	true	true	-1
+\r\n			3	-9	3	3	false	true	4
+\n😀你‍			4	2	99	0	true	true	4
+	👨‍👩‍👧\n	🇨🇳\r\n	6	-9	3	2	true	true	-1
+		👨‍👩‍👧b	5	-1	5	5	true	true	4
+		\r\nbab	2	-9	3	0	false	true	3
+	\r\n你		3	-1	99	2	true	true	4
+́a			5	-9	5	4	true	false	4
+a😀a	é		3	-9	3	1	false	true	3
+\r\naa	b🇨🇳a你	👨‍👩‍👧	1	5	99	5	true	false	3
+	😀́		0	-9	5	3	true	false	-1
+			-1	0	5	4	true	true	3
+‍‍a	\n😀		-1	0	3	4	false	true	4
+a\n👨‍👩‍👧			6	6	5	2	true	true	-1
+	é		4	-9	3	1	true	false	1
+🇨🇳a👨‍👩‍👧	a		2	-9	5	1	false	true	0
+	\r\n\r\n👨‍👩‍👧a		-1	5	3	5	true	false	0
+		aa‍b	6	-9	5	1	true	true	2
+béá			0	-9	3	2	true	false	-1
+́	aé	aa	3	-9	3	2	false	true	-1
+😀‍	\r\n\r\naa		-1	-9	99	5	true	true	-1
+	😀a	👨‍👩‍👧‍	3	1	99	0	true	true	3
+a	\n		2	-1	99	2	true	true	-1
+a\r\n😀b		a	1	-9	3	3	true	true	-1
+	a😀😀🇨🇳	a	2	0	3	4	true	true	3
+́	👨‍👩‍👧		0	3	3	4	true	true	0
+			0	-1	3	0	true	true	-1
+	👨‍👩‍👧		3	-9	5	2	true	true	2
+			0	-9	99	4	true	false	4
+	a	🇨🇳a	-1	-9	3	0	true	true	-1
+		b\n	1	-9	99	0	true	true	1
+😀́\n	aab你	a🇨🇳	1	-9	5	5	true	true	-1
+		👨‍👩‍👧👨‍👩‍👧a	1	3	3	5	false	true	2
+	b	🇨🇳bba	1	3	5	4	true	true	1
+		a	5	-9	99	3	true	true	4
+			6	-9	99	1	true	false	0
+	👨‍👩‍👧b		2	-9	3	3	true	true	4
+	abé		2	-9	3	3	false	true	0
+		你\n\r\n🇨🇳	5	-9	5	1	true	true	1
+🇨🇳	a👨‍👩‍👧		-1	-9	99	3	true	true	4
+a		😀a	5	-9	5	5	true	false	-1
+			3	-9	3	4	true	true	1
+		\r\na	-1	-9	3	0	true	true	3
+			-1	-9	99	5	true	true	2
+a🇨🇳🇨🇳			4	1	99	4	true	false	-1
+😀b🇨🇳	\r\n🇨🇳́你	\r\na😀🇨🇳	0	-9	99	0	true	true	3
+	你		3	-9	99	3	true	true	-1
+你\na😀		\r\n	2	-9	5	1	false	true	-1
+	a👨‍👩‍👧a		3	-9	99	1	true	true	4
+	b‍	🇨🇳a\n	4	3	3	0	true	true	3
+‍😀	‍😀		2	2	99	3	false	false	0
+🇨🇳🇨🇳		́🇨🇳	-1	2	99	2	false	false	-1
+			5	-9	3	3	true	true	1
+́😀🇨🇳‍			3	-9	5	4	true	true	4
+a	b	\n	0	-9	5	1	true	true	2
+\nb	é\r\n你🇨🇳		4	-9	3	0	true	false	4
+			4	0	99	3	true	true	0
+\n\n你	\n🇨🇳	́😀	1	3	5	4	true	true	-1
+		你a	6	-9	3	1	true	true	3
+😀	b‍😀	你b́	2	-9	3	5	true	true	4
+b́b	a👨‍👩‍👧é	\n\n👨‍👩‍👧	2	-9	99	2	true	true	4
+		\r\n	1	-9	99	4	true	true	2
+		‍你a	6	3	5	0	true	true	4
+aa			3	5	5	5	false	true	2
+	b\r\n		5	-9	3	0	false	true	1
+	\r\n	b👨‍👩‍👧	-1	-9	5	1	true	false	-1
+	a‍bé		1	0	5	1	false	true	-1
+		a👨‍👩‍👧\r\n	2	-9	99	4	true	true	3
+\nbb你	你\r\n👨‍👩‍👧\n		2	-9	99	4	false	true	-1
+	á		-1	2	3	3	true	true	2
+‍é👨‍👩‍👧	é	\r\n🇨🇳\r\n	0	3	5	5	false	true	4
+👨‍👩‍👧‍		\n	4	-9	3	3	true	true	3
+		你	5	0	99	4	true	true	2
+aa		\r\n	0	-9	3	3	true	true	0
+	🇨🇳‍👨‍👩‍👧‍		-1	-9	3	5	true	true	1
+	b👨‍👩‍👧\nb		5	-9	3	4	true	true	-1
+é	👨‍👩‍👧		2	-9	5	5	true	true	4
+		́\r\n👨‍👩‍👧‍	1	-9	99	4	true	true	3
+a👨‍👩‍👧		a	0	-9	3	3	true	true	-1
+	🇨🇳	a你\ń	1	4	5	0	true	false	0
+	a你		0	-9	99	2	false	true	0
+			5	-1	3	3	true	false	4
+	a🇨🇳a你	‍🇨🇳\n	2	3	5	3	true	true	1
+a	a		0	-9	99	0	false	true	0
+			0	3	3	1	true	true	0
+éé\na	a🇨🇳		6	-9	3	3	true	false	3
+			1	-9	5	3	true	true	0
+é́	a😀\r\n	b	5	-9	3	1	true	true	4
+	éba😀	你́😀👨‍👩‍👧	2	-9	5	3	true	false	3
+a	́		2	5	3	2	true	true	-1
+		😀你	1	-9	5	3	true	true	2
+a😀	a	a	5	-9	5	2	true	true	4
+\r\na😀é	\r\n😀‍		4	-9	3	5	true	true	4
+	😀́	你👨‍👩‍👧	3	-9	5	0	false	true	2
+🇨🇳你‍b		a😀	4	-9	5	4	false	true	1
+	‍	a👨‍👩‍👧😀́	2	-9	5	5	true	true	-1
+a👨‍👩‍👧‍\n		a你	4	-9	99	4	false	false	0
+‍\n\na		́‍\n	2	-9	99	0	true	false	2
+			6	-9	99	3	true	true	2
+🇨🇳			3	-9	5	0	true	false	-1
+	a你	😀😀	1	-9	99	4	true	true	3
+a		bé	1	-9	3	2	true	true	-1
+你á\n	‍a	a👨‍👩‍👧	3	1	5	5	true	true	-1
+		‍😀😀🇨🇳	6	-9	99	0	false	true	0
+\n‍		bé	3	0	3	0	false	true	3
+😀‍			3	-9	99	4	false	true	4
+	‍👨‍👩‍👧		2	-9	5	1	true	true	3
+🇨🇳🇨🇳		😀a🇨🇳‍	1	-9	99	1	true	true	3
+ab\n			2	-9	5	4	false	false	2
+你éa			0	0	3	0	false	true	0
+			1	-9	5	2	true	false	0
+\ń́\r\n	a		6	-9	5	4	true	true	3
+a👨‍👩‍👧	你a	\n	5	1	3	3	true	true	-1
+\n		\r\n你a	4	-9	3	4	true	true	-1
+😀aéa	😀a\n		2	-9	99	4	true	true	1
+	\ńa👨‍👩‍👧		2	-9	99	3	true	true	3
+	\r\né👨‍👩‍👧\n	‍‍	4	6	5	4	false	true	3
+\n		你😀	2	2	99	3	true	true	-1
+\n😀\n	a		1	-9	3	0	true	true	0
+	🇨🇳a你		3	-9	3	5	true	true	1
+	éb		3	-9	5	5	true	false	4
+😀ba		👨‍👩‍👧a	5	-9	5	5	true	true	4
+ab		́🇨🇳	-1	-9	5	1	true	true	3
+́	a\r\n\na	👨‍👩‍👧a	0	-9	99	4	false	true	1
+é👨‍👩‍👧	🇨🇳a🇨🇳	é👨‍👩‍👧你你	5	3	99	3	false	false	-1
+a\n	😀		5	1	99	2	false	true	4
+\n\n😀你	b🇨🇳\n\r\n	‍‍́	-1	4	5	0	true	true	4
+👨‍👩‍👧b\r\n	é你é	‍👨‍👩‍👧	1	-9	3	1	true	true	1
+	‍\r\n\r\n	你\r\nb	0	-9	3	4	true	true	1
+		a	2	5	3	0	false	true	4
+	a🇨🇳你		1	-1	5	0	true	true	3
+‍a	b	\n\na	6	-9	5	0	true	false	4
+	\r\n😀	́	0	0	3	4	true	true	3
+			4	0	3	4	true	true	4
+			-1	-9	5	5	true	true	4
+			2	-9	99	4	true	true	1
+	\r\n\n😀́		0	-9	99	4	true	false	3
+\r\n😀a\r\n			6	-9	99	5	true	true	2
+	你👨‍👩‍👧\n		5	-9	3	2	true	true	2
+	́	éa	-1	5	3	5	true	true	0
+	́		4	-9	3	2	true	true	3
+a	aa😀		0	-9	5	3	true	false	3
+‍aaa	\r\n👨‍👩‍👧		5	-9	3	2	true	true	0
+		🇨🇳‍a	1	5	5	0	true	true	3
+		b🇨🇳	2	6	5	5	true	true	3
+a👨‍👩‍👧a	\r\n\r\na		5	-9	99	5	true	true	1
+\naa	b	é\na👨‍👩‍👧	-1	-1	99	2	false	true	1
+é😀	你‍a		6	-9	3	4	true	true	4
+😀	é\n\r\n		2	6	99	2	true	true	3
+a👨‍👩‍👧‍😀		‍aé	2	-9	5	3	true	true	4
+á😀́	\r\n🇨🇳a‍	é́a	5	-9	5	1	true	true	-1
+baa你	a‍ba	‍ab你	1	6	99	1	true	true	4
+‍👨‍👩‍👧	👨‍👩‍👧🇨🇳你		0	-9	5	5	true	true	3
+	\r\n你		6	-9	5	3	true	true	1
+😀		a😀	2	0	99	0	false	true	0
+🇨🇳	\r\naé你		2	0	3	3	true	true	1
+你			1	6	5	0	true	true	3
+́\n	😀é‍你	ab🇨🇳👨‍👩‍👧	4	-9	5	4	true	true	-1
+	🇨🇳ba😀		2	-9	3	5	false	true	1
+	👨‍👩‍👧é👨‍👩‍👧		-1	-1	3	4	true	true	0
+a	́́‍		3	-9	5	2	true	true	0
+	\n		5	5	99	4	false	true	0
+			4	-9	3	2	true	false	2
+😀a😀	‍🇨🇳	🇨🇳	-1	-9	3	3	true	true	3
+		ab👨‍👩‍👧🇨🇳	2	-9	5	5	true	true	4
+	a		4	6	5	0	false	true	2
+b			2	-9	3	3	false	true	4
+👨‍👩‍👧👨‍👩‍👧	\r\n😀́你		5	3	99	1	true	true	-1
+		aa你a	-1	3	99	0	true	true	2
+	a👨‍👩‍👧🇨🇳	\r\n👨‍👩‍👧	0	-9	5	4	true	true	3
+́		aba	-1	4	5	4	true	true	4
+	aáé	a你a	3	-9	5	2	true	true	0
+		a👨‍👩‍👧a	0	-9	99	2	true	true	4
+\r\n\n			1	1	99	4	true	true	-1
+‍\n	é👨‍👩‍👧你́		-1	-9	99	2	true	true	2
+	\r\nb\na		5	-9	99	2	false	true	1
+			3	0	99	1	true	true	2
+ab😀é		a	5	-9	5	4	true	true	1
+🇨🇳a你😀	́a\n		3	-9	99	2	true	true	2
+a	é	́a	0	-9	99	1	true	false	2
+‍aaa	\r\n‍👨‍👩‍👧a	👨‍👩‍👧́	3	-9	3	4	false	true	-1
+	aa‍	\r\na	1	-9	3	5	true	false	4
+éa🇨🇳a	a\ń	aa你‍	-1	-9	99	3	false	true	4
+	a🇨🇳	a🇨🇳a😀	0	3	5	0	true	false	1
+	a		5	-9	3	2	true	true	2
+	a		1	-9	99	0	true	false	0
+😀b			0	6	5	2	false	true	3
+é‍\r\nb	a👨‍👩‍👧\r\n‍	a	0	-9	5	0	true	true	0
+	a	👨‍👩‍👧	5	-9	5	0	false	true	-1
+éaa		😀	-1	-9	99	0	true	true	0
+́		🇨🇳a\n	-1	1	5	0	true	true	2
+你👨‍👩‍👧			2	-9	3	2	true	true	1
+	你ba	👨‍👩‍👧	3	-9	99	1	true	true	4
+\r\ńa\r\n		a	2	1	5	5	true	true	0
+é	👨‍👩‍👧👨‍👩‍👧aa		6	5	5	4	true	true	2
+a\n		a‍😀	6	5	5	4	true	false	1
+			-1	3	99	1	true	true	4
+😀		é\nba	1	-9	5	1	true	true	2
+	\r\nb		3	4	5	5	true	true	3
+\ńa🇨🇳		aéaé	-1	3	99	0	true	true	2
+	é😀a		0	6	99	2	true	false	0
+	👨‍👩‍👧a	é	5	4	5	1	true	true	-1
+			6	-9	99	3	true	false	1
+		👨‍👩‍👧	6	-9	99	0	true	true	2
+🇨🇳😀a🇨🇳	😀́	bb	3	-9	99	0	true	true	0
+	\r\n		6	4	99	0	true	true	4
+b你			4	3	5	4	true	true	-1
+🇨🇳			6	-1	5	3	true	true	1
+a	b	a‍🇨🇳	6	-9	3	0	true	false	4
+\n🇨🇳你🇨🇳	😀b😀‍		5	-9	3	4	true	true	4
+		\nb\né	4	-9	5	3	true	true	0
+́🇨🇳a	a\r\na		-1	-9	5	1	true	true	-1
+		👨‍👩‍👧b\n	1	-9	99	1	false	true	-1
+你́你		ab\n	1	-9	5	0	true	true	1
+😀😀		b́	5	0	99	3	true	true	0
+́		́\r\n你\n	3	1	5	2	true	true	1
+b😀			1	-9	3	3	true	true	1
+	‍	b	2	-9	3	5	false	true	0
+a	é你👨‍👩‍👧	\n😀aa	5	2	5	1	true	true	4
+aa	\r\ń‍\n		0	0	3	1	true	false	2
+‍aa\r\n			5	-9	3	1	true	true	3
+	😀	\r\n你	5	0	5	0	true	true	1
+😀你‍\n	👨‍👩‍👧👨‍👩‍👧		0	-9	3	3	false	true	0
+		ba	0	-9	99	2	true	true	2
+é\r\n	a		0	4	99	4	true	true	2
+	‍́		2	2	99	0	true	true	0
+	a👨‍👩‍👧		3	1	5	5	true	true	1
+	a	‍\r\n	4	-9	99	0	false	true	1
+你b‍a	a👨‍👩‍👧a	a‍a	4	-9	3	4	true	true	2
+é你́	\r\n😀é\r\n		6	-9	99	3	true	false	3
+你	́a		2	-9	5	4	true	false	4
+\n			1	-9	5	2	true	true	1
+			5	-9	3	4	false	true	0
+			-1	1	3	4	true	false	1
+		\nb	-1	-9	99	0	false	true	0
+			0	-9	99	5	false	true	-1
+你		é	6	-9	5	2	true	true	-1
+你👨‍👩‍👧\r\na	a你‍🇨🇳	a\r\n	4	-9	3	2	true	true	4
+你a			-1	0	5	4	true	false	0
+	你\né👨‍👩‍👧	😀́́👨‍👩‍👧	1	3	5	2	true	true	0
+	‍😀\r\n		5	4	99	0	false	true	3
+		\r\ńa	1	-9	3	4	true	true	4
+你b🇨🇳́		👨‍👩‍👧😀👨‍👩‍👧	4	-1	3	0	true	true	4
+	b́é你		4	-9	99	2	true	true	2
+	a\r\n		5	0	5	3	true	true	-1
+🇨🇳🇨🇳\na			5	-9	99	2	true	true	3
+			-1	5	5	1	true	true	3
+你‍́\r\n	‍		2	-9	3	1	true	true	1
+		\r\n	6	-9	99	2	true	true	-1
+‍́a‍			6	-9	99	2	true	true	3
+😀aa	你	é\n\n	1	3	99	5	true	true	4
+你é			3	5	99	5	true	false	2
+b	😀	🇨🇳a\n	3	2	99	2	true	true	1
+	👨‍👩‍👧a	a	3	-9	3	2	true	true	-1
+			5	-9	99	4	false	false	0
+👨‍👩‍👧a你‍			4	-9	99	3	true	true	1
+a		\r\n😀	1	-9	3	2	true	true	2
+a	👨‍👩‍👧á		3	2	99	3	true	true	3
+	‍é\r\na	b\r\n	-1	6	5	0	true	true	0
+	a😀🇨🇳		-1	-9	99	1	true	true	4
+	aa\n		6	4	99	2	true	false	0
+😀a🇨🇳			2	6	99	4	true	true	-1
+a	bb	a	0	5	5	4	true	true	2
+aa你			4	-9	3	2	true	true	3
+	a	́👨‍👩‍👧‍	0	3	5	5	true	true	4
+aa	aa🇨🇳a		4	-9	3	4	true	false	2
+ba😀a	‍😀\na	‍	0	-9	3	1	true	true	-1
+		b	4	-9	99	5	true	true	3
+́	́👨‍👩‍👧\n	\n\r\n	0	-9	5	4	true	true	2
+🇨🇳‍b	\r\naa	😀a	0	-9	3	5	true	true	1
+b		\r\n‍	1	2	3	3	true	true	0
+		🇨🇳	3	-9	99	4	false	true	1
+b		á🇨🇳́	0	-9	3	5	false	true	4
+́🇨🇳‍a			6	1	5	1	true	false	0
+‍😀		\nabé	5	-9	99	0	true	true	2
+	\r\n你🇨🇳		2	-9	5	2	true	true	4
+	aa😀		3	-9	99	0	true	true	3
+	你	a你	6	-1	5	1	false	true	3
+́🇨🇳	b👨‍👩‍👧‍		2	-9	3	5	true	true	3
+你👨‍👩‍👧		a‍ab	0	-9	5	5	true	false	2
+		a🇨🇳	-1	-9	5	4	true	true	1
+		a👨‍👩‍👧b🇨🇳	5	-9	3	1	false	true	2
+	🇨🇳a\né		6	-9	3	0	false	true	1
+		a\n	4	-9	3	2	false	true	2
+	你🇨🇳		1	4	5	1	true	true	4
+	\r\n		4	-9	99	0	true	true	2
+\r\na😀\n		a👨‍👩‍👧‍‍	1	-9	99	1	false	true	1
+🇨🇳🇨🇳\r\n		😀ba你	3	-9	99	1	true	true	-1
+🇨🇳	🇨🇳‍é\n	🇨🇳你你	3	-9	99	0	true	true	3
+			0	-9	3	4	false	true	4
+🇨🇳👨‍👩‍👧	🇨🇳‍		-1	-9	3	4	true	true	4
+		é́	4	-9	3	4	true	true	2
+	b	́‍‍é	4	-9	3	4	true	false	3
+a😀a你			6	-9	99	5	false	true	4
+		‍👨‍👩‍👧😀	5	1	3	2	true	true	0
+		👨‍👩‍👧́\na	6	-9	5	2	true	true	1
+‍\n\r\n		aaaa	-1	-9	5	5	false	false	-1
+a	é		3	0	3	4	true	true	2
+		é\n你a	1	-9	99	3	true	true	-1
+́👨‍👩‍👧🇨🇳	bé	́\n	3	-9	3	2	true	false	2
+a\r\n		\n\n	5	0	3	4	true	true	1
+a	‍你‍a	a‍	5	5	99	2	true	false	3
+a			-1	-9	99	1	false	true	3
+a			4	-9	3	1	true	false	1
+	a	b	-1	1	99	1	true	true	4
+			0	-9	99	2	false	true	1
+🇨🇳👨‍👩‍👧bé	👨‍👩‍👧́b\r\n		-1	1	99	0	true	false	-1
+	é‍é	baa	-1	-1	99	1	true	true	-1
+\n‍ab	́\n		1	-9	99	3	true	true	2
+a你			1	2	5	0	true	true	2
+		👨‍👩‍👧🇨🇳	4	-9	5	0	true	true	1
+👨‍👩‍👧a	é	🇨🇳b\n	0	-9	99	1	true	true	2
+	a\n你		0	-9	3	0	true	false	1
+́		é你a你	3	-9	5	3	true	true	4
+			3	-9	5	1	true	true	1
+	́\r\n	🇨🇳	-1	-9	5	1	true	true	3
+	a😀		6	5	3	3	true	true	-1
+🇨🇳	a🇨🇳‍a		6	-9	99	0	true	true	0
+你b			4	2	3	1	true	false	4
+‍\n🇨🇳‍			3	-9	5	2	true	true	3
+😀🇨🇳éa		\n	-1	-9	5	5	true	true	1
+b🇨🇳b	你	\n	2	-9	99	3	false	true	4
+😀́b	́你é		3	-1	99	4	true	true	-1
+́🇨🇳‍			1	2	99	5	true	false	1
+		😀👨‍👩‍👧	1	-9	5	3	true	true	0
+	a你		4	6	5	2	true	false	-1
+	😀👨‍👩‍👧b‍		1	-9	99	2	true	false	1
+	😀🇨🇳‍a	a😀́́	0	0	3	1	true	true	2
+		a	4	-1	5	4	true	true	3
+	😀\na你	aaa\r\n	5	-9	3	1	true	false	-1
+‍			0	4	3	4	false	true	1
+áa	ab	a	0	-9	3	4	true	true	0
+😀\r\nb		b🇨🇳	1	0	5	0	false	true	0
+你é	aé	👨‍👩‍👧😀‍	3	-9	99	4	false	true	4
+\n‍a你			2	-9	5	5	true	true	-1
+	́\ná	a你	-1	1	5	1	false	true	-1
+	‍\r\na	́	3	-9	99	1	true	true	4
+́́a你	‍a👨‍👩‍👧🇨🇳	🇨🇳\r\n\r\n	4	2	5	4	true	true	-1
+áéa	aé‍	é‍a你	3	1	5	2	true	true	0
+👨‍👩‍👧\n😀			-1	-9	3	5	true	true	0
+	😀		6	6	3	0	true	false	1
+\ń	你ba	🇨🇳́a	3	-9	5	5	true	true	0
+bab	aa‍a	你	-1	-9	99	0	true	true	1
+\n\n你	\r\na	b🇨🇳	0	-9	3	2	true	true	0
+		\r\naé😀	0	-9	3	3	true	true	4
+ab	a		3	-9	99	4	false	true	1
+		́👨‍👩‍👧👨‍👩‍👧\r\n	2	-1	3	2	true	true	2
+			2	-9	99	3	true	true	3
+你éb‍	ba😀		3	-9	5	4	true	true	2
+			3	-9	3	0	true	true	0
+a你	b‍aé	́	4	1	99	1	true	true	-1
+		é	-1	-9	3	3	false	true	1
+	a😀		4	-9	5	1	true	false	1
+		aé😀	2	1	3	2	false	true	2
+b	abaa		3	1	5	2	false	true	1
+á		aa	3	-9	99	0	true	true	4
+	‍aé		0	5	5	5	false	true	1
+́	😀aa\n	‍\r\né‍	3	-9	5	1	true	true	4
+b́👨‍👩‍👧a	a😀		-1	-9	5	0	true	true	4
+😀你a		a😀\r\n	4	-9	3	1	true	false	0
+‍\r\na			2	-1	3	1	false	false	4
+́😀aa	\r\na\n	́\n	-1	-1	99	0	true	true	2
+			5	-9	5	0	true	true	3
+a	\r\n\r\naa	👨‍👩‍👧é	-1	1	5	4	true	true	4
+			5	3	3	1	true	true	4
+		á	-1	-9	3	3	true	true	2
+😀	b		2	-9	5	5	true	true	0
+	👨‍👩‍👧́́你	a\r\n\r\n	1	-9	99	3	true	true	3
+			-1	-9	5	2	true	true	1
+b	á	bb	0	4	99	0	true	true	3
+éa‍	aa😀	aa😀	1	-9	5	2	true	true	1
+			6	-9	99	5	true	true	-1
+bá		\n	0	-9	5	0	true	true	-1
+‍\r\n			3	-9	5	2	true	true	4
+😀🇨🇳́		\n	0	4	99	2	true	true	4
+			-1	5	5	0	true	true	1
+你\r\n		\né你	-1	-9	3	0	true	true	4
+			0	-9	99	0	false	true	2
+🇨🇳		é\n	0	-9	3	5	true	true	0
+a👨‍👩‍👧	你	\r\n👨‍👩‍👧你	1	-9	3	0	true	false	-1
+aé́		😀\n	3	4	99	5	true	true	-1
+	🇨🇳	‍‍	3	-9	99	2	false	true	-1
+áa\r\n	é‍́́	́	3	-9	99	2	true	false	4
+	😀😀\r\n	ba	5	-9	99	0	true	true	1
+	aé🇨🇳a	aa\r\n	5	0	99	4	true	true	2
+			5	5	5	5	false	true	2
+é		你a	2	5	5	4	true	true	3
+́		\r\n	1	1	5	3	true	true	0
+	a	\n👨‍👩‍👧‍	3	-9	3	0	true	false	4
+👨‍👩‍👧‍你		bb👨‍👩‍👧	1	-9	99	3	true	true	-1
+	a😀	a\n👨‍👩‍👧🇨🇳	6	-9	99	0	false	true	0
+\r\n		你é🇨🇳a	-1	-9	5	1	true	true	1
+😀🇨🇳a		é🇨🇳你a	5	-9	5	4	true	false	1
+\n你			4	-9	99	2	true	true	3
+🇨🇳‍a‍			2	-9	3	3	true	false	2
+\r\n	aé́	́\r\n👨‍👩‍👧	4	-9	3	3	true	true	0
+	a		0	-9	5	0	true	false	1
+	a		5	6	5	4	true	true	2
+a\ná	\r\n	́	2	-9	3	5	true	true	2
+	a你	a	2	1	3	3	true	true	-1
+b你á	🇨🇳	éb🇨🇳	-1	0	5	0	true	true	1
+	aa		6	-9	5	2	false	true	1
+		a	0	-9	5	0	false	true	2
+aab			2	-9	99	0	true	false	-1
+			-1	-9	99	4	false	false	2
+ab\n		\r\n\r\n	5	-9	3	4	true	true	1
+aa	\n😀b	\r\n	3	-1	3	3	true	true	-1
+👨‍👩‍👧👨‍👩‍👧			4	-9	99	0	false	true	0
+		你b👨‍👩‍👧é	0	3	5	5	true	true	2
+\ń👨‍👩‍👧			0	-9	3	4	true	true	2
+			5	3	5	0	true	true	4
+你aá		😀a😀😀	4	-9	5	0	true	true	-1
+		你é你\n	5	-9	3	1	true	true	1
+			0	1	5	0	true	true	0
+			3	1	5	3	true	true	0
+\r\n\n	🇨🇳‍😀b	🇨🇳😀	5	-9	99	4	true	false	1
+\ńé	👨‍👩‍👧‍\r\na		5	-9	5	0	true	true	-1
+		😀👨‍👩‍👧	6	-9	99	3	true	true	2
+	‍‍b你	😀\n	4	1	99	1	true	true	3
+́‍🇨🇳		🇨🇳👨‍👩‍👧é	1	4	5	0	true	true	2
+a	‍a	aé\n	-1	-9	99	3	true	true	3
+a🇨🇳	你		4	-9	5	3	true	true	0
+	é́		6	-9	99	3	true	false	3
+	b	é👨‍👩‍👧aé	4	-9	3	5	false	true	-1
+	́		6	2	99	2	false	true	3
+			4	-9	99	3	true	false	4
+🇨🇳a\n🇨🇳	a		0	-9	3	2	true	true	1
+	🇨🇳b́👨‍👩‍👧	🇨🇳é🇨🇳\r\n	2	-1	5	2	true	true	2
+\nb	éa		1	4	3	0	true	true	1
+🇨🇳	a😀😀a	ba	3	0	3	1	true	true	2
+\n😀👨‍👩‍👧你	́a\n😀	你a😀	5	-9	3	4	true	true	1
+	éa	‍	0	2	5	3	true	true	4
+			5	-9	99	2	true	true	-1
+b‍	‍	😀é	2	-9	99	1	true	true	4
+你	👨‍👩‍👧你		3	-9	3	2	true	true	4
+		你a	5	-9	3	3	true	true	0
+		‍	2	1	99	0	true	false	3
+		🇨🇳🇨🇳́🇨🇳	6	-9	5	3	true	true	1
+			2	-9	3	4	true	true	4
+🇨🇳‍aa	b👨‍👩‍👧	a你	1	-9	5	2	true	true	1
+́	a	\n\r\n	5	-9	99	5	true	true	1
+a🇨🇳aé		ba‍	5	1	99	2	true	true	2
+		‍éa	2	-9	5	4	true	true	3
+			-1	6	3	1	false	false	-1
+			1	-9	99	3	true	true	2
+\nb		‍你́😀	1	-9	5	4	false	true	3
+́🇨🇳́😀	👨‍👩‍👧\n👨‍👩‍👧́		1	-9	99	3	true	true	0
+			3	-9	5	0	false	true	2
+a	😀a	🇨🇳你	-1	-9	5	2	false	true	-1
+‍\n👨‍👩‍👧	é你\n	\n\r\na	1	-9	3	2	false	true	0
+	a		2	0	99	3	true	true	0
+́é😀b	\r\n你\r\na	b🇨🇳😀a	3	0	99	0	false	true	2
+\r\n👨‍👩‍👧		é\r\n	-1	-9	99	0	true	true	0
+	👨‍👩‍👧🇨🇳b🇨🇳		4	-9	5	1	true	true	4
+\n\n\n\r\n	ab		2	-1	3	2	true	true	3
+	你🇨🇳😀		2	-9	5	3	true	true	4
+🇨🇳‍\n\n		aa\n	2	-9	99	3	true	true	0
+a		b你	2	4	5	1	true	true	2
+		ab\nb	3	-9	99	2	true	true	2
+\r\n‍🇨🇳你	a你aa		1	-9	3	1	true	true	0
+		á	0	6	99	4	true	true	3
+		\n你a	6	-9	3	1	false	true	-1
+		a	-1	4	5	2	true	true	3
+			-1	1	5	3	true	true	4
+		\n	4	-9	5	5	true	true	0
+	é👨‍👩‍👧‍		4	-9	99	2	true	true	0
+			6	-9	3	5	false	true	3
+👨‍👩‍👧	😀\r\n	b	4	6	3	0	true	true	3
+🇨🇳	aá🇨🇳		4	-9	5	0	true	true	-1
+a	éa		-1	-9	5	4	true	true	0
+	b́b		6	4	99	1	false	true	3
+			3	-9	3	3	true	false	0
+	你\r\n\r\n	bb\r\n	0	3	99	5	true	true	0
+			6	-9	3	0	true	true	3
+a🇨🇳a		你你你	6	-9	3	1	true	true	0
+ba		你	2	-9	5	3	true	true	4
+		👨‍👩‍👧b🇨🇳b	3	-1	99	2	true	false	1
+		‍ab	1	-9	99	3	true	true	1
+́ab		́😀	5	-9	5	5	true	true	-1
+			0	-9	5	1	false	true	-1
+	é你😀		5	6	99	4	true	true	1
+a你	\r\n\r\nba	😀🇨🇳😀é	6	-9	5	0	true	true	-1
+🇨🇳			6	-9	3	1	true	true	-1
+́😀		é‍á	3	1	5	1	true	true	0
+			1	-9	99	0	true	true	2
+			3	-1	5	5	false	false	-1
+	́🇨🇳🇨🇳		6	1	3	4	true	true	3
+😀👨‍👩‍👧́🇨🇳	́\r\n	a	-1	-9	5	4	true	true	3
+👨‍👩‍👧\r\n	b😀b		3	3	99	2	true	true	2
+\n		a	2	-9	99	1	true	true	2
+	‍👨‍👩‍👧你		-1	-9	99	1	true	true	4
+👨‍👩‍👧́你\n		👨‍👩‍👧\n🇨🇳	6	-9	99	1	true	true	0
+😀ba			4	-9	5	4	true	true	4
+你a		é😀é你	5	-9	5	0	true	true	2
+🇨🇳a	b́b		0	4	3	1	true	true	1
+	aé		2	-1	3	3	true	true	1
+a	́é	a😀你	3	0	3	1	true	true	2
+😀́b你	👨‍👩‍👧	a\n	4	-9	5	3	true	true	0
+	́🇨🇳aé	\r\n	0	5	5	0	false	true	2
+	a😀	́b‍\r\n	0	5	99	5	true	true	2
+	a😀é👨‍👩‍👧		1	-9	99	3	true	true	4
+é\n	‍é	\r\na	1	-1	3	4	true	true	0
+é			5	-9	99	0	false	true	1
+a👨‍👩‍👧			5	-9	5	4	true	true	2
+‍́👨‍👩‍👧a	😀a	a🇨🇳👨‍👩‍👧	3	-9	5	5	true	true	-1
+	你‍		0	-9	5	2	true	true	2
+á	🇨🇳b\na		0	-9	99	4	false	true	4
+	́😀	\r\n你🇨🇳	1	3	99	0	false	true	1
+	😀‍a		3	-9	99	4	true	true	-1
+b			1	-9	3	0	true	true	0
+😀\ń你			0	-9	99	3	true	true	4
+éa‍	😀\r\ń	́	6	-9	5	2	true	true	-1
+	🇨🇳éa\r\n		6	-9	3	1	true	true	4
+a你	你\r\n		0	4	5	5	false	true	1
+你́a你	b\r\n🇨🇳a	a	-1	-9	99	1	true	true	3
+		a	1	-9	5	0	true	true	4
+	😀‍	ba	0	-9	99	3	true	true	4
+		你é	2	-9	5	4	true	true	4
+	‍b	aa🇨🇳\r\n	1	-9	5	3	true	true	3
+	a‍́\n	a	0	-9	3	1	true	false	4
+	\n🇨🇳你b	\na	1	-9	99	3	true	true	1
+aá😀			3	-9	3	3	true	true	0
+	aa		6	-9	5	4	true	true	4
+	\r\n	你́👨‍👩‍👧a	6	-1	99	0	true	true	1
+			6	-9	99	5	true	true	-1
+\n			0	-9	99	3	true	true	4
+		‍\r\n你	1	2	5	3	true	true	3
+🇨🇳你	🇨🇳bé	aéá	2	-9	5	5	true	true	4
+		\r\né	2	-9	99	5	true	true	3
+		a	2	-9	99	0	true	true	0
+\n‍‍😀			-1	-9	5	5	false	true	3
+	\r\n你		3	-9	5	1	true	true	-1
+你	a‍a😀		4	-9	5	0	true	false	0
+	é你	\r\n🇨🇳你你	6	-9	99	5	true	false	-1
+		\nb	0	1	5	1	true	true	-1
+🇨🇳你aa		ab🇨🇳😀	3	3	99	3	true	true	-1
+你a	a		0	-9	5	0	true	false	-1
+			2	1	99	5	true	true	4
+\n\r\n		aé\r\n	1	-9	5	1	true	true	4
+a		a	-1	-9	99	2	false	false	0
+	😀		2	1	3	0	true	true	2
+‍	á	你	0	-9	5	1	true	true	-1
+	👨‍👩‍👧你\r\n👨‍👩‍👧		1	-9	99	5	false	true	2
+	😀\r\na		2	-9	5	3	true	true	4
+aaé		a	0	-9	5	3	true	true	1
+		é🇨🇳👨‍👩‍👧	5	3	99	0	true	true	3
+	👨‍👩‍👧		0	6	5	1	false	true	4
+👨‍👩‍👧b́b	‍aa	\r\ń	5	-9	5	1	true	true	2
+		́a👨‍👩‍👧a	6	-9	5	4	true	true	3
+👨‍👩‍👧	éa	👨‍👩‍👧b	6	-9	5	3	true	true	2
+	é		2	-9	99	0	true	true	0
+a\r\n	‍😀b‍		0	-9	99	5	true	true	1
+		aa	-1	-9	5	0	true	true	3
+	a	\r\n	1	-9	99	0	true	false	0
+	🇨🇳\n😀	你́😀\r\n	3	-9	3	3	false	true	2
+\r\n		éé‍	0	-9	5	0	true	true	1
+			3	-9	99	5	true	true	-1
+\na	́你a		0	3	3	3	true	true	2
+		a🇨🇳‍b	6	5	3	3	true	true	4
+aa😀b	\r\nba	‍éba	-1	-9	5	5	true	false	-1
+	😀		1	2	99	5	false	true	1
+	a	‍b😀	6	2	3	0	true	true	4
+你	a		0	2	3	0	true	true	4
+	你\r\n‍🇨🇳		0	-9	99	5	true	true	2
+😀‍			5	-9	3	2	true	true	3
+👨‍👩‍👧́aa		🇨🇳	-1	6	99	2	true	true	-1
+	🇨🇳		1	-9	5	1	true	true	0
+			1	-9	99	1	true	true	4
+🇨🇳ab	\n你a😀		5	2	99	0	false	true	1
+a你a\n	😀	\r\n	4	-9	5	0	true	true	1
+			-1	1	99	3	false	true	1
+	🇨🇳		3	4	3	2	true	true	-1
+a			-1	-9	99	4	true	true	2
+́😀			2	-9	5	0	true	true	-1
+	🇨🇳\r\né		0	4	5	1	true	true	3
+			5	-9	5	0	true	true	-1
+a	😀😀́		5	-9	3	1	true	false	-1
+a			-1	-9	99	5	true	true	4
+\na			0	-9	99	4	false	true	3
+	aa	\r\n😀	3	3	3	2	true	false	2
+é	a‍\r\né	👨‍👩‍👧‍	-1	1	99	5	true	true	2
+		😀a	6	-9	99	0	true	true	4
+	é	a	5	-9	99	0	false	true	1
+	你		2	-9	99	2	true	true	-1
+\r\n你é			5	6	5	0	true	true	4
+		b	-1	-9	5	5	true	true	2
+a			2	4	3	0	true	true	4
+a😀é	́	‍‍	5	0	99	1	true	false	3
+	éba\n	a	6	-9	3	3	true	true	4
+			5	-9	3	2	true	false	1
+	é		2	-9	99	5	true	false	3
+a\r\n\r\na	‍	aab	0	2	99	1	true	false	3
+	\r\n	你	-1	6	5	0	true	true	4
+\r\n	你a	🇨🇳👨‍👩‍👧éa	4	-9	99	1	true	true	1
+	ba\n😀		2	-9	3	1	true	true	2
+́b			6	5	99	2	true	false	1
+‍			6	1	3	2	true	true	1
+	́	你b你	3	4	99	3	false	true	-1
+	👨‍👩‍👧é\n		3	-9	3	0	true	false	0
+🇨🇳	a你é	a	3	-9	5	3	true	true	3
+	👨‍👩‍👧	你	6	-9	99	3	true	true	3
+👨‍👩‍👧́	😀	你	6	-1	99	2	false	true	0
+b́\r\n	👨‍👩‍👧é́\r\n	🇨🇳	1	-9	99	1	true	true	3
+🇨🇳😀			6	-9	5	4	true	true	1
+‍‍é			4	-9	5	3	true	true	2
+aéa	‍		6	-9	3	0	false	false	3
+b	b		1	-9	3	3	true	true	2
+	你a\r\n👨‍👩‍👧	\n	3	-9	5	1	true	true	3
+		‍	4	-9	3	1	true	false	4
+			2	-1	99	3	true	true	1
+		🇨🇳	-1	2	3	4	true	true	-1
+	‍		0	1	99	3	true	true	1
+😀b\n	🇨🇳🇨🇳́a		6	3	3	5	true	false	0
+b́é‍			3	4	5	4	true	true	4
+	a		1	-9	99	0	false	true	-1
+é\r\nb			6	-9	99	0	true	true	-1
+	‍	aa👨‍👩‍👧‍	3	4	99	5	true	true	4
+	你🇨🇳b‍		2	-9	3	2	true	true	1
+ba		aab	0	6	99	4	true	true	3
+a🇨🇳		éé́b	6	3	99	5	true	true	1
+🇨🇳你你	👨‍👩‍👧́👨‍👩‍👧	é😀a😀	-1	1	3	2	true	true	2
+		aéa	-1	6	3	5	true	true	2
+́		\n👨‍👩‍👧	-1	-1	5	5	true	true	3
+a\r\na		\nb🇨🇳	5	-9	3	4	false	true	1
+🇨🇳	👨‍👩‍👧a🇨🇳		4	-9	99	5	false	true	2
+\r\né‍😀	baé	你‍‍	1	-9	5	4	true	true	4
+a🇨🇳a🇨🇳			5	3	5	3	true	true	0
+👨‍👩‍👧aé	é\r\nb		-1	-9	99	3	true	true	3
+	🇨🇳	\r\né	5	-9	99	3	true	true	4
+	\na\r\nb	\r\n🇨🇳	6	-9	5	5	false	true	0
+ba			4	1	3	3	false	true	0
+a		\n🇨🇳	4	3	99	2	false	true	2
+́ba	ba	‍́a	6	0	5	1	true	false	0
+		́éa🇨🇳	0	-9	3	3	false	true	0
+			2	1	99	3	false	true	4
+	🇨🇳́ab	🇨🇳a👨‍👩‍👧é	2	-9	3	0	true	true	0
+👨‍👩‍👧👨‍👩‍👧́		a🇨🇳	1	-9	99	5	true	true	0
+🇨🇳‍a		bé	3	4	99	4	true	true	0
+‍🇨🇳‍	‍é		-1	-9	3	2	true	false	1
+		ba\r\n	5	-9	99	4	false	true	3
+			6	-9	99	3	true	true	0
+	b́👨‍👩‍👧		4	-9	99	4	true	true	2
+‍́你		‍	0	-1	3	1	true	true	1
+a	‍	́你éé	2	-9	3	5	true	false	3
+			3	-1	99	3	true	true	1
+	é	\naa😀	6	3	3	2	true	true	0
+		é\n	4	-9	5	5	false	true	2
+			6	2	5	4	true	true	0
+b你a👨‍👩‍👧	bba		4	-9	99	4	true	true	-1
+	a\n你😀		2	-9	3	5	true	false	3
+a🇨🇳a‍			4	-9	3	4	true	true	1
+🇨🇳	\né‍		3	6	99	4	true	true	0
+👨‍👩‍👧a\n👨‍👩‍👧			2	3	99	0	true	true	2
+👨‍👩‍👧	🇨🇳👨‍👩‍👧🇨🇳你		6	4	99	0	false	true	4
+😀你\n			5	-9	5	5	true	true	2
+́			2	-9	99	1	true	true	2
+😀	a		0	-9	3	2	true	true	-1
+			5	-9	5	4	true	true	2
+			4	-9	3	4	true	true	4
+	‍a	\na	4	2	99	1	true	true	4
+		a\na	5	-9	3	2	true	false	0
+aé		‍	1	-9	5	0	true	true	3
+你aéa	‍\r\n🇨🇳b	a🇨🇳‍\r\n	2	-9	99	3	true	true	0
+🇨🇳a	👨‍👩‍👧		0	-9	3	2	false	true	-1
+\r\n👨‍👩‍👧	b		6	-9	99	3	false	false	-1
+	👨‍👩‍👧a😀b		6	2	99	2	true	true	4
+你	a\r\naa		0	-9	99	3	true	true	2
+👨‍👩‍👧\r\n		你b😀\r\n	5	-9	3	5	true	true	4
+	😀́a	́👨‍👩‍👧	2	-9	5	1	true	true	4
+‍		aéa	0	-9	99	1	true	true	-1
+	\na		6	-9	3	3	true	true	-1
+	\naa\n	👨‍👩‍👧	1	-9	99	2	false	true	-1
+	👨‍👩‍👧👨‍👩‍👧		2	-9	5	4	true	true	1
+a\r\na	b😀	😀a	2	-9	99	2	true	true	3
+\n🇨🇳ba			-1	-9	3	2	false	true	4
+	ab	你a\n	4	6	3	2	true	true	-1
+			4	-9	5	4	true	true	-1
+b\n😀a	b\r\ń	👨‍👩‍👧你ab	-1	-9	99	1	true	true	3
+	🇨🇳👨‍👩‍👧😀		5	-9	5	1	true	true	-1
+		🇨🇳	5	4	99	2	true	true	4
+́a	́		3	6	5	3	true	true	4
+aa👨‍👩‍👧a	\r\n‍🇨🇳		3	0	99	0	true	true	2
+		á\n\r\n	-1	-9	5	4	true	true	4
+é́		‍aa	6	5	3	5	true	true	-1
+			3	-1	99	0	true	true	1
+\né́		a	6	-9	3	3	true	true	0
+		a\n你́	0	2	99	2	true	false	2
+‍aa\r\n	a\n		4	3	5	3	true	true	3
+			3	-9	5	0	false	true	-1
+	🇨🇳	b‍é	-1	-9	5	1	true	true	-1
+😀			5	6	99	0	true	true	-1
+👨‍👩‍👧é		🇨🇳a	2	-9	99	4	true	true	3
+b‍‍	👨‍👩‍👧👨‍👩‍👧\n‍		3	-9	3	2	true	true	4
+			3	4	5	1	true	true	3
+	👨‍👩‍👧😀		0	-9	3	4	true	true	0
+		\n\na	1	5	5	2	true	false	0
+你			6	3	3	4	false	true	4
+	a‍́é		5	4	3	3	true	true	0
+		é🇨🇳\r\n	1	-9	5	2	true	true	-1
+a		́b	2	-9	3	5	false	true	-1
+😀‍	😀👨‍👩‍👧你é		5	5	3	4	true	true	2
+é😀	́🇨🇳ab		3	3	5	0	true	false	0
+			5	4	5	3	true	true	4
+	‍a👨‍👩‍👧a	🇨🇳	-1	5	5	5	true	false	3
+	‍👨‍👩‍👧a		6	2	99	1	true	true	-1
+			0	-9	99	2	true	true	0
+			5	-9	3	4	false	true	-1
+	👨‍👩‍👧éb	́😀	-1	-9	3	5	true	true	-1
+	你		0	-9	3	2	false	true	2
+	aé́a	你‍	0	-9	99	0	false	false	2
+			4	-9	99	5	true	true	-1
+🇨🇳b你		👨‍👩‍👧aa	6	4	99	5	false	false	1
+	👨‍👩‍👧́		0	-9	99	2	true	true	2
+🇨🇳你		👨‍👩‍👧aa	1	-9	5	3	true	true	-1
+‍		é你	3	-1	3	1	true	true	4
+‍			1	0	5	5	true	true	0
+	👨‍👩‍👧🇨🇳	🇨🇳b	5	-9	99	5	true	true	2
+\naa	é‍\r\né		0	5	5	3	true	true	4
+	a\ń		2	6	99	3	true	true	-1
+😀b	🇨🇳你	‍b你	6	-9	3	2	true	true	1
+🇨🇳	é👨‍👩‍👧	b👨‍👩‍👧	1	-9	5	4	true	true	3
+🇨🇳	🇨🇳👨‍👩‍👧	a😀	2	-9	99	2	true	true	0
+\na你é		éa‍	3	-9	3	5	true	true	4
+baba		🇨🇳́	-1	4	3	5	true	true	-1
+\n你			2	-9	3	1	false	true	-1
+‍a		‍aa	2	-9	5	3	false	true	0
+	aaaé	b🇨🇳a你	0	-9	3	0	true	true	2
+	aáb	b́a‍	0	2	3	0	true	true	4
+🇨🇳	a你你a	🇨🇳́	5	-9	3	1	true	true	2
+é\néé	é🇨🇳🇨🇳	́	0	2	3	2	true	true	1
+\r\n			5	2	3	4	true	true	4
+			6	-9	99	3	true	true	2
+\né́		á\n🇨🇳	-1	6	5	0	true	true	0
+aa			1	3	3	1	true	true	1
+			2	-9	5	5	false	true	0
+	́		3	-9	5	0	true	true	4
+🇨🇳\r\na		😀	3	6	5	0	true	true	2
+			-1	-9	5	0	true	true	1
+	á	😀a\ń	6	-9	99	0	false	true	2
+́b			6	-9	5	4	true	true	2
+aaa		👨‍👩‍👧😀👨‍👩‍👧	5	-9	5	5	true	true	-1
+	🇨🇳	‍你你	1	4	99	5	true	false	2
+	a		0	-9	5	4	false	true	-1
+😀́	é		0	6	5	0	true	true	1
+	🇨🇳	你	-1	-9	99	5	true	true	-1
+			3	-9	3	3	true	true	3
+	‍🇨🇳aa		-1	-9	99	1	true	true	4
+			0	-9	3	2	false	true	4
+	b	é\r\na	4	-9	5	3	false	true	4
+́é‍b	\n\n‍	b	0	1	99	0	true	false	4
+👨‍👩‍👧\n\n	你a🇨🇳	b	-1	1	3	0	true	true	3
+		aaa	0	-9	3	4	true	true	4
+\n		a🇨🇳🇨🇳你	3	-9	5	5	true	true	3
+	́aa		4	-9	3	2	true	true	2
+a😀a		́	6	-9	3	0	true	false	1
+👨‍👩‍👧😀	baaa	👨‍👩‍👧é\n😀	6	-9	3	1	true	true	4
+áa‍	😀\n👨‍👩‍👧é		1	-9	3	0	true	true	2
+a		你a‍	-1	-9	5	1	false	false	0
+́👨‍👩‍👧			1	-9	5	2	false	true	0
+			-1	3	99	3	true	true	3
+👨‍👩‍👧	‍a	a	2	-9	3	5	true	true	3
+aéa	b́		-1	-9	3	1	true	true	4
+你b😀你	👨‍👩‍👧\n		6	-1	3	1	true	false	1
+	👨‍👩‍👧	é👨‍👩‍👧😀	2	-1	99	3	true	true	2
+	é‍a	a	1	2	5	5	true	true	3
+é😀		é	3	-9	3	4	true	true	2
+		\n	6	-9	5	1	true	true	-1
+ba😀		👨‍👩‍👧a	5	-9	99	4	true	false	0
+	😀b	aaa	0	-9	99	0	true	false	1
+😀			4	0	5	1	true	true	3
+́	é😀aa	👨‍👩‍👧‍	4	-9	3	0	true	true	3
+			0	2	99	5	true	false	1
+🇨🇳\n\na	áaa	🇨🇳你a\r\n	3	-9	5	5	true	true	0
+	\r\ń	́\na	-1	-9	5	1	true	false	1
+\n🇨🇳	a👨‍👩‍👧a		6	-9	99	3	true	true	4
+			1	-9	99	1	true	true	4
+a	á👨‍👩‍👧	\r\n🇨🇳	4	-9	99	5	true	true	1
+		́éa	2	6	99	1	false	true	1
+a你	😀é😀	́🇨🇳b🇨🇳	3	2	99	0	true	true	-1
+👨‍👩‍👧a👨‍👩‍👧			1	-1	3	1	true	true	-1
+aé👨‍👩‍👧a	b	🇨🇳	5	-9	5	3	true	true	4
+a👨‍👩‍👧	b́你a		4	-9	3	2	true	false	2
+	éb\n你		-1	-9	5	4	false	true	1
+a\n			6	-9	99	3	true	true	4
+	\r\n👨‍👩‍👧́a	你́a😀	1	-9	3	0	true	true	0
+a🇨🇳ba		aé👨‍👩‍👧\r\n	1	-9	5	3	true	true	-1
+	‍́\r\n	aé	6	-9	3	4	false	true	4
+	👨‍👩‍👧\r\na🇨🇳	🇨🇳🇨🇳😀a	2	-9	99	4	true	true	1
+a		a🇨🇳	4	-9	5	5	true	true	-1
+	aa😀		3	3	3	2	true	true	2
+			4	-9	5	1	true	true	4
+	🇨🇳	😀aa\n	4	-9	3	5	true	true	-1
+	🇨🇳	a	0	-9	5	3	true	true	-1
+	‍	b‍́🇨🇳	3	-9	99	0	false	true	1
+			3	-9	99	0	true	true	3
+		éa	1	2	99	0	true	true	3
+aa你a			1	-9	99	0	true	true	-1
+é́			1	0	3	3	false	true	1
+	́你a		0	-9	5	1	true	false	4
+b		👨‍👩‍👧ba	2	-9	5	3	true	true	-1
+		b	0	-9	5	1	true	true	-1
+你👨‍👩‍👧\n	á		4	-9	5	4	true	true	3
+	a🇨🇳\n		1	-9	3	5	true	false	3
+👨‍👩‍👧	a👨‍👩‍👧a	\r\ń👨‍👩‍👧	3	-9	3	2	true	true	3
+\r\n		你\n‍b	1	5	99	1	true	true	1
+🇨🇳	你		2	-9	99	2	false	true	1
+	b👨‍👩‍👧\n\n	a\n👨‍👩‍👧b	2	-9	3	4	true	true	1
+		éa你	-1	1	5	4	true	false	-1
+	é́́a	😀a	3	1	3	0	true	true	1
+\r\n\r\n‍	́é́a		3	1	3	3	false	false	-1
+‍é	b\r\n🇨🇳		-1	6	3	5	true	true	1
+b	b	a👨‍👩‍👧a	4	-9	99	1	false	false	4
+			4	-9	5	2	true	true	4
+\r\n😀éé	‍a		-1	-9	5	0	true	false	0
+😀‍á	‍	b	4	-9	99	3	true	true	1
+		‍éa\r\n	2	-1	3	5	true	true	2
+	🇨🇳	a👨‍👩‍👧a‍	6	-9	3	3	false	false	-1
+á🇨🇳a		\n	3	-9	99	0	true	true	0
+		\n	2	-9	3	1	false	true	2
+	é\né		-1	-9	5	3	true	true	2
+	你		6	-9	3	3	false	true	0
+́b	😀	b\n😀	3	-9	99	1	true	true	-1
+\ń́‍		你	1	-9	99	1	true	true	2
+			3	-9	5	2	true	true	1
+	😀	a👨‍👩‍👧\n	3	-9	5	0	true	true	-1
+é🇨🇳	😀a		6	6	3	5	true	true	0
+	你		4	5	99	3	false	true	4
+é	‍		0	3	99	3	true	true	4
+👨‍👩‍👧		abaa	1	5	5	3	true	true	1
+			6	-9	3	1	true	true	3
+ba	\r\n\r\n👨‍👩‍👧你	👨‍👩‍👧́😀́	-1	4	3	1	true	false	2
+			6	-9	3	4	true	true	1
+👨‍👩‍👧		ab😀\n	5	-9	3	4	true	true	2
+	a你aa	\nabé	6	-9	3	1	true	true	2
+	‍	ab你	2	-9	3	1	true	true	4
+			-1	1	3	4	true	true	0
+\nb\n\r\n		\r\n	4	-9	3	0	true	true	4
+	你a‍		1	1	99	5	false	true	1
+😀\n	b		5	-9	99	0	true	true	2
+	aaá		3	-9	5	1	true	true	2
+́a🇨🇳	你		0	-9	3	5	false	false	4
+🇨🇳	a	‍	0	-9	3	5	true	true	1
+		\r\n\r\n	4	-9	99	2	true	true	3
+🇨🇳👨‍👩‍👧	👨‍👩‍👧é🇨🇳🇨🇳		4	-9	3	3	true	true	4
+		aé你	5	6	3	0	true	true	3
+éa	́a\r\n‍		4	-9	99	4	true	false	0
+a👨‍👩‍👧	é	\n你👨‍👩‍👧	6	3	5	0	false	true	1
+👨‍👩‍👧		‍	1	-9	5	1	false	true	2
+aé	bé		5	-9	5	1	true	true	1
+	é́		6	-9	3	0	true	false	3
+			1	-9	3	4	true	true	1
+	‍bb	你	-1	-9	3	4	true	true	3
+‍é你a	🇨🇳b🇨🇳\r\n		0	-9	99	0	true	true	1
+		你ab	0	-9	5	4	true	false	-1
+	你你\n👨‍👩‍👧		0	-9	5	2	true	true	2
+		\n👨‍👩‍👧é	1	-9	99	5	false	true	-1
+	😀🇨🇳	a👨‍👩‍👧	0	-9	5	1	true	true	1
+a	a	\r\n	4	3	99	3	false	true	0
+			4	-9	5	1	false	true	-1
+👨‍👩‍👧	a你😀a	é́	5	6	99	1	true	true	1
+a😀\r\n👨‍👩‍👧	‍\r\n		6	-9	3	4	true	true	3
+	😀	🇨🇳\na	1	-9	3	0	false	true	-1
+		🇨🇳é	5	-9	3	2	true	true	3
+		a\r\n‍a	0	-9	99	4	true	true	3
+你😀	́a‍a	é\r\n	-1	-9	99	4	true	true	4
+你‍	́é	é	0	-9	5	1	true	true	3
+é			-1	-9	99	2	true	true	-1
+	b	a\n👨‍👩‍👧	6	-9	3	4	true	false	0
+a	aa	‍	1	3	99	1	true	true	-1
+á	😀a	é‍	1	-9	5	0	true	true	-1
+😀aa	aab	a😀	1	-9	99	2	true	true	0
+	\r\n👨‍👩‍👧́		2	-9	3	0	true	true	-1
+😀\n‍👨‍👩‍👧	́aa		3	1	99	1	true	false	3
+́👨‍👩‍👧	aa🇨🇳	👨‍👩‍👧	5	-9	3	1	true	true	-1
+	é	\n	3	-9	99	1	true	true	0
+́👨‍👩‍👧\r\n	éb😀你	\r\n	1	6	5	2	true	false	-1
+	‍		0	4	3	4	true	false	0
+		́你\n	1	4	3	5	false	true	-1
+🇨🇳‍		aa😀	4	0	3	1	true	false	0
+		́\r\n‍é	3	-9	3	3	false	false	0
+🇨🇳👨‍👩‍👧aé			0	4	3	1	true	false	3
+			-1	-9	99	3	true	true	3
+			5	6	5	4	true	true	0
+	‍	你🇨🇳	4	-9	5	3	true	false	0
+			0	-9	3	0	false	true	-1
+́👨‍👩‍👧a		b́	0	-9	5	4	true	true	1
+\n	́👨‍👩‍👧́你	\na	1	-9	5	3	true	true	3
+		́\n‍👨‍👩‍👧	5	-9	3	1	true	true	2
+你a‍	b\r\n🇨🇳		5	-1	5	2	false	true	-1
+			0	5	5	1	true	true	4
+			0	-9	5	4	true	false	0
+\r\n		a‍‍\n	4	-9	99	4	true	false	-1
+\ń	a🇨🇳	\r\n你\n👨‍👩‍👧	-1	6	5	0	true	true	0
+	́a\n😀		0	-9	99	2	true	true	1
+a		🇨🇳a	5	-9	3	4	true	true	1
+你a	👨‍👩‍👧		5	1	3	3	true	true	2
+	🇨🇳你‍‍	👨‍👩‍👧\na	-1	6	99	3	true	true	3
+你\r\n			1	-9	99	5	true	true	2
+́你é	🇨🇳👨‍👩‍👧́	\r\n\r\n‍😀	4	-9	3	0	false	true	1
+		a👨‍👩‍👧	1	-9	3	1	true	true	2
+	😀	👨‍👩‍👧b	2	3	99	5	true	false	3
+🇨🇳🇨🇳👨‍👩‍👧	🇨🇳\néa	b\né🇨🇳	2	-9	3	4	true	false	2
+́b😀👨‍👩‍👧		ébé́	2	0	5	1	true	true	3
+🇨🇳	🇨🇳aa‍	‍‍	1	-9	3	4	true	true	1
+	👨‍👩‍👧	‍👨‍👩‍👧🇨🇳a	-1	4	3	5	true	true	0
+👨‍👩‍👧		\n‍\r\n你	5	-9	3	5	true	true	1
+	你		0	3	5	2	true	true	-1
+🇨🇳\r\n			5	-9	5	1	true	true	3
+🇨🇳🇨🇳		a😀‍	1	-9	99	4	true	true	2
+a			0	-9	99	5	true	false	4
+		ba	0	-9	3	5	false	true	3
+	\na你		2	-9	3	3	true	true	4
+😀aa		a\ń	4	3	5	5	true	true	4
+😀‍é		\né你a	1	2	99	2	true	true	-1
+	a\r\n‍\r\n		1	-9	3	3	true	true	3
+			0	3	5	4	true	true	0
+\r\na你			-1	-9	5	5	true	true	0
+👨‍👩‍👧\n	😀👨‍👩‍👧é	\n\n你é	1	5	99	1	true	true	2
+			0	-9	3	4	true	true	3
+		‍	6	-1	5	1	true	false	2
+		a\r\n😀\n	3	-9	5	3	true	true	0
+😀	\r\né		1	2	99	2	true	true	1
+	a	é\r\n	6	-9	5	3	true	false	3
+你🇨🇳\n	é	\n\nba	2	2	99	0	true	false	3
+‍🇨🇳é👨‍👩‍👧	👨‍👩‍👧🇨🇳́🇨🇳	😀\r\n	5	2	99	4	true	true	0
+	你		6	-9	3	2	true	false	3
+	\r\n👨‍👩‍👧	\na	0	-9	5	3	true	false	-1
+a😀a			2	-9	3	2	false	false	3
+		🇨🇳́	4	-9	99	4	true	true	-1
+		🇨🇳a	6	-9	3	5	true	true	4
+éa			2	-9	99	2	true	false	3
+é	😀é😀	a	5	-9	5	1	true	true	-1
+	🇨🇳		-1	-9	99	0	true	true	4
+			2	1	5	0	true	true	3
+\na🇨🇳\r\n	\r\na\r\n		5	3	99	1	true	false	-1
+a	😀́		3	-9	99	3	true	true	-1
+🇨🇳	a		5	-9	3	1	true	true	-1
+éb		🇨🇳aá	4	-9	5	3	true	true	3
+你a	👨‍👩‍👧‍		0	1	3	4	true	true	2
+a🇨🇳‍			4	-9	3	2	true	true	0
+	\r\n\r\n👨‍👩‍👧b	é	5	-9	3	2	true	true	0
+	a	🇨🇳a	3	-9	99	3	true	true	0
+			3	-9	5	5	true	false	4
+	\n你́\n	a	3	-9	5	0	true	true	1
+\r\n👨‍👩‍👧	\ná🇨🇳	a	2	1	99	2	false	true	1
+		aa‍🇨🇳	5	-9	99	2	true	true	0
+	你\r\n		0	-1	99	1	false	true	1
+	你		4	5	5	0	true	false	1
+😀😀́👨‍👩‍👧	‍\r\n\r\n		1	-9	3	0	true	true	4
+		é🇨🇳b‍	-1	-9	5	4	true	true	2
+	‍	🇨🇳‍你	3	-9	3	2	true	false	0
+	b\n		1	4	3	1	true	true	1
+a👨‍👩‍👧			0	-1	99	1	true	true	0
+a\n\r\n你	́\naa	😀	3	5	5	0	true	true	2
+你éé	a	😀你́	-1	-9	5	0	false	true	1
+			4	4	3	3	false	false	-1
+🇨🇳á			1	-9	99	5	true	true	2
+	a		6	-9	5	0	false	true	0
+😀	\né😀		4	-9	5	2	true	true	1
+a		👨‍👩‍👧a你a	6	-9	99	2	true	true	0
+‍	a😀😀a	é\n	5	-9	5	0	true	true	4
+é你		😀	4	-9	3	1	true	true	4
+éa😀😀		😀a👨‍👩‍👧	5	-9	5	1	true	false	-1
+́	́		4	-9	3	4	true	true	0
+			4	-9	3	1	true	true	3
+‍é		\r\n	6	-9	99	2	true	true	1
+	a你́\n		1	-9	99	3	true	true	3
+			1	1	3	4	true	false	4
+	é	aa	2	-9	5	2	true	true	-1
+\n你😀a			0	-9	99	5	true	true	0
+🇨🇳🇨🇳	é‍😀		4	-9	3	0	true	true	1
+	😀́a		2	-9	5	0	false	true	4
+👨‍👩‍👧a‍	aaa\r\n		4	-9	99	0	false	false	-1
+		😀😀	2	-9	3	1	true	true	-1
+	\r\n🇨🇳		5	-9	3	5	true	true	-1
+			0	-9	3	1	true	true	4
+	\r\nb		6	1	99	4	true	true	1
+🇨🇳a		🇨🇳	5	-1	5	5	true	true	-1
+你aab	éa		6	-9	3	0	true	true	-1
+	\n😀		5	-9	5	2	true	false	0
+b			1	-9	5	3	true	true	0
+a\néé	b	\n👨‍👩‍👧	2	6	99	3	true	true	-1
+😀a🇨🇳‍			-1	-9	99	5	true	true	1
+aa😀		‍😀\r\n	-1	-9	3	1	true	false	3
+	́	‍你你	4	-9	5	4	false	true	4
+	😀a🇨🇳	\r\n\r\n	6	-1	5	5	true	true	-1
+👨‍👩‍👧	a		-1	2	5	2	true	true	1
+	́a你\r\n	b	6	-9	99	2	true	true	2
+	a	你	2	-9	3	3	true	true	-1
+			4	-9	5	1	true	true	1
+́🇨🇳👨‍👩‍👧		🇨🇳	0	-9	3	3	true	true	-1
+‍\r\né	‍		4	5	99	0	true	true	2
+\né🇨🇳	a		2	4	5	5	true	false	-1
+	‍	é\na😀	5	-9	5	3	true	true	2
+			0	2	5	5	true	true	3
+‍	b\n\r\n	😀́́	0	-9	5	4	true	true	3
+👨‍👩‍👧́\n	a😀	a	-1	-9	99	3	true	true	1
+é	́😀a	‍	1	-9	3	2	true	false	4
+a🇨🇳	é👨‍👩‍👧🇨🇳é		6	-9	5	2	true	true	0
+👨‍👩‍👧é			4	-9	99	4	true	true	0
+	aá	a‍\n	3	3	3	4	true	false	0
+你b			5	-9	3	0	true	true	1
+			2	-9	99	1	true	true	1
+	\r\naa\r\n		5	2	3	5	false	true	3
+é🇨🇳a			4	6	3	0	true	true	3
+	👨‍👩‍👧\r\n\n‍		2	-9	5	2	true	true	2
+			3	-9	99	3	false	true	4
+é	👨‍👩‍👧		6	-9	5	1	true	false	-1
+			4	-9	3	5	true	true	3
+é\r\n	😀a🇨🇳	\n	6	-9	3	2	true	true	3
+👨‍👩‍👧\n🇨🇳		🇨🇳	2	-9	3	1	true	false	0
+a		😀🇨🇳a‍	5	0	5	0	true	true	0
+b\n		‍aaa	5	-9	3	1	true	true	4
+	🇨🇳👨‍👩‍👧👨‍👩‍👧a	a	6	5	5	4	true	false	0
+		👨‍👩‍👧\r\n	6	-9	99	3	true	true	1
+\na			2	3	99	2	true	true	1
+👨‍👩‍👧aaa		\na	1	-9	3	0	true	true	3
+			4	5	5	2	true	true	2
+		\n\r\na‍	3	-1	5	5	true	true	1
+你b́	🇨🇳\na	\r\n	2	4	5	4	true	true	2
+‍aéa			3	-9	5	1	true	true	0
+b👨‍👩‍👧你a	🇨🇳你\r\n	a	3	-9	3	0	true	true	4
+\r\n	\n\n‍	😀\r\né‍	5	-9	5	1	true	true	-1
+	a👨‍👩‍👧	你😀\n你	-1	-9	5	2	true	true	4
+\r\néa‍	ab😀	\n	-1	-9	5	2	true	true	4
+		👨‍👩‍👧😀	4	6	99	3	true	false	1
+	你\r\na	‍a‍\r\n	0	-9	5	5	false	true	3
+a		é\r\n	-1	-9	99	2	false	false	3
+é\n👨‍👩‍👧é	‍\r\n	́é	0	-9	3	0	true	true	2
+\n\r\n你你			5	-9	5	5	true	true	1
+aé	👨‍👩‍👧\n		6	-9	5	4	true	true	0
+	aa👨‍👩‍👧🇨🇳	\r\na	0	-9	99	3	true	false	4
+你‍你你	ab🇨🇳	\r\n🇨🇳a	2	-9	3	5	true	false	1
+			4	-9	3	3	true	true	1
+			4	-9	5	3	true	true	0
+	a‍		4	-9	99	5	true	true	0
+\n\r\n	\r\n😀		1	-9	99	1	true	true	4
+		aa👨‍👩‍👧🇨🇳	1	0	99	2	true	true	4
+	b🇨🇳\r\na	😀	2	3	3	1	true	true	3
+a	👨‍👩‍👧		4	-9	99	0	true	true	-1
+‍			3	-9	3	0	false	true	3
+你			4	-9	5	2	false	true	-1
+		́abé	1	-9	99	4	false	true	4
+	‍😀\n		2	4	99	3	true	true	1
+b\r\naa	😀	á\r\n🇨🇳	4	-9	99	5	true	true	0
+\n			5	-9	3	0	true	true	4
+		́\n\r\n	2	-9	3	4	true	true	2
+	́́‍		6	5	5	4	true	true	0
+aa你	‍👨‍👩‍👧	é你á	1	6	3	3	false	true	2
+é😀a		a\r\n你a	6	6	99	3	true	true	1
+			5	-9	99	5	true	false	1
+		b😀😀🇨🇳	0	-9	99	2	true	true	-1
+é́			-1	-9	5	4	true	true	-1
+	a	á‍	0	0	3	2	true	false	0
+			3	-9	5	1	false	false	-1
+́👨‍👩‍👧			5	-9	99	2	true	true	1
+b\r\na😀	‍\n\r\n	a\r\n你é	6	-9	3	3	true	true	2
+		b	3	-9	99	5	true	true	2
+			3	-9	5	4	true	true	4
+🇨🇳a😀👨‍👩‍👧	é\r\né\r\n		6	-9	3	5	true	true	3
+aba			6	-9	99	4	true	true	3
+			6	-9	99	3	true	true	2
+a	aa	́‍👨‍👩‍👧́	1	-9	3	5	true	true	-1
+			3	4	3	0	true	false	3
+		\n😀aé	-1	0	5	0	true	true	3
+			4	-9	99	0	true	true	3
+			-1	4	99	4	true	true	2
+\n\n	é		2	-9	3	2	true	true	4
+	🇨🇳a	áaa	2	-9	99	0	true	true	4
+		́😀	5	1	3	5	true	true	-1
+		‍\r\n	-1	-9	99	5	true	true	3
+a👨‍👩‍👧	👨‍👩‍👧\r\n	🇨🇳‍‍́	1	-9	3	1	false	true	3
+a你a		你‍\n	3	-9	99	3	true	true	3
+	😀		5	-9	99	2	true	true	4
+			0	4	99	4	false	true	4
+你b\r\n			2	3	5	5	true	true	1
+			3	0	3	5	true	true	3
+			-1	-9	5	5	true	true	0
+		👨‍👩‍👧	6	1	5	1	false	true	1
+‍́\r\n			4	-9	3	1	true	true	4
+你	\r\na		3	4	3	3	true	true	0
+			5	1	99	1	true	true	3
+😀\r\n	́́a你		1	-9	99	3	false	false	4
+	你		5	-9	5	0	true	false	3
+b			2	-9	5	2	true	true	4
+		\r\n‍a	0	-9	99	3	false	true	0
+	‍👨‍👩‍👧b		2	1	3	1	true	true	-1
+éb	́		0	-9	99	2	true	true	-1
+‍🇨🇳\n		a	3	2	5	1	true	false	3
+			3	-9	3	1	false	true	1
+́\n‍a	a		-1	1	3	5	true	true	0
+é🇨🇳ab			6	-9	5	4	true	true	0
+🇨🇳			0	-9	3	1	true	true	4
+		éba😀	0	-9	5	4	true	true	0
+👨‍👩‍👧😀\na			0	-9	99	4	true	true	-1
+‍	é你	你🇨🇳你	2	-9	99	3	true	false	0
+👨‍👩‍👧\n\n🇨🇳			-1	-9	5	3	true	false	4
+			6	5	99	0	false	true	3
+	😀👨‍👩‍👧b	你	2	-9	5	5	true	true	2
+\r\néa	你🇨🇳		6	-9	99	4	true	true	3
+你	\n		-1	-9	5	3	true	true	4
+	‍\n🇨🇳	aa‍‍	5	-9	5	4	true	true	3
+b😀		😀👨‍👩‍👧a	5	-9	3	0	true	true	0
+	‍\n	b你	6	-9	5	3	true	true	0
+a			3	2	99	3	true	true	2
+a		\r\n	6	1	99	5	true	true	1
+		b你́你	4	6	3	3	false	true	0
+é	éabb	🇨🇳a	0	-9	5	5	true	true	2
+	a👨‍👩‍👧🇨🇳	👨‍👩‍👧\r\na😀	-1	-9	5	0	true	true	4
+́é	é🇨🇳😀	🇨🇳bba	2	-9	99	1	true	true	4
+	‍你́\n	你👨‍👩‍👧a	-1	3	99	1	true	false	1
+é	🇨🇳	\nb	4	-9	3	5	true	true	0
+é‍		😀‍\n👨‍👩‍👧	5	-9	99	4	true	true	4
+	😀		6	-9	3	0	true	true	2
+		你a👨‍👩‍👧	3	-9	99	5	true	true	3
+		你	6	1	5	2	true	true	4
+	🇨🇳́	ab😀\n	6	-9	99	2	true	true	-1
+你a🇨🇳			5	5	5	4	true	true	4
+a‍\n你	a😀́		2	-1	3	1	true	true	-1
+a\nb👨‍👩‍👧	🇨🇳\n\n	\r\n	4	-9	99	1	true	true	-1
+́́a			0	-9	3	5	true	true	1
+			-1	-9	99	3	false	true	1
+	a	\r\n	1	5	99	3	true	true	3
+a👨‍👩‍👧́👨‍👩‍👧	你😀éa		0	-9	5	5	false	true	1
+	́a		-1	-9	3	3	true	true	3
+é́👨‍👩‍👧			0	-9	3	0	true	true	3
+		你b	4	-9	5	0	true	true	3
+			5	-9	99	0	true	true	-1
+🇨🇳🇨🇳a	😀a		3	-9	99	2	true	true	0
+👨‍👩‍👧́́🇨🇳		你	5	-9	5	5	true	true	-1
+	🇨🇳		1	-9	5	0	true	true	0
+a你́😀			2	-9	5	4	true	true	3
+	🇨🇳\r\n\n		4	4	99	0	false	true	3
+	á🇨🇳😀		4	4	5	5	true	true	1
+		🇨🇳	0	5	3	3	true	true	0
+你👨‍👩‍👧é			6	-9	99	5	true	true	2
+aa你			2	3	3	2	true	true	2
+	a		3	-9	5	2	true	true	4
+a😀́́	\r\naaa	👨‍👩‍👧bb	6	3	99	5	true	false	4
+	á‍b		1	-9	5	3	true	false	-1
+aé😀你	́		6	-9	5	3	true	true	0
+		🇨🇳你	5	-9	5	2	true	true	1
+\r\n\r\n			2	-1	3	3	true	true	3
+	́a你	😀\r\n‍😀	0	1	3	0	false	true	1
+			4	6	99	4	false	true	1
+	é👨‍👩‍👧	👨‍👩‍👧‍	3	-9	99	1	false	true	3
+\n\r\n\r\n🇨🇳			0	-9	3	0	true	false	2
+a			5	-9	3	4	true	true	1
+‍a	é👨‍👩‍👧	a	0	-9	99	3	false	true	1
+a			4	-9	3	0	true	true	2
+	🇨🇳aa你		1	-9	5	2	true	true	3
+́b			2	4	3	4	true	true	0
+		é	0	6	5	3	true	true	3
+			-1	-9	99	3	false	true	2
+	b	éa	5	-9	3	1	true	true	0
+👨‍👩‍👧a			6	-9	99	3	true	true	2
+a\r\n	aa		4	0	99	1	true	true	2
+		a你‍😀	5	-1	5	0	true	true	3
+你			3	-9	99	2	true	true	4
+	你ééb		4	-9	5	2	true	true	1
+	é\r\né		4	-9	5	5	true	true	3
+	b	bé	3	5	99	2	false	true	2
+a你́	a	😀你🇨🇳	4	4	99	4	true	true	-1
+\r\n你	🇨🇳\r\n		3	-9	5	2	true	true	3
+😀😀‍	🇨🇳́‍		4	-9	5	0	true	false	3
+🇨🇳	a		-1	5	3	4	true	true	-1
+👨‍👩‍👧‍😀			5	6	5	4	true	true	3
+			4	4	3	1	false	true	1
+	a‍‍你	😀	-1	-9	5	5	true	true	1
+		😀	5	-9	3	2	true	true	3
+a😀		你éaa	6	-9	3	4	false	true	3
+baa		a🇨🇳a	2	-9	3	2	true	true	-1
+é🇨🇳\r\na	👨‍👩‍👧\n	b你	3	6	99	5	true	false	0
+			1	-9	99	3	true	true	0
+	éa🇨🇳\n		4	3	3	5	false	true	3
+aé\n	aé\r\n	é	5	-9	5	4	true	true	4
+\na			2	-9	99	1	true	true	2
+\naa			-1	1	5	1	false	true	-1
+é\r\nba			5	1	3	1	true	false	-1
+\r\né\ń			1	-1	3	5	true	true	0
+			-1	-9	5	1	true	true	2
+	😀	a\n😀a	5	-1	5	3	true	true	4
+			6	-9	3	2	true	true	3
+			-1	0	5	0	true	false	-1
+	́b	ba\r\n	2	-9	5	3	true	true	4
+😀		你ab	2	-9	5	0	true	true	4
+			6	-9	3	5	true	false	0
+👨‍👩‍👧aa	\r\n	👨‍👩‍👧a	-1	-9	99	1	true	false	3
+			1	-9	3	2	true	true	3
+			6	5	5	0	true	true	-1
+			0	-9	3	0	true	true	3
+\n你a	a		3	-9	99	3	false	true	2
+			3	2	3	2	true	true	2
+		👨‍👩‍👧áb	1	-9	3	1	true	true	1
+		é́‍a	4	-9	3	2	true	true	0
+a‍			1	-9	99	5	true	false	0
+你\n‍	😀		6	-9	3	4	false	true	-1
+		👨‍👩‍👧	5	1	5	5	true	true	-1
+🇨🇳a	😀b🇨🇳	\r\n你	6	2	99	4	true	false	-1
+		\r\naa你	-1	2	5	0	true	true	-1
+	‍\n🇨🇳		4	-9	5	3	true	true	2
+			3	-9	5	3	true	true	3
+	👨‍👩‍👧😀		1	-9	99	1	true	false	2
+‍é́		́	5	-9	3	2	true	true	-1
+		😀	0	-9	99	2	true	true	0
+é‍👨‍👩‍👧a	😀		5	-9	99	0	true	true	2
+‍‍a	ba\r\na		3	-9	5	5	true	false	2
+		a\nb	5	-9	5	5	true	true	3
+		aaa\r\n	4	-9	99	2	true	true	0
+	bb\r\n你		4	-9	3	1	false	true	1
+			5	-9	99	2	false	false	3
+	\r\n🇨🇳aa		2	-9	99	1	false	false	4
+	é		1	-9	3	5	true	true	2
+			2	4	99	2	true	true	1
+‍\r\n\r\ń		你́\r\na	2	-1	5	1	true	false	1
+	a\r\nb́	é	4	5	3	5	true	false	3
+\r\n\r\nb		a	5	2	3	0	false	true	4
+\nb‍	\r\n	你😀\n	5	0	5	3	true	true	1
+́́́	\r\n		2	6	99	5	true	true	-1
+🇨🇳‍	‍\r\n🇨🇳‍	👨‍👩‍👧😀a😀	2	-1	5	5	true	true	0
+		a‍‍‍	3	-9	99	1	true	false	4
+	👨‍👩‍👧a🇨🇳		6	4	99	2	true	false	-1
+	‍a		5	5	99	4	true	true	1
+	b😀😀	a\r\nb	6	-1	3	5	true	true	-1
+👨‍👩‍👧‍b😀		👨‍👩‍👧b👨‍👩‍👧	2	-9	5	3	true	true	4
+		é	4	-9	99	2	true	true	3
+	\ń🇨🇳👨‍👩‍👧	ab	1	-9	5	1	true	false	2
+👨‍👩‍👧你a😀			4	3	5	1	true	true	0
+	a	a你	3	-9	99	2	true	true	-1
+ab	👨‍👩‍👧		4	2	3	1	true	true	0
+é	\r\nbaé	ba你́	3	-9	3	0	false	true	2
+‍你éb		aéa	-1	-1	3	1	true	true	1
+			2	-1	99	2	true	true	2
+é\r\n\n			1	-9	99	3	true	true	-1
+		aaaa	4	5	99	2	true	true	0
+			2	-9	99	3	true	true	2
+		🇨🇳́a	6	-9	3	5	true	true	1
+你	你ab🇨🇳	\n你a‍	3	-9	3	0	true	true	4
+	\r\n你aa	😀	2	-9	99	4	true	true	4
+	\r\n	‍a‍	1	-9	3	3	true	true	-1
+	😀́		1	-9	5	2	true	true	4
+a	b🇨🇳	\n👨‍👩‍👧	0	-9	99	1	true	true	4
+	béa	\néab	4	-1	5	0	true	true	2
+	😀\n\r\n		-1	-9	5	3	true	true	2
+👨‍👩‍👧aa\n		‍\n	0	-9	99	2	true	true	4
+́	b	\n😀😀a	-1	-9	99	3	true	true	4
+你😀			-1	-9	99	0	true	true	-1
+ba	\r\n‍a		6	-9	3	3	true	false	0
+é🇨🇳a			3	-9	99	5	true	true	3
+			5	-9	99	5	true	true	-1
+		😀🇨🇳	6	-9	99	3	false	true	2
+‍́́😀		👨‍👩‍👧🇨🇳😀	-1	-9	5	1	true	true	3
+	é\n\r\n		5	-9	3	0	true	true	0
+\nb	é🇨🇳😀	😀😀‍b	5	0	99	1	true	true	4
+你a			-1	-9	3	2	true	true	3
+		a‍你	-1	0	5	3	false	true	-1
+é		\n😀á	3	-9	5	5	true	true	3
+👨‍👩‍👧́👨‍👩‍👧	你		1	-9	99	2	true	true	-1
+\r\néa你	👨‍👩‍👧		6	-9	3	0	true	false	2
+			3	6	5	3	true	true	0
+		‍你😀\n	5	5	99	1	false	true	2
+	aa👨‍👩‍👧́	áá	2	-1	3	3	true	true	1
+ab		aé	0	-9	5	5	true	true	3
+			0	-9	5	3	true	true	4
+éaa			5	-9	3	3	true	false	4
+			2	-9	3	2	true	true	1
+👨‍👩‍👧😀́		👨‍👩‍👧👨‍👩‍👧	1	-9	99	0	false	true	2
+😀🇨🇳á	b😀‍a		3	-9	99	1	true	true	4
+	́😀		5	4	5	2	false	true	3
+	‍́\na		4	2	5	4	true	true	3
+😀‍		🇨🇳	6	3	5	3	false	true	3
+a		🇨🇳	-1	-9	99	4	true	true	3
+́	́́é	é🇨🇳‍	5	-9	5	2	true	true	0
+\na😀	bba		3	-9	3	3	true	true	-1
+	‍a	́	1	-9	99	3	true	true	1
+🇨🇳你a	😀\n\n\n		6	5	99	0	true	true	4
+b	ab‍		5	-1	99	1	true	true	3
+	ab		2	-9	5	4	true	true	1
+	é		6	-9	3	1	false	true	-1
+á		👨‍👩‍👧́\r\n	5	4	5	3	true	true	4
+			6	-9	5	1	true	true	2
+	\ń😀b	a	6	-9	99	1	false	true	4
+a	👨‍👩‍👧́		-1	4	99	3	true	true	0
+	\nb		3	-9	99	1	true	true	3
+éaa\n	🇨🇳‍👨‍👩‍👧	éé你	1	-9	5	4	false	true	2
+😀👨‍👩‍👧́\n	‍	b	0	-9	99	5	true	true	3
+	\r\n😀🇨🇳	😀	1	0	99	5	false	true	2
+́a‍			0	-9	5	3	true	true	-1
+́😀👨‍👩‍👧a		á	3	0	5	0	true	true	2
+aa		‍‍🇨🇳	3	-9	3	3	true	true	-1
+	\n👨‍👩‍👧\n\r\n	a\n你‍	0	-9	3	2	true	true	4
+👨‍👩‍👧\n			3	-9	99	1	false	false	4
+			3	-9	3	0	true	true	0
+a	aé‍	🇨🇳😀́a	-1	5	99	4	true	false	1
+👨‍👩‍👧👨‍👩‍👧é			-1	6	5	4	true	true	3
+😀		你	0	-9	99	1	true	true	4
+	a		-1	-9	3	2	true	true	4
+	a		1	-9	99	3	true	false	3
+	a🇨🇳你		4	-9	5	1	true	false	1
+		a‍\r\n🇨🇳	5	5	5	4	true	true	-1
+	🇨🇳b́‍	🇨🇳	0	5	5	4	true	true	1
+b	\n你		2	-9	99	1	true	true	-1
+		a	0	2	5	5	false	true	0
+éa😀a			2	-9	99	3	true	true	1
+b		你	4	3	99	4	true	true	2
+	a		-1	-9	3	3	true	true	-1
+			6	-9	3	2	true	true	0
+			-1	-9	99	0	true	true	4
+		你aa	4	-9	5	5	true	false	1
+a😀	\r\n	a	1	-9	3	1	true	true	0
+aé你😀		́\r\na	4	-9	3	5	true	false	1
+	👨‍👩‍👧‍你	́👨‍👩‍👧👨‍👩‍👧\n	1	-9	99	3	true	true	3
+	👨‍👩‍👧👨‍👩‍👧	́	6	-9	99	2	true	true	-1
+🇨🇳é👨‍👩‍👧a		\r\n\r\n	4	-9	5	0	true	true	1
+bé	‍		2	-9	3	5	true	true	4
+	👨‍👩‍👧́😀\r\n	你a😀	0	-9	3	1	false	false	3
+\r\n		🇨🇳你‍a	5	-1	3	4	true	true	3
+b你	😀́b	a	2	-9	5	5	true	true	1
+		a\nb	2	1	5	2	true	true	3
+\r\néaé		😀\n‍	3	-9	3	0	true	false	0
+	\r\n\r\n\r\n	́	1	3	3	3	true	true	1
+é‍‍	😀é\n你	👨‍👩‍👧👨‍👩‍👧	-1	-9	3	3	false	true	0
+你	b\n		-1	4	99	0	true	true	1
+\r\n🇨🇳你	‍á你	aé́a	1	-9	99	0	true	true	1
+\r\n\n	é🇨🇳🇨🇳😀	😀	-1	-9	5	0	true	true	4
+á	a你a		1	-9	5	4	true	false	-1
+		👨‍👩‍👧😀	-1	2	99	3	true	true	-1
+	‍	\nb\na	0	-9	3	3	true	true	3
+🇨🇳aa	你ba\n	aa	2	-9	3	1	true	true	3
+‍ab你	aé👨‍👩‍👧😀	你你	6	-9	5	2	true	true	3
+🇨🇳	你👨‍👩‍👧🇨🇳你		4	-9	5	3	true	true	-1
+́\r\n	\n\n		5	-9	99	1	true	true	4
+😀\r\na	👨‍👩‍👧́\n	\nab👨‍👩‍👧	3	-9	3	2	false	true	1
+你b		🇨🇳	-1	3	5	5	true	true	1
+🇨🇳aa👨‍👩‍👧	👨‍👩‍👧	a	0	5	5	4	true	true	2
+	a🇨🇳🇨🇳	👨‍👩‍👧	-1	-9	5	4	true	false	4
+	baéé		6	-9	5	3	true	true	0
+			-1	2	5	0	true	true	-1
+	é		2	-9	5	1	true	true	2
+😀‍			0	-1	5	0	true	true	-1
+😀\n🇨🇳‍			4	-9	5	2	true	true	4
+\r\n	🇨🇳a	👨‍👩‍👧́\né	6	-9	99	4	true	true	1
+ab🇨🇳👨‍👩‍👧		\na	6	-9	5	2	true	true	0
+	a你́		6	-9	3	5	true	true	0
+a	🇨🇳aa	🇨🇳👨‍👩‍👧	6	-9	5	0	true	true	2
+		你a😀	6	1	5	0	true	false	0
+‍		‍́a\r\n	1	-9	5	1	true	true	4
+	a‍aa		-1	-9	5	0	true	true	4
+‍\r\n		ab‍	6	-9	3	1	true	true	4
+‍	a		0	-9	99	3	true	true	0
+👨‍👩‍👧aé	😀a🇨🇳	\r\n	6	-9	99	2	true	true	1
+á\r\ń			5	1	3	3	true	true	2
+你			6	2	99	3	true	false	1
+	🇨🇳b		4	-9	99	5	true	false	3
+	👨‍👩‍👧		4	-9	3	1	true	false	4
+‍你			-1	-9	99	5	false	true	1
+你		́	5	0	5	3	true	true	-1
+b你\n	́\n🇨🇳a		6	-9	5	2	false	true	3
+	👨‍👩‍👧	‍😀	6	-9	99	4	true	true	4
+	\n😀🇨🇳		0	3	3	0	false	false	1
+\n\n\r\ń		́a你	0	-9	3	1	true	true	-1
+\r\n‍	🇨🇳	b́	3	-9	5	1	true	true	0
+	á🇨🇳é	a👨‍👩‍👧a	4	-1	99	1	true	true	3
+	a👨‍👩‍👧é\n	b你́́	5	-9	3	2	true	true	1
+́你é👨‍👩‍👧	👨‍👩‍👧é😀😀	😀👨‍👩‍👧😀a	-1	3	5	5	true	false	-1
+a		😀	4	-9	3	3	false	true	4
+	‍🇨🇳	🇨🇳👨‍👩‍👧	4	-9	99	4	false	true	1
+	\r\na👨‍👩‍👧		-1	5	5	5	true	true	4
+\n😀é		你你	4	-9	99	1	false	true	3
+		\r\né你	4	2	5	1	true	false	4
+		\r\ń👨‍👩‍👧b	0	-9	99	1	true	true	4
+		́你	3	-9	3	2	true	true	1
+	á\né	́a你😀	6	-9	99	3	false	true	0
+	b		0	4	3	5	false	true	4
+			2	-9	3	4	false	true	4
+		\r\n‍	3	-9	5	3	true	true	4
+\r\ná			1	-9	5	1	true	true	-1
+\n	́你a‍		-1	6	99	5	true	true	-1
+		bá🇨🇳	2	-9	5	3	false	true	0
+	a🇨🇳\n😀	😀́	5	-9	99	4	true	true	0
+		👨‍👩‍👧	0	-9	5	2	true	true	-1
+😀👨‍👩‍👧	b		0	-9	99	0	true	true	2
+	你́a	你😀‍a	5	0	5	2	true	true	-1
+	你🇨🇳a😀	‍ab	1	1	5	1	false	false	4
+		😀🇨🇳\n	5	6	99	5	true	true	3
+			0	-9	5	4	true	true	4
+你‍a		\n你	4	-9	3	0	true	true	4
+		a\r\n‍‍	1	-9	99	1	true	true	2
+🇨🇳	🇨🇳	a	0	-9	5	2	true	true	-1
+	‍é́	\naaa	4	-9	99	4	false	true	1
+a	你		2	-9	99	0	true	true	1
+		a	0	-9	3	1	true	true	3
+	a🇨🇳b👨‍👩‍👧	aé	2	-9	3	4	true	false	0
+😀a你\n			1	-9	99	4	true	true	4
+👨‍👩‍👧		́😀	6	-9	99	4	true	false	2
+😀b		́‍	6	-9	5	4	true	true	4
+́😀			2	-9	99	3	true	false	-1
+	🇨🇳👨‍👩‍👧	́é	3	5	99	5	true	false	1
+🇨🇳a👨‍👩‍👧é		🇨🇳\r\n	1	-9	3	5	true	true	0
+́			5	3	3	3	true	false	2
+		é	6	-9	3	2	true	true	3
+‍\r\n	\r\n\r\na		6	-9	5	1	true	true	1
+\n\n你	ab‍你	é\n🇨🇳	0	-9	5	2	true	true	-1
+🇨🇳‍	\ń		1	-9	3	1	true	true	1
+	👨‍👩‍👧\n‍	a	6	-9	3	3	true	true	0
+a		🇨🇳	4	-1	3	4	true	true	0
+	你a		1	4	5	1	false	true	1
+👨‍👩‍👧			3	-9	3	3	true	true	3
+🇨🇳\n			5	-9	3	1	true	false	3
+a👨‍👩‍👧b😀		a	4	0	99	1	true	false	-1
+	‍a		4	-9	5	4	true	false	3
+你	é👨‍👩‍👧		1	-9	99	1	true	true	1
+👨‍👩‍👧		‍é你	-1	-9	5	0	true	true	1
+́🇨🇳a🇨🇳	😀		0	-9	3	3	true	true	2
+			4	-9	5	4	true	false	2
+	🇨🇳́	aa	0	-9	5	4	true	true	-1
+	é	🇨🇳‍	6	-1	3	1	true	true	4
+\r\n👨‍👩‍👧		aa🇨🇳👨‍👩‍👧	-1	-9	5	1	true	false	0
+éé😀	éaa	aa	0	-9	3	2	true	true	4
+			2	-9	99	2	true	true	1
+	b😀b		-1	-9	3	5	true	true	3
+			1	-1	5	4	true	true	4
+		👨‍👩‍👧你	6	1	3	5	true	true	0
+			6	-9	5	4	true	false	-1
+			1	3	5	0	true	true	4
+		b	-1	-9	5	3	true	true	1
+a‍aé	aba	‍	2	-9	3	3	false	false	2
+	b🇨🇳‍	b🇨🇳\r\n‍	1	2	3	1	false	true	0
+			4	-1	3	4	true	true	4
+	ab	b🇨🇳	3	-9	5	5	true	true	3
+a	😀\r\n你‍	‍́	4	-9	99	0	true	true	2
+a👨‍👩‍👧a\r\n		你b	1	5	3	4	true	true	3
+áb👨‍👩‍👧			-1	2	5	3	false	false	0
+		é\r\néa	-1	-9	99	1	false	true	2
+a	b👨‍👩‍👧		2	4	5	5	true	true	-1
+	́		1	-9	99	4	true	true	1
+a\n‍你		‍你éa	4	-9	5	5	true	true	-1
+你		😀	5	-9	5	5	true	true	2
+	é		0	5	5	2	true	true	3
+			2	-9	99	5	true	true	1
+			2	4	99	5	false	true	0
+	你🇨🇳	a	6	4	5	2	true	true	1
+‍a‍	\r\n	b	2	-9	3	3	true	true	1
+\ń‍		😀a🇨🇳	3	4	3	1	true	true	2
+	a\n‍👨‍👩‍👧	‍a	-1	-9	99	0	false	true	0
+	😀éb		3	5	3	1	true	true	0
+	\né́		3	-9	99	3	true	true	3
+			4	-9	5	1	false	true	4
+	🇨🇳🇨🇳	a👨‍👩‍👧😀	-1	-9	5	2	true	true	0
+	\né\n	́a	6	6	3	5	true	true	3
+	\né		3	5	5	0	true	false	-1
+‍		bé😀	2	-9	99	1	true	true	-1
+	́a\na	é	2	-9	3	1	true	false	-1
+a		ab	3	-9	5	4	true	true	-1
+aa你‍			0	6	5	3	true	true	-1
+b	a	\r\n你	5	-9	3	4	true	false	3
+́	👨‍👩‍👧‍a		4	1	99	2	true	true	0
+			5	-9	3	2	true	true	0
+			6	-9	3	5	true	true	3
+a\n	́a🇨🇳😀	\n👨‍👩‍👧é👨‍👩‍👧	1	-9	5	1	true	false	4
+a\r\n你	😀		6	0	5	4	true	true	3
+			3	-9	99	3	false	true	2
+aaa			-1	-9	3	3	true	false	2
+	éa\n‍		4	-9	5	0	true	true	4
+😀😀	你\n‍a		1	-9	99	2	true	true	4
+🇨🇳	b		0	3	3	3	true	true	4
+a😀😀		aa🇨🇳	4	5	3	1	true	true	0
+\n👨‍👩‍👧			6	-9	5	1	true	true	-1
+	aa	😀́🇨🇳b	4	-9	3	2	true	true	0
+🇨🇳‍́\n	\na‍é		5	-9	5	2	true	true	1
+👨‍👩‍👧	😀́\ń	́aa	1	0	5	0	false	true	1
+	éa😀b		0	5	99	1	true	true	3
+	😀é		5	2	5	2	true	false	1
+	😀🇨🇳\n	‍‍\n‍	-1	-9	99	2	true	true	3
+			2	-9	3	2	true	true	4
+é́a		😀é	5	-9	3	3	true	true	1
+		a	6	-9	3	0	true	true	1
+\r\n	éaa	é🇨🇳\r\n	0	-9	3	2	false	true	1
+😀aé			0	3	3	1	true	true	3
+	🇨🇳\r\n🇨🇳🇨🇳	\né你\r\n	6	3	3	0	true	true	3
+\n\r\n		a\n	2	5	5	0	true	true	3
+	é😀aa		1	5	5	3	true	true	4
+bb	é́		-1	4	99	3	true	true	3
+\n‍😀‍		👨‍👩‍👧\r\n👨‍👩‍👧é	1	-9	99	1	true	true	2
+		\r\n\n‍🇨🇳	5	-9	99	4	true	true	-1
+	́bé🇨🇳	a😀	3	-1	99	4	true	true	4
+	bé😀		2	-9	99	0	true	true	4
+			6	2	3	3	false	false	4
+		b	6	-9	99	1	true	true	4
+	\r\n	aaé\n	4	-9	99	3	false	true	2
+🇨🇳́é😀			0	-9	3	2	true	true	4
+a你你	你👨‍👩‍👧🇨🇳a		1	-9	5	4	true	true	1
+b	\r\na😀\r\n	你a😀	2	3	99	1	true	true	4
+👨‍👩‍👧	\r\n\r\n‍		1	-9	5	3	false	true	0
+	😀你	a‍\r\n‍	5	-9	99	4	false	true	1
+	b\r\n\n你		6	-9	3	2	true	true	2
+	aaa		4	-9	5	2	true	true	0
+	\n\r\ń		5	0	3	3	true	true	4
+			0	-9	99	5	true	true	3
+			6	-9	99	1	true	false	-1
+	\n	你a	6	4	5	3	true	true	1
+	🇨🇳a\n	éa‍́	2	3	99	5	true	false	2
+	é		6	-9	99	5	true	false	3
+‍éé👨‍👩‍👧	🇨🇳b😀	́a	5	3	5	3	true	true	4
+	\n\n‍‍		6	-9	99	3	false	false	0
+		éé😀	4	-9	5	2	true	true	-1
+			2	5	99	5	true	true	0
+é‍aa		a😀	0	-9	99	0	true	false	1
+		🇨🇳👨‍👩‍👧😀	-1	2	5	5	true	false	3
+	é😀b\n		2	5	99	0	true	true	4
+	😀a		6	-9	3	3	true	true	0
+		a\n\n	-1	-9	5	4	false	true	3
+b			0	6	99	1	true	false	1
+‍\r\n		\na😀\r\n	2	1	5	5	true	true	3
+你		👨‍👩‍👧a😀	0	-9	99	5	true	true	4
+́	b👨‍👩‍👧a	你你é🇨🇳	2	-9	3	0	true	true	0
+a			5	-9	3	1	true	false	-1
+👨‍👩‍👧	a‍	\na😀‍	1	-9	3	2	true	true	4
+\r\n		你aa	3	-9	5	1	true	true	4
+éé你		你	6	-9	5	2	true	true	-1
+🇨🇳	😀́	aéb	1	-9	3	3	false	true	0
+́\r\n😀	😀		6	-9	5	0	true	false	-1
+aa\r\n			2	-9	99	5	true	true	-1
+a‍\r\n		ba‍́	-1	3	99	0	false	true	3
+👨‍👩‍👧🇨🇳			2	-9	99	4	true	false	1
+			-1	2	99	5	true	true	0
+			1	-9	3	0	true	true	4
+	🇨🇳	\r\né😀	4	-9	5	4	false	true	-1
+😀😀́\n	🇨🇳你	🇨🇳😀b\r\n	1	-9	3	3	false	true	4
+	🇨🇳		6	-9	3	0	true	true	3
+👨‍👩‍👧a		é	6	-9	3	3	true	false	1
+😀🇨🇳	ab	\r\n	4	-9	99	0	true	true	0
+		‍a👨‍👩‍👧	-1	3	5	2	true	true	0

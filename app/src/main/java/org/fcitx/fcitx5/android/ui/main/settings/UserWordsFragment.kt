@@ -23,6 +23,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.daemon.engineOrNull
 import org.fcitx.fcitx5.android.daemon.launchOnReady
+import org.fcitx.fcitx5.android.data.Restores
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -233,6 +234,7 @@ class UserWordsFragment : PaddingPreferenceFragment() {
             // not on disk (locked since boot) is not now, as ⋯'s 清掉最近 says it (PanelActions)
             val notNow = engineMissing(ctx) ?: R.string.learning_not_now
             ctx.toast(viewModel.fcitx.runOnReady { clearAndTell(LearningOp.ClearLearned(all), notNow) })
+            Restores.dropUndo(ctx.applicationContext)
             refreshCounts()
         }
     }

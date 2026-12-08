@@ -15,6 +15,8 @@ use std::rc::Rc;
 
 pub const NAMESPACE: &str = "https://youmo-ime/theme/4";
 pub const MAX_STYLES: usize = 1000;
+/// A pack's, Kotlin's `LookTheme.MAX_STYLES`: an App theme's single keys each with a face of their own, written as 4.0.
+pub const PACK_MAX_STYLES: usize = 4100;
 const MAX_FONTS: usize = 4;
 const MAX_ICONS: usize = 200;
 const MAX_COLORS: usize = 200;

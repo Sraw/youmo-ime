@@ -1,0 +1,1071 @@
+use crate::*;
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
+use tempfile::TempDir;
+use youmo_scene::theme::pack_check;
+
+/// A phone: the App's files on volume 0, its external storage on volume 1, Android's way.
+pub(crate) struct Phone {
+    pub dir: TempDir,
+    pub roots: Roots,
+    pub caps: Caps,
+}
+
+fn files(p: &Path) -> PathBuf {
+    p.join("files")
+}
+
+pub(crate) fn ext(p: &Path) -> PathBuf {
+    p.join("ext")
+}
+
+fn root(path: PathBuf, volume: u8) -> Root {
+    Root { path, volume }
+}
+
+pub(crate) fn roots_of(p: &Path, external: Option<PathBuf>) -> Roots {
+    Roots::new(
+        root(files(p).join("engine"), 0),
+        root(ext(p).join("data"), 1),
+        root(ext(p).join("config"), 1),
+        root(ext(p).join("theme/v4"), 1),
+        root(files(p).join("layouts"), 0),
+        vec![
+            ("shared_prefs".into(), root(p.join("shared_prefs"), 0)),
+            ("databases".into(), root(p.join("databases"), 0)),
+            ("external".into(), root(ext(p), 1)),
+        ],
+        vec![Some(files(p)), external],
+    )
+    .unwrap()
+}
+
+fn room(volume: PathBuf, disk: u8) -> Room {
+    Room { volume, free: 1 << 40, disk }
+}
+
+fn built_in(id: &str, here: &str, light: bool) -> BuiltIn {
+    BuiltIn { id: id.into(), here: here.into(), light, dark: true }
+}
+
+pub(crate) fn phone() -> Phone {
+    let dir = TempDir::new().unwrap();
+    let p = dir.path();
+    for (f, b) in [
+        ("files/engine/learn.log", "old learning"),
+        ("ext/data/pinyin/customphrase", "old phrases"),
+        ("ext/data/data/quickphrase.d/old.mb", "old quick"),
+        ("ext/theme/v4/mine/theme.xml", "<theme/>"),
+        ("shared_prefs/p.xml", "<map/>"),
+    ] {
+        fs::create_dir_all(p.join(f).parent().unwrap()).unwrap();
+        fs::write(p.join(f), b).unwrap();
+    }
+    let roots = roots_of(p, Some(ext(p)));
+    let caps = Caps {
+        platform: Platform::Android,
+        app_version: "0.7.2".into(),
+        restores: ALL.to_vec(),
+        owns: replaced().into_iter().map(|(k, _)| k).collect(),
+        themes: vec![
+            built_in("pixel", "pixel", true),
+            built_in("amoled-black", "amoled-black", false),
+            built_in("suya", "素雅", true),
+        ],
+        input_methods: ["pinyin", "wubi98", "en"].map(str::to_owned).to_vec(),
+        free: vec![room(files(p), 0), room(ext(p), 1)],
+    };
+    Phone { dir, roots, caps }
+}
+
+pub(crate) fn ios(mut caps: Caps) -> Caps {
+    caps.platform = Platform::Ios;
+    caps.restores.retain(|k| !matches!(k, ItemKind::Favorites | ItemKind::Android));
+    caps.owns.clear();
+    caps
+}
+
+/// Every file and directory under `dir` with its bytes, the restores' lock left out.
+pub(crate) fn tree(dir: &Path) -> BTreeMap<PathBuf, Option<Vec<u8>>> {
+    let mut out = BTreeMap::new();
+    let mut todo = vec![dir.to_path_buf()];
+    while let Some(d) = todo.pop() {
+        for e in fs::read_dir(&d).unwrap() {
+            let p = e.unwrap().path();
+            if p.ends_with(LOCK) {
+                continue;
+            }
+            let m = fs::symlink_metadata(&p).unwrap();
+            if m.is_dir() {
+                todo.push(p.clone());
+                // stays, emptied
+                if !p.ends_with(TRASH) {
+                    out.insert(p, None);
+                }
+            } else {
+                out.insert(
+                    p.clone(),
+                    Some(
+                        fs::read(&p)
+                            .or_else(|_| fs::read_link(&p).map(|l| l.into_os_string().into_encoded_bytes()))
+                            .unwrap(),
+                    ),
+                );
+            }
+        }
+    }
+    out
+}
+
+pub(crate) fn token() -> Token {
+    Token::new("t1").unwrap()
+}
+
+pub(crate) fn launch() -> Token {
+    Token::new("launch-1").unwrap()
+}
+
+pub(crate) fn saved(zip: &[u8]) -> tempfile::NamedTempFile {
+    let f = tempfile::NamedTempFile::new().unwrap();
+    fs::write(f.path(), zip).unwrap();
+    f
+}
+
+/// `zip` refused by `inspect` on a phone left as it was, not a byte changed nor a staging left.
+pub(crate) fn refused_untouched(zip: &[u8], ph: &Phone) -> Refusal {
+    let f = saved(zip);
+    let before = tree(ph.dir.path());
+    let r = inspect(f.path(), &ph.caps, &ph.roots, &token(), &launch()).expect_err("refused");
+    assert_eq!(tree(ph.dir.path()), before, "the phone changed on {r:?}");
+    r
+}
+
+pub(crate) fn it(kind: &str, path: &str) -> Item {
+    Item { kind: kind.into(), path: path.into(), v: 1, ..Item::default() }
+}
+
+pub(crate) fn written(platform: &str, owns: &[&str], items: Vec<Item>, entries: &[(&str, &[u8])]) -> Vec<u8> {
+    let entries = entries
+        .iter()
+        .map(|(n, b)| Entry {
+            name: n.to_string(),
+            item: items.iter().position(|i| i.holds(n)).unwrap_or_else(|| panic!("{n} has no item")),
+            source: if n.ends_with('/') { Source::Dir } else { Source::Bytes(b.to_vec()) },
+        })
+        .collect();
+    let manifest = Manifest {
+        format: FORMAT,
+        app: AppInfo { platform: platform.into(), version: "0.7.2".into(), build: 7224, package: None },
+        created: 1_796_000_000_000,
+        owns: owns.iter().map(|o| o.to_string()).collect(),
+        items,
+    };
+    write(Vec::new(), manifest, entries).unwrap().0
+}
+
+pub(crate) fn fxlb() -> Vec<u8> {
+    let mut b = youmo_engine::learn::backup::learn_backup::FORMAT.header();
+    b.extend_from_slice(b"records");
+    b
+}
+
+pub(crate) fn theme_named(name: &str) -> String {
+    let blue = youmo_scene::built_in::theme("deep-blue").unwrap();
+    blue.replacen("name=\"deep-blue\"", &format!("name=\"{name}\""), 1)
+}
+
+pub(crate) fn theme_xml() -> &'static [u8] {
+    static MINE: LazyLock<String> = LazyLock::new(|| theme_named("mine"));
+    MINE.as_bytes()
+}
+
+/// A layout of the user's own, the number pad under another id: the quickest to check.
+pub(crate) fn layout_xml(id: &str) -> String {
+    let pad = youmo_scene::built_in::layout("number").unwrap();
+    pad.replacen("id=\"number\"", &format!("id=\"{id}\" based-on=\"number\""), 1)
+}
+
+const SETTINGS_JSON: &[u8] = br#"{"v":1,"values":{"auto_pairs":false}}"#;
+
+pub(crate) fn full() -> Vec<u8> {
+    let learning = fxlb();
+    let layout = layout_xml("tide-18");
+    written(
+        "android",
+        &["customphrase", "commonwords", "quickphrase", "fcitx-config", "settings", "theme"],
+        vec![
+            Item { count: Some(2), ..it("settings", "settings.json") },
+            it("learning", "words/learning.fxlb"),
+            it("customphrase", "data/pinyin/customphrase"),
+            it("quickphrase", "data/quickphrase.d/"),
+            it("dictionary", "data/pinyin/dictionaries/a.txt"),
+            it("fcitx-config", "config/conf/punctuation.conf"),
+            Item { id: Some("mine".into()), name: Some("我的主题".into()), ..it("theme", "themes/mine/") },
+            it("layout", "layouts/tide-18.xml"),
+            it("favorites", "clipboard/favorites.json"),
+            it("android", "android/"),
+            it("sticker-pack", "stickers/"),
+        ],
+        &[
+            ("settings.json", SETTINGS_JSON),
+            ("words/learning.fxlb", &learning),
+            ("data/pinyin/customphrase", b"new phrases"),
+            ("data/quickphrase.d/x.mb", b"x"),
+            ("data/quickphrase.d/y.mb", b"y"),
+            ("data/pinyin/dictionaries/a.txt", b"a"),
+            ("config/conf/punctuation.conf", b"[x]"),
+            ("themes/mine/theme.xml", theme_xml()),
+            ("themes/mine/layouts/qwerty.xml", b"<layout/>"),
+            ("layouts/tide-18.xml", layout.as_bytes()),
+            ("clipboard/favorites.json", br#"{"v":1,"items":[{"text":"x","time":1}]}"#),
+            ("android/shared_prefs/p.xml", b"<map>new</map>"),
+            ("android/external/config/profile", b"[Profile]"),
+            ("android/empty/", b""),
+            ("android/no_backup/x", b"x"),
+            ("android/databases/clbdb", b"the phone's own stays"),
+            ("android/engine/learn.restore/1/learning.fxlb", b"x"),
+            ("stickers/s.png", b"png"),
+        ],
+    )
+}
+
+fn skip(kind: Option<ItemKind>, reason: SkipReason, count: u64, examples: &[&str]) -> Skip {
+    Skip { kind, reason, count, examples: examples.iter().map(|e| e.to_string()).collect() }
+}
+
+/// `zip` read on a phone made for it, and let go of.
+fn previewed(zip: &[u8], ph: &Phone) -> Preview {
+    let p = inspect(saved(zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    discard(&ph.roots, &token());
+    p
+}
+
+fn staged(ph: &Phone, volume: usize, name: &str) -> PathBuf {
+    ph.roots.volumes()[volume].as_ref().unwrap().join(RESTORE_DIR).join("t1").join(STAGING).join(name)
+}
+
+/// The phone's own files, its restores' directories left out.
+pub(crate) fn data(ph: &Phone) -> BTreeMap<PathBuf, Option<Vec<u8>>> {
+    tree(ph.dir.path()).into_iter().filter(|(p, _)| !p.to_string_lossy().contains(RESTORE_DIR)).collect()
+}
+
+#[test]
+fn stages_each_item_on_its_volume_and_tells_what_it_would_do() {
+    let ph = phone();
+    let before = data(&ph);
+    let p = inspect(saved(&full()).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    assert_eq!(data(&ph), before, "nothing of the phone's touched");
+    assert_eq!(p.from, Origin { platform: "android".into(), version: "0.7.2".into(), created: 1_796_000_000_000 });
+    assert_eq!(p.rules, Rules::AndroidSame);
+    let r = |kind, count, how| Restore { kind, count, how };
+    assert_eq!(
+        p.restore,
+        [
+            r(ItemKind::Settings, 2, How::Merge),
+            r(ItemKind::Learning, 1, How::Merge),
+            r(ItemKind::CustomPhrase, 1, How::Replace),
+            r(ItemKind::QuickPhrase, 2, How::Replace),
+            r(ItemKind::Dictionary, 1, How::Merge),
+            r(ItemKind::FcitxConfig, 1, How::Replace),
+            r(ItemKind::Theme, 1, How::Merge),
+            r(ItemKind::Layout, 1, How::Merge),
+            r(ItemKind::Favorites, 1, How::Merge),
+            r(ItemKind::Android, 2, How::Replace),
+            // owned and left out: emptied on the writer; chttrans.conf of fcitx-config too
+            r(ItemKind::CommonWords, 1, How::Clear),
+            r(ItemKind::FcitxConfig, 1, How::Clear),
+        ]
+    );
+    assert_eq!(
+        p.skip,
+        [skip(Some(ItemKind::Android), SkipReason::NewerItem, 1, &[]), skip(None, SkipReason::NewerItem, 1, &[])],
+        "a prefix this reader does not know, then a kind"
+    );
+    for (v, name) in [
+        (0, "settings.json"),
+        (0, "words/learning.fxlb"),
+        (0, "clipboard/favorites.json"),
+        (0, "layouts/tide-18.xml"),
+        (1, "data/pinyin/customphrase"),
+        (1, "data/quickphrase.d/x.mb"),
+        (1, "config/conf/punctuation.conf"),
+        (1, "themes/mine/theme.xml"),
+        (1, "themes/mine/layouts/qwerty.xml"),
+        (0, "android/shared_prefs/p.xml"),
+        (1, "android/external/config/profile"),
+    ] {
+        assert!(staged(&ph, v, name).is_file(), "{name} on volume {v}");
+    }
+    for never in ["empty", "no_backup", "databases", "engine"] {
+        assert!(!staged(&ph, 0, "android").join(never).exists(), "{never}");
+    }
+    assert!(!staged(&ph, 0, "stickers").exists() && !staged(&ph, 1, "stickers").exists(), "a skipped item unstaged");
+    let inspected: serde_json::Value = serde_json::from_slice(
+        &fs::read(ph.dir.path().join("files").join(RESTORE_DIR).join("t1").join(INSPECTED)).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        inspected["items"]["data/quickphrase.d/"],
+        serde_json::json!({"data/quickphrase.d/x.mb": 1, "data/quickphrase.d/y.mb": 1})
+    );
+    assert_eq!(inspected["items"]["words/learning.fxlb"]["words/learning.fxlb"], fxlb().len());
+    assert!(inspected["items"].get("stickers/").is_none());
+}
+
+#[test]
+fn another_platform_skips_what_it_has_none_of_and_clears_by_the_writers_owns() {
+    let ph = phone();
+    let caps = ios(ph.caps.clone());
+    let p = inspect(saved(&full()).path(), &caps, &ph.roots, &token(), &launch()).unwrap();
+    assert_eq!(p.rules, Rules::Portable);
+    let skipped: Vec<_> = p.skip.iter().map(|s| (s.kind, s.reason)).collect();
+    assert_eq!(
+        skipped,
+        [
+            (Some(ItemKind::Favorites), SkipReason::NotOnThisPlatform),
+            (Some(ItemKind::Android), SkipReason::NotOnThisPlatform),
+            (None, SkipReason::NewerItem)
+        ]
+    );
+    let clear = Restore { kind: ItemKind::CommonWords, count: 1, how: How::Clear };
+    assert!(p.restore.contains(&clear), "the writer's owns, whoever reads");
+    assert!(!staged(&ph, 0, "android").exists() && !staged(&ph, 0, "clipboard").exists());
+
+    // an iOS backup owns nothing: an Android reader keeps its phrases
+    let ph = phone();
+    let zip = written("ios", &[], vec![it("settings", "settings.json")], &[("settings.json", SETTINGS_JSON)]);
+    let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    assert_eq!(p.restore, [Restore { kind: ItemKind::Settings, count: 1, how: How::Merge }]);
+    assert_eq!(p.rules, Rules::Portable);
+}
+
+#[test]
+fn settings_and_input_methods_are_this_phones_and_no_value_is_told() {
+    let secret = "埋下的词";
+    let settings = format!(
+        r#"{{"v":1,"values":{{"normal_mode_theme":"user:mine#dark","light_mode_theme":"user:bad","dark_mode_theme":"later",
+        "address_url_suffixes":"{secret}","auto_pairs":"{secret}","later":"{secret}","{secret}":1}}}}"#
+    );
+    let ims = format!(r#"{{"v":1,"enabled":["cangjie","en","{secret}"],"offered":["cangjie","en","pinyin"]}}"#);
+    let favorites = format!(r#"{{"v":1,"items":[{{"text":"{secret}","time":1}}]}}"#);
+    let theme = theme_named("我的");
+    let zip = written(
+        "ohos",
+        &[],
+        vec![
+            it("settings", "settings.json"),
+            it("input-methods", "input-methods.json"),
+            it("customphrase", "data/pinyin/customphrase"),
+            it("theme", "themes/bad/"),
+            it("theme", "themes/mine/"),
+            it("favorites", "clipboard/favorites.json"),
+        ],
+        &[
+            ("settings.json", settings.as_bytes()),
+            ("input-methods.json", ims.as_bytes()),
+            ("data/pinyin/customphrase", secret.as_bytes()),
+            ("themes/bad/theme.xml", secret.as_bytes()),
+            ("themes/mine/theme.xml", theme.as_bytes()),
+            ("clipboard/favorites.json", favorites.as_bytes()),
+        ],
+    );
+    for (platform, theme) in [(Platform::Android, "我的"), (Platform::Ohos, "user:mine")] {
+        let mut ph = phone();
+        ph.caps.platform = platform;
+        let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+        assert!(!format!("{p:?}").contains(secret), "{p:?}");
+        let s = Some(ItemKind::Settings);
+        assert_eq!(
+            p.skip,
+            [
+                skip(s, SkipReason::ThemeMissing, 2, &["light_mode_theme", "dark_mode_theme"]),
+                skip(s, SkipReason::BadValue, 1, &["auto_pairs"]),
+                skip(s, SkipReason::UnknownSetting, 2, &["later"]),
+                skip(Some(ItemKind::InputMethods), SkipReason::NotOnThisPlatform, 2, &["cangjie"]),
+                skip(Some(ItemKind::Theme), SkipReason::BadItem, 1, &[]),
+            ]
+        );
+        assert_eq!(p.restore[0], Restore { kind: ItemKind::Settings, count: 2, how: How::Merge });
+        let local = |ims: &str| LocalState { settings_json: "{}".into(), input_methods_json: ims.into() };
+        assert_eq!(prepare(&ph.roots, &token(), &local("?"), vec![]), Err(Refusal::Io), "the phone's own not read");
+        let own = r#"{"v":1,"enabled":["pinyin","wubi98"],"offered":["pinyin","wubi98","en"]}"#;
+        prepare(&ph.roots, &token(), &local(own), vec![]).unwrap();
+        let pending = commit(&ph.roots, &token()).unwrap();
+        let json = |s: Option<String>| serde_json::from_str::<serde_json::Value>(&s.unwrap()).unwrap();
+        assert_eq!(
+            json(pending.settings_json),
+            serde_json::json!({"v": 1, "values": {"address_url_suffixes": secret, "normal_mode_theme": theme}})
+        );
+        assert_eq!(json(pending.input_methods_json)["enabled"], serde_json::json!(["en", "wubi98"]));
+    }
+}
+
+#[test]
+fn a_theme_setting_is_given_a_version_its_theme_has() {
+    let one = theme_named("夜");
+    let two = youmo_scene::built_in::theme("pixel").unwrap().replacen("name=\"pixel\"", "name=\"薄荷\"", 1);
+    let restored = |platform: Platform, key: &str, value: &str| {
+        let settings = format!(r#"{{"v":1,"values":{{"{key}":"{value}"}}}}"#);
+        let items = vec![it("settings", "settings.json"), it("theme", "themes/one/"), it("theme", "themes/two/")];
+        let entries: [(&str, &[u8]); 3] = [
+            ("settings.json", settings.as_bytes()),
+            ("themes/one/theme.xml", one.as_bytes()),
+            ("themes/two/theme.xml", two.as_bytes()),
+        ];
+        let mut ph = phone();
+        ph.caps.platform = platform;
+        let p = inspect(saved(&written("ios", &[], items, &entries)).path(), &ph.caps, &ph.roots, &token(), &launch());
+        let skip = p.unwrap().skip;
+        let json: serde_json::Value =
+            serde_json::from_slice(&fs::read(staged(&ph, 0, "settings.json")).unwrap()).unwrap();
+        let got = json["values"][key].as_str().map(str::to_owned);
+        assert_eq!(skip.iter().any(|s| s.reason == SkipReason::ThemeMissing), got.is_none(), "{value}: {skip:?}");
+        got
+    };
+    let (light, dark, normal) = ("light_mode_theme", "dark_mode_theme", "normal_mode_theme");
+    for (key, value, android) in [
+        // two versions and none told: the setting's
+        (light, "pixel", Some("pixel#light")),
+        (dark, "pixel", Some("pixel#dark")),
+        (normal, "pixel", Some("pixel#dark")),
+        (dark, "pixel#light", Some("pixel#light")),
+        (light, "amoled-black", Some("amoled-black")),
+        (dark, "amoled-black#dark", Some("amoled-black")),
+        (light, "amoled-black#light", None),
+        // a built-in pack, its name the phone's
+        (normal, "suya#dark", Some("素雅#dark")),
+        (light, "suya", Some("素雅#light")),
+        (normal, "monet#dark", None),
+        (light, "user:two", Some("薄荷#light")),
+        (normal, "user:two#light", Some("薄荷#light")),
+        (normal, "user:one#dark", Some("夜")),
+        (light, "user:one#light", None),
+        (normal, "user:three", None),
+    ] {
+        assert_eq!(restored(Platform::Android, key, value).as_deref(), android, "{key} {value}");
+    }
+    assert_eq!(restored(Platform::Ohos, light, "user:two").as_deref(), Some("user:two#light"));
+    assert_eq!(restored(Platform::Ohos, normal, "user:one#dark").as_deref(), Some("user:one"));
+}
+
+#[test]
+fn json_that_does_not_read_is_skipped_and_the_rest_restored() {
+    let mut ph = phone();
+    ph.caps.restores.retain(|k| *k != ItemKind::Learning);
+    let names = [
+        ("settings", "settings.json"),
+        ("input-methods", "input-methods.json"),
+        ("favorites", "clipboard/favorites.json"),
+        ("customphrase", "data/pinyin/customphrase"),
+        ("learning", "words/learning.fxlb"),
+    ];
+    let items = names.iter().map(|(k, n)| it(k, n)).collect();
+    let fxlb = fxlb();
+    let entries: Vec<(&str, &[u8])> = vec![
+        (names[0].1, b"{}"),
+        (names[1].1, b"x"),
+        (names[2].1, br#"{"v":2}"#),
+        (names[3].1, b"x"),
+        (names[4].1, &fxlb),
+    ];
+    let p = previewed(&written("ohos", &[], items, &entries), &ph);
+    assert_eq!(
+        p.skip,
+        [
+            skip(Some(ItemKind::Settings), SkipReason::BadItem, 1, &[]),
+            skip(Some(ItemKind::InputMethods), SkipReason::BadItem, 1, &[]),
+            skip(Some(ItemKind::Favorites), SkipReason::NewerItem, 1, &[]),
+            skip(Some(ItemKind::Learning), SkipReason::NoLearningAccess, 1, &[]),
+        ]
+    );
+    assert_eq!(p.restore, [Restore { kind: ItemKind::CustomPhrase, count: 1, how: How::Replace }]);
+}
+
+#[test]
+fn a_newer_item_is_skipped_unstaged() {
+    let ph = phone();
+    let theme = |v, min_app: Option<&str>| Item {
+        v,
+        id: Some("mine".into()),
+        name: Some("我的主题".into()),
+        min_app: min_app.map(str::to_owned),
+        ..it("theme", "themes/mine/")
+    };
+    for item in [theme(2, None), theme(1, Some("9.0.0"))] {
+        let zip = written("android", &[], vec![item], &[("themes/mine/theme.xml", theme_xml())]);
+        let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+        assert_eq!(p.skip, [skip(Some(ItemKind::Theme), SkipReason::NewerItem, 1, &["我的主题"])]);
+        assert!(p.restore.is_empty());
+        assert!(!staged(&ph, 1, "themes").exists());
+        fs::remove_dir_all(ph.dir.path().join("files").join(RESTORE_DIR)).unwrap();
+    }
+    // a later build's said in the theme's own file
+    let later = String::from_utf8(theme_xml().to_vec()).unwrap().replacen("version=\"4.0\"", "version=\"5.0\"", 1);
+    let zip = written("android", &[], vec![theme(1, None)], &[("themes/mine/theme.xml", later.as_bytes())]);
+    let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    assert_eq!(p.skip.len(), 1);
+    assert!(p.restore.is_empty() && !staged(&ph, 1, "themes/mine").exists());
+}
+
+#[test]
+fn a_newer_item_moved_elsewhere_is_neither_damage_nor_an_emptied_one() {
+    let ph = phone();
+    let moved = || it("customphrase", "data/phrases.json");
+    for item in [Item { v: 2, ..moved() }, Item { min_app: Some("9.0.0".into()), ..moved() }] {
+        let zip = written("android", &["customphrase"], vec![item], &[("data/phrases.json", b"{}")]);
+        let p = previewed(&zip, &ph);
+        assert!(p.restore.is_empty(), "{:?}", p.restore);
+        assert_eq!(p.skip.len(), 1);
+    }
+}
+
+/// What the theme made of `files` and good phrases beside it come to: the phrases always restored.
+fn with_phrases(ph: &Phone, kind: &str, path: &str, files: &[(&str, &[u8])]) -> Vec<Skip> {
+    let mut entries = vec![("data/pinyin/customphrase", &b"new"[..])];
+    entries.extend(files);
+    let item = Item { name: Some("我的".into()), ..it(kind, path) };
+    let zip = written("android", &[kind], vec![it("customphrase", "data/pinyin/customphrase"), item], &entries);
+    let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    assert!(staged(ph, 1, "data/pinyin/customphrase").is_file());
+    assert!(p.restore.contains(&Restore { kind: ItemKind::CustomPhrase, count: 1, how: How::Replace }));
+    let first = path.split('/').next().unwrap();
+    if !p.skip.is_empty() {
+        assert_eq!(p.restore.len(), 1, "{:?}", p.restore);
+        assert!(first == "data" || (0..2).all(|v| !staged(ph, v, first).exists()), "{first}/ left");
+        let left = fs::read_to_string(staged(ph, 0, "").parent().unwrap().join(INSPECTED)).unwrap();
+        assert!(!left.contains(path), "{left}");
+    }
+    discard(&ph.roots, &token());
+    p.skip
+}
+
+fn named_in_theme(element: &str) -> String {
+    let xml = String::from_utf8(theme_xml().to_vec()).unwrap();
+    let at = xml.find("<style").unwrap();
+    format!("{}{element}{}", &xml[..at], &xml[at..])
+}
+
+#[test]
+fn a_bad_item_is_skipped_and_the_rest_restored() {
+    let ph = phone();
+    let bad = |k: ItemKind| {
+        let named: &[&str] = if matches!(k, ItemKind::Theme | ItemKind::Layout) { &["我的"] } else { &[] };
+        vec![skip(Some(k), SkipReason::BadItem, 1, named)]
+    };
+    let font = named_in_theme("<font name=\"f\" src=\"a.ttf\"/>");
+    let font: (&str, &[u8]) = ("themes/mine/theme.xml", font.as_bytes());
+    let good: (&str, &[u8]) = ("themes/mine/theme.xml", theme_xml());
+    let big = vec![b' '; 1 + (1 << 20)];
+    let many: Vec<String> = (0..300).map(|n| format!("themes/mine/{n}")).collect();
+    let many: Vec<(&str, &[u8])> = many.iter().map(|n| (n.as_str(), &b""[..])).chain([good]).collect();
+    let boards: Vec<String> = (0..17).map(|n| format!("themes/mine/layouts/{n}.xml")).collect();
+    let boards: Vec<(&str, &[u8])> = boards.iter().map(|n| (n.as_str(), &b""[..])).chain([good]).collect();
+    let themes = [
+        ("lacks a file it names", vec![font]),
+        ("no theme.xml", vec![("themes/mine/a.png", b"png")]),
+        ("does not read", vec![("themes/mine/theme.xml", b"<nope/>")]),
+        ("not text", vec![("themes/mine/theme.xml", b"\xff\xfe")]),
+        ("theme.xml past 1 MB", vec![("themes/mine/theme.xml", &big)]),
+        ("a layout that is none", vec![good, ("themes/mine/layouts/a.png", b"x")]),
+        ("a layout past 64 KB", vec![good, ("themes/mine/layouts/qwerty.xml", &big[..65 << 10])]),
+        ("past 300 files", many),
+        ("past 16 layouts", boards),
+    ];
+    for (why, files) in themes {
+        assert_eq!(with_phrases(&ph, "theme", "themes/mine/", &files), bad(ItemKind::Theme), "{why}");
+    }
+    assert_eq!(with_phrases(&ph, "theme", "themes/mine/", &[font, ("themes/mine/a.ttf", b"ttf")]), []);
+
+    let (own, other) = (layout_xml("mine"), layout_xml("other"));
+    let mine = |b: &[u8]| with_phrases(&ph, "layout", "layouts/mine.xml", &[("layouts/mine.xml", b)]);
+    assert_eq!(mine(own.as_bytes()), []);
+    for no in [&b"<layout/>"[..], other.as_bytes(), &big[..65 << 10], b"\xff"] {
+        assert_eq!(mine(no), bad(ItemKind::Layout));
+    }
+    let learning = |b: &[u8]| with_phrases(&ph, "learning", "words/learning.fxlb", &[("words/learning.fxlb", b)]);
+    assert_eq!(learning(&fxlb()), []);
+    assert_eq!((learning(b"not a learning file"), learning(b"")), (bad(ItemKind::Learning), bad(ItemKind::Learning)));
+    let quick = [("data/quickphrase.d/x.txt", &b"x"[..])];
+    assert_eq!(with_phrases(&ph, "quickphrase", "data/quickphrase.d/", &quick), bad(ItemKind::QuickPhrase));
+    let blocked = [("words/words.en.blocked", &vec![b'\n'; 1 + (16 << 20)][..])];
+    assert_eq!(with_phrases(&ph, "english-blocked", "words/words.en.blocked", &blocked), bad(ItemKind::EnglishBlocked));
+}
+
+#[test]
+fn a_themes_images_are_held_to_an_imports_sides() {
+    let ph = phone();
+    let xml = String::from_utf8(theme_xml().to_vec()).unwrap();
+    let xml = xml.replacen("<colors>", "<meta preview=\"p.png\"/><colors>", 1);
+    let png = |side: u32| {
+        let mut b = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR".to_vec();
+        b.extend(side.to_be_bytes());
+        b.extend(side.to_be_bytes());
+        b
+    };
+    let theme = |p: &[u8]| {
+        let files = [("themes/mine/theme.xml", xml.as_bytes()), ("themes/mine/p.png", p)];
+        with_phrases(&ph, "theme", "themes/mine/", &files).len()
+    };
+    assert_eq!((theme(&png(2048)), theme(&png(30_000)), theme(b"no image")), (0, 1, 1));
+}
+
+#[test]
+fn a_theme_that_hides_the_keys_one_types_with_is_skipped() {
+    let xml = String::from_utf8(theme_xml().to_vec()).unwrap();
+    let hides = xml.replace("</theme>", "<style select=\"*/enter\" hidden=\"true\"/></theme>");
+    assert!(youmo_scene::theme::reader::theme_plain(&hides).value().is_some());
+    let files = [("themes/mine/theme.xml", hides.as_bytes())];
+    assert_eq!(with_phrases(&phone(), "theme", "themes/mine/", &files).len(), 1);
+}
+
+#[test]
+fn a_themes_layouts_are_the_ones_the_app_draws() {
+    let own = |id: &str| youmo_scene::built_in::layout(id).unwrap().replace("id=\"backspace\"", "id=\"gone\"");
+    let skipped = |board: &str, file: &str, layout: &[u8]| {
+        let xml = String::from_utf8(theme_xml().to_vec()).unwrap();
+        let xml = xml.replace("</theme>", &format!("<style select=\"{board}\" hidden=\"true\"/></theme>"));
+        let file = format!("themes/mine/layouts/{file}.xml");
+        let files = [("themes/mine/theme.xml", xml.as_bytes()), (file.as_str(), layout)];
+        with_phrases(&phone(), "theme", "themes/mine/", &files).len()
+    };
+    let (qwerty, zhuyin) = (own("qwerty"), own("zhuyin"));
+    assert_ne!(zhuyin, youmo_scene::built_in::layout("zhuyin").unwrap());
+    assert_eq!(skipped("zhuyin/backspace", "zhuyin", zhuyin.as_bytes()), 0, "the app draws the pack's");
+    assert_eq!(skipped("zhuyin/backspace", "zhuyin", b"<layout/>"), 1, "or its own");
+    assert_eq!(skipped("qwerty/backspace", "qwerty", qwerty.as_bytes()), 1, "one the user picks is never the pack's");
+    assert_eq!(skipped("zhuyin/backspace", "zhuyin.xml", zhuyin.as_bytes()), 1);
+    // a byte that is no UTF-8, read as the app reads it; as many as put the text past 64 KB
+    for bad in [1, 20 << 10] {
+        let text = [zhuyin.as_bytes(), b"<!--", &vec![0xFF; bad], b"-->"].concat();
+        assert_eq!(skipped("zhuyin/gone", "zhuyin", &text), 1, "{bad}");
+    }
+    assert_eq!(skipped("zhuyin/gone", "Zhuyin", zhuyin.as_bytes()), 1, "found where case is folded");
+}
+
+#[test]
+fn a_theme_of_as_many_styles_as_the_app_writes_is_restored() {
+    let styles = |n: usize| {
+        let more = "<style select=\"qwerty/q\" sticker=\"none\"/>".repeat(n);
+        String::from_utf8(theme_xml().to_vec()).unwrap().replace("</theme>", &format!("{more}</theme>"))
+    };
+    for (n, skipped) in [(1001, 0), (4101, 1)] {
+        let xml = styles(n);
+        let files = [("themes/mine/theme.xml", xml.as_bytes())];
+        assert_eq!(with_phrases(&phone(), "theme", "themes/mine/", &files).len(), skipped, "{n}");
+    }
+}
+
+#[test]
+fn on_android_a_themes_directory_is_its_name() {
+    let restored = |platform: Platform, themes: &[(&str, &str)]| {
+        let mut ph = phone();
+        ph.caps.platform = platform;
+        let paths: Vec<String> = themes.iter().map(|(id, _)| format!("themes/{id}/")).collect();
+        let files: Vec<String> = paths.iter().map(|p| format!("{p}theme.xml")).collect();
+        let texts: Vec<String> = themes.iter().map(|(_, name)| theme_named(name)).collect();
+        let entries: Vec<_> = files.iter().zip(&texts).map(|(f, t)| (f.as_str(), t.as_bytes())).collect();
+        let zip = written("ohos", &[], paths.iter().map(|p| it("theme", p)).collect(), &entries);
+        let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+        prepare(&ph.roots, &token(), &LocalState::default(), vec![]).unwrap();
+        assert!(!commit(&ph.roots, &token()).unwrap().still_pending);
+        let dir = ext(ph.dir.path()).join("theme/v4");
+        let old = fs::read(dir.join("mine/theme.xml")).unwrap() == b"<theme/>";
+        (p.skip.iter().map(|s| s.count).sum::<u64>(), crate::disk::names(&dir).unwrap(), old)
+    };
+    let names = |n: &[&str]| n.iter().map(|n| n.to_string()).collect::<Vec<_>>();
+    assert_eq!(restored(Platform::Android, &[("theme", "薄荷")]), (0, names(&["mine", "薄荷"]), true));
+    assert_eq!(restored(Platform::Android, &[("mine", "other")]), (0, names(&["mine", "other"]), true));
+    for no in ["pixel", "nord", "DeepBlue", "x#dark", ".x", "a/b", ".youmo-undo"] {
+        assert_eq!(restored(Platform::Android, &[("mine", no)]), (1, names(&["mine"]), true), "{no}");
+    }
+    let two = [("a", "Mint"), ("b", "mint")];
+    assert_eq!(restored(Platform::Android, &two), (1, names(&["Mint", "mine"]), true), "two of one name");
+    assert_eq!(restored(Platform::Ohos, &[("theme", "pixel")]), (0, names(&["mine", "theme"]), true), "its id there");
+}
+
+#[test]
+fn a_themes_file_goes_back_to_the_spelling_the_theme_has() {
+    let ph = phone();
+    let font = named_in_theme("<font name=\"f\" src=\"が.ttf\"/>").replace('が', "か\u{3099}");
+    let files = [("themes/mine/theme.xml", font.as_bytes()), ("themes/mine/か\u{3099}.ttf", b"ttf")];
+    let zip = written("android", &[], vec![it("theme", "themes/mine/")], &files);
+    let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    assert_eq!(p.skip, []);
+    assert!(crate::disk::names(&staged(&ph, 1, "themes/mine")).unwrap().contains(&"か\u{3099}.ttf".to_owned()));
+    prepare(&ph.roots, &token(), &LocalState::default(), vec![]).unwrap();
+}
+
+/// The phone's places the old restore's rules would take away, the backup's staging without them.
+fn pruned(ph: &Phone, zip: &[u8]) -> Vec<String> {
+    let phrases = "external/data/pinyin/customphrase";
+    let all = [phrases, "external/data/data/quickphrase.d/old.mb", "config/conf/chttrans.conf", "config/conf/x.conf"];
+    for f in ["config/conf/chttrans.conf", "config/conf/x.conf"] {
+        fs::create_dir_all(ext(ph.dir.path()).join("config/conf")).unwrap();
+        fs::write(ext(ph.dir.path()).join(f), "old").unwrap();
+    }
+    let p = inspect(saved(zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    assert_eq!(p.rules, Rules::AndroidSame);
+    let step = |p: &&str| {
+        let (root, rel) = p.split_once('/').unwrap();
+        Step { src: None, dst: Place { root: root.into(), rel: rel.into() } }
+    };
+    prepare(&ph.roots, &token(), &LocalState::default(), all.iter().map(step).collect()).unwrap();
+    commit(&ph.roots, &token()).unwrap();
+    let there = |p: &&&str| ext(ph.dir.path()).join(p.trim_start_matches("external/")).exists();
+    all.iter().filter(|p| !there(p)).map(|p| p.rsplit('/').next().unwrap().to_owned()).collect()
+}
+
+#[test]
+fn a_skipped_item_is_never_taken_for_an_emptied_one() {
+    let big = vec![b'x'; 1 + (16 << 20)];
+    let prefs = ("android/shared_prefs/p.xml", &b"new"[..]);
+    let with = |items: Vec<Item>, entries: &[(&str, &[u8])]| {
+        let items = items.into_iter().chain([it("android", "android/")]).collect();
+        let owns = ["customphrase", "quickphrase", "fcitx-config"];
+        pruned(&phone(), &written("android", &owns, items, &[entries, &[prefs]].concat()))
+    };
+    let (phrases, quick) = ("data/pinyin/customphrase", "data/quickphrase.d/");
+    let all = ["customphrase", "old.mb", "chttrans.conf", "x.conf"];
+    assert_eq!(with(vec![], &[]), all, "emptied");
+    assert_eq!(with(vec![it("customphrase", phrases)], &[(phrases, &big)]), all[1..]);
+    assert_eq!(with(vec![Item { v: 2, ..it("customphrase", "data/p.json") }], &[("data/p.json", b"")]), all[1..]);
+    let no = [("data/quickphrase.d/a.txt", &b"x"[..])];
+    assert_eq!(with(vec![it("quickphrase", quick)], &no), ["customphrase", "chttrans.conf", "x.conf"]);
+    // another module's config, a later app's
+    let x = "config/conf/x.conf";
+    assert_eq!(with(vec![it("fcitx-config", x)], &[(x, b"")]), all[..3]);
+}
+
+#[test]
+fn no_step_goes_over_what_is_skipped() {
+    let ph = phone();
+    let punctuation = "config/conf/punctuation.conf";
+    let chttrans = Item { v: 2, ..it("fcitx-config", "config/conf/chttrans.conf") };
+    let entries = [(punctuation, &b"new"[..]), ("config/conf/chttrans.conf", b"later")];
+    let zip = written("ohos", &[], vec![it("fcitx-config", punctuation), chttrans], &entries);
+    for (rel, refused) in [("conf/other.conf", false), ("conf/chttrans.conf", true), ("conf", true)] {
+        inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+        fs::write(ext(ph.dir.path()).join(RESTORE_DIR).join("t1/x"), "x").unwrap();
+        let step = Step { src: Some("x".into()), dst: Place { root: "config".into(), rel: rel.into() } };
+        let done = prepare(&ph.roots, &token(), &LocalState::default(), vec![step]);
+        assert_eq!(done, if refused { Err(Refusal::BadPath) } else { Ok(()) }, "{rel}");
+    }
+}
+
+#[test]
+fn androids_own_backup_without_a_layer_it_reads_is_restored_by_kind() {
+    let layer = |v| Item { v, ..it("android", "android/") };
+    for (v, rules) in [(1, Rules::AndroidSame), (2, Rules::Portable)] {
+        let entries = [("settings.json", SETTINGS_JSON), ("android/shared_prefs/p.xml", b"x")];
+        let zip = written("android", &[], vec![it("settings", "settings.json"), layer(v)], &entries);
+        assert_eq!(previewed(&zip, &phone()).rules, rules);
+    }
+}
+
+#[test]
+fn files_a_theme_has_no_use_for_are_left_out() {
+    let ph = phone();
+    // the app's own stamp by a font's name; a sticker named as a directory
+    let font = named_in_theme("<font name=\"f\" src=\".checked\"/>");
+    let stamped = [("themes/mine/theme.xml", font.as_bytes()), ("themes/mine/.checked", b"the app's word")];
+    assert_eq!(with_phrases(&ph, "theme", "themes/mine/", &stamped).len(), 1);
+    let stickers = "<style select=\"qwerty/q\" sticker=\"fonts.png\"/><style select=\"qwerty/w\" sticker=\".a.png\"/>";
+    let stickers = named_in_theme(stickers);
+    let files: [(&str, &[u8]); 3] = [
+        ("themes/mine/theme.xml", stickers.as_bytes()),
+        ("themes/mine/fonts.png/big", b"x"),
+        ("themes/mine/.a.png", b"x"),
+    ];
+    let named = pack_check::files(&youmo_scene::theme::reader::theme_plain(&stickers).value().unwrap().clone());
+    assert_eq!(named.stickers.len(), 2);
+    let zip = written("android", &[], vec![it("theme", "themes/mine/")], &files);
+    inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    assert_eq!(crate::disk::names(&staged(&ph, 1, "themes/mine")).unwrap(), ["theme.xml"]);
+    discard(&ph.roots, &token());
+
+    let files: [(&str, &[u8]); 5] = [
+        ("themes/mine/theme.xml", theme_xml()),
+        ("themes/mine/.checked", b"the app's word"),
+        ("themes/mine/sub/a.png", b"x"),
+        ("themes/mine/fonts/", b""),
+        ("themes/mine/layouts/qwerty.xml", b"<layout/>"),
+    ];
+    let zip = written("android", &[], vec![it("theme", "themes/mine/")], &files);
+    inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    let kept: Vec<_> = tree(&staged(&ph, 1, "themes/mine")).into_keys().collect();
+    let at = |n: &str| staged(&ph, 1, "themes/mine").join(n);
+    assert_eq!(kept, [at("layouts"), at("layouts/qwerty.xml"), at("theme.xml")]);
+    prepare(&ph.roots, &token(), &LocalState::default(), vec![]).unwrap();
+    // no way past what layouts/ may hold where case is folded
+    let zip =
+        written("android", &[], vec![it("theme", "themes/mine/")], &[files[0], ("themes/mine/Layouts/a.png", b"x")]);
+    inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    assert_eq!(tree(&staged(&ph, 1, "themes/mine")).len(), 1);
+}
+
+#[test]
+fn no_more_layouts_than_the_phone_holds() {
+    let ph = phone();
+    let dir = files(ph.dir.path()).join("layouts");
+    fs::create_dir_all(&dir).unwrap();
+    for n in 0..99 {
+        fs::write(dir.join(format!("p{n}.xml")), "").unwrap();
+    }
+    let ids = ["p1", "new-a", "new-b"];
+    let texts = ids.map(layout_xml);
+    let paths = ids.map(|i| format!("layouts/{i}.xml"));
+    let items = ids.iter().zip(&paths).map(|(i, p)| Item { id: Some(i.to_string()), ..it("layout", p) }).collect();
+    let entries: Vec<(&str, &[u8])> = paths.iter().zip(&texts).map(|(p, t)| (p.as_str(), t.as_bytes())).collect();
+    let p = previewed(&written("android", &[], items, &entries), &ph);
+    assert_eq!(p.skip, [skip(Some(ItemKind::Layout), SkipReason::TooMany, 1, &["new-b"])]);
+    // of one backup, past the first 100 none is even staged
+    let paths: Vec<String> = (0..103).map(|n| format!("layouts/q{n}.xml")).collect();
+    let items = paths.iter().map(|p| it("layout", p)).collect();
+    let entries: Vec<(&str, &[u8])> = paths.iter().map(|p| (p.as_str(), &b"x"[..])).collect();
+    let p = previewed(&written("android", &[], items, &entries), &ph);
+    assert_eq!(
+        p.skip.iter().map(|s| (s.reason, s.count)).collect::<Vec<_>>(),
+        [(SkipReason::BadItem, 100), (SkipReason::TooMany, 3)]
+    );
+}
+
+#[test]
+fn two_files_for_one_place_refuse_the_backup() {
+    let ph = phone();
+    let phrases = it("customphrase", "data/pinyin/customphrase");
+    let both = |android: &str| {
+        let entries = [("data/pinyin/customphrase", &b"a"[..]), (android, &b"b"[..])];
+        written("android", &[], vec![phrases.clone(), it("android", "android/")], &entries)
+    };
+    for same in ["data/pinyin/customphrase", "data/pinyin/CustomPhrase", "data/pinyin/customphrase/x"] {
+        assert_eq!(refused_untouched(&both(&format!("android/external/{same}")), &ph), Refusal::BadPath, "{same}");
+    }
+    // beside it: the rest of a directory the shared items are from
+    previewed(&both("android/external/data/pinyin/other"), &ph);
+}
+
+#[test]
+fn a_file_for_a_place_the_phone_has_a_directory_in_refuses_the_backup() {
+    let ph = phone();
+    fs::create_dir_all(files(ph.dir.path()).join("engine/backups")).unwrap();
+    let android = |name: &str| written("android", &[], vec![it("android", "android/")], &[(name, b"x")]);
+    assert_eq!(refused_untouched(&android("android/external/data"), &ph), Refusal::BadPath);
+    let phrases = written(
+        "ohos",
+        &[],
+        vec![it("customphrase", "data/pinyin/customphrase")],
+        &[("data/pinyin/customphrase", b"x")],
+    );
+    let own = ext(ph.dir.path()).join("data/pinyin/customphrase");
+    fs::remove_file(&own).unwrap();
+    fs::create_dir(&own).unwrap();
+    assert_eq!(refused_untouched(&phrases, &ph), Refusal::BadPath);
+    // never put on the phone, whatever is there: the engine's backups, a theme pack no check has seen
+    let never =
+        ["engine/backups", "external/theme/v4/evil/theme.xml", "external/Theme/V4/evil/a.png", "external/theme/v4"];
+    for name in never.map(|n| format!("android/{n}")) {
+        let p = inspect(saved(&android(&name)).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+        assert!(p.restore.is_empty() && (0..2).all(|v| !staged(&ph, v, "android").exists()), "{name}");
+        discard(&ph.roots, &token());
+    }
+    let p = previewed(&android("android/external/theme/mine.json"), &ph);
+    assert_eq!(p.restore, [Restore { kind: ItemKind::Android, count: 1, how: How::Replace }]);
+}
+
+#[test]
+fn an_android_layer_another_platform_claims_is_not_staged() {
+    let ph = phone();
+    let zip = written("ios", &[], vec![it("android", "android/")], &[("android/shared_prefs/p.xml", b"x")]);
+    let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    assert_eq!((p.rules, p.restore), (Rules::Portable, vec![]));
+    assert_eq!(p.skip, [skip(Some(ItemKind::Android), SkipReason::NotOnThisPlatform, 1, &[])]);
+    assert!(!staged(&ph, 0, "android").exists());
+}
+
+#[test]
+fn what_the_dialog_shows_of_a_backup_is_one_short_line() {
+    let ph = phone();
+    let name = format!("好\n\u{202e}\u{2028}{}", "看".repeat(10_000));
+    let theme = Item { v: 2, name: Some(name), ..it("theme", "themes/mine/") };
+    let unknown: Vec<String> = (0..500).map(|n| format!("later-{n}")).collect();
+    let items = unknown.iter().map(|k| it(k, k)).chain([theme]).collect();
+    let mut entries: Vec<(&str, &[u8])> = unknown.iter().map(|n| (n.as_str(), &b""[..])).collect();
+    entries.push(("themes/mine/theme.xml", b""));
+    let p = previewed(&written("android", &[], items, &entries), &ph);
+    let name = format!("好{}", "看".repeat(63));
+    let newer = SkipReason::NewerItem;
+    assert_eq!(p.skip, [skip(None, newer, 500, &[]), skip(Some(ItemKind::Theme), newer, 1, &[&name])]);
+}
+
+#[test]
+fn a_known_kind_at_anothers_path_refuses_the_backup() {
+    let path = "data/pinyin/commonwords.txt";
+    let zip = written("android", &[], vec![it("customphrase", path)], &[(path, b"x")]);
+    assert_eq!(refused_untouched(&zip, &phone()), Refusal::Corrupt { item: Some(path.into()) });
+}
+
+#[test]
+fn a_symlink_in_a_data_root_is_not_followed() {
+    let ph = phone();
+    let away = ph.dir.path().join("away");
+    fs::create_dir_all(&away).unwrap();
+    let pinyin = ph.dir.path().join("ext/data/pinyin");
+    fs::remove_dir_all(&pinyin).unwrap();
+    std::os::unix::fs::symlink(&away, &pinyin).unwrap();
+    let zip = written(
+        "android",
+        &[],
+        vec![it("customphrase", "data/pinyin/customphrase")],
+        &[("data/pinyin/customphrase", b"x")],
+    );
+    assert_eq!(refused_untouched(&zip, &ph), Refusal::BadPath);
+    std::os::unix::fs::symlink(&away, files(ph.dir.path()).join(RESTORE_DIR)).unwrap();
+    // what a cleaning through it would take for a staging no one owns
+    fs::create_dir_all(away.join("photos/2026")).unwrap();
+    assert_eq!(refused_untouched(&zip, &ph), Refusal::BadPath, "the restores' own directory");
+    fs::remove_file(files(ph.dir.path()).join(RESTORE_DIR)).unwrap();
+    let theme = ph.dir.path().join("ext/theme/v4/mine");
+    fs::remove_dir_all(&theme).unwrap();
+    std::os::unix::fs::symlink(&away, &theme).unwrap();
+    let zip = written("android", &[], vec![it("theme", "themes/mine/")], &[("themes/mine/theme.xml", theme_xml())]);
+    assert_eq!(refused_untouched(&zip, &ph), Refusal::BadPath);
+    let prefs = ph.dir.path().join("shared_prefs/p.xml");
+    fs::remove_file(&prefs).unwrap();
+    std::os::unix::fs::symlink(away.join("p.xml"), &prefs).unwrap();
+    let zip = written("android", &[], vec![it("android", "android/")], &[("android/shared_prefs/p.xml", b"x")]);
+    assert_eq!(refused_untouched(&zip, &ph), Refusal::BadPath);
+}
+
+#[test]
+fn an_item_on_a_volume_not_there_refuses_the_backup() {
+    let mut ph = phone();
+    ph.roots = roots_of(ph.dir.path(), None);
+    let zip = written(
+        "android",
+        &[],
+        vec![it("customphrase", "data/pinyin/customphrase")],
+        &[("data/pinyin/customphrase", b"x")],
+    );
+    assert_eq!(refused_untouched(&zip, &ph), Refusal::Unavailable { item: "data/pinyin/customphrase".into() });
+    let zip = written(
+        "android",
+        &[],
+        vec![it("android", "android/")],
+        &[("android/shared_prefs/p.xml", b"x"), ("android/external/profile", b"x")],
+    );
+    assert_eq!(refused_untouched(&zip, &ph), Refusal::Unavailable { item: "android/".into() });
+    // nothing on it: read all the same
+    let zip = written("android", &[], vec![it("settings", "settings.json")], &[("settings.json", b"{}")]);
+    inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    // skipped where this platform restores none of it
+    let zip = written("android", &[], vec![it("android", "android/")], &[("android/external/profile", b"x")]);
+    inspect(saved(&zip).path(), &ios(ph.caps.clone()), &ph.roots, &Token::new("t2").unwrap(), &launch()).unwrap();
+}
+
+#[test]
+fn each_volume_holds_what_it_is_given_room_for() {
+    let mut ph = phone();
+    let zip = written(
+        "android",
+        &[],
+        vec![it("customphrase", "data/pinyin/customphrase")],
+        &[("data/pinyin/customphrase", b"x")],
+    );
+    // data/, data/pinyin/, staging/, the file and its byte
+    let need = 4 * BLOCK + 1;
+    ph.caps.free[1].free = ROOM_MARGIN + need - 1;
+    assert_eq!(refused_untouched(&zip, &ph), Refusal::NoRoom);
+    ph.caps.free[1].free = ROOM_MARGIN + need;
+    ph.caps.free[0].free = 0;
+    inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    // both on one partition: what one is given the other lacks
+    let both = written(
+        "android",
+        &[],
+        vec![it("settings", "settings.json"), it("customphrase", "data/pinyin/customphrase")],
+        &[("settings.json", b"{}"), ("data/pinyin/customphrase", b"x")],
+    );
+    let all = need + 2 * BLOCK + 2;
+    (ph.caps.free[0].free, ph.caps.free[1].free) = (ROOM_MARGIN + all - 1, ROOM_MARGIN + all - 1);
+    inspect(saved(&both).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    discard(&ph.roots, &token());
+    ph.caps.free[1].disk = 0;
+    assert_eq!(refused_untouched(&both, &ph), Refusal::NoRoom);
+    (ph.caps.free[0].free, ph.caps.free[1].free) = (ROOM_MARGIN + all, ROOM_MARGIN + all);
+    inspect(saved(&both).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+}
+
+#[test]
+fn empty_files_and_directories_take_room_too() {
+    let mut ph = phone();
+    ph.caps.free[1].free = ROOM_MARGIN + 100 * BLOCK;
+    let files: Vec<String> = (0..20_000).map(|n| format!("android/external/{n}")).collect();
+    let deep: Vec<String> = (0..2000).map(|n| format!("android/external/{n}{}/", "/a".repeat(12))).collect();
+    for names in [files, deep] {
+        let entries: Vec<(&str, &[u8])> = names.iter().map(|n| (n.as_str(), &b""[..])).collect();
+        let zip = written("android", &[], vec![it("android", "android/")], &entries);
+        let made = std::rc::Rc::new(std::cell::Cell::new(0u64));
+        let count = made.clone();
+        crate::disk::hook::HOOK.set(Some(Box::new(move |op, p, _| {
+            count.set(
+                count.get() + u64::from(op == crate::disk::hook::Op::Make && p.to_string_lossy().contains(STAGING)),
+            );
+            Ok(())
+        })));
+        assert_eq!(refused_untouched(&zip, &ph), Refusal::NoRoom);
+        crate::disk::hook::HOOK.set(None);
+        assert!((3..=100).contains(&made.get()), "{} made", made.get());
+    }
+}
+
+#[test]
+fn roots_wired_wrong_are_refused() {
+    let p = Path::new("/x");
+    let r = |v| root(p.to_path_buf(), v);
+    let roots = |volumes: Vec<Option<PathBuf>>, v| Roots::new(r(0), r(v), r(0), r(0), r(0), vec![], volumes);
+    assert!(roots(vec![Some(p.into())], 1).is_err(), "a volume past the list");
+    assert!(roots(vec![None, Some(p.into())], 1).is_err(), "no primary");
+    assert!(roots(vec![Some(p.into()), None], 1).is_ok(), "a volume not there now");
+    assert!(Token::new("../x").is_none() && Token::new("").is_none());
+}
+
+#[test]
+fn the_phones_own_failures_are_not_the_backups() {
+    let ph = phone();
+    let zip = full();
+    for (kind, want) in [
+        (std::io::ErrorKind::StorageFull, Refusal::NoRoom),
+        (std::io::ErrorKind::QuotaExceeded, Refusal::NoRoom),
+        (std::io::ErrorKind::PermissionDenied, Refusal::Io),
+        // the card taken out
+        (std::io::ErrorKind::NotFound, Refusal::Io),
+    ] {
+        crate::disk::hook::HOOK.set(Some(Box::new(move |op, p, _| {
+            let staging = op == crate::disk::hook::Op::Make && p.to_string_lossy().contains("data/quickphrase.d");
+            if staging { Err(kind.into()) } else { Ok(()) }
+        })));
+        // the staging gone too
+        assert_eq!(refused_untouched(&zip, &ph), want);
+        crate::disk::hook::HOOK.set(None);
+    }
+    let gone = ph.dir.path().join("picked");
+    assert_eq!(inspect(&gone, &ph.caps, &ph.roots, &token(), &launch()), Err(Refusal::Io));
+    fs::create_dir(&gone).unwrap();
+    assert_eq!(inspect(&gone, &ph.caps, &ph.roots, &token(), &launch()), Err(Refusal::Io), "opens, and does not read");
+}
+
+#[test]
+fn an_android_entry_goes_by_the_longest_prefix() {
+    let ph = phone();
+    let root = |p: &str, volume| Root { path: ph.dir.path().join(p), volume };
+    let extra =
+        vec![("external".to_owned(), root("ext", 1)), ("external/config".to_owned(), root("files/host-config", 0))];
+    let [e, d, c, t, l] = [root("e", 0), root("d", 0), root("c", 0), root("t", 0), root("l", 0)];
+    let roots = Roots::new(e, d, c, t, l, extra, ph.roots.volumes().to_vec()).unwrap();
+    let at = |entry| roots.android(entry).map(|(r, rel)| (r.volume, rel.to_owned()));
+    assert_eq!(at("android/external/config/profile"), Some((0, "profile".into())));
+    assert_eq!(at("android/external/configs/x"), Some((1, "configs/x".into())));
+    assert_eq!((at("android/engine/x"), at("android/other/x")), (Some((0, "x".into())), None));
+}

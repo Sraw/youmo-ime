@@ -332,6 +332,47 @@ class RustEditingTest {
         assertEquals("at once", done.last())
     }
 
+    // the field reports as its batch ends, the batch a throw broke too
+    @Test
+    fun a_call_that_throws_leaves_no_report_to_the_next_input_start() {
+        val field = FakeEditor("ab")
+        var answered = 0
+        lateinit var r: RustEditing
+        r = RustEditing(object : InputEditor by field {
+            override fun setComposingText(text: CharSequence, newCursorPosition: Int) = error("cause")
+            override fun endBatch() {
+                field.endBatch()
+                r.reported { error("answer") }
+                r.reported {
+                    r.onCursorUpdate(1, 1, -1, -1)
+                    answered++
+                }
+            }
+        })
+        r.selection.resetTo(2)
+        val thrown = assertThrows(IllegalStateException::class.java) { r.updateComposingText(FormattedText(arrayOf("c"), intArrayOf(0), 0)) }
+        assertEquals(listOf("cause", "answer"), listOf(thrown.message, thrown.suppressed.single().message))
+        assertEquals(1, answered)
+        r.selection.startInput(false, 7, 7)
+        assertEquals(7, r.selection.latest.start)
+    }
+
+    @Test
+    fun a_report_whose_answer_throws_keeps_none_behind_it_waiting() {
+        val done = mutableListOf<String>()
+        lateinit var r: RustEditing
+        val field = FakeEditor("ab")
+        r = RustEditing(object : InputEditor by field {
+            override fun commitText(text: String, newCursorPosition: Int): Boolean {
+                r.reported { error("first") }
+                r.reported { done += "second" }
+                return field.commitText(text, newCursorPosition)
+            }
+        })
+        assertEquals("first", assertThrows(IllegalStateException::class.java) { r.commitText("c") }.message)
+        assertEquals(listOf("second"), done)
+    }
+
     @Test
     fun a_call_from_inside_a_call_is_refused_and_ends_the_batch_it_broke() {
         val field = FakeEditor("ab")

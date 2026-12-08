@@ -9,6 +9,8 @@ import androidx.core.content.ContextCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.engine.rs.RustShortcutCommands
 import org.fcitx.fcitx5.android.host.HostCore
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
@@ -25,7 +27,7 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 
-/** On the main thread; the decisions are [KeyShortcutCommands]'s, this runs them on the service. */
+/** On the main thread; the decisions are [RustShortcutCommands]', this runs them on the service. */
 class KeyShortcutRunner(
     private val service: FcitxInputMethodService,
     private val windowManager: InputWindowManager,
@@ -39,7 +41,7 @@ class KeyShortcutRunner(
     /** No clear is put back over it. */
     private val typing: () -> Boolean,
 ) {
-    private val commands = KeyShortcutCommands(service.clearedText, KeyClock::calendar, object : KeyShortcutCommands.Port {
+    private val commands = RustShortcutCommands(service.clearedText, KeyClock::calendar, object : KeyShortcutCommands.Port {
         override val field get() = service.startedField
         override val selection get() = service.currentInputSelection
         override val editor = InputConnectionEditor { service.currentInputConnection }
@@ -60,7 +62,7 @@ class KeyShortcutRunner(
             service.commitOverEngine(text)
         }
 
-        override fun quietly(block: () -> Unit) = service.quietly(block)
+        override fun quiet(on: Boolean) = service.quiet(on)
         override fun changedPastSession() = service.changedPastSession()
 
         override fun menu(action: EditPlan.Menu) {
@@ -143,6 +145,6 @@ class KeyShortcutRunner(
     companion object {
         /** What was typed is typed again on the same alone ([HostCore.retype]). */
         fun keyboardOf(im: String): ImKeyboards.TypedWith =
-            ImKeyboards.typedWith(im, AppPrefs.getInstance().keyboard.imKeyboards(), EngineState.shuangpinScheme)
+            RustImKeyboards.typedWith(im, AppPrefs.getInstance().keyboard.imKeyboards(), EngineState.shuangpinScheme)
     }
 }

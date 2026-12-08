@@ -1,0 +1,17 @@
+[package]
+name = "youmo-zip"
+description = "Zips read front to back from a stream (a pack's import, a backup's restore, checked against its central directory) and written for a backup"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "youmo_zip"
+
+[dependencies]
+miniz_oxide = "0.8"
+
+[lints]
+workspace = true

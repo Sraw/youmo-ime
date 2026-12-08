@@ -1,0 +1,700 @@
+@1\tsideways\r\nfull/q.up\tfirst\nfull/q.up.look\ttext\nfull/q.up.label\tb\r\nx/\\\\.up.label\t \nx/\\\\.up\tnone\r\nt9/9.up.label\tyyyyyyyyyyyyyyyy\nt9/9.up\tvtext:$$\r\no/😀.up\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\no/😀.up.look\ticon\no/😀.up.label\tx\r\nUp/a.down\ttext:yyyyyyyyyyyyyyyy\r\nfn/comma.up\tvtext:$year年	flipall full/h t9/2 num/5
+@\t2\tfirst-down	apply first-down
+@1\tfirst-up\nfn/zero.down\ttext:a|b	flipall full/h fn/comma
+@1\tfirst-down\no/😀.up\tfield_start	set up 3 t9/2
+\nfn/backspace.up\tfirst\nt9/2.up\tfirst\nUp/a.down.label\tcopy\nUp/a.down\tfirst\nt9/2.up\ttext:a\nt9/2.up\tfirst\ng14/as.up\tfirst	flipall full/a fn/space
+\nx/\\\\.up\tpaste\n#copied\tluan17	set down 2 zyfull/a
+@2\tfirst-down\nfull/a.down\tunheard_of\nfull/a.down.look\ttext\nfull/a.down.label\ta\nfn/backspace.up\tclipboard\no/.up\tvtext:你好\no/.up.look\ttext\no/.up.label\t\\n\\r x\n#copied\tanother\nt9/1.up\ttext:yyyyyyyyyyyyyyyyy\nt9/1.up.look\ttext\nt9/1.up.label\ta\nfull/q.up\tnone\nfn/comma.up\tundo\nfn/comma.up.look\ttext	flipall zyfull/a zyfull/a
+\nstroke/0.down.label\tyyyyyyyyyyyyyyyy\nstroke/0.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/9.up\tfirst\nt9/9.up.look\ttext\nUp/a.down.label\ta\nUp/a.down\ttext:\\n\\r x\nUp/a.up\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	set up 3 stroke/0
+@1\tfirst-down\nt9/2.down\tvtext:2\nzyfull/a.up\ttext:\nzyfull/a.up.look\ttext\nluan17/h.up\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	set down 2 t9/1
+@1\tfirst-up\nluan17/h.down\tfirst\nluan17/h.down.look\ttext\nnothing.up\tunheard_of\nfull/h.up\temoji\nstroke/1.up\tfirst\nt9/1.down.label\tyyyyyyyyyyyyyyyy\nt9/1.down\ttext:\\n\\r x\nx/\\\\.down\tnone\nx/\\\\.down.look\ttext\nstroke/0.up.label\tA\nstroke/0.up\tvtext:\\\nfn/space.up\tvtext:b	reset full/h fn/comma
+@1\tsideways\nstroke/1.up\tvtext:a\\tb\no/.down.label\t$$\no/.down\tselect_all\nfn/comma.down\tvtext:yyyyyyyyyyyyyyyyy\nfn/comma.down.look\ticon\nfn/comma.down.label\tyyyyyyyyyyyyyyyyy\nfull/q.up\tfirst\nstroke/0.up\tvtext:a|b\nstroke/0.up.look\ttext\nstroke/0.up.label\tcopy\nzyfull/a.up\tswipe_select\nx/\\\\.down\ttext:$year年\nx/\\\\.down.look\ttext\nx/\\\\.down.label\t$$	set up 1 fn/space
+\nUp/a.up.label\t　\nUp/a.up\tvtext:2\nfull/h.up\tvtext:a\\tb\nfull/h.up.look\ttext\no/.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nUp/a.up\tfirst\nt9/2.down\tvtext:a|b\n#copied\tluan17	flip t9/9 num/5
+@1\tfirst-down\n#copied\tstroke0	apply first-down
+@1\tfirst-up\nzy9/question.down\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nzy9/question.down.look\ticon\nzy9/question.down.label\t\\q\nnothing.up\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/a.down\tvtext:2\nfull/.up\tstroke_z\n#copied\tluan17\nUp/a.up\tvoice\nx/\\\\.down.label\tyyyyyyyyyyyyyyyy\nx/\\\\.down\tselect_to_end	flip fn/zero t9/9 Up/a
+\nt9/9.up.label\t$year\nt9/9.up\tvtext:yyyyyyyyyyyyyyyyy\n#copied\tanother\nstroke/1.up\tfirst	set down 5 full/a
+@2\tfirst-down\nfull/q.up\tstroke_s\nstroke/1.up\tvtext:a|b	reset o/
+@1\nnum/5.down\tunheard_of\nx/\\\\.up\tcopy	copied stroke0
+@2\tfirst-down\nfull/a.down\tfirst\nx/\\\\.down\ttext:2\nfn/space.up\tchoose_input_method\nfn/space.up.look\ttext\nfn/space.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\n#copied\tanother\n#copied\tluan17\nfn/zero.down.label\t\\n\\r x\nfn/zero.down\tfirst\nfn/backspace.up\tunheard_of\nfn/backspace.up.look\ticon\nfn/backspace.up.label\tA	all down 1 fn/zero
+\nnothing.up\tnone	flip stroke/1 full/q
+@1\tsideways\n#copied\tanother	apply first-down
+@1\tsideways\nfull/h.down\tnone\nfull/h.down.look\ttext\nt9/2.up\ttext:yyyyyyyyyyyyyyyyy\nt9/2.up.look\ttext\no/😀.up\tchoose_input_method\nUp/a.up\trestore	reset Up/a t9/1 Up/a
+@2\tfirst-down\no/.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/9.down\tcopy\n#copied\tstroke\n#copied\tluan17\nfn/zero.up\tfirst\nfn/zero.up.look\ticon\nfn/zero.up.label\tyyyyyyyyyyyyyyyy\nnothing.up\ttext:a\nnothing.up.look\ttext\nnothing.up\tquick_input\nfull/a.up\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/a.up.look\ttext	apply first-down
+@1\tsideways\r\nzy9/question.up\ttext:$$\r\nfull/a.up\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\r\n#copied\tanother\r\n#copied\tstroke0\r\nt9/9.up\tfirst\r\nfull/q.down\tnone	flip fn/comma
+@1\tfirst-down\nfn/zero.down.label\tyyyyyyyyyyyyyyyy\nfn/zero.down\tfirst\nfn/backspace.down\tredo\nfn/backspace.down.look\ttext\nfull/h.up\tvtext:A\ng14/as.up\tselect_to_start\nfull/a.up\tselect_to _start\nfull/a.up.look\ttext	copied stroke0
+@1\tfirst-down\nUp/a.down\tclipboard\nUp/a.down.look\ticon\nUp/a.down.label\tyyyyyyyyyyyyyyyy\nfn/zero.up\trestore\nstroke/1.down\tnone\no/.down\tnone\no/.down.look\ttext\no/.down.label\t　\no/😀.up\tnone\nzyfull/a.down\tundo\n#copied\tanother\nnum/5.down\tfirst	flipall stroke/0 zy9/question t9/2
+@2\tfirst-down	flipall o/
+@2\tfirst-down\nstroke/1.up\tredo\nzy9/question.up\ttext:\\\nfull/a.up\ttext:\\n\\r x\nfull/.up\tfirst\nnothing.up\tvtext:a\nnothing.up.look\ttext\n#copied\tluan17	flipall stroke/1 zy9/question fn/comma
+\n#copied\tluan17\nfullx/.up\tfirst\nfull/.up.look\ttext\nnum/5.down\tcut\nfn/space.down\tnone\nt9/2.up\tvtext:a	flipall num/5
+@1\tfirst-down	reset nothing luan17/h
+\nt9/2.down\ttext:b\nfn/zero.up\tfirst	copied luan17
+@1\tsideways\nnum/5.down\tvtext:yyyyyyyyyyyyyyyy\n#copied\tstroke\n#copied\tluan17\nnothing.up\ttext:b\nnothing.up.look\ttext\nnothing.up.label\ta\\tb\no/😀.down.label\ta\no/😀.down\ttext:$$	set down 0 full/h
+@1\tfirst-up\nfn/comma.up\tunheard_　of\no/😀.up.label\t\\\no/😀.up\tredo\nzyfull/a.up\tfirst	flipall fn/space zy9/question fn/space
+@1\tfirst-down\nfull/.up\tfirst	apply first-down
+@1\tsideways\nfull/q.up\ttext:$$\n#copied\tstroke0\nluan17/h.up\tvtext:x\nfull/.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\n#copied\tanother\nzy9/question.up\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	flip t9/2 num/5
+@1\tfirst-up	all down 1 full/q zy9/question fn/backspace
+@2\tfirst-down\nx/\\\\.down\ttext:	reset num/5 fn/comma o/
+\nstroke/0.up\tnone\nstroke/0.up.look\ttext\nUp/a.down\tvtext:　\nfn/backspace.up\tvtext:a\\tb\nt9/2.down.label\t你好\nt9/2.down\tstroke_p\nfn/comma.up\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfn/comma.up.look\ttext\no/😀.up\tswitch_input_method\no/😀.up.look\ttext\no/😀.up.label\t\n#copied\t\nfn/backspace.up\tquick_input	flipall full/a full/a t9/2
+@2\tfirst-down\no/.up\tvtext:yyyyyyyyyyyyyyyy\nnothing.up\tnone\nnothing.up.look\ttext\nnothing.up.label\tyyyyyyyyyyyyyyyyy\nfull/q.down\tquick_input\nzyfull/a.down\tnone\nfn/backspace.up\tvoice	flipall stroke/0 x/\\\\
+@1\tfirst-up\nnothing.up.label\ta\nnothing.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\no/.up\tfirst\nfull/h.down\tstroke_p\nfn/comma.up\tfirst\nfull/a.up\tvtext:$$\nfull/a.up.look\ttext\nt9/9.up\tcopy\nt9/9.up.look\ticon\nt9/9.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfn/zero.up\tstroke_z\ng14/as.up\temoji\ng14/as.up.look\ticon\ng14/as.up.label\t\\	set up 3 luan17/h
+@2\tfirst-down\nUp/a.down\tnone	apply first-down
+@1\tfirst-down\nfn/backspace.down\tnone\nfn/backspace.down.look\ttext\nstroke/0.down.label\t$year年\nstroke/0.down\tstroke_p\nfull/q.down\tquickinput\nfull/a.up\tnone\nfull/a.up.look\ttext	all down 3 full/q
+@1\tsideways\no/😀.up\tnone\no/😀.up.look\ttext\nfull/q.down\tswipe_select\no/.down\tquick_input\nstroke/0.down\tvtext: 	apply first-down
+@1\tfirst-up\r\no/.up\tfirst\no/.up.look\ticon\no/.up.label\tyyyyyyyyyyyyyyyy\r\nx/\\\\.down\tvoice\r\nt9/9.down.label\ta\\tb\nt9/9.down\ttext:\r\n#copied\tluan17\r\nzy9/question.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nzy9/question.down\tfirst\r\nnothing.down\tundo\r\nfn/backspace.down\tvtext:b\r\nt9/9.down.label\tyyyyyyyyyyyyyyyy\nt9/9.down\tvtext:yyyyyyyyyyyyyyyyy	all down 5 o/ t9/1 zy9/question
+@1\tfirst-up\nfull/q.up\tchoose_input_method\nnothing.down.label\tyyyyyyyyyyyyyyyy\nnothing.down\tvtext:x	flip full/q Up/a
+@1\tsideways\nt9/2.up\tvtext:a\nfull/.down.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/.down\tfirst\nfull/q.up\tunheard_of\nfull/q.up.look\ttext	set down 2 t9/9
+@1\tfirst-down\no/.up\ttext:a	all down 3 fn/backspace
+@1\tfirst-down\nfn/space.up\tfirst\nfull/h.down.label\t\nfull/h.down\tvoice\nfull/q.up\ttext:copy\nfull/q.up.look\ticon\nfull/q.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfn/space.up\tnone\n#copied\tstroke\nfn/space.up\tstroke_h\nstroke/0.up\tswitch_input_method\nstroke/0.up.look\ttext\nstroke/0.up.label\t\nnothing.up\trestore\nnothing.up.look\ttext\nnothing.up.label\ta|b	flip full/h
+@1\tsideways\nstroke/0.up\tfirst\nstroke/0.up.look\ttext\nstroke/0.up.label\t\\q\n#copied\tluan17\n#copied\tstroke0\nfn/space.down\tnone\nnothing.down.label\ta\\tb\nnothing.down\tselect_to_start\nfn/zero.up\tfirst\nnothing.up.label\t2\nnothing.up\tunheard_of	flipall t9/2 zyfull/a fn/zero
+@2\tfirst-down\nt9/2.up\tunheard_of\nt9/2.up.look\ticon\nt9/2.up.label\ta|b\nnum/5.up\ttext:yyyyyyyyyyyyyyyyy\nt9/2.down\tfirst\no/.down\tfirst\nnothing.up\tcopy\nfull/h.up\tnone\nfull/h.up.look\ttext\nfull/h.up.label\t你好\nt9/2.up.label\t你好\nt9/2.up\tfirst	flipall g14/as
+@1\tfirst-down	all up 0 fn/backspace t9/2
+@1\tsideways\nfn/backspace.up\tfield_end\n#copied\tstroke\nfull/a.up\tselect_to_start\nfull/a.up.look\ttext\nfull/a.up/.label\t2\nfull/q.up\ttext:\\q\n#copied\tluan17\nfull/a.down\tunheard_of\n#copied\tanother	flipall x/\\\\ full/
+@1\tfirst-down\ng14/as.down\tfirst\r\nt9/9.down\tquick_input\nt9/9.down.look\ticon\nt9/9.down.label\tx\n#copied\tanother\nfull/q.up\tredo\nt9/2.up.label\tyyyyyyyyyyyyyyyyy\nt9/2.up\tnone\nfull/.up\tvtext:$$	reset fn/backspace
+@1\tfirst-up\nt9/9.down.label\t$year年\nt9/9.down\tquick_input\ng14/as.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\n#copied\tstroke\nfull/.up\tfirst\nstroke/0.up\tstroke_h\nUp/a.up\tnone\nnothing.down\trestore\nx/\\\\.down\tfirst	flip stroke/0 x/\\\\ Up/a
+@1\tfirst-down\nt9/9.down\tnone\nt9/9.down.look\ttext\nluan17/h.up\tfirst\nfull/h.down.label\tcopy\nfull/h.down\tunheard_of\nfn/zero.up.label\tyyyyyyyyyyyyyyyy\nfn/zero.up\tunheard_of	apply first-down
+\nfn/comma.up\tnone\nfn/comma.up.look\ttext\nnum/5.up\tfirst\nfn/zero.up\tunheard_of\nluan17/h.up\tvtext:$year年\nluan17/h.up.look\ttext\nfn/zero.up\tnone\nfn/zero.up.look\ttext\n#copied\tstroke0\nfn/zero.up\tfirst\nt9/9.down\tfirst	flipall fn/backspace stroke/0
+@1\tfirst-down\nfull/h.up\tnone\nfull/q.down\tvtext:\\n\\r x\nzyfull/a.up\tnone\nfn/backspace.up\tnone\nfn/zero.down\ttext:2\nfn/zero.down.look\ticon\nfn/zero.down.label\t \nUp/a.up.label\tA\nUp/a.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfn/backspace.up\tquick_input\nfn/backspace.up.look\ttext\nfn/backspace.up.label\tyyyyyyyyyyyyyyyyy\nt9/2.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:	flipall t9/1
+@1\tfirst-down\nfull/q.up\tvtext:b	flipall fn/backspace stroke/1
+@1\tfirst-down\no/😀.down\tnone\nnum/5.down\tundo\nnum/5.down.look\ttext\nnum/5.down.label\t	apply first-down
+@2\tfirst-down\nt9/2.down\tfirst\nt9/2.up\tselect_to_end\nfn/zero.down\tedit_menu\ng14/as.up\tfirst\no/😀.up\tvtext:$$\nluan17/h.up\tfirst\nUp/a.down\tcopy\nUp/a.down.look\ttext	reset g14/as t9/2
+@1\nfull/　.down\tnone\n#copied\tanother\n#copied\t\n#copied\t	reset full/ t9/1
+\nt9/2.up\tfirst\nfull/.down\tnone\nfull/.down.look\ttext\nfull/.down.label\t\\q\nstroke/1.down\tnone\nfull/q.up\tunheard_of\nfull/q.up.look\ttext\nfull/q.up.label\ta\nt9/2.up\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/2.up.look\ttext	reset zy9/question
+@1\nzy9/question.up\tnone\nstroke/1.down\ttext:　\nstroke/1.down.look\ttext\nstroke/1.down.label\t\\\n#copied\t\nzyfull/a.up.label\t\nzyfull/a.up\tnone\nfull/.up\tfirst\nfull/.up.look\ttext\nfull/.up.label\t你好	flipall t9/1 full/q fn/zero
+@2\tfirst-down\nfull/a.up\tunheard_of\n#copied\t\nfull/a.down\tstroke_n\nfull/q.down\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/.down\tstroke_n\nfull/.down.look\ticonfull/.down.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	all both 6 t9/9
+@1\tsideways\nt9/2.up\thide_keyboard\nfn/zero.up\ttext:b\nfn/zero.up.look\ttext\nfn/zero.up.label\ta\\tb\nfull/q.down\r\tunheard_of\nfull/q.down\tswipe_select\nfull/q.down.look\ttext	all both 4 o/😀
+@1\tfirst-down	flipall stroke/0 num/5
+\nx/\\\\.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nx/\\\\.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfn/backspace.up\tclear\nfn/backspace.up.look\ttext\nt9/2.down\tnone	set down 6 stroke/0
+\no/.up.label\ta\\tb\no/.up\tfirst\nfull/.down\tunheard_of\nx/\\\\.up\tnone	apply first-down
+@1\t\nfirst-down\r\nfn/zero.down\ttrad_simp\r\nfull/h.up\tvtext: 	reset stroke/1 o/ t9/1
+@2\tfirst-down\nfull/.down.label\t\\n\\r x\nfull/.down\tfirst\nt9/1.up\tnone\n#copied\tstroke0	flipall stroke/1 fn/comma fn/space
+@1\nfull/h.down\tselect_to_start\nfull/.up\tfirst\nt9/1.down\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	flipall zy9/question t9/2 luan17/h
+@1\tsideways\ng14/as.up\tvtext:A\nx/\\\\.up\tfirst\nfn/space.up\tquick_input\nfn/space.up.look\ttext\ng14/as.up\tnone	apply first-down
+@1\tfirst-up\n#copied\tstroke0\nt9/1.up\ttext:a\\tb\nt9/1.up.look\ticon\nt9/1.up.label\tx\nzyfull/a.down\tfirst	all both 3 full/a fn/comma fn/zero
+@2\tfirst-down\nfull/a.down\tchoose_input_method\nfn/space.up\ttext:\nnothing.down\tvtext: \nnothing.down.look\ttext\nnothing.down.label\t\\n\\r x\nt9/9.down\tnone\nt9/9.down.look\ticon\nt9/9.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	flip t9/2 fn/zero
+@1\tfirst-down\nt9/2.down\tfirst\nt9/2.down.look\ttext\nt9/2.up.label\tcopy\nt9/2.up\tchoose_keyboard\nzyfull/a.down\tnone	apply first-down
+\nfull/q.up\ttext:\nfull/q.up.look\ttext\nt9/2.up\tvoice\n#copied\tstroke0\nfull/a.up\tfirst\n#copied\tanother\nfn/space.up\tquick_input\nfn/space.up.look\ttext\nfn/backspace.up\tstroke_h\ng14/as.up\tnone	copied 
+@1\nstroke/0.down\tnone\nt9/1.up\tselect_to_st/art	copied stroke
+@1\nfull/h.up\tnone\n#copied\t\nnum/5.up\tnone\nnum/5.up.look\ttext\nnum/5.up.label\t\\\nzy9/question.down\tchoose_input_method\n#copied\tanother\nluan17/h.down\ttext:a\nluan17/h.down.look\ttext	all down 2 full/a t9/1 t9/2
+@2\tfirst-down\nfn/comma.up\tcut\nfn/comma.up.look\ttext\nfn/comma.up.label\tA\nfn/backspace.up\tfirst\nt9/2.down\tfield_end\nstroke/1.up\tnone\nstroke/1.up.look\ttext\nstroke/1.up.label\t\nt9/1.up\tnone\nt9/2.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/2.down\tunheard_of	flip t9/2 o/😀
+@1\nt9/9.up\tfirst\nt9/9.up.look\ttext\n#copied\tluan17\nfn/space.up\tselect_all\nstroke/0.up\tvtext:\\\nstroke/0.up.look\ttext\nstroke/0.up.label\t你好	all both 4 t9/2 t9/1 t9/2
+@1\nt9/1.up\tfirst\nt9/1.u.look\ttext\nfull/.up\tselect_to_start\n#copied\t	flipall g14/as o/😀 full/a
+\nx/\\\\.down\tnone\nfull/q.up\tvtext:你好\nfull/h.up\ttext:\\n\\r x\nzyfull/a.down.label\tA\nzyfull/a.down\tfirst\ng14/as.down\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfn/space.up\tnone\nt9/2.down\tfirst\nt9/2.down.look\ticon\nt9/2.down.label\t　\no/.up.label\t$$\no/.up\tfield_end	flipall full/h stroke/0
+	all down 6 full/h zy9/question
+@1\nt9/2.down\tfirst\nt9/2.down.look\ttext\nnothing.up\tfirst\nnothing.up.look\ttext\nnothing.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxx😀\nfn/comma.up\tvtext:2\nfn/comma.up.look\ticon\nfn/comma.up.label\ta\nt9/2.down\tunheard_of	flip full/a
+@1\tfirst-down\nfull/a.up\tfirst\nfull/.up\tnone\nfull/.up.look\ticon\nfull/.up.label\t 	apply first-down
+@2\tfirst-down\nfn/zero.up\ttext:a\\tb\nfn/zero.up.look\ttext	reset stroke/0 fn/backspace
+@1\tfirst-down\nfull/.down\tvtext:A\nfn/backspace.up\tnone\n#copied\tstroke0\n#copied\tluan17	flip stroke/1 luan17/h luan17/h
+@1\nt9/2.up.label\ta\nt9/2.up\trestore\nUp/a.up\thide_keyboard\nUp/a.up.look\ttext\nUp/a.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/.up.label\tyyyyyyyyyyyyyyyyy\nfull/.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/q.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/q.up\tvtext:yyyyyyyyyyyyyyyy\nfull/h.down\thide_keyboard\nt9/9.up\tnone\nt9/9.up.look\ttext\nt9/9.up.label\tyyyyyyyyyyyyyyyy	set up 2 x/\\\\
+@1\nfull/q.up\tnone\nfull/q.up.look\ttext\n#copied\tluan17\no/😀.up\tunheard_of\no/😀.up.look\ttext\no/😀.up.label\tyyyyyyyyyyyyyyyyy\nt9/2.down\tstroke_s\nluan17/h.down\ttext:yyyyyyyyyyyyyyyy	reset fn/comma
+@1	flipall stroke/0 fn/zero
+@1\tfirst-down\nt9/9.up\tselect_all\nnothing.up\tvtext:yyyyyyyyyyyyyyyy\nfn/zero.down\tvtext:你好\nfn/zero.down.look\ticon\nfn/zero.down.label\t$year年\nt9/2.up\tvtext:x	flip fn/zero fn/space
+@1\tfirst-down\r\nluan17/h.up\tcut\r\nluan17/h.up\tfield_end\r\n#copied\tstroke\r\n#copied\tstroke0\r\n#copied\tluan17	copied stroke
+@1\tsideways\nfull/.up\tfirst\nfull/.up.look\ttext\nfull/.up.label\t$$\nfull/a.down\tselect_to_end\nt9/9.up\tfirst\nfull/h.up\tselect_to_end\nnothing.up.label\tcopy\nnothing.up\tstroke_n\nstroke/1.up\ttext:\\n\\r x\nfn/backspace.down\tfirst\nfn/backspace.down.look\ttext	flip t9/9 o/😀
+@1\tfirst-down\nfull/q.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/2.down.label\ta|b\nt9/2.down\tvtext:a\nfull/.down\tnone\nfull/.down.look\ttext\nfull/.down.label\t\\q\nfn/backspace.down\ttext:\nx/\\\\.up\tvtext:$$\nt9/2.down\tnone\nt9/1.down\tfield_end\nt9/1.down.look\ttext	copied another
+@1\n#copied\tstroke\nt9/2.down\ttext:b	flip zy9/question
+@1\tfirst-down\nfull/.down\ttrad_simp\nfull/.down.look\ttext\nUp/a.up\tclipboard\nUp/a.up.look\ttext\nzy9/question.down\tcut\nzy9/question.down.look\ttext\nnum/5.up.label\tx\nnum/5.up\trestore	all both 5 luan17/h full/a t9/1
+@1\tfirst-up\nfull/a.up\tnone\n#copied\tstrok\re0\nt9/9.up\tselect_to_start	flipall full/a full/a num/5
+@1\tfirst-down\nt9/2.up\tnone\nzyfull/a.up.label\ta\\tb\nzyfull/a.up\tvtext:yyyyyyyyyyyyyyyy\nzy9/question.down\tunheard_of\n#copied\tstroke0\no/😀.up.label\ta\no/😀.up\tcopy\nfull/q.down\tcut\nnum/5.up\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\n#copied\tstroke0	apply first-down
+@1\tsideways\nzy9/question.down\ttext:$$\nt9/9.up\tfirst\nUp/a.up\tfirst\nUp/a.up.look\ttext\nUp/a.up.label\tx	copied stroke
+@1\tfirst-down\nUp/a.down\tfirst\n#copied\tstroke	apply first-down
+\nfn/space.up\tnone\nt9/2.up\thide_keyboard\nfull/a.up\ttext::$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\n#copied\tanother	flipall t9/9
+\nt9/2.up\tredo\nzy9/question.up\tvoice\nt9/9.up.label\t$$\nt9/9.up\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/9.up\tnone\nt9/9.up.look\ttext\nstroke/1.down\tcut\nstroke/1.down.look\ttext\nstroke/1.down.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nstroke/0.up\tnone	set up 0 g14/as
+@1\tfirst-down\nfull/a.up\tquick_input\nfull/a.up.look\ttext\nfull/a.up.label\ta\nt9/9.down\tnone\nfull/.down\tfirst\nfn/space.up\ttext:copy\nzy9/question.down\tvtext:a\\tb\nfn/zero.up\tvtext:yyyyyyyyyyyyyyyy\nfn/zero.up.look\ttext\nfull/a.up\tvtext:a\no/.up\tvtext:yyyyyyyyyyyyyyyyy\no/.up.look\ttext	reset stroke/1
+@1\nfn/space.down\tchoose_input_method\n#copied\tstroke0	set up 6 o/
+@1\tfirst-up\nfn/zero.up\ttext:　	reset Up/a full/a zyfull/a
+@1\tfirst-down\n#copied\tluan17	set up 4 t9/9
+@1\nnum/5.up\tunheardof\nnum/5.up.look\ttext\nnum/5.up.label\ta\\tb	flipall full/a
+\nt9/2.up\ttext:yyyyyyyyyyyyyyyyy\nt\n9/2.up.look\ttext\nfull/h.up.label\t\nfull/h.up\tstroke_z	flipall full/a full/a g14/as
+@1\tfirst-down\n#copied\t\nfull/.down\tpaste\nfull/.down.look\ttext\nfull/.down.label\t \n#copied\tanother	flipall t9/2
+	all both 2 zyfull/a
+@1\tsideways	reset x/\\\\ full/q full/q
+@1\tsideways\nstroke/1.down\tnone	set up 5 t9/2
+@2\tfirst-down\no/.up.label\t\no/.up\tnone\nfull/.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nnum/5.up\ttext:a\\tb	flip full/h o/ x/\\\\
+@1\tfirst-up\nfull/q.down\tstroke_n\nfn/comma.down\tfirst\nfn/comma.down.look\ttext\nstroke/1.down\thide_keyboard\nx/\\\\.up\tfirst\nx/\\\\.up.look\ttext\nx/\\\\.up.label\t\\q\nfn/comma.up\ttext:\\q\nfn/comma.up.look\ttext\nstroke/0.up\tvtext:yyyyyyyyyyyyyyyy	flip full/
+@2\tfirst-down\nt9/9.up\tfirst	copied stroke0
+@1\tfirst-up\r\nfull/q.down\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/q.down.look\ttext\r\nfn/comma.down\tfield_start\r\n#copied\t\r\nfull/q.up\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\r\nzy9/question.up\tnone\r\n#copied\tstroke\r\nzy9/question.up\tvtext:\\q	flipall Up/a fn/zero
+@1\tfirst-up\nUp/a.up\tvtext:\\\nfull/q.up\tnone\no/😀.up\tvtext:a\nnothing.up\tclear\no/😀.up\tfirst\nluan17/h.up\tnone\nluan17/h.up.look\ticon\nluan17/h.up.label\ta|b	reset t9/1
+@1\tfirst-up\nt9/9.up\tfirst\no/😀.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\no/😀.up\tselect_to_start\nfull/q.up\tfirst\nfull/q.up.look\ttext\nluan17/h.up\ttext:a\nluan17/h.up.look\ttext\nluan17/h.up.label\t　\n#copied\tstroke\nfn/space.up\tselect_to_start\nfn/space.up.look\ttext\nfn/space.up.label\t\\q\nstroke/0.up.label\tA\nstroke/0.up\tvtext:yyyyyyyyyyyyyyyy\nfn/zero.up\tfirst	reset full/q zy9/question
+@1\tfirst-up\nnum/5.up\tvtext:\\q\nnum/5.up.look\ttext\nnum/5.up.label\t你好\n#copied\tluan17\no/.up\tvtext:$year年\nstroke/0.up\tstroke_h\nstroke/0.up.look\ticon\nstroke/0.up.label\tyyyyyyyyyyyyyyyyy\nfn/space.up\tselect_to_start\nfull/h.up.label\tyyyyyyyyyyyyyyyy\nfull/h.up\tfirst\nstroke/1.up\temoji\nt9/1.up\thide_keyboard	flipall t9/2 nothing
+@1\tfirst-down\nfull/q.up\tnone\nzy9/question.up\tselect_to_end\nzy9/question.up.look\ttext\nzy9/question.up.label\t\\n\\r x\nt9/2.down\tfirst\nluan17/h.up\tnone\nfn/omma.up\ttext:$$\nfn/comma.up.look\ticon\nfn/comma.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nt9/1.up\tredo\nfull/q.down\tnone	all both 1 fn/comma nothing full/q
+	all down 3 x/\\\\ full/a
+\no/.up\tvtext:a\\tb\no/.up.look\ticon\no/.up.label\tA\nt9/2.up\tfirst\nfn/space.up\tfirst\nfn/space.up.look\ticon\nfn/space.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nUp/a.up\tnone\nUp/a.up.look\ttext\nUp/a.up.label\t2\nluan17/h.up\trestore\nstroke/1.up.label\t2\nstroke/1.up\tchoose_input_method\nfull/a.up\tcopy	all down 0 luan17/h
+@1\tfirst-down\nfn/comma.down\tswipe_select\no/😀.down\tfirst\nt9/1.up\temoji	copied stroke0
+\nfn/zero.up\tfield_end\nt9/2.down\tstroke_z\nt9/2.down.look\ttext	flipall full/q
+\nfull/a.up\tfield_end\nt9/9.up\tfirst\nfn/backspace.down\tswitch_input_method\nfn/back\rspace.down.look\ttext\nfull/.down\tfirst\nfull/.down.look\ttext\nfn/space.down\ttext:a\\tb\nfn/space.down.look\ttext\no/😀.down\tfirst\no/😀.down.look\ttext\nfn/zero.down\tvtext:2\nfn/zero.down.look\ttext\n#copied\tluan17	flipall stroke/1
+@1\tfirst-down\nx/\\\\.down\tnone\nfull/a.up\tvtext:a\nfull/a.up.look\ttext\nt9/2.up\tredo\nt9/2.up\tunheard_of\nt9/2.up.look\ttext	set up 5 full/
+@1\tfirst-down\nfull/q.up\tnone\n#copied\tluan17\nnum/5.down\tfirst\n#copie@d\t	flipall t9/1
+@1\tfirst-up\nzy9/question.up\tfield_end\nnum/5.up\tvtext:a\\tb\nnum/5.up.look\ttext\nnum/5.up.label\ta\nluan17/h.up\tvtext:A\nluan17/h.up.look\ttext\nluan17/h.up.label\tyyyyyyyyyyyyyyyy\no/.down\tfirst\nstroke/1.up\tfirst\nfull/a.up\ttext:a\\tb\nfull/a.up.look\ttext\nstroke/1.up\tstroke_h\nzyfull/a.up\tvtext:2	flipall full/q full/q t9/1
+@1\r\nfn/comma.down\tstroke_s\r\n#copied\tstroke0\r\ng14/as.up\ttext:你好\r\nfull/a.up\tnone\r\nstroke/0.up.label\tyyyyyyyyyyyyyyyyy\nstroke/0.up\tfirst	flipall g14/as full/q
+@1\tsideways\nfull/a.down\tcopy\nUp/a.down\tnone\nUp/a.down\ttext:\nUp/a.down.look\ttext\nUp/a.down.label\ta\nfull/a.down\tvtext:　	set up 3 fn/zero
+@1\tfirst-up\nt9/2.up\ttext:copy\nfn/zero.down\tnone\nfull/q.up\tfirst\nt9/2.up\tvtext:A\nt9/2.up.look\ttext	set up 0 full/h
+@1\tfir|st-up\no/.up\tselect_to_start\no/.up.look\ttext\nt9/2.up\trestore\nfn/zero.up\tvtext:b\no/😀.up\tnone\nfn/backspace.up.label\tyyyyyyyyyyyyyyyy\nfn/backspace.up\tnone\nfn/space.down\tnone\nfn/space.down.look\ttext	flipall fn/space
+@1\tfirst-up\no/.up\tfirst\no/.up.look\ttext\no/.up.label\tA\ng14/as.down\tnone\n#copied\tstroke0\nfull/q.up\tfirst	flipall Up/a
+@1	copied stroke
+@1\nfull/q.up\tvtext: \nt9/2.up\tstroke_z\nluan17/h.up\tnone\nluan17/h.up.look\ttext\nluan17/h.up.label\t\nfull/.up\tfirst	flipall t9/9
+@1\no/.up\tfield_end\nfn/backspace.down\tfirst\nt9/9.up\tstroke_z\nfull/a.down\tfirst\nfll/a.down.look\ttext	flip Up/a
+@1\tfirst-down\ng14/as.xup\tnone	all both 4 full/h x/\\\\
+@1\no/.up\tfirst\nnum/5.up\tnone\no/.up\tfield_start\nstroke/1.up\ttext:2\n#copied\t\nnothing.up\tnone\nnothing.up.look\ttext\nfull/a.down\ttext:　	all up 3 o/ zy9/question t9/2
+@2\tfirst-down\r\nfull/q.down\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\r\nfull/.down\tstroke_p\r\nfull/q.up\tnone\r\nfull/h.down\tunheard_of\nfull/h.down.look\ttext\nfull/h.down.label\ta\r\nzyfull/a.up.label\tyyyyyyyyyyyyyyyy\nzyfull/a.up\tvtext:\\q\r\nUp/a.up\tvtext:b\r\n#copied\tstroke	reset zyfull/a o/ t9/9
+\nt9/1.down\tvtext:\nt9/1.up\tfirst\n#copied\t\tstroke0	flipall o/
+@1\tfirst-down\nfull/h.up.label\t\\n\\r x\nfull/h.up\tstroke_z\nfn/zero.up\temoji\nfull/h.up\tunheard_of	apply first-down
+@1\nnothing.down\tnone\nt9/2.down\tfield_start\nful/a.down.label\t$$\nfull/a.down\tvtext:a\nnum/5.up\tquick_input	flipall luan17/h luan17/h zyfull/a
+@1\tfirst-down\nx/\\\\.up\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/2.down\tvoice\nstroke/1.down\tpaste\nstroke/1.down.look\ttext\nstroke/1.down.label\t\no/.down\tunheard_of\no/.down.look\ttext\no/.down.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/1.up\tquick_input\nx/\\\\.up\tfirst\nnothing.up\tnone\nnothing.up.look\ticon\nnothing.up.label\t$year年	flipall full/a full/a fn/comma
+@1\tsideways\nfn/zero.up\tvtext: \nt9/2.down\tfirst\nt9/1.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nt9/1.up\tvtext:你好\nnum/5.down\tnone\nfull/.down\tvtext:x\no/.down\tfirst	apply first-down
+@1\tsideways\nluan17/h.down\tnone\nstroke/0.up\ttext:a|b\nfull/a.up\tclear\nfull/h.up\tvtext:copy\nfn/comma.down.label\ta\nfn/comma.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nzyfull/a.up\tvtext:$$	flipall Up/a t9/2 full/a
+@1\tfirst-down\nfn/space.down\tfield_start\nfull/h.up\tfirst\nfull/h.up\tnone\nfn/space.up\tvtext:$$\nfn/space.up.look\ttext\nfn/backspace.up\tvtext:\\	all both 5 fn/zero zyfull/a t9/9
+@2\tfirst-down\nUp/a.up\tfirst\nUp/a.up.look\ttext\nfull/a.up\tchoose_input_method\nUp/a.up.label\tA\nUp/a.up\tvtext:你好\nnum/5.up\tchoose_keyboard\no/😀.down\tnone	reset o/ zy9/question t9/2
+@1\nfull/a.up\tnone\n#copied\t\nfn/space.up\tnone\nfull/a.up\tfirst\nfull/a.up.look\ttext\nfull/a.up\trestore	copied another
+@1\tfirst-down\r\nx/\\\\.up\tfirst\nx/\\\\.up.look\ttext\nx/\\\\.up.label\t\\q\r\nfn/backspace.up\tvtext:yyyyyyyyyyyyyyyyy\r\ng14/as.up\tfirst	flip t9/2 g14/as
+@1\r\nzy9/question.up\tfirst	apply first-down
+@1\tfirst-down\nfn/space.down\trestore\nfn/space.down.look\ttext\nfn/space.down.label\ta\\tb\nx#copied\t	flipall fn/space stroke/1
+@1\tfirst-up\r\nfull/q.down\tvtext:a\r\nstroke/0.up\tstroke_h\r\nx/\\\\.up\tfirst\r\nUp/a.down\tvtext:\r\n#copied\tluan17\r\nfn/backspace.up\tfirst\r\nfull/q.down.label\t\\\nfull/q.down\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	flipall t9/1
+@2\tfirst-down\nnum/5.up\tpaste\nnum/5.up.look\ttext\nnum/5.up.label\ta|b\nluan17/h.down.label\ta\\tb\nluan17/h.down\tnone\ng14/as.up\tvtext:\\q\ng14/as.up.look\ttext\ng14/as.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/2.up\ttext:　\nfull/a.up\tchoose_input_method\nfn/comma.down\tnone	flipall full/a t9/9
+@1\tfirst-down\nnothing.up\tnone\nnothing.up.look\ttext\nUp/a.down\ttext:\nx/\\\\.down\tstroke_p\nx/\\\\.down.look\ttext\ng14/as.down\tvtext:\\n\\r x\n#copied\tanother\n#copied\tstroke\n#copied\tstroke\nluan17/h.up\ttext:	reset t9/9 stroke/1
+@1\tsideways\r\nfull/q.down\tnone\r\no/😀.up\ttext:a|b\r\nfn/space.down\tselect_to_end\r\nfull/q.up\tnone\r\no/.up\tnone	reset o/😀
+@2\tfirst-down\nstroke/1.down\tfirst\nstroke/1.down.look\ttext\nfull/q.down\tfirst\nt9/2.up\tvtext:b\nfn/backspae.up.label\t$$\nfn/backspace.up\tvtext:$$	all both 1 g14/as
+@1\tsideways	flipall full/ full/h luan17/h
+@1\tfirst-down\n#copied\t\nUp/a.down\tnone\nnothing.up\tvtext: \nt9/2.down\tvext:\\q\n#copied\t\ng14/as.up.label\t$$\ng14/as.up\tchoose_input_method\no/.up.label\t\no/.up\tpaste	set up 6 stroke/0
+@1\tfirst-down	flipall t9/2
+@1\ng14/as.up.label\tyyyyyyyyyyyyyyyy\ng14/as.up\ttext:\\n\\r x\nluan17/h.up\ttext:yyyyyyyyyyyyyyyy\nt9/1.up\ttext:copy\nt9/1.up.look\ttext\nt9/1.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\n#copied\t\n#copied\tstroke	all down 6 t9/1 t9/1
+@2\tfirst-down\n#copied\tluan17\nt9/2.up\tfirst\nt9/2.up.look\ttext\nt9/9.down\tvtext:\\	flip nothing
+@1\tfirst-down\nt9/1.up\tnone\nt9/1.up.look\ttext\nt9/1.up.label\tcopy\nfull/q.up.label\t\\q\nfull/q.up\tnone	reset t9/9
+@2\tfirst-down\nfull/q.up\tstroke_n\nnothing.down\tfirst\nt9/2.down\tnone\nt9/2.down.look\ttext\nt9/2.down.label\tA\nluan17/h.down.label\t你好\nluan17/h.down\tvtext:2\nfull/.up\tfirst	all both 2 full/ fn/space o/
+@2\tfirst-down\nx/\\\\.up\tclipboard\nzy9/question.down\tfirst\n#copied\tstroke\nfn/space.down\ttext:\\\n#copied\tstroke0\nstroke/0.down\tselect_to_start\nluan17/h.down\tfirst	flip Up/a
+@1\tfirst-down\nzy9/question.down\tfirst\n#copied\tstroke0	flipall full/q full/ t9/2
+@2\tfirst-down\nluan17/h.up\tfirst\nfull/q.up\tclear\nfull/q.up.look\ttext\ng14/as.up.label\ta\ng14/as.up\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nUp/a.up\tvtext:2\nUp/a.up.look\ttext	copied another
+@1\tfirst-up\r\nfull/q.down\tstroke_s\r\nzyfull/a.up\ttext:copy\r\ng14/as.up\ttext:b\r\nfull/q.up.label\tcopy\nfull/q.up\tcopy	apply first-down
+\nfull/q.up\tfirst\nUp/a.up\tfirst\nnum/5.up\ttext:a\\tb\n#copied\tluan17\nfull/a.up\tfirst	reset nothing x/\\\\ nothing
+@1\tsideways\nfn/space.up.label\ta\nfn/space.up\tvtext:\nnum/5.down\tstroke_s\nnum/5.down.look\ttext\nnum/5.down.label\tyyyyyyyyyyyyyyyyy\nzy9/question.up\tfirst\nzy9/question.up.look\ttext\nt9/1.up\ttext:a\\tb\nt9/1.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/1.up.look\ttext\nt9/1.up.label\t$year年\nfull/q.up\tfirst	flip fn/comma o/😀 fn/comma
+	flipall o/ Up/a
+@2\tfirst-down\nnothing.up\tfirst\nzyfull/a.down\tcopy\nx/\\\\.down\ttext:A\nx/\\\\.down.look\ttext\nx/\\\\.down.label\tA\nfull/a.down\tfirst\ng14/as.down\tfield_start\nfn/space.down.label\tyyyyyyyyyyyyyyyy\nfn/space.down\tfirst\nfull/q.up\ttext:你好\nfull/a.up\tfirst	apply first-down
+	flipall t9/9 fn/space luan17/h
+@2\tfirst-down\nzy9/question.up\tfirst\nt9/2.down.label\tyyyyyyyyyyyyyyyy\nt9/2.down\tnone\nt9/9.up\tnone\nt9/9.up.look\ttext\nfull/q.up\tfirst\nt9/9.up.label\t你好\nt9/9.up\tvtext:\nfn/zero.up\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfn/zero.up.look\ttext\nfull/.up\tpaste\nfull/.up.look\ttext\nfull/.up.label\ta\nfn/backspace.up\tunheard_of	flipall zyfull/a full/
+@1\tfirst-down\nluan17/h.down\tvoice\nluan17/h.down.look\ttext\nt9/9.up\tnone\nt9/9.up.look\ttext\nt9/9.up.label\ta|b\n#copied\tanother\nfn/zero.up\tedit_menu\nfn/zero.up.look\ttext\nfn/zero.up.label\ta\nfull/h.up\ttext:\\n\\r x\nfull/h.up.look\ttext\nfull/h.down\tpaste\nfull/h.down.look\ttext\nfn/zero.down.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfn/zero.down\tfirst\n#copied\tluan17	flipall nothing t9/9
+@1\tside　ways\nfull/h.up\tfirst\n#copied\t	flipall fn/zero zyfull/a fn/space
+@1\n#copied\tstroke\nfn/comma.up\tunheard_of\n#copied\tstroke0	copied another
+\nfn/zero.down\ttext:yyyyyyyyyyyyyyyy\nfn/zero.down.look\ttext\n#copied\tstroke0\nzy9/question.up\tstroke_n\no/😀.up\tedit_menu\nfn/comma.up\tvtext:b	apply first-down
+@1\tsideways\nfn/space.up\tfirst\nfn/space.up.look\ttext\nfn/space.up.label\t\nnothing.up\tedit_menu\nnothing.up.look\ttext\nfull/.down\tfirst\nfull/q.down\tvtext:a\nfull/q.down.look\ttext\nfull/.up\tvtext:\no/😀.up\ttext:\\\nfull/a.up\tundo\nt9/2.up\tvtext:x	flipall full/ full/
+@1\tfirst-down\n#copied\tstroke0\nzyfull/a.down\ttext:\\n\\r x\nzyfull/a.down.look\ttext\nfull/.up\tfirst	flip t9/9
+@1\tfirst-up\nt9/2.up\tfirst\nt9/2.up.look\ttext\nt9/2.up.label\t\\n\\r x\nfull/a.up.label\t$year年\nfull/a.up\tvtext: \nfn/comma.down\tvtext:a\no/.up\ttext: \no/.up.look\ttext\no/.up.label\tyyyyyyyyyyyyyyyy\nx/\\\\.down\tfirst\nx/\\\\.down.look\ttext\nfull/a.down\tfirst\nfull/a.down.look\ttext\nfull/a.down.label\t你好\nfull/.down\tnone\nfull/.down.look\ttext\nfull/.down.label\t$$	flipall full/
+\nluan17/h.up.label\ta|b\nluan17/h.up\ttext:你好\nfull/q.down\ttext:\\q\nfull/q.down.look\ttext\nUp/a.up\tnone\nUp/a.up.look\ttext\nfn/zero.up.label\tA\nfn/zero.up\ttext:yyyyyyyyyyyyyyyy	flipall full/a full/a full/
+@1\tsideways\nzyfull/a.up\ttext:\\\nzyfull/a.up.look\ttext\nzyfull/a.up.label\tb\nx/\\\\.up\tnone	copied luan17
+@1\tfirst-up\nluan17/h.down\tnone\n#copied\tanother\ng14/as.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\ng14/as.up\tnone\nfull/.down\thide_keyboard\nfull/.down.look\ttext\nfull/.down.label\tx	reset t9/1 stroke/0 zy9/question
+@1\tfirst-down\n\t#copied\tstroke	reset t9/2
+@1\nt9/2.down\tnone\nzyfull/a.down\tnone\nzyfull/a.down.look\ttext\no/😀.down\tswitch_input_method\nfn/backspace.down\thide_keyboard\nt9/2.up\tunheard_of\nt9/2.up.look\ttext\nfn/space.up\tvtext:你好\nnothing.up\tstroke_z	apply first-down
+@1\r\nfn/zero.up\tfirst\r\nnothing.up\ttext:a\r\nt9/2.up\tvtext:A\r\nzy9/question.down\tnone	set up 6 x/\\\\
+@1\tfirst-down\n#copied\tanother\nnothing.up\tvtext:你好\n#copied\tanother\nfn/zero.down\tfirst\nstroke/1.down\tselect_to_start	copied stroke
+@1\tfirst-up\nstroke/1.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nstroke/1.up\tnone\nzyfull/a.up\tvtext:yyyyyyyyyyyyyyyyy\nzyfull/a.up.look\ttext\n#copied\tluan17\nfn/space.up\ttrad_simp\nt9/2.down\tswitch_input_method\nt9/2.down.look\ttext\nstroke/1.up\tfirst	flip o/😀 o/😀
+@1\nt9/1.down\tfirst\nfull/a.up\tvtext:a|b\nfull/.up\tstroke_h\nstroke/1.down\tpaste\nstroke/1.up\tvtext: \nx/\\\\.up\tquick_input\no/😀.up.label\tyyyyyyyyyyyyyyyy\no/😀.up\tfield_end	flipall num/5 full/a zyfull/a
+@2\tfirst-down\nnum/5.up\ttext:$$\nfull/h.up\temoji\n#copied\tstroke\nfull/a.up\tnone\nt9/9.up\tfirst\nt9/9.up.look\ttext\n#copied\tstroke0\nstroke/1.up\tvtext:$$\nfn/backspace.up\ttext:$$\nfn/backspace.up.look\ttext	copied stroke
+@1\tfirst-down\nluan17/h.up\ttext:a\nl@uan17/h.up.look\ttext\nx/\\\\.up\tunheard_of\nfn/space.down\tvoice\no/.up\tvtext:\\q\no/.up.look\ttext	flipall t9/9 fn/zero
+@1\tfirst-down\nt9\t/2.down.label\ta|b\nt9/2.down\tnone\nfull/h.up\tclear\nzyfull/a.down.label\tA\nzyfull/a.down\tnone\nluan17/h.up\ttext:yyyyyyyyyyyyyyyy\nluan17/h.up.look\ttext\nfull/a.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/a.down\tvtext:x\ng14/as.up\tvtext:\ng14/as.up.look\ticon\ng14/as.up.label\ta|b	flipall full/a full/q
+@1\tfirst-down\nfull/a.down\tvtext:\\\nfull/h.up\tfield_end\nfull/h.up.look\ttext\nfn/backspace.up\tnone\nstroke/0.up\tcut\nstroke/0.up.look\ttext\nt9/2.up\ttext:2\nt9/2.up.look\ttext	flip full/ full/a full/q
+@2\tfirst-down\no/😀.down.label\t \no/😀.down\tnone\nt9/2.down\tvtext:b\nnothing.up\tnone\nnothing.up.look\ttext\nt9/9.up\tstroke_s\n#copied\t\nfn/backspace.up\tvtext:a|b\n#copied\tstroke	copied another
+@2\tfirst-down\nfn/space.p\tvoice\n#copied\tluan17\nt9/2.up.label\ta\\tb\nt9/2.up\tfirst\nfull/a.down\tfirst\nfn/space.down\tfirst	all down 4 zyfull/a luan17/h full/
+@1\tsideways\nzyfull/a.up\tstroke_p\nstroke/0.up.label\ta|b\nstroke/0.up\tvtext:\\n\\r x\nstroke/1.up\tselect_to_start\nfull/.down\tfirst\nfull/.down.look\ttext\nfull/h.up\tvoice\nfull/h.up.look\ttext\nfull/h.up.label\tA\nfull/.down\tfirst	set down 2 fn/comma
+\nstroke/0.down\ttext:\nt9/1.up.label\t\\q\nt9/1.up\tvtext:a\nfull/a.down.label\t\nfull/a.down\tnone\ng14/as.down.label\ta\ng14/as.down\tstroke_n\nfull/h.up\tunheard_of\nfull/h.up.look\ttext\n#copied\t	flip fn/zero fn/space
+\no/.up\tfirst\nnothing.down\tvtext:a\nnothing.down.look\ttext\nnothing.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\n#copied\tlua　n17\nzy9/question.up\tfirst\nfull/a.down\ttext:A	set up 0 zy9/question
+@2\tfirst-down\nnum/5.up\tfirst\nnum/5.up.look\ticon\nnum/5.up.label\t\\\nnothing.down\tfirst\nnothing.down.look\ticon\nnothing.down.label\tyyyyyyyyyyyyyyyy\n#copied\tanother\n#copied\tstroke0	reset t9/9 fn/zero
+@1\tfirst-down	apply first-down
+@1	all down 5 o/😀 num/5 full/q
+@1\tfirst-up\ng14/as.up\ttext:$year年\nfn/comma.down\tunheard_of\nluan17/h.up\tfirst\nluan17/h.up.look\ttext\nfn/comma.down\tvtext:2\nt9/2.up.label\tx\nt9/2.up\tnone	flipall o/ fn/space g14/as
+@1\tsideways\r\nfull/q.up\tfirst\r\n#copied\tanother\r\nUp/a.up\tstroke_p\r\nt9/1.up.label\t$year年\nt9/1.up\tfirst	reset fn/space stroke/1 full/a
+@1\nstroke/0.down\ttext:\n#copied\t\nfn/space.up\tfirst\nfn/space.up.look\ttext\nt9/2　.up\tfirst\nfn/space.up\ttext: 	flip t9/9 fn/backspace zy9/question
+@1\tsideways\n#copied\tanother\n#copied\tstroke0\no/.up\tvtext:b\no/.up.look\ttext\nfn/zero.up\ttext:a\nfn/zero.up.look\ttext\nfn/zero.up.label\t$year年\nfull/a.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nx/\\\\.down\tvtext:　\nx/\\\\.down.look\ttext\nfull/q.up\tnone	flipall full/a fn/backspace full/q
+@1	reset o/
+@1\r\nt9/9.down\ttext:$$\r\nfn/backspace.up\tnone\r\nfull/a.down\tnone\nfull/a.down.look\ttext\r\nt9/9.up\tnone\r\nzy9/question.up.label\t\\\nzy9/question.up\ttext:2	copied stroke0
+@1\tsideways\nUp/a.down\tfirst\n#copied\tstroke\nstroke/0.up\tfield_end	flipall full/a x/\\\\
+@1\tfirst-up\r\nt9/9.up\tfirst	apply first-down
+@1\tfirst-down\n#copied\tstroke\nt9/9.down\tfirst\nt9/9.down.look\ticon\nt9/9.down.label\tyyyyyyyyyyyyyyyy\nfull/q.up.label\t\\n\\r x\nfull/q.up\ttext:　\ng14/as.up\tredo\nUp/a.down.label\t\\n\\r x\nUp/a.down\tredo\nfn/space.down\ttext:\\q	all down 0 full/q stroke/0
+@1\tfirst-down\nstroke/1.down\tfirst\nstroke/1.down.look\ttext\nstroke/1.down.label\tcopy\nfn/space.up\tvoice\nt9/9.up\tnone\nt9/9.up.look\ttext\nfull/a.up\tnone\n#copied\tstroke0\nfull/h.up\tselect_to_end	flip full/q full/q t9/9
+@1\tfirst-up\n#copied\tstroke0\nnothing.up\tnone\nstroke/0.down.label\t\\n\\r x\nstroke/0.down\tnone	all down 3 fn/zero zy9/question full/a
+@2\tfirst-down\nUp/a.down\tfirst\nt9/2.down.label\tcopy\nt9/2.down\tfirst\nfull/h.up\tvtext:　\nfn/space.up\ttext:\\q\nfull/h.up\tedit_menu	copied stroke
+@1\tsideways	flipall full/q fn/zero
+@1\tfirst-down	all down 4 fn/backspace g14/as full/q
+@1\tfirst-down\no/.down\tquick_input\nx/\\\\.up\tvtext:copy\nx/\\\\.up\tfirst\nx/\\\\.up.look\ttext\nx/\\\\.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/a.up\tfirst\nfull/a.up.look\ticon\nfull/a.up.label\tyyyyyyyyyyyyyyyy\nfull/a.down\tedit_menu\nt9/2.down\tnone\nt9/2.down.look\ticon\nt9/2.down.label\t\\n\\r x	set up 0 o/😀
+@2\tfirst-down\nfn/zero.up\ttext:a|b\nfn/zero.up.look\ttext\nnum/5.up\tfirst\nfull/q.down\tnone\nzyfull/a.up\tstroke_n	all up 4 g14/as num/5
+@1\tfirst-up\nt9/2.up\tvtext:$$\nfull/q.up\tvtext:yyyyyyyyyyyyyyyyy\nfull/q.up.look\ticon\nfull/q.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	flipall t9/1 zyfull/a
+\nfn/comma.down\tvtext:\nfull/a.down\tvtext:$$\nfull/a.down.look\ttext\nfull/a.down.label\t \nfull/a.up.label\t\nfull/a.up\tchoose_input_method\nfull/a.down\tvtext:\\\n#copied\tstroke0	apply first-down
+\nfn/backspace.up\ttext:A\nt9/1.up\tstroke_n\nt9/2.up\tfirst\nzyfull/a.up\tunheard_of\nzyfull/a.up.look\ttext	all both 5 t9/1 o/😀
+@2\tfirst-down\ng14/as.up\tnone\nnum/5.up.label\tx\nnum/5.up\tundo\nfn/space.down\tfirst\nfn/space.down.look\ttext\nt9/1.up\tswitch_input_method\nt9/1.up.look\ticon\nt9/1.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:	flipall full/h full/q fn/backspace
+@1\tsideways\nnothing.down\tstroke_n\nnothing.down.look\ttext\nzy9/question.up\tnone\nfn/comma.up\tundo\nt9/9.up\temoji\nt9/9.up.look\ttext\nfull/a.up\tfirst\nt9/9.up\tedit_menu\nfull/.up\tclipboard\nfull/.up.look\ttext\nfull/a.up\tpaste	flip fn/space full/h g14/as
+@1\tfirst-down\nfn/comma.up\tclipboard	flipall zyfull/a stroke/1 zyfull/a
+@1\tfirst-up\ng14/as.down\ttext:yyyyyyyyyyyyyyyy\ng14/as.down.look\ttext\ng14/as.down.label\t$year年\ng14/as.up\tfirst\nzyfull/a.up\tfirst	flip t9/1 o/😀 full/h
+@2\tfirst-down\nluan17/h.up\tstroke_p\nx/\\\\.down\tfield_start\ng14/as.up\tfirst\ng14/as.up.look\ttext\ng14/as.up.label\t\\n\\r x\nfn/zero.up\tnone\nzy9/question.up\tvtext:x	copied 
+@1\tfirst-down\nluan17/h.up\tstroke_s\nt9/2.up\tswitch_input_method\nluan17/h.up.label\tyyyyyyyyyyyyyyyy\nluan17/h.up\tnone\nfull/a.down\tfirst\nfull/h.down\tfirst\nfull/h.down.look\ttext\nfull/h.down.label\t你好\n#copied\tstroke0	flip nothing full/a
+@1\tsideways	set up 4 t9/2
+@1\tfirst-down\nfull/a.up.label\t \nfull/a.up\tvtext:a\nnothing.up\tunheard_of\nfn/comma.up\tselect_to_end\nfull/a.down\t\rfirst\nfull/a.down.look\ttext\nt9/1.down\tnone\nt9/2.up\thide_keyboard\nt9/2.up.look\ttext\nt9/2.up.label\t 	set down 1 luan17/h
+\r\nzyfull/a.up\tclipboard\r\nt9/2.up\ttext:yyyyyyyyyyyyyyyy\nt9/2.up.look\ttext\nt9/2.up.label\t\\\r\nstroke/1.up\tcopy\r\no/.down\ttext:yyyyyyyyyyyyyyyy\no/.down.look\ttext\no/.down.label\ta\\tb\r\nt9/2.down\tnone\nt9/2.down.look\ttext\r\nnothing.up\tselect_to_end	reset num/5
+@1\tsideways\n#copied\tanother\n#copied\tstroke0\n#copied\tluan17\nluan17/h.up\tnone\no/.up\tnone\no/.up.look\ticon\no/.up.label\ta\\tb\nstroke/1.down\tnone	copied luan17
+@1\tfirst-down\no/😀.up\ttext:\\\no/😀.up.look\ticon\no/😀.up.label\tA\n#copied\tanother\no/😀.up\tfirst\nfull/.up\ttext:2\nfull/h.up\tchoose_keyboard\nfull/h.up.look\ttext\nnum/5.up\tstroke_n\nfn/comma.up\tselect_to_start\nfn/comma.up.look\ttext\nfn/comma.up.label\tyyyyyyyyyyyyyyyy	copied 
+@1\tfirst-up\nfull/a.up\tstroke_n	flip t9/9 fn/backspace
+@1\tfirst-up\nx/\\\\.up\ttext: \nx/\\\\.up.look\ttext\n#copied\tstroke\nstroke/1.down\tvtext:\\n\\r x\nt9/2.down\tvtext:\nt9/2.down.look\ttext\nt9/9.up\tnone\nt9/9.up.look\ttext\nt9/9.up.label\tb\nfn/comma.down.label\t　\nfn/comma.down\tchoose_keyboard	all both 1 zy9/question full/a Up/a
+@1\tfirst-down\r\no/😀.up\ttext:copy\r\nfull/q.up\tfirst\r\nfn/comma.down\tfirst\r\nUp/a.down\tclear\r\n#copied\tstroke	flipall luan17/h t9/2
+@2\tfirst-down	flip g14/as full/q Up/a
+@1\tfirst-down\nnum/5.up\ttext:$year年\nnum/5.up.look\ttext\nfull/h.up\ttext:copy\nfull/h./up.look\ttext\nfn/zero.up\tnone\nfull/q.up\tcut	apply first-down
+@1\nstroke/1.down\tvtext:A\ng14/a|s.up\tcopy	flip o/ t9/9 num/5
+@1\nfull/.up\tnone\nnothing.up\tvtext:yyyyyyyyyyyyyyyy\nt9/2.up\ttext:\n#copied\tanother\nfn/space.up\tedit_menu\nt9/1.up\tnone\nt9/1.up.look\ticon\nt9/1.up.label\tyyyyyyyyyyyyyyyy\nnum/5.up\tnone	apply first-down
+@2\tfirst-down\nfn/space.up\tcut\nfn/space.up.look\ttext	all up 3 stroke/1 Up/a
+@1\tfirst-down	flip full/q x/\\\\
+@1\tfirst-up\nzy9/question.up.label\tcopy\nzy9/question.up\tfirst	flipall nothing
+@2\tfirst-down\r\nluan17/h.down\tvtext:$year年\r\nfn/zero.down.labe\tl\tb\nfn/zero.down\tfirst\r\nfn/zero.up\tnone\r\nt9/2.up\tvtext:b\nt9/2.up.look\ttext\nt9/2.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\r\nfn/space.up.label\t$year年\nfn/space.up\temoji\r\nfn/space.down\tstroke_h\nfn/space.down.look\ttext	set down 1 Up/a
+@1\nfn/backspace.up\thide_keyboard\nfn/backspace.up.look\ttext\nfull/.up\tselect_to_end\nt9/2.down.label\ta\\tb\nt9/2.down\tvtext:a	copied stroke0
+@1\r\nstroke/0.up\tclipboard\nstroke/0.up.look\ttext\r\no/😀.up\ttext: \no/😀.up.look\ttext\r\nfull/q.up\tnone\nfull/q.up.look\ttext\nfull/q.up.label\t$$\r\no/.up\tfirst	set up 3 t9/2
+@1\nt9/2.down\tfirst	flip Up/a t9/2 num/5
+\ng14/as.down\tselect_to_en@d	flipall Up/a
+@1\tfirst-d　own	apply first-down
+@1\tfirst-down	all both 6 g14/as t9/1 num/5
+@1\tfirst-down\nnothing.down.label\tyyyyyyyyyyyyyyyy\nnothing.down\tfirst\nUp/a.down\tfirst\nstroke/0.up\trestore\nstroke/0.up.look\ttext\nzyfull/a.up\tnone\nfull/a.down\tpaste\nfull/.up\tfield_start\nx/\\\\.up\tnone	apply first-down
+@1\tfirst-up\no/😀.down\tedit_menu\no/😀.down.look\ttext\nstroke/1.down\tunheard_of\nstroke/1.down.look\ttext\nt9/9.up\tpaste\nt9/9.up.look\ttext\nt9/9.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	flipall fn/comma num/5
+	all down 4 luan17/h full/h
+@1\nt9/2.down.label\tx\nt9/2.down\ttext:$$\nstroke/1.up\tvtext:x\n|t9/9.up\tfirst\nt9/9.up.look\ttext\nt9/9.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\ng14/as.down\tfirst\nt9/2.down\ttext:yyyyyyyyyyyyyyyy\no/.down\tnone\nt9/1.up\tselect_all	reset g14/as nothing
+\nx/\\\\.up\tfirst\nx/\\\\.up.look\ttext\n#copied\tluan17\nfull/q.down\ttext:　\ng14/as.down\tvtext:\\q\nfn/space.up\tunheard_of\nfn/space.up.look\ttext\nfn/zero.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfn/zero.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/a.up\tnone\nt9/1.down.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/1.down\tvtext:a	apply first-down
+@1\tfirst-down\nfn/zero.down\ttext:\\\nstroke/1.up\tnone\nstroke/1.up.look\ttext\nfull/.down\tnone\nx/\\\\.up\tnone\nt9/2.up\tfirst\nluan17/h.up\tselect_all\nzyfull/a.up\ttrad_simp\nzyfull/a.up.look\ttext	flipall full/h full/a
+@2\tfirst-down\nUp/a.up\tstroke_n\nfull/q.up\tvtext:yyyyyyyyyyyyyyyyy\n#copied\t\nfull/q.don\tvtext:你好\nzy9/question.up\ttext:b\nzy9/question.up.look\ttext	all up 6 full/a
+@\n1\tsideways	flip g14/as fn/zero fn/backspace
+@1\tfirst-up\r\nfn/zero.up\tvtext:a\\tb\r\no/.up\tchoose_keyboard	all up 3 zyfull/a fn/zero
+	flipall full/a full/a zy9/question
+@1\tfirst-up\nUp/a.down\tfirst\nUp/a.down.look\ticon\nUp/a.down.label\ta\\tb\nfull/a.up\tvtext:\\n\\r x\nx/\\\\.up\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nx/\\\\.up.look\ttext\nx/\\\\.up.label\t你好	flipall full/q
+@2\tfirst-down\nfull/q.down\tunheard_of\nfull/q.down.look\ttext\nfn/backspace.down\ttext:yyyyyyyyyyyyyyyyy\nfull/a.up.label\t2\nfull/a.up\tnone	flipall full/a stroke/1 o/
+@1\tfirst-up\n#copied\tstroke\n#copied\tanother\nfn/backspace.up\tfirst\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$　hour:$hour:$hour:\nfull/q.up\tstroke_s\ng14/as.down\tfirst\no/😀.up.label\tb\no/😀.up\tfirst	set down 0 Up/a
+@1\nfn/space.down\tfirst\nfn/space.down.look\ticon\nfn/space.down.label\tA\nUp/a.up\tunheard_of\n#copied\tluan17\nstroke/0.up\tvtext:你好\nzy9/question.up.label\t\\q\nzy9/question.up\tclipboard\nzy9/question.up\tvtext:x\nzy9/question.up.look\ttext	flip zy9/question full/h
+@1\tfirst-down\nfn/backspace.down\tnone\nfn/backspace.down.look\ttext\nfn/backspace.down.label\tyyyyyyyyyyyyyyyy\nstroke/0.up.label\tcopy\nstroke/0.up\tvtext:x\nluan17/h.down\tvtext:yyyyyyyyyyyyyyyy\nluan17/h.down.look\ttext\n#copied\tstroke\nUp/a.down\tvtext:a|b\no/😀.down\tvtext:b	all down 0 t9/2 t9/2
+@1\nt9/2.down\ttext:\nfn/backspace.down\tvtext:　\n#copied\tluan17\nfn/space.up\tselect_all\nfn/space.up.look\ttext\n#copied\tstroke\nfull/a.up\tvtext:$$\nfull/a.up.look\ttext\nfull/a.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nUp/a.up\ttext:$year年	apply first-down
+@1\tfirst-down\nfn/backspace.down\tfield_end\nstroke/1.up\tfixrst	reset Up/a stroke/0 Up/a
+@1\tfirst-down\nfull/.down.label\ta\nfull/.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/2.up\tvtext:a\nnum/5.down\tnone\nnum/5.down.look\ticon\nnum/5.down.label\t\ng14/as.up\tvtext:yyyyyyyyyyyyyyyy	apply first-down
+@1\tfirst-down	all both 1 num/5
+@2\tfirst-down\nfull/h.up\tclear\nt9/2.up\tselect_to_start\nt9/2.up.look\ticon\nt9/2.up.label\t　\nfull/.down\tedit_menu\ng14/as.up.label\t$year年\ng14/as.u\tchoose_keyboard	apply first-down
+@2\tfirst-down\nnum/5.down\tvtext:　\nUp/a.up\tvtext:a\nUp/a.up.look\ttext\nfn/backspace.up\ttext:x\nfn/backspace.up.look\ticon\nfn/backspace.up.label\t\\q\nfull/a.up\tvtext:\n#copied\tstroke\nt9/2.up.label\tx\nt9/2.up\ttext:	flipall full/h full/a
+@1\tsideways\nfull/q.up\tredo	set down 1 fn/backspace
+@1\tfirst-down\n#copied\tstroke0\nUp/a.down\ttext:\\q	all up 2 nothing t9/2 fn/comma
+@2\tfirst-down	set up 0 full/q
+@2\tfirst-down\nt9/2.down\tnone\nt9/2.down.look\ticon\nt9/2.down.label\t你好\nfull/h.down\tvtext:copy\nt9/9.up\tvtext:\\n\\r x\nt9/9.up.look\ttext\nt9/9.up.label\t\\q\nx/\\\\.up\tcopy\nx/\\\\.up.look\ttext\nx/\\\\.up.label\t\\	flip num/5 fn/comma
+@1\ng14/as.down\tfirst\nfn/backspace.up\tunheard_of\nzy9/question.up.label\t\\\nzy9/question.up\tredo\ng14/as.up\tfirst\nfn/comma.up\tfirst\nfn/comma.up.look\ttext\nt9/2.down\tvtext:\\q\nx/\\\\.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nzyfull/a.down\tstroke_n\nzyfull/a.down.look\ticon\nzyfull/a.down.label\tyyyyyyyyyyyyyyyy	copied stroke0
+@2\tfirst-down\no/.up.label\t\\n\\r x\no/.up\ttext:$\n#copied\tstroke0\nnothing.up\tnone\nzy9/question.up\tstroke_z\nx/\\\\.up.label\t\\\nx/\\\\.up\ttext:a\nt9/2.up\tundo\nfn/space.up\tfirst\nfn/space.up.look\ticon\nfn/space.up.label\t　	reset g14/as fn/comma stroke/1
+@1\tfirst-up\nt9/9.down\tchoose_keyboard\nzyfull/a.up\tnone\nzyfull/a.up.look\ticon\nzyfull/a.up.label\t\\q\nfn/backspace.down\tfirst\nfn/backspace.down.look\ticon\nfn/backspace.down.label\t$year年\nfull/.down\tfirst\n#copied\tstroke0\nfn/backspace.down\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nluan17/h.down\tstroke_p\nluan17/h.down.look\ttext\nnum/5.up\tunheard_of\nnum/5.up.look\ttext	flipall num/5
+@1\tfirst-down\r\nstroke/0.down\tnone\nstroke/0.down.look\ttext	apply first-down
+@1\tsideways\no/.up\tclear\n#copied\tanother\nt9/2.up.label\tcopy\nt9/2.up\tchoose_input_method\nfn/backspace.down\ttext:x\nstroke/1.down\tclipboard\n#copied\t	copied 
+@1\tsideways\nfull/q.up.label\t\nfull/q.up\tvtext:yyyyyyyyyyyyyyyyy\n#copied\tanother	copied 
+@1\tfirst-up\nfull/h.down\tswitch_input_method\no/😀.up\tnone\no/😀.up.look\ttext\no/😀.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nnothing.up\tvtext:　\nnothing.up.look\ttext\nt9/2.up\trestore\nfull/a.down\tfirst\nfull/a.down.look\ticon\nfull/a.down.label\t2\nUp/a.down\tchoose_keyboard\nUp/a.down.look\ttext\nUp/a.down.label\t\\	flip t9/9 g14/as o/
+@1\tfirst-up\nstroke/0.up\ttext:b\nstroke/0.u.look\ticon\nstroke/0.up.label\t \n#copied\tstroke\nfn/space.up\tfirst	flip luan17/h x/\\\\
+@1\tsideways\nfn/comma.up\tclipboard\nfn/comma.up\tfirst\nfull/h.up\ttext:copy\nfull/h.up.look\ttext	apply first-down
+@1\nnothing.up\tfield_start\nnothing.up.look\ttext\nnothing.up.label\t$$\nfull/q.down\ttext:yyyyyyyyyyyyyyyy\nfn/space.up\tvtext:$year年	flipall stroke/0
+\r\nfn/backspace.down\tnone\nfn/backspace.down.look\ttext\r\nfull/a.up\tnone\r\n#copied\tluan17\r\nt9/2.down.label\tb\nt9/2.down\tnone\r\nzyfull/a.up\tstroke_p\r\nzyfull/a.up\tfield_end\r\nfn/zero.up\tfirst\r\nfn/comma.down\tnone	apply first-down
+@1\tsideways\nfn/backspace.down\tvtext:a\nnothing.down\tvoice\nnothing.down.look\ttext\nfull/.up\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\no/😀.down\tfield_start\nfull/q.up\thide_keyboard\nt9/9.up\tnone\nt9/2.up\thide_keyboard\nt9/2.up.look\ttext	all up 6 zy9/question stroke/0 full/q
+@1\tfirst-down\nstroke/0.down\ttext:2\nfull/q.up\tundo\nfull/q.up.look\ttext\nt9/2.up\tclipboard\nfn/comma.up\tcopy\nfull/q.up\tchoose_input_method\nfn/zero.up\tnonefn/zero.up.look\ttext\n#copied\tstroke	set down 5 t9/2
+@1\tfirst-down\nfull/q.down\ttext:a\nstroke/0.up\tnone\nstroke/0.up.look\ttext\no/😀down\ttext:b\no/😀.down.look\ttext\nUp/a.down\tnone	all up 3 Up/a full/a o/
+@1\tfirst-down\nUp/a.down\tselect_all\nUp/a.down.look\ttext	copied stroke
+@1\nzy9/question.down\tnone\no/.up\tfirst\nnothing./down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	set up 5 num/5
+@1\tsidewas	set down 6 zyfull/a
+@1\tfirst-down\n#copied\tanother\nnothing.up\tvtext:yyyyyyyyyyyyyyyy	flipall x/\\\\
+@1\tfirst-down\nnum/5.up\tstroke_n\nt9/2.up\tselect_to_end\nt9/2.up.look\ttext\nt9/2.up.label\ta\n#copied\tanother\nluan17/h.up\tvtext:yyyyyyyyyyyyyyyy\nnothing.down\tnone\nfn/zero.up\tvtext:a\n#copied\tluan17\no/😀.up\tpaste\no/😀.up.look\ttext	copied stroke
+@1\tsideways\no/😀.up\tvtext:a\nnothing.down\tnone\nnothing.down.look\ttext\nzy9/question.up\ttext:yyyyyyyyyyyyyyyy\nfn/comma.up\ttext:$$\nUp/a.up\tfirst\nx/\\\\.down\tfirst\nt9/2.up\tnone\nt9/2.up.look\ttext	set up 0 full/q
+@1\tfirst-up\nfn/zero.up\tnone\nfull/q.down\tfirst\n#copied\t\nfull/a.down\tselect_to_end	flipall t9/2 t9/2
+@2\tfirst-down\nt9/2.up\temoji\nt9/1.down\ttext:b\nx/\\\\.down\tfield_end\nx/\\\\.down.look\ttext\nx/\\\\.down.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nt9/9.up\tfirst\nfn/comma.up\tredo\nfn/comma.up.look\ttext\nfn/comma.up.label\tyyyyyyyyyyyyyyyyy\ng14/as.up\trestore\ng14/as.up.look\ttext\ng14/as.up.label\t\\	flip x/\\\\ full/q
+@1\tfirst-up\r\nfn/backspace.up.label\t$$\nfn/backspace.up\tvtext:x\r\nfull/q.up\tfirst\r\no/😀.up\thide_keyboard\r\nfull/q.down\tselect_to_end\r\nfull/q.up\tvtext:a\\tb\nfull/q.up.look\ttext\r\nt9/2.down\tvtext:yyyyyyyyyyyyyyyyy\nt9/2.down.look\ttext\r\nt9/1.up\tunheard_of	all both 3 full/q
+@2﻿\tfirst-down	flip t9/9 full/q fn/comma
+@2\tfirst-down\n#copied\tluan17\nfn/zero.up\tnone\n#copied\tstroke\nx/\\\\.down\tnone\nx/\\\\.up\tnone\nx/\\\\.up.look\ttext\no/.down\ttext:a\nfull/q.down\tvtext:$year年\nnothing.up\tswipe_select\nnothing.up.look\ttext\nnothing.up.label\t	flip full/h
+@1\tfirst-down\r\nfn/comma.up\tfield_end\r\n#copied\tstroke\r\nfull/.up\tnone\r\nstroke/1.up\tfirst\nstroke/1.up.look\ticon\nstroke/1.up.label\tcopy\r\ng14/as.down\tvtext:\\\ng14/as.down.look\ttext\ng14/as.down.label\t$$\r\nfull/a.up\tnone\nfull/a.up.look\ttext\r\nfn/comma.down\tnone\nfn/comma.down.look\ttext\r\nluan17/h.up\tvtext:$year年	apply first-down
+@1\tsideways\nt9/2.up\tstroke_s\nfull/.up\tnone\nfull/.up.look\ttext\nfull/.up.label\t$$\nfull/a.down\tvtex:yyyyyyyyyyyyyyyy\nzyfull/a.down\tnone\nstroke/0.up\tnone\nzy9/question.up\tquick_input\n#copied\t	set down 5 o/😀
+\nfn/space.up\tchoose_input_metod\nfn/space.up.look\ttext	flipall full/q full/q
+\nfull/q.up\tvtext:yyyyyyyyyyyyyyyyy\nluan17/h.up\tcut\nluan17/h.up.look\ttext\nfull/q.down\tfirst\n#copied\t	flip fn/zero
+@1\tfirst-up\nzy9/question.up\tfirst\n#copied\tstroke\nfull/a.up\tnone\n#copied\tanother\nnum/5.up\trestore\nfn/backspace.up.label\t\\\nfn/backspace.up\ttext:\\n\\r x	all up 2 t9/9 nothing
+\nnothing.up.label\tcopy\nnothing.up\tstroke_n\nx/\\\\.up\tfirst\nfn/zero.up\tvtext:\n#copied\tanother\nstroke/0.up\tvtext:\nfn/backspace.down.label\tyyyyyyyyyyyyyyyy\nfn/backspace.down\tvtext:yyyyyyyyyyyyyyyy	flipall t9/2
+\nt9/2.up\ttext:\nt9/2.up.look\ttext\ng14/as.up\tnone\n#copied\tstroke0\nluan17/h.down\thide_keyboard	copied 
+@1\tsideways\no/.down\tfirst\nfull/q.up\tstroke_n\nfull/q.down\tfirst\nfull/a.down\trestore\nfull/a.down.look\ttext\n#copied\t\nnothing.down\tnone	apply first-down
+@1	reset t9/2
+\nfull/q.up\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/q.up.look\ttext\n#copied\tluan17\no/.up\tfirst\nt9/1.up.label\tx\nt9/1.up\tvtext:x\n#copied\t\nfull/a.up.label\ta\nfull/a.up\tcut	reset x/\\\\ Up/a
+@1\tfirst-down\nluan17/h.down\tquick_input\nstroke/0.up\ttext:A\nfull/a.up\tchoose_input_method\nfull/a.up.look\ttext\nfull/a.up.label\t2\no/😀.up.label\ta\no/😀.up\tvtext:　\nUp/a.down\tfirst\nUp/a.down.look\ttext\nluan17/h.down\tnone\nnothing.up\tnone	flipall stroke/1 x/\\\\
+@2\tfirst-down\nnum/5.up\tredo\nnum/5.up.look\ttext\nt9/2.down\tstroke_h\nstroke/1.up\tedit_menu\nfull/a.up\ttext:x\nfull/a.down\ttrad_simp\nfn/zero.up\temoji\nfn/comma.down\tfirst\nstroke/1.down\tunheard_of	reset t9/9
+@1\tfirst-down\no/.up\tfield_end\no/.up.look\ticon\no/.up.label\t你好\nt9/2.up\tedit_menu\no/.down\ttrad_simp\no/😀.up\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nluan17/h.up\tedit_menu\nluan17/h.down\tfirst\nluan17/h.down.look\ttext\nluan17/h.down.label\t$$\n#copied\tluan17	flipall g14/as fn/space Up/a
+@2\tfirst-down\n#copied\tanother\nfull/a.up\tnone\nfull/a.up.look\ttext\nfull/q.up\tvtext:yyyyyyyyyyyyyyyy\nfull/q.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/q.up\tunheard_of\nstroke/1.down\tquick_input\nstroke/1.down.look\ttext\nstroke/1.down.lxabel\ta\n#copied\tstroke0	flip nothing zyfull/a zyfull/a
+@1\tfirst-down\nfull/q.up.label\tA\nfull/q.up\ttext:a\\tb\nfn/space.up\tquick_input\nfn/space.up.look\ttext\nfn/space.up.label\tcopy\no/.up\tselect_all	all down 6 g14/as luan17/h full/h
+\nnothing.up\tvtext:b\nUp/a.up\tvtext:a|b\ng14/as.down\ttext:你好\nluan17/h.down\temoji	reset fn/zero
+@1\tfirst-down\nfull/q.up\tfirst\nt9/2.up\ttext:copy\n#copied\tstroke\n#copied\tanother	all up 5 zy9/question num/5 luan17/h
+@1\tsideways\nt9/2.down\tfirst\nt9/2.down.look\ttext\nt9/2.down.label\t你好\nzy|full/a.down\tfirst\nzyfull/a.down.look\ttext\nnum/5.up\temoji\nfull/q.up\tfield_start\nfull/q.up.look\ttext\n#copied\tstroke\nt9/2.up\tcopy\n#copied\t	flip stroke/0 luan17/h
+@2\tfirst-down\nstroke/1.up\tvtext:A	flip full/q o/😀 full/q
+@1\tfirst-up\ng14/as.up\tfirst\nfull/q.up.label\tyyyyyyyyyyyyyyyyy\nfull/q.up\tvtext:yyyyyyyyyyyyyyyy\n#copied\tstroke\nfn/\tbackspace.up\tcopy\no/😀.down\tfield_end\no/😀.down.look\ttext	apply first-down
+\nfull/h.down\tstroke_h\nluan17/h.up\tfirst	flipall t9/2 full/q
+@2\tfirst-down\nfull/h.up\ttext:a\\tb\nt9/2.up\tfirst\nt9/2.up.look\ttext\ng14/as.up\tnone\nstroke/0.up\tvtext:2\nstroke/0.up.look\ticon\nstroke/0.up.label\t\\n\\r x\n#copied\t\nfull/h.up.label\ta\nfull/h.up\tnone	flipall Up/a stroke/0 t9/2
+@1\tfirst-up\nfn/space.up\tfirst\nstroke/0.down\tfirst\nstroke/0.down.look\ttext\nt9/2.up\ttext:$year年\nstroke/0.up\tstroke_s\no/.up\tvtext:\\\nt9/2.down\tvtext:a\\tb\nt9/2.down.look\ttext\nx/\\\\.down\tquick_input	copied stroke0
+@1\nzy9/question.up\tnone\nzy9/question.up.look\ttext\nzy9/question.up.label\tb\nstroke/1.down\tfirst\n#copied\tanother	copied stroke
+@1\tfirst-up\nt9/9.up\tfirst\nfull/.down\tfirst\nfull/.down.look\ttext\nfull/q.up\tnone\nfull/q.up.look\ticon\nfull/q.up.label\t\\\no/.up.label\t \no/.up\tfirst\nfn/space.up\tunheard_of\nfn/space.up.look\ttext\nfn/space.up.label\t \nnum/5.up\tfield_start\nt9/2.up\ttext: \nfull/q.down\tfirst	flip fn/space t9/9
+\nzyfull/a.up\tnone\n#copied\tstroke0\n#copied\tstroke0\nfull/h.down\ttext:\\\n#copied\tstroke\nzy9/question.up\tvtext:a\nzy9/question.up.look\ttext\nstroke/0.up\tstroke_s\nstroke/1.up\tquick_input	flip zyfull/a full/a
+@1\nstroke/0.up\tselect_to_end\nstroke/0.up.look\ttext\nfull/q.up\tfirst\nfn/zero.down\tnone\nfn/zero.down.look\tte\\xt	flipall fn/space full/
+@2\tfirst-down\nt9/9.up.label\t$$\nt9/9.up\tfirst\nt9/9.down.label\t \nt9/9.down\tfirst	all down 2 full/a t9/9
+@1\tfirst-up\nnum/5.up.label\ta\nnum/5.up\tfirst\nt9/9.down\tnone\nnothing.up\tchoose_keyboar\n#copied\tanother\nfn/backspace.up\tselect_to_start\n#copied\t\nluan17/h.up\tfirst	flipall luan17/h x/\\\\
+\no/😀.up\ttext:\no/.down.label\ta\no/.down\tpaste\nluan17/h.up\tvtext:\nluan17/h.up.look\ticon\nluan17/h.up.label\t\\	apply first-down
+@1\tsideways\nluan17/h.up\ttext:你好\nfull/q.down\thide_keyboard\nnothing.up\tnone\nfn/backspace.dwn\tvoice\nfull/q.down\tnone\no/.down\tstroke_z\nx/\\\\.down\tvtext:你好	apply first-down
+@1\tfirst-up\r\nfull/a.down\tnone\r\nnum/5.up\tredo\nnum/5.up.look\ttext\nnum/5.up.label\t\\q\r\nfn/backspace.down\thide_keyboard\nfn/backspace.down.look\ttext\r\nt9/9.up\ttext:$year年\r\nfull/q.up\trestore	flipall t9/1
+@1\tsideways\nt9/9.down.label\ta\nt9/9.down\tfirst\nnothing.down\tvtext:a\\tb\nfull/h.up\tnone\nfull/.up\tvtext:x\nfull/.up.look\ttext\nt9/1.up\thide_keyboard\nstroke/0.up\tpaste	all up 1 fn/comma full/q
+@1\tfirst-up\nfull/a.up\tvtext:\nfull/a.up.look\ttext\nfn/zero.up\tfirst\nt9/2.up\ttext:\\q\nt9/2.up.look\ticon\nt9/2.up.label\t\\\nt9/9.up\tchoose_keyboard\nfull/a.up\tundo\nfull/a.up.look\ttext\nfull/h.up\tvtext:x\n#copied\tluan17	flip t9/1 o/ g14/as
+@1\tfirst-down\nt/1.up\tunheard_of\nt9/1.up.look\ttext\nt9/1.up.label\t	flipall nothing g14/as t9/9
+\r\nt9/1.up.label\t$$\nt9/1.up\tselect_all\r\nzyfull/a.up\tfirst\r\nfn/backspace.up\tfirst\nfn/backspace.up.look\ttext\r\nnothing.up\tpaste\nnothing.up.look\ttext\r\nnum/5.up\tedit_menu\r\nfn/comma.up\tchoose_input_method\nfn/comma.up.look\ttext\r\nnothing.up\tvtext:2\r\no/.up\tunheard_of\no/.up.look\ttext\no/.up.label\ta	set up 5 full/h
+@1\tfirst-down\nfull/.down\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nstroke/1.down\ttext:copy\ng14/as.down\tfirst\nfull/q.down\tundo\nfull/q.down.look\ttext\nnum/5.down\tfirst\nx/\\\\.up\ttext:A\nfn/zero.up\tfirst	all up 2 o/ fn/zero full/a
+@2\tfirst-down\nluan17/h.up\tnone\nluan17/h.up.look\ttext\nluan17/h.up.label\t\\\nUp/a.down\tedit_menu\nUp/a.up\tnone\ng14/as.up\tnone\nstroke/1.up\tfirst\nfn/zero.up\tnone	flipall nothing o/😀
+@1\nnothing.down\tswitch_input_method\nnothing.down.look\ttext\nfull/a.up\tunheard_of\nfull/a.up\tstroke_n\nfull/a.up\tnone\nfull/a.up.look\ticon\nfull/a.up.label\ta\\tb\no/😀.up\tchoose_input_method\no/😀.up.look\ttext\nfull/a.up\tnone\nfull/a.up.look\ticon\nfull/a.up.label\ta|b	flip t9/1 full/a
+@1\tsideways\n#copied\tstroke\ng14/as.up\tfirst\no/.up\tfirst\no/.up.look\ttext\n#copied\t\no/😀.up\tfield_end\no/😀.up.look\ttext\no/😀.up.label\t　\nfull/a.up\ttext:2\nfull/.up.label\t\\n\\r x\nfull/.up\tpaste\nstroke/1.up\tfirst	apply first-down
+@1\tfirst-down\nzy9/question.up\tvtext: \nfn/zeo.up\tnone\nfn/zero.up.look\ttext\nt9/9.up.label\t\nt9/9.up\tvtext:2\n#copied\tstroke\nfull/.up\tselect_to_end	flipall stroke/0 full/q zy9/question
+\no/.up\tvtext:A\no/.up.look\ttext\nfn/space.down\tstroke_z\nstroke/1.up.label\ta|b\nstroke/1.up\temoji\no/😀.up\tunheard_of\no/😀.up.look\ttext\no/😀.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/q.down\tnone\nfn/zero.up\tfirst\nfn/zero.up.l ook\ttext\nfn/zero.up.label\t	flipall zy9/question
+@1\tfirst-down\nzyfull/a.up\ttext:x\nx/\\\\.down\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nx/\\\\.down.look\ttext\nx/\\\\.down.label\tcopy\nfull/.up\tvtext:yyyyyyyyyyyyyyyy\nfull/q.up\tchoose_input_method\nfull/q.up.look\ticon\nfull/q.up.label\t$year年\nfn/backspace.up\tvtext:copy\nt9/2.up\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/a.up\tnone\ng14/as.up\ttext:x\ng14/as.up.look\ttext\ng14/as.up.label\t　	apply first-down
+@2\tfirst-down\nx/\\\\.up\tfirst\nfn/backspace.down\tfirst\nfn/backspace.up\tvoice\nstroke/0.up\tnone\nzyfull/a.up\tfirst\nstroke/1.up\tnone	flipall num/5 zyfull/a
+@2\tfirst-down\nx/\\\\.down\ttext:yyyyyyyyyyyyyyyy\nt9/2.down\tcut\nx/\\\\.up\tvtext:a|b\nx/\\\\.up.look\ttext\no/.up\temoji\nt9/1.down\tfirst\nfull/a.up.label\ta\nfull/a.up\tselect_to_start\nfull/a.down\tvtext:yyyyyyyyyyyyyyyy	all both 2 t9/1 g14/as full/a
+@1\tfirst-down\nnum/5.up\tnone\nfn/zero.down\tredo\n#copied\tstroke	set up 3 full/
+@1\tsideways\r\nnum/5.down\ttext:$$\r\nzyfull/a.up\tnone\nzyfull/a.up.look\ticon\nzyfull/a.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\r\nzyfull/a.up\tfirst\r\nfn/zero.up\tnone\r\nfull/a.down\tstroke_n	flipall full/h fn/space zy9/question
+@2\tfirst-down\n#copied\tanother\nt9/9.down\tfirst\nt9/9.down.look\ttext\nt9/9.down.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\ng14/as.down\tstroke_s	copied another
+@1\tfirst-down\nfn/zero.down\tswipe_select\nfn/zero.down.look\ttext\nzyfull/a.up\tfirst\nfull/a.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/a.up\ttext:\\	set up 3 num/5
+@1\tsideways\no/.down\ttext:\no/.down.look\ttext\n#copied\t\nfull/q.up\tvtext:a\nfull/h.up\tnone\nnothing.up\tfirst\nluan17/h.down.label\t　\nluan17/h.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\ng14/as.up\tvtext:A\nfull/.up\thide_keyboard	flipall t9/1 g14/as
+@1\tfirst-down\no/😀.down\ttext:x\nnothing.up\tnone\nzyfull/a.up\tfield_start\nzyfull/a.up.look\ttext\nzyfull/a.up.label\t　\nfull/h.up\ttext:a\\tb\nfull/h.up.look\ttext\nfull/h.up.label\t\\q\nnum/5.up\tfirst	flip fn/space full/q full/a
+@1\tfirst-up\nfn/space.up.label\t\\q\nfn/space.up\tfield_end\nstroke/1.up\tvtext:\n#copied\tanother\nfull/q.up\tnone\nt9/2.up\tfirst\nt9/2.up.look\ttext\nt9/2.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\n#copied\tluan17\nfull/a.up\tstroke_z	reset fn/comma zyfull/a fn/backspace
+@1\tsideways	set up 2 fn/space
+@1\tfirst-down\nUp/a.down\tvtext:　\nUp/a.down.look\ticon\nUp/a.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\n#copied\tstroke\nt9/9.down\tquick_input\nfull/a.up\ttext:yyyyyyyyyyyyyyyy\nfn/comma.up\tvtext:A\nfn/comma.up.look\ttext\nfn/comma.up.label\t\\q\nfn/space.down\tnone	reset fn/zero t9/2
+@1\nx/\\\\.up\tstroke_p\nx/\\\\.up.look\ttext\nx/\\\\.up.label\tx\n#copied\tstroke0\nluan17/h.up\tedit_menu\nt9/9.down\tvtext:a\nfull/a.down\tstroke_p\nluan17/h.up\tnone\nzy9/question.up\tvtext:yyyyyyyyyyyyyyyy\nzy9/question.up.look\ttext\nnum/5.down.label\t \nnum/5.down\tnone	flipall Up/a full/a t9/1
+@1\tfirst-up\nzy9/question.down\tunheard_of\nzy9/question.down.look\ttext\nzy9/question.down.label\ta\nt9/2.down\tnone\nnum/5.down\tselect_to_start\nt9/2.down\tnone\nt9/2.down.look\ticon\nt9/2.down.label\tyyyyyyyyyyyyyyyyy\nfn/comma.down\ttext:A\nt9/2.up\tnone\nt9/2.up.look\ttext\nt9/2.up.label\t\\	set up 1 full/q
+@2\tfirst-down	flipall num/5 num/5
+@1\tfirst-down\no/.up\tredo\no/.down\tvtext:yyyyyyyyyyyyyyyy\no/.down.look\ticon\no/.down.label\tx\nt9/1.up.label\t你好\nt9/1.up\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/a.up\tfirst\nfull/a.up.look\ttext\nzy9/question.up\ttext:\\q\nfn/comma.down\tfield_start\nfull/q.up\tnone	apply first-down
+@2\tfirst-down\nt9/2.down\ttext:yyyyyyyyyyyyyyyy\nzy9/question.down\tfirst\nzy9/question.down.look\ttext\nfull/a.down\tclipboard\nfn/space.up.label\t$year年\nfn/space.up\ttext:x\nt9/9.up.label\t　\nt9/9.up\tselect_all\nfn/zero.up\trestore\no/.up\tpaste\nluan17/h.up\trestore	copied 
+\nnum/5.up\tf/irst\nfull/.down\tvtext:a\n#copied\tanother	flipall fn/space t9/2
+@1\tfirst-down\nzy9/question.down\tfield_end\nt9/9.up\tswipe_select\nt9/9.up.look\ttext\nt9/1.up\tnone\nnothing.up\ttext:yyyyyyyyyyyyyyyyy\nstroke/1.down\tquick_input\n#copied\tluan17\nfull/a.up\tselect_to_start\nfull/q.up\tvtext:$$\nfull/q.up.look\ttext	flip o/
+@2\tfirst-down\nzyfull/a.up\tnone\nx/\\\\.up\tnone\nfn/zero.up\tfirst\nfn/comma.down.label\t$$\nfn/comma.down\tfirst\nzy9/question.up\tvtext:a|b\nzy9/question.up.look\ttext\nzy9/question.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/h.up\ttext:\\q\nfull/h.up.look\ttext\nfull/h.up.label\tyyyyyyyyyyyyyyyyy\nx/\\\\.up\ttext:x\nUp/a.up.label\t　\nUp/a.up\ttext:copy	flip full/a full/
+@1\tsideways\nnum/5.down.label\t \nnum/5.down\tstroke_h	flip stroke/0
+@1\tfirst-down\nstroke/1.up\tedit_menu\nt9/2.down\tquick_input\no/😀.up\tvtext:a\\tb\no/😀.up\tvtext:$year年	copied luan17
+@1\tfirst-down\nt9/1.up\tnone\nfull/a.up\tfirst\nfull/a.up.look\\\ticon\nfull/a.up.label\t\nstroke/1.up\tselect_to_end\nfull/q.up\tnone\no/.down\tnone\nt9/2.up\tvtext:copy\nt9/2.up.look\ttext\nt9/2.up.label\t$year年	flip x/\\\\ full/h g14/as
+@1\nfn/space.up\ttext:a\\tb\nt9/2.u\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	copied stroke0
+@1\tfirst-down\r\nt9/1.up\tfirst\nt9/1.up.look\ttext\nt9/1.up.label\tcopy\r\nt9/2.up\tvtext:你好\nt9/2.up.look\ticon\nt9/2.up.label\tcopy\r\nfn/comma.down.label\t\nfn/comma.down\tselect_to_end\r\nfn/space.down\tnone\r\n#copied\tstroke	flip zy9/question t9/1
+@1\tsideways\nstroke/0.up.label\tA\nstroke/0.up\tvtext:$year年\nluan17/h.up\tcut	flip full/h t9/2 stroke/1
+@1\tsideways\nfull/.up.label\t\nfull/.up\tedit_menu\nfull/q.up\tnone\nstroke/0.up\tfirst	flip t9/2 t9/1 num/5
+@2\tfirst-down	copied luan17
+@1\tfirst-up\n#copied\tstroke\n#copied\tstroke0\nstroke/0.up\tvtext:yyyyyyyyyyyyyyyyy\nstroke/0.up.look\ttext\nfull/q.down\tnone	apply first-down
+@1\tfirst-down\nnothing.down\tunheard_/of\no/😀.up\temoji\no/😀.up.look\ttext\no/😀.up.label\t\\n\\r x\nfull/q.up\tfirst\nfull/q.up.look\ticon\nfull/q.up.label\t\\q\nt9/2.up.label\tyyyyyyyyyyyyyyyy\nt9/2.up\thide_keyboard\nfull/q.down\tquick_input\nfull/q.down.look\ticon\nfull/q.down.label\t2\nstroke/1.down\tvtext:a\\tb\nt9/1.up\tselect_to_end\nfn/zero.up\tselect_all\nfn/zero.up.look\ttext\nfn/zero.up.label\t\\n\\r x	apply first-down
+@1\tsideways\nfull/q.up\tnone\nfull/a.down\tstroke_z\nx/\\\\.down\tnone\nx/\\\\.down.look\ticon\nx/\\\\.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/9.down\tfirst	reset full/h fn/backspace
+@1\tfirst-down\nfn/backspace.down\tunheard_of\nfn/backspace.down.look\ttext\nfull/q.down\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\n#copied\tanother\nfull/q.up\tfirst\nstroke/0.up\ttext:\nstroke/0.up.look\ticon\nstroke/0.up.label\t2\n#copied\tstroke0\nnum/5.down\tvtext:a|b	all up 2 fn/backspace x/\\\\ t9/1
+@1\tsideways\nt9/1.down\tvtext:\nfull/h.down\trestore\nfull/h.down.look\ttext\nstroke/1.up.label\t\\n\\r x\nstroke/1.up\tnone\nzy9/question.up\ttext:a|b\nUp/a.down\tvtext:你好\nUp/a.down.look\ttext	flip full/
+@1\tfirst-down\r\no/.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\r\no/😀.up\tnone\no/😀.up.look\ticon\no/😀.up.label\ta|b	all both 0 Up/a
+@2\tfirst-down\n#copied\tstroke\nstroke/1.up\tnone\nstroke/1.up.look\ttext\ng14/as.up\tstroke_p\no/😀.up\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	copied stroke0
+\r\nfull/q.down.label\ta\nfull/q.down\tnone\r\no/😀.up\tvtext:2\no/😀.up.look\ticon\no/😀.up.label\t　\r\n#copied\tstroke\r\nfn/zero.up\tunheard_of\nfn/zero.up.look\ttext\r\nluan17/h.down\tstroke_s\r\n#copied\tluan17\r\no/😀.down.label\t2\no/😀.down\ttext:　\r\n#copied\tanother	all up 3 Up/a t9/2 o/
+@1\tfirst-up\r\n#copied\tstroke0\r\nfull/.up\tselect_all\nfull/.up.look\ttext\r\nt9/1.up\tnone	all both 1 zy9/question full/q
+:@1	flip stroke/1 nothing t9/1
+@1\no/😀.up\tvtext:x\nt9/1.down.label\t2\nt9/1.down\thide_keyboard\no/.down\tedit_menu	flip full/q nothing zyfull/a
+@1\tfirst-up\nstroke/1.down\ttext:b\nstroke/1.down.look\ttext\nstroke/1.down.label\ta\n#copied\tstroke\n#copied\tstroke\no/.up.label\tx\no/.up\tfirst\no/.down.label\ta\no/.down\tswitch_input_method	apply first-down
+\nfull/.up\tpaste\nUp/a.down\tchoose_input_method\nfull/h.up\tfirst	apply first-down
+@2\tfi\trst-down\nfn/backspace.up\tstroke_z\no/😀.up\temoji\nluan17/h.up\tfirst\nfull/h.up\tstroke_n\n#copied\tstroke0\nfull/.up\tnone\nfull/.up.look\ttext	set down 5 full/a
+@1\tfirst-up\nzy9/question.down\tstroke_z\nzy9/question.down.look\ttext\nt9/2.up\tvtext:yyyyyyyyyyyyyyyy\no/😀.up\ttext:yyyyyyyyyyyyyyyyy\ng14/as.up\tvoice\ng14/as.up.look\ttext\nfn/zero.down\tvtext:copy	set up 3 fn/comma
+@2\tfirst-down\r\nnothing.up\tfirst\nnothing.up.look\ttext\r\no/.down\tfirst\no/.down.look\ticon\no/.down.label\t2\r\nfull/q.up\tvtext:x\r\no/😀.up.label\tyyyyyyyyyyyyyyyy\no/😀.up\tfirst	flipall zy9/question
+@1\tfirst-down\ng14/as.up\tnone\nnothing.up\tstroke_p\nfull/a.up\tchoose_input_method\nnum/5.up\tnone\nfn/comma.up\tfirst	flipall zy9/question
+@1\nstroke/1.down\tfirst\nstroke/1.down.look\ttext\nstroke/1.down.label\t2\nzy9/question.up\tvtext:\nfn/comma.up\tnone\no/.up\tnone\nt9/2.down.label\t \nt9/2.down\tvtext:\\q\nfull/a.up\tswipe_select\nluan17/h.up\tnone\no/.up\tfield_end	all up 6 num/5
+@1\tfirst-up\nfn/zero.down\tundo\nfn/zero.down.look\ttext\nfn/zero.down.label\tcopy\nfull/a.down\tredo\nfn/backspace.down\tnone\nfn/backspace.down.look\ttext\no/.up\tfirst\n#copied\tstroke0\n#copied\tanother	all both 5 luan17/h full/a full/h
+@1\tfirst-up\nfull/h.down\tunheard_of\nfull/h.downx.look\ttext\nfull/h.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	set down 5 o/
+@1\tfirst-up\nfull/.up\ttet:你好\nstroke/0.up\tredo\nstroke/0.up.look\ttext\nstroke/0.up.label\tA\nfull/.down\ttext:2	flip Up/a t9/2 t9/2
+@1\tfirst-down\nfull/a.up\tselect_all\nx/\\\\.up\tswipe_select\nx/\\\\.up.look\ticon\nx/\\\\.up.label\t$year年\nfull/h.down\tvtext:a\\tb\nfn/comma.down.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfn/co|mma.down\tfirst\nzyfull/a.up\ttext:yyyyyyyyyyyyyyyy\nstroke/1.down\tnone	flipall full/h fn/backspace
+@1\nfull/q.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/q.up\tnone\nfull/a.down\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/a.down\tfirst\nnothing.up\tselect_to_start\nx/\\\\.up\tvtext:A\nfull/q.up\tstroke_n\nt9/2.up\ttext:$$\nt9/2.up.look\ttext\nt9/2.up.label\ta\\tb\nfull/q.up\tunheard_of	flip t9/9
+@1\tfirst-up\ng14/as.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfn/backspace.down\ttext:a|b\nfn/backspace.down.look\ttext\nfn/backspace.down.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nzy9/question.down\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\ng14/as.down.label\t2\ng14/as.down\ttext:x\nfull/h.up\tfirst\nfull/h.up.look\ttext\nt9/2.up\tundo\nfull/a.up\tnone\nfull/a.up.look\ttext	apply first-down
+@2\tfirst-down\r\n#copied\tanother\r\nstroke/1.up\tnone\r\nluan17/h.up\tfirst\nluan17/h.up.look\ttext\nluan17/h.up.label\t\r\nfn/zero.up\tunheard_of	flip nothing full/h
+\nnothing.up\ttext:你好	flipall t9/2
+@2\tfirst-down\no/.up\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hor:$hour:$hour:\ng14/as.up\tfirst\nt9/2.down\tvtext:A\nx/\\\\.down\tpaste\nx/\\\\.down.look\ttext	flip fn/comma full/h
+@1\tfirst-up	flipall stroke/0 g14/as
+@1\tfirst-down	flipall fn/space
+@1\tfirst-down\n#copied\tanother\nfull/h.up\tfirst\nfull/h.up.look\ttext\nfull/h.up.label\t \nstroke/1.up\tfirst\nstroke/1.up.look\ttext\nstroke/1.up.label\t\nnum/5.down\tfirst\nt9/1.up\ttext:yyyyyyyyyyyyyyyy\nfull/.up\tnone\nfull/.up.look\ticon\nfull/.up.label\tcopy	flipall fn/backspace fn/backspace full/q
+@1\tfirst-down\nstroke/0.up\tnone\nfull/.up\ttext:\nfull/.up.look\ttext\nfull/.up.label\t \nstroke/0.up\tfirst\nt9/2.down\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	flip num/5
+\n#copied\tstroke0\nUp/a.up\tedit_menu\n#copied\t\no/😀.up\tstroke_p\no/😀.up.look\ticon\no/😀.up.label\tyyyyyyyyyyyyyyyy\nfn/zero.up\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nzy9/question.up\tselect_all\nzy9/question.up.look\ttext\nx/\\\\.up\tnone	copied another
+@2\tfirst-down\n#copied\tluan17	flipall o/
+@1\tsideways\nt9/2.up\ttext:2\nt9/9.down\ttext:x\nluan17/h.down\ttext:a\nx/\\\\.up\tswipe_select\nfull/a.up\ttext:\\	flipall x/\\\\ fn/zero
+@1\nstroke/1.up\thide_keyboard\nfn/comma.up\tvtext:\\\nfn/zero.down\tfirst\nUp/a.up\tone\nx/\\\\.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	set down 4 full/q
+@1\tsideways\nt9/1.down.label\ta\nt9/1.down\tcut\n#copied\tanother\nx/\\\\.up\tstroke_p\nfull/.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/a.up\tedit_menu\nfull/a.up.look\ticon\nfull/a.up.label\t$$\nt9/1.up\tselect_to_end\nt9/1.up.look\ttext\nt9/1.up.label\t\n#copied\tstroke\nzy9/question.up\tunheard_of\nzy9/question\\.up.look\ticon\nzy9/question.up.label\tA	copied stroke
+@1\nfull/a.up\ttext:b\nfull/a.up.look\ttext\nfull/a.up.label\t\\n\\r x\nfn/space.up\tvtext:copy\nt9/9.down\tpaste\nt9/9.down.look\ttext\nfn/spa﻿ce.up\tnone\nx/\\\\.up\ttext:yyyyyyyyyyyyyyyy\nx/\\\\.up.look\ttext\nnothing.up.label\t$$\nnothing.up\ttext:yyyyyyyyyyyyyyyy\nfull/a.up\ttext:copy\nx/\\\\.up\tselect_to_end	flipall full/a o/
+@1\tfirst-down\nx/\\\\.up\tquick_input\nx/\\\\.up.look\ttext\no/😀.up\ttext:A\nt9/2.up\tnone	apply first-down
+@1\tsideways\nstroke/0.up\tpaste\nt9/2.up\ttext:$$\n#copied\tstroke\nfn/zero.up\ttrad_simp	copied luan17
+\nnum/5.up\tnone\nnum/5.up.look\ttext\nnum/5.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\n#copied\tanother\nnum/5.down\ttext:$$\nnum5.up\tredo\nt9/2.up\ttext:\\q	copied luan17
+@1\nfull/.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\no/😀.down\tfirst\nUp/a.up\ttext:x\nUp/a.up.look\ttext\nfull/a.down\ttext:a\\tb\nfull/a.down.look\ttext\nfull/a.down.label\ta\nfull/a.up\tnone\nfull/a.down\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/a.down.look\ttext\nzy9/question.down.label\ta\nzy9/question.down\ttext:	apply first-down
+@1\tfirst-down\nstroke/1.up\tvtext:$year年\n#copied\t\nt9/2.down.label\t\nt9/2.down\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nzy9/question.up\tvtext:a|b\nzy9/question.up.look\ticon\nzy9/question.up.label\t　\no/.up\ttext:\no/.up.look\ttext	flipall full/ x/\\\\
+@1\tfirst-up\nfull/a.down\tfirst\nfull/a.down.look\ticon\nfull/a.down.label\t\\n\\r x\nfull/a.down\tvoice\nfull/a.down.look\ttext\nfn/comma.down\tnone	flip full/q
+@1\tfirst-down\n#copied\t\nnum/5.down\ttrad_simp\nnum/5.down.look\ttext\nt9/2.up\ttext:\nt9/2.up.look\ttext\nluan17/h.up\tvtext:a\\tb	apply first-down
+@2\tfirst-down\nnothing.up\tnone\nnothing.up.look\ttext\nfn/zero.up\tnone	set down 4 o/
+@1\tfirst-up\nt9/2.up\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	flipall fn/comma
+@1\r\nt9/2.up\tselect_to_end\r\nt9/1.up\tfield_start\r\nt9/2.down\tfirst\nt9/2.down.look\ttext\r\nluan17/h.up\tvtext:\\\nluan17/h.up.look\ticon\nluan17/h.up.label\t你好\r\nfull/q.up\ttext:a\r\nnothing.down\tnone\r\nfull/a.up\tfirst\r\n#copied\t	flipall fn/comma full/h
+@1\tsideways\nx/\\\\.up\tfirst\nzy9/question.up\tnone\nfull/q.down.label\t$$\nfull/q.down\tvtext:$year年\nfull/a.down\tnone\nnum/5.up\tvtext:copy	flipall full/ full/h nothing
+@1\nfn/comma.up\tvtext:a\\tb\nfull/q.up\tfirst\nt9/2.up\ttext:x\nt9/2.up.look\ttext\nfn/comma.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nnum/5.up\ttext:A	flipall full/a
+@1\tfirst-up\nfull/a.up\tnone\nfull/a.up.look\ttext\nstroke/0.up.label\tyyyyyyyyyyyyyyyyy\nstroke/0.up\tchoose_keyboard\nfull/q.up\tfirst\nluan17/h.up\tstroke_h\n#copied\tstroke\nfull/h.up.label\t你好\nfull/h.up\tredo\nt9/9.down.label\ta\nt9/9.down\tfirst	copied luan17
+@1\nfull/q.down\tunheard_of\n#copied\tanother\n#copied\tstroke\nnum/5.down\tvtext:\\q\nnum/5.down.look\ttext\nnum/5.down.label\tA\nt9/2.up\tvtext:\nt9/2.up.look\ttext\nt9/2.up.label\t	reset full/a
+@1\tfirst-down\r\nfn/backspace.up\tvtext:yyyyyyyyyyyyyyyy	copied stroke0
+@1\tsideways\nfull/h.down\tswitch_input_method\nfn/comma.up\tfirst\nt9/2.up.label\t你好\nt9/2.up\tcut\nzy9/question.up\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nzy9/question.up.look\ttext\nfull/q.down\tnone\nfull/q.down.look\ttext\nfull/q.down.label\t\\\n#copied\t	flipall full/a zy9/question
+@1\tsideways\r\nfn/space.up\tfirst\nfn/space.up.look\ttext\nfn/space.up.label\tyyyyyyyyyyyyyyyyy	flipall o/😀 t9/2
+\nfull/a.down\ttext:\\\nfn/backspace.up\ttext:yyyyyyyyyyyyyyyy\n#copied\tstroke\no/.up\tclear	apply first-down
+@1\tfirst-up\nt9/2.up\tchoose_input_method\ng14/as.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\ng14/as.up.look\ttext\ng14/as.up.label\tb	reset t9/1 o/😀
+@2\tfirst-down\r\nfull/a.up\tchoose_input_method\nfull/a.up.look\ttext\r\nfull/a.up\tfirst\r\nzyfull/a.up\tunheard_of\nzyfull/a.up.look\ttext\r\nfull/h.up\ttext:2\r\nluan17/h.up\tnone	set down 4 t9/1
+@1\tfirst-down\nstroke/0.up\tclear\nstroke/0.up.look\ttext\nt9/9.up\tcopy\nt9/9.up.look\ttext\nfull/a.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/a.down.look\ttext\nfull/a.down.label\tyyyyyyyyyyyyyyyy\nx/\\\\.up\tvtext:a|b\nx/\\\\.up.look\ttext\nx/\\\\.up.label\tyyyyyyyyyyyyyyyy\nt9/9.down\thide_keyboard	set up 4 fn/space
+@1\tfirst-up\nfu:ll/q.up\tfirst	flipall stroke/1
+\nfull/.up\tedit_menu\nUp/a.down.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nUp/a.down\tvtext:a	flipall fn/zero Up/a
+@1\tfirst-down	reset o/😀
+@1\tfirst-down\nUp/a.down\tclipboard\nnum/5.down.label\t$year年\nnum/5.down\tstroke_h\nfull/.down.label\t\\n\\r x\nfull/.down\tfirst\nnothing.down\tnone	set down 0 g14/as
+@2\tirst-down	flipall t9/2 t9/1 nothing
+@1\nnothing.down\tfirst\ng14/as.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\ng14/as.down.look\ttext\ng14/as.down.label\ta\nt9/2.up\tfirst\nt9/2.up.look\ttext\nnum/5.up\tstroke_s\nnum/5.up.look\ttext\nfull/q.down\tcopy\nfull/q.down.look\ticon\nfull/q.down.label\tyyyyyyyyyyyyyyyyy\nt9/2.up\tstroke_p\nstroke/1.up\tvtext:a|b\nstroke/1.up.look\ttext\nfull/.up\tnone	apply first-down
+@2\tfirst-down\ng14/as.up\tfirst	copied 
+\nx/\\\\.down\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:	copied another
+@2\tfirst-down\nluan17/h.up\tcopy\nstroke/1.up\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:	flipall full/q stroke/0 full/q
+@2\tfirst-down\nnothing.down\tvtext:\\q\nstroke/0.down\tfirst\nstroke/1.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nstroke/1.up\tredo	flipall stroke/1 t9/2 t9/9
+@1\tfirst-up\r\nzyfull/a.down.label\t2\nzyfull/a.down\tunheard_of\r\nt9/9.down\tselect_all\nt9/9.down.look\ticon\nt9/9.down.label\tb\r\nnum/5.down\tnone\r\nstroke/1.up.label\tb\nstroke/1.up\tselect_to_end	copied stroke
+@1\tfirst-down\nfull/q.down\tselect_to_start\no/😀.up\tfirst\n#copied\tanother\nt9/1.down\tnone	copied 
+@1\tfirst-down\r\nnothing.down\tnone\nnothing.down.look\ticon\nnothing.down.label\t\r\nfull/q.up.label\tb\nfull/q.up\tfirst	all both 3 g14/as nothing
+@1\tfirst-down\ng14/as.up\ttext:$year年\ng14/as.up.look\ttext\nfn/space.down.label\ta\nfn/space.down\tfirst	apply first-down
+@1\tfirst-up\nfn/zero.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfn/zero.up\tnone\no/😀.up\tchoose_input_method	flipall luan17/h
+@1\tfirst-down\nfull/a.up.label\t\nfull/a.up\tvtext:copy\nfn/backspace.up\tvtext:x\ng14/as.up.label\t$year年\ng14/as.up\thide_keyboard\n#copied\tstroke\no/😀.down\tvtext:　\no/😀.down.look\ttext\nfull/a.down.label\t$year年\nfull/a.down\ttext:　	flip t9/2 o/😀
+\nzy9/question.down.label\tA\nzy9/question.down\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\no/😀.down\tvtext:\\q\no/😀.up\ttext:2\no/😀.up.look\ttext\nzy9/question.down\tnone\nzy9/question.down.look\ttext\nstroke/1.up.label\t\nstroke/1.up\tpaste\nfull/h.up\tunheard_of	flipall g14/as luan17/h
+@1\r\nfull/a.up\ttext:$$\r\n#copied\tstroke\r\nstroke/1.down\tnone	copied 
+@1\tsideways\nt9/2.down\tnone	set down 6 fn/zero
+@1\tfirst-up\nx/\\\\.up\tnone\nluan17/h.up\tnne\nluan17/h.up.look\ttext\nfull/a.down\tfirst\n#copied\tstroke0	flip num/5 t9/2
+\nt9/2.up\ttext:a\nt9/2.up.look\ttext\nfull/q.up\tnone\n#copied\tluan17\ng14/as.down\tunheard_of\ng14/as.down.look\ticon\ng14/as.down.label\ta\\tb	flipall x/\\\\
+\ng14/as.down\tunheard_of\nt9/2.down\ttext:	copied 
+@2\tfirst-down\nfull/q.down.label\t2\nfull/q.down\tfield_end\nfull/.down\tnone\nfull/.down.look\ttext\nfull/.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/h.up\tstroke_h\no/😀.down\tpaste\nfn/zero.down.label\tcopy\nfn/zero.down\tswipe_select	apply first-down
+@1\tfirst-down\nUp/a.up\tnone\no/😀.up\tfirst\no/😀.up.look\ttext\no/😀.up.label\t\nfn/zero.up\tvtext:a\nfn/zero.up.look\ttext\nfn/zero.up.label\ta|b\nt9/1.up.label\tyyyyyyyyyyyyyyyy\nt9/1.up\ttext:a\\tb\nfn/space.up\temoji\nfn/space.up.look\ttext\nstroke/0.down.label\tb\nstroke/0.down\thide_keyboard	apply first-down
+@1\tfirst-down\nfn/zero.up\tclipboard\n#copied\tstroke0\nfull/a.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/a.up\tvtext:yyyyyyyyyyyyyyyy\nfn/backspace.down.label\t\\q\nfn/backspace.down\tnone	copied stroke
+@1\tfirst-up\r\nnum/5.up.label\t　\nnum/5.up\tswipe_select\r\no/😀.down\tnone\r\nnothing.down\tfirst\nnothing.down.look\ttext\r\no/.up\tunheard_of\r\nfull/q.up\tchoose_keyboard\nfull/q.up.look\ttext\r\nstroke/1.up\ttext:a	reset t9/9 fn/comma
+@2\tfirst-down\nUp/a.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nnum/5.up\tnone\nnum/5.up.look\ttext\nnum/5.up.label\t$year年\nfull/h.up\tnone	reset t9/2
+@1\tsideways\r\no/😀.up\ttext:yyyyyyyyyyyyyyyy\no/😀.up.look\ticon\no/😀.up.label\t\r\n#copied\tstroke\r\ng14/as.up\tswitch_input_method\ng14/as.up.look\ttext\ng14/as.up.label\tx\r\nt9/1.up\tstroke_n\r\nfn/comma.up.label\t\\q\nfn/comma.up\tvtext:$$	set down 1 full/a
+@2\tfirst-down\nfn/zero.up\ttext:a|b	set down 2 fn/backspace
+@1\nfull/.up.label\t\\\nfull/.up\tfirst\nfull/a.u.label\t\\\nfull/a.up\tvtext:\nx/\\\\.up\tvtext:$$\nx/\\\\.up.look\ticon\nx/\\\\.up.label\ta|b\nx/\\\\.down\tfield_end\nx/\\\\.down.look\ticon\nx/\\\\.down.label\t2\nnothing.down\tvtext:yyyyyyyyyyyyyyyy\nnothing.down.look\ticon\nnothing.down.label\tyyyyyyyyyyyyyyyyy\nfull/q.up\tunheard_of\nfull/q.up.look\ttext\nfull/.up\tnone	flipall Up/a zy9/question
+@1\tfirst-down\no/.down\ttext:yyyyyyyyyyyyyyyy\nt9/2.up\tunheard_of\no/😀.up\ttext:yyyyyyyyyyyyyyyyy\n#copied\tluan17\nluan17/h.up\ttrad_simp\nfull/a.up\tstroke_s	flipall Up/a fn/zero t9/2
+@1\tfirst-down\r\nfn/zero.up\ttext:　\r\ng14/as.down\tnone\ng14/as.down.look\ttext	copied stroke
+@2\tfirst-down\nluan17/h.down\tchoose_keyboard\n#copied\tluan17	flipall zy9/question full/h zy9/question
+@1\r\nzyfull/a.down\ttext:A	set up 0 t9/2
+@1\tfirst-down\nstroke/0.down\ttext:\\n\\r x\nt9/9.up\tpaste\nt9/9.up.look\ttext\nt9/9.up.label\tyyyyyyyyyyyyyyyy\nstroke/1.up\temoji\nnum/5.down\tnone	flip stroke/0 zyfull/a
+@1\tfirst-down\nnothing.down\ttext:copy\nfull/a.down\tfield_start\nx/\\\\.up\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/2.down\tfirst\nzyfull/a.up\tfirst	apply first-down
+@1\tfirst-down\nUp/a.down\tfirst\nfn/comma.down\tnone\nx/\\\\.up\ttext: \nx/\\\\.up.look\ttext\n#copied\tstroke0\nstroke/1.up\tunheard_of\nluan17/h.down\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nluan17/h.down.look\ttext\nluan17/h.down.label\ta\nUp/a.up.label\t\nUp/a.up\tvtext:\\n\\r x	all down 4 full/a full/q fn/backspace
+@1\tsideways\nfn/zero.up\tundo	set down 2 fn/comma
+@1\nfn/space.up\tselect_to_start\nfull/.up\tclear\nfull/q.up\tnone\nstroke/0.up\tvtext:x\nstroke/0.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nstroke/0.up\tpaste	reset fn/backspace t9/2 o/
+@2\tfirst-down\nfn/comma.up\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfn/comma.up.look\ttext\nfn/comma.up.label\t$year年\nzyfull/a.up\tstroke_h\nfn/zero.down\tnone\nfull/.up.label\t\\\nfull/.up\tnone\nfn/backspace.up\tvtext:　	flipall zy9/question
+@1\nfull//a.down.label\t$year年\nfull/a.down\ttext:\no/.up\tfield_end\nfull/a.up\tselect_to_start	apply first-down
+@1\tfirst-down\nfn/backspace.up.label\t$$\nfn/backspace.up\tnone\nt9/2.up\ttext:\nstroke/1.up.label\ta\\tb\nstroke/1.up\tvtext:你好\n#copied\tluan17\nnum/5.up\tedit_menu\nnum/5.up.look\ttext\nnum/5.up.label\t\\n\\r x\nstroke/1.down\tvoice\nfull/a.down\tfirst\nfull/a.down.look\ttext\n#copied\tstroke0	flip fn/backspace
+\nt9/2.down\tnone\nt9/9.down\tvtext:yyyyyyyyyyyyyyyy\nt9/9.down.look\ttext\nfull/h.up\tstroke_s\nfull/h.up.look\ttext\nt9/2.up\temoji	flipall Up/a
+@1\tfirst-down	all both 3 full/a g14/as fn/zero
+@1\tfirst-up\ng14/as.up\ttext:b\nt9/2.down\tundo\nfull/.up\tnone\n#copied\tluan17\nfull/q.up\ttext:$$	apply first-down
+@1\tfirst-down	flipall nothing fn/backspace full/q
+@1\n9/1.up.label\tcopy\nt9/1.up\tstroke_n	flipall g14/as fn/space t9/1
+@1\tfirst-up	reset t9/2
+@2\tfirst-down\nfull/a.up\tnone\nfull/a.up.look\ttext\nt9/9.up\tnone\ng14/as.up\tvtext:b\ng14/as.down.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\ng14/as.down\ttext:yyyyyyyyyyyyyyyy\n#copied\tanother	apply first-down
+@1\tfirst-down\nzyfull/a.up.label\t\\q\nzyfull/a.up\tstroke_p\nfn/backspace.down.label\t你好\nfn/backspace.down\tvtext:A\nx/\\\\.down\tfield_end	copied stroke
+@1\tfirst-down\nzyfull/a.down\tvtext:　\nt9/2.up.label\ta\nt9/2.up\tfirst\nt9/9.up\tvtext:x\n#copied\tstroke	reset Up/a t9/2
+@1\tfirst-down\no/.down\tnone\ng14/as.down\tclear\nfull/a.up.label\t　\nfull/a.up\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\no/.up\tfirst\ng14/as.up\tfirst	flipall luan17/h
+\nzy9/question.up\tnone\nzy9/question.up.look\ttext\nzy9/question.up.label\tb\no/😀.down\tnone\no/😀.down.look\ttext\no/😀.down.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	apply first-down
+@1\tfirst-down	reset full/a x/\\\\
+@1\nzy9/question.down\tquick_input\nfull/a.up\ttext:a\nfull/a.up.look\ttext\nfull/q.up.label\t\\n\\r x\nfull/q.up\ttext:yyyyyyyyyyyyyyyy\nt9/1.down\ttext:\nt9/1.down.look\ttext\nt9/1.down.label\t\\n\\r x\nt9/2.up\ttext: \no/.down\tnone	copied another
+@1\tsideways\n#copied\tanother	reset num/5 t9/2
+@1\tsideways\nnothing.up\tnone\nnothing.up.look\ttext\nUp/a.up\ttext:x\nUp/a.up.look\ttext\nUp/a.up.label\tx\nt9/2.up\ttext:yyyyyyyyyyyyyyyy\ng14/as.up\tselect_to_end\nt9/.up\tnone\nnum/5.up\tnone\nnum/5.up.look\ttext\nnum/5.up.label\tyyyyyyyyyyyyyyyy\nfn/backspace.down\tvtext:\nfn/backspace.down.look\ttext	apply first-down
+@1\tfirst-down\n#copied\t\nt9/9.up\ttext:　\nt9/9.up.look\ttext\nnum/5.up\tchoose_input_method\nUp/a.up\ttext:$year年\n#copied\tanother	copied stroke
+@2\tfirst-down\r\nstroke/0.down\tnone\r\nluan17/h.down.label\tx\nluan17/h.down\tnone\r\nt9/2.up\tnone\r\nfull/a.down\tredo\nfull/a.down.look\ttext\nfull/a.down.label\t\r\nt9/2.down\ttext:a\\tb\nt9/2.down.look\ttext\r\n#copied\t\r\nzy9/question.down\tstroke_n\r\n#copied\t	set up 5 o/😀
+@1\tfirst-down\nt9/9.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/9.up.look\ticon\nt9/9.up.label\tyyyyyyyyyyyyyyyyy\nzyfull/a.up.label\tA\nzyfull/a.up\tnone\nfull/h.up\tfirst	flipall t9/1 full/h x/\\\\
+@1\no/😀.down.label😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\no/😀.down\tnone	flip luan17/h
+@1\tfirst-down\nt9/1.down\tvtext:\\q\nzy9/question.up\tvtext:你好	all down 1 t9/9
+@1\tsideways\nfn/backspace.up\tfirst\nfn/backspace.up.look\ticon\nfn/backspace.up.label\ta|b\nzyfull/a.up\ttrad_simp\nfull/q.down\tswipe_select	copied 
+@2\tfirst-down\nstroke/0.down\tnone\nzy9/question.up\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/q.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/9.up.label\t\\n\\r x\nt9/9.up\ttext:\nfull/h.down\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/h.down.look\ttext\n#copied\tanother\no/.up.label\tyyyyyyyyyyyyyyyy\no/.up\tnone	flip num/5 o/ t9/2
+@1\tfirst-up\nfull/h.up\tfield_end\nfull/h.up.look\ttext\no/.down\tclipboard\no/.down.look\ttext\nUp/a.up\ttext:2\nUp/a.up.look\ttext\nstroke/0.up\ttext:a	flipall stroke/1 o/
+@1	flipall Up/a
+@1\tfirst-up\r\nfull/h.down\thide_keyboard\r\no/.up\tfirst\r\ng14/as.up\tfirst\ng14/as.up.look\ttext\r\nfull/h.up\tfirst	flip o/ t9/2 stroke/1
+ @1	flipall fn/comma fn/space
+@2\tfirst-down\r\n#copied\tanother\r\nUp/a.up\tunheard_of\nUp/a.up.look\ttext\r\nfn/comma.up\tvtext:a|b\nfn/comma.up.look\ticon\nfn/comma.up.label\t\\n\\r x\r\nt9/1.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/1.down\tfirst\r\nfn/comma.up\tvtext:\\\r\nnothing.up\tnone\r\nfn/zero.down\tfirst\nfn/zero.down.look\ticon\nfn/zero.down.label\tb\r\nt9/1.down\tfirst	set up 0 nothing
+@1\r\nfn/comma.up\tcut\nfn/comma.up.look\ttext\r\nt9/2.down\tnone\nt9/2.down.look\ttext\r\n#copied\tanother\r\n#copied\tstroke0	flip zy9/question
+@2\tfirst-down\nfull/a.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/a.down\tpaste\nt9/1.down\tpaste\nx/\\\\.down\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	all both 4 stroke/0 zy9/question
+\nluan17/h.up\tvtext:\\\nstroke/1.down\ttext:$year年	reset Up/a o/😀 t9/2
+@2\tfirst-down\no/😀.down\tvtext:　\no/😀.down.look\ttext\no/😀.down.label\tyyyyyyyyyyyyyyyyy\nfull/.up\tnone\nfull/.up.look\ttext\nfull/.up.label\tcopy\no/😀.up.label\tA\no/😀.up\thide_keyboard\nUp/a.down.label\tA\nUp/a.down\tcut\nzy9/question.up\tfirst\nfull/q.up\tvtext:a|b\nt9/9.down\tfirst\nt9/9.down.look\ttext\nt9/9.down.label\ta	all both 2 full/ stroke/0 Up/a
+@1\tsideways\nUp/a.up\ttext:$year年@\nUp/a.up.look\ttext\nUp/a.up.label\t你好\n#copied\tluan17\nfn/backspace.up\tvtext:\\\no/😀.down\tselect_to_end	all both 5 o/
+@1\tsideways\n#copied\tluan17\nt9/1.up\tnone\n#copied\tstroke\nfn/zero.down.label\t\\\nfn/zero.down\tvtext:　\nstroke/0.up.label\ta\nstroke/0.up\tnone\n#copied\tstroke\nzyfull/a.up.label\tyyyyyyyyyyyyyyyy\nzyfull/a.up\trestore\no/.down\tfirst	set down 6 g14/as
+\n#copied\tluan17\ng14/as.down\thide_keyboard	flip fn/backspace
+@1\tfirst-down\nnum/5.up\ttext:\\n\\r x\no/.down\tfirst\nfull/q.up\ttext:A\nfn/backspace.down.label\tyyyyyyyyyyyyyyyy\nfn/backspace.down\tedit_menu\ng14/as.up\tvoice\nstroke/0.up\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	flip full/a nothing
+@1\tfirst-down\nzy9/question.up.label\t你好\nzy9/question.up\ttext:	flipall Up/a stroke/1 full/h
+@1\tsideways\nzy9/question.up\trestore\no/😀.up\thide_keyboard	flip fn/backspace
+@1\tfirst-down\nt9/2.up\tnone\nt9/2.up.look\ttext	flipall full/a
+@1\tfirst-up\no/😀.up\tnone\no/😀.up.look\ttext\no/😀.up.label\tyyyyyyyyyyyyyyyy\nfn/zero.down\tnone\nfn/zero.down.look\ttext\nfn/zero.down.label\tA\ng14/as.up\ttext:$year年\ng14/as.up.look\ttext\ng14/as.up.label\t$year年\nt9/9.up\tfirst\nt9/9.up.look\ttext\nt9/9.up.label\ta\nnothing.down\tvtext:\\n\\r x\nzy9/question.up\tredo\nfn/space.up.label\tyyyyyyyyyyyyyyyy\nfn/space.up\tvtext:$$\nfn/zero.up.label\t\\q\nfn/zero.up\tnone	flipall full/a x/\\\\ nothing
+@1\tfirst-down\nUp/a.down\ttext:yyyyyyyyyyyyyyyy\nUp/a.down.look\ttext\nt9/9.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nUp/a.down\tcut\nfull/q.up\tvtext:你好\nzyfull/a.up\ttext: 	set down 3 full/h
+@1\tsideways\nt9/2.down\tvoice\nfull/a.up\thide_keyboard\nfull/q.up\tvtext:x\nfull/q.up.look\ttext\nfull/q.up.label\t　\nfn/zero.up\tnone\nfn/zero.up.look\ttext\nfull/a.up\ttext:\nfn/space.up\tvtext:copy\nnothing.up\tvtext:b	set down 5 full/q
+@1\ng14/as.up\ttext:$$\n#copied\tluan17	flip full/a fn/comma
+\nstroke/1.down\tfirst\nstroke/1.up\trestore\nx/\\\\.down\tvtext:A\nx/\\\\.down.look\ticon\nx/\\\\.down.label\ta|b	reset full/a fn/space stroke/1
+@1\tfirst-down\no/.up\tvtext:\\q\n#copied\t\n#copied\tstroke0\nfull/a.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/a.down\tstroke_h\nx/\\\\.down\tundo\nUp/a.up\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nUp/a.up.look\ttext\nUp/a.up.label\t\\q\nzyfull/a.down\tcut	reset Up/a
+@1\tfirst-down	apply first-down
+@1\tfirst-down\r\ng14/as.up\tvtext:a\ng14/as.up.look\ttext\ng14/as.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:	flipall t9/2
+@1\tfirst-down\n#copied\tstroke0\n#copied\tstroke0\no/.up\tstroke_p\no/.up.look\ttext\nfull/h.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/h.up\tvoice	set down 4 o/😀
+@1\tfirst-down\no/😀.up\ttext:a\\tb	all down 6 o/😀
+@1\tsideways\nstroke/1.up\tstroke_n\nnothing.up\tfirst\nnothing.up.look\ticon\nnothing.up.label\tA\n#copied\t	copied stroke
+@1\tsideways\nnothing.down\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\no/.down\tvtext:a|b\nx/\\\\.up\tvtext:\nfull/.down\tfirst\nluan17/h.down\tswitch_input_method\nluan17/h.down.look\ticon\nluan17/h.down.label\tb	set down 4 fn/backspace
+@1\nluan17/h.up\ttext:2\nluan17/h.up.look\ttext\nfn/backspace.down.label\tA\nfn/backspace.down\tedit_menu\nfn/comma.up\tnone\ng14/as.down\ttext:\\n\\r x\nt9/9.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/9.up\ttext:a\nt9/9.up\tfield_start\nt9/9.up.look\ttext\nt9/9.up.label\tyyyyyyyyyyyyyyyy	reset fn/zero t9/2
+@1\tfirst-up\nfull/.up.label\ta|b\nfull/.up\trestore	reset full/ fn/zero o/
+@2\tfirst-down\nstroke/1.up\tvtext:yyyyyyyyyyyyyyyyy\nstroke/1.up.look\ttext\nstroke/1.up.label\ta\\tb\n#copied\tluan17\nt9/2.up.label\ta\\tb\nt9/2.up\ttext:　\n#copied\tluan17\nx/\\\\.up\ttrad_simp\nzy9/question.up\tvtext:你好	copied stroke
+@1\tfirst-down\nt9/1.up\tfirst\no/😀.up\tvtext:b\n#copied\tanother\nluan17/h.up\tnone\nzy9/question.up\ttext:$year年\nzy9/question.up.look\ttext\nt9/1.up\tnone\ng14/as.up\tfirst	flipall t9/1
+@1\tfirst-dwn	all down 6 nothing full/h o/
+@1\tfirst-down\ng14/as.up\tvtext:x\nfn/zero.down.label\t\nfn/zero.down\tvtext:b	set down 2 full/q
+@1\nstroke/1.down\tunheard_of\nfull/h.up\tnone\nfull/h.up.look\ttext\nfull/h.up.label\ta\ng14/as.up\tvtext:你好\nt9/1.up.label\ta\nt9/1.up\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:	set up 3 full/h
+@2\tfirst-down\n#copied\tstroke\nnum/5.up\tunheard_of	copied another
+@2\tfirst-down\nfn/backspace.up\ttext:yyyyyyyyyyyyyyyyy\nfn/backspace.up.look\ttext\nfn/space.down\tstroke_z\nfn/space.down.look\ttext\ng14/as.up\tfirst\ng14/as.up.look\ttext\ng14/as.up.label\ta|b	copied another
+@1\tsideways\nt9/2.up.label\ta\nt9/2.up\trestore\nnum/5.down\ttext:\\\nnum/5.down.look\ttext\nx/\\\\.up\tedit_menu\n#copied\tstroke0\nfn/comma.up\ttext:\\q\nfn/comma.up.look\ttext\nx/\\\\.up\tvtext:yyyyyyyyyyyyyyyyy\nUp/a.up\tfirst	copied 
+@1\tfirst-up\r\no/😀.down\tselect_to_start\no/😀.down.look\ttext\no/😀.down.label\t\\\r\nfn/space.up\tnone\r\no/😀.up\tvtext:A	flipall full/
+@1\tfirst-down\n#copied\tstroke\nzyfull/a.up\ttext:x\nzyfull/a.up.look\ttext\nx/\\\\.down.label\ta\nx/\\\\.down\tvtext: \n#copied\tluan17\nfull/a.down\ttext:yyyyyyyyyyyyyyyy\no/.down\tvtext:\\q\no/.down.look\ticon\no/.down.label\ta\nt9/9.up\ttext:copy\nfull/a.down\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	copied stroke0
+@2\tfirst-down\n#copied\t\no/.up\tnone\nzyfull/a.up.label\tcopy\nzyfull/a.up\tquick_input	reset stroke/1 zy9/question t9/9
+\nfull/q.up\tvtext:a\\tb\nfull/q.up.look\ttext\nfull/q.up.label\t\\	copied luan17
+@1\tfirst-down	flip full/a full/q zy9/question
+@1\tfirst-up\nfn/comma.up\tfirst\no/.up.label\t你好\no/.up\ttext:\\q\nfull/a.down\tfirst\nt9/9.up\tvtext:b\nfull/q.up\trestore	apply first-down
+@1\tfirst-up\nfn/backspace.up\tnone\nfn/backspace.up.look\ttext\nstroke/0.up\ttext:a\nfn/backspace.up\tquick_input\nfn/space.up\tswitch_input_method\nfn/space.up.look\ttext\no/😀.up\tnone\no/😀.up.look\ticon\no/😀.up.label\t\nt9/2.down\ttext:$year年\nfull/h.down\tfirst\nfull/h.down.look\ttext\nfull/h.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\n#copied\tluan17	apply first-down
+@1\tfirst-down\nstroke/1.up.label\t你好\nstroke/1.up\tfirst\no/😀.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\no/😀.up\tfirst\nfn/space.up\thide_keyboard\nfn/space.up.look\ticon\nfn/space.up.label\t　\n#copied\tluan17\nfn/backspace.up\ttext:2\nnum/5.up\tcopy\nstroke/0.down.label\tyyyyyyyyyyyyyyyy\nstroke/0.down\tnone	flip full/ stroke/1
+@1\nfn/backspace.up\tvtext:a\nstroke/0.down.label\t\\\nstroke/0.down\tfirst\nx/\\\\.up\tnone\nx/\\\\.up.look\ttext\nfull/h.up\tfirst\nstroke/0.down\tfirst\nstroke/0.down.look\ticon\nstroke/0.down.label\t$$\nt9/9.up\temoji\nt9/9.up.look\ttext\nnum/5.down\ttext:copy\nfull/q.down\tnone\nfull/q.down.look\ttext\nfull/q.down.label\ta|b	set up 1 t9/1
+@1\nfn/backspace.down\temoji\nfn/backspace.down.look\ttext	reset full/ full/a stroke/1
+@2\tfirst-down\nx/\\\\.up\tredo\nt9/2.down.label\t你好\nt9/2.down\tstroke_z\nUp/a.down\tfirst\nx/\\\\.up\tvtext:yyyyyyyyyyyyyyyy\nx/\\\\.up.look\ttext\nx/\\\\.up.label\tb\nfull/q.up\tstroke_n\nfull/q.up.look\ticon\nfull/q.up.label\t\nzy9/question.down\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\no/.up\tnone	flipall fn/zero full/h
+@2\tfirst-down\nfn/space.up.label\tyyyyyyyyyyyyyyyy\nfn/space.up\ttext:	flipall full/a fn/comma full/h
+@1\nUp/a.down\ttrad_simp\nfn/comma.up\tnone\nfn/comma.up.look\ttext\nfn/comma.up.label\ta\nt9/2.up\tunheard_of\nt9/2.up.label\tb\nt9/2.up\tselect_to_end	flipall fn/comma full/
+@1\tfirst-up\n#copied\tanother\nzy9/question.down\ttrad_simp\nzy9/question.down.look\ticon\nzy9/question.down.label\tcopy\nUp/a.down\tvtext:yyyyyyyyyyyyyyyy\nstroke/1.up.label\t你好\nstroke/1.up\tfirst\nluan17/h.down\tnone\nfull/h.up\ttext:yyyyyyyyyyyyyyyyy\nfull/h.up.look\ttext\nfull/h.up.label\t	copied stroke0
+@1\tfirst-down\nt9/2.up\tstroke_n\nt9/1.down.label\ta\nt9/1.down\tnone\nt9/2.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nt9/2.up\tfirst	apply first-down
+\no/.up\tvtext:\nfn/comma.up\tstroke_p\nzy9/question.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\ng14/as.up\tvtext:a\nfn/space.up.label\t2\nfn/space.up\tfirst	flipall zy9/question fn/backspace full/
+@1\tfirst-up\n#copied\tluan17\nluan17/h.up\tfirst\nzyfull/a.up.label\ta\nzyfull/a.up\tstroke_s\nluan17/h.up\tvtext:\nluan17/h.up.look\ttext\nUp/a.up\ttext:\\q\n#copied\tstroke\nfn/space.up\tvtext:yyyyyyyyyyyyyyyy	apply first-down
+\n#copied\tstroke\nzyfull/a.up\tvtext:$$	reset full/ full/h Up/a
+@1\tfirst-down\nt9/1.down\tnone\nt9/1.down.look\ttext\nt9/1.down.label\tA\nx/\\\\.up\tvtext:yyyyyyyyyyyyyyyy\n#copied\tstroke0\nfull/q.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\n#co　pied\tanother	flipall o/😀
+@1\tfirst-up\n#copied\t\nfull/a.up\tnone\nt9/2.down\tfirst\nt9/2.down.look\ttext\n#copied\tstroke	all down 2 fn/space full/
+@1\tfirst-up\nfn/backspace.up\tfield_start\nUp/a.down\tswitch_input_method\nfn/backspace.up\ttext:\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t　	flip full/q
+@2\tfirst-down\nfull/.up\tfirst\nfn/space.up\tvtext:x\nt9/2.up\tunheard_of\nt9/2.up.look\ttext\nfn/space.up\tfirst\nfn/space.up.look\ttext\nfn/space.up.label\tcopy\nt9/9.up\ttext:A\nfn/backspace.up\tunheard_of	all down 1 t9/2 num/5
+@1\tsideways\nfull/a.down\tfirst\nzyfull/a.down\tstroke_h\nzyfull/a.down.look\ttext\nzyfull/a.down.label\t2\nluan17/h.up\tfield_end\nzyfull/a.down\tfirst\nfull/a.down\ttext:你好\nfull/a.down.look\ttext\nnum/5.up\tnone\nnum/5.up.look\ttext\nfn/backspace.up\ttext:\\\no/😀.up\tpaste\no/😀.up.look\ttext\no/😀.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	copied stroke0
+@2\tfirst-down\nfull/h.up\temoji\nzy9/question.up\tnone\nzy9/question.up.look\ttext\nzy9/question.up.label\tcopy\nfull/q.up\tunheard_of\nfull/q.up.look\ttext\nfull/q.up.label\t\\\nluan17/h.down\tfirst\nluan17/h.down.look\ttext\nt9/9.down\tnone\nt9/9.down.look\ttext\nfull/q.down\ttext:\nfn/zero.up\tnone\nfn/zero.up.look\ttext\nfn/zero.up.label\t　	flipall fn/comma
+@1\tfirst-up	copied luan17
+@1\n#copied\tanother\nfn/zero.down\ttext:$year年\n#copied\tstroke0\nfull/q.up\ttext:\\q\nt9/2.down\tfirst\nnum/5.up\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nnum/5.up.look\ttext	flipall fn/comma
+@1\tfirst-down\r\n#copied\tanother\r\ng14/as.up\tvtext:　\ng14/as.up.look\ticon\ng14/as.up.label\t\r\no/.down.label\t2\no/.down\tnone\r\nzy9/question.up\tnone\r\nzyfull/a.down\tnone\r\nzy9/question.up.label\ta|b\nzy9/question.up\tvtext:$year年\r\nzyfull/a.up\tvtext:a	all down 1 num/5 nothing full/q
+@2\tfirst-down\n#copied\tanother	reset o/ t9/2 stroke/0
+@1\tfirst-down\nstroke/1.down\tnone\n#copied\tstroke0\nfull/a.up\tchoose_keyboard\nt9/2.up\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/h.up\ttext:\\q\no/.up\tselect_to_start\nzy9/question.down\tchoose_keyboard	flipall fn/comma
+@2\tfirst-down\nt9/1.down\tclear\nt9/1.down.look\ttext\ng14/as.down\tunheard_of\nstroke/1.up\tnone\nstroke/1.up.look\ttext\nfn/comma.up\tselect_to_start\nUp/a.up\tvtext:\\\n#copied\tstroke\nUp/a.down\tunheard_of	flip full/ zy9/question
+@1\nfn/zero.up\tnone\nfn/zero.up.look\ttext\nfn/backspace.up\tfirst\nUp/a.up\tfirst	reset t9/2 nothing
+@1\tsideways\nstroke/0.up.label\t\\q\nstroke/0.up\tredo\nt9/1.up\tvtext:yyyyyyyyyyyyyyyy	reset full/ x/\\\\
+@\tfirst-down	set down 6 Up/a
+@2\tfirst-down\r\nx/\\\\.up\tstroke_z\r\nUp/a.down\ttrad_simp\r\nfull/.up\tnone\r\nfull/.up\tfirst\nfull/.up.look\ttext\r\nluan17/h.up\ttrad_simp\r\nfull/q.up\tfirst	flipall full/a
+\n#copied\tstroke0\nstroke/1.p\tstroke_p\nstroke/1.up.look\ttext\nUp/a.up\ttext:b\ng14/as.down\tnone	set up 4 full/a
+@1\tfirst-down\ng14/as.up.label\ta|b\ng14/as.up\tnone\nfn/space.up\tstroke_p\nnothing.down.label\tx\nnothing.down\tnone	flipall fn/space o/😀
+@1\tsideways\nfull/a.up\tvtext:　\nfull/a.up.look\ttext\nt9/9.up\ttext: \n#copied\tanother\nfull/q.up\tvtext:\\q\nfn/zero.down.label\tyyyyyyyyyyyyyyyy\nfn/zero.down\tvtext:copy\nfull/a.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/a.down.look\ttext\nfull/a.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/q.up\tfirst	flipall fn/zero t9/1 num/5
+@1\tfirst-up\nfull/h.down\tnone\no/.down\tvtext:copy\no/.down.look\ttext\no/.down.label\ta\nnum/5.down\tvtext:x\n#copied\tluan17\nx/\\\\.up\tswipe_select\nx/\\\\.up.look\ttext\nx/\\\\.up.label\tx	flip num/5
+@1\tfirst-up\no/😀.down\tfirst\no/😀.down.look\ticon\no/😀.down.label\tyyyyyyyyyyyyyyyy\nfn/space.up.label\tyyyyyyyyyyyyyyyyy\nfn/space.up\tunheard_of\n#copied\tstroke\nUp/a.u\ttext:　\nfn/backspace.down\tvtext:yyyyyyyyyyyyyyyyy\n#copied\tanother\nzy9/question.down\ttext:\\n\\r x\nzy9/question.down.look\ttext\nzy9/question.down.label\tcopy	flipall stroke/1
+@1\tfirst-down\nfn/backspace.up\tfirst\nluan17/h.down\tvtext: \n#coied\tanother\nnothing.up\tnone	set up 5 full/q
+@1\tsideways\nfull/q.up\tvtext:$$\nzy9/question.up\trestore\nfn/backspace.down\tnone\nfn/backspace.down.look\ttext	flip full/a full/q
+@1\tsideways\r\nzy9/question.up\tfirst\r\nfull/.up.label\t\nfull/.up\tfirst	flipall t9/1
+@2\tfirst-down\nstroke/0.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfn/comma.down\tfield_end\n#copied\tstro ke\nzy9/question.up\ttext:a\nfull/q.up\tfirst\nfull/q.down\tvtext:\\q	copied 
+@1\tfirst-up\nfn/comma.up\tpaste\nfn/comma.up.look\ttext\no/😀.down\tvtext:x\no/😀.down.look\ttext\no/😀.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/h.up\ttext:a\nnothing.up\tcopy\nt9/2.up\tunheard_of\ng14/as.up\tvtext:\\\nfull/a.up\tfirst	flip full/a zyfull/a zyfull/a
+@1\tsideways\r\nzy9/question.up.label\tA\nzy9/question.up\ttext:\r\n#copied\tstroke\r\n#copied\tstroke\r\nfull/q.down\tstroke_z\nfull/q.down.look\ttext\nfull/q.down.label\tA\r\nx/\\\\.up\tfirst\r\nUp/a.down\tfirst\r\nfull/.up\tswitch_input_method\r\nUp/a.up\tfirst	reset Up/a
+@1\tfirst-up\r\nzyfull/a.up\tfirst\r\nzy9/question.up.label\tyyyyyyyyyyyyyyyy\nzy9/question.up\tfield_end	apply first-down
+@1\tfirst-down\r\n#copied\tstroke0\r\no/.up.label\tyyyyyyyyyyyyyyyy\no/.up\ttext:yyyyyyyyyyyyyyyyy\r\nfull/h.up\tselect_to_start\nfull/h.up.look\ttext\nfull/h.up.label\t 	all both 3 full/q t9/2 zy9/question
+@1\nluan17/h.up\tchoose_keyboard\ng14/as.up.label\ta\\tb\ng14/as.p\tvtext:a|b\nfull/q.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/q.down.look\ttext\nnothing.down\tnone	copied stroke0
+\nstroke/1.up\tstroke_p\nstroke/1.up.look\ticon\nstroke/1.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\n#copied\tstroke0\n#copied\t\n#copied\tanother\n#copied\tstroke0\no/.up\tfirst	all both 5 stroke/0 fn/comma o/😀
+@1\tsideways\nstroke/0.down\tfirst\nstroke/0.down.look\ttext\nfn/zero.up\tvtext:\\	all both 1 t9/9
+@1\tfirst-down\r\nt9/9.down\tfirst\r\nzy9/question.up\tvtext: \r\nfull/a.up\tnone\nfull/a.up.look\ttext\r\nt9/2.up\tvtext:yyyyyyyyyyyyyyyy\nt9/2.up.look\ttext\r\nluan17/h.up.label\t\\n\\r x\nluan17/h.up\tstroke_s\r\nt9/2.up\tstroke_p\nt9/2.up.look\ttext\r\n#copied\t	reset Up/a stroke/1
+@1\tsideways\nnum/5.down\tvoice\nzyfull/a.down\tstroke_h\nzyfull/a.down.look\ticon\nzyfull/a.down.label\ta\nstroke/0.up\tvtext:　	copied 
+@1\tfirst-up\nfull/q.up\tnone\nzy9/question.up\tnone\no/.up\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfn/comma.down\tselect_to_end\nfull/a.down.label\t \nfull/a.down\tnone\nfull/a.up.label\tyyyyyyyyyyyyyyyy\nfull/a.up\tvtext:\\q\n#copied\tanother\nt9/2.down\ttext:x	reset t9/2 full/q
+@1\nx/\\\\.up\ttext:　	copied stroke
+@1\tfirst-down\nzyfull/a.up\tunheard_of\nt9/2.down\ttext: 	copied stroke0
+@2\tfirst-down	flip t9/9
+@1\tsideways\r\nstroke/1.down\tvext:x\r\nfn/backspace.up\tfirst\r\no/😀.down.label\t\\n\\r x\no/😀.down\tselect_to_start	copied another
+\nful/l/q.up\tfirst\nstroke/0.up\tnone\nstroke/0.up.look\ttext	apply first-down
+\nt9/2.up\tfirst\nt9/2.up\tselect_all	set down 4 x/\\\\
+@1\nnum/5.up\tnone\nnum/5.up.look\ttext\nfull/a.up.label\t　\nfull/a.up\tstroke_s\nfull/a.down\tunheard_of\nfull/a.down.look\ttext\n#copied\tluan17\nzy9/question.down\tclipboard	set up 3 full/a
+@1\r\no/😀.down\tvoice\no/😀.down.look\ttext\r\nstroke/1.up\trestore\r\nfull/.down\tcopy\r\no/.up\tunheard_of\r\n#copied\tstroke0	apply first-down
+\no/.up\ttext:$$\no/.up.look\ttext\no/.up.label\tcopy\nfull/a.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/a.up\tnone\nstroke/0.down\temoji\nstroke/0.down.look\ttext\nstroke/0.down.label\ta\ng14/as.down\ttext:a	flipall full/q full/q
+@1\tsideways\nfn/zero.up\tstroke_h\nfn/zero.up.look\ttext\n#copied\tanother\nfull/q.up\tstroke_s\nfull/q.up.look\ticon\nfull/q.up.label\tyyyyyyyyyyyyyyyyy\n#copied\tluan17\nt9/9.up\tnone	all down 1 full/ full/a t9/9
+@2\tfirst-down\nzyfull/a.down.label\tb\nzyfull/a.down\tnone\ng14/as.up\tnone\nfn/backspace.down\ttrad_simp\nfull/q.up\ttext:yyyyyyyyyyyyyyyyy\nfull/q.down\ttext:yyyyyyyyyyyyyyyy\nfull/q.down.look\ttext\nfull/q.down.label\tcopy\n#copied\tanother\ng14/as.down\tfirst\ng14/as.down.look\ttext	apply first-down
+@1\tfirst-up\no/.up.label\ta\no/.up\tcut\nfn/space.up\tvtext:\nt9/2.up.label\t$$\nt9/2.up\tstroke_z\nzy9/question.up\tvoice\nzyfull/a.up\tvtext:你好\n#copied\tstroke0	set up 5 t9/2
+@1\tsideways	flip fn/comma t9/2
+@2\tfirst-down\nfn/space.up\tnone\nfull﻿/a.down\tfirst	flipall full/q
+@2\tfirst-down\nt9/1.up\tswitch_input_method\nt9/1.up.look\ttext\nt9/1.up.label\tb\no/.up\tvtext:x\nfn/zero.up\tnone\nfn/zero.up.look\ttext\nfn/zero.up.label\ta\n#copied\t\nx/\\\\.up\tnone\nx/\\\\.up.look\ttext\nt9/2.up\tfirst\nt9/2.up.look\ttext\nUp/a.down\tstroke_n\nfull/a.down\tnone\nfull/a.down.look\ttext\nfull/a.down.label\t\\	set down 0 t9/9
+@1\tfirst-up\nfn/comma.down\tnone\nstroke/0.up\tquick_input\nstroke/0.up.look\ttext\nnothing.up.label\tx\nnothing.up\tclear\nfn/space.up\tfirst\n#copied\t\nfull/h.down\ttext:$$	flipall zyfull/a stroke/1
+@1\tfirst-down\nx/\\\\.down\tvtext:copy\nfn/zero.up\tstroke_z\nzyfull/a.down\tpaste\nstroke/0.down\tfield_end	apply first-down
+@1\n#copied\tluan17\nfull/a.up\ttext:a\\tb\nfull/a.up.look\ttext\nt9/9.down\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\n#copied\t\n#copied\t\nfull/q.down\tvtext:yyyyyyyyyyyyyyyyy\nfn/backspace.down\tnone\nfn/backspace.down.look\ttext\nluan17/h.down\tfirst\nluan17/h.down.look\ttext\nluan17/h.down.label\tx	all up 3 stroke/1 t9/1 fn/zero
+\nx/\\\\.down\ttext:\n#copied\tluan17\no/.up\tvtext:\no/.up.look\ttext\n#copied\tstroke\nfull/a.down\tvtext:x\n#copied\t\nt9/1.up.label\t\nt9/1.up\ttext:你好\nzy9/question.down\tredo	set down 4 fn/space
+@1\tfirst-up\nnothing.down\tnone\nnothing.down.look\ttext\nnothing.down.label\tA\nx/\\\\.down\thide_keyboard\n#copied\tstroke\n#copied\tstroke\n#copied\tluan17\n#copied\tluan17\ng14/as.up\ttext:\ng14/as.up.look\ttext\ng14/as.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\no/.up\tfirst\no/.up.look\ttext	all down 3 t9/9 fn/backspace t9/2
+@1\nfull/a.up\tfirst\nfull/h.up\tfirst\n#copied\tluan17\nnum/5.down\ttext:a	copied stroke0
+\nfull/a.up\tunheard_of\nfull/a.up.look\ttext\nfull/a.up.label\t你好\nfull/q.down\tfield_start\nfull/q.down.look\ticon\nfull/q.down.label\tcopy\nfn/backspace.down\tfirst	reset zy9/question
+@1\tfirst-do\twn	apply first-down
+@1\nfull/h.up\ttext:\nfn/comma.down\tvtext:x\nnum/5.up\tvtext:copy\nnum/5.up.look\ticon\nnum/5.up.label\tyyyyyyyyyyyyyyyy\nzy9/question.up\tnone\nt9/1.down\tstroke_h\nt9/1.down.look\ttext	flipall fn/zero stroke/1
+@1\nt9/9.down\tvtext:　\nt9/9.down.look\ticon\nt9/9.down.label\tb\nfull/h.up.label\tyyyyyyyyyyyyyyyyy\nfull/h.up\tvtext: \nx/\\\\.down\tvt\text: \nt9/2.up\tvoice	copied stroke0
+@1\nfn/zero.up.label\t\\n\\r x\nfn/zero.up\ttext:\nfn/backspace.down\tvtext:yyyyyyyyyyyyyyyy\n#copied\tstroke0\no/😀.up\ttext:copy\nnum/5.down.label\tyyyyyyyyyyyyyyyyy\nnum/5.down\ttext:\nnothing.down\tvtext:a|b\nnothing.down.look\ticon\nnothing.down.label\tA	flipall stroke/0 zyfull/a
+@1\tfirst-down\nfull/h.up\tnone\nfull/h.up.look\ttext\n#copied\tluan17\nUp/a.up\ttext:yyyyyyyyyyyyyyyyy\no/😀.down\ttext:2	flip t9/2 stroke/0
+@1\tsideways\nfn/space.up\tvtext:$year年\nfn/backspace.down\tfirst\n#copied\tstroke0\nstroke/1.up\tstroke_z\nstroke/0.down\tnone\nUp/a.up.label\tyyyyyyyyyyyyyyyy\nUp/a.up\tfirst\nfull/a.down.label\tyyyyyyyyyyyyyyyy\nfull/a.down\tnone\nfull/a.up\tnone	all both 1 nothing fn/zero
+@1\n#copied\tanother\nUp/a.down\tvtext:　\nUp/a.down.look\ttext\nfull/q.up\tstroke_h\nstroke/0.up\tfirst\ng14/as.up.label\t\ng14/as.up\tselect_all	all down 5 fn/zero
+@1\tsideways\nUp/a.up.label\tyyyyyyyyyyyyyyyy\nUp/a.up\tpaste\nfn/space.up\tquick_input\no/.up\tfirst	flipall full/
+@1\nnothing.up.label\tA\nnothing.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nzyfull/a.up\tnone\nt9/2.up.label\ta\nt9/2.up\tvtext:\nfn/zero.up.label\ta\nfn/zero.up\tvtext:\\q\nt9/9.down\tstroke_p\nt9/9.up.label\t \nt9/9.up\tvtext:\\\nnum/5.up\tclear	apply first-down
+@1\nt9/9.down.label\tb\nt9/9.down\tunheard_of\nfull/h.down\tfirst\nzy9/question.up\tfirst\nfull/.up\tstroke_p\nfull/.up.look\ttext\nfull/.up.label\tb\n#copied\tstroke\nt9/2.up\tchoose_input_method\nstroke/.up\tquick_input	flip t9/2 Up/a full/q
+@1\tfirst-up\n#copied\tstroke\no/😀.down\teditmenu\no/😀.down.look\ticon\no/😀.down.label\t　	reset num/5
+@1\tfirst-down\nstroke/1.up\ttext:\\q\no/😀.down\tvtext:a\nt9/9.up\tvtext:a|\\tb\nt9/2.down\tnone\nnum/5.down.label\tyyyyyyyyyyyyyyyy\nnum/5.down\tfirst\n#copied\tanother	flip o/ zy9/question num/5
+@1\tfirst-up\nnum/5.up\tfirst\nnum/5.up.look\ttext\nnum/5.up.label\t\\n\\r x\nnum/5.up\tfirst\nfull/a.down\tvtext:yyyyyyyyyyyyyyyyy	apply first-down
+@1\tsideways\r\nfn/backspace.down\tnone\nfn/backspace.down.look\ttext	apply first-down
+@1\tfirst-down\nstroke/1.down\tunheard_of\no/.down\tnone\no/.down.look\ttext\no/.down.label\t$yer年\ng14/as.up\tvtext:$$\nfn/space.up\tvtext:yyyyyyyyyyyyyyyy\nfn/backspace.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:	set down 4 full/q
+@1\tfirst-down\nfn/backspace.up.label\t \nfn/backspace.up\tfield_start\nnothing.up\tcut\nfn/backspce.up\tchoose_keyboard\no/.down\tfirst\nfn/zero.up\thide_keyboard\nfn/zero.up.look\ttext\nfn/zero.up.label\t你好	reset full/ zy9/question
+@1\tfirst-up\n#copied\tluan17\n#copied\tstroke\nnum/5.down\ttrad_simp\nfull/.up\tclipboard\nnothing.down\tquick_input\nfull/q.up\tfirst\nt9/2.up\tfirst\nfull/.down\tnone	flip full/q
+@1\tfirst-down	set down 6 x/\\\\
+@1\nfn/backspace.down\ttext:x\nstroke/0up\tfirst	apply first-down
+@1\tfirst-up\nstroke/1.up.label\tx\nstroke/1.up\ttext: \nfn/comma.up\tfirst\nfull/a.up\tvtext:A\nfull/a.up.look\ttext\nfn/space.up\tfield_end\nnum/5.up.label\ta\nnum/5.up\tselect_to_start\nstroke/1.up\tselect_to_end\nzy9/question.up.label\t\\q\nzy9/question.up\ttext:yyyyyyyyyyyyyyyy\nstroke/1.up.label\tx\nstroke/1.up\tvtext:yyyyyyyyyyyyyyyy	reset full/ fn/zero luan17/h
+\nt9/2.up\ttext:\\q\nt9/2.up.look\ttext\nnum/5.down\ttext:2\nnothing.up\tfirst\nnothing.up.look\ticon\nnothing.up.label\tyyyyyyyyyyyyyyyy\nzyfull/a.up\tfirst\nzyfull/a.up.look\ttext\nstroke/0.up\ttext:　\nstroke/1.down\tunheard_of\nstroke/1.down.look\ttext	set up 1 stroke/1
+@1\tfirst-up\nnothing.down\tfield_end\nfn/zero.up\tnone\nfn/backspace.down\tselect_to_end\nfn/backspace.up\trestore\nfn/backspace.down\tcut\n#copied\tanother\nfull/.up\tvtext:a\nfull/a.up\tfirst\nfull/a.up.look\ttext\nfull/a.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	flipall full/a nothing stroke/1
+@1\tfirst-down\nfn/backspace.up\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfn/backspace.up.look\ttext\ng14/as.up\tfirst\ng14/as.up.look\ttext\nfull/h.up\tstroke_h	reset x/\\\\ fn/zero
+@1\tfirst-down	reset full/q fn/zero full/q
+@1\tfirst-down\nzyfull/a.up.label\t\\\nzyfull/a.up\tnone\nfull/down\ttext:2\nfull/q.up\tstroke_n\nfull/q.up.look\ttext\n#copied\tstroke\nnothing.down\tvtext:\nzy9/question.down\tnone	set up 4 full/a
+@1\tsideways\r\nfull/a.down\tstroke_n\r\n#copied\tluan17	all both 1 fn/zero num/5 full/q
+@1\tsideways	set down 1 zy9/question
+@1\tfirst-down\nfull/q.up\tunheard_of\nfull/q.up.look\ttext\nfull/q.up.label\t　\nt9/9.down\tpaste\n#copied\tstroke0\nfn/comma.up\tnone	apply first-down
+@1\tsideways\nfn/space.up\trestore\nx/\\\\.up\tfirst\nx/\\\\.up.look\ttext\no/😀.down.label\t你好\no/😀.down\tvtext:yyyyyyyyyyyyyyyy\n#copied\tstroke0\nfn/backspace.up\tnone\nfn/backspace.up.look\ttext\nfn/backspace.up.label\t	set down 6 stroke/1
+@1\tfirst-down\n#copied\t\nx/\\\\.down\tfirst\no/😀.up\tfirst\no/😀.up.look\ttext\nluan17/h.up\tvtext:\nUp/a.down\tfirst\nUp/a.down.look\ttext\nUp/a.down.label\tx\no/.down\tunheard_of\nt9/2.up\tnone\nt9/2.up.look\ttext\nt9/2.up.label\ta|b\nt9/1.up\tswipe_select	set down 4 full/h
+@2\tfirst-down	all down 5 zy9/question
+@2\tfirst-down\nnothing.up\tvtext:a\nnothing.up.look\ttext\nnothing.up.label\t \nt9/1.up\tpaste\nt9/1.up.look\ttext\nt9/1.up.label\ta\nnothing.down\tnone\nnum/5.down\tfirst\ng14/as.up\tfirst\n#copied\t\ng14/as.down.label\t$year年\ng14/as.down\tfirst\n#copied\tstroke0	set down 4 fn/backspace
+@1\tfirst-down\r\no/.down\tvtext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\r\nzy9/question.up.label\t　\nzy9/question.up\tnone\r\nfull/h.up\tnone\r\nt9/2.up\tunheard_of\r\nt9/2.up\tchoose_input_method\r\no/😀.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	flipall full/h
+@1\r\n#copied\t	apply first-down
+@1\tfirst-down\nt9/2.up\tselect_to_end	reset luan17/h
+@1\no/😀.up\tfirst\nnum/5.down\trestore\nt9/1.down\tstroke_h\nstroke/1.down\tchoose_input_method\no/.up\tfirst\nt9/2.down\tnone	all both 5 fn/backspace stroke/1 num/5
+\nfull/q.down\tchoose_keyboard\nnothing.up.label\tyyyyyyyyyyyyyyyy\nnothing.up\tswipe_select	flipall zy9/question
+@1\tfirst-down	flipall Up/a zyfull/a full/h
+@1\tfirst-up\nfn/space.up\tselect_to_end\nfull/a.up\ttext:b\nstroke/0.up\tnone\nfull/.down.label\ta\\tb\nfull/.down\ttext:a|b\n#copied\tanother\nfull/a.up\tvtext:你好\nfull/a.up.look\ttext\nfull/a.up.label\tx\nstroke/1.up\ttext:\nzy9/question.up\tfirst\nzy9/question.up.look\ttext	copied 
+@1\no/😀.up.label\ta|b\no/😀.up\ttext:a\nstroke/0.up\tclear\nzy9/question.up\tswipe_select\nt9/2.down\tnone\nt9/2.down.look\ttext\nt9/2.down.label\t$year年\nluan17/h.up.label\t\nluan17/h.up\tfirst\nUp/a.up\tpaste\nUp/a.up.look\ttext	set up 0 full/a
+@2\tfirst-down\nfull/a.up\tf﻿irst	all both 2 stroke/0 t9/2 full/q
+@1\tfirst-down\nfull/a.down\ttext:\\\n#copied\tanother\nUp/a.down\tfirst\nUp/a.down.look\ttext\nzyfull/a.down\tfirst\nzyfull/a.down.look\ttext\nzyfull/a.down.label\tb\nfn/backspace.up\tfirst\n#copied\t\nzyfull/a.up\tvtext:$$\nzy9/question.up.label\t\\n\\r x\nzy9/question.up\tfirst	reset zy9/question
+@1\nfn/backspace.up.label\ta\\tb\nfn/backspace.up\tvtex:t:	all down 3 num/5 full/a
+@1\tfirst-up\nstroke/0.up\tfield_start\nstroke/0.up.look\ticon\nstroke/0.up.label\tcopy\nt9/2.down\ttext:x\nt9/2.down.look\ttext\nt9/2.down.label\t2\nfull/a.down\ttext:2\nnum/5.down\tundo	set down 1 full/a
+@1\tfirst-down\nstroke/0.down.label\tA\nstroke/0.down\tfirst\nfn/z\nero.down\tfirst\nfull/.up.label\ta\nfull/.up\tnone\nfull/.up\tnone\nt9/2.down\ttext: \n#copied\tluan17	flip g14/as g14/as t9/2
+@2\tfirst-down\nfull/.down\tstroke_n\nt9/9.up\tvtext:你好\nfn/backspace.up\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfn/backspace.up.look\ttext\nUp/a.down\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nUp/a.down.look\ttext\nstroke/0.down\tquick_input	set up 0 full/a
+\nfn/comma.up\tfield_start\nfn/comma.up.look\ttext\nfn/comma.up.label\tcopy\nfn/comma.up\tstroke_h\ng14/as.up\tselect_all\nx/\\\\.up\tselect_to_start\nx/\\\\.up.look\ttext\nstroke/1.down\ttext:$$\n#copied\tluan17\n#copied\tanother\nUp/a.down\tnone\nUp/a.down.look\ttext\nUp/a.down.label\t	copied luan17
+@1\tfirst-up\nfull/q.up.label\t$year年\nfull/q.up\tnone\nt9/2.up\tcopy\n#copied\tstroke0\nfull/h.down\tunheard_of\nfn/space.up\ttext:2\nfn/space.up.look\ticon\nfn/space.up.label\t 	all both 6 luan17/h
+@1\tsideways\nUp/a.down\tredo\nUp/a.down.look\ticon\nUp/a.down.label\t \nfn/zero.up\tvoice\nfn/zero.up.look\ttext\nUp/a.up\tnone\ng14/as.up\tvtext:\nfull/a.up\ttext:A\no/😀.up\tnone\no/😀.up.|look\ttext\no/😀.up.label\ta|b\nluan17/h.up\tstroke_z\n#copied\tstroke	flipall fn/comma g14/as o/
+@2\tfirst-down\nstroke/0.up\thide_keyboard	flipall luan17/h g14/as x/\\\\
+@1\tfirst-down\nfull/a.p\temoji\nluan17/h.down\tredo\nfn/comma.up\ttext:a	copied stroke
+\nluan17/h.up\tswipe_select\nfull/.up\ttext:\\n\\r x\nUp/a.up\trestore\nUp/a.up.look\ticon\nUp/a.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nluan17/h.up\ttext:A\n#copied\tstroke\nfull/a.down\tvtext:	all both 3 x/\\\\ stroke/1
+@1\tfirst-down\nfull/q.up.label\t$$\nfull/q.up\ttext:$$\nstroke/0.up.label\t$year年\nstroke/0.up\tnone\nfull/q.up\tnone\no/😀.up\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\no/😀.up.look\ttext	all down 1 zy9/question num/5
+@1\nstroke/0.down\tswitch_input_method\ng14/as.down.label\t　\ng14/as.down\tstroke_n\nnum/5.down.label\ta\nnum/5.down\tstroke_z\nfull/q.up\tunheard_of\nfull/q.up.look\ttext\ng14/as.down.label\tb\ng14/as.down\thide_keyboard\nt9/2.up\tunheard_of	flip luan17/h full/q
+@1\tsideways\nt9/2.down.label\t　\nt9/2.down\ttext:\\q\nfn/space.up\tnone\nfn/space.up.look\ttext\nfull/a.down\tundo\nfn/zero.up\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	flip fn/backspace
+@1\tfirst-downt9/2.up\tundo	flipall fn/zero full/q
+@2\tfirst-down\nfn/sp﻿ace.down\tnone\nfn/space.down.look\ttext	flip fn/comma
+@1\ng14/as.down\tnone\nnothing.up\tstroke_h\nnothing.up.look\ttext\nstroke/1.up\tvoice\nstroke/1.up\ttext:\nzy9/question.down\tstroke_p\nzy9/question.down.look\ttext\nzy9/question.up\ttext:copy\nUp/a.up\tvtext:\\n\\r x\nUp/a.up.look\ticon\nUp/a.up.label\t2	set up 1 stroke/1
+@1\tfirst-up\n#copied\tstroke\nfn/space.up\tfield_start\nstroke/0.up\tvtext:\nstrok\re/0.up.look\ttext	apply first-down
+@1\tfirst-down\nfull/a.up\ttext:$year年\nfull/a.up.look\ttext\nfn/space.up\ttext:$$\nUp/a.down\tfirst\nt9/2.up\tswitch_input_method\nt9/2.up.look\ttext\nt9/2.down.label\ta|b\nt9/2.down\ttext:yyyyyyyyyyyyyyyyy\n#copied\tstroke\nnum/5.up\tcut	set down 4 fn/backspace
+	flipall fn/zero t9/2
+@1\nfn/zero.up.label\ta|b\nfn/zero.up\tnone\nzy9/question.down\trestore\nzy9/question.down.look\ttext\nluan17/h.up.label\t\\\nluan17/h.up\trestore	all down 0 full/h g14/as
+@1\tfirst-up\nnothing.down\tnone\nfn/backspace.up.label\t\\q\nfn/backspace.up\tvtext:\nfn/backspace.up\tnone\nstroke/1.down\tnone\nzy9/question.down\tvtext:x\nzyfull/a.up\tchoose_keyboard\nfull/q.down\tvtext:\nx/\\\\.down\ttext:a	flip x/\\\\ fn/space
+@1\tfirst-up\nx/\\\\.up\ttext:yyyyyyyyyyyyyyyy	apply first-down
+@1\tsideways\no/.down\tfirst\nfn/space.up\tclear\nUp/a.up.label\tb\nUp/a.up\tvtext:a\\tb\nt9/9.down\ttext:\nfn/comma.down\tclear\nfn/comma.down.look\ttext\nfn/comma.down.label\t$year年\nfn/comma.up\tredo\nfn/comma.up.look\ticon\nfn/comma.up.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\no/😀.up\tfirst\nzy9/question.up\tvoice	flipall fn/space
+@1\tsideways\nfull/a.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/a.up.look\ttext	apply first-down
+@1\tfirst-down\r\nfull/h.u﻿p\tnone\r\nUp/a.down\tunheard_of	flip full/ t9/2 full/q
+@1\tfirst-down\nnothing.up\tedit_menu\nzy9/question.up\tnone	set up 6 full/h
+@1\nfn/space.up\tnone\nzyfull/a.up\tfirst\nzyfull/a.up.look\ttext\nzyfull/a.down\tfirst\no/.up\tnone\nfull/a.down\tswipe_select\nt9/1.down\tfirst\nt9/2.up\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/.down\tvtext\n:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/.down.look\ttext	copied another
+@2\tfirst-down\n#copied\tstroke0\nt9/9.up\tfield_start\nt9/9.up.look\ttext\nUp/a.up\ttext:yyyyyyyyyyyyyyyy\nstroke/0.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/q.up\tnone\no/😀.down\tfirst\no/.up\tedit_menu\no/.up.look\ttext\no/.up.label\tyyyyyyyyyyyyyyyy\nzyfull/a.up.label\ta\\tb\nzyfull/a.up\tnone	reset t9/2 g14/as fn/backspace
+@1\tsideways\nnum/5.up.label\tb\nnum/5.up\tvtext:\\n\\r x\n#copied\tluan17\nluan17/h.down\tnone\nfull/a.down\tunheard_of\nfull/a.down.look\ticon\nfull/a.down.label\t$$\nluan17/h.up\tnone\nfn/zero.up\tfirst\nfn/zero.up.look\ttext\ng14/as.down\tvtext:　\ng14/as.down.look\ttext\ng14/as.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	flipall fn/space Up/a
+@2\tfirst-down\nt9/1.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/1.up\tnone\nt9/2.down\tfirst\nzy9/question.down\tfirst\nzy9/question.down.look\ttext	copied stroke
+@2\tfirst-down	all both 6 t9/2 num/5 stroke/0
+\nfull/a.up\ttext:$year年	apply first-down
+@1\tfirst-down\nnothing.up\tfirst\nnothing.up.look\ttext\nfull/a.down\tvtext:\nfull/a.down.look\ttext\nfn/backspace.up\tunheard_of\nfull/h.up.label\t2\nfull/h.up\ttext: \nt9/2.up\ttext:a\\tb\nt9/2.up.look\ttext\nt9/2.up.label\t\\n\\r x\no/😀.up\ttext:yyyyyyyyyyyyyyyyy	copied 
+\r\nt9/2.up\tnone\r\nt9/1.down\tfirst\r\nfull/a.up.label\ta\nfull/a.up\tnone\r\nnum/5.up\ttext:你好\nnum/5.up.look\ttext\nnum/5.up.label\t\\q\r|\nfn/space.down.label\t\\q\nfn/space.down\ttext:　	flipall zyfull/a t9/2 fn/space
+@1\tfirst-up\no/.up\tundo\no/.up.look\ttext\nzyfull/a.up\ttext:yyyyyyyyyyyyyyyy\nfn/zero.up\tvtext:\\n\\r x\no/.up\ttext:\\n\\r x\no/.up.look\ttext\nfull/a.up\trestore\nfull/a.up.look\ttext\nfull/a.up.label\txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nnum/5.down\tvtext:yyyyyyyyyyyyyyyy\nx/\\\\.up.label\t$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nx/\\\\.up\tvtext:a\nfull/h.up.label\t2\nfull/h.up\tfirst	flipall full/q full/a fn/space
+@1\tfirst-up\nx/\\\\.down.label\t😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nx/\\\\.down\tfirst\nstroke/1.up\tstroke_p\nstroke/1.up.look\ttext\nstroke/1.up.label\t\nstroke/1.up\tfield_start\nstroke/0.up\tfirst\n#copied\tstroke\n#copied\tstroke0	set down 4 fn/backspace
+@1\tfirst-down	all up 4 g14/as
+@1\tfirst-up\nfn/zero.up\tnone\nfull/q.up\ttext:x\nstroke/1.up.label\t　\nstroke/1.up\tvtext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nUp/a.up.label\tx\nUp/a.up\ttext:\\\nx/\\\\.down\tchoose_keyboard	flipall full/a fn/zero
+@1\tfirst-down\n#copied\tanother\nstroke/1.down\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/a.up\tswitch_input_method\no/.down\tnone\no/.down.look\ttext\no/.down.label\t\n#copied\tstroke	flip stroke/1 o/
+@1\tfirst-down\nfn/space.up\tvtext:a\\tb\nluan17/h.up\tcut\n#copied\t	apply first-down
+@1\tfirst-down\nnothing.up.label\tcopy\nnothing.up\tvtext:b\nfull/h.up\ttext:\nzyfull/a.up\ttrad_simp\nluan17/h.up\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nx/\\\\.up\tfirst\n#copied\tstroke0	apply first-down
+@1\tsideways	copied 
+@1\r\nstroke/1.up\tunheard_of\nstroke/1.up.look\ttext\r\no/.up\tstroke_s\no/.up.look\ttext\r\no/😀.up\ttext:A\no/😀.up.look\ttext\no/😀.up.label\t$$\r\nfn/comma.up\ttext:yyyyyyyyyyyyyyyyy\r\nfn/space.down.label\t\\q\nfn/space.down\tvtext:\\n\\r x	all up 5 fn/zero
+@1\tsideways\n#copied\tstroke\nzyfull/a.up\tfirst\nzyfull/a.up.look\ttext\nzyfull/a.up.label\t	flip t9/1 t9/9
+@1\nfull/q.up\tnone\nx/\\\\.up.label\t　\nx/\\\\.up\ttrad_simp\n#copied\t\nt9/9.up\tfirst\nt9/9.up.look\ticon\nt9/9.up.label\t$$	apply first-down
+@1\nzy9/question.up\tvtext:$year年\nzy9/question.up.look\ttext\nzy9/question.up.label\tyyyyyyyyyyyyyyy\nluan17/h.down\tvtext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/2.up\tstroke_h\nfull/a.up.label\ta\nfull/a.up\ttext:\nfn/zero.up\tvtext:\\n\\r x	flip x/\\\\ num/5 nothing
+@1\tsideways\r\nfn/space.up\tfirst\nfn/space.up.look\ttext\nfn/space.up.label\tb\r\nfn/comma.down\tunheard_of\r\nfull/a.down\tchoose_keyboard\r\nnum/5.up\tunheard_of	flipall fn/backspace zyfull/a
+@1\tsideways\r\nzyfull/a.up\trestore\r\nt9/2.down\tvtext:\\\r\nnothing.down\r\ttext:$$\nnothing.down.look\ttext\r\nfull/a.up\tunheard_of\nfull/a.up.look\ttext\r\n#copied\t	apply first-down
+@2\tfirt-down\r\nstroke/0.up\ttext:a|b\r\nfn/zero.down\tvtext:你好\nfn/zero.down.look\ttext\r\nt9/1.up\tunheard_of\r\no/😀.up\tvtext:copy\no/😀.up.look\ttext	apply first-down
+@1\tsideways\nstroke/0.up\tredo\nfn/zero.up\tchoose_input_method\ng14/as.up\tvtext:yyyyyyyyyyyyyyyy\nUp/a.up.label\tyyyyyyyyyyyyyyyy\nUp/a.up\tnone\n#copied\tanother	set up 2 nothing
+@2\tfirst-down\nzy9/question.down\tnone\nfull/a.down\tnone\nt9/2.up\tfirst\nt9/2.up.look\ttext\n#copied\tstroke0\nUp/a.down\tcopy	flipall zyfull/a num/5
+	apply first-down
+@1	reset full/a full/q zyfull/a
+@2\tfirst-down\nfull/q.up\tquick_input\nnum/5.down\tstroke_n\nnum/5.down.look\ttext\no/.up\tchoose_input_method\nzy9/question.down\tnone\nt9/9.up\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	flipall full/a zyfull/a
+@1\tfirst-down\nt9/1.up.label\tx\nt9/1.up\tselect_to_end	apply first-down
+@2\tfirst-down\nfull/.up\tnone\nfull/.up\tfirst\nt9/9.up\tfirst\nt9/9.up.look\ttext\nfull/q.up.label\ta\\tb\nfull/q.up\tnone\nt9/1.up.label\t\nt9/1.up\ttext:yyyyyyyyyyyyyyyyy\nfn/comma.up\ttrad_simp\nfull/a.up\tvoice\nfull/a.up.look\ttext\nzy9/question.up\tpaste	copied stroke

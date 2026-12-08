@@ -431,6 +431,15 @@ pub unsafe extern "system" fn JNI_OnLoad(vm: *mut JavaVM, _: *mut c_void) -> jin
         if class.is_null() || (f.RegisterNatives.unwrap())(env, class, board.as_ptr(), board.len() as jint) != JNI_OK {
             return JNI_ERR;
         }
+        if !crate::touch_door::register(env)
+            || !crate::board_touch_door::register(env)
+            || !crate::swipe_door::register(env)
+            || !crate::edit_door::register(env)
+            || !crate::hardware_door::register(env)
+            || !crate::policy_door::register(env)
+        {
+            return JNI_ERR;
+        }
     }
     JNI_VERSION_1_6
 }

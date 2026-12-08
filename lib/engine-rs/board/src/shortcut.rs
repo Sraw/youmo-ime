@@ -1,0 +1,273 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! What a key's swipe does (ime-core's `shortcut/`): the shortcuts themselves, 0.5's stored ones and their presets. Stored
+//! text holds no unpaired surrogate (a settings file cannot), so it is a `str`; its limits are in UTF-16 units.
+
+use youmo_engine::phrase::{Now, TextVariables};
+use youmo_scene::keys::slot_defaults::{self, Slot};
+use youmo_scene::keys::{FUNCTION, KeyId};
+use youmo_scene::kt::{OBuild, OMap, oget};
+
+/// A signature or an address, not a document.
+pub const MAX_TEXT: usize = 200;
+
+pub(crate) const UP: &str = ".up";
+pub(crate) const DOWN: &str = ".down";
+
+/// What a key's swipe does on its shortcut layer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum KeyShortcut {
+    Command(KeyCommand),
+    /// Committed as is; with `variables`, `$year` and the like filled in when run or drawn. Never empty.
+    Text {
+        text: String,
+        variables: bool,
+    },
+    /// A character key's swipe taken as a tap, a function key's as before.
+    None,
+}
+
+/// What a text slot types: at most [MAX_TEXT] units where it has `variables`.
+pub fn typed(text: &str, variables: bool, now: &Now) -> String {
+    if variables { clip(&TextVariables::expand(text, now), MAX_TEXT).into() } else { text.into() }
+}
+
+/// At most `length` UTF-16 units, a pair never cut; a longer emoji sequence may still be.
+pub fn clip(text: &str, length: usize) -> &str {
+    let mut units = 0;
+    let over = text.char_indices().find(|(_, c)| {
+        units += c.len_utf16();
+        units > length
+    });
+    over.map_or(text, |(i, _)| &text[..i])
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Group {
+    Edit,
+    Panel,
+    Switch,
+    Stroke,
+}
+
+/// By the stored `key`, never renamed (a line with an unknown key is skipped and dropped on the next save); offered in
+/// [KeyCommand::ALL]'s order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum KeyCommand {
+    SelectAll,
+    Copy,
+    Cut,
+    Paste,
+    Undo,
+    Redo,
+    Clear,
+    Restore,
+    FieldStart,
+    FieldEnd,
+    /// To the field's edge as `FieldStart` and `FieldEnd` go, selecting.
+    SelectToStart,
+    SelectToEnd,
+    EditMenu,
+    /// Only by a swipe, selecting as the finger moves sideways; run any other way, nothing.
+    SwipeSelect,
+    Clipboard,
+    QuickInput,
+    Emoji,
+    Voice,
+    TradSimp,
+    ChooseKeyboard,
+    /// As 🌐's tap.
+    SwitchInputMethod,
+    /// By a swipe, a menu of the input methods; run any other way, as 🌐's long press.
+    ChooseInputMethod,
+    HideKeyboard,
+    /// A stroke for 笔画筛选, as one drawn on the keys; nothing where the input method filters by none. Fixed: never the
+    /// stroke wanted next.
+    StrokeHeng,
+    StrokeShu,
+    StrokePie,
+    StrokeDian,
+    StrokeZhe,
+}
+
+impl KeyCommand {
+    pub const ALL: [(KeyCommand, &str, Group); 28] = [
+        (KeyCommand::SelectAll, "select_all", Group::Edit),
+        (KeyCommand::Copy, "copy", Group::Edit),
+        (KeyCommand::Cut, "cut", Group::Edit),
+        (KeyCommand::Paste, "paste", Group::Edit),
+        (KeyCommand::Undo, "undo", Group::Edit),
+        (KeyCommand::Redo, "redo", Group::Edit),
+        (KeyCommand::Clear, "clear", Group::Edit),
+        (KeyCommand::Restore, "restore", Group::Edit),
+        (KeyCommand::FieldStart, "field_start", Group::Edit),
+        (KeyCommand::FieldEnd, "field_end", Group::Edit),
+        (KeyCommand::SelectToStart, "select_to_start", Group::Edit),
+        (KeyCommand::SelectToEnd, "select_to_end", Group::Edit),
+        (KeyCommand::EditMenu, "edit_menu", Group::Edit),
+        (KeyCommand::SwipeSelect, "swipe_select", Group::Edit),
+        (KeyCommand::Clipboard, "clipboard", Group::Panel),
+        (KeyCommand::QuickInput, "quick_input", Group::Panel),
+        (KeyCommand::Emoji, "emoji", Group::Panel),
+        (KeyCommand::Voice, "voice", Group::Panel),
+        (KeyCommand::TradSimp, "trad_simp", Group::Switch),
+        (KeyCommand::ChooseKeyboard, "choose_keyboard", Group::Switch),
+        (KeyCommand::SwitchInputMethod, "switch_input_method", Group::Switch),
+        (KeyCommand::ChooseInputMethod, "choose_input_method", Group::Switch),
+        (KeyCommand::HideKeyboard, "hide_keyboard", Group::Switch),
+        (KeyCommand::StrokeHeng, "stroke_h", Group::Stroke),
+        (KeyCommand::StrokeShu, "stroke_s", Group::Stroke),
+        (KeyCommand::StrokePie, "stroke_p", Group::Stroke),
+        (KeyCommand::StrokeDian, "stroke_n", Group::Stroke),
+        (KeyCommand::StrokeZhe, "stroke_z", Group::Stroke),
+    ];
+
+    pub fn of_key(key: &str) -> Option<Self> {
+        Self::ALL.iter().find(|c| c.1 == key).map(|c| c.0)
+    }
+
+    pub fn key(self) -> &'static str {
+        Self::ALL[self as usize].1
+    }
+
+    pub fn group(self) -> Group {
+        Self::ALL[self as usize].2
+    }
+
+    /// `h s p n z`.
+    pub fn stroke(self) -> Option<char> {
+        self.key().strip_prefix("stroke_")?.chars().next()
+    }
+
+    /// Not run in a password, which the editor will not give.
+    pub fn reads_field(self) -> bool {
+        matches!(self, Self::Copy | Self::Cut)
+    }
+}
+
+/// `full/a`, or a function key's one way (`fn/space.up`).
+pub fn preset(name: &str) -> KeyShortcut {
+    let command = if form_of(name) == FUNCTION {
+        let up = name.ends_with(UP);
+        let slot = (up || name.ends_with(DOWN)).then(|| slot_defaults::of(&KeyId(before_dot(name).into()), up, true));
+        match slot {
+            Some(Slot::Command(key)) => Some(key),
+            _ => None,
+        }
+    } else if name.contains('/') {
+        slot_defaults::command(&KeyId(name.into()))
+    } else {
+        None
+    };
+    command.and_then(|key| KeyCommand::of_key(&key)).map_or(KeyShortcut::None, KeyShortcut::Command)
+}
+
+pub fn form_of(name: &str) -> &str {
+    name.split('/').next().unwrap_or(name)
+}
+
+pub(crate) fn before_dot(name: &str) -> &str {
+    name.rsplit_once('.').map_or(name, |n| n.0)
+}
+
+pub(crate) const NONE: &str = "none";
+pub(crate) const TEXT: &str = "text:";
+
+/// 0.5's shortcuts over [preset]'s, which a backup still holds: a line per key, its name, tab, then a command's key,
+/// `text:` and the escaped text, or `none`.
+#[derive(Clone, Debug, Default)]
+pub struct KeyShortcuts {
+    table: OMap<String, KeyShortcut>,
+}
+
+impl KeyShortcuts {
+    pub fn is_empty(&self) -> bool {
+        self.table.is_empty()
+    }
+
+    /// In the order stored.
+    pub fn names(&self) -> impl Iterator<Item = &str> {
+        self.table.iter().map(|(name, _)| name.as_str())
+    }
+
+    pub fn resolve(&self, name: &str) -> KeyShortcut {
+        oget(&self.table, name).cloned().unwrap_or_else(|| preset(name))
+    }
+
+    pub fn serialize(&self) -> String {
+        let line = |(name, shortcut): &(String, KeyShortcut)| match shortcut {
+            KeyShortcut::Command(command) => format!("{name}\t{}", command.key()),
+            KeyShortcut::Text { text, .. } => format!("{name}\t{TEXT}{}", escape(text)),
+            KeyShortcut::None => format!("{name}\t{NONE}"),
+        };
+        self.table.iter().map(line).collect::<Vec<_>>().join("\n")
+    }
+
+    /// A bad line is skipped; a later line for the same key wins.
+    pub fn parse(text: &str) -> Self {
+        let mut table = OBuild::new();
+        // lines end at \n alone: a text may hold a \r
+        for (name, shortcut) in text.split('\n').filter_map(parse_line) {
+            table.put(name.to_string(), shortcut);
+        }
+        Self { table: table.done() }
+    }
+}
+
+fn parse_line(line: &str) -> Option<(&str, KeyShortcut)> {
+    let (name, value) = line.split_once('\t').filter(|(name, _)| name.contains('/'))?;
+    // a CRLF backup: its line-ending \r dropped; a text's own \r is stored escaped, never bare
+    let value = value.strip_suffix('\r').unwrap_or(value);
+    let shortcut = if value == NONE {
+        KeyShortcut::None
+    } else if let Some(stored) = value.strip_prefix(TEXT) {
+        KeyShortcut::Text { text: text_of(stored)?, variables: false }
+    } else {
+        KeyShortcut::Command(KeyCommand::of_key(value)?)
+    };
+    Some((name, shortcut))
+}
+
+/// A stored text, None where empty.
+pub(crate) fn text_of(stored: &str) -> Option<String> {
+    Some(clip(&unescape(stored), MAX_TEXT).to_string()).filter(|t| !t.is_empty())
+}
+
+pub(crate) fn escape(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '\t' => out.push_str("\\t"),
+            '\n' => out.push_str("\\n"),
+            // a stored \r once ended the line it was in, the rest of the text lost
+            '\r' => out.push_str("\\r"),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+/// A backslash before anything else, or at the end, is kept as it is.
+pub(crate) fn unescape(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        let meant = match chars.peek() {
+            Some('\\') => Some('\\'),
+            Some('t') => Some('\t'),
+            Some('n') => Some('\n'),
+            Some('r') => Some('\r'),
+            _ => None,
+        };
+        match meant {
+            Some(m) if c == '\\' => {
+                chars.next();
+                out.push(m);
+            }
+            _ => out.push(c),
+        }
+    }
+    out
+}

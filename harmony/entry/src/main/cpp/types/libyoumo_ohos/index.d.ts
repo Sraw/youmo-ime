@@ -460,6 +460,286 @@ export function replay(layer: string, script: string, root: string): string;
 /** Every replay case against its golden file; the last line reads `replay <n> cases, <m> failed`. */
 export function replayCheck(root: string): string;
 
+export enum BackupPlatform {
+  Android = 'Android',
+  Ios = 'Ios',
+  Ohos = 'Ohos',
+}
+
+export enum BackupKind {
+  Settings = 'Settings',
+  InputMethods = 'InputMethods',
+  Learning = 'Learning',
+  EnglishBlocked = 'EnglishBlocked',
+  CustomPhrase = 'CustomPhrase',
+  CommonWords = 'CommonWords',
+  RareChars = 'RareChars',
+  VoiceWriting = 'VoiceWriting',
+  QuickPhrase = 'QuickPhrase',
+  Dictionary = 'Dictionary',
+  FcitxConfig = 'FcitxConfig',
+  Theme = 'Theme',
+  Layout = 'Layout',
+  Favorites = 'Favorites',
+  Android = 'Android',
+}
+
+/** Replace: the phone's taken away, the backup's put in its place; Merge: the phone's others kept; Clear: the
+ *  backup has none, the phone's cleared. */
+export enum BackupHow {
+  Replace = 'Replace',
+  Merge = 'Merge',
+  Clear = 'Clear',
+}
+
+export enum BackupSkipReason {
+  NotOnThisPlatform = 'NotOnThisPlatform',
+  NewerItem = 'NewerItem',
+  BadItem = 'BadItem',
+  TooMany = 'TooMany',
+  SettingHidden = 'SettingHidden',
+  UnknownSetting = 'UnknownSetting',
+  BadValue = 'BadValue',
+  ThemeMissing = 'ThemeMissing',
+  NoLearningAccess = 'NoLearningAccess',
+}
+
+/** Why a restore of a backup just written will lack something. */
+export enum BackupWhy {
+  Name = 'Name',
+  TooBig = 'TooBig',
+  BadValue = 'BadValue',
+  ThemeMissing = 'ThemeMissing',
+}
+
+/** What an undo does about the learning: None: the restore brought none; Pending: not merged yet, taken away;
+ *  Latest: the engine goes back to its copy from before; NotUndone: it stays. */
+export enum BackupLearningUndo {
+  None = 'None',
+  Pending = 'Pending',
+  Latest = 'Latest',
+  NotUndone = 'NotUndone',
+}
+
+/** A data directory; `volume`: the place in BackupRoots.volumes of the directory it renames within. */
+export interface BackupRoot {
+  path: string;
+  volume: number;
+}
+
+/** Android's old entries' first directory (shared_prefs, databases, external) and where it is. */
+export interface BackupExtraRoot {
+  prefix: string;
+  root: BackupRoot;
+}
+
+/** `volumes`: the first is the primary; none: a volume not there now, its place kept. */
+export interface BackupRoots {
+  engine: BackupRoot;
+  hostData: BackupRoot;
+  hostConfig: BackupRoot;
+  themes: BackupRoot;
+  layouts: BackupRoot;
+  extra: BackupExtraRoot[];
+  volumes: (string | null)[];
+}
+
+/** A built-in theme: `id` as a backup names it (`suya`), `here` as this phone's settings do (`素雅`). */
+export interface BackupBuiltIn {
+  id: string;
+  here: string;
+  light: boolean;
+  dark: boolean;
+}
+
+/** The bytes left on a volume, by its directory; `disk`: one number for the volumes on one partition. */
+export interface BackupRoom {
+  volume: string;
+  free: number;
+  disk: number;
+}
+
+/** What this platform restores and owns (has an editor for), and what this phone has. */
+export interface BackupCaps {
+  platform: BackupPlatform;
+  appVersion: string;
+  restores: BackupKind[];
+  owns: BackupKind[];
+  themes: BackupBuiltIn[];
+  /** every input method it has, in use or not */
+  inputMethods: string[];
+  free: BackupRoom[];
+}
+
+export interface BackupFavorite {
+  text: string;
+  time: number;
+  /** not written */
+  sensitive: boolean;
+}
+
+/** A theme made in Android's App, written as a pack; or a file or an empty directory by its name under `android/`. */
+export interface BackupNamedPath {
+  name: string;
+  path: string;
+}
+
+/** What the platform hands an export, all else read from its roots. */
+export interface BackupOwn {
+  build: number;
+  /** Android's alone */
+  package?: string;
+  /** UTC, in milliseconds */
+  created: number;
+  /** in the shape of a backup's, each theme as this phone writes it; one not stored is written at its default */
+  settingsJson: string;
+  inputMethodsJson: string;
+  favorites: BackupFavorite[];
+  customThemes: BackupNamedPath[];
+  android: BackupNamedPath[];
+}
+
+export interface BackupCount {
+  kind: BackupKind;
+  count: number;
+}
+
+/** What a restore will lack: a file's name, a theme's or a setting's key. */
+export interface BackupLacks {
+  kind: BackupKind;
+  why: BackupWhy;
+  what: string;
+}
+
+export interface BackupSummary {
+  items: BackupCount[];
+  lacks: BackupLacks[];
+}
+
+export interface BackupRestore {
+  kind: BackupKind;
+  count: number;
+  how: BackupHow;
+}
+
+export interface BackupSkip {
+  /** none: the kinds this app does not know, together */
+  kind?: BackupKind;
+  reason: BackupSkipReason;
+  count: number;
+  /** at most three names, keys or ids, never what is in them */
+  examples: string[];
+}
+
+export interface BackupPreview {
+  /** who wrote it: `android`, `ios`, `ohos` or a later one */
+  platform: string;
+  version: string;
+  created: number;
+  /** Android's own on Android: its `android/` by the old restore's rules */
+  androidSame: boolean;
+  restore: BackupRestore[];
+  skip: BackupSkip[];
+}
+
+/** The phone's settings and input methods in the shape of a backup's, each theme as this phone writes it. */
+export interface BackupLocal {
+  settingsJson: string;
+  inputMethodsJson: string;
+}
+
+/** A step the platform adds to a restore: `src`, under tokenDirs' directory of the place's volume, put at
+ *  `rel` under the root named (`engine`, `data`, `config`, `themes`, `layouts` or an extra root's prefix); with none,
+ *  what is there taken away. */
+export interface BackupStep {
+  src?: string;
+  root: string;
+  rel: string;
+}
+
+/** What a committed restore leaves to the platform (`the Rust crate's Pending`). */
+export interface BackupPending {
+  /** `settings`, `input-methods`, `learning` (the engine's revert): each written whole, then told by its done */
+  steps: string[];
+  /** whose steps: told with each */
+  turn: string;
+  /** what to write, where its step is one of `steps` */
+  settingsJson?: string;
+  inputMethodsJson?: string;
+  stillPending: boolean;
+  /** the last failure: NoRoom, Unavailable or Io; none where only the platform's steps are left */
+  reason?: string;
+  /** the item Unavailable */
+  reasonItem?: string;
+  didSteps: boolean;
+  fails: number;
+  canAbandon: boolean;
+  abandoning: boolean;
+  /** given up: what stays as restored */
+  notBack: string[];
+  /** its journal does not read: given up, the phone stays as it is */
+  unreadable: boolean;
+  kept: string[];
+}
+
+export interface BackupUndoInfo {
+  /** epoch millis */
+  time: number;
+  expires: number;
+  learning: BackupLearningUndo;
+  /** part of it is on a volume not there now: not to be undone until it is */
+  unavailable: boolean;
+}
+
+/** Backups over one phone's directories, every call synchronous and waiting for another process's (in the keyboard's
+ *  two seconds at most, then Busy): in a taskpool's task, which makes its own, never on the UI thread.
+ *  An Error's message is the failure's name, then ':' and its item where it has one: NotABackup, NewerFormat, Corrupt
+ *  (inspect's alone: the backup is damaged), TooBig, TooManyEntries, NoRoom, Io, BadPath, Busy, ReadAgain (prepare's and
+ *  commit's: the backup is good, to be read again), NothingToUndo, CrossVolume, Unwritable (the phone's
+ *  directory), Unavailable, Invalid. */
+export class Backups {
+  /** `launch`: the App process's own random name (`[a-z0-9_-]{1,64}`), another each time it starts; none in the
+   *  keyboard's process, which only recovers. */
+  constructor(roots: BackupRoots, launch: string | null);
+  /** `learning`: the engine's copy of it; none where the App cannot reach the keyboard's. */
+  export(caps: BackupCaps, own: BackupOwn, learning: Uint8Array | null, out: string): BackupSummary;
+  /** The backup read into a staging of `owner`'s (a random name) and checked; the phone's data as it was. */
+  inspect(file: string, caps: BackupCaps, owner: string): BackupPreview;
+  /** A staging the platform fills itself (Android's old backups), its files named by `prepare`'s extra steps. */
+  begin(owner: string): void;
+  /** `owner`'s directory on each volume, none for one not there. What an inspect read is by its names in the backup
+   *  under `staging/` of the volume it goes to; only all of them together tell what the backup lacks. */
+  tokenDirs(owner: string): (string | null)[];
+  /** The App is still there, its preview or dialog open: each minute. */
+  heartbeat(owner: string): void;
+  /** Cancelled, or refused after the preview: `owner`'s staging let go of, unless committed. */
+  discard(owner: string): void;
+  prepare(owner: string, local: BackupLocal, extra: BackupStep[]): void;
+  /** From here the restore is done, now or at a later start. */
+  commit(owner: string): BackupPending;
+  /** Right before the platform writes `step`, or the engine reverts; only where true. `turn`: the BackupPending's that
+   *  gave the step, here and in the next two. */
+  platformStepBegins(turn: string, step: string): boolean;
+  platformStepDone(turn: string, step: string): BackupPending;
+  /** The platform's step could not be written; it is handed back by the next recover. */
+  platformStepFailed(turn: string, noRoom: boolean): void;
+  /** At each start, and before a restore or an undo: what was committed is done. */
+  recover(): BackupPending;
+  /** The restore given up, the phone as before it; only where `canAbandon`. */
+  abandon(): BackupPending;
+  undoInfo(): BackupUndoInfo | null;
+  /** The last restore undone; its steps as a commit's. */
+  undo(owner: string, local: BackupLocal): BackupPending;
+  /** The clipboard or the learning cleared by the user: no undo brings it back. */
+  dropUndo(): void;
+  /** The directories of old files that restores given up unread left. */
+  keptAside(): string[];
+  dropKept(): void;
+}
+
+/** A theme's id in a backup, by its name. */
+export function backupThemeId(name: string): string;
+
 export interface LayoutFinding {
   line: number;
   key: string;

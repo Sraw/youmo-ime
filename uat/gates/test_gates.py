@@ -42,11 +42,10 @@ class FileChecksTest(unittest.TestCase):
     class FakeDevice:
         """the files restore-files left, the first start's move into host-config/host-data made"""
 
-        def __init__(self, tars, ext_left=(), moved=True, punc_kept=False):
-            """moved False: a v0.3.x build installed, nothing moved (gate 3's new → v0.3.x).
-            punc_kept: the fixture's edited punctuation table still there; by default gone, as 0.6.1's first
-            start deletes it and its backup has none for an old build to restore (ST-145)"""
-            self.tars, self.ext_left, self.moved = tars, ext_left, moved
+        def __init__(self, tars, ext_left=(), punc_kept=False):
+            """punc_kept: the fixture's edited punctuation table still there; by default gone, as 0.6.1's first
+            start deletes it (ST-145)"""
+            self.tars, self.ext_left = tars, ext_left
             self.punc_kept = punc_kept
 
         def root(self, cmd):
@@ -56,9 +55,8 @@ class FileChecksTest(unittest.TestCase):
             if path.endswith("/punctuation/punc.mb.zh_CN") and not self.punc_kept:
                 return ""
             # external.tar has config/ and data/: the move put them here
-            if self.moved:
-                path = path.replace(phase.HOST_CONFIG, phase.EXTERNAL + "/config").replace(
-                    phase.HOST_DATA, phase.EXTERNAL + "/data")
+            path = path.replace(phase.HOST_CONFIG, phase.EXTERNAL + "/config").replace(
+                phase.HOST_DATA, phase.EXTERNAL + "/data")
             for prefix, t in self.tars.items():
                 if path.startswith(prefix + "/"):
                     rel = path[len(prefix) + 1:]
@@ -84,21 +82,6 @@ class FileChecksTest(unittest.TestCase):
                     tarfile.open(os.path.join(v, "external.tar")) as ext:
                 res = phase.file_checks(self.FakeDevice({phase.DATA: data, phase.EXTERNAL: ext}, punc_kept=punc_kept))
                 self.assertEqual(7, len(res))
-                self.assertEqual(failed, [r["item"].split()[0] for r in res if not r["ok"]])
-
-    def test_an_old_build_s_files_are_read_where_it_keeps_them(self):
-        import tarfile
-        v = os.path.join(gates.FIXTURES, "v0.3.2")
-        rows = [
-            # a v0.3.x build (gate 3's new → v0.3.x) keeps config/ and data/ on the external storage
-            (True, []),
-            # read where this build keeps them, the old build's files are not found: every host item fails
-            (False, ["性能档位", "输入法", "繁体", "自定义短语"]),
-        ]
-        for old, failed in rows:
-            with self.subTest(old=old), tarfile.open(os.path.join(v, "data.tar")) as data, \
-                    tarfile.open(os.path.join(v, "external.tar")) as ext:
-                res = phase.file_checks(self.FakeDevice({phase.DATA: data, phase.EXTERNAL: ext}, moved=False), old=old)
                 self.assertEqual(failed, [r["item"].split()[0] for r in res if not r["ok"]])
 
     def test_a_fixtures_tars_and_the_old_external_copies(self):
@@ -318,70 +301,24 @@ class EmulatorTest(unittest.TestCase):
         self.assertEqual([("5560", "new.apk")], ran)
         self.assertEqual(0, e.exception.code)
 
-    def test_the_text_pack_is_imported_for_the_new_build_only(self):
-        imported = []
-        saved = phase.uat.import_packs, phase.ensure_ime, phase.with_page
-        phase.uat.import_packs = lambda d, voice=True: imported.append(voice)
-        phase.ensure_ime = lambda d: None
-        phase.with_page = lambda d, run: run() and []
+    def test_what_a_backup_lost_or_gained_on_the_way(self):
+        sent = ["setting\ta=1", "file\tandroid/shared_prefs/x.xml\t0", "file\tclipboard/favorites.json\t0", "word\t鲸喵屿\tx\t1"]
+        for back, lost, want in (
+            (sent, None, [True, True]),
+            (["word\t鲸喵屿\tx\t1"], gates.ANDROID_ONLY.match, [False, True]),
+            (["setting\ta=1", "word\t鲸喵屿\tx\t1"], gates.ANDROID_ONLY.match, [True, True]),
+            # a count doubled is one word lost and another added
+            (["setting\ta=1", "word\t鲸喵屿\tx\t2"], gates.ANDROID_ONLY.match, [False, False]),
+        ):
+            with self.subTest(back=back):
+                items = gates.compared(sent, back, *([lost] if lost else []))
+                self.assertEqual(want, [i["ok"] for i in items])
 
-        class D:
-            def open_settings(self):
-                pass
-
-            def sh(self, cmd):
-                return ""
-        saved_typed, saved_files, saved_sleep = phase.typed_checks, phase.file_checks, phase.time.sleep
-        phase.typed_checks = phase.file_checks = lambda *a, **k: []
-        phase.time.sleep = lambda s: None
-        try:
-            with tempfile.TemporaryDirectory() as tmp:
-                for old, want in ((False, [False]), (True, [])):
-                    imported.clear()
-                    phase.check(D(), os.path.join(tmp, "out.json"), old=old)
-                    self.assertEqual(want, imported, old)
-        finally:
-            phase.uat.import_packs, phase.ensure_ime, phase.with_page = saved
-            phase.typed_checks, phase.file_checks, phase.time.sleep = saved_typed, saved_files, saved_sleep
-
-    def test_a_backup_restored_into_a_released_build_imports_no_pack(self):
-        # gate 3's new → v0.3.x/0.4.0: those builds have no 资源包 page, so a pack import there is Blocked
-        imported = []
-        saved = (phase.uat.import_packs, phase.ensure_ime, phase.pushed, phase.script, phase.uat.check, phase.device,
-                 sys.argv)
-        phase.uat.import_packs = lambda d, voice=True: imported.append(voice)
-        phase.ensure_ime = lambda d: None
-        phase.pushed = lambda d, z: "gate.zip"
-        phase.script = lambda name: type("S15", (), {"restore": staticmethod(lambda d, name: (None, True))})
-        phase.uat.check = lambda ok, msg: None
-
-        class D:
-            def open_settings(self):
-                pass
-
-            def stop_dumper(self):
-                pass
-        phase.device = lambda port: D()
-        try:
-            for why, args, want in (
-                ("the new build: the text pack first", ["z.zip"], [False]),
-                ("a released build (gates.py passes --old)", ["z.zip", "--old"], []),
-            ):
-                with self.subTest(why):
-                    imported.clear()
-                    sys.argv = ["phase.py", "5560", "import", *args]
-                    phase.main()
-                    self.assertEqual(want, imported)
-        finally:
-            (phase.uat.import_packs, phase.ensure_ime, phase.pushed, phase.script, phase.uat.check, phase.device,
-             sys.argv) = saved
-
-    def test_gate_3_imports_into_the_released_builds_as_old(self):
-        calls = []
+    def test_gate_3_hands_the_backup_round_both_ways_and_back(self):
+        phases, turns = [], []
 
         class G:
             def __init__(self, a, name, new):
-                # dir: only joined into paths here (retarget and the steps faked)
                 self.a, self.dir, self.new, self.new_pkg, self.rows = a, "gate", new, "io.github.sraw.youmo.debug", []
 
             def up(self):
@@ -394,35 +331,33 @@ class EmulatorTest(unittest.TestCase):
                 pass
 
             def phase(self, pkg, *args):
-                calls.append((pkg, args[0], "--old" in args))
+                phases.append((pkg, args[0], os.path.basename(args[-1])))
                 return True, "ok"
 
-            def checked(self, scenario, pkg, version=None, old=False):
-                calls.append((pkg, "check", old))
-
-            def blocked(self, *a):
+            def checked(self, scenario, pkg, version=None):
                 pass
 
             def report(self, *a):
-                return True
-        saved = gates.Gate, gates.retarget, gates.old_apk, gates.upgrade_into, gates.VERSIONS, gates.REFUSED
-        gates.Gate, gates.retarget = G, (lambda src, dst, pkg: dst)
-        gates.old_apk, gates.upgrade_into = (lambda a, v: f"{v}.apk"), (lambda g, v: None)
+                return self.rows
+
+        def youmo_backup(cmd, *args):
+            if cmd == "again":
+                turns.append((args[0], os.path.basename(args[1])))
+            return ["word\t鲸喵屿\tx\t1"]
+        saved = gates.Gate, gates.retarget, gates.upgrade_into, gates.youmo_backup, gates.empty_backup, gates.VERSIONS
+        gates.Gate, gates.retarget, gates.upgrade_into = G, (lambda src, dst, pkg: dst), (lambda g, v: None)
+        gates.youmo_backup, gates.empty_backup, gates.VERSIONS = youmo_backup, (lambda src, dst: dst), ("v0.3.2",)
         try:
-            gates.cmd_backups(type("A", (), {"new": "new.apk"})())
-            imports = [(pkg, old) for pkg, step, old in calls if step == "import"]
-            self.assertEqual([(gates.RELEASED, True)] * len(gates.VERSIONS)
-                             + [("io.github.sraw.youmo.debug", False)] * (len(gates.VERSIONS) - len(gates.REFUSED)),
-                             imports)
-            # a released build with the 资源包 page gets its text pack and is checked as this build is
-            calls.clear()
-            gates.VERSIONS, gates.REFUSED = ("v0.4.0", "v0.6.0", "v0.10.0"), ()
-            gates.cmd_backups(type("A", (), {"new": "new.apk"})())
-            released = [(step, old) for pkg, step, old in calls if pkg == gates.RELEASED and step in ("import", "check")]
-            self.assertEqual([("import", True), ("check", True), ("import", False), ("check", False),
-                              ("import", False), ("check", False)], released)
+            rows = gates.cmd_backups(type("A", (), {"new": "new.apk"})())
         finally:
-            gates.Gate, gates.retarget, gates.old_apk, gates.upgrade_into, gates.VERSIONS, gates.REFUSED = saved
+            (gates.Gate, gates.retarget, gates.upgrade_into, gates.youmo_backup, gates.empty_backup,
+             gates.VERSIONS) = saved
+        self.assertEqual([("ios", "first.youmobackup"), ("ohos", "ios-ohos-ios.youmobackup"),
+                          ("ohos", "first.youmobackup"), ("ios", "ohos-ios-ohos.youmobackup")], turns)
+        self.assertEqual(["ios-ohos-ohos.youmobackup", "ohos-ios-ios.youmobackup", "empty.youmobackup",
+                          "ios-ohos-ohos.youmobackup", "v0.3.2-for-new.zip"],
+                         [f for _, step, f in phases if step == "import"])
+        self.assertTrue(rows and all(r[1] for r in rows), rows)
 
 
 if __name__ == "__main__":

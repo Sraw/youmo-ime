@@ -16,6 +16,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.navigation.fragment.findNavController
+import androidx.preference.PreferenceManager
 import com.google.android.material.button.MaterialButton
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -48,6 +49,7 @@ import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.MarkFate
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.SettingsHarness
+import org.fcitx.fcitx5.android.uat.withoutLibrary
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -1276,6 +1278,46 @@ class PopupOverridesFragmentTest {
             assertTrue(menuItem(R.string.undo).isEnabled)
             undo()
             assertEquals(set, pref.getValue())
+        }
+
+        // 0.5's may wait there for a start that can migrate them, which one stored here would stop
+        @Test
+        fun withoutTheLibraryNoLongPressNorSwipeIsStored() {
+            val p = AppPrefs.getInstance()
+            // a resolver made without the library is never another test's: its version is past
+            prefs.later { p.setStoredKeyLists(KeyLists.HEADER + "\nfull/z\toff"); KeyListsCache.user.current }
+            prefs.set(pref, ScrollListStore.Empty.with(ScrollDefaults.NUMBER, listOf(ScrollItem.Text("#"))).serialize())
+            prefs.set(p.internal.keyLists, KeyLists.HEADER)
+            prefs.set(p.internal.keySwipes, "")
+            prefs.setStored(AppPrefs.POPUP_OVERRIDES, "q ¿")
+            val store = PreferenceManager.getDefaultSharedPreferences(st.activity)
+            p.setStoredKeyLists(null)
+            // the switches apart, so a flip would change them; the places not stored, which an undo would
+            val k = p.keyboard
+            prefs.set(k.swipeUp, false)
+            prefs.set(k.swipeDown, true)
+            listOf(k.swipeUpPosition, k.swipeDownPosition).forEach { prefs.set(it, it.defaultValue) }
+            store.edit().remove("key_swipes").remove(k.swipeUpPosition.key).remove(k.swipeDownPosition.key).commit()
+            withoutLibrary {
+                st.open(SettingsRoute.PopupOverrides)
+                assertTrue(st.s(R.string.engine_unavailable_here) in st.texts())
+                keyCalled("q").performClick()
+                st.idle()
+                assertNull("no editor that would save nothing", ShadowDialog.getLatestDialog())
+                clickText(R.string.swipe_flip_all)
+                clickText(R.string.swipe_presets)
+                (ShadowDialog.getLatestDialog() as AlertDialog).run { listView.performItemClick(null, 1, 1) }
+                st.idle()
+                (ShadowDialog.getLatestDialog() as AlertDialog).ok()
+                assertFalse("nothing to undo", menuItem(R.string.undo).isEnabled)
+                resetAll().ok()
+                assertFalse(store().isSet(ScrollDefaults.NUMBER))
+                undo()
+                assertTrue(store().isSet(ScrollDefaults.NUMBER))
+            }
+            assertNull(p.storedKeyLists())
+            assertEquals(false to true, k.swipeUp.getValue() to k.swipeDown.getValue())
+            listOf("key_swipes", k.swipeUpPosition.key, k.swipeDownPosition.key).forEach { assertFalse(it, store.contains(it)) }
         }
 
         // a later version's are left as they are, so the question names only what is put back

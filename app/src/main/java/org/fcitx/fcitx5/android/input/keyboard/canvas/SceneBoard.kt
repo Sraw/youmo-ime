@@ -20,7 +20,6 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardVariants
 import org.fcitx.fcitx5.android.input.keyboard.SwipeSlotsCache
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
-import org.fcitx.fcitx5.android.input.keys.KeyResolver
 import org.fcitx.fcitx5.android.input.keys.KeyState
 import org.fcitx.fcitx5.android.input.scene.SceneMarks
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
@@ -38,6 +37,7 @@ import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
 import org.fcitx.fcitx5.android.scene.look.ThemeLook
 import timber.log.Timber
 import kotlin.math.roundToInt
+import org.fcitx.fcitx5.android.engine.rs.RustKeyResolver
 import org.fcitx.fcitx5.android.scene.theme.Theme as SceneTheme
 
 /** A theme pack's layout the engine refuses in some environment draws the app's own of the same id there ([ownLayout]). */
@@ -206,7 +206,7 @@ class SceneBoard(
         // one per layout the IME and settings ask (keyboards, pads, panels, emoji search, the side column, key
         // caps); an evicted one is remade (every key resolved anew), so room for all of them
         private const val KEPT_RESOLVERS = 16
-        private val resolvers = lruMap<ResolverFor, KeyResolver>(KEPT_RESOLVERS)
+        private val resolvers = lruMap<ResolverFor, RustKeyResolver>(KEPT_RESOLVERS)
 
         @VisibleForTesting
         var measurerFor: (() -> TextMeasurer)? = null
@@ -237,22 +237,22 @@ class SceneBoard(
          * not on each touch. Main thread only: the resolvers' caches are not guarded.
          */
         @MainThread
-        fun resolver(layout: SceneLayout, im: String, nineLetters: Map<Char, String>? = null, slots: SwipeSlots = SwipeSlotsCache.current): KeyResolver =
+        fun resolver(layout: SceneLayout, im: String, nineLetters: Map<Char, String>? = null, slots: SwipeSlots = SwipeSlotsCache.current): RustKeyResolver =
             resolver(layout, KeyboardVariants.of(layout.layout, im, EngineState.shuangpinScheme, nineLetters, layout.fallback), slots)
 
         @MainThread
-        fun resolver(layout: SceneLayout, variant: KeyboardVariant, slots: SwipeSlots = SwipeSlotsCache.current): KeyResolver {
+        fun resolver(layout: SceneLayout, variant: KeyboardVariant, slots: SwipeSlots = SwipeSlotsCache.current): RustKeyResolver {
             val lists = KeyListsCache.user.current
             val of = ResolverFor(layout, variant, KeyListsCache.user.version, lists, slots)
             return resolvers.getOrPut(of) {
-                KeyResolver(of.variant, of.lists, of.slots, layout.nodes, KeyClock)
+                RustKeyResolver(of.variant, of.lists, of.slots, layout.nodes, KeyClock)
             }
         }
 
         fun marks(layout: SceneLayout, charShortcuts: Boolean, im: String, state: KeyState, nineLetters: Map<Char, String>? = null): MarkSettings =
             marks(resolver(layout, im, nineLetters), charShortcuts, state)
 
-        fun marks(resolver: KeyResolver, charShortcuts: Boolean, state: KeyState): MarkSettings {
+        fun marks(resolver: RustKeyResolver, charShortcuts: Boolean, state: KeyState): MarkSettings {
             val marks = resolver.marks(state)
             if (marks.charShortcuts == charShortcuts) return marks
             marksCopied?.takeIf { it.first === marks }?.let { return it.second }

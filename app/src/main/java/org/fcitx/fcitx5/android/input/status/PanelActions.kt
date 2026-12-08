@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.launchOnReady
+import org.fcitx.fcitx5.android.data.Restores
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -153,6 +154,7 @@ class PanelActions(
                     // a restart first while learning is not saving
                     val notNow = engineMissing(context) ?: R.string.learning_not_now
                     service.say(fcitx.runOnReady { clearAndTell(LearningOp.ClearRecent(span), notNow) })
+                    Restores.dropUndo(context)
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)

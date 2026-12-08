@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.rs.RustScenes
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
@@ -106,13 +107,13 @@ object SwipeFates {
             val keyboards = HashMap<String, BaseKeyboard>()
             val chosen = prefs.imKeyboards()
             val made = on.mapNotNull { ime ->
-                val layout = ImKeyboards.layoutOf(ime?.uniqueName ?: InputMethodCatalog.ENGLISH, chosen, scheme)
+                val layout = RustImKeyboards.layoutOf(ime?.uniqueName ?: InputMethodCatalog.ENGLISH, chosen, scheme)
                 val name = ime?.let { lettersOf(it.uniqueName, chosen, scheme) } ?: nameOf(layout, scheme)
                 val keyboard = keyboards[name] ?: makers[KeyboardNames.base(name)]?.invoke(KeyboardNames.custom(name))?.also { keyboards[name] = it } ?: return@mapNotNull null
                 // roots fill only the full keyboard's letters
                 val roots = layout == ImKeyboards.Layout.TEXT && ime != null && ime.uniqueName in InputMethodCatalog.TABLES &&
                     KeyLabels.of(tableLabels[ime.uniqueName].orEmpty()) == KeyLabels.ROOTS && !keyboardCompact()
-                Made(ime, keyboard, layout, roots, ime?.let { ImKeyboards.shown(it.uniqueName, chosen, scheme).custom?.name })
+                Made(ime, keyboard, layout, roots, ime?.let { RustImKeyboards.shown(it.uniqueName, chosen, scheme).custom?.name })
             }
             val names = made.map { it.custom ?: boardName(ctx, it.keyboard.themeBoard) }
             return made.mapIndexed { i, m ->

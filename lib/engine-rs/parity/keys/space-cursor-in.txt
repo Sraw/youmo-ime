@@ -1,0 +1,2000 @@
+new	a\nb\nc\nd	a\nb
+lines 1 true false		-
+ask Up 31 1 true	a	a\nb\nc\nd
+ask Up 31 0 true		\n\n
+ask Up 112 2 false	\n\n	-
+sent Up 117 4 2	a\nb\nc\nd	\n\n
+ask Up 196 1 false		a
+ask Up 201 1 true	a	a\nb\nc\nd
+ask Up 282 3 true	a\nb	-
+sent Up 282 2 0	a	
+sent Up 287 2 0	a\nb\nc\nd	😀\n
+ask Up 367 3 true	-	😀\n
+lines 2 true false	a	😀\n
+lines -3 true true	a\nb\nc\nd	a
+ask Up 478 2 false	-	
+sent Up 557 0 1	a	-
+ask Up 638 0 false	😀\n	a
+lines 1 false false	a\nb\nc\nd	
+sent Up 722 7 3	a\nb\nc\nd	a\nb
+ask Up 802 1 false		a\nb
+sent Up 802 0 3	a	😀\n
+ask Up 832 2 false	a\nb\nc\nd	a
+lines -1 true true	a\nb\nc\nd	a\nb
+ask Up 992 1 true	a\nb	a
+ask Up 992 3 true	a	-
+ask Up 1073 2 true	a	a\nb
+ask Up 1153 2 false	a	-
+lines 2 true false	-	a
+lines 2 true false	😀\n	😀\n
+lines 0 false false	a\nb	\n\n
+ask Up 1397 1 false	\n\n	a
+ask Up 1397 3 false	a	a\nb
+ask Up 1478 3 false	\n\n	a\nb\nc\nd
+ask Up 1478 3 false	😀\n	\n\n
+lines -3 true true		\n\n
+ask Down 1488 3 false	😀\n	
+new	a	a\nb
+ask Up 1519 3 false	\n\n	
+sent Up 1519 4 0		a\nb
+lines -2 true true	\n\n	a
+lines 2 false true	😀\n	a
+sent Down 1677 6 1	\n\n	😀\n
+sent Up 1682 4 1	\n\n	a\nb
+lines 0 true false	\n\n	a\nb\nc\nd
+sent Down 1762 7 0	a\nb\nc\nd	a
+ask Up 1762 1 true		a\nb\nc\nd
+lines 2 true false	\n\n	\n\n
+ask Up 1843 3 false	😀\n	a
+ask Up 1873 1 true	-	\n\n
+ask Up 1873 0 true	\n\n	
+ask Up 1873 2 true	a\nb	
+sent Up 1952 6 2		a\nb\nc\nd
+ask Up 2033 2 false	\n\n	-
+sent Up 2113 4 1	a\nb	a\nb
+ask Up 2118 2 true	\n\n	a\nb\nc\nd
+ask Up 2148 1 true	a\nb\nc\nd	a\nb
+ask Up 2178 0 true	a\nb\nc\nd	
+sent Up 2257 6 1	-	a\nb
+sent Up 2262 6 2	a	a
+lines 0 true false	a\nb\nc\nd	-
+sent Down 2292 1 2	\n\n	
+sent Up 2373 5 3	😀\n	a
+ask Up 2378 1 false		a\nb\nc\nd
+ask Up 2457 2 false	\n\n	a
+sent Down 2538 1 0	a\nb\nc\nd	
+ask Up 2538 3 true	a	\n\n
+ask Up 2617 2 true	-	\n\n
+sent Up 2622 2 0	\n\n	a\nb
+lines -3 true false	a\nb	
+lines 3 false true	a	a
+ask Up 2736 2 true	a\nb\nc\nd	a
+lines 1 false true	😀\n	
+sent Up 2894 3 2	a\nb	a\nb\nc\nd
+ask Up 2899 1 false	-	-
+sent Up 2980 1 0	-	😀\n
+sent Up 2985 6 2		😀\n
+lines 2 false false	a\nb\nc\nd	-
+lines 0 true false	\n\n	a
+sent Down 3099 4 2	a\nb\nc\nd	a\nb\nc\nd
+ask Up 3178 1 false	a	\n\n
+ask Up 3208 3 false		a
+lines 3 true true	\n\n	a
+lines 0 true false	😀\n	a\nb
+lines 2 true true	😀\n	a\nb\nc\nd
+ask Up 3398 0 false	a	-
+lines -3 true false	a\nb	a\nb
+sent Up 3557 1 3	\n\n	a\nb\nc\nd
+sent Up 3637 0 3	-	a\nb\nc\nd
+sent Down 3718 2 1	a\nb	a\nb
+ask Up 3718 0 false	a\nb\nc\nd	a\nb
+ask Up 3748 1 true	-	a\nb
+ask Up 3828 1 true	a\nb\nc\nd	a\nb\nc\nd
+sent Up 3858 7 2		a\nb
+lines -1 true true	a\nb\nc\nd	a\nb
+sent Down 4017 1 0		a\nb\nc\nd
+lines -1 true false	a\nb\nc\nd	a\nb\nc\nd
+ask Down 4177 3 true	a\nb\nc\nd	\n\n
+sent Up 4257 2 0	\n\n	a\nb
+lines -3 false false	a\nb	\n\n
+lines 0 false false		a\nb\nc\nd
+sent Down 4367 7 2	a\nb	-
+sent Up 4447 1 3	\n\n	a
+sent Down 4477 1 0	-	😀\n
+sent Up 4482 1 0	a\nb\nc\nd	a
+sent Up 4563 2 2	😀\n	-
+lines 3 true true	\n\n	-
+sent Up 4723 4 0	a\nb\nc\nd	-
+ask Up 4804 0 true	a\nb	a\nb\nc\nd
+sent Up 4885 4 0		a\nb
+sent Down 4915 7 2	-	-
+sent Up 4915 4 3		\n\n
+sent Up 4915 4 2		\n\n
+lines 3 true false	a	a\nb\nc\nd
+ask Down 4920 0 false	a\nb	😀\n
+ask Up 5001 0 false	😀\n	
+lines -3 true false	-	😀\n
+ask Up 5036 0 false	a\nb	a\nb\nc\nd
+ask Down 5116 1 false	a	a\nb\nc\nd
+lines 3 true true	a	a\nb
+ask Up 5275 2 true		😀\n
+lines 1 true false		a
+ask Up 5385 1 true	a\nb	\n\n
+ask Up 5464 3 false	a	a\nb
+sent Up 5544 5 3	a\nb\nc\nd	a\nb\nc\nd
+lines -2 false false	😀\n	\n\n
+lines 0 true true	a\nb	a\nb
+ask Up 5708 0 false	a\nb\nc\nd	a\nb\nc\nd
+ask Down 5789 0 false		
+ask Up 5868 2 false	\n\n	\n\n
+ask Up 5898 1 true	a\nb	😀\n
+ask Up 5903 3 false	a\nb	a
+ask Up 5903 0 true	a\nb	a
+lines 2 true false	\n\n	a\nb\nc\nd
+ask Up 6062 2 false	a\nb	a\nb\nc\nd
+sent Up 6142 7 3		
+ask Up 6147 0 true		\n\n
+ask Up 6227 0 true	\n\n	a\nb\nc\nd
+lines 0 true false	😀\n	
+sent Up 6336 6 1	-	-
+ask Up 6417 1 false	a\nb	\n\n
+lines -2 true false	a\nb	
+lines 1 false true	a\nb\nc\nd	a\nb
+ask Up 6579 2 false	😀\n	😀\n
+ask Down 6584 0 true	a	-
+sent Up 6584 5 0	-	😀\n
+ask Up 6663 2 true	a\nb\nc\nd	a\nb\nc\nd
+lines 1 false false	\n\n	
+ask Down 6742 1 false	😀\n	a
+ask Up 6742 0 true	a\nb\nc\nd	a\nb
+ask Up 6821 3 true	a	a
+sent Up 6901 3 1	\n\n	😀\n
+lines -2 false true	a	-
+lines -1 true false	a\nb\nc\nd	a
+ask Down 7011 2 false	😀\n	a
+ask Up 7041 1 false	a\nb	a
+ask Up 7121 1 false	😀\n	
+ask Down 7126 2 true	\n\n	a\nb
+ask Up 7126 2 false		\n\n
+lines -3 true false	\n\n	😀\n
+sent Up 7235 6 1	a\nb	a\nb\nc\nd
+ask Down 7235 1 false		-
+ask Up 7235 0 false		a\nb
+ask Up 7316 2 true	\n\n	
+ask Up 7321 1 true	a\nb\nc\nd	\n\n
+lines 0 true true	a	a
+ask Up 7406 0 false	a\nb\nc\nd	a
+ask Up 7406 2 false	-	😀\n
+ask Up 7406 2 false	a\nb\nc\nd	-
+ask Up 7487 3 false	a\nb	😀\n
+lines -2 true true	a	
+sent Up 7492 2 3		\n\n
+sent Up 7497 5 1		\n\n
+ask Down 7497 0 true	\n\n	a\nb\nc\nd
+ask Up 7576 2 true	a\nb	-
+ask Up 7581 3 false	😀\n	a
+sent Up 7581 6 3	a\nb	-
+lines -2 false false	-	a
+lines -3 true false	a	
+lines -3 true false	\n\n	-
+lines 3 true false	😀\n	a\nb
+lines -3 true false	\n\n	-
+ask Up 7781 0 true	😀\n	-
+sent Up 7786 6 2	😀\n	😀\n
+ask Up 7791 0 true	a\nb	
+ask Up 7870 0 true	-	a\nb
+lines 3 true false	\n\n	a
+ask Up 8031 2 false	a\nb\nc\nd	a
+sent Up 8061 1 0	a	a
+lines 2 false false		a\nb
+lines 1 true false	a	a
+lines 0 true false	-	
+lines 2 true false	😀\n	
+lines -3 true true	a\nb	\n\n
+ask Up 8311 1 true	a\nb	
+ask Up 8341 0 true	a\nb	\n\n
+ask Up 8422 2 false	a\nb\nc\nd	a\nb\nc\nd
+ask Up 8502 1 true	a	a\nb\nc\nd
+ask Up 8507 1 true	-	😀\n
+ask Up 8537 1 true	a\nb\nc\nd	a
+ask Up 8618 0 true	a\nb\nc\nd	a
+sent Up 8698 7 0	a\nb	a\nb\nc\nd
+ask Up 8698 3 false	😀\n	-
+sent Up 8698 0 2		\n\n
+lines -2 true true	😀\n	
+sent Up 8703 7 2	\n\n	
+lines 1 true false	\n\n	-
+ask Up 8789 1 false	\n\n	\n\n
+ask Up 8868 1 false	a	-
+lines 3 true true		a
+ask Up 8928 0 false	-	a\nb
+ask Up 9008 0 true	-	\n\n
+sent Up 9089 1 0		a\nb\nc\nd
+sent Up 9119 0 2		-
+ask Up 9200 1 false	a\nb\nc\nd	-
+ask Down 9205 2 true	a	😀\n
+ask Up 9286 3 true	😀\n	
+ask Up 9367 2 false	-	a\nb
+lines 3 true false	a	\n\n
+ask Up 9452 3 false	a	-
+ask Up 9457 2 false	😀\n	a
+lines 2 false true	-	a\nb
+ask Up 9566 0 true	a\nb	
+sent Up 9566 2 1	😀\n	😀\n
+sent Down 9566 1 3		a
+lines -1 true false	a\nb\nc\nd	😀\n
+ask Up 9647 2 true	-	\n\n
+sent Up 9726 5 1	😀\n	😀\n
+sent Up 9726 7 0	a	
+ask Up 9806 3 true	a\nb	\n\n
+sent Up 9887 2 2	😀\n	a\nb\nc\nd
+sent Down 9966 4 1	-	
+sent Up 10046 7 0	-	😀\n
+lines -2 false true	-	a
+ask Up 10127 1 true	😀\n	a\nb\nc\nd
+lines 1 false true		a
+ask Up 10208 1 true	a	a\nb\nc\nd
+lines -3 true false		a
+lines -2 false false	a\nb\nc\nd	a
+ask Up 10375 3 false	\n\n	-
+lines 3 true false	a\nb\nc\nd	a\nb
+ask Up 10534 2 false	\n\n	\n\n
+ask Up 10564 1 false	a	a\nb
+sent Down 10569 1 3	😀\n	-
+ask Up 10574 3 true		😀\n
+ask Up 10604 1 false	a\nb\nc\nd	
+sent Up 10634 0 3	😀\n	
+ask Up 10639 2 false	😀\n	
+ask Up 10644 2 false	a\nb\nc\nd	
+ask Up 10674 2 false	a\nb	a\nb
+sent Up 10755 6 2	a\nb	😀\n
+ask Up 10760 2 true	😀\n	-
+sent Up 10765 1 3	\n\n	
+sent Up 10845 2 0	a\nb\nc\nd	
+ask Down 10875 1 false	a\nb	
+sent Up 10880 5 2	\n\n	😀\n
+ask Up 10910 0 false	a\nb	-
+sent Up 10990 5 1	-	\n\n
+ask Up 11069 0 false	a	😀\n
+sent Up 11150 7 2	a\nb\nc\nd	
+sent Up 11231 6 1	\n\n	a\nb
+lines -3 false true	a	-
+ask Up 11312 2 false	a	a\nb\nc\nd
+ask Up 11392 1 true	😀\n	a\nb
+sent Up 11397 5 3		-
+ask Up 11477 1 true	😀\n	
+ask Up 11477 0 true	\n\n	
+ask Up 11556 3 true	-	\n\n
+ask Up 11586 0 false	\n\n	\n\n
+sent Up 11586 5 3	a	-
+ask Up 11586 2 true	-	a
+lines -2 true false	-	a\nb
+sent Up 11746 6 2	a	a\nb\nc\nd
+lines 2 true false		a
+lines 1 true false	a\nb	
+sent Up 11934 3 3		a\nb
+ask Up 12013 0 false	a\nb	😀\n
+sent Up 12013 2 2	\n\n	a\nb
+sent Up 12092 1 0	-	
+sent Up 12173 7 0	a	
+sent Up 12178 5 1	a\nb\nc\nd	
+lines -3 true false	-	-
+lines 2 true true	a\nb	\n\n
+ask Down 12340 3 false	a	a\nb
+lines -1 true false		-
+ask Up 12500 2 true	😀\n	a\nb\nc\nd
+ask Up 12580 3 true	a\nb	\n\n
+ask Up 12659 3 true	a	\n\n
+lines 2 true false	a\nb	\n\n
+ask Up 12818 3 false	😀\n	a
+sent Up 12898 6 3	a\nb	\n\n
+ask Up 12979 1 true	😀\n	a
+ask Up 13009 1 true	-	😀\n
+ask Up 13009 2 true	a	
+lines -1 true false	a\nb\nc\nd	a\nb
+ask Down 13019 2 true	a\nb	a
+ask Down 13098 2 false	a	\n\n
+ask Up 13103 1 false	😀\n	
+sent Up 13133 3 0	a\nb\nc\nd	-
+ask Down 13212 3 true	😀\n	a\nb\nc\nd
+lines 1 true false		a
+ask Up 13323 3 false	a\nb\nc\nd	😀\n
+sent Up 13403 1 0		😀\n
+ask Up 13408 3 true	😀\n	a\nb\nc\nd
+ask Up 13488 2 true	😀\n	😀\n
+lines 1 true false	\n\n	
+ask Up 13567 2 true		a\nb\nc\nd
+ask Up 13567 2 false	a\nb	\n\n
+lines 0 true false		
+sent Up 13652 1 1		
+sent Down 13652 7 0	a\nb\nc\nd	a\nb
+ask Up 13657 1 true		
+sent Up 13738 6 2	a\nb	😀\n
+ask Up 13817 3 true		
+ask Up 13847 2 false	a\nb	a\nb
+lines 1 true false	😀\n	-
+lines -3 true false	a\nb	
+ask Up 14008 0 true	a	a
+ask Up 14087 1 false	\n\n	😀\n
+sent Up 14166 1 0	a\nb\nc\nd	
+ask Up 14196 0 true	a\nb	a\nb\nc\nd
+ask Up 14201 3 true	\n\n	a
+ask Up 14280 0 false	😀\n	
+ask Up 14310 0 true	a\nb	
+new	a\nb\nc\nd	a\nb
+ask Up 14341 3 true	a	-
+lines -3 false true	\n\n	😀\n
+sent Up 14420 5 3	a\nb\nc\nd	a
+ask Up 14500 2 true	a	
+sent Up 14505 5 3	a	-
+lines 3 true false	😀\n	a\nb
+ask Up 14590 1 false	😀\n	😀\n
+ask Up 14670 2 false	😀\n	a\nb\nc\nd
+sent Up 14750 6 2	\n\n	
+ask Up 14829 0 false	a	
+ask Up 14908 0 true	-	a
+ask Down 14908 0 true	\n\n	\n\n
+lines 1 false false	a	a\nb
+ask Up 14987 0 true	\n\n	\n\n
+lines -3 false true	a\nb	\n\n
+lines 2 true false	a\nb\nc\nd	😀\n
+ask Up 15077 2 false	a\nb	a\nb\nc\nd
+ask Down 15158 3 false	-	
+sent Up 15163 4 1	\n\n	a\nb
+lines 2 false false	a	\n\n
+ask Up 15247 1 false	a\nb	a
+sent Up 15277 3 2	😀\n	a
+ask Up 15356 2 false	a\nb	-
+sent Up 15435 3 2	-	a
+ask Up 15435 2 true	a	-
+lines 3 true false	-	😀\n
+new	😀\n	😀\n
+lines -2 true false	a\nb	a\nb\nc\nd
+sent Up 15626 2 3	a\nb\nc\nd	a\nb
+sent Up 15631 2 3	a	😀\n
+lines 1 true false	\n\n	
+ask Up 15666 3 true	-	a\nb\nc\nd
+ask Up 15666 3 true	a\nb	\n\n
+ask Up 15747 1 true	a\nb\nc\nd	a\nb
+ask Down 15826 2 true	😀\n	\n\n
+ask Up 15856 3 true	a\nb\nc\nd	\n\n
+ask Up 15861 3 false	a	a\nb
+sent Up 15941 6 1	-	
+lines 2 true false	\n\n	\n\n
+lines 2 false false	a\nb	😀\n
+sent Up 16082 2 1	a\nb	-
+ask Up 16161 0 false	😀\n	a\nb\nc\nd
+ask Up 16241 0 true	a\nb	a
+lines -2 false false	-	a
+ask Up 16400 3 true	\n\n	
+lines -2 true false	a	\n\n
+ask Up 16405 2 true	a\nb	
+sent Up 16484 7 2	a\nb\nc\nd	a
+sent Up 16489 4 1		a\nb\nc\nd
+ask Up 16569 3 false	😀\n	
+sent Up 16574 2 0	a	-
+sent Up 16579 7 2	a	-
+ask Down 16659 1 true	a\nb	a\nb
+ask Up 16739 3 false	\n\n	-
+ask Up 16739 3 true	a\nb	😀\n
+ask Up 16739 1 true	a\nb	a\nb\nc\nd
+new	\n\n	
+ask Up 16740 1 false	\n\n	\n\n
+sent Up 16745 6 0	a\nb	a
+sent Down 16825 0 2	\n\n	😀\n
+sent Up 16906 3 3	a	\n\n
+sent Up 16906 6 1	\n\n	😀\n
+ask Up 16985 3 true	😀\n	-
+sent Up 17065 3 0	a\nb	😀\n
+sent Up 17070 0 2	a\nb\nc\nd	-
+ask Up 17075 1 false	😀\n	-
+ask Up 17080 2 false	a\nb	
+sent Up 17159 0 0	😀\n	😀\n
+sent Up 17239 3 2	a\nb\nc\nd	a\nb
+ask Up 17319 3 true	😀\n	😀\n
+lines -2 false false	a\nb	😀\n
+lines -3 true false		😀\n
+ask Up 17430 0 true	😀\n	a
+lines -1 false false	\n\n	a\nb
+ask Up 17435 0 true	😀\n	a\nb
+lines -2 true false	a\nb	a
+ask Down 17435 1 false	a\nb\nc\nd	-
+ask Up 17440 0 true		-
+ask Down 17521 0 false	😀\n	a\nb
+sent Up 17600 2 1	a	
+ask Up 17605 0 false	😀\n	😀\n
+sent Up 17686 5 2	-	a\nb\nc\nd
+ask Up 17766 1 true	a	😀\n
+ask Up 17771 1 false	a	a\nb
+lines 0 true true	😀\n	
+sent Up 17881 7 2	a\nb	😀\n
+ask Up 17962 0 false	😀\n	-
+lines -3 true false	\n\n	a
+ask Down 18072 1 false	-	😀\n
+ask Down 18153 2 false	a	a\nb
+ask Up 18232 3 false	a\nb	a\nb\nc\nd
+ask Up 18311 0 true	a\nb\nc\nd	😀\n
+ask Up 18391 3 false	😀\n	a\nb\nc\nd
+lines -1 true false	😀\n	a\nb
+sent Up 18426 5 3	-	
+lines -3 true false	a\nb	
+ask Up 18511 1 true	😀\n	a
+sent Up 18511 5 3	a	
+sent Up 18592 3 0	a\nb	😀\n
+sent Up 18597 0 3		
+lines 1 false false	-	a\nb\nc\nd
+ask Up 18759 2 true	a	a\nb
+lines -1 true true	a\nb\nc\nd	
+ask Up 18794 1 true	a	a
+ask Up 18824 1 true		a\nb\nc\nd
+ask Up 18904 3 true	😀\n	-
+lines -3 true false		😀\n
+sent Up 18904 3 0		-
+ask Up 18984 0 true	a\nb	a
+sent Up 18984 6 3	-	\n\n
+ask Down 19064 0 false	a	-
+new	a\nb	a\nb
+ask Up 19145 3 false	a\nb\nc\nd	a\nb\nc\nd
+sent Up 19226 1 0		a\nb\nc\nd
+lines -1 true false	a\nb	😀\n
+lines -1 false false	a	a\nb\nc\nd
+ask Up 19261 1 false	a\nb	\n\n
+sent Up 19341 4 2	\n\n	\n\n
+ask Up 19371 3 true	😀\n	
+lines -3 true true	\n\n	a
+lines -2 true true	a\nb	-
+ask Up 19611 3 true	😀\n	-
+ask Down 19692 1 true	\n\n	a\nb
+ask Up 19697 1 true	a\nb	a\nb\nc\nd
+ask Up 19776 0 false	a\nb\nc\nd	-
+sent Up 19857 5 0	\n\n	a\nb
+sent Up 19862 0 1	a	a\nb\nc\nd
+lines 0 false false	😀\n	a\nb\nc\nd
+ask Up 19943 2 false	-	a\nb
+sent Up 19943 0 2	a	
+lines -3 false false	a\nb	a\nb
+lines 1 false true		-
+ask Down 20102 0 false	a	😀\n
+sent Up 20183 1 2	a\nb	a
+lines -1 false false	-	\n\n
+sent Down 20342 4 0	\n\n	-
+lines -2 true false		a\nb
+lines -3 true false	\n\n	a\nb
+ask Up 20582 3 false	-	😀\n
+lines -2 true false	-	a
+lines 1 true false	\n\n	
+sent Up 20668 1 1	a	a\nb\nc\nd
+ask Up 20673 2 true	-	a\nb
+sent Up 20678 1 3		a\nb\nc\nd
+lines 0 true false	a\nb\nc\nd	a
+lines -3 false true	😀\n	😀\n
+sent Up 20763 3 2	a\nb\nc\nd	a\nb\nc\nd
+ask Up 20843 1 true		-
+ask Up 20848 0 true	a\nb	
+ask Up 20928 2 true	a\nb\nc\nd	a\nb
+ask Up 20933 3 true	-	a
+ask Up 21012 2 true	\n\n	a\nb
+ask Up 21092 0 true	😀\n	-
+ask Down 21173 1 true		-
+ask Up 21253 1 false	a\nb	\n\n
+ask Up 21334 2 false	a	a
+sent Up 21414 4 1	a	
+sent Up 21414 7 3	😀\n	-
+ask Up 21494 2 false	a	a\nb
+new	a\nb\nc\nd	a\nb
+sent Up 21576 5 2		a
+lines 1 true false	\n\n	😀\n
+lines 3 true false		😀\n
+ask Up 21660 1 false		😀\n
+lines -2 true true	a	😀\n
+ask Up 21695 2 true	-	😀\n
+ask Down 21700 2 false	\n\n	-
+sent Up 21779 6 2	😀\n	😀\n
+lines 0 false false	a\nb	-
+sent Up 21864 3 3	\n\n	a\nb\nc\nd
+lines 3 false false		a
+sent Up 21894 2 1	😀\n	a\nb
+lines 3 true false	a\nb\nc\nd	a\nb\nc\nd
+lines -3 false false	-	-
+sent Down 22059 0 1	a\nb\nc\nd	\n\n
+lines -1 true false	-	a\nb
+ask Up 22138 2 true		😀\n
+ask Up 22217 1 false	😀\n	-
+ask Up 22222 2 false		a\nb\nc\nd
+ask Up 22302 1 true	a\nb\nc\nd	\n\n
+ask Up 22302 2 false		\n\n
+ask Up 22332 3 true	\n\n	a\nb\nc\nd
+ask Up 22362 1 true	\n\n	-
+ask Up 22392 0 true	a\nb\nc\nd	-
+sent Up 22472 7 2	-	-
+lines -2 true false	\n\n	a
+lines -2 true false	a	-
+lines -2 true false	-	a
+lines -1 true false	a\nb\nc\nd	😀\n
+lines 3 true false	a	\n\n
+ask Up 22827 3 false	\n\n	a\nb\nc\nd
+sent Up 22857 0 2	a	\n\n
+ask Down 22936 3 true		a\nb
+ask Up 23015 3 false		
+lines 3 true false	\n\n	\n\n
+sent Up 23025 2 0		-
+ask Up 23030 1 false	a\nb\nc\nd	\n\n
+ask Up 23110 1 false	-	a\nb\nc\nd
+ask Up 23140 3 true	😀\n	😀\n
+sent Up 23140 2 2		-
+sent Up 23145 7 3	a	a\nb
+ask Up 23175 3 true	-	a\nb
+ask Up 23180 3 false	😀\n	😀\n
+ask Up 23260 1 true	\n\n	a
+ask Up 23341 1 true		\n\n
+lines 3 true false	-	a
+ask Up 23401 3 true	-	
+sent Up 23480 1 2	a\nb\nc\nd	-
+ask Down 23480 3 false	\n\n	-
+ask Down 23559 0 false	\n\n	a\nb\nc\nd
+ask Down 23639 0 true	\n\n	😀\n
+ask Up 23639 0 false	\n\n	a
+sent Up 23669 2 3	a\nb\nc\nd	a\nb
+lines 2 true false	a	-
+lines 0 false false	a\nb	a
+sent Up 23810 2 3		-
+sent Up 23890 7 2	😀\n	-
+lines 1 false false	😀\n	a
+sent Down 23925 3 0	a	a
+ask Down 24006 3 false	\n\n	a\nb
+sent Up 24011 3 0	-	😀\n
+sent Up 24041 5 2	a\nb\nc\nd	😀\n
+lines 2 false false		
+sent Up 24201 7 2	-	😀\n
+sent Up 24282 6 1	😀\n	
+ask Up 24287 0 false	a\nb\nc\nd	\n\n
+sent Up 24368 2 2		\n\n
+ask Up 24398 2 false		a\nb
+ask Up 24403 2 false	😀\n	a\nb\nc\nd
+lines -3 false false	-	a
+sent Up 24484 3 0	-	a
+ask Up 24514 3 true	a\nb\nc\nd	a
+sent Up 24595 6 1	😀\n	a\nb
+ask Up 24595 2 true	😀\n	😀\n
+ask Up 24676 2 false	a\nb	a
+lines 1 false false	😀\n	\n\n
+lines 1 false false	😀\n	
+ask Up 24918 2 false	😀\n	a\nb\nc\nd
+sent Up 24923 0 3	a\nb\nc\nd	a
+ask Up 25004 2 false	-	😀\n
+ask Up 25083 1 true	a\nb\nc\nd	
+ask Down 25162 2 false		-
+ask Up 25241 3 false		
+ask Up 25322 0 true	a\nb	😀\n
+sent Up 25327 5 0	a\nb	😀\n
+ask Up 25407 3 false	😀\n	\n\n
+sent Up 25437 2 3	a\nb	
+sent Up 25442 7 2	😀\n	a
+sent Up 25472 4 3		a\nb\nc\nd
+ask Down 25472 0 true	-	a\nb\nc\nd
+ask Up 25502 2 true	a\nb	😀\n
+lines 0 true true	\n\n	😀\n
+lines -1 true false	a\nb\nc\nd	\n\n
+lines 1 false false	a	
+ask Up 25667 1 false	a	a\nb\nc\nd
+ask Up 25747 2 false	a\nb	a
+ask Up 25752 1 false	\n\n	-
+sent Up 25752 0 3	\n\n	a
+lines -2 false false	\n\n	😀\n
+ask Up 25838 1 true	\n\n	a\nb\nc\nd
+ask Up 25843 1 true	😀\n	😀\n
+sent Up 25848 5 0	a\nb\nc\nd	a\nb
+ask Up 25927 0 true	a\nb\nc\nd	-
+ask Up 25957 3 false	\n\n	a
+ask Up 25962 3 false	a\nb	
+lines -1 false true	a\nb	a\nb
+sent Up 26122 2 2	-	-
+lines -1 true true	\n\n	\n\n
+ask Up 26232 1 false	😀\n	a
+sent Up 26311 7 0	a\nb\nc\nd	
+sent Up 26391 7 1	😀\n	a
+sent Down 26471 1 2	a	😀\n
+ask Up 26476 3 false	\n\n	-
+lines 2 true true	\n\n	a
+sent Up 26585 4 2	a\nb\nc\nd	
+ask Up 26615 3 false	a\nb	a\nb\nc\nd
+ask Up 26694 1 true	a\nb\nc\nd	😀\n
+sent Up 26774 3 1	a	-
+ask Up 26854 0 true		\n\n
+sent Up 26859 0 0	a\nb\nc\nd	😀\n
+lines 1 true false	a	😀\n
+ask Up 27019 1 true	a	a\nb
+sent Up 27099 1 3	\n\n	😀\n
+lines 1 true false	😀\n	a
+ask Up 27178 3 false	a\nb\nc\nd	-
+sent Up 27178 4 0	a\nb\nc\nd	-
+ask Up 27183 3 false	\n\n	😀\n
+sent Down 27263 0 3	😀\n	\n\n
+ask Up 27343 1 false	a\nb	a\nb\nc\nd
+ask Down 27422 1 false		a\nb
+ask Up 27502 2 true		-
+ask Up 27582 2 false	😀\n	a\nb\nc\nd
+ask Up 27582 3 false	a	\n\n
+ask Up 27661 2 true	😀\n	\n\n
+lines 2 true false	😀\n	
+ask Up 27747 0 false		a
+sent Down 27752 4 0	a	a
+lines -3 true false	a	a
+sent Up 27914 3 0		a
+sent Up 27914 5 0	\n\n	a
+sent Up 27994 5 3	a	a
+lines 1 true true	a\nb	a
+sent Up 28155 4 0	a	-
+sent Up 28234 2 2	a	-
+ask Up 28314 2 true	a\nb\nc\nd	a
+ask Up 28395 1 true		-
+lines 3 true true	-	a
+ask Up 28506 2 false	a	-
+lines 1 false false	a\nb	a\nb\nc\nd
+lines 1 true false		a\nb\nc\nd
+ask Up 28622 1 false	a\nb\nc\nd	😀\n
+sent Up 28652 4 0	-	a
+lines 3 true false	-	a
+ask Down 28738 3 true	a	
+sent Down 28819 7 3	a\nb\nc\nd	a\nb\nc\nd
+sent Up 28899 2 1	-	a
+sent Up 28904 1 3	😀\n	😀\n
+lines 2 true false	\n\n	a\nb
+ask Up 28984 2 true	😀\n	a\nb\nc\nd
+lines 2 true false	😀\n	a\nb
+lines 0 true false	a	-
+sent Up 29174 7 1		
+lines 1 true false	a\nb\nc\nd	-
+lines -2 false false	a\nb\nc\nd	
+ask Up 29290 3 false	a\nb	
+ask Up 29369 2 true	a\nb	😀\n
+new	a\nb	a\nb
+ask Up 29370 2 true	-	😀\n
+ask Up 29370 3 true	😀\n	
+new	-	a\nb\nc\nd
+sent Up 29450 6 3	a	a
+lines -3 true true	a\nb\nc\nd	😀\n
+lines 1 true false	\n\n	a\nb
+ask Up 29564 0 false	-	\n\n
+ask Up 29594 3 true		a\nb\nc\nd
+sent Up 29675 3 2	a\nb	-
+sent Up 29675 7 1	😀\n	-
+ask Up 29675 1 true		a
+ask Up 29754 1 true	a\nb\nc\nd	a\nb
+ask Up 29784 3 true	-	
+sent Up 29814 2 3	a\nb	a\nb
+lines -2 false true		a
+lines 2 true false	😀\n	a\nb\nc\nd
+lines 3 false false	a	a\nb
+sent Up 30086 5 2	😀\n	a
+sent Up 30167 4 1	a\nb\nc\nd	a\nb\nc\nd
+ask Down 30167 3 true		a
+ask Up 30197 2 false		-
+sent Up 30197 1 0	a	😀\n
+lines -1 true false		a
+sent Down 30282 5 3	-	a
+ask Up 30312 1 true	\n\n	
+lines 3 false false	-	a
+sent Up 30391 3 3		a\nb
+lines -1 true false	-	😀\n
+sent Up 30502 7 3		\n\n
+ask Up 30502 2 true	-	a
+lines -3 true false		a\nb
+ask Down 30613 1 false	\n\n	
+ask Up 30692 2 false	-	a
+lines -1 true true		-
+ask Up 30852 3 true	\n\n	a\nb
+sent Up 30931 2 2		a\nb\nc\nd
+lines 0 true false	😀\n	😀\n
+ask Up 31011 3 true	a	-
+ask Up 31092 3 false	\n\n	a
+ask Up 31172 0 true	a\nb	a\nb\nc\nd
+lines -1 true true	\n\n	a\nb
+ask Up 31331 0 true	\n\n	
+ask Up 31412 0 false	a\nb\nc\nd	a\nb\nc\nd
+ask Up 31493 1 false		\n\n
+sent Up 31573 1 3	a\nb	a
+ask Up 31603 0 true	\n\n	a\nb\nc\nd
+sent Up 31683 2 0	a\nb	a
+sent Up 31763 1 0	a\nb\nc\nd	
+ask Up 31763 2 true	-	a\nb
+ask Up 31793 2 false		
+ask Up 31874 0 false	😀\n	😀\n
+ask Up 31904 2 false		a\nb\nc\nd
+ask Up 31985 1 true	a\nb\nc\nd	a
+ask Up 31985 0 true	-	a\nb
+ask Up 32064 0 false	-	\n\n
+sent Up 32144 7 3	😀\n	a\nb\nc\nd
+sent Down 32223 5 2		\n\n
+sent Down 32304 4 3	a	a\nb
+ask Down 32384 3 true	\n\n	a\nb\nc\nd
+ask Up 32384 1 false	😀\n	a
+ask Up 32414 1 true	\n\n	-
+sent Up 32495 3 2	a\nb\nc\nd	a\nb
+ask Up 32495 2 true	😀\n	😀\n
+ask Up 32575 1 true	😀\n	a
+sent Down 32605 2 1	a	a\nb
+ask Up 32610 2 false	a\nb	a\nb\nc\nd
+lines -1 true false	a\nb\nc\nd	
+ask Down 32645 0 false	-	
+ask Up 32650 3 true	\n\n	a
+sent Down 32729 0 2	a\nb\nc\nd	😀\n
+sent Up 32809 0 3		a\nb\nc\nd
+sent Up 32890 0 0	a\nb\nc\nd	😀\n
+sent Up 32969 2 0	\n\n	a
+sent Up 32969 3 1	😀\n	-
+sent Up 33048 7 1	-	-
+lines -2 false false	-	
+ask Down 33158 2 false	\n\n	\n\n
+sent Up 33188 4 2	a\nb	a\nb\nc\nd
+ask Up 33218 2 false	😀\n	\n\n
+ask Up 33218 2 true	a\nb\nc\nd	a
+ask Up 33248 3 false	a\nb\nc\nd	a
+ask Up 33328 0 true	😀\n	a\nb
+ask Up 33333 0 true		a\nb
+ask Up 33338 0 true	😀\n	
+sent Up 33343 0 0	a\nb\nc\nd	
+sent Down 33348 6 2	a\nb\nc\nd	
+sent Up 33429 6 2	\n\n	a
+lines 0 false false	a	a\nb
+ask Up 33515 2 false		a
+new	😀\n	a
+lines 0 true false	a	a\nb
+sent Up 33521 2 3	😀\n	😀\n
+ask Up 33521 2 true	\n\n	-
+sent Up 33601 2 1	a\nb\nc\nd	
+ask Up 33631 2 true	a	
+lines 0 true false	a\nb	\n\n
+sent Up 33716 4 2		😀\n
+sent Up 33721 6 1		a\nb\nc\nd
+ask Up 33802 2 true	a\nb	😀\n
+ask Up 33802 2 true	-	\n\n
+ask Up 33882 0 false	-	a\nb
+ask Up 33961 0 true	-	a\nb
+sent Up 33961 1 2	a\nb	😀\n
+sent Up 34042 7 3	a\nb\nc\nd	-
+ask Up 34047 2 true	😀\n	a\nb\nc\nd
+ask Up 34047 1 true	-	a\nb\nc\nd
+sent Up 34052 2 2	a\nb\nc\nd	😀\n
+sent Down 34131 5 0	😀\n	😀\n
+sent Down 34161 3 3	a	-
+ask Up 34241 2 false		
+lines 2 true false	a	a\nb
+ask Up 34321 1 true	a	😀\n
+sent Up 34401 4 1	a\nb	-
+ask Up 34482 0 false	\n\n	a\nb
+lines -3 false true		a\nb\nc\nd
+lines 3 true false	-	
+ask Up 34591 2 true	\n\n	
+ask Up 34670 0 false	-	a\nb\nc\nd
+ask Up 34670 3 true	a\nb	a
+lines 2 false true		😀\n
+lines -2 false false	😀\n	a
+ask Up 34780 1 true	a\nb\nc\nd	\n\n
+ask Up 34861 2 true	😀\n	a\nb\nc\nd
+ask Up 34866 3 true	a	
+ask Down 34871 1 true	😀\n	\n\n
+ask Up 34876 0 true	a\nb	
+sent Up 34906 4 3	a	a\nb
+ask Up 34987 2 false	a\nb	
+ask Up 34987 2 true	-	a\nb\nc\nd
+ask Up 34987 2 false	\n\n	-
+ask Up 35066 3 false	a\nb	a\nb\nc\nd
+ask Up 35146 0 false	a	a\nb\nc\nd
+ask Up 35225 2 true	😀\n	\n\n
+sent Up 35306 4 1		a
+ask Up 35385 2 false	😀\n	a
+ask Up 35390 1 true	😀\n	-
+ask Up 35469 0 true	a	\n\n
+lines 1 true false		😀\n
+ask Up 35579 2 true	a	a
+ask Up 35584 3 true	😀\n	😀\n
+sent Up 35589 1 0	a\nb	a
+sent Down 35594 6 1	a\nb\nc\nd	
+lines 0 false false	a\nb\nc\nd	a\nb\nc\nd
+ask Up 35678 3 true		-
+ask Up 35758 0 true	a\nb\nc\nd	\n\n
+ask Up 35788 3 true	a\nb\nc\nd	a\nb
+lines 2 true false	a	😀\n
+sent Up 35947 3 0	😀\n	a\nb\nc\nd
+lines 0 true false	a\nb\nc\nd	a
+lines -2 false false	\n\n	
+ask Up 35987 2 true	-	😀\n
+lines -2 true false	😀\n	\n\n
+sent Up 36067 6 0	a	😀\n
+sent Up 36147 6 3		\n\n
+lines -3 false false	a\nb\nc\nd	a
+ask Up 36308 3 false	-	a\nb
+ask Up 36308 2 false	a\nb\nc\nd	a\nb
+ask Up 36313 2 true	\n\n	a\nb\nc\nd
+ask Up 36343 1 true	a	a\nb
+ask Up 36422 1 false	a\nb	-
+new	\n\n	a\nb\nc\nd
+ask Up 36502 3 true	\n\n	a\nb\nc\nd
+ask Up 36581 3 true	-	-
+ask Up 36662 1 false	a\nb	-
+ask Up 36742 3 false	-	a
+ask Up 36821 2 false		\n\n
+lines -1 false true	-	\n\n
+sent Up 36851 3 3	a\nb\nc\nd	\n\n
+ask Up 36851 2 false	\n\n	
+lines 3 true false	a\nb\nc\nd	\n\n
+ask Up 36961 2 true	a\nb\nc\nd	😀\n
+ask Up 36991 2 false		-
+ask Up 37072 1 true		a\nb\nc\nd
+lines 2 false false	a	\n\n
+lines 3 false true	\n\n	😀\n
+lines 1 true true		
+ask Up 37316 2 true	a	a\nb
+lines 3 false false	-	a
+lines -3 true false	\n\n	a\nb
+ask Up 37402 3 false	a\nb	a\nb\nc\nd
+ask Up 37432 3 false	\n\n	a
+sent Up 37432 6 3	a\nb\nc\nd	a\nb\nc\nd
+sent Up 37512 1 1	a\nb\nc\nd	
+ask Up 37593 1 true	a\nb	\n\n
+sent Up 37674 6 2	-	\n\n
+ask Up 37753 0 false	-	😀\n
+ask Up 37758 3 false	a\nb\nc\nd	😀\n
+lines 1 true true	a	
+lines -2 false false	a\nb	😀\n
+lines -2 true false	a\nb	\n\n
+ask Up 38077 2 false	\n\n	\n\n
+sent Up 38077 2 0		😀\n
+sent Up 38107 0 2		a
+ask Up 38186 2 false	a\nb	
+ask Up 38191 3 true		a\nb\nc\nd
+ask Up 38196 0 false		
+lines 2 false false	-	😀\n
+lines -1 false false	a\nb	
+ask Up 38306 0 true	😀\n	😀\n
+lines -1 true false	😀\n	a
+lines 0 true false	\n\n	-
+ask Up 38469 2 false		a
+sent Up 38469 5 0	😀\n	
+ask Up 38550 1 true	-	😀\n
+ask Up 38630 2 false		a\nb
+lines -2 true false	-	😀\n
+ask Up 38690 2 true	a\nb\nc\nd	\n\n
+lines 2 true false	-	a
+ask Up 38849 1 false	😀\n	a
+sent Down 38854 2 0	-	
+ask Up 38859 1 false	-	😀\n
+ask Up 38939 3 false	-	a\nb\nc\nd
+ask Up 38969 2 true	a\nb\nc\nd	😀\n
+sent Up 38974 2 3	-	😀\n
+sent Up 39004 0 1	a\nb	
+ask Down 39085 0 true	😀\n	a\nb\nc\nd
+ask Up 39164 2 false	a	\n\n
+lines -1 true false	-	a\nb
+ask Up 39174 1 true	😀\n	a\nb\nc\nd
+sent Up 39255 6 2	-	a
+ask Up 39335 1 false	a	😀\n
+sent Up 39335 4 2	a\nb\nc\nd	a\nb
+ask Up 39416 2 false	a\nb\nc\nd	a\nb\nc\nd
+ask Down 39416 2 false		a
+ask Up 39495 0 true	a	😀\n
+lines -2 true true	a\nb	a\nb\nc\nd
+lines -3 true false	a	\n\n
+ask Up 39634 0 false		-
+ask Up 39715 3 false	\n\n	a\nb
+lines 1 true false	a\nb	a\nb
+ask Up 39799 3 false	a\nb\nc\nd	a\nb\nc\nd
+lines -2 false false		a\nb\nc\nd
+ask Up 39960 3 false	a	a\nb\nc\nd
+sent Up 40041 7 3		a\nb
+sent Up 40120 5 1	😀\n	😀\n
+ask Up 40200 0 true	😀\n	😀\n
+ask Up 40279 2 false	😀\n	\n\n
+ask Up 40358 2 true	😀\n	a\nb\nc\nd
+ask Up 40439 1 true	a	a
+ask Up 40469 0 true	\n\n	a\nb\nc\nd
+new		-
+sent Up 40550 1 3	\n\n	\n\n
+ask Down 40550 2 true	😀\n	a\nb\nc\nd
+ask Up 40629 0 true	a	-
+ask Up 40634 2 true	a\nb\nc\nd	a\nb\nc\nd
+sent Up 40713 0 2	a\nb\nc\nd	
+ask Up 40793 2 false	\n\n	a\nb
+ask Up 40873 3 false	😀\n	a\nb\nc\nd
+sent Up 40903 7 3	-	a\nb\nc\nd
+ask Up 40982 3 true		a
+sent Up 40987 7 1	-	
+ask Up 41017 3 false	\n\n	a\nb\nc\nd
+new		\n\n
+sent Down 41048 3 2		a\nb\nc\nd
+lines 1 true true	a	
+lines 0 true false	😀\n	a\nb
+lines -2 true false	a	-
+lines 1 true false		
+lines 0 true false	-	a
+sent Up 41402 1 1	\n\n	a
+ask Up 41481 2 true	😀\n	a\nb
+ask Up 41560 0 true	a\nb\nc\nd	a\nb
+sent Up 41560 6 0	a\nb\nc\nd	a\nb\nc\nd
+lines 1 true false	a	a
+ask Down 41644 0 false	😀\n	-
+sent Up 41644 7 0	-	a\nb\nc\nd
+sent Up 41723 4 3		a\nb\nc\nd
+ask Up 41728 3 false	-	a\nb
+lines 1 true false		a\nb\nc\nd
+ask Up 41809 1 true	😀\n	😀\n
+sent Up 41889 5 2	a\nb	a\nb
+lines 3 true false	😀\n	a\nb
+new	a\nb	😀\n
+ask Up 42000 2 false	-	
+ask Up 42030 1 true	-	😀\n
+lines 0 true false	a\nb	\n\n
+ask Up 42191 0 true	\n\n	😀\n
+lines -2 true false	-	-
+sent Up 42271 0 3	😀\n	a
+lines -1 false true	a	a\nb\nc\nd
+sent Up 42381 0 1	a\nb\nc\nd	a
+ask Up 42462 0 false	a\nb\nc\nd	a\nb\nc\nd
+ask Up 42541 3 true	a\nb\nc\nd	
+lines -2 true false	a\nb	\n\n
+ask Up 42700 3 true		\n\n
+lines 1 true false	a\nb\nc\nd	a\nb\nc\nd
+ask Up 42735 1 false	a\nb\nc\nd	😀\n
+sent Up 42814 2 1	a\nb\nc\nd	-
+lines 3 true false	😀\n	😀\n
+ask Up 42895 1 false	-	a
+sent Up 42975 2 1	a\nb\nc\nd	-
+ask Down 43055 1 true	-	a\nb\nc\nd
+ask Up 43060 0 false	-	a
+sent Down 43060 4 2	-	\n\n
+sent Up 43141 5 3	a\nb	a
+ask Up 43221 0 false	😀\n	😀\n
+ask Up 43301 3 false	\n\n	a\nb
+ask Up 43381 2 false	😀\n	a\nb
+ask Up 43462 2 false		a\nb
+sent Down 43462 0 1	-	😀\n
+lines -2 true false	a\nb	-
+sent Up 43541 2 3	-	\n\n
+ask Up 43541 2 false	\n\n	\n\n
+ask Down 43622 2 true		\n\n
+lines -3 true false	a	
+sent Up 43780 1 0	😀\n	\n\n
+sent Up 43861 6 0	a\nb\nc\nd	-
+lines -3 true false	\n\n	a\nb\nc\nd
+ask Up 44020 3 false	-	\n\n
+sent Up 44101 1 2	a\nb	\n\n
+lines -3 true true	a\nb\nc\nd	-
+lines -2 true true	a	a\nb
+sent Up 44186 4 3		a
+sent Up 44265 5 2	😀\n	-
+lines -1 true false	\n\n	
+lines -2 true false	😀\n	a\nb
+lines -2 true false	😀\n	a\nb\nc\nd
+sent Up 44513 2 1		\n\n
+ask Down 44543 2 true	-	
+ask Up 44624 3 false	😀\n	a
+sent Up 44703 0 2		😀\n
+ask Up 44708 1 true	a	\n\n
+sent Up 44738 3 1	a\nb\nc\nd	😀\n
+sent Up 44818 5 0	\n\n	😀\n
+ask Up 44897 2 false	\n\n	a\nb
+lines 0 false false	a\nb\nc\nd	a\nb\nc\nd
+sent Up 45006 2 1	\n\n	-
+ask Down 45087 1 false	a	😀\n
+sent Up 45168 3 0	a	\n\n
+lines -1 true true	😀\n	a
+lines 1 true false	a\nb\nc\nd	😀\n
+ask Up 45258 0 false	-	😀\n
+ask Up 45339 1 false	a\nb\nc\nd	a\nb\nc\nd
+ask Up 45344 2 true	a\nb\nc\nd	\n\n
+lines -1 true false	-	a
+ask Up 45504 0 false	a	a\nb
+ask Up 45534 0 false		a\nb\nc\nd
+sent Up 45614 6 1		\n\n
+sent Up 45619 2 2	a	a\nb
+sent Up 45699 5 0	😀\n	-
+lines -3 true false		\n\n
+lines -1 true false	😀\n	
+ask Up 45889 2 true	a\nb	😀\n
+ask Up 45919 2 false	a\nb	\n\n
+ask Up 45999 3 true	😀\n	a\nb\nc\nd
+sent Up 46080 3 0	a\nb	a\nb
+sent Up 46080 2 1	a\nb\nc\nd	a
+lines 1 true false	a	
+new	-	a\nb\nc\nd
+sent Up 46160 1 0	\n\n	\n\n
+sent Up 46190 7 2	a	\n\n
+lines 0 true false	a\nb\nc\nd	a\nb
+lines 1 true false	-	a
+ask Up 46355 2 false	😀\n	a\nb\nc\nd
+ask Up 46436 1 true	a	a\nb\nc\nd
+ask Up 46515 2 true	a\nb\nc\nd	a\nb
+ask Down 46520 1 true	\n\n	
+lines 0 false false	a	😀\n
+ask Up 46601 1 false	a	-
+ask Up 46682 3 true	a	
+lines -2 true false	a\nb\nc\nd	a\nb
+ask Up 46687 2 false	\n\n	
+ask Up 46717 0 true	a\nb\nc\nd	a
+lines 2 false false	a\nb	-
+lines 1 true false	\n\n	-
+ask Up 46882 2 true	\n\n	a\nb\nc\nd
+ask Up 46887 1 false	a	😀\n
+ask Up 46966 1 true	😀\n	😀\n
+ask Up 46971 3 true	a\nb\nc\nd	a\nb\nc\nd
+lines 3 true true	😀\n	
+lines 2 true false	\n\n	
+ask Up 47060 0 true	a\nb	\n\n
+ask Up 47090 0 false	-	a
+lines 2 false false	a\nb	\n\n
+ask Up 47171 2 false	😀\n	a\nb
+sent Up 47201 0 0	😀\n	\n\n
+lines 2 true false	\n\n	a
+sent Down 47281 5 2	a\nb	a\nb\nc\nd
+ask Up 47361 3 false	\n\n	😀\n
+ask Up 47361 2 true	😀\n	
+sent Up 47441 4 1	a\nb\nc\nd	a
+ask Up 47522 0 true	😀\n	a\nb\nc\nd
+lines 1 true false	-	\n\n
+ask Up 47552 3 false	a\nb	\n\n
+ask Up 47582 3 false	😀\n	-
+ask Up 47582 3 false	😀\n	
+ask Up 47663 2 false	a	\n\n
+ask Up 47693 2 false	\n\n	a\nb
+sent Up 47693 2 1		-
+lines -3 false false	a\nb\nc\nd	😀\n
+ask Up 47779 1 false	a\nb	-
+ask Up 47809 3 false	😀\n	a\nb\nc\nd
+lines 3 true false	😀\n	a\nb
+ask Up 47968 2 true		a\nb\nc\nd
+sent Up 48048 1 2	a\nb\nc\nd	😀\n
+ask Up 48129 2 false	a\nb	
+sent Up 48134 6 2	a\nb	-
+ask Down 48213 0 false	\n\n	-
+sent Up 48292 3 3	\n\n	a\nb\nc\nd
+ask Up 48292 3 true	\n\n	😀\n
+lines 3 true false	a\nb\nc\nd	a\nb
+ask Up 48327 1 false	a\nb\nc\nd	-
+ask Up 48327 1 false	a\nb	😀\n
+ask Up 48327 1 false	a	😀\n
+sent Up 48406 6 1	a\nb\nc\nd	😀\n
+ask Up 48406 0 true	a\nb	😀\n
+ask Up 48406 1 false	😀\n	a\nb\nc\nd
+sent Down 48487 0 2	😀\n	😀\n
+lines -3 true false	a\nb	a\nb\nc\nd
+ask Up 48573 0 false		-
+sent Down 48578 0 1	-	a
+lines 2 false false		\n\n
+sent Up 48737 3 1	-	a
+ask Up 48818 3 false	a	-
+ask Up 48818 1 true		a\nb
+ask Up 48899 0 true	\n\n	a\nb
+sent Up 48899 5 1		a\nb\nc\nd
+ask Up 48980 2 false	-	
+ask Up 49061 1 false	\n\n	
+ask Up 49091 1 false	😀\n	\n\n
+sent Up 49171 2 2	a\nb\nc\nd	\n\n
+new	a\nb\nc\nd	-
+ask Up 49252 0 true	-	a
+ask Up 49333 0 false	\n\n	😀\n
+sent Up 49333 5 1	a	\n\n
+ask Up 49412 2 false	\n\n	a
+ask Up 49442 0 false	a	😀\n
+sent Up 49447 4 0	a	a
+ask Up 49447 0 true	😀\n	a\nb\nc\nd
+ask Up 49447 2 true	-	a\nb
+sent Down 49526 4 1	a\nb	-
+ask Up 49526 1 false		\n\n
+ask Up 49607 2 true	😀\n	\n\n
+lines -3 true false	😀\n	
+ask Up 49612 0 true	a\nb	a\nb
+ask Up 49612 1 true		-
+ask Up 49612 1 false	a	a
+ask Down 49692 0 false	a\nb	a\nb\nc\nd
+lines -1 false false	a	😀\n
+ask Up 49852 0 true	a\nb\nc\nd	
+ask Up 49933 2 false	\n\n	😀\n
+sent Up 49938 7 3	😀\n	\n\n
+ask Up 49968 0 false		\n\n
+ask Down 49973 0 true	a\nb\nc\nd	
+lines -2 true false	😀\n	a\nb
+ask Down 50057 3 false	a	a\nb
+lines -3 true true	a\nb	a\nb\nc\nd
+ask Up 50067 1 false	-	😀\n
+ask Up 50146 1 false	-	😀\n
+ask Up 50227 0 false		a
+sent Up 50232 2 1	a	a\nb\nc\nd
+lines 2 true true	-	a\nb\nc\nd
+lines 3 false false	\n\n	\n\n
+sent Up 50343 0 3	a\nb\nc\nd	😀\n
+ask Down 50373 2 false	-	a
+sent Up 50454 0 3	a\nb\nc\nd	a
+lines -3 true false	a	a\nb
+sent Down 50538 2 2	a\nb\nc\nd	-
+sent Up 50617 0 3		\n\n
+ask Up 50647 2 false	a	\n\n
+sent Up 50728 3 0	a	😀\n
+ask Up 50728 1 true	a\nb\nc\nd	\n\n
+ask Down 50809 2 true	-	😀\n
+ask Up 50814 2 true	😀\n	\n\n
+ask Down 50814 0 true	a\nb\nc\nd	a
+ask Up 50895 2 true	\n\n	\n\n
+sent Down 50925 1 3	-	\n\n
+ask Up 51006 0 true	a\nb	a
+sent Up 51085 6 2		-
+ask Up 51165 3 false	a	a
+sent Up 51246 2 2	\n\n	
+ask Up 51276 0 true	\n\n	\n\n
+ask Up 51281 1 false	😀\n	
+sent Up 51362 6 2	\n\n	a\nb\nc\nd
+ask Up 51362 1 true	a\nb\nc\nd	\n\n
+sent Up 51443 7 3	😀\n	a\nb\nc\nd
+sent Down 51473 5 0	-	\n\n
+ask Up 51478 2 true	a	a\nb
+lines 0 true false	a\nb	😀\n
+sent Up 51538 6 1	😀\n	-
+lines -1 true false	-	
+ask Up 51698 3 false	a\nb	\n\n
+lines 0 false true	-	-
+ask Up 51733 3 false	a\nb	a\nb
+sent Up 51733 2 0		-
+lines -3 true false	a\nb	
+ask Up 51733 1 true	a\nb\nc\nd	-
+ask Up 51813 0 true		a
+ask Down 51818 1 true		-
+ask Up 51899 0 false	-	a\nb\nc\nd
+new	a	\n\n
+ask Up 51930 2 false	a\nb	a\nb\nc\nd
+ask Up 51935 3 false	\n\n	a\nb
+ask Up 51965 1 true		a\nb
+ask Up 52045 0 false	a\nb	a\nb\nc\nd
+ask Up 52126 0 false		😀\n
+ask Up 52206 3 true	\n\n	
+ask Up 52236 1 true	a	a\nb\nc\nd
+ask Up 52236 2 true	a	
+sent Up 52316 1 3	-	
+ask Up 52395 3 false	a	a\nb\nc\nd
+ask Up 52474 2 false	a	a\nb
+sent Up 52553 1 3	a\nb	-
+lines 0 false false	-	\n\n
+sent Up 52632 0 2		-
+ask Up 52711 0 true	😀\n	-
+sent Up 52716 7 1	-	a\nb
+lines 1 true false		a\nb
+ask Down 52825 2 false	-	a\nb\nc\nd
+lines -1 true false	-	-
+lines -3 true true	😀\n	a\nb
+ask Up 53063 1 true		-
+ask Up 53144 0 true		😀\n
+lines 3 true true	😀\n	a\nb\nc\nd
+lines 3 false false	a\nb	a
+ask Up 53284 1 false	\n\n	a\nb\nc\nd
+lines 1 false false		a
+ask Up 53443 3 true	a\nb	\n\n
+sent Up 53524 2 1		-
+new	a\nb	😀\n
+sent Up 53605 4 2	\n\n	a\nb
+ask Up 53605 3 true		
+ask Up 53686 0 true	😀\n	a\nb\nc\nd
+lines 3 true false	😀\n	
+ask Up 53686 1 true		a
+sent Up 53686 7 2	-	a\nb\nc\nd
+ask Up 53767 2 true	a	😀\n
+ask Up 53797 1 false	a\nb	😀\n
+ask Up 53877 3 false	a\nb\nc\nd	😀\n
+sent Up 53956 5 0	😀\n	
+new	a\nb	a
+ask Up 54038 0 false	😀\n	😀\n
+sent Down 54043 3 2	a\nb	a\nb\nc\nd
+ask Up 54122 3 true	\n\n	-
+ask Up 54152 3 false	a\nb	😀\n
+sent Up 54182 6 3	a\nb\nc\nd	a\nb
+ask Up 54187 3 true	a\nb	a\nb
+ask Up 54192 1 false	😀\n	\n\n
+ask Down 54272 0 false	-	\n\n
+ask Up 54351 2 true	a	-
+lines 1 false false	-	-
+ask Down 54462 1 true	a\nb\nc\nd	\n\n
+sent Up 54467 4 1	😀\n	\n\n
+ask Down 54546 2 false	😀\n	\n\n
+ask Up 54551 0 false	a\nb	
+lines 2 true false	a	a\nb\nc\nd
+lines 2 true false	a	-
+sent Up 54642 1 3	a\nb	\n\n
+ask Up 54721 2 true	-	\n\n
+ask Down 54800 1 true	a\nb\nc\nd	\n\n
+lines 1 true false	a\nb\nc\nd	\n\n
+sent Up 54805 7 2	😀\n	😀\n
+lines 2 false true	a\nb\nc\nd	a\nb
+sent Up 54915 5 1		a
+lines 3 false false		a
+ask Up 54999 2 false	a\nb	😀\n
+ask Up 55029 3 false	a\nb	😀\n
+ask Down 55108 1 false	a\nb	-
+ask Up 55108 1 false	a\nb\nc\nd	\n\n
+sent Up 55187 7 2		a
+sent Up 55187 0 0	a	a\nb\nc\nd
+ask Up 55267 0 false	-	\n\n
+ask Up 55297 3 true	a	😀\n
+ask Up 55376 1 false	-	-
+lines -1 false false		😀\n
+ask Up 55536 0 true	😀\n	-
+lines 0 false false	a	-
+lines 2 true false	a\nb\nc\nd	-
+sent Up 55701 6 2	😀\n	a\nb\nc\nd
+sent Down 55780 6 1		a
+ask Down 55780 3 true	😀\n	😀\n
+ask Up 55810 3 true	-	😀\n
+sent Up 55889 7 3	😀\n	
+ask Up 55968 0 false	a\nb	a
+sent Up 55968 6 3	\n\n	-
+ask Up 56049 0 true	-	😀\n
+lines -2 true false	a	
+ask Up 56209 0 false	a\nb\nc\nd	😀\n
+sent Up 56214 2 0	a\nb\nc\nd	-
+sent Down 56295 0 1	a\nb\nc\nd	\n\n
+ask Down 56295 0 false	\n\n	a
+sent Up 56374 3 2	a\nb	
+ask Up 56453 0 false	a	\n\n
+ask Up 56533 3 true	-	a\nb
+lines -2 false false	a\nb\nc\nd	
+sent Up 56642 3 2	😀\n	😀\n
+ask Up 56642 0 false	a\nb	a\nb\nc\nd
+ask Up 56723 0 true	\n\n	
+ask Down 56802 3 true		
+sent Down 56802 0 0	\n\n	a
+sent Up 56882 4 0	-	
+ask Down 56963 1 false	\n\n	a
+ask Up 56963 3 true	a	a\nb
+ask Up 56968 3 false	\n\n	-
+lines 0 true false	-	a
+ask Down 57028 1 false	-	a\nb
+sent Up 57108 5 2	\n\n	😀\n
+sent Up 57113 3 2		a
+ask Up 57118 2 false	a	😀\n
+ask Up 57118 2 false	a	-
+sent Up 57197 2 0	a	a\nb\nc\nd
+lines 2 true false		😀\n
+new	a\nb	
+sent Up 57309 3 3	a\nb\nc\nd	a
+ask Up 57314 1 false	😀\n	-
+ask Up 57394 3 true	a\nb\nc\nd	\n\n
+lines 3 true false	\n\n	-
+lines 1 false false	a\nb	-
+sent Up 57635 0 0	😀\n	a\nb
+sent Up 57665 7 1	a\nb\nc\nd	a
+sent Down 57665 0 1	a\nb\nc\nd	\n\n
+ask Up 57744 1 true	a\nb	
+ask Up 57774 1 true	-	a\nb
+sent Up 57774 4 3	\n\n	-
+sent Up 57855 6 1	\n\n	-
+sent Up 57855 1 0	\n\n	
+lines -1 true false	\n\n	\n\n
+lines -1 false false	a	\n\n
+sent Up 57941 7 2	-	\n\n
+sent Up 57941 5 1	😀\n	a\nb\nc\nd
+ask Up 57971 3 false	-	a\nb
+sent Up 58001 0 3	a	a\nb\nc\nd
+sent Up 58080 0 1	a	a\nb\nc\nd
+lines -1 true true	a\nb	\n\n
+lines 1 true true	a\nb	\n\n
+ask Up 58240 0 false	a\nb	a
+ask Down 58245 0 false	\n\n	\n\n
+lines -3 false true	a\nb\nc\nd	a\nb\nc\nd
+ask Down 58331 0 false		\n\n
+lines -2 true false	a	a\nb\nc\nd
+ask Up 58411 0 true	\n\n	
+ask Up 58441 2 true	a	\n\n
+sent Up 58441 6 3	😀\n	a\nb
+sent Up 58522 7 1	a\nb\nc\nd	\n\n
+ask Up 58522 2 true	a\nb	a\nb
+ask Up 58527 3 true		\n\n
+sent Up 58608 7 1	a\nb\nc\nd	a\nb\nc\nd
+ask Up 58689 1 true	a	a\nb\nc\nd
+sent Down 58770 5 0	-	😀\n
+sent Up 58775 7 0	a\nb	
+ask Up 58854 1 true	-	-
+sent Up 58933 3 2	a\nb	😀\n
+ask Up 58933 2 false	\n\n	a\nb
+ask Up 59014 3 true	a\nb\nc\nd	a
+lines 1 true true	a	a
+ask Down 59175 0 true	a\nb\nc\nd	\n\n
+lines -1 true true	\n\n	a\nb
+sent Up 59205 6 2	a\nb\nc\nd	
+sent Up 59285 0 2	😀\n	a\nb\nc\nd
+lines 2 true false	😀\n	a\nb
+ask Up 59295 1 true		😀\n
+ask Up 59374 1 true		a\nb
+sent Up 59453 7 0	😀\n	\n\n
+lines 0 true false	a	a\nb\nc\nd
+ask Up 59532 2 true	-	😀\n
+lines 3 true false	a\nb	a
+sent Up 59692 5 0		-
+ask Up 59772 1 true	😀\n	
+ask Down 59852 3 false	a\nb\nc\nd	-
+sent Up 59932 3 2		a
+ask Down 59962 0 true	\n\n	a\nb
+ask Up 59992 3 true	-	😀\n
+sent Up 59997 3 0	-	😀\n
+ask Up 60076 0 true	a	-
+sent Up 60157 7 3	a\nb	😀\n
+ask Up 60238 0 false	😀\n	-
+sent Up 60318 4 3	a	-
+sent Up 60397 0 1	a\nb	a\nb\nc\nd
+ask Up 60397 1 false	a	😀\n
+ask Up 60477 0 true	a\nb	a\nb
+lines 1 true true	a\nb\nc\nd	\n\n
+lines 2 false false	😀\n	a\nb\nc\nd
+new	a	a\nb\nc\nd
+sent Up 60592 2 1	😀\n	-
+ask Up 60597 3 true	😀\n	a
+ask Up 60627 1 true	-	-
+lines -1 false true	a	a\nb
+lines 3 true false		-
+sent Up 60743 0 3	a\nb	-
+ask Up 60824 0 true	\n\n	
+ask Down 60854 3 false		a\nb\nc\nd
+lines 2 false false	\n\n	a\nb
+sent Up 60965 7 1	\n\n	a\nb\nc\nd
+ask Up 60965 2 false		
+ask Up 60970 0 true	\n\n	😀\n
+ask Up 60975 1 false	😀\n	😀\n
+ask Up 61054 2 false	a\nb	-
+lines -2 false false	a\nb\nc\nd	a
+ask Up 61213 1 false	a	a\nb\nc\nd
+lines 3 true false	a\nb	a\nb\nc\nd
+ask Down 61294 0 true	a\nb\nc\nd	😀\n
+ask Up 61294 3 false	😀\n	a
+ask Up 61374 3 false	😀\n	a\nb
+sent Up 61374 1 1	\n\n	\n\n
+lines -3 true false	a\nb	a\nb\nc\nd
+lines 2 true true	a\nb	a\nb\nc\nd
+lines -3 true false	-	
+lines -3 false false	a\nb	😀\n
+ask Up 61569 0 false		a\nb\nc\nd
+lines 0 true false	\n\n	-
+ask Up 61728 2 false	😀\n	\n\n
+ask Down 61808 2 true	a\nb	
+lines 3 true false		😀\n
+sent Up 61818 7 3	a\nb	😀\n
+ask Up 61899 2 true	a\nb\nc\nd	
+ask Up 61904 2 true	a	😀\n
+ask Up 61984 0 true	😀\n	a
+lines 1 true true		😀\n
+sent Up 62142 2 0		a
+lines -3 false true	a\nb\nc\nd	\n\n
+ask Up 62301 0 true		😀\n
+ask Up 62380 2 false	-	😀\n
+lines 1 true false	\n\n	
+lines 2 false false		a\nb\nc\nd
+sent Up 62445 5 3	-	😀\n
+ask Up 62450 2 false	a\nb\nc\nd	\n\n
+lines 3 true false	a\nb	a
+ask Up 62559 0 false	a\nb\nc\nd	
+ask Up 62640 2 true	a	😀\n
+lines -2 false false	a\nb\nc\nd	-
+lines -3 true true	a\nb	a\nb
+sent Up 62781 5 2	😀\n	😀\n
+lines -1 true false	-	a\nb
+ask Down 62865 0 true	\n\n	a
+lines -1 true false	\n\n	
+lines 3 true false	a\nb\nc\nd	a
+sent Up 63004 0 3	\n\n	-
+lines 2 true true	a\nb	
+lines 3 false false	-	\n\n
+sent Up 63120 3 3	a	a
+ask Up 63125 3 false	a\nb	\n\n
+ask Up 63155 0 true	a\nb\nc\nd	a\nb
+lines -2 false true	a\nb	\n\n
+ask Up 63185 3 true		a\nb\nc\nd
+ask Up 63266 1 true	\n\n	
+sent Up 63346 5 3	a	\n\n
+lines -2 true false	-	-
+ask Up 63426 0 false	\n\n	
+ask Up 63506 1 true		a\nb\nc\nd
+sent Up 63587 7 0	-	-
+sent Up 63667 0 1	😀\n	a\nb\nc\nd
+ask Up 63746 1 true	a\nb\nc\nd	-
+lines -3 true false	a\nb\nc\nd	
+sent Down 63906 2 0	a\nb	-
+ask Up 63911 1 true	a	a
+ask Up 63916 1 true	-	
+ask Up 63946 3 true		
+ask Up 63951 3 true	a\nb\nc\nd	\n\n
+new	a\nb\nc\nd	a\nb\nc\nd
+ask Up 63982 1 false	\n\n	
+new		a\nb\nc\nd
+ask Up 64064 3 true	a	a\nb\nc\nd
+lines 2 false false	😀\n	a\nb\nc\nd
+ask Up 64144 0 true		😀\n
+sent Up 64224 5 2		-
+ask Up 64229 2 false	a	-
+ask Up 64310 1 false	-	a
+lines 3 true false	-	\n\n
+ask Up 64469 0 true	😀\n	\n\n
+sent Up 64548 7 2	a	\n\n
+lines 1 false false		-
+ask Up 64553 2 false	-	\n\n
+lines 1 true true	a\nb\nc\nd	
+sent Up 64714 4 0		
+lines 1 true false	😀\n	\n\n
+lines -1 true true	😀\n	a\nb
+ask Up 64874 1 true	a	😀\n
+sent Up 64879 2 1	-	a
+ask Up 64960 3 false	-	a\nb\nc\nd
+ask Up 65041 0 true	-	a
+ask Up 65120 3 false	a	a\nb\nc\nd
+lines -2 true false	😀\n	-
+sent Up 65180 7 1	\n\n	a\nb
+sent Up 65260 0 0	a	a\nb
+ask Up 65290 0 true	😀\n	
+ask Up 65370 1 false	😀\n	\n\n
+sent Up 65370 2 1	a\nb	a\nb
+ask Down 65450 3 true	\n\n	
+ask Up 65450 1 true	\n\n	a\nb
+ask Up 65531 0 false	😀\n	a\nb
+sent Down 65561 3 1	a\nb	\n\n
+ask Up 65642 0 false	a	-
+sent Up 65721 6 3	\n\n	-
+ask Up 65800 0 false	a\nb	-
+ask Up 65880 3 true	😀\n	
+ask Up 65880 1 false		-
+lines 1 true false	a	a\nb\nc\nd
+lines -2 true false		a\nb\nc\nd
+ask Up 66021 2 false	a\nb	-
+sent Up 66051 0 3	\n\n	-
+sent Up 66056 4 1		-
+sent Up 66056 2 1	a	a\nb
+ask Up 66137 3 true	😀\n	\n\n
+ask Up 66142 1 true	a\nb\nc\nd	a\nb
+ask Up 66221 2 true	-	-
+new	a\nb	a\nb
+new	a	-
+ask Up 66302 0 true	-	\n\n
+ask Up 66382 2 false	😀\n	😀\n
+sent Up 66412 2 0	😀\n	a
+sent Up 66417 5 1	a\nb\nc\nd	\n\n
+ask Up 66497 3 true	a	\n\n
+ask Up 66576 3 false	a	a\nb
+ask Up 66657 0 false	a\nb	a
+ask Up 66662 0 false		a
+ask Up 66743 3 true	-	a\nb
+ask Down 66773 0 false	a\nb\nc\nd	a\nb\nc\nd
+ask Up 66773 0 true	😀\n	a\nb\nc\nd
+sent Up 66852 0 1	-	\n\n
+ask Down 66932 1 false	\n\n	a
+sent Up 67012 4 1	a\nb	-
+ask Up 67093 0 true		
+ask Down 67174 1 false	a\nb\nc\nd	a\nb\nc\nd
+lines 0 false true	\n\n	\n\n
+ask Up 67259 3 false	a\nb\nc\nd	a
+ask Up 67264 0 true	a\nb\nc\nd	
+sent Up 67344 0 2	a	-
+new	a	a\nb
+ask Up 67350 1 true	a\nb\nc\nd	\n\n
+sent Up 67430 4 3	\n\n	a\nb\nc\nd
+ask Up 67510 0 true	\n\n	😀\n
+ask Up 67591 0 true		a\nb\nc\nd
+ask Up 67621 3 false		a
+lines -3 true false	a\nb	-
+ask Down 67700 0 false	😀\n	😀\n
+ask Down 67781 3 false	😀\n	-
+lines -3 true false	\n\n	a
+lines -2 true false	a\nb	-
+ask Down 67942 1 true	-	a\nb
+sent Up 67972 1 1	a\nb	
+ask Up 68052 3 true	-	😀\n
+ask Up 68133 1 true	-	-
+lines -2 false false	a\nb	😀\n
+lines 1 false true	-	
+lines -2 true false	\n\n	
+sent Up 68325 4 1	😀\n	😀\n
+sent Up 68404 2 1		a\nb
+lines 3 true false	a\nb\nc\nd	a\nb\nc\nd
+sent Up 68566 0 0	a	a\nb\nc\nd
+lines -2 true false	😀\n	\n\n
+ask Up 68650 2 true	a\nb	a
+ask Up 68729 3 true	-	😀\n
+lines 1 true false	\n\n	-
+lines -1 false true	a\nb	a\nb\nc\nd
+sent Up 68970 6 1	\n\n	-
+ask Up 69049 2 false	😀\n	\n\n
+ask Down 69129 0 false	a\nb	😀\n
+ask Up 69129 0 false	😀\n	\n\n
+ask Up 69210 2 true	-	😀\n
+lines 1 true false	a	-
+ask Down 69215 0 false	a	\n\n
+sent Up 69245 3 3	-	a\nb
+ask Up 69250 0 false	\n\n	\n\n
+ask Up 69329 1 false	a\nb	
+sent Up 69409 2 0		a\nb\nc\nd
+sent Up 69489 7 2	a\nb	a
+lines 2 true false	a	a\nb\nc\nd
+lines 3 true false	-	a\nb
+sent Up 69605 4 2		a\nb\nc\nd
+sent Up 69684 4 2	-	-
+ask Up 69763 2 true	a\nb	😀\n
+lines -2 true true	\n\n	😀\n
+lines 0 true false	😀\n	\n\n
+ask Up 69929 3 true	a\nb	-
+ask Up 69929 3 true		a\nb\nc\nd
+ask Down 70010 1 false	a\nb\nc\nd	a
+ask Up 70091 3 false	-	\n\n
+ask Up 70091 3 true	😀\n	\n\n
+lines 1 false false		a
+ask Up 70202 3 false	\n\n	-
+lines 0 false false	a	a
+new	😀\n	a
+lines -1 true false	a\nb\nc\nd	😀\n
+ask Up 70363 2 false	😀\n	
+lines 3 true false	😀\n	a\nb
+lines 2 true false	a	\n\n
+ask Up 70478 2 true	-	
+ask Up 70508 3 true	\n\n	
+ask Up 70508 1 false		-
+sent Up 70513 4 0	a	\n\n
+ask Up 70594 3 true	a	a
+ask Up 70673 3 true	a\nb\nc\nd	
+lines -3 true false	\n\n	😀\n
+sent Up 70753 6 1		a\nb
+ask Up 70834 2 true	-	a\nb\nc\nd
+ask Down 70913 2 false	a	-
+ask Up 70943 2 true	a\nb\nc\nd	a\nb
+ask Up 71024 1 false	\n\n	😀\n
+sent Up 71105 4 1	a\nb	
+ask Up 71185 2 false		
+ask Up 71265 2 true	a\nb\nc\nd	-
+sent Up 71295 2 0	-	a\nb
+lines 3 true false	-	\n\n
+ask Down 71300 2 false	a\nb\nc\nd	a
+ask Up 71330 1 false	-	-
+sent Up 71410 6 0	-	\n\n
+sent Up 71415 4 3	😀\n	a
+sent Up 71420 6 3	-	\n\n
+sent Up 71450 3 0	a	😀\n
+ask Up 71529 2 true	😀\n	
+lines 1 true false	-	-
+ask Down 71559 2 false		😀\n
+ask Up 71589 1 true	😀\n	\n\n
+ask Up 71589 3 true	😀\n	😀\n
+ask Up 71589 0 false	a	
+ask Up 71669 0 true	😀\n	a\nb
+ask Up 71748 1 false	a	a\nb\nc\nd
+ask Up 71828 2 true	a\nb\nc\nd	a\nb\nc\nd
+ask Up 71908 2 false	😀\n	a
+ask Up 71938 2 false	😀\n	-
+sent Up 71968 7 1	-	-
+lines 1 true false	a	a\nb\nc\nd
+ask Up 72047 3 true	\n\n	-
+lines 0 false false	-	a\nb
+sent Up 72128 3 2	a	😀\n
+ask Up 72208 0 true	-	a\nb\nc\nd
+lines -3 true true	a\nb	-
+lines 1 false true	\n\n	\n\n
+new	\n\n	-
+ask Up 72399 3 true	a\nb	-
+ask Down 72404 3 false	😀\n	\n\n
+ask Up 72404 3 true	a\nb	😀\n
+ask Up 72483 2 true	-	
+lines -3 true true		-
+ask Up 72567 2 true	a\nb	-
+sent Up 72648 3 0	\n\n	
+lines -1 true false	-	😀\n
+sent Up 72733 2 3	😀\n	a\nb\nc\nd
+lines 2 true false	-	-
+sent Up 72768 1 1		
+ask Up 72848 2 true	😀\n	a
+ask Up 72853 0 true		a\nb
+sent Up 72934 2 2	\n\n	-
+ask Up 72934 1 false	a\nb\nc\nd	a\nb
+sent Up 73015 1 1	-	\n\n
+ask Down 73095 2 true	a\nb\nc\nd	a\nb
+lines -3 true false	a\nb\nc\nd	a\nb
+sent Up 73255 3 3	\n\n	a
+lines 3 false false	😀\n	
+ask Up 73414 1 true	-	😀\n
+sent Up 73419 3 3	a\nb\nc\nd	a
+ask Up 73498 2 true		\n\n
+ask Down 73577 2 true	\n\n	a\nb
+ask Up 73577 3 true	a\nb\nc\nd	\n\n
+lines 1 false false	😀\n	a\nb\nc\nd
+sent Up 73657 7 0	a	\n\n
+lines 2 true false		a
+lines 1 true false	-	\n\n
+ask Up 73817 1 true	a\nb	😀\n
+ask Down 73847 2 false		-
+ask Up 73926 3 true	a	\n\n
+ask Up 73931 2 false	a	😀\n
+ask Up 73961 3 true	😀\n	a\nb
+ask Up 74041 3 true	a\nb\nc\nd	a\nb\nc\nd
+ask Up 74041 3 true	a\nb	a
+ask Up 74041 0 true	-	😀\n
+ask Up 74121 2 false	\n\n	a
+ask Up 74126 0 true	-	
+ask Up 74206 0 false	a\nb	a\nb
+ask Up 74287 2 true	a\nb\nc\nd	\n\n
+lines 1 false false	a\nb	
+ask Down 74371 0 false	😀\n	a
+ask Up 74376 3 true	a\nb	a\nb
+ask Up 74456 2 false	a\nb\nc\nd	a\nb\nc\nd
+sent Up 74456 0 3	\n\n	\n\n
+sent Up 74537 5 0	a	-
+lines -2 false false	\n\n	a\nb
+sent Up 74567 7 1	a	a\nb
+sent Up 74646 7 1	😀\n	😀\n
+sent Up 74725 5 1	😀\n	\n\n
+sent Up 74805 3 0	a	😀\n
+lines -2 false false	-	
+new	😀\n	😀\n
+ask Up 74892 2 false	a	a\nb
+sent Up 74972 1 3	-	-
+sent Down 75051 0 2	-	-
+sent Up 75051 3 3	😀\n	a
+ask Up 75131 0 true	a\nb	a\nb
+ask Up 75210 1 false	\n\n	😀\n
+ask Up 75240 1 false		😀\n
+ask Up 75245 0 true	a\nb\nc\nd	\n\n
+ask Up 75325 1 true	-	😀\n
+sent Up 75405 4 2	a\nb\nc\nd	a
+sent Down 75486 5 0	a\nb\nc\nd	-
+ask Up 75516 0 true	a\nb\nc\nd	😀\n
+sent Up 75546 3 3		-
+sent Up 75625 5 1	\n\n	a\nb
+ask Down 75625 0 true	a\nb	a
+sent Up 75704 7 0	😀\n	
+ask Up 75734 3 true	😀\n	a\nb
+ask Up 75739 3 true	\n\n	a\nb
+ask Up 75820 3 true		
+ask Up 75850 3 true	-	\n\n
+sent Up 75880 6 3	a\nb\nc\nd	a\nb
+ask Down 75960 3 false	a	a\nb\nc\nd
+ask Up 76039 2 true	😀\n	-
+lines 1 true false	a\nb\nc\nd	
+ask Up 76044 3 true	a	\n\n
+ask Up 76074 2 false	a\nb	😀\n
+ask Up 76079 1 true	a\nb	a\nb
+ask Up 76079 1 false	a	\n\n
+sent Up 76160 7 0	a\nb\nc\nd	a
+ask Up 76190 3 true		-
+ask Up 76190 0 true	a	a
+sent Up 76190 7 0	-	
+lines 0 true false	a\nb	😀\n
+ask Up 76299 3 false	\n\n	😀\n
+sent Up 76378 5 1	a\nb\nc\nd	-
+sent Up 76408 3 1	a\nb	a\nb\nc\nd
+sent Up 76487 5 1	\n\n	\n\n
+sent Up 76566 0 0	\n\n	a\nb\nc\nd
+lines -3 true false	\n\n	😀\n
+lines -2 true false	a\nb\nc\nd	
+sent Up 76733 3 1	a	a
+ask Up 76814 2 true		\n\n
+ask Up 76814 2 true	a\nb\nc\nd	😀\n
+ask Down 76844 2 false	a\nb\nc\nd	😀\n
+ask Up 76924 2 false	😀\n	\n\n
+sent Up 77005 1 0	😀\n	😀\n
+sent Up 77035 2 3		a\nb
+ask Up 77065 1 true	a	a\nb\nc\nd
+ask Up 77144 2 true	a\nb	
+lines 2 false false	-	a
+ask Up 77149 0 true	\n\n	😀\n
+ask Down 77149 2 true	\n\n	a\nb\nc\nd
+sent Up 77228 6 1	-	a\nb
+lines -2 false false	a\nb	\n\n
+lines 3 true false	-	a\nb
+ask Up 77263 1 false		a\nb\nc\nd
+ask Up 77268 1 true	-	😀\n
+ask Up 77298 0 false	-	😀\n
+ask Up 77298 2 true		\n\n
+sent Up 77378 6 3	a	\n\n
+ask Up 77459 2 true	😀\n	a\nb
+ask Up 77459 0 false	-	a
+sent Up 77538 7 3	a\nb\nc\nd	\n\n
+lines -3 true false	a\nb\nc\nd	😀\n
+ask Up 77619 0 true	\n\n	-
+lines -1 true false		😀\n
+ask Down 77777 2 true	-	a
+ask Up 77858 0 false	a\nb	a\nb
+ask Up 77858 1 false		a\nb\nc\nd
+lines 0 true false	-	
+lines -2 true true	-	a\nb
+ask Down 78025 1 true	😀\n	a\nb
+sent Down 78106 6 3	a\nb	😀\n
+sent Up 78111 2 3	a\nb\nc\nd	-
+ask Up 78190 1 false	a\nb\nc\nd	a
+ask Up 78190 1 true	\n\n	a\nb\nc\nd
+ask Up 78271 2 true		a\nb\nc\nd
+ask Up 78271 1 true	a\nb\nc\nd	
+ask Up 78350 3 true		a\nb\nc\nd
+lines -3 false false	a	
+lines 2 true false	a\nb\nc\nd	a\nb\nc\nd
+ask Up 78540 2 true	😀\n	a\nb\nc\nd
+lines 1 true false		a\nb\nc\nd
+lines 0 true false	\n\n	😀\n
+lines 0 true false	-	-
+sent Up 78580 3 2	a	😀\n
+lines 2 false false		\n\n
+lines -1 true false	\n\n	-
+sent Up 78669 7 3	😀\n	
+sent Up 78674 5 1	a\nb	a
+sent Down 78704 5 0	a\nb\nc\nd	
+sent Up 78734 3 3	😀\n	-
+lines -3 false false	a	a\nb\nc\nd
+sent Up 78895 2 1	a\nb\nc\nd	a\nb
+ask Up 78976 2 true		
+sent Up 79057 3 1	a\nb	a
+sent Up 79137 5 2		a\nb\nc\nd
+lines 3 false false	😀\n	-
+lines -1 false false	a	
+ask Up 79378 2 false	a\nb\nc\nd	
+sent Up 79408 4 2	a	
+ask Up 79438 1 true	a\nb	-
+ask Up 79468 1 true	-	a\nb
+sent Up 79473 0 1	a	
+lines -2 true true	a\nb\nc\nd	\n\n
+ask Up 79552 0 true	a\nb\nc\nd	
+ask Up 79582 2 true	😀\n	a\nb\nc\nd
+ask Up 79582 3 true		a\nb
+sent Down 79663 7 3	😀\n	a
+ask Up 79743 3 false	a\nb	-
+lines 2 false true		😀\n
+ask Down 79904 3 true	a	a\nb
+ask Down 79983 3 true	a\nb	a\nb
+new	-	a\nb\nc\nd
+ask Up 80065 3 true	\n\n	
+ask Up 80065 2 true	\n\n	a
+lines 2 true false	a\nb	
+ask Up 80226 0 true	a\nb	a\nb\nc\nd
+ask Up 80307 3 true	a\nb	a
+lines 0 true false	a\nb	
+sent Up 80416 7 0		a
+sent Up 80446 3 3		-
+sent Up 80526 4 3	\n\n	-
+ask Up 80531 3 false	-	
+ask Up 80610 0 true	\n\n	a\nb
+ask Up 80610 1 true	a\nb	
+sent Down 80610 3 1	😀\n	😀\n
+lines -3 true false	a\nb	\n\n
+sent Up 80769 0 1	\n\n	-
+sent Up 80848 6 0	a\nb	
+ask Up 80853 1 true	a\nb	
+lines -2 false false	a	a\nb\nc\nd
+new	a\nb	-
+lines 2 true true	a\nb\nc\nd	a\nb\nc\nd
+ask Up 81044 1 true	😀\n	😀\n
+lines -1 true false	\n\n	a\nb\nc\nd
+sent Up 81154 3 0	a\nb\nc\nd	
+sent Up 81233 3 2	😀\n	
+ask Up 81312 1 true	😀\n	a\nb
+sent Up 81391 3 3		a\nb\nc\nd
+ask Up 81421 0 false	a	a
+sent Down 81501 7 2		a\nb
+sent Up 81501 0 3	a\nb\nc\nd	-
+lines -3 false false	-	a\nb
+ask Up 81582 2 true	a	
+ask Up 81663 0 true	\n\n	-
+lines -2 false true	-	\n\n
+ask Up 81823 1 false		a\nb\nc\nd
+ask Up 81904 1 true	a	a\nb\nc\nd
+ask Up 81984 1 false	\n\n	-
+lines -2 false false	-	a
+sent Up 82145 3 3	a	-
+lines 0 true false	a\nb\nc\nd	😀\n
+ask Up 82305 1 true	\n\n	😀\n
+ask Up 82384 2 true	a\nb\nc\nd	a\nb
+sent Up 82384 4 3	😀\n	
+ask Up 82414 3 false	a	a
+sent Down 82444 5 0	a	a\nb\nc\nd
+ask Up 82474 2 true	😀\n	a\nb
+ask Up 82504 3 true	-	😀\n
+lines 1 false true	a\nb\nc\nd	a\nb\nc\nd
+ask Up 82534 0 true		-
+ask Up 82539 2 true	a\nb	a
+lines -3 true true	-	a\nb
+ask Up 82700 0 true	a	-
+lines 0 true false	a\nb	\n\n
+ask Up 82784 2 true	-	-
+ask Up 82789 3 true	a	a
+lines -3 true true	😀\n	-
+sent Down 82900 1 1	a\nb	
+lines -1 true false	a	a
+lines 1 true false	-	-
+lines -1 true false	a\nb	a\nb\nc\nd
+sent Up 83095 2 2	😀\n	
+sent Up 83174 7 2	a\nb\nc\nd	a
+sent Up 83204 5 2	-	-
+sent Up 83209 3 3	a\nb\nc\nd	-
+lines -1 true true	a	
+sent Up 83368 4 1	😀\n	\n\n
+sent Up 83368 1 2	\n\n	
+ask Up 83447 3 true	a\nb\nc\nd	-
+sent Up 83447 2 2	a\nb	😀\n
+ask Up 83526 2 true		-
+lines 3 false false	a\nb\nc\nd	-
+ask Up 83687 1 true	a\nb	-
+sent Up 83767 1 3	a\nb\nc\nd	a\nb
+ask Up 83767 1 false	😀\n	a\nb\nc\nd
+lines -1 true true	a	\n\n
+sent Up 83797 1 1	a\nb\nc\nd	
+new		-
+sent Up 83878 0 0	a\nb	a
+ask Up 83958 1 false	a	a\nb\nc\nd
+ask Up 84039 3 false	\n\n	
+ask Up 84069 0 false		a
+sent Up 84099 5 1	a\nb	a\nb
+ask Up 84129 1 false	a\nb\nc\nd	\n\n
+sent Up 84209 3 1	\n\n	
+lines -1 true false	a\nb\nc\nd	a
+sent Up 84368 5 3	-	-
+ask Up 84449 0 true	😀\n	
+sent Down 84449 7 2	😀\n	-
+lines 3 true false	a\nb\nc\nd	-
+lines -2 true true	a	a
+lines -3 true false	😀\n	\n\n
+ask Down 84539 0 false	😀\n	
+ask Up 84544 0 true	😀\n	😀\n
+sent Up 84574 0 1	-	
+ask Up 84653 3 true		-
+ask Up 84733 2 true	a\nb\nc\nd	-
+ask Up 84738 3 true	-	a\nb\nc\nd
+new	-	a\nb
+lines 3 true true	😀\n	-
+sent Up 84774 2 0	-	a\nb
+ask Down 84855 1 true	a\nb	a\nb
+ask Up 84934 2 true	a\nb\nc\nd	a
+ask Up 85013 0 false	\n\n	\n\n
+ask Up 85094 2 false	\n\n	-
+sent Up 85099 1 0	-	a\nb\nc\nd
+lines 2 true false	-	a
+sent Up 85180 3 3	😀\n	a
+sent Up 85260 6 1	a\nb\nc\nd	a\nb\nc\nd
+ask Down 85260 0 true	-	
+new	a	a
+lines -2 false false	\n\n	-
+ask Up 85345 1 true	😀\n	-
+lines 1 true true	a\nb\nc\nd	a\nb\nc\nd
+lines 2 true false	😀\n	\n\n
+lines 1 true false	a	a\nb\nc\nd
+lines -1 true false	a\nb\nc\nd	a\nb\nc\nd
+ask Down 85643 3 false	\n\n	a\nb
+sent Down 85724 0 2	\n\n	-
+lines 0 true false	\n\n	😀\n
+ask Up 85729 3 true	a	😀\n
+sent Up 85810 5 2	😀\n	-
+lines 0 false false	a\nb	
+lines 2 true false	😀\n	a\nb
+lines 3 true false	\n\n	a\nb\nc\nd
+ask Down 86080 2 false	a	a
+ask Down 86161 0 false		a\nb
+sent Up 86161 7 0	😀\n	-
+ask Down 86161 1 true	a\nb	\n\n
+ask Down 86241 0 true		
+ask Up 86271 1 true	-	
+ask Up 86271 0 true		😀\n
+ask Up 86352 1 false	a\nb	
+ask Up 86431 3 false	a\nb\nc\nd	\n\n
+sent Up 86431 2 2	-	a
+lines -1 true false	a\nb\nc\nd	😀\n
+lines 0 true false	😀\n	a\nb
+ask Up 86441 1 false	a\nb\nc\nd	a
+ask Up 86521 3 true	😀\n	
+lines -3 true false	😀\n	-
+ask Up 86682 2 false		
+ask Up 86712 3 true	-	\n\n
+lines -1 true false	a	😀\n
+lines 3 false false	a\nb\nc\nd	\n\n
+ask Up 86870 3 false		\n\n
+lines 2 true true	😀\n	\n\n
+ask Up 86900 0 false	-	\n\n
+sent Down 86900 4 3	-	-
+ask Up 86981 0 true	a\nb	-
+ask Up 87011 3 false	-	a\nb
+ask Up 87091 0 false	a\nb	😀\n
+ask Up 87121 2 false	a\nb\nc\nd	
+lines -1 false false	\n\n	a
+ask Up 87206 2 true	a	a\nb
+sent Up 87211 2 0	-	😀\n
+ask Up 87291 2 true	a\nb	😀\n
+lines -1 true true		-
+lines 0 true false	a\nb	a\nb
+lines 2 true false	\n\n	a\nb\nc\nd
+lines 0 true false	-	😀\n
+lines 1 false false		😀\n
+ask Up 87641 1 true	a\nb	-
+lines 0 true false	a\nb\nc\nd	a
+sent Up 87726 1 1	-	a\nb
+lines 0 true false	a	😀\n
+lines -3 true false	a\nb	-
+sent Up 87967 1 2	\n\n	😀\n
+ask Up 87967 2 true		\n\n
+sent Up 87972 5 3	-	\n\n
+ask Up 88002 0 true	-	\n\n
+ask Up 88081 3 true	a\nb	a\nb\nc\nd
+sent Up 88162 5 3		a\nb
+sent Up 88241 0 3	a\nb	a
+lines -3 true false	a\nb\nc\nd	\n\n
+ask Up 88325 0 true	😀\n	\n\n
+ask Up 88404 1 false	a\nb\nc\nd	\n\n
+lines -2 false false	a\nb	😀\n
+sent Down 88484 3 3	\n\n	a\nb
+sent Up 88514 5 1	😀\n	-
+lines -3 false false	\n\n	a\nb\nc\nd
+ask Up 88594 3 true	😀\n	-
+lines 1 true false	a	a\nb\nc\nd
+ask Up 88629 3 true	😀\n	a
+sent Up 88708 1 2	a\nb	a
+ask Up 88708 2 true	a\nb	a\nb
+ask Up 88789 1 false	\n\n	-
+new		
+ask Up 88871 2 true	a	
+sent Up 88871 2 2	a\nb\nc\nd	a
+ask Up 88951 1 true	a\nb	
+sent Up 88951 3 1	-	
+ask Down 89030 3 false	a\nb	a\nb\nc\nd
+sent Up 89060 0 0	a\nb	😀\n
+sent Up 89065 5 0	a\nb\nc\nd	😀\n
+lines 0 false false	a\nb	\n\n
+ask Up 89151 3 true	a\nb\nc\nd	-
+lines 1 true false	a	😀\n
+ask Up 89311 0 true	😀\n	a\nb
+lines -1 true true	-	a\nb
+sent Up 89390 1 1	-	😀\n
+ask Up 89471 3 false	a\nb\nc\nd	😀\n
+ask Up 89550 0 true	a\nb\nc\nd	😀\n
+ask Up 89580 3 true		😀\n
+sent Up 89661 1 1	a	\n\n
+ask Up 89661 2 true	\n\n	
+ask Up 89691 0 false		😀\n
+sent Up 89772 6 2		
+ask Up 89852 3 true	a\nb\nc\nd	\n\n
+sent Up 89882 6 2	\n\n	a\nb
+sent Up 89962 5 1	-	😀\n
+lines 1 true false		\n\n
+ask Up 90122 3 false	a	a\nb\nc\nd
+lines -3 true false	-	a\nb
+lines -3 true false	a\nb\nc\nd	
+ask Up 90362 2 true	a\nb	-
+ask Up 90442 2 false	-	-
+ask Up 90447 3 false	a\nb\nc\nd	-
+ask Up 90477 2 false	\n\n	a
+ask Down 90556 2 false	\n\n	
+sent Up 90561 0 3	a\nb\nc\nd	-
+lines 3 true false	😀\n	a\nb
+lines 2 false false	a\nb	-
+ask Up 90642 3 false	a\nb	\n\n
+sent Up 90722 1 2	a\nb\nc\nd	a
+ask Up 90752 2 true	a\nb	
+lines -2 false false	-	-
+ask Down 90837 2 true	a\nb\nc\nd	a\nb
+lines 1 false false	a\nb	-
+ask Up 90921 2 false	a\nb\nc\nd	😀\n
+sent Up 91002 1 2		a\nb\nc\nd
+lines -1 true false	a	a
+ask Up 91012 1 false	a	😀\n
+lines 3 true true		
+lines 0 true false	😀\n	\n\n
+ask Up 91173 0 false		a\nb\nc\nd
+ask Up 91173 1 false	a\nb\nc\nd	
+ask Up 91178 3 true	-	-
+ask Up 91178 0 true	a\nb	
+ask Up 91178 3 false	a\nb	a\nb
+ask Down 91183 3 true	😀\n	\n\n
+ask Down 91262 3 false	-	a
+ask Up 91267 2 true	a\nb	-
+lines -2 true false		a
+lines -2 true false	a\nb	a\nb
+ask Down 91382 2 false	😀\n	
+ask Up 91463 0 false	a\nb	a\nb\nc\nd
+ask Up 91493 1 true	a\nb	a\nb
+sent Up 91572 1 0	-	
+sent Up 91602 2 2	😀\n	a\nb
+ask Up 91683 0 false	a\nb	a\nb
+lines -1 true false	-	a\nb
+lines -2 true false	a\nb	😀\n
+ask Up 91793 1 false	😀\n	-
+sent Up 91872 4 1	a\nb\nc\nd	-
+new	a\nb	-
+lines -2 true false	a	a\nb\nc\nd
+sent Up 91952 4 0	\n\n	
+lines -1 true false	-	
+ask Down 92031 0 true	a\nb\nc\nd	
+sent Up 92111 5 1	a\nb	a
+sent Up 92192 2 2		😀\n
+sent Up 92271 6 0	a\nb\nc\nd	😀\n
+sent Up 92301 4 2	a\nb	a
+sent Up 92301 0 2	😀\n	a\nb

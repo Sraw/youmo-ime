@@ -1,23 +1,68 @@
-//! The keyboard half every platform shares: what the keyboard writes into the field and how it follows the field's
-//! cursor, ported from ime-core's `input/` part by part. Text is UTF-16 code units throughout: Android and HarmonyOS
-//! tell positions in them, and a field may hold an unpaired surrogate.
+//! The keyboard half every platform shares: what the keyboard writes into the field, how it follows the field's cursor
+//! and what its keys' touches mean, ported from ime-core's `input/` part by part. Text is UTF-16 code units throughout:
+//! Android and HarmonyOS tell positions in them, and a field may hold an unpaired surrogate.
 
 pub mod arrows;
+pub mod auto_caps;
 pub mod auto_pairs;
+pub mod backspace_swipe;
+pub mod board_touch;
+pub mod cleared_text;
 pub mod code_route;
 pub mod commit_check;
 pub mod context;
 pub mod cursor;
+pub mod custom_layouts;
+pub mod edit_plan;
 pub mod editor;
 pub mod fake;
 pub mod field;
 pub mod field_code;
+pub mod field_track;
 pub mod formatted;
 pub mod forwarded;
+pub mod glide;
+pub mod handwriting;
+pub mod hardware_keys;
+pub mod hardware_shortcuts;
+pub mod hold;
+pub mod im_keyboards;
+pub mod key_gesture;
+pub mod key_lists;
+pub mod key_lists_migration;
+pub mod key_output;
+pub mod key_resolver;
+pub mod key_swipe;
+pub mod key_swipe_touch;
+pub mod keyboard_names;
+pub mod layout_switch;
+pub mod letter_keys;
+pub mod mark_text;
 pub mod memory;
+pub mod multi_tap;
+pub mod number_pad;
+pub mod offered_layouts;
+pub mod page_stroke;
+pub mod panel_layouts;
+pub mod pending_input;
 pub mod pieces;
 pub mod policy;
 pub mod posted;
+pub mod recognizer;
+pub mod renamed_keys;
+pub mod scroll_column;
+pub mod scroll_list_menu;
+pub mod scroll_list_store;
 pub mod session;
+pub mod shortcut;
+pub mod shortcut_commands;
+pub mod slot_marks;
+pub mod space_cursor;
+pub mod steps;
+pub mod sticky_numbers;
+pub mod stroke_shape;
+pub mod swipe_selection;
+pub mod swipe_slots;
 pub mod text;
+pub mod theme_layout_switch;
 pub mod watched;

@@ -409,7 +409,7 @@ is not measured yet: before taking a case that fails then passes for an app bug,
 Details in `uat/README.md`.
 
 Release gates 2 and 3 of the host replacement (0.4.0) (in-place upgrade from the `uat/fixtures/upgrade`
-releases, backups both ways with them) are one command each, `uat/gates/gates.py upgrade|backups`, run
+releases; the new build's backup round the other platforms and back, those releases' restored) are one command each, `uat/gates/gates.py upgrade|backups`, run
 before every release from 0.6.1 (DECISIONS.md B14; gate 2 is paused, see below), each on uat.py's emulator of its own (`--port`,
 default 5560, up from the clean snapshot and down after); the new build gets the text pack after the
 fixture's files are in place. Results in `uat/runs/` (`uat/gates/README.md`). A `.debug` build is
@@ -496,17 +496,24 @@ site is `index.html` with the engine put in: the Pages workflow leaves `src/`, `
 
 ### The engine in the page (060-render-p3 W1)
 
-The page carries `lib/keyboard-scene` as a library: `jsMain`'s `YoumoEngine` (`@JsExport`: read a
-theme 4 or a layout with problems as values, build a scene or a popup in an environment given as
-JSON (`scene/json/EnvJson`), paint it on a 2D context (`web/CanvasPainter`, ScenePainter op for
-op), convert a theme 3.0, write a theme, the built-in layouts and themes (`web/BuiltIns` over
-`BuiltInFiles`, which the `builtInFiles` task writes of `src/commonMain/layouts` and `themes`), the
-browser's `TextMeasurer` (`web/CanvasMeasurer`, measureText's boxes), and where a key gets each
-property (`sources`: the line of the winning style, `Cascade.sources` laid over as `Cascade.of` is;
-the maker's cascade check), and each key's own `class=` names as the scene expands the layout (`keyClasses`, the
-maker's 一组键: `SceneBuilderTest`, `maker.test.mjs`)).
-`./gradlew :lib:keyboard-scene:youmoEngine` writes `build/youmo-engine/youmo-engine.js` (UMD, global
-`youmo-engine`; indents and the source map's line dropped, `<!--` and `</` escaped). The engine is not
+The page carries the Rust drawing engine: `lib/engine-rs/ffi-web`, `youmo-scene` as a wasm module (no wasm-bindgen: a
+request's bytes in, an answer's out, and the page's text sizes asked for through one import). `web.rs` answers every
+question (read a theme 4 or a layout with problems as values, build a scene, a popup or the bar in an environment given
+as EnvJson, check, convert and write layouts, the built-in layouts and themes, and where a key gets each property
+(`sources`, the maker's cascade check) and its own `class=` names (`keyClasses`, the maker's 一组键)); a scene comes back
+as `wire.rs`'s bytes, the encoding Android's and HarmonyOS's painters read. The page holds a theme or a layout as its
+text and sends it each time, the last few read kept in the module, so there is nothing to free. `web/theme-maker/src/engine/`
+is the page's side: `bytes.js` (the encoding), `canvas.js` (`CanvasMeasurer`, measureText's boxes; `CanvasPainter`,
+ScenePainter op for op) and `engine.js` (`YoumoEngine`, which checks the page's values). Skins and themes 3.0 are still
+converted by `lib/keyboard-scene`'s Kotlin/JS (`jsMain`'s `YoumoSkins`, behind `YoumoEngine`'s `convert30` and `skin…`).
+wasm cannot unwind: a panic traps, that question answers `ok: false` with what it said, and the next has a new instance
+(one is kept made, as an old Chromium makes none at once on the page's thread).
+`./gradlew :lib:keyboard-scene:youmoEngine` (cargo with rustup's `wasm32-unknown-unknown`) writes
+`build/youmo-engine/youmo-engine.js`: the module gzipped in base64, the Kotlin/JS and the three scripts in one (indents and
+comments dropped, `<!--` and `</` escaped), node's `require` of it ready at once, a page's global `youmo-engine` once
+its `ready` is (`ui.js` awaits it; undefined where the browser cannot run it, which the page then says). The page's CSP
+has `'wasm-unsafe-eval'` for it (Chrome 97, Firefox 102, Safari 16; unpacking it needs `DecompressionStream`: Firefox
+113, Safari 16.4). The engine is not
 in git: the page assembled without `--engine` has `NO_ENGINE` (a comment) in its `youmo-engine` script. `node web/theme-maker/tools/assemble.mjs --engine [out]` writes
 the page with the build's engine in that script and the CSP's hash of it (`out`: `build/index.html`,
 not in git); the Pages workflow publishes that, and `dev/serve.mjs` serves it at `/page.html`. The
@@ -514,7 +521,7 @@ four subset fonts (`fonts/`, `tools/subset-fonts.py`: Roboto and Noto Sans CJK S
 runtime, cut to what a keyboard shows, 160 KB) are in git, in a `youmo-fonts` style as data URLs: they
 depend on no engine code, as `youmo-engine-icons` depends on the app's drawables only. The page's test
 holds the page assembled without it to `NO_ENGINE`, and the page assembled with the build's engine (in
-memory) to the build, to 1.2 MB, to its scripts and their hashes, and to the other but for that script; CI builds
+memory) to the build, to its budget (`format.test.mjs`), to its scripts and their hashes, and to the other but for that script; CI builds
 the engine and assembles the page before the node tests, in the unit test job and the Pages workflow.
 A page that uses the engine needs it put in: opened straight from the repository, `index.html` has none.
 
@@ -542,13 +549,12 @@ What holds the library to the app:
   comparison cannot see a blur drawn wrong; the pixel smoke below does. The test also writes the icons the scenes name
   into the page's `youmo-engine-icons` block and each shot's picture to `app/build/w1-pixel/`.
   `-PupdateThemeMaker` writes them again.
-- The nine-slice, the picture, a gradient and a ripple, which no snapshot has, are `jsTest`'s
-  `CanvasPainterTest` (NineSliceCut held to NineSliceLayout's cases), and the layers' calls: a shape
+- The nine-slice, the picture, a gradient and a ripple, which no snapshot has, are `test/painter.test.mjs`'s
+  (`canvas.js` alone, no engine built; its cut held to NineSliceLayout's cases), and the layers' calls: a shape
   less a path that crosses itself (cut by the nonzero rule, as Path.op's DIFFERENCE of winding fills),
   an inner shadow, outlined text not opaque laid once, an outlined text's shadow, letters set one by
-  one on a canvas without `letterSpacing`, an icon's stroke defaults; `BuiltInsTest` holds the built-in
-  files to `src/commonMain`'s and the measurer to its cache (the last 1024 asked for; none kept while
-  its font is not in: a page awaits `document.fonts` before it builds), the page's fonts' extents
+  one on a canvas without `letterSpacing`, an icon's stroke defaults; and the measurer's cache (the last 1024 asked
+  for; none kept while its font is not in: a page awaits `document.fonts` before it builds), the page's fonts' extents
   (their sources' head yMax and yMin, Android's FontMetrics top and bottom) and fallbacks.
   `ScenePainterGradientTest` (app, NATIVE graphics) holds the app's gradient to its colours in pixels.
   `VectorIconJsonTest`: a drawable the page would draw otherwise (a clip-path, a path of no colour or

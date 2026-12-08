@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.data.prefs.EnglishKeyboard
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 
 /** The input view is made anew for a pick. [im] is asked as it opens: the input method as the keyboard last heard. */
 class KeyboardPicker(private val context: Context, private val im: () -> String) {
@@ -29,11 +30,11 @@ class KeyboardPicker(private val context: Context, private val im: () -> String)
         val chosen = prefs.imKeyboards()
         // listed now, a file or two read where changed
         val all = prefs.offeredLayouts(chosen).listed(name, chosen, CustomKeyboards.all())
-        if (ImKeyboards.choices(name, scheme).isEmpty() && !(InputMethodCatalog.hasTableKeys(name) && ImKeyboards.offers(name, scheme, all))) return null
-        val customs = ImKeyboards.customs(name, scheme, all)
-        val builtIn = ImKeyboards.choices(name, scheme).ifEmpty { listOf(ImKeyboard.FULL) }
+        if (RustImKeyboards.choices(name, scheme).isEmpty() && !(InputMethodCatalog.hasTableKeys(name) && RustImKeyboards.offers(name, scheme, all))) return null
+        val customs = RustImKeyboards.customs(name, scheme, all)
+        val builtIn = RustImKeyboards.choices(name, scheme).ifEmpty { listOf(ImKeyboard.FULL) }
         val custom = chosen.customOf(name)
-        val current = when (val k = ImKeyboards.effective(name, chosen.of(name), scheme, custom)) {
+        val current = when (val k = RustImKeyboards.effective(name, chosen.of(name), scheme, custom)) {
             ImKeyboard.CUSTOM -> Offered(k, custom)
             else -> Offered(k)
         }
@@ -44,11 +45,11 @@ class KeyboardPicker(private val context: Context, private val im: () -> String)
     fun offers(): Boolean {
         val name = im()
         val scheme = EngineState.shuangpinScheme
-        if (ImKeyboards.choices(name, scheme).isNotEmpty()) return true
+        if (RustImKeyboards.choices(name, scheme).isNotEmpty()) return true
         if (!InputMethodCatalog.hasTableKeys(name)) return false
         val prefs = AppPrefs.getInstance().keyboard
         val chosen = prefs.imKeyboards { null }
-        return ImKeyboards.offers(name, scheme, prefs.offeredLayouts(chosen).listed(name, chosen, CustomKeyboards.listed()))
+        return RustImKeyboards.offers(name, scheme, prefs.offeredLayouts(chosen).listed(name, chosen, CustomKeyboards.listed()))
     }
 
     /** Null where the input method has no choice. The caller dismisses it. */

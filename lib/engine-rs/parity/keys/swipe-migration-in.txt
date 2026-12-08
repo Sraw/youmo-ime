@@ -1,0 +1,700 @@
+0	false	full/b\tnone\nfull/q\ttext:a\nfull/q.down\tclipboard\nzyfull/a\tquick_input\nzyfull/a\ttext:\nfn/zero.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nnum/5.down\tundo	BottomRight	BottomRight	Disabled
+0	true	full/b\tnone\nnum/5\ttext:\nUp/a.down\tvoice\nzyfull/a.up\tnone\nfull/a\tstroke_n\nfn/comma\ttext:2\nfn/space.up\tunheard_of\nUp/a\ttext:\nfull/a\ttext:2	Bottom	BottomLeft	Disabled
+3	true	\nUp/a.down\tnone\nstroke/0\tnone	None	Bottom	Disabled
+3	true	full/b\tnone\nfull/a\tnone\nnothing\thide_keyboard\nt9/1\ttext:\\n\\r x\no/😀\tfield_end\nt9/9\tunheard_of\no/.down\tfield_end	BottomLeft	BottomLeft	Disabled
+7	true	full/b\tnone\ng14/as\ttrad_simp\nfn/comma.down\ttext:a\nfull/q\ttrad_simp\nt9/9.up\tnone\nUp/a\tnone	Bottom	BottomRight	
+1	true		Top	None	Up
+5	true		Bottom	BottomLeft	Disabled
+4	true		TopLeft	BottomLeft	
+6	true		None	TopRight	
+7	false		None	Top	Down
+4	false		None	None	
+4	false		None	BottomRight	Up
+3	false		TopLeft	BottomRight	Disabled
+6	true	full/b\tnone	Bottom	TopLeft	Up
+3	true		Bottom	TopRight	
+2	true	\nt9/9\ttext:A\nfull/q.own\tvoice\nt9/2\tunheard_of\nnothing\tnone\nt9/1\ttext:\\n\\r x	TopRight	TopLeft	Up
+1	true	\nnum/5\ttext:　\nzy9/question.up\tnone\ng14/as\tnone\nfull/q.up\tstroke_s	BottomLeft	BottomRight	Up
+4	true	full/b\tnone\nt9/2\tstroke_z\nnum/5.down\tnone\nfull/a\tquick_input	TopRight	Bottom	Up
+3	false	full/b\tnone	BottomLeft	None	
+3	false		Bottom	BottomRight	Up
+3	true		Bottom	Bottom	
+5	false	full/b\tnone\nfull/q\tnone\nfn/backspace.down\ttext:$year年\nstroke/0\tswipe_select\nluan17/h.up\ttext:你好\nt9/1\testore\ng14/as\ttext:yyyyyyyyyyyyyyyy	BottomLeft	Bottom	
+5	true	full/b\tnon　e	Bottom	TopRight	Down
+4	false	\nfn/backspace\tnone\nfn/space.down\ttex\nt:\\\nfn/space\tundo\nt9/1\tcopy\nzy9/question\tnone\nt9/9\ttext:$year年\nt9/1.down\tnone\nzyfull/a\ttext:yyyyyyyyyyyyyyyy	BottomLeft	TopRight	
+5	false	full/b\tnone\nfn/backspace.up\tnone\nt9/2\tnone\nstroke/0\ttext:你好\nt9/1\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	Top	TopLeft	
+4	true	\nzy9/question.up\ttext:yyyyyyyyyyyyyyyy	BottomLeft	TopRight	Down
+2	true	full/b\tnone\nstroke/1\tnone\nfull/a\tstroke_s\ng14/as\tselect_to_start\nstroke/1.up\tnone\nt9/2.down\ttext:\\n\\r x\nt9/2\tnone\nzy9/question\tnone	BottomLeft	Bottom	Down
+3	false	\nfull/h.down\tnone\nfn/space\ttext:A\nfn/backspace\tnone\nt9/2\tnone	None	Top	
+4	true		BottomRight	None	Disabled
+5	false	\nt9/9\trestore	TopRight	None	
+1	false		BottomRight	Top	
+2	true	\nfn/zero.up\tchoose_keyboard	TopRight	TopLeft	Disabled
+1	true		None	TopRight	Up
+3	false	\nnum/5\tnone\nfn/space.down\tpaste	TopLeft	Bottom	Down
+4	true	\ng14/as\ttext:a	Bottom	TopLeft	
+0	true		Top	BottomLeft	Disabled
+5	false	\nfn/space\tnone	TopRight	BottomRight	
+3	false	\nfn/zero\ttext:b\nfull/a.up\tnone\no/\tnone	TopRight	BottomLeft	Up
+7	false	\nfull/q\tedit_menu\nzy9/question\tnone\ng14/as\tcopy	None	None	Up
+7	false	full/b\tnone\nx/\\\\\tnone\nnum/5\tnone\nfn/space.up\tnone\nfull/a\ttext:b\nfn/backspace\tstroke_z\nfn/space\ttext: 	Bottom	TopLeft	Up
+5	true	full/b\tnone\nt9/2\tredo\nfn/comma\tchoose_keyboard\nt9/2\tnone	None	TopRight	Disabled
+4	true	\ng14/as\temoji\nnum/5\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/1\tedit_menu\no/😀\tnone\nt9/1.up\tnone	None	TopLeft	Up
+1	false		Bottom	Top	Down
+2	false	full/b\tnone\nluan17/h.down\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\ng14/as\tnone	BottomRight	BottomRight	
+2	false		BottomRight	TopLeft	Disabled
+7	true	full/b\tnone\nfull/h\tnone	BottomRight	Bottom	Down
+4	true	full/b\tnone\nt9/2\tchoose_keyboard\nluan17/h.up\tcopy	TopLeft	Top	Disabled
+5	true	\ng14/as.up\ttext:A\nfn/backspace\tnone\nnum/5\ttext:a\nnum/5.down\tnone\nUp/a\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/q\tselect_to_end\nfn/comma\ttext:yyyyyyyyyyyyyyyy	TopRight	None	
+5	true		TopRight	None	
+0	true		BottomRight	Top	Disabled
+4	true		Top	BottomLeft	Up
+3	false	full/b\tnone\nzyfull/a.up\tcut\nt9/2\tcopy\nt9/2.down\tswipe_select\nluan17/h.down\ttext:\\q	TopRight	None	Down
+6	false	full/b\tnone\nnum/5.down\ttext:\nt9/1.up\ttext:a\nluan17/h\trestore\nnothing\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/.up\tnone\nx/\\\\\tedit_menu\nfull/h\tvoice\nfn/space.up\tnone	None	None	
+4	true	full/b\tnone\nluan17/h\tnone\nfn/comma\ttext:\nfn/space\tpaste\nluan17/h.up\tnone	BottomRight	TopLeft	Disabled
+7	false		Bottom	Bottom	Up
+4	false	full/b\tnone\nluan17/h\tpaste\nstroke/1.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nstroke/1\tnone\nUp/a\ttext:\nUp/a\ttext:$$\nluan17/h.up\tnone\ng14/as.down\ttext: 	None	TopRight	Down
+4	false		None	TopRight	
+3	false	\nt9/1.up\tfield_end\nt9/9\tstroke_z\nt9/2\tnone	Bottom	BottomRight	
+7	false	full/b\tnone\no/😀.down\tchoose_keyboard\no/\tnone\nfn/comma\ttext:copy\nfull/q\ttext:\\q\nfull/a.up\tnone\nUp/a.up\trestore	None	None	Up
+7	false		None	TopRight	Disabled
+1	true		None	Top	
+4	false		BottomLeft	BottomLeft	Up
+1	false		None	TopLeft	Up
+0	true		TopLeft	TopLeft	Up
+6	true	\nfull/q\tstroke_s\nfull/h.down\tnone\nfull/\tnone\nzyfull/a.down\thide_keyboard\nx/\\\\.down\tnone\nnum/5\tunheard_of\nUp/a\ttext:2	Top	TopRight	Up
+7	false	full/b\tnone\nnothing.down\tnone\nnum/5.down\tnone\nt9/2.up\tnone\nt9/1\tstroke_z	BottomRight	TopLeft	Up
+7	true		BottomLeft	TopRight	
+2	true	full/b\tnone	TopRight	TopRight	Down
+3	true	\r\nluan17/h\ttext:yyyyyyyyyyyyyyyy\r\nnum/5.up\tselect_all\r\ng14/as\tnone\r\ng14/as.down\tnone\r\nfn/backspace.down\tchoose_keyboard\r\nt9/2.up\trestore\r\nfull/q\ttext:2	BottomRight	None	Down
+5	false	\nfull/a\tnone\nfull/a\ttext:b\nt9/2.up\tunheard_of\nnum/5\ttext: \nfull/q\tedit_menu	None	Bottom	Up
+1	true		TopLeft	BottomLeft	Down
+2	false	\nzyfull/a\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	BottomRight	BottomRight	Down
+1	true		Top	BottomLeft	Down
+6	true		None	BottomLeft	Up
+1	false	full/b\tnone	Bottom	BottomRight	Disabled
+7	true	full/b\tnone\nt9/2\tclipboard\nstroke/0\tunheard_of\nUp/a\ttext:	None	Bottom	Disabled
+7	true		BottomRight	None	Down
+6	true		None	BottomRight	
+6	true	\r\no/\ttext:yyyyyyyyyyyyyyyy\r\nfn/backspace.down\tclipboard\r\nstroke/0.down\ttext:$$\r\nfull/h.down\tpaste\r\nUp/a\tclipboard\r\nt9/1\ttext:b	Bottom	None	Disabled
+2	true		TopRight	Top	
+4	true		Top	BottomLeft	Up
+7	true	\nfn/zero\tnone\nfn/zero.up\ttext:b\nfn/zero\tnone	BottomLeft	TopLeft	Up
+0	true	full/b\tnone\nfull/q\tpaste\nfn/backspace\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\no/😀\tnone\nfn/space\ttext:b	TopLeft	None	
+1	true		Top	BottomRight	Down
+0	false	full/b\tnone\nt9/2\ttext: \nt9/2\tchoose_keyboard	BottomRight	Bottom	Disabled
+5	false	full/b\tnone\ng14/as\tnone\nluan17/h　.down\tclipboard	Top	TopRight	Up
+6	true		BottomLeft	BottomRight	Disabled
+3	false		Bottom	BottomLeft	Up
+7	true	\nt9/2\ttext:\\q\nfull/a\tnone\nzyfull/a\ttext: \nfn/backspace.down\ttext:copy\nfull/a\tstroke_z	None	BottomRight	Up
+2	true	\r\nnothing\ttext:a\\tb\r\nfn/zero\tnone\r\nluan17/h.up\ttext:	None	TopLeft	Up
+1	true		TopLeft	BottomLeft	
+0	true		Bottom	TopRight	Down
+5	false	full/b\tnone\nt9/1.down\tswitch_input_method\nx/\\\\\ttext:　\nzy9/question\tnone\nstroke/1\tnone\nfn/space\tnone\nfull/a.down\tnone	TopLeft	TopRight	Up
+2	true	full/b\tnone\no/.down\tnone\nfull/q\tn　one\no/😀\tnone\nfull/q\tselect_all	Top	BottomLeft	Down
+3	true	full/b\tnone\nfull/a\ttext:a|b\nfull/h\tnone\nfn/backspace\tnone	TopLeft	Bottom	
+7	false		TopLeft	BottomRight	
+0	true	\nfull/q.down\tunheard_of	TopRight	Top	Disabled
+2	false	full/b\tnone	Bottom	BottomLeft	Down
+1	false	full/b\tnone\nnothing\ttext:yyyyyyyyyyyyyyyy\nx/\\\\\ttext:a|b\nnothing.up\ttrad_simp\nfull/a\tcopy	None	Bottom	Down
+0	true		TopRight	TopLeft	Down
+2	false		Top	TopRight	Down
+3	true	\nfull/a\ttext:copy\nx/\\\\.up\tnone\nfull/q.down\tvoice\nt9/2\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\no/.down\tstroke_p\nfull/q\tstroke_p\nUp/a\ttext:copy\nfull/q.up\tnone	TopLeft	Top	
+7	true	full/b\tnone\nfull/a\tnone\nt9/9:\tnone\nstroke/0\tnone\no/\ttext:\\n\\r x\nnum/5\tnone\nnum/5.up\tcut\nt9/9\ttext:x	None	Bottom	
+4	true	\nt9/2.up\ttext:a\nstroke/1\tnone\nfn/backspace\tnone\nx/\\\\\ttext: \no/\tpaste\nfn/zero\tnone\nt9/1.down\ttrad_simp	TopRight	None	Disabled
+2	false		BottomRight	TopRight	Down
+2	false		None	Top	Up
+0	true	\nx/\\\\.up\tunheard_of\nfull/a.down\ttext:\\n\\r x\nx/\\\\\tpaste	TopRight	Bottom	Up
+7	false	\nnum/5.down\tstroke_z\nfn/comma\tunheard_of\nluan17/h\ttext:\\n\\r x\nt9/9.up\tnone\nstroke/1\ttext:copy\nfn/comma\tpaste\nluan17/h\tnon\nfull/a\tclear	BottomLeft	None	
+7	true		TopLeft	BottomLeft	Up
+1	false	\nfull/h.down\tnone\no/😀\tnone\nstroke/1\ttext:yyyyyyyyyyyyyyyy\no.up\tswipe_select\nfull/a\ttext:\\\nfull/h\ttext:a\nx/\\\\\tnone	Bottom	BottomLeft	
+6	true		TopLeft	Top	Up
+2	true		Bottom	TopLeft	Down
+6	true		TopRight	TopLeft	Down
+2	true		None	None	Down
+7	true	\r\nnothing.down\ttext:$year年\r\nfn/space\temoji\r\ng14/as\tnone\r\nfn/zero\tnone\r\nfull/h\tnone\r\nfull/.down\tnone\r\nzyfu|ll/a\thide_keyboard	None	None	
+2	true	\nx/\\\\\tcopy\nfull/a\tnone\nt9/9\tselect_to_start\nfn/space.down\tstroke_n	None	Bottom	Disabled
+2	true	full/b\tnone\nt9/1\ttext: \nt9/1.down\tfield_start\nfn/comma\trestore\nfull/q\tnone\no/\ttext:你好	BottomRight	TopLeft	
+2	true		TopLeft	TopLeft	
+5	true	\nfn/comma\tnone\nUp/a\tnone\no/\tnone\nt9/9\tpaste\nfn/comma.down\tnone\nx/\\\\\ttext:a\nzyfull/a\tundo\nstroke/1\ttext:copy	Bottom	Top	
+7	false	full/b\tnone\nzyfull/a.down\tstroke_p\no/\ttext:a\\tb\nstroke/0\trestore\nstroke/0\tclipboard\nfn/zero\tnone\nfull/a\tpaste	Bottom	Top	Down
+1	true		Bottom	TopLeft	Down
+0	true		TopRight	None	Disabled
+2	false	\r\nfull/a.up\tnone\r\nstroke/1\ttext:a|b\r\nnothing\tundo\r\nstroke/0.up\tvoice\r\nnothing.up\tnone\r\nUp/a\tnone\r\ng14/as\thide_keyboard\r\nx/\\\\\tnone	TopRight	Bottom	Down
+4	false	full/b\tnone\nUp/a\tnone	BottomLeft	None	Up
+7	false		Bottom	None	Down
+1	false	full/b\tnone\nfull/a\ttext:b\nt9/2\tclear\nfull/a\tnone	None	Top	Down
+0	false	ful:l/b\tnone\nnothing\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/q.up\tnone\nfull/.down\thide_keyboard\nfull/a\tnone\ng14/as.down\tnone\ng14/as\tunheard_of\nt9/2\tselect_all	TopRight	TopRight	Down
+3	false	full/b\tnone\r\no/\ttext:a\\tb\r\nzy9/question\ttext:a\\tb\r\nfn/zero\tnone\r\nx/\\\\\ttext:a\\tb	Bottom	TopLeft	
+3	false		BottomRight	BottomLeft	
+1	true		TopLeft	TopLeft	Down
+1	false		BottomRight	TopLeft	
+5	true		Bottom	TopLeft	Up
+5	true		BottomRight	BottomLeft	Up
+6	false	\nfn/space.up\tnone\nnum/5\thide_keyboard\nstroke/0\tswipe_select	TopLeft	Top	
+2	false	\r\nfull/a\tnone\r\nfull/a\ttext:$$\r\nt9/9\ttex t:copy\r\nfull/a\tnone	BottomLeft	None	Disabled
+2	true	\nUp/a.down\tchoose_keyboard\nfn/space\tnone	Bottom	None	Disabled
+3	false		BottomRight	BottomRight	Disabled
+0	true	\nfn/space\ttext:copy	TopRight	BottomRight	Down
+4	false	\tfull/b\tnone	Top	Top	Disabled
+4	true	full/b\tnone\nnothing\ttext:a\ng14/as\ttext:b	TopRight	TopRight	Down
+3	false		Top	TopLeft	Disabled
+7	true		BottomRight	None	
+7	false	full/b\tnonet9/9\tnone\nUp/a.up\ttext:你好	TopRight	TopLeft	Disabled
+3	false	full/b\tnone\nUp/a\ttext:\nnum/5\tfield_end\nnum/5.up\tclipboard	BottomRight	BottomLeft	Up
+1	true		Bottom	TopLeft	
+7	true		Top	Bottom	Up
+0	false		TopRight	Top	Down
+1	false	\nUp/a.up\tchoose_keyboard\no/\tnone\nt9/2\ttext:x\nnothing.up\tnone\nzyfull/a.down\ttext:a|b\nx/\\\\\tfield_start	Top	TopRight	
+3	true		None	TopRight	
+1	true		None	TopRight	
+0	false	\nfu ll/a\tnone\nfull/\tnone\nUp/a.down\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nzyfull/a\ttext:你好	Bottom	Top	Up
+4	false		TopLeft	TopLeft	Down
+3	true		Top	TopRight	
+0	true		BottomRight	TopRight	
+2	false		BottomRight	TopRight	Up
+5	true	full/b\tnone\nstroke/1.down\ttext:$$\nfull/\ttext:a\nfull/\tnone	Bottom	Top	Up
+1	false	full/b\tnone\nfull/a\ttext:$$\nt9/2.down\tquick_input\nt9/2\ttext:a\nstroke/0\tnone\nfn/backspace\tpaste\nzy9/question\tnone\no/\ttext:a\nt9/1.up\tnone	None	Top	
+1	false		Bottom	BottomLeft	
+6	true		TopRight	Top	Disabled
+2	true		BottomLeft	BottomRight	Down
+0	false		None	Bottom	Disabled
+0	true		BottomRight	Bottom	Down
+2	false	\no/😀\tnone\nfull/a.down\tstroke_h\nfn/space\ttext:a\nfull/a\ttext:2\nt9/1\tpaste\nt9/9\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	Top	None	Up
+1	true		Bottom	BottomLeft	Down
+5	false		TopRight	None	Disabled
+7	true	full/b\tnone\nfn/backspace\tnone\ng14/as\tnone\nt9/9\tnone\nfn/zero.up\tnone\nt9/2.up\ttext:2\nfull/a\tnone	BottomRight	None	Disabled
+2	false	ful:l/b\tnone\nt9/2\tnone\nfull/q\ttext:x\nzyfull/a\tpaste	Top	Top	Up
+3	false	\no/😀.down\trestore\nfull/a\ttext:a|b\nnothing.up\tvoice\nt9/1\ttext:\\q\nfull/a\tnone	BottomLeft	Top	Up
+2	true	\nzy9/question.up\ttext:a\nfull/a.up\ttext:a\nluan17/h\tredo\nt9/1\tnon	Bottom	BottomRight	Disabled
+3	true	\nx/\\\\.up\tnone\nt91\tnone\nluan17/h\tselect_all	Top	BottomLeft	
+2	true	full/b\tnone\nzyfull/a.up\tnone\nfull/h.down\tnone\nfull/q.down\tstrxoke_p	Bottom	BottomLeft	Down
+0	false		None	BottomLeft	
+0	true	\r\nt9/2\tclear\r\nfn/space\tstroke_p\r\nluan17/h\tnone\r\nnothing.up\ttext:yyyyyyyyyyyyyyyy	Bottom	BottomRight	Down
+3	true	full/b\tnone\nfull/q\tnone	Bottom	BottomLeft	
+7	false	full/b\tnone\nnothing\tnone\no/.up\ttext:$$\nt9/1\tswipe_select\nstroke/0\tedit_menu\nt9/9\ttext:\\q\nx/\\\\\tnone\nt9/9\tnone	BottomLeft	TopLeft	Up
+0	true	\nnum/5.down\ttext:\\q	Bottom	BottomRight	
+3	false	\nfn/backspace\tquick_input\nstroke/0.down\ttext:\nluan17/h.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	None	TopRight	Up
+1	true	full/b\tnone	BottomRight	BottomLeft	Disabled
+6	true	full/b\tnone\nfn/space.up\tnone	None	Bottom	Disabled
+6	true		Top	None	
+3	false		Bottom	TopLeft	Down
+3	false	\r\nfn/zero\ttext:b\r\ng14/as\tselect_to_end	BottomRight	Bottom	Down
+4	false		BottomLeft	None	Disabled
+3	true	full/b\tnone\nfull/q\tnone\nfull/q.up\ttext:2	None	TopRight	Disabled
+5	false	\nzy9/question.down\ttrad_simp\nzy9/question\tnone\nfn/comma.up\tquick_input\nstroke/0.up\tnone\nfull/.up\ttext:你好\ng14/as\tselect_to_start\nzy9/question\tpaste\nt9/1.up\tstroke_p	Bottom	BottomRight	Down
+6	false		TopRight	Bottom	
+6	true	full/b\tnone\nfull/h\tnone\nstroke/1\tredo	None	BottomLeft	Down
+1	false	full/b\tnone\nfull/q\tclear\nt9/1.down\tquick_input\nfn/backspace\ttext:\nzyfull/a.down\tfield_start	Top	BottomRight	Down
+2	false	\nnum/5\trestore\nnothing\t|stroke_h\nt9/2.up\tclipboard\nfull/.up\ttext:yyyyyyyyyyyyyyyy\nfull/q\ttext:a	TopLeft	TopLeft	Up
+7	true	full/b\tnone\nt9/1\tnone\nfn/zero\ttext:　	None	TopLeft	Up
+3	true	\nnum/5.down\tchoose_input_method	Bottom	BottomLeft	Disabled
+7	false	\nt9/2.down\ttext:\\q\nnum/5\tnone\nfn/comma\tselect_all\no/\tedit_menu	TopRight	TopRight	Disabled
+7	true	full/b\tnone\r\nt9/2\ttext:\\n\\r x\r\nfull/.up\tnone\r\nt9/1.down\tnone\r\nzyfull/a\ttext:a\\tb\r\nluan17/h.down\tnone\r\nfull/h.down\ttext:\\\r\nluan17/h\ttext:a\r\nt9/2\tnone	Top	TopLeft	Down
+4	false	\nfn/backspace.down\tnone\no/\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nluan17/h\tnone\nfull/a.up\tfield_start\nzy9/question.up\ttext:b\nt9/2\tnone\nfn/comma.up\tclipboard\nfn/zero\tnone	None	Top	Down
+3	false	full/b\tnone\r\nfull/\ttext:　\r\nstroke/1\tnone\r\nfull/a\tnone\r\nnothing\ttext:a	TopRight	Bottom	
+3	true		BottomRight	Top	Down
+7	true		Top	Bottom	Down
+5	false	full/b\tnone\r\nfn/zero\tnone\r\nfn/space.down\ttrad_simp\r\nfn/comma\tundo\r\nfull/h\tvoice\r\nt9/1\ttext:x\r\nUp/a\tstroke_z	TopLeft	Top	Disabled
+5	false	full/b\tnone	Bottom	TopLeft	
+6	false		BottomLeft	Bottom	Down
+7	true		BottomLeft	Top	
+1	true	\nfull/h.up\tnone\nfn/zero.up\tnone	TopLeft	Bottom	Disabled
+2	false	\ng14/as\tcopy\no/\ttext:yyyyyyyyyyyyyyyy\nt9/2\tnone	TopRight	TopRight	Down
+6	false	\nfn/comma.down\trestore\nUp/a\tunheard_of\nfn/comma\tnone\nt9/9\tnone\nt9/2\tvoice	BottomLeft	BottomRight	Up
+5	true	\nnothing.down\tnone\nzy9/question.down\tnone\nfull/q\ttext:\\\nstroke/0.down\ttext:a	Top	TopRight	Up
+5	false	full/b\tnone\nzy9/question\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/q\ttext:yyyyyyyyyyyyyyyy\nt9/2\tnone	BottomRight	Bottom	Disabled
+4	true	\nfull/h.up\ttext:2\nfull/h.up\ttext:a\nstroke/1\tnone\nfull/\tselect_to_end\nUp/a\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/1\ttext:A\nstroke/1\tstroke_z\nUp/a\tredo	TopRight	None	Down
+2	true	full/b\tnone	Bottom	BottomRight	Disabled
+6	true		TopRight	Top	Up
+2	true		Top	BottomLeft	
+7	true	\r\nzyfull/a\tstroke_s\r\nfull/\tunheard_of\r\nfn/zero\ttext:\r\nfull/h\tpaste\r\nfull/q\tstroke_h\r\nfull/q\thide_keyboard\r\nzyfull/a\ttext:\\\r\no/.up\ttext:	TopRight	Top	Down
+6	true	full/b\tnone\nfull/h\ttext:$$\nfull/q\tcut\nluan17/h\ttext:\nluan17/h\tedit_menu	None	BottomRight	Down
+1	false		TopLeft	Bottom	
+6	false	full/b\tnone	TopLeft	Bottom	Down
+2	false		Top	BottomRight	Up
+4	false		BottomRight	None	Down
+7	false		Bottom	TopRight	
+7	true	full/b\tnone\nfn/backspace\tundo\nfn/backspace\ttext:\nt9/9.down\tselect_to_start\nluan17/h.up\tclipboard	None	TopLeft	Up
+2	true		Bottom	Top	
+1	true	\nfull/a\tswipe_select\nfull/.up\tnone\n/fn/zero\temoji\nfn/comma\tnone	TopRight	BottomRight	Disabled
+0	true		BottomRight	BottomRight	Up
+6	true		Bottom	None	
+0	false		TopLeft	TopLeft	Up
+1	true	full/b\tnone	TopLeft	BottomLeft	
+2	false		Top	Top	Down
+0	false		None	Bottom	Down
+5	false	full/b\tnone\nstroke/1\ttext:copy	BottomRight	BottomRight	Disabled
+1	false		Bottom	Bottom	
+2	false	full/b\tnone\no/\ttext:\\n\\r x\nstroke/1.up\tstroke_n\nfn/zero.down\tnone\ng14/as\tnone\nx/\\\\.up\tselect_to_end\nfull/a\tnone\nnum/5.up\tnone	BottomLeft	TopLeft	Disabled
+1	false	\nzy9/question.up\tnone\nt9/2.up\tclipboard\nx/\\\\\ttext:\\n\\r x\nstroke/0\tnone\nzyfull/a\tstroke_h\nfn/comma.up\tnone\nt9/2\tnone	Bottom	TopRight	Down
+0	true	\nstroke/1.up\tunheard_of\nnothing\tstrokxe_p\nt9/2\ttext:a|b\nnothing.down\tedit_menu	None	BottomRight	
+7	false		None	BottomRight	Up
+5	false	full/b\tnone\nfull/a\tswipe_select\nt9/2\tredo\nUp/a\tunheard_of\nnothing.down\tnone\nfull/q.up\ttext:\\	None	BottomRight	
+4	true	full/b\tnone\nnum/5.down\tnone\nfull/q.up\ttrad_simp\nfull/q\tfield_end\nt9/2\tnone	Bottom	Top	Down
+2	true	full/b\tnone\nt9/1\tnone	BottomLeft	BottomRight	Disabled
+2	false		Top	Bottom	Down
+4	false	\r\nzy9/question.up\tnone\r\nnothing.up\tselect_to_start\r\nfull/q\tstroke_s\r\nfull/q\tnone\r\nnum/5\ttext:yyyyyyyyyyyyyyyy\r\nfn/space\tunheard_of\r\nfull/q\ttext:\\q	TopRight	TopLeft	Up
+2	true	full/b\tnone\r\ng14/as.down\tselect_to_start\r\no/\tnone\r\nfn/zero\tunheard_of\r\ng14/as.up\ttext:a\r\nUp/a\temoji\r\nfn/zero\tunheard_of\r\nx/\\\\\tnone\r\nstroke/1.up\ttext:copy	BottomRight	Top	Disabled
+7	false	full/b\tnon　e\nzy9/question.down\tstroke_z\nluan17/h\tnone	TopLeft	TopLeft	
+3	false		None	None	Disabled
+2	false	full/b\tnone\nfull/a\tnone\nfn/zero\tnone\nt9/9.up\ttext:copy	BottomRight	TopLeft	Up
+5	true		Top	Bottom	Up
+6	true		TopLeft	TopRight	
+6	false		None	Top	Disabled
+1	false	\nful/a\tselect_to_start\nluan17/h\tnone	Top	None	Disabled
+2	false	full/b\tnone\nfull/a\ttext:你好\no/😀\tnone\nfull/a.down\ttext:	BottomLeft	Top	Up
+1	true		TopLeft	BottomRight	Down
+3	true	\nt9/9.up\temoji	Top	Bottom	Up
+4	false		TopRight	TopRight	Down
+6	false	\nt9/2\tnone\nnothing.down\ttext:yyyyyyyyyyyyyyyyy	TopLeft	Top	Up
+0	true	full/b\tnone\nnothing.down\trestore\nt9/2.up\tnone\nnum/5.up\tnone\nfull/h.down\ttext:\\q\nfull/q\tstroke_z\nfull/a.down\ttext:　\nfn/space.down\temoji	TopRight	None	Up
+2	false		Bottom	TopRight	
+5	true		BottomLeft	Bottom	Down
+0	true	full/b\tnone\nnum/5\tcopy\ng14/as.down\tnone\nfn/backspace.down\tnone\nfull/.up\ttext:　\nfn/zero.up\tnone\nt9/2\ttext:\\n\\r x	BottomLeft	BottomRight	Disabled
+6	false		TopLeft	BottomLeft	Up
+1	true		TopLeft	TopLeft	Disabled
+3	true	\nfull/q\tnone\nt9/2\tfield_start\nzyfull/a.down\tunheard_of\nt9/2\tnone\nnum/5\ttext:x\nfn/space\temoji	BottomRight	BottomRight	Up
+2	false	full/b\tnone\r\nzyfull/a\ttext:yyyyyyyyyyyyyyyy\r\nfull/h.down\ttext:yyyyyyyyyyyyyyyyy\r\nfull/h.up\tnone\r\nfull/a\tclipboard\r\nt9/1\ttext:x	TopLeft	TopLeft	Down
+0	true	\nzyfull/a\tunheard_of\nluan17/h\tnone\nUp/a\tnone\nx/\\\\.down\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\ng14/as\tnone\nt9/1\tnone\nfn/space\tnone\nfn/comma.up\tunheard_of	Bottom	None	Down
+6	false		TopLeft	None	Up
+7	true	\nstroke/1\tnone\nfull/\ttext:\\n\\r x	TopLeft	None	Disabled
+5	false		BottomLeft	TopRight	
+4	true		BottomLeft	Bottom	Disabled
+0	true	full/b\tnone\nstroke/0.up\tnone\nfull/a\tnone\nfull/a\ttext:a	TopLeft	None	Disabled
+5	true	full/b\tnone\nstroke/0\tnone\nfull/q\ttext: \nfn/space\tstroke_h\nnothing\ttext:$$\nfn/space\tnone\nt9/1\tselect_to_end	Bottom	BottomRight	
+7	false	full/b\tnone\no/.down\ttext:\\q	TopRight	TopRight	Down
+3	false		TopLeft	BottomRight	Disabled
+3	false		BottomLeft	TopLeft	Down
+3	false		BottomLeft	Top	
+0	true	full/b\tnone\nstroke/0.up\tnone\nzy9/question\ttext:\\q\nzy9/question\tredo\nfull/a\ttext:copy\nfull/h\ttext:yyyyyyyyyyyyyyyyy	Top	Top	Down
+3	false	\nnothing.up\tnone\nt9/9.down\tnone\nfull/\tnone\nt9/1.up\ttext:\\\nstroke/1\ttext:2\no/\tnone\no/\tstroke_n	Bottom	TopRight	Up
+3	false	\nluan17/h.up\tchoose_input_method\nx/\\\\.down\ttext:\\n\\r x\nfn/comma.down\tedit_menu	TopLeft	TopLeft	Disabled
+6	true	\nfull/h\tcut\nUp/a\tfield_start\nfull/h.down\tclipboard	TopRight	TopLeft	Disabled
+5	false	full/b\tnone\nt9/2\ttext:yyyyyyyyyyyyyyyyy\nfn/zero.up\tnone\r\nfn/backspace\tnone\nfull/q.down\tnone\nfull/h\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	None	BottomLeft	
+0	false	\nfull/a\ttext:$year年\nnothing\tnone\n\\stroke/0\tquick_input\nfn/backspace\tselect_all\nfn/space\tcut\nt9/2\tnone\nzyfull/a\tnone	BottomLeft	TopRight	Down
+2	true	full/b\tnone\ng14/as\ttext:a\nfull/a\tselect_all	Top	BottomLeft	Down
+2	true	full/b\tnone\nfull/a.up\ttext:x\nstroke/1\tnone\nfull/q.down\tunheard_of\no/😀\tnone\nnum/5.up\trestore	None	None	
+3	true	\nfull/q\t\nnone	BottomRight	TopRight	
+7	false	\nUp/a.up\ttext:a\ng14/as\ttext:　\nfull/\tnone\no/😀.u\ttext:A\nfn/backspace\tnone\nfull/a\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nstroke/0\ttext:a\\tb	BottomLeft	BottomRight	Down
+2	true	full/b\tnone\nnum/5.up\ttext:x\nnothing\ttext:x\nt9/1\tnone\nzyfull/a.down\ttext:a|b\nt9/2\tunheard_of\nfull/.up\tnone\nUp/a.up\ttext: \nfull/\tfield_end	Bottom	TopLeft	Down
+5	true		BottomRight	Bottom	
+5	true	\nstroke/1\tnone\no/.down\tchoose_keyboard\nt9/2.down\ttext:　\nstroke/0\tstroke_n\nzyfull/a.down\ttext:\nzyfull/a.up\tnone	Top	Top	Down
+0	false		Bottom	TopLeft	
+2	false		BottomRight	Top	Up
+7	false	full/b\tnone\nfn/zero\tnone\nUp/a.up\tswipe_select\nfull/q.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\no/😀.down\tnone\nzyfull/a\tnone\nfn/zero\tclipboard\nnum/5.up\tnone\nfn/backspace.up\tnone	Bottom	None	
+5	false		TopRight	TopRight	
+2	true	full/b\tnone	Bottom	Bottom	
+4	true	full/b\tnone	BottomRight	Top	
+1	true		Top	BottomRight	Disabled
+6	true	full/b\tnone\nnothing.up\tchoose_input_method\ng14/as\tstroke_n\ng14/as\ttext:\\\nstroke/0.up\tstroke_s\nstroke/1\ttext:a	Top	TopRight	
+1	false	full/b\tnone\nfull/a.up\tunheard_of\nfull/\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/h.up\tnone\nt9/9\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	Top	None	Down
+2	true	full/b\tnone\nfull/q\tnone\nfull/a\tnone\nUp/a\ttrad_simp	BottomLeft	TopRight	
+4	true	\r\nfull/a\trestore\r\no/😀\tselect_all\r\nfull/\ttext:你好\r\nt9/9\tnone\r\nfull/q\tnone	Bottom	Top	Down
+5	false	\nfull/a\ttext:\\\nzy9/question\tnone\nfull/h\tnone\nstroke/1\tunheard_of\nt9/2.down\tnone	None	None	Disabled
+3	false		Bottom	BottomLeft	Up
+0	false	\nUp/a\tselect_all\nfn/zero\tselect_to_end\nUp/a\ttext:A\nfn/zero\tquick_input\nt9/1.up\tnone\nfu\\ll/a.up\tnone\nfull/h.up\tswipe_select	TopLeft	BottomLeft	Down
+2	false		BottomRight	BottomRight	Up
+3	false		BottomRight	Top	
+7	true	\nluan17/h.down\tnone\nfull/q\tnone\nfull/a.down\ttext:　\no/\tcut\ng14/as\tnone	BottomLeft	TopRight	Down
+5	true	full/b\tnone\nfn/comma\ttext:你好\nfn/comma\tcopy\nfull/h\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	TopRight	BottomLeft	Disabled
+3	false	\nx/\\\\\temoji\nfn/space.down\ttext:a	TopLeft	BottomLeft	Down
+1	false	\nfn/backspace\thide_keyboard\nfull/q\tnone\nnothing.down\tchoose_keyboard	BottomLeft	BottomRight	Down
+7	false	\nfn/backspace\tnone\nfull/q\tunheard_of\nfull/q\tnone\nfull/a\tselect_to_end\nfn/zero\tnone\nfull/q\tchoose_input_method\nzy9/question\tedit_menu	TopRight	Bottom	Down
+7	true		TopRight	BottomRight	Disabled
+4	false		Bottom	BottomRight	Disabled
+7	false	full/b\tnone\nt9/2\tstroke_h\nfn/comma\ttext:a|b\nnothing\ttext:	Top	None	Disabled
+3	false	\nnum/5\ttext:a\nzy9/question.up\tnone\nzy9/question\ttext: \nfull/a\ttext:你好	TopLeft	Bottom	Down
+6	true		Top	Bottom	
+0	false	\nt9/1\tnone	None	TopLeft	Down
+5	true		BottomRight	BottomRight	Disabled
+2	true		Bottom	None	Disabled
+6	false	\ng14/as.down\tnone\nstroke/0.up\ttext: \nt9/2\ttext:\\n\\r x\nx/\\\\.down\tunheard_of\nx/\\\\\tnone	Bottom	Top	Down
+4	true	full/b\tnone\no/😀.down\tnone\nfn/zero\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/h.up\ttext:yyyyyyyyyyyyyyyy\no/\tnone\nfull/q.down\thide_keyboard\nx/\\\\.down\tnone\nnum/5\tnone	BottomRight	Top	
+0	true	full/b\tnone\nnum/5\ttrad_simp\nt/2.down\tnone	BottomLeft	Top	Up
+1	true	\nzyfull/a\tswipe_select\nfull/q\ttext:yyyyyyyyyyyyyyyy\nnothing\tchoose_keyboard\nUp/a\tnone\nnum/5\tnone	BottomRight	Bottom	
+6	true		Top	BottomLeft	Down
+7	true	full/b\tnone\nstroke/1\tunheard_of\nUp/a.up\tselect_to_end\nfull/a.down\tnone\no/\ttext\\q\nt9/1.up\tnone	Top	Top	Up
+7	true	\nzy9/question\tnone\nfn/zero.down\tcut\nfn/space\tstroke_s\no/😀\tquick_input\nfn/space.down\tnone	TopRight	BottomRight	Up
+7	true	full/b\tnone\nfn/space.down\ttext:a\ng14/as\tnone\nfn/backspace\ttext:　\no/.up\ttext:copy	None	TopRight	
+5	false		BottomRight	Top	Disabled
+4	true	\nfn/backspace\tstroke_s\nfn/backspace\ttext:copy\nzyfull/a.down\tunheard_of	BottomRight	BottomLeft	Up
+5	true	full/b\tnone\nt9/9\tstroke_n\nt9/9\tnone\nfn/space\tstroke_n\nfull/a.up\tunheard_of\nfn/sp\tace\ttext:　	Top	BottomLeft	Down
+3	true	full/b\tnone\nfn/space\ttext:　\nstroke/0\thide_keyboard\nluan17/h\tclipboard	TopLeft	Top	Up
+1	true	full/b\tnone	BottomRight	BottomRight	Down
+4	true	full/b\tnone	BottomRight	Top	
+1	true	full/b\tnone\nnothing\tnone\nfull/a\tnone\nfn/comma\ttext:A\nx/\\\\.down\tunheard_of\nt9/9\tedit_menu\nfn/space.up\tstroke_n	TopLeft	Top	Up
+4	false	\nnum/5\tnone\nfull/\tnone\nfull/\tnone	None	Bottom	Disabled
+7	false		Bottom	TopLeft	Up
+1	true		Top	TopRight	Up
+1	false	full/b\tnone\nfull/q.up\tnone\nfull/q\tnone\nnum/5.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nt9/2\tnone\nzy9/question.down\tstroke_s\nfull/a.down\tnone\nfn/backspace\ttext:b\nfull/a.down\tnone	Bottom	None	Down
+0	true	\nt9/1.up\trestore\nfull/h\temoji\nfull/a\tredo\nt9/2\temoji\nstroke/0.up\ttext:a|b	BottomRight	TopLeft	Down
+7	true	\r\nfull/a.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\r\nfull/q.up\ttext:a\r\nfn/backspace.up\ttext:A\r\nfull/h\ttext:$year年\r\nfn/backspace\tnone\r\nzy9/question\tnone	BottomRight	Top	Disabled
+0	false	\nfull/\tnone\nfn/backspace\ttext: \nzy9/question\tnone\nnum/5\tswitch_input_method\nfn/zero\ttext:a\\tb\nfull/a\tnone\nfull/h\tstroke_z\nt9/9\ttext:A	Top	TopRight	
+2	false		TopRight	Top	Up
+5	false	\nfn/space.up\tswipe_select\nstroxke/1\ttext:b\nfn/backspace.up\trestore	Bottom	TopLeft	Disabled
+1	false		TopLeft	Bottom	Disabled
+3	true	\nfn/space\tselect_to_start	BottomRight	Bottom	Up
+3	true	\nfull/a.up\ttext:\nfn/comma\ttext:x\nt9/2\tnone\nstroke/1.up\tnone\nfull/.up\tnone\ng14/as.down\ttext:你好\nstroke/1.down\tnone	None	Top	Down
+5	false	full/b\tnone\r\no/😀\tnone\r\nt9/2\tclear\r\nluan17/h\tquick_input\r\nfull/.up\tnone\r\nluan17/h\tfield_start\r\nfn/zero\tnone\r\nfull/h.up\ttext:yyyyyyyyyyyyyyyy	TopRight	BottomLeft	
+0	true	full/b\tnone	Top	TopRight	Up
+3	true	full/b\tnone\nnum/5\tunheard_of\nt9/1\ttext:b\nt9/2.do@wn\ttext:\\n\\r x\nluan17/h\ttext:a\nt9/9.up\ttext:$$	Bottom	Bottom	Disabled
+3	true	\nstroke/0\tnone	TopLeft	TopRight	Disabled
+4	true		Bottom	Top	Disabled
+7	true		None	TopLeft	Down
+7	true	\ng14/as.own\ttext:\nt9/2\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	Top	TopLeft	Down
+7	true		BottomRight	Top	Up
+1	true	\nnothing.up\ttext:yyyyyyyyyyyyyyyy\nt9/2\tnone\nfn/comma.up\tnone\nfn/space.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/2\tnone\nfull/h\tstroke_n\nx/\\\\.down\ttext:a	BottomRight	TopLeft	Disabled
+6	false	\nUp/a\tnone\nnothing\tnone\nnum/5\trestore	None	Top	
+0	true	full/b\tnone	Top	TopRight	Disabled
+6	true	full/b\tnone	BottomRight	BottomRight	Down
+7	false		BottomRight	TopLeft	
+2	false	\nx/\\\\\ttext:yyyyyyyyyyyyyyyyy\nnothing.down\ttext: \nfull/.down\tunheard_of\ng14/as\tstroke_z\nfn/backspace\ttext:yyyyyyyyyyyyyyyy\nnothing\ttext:yyyyyyyyyyyyyyyyy\nt9/9\ttext:你好\nstroke/0.down\tfield_end	BottomLeft	None	Down
+7	true	full/b\tnone\nnothing\tnone	None	Bottom	
+3	false	full/b\tnone\no/😀\tclipboard\nfull/q.down\tnone\nfn/backspace\tstroke_h\nUp/a.up\tnone	BottomRight	TopLeft	Disabled
+6	false		BottomRight	BottomRight	
+3	false	\nluan17/h.down\ttext:a\nfull/\tstroke_n\no/\tclipboard\no/.down\tstroke_n\nUp/a\tnone\nt9/2\tswitch_input_method\nzyfull/a\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀	None	None	
+7	true	full/b\tnone\nfull/\tnone\nfn/backspace\tchoos\re_input_method\nUp/a\ttext: \nfn/space\tnone\nfull/q.down\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nzyfull/a\tedit_menu	BottomLeft	Top	Disabled
+5	true	\nfull/q.down\tunheard_of\nfn/spac.down\tnone	BottomRight	Bottom	
+3	false		BottomLeft	TopLeft	
+3	true		TopRight	None	
+6	true	\nt9/9\ttext:$$\nzyfull/a\tnone\nfull/a\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nt9/2\ttext:yyyyyyyyyyyyyyyy\nt9/1\tnone	None	BottomLeft	Down
+2	true		Top	None	Down
+7	true	\r\nfn/comma\ttext:copy\r\nstroke/0\ttext:a	Bottom	BottomRight	
+4	true	full/b\tnone\nfull/q\tunheard_of	TopRight	BottomRight	Down
+1	true		TopLeft	BottomLeft	Up
+4	false	full/b\tnone\nstr\toke/1\tfield_end\nfull/a\ttext:$year年\nzyfull/a.down\tnone\nnum/5\tnone\nnum/5.up\tchoose_input_method\nx/\\\\\tunheard_of\nt9/2\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\ng14/as\tstroke_n	None	TopLeft	Disabled
+6	true	full/b\tnone\nfull/a\tnone\no/😀\tselect_to_start\no/\tnone	TopLeft	None	Down
+7	false	full/b\tnone\nt9/1\ttext:a|b\nt9/9\thide_keyboard\nfull/q\ttext\\:a|b\no/😀.down\tstroke_z\nfn/zero.up\tnone\no/.down\ttext:yyyyyyyyyyyyyyyy	BottomRight	Top	
+6	true	\nfn/space.down\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nt9/2\tnone\nfn/zero\tnone	Bottom	TopLeft	
+4	true		Top	Top	Up
+1	true	full/b\tnone\r\nt9/2\ttext:\\\r\nzyfull/a.up\tswipe_select\r\nfull/\tnone\r\nfull/a.up\tnone\r\nx/\\\\\ttext:a\\tb\r\nfull/h.up\trestore	Bottom	TopRight	Up
+5	false		BottomRight	None	Up
+4	true		TopRight	None	Down
+4	false	\ng14/as.down\ttext:\\n\\r x\nt9/2.down\temoji\nt9/2\tnone\nfull/.up\tnone\nstroke/1\tnone\nfull/a\tnone\nxg14/as\tstroke_p\nfull/\tunheard_of	BottomRight	BottomLeft	Down
+1	false		BottomRight	BottomLeft	Disabled
+5	true	\nt9/1\tchoose_keyboard	Bottom	TopRight	Disabled
+3	true	\no/😀\ttext:copy\nstroke/1.down\tunheard_of\nnothing\tselect_all\nluan17/h\tnone\nUp/a\tundo\nfull/q\tclear\nfull/h.down\tclipboard	TopLeft	BottomLeft	Down
+2	false	\r\no/\tswitch_input_method\r\nfull/h\ttext:b\r\nfn/backspace.up\tunheard_of\r\nstroke/0\tnone\r\nt9/2\tnone	None	TopLeft	
+4	true		BottomRight	None	
+2	false		Top	TopLeft	
+0	true	full/b\tnone\nfn/backspace\tclear\nfn/comma.up\tnone\nfn/zero.up\ttext:\\\nUp/a\ttext:a|b\nfull/h\tnone\nt9/1\ttext:	Top	TopLeft	
+2	false		BottomLeft	TopLeft	Disabled
+7	true	full/b\tnone\nnothing\ttext:\\n\\r x\nnothing\tcut\nfull/a.up\ttext:2\nfn/comma\tnone\nfull/h.up\ttext:A\nt9/9.down\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\no/😀\ttext:$year年	None	Bottom	Up
+5	true	full/b\tnone\r\nluan17/h.up\ttext:$$\r\nUp/a.down\ts\ntroke_h\r\nfull/a\tunheard_of	TopRight	BottomLeft	Disabled
+1	true		TopLeft	None	
+7	true		TopLeft	Bottom	
+4	false	full/b\tnone	TopLeft	BottomLeft	Up
+7	true	\nfn/comma\tnone\nfn/comma\tswitch_input_method\nfull/q\tnone\nzyfull/a.up\ttext:\\n\\r x	TopRight	TopLeft	Disabled
+7	true	\nt9/2\ttext: \nfull/\ttext:$year年\nzyfull/a\ttext:\\q	TopLeft	TopLeft	Disabled
+5	false		Top	TopLeft	
+7	true	full/b\tnone\nluan17/h\tnone	BottomRight	None	Down
+6	false		TopRight	Bottom	
+3	true	full/b\tnone\nfull/q.up\tnone\nfull/a\ttext:copy\nnum/5\tnone\nfull/q.down\ttext:b\no/.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/h\tnone\nx/\\\\.down\tunheard_of\nnothing\ttext:a|b	BottomRight	Top	Up
+6	true		Top	Top	
+0	false		Top	BottomRight	Disabled
+0	false	full/b\tnone\no/😀\tclipboard\ng14/as.up\ttext:yyyyyyyyyyyyyyyy\nfull/q\tstroke_z\nUp/a.down\ttext:yyyyyyyyyyyyyyyy\nzy9/question\tcut\nUp/a\ttext:yyyyyyyyyyyyyyyy	Bottom	Top	Down
+4	false	\nfull/a\tnone\nfn/zero\ttext:x\nt9/2\tnone	TopRight	Bottom	Down
+2	false	\nfull/a.up\tunheard_of\nnothing\ttext:2\nzy9/question\ttext:copy\nfn/space.down\ttext: \nfn/backspace\tnone\nfull/h\tnone\nUp/a\tnone	BottomRight	Top	
+6	false	full/b\tnone\nnothing\tnone\nt9/2.down\tpaste\nUp/a.up\ttext:\no/\tunheard_of\nt9/9\tnone\nUp/a\tnone	BottomRight	Bottom	Up
+5	true		BottomLeft	BottomRight	Down
+6	false	full/b\tnone\nt9/2\tunheard_of\nt9/9\tedit_mxenu\nUp/a.up\ttext:yyyyyyyyyyyyyyyy\nfull/a\tstroke_s	TopLeft	TopRight	Down
+4	false		BottomLeft	TopLeft	Up
+1	false	\nfn/zero\tnone\nfull/q.downcut\nstroke/1\tnone\nfull/q.down\temoji\nzyfull/a\tnone\nfull/a.down\ttext: 	TopRight	None	Up
+3	false		BottomLeft	Top	Down
+7	false		TopLeft	BottomRight	Down
+2	true	full/b\tnone\nfn/space\tnone\nt9/9.down\ttext:a\\tb\nt9/9\tunheard_of\nnothing.down\tstroke_z\no/\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\no/😀\ttext:yyyyyyyyyyyyyyyy\no/😀\ttext:b	Bottom	TopRight	Down
+5	false		TopLeft	BottomLeft	
+2	true	full/b\tnone\nt9/1\tselect_to_start\nt9/1\tnone\nfn/comma\tnone\nnum/5\tnone\nfull/a\tunheard_of\nt9/9.down\tnone	BottomRight	Top	
+6	false	\nluan17/h\tnone\nt9/2\tnone\nfn/zero\tstroke_h\nt9/2.up\ttext:	BottomRight	BottomLeft	Up
+7	true	\nx/\\\\\tnone\nfull/q\ttext:$$\nUp/a\tchoose_keyboard\nzyfull/a\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nzy9/question\tchoose_input_method\nfull/q\ttext:A\nluan17/h\tcut\nnothing.up\tnone	BottomLeft	Bottom	Down
+0	true	full/b\tnone\nfull/h\ttext:b\nfn/zero.up\tquick_input\nzy9/question\tnone\nfn/comma\tnone\nnothing\tswitch_input_method\nfull/q\tswitch_input_method	TopRight	TopLeft	Disabled
+2	true		None	Top	Down
+0	false		BottomLeft	Top	Up
+2	true	full/b\tnone\nstroke/0\tnone\nt9/1.down\ttext:\\q\nfull/a\tcut	Top	BottomLeft	
+1	true		BottomRight	Top	
+2	false		TopLeft	TopRight	Disabled
+6	true		TopLeft	Bottom	Up
+0	false		BottomRight	Bottom	
+2	false	\nfull/a\ttext:a\nstroke/0.up\tnone\nzy9/question\tnone\nfull/\ttext:yyyyyyyyyyyyyyyyy\nfull/\tclear\nstroke/1\tvoice\nfull/h\ttext:\\q	None	Top	Up
+7	true	full/b\tnone\nfull/\tclipboard\nzy9/qustion\tnone\nt9/2.down\tredo\nzyfull/a\tclipboard\no/😀\tnone\nx/\\\\.down\tunheard_of\nluan17/h.up\tedit_menu	None	BottomLeft	Up
+2	false		TopLeft	TopRight	Down
+1	false	\nt9/9\ttext:　	TopLeft	BottomRight	Disabled
+7	false	full/b\tnone\nt9/9.up\ttext:\\\nzy9/question\tnone\nfn/backspace.down\tnone\nfull/h\tunheard_of\nfn/comma\tnone\nt9/9\thide_keyboard\nfn/space\ttext:b\nfull/a\tunheard_of	TopLeft	Bottom	Up
+7	true	full/b\tnone\nnothing\ttext:\nfull/h.down\ttext:\nfn/omma\ttext:$$\nstroke/0\thide_keyboard\nt9/2\ttext:\\	BottomLeft	BottomRight	Up
+2	true	\nfn/comma.down\tchoose_keyboard\nzy9/question.down\tunheard_of\nfull/q\ttext:a\\tb	Bottom	Top	Down
+2	true		TopLeft	Bottom	Disabled
+4	true	\r\ng14/as.down\ttext:yyyyyyyyyyyyyyyy\r\ng14/as\tselect_to_start\r\no/😀.down\tnone\r\nx/\\\\\ttext:a|b\r\nzy9/question\ttext:$$\r\nnum/5\ttext:你好	BottomLeft	BottomLeft	Disabled
+4	false	full/b\tnone	Bottom	BottomRight	Disabled
+4	true		BottomLeft	TopLeft	Disabled
+4	false		TopLeft	TopLeft	Down
+4	true		None	Top	Disabled
+6	false		BottomRight	BottomLeft	Disabled
+7	true	full/b\tnone\ng14/as.down\ttext:2\nfull/a\tnone\nzyfull/a\tunheard_of\nt9/2.up\tnone\nstroke/0\tnone\nUp/a\tclear\nzyfull/a\tnone\nfull/q\tstroke_z	Bottom	None	Down
+5	true		None	TopRight	Down
+5	false	\nstroke/0.down\tnone\nfn/comma.up\tcopy\nfn/comma.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\ng14/as\ttext:yyyyyyyyyyyyyyyyy	BottomLeft	TopRight	Up
+3	false		None	TopRight	
+6	false	full/b\tnone\no/.up\tchoose_input_method\nfull/h\tnone\nfull/h\tnone	Top	BottomRight	Down
+1	false	\nfn/comma.down\tnone\nfn/space\tnone\nstroke/1\tnone\nfull/h\tnone	TopLeft	Bottom	Up
+0	true		TopLeft	Top	Down
+2	false		Bottom	TopRight	Disabled
+3	true	full/b\tnone\r\nfn/comma\ttext:\\q\r\nt9/9\ttext:你好\r\nx/\\\\\tclear\r\nfull/a\tchoose_keyboard\r\nfull/a.up\tnone\r\nt9/2.up\tnone\r\nfull/q\ttext:a|b	Bottom	TopRight	Disabled
+1	true	\nfnzero\tredo\ng14/as.up\tnone\nt9/9\ttext:2\nnum/5\tnone	TopLeft	BottomLeft	Disabled
+7	false		None	Top	
+6	false		Top	None	Disabled
+3	false	full/b\tnone\r\nfull/\ttext:yyyyyyyyyyyyyyyyy\r\nfn/zero.down\tnone\r\nstroke/0\ttext:a\r\nfull/h\ttext:$year年\r\no/😀\tchoose_input_method\r\nt9/9.up\tnone\r\nfn/comma\tnone\r\nt9/2\tnone	Bottom	Bottom	Up
+5	true		BottomRight	BottomLeft	
+2	true	\r\nfull/\tnone\r\nfull/h\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\r\nx/\\\\\tnone\r\nUp/a\tnone\r\nzy9/question\tselect_to_start\r\nstroke/1\tstroke_n\r\nluan17/h.up\tnone\r\ng14/as\tnone	None	Top	
+3	false	\nt9/2\tnone\nfn/zero\tnone\nfn/backspace.up\ttext:yyyyyyyyyyyyyyyy\ng14/as\tnone\nt9/9\tstroke_z\nzy9/question\tnone	Bottom	TopLeft	Up
+0	true		TopLeft	Top	
+2	true	full/b\tnone\r\nx/\\\\\ttext:	Bottom	Bottom	Down
+7	false		BottomRight	Bottom	Disabled
+7	true		BottomLeft	TopLeft	
+3	true	full/b\tnone\no/😀\ttext:　\no/.down\tnone\nn/space\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfull/a\ttext:$$\nx/\\\\\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nt9/2.up\tnone	BottomRight	Bottom	Disabled
+0	true	\nt9/9.up\tclar\no/😀.down\tstroke_s\nfn/space\tswipe_select\nstroke/1\tnone\nstroke/1.down\tswitch_input_method\nfull/.up\temoji\ng14/as.down\ttext:yyyyyyyyyyyyyyyyy\nUp/a\tfield_end	Bottom	TopLeft	Down
+1	false	\no/\tnone	Top	Bottom	Disabled
+5	false		BottomRight	BottomLeft	Down
+2	true	\nfull/a\tnone\nUp/a.down\tquick_input\nfn/zero\tnone\nfull/\ttext:a\nstroke/0\tnone\nstroke/0\tnone	TopRight	TopRight	Disabled
+1	false	full/b\tnone\nluan17/h.up\tnone\nfull/a\ttexxt:\\	BottomLeft	Bottom	Down
+4	true	full/b\tnone\nfull/q\t@none	TopLeft	Top	Down
+3	true	\nfn/zero\tnone\nstroke/1\tnone	TopRight	BottomLeft	
+1	true		BottomRight	TopLeft	Up
+1	false		Top	TopLeft	
+0	true	full/b\tnone\r\nx/\\\\\tnone\r\nt9/2.up\ttext:yyyyyyyyyyyyyyyyy\r\nUp/a\tcut\r\nfn/zero\ttext:　\r\nfull/q.down\tvoice	Bottom	BottomRight	
+1	false		TopRight	BottomRight	
+7	false	full/b\tnone\nfull/a\ttext:\\q\nt9/9\tnone\nzyfull/a\tstroke_n\nfn/comma.up\tnone\nluan17/h.up\ttext:\\q\nfull/q\ttext: \nt9/2\ttext:\\q\nt9/9\tnone	BottomRight	TopLeft	Up
+4	false	\nluan17/h\tnone\nUp/a.up\tswipe_select\nluan17/h\tchoose_input_method\nfull/.down\tnone\ng14/as\ttext:$year年\nfn/comma\ttext: \no/😀\tunheard_of\nfn/zero.up\tselect_to_start	None	TopRight	Up
+5	true	\nstroke/0\ttext:\\\nfull/.down\tselect_all\nstroke/1\temoji\nt9/2.down\tunheard_of\nluan17/h\trestore\nfull/a\tnone\nnum/5.up\tedit_menu	TopRight	TopRight	Up
+2	false	\nnothing.down\tunheard_of	None	TopRight	Disabled
+2	false	\nx/\\\\.up\ttext:a\nt9/2\temoji\nstroke/0\tnone\no/😀.up\tnone\nt9/2\ttext:\\q	BottomRight	Top	Up
+7	true	full/b\tnone\nfull/h\tclear\nx/\\\\\tcopy\nfull/q\tclipboard\nx/\\\\\ttext:copy\no/.up\tswitch_input_method\nt9/9\tredo\nfull/h\tnone\nfull/h\tnone	TopRight	TopLeft	Up
+1	true		TopLeft	TopRight	
+0	false	\nfn/zero.up\tst|roke_h	Top	Top	Up
+4	true		None	Bottom	Disabled
+3	true	\nfull/q\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/q\tredo\nnothing\ttext:x\nzy9/question.down\temoji\nt9/2\tnone\nzy9/question\tnone\nUp/a\ttext:a|b	BottomLeft	TopRight	
+0	true		None	BottomRight	Disabled
+7	true		Bottom	TopRight	Down
+2	false	\nstroke/0\tnone	TopRight	None	Disabled
+6	true		BottomRight	BottomRight	Disabled
+5	true	\nUp/a\ttext:a\nfull/a\tstroke_z\nfn/backspace.down\tswitch_input_method\no/😀\tnone\nfull/.down\tcopy\nx/\\\\.down\ttext:a\nt9/2.up\temoji	TopLeft	TopLeft	Down
+5	true	\nstroke/1.up\tnone\nstroke/1.down\tnone\nUp/a.down\tedit_menu	TopLeft	BottomRight	Up
+5	true	\nstroke/0\ttext:a\ng14/as\tnone\nfull/q.down\tedit_menu\nnum/5.up\thide_keyboard\nfull/.down\tcopy	Bottom	BottomLeft	
+7	false	\nzyfull/a\tquick_input\nx/|\\\\\ttext:a\\tb\nzy9/question.down\ttext:x	TopLeft	TopLeft	Disabled
+1	true		None	BottomLeft	Up
+0	false	full/b\tnone	TopRight	BottomLeft	Down
+3	true	\nfull/a\tnone\nt9/9\tstroke_p\nfull/\tfield_end	TopRight	Bottom	Disabled
+6	true	full/b\tnone\r\nfull/\tnone\r\nzyfull/a.down\tfield_start\r\nfull/q\tnone	Top	None	Disabled
+6	true		BottomRight	TopLeft	Down
+7	false		BottomRight	TopLeft	Up
+0	true		TopRight	None	Disabled
+0	true	full/b\tnone	TopLeft	BottomLeft	Disabled
+7	false		Top	None	Down
+7	false		Bottom	BottomLeft	
+4	false		Top	TopRight	Disabled
+3	false	full/b\tnone\nx/\\\\.up\trestore\nt9/2\tunheard_of\nx/\\\\\tvoice\nt9/9\ttext:a|b\nfull/h.down\tselect_all\nt9/2\tnone	Top	BottomLeft	Up
+4	false	full/b\tnone\r\nnothing\tnone\r\nfn/zero\tunheard_of\r\no/\tunheard_of\r\nluan17/h.up\tnone	Top	Bottom	Up
+5	false		BottomLeft	Top	Up
+0	true	\r\nstroke/0.down\tcut\r\nUp/a\tnone\r\nt9/2.up\tstroke_z\r\no/\ttext: 	TopRight	Top	Down
+1	false	\no/😀\ttext:　	BottomLeft	BottomRight	Disabled
+0	false		None	Top	
+1	false		BottomRight	TopRight	Up
+5	false	full/b\tnone\nstroke/0.up\ttext:A\nfn/space\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nnothing\ttext:x\nt9/2\tnone	BottomLeft	TopLeft	
+7	false	full/b\tnone\nt9/2.up\ttext:a\nfull/a\tquick_input	BottomRight	None	Disabled
+5	false	full/b\tnone	BottomLeft	TopRight	
+1	false	\nfn/comma.up\ttext:a|b\nfn/comma\tunheard_of\ng14/as\tfield_start\nfull/q.down\ttext:A\nfull/a\tnone\no/\tcut	BottomLeft	None	Down
+3	false		BottomRight	TopRight	
+0	true	\nfn/backspace\ttext:	BottomLeft	TopRight	Disabled
+6	false	full/b\tnone\nluan17/h\tnone\nnum/5\tunheard_of\nzy9/question\tstroke_n\nfull/q\tnone\nfull/a\ttext:yyyyyyyyyyyyyyyy\nt9/9.up\tnone\nx/\\\\.down\tnone	BottomRight	Bottom	
+7	true		Top	TopLeft	Disabled
+5	false		Top	None	Up
+1	false	\nstroke/0.down\ttext:b\no/😀.down\thide_keyboard\nzyfull/a.down\ttext:\\n\\r x\no/.up\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/h.down\ttext:b\nfn/space.down\tnone\nzy9/question\tnone\nzy9/question\tunheard_of	None	BottomRight	
+5	false		BottomRight	BottomLeft	Up
+7	false	full/b\tnone\nstroke/1.down\tunheard_of\nstroke/1\temoji\nfull/h\ttext:\\	BottomRight	Top	Down
+5	false		TopRight	TopRight	Disabled
+5	true		TopRight	Bottom	Up
+4	true	full/b\tnone\nt9/2.up\tnone\nnothing\tnone	TopLeft	Top	Disabled
+3	true		Top	None	Disabled
+1	true	\nnum/5\tnone\nfull/a.up\ttext:a\\tb\ng14/as\tnone\nt9/2\tnone\nfull/h\tnone\nstroke/0.up\ttext:你好	TopLeft	Bottom	
+7	true		TopRight	None	Down
+1	true		TopLeft	BottomLeft	Disabled
+0	false	\nnum/5\tnone\no/😀\thide_keyboard\nfull/\ttext:yyyyyyyyyyyyyyyy\nzy9/question\tsw\tipe_select	TopLeft	TopRight	Up
+7	true	\no/😀.down\tcopy	TopLeft	Bottom	Disabled
+4	false	full/b\tnone\nt9/2.down\ttext:yyyyyyyyyyyyyyyy\nfn/zero.down\ttext: \nt9/2\ttrad_simp\nfull/a\ttext:yyyyyyyyyyyyyyyy\ng14/as.up\tpaste\nfull/h.down\ttext:copy	Top	BottomLeft	Up
+7	false	\nfull/a\tselect_to_start\nfull/h\tselect_all	BottomRight	BottomLeft	Disabled
+2	true	full/b\tnone\nfull/.down\tnone\nfull/q\tnone	None	BottomRight	
+2	false	full/b\tnone\nluan17/h\ttext:yyyyyyyyyyyyyyyy\no/.up\ttext:copy\nnothing\ttext:a|b\nstroke/1\tvoice\nfull/a.down\tuick_input\nfn/zero\tstroke_s\nfull/q\tnone	Bottom	TopLeft	Up
+2	false	\n@x/\\\\\temoji\no/\ttext:$$\nfull/q\tcopy\nnum/5\tnone\nx/\\\\\ttext:　	BottomRight	None	Down
+0	true	\r\nt9/2\tstroke_z\r\ng14/as.down\ttext:yyyyyyyyyyyyyyyyy\r\nfull/h\ttext:\\n\\r x\r\nfn/zero.up\tnone\r\nfull/.down\ttext:a|b	TopLeft	BottomRight	Up
+7	false		BottomLeft	BottomRight	Down
+2	false	full/b\tnone\no/.up\trestore\nt9/2\ttext:x\nstroke/0\ttext:b	Top	Top	Down
+2	true		Top	TopRight	Down
+1	false	full/b\tnone\r\nluan17/h\tstroke_h\r\nnothing.down\tstroke_h\r\nnum/5\tvoice\r\ng14/as\tnone\r\nfull/a\tnone\r\nfn/comma\tnone\r\nfull/\ttext:yyyyyyyyyyyyyyyy	TopLeft	None	
+4	false	\nstroke/0\tnone\nx\\\\.down\tstroke_p	None	BottomRight	Down
+4	false	\nfull/\ttext:\\\nfn/comma\tfield_start\nstroke/1\ttext: \nfull/q.down\tnone\nfn/comma\tnone\nfn/backspace\tnone	Bottom	BottomLeft	Down
+4	false	\nzy9/question\ttext: \nt9/2\tnone\nfn/zero.up\tchoose_input_method\nt9/1\ttext:\\n\\r x\nt9/9\tnone\nstroke/1.down\tnone\nfull/a\ttext:2\nt9/2.down\ttext:　	BottomRight	None	Down
+3	true	full/b\tnone\r\nnothing\ttext:A\r\nluan17/h\tnone	Bottom	Bottom	Disabled
+4	false	full/b\tnone\nfn/zero.up\ttext:　\ng14/as\tnone	TopLeft	Top	
+4	false	\nx/\\\\\tnone\nt9/1\tclipboard	BottomLeft	TopLeft	Up
+3	true	\nnum/5.up\tstroke_s\nstroke/0\tvoice\nfull/h.down\ttext:你好\nt9/2\ttext:yyyyyyyyyyyyyyyyy\nfn/space\ttext:\\q\nfn/comma\thide_keyboard	Bottom	BottomRight	Disabled
+7	true	full/bnone\nt9/2\tstroke_p\nfn/zero\tnone	BottomRight	TopRight	Down
+1	false	full/b\tnone\nfn/backspace.up\tunheard_of\nstroke/0.up\tnone\nfull/a\tnone	TopRight	BottomRight	
+6	true	full/b\tnone\nzyfull/a\ttext:a\\t	Top	BottomRight	Up
+4	true		TopLeft	TopLeft	Down
+4	true	\nfn/comma\ttext:你好\nfull/a.down\ttext:$year年	TopRight	TopLeft	Down
+7	true		TopLeft	None	Down
+3	false	\nfn/spacetext:$$	None	Top	
+7	true	\r\nt9/2\ttet: \r\nzy9/question\tclear\r\no/😀\ttext:\\\r\nt9/2\tstroke_z	TopRight	TopRight	
+7	true		Top	BottomLeft	
+3	false		TopLeft	Top	
+4	false	full/b\tnone\nzyfull/a\tnone	TopLeft	TopLeft	Disabled
+7	true	full/b\tnone\ng14/as.up\temoji\nfull/a\tfield_end\nt9/1\tnone\nfull/a\ttext:　	None	Bottom	Up
+5	false	full/b\tnone	TopRight	None	Up
+3	false	\nfn/zero\tnone\ng14/as.down\tedit_menu\nt9/2\tnone\nfull/a\tnone\nfn/comma\ttext: \nUp/a.up\ttext:2	TopRight	Bottom	Down
+2	false	\ng14/as\ttext:A\nstroke/0.up\ttext:a\\tb\nfn/zero.up\tnone\nluan17/h.up\ttext:copy\nt9/9\tnone\nnothing\tselect_to_start\nfull/q.down\tstroke_p	BottomLeft	Top	
+7	false		BottomRight	TopLeft	
+2	false		BottomRight	TopLeft	Disabled
+0	true	full/b\tnone\nnum/5\tnone\nnothing\tnone\nfull/\tunheard_of	BottomRight	Top	Down
+1	false	full/b\tnone\nfull/.up\ttext:a\nx/\\\\.down\ttext:$$\nt9/9.up\tnone\nt9/2.down\tswipe_select\nfn/space.up\ttext:\\q\nfull/q\tstroke_n\nfn/comma\ttext:yyyyyyyyyyyyyyyy\nfull/h\tnone	TopRight	BottomRight	
+0	false		BottomRight	Bottom	Up
+5	true		BottomLeft	Top	Down
+4	true	\nUp/a\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$h/our:$hour:\nfull/a.down\tunheard_of\nfull/a\ttext:\\\nfull/q.up\tcut\no/😀\ttext:\nUp/a\ttext:\nt9/2\tnone\nnothing\ttrad_simp	TopRight	BottomRight	Up
+5	true		BottomLeft	BottomLeft	Up
+5	false		BottomLeft	None	Up
+4	true		None	Bottom	Down
+6	true	full/b\tnone\nfull/q.down\tpaste\no/.up\tnone	BottomLeft	TopRight	Up
+2	false	\nstroke/1\tnone\nstroke/1\ttext:x\nt9/9\tnone\nfn/comma\tfield_end\nfull/a\tnone\nx/\\\\.down\tvoice\nfn/backspace\tvoice	TopRight	Bottom	Down
+0	true	\nnum/5\tunheard_of\nfn/zero.up\tnone\nfull/a.up\ttext:a|b\nfn/comma.up\tnone	Bottom	TopLeft	Down
+3	false		Top	TopLeft	Disabled
+4	false	\nt9/1.up\tpaste\nt9/2\tfield_end	None	Bottom	Up
+5	false		TopRight	TopLeft	
+5	false	\nfn/space\temoji\nx/\\\\\tnone\nfull/a\ttext:$year年\nstroke/0\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfull/h.down\ttext:　\nfull/h\ttext:a|b	None	Bottom	
+2	false		BottomLeft	None	Up
+2	true		TopRight	BottomRight	Up
+6	true	\nluan17/h\tclipboard\nfull/h.up\tnone\nx/\\\\\ttext:你好\nfull/q\tredo\nfn/backspace\tnone\nt9/2.up\ttext:a|b\nt9/2\tnone\nnothing.down\tnone	Top	Top	Up
+2	false	full/b\tnone\nfull/a\tunhe﻿ard_of\nfull/.up\ttext:	BottomRight	Top	
+4	true	full/b\tnone	Bottom	None	Up
+5	true	full/b\tnone\nstroke/0\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$h our:$hour:$hour:\nfn/space.down\ttext:x\nfull/q\tnone\nt9/2\tnone\nfn/backspace\tnone\nstroke/0\tnone\nUp/a\tnone	TopLeft	BottomLeft	Down
+5	false	\nfull/q\ttext:b\nfn/space\ttext:a|b\nfn/space.down\tnonet9/9\tstroke_z\nt9/1.up\ttext:\\q\nfull/a.up\ttext:a\nfull/q\ttext:A	TopRight	BottomLeft	
+4	false	\nfull/\tnone\nfull/a.up\tchoose_input_method\nfull/a\ttext:b\nnum/5\temoji\nluan17/h.down\tunheard_of\nfn/space\temoji	BottomLeft	TopRight	Down
+2	true	full/b\tnone	Bottom	None	Disabled
+6	true	full/b\tnone\r\nfn/zero.down\ttext:$$\r\nfull/\tquick_input	Top	TopLeft	
+4	true		None	BottomLeft	Disabled
+7	false	\nUp/a.up\tselect_to_start\nt9/9.up\ttext:\nstroke/1.up\tquick_input\nstroke/1\tnone\nfull/h\tclipboard	TopRight	None	Up
+5	false	\nfn/backspace.up\ttext:yyyyyyyyyyyyyyyyy\nstroke/1\tnone\nluan17/h.up\ttext:x\nfull/h\tclipboard\nUp/a\tnone\no/\tunheard_of\nx/\\\\\tnone\nfn/space\tnone	Top	Bottom	Up
+1	true	\nt9/1.down\tstroke_n\nt9/2.up\tnone\nfull/\tnone\nfull/a\tnone\nfull/a\temoji\n@t9/9\tchoose_input_method	None	None	
+7	true	\nfn/space.down\tnone\nfull/h.down\tunheard_of\nnothing\tnone\nstroke/0\ttext:$$	TopLeft	BottomRight	Disabled
+6	false		BottomRight	TopRight	Up
+6	false		TopLeft	TopLeft	Disabled
+0	true		BottomLeft	Bottom	Down
+5	true	full/b\tnone\nUp/a.down\tnone\nfull/q.dow|n\tnone	TopRight	None	Down
+0	false		TopRight	None	Up
+3	true	\nstroke/1\tnone\nt9/2.down\ttext:yyyyyyyyyyyyyyyyy\nfull/a\ttext:x\nt9/9\tnone\nfn/backspace\tnone\nUp/a\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀	None	BottomRight	Disabled
+7	false	\no/\tnone\nfn/backspace.up\ttrad_simp	None	BottomRight	
+4	true	\nfn/comma\ttext:x\nUp/a.up\tnone\nfn/space\tnone	Bottom	BottomLeft	Down
+6	false		Bottom	TopLeft	Up
+7	false	\nzyfull/a\tnone\nt9/2.down\ttext: yyyyyyyyyyyyyyyyy	None	BottomRight	Down
+5	true		TopLeft	None	Up
+2	true		BottomRight	None	Disabled
+4	false	full/b\tnone\nt9/2\tnone\nfn/comma\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nt9/1\ttext:x	Bottom	BottomRight	Up
+4	false	\nstroke/0\ttext:$$\nstroke/0\tnone\nzyfull/a\tchoose_keyboard	BottomRight	BottomRight	
+1	true		BottomRight	None	Disabled
+6	true		None	TopLeft	Down
+3	true	full/b\tnone\nfn/backspace\tstroke_s\nfull/a.up\tunheard_of\nfull/a\\.down\tnone\no/😀\ttext:你好\nfull/a.up\ttext:\\n\\r x\nstroke/1\tnone	Bottom	TopRight	Up
+4	false	\nfn/space.up\ttext:a|b\nfull/a\tnone\nfn/space\tnone\nzyfull/a\tstroke_n\nfull/h\tnone	BottomLeft	TopRight	Up
+6	false	\nt9/2.up\tswitch_iput_method\nfull/a\ttext:\\q\nfull/a.down\ttext: \nfn/comma\tcut\nfull/a\ttext:yyyyyyyyyyyyyyyy\nstroke/1\tnone\nx/\\\\\ttext:a\\tb	BottomLeft	Bottom	Down
+6	false	\r\nt9/2\thide_keyboard\r\nt9/1\tvoice\r\no/😀\ttext:x\r\nfn/space.down\tstroke_s\r\nfull/q\ttext:a\r\nfull/q.down\tunheard_of\r\nfull/q.down\tcopy\r\nfull/q\ttext:$year年	BottomLeft	BottomRight	Down
+6	false		TopLeft	Bottom	Disabled
+2	false	full/b\tnone\nfn/zero\tclipboard	Bottom	TopLeft	Down
+5	false	\r\nfn/backspace\tcut\r\nzyfull/a\tnone	TopLeft	BottomLeft	
+5	false	\nnothing\tnone\nx/\\\\\ttext:\\n\\r x	TopRight	TopLeft	Down
+1	false	\nzy9/question\tselect_to_end\nfull/h\tstroke_p	BottomLeft	None	
+3	true		TopLeft	None	Down
+2	false		None	Top	Up
+4	true	\nluan17/h.up\ttext:\\\nx/\\\\\tclear	BottomRight	TopLeft	Up
+3	true		TopRight	BottomLeft	Disabled
+7	true	full/b\tnone\nx/\\\\\ttext:$year年\nt9/1\ttrad_simp\nfull/\ttext:a\\tb\nt9/9\tnone\nfull/.up\tstroke_p\nzyfull/a.up\tselect_to_end\nt9/1\ttext:	BottomRight	Bottom	Disabled
+4	true		None	TopLeft	
+0	false	\nfull/q\tclipboard\nt9/1\tnone	Bottom	Bottom	Disabled
+3	true		TopLeft	BottomLeft	Disabled
+1	true	\nstroke/0.down\tnone\no/😀\tnone\nfn/backspace\ttext:\nt9/9\tunheard_of\nfn/space\tnone\nt9/1.down\tnone\no/.down\ttext:$$\nstroke/1.up\tnone	BottomRight	TopRight	Up
+6	true	full/b\tnone\nfull/h.up\ttrad_simp\nnothing\thide_keyboard\nnothing\tfield_start\nluan17/h\ttext:a\nfn/zero.up\tnone\nfull/\tstroke_p\nzy9/question\ttext:yyyyyyyyyyyyyyyyy\nstroke/0\tnone	None	Top	Down
+7	true	full/b\tnone\nfull/a\tnone\nfull/\tnone\nt9/2\tredo\nfn/zero.up\tnone\nfn/backspace.down\tnone\nfn/space\tnone\nt9/9\ttext:a\\tb	None	Bottom	Down
+1	true	full/b\tnone	BottomRight	None	Disabled
+3	false	full/b\tnone\nfull/.up\tstroke_z\nzyfull/a.up\tnone\nfn/space.down\tstroke_p\nUp/a.up\tnone\nnothing.up\tnone\nx/\\﻿\\\tnone\nfull/q\tchoose_keyboard\ng14/as.up\tselect_all	TopRight	Bottom	Down
+3	false		BottomRight	TopRight	Down
+2	true	\nfull/a\tswipe_select\nstroke/0\ttext:yyyyyyyyyyyyyyyyy\nstroke/1.up\ttext:a\\tb\nfull/q\ttext:a|b\nfull/h\tnone\nfull/\tnone\nfull/h.down\ts\\wipe_select	Bottom	BottomRight	Down
+5	true	\nfn/zero\ttext:\nUp/a\tnone\nluan17/h\ttext:a\nt9/1.down\tnone\nstroke/1\tstroke_p	TopRight	BottomLeft	
+4	true	full/b\tnone\nstroke/0.up\tedit_menu\nt9/2.up\ttrad_simp\nzyfull/a.up\tnone\nfull/q.up\ttext:a\\tb\nt9/2\ttext:A\nfn/space\ttext:$hour:$hour:$hour:$hour:$hour:$hou:$hour:$hour:$hour:$hour:$hour:$hour:	Bottom	TopRight	Up
+1	true	\nful/q\tundo\nluan17/h.up\tfield_end\nfull/q\tnone	TopLeft	Top	Down
+4	true	\r\nt9/2\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\r\nfull/q.down\tnone	None	None	
+7	false	full/b\tnone\nstroke/0.down\tselect_to_end	BottomLeft	Bottom	Disabled
+1	false		Bottom	BottomRight	Up
+5	false	\nfull/.up\tchoose_input_method\nt9/2\tnone\nnum/5\tstroke_z\nUp/a.up\tnone\nfull/q\tnone	Top	Bottom	Disabled
+3	true		TopLeft	Bottom	Disabled
+1	false	\nfull/\ttext:你好\ng14/as\tnone\nUp/a.up\tnone\nnum/5\tselect_to_end\nfn/comma.down\tnone\nluan17/h\tstroke_z	Top	Bottom	Disabled
+6	false		Top	Bottom	Disabled
+0	false		BottomRight	None	Disabled
+1	false	\nt9/9.up\tswipe_select\nzyfull/a\tnone\nzy9/question\tnone\nfull/a\tunheard_of\nfull/h\tchoose_input_method	Top	None	Up
+5	true		TopRight	Top	Disabled
+5	false		Bottom	TopLeft	
+4	false	full/b\tnone\nx/\\\\\tnone\nfn/zero\tnone\nfn/comma.up\ttext:yyyyyyyyyyyyyyyyy\nt9/1\ttext:　	TopRight	BottomLeft	Disabled
+4	true	\nfull/a\tnone\nluan17/h.up\temoji\nnum/5\tnone\ng14/as\ttext:b\ng14/as.down\ttext:a\nzyfull/a\ttext: 	TopRight	Top	
+6	true	full/b\tnone\no/\tnone\nt9/2\tswitch_input_method\nfull/\tunheard_of\nfull/a\ttext:\\\nt9/1\ttext:　\nx/\\\\.down\tnone\nt9/2\tunheard_of\nnum/5\tnone	TopLeft	TopRight	Disabled
+7	false	full/b\tnone\nfn/backspace.down\ttext: \nt9/2.up\tfield_start	Top	BottomLeft	Down
+3	false		TopRight	BottomLeft	Down
+0	false		TopRight	TopRight	
+1	false		BottomRight	TopRight	Down
+7	true	\nnothing\ttext:yyyyyyyyyyyyyyyy\nfn/comma.up\tpaste\nluan17/h\ttext:b\ng14/as\ttext:yyyyyyyyyyyyyyyy\nzyfull/a\tnone	TopRight	Top	Up
+4	true	\r\no/\ttext:yyyyyyyyyyyyyyyyy\r\nfn/comma.up\tnone\r\nnothing.down\tstroke_n\r\nfull/\tunheard_of	Top	Top	Down
+7	false		BottomLeft	Bottom	Down
+7	true	\nt9/2\ttext:$year年\nt9/1\ttext: \nstroke/1.down\ttext:\\q\nstroke/0\tnone\no/😀\tunheard_of\nfull/a\thide_keyboard	None	Top	Up
+0	true	full/b\tnone\nstroke/0\tnone\nfn/space\tswitch_input_method\no/😀.down\tcopy\nzyfull/a\tstroke_s\nt9/2\tnone	BottomRight	TopLeft	Down
+3	false		Top	Top	Down
+6	true	\nzy9/question\ttext:　\nstroke/0.down\tnone\nluan17/h\ttext:你好	BottomLeft	TopRight	
+2	false	full/b\tnone\r\nzy9/question\tnone\r\no/😀\tnone\r\nluan17/h.up\tnone\r\nt9/2\tchoose_input_method\r\nluan17/h\tstroke_h\r\no/😀\tstroke_p\r\nfull/a\trestore\r\nluan17/h\temoji	TopRight	TopRight	Up
+5	false	full/b\tnone\nnum/5\tnone\nnum/5\tnone\nt9/2\ttext:\\q\nnothing\tnone\ng14/as\ttext:\nfn/backspace\ttext:copy\nfn/zero\tnone	Bottom	None	Down
+3	false	full/b\tnone\nt9/1\tstroke_h	TopRight	Bottom	Down
+6	true	\r\nt9/1.down\ttext:$year年\r\nt9/2\ttext: \r\nt9/1\tcut	BottomRight	Bottom	Down
+5	false	full/b\tnone\no/😀\ttext:a\\tb\nfull/q\trestore\nt9/9\tnone\nt9/2\tnone\nstroke/0.up\tnone	Top	None	Up
+5	false		Top	None	Disabled
+1	false	full/b\tnone\nnum/5\ttext:yyyyyyyyyyyyyyyyy\nnum/5\tnone\nt9/1.up\tselect_to_start\nfn/comma\tquick_input\nfn/zero\ttext:x\no/😀\trestore\nfull/q\ttext:a\nt9/2.down\tnone	BottomLeft	BottomRight	
+2	true	\r\nfull/\tnone\r\nt9/2\tstroke_n\r\nt9/2\ttext:　\r\ng14/as\tnone\r\nstroke/0\tnone\r\nt9/9\ttext:yyyyyyyyyyyyyyyy\r\nfn/comma.down\tstroke_s	TopRight	BottomRight	Disabled
+1	false		TopRight	Bottom	
+5	false	full/b\tnone\nnum/5\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nfn/backspace\ttext:a\nt9/2\tnone\nt9/2.down\ttext: \nfull/q.up\ttext:$$\nt9/2\ttext:2	BottomLeft	None	Down
+4	true	\nzy9/question.down\ttext:\\q\nstroke/0.down\ttext:\\\nf@ull/h.down\tstroke_h\nluan17/h\tfield_start\nfull/q.down\tundo	BottomRight	BottomLeft	Down
+3	true	full/b\tnone\no/.up\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nt9/1.down\tchoose_keyboard\ng14/as\tquick_input\nstroke/1\ttext:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\nfn/backspace.up\tselect_to_start\nUp/a\tnone\nfull/q.down\tnone	BottomLeft	None	Up
+2	false	full/b\tnone\nfull/h.down\ttext:A\ng14/as\tundo\nzyfull/a.up\trestore\nfull/q\tnone\ng14/as\tnone\nnum/5\tnone\nnothing.down\ttext:A\nstroke/0.up\tnone	BottomLeft	None	
+7	true	\nzy9/question\ttext:b\nfn/zero\ttext:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nzyfull/a\tnone\nt9/9.down\tnone\nstroke/1\ttext:A\nluan17/h\ttext:a	None	TopLeft	Up
+5	true	full/b\tnone\nt9/9\tclear\no/😀\tfield_start\nfn/sace\ttext:2\nzy9/question.up\tnone\nfn/zero.up\ttext: \nx/\\\\\tnone	Bottom	BottomLeft	Down
+4	true	full/b\tnone\r\nt9/9\ttext:a\r\nfn/zero\tnone\r\nt9/2.down\ttext:yyyyyyyyyyyyyyyyy\r\no/😀\tstroke_n\r\ng14/as.up\tstroke_s\r\nt9/2\tnone\r\nt9/2\tselect_all	BottomLeft	BottomRight	
+5	false	\no/😀.up\tchoose_input_method\nnothing.down\tnone\nfn/backspace\tnone\nfull/.down\tnone\nfn/zero.up\tswipe_select	Bottom	Bottom	Up
+4	false	\r\nfn/space\tnone\r\nstroke/1.up\tnone\r\nt9/1\tnone\r\nfn/space\ttext: \r\nstroke/1\tfield_start\r\nfn/zero\tchoose_input_method	TopLeft	TopLeft	Disabled
+5	true	full/b\tnone\nnum/5.up\ttext:a\nstroke/0.up\tnone\nnothing\tclipboard\nzy9/question\tnone\nzy9/question.up\tnone\nt9/1\tnone	Bottom	Bottom	
+6	false		None	BottomRight	Disabled
+1	true	full/b\tnone	BottomRight	BottomLeft	Up
+5	false		BottomRight	Bottom	Disabled
+3	false	full/b\tnone\nUp/a\tundo\nnum/5\tnone\nstroke/1\tclipboard\nnum/5\ttext:$year年\nUp/a.up\tquick_input\nt9/1.up\tredo	TopLeft	TopLeft	Down
+3	true		TopLeft	None	Disabled
+1	false		BottomLeft	TopLeft	Down
+6	true	\nstroke/1\ttext:2\nfull/q\ttext:copy\nfull/h\ttext:\\n\\r x\nfull/a\tnone\nstroke/1.down\ttext:yyyyyyyyyyyyyyyy\nx/\\\\\tcut\nfull/q\tnone\nt9/2\tnone	TopRight	TopLeft	Down
+0	true		Bottom	BottomLeft	
+7	false		TopRight	Top	Disabled
+5	true		TopLeft	Bottom	Up
+0	false		TopLeft	TopLeft	Disabled
+0	true		Top	TopRight	Down
+6	false	full/b\tnone\nnum/5\tswitch_input_method\nfn/space\ttext:你好\nstroke/1.down\ttext:a\\tb\nt9/2.up\ttext:$year年\nnum/5.up\tnone\nt9/2.down\tnone	BottomLeft	Bottom	Disabled
+0	true	full/b\tnone	Bottom	Bottom	Disabled
+6	true	\nx/\\\\.down\tnoe\nfull/q\tnone\nstroke/0\ttext:yyyyyyyyyyyyyyyyy\nfn/comma\tedit_menu\nfull/h.up\ttext:yyyyyyyyyyyyyyyy	BottomRight	BottomRight	Up
+2	false	\nfull/q.up\tquick_input\nzy9/question.up\ttext:\nluan17/h.up\tstroke_n\no/😀.up\ttext:2\nstroke/0.down\tnone\nzyfull/a.down\tchoose_keyboard	BottomLeft	TopRight	Up
+2	false	full/b\tnone	TopLeft	Top	Disabled
+4	true	full/b\tnone\nnum/5.up\tclear\nluan17/h\tnone\nnum/5\ttext:yyyyyyyyyyyyyyyy\nfull/.down\tnone\nfn/zero\tnone\no/😀\ttext: \nstroke/0\tnone	Bottom	BottomRight	Disabled
+5	false	full/b\tnone\no/\ttext:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:$hour:\nfull/a.up\tnone\nzy9/question\tcut\nfn/zero\ttext:$year年	BottomLeft	None	Up
+5	true	full/b\tnone\nfn/space.up\tpaste\no/😀.up\ttext:yyyyyyyyyyyyyyyyy\ng14/as\tnone	Bottom	None	Disabled
+2	true	full/b\tnone\nzyfull/a.up\ttext:a\nzy9/question\tstroke_p\nfull/q.up\ttext:\nfull/q\ttext:\nfull/\ttext:a\nt9/\tedit_menu\nUp/a.up\tnone\nfull/h.down\tnone	TopLeft	Bottom	Down
+3	false	\nfn/space.down\ttext:a|b	BottomRight	Top	Disabled
+7	false	\nnothing.up\tstroke_n\nt9/9\tchoose_input_method\nfn/backspace\ttext:b\nfn/comma\tnone\nnum/5\ttext:　\nfull/.up\tswitch_input_method\nfull/q.down\tselect_to_start\nnothing.down\ttext:　	TopRight	TopLeft	
+0	false		TopLeft	TopRight	Down
+3	true	\nfull/h.down\tselect_to_start\nnum/5\tcut\nfull/q\ttext:你好\nfull/h\tunheard_of\nfn/zero.up\ttext: \nzyfull/a\tnone\nfull/\tnone\nzy9/question.up\tcopy	TopRight	Bottom	
+4	false	\nstroke/0\tnone\nfull/q\tnone\nt9/1\tedit_menu	BottomRight	BottomLeft	Disabled
+1	true		BottomLeft	BottomLeft	Down
+0	true	full/b\tnone\nt9/9\tswitch_input_method\nfull/a.up\tstroke_p\nstroke/1\tnone	TopRight	TopRight	Up

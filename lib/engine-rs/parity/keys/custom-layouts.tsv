@@ -1,0 +1,60 @@
+refused 0 hidden-chars +0	my-qwerty	26 键	letters	qwerty		true	true	1-2		
+refused 0 name-length +0	my-qwerty	my-qwerty	letters	qwerty		true	true	1-2		
+refused 0 hidden-chars +0	my-qwerty	my-qwerty	letters	qwerty		true	true	1-2		
+refused 16 hidden-chars +0	my-qwerty	26 键	letters	qwerty		false	true	1-2		16 hidden-chars
+ok my-qwerty 26 键 null for null: hello +0 0.6.3	my-qwerty	26 键	letters	qwerty		true	true	1-2		
+ok my-qwerty 26 键 null for my-qwerty old 1: hey0, hey1, hey2, hey3, hey4 +2 0.6.3	my-qwerty	26 键	letters	qwerty		true	true	1-2		
+refused 16 hidden-chars, 16 hidden-chars, 16 hidden-chars, 16 hidden-chars, 16 hidden-chars +2	my-qwerty	26 键	letters	qwerty		false	true	1-2		16 hidden-chars, 16 hidden-chars, 16 hidden-chars, 16 hidden-chars, 16 hidden-chars, 16 hidden-chars, 16 hidden-chars
+refused 27 read +0
+ok my-qwerty 26 键 3 for my-qwerty old 1:  +0 0.6.3	my-qwerty	26 键	letters	qwerty		true	true	1-2		
+refused 0 newer +0	my-qwerty	26 键	letters	qwerty		false	true	1-2		0 newer
+refused 28 scene +0	my-qwerty	26 键	letters	qwerty		true	false	1-2		
+ok my-qwerty 26 键 null for null:  +0 0.6.3	my-qwerty	26 键	letters	qwerty		true	true	1-2		
+ok my-qwerty 26 键 null for my-qwerty old 1:  +0 0.6.3	my-qwerty	26 键	letters	qwerty		true	true	1-2		
+refused 28 scene +0	my-qwerty	26 键	letters	qwerty		true	false	1-2		
+too many 100	my-qwerty	26 键	letters	qwerty		true	true	1-2		
+ok my-qwerty 26 键 null for null:  +0 0.6.3	my-qwerty	26 键	letters	qwerty		true	true	1-2		
+ok my-qwerty 26 键 null for my-qwerty old 1:  +0 0.6.3	my-qwerty	26 键	letters	qwerty		true	true	1-2		
+too many 100	my-qwerty	26 键	letters	qwerty		true	true	1-2		
+ok my-qwerty 26 键 null for my-qwerty old 1:  +0 0.6.3	my-qwerty	26 键	letters	qwerty		true	true	1-2		
+refused 0 id-built-in, 0 based-on +0	qwerty	26 键	letters	qwerty		false	true	1-2		0 id-built-in, 0 based-on
+refused 0 based-on +0	mine	26 键	letters	qwerty		false	true	1-2		0 based-on
+ok mine 26 键 null for null:  +0 0.6.3	mine	26 键	letters	qwerty		true	true	1-2		
+ok my-k14 14 键 null for my-k14 old 1:  +0 0.6.1	my-k14	14 键	grouped	k14	qw, er, ty, ui, op, as, df, gh, jk, l, zx, cv, bn, m	true	false	1-2		
+ok my-k14 14 键 null for null:  +0 0.6.1	my-k14	14 键	grouped	k14	wq, er, ty, ui, op, as, df, gh, jk, l, zx, cv, bn, m	true	false	1-2		
+ok my-k14 14 键 null for null:  +0 0.6.1	my-k14	14 键	grouped	k14	qw, er, ty, ui, op, as, df, gh, jk, l, zx, cv, bn, m	true	false	1-2		
+ok my-k14 14 键 null for my-k14 old 1:  +0 0.6.1	my-k14	14 键	grouped	k14	qw, er, ty, ui, op, as, df, gh, jk, l, zx, cv, bn, m	true	false	1-2		
+too many 100	my-k14	14 键	grouped	k14	qw, er, ty, ui, op, as, df, gh, jk, l, zx, cv, bn, m	true	false	1-2		
+ok my-k14 14 键 null for my-k14 old 1:  +0 0.6.1	my-k14	14 键	grouped	k14	qw, er, ty, ui, op, as, df, gh, jk, l, zx, cv, bn, m	true	false	1-2		
+refused 0 id-built-in, 0 based-on +0	k14	14 键	grouped	k14	qw, er, ty, ui, op, as, df, gh, jk, l, zx, cv, bn, m	false	false	1-2		0 id-built-in, 0 based-on
+refused 0 based-on +0	mine	14 键	grouped	k18	qw, er, ty, ui, op, as, df, gh, jk, l, zx, cv, bn, m	false	false	1-2		0 based-on
+ok mine 14 键 null for null:  +0 0.6.1	mine	14 键	grouped	k14	qw, er, ty, ui, op, as, df, gh, jk, l, zx, cv, bn, m	true	false	1-2		
+ok my-k18 18 键 null for null:  +0 0.6.1	my-k18	18 键	grouped	k18	q, we, rt, y, u, io, p, a, sd, fg, h, jk, l;, z, xc, v, bn, m	true	false	1-2		
+ok my-k18 18 键 null for my-k18 old 1:  +0 0.6.1	my-k18	18 键	grouped	k18	q, we, rt, y, u, io, p, a, sd, fg, h, jk, l;, z, xc, v, bn, m	true	false	1-2		
+too many 100	my-k18	18 键	grouped	k18	q, we, rt, y, u, io, p, a, sd, fg, h, jk, l;, z, xc, v, bn, m	true	false	1-2		
+ok my-k18 18 键 null for my-k18 old 1:  +0 0.6.1	my-k18	18 键	grouped	k18	q, we, rt, y, u, io, p, a, sd, fg, h, jk, l;, z, xc, v, bn, m	true	false	1-2		
+refused 0 id-built-in, 0 based-on +0	k18	18 键	grouped	k18	q, we, rt, y, u, io, p, a, sd, fg, h, jk, l;, z, xc, v, bn, m	false	false	1-2		0 id-built-in, 0 based-on
+refused 0 based-on +0	mine	18 键	grouped	k18	q, we, rt, y, u, io, p, a, sd, fg, h, jk, l;, z, xc, v, bn, m	false	false	1-2		0 based-on
+ok mine 18 键 null for null:  +0 0.6.1	mine	18 键	grouped	k14	q, we, rt, y, u, io, p, a, sd, fg, h, jk, l;, z, xc, v, bn, m	true	false	1-2		
+ok my-nine 九键 null for null:  +0 0.6.1	my-nine	九键	nine	nine		true	false	1-2		
+ok my-nine 九键 null for my-nine old 1:  +0 0.6.1	my-nine	九键	nine	nine		true	false	1-2		
+too many 100	my-nine	九键	nine	nine		true	false	1-2		
+ok my-nine 九键 null for my-nine old 1:  +0 0.6.1	my-nine	九键	nine	nine		true	false	1-2		
+refused 0 id-built-in, 0 based-on +0	nine	九键	nine	nine		false	false	1-2		0 id-built-in, 0 based-on
+refused 0 based-on +0	mine	九键	nine	nine		false	false	1-2		0 based-on
+ok mine 九键 null for null:  +0 0.6.1	mine	九键	nine	nine		true	false	1-2		
+ok my-number 数字 null for my-number old 1:  +0 0.6.3	my-number	数字	number	number		true	false	1-2	full	
+ok my-number 数字 null for null:  +0 0.6.3	my-number	数字	number	number		true	false	1-2	full	
+ok my-number 数字 null for my-number old 1:  +0 0.6.3	my-number	数字	number	number		true	false	1-2	full	
+too many 100	my-number	数字	number	number		true	false	1-2	full	
+ok my-number 数字 null for my-number old 1:  +0 0.6.3	my-number	数字	number	number		true	false	1-2	full	
+refused 0 id-built-in, 0 based-on +0	number	数字	number	number		false	false	1-2	full	0 id-built-in, 0 based-on
+refused 0 based-on +0	mine	数字	number	number		false	false	1-2	full	0 based-on
+ok mine 数字 null for null:  +0 0.6.3	mine	数字	number	number		true	false	1-2	full	
+ok my-symbols 符号 null for null:  +0 0.6.1	my-symbols	符号	symbols	symbols		true	false	1-2		
+ok my-symbols 符号 null for my-symbols old 1:  +0 0.6.1	my-symbols	符号	symbols	symbols		true	false	1-2		
+too many 100	my-symbols	符号	symbols	symbols		true	false	1-2		
+ok my-symbols 符号 null for my-symbols old 1:  +0 0.6.1	my-symbols	符号	symbols	symbols		true	false	1-2		
+refused 0 id-built-in, 0 based-on +0	symbols	符号	symbols	symbols		false	false	1-2		0 id-built-in, 0 based-on
+refused 0 based-on +0	mine	符号	symbols	symbols		false	false	1-2		0 based-on
+ok mine 符号 null for null:  +0 0.6.1	mine	符号	symbols	symbols		true	false	1-2		

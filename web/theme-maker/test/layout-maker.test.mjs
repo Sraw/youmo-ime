@@ -40,7 +40,7 @@ test('the page is made of src/layout/ and the shared scripts, runs only its own 
   assert.equal(run.length, 7);
   assert.match(csp, /default-src 'none'/);
   assert.ok(!/unsafe-inline'[^;]*;/.test(/script-src [^;]*;/.exec(csp)[0]));
-  assert.deepEqual(/script-src ([^;]*);/.exec(csp)[1].split(' '), run.map((t) => "'sha256-" + createHash('sha256').update(t).digest('base64') + "'"));
+  assert.deepEqual(/script-src ([^;]*);/.exec(csp)[1].split(' '), ["'wasm-unsafe-eval'"].concat(run.map((t) => "'sha256-" + createHash('sha256').update(t).digest('base64') + "'")));
   assert.match(page, /<a class="link" href="\.\.\/">主题制作<\/a>/);
   // up with its help and examples (§14, W3): the theme maker's top bar links it, and Pages puts it up
   assert.match(assemble(), /<a class="link" href="layout\/">键盘布局<\/a>/);
@@ -415,10 +415,10 @@ test("a theme pack's boards are offered made layouts of the user's, as the app's
   assert.deepEqual(LM.themeBoards(E, M.doc(d.xml), theme, [...FORMAT.bases], FORMAT.version), []);
 });
 
-// just above its size, so it grows only on purpose
+// some 10 KB above its size (the engine's test says why), so it grows only on purpose
 test('the layout maker built is no bigger than its budget', () => {
   const page = assemble(LAYOUT_SRC, ENGINE);
-  assert.ok(Buffer.byteLength(page) <= 2_718_500, 'the page is ' + Buffer.byteLength(page) + ' bytes');
+  assert.ok(Buffer.byteLength(page) <= 2_806_500, 'the page is ' + Buffer.byteLength(page) + ' bytes');
   assert.ok(statSync(ENGINE).size < Buffer.byteLength(page));
 });
 

@@ -544,7 +544,6 @@ def wd14h(d):
     return f"合成前 nihao {words(early)[:2]}；空闲栏 {bar!r}；提示 {'看到' if said else '没赶上'}；合成 {compiled.group(1) if compiled else None} 词；目录 {files}；Java 堆 {base} → {heap} KB；abazhou {c[:3]}；gennishuo {words(g)[:3]}"
 
 
-case("WD-14v", needs="release:这一版正式版并入雾凇拼音后备份，卸载装 v0.3.2 正式版恢复")(lambda d: None)
 
 
 

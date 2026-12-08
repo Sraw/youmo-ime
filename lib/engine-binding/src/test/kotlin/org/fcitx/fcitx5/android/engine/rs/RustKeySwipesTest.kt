@@ -1,0 +1,230 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.engine.rs
+
+import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
+import org.fcitx.fcitx5.android.input.keyboard.KeyGesture.GestureType
+import org.fcitx.fcitx5.android.input.keyboard.KeySwipe
+import org.fcitx.fcitx5.android.input.keyboard.KeySwipeTouch
+import org.fcitx.fcitx5.android.input.keyboard.LongPopup
+import org.fcitx.fcitx5.android.input.keyboard.SpaceCursor
+import org.fcitx.fcitx5.android.input.keyboard.SwipeFirst
+import org.fcitx.fcitx5.android.input.keyboard.SwipeKey
+import org.fcitx.fcitx5.android.input.scene.KeyRef
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.util.Calendar
+import java.util.GregorianCalendar
+import kotlin.random.Random
+
+/** [RustKeySwipes] beside Kotlin's [KeySwipeTouch], the oracle: the same touches tell the keyboard the same, in the same order. */
+class RustKeySwipesTest {
+
+    private class First(override val kind: SwipeFirst.Kind, val name: String) : SwipeFirst {
+        override fun preview(alternative: String) = "$name $alternative"
+    }
+
+    /** Either side's, as a test drives it; a key by its place in [Board.keys]. */
+    private class Driven(
+        val began: (KeyRef) -> Unit,
+        val touched: (Int, KeyGesture.Event) -> Boolean,
+        val bubble: (Int, KeyGesture.Event) -> Unit,
+        val lifted: (Int, KeyGesture.Event) -> Unit,
+        val ownWays: (SwipeKey?) -> KeySwipe.Ways,
+        val attach: (KeySwipeTouch.Gesture, SwipeKey) -> Boolean,
+    )
+
+    private class Gesture : KeySwipeTouch.Gesture {
+        override var swipeEnabled = false
+        override var swipeThresholdX = 24f
+        override var swipeThresholdY = 24f
+        override var axisLock = false
+        override var cancelDistanceKeys = 0f
+        override var swipesOff = { false }
+        override fun toString() = "$swipeEnabled $swipeThresholdX $swipeThresholdY $axisLock $cancelDistanceKeys ${swipesOff()}"
+    }
+
+    /** Tells what it is told; what a swipe runs may send another touch ([meddle]). */
+    private inner class Board(private val random: Random) : KeySwipeTouch.Port {
+        val told = mutableListOf<String>()
+        lateinit var swipes: Driven
+        var slotsText = ""
+        var nested = false
+
+        override var inPasswordField = false
+        override val slots get() = SwipeSlots.parse(slotsText)
+        override var ways = KeySwipe.Ways(up = true, down = true)
+
+        fun tell(what: String) {
+            told += what
+        }
+
+        private fun acted(what: String, key: Int = -1) {
+            tell(what)
+            if (nested || random.nextInt(3) != 0) return
+            nested = true
+            val other = random.nextInt(KEYS)
+            // the key itself is cancelled or pressed again, never swiped, from inside its own
+            val type = if (other == key || key < 0) listOf(GestureType.Down, GestureType.Up).random(random) else GestureType.entries.random(random)
+            send(other, event(random, type))
+            nested = false
+        }
+
+        fun send(key: Int, event: KeyGesture.Event) {
+            tell("$key ${event.type} ${swipes.touched(key, event)} ${keys[key].popup.shown}")
+            when (event.type) {
+                GestureType.Down -> Unit
+                GestureType.Move -> swipes.bubble(key, event)
+                GestureType.Up -> swipes.lifted(key, event)
+            }
+        }
+
+        override fun lines(steps: Int) = SpaceCursor.vertical(steps, multiLine = true, composing = false)
+        override fun swipeSelect(steps: Int, lines: List<SpaceCursor.Line>) = acted("select $steps $lines")
+        override fun beginSwipeSelect() = acted("begin")
+        override fun endSwipeSelect() = acted("end")
+        override fun runShortcut(shortcut: KeyShortcut) = acted("run $shortcut")
+        override fun commandLabel(command: KeyCommand) = "<${command.key}>"
+        override fun previewUpdate(key: KeyRef, content: String, words: Boolean, shown: Boolean) = tell("preview $key $content $words $shown")
+        override fun dismiss(key: KeyRef) = tell("dismiss $key")
+        override fun popupChangeFocus(key: KeyRef, x: Float, y: Float): Boolean {
+            tell("focus $key $x $y")
+            return true
+        }
+        override fun popupTrigger(key: KeyRef, cancelled: Boolean): Boolean {
+            val triggered = random.nextBoolean()
+            acted("trigger $key $cancelled")
+            return triggered
+        }
+
+        val keys = List(KEYS) { Key(it) }
+
+        inner class Key(private val place: Int) : KeySwipeTouch.Target<First> {
+            val popup = LongPopup()
+
+            // two made of one key, as a keyboard remade has them
+            override val ref = KeyRef("k${place % REFS}", copy = place == 1)
+            override var key = made()
+            var kind = SwipeFirst.Kind.Output
+            private var asked = 0
+            override var placed = true
+
+            fun made() = DEFS[place % REFS].let { SwipeKey(it.shortcut, it.ownSwipe, it.bothWays) }
+
+            // told by its number alone: when in the touch it is asked is no one's to see
+            override fun first() = First(kind, "first${++asked}")
+            override fun buzz() = tell("buzz")
+            override fun click() = acted("click", place)
+            override fun showBubble(content: String) = tell("bubble $content")
+            private fun opens(what: String): Boolean {
+                val opens = random.nextInt(4) > 0
+                acted(what, place)
+                return opens
+            }
+            override fun showEditMenu(password: Boolean, down: Boolean) = opens("edit menu $password $down")
+            override fun showInputMethodMenu(down: Boolean) = opens("method menu $down")
+            override fun typeFirst(first: First) = acted("type ${first.name} ${first.kind}", place)
+        }
+    }
+
+    private fun event(random: Random, type: GestureType): KeyGesture.Event {
+        val total = random.nextInt(-2, 3)
+        return KeyGesture.Event(
+            type, random.nextInt(6) == 0, random.nextInt(200).toFloat(), random.nextInt(200).toFloat(),
+            0, if (random.nextInt(3) > 0) total else random.nextInt(-1, 2), 0, total,
+            cancelled = random.nextInt(6) == 0, swipedY = random.nextBoolean(), tapGone = random.nextInt(4) == 0, lastFinger = random.nextBoolean(),
+        )
+    }
+
+    private fun kotlins(board: Board) = KeySwipeTouch<First>(24f, 800f, 10f, 28f, ::calendar, board).run {
+        val held = board.keys.map { KeySwipeTouch.Held() }
+        Driven(
+            ::began,
+            { k, e -> touched(board.keys[k], e, held[k], board.keys[k].popup) },
+            { k, e -> bubble(board.keys[k], e, "alt", "own", board.keys[k].popup) },
+            { k, e -> bubbleLifted(board.keys[k].ref, e) }, ::ownWays, ::attach,
+        )
+    }
+
+    private fun rusts(board: Board) = RustKeySwipes<First>(24f, 800f, 10f, 28f, ::calendar, board::slotsText, board).run {
+        val held = board.keys.map { Held() }
+        Driven(
+            ::began,
+            { k, e -> touched(board.keys[k], e, held[k], board.keys[k].popup) },
+            { k, e -> bubble(board.keys[k], e, "alt", "own", board.keys[k].popup) },
+            { k, e -> bubbleLifted(board.keys[k].ref, e) }, ::ownWays, ::attach,
+        )
+    }
+
+    private fun slots(random: Random) = DEFS.mapNotNull { it.shortcut }.flatMap { name -> listOf("$name.up", "$name.down") }
+        .filter { random.nextInt(4) > 0 }
+        .joinToString("\n", "@1\t${listOf("first-up", "first-down").random(random)}\n") { "$it\t${SLOTS.random(random)}" }
+
+    private fun run(seed: Int, of: (Board) -> Driven): List<String> {
+        val script = Random(seed)
+        val board = Board(Random(seed * 31 + 7))
+        board.swipes = of(board)
+        board.slotsText = if (seed % 8 == 0) "" else slots(script)
+        for (key in DEFS) Gesture().let { board.tell("${board.swipes.attach(it, key)} $it") }
+        var down = 0
+        repeat(120) {
+            val key = board.keys[down]
+            when (script.nextInt(24)) {
+                0 -> board.slotsText = slots(script)
+                1 -> board.ways = KeySwipe.Ways(script.nextInt(4) > 0, script.nextInt(4) > 0)
+                2 -> board.inPasswordField = !board.inPasswordField
+                3 -> key.key = key.made()
+                4 -> key.popup.shown = true
+                5 -> key.kind = SwipeFirst.Kind.entries.random(script)
+                6 -> key.placed = script.nextInt(3) > 0
+                7 -> board.swipes.began(key.ref)
+                8 -> board.tell("${board.swipes.ownWays(key.key)} ${board.swipes.ownWays(null)}")
+                9, 10, 11, 12 -> {
+                    down = script.nextInt(KEYS)
+                    board.send(down, event(script, GestureType.Down))
+                }
+                13, 14 -> board.send(down, event(script, GestureType.Up))
+                else -> board.send(down, event(script, GestureType.Move))
+            }
+        }
+        return board.told
+    }
+
+    @Test
+    fun `random touches, what they run sending others, go as Kotlin's`() {
+        val told = (1..SEEDS).flatMap { seed ->
+            val kotlin = run(seed, ::kotlins)
+            assertEquals("seed $seed", kotlin.joinToString("\n"), run(seed, ::rusts).joinToString("\n"))
+            kotlin
+        }
+        // the scripts do reach them
+        for (what in listOf("click", "type", "run Text", "run Command", "select", "end", "edit menu", "method menu", "trigger", "focus", "bubble")) {
+            assertTrue(what, told.any { it.startsWith(what) })
+        }
+        assertTrue(told.any { it.startsWith("preview") && "2026" in it })
+    }
+
+    private companion object {
+        const val SEEDS = 1500
+        const val KEYS = 8
+        val DEFS = listOf(
+            SwipeKey("full/a", ownSwipe = false, bothWays = false),
+            SwipeKey("space", ownSwipe = false, bothWays = true),
+            SwipeKey("comma", ownSwipe = true, bothWays = false),
+            SwipeKey(null, ownSwipe = true, bothWays = false),
+            SwipeKey(null, ownSwipe = false, bothWays = false),
+            SwipeKey("fn/backspace", ownSwipe = false, bothWays = true),
+        )
+        val REFS = DEFS.size
+        val SLOTS = listOf("none", "first", "text:hi", "text:😀é", "vtext:\$year", "vtext:\$nothing") +
+            listOf(KeyCommand.SwipeSelect, KeyCommand.SwipeSelect, KeyCommand.EditMenu, KeyCommand.ChooseInputMethod, KeyCommand.Copy, KeyCommand.Clear).map { it.key }
+
+        fun calendar(): Calendar = GregorianCalendar(2026, 11, 8, 9, 5, 7)
+    }
+}

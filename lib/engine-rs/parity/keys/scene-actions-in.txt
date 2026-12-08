@@ -1,0 +1,700 @@
+emoji-search:U+110000	2
+commit:U+4E00	1
+aU+D800	0
+sym:	1
+Sym:U+4E00	0
+emoji-search:a\nb	0
+x:off	3
+code:a	1
+emoji-search:4E00	0
+caps:	2
+U+4E00	1
+x:😀	0
+	0
+commit:10	1
+picker: 	3
+keypad:	1
+Sym:a	2
+action:a\nb	3
+x:U+110000	1
+Sym:off	0
+:U+D800	3
+code:4E00	3
+action:U+4E00	3
+picker:x:y	0
+capson	0
+	2
+caps:x:y	2
+picker:5	2
+U+D800	3
+keypad:on	2
+-:U+4E00	2
+caps5	2
+emoji-search:x:y	1
+Sym:lock	0
+aU+D800	1
+x:lock	2
+layout:-0	0
+action:a\nb	2
+:-0	0
+shortcut:😀	3
+action:+7	2
+: 	0
+code:	0
+commit:off	3
+aU+D800	3
+-:	2
+-:a\nb	2
+layout:10	2
+aa	0
+Sym:x:y	0
+shortcut:-0	2
+picker: 	1
+commit:off	1
+keypad:lock	2
+-: 	0
+shortcut:lock	0
+picker:U+4E00	0
+x:x:y	0
+capsU+110000	2
+commit: 	1
+sym:x:y	1
+shortcut: 	3
+shortcut:off	2
+-:😀	0
+shortcut:😀	1
+shortcut:	3
+keypad:U+4E00	3
+shortcut:4E00	3
+x:a\nb	0
+keypad:4E00	0
+keypad:10	2
+action:U+4E00	2
+keypad:off	3
+a4E00	1
+keypad:4E00	0
+layout:U+D800	3
+caps: 	3
+layout:10	0
+aoff	0
+picker:	1
+-:😀	3
+shortcut:4E00	3
+commit:a\nb	2
+sym:U+D800	1
+keypad:	0
+x:lock	1
+keypad:	1
+layout:x:y	0
+caps:5	3
+sym:	1
+layout:U+4E00	3
+10	3
+capsx:y	2
+sym:a	3
+caps:5	3
+action:off	2
+commit:a	2
+aa\nb	2
+shortcut:-0	3
+shortcut:😀	0
+	3
+x:10	0
+a4E00	1
+emoji-search:a\nb	3
+emoji-search:on	2
+a 	3
+keypad:a	2
+-:U+D800	1
+a 	1
+keypad: 	1
+-:a	2
+shortcut:lock	2
+sym:a	2
+action:-0	0
+shortcut:x:y	1
+a+7	1
+action:a	0
+caps-0	2
+emoji-search:U+110000	3
+code:	1
+code:U+D800	0
+caps:😀	1
+capson	3
+action:+7	2
+picker:4E00	2
+Sym:10	0
+-:4E00	0
+aa\nb	3
+commit:off	1
+caps:+7	0
+commit:😀	0
+a4E00	0
+shortcut:10	2
+keypad:	3
+sym:U+110000	2
+shortcut:a	3
+Sym:lock	1
+a+7	1
+action:+7	3
+shortcut:-0	3
+emoji-search:	1
+caps:U+110000	2
+keypad:	3
+Sym:+7	2
+Sym:+7	2
+emoji-search:U+4E00	3
+emoji-search:	2
+caps	1
+sym:U+110000	3
+picker:off	0
+shortcut:+7	1
+picker:+7	1
+code:U+D800	3
+:off	1
+sym:a	2
+:-0	1
+x:U+4E00	3
+shortcut: 	1
+layout:U+110000	3
+aoff	1
+layout:lock	3
+ax:y	1
+picker:a	2
+x:10	0
+sym:10	0
+code:U+4E00	3
+Sym: 	0
+keypad:off	2
+-:on	2
+-:U+110000	2
+a\nb	2
+emoji-search:10	1
+a-0	0
+commit:+7	2
+commit:off	1
+x:U+D800	0
+Sym:U+D800	1
+:x:y	3
+-:x:y	2
+caps	1
+-:5	3
+x:10	2
+-:	2
+sym:	1
+capson	0
+keypad:	3
+action:	3
+4E00	0
+shortcut:5	0
+layout:5	1
+-:	0
+code:10	2
+layout:lock	0
+keypad:😀	3
+commit:+7	3
+caps😀	1
+sym: 	1
+keypad:5	2
+Sym:off	0
+picker:a	2
+commit:x:y	2
+Sym:U+D800	0
+keypad:10	2
+capsU+110000	0
+:off	0
+caps 	0
+-:a\nb	1
+action:a	2
+	3
+:U+110000	1
+-:a\nb	3
+caps:10	1
+x:a	1
+layout:a\nb	1
+layout:x:y	2
+shortcut:a\nb	1
+caps:U+D800	2
+-0	2
+a	0
+shortcut:x:y	0
+a-0	3
+emoji-search:a	2
+:+7	1
+emoji-search:😀	2
+-:-0	3
+x:x:y	0
+picker: 	0
+code:4E00	3
+:a	3
+action:10	3
+x:4E00	0
+sym:	2
+Sym:on	3
+action:4E00	0
+emoji-search:	1
+x:-0	2
+alock	0
+action:x:y	3
+aU+110000	3
+caps:U+D800	0
+	2
+sym:off	3
+picker:4E00	1
+layout:U+110000	2
+a😀	0
+sym:U+110000	0
+a10	1
+picker:10	0
+: 	0
+action:😀	2
+-0	0
+commit:U+D800	2
+keypad:U+4E00	3
+emoji-search:off	1
+picker:on	1
+picker:lock	2
+aoff	2
+x:lock	2
+caps:a\nb	2
+action:off	0
+commit:😀	3
+commit:U+D800	2
+aU+4E00	3
+x:5	3
+emoji-search:U+D800	0
+😀	2
+x:😀	3
+Sym:on	1
+ax:y	1
+caps5	3
+caps+7	2
+aa	2
+-:-0	3
+capsa	0
+Sym:5	2
+picker:U+4E00	2
+layout:5	1
+picker:U+110000	2
+code:U+4E00	1
+commit:lock	3
+:on	0
+caps:10	3
+-:	0
+Sym:😀	1
+-:x:y	1
+Sym:😀	3
+x:4E00	0
+Sym:x:y	0
+emoji-search:off	1
+code:	3
+keypad:😀	1
+lock	3
+: 	3
+:+7	3
+commit:off	3
+-:U+D800	3
+emoji-search:off	1
+sym:x:y	1
+Sym:lock	0
+code:+7	2
+code:4E00	3
+capsU+110000	3
+shortcut:	3
+a+7	2
+Sym:5	3
+sym:10	1
+shortcut:5	2
+U+D800	0
+-0	0
+Sym:	1
+capsU+D800	3
+action:5	3
+sym:on	2
+code:😀	1
+:4E00	2
+action:lock	3
+keypad:U+D800	3
+x:4E00	2
+sym:U+D800	3
+caps:off	1
+on	2
+picker:lock	2
+layout:U+110000	0
+aa	0
+:off	3
+layout:lock	1
+:U+4E00	2
+shortcut:+7	3
+a\nb	1
+:on	1
+commit:	3
+code:5	2
+:-0	0
+-:😀	2
+commit:5	2
+caps:10	3
+layout:😀	1
+code:+7	0
+caps:	3
+Sym:+7	2
+x:5	1
+emoji-search:5	1
+picker:+7	3
+x:x:y	1
+aoff	1
+shortcut:10	1
+caps:on	3
+x:y	3
+a	1
+Sym:U+110000	1
+sym:😀	2
+Sym:on	2
+action:4E00	1
+x:lock	1
+picker:a	2
+code:a	3
+Sym:😀	1
+caps:😀	0
+:x:y	1
+:+7	3
+keypad:U+110000	2
+code:U+D800	0
+code:U+D800	2
+Sym:on	1
+:+7	0
+shortcut: 	0
+commit:+7	1
+code:a	0
+emoji-search:10	2
+picker:5	1
+commit:U+D800	1
+code:+7	0
+x:😀	2
+shortcut:a\nb	0
+sym:4E00	2
+U+D800	0
+a	2
+alock	0
+code:4E00	1
+x:on	0
+-:4E00	3
+sym:5	1
+shortcut:+7	2
+emoji-search:on	2
+code:U+4E00	0
+:lock	1
+x: 	1
+sym:a	2
+shortcut:	2
+emoji-search:lock	3
+Sym:a	1
+commit:U+D800	0
+caps:on	0
+caps	2
+keypad:U+110000	3
+shortcut:U+110000	2
+layout:	1
+a 	2
+:a	0
+4E00	1
+keypad:4E00	3
+sym:+7	3
+-:a\nb	3
+picker:+7	0
+capsa\nb	3
+caps:U+4E00	0
+keypad:x:y	0
+shortcut: 	2
+Sym:😀	3
+capsU+110000	2
+Sym:x:y	1
++7	0
+action: 	0
+picker:a\nb	3
+shortcut:off	3
+caps:on	1
+commit:10	2
+picker:	1
+picker:a\nb	1
+caps: 	3
+picker:+7	3
+-:4E00	2
+caps:4E00	0
+caps:lock	1
+sym:😀	0
+keypad: 	3
+action:off	1
+code:x:y	2
+a	0
+commit:-0	3
+keypad:4E00	1
+layout:	2
+layout:U+D800	3
+:5	0
+emoji-search:	2
+keypad:U+110000	0
+layout: 	0
+caps:lock	1
+x:off	0
+capson	0
+emoji-search: 	0
+Sym:😀	3
+code:a	1
+shortcut:-0	2
+picker:U+D800	0
+action:U+D800	1
+x:5	2
+action:	2
+keypad:a\nb	0
+code:	3
+:lock	1
+:lock	3
+x:	1
+:10	2
+action:10	0
+keypad:5	0
+shortcut:U+D800	1
+commit:10	0
+code:a	1
+a	1
+code:a\nb	0
+layout:	1
+picker:	1
+code:on	3
+off	1
+keypad:a	3
+keypad:	3
+action: 	2
+Sym:x:y	0
+Sym:	3
+	3
+-:a	2
+code:a\nb	3
+:4E00	1
+caps:	0
+:lock	0
+x:a	2
+shortcut:U+D800	0
+:lock	0
+picker:+7	2
+:x:y	0
+code:U+4E00	3
+:a\nb	1
+picker:lock	0
+Sym:a	3
+x:4E00	2
+-:U+D800	1
+picker: 	0
+emoji-search:5	0
+:😀	0
+a4E00	2
+layout:	2
+action:4E00	0
+keypad:4E00	3
+action:10	3
+shortcut:U+D800	1
+Sym:4E00	0
+commit:5	1
+caps😀	0
+layout:U+4E00	3
+sym:-0	3
+keypad:on	1
+keypad:+7	1
+:lock	0
+caps-0	0
+x:on	2
+action:U+110000	3
+-:a\nb	3
+x:y	2
+keypad:+7	3
+Sym:lock	0
+shortcut:U+D800	0
+sym:off	0
+-:	0
+a	0
+-:10	0
+-: 	3
+off	1
+emoji-search:lock	3
+-:a\nb	2
+x:off	0
+shortcut: 	0
+shortcut:U+D800	3
+layout:-0	2
+emoji-search:lock	1
+sym:U+110000	1
+a	2
+action:	3
+shortcut:-0	1
+Sym:	1
+picker:U+110000	1
+sym:on	0
+Sym:on	1
+commit:U+4E00	1
+picker: 	2
+code:U+D800	3
+shortcut:-0	1
+shortcut:off	3
+picker:😀	3
+-:off	1
+capsa	0
+keypad:😀	3
+: 	2
+:a	3
+sym:U+110000	3
+-:4E00	2
+emoji-search:off	0
+keypad:U+110000	1
+code:😀	0
+-:a\nb	1
+commit:x:y	2
+on	1
+:	3
+a-0	2
+capsU+4E00	0
+:10	2
+Sym:4E00	1
+sym:	0
+commit:lock	3
+action:on	2
+Sym:	3
+shortcut:+7	0
+caps10	3
+emoji-search:5	2
+keypad:	1
+action:off	0
+keypad:-0	2
+layout:off	0
+caps+7	0
+x:U+D800	2
+code:10	0
+action:a	3
+emoji-search:10	3
+shortcut: 	3
+code:-0	2
+keypad:a\nb	3
+action:x:y	3
+-0	2
+x:5	0
+4E00	0
+caps	0
+Sym:U+D800	0
+x:x:y	1
+Sym:+7	3
+x: 	2
+emoji-search:😀	0
+x:on	1
+:off	0
+picker:on	3
+emoji-search:10	0
+shortcut:on	1
+commit:lock	0
+sym:4E00	1
+emoji-search:4E00	2
+ 	3
+action:U+D800	2
+emoji-search:a\nb	0
+off	2
+x:	1
+a😀	2
+capsa	3
+sym:x:y	2
+-:+7	1
+picker:😀	1
+commit:x:y	2
+emoji-search:x:y	0
+shortcut:	1
+Sym:+7	1
+action:a\nb	2
+capsx:y	0
+sym:U+D800	3
+layout:x:y	1
+shortcut:4E00	2
+ 	0
+sym:10	0
+x:off	3
+sym:U+4E00	3
+	2
+shortcut:a\nb	1
+commit:x:y	1
+picker:U+D800	2
+-:	2
+action:10	3
+aa	1
+layout:	3
+emoji-search:4E00	1
+x:U+D800	1
+shortcut:5	3
+aa	0
+layout:+7	2
+sym:a\nb	2
+layout:U+4E00	1
+layout:a\nb	3
+x:-0	1
+:U+110000	0
+caps10	3
+-:	3
+caps:lock	3
+:U+D800	2
+emoji-search:+7	0
+caps:U+110000	1
+caps:on	0
+-:	2
+-:5	1
+caps:x:y	2
+action:on	1
+a\nb	1
+shortcut:off	2
+U+D800	3
+keypad:lock	3
+sym:a\nb	2
+shortcut:x:y	1
+:a\nb	1
+shortcut:5	3
+keypad:-0	2
+x:x:y	1
+keypad:a	2
+layout:x:y	1
+x: 	3
+commit:off	3
+:5	2
+keypad:+7	1
+emoji-search:4E00	2
+caps:4E00	1
+commit:5	0
+commit:U+D800	1
+x:4E00	1
+picker: 	2
+caps5	3
+-0	1
+:off	1
+aon	2
+:U+110000	2
+emoji-search:a	2
+x:+7	3
+picker:4E00	0
+sym:😀	0
+x:on	2
+commit:lock	1
+a5	0
+capsU+4E00	0
+caps:x:y	1
+code:	1
+capsU+4E00	2
+commit:	0
+sym:U+4E00	1
+a-0	0
+sym:	2
+picker:+7	0
+commit:x:y	0
+layout:a\nb	3
+action:U+D800	0
+aoff	0
+x: 	1
+caps:on	1
+Sym:4E00	1
+U+110000	3
+x:5	0
+action:U+4E00	3
++7	0

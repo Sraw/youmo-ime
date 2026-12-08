@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- nothing leaves the browser, as on the theme maker (061-custom-layout §12.1, §13): only the page's own scripts run, by their hashes -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; font-src blob: data:; style-src 'unsafe-inline'; script-src {{script-hashes}}; connect-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; font-src blob: data:; style-src 'unsafe-inline'; script-src 'wasm-unsafe-eval' {{script-hashes}}; connect-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <title>幽默输入法 · 键盘布局</title>
 <style>
@@ -157,7 +157,7 @@
 <script type="application/json" id="youmo-engine-icons">
 {{youmo-engine-icons}}
 </script>
-<!-- the drawing engine (060-render-p3 W1): lib/keyboard-scene's library, ./gradlew :lib:keyboard-scene:youmoEngine -->
+<!-- the drawing engine (060-render-p3 W1): the Rust engine's wasm module and the page's side of it (src/engine/), ./gradlew :lib:keyboard-scene:youmoEngine -->
 <script id="youmo-engine">
 {{engine}}
 </script>

@@ -16,6 +16,7 @@ import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.rs.RustBoardTouch
 import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch.Out
 import splitties.dimensions.dp
 
@@ -53,7 +54,7 @@ class GlideInput(
     private val trail = Path()
     private val rect = Rect()
 
-    private val touch = GlideInputTouch(
+    private val touch = RustBoardTouch(
         down,
         strokeStart = keyboard.dp(STROKE_START_DP),
         // debug builds alone; its gap= is from the last lift on this keyboard, a switch starts it anew
@@ -120,7 +121,7 @@ class GlideInput(
 
     /** True where it is the glide's; [toKeys] told a cancel as a glide starts. */
     fun dispatch(event: MotionEvent, toKeys: (MotionEvent) -> Boolean): Boolean {
-        val out = touch.dispatch(Event(event))
+        val out = touch.dispatch(Event(event), event.pointerCount)
         when (out) {
             Out.TAKEN -> return true
             Out.KEYS -> return toKeys(event)
@@ -151,6 +152,7 @@ class GlideInput(
     fun draw(canvas: Canvas) {
         ink?.draw(canvas)
         if (!touch.trailDrawn) return
+        touch.readPoints()
         val p = touch.points
         trail.rewind()
         trail.moveTo(p[0], p[1])

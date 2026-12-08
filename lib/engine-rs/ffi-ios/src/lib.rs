@@ -9,6 +9,8 @@ use std::time::Duration;
 use youmo_typist::opener::Opener as Policy;
 use youmo_typist::typist::{Key, LearnedWord, OpenError, Reply, StoreLock, Typist};
 
+#[path = "../../backup/door/uniffi.rs"]
+mod backup;
 mod scene;
 
 uniffi::setup_scaffolding!();

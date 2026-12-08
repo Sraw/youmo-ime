@@ -1,0 +1,1800 @@
+1 0 0 1 0 1 1 0 0 0 2 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 2 engine-pinyin
+1 0 0 1 0 1 1 1 0 0 2 engine-pinyin
+1 0 0 1 1 1 1 0 0 0 0 engine-pinyin
+1 1 0 1 0 1 1 1 0 0 2 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin
+1 0 0 1 1 1 1 0 0 0 4 engine-pinyin
+1 0 1 1 0 1 1 1 1 0 4 engine-pinyin
+0 0 0 1 0 1 1 0 0 0 0 engine-pinyin
+1 0 1 1 0 1 1 0 0 0 0 engine-pinyin
+1 0 1 0 0 1 1 1 1 0 1 engine-pinyin
+1 0 0 1 1 1 1 0 0 0 4 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin
+0 0 0 1 0 1 1 1 1 1 3 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 3 engine-pinyin
+1 0 0 1 0 0 1 0 0 1 2 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 2 engine-pinyin
+0 0 0 0 0 1 1 0 1 0 2 engine-pinyin
+1 0 1 1 0 1 1 0 0 1 1 engine-pinyin
+1 0 0 1 0 1 1 0 1 0 0 engine-pinyin
+1 1 0 1 0 1 1 1 1 0 4 engine-pinyin
+1 0 1 0 0 1 1 0 0 1 4 engine-pinyin
+1 0 0 1 0 1 0 0 1 0 3 engine-pinyin
+1 0 0 1 0 0 1 1 1 0 2 engine-pinyin
+1 0 0 0 0 1 1 0 0 0 0 engine-pinyin
+1 1 0 1 0 1 0 0 1 0 3 engine-pinyin
+1 0 0 0 0 1 1 1 1 0 0 engine-pinyin
+1 0 0 0 0 1 1 0 0 0 1 engine-pinyin
+1 0 0 1 0 1 1 0 1 1 2 engine-pinyin
+1 0 0 1 0 1 0 0 0 0 1 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 4 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin
+1 1 0 1 0 1 1 0 0 0 2 engine-pinyin
+1 0 0 1 0 1 0 1 0 0 1 engine-pinyin
+1 1 0 1 0 1 1 0 0 0 4 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 4 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 2 engine-pinyin
+1 1 0 1 0 1 1 1 1 0 2 engine-pinyin
+1 0 1 1 1 1 1 0 0 0 2 engine-pinyin
+0 0 0 1 0 1 0 1 1 0 0 engine-pinyin
+1 0 0 1 0 1 1 1 0 0 0 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 0 engine-pinyin
+1 0 1 1 0 1 1 0 0 0 3 engine-pinyin
+1 1 0 0 0 1 0 0 0 0 1 engine-pinyin
+0 0 0 1 0 1 1 0 1 0 1 engine-pinyin
+1 1 0 1 0 1 1 1 0 0 0 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 0 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 2 engine-pinyin
+1 0 0 1 0 0 1 1 1 0 1 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 3 engine-pinyin
+0 0 0 1 0 1 1 0 0 0 2 engine-pinyin
+1 0 0 1 0 1 1 0 0 1 4 engine-pinyin
+0 1 0 0 0 1 1 0 0 0 3 engine-pinyin
+1 0 1 1 0 1 1 0 0 0 4 engine-pinyin
+1 0 0 0 0 1 1 0 1 0 3 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 1 engine-pinyin
+1 0 0 1 1 1 1 0 0 0 3 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 2 engine-pinyin
+1 0 0 1 0 1 1 1 0 0 3 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 2 engine-pinyin
+1 0 0 0 0 1 1 0 0 0 2 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin
+1 0 0 1 0 0 1 1 1 0 4 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 4 engine-pinyin
+1 0 0 0 0 1 1 1 1 1 4 engine-pinyin
+1 0 0 1 0 1 0 0 1 0 4 engine-pinyin
+1 0 0 1 0 0 1 1 1 0 3 engine-pinyin
+1 0 1 1 0 1 1 1 1 0 3 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 3 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 2 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 4 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 2 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 2 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 0 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin
+1 1 0 0 0 1 0 1 1 1 2 engine-pinyin
+1 0 0 1 0 0 1 0 0 0 1 engine-pinyin
+1 0 1 1 0 1 0 0 0 0 0 engine-pinyin
+0 1 0 1 0 1 0 0 0 0 0 engine-pinyin
+0 0 0 1 0 1 1 0 0 0 3 engine-pinyin
+1 0 0 1 1 0 1 1 1 0 4 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 0 engine-pinyin
+1 0 0 1 0 1 0 0 0 0 2 engine-pinyin
+1 0 0 1 0 1 1 1 0 0 4 engine-pinyin
+1 0 0 1 0 1 1 0 1 0 0 engine-pinyin
+1 0 0 0 0 1 1 0 0 0 2 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 2 engine-pinyin
+1 1 0 1 0 1 1 0 1 0 4 engine-pinyin
+1 0 0 1 1 0 1 0 1 0 2 engine-pinyin
+1 1 0 1 0 1 1 1 1 0 1 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 0 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 2 engine-pinyin
+1 0 0 1 0 1 1 1 0 0 0 engine-pinyin
+1 1 0 1 0 1 0 1 1 0 0 engine-pinyin
+1 0 0 1 1 1 0 1 1 0 0 engine-pinyin
+1 0 0 1 1 1 1 0 0 0 1 engine-pinyin
+1 0 0 1 0 1 1 1 0 0 4 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin
+0 0 0 1 0 1 1 0 0 1 3 engine-pinyin
+1 0 0 1 0 1 1 1 0 1 0 engine-pinyin
+0 0 0 1 0 1 1 0 0 0 0 engine-pinyin
+1 0 0 1 0 1 1 1 1 1 3 engine-pinyin
+0 0 0 0 0 1 1 0 0 0 2 engine-pinyin
+1 0 0 1 0 0 1 1 1 0 3 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 2 engine-pinyin
+1 0 0 1 1 1 1 0 0 0 0 engine-pinyin
+1 0 0 1 0 1 1 0 1 0 0 engine-pinyin
+1 0 0 1 1 1 1 0 0 0 1 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 2 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 0 engine-pinyin
+0 1 0 1 0 1 1 1 1 0 3 engine-pinyin
+1 0 0 1 0 1 0 0 1 0 0 engine-pinyin
+0 0 1 1 0 0 1 1 1 0 0 engine-pinyin
+0 1 0 1 0 1 1 0 0 0 1 engine-pinyin
+1 0 0 1 0 1 1 1 0 0 3 engine-pinyin
+1 0 0 1 1 1 1 1 1 0 2 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 2 engine-pinyin
+1 1 0 1 0 1 1 0 0 0 2 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin
+1 0 0 1 1 0 1 0 0 1 1 engine-pinyin
+0 0 0 0 0 1 1 1 1 0 3 engine-pinyin
+1 0 0 1 0 1 1 0 1 0 0 engine-pinyin
+1 0 0 1 1 1 1 0 0 0 4 engine-pinyin
+1 0 0 1 0 1 0 1 1 0 3 engine-pinyin
+1 0 0 1 1 0 1 0 1 0 4 engine-pinyin
+1 1 0 1 0 0 1 0 0 0 4 engine-pinyin
+1 0 1 0 0 1 1 0 1 1 2 engine-pinyin
+1 0 0 1 0 1 1 0 1 0 0 engine-pinyin
+1 0 0 0 0 1 1 1 1 0 1 engine-pinyin
+1 0 1 1 0 1 1 0 1 0 3 engine-pinyin
+1 0 0 1 0 1 0 0 1 0 2 engine-pinyin
+0 0 0 0 0 1 1 0 1 0 4 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin
+1 0 0 1 0 0 0 0 0 0 0 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 3 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 3 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 1 engine-pinyin
+0 1 0 1 0 1 1 1 0 0 1 engine-pinyin
+1 0 0 1 0 0 0 0 0 0 3 engine-pinyin
+0 0 0 0 0 1 1 1 0 0 3 engine-pinyin
+1 0 0 1 0 1 1 1 1 1 3 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 0 engine-pinyin
+1 0 0 1 0 1 1 0 1 0 2 engine-pinyin
+1 0 1 1 1 0 1 0 0 0 1 engine-pinyin
+0 0 0 1 0 1 1 0 0 0 4 engine-pinyin
+1 1 0 1 1 1 1 0 0 0 4 engine-pinyin
+1 0 0 0 0 1 1 1 1 0 1 engine-pinyin
+1 0 0 1 0 1 1 1 0 0 1 engine-pinyin
+1 0 0 1 0 0 1 0 0 0 4 engine-pinyin
+1 0 0 0 0 1 1 0 0 0 4 engine-pinyin
+1 0 0 1 0 1 0 1 1 0 4 engine-pinyin
+1 1 0 1 1 1 1 1 1 0 2 engine-pinyin
+1 0 0 1 0 1 0 0 0 0 1 engine-pinyin
+1 0 1 1 0 1 0 1 1 0 3 engine-pinyin
+1 0 0 1 0 1 1 1 0 0 2 engine-pinyin
+1 1 0 0 0 0 1 1 1 0 3 engine-pinyin
+1 0 0 1 0 1 0 1 1 0 1 engine-pinyin
+1 0 1 1 0 0 0 1 0 0 0 engine-pinyin
+1 0 0 1 0 1 0 0 0 0 0 engine-pinyin
+1 0 0 1 0 1 1 1 0 0 3 engine-pinyin
+1 0 1 1 1 1 1 1 1 0 4 engine-pinyin
+1 0 1 0 0 1 1 0 0 0 0 engine-pinyin
+1 1 0 1 0 1 1 1 1 0 1 engine-pinyin
+1 0 0 1 0 1 1 1 1 1 3 engine-pinyin
+1 0 0 1 1 1 0 1 1 1 3 engine-pinyin
+1 1 0 1 0 1 1 1 1 0 1 engine-pinyin
+1 0 1 1 0 0 0 0 0 0 0 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 1 engine-pinyin
+0 0 0 1 0 1 1 1 1 0 2 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 3 engine-pinyin
+1 0 0 1 0 1 1 1 1 1 4 engine-pinyin
+1 0 0 1 0 1 1 0 1 0 4 engine-pinyin
+1 0 0 1 1 1 1 1 1 0 3 engine-pinyin
+1 0 0 1 0 1 1 1 0 0 1 engine-pinyin
+0 0 0 1 0 1 1 1 1 0 4 engine-pinyin
+0 0 0 1 0 1 1 0 0 0 1 engine-pinyin
+0 0 0 1 0 0 1 0 0 0 3 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 2 engine-pinyin
+1 1 0 1 0 1 1 1 1 0 0 engine-pinyin
+1 0 0 1 0 1 1 1 0 0 0 engine-pinyin
+1 1 0 1 0 1 1 0 1 0 4 engine-pinyin
+0 0 0 1 0 1 1 1 1 0 2 engine-pinyin
+1 0 0 1 0 1 1 1 0 0 2 engine-pinyin
+1 0 0 1 0 1 1 1 1 0 2 engine-pinyin
+1 0 0 1 0 1 1 1 0 0 4 engine-pinyin
+1 0 0 1 0 0 1 0 0 0 4 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 3 engine-pinyin
+1 1 0 1 0 1 1 0 0 0 2 engine-pinyin
+1 0 0 1 0 1 0 1 1 0 3 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 3 engine-pinyin
+1 0 0 0 0 1 1 1 1 0 2 engine-pinyin
+1 0 0 1 0 0 1 0 0 0 0 engine-pinyin
+1 0 0 1 0 1 0 1 1 1 3 engine-pinyin
+1 0 0 1 0 1 0 0 0 0 3 engine-pinyin
+1 0 0 1 1 1 1 0 0 0 0 engine-pinyin
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin
+1 0 1 1 1 1 1 0 0 1 0 engine-pinyin
+1 0 0 0 0 1 1 1 1 0 1 engine-pinyin
+1 0 0 1 0 0 1 1 1 0 3 engine-pinyin
+1 0 0 1 0 1 0 0 0 0 3 engine-shuangpin
+1 0 0 1 1 1 1 0 0 0 1 engine-shuangpin
+0 0 0 1 0 1 1 0 0 0 3 engine-shuangpin
+1 0 0 1 0 0 1 1 1 0 1 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 0 engine-shuangpin
+1 1 0 1 0 0 0 1 1 0 1 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 4 engine-shuangpin
+1 0 1 0 1 1 1 0 0 0 4 engine-shuangpin
+0 0 0 1 0 1 1 1 1 1 3 engine-shuangpin
+1 1 0 1 0 0 0 1 0 0 2 engine-shuangpin
+1 0 0 1 0 1 1 0 1 0 2 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 3 engine-shuangpin
+0 0 0 1 0 0 1 1 1 0 2 engine-shuangpin
+1 0 0 1 0 1 1 0 1 1 4 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 0 engine-shuangpin
+1 0 0 1 0 0 1 1 0 0 2 engine-shuangpin
+0 0 1 1 0 1 1 1 1 0 1 engine-shuangpin
+1 0 0 0 0 0 1 0 0 0 0 engine-shuangpin
+1 0 1 1 0 1 0 0 0 0 4 engine-shuangpin
+1 0 0 0 0 1 1 1 1 0 4 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 3 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 1 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 4 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 4 engine-shuangpin
+1 0 1 1 0 1 1 1 1 0 2 engine-shuangpin
+1 0 0 1 0 0 1 0 0 0 3 engine-shuangpin
+0 1 0 1 0 1 1 0 0 0 1 engine-shuangpin
+1 1 0 1 0 1 1 0 0 0 0 engine-shuangpin
+1 1 0 1 0 1 1 0 0 0 1 engine-shuangpin
+1 0 0 1 0 1 1 1 0 1 4 engine-shuangpin
+1 0 0 0 0 0 0 1 1 0 0 engine-shuangpin
+1 1 0 1 0 1 0 1 1 0 3 engine-shuangpin
+1 1 0 1 0 1 1 1 0 0 4 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 2 engine-shuangpin
+1 1 0 1 0 0 1 0 0 1 4 engine-shuangpin
+1 0 1 1 1 1 1 0 1 0 3 engine-shuangpin
+0 0 0 1 1 1 1 1 1 0 4 engine-shuangpin
+1 0 0 1 0 1 0 0 0 0 0 engine-shuangpin
+1 1 0 1 0 1 1 1 1 0 2 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 3 engine-shuangpin
+1 0 0 1 0 0 1 0 0 0 0 engine-shuangpin
+1 0 0 1 0 1 1 0 1 0 2 engine-shuangpin
+1 1 0 0 0 1 1 1 1 0 2 engine-shuangpin
+0 0 0 1 0 0 1 0 0 0 2 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 4 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 1 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 2 engine-shuangpin
+1 0 0 0 0 1 1 0 0 0 4 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 1 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 3 engine-shuangpin
+1 0 0 1 0 1 0 1 1 0 2 engine-shuangpin
+1 0 0 1 0 1 1 1 1 1 1 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 4 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 3 engine-shuangpin
+1 0 1 1 0 1 1 1 1 0 2 engine-shuangpin
+1 0 0 1 0 1 0 1 0 0 2 engine-shuangpin
+1 0 0 1 0 1 1 1 1 1 2 engine-shuangpin
+0 0 1 1 0 1 1 1 1 0 0 engine-shuangpin
+0 0 0 1 1 1 1 0 0 0 4 engine-shuangpin
+1 0 0 1 0 1 1 0 1 0 1 engine-shuangpin
+1 1 0 1 0 1 1 1 1 0 1 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 1 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 3 engine-shuangpin
+1 0 0 1 0 1 0 0 0 0 1 engine-shuangpin
+0 1 0 1 0 1 0 1 0 1 1 engine-shuangpin
+1 0 1 1 0 1 1 1 0 0 3 engine-shuangpin
+1 0 0 1 0 1 1 1 0 0 2 engine-shuangpin
+1 0 0 0 0 1 1 1 1 1 4 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 4 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 0 engine-shuangpin
+1 0 0 1 0 1 1 0 1 0 4 engine-shuangpin
+1 0 0 1 0 1 0 1 0 0 0 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 3 engine-shuangpin
+0 0 0 1 0 1 1 1 1 0 4 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 3 engine-shuangpin
+1 1 0 1 0 1 1 1 1 0 1 engine-shuangpin
+1 1 0 1 1 1 1 1 1 0 1 engine-shuangpin
+1 0 0 1 0 1 1 1 1 1 1 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 0 engine-shuangpin
+1 0 0 1 1 0 0 1 1 0 2 engine-shuangpin
+1 0 0 1 0 1 1 0 1 0 2 engine-shuangpin
+1 0 0 1 0 1 1 1 1 1 4 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 0 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 2 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 3 engine-shuangpin
+1 1 0 1 0 1 1 0 0 0 0 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 0 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 2 engine-shuangpin
+1 0 0 1 0 1 1 0 1 0 1 engine-shuangpin
+1 0 0 1 1 1 1 1 1 0 2 engine-shuangpin
+1 1 0 1 0 1 1 0 1 0 3 engine-shuangpin
+1 1 0 1 0 1 1 0 0 0 4 engine-shuangpin
+0 0 0 1 1 1 1 1 1 0 4 engine-shuangpin
+1 0 0 1 1 0 1 1 0 0 3 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 4 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 3 engine-shuangpin
+1 0 0 1 0 0 1 0 0 1 4 engine-shuangpin
+1 0 0 1 0 1 1 0 1 0 4 engine-shuangpin
+0 0 0 1 0 1 1 1 1 0 2 engine-shuangpin
+1 0 0 1 0 1 1 0 1 1 1 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 3 engine-shuangpin
+1 0 0 1 0 0 1 0 0 0 4 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 0 engine-shuangpin
+1 0 0 1 0 1 1 0 1 0 4 engine-shuangpin
+1 0 0 1 1 1 1 0 0 0 0 engine-shuangpin
+1 0 0 1 0 1 1 1 0 0 0 engine-shuangpin
+1 0 0 1 1 0 1 0 0 0 4 engine-shuangpin
+1 0 0 1 0 1 1 1 0 0 0 engine-shuangpin
+1 0 0 1 0 0 1 1 1 0 4 engine-shuangpin
+1 0 0 1 0 1 1 0 1 0 0 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 0 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 3 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 0 engine-shuangpin
+1 0 1 0 0 1 1 1 1 0 0 engine-shuangpin
+1 0 0 1 0 1 0 0 0 0 0 engine-shuangpin
+1 0 1 1 0 1 1 0 1 0 3 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 3 engine-shuangpin
+0 0 0 1 0 1 1 1 1 0 4 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 2 engine-shuangpin
+0 1 0 1 0 1 0 1 1 0 4 engine-shuangpin
+1 0 0 1 0 1 1 0 0 1 2 engine-shuangpin
+1 0 0 1 0 1 0 0 0 0 1 engine-shuangpin
+1 0 0 1 0 1 0 1 1 0 1 engine-shuangpin
+1 0 0 1 0 1 1 0 1 0 3 engine-shuangpin
+1 0 0 1 0 0 1 1 1 1 3 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 2 engine-shuangpin
+1 0 0 1 0 1 0 0 0 0 2 engine-shuangpin
+1 0 1 1 0 1 1 1 1 0 3 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 1 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 3 engine-shuangpin
+1 0 0 1 0 0 1 0 0 0 2 engine-shuangpin
+1 1 0 1 0 1 1 1 1 1 3 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 1 engine-shuangpin
+1 0 0 0 0 1 1 1 1 0 1 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 3 engine-shuangpin
+1 1 1 1 0 1 1 1 1 0 4 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 3 engine-shuangpin
+1 0 0 1 0 1 1 1 0 0 4 engine-shuangpin
+1 0 0 0 1 1 1 0 0 0 2 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 0 engine-shuangpin
+1 0 0 0 0 1 0 1 1 0 1 engine-shuangpin
+1 0 0 1 0 0 1 1 1 0 4 engine-shuangpin
+0 0 0 1 0 1 1 1 1 0 0 engine-shuangpin
+1 0 0 1 0 1 0 0 1 0 4 engine-shuangpin
+1 0 1 0 0 1 1 1 0 1 2 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 0 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 2 engine-shuangpin
+1 0 0 1 0 1 1 0 1 0 3 engine-shuangpin
+1 0 0 0 0 1 1 1 1 0 1 engine-shuangpin
+1 0 0 1 1 1 1 1 0 0 3 engine-shuangpin
+1 0 0 1 0 0 0 1 1 0 3 engine-shuangpin
+0 0 0 1 0 1 1 0 0 0 2 engine-shuangpin
+1 0 0 1 0 0 1 1 0 0 4 engine-shuangpin
+0 0 0 1 1 1 0 0 0 0 1 engine-shuangpin
+1 1 0 1 0 1 0 1 1 0 0 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 0 engine-shuangpin
+0 0 0 1 0 1 1 1 1 1 2 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 2 engine-shuangpin
+1 0 0 1 0 1 1 1 0 0 1 engine-shuangpin
+1 1 0 1 0 1 0 0 0 0 0 engine-shuangpin
+1 0 0 0 0 1 1 1 1 0 2 engine-shuangpin
+1 0 0 0 0 1 1 0 0 0 0 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 1 engine-shuangpin
+1 0 0 0 0 1 1 0 1 0 4 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 1 engine-shuangpin
+0 0 0 1 0 1 1 0 0 0 3 engine-shuangpin
+1 0 0 1 0 0 1 1 1 0 1 engine-shuangpin
+1 0 0 1 0 1 1 1 0 0 4 engine-shuangpin
+1 0 0 1 0 1 0 1 0 0 0 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 2 engine-shuangpin
+1 0 0 1 0 1 1 0 1 0 4 engine-shuangpin
+0 1 0 1 0 1 1 0 0 0 4 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 0 engine-shuangpin
+1 1 0 1 0 1 1 0 0 0 2 engine-shuangpin
+1 0 0 1 0 1 1 1 1 1 3 engine-shuangpin
+1 0 0 1 1 1 0 1 1 0 3 engine-shuangpin
+1 0 0 0 0 1 1 0 1 0 4 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 1 engine-shuangpin
+1 0 0 1 0 1 1 1 0 0 2 engine-shuangpin
+1 0 0 0 0 1 1 1 1 0 0 engine-shuangpin
+1 0 0 1 0 1 1 1 0 0 4 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 0 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 1 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 1 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 2 engine-shuangpin
+1 1 0 1 0 1 0 0 0 0 4 engine-shuangpin
+1 0 0 0 0 1 1 0 1 0 1 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 3 engine-shuangpin
+1 0 0 1 1 1 1 0 0 0 0 engine-shuangpin
+1 0 0 0 0 1 0 1 1 1 2 engine-shuangpin
+0 0 0 1 0 1 1 0 0 1 4 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 1 engine-shuangpin
+1 1 0 1 0 1 1 0 0 0 3 engine-shuangpin
+1 0 1 1 0 1 1 1 1 0 3 engine-shuangpin
+1 0 0 1 0 0 1 0 1 0 1 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 0 engine-shuangpin
+1 0 0 1 1 1 1 1 1 0 2 engine-shuangpin
+1 0 1 1 0 1 1 1 1 0 4 engine-shuangpin
+1 0 0 1 0 1 1 1 1 0 1 engine-shuangpin
+1 0 1 0 0 1 1 0 0 0 2 engine-shuangpin
+1 0 0 1 0 1 1 0 0 0 4 keyboard-us
+1 0 1 1 0 1 1 0 0 0 1 keyboard-us
+1 0 0 1 0 1 1 0 1 0 2 keyboard-us
+1 0 0 1 0 1 0 0 0 0 4 keyboard-us
+1 1 0 0 0 1 1 0 0 0 2 keyboard-us
+1 0 1 1 0 1 1 1 0 0 2 keyboard-us
+0 0 0 1 1 0 1 0 0 0 2 keyboard-us
+1 0 0 1 0 1 1 1 1 0 0 keyboard-us
+1 0 0 1 0 1 1 1 0 0 3 keyboard-us
+1 0 0 1 0 1 1 1 1 0 4 keyboard-us
+1 0 0 0 0 1 1 1 0 0 4 keyboard-us
+1 0 0 1 0 0 0 1 0 0 4 keyboard-us
+1 0 0 1 0 1 1 0 0 0 3 keyboard-us
+0 1 0 1 0 1 1 0 0 1 3 keyboard-us
+0 0 0 0 0 1 1 1 1 0 1 keyboard-us
+1 0 0 0 1 1 1 1 0 0 2 keyboard-us
+1 0 0 0 0 1 1 0 0 0 0 keyboard-us
+1 0 0 1 1 1 1 1 1 0 0 keyboard-us
+1 0 0 1 0 1 1 0 0 0 0 keyboard-us
+1 0 0 1 0 1 0 0 0 0 2 keyboard-us
+1 0 0 1 0 1 1 0 1 0 4 keyboard-us
+1 0 0 1 0 1 1 0 0 0 4 keyboard-us
+1 0 1 1 0 1 1 0 0 0 2 keyboard-us
+1 0 0 1 0 1 1 0 1 0 4 keyboard-us
+1 0 0 1 0 0 1 0 0 0 3 keyboard-us
+1 0 0 1 0 1 1 0 0 0 2 keyboard-us
+1 0 0 1 1 1 1 1 1 0 0 keyboard-us
+1 0 0 1 0 1 1 0 0 0 3 keyboard-us
+1 0 0 0 0 0 1 0 0 0 1 keyboard-us
+1 0 0 1 0 1 1 1 1 1 0 keyboard-us
+1 0 0 1 0 1 1 0 0 0 0 keyboard-us
+1 0 0 0 0 1 1 1 0 0 2 keyboard-us
+1 0 1 1 0 1 1 1 0 0 4 keyboard-us
+1 1 0 1 0 1 1 0 1 0 0 keyboard-us
+1 0 0 1 1 0 1 0 0 0 1 keyboard-us
+1 0 0 1 1 1 1 0 0 0 0 keyboard-us
+1 1 0 1 0 1 1 1 1 0 0 keyboard-us
+0 0 0 1 0 0 1 1 1 0 4 keyboard-us
+1 0 0 1 0 1 1 0 0 0 3 keyboard-us
+1 0 0 1 0 1 1 1 0 0 2 keyboard-us
+1 0 0 0 0 1 1 1 1 0 1 keyboard-us
+1 0 0 1 0 0 1 1 1 0 3 keyboard-us
+0 0 0 1 0 1 1 1 1 0 4 keyboard-us
+0 0 0 1 0 0 1 1 0 1 3 keyboard-us
+1 0 0 1 0 1 1 1 0 0 2 keyboard-us
+1 0 1 1 0 0 1 0 1 0 3 keyboard-us
+1 0 0 1 0 0 0 1 1 0 2 keyboard-us
+1 0 1 1 0 1 1 1 1 0 4 keyboard-us
+1 0 0 1 0 1 1 1 1 0 3 keyboard-us
+0 0 0 1 0 1 0 0 1 0 2 keyboard-us
+1 0 0 1 0 0 1 0 0 0 3 keyboard-us
+1 0 0 0 0 1 1 1 1 0 2 keyboard-us
+1 0 0 0 0 1 1 0 0 1 0 keyboard-us
+1 0 0 1 0 0 1 0 1 0 4 keyboard-us
+1 0 0 0 0 1 0 1 1 0 2 keyboard-us
+0 0 1 1 1 1 0 1 1 0 4 keyboard-us
+1 0 0 1 0 0 1 1 1 0 0 keyboard-us
+1 0 0 0 1 1 1 1 0 0 4 keyboard-us
+1 0 0 1 0 1 1 1 1 0 4 keyboard-us
+1 0 0 1 0 1 1 0 0 0 0 keyboard-us
+1 0 0 1 0 1 1 1 1 0 3 keyboard-us
+1 0 0 1 0 1 1 1 1 0 1 keyboard-us
+1 0 0 1 0 1 1 1 1 1 1 keyboard-us
+1 0 0 1 1 1 0 1 1 0 2 keyboard-us
+1 0 0 1 1 1 1 0 0 0 3 keyboard-us
+1 0 0 1 0 0 1 1 1 0 4 keyboard-us
+1 0 0 1 1 1 1 1 1 0 2 keyboard-us
+1 0 0 1 0 1 0 1 1 0 2 keyboard-us
+1 0 0 1 0 1 0 1 1 0 3 keyboard-us
+1 0 0 1 0 1 1 0 1 0 3 keyboard-us
+1 0 0 1 0 1 1 0 0 0 4 keyboard-us
+1 0 0 1 0 1 0 0 0 0 3 keyboard-us
+1 1 0 1 0 1 1 1 0 0 0 keyboard-us
+1 0 0 1 0 1 1 1 1 0 4 keyboard-us
+1 0 0 1 0 0 1 1 1 0 2 keyboard-us
+0 0 0 1 0 1 1 1 1 0 0 keyboard-us
+1 1 0 1 0 1 1 0 0 0 0 keyboard-us
+0 0 0 1 1 1 1 0 0 0 2 keyboard-us
+1 0 1 1 0 1 1 0 1 0 1 keyboard-us
+0 0 0 1 0 1 1 1 1 0 0 keyboard-us
+1 0 0 1 1 1 1 0 1 0 2 keyboard-us
+1 0 1 1 0 1 1 1 0 0 0 keyboard-us
+1 0 0 1 0 1 1 1 1 0 3 keyboard-us
+1 0 0 1 0 1 1 1 0 0 2 keyboard-us
+1 1 0 1 0 1 1 0 0 1 1 keyboard-us
+0 0 0 1 0 1 1 0 1 0 4 keyboard-us
+1 0 0 1 0 1 1 0 1 0 1 keyboard-us
+1 1 0 1 0 1 1 0 0 0 1 keyboard-us
+1 0 0 1 0 1 1 0 1 0 0 keyboard-us
+1 0 0 1 0 1 1 0 1 0 4 keyboard-us
+1 0 0 1 0 1 1 0 0 0 4 keyboard-us
+0 0 0 1 0 1 1 0 0 1 1 keyboard-us
+1 1 0 1 0 1 1 0 0 0 2 keyboard-us
+1 0 0 1 0 1 0 0 0 0 4 keyboard-us
+1 0 1 0 0 0 0 0 0 0 0 keyboard-us
+1 0 0 1 0 1 1 1 1 0 3 keyboard-us
+1 0 0 1 0 1 1 1 1 0 3 keyboard-us
+1 0 1 1 0 1 1 1 1 0 3 keyboard-us
+0 0 0 1 0 0 1 0 0 0 1 keyboard-us
+1 0 0 1 1 1 1 0 0 1 4 keyboard-us
+1 0 0 1 0 1 1 1 1 0 4 keyboard-us
+1 0 0 1 1 1 1 1 1 1 1 keyboard-us
+1 0 0 1 0 1 1 0 0 0 0 keyboard-us
+1 0 0 0 0 1 1 0 0 0 0 keyboard-us
+0 0 0 1 0 1 1 0 0 0 0 keyboard-us
+1 0 0 1 0 1 1 0 0 0 2 keyboard-us
+1 1 0 1 0 1 1 0 0 0 4 keyboard-us
+1 0 0 0 0 1 0 1 0 0 3 keyboard-us
+0 0 0 1 0 1 1 1 1 0 1 keyboard-us
+1 0 0 1 0 1 1 0 0 0 4 keyboard-us
+0 0 0 1 0 1 1 0 0 1 0 keyboard-us
+1 0 0 1 0 0 1 1 1 0 2 keyboard-us
+0 0 0 1 0 1 1 0 1 0 0 keyboard-us
+0 0 1 1 0 1 1 0 0 0 0 keyboard-us
+1 0 0 1 0 1 1 0 0 0 1 keyboard-us
+1 0 0 0 0 1 1 0 0 0 3 keyboard-us
+1 0 0 0 0 1 1 1 1 1 1 keyboard-us
+1 0 1 1 0 1 1 0 0 0 3 keyboard-us
+1 0 0 1 0 1 1 1 1 0 1 keyboard-us
+1 0 0 1 0 1 1 1 1 0 4 keyboard-us
+0 0 0 0 0 1 0 1 0 1 4 keyboard-us
+0 0 0 1 0 1 1 0 0 0 0 keyboard-us
+1 0 0 1 0 1 1 0 0 0 1 keyboard-us
+1 0 0 1 0 1 0 0 0 0 4 keyboard-us
+1 0 0 1 0 1 1 1 1 0 0 keyboard-us
+1 0 0 1 0 1 1 1 0 0 3 keyboard-us
+1 0 0 1 0 0 1 0 1 0 3 keyboard-us
+1 0 0 1 0 1 1 1 1 0 0 keyboard-us
+1 0 0 1 0 1 1 1 1 1 2 keyboard-us
+1 0 0 1 0 1 1 1 1 0 3 keyboard-us
+1 0 0 0 0 1 1 1 1 0 4 keyboard-us
+1 0 0 1 0 1 1 0 0 0 3 keyboard-us
+1 0 0 1 0 1 1 0 0 0 0 keyboard-us
+1 1 0 0 0 1 1 0 0 1 0 keyboard-us
+1 0 0 1 0 1 1 1 1 0 1 keyboard-us
+1 0 0 1 1 1 1 1 1 1 0 keyboard-us
+1 0 0 1 1 1 1 1 1 1 3 keyboard-us
+0 0 1 1 0 1 1 0 0 0 2 keyboard-us
+1 0 0 1 0 1 0 1 0 0 1 keyboard-us
+1 0 0 1 0 1 1 0 0 0 3 keyboard-us
+1 0 0 1 1 1 1 0 0 0 0 keyboard-us
+1 0 0 1 0 0 1 0 0 0 2 keyboard-us
+1 0 1 1 0 1 1 1 1 0 2 keyboard-us
+1 0 0 1 0 1 1 0 0 0 1 keyboard-us
+1 0 0 1 0 1 1 1 1 0 0 keyboard-us
+0 0 0 1 0 0 1 1 1 0 1 keyboard-us
+1 0 0 1 0 0 1 0 0 0 1 keyboard-us
+1 0 0 1 0 1 1 1 1 0 2 keyboard-us
+1 0 0 1 0 1 1 1 1 1 0 keyboard-us
+1 0 0 1 0 1 1 1 1 0 3 keyboard-us
+1 0 0 1 1 1 1 0 0 0 2 keyboard-us
+1 0 1 1 0 1 1 0 0 0 0 keyboard-us
+1 0 1 1 1 1 1 1 1 0 2 keyboard-us
+1 0 0 1 0 0 1 0 0 0 4 keyboard-us
+1 0 0 1 0 1 1 1 1 0 1 keyboard-us
+1 0 0 1 0 1 1 0 0 1 1 keyboard-us
+0 0 0 1 0 1 1 0 0 0 0 keyboard-us
+1 0 0 1 0 1 1 0 0 0 3 keyboard-us
+1 0 0 1 0 1 1 1 1 0 1 keyboard-us
+1 0 0 1 0 1 1 0 0 0 0 keyboard-us
+1 0 0 1 0 1 1 1 1 0 0 keyboard-us
+1 1 0 1 1 1 1 0 0 0 2 keyboard-us
+1 0 0 1 0 0 1 1 1 0 3 keyboard-us
+0 1 0 1 0 1 0 1 1 1 3 keyboard-us
+0 0 0 1 0 1 1 1 1 0 4 keyboard-us
+1 0 0 1 1 0 1 0 0 0 3 keyboard-us
+1 0 0 1 0 1 1 1 1 0 2 keyboard-us
+1 0 1 1 0 1 1 0 0 0 0 keyboard-us
+1 0 0 1 0 1 0 1 1 0 4 keyboard-us
+1 0 0 0 0 1 0 0 0 1 3 keyboard-us
+1 0 0 1 0 0 0 1 1 0 1 keyboard-us
+1 0 0 0 0 1 1 0 1 0 2 keyboard-us
+1 1 0 1 1 0 1 1 1 0 1 keyboard-us
+1 0 1 1 0 0 1 1 1 0 3 keyboard-us
+1 0 0 1 0 0 1 1 0 0 1 keyboard-us
+1 0 0 0 0 1 1 0 0 0 1 keyboard-us
+1 0 0 1 0 1 1 0 1 0 1 keyboard-us
+1 0 0 1 0 1 1 0 0 0 0 keyboard-us
+1 0 0 1 0 1 0 0 0 0 2 keyboard-us
+1 0 0 1 0 1 1 0 0 0 0 keyboard-us
+0 0 0 1 0 1 1 1 0 0 4 keyboard-us
+1 0 0 1 0 1 1 0 0 0 0 keyboard-us
+1 0 0 1 0 0 1 1 1 0 4 keyboard-us
+1 0 0 1 0 1 1 0 0 0 0 keyboard-us
+1 0 1 1 0 1 1 1 1 0 4 keyboard-us
+1 1 0 1 0 0 1 1 1 0 3 keyboard-us
+0 0 0 1 0 1 1 1 1 0 2 keyboard-us
+1 1 0 1 0 1 1 1 1 0 0 keyboard-us
+0 0 0 1 0 0 1 0 0 0 4 keyboard-us
+1 0 1 1 0 1 1 1 1 0 2 keyboard-us
+1 0 0 1 1 1 1 0 0 0 3 keyboard-us
+0 0 0 1 0 1 1 0 1 0 4 keyboard-us
+0 0 0 1 0 1 1 1 1 1 1 keyboard-us
+1 0 1 0 1 1 1 0 0 0 2 keyboard-us
+1 0 1 1 0 1 0 1 0 0 4 keyboard-us
+1 0 0 1 0 1 0 1 1 0 4 keyboard-us
+1 0 0 1 0 1 1 1 1 1 3 keyboard-us
+0 0 0 1 0 1 0 1 1 0 4 keyboard-us
+1 0 0 0 0 1 1 1 1 0 0 keyboard-us
+1 0 0 1 0 0 1 0 0 0 1 keyboard-us
+1 0 0 1 0 1 1 1 1 1 1 engine-t9
+1 1 0 1 0 1 1 1 1 0 0 engine-t9
+1 0 0 1 0 1 1 1 1 0 3 engine-t9
+1 0 1 1 0 1 0 0 0 0 0 engine-t9
+1 0 0 1 0 1 1 0 0 0 3 engine-t9
+0 0 0 1 0 1 1 0 0 0 0 engine-t9
+1 0 0 1 0 1 1 0 0 0 4 engine-t9
+1 0 0 0 0 1 1 1 1 0 4 engine-t9
+0 0 0 1 0 1 1 1 1 0 4 engine-t9
+1 0 0 1 0 1 1 1 1 0 2 engine-t9
+1 0 0 1 0 1 1 1 0 0 3 engine-t9
+1 0 0 1 1 1 1 1 1 0 2 engine-t9
+1 0 0 1 0 1 1 1 1 0 2 engine-t9
+1 0 0 1 0 1 1 0 0 0 0 engine-t9
+1 0 0 1 0 1 1 1 1 0 1 engine-t9
+1 0 0 0 0 1 1 1 0 1 1 engine-t9
+0 0 0 1 0 1 1 0 0 0 0 engine-t9
+1 0 0 1 0 1 1 1 0 0 0 engine-t9
+0 0 1 1 1 1 1 0 1 0 2 engine-t9
+1 0 0 1 0 1 1 0 1 0 1 engine-t9
+1 0 0 1 0 1 1 1 1 1 4 engine-t9
+1 0 0 0 0 1 1 1 1 0 1 engine-t9
+1 0 0 1 0 1 1 0 0 1 3 engine-t9
+1 0 0 1 0 1 1 0 0 1 0 engine-t9
+0 0 0 1 0 0 1 0 0 0 2 engine-t9
+1 0 0 0 0 1 1 1 0 0 4 engine-t9
+1 0 0 1 0 1 1 0 0 0 4 engine-t9
+1 1 0 1 0 1 1 1 1 0 0 engine-t9
+0 0 0 1 0 1 0 1 1 1 0 engine-t9
+1 0 0 1 0 1 1 0 1 0 2 engine-t9
+1 0 0 1 0 1 0 0 1 0 4 engine-t9
+1 0 0 1 0 0 1 1 1 1 4 engine-t9
+1 0 0 1 0 1 1 1 1 0 3 engine-t9
+1 0 0 1 0 0 1 0 0 0 3 engine-t9
+1 0 1 1 0 1 1 1 1 0 0 engine-t9
+0 0 0 0 1 1 1 0 0 0 1 engine-t9
+1 0 0 1 0 1 1 1 0 0 2 engine-t9
+1 0 0 1 0 1 1 0 0 0 3 engine-t9
+1 0 1 1 0 1 1 1 1 0 3 engine-t9
+1 0 0 1 0 1 1 0 0 0 2 engine-t9
+1 0 0 1 0 1 1 0 1 0 1 engine-t9
+1 0 0 1 1 1 1 0 0 1 4 engine-t9
+1 0 0 1 0 1 1 1 1 0 1 engine-t9
+1 0 0 1 0 0 1 1 0 0 3 engine-t9
+0 0 1 1 0 0 0 1 1 0 2 engine-t9
+1 0 0 1 0 1 1 0 1 0 4 engine-t9
+0 0 0 1 0 1 1 1 1 0 0 engine-t9
+1 0 0 1 0 1 1 0 1 0 1 engine-t9
+1 0 0 1 0 1 1 1 1 0 3 engine-t9
+1 0 0 1 0 1 1 1 1 0 1 engine-t9
+1 0 0 1 0 1 1 1 0 0 1 engine-t9
+1 1 0 1 0 1 1 1 0 1 0 engine-t9
+1 0 0 1 0 1 1 1 1 0 1 engine-t9
+1 0 0 1 0 1 1 0 0 0 2 engine-t9
+1 0 0 1 1 1 1 0 1 0 0 engine-t9
+1 1 0 1 0 1 1 1 1 0 3 engine-t9
+1 1 0 1 0 0 1 0 1 0 3 engine-t9
+1 0 0 1 0 1 0 0 0 0 0 engine-t9
+1 0 0 1 0 1 1 1 1 0 3 engine-t9
+1 0 0 1 0 0 1 0 0 0 3 engine-t9
+1 0 0 1 0 1 1 1 1 1 0 engine-t9
+1 0 0 1 0 1 1 1 1 0 2 engine-t9
+1 0 1 1 0 1 1 0 1 0 2 engine-t9
+1 0 0 1 0 1 1 1 0 0 2 engine-t9
+1 0 0 1 0 1 1 0 0 1 4 engine-t9
+1 0 1 1 0 1 1 1 1 0 2 engine-t9
+0 0 0 1 0 1 1 0 1 0 2 engine-t9
+1 1 0 1 0 1 1 0 1 0 3 engine-t9
+1 0 0 1 0 0 1 1 0 0 3 engine-t9
+1 0 0 1 0 1 1 1 0 1 0 engine-t9
+1 0 0 1 0 1 1 0 0 0 3 engine-t9
+1 0 0 1 0 1 1 0 0 0 1 engine-t9
+1 0 0 1 0 1 1 1 0 0 4 engine-t9
+1 0 1 1 0 1 1 1 1 1 2 engine-t9
+1 0 0 1 0 1 1 0 0 0 2 engine-t9
+1 0 0 1 0 1 1 0 0 0 1 engine-t9
+1 0 0 1 0 1 1 0 1 0 4 engine-t9
+1 0 0 1 0 1 1 0 0 0 3 engine-t9
+1 0 0 0 0 1 1 0 0 0 0 engine-t9
+1 0 0 0 0 1 1 0 0 0 2 engine-t9
+1 0 0 1 0 1 1 0 0 0 2 engine-t9
+1 0 0 0 0 1 1 0 0 0 1 engine-t9
+0 0 0 1 0 0 1 0 0 1 3 engine-t9
+1 0 0 1 0 1 1 1 1 0 2 engine-t9
+1 0 0 1 0 1 1 0 0 0 3 engine-t9
+1 1 1 1 1 1 1 0 0 0 4 engine-t9
+1 0 0 1 0 1 0 1 0 0 2 engine-t9
+1 0 0 1 0 1 1 0 0 0 1 engine-t9
+1 0 0 1 0 1 1 0 0 0 0 engine-t9
+1 0 0 1 0 0 1 0 0 0 0 engine-t9
+1 0 0 1 1 1 1 1 1 0 4 engine-t9
+1 0 0 1 1 1 1 1 0 0 2 engine-t9
+1 1 0 0 0 1 1 0 0 0 4 engine-t9
+1 0 0 0 1 1 1 1 0 0 3 engine-t9
+1 0 0 1 0 1 1 0 0 0 2 engine-t9
+1 0 0 1 0 1 1 0 0 0 0 engine-t9
+1 1 0 1 0 1 1 1 1 0 3 engine-t9
+0 0 0 0 0 1 1 1 1 0 1 engine-t9
+1 0 1 1 0 1 1 1 1 0 2 engine-t9
+1 1 0 1 0 1 1 0 0 0 3 engine-t9
+1 0 0 1 1 1 1 1 1 0 2 engine-t9
+1 0 0 1 0 1 1 1 1 0 0 engine-t9
+1 0 0 1 1 1 1 0 0 0 4 engine-t9
+1 0 1 1 0 1 0 0 0 0 2 engine-t9
+1 0 0 0 0 1 1 0 0 0 2 engine-t9
+1 0 0 1 0 0 1 1 1 0 1 engine-t9
+1 1 0 1 1 1 0 1 1 0 3 engine-t9
+1 0 0 1 1 1 1 1 1 0 3 engine-t9
+1 0 1 1 0 1 1 1 0 0 1 engine-t9
+1 0 0 1 0 1 1 1 1 0 2 engine-t9
+1 0 0 1 1 1 0 1 1 0 4 engine-t9
+1 0 0 1 0 0 1 0 0 0 2 engine-t9
+1 0 1 1 0 1 1 1 1 0 1 engine-t9
+1 0 0 1 0 1 1 1 1 0 3 engine-t9
+1 0 0 1 0 1 1 0 0 0 2 engine-t9
+1 0 0 1 0 1 0 1 1 0 0 engine-t9
+0 0 0 1 0 1 1 0 0 0 0 engine-t9
+1 0 0 1 0 1 1 0 0 0 4 engine-t9
+1 0 0 1 0 1 1 1 1 0 4 engine-t9
+1 0 0 0 0 1 1 0 0 0 1 engine-t9
+1 1 0 0 0 1 1 1 1 0 2 engine-t9
+1 0 0 1 0 1 1 0 0 0 0 engine-t9
+1 1 0 1 0 1 1 0 0 0 4 engine-t9
+1 0 0 1 0 1 1 0 0 0 4 engine-t9
+1 0 0 1 0 1 1 0 0 0 4 engine-t9
+1 0 0 1 1 1 0 1 1 0 4 engine-t9
+1 0 0 1 0 1 1 1 1 0 2 engine-t9
+1 0 0 1 0 1 0 1 1 0 4 engine-t9
+1 0 0 0 0 1 1 0 0 0 1 engine-t9
+0 0 1 1 1 1 1 0 1 0 1 engine-t9
+1 0 0 1 0 0 1 1 1 0 0 engine-t9
+1 0 0 1 0 1 1 1 1 0 3 engine-t9
+1 0 0 1 0 1 1 0 0 0 2 engine-t9
+0 0 0 0 0 1 1 1 1 0 1 engine-t9
+1 0 1 0 0 1 1 0 0 0 2 engine-t9
+1 0 0 1 1 1 1 1 1 0 3 engine-t9
+1 0 0 1 0 1 1 0 0 1 4 engine-t9
+1 0 0 0 0 1 0 0 0 0 0 engine-t9
+1 0 0 1 0 1 1 0 0 0 4 engine-t9
+1 0 0 1 0 1 1 0 0 0 2 engine-t9
+0 0 0 1 0 1 0 1 1 0 0 engine-t9
+1 0 0 0 0 1 1 1 1 0 3 engine-t9
+1 0 0 1 0 1 1 1 1 1 3 engine-t9
+1 0 0 1 0 1 1 1 1 0 4 engine-t9
+1 0 0 1 0 0 1 1 0 0 2 engine-t9
+1 0 0 0 0 0 1 1 1 0 0 engine-t9
+1 0 0 1 0 1 1 1 1 0 1 engine-t9
+1 0 0 1 0 1 1 0 1 0 0 engine-t9
+1 0 0 1 0 1 1 0 0 0 0 engine-t9
+1 0 0 1 1 1 1 1 0 0 1 engine-t9
+1 0 0 1 1 1 1 1 1 0 1 engine-t9
+0 0 0 1 0 1 1 1 1 0 2 engine-t9
+1 1 0 1 0 1 1 0 0 0 2 engine-t9
+1 0 0 1 0 1 1 1 1 0 1 engine-t9
+0 1 0 1 0 1 0 0 1 0 4 engine-t9
+1 0 0 1 1 1 1 1 1 0 4 engine-t9
+1 0 0 1 0 0 1 0 0 0 0 engine-t9
+1 0 0 1 0 1 1 0 0 1 3 engine-t9
+1 0 0 0 0 1 1 0 0 0 3 engine-t9
+1 0 0 1 0 1 1 0 0 0 2 engine-t9
+1 0 0 1 0 1 0 0 1 0 1 engine-t9
+1 0 0 1 0 1 0 0 1 0 0 engine-t9
+1 0 0 1 0 0 0 0 0 0 4 engine-t9
+1 0 0 1 0 1 1 1 1 0 4 engine-t9
+0 1 0 1 0 1 1 1 1 0 4 engine-t9
+1 0 0 1 0 1 1 1 1 0 3 engine-t9
+1 1 0 1 0 1 1 1 0 0 2 engine-t9
+0 0 0 1 0 0 1 1 1 0 3 engine-t9
+1 0 0 1 1 0 1 0 1 0 3 engine-t9
+1 0 1 1 0 1 1 1 1 1 4 engine-t9
+1 0 0 0 0 1 1 1 1 0 3 engine-t9
+1 0 0 1 0 1 1 0 1 0 1 engine-t9
+1 0 0 1 1 0 1 1 1 0 3 engine-t9
+1 0 0 1 0 1 1 0 0 0 1 engine-t9
+1 0 0 0 0 0 1 1 1 0 4 engine-t9
+1 0 0 1 0 1 1 1 1 0 3 engine-t9
+1 0 0 1 0 1 1 1 1 0 3 engine-t9
+1 0 0 1 0 1 1 0 0 0 1 engine-t9
+1 0 0 1 0 1 1 0 0 0 1 engine-t9
+1 1 0 0 0 1 1 1 1 0 1 engine-t9
+1 0 0 1 1 0 1 0 0 0 4 engine-t9
+1 0 0 1 0 1 1 0 0 0 0 engine-t9
+1 1 0 1 0 1 1 1 1 0 4 engine-t9
+1 0 0 1 0 1 1 1 1 0 0 engine-t9
+1 0 0 0 0 1 1 1 0 0 2 engine-t9
+1 0 0 1 0 1 1 1 1 0 3 engine-t9
+1 0 0 1 0 0 0 1 1 0 1 engine-t9
+1 0 0 1 0 1 1 0 0 0 1 engine-t9
+1 0 0 1 0 1 1 0 0 0 4 engine-t9
+1 1 1 1 0 1 1 0 0 0 4 engine-t9
+1 0 0 1 0 0 1 0 1 0 2 engine-t9
+1 0 0 1 1 1 1 1 1 0 4 engine-t9
+1 0 1 1 0 1 1 0 0 0 0 engine-t9
+0 1 0 1 0 1 0 0 0 0 2 engine-t9
+1 0 0 1 0 1 1 1 1 0 4 engine-t9
+1 0 0 1 0 1 1 1 0 0 0 engine-t9
+1 0 0 1 0 1 1 0 1 0 4 engine-t9
+1 0 0 1 0 1 1 1 0 0 0 engine-t9
+1 0 0 1 0 1 0 1 0 0 0 engine-t9
+1 0 0 1 0 1 0 1 1 0 2 engine-t9
+1 0 1 1 0 1 1 1 1 1 2 engine-wubi
+1 0 0 1 1 0 1 0 0 0 0 engine-wubi
+1 0 0 1 0 0 0 1 1 0 0 engine-wubi
+1 0 0 1 0 1 0 0 0 0 3 engine-wubi
+0 0 0 1 0 1 1 1 1 0 0 engine-wubi
+1 0 0 1 0 1 0 1 1 0 3 engine-wubi
+1 0 0 1 0 1 1 0 0 0 1 engine-wubi
+1 0 0 1 0 1 1 0 0 0 3 engine-wubi
+1 1 0 1 0 1 1 0 0 0 4 engine-wubi
+1 0 0 1 0 1 1 0 0 0 1 engine-wubi
+1 0 0 1 1 0 1 1 1 0 3 engine-wubi
+1 0 0 1 1 1 1 0 1 0 3 engine-wubi
+1 0 0 1 0 1 0 0 0 0 3 engine-wubi
+1 0 0 1 0 1 1 0 0 1 2 engine-wubi
+1 0 0 1 0 1 1 1 1 0 2 engine-wubi
+1 0 0 1 0 1 1 1 1 1 2 engine-wubi
+1 0 1 1 0 1 1 1 1 0 4 engine-wubi
+0 0 0 1 0 1 1 1 1 0 3 engine-wubi
+1 0 0 1 0 1 1 0 0 0 4 engine-wubi
+1 0 1 1 0 1 0 0 0 1 3 engine-wubi
+0 0 0 1 0 1 1 0 0 0 1 engine-wubi
+1 0 0 1 0 1 1 0 0 1 0 engine-wubi
+0 0 0 1 0 1 1 0 0 0 1 engine-wubi
+1 0 0 1 0 1 1 0 0 0 3 engine-wubi
+1 0 0 1 0 1 1 0 0 0 1 engine-wubi
+1 0 0 1 1 1 1 1 0 0 1 engine-wubi
+1 0 1 1 0 1 1 1 1 0 3 engine-wubi
+1 1 0 1 0 1 1 0 0 0 0 engine-wubi
+1 1 1 1 0 1 0 1 1 0 2 engine-wubi
+1 0 0 1 0 1 1 0 0 0 3 engine-wubi
+0 0 0 0 0 1 1 0 0 0 1 engine-wubi
+1 0 0 1 0 0 1 0 0 0 0 engine-wubi
+0 0 1 1 0 1 1 0 0 0 1 engine-wubi
+0 0 0 0 0 0 0 1 1 0 0 engine-wubi
+1 0 0 1 0 1 1 1 1 0 2 engine-wubi
+1 0 0 1 0 1 0 0 0 0 3 engine-wubi
+1 0 0 1 0 1 1 1 1 0 0 engine-wubi
+1 0 0 1 0 1 0 0 1 1 1 engine-wubi
+1 0 0 1 0 0 1 0 0 0 4 engine-wubi
+1 0 0 1 0 0 1 0 1 0 2 engine-wubi
+1 1 0 1 0 1 1 1 0 0 4 engine-wubi
+1 0 0 1 0 1 1 1 1 0 0 engine-wubi
+1 0 0 1 0 1 1 0 1 0 4 engine-wubi
+0 0 1 1 0 1 1 1 1 0 2 engine-wubi
+1 0 0 0 0 1 0 0 0 0 1 engine-wubi
+1 0 0 1 0 1 1 0 0 1 2 engine-wubi
+1 0 1 1 0 0 1 1 1 0 3 engine-wubi
+1 0 0 1 0 1 1 0 0 0 3 engine-wubi
+1 0 0 1 0 1 1 1 1 1 2 engine-wubi
+1 0 1 1 0 0 1 1 1 1 4 engine-wubi
+1 0 0 0 0 1 0 0 0 0 0 engine-wubi
+1 0 0 1 1 1 1 0 0 0 2 engine-wubi
+1 0 0 1 0 1 1 1 0 1 4 engine-wubi
+1 0 0 1 0 1 1 1 1 0 1 engine-wubi
+1 0 0 1 1 0 1 1 1 0 4 engine-wubi
+1 0 0 0 0 0 1 1 0 0 4 engine-wubi
+1 1 0 1 0 1 1 1 1 0 2 engine-wubi
+1 1 0 0 0 1 0 0 0 0 1 engine-wubi
+1 1 0 1 0 1 1 0 0 0 3 engine-wubi
+0 0 0 1 0 0 1 0 0 0 0 engine-wubi
+0 0 0 1 0 0 1 1 1 0 2 engine-wubi
+1 0 1 1 1 1 1 1 1 0 3 engine-wubi
+1 0 1 1 1 1 1 0 0 0 3 engine-wubi
+1 0 0 1 0 1 1 1 1 0 3 engine-wubi
+1 0 1 1 1 0 1 0 1 0 2 engine-wubi
+1 0 0 1 0 1 1 1 1 1 1 engine-wubi
+1 0 0 1 0 1 1 0 1 1 1 engine-wubi
+1 0 0 0 0 1 1 1 0 0 4 engine-wubi
+1 0 0 1 0 0 0 0 0 0 1 engine-wubi
+0 0 0 1 0 1 1 0 0 0 2 engine-wubi
+0 0 0 1 1 1 1 0 0 0 2 engine-wubi
+1 0 0 1 0 1 1 0 0 0 1 engine-wubi
+1 0 0 1 0 0 1 1 1 0 1 engine-wubi
+1 0 1 1 0 1 0 1 1 0 3 engine-wubi
+1 0 0 1 0 1 1 0 1 1 3 engine-wubi
+1 1 0 1 1 1 1 1 0 0 3 engine-wubi
+1 0 0 1 1 1 1 1 0 1 3 engine-wubi
+1 1 0 1 0 1 1 1 0 0 3 engine-wubi
+1 1 0 1 0 1 0 1 1 0 3 engine-wubi
+0 0 0 0 0 1 1 0 0 0 4 engine-wubi
+1 0 0 1 0 1 1 1 1 0 0 engine-wubi
+1 0 0 1 0 1 1 1 1 0 0 engine-wubi
+1 0 0 1 0 1 1 1 1 0 3 engine-wubi
+0 0 0 1 0 1 1 0 0 0 4 engine-wubi
+1 0 0 1 1 1 0 1 1 0 3 engine-wubi
+1 0 0 1 0 1 1 0 0 0 2 engine-wubi
+1 0 0 0 0 0 1 0 1 0 4 engine-wubi
+0 1 1 1 0 1 1 1 0 0 2 engine-wubi
+1 0 0 1 0 0 0 0 0 0 0 engine-wubi
+1 0 0 1 1 1 1 1 1 1 4 engine-wubi
+1 0 0 1 0 1 0 0 0 0 1 engine-wubi
+1 0 0 1 0 0 1 0 0 0 0 engine-wubi
+1 0 1 1 0 1 1 1 1 0 2 engine-wubi
+1 0 1 1 0 1 1 0 0 0 1 engine-wubi
+1 0 0 0 0 1 1 0 0 0 0 engine-wubi
+1 0 0 1 1 1 1 1 0 0 2 engine-wubi
+1 0 0 1 0 1 1 0 0 0 0 engine-wubi
+1 0 0 0 0 1 1 1 0 0 3 engine-wubi
+1 0 0 1 0 1 0 1 1 0 0 engine-wubi
+1 0 0 1 0 1 0 0 0 0 1 engine-wubi
+1 1 1 0 0 1 0 1 1 0 1 engine-wubi
+1 0 0 1 0 1 1 1 0 0 2 engine-wubi
+1 0 0 1 0 1 1 1 0 0 4 engine-wubi
+1 0 0 1 0 1 1 0 1 0 3 engine-wubi
+1 0 0 1 0 1 1 1 1 0 1 engine-wubi
+1 0 0 1 0 1 1 0 0 0 3 engine-wubi
+1 1 0 1 0 1 1 0 0 1 1 engine-wubi
+1 0 0 1 0 1 1 0 1 0 1 engine-wubi
+1 0 0 1 0 0 1 0 0 0 1 engine-wubi
+1 0 0 1 0 1 1 1 1 0 2 engine-wubi
+1 0 0 1 0 0 1 0 0 0 2 engine-wubi
+0 0 1 1 0 1 1 1 1 1 2 engine-wubi
+1 0 0 1 0 0 0 0 0 0 2 engine-wubi
+0 0 0 1 1 1 1 1 0 0 2 engine-wubi
+1 0 0 1 1 1 1 0 0 1 4 engine-wubi
+1 0 0 1 0 1 1 0 1 0 3 engine-wubi
+1 0 0 1 1 1 1 0 0 1 2 engine-wubi
+1 0 1 1 0 1 1 0 1 0 0 engine-wubi
+0 0 0 1 0 1 1 1 1 0 1 engine-wubi
+1 0 0 1 0 1 1 1 1 0 1 engine-wubi
+1 0 1 1 0 1 1 1 1 0 3 engine-wubi
+1 0 0 0 0 1 0 1 0 1 1 engine-wubi
+1 0 0 1 0 0 1 1 1 1 0 engine-wubi
+1 0 0 1 1 1 1 0 0 0 1 engine-wubi
+1 0 0 1 0 1 1 1 1 0 1 engine-wubi
+0 0 0 1 1 1 1 0 0 0 0 engine-wubi
+1 1 0 1 0 1 1 1 1 0 1 engine-wubi
+1 0 0 1 0 1 1 1 1 0 2 engine-wubi
+1 0 0 0 0 1 0 1 1 0 4 engine-wubi
+1 0 0 1 1 1 1 0 0 0 4 engine-wubi
+1 1 0 1 1 1 0 0 0 0 1 engine-wubi
+0 0 0 1 0 1 1 0 0 1 2 engine-wubi
+1 0 1 1 1 1 1 0 0 0 1 engine-wubi
+1 0 0 1 1 1 1 0 0 0 3 engine-wubi
+1 1 0 1 0 1 1 1 1 0 3 engine-wubi
+1 0 0 1 0 1 1 0 0 0 3 engine-wubi
+1 0 0 1 0 1 1 1 1 0 2 engine-wubi
+1 1 0 1 0 1 1 1 0 0 2 engine-wubi
+1 0 1 0 0 0 1 0 0 1 1 engine-wubi
+1 0 0 1 1 1 1 0 0 0 0 engine-wubi
+1 1 0 0 0 1 1 0 1 0 2 engine-wubi
+1 0 0 1 0 1 1 1 0 0 0 engine-wubi
+1 1 0 1 0 0 1 0 1 0 3 engine-wubi
+1 0 0 1 0 1 1 0 0 0 4 engine-wubi
+1 1 0 1 0 1 1 1 0 1 2 engine-wubi
+1 0 0 1 1 1 1 0 0 0 4 engine-wubi
+1 0 0 1 0 1 1 1 0 0 0 engine-wubi
+1 0 1 1 0 1 1 1 1 1 4 engine-wubi
+1 0 0 1 0 1 1 0 1 0 1 engine-wubi
+1 0 0 1 0 1 1 1 1 0 3 engine-wubi
+1 0 0 1 0 1 1 1 1 0 3 engine-wubi
+1 0 1 1 0 1 1 0 1 0 2 engine-wubi
+1 0 0 1 0 1 1 0 0 0 1 engine-wubi
+1 0 0 0 0 1 1 0 0 0 0 engine-wubi
+1 0 0 1 0 1 1 1 1 0 0 engine-wubi
+1 1 0 0 0 1 1 0 0 1 2 engine-wubi
+1 0 0 1 0 1 1 1 1 0 2 engine-wubi
+1 1 0 1 0 1 1 1 1 0 4 engine-wubi
+1 0 1 1 0 1 1 1 1 0 1 engine-wubi
+1 0 0 1 0 1 0 1 0 0 3 engine-wubi
+1 0 0 1 1 1 1 0 0 0 3 engine-wubi
+0 0 0 1 0 0 1 1 1 0 1 engine-wubi
+1 0 0 1 0 1 1 1 1 0 0 engine-wubi
+1 0 0 0 1 1 1 1 1 0 1 engine-wubi
+1 0 0 0 0 1 1 1 1 0 3 engine-wubi
+0 0 0 0 0 0 1 1 1 0 1 engine-wubi
+1 0 0 1 0 1 1 1 0 0 1 engine-wubi
+1 0 1 1 0 1 1 0 0 0 2 engine-wubi
+1 0 0 1 0 1 1 0 0 0 3 engine-wubi
+1 0 0 1 0 0 1 0 0 0 1 engine-wubi
+0 0 0 1 0 1 1 1 1 0 3 engine-wubi
+0 0 0 0 0 1 1 0 1 1 4 engine-wubi
+1 0 0 1 0 1 1 0 0 0 4 engine-wubi
+1 0 0 1 0 1 0 0 1 0 4 engine-wubi
+0 0 0 1 0 1 1 0 0 0 1 engine-wubi
+1 0 0 1 0 1 1 0 0 0 1 engine-wubi
+1 1 0 1 0 1 1 1 1 0 3 engine-wubi
+1 0 0 1 1 1 1 0 0 0 0 engine-wubi
+1 0 0 1 0 1 1 1 1 0 0 engine-wubi
+1 0 0 1 0 1 0 0 0 0 3 engine-wubi
+1 0 0 1 0 1 1 1 1 1 2 engine-wubi
+1 0 0 1 0 1 0 0 0 0 2 engine-wubi
+1 0 0 1 0 1 1 0 1 1 1 engine-wubi
+1 0 0 1 0 1 1 1 1 0 0 engine-wubi
+1 0 0 1 0 0 1 0 0 1 1 engine-wubi
+1 0 0 1 0 1 1 0 0 0 3 engine-wubi
+0 0 0 1 0 1 1 0 0 0 4 engine-wubi
+0 0 0 1 0 0 1 0 0 0 4 engine-wubi
+1 0 0 1 0 1 1 1 0 1 3 engine-wubi
+1 0 1 1 0 1 1 0 0 0 1 engine-wubi
+1 0 0 1 0 1 1 1 1 0 1 engine-wubi
+1 0 0 1 0 0 1 1 1 0 0 engine-wubi
+1 0 0 1 0 1 1 0 0 0 2 engine-wubi
+1 0 0 0 0 1 1 1 1 0 2 engine-wubi
+1 0 1 1 1 1 1 0 0 1 2 engine-wubi
+1 0 0 1 0 1 1 0 0 0 2 engine-wubi
+1 1 0 1 0 1 1 1 0 0 2 engine-wubi
+1 0 0 1 1 1 1 1 1 0 2 engine-wubi
+1 0 0 1 0 0 1 1 1 0 2 engine-wubi
+1 1 0 1 0 1 1 0 0 0 4 engine-wubi
+1 1 0 1 0 1 1 0 0 0 4 engine-stroke
+1 0 0 1 0 0 1 0 0 0 0 engine-stroke
+1 1 0 1 0 1 1 0 0 0 3 engine-stroke
+1 0 0 1 0 0 1 1 1 0 4 engine-stroke
+1 0 0 1 0 1 0 1 1 0 2 engine-stroke
+1 0 0 1 0 1 1 1 0 0 2 engine-stroke
+1 0 0 1 0 1 1 1 0 0 4 engine-stroke
+0 1 0 1 0 1 1 0 1 1 2 engine-stroke
+1 0 0 1 0 1 1 1 1 0 1 engine-stroke
+1 0 0 1 0 1 1 1 1 0 3 engine-stroke
+1 0 0 1 1 1 1 1 1 0 2 engine-stroke
+1 0 0 0 0 1 1 0 0 1 4 engine-stroke
+1 0 0 1 0 1 1 0 0 0 0 engine-stroke
+1 1 0 1 0 1 0 0 0 0 2 engine-stroke
+1 0 0 1 0 1 1 1 1 0 3 engine-stroke
+0 0 1 1 0 1 1 0 0 0 0 engine-stroke
+1 0 0 1 0 1 0 1 0 0 3 engine-stroke
+1 0 0 1 0 1 1 0 1 0 0 engine-stroke
+1 0 0 0 0 1 1 0 0 1 1 engine-stroke
+1 0 0 0 0 1 1 1 1 0 0 engine-stroke
+1 0 0 1 0 0 1 0 1 0 4 engine-stroke
+1 1 1 1 0 1 0 0 0 0 0 engine-stroke
+1 0 0 1 0 1 1 0 0 0 3 engine-stroke
+1 0 0 0 0 1 1 0 1 1 2 engine-stroke
+1 0 0 1 0 1 0 0 0 0 0 engine-stroke
+0 0 0 1 0 1 1 0 0 0 4 engine-stroke
+1 0 0 1 0 0 0 1 1 0 4 engine-stroke
+1 0 0 1 0 1 1 1 0 0 0 engine-stroke
+1 0 0 1 0 1 1 0 1 0 2 engine-stroke
+0 1 1 1 0 1 1 1 1 0 2 engine-stroke
+0 1 0 1 0 1 1 1 1 0 3 engine-stroke
+1 0 0 1 0 0 1 1 1 0 3 engine-stroke
+1 0 0 0 0 0 1 1 1 0 4 engine-stroke
+1 0 0 1 0 1 1 1 1 0 3 engine-stroke
+1 0 0 1 0 1 1 1 1 1 0 engine-stroke
+1 0 1 1 0 1 1 0 0 0 3 engine-stroke
+0 0 0 1 0 0 1 1 1 0 4 engine-stroke
+1 0 1 1 1 1 1 0 0 0 0 engine-stroke
+1 1 0 1 0 1 0 0 1 0 1 engine-stroke
+1 0 0 1 0 1 1 1 0 0 0 engine-stroke
+1 0 0 1 0 1 1 0 0 0 1 engine-stroke
+1 0 1 0 0 1 1 1 1 0 3 engine-stroke
+1 0 1 0 0 1 1 0 0 0 2 engine-stroke
+1 0 1 1 1 1 1 1 1 1 0 engine-stroke
+1 0 0 1 0 1 1 1 1 0 0 engine-stroke
+1 0 0 1 0 0 1 1 1 0 3 engine-stroke
+0 0 1 1 0 1 1 0 0 0 3 engine-stroke
+1 0 0 1 0 0 1 0 0 0 2 engine-stroke
+1 0 1 1 0 1 1 1 0 0 3 engine-stroke
+1 0 0 1 0 1 1 1 1 0 2 engine-stroke
+1 1 0 0 0 1 0 1 1 0 4 engine-stroke
+1 0 0 1 0 1 1 0 0 0 3 engine-stroke
+1 0 0 1 0 0 1 0 0 0 2 engine-stroke
+1 0 0 1 0 1 1 1 0 0 4 engine-stroke
+1 0 0 1 0 1 1 0 0 0 3 engine-stroke
+1 0 0 0 0 1 1 0 1 1 0 engine-stroke
+1 0 0 1 0 1 1 1 1 0 1 engine-stroke
+1 0 0 1 0 1 0 0 0 0 1 engine-stroke
+1 0 0 1 0 0 1 1 1 0 4 engine-stroke
+1 0 0 1 0 1 1 1 1 1 0 engine-stroke
+1 0 0 0 0 0 1 0 1 1 2 engine-stroke
+1 0 0 1 0 1 1 0 0 0 1 engine-stroke
+1 0 0 1 0 1 1 1 0 0 0 engine-stroke
+0 0 1 1 0 1 1 1 1 1 1 engine-stroke
+1 0 0 1 0 1 1 1 1 0 2 engine-stroke
+1 0 0 1 0 1 1 1 1 0 3 engine-stroke
+1 1 0 1 0 1 1 1 0 0 1 engine-stroke
+1 0 0 1 0 1 0 0 0 0 3 engine-stroke
+1 0 0 1 0 1 0 1 1 0 3 engine-stroke
+1 0 0 1 0 1 1 0 0 1 0 engine-stroke
+1 0 0 1 0 1 1 0 0 0 1 engine-stroke
+1 0 0 1 0 0 1 0 0 1 3 engine-stroke
+1 1 0 1 0 1 0 0 0 0 1 engine-stroke
+1 0 0 1 0 1 1 1 1 0 1 engine-stroke
+1 0 0 1 0 1 1 1 1 0 2 engine-stroke
+1 0 0 1 0 1 1 1 1 0 0 engine-stroke
+1 0 0 1 0 1 1 1 1 0 3 engine-stroke
+1 0 0 1 1 1 1 1 1 0 2 engine-stroke
+1 0 1 1 0 1 0 1 1 0 3 engine-stroke
+1 0 0 1 0 1 1 0 0 0 0 engine-stroke
+0 0 1 1 0 0 1 0 0 0 1 engine-stroke
+1 0 0 1 0 1 1 1 1 0 1 engine-stroke
+1 0 0 1 0 1 1 1 1 0 2 engine-stroke
+1 0 0 1 0 1 1 1 0 0 4 engine-stroke
+1 0 0 1 0 1 1 0 0 0 1 engine-stroke
+1 0 0 1 0 1 1 1 1 0 3 engine-stroke
+1 0 0 1 0 1 1 0 1 0 4 engine-stroke
+0 0 0 1 0 1 1 0 0 0 2 engine-stroke
+1 0 0 1 0 1 1 0 0 0 1 engine-stroke
+0 1 0 1 0 0 1 0 0 0 1 engine-stroke
+1 0 0 1 0 1 1 0 0 0 0 engine-stroke
+1 0 0 1 0 1 1 1 1 0 4 engine-stroke
+1 0 0 1 1 1 1 1 1 0 3 engine-stroke
+1 0 0 1 0 0 1 0 0 0 4 engine-stroke
+1 1 1 1 0 0 1 1 1 0 0 engine-stroke
+0 0 0 1 0 1 1 0 0 0 1 engine-stroke
+0 0 0 1 0 0 1 0 1 0 4 engine-stroke
+1 0 0 1 0 1 1 0 1 1 3 engine-stroke
+1 0 0 1 0 0 1 1 1 0 3 engine-stroke
+1 0 0 1 0 1 1 0 0 0 0 engine-stroke
+1 0 0 1 0 1 0 1 1 0 4 engine-stroke
+1 0 1 1 0 1 1 1 1 0 0 engine-stroke
+1 0 0 1 0 1 1 0 0 1 1 engine-stroke
+1 0 0 1 0 1 1 0 0 0 2 engine-stroke
+1 1 0 1 1 1 1 0 0 0 1 engine-stroke
+1 1 0 1 0 1 1 0 0 0 1 engine-stroke
+1 0 1 1 0 1 1 0 0 0 1 engine-stroke
+1 0 0 1 0 1 1 0 0 1 2 engine-stroke
+1 0 0 1 0 1 1 0 0 0 1 engine-stroke
+1 0 0 1 0 0 1 1 1 0 2 engine-stroke
+1 0 0 1 1 1 1 1 1 0 4 engine-stroke
+1 0 0 1 0 1 1 1 1 0 2 engine-stroke
+1 0 0 1 0 0 1 0 0 0 1 engine-stroke
+1 0 0 1 0 0 1 0 0 0 2 engine-stroke
+1 0 0 1 0 1 1 1 1 0 4 engine-stroke
+1 0 0 1 0 1 1 0 0 0 1 engine-stroke
+1 0 1 1 0 1 1 1 1 0 2 engine-stroke
+1 0 1 1 0 1 1 0 0 0 1 engine-stroke
+1 0 0 1 0 1 1 1 1 0 4 engine-stroke
+1 0 0 1 0 1 1 1 1 0 2 engine-stroke
+1 0 0 1 0 1 1 0 1 0 1 engine-stroke
+1 0 1 1 0 1 1 0 0 0 3 engine-stroke
+1 0 0 1 0 1 1 1 1 1 4 engine-stroke
+1 0 0 0 0 1 1 1 1 0 4 engine-stroke
+1 0 0 1 0 1 1 1 1 0 4 engine-stroke
+1 0 1 1 0 1 1 0 1 0 3 engine-stroke
+1 0 0 1 0 1 0 0 0 0 3 engine-stroke
+1 0 1 1 0 1 1 0 0 1 2 engine-stroke
+0 0 0 1 0 1 1 1 1 0 0 engine-stroke
+1 0 0 1 0 1 1 1 1 0 3 engine-stroke
+1 0 1 1 0 1 1 0 0 0 3 engine-stroke
+0 0 0 1 0 1 1 1 1 0 3 engine-stroke
+0 0 0 1 0 0 1 1 1 0 1 engine-stroke
+1 0 0 0 0 1 1 1 1 1 1 engine-stroke
+0 0 0 1 0 0 1 0 0 0 2 engine-stroke
+1 0 0 1 0 1 1 1 1 0 3 engine-stroke
+1 0 0 1 0 0 1 1 1 0 1 engine-stroke
+1 0 0 1 0 1 1 0 0 0 3 engine-stroke
+1 1 1 1 0 1 0 1 1 0 0 engine-stroke
+0 0 0 1 0 1 1 0 0 1 1 engine-stroke
+1 0 0 1 0 1 1 1 1 0 1 engine-stroke
+1 0 0 1 0 1 1 0 0 0 4 engine-stroke
+1 0 0 1 0 0 1 1 1 0 1 engine-stroke
+1 0 0 1 0 1 1 0 0 0 4 engine-stroke
+1 0 0 1 0 1 1 0 0 0 3 engine-stroke
+1 0 1 1 0 0 1 1 1 0 1 engine-stroke
+1 0 0 1 0 1 1 1 1 0 0 engine-stroke
+1 0 0 1 0 1 1 1 1 0 0 engine-stroke
+1 0 0 1 0 1 1 1 1 1 1 engine-stroke
+1 0 0 1 1 1 1 0 1 1 4 engine-stroke
+1 0 1 1 0 1 1 0 0 0 0 engine-stroke
+0 0 0 1 0 1 0 1 1 0 3 engine-stroke
+1 0 0 1 0 1 1 1 1 0 1 engine-stroke
+1 0 0 1 0 1 1 1 1 0 3 engine-stroke
+1 1 0 1 0 1 1 1 1 0 2 engine-stroke
+1 0 0 1 0 1 0 1 1 0 3 engine-stroke
+1 0 0 1 0 0 1 1 0 0 2 engine-stroke
+1 0 0 1 0 1 0 1 1 0 4 engine-stroke
+0 0 0 1 0 1 1 0 0 0 4 engine-stroke
+1 0 0 1 0 1 1 1 1 0 0 engine-stroke
+1 0 0 1 0 1 1 1 0 0 3 engine-stroke
+1 0 1 1 1 1 1 0 0 0 2 engine-stroke
+1 0 1 1 0 1 1 1 1 0 1 engine-stroke
+1 0 0 1 0 1 1 0 0 0 1 engine-stroke
+1 1 0 1 1 1 1 1 1 0 1 engine-stroke
+1 0 0 0 0 1 1 1 1 0 4 engine-stroke
+1 0 0 1 0 1 1 0 0 0 3 engine-stroke
+1 1 0 1 0 1 1 0 0 0 4 engine-stroke
+0 0 0 1 0 1 1 0 0 0 4 engine-stroke
+1 0 0 0 0 1 1 0 0 0 2 engine-stroke
+0 0 0 1 1 1 1 0 0 0 3 engine-stroke
+1 0 0 1 0 1 0 0 0 0 2 engine-stroke
+1 0 0 1 1 0 1 1 1 0 1 engine-stroke
+1 0 0 1 0 1 0 1 1 0 1 engine-stroke
+0 1 0 1 0 1 1 1 0 1 3 engine-stroke
+1 0 0 1 0 1 1 1 1 0 4 engine-stroke
+1 0 0 1 0 1 0 1 1 0 4 engine-stroke
+0 0 1 1 0 1 1 0 0 0 4 engine-stroke
+1 0 0 1 0 1 1 1 1 0 0 engine-stroke
+1 1 0 1 0 1 1 1 1 0 2 engine-stroke
+1 0 0 1 0 1 0 1 0 0 0 engine-stroke
+1 0 0 0 0 1 1 1 1 0 3 engine-stroke
+1 1 0 1 1 1 1 0 0 0 4 engine-stroke
+0 0 0 1 0 1 1 1 0 1 3 engine-stroke
+0 0 0 1 1 1 1 0 0 0 4 engine-stroke
+1 0 1 0 0 1 1 0 0 1 4 engine-stroke
+1 0 0 1 0 1 1 0 0 0 1 engine-stroke
+0 0 0 1 0 1 1 0 0 0 0 engine-stroke
+0 0 1 1 1 1 1 0 0 0 1 engine-stroke
+1 0 0 1 0 1 1 1 1 1 4 engine-stroke
+1 0 0 1 0 1 1 0 0 0 4 engine-stroke
+1 0 0 1 0 1 1 1 0 0 4 engine-stroke
+1 0 0 1 0 1 0 0 0 0 0 engine-stroke
+1 0 0 1 0 1 1 1 1 0 1 engine-stroke
+1 0 0 1 0 1 1 0 0 0 3 engine-stroke
+1 1 1 0 0 1 1 1 1 0 3 engine-stroke
+1 0 0 0 0 1 1 1 0 0 4 engine-stroke
+1 0 0 1 0 1 0 0 0 0 3 engine-stroke
+1 0 0 0 0 1 1 1 0 1 1 engine-stroke
+1 0 0 1 0 1 1 1 1 0 4 engine-stroke
+1 1 0 1 0 1 0 0 0 0 0 
+1 0 0 1 0 0 1 1 1 0 0 
+1 0 0 1 0 1 0 1 1 0 3 
+1 0 0 1 0 1 1 1 0 1 0 
+1 0 0 1 0 1 1 1 1 0 3 
+1 0 0 1 0 1 1 0 0 0 3 
+1 0 0 1 0 1 1 0 1 0 1 
+1 0 1 1 0 1 1 0 1 0 3 
+0 0 0 0 0 1 0 0 0 0 3 
+1 0 0 1 0 1 1 0 0 0 1 
+1 0 0 1 0 1 1 1 1 0 4 
+1 0 1 1 0 1 1 0 0 0 3 
+1 0 0 1 0 1 1 1 1 1 0 
+1 0 0 1 0 0 1 0 0 0 0 
+0 0 0 1 0 1 1 0 0 0 2 
+1 0 0 1 1 1 0 1 0 0 3 
+1 0 0 1 1 1 1 1 0 0 0 
+1 0 0 1 0 1 1 0 0 0 4 
+1 0 0 1 0 1 1 0 0 0 0 
+1 0 1 1 0 1 1 0 0 0 3 
+1 0 0 1 0 1 1 1 0 0 3 
+1 0 0 1 0 0 1 1 1 0 0 
+1 0 1 1 0 1 1 0 0 0 0 
+1 0 0 1 0 0 1 1 1 0 4 
+1 0 0 0 0 1 1 1 0 0 2 
+1 0 0 1 1 0 1 1 1 0 0 
+1 0 0 1 0 1 1 1 1 0 4 
+1 0 0 1 0 1 1 1 1 0 0 
+1 0 0 1 0 1 1 1 1 0 3 
+1 0 0 1 0 1 1 1 0 0 0 
+1 0 0 1 0 0 1 0 0 0 0 
+1 0 0 1 0 0 0 0 0 0 2 
+0 0 0 1 0 1 1 1 1 0 2 
+1 0 0 1 0 1 0 0 0 0 3 
+0 0 0 1 0 0 0 0 0 0 0 
+1 0 0 1 0 1 1 1 1 1 4 
+1 0 0 1 0 1 1 0 0 0 0 
+1 0 0 0 0 1 1 1 0 0 2 
+0 0 0 0 0 1 1 1 0 0 3 
+1 0 0 1 0 1 1 1 0 0 2 
+1 0 0 1 0 0 1 1 1 0 0 
+1 0 0 1 0 1 1 1 1 0 2 
+1 0 1 1 0 1 1 0 0 0 3 
+1 0 0 0 0 1 1 0 0 0 0 
+1 0 1 1 0 0 1 0 0 0 0 
+1 0 0 1 0 1 1 1 1 0 3 
+1 0 0 1 0 1 1 1 1 0 2 
+1 1 0 1 0 0 1 0 0 0 2 
+1 0 0 1 0 1 1 1 1 0 3 
+1 0 0 1 0 0 1 1 1 0 4 
+0 0 0 1 0 1 1 1 1 0 1 
+1 0 0 1 0 1 1 0 0 0 0 
+1 0 0 1 1 1 1 1 1 0 3 
+1 0 0 1 0 1 1 1 0 0 1 
+1 0 0 1 0 1 0 1 1 0 0 
+1 0 1 1 1 1 0 1 0 0 2 
+1 0 1 1 0 1 1 1 1 0 4 
+1 0 0 1 0 1 1 0 0 0 3 
+1 0 0 1 0 1 0 0 1 0 0 
+1 0 1 1 0 0 1 0 0 0 0 
+1 0 0 1 0 1 1 0 0 0 0 
+1 0 0 0 0 1 0 0 1 0 0 
+1 0 0 1 0 1 1 0 0 0 3 
+1 0 0 1 0 0 1 1 1 0 1 
+1 0 0 1 0 1 1 1 1 0 2 
+1 0 1 1 0 1 0 1 1 0 0 
+1 0 0 1 0 1 1 1 1 0 2 
+1 0 1 1 0 1 1 1 0 0 3 
+1 0 0 1 0 0 0 1 1 0 3 
+1 1 0 0 0 1 1 1 1 0 4 
+0 1 0 1 0 1 1 0 0 1 4 
+1 0 0 1 0 1 0 1 1 0 3 
+1 0 0 1 0 1 1 1 1 0 1 
+1 0 0 0 0 0 1 0 0 0 2 
+1 1 0 1 0 1 1 1 1 0 2 
+1 0 0 1 0 1 1 1 1 0 0 
+1 0 0 1 0 1 0 1 1 0 2 
+1 1 0 1 1 1 1 0 0 0 1 
+1 1 0 1 0 1 1 1 1 0 4 
+1 0 0 1 0 1 1 0 0 0 2 
+0 0 1 1 0 0 1 0 1 0 3 
+1 0 1 1 0 1 1 1 1 0 2 
+1 0 0 1 0 1 1 0 0 0 4 
+1 0 0 1 0 1 1 0 1 0 3 
+0 0 0 1 0 1 0 1 1 0 2 
+1 0 0 1 0 1 0 1 1 0 2 
+1 0 0 1 0 1 1 1 1 0 1 
+1 0 0 0 1 1 1 1 0 0 0 
+1 0 0 0 0 1 1 0 0 0 1 
+1 0 0 1 0 1 1 0 0 0 2 
+1 0 0 1 0 1 1 0 0 1 3 
+1 0 0 1 0 1 1 0 0 0 0 
+1 0 0 1 0 1 1 1 1 0 4 
+1 0 0 1 0 0 0 0 1 1 3 
+1 0 0 1 0 1 0 0 0 0 4 
+1 0 0 1 0 1 1 1 0 0 1 
+1 0 0 1 0 1 1 1 0 0 3 
+0 0 0 1 0 1 1 0 1 0 0 
+1 0 0 1 0 1 1 0 0 0 2 
+1 0 0 1 0 1 1 0 0 0 3 
+1 0 0 1 0 1 1 0 0 0 0 
+1 0 0 1 0 1 1 0 0 0 0 
+1 0 1 1 0 1 1 1 1 0 3 
+1 0 0 1 0 1 1 1 0 0 4 
+1 0 0 1 0 1 1 0 0 0 2 
+1 0 0 1 0 1 1 0 0 0 2 
+0 0 0 1 0 0 1 1 1 0 2 
+1 0 0 0 0 1 1 1 1 0 2 
+1 0 0 1 0 0 1 0 0 1 3 
+1 0 0 1 0 1 1 0 0 0 0 
+0 0 0 1 0 1 0 0 1 1 3 
+1 0 1 1 1 1 1 0 0 0 0 
+1 1 0 1 0 1 1 1 0 0 0 
+1 0 0 0 0 1 1 0 0 0 0 
+1 0 1 0 0 1 1 0 0 0 1 
+1 0 0 1 0 0 1 1 1 0 2 
+1 0 1 0 1 1 0 1 1 0 1 
+1 0 0 1 0 1 1 1 1 0 4 
+1 0 0 1 0 1 1 0 0 0 3 
+0 0 0 1 0 1 1 1 1 0 1 
+1 0 0 1 0 1 1 0 1 0 4 
+1 0 0 1 1 1 1 1 1 0 4 
+1 1 0 1 0 1 1 1 0 0 1 
+1 0 0 1 0 1 1 0 0 0 1 
+1 0 0 1 0 1 0 1 1 0 0 
+1 0 0 1 0 0 1 0 0 0 2 
+1 1 0 1 0 0 1 1 1 0 2 
+0 0 0 1 0 1 1 0 0 0 2 
+1 0 0 1 0 1 1 0 0 0 3 
+1 0 0 1 0 1 1 1 0 0 2 
+1 0 0 1 1 1 0 1 1 0 1 
+0 0 1 1 0 1 1 1 1 0 1 
+0 0 0 1 0 1 1 1 1 0 3 
+1 1 0 1 0 1 1 1 1 0 0 
+1 0 0 1 0 1 1 0 0 0 1 
+1 0 0 1 0 1 1 0 0 0 1 
+1 0 0 1 1 0 1 1 1 0 0 
+1 0 0 1 1 1 1 0 1 1 3 
+1 0 0 1 1 1 1 0 1 0 1 
+1 0 0 1 1 1 1 0 1 0 2 
+1 1 0 1 0 1 1 1 1 0 1 
+1 0 1 1 0 1 1 0 0 0 0 
+1 0 1 1 0 1 1 1 1 0 4 
+1 0 0 1 0 1 0 1 0 0 1 
+1 0 0 1 0 1 1 0 0 0 4 
+1 1 1 0 0 1 0 0 0 0 1 
+1 0 0 1 0 1 1 0 0 0 2 
+1 0 1 1 0 1 1 1 1 0 2 
+1 0 0 1 1 1 1 0 0 1 3 
+1 0 0 0 0 1 0 0 1 0 4 
+1 0 0 0 0 1 0 1 1 0 4 
+1 1 0 1 0 1 1 0 0 0 3 
+1 0 0 1 0 1 1 1 1 0 0 
+1 0 0 1 0 1 0 0 0 0 3 
+1 0 0 1 0 1 1 1 0 0 2 
+1 0 0 1 0 1 1 0 1 0 1 
+1 0 0 1 0 0 1 1 1 0 2 
+1 0 0 1 0 1 1 0 0 0 0 
+1 0 0 1 0 1 0 0 0 0 3 
+1 0 0 1 0 1 0 0 0 0 4 
+1 1 0 1 0 1 1 0 0 0 4 
+1 0 1 1 0 1 1 1 1 1 0 
+1 0 0 1 0 1 1 0 0 0 3 
+0 0 1 1 0 1 1 0 1 0 1 
+1 0 0 1 0 1 1 1 0 0 2 
+1 0 0 1 1 1 1 1 1 1 4 
+1 0 0 1 0 1 1 1 0 0 2 
+1 0 0 1 0 1 1 0 0 0 2 
+1 1 0 1 0 1 1 0 1 0 3 
+0 0 0 1 0 1 0 0 0 0 0 
+1 0 0 1 0 0 1 0 0 1 3 
+1 0 0 1 0 1 1 0 0 0 1 
+0 0 0 1 0 1 0 0 0 0 4 
+1 0 0 1 0 1 1 0 1 0 3 
+1 1 0 1 1 0 1 0 0 0 3 
+1 0 0 1 0 1 1 0 1 0 0 
+1 0 0 0 0 0 1 0 0 0 3 
+1 0 0 1 0 1 1 0 1 0 3 
+1 0 0 1 1 1 1 0 0 0 3 
+1 0 0 1 0 1 1 1 1 0 3 
+1 0 0 1 0 1 1 1 1 0 1 
+1 0 1 1 0 1 1 0 0 0 0 
+0 1 0 1 0 1 0 0 0 0 1 
+1 0 0 1 0 1 1 0 0 0 0 
+1 0 0 1 0 1 1 1 1 1 3 
+0 1 0 1 0 1 1 1 1 0 3 
+1 0 0 1 0 1 1 0 0 0 3 
+1 0 0 0 0 1 1 1 1 1 0 
+1 0 0 1 1 1 0 1 0 0 1 
+1 0 0 0 0 1 1 1 0 0 2 
+1 0 0 1 0 0 1 1 1 0 1 
+0 1 0 1 0 1 0 0 1 1 0 
+1 1 0 0 0 1 1 1 1 0 1 
+1 1 0 1 0 0 1 0 0 0 3 
+0 0 0 0 0 1 1 0 0 0 0 
+1 1 0 1 1 1 1 0 0 0 2 
+0 0 1 1 0 0 1 0 0 0 4 
+1 1 0 1 0 1 0 0 1 0 4 
+1 0 0 1 0 1 1 1 1 0 4 
+1 0 0 1 0 1 1 1 1 0 3 
+1 0 0 1 0 1 0 1 1 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 1 engine-pinyin#keys
+1 0 0 1 0 1 1 1 0 0 1 engine-pinyin#keys
+0 1 0 1 0 1 1 0 0 0 4 engine-pinyin#keys
+0 1 0 1 1 1 1 1 1 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 1 0 0 3 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 0 1 0 3 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 0 engine-pinyin#keys
+1 1 0 0 0 1 1 1 0 0 0 engine-pinyin#keys
+1 0 1 1 0 1 1 0 1 0 2 engine-pinyin#keys
+1 0 1 1 0 1 1 1 1 0 3 engine-pinyin#keys
+1 0 1 1 1 1 1 1 1 0 2 engine-pinyin#keys
+1 0 0 1 0 1 0 1 0 1 2 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 0 engine-pinyin#keys
+1 0 1 0 0 1 1 0 0 0 4 engine-pinyin#keys
+0 1 0 1 0 1 1 0 0 0 3 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 1 engine-pinyin#keys
+1 0 0 1 0 1 0 0 1 0 3 engine-pinyin#keys
+1 0 0 1 0 1 1 1 0 0 2 engine-pinyin#keys
+1 1 0 0 0 1 1 1 1 0 2 engine-pinyin#keys
+1 0 1 1 1 1 1 0 0 0 1 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 4 engine-pinyin#keys
+1 0 1 1 0 1 1 1 0 0 3 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 1 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 4 engine-pinyin#keys
+1 1 0 1 0 1 1 1 0 0 3 engine-pinyin#keys
+0 0 0 1 0 1 1 0 1 0 2 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 4 engine-pinyin#keys
+1 0 0 0 0 1 0 1 1 0 4 engine-pinyin#keys
+1 1 0 1 0 0 1 0 0 0 0 engine-pinyin#keys
+1 0 0 0 0 1 1 1 1 0 0 engine-pinyin#keys
+1 0 0 0 0 1 1 0 0 0 1 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 0 engine-pinyin#keys
+1 0 0 1 1 1 0 1 1 1 2 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 0 engine-pinyin#keys
+1 0 1 1 0 1 1 0 0 1 1 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 2 engine-pinyin#keys
+1 0 0 1 0 0 1 1 1 0 1 engine-pinyin#keys
+0 0 0 1 0 1 1 0 0 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 1 4 engine-pinyin#keys
+1 0 0 1 1 1 1 1 1 0 4 engine-pinyin#keys
+1 0 0 0 0 1 1 1 1 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 3 engine-pinyin#keys
+1 1 0 1 0 1 1 0 0 0 3 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 0 engine-pinyin#keys
+1 0 0 1 0 0 1 0 0 1 0 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 4 engine-pinyin#keys
+1 0 0 1 0 0 0 0 0 0 3 engine-pinyin#keys
+1 0 0 0 0 1 1 0 1 0 3 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 1 engine-pinyin#keys
+1 0 0 1 1 1 1 0 0 1 0 engine-pinyin#keys
+1 1 0 1 0 1 0 0 0 1 1 engine-pinyin#keys
+1 1 1 1 0 1 1 1 1 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 3 engine-pinyin#keys
+1 0 0 1 0 1 0 0 0 0 3 engine-pinyin#keys
+0 0 0 1 0 0 1 0 0 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 1 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 3 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 1 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 1 engine-pinyin#keys
+1 0 0 1 1 1 1 0 0 1 0 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 2 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 1 1 engine-pinyin#keys
+1 0 1 1 0 1 1 1 0 0 0 engine-pinyin#keys
+1 0 0 1 0 0 1 0 0 0 4 engine-pinyin#keys
+1 0 0 1 0 0 1 1 1 0 3 engine-pinyin#keys
+0 0 0 1 1 1 0 0 0 0 2 engine-pinyin#keys
+1 1 1 1 0 1 1 0 0 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin#keys
+0 1 0 1 0 1 1 1 1 0 3 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 1 engine-pinyin#keys
+1 0 0 1 0 1 1 0 1 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 1 0 1 1 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 3 engine-pinyin#keys
+1 1 0 1 0 1 1 0 1 0 0 engine-pinyin#keys
+1 0 0 1 0 0 1 0 0 0 4 engine-pinyin#keys
+1 0 0 1 0 1 0 0 0 0 4 engine-pinyin#keys
+1 0 0 1 0 1 0 1 1 0 2 engine-pinyin#keys
+1 0 0 1 1 1 1 0 0 1 2 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 3 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 1 engine-pinyin#keys
+1 1 0 1 0 1 1 1 1 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 4 engine-pinyin#keys
+0 0 0 1 0 1 1 0 1 0 4 engine-pinyin#keys
+1 0 1 1 0 1 1 1 0 0 0 engine-pinyin#keys
+1 0 0 1 0 0 1 0 0 0 1 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 1 0 1 1 engine-pinyin#keys
+1 1 0 1 0 1 1 1 1 1 0 engine-pinyin#keys
+0 1 0 1 0 0 1 0 0 1 4 engine-pinyin#keys
+1 0 0 1 0 1 1 0 1 0 1 engine-pinyin#keys
+1 0 0 0 0 1 1 1 1 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 1 engine-pinyin#keys
+1 1 0 1 0 1 1 1 1 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 1 engine-pinyin#keys
+1 0 1 1 0 1 1 0 0 0 1 engine-pinyin#keys
+1 0 0 1 0 0 1 1 0 0 1 engine-pinyin#keys
+1 0 0 0 0 0 1 0 0 1 1 engine-pinyin#keys
+1 0 0 1 0 1 1 0 1 0 0 engine-pinyin#keys
+1 1 0 1 0 1 1 1 1 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 1 0 0 1 engine-pinyin#keys
+1 0 0 0 0 1 1 1 1 0 3 engine-pinyin#keys
+1 0 0 1 1 1 1 0 1 0 1 engine-pinyin#keys
+1 0 0 0 0 0 0 1 1 0 3 engine-pinyin#keys
+1 0 0 1 0 0 0 0 0 0 4 engine-pinyin#keys
+1 0 1 1 0 1 1 0 1 0 1 engine-pinyin#keys
+0 1 0 1 0 1 1 1 1 0 1 engine-pinyin#keys
+1 1 0 1 0 1 1 0 0 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 1 0 0 2 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 1 0 engine-pinyin#keys
+1 0 1 1 0 1 1 0 0 0 4 engine-pinyin#keys
+0 0 0 1 0 1 1 1 1 0 3 engine-pinyin#keys
+1 1 0 1 0 1 1 1 1 0 1 engine-pinyin#keys
+1 0 0 0 0 0 1 1 0 0 3 engine-pinyin#keys
+1 0 0 1 0 0 1 1 1 1 1 engine-pinyin#keys
+1 0 0 1 0 1 0 1 1 0 4 engine-pinyin#keys
+1 1 0 1 0 1 1 1 0 0 2 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 3 engine-pinyin#keys
+0 0 0 1 0 1 1 1 1 0 2 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 3 engine-pinyin#keys
+0 0 0 1 0 1 1 1 1 0 3 engine-pinyin#keys
+0 0 0 1 0 0 1 0 0 0 1 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 2 engine-pinyin#keys
+1 0 0 0 0 0 1 1 1 0 3 engine-pinyin#keys
+1 1 0 1 0 0 1 1 1 0 0 engine-pinyin#keys
+1 0 1 1 0 1 1 0 0 0 2 engine-pinyin#keys
+1 0 1 1 0 0 0 1 1 0 0 engine-pinyin#keys
+1 0 0 1 1 1 1 1 0 0 3 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 1 engine-pinyin#keys
+1 1 0 0 0 1 1 0 0 0 2 engine-pinyin#keys
+1 0 0 1 0 1 1 0 1 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 2 engine-pinyin#keys
+1 0 0 1 0 1 1 1 0 1 4 engine-pinyin#keys
+0 0 0 0 0 1 1 0 0 1 2 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 1 3 engine-pinyin#keys
+1 0 0 1 1 1 1 0 0 0 1 engine-pinyin#keys
+0 0 0 1 0 1 1 0 0 0 1 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 1 engine-pinyin#keys
+1 0 0 1 0 0 0 0 1 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 1 engine-pinyin#keys
+1 0 0 0 0 1 0 1 1 0 3 engine-pinyin#keys
+1 0 0 0 0 1 1 1 0 0 2 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 1 3 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 3 engine-pinyin#keys
+1 0 1 0 0 1 0 0 1 0 1 engine-pinyin#keys
+0 0 0 1 0 1 1 0 0 0 3 engine-pinyin#keys
+1 1 0 1 0 0 1 0 0 0 2 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 1 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 0 engine-pinyin#keys
+1 0 0 1 0 1 0 0 0 0 1 engine-pinyin#keys
+0 0 0 1 0 1 1 1 1 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 0 engine-pinyin#keys
+1 0 0 0 0 1 0 0 0 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin#keys
+0 0 0 1 0 1 1 1 1 0 3 engine-pinyin#keys
+0 1 0 1 0 1 0 1 0 0 3 engine-pinyin#keys
+0 0 0 1 0 1 1 0 0 0 4 engine-pinyin#keys
+1 0 1 1 0 1 1 0 0 0 2 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 3 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 2 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 1 1 engine-pinyin#keys
+0 0 0 1 0 1 1 0 0 0 1 engine-pinyin#keys
+1 0 0 1 0 1 1 1 0 0 0 engine-pinyin#keys
+1 0 1 1 1 1 1 1 1 0 2 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 1 engine-pinyin#keys
+1 1 0 1 1 1 0 1 1 0 4 engine-pinyin#keys
+1 0 0 1 0 0 1 1 1 0 2 engine-pinyin#keys
+0 0 1 0 0 1 1 0 0 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 1 engine-pinyin#keys
+0 0 0 0 0 1 0 1 1 0 0 engine-pinyin#keys
+0 0 0 1 0 1 1 1 0 0 1 engine-pinyin#keys
+0 0 0 0 0 1 0 1 1 1 3 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 4 engine-pinyin#keys
+0 1 0 1 0 1 1 1 1 0 2 engine-pinyin#keys
+1 0 0 1 0 1 0 0 0 0 4 engine-pinyin#keys
+1 0 0 0 0 0 1 1 1 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 1 2 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 0 engine-pinyin#keys
+1 1 0 1 0 1 0 0 0 0 2 engine-pinyin#keys
+1 0 0 1 0 1 1 1 0 0 1 engine-pinyin#keys
+1 0 0 1 0 0 1 0 0 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 1 4 engine-pinyin#keys
+1 0 0 1 0 1 0 1 1 0 2 engine-pinyin#keys
+1 0 0 1 1 1 0 0 0 0 1 engine-pinyin#keys
+0 0 0 0 0 1 1 1 1 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 0 0 0 4 engine-pinyin#keys
+1 0 0 1 0 1 1 1 0 0 2 engine-pinyin#keys
+1 0 0 0 0 1 1 1 1 0 2 engine-pinyin#keys
+1 0 1 1 1 1 1 0 0 0 3 engine-pinyin#keys
+1 0 0 1 1 1 0 1 1 0 0 engine-pinyin#keys
+1 0 0 1 0 1 0 1 1 0 0 engine-pinyin#keys
+1 0 0 1 0 1 1 1 1 0 1 engine-pinyin#keys
+1 1 0 1 0 1 1 1 1 0 0 another
+1 1 0 1 0 1 1 0 0 0 0 another
+1 0 1 1 0 1 1 0 0 0 2 another
+1 1 0 1 1 1 1 1 1 0 0 another
+1 0 0 0 0 1 0 1 1 0 0 another
+1 0 0 1 0 1 1 0 0 0 4 another
+1 0 0 0 1 1 1 0 0 0 3 another
+1 0 0 0 0 1 1 0 0 1 2 another
+1 1 0 0 0 1 1 1 1 0 3 another
+1 0 0 1 0 1 1 1 0 0 2 another
+1 0 0 1 0 1 1 0 0 0 3 another
+1 0 1 1 0 1 1 0 0 0 3 another
+1 0 0 1 1 0 1 0 1 0 3 another
+1 0 0 0 1 1 1 1 1 0 3 another
+0 0 0 1 0 1 1 1 1 0 0 another
+1 0 0 1 0 1 1 1 1 1 1 another
+1 0 0 1 0 1 1 0 1 0 2 another
+1 0 0 0 1 1 1 0 0 0 1 another
+1 1 0 1 0 0 0 1 0 0 1 another
+1 1 0 1 0 1 1 1 1 0 1 another
+1 0 0 1 0 1 1 0 0 0 1 another
+1 0 0 1 0 1 1 0 0 0 4 another
+1 1 0 1 1 0 1 1 1 0 4 another
+1 0 1 1 0 1 1 0 0 0 1 another
+1 0 0 1 0 1 1 0 0 0 2 another
+1 0 0 1 0 1 1 1 1 0 4 another
+1 0 0 1 0 1 0 1 0 0 0 another
+1 1 0 1 0 1 1 1 0 0 4 another
+1 0 0 0 0 0 1 0 0 1 3 another
+1 0 0 1 0 1 0 0 0 0 1 another
+1 0 0 0 0 1 1 1 1 0 4 another
+1 0 1 1 0 0 1 0 0 1 4 another
+1 0 1 1 0 1 0 0 0 0 3 another
+1 0 0 1 0 1 1 1 1 0 2 another
+1 0 0 1 0 1 0 1 1 0 0 another
+1 0 0 1 0 1 1 0 1 0 1 another
+0 0 0 1 0 1 1 1 1 0 3 another
+1 0 0 0 0 1 1 0 0 0 1 another
+1 0 0 1 0 1 1 0 1 0 4 another
+1 0 0 0 0 1 0 1 1 0 1 another
+1 0 0 1 0 0 0 0 1 0 2 another
+1 0 0 1 0 1 1 1 0 1 3 another
+0 1 0 1 0 1 1 0 0 0 0 another
+1 0 0 1 0 1 1 0 0 0 3 another
+1 0 0 1 0 1 0 0 0 0 0 another
+1 0 0 1 1 1 1 1 1 1 1 another
+1 0 0 1 0 1 1 1 0 0 1 another
+1 0 0 1 0 1 1 0 1 0 1 another
+1 1 0 1 0 1 1 0 0 0 1 another
+0 1 0 1 1 1 1 0 0 0 1 another
+1 0 0 1 0 1 1 0 0 0 1 another
+1 0 0 1 0 1 1 1 1 0 4 another
+1 0 0 1 1 1 1 1 1 0 0 another
+1 0 0 1 0 1 1 0 0 0 1 another
+0 0 0 1 0 1 1 1 1 0 4 another
+1 0 0 1 0 1 1 1 1 0 2 another
+1 0 0 0 0 1 1 0 0 0 1 another
+1 0 0 1 1 0 1 0 0 0 0 another
+0 0 0 1 0 1 1 1 1 0 2 another
+1 0 0 1 0 1 0 0 0 0 3 another
+1 0 0 1 0 1 1 0 0 0 3 another
+1 0 0 1 1 1 1 0 0 1 2 another
+1 0 0 1 0 1 0 0 0 0 2 another
+1 1 0 1 0 1 0 0 0 0 3 another
+0 0 0 1 0 1 1 0 0 0 0 another
+1 0 1 1 0 1 1 1 0 1 0 another
+1 0 0 1 0 1 1 0 0 1 4 another
+1 0 1 1 0 1 1 1 1 0 1 another
+1 1 0 0 0 1 1 0 0 0 3 another
+1 0 0 1 0 1 1 1 1 0 3 another
+1 0 0 1 0 0 1 0 0 1 2 another
+1 0 0 1 0 1 1 0 0 1 0 another
+1 0 0 1 0 1 0 0 0 0 0 another
+1 0 0 1 0 1 1 0 0 0 1 another
+1 0 0 0 0 1 1 1 1 0 1 another
+1 1 0 1 0 0 1 0 0 0 0 another
+1 0 0 1 0 1 1 0 0 0 0 another
+1 0 0 1 0 1 1 0 1 0 0 another
+1 1 0 1 0 1 1 0 0 0 4 another
+1 0 0 1 0 1 1 1 1 0 2 another
+1 1 0 1 0 1 1 1 1 0 3 another
+1 0 0 1 0 1 0 1 1 0 2 another
+1 0 0 1 0 1 0 0 0 1 4 another
+1 0 0 1 1 1 1 0 0 0 1 another
+1 0 0 1 0 1 1 1 1 0 3 another
+1 0 0 1 0 1 1 1 1 0 3 another
+1 0 0 1 0 1 1 0 0 0 1 another
+1 0 0 0 0 1 1 0 0 1 1 another
+1 0 0 0 0 0 1 1 0 0 0 another
+1 0 0 1 0 0 1 1 0 1 1 another
+1 0 0 1 0 1 1 0 0 0 4 another
+1 1 0 1 0 1 1 0 0 0 1 another
+1 0 1 0 0 1 1 0 0 0 2 another
+1 0 0 1 0 0 1 0 0 0 0 another
+1 0 0 1 0 1 1 0 0 0 0 another
+1 0 0 1 0 1 1 1 1 0 4 another
+1 0 0 1 0 1 1 1 1 0 1 another
+1 1 0 0 0 0 0 1 1 0 2 another
+1 1 0 1 0 1 1 1 1 0 2 another
+1 0 0 1 0 1 1 1 1 0 3 another
+1 1 0 1 0 0 1 1 1 0 1 another
+1 0 0 1 0 1 1 0 1 0 2 another
+1 0 1 1 1 1 1 0 0 0 3 another
+1 0 0 1 1 1 1 1 1 0 2 another
+0 0 0 1 0 1 1 1 1 1 0 another
+1 0 0 1 0 0 1 0 0 0 3 another
+1 0 0 0 0 1 1 1 1 0 3 another
+1 0 0 1 0 1 1 1 1 0 2 another
+1 0 0 1 0 1 1 0 0 0 3 another
+1 0 0 1 0 0 1 1 1 0 2 another
+0 1 0 1 1 1 0 1 1 0 1 another
+1 0 0 1 0 1 1 1 1 0 2 another
+1 0 1 1 0 1 1 0 1 0 4 another
+1 0 0 1 0 1 1 0 0 0 3 another
+1 0 1 1 0 1 1 1 1 0 3 another
+1 0 0 1 0 1 0 0 0 0 2 another
+1 0 0 1 0 1 1 1 0 0 3 another
+1 0 0 1 0 0 1 0 1 0 3 another
+0 1 0 1 0 1 1 0 0 0 1 another
+1 0 1 1 0 1 1 1 1 0 4 another
+1 0 0 1 0 1 1 1 1 0 4 another
+1 0 1 1 0 1 1 1 1 0 0 another
+1 0 0 1 0 1 1 0 0 0 0 another
+1 0 0 1 0 0 1 0 0 0 3 another
+1 0 0 0 0 1 1 1 1 0 1 another
+1 0 0 1 0 1 1 1 0 0 4 another
+1 0 0 1 0 1 1 1 1 0 3 another
+1 1 0 1 0 1 1 0 1 0 1 another
+1 0 0 1 0 1 1 0 0 0 2 another
+1 0 0 1 0 1 1 1 1 0 3 another
+1 0 0 1 0 1 1 0 0 0 4 another
+1 0 1 1 0 1 1 1 1 1 0 another
+1 0 0 0 0 1 1 0 0 0 2 another
+1 0 0 1 0 0 1 1 1 0 3 another
+1 0 1 1 0 1 1 1 1 0 1 another
+1 0 1 1 1 1 1 0 0 0 1 another
+1 0 0 0 0 1 1 1 1 0 3 another
+1 0 1 1 1 0 0 0 0 1 3 another
+1 0 0 1 0 1 1 0 0 0 2 another
+1 0 0 1 1 1 1 1 1 0 3 another
+1 1 0 1 0 1 1 0 0 0 3 another
+1 0 0 1 1 0 1 0 0 1 0 another
+1 0 0 1 0 1 0 0 0 0 4 another
+1 0 0 1 0 1 1 0 0 0 3 another
+1 0 0 0 0 0 1 0 0 0 2 another
+1 0 0 0 0 1 1 0 0 0 0 another
+1 0 0 1 0 1 0 1 1 0 3 another
+0 1 0 1 0 1 1 0 0 0 4 another
+1 0 0 1 1 1 1 0 0 0 2 another
+1 0 1 1 0 1 1 0 0 0 0 another
+1 0 0 1 0 1 1 0 0 0 2 another
+1 0 0 1 0 0 1 0 0 0 3 another
+1 1 1 1 0 1 1 0 1 0 4 another
+1 0 0 1 0 1 1 0 1 0 4 another
+1 0 0 1 0 1 1 0 0 0 4 another
+1 0 0 1 0 1 1 1 0 1 1 another
+1 0 0 1 0 1 1 1 0 0 2 another
+0 0 1 1 0 1 1 0 0 0 1 another
+1 0 0 0 0 1 1 0 0 0 2 another
+1 0 0 1 0 1 1 0 0 0 2 another
+1 0 0 1 0 0 1 0 0 0 4 another
+1 0 0 0 0 0 0 0 0 1 4 another
+1 0 0 1 0 1 1 0 0 0 2 another
+1 0 0 1 1 1 0 0 0 0 2 another
+1 1 0 1 0 1 1 0 0 0 2 another
+0 1 0 1 0 1 1 0 0 0 3 another
+1 0 0 1 0 1 1 0 1 0 1 another
+1 1 0 0 0 1 0 1 1 0 1 another
+1 0 0 1 0 1 1 0 0 0 1 another
+0 0 0 1 0 1 1 1 0 0 0 another
+1 1 0 1 0 1 1 1 1 0 3 another
+0 1 0 1 0 1 1 1 1 0 1 another
+1 0 0 1 0 1 1 1 1 0 4 another
+1 1 0 1 0 1 1 1 1 0 1 another
+1 0 0 1 0 0 1 1 1 0 0 another
+1 0 0 1 0 1 1 1 1 0 2 another
+1 1 0 0 0 1 1 0 0 0 1 another
+1 0 0 1 0 1 1 1 1 0 1 another
+1 0 0 1 0 1 1 0 0 0 3 another
+1 0 0 1 0 0 0 0 0 0 4 another
+1 1 0 1 0 0 1 1 1 0 2 another
+1 0 0 1 0 1 1 1 1 0 4 another
+1 0 0 1 0 1 1 0 0 1 1 another
+0 0 0 1 0 0 1 1 0 0 1 another
+1 0 0 1 0 1 0 1 1 0 0 another
+1 0 0 0 0 1 1 0 0 0 4 another
+1 0 1 1 0 1 0 0 0 0 0 another
+1 0 0 1 0 1 1 1 1 0 2 another
+1 0 0 1 0 0 1 0 0 0 2 another
+1 0 0 1 0 1 1 1 1 0 2 another
+1 0 1 1 0 1 1 1 1 0 4 another
+1 1 0 1 0 1 1 1 1 0 2 another
+1 0 0 1 0 1 1 1 1 0 3 another
+1 0 0 0 0 1 1 1 1 0 2 another
+1 1 0 1 0 0 1 0 0 0 1 another
+1 0 0 1 0 0 1 0 1 0 4 another
+1 0 0 0 0 1 1 1 1 0 3 another
+0 0 1 1 0 1 1 0 1 0 3 another
+1 0 0 1 0 0 1 0 0 1 0 another
+1 0 0 1 0 1 1 0 0 1 4 another

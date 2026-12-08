@@ -29,6 +29,9 @@ import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
+import org.fcitx.fcitx5.android.engine.rs.RustBackspaceHold
+import org.fcitx.fcitx5.android.engine.rs.RustBoardTouch
+import org.fcitx.fcitx5.android.engine.rs.RustKeyResolver
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyAppearance
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture.GestureType
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
@@ -41,7 +44,6 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.ScenePanels
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneTouch
-import org.fcitx.fcitx5.android.input.keys.KeyResolver
 import org.fcitx.fcitx5.android.input.keys.KeyState
 import org.fcitx.fcitx5.android.input.learning.UndoChip
 import org.fcitx.fcitx5.android.input.popup.PopupAction
@@ -227,7 +229,7 @@ abstract class BaseKeyboard(
             longPressMillis = { longPressDelay.toLong() },
             down = down,
             strokes = ::drawsStrokes,
-            stroked = { path -> StrokeShape.classify(path)?.let { onAction(KeyAction.SymAction.stroke(it)) } },
+            stroked = { path -> RustBoardTouch.strokeOf(path)?.let { onAction(KeyAction.SymAction.stroke(it)) } },
             strokeLift = { prefs.keyboard.strokeLift.getValue().dp },
             tapKey = { x, y -> sceneKeys.touch?.find(x, y)?.takeIf { it.enabled }?.let { it.key.tap(it.cell, x, y) } },
             // the keys drawn: not a scene remade for a change not drawn yet
@@ -367,7 +369,7 @@ abstract class BaseKeyboard(
     }
 
     @VisibleForTesting
-    internal fun keyResolver(): KeyResolver? = resolving.resolver()
+    internal fun keyResolver(): RustKeyResolver? = resolving.resolver()
 
     @VisibleForTesting
     internal val resolvedKeys: KeyResolving get() = resolving
@@ -889,7 +891,7 @@ internal fun spaceLongPressTakesTouch(behavior: SpaceLongPressBehavior, voiceRea
 }
 
 // a held ⌫ stops once what was typed as it began is all deleted, decided on the host's thread
-private fun withHold(action: KeyAction, hold: BackspaceHold): KeyAction =
+private fun withHold(action: KeyAction, hold: RustBackspaceHold): KeyAction =
     if (isBackspace(action)) (action as KeyAction.SymAction).copy(hold = hold) else action
 
 private fun isBackspace(action: KeyAction) = action is KeyAction.SymAction && action.sym.sym == FcitxKeyMapping.FcitxKey_BackSpace

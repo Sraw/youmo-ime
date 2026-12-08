@@ -1,0 +1,300 @@
+move false
+up -1
+move true
+move false
+up 0
+move false
+up 1
+move false
+up -1
+down
+move true
+move false
+move false
+move false
+up 0
+down
+move true
+move false
+move false
+up 1
+up 1
+move true
+move false
+move true
+up 0
+move false
+move false
+up -1
+down
+move true
+up 0
+up 1
+up 1
+move false
+move true
+up -1
+move false
+up -1
+move false
+move false
+move false
+up 1
+move false
+move false
+move false
+up 0
+move false
+down
+up 1
+move false
+down
+up 0
+up 0
+down
+up 0
+up 1
+up -1
+move true
+move true
+down
+up 0
+move true
+up 0
+move false
+move false
+up 1
+down
+up -1
+up -1
+down
+move false
+move false
+down
+move true
+move false
+up 0
+up 1
+move false
+move false
+move true
+move true
+move false
+up 0
+up 0
+up -1
+up 1
+move false
+move true
+up 1
+move false
+move true
+up 0
+move false
+up -1
+move false
+up 0
+move false
+up 1
+up -1
+move false
+up -1
+up 1
+move true
+up 0
+move true
+down
+move false
+up 0
+move true
+move false
+up 1
+up -1
+up 0
+up 1
+move false
+move false
+move false
+up 0
+down
+up 1
+up 0
+down
+move true
+move false
+up 1
+move false
+up 0
+up -1
+move false
+down
+down
+move false
+up -1
+down
+up -1
+up -1
+up 1
+move true
+move false
+move true
+move false
+move false
+up 0
+move false
+move false
+up 1
+up -1
+up 0
+move false
+up -1
+up 0
+up 1
+up -1
+up 0
+up -1
+up -1
+move false
+move false
+move false
+up 1
+down
+down
+up 1
+down
+move false
+up 0
+move false
+up 1
+move true
+up -1
+move false
+up 1
+up 0
+up 1
+move true
+move false
+up -1
+down
+up 1
+move false
+down
+move true
+up 1
+move false
+move false
+move false
+move true
+move true
+up 0
+move true
+move false
+move true
+up 0
+up 0
+up -1
+up -1
+move false
+down
+move false
+move false
+move false
+up 0
+move false
+up 1
+up -1
+move false
+up 1
+down
+move false
+move false
+up 1
+move true
+move false
+up 1
+move false
+move false
+up -1
+up 0
+up 0
+up 1
+down
+move false
+up -1
+down
+move false
+up 1
+up 1
+up 1
+down
+up 0
+move false
+up 0
+up -1
+up 0
+move true
+move true
+move false
+up 0
+move true
+move true
+move false
+up -1
+up -1
+up 1
+move true
+move true
+down
+move false
+down
+down
+move false
+up -1
+down
+up 0
+move false
+move false
+up 1
+up 1
+move true
+up -1
+up 0
+down
+down
+up 1
+move true
+up -1
+up -1
+down
+up 1
+down
+up 0
+move false
+move false
+move false
+move true
+up 1
+move false
+move true
+up 0
+move false
+move false
+up 0
+down
+move true
+move false
+up -1
+move false
+up -1
+move true
+up 1
+move false
+move true
+down
+down
+up -1
+move true
+move false
+up 1
+up 0
+down

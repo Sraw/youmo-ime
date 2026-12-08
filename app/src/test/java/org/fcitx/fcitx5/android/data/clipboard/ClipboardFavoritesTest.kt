@@ -12,6 +12,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.data.Restores
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.Favorited
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -28,6 +29,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import timber.log.Timber
+import java.io.File
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -315,5 +317,39 @@ class ClipboardFavoritesTest {
             "the file gone with the rows" to { assertTrue(gone) },
             "none back at the next open" to { assertEquals(0, ClipboardManager.favoriteCount) },
         )
+    }
+
+    // a .youmobackup's restore leaves the clipboard as it is, so giving it up brings nothing cleared back
+    @Test
+    fun aFavouriteAddedSinceTheClearingOutlivesTheRestoreGivenUp() = runBlocking {
+        val committed = File(appContext.filesDir, ".youmo-restore/t/COMMITTED.json").apply { parentFile!!.mkdirs(); writeText("{}") }
+        val again = File(appContext.noBackupFilesDir, "clipboard-to-clear")
+        try {
+            ClipboardManager.nukeTable()
+            copy("公园")
+            ClipboardManager.favorite(recentId("公园"))
+            // Restores.abandon's
+            assertTrue(File(appContext.noBackupFilesDir, "clipboard-cleared").renameTo(again))
+        } finally {
+            committed.parentFile!!.parentFile!!.deleteRecursively()
+        }
+        Restores.afterStart(appContext)
+        val until = System.currentTimeMillis() + 10_000
+        while (again.exists() && System.currentTimeMillis() < until) Thread.sleep(10)
+        assertFalse(again.exists())
+        assertEquals(listOf("公园"), favorites())
+    }
+
+    @Test
+    fun whatWasClearedAndCameBackIsClearedAgain() = runBlocking {
+        for (text in listOf("旧", "新")) copy(text)
+        ClipboardManager.favorite(recentId("旧"), now = 1000)
+        ClipboardManager.favorite(recentId("新"), now = 3000)
+        ClipboardManager.clearBefore(0, Long.MAX_VALUE)
+        assertEquals(emptyList<String>() to listOf("新", "旧"), recent() to favorites())
+        ClipboardManager.clearBefore(2000, 2000)
+        assertEquals(listOf("新"), favorites())
+        ClipboardManager.clearBefore(4000, 4000)
+        assertEquals(0, ClipboardManager.favoriteCount)
     }
 }

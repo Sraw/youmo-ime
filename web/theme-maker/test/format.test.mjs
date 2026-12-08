@@ -317,9 +317,10 @@ test("the page made without --engine holds no engine; the page built holds the b
   assert.equal(blockOf(html, 'youmo-engine'), NO_ENGINE);
   const engine = blockOf(built(), 'youmo-engine');
   assert.equal(engine, engineText(), 'the page built has another engine');
-  // no minifier without npm here: held just above its size so that it grows only on purpose
-  assert.ok(Buffer.byteLength(engine) <= 2_193_000, 'the engine is ' + Buffer.byteLength(engine) + ' bytes');
-  assert.match(engine, /globalThis\['youmo-engine'\] = factory\(/);
+  // no minifier without npm here: held some 10 KB above its size (zlibs differ by a few) so that it grows only on purpose
+  // (the skin converter's Kotlin/JS 1,647 KB, the wasm 585 KB in base64, the page's side of it 39 KB)
+  assert.ok(Buffer.byteLength(engine) <= 2_281_000, 'the engine is ' + Buffer.byteLength(engine) + ' bytes');
+  assert.match(engine, /globalThis\['youmo-engine'\] = engine;/);
   const rest = (page) => page.replace(/<script id="youmo-engine">[\s\S]*?<\/script>/, '').replace(/script-src [^;]*;/, '');
   assert.equal(rest(built()), rest(html));
 });
@@ -408,7 +409,7 @@ test('each page runs only its own scripts, by their hashes, without the engine a
     assert.ok(!dirs['script-src'].includes("'unsafe-inline'"));
     const run = [...page.matchAll(/<script(?![^>]*type="application\/json")[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
     assert.equal(run.length, count, what);
-    assert.deepEqual(dirs['script-src'], run.map((t) => "'sha256-" + createHash('sha256').update(t).digest('base64') + "'"), what);
+    assert.deepEqual(dirs['script-src'], ["'wasm-unsafe-eval'"].concat(run.map((t) => "'sha256-" + createHash('sha256').update(t).digest('base64') + "'")), what);
   }
 });
 

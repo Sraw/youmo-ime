@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engine preview</title>
 <!-- The engine's preview (060-render-p3 W1), for development only: any board, theme, size and form drawn by
-     lib/keyboard-scene's library as the app draws it. Served by dev/serve.mjs; not the maker's page, never
+     the page's engine as the app draws it. Served by dev/serve.mjs; not the maker's page, never
      published. ?shot=<name>[&pressed=<id>] draws a snapshot's ask as the JVM's tests made it (facade/shots.json),
      measured as they were (FixedMeasurer), and writes the canvas as a PNG data URL into #out: test/pixel-smoke.mjs. -->
 <style>
@@ -45,9 +45,8 @@
 <canvas id="canvas"></canvas>
 <pre id="out"></pre>
 <script src="/engine.js"></script>
-<script>
-'use strict';
-const E = globalThis['youmo-engine'].YoumoEngine;
+<script type="module">
+const E = await globalThis['youmo-engine'].ready;
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let icons = {};

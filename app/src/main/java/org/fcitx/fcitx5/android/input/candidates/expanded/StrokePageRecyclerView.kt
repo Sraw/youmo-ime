@@ -13,6 +13,7 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import androidx.recyclerview.widget.RecyclerView
+import org.fcitx.fcitx5.android.engine.rs.RustPageStroke
 import org.fcitx.fcitx5.android.input.keyboard.CustomGestureView
 import org.fcitx.fcitx5.android.input.keyboard.GlideInput
 import org.fcitx.fcitx5.android.input.keyboard.PageStrokeTouch
@@ -45,7 +46,7 @@ class StrokePageRecyclerView(context: Context, attrs: AttributeSet?) : RecyclerV
     /** `h s p n z`. */
     var stroked: (Char) -> Unit = {}
 
-    private val touch = PageStrokeTouch()
+    private val touch = RustPageStroke()
 
     // decided at its down, and the list told a cancel of it already
     private var drawing = false
@@ -90,7 +91,7 @@ class StrokePageRecyclerView(context: Context, attrs: AttributeSet?) : RecyclerV
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
-            drawing = scrollState == SCROLL_STATE_IDLE && finger(ev) && draws()
+            drawing = scrollState == SCROLL_STATE_IDLE && finger(ev) && touch.loaded && draws()
             listCancelled = false
             if (drawing) {
                 downGeneration = generation
@@ -102,7 +103,8 @@ class StrokePageRecyclerView(context: Context, attrs: AttributeSet?) : RecyclerV
             // the cell pressed, its long press timed
             MotionEvent.ACTION_DOWN -> super.dispatchTouchEvent(ev)
             MotionEvent.ACTION_MOVE -> moved(ev)
-            MotionEvent.ACTION_POINTER_DOWN -> touch.otherDown()
+            // swallowed
+            MotionEvent.ACTION_POINTER_DOWN -> Unit
             MotionEvent.ACTION_POINTER_UP -> {
                 val i = ev.actionIndex
                 lifted(ev, touch.pointerUp(ev.getPointerId(i), ev.getX(i), ev.getY(i), ev.eventTime))
@@ -171,6 +173,7 @@ class StrokePageRecyclerView(context: Context, attrs: AttributeSet?) : RecyclerV
     override fun draw(c: Canvas) {
         super.draw(c)
         if (!trailShown) return
+        touch.readPoints()
         val p = touch.points
         path.rewind()
         path.moveTo(p[0], p[1])

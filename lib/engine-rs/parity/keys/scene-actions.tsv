@@ -1,0 +1,700 @@
+null	keypad 5
+Commit U+4E00	text commit:U+4E00
+Command aU+D800	text aU+D800
+Sym 	text sym:
+Command Sym:U+4E00	text Sym:U+4E00
+Command emoji-search:a\nb	text emoji-search:a\nb
+null	null
+null	text code:a
+null	text emoji-search:4E00
+null	keypad 5
+Command U+4E00	text U+4E00
+null	text x:😀
+Command 	text 
+Commit 10	text commit:10
+Command picker: 	action Command picker: 
+null	text keypad:
+Command Sym:a	keypad 5
+Command action:a\nb	action Command action:a\nb
+null	text x:U+110000
+Command Sym:off	text Sym:off
+Command :U+D800	action Command :U+D800
+null	null
+Placeholder U+4E00	action Placeholder U+4E00
+Picker x:y	text picker:x:y
+Command capson	text capson
+Command 	keypad 5
+null	keypad 5
+Picker 5	keypad 5
+Command U+D800	action Command U+D800
+null	keypad 5
+null	keypad 5
+Command caps5	keypad 5
+null	text emoji-search:x:y
+Command Sym:lock	text Sym:lock
+Command aU+D800	text aU+D800
+null	keypad 5
+Layout -0	text layout:-0
+Command action:a\nb	keypad 5
+Command :-0	text :-0
+Shortcut 😀	action Shortcut 😀
+Placeholder +7	keypad 5
+Command : 	text : 
+null	text code:
+Commit off	action Commit off
+Command aU+D800	action Command aU+D800
+null	keypad 5
+Command -:a\nb	keypad 5
+Layout 10	keypad 5
+Command aa	text aa
+Command Sym:x:y	text Sym:x:y
+Shortcut -0	keypad 5
+Command picker: 	text picker: 
+Commit off	text commit:off
+null	keypad 5
+Command -: 	text -: 
+Shortcut lock	text shortcut:lock
+Picker U+4E00	text picker:U+4E00
+null	text x:x:y
+Command capsU+110000	keypad 5
+Command commit: 	text commit: 
+Sym x:y	text sym:x:y
+Command shortcut: 	action Command shortcut: 
+Shortcut off	keypad 5
+null	text -:😀
+Shortcut 😀	text shortcut:😀
+Shortcut 	action Shortcut 
+null	null
+Shortcut 4E00	action Shortcut 4E00
+Command x:a\nb	text x:a\nb
+null	text keypad:4E00
+null	keypad 5
+Placeholder U+4E00	keypad 5
+null	null
+Command a4E00	text a4E00
+null	text keypad:4E00
+Layout U+D800	action Layout U+D800
+Command caps: 	action Command caps: 
+Layout 10	text layout:10
+Command aoff	text aoff
+Picker null	text picker:
+null	null
+Shortcut 4E00	action Shortcut 4E00
+Command commit:a\nb	keypad 5
+Sym U+D800	text sym:U+D800
+null	text keypad:
+null	text x:lock
+null	text keypad:
+Layout x:y	text layout:x:y
+null	null
+Sym 	text sym:
+Layout U+4E00	action Layout U+4E00
+Command 10	action Command 10
+null	keypad 5
+Sym a	action Sym a
+null	null
+Placeholder off	keypad 5
+Commit a	keypad 5
+Command aa\nb	keypad 5
+Shortcut -0	action Shortcut -0
+Shortcut 😀	text shortcut:😀
+Command 	action Command 
+null	text x:10
+Command a4E00	text a4E00
+Command emoji-search:a\nb	action Command emoji-search:a\nb
+EmojiSearch on	keypad 5
+Command a 	action Command a 
+null	keypad 5
+null	text -:U+D800
+Command a 	text a 
+Command keypad: 	text keypad: 
+null	keypad 5
+Shortcut lock	keypad 5
+Sym a	keypad 5
+Placeholder -0	text action:-0
+Shortcut x:y	text shortcut:x:y
+Command a+7	text a+7
+Placeholder a	text action:a
+Command caps-0	keypad 5
+null	null
+null	text code:
+null	text code:U+D800
+null	text caps:😀
+Command capson	action Command capson
+Placeholder +7	keypad 5
+Picker 4E00	keypad 5
+Command Sym:10	text Sym:10
+null	text -:4E00
+Command aa\nb	action Command aa\nb
+Commit off	text commit:off
+null	text caps:+7
+Commit 😀	text commit:😀
+Command a4E00	text a4E00
+Shortcut 10	keypad 5
+null	null
+Sym U+110000	keypad 5
+Shortcut a	action Shortcut a
+Command Sym:lock	text Sym:lock
+Command a+7	text a+7
+Placeholder +7	action Placeholder +7
+Shortcut -0	action Shortcut -0
+null	text emoji-search:
+null	keypad 5
+null	null
+Command Sym:+7	keypad 5
+Command Sym:+7	keypad 5
+null	null
+null	keypad 5
+Caps false	text caps
+Sym U+110000	action Sym U+110000
+Picker off	text picker:off
+Shortcut +7	text shortcut:+7
+Picker +7	text picker:+7
+null	null
+Command :off	text :off
+Sym a	keypad 5
+Command :-0	text :-0
+null	null
+Command shortcut: 	text shortcut: 
+Layout U+110000	action Layout U+110000
+Command aoff	text aoff
+Layout lock	action Layout lock
+null	text ax:y
+Picker a	keypad 5
+null	text x:10
+Sym 10	text sym:10
+Code 19968	action Code 19968
+Command Sym: 	text Sym: 
+null	keypad 5
+null	keypad 5
+null	keypad 5
+Command a\nb	keypad 5
+null	text emoji-search:10
+Command a-0	text a-0
+Commit +7	keypad 5
+Commit off	text commit:off
+null	text x:U+D800
+Command Sym:U+D800	text Sym:U+D800
+Command :x:y	action Command :x:y
+null	keypad 5
+Caps false	text caps
+null	null
+null	keypad 5
+null	keypad 5
+Sym 	text sym:
+Command capson	text capson
+null	null
+Placeholder 	action Placeholder 
+Command 4E00	text 4E00
+Shortcut 5	text shortcut:5
+Layout 5	text layout:5
+null	text -:
+null	keypad 5
+Layout lock	text layout:lock
+null	null
+Commit +7	action Commit +7
+Command caps😀	text caps😀
+Command sym: 	text sym: 
+Keypad 5	keypad 5
+Command Sym:off	text Sym:off
+Picker a	keypad 5
+Commit x:y	keypad 5
+Command Sym:U+D800	text Sym:U+D800
+null	keypad 5
+Command capsU+110000	text capsU+110000
+Command :off	text :off
+Command caps 	text caps 
+Command -:a\nb	text -:a\nb
+Placeholder a	keypad 5
+Command 	action Command 
+Command :U+110000	text :U+110000
+Command -:a\nb	action Command -:a\nb
+null	text caps:10
+null	text x:a
+Command layout:a\nb	text layout:a\nb
+Layout x:y	keypad 5
+Command shortcut:a\nb	text shortcut:a\nb
+null	keypad 5
+Command -0	keypad 5
+Key a	press a
+Shortcut x:y	text shortcut:x:y
+Command a-0	action Command a-0
+null	keypad 5
+Command :+7	text :+7
+null	keypad 5
+null	null
+null	text x:x:y
+Command picker: 	text picker: 
+null	null
+Command :a	action Command :a
+Placeholder 10	action Placeholder 10
+null	text x:4E00
+Sym 	keypad 5
+Command Sym:on	action Command Sym:on
+Placeholder 4E00	text action:4E00
+null	text emoji-search:
+null	keypad 5
+Command alock	text alock
+Placeholder x:y	action Placeholder x:y
+Command aU+110000	action Command aU+110000
+null	text caps:U+D800
+Command 	keypad 5
+Sym off	action Sym off
+Picker 4E00	text picker:4E00
+Layout U+110000	keypad 5
+Command a😀	text a😀
+Sym U+110000	text sym:U+110000
+Command a10	text a10
+Picker 10	text picker:10
+Command : 	text : 
+Placeholder 😀	keypad 5
+Command -0	text -0
+Commit U+D800	keypad 5
+null	null
+EmojiSearch off	text emoji-search:off
+Picker on	text picker:on
+Picker lock	keypad 5
+Command aoff	keypad 5
+null	keypad 5
+Command caps:a\nb	keypad 5
+Placeholder off	text action:off
+Commit 😀	action Commit 😀
+Commit U+D800	keypad 5
+Command aU+4E00	action Command aU+4E00
+null	null
+null	text emoji-search:U+D800
+Key 😀	keypad 5
+null	null
+Command Sym:on	text Sym:on
+null	text ax:y
+Command caps5	action Command caps5
+Command caps+7	keypad 5
+Command aa	keypad 5
+null	null
+Command capsa	text capsa
+Command Sym:5	keypad 5
+Picker U+4E00	keypad 5
+Layout 5	text layout:5
+Picker U+110000	keypad 5
+Code 19968	text code:U+4E00
+Commit lock	action Commit lock
+Command :on	text :on
+null	null
+null	text -:
+Command Sym:😀	text Sym:😀
+null	text -:x:y
+Command Sym:😀	action Command Sym:😀
+null	text x:4E00
+Command Sym:x:y	text Sym:x:y
+EmojiSearch off	text emoji-search:off
+null	null
+null	text keypad:😀
+Command lock	action Command lock
+Command : 	action Command : 
+Command :+7	action Command :+7
+Commit off	action Commit off
+null	null
+EmojiSearch off	text emoji-search:off
+Sym x:y	text sym:x:y
+Command Sym:lock	text Sym:lock
+null	keypad 5
+null	null
+Command capsU+110000	action Command capsU+110000
+Shortcut 	action Shortcut 
+Command a+7	keypad 5
+Command Sym:5	action Command Sym:5
+Sym 10	text sym:10
+Shortcut 5	keypad 5
+Command U+D800	text U+D800
+Command -0	text -0
+Command Sym:	text Sym:
+Command capsU+D800	action Command capsU+D800
+Placeholder 5	action Placeholder 5
+Sym on	keypad 5
+null	text code:😀
+Command :4E00	keypad 5
+Placeholder lock	action Placeholder lock
+null	null
+null	keypad 5
+Sym U+D800	action Sym U+D800
+null	text caps:off
+Command on	keypad 5
+Picker lock	keypad 5
+Layout U+110000	text layout:U+110000
+Command aa	text aa
+Command :off	action Command :off
+Layout lock	text layout:lock
+Command :U+4E00	keypad 5
+Shortcut +7	action Shortcut +7
+Command a\nb	text a\nb
+Command :on	text :on
+Commit 	action Commit 
+null	keypad 5
+Command :-0	text :-0
+null	keypad 5
+Commit 5	keypad 5
+null	null
+Layout 😀	text layout:😀
+null	text code:+7
+null	null
+Command Sym:+7	keypad 5
+null	text x:5
+null	text emoji-search:5
+Picker +7	action Picker +7
+null	text x:x:y
+Command aoff	text aoff
+Shortcut 10	text shortcut:10
+null	null
+null	null
+Key a	text a
+Command Sym:U+110000	text Sym:U+110000
+Sym 😀	keypad 5
+Command Sym:on	keypad 5
+Placeholder 4E00	text action:4E00
+null	text x:lock
+Picker a	keypad 5
+null	null
+Command Sym:😀	text Sym:😀
+null	text caps:😀
+Command :x:y	text :x:y
+Command :+7	action Command :+7
+null	keypad 5
+null	text code:U+D800
+null	keypad 5
+Command Sym:on	text Sym:on
+Command :+7	text :+7
+Command shortcut: 	text shortcut: 
+Commit +7	text commit:+7
+null	text code:a
+null	keypad 5
+Picker 5	text picker:5
+Commit U+D800	text commit:U+D800
+null	text code:+7
+null	keypad 5
+Command shortcut:a\nb	text shortcut:a\nb
+Sym 4E00	keypad 5
+Command U+D800	text U+D800
+Key a	keypad 5
+Command alock	text alock
+null	text code:4E00
+null	text x:on
+null	null
+Sym 5	text sym:5
+Shortcut +7	keypad 5
+EmojiSearch on	keypad 5
+Code 19968	text code:U+4E00
+Command :lock	text :lock
+Command x: 	text x: 
+Sym a	keypad 5
+Shortcut 	keypad 5
+null	null
+Command Sym:a	text Sym:a
+Commit U+D800	text commit:U+D800
+null	text caps:on
+Caps false	keypad 5
+null	null
+Shortcut U+110000	keypad 5
+null	text layout:
+Command a 	keypad 5
+Command :a	text :a
+Command 4E00	text 4E00
+null	null
+Sym +7	action Sym +7
+Command -:a\nb	action Command -:a\nb
+Picker +7	text picker:+7
+Command capsa\nb	action Command capsa\nb
+null	text caps:U+4E00
+null	text keypad:x:y
+Command shortcut: 	keypad 5
+Command Sym:😀	action Command Sym:😀
+Command capsU+110000	keypad 5
+Command Sym:x:y	text Sym:x:y
+Command +7	text +7
+Command action: 	text action: 
+Command picker:a\nb	action Command picker:a\nb
+Shortcut off	action Shortcut off
+null	text caps:on
+Commit 10	keypad 5
+Picker null	text picker:
+Command picker:a\nb	text picker:a\nb
+Command caps: 	action Command caps: 
+Picker +7	action Picker +7
+null	keypad 5
+null	text caps:4E00
+Caps true	text caps:lock
+Sym 😀	text sym:😀
+Command keypad: 	action Command keypad: 
+Placeholder off	text action:off
+null	keypad 5
+Key a	press a
+Commit -0	action Commit -0
+null	text keypad:4E00
+null	keypad 5
+Layout U+D800	action Layout U+D800
+Command :5	text :5
+null	keypad 5
+null	text keypad:U+110000
+Command layout: 	text layout: 
+Caps true	text caps:lock
+null	text x:off
+Command capson	text capson
+Command emoji-search: 	text emoji-search: 
+Command Sym:😀	action Command Sym:😀
+null	text code:a
+Shortcut -0	keypad 5
+Picker U+D800	text picker:U+D800
+Placeholder U+D800	text action:U+D800
+null	keypad 5
+Placeholder 	keypad 5
+Command keypad:a\nb	text keypad:a\nb
+null	null
+Command :lock	text :lock
+Command :lock	action Command :lock
+null	text x:
+Command :10	keypad 5
+Placeholder 10	text action:10
+Keypad 5	text keypad:5
+Shortcut U+D800	text shortcut:U+D800
+Commit 10	text commit:10
+null	text code:a
+Key a	text a
+Command code:a\nb	text code:a\nb
+null	text layout:
+Picker null	text picker:
+null	null
+Command off	text off
+null	null
+null	null
+Command action: 	keypad 5
+Command Sym:x:y	text Sym:x:y
+Command Sym:	action Command Sym:
+Command 	action Command 
+null	keypad 5
+Command code:a\nb	action Command code:a\nb
+Command :4E00	text :4E00
+null	text caps:
+Command :lock	text :lock
+null	keypad 5
+Shortcut U+D800	text shortcut:U+D800
+Command :lock	text :lock
+Picker +7	keypad 5
+Command :x:y	text :x:y
+Code 19968	action Code 19968
+Command :a\nb	text :a\nb
+Picker lock	text picker:lock
+Command Sym:a	action Command Sym:a
+null	keypad 5
+null	text -:U+D800
+Command picker: 	text picker: 
+null	text emoji-search:5
+Command :😀	text :😀
+Command a4E00	keypad 5
+null	keypad 5
+Placeholder 4E00	text action:4E00
+null	null
+Placeholder 10	action Placeholder 10
+Shortcut U+D800	text shortcut:U+D800
+Command Sym:4E00	text Sym:4E00
+Commit 5	text commit:5
+Command caps😀	text caps😀
+Layout U+4E00	action Layout U+4E00
+Sym -0	action Sym -0
+null	text keypad:on
+Keypad 7	text keypad:+7
+Command :lock	text :lock
+Command caps-0	text caps-0
+null	keypad 5
+Placeholder U+110000	action Placeholder U+110000
+Command -:a\nb	action Command -:a\nb
+null	keypad 5
+Keypad 7	action Keypad 7
+Command Sym:lock	text Sym:lock
+Shortcut U+D800	text shortcut:U+D800
+Sym off	text sym:off
+null	text -:
+Key a	press a
+null	text -:10
+Command -: 	action Command -: 
+Command off	text off
+null	null
+Command -:a\nb	keypad 5
+null	text x:off
+Command shortcut: 	text shortcut: 
+Shortcut U+D800	action Shortcut U+D800
+Layout -0	keypad 5
+null	text emoji-search:lock
+Sym U+110000	text sym:U+110000
+Key a	keypad 5
+Placeholder 	action Placeholder 
+Shortcut -0	text shortcut:-0
+Command Sym:	text Sym:
+Picker U+110000	text picker:U+110000
+Sym on	text sym:on
+Command Sym:on	text Sym:on
+Commit U+4E00	text commit:U+4E00
+Command picker: 	keypad 5
+null	null
+Shortcut -0	text shortcut:-0
+Shortcut off	action Shortcut off
+Picker 😀	action Picker 😀
+null	text -:off
+Command capsa	text capsa
+null	null
+Command : 	keypad 5
+Command :a	action Command :a
+Sym U+110000	action Sym U+110000
+null	keypad 5
+EmojiSearch off	text emoji-search:off
+null	text keypad:U+110000
+null	text code:😀
+Command -:a\nb	text -:a\nb
+Commit x:y	keypad 5
+Command on	text on
+Key :	action Key :
+Command a-0	keypad 5
+Command capsU+4E00	text capsU+4E00
+Command :10	keypad 5
+Command Sym:4E00	text Sym:4E00
+Sym 	text sym:
+Commit lock	action Commit lock
+Placeholder on	keypad 5
+Command Sym:	action Command Sym:
+Shortcut +7	text shortcut:+7
+Command caps10	action Command caps10
+null	keypad 5
+null	text keypad:
+Placeholder off	text action:off
+Keypad 0	keypad 5
+Layout off	text layout:off
+Command caps+7	text caps+7
+null	keypad 5
+null	text code:10
+Placeholder a	action Placeholder a
+null	null
+Command shortcut: 	action Command shortcut: 
+null	keypad 5
+Command keypad:a\nb	action Command keypad:a\nb
+Placeholder x:y	action Placeholder x:y
+Command -0	keypad 5
+null	text x:5
+Command 4E00	text 4E00
+Caps false	text caps
+Command Sym:U+D800	text Sym:U+D800
+null	text x:x:y
+Command Sym:+7	action Command Sym:+7
+Command x: 	keypad 5
+null	text emoji-search:😀
+null	text x:on
+Command :off	text :off
+Picker on	action Picker on
+null	text emoji-search:10
+Shortcut on	text shortcut:on
+Commit lock	text commit:lock
+Sym 4E00	text sym:4E00
+null	keypad 5
+Key  	action Key  
+Placeholder U+D800	keypad 5
+Command emoji-search:a\nb	text emoji-search:a\nb
+Command off	keypad 5
+null	text x:
+Command a😀	keypad 5
+Command capsa	action Command capsa
+Sym x:y	keypad 5
+null	text -:+7
+Picker 😀	text picker:😀
+Commit x:y	keypad 5
+null	text emoji-search:x:y
+Shortcut 	text shortcut:
+Command Sym:+7	text Sym:+7
+Command action:a\nb	keypad 5
+null	text capsx:y
+Sym U+D800	action Sym U+D800
+Layout x:y	text layout:x:y
+Shortcut 4E00	keypad 5
+Key  	press  
+Sym 10	text sym:10
+null	null
+Sym U+4E00	action Sym U+4E00
+Command 	keypad 5
+Command shortcut:a\nb	text shortcut:a\nb
+Commit x:y	text commit:x:y
+Picker U+D800	keypad 5
+null	keypad 5
+Placeholder 10	action Placeholder 10
+Command aa	text aa
+null	null
+null	text emoji-search:4E00
+null	text x:U+D800
+Shortcut 5	action Shortcut 5
+Command aa	text aa
+Layout +7	keypad 5
+Command sym:a\nb	keypad 5
+Layout U+4E00	text layout:U+4E00
+Command layout:a\nb	action Command layout:a\nb
+null	text x:-0
+Command :U+110000	text :U+110000
+Command caps10	action Command caps10
+null	null
+Caps true	action Caps true
+Command :U+D800	keypad 5
+null	text emoji-search:+7
+null	text caps:U+110000
+null	text caps:on
+null	keypad 5
+null	text -:5
+null	keypad 5
+Placeholder on	text action:on
+Command a\nb	text a\nb
+Shortcut off	keypad 5
+Command U+D800	action Command U+D800
+null	null
+Command sym:a\nb	keypad 5
+Shortcut x:y	text shortcut:x:y
+Command :a\nb	text :a\nb
+Shortcut 5	action Shortcut 5
+Keypad 0	keypad 5
+null	text x:x:y
+null	keypad 5
+Layout x:y	text layout:x:y
+Command x: 	action Command x: 
+Commit off	action Commit off
+Command :5	keypad 5
+Keypad 7	text keypad:+7
+null	keypad 5
+null	text caps:4E00
+Commit 5	text commit:5
+Commit U+D800	text commit:U+D800
+null	text x:4E00
+Command picker: 	keypad 5
+Command caps5	action Command caps5
+Command -0	text -0
+Command :off	text :off
+Command aon	keypad 5
+Command :U+110000	keypad 5
+null	keypad 5
+null	null
+Picker 4E00	text picker:4E00
+Sym 😀	text sym:😀
+null	keypad 5
+Commit lock	text commit:lock
+Command a5	text a5
+Command capsU+4E00	text capsU+4E00
+null	text caps:x:y
+null	text code:
+Command capsU+4E00	keypad 5
+Commit 	text commit:
+Sym U+4E00	text sym:U+4E00
+Command a-0	text a-0
+Sym 	keypad 5
+Picker +7	text picker:+7
+Commit x:y	text commit:x:y
+Command layout:a\nb	action Command layout:a\nb
+Placeholder U+D800	text action:U+D800
+Command aoff	text aoff
+Command x: 	text x: 
+null	text caps:on
+Command Sym:4E00	text Sym:4E00
+Command U+110000	action Command U+110000
+null	text x:5
+Placeholder U+4E00	action Placeholder U+4E00
+Command +7	text +7

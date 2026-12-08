@@ -1,0 +1,4000 @@
+afresh
+press 4 ghi 299
+auto 1
+auto 1
+peek 1 ,。?! 50
+peek 4 ghi 50
+reset
+shift 1
+reset
+reset
+auto 0
+typed
+peek 4 ghi 301
+auto 1
+peek 1 ,。?! 299
+press 4 ghi -1
+press 4 ghi -1
+attached
+shift 0
+press 5 j 0
+peek 4 ghi 300
+shift 0
+press 1 ,。?! 300
+press 5 j 50
+shift 0
+auto 1
+auto 1
+press 4 ghi 300
+auto 0
+reset
+typed
+shift 0
+typed
+auto 0
+shift 0
+press 5 j 0
+press 6  299
+press 4 ghi -1
+reset
+caps NONE 0
+auto 0
+press 6  50
+press 4 ghi 301
+press 6  301
+peek 4 ghi 301
+caps LOCK 0
+reset
+auto 0
+auto 0
+attached
+shift 0
+reset
+press 5 j 100
+peek 6  0
+typed
+auto 0
+press 4 ghi 0
+press 1 ,。?! 301
+typed
+press 6  0
+peek 4 ghi 50
+reset
+auto 0
+caps ONCE 0
+press 4 ghi 100
+press 1 ,。?! 0
+press 1 ,。?! 299
+caps ONCE 0
+auto 0
+auto 1
+typed
+press 5 j 301
+reset
+new 300
+press 1 ,。?! 300
+attached
+shift 0
+shift 0
+auto 1
+shift 0
+shift 0
+caps NONE 0
+auto 0
+typed
+reset
+auto 1
+shift 0
+press 6  299
+caps LOCK 0
+press 1 ,。?! 0
+shift 0
+shift 0
+typed
+press 5 j -1
+auto 1
+typed
+press 4 ghi 300
+typed
+press 6  -1
+auto 0
+auto 0
+press 1 ,。?! -1
+typed
+reset
+auto 0
+typed
+caps NONE 1
+peek 6  300
+shift 1
+new 300
+auto 0
+new 0
+press 4 ghi 299
+press 5 j 50
+press 1 ,。?! 0
+typed
+typed
+peek 5 j 299
+reset
+caps ONCE 1
+auto 1
+typed
+attached
+press 5 j -1
+shift 0
+press 6  301
+reset
+press 4 ghi 300
+typed
+peek 6  100
+peek 1 ,。?! 300
+changed
+press 4 ghi -1
+press 4 ghi 100
+auto 0
+shift 1
+press 5 j 300
+changed
+caps NONE 1
+shift 0
+new 300
+typed
+caps ONCE 1
+shift 0
+peek 4 ghi -1
+auto 1
+press 4 ghi 300
+changed
+press 6  -1
+typed
+press 4 ghi 0
+press 5 j 100
+auto 1
+typed
+caps NONE 1
+caps ONCE 0
+peek 5 j 301
+typed
+typed
+peek 4 ghi 301
+caps NONE 1
+peek 6  0
+typed
+auto 0
+shift 0
+caps ONCE 1
+shift 1
+shift 1
+press 4 ghi 299
+press 4 ghi 0
+peek 1 ,。?! 299
+reset
+press 4 ghi 299
+peek 5 j 0
+press 4 ghi 50
+typed
+press 6  100
+typed
+typed
+peek 6  299
+auto 1
+peek 4 ghi 300
+auto 1
+press 4 ghi 0
+typed
+shift 0
+peek 5 j 299
+caps NONE 0
+peek 5 j 301
+auto 1
+reset
+caps NONE 1
+press 4 ghi 299
+auto 0
+caps NONE 1
+auto 0
+auto 1
+press 1 ,。?! 100
+press 5 j 300
+typed
+typed
+reset
+changed
+auto 0
+shift 0
+typed
+caps NONE 1
+shift 0
+auto 0
+auto 0
+press 5 j 0
+press 1 ,。?! 301
+auto 0
+new 300
+peek 4 ghi 300
+press 4 ghi 0
+shift 1
+press 1 ,。?! 0
+press 4 ghi -1
+peek 5 j 299
+typed
+caps NONE 0
+peek 1 ,。?! 0
+typed
+peek 4 ghi 300
+shift 0
+attached
+shift 0
+reset
+auto 1
+press 1 ,。?! -1
+shift 0
+caps NONE 1
+press 1 ,。?! 100
+press 4 ghi 0
+typed
+caps NONE 0
+caps LOCK 0
+caps LOCK 0
+typed
+reset
+peek 4 ghi 100
+press 1 ,。?! 300
+press 1 ,。?! 0
+typed
+caps NONE 1
+peek 4 ghi 300
+changed
+caps ONCE 1
+press 4 ghi -1
+changed
+typed
+peek 4 ghi 301
+auto 0
+press 6  299
+changed
+auto 1
+press 4 ghi 0
+shift 1
+typed
+attached
+reset
+reset
+shift 0
+press 4 ghi 301
+typed
+peek 6  301
+caps NONE 1
+typed
+auto 1
+press 6  299
+shift 0
+peek 5 j 299
+shift 0
+press 5 j 300
+caps LOCK 0
+typed
+shift 1
+typed
+reset
+press 4 ghi 301
+auto 1
+press 1 ,。?! 301
+typed
+auto 0
+press 6  299
+auto 0
+peek 4 ghi 100
+press 1 ,。?! 100
+typed
+reset
+reset
+changed
+press 4 ghi 0
+peek 4 ghi 299
+caps NONE 0
+peek 1 ,。?! 300
+shift 0
+typed
+shift 0
+new 300
+reset
+shift 0
+press 1 ,。?! 299
+shift 0
+peek 1 ,。?! 300
+shift 0
+shift 1
+peek 1 ,。?! -1
+press 6  300
+shift 0
+reset
+peek 4 ghi 0
+shift 0
+caps NONE 1
+peek 6  50
+reset
+press 5 j 50
+press 1 ,。?! 0
+press 4 ghi 299
+typed
+reset
+peek 6  301
+shift 0
+attached
+press 6  50
+press 6  301
+press 1 ,。?! 299
+typed
+peek 1 ,。?! 100
+press 6  300
+changed
+peek 4 ghi 50
+press 5 j 301
+peek 4 ghi 300
+press 6  299
+typed
+press 5 j 301
+typed
+typed
+shift 0
+new 300
+press 5 j 300
+press 4 ghi 100
+shift 1
+auto 1
+typed
+typed
+shift 0
+shift 0
+peek 4 ghi -1
+peek 4 ghi 0
+shift 0
+typed
+reset
+reset
+peek 5 j 299
+changed
+caps NONE 1
+peek 5 j 299
+typed
+press 4 ghi 50
+typed
+auto 1
+caps NONE 1
+peek 4 ghi 50
+caps NONE 1
+shift 0
+auto 0
+typed
+new 300
+typed
+typed
+peek 4 ghi 301
+shift 0
+typed
+caps NONE 1
+typed
+peek 6  300
+typed
+shift 0
+peek 4 ghi 299
+press 4 ghi 0
+changed
+press 4 ghi 50
+press 4 ghi -1
+press 4 ghi 300
+peek 4 ghi 299
+press 4 ghi 300
+auto 1
+caps NONE 1
+caps ONCE 0
+reset
+press 6  299
+press 4 ghi 50
+typed
+press 1 ,。?! -1
+press 4 ghi 100
+press 1 ,。?! -1
+press 1 ,。?! 0
+press 4 ghi 100
+typed
+peek 4 ghi 299
+peek 4 ghi 100
+typed
+shift 0
+auto 0
+press 4 ghi 300
+press 4 ghi 301
+shift 0
+shift 0
+peek 5 j 0
+press 4 ghi 301
+press 1 ,。?! 301
+auto 1
+typed
+press 4 ghi 50
+press 6  300
+caps LOCK 0
+caps ONCE 0
+shift 1
+peek 6  50
+shift 1
+press 5 j 0
+peek 5 j 299
+auto 1
+typed
+new 300
+press 6  0
+press 1 ,。?! -1
+press 4 ghi 300
+auto 0
+auto 1
+caps LOCK 0
+typed
+typed
+press 1 ,。?! 50
+press 4 ghi -1
+attached
+typed
+peek 5 j 299
+typed
+reset
+press 4 ghi 0
+auto 1
+typed
+changed
+typed
+typed
+peek 5 j 50
+shift 0
+press 4 ghi -1
+typed
+press 4 ghi -1
+reset
+reset
+auto 1
+changed
+shift 0
+press 5 j 50
+typed
+press 1 ,。?! 301
+press 6  0
+peek 4 ghi 300
+typed
+shift 1
+press 6  -1
+peek 1 ,。?! 100
+peek 4 ghi 100
+caps ONCE 0
+attached
+caps ONCE 0
+reset
+shift 0
+peek 6  299
+shift 1
+peek 6  -1
+reset
+typed
+typed
+peek 1 ,。?! 0
+new 0
+auto 1
+press 6  50
+auto 1
+peek 5 j 301
+typed
+peek 4 ghi 0
+press 6  50
+shift 0
+typed
+typed
+typed
+auto 1
+typed
+reset
+typed
+caps NONE 1
+press 4 ghi 300
+press 6  299
+reset
+peek 6  299
+peek 4 ghi -1
+reset
+changed
+typed
+caps ONCE 0
+press 4 ghi 50
+auto 0
+press 6  50
+press 5 j 300
+press 5 j 300
+attached
+peek 4 ghi 0
+auto 1
+shift 0
+attached
+press 6  300
+typed
+auto 0
+peek 4 ghi 100
+press 5 j 300
+peek 5 j 0
+shift 1
+auto 1
+typed
+typed
+reset
+press 5 j 299
+auto 0
+caps ONCE 0
+auto 0
+caps ONCE 0
+press 4 ghi 301
+peek 4 ghi 301
+peek 4 ghi 100
+typed
+peek 5 j 50
+shift 0
+caps NONE 1
+auto 1
+typed
+peek 4 ghi 0
+peek 5 j 100
+peek 6  50
+auto 1
+caps NONE 1
+press 4 ghi -1
+typed
+typed
+auto 1
+auto 0
+press 6  50
+reset
+reset
+peek 4 ghi 0
+press 4 ghi 301
+shift 0
+caps NONE 0
+caps ONCE 0
+shift 0
+shift 1
+reset
+typed
+caps NONE 1
+auto 0
+typed
+typed
+press 1 ,。?! 301
+auto 0
+press 4 ghi 100
+peek 4 ghi 301
+peek 6  50
+press 6  0
+caps NONE 1
+caps ONCE 0
+peek 5 j 100
+press 4 ghi 299
+caps ONCE 0
+peek 4 ghi 299
+press 4 ghi 301
+new 300
+caps NONE 1
+press 6  0
+typed
+typed
+shift 1
+peek 4 ghi -1
+caps ONCE 1
+reset
+auto 0
+typed
+press 4 ghi 50
+typed
+changed
+peek 4 ghi 50
+press 4 ghi 50
+caps ONCE 1
+typed
+press 1 ,。?! 300
+caps NONE 1
+typed
+press 6  300
+press 1 ,。?! 300
+press 1 ,。?! 50
+auto 0
+peek 4 ghi 300
+auto 0
+press 6  301
+changed
+caps ONCE 1
+press 4 ghi -1
+typed
+typed
+caps ONCE 0
+shift 0
+press 6  300
+auto 1
+caps ONCE 0
+press 5 j 299
+press 5 j 50
+reset
+peek 4 ghi 299
+press 4 ghi 299
+press 4 ghi -1
+shift 0
+auto 1
+shift 0
+peek 5 j 0
+attached
+press 4 ghi 299
+shift 0
+auto 1
+new 0
+typed
+shift 1
+reset
+typed
+reset
+auto 1
+peek 6  0
+typed
+changed
+typed
+auto 0
+caps NONE 1
+typed
+peek 1 ,。?! 301
+press 4 ghi -1
+press 4 ghi 299
+typed
+press 6  299
+press 1 ,。?! 300
+caps ONCE 0
+auto 1
+press 4 ghi 100
+auto 1
+press 4 ghi 50
+press 1 ,。?! 301
+press 4 ghi 100
+shift 1
+reset
+auto 0
+shift 1
+new 0
+shift 0
+caps LOCK 0
+caps NONE 1
+changed
+peek 4 ghi 100
+typed
+typed
+typed
+auto 0
+attached
+press 5 j 300
+press 4 ghi 50
+reset
+shift 0
+press 5 j 301
+peek 1 ,。?! 0
+press 1 ,。?! 299
+peek 4 ghi -1
+typed
+caps NONE 0
+press 4 ghi 0
+press 5 j 50
+press 1 ,。?! 50
+press 4 ghi 100
+typed
+shift 1
+peek 1 ,。?! -1
+typed
+caps NONE 1
+caps ONCE 0
+caps LOCK 0
+peek 4 ghi 300
+auto 1
+peek 5 j 301
+press 4 ghi -1
+caps LOCK 0
+press 6  299
+press 4 ghi -1
+typed
+press 6  299
+auto 0
+reset
+press 4 ghi -1
+typed
+auto 0
+press 5 j 301
+press 4 ghi 300
+shift 0
+typed
+auto 0
+press 4 ghi 301
+press 5 j 299
+shift 0
+press 5 j 50
+typed
+press 5 j 299
+shift 0
+caps ONCE 1
+auto 1
+new 300
+press 6  0
+shift 0
+shift 1
+auto 1
+press 4 ghi 50
+press 4 ghi 100
+typed
+caps LOCK 0
+auto 1
+caps ONCE 0
+peek 4 ghi 50
+press 4 ghi 300
+peek 4 ghi 50
+reset
+typed
+typed
+typed
+auto 1
+auto 0
+press 6  0
+auto 0
+auto 0
+press 4 ghi 100
+auto 1
+press 6  0
+press 5 j 300
+typed
+press 4 ghi -1
+auto 0
+caps ONCE 1
+press 5 j 50
+press 4 ghi 100
+shift 0
+press 4 ghi 300
+press 1 ,。?! 301
+press 4 ghi 301
+press 1 ,。?! 300
+press 5 j 0
+caps ONCE 0
+reset
+auto 1
+press 4 ghi 299
+typed
+shift 1
+changed
+caps NONE 1
+typed
+press 5 j 50
+caps ONCE 1
+press 4 ghi 50
+caps NONE 0
+auto 1
+caps NONE 1
+attached
+peek 4 ghi 301
+press 1 ,。?! -1
+reset
+typed
+caps ONCE 0
+auto 0
+shift 0
+press 4 ghi 0
+shift 0
+auto 0
+peek 1 ,。?! 301
+peek 4 ghi 301
+peek 1 ,。?! 300
+press 4 ghi 299
+typed
+press 4 ghi 299
+auto 0
+shift 0
+reset
+caps LOCK 0
+auto 1
+caps ONCE 0
+press 4 ghi 0
+caps LOCK 0
+peek 5 j 100
+peek 5 j 50
+press 6  301
+shift 0
+press 4 ghi 50
+attached
+peek 5 j 300
+peek 4 ghi 300
+caps NONE 1
+press 4 ghi 301
+press 5 j 0
+auto 0
+peek 4 ghi 100
+peek 4 ghi 300
+auto 1
+auto 1
+shift 1
+caps NONE 1
+peek 5 j 300
+shift 0
+auto 1
+attached
+press 4 ghi -1
+peek 5 j 50
+press 4 ghi 0
+new 300
+typed
+typed
+press 1 ,。?! 50
+caps ONCE 0
+auto 0
+press 4 ghi 300
+reset
+peek 4 ghi 0
+peek 4 ghi 100
+peek 1 ,。?! 100
+caps NONE 1
+shift 0
+press 4 ghi -1
+changed
+typed
+press 1 ,。?! 300
+shift 0
+typed
+typed
+peek 4 ghi 301
+peek 6  300
+typed
+auto 0
+caps ONCE 0
+press 6  300
+peek 4 ghi 299
+attached
+reset
+reset
+press 4 ghi 299
+typed
+shift 0
+shift 0
+press 6  100
+peek 5 j -1
+auto 0
+press 4 ghi 0
+press 5 j 299
+reset
+peek 1 ,。?! 301
+peek 6  -1
+auto 0
+press 4 ghi 299
+caps NONE 1
+typed
+changed
+reset
+shift 0
+peek 5 j 299
+auto 1
+auto 1
+caps NONE 1
+peek 6  100
+shift 0
+auto 1
+auto 0
+press 4 ghi 300
+shift 0
+reset
+changed
+press 4 ghi 0
+caps LOCK 0
+auto 1
+shift 1
+press 6  -1
+peek 4 ghi -1
+auto 0
+auto 1
+press 4 ghi -1
+press 4 ghi 301
+auto 0
+reset
+caps LOCK 0
+peek 4 ghi 301
+typed
+shift 1
+press 6  100
+typed
+caps ONCE 0
+caps NONE 0
+changed
+press 6  0
+typed
+peek 5 j -1
+auto 1
+press 6  -1
+peek 4 ghi 299
+auto 0
+caps ONCE 0
+press 4 ghi 300
+peek 4 ghi 50
+caps ONCE 0
+auto 0
+auto 1
+press 6  50
+auto 1
+shift 1
+press 4 ghi 50
+typed
+press 6  50
+auto 1
+peek 4 ghi 299
+peek 4 ghi 50
+auto 0
+caps ONCE 0
+shift 0
+shift 0
+shift 0
+press 4 ghi -1
+press 1 ,。?! 299
+press 4 ghi 300
+auto 0
+auto 1
+caps ONCE 1
+auto 0
+press 5 j 299
+caps LOCK 0
+typed
+shift 0
+press 5 j 301
+press 1 ,。?! -1
+press 4 ghi 0
+caps ONCE 0
+reset
+auto 1
+press 4 ghi 50
+press 1 ,。?! 100
+caps ONCE 0
+press 4 ghi 100
+caps LOCK 0
+press 4 ghi 300
+shift 0
+shift 1
+shift 0
+auto 1
+peek 4 ghi 301
+auto 1
+typed
+press 1 ,。?! 299
+shift 0
+auto 0
+caps ONCE 1
+caps ONCE 0
+auto 0
+press 4 ghi 100
+caps ONCE 1
+shift 1
+typed
+attached
+typed
+auto 0
+typed
+auto 0
+press 4 ghi 50
+typed
+auto 0
+press 4 ghi 300
+caps NONE 0
+peek 6  100
+caps NONE 1
+peek 5 j 301
+shift 1
+press 4 ghi 301
+peek 4 ghi 50
+shift 1
+press 5 j 100
+peek 4 ghi 100
+auto 0
+shift 0
+press 5 j 301
+auto 0
+reset
+changed
+press 6  100
+typed
+peek 4 ghi 100
+press 4 ghi 50
+caps ONCE 1
+press 4 ghi 0
+caps NONE 0
+peek 4 ghi 300
+peek 4 ghi -1
+press 4 ghi -1
+auto 0
+shift 0
+caps ONCE 0
+new 300
+press 4 ghi 50
+auto 0
+caps NONE 1
+shift 1
+shift 0
+auto 0
+typed
+auto 1
+shift 1
+typed
+auto 1
+press 6  301
+shift 0
+shift 0
+auto 0
+typed
+caps NONE 0
+press 4 ghi -1
+press 4 ghi 300
+typed
+changed
+new 300
+press 5 j 301
+press 4 ghi 300
+shift 1
+auto 1
+press 6  50
+press 6  0
+typed
+caps NONE 0
+auto 0
+typed
+press 5 j 100
+caps ONCE 0
+new 300
+peek 4 ghi 100
+attached
+caps ONCE 1
+shift 0
+shift 1
+auto 1
+press 6  299
+auto 0
+shift 0
+caps NONE 1
+changed
+auto 0
+shift 0
+typed
+shift 0
+peek 6  -1
+reset
+typed
+shift 0
+peek 4 ghi 0
+press 4 ghi -1
+auto 0
+typed
+reset
+peek 6  300
+auto 1
+peek 4 ghi 299
+auto 0
+typed
+typed
+auto 0
+caps ONCE 1
+peek 6  301
+typed
+peek 1 ,。?! -1
+press 4 ghi 301
+shift 0
+reset
+shift 0
+press 4 ghi 299
+auto 1
+attached
+typed
+typed
+auto 1
+new 300
+caps ONCE 1
+press 5 j 100
+auto 0
+shift 0
+shift 0
+auto 0
+new 300
+attached
+typed
+peek 1 ,。?! 300
+press 5 j 50
+caps ONCE 1
+auto 1
+typed
+auto 1
+shift 0
+shift 1
+typed
+caps LOCK 0
+caps ONCE 0
+auto 1
+attached
+auto 0
+typed
+press 5 j 50
+press 4 ghi -1
+peek 4 ghi 50
+caps NONE 0
+press 1 ,。?! -1
+peek 4 ghi 301
+new 300
+typed
+auto 1
+shift 0
+caps NONE 1
+changed
+auto 1
+auto 1
+press 4 ghi 100
+shift 1
+typed
+peek 4 ghi 301
+press 4 ghi 300
+auto 1
+caps NONE 1
+caps NONE 0
+shift 1
+press 4 ghi 0
+auto 0
+caps LOCK 0
+press 5 j 50
+caps ONCE 1
+press 4 ghi 100
+shift 1
+press 5 j 100
+press 1 ,。?! 100
+new 300
+typed
+peek 1 ,。?! 301
+press 5 j 100
+typed
+press 5 j -1
+typed
+shift 0
+typed
+shift 1
+press 4 ghi -1
+peek 4 ghi 300
+auto 0
+changed
+shift 0
+shift 0
+peek 4 ghi 0
+press 5 j 301
+shift 0
+typed
+shift 0
+press 4 ghi 100
+auto 0
+press 4 ghi 301
+press 4 ghi 100
+peek 1 ,。?! 50
+reset
+shift 0
+auto 0
+reset
+shift 0
+shift 0
+shift 1
+typed
+peek 4 ghi 299
+typed
+shift 1
+press 1 ,。?! 301
+caps ONCE 1
+press 4 ghi 300
+new 0
+typed
+typed
+press 4 ghi 100
+auto 1
+caps ONCE 0
+attached
+typed
+typed
+caps LOCK 0
+press 4 ghi 300
+auto 0
+caps ONCE 1
+typed
+reset
+press 4 ghi 300
+auto 1
+peek 4 ghi 0
+peek 4 ghi -1
+shift 1
+press 5 j 300
+auto 1
+auto 0
+press 4 ghi 299
+caps ONCE 1
+shift 1
+peek 4 ghi 300
+reset
+press 1 ,。?! 301
+shift 1
+press 4 ghi 299
+caps LOCK 0
+press 4 ghi 300
+press 1 ,。?! 100
+typed
+press 4 ghi 301
+typed
+press 4 ghi -1
+press 6  299
+press 4 ghi 300
+press 4 ghi 300
+reset
+typed
+press 4 ghi -1
+shift 0
+press 5 j 0
+shift 0
+new 300
+auto 0
+peek 4 ghi 50
+shift 0
+typed
+typed
+typed
+typed
+press 4 ghi 0
+press 6  -1
+press 4 ghi -1
+shift 0
+caps ONCE 1
+caps NONE 0
+shift 0
+press 5 j 299
+press 1 ,。?! 100
+auto 0
+shift 1
+attached
+typed
+caps ONCE 0
+auto 1
+shift 0
+typed
+peek 6  -1
+auto 1
+press 4 ghi 299
+peek 4 ghi 0
+auto 0
+auto 1
+press 4 ghi -1
+peek 4 ghi 301
+auto 1
+auto 0
+auto 1
+press 6  0
+press 4 ghi 299
+press 6  299
+press 4 ghi 100
+press 5 j 300
+press 4 ghi -1
+peek 6  299
+peek 5 j 0
+auto 1
+attached
+press 6  299
+auto 0
+typed
+new 300
+peek 4 ghi 100
+press 4 ghi 299
+peek 1 ,。?! 300
+shift 0
+auto 1
+new 300
+auto 0
+typed
+typed
+auto 1
+peek 1 ,。?! 0
+attached
+reset
+press 4 ghi 301
+typed
+peek 4 ghi 0
+typed
+auto 0
+auto 1
+peek 6  50
+peek 5 j 301
+peek 5 j -1
+caps NONE 0
+press 6  301
+press 4 ghi 50
+press 4 ghi 299
+typed
+changed
+auto 0
+auto 0
+reset
+auto 0
+reset
+peek 4 ghi 0
+peek 4 ghi -1
+press 1 ,。?! 50
+press 5 j 300
+press 6  -1
+shift 0
+auto 0
+caps NONE 1
+shift 0
+peek 4 ghi 300
+typed
+peek 5 j 0
+auto 0
+press 1 ,。?! 299
+shift 0
+press 5 j 50
+shift 0
+press 6  -1
+peek 6  100
+press 4 ghi 300
+press 4 ghi 0
+typed
+caps NONE 1
+press 4 ghi 299
+peek 4 ghi -1
+press 4 ghi -1
+shift 0
+auto 0
+shift 1
+press 6  299
+peek 5 j -1
+press 4 ghi 50
+reset
+changed
+caps NONE 1
+typed
+peek 6  100
+peek 1 ,。?! 0
+peek 4 ghi 0
+auto 1
+press 4 ghi 299
+shift 1
+press 4 ghi 301
+peek 6  -1
+peek 4 ghi 299
+changed
+shift 0
+new 300
+press 4 ghi -1
+shift 1
+press 6  299
+press 1 ,。?! 301
+peek 4 ghi 100
+shift 0
+auto 1
+typed
+auto 1
+caps LOCK 0
+auto 0
+peek 1 ,。?! 0
+reset
+typed
+shift 1
+reset
+typed
+press 4 ghi 300
+typed
+peek 4 ghi 300
+press 1 ,。?! 299
+press 5 j 0
+peek 5 j 50
+peek 6  300
+typed
+peek 5 j 100
+peek 4 ghi 100
+auto 1
+auto 0
+caps NONE 1
+caps NONE 1
+shift 0
+press 1 ,。?! 299
+auto 0
+caps ONCE 0
+reset
+new 300
+peek 4 ghi 0
+auto 1
+press 5 j 300
+auto 1
+reset
+press 4 ghi 100
+press 4 ghi 100
+shift 1
+peek 4 ghi 301
+press 5 j -1
+press 6  300
+typed
+typed
+auto 1
+caps NONE 0
+press 6  100
+shift 1
+typed
+typed
+auto 0
+shift 0
+caps LOCK 0
+shift 0
+press 5 j 100
+press 6  50
+shift 0
+press 1 ,。?! -1
+shift 0
+caps NONE 1
+peek 5 j 50
+typed
+press 4 ghi 299
+auto 1
+reset
+caps LOCK 0
+press 5 j 300
+typed
+auto 1
+press 6  301
+press 4 ghi 300
+press 6  299
+press 4 ghi 0
+typed
+press 4 ghi 100
+caps ONCE 0
+shift 0
+press 4 ghi 50
+reset
+press 6  299
+press 4 ghi 0
+press 1 ,。?! 100
+peek 1 ,。?! -1
+shift 0
+reset
+typed
+peek 1 ,。?! 50
+reset
+auto 0
+peek 1 ,。?! 0
+shift 0
+auto 0
+auto 0
+auto 0
+auto 0
+shift 0
+typed
+typed
+typed
+press 6  301
+auto 0
+shift 0
+shift 0
+reset
+typed
+press 4 ghi 0
+shift 0
+shift 1
+press 4 ghi 50
+caps NONE 0
+peek 4 ghi -1
+typed
+peek 4 ghi -1
+auto 1
+auto 1
+caps ONCE 0
+reset
+auto 1
+caps ONCE 0
+press 1 ,。?! 50
+press 4 ghi 300
+caps ONCE 0
+auto 0
+caps ONCE 0
+peek 4 ghi 100
+press 4 ghi 50
+press 1 ,。?! 50
+auto 1
+typed
+caps LOCK 0
+reset
+changed
+attached
+attached
+caps LOCK 0
+auto 1
+press 1 ,。?! -1
+caps NONE 1
+new 300
+press 4 ghi 0
+typed
+typed
+peek 4 ghi 299
+caps NONE 1
+press 4 ghi 300
+press 4 ghi 100
+caps ONCE 0
+typed
+peek 4 ghi 50
+shift 1
+typed
+caps ONCE 0
+press 4 ghi 300
+shift 1
+auto 1
+changed
+shift 0
+shift 0
+shift 1
+shift 0
+peek 4 ghi 301
+shift 0
+press 1 ,。?! 100
+peek 5 j 0
+typed
+caps NONE 1
+caps NONE 1
+shift 0
+caps NONE 1
+shift 0
+reset
+peek 4 ghi 0
+reset
+press 4 ghi 299
+attached
+peek 1 ,。?! 0
+press 4 ghi 100
+auto 1
+auto 0
+shift 0
+peek 4 ghi 0
+press 4 ghi 300
+new 300
+press 6  100
+caps NONE 1
+peek 4 ghi 301
+peek 6  300
+typed
+peek 4 ghi 301
+peek 1 ,。?! 50
+typed
+peek 4 ghi 300
+shift 1
+typed
+auto 1
+auto 1
+typed
+auto 0
+press 4 ghi 299
+press 4 ghi -1
+caps ONCE 1
+caps LOCK 0
+typed
+press 1 ,。?! 300
+caps ONCE 0
+auto 0
+typed
+press 6  301
+caps ONCE 0
+auto 1
+auto 0
+typed
+caps ONCE 0
+auto 0
+press 5 j 100
+peek 4 ghi 50
+caps NONE 0
+press 4 ghi 299
+changed
+typed
+press 4 ghi 50
+press 4 ghi 299
+typed
+shift 0
+press 6  299
+auto 0
+press 4 ghi 100
+auto 1
+changed
+auto 0
+caps ONCE 0
+peek 6  50
+auto 0
+press 4 ghi 50
+shift 0
+reset
+reset
+new 300
+typed
+caps NONE 1
+typed
+auto 0
+press 1 ,。?! -1
+reset
+typed
+press 4 ghi -1
+peek 6  100
+press 4 ghi 299
+caps NONE 1
+auto 0
+reset
+reset
+press 4 ghi 100
+caps ONCE 0
+peek 1 ,。?! 299
+press 4 ghi -1
+auto 0
+press 5 j -1
+reset
+auto 1
+caps ONCE 0
+auto 1
+typed
+press 4 ghi 0
+typed
+press 6  100
+press 4 ghi 299
+auto 1
+typed
+press 1 ,。?! 300
+press 5 j 50
+press 4 ghi 300
+press 4 ghi 100
+peek 5 j 0
+press 4 ghi 300
+shift 0
+caps NONE 1
+reset
+press 4 ghi 100
+auto 1
+changed
+press 5 j 301
+press 6  300
+auto 0
+typed
+press 6  299
+auto 0
+typed
+typed
+auto 0
+shift 0
+peek 4 ghi 300
+press 4 ghi -1
+peek 4 ghi 300
+shift 0
+caps ONCE 1
+auto 1
+shift 0
+typed
+press 5 j 300
+shift 0
+typed
+changed
+shift 0
+press 1 ,。?! 100
+typed
+press 5 j 50
+shift 1
+shift 0
+shift 1
+press 4 ghi 50
+auto 1
+typed
+caps NONE 1
+auto 0
+caps ONCE 1
+typed
+shift 1
+press 6  300
+new 0
+press 4 ghi 300
+press 4 ghi -1
+peek 4 ghi 0
+peek 4 ghi 100
+shift 0
+auto 1
+typed
+shift 0
+press 4 ghi 299
+reset
+shift 0
+press 4 ghi 50
+attached
+caps ONCE 0
+press 5 j 0
+typed
+shift 1
+press 1 ,。?! 50
+shift 0
+auto 0
+caps ONCE 1
+typed
+new 0
+caps NONE 0
+press 4 ghi 50
+auto 0
+typed
+press 4 ghi -1
+typed
+press 4 ghi 299
+press 4 ghi 0
+press 6  100
+typed
+auto 0
+press 4 ghi 100
+shift 0
+press 4 ghi 299
+auto 1
+peek 4 ghi -1
+peek 4 ghi -1
+shift 0
+auto 0
+typed
+typed
+shift 0
+typed
+caps NONE 0
+auto 0
+changed
+peek 4 ghi 299
+press 5 j 100
+press 4 ghi 50
+press 4 ghi 100
+peek 4 ghi 299
+caps NONE 0
+peek 1 ,。?! 100
+caps ONCE 0
+typed
+caps NONE 1
+press 1 ,。?! 50
+attached
+press 4 ghi -1
+typed
+typed
+auto 0
+press 5 j 0
+reset
+press 1 ,。?! 299
+press 4 ghi 0
+auto 0
+press 4 ghi 299
+typed
+press 1 ,。?! 300
+press 4 ghi 100
+changed
+caps ONCE 0
+typed
+typed
+press 1 ,。?! 301
+peek 1 ,。?! 0
+press 4 ghi 299
+typed
+auto 1
+caps ONCE 0
+typed
+typed
+typed
+auto 1
+changed
+press 4 ghi 0
+shift 0
+shift 1
+press 4 ghi 100
+caps ONCE 0
+auto 1
+caps ONCE 1
+auto 1
+typed
+changed
+typed
+typed
+caps NONE 1
+press 4 ghi 300
+peek 1 ,。?! -1
+auto 0
+reset
+typed
+auto 0
+peek 4 ghi 300
+attached
+peek 6  -1
+press 4 ghi 301
+press 1 ,。?! 301
+peek 4 ghi 50
+press 4 ghi 301
+peek 4 ghi 299
+caps NONE 0
+peek 6  -1
+auto 1
+auto 0
+auto 0
+caps NONE 0
+typed
+press 5 j 0
+shift 0
+typed
+press 1 ,。?! 0
+typed
+shift 0
+press 1 ,。?! 301
+caps NONE 0
+auto 0
+typed
+press 1 ,。?! 299
+press 1 ,。?! 301
+press 4 ghi 299
+peek 4 ghi 50
+peek 4 ghi 300
+auto 1
+changed
+auto 0
+typed
+press 6  0
+press 1 ,。?! 301
+auto 1
+press 6  301
+peek 5 j 50
+press 4 ghi 0
+press 5 j 300
+caps LOCK 0
+shift 0
+typed
+press 1 ,。?! 100
+press 5 j 300
+press 4 ghi 299
+shift 0
+shift 0
+press 5 j 299
+auto 1
+attached
+peek 6  -1
+shift 1
+peek 1 ,。?! 299
+reset
+auto 0
+typed
+typed
+shift 0
+shift 0
+peek 4 ghi 50
+peek 5 j 299
+auto 1
+typed
+press 4 ghi 301
+auto 0
+press 1 ,。?! 0
+caps ONCE 1
+reset
+shift 0
+press 4 ghi 0
+peek 5 j 50
+caps ONCE 0
+peek 5 j 301
+auto 0
+auto 0
+auto 0
+press 6  -1
+press 6  -1
+peek 4 ghi 50
+shift 0
+typed
+caps LOCK 0
+press 5 j 299
+reset
+shift 0
+shift 1
+peek 4 ghi -1
+shift 1
+caps LOCK 0
+reset
+reset
+auto 0
+peek 4 ghi 300
+reset
+peek 1 ,。?! 300
+caps ONCE 1
+typed
+attached
+caps NONE 1
+press 4 ghi 300
+caps ONCE 1
+reset
+typed
+typed
+peek 4 ghi 100
+press 1 ,。?! 0
+attached
+reset
+new 300
+reset
+caps NONE 1
+auto 1
+typed
+reset
+caps ONCE 0
+auto 0
+reset
+press 4 ghi 0
+caps NONE 1
+press 6  100
+press 4 ghi 50
+press 5 j 50
+caps NONE 1
+typed
+typed
+press 6  300
+auto 1
+peek 1 ,。?! 100
+press 1 ,。?! 50
+typed
+attached
+press 1 ,。?! 0
+auto 1
+auto 1
+caps ONCE 0
+typed
+shift 1
+peek 4 ghi 0
+typed
+typed
+attached
+reset
+peek 5 j 299
+auto 1
+typed
+typed
+caps LOCK 0
+reset
+peek 4 ghi 50
+press 5 j 301
+typed
+changed
+caps ONCE 0
+changed
+caps NONE 0
+shift 0
+press 4 ghi -1
+reset
+press 4 ghi 300
+changed
+changed
+typed
+press 4 ghi 301
+press 4 ghi 50
+shift 0
+shift 0
+caps NONE 0
+peek 1 ,。?! 100
+shift 0
+press 1 ,。?! 100
+shift 0
+auto 0
+typed
+press 5 j 301
+press 4 ghi 300
+press 6  301
+reset
+press 5 j 0
+shift 1
+attached
+press 4 ghi 300
+changed
+typed
+peek 5 j 300
+shift 0
+caps NONE 1
+press 4 ghi 299
+auto 0
+peek 4 ghi 300
+changed
+reset
+press 4 ghi 301
+auto 1
+peek 1 ,。?! 301
+typed
+press 4 ghi 300
+peek 1 ,。?! 299
+press 4 ghi 50
+peek 4 ghi -1
+press 4 ghi -1
+typed
+reset
+caps NONE 1
+typed
+typed
+caps NONE 1
+press 5 j -1
+auto 0
+press 4 ghi 50
+peek 4 ghi 50
+press 1 ,。?! 100
+press 6  50
+auto 0
+caps NONE 1
+auto 0
+attached
+caps NONE 1
+peek 4 ghi 300
+caps NONE 1
+shift 1
+attached
+attached
+press 5 j 301
+peek 4 ghi 100
+press 5 j 299
+press 1 ,。?! 100
+typed
+reset
+auto 0
+press 5 j 301
+peek 4 ghi -1
+typed
+new 300
+press 4 ghi 299
+typed
+press 1 ,。?! 50
+press 4 ghi 0
+peek 4 ghi 50
+press 4 ghi -1
+reset
+shift 0
+attached
+reset
+caps LOCK 0
+typed
+press 5 j 100
+typed
+auto 0
+new 300
+typed
+press 4 ghi 299
+typed
+peek 4 ghi 299
+shift 0
+auto 1
+typed
+attached
+auto 0
+caps NONE 0
+typed
+typed
+auto 0
+press 1 ,。?! 50
+peek 4 ghi -1
+peek 4 ghi -1
+press 6  0
+new 300
+reset
+reset
+reset
+peek 4 ghi -1
+typed
+press 1 ,。?! 299
+shift 0
+shift 0
+peek 4 ghi 100
+peek 1 ,。?! 300
+typed
+caps NONE 1
+press 1 ,。?! 50
+caps NONE 0
+press 4 ghi 301
+press 4 ghi -1
+auto 0
+typed
+peek 6  -1
+caps LOCK 0
+peek 4 ghi 300
+peek 1 ,。?! 299
+typed
+auto 1
+peek 4 ghi 299
+typed
+auto 0
+shift 0
+auto 0
+typed
+shift 1
+press 4 ghi 0
+caps NONE 0
+press 1 ,。?! 100
+typed
+new 300
+press 4 ghi 299
+attached
+auto 0
+auto 0
+auto 0
+caps NONE 1
+press 6  50
+auto 1
+auto 0
+typed
+auto 1
+reset
+peek 1 ,。?! 50
+auto 1
+peek 4 ghi 300
+auto 0
+press 4 ghi 50
+press 4 ghi 299
+changed
+peek 6  299
+typed
+caps ONCE 1
+shift 1
+auto 1
+press 6  0
+press 1 ,。?! 301
+auto 1
+press 6  -1
+auto 1
+press 4 ghi 100
+auto 0
+shift 0
+press 4 ghi 301
+peek 1 ,。?! -1
+press 4 ghi 299
+typed
+typed
+press 4 ghi 50
+shift 0
+auto 1
+auto 1
+typed
+shift 0
+press 1 ,。?! 300
+auto 1
+typed
+auto 1
+typed
+caps NONE 0
+press 1 ,。?! 299
+typed
+typed
+press 5 j 301
+press 4 ghi 299
+typed
+press 1 ,。?! 301
+typed
+caps LOCK 0
+changed
+caps ONCE 0
+press 1 ,。?! -1
+reset
+press 5 j 301
+shift 1
+shift 0
+typed
+new 300
+caps ONCE 0
+typed
+press 4 ghi 50
+attached
+caps ONCE 1
+peek 6  300
+peek 4 ghi 50
+caps NONE 1
+auto 1
+auto 1
+typed
+caps NONE 1
+peek 4 ghi 50
+peek 5 j -1
+press 4 ghi 299
+press 4 ghi 100
+press 5 j -1
+press 4 ghi 50
+auto 1
+typed
+caps NONE 0
+press 4 ghi 100
+press 4 ghi 300
+caps NONE 0
+typed
+press 6  299
+press 6  300
+typed
+shift 0
+auto 1
+press 4 ghi 300
+press 6  301
+auto 1
+press 5 j 50
+peek 4 ghi -1
+new 300
+caps NONE 1
+press 5 j -1
+press 4 ghi 50
+caps ONCE 0
+shift 0
+press 4 ghi -1
+peek 4 ghi -1
+press 4 ghi 50
+press 6  100
+caps NONE 0
+press 4 ghi 0
+caps ONCE 0
+auto 1
+auto 0
+press 1 ,。?! 0
+press 4 ghi 299
+reset
+new 0
+shift 0
+reset
+auto 1
+press 6  301
+typed
+caps NONE 1
+auto 1
+auto 1
+auto 1
+peek 4 ghi 100
+typed
+press 4 ghi 50
+caps ONCE 0
+typed
+press 5 j 301
+typed
+shift 0
+press 4 ghi 100
+press 6  -1
+shift 0
+shift 0
+auto 1
+auto 0
+auto 1
+typed
+typed
+auto 0
+press 6  301
+typed
+typed
+caps ONCE 1
+caps NONE 1
+typed
+caps NONE 1
+caps ONCE 1
+press 4 ghi 300
+press 4 ghi 0
+press 5 j 299
+typed
+peek 4 ghi 300
+caps NONE 1
+shift 1
+press 4 ghi 0
+typed
+auto 1
+changed
+caps ONCE 1
+caps NONE 0
+peek 1 ,。?! 301
+auto 1
+press 4 ghi 100
+shift 0
+typed
+press 1 ,。?! 50
+reset
+press 5 j 300
+caps NONE 1
+shift 0
+typed
+typed
+press 5 j -1
+press 6  299
+auto 0
+typed
+typed
+press 1 ,。?! 301
+shift 0
+typed
+shift 1
+peek 4 ghi 0
+typed
+auto 1
+auto 1
+press 6  300
+press 1 ,。?! 100
+auto 0
+caps ONCE 0
+press 4 ghi 50
+peek 1 ,。?! -1
+press 6  300
+press 1 ,。?! 50
+peek 4 ghi 301
+typed
+auto 1
+peek 4 ghi -1
+reset
+peek 4 ghi 300
+reset
+typed
+reset
+caps NONE 1
+new 300
+press 4 ghi 300
+typed
+press 5 j 50
+press 5 j 300
+typed
+typed
+auto 0
+caps NONE 1
+caps NONE 0
+press 6  0
+press 4 ghi -1
+peek 1 ,。?! 100
+auto 1
+shift 0
+caps ONCE 0
+press 6  100
+caps ONCE 0
+press 1 ,。?! 300
+typed
+reset
+typed
+shift 0
+typed
+peek 4 ghi -1
+auto 0
+typed
+typed
+press 4 ghi 0
+press 6  301
+peek 4 ghi -1
+reset
+press 4 ghi 0
+caps LOCK 0
+caps NONE 1
+typed
+auto 1
+typed
+auto 0
+typed
+press 1 ,。?! -1
+caps NONE 0
+press 1 ,。?! 0
+peek 5 j 0
+caps NONE 0
+shift 1
+auto 0
+press 6  100
+peek 4 ghi 100
+press 4 ghi -1
+press 4 ghi 300
+caps LOCK 0
+auto 0
+press 6  50
+auto 1
+shift 0
+typed
+typed
+peek 4 ghi 100
+press 4 ghi 301
+auto 0
+typed
+caps NONE 1
+caps NONE 1
+caps ONCE 0
+caps LOCK 0
+caps ONCE 0
+auto 0
+press 5 j 299
+reset
+new 0
+press 1 ,。?! 50
+shift 0
+press 4 ghi 301
+shift 0
+reset
+typed
+reset
+press 4 ghi 300
+press 4 ghi 0
+auto 1
+press 5 j 50
+press 1 ,。?! 300
+shift 0
+typed
+press 5 j 100
+changed
+caps LOCK 0
+press 4 ghi 100
+auto 1
+caps ONCE 1
+auto 1
+press 4 ghi 50
+typed
+auto 0
+press 6  0
+typed
+caps NONE 1
+auto 0
+auto 0
+reset
+shift 0
+peek 4 ghi -1
+peek 6  300
+press 1 ,。?! 300
+new 300
+reset
+auto 0
+peek 1 ,。?! 299
+peek 6  301
+shift 0
+shift 0
+typed
+auto 1
+press 5 j 299
+typed
+auto 0
+peek 4 ghi 0
+press 5 j 300
+peek 1 ,。?! 50
+peek 5 j -1
+press 4 ghi 100
+auto 1
+press 5 j 0
+shift 0
+caps LOCK 0
+attached
+caps NONE 1
+press 6  299
+typed
+press 4 ghi 300
+auto 1
+typed
+press 1 ,。?! 300
+shift 1
+changed
+auto 0
+typed
+typed
+press 4 ghi 301
+typed
+press 4 ghi 300
+caps ONCE 0
+auto 0
+press 5 j 100
+auto 1
+shift 0
+caps LOCK 0
+typed
+shift 1
+caps LOCK 0
+peek 4 ghi 301
+reset
+auto 0
+press 1 ,。?! 299
+typed
+press 5 j 50
+press 4 ghi 300
+press 1 ,。?! 299
+caps NONE 1
+caps ONCE 0
+reset
+peek 6  -1
+typed
+press 6  299
+caps NONE 1
+new 0
+typed
+typed
+caps ONCE 0
+press 6  100
+shift 1
+press 4 ghi 50
+caps NONE 1
+shift 0
+peek 4 ghi 299
+shift 0
+auto 1
+typed
+caps NONE 1
+auto 0
+caps ONCE 0
+typed
+caps NONE 0
+caps NONE 1
+typed
+typed
+press 4 ghi 299
+caps ONCE 0
+press 4 ghi -1
+press 1 ,。?! 50
+typed
+reset
+peek 4 ghi -1
+caps NONE 1
+press 5 j 0
+press 4 ghi 300
+press 6  300
+typed
+caps ONCE 1
+auto 0
+typed
+press 5 j 301
+reset
+typed
+typed
+typed
+auto 1
+caps LOCK 0
+auto 1
+press 1 ,。?! 0
+auto 1
+attached
+auto 1
+caps ONCE 0
+attached
+press 4 ghi 299
+press 5 j 301
+caps NONE 1
+press 4 ghi 300
+auto 0
+reset
+press 6  300
+press 4 ghi -1
+auto 0
+typed
+shift 0
+caps ONCE 1
+shift 0
+peek 1 ,。?! 50
+peek 6  300
+shift 1
+auto 0
+press 4 ghi 100
+attached
+caps LOCK 0
+typed
+press 4 ghi 50
+peek 4 ghi 50
+typed
+press 6  50
+shift 1
+reset
+attached
+press 4 ghi 50
+peek 4 ghi 0
+typed
+auto 1
+peek 1 ,。?! 299
+shift 1
+caps NONE 1
+auto 1
+press 4 ghi 50
+typed
+caps ONCE 1
+press 1 ,。?! 300
+reset
+caps ONCE 0
+press 1 ,。?! 300
+caps ONCE 0
+press 4 ghi 299
+typed
+typed
+press 5 j 301
+typed
+caps ONCE 0
+peek 6  -1
+typed
+reset
+caps ONCE 1
+caps ONCE 1
+reset
+press 5 j 300
+typed
+press 5 j 301
+peek 5 j 0
+auto 1
+press 5 j 0
+auto 0
+peek 1 ,。?! 301
+peek 4 ghi 100
+typed
+auto 1
+caps NONE 1
+typed
+press 4 ghi 0
+press 5 j 0
+caps LOCK 0
+auto 0
+auto 0
+caps NONE 1
+reset
+reset
+press 4 ghi 299
+auto 0
+peek 6  0
+reset
+press 6  50
+attached
+press 1 ,。?! 0
+auto 0
+press 4 ghi 100
+typed
+peek 4 ghi 100
+auto 0
+peek 4 ghi 301
+new 300
+new 300
+press 5 j 301
+press 5 j 100
+press 4 ghi 299
+typed
+shift 1
+typed
+press 5 j 301
+auto 0
+attached
+attached
+typed
+typed
+typed
+peek 6  100
+shift 0
+caps LOCK 0
+press 4 ghi 0
+peek 5 j 301
+auto 0
+shift 1
+press 5 j 0
+typed
+caps LOCK 0
+typed
+typed
+caps NONE 1
+shift 0
+peek 1 ,。?! 300
+shift 0
+auto 1
+auto 1
+shift 0
+auto 0
+peek 6  0
+peek 5 j 50
+typed
+press 5 j 299
+attached
+shift 0
+typed
+shift 0
+shift 0
+peek 1 ,。?! 300
+shift 1
+typed
+auto 1
+caps LOCK 0
+auto 1
+typed
+typed
+shift 0
+reset
+reset
+changed
+shift 0
+press 6  100
+press 5 j 301
+peek 6  299
+typed
+press 4 ghi 100
+typed
+peek 5 j 301
+auto 0
+reset
+press 1 ,。?! 300
+typed
+attached
+peek 4 ghi 300
+press 5 j 300
+press 4 ghi 100
+auto 0
+auto 0
+auto 1
+reset
+reset
+shift 0
+press 5 j 301
+caps ONCE 1
+shift 0
+reset
+auto 0
+typed
+press 1 ,。?! 0
+auto 0
+shift 0
+typed
+shift 1
+press 6  300
+press 4 ghi 0
+press 5 j 0
+press 1 ,。?! 50
+changed
+shift 0
+press 4 ghi 299
+peek 5 j 50
+auto 0
+typed
+caps LOCK 0
+new 0
+typed
+auto 0
+auto 0
+typed
+typed
+typed
+press 4 ghi 0
+press 4 ghi 0
+caps ONCE 1
+reset
+typed
+press 6  -1
+auto 1
+reset
+auto 1
+auto 1
+typed
+shift 0
+auto 1
+auto 1
+shift 1
+press 4 ghi 0
+press 6  0
+typed
+reset
+shift 1
+press 1 ,。?! -1
+shift 0
+shift 0
+caps ONCE 1
+press 5 j -1
+peek 4 ghi 50
+peek 1 ,。?! 100
+auto 0
+shift 1
+peek 1 ,。?! 100
+caps ONCE 1
+typed
+new 0
+press 4 ghi 300
+new 300
+shift 1
+peek 4 ghi -1
+reset
+shift 0
+shift 1
+typed
+typed
+shift 0
+peek 4 ghi 301
+shift 0
+auto 1
+reset
+press 6  299
+changed
+press 4 ghi 299
+auto 1
+auto 0
+typed
+shift 0
+reset
+auto 0
+press 4 ghi 299
+typed
+shift 0
+shift 0
+shift 0
+caps LOCK 0
+press 6  0
+typed
+caps NONE 1
+caps NONE 0
+reset
+shift 0
+press 5 j 50
+reset
+typed
+caps ONCE 1
+auto 0
+press 6  50
+typed
+typed
+typed
+auto 0
+caps ONCE 0
+attached
+auto 1
+typed
+press 6  301
+shift 0
+press 6  300
+reset
+press 4 ghi -1
+typed
+typed
+typed
+auto 0
+press 1 ,。?! 300
+auto 1
+peek 4 ghi 100
+auto 0
+typed
+caps NONE 1
+press 4 ghi -1
+caps NONE 0
+peek 5 j -1
+press 6  0
+typed
+auto 1
+press 1 ,。?! 299
+shift 0
+press 5 j 299
+reset
+auto 1
+typed
+caps NONE 1
+press 4 ghi 50
+peek 4 ghi 0
+shift 1
+press 6  0
+press 4 ghi 0
+peek 4 ghi 301
+caps LOCK 0
+typed
+shift 0
+typed
+reset
+typed
+reset
+press 4 ghi 300
+shift 1
+auto 1
+press 4 ghi 50
+typed
+typed
+auto 0
+press 4 ghi 0
+shift 0
+auto 1
+caps ONCE 1
+typed
+shift 1
+peek 1 ,。?! 300
+caps ONCE 1
+press 4 ghi 100
+auto 0
+press 1 ,。?! 0
+typed
+auto 1
+caps ONCE 1
+typed
+auto 0
+auto 0
+changed
+press 4 ghi 0
+new 300
+new 300
+shift 1
+peek 5 j 299
+auto 0
+shift 1
+caps ONCE 0
+press 5 j 0
+caps NONE 1
+shift 1
+press 4 ghi 50
+auto 0
+auto 0
+press 4 ghi 300
+peek 1 ,。?! 301
+auto 0
+shift 0
+press 5 j 0
+peek 4 ghi -1
+typed
+press 4 ghi 300
+auto 1
+press 5 j 301
+new 0
+shift 0
+shift 0
+auto 0
+press 6  301
+caps ONCE 1
+shift 1
+attached
+press 5 j 50
+press 4 ghi 50
+shift 0
+press 6  300
+typed
+typed
+auto 1
+changed
+press 4 ghi 300
+auto 0
+changed
+caps ONCE 0
+auto 0
+press 4 ghi 301
+auto 1
+peek 5 j -1
+caps NONE 0
+typed
+shift 0
+press 4 ghi 100
+typed
+press 4 ghi 300
+shift 0
+reset
+press 4 ghi 299
+auto 0
+peek 1 ,。?! 0
+typed
+typed
+press 6  0
+peek 4 ghi 301
+peek 1 ,。?! 0
+caps ONCE 0
+peek 4 ghi 299
+press 6  0
+peek 6  299
+reset
+press 1 ,。?! 50
+caps ONCE 0
+auto 1
+shift 0
+typed
+shift 0
+shift 1
+press 4 ghi 100
+press 4 ghi -1
+press 6  100
+reset
+peek 1 ,。?! 50
+reset
+shift 0
+auto 0
+reset
+press 5 j 50
+shift 0
+press 6  0
+caps NONE 1
+auto 0
+caps LOCK 0
+press 4 ghi 50
+attached
+caps ONCE 0
+caps NONE 1
+shift 0
+press 4 ghi -1
+press 6  100
+auto 0
+press 4 ghi 100
+press 4 ghi -1
+press 5 j 100
+press 4 ghi 299
+press 4 ghi 299
+press 6  0
+typed
+press 4 ghi 299
+auto 1
+shift 1
+press 4 ghi 100
+caps LOCK 0
+new 0
+typed
+caps ONCE 0
+peek 5 j 300
+auto 1
+peek 5 j 0
+auto 1
+attached
+auto 1
+shift 0
+attached
+press 4 ghi 300
+press 4 ghi 50
+shift 0
+shift 0
+peek 4 ghi 0
+shift 0
+press 4 ghi 50
+typed
+caps LOCK 0
+peek 4 ghi 0
+press 6  -1
+peek 1 ,。?! -1
+shift 0
+shift 1
+typed
+press 4 ghi 300
+peek 1 ,。?! 100
+typed
+peek 6  -1
+typed
+press 6  299
+shift 0
+reset
+reset
+press 4 ghi 0
+peek 4 ghi 299
+press 1 ,。?! -1
+auto 1
+auto 1
+press 4 ghi 100
+caps ONCE 0
+peek 5 j 299
+peek 6  300
+shift 0
+auto 1
+typed
+new 300
+peek 5 j 100
+press 4 ghi -1
+caps NONE 0
+shift 0
+press 4 ghi 301
+typed
+auto 1
+attached
+typed
+caps NONE 1
+press 4 ghi 50
+press 4 ghi 50
+press 4 ghi -1
+caps NONE 1
+peek 4 ghi 299
+shift 0
+press 4 ghi -1
+press 5 j 50
+caps ONCE 0
+auto 1
+shift 1
+press 4 ghi 0
+caps NONE 1
+shift 1
+auto 0
+auto 0
+press 6  -1
+typed
+press 4 ghi -1
+shift 0
+shift 0
+new 0
+caps NONE 0
+auto 1
+press 6  100
+press 6  300
+attached
+typed
+shift 0
+auto 1
+typed
+peek 6  301
+auto 0
+peek 4 ghi 0
+press 4 ghi 299
+press 5 j 0
+typed
+shift 1
+press 4 ghi 0
+typed
+press 4 ghi 50
+peek 6  0
+press 4 ghi 300
+peek 4 ghi 50
+shift 0
+new 300
+auto 1
+typed
+press 4 ghi 100
+press 5 j 0
+press 5 j 50
+shift 0
+press 4 ghi 0
+auto 1
+press 6  301
+press 5 j 299
+typed
+typed
+auto 0
+new 300
+press 6  100
+peek 4 ghi -1
+auto 1
+caps NONE 1
+reset
+typed
+reset
+caps ONCE 0
+changed
+shift 0
+peek 6  50
+shift 0
+caps ONCE 1
+typed
+changed
+typed
+attached
+caps LOCK 0
+typed
+caps ONCE 1
+typed
+press 1 ,。?! 299
+new 0
+caps ONCE 0
+auto 0
+press 1 ,。?! 100
+attached
+auto 0
+reset
+press 5 j 299
+press 4 ghi -1
+peek 4 ghi 50
+caps NONE 0
+auto 1
+caps LOCK 0
+shift 1
+peek 4 ghi 300
+press 4 ghi 0
+typed
+press 1 ,。?! -1
+press 4 ghi 300
+caps LOCK 0
+attached
+caps NONE 0
+peek 4 ghi 50
+auto 1
+auto 0
+press 4 ghi 50
+press 4 ghi 299
+press 4 ghi 50
+caps ONCE 0
+typed
+press 6  50
+reset
+typed
+reset
+auto 1
+peek 1 ,。?! 299
+auto 1
+auto 1
+caps NONE 0
+press 4 ghi 300
+auto 0
+shift 0
+caps ONCE 1
+press 4 ghi 301
+auto 0
+caps NONE 1
+press 6  100
+shift 0
+press 1 ,。?! 301
+reset
+auto 1
+reset
+reset
+auto 1
+caps NONE 0
+peek 4 ghi -1
+auto 1
+caps NONE 1
+press 4 ghi 50
+press 4 ghi 100
+reset
+shift 0
+auto 1
+peek 4 ghi 300
+caps LOCK 0
+press 1 ,。?! 100
+peek 4 ghi 100
+auto 0
+shift 0
+press 4 ghi 300
+changed
+typed
+changed
+caps ONCE 0
+auto 0
+typed
+typed
+caps NONE 0
+typed
+caps LOCK 0
+auto 0
+caps LOCK 0
+reset
+auto 0
+typed
+shift 0
+caps ONCE 0
+typed
+new 300
+auto 1
+press 5 j 301
+peek 4 ghi 100
+typed
+typed
+shift 0
+peek 4 ghi 299
+typed
+caps NONE 0
+typed
+shift 0
+auto 1
+reset
+shift 0
+press 6  301
+typed
+typed
+press 4 ghi 100
+press 4 ghi -1
+caps ONCE 1
+typed
+peek 6  0
+shift 0
+typed
+reset
+new 300
+shift 0
+changed
+new 300
+peek 4 ghi 50
+auto 0
+shift 0
+typed
+new 300
+typed
+caps NONE 1
+caps LOCK 0
+reset
+press 1 ,。?! 0
+shift 1
+typed
+caps NONE 1
+auto 1
+typed
+typed
+reset
+press 4 ghi 50
+press 4 ghi 50
+press 4 ghi 301
+typed
+auto 0
+peek 4 ghi 301
+peek 1 ,。?! 300
+reset
+peek 6  -1
+peek 4 ghi -1
+auto 0
+typed
+caps NONE 1
+caps ONCE 0
+typed
+auto 0
+attached
+typed
+typed
+peek 4 ghi 301
+caps ONCE 0
+press 5 j 299
+auto 1
+press 6  299
+typed
+auto 0
+shift 0
+caps ONCE 1
+press 6  299
+press 4 ghi 50
+press 4 ghi 50
+typed
+shift 0
+auto 0
+typed
+press 4 ghi 299
+caps ONCE 0
+press 5 j 100
+typed
+typed
+press 4 ghi 50
+auto 1
+press 5 j 0
+press 1 ,。?! 100
+auto 0
+shift 1
+auto 1
+press 4 ghi 300
+press 6  0
+reset
+peek 1 ,。?! 50
+auto 1
+peek 5 j 0
+attached
+caps ONCE 0
+peek 5 j 0
+auto 0
+reset
+caps NONE 1
+typed
+peek 5 j 301
+changed
+peek 4 ghi 299
+peek 1 ,。?! 50
+new 300
+press 1 ,。?! -1
+caps NONE 1
+shift 0
+caps NONE 0
+press 1 ,。?! 300
+peek 4 ghi -1
+new 0
+press 1 ,。?! 300
+shift 0
+typed
+typed
+typed
+caps NONE 0
+typed
+reset
+peek 5 j 300
+auto 1
+auto 1
+shift 0
+typed
+press 4 ghi 0
+auto 1
+press 4 ghi 300
+peek 4 ghi 100
+caps ONCE 0
+shift 0
+shift 1
+peek 4 ghi -1
+press 4 ghi 50
+auto 1
+reset
+shift 0
+press 5 j -1
+press 4 ghi 301
+typed
+press 4 ghi -1
+auto 0
+press 4 ghi 100
+shift 1
+reset
+press 4 ghi 300
+caps NONE 1
+auto 0
+press 4 ghi 299
+press 6  0
+press 6  300
+press 4 ghi 0
+typed
+press 6  50
+caps ONCE 0
+attached
+shift 1
+auto 1
+attached
+peek 4 ghi 0
+press 4 ghi 300
+typed
+press 4 ghi -1
+typed
+attached
+shift 1
+auto 1
+auto 1
+press 4 ghi 0
+shift 0
+peek 4 ghi 50
+typed
+press 1 ,。?! 299
+auto 0
+caps ONCE 0
+press 5 j 301
+press 4 ghi -1
+shift 1
+auto 0
+typed
+auto 0
+shift 0
+press 4 ghi 0
+caps NONE 1
+press 5 j 0
+press 4 ghi 300
+peek 6  100
+peek 4 ghi 299
+press 5 j -1
+auto 0
+peek 4 ghi 300
+caps ONCE 0
+peek 5 j 100
+caps NONE 0
+typed
+reset
+typed
+peek 1 ,。?! 50
+shift 0
+peek 4 ghi 0
+press 4 ghi 0
+shift 0
+shift 0
+peek 6  50
+reset
+auto 1
+caps ONCE 1
+auto 0
+typed
+auto 1
+peek 5 j 299
+reset
+typed
+auto 0
+typed
+auto 1
+shift 0
+reset
+auto 0
+press 4 ghi -1
+caps LOCK 0
+caps NONE 1
+auto 0
+caps NONE 1
+shift 1
+peek 4 ghi 0
+new 300
+typed
+typed
+press 5 j 100
+press 5 j 50
+typed
+press 4 ghi 300
+shift 0
+shift 0
+shift 0
+reset
+caps NONE 1
+typed
+reset
+press 4 ghi -1
+shift 0
+typed
+typed
+typed
+typed
+auto 0
+press 1 ,。?! -1
+press 6  299
+auto 1
+typed
+shift 0
+shift 0
+press 1 ,。?! 0
+shift 1
+press 1 ,。?! 301
+peek 1 ,。?! -1
+press 5 j 0
+reset
+changed
+peek 4 ghi 100
+press 4 ghi -1
+caps NONE 1
+auto 0
+changed
+caps ONCE 0
+press 5 j 299
+typed
+press 4 ghi 0
+peek 4 ghi 50
+press 6  0
+typed
+press 4 ghi 50
+press 6  301
+press 1 ,。?! 300
+reset
+auto 1
+peek 4 ghi 0
+peek 6  301
+typed
+caps ONCE 0
+auto 1
+typed
+caps LOCK 0
+press 4 ghi -1
+auto 0
+typed
+typed
+peek 5 j 50
+auto 0
+press 4 ghi 299
+typed
+press 5 j 100
+typed
+caps LOCK 0
+press 5 j -1
+typed
+press 4 ghi -1
+reset
+press 1 ,。?! 100
+caps NONE 1
+press 5 j 301
+peek 4 ghi 301
+auto 1
+auto 0
+press 4 ghi 50
+auto 0
+caps ONCE 0
+shift 1
+peek 5 j -1
+shift 0
+auto 0
+reset
+peek 4 ghi -1
+peek 1 ,。?! 0
+press 5 j 50
+peek 4 ghi 0
+press 4 ghi 301
+reset
+typed
+auto 0
+press 1 ,。?! 301
+caps NONE 1
+caps ONCE 1
+typed
+press 4 ghi 100
+typed
+typed
+peek 4 ghi 299
+press 6  100
+press 4 ghi 50
+auto 0
+attached
+peek 4 ghi 50
+shift 0
+press 6  -1
+peek 4 ghi 0
+caps LOCK 0
+shift 1
+shift 0
+auto 1
+shift 0
+attached
+typed
+press 4 ghi 50
+peek 4 ghi 300
+typed
+caps ONCE 1
+press 5 j 50
+typed
+reset
+new 300
+peek 4 ghi -1
+press 4 ghi 300
+auto 1
+shift 0
+caps NONE 0
+typed
+press 6  50
+shift 0
+peek 5 j 301
+new 300
+auto 1
+press 4 ghi 300
+auto 0
+reset
+auto 1
+shift 1
+press 4 ghi 100
+auto 0
+typed
+press 4 ghi 300
+typed
+caps LOCK 0
+reset
+new 300
+reset
+peek 6  50
+typed
+auto 1
+press 4 ghi 100
+typed
+caps NONE 1
+peek 4 ghi 0
+new 300
+reset
+typed
+press 6  300
+shift 0
+typed
+typed
+shift 1
+caps LOCK 0
+shift 0
+changed
+shift 0
+press 1 ,。?! 301
+press 4 ghi 301
+new 300
+typed
+typed
+press 6  -1
+shift 0
+attached
+press 1 ,。?! 300
+caps ONCE 0
+auto 0
+typed
+typed
+auto 1
+caps NONE 1
+shift 0
+changed
+typed
+shift 0
+typed
+press 4 ghi 0
+new 300
+peek 4 ghi 50
+press 6  50
+peek 4 ghi 300
+peek 1 ,。?! 301
+peek 6  0
+shift 1
+press 1 ,。?! 300
+shift 0
+press 4 ghi 299
+press 4 ghi 100
+press 1 ,。?! 50
+auto 0
+press 5 j 300
+press 6  299
+auto 1
+press 4 ghi 300
+attached
+typed
+caps NONE 1
+press 4 ghi 301
+changed
+shift 0
+press 6  0
+peek 4 ghi 50
+peek 1 ,。?! 300
+press 5 j 301
+peek 1 ,。?! 100
+peek 4 ghi 299
+auto 0
+typed
+typed
+shift 0
+caps NONE 1
+typed
+peek 6  299
+typed
+peek 4 ghi -1
+caps NONE 1
+new 300
+typed
+press 5 j 0
+peek 4 ghi -1
+peek 6  300
+auto 1
+shift 0
+caps LOCK 0
+caps ONCE 1
+attached
+auto 0
+caps ONCE 1
+auto 0
+press 1 ,。?! 299
+typed
+peek 6  0
+typed
+caps NONE 0
+peek 4 ghi 301
+caps ONCE 0
+typed
+typed
+press 5 j 100
+reset
+caps NONE 1
+press 5 j 299
+reset
+auto 1
+typed
+shift 0
+peek 6  300
+auto 1
+peek 5 j 100
+typed
+peek 4 ghi 300
+caps NONE 0
+auto 0
+auto 1
+typed
+shift 1
+press 4 ghi 299
+peek 6  301
+press 1 ,。?! 300
+peek 6  100
+caps NONE 0
+shift 0
+press 1 ,。?! -1
+peek 4 ghi 301
+press 4 ghi 299
+press 6  50
+caps NONE 0
+typed
+new 300
+press 4 ghi 300
+auto 0
+typed
+press 4 ghi 301
+peek 6  -1
+peek 4 ghi 0
+typed
+caps ONCE 0
+auto 1
+peek 1 ,。?! 100
+auto 1
+press 4 ghi 100
+typed
+peek 1 ,。?! 301
+press 5 j 300
+typed
+caps NONE 0
+caps NONE 1
+press 6  299
+auto 0
+press 4 ghi 299
+shift 0
+press 4 ghi 299
+reset
+peek 6  50
+press 1 ,。?! 300
+caps ONCE 1
+press 4 ghi -1
+press 4 ghi -1
+caps ONCE 0
+typed
+press 4 ghi 301
+typed
+press 4 ghi 299
+typed
+typed
+press 4 ghi 300
+typed
+press 6  301
+auto 0
+peek 4 ghi 0
+typed
+press 4 ghi -1
+typed
+press 1 ,。?! 100
+peek 5 j 299
+auto 0
+peek 4 ghi 0
+shift 1
+typed
+shift 0
+caps NONE 0
+press 1 ,。?! 50
+peek 1 ,。?! 299
+caps LOCK 0
+typed
+typed
+changed
+press 1 ,。?! 301
+typed
+shift 0
+shift 0
+reset
+auto 1
+press 1 ,。?! -1
+peek 4 ghi 0
+caps NONE 1
+reset
+auto 0
+reset
+peek 1 ,。?! 300
+typed
+peek 6  50
+new 300
+caps LOCK 0
+new 0
+shift 0
+caps ONCE 0
+typed
+reset
+press 4 ghi 300
+typed
+peek 6  -1
+press 4 ghi 299
+auto 0
+auto 0
+press 4 ghi 100
+auto 0
+caps LOCK 0
+typed
+reset
+shift 0
+auto 0
+typed
+auto 1
+shift 0
+reset
+press 4 ghi 100
+peek 6  301
+typed
+press 6  50
+shift 0
+typed
+changed
+peek 4 ghi 100
+press 1 ,。?! -1
+press 5 j 299
+peek 4 ghi 50
+reset
+peek 4 ghi 299
+peek 4 ghi 50
+press 1 ,。?! 300
+caps LOCK 0
+reset
+shift 0
+caps ONCE 1
+press 4 ghi 50
+new 300
+shift 1
+caps ONCE 0
+typed
+auto 1
+auto 0
+press 4 ghi 0
+reset
+auto 1
+auto 1
+press 6  100
+shift 0
+press 1 ,。?! 300
+attached
+peek 5 j 300
+peek 6  50
+auto 0
+press 4 ghi 300
+shift 1
+peek 4 ghi 300
+shift 0
+press 5 j 50
+typed
+peek 5 j 299
+peek 4 ghi 100
+typed
+press 4 ghi 0
+caps NONE 0
+typed
+press 4 ghi 299
+press 1 ,。?! 100
+auto 0
+typed
+press 6  300
+press 5 j 301
+peek 4 ghi 100
+typed
+caps NONE 1
+auto 1
+auto 1
+typed
+peek 4 ghi 299
+auto 1
+press 4 ghi 50
+press 1 ,。?! 301
+typed
+caps ONCE 1
+caps NONE 1
+typed
+auto 0
+press 4 ghi 0
+caps NONE 0
+press 4 ghi 301
+auto 0
+caps ONCE 0
+press 4 ghi 100
+press 1 ,。?! 299
+press 4 ghi 100
+reset
+peek 4 ghi 100
+press 6  0
+typed
+peek 4 ghi -1
+auto 1
+press 5 j 300
+shift 0
+auto 0
+press 4 ghi 0
+shift 0
+peek 4 ghi 300
+typed
+caps NONE 1
+peek 1 ,。?! 301
+reset
+auto 1
+caps LOCK 0
+attached
+auto 1
+shift 0
+caps ONCE 1
+caps LOCK 0
+peek 5 j 301
+typed
+auto 1
+attached
+auto 0
+reset
+caps ONCE 0
+press 4 ghi 100
+press 5 j 50
+caps LOCK 0
+auto 1
+reset
+press 5 j 100
+caps NONE 1
+press 5 j 300
+shift 0
+shift 1
+peek 6  300
+press 4 ghi 299
+reset
+new 300
+peek 4 ghi 301
+peek 1 ,。?! 300
+typed
+new 300
+press 4 ghi 299
+press 1 ,。?! 100
+new 300
+auto 0
+press 6  300
+caps ONCE 1
+press 5 j 0
+peek 5 j 100
+typed
+auto 1
+press 4 ghi 50
+caps ONCE 1
+typed
+caps LOCK 0
+auto 0
+shift 0
+press 5 j -1
+peek 4 ghi -1
+peek 4 ghi 301
+typed
+attached
+typed
+reset
+auto 1
+press 4 ghi -1
+auto 1
+auto 1
+caps NONE 1
+auto 1
+new 0
+typed
+typed
+typed
+press 1 ,。?! 0
+auto 1
+auto 0
+shift 0
+shift 0
+press 6  300

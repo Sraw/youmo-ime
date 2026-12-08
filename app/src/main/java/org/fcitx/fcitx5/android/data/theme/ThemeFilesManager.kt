@@ -353,8 +353,7 @@ object ThemeFilesManager {
     }
 
     private fun exportCustom(theme: Theme.Custom, dest: OutputStream) {
-        ownFiles(theme, dest)
-        val (xml, names) = ThemePackFiles.of(exportedLook(theme.look), packName(theme.name), theme.isDark)
+        val (xml, names) = packed(theme)
         ZipOutputStream(dest.buffered()).use { zip ->
             zip.putNextEntry(ZipEntry(ThemePackFiles.THEME_XML))
             zip.write(xml.encodeToByteArray())
@@ -366,18 +365,24 @@ object ThemeFilesManager {
         }
     }
 
+    /** The pack [exportTheme] zips, in [dir]. */
+    fun packInto(theme: Theme.Custom, dir: File) {
+        val (xml, names) = packed(theme)
+        dir.mkdirs()
+        File(dir, ThemePackFiles.THEME_XML).writeText(xml)
+        names.forEach { (path, name) -> File(path).copyTo(File(dir, name)) }
+    }
+
+    private fun packed(theme: Theme.Custom): Pair<String, Map<String, String>> {
+        theme.look.files().map(::File).firstOrNull { !it.isThemeAsset() }?.let { errorRuntime(R.string.exception_theme_file, it.name) }
+        return ThemePackFiles.of(exportedLook(theme.look), packName(theme.name), theme.isDark)
+    }
+
     // a 3.0 photo past a pack's cut limit is exported as its portrait cut
     private fun exportedLook(look: ThemeLook): ThemeLook {
         val picture = look.picture ?: return look
         val fits = probe.imageSize(File(picture.src))?.let { (w, h) -> ThemeAssetLimits.picture(w, h) == null } == true
         return if (fits) look else look.copy(picture = picture.copy(src = picture.portrait.file))
-    }
-
-    private fun ownFiles(theme: Theme.Custom, dest: OutputStream) {
-        theme.look.files().map(::File).firstOrNull { !it.isThemeAsset() }?.let {
-            dest.close()
-            errorRuntime(R.string.exception_theme_file, it.name)
-        }
     }
 
     data class Imported(val created: Boolean, val theme: Theme.Custom, val migrated: Boolean, val renamedFrom: String? = null)

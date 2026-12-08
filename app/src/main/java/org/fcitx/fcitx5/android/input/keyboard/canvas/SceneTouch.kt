@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import org.fcitx.fcitx5.android.engine.rs.RustKeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.KeyHandle
@@ -36,7 +37,7 @@ class SceneKey(
 
     override val platform = KeyWakeTimer({ keyboard }, { keyboard.findViewTreeLifecycleOwner()!!.lifecycleScope }) { keyGesture.wake(it) }
 
-    override val keyGesture: KeyGesture = KeyGesture(this, platform, ViewConfiguration.get(keyboard.context).scaledTouchSlop.toFloat())
+    override val keyGesture: RustKeyGesture = RustKeyGesture(this, platform, ViewConfiguration.get(keyboard.context).scaledTouchSlop.toFloat())
 
     // the finger's cell: past it the finger is off the key, as a view's was
     private val frame = Rect()
