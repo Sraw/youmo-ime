@@ -35,7 +35,10 @@ class Doors implements SettleDoors {
     this.did = did;
   }
 
-  setFuzzy(pairs: string[]): void {
+  options: string = '';
+
+  setOptions(options: string[][]): void {
+    this.options = options.map((o: string[]) => o.join('=')).join();
   }
 
   setAdditions(phrases: string, commonWords: string, rareChars: string): void {
@@ -291,6 +294,7 @@ export default function settleTest() {
       k.field();
       expect(k.doors.habits).assertFalse();
       expect(k.settings.fuzzy.join()).assertEqual('L_N');
+      expect(k.doors.options).assertEqual('Fuzzy/L_N=True');
       const again = p.keyboard();
       again.field();
       expect(again.doors.habits).assertFalse();
@@ -414,7 +418,7 @@ export default function settleTest() {
       const s = p.app.read();
       expect(p.did.join()).assertEqual('export,clear all,symbols');
       expect(s.clearedAt).assertEqual(at);
-      expect(exportRemakes(s, s.clearedAt)).assertFalse();
+      expect(exportRemakes(s)).assertFalse();
       // a failed second one is told of as what the kept one lacks
       p.app.put(EXPORT_KEPT, JSON.stringify(exportUnsaved(s)));
       p.app.put(EXPORT_ASKED, 6);

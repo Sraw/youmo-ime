@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Choice
@@ -250,6 +251,18 @@ class HostCoreContractTest {
         assertTrue(core.sendKey(Key(UNICODE or KeyRouter.GLIDE_CHAR)))
         core.press('.')
         assertEquals("keyboard-us ${EngineEvent.CHAR} ${'.'.code}", fake.calls.last())
+    }
+
+    @Test
+    fun `English that suggests nothing lets no code sent for no key through`() {
+        val core = core()
+        core.open(caps = Capability.NO_SPELL_CHECK)
+        core.setCurrentInputMethod(ImGroup.KEYBOARD_US)
+        with(Keyboard) {
+            for (code in listOf(INK, RECALL, AGAIN, LOOKUP, REMEMBER, STROKES.first, STROKES.last)) {
+                assertTrue(code.toString(16), core.sendKey(Key(UNICODE or code)))
+            }
+        }
     }
 
     @Test

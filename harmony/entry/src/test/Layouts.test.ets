@@ -2,7 +2,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import type { LayoutReport, UserLayout } from 'libyoumo_ohos.so';
 import {
   afterDelete, afterSave, afterTicks, builtInUsedSaid, ChosenLayouts, CUSTOM, deleteAsked, FULL, LAYOUTS_GEN, LayoutEntry, layoutExportName,
-  layoutFile, LayoutFiles, layoutsIn, LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT, replacedSaid, usedSaid
+  layoutFile, LayoutFiles, layoutsIn, LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT, replacedSaid, unreadSaid, usedSaid
 } from '../main/ets/common/Layouts';
 import { confirmSaid, findingSaid, refusedSaid } from '../main/ets/common/LayoutTexts';
 import { Settings } from '../main/ets/common/Settings';
@@ -45,6 +45,9 @@ class Files implements LayoutFiles {
 
   list(): string[] {
     return Array.from(this.files.keys());
+  }
+
+  probe(): void {
   }
 }
 
@@ -91,6 +94,11 @@ export default function layoutsTest() {
         refused = true;
       }
       expect(refused).assertTrue();
+      // a file that cannot be read now is not one that holds no layout
+      f.broken = 13900005;
+      expect(layoutsIn(f, reader).every((e: LayoutEntry) => e.waits)).assertTrue();
+      expect(all.some((e: LayoutEntry) => e.waits)).assertFalse();
+      expect(unreadSaid(all[0])).assertEqual('这个布局的文件读不出，只能删除。');
       expect(layoutExportName('../我的/布局.')).assertEqual('_我的_布局.layout');
     });
 
@@ -144,6 +152,9 @@ export default function layoutsTest() {
       expect(s.layoutsOffered).assertEqual('@1\npinyin b a\ntable t');
       expect(`${s.pinyinKeyboard} ${s.pinyinLayout} ${s.englishKeyboard}`).assertEqual('Custom a Full');
       expect(usedSaid(s, a)).assertEqual('用在：拼音');
+      // chosen, but this version does not draw it
+      expect(usedSaid(s, entry('a', 'letters!'))).assertEqual('用在：拼音（这个版本读不了，暂用内置的）');
+      expect(usedSaid(s, new LayoutEntry('a', '', undefined, true))).assertEqual('用在：拼音（暂时读不出，暂用内置的）');
       // left ticked, another keyboard picked meanwhile stays
       s.pinyinKeyboard = NINE_KEYS;
       put(s, afterTicks(s, l, ['pinyin', 'english'], ['pinyin', 'english'], false));
@@ -183,6 +194,11 @@ export default function layoutsTest() {
       s.numberLayout = 'p';
       expect(builtInUsedSaid(s, 'number', [p])).assertEqual('');
       expect(usedSaid(s, p)).assertEqual('用在：数字键盘');
+      // replaced by a layout of another kind: said, and no longer chosen
+      const letters = entry('p', 'letters').layout as UserLayout;
+      expect(replacedSaid(s, letters)).assertEqual('这一版数字键盘用不了，导入后数字键盘换回内置的。');
+      expect(afterSave(s, letters, false).some((w: LayoutWrite) => w[0] === NUMBER_LAYOUT && w[1] === '')).assertTrue();
+      expect(replacedSaid(s, p.layout as UserLayout)).assertEqual('');
       expect(usedSaid(s, entry('p', 'number!'))).assertEqual('用在：数字键盘（读不出，暂用内置的）');
       expect(usedSaid(s, entry('p', ''))).assertEqual('用在：数字键盘（读不出，暂用内置的）');
       expect(builtInUsedSaid(s, 'number', [])).assertEqual('用在：数字键盘（选的布局不见了，暂用内置的）');
@@ -206,10 +222,11 @@ export default function layoutsTest() {
       expect(findingSaid({ line: 0, key: 'lacks', args: ['digits', '1 2'] })).assertEqual('没有数字键 1 2');
       expect(findingSaid({ line: 0, key: 'later', args: ['x'] })).assertEqual('later x');
       const r: LayoutReport = { errors: [], warnings: [{ line: 0, key: 'commits', args: ['6'] }, { line: 0, key: 'narrow', args: ['q'] }],
-        ims: ['pinyin', 'shuangpin', 'english'], commits: ['1', '2', '3', '4', '5', '6'] };
+        ims: ['pinyin', 'shuangpin', 'english'], commits: ['1', '2', '3', '4', '5', '6'],
+        actions: [{ key: '粘贴', gesture: 'send', action: 'shortcut:paste' }, { key: 'x', gesture: 'swipe-up', action: '1' }] };
       const l = entry('a', 'letters').layout as UserLayout;
       expect(confirmSaid(l, r, l, '')).assertEqual('替换已有的『名a』1.0 → 1.0\n版本：1.0\n能用在：拼音、英文的键盘\n' +
-        '这个布局里有 6 个键会直接打出写好的文字：「1」、「2」、「3」、「4」、「5」，还有 1 个\n注意：\n· 键「q」很窄，可能不好按');
+        '这个布局里有 6 个键会直接打出写好的文字：「1」、「2」、「3」、「4」、「5」，还有 1 个\n鸿蒙版还不支持这些键的动作：「粘贴」点按\n注意：\n· 键「q」很窄，可能不好按');
       for (let i = 0; i < 7; i++) {
         r.errors.push({ line: i, key: 'narrow', args: ['q'] });
       }

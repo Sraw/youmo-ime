@@ -1,4 +1,6 @@
 """uat/01-setup.md. The .md is the source of truth; each function follows its case's 前提/操作/预期."""
+import os
+import tempfile
 import time
 
 from uat import IME, PKG, Blocked, case, check, import_packs, in_picker, install
@@ -123,3 +125,93 @@ def set09(d):
 case("SET-11", needs="manual:要上游 Fcitx5 for Android 导出的备份")(lambda d: None)
 case("SET-16", needs="release:要 0.7.0 的正式包覆盖安装，Android 14 以上；发版时手动跑")(lambda d: None)
 case("SET-17", needs="release:全新安装这一版正式版，导入文字包前各页不崩溃、词库各页说先导入文字包，导入后能打字，开发者页只有出错次数；发版时手动跑")(lambda d: None)
+
+
+def harmony_typed(d, keys, want):
+    d.type(keys)
+    c = d.cands(want=want)
+    check(want in c, f"{keys} 的候选 {c[:5]}，键盘上的提示「{d.gate()}」")
+    return c
+
+
+def harmony_pinned(d):
+    """ni's second candidate pinned first, the field empty again"""
+    d.type("ni")
+    word = d.cands()[1]
+    d.hold(2)
+    d.menu_tap("固定首位")
+    d.clear()
+    return word
+
+
+def harmony_first(d, word):
+    d.type("ni")
+    c = d.cands()
+    check(c[:1] == [word], f"固定的是「{word}」，候选 {c[:4]}，键盘上的提示「{d.gate()}」")
+
+
+HARMONY_PACK = "harmony:鸿蒙的首页导入文字包"
+NO_PACK = "需要导入文字包才能打字"
+
+
+@case("SET-18", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK)
+def set18(d):
+    d.delete_pack()
+    check(d.gate() == NO_PACK, f"键盘上的提示「{d.gate()}」")
+    d._tap_node("gate-title")
+    time.sleep(1.5)
+    state = d.pack_state()
+    check(state == "还没有文字包，导入后才能打字", f"首页「{state}」")
+    if not d.gate():
+        d._refocus()
+    d._tap_node("gate-switch")
+    time.sleep(1.5)
+    check(not d.gate(), f"切换后还是「{d.gate()}」")
+    return f"「{NO_PACK}」，首页「{state}」，能切走"
+
+
+@case("SET-19", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK)
+def set19(d):
+    d.delete_pack()
+    said = d.import_pack()
+    check(said.startswith("已导入文字包 v"), f"说「{said}」")
+    state = d.pack_state()
+    check(state.startswith("文字包 v"), f"首页「{state}」")
+    c = harmony_typed(d, "nihao", "你好")
+    return f"「{said}」，候选 {c[:3]}"
+
+
+@case("SET-20", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK)
+def set20(d):
+    word = harmony_pinned(d)
+    said = d.import_pack()
+    check(said.startswith("已导入文字包 v"), f"说「{said}」")
+    harmony_first(d, word)
+    return f"「{said}」，固定的「{word}」还在第 1 个"
+
+
+@case("SET-21", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK)
+def set21(d):
+    with tempfile.TemporaryDirectory() as tmp:
+        cut = os.path.join(tmp, "cut.youmopack")
+        with open(d.pack_file(), "rb") as whole, open(cut, "wb") as f:
+            f.write(whole.read(1 << 20))
+        said = d.import_pack(cut)
+    check(said.startswith("导入失败：包里的文件坏了"), f"说「{said}」")
+    state = d.pack_state()
+    check(state.startswith("文字包 v"), f"首页「{state}」")
+    c = harmony_typed(d, "nihao", "你好")
+    return f"「{said}」，候选 {c[:3]}"
+
+
+@case("SET-22", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK)
+def set22(d):
+    word = harmony_pinned(d)
+    d.delete_pack()
+    check(d.gate() == NO_PACK, f"键盘上的提示「{d.gate()}」")
+    d.import_pack()
+    harmony_first(d, word)
+    return f"固定的「{word}」还在第 1 个"
+
+
+case("SET-23", needs="manual:鸿蒙真机，有锁屏密码，开机第一次解锁前")(lambda d: None)

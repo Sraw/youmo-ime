@@ -36,6 +36,7 @@ Output is kept short on purpose (counts and paths): an agent reading it re-reads
 import argparse
 import ast
 import datetime
+import glob
 import hashlib
 import importlib.util
 import inspect
@@ -267,10 +268,11 @@ class Elsewhere(Exception):
 
 # kinds that name where a case runs instead, in place()'s order; unmet, tally and counts_line read it
 ELSEWHERE = {"jvm": "JVM", "release": "发版时", "manual": "真机或手工", "voice": "语音", "voicefun": "增强语音",
-             "novoice": "没有语音包"}
+             "novoice": "没有语音包", "harmony": "鸿蒙"}
 # an ELSEWHERE kind that runs on this device after all; release,scripted only when UAT_BUILD=release
 # voice,either: the enhanced pack's run (--voice-fun) runs it too
-RUNS_HERE = {"voice": lambda d, kinds: d.voice or ("either" in kinds and getattr(d, "voice_fun", False)),
+RUNS_HERE = {"harmony": lambda d, kinds: getattr(d, "platform", "android") == "harmony",
+             "voice": lambda d, kinds: d.voice or ("either" in kinds and getattr(d, "voice_fun", False)),
              "voicefun": lambda d, kinds: getattr(d, "voice_fun", False),
              # a debug build's: the case imports the voice pack itself and drops it again (drop_voice)
              # voice_dirty: a voice pack left behind that drop_voice could not take away
@@ -1962,9 +1964,19 @@ HDC = os.environ.get("HDC", "/Applications/DevEco-Studio.app/Contents/sdk/defaul
 HARMONY_BUNDLE = "io.github.sraw.youmo"
 # the HarmonyOS keyboard's keys by the ids it logs; a character or step name not here is its own
 HARMONY_KEYS = {" ": "space", ",": "comma", ".": "period", "bksp": "backspace"}
-# the baselines the HarmonyOS keyboard has (its only input method is pinyin); a page's field by its id in the app
-HARMONY_BASES = ("B0",)
+# the baselines the HarmonyOS keyboard has: the input method added after 拼音 and 英文, and how many presses of 🌐 reach
+# the one typed with; a page's field by its id in the app
+HARMONY_BASES = {"B0": (None, 0), "B0-英文": (None, 1), "B0-双拼": ("engine-shuangpin", 2), "B0-五笔": ("engine-wubi", 2),
+                 "B0-仓颉": ("engine-cangjie", 2), "B0-自然码": ("engine-ziranma", 2), "B0-二笔": ("engine-erbi", 2),
+                 "B0-五笔拼音": ("engine-wubipinyin", 2), "B0-笔画": ("engine-stroke", 2)}
 HARMONY_FIELDS = {"text": "try-lines"}
+# the text pack the driver imports where the app has none: HARMONY_TEXT_PACK, else the build's newest
+HARMONY_DOWNLOAD = "/storage/media/100/local/files/Docs/Download"
+
+
+def harmony_pack():
+    built = glob.glob(os.path.join(REPO, "app/build/packs/youmo-text-v*.youmopack"))
+    return os.environ.get("HARMONY_TEXT_PACK") or max(built, key=os.path.getmtime, default=None)
 KEY_LOG_RE = re.compile(r"youmo: key (\S+)=(-?\d+),(-?\d+),(-?\d+),(-?\d+)")
 
 
@@ -1987,6 +1999,9 @@ class HdcShell:
     def recv(self, remote, local):
         self._hdc("file", "recv", remote, local)
 
+    def send(self, local, remote):
+        self._hdc("file", "send", local, remote)
+
 
 def _layout_nodes(node, prefix):
     """{id: attributes} of the layout's nodes whose id starts with prefix"""
@@ -1998,6 +2013,18 @@ def _layout_nodes(node, prefix):
             out.setdefault(a["id"], a)
         stack.extend(n.get("children", []))
     return out
+
+
+def _layout_text(node, text, but=None):
+    """the attributes of the layout's first node that reads text, its id not but"""
+    stack = [node]
+    while stack:
+        n = stack.pop()
+        a = n.get("attributes", {})
+        if a.get("text") == text and a.get("bounds") and (but is None or a.get("id") != but):
+            return a
+        stack.extend(reversed(n.get("children", [])))
+    return None
 
 
 def _middle(bounds):
@@ -2037,6 +2064,9 @@ class HarmonyDriver(Driver):
             return {}
         keys = {m[1]: tuple(int(v) for v in m.groups()[1:])
                 for m in (KEY_LOG_RE.search(l) for l in lines[start + 1:]) if m}
+        # still being logged: a key not there yet would be told as one the keyboard lacks
+        if len(keys) < int(lines[start].rsplit(":", 1)[1]):
+            return {}
         canvas = self._node("keyboard")
         if not keys or not canvas:
             return {}
@@ -2146,27 +2176,230 @@ class HarmonyDriver(Driver):
         self._click(*_middle(node["bounds"]))
 
     def reach(self, base, page):
-        """the case's baseline afresh: the app's data cleared (the words learned), the app started, its field
-        focused, ours the input method"""
+        """the case's baseline afresh: the app's data and the data group's (the words learned, the settings) cleared but
+        for the text pack, the app started, its field focused, ours the input method"""
         self._need("重开 App")
         if base not in HARMONY_BASES:
             raise Blocked(f"鸿蒙的键盘还没有基线 {base}")
         if page not in (None, "text"):
             raise Blocked(f"鸿蒙的 App 页上没有「{page}」框")
+        # the keys logged before are another board's, the last case's; first, as a keyboard started anew logs a board once
+        # (with no log limits, which dropped them while the keyboard started, and room for them: 1 MB is full in seconds)
+        self.hdc.sh("hilog -Q pidoff; hilog -Q domainoff; hilog -G 16M; hilog -r")
         self.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}")
         self.hdc.sh(f"bm clean -n {HARMONY_BUNDLE} -d")
+        self._reset_group()
+        # not once the field is focused: it stops the keyboard just started, which comes again only at another tap
+        self.hdc.sh(f"ime -s {HARMONY_BUNDLE}")
         self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE}")
         time.sleep(2)
+        self._import_pack()
+        added = HARMONY_BASES[base][0]
+        self._set_methods(["engine-pinyin", "keyboard-us"] + ([added] if added else []))
         self.open_field("text")
-        self.hdc.sh(f"ime -s {HARMONY_BUNDLE}")
         # the keyboard comes up and logs its keys a moment after the field is focused
         end = time.time() + 30
+        tap = time.time() + 6
         self._keys = self._key_places()
         while not self._keys:
             if time.time() >= end:
                 raise Blocked("鸿蒙的键盘 30 s 没出来")
+            # stopped as its last case's process was, it may come only at another tap
+            if time.time() >= tap:
+                tap += 8
+                # up with a line of its log dropped all the same: closed, it logs them again as it opens
+                if self._node("keyboard"):
+                    self.hdc.sh("uitest uiInput keyEvent Back")
+                    time.sleep(0.6)
+                self.open_field("text")
             time.sleep(0.5)
             self._keys = self._key_places()
+        self.press("lang", HARMONY_BASES[base][1], after=0.5)
+
+    def _reset_group(self):
+        """the data group emptied but for the text pack, which bm clean leaves whole: by the app's uat build, started
+        for that alone (UatReset.ets), as nothing outside it may write there"""
+        self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE} --ps uat reset")
+        end = time.time() + 15
+        while not (said := re.findall(r"youmo: uat: (reset|not reset.*)", self.hdc.sh("hilog -x -D 0x5970 | grep 'youmo: uat'"))):
+            if time.time() >= end:
+                raise Blocked("鸿蒙的 App 没清数据组（要 UAT=1 harmony/tools/build-hap.sh 编的包）")
+            time.sleep(0.3)
+        self.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}")
+        # a build without the group has nothing there
+        if said[-1] != "reset" and "no data group" not in said[-1]:
+            raise Blocked(f"鸿蒙的 App 没清掉数据组：{said[-1]}")
+
+    def hold(self, i):
+        """the bar's i-th candidate held: its menu's lines"""
+        self._need("长按候选")
+        bar = self._bar()
+        if not 0 < i <= len(bar):
+            raise Fail(f"没有第 {i} 个候选：{[t for t, _ in bar]}")
+        x, y = _middle(bar[i - 1][1]["bounds"])
+        self.hdc.sh(f"uitest uiInput longClick {x} {y}")
+        time.sleep(0.8)
+        return self.menu_lines()
+
+    def menu_lines(self):
+        got = _layout_nodes(self.hdc.layout(), "menu-")
+        return {a.get("text", ""): k for k, a in got.items() if k != "menu-out"}
+
+    def menu_tap(self, label):
+        lines = self.menu_lines()
+        if label not in lines:
+            raise Fail(f"菜单里没有「{label}」：{list(lines)}")
+        self._tap_node(lines[label])
+
+    def undone(self):
+        """撤销 tapped in the notice of what a menu's line did: (the notice, the candidates before the tap). In one read
+        of the screen: the notice stays 3 s"""
+        layout = self.hdc.layout()
+        said, undo = self._node("said", layout), self._node("undo-act", layout)
+        if not said or not undo:
+            raise Fail("没有带撤销的提示")
+        self._click(*_middle(undo["bounds"]))
+        time.sleep(0.6)
+        return said.get("text", ""), [t for t, _ in self._bar(layout)]
+
+    def told(self):
+        """what the page's field told the app it holds (onChange)"""
+        return self._text("try-told", "读 App 收到的字")
+
+    def _tap_node(self, id):
+        node = self._node(id)
+        if not node:
+            raise Blocked(f"鸿蒙的 App 页上找不到 {id}")
+        self._click(*_middle(node["bounds"]))
+        time.sleep(0.6)
+
+    def switch(self, key, *states):
+        """the app's 设置 page, its switch of key turned to each of states in turn, and back to the field"""
+        self._need(f"设置里的 {key}")
+        self.hdc.sh("uitest uiInput keyEvent Back")
+        time.sleep(0.6)
+        self._tap_node("open-settings")
+        if self._node("settings-no-group"):
+            raise Blocked("这个鸿蒙包没有应用数据组，键盘看不到设置")
+        for _ in range(12):
+            if self._node(f"settings-{key}"):
+                break
+            self.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
+            time.sleep(0.6)
+        for on in states:
+            if (self._node(f"settings-{key}") or {}).get("checked") != str(on).lower():
+                self._tap_node(f"settings-{key}")
+        self.hdc.sh("uitest uiInput keyEvent Back")
+        time.sleep(0.6)
+        self.open_field("text")
+        time.sleep(2)
+
+    def _import_pack(self):
+        """a text pack imported where the app says there is none it can use; a case's start leaves the pack, so a run's
+        first case alone waits for it, and one after a case that deleted it"""
+        state = (self._node("pack-state") or {}).get("text", "")
+        if not self._node("pack-import") or re.match(r"文字包 v\d+（", state):
+            return
+        said = self._import_file(self.pack_file())
+        if not said.startswith("已导入"):
+            raise Blocked(f"鸿蒙的 App 没导入文字包：{said}")
+
+    def pack_file(self):
+        pack = harmony_pack()
+        if not pack or not os.path.isfile(pack):
+            raise Blocked("没有给鸿蒙导入的文字包：HARMONY_TEXT_PACK 指一个，或先 ./gradlew :app:packTextPack")
+        return pack
+
+    def _import_file(self, local):
+        """the app's 导入文字包, local picked in the system's file picker: what the page says at the end"""
+        name = "uat-" + os.path.basename(local)
+        self.hdc.send(local, f"{HARMONY_DOWNLOAD}/{name}")
+        self._tap_node("pack-import")
+        # an emulator started anew can be in English
+        for text, english in (("浏览", "Browse"), ("我的手机", "My phone"), ("Download", "Download"), (name, name)):
+            end = time.time() + 10
+            while not (node := _layout_text(layout := self.hdc.layout(), text) or _layout_text(layout, english)):
+                if time.time() >= end:
+                    raise Blocked(f"鸿蒙的文件选择器里找不到「{text}」")
+                time.sleep(0.5)
+            self._click(*_middle(node["bounds"]))
+            time.sleep(1)
+        end = time.time() + 120
+        while not (said := self._node("pack-said")):
+            if time.time() >= end:
+                raise Blocked("鸿蒙的 App 120 s 没导完文字包")
+            time.sleep(1)
+        self.hdc.sh(f"rm -f {HARMONY_DOWNLOAD}/{name}")
+        return said["text"]
+
+    def _home(self):
+        """the app's home page without the keyboard over it"""
+        layout = self.hdc.layout()
+        if self._node("keyboard", layout) or self._node("gate", layout):
+            self.hdc.sh("uitest uiInput keyEvent Back")
+            time.sleep(0.6)
+        if not self._node("pack-import"):
+            raise Blocked("鸿蒙的 App 不在首页，或这个包没有应用数据组，导入不了文字包")
+
+    def import_pack(self, local=None):
+        """the home page's 导入文字包 with local (the run's text pack), then the field again: what the page said"""
+        self._need("导入文字包")
+        self._home()
+        said = self._import_file(local or self.pack_file())
+        self._refocus()
+        return said
+
+    def delete_pack(self):
+        """the home page's 删除, confirmed, then the field again"""
+        self._need("删除文字包")
+        self._home()
+        self._tap_node("pack-delete")
+        yes = _layout_text(self.hdc.layout(), "删除", but="pack-delete")
+        if not yes:
+            raise Blocked("鸿蒙的 App 没问要不要删除文字包")
+        self._click(*_middle(yes["bounds"]))
+        time.sleep(0.6)
+        self._refocus()
+
+    def _refocus(self):
+        self.open_field("text")
+        time.sleep(2)
+
+    def gate(self):
+        """the title of the notice over the keyboard; empty for none"""
+        return self._text("gate-title", "读键盘上的提示页")
+
+    def pack_state(self):
+        return self._text("pack-state", "读首页上文字包的状态")
+
+    def _set_methods(self, want):
+        """the app's 输入法 page to list want, in order"""
+        layout = self.hdc.layout()
+        if not self._node("open-settings", layout):
+            return
+        self._tap_node("open-settings")
+        if self._node("settings-no-group"):
+            if len(want) > 2:
+                raise Blocked("这个鸿蒙包没有应用数据组，加的输入法键盘收不到")
+        else:
+            self._tap_node("settings-methods")
+            for im in want:
+                if not self._node(f"method-{im}"):
+                    self._tap_node("method-add")
+                    self._tap_node(f"method-add-{im}")
+            for im in [i for i in self._methods() if i not in want]:
+                self._tap_node(f"method-remove-{im}")
+            for at, im in enumerate(want):
+                for _ in range(self._methods().index(im) - at):
+                    self._tap_node(f"method-up-{im}")
+            self.hdc.sh("uitest uiInput keyEvent Back")
+            time.sleep(0.6)
+        self.hdc.sh("uitest uiInput keyEvent Back")
+        time.sleep(0.6)
+
+    def _methods(self):
+        rows = _layout_nodes(self.hdc.layout(), "method-up-")
+        return [k[len("method-up-"):] for k in sorted(rows, key=lambda k: _middle(rows[k]["bounds"])[1])]
 
 
 def ime_ready(d):
@@ -3977,12 +4210,12 @@ def harmony_version():
 
 
 def run_harmony(a, cases):
-    """the cases tagged for HarmonyOS (or [cases] named) on the device a.hdc, one at a time; the app with its text
-    pack installed there before (harmony/tools/build-hap.sh, hdc install)"""
+    """the cases tagged for HarmonyOS (or [cases] named) on the device a.hdc, one at a time; the app
+    installed there before (harmony/tools/build-hap.sh, hdc install); its text pack is imported by the first case"""
     serial = a.hdc or (subprocess.run([HDC, "list", "targets"], capture_output=True, text=True).stdout.split() or [""])[0]
     if not serial or serial.startswith("["):
         sys.exit("no HarmonyOS device (--hdc <serial>; hdc list targets)")
-    # every case clears the app's data (bm clean): an emulator's serial is an address on this machine
+    # every case clears the app's data (reach): an emulator's serial is an address on this machine
     if not serial.startswith(("127.0.0.1:", "localhost:")) and not getattr(a, "real_device", False):
         sys.exit(f"{serial} is not an emulator: each case clears the app's data there (--real-device to run anyway)")
     run = Run(f"{datetime.date.today().isoformat()}-harmony-{harmony_version()}", [c.id for c in cases], "harmony")
@@ -4206,10 +4439,11 @@ def not_neutral(c):
 
 
 def platform_problems(cases):
-    """each case tagged for a platform beyond Android that is not platform-neutral as written"""
+    """each case tagged for a platform beyond Android that is not platform-neutral as written; one platform's own case
+    may use its driver's own steps"""
     return [f"{c.id}: tagged platforms={','.join(c.platforms)} but not platform-neutral: {', '.join(why)}"
             for c in sorted(cases, key=lambda c: c.id)
-            if set(c.platforms) != {"android"} and (why := not_neutral(c))]
+            if len(c.platforms) > 1 and (why := not_neutral(c))]
 
 
 def neutral_candidates(cases, priority):

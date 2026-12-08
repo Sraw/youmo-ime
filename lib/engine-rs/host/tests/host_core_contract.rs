@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex};
 use youmo_engine::learn::control::{LearningOp, LearningResult};
 use youmo_engine::runtime::engines::EngineHost;
 use youmo_engine::runtime::im;
-use youmo_engine::runtime::keyboard::event;
+use youmo_engine::runtime::keyboard::{AGAIN, INK, LOOKUP, RECALL, REMEMBER, STROKES, event};
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::session::{Action, Choice, Offer, Offers, Snapshot};
 use youmo_engine::text::u16s;
@@ -432,6 +432,16 @@ fn english_that_suggests_nothing_tells_the_session_what_the_screen_key_typed_non
     assert!(t.key(Key::of(UNICODE | GLIDE_CHAR), false, false, -1));
     t.press('.');
     assert_eq!(format!("keyboard-us {} {}", event::CHAR, '.' as i32), t.last_call());
+}
+
+#[test]
+fn english_that_suggests_nothing_lets_no_code_sent_for_no_key_through() {
+    let mut t = T::new();
+    t.open_with(Capability::NO_SPELL_CHECK);
+    t.core.set_current_input_method(KEYBOARD_US);
+    for code in [INK, RECALL, AGAIN, LOOKUP, REMEMBER, STROKES.0, STROKES.1 - 1] {
+        assert!(t.key(Key::of(UNICODE | code), false, false, -1), "{code:x}");
+    }
 }
 
 #[test]

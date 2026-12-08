@@ -1,0 +1,77 @@
+diff --git a/cmake/onnxruntime_mlas.cmake b/cmake/onnxruntime_mlas.cmake
+index 56ec9f8..c767363 100644
+--- a/cmake/onnxruntime_mlas.cmake
++++ b/cmake/onnxruntime_mlas.cmake
+@@ -722,6 +722,11 @@ else()
+           set_source_files_properties(${MLAS_SRC_DIR}/gelu_neon_fp16.cpp PROPERTIES COMPILE_FLAGS " -march=armv8.2-a+fp16 ")
+         endif()
+ 
++        if (OHOS)
++          # no fp16 or bf16 kernels (mlas.h): the SDK's clang 15 lacks some of their intrinsics
++          list(FILTER mlas_platform_srcs EXCLUDE REGEX "(_fp16|HalfGemm|halfgemm|SbgemmKernelNeon|sbgemm_kernel_neon|sbconv_kernel_neon|cast_kernel_neon)")
++        endif()
++
+         if(ONNXRUNTIME_MLAS_MULTI_ARCH)
+             onnxruntime_add_static_library(onnxruntime_mlas_arm64 ${mlas_platform_srcs})
+             set_target_properties(onnxruntime_mlas_arm64 PROPERTIES OSX_ARCHITECTURES "arm64")
+diff --git a/onnxruntime/contrib_ops/cpu/nchwc_ops.h b/onnxruntime/contrib_ops/cpu/nchwc_ops.h
+index 271fe73..7af8e9d 100644
+--- a/onnxruntime/contrib_ops/cpu/nchwc_ops.h
++++ b/onnxruntime/contrib_ops/cpu/nchwc_ops.h
+@@ -46,7 +46,7 @@ class NchwcConv final : public OpKernel {
+   NchwcConv(const OpKernelInfo& info) : OpKernel(info), conv_attrs_(info) {
+     ORT_ENFORCE(GetFusedActivationAttr(info, activation_).IsOK());
+     SetupMlasBackendKernelSelectorFromConfigOptions(mlas_backend_kernel_selector_config_, info.GetConfigOptions());
+-#if defined(__aarch64__) && defined(__linux__)
++#if defined(__aarch64__) && defined(__linux__) && !defined(__OHOS__)
+     auto config_ops = info.GetConfigOptions().GetConfigEntry(kOrtSessionOptionsMlasGemmFastMathArm64Bfloat16);
+     use_fastmath_mode_ = (config_ops == "1") && MlasBf16AccelerationSupported();
+ #endif
+diff --git a/onnxruntime/core/mlas/inc/mlas.h b/onnxruntime/core/mlas/inc/mlas.h
+index f650a4b..2e96400 100644
+--- a/onnxruntime/core/mlas/inc/mlas.h
++++ b/onnxruntime/core/mlas/inc/mlas.h
+@@ -96,7 +96,7 @@ Abstract:
+ 
+ // Runtime BF16 and SME2 capabilities are checked separately before selecting
+ // an accelerated SBGEMM path.
+-#if defined(MLAS_TARGET_ARM64) && defined(__linux__)
++#if defined(MLAS_TARGET_ARM64) && defined(__linux__) && !defined(__OHOS__)
+ #define MLAS_SBGEMM_AVAILABLE
+ #elif defined(__APPLE__)
+ #if defined(MLAS_TARGET_ARM64) && TARGET_OS_OSX
+@@ -106,7 +106,7 @@ Abstract:
+ 
+ #if (!defined(_MSC_VER)) || (_MSC_VER >= 1930)
+ #if defined(MLAS_TARGET_ARM64) || defined(MLAS_TARGET_ARM64EC)
+-#if !defined(__APPLE__)
++#if !defined(__APPLE__) && !defined(__OHOS__)
+ // Had to temporary disable fp16 under APPLE ARM64, as compiling
+ // the source files require a hardware specific compilation flag.
+ // When building an universial binary for APPLE, this flag would
+diff --git a/onnxruntime/core/mlas/lib/qlutgemm.cpp b/onnxruntime/core/mlas/lib/qlutgemm.cpp
+index 89dacf5..155390b 100644
+--- a/onnxruntime/core/mlas/lib/qlutgemm.cpp
++++ b/onnxruntime/core/mlas/lib/qlutgemm.cpp
+@@ -472,7 +472,7 @@ MlasLutGemm(
+ 
+     // make buffer of lut_buffer_size bytes
+     // TODO(vraspar): other way to do it
+-    auto lut_buffer = std::make_unique_for_overwrite<int8_t[]>(lut_buffer_size);
++    auto lut_buffer = std::unique_ptr<int8_t[]>(new int8_t[lut_buffer_size]);
+     memset(lut_buffer.get(), 0, lut_buffer_size);
+ 
+     int8_t* qlut = reinterpret_cast<int8_t*>(lut_buffer.get());
+diff --git a/onnxruntime/core/platform/posix/env.cc b/onnxruntime/core/platform/posix/env.cc
+index 43b2c4b..e830c60 100644
+--- a/onnxruntime/core/platform/posix/env.cc
++++ b/onnxruntime/core/platform/posix/env.cc
+@@ -274,7 +274,7 @@ class PosixThread : public EnvThread {
+   static void* ThreadMain(void* param) {
+     std::unique_ptr<Param> p(static_cast<Param*>(param));
+     ORT_TRY {
+-#if !defined(__APPLE__) && !defined(__ANDROID__) && !defined(__wasm__) && !defined(_AIX)
++#if !defined(__APPLE__) && !defined(__ANDROID__) && !defined(__OHOS__) && !defined(__wasm__) && !defined(_AIX)
+       if (p->affinity.has_value() && !p->affinity->empty()) {
+         cpu_set_t cpuset;
+         CPU_ZERO(&cpuset);

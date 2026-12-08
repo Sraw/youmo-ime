@@ -1,28 +1,185 @@
-// The app's one page: how to turn the input method on, and fields to try it in. The text pack comes in the HAP: the
-// input method runs in a sandbox of its own and does not see what this page could import into the app's files.
+// The app's home page: the text pack, how to turn the input method on, and fields to try it in.
+import { common } from '@kit.AbilityKit';
+import { fileIo, picker, statfs } from '@kit.CoreFileKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { PackImport, PackImported, packState } from 'libyoumo_ohos.so';
+import { APP_IMPORTS, PackImports, PackRun } from '../common/PackImports';
+import { lookForPack, PACK_NAME, PackFound, PackGate, SystemPacks } from '../common/Packs';
+import { SettingsStore, Writer } from '../common/Settings';
+
+const GREY = '#57606A';
+const RED = '#CF222E';
+
+class LibraryRun implements PackRun {
+  private readonly made: PackImport = new PackImport();
+
+  run(fd: number, dir: string, free: number): Promise<PackImported> {
+    return this.made.run(fd, dir, free);
+  }
+
+  progress(): number {
+    return this.made.progress();
+  }
+
+  cancel(): void {
+    this.made.cancel();
+  }
+}
+
 @Entry
 @ComponentV2
 struct Index {
-  build() {
-    Column({ space: 16 }) {
-      Text('幽默输入法').fontSize(28).fontWeight(FontWeight.Bold)
-      Text('鸿蒙测试版：26 键全拼，候选和学词。文字包已在安装包里。').fontSize(16)
-      Text('到「设置 → 系统 → 输入法」里打开幽默输入法，选「完整体验模式」，再选作当前输入法。')
-        .fontSize(14)
-        .fontColor('#57606A')
-      Button('设置')
-        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Settings' }))
-        .id('open-settings')
-      Text('试一试').fontSize(16).fontWeight(FontWeight.Medium)
-      // one field of each kind the keyboard treats apart: several lines, and those whose keys type themselves
-      TextArea({ placeholder: '多行：打拼音，回车换行' }).height(96).id('try-lines')
-      TextInput({ placeholder: '邮箱：字母和 . 原样' }).type(InputType.Email).id('try-email')
-      TextInput({ placeholder: '网址' }).type(InputType.URL).id('try-url')
-      TextInput({ placeholder: '数字' }).type(InputType.Number).id('try-number')
+  @Local told: string = '';
+  @Local imports: PackImports = APP_IMPORTS;
+  @Local state: string = '';
+  // a file is there, of use or not
+  @Local there: boolean = false;
+  @Local shared: boolean = true;
+  private store: SettingsStore | undefined = undefined;
+
+  aboutToAppear(): void {
+    const store = SettingsStore.of(this.context(), Writer.APP);
+    this.store = store;
+    store.migrate().catch((e: Error) => hilog.warn(0x5970, 'youmo', 'data: %{public}s', e.message))
+      .finally(() => this.look());
+  }
+
+  onPageShow(): void {
+    this.look();
+  }
+
+  @Monitor('imports.packs')
+  packsChanged(): void {
+    this.look();
+  }
+
+  private context(): common.UIAbilityContext {
+    return this.getUIContext().getHostContext() as common.UIAbilityContext;
+  }
+
+  private look(): void {
+    if (this.store === undefined || !this.store.dataReady) {
+      this.state = '文字包现在读不了';
+      return;
     }
-    .padding(24)
+    const files = this.store.dataFiles;
+    try {
+      this.imports.dropPartial((name: string) => files.remove(name));
+    } catch (e) {
+      hilog.warn(0x5970, 'youmo', 'import: %{public}s', (e as Error).message);
+    }
+    const packs = new SystemPacks(this.store, this.context().resourceManager);
+    this.shared = packs.shared();
+    const look = lookForPack(packs);
+    look.pack?.close();
+    this.there = look.found === PackFound.THERE;
+    if (!this.shared) {
+      this.state = this.there ? '文字包在安装包里（这个安装包没有应用数据组，不能导入）' : '这个安装包里没有文字包，也没有应用数据组，导入不了：请换一个安装包';
+    } else if (look.pack === undefined) {
+      this.state = look.found === PackFound.NONE ? '还没有文字包，导入后才能打字' : '文字包现在读不了';
+    } else {
+      const s = packState(look.pack.path);
+      this.state = s.gate.length === 0 ? `文字包 v${s.version}（${Math.round(s.size / 1e6)} MB）` :
+        PackGate.refused(s.gate, s.version)?.title ?? '文字包现在读不了';
+    }
+  }
+
+  private async importPack(): Promise<void> {
+    const store = this.store;
+    if (store === undefined || this.imports.running) {
+      return;
+    }
+    // the keyboard up on a field here would keep its gate until another field
+    this.getUIContext().getFocusController().clearFocus();
+    try {
+      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+      if (uris.length === 0) {
+        return;
+      }
+      if (!store.dataReady) {
+        await store.migrate();
+      }
+      const dir = store.dataFiles.path('.');
+      const free = statfs.getFreeSizeSync(dir);
+      const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
+      await this.imports.start(new LibraryRun(), file.fd, () => fileIo.closeSync(file), dir, free);
+    } catch (e) {
+      this.imports.said = `导入失败：${(e as Error).message}`;
+    }
+  }
+
+  private deletePack(): void {
+    this.getUIContext().showAlertDialog({
+      title: '删除文字包？',
+      message: '删除后要重新导入才能打字。学到的词和设置都留着。',
+      primaryButton: { value: '取消', action: () => {} },
+      secondaryButton: {
+        value: '删除', fontColor: RED, action: () => {
+          try {
+            this.imports.delete(() => this.store?.dataFiles.remove(PACK_NAME));
+          } catch (e) {
+            this.imports.said = `没能删除：${(e as Error).message}`;
+          }
+        }
+      }
+    });
+  }
+
+  @Builder
+  pack() {
+    Text(this.state).fontSize(16).id('pack-state')
+    if (this.imports.running) {
+      Progress({ value: this.imports.progress * 100, total: 100, type: ProgressType.Linear }).width('100%').id('pack-progress')
+      Button('取消导入').onClick(() => this.imports.cancel()).id('pack-cancel')
+    } else if (this.shared) {
+      Row({ space: 12 }) {
+        Button('导入文字包').onClick(() => {
+          this.importPack();
+        }).id('pack-import')
+        if (this.there) {
+          Button('删除').backgroundColor(GREY).onClick(() => this.deletePack()).id('pack-delete')
+        }
+      }
+    }
+    if (this.imports.said.length > 0) {
+      Text(this.imports.said).fontSize(14).fontColor(GREY).id('pack-said')
+    }
+  }
+
+  build() {
+    Scroll() {
+      Column({ space: 16 }) {
+        Text('幽默输入法').fontSize(28).fontWeight(FontWeight.Bold)
+        Text('鸿蒙测试版：拼音、双拼、五笔等码表、笔画和英文。').fontSize(16)
+        this.pack()
+        Text('到「设置 → 系统 → 输入法」里打开幽默输入法，选「完整体验模式」，再选作当前输入法。')
+          .fontSize(14)
+          .fontColor(GREY)
+        Button('设置')
+          .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Settings' }))
+          .id('open-settings')
+        Text('试一试').fontSize(16).fontWeight(FontWeight.Medium)
+        // what an app is told the field holds: not a word that is only its preview text. Above the
+        // field: below it the keyboard covers it
+        Row() {
+          Text('App 收到：').fontSize(14).fontColor(GREY)
+          Text(this.told).fontSize(14).fontColor(GREY).id('try-told')
+        }
+        // one field of each kind the keyboard treats apart: several lines, and those whose keys type themselves
+        TextArea({ placeholder: '多行：打字，回车换行' }).height(96).id('try-lines')
+          .onChange((value: string) => {
+            this.told = value;
+          })
+        TextInput({ placeholder: '邮箱：字母和 . 原样' }).type(InputType.Email).id('try-email')
+        TextInput({ placeholder: '网址' }).type(InputType.URL).id('try-url')
+        TextInput({ placeholder: '数字' }).type(InputType.Number).id('try-number')
+      }
+      .padding(24)
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+    }
     .width('100%')
     .height('100%')
-    .alignItems(HorizontalAlign.Start)
+    .align(Alignment.Top)
   }
 }

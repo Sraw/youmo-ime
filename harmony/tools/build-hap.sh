@@ -1,26 +1,41 @@
 #!/bin/sh
-# The whole HarmonyOS build from the command line: the Rust library, ohpm's packages, then hvigor's HAP
+# The whole HarmonyOS build from the command line: the Rust library, handwriting's, ohpm's packages, then hvigor's HAP
 # (entry/build/default/outputs/default/entry-default-unsigned.hap; -signed.hap once a signing config is set).
 # DEVECO: DevEco Studio's Contents (default /Applications/DevEco-Studio.app/Contents); BUILD_MODE: debug or release;
-# TEXT_PACK: the text pack put into the HAP (default the repo's app/build/packs/youmo-text-v1.youmopack).
+# TEXT_PACK: a text pack put into a debug HAP, for an install without the data group (it cannot import one); unset, none.
 # THEME_DIR: a theme directory to draw instead of the built-in pixel theme (a test build; no import yet).
+# UAT=1: the debug HAP uat.py runs on, whose data hdc can clear (UatReset.ets): not one to give anyone.
 # YOUMO_OHOS_FEATURES as for build-so.sh: a test build's, never a release's.
+# Needs handwriting's onnxruntime, built once by build-ort.sh (YOUMO_ORT_DIR as there).
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 if [ "${BUILD_MODE:-debug}" = release ] && [ -n "${YOUMO_OHOS_FEATURES:-}" ]; then
   echo "YOUMO_OHOS_FEATURES=$YOUMO_OHOS_FEATURES is a test library's: not in a release (unset it)" >&2
   exit 1
 fi
+if [ "${BUILD_MODE:-debug}" = release ] && [ -n "${UAT:-}" ]; then
+  echo "UAT is a debug HAP's: uat.py clears its data (unset it)" >&2
+  exit 1
+fi
+export YOUMO_OHOS_UAT="${UAT:-}"
+if [ "${BUILD_MODE:-debug}" = release ] && [ -n "${TEXT_PACK:-}" ]; then
+  echo "TEXT_PACK is a debug HAP's: a release's pack is imported in the app (unset it)" >&2
+  exit 1
+fi
 deveco="${DEVECO:-/Applications/DevEco-Studio.app/Contents}"
 export DEVECO_SDK_HOME="$deveco/sdk"
 export PATH="$deveco/tools/node/bin:$deveco/tools/ohpm/bin:$PATH"
+# first, as it is quick and says so when there is no onnxruntime
+"$here/build-ink.sh"
 "$here/build-so.sh"
 cd "$here/.."
-# the input method's sandbox is not the app's: the pack comes in the HAP, as a rawfile mapped in place
-pack="${TEXT_PACK:-$here/../../app/build/packs/youmo-text-v1.youmopack}"
-[ -f "$pack" ] || { echo "no text pack at $pack: set TEXT_PACK (./gradlew :app:packTextPack makes one)" >&2; exit 1; }
+rm -f entry/src/main/resources/rawfile/text.youmopack
 mkdir -p entry/src/main/resources/rawfile
-cp -c "$pack" entry/src/main/resources/rawfile/text.youmopack 2>/dev/null || cp "$pack" entry/src/main/resources/rawfile/text.youmopack
+if [ -n "${TEXT_PACK:-}" ]; then
+  [ -f "$TEXT_PACK" ] || { echo "no text pack at $TEXT_PACK" >&2; exit 1; }
+  cp -c "$TEXT_PACK" entry/src/main/resources/rawfile/text.youmopack 2>/dev/null ||
+    cp "$TEXT_PACK" entry/src/main/resources/rawfile/text.youmopack
+fi
 # what Android's APK holds rather than the text pack (the emoji, 拆字, character data, OpenCC), from the app's build
 rm -rf entry/src/main/resources/rawfile/engine
 mkdir -p entry/src/main/resources/rawfile/engine
@@ -40,10 +55,13 @@ done
 cp ../lib/keyboard-scene/src/commonMain/layouts/qwerty.xml \
   ../lib/keyboard-scene/src/commonMain/layouts/symbols.xml ../lib/keyboard-scene/src/commonMain/layouts/number.xml \
   ../lib/keyboard-scene/src/commonMain/layouts/expanded-side.xml ../lib/keyboard-scene/src/commonMain/layouts/nine.xml \
+  ../lib/keyboard-scene/src/commonMain/layouts/luan17.xml ../lib/keyboard-scene/src/commonMain/layouts/grouped-bottom.xml \
+  ../lib/keyboard-scene/src/commonMain/layouts/stroke.xml \
   ../web/theme-maker/generated/youmo-engine-icons.json "$scene/"
-# the third-party licences the about page lists, as Android's
+# the third-party licences the about page lists: Android's, what handwriting's library has built in and its models
 rm -rf entry/src/main/resources/rawfile/licenses
 cp -R ../app/licenses/libraries entry/src/main/resources/rawfile/licenses
+cp ink/licenses/*.json entry/src/main/resources/rawfile/licenses/
 # THEME_DIR: a theme's directory (theme.xml and its files) the keyboard draws instead of the built-in one
 rm -rf entry/src/main/resources/rawfile/theme
 if [ -n "${THEME_DIR:-}" ]; then

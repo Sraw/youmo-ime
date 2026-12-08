@@ -152,6 +152,9 @@ const SHORTCUT: i32 = KeyStates::CTRL | KeyStates::ALT | KeyStates::SUPER | KeyS
 const NINE_KEYS_FIRST: i32 = 0xF0040;
 const NINE_LETTERS_FIRST: i32 = 0xF0060;
 const NINE_KEYS_END: i32 = NINE_LETTERS_FIRST + 2 * LETTERS;
+// Keyboard's INK to its STROKES
+const NO_KEYS_FIRST: i32 = 0xF0100;
+const NO_KEYS_END: i32 = 0xF0120;
 // what these type does not hang on the candidates shown
 const RETYPED: [i32; 7] =
     [event::CHAR, event::HARD_CHAR, event::KEYPAD, event::BACKSPACE, event::CURSOR, event::PAGE_UP, event::PAGE_DOWN];
@@ -658,6 +661,11 @@ impl KeyRouter {
                 let first = if n >= LETTERS { b'A' } else { b'a' };
                 sv.commit(ic, vec![first as u16 + (n % LETTERS) as u16], -1);
             }
+            e.filter_and_accept();
+            return;
+        }
+        // nor the codes sent for no key (a candidate's act undone, another input method's), with nothing shown to change
+        if (NO_KEYS_FIRST..NO_KEYS_END).contains(&unicode) {
             e.filter_and_accept();
             return;
         }

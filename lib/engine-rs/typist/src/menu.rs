@@ -1,0 +1,290 @@
+//! A held candidate's menu for the keyboards past Android: its lines worded as Android's, a tap on one by its id, what
+//! it did said with its undo. A long press's act goes through the host, as a key, so the bar shows what it changed.
+
+use crate::candidate_menu::{self, Act, Line, NOT_DONE, Said};
+use crate::typist::{Reply, Typist, describe, in_host};
+use std::sync::{Arc, Mutex};
+use youmo_engine::learn::Code;
+use youmo_engine::learn::control::learning_op::{
+    BlockScope, CandidateAct as Press, Menu, MenuItem, NO_UNDO, Why, WordKind,
+};
+use youmo_engine::learn::control::{LearningOp, LearningResult};
+use youmo_engine::learn::habit_ranker::Tier;
+use youmo_engine::runtime::im;
+use youmo_engine::runtime::keyboard::AGAIN;
+use youmo_engine::text::{lossy, u16s};
+use youmo_engine_ffi::{
+    CandidateAct, RsCandidateAct, RsHostOut, RsLearningOp, RsLearningResult, RsMenu, RsOnCandidate, RustHost,
+    TextShown, Time, Utf16,
+};
+use youmo_host::key::KeySyms;
+
+/// A line of the menu: tapped, [Typist::menu_act] by [id] and [then] in the lines' place, none closing the menu. Not
+/// [enabled]: a line to read.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MenuLine {
+    pub id: i32,
+    pub label: String,
+    pub enabled: bool,
+    pub then: Vec<MenuLine>,
+}
+
+/// What a tap did: [said] shown as a notice (empty for none), with 撤销 where [undo] is not 0 ([Typist::undo_act]);
+/// [copy] to the clipboard.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MenuDone {
+    pub reply: Reply,
+    pub said: String,
+    pub undo: i64,
+    pub copy: Option<String>,
+}
+
+const UNDO_GONE: &str = "已经撤销不了了";
+const UNDO_FAILED: &str = "没撤销成：学到的词现在存不下";
+
+/// The app's wording (values-zh-rCN) by its resource's name; a plural's is its one Chinese form.
+pub(crate) const WORDS: [(&str, &str); 46] = [
+    ("learning_delete", "删除"),
+    ("learning_forget", "忘掉学到的"),
+    ("learning_block", "屏蔽"),
+    ("learning_pin", "固定首位"),
+    ("learning_unpin", "取消固定"),
+    ("learning_demote", "往后排"),
+    ("learning_undemote", "取消往后排"),
+    ("learning_delete_phrase", "从自定义词组中删除"),
+    ("learning_delete_common_word", "从常用词中删除"),
+    ("learning_no_predict", "不再联想"),
+    ("learning_why", "为什么排在这"),
+    ("learning_block_everywhere", "以后打字、手写、语音、联想都不再出现「%1$s」。"),
+    ("learning_block_under_code", "打这串码不再出现「%1$s」；别的编码、别的输入法照旧。"),
+    ("learning_block_confirm", "确定屏蔽"),
+    ("learning_why_pinned", "固定了：在这串键下总排第一"),
+    ("learning_why_demoted", "你让它在这串键下往后排了，选它一次就恢复"),
+    ("learning_why_first_here", "在这个前文后面连着选过两次"),
+    ("learning_why_across", "你常改选它、最近用得多"),
+    ("learning_why_alone", "你打过的词，按声母读出"),
+    ("learning_why_floored", "在简拼下改选过它"),
+    ("learning_why_lifted", "这种键盘上打全时常选它"),
+    ("learning_why_mine", "你的词"),
+    ("learning_why_imported", "来自导入的词"),
+    ("learning_why_long", "你词库里的句子，打了开头就给出"),
+    ("learning_why_dictionary", "词库自带的顺序"),
+    ("learning_why_prediction", "联想：常跟在前一个词后面"),
+    ("learning_why_unknown", "说不出原因"),
+    ("learning_why_used", "最近在这串键下用过 %d 次"),
+    ("learning_why_remembered", "你在%1$s里记住的词，最近在这串键下用过 %2$d 次"),
+    ("learning_why_phrase", "这段话你完整打过 %d 次"),
+    ("learning_copy_report", "复制给开发者"),
+    ("learning_report_copied", "已复制：这串键的候选和次数，不含你打的别的内容"),
+    ("learning_done_delete", "已删除「%1$s」"),
+    ("learning_done_forget", "已忘掉「%1$s」学到的"),
+    ("learning_done_block", "已屏蔽「%1$s」"),
+    ("learning_done_pin", "已固定「%1$s」"),
+    ("learning_done_unpin", "已取消固定「%1$s」"),
+    ("learning_done_demote", "已把「%1$s」往后排"),
+    ("learning_done_undemote", "已取消往后排「%1$s」"),
+    ("learning_done_delete_phrase", "已从自定义词组中删除「%1$s」"),
+    ("learning_done_delete_common_word", "已从常用词中删除「%1$s」"),
+    ("learning_done_no_predict", "不再联想「%1$s」"),
+    ("learning_not_done", "候选已经变了，没做"),
+    ("learning_undo_gone", UNDO_GONE),
+    ("learning_undo_failed", UNDO_FAILED),
+    ("cancel", "取消"),
+];
+
+/// The input methods that remember words, as Android names them.
+pub(crate) const TABLES: [(&str, &str); 8] = [
+    (im::WUBI, "五笔"),
+    (im::WUBI98, "五笔98"),
+    (im::WUBI_PINYIN, "五笔拼音"),
+    (im::WUBI_PINYIN98, "五笔拼音98"),
+    (im::CANGJIE, "仓颉"),
+    (im::ZIRANMA, "自然码"),
+    (im::ERBI, "二笔"),
+    (im::STROKE, "笔画"),
+];
+
+fn of<'a>(words: &[(&str, &'a str)], key: &str) -> Option<&'a str> {
+    words.iter().find(|w| w.0 == key).map(|w| w.1)
+}
+
+// the arguments there are, in order: the text, the input method's name, the count
+fn say(said: &Said) -> String {
+    let named = |i: &Vec<u16>| of(&TABLES, &lossy(i)).map_or_else(|| lossy(i), str::to_string);
+    let args = [said.text.as_ref().map(|t| lossy(t)), said.im.as_ref().map(named), said.count.map(|c| c.to_string())];
+    let mut out = of(&WORDS, said.key).unwrap_or(said.key).to_string();
+    for (i, arg) in args.iter().flatten().enumerate() {
+        let i = i + 1;
+        let place = ["%d".to_string(), format!("%{i}$s"), format!("%{i}$d")].into_iter().find(|p| out.contains(p));
+        if let Some(p) = place {
+            out = out.replacen(&p, arg, 1);
+        }
+    }
+    out
+}
+
+fn menu_of(m: RsMenu) -> Menu {
+    let tier = |name: &str| {
+        use Tier::*;
+        let all = [Pinned, FirstHere, Across, Alone, Used, Floored, Lifted, Mine, Dictionary, Imported];
+        all.into_iter().find(|t| t.name() == name)
+    };
+    let item = |name: &String| {
+        Some(match name.as_str() {
+            "DELETE" => MenuItem::Delete,
+            "BLOCK" => MenuItem::Block,
+            "PIN" => MenuItem::Pin,
+            "UNPIN" => MenuItem::Unpin,
+            "DEMOTE" => MenuItem::Demote,
+            "UNDEMOTE" => MenuItem::Undemote,
+            "DELETE_PHRASE" => MenuItem::DeletePhrase,
+            "DELETE_COMMON_WORD" => MenuItem::DeleteCommonWord,
+            "NO_PREDICT" => MenuItem::NoPredict,
+            "WHY" => MenuItem::Why,
+            _ => return None,
+        })
+    };
+    Menu {
+        text: m.text.0,
+        kind: match m.kind.as_str() {
+            "MINE" => WordKind::Mine,
+            "ADDED" => WordKind::Added,
+            "IMPORTED" => WordKind::Imported,
+            _ => WordKind::Dictionary,
+        },
+        items: m.items.iter().filter_map(item).collect(),
+        why: m.why.map(|w| Why {
+            tier: w.tier.as_deref().and_then(tier),
+            uses: w.uses,
+            code: w.code.map(|c| Code::new(c.kind.0, c.keys.0)),
+            whole: w.whole.0,
+            remembered: w.remembered,
+            long: w.long,
+            demoted: w.demoted,
+        }),
+        scope: if m.scope == "UNDER_CODE" { BlockScope::UnderCode } else { BlockScope::Everywhere },
+    }
+}
+
+// a menu's op, on a candidate always
+fn op_of(op: &LearningOp) -> Option<RsLearningOp> {
+    let (LearningOp::OnCandidate(on) | LearningOp::OnPage(on)) = op else { return None };
+    let act = match on.act {
+        Press::Menu => RsCandidateAct::Menu,
+        Press::Delete => RsCandidateAct::Delete,
+        Press::Block => RsCandidateAct::Block,
+        Press::Pin => RsCandidateAct::Pin,
+        Press::Unpin => RsCandidateAct::Unpin,
+        Press::Demote => RsCandidateAct::Demote,
+        Press::Undemote => RsCandidateAct::Undemote,
+        Press::NoPredict => RsCandidateAct::NoPredict,
+        Press::Report => RsCandidateAct::Report,
+    };
+    Some(on_candidate(act, on.index, &on.text, matches!(op, LearningOp::OnPage(_))))
+}
+
+fn on_candidate(act: RsCandidateAct, index: i32, text: &[u16], paged: bool) -> RsLearningOp {
+    let on = RsOnCandidate { act, index, text: Utf16(text.to_vec()) };
+    if paged { RsLearningOp::OnPage { on } } else { RsLearningOp::OnCandidate { on } }
+}
+
+// the host's part of a learning op: the text as it shows it, and a long press's event through it
+struct InHost {
+    host: Arc<RustHost>,
+    time: Time,
+    outs: Mutex<Vec<RsHostOut>>,
+}
+
+impl TextShown for InHost {
+    fn shown(&self, text: Utf16) -> Utf16 {
+        self.host.shown_text(self.time, text.lossy()).unwrap_or(text)
+    }
+}
+
+impl CandidateAct for InHost {
+    fn act(&self, event: i32, index: i32, text: Utf16) -> bool {
+        match self.host.act_on_candidate(self.time, index, event, text.lossy()) {
+            Ok(out) => {
+                let did = out.answer;
+                self.outs.lock().unwrap_or_else(|p| p.into_inner()).push(out);
+                did
+            }
+            Err(_) => false,
+        }
+    }
+}
+
+impl Typist {
+    /// The menu of the candidate [index] shown as [text]: on the page shown if [paged], else of the whole list. Empty
+    /// where it has none (a mark's or quick input's entry, a list that changed) and in a field not to learn from.
+    pub fn menu(&mut self, index: i32, text: &str, paged: bool, learning: bool) -> Result<Vec<MenuLine>, String> {
+        self.menu.clear();
+        if !learning || self.shown_now().quick_phrase {
+            return Ok(Vec::new());
+        }
+        let (result, _) = self.learn(on_candidate(RsCandidateAct::Menu, index, &u16s(text), paged))?;
+        let RsLearningResult::Menu { menu } = result else { return Ok(Vec::new()) };
+        let lines = candidate_menu::lines(&LearningResult::Menu(menu_of(menu)), index, &u16s(text), paged);
+        Ok(lines.unwrap_or_default().into_iter().map(|l| self.numbered(l)).collect())
+    }
+
+    fn numbered(&mut self, line: Line) -> MenuLine {
+        let (id, label, enabled) = (self.menu.len() as i32, say(&line.label), line.enabled);
+        self.menu.push(line.act);
+        MenuLine { id, label, enabled, then: line.then.into_iter().flatten().map(|l| self.numbered(l)).collect() }
+    }
+
+    /// A tap on the line [id] of the menu last asked for.
+    pub fn menu_act(&mut self, id: i32) -> Result<MenuDone, String> {
+        let act = usize::try_from(id).ok().and_then(|i| self.menu.get(i)).cloned().flatten();
+        let none = MenuDone { reply: self.shown_now(), said: String::new(), undo: NO_UNDO, copy: None };
+        let (op, done, reports) = match &act {
+            Some(Act::Learn(op, done)) => (op, done, false),
+            Some(Act::Report(op, done)) => (op, done, true),
+            // quick input's lines are not the engine's
+            Some(Act::Phrase(_)) | None => return Ok(none),
+        };
+        let Some(op) = op_of(op) else { return Ok(none) };
+        let (result, reply) = self.learn(op)?;
+        Ok(match result {
+            RsLearningResult::Done { undo } if !reports => MenuDone { reply, said: say(done), undo, copy: None },
+            RsLearningResult::Text { text } if reports => {
+                MenuDone { reply, said: say(done), undo: NO_UNDO, copy: Some(text.lossy()) }
+            }
+            _ if reports => MenuDone { reply, ..none },
+            _ => MenuDone { reply, said: say(&Said { key: NOT_DONE, ..Said::default() }), ..none },
+        })
+    }
+
+    /// 撤销 of the act whose [MenuDone::undo] was [token].
+    pub fn undo_act(&mut self, token: i64) -> Result<MenuDone, String> {
+        let (result, reply) = self.learn(RsLearningOp::Undo { token })?;
+        let said = match result {
+            RsLearningResult::Unavailable => UNDO_GONE,
+            RsLearningResult::Failed => UNDO_FAILED,
+            _ => "",
+        };
+        Ok(MenuDone { reply, said: said.to_string(), undo: NO_UNDO, copy: None })
+    }
+
+    // [op] in the input method typed with, and what is shown after
+    fn learn(&mut self, op: RsLearningOp) -> Result<(RsLearningResult, Reply), String> {
+        let time = self.time();
+        // what is predicted changed without an event of the session's: it shows its list again
+        let anew = match &op {
+            RsLearningOp::Undo { .. } => true,
+            RsLearningOp::OnCandidate { on } | RsLearningOp::OnPage { on } => on.act == RsCandidateAct::NoPredict,
+            _ => false,
+        };
+        let within = Arc::new(InHost { host: self.host.clone(), time, outs: Mutex::default() });
+        let im = Some(in_host(self.method()).to_string());
+        let result = self.engine.learning(time, im, op, Some(within.clone()), Some(within.clone()));
+        let acted = std::mem::take(&mut *within.outs.lock().unwrap_or_else(|p| p.into_inner()));
+        let mut reply = self.told(acted.into_iter().map(Ok))?;
+        let result = result.map_err(|e| describe(&e))?;
+        if anew && result != RsLearningResult::Unavailable {
+            reply = self.press(KeySyms::from_unicode(AGAIN), None)?;
+        }
+        Ok((result, reply))
+    }
+}

@@ -1,0 +1,11 @@
+{
+    "uniqueId": "boostorg/mp11",
+    "artifactVersion": "1.82.0",
+    "description": "built into handwriting's onnxruntime",
+    "name": "boostorg/mp11",
+    "website": "https://github.com/boostorg/mp11/tree/boost-1.82.0",
+    "tag": "native",
+    "licenses": [
+        "BSL-1.0"
+    ]
+}

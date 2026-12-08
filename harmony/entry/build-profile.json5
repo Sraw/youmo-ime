@@ -1,6 +1,10 @@
 {
   "apiType": "stageMode",
   "buildOption": {
+    "arkOptions": {
+      // hvigorfile.ts sets it for uat.py's build: that one's data can be cleared from outside (UatReset.ets)
+      "buildProfileFields": { "UAT": false }
+    },
     "nativeLib": {
       // the Rust engine is built apart (tools/build-so.sh) and dropped into libs/; not stripped again here
       "debugSymbol": { "strip": false }

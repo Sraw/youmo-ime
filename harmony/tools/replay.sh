@@ -13,6 +13,8 @@ hdc="$deveco/sdk/default/openharmony/toolchains/hdc${HDC_SERIAL:+ -t $HDC_SERIAL
 bundle=io.github.sraw.youmo
 export DEVECO_SDK_HOME="$deveco/sdk"
 export PATH="$deveco/tools/node/bin:$deveco/tools/ohpm/bin:$PATH"
+# before the trap, whose build would bury what it says when there is no onnxruntime
+"$here/build-ink.sh"
 # the test library from here on (hvigorfile.ts lets a HAP take it only so), the app's again however this ends
 export YOUMO_OHOS_FEATURES=replay
 stage=""

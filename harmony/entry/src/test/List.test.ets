@@ -1,5 +1,8 @@
+import packsTest from './Packs.test';
+import packSessionTest from './PackSession.test';
 import commonWordsTest from './CommonWords.test';
 import feedbackTest from './Feedback.test';
+import fieldWordTest from './FieldWord.test';
 import keyPopupsTest from './KeyPopups.test';
 import keysTest from './Keys.test';
 import phrasesTest from './Phrases.test';
@@ -24,6 +27,9 @@ export default function testsuite() {
   feedbackTest();
   phrasesTest();
   commonWordsTest();
+  fieldWordTest();
   wordsTest();
   wordFilesTest();
+  packsTest();
+  packSessionTest();
 }

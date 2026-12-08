@@ -774,7 +774,7 @@ fn written(a: &KeyAttrs) -> impl Iterator<Item = &String> {
 }
 
 // the rest of KeyAttrs.actions are a key's ways (swipe-axis, repeat, preview), not actions
-const ACTION_ATTRS: [&str; 5] = ["send", "swipe-up", "swipe-down", "long-press", "double-tap"];
+pub(crate) const ACTION_ATTRS: [&str; 5] = ["send", "swipe-up", "swipe-down", "long-press", "double-tap"];
 
 // (line, name) of every name a <defaults>, a row's or a key's state gives
 fn given_names(layout: &Layout, with_ids: bool) -> Vec<(i32, String)> {

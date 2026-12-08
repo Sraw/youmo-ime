@@ -1,0 +1,6019 @@
+ran r0
+press backspace 60
+down 2
+down 3
+ran r4
+ran r5
+up 82
+ran r7
+ran r8
+ran r9
+up 86
+down 11
+press down 46
+press backspace 61
+ran r14
+ran r15
+ran r16
+ran r17
+ended -2
+ran r19
+press two 800
+press backspace 21
+restart
+ended -2
+move 24
+up 41
+ran r26
+ran r27
+press backspace 800
+ran r29
+up 800
+down 31
+up 72
+next
+ran r34
+ran r35
+up 800
+press backspace 72
+ran r38
+ran r39
+ran r40
+ran r41
+ran r42
+ran r43
+loadable 1
+press backspace 82
+ran r46
+ran r47
+down 48
+down 49
+press engine 800
+press backspace 62
+up 56
+up 71
+up 68
+press backspace 50
+press down 85
+press two 37
+ran r58
+ran r59
+press repeat 81
+ran r61
+down 62
+move 63
+down 64
+up 88
+up 800
+press backspace 75
+ran r68
+ran r69
+loadable 1
+ran r71
+ran r72
+press other 35
+ran r74
+down 75
+up 65
+up 68
+down 78
+loadable 1
+up 46
+up 66
+up 38
+press two 2
+ran r84
+echo
+down 86
+press engine 800
+ran -
+press other 74
+press backspace 53
+press repeat 54
+press two 88
+up 19
+loadable 1
+tick 68
+up 42
+press backspace 30
+ran -
+down 99
+down 100
+down 101
+down 102
+cancel
+loadable 1
+move 105
+up 56
+down 107
+press backspace 56
+up 55
+up 79
+down 111
+press down 62
+wipe
+up 24
+down 115
+up 70
+press backspace 800
+up 5
+press repeat 4
+down 120
+down 121
+press backspace 71
+echo
+up 800
+press backspace 62
+down 126
+press down 40
+ended -2
+press backspace 20
+press backspace 36
+press backspace 800
+press engine 30
+up 53
+press two 2
+press engine 75
+cancel
+ran r137
+press two 6
+down 139
+up 800
+press engine 800
+wipe
+press repeat 800
+down 144
+press backspace 28
+up 800
+up 800
+tick 59
+press repeat 76
+down 150
+press engine 79
+ran r152
+next
+press engine 800
+press backspace 70
+ran r156
+press engine 23
+ran r158
+down 159
+wipe
+up 52
+down 162
+ended -1
+ran r164
+ran r165
+up 36
+ran r167
+ran -
+press repeat 800
+press engine 60
+up 59
+loadable 1
+up 23
+down 174
+ran r175
+tick 12
+up 800
+ran r178
+ended -1
+tick 3
+press down 73
+ran r182
+press backspace 800
+up 12
+down 185
+press down 800
+cancel
+restart
+press engine 33
+press backspace 8
+down 191
+move 192
+ran r193
+up 800
+press repeat 89
+ran r196
+ran r197
+press engine 24
+tick 4
+press engine 14
+up 89
+ran r202
+ended -1
+press repeat 86
+down 205
+loadable 1
+up 85
+ran r208
+down 209
+loadable 1
+press backspace 800
+press engine 5
+ran r213
+up 86
+ran r215
+ran r216
+up 800
+ran r218
+restart
+tick 37
+ended -1
+press engine 0
+press backspace 65
+press engine 800
+press backspace 88
+down 226
+press two 7
+press backspace 800
+press backspace 33
+press repeat 47
+press backspace 800
+up 64
+press backspace 800
+tick 59
+down 235
+down 236
+press engine 9
+up 800
+ran r239
+down 240
+down 241
+up 2
+up 67
+tick 800
+tick 63
+press engine 20
+up 800
+move 248
+press engine 85
+press engine 800
+up 800
+up 45
+up 54
+next
+press repeat 62
+up 68
+down 257
+down 258
+up 77
+ended -2
+tick 59
+ended -1
+up 25
+cancel
+down 265
+press repeat 11
+press engine 83
+press backspace 67
+down 269
+up 66
+press backspace 14
+press engine 78
+loadable 0
+up 61
+down 275
+next
+press two 22
+up 0
+press two 800
+down 280
+press backspace 7
+up 6
+press backspace 10
+down 284
+press repeat 5
+ran -
+up 36
+press backspace 17
+next
+press backspace 800
+loadable 1
+down 292
+down 293
+press backspace 64
+up 46
+ran r296
+tick 7
+loadable 1
+tick 77
+loadable 0
+press repeat 12
+wipe
+down 303
+press backspace 40
+loadable 1
+up 16
+tick 32
+ended -2
+press backspace 29
+down 310
+press two 800
+loadable 0
+press engine 11
+up 800
+loadable 1
+wipe
+press repeat 28
+down 318
+press backspace 59
+press two 4
+down 321
+cancel
+ran r323
+wipe
+press engine 70
+down 326
+press backspace 800
+up 39
+press two 86
+cancel
+up 800
+press engine 24
+ran r333
+up 18
+press backspace 32
+tick 48
+press backspace 26
+tick 18
+press backspace 38
+ran -
+up 800
+down 342
+up 6
+down 344
+down 345
+up 0
+ran -
+up 73
+press engine 800
+down 350
+press other 51
+up 800
+press engine 80
+press engine 73
+next
+press down 800
+down 357
+press two 57
+down 359
+down 360
+press backspace 800
+down 362
+press two 66
+ran r364
+press engine 28
+ran r366
+ran r367
+press down 800
+loadable 0
+ran r370
+loadable 1
+ran r372
+ran r373
+echo
+ran r375
+ran r376
+press backspace 49
+ran r378
+press backspace 30
+ran r380
+ran r381
+echo
+press two 16
+ran r384
+loadable 1
+up 87
+press two 87
+up 4
+ran r389
+down 390
+up 64
+tick 35
+loadable 0
+ran r394
+ran r395
+press engine 3
+ran r397
+down 398
+up 17
+up 85
+press repeat 50
+ran r402
+echo
+down 404
+up 7
+tick 800
+press repeat 39
+down 408
+echo
+ran r410
+up 9
+loadable 1
+down 413
+tick 83
+ran r415
+tick 800
+up 18
+ran r418
+ran r419
+press backspace 67
+press down 42
+press backspace 33
+ran r423
+loadable 1
+up 800
+ran r426
+ran r427
+ran r428
+press down 48
+ran r430
+ran r431
+tick 30
+ran r433
+ran r434
+move 435
+up 65
+press backspace 32
+ran r438
+ran r439
+down 440
+ran r441
+up 65
+up 17
+up 79
+ended -2
+down 446
+echo
+up 48
+press backspace 26
+press backspace 23
+next
+up 43
+down 453
+down 454
+press down 85
+down 456
+up 800
+press repeat 36
+press down 42
+press down 800
+echo
+down 462
+ran r463
+press other 59
+press backspace 800
+press backspace 77
+press down 800
+move 468
+cancel
+press engine 17
+echo
+up 800
+ended 0
+press repeat 78
+loadable 0
+press two 20
+ran -
+up 9
+press down 45
+press backspace 12
+cancel
+ran -
+up 43
+press repeat 84
+down 485
+ran r486
+up 800
+press backspace 45
+down 489
+tick 800
+up 800
+press backspace 800
+up 80
+up 63
+loadable 1
+up 14
+press two 49
+press backspace 15
+ran r499
+loadable 1
+press backspace 31
+up 29
+up 14
+press backspace 13
+restart
+ran -
+loadable 0
+press repeat 83
+down 509
+ran -
+up 72
+press backspace 6
+up 2
+loadable 1
+press two 40
+press backspace 800
+ran -
+up 25
+echo
+up 65
+ran -
+ran r522
+down 523
+cancel
+ran r525
+move 526
+press engine 800
+ran r528
+tick 800
+ran r530
+up 18
+press backspace 800
+ran r533
+press down 28
+press down 2
+ran r536
+down 537
+down 538
+loadable 1
+ran r540
+ran r541
+cancel
+ran r543
+tick 35
+ran r545
+move 546
+ran r547
+loadable 1
+up 800
+press backspace 41
+loadable 1
+press down 58
+up 59
+ran r554
+cancel
+ran r556
+ran r557
+up 800
+ran r559
+cancel
+down 561
+up 800
+press backspace 82
+up 6
+up 30
+ended -2
+press engine 70
+ran r568
+restart
+press repeat 77
+down 571
+press engine 17
+press engine 71
+loadable 1
+press backspace 88
+up 800
+ran r577
+ran r578
+restart
+press down 83
+press engine 89
+up 800
+down 583
+up 22
+wipe
+press backspace 65
+loadable 1
+ran r588
+press down 800
+ended -1
+press two 41
+down 592
+up 55
+down 594
+up 21
+press backspace 800
+down 597
+press backspace 7
+up 88
+down 600
+press backspace 800
+down 602
+ran r603
+ran r604
+ran r605
+up 84
+ran r607
+ended 0
+ran r609
+down 610
+press down 81
+ran r612
+wipe
+up 41
+ended -1
+down 616
+ended 0
+ran r618
+ran r619
+loadable 1
+tick 800
+ran r622
+ran r623
+up 38
+ran r625
+press backspace 800
+up 74
+ran r628
+press repeat 81
+press backspace 4
+ran r631
+ran r632
+tick 74
+ran r634
+ran r635
+up 58
+tick 7
+move 638
+press backspace 81
+ran r640
+ran r641
+ran r642
+ran r643
+press engine 56
+ended -1
+ran r646
+ran r647
+press backspace 800
+press backspace 13
+ran r650
+move 651
+ran r652
+press down 49
+press two 41
+ran r655
+ran r656
+ran r657
+ran r658
+up 87
+press repeat 54
+press backspace 44
+press repeat 34
+echo
+up 33
+ran r665
+press backspace 18
+press backspace 83
+ran r668
+ran r669
+ran r670
+down 671
+ended -1
+up 79
+ran r674
+tick 88
+up 36
+press down 64
+ended -1
+press down 73
+ran r680
+press backspace 9
+ran r682
+press engine 72
+move 684
+loadable 1
+press two 29
+loadable 0
+ran r688
+down 689
+ran r690
+ran r691
+up 38
+ran -
+down 694
+up 20
+press two 9
+loadable 1
+up 800
+press backspace 70
+press down 8
+loadable 1
+down 702
+ran r703
+ran -
+press backspace 17
+press backspace 85
+press backspace 84
+loadable 1
+down 709
+tick 5
+move 711
+ran r712
+up 48
+ran r714
+ran r715
+press backspace 71
+ran r717
+down 718
+ran r719
+up 800
+press repeat 41
+down 722
+press backspace 800
+down 724
+up 7
+down 726
+press backspace 33
+up 8
+press other 57
+up 65
+echo
+press backspace 28
+move 733
+loadable 1
+down 735
+move 736
+down 737
+press engine 73
+press down 4
+up 46
+ended -2
+up 83
+echo
+next
+ended -2
+press backspace 800
+down 747
+down 748
+tick 8
+down 750
+up 88
+press engine 800
+cancel
+up 27
+up 800
+up 49
+press repeat 71
+down 758
+press engine 80
+up 10
+tick 800
+ran r762
+ran r763
+press backspace 16
+ran r765
+up 17
+up 41
+ran r768
+loadable 0
+ran r770
+ran r771
+ran r772
+up 20
+up 59
+up 48
+ran r776
+press backspace 800
+ran r778
+ran r779
+ran r780
+press engine 800
+up 73
+ran r783
+up 62
+down 785
+next
+press backspace 35
+ran r788
+next
+ran r790
+press engine 17
+press down 2
+tick 13
+up 35
+down 795
+wipe
+press repeat 87
+ran r798
+down 799
+loadable 0
+ran r801
+up 12
+ran r803
+press two 65
+loadable 1
+down 806
+up 4
+up 84
+press backspace 800
+press backspace 7
+ran r811
+down 812
+down 813
+up 86
+up 800
+press backspace 63
+press engine 800
+up 2
+down 819
+press down 58
+up 69
+up 72
+echo
+up 800
+loadable 1
+up 4
+restart
+press backspace 42
+down 829
+down 830
+up 24
+up 15
+up 58
+down 834
+ran r835
+press engine 87
+up 14
+press engine 19
+echo
+wipe
+down 841
+press two 34
+down 843
+press other 800
+loadable 0
+ran r846
+up 67
+wipe
+up 72
+ended 0
+down 851
+loadable 1
+press backspace 15
+up 57
+press backspace 68
+up 800
+press engine 8
+ended -2
+press backspace 63
+up 83
+down 861
+ended 0
+press repeat 43
+press down 54
+loadable 1
+ran r866
+up 56
+press engine 89
+up 52
+press engine 0
+wipe
+up 55
+cancel
+up 31
+press repeat 800
+loadable 1
+down 877
+tick 16
+down 879
+ran r880
+press repeat 7
+up 7
+ran r883
+press down 9
+up 800
+ran r886
+ran r887
+down 888
+up 0
+ran r890
+ran r891
+ran r892
+press engine 4
+press backspace 800
+up 32
+next
+ran r897
+press backspace 46
+ran r899
+ran r900
+ran r901
+press down 33
+up 56
+echo
+up 45
+cancel
+down 907
+ran r908
+press backspace 800
+ran r910
+down 911
+press backspace 8
+up 55
+ran r914
+ran r915
+down 916
+ran r917
+ended -2
+ran r919
+down 920
+up 3
+ended 0
+up 6
+move 924
+ended -2
+down 926
+loadable 0
+down 928
+down 929
+loadable 1
+press two 15
+ran r932
+up 20
+loadable 1
+ended -1
+up 67
+loadable 1
+down 938
+press engine 2
+loadable 0
+press backspace 82
+down 942
+move 943
+up 27
+loadable 1
+up 800
+up 43
+down 948
+press backspace 800
+next
+press engine 39
+press two 19
+press backspace 73
+up 88
+press repeat 86
+press repeat 28
+up 66
+down 958
+next
+ran r960
+press backspace 35
+down 962
+move 963
+down 964
+down 965
+up 30
+press other 800
+up 57
+cancel
+press backspace 800
+wipe
+move 972
+down 973
+down 974
+ran -
+press backspace 30
+loadable 1
+press repeat 78
+down 979
+press other 69
+up 800
+move 982
+next
+ran r984
+up 800
+down 986
+up 56
+loadable 1
+press engine 87
+ran r990
+press two 15
+press backspace 55
+down 993
+press repeat 21
+ran r995
+press engine 800
+restart
+loadable 1
+down 999
+up 28
+press engine 69
+up 24
+press backspace 800
+press backspace 7
+ran -
+up 27
+down 1007
+press engine 63
+up 29
+up 20
+tick 13
+press repeat 85
+down 1013
+ran r1014
+next
+loadable 1
+ended -1
+up 32
+press backspace 12
+up 4
+ended -2
+press down 19
+press engine 49
+down 1024
+press backspace 82
+tick 77
+press backspace 25
+ended -2
+press backspace 51
+press engine 800
+press backspace 10
+press backspace 66
+ended -2
+press backspace 68
+ran r1035
+up 23
+press engine 84
+loadable 0
+press backspace 76
+down 1040
+loadable 1
+wipe
+ran r1043
+up 53
+press engine 800
+down 1046
+tick 39
+up 87
+press down 800
+press backspace 800
+ran r1051
+press repeat 16
+down 1053
+down 1054
+ran r1055
+press two 800
+up 67
+press backspace 800
+ran r1059
+press other 17
+ran r1061
+down 1062
+down 1063
+ran r1064
+up 49
+press repeat 800
+loadable 1
+ran r1068
+press backspace 800
+down 1070
+press backspace 44
+ran r1072
+up 26
+loadable 1
+ran r1075
+press down 800
+down 1077
+ran r1078
+press backspace 81
+up 82
+down 1081
+down 1082
+down 1083
+press backspace 800
+press repeat 800
+press engine 55
+ran -
+press backspace 800
+press backspace 18
+press backspace 76
+move 1091
+press backspace 27
+press backspace 46
+ran r1094
+up 800
+down 1096
+down 1097
+press other 37
+down 1099
+ran r1100
+loadable 1
+restart
+press backspace 23
+loadable 1
+up 800
+press backspace 82
+press backspace 72
+up 28
+echo
+press backspace 60
+up 4
+press backspace 85
+loadable 1
+down 1114
+press backspace 69
+press engine 67
+press repeat 14
+down 1118
+ran -
+up 61
+up 50
+press backspace 85
+up 85
+press other 62
+loadable 0
+down 1126
+loadable 1
+press backspace 89
+restart
+ran -
+tick 800
+ran r1132
+press backspace 800
+wipe
+down 1135
+press engine 800
+press two 26
+press backspace 57
+press backspace 26
+press engine 800
+up 35
+press engine 8
+up 35
+press backspace 84
+down 1145
+up 6
+press other 17
+down 1148
+press backspace 48
+press repeat 61
+loadable 1
+loadable 1
+press backspace 800
+down 1154
+up 800
+press down 10
+echo
+up 53
+tick 47
+loadable 0
+up 800
+ran r1162
+ended 0
+ran r1164
+ran r1165
+tick 64
+press backspace 800
+ended -1
+press backspace 64
+ran r1170
+ran r1171
+down 1172
+up 800
+tick 40
+ran r1175
+ran r1176
+ran r1177
+loadable 0
+ran r1179
+up 800
+up 88
+up 800
+press engine 60
+ran r1184
+move 1185
+press backspace 31
+press backspace 47
+down 1188
+ran r1189
+ran r1190
+press engine 34
+press other 64
+ran r1193
+tick 16
+ran r1195
+down 1196
+ran r1197
+ran r1198
+ran r1199
+press backspace 800
+up 61
+press backspace 31
+up 800
+up 7
+up 33
+down 1206
+loadable 0
+up 19
+press repeat 18
+ran r1210
+down 1211
+press engine 22
+down 1213
+press down 800
+up 54
+press backspace 79
+press engine 59
+wipe
+down 1219
+press repeat 53
+press two 13
+up 800
+press backspace 20
+down 1224
+down 1225
+press other 5
+tick 82
+up 87
+press backspace 17
+tick 800
+up 10
+ran r1232
+down 1233
+press repeat 14
+press down 70
+up 4
+cancel
+down 1238
+loadable 1
+ran r1240
+ran r1241
+press down 800
+ended -1
+up 800
+press two 14
+up 49
+up 52
+down 1248
+press backspace 89
+up 70
+press engine 31
+down 1252
+up 34
+ran r1254
+down 1255
+up 6
+press backspace 28
+move 1258
+wipe
+down 1260
+up 77
+up 9
+press two 25
+press repeat 800
+down 1265
+ran r1266
+up 74
+press backspace 52
+press backspace 55
+press backspace 17
+loadable 0
+up 5
+up 35
+tick 80
+up 53
+up 800
+next
+move 1278
+press backspace 56
+up 800
+up 4
+up 82
+up 61
+press engine 16
+tick 39
+ran r1286
+press backspace 71
+ran r1288
+down 1289
+up 85
+press backspace 82
+up 57
+press down 33
+press engine 87
+press repeat 21
+up 35
+down 1297
+down 1298
+ended -2
+press engine 29
+down 1301
+ran r1302
+press repeat 71
+press backspace 87
+up 88
+down 1306
+up 62
+ran r1308
+loadable 1
+move 1310
+press backspace 2
+press engine 51
+up 40
+down 1314
+ended 0
+echo
+press backspace 75
+up 10
+press backspace 800
+up 65
+up 45
+press engine 73
+ran r1323
+down 1324
+down 1325
+ended -1
+up 46
+press engine 800
+up 3
+down 1330
+tick 40
+up 45
+tick 46
+up 39
+up 800
+press other 800
+tick 800
+ran r1338
+ran -
+up 800
+down 1341
+ran r1342
+down 1343
+up 14
+press repeat 81
+press engine 800
+up 800
+loadable 1
+loadable 1
+up 60
+down 1351
+down 1352
+loadable 0
+press backspace 37
+press two 35
+up 80
+ran -
+up 85
+echo
+press two 7
+tick 80
+up 13
+press two 800
+press other 74
+press backspace 62
+press backspace 76
+ran r1367
+press engine 51
+down 1369
+press other 3
+up 800
+ended 0
+ran r1373
+down 1374
+press other 800
+ran r1376
+up 24
+ran r1378
+press repeat 6
+ran r1380
+press engine 63
+ran r1382
+tick 67
+up 800
+up 64
+down 1386
+up 800
+press engine 59
+down 1389
+ran r1390
+down 1391
+press engine 800
+ran r1393
+press backspace 7
+loadable 0
+up 33
+press repeat 25
+ran r1398
+press engine 800
+ran r1400
+tick 5
+press backspace 79
+loadable 1
+press engine 76
+up 87
+down 1406
+press down 41
+ran r1408
+down 1409
+down 1410
+down 1411
+ran r1412
+down 1413
+press down 1
+ran r1415
+down 1416
+up 9
+ran -
+down 1419
+down 1420
+press repeat 77
+press engine 87
+down 1423
+up 13
+ran -
+press down 75
+press down 31
+up 36
+press other 87
+press repeat 30
+up 800
+wipe
+up 63
+press engine 27
+up 56
+up 800
+press backspace 68
+up 86
+up 39
+echo
+ran r1441
+ran r1442
+ran r1443
+ran r1444
+ran r1445
+press backspace 7
+next
+press two 54
+ran r1449
+ran r1450
+echo
+press backspace 37
+down 1453
+echo
+press down 51
+ran r1456
+press engine 36
+ran r1458
+ran r1459
+ran r1460
+ran r1461
+ran r1462
+up 85
+tick 60
+press two 800
+ran r1466
+press down 61
+tick 65
+press engine 37
+press down 28
+press two 27
+ran r1472
+up 30
+ran r1474
+down 1475
+wipe
+up 800
+up 800
+cancel
+down 1480
+ran r1481
+down 1482
+press down 66
+wipe
+down 1485
+ran r1486
+press engine 36
+press backspace 3
+down 1489
+down 1490
+wipe
+ran r1492
+press backspace 800
+press backspace 37
+wipe
+down 1496
+ran r1497
+ran r1498
+press down 54
+press engine 64
+press engine 2
+up 42
+ran -
+down 1504
+up 75
+press backspace 63
+restart
+press engine 800
+up 1
+up 21
+press repeat 800
+down 1512
+down 1513
+up 88
+press two 800
+ended -1
+restart
+ended 0
+up 800
+move 1520
+press backspace 69
+up 800
+press backspace 1
+press two 29
+down 1525
+up 21
+press backspace 83
+press repeat 42
+up 42
+loadable 0
+press repeat 32
+tick 7
+ran r1533
+down 1534
+ran r1535
+down 1536
+down 1537
+tick 74
+ran r1539
+ran r1540
+up 28
+press backspace 24
+down 1543
+up 46
+down 1545
+down 1546
+press engine 61
+ran r1548
+press two 800
+restart
+down 1551
+loadable 1
+ended 0
+down 1554
+tick 12
+press backspace 800
+down 1557
+loadable 1
+down 1559
+up 17
+up 10
+press backspace 800
+down 1563
+press backspace 54
+press down 11
+press down 800
+press repeat 52
+ran r1568
+echo
+press engine 76
+press repeat 71
+up 80
+down 1573
+restart
+ran r1575
+up 17
+cancel
+tick 800
+press repeat 5
+up 73
+ran -
+up 87
+loadable 1
+restart
+press backspace 74
+up 29
+up 84
+press engine 800
+ran r1589
+up 80
+up 6
+press backspace 14
+loadable 1
+press two 8
+cancel
+ran r1596
+cancel
+down 1598
+press backspace 800
+restart
+press backspace 800
+move 1602
+ran r1603
+ran r1604
+up 800
+press backspace 79
+press engine 800
+restart
+press repeat 8
+up 78
+ended -2
+up 48
+press engine 89
+up 70
+tick 18
+echo
+up 75
+press backspace 35
+press backspace 75
+up 800
+up 39
+press backspace 69
+ended -1
+restart
+press backspace 85
+ran r1626
+press engine 88
+press repeat 8
+loadable 1
+press two 23
+press engine 24
+press backspace 86
+up 89
+ran r1634
+press two 800
+up 86
+press engine 64
+up 800
+down 1639
+cancel
+up 5
+press two 35
+loadable 1
+down 1644
+press backspace 48
+ran r1646
+down 1647
+press backspace 32
+tick 800
+press backspace 53
+tick 800
+press backspace 800
+press backspace 11
+wipe
+ran -
+loadable 1
+down 1657
+ran r1658
+loadable 1
+down 1660
+press repeat 25
+up 800
+up 800
+ran r1664
+up 20
+down 1666
+down 1667
+ran r1668
+down 1669
+loadable 1
+ran r1671
+up 56
+move 1673
+down 1674
+loadable 1
+down 1676
+tick 800
+press engine 800
+press engine 9
+up 800
+press backspace 800
+ended 0
+ran r1683
+down 1684
+press backspace 3
+up 5
+down 1687
+ended 0
+up 800
+up 81
+up 1
+ended 0
+up 800
+press down 48
+tick 56
+press backspace 7
+press engine 48
+up 77
+tick 800
+up 1
+loadable 0
+press repeat 800
+restart
+ran -
+press engine 77
+down 1706
+ran r1707
+down 1708
+ran r1709
+ran -
+up 31
+ran r1712
+press engine 800
+up 18
+press down 800
+up 62
+up 40
+ran r1718
+up 56
+ran -
+press down 77
+ran r1722
+ended -1
+press backspace 29
+press repeat 51
+loadable 1
+ran r1727
+down 1728
+press backspace 800
+restart
+up 26
+tick 79
+press backspace 1
+down 1734
+press backspace 7
+press repeat 87
+loadable 1
+press engine 39
+down 1739
+up 23
+up 0
+echo
+press backspace 59
+loadable 1
+up 800
+down 1746
+ran r1747
+down 1748
+press other 1
+press engine 21
+ran r1751
+tick 27
+up 17
+press down 800
+ran r1755
+loadable 1
+wipe
+tick 800
+down 1759
+down 1760
+loadable 0
+press backspace 1
+ran -
+tick 47
+ended -1
+ran r1766
+cancel
+up 800
+next
+loadable 0
+restart
+press two 41
+down 1773
+down 1774
+up 88
+down 1776
+up 58
+loadable 1
+ran r1779
+ran r1780
+restart
+loadable 0
+loadable 1
+press backspace 87
+press backspace 80
+ran r1786
+up 800
+loadable 1
+up 47
+up 54
+press repeat 800
+ran r1792
+up 40
+press backspace 0
+down 1795
+down 1796
+next
+ran r1798
+ran r1799
+ran r1800
+press backspace 800
+next
+ran -
+press engine 45
+loadable 1
+ran r1806
+ran r1807
+move 1808
+ran r1809
+press down 63
+tick 800
+up 34
+ran r1813
+ran r1814
+down 1815
+ran r1816
+up 56
+ran r1818
+ran r1819
+up 20
+press backspace 73
+ran r1822
+press backspace 81
+tick 4
+ran r1825
+ran r1826
+ran r1827
+up 64
+ran r1829
+ran r1830
+up 55
+ran r1832
+press two 55
+down 1834
+up 53
+press other 800
+ran r1837
+ended -2
+ran r1839
+ran r1840
+press down 45
+up 800
+press backspace 1
+press backspace 22
+press engine 37
+ran r1846
+down 1847
+ran -
+ran r1849
+ran r1850
+cancel
+cancel
+loadable 1
+press two 3
+ran r1855
+press down 800
+ran r1857
+down 1858
+ran r1859
+press other 33
+cancel
+ran r1862
+tick 76
+up 26
+down 1865
+tick 26
+ran r1867
+ran r1868
+down 1869
+ran r1870
+loadable 0
+ran r1872
+ran -
+ran r1874
+press backspace 89
+ran r1876
+loadable 0
+ran r1878
+ran r1879
+press backspace 800
+ran r1881
+ran r1882
+ran r1883
+wipe
+down 1885
+ran r1886
+down 1887
+up 8
+ran r1889
+ran r1890
+down 1891
+up 15
+press backspace 54
+ran r1894
+ran r1895
+press backspace 800
+up 800
+ran r1898
+up 24
+up 800
+press engine 72
+ran r1902
+press backspace 73
+press backspace 800
+down 1905
+ran r1906
+ran r1907
+ran r1908
+press other 88
+press repeat 87
+press repeat 68
+press engine 800
+press down 88
+up 24
+ran r1915
+ran r1916
+ran r1917
+ran r1918
+loadable 0
+ran r1920
+ran r1921
+down 1922
+press other 19
+next
+down 1925
+ran -
+restart
+down 1928
+down 1929
+up 800
+loadable 1
+move 1932
+ran r1933
+ran r1934
+ended -2
+down 1936
+restart
+ran r1938
+ran r1939
+press backspace 50
+ran r1941
+ran r1942
+ran r1943
+ran r1944
+ran r1945
+loadable 1
+tick 31
+press repeat 70
+up 800
+press backspace 70
+down 1951
+up 9
+ran r1953
+press repeat 15
+ran r1955
+ran r1956
+ran r1957
+ran r1958
+ran r1959
+down 1960
+press engine 3
+up 34
+loadable 1
+up 80
+down 1965
+wipe
+cancel
+echo
+up 23
+down 1970
+move 1971
+up 88
+press engine 800
+press repeat 56
+up 800
+echo
+loadable 0
+up 16
+press backspace 81
+tick 70
+ran r1981
+up 8
+down 1983
+cancel
+cancel
+press repeat 31
+press backspace 86
+up 800
+ran -
+press repeat 59
+press down 46
+up 30
+press other 51
+press engine 50
+next
+press engine 85
+press engine 51
+ended -1
+down 1999
+ended -2
+down 2001
+press engine 55
+ran r2003
+press backspace 86
+press repeat 74
+down 2006
+up 89
+ended -1
+press down 69
+press two 800
+move 2011
+up 55
+press backspace 11
+down 2014
+echo
+press backspace 83
+ended -1
+up 27
+up 44
+press two 800
+up 44
+down 2022
+wipe
+press engine 57
+press other 15
+up 82
+up 8
+ran -
+up 800
+down 2030
+down 2031
+next
+press engine 62
+tick 44
+down 2035
+tick 20
+down 2037
+press backspace 28
+down 2039
+next
+press backspace 47
+tick 66
+down 2043
+press backspace 800
+down 2045
+down 2046
+down 2047
+ran r2048
+up 57
+ran r2050
+ran r2051
+ran r2052
+press engine 19
+press two 31
+press repeat 800
+up 57
+next
+press repeat 51
+up 85
+up 800
+up 80
+loadable 1
+loadable 1
+press backspace 41
+press other 8
+up 61
+press repeat 57
+loadable 0
+move 2069
+ended -1
+loadable 1
+wipe
+ended -2
+up 51
+loadable 1
+press backspace 30
+down 2077
+up 4
+press backspace 84
+up 800
+ran r2081
+ran r2082
+ran r2083
+ran r2084
+ran r2085
+ran r2086
+ran r2087
+ran r2088
+ran r2089
+ended -1
+down 2091
+ran r2092
+ran r2093
+ran r2094
+cancel
+ran r2096
+loadable 1
+restart
+echo
+echo
+ran r2101
+ran r2102
+press engine 19
+up 800
+press backspace 1
+cancel
+press engine 37
+loadable 0
+press engine 800
+press repeat 15
+down 2111
+ran r2112
+ran r2113
+ran r2114
+up 800
+ran r2116
+ran r2117
+press two 8
+press repeat 800
+up 2
+up 1
+up 35
+up 17
+press backspace 23
+ended -1
+cancel
+press down 46
+ran r2128
+press backspace 800
+echo
+ended -2
+press backspace 68
+echo
+up 800
+tick 800
+cancel
+press backspace 67
+down 2138
+up 25
+press other 800
+next
+up 21
+up 54
+cancel
+wipe
+down 2146
+press down 83
+next
+up 32
+press down 48
+down 2151
+tick 40
+ran -
+press other 76
+down 2155
+press repeat 51
+up 69
+press backspace 800
+press engine 800
+down 2160
+ran r2161
+press two 12
+ran r2163
+ran r2164
+press repeat 56
+press backspace 64
+down 2167
+ran r2168
+press repeat 15
+wipe
+press backspace 800
+ran r2172
+up 800
+loadable 1
+ran r2175
+ended -1
+ran r2177
+down 2178
+ran -
+move 2180
+ended -1
+ran r2182
+ran r2183
+tick 800
+press backspace 800
+down 2186
+ran r2187
+ran r2188
+ran r2189
+down 2190
+ran r2191
+press backspace 71
+press backspace 63
+down 2194
+ran r2195
+ran r2196
+press repeat 76
+ran r2198
+up 800
+press two 62
+up 61
+ran r2202
+tick 800
+press backspace 43
+tick 11
+ran r2206
+ran r2207
+down 2208
+ran r2209
+up 16
+ran r2211
+ran r2212
+wipe
+ran r2214
+ran r2215
+up 84
+ran r2217
+down 2218
+ran r2219
+ran r2220
+cancel
+up 24
+down 2223
+press repeat 44
+up 65
+ran r2226
+ran r2227
+ran r2228
+press engine 800
+press backspace 800
+down 2231
+down 2232
+ran r2233
+tick 66
+press down 79
+press backspace 59
+ran r2237
+press down 800
+ran r2239
+down 2240
+press other 19
+press two 800
+down 2243
+up 88
+tick 52
+press two 800
+down 2247
+down 2248
+press engine 66
+move 2250
+press engine 28
+tick 77
+ended 0
+ran r2254
+ran r2255
+up 800
+press down 77
+down 2258
+cancel
+down 2260
+press backspace 37
+ran r2262
+press backspace 45
+ran r2264
+press two 800
+up 12
+press repeat 35
+up 800
+cancel
+press backspace 52
+down 2271
+down 2272
+up 45
+press backspace 800
+down 2275
+press other 22
+loadable 1
+down 2278
+press two 800
+ran r2280
+down 2281
+press engine 83
+loadable 0
+up 36
+wipe
+up 800
+press backspace 800
+ran r2288
+press backspace 86
+cancel
+up 30
+press other 40
+up 39
+press engine 63
+down 2295
+down 2296
+wipe
+ran -
+down 2299
+tick 53
+tick 10
+press repeat 55
+down 2303
+up 52
+down 2305
+restart
+press two 800
+wipe
+loadable 1
+loadable 0
+down 2311
+tick 5
+up 800
+press backspace 800
+down 2315
+cancel
+up 38
+press backspace 1
+press backspace 66
+press down 4
+up 45
+press backspace 800
+up 62
+down 2324
+press backspace 66
+down 2326
+up 62
+down 2328
+press backspace 58
+down 2330
+press two 60
+ran r2332
+loadable 1
+down 2334
+up 60
+down 2336
+cancel
+up 57
+up 2
+down 2340
+move 2341
+move 2342
+tick 57
+down 2344
+down 2345
+down 2346
+press two 11
+up 61
+move 2349
+press backspace 26
+ran r2351
+up 33
+up 21
+tick 800
+loadable 0
+up 46
+up 800
+press repeat 63
+press down 800
+ran r2360
+ran r2361
+up 68
+up 66
+up 800
+press repeat 22
+restart
+down 2367
+press engine 12
+up 12
+press engine 11
+press backspace 40
+press down 72
+up 34
+up 800
+up 800
+move 2376
+press engine 6
+loadable 1
+up 78
+press engine 45
+down 2381
+loadable 1
+up 8
+press backspace 70
+up 32
+up 800
+press engine 74
+press other 800
+down 2389
+down 2390
+press two 56
+down 2392
+up 13
+up 800
+ran r2395
+press two 69
+press engine 54
+up 0
+down 2399
+tick 44
+loadable 1
+next
+ended -1
+ran r2404
+press backspace 23
+cancel
+press down 800
+next
+press backspace 800
+ended -1
+down 2411
+ran r2412
+cancel
+loadable 1
+press backspace 26
+wipe
+press backspace 24
+ran r2418
+press backspace 50
+press two 800
+press engine 4
+ran r2422
+ran r2423
+up 82
+press engine 13
+down 2426
+down 2427
+up 24
+down 2429
+press repeat 35
+ran r2431
+press engine 30
+press engine 31
+down 2434
+press down 89
+up 74
+move 2437
+up 11
+up 79
+down 2440
+down 2441
+up 85
+tick 19
+press backspace 30
+down 2445
+press two 78
+press engine 75
+ran r2448
+down 2449
+press backspace 31
+press engine 75
+down 2452
+press engine 29
+wipe
+up 87
+ran -
+up 55
+down 2458
+up 800
+press down 57
+press backspace 29
+loadable 1
+loadable 1
+down 2464
+down 2465
+up 80
+ended 0
+down 2468
+up 37
+press backspace 43
+restart
+loadable 1
+wipe
+press backspace 39
+down 2475
+ran r2476
+ran r2477
+press engine 3
+up 86
+ran r2480
+ran r2481
+press engine 80
+ran r2483
+press engine 67
+ran r2485
+up 24
+ran r2487
+press repeat 71
+down 2489
+press repeat 19
+up 89
+up 61
+ran r2493
+press down 800
+ran r2495
+restart
+loadable 0
+ran r2498
+ran r2499
+ended -2
+loadable 0
+ran r2502
+up 88
+ran r2504
+ran r2505
+cancel
+ran r2507
+ran r2508
+ran r2509
+ran r2510
+up 14
+move 2512
+ran r2513
+press two 84
+up 2
+ran r2516
+ran r2517
+cancel
+press backspace 72
+down 2520
+press two 18
+tick 3
+up 39
+press backspace 11
+up 70
+up 35
+up 58
+ran r2528
+up 46
+ran r2530
+press backspace 11
+loadable 0
+press down 83
+move 2534
+press engine 10
+loadable 1
+down 2537
+press two 26
+next
+up 39
+cancel
+next
+loadable 1
+down 2544
+up 34
+press two 31
+up 67
+press repeat 800
+next
+down 2550
+press two 55
+press backspace 11
+down 2553
+down 2554
+down 2555
+ended -2
+tick 24
+up 800
+up 85
+ran r2560
+up 3
+press down 64
+ran r2563
+move 2564
+next
+up 800
+up 66
+press backspace 800
+press engine 84
+ran r2570
+up 800
+press backspace 8
+cancel
+press repeat 9
+ran r2575
+up 23
+press engine 79
+ran r2578
+ran r2579
+ran r2580
+press repeat 80
+ran r2582
+ran r2583
+press backspace 800
+up 14
+ran r2586
+echo
+press repeat 67
+down 2589
+ran r2590
+ran r2591
+up 88
+ran r2593
+ran r2594
+ran r2595
+ran r2596
+up 800
+down 2598
+press down 38
+up 800
+ran r2601
+ran r2602
+down 2603
+ran r2604
+ran r2605
+ran r2606
+ran r2607
+ran r2608
+press engine 39
+ran r2610
+up 37
+ran r2612
+ran r2613
+press engine 23
+ran r2615
+ran r2616
+ran r2617
+up 800
+cancel
+press backspace 800
+ran r2621
+loadable 1
+down 2623
+press backspace 40
+press engine 65
+up 72
+down 2627
+ran r2628
+ran r2629
+tick 22
+tick 77
+ran r2632
+ran r2633
+up 33
+wipe
+ran r2636
+ran r2637
+ran r2638
+ran r2639
+ran r2640
+ran r2641
+ran r2642
+ran r2643
+ran r2644
+ran r2645
+up 41
+down 2647
+ran r2648
+ran r2649
+press two 800
+down 2651
+ran r2652
+restart
+down 2654
+ran r2655
+up 87
+press backspace 66
+ran r2658
+ran r2659
+tick 18
+ran r2661
+press two 14
+ran r2663
+ran r2664
+ended -2
+ran r2666
+ran r2667
+ran r2668
+ran r2669
+loadable 1
+ran r2671
+ran r2672
+ran r2673
+press backspace 18
+ran r2675
+up 87
+ran r2677
+up 800
+ran r2679
+down 2680
+press two 8
+restart
+up 11
+press engine 4
+press repeat 800
+up 20
+tick 38
+loadable 0
+down 2689
+tick 800
+up 800
+press backspace 800
+ran r2693
+echo
+press down 800
+up 62
+tick 800
+down 2698
+up 78
+press repeat 55
+down 2701
+restart
+press backspace 50
+down 2704
+restart
+ran r2706
+wipe
+up 800
+ran r2709
+up 84
+next
+press backspace 79
+up 19
+press engine 74
+ended 0
+press backspace 53
+press two 17
+down 2718
+wipe
+down 2720
+wipe
+press backspace 22
+press other 24
+press backspace 62
+up 800
+next
+press backspace 84
+echo
+wipe
+down 2730
+cancel
+press down 20
+up 86
+press down 24
+next
+press engine 66
+up 14
+ran r2738
+up 25
+press down 84
+up 53
+press engine 84
+down 2743
+up 11
+down 2745
+ran r2746
+press backspace 1
+down 2748
+down 2749
+press backspace 800
+press engine 43
+ran r2752
+up 0
+next
+press backspace 58
+press engine 50
+press backspace 15
+press repeat 49
+up 49
+up 62
+up 51
+ended 0
+ran r2763
+up 54
+press engine 800
+ran r2766
+loadable 0
+loadable 1
+echo
+press two 800
+tick 800
+press backspace 33
+loadable 1
+up 8
+down 2775
+up 14
+ran r2777
+restart
+tick 62
+up 26
+loadable 1
+up 79
+press engine 78
+ran r2784
+next
+restart
+down 2787
+press backspace 800
+restart
+ran r2790
+up 32
+down 2792
+next
+press two 71
+ran r2795
+down 2796
+up 8
+loadable 1
+up 79
+tick 800
+down 2801
+move 2802
+press engine 41
+press backspace 68
+down 2805
+press repeat 5
+up 67
+up 37
+press repeat 1
+wipe
+press backspace 13
+up 800
+loadable 1
+ran r2814
+press other 29
+ran r2816
+up 800
+down 2818
+loadable 1
+press repeat 73
+tick 32
+up 83
+press backspace 64
+press backspace 6
+press repeat 39
+press engine 17
+up 800
+press repeat 4
+press two 48
+down 2830
+up 51
+loadable 1
+up 20
+up 80
+down 2835
+ran -
+up 24
+press backspace 36
+ended -2
+ran r2840
+up 29
+ran r2842
+echo
+up 9
+down 2845
+cancel
+ran r2847
+up 800
+press engine 0
+ran r2850
+ran r2851
+press backspace 86
+move 2853
+press backspace 20
+tick 61
+ran r2856
+press down 46
+ran r2858
+loadable 0
+press backspace 800
+press two 20
+press down 45
+press engine 56
+down 2864
+down 2865
+up 36
+press backspace 28
+ran r2868
+press backspace 10
+tick 5
+ran r2871
+ran r2872
+up 13
+up 800
+down 2875
+down 2876
+ran r2877
+press repeat 49
+ran r2879
+down 2880
+down 2881
+wipe
+ran r2883
+press backspace 81
+press backspace 49
+down 2886
+down 2887
+press backspace 74
+cancel
+up 52
+ended 0
+up 51
+press engine 24
+loadable 1
+tick 800
+up 44
+loadable 1
+echo
+up 77
+press two 23
+ran -
+up 800
+down 2903
+down 2904
+press backspace 41
+press backspace 83
+down 2907
+press down 34
+down 2909
+down 2910
+up 800
+press engine 8
+ended -1
+up 17
+ended 0
+down 2916
+up 800
+press backspace 16
+loadable 1
+press engine 800
+down 2921
+loadable 1
+down 2923
+press repeat 88
+echo
+press backspace 80
+up 800
+press repeat 75
+loadable 1
+press engine 800
+down 2931
+up 800
+up 800
+next
+press engine 57
+press engine 80
+up 16
+ran r2938
+tick 20
+press engine 7
+press backspace 16
+press backspace 800
+ended -1
+up 21
+loadable 1
+down 2946
+move 2947
+up 62
+up 34
+down 2950
+ran r2951
+up 25
+wipe
+down 2954
+up 23
+loadable 1
+press backspace 800
+up 66
+up 87
+press down 78
+press engine 800
+ran r2962
+next
+ran r2964
+ran r2965
+ran r2966
+cancel
+down 2968
+ended 0
+press down 57
+press backspace 34
+up 0
+ran r2973
+press down 31
+ran r2975
+up 83
+ran r2977
+ended -1
+ran r2979
+ran r2980
+ran r2981
+down 2982
+tick 87
+tick 33
+press repeat 35
+ran r2986
+ran r2987
+ran r2988
+press backspace 800
+ran r2990
+ran r2991
+ran r2992
+up 1
+ran r2994
+up 57
+ran r2996
+ran r2997
+loadable 0
+ran r2999
+press other 84
+press engine 800
+press engine 7
+wipe
+loadable 1
+press down 55
+down 3006
+up 35
+down 3008
+ran r3009
+loadable 1
+ran r3011
+ran r3012
+tick 57
+move 3014
+down 3015
+down 3016
+ran r3017
+up 46
+ran r3019
+press backspace 89
+down 3021
+ran r3022
+up 800
+tick 44
+up 5
+press engine 800
+ran r3027
+press backspace 53
+ran r3029
+next
+ran r3031
+ran r3032
+ran r3033
+ran r3034
+press backspace 52
+ended 0
+ran r3037
+ran r3038
+loadable 0
+press backspace 51
+press two 78
+cancel
+move 3043
+down 3044
+down 3045
+ran r3046
+tick 1
+up 20
+wipe
+up 39
+press backspace 71
+up 800
+up 30
+echo
+up 68
+up 34
+down 3057
+restart
+press two 800
+down 3060
+press engine 57
+ran r3062
+down 3063
+wipe
+ran -
+ended -1
+tick 79
+tick 800
+tick 8
+wipe
+ended -1
+ran r3072
+move 3073
+ran r3074
+ran r3075
+move 3076
+down 3077
+wipe
+down 3079
+press engine 83
+up 30
+tick 800
+up 800
+up 800
+press repeat 18
+loadable 0
+loadable 1
+up 62
+press backspace 83
+up 19
+press backspace 23
+up 57
+press down 800
+press engine 80
+restart
+press other 44
+press engine 4
+up 18
+loadable 1
+press backspace 45
+down 3101
+down 3102
+down 3103
+press engine 75
+up 800
+up 4
+down 3107
+loadable 1
+up 800
+down 3110
+up 18
+up 56
+down 3113
+press backspace 23
+press engine 69
+ended -2
+up 83
+down 3118
+down 3119
+press backspace 34
+ran r3121
+press repeat 78
+ran r3123
+press engine 52
+ran r3125
+ran r3126
+ran r3127
+press backspace 32
+move 3129
+up 69
+loadable 0
+ended 0
+ran r3133
+press down 39
+ran r3135
+down 3136
+ran r3137
+up 63
+press two 75
+ran r3140
+press repeat 2
+press engine 54
+up 78
+press engine 800
+ran r3145
+ran r3146
+ran r3147
+ran r3148
+down 3149
+ran r3150
+ran r3151
+down 3152
+wipe
+press backspace 800
+down 3155
+ran r3156
+ran r3157
+ended -2
+press backspace 13
+down 3160
+press backspace 10
+down 3162
+loadable 0
+tick 49
+down 3165
+up 63
+up 18
+up 8
+up 87
+ran r3170
+press down 800
+ran r3172
+down 3173
+press engine 31
+press engine 8
+press repeat 74
+press repeat 1
+press repeat 49
+press two 37
+down 3180
+press engine 34
+press repeat 62
+down 3183
+press backspace 800
+up 800
+restart
+down 3187
+press engine 800
+up 22
+up 9
+up 34
+up 85
+restart
+up 86
+ran r3195
+press down 8
+ran r3197
+press backspace 800
+loadable 0
+press repeat 800
+ran r3201
+press backspace 17
+ran r3203
+ran r3204
+echo
+ran r3206
+press backspace 1
+down 3208
+up 37
+ran r3210
+press backspace 5
+down 3212
+ran r3213
+ran r3214
+press backspace 800
+press backspace 87
+press two 800
+ran r3218
+press backspace 82
+up 3
+ran r3221
+ran r3222
+press down 800
+ran r3224
+press backspace 21
+up 800
+press backspace 800
+press backspace 32
+press engine 89
+ran r3230
+press backspace 48
+cancel
+ran r3233
+ran r3234
+down 3235
+move 3236
+down 3237
+up 5
+down 3239
+press backspace 0
+ran r3241
+press repeat 61
+press engine 48
+up 800
+down 3245
+down 3246
+press two 37
+press backspace 35
+ran -
+up 72
+press two 34
+press backspace 10
+press backspace 69
+press backspace 28
+down 3255
+up 20
+ran r3257
+down 3258
+up 3
+press backspace 73
+ran r3261
+press backspace 800
+press engine 800
+up 800
+down 3265
+down 3266
+up 85
+wipe
+up 16
+down 3270
+ran r3271
+press backspace 78
+echo
+press backspace 18
+ran r3275
+down 3276
+ran r3277
+press backspace 0
+echo
+ended 0
+press engine 78
+tick 800
+up 39
+ended 0
+ran r3285
+ran r3286
+ran r3287
+ran r3288
+up 28
+ran r3290
+up 40
+press backspace 800
+ran r3293
+up 85
+ran r3295
+ran r3296
+press repeat 44
+ran r3298
+down 3299
+ran r3300
+ran r3301
+press repeat 45
+ran r3303
+loadable 1
+press two 800
+press backspace 23
+press two 87
+press backspace 800
+ran r3309
+loadable 1
+press engine 80
+ran r3312
+press two 37
+ran r3314
+ended -2
+up 800
+ran r3317
+ran r3318
+loadable 1
+loadable 1
+down 3321
+up 28
+down 3323
+move 3324
+up 800
+loadable 0
+up 9
+ended -1
+ran r3329
+ran r3330
+down 3331
+press engine 78
+next
+loadable 1
+ran r3335
+press backspace 47
+press repeat 39
+ran r3338
+press repeat 800
+press backspace 47
+press other 30
+up 35
+down 3343
+up 79
+up 800
+down 3346
+loadable 0
+press repeat 80
+up 68
+press engine 43
+ran r3351
+ran r3352
+up 86
+down 3354
+up 74
+ended -2
+press engine 26
+press backspace 77
+down 3359
+ran r3360
+ran r3361
+ran r3362
+ran r3363
+ran r3364
+press repeat 41
+ended -1
+ran r3367
+ran r3368
+up 800
+ran r3370
+down 3371
+press backspace 6
+ran r3373
+down 3374
+ran r3375
+ran r3376
+ran r3377
+ran r3378
+up 22
+down 3380
+press engine 800
+press down 57
+ended -1
+ran r3384
+press backspace 39
+ran r3386
+ran r3387
+ran r3388
+press backspace 800
+press backspace 52
+loadable 1
+up 41
+next
+up 9
+press backspace 69
+up 0
+ran -
+press repeat 14
+press engine 1
+up 23
+ran r3401
+ran r3402
+restart
+ran r3404
+ran r3405
+ran r3406
+up 4
+up 16
+press engine 42
+ran r3410
+ran r3411
+ran r3412
+ran r3413
+down 3414
+loadable 1
+ran r3416
+down 3417
+restart
+press down 54
+ran r3420
+down 3421
+ran r3422
+up 44
+ran r3424
+ran r3425
+up 24
+down 3427
+ran r3428
+ran r3429
+tick 37
+press backspace 33
+press backspace 34
+restart
+down 3434
+ran r3435
+press backspace 87
+down 3437
+loadable 1
+ran r3439
+up 12
+press down 86
+tick 66
+down 3443
+up 3
+ended -1
+press down 78
+up 7
+down 3448
+press backspace 81
+up 73
+up 41
+press backspace 37
+down 3453
+up 79
+loadable 1
+loadable 1
+down 3457
+cancel
+ran r3459
+down 3460
+tick 800
+next
+up 63
+down 3464
+press backspace 49
+press down 21
+up 67
+ran r3468
+loadable 1
+press repeat 39
+next
+ended 0
+press backspace 71
+press backspace 86
+press down 41
+up 74
+tick 60
+up 85
+ran -
+press backspace 43
+press down 51
+press backspace 800
+press down 26
+ended 0
+press engine 50
+up 6
+down 3487
+press repeat 40
+down 3489
+loadable 1
+up 800
+press backspace 800
+down 3493
+down 3494
+press engine 87
+press other 14
+loadable 1
+up 800
+press backspace 8
+restart
+press backspace 800
+press engine 83
+press two 20
+press backspace 22
+down 3505
+down 3506
+up 66
+up 800
+up 800
+press engine 56
+press backspace 76
+press two 53
+tick 800
+press engine 60
+up 800
+up 31
+up 75
+press engine 55
+next
+press two 64
+press down 79
+echo
+up 76
+press backspace 81
+press engine 34
+down 3526
+loadable 1
+ended -2
+press engine 37
+down 3530
+ran r3531
+up 75
+press two 69
+loadable 1
+press backspace 70
+up 20
+press backspace 800
+loadable 0
+up 4
+ran -
+press backspace 80
+press backspace 41
+loadable 1
+up 800
+ended -1
+tick 52
+press repeat 800
+press engine 800
+up 62
+up 74
+up 33
+down 3552
+up 35
+press backspace 1
+down 3555
+down 3556
+ended -1
+up 85
+ended -1
+press down 800
+up 800
+tick 64
+ended 0
+loadable 1
+up 800
+wipe
+ended 0
+echo
+down 3569
+down 3570
+press repeat 72
+up 58
+down 3573
+ran r3574
+echo
+echo
+press repeat 2
+press backspace 6
+down 3579
+press repeat 800
+up 57
+press other 800
+press down 17
+ran -
+up 2
+press repeat 69
+loadable 1
+down 3588
+press down 800
+press two 39
+down 3591
+press engine 12
+tick 800
+press repeat 54
+down 3595
+press backspace 29
+up 75
+ran r3598
+down 3599
+up 800
+press other 67
+press backspace 82
+press engine 46
+up 2
+up 31
+next
+press engine 40
+up 800
+up 800
+down 3610
+down 3611
+ended -1
+ended -1
+up 9
+echo
+up 17
+loadable 1
+ran r3618
+tick 83
+press engine 800
+down 3621
+tick 53
+up 13
+down 3624
+down 3625
+press repeat 76
+press backspace 10
+press down 36
+up 800
+tick 29
+press down 9
+ran -
+ran r3633
+press engine 800
+press backspace 800
+up 64
+down 3637
+down 3638
+up 6
+ran r3640
+up 800
+press two 25
+echo
+ran r3644
+loadable 1
+down 3646
+ended -1
+down 3648
+ran r3649
+ran r3650
+down 3651
+press engine 39
+press two 65
+restart
+up 63
+up 30
+up 60
+echo
+ran r3659
+wipe
+ran r3661
+up 800
+down 3663
+up 30
+up 63
+loadable 1
+up 57
+press backspace 8
+down 3669
+up 800
+up 76
+loadable 0
+press backspace 38
+up 12
+loadable 1
+up 32
+loadable 0
+press backspace 6
+up 800
+press two 43
+down 3681
+press engine 24
+up 24
+up 5
+down 3685
+press other 46
+up 18
+press backspace 12
+press backspace 4
+tick 18
+press backspace 800
+up 25
+press backspace 50
+ran -
+press repeat 49
+restart
+up 79
+cancel
+tick 82
+down 3700
+loadable 1
+up 80
+press backspace 38
+ended -1
+down 3705
+up 22
+up 65
+up 62
+ran -
+loadable 1
+up 83
+press engine 800
+down 3713
+press two 800
+down 3715
+up 64
+press engine 53
+press backspace 76
+press backspace 48
+ran r3720
+down 3721
+ran r3722
+ran r3723
+ran r3724
+press other 72
+up 2
+up 69
+up 64
+ran r3729
+up 75
+loadable 1
+press other 800
+down 3733
+tick 59
+wipe
+ran r3736
+wipe
+ran r3738
+up 1
+ran r3740
+up 34
+ran r3742
+ran r3743
+up 800
+press backspace 10
+ran r3746
+up 800
+press two 800
+down 3749
+ended -1
+ran r3751
+press engine 3
+ran r3753
+ran r3754
+tick 3
+ran r3756
+up 56
+ran r3758
+up 63
+loadable 1
+tick 73
+up 800
+press repeat 7
+press down 4
+press two 18
+up 49
+up 49
+ran r3768
+up 45
+ended 0
+up 46
+ran r3772
+ran r3773
+press two 19
+ended 0
+ran r3776
+ran r3777
+press repeat 41
+move 3779
+press two 800
+ended 0
+up 78
+press two 59
+press backspace 80
+ran r3785
+up 44
+press backspace 69
+down 3788
+up 5
+up 80
+down 3791
+ran r3792
+ran r3793
+ran r3794
+ran r3795
+up 50
+press engine 51
+tick 800
+up 800
+up 46
+up 74
+press backspace 77
+press two 33
+down 3804
+press backspace 59
+press repeat 32
+down 3807
+down 3808
+up 19
+up 50
+up 74
+press other 74
+press backspace 1
+press engine 60
+press engine 49
+press two 800
+down 3817
+down 3818
+press repeat 61
+press down 54
+up 800
+up 17
+press engine 800
+loadable 1
+loadable 0
+press backspace 50
+press engine 74
+press backspace 800
+up 74
+cancel
+restart
+press down 72
+ran r3833
+press engine 50
+down 3835
+loadable 1
+press repeat 53
+press backspace 15
+press other 800
+up 3
+ran r3841
+press backspace 18
+up 800
+up 9
+up 85
+echo
+loadable 1
+tick 23
+loadable 1
+wipe
+up 52
+ran r3852
+press backspace 800
+echo
+up 72
+loadable 0
+down 3857
+tick 78
+tick 76
+tick 60
+press backspace 800
+up 77
+press other 80
+press backspace 79
+ran r3865
+loadable 1
+up 12
+press repeat 7
+up 6
+press backspace 73
+up 4
+press down 46
+press engine 78
+ended -2
+press backspace 89
+press two 59
+press backspace 20
+press backspace 67
+loadable 1
+down 3880
+loadable 1
+press backspace 63
+loadable 1
+down 3884
+press engine 18
+ran r3886
+press repeat 79
+up 16
+up 67
+down 3890
+press backspace 74
+up 12
+loadable 1
+loadable 1
+down 3895
+press backspace 44
+down 3897
+up 8
+up 43
+press engine 72
+ran r3901
+press backspace 26
+down 3903
+tick 48
+press two 25
+next
+down 3907
+press down 56
+restart
+echo
+down 3911
+press engine 73
+press repeat 20
+loadable 1
+press engine 9
+ran r3916
+tick 800
+tick 62
+ran r3919
+tick 12
+ran r3921
+ran r3922
+tick 64
+down 3924
+ended -1
+ran r3926
+ran r3927
+down 3928
+ran r3929
+press backspace 77
+ran r3931
+loadable 0
+ran r3933
+ran r3934
+up 18
+ran r3936
+ran r3937
+ran r3938
+up 23
+press repeat 7
+down 3941
+down 3942
+up 800
+ran r3944
+up 30
+up 74
+up 61
+down 3948
+ran r3949
+up 81
+move 3951
+press other 800
+press backspace 5
+up 61
+ended -1
+up 88
+down 3957
+up 44
+cancel
+ran r3960
+wipe
+ran r3962
+ran r3963
+press repeat 800
+ran r3965
+ran r3966
+up 37
+ran r3968
+ran r3969
+press repeat 11
+cancel
+ran r3972
+press repeat 35
+move 3974
+ran r3975
+press two 44
+echo
+press backspace 55
+down 3979
+ran r3980
+press backspace 29
+up 800
+down 3983
+press backspace 47
+press backspace 14
+restart
+press down 800
+ran r3988
+down 3989
+ran r3990
+loadable 1
+up 76
+press backspace 17
+ran r3994
+up 63
+ran r3996
+down 3997
+loadable 0
+up 4
+down 4000
+press down 64
+down 4002
+up 50
+down 4004
+up 5
+ran r4006
+up 24
+ran r4008
+press backspace 80
+down 4010
+up 58
+down 4012
+cancel
+press repeat 36
+down 4015
+press backspace 82
+down 4017
+down 4018
+press backspace 44
+press backspace 800
+down 4021
+move 4022
+cancel
+up 50
+press engine 6
+ran r4026
+down 4027
+press two 83
+down 4029
+echo
+press down 6
+ran r4032
+cancel
+down 4034
+up 26
+up 16
+up 12
+ran r4038
+restart
+ended -2
+up 2
+ran r4042
+press backspace 27
+loadable 1
+down 4045
+next
+press two 63
+up 39
+up 72
+ran r4050
+tick 800
+press engine 800
+press other 48
+press backspace 61
+loadable 1
+ran r4056
+up 86
+ran r4058
+ran r4059
+up 10
+tick 21
+ran r4062
+up 66
+up 26
+down 4065
+press engine 78
+press backspace 45
+ran r4068
+echo
+ran r4070
+ran r4071
+down 4072
+up 9
+down 4074
+ran r4075
+press other 15
+next
+press other 82
+down 4079
+press down 32
+press backspace 31
+press backspace 40
+move 4083
+down 4084
+down 4085
+press down 800
+press two 89
+press backspace 800
+press repeat 70
+press engine 72
+up 55
+down 4092
+press engine 49
+loadable 1
+down 4095
+up 88
+press backspace 13
+move 4098
+ran r4099
+press backspace 26
+up 85
+ran r4102
+move 4103
+up 44
+ran r4105
+ran -
+wipe
+cancel
+press two 76
+press repeat 29
+ended 0
+ran -
+press two 12
+press down 25
+up 3
+up 51
+down 4117
+restart
+ended -2
+down 4120
+up 77
+ran r4122
+loadable 0
+press engine 32
+ran r4125
+up 800
+ran r4127
+ran r4128
+press backspace 6
+tick 69
+ran r4131
+ran r4132
+press backspace 31
+press down 2
+loadable 0
+ran r4136
+ran r4137
+press backspace 83
+ran r4139
+press engine 56
+ran r4141
+ran r4142
+down 4143
+ran r4144
+ran r4145
+down 4146
+ran r4147
+down 4148
+ran r4149
+cancel
+restart
+ran r4152
+press backspace 57
+ran r4154
+down 4155
+up 800
+down 4157
+ran r4158
+press backspace 14
+down 4160
+down 4161
+press down 800
+up 89
+ended -2
+press backspace 76
+ran r4166
+up 41
+echo
+ran r4169
+move 4170
+ran -
+press engine 800
+wipe
+down 4174
+press repeat 800
+up 68
+press backspace 800
+down 4178
+press repeat 800
+down 4180
+ran r4181
+ran r4182
+loadable 1
+up 48
+up 800
+ran r4186
+ran r4187
+up 35
+loadable 1
+tick 34
+ran r4191
+loadable 1
+press two 39
+press engine 45
+ended 0
+ended 0
+down 4197
+loadable 1
+tick 58
+ran r4200
+press backspace 800
+ran r4202
+echo
+ran r4204
+up 10
+ran r4206
+press engine 27
+press engine 17
+ran r4209
+press backspace 25
+ran r4211
+press backspace 70
+press backspace 51
+press engine 36
+press engine 27
+up 800
+ran r4217
+down 4218
+press down 73
+ran r4220
+press repeat 78
+press backspace 19
+up 74
+next
+ran r4225
+ran -
+ran r4227
+press engine 800
+tick 77
+up 52
+ran r4231
+press backspace 24
+ran r4233
+tick 57
+down 4235
+ran r4236
+press backspace 37
+ran r4238
+ran r4239
+ran r4240
+ran r4241
+down 4242
+press backspace 800
+restart
+ran r4245
+ran r4246
+down 4247
+press repeat 800
+press engine 62
+ran r4250
+restart
+press down 800
+press other 67
+ran r4254
+ran r4255
+echo
+ran r4257
+ran r4258
+down 4259
+next
+restart
+tick 54
+ran r4263
+ran r4264
+ran r4265
+ran r4266
+next
+down 4268
+press backspace 44
+up 69
+ran r4271
+ran r4272
+ran r4273
+up 79
+ran r4275
+ran r4276
+down 4277
+press other 5
+press repeat 27
+up 75
+echo
+press two 800
+press two 52
+press two 49
+up 79
+press backspace 800
+ran -
+press backspace 29
+up 78
+press repeat 27
+cancel
+ran -
+ran r4293
+press engine 12
+down 4295
+press backspace 30
+press down 20
+press down 84
+press engine 9
+ran r4300
+press backspace 33
+press two 73
+ended -2
+up 800
+wipe
+down 4306
+ran -
+down 4308
+down 4309
+ran r4310
+down 4311
+loadable 1
+press backspace 72
+press backspace 44
+press backspace 80
+press backspace 800
+press engine 84
+up 1
+press backspace 800
+press other 61
+ran r4321
+press engine 30
+down 4323
+move 4324
+press two 12
+press two 800
+press two 23
+tick 72
+ran r4329
+down 4330
+up 73
+ran r4332
+up 38
+ran r4334
+ran r4335
+ran r4336
+tick 19
+up 24
+ran r4339
+press engine 85
+press backspace 89
+up 33
+ran r4343
+press other 13
+ran -
+down 4346
+wipe
+ran r4348
+ran r4349
+down 4350
+ran r4351
+ran r4352
+ran r4353
+down 4354
+press down 11
+ran r4356
+ran r4357
+ran r4358
+ran r4359
+press backspace 81
+up 81
+down 4362
+loadable 0
+tick 2
+restart
+press backspace 89
+press repeat 50
+ran r4368
+loadable 1
+next
+down 4371
+next
+press two 45
+up 5
+press other 800
+ran r4376
+ran r4377
+press repeat 69
+press repeat 10
+press backspace 49
+down 4381
+ran r4382
+down 4383
+up 72
+ran r4385
+press engine 67
+press engine 48
+down 4388
+down 4389
+press down 43
+tick 38
+press repeat 800
+press two 32
+tick 70
+ran r4395
+up 19
+press backspace 79
+down 4398
+up 61
+loadable 1
+up 2
+press backspace 72
+down 4403
+press engine 800
+up 6
+echo
+move 4407
+press backspace 800
+press down 800
+loadable 0
+next
+echo
+press down 24
+ended -1
+move 4415
+down 4416
+press repeat 800
+press backspace 42
+ran r4419
+loadable 0
+ran r4421
+press other 61
+press engine 20
+down 4424
+up 88
+up 56
+press repeat 55
+down 4428
+loadable 1
+up 4
+up 16
+next
+press two 800
+next
+loadable 1
+press engine 65
+press two 800
+press backspace 83
+up 44
+down 4440
+ran r4441
+ran r4442
+ran r4443
+ran r4444
+press backspace 87
+ran r4446
+ran r4447
+ran r4448
+press backspace 8
+ran r4450
+press two 9
+press backspace 800
+press backspace 16
+ended -1
+tick 27
+press repeat 800
+press backspace 56
+restart
+loadable 0
+press down 76
+ran r4461
+ran r4462
+press other 23
+down 4464
+press backspace 9
+ran r4466
+press other 61
+ran r4468
+up 49
+press two 18
+down 4471
+ran r4472
+ran r4473
+next
+tick 48
+ran r4476
+press repeat 800
+press backspace 11
+ran r4479
+press repeat 800
+press down 87
+press engine 15
+down 4483
+up 57
+ran r4485
+press backspace 16
+press engine 27
+up 54
+loadable 0
+press backspace 10
+ran r4491
+press two 83
+ran r4493
+press engine 53
+ran r4495
+ran r4496
+ran r4497
+ran r4498
+ran r4499
+up 9
+move 4501
+up 69
+down 4503
+ran r4504
+ran r4505
+ran r4506
+down 4507
+ran r4508
+ran r4509
+loadable 1
+up 29
+down 4512
+press engine 60
+ran r4514
+press backspace 76
+up 60
+restart
+down 4518
+ran r4519
+press backspace 45
+ran r4521
+restart
+down 4523
+ran -
+wipe
+down 4526
+down 4527
+ended -2
+down 4529
+cancel
+press down 800
+up 46
+press backspace 6
+down 4534
+down 4535
+press other 75
+cancel
+up 17
+ran r4539
+ended -2
+press engine 77
+up 18
+restart
+echo
+press backspace 73
+press backspace 43
+tick 82
+press backspace 85
+down 4549
+press backspace 22
+tick 67
+ran r4552
+up 72
+loadable 1
+down 4555
+press backspace 85
+next
+press engine 34
+up 20
+up 66
+ran r4561
+press down 82
+up 16
+ran r4564
+up 23
+press repeat 800
+loadable 0
+cancel
+ran r4569
+ran r4570
+ran r4571
+press backspace 800
+up 73
+press two 800
+ran r4575
+ran r4576
+ran r4577
+ran r4578
+press backspace 800
+up 14
+echo
+up 89
+down 4583
+ran r4584
+ran r4585
+ran r4586
+up 45
+ran r4588
+press backspace 800
+ran r4590
+down 4591
+ran r4592
+ran r4593
+down 4594
+down 4595
+ran r4596
+loadable 1
+up 59
+ran r4599
+press engine 12
+up 800
+ran r4602
+ran r4603
+press two 1
+ran r4605
+loadable 1
+press repeat 800
+press engine 800
+ran r4609
+up 80
+press down 76
+down 4612
+press engine 24
+ran r4614
+tick 53
+ran r4616
+restart
+ran r4618
+ran r4619
+ran r4620
+press repeat 42
+down 4622
+ran r4623
+press two 800
+down 4625
+wipe
+restart
+press backspace 4
+ran r4629
+ran r4630
+move 4631
+ran r4632
+up 800
+ran r4634
+ran r4635
+ended 0
+press engine 25
+ran r4638
+press backspace 72
+ran r4640
+up 14
+up 26
+down 4643
+press engine 800
+ran r4645
+press down 78
+restart
+up 48
+press backspace 20
+cancel
+up 6
+ran r4652
+ran -
+press engine 6
+down 4655
+ran r4656
+ran r4657
+ended -2
+ran r4659
+press engine 24
+press repeat 800
+next
+up 49
+up 29
+press backspace 45
+ran r4666
+press backspace 800
+wipe
+ran r4669
+ran r4670
+tick 800
+cancel
+ran r4673
+press backspace 6
+press backspace 81
+ran r4676
+press backspace 27
+up 61
+down 4679
+ran r4680
+ran r4681
+up 800
+press engine 85
+down 4684
+press other 38
+ran r4686
+press backspace 18
+down 4688
+ran r4689
+ended -2
+ran r4691
+ended 0
+up 42
+ran r4694
+ran r4695
+restart
+ran r4697
+press engine 45
+down 4699
+ran r4700
+up 800
+ran r4702
+down 4703
+press backspace 1
+ran r4705
+ended -1
+ran r4707
+press backspace 800
+loadable 0
+up 26
+ran r4711
+ran r4712
+ran r4713
+up 46
+ran r4715
+ran r4716
+down 4717
+ran r4718
+down 4719
+ran r4720
+press engine 26
+press backspace 9
+ran r4723
+press engine 65
+press backspace 89
+down 4726
+down 4727
+down 4728
+press backspace 42
+ran r4730
+press repeat 64
+ran r4732
+press engine 800
+ran r4734
+up 64
+down 4736
+cancel
+loadable 1
+ended -2
+ran r4740
+ran r4741
+press repeat 49
+ran r4743
+ran r4744
+ran r4745
+up 10
+tick 29
+up 45
+ran r4749
+loadable 0
+down 4751
+press backspace 59
+ran r4753
+up 51
+down 4755
+up 4
+down 4757
+loadable 1
+restart
+up 26
+move 4761
+ran r4762
+ran r4763
+ran r4764
+up 21
+press backspace 10
+tick 800
+wipe
+ran r4769
+ran r4770
+ran r4771
+up 34
+press engine 69
+press engine 78
+restart
+ran r4776
+ran r4777
+up 68
+down 4779
+restart
+loadable 1
+loadable 1
+ran r4783
+press backspace 800
+ran r4785
+up 59
+press backspace 800
+press repeat 800
+down 4789
+ran r4790
+press backspace 6
+press backspace 38
+up 20
+up 50
+ran r4795
+up 72
+echo
+ran r4798
+up 75
+up 80
+loadable 1
+tick 61
+up 20
+press repeat 61
+ran r4805
+restart
+ran r4807
+press two 13
+ran r4809
+down 4810
+up 61
+up 71
+down 4813
+up 800
+ran r4815
+ran r4816
+ran r4817
+ran r4818
+ended 0
+press backspace 800
+loadable 1
+press engine 79
+press backspace 41
+ran r4824
+press two 0
+down 4826
+ended -2
+press engine 76
+loadable 1
+ran r4830
+up 39
+ran r4832
+ran r4833
+up 2
+press down 39
+loadable 0
+press repeat 800
+ran r4838
+ran r4839
+press engine 800
+up 67
+press repeat 62
+ran r4843
+press repeat 38
+press engine 11
+next
+press other 800
+up 13
+press two 28
+tick 13
+down 4851
+next
+press down 25
+up 800
+wipe
+up 800
+restart
+press two 36
+press backspace 800
+cancel
+loadable 1
+up 64
+press backspace 35
+up 800
+up 64
+tick 800
+ran r4867
+press backspace 86
+press repeat 800
+ran -
+press down 82
+ran r4872
+up 47
+up 51
+up 800
+loadable 0
+down 4877
+up 62
+tick 800
+ran r4880
+down 4881
+down 4882
+loadable 1
+ran r4884
+down 4885
+ran r4886
+up 800
+ended -2
+up 18
+ran r4890
+ran r4891
+tick 800
+press down 73
+up 40
+down 4895
+down 4896
+ran r4897
+ran r4898
+ran r4899
+ran r4900
+ran r4901
+press repeat 36
+ran r4903
+press backspace 43
+ran r4905
+ran r4906
+press engine 71
+ran r4908
+press backspace 16
+ran r4910
+press backspace 41
+press backspace 800
+ran r4913
+loadable 1
+ran r4915
+press engine 82
+down 4917
+ran r4918
+press backspace 41
+move 4920
+press backspace 74
+up 40
+press two 52
+press backspace 800
+press down 16
+press backspace 84
+wipe
+press repeat 800
+press backspace 84
+up 89
+cancel
+press backspace 9
+press backspace 800
+press two 800
+up 70
+up 40
+press backspace 32
+up 800
+up 71
+press repeat 21
+ended -1
+press two 800
+press two 26
+loadable 1
+down 4945
+press backspace 79
+down 4947
+up 62
+up 1
+up 800
+press engine 45
+down 4952
+press two 54
+press engine 87
+up 60
+up 42
+tick 22
+ran -
+echo
+ran r4960
+press backspace 61
+echo
+down 4963
+up 65
+move 4965
+press two 57
+down 4967
+down 4968
+press backspace 31
+loadable 1
+down 4971
+ran r4972
+press engine 54
+down 4974
+press two 800
+echo
+wipe
+restart
+ran r4979
+move 4980
+move 4981
+press backspace 800
+press two 44
+down 4984
+down 4985
+down 4986
+up 800
+press backspace 30
+tick 16
+ran r4990
+up 800
+press backspace 800
+press engine 44
+press backspace 15
+down 4995
+down 4996
+press repeat 40
+up 55
+ended -2
+press backspace 89
+press engine 65
+ran r5002
+down 5003
+up 13
+down 5005
+cancel
+down 5007
+press engine 50
+loadable 1
+wipe
+ran -
+press down 63
+press down 64
+press other 74
+press down 800
+down 5016
+next
+up 31
+tick 53
+press backspace 44
+ran r5021
+loadable 1
+wipe
+up 27
+press backspace 800
+press backspace 84
+tick 800
+move 5028
+loadable 1
+up 9
+up 800
+ran r5032
+tick 76
+press two 800
+press down 88
+press engine 33
+down 5037
+ended -2
+press backspace 4
+down 5040
+press repeat 77
+ran r5042
+tick 65
+up 75
+up 8
+down 5046
+down 5047
+press down 1
+down 5049
+ended -2
+loadable 1
+down 5052
+press engine 30
+cancel
+up 56
+tick 57
+down 5057
+press backspace 75
+press engine 41
+ended -1
+ran -
+loadable 1
+press repeat 5
+up 8
+press engine 29
+down 5066
+down 5067
+down 5068
+up 77
+up 4
+press down 800
+press backspace 86
+up 87
+loadable 1
+ended -2
+press two 2
+ran r5077
+tick 85
+press backspace 88
+up 10
+tick 800
+loadable 0
+press backspace 19
+up 80
+press engine 42
+press down 75
+down 5087
+ran r5088
+ended -2
+tick 68
+down 5091
+press engine 77
+down 5093
+press engine 12
+press other 38
+up 24
+up 6
+press repeat 800
+next
+down 5100
+press backspace 45
+press backspace 79
+up 36
+press backspace 57
+up 800
+ran -
+press backspace 60
+tick 8
+press engine 800
+press backspace 800
+press backspace 25
+press two 71
+press repeat 4
+up 800
+up 3
+down 5116
+ran r5117
+press backspace 63
+press engine 64
+loadable 1
+ran r5121
+ran r5122
+up 74
+ran r5124
+ran r5125
+press backspace 35
+press backspace 18
+press repeat 39
+up 72
+down 5130
+ran r5131
+up 25
+up 800
+up 41
+ran r5135
+loadable 1
+down 5137
+ran r5138
+ran r5139
+press backspace 67
+ran r5141
+down 5142
+press two 5
+ran r5144
+down 5145
+up 16
+press backspace 18
+restart
+tick 51
+ran r5150
+cancel
+ended 0
+move 5153
+press backspace 800
+wipe
+down 5156
+ran r5157
+up 15
+up 22
+ended -2
+ran -
+up 32
+up 81
+press down 22
+down 5165
+next
+wipe
+press backspace 89
+ended -1
+press two 4
+up 30
+ran r5172
+down 5173
+press backspace 38
+loadable 1
+tick 800
+up 62
+up 800
+ran r5179
+ran r5180
+press two 64
+up 800
+press repeat 800
+press repeat 89
+up 0
+move 5186
+restart
+ended -1
+up 78
+down 5190
+press backspace 800
+up 54
+down 5193
+down 5194
+move 5195
+move 5196
+ran r5197
+up 60
+down 5199
+ran r5200
+ran r5201
+ran r5202
+ran r5203
+next
+down 5205
+press backspace 63
+echo
+press repeat 44
+down 5209
+press backspace 42
+up 4
+press engine 74
+tick 19
+up 800
+up 81
+press backspace 62
+up 800
+ran -
+ran r5219
+press engine 37
+cancel
+ran r5222
+ran r5223
+next
+ran r5225
+ran r5226
+press repeat 800
+ran r5228
+wipe
+up 51
+press down 85
+echo
+down 5233
+ran r5234
+down 5235
+loadable 1
+press down 5
+press two 53
+loadable 1
+up 88
+move 5241
+press repeat 31
+up 54
+loadable 1
+up 22
+up 53
+press backspace 22
+press repeat 62
+press down 800
+press engine 69
+restart
+restart
+press backspace 800
+echo
+up 11
+down 5256
+press backspace 800
+ran r5258
+up 49
+up 800
+press repeat 57
+ended -2
+up 800
+tick 48
+up 29
+loadable 1
+move 5267
+down 5268
+ran r5269
+press two 14
+press backspace 800
+loadable 0
+up 64
+press backspace 45
+press down 3
+down 5276
+tick 30
+up 800
+press engine 800
+press backspace 53
+down 5281
+ran r5282
+ran r5283
+ended 0
+loadable 0
+up 4
+press repeat 800
+ran r5288
+press repeat 60
+up 11
+ran r5291
+up 36
+echo
+up 28
+press down 89
+press repeat 3
+press backspace 42
+press backspace 81
+press backspace 2
+press backspace 24
+next
+press engine 0
+loadable 1
+press backspace 800
+ran r5305
+ran r5306
+ran r5307
+loadable 1
+down 5309
+ended 0
+loadable 1
+ran r5312
+tick 66
+up 88
+ran r5315
+echo
+ran r5317
+up 800
+press engine 57
+loadable 0
+move 5321
+up 58
+wipe
+press backspace 25
+up 800
+down 5326
+press repeat 41
+up 32
+press backspace 61
+up 800
+up 1
+press two 7
+press backspace 41
+press other 54
+up 0
+down 5336
+ran r5337
+loadable 1
+down 5339
+up 66
+tick 49
+press backspace 9
+loadable 1
+up 88
+press engine 52
+press backspace 78
+up 66
+ran -
+down 5349
+press backspace 12
+ended -1
+up 60
+up 47
+press two 73
+press other 800
+next
+up 55
+press two 23
+cancel
+ended -1
+ended -1
+press backspace 76
+up 800
+press two 800
+down 5365
+up 22
+press backspace 800
+press backspace 71
+press engine 86
+up 64
+tick 5
+press repeat 88
+press repeat 44
+up 800
+up 78
+up 79
+down 5377
+press backspace 12
+press repeat 28
+up 82
+down 5381
+down 5382
+ran r5383
+up 800
+next
+restart
+press backspace 40
+up 31
+tick 64
+loadable 1
+loadable 1
+press two 29
+press backspace 6
+press repeat 52
+press backspace 800
+press backspace 41
+loadable 1
+next
+tick 57
+next
+ended 0
+up 800
+down 5403
+press two 56
+up 26
+press down 64
+up 63
+press backspace 84
+up 40
+press backspace 87
+down 5411
+down 5412
+press two 21
+press backspace 24
+press engine 5
+up 800
+press two 800
+down 5418
+press repeat 35
+press two 87
+down 5421
+up 22
+wipe
+press engine 11
+press backspace 70
+down 5426
+up 800
+echo
+press other 64
+press repeat 59
+ended 0
+tick 2
+loadable 1
+press engine 34
+press backspace 19
+press backspace 800
+up 46
+down 5438
+up 82
+down 5440
+loadable 1
+up 40
+up 32
+down 5444
+down 5445
+press repeat 52
+down 5447
+move 5448
+down 5449
+ended -2
+down 5451
+ran r5452
+up 69
+ran r5454
+ran r5455
+ended 0
+loadable 1
+tick 31
+press backspace 26
+down 5460
+loadable 1
+up 800
+press down 36
+press two 75
+echo
+up 40
+ran r5467
+press backspace 5
+restart
+up 88
+up 59
+press backspace 78
+up 75
+press backspace 83
+ran r5475
+loadable 1
+up 26
+press backspace 68
+press backspace 71
+down 5480
+ran r5481
+press down 32
+ran r5483
+up 38
+press down 29
+ran r5486
+ran r5487
+wipe
+ran r5489
+ran r5490
+up 800
+ran r5492
+up 60
+ran r5494
+down 5495
+up 18
+ran r5497
+press two 800
+loadable 1
+ran r5500
+down 5501
+loadable 0
+ran r5503
+ran r5504
+up 800
+press engine 0
+press two 34
+ran r5508
+ran r5509
+up 43
+down 5511
+ran r5512
+press backspace 800
+down 5514
+press engine 79
+tick 17
+echo
+ran r5518
+up 13
+down 5520
+up 7
+press backspace 85
+down 5523
+down 5524
+down 5525
+up 57
+move 5527
+press down 800
+up 68
+press repeat 800
+press engine 39
+up 56
+down 5533
+press repeat 52
+wipe
+press engine 69
+next
+down 5538
+up 75
+up 10
+down 5541
+down 5542
+press backspace 38
+press backspace 22
+up 66
+down 5546
+ran r5547
+press backspace 8
+press backspace 800
+up 32
+up 87
+up 30
+up 52
+loadable 1
+press backspace 38
+down 5556
+ran r5557
+press other 75
+press engine 800
+up 1
+press repeat 61
+press backspace 800
+tick 800
+up 800
+press backspace 800
+up 18
+press two 10
+loadable 1
+up 77
+up 87
+tick 55
+press down 81
+wipe
+press backspace 32
+up 84
+down 5576
+up 86
+ended -1
+press engine 48
+down 5580
+loadable 1
+up 800
+up 81
+press backspace 3
+press engine 8
+tick 800
+down 5587
+down 5588
+press two 85
+ran r5590
+press backspace 82
+up 83
+ran r5593
+up 53
+ended -2
+cancel
+wipe
+loadable 1
+up 76
+move 5600
+ran r5601
+cancel
+ran r5603
+down 5604
+press two 800
+ran r5606
+tick 74
+ran r5608
+up 33
+ended -1
+press backspace 32
+press backspace 75
+ran r5613
+ran r5614
+press backspace 53
+up 66
+ran r5617
+down 5618
+ran r5619
+loadable 0
+ran r5621
+up 59
+press two 23
+down 5624
+restart
+ran r5626
+ran r5627
+up 13
+ran r5629
+press engine 72
+ran r5631
+ran r5632
+ran r5633
+ended -2
+ran r5635
+ran r5636
+ran r5637
+ran r5638
+loadable 0
+press repeat 67
+press backspace 45
+press down 81
+press backspace 31
+up 15
+up 53
+press backspace 88
+loadable 1
+up 18
+press down 67
+tick 6
+press repeat 22
+press backspace 41
+ended 0
+ended -1
+echo
+tick 2
+tick 77
+up 89
+press backspace 71
+press backspace 39
+up 63
+down 5662
+tick 800
+down 5664
+up 28
+tick 73
+up 37
+up 59
+press other 7
+up 8
+ran -
+up 55
+tick 86
+echo
+press down 31
+ran r5676
+press engine 63
+press repeat 35
+next
+ran r5680
+ran r5681
+ran r5682
+ran r5683
+loadable 1
+up 25
+ran r5686
+ended -2
+ran r5688
+loadable 1
+press engine 84
+loadable 0
+ran r5692
+ran r5693
+ran r5694
+cancel
+ran r5696
+press backspace 14
+down 5698
+ran r5699
+up 63
+ran r5701
+ran r5702
+ran r5703
+tick 800
+ran r5705
+ran r5706
+ran r5707
+ran r5708
+ran r5709
+tick 800
+ran r5711
+move 5712
+ran r5713
+ran r5714
+ran r5715
+ran r5716
+ran r5717
+down 5718
+down 5719
+ran r5720
+press repeat 38
+up 82
+up 0
+ran -
+press backspace 44
+down 5726
+ran -
+down 5728
+ran r5729
+up 80
+press engine 800
+up 31
+up 32
+up 800
+up 58
+ran r5736
+ended -1
+tick 2
+ran r5739
+up 38
+ran r5741
+loadable 1
+down 5743
+press backspace 13
+press backspace 45
+next
+tick 800
+press backspace 75
+up 800
+ran r5750
+ran r5751
+loadable 1
+ran r5753
+press backspace 84
+press backspace 17
+press down 800
+ran r5757
+restart
+press engine 46
+ran r5760
+up 6
+wipe
+press backspace 800
+down 5764
+press engine 5
+ran r5766
+down 5767
+ran r5768
+ended -2
+press backspace 55
+ran -
+loadable 0
+press repeat 800
+ran r5774
+ran r5775
+up 75
+up 70
+down 5778
+ran r5779
+ran r5780
+ran r5781
+up 57
+press backspace 800
+ran r5784
+press engine 4
+ran r5786
+ran r5787
+ran r5788
+ran r5789
+ran r5790
+press repeat 48
+up 800
+down 5793
+next
+tick 53
+ran r5796
+ran r5797
+ran r5798
+down 5799
+up 800
+press down 64
+press engine 800
+tick 18
+press repeat 4
+tick 46
+echo
+down 5807
+press engine 58
+cancel
+press backspace 31
+press engine 12
+down 5812
+down 5813
+down 5814
+press down 5
+loadable 1
+up 3
+up 34
+echo
+up 71
+press backspace 70
+ran r5822
+ran r5823
+press backspace 800
+press repeat 38
+up 77
+down 5827
+loadable 1
+loadable 1
+ran r5830
+loadable 1
+press backspace 45
+press engine 65
+press backspace 81
+ran r5835
+up 800
+down 5837
+down 5838
+press two 5
+up 85
+ran r5841
+press two 9
+ran r5843
+cancel
+ran r5845
+ended 0
+ran r5847
+ran r5848
+up 83
+up 800
+ran r5851
+down 5852
+tick 3
+press repeat 70
+ran r5855
+echo
+press engine 800
+up 800
+ran r5859
+ran r5860
+ran r5861
+down 5862
+press repeat 78
+down 5864
+down 5865
+ran r5866
+ran r5867
+up 69
+ran r5869
+down 5870
+up 13
+tick 22
+loadable 1
+wipe
+ran r5875
+up 800
+loadable 1
+ran r5878
+up 80
+echo
+down 5881
+press engine 48
+down 5883
+press down 8
+up 50
+ran r5886
+up 30
+down 5888
+loadable 1
+ran r5890
+press engine 800
+press down 33
+down 5893
+up 84
+down 5895
+up 7
+tick 800
+press backspace 83
+press backspace 79
+up 800
+up 80
+press backspace 6
+press backspace 35
+down 5904
+up 87
+press engine 84
+down 5907
+ended -2
+up 800
+up 65
+ran r5911
+up 45
+up 43
+loadable 1
+press engine 56
+ended -2
+next
+ran r5918
+up 1
+press backspace 64
+up 89
+ran r5922
+up 87
+press backspace 800
+cancel
+ran r5926
+press two 12
+press two 35
+press backspace 2
+press engine 0
+up 46
+echo
+down 5933
+down 5934
+up 68
+ran r5936
+press backspace 55
+down 5938
+down 5939
+press two 36
+up 58
+loadable 0
+tick 49
+down 5944
+ended -2
+press backspace 44
+wipe
+up 45
+press down 37
+down 5950
+loadable 1
+press backspace 34
+up 800
+up 59
+down 5955
+up 48
+up 44
+press down 800
+up 4
+down 5960
+up 69
+press two 64
+press engine 86
+wipe
+press backspace 800
+down 5966
+up 800
+press engine 53
+down 5969
+down 5970
+press down 51
+ran r5972
+down 5973
+press backspace 48
+loadable 1
+ran r5976
+ran r5977
+loadable 1
+up 76
+up 83
+down 5981
+press backspace 48
+move 5983
+next
+down 5985
+press backspace 25
+up 89
+ran r5988
+press backspace 58
+down 5990
+loadable 1
+press two 800
+up 41
+ended 0
+press backspace 29
+ran r5996
+tick 13
+press backspace 72
+press backspace 800
+ran -
+ran -
+ran -
+ran -
+ran -
+ran -
+ran -
+ran -
+ran -
+loadable 1
+restart
+down 1
+up 0
+press backspace 0
+press leave 0
+ran r
+down 2
+up 0
+ran r

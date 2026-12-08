@@ -1,26 +1,43 @@
 // The keyboard's side of typing: keys to the Rust engine (libyoumo_ohos.so), its reply applied to the field. The
 // engine is made on this thread at the first key and used on it alone (the binding refuses other threads).
-import { inputMethodEngine } from '@kit.IMEKit';
+import { pasteboard } from '@kit.BasicServicesKit';
+import { inputMethod, InputMethodExtensionContext, inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common } from '@kit.AbilityKit';
-import { Engine, KeyReply, LearnedItem, LentFile, Opener, readLayout, UserWord } from 'libyoumo_ohos.so';
-import { PACK_NAME } from '../common/AppEngine';
+import { Editing, Engine, FieldEdit, InputMethods, KeyReply, KeyTap, LearnedItem, learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, readLayout, TableBoard,
+  UserWord } from 'libyoumo_ohos.so';
+import { ENGLISH, isTable, HOME_PAGE, METHODS_PAGE, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME } from '../common/InputMethods';
 import { ChosenLayouts } from '../common/Layouts';
-import { Settings, settingsAfter, SettingsStore, SystemData, Writer } from '../common/Settings';
+import { OpenPack, PackGate, SystemPacks } from '../common/Packs';
+import { Settings, settingsAfter, SettingsStore, Writer } from '../common/Settings';
 import { DoneNotes, Mailbox, SettleDoors, SettleHost, Settler } from '../common/Settle';
 import { Exported, ImportCounts, Imports } from '../common/WordFiles';
 import { ImportBatch, ItemRow, WordPut, WordRow } from '../common/Words';
 import { KeyFeedback } from './KeyFeedback';
-import { OwnEdits, deletionOf } from './OwnEdits';
+import { applied, fieldAmong, FieldRead, mayChange, ReplyWrites, typedText } from './FieldWord';
+import { capsWanted, oneCharacter } from './KeyRules';
+import { PackSession, SessionHost } from './PackSession';
 import { prefsOf, SymbolStore } from './Symbols';
+import { SystemTimers } from './Touches';
+import { Offered, WordOffers } from './WordOffers';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 
-// what Android's APK holds rather than the text pack (EngineDataPlugin's assets), under the names the engine asks
 // the engine's default, as iOS's
 const MODEL_LEVEL = 'HIGH';
+// Action.Context.HOST_CHARS
+const FIELD_READ = 64;
+// NoticeState.UNDO_MS
+const UNDO_MS = 3000;
+// the learning directory is another engine's for now
+const NOT_KEPT = '没存下，过一会儿再试一次';
+// back to a sentence's end, at the cursor
+const CAPS_READ = 64;
+// a table's 拼
+const LOOK_UP = String.fromCodePoint(0xF0104);
+// what Android's APK holds rather than the text pack (EngineDataPlugin's assets), under the names the engine asks
 const APP_ASSETS = ['engine/emoji.data', 'engine/chaizi.data', 'engine/charinfo.data', 'engine/charlevels.data',
   'engine/opencc-s2tw.data'];
 
@@ -28,11 +45,15 @@ const APP_ASSETS = ['engine/emoji.data', 'engine/chaizi.data', 'engine/charinfo.
 export class Shown {
   @Trace preedit: string = '';
   @Trace candidates: string[] = [];
+  // beside each candidate (a table's keys still to press), as many or none at all
+  @Trace hints: string[] = [];
   @Trace predicting: boolean = false;
   @Trace hasPreviousPage: boolean = false;
   @Trace hasNextPage: boolean = false;
-  // why typing is plain letters: no pack, or the engine failed
+  // why typing is plain letters: the pack does not read yet, or did not open
   @Trace status: string = '';
+  // over the whole keyboard: no pack it can type with
+  @Trace gate: PackGate | undefined = undefined;
   // the field takes keys as they are (，。 are , .)
   @Trace plain: boolean = true;
   // the field's action on Return (ReturnFace's names) and its kind as the scene's `field` names it
@@ -53,6 +74,23 @@ export class Shown {
   syllablesId: number = 0;
   // the built-in theme drawn, rawfile/scene/<theme>.xml
   @Trace theme: string = 'pixel';
+  // the input method typed with, by Android's name
+  @Trace im: string = PINYIN;
+  // 双拼's scheme, by the engine's name
+  @Trace scheme: string = SHUANGPIN_SCHEME.values[0];
+  // the table typed with, told anew as tables counts
+  table: TableBoard | undefined = undefined;
+  @Trace tables: number = 0;
+  // words to remember, tapped; or the one just remembered and how it is told, with 撤销
+  @Trace offers: Offered[] = [];
+  // what a tap in a candidate's menu did, and whether 撤销 is beside it
+  @Trace said: string = '';
+  @Trace undoable: boolean = false;
+  @Trace remembered: OfferedWord | undefined = undefined;
+  @Trace rememberedSaid: string = '';
+  // whether the field wants a capital here (TextUtils.getCapsMode), told anew as capsTold counts
+  wantsCaps: boolean = false;
+  @Trace capsTold: number = 0;
   // pinyin by the nine keys (the settings' 拼音 键盘)
   @Trace nine: boolean = false;
   // counts the times another layout of the user's is drawn (Typing.layouts)
@@ -77,6 +115,12 @@ const PLAIN_PATTERNS: number[] = [
   inputMethodEngine.PATTERN_NUMBER_DECIMAL, inputMethodEngine.PATTERN_PHONE, inputMethodEngine.PATTERN_DATETIME,
   inputMethodEngine.PATTERN_ONE_TIME_CODE
 ];
+
+// in what the keyboard reads of them
+function attributesSame(a: inputMethodEngine.EditorAttribute | undefined, b: inputMethodEngine.EditorAttribute): boolean {
+  return a !== undefined && a.inputPattern === b.inputPattern && a.enterKeyType === b.enterKeyType &&
+    a.capitalizeMode === b.capitalizeMode;
+}
 
 function actionOf(type: number): string {
   switch (type) {
@@ -113,20 +157,38 @@ export class Typing {
   private static client: inputMethodEngine.InputClient | undefined = undefined;
   private static filesDir: string = '';
   private static resources: resourceManager.ResourceManager | undefined = undefined;
+  // the field's as last told
+  private static attribute: inputMethodEngine.EditorAttribute | undefined = undefined;
   // the field's, safe until it says otherwise
   private static plainField: boolean = true;
   // a password's: what is picked there is not kept among the recently used (CapabilityFlag.PasswordOrSensitive)
   private static passwordField: boolean = false;
-  // the language key's English: letters type themselves, as Android's English input method
-  private static english: boolean = false;
+  private static readonly methods: InputMethods = new InputMethods();
+  private static capsMode: number = 0;
+  // the engine is to be told the text before the cursor: not put there by it (undefined: it is not; true: a field started)
+  private static untold: boolean | undefined = undefined;
+  private static undo: number = -1;
+  private static saying: number = -1;
+  // of the menu's last act (MenuDone.undo)
+  private static undoToken: number = 0;
+  private static readonly offers: WordOffers = new WordOffers(new SystemTimers(), {
+    before: () => Typing.client === undefined || Typing.composing() ? null : Typing.before(Typing.client, FIELD_READ),
+    show: (words: Offered[]) => {
+      Typing.shown.offers = words;
+    },
+    seen: (id: number) => Typing.engineCall((e: Engine) => e.offerShown(id))
+  });
+  private static down: boolean = false;
+  /** A held candidate's menu is shown: its lines are this engine's. */
+  static menuOpen: boolean = false;
   // pinyin by the nine keys
   private static nine: boolean = false;
   private static enterKeyType: number = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED;
-  // a pack that failed is not tried again (it is in the HAP and does not change); the learning directory (el2, not
-  // writable before the first unlock) is the engine's to wait for
-  private static readonly opener: Opener = new Opener();
-  // where the cursor goes on the keyboard's own last edit
-  private static readonly own: OwnEdits = new OwnEdits();
+  private static session: PackSession | undefined = undefined;
+  // the learning directory of the engine last opened
+  private static learning: string = '';
+  // what is written into the field, and where that leaves its cursor
+  private static readonly editing: Editing = new Editing();
   private static store: SettingsStore | undefined = undefined;
   static readonly layouts: ChosenLayouts = new ChosenLayouts(readLayout);
   private static settings: Settings = new Settings();
@@ -136,6 +198,8 @@ export class Typing {
   private static mailbox: Mailbox | undefined = undefined;
   private static readonly imports: Imports = new Imports();
   private static context: common.Context | undefined = undefined;
+  // the input method the engine types with
+  private static engineIm: string = PINYIN;
   // the engine's punctuation keys, the app's table every engine reads alike
   private static marks: Record<string, string> | undefined = undefined;
 
@@ -148,12 +212,10 @@ export class Typing {
   static setStore(context: common.Context): void {
     Typing.context = context;
     Typing.store = SettingsStore.of(context, Writer.KEYBOARD);
-    // this sandbox's own directory, found at once
-    const own = new SystemData(context);
-    own.find(false);
-    Typing.mailbox = new Mailbox(Typing.store, new DoneNotes(own));
+    Typing.session = Typing.sessionOf(Typing.store, new SystemPacks(Typing.store, context.resourceManager));
+    Typing.mailbox = new Mailbox(Typing.store, new DoneNotes(Typing.store.dataFiles));
     KeyFeedback.setContext(context);
-    Typing.readSettings();
+    Typing.trySettings();
     // the layouts are files of the data directory, which is found only now
     Typing.store.migrate().then(() => Typing.chooseLayouts())
       .catch((e: Error) => hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', e.message));
@@ -177,12 +239,27 @@ export class Typing {
     Typing.shown.dark = theme.dark;
   }
 
+  // a keyboard or a field without them still types
+  private static trySettings(): void {
+    try {
+      Typing.readSettings();
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'settings: %{public}s', messageOf(e));
+    }
+  }
+
   // what the app's settings page wrote since the last field
   private static readSettings(): void {
     if (Typing.store !== undefined) {
       Typing.settings = settingsAfter(Typing.settings, Typing.store.read());
     }
     KeyFeedback.set(Typing.settings.haptic, Typing.settings.sound);
+    // unread settings have the default list: the one last read stays
+    if (Typing.settings.appOk) {
+      Typing.shown.scheme = optionIn(Typing.settings.options, SHUANGPIN_SCHEME);
+      Typing.methods.setListed(Typing.settings.methods);
+      Typing.useMethod();
+    }
     Typing.chooseLayouts();
     Typing.setSystemDark(Typing.systemDark);
   }
@@ -202,7 +279,7 @@ export class Typing {
       dropTyped: () => Typing.clear(),
       reopen: () => {
         Typing.close();
-        Typing.opened();
+        Typing.opened(true);
       },
       clearSymbols: () => {
         if (Typing.context !== undefined) {
@@ -228,49 +305,198 @@ export class Typing {
 
   static attach(client: inputMethodEngine.InputClient): void {
     Typing.client = client;
-    Typing.own.forget();
-    Typing.readSettings();
+    Typing.hush();
+    Typing.edit(() => Typing.editing.start());
+    // before a setting changes the input method, which would put what was typed for the last field into this one
+    Typing.clear();
     let attribute: inputMethodEngine.EditorAttribute | undefined = undefined;
     try {
       attribute = client.getEditorAttributeSync();
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'no editor attribute: %{public}s', messageOf(e));
     }
+    // before the settings, whose change of input method reads the field: not a password
     Typing.attributes(attribute);
-    if (Typing.engine !== undefined && Typing.waitedFor(Typing.engine)) {
-      Typing.close();
-    }
+    Typing.trySettings();
+    Typing.session?.start();
     if (Typing.engine !== undefined) {
       const engine = Typing.engine;
       Typing.edit(() => engine.setOffset(offsetNow()));
       Typing.settler?.settle(Typing.mailbox);
+      // its labels and 五笔's version may be set otherwise
+      Typing.tellTable();
     } else if (!Typing.plainField) {
       // here rather than at the first key, which would wait for it
-      Typing.opened();
+      Typing.opened(true);
     }
-    Typing.clear();
+    Typing.tellCaps();
+    Typing.tellField(true);
   }
 
-  private static waitedFor(engine: Engine): boolean {
+  private static engineCall(call: (engine: Engine) => void): void {
+    const engine = Typing.engine;
+    if (engine !== undefined && !Typing.plainField) {
+      try {
+        call(engine);
+      } catch (e) {
+        hilog.error(DOMAIN, TAG, 'engine: %{private}s', messageOf(e));
+      }
+    }
+  }
+
+  // the field's text told to the engine once it is the field's: not while a write made here is on its way, nor mid-word
+  private static tellField(started: boolean | undefined): void {
+    if (started !== undefined) {
+      Typing.untold = started || Typing.untold === true;
+    }
+    const client = Typing.client;
+    if (Typing.untold === undefined || client === undefined || Typing.engine === undefined || Typing.plainField ||
+      Typing.composing() || !Typing.editing.settled()) {
+      return;
+    }
+    const before = Typing.before(client, FIELD_READ);
+    if (before !== null) {
+      const first = Typing.untold;
+      Typing.untold = undefined;
+      Typing.engineCall((e: Engine) => e.field(before, first, Typing.learns()));
+    }
+  }
+
+  /** Whether a finger is on the keys. */
+  static touched(down: boolean): void {
+    Typing.down = down;
+    Typing.offers.touched(down);
+  }
+
+  /** An offered word tapped: the engine checks it is still what the field ends in. */
+  static remember(o: Offered): void {
+    const client = Typing.client;
+    const before = client === undefined ? null : Typing.before(client, FIELD_READ);
+    const engine = Typing.engine;
+    if (engine !== undefined && before !== null) {
+      Typing.run('', () => engine.remember(o.id, o.index, before));
+    }
+  }
+
+  static unremember(): void {
+    const word = Typing.shown.remembered;
+    const engine = Typing.engine;
+    Typing.forgetRemembered();
+    if (word !== undefined && engine !== undefined) {
+      Typing.run('', () => engine.unremember(word.text, word.code));
+    }
+  }
+
+  /** A held candidate's menu: index on the page shown if paged, else of the whole list. Empty for none. */
+  static menu(index: number, text: string, paged: boolean): MenuLine[] {
+    const engine = Typing.plainField || Typing.client === undefined ? undefined : Typing.engine;
+    if (engine === undefined) {
+      return [];
+    }
     try {
-      return engine.userDirReady();
+      return engine.menu(index, text, paged, Typing.learns());
     } catch (e) {
-      hilog.error(DOMAIN, TAG, 'user dir: %{public}s', messageOf(e));
-      return false;
+      hilog.error(DOMAIN, TAG, 'menu: %{private}s', messageOf(e));
+      return [];
     }
   }
 
-  // the field's attributes changed under the keyboard (another kind of field): what is typed is dropped
+  static menuAct(id: number): void {
+    Typing.acted((e: Engine) => e.menuAct(id));
+  }
+
+  static undoAct(): void {
+    const token = Typing.undoToken;
+    Typing.hush();
+    Typing.acted((e: Engine) => e.undoAct(token));
+  }
+
+  private static acted(act: (engine: Engine) => MenuDone): void {
+    const engine = Typing.plainField || Typing.client === undefined ? undefined : Typing.engine;
+    if (engine === undefined) {
+      return;
+    }
+    let done: MenuDone | undefined = undefined;
+    Typing.run('', () => {
+      done = act(engine);
+      return done.reply;
+    });
+    const d = done as MenuDone | undefined;
+    if (d === undefined || d.said.length === 0) {
+      return;
+    }
+    const copy = d.copy;
+    if (copy !== undefined && copy !== null && !Typing.edit(() => pasteboard.getSystemPasteboard()
+      .setDataSync(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, copy)))) {
+      return;
+    }
+    if (typeof copy !== 'string' && !Typing.keeps()) {
+      // done in memory all the same
+      Typing.say(NOT_KEPT, d.undo);
+    } else {
+      Typing.say(d.said, d.undo);
+    }
+  }
+
+  private static say(said: string, undo: number): void {
+    Typing.hush();
+    Typing.undoToken = undo;
+    Typing.shown.undoable = undo !== 0;
+    Typing.shown.said = said;
+    Typing.saying = setTimeout(() => Typing.hush(), UNDO_MS);
+  }
+
+  private static keeps(): boolean {
+    let keeps = false;
+    Typing.edit(() => {
+      keeps = Typing.engine?.keeps() ?? false;
+    });
+    return keeps;
+  }
+
+  private static hush(): void {
+    clearTimeout(Typing.saying);
+    Typing.shown.said = '';
+  }
+
+  private static forgetRemembered(): void {
+    clearTimeout(Typing.undo);
+    Typing.shown.remembered = undefined;
+  }
+
+  // what the table's keyboard shows, where it changed
+  private static tellTable(): void {
+    let board: TableBoard | undefined = undefined;
+    if (isTable(Typing.methods.current())) {
+      Typing.edit(() => {
+        board = Typing.engine?.tableBoard() ?? undefined;
+      });
+    }
+    if (JSON.stringify(board) !== JSON.stringify(Typing.shown.table)) {
+      Typing.shown.table = board;
+      Typing.shown.tables++;
+    }
+  }
+
+  // the field's attributes changed under the keyboard (another kind of field): what is typed is dropped. The system tells
+  // them at a tap and after a selection too, unchanged, which is no change: the selection told says if the cursor moved
   static attributesChanged(attribute: inputMethodEngine.EditorAttribute): void {
+    if (attributesSame(Typing.attribute, attribute)) {
+      return;
+    }
     Typing.attributes(attribute);
     Typing.clear();
+    Typing.tellCaps();
+    Typing.tellField(false);
   }
 
   private static attributes(attribute: inputMethodEngine.EditorAttribute | undefined): void {
-    Typing.plainField = attribute === undefined || PLAIN_PATTERNS.includes(attribute.inputPattern);
-    Typing.passwordField = attribute !== undefined && PASSWORD_PATTERNS.includes(attribute.inputPattern);
+    Typing.attribute = attribute;
+    Typing.plainField = fieldAmong(attribute?.inputPattern, PLAIN_PATTERNS);
+    Typing.passwordField = fieldAmong(attribute?.inputPattern, PASSWORD_PATTERNS);
     Typing.enterKeyType = attribute === undefined ? inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED :
       attribute.enterKeyType;
+    Typing.capsMode = attribute?.capitalizeMode ?? 0;
     Typing.shown.plain = Typing.plainField;
     Typing.shown.numberField = attribute !== undefined && NUMBER_PATTERNS.includes(attribute.inputPattern);
     Typing.shown.field = attribute === undefined ? 'text' : fieldOf(attribute.inputPattern);
@@ -282,23 +508,49 @@ export class Typing {
 
   // the cursor or selection moved: what is typed is dropped unless the keyboard's own commit put it there
   static selectionChanged(newBegin: number, newEnd: number): void {
-    if (Typing.own.own(newBegin, newEnd)) {
-      return;
-    }
-    if (Typing.shown.preedit.length > 0 || Typing.shown.candidates.length > 0) {
+    let moved = true;
+    Typing.edit(() => {
+      moved = Typing.editing.moved(newBegin, newEnd);
+    });
+    // with nothing shown too: the engine may hold what it put in (English's space, an emoji's word) to take back
+    if (moved) {
       Typing.clear();
     }
+    Typing.tellCaps();
+    Typing.tellField(moved ? false : undefined);
+  }
+
+  // KeyboardWindow.updateAutoCaps
+  private static tellCaps(): void {
+    const client = Typing.client;
+    if (client === undefined || Typing.composing()) {
+      return;
+    }
+    let wants = false;
+    if (Typing.english() && !Typing.plainField && Typing.settings.englishAutoCaps && Typing.capsMode > 0) {
+      // the field's text is from before a write it has not told
+      const before = Typing.editing.settled() ? Typing.before(client, CAPS_READ) : null;
+      if (before === null) {
+        return;
+      }
+      wants = capsWanted(Typing.capsMode, before);
+    }
+    Typing.shown.wantsCaps = wants;
+    Typing.shown.capsTold++;
   }
 
   // the field went away: what is typed is dropped, as on a cursor move
   static detach(): void {
     Typing.clear();
+    Typing.forgetRemembered();
+    Typing.hush();
     Typing.client = undefined;
     Typing.shown.fieldStops++;
   }
 
   static close(): void {
     const engine = Typing.engine;
+    Typing.offers.forget();
     Typing.engine = undefined;
     Typing.settler = undefined;
     if (engine !== undefined) {
@@ -310,86 +562,133 @@ export class Typing {
     }
   }
 
-  private static opened(): Engine | undefined {
-    if (Typing.engine === undefined) {
-      const resources = Typing.resources;
-      let raw: resourceManager.RawFileDescriptor | undefined = undefined;
-      try {
-        if (resources === undefined) {
-          throw new Error('no resources');
-        }
-        raw = resources.getRawFdSync(PACK_NAME);
-        const lent: LentFile[] = [];
-        for (const name of APP_ASSETS) {
-          try {
-            const r = resources.getRawFdSync(name);
-            lent.push({ name: name, fd: r.fd, offset: r.offset, length: r.length });
-          } catch (e) {
-            hilog.warn(DOMAIN, TAG, 'no %{public}s in the HAP: %{public}s', name, messageOf(e));
-          }
-        }
-        let engine: Engine | null = null;
-        const started = Date.now();
-        try {
-          engine = Typing.opener.within(raw.fd, raw.offset, raw.length, lent, `${Typing.filesDir}/engine`, offsetNow());
-        } finally {
-          // one that fails to close must not cost the engine opened (it would hold the learning directory)
-          for (const l of lent) {
-            try {
-              resources.closeRawFdSync(l.name);
-            } catch (e) {
-              hilog.warn(DOMAIN, TAG, 'rawfile: %{public}s', messageOf(e));
-            }
-          }
-        }
-        hilog.info(DOMAIN, TAG, 'engine: opened in %{public}d ms', Date.now() - started);
-        if (engine !== null) {
-          Typing.engine = engine;
-          Typing.shown.opens++;
-          Typing.shown.status = '';
-          // first: the engine has the habits on until it is told
-          Typing.settler = Typing.settlerOf(engine);
-          Typing.settler.settle(Typing.mailbox);
-          if (Typing.nine) {
-            engine.setNine(true);
-          }
-        }
-      } catch (e) {
-        const why = messageOf(e);
-        Typing.shown.status = resources === undefined ? `键盘没拿到安装包的资源：${why}` :
-          raw === undefined ? '这个安装包里没有文字包' : `文字包打不开：${why}`;
-        hilog.error(DOMAIN, TAG, 'engine did not open: %{public}s', why);
-      }
-      if (raw !== undefined && resources !== undefined) {
-        try {
-          resources.closeRawFdSync(PACK_NAME);
-        } catch (e) {
-          hilog.warn(DOMAIN, TAG, 'rawfile: %{public}s', messageOf(e));
-        }
-      }
-    }
+  // [settingsRead]: just now
+  private static opened(settingsRead: boolean = false): Engine | undefined {
+    Typing.session?.open(settingsRead && Typing.settings.appOk);
     // without an engine the keys type themselves (, .), so they say so
     Typing.shown.plain = Typing.plainField || Typing.engine === undefined;
     return Typing.engine;
   }
 
-  static key(name: string): void {
+  private static sessionOf(store: SettingsStore, packs: SystemPacks): PackSession {
+    const host: SessionHost = {
+      packs: packs,
+      engine: () => Typing.engine,
+      find: () => store.migrate(),
+      openInField: () => {
+        if (Typing.client !== undefined && !Typing.plainField) {
+          Typing.opened();
+          Typing.tellCaps();
+          Typing.tellField(true);
+        }
+      },
+      check: (pack: OpenPack) => packState(pack.path),
+      readSettings: () => Typing.readSettings(),
+      open: (pack: OpenPack) => Typing.open(pack),
+      idle: () => !Typing.composing() && !Typing.down && !Typing.menuOpen,
+      later: (f: () => void, ms: number) => {
+        setTimeout(f, ms);
+      },
+      close: () => {
+        // its candidates and 撤销 go with it
+        if (Typing.engine !== undefined) {
+          Typing.clear();
+          Typing.hush();
+          Typing.forgetRemembered();
+        }
+        Typing.close();
+      },
+      learningFree: () => learningFree(Typing.learning),
+      show: (status: string, gate: PackGate | undefined) => {
+        Typing.shown.status = status;
+        Typing.shown.gate = gate;
+      }
+    };
+    return new PackSession(host);
+  }
+
+  private static open(pack: OpenPack): boolean {
+    const resources = Typing.resources;
+    const store = Typing.store;
+    if (resources === undefined || store === undefined) {
+      return false;
+    }
+    const lent: LentFile[] = [];
+    let engine: Engine | null = null;
+    const started = Date.now();
+    try {
+      for (const name of APP_ASSETS) {
+        try {
+          const r = resources.getRawFdSync(name);
+          lent.push({ name: name, fd: r.fd, offset: r.offset, length: r.length });
+        } catch (e) {
+          hilog.warn(DOMAIN, TAG, 'no %{public}s in the HAP: %{public}s', name, messageOf(e));
+        }
+      }
+      Typing.learning = store.dataFiles.path('engine');
+      // a new one each time: it would not try a pack again that did not open, and when to is PackSession's to say
+      engine = new Opener().within(pack.fd, pack.offset, pack.length, lent, Typing.learning, offsetNow());
+      hilog.info(DOMAIN, TAG, 'engine: opened in %{public}d ms', Date.now() - started);
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'engine did not open: %{public}s', messageOf(e));
+    } finally {
+      for (const l of lent) {
+        try {
+          resources.closeRawFdSync(l.name);
+        } catch (e) {
+          hilog.warn(DOMAIN, TAG, 'rawfile: %{public}s', messageOf(e));
+        }
+      }
+    }
+    if (engine === null) {
+      return false;
+    }
+    Typing.engine = engine;
+    Typing.engineIm = PINYIN;
+    Typing.shown.opens++;
+    try {
+      // first: the engine has the habits on until it is told
+      Typing.settler = Typing.settlerOf(engine);
+      Typing.settler.settle(Typing.mailbox);
+      Typing.methods.setAvailable(engine.methods());
+      Typing.useMethod();
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'engine: %{public}s', messageOf(e));
+    }
+    return true;
+  }
+
+  /** name as the engine takes it; plain what it types without one; tap where the finger touched it. */
+  static key(name: string, plain: string = name, tap?: KeyTap): void {
     // between fields: the engine would learn what no field takes
     if (Typing.client === undefined) {
       return;
     }
-    const engine = Typing.plainField || Typing.english ? undefined : Typing.opened();
+    Typing.hush();
+    const engine = Typing.plainField ? undefined : Typing.opened();
     if (engine === undefined) {
-      Typing.plain(name);
+      Typing.plain(plain);
+      return;
+    }
+    const client = Typing.client;
+    const read = Typing.english() && mayChange(name, Typing.composing()) ? Typing.read(client) : undefined;
+    if (read !== undefined && !Typing.editing.sure(read.before, read.cursor)) {
+      // it would learn from a correction the field does not get
+      Typing.forget();
+      Typing.plain(plain, read);
       return;
     }
     // a plain field never reaches the engine
-    if (!Typing.run(name, () => engine.key(name, Typing.learns()))) {
-      Typing.plain(name);
+    if (!Typing.run(name, () => engine.key(name, Typing.learns(), tap), plain, read)) {
+      Typing.plain(plain);
+    }
+    if (name === LOOK_UP) {
+      Typing.tellTable();
     }
   }
 
   static pick(index: number): void {
+    Typing.hush();
     const engine = Typing.plainField ? undefined : Typing.engine;
     if (engine !== undefined && Typing.client !== undefined) {
       Typing.run('', () => engine.pick(index, Typing.learns()));
@@ -411,6 +710,7 @@ export class Typing {
   }
 
   static pickAt(index: number): void {
+    Typing.hush();
     const engine = Typing.plainField ? undefined : Typing.engine;
     if (engine !== undefined && Typing.client !== undefined) {
       Typing.run('', () => engine.pickAt(index, Typing.learns()));
@@ -418,8 +718,8 @@ export class Typing {
   }
 
   // false if the engine failed: what it showed is dropped, as Android's KeyRouter.call resets it, and the key is
-  // left to type itself
-  private static run(name: string, call: () => KeyReply): boolean {
+  // left to type itself. plain as key's; read the field as read before the call
+  private static run(name: string, call: () => KeyReply, plain: string = name, read?: FieldRead): boolean {
     let reply: KeyReply;
     try {
       reply = call();
@@ -431,31 +731,65 @@ export class Typing {
     }
     const client = Typing.client;
     if (client !== undefined) {
+      const word = Typing.english() ? reply.preedit : '';
+      // a session reset under the key has no word: the field's stays
+      if (reply.handedBack && reply.deleteBefore === 0 && reply.commit.length + word.length === 0) {
+        Typing.edit(() => Typing.editing.leave());
+      }
+      const deletes = Typing.editing.deletes(reply.commit, reply.deleteBefore, word);
+      const field = deletes > 0 ? read ?? Typing.read(client) : undefined;
+      const writes: ReplyWrites = {
+        make: () => Typing.write(client, () => Typing.editing.reply(reply.commit, reply.deleteBefore, word, typedText(plain),
+          field?.before ?? null, field?.cursor ?? null)),
+        holds: () => Typing.editing.holds(),
+        forget: () => Typing.forget()
+      };
       if (reply.deleteBefore > 0 || reply.commit.length > 0) {
-        Typing.edit(() => {
-          // IME Kit's "forward" is before the cursor (deleteBackward deletes what follows it); asked for generously,
-          // whatever unit getForwardSync counts in, so a sequence the deletion ends in is seen whole
-          const gone = reply.deleteBefore > 0 ?
-            deletionOf(client.getForwardSync(reply.deleteBefore * 2 + 16), reply.deleteBefore) : undefined;
-          Typing.own.edit(() => client.getTextIndexAtCursorSync(), gone?.length ?? 0, reply.commit.length);
-          if (gone !== undefined) {
-            client.deleteForwardSync(gone.count);
-          }
-          if (reply.commit.length > 0) {
-            client.insertTextSync(reply.commit);
-          }
-        });
+        // the engine knows what it put in: the field told now would have it forget that
+        Typing.untold = undefined;
+      }
+      if (!applied(writes)) {
+        return true;
       }
       if (reply.handedBack) {
-        Typing.plain(name);
+        Typing.plain(plain, deletes === 0 && reply.commit.length === 0 ? read : undefined);
       }
     }
     Typing.show(reply);
+    Typing.offers.told(reply.wordOffer ?? undefined);
+    const word = reply.remembered;
+    if (word !== undefined && word !== null && !Typing.keeps()) {
+      Typing.say(NOT_KEPT, 0);
+    } else if (word !== undefined && word !== null) {
+      Typing.forgetRemembered();
+      Typing.shown.remembered = word;
+      Typing.shown.rememberedSaid = rememberedText(Typing.methods.current(), word.text, word.code);
+      Typing.undo = setTimeout(() => Typing.forgetRemembered(), UNDO_MS);
+    }
     return true;
   }
 
-  // the engine's state and the bar emptied
+  private static read(client: inputMethodEngine.InputClient): FieldRead {
+    return { before: Typing.before(client, FIELD_READ), cursor: Typing.cursor(client) };
+  }
+
+  private static cursor(client: inputMethodEngine.InputClient): number | null {
+    let at: number | null = null;
+    Typing.edit(() => {
+      at = client.getTextIndexAtCursorSync();
+    });
+    return at;
+  }
+
+  // the engine's state emptied, and the field's text told it again once known
+  private static forget(): void {
+    Typing.clear();
+    Typing.tellField(false);
+  }
+
+  // the engine's state and the bar emptied; English's word stays in the field
   private static clear(): void {
+    Typing.edit(() => Typing.editing.leave());
     const engine = Typing.engine;
     if (engine !== undefined) {
       try {
@@ -464,12 +798,14 @@ export class Typing {
         hilog.error(DOMAIN, TAG, 'reset: %{public}s', messageOf(e));
       }
     }
+    Typing.offers.told(undefined);
     Typing.show(undefined);
   }
 
   private static show(reply: KeyReply | undefined): void {
     Typing.shown.preedit = reply === undefined ? '' : reply.preedit;
     Typing.shown.candidates = reply === undefined ? [] : reply.candidates;
+    Typing.shown.hints = reply === undefined ? [] : reply.hints;
     Typing.shown.predicting = reply !== undefined && reply.predicting;
     Typing.shown.hasPreviousPage = reply !== undefined && reply.hasPreviousPage;
     Typing.shown.hasNextPage = reply !== undefined && reply.hasNextPage;
@@ -477,12 +813,10 @@ export class Typing {
     Typing.shown.syllablesId = reply === undefined ? 0 : reply.syllablesId;
   }
 
-  // what a key does in the field by itself: without the engine, in a plain field, or the engine left it
-  // what was being typed goes, as Android's switch of input method resets the old one
   /** Each punctuation key's mark as a key typed now commits it: none where keys type themselves. */
   static punctuation(): Record<string, string> {
     const engine = Typing.engine;
-    if (Typing.plainField || Typing.english || engine === undefined) {
+    if (Typing.plainField || Typing.english() || engine === undefined) {
       return {};
     }
     if (Typing.marks === undefined) {
@@ -496,29 +830,114 @@ export class Typing {
     return Typing.marks;
   }
 
-  static setEnglish(on: boolean): void {
-    if (on !== Typing.english) {
-      Typing.clear();
-      Typing.english = on;
+  private static english(): boolean {
+    return Typing.methods.current() === ENGLISH;
+  }
+
+  /** 🌐: the next input method; false with no other. */
+  static nextMethod(): boolean {
+    const next = Typing.methods.next();
+    Typing.useMethod();
+    return next;
+  }
+
+  /** Those the picker offers, the enabled ones by Android's names. */
+  static enabledMethods(): string[] {
+    return Typing.methods.enabled();
+  }
+
+  static chooseMethod(im: string): void {
+    Typing.methods.choose(im);
+    Typing.useMethod();
+  }
+
+  /** The gate tapped: the pack may have been imported in this very field; else the app opened on its home page. */
+  static passGate(): void {
+    Typing.session?.look();
+    if (Typing.shown.gate === undefined && (Typing.plainField || Typing.opened() !== undefined)) {
+      Typing.tellCaps();
+      Typing.tellField(true);
+      return;
+    }
+    Typing.openApp(HOME_PAGE);
+  }
+
+  /** The system's default input method, else another one that is on. */
+  static switchAway(): void {
+    try {
+      const own = Typing.context?.applicationInfo.name;
+      const others = [inputMethod.getDefaultInputMethod()].concat(inputMethod.getSetting().getInputMethodsSync(true))
+        .filter((m: inputMethod.InputMethodProperty) => m.name !== own);
+      if (others.length > 0) {
+        inputMethod.switchInputMethod(others[0])
+          .catch((e: Error) => hilog.error(DOMAIN, TAG, 'switch: %{public}s', e.message));
+      }
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'switch: %{public}s', messageOf(e));
     }
   }
 
-  /** Pinyin by the nine keys or by letters: what is typed goes, as on a switch of input method. */
+  /** The app opened on its 输入法 page. */
+  static openMethods(): void {
+    Typing.openApp(METHODS_PAGE);
+  }
+
+  private static openApp(page: string): void {
+    const context = Typing.context as InputMethodExtensionContext | undefined;
+    context?.startAbility({
+      bundleName: context.applicationInfo.name, abilityName: 'EntryAbility', parameters: { 'page': page }
+    }).catch((e: Error) => hilog.error(DOMAIN, TAG, 'app: %{public}s', e.message));
+  }
+
+  // the engine and the keyboard on the input method chosen; what was typed goes in as Return commits it
+  private static useMethod(): void {
+    Typing.hush();
+    let im = Typing.methods.current();
+    const engine = Typing.engine;
+    if (engine !== undefined) {
+      let left: KeyReply | null = null;
+      const name = im === PINYIN && Typing.nine ? NINE : im;
+      let set = Typing.edit(() => {
+        left = engine.setMethod(name, Typing.learns());
+      });
+      // its data does not open: the engine still types with the last one, and so does the keyboard
+      if (!set) {
+        // the one left failed and the switch is made: what was typed is lost but for what the field has
+        set = engine.method() === name;
+        if (set) {
+          Typing.clear();
+        }
+      }
+      if (set) {
+        Typing.engineIm = im;
+      } else {
+        im = Typing.engineIm;
+        Typing.methods.choose(im);
+      }
+      const reply = left as KeyReply | null;
+      if (reply !== null) {
+        Typing.run('', () => reply);
+        // the one before's, whose engine let go of them
+        Typing.offers.forget();
+        Typing.forgetRemembered();
+        Typing.tellField(false);
+      }
+    }
+    Typing.tellTable();
+    if (im !== Typing.shown.im) {
+      Typing.shown.im = im;
+      Typing.tellCaps();
+    }
+  }
+
+  /** Pinyin by the nine keys or by letters. */
   static setNine(on: boolean): void {
     if (on === Typing.nine) {
       return;
     }
     Typing.nine = on;
     Typing.shown.nine = on;
-    const engine = Typing.engine;
-    if (engine !== undefined) {
-      try {
-        engine.setNine(on);
-      } catch (e) {
-        hilog.error(DOMAIN, TAG, 'nine: %{public}s', messageOf(e));
-      }
-    }
-    Typing.show(undefined);
+    Typing.useMethod();
   }
 
   /** 重输: what is typed dropped. */
@@ -531,75 +950,96 @@ export class Typing {
     return Typing.shown.preedit.length > 0;
   }
 
-  // a key that is never the engine's: the number board's digits, which would pick a candidate there
-  static plain(name: string): void {
+  // what a key does in the field by itself: without the engine, in a plain field, or the engine left it. read the field
+  // as read since the last write
+  private static plain(name: string, read?: FieldRead): void {
     const client = Typing.client;
     if (client === undefined) {
       return;
     }
     if (name === 'enter') {
-      Typing.enter(client);
+      const type = Typing.enterKeyType;
+      // a new-line field gets its action, since ArkWeb drops an inserted '\n'
+      Typing.write(client, () => Typing.editing.enter(type === inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED ? null : type));
       return;
     }
-    if (name !== 'space' && name !== 'backspace' && name.length !== 1) {
+    if (name !== 'space' && name !== 'backspace' && !oneCharacter(name)) {
       return;
     }
-    Typing.edit(() => {
-      const at = () => client.getTextIndexAtCursorSync();
-      if (name === 'space') {
-        Typing.own.edit(at, 0, 1);
-        client.insertTextSync(' ');
-      } else if (name === 'backspace') {
-        Typing.own.edit(at, client.getForwardSync(1).length, 0);
-        client.deleteForwardSync(1);
-      } else {
-        Typing.own.edit(at, 0, name.length);
-        client.insertTextSync(name);
-      }
-    });
+    Typing.write(client, () => name === 'backspace' ? Typing.editing.backspace(read === undefined ? Typing.before(client, 1) : read.before) :
+      Typing.editing.write(name === 'space' ? ' ' : name));
   }
 
-  // the field may be gone by the time a key lands
-  // a symbol picked on the panel, typed as it is, as the number board's keypad keys
+  // typed as it is: a symbol picked on the panel, the number board's keys (a digit would pick a candidate)
   static text(text: string): void {
     const client = Typing.client;
     if (client === undefined) {
       return;
     }
+    Typing.hush();
     // PendingInputPolicy: what is typed goes in as its first candidate first, the rest dropped
-    if (Typing.composing()) {
-      Typing.pick(0);
-      Typing.clear();
+    const engine = Typing.plainField ? undefined : Typing.engine;
+    if (engine !== undefined && Typing.composing()) {
+      Typing.run('', () => engine.commitFirst(Typing.learns()));
     }
-    Typing.edit(() => {
-      Typing.own.edit(() => client.getTextIndexAtCursorSync(), 0, text.length);
-      client.insertTextSync(text);
-    });
+    Typing.write(client, () => Typing.editing.write(text));
+    // what the engine last put in is no longer before the cursor: English's next mark would take this for its space
+    if (engine !== undefined) {
+      Typing.clear();
+      Typing.tellField(false);
+    }
   }
 
-  private static edit(f: () => void): void {
+  // IME Kit's "forward" is before the cursor (deleteBackward deletes what follows it); asked for generously, whatever
+  // unit getForwardSync counts in, so a sequence the deletion ends in is seen whole. A password is not read
+  private static before(client: inputMethodEngine.InputClient, codePoints: number): string | null {
+    if (Typing.passwordField) {
+      return null;
+    }
+    try {
+      return client.getForwardSync(codePoints * 2 + 16);
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'before the cursor: %{public}s', messageOf(e));
+      return null;
+    }
+  }
+
+  // the writes [made] gives, made in order; false where one broke off
+  private static write(client: inputMethodEngine.InputClient, made: () => FieldEdit[]): boolean {
+    Typing.edit(() => {
+      if (!Typing.editing.placed()) {
+        Typing.editing.place(client.getTextIndexAtCursorSync());
+      }
+    });
+    const written = Typing.edit(() => {
+      for (const e of made()) {
+        if (e.kind === 'insert') {
+          client.insertTextSync(e.text);
+        } else if (e.kind === 'delete') {
+          client.deleteForwardSync(e.count);
+        } else {
+          client.sendKeyFunction(e.count).catch((e: Object) => {
+            hilog.warn(DOMAIN, TAG, 'enter: %{public}s', messageOf(e));
+          });
+        }
+      }
+    });
+    if (!written) {
+      // where that left the cursor is read again
+      Typing.edit(() => Typing.editing.start());
+    }
+    return written;
+  }
+
+  // false where it threw: the field may be gone by the time a key lands
+  private static edit(f: () => void): boolean {
     try {
       f();
+      return true;
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'field: %{public}s', messageOf(e));
+      return false;
     }
-  }
-
-  // a field with no action (unspecified) gets a new line, as Android's Enter key event gives a multi-line field; a
-  // new-line field gets its action, since ArkWeb drops an inserted '\n'
-  private static enter(client: inputMethodEngine.InputClient): void {
-    if (Typing.enterKeyType === inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED) {
-      Typing.edit(() => {
-        Typing.own.edit(() => client.getTextIndexAtCursorSync(), 0, 1);
-        client.insertTextSync('\n');
-      });
-      return;
-    }
-    Typing.edit(() => {
-      client.sendKeyFunction(Typing.enterKeyType).catch((e: Object) => {
-        hilog.warn(DOMAIN, TAG, 'enter: %{public}s', messageOf(e));
-      });
-    });
   }
 }
 
@@ -611,8 +1051,10 @@ class EngineDoors implements SettleDoors {
     this.engine = engine;
   }
 
-  setFuzzy(pairs: string[]): void {
-    this.engine.setSettings(MODEL_LEVEL, pairs);
+  setOptions(options: string[][]): void {
+    const given: Record<string, string> = {};
+    options.forEach((o: string[]) => given[o[0]] = o[1]);
+    this.engine.setOptions(MODEL_LEVEL, given);
   }
 
   setAdditions(phrases: string, commonWords: string, rareChars: string): void {

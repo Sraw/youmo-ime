@@ -1,9 +1,9 @@
 // What a field's start gives the open engine and does of what the app's pages asked, apart from Typing.ets so it loads
 // where the engine's library does not (unit tests).
-import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { noFile } from './Files';
 import {
-  CLEAR_DONE, CLEARED_AT, clearGivenUp, clearLearnedFor, clearsAll, clearToDo, DataFiles, NO_FILE, Settings, SettingsStore
+  CLEAR_DONE, CLEARED_AT, clearGivenUp, clearLearnedFor, clearsAll, clearToDo, DataFiles, Settings, SettingsStore
 } from './Settings';
 import { exportFailed, exportFor, exportToDo, FileDoors, importResult, Imports, MailPut } from './WordFiles';
 import { WordDoors, WORDS_ANSWERED, WORDS_DONE, wordsAnswerPut } from './Words';
@@ -14,7 +14,8 @@ const DONE_FILE = 'requests-done.json';
 
 // the keyboard's engine (libyoumo_ohos.so's Engine)
 export interface SettleDoors extends WordDoors, FileDoors {
-  setFuzzy(pairs: string[]): void;
+  // every setting of the engine's that is not its default, each its key and value
+  setOptions(options: string[][]): void;
   setAdditions(phrases: string, commonWords: string, rareChars: string): void;
   setUseHabits(on: boolean): void;
   // false: the learning would not open
@@ -31,7 +32,7 @@ export interface SettleHost {
   reopen: () => void;
 }
 
-// the last clear and word request done, in the keyboard's own files beside the learning they were done to: its
+// the last clear and word request done, in a file beside the learning they were done to: the keyboard's
 // preferences are flushed later, and one lost or put back to an older copy would have them done again
 export class DoneNotes {
   private readonly files: DataFiles;
@@ -53,7 +54,7 @@ export class DoneNotes {
     try {
       text = this.files.read(DONE_FILE);
     } catch (e) {
-      if (Number((e as BusinessError).code) !== NO_FILE) {
+      if (!noFile(e as Error, () => this.files.probe())) {
         throw e as Error;
       }
     }
@@ -121,7 +122,7 @@ export class Settler {
   private readonly host: SettleHost;
   private readonly imports: Imports;
   // what the engine has: undefined not known
-  private fuzzy: string | undefined = undefined;
+  private options: string | undefined = undefined;
   private phrases: string = '';
   private commonWords: string = '';
   private rareChars: string = '';
@@ -151,11 +152,11 @@ export class Settler {
     if (!s.appOk) {
       return;
     }
-    const fuzzy = s.fuzzy.join(',');
-    if (fuzzy !== this.fuzzy) {
+    const options = JSON.stringify(s.engineOptions());
+    if (options !== this.options) {
       tried('settings', () => {
-        this.doors.setFuzzy(s.fuzzy);
-        this.fuzzy = fuzzy;
+        this.doors.setOptions(s.engineOptions());
+        this.options = options;
       });
     }
     // one that did not read stays as the engine has it

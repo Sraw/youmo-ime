@@ -1,0 +1,6000 @@
+up 800
+ran 你
+up 39
+up 42
+press backspace 30
+press keyboard-us 78
+up 77
+cancel
+ran 一
+up 39
+down 10
+press enter 64
+ran 中
+ran 中
+ran -
+ran 国
+ran 国
+ran 好
+tick 15
+press enter 800
+ran 一
+ran 你
+ran 国
+up 800
+up 43
+up 800
+up 19
+down 27
+press i 7
+down 29
+ran 一
+press space 75
+press engine-stroke 42
+ran 你
+down 34
+ran 好
+up 63
+tick 60
+ran 好
+ran 人
+up 46
+ran 国
+down 42
+down 43
+press keyboard-us 40
+ran 中
+ran 中
+press a 800
+learn 1
+press o 23
+up 800
+up 85
+tick 37
+ran 中
+ran 国
+press other 25
+learn 1
+down 57
+down 58
+learn 0
+ran 人
+press enter 800
+press keyboard-us 46
+up 15
+ran 好
+press backspace 22
+ran 一
+up 83
+press space 1
+press engine-stroke 35
+up 800
+ran 一
+press backspace 800
+up 3
+press backspace 16
+down 75
+ran 中
+down 77
+down 78
+ran 一
+tick 800
+learn 1
+up 74
+down 83
+ran 人
+down 85
+press backspace 5
+up 0
+press backspace 88
+press space 69
+ran 国
+learn 1
+up 89
+up 48
+up 60
+ran 中
+press engine-shuangpin 800
+down 97
+press n 800
+learn 1
+press backspace 64
+ran 一
+up 800
+ran 你
+words
+learn 1
+ran 好
+press other 59
+press o 22
+up 60
+up 5
+down 111
+up 800
+press engine-stroke 6
+ran 中
+up 42
+press space 65
+down 117
+ran 国
+press space 800
+press n 16
+down 121
+press engine-stroke 36
+up 800
+down 124
+ran -
+down 126
+press backspace 75
+press space 70
+up 9
+press h 6
+press i 36
+up 800
+up 800
+down 134
+down 135
+up 34
+press other 28
+field
+press backspace 800
+ran -
+tick 76
+up 53
+up 79
+press backspace 61
+down 145
+tick 800
+down 147
+up 800
+press engine-shuangpin 23
+down 150
+up 79
+press enter 18
+up 57
+ran 你
+up 67
+down 156
+up 800
+up 36
+down 159
+down 160
+press engine-stroke 41
+down 162
+press a 16
+tick 81
+press backspace 76
+down 166
+press backspace 800
+press space 62
+learn 1
+press engine-stroke 38
+up 46
+down 172
+ran 一
+up 10
+ran 人
+down 176
+press backspace 800
+down 178
+press backspace 60
+up 71
+up 44
+learn 1
+learn 1
+press backspace 71
+press space 800
+tick 89
+up 17
+press backspace 50
+up 24
+up 4
+press o 61
+press backspace 73
+field
+press other 50
+tick 86
+down 196
+ran 中
+press space 800
+press keyboard-us 13
+up 86
+ran 你
+tick 5
+press o 800
+press backspace 86
+up 800
+down 206
+up 800
+down 208
+up 800
+down 210
+tick 64
+up 0
+ran 一
+down 214
+ran 好
+up 23
+down 217
+up 26
+down 219
+ran -
+press backspace 64
+up 800
+down 223
+tick 800
+up 27
+press backspace 9
+press keyboard-us 800
+learn 0
+press backspace 37
+learn 1
+press backspace 16
+down 232
+press other 25
+press backspace 63
+down 235
+down 236
+down 237
+down 238
+up 800
+press i 800
+up 800
+press backspace 54
+tick 41
+press backspace 62
+words
+up 800
+tick 800
+press engine-shuangpin 77
+press space 3
+up 59
+down 251
+down 252
+up 69
+down 254
+press engine-shuangpin 11
+press enter 83
+up 67
+press space 89
+press space 66
+down 260
+ran 人
+press space 14
+up 33
+press other 37
+press engine-shuangpin 85
+learn 1
+up 800
+up 68
+up 33
+ran 你
+press engine-stroke 45
+down 272
+up 29
+down 274
+up 2
+up 84
+press engine-shuangpin 57
+down 278
+up 800
+ran 中
+up 36
+up 71
+ran 人
+up 83
+up 7
+up 800
+tick 77
+ran 一
+press backspace 73
+press backspace 76
+down 291
+press backspace 11
+press other 46
+up 59
+up 72
+down 296
+up 49
+up 3
+up 14
+up 800
+ran 人
+down 302
+down 303
+ran 国
+up 71
+press space 81
+ran 人
+ran -
+up 65
+press n 47
+down 311
+down 312
+tick 89
+up 800
+press space 39
+up 86
+ran 人
+ran 人
+up 62
+down 320
+press enter 32
+ran 中
+ran 你
+press n 45
+ran 人
+down 326
+press h 800
+press backspace 7
+ran 国
+ran 好
+up 800
+down 332
+ran 中
+down 334
+ran 一
+tick 85
+ran 中
+ran 一
+press backspace 58
+press a 72
+ran 一
+down 342
+down 343
+learn 0
+ran 人
+ran 好
+up 2
+press backspace 13
+ran 好
+down 350
+ran 好
+ran 中
+up 800
+press backspace 45
+press space 67
+ran 好
+learn 1
+press engine-stroke 800
+tick 49
+press enter 12
+ran 中
+up 800
+down 363
+press backspace 800
+up 16
+up 37
+learn 1
+ran 中
+press engine-pinyin 87
+tick 48
+up 66
+down 372
+field
+press other 74
+press i 800
+up 20
+up 31
+press space 1
+down 379
+down 380
+down 381
+words
+up 46
+down 384
+press space 41
+up 52
+down 387
+down 388
+down 389
+up 38
+down 391
+press space 14
+learn 1
+press space 46
+ran 好
+press space 16
+up 800
+press backspace 27
+up 77
+ran 人
+up 22
+ran 国
+down 403
+ran 一
+down 405
+up 800
+press a 7
+up 26
+ran 人
+down 410
+down 411
+ran 中
+down 413
+cancel
+ran 人
+press h 800
+up 800
+learn 1
+down 419
+up 43
+ran 中
+ran 国
+press backspace 800
+ran 中
+press i 11
+press other 56
+up 34
+ran 国
+up 73
+down 430
+ran 中
+ran 一
+press space 23
+press backspace 61
+up 47
+ran 人
+down 437
+up 36
+tick 42
+up 800
+ran 好
+learn 1
+up 34
+ran 你
+ran 好
+down 446
+up 800
+ran 一
+tick 86
+ran 国
+ran 你
+ran 中
+press space 27
+up 800
+up 28
+ran 你
+ran 你
+press backspace 9
+press engine-shuangpin 11
+ran 好
+down 461
+ran 国
+ran 好
+down 464
+ran 一
+down 466
+ran 你
+ran 中
+down 469
+down 470
+field
+ran 一
+press engine-shuangpin 3
+up 800
+up 20
+up 800
+ran 国
+up 69
+press backspace 21
+up 61
+down 481
+up 24
+up 800
+ran 人
+ran 好
+down 486
+press backspace 6
+press backspace 2
+up 28
+field
+tick 800
+press backspace 22
+down 493
+down 494
+ran 一
+learn 0
+down 497
+learn 1
+press i 48
+down 500
+down 501
+down 502
+tick 24
+press engine-shuangpin 800
+down 505
+up 18
+press other 800
+learn 1
+ran 中
+up 44
+press backspace 43
+up 10
+press other 800
+press engine-stroke 74
+ran 国
+ran 好
+press backspace 25
+press engine-shuangpin 800
+learn 1
+ran -
+press h 35
+press backspace 69
+up 800
+press a 41
+up 56
+down 526
+down 527
+up 71
+ran 好
+down 530
+up 63
+up 38
+up 800
+down 534
+words
+press space 800
+press backspace 82
+down 538
+press n 30
+press space 82
+down 541
+ran 好
+press backspace 5
+up 12
+press backspace 60
+ran 国
+tick 800
+ran 人
+ran 好
+words
+press keyboard-us 78
+ran 国
+press a 64
+up 5
+press space 800
+ran 国
+learn 1
+down 558
+up 800
+up 40
+up 800
+ran 好
+up 76
+up 1
+up 11
+learn 0
+up 79
+up 800
+tick 34
+cancel
+down 571
+down 572
+ran 一
+press backspace 8
+up 61
+press backspace 1
+press backspace 22
+press backspace 800
+ran 你
+tick 80
+tick 77
+field
+up 62
+ran 中
+press keyboard-us 37
+ran -
+press space 26
+up 54
+tick 43
+press other 56
+down 591
+tick 63
+up 800
+up 800
+ran 中
+press i 39
+press other 800
+up 800
+up 74
+down 600
+ran 人
+ran 人
+press space 46
+ran 人
+down 605
+ran 好
+ran 你
+press backspace 38
+press keyboard-us 800
+down 610
+up 18
+down 612
+ran 你
+learn 1
+ran 人
+ran 一
+ran 人
+ran 国
+down 619
+down 620
+up 59
+ran 人
+up 41
+up 54
+down 625
+ran 人
+press space 5
+press backspace 62
+press keyboard-us 63
+up 4
+down 631
+ran 国
+down 633
+ran 中
+up 83
+ran 人
+up 46
+up 19
+press space 800
+up 32
+ran 好
+press space 16
+press backspace 800
+up 62
+press backspace 800
+learn 1
+ran 中
+press backspace 75
+up 800
+up 800
+press space 72
+tick 1
+up 7
+up 29
+press h 55
+up 58
+press a 0
+down 658
+press backspace 69
+down 660
+up 23
+up 23
+up 20
+up 9
+cancel
+field
+learn 0
+press backspace 8
+down 669
+ran -
+up 800
+down 672
+down 673
+ran 中
+ran 国
+up 17
+words
+press space 17
+tick 800
+up 800
+down 681
+ran 国
+press space 44
+up 15
+down 685
+up 78
+up 63
+tick 40
+up 10
+down 690
+ran 国
+press engine-stroke 6
+up 2
+field
+down 695
+press space 26
+up 800
+down 698
+press engine-shuangpin 28
+up 17
+down 701
+press i 800
+press backspace 32
+press o 11
+up 73
+tick 4
+press backspace 46
+up 0
+down 709
+ran 人
+up 89
+down 712
+ran 国
+down 714
+down 715
+up 800
+press backspace 88
+learn 0
+down 719
+ran 人
+press space 47
+down 722
+press backspace 56
+learn 1
+up 60
+up 64
+ran 中
+ran 你
+ran 中
+tick 28
+ran 国
+press backspace 800
+up 9
+up 13
+press backspace 25
+press a 52
+press enter 800
+up 800
+up 59
+ran 一
+up 22
+press backspace 2
+press space 87
+up 78
+field
+up 73
+up 57
+press backspace 62
+press space 50
+press other 80
+press other 35
+down 752
+press backspace 48
+press space 73
+up 17
+ran 国
+down 757
+press i 800
+down 759
+ran 好
+up 82
+press backspace 49
+press backspace 32
+down 764
+up 74
+up 58
+up 83
+up 13
+learn 1
+tick 4
+up 1
+press backspace 55
+up 7
+down 774
+down 775
+ran 你
+down 777
+up 45
+up 6
+down 780
+down 781
+up 14
+press engine-stroke 800
+press backspace 37
+down 785
+press i 48
+learn 0
+ran 中
+press a 47
+down 790
+press backspace 79
+up 58
+ran 人
+press backspace 800
+down 795
+down 796
+press space 40
+up 87
+down 799
+ran 好
+up 67
+ran -
+down 803
+press a 27
+learn 1
+up 74
+up 72
+down 808
+down 809
+up 59
+up 21
+press engine-stroke 81
+down 813
+press backspace 79
+press backspace 13
+ran 你
+up 800
+tick 8
+up 56
+up 63
+press backspace 83
+down 822
+press backspace 78
+up 43
+down 825
+down 826
+down 827
+press engine-shuangpin 56
+up 89
+press backspace 52
+press space 0
+learn 1
+up 55
+down 834
+up 31
+down 836
+ran 你
+press other 9
+field
+up 71
+up 20
+ran 好
+tick 46
+ran 一
+up 55
+up 39
+press keyboard-us 21
+ran 你
+ran 一
+ran 国
+press backspace 14
+press backspace 59
+up 32
+ran 好
+up 800
+down 856
+press engine-shuangpin 46
+press other 66
+ran 一
+tick 18
+up 55
+tick 43
+up 800
+press enter 45
+down 865
+press i 59
+ran 国
+learn 1
+press i 87
+press backspace 17
+ran 好
+press other 28
+learn 1
+ran 国
+learn 1
+ran 人
+down 877
+ran 人
+ran 中
+up 1
+press backspace 4
+ran 国
+up 800
+down 884
+cancel
+ran 人
+tick 70
+ran 人
+ran 你
+up 800
+ran 人
+ran 好
+press backspace 800
+up 49
+down 895
+up 64
+down 897
+ran 国
+up 16
+down 900
+ran 一
+up 800
+ran 一
+ran 好
+ran 中
+up 39
+up 19
+up 73
+press backspace 88
+learn 1
+ran 国
+ran 国
+up 20
+press other 60
+up 800
+up 35
+press o 61
+press backspace 64
+down 919
+down 920
+press h 800
+press other 800
+press n 57
+up 56
+up 800
+down 926
+up 800
+press h 800
+up 5
+up 62
+learn 0
+down 932
+press other 78
+press backspace 11
+up 69
+press space 800
+up 38
+press backspace 800
+tick 800
+up 800
+press backspace 800
+press other 56
+press backspace 72
+down 944
+down 945
+ran -
+down 947
+ran 好
+press space 12
+up 800
+up 800
+up 89
+up 800
+down 954
+down 955
+press h 800
+tick 77
+press backspace 23
+ran 你
+press backspace 86
+ran -
+down 962
+press space 800
+press a 79
+learn 1
+press engine-stroke 13
+up 85
+ran 好
+up 67
+up 24
+press backspace 21
+down 972
+up 73
+up 23
+down 975
+learn 0
+down 977
+press o 10
+ran 你
+press o 27
+press engine-stroke 33
+field
+up 51
+tick 800
+down 985
+press space 66
+up 7
+up 68
+down 989
+press backspace 23
+tick 84
+up 86
+down 993
+press backspace 84
+up 800
+up 800
+down 997
+up 27
+press enter 25
+up 16
+ran -
+down 1002
+ran 中
+press backspace 27
+down 1005
+press space 57
+up 57
+cancel
+down 1009
+up 67
+press backspace 800
+ran 中
+press enter 36
+up 800
+up 65
+press space 22
+press backspace 62
+ran 一
+press backspace 16
+up 800
+up 800
+press space 800
+press engine-stroke 57
+ran 好
+press engine-shuangpin 71
+press backspace 32
+down 1027
+ran 你
+up 800
+down 1030
+press other 72
+ran 一
+ran 一
+up 800
+down 1035
+press space 65
+down 1037
+press engine-shuangpin 68
+down 1039
+up 800
+down 1041
+down 1042
+press space 800
+press i 27
+down 1045
+up 800
+press o 800
+press backspace 800
+ran 中
+down 1050
+ran -
+up 2
+ran 人
+tick 41
+press backspace 48
+up 800
+press backspace 33
+press backspace 800
+tick 800
+ran 中
+down 1061
+ran 一
+up 800
+tick 81
+press backspace 31
+down 1066
+down 1067
+tick 46
+up 54
+press backspace 42
+up 49
+up 78
+press engine-pinyin 800
+press backspace 85
+press space 85
+down 1076
+down 1077
+up 800
+press backspace 35
+press engine-pinyin 15
+ran 一
+ran 人
+down 1083
+press other 88
+ran 你
+up 800
+down 1087
+down 1088
+press backspace 54
+ran 好
+tick 63
+ran 一
+ran 你
+ran 中
+tick 14
+ran 国
+up 800
+down 1098
+ran 中
+ran 人
+press backspace 800
+ran 好
+down 1103
+ran 国
+down 1105
+ran 一
+down 1107
+ran 一
+words
+ran 一
+down 1111
+press backspace 800
+press enter 64
+ran 好
+up 26
+press space 40
+press space 18
+press backspace 49
+press engine-shuangpin 66
+words
+words
+up 800
+ran -
+down 1124
+up 39
+down 1126
+press space 88
+down 1128
+up 60
+press space 3
+down 1131
+up 31
+press n 47
+up 58
+press other 20
+press space 28
+up 34
+up 64
+press space 800
+tick 16
+up 800
+down 1142
+down 1143
+down 1144
+up 800
+learn 0
+down 1147
+up 62
+up 5
+down 1150
+press backspace 33
+up 800
+ran -
+ran 一
+ran 中
+learn 0
+learn 1
+down 1158
+press engine-stroke 58
+learn 0
+down 1161
+press a 59
+down 1163
+ran 中
+cancel
+press engine-pinyin 28
+ran 国
+ran 你
+up 86
+down 1170
+up 800
+press space 86
+cancel
+press backspace 25
+down 1175
+words
+press h 22
+up 14
+down 1179
+up 4
+up 43
+up 800
+up 54
+up 800
+press enter 3
+up 65
+ran 中
+up 77
+up 7
+up 83
+press backspace 16
+press engine-pinyin 7
+up 56
+press backspace 800
+press other 16
+press backspace 800
+down 1197
+press engine-stroke 77
+ran -
+up 8
+up 40
+up 30
+press space 83
+press space 79
+up 39
+up 17
+press space 800
+press o 800
+up 800
+down 1210
+down 1211
+press backspace 52
+ran 中
+press backspace 25
+up 58
+press backspace 10
+press backspace 1
+up 86
+learn 0
+press keyboard-us 66
+down 1221
+up 800
+up 47
+press o 40
+press space 83
+down 1226
+down 1227
+down 1228
+words
+down 1230
+up 800
+ran 一
+down 1233
+up 69
+press backspace 44
+up 71
+up 3
+learn 1
+down 1239
+press backspace 64
+down 1241
+press space 800
+down 1243
+up 32
+press backspace 13
+up 71
+press i 87
+up 88
+down 1249
+down 1250
+ran 一
+up 11
+up 85
+up 14
+down 1255
+learn 0
+up 63
+down 1258
+up 49
+up 75
+down 1261
+press backspace 800
+press backspace 800
+ran 好
+up 24
+press backspace 800
+field
+down 1268
+down 1269
+up 21
+up 40
+press backspace 3
+up 15
+up 40
+up 45
+up 46
+ran 一
+down 1278
+down 1279
+down 1280
+press backspace 73
+press backspace 800
+up 71
+up 800
+up 800
+up 14
+press backspace 81
+up 800
+ran 中
+up 19
+ran 你
+down 1292
+press space 9
+down 1294
+up 37
+press engine-stroke 35
+down 1297
+down 1298
+ran 中
+up 51
+press backspace 83
+ran 一
+up 21
+ran 你
+ran 你
+press backspace 76
+ran 一
+ran 中
+down 1309
+up 66
+down 1311
+down 1312
+up 17
+ran 你
+up 8
+down 1316
+up 35
+learn 1
+down 1319
+tick 63
+ran 人
+ran 人
+up 18
+up 70
+tick 800
+press space 59
+ran 一
+press backspace 54
+ran 国
+down 1330
+press a 74
+press space 86
+ran 你
+press space 25
+up 33
+words
+ran 一
+press space 5
+down 1339
+down 1340
+ran 好
+ran 一
+press space 71
+ran 人
+up 800
+ran 人
+learn 1
+ran 人
+down 1349
+ran 好
+down 1351
+ran 国
+up 37
+up 57
+press backspace 800
+press backspace 800
+tick 77
+ran 国
+ran 好
+up 52
+ran 好
+press h 19
+down 1363
+up 1
+up 800
+up 800
+tick 88
+up 63
+down 1369
+up 56
+learn 0
+tick 68
+up 86
+up 39
+up 57
+up 800
+press n 65
+down 1378
+press engine-pinyin 22
+press backspace 800
+up 6
+tick 7
+down 1383
+up 54
+learn 1
+ran 你
+up 47
+up 38
+ran 人
+up 3
+press keyboard-us 80
+up 36
+down 1393
+field
+down 1395
+down 1396
+down 1397
+ran 一
+up 800
+press space 66
+down 1401
+ran 你
+down 1403
+up 16
+ran 中
+press other 49
+ran 人
+down 1408
+down 1409
+up 65
+ran 人
+ran 一
+up 80
+up 800
+ran 人
+press space 47
+ran 人
+up 9
+learn 1
+ran 国
+down 1421
+press backspace 800
+ran 一
+learn 0
+press backspace 8
+up 9
+ran 你
+ran 人
+ran 一
+up 25
+press engine-stroke 20
+up 24
+down 1433
+ran 你
+press backspace 37
+down 1436
+ran 人
+press engine-pinyin 9
+press space 26
+up 800
+ran 国
+down 1442
+press backspace 41
+tick 74
+press backspace 71
+ran 你
+up 800
+press n 73
+down 1449
+up 800
+up 800
+press engine-stroke 15
+ran 中
+ran 你
+ran 国
+down 1456
+ran 一
+ran 一
+press backspace 1
+up 800
+down 1461
+ran 中
+up 800
+press engine-shuangpin 28
+press backspace 800
+ran 一
+down 1467
+up 32
+up 22
+ran 一
+press backspace 6
+ran 好
+tick 42
+ran 国
+press space 800
+down 1476
+press h 61
+up 5
+up 800
+up 35
+field
+press space 800
+up 77
+down 1484
+up 43
+down 1486
+up 41
+down 1488
+down 1489
+down 1490
+up 10
+down 1492
+press backspace 59
+cancel
+up 11
+down 1496
+press space 52
+up 23
+up 73
+press a 76
+press space 71
+press engine-stroke 80
+up 41
+down 1504
+up 56
+press enter 17
+press enter 77
+up 800
+press backspace 5
+press keyboard-us 73
+press space 29
+ran 好
+press a 46
+ran 中
+press backspace 11
+press space 70
+down 1517
+press space 800
+down 1519
+press backspace 78
+up 53
+press backspace 40
+ran 你
+press backspace 800
+up 800
+words
+up 68
+ran 一
+up 29
+press h 800
+press other 51
+press backspace 70
+up 18
+down 1534
+press space 79
+up 800
+up 800
+down 1538
+tick 78
+press i 63
+press enter 48
+press backspace 89
+down 1543
+press space 18
+down 1545
+learn 1
+press backspace 35
+up 75
+down 1549
+press other 39
+up 69
+learn 1
+ran 好
+up 800
+up 80
+up 88
+ran 一
+press n 5
+up 47
+ran 人
+up 47
+ran 中
+up 800
+press backspace 86
+ran -
+learn 0
+field
+up 60
+press space 5
+down 1570
+down 1571
+ran 你
+ran 好
+up 28
+down 1575
+press space 33
+words
+down 1578
+down 1579
+up 11
+press space 0
+up 800
+up 74
+ran 中
+ran 你
+ran 一
+ran 中
+down 1588
+press backspace 800
+up 33
+ran 你
+press space 51
+press a 64
+learn 0
+ran 你
+press backspace 17
+ran 一
+ran 你
+down 1599
+ran 好
+up 35
+up 800
+ran 一
+up 800
+ran 国
+down 1606
+press backspace 800
+up 76
+press space 3
+down 1610
+ran 好
+up 37
+ran 中
+ran 你
+press engine-pinyin 43
+ran 人
+down 1617
+up 56
+up 7
+press a 48
+down 1621
+up 800
+ran 好
+up 10
+up 53
+press space 11
+down 1627
+tick 800
+up 8
+tick 800
+down 1631
+up 24
+ran 你
+ran 中
+ran 人
+press n 18
+press space 800
+down 1638
+words
+up 27
+words
+cancel
+press backspace 84
+ran 国
+down 1645
+up 30
+down 1647
+press backspace 800
+up 800
+down 1650
+ran 人
+down 1652
+down 1653
+down 1654
+up 24
+press backspace 56
+up 71
+press backspace 82
+up 800
+ran 中
+up 26
+up 57
+down 1663
+press backspace 89
+down 1665
+press backspace 43
+press backspace 800
+press h 73
+tick 20
+press backspace 82
+up 1
+press backspace 21
+tick 29
+words
+up 17
+up 800
+up 800
+ran 中
+ran 好
+down 1680
+up 74
+tick 70
+ran 你
+press other 9
+down 1685
+ran 一
+press n 12
+down 1688
+down 1689
+ran 一
+press space 800
+down 1692
+press backspace 15
+ran 你
+ran 国
+ran 好
+press space 800
+ran 中
+down 1699
+ran 人
+press i 800
+ran 人
+up 9
+press space 800
+up 28
+press h 800
+ran 你
+ran 你
+up 55
+press engine-shuangpin 800
+cancel
+ran 中
+ran 人
+up 32
+press space 800
+press keyboard-us 33
+words
+ran 国
+up 38
+press engine-shuangpin 72
+press h 79
+press other 45
+tick 800
+ran 人
+down 1725
+press n 800
+press i 2
+down 1728
+up 800
+up 34
+up 72
+up 16
+up 800
+down 1734
+press backspace 56
+down 1736
+down 1737
+tick 20
+press backspace 73
+ran 人
+down 1741
+up 18
+up 17
+down 1744
+ran 国
+press backspace 58
+up 85
+down 1748
+down 1749
+down 1750
+up 55
+up 19
+ran 好
+down 1754
+ran 一
+up 0
+ran 一
+press backspace 800
+down 1759
+press a 68
+down 1761
+down 1762
+down 1763
+press space 3
+up 44
+down 1766
+down 1767
+up 800
+press backspace 800
+learn 1
+ran 国
+up 72
+up 57
+down 1774
+learn 1
+press backspace 27
+up 33
+up 3
+down 1779
+ran 人
+press engine-shuangpin 72
+press backspace 31
+up 26
+down 1784
+up 42
+press backspace 18
+up 37
+press backspace 72
+press backspace 75
+press backspace 7
+down 1791
+press backspace 18
+up 86
+ran 一
+press n 48
+up 33
+ran 好
+press engine-shuangpin 42
+down 1799
+up 66
+press engine-pinyin 42
+press space 800
+tick 66
+up 34
+press other 15
+ran 一
+press backspace 47
+ran -
+up 54
+up 800
+press keyboard-us 800
+down 1812
+up 800
+press backspace 800
+up 24
+up 800
+press backspace 72
+up 86
+press backspace 73
+up 800
+up 17
+up 4
+press backspace 15
+cancel
+up 88
+press backspace 87
+learn 1
+tick 800
+down 1829
+up 24
+press space 27
+press n 800
+press o 15
+press backspace 72
+words
+ran 好
+up 11
+learn 0
+cancel
+ran 中
+ran 人
+down 1842
+up 50
+ran 国
+down 1845
+up 800
+field
+ran 你
+ran 一
+ran 国
+up 3
+tick 82
+press backspace 81
+down 1854
+learn 1
+up 800
+up 800
+press o 15
+up 800
+down 1860
+up 31
+down 1862
+press space 800
+down 1864
+press h 63
+ran -
+press engine-shuangpin 65
+learn 1
+learn 0
+press o 78
+press engine-shuangpin 11
+down 1872
+up 50
+down 1874
+learn 1
+press space 34
+press a 14
+learn 0
+press h 18
+up 800
+up 64
+down 1882
+press space 23
+up 800
+press engine-pinyin 41
+ran 你
+ran 好
+up 35
+tick 46
+field
+ran 一
+press backspace 0
+down 1893
+up 800
+ran 你
+up 12
+press backspace 800
+press engine-stroke 41
+down 1899
+ran 一
+down 1901
+up 64
+up 22
+press i 89
+up 800
+down 1906
+up 50
+press space 59
+ran 人
+down 1910
+press space 7
+press backspace 37
+down 1913
+ran 好
+up 2
+down 1916
+down 1917
+press backspace 83
+press i 25
+down 1920
+press backspace 31
+press o 30
+press backspace 4
+up 55
+ran 国
+press space 800
+up 6
+press backspace 83
+up 4
+learn 0
+ran 好
+press i 41
+up 46
+ran 你
+up 2
+press backspace 67
+ran 一
+down 1938
+up 800
+down 1940
+up 54
+press engine-shuangpin 800
+down 1943
+press enter 62
+down 1945
+ran 人
+press a 800
+down 1948
+down 1949
+press backspace 64
+press backspace 62
+ran 国
+up 66
+tick 5
+down 1955
+ran 你
+press backspace 800
+up 78
+cancel
+down 1960
+learn 0
+ran 一
+down 1963
+up 20
+down 1965
+up 19
+down 1967
+ran 一
+press a 85
+ran 一
+press backspace 800
+cancel
+down 1973
+press engine-shuangpin 41
+press backspace 8
+up 61
+up 57
+down 1978
+ran 人
+ran 国
+ran 国
+ran 好
+up 42
+ran 你
+down 1985
+down 1986
+down 1987
+tick 800
+ran 一
+ran 国
+ran 好
+down 1992
+press h 80
+ran 中
+ran 国
+press space 24
+ran 国
+press keyboard-us 800
+ran 一
+up 21
+down 2001
+press o 800
+down 2003
+up 800
+press backspace 800
+up 72
+ran 你
+up 36
+cancel
+up 12
+up 35
+words
+press other 65
+press space 87
+up 79
+press backspace 1
+down 2017
+ran 你
+ran 中
+ran 国
+ran 国
+ran 人
+up 8
+up 800
+press backspace 49
+down 2026
+down 2027
+up 55
+ran 国
+up 39
+ran 人
+up 46
+down 2033
+up 800
+tick 800
+ran 人
+press space 4
+press space 83
+down 2039
+down 2040
+up 67
+press engine-shuangpin 57
+press backspace 25
+press backspace 800
+press o 71
+learn 1
+ran 一
+up 50
+press backspace 63
+down 2050
+cancel
+down 2052
+press space 4
+ran -
+field
+down 2056
+press h 70
+press a 76
+down 2059
+press backspace 51
+press enter 69
+up 800
+press space 800
+press backspace 81
+press space 51
+tick 800
+down 2067
+tick 800
+ran 中
+down 2070
+ran 人
+press h 2
+down 2073
+up 32
+up 800
+press backspace 24
+learn 1
+press engine-shuangpin 63
+down 2079
+press backspace 42
+press i 25
+press enter 79
+up 4
+up 10
+down 2085
+up 800
+learn 0
+press backspace 800
+tick 800
+up 800
+press a 800
+down 2092
+down 2093
+press engine-pinyin 800
+field
+press space 71
+down 2097
+up 24
+cancel
+ran 国
+cancel
+down 2102
+up 800
+press space 62
+press space 61
+up 55
+ran 好
+ran 一
+up 45
+ran 一
+up 20
+ran 国
+up 4
+up 43
+tick 1
+up 88
+ran 一
+down 2118
+press enter 800
+up 48
+up 75
+press space 42
+ran 一
+ran 好
+up 57
+press h 67
+press engine-stroke 13
+up 10
+down 2129
+up 800
+down 2131
+press backspace 41
+ran 人
+ran 人
+ran 一
+ran 人
+ran 一
+ran 人
+ran 你
+press space 800
+press backspace 13
+ran 一
+ran 一
+down 2144
+cancel
+down 2146
+up 19
+press engine-pinyin 800
+down 2149
+press engine-pinyin 72
+learn 1
+ran 人
+press backspace 61
+press space 45
+down 2155
+up 8
+press n 25
+up 88
+ran 人
+down 2160
+up 70
+up 51
+press backspace 61
+up 16
+press keyboard-us 40
+press engine-stroke 61
+up 52
+down 2168
+press a 67
+press backspace 45
+ran 好
+tick 29
+learn 1
+ran 你
+press backspace 51
+press space 49
+field
+press space 87
+press backspace 50
+press keyboard-us 9
+up 29
+up 83
+up 1
+press engine-pinyin 50
+press enter 86
+learn 0
+up 30
+down 2188
+ran 一
+press n 47
+up 73
+press keyboard-us 16
+ran 一
+up 15
+ran 好
+press a 62
+down 2197
+press backspace 36
+learn 1
+up 9
+press o 14
+ran 人
+up 800
+press space 800
+up 36
+press other 21
+up 5
+up 800
+press backspace 800
+tick 23
+press backspace 37
+ran 国
+up 29
+up 58
+up 4
+up 45
+up 800
+up 62
+up 0
+press backspace 66
+learn 1
+ran 你
+ran 人
+press space 33
+down 2225
+down 2226
+down 2227
+ran 你
+up 87
+learn 0
+press backspace 48
+ran 你
+down 2233
+ran 中
+up 31
+up 73
+learn 1
+down 2238
+ran 好
+words
+press keyboard-us 78
+press engine-pinyin 41
+up 55
+ran 好
+press enter 800
+up 53
+up 50
+ran 你
+tick 67
+field
+down 2251
+down 2252
+down 2253
+down 2254
+press backspace 800
+press space 41
+up 47
+up 54
+press space 66
+ran 好
+up 800
+press keyboard-us 74
+ran 一
+down 2264
+press o 26
+down 2266
+down 2267
+up 0
+press backspace 18
+ran 国
+up 800
+press backspace 78
+tick 45
+down 2274
+up 51
+ran 国
+ran 你
+ran 一
+up 58
+down 2280
+ran 一
+learn 0
+press backspace 76
+press space 54
+down 2285
+up 85
+up 69
+down 2288
+press other 0
+tick 49
+up 71
+press backspace 800
+down 2293
+down 2294
+up 1
+down 2296
+down 2297
+press backspace 800
+ran 一
+tick 49
+up 77
+press backspace 10
+ran 一
+press engine-shuangpin 62
+press space 40
+press backspace 26
+up 46
+ran 你
+press other 37
+down 2310
+up 800
+up 4
+press backspace 58
+down 2314
+down 2315
+learn 1
+up 800
+down 2318
+down 2319
+ran 中
+ran 好
+ran 国
+tick 76
+ran 一
+ran 中
+down 2326
+ran 人
+press backspace 79
+ran 中
+down 2330
+ran 人
+down 2332
+up 800
+ran 人
+ran 国
+tick 800
+up 79
+learn 1
+ran 人
+press other 38
+up 31
+ran -
+ran 你
+ran 中
+press backspace 800
+down 2346
+tick 800
+press other 57
+ran 国
+down 2350
+up 800
+ran 一
+ran 中
+down 2354
+press o 14
+ran 好
+press space 29
+ran 中
+ran 中
+ran -
+press enter 75
+up 12
+press space 62
+down 2364
+ran 一
+ran 你
+up 61
+words
+cancel
+up 33
+down 2371
+up 2
+ran 国
+ran 一
+up 800
+up 86
+up 32
+up 76
+up 15
+ran 一
+press backspace 800
+down 2382
+press space 9
+ran 你
+press backspace 4
+ran 一
+ran 你
+press space 37
+down 2389
+ran 一
+press o 800
+press a 800
+down 2393
+tick 800
+ran -
+press n 800
+ran 你
+press engine-pinyin 87
+up 800
+words
+press backspace 78
+up 53
+press engine-stroke 16
+up 24
+down 2405
+down 2406
+press backspace 8
+up 41
+up 1
+press backspace 40
+ran 人
+down 2412
+up 58
+ran 人
+down 2415
+down 2416
+ran 人
+press i 19
+up 20
+down 2420
+up 800
+press space 76
+press backspace 26
+press backspace 46
+down 2425
+learn 0
+down 2427
+ran 中
+down 2429
+tick 74
+down 2431
+ran 中
+up 86
+up 800
+up 6
+up 37
+ran 好
+press backspace 38
+tick 41
+up 2
+up 800
+ran 你
+press space 85
+down 2444
+ran 一
+down 2446
+down 2447
+ran 人
+press backspace 70
+ran 中
+ran 人
+press n 13
+ran 国
+ran 一
+up 42
+ran 国
+ran 中
+press keyboard-us 12
+learn 1
+up 38
+ran 一
+up 69
+press other 80
+tick 84
+up 38
+ran 国
+ran 人
+press engine-pinyin 77
+down 2469
+tick 8
+down 2471
+down 2472
+up 800
+press backspace 9
+up 8
+press other 10
+learn 1
+up 800
+ran 人
+up 64
+up 0
+press backspace 33
+down 2483
+ran 国
+down 2485
+ran 人
+tick 71
+cancel
+press other 32
+tick 39
+press engine-stroke 81
+ran 人
+press engine-shuangpin 76
+up 44
+ran 你
+up 34
+ran 中
+press o 800
+ran -
+press space 800
+up 76
+ran -
+press backspace 41
+ran 人
+up 800
+learn 1
+press o 66
+ran 好
+down 2509
+down 2510
+down 2511
+up 800
+up 87
+ran 国
+press backspace 800
+down 2516
+up 800
+down 2518
+up 16
+press space 72
+ran 中
+up 78
+press backspace 73
+press n 10
+down 2525
+ran 你
+up 33
+up 24
+press space 800
+up 24
+press engine-pinyin 67
+down 2532
+press backspace 70
+up 800
+press space 20
+press h 14
+down 2537
+up 800
+press backspace 18
+press keyboard-us 47
+ran 中
+learn 0
+down 2543
+up 11
+tick 800
+learn 1
+cancel
+up 800
+press space 55
+press o 83
+ran 国
+up 20
+press engine-pinyin 77
+press space 82
+press space 52
+press i 800
+learn 1
+down 2558
+tick 58
+up 8
+ran 人
+down 2562
+down 2563
+up 63
+learn 0
+up 3
+up 800
+down 2568
+down 2569
+down 2570
+press backspace 32
+press n 54
+up 800
+down 2574
+down 2575
+up 69
+ran 好
+ran 中
+press space 800
+press o 20
+up 800
+press space 46
+learn 1
+down 2584
+up 27
+ran 一
+press backspace 75
+up 11
+up 74
+down 2590
+up 13
+press other 67
+press i 47
+up 27
+ran 你
+down 2596
+up 86
+up 89
+ran -
+press backspace 24
+ran 人
+up 69
+down 2603
+press engine-shuangpin 73
+up 32
+tick 800
+tick 12
+down 2608
+ran 你
+press a 46
+press backspace 39
+ran 你
+up 47
+down 2614
+down 2615
+learn 1
+press engine-stroke 84
+tick 53
+ran 好
+tick 63
+press n 55
+up 42
+down 2623
+down 2624
+up 800
+field
+up 67
+up 23
+up 53
+learn 1
+learn 1
+press other 57
+up 27
+ran 一
+press backspace 800
+tick 86
+ran 国
+learn 0
+field
+tick 54
+up 800
+up 13
+press i 71
+up 800
+down 2645
+down 2646
+up 800
+down 2648
+tick 85
+up 8
+up 42
+down 2652
+ran 国
+ran 中
+up 9
+ran 中
+up 79
+learn 0
+down 2659
+up 31
+down 2661
+press engine-stroke 0
+press n 800
+down 2664
+up 10
+press other 32
+press backspace 800
+up 77
+down 2669
+up 15
+up 800
+up 8
+press keyboard-us 63
+press other 79
+press space 30
+press space 66
+ran 中
+press backspace 71
+up 82
+press backspace 35
+press space 79
+press backspace 45
+ran 你
+ran 一
+press other 63
+down 2686
+up 62
+press space 8
+press space 29
+press space 7
+ran 一
+up 71
+press backspace 800
+tick 73
+up 32
+up 83
+up 64
+ran 中
+down 2699
+press backspace 71
+press backspace 800
+down 2702
+up 7
+down 2704
+tick 67
+down 2706
+down 2707
+ran 你
+press enter 20
+down 2710
+down 2711
+press space 800
+press other 67
+words
+tick 29
+press engine-shuangpin 0
+down 2717
+up 9
+press enter 87
+ran 中
+press space 57
+press engine-pinyin 800
+tick 77
+press backspace 82
+down 2725
+press backspace 800
+down 2727
+down 2728
+press backspace 61
+press engine-stroke 40
+up 46
+up 800
+press backspace 62
+ran 好
+ran 国
+ran 好
+up 36
+down 2738
+down 2739
+down 2740
+up 49
+up 30
+down 2743
+up 5
+down 2745
+press keyboard-us 45
+ran -
+down 2748
+down 2749
+up 62
+down 2751
+learn 1
+press h 13
+words
+up 8
+ran 国
+up 25
+up 81
+press h 49
+ran 国
+press other 800
+press backspace 77
+up 50
+press backspace 6
+down 2765
+down 2766
+up 17
+ran 国
+press h 44
+down 2770
+press backspace 2
+down 2772
+up 23
+press backspace 8
+press engine-shuangpin 800
+down 2776
+up 14
+up 41
+tick 83
+press keyboard-us 800
+down 2781
+press n 13
+press backspace 800
+tick 800
+field
+ran 人
+up 78
+learn 1
+up 20
+tick 14
+press h 15
+press space 800
+press other 800
+press i 72
+down 2795
+up 63
+cancel
+press backspace 800
+down 2799
+press backspace 45
+down 2801
+down 2802
+up 47
+up 35
+press n 800
+up 74
+ran 你
+press space 800
+press backspace 16
+up 800
+tick 20
+down 2812
+ran 中
+press backspace 2
+up 40
+up 62
+ran 国
+up 800
+up 800
+up 62
+up 42
+ran 中
+down 2823
+down 2824
+ran 好
+cancel
+press other 11
+press engine-shuangpin 800
+press space 66
+press enter 87
+down 2831
+press other 20
+up 86
+down 2834
+press other 21
+up 81
+press keyboard-us 56
+press keyboard-us 83
+up 11
+up 800
+up 57
+press space 34
+press backspace 0
+up 85
+press space 31
+learn 1
+press space 83
+ran 人
+ran 好
+up 1
+up 5
+down 2852
+up 86
+up 39
+press backspace 35
+up 22
+down 2857
+up 78
+ran 你
+ran 中
+ran 一
+up 800
+press backspace 37
+press backspace 800
+ran 中
+press space 39
+ran 中
+ran 好
+ran 一
+ran 你
+ran 你
+ran 好
+up 36
+press backspace 72
+down 2875
+down 2876
+press other 800
+press a 38
+up 70
+press engine-stroke 51
+press o 40
+field
+press other 65
+ran 国
+tick 73
+up 70
+learn 1
+tick 31
+up 800
+ran 人
+cancel
+up 800
+tick 800
+ran 好
+ran 你
+up 32
+up 77
+up 52
+press backspace 2
+press engine-stroke 61
+press space 800
+down 2902
+down 2903
+up 37
+up 68
+learn 1
+up 19
+down 2908
+tick 800
+up 800
+press backspace 74
+ran 国
+up 50
+up 85
+up 38
+press backspace 68
+ran -
+down 2918
+press space 2
+up 30
+down 2921
+up 34
+up 800
+down 2924
+press enter 800
+ran 国
+down 2927
+down 2928
+up 15
+press engine-pinyin 58
+down 2931
+up 47
+up 33
+ran 国
+ran 你
+press backspace 800
+up 83
+press space 74
+ran 人
+down 2940
+press backspace 40
+tick 45
+press engine-pinyin 33
+press n 76
+ran 你
+press space 800
+down 2947
+tick 800
+down 2949
+up 18
+up 74
+up 5
+up 62
+down 2954
+up 19
+press a 23
+down 2957
+up 800
+ran 你
+press o 1
+press engine-stroke 16
+tick 29
+tick 800
+press space 800
+ran 你
+press backspace 26
+press backspace 800
+press backspace 41
+press keyboard-us 25
+up 4
+up 800
+down 2972
+press backspace 800
+up 39
+up 18
+down 2976
+press backspace 26
+up 23
+press space 69
+up 1
+learn 0
+words
+up 32
+words
+up 31
+down 2986
+down 2987
+press i 52
+down 2989
+down 2990
+up 72
+press space 32
+up 54
+press backspace 69
+up 66
+down 2996
+up 40
+press space 39
+learn 1
+down 3000
+tick 76
+ran 中
+press other 27
+ran 中
+press backspace 54
+ran 你
+ran 国
+ran 人
+up 72
+ran 人
+down 3011
+down 3012
+up 49
+down 3014
+up 10
+ran 国
+down 3017
+up 800
+ran 一
+tick 74
+up 58
+ran 中
+press space 16
+up 4
+up 41
+down 3026
+down 3027
+ran 中
+up 800
+up 88
+press engine-stroke 18
+ran 国
+up 84
+learn 0
+up 13
+down 3036
+press engine-shuangpin 25
+up 72
+down 3039
+ran 国
+ran 中
+up 31
+press keyboard-us 7
+down 3044
+up 0
+ran 一
+press space 42
+up 64
+ran 一
+up 800
+press keyboard-us 12
+press n 800
+press backspace 85
+ran 国
+ran 好
+ran 中
+up 800
+up 35
+down 3059
+tick 17
+down 3061
+ran 好
+down 3063
+ran 你
+up 0
+down 3066
+up 24
+up 800
+press backspace 5
+press space 33
+press other 73
+ran 人
+up 51
+ran 一
+up 82
+down 3076
+ran 中
+press h 27
+ran 好
+up 60
+down 3081
+up 800
+press backspace 800
+ran 国
+up 25
+down 3086
+press backspace 85
+up 60
+press backspace 800
+up 800
+up 84
+words
+ran 中
+press backspace 800
+press n 12
+up 89
+up 25
+up 61
+down 3099
+up 800
+down 3101
+up 23
+press i 37
+up 35
+up 70
+down 3106
+press engine-pinyin 34
+press space 10
+down 3109
+field
+down 3111
+ran 国
+up 38
+down 3114
+press backspace 78
+down 3116
+words
+press h 40
+up 800
+up 41
+press h 69
+ran 你
+up 3
+tick 800
+ran 你
+up 47
+cancel
+down 3128
+up 16
+down 3130
+press other 28
+press other 61
+up 16
+up 27
+press backspace 51
+ran 你
+down 3137
+tick 800
+up 58
+press engine-pinyin 81
+ran 中
+down 3142
+tick 36
+press backspace 800
+ran 一
+tick 800
+press backspace 37
+ran 人
+down 3149
+up 800
+down 3151
+ran 你
+down 3153
+press backspace 86
+learn 1
+down 3156
+press o 73
+up 27
+tick 800
+ran 国
+up 66
+ran 中
+ran 你
+down 3164
+press a 59
+press engine-shuangpin 37
+press backspace 800
+press backspace 24
+down 3169
+up 28
+down 3171
+press enter 11
+ran 国
+up 46
+press backspace 28
+tick 88
+ran 一
+down 3178
+press other 41
+down 3180
+up 55
+down 3182
+ran 一
+ran 国
+ran 你
+press keyboard-us 60
+down 3187
+down 3188
+ran 好
+ran 国
+press space 47
+up 800
+press o 38
+ran 好
+tick 800
+press backspace 43
+press h 55
+ran 中
+up 800
+up 6
+up 80
+ran 你
+learn 1
+press backspace 17
+up 76
+up 10
+press backspace 26
+ran 你
+down 3209
+press other 800
+press n 89
+down 3212
+press backspace 23
+up 21
+press space 6
+down 3216
+ran 人
+up 45
+up 78
+press enter 35
+up 6
+up 800
+down 3223
+learn 1
+press space 31
+down 3226
+press space 81
+ran 中
+press other 800
+up 800
+up 14
+up 800
+press backspace 800
+press space 39
+press engine-pinyin 13
+down 3236
+press backspace 800
+press n 800
+up 52
+press backspace 30
+press backspace 83
+press backspace 800
+press space 9
+tick 69
+press space 0
+up 74
+ran 一
+down 3248
+down 3249
+press backspace 32
+ran 人
+press engine-stroke 800
+press backspace 800
+press space 57
+press engine-pinyin 88
+press space 4
+tick 16
+press engine-pinyin 42
+down 3259
+ran 人
+ran 中
+up 62
+press space 89
+down 3264
+up 8
+press backspace 800
+up 800
+up 4
+up 23
+ran 一
+up 68
+down 3272
+tick 800
+tick 800
+up 13
+down 3276
+press space 41
+ran 好
+ran 你
+learn 0
+up 5
+ran 国
+ran 国
+up 53
+press keyboard-us 25
+press backspace 17
+up 800
+ran 人
+press enter 70
+press backspace 38
+ran 国
+up 800
+up 1
+press other 75
+press backspace 63
+ran 一
+ran 好
+up 800
+ran 好
+down 3300
+learn 1
+ran 好
+press backspace 4
+ran 人
+ran 人
+ran 国
+tick 76
+ran 中
+down 3309
+ran 中
+ran 你
+press backspace 56
+ran 好
+down 3314
+ran 好
+press enter 46
+press backspace 16
+up 23
+ran 人
+up 41
+press backspace 74
+words
+down 3323
+press backspace 67
+ran -
+up 41
+ran 你
+down 3328
+ran 中
+up 83
+up 31
+up 61
+ran 人
+press backspace 800
+up 72
+words
+up 70
+up 45
+press o 87
+ran 国
+ran 中
+tick 43
+down 3343
+up 800
+words
+up 800
+up 800
+tick 22
+press engine-shuangpin 800
+down 3350
+down 3351
+press space 800
+up 800
+up 56
+ran 国
+down 3356
+up 56
+press space 800
+press other 70
+up 72
+ran 国
+ran 中
+ran 一
+press engine-shuangpin 14
+up 15
+ran 中
+ran 中
+press engine-pinyin 60
+ran 你
+down 3370
+ran 人
+down 3372
+ran 一
+press backspace 800
+press backspace 69
+down 3376
+up 70
+up 20
+ran 人
+up 81
+ran 你
+ran 一
+down 3383
+tick 800
+down 3385
+down 3386
+press space 52
+ran 国
+press backspace 42
+press space 800
+ran 国
+down 3392
+down 3393
+ran -
+up 15
+up 800
+ran 国
+down 3398
+ran 人
+up 800
+ran 一
+learn 1
+ran 好
+press space 800
+press backspace 27
+up 89
+up 39
+down 3408
+ran 中
+up 72
+up 58
+tick 800
+down 3413
+down 3414
+down 3415
+down 3416
+press enter 6
+up 800
+down 3419
+down 3420
+down 3421
+press backspace 17
+tick 19
+press backspace 2
+press backspace 69
+press enter 31
+field
+press other 800
+press backspace 39
+tick 31
+words
+down 3432
+down 3433
+down 3434
+press keyboard-us 29
+down 3436
+ran 人
+ran 国
+learn 1
+ran 人
+ran 国
+down 3442
+press space 19
+press backspace 89
+ran 一
+ran 一
+up 79
+ran 中
+up 1
+press backspace 7
+press backspace 44
+down 3452
+ran 好
+up 15
+down 3455
+ran 你
+learn 1
+tick 12
+ran 人
+ran 国
+ran 好
+up 10
+ran 好
+down 3464
+ran 人
+up 22
+ran 你
+up 800
+up 800
+tick 64
+ran 你
+press space 16
+down 3473
+press backspace 41
+press backspace 800
+up 25
+up 75
+up 45
+press backspace 75
+up 16
+down 3481
+press engine-shuangpin 800
+ran 中
+down 3484
+press backspace 39
+press space 65
+press backspace 41
+ran 国
+up 800
+press space 60
+up 800
+ran 你
+down 3493
+up 42
+ran 人
+down 3496
+up 83
+down 3498
+up 28
+learn 1
+press engine-stroke 5
+tick 48
+up 87
+down 3504
+up 38
+tick 12
+ran 人
+down 3508
+press backspace 64
+up 35
+tick 17
+press n 77
+press backspace 29
+up 31
+press engine-stroke 77
+down 3516
+press i 64
+press other 46
+press space 18
+down 3520
+press h 11
+up 77
+up 26
+up 51
+up 2
+down 3526
+up 9
+up 800
+ran 好
+up 54
+up 800
+up 800
+up 2
+up 800
+up 38
+ran 好
+ran 人
+ran 一
+up 63
+down 3540
+press other 44
+up 44
+down 3543
+press space 44
+down 3545
+ran 国
+up 87
+press backspace 67
+down 3549
+up 50
+up 59
+ran 一
+down 3553
+ran 国
+ran 一
+press space 2
+ran 你
+ran 人
+down 3559
+down 3560
+ran 人
+press other 3
+ran 一
+up 34
+press backspace 28
+down 3566
+up 1
+tick 57
+press space 34
+down 3570
+press engine-pinyin 41
+down 3572
+up 10
+ran 国
+down 3575
+up 5
+words
+up 14
+up 3
+up 55
+down 3581
+up 3
+ran 国
+down 3584
+tick 800
+press space 63
+up 56
+up 28
+press other 5
+up 7
+press backspace 4
+up 18
+up 49
+press backspace 49
+press backspace 66
+down 3596
+ran 你
+ran 人
+ran 好
+down 3600
+up 54
+down 3602
+ran 你
+down 3604
+ran 中
+down 3606
+ran 中
+ran 人
+learn 1
+press other 80
+down 3611
+down 3612
+ran 人
+up 800
+press backspace 80
+press backspace 73
+ran 你
+press space 800
+press backspace 42
+down 3620
+press a 50
+ran 好
+down 3623
+press a 800
+down 3625
+press backspace 49
+press backspace 29
+up 82
+up 800
+up 59
+down 3631
+up 800
+up 54
+tick 19
+up 50
+up 74
+ran -
+ran -
+up 60
+down 3640
+up 35
+tick 800
+press backspace 60
+down 3644
+up 800
+down 3646
+press backspace 800
+press space 56
+down 3649
+down 3650
+up 800
+up 29
+press other 800
+up 81
+up 40
+up 800
+press other 80
+tick 60
+press space 800
+field
+press space 800
+up 53
+down 3663
+up 800
+up 66
+ran 国
+ran 人
+press space 30
+up 47
+ran 国
+cancel
+learn 0
+ran 国
+press enter 58
+up 57
+ran -
+press engine-shuangpin 800
+down 3678
+press backspace 28
+down 3680
+down 3681
+press backspace 78
+up 76
+down 3684
+up 800
+press engine-pinyin 77
+up 80
+up 79
+up 13
+press space 76
+press backspace 12
+down 3692
+down 3693
+press space 73
+up 4
+press n 46
+tick 78
+learn 1
+down 3699
+up 59
+press backspace 20
+press backspace 67
+down 3703
+down 3704
+down 3705
+up 81
+press engine-stroke 21
+press backspace 78
+up 17
+down 3710
+tick 79
+press n 16
+up 67
+learn 0
+down 3715
+tick 12
+learn 1
+up 11
+up 56
+tick 28
+ran 中
+press other 800
+press backspace 67
+up 52
+press i 85
+tick 89
+down 3727
+up 41
+down 3729
+press h 32
+ran -
+down 3732
+down 3733
+ran 好
+ran 好
+press backspace 80
+tick 0
+up 69
+ran 人
+up 800
+ran 一
+up 75
+up 12
+down 3744
+down 3745
+press backspace 64
+up 2
+ran 国
+down 3749
+down 3750
+up 39
+up 39
+press backspace 800
+learn 1
+press backspace 74
+press space 800
+press enter 13
+press other 83
+ran 你
+learn 1
+down 3761
+press engine-pinyin 4
+ran 你
+press backspace 19
+ran 人
+down 3766
+ran 一
+down 3768
+ran 好
+up 8
+press n 53
+tick 800
+ran 你
+ran 国
+ran 中
+up 67
+ran 中
+up 84
+learn 1
+ran 人
+press space 66
+ran 一
+ran 好
+down 3784
+ran 国
+down 3786
+press space 38
+ran 好
+ran 人
+up 800
+up 37
+press backspace 35
+ran 中
+press engine-pinyin 800
+ran 你
+ran 好
+ran 你
+up 35
+words
+press enter 800
+ran 一
+tick 38
+tick 69
+down 3804
+press backspace 800
+down 3806
+tick 28
+press h 72
+down 3809
+up 76
+up 17
+press engine-pinyin 25
+press other 63
+up 68
+up 71
+ran -
+up 4
+press backspace 70
+up 64
+learn 1
+down 3821
+press backspace 51
+ran 国
+learn 1
+up 28
+press backspace 43
+down 3827
+press h 72
+press backspace 77
+down 3830
+down 3831
+ran 人
+up 82
+press i 17
+down 3835
+ran 国
+ran 你
+down 3838
+down 3839
+up 800
+press i 6
+press other 800
+learn 0
+learn 1
+up 800
+press backspace 24
+press space 6
+press backspace 800
+press backspace 800
+press space 800
+down 3851
+up 16
+down 3853
+press a 33
+up 77
+ran 国
+ran 你
+down 3858
+down 3859
+up 4
+down 3861
+down 3862
+press o 39
+down 3864
+press backspace 800
+press h 800
+cancel
+press backspace 48
+up 61
+press backspace 800
+press enter 46
+up 86
+ran -
+learn 1
+tick 10
+ran 你
+press space 29
+up 81
+down 3879
+ran 你
+down 3881
+press backspace 21
+ran 一
+up 33
+press space 77
+learn 1
+ran 国
+press enter 68
+up 29
+press other 55
+press space 82
+up 50
+press engine-stroke 46
+ran 好
+press backspace 40
+up 24
+up 48
+up 34
+press backspace 800
+press n 89
+up 800
+press n 70
+press engine-stroke 72
+press i 55
+up 13
+ran 国
+learn 0
+ran 人
+ran 一
+press space 61
+ran 国
+press engine-stroke 63
+ran -
+down 3914
+learn 0
+down 3916
+up 68
+press other 88
+press other 77
+ran 人
+press backspace 52
+up 38
+up 86
+press other 75
+press a 10
+ran 国
+press backspace 58
+press backspace 81
+ran 一
+ran 你
+ran 好
+ran 好
+press backspace 800
+press keyboard-us 19
+ran 一
+up 87
+press a 25
+up 55
+ran 一
+ran 国
+press backspace 72
+ran 人
+ran 中
+ran 人
+press h 800
+up 21
+press space 27
+press a 68
+press space 43
+down 3950
+ran 一
+ran 人
+down 3953
+up 59
+up 73
+up 66
+up 45
+up 32
+down 3959
+up 40
+up 49
+press backspace 88
+ran 你
+up 800
+press engine-shuangpin 800
+down 3966
+down 3967
+press backspace 35
+up 800
+up 800
+cancel
+down 3972
+press backspace 76
+up 25
+ran 你
+up 8
+up 64
+up 35
+press backspace 39
+down 3980
+up 44
+down 3982
+press space 68
+press backspace 800
+cancel
+press space 800
+down 3987
+down 3988
+ran 中
+words
+press backspace 73
+down 3992
+down 3993
+learn 1
+down 3995
+up 8
+learn 1
+press backspace 7
+up 28
+down 4000
+up 800
+up 23
+press backspace 17
+up 58
+press a 800
+press h 58
+ran 你
+learn 1
+ran 你
+down 4010
+up 800
+down 4012
+tick 800
+ran 好
+tick 37
+press space 58
+down 4017
+down 4018
+ran 好
+up 83
+up 89
+down 4022
+ran 人
+up 53
+up 73
+tick 800
+ran 一
+press backspace 14
+up 89
+down 4030
+down 4031
+up 69
+ran 好
+up 88
+ran 中
+down 4036
+press backspace 800
+ran -
+press engine-stroke 56
+press backspace 800
+down 4041
+press backspace 80
+ran 好
+down 4044
+down 4045
+press o 22
+ran 你
+ran 一
+ran 人
+down 4050
+cancel
+press backspace 30
+press o 14
+up 77
+ran 你
+ran 好
+ran 中
+up 63
+up 11
+ran 你
+ran 国
+press n 35
+press space 800
+ran 人
+down 4065
+up 86
+press n 1
+down 4068
+ran 一
+up 33
+ran 你
+press space 87
+down 4073
+down 4074
+up 79
+ran 人
+press o 800
+ran 中
+words
+up 1
+down 4081
+up 42
+down 4083
+press space 52
+up 49
+up 79
+press backspace 800
+press keyboard-us 2
+press backspace 29
+down 4090
+ran 中
+up 70
+press backspace 14
+up 29
+press n 800
+press other 4
+down 4097
+press backspace 20
+up 84
+press backspace 9
+press h 23
+tick 33
+press backspace 73
+up 8
+ran 人
+down 4106
+press i 800
+ran 国
+up 58
+up 49
+up 5
+up 12
+down 4113
+up 74
+ran 中
+press h 800
+learn 1
+words
+down 4119
+up 86
+ran 一
+down 4122
+up 75
+press space 56
+up 12
+ran 人
+ran 你
+ran -
+up 45
+up 24
+ran 中
+press engine-stroke 38
+ran 人
+up 800
+up 800
+learn 1
+press h 24
+down 4138
+up 85
+down 4140
+press space 33
+down 4142
+up 13
+ran 你
+up 51
+ran 你
+ran 人
+up 800
+up 43
+down 4150
+ran 一
+ran 国
+ran 中
+ran 你
+up 11
+up 46
+ran 国
+up 9
+ran 你
+ran 好
+press other 46
+up 50
+learn 1
+words
+down 4165
+down 4166
+down 4167
+press keyboard-us 16
+words
+down 4170
+press backspace 5
+down 4172
+ran 国
+down 4174
+ran 人
+down 4176
+learn 1
+down 4178
+down 4179
+learn 1
+ran 中
+press enter 44
+down 4183
+ran 中
+words
+press engine-pinyin 38
+ran -
+ran 好
+ran 国
+tick 800
+down 4191
+down 4192
+press other 79
+press backspace 86
+up 61
+up 89
+up 29
+press h 43
+learn 1
+down 4200
+press engine-pinyin 6
+ran 国
+press space 800
+down 4204
+tick 64
+press backspace 62
+press backspace 800
+press backspace 28
+press h 800
+up 37
+press backspace 800
+tick 83
+ran 人
+up 79
+press backspace 11
+up 51
+press keyboard-us 800
+press engine-pinyin 11
+tick 48
+up 800
+press space 47
+learn 1
+field
+ran 国
+press backspace 800
+press i 4
+up 16
+learn 1
+press space 800
+up 71
+press other 800
+up 65
+down 4233
+down 4234
+down 4235
+ran 中
+up 800
+learn 1
+ran 一
+ran 国
+up 82
+down 4242
+press backspace 85
+ran 一
+up 800
+up 9
+up 800
+tick 16
+up 800
+tick 27
+down 4251
+down 4252
+down 4253
+down 4254
+up 76
+learn 1
+down 4257
+ran 中
+press backspace 55
+down 4260
+up 58
+up 76
+press i 15
+down 4264
+press i 47
+ran 中
+press i 7
+press space 49
+up 800
+up 59
+up 63
+ran 一
+up 16
+press o 33
+down 4275
+press other 74
+up 52
+ran 一
+up 800
+up 13
+up 1
+up 18
+press backspace 59
+up 800
+ran 一
+press space 47
+down 4287
+ran 你
+up 800
+press backspace 54
+up 11
+press a 4
+up 800
+down 4294
+down 4295
+up 13
+press keyboard-us 67
+press space 800
+up 800
+ran 人
+press n 50
+press backspace 14
+up 49
+press backspace 2
+up 63
+press other 9
+down 4307
+learn 0
+tick 76
+up 60
+press backspace 24
+up 68
+press space 800
+tick 52
+up 50
+up 43
+learn 1
+up 15
+tick 31
+up 800
+tick 68
+down 4322
+up 83
+up 32
+press enter 800
+up 46
+ran 国
+up 78
+tick 800
+up 75
+ran 好
+up 49
+tick 7
+up 36
+up 71
+press other 57
+up 35
+down 4338
+down 4339
+press other 17
+up 38
+press engine-stroke 800
+press backspace 800
+ran 一
+down 4345
+up 0
+press backspace 54
+press backspace 32
+up 66
+ran 国
+up 79
+press space 57
+down 4353
+ran 一
+press space 800
+words
+up 16
+up 6
+up 23
+words
+press engine-shuangpin 53
+press space 35
+ran 好
+ran 中
+press backspace 800
+press i 800
+ran 一
+ran 中
+tick 35
+ran 你
+ran 国
+up 16
+ran -
+up 800
+ran 一
+up 66
+tick 37
+press backspace 89
+ran 好
+ran 国
+learn 1
+up 800
+press backspace 54
+up 800
+press n 800
+ran 好
+up 51
+ran 中
+up 800
+press backspace 54
+press space 81
+press i 59
+ran 你
+press backspace 64
+press h 21
+up 4
+ran 人
+ran 国
+press h 800
+ran 人
+ran 人
+up 24
+press i 48
+ran 好
+up 72
+up 15
+down 4407
+ran 好
+press backspace 42
+down 4410
+down 4411
+up 800
+up 800
+up 84
+ran 好
+up 64
+ran 你
+press engine-pinyin 41
+up 800
+ran 人
+tick 12
+up 37
+press backspace 33
+up 28
+up 24
+press backspace 800
+tick 67
+up 57
+press enter 70
+down 4430
+ran 国
+up 22
+up 56
+ran 一
+ran 你
+ran 人
+learn 1
+down 4438
+ran 你
+up 89
+ran 你
+up 11
+press engine-stroke 84
+up 36
+up 77
+down 4446
+up 800
+up 22
+learn 1
+learn 0
+press engine-pinyin 45
+ran 人
+down 4453
+press a 7
+up 800
+press space 60
+up 36
+down 4458
+down 4459
+up 49
+learn 1
+ran 人
+down 4463
+up 83
+up 88
+down 4466
+learn 1
+ran 一
+ran 国
+up 21
+press space 19
+press backspace 87
+ran 人
+press backspace 26
+field
+tick 800
+learn 1
+tick 86
+press space 4
+down 4480
+press h 800
+learn 1
+up 800
+up 4
+up 23
+up 800
+up 57
+ran 国
+press engine-pinyin 11
+tick 26
+press space 800
+up 4
+ran 你
+up 4
+learn 1
+press backspace 25
+ran 国
+up 46
+up 85
+press backspace 87
+cancel
+ran 好
+ran 中
+press backspace 32
+down 4505
+up 27
+press other 800
+tick 65
+ran 国
+press engine-pinyin 78
+down 4511
+press space 39
+ran 国
+down 4514
+ran 一
+down 4516
+field
+ran 好
+ran 人
+up 21
+down 4521
+up 66
+up 74
+up 49
+up 9
+press a 84
+up 21
+press space 10
+down 4529
+up 45
+up 87
+ran 国
+ran 一
+down 4534
+learn 1
+press backspace 800
+tick 17
+press backspace 2
+ran 人
+down 4540
+press backspace 51
+up 71
+ran 你
+field
+press space 60
+press backspace 21
+ran 人
+press space 17
+up 14
+ran 国
+down 4551
+press backspace 34
+up 69
+press engine-pinyin 78
+up 77
+up 27
+tick 800
+down 4558
+tick 22
+press h 800
+press backspace 43
+up 4
+press other 41
+ran 一
+press a 800
+press other 59
+up 800
+press space 800
+ran 好
+press h 68
+ran 中
+press engine-pinyin 800
+down 4573
+ran 好
+ran 你
+ran 国
+ran 你
+up 75
+up 63
+up 84
+press space 43
+down 4582
+press backspace 88
+press backspace 45
+press other 87
+ran 好
+down 4587
+learn 0
+press backspace 800
+press space 61
+up 71
+press space 61
+ran 国
+up 86
+up 40
+press space 3
+ran 国
+ran 你
+press backspace 30
+up 51
+up 89
+down 4602
+up 800
+up 63
+down 4605
+down 4606
+ran 中
+ran 一
+up 27
+learn 1
+ran 中
+up 57
+press backspace 800
+up 29
+up 75
+up 20
+down 4617
+press space 800
+ran 中
+up 81
+ran 中
+learn 1
+up 20
+up 79
+up 72
+press backspace 86
+up 44
+ran -
+ran 一
+press backspace 21
+ran 国
+down 4632
+down 4633
+press backspace 77
+up 800
+press backspace 89
+down 4637
+down 4638
+up 74
+up 800
+press backspace 64
+ran 国
+tick 28
+up 48
+ran 你
+ran 人
+up 80
+down 4648
+ran 人
+press engine-pinyin 28
+up 76
+up 800
+down 4653
+up 12
+press backspace 66
+press backspace 0
+press backspace 800
+down 4658
+up 800
+up 17
+press a 800
+press backspace 58
+up 18
+cancel
+down 4665
+press backspace 800
+down 4667
+press other 40
+up 800
+press space 58
+up 43
+press space 21
+press backspace 77
+down 4674
+down 4675
+ran 国
+press backspace 25
+press enter 9
+press backspace 29
+field
+ran 中
+up 38
+up 50
+ran 国
+learn 0
+ran 国
+press engine-stroke 5
+up 82
+down 4689
+ran 国
+press backspace 68
+tick 800
+down 4693
+learn 1
+tick 52
+press space 800
+up 16
+up 84
+learn 1
+press a 800
+up 84
+ran 好
+up 800
+down 4704
+press engine-stroke 31
+ran 中
+down 4707
+up 32
+press other 800
+tick 71
+press other 21
+up 800
+up 800
+down 4714
+press backspace 32
+up 23
+up 79
+press engine-pinyin 35
+press a 62
+up 74
+down 4721
+up 52
+ran 一
+down 4724
+up 12
+cancel
+press other 32
+field
+up 47
+up 34
+ran 好
+ran 好
+up 56
+tick 800
+learn 1
+down 4736
+ran 好
+learn 1
+press other 800
+down 4740
+press space 82
+up 16
+learn 0
+up 31
+up 15
+down 4746
+up 85
+up 41
+press backspace 66
+down 4750
+press backspace 0
+press h 44
+learn 1
+down 4754
+press n 51
+press backspace 800
+up 30
+up 16
+press space 800
+down 4760
+down 4761
+tick 37
+cancel
+up 73
+ran 一
+ran 一
+down 4767
+press engine-pinyin 89
+press engine-stroke 65
+learn 1
+ran 人
+down 4772
+down 4773
+press keyboard-us 800
+ran 中
+press space 800
+up 16
+press backspace 800
+ran 好
+words
+down 4781
+up 6
+field
+press space 60
+down 4785
+up 3
+up 17
+press engine-pinyin 66
+press backspace 800
+up 47
+up 40
+tick 11
+up 59
+words
+up 80
+press space 22
+down 4797
+up 800
+down 4799
+down 4800
+field
+up 52
+up 77
+down 4804
+tick 6
+press backspace 18
+press backspace 86
+press o 77
+down 4809
+press backspace 65
+up 75
+down 4812
+up 45
+up 45
+press engine-stroke 1
+up 49
+down 4817
+field
+up 28
+down 4820
+cancel
+press backspace 56
+up 57
+down 4824
+learn 1
+press space 41
+up 31
+up 60
+ran -
+press backspace 5
+down 4831
+down 4832
+up 800
+up 43
+press other 1
+down 4836
+press other 4
+down 4838
+down 4839
+up 76
+ran 国
+ran 好
+up 14
+press backspace 3
+down 4845
+down 4846
+up 800
+down 4848
+press backspace 74
+press backspace 19
+tick 80
+up 42
+up 75
+up 10
+up 29
+up 30
+press backspace 68
+cancel
+down 4859
+up 800
+learn 1
+down 4862
+ran 中
+up 61
+ran 国
+press other 79
+press space 77
+press backspace 76
+down 4869
+down 4870
+field
+press i 77
+down 4873
+up 800
+up 19
+up 5
+press enter 25
+press a 71
+up 4
+press i 800
+ran 人
+up 50
+down 4883
+press space 42
+down 4885
+press backspace 800
+press backspace 65
+up 26
+down 4889
+ran 一
+ran 国
+press enter 41
+ran 好
+ran 国
+up 21
+down 4896
+up 800
+press backspace 800
+press space 41
+ran 一
+learn 1
+down 4902
+press space 800
+ran 你
+press backspace 58
+tick 800
+press space 17
+press i 5
+learn 1
+up 51
+ran 中
+ran 好
+down 4913
+up 77
+ran 好
+up 800
+down 4917
+ran 一
+up 11
+tick 800
+down 4921
+ran -
+down 4923
+down 4924
+learn 1
+up 39
+up 44
+tick 44
+press enter 800
+up 800
+down 4931
+up 800
+down 4933
+ran 好
+down 4935
+press engine-pinyin 74
+learn 0
+up 3
+press a 800
+learn 1
+up 33
+learn 1
+down 4943
+ran 你
+ran 人
+up 800
+down 4947
+up 13
+press backspace 15
+learn 1
+press engine-stroke 61
+press backspace 78
+ran 人
+down 4954
+up 45
+up 2
+up 77
+down 4958
+press backspace 65
+ran -
+tick 37
+up 33
+press backspace 37
+ran 你
+down 4965
+press other 800
+down 4967
+press space 63
+press space 30
+down 4970
+press i 6
+up 42
+down 4973
+up 74
+down 4975
+ran 一
+press h 36
+up 28
+down 4979
+press backspace 800
+ran 国
+up 76
+up 800
+learn 1
+up 76
+press backspace 89
+up 50
+up 84
+up 17
+up 33
+down 4991
+tick 800
+down 4993
+ran 人
+up 6
+up 800
+up 71
+down 4998
+down 4999
+up 47
+up 88
+up 46
+ran 国
+press other 14
+press backspace 63
+ran 一
+press space 31
+down 5008
+up 75
+ran 国
+press a 800
+press space 37
+up 800
+up 15
+down 5015
+tick 800
+up 800
+up 15
+press backspace 49
+down 5020
+up 57
+down 5022
+press a 800
+press other 48
+up 29
+tick 14
+tick 800
+up 4
+down 5029
+down 5030
+ran 人
+up 9
+down 5033
+ran 人
+ran 一
+press other 62
+tick 64
+up 75
+press keyboard-us 13
+up 24
+ran 国
+press space 800
+press space 56
+up 5
+ran 中
+press backspace 64
+down 5047
+up 800
+up 11
+tick 0
+down 5051
+press h 52
+up 28
+press o 89
+up 3
+press space 42
+press space 81
+press backspace 2
+press other 24
+press backspace 84
+up 0
+press backspace 64
+down 5063
+press engine-shuangpin 85
+press space 26
+press n 64
+up 68
+field
+learn 1
+tick 75
+down 5071
+down 5072
+up 88
+cancel
+up 38
+down 5076
+press engine-stroke 800
+press backspace 57
+up 25
+learn 1
+up 38
+learn 1
+up 800
+press other 800
+down 5085
+up 41
+up 32
+press space 61
+up 800
+up 1
+field
+down 5092
+press other 54
+press backspace 0
+down 5095
+up 58
+ran 国
+up 54
+press backspace 39
+tick 3
+press space 69
+up 81
+ran 人
+ran 中
+field
+up 40
+down 5107
+up 12
+up 51
+up 60
+down 5111
+down 5112
+down 5113
+up 23
+down 5115
+down 5116
+down 5117
+press n 21
+up 65
+ran 好
+tick 0
+ran 一
+up 63
+press space 60
+ran 国
+ran 你
+press backspace 5
+press backspace 88
+ran 中
+words
+ran 人
+ran 你
+up 12
+up 28
+ran 一
+ran 好
+up 32
+press backspace 54
+up 60
+down 5140
+up 40
+down 5142
+down 5143
+press engine-stroke 800
+up 800
+press engine-stroke 29
+learn 1
+ran 你
+press keyboard-us 60
+press enter 24
+press h 5
+learn 1
+ran 国
+ran 国
+down 5155
+ran 你
+ran 人
+up 800
+ran 你
+ran 中
+up 87
+press i 65
+down 5163
+press backspace 21
+ran 你
+press backspace 800
+down 5167
+up 800
+up 71
+press backspace 35
+ran 国
+press backspace 5
+ran 你
+up 67
+press space 800
+up 800
+down 5177
+up 800
+up 87
+tick 64
+cancel
+up 47
+ran 一
+down 5184
+up 77
+up 8
+ran -
+down 5188
+learn 0
+tick 800
+press space 46
+ran 人
+down 5193
+press space 62
+up 33
+ran 中
+ran 好
+ran 好
+learn 0
+ran 国
+ran 国
+down 5202
+up 15
+up 20
+up 29
+down 5206
+up 83
+up 83
+press i 16
+up 76
+down 5211
+ran 一
+down 5213
+press space 81
+down 5215
+press space 36
+ran 你
+tick 46
+ran 一
+press i 78
+tick 75
+ran 一
+up 22
+up 800
+press space 26
+press other 68
+down 5227
+tick 58
+up 76
+press a 6
+cancel
+tick 79
+press h 72
+press backspace 83
+up 46
+up 30
+down 5237
+down 5238
+press engine-shuangpin 800
+down 5240
+ran 一
+down 5242
+up 37
+press engine-stroke 86
+up 5
+ran 人
+press backspace 83
+up 39
+tick 70
+press backspace 79
+down 5251
+down 5252
+learn 1
+down 5254
+down 5255
+up 19
+up 43
+down 5258
+tick 40
+up 800
+down 5261
+down 5262
+up 17
+press backspace 800
+ran 好
+ran 人
+tick 32
+learn 1
+ran 国
+ran 好
+up 800
+up 60
+press other 35
+up 30
+up 800
+press backspace 61
+up 78
+up 24
+down 5279
+down 5280
+press backspace 31
+up 56
+press n 89
+down 5284
+press backspace 800
+ran 人
+up 800
+down 5288
+ran 人
+ran 人
+down 5291
+up 89
+down 5293
+press backspace 1
+ran 好
+press backspace 800
+press space 23
+press space 78
+down 5299
+up 19
+press space 62
+down 5302
+press backspace 50
+tick 58
+press backspace 800
+down 5306
+down 5307
+up 79
+tick 40
+ran 人
+tick 79
+press h 74
+press i 800
+ran 中
+up 9
+press o 24
+down 5317
+press backspace 17
+ran 一
+ran 你
+up 800
+press keyboard-us 50
+press space 47
+ran 一
+press backspace 50
+press engine-stroke 72
+down 5327
+ran 国
+up 800
+press space 31
+down 5331
+press backspace 800
+down 5333
+tick 46
+ran 一
+learn 1
+up 83
+press backspace 800
+ran 人
+ran -
+ran 国
+ran 国
+ran 好
+press backspace 76
+up 73
+ran 人
+up 16
+down 5348
+learn 1
+press space 22
+up 74
+press keyboard-us 30
+up 33
+press space 25
+up 32
+up 75
+up 800
+press space 32
+ran 你
+down 5360
+press backspace 10
+ran 人
+down 5363
+press backspace 26
+ran 你
+learn 0
+ran -
+press backspace 85
+up 24
+press a 1
+down 5371
+ran 你
+press backspace 56
+press engine-pinyin 4
+down 5375
+press backspace 84
+down 5377
+ran 好
+down 5379
+up 58
+up 8
+ran 好
+ran 一
+up 52
+up 61
+up 44
+up 31
+ran 一
+ran 国
+press engine-shuangpin 85
+ran 你
+up 39
+down 5393
+press space 49
+down 5395
+press backspace 85
+up 38
+learn 1
+up 76
+press space 1
+up 41
+down 5402
+up 78
+down 5404
+press h 87
+down 5406
+press a 800
+press backspace 0
+press backspace 13
+down 5410
+press space 2
+down 5412
+up 12
+press backspace 29
+field
+up 89
+down 5417
+press space 1
+press enter 54
+down 5420
+down 5421
+up 82
+press backspace 30
+press space 56
+press backspace 89
+press h 10
+tick 25
+up 800
+learn 0
+press other 60
+up 21
+press space 84
+press space 800
+press backspace 800
+press backspace 5
+press engine-stroke 23
+press backspace 72
+down 5438
+up 14
+up 800
+up 800
+down 5442
+down 5443
+cancel
+press backspace 78
+press backspace 800
+down 5447
+up 800
+down 5449
+press engine-stroke 67
+up 76
+ran 国
+press keyboard-us 83
+learn 0
+down 5455
+ran 人
+up 29
+down 5458
+press a 57
+press engine-pinyin 800
+down 5461
+up 53
+ran 你
+press o 10
+up 800
+down 5466
+ran 好
+tick 3
+down 5469
+press backspace 800
+down 5471
+ran 国
+up 4
+up 49
+press backspace 800
+down 5476
+ran 你
+press space 62
+ran 国
+learn 1
+press enter 800
+press other 800
+up 800
+press backspace 74
+tick 13
+press space 45
+tick 63
+ran 你
+tick 800
+down 5490
+press engine-pinyin 24
+up 18
+ran 中
+down 5494
+press n 33
+up 54
+up 68
+up 87
+press enter 14
+press a 800
+press backspace 70
+down 5502
+press engine-stroke 3
+press space 800
+up 17
+down 5506
+down 5507
+press backspace 65
+down 5509
+press backspace 61
+press space 70
+up 13
+learn 0
+learn 1
+up 49
+words
+ran 一
+up 10
+up 40
+press space 28
+press space 56
+press space 55
+up 0
+up 4
+field
+ran 一
+down 5527
+up 4
+ran 你
+up 35
+press keyboard-us 32
+up 53
+ran 中
+down 5534
+ran 好
+down 5536
+down 5537
+learn 0
+press space 64
+press space 800
+up 18
+down 5542
+down 5543
+press backspace 72
+press enter 800
+up 58
+press a 47
+field
+press o 12
+ran 一
+tick 25
+words
+down 5553
+ran 一
+down 5555
+up 14
+down 5557
+press enter 85
+ran 中
+up 49
+down 5561
+down 5562
+up 800
+ran 一
+learn 1
+press engine-shuangpin 84
+learn 0
+up 74
+down 5569
+ran 你
+down 5571
+up 800
+ran 人
+down 5574
+ran 好
+tick 800
+up 72
+down 5578
+down 5579
+ran 国
+press i 4
+press engine-pinyin 73
+up 52
+up 800
+press backspace 65
+up 42
+down 5587
+press space 58
+ran 你
+down 5590
+down 5591
+up 27
+press enter 8
+up 800
+ran 一
+up 800
+down 5597
+press i 65
+ran -
+press space 22
+field
+down 5602
+up 3
+press space 19
+up 69
+press i 20
+press backspace 5
+learn 1
+down 5609
+ran 人
+down 5611
+press i 26
+press backspace 43
+down 5614
+ran 一
+up 83
+ran 人
+ran 中
+up 18
+tick 25
+tick 43
+down 5622
+press backspace 6
+up 81
+up 800
+down 5626
+up 61
+press i 800
+press a 7
+press backspace 73
+press backspace 60
+ran 国
+press backspace 33
+press o 89
+ran 人
+tick 800
+press a 6
+down 5638
+up 66
+tick 83
+press backspace 87
+press h 800
+ran 人
+press o 48
+press other 82
+press engine-pinyin 81
+press space 39
+up 1
+press backspace 36
+up 41
+ran 人
+ran 人
+learn 1
+up 800
+press space 83
+press backspace 59
+tick 54
+down 5658
+down 5659
+press engine-stroke 44
+press space 82
+down 5662
+down 5663
+press engine-shuangpin 62
+press backspace 800
+learn 1
+down 5667
+press other 20
+up 68
+down 5670
+press space 55
+down 5672
+press backspace 78
+ran 中
+press space 82
+press engine-stroke 74
+down 5677
+ran 好
+down 5679
+up 67
+press space 11
+press space 69
+ran 人
+press n 81
+tick 34
+up 800
+press backspace 59
+down 5688
+down 5689
+up 44
+up 800
+down 5692
+press h 800
+press backspace 25
+up 800
+up 17
+up 10
+down 5698
+up 69
+down 5700
+press space 53
+press a 800
+up 42
+press i 51
+ran -
+down 5706
+learn 1
+up 29
+down 5709
+press other 10
+up 59
+press o 76
+up 83
+up 57
+down 5715
+up 11
+tick 78
+up 10
+up 25
+down 5720
+press backspace 26
+ran 你
+press other 45
+down 5724
+press engine-pinyin 89
+up 52
+ran 中
+down 5728
+up 13
+ran 你
+up 77
+ran 好
+ran 一
+learn 1
+press engine-stroke 45
+ran 你
+ran 好
+up 800
+up 800
+cancel
+ran 你
+down 5742
+press space 800
+learn 1
+ran 一
+ran 中
+ran 一
+down 5748
+ran 国
+ran 一
+ran 好
+ran 好
+up 800
+ran 一
+press o 13
+press backspace 72
+down 5757
+press backspace 38
+press enter 800
+press other 56
+press backspace 41
+up 15
+down 5763
+up 9
+press backspace 56
+up 800
+ran 一
+cancel
+press backspace 79
+press backspace 42
+learn 1
+down 5772
+up 34
+up 47
+up 800
+tick 800
+ran 中
+press backspace 75
+up 67
+up 43
+ran 你
+down 5782
+up 24
+press backspace 800
+down 5785
+tick 43
+press backspace 800
+ran 一
+field
+press space 800
+press engine-stroke 23
+up 87
+ran 中
+down 5794
+up 80
+cancel
+up 69
+down 5798
+up 36
+press backspace 29
+press engine-stroke 47
+up 82
+press other 800
+press o 29
+up 800
+down 5806
+press space 35
+ran 一
+tick 34
+press backspace 15
+learn 1
+down 5812
+press backspace 61
+up 64
+ran 中
+down 5816
+down 5817
+press backspace 79
+up 5
+up 800
+press backspace 79
+ran 中
+up 60
+up 70
+ran 你
+up 55
+tick 800
+ran 一
+up 800
+tick 64
+press engine-stroke 58
+press a 79
+ran 一
+press backspace 16
+down 5835
+press o 58
+press a 18
+up 800
+press backspace 800
+ran 国
+up 87
+press space 56
+ran 一
+up 800
+up 4
+up 58
+up 48
+press n 70
+learn 1
+press engine-shuangpin 800
+up 81
+down 5852
+up 81
+press backspace 61
+up 800
+press space 67
+down 5857
+up 35
+down 5859
+up 73
+up 30
+press space 20
+up 64
+tick 800
+up 29
+down 5866
+press space 17
+press backspace 76
+ran 国
+press backspace 79
+down 5871
+up 75
+press backspace 52
+up 78
+press h 57
+down 5876
+ran 中
+down 5878
+words
+up 61
+press engine-stroke 5
+up 800
+press h 33
+up 28
+up 19
+up 33
+down 5887
+up 36
+press enter 81
+down 5890
+press engine-stroke 56
+up 800
+press backspace 800
+press backspace 800
+press space 31
+down 5896
+press engine-shuangpin 69
+up 77
+press space 26
+up 21
+tick 63
+down 5902
+up 83
+up 34
+press space 22
+press backspace 800
+down 5907
+down 5908
+tick 81
+up 24
+press backspace 84
+press space 43
+ran 一
+down 5914
+down 5915
+press other 800
+down 5917
+press other 41
+press backspace 800
+ran 国
+up 53
+press backspace 49
+down 5923
+press space 800
+ran 国
+up 800
+tick 800
+up 3
+up 55
+press space 48
+ran 国
+press space 55
+ran 你
+press backspace 20
+press other 800
+up 71
+down 5937
+up 22
+learn 0
+ran 一
+press backspace 800
+press other 35
+up 50
+press engine-pinyin 59
+up 64
+ran 国
+up 61
+down 5948
+ran 你
+down 5950
+ran 国
+up 34
+ran 一
+press backspace 800
+ran 人
+up 68
+down 5957
+ran 中
+up 83
+up 800
+press space 37
+cancel
+up 50
+up 38
+up 18
+press backspace 800
+press engine-pinyin 78
+press engine-stroke 48
+down 5969
+up 800
+up 62
+press engine-pinyin 800
+down 5973
+up 10
+press space 28
+ran 国
+up 33
+down 5978
+ran -
+learn 1
+press backspace 74
+up 24
+learn 1
+up 70
+press other 72
+press backspace 17
+ran 一
+tick 52
+press a 28
+up 85
+press keyboard-us 13
+down 5992
+down 5993
+down 5994
+down 5995
+down 5996
+press backspace 800
+press backspace 20
+up 800

@@ -49,6 +49,16 @@ pub struct LayoutReport {
     pub family: Option<String>,
     pub ims: Vec<String>,
     pub commits: Vec<String>,
+    pub actions: Vec<LayoutAction>,
+}
+
+/// What a key does that its base's does not (`user::KeyAct`): the page says which of them this keyboard has not.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Debug, PartialEq)]
+pub struct LayoutAction {
+    pub key: String,
+    pub gesture: String,
+    pub action: String,
 }
 
 fn findings(found: Vec<check::Finding>) -> Vec<LayoutFinding> {
@@ -92,6 +102,12 @@ pub fn report(text: &str, theme: Option<&ThemeText>, strict: bool) -> LayoutRepo
         family: r.family,
         ims: r.ims,
         commits: r.commits,
+        actions: user::read(text)
+            .map(|l| user::new_acts(&l))
+            .unwrap_or_default()
+            .into_iter()
+            .map(|a| LayoutAction { key: a.key, gesture: a.gesture, action: a.action })
+            .collect(),
     }
 }
 

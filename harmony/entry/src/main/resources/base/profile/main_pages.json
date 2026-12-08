@@ -5,6 +5,7 @@
     "pages/About",
     "pages/CustomPhrases",
     "pages/CommonWords",
+    "pages/InputMethods",
     "pages/Layouts",
     "pages/RareChars",
     "pages/WordList",

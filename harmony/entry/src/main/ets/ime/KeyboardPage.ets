@@ -7,28 +7,33 @@ import { fileIo } from '@kit.CoreFileKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
-import { KeyList, SceneBarBase, SceneLayout, SceneMeasurer, SceneSize, SceneTheme, scenePopup, scenePopupKeys,
-  scenePreview, nineKey, syllableKey } from 'libyoumo_ohos.so';
+import { KeyList, KeyTap, MenuLine, SceneBarBase, SceneLayout, SceneMeasurer, SceneSize, SceneTheme, scenePopup, scenePopupKeys,
+  scenePreview, nineKey, strokeKey, syllableKey } from 'libyoumo_ohos.so';
 import { KeyFeedback } from './KeyFeedback';
 import { CANCELLED, PopupFocus, PopupGrid, bubbles, placesOf } from './KeyPopups';
 import { Box, Built, KeyNode, Lacking, PictureOp, PopupAnswer, Scene, askPopup, buildScene } from './scene/SceneBytes';
 import { FAMILY, IconData, ScenePainter, css, font, measured } from './scene/ScenePainter';
 import { ThemeFiles } from './scene/ThemeFiles';
-import { nineSend, returnFace, separating, shownBoard } from './KeyRules';
+import { ENGLISH, isTable, nameOf, PINYIN } from '../common/InputMethods';
+import {
+  AutoCaps, extraKey, keypadBy, labelledMarks, Marks, listShown, NINE_SIDE, nineSend, oneCharacter, returnFace, scrollList, semicolonKey, separating, shownBoard, strokeBy, swipedBy, tapOn, typedBy, typedOf, TypingKey
+} from './KeyRules';
 import { RECENT, RECENT_CATEGORY, SYMBOLS, SymbolCategory, SymbolPanel, SymbolStore, prefsOf } from './Symbols';
 import { Fingers, KeyRepeat, SystemTimers } from './Touches';
 import { LayoutEntry } from '../common/Layouts';
+import { PackGate } from '../common/Packs';
 import { Shown, Typing } from './Typing';
+import { Offered } from './WordOffers';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 // in the HAP's rawfile, put there by tools/build-hap.sh from keyboard-scene and the theme maker's icons
 // the boards `layout:` names, as Android's KeyboardWindow
 const LAYOUTS: Map<string, string> = new Map([
-  ['Text', 'scene/qwerty.xml'], ['Symbol', 'scene/symbols.xml'], ['Number', 'scene/number.xml'], ['Nine', 'scene/nine.xml']
+  ['Text', 'scene/qwerty.xml'], ['Symbol', 'scene/symbols.xml'], ['Number', 'scene/number.xml'], ['Nine', 'scene/nine.xml'],
+  ['Luan17', 'scene/luan17.xml'], ['Stroke', 'scene/stroke.xml']
 ]);
-// ScrollDefaults' nine side list, the idle nine keys' marks (typed through the engine, which maps them)
-const NINE_SIDE: string[] = [',', '.', '?', '!', '…', '、', ':', '~', '@'];
+const FRAGMENTS: string[] = ['grouped-bottom'];
 const NINE_SIDE_SHOW = 4;
 // TextKeyboard's ADDRESS_NAMES
 const ADDRESS_ROLES = ['slash', 'at', 'dot', 'domain', 'semicolon', 'star'];
@@ -50,8 +55,6 @@ const REPEAT_AFTER_MS = 400;
 const REPEAT_MS = 60;
 // Android's ViewConfiguration.getDoubleTapTimeout(), Shift's double tap to lock
 const DOUBLE_TAP_MS = 300;
-// the number board's keypad keys type themselves (KP_ keys never pick a candidate)
-const KEYPAD: Map<string, string> = new Map([['KP_Decimal', '.'], ['KP_Equal', '=']]);
 // the symbol panel's grid, as Android's PickerGridView.Density.Panel: 4 by 3 a screen, a longer symbol smaller
 const SYMBOL_COLUMNS = 4;
 const SYMBOL_ROWS = 3;
@@ -59,14 +62,6 @@ const SYMBOL_SIZE = 24;
 const SYMBOL_LONG = 0.6;
 // ScenePanels.picker's default: the categories' text the keys' faded, the one shown opaque on the keyboard's colour
 const SIDE_FADE = 153;
-// ScrollDefaults' built-in lists of a `scroll` slot, top to bottom: the number pad's, and those a user's layout may name
-const NUMBER_SIDE: string[] = ['+', '-', '*', '/', '%', ',', ':', '(', ')', '#'];
-const SCROLL_LISTS: Map<string, string[]> = new Map([
-  ['number', NUMBER_SIDE], ['phone', NUMBER_SIDE], ['datetime', NUMBER_SIDE], ['nine', NINE_SIDE],
-  ['nine-english', [',', '.', '?', '!', '\'', '-', ':', ';', '@']],
-  ['url', ['/', '.', '.com', ':', '-', '_', '?', '=', '&', '#', '.cn', '.net', '.org']],
-  ['email', ['@', '.', '.com', '-', '_', '+', '.cn', '.net', '.org']]
-]);
 // Android's ScrollColumn.ITEM_TEXT_DP
 const SCROLL_TEXT = 16;
 // Android's keyboard_long_press_delay default and BaseKeyboard's inputSwipeThreshold
@@ -307,6 +302,7 @@ struct KeyboardPage {
                     normal: { .backgroundColor(Color.Transparent) }
                   })
                   .onClick(() => Typing.pickAt(cell.index))
+                  .gesture(LongPressGesture().onAction(() => this.held(cell.index, cell.text, false)))
               }, (cell: GridCell) => `${cell.index}:${cell.text}`)
             }
             .width('100%')
@@ -360,6 +356,9 @@ struct KeyboardPage {
     this.pressed = undefined;
     this.sidePressed = undefined;
     this.expanded = false;
+    this.picker = [];
+    this.menu = [];
+    Typing.touched(false);
     this.draw();
   }
 
@@ -390,7 +389,7 @@ struct KeyboardPage {
   private shift: string = 'none';
   // the keys' marks as typed now (BaseKeyboard.keysPunctuation): what labels, bubbles and long presses show
   private punctuation: Record<string, string> = {};
-  private english: boolean = false;
+  private readonly autoCaps: AutoCaps = new AutoCaps();
   private lastShift: number = 0;
   // the sizes told stay known to it: a later build measures only new texts
   private readonly measurer: SceneMeasurer = new SceneMeasurer();
@@ -407,16 +406,16 @@ struct KeyboardPage {
   // the board's named keys' lists, by name, as Shift has the letters
   private lists: Map<string, KeyList> = new Map();
   private longPress: number = -1;
+  private downX: number = 0;
   private downY: number = 0;
   private swiped: boolean = false;
+  private rootsShown: boolean = false;
   private popup: OpenPopup | undefined = undefined;
   // the symbol panel's two slots in vp, where the scene left them empty to be drawn here; undefined on another board
   @Local categoriesSlot: Box | undefined = undefined;
   @Local gridSlot: Box | undefined = undefined;
-  // a `scroll` slot's list in vp (the number pad's side column), its face the scene's
-  @Local scrollSlot: Box | undefined = undefined;
-  @Local scrollItems: string[] = [];
-  @Local scrollShow: number = 1;
+  // the `scroll` slots' lists in vp (the number pad's side column), their faces the scene's
+  @Local scrollColumns: ScrollSide[] = [];
   // the side's categories, the recently used first (SymbolPanel.RECENT); the one shown and its symbols, the recently
   // used as they were when it was shown, so a pick does not move them under the finger
   private readonly categories: SymbolCategory[] = [RECENT_CATEGORY, ...SYMBOLS];
@@ -446,6 +445,7 @@ struct KeyboardPage {
       this.popPainter = new ScenePainter(this.popCtx, icons, this.getUIContext().vp2px(1));
       this.sidePainter = new ScenePainter(this.sideCtx, icons, this.getUIContext().vp2px(1));
       const fragments: Record<string, string> = {};
+      FRAGMENTS.forEach((id: string) => fragments[id] = textOf(res, `scene/${id}.xml`));
       LAYOUTS.forEach((path: string, name: string) => this.layouts.set(name, new SceneLayout(textOf(res, path), fragments)));
       this.sideLayout = new SceneLayout(textOf(res, SIDE), fragments);
       this.board = this.shown.numberField ? 'Number' : 'Text';
@@ -518,13 +518,20 @@ struct KeyboardPage {
     this.buildSide();
   }
 
+  private english(): boolean {
+    return this.shown.im === ENGLISH;
+  }
+
   private measure(t: Lacking): SceneSize {
     return measured(this.ctx, t, this.painter?.assets.family(t.font) ?? FAMILY);
   }
 
   // the user's layout drawn for the board shown
   private userLayout(): LayoutEntry | undefined {
-    const own = Typing.layouts.drawn(this.shownBoard(), this.english || this.shown.plain);
+    const board = this.shownBoard();
+    // a letters' layout is pinyin's or English's
+    const theirs = board === 'Number' || board === 'Symbol' || this.shown.plain || this.shown.im === PINYIN || this.english();
+    const own = theirs ? Typing.layouts.drawn(board, this.english() || this.shown.plain) : undefined;
     if (own === undefined || this.refused.has(own)) {
       return undefined;
     }
@@ -563,15 +570,39 @@ struct KeyboardPage {
     const punctuation = Typing.punctuation();
     this.punctuation = punctuation;
     const marks = layout.marks(punctuation);
+    const table = this.shown.plain || this.shownBoard() !== 'Text' ? undefined : this.shown.table;
+    const labelled = table !== undefined && Object.keys(table.labels).length > 0;
+    let corners = marks === null ? undefined : JSON.parse(marks) as Marks;
+    if (corners !== undefined && table !== undefined && labelled) {
+      corners = labelledMarks(corners, Object.keys(table.roots).length > 0);
+    }
     const envOf = new Env(this.pxWidth, this.pxHeight, this.getUIContext().vp2px(1), this.shown.dark, this.shift,
-      this.english ? '英文' : '拼音', this.locked, marks === null ? undefined : JSON.parse(marks) as Object);
+      nameOf(this.shown.im), this.locked, corners);
     envOf.texts.shows(punctuation);
-    envOf.input.ime = this.english ? 'english' : 'pinyin';
-    const composing = separating(this.english, this.shown.preedit);
-    envOf.input.composing = composing;
+    const semicolon = semicolonKey(this.shown.im, this.shown.scheme);
+    envOf.input.ime = this.english() ? 'english' : semicolon ? 'shuangpin' : 'pinyin';
+    envOf.input.schemeTypes = semicolon ? ['semicolon'] : [];
+    const typing = this.shown.preedit.length > 0;
+    envOf.input.composing = separating(this.shown.im, this.shown.preedit);
+    if (this.shownBoard() === 'Stroke') {
+      envOf.input.ime = 'stroke';
+      envOf.input.composing = typing;
+    }
+    if (isTable(this.shown.im) && !this.shown.plain) {
+      envOf.input.ime = 'table';
+      envOf.input.table = 'table';
+      envOf.input.composing = typing;
+      envOf.input.roots = labelled;
+      envOf.input.tableLookUp = table?.lookUpKey ?? false;
+      envOf.input.lookingUp = table?.lookingUp ?? false;
+      envOf.input.tableExtra = extraKey(table?.keys ?? '', this.letterFirsts(), labelled);
+      if (table !== undefined) {
+        Object.keys(table.labels).forEach((c: string) => envOf.texts.other[`root:${c}`] = table.labels[c]);
+      }
+    }
     envOf.input.field = this.shown.field;
     envOf.input.pad = this.shownBoard() === 'Number' ? 'full' : undefined;
-    const face = returnFace(this.shown.action, composing);
+    const face = returnFace(this.shown.action, typing);
     envOf.texts.returnIcon = face.icon;
     envOf.texts.returnLabel = face.label;
     const env = JSON.stringify(envOf);
@@ -596,7 +627,7 @@ struct KeyboardPage {
       this.logKeys(built.scene);
     }
     // only once built: a scene that failed leaves the old one, and the next preedit change must try again
-    this.builtComposing = composing;
+    this.builtComposing = typing;
     const vp = (b: Box): Box => {
       const ui = this.getUIContext();
       return new Box(ui.px2vp(b.left), ui.px2vp(b.top), ui.px2vp(b.right), ui.px2vp(b.bottom));
@@ -608,10 +639,8 @@ struct KeyboardPage {
     this.categoriesSlot = slot('symbol-categories');
     this.nineSlot = slot('nine-side');
     this.gridSlot = slot('symbol-grid');
-    const scroll = built.scene.slots.find((s) => s.kind === 'scroll' && SCROLL_LISTS.has(s.list ?? ''));
-    this.scrollSlot = scroll === undefined ? undefined : vp(scroll.bounds);
-    this.scrollItems = scroll === undefined ? [] : SCROLL_LISTS.get(scroll.list ?? '') ?? [];
-    this.scrollShow = Math.max(1, scroll?.show ?? 1);
+    this.scrollColumns = built.scene.slots.filter((s) => s.kind === 'scroll')
+      .map((s) => new ScrollSide(vp(s.bounds), scrollList(s.list, this.shown.field), Math.max(1, s.show ?? 1)));
     const builtAt = nowMs();
     this.draw();
     this.drawBar();
@@ -757,20 +786,43 @@ struct KeyboardPage {
     // a faded key takes no touch, as the expanded side's
     const key = found !== undefined && found.states.includes(DISABLED) ? undefined : found;
     this.pressed = key;
+    this.downX = x;
     this.downY = y;
     this.swiped = false;
+    this.rootsShown = false;
+    Typing.touched(true);
     this.draw();
     if (key === undefined) {
       return;
     }
     KeyFeedback.press();
     // Backspace deletes on the press and repeats while held, as Android's
-    if (nameOf(key) === 'backspace') {
+    if (key.actions.get('send') === 'sym:BackSpace') {
       this.repeat.start(() => Typing.key('backspace'), this.inThisField());
       return;
     }
+    // the lang key's default long press
+    if (key.actions.get('send') === 'lang') {
+      this.longPress = setTimeout(() => {
+        this.longPress = -1;
+        KeyFeedback.buzz(true);
+        this.pressed = undefined;
+        this.draw();
+        this.picker = this.pickerRows();
+      }, LONG_PRESS_MS);
+      return;
+    }
     this.showBubble(key, this.bubbleText(key));
-    if (this.listOf(key) !== undefined) {
+    const roots = this.rootsOf(key);
+    if (roots !== undefined) {
+      // shown large till the key is let go, with nothing to pick and nothing typed
+      this.longPress = setTimeout(() => {
+        this.longPress = -1;
+        KeyFeedback.buzz(true);
+        this.rootsShown = true;
+        this.showBubble(key, roots);
+      }, LONG_PRESS_MS);
+    } else if (this.listOf(key) !== undefined) {
       this.longPress = setTimeout(() => {
         this.longPress = -1;
         KeyFeedback.buzz(true);
@@ -781,7 +833,7 @@ struct KeyboardPage {
 
   private moveTo(x: number, y: number): void {
     const key = this.pressed;
-    if (key === undefined) {
+    if (key === undefined || this.rootsShown) {
       return;
     }
     const popup = this.popup;
@@ -801,7 +853,7 @@ struct KeyboardPage {
     if (swiped !== this.swiped) {
       this.swiped = swiped;
       this.stopLongPress();
-      this.showBubble(key, swiped && first !== undefined ? this.previewOf(key, first.text) : this.bubbleText(key));
+      this.showBubble(key, swiped && first !== undefined ? this.firstShown(key, first) : this.bubbleText(key));
     }
   }
 
@@ -814,7 +866,8 @@ struct KeyboardPage {
     this.pressed = undefined;
     this.closePopup();
     this.draw();
-    if (key === undefined || cancelled) {
+    Typing.touched(false);
+    if (key === undefined || cancelled || this.rootsShown) {
       return;
     }
     if (popup !== undefined) {
@@ -849,9 +902,8 @@ struct KeyboardPage {
       return l !== undefined && l.items.length > 0 ? l : undefined;
     }
     if (key.popupFrom === 'list' && key.popupItems.length > 0) {
-      const l: KeyList = {
-        name: key.id, items: key.popupItems, commits: key.popupItems.map(() => 'key'), row: 0, first: -1, focus: 0
-      };
+      const items = listShown(key.popupItems);
+      const l: KeyList = { name: key.id, items: items, commits: items.map(() => 'key'), row: 0, first: -1, focus: 0 };
       return l;
     }
     return undefined;
@@ -863,8 +915,8 @@ struct KeyboardPage {
       const l = this.lists.get(key.shortcut);
       return l === undefined || l.first < 0 ? undefined : new Item(l.items[l.first], l.commits[l.first]);
     }
-    const up = key.actions.get('swipe-up');
-    return up === undefined ? undefined : new Item(up.startsWith('commit:') ? up.substring('commit:'.length) : up, 'key');
+    const up = swipedBy(key.actions.get('swipe-up') ?? '');
+    return up === undefined ? undefined : new Item(up.plain, up.key === undefined ? 'as-is' : up.key === up.plain ? 'key' : up.key);
   }
 
   // SceneBehavior.content: a letter's face, another typing key's character
@@ -875,8 +927,12 @@ struct KeyboardPage {
     if (key.kind === 'letter') {
       return key.label;
     }
-    const name = nameOf(key);
-    return name === undefined ? key.label : this.previewOf(key, name);
+    const typed = typedBy(key.actions.get('send') ?? '');
+    return typed === undefined ? key.label : typed.key === undefined ? typed.plain : this.previewOf(key, typed.plain);
+  }
+
+  private firstShown(key: KeyNode, first: Item): string {
+    return first.commit === 'key' ? this.previewOf(key, first.text) : first.text;
   }
 
   // TextKeyboard.previewOf: a mark as the engine types it, but an address's keys show what they commit (. not 。)
@@ -884,28 +940,19 @@ struct KeyboardPage {
     return text.length !== 1 || ADDRESS_ROLES.includes(key.role ?? '') ? text : this.punctuation[text] ?? text;
   }
 
-  // what Android's PopupKeyboardUi.onTrigger gives: one character goes through the engine as a key, more as text
   private typeItem(text: string, commit: string): void {
     if (commit.startsWith('action:')) {
       hilog.info(DOMAIN, TAG, 'scene: the action %{public}s does nothing yet', commit);
       return;
     }
-    const digit = commit.startsWith('keypad:') ? commit.substring('keypad:'.length) : undefined;
-    // T9Keyboard.chosen: a nine key's letter or digit goes in as it is, after the first candidate
-    if (this.shownBoard() === 'Nine' && digit === undefined && /^[0-9A-Za-z]$/.test(text)) {
-      Typing.text(text);
-      return;
-    }
-    if (digit !== undefined) {
-      Typing.key(digit);
-    } else if (commit === 'key' && Array.from(text).length === 1) {
-      Typing.key(text);
+    const typed = typedOf(text, commit, ['Nine', 'Stroke'].includes(this.shownBoard()));
+    if (typed.key !== undefined) {
+      Typing.key(typed.key, typed.plain);
     } else {
-      Typing.text(text);
+      Typing.text(typed.plain);
     }
     if (this.shift === 'once') {
-      this.shift = 'none';
-      this.rebuild();
+      this.setShift('none');
     }
   }
 
@@ -1042,31 +1089,36 @@ struct KeyboardPage {
       return;
     }
     if (send === 'lang') {
-      this.english = !this.english;
-      Typing.setEnglish(this.english);
-      this.rebuild();
+      if (!Typing.nextMethod()) {
+        this.picker = this.pickerRows();
+      }
       return;
     }
-    if (key.role === 'reset') {
+    if (send === 'sym:Escape') {
       Typing.retype();
       return;
     }
     if (this.shownBoard() === 'Nine' && send.length === 1 && send >= '0' && send <= '9') {
-      this.nineKey(send);
+      this.nineKey(send, this.tapOf(key));
       return;
     }
-    if (send.startsWith('sym:KP_')) {
-      const k = send.substring('sym:'.length);
-      Typing.plain(KEYPAD.get(k) ?? k.substring('KP_'.length));
+    const stroke = strokeKey(strokeBy(send) ?? '');
+    if (stroke !== null) {
+      Typing.key(stroke, '');
       return;
     }
-    const name = nameOf(key);
-    // a user's layout's key of more than one character
-    if (name === undefined && send.startsWith('commit:')) {
-      this.typeItem(send.substring('commit:'.length), 'key');
+    const keypad = keypadBy(send);
+    if (keypad !== undefined) {
+      Typing.text(keypad);
       return;
     }
-    if (name === undefined) {
+    const typed = typedBy(send);
+    if (typed !== undefined && typed.key === undefined) {
+      this.typeItem(typed.plain, 'as-is');
+      return;
+    }
+    const name = typed?.key;
+    if (typed === undefined || name === undefined) {
       hilog.info(DOMAIN, TAG, 'scene: the key %{public}s does nothing yet', key.id);
       return;
     }
@@ -1074,18 +1126,28 @@ struct KeyboardPage {
       return;
     }
     // 分词 idle (drawn before the typing ended) would type the engine's ‘
-    if (key.role === 'apostrophe' && !Typing.composing()) {
+    if (key.role === 'apostrophe' && name === "'" && !Typing.composing()) {
       return;
     }
     if (name.length === 1 && name >= 'a' && name <= 'z' && this.shift !== 'none') {
-      Typing.key(name.toUpperCase());
+      Typing.key(name.toUpperCase(), name.toUpperCase(), this.tapOf(key));
       if (this.shift === 'once') {
-        this.shift = 'none';
-        this.rebuild();
+        this.setShift('none');
       }
       return;
     }
-    Typing.key(name);
+    Typing.key(name, typed.plain, this.tapOf(key));
+  }
+
+  // where the finger came down on a typing key, for the slips the engine corrects by place
+  private tapOf(key: KeyNode): KeyTap | undefined {
+    const keys = this.scene?.keys ?? [];
+    const boxes = keys.map((k: KeyNode): TypingKey => {
+      const b = k.bounds;
+      return { send: k.actions.get('send') ?? '', left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+    });
+    return tapOn(boxes, keys.indexOf(key), this.downX, this.downY, this.getUIContext().vp2px(1),
+      this.shownBoard() === 'Nine', semicolonKey(this.shown.im, this.shown.scheme));
   }
 
   // the settings' pinyin keyboard, read as a field starts
@@ -1097,13 +1159,36 @@ struct KeyboardPage {
     this.rebuild();
   }
 
+  @Monitor('shown.tables')
+  tableChanged(): void {
+    this.closePopup();
+    this.rebuild();
+  }
+
+  // what the letters' swipes type
+  private letterFirsts(): string[] {
+    const firsts: string[] = [];
+    this.lists.forEach((l: KeyList, name: string) => {
+      if (/^full\/[a-z]$/.test(name) && l.first >= 0) {
+        firsts.push(l.items[l.first]);
+      }
+    });
+    return firsts;
+  }
+
+  // the roots of a table's key, where the keys show them all
+  private rootsOf(key: KeyNode): string | undefined {
+    const letter = /^full\/([a-z])$/.exec(key.shortcut ?? '');
+    return letter === null || this.shown.plain ? undefined : this.shown.table?.roots[letter[1]];
+  }
+
   // the engine's marks on the keys once it opens (it may open after the field's first build)
   @Monitor('shown.opens')
   engineOpened(): void {
     this.rebuild();
   }
 
-  @Monitor('shown.nine')
+  @Monitor('shown.nine', 'shown.scheme')
   nineChanged(): void {
     if (this.board === 'Text') {
       this.closePopup();
@@ -1126,6 +1211,8 @@ struct KeyboardPage {
     if (this.shift === 'once') {
       this.shift = 'none';
     }
+    // told again: the driver clears the log, and this process may be from before
+    this.loggedKeys = '';
     this.rebuild();
   }
 
@@ -1136,13 +1223,13 @@ struct KeyboardPage {
 
   // the letters board is the nine keys for pinyin where chosen; English keeps the 26 (its nine keys are not here)
   private shownBoard(): string {
-    return shownBoard(this.board, this.shown.nine, this.english, this.shown.plain);
+    return shownBoard(this.board, this.shown.im, this.shown.nine, this.shown.scheme, this.shown.plain);
   }
 
   // what the scene drew is as typing was then: 分词 in Shift's place (the nine keys' 1) and Return's face follow it
   @Monitor('shown.preedit')
   preeditChanged(): void {
-    if (separating(this.english, this.shown.preedit) !== this.builtComposing) {
+    if ((this.shown.preedit.length > 0) !== this.builtComposing) {
       this.rebuild();
     }
   }
@@ -1151,8 +1238,9 @@ struct KeyboardPage {
 
   // T9Keyboard.resolve and coded: while typing every digit is its code and 1 the separator; idle, 2–9 start the
   // spelling and 1, 0 type themselves (1 its first mark, no 连按 here)
-  private nineKey(d: string): void {
-    Typing.key(nineSend(d, Typing.composing(), this.shown.plain, nineKey));
+  private nineKey(d: string, tap: KeyTap | undefined): void {
+    const name = nineSend(d, Typing.composing(), this.shown.plain, nineKey);
+    Typing.key(name, name, tap);
   }
 
   // Android's ScrollColumn on the nine side: the syllables offered while typing, the marks else
@@ -1198,14 +1286,177 @@ struct KeyboardPage {
     .edgeEffect(EdgeEffect.None)
   }
 
+  // 选择输入法's rows, the enabled input methods; empty while it is not shown
+  @Local picker: string[] = [];
+  // the held candidate's menu and its text
+  @Local menu: MenuLine[] = [];
+  @Local menuOf: string = '';
+
+  @Monitor('menu')
+  menuChanged(): void {
+    Typing.menuOpen = this.menu.length > 0;
+  }
+
+  private pickerRows(): string[] {
+    return Typing.enabledMethods();
+  }
+
+  // Android's InputMethodPickerDialog, and AddMoreInputMethodsPrompt where there is one to switch to: none
+  @Builder
+  methodPicker() {
+    Column({ space: 4 }) {
+      Text(this.picker.length > 1 ? '选择输入法' : '没有输入法可供切换')
+        .fontSize(16)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(this.color('keyText'))
+        .padding(8)
+      if (this.picker.length > 1) {
+        List() {
+          ForEach(this.picker, (im: string) => {
+            ListItem() {
+              Text(nameOf(im))
+                .fontSize(18)
+                .fontColor(this.color(im === this.shown.im ? 'accentKey' : 'keyText'))
+                .width('100%')
+                .padding(10)
+            }
+            .onClick(() => {
+              this.picker = [];
+              Typing.chooseMethod(im);
+            })
+            .id(`pick-${im}`)
+          }, (im: string) => im)
+        }
+        .layoutWeight(1)
+        .scrollBar(BarState.Auto)
+      } else {
+        Text('您想添加更多输入法吗？').fontSize(15).fontColor(this.color('keyText')).padding(8).layoutWeight(1)
+      }
+      Row({ space: 24 }) {
+        Text('取消').fontSize(16).fontColor(this.color('keyText')).padding(10).onClick(() => this.picker = []).id('pick-cancel')
+        Blank()
+        Text(this.picker.length > 1 ? '输入法' : '添加')
+          .fontSize(16)
+          .fontColor(this.color('accentKey'))
+          .padding(10)
+          .onClick(() => {
+            this.picker = [];
+            Typing.openMethods();
+          })
+          .id('pick-settings')
+      }
+      .width('100%')
+    }
+    .alignItems(HorizontalAlign.Start)
+    .padding(12)
+    .width('100%')
+    .height('100%')
+    .backgroundColor(this.color('background'))
+  }
+
+  private held(index: number, text: string, paged: boolean): void {
+    this.menu = Typing.menu(index, text, paged);
+    this.menuOf = text;
+    if (this.menu.length > 0) {
+      KeyFeedback.buzz(true);
+    }
+  }
+
+  // Android's CandidateLearningMenu without its word card
+  @Builder
+  candidateMenu() {
+    Column() {
+      Text(this.menuOf)
+        .fontSize(16)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(this.color('keyText'))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .padding(10)
+      List() {
+        ForEach(this.menu, (line: MenuLine) => {
+          ListItem() {
+            Text(line.label)
+              .fontSize(16)
+              .fontColor(this.color(line.enabled ? 'keyText' : 'candidateComment'))
+              .width('100%')
+              .padding(10)
+              .id(`menu-${line.id}`)
+          }
+          .onClick(() => {
+            if (line.enabled) {
+              this.menu = line.then;
+              Typing.menuAct(line.id);
+            }
+          })
+        }, (line: MenuLine) => `${line.id}`)
+      }
+      .layoutWeight(1)
+      .scrollBar(BarState.Auto)
+    }
+    .alignItems(HorizontalAlign.Start)
+    .padding({ left: 12, right: 12 })
+    .width('75%')
+    .height('100%')
+    .backgroundColor(this.color('background'))
+    // a tap on the card beside its lines is not one outside it
+    .onClick(() => {})
+  }
+
   // TextKeyboard.switchCapsState
   private caps(lock: boolean): void {
-    if (lock) {
-      this.shift = this.shift === 'lock' ? 'none' : 'lock';
-    } else {
-      this.shift = this.shift === 'none' ? 'once' : 'none';
-    }
+    this.setShift(lock ? (this.shift === 'lock' ? 'none' : 'lock') : this.shift === 'none' ? 'once' : 'none');
+  }
+
+  private setShift(shift: string): void {
+    this.autoCaps.changed();
+    this.shift = shift;
     this.rebuild();
+  }
+
+  // KeyboardWindow.updateAutoCaps, for the letters
+  @Monitor('shown.capsTold')
+  capsTold(): void {
+    if (this.shownBoard() !== 'Text') {
+      return;
+    }
+    const next = this.autoCaps.next(this.shift, this.shown.wantsCaps);
+    if (next !== this.shift) {
+      this.shift = next;
+      this.rebuild();
+    }
+  }
+
+  @Monitor('shown.im')
+  methodChanged(): void {
+    this.closePopup();
+    this.expanded = false;
+    this.setShift('none');
+    this.capsTold();
+  }
+
+  // Android's notice above the keys, in the letters' row, which is empty while there is one
+  @Builder
+  offerRow() {
+    Row({ space: 14 }) {
+      if (this.shown.remembered !== undefined) {
+        Text(this.shown.rememberedSaid).fontSize(14).fontColor(this.color('candidateComment')).id('remembered')
+        Text('撤销').fontSize(14).fontColor(this.color('accentKey')).height('100%').onClick(() => Typing.unremember()).id('unremember')
+      } else {
+        Text('记住：').fontSize(14).fontColor(this.color('candidateComment'))
+        ForEach(this.shown.offers, (o: Offered) => {
+          Text(isTable(this.shown.im) ? `${o.word.text} ${o.word.code}` : o.word.text)
+            .fontSize(14)
+            .fontColor(this.color('accentKey'))
+            .height('100%')
+            .onClick(() => Typing.remember(o))
+            .id(`offer-${o.index}`)
+        }, (o: Offered) => `${o.id}:${o.index}`)
+      }
+    }
+    .height('35%')
+    .width('100%')
+    .padding({ left: 10 })
   }
 
   @Builder
@@ -1221,13 +1472,36 @@ struct KeyboardPage {
           this.drawBar();
         })
       Column() {
-        Text(this.shown.status.length > 0 ? this.shown.status : this.shown.preedit)
-          .id('preedit')
-          .fontSize(13)
-          .fontColor(this.color('candidateComment'))
+        if (this.shown.said.length === 0 && (this.shown.offers.length > 0 || this.shown.remembered !== undefined)) {
+          this.offerRow()
+        } else {
+          Row({ space: 14 }) {
+            // English's word is in the field
+            Text(this.shown.status.length > 0 ? this.shown.status : this.english() ? '' : this.shown.preedit)
+              .id('preedit')
+              .fontSize(13)
+              .fontColor(this.color('candidateComment'))
+              .maxLines(1)
+              .height('100%')
+              .layoutWeight(1)
+            // beside what is typed: a candidate is held while typing
+            if (this.shown.said.length > 0) {
+              Text(this.shown.said)
+                .fontSize(14)
+                .fontColor(this.color('candidateComment'))
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .constraintSize({ maxWidth: '70%' })
+                .id('said')
+              if (this.shown.undoable) {
+                Text('撤销').fontSize(14).fontColor(this.color('accentKey')).height('100%').onClick(() => Typing.undoAct()).id('undo-act')
+              }
+            }
+          }
           .height('35%')
           .width('100%')
-          .padding({ left: 10 })
+          .padding({ left: 10, right: 10 })
+        }
         Row() {
           if (this.shown.hasPreviousPage) {
             Text('‹')
@@ -1239,18 +1513,25 @@ struct KeyboardPage {
           Scroll(this.candidates) {
             Row() {
               ForEach(this.shown.candidates, (c: string, i: number) => {
-                Text(c)
-                  .id(`cand-${i}`)
-                  .fontSize(20)
-                  .fontColor(i === 0 && !this.shown.predicting ? this.color('accentKey') : this.color('candidateText'))
-                  .padding({ left: 12, right: 12 })
-                  .height('100%')
-                  .onClick(() => Typing.pick(i))
-              }, (c: string, i: number) => `${i}:${c}`)
+                Row({ space: 4 }) {
+                  Text(c)
+                    .id(`cand-${i}`)
+                    .fontSize(20)
+                    .fontColor(i === 0 && !this.shown.predicting ? this.color('accentKey') : this.color('candidateText'))
+                  if ((this.shown.hints[i] ?? '').length > 0) {
+                    Text(this.shown.hints[i]).id(`hint-${i}`).fontSize(13).fontColor(this.color('candidateComment'))
+                  }
+                }
+                .padding({ left: 12, right: 12 })
+                .height('100%')
+                .onClick(() => Typing.pick(i))
+                .gesture(LongPressGesture().onAction(() => this.held(i, c, true)))
+              }, (c: string, i: number) => `${i}:${c}:${this.shown.hints[i] ?? ''}`)
             }
           }
           .scrollable(ScrollDirection.Horizontal)
           .scrollBar(BarState.Off)
+          .align(Alignment.Start)
           .layoutWeight(1)
           if (this.shown.hasNextPage && !this.expanded) {
             Text('›')
@@ -1323,7 +1604,7 @@ struct KeyboardPage {
       ForEach(this.shownSymbols, (symbol: string, j: number) => {
         ListItem() {
           Text(symbol)
-            .fontSize(SYMBOL_SIZE * (Array.from(symbol).length > 1 ? SYMBOL_LONG : 1))
+            .fontSize(SYMBOL_SIZE * (oneCharacter(symbol) ? 1 : SYMBOL_LONG))
             .fontColor(this.color('keyText'))
             .textAlign(TextAlign.Center)
             .width('100%')
@@ -1378,9 +1659,9 @@ struct KeyboardPage {
 
   // Android's ScrollColumn: the items in the alt keys' text, so many in view, a tap types one as it is
   @Builder
-  scrollColumn(at: Box) {
+  scrollColumn(side: ScrollSide) {
     List() {
-      ForEach(this.scrollItems, (item: string) => {
+      ForEach(side.items, (item: string) => {
         ListItem() {
           Text(item)
             .fontSize(SCROLL_TEXT)
@@ -1388,7 +1669,7 @@ struct KeyboardPage {
             .textAlign(TextAlign.Center)
             .maxLines(1)
             .width('100%')
-            .height((at.bottom - at.top) / this.scrollShow)
+            .height((side.at.bottom - side.at.top) / side.show)
             .stateStyles({
               pressed: { .backgroundColor(this.color('keyPressHighlight')) },
               normal: { .backgroundColor(Color.Transparent) }
@@ -1397,9 +1678,9 @@ struct KeyboardPage {
         }
       }, (item: string, i: number) => `${i}:${item}`)
     }
-    .position({ x: at.left, y: at.top })
-    .width(at.right - at.left)
-    .height(at.bottom - at.top)
+    .position({ x: side.at.left, y: side.at.top })
+    .width(side.at.right - side.at.left)
+    .height(side.at.bottom - side.at.top)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
   }
@@ -1430,9 +1711,9 @@ struct KeyboardPage {
             this.symbolCategories(this.categoriesSlot)
             this.symbolGrid(this.gridSlot)
           }
-          if (this.scrollSlot !== undefined) {
-            this.scrollColumn(this.scrollSlot)
-          }
+          ForEach(this.scrollColumns, (side: ScrollSide) => {
+            this.scrollColumn(side)
+          }, (side: ScrollSide, i: number) => `${i}:${JSON.stringify(side)}`)
           if (this.nineSlot !== undefined) {
             this.nineSide(this.nineSlot)
           }
@@ -1442,14 +1723,48 @@ struct KeyboardPage {
       }
       .width('100%')
       .height('100%')
+      if (this.picker.length > 0) {
+        this.methodPicker()
+      }
+      if (this.menu.length > 0) {
+        Row() {
+          this.candidateMenu()
+        }
+        .justifyContent(FlexAlign.Center)
+        .width('100%')
+        .height('100%')
+        .backgroundColor('#66000000')
+        .onClick(() => this.menu = [])
+        .id('menu-out')
+      }
       Canvas(this.popCtx)
         .width('100%')
         .height('100%')
         .hitTestBehavior(HitTestMode.None)
+      if (this.shown.gate !== undefined) {
+        this.gatePage(this.shown.gate)
+      }
     }
     .width('100%')
     .height('100%')
     .backgroundColor(this.color('background'))
+  }
+
+  @Builder
+  gatePage(gate: PackGate) {
+    Column({ space: 12 }) {
+      Text(gate.title).fontSize(18).fontWeight(FontWeight.Bold).fontColor(this.color('keyText')).textAlign(TextAlign.Center)
+        .id('gate-title')
+      Text(gate.hint).fontSize(14).fontColor(this.color('keyText')).opacity(0.7).textAlign(TextAlign.Center).id('gate-hint')
+      Button('切换输入法').margin({ top: 8 }).onClick(() => Typing.switchAway()).id('gate-switch')
+    }
+    .justifyContent(FlexAlign.Center)
+    .padding(24)
+    .width('100%')
+    .height('100%')
+    .backgroundColor(this.color('background'))
+    .onClick(() => Typing.passGate())
+    .id('gate')
   }
 
   @Builder
@@ -1504,6 +1819,12 @@ class Env {
 class EnvInput {
   langKey: boolean = true;
   ime: string = 'pinyin';
+  schemeTypes: string[] = [];
+  table: string | undefined = undefined;
+  tableExtra: string | undefined = undefined;
+  roots: boolean = false;
+  tableLookUp: boolean = false;
+  lookingUp: boolean = false;
   composing: boolean = false;
   field: string = 'text';
   pad: string | undefined = undefined;
@@ -1516,7 +1837,9 @@ class EnvTexts {
   period: string = '.';
   returnIcon: string = 'enter';
   returnLabel: string = '回车';
+  confirm: string = '确定';
   punctuation: Record<string, string> = {};
+  other: Record<string, string> = {};
 
   constructor(imeName: string) {
     this.imeName = imeName;
@@ -1544,6 +1867,18 @@ class GridCell {
 
 class GridRow {
   cells: GridCell[] = [];
+}
+
+class ScrollSide {
+  readonly at: Box;
+  readonly items: string[];
+  readonly show: number;
+
+  constructor(at: Box, items: string[], show: number) {
+    this.at = at;
+    this.items = items;
+    this.show = show;
+  }
 }
 
 class Item {
@@ -1612,18 +1947,4 @@ function nowMs(): number {
 
 function textOf(res: resourceManager.ResourceManager, path: string): string {
   return util.TextDecoder.create('utf-8').decodeToString(res.getRawFileContentSync(path));
-}
-
-// Typing's key names; undefined for what it takes no key for
-function nameOf(key: KeyNode): string | undefined {
-  const role = key.role ?? '';
-  if (role === 'backspace' || role === 'space' || role === 'enter') {
-    return role;
-  }
-  if (role === 'confirm') {
-    return 'enter';
-  }
-  const send = key.actions.get('send') ?? '';
-  const sent = send.startsWith('commit:') ? send.substring('commit:'.length) : send;
-  return sent.length === 1 ? sent : undefined;
 }

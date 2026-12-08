@@ -14,6 +14,8 @@ crate-type = ["cdylib", "lib"]
 
 [dependencies]
 youmo-backup = { path = "../backup" }
+youmo-board = { path = "../board" }
+youmo-engine = { path = "../core" }
 youmo-typist = { path = "../typist" }
 youmo-pack = { path = "../pack" }
 youmo-scene = { path = "../scene" }
@@ -24,6 +26,12 @@ youmo-replay = { path = "../replay", optional = true }
 napi-ohos = { version = "1.2", default-features = false, features = ["napi8"] }
 napi-derive-ohos = "1.2"
 
+[dev-dependencies]
+# packs signed with the committed test key
+ed25519-dalek = { version = "2", default-features = false }
+sha2 = { version = "0.10", default-features = false }
+tempfile = "3"
+
 [features]
 # the consistency tests' replay, for a test HAP: never in the app's library
 replay = ["dep:youmo-replay"]
@@ -31,9 +39,6 @@ replay = ["dep:youmo-replay"]
 [build-dependencies]
 # its link flags are added only when building for HarmonyOS (build.rs)
 napi-build-ohos = "1.2"
-
-[dev-dependencies]
-tempfile = "3"
 
 [lints.rust]
 # the N-API glue the macros write, hilog, and descriptors handed to the binding (ohos.rs alone)

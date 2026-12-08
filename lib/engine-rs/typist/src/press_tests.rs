@@ -1,0 +1,191 @@
+//! What a finger does past typing a key: where it touched one, and a held candidate's menu.
+
+use crate::menu::{MenuLine, TABLES, WORDS};
+use crate::touch::{KeyBox, Tap};
+use crate::typist::{ItemList, Key, Reply, Typist};
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+use youmo_engine::runtime::keyboard::AGAIN;
+use youmo_host::key::{KeyStates, KeySyms};
+use youmo_pack::testing::{scratch, stored_zip};
+
+fn repo(path: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..").join(path)
+}
+
+fn open(name: &str, user_dir: Option<&Path>) -> Typist {
+    let p = scratch(name).join("text.youmopack");
+    let data = std::fs::read(repo("lib/engine-rs/parity/fixture.data")).unwrap();
+    std::fs::write(&p, stored_zip(&[("manifest.json", b"{}"), ("engine/pinyin.data", &data)])).unwrap();
+    Typist::open(&p, user_dir, 8 * 3_600_000, Duration::ZERO).unwrap()
+}
+
+fn typed(t: &mut Typist, keys: &str) -> Reply {
+    keys.chars().map(|c| t.key(Key::Char(c), true).unwrap()).last().unwrap()
+}
+
+// 40 by 56 dp keys, the second row half a key in, the third one and a half
+fn qwerty() -> Vec<KeyBox> {
+    let row = |keys: &str, at: f32, top: f32| {
+        let key = |(i, char): (usize, char)| {
+            let left = at + 40.0 * i as f32;
+            KeyBox { char, left, top, right: left + 40.0, bottom: top + 56.0 }
+        };
+        keys.chars().enumerate().map(key).collect::<Vec<_>>()
+    };
+    [row("qwertyuiop", 0.0, 0.0), row("asdfghjkl", 20.0, 56.0), row("zxcvbnm", 60.0, 112.0)].concat()
+}
+
+fn tap(keys: &[KeyBox], c: char, dx: f32) -> Tap<'_> {
+    let hit = keys.iter().position(|k| k.char == c).unwrap();
+    let k = keys[hit];
+    Tap { keys, hit, x: (k.left + k.right) / 2.0 + dx * (k.right - k.left), y: (k.top + k.bottom) / 2.0 }
+}
+
+#[test]
+fn a_touch_is_told_by_its_key_and_the_keys_around() {
+    let keys = qwerty();
+    let t = tap(&keys, 'g', 0.4).touch().unwrap();
+    assert!((t.dx - 0.4).abs() < 1e-5 && t.dy == 0.0 && (t.width_dp, t.height_dp) == (40.0, 56.0), "{t:?}");
+    let near: String = t.near.iter().map(|n| char::from(n.char as u8)).collect();
+    assert_eq!(near, "fhtyv");
+    assert_eq!((t.near[1].nx, t.near[1].ny, t.near[2].nx, t.near[2].ny), (1.0, 0.0, -0.5, -1.0));
+    // a split keyboard's second g: the copy nearest counts
+    let mut split = qwerty();
+    split.push(KeyBox { char: 'h', left: 1000.0, top: 56.0, right: 1040.0, bottom: 112.0 });
+    assert_eq!(tap(&split, 'g', 0.0).touch().unwrap().near[1].nx, 1.0);
+    // a key two rows high is beside both
+    let tall = KeyBox { char: '0', left: 400.0, top: 0.0, right: 440.0, bottom: 112.0 };
+    let with_tall = [qwerty(), vec![tall]].concat();
+    let near: String =
+        tap(&with_tall, '0', 0.0).touch().unwrap().near.iter().map(|n| char::from(n.char as u8)).collect();
+    assert_eq!(near, "pl");
+    assert!(Tap { keys: &keys, hit: 99, x: 0.0, y: 0.0 }.touch().is_none());
+}
+
+#[test]
+fn a_letter_touched_by_its_neighbour_is_read_as_that_too() {
+    let mut t = open("touch", None);
+    let keys = qwerty();
+    let wo = typed(&mut t, "wo").candidates[0].clone();
+    let mut at = |dx: f32| {
+        t.reset().unwrap();
+        typed(&mut t, "w");
+        t.key_at(Key::Char('i'), tap(&keys, 'i', dx), true).unwrap().candidates[0].clone()
+    };
+    assert_ne!(at(0.0), wo);
+    assert_eq!(at(0.48), wo);
+}
+
+fn line(lines: &[MenuLine], label: &str) -> MenuLine {
+    lines.iter().find(|l| l.label == label).unwrap_or_else(|| panic!("{label}: {lines:?}")).clone()
+}
+
+#[test]
+fn a_held_candidate_is_pinned_put_back_blocked_and_each_taken_back() {
+    let dir = scratch("menu-user").join("user");
+    let mut t = open("menu", Some(&dir));
+    let shown = typed(&mut t, "n").candidates;
+    let (first, second) = (shown[0].clone(), shown[1].clone());
+    let lines = t.menu(1, &second, true, true).unwrap();
+    let done = t.menu_act(line(&lines, "固定首位").id).unwrap();
+    assert_eq!((done.said.clone(), done.reply.candidates[0].clone()), (format!("已固定「{second}」"), second.clone()));
+    assert_eq!(t.list_items(ItemList::Pins).unwrap().len(), 1);
+    let undone = t.undo_act(done.undo).unwrap();
+    assert_eq!((undone.said.as_str(), &undone.reply.candidates), ("", &shown));
+    assert_eq!(t.undo_act(done.undo).unwrap().said, "已经撤销不了了");
+    // 往后排, by its place in the whole list
+    let lines = t.menu(0, &first, false, true).unwrap();
+    let done = t.menu_act(line(&lines, "往后排").id).unwrap();
+    assert!(!done.reply.candidates.contains(&first) && done.said == format!("已把「{first}」往后排"), "{done:?}");
+    assert_eq!(t.list_items(ItemList::Demoted).unwrap().len(), 1);
+    t.undo_act(done.undo).unwrap();
+    // 屏蔽 asks first: the line itself does nothing
+    let lines = t.menu(0, &first, true, true).unwrap();
+    let block = line(&lines, "屏蔽");
+    let asks: Vec<_> = block.then.iter().map(|l| (l.label.as_str(), l.enabled)).collect();
+    let reach = format!("以后打字、手写、语音、联想都不再出现「{first}」。");
+    assert_eq!(asks, [(reach.as_str(), false), ("取消", true), ("确定屏蔽", true)]);
+    assert_eq!(t.menu_act(block.id).unwrap().reply.candidates, shown);
+    let done = t.menu_act(block.then[2].id).unwrap();
+    assert!(!done.reply.candidates.contains(&first) && done.said == format!("已屏蔽「{first}」"), "{done:?}");
+    t.undo_act(done.undo).unwrap();
+    // 为什么排在这, with its report to copy
+    let lines = t.menu(0, &first, true, true).unwrap();
+    let why = line(&lines, "为什么排在这").then;
+    assert_eq!((why[0].enabled, why[1].label.as_str()), (false, "复制给开发者"));
+    assert!(t.menu_act(why[1].id).unwrap().copy.is_some_and(|c| c.contains(&first)));
+}
+
+#[test]
+fn a_menu_whose_list_changed_does_nothing_and_says_so() {
+    let mut t = open("stale", None);
+    let shown = typed(&mut t, "n").candidates;
+    let lines = t.menu(1, &shown[1], true, true).unwrap();
+    t.reset().unwrap();
+    let done = t.menu_act(line(&lines, "固定首位").id).unwrap();
+    assert_eq!((done.said.as_str(), done.undo), ("候选已经变了，没做", 0));
+    typed(&mut t, "n");
+    assert_eq!(t.menu(1, &shown[1], true, false).unwrap(), [], "a field not to learn from");
+    assert_eq!(t.menu(1, "no such", true, true).unwrap(), []);
+    t.reset().unwrap();
+    let marks = typed(&mut t, "$").candidates;
+    assert_eq!(t.menu(0, &marks[0], true, true).unwrap(), []);
+}
+
+#[test]
+fn the_menus_texts_are_the_apps() {
+    let xml = std::fs::read_to_string(repo("app/src/main/res/values-zh-rCN/strings.xml")).unwrap();
+    let app = |name: &str| {
+        let at = xml.find(&format!("name=\"{name}\"")).unwrap_or_else(|| panic!("{name}"));
+        let rest = &xml[at + xml[at..].find('>').unwrap() + 1..];
+        let rest = rest.trim_start();
+        let text = if rest.starts_with("<item") { &rest[rest.find('>').unwrap() + 1..] } else { rest };
+        text[..text.find('<').unwrap()].to_string()
+    };
+    // `cancel` is the system's
+    for (name, text) in WORDS.iter().filter(|w| w.0 != "cancel") {
+        assert_eq!(*text, app(name), "{name}");
+    }
+    for (im, name) in TABLES {
+        assert_eq!(name, app(&im.replace("engine-", "im_")), "{im}");
+    }
+}
+
+// English without suggestions lets its keys through: the code that rereads a list (an act undone) is none of them
+#[test]
+fn a_list_reread_in_english_without_suggestions_types_nothing() {
+    let mut t = open("typist-reread-english", None);
+    t.set_word_hints(false);
+    t.set_method("keyboard-us", true).unwrap();
+    assert_eq!(t.key(Key::Char('a'), true).unwrap().commit, "a");
+    assert_eq!(t.press(KeySyms::from_unicode(AGAIN), None).unwrap().commit, "");
+}
+
+#[test]
+fn the_nine_keys_are_pinyins_whatever_was_typed_with() {
+    let mut t = open("typist-nine-from-english", None);
+    t.set_method("keyboard-us", true).unwrap();
+    t.set_nine(false).unwrap();
+    assert_eq!(t.method(), "engine-pinyin");
+    assert!(typed(&mut t, "wo").candidates.len() > 1);
+}
+
+// the router resets a session that failed and tells that answer: the failure is only in the host's count
+#[test]
+fn a_failure_the_hosts_answer_does_not_tell_is_an_error() {
+    let mut t = open("typist-failed-key", None);
+    assert_eq!(typed(&mut t, "w").preedit, "w");
+    // one whose data the pack lacks, behind the typist's back
+    t.host.set_current_input_method(t.time(), "engine-wubi".into()).unwrap();
+    t.host.send_key(t.time(), 'g' as i32, KeyStates::VIRTUAL, false, true, 0, None).unwrap();
+    t.host.set_current_input_method(t.time(), "engine-pinyin".into()).unwrap();
+    assert!(t.key(Key::Char('o'), true).is_err());
+    t.reset().unwrap();
+    // one of the expanded candidates' is not the next key's
+    t.host.set_current_input_method(t.time(), "engine-wubi".into()).unwrap();
+    t.host.send_key(t.time(), 'g' as i32, KeyStates::VIRTUAL, false, true, 0, None).unwrap();
+    t.host.set_current_input_method(t.time(), "engine-pinyin".into()).unwrap();
+    t.candidates(0, 5).unwrap();
+    assert_eq!(typed(&mut t, "w").preedit, "w");
+}
