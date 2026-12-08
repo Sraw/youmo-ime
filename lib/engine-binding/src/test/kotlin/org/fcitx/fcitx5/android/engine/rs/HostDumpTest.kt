@@ -11,7 +11,7 @@ import java.io.File
 import kotlin.random.Random
 
 /**
- * The Rust host's golden files (lib/engine-rs/parity/host, held line for line by `cargo test`'s tests/host_dump.rs):
+ * The Rust host's golden files (lib/engine-rs/parity/host, held line for line by `cargo test`'s youmo-replay):
  * [HostDump] scripts through the Kotlin [org.fcitx.fcitx5.android.host.HostCore] on the Rust engine. `-Pparity.record=true`
  * writes them anew; otherwise the Kotlin core is held to them too.
  */

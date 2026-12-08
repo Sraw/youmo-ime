@@ -1,13 +1,9 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
-// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
-
-//! The Kotlin `HostCore`'s dumps (`parity/host/case-N.tsv`, recorded by lib/engine-binding's HostDumpTest on the
-//! Rust engine) held to the Rust `HostCore`'s line for line: the same engine, data and modules on both sides, so
-//! a difference is the host's.
+//! The host layer: HostDump's scripts through a [HostCore] on the dumps' engines, the app's module files, OpenCC's s2tw
+//! and its Unicode names, the clock the script moves.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -30,16 +26,14 @@ use youmo_host::quickphrase::QuickPhraseHooks;
 use youmo_host::quickphrase_book::{QuickPhraseBook, QuickPhraseEntry};
 use youmo_host::quickphrase_table::{FilePkgDataDir, PkgDataDir, QuickPhraseTable};
 
+use crate::read;
+
 /// The engines' wall clock at the host's uptime 0, as the Kotlin side's `VirtualHostClock(EPOCH)`.
 const EPOCH: i64 = 1_765_000_000_000;
 
-fn repo() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..")
-}
-
-fn parity(name: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity").join(name)
-}
+pub(crate) const PKGDATA: &str = "app/src/main/host-assets/pkgdata";
+pub(crate) const QUICKPHRASE_USER: &str = "lib/ime-core/src/test/resources/host/quickphrase-fixture/user";
+pub(crate) const OPENCC: &str = "lib/ime-dict-tool/opencc";
 
 struct At(AtomicI64);
 
@@ -47,7 +41,6 @@ impl LearnClock for At {
     fn now(&self) -> i64 {
         self.0.load(Ordering::SeqCst)
     }
-
     fn offset(&self, _at: i64) -> i32 {
         0
     }
@@ -74,15 +67,11 @@ impl EngineHost for Lent<'_, '_> {
     }
 }
 
-fn read(p: &Path) -> Vec<u8> {
-    std::fs::read(p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
-}
-
 /// The app's module files: its punctuation, its quick input files with the user's own entries ([r]'s `mine`).
-fn files(r: DumpReload) -> ModuleFiles {
-    let pkg = repo().join("app/src/main/host-assets/pkgdata");
-    let punc = String::from_utf8(read(&pkg.join("punctuation/punc.mb.zh_CN"))).unwrap();
-    let user = FilePkgDataDir(repo().join("lib/ime-core/src/test/resources/host/quickphrase-fixture/user"));
+fn files(root: &Path, r: DumpReload) -> ModuleFiles {
+    let pkg = root.join(PKGDATA);
+    let punc = String::from_utf8(read(&pkg.join("punctuation/punc.mb.zh_CN"))).expect("punctuation is UTF-8");
+    let user = FilePkgDataDir(root.join(QUICKPHRASE_USER));
     let app = FilePkgDataDir(pkg);
     let table = QuickPhraseTable::load(&[&user as &dyn PkgDataDir, &app]);
     let mine = |content: &str, note: &str| QuickPhraseEntry {
@@ -105,32 +94,32 @@ fn files(r: DumpReload) -> ModuleFiles {
     }
 }
 
-/// The app's modules over its own data: its module files, OpenCC's s2tw, its Unicode names.
-fn inputs(setup: &DumpSetup, learn: Arc<At>) -> ModuleInputs {
-    let pkg = repo().join("app/src/main/host-assets/pkgdata");
-    let f = files(DumpReload { half_width: setup.half_width, chttrans: setup.chttrans.clone(), mine: true });
+fn inputs(root: &Path, setup: &DumpSetup, learn: Arc<At>) -> ModuleInputs {
+    let f = files(root, DumpReload { half_width: setup.half_width, chttrans: setup.chttrans.clone(), mine: true });
     let mut inputs = ModuleInputs::new(f.punctuation_profile);
     inputs.punctuation_config = f.punctuation_config;
     inputs.chttrans_enabled = f.chttrans_enabled;
     inputs.quick_phrases = f.quick_phrases;
-    let opencc = repo().join("lib/ime-dict-tool/opencc");
+    let opencc = root.join(OPENCC);
     let dicts: Vec<_> = ChineseConverter::S2TW
         .iter()
-        .map(|n| OpenCcData::parse(&String::from_utf8(read(&opencc.join(format!("{n}.txt")))).unwrap()))
+        .map(|n| OpenCcData::parse(&String::from_utf8(read(&opencc.join(format!("{n}.txt")))).expect("UTF-8")))
         .collect();
-    let mut converter =
-        Some(ChineseConverter::s2tw(&OpenCcData::read(OpenCcData::write(&dicts).unwrap()).unwrap()).unwrap());
+    let mut converter = Some(
+        ChineseConverter::s2tw(&OpenCcData::read(OpenCcData::write(&dicts).expect("writes")).expect("reads"))
+            .expect("s2tw"),
+    );
     inputs.converter = Box::new(move || converter.take());
     inputs.quick_phrase_hooks = QuickPhraseHooks { now: Box::new(move || learn.now()), ..Default::default() };
-    let unicode = pkg.join("unicode/charselectdata");
+    let unicode = root.join(PKGDATA).join("unicode/charselectdata");
     inputs.char_select_data = Box::new(move || std::fs::read(&unicode).ok());
     inputs.background = Box::new(|job| job());
     inputs
 }
 
 /// [script] through a core on the dumps' engines, its lines.
-fn run(data: &PinyinData<'_>, script: &str) -> String {
-    let blobs = DumpBlobs(Some(parity("engine/files")));
+pub(crate) fn run(root: &Path, data: &PinyinData<'_>, script: &str) -> String {
+    let blobs = DumpBlobs(Some(root.join(crate::PARITY).join("engine/files")));
     let learn = Arc::new(At(AtomicI64::new(EPOCH)));
     let clock = Clock::shared();
     let mut out = String::new();
@@ -153,7 +142,7 @@ fn run(data: &PinyinData<'_>, script: &str) -> String {
         host.first_run = setup.first_run;
         host.show_input_method_information = setup.show_info;
         let strings = HostStrings::english();
-        let modules = ChineseModules::new(inputs(&setup, learn.clone()), &strings);
+        let modules = ChineseModules::new(inputs(root, &setup, learn.clone()), &strings);
         let engines = Rc::new(RefCell::new(engines));
         let mut context = |im: &str, c: &Context, learning: bool| engines.borrow_mut().context(im, c, learning);
         let mut core = HostCore::new(Box::new(Lent(engines.clone())), host, Some(modules));
@@ -163,6 +152,7 @@ fn run(data: &PinyinData<'_>, script: &str) -> String {
         for e in core.take_events() {
             host_dump::event(&e, &mut out);
         }
+        let mut files = |r: DumpReload| files(root, r);
         let mut platform = DumpPlatform { at: &mut at, context: &mut context, files: &mut files };
         for l in lines {
             host_dump::line(&mut core, l, &mut platform, &mut out);
@@ -172,34 +162,8 @@ fn run(data: &PinyinData<'_>, script: &str) -> String {
 }
 
 /// A case's script back from its dump: the lines it echoed.
-fn script_of(dump: &str) -> String {
+pub(crate) fn script_of(dump: &str) -> String {
     let lines: Vec<&str> =
         dump.lines().filter(|l| l.starts_with(['@', '>', '?', '#']) || l.starts_with("tick ")).collect();
     lines.join("\n")
-}
-
-/// Lines known to differ, by case: listed so any other difference fails, and a fixed one too.
-const KNOWN: &[(usize, &[usize])] = &[];
-
-#[test]
-fn host_core_tells_as_kotlin() {
-    let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
-    let data = PinyinData::open(&buf, true).expect("the fixture opens");
-    let mut cases = 0;
-    for n in 0.. {
-        let Ok(expected) = std::fs::read_to_string(parity(&format!("host/case-{n}.tsv"))) else { break };
-        let actual = run(&data, &script_of(&expected));
-        let known: &[usize] = KNOWN.iter().find(|k| k.0 == n).map_or(&[], |k| k.1);
-        let mut differing = Vec::new();
-        for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-            if e != a {
-                assert!(known.contains(&(i + 1)), "case-{n} line {}:\n  kotlin: {e}\n  rust:   {a}", i + 1);
-                differing.push(i + 1);
-            }
-        }
-        assert_eq!(expected.lines().count(), actual.lines().count(), "case-{n}: lines");
-        assert_eq!(differing, known, "case-{n}: the known differences");
-        cases += 1;
-    }
-    assert_eq!(cases, 32, "the host cases: a case-n.tsv missing ends the run early");
 }

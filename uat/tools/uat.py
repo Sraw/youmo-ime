@@ -10,10 +10,18 @@
                                    the resource packs (app/build/packs: ./gradlew :app:packs) imported
                                    first, the voice pack too unless --no-voice; --voice-fun: the enhanced one
                                    instead, its cases run (needs=voicefun:), the basic pack's elsewhere
+  uat.py run --platform ios [--sim NAME] [--pack P] [--ids …] [--keep]
+                                   the cases tagged for iOS on that simulator (a clone of its own; ios/tools/build.sh
+                                   first), the app importing the text pack P; results in dev/uat-out/<day>-ios-<ver>/
+  uat.py run --platform harmony [--hdc SERIAL] [--real-device] [--ids …]
+                                   the cases tagged for HarmonyOS on that emulator (a device only with --real-device:
+                                   each case clears the app's data), the app's debug HAP installed by hdc first (its
+                                   keyboard logs the keys' places); results in dev/uat-out/<day>-harmony-<ver>/
   uat.py packs [--port P] [--no-voice | --voice-fun]  the packs imported into the app on emulator-P (installed);
                                    --voice-fun: the enhanced voice pack (:app:packVoiceFunPack) in the voice slot
   uat.py mark <run> <id> 通过|失败 [note]
   uat.py list [--areas …]          the registered cases, their group and kind
+  uat.py platforms                 the cases on Android alone that could be tagged for iOS and HarmonyOS too
 
 Cases live in uat/scripts/<file stem>.py (one per uat/*.md); the .md stays the source of truth:
 a script follows its case's 前提/操作/预期, and the caption under a screenshot is the case's 预期.
@@ -26,17 +34,21 @@ PackImportProvider; the reset between cases keeps them; a release run imports th
 Output is kept short on purpose (counts and paths): an agent reading it re-reads its context.
 """
 import argparse
+import ast
 import datetime
 import hashlib
 import importlib.util
+import inspect
 import io
 import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import threading
 import time
 import traceback
@@ -278,12 +290,26 @@ def jvm_line(line):
     return line.startswith("- **JVM**") and not NO_JVM.match(line.split("：", 1)[-1])
 
 
+# the platforms= a case may name; a case naming none runs on Android alone
+PLATFORMS = {"android": "Android", "ios": "iOS", "harmony": "鸿蒙"}
+
+
+def platforms_of(tag):
+    """platforms= ("android,ios,harmony") as a tuple; None: Android alone"""
+    names = tuple(tag.split(",")) if tag else ("android",)
+    unknown = [p for p in names if p not in PLATFORMS]
+    if unknown:
+        raise ValueError(f"unknown platforms {unknown}, not one of {','.join(PLATFORMS)}")
+    return names
+
+
 CASES = {}
 
 
 class Case:
-    def __init__(self, fn, id, base, page, mutates, clean, visual, needs, heavy=False):
+    def __init__(self, fn, id, base, page, mutates, clean, visual, needs, heavy=False, platforms=("android",)):
         self.fn, self.id, self.base, self.page, self.heavy = fn, id, base, page, heavy
+        self.platforms = platforms
         self.mutates, self.clean, self.visual, self.needs = mutates, clean, visual, needs
         self.area = ""
         self.title = self.expect = ""
@@ -291,6 +317,9 @@ class Case:
     def unmet(self, d):
         """(Skip or Blocked, why) when this device or build cannot run the case, else None: checked
         before the reset, so a case for the emulator or the voice build costs nothing elsewhere"""
+        # first: a driver of another platform has none of the attributes the needs= below read
+        if getattr(d, "platform", "android") not in self.platforms:
+            return Elsewhere, f"别的平台：这条只在 {','.join(self.platforms)} 上跑（platforms=）"
         if not self.needs:
             return None
         kinds, why = self.needs.split(":", 1)
@@ -340,7 +369,7 @@ class Case:
         return 3
 
 
-def case(id, base="B0", page=None, mutates=False, clean=False, visual=False, needs=None, heavy=False):
+def case(id, base="B0", page=None, mutates=False, clean=False, visual=False, needs=None, heavy=False, platforms=None):
     """mutates: False (no commit, nothing changed), "learn" (commits text the engine may learn
     from), True (changes settings, words, the system). clean: the case needs no learning before it.
     visual: part of the 预期 is only seen on a screenshot -> 待看图 unless a machine check failed.
@@ -350,7 +379,9 @@ def case(id, base="B0", page=None, mutates=False, clean=False, visual=False, nee
     records it from those; the Class.method names, separated by 、, must each carry it too; a case with a **JVM** line and no
     script is registered so by load_scripts, its tests read off @Uat): those four are 在别处跑 where unmet, no reset. heavy: the case loads the host (a big
     lexicon compiled, an upgrade, the heap measured): run last, alone, with the other devices idle,
-    so its load does not break the timing (long presses, quick taps) of a case beside it."""
+    so its load does not break the timing (long presses, quick taps) of a case beside it. platforms: "android,ios,harmony"
+    where the case runs on those too; it may then use DRIVER_STEPS alone (platform_problems)."""
+    platforms = platforms_of(platforms)
     if page is None:
         page = "设置" if base == "B0-设置" else "text"
 
@@ -358,7 +389,7 @@ def case(id, base="B0", page=None, mutates=False, clean=False, visual=False, nee
         # one id twice: the later would replace the earlier and its check would never run
         if id in CASES:
             raise ValueError(f"uat case {id} defined twice")
-        CASES[id] = Case(fn, id, base, page, mutates, clean, visual, needs, heavy)
+        CASES[id] = Case(fn, id, base, page, mutates, clean, visual, needs, heavy, platforms)
         return fn
     return deco
 
@@ -569,7 +600,66 @@ def build_dumper():
     return dex
 
 
-class Device:
+# what a case may ask of the keyboard on any platform: a case tagged for more than Android asks nothing else
+DRIVER_STEPS = ("type", "press", "space", "bksp", "enter", "cands", "pick", "preedit", "field_text", "expect_field",
+                "clear", "shot", "open_field", "step")
+
+
+class Driver:
+    """one platform's hands on the keyboard: each of DRIVER_STEPS. Android's is Device; a platform's driver that
+    cannot do a step yet blocks the case there, naming the platform"""
+    platform = None
+    NAME = None
+
+    def _cannot(self, what):
+        raise Blocked(f"{self.NAME} 的驱动还不会{what}")
+
+    def type(self, keys, after=None):
+        self._cannot(f"点键 {keys!r}")
+
+    def press(self, name, n=1, after=None):
+        self._cannot(f"点 {name} 键")
+
+    def space(self):
+        self.press("space")
+
+    def bksp(self, n=1):
+        self.press("bksp", n)
+
+    def enter(self):
+        self.press("enter")
+
+    def cands(self, timeout=8, want=None):
+        self._cannot("读候选栏")
+
+    def pick(self, which, *, after=0.6):
+        self._cannot(f"选候选 {which!r}")
+
+    def preedit(self):
+        self._cannot("读码行")
+
+    def field_text(self):
+        self._cannot("读输入框")
+
+    def expect_field(self, want, timeout=3.0, msg=None):
+        self._cannot("读输入框")
+
+    def clear(self):
+        self._cannot("清空输入框")
+
+    def shot(self, region="kb", note=""):
+        self._cannot("截图")
+
+    def open_field(self, name):
+        self._cannot(f"打开测试页的「{name}」框")
+
+    def step(self, name):
+        self._step = name
+
+
+class Device(Driver):
+    platform, NAME = "android", "Android"
+
     def __init__(self, port, run=None, voice=True, voice_fun=False):
         self.port = str(port)
         # the voice pack imported, the clip microphone there (a debug build): the voice cases run here; the basic
@@ -1380,6 +1470,9 @@ class Device:
             time.sleep(0.1)
         raise Blocked(f"输入测试台：读了 {TESTBED_READS} 次，输入法的批量编辑还没结束")
 
+    def open_field(self, name):
+        self.open_page(name)
+
     def open_page(self, page="text"):
         """the test page showing one field, tapped: the keyboard is up"""
         if not self._webview:
@@ -1706,6 +1799,374 @@ class Device:
         if self.run:
             self.run.add_shot(self.case, im, note)
         return im
+
+
+class IosLoop:
+    """the XCUITest command loop (ios/UITests/UatLoop.swift) through a directory: a command written as <n>.cmd
+    (json: op and its arguments), its answer read from <n>.out (value, or error)"""
+
+    def __init__(self, dir, proc=None, timeout=60):
+        self.dir, self.proc, self.timeout, self.n = dir, proc, timeout, 0
+
+    def call(self, op, timeout=None, **args):
+        self.n += 1
+        cmd, out = (os.path.join(self.dir, f"{self.n}.{x}") for x in ("cmd", "out"))
+        write_atomic(cmd, json.dumps({"op": op, **args}, ensure_ascii=False))
+        end = time.time() + (timeout or self.timeout)
+        while not os.path.exists(out):
+            if self.proc and self.proc.poll() is not None:
+                raise Blocked(f"iOS 的测试循环已退出（{op}）")
+            if time.time() > end:
+                raise Blocked(f"iOS 的测试循环没有回答 {op}")
+            time.sleep(0.05)
+        with open(out, encoding="utf-8") as f:
+            r = json.load(f)
+        os.remove(out)
+        if os.path.exists(cmd):
+            os.remove(cmd)
+        if r.get("error"):
+            raise Blocked(f"iOS：{r['error']}")
+        return r.get("value")
+
+
+# the iOS keyboard's keys by accessibility id: key-<this>; a character or step name not here is its own
+IOS_KEYS = {" ": "space", ",": "comma", ".": "period", "bksp": "backspace"}
+# the baselines the iOS keyboard has, as the app's launch arguments (its only input method is pinyin)
+IOS_BASES = {"B0": []}
+IOS_BUNDLE = "io.github.sraw.youmo"
+
+
+class IosDriver(Driver):
+    """iOS: the keyboard on a simulator, through an XCUITest command loop (IosLoop); keys, candidates and the field
+    by their accessibility ids alone, so a new look of the keyboard leaves the driver as it is"""
+    platform, NAME = "ios", "iOS"
+
+    def __init__(self, udid, run=None, loop=None):
+        self.udid, self.run, self.loop = udid, run, loop
+        self.port = f"ios-{udid[:8]}"
+        self._step = None
+
+    def _do(self, what, op, **args):
+        if not self.loop:
+            self._cannot(what)
+        return self.loop.call(op, **args)
+
+    def _tap(self, id, what):
+        self._do(what, "tap", id=f"key-{IOS_KEYS.get(id, id)}")
+
+    def type(self, keys, after=None):
+        for ch in keys:
+            self._tap(ch, f"点键 {keys!r}")
+        if after:
+            time.sleep(after)
+
+    def press(self, name, n=1, after=None):
+        for _ in range(n):
+            self._tap(name, f"点 {name} 键")
+        if after:
+            time.sleep(after)
+
+    def _bar(self):
+        got = self._do("读候选栏", "list", prefix="cand-") or []
+        return [label for _, label in sorted(got, key=lambda x: int(x[0].rsplit("-", 1)[1]))]
+
+    def cands(self, timeout=8, want=None):
+        end = time.time() + timeout
+        while True:
+            c = self._bar()
+            if (c and (want is None or any(want in x for x in c))) or time.time() >= end:
+                return c
+            time.sleep(0.3)
+
+    def pick(self, which, *, after=0.6):
+        c = self._bar()
+        if isinstance(which, int):
+            i = which - 1 if 0 < which <= len(c) else None
+        else:
+            i = next((i for i, t in enumerate(c) if t == which or t.split(" ", 1)[0] == which), None)
+        if i is None:
+            raise Fail(f"没有候选 {which!r}：{c}")
+        self._do(f"选候选 {which!r}", "tap", id=f"cand-{i}")
+        if after:
+            time.sleep(after)
+        return c[i]
+
+    def preedit(self):
+        return self._do("读码行", "label", id="preedit") or ""
+
+    def field_text(self):
+        return self._do("读输入框", "value", id="field") or ""
+
+    def expect_field(self, want, timeout=3.0, msg=None):
+        ok = want if callable(want) else (lambda t: t == want)
+        end = time.time() + timeout
+        while True:
+            got = self.field_text()
+            if ok(got):
+                return got
+            if time.time() >= end:
+                raise Fail(msg.replace("{got}", got) if msg else f"框里是「{got}」，不是「{want}」")
+            time.sleep(0.2)
+
+    def clear(self):
+        # a backspace takes a letter of the pinyin or a character of the field; bounded by what was there
+        for _ in range(len(self.field_text()) + 64):
+            if not self.field_text() and not self._bar():
+                return
+            self._tap("bksp", "清空输入框")
+        raise Fail(f"清不空：框里还有「{self.field_text()}」")
+
+    def shot(self, region="kb", note=""):
+        """the whole screen at any region: the keyboard's place is not read on iOS yet"""
+        if not self.loop:
+            self._cannot("截图")
+        from PIL import Image
+        png = subprocess.run(["xcrun", "simctl", "io", self.udid, "screenshot", "--type=png", "-"],
+                             capture_output=True, check=True).stdout
+        im = Image.open(io.BytesIO(png)).convert("RGB")
+        im = im.resize((360, max(1, int(im.height * 360 / im.width))))
+        if self.run:
+            self.run.add_shot(self.case, im, note)
+        return im
+
+    def open_field(self, name):
+        if name != "text":
+            raise Blocked(f"iOS 的测试 App 只有一个框，没有「{name}」")
+        self._do(f"打开「{name}」框", "tap", id="field")
+
+    def reach(self, base, page):
+        """the case's baseline afresh: the app relaunched with nothing learned, its field focused, our keyboard up"""
+        if base not in IOS_BASES:
+            raise Blocked(f"iOS 的键盘还没有基线 {base}")
+        if page not in (None, "text"):
+            raise Blocked(f"iOS 的测试 App 只有一个框，没有「{page}」")
+        self._do("重开 App", "terminate")
+        self.forget_learned()
+        self._do("重开 App", "launch", args=IOS_BASES[base], timeout=240)
+
+    def forget_learned(self):
+        """the engine's learned words (the App Group's engine/) gone, the keyboard process stopped so it reads anew"""
+        group = subprocess.run(["xcrun", "simctl", "get_app_container", self.udid, IOS_BUNDLE,
+                                f"group.{IOS_BUNDLE}"], capture_output=True, text=True, check=True).stdout.strip()
+        for f in ("engine", "engine.lock"):
+            p = os.path.join(group, f)
+            if os.path.isdir(p):
+                shutil.rmtree(p)
+            elif os.path.exists(p):
+                os.remove(p)
+        # this simulator's keyboard alone: other simulators' run beside it
+        subprocess.run(["pkill", "-f", f"Devices/{self.udid}/.*YoumoKeyboard.appex/YoumoKeyboard"])
+
+
+HDC = os.environ.get("HDC", "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc")
+HARMONY_BUNDLE = "io.github.sraw.youmo"
+# the HarmonyOS keyboard's keys by the ids it logs; a character or step name not here is its own
+HARMONY_KEYS = {" ": "space", ",": "comma", ".": "period", "bksp": "backspace"}
+# the baselines the HarmonyOS keyboard has (its only input method is pinyin); a page's field by its id in the app
+HARMONY_BASES = ("B0",)
+HARMONY_FIELDS = {"text": "try-lines"}
+KEY_LOG_RE = re.compile(r"youmo: key (\S+)=(-?\d+),(-?\d+),(-?\d+),(-?\d+)")
+
+
+class HdcShell:
+    """one HarmonyOS device through hdc: a shell command, the screen's layout (uitest dumpLayout), a file back"""
+
+    def __init__(self, serial):
+        self.serial = serial
+
+    def _hdc(self, *args, **kw):
+        return subprocess.run([HDC, "-t", self.serial, *args], capture_output=True, timeout=120, **kw)
+
+    def sh(self, cmd):
+        return self._hdc("shell", cmd, text=True).stdout
+
+    def layout(self):
+        self.sh("uitest dumpLayout -p /data/local/tmp/uat-layout.json")
+        return json.loads(self.sh("cat /data/local/tmp/uat-layout.json") or "{}")
+
+    def recv(self, remote, local):
+        self._hdc("file", "recv", remote, local)
+
+
+def _layout_nodes(node, prefix):
+    """{id: attributes} of the layout's nodes whose id starts with prefix"""
+    out, stack = {}, [node]
+    while stack:
+        n = stack.pop()
+        a = n.get("attributes", {})
+        if str(a.get("id", "")).startswith(prefix) and a.get("bounds"):
+            out.setdefault(a["id"], a)
+        stack.extend(n.get("children", []))
+    return out
+
+
+def _middle(bounds):
+    x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", bounds))
+    return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+class HarmonyDriver(Driver):
+    """HarmonyOS: `hdc shell uitest uiInput` to tap, `uitest dumpLayout` to read the field and the candidates (by the
+    ids the keyboard gives them); the canvas keyboard's keys at the places it logs (hilog `key <id>=l,t,r,b`, px in
+    the `keyboard` canvas)"""
+    platform, NAME = "harmony", "鸿蒙"
+
+    def __init__(self, serial, run=None, hdc=None):
+        self.serial, self.run, self.hdc = serial, run, hdc
+        self.port = f"harmony-{serial}"
+        self.field = HARMONY_FIELDS["text"]
+        self._keys = None
+        self._step = None
+
+    def _need(self, what):
+        if not self.hdc:
+            self._cannot(what)
+
+    def _click(self, x, y):
+        self.hdc.sh(f"uitest uiInput click {x} {y}")
+
+    def _node(self, id, layout=None):
+        return _layout_nodes(layout or self.hdc.layout(), id).get(id)
+
+    def _key_places(self):
+        """the keys of the latest scene the keyboard logged, moved to the screen by the keyboard canvas's place"""
+        lines = self.hdc.sh("hilog -x -D 0x5970 | grep 'youmo: key'").splitlines()
+        start = max((i for i, l in enumerate(lines) if "youmo: keys:" in l), default=None)
+        if start is None:
+            # the ring buffer dropped the head: the key lines left may mix several layouts, so none yet (reach waits)
+            return {}
+        keys = {m[1]: tuple(int(v) for v in m.groups()[1:])
+                for m in (KEY_LOG_RE.search(l) for l in lines[start + 1:]) if m}
+        canvas = self._node("keyboard")
+        if not keys or not canvas:
+            return {}
+        x0, y0 = map(int, re.findall(r"-?\d+", canvas["bounds"])[:2])
+        return {k: (x0 + (l + r) // 2, y0 + (t + b) // 2) for k, (l, t, r, b) in keys.items()}
+
+    def _tap(self, key, what):
+        self._need(what)
+        id = HARMONY_KEYS.get(key, key)
+        if not self._keys or id not in self._keys:
+            self._keys = self._key_places()
+        if id not in self._keys:
+            raise Blocked(f"鸿蒙的键盘上没有键 {id!r}（{what}）")
+        self._click(*self._keys[id])
+
+    def type(self, keys, after=None):
+        for ch in keys:
+            self._tap(ch, f"点键 {keys!r}")
+        if after:
+            time.sleep(after)
+
+    def press(self, name, n=1, after=None):
+        for _ in range(n):
+            self._tap(name, f"点 {name} 键")
+        if after:
+            time.sleep(after)
+
+    def _bar(self, layout=None):
+        got = _layout_nodes(layout or self.hdc.layout(), "cand-")
+        return [(got[k].get("text", ""), got[k]) for k in sorted(got, key=lambda k: int(k.rsplit("-", 1)[1]))]
+
+    def cands(self, timeout=8, want=None):
+        self._need("读候选栏")
+        end = time.time() + timeout
+        while True:
+            c = [t for t, _ in self._bar()]
+            if (c and (want is None or any(want in x for x in c))) or time.time() >= end:
+                return c
+            time.sleep(0.3)
+
+    def pick(self, which, *, after=0.6):
+        self._need(f"选候选 {which!r}")
+        bar = self._bar()
+        if isinstance(which, int):
+            i = which - 1 if 0 < which <= len(bar) else None
+        else:
+            i = next((i for i, (t, _) in enumerate(bar) if t == which or t.split(" ", 1)[0] == which), None)
+        if i is None:
+            raise Fail(f"没有候选 {which!r}：{[t for t, _ in bar]}")
+        self._click(*_middle(bar[i][1]["bounds"]))
+        if after:
+            time.sleep(after)
+        return bar[i][0]
+
+    def _text(self, id, what):
+        self._need(what)
+        n = self._node(id)
+        return (n or {}).get("text", "")
+
+    def preedit(self):
+        return self._text("preedit", "读码行")
+
+    def field_text(self):
+        return self._text(self.field, "读输入框")
+
+    def expect_field(self, want, timeout=3.0, msg=None):
+        ok = want if callable(want) else (lambda t: t == want)
+        end = time.time() + timeout
+        while True:
+            got = self.field_text()
+            if ok(got):
+                return got
+            if time.time() >= end:
+                raise Fail(msg.replace("{got}", got) if msg else f"框里是「{got}」，不是「{want}」")
+            time.sleep(0.2)
+
+    def clear(self):
+        # a backspace takes a letter of the pinyin or a character of the field; bounded by what was there
+        for _ in range(len(self.field_text()) + 64):
+            if not self.field_text() and not self._bar():
+                return
+            self._tap("bksp", "清空输入框")
+        raise Fail(f"清不空：框里还有「{self.field_text()}」")
+
+    def shot(self, region="kb", note=""):
+        """the whole screen at any region, as iOS's"""
+        self._need("截图")
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            local = os.path.join(tmp, "s.png")
+            self.hdc.sh("uitest screenCap -p /data/local/tmp/uat-shot.png")
+            self.hdc.recv("/data/local/tmp/uat-shot.png", local)
+            im = Image.open(local).convert("RGB")
+        im = im.resize((360, max(1, int(im.height * 360 / im.width))))
+        if self.run:
+            self.run.add_shot(self.case, im, note)
+        return im
+
+    def open_field(self, name):
+        self._need(f"打开测试页的「{name}」框")
+        if name not in HARMONY_FIELDS:
+            raise Blocked(f"鸿蒙的 App 页上没有「{name}」框")
+        self.field = HARMONY_FIELDS[name]
+        node = self._node(self.field)
+        if not node:
+            raise Blocked(f"鸿蒙的 App 页上找不到「{name}」框")
+        self._click(*_middle(node["bounds"]))
+
+    def reach(self, base, page):
+        """the case's baseline afresh: the app's data cleared (the words learned), the app started, its field
+        focused, ours the input method"""
+        self._need("重开 App")
+        if base not in HARMONY_BASES:
+            raise Blocked(f"鸿蒙的键盘还没有基线 {base}")
+        if page not in (None, "text"):
+            raise Blocked(f"鸿蒙的 App 页上没有「{page}」框")
+        self.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}")
+        self.hdc.sh(f"bm clean -n {HARMONY_BUNDLE} -d")
+        self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE}")
+        time.sleep(2)
+        self.open_field("text")
+        self.hdc.sh(f"ime -s {HARMONY_BUNDLE}")
+        # the keyboard comes up and logs its keys a moment after the field is focused
+        end = time.time() + 30
+        self._keys = self._key_places()
+        while not self._keys:
+            if time.time() >= end:
+                raise Blocked("鸿蒙的键盘 30 s 没出来")
+            time.sleep(0.5)
+            self._keys = self._key_places()
 
 
 def ime_ready(d):
@@ -2285,10 +2746,12 @@ def write_atomic(path, text):
 class Run:
     """one run per date and version: a rerun of some cases replaces only their results and shots"""
 
-    def __init__(self, name, ids):
+    def __init__(self, name, ids, platform="android"):
         self.name = name
         self.dir = os.path.join(OUT, name)
         os.makedirs(self.dir, exist_ok=True)
+        # what the matrix reads (run_platform), not the name
+        write_atomic(os.path.join(self.dir, "platform"), platform + "\n")
         self.lock = threading.Lock()
         self.ids = ids
         rj, sj = os.path.join(self.dir, "results.json"), os.path.join(self.dir, "shots.json")
@@ -2351,6 +2814,8 @@ def stepped(d, e):
 def screen_back(d):
     """The display's size and density reset once a case ends: a case left in landscape or at another
     density fails the next ones that need no reset"""
+    if getattr(d, "platform", None) in ("ios", "harmony"):
+        return
     out = d.sh("wm size; wm density")
     if "Override" in out:
         d.sh("wm size reset; wm density reset")
@@ -2367,7 +2832,7 @@ def board_record(d, method, case=None, out=None):
     for app/src/test/resources/board (BoardReplayTest). A case that restarted the app lost its recording: none written.
     A field already open at `start` is written first, so a case may type into the field it found"""
     out = out or BOARD
-    if not out or BUILD != "debug":
+    if not out or BUILD != "debug" or getattr(d, "platform", None) in ("ios", "harmony"):
         return None
     # the provider takes a name of 64 at most
     name = re.sub(r"[^A-Za-z0-9_-]", "_", case or "")[:64]
@@ -2745,6 +3210,99 @@ def flakes(names):
 
 
 SHIM_LOCK = threading.Lock()
+
+
+def run_platform(run):
+    """the platform the run dir [run] was on: its platform file (Run writes one), else, a run from before that, its
+    name (run_name, run_ios; a HarmonyOS run is <day>-harmony-<version>)"""
+    try:
+        with open(os.path.join(run, "platform"), encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        name = os.path.basename(os.path.normpath(run))
+        return "ios" if "-ios-" in name else "harmony" if "-harmony-" in name else "android"
+
+
+def matrix_cell(c, p, res):
+    """[c] on platform [p] from that platform's results (None: no run): (state, the table's cell, what was seen);
+    the cell has the attempts before the last and, when it did not pass, why"""
+    if p not in c.platforms:
+        return "—", "—", ""
+    if res is None:
+        return "没跑", f"没跑：没有{PLATFORMS[p]}的 run", ""
+    if c.id not in res:
+        return "没跑", "没跑：这次 run 里没有", ""
+    v = res[c.id]
+    if v[0] == "在别处跑":
+        return "—", "—", v[1]
+    cell = result_cell(v)
+    return v[0], (cell + f"：{v[1]}" if v[0] in ("失败", "阻塞", "跳过") and v[1] else cell), v[1]
+
+
+def matrix(cases, runs, name):
+    """the cases tagged for more than Android, × platform, from one run per platform (run dirs holding results.json):
+    uat/runs/<name>.md, and dev/uat-out/<name>/matrix.tsv a line per case and platform"""
+    by = {}
+    for r in runs:
+        p = run_platform(r)
+        if p in by:
+            sys.exit(f"two {PLATFORMS[p]} runs: {by[p][0]} and {r}")
+        by[p] = (r, read_json(os.path.join(r, "results.json"), {}))
+    rows = sorted((c for c in cases if len(c.platforms) > 1), key=lambda c: by_id(c.id))
+    cells = {(c.id, p): matrix_cell(c, p, by[p][1] if p in by else None) for c in rows for p in PLATFORMS}
+    head = [f"# {name}", ""]
+    for p, label in PLATFORMS.items():
+        if p not in by:
+            head.append(f"- {label}：没有 run")
+            continue
+        r = by[p][0]
+        tally = {}
+        for c in rows:
+            st = cells[(c.id, p)][0]
+            if st != "—":
+                tally[st] = tally.get(st, 0) + 1
+        r = os.path.abspath(r)
+        where = os.path.relpath(r, REPO) if r.startswith(REPO + os.sep) else r.replace(os.path.expanduser("~"), "~", 1)
+        head.append(f"- {label}：`{where}/results.json`；" + ("，".join(f"{k} {v}" for k, v in sorted(tally.items())) or "无"))
+    head += ["", f"标了不止 Android 的用例 {len(rows)} 条；「—」是这个平台不跑（没标）。", "",
+             "| 编号 | " + " | ".join(PLATFORMS.values()) + " |", "|---" * (len(PLATFORMS) + 1) + "|"]
+    for c in rows:
+        head.append(f"| {c.id} | " + " | ".join(cells[(c.id, p)][1].replace("|", "/").replace(chr(10), " ")
+                                                for p in PLATFORMS) + " |")
+    md = os.path.join(UAT, "runs", f"{name}.md")
+    write_atomic(md, "\n".join(head) + "\n")
+    out = os.path.join(OUT, name)
+    os.makedirs(out, exist_ok=True)
+    tsv = os.path.join(out, "matrix.tsv")
+    clean = lambda t: t.replace("\t", " ").replace("\n", " ")
+    write_atomic(tsv, "\n".join(["id\tplatform\tstate\tseen"] +
+                                [f"{c.id}\t{p}\t{cells[(c.id, p)][0]}\t{clean(cells[(c.id, p)][2])}"
+                                 for c in rows for p in PLATFORMS]) + "\n")
+    return md, tsv
+
+
+def latest_runs():
+    """the run dirs under dev/uat-out whose results.json is newest, one per platform"""
+    best = {}
+    for n in os.listdir(OUT) if os.path.isdir(OUT) else []:
+        rj = os.path.join(OUT, n, "results.json")
+        if os.path.exists(rj):
+            p, t = run_platform(os.path.join(OUT, n)), os.path.getmtime(rj)
+            if p not in best or t > best[p][0]:
+                best[p] = (t, os.path.join(OUT, n))
+    return [d for _, d in best.values()]
+
+
+def cmd_matrix(a):
+    load_scripts()
+    runs = [r if os.path.isdir(r) else os.path.join(OUT, r) for r in a.runs] or latest_runs()
+    missing = [r for r in runs if not os.path.exists(os.path.join(r, "results.json"))]
+    if missing:
+        sys.exit(f"no results.json in {', '.join(missing)}")
+    ver = subprocess.run(["git", "-C", REPO, "describe", "--tags"], capture_output=True, text=True).stdout.strip() or "unknown"
+    md, tsv = matrix(CASES.values(), runs, a.name or f"{datetime.date.today().isoformat()}-matrix-{ver}")
+    print(f"matrix {os.path.relpath(md, REPO)}")
+    print(f"tsv {os.path.relpath(tsv, REPO)}")
 
 
 def emulator_env(gpu):
@@ -3202,8 +3760,15 @@ def cmd_run(a):
     areas = a.areas.split(",") if a.areas else None
     cases = [c for c in CASES.values() if (not a.ids or c.id in a.ids.split(","))
              and (not areas or c.area in areas)]
+    platform = getattr(a, "platform", "android")
+    if platform != "android":
+        cases = [c for c in cases if platform in c.platforms or a.ids]
     if not cases:
         sys.exit("no cases")
+    if platform == "ios":
+        return run_ios(a, cases)
+    if platform == "harmony":
+        return run_harmony(a, cases)
     if a.devices == "auto":   # as many as memory allows, started here and brought down after
         ports = auto_ports()
         try:   # a Ctrl-C while they boot too: each in its own session, the signal does not reach them
@@ -3297,6 +3862,136 @@ def run_on(a, cases, ports):
     print(f"{len(run.ids) - away} cases in {wall:.0f} s: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
           + (f"; {away} run elsewhere (在别处跑)" if away else ""))
     print(f"results {os.path.relpath(p, REPO)}; {len(sheets)} sheets, {nshots} shots in {os.path.relpath(run.dir, REPO)}/")
+
+
+def run_cases_on(d, cases, run):
+    """[cases] one after another on another platform's driver d, each from its baseline afresh (d.reach)"""
+    for c in cases:
+        if not c.unmet(d):
+            try:
+                d.reach(c.base, c.page)
+            except Exception as e:   # any: the case is blocked, the run goes on
+                run.record(c, "阻塞", f"基线没到：{e}", d.port, 0)
+                continue
+        run_case(d, c, run)
+
+
+IOS = os.path.join(REPO, "ios")
+IOS_APP = os.path.join(IOS, "build/dd/Build/Products/Debug-iphonesimulator/Youmo.app")
+
+
+def ios_sim(name):
+    """the UDID of the simulator [name] (one of its own per worktree: `xcrun simctl clone`)"""
+    out = subprocess.run(["xcrun", "simctl", "list", "devices", "available"], capture_output=True, text=True).stdout
+    m = re.search(rf"^\s*{re.escape(name)} \(([0-9A-F-]+)\)", out, re.M)
+    if not m:
+        sys.exit(f"no simulator {name}: xcrun simctl clone <one> {name}")
+    return m.group(1)
+
+
+def ios_up(udid, pack, out):
+    """the simulator as sim-test.sh leaves it: the app installed, our keyboard listed first with 完全访问, the text
+    pack where the app imports it from; then the XCUITest loop started, its commands in [out]"""
+    if not os.path.isdir(IOS_APP):
+        sys.exit("build first: ios/tools/build.sh")
+    sim = lambda *a, **k: subprocess.run(["xcrun", "simctl", *a], check=True, capture_output=True, **k)
+    data = os.path.expanduser(f"~/Library/Developer/CoreSimulator/Devices/{udid}/data")
+    subprocess.run(["xcrun", "simctl", "boot", udid], capture_output=True)
+    sim("bootstatus", udid, "-b")
+    sim("install", udid, IOS_APP)
+    prefs = [(".GlobalPreferences", "AppleKeyboards", "-array", f"{IOS_BUNDLE}.keyboard", "en_US@sw=QWERTY;hw=Automatic"),
+             (".GlobalPreferences", "AppleKeyboardsExpanded", "-int", "1"),
+             (".GlobalPreferences", "AppleLanguages", "-array", "zh-Hans", "en"),
+             (".GlobalPreferences", "AppleLocale", "zh_CN"),
+             ("com.apple.keyboard.preferences", "KeyboardLastUsed", f"{IOS_BUNDLE}.keyboard")]
+    for p in prefs:
+        sim("spawn", udid, "defaults", "write", *p)
+    # 完全访问 (TCC, written while the simulator is down; the keyboard list too is read at boot)
+    sim("shutdown", udid)
+    for c in (IOS_BUNDLE, f"{IOS_BUNDLE}.keyboard"):
+        subprocess.run(["sqlite3", f"{data}/Library/TCC/TCC.db",
+                        "insert or replace into access (service, client, client_type, auth_value, auth_reason, "
+                        f"auth_version, flags) values ('kTCCServiceKeyboardNetwork', '{c}', 0, 2, 4, 1, 0)"], check=True)
+    sim("boot", udid)
+    sim("bootstatus", udid, "-b")
+    # inside the simulator's own files, where the app may read it
+    dest = os.path.join(data, "Media", "youmo-uat", "text.youmopack")
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    if not os.path.exists(dest) or os.path.getsize(dest) != os.path.getsize(pack):
+        # a clone where the file system has them (APFS): the pack is 300 MB
+        if subprocess.run(["cp", "-c", pack, dest], capture_output=True).returncode != 0:
+            shutil.copyfile(pack, dest)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    env = {**os.environ, "TEST_RUNNER_UAT_DIR": out, "TEST_RUNNER_PACK_PATH": dest}
+    log = open(os.path.join(os.path.dirname(out), "uitest-loop.log"), "w")
+    proc = subprocess.Popen(["xcodebuild", "test-without-building", "-project", os.path.join(IOS, "Youmo.xcodeproj"),
+                             "-scheme", "Youmo", "-derivedDataPath", os.path.join(IOS, "build/dd"),
+                             "-destination", f"id={udid}", "-only-testing:YoumoUITests/UatLoop/testLoop"],
+                            env=env, stdout=log, stderr=subprocess.STDOUT)
+    # xcodebuild builds nothing but takes a while to start the runner
+    return IosLoop(out, proc, timeout=90)
+
+
+def ios_version():
+    plist = os.path.join(IOS_APP, "Info.plist")
+    return subprocess.run(["plutil", "-extract", "CFBundleShortVersionString", "raw", plist],
+                          capture_output=True, text=True).stdout.strip() or "?"
+
+
+def run_ios(a, cases):
+    """the cases tagged for iOS (or [cases] named) on the simulator a.sim, one at a time; the simulator shut down
+    after unless --keep"""
+    udid = ios_sim(a.sim)
+    pack = os.path.expanduser(a.pack)
+    if not os.path.isfile(pack):
+        sys.exit(f"no text pack at {pack} (--pack; ./gradlew :app:packTextPack)")
+    run = Run(f"{datetime.date.today().isoformat()}-ios-{ios_version()}", [c.id for c in cases], "ios")
+    loop = ios_up(udid, pack, os.path.join(run.dir, "loop"))
+    d = IosDriver(udid, run, loop)
+    t0 = time.time()
+    try:
+        loop.call("ready", timeout=300)
+        run_cases_on(d, cases, run)
+    finally:
+        try:
+            loop.call("quit", timeout=10)
+        except Blocked:
+            pass
+        loop.proc.terminate()
+        if not a.keep:
+            subprocess.run(["xcrun", "simctl", "shutdown", udid], capture_output=True)
+    counts = {}
+    for cid in run.ids:
+        counts[run.results[cid][0]] = counts.get(run.results[cid][0], 0) + 1
+    print(f"iOS {len(run.ids)} cases in {time.time() - t0:.0f} s: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    print(f"results {os.path.relpath(run.dir, REPO)}/results.json")
+
+
+def harmony_version():
+    with open(os.path.join(REPO, "harmony/AppScope/app.json5"), encoding="utf-8") as f:
+        m = re.search(r'"versionName"\s*:\s*"([^"]+)"', f.read())
+    return m.group(1) if m else "?"
+
+
+def run_harmony(a, cases):
+    """the cases tagged for HarmonyOS (or [cases] named) on the device a.hdc, one at a time; the app with its text
+    pack installed there before (harmony/tools/build-hap.sh, hdc install)"""
+    serial = a.hdc or (subprocess.run([HDC, "list", "targets"], capture_output=True, text=True).stdout.split() or [""])[0]
+    if not serial or serial.startswith("["):
+        sys.exit("no HarmonyOS device (--hdc <serial>; hdc list targets)")
+    # every case clears the app's data (bm clean): an emulator's serial is an address on this machine
+    if not serial.startswith(("127.0.0.1:", "localhost:")) and not getattr(a, "real_device", False):
+        sys.exit(f"{serial} is not an emulator: each case clears the app's data there (--real-device to run anyway)")
+    run = Run(f"{datetime.date.today().isoformat()}-harmony-{harmony_version()}", [c.id for c in cases], "harmony")
+    d = HarmonyDriver(serial, run, HdcShell(serial))
+    t0 = time.time()
+    run_cases_on(d, cases, run)
+    counts = {}
+    for cid in run.ids:
+        counts[run.results[cid][0]] = counts.get(run.results[cid][0], 0) + 1
+    print(f"鸿蒙 {len(run.ids)} cases in {time.time() - t0:.0f} s: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    print(f"results {os.path.relpath(run.dir, REPO)}/results.json")
 
 
 # the test sources `uat.py jvm` reads @Uat from
@@ -3470,18 +4165,70 @@ def place(needs):
     return "device"   # skip:/block: stay in the emulator runs, as 跳过/阻塞
 
 
-def tally(cases, priority, jvm_line):
+def not_neutral(c):
+    """why case c cannot run on another platform as written ([] when it can): a needs= (it runs elsewhere), a baseline
+    that is not an input method or keyboard chosen, a step beyond DRIVER_STEPS or called with arguments Driver's
+    does not take, or the driver handed to anything (a helper may do what DRIVER_STEPS cannot)"""
+    why = []
+    if c.needs:
+        why.append(f"needs {c.needs}")
+    if c.base != "B0" and c.base not in IM_BASES and c.base not in PINYIN_KEYBOARDS:
+        why.append(f"base {c.base}")
+    try:
+        fn = ast.parse(textwrap.dedent(inspect.getsource(c.fn))).body[0]
+    except (OSError, TypeError, SyntaxError, IndexError):
+        return why + ["its source unreadable"]
+    if not isinstance(fn, ast.FunctionDef) or not fn.args.args:
+        return why + ["not a def taking the driver"]
+    d = fn.args.args[0].arg
+    parent = {child: n for n in ast.walk(fn) for child in ast.iter_child_nodes(n)}
+    for n in ast.walk(fn):
+        if isinstance(n, ast.Name) and n.id == d:
+            p = parent[n]
+            if isinstance(p, ast.Attribute) and p.value is n:
+                if p.attr not in DRIVER_STEPS:
+                    why.append(f"{d}.{p.attr}")
+                    continue
+                # the arguments Driver takes: Android's Device takes more (pick's s=), meaning something else there
+                call = parent.get(p)
+                if isinstance(call, ast.Call) and call.func is p and \
+                        not any(isinstance(x, ast.Starred) for x in call.args) and all(k.arg for k in call.keywords):
+                    try:
+                        inspect.signature(getattr(Driver, p.attr)).bind(None, *call.args,
+                                                                         **{k.arg: k.value for k in call.keywords})
+                    except TypeError:
+                        why.append(f"{d}.{p.attr}'s arguments")
+            else:
+                why.append(f"{d} handed on")
+    return list(dict.fromkeys(why))
+
+
+def platform_problems(cases):
+    """each case tagged for a platform beyond Android that is not platform-neutral as written"""
+    return [f"{c.id}: tagged platforms={','.join(c.platforms)} but not platform-neutral: {', '.join(why)}"
+            for c in sorted(cases, key=lambda c: c.id)
+            if set(c.platforms) != {"android"} and (why := not_neutral(c))]
+
+
+def neutral_candidates(cases, priority):
+    """(priority, id) of each case on Android alone that could be tagged for every platform as written, P0 first"""
+    return sorted((priority.get(c.id, "P?"), c.id) for c in cases if c.platforms == ("android",) and not not_neutral(c))
+
+
+def tally(cases, priority, jvm_line, everywhere=()):
     """(counts, problems) for the README: cases {id: needs}, priority {id: "P0"…}, jvm_line {ids with a
     **JVM** line in their .md}. smoke = still on the device but asserted on the JVM too. A needs=jvm case
     without the .md line, a case missing from the .md, one in the .md with no script (NO_SCRIPT) or one
     whose **JVM** line no @Uat test backs (NO_UAT_TEST) is a problem: the two would tell different stories"""
-    n = {k: 0 for k in ("device", *ELSEWHERE, "smoke")}
+    n = {k: 0 for k in ("device", *ELSEWHERE, "smoke", "everywhere")}
     prios, problems = {}, []
     for cid, needs in sorted(cases.items()):
         where = place(needs)
         n[where] += 1
         if where == "device" and cid in jvm_line:
             n["smoke"] += 1
+        if where == "device" and cid in everywhere:
+            n["everywhere"] += 1
         if where == "jvm" and cid not in jvm_line:
             problems.append(f"{cid}: needs=jvm but no **JVM** line in its .md")
         if needs == NO_SCRIPT:
@@ -3533,13 +4280,13 @@ def counts_line(n):
     """the README's sentence of counts"""
     elsewhere = n["total"] - n["device"]
     return (f"现在共 {n['total']} 条（" + "、".join(f"{k} {v}" for k, v in n["prios"].items()) + "）："
-            f"模拟器上跑 {n['device']} 条（其中 {n['smoke']} 条在 JVM 上也断言，设备上留作冒烟或照跑），"
+            f"模拟器上跑 {n['device']} 条（其中 {n['smoke']} 条在 JVM 上也断言，设备上留作冒烟或照跑；"
+            f"{n['everywhere']} 条标了三个平台都跑），"
             f"在别处跑 {elsewhere} 条（" + "、".join(f"{v} {n[k]}" for k, v in ELSEWHERE.items()) + "）。")
 
 
-def cmd_counts(a):
-    """the README's counts from the scripts' needs= and the .md files' **JVM** lines; 1 when the README says otherwise"""
-    load_scripts()
+def md_index():
+    """({id: "P0"…}, {id: its **JVM** lines}) of every uat/*.md"""
     priority, lines = {}, {}
     for f in sorted(os.listdir(UAT)):
         if not re.match(r"\d\d-.*\.md$", f):
@@ -3552,8 +4299,18 @@ def cmd_counts(a):
                 priority[cur] = m.group(2)
             elif cur and jvm_line(line):
                 lines[cur] = lines.get(cur, "") + line
-    n, problems = tally({c.id: c.needs for c in CASES.values()}, priority, set(lines))
+    return priority, lines
+
+
+def cmd_counts(a):
+    """the README's counts from the scripts' needs= and platforms= and the .md files' **JVM** lines; 1 when the README
+    says otherwise"""
+    load_scripts()
+    priority, lines = md_index()
+    everywhere = {c.id for c in CASES.values() if set(c.platforms) == set(PLATFORMS)}
+    n, problems = tally({c.id: c.needs for c in CASES.values()}, priority, set(lines), everywhere)
     problems += jvm_name_problems(lines, test_functions(REPO))
+    problems += platform_problems(CASES.values())
     line = counts_line(n)
     print(line)
     for p in problems:
@@ -3565,6 +4322,15 @@ def cmd_counts(a):
     return 1 if problems else 0
 
 
+def cmd_platforms(a):
+    """the cases on Android alone that could be tagged platforms=android,ios,harmony as written"""
+    load_scripts()
+    found = neutral_candidates(CASES.values(), md_index()[0])
+    for prio, cid in found:
+        print(prio, cid)
+    print(f"{len(found)} more could run on every platform")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -3572,6 +4338,16 @@ def main():
     r.add_argument("--areas")
     r.add_argument("--ids")
     r.add_argument("--devices", default=",".join(PORTS))
+    r.add_argument("--platform", choices=("android", "ios", "harmony"), default="android",
+                   help="ios: the cases tagged for it on the simulator --sim (ios/tools/build.sh first); harmony: "
+                        "on the device --hdc (the app installed first: harmony/tools/build-hap.sh)")
+    r.add_argument("--hdc", help="HarmonyOS: the device's serial (default hdc's first)")
+    r.add_argument("--real-device", action="store_true",
+                   help="HarmonyOS: run on a device that is not an emulator (each case clears the app's data)")
+    r.add_argument("--sim", default="youmo-ios-uat", help="the iOS simulator's name (a clone of its own)")
+    r.add_argument("--pack", default=os.path.join(REPO, "app/build/packs/youmo-text-v1.youmopack"),
+                   help="the text pack the iOS app imports")
+    r.add_argument("--keep", action="store_true", help="iOS: the simulator left booted")
     r_voice = r.add_mutually_exclusive_group()
     r_voice.add_argument("--no-voice", action="store_true", help="the voice pack not imported: the voice cases elsewhere")
     r_voice.add_argument("--voice-fun", action="store_true",
@@ -3601,6 +4377,10 @@ def main():
                                          "lib/ime-core/build/test-results/test,"
                                          "lib/ime-eval/build/test-results/uatTest,lib/keyboard-scene/build/test-results/jvmTest")
     sub.add_parser("counts")
+    sub.add_parser("platforms")
+    mx = sub.add_parser("matrix", help="case × platform from each platform's run (uat/runs/<name>.md)")
+    mx.add_argument("runs", nargs="*", help="run names under dev/uat-out or run dirs; none: the newest of each platform")
+    mx.add_argument("--name", help="the record's name (default <day>-matrix-<git describe>)")
     a = ap.parse_args()
     if a.cmd == "run":
         cmd_run(a)
@@ -3631,6 +4411,10 @@ def main():
         sys.exit(cmd_jvm(a))
     elif a.cmd == "counts":
         sys.exit(cmd_counts(a))
+    elif a.cmd == "platforms":
+        cmd_platforms(a)
+    elif a.cmd == "matrix":
+        cmd_matrix(a)
 
 
 sys.modules.setdefault("uat", sys.modules[__name__])

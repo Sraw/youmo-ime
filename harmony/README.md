@@ -15,7 +15,7 @@ one-time-code fields type keys as they are (`,` `.`), as password fields do. Not
 |---|---|
 | `AppScope/app.json5` | bundle `io.github.sraw.youmo`, version |
 | `build-profile.json5` | one product, HarmonyOS, API 20 (6.0.0) and up, target API 24; no signing config (never put one here: see "Signing") |
-| `hvigorfile.ts` | signs with `~/.ohos/config/youmo-signing.json` (or `YOUMO_OHOS_SIGNING`) if it is there, through hvigor's `overrides.signingConfig` |
+| `hvigorfile.ts` | signs with `~/.ohos/config/youmo-signing.json` (or `YOUMO_OHOS_SIGNING`) if it is there, through hvigor's `overrides.signingConfig`; refuses any HAP whose `entry/libs` holds the replay test library (`tools/replay.sh`'s) unless `YOUMO_OHOS_FEATURES` names replay, a release always |
 | `entry/src/main/module.json5` | the app's ability and the `inputMethod` extension with its subtype (`profile/input_method_config.json`) |
 | `entry/src/main/ets/ime/YoumoIme.ets` | the extension: the panel, `inputStart`/`inputStop` |
 | `entry/src/main/ets/ime/Typing.ets` | keys to the engine, its reply applied to the field (`InputClient`) |
@@ -67,6 +67,10 @@ $D/tools/hvigor/bin/hvigorw assembleHap --mode module -p module=entry@default -p
 
 The engine's own tests run on this machine: `cd lib/engine-rs && cargo test -p youmo-engine-ohos`. The typist on
 a real pack: `cargo run --release -p youmo-engine-ohos --example type -- <text.youmopack> nihao zhongguo`.
+youmo-replay's cases through the N-API binding (the engine's, host's and scene's answers byte for byte as `cargo test`)
+run on a device or emulator only: `harmony/tools/replay.sh` (the library with its `replay` feature, both HAPs, the files
+pushed into the app's sandbox, `entry/src/ohosTest` run by `aa test`); not in CI, a gate before merging.
+
 The ArkTS unit tests (`entry/src/test`, on this machine, no device): after `ohpm install`,
 `$D/tools/hvigor/bin/hvigorw test -p module=entry@default -p product=default --no-daemon`; the counts are in
 `entry/.test/default/intermediates/test/coverage_data/test_result.txt` (`Tests run: …`).

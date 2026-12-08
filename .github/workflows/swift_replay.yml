@@ -1,0 +1,77 @@
+name: Swift Replay
+
+# youmo-replay's cases through the Swift binding (ios/tools/replay.sh): ffi-ios built for macOS with its `replay`
+# feature, UniFFI's Swift and a swiftc runner, every case held to what `cargo test` answers. No simulator, so a
+# hosted Mac runs it; a workflow of its own so that only changes to what the replay reads or runs spend macOS minutes.
+# A pull request runs it only for the Swift side (the binding, the replay crate, UniFFI): what the cases answer is
+# `cargo test`'s in unit_test.yml; main runs it for anything the replay reads, and ios/tools/replay.sh runs it locally.
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+    paths:
+      - "lib/engine-rs/ffi-ios/**"
+      - "lib/engine-rs/replay/**"
+      - "lib/engine-rs/bindgen/**"
+      - "lib/engine-rs/Cargo.lock"
+      - "lib/engine-rs/rust-toolchain.toml"
+      - "ios/tools/replay.sh"
+      - ".github/workflows/swift_replay.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "lib/engine-rs/**"
+      # youmo_replay::FILES outside lib/engine-rs
+      - "app/src/main/host-assets/pkgdata/**"
+      - "lib/ime-core/src/test/resources/host/quickphrase-fixture/**"
+      - "lib/ime-dict-tool/opencc/**"
+      - "lib/keyboard-scene/src/commonTest/data/**"
+      - "lib/keyboard-scene/src/commonMain/layouts/**"
+      - "lib/keyboard-scene/src/commonMain/themes/**"
+      - "ios/tools/replay.sh"
+      - ".github/workflows/swift_replay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swift-replay-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  swift_replay:
+    name: Replay through Swift
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Fetch source code
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      # rust-toolchain.toml's Rust, as unit_test.yml's rust-arm64 job installs it
+      - name: Set up Rust
+        run: |
+          if ! command -v rustup; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rust=$(sed -n 's/^channel *= *"\([^"]*\)".*/\1/p' lib/engine-rs/rust-toolchain.toml)
+          rustup toolchain install "${rust:?no channel in lib/engine-rs/rust-toolchain.toml}" --profile minimal
+          rustup default "$rust"
+          echo CARGO_INCREMENTAL=0 >> "$GITHUB_ENV"
+
+      # lib/engine-rs/target between runs: the debug build of the engine, the binding and bindgen from scratch otherwise
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: lib/engine-rs
+
+      - name: Run the replay through Swift
+        run: ios/tools/replay.sh

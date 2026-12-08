@@ -249,3 +249,8 @@ export function scenePopup(theme: SceneTheme, envJson: string, measurer: SceneMe
 
 /** The scene calls that panicked so far, caught and answered as refusals; each went to hilog with its place and trace. */
 export function scenePanics(): number;
+/** youmo-replay's script of a layer (engine, host, scene) over files laid out as the repository under root; a
+ *  library built without the `replay` feature answers a `!` line. */
+export function replay(layer: string, script: string, root: string): string;
+/** Every replay case against its golden file; the last line reads `replay <n> cases, <m> failed`. */
+export function replayCheck(root: string): string;

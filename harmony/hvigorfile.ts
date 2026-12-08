@@ -21,6 +21,21 @@ function localSigning(): object | undefined {
 
 const signing = localSigning();
 
+// the test library (tools/replay.sh's, ffi-ohos's replay feature) never in the app: a HAP takes it only while
+// YOUMO_OHOS_FEATURES names replay, and a release never. The app's library carries ohos.rs's NO_REPLAY text.
+function refuseTestLibrary(): void {
+  const so = path.join(__dirname, 'entry', 'libs', 'arm64-v8a', 'libyoumo_ohos.so');
+  if (!fs.existsSync(so) || fs.readFileSync(so).includes('replay needs the replay feature')) {
+    return;
+  }
+  const release = process.argv.includes('buildMode=release');
+  if (release || !(process.env.YOUMO_OHOS_FEATURES ?? '').split(',').includes('replay')) {
+    throw new Error(`${so} is the replay test library: build the app's (tools/build-so.sh, YOUMO_OHOS_FEATURES unset)`);
+  }
+}
+
+refuseTestLibrary();
+
 export default {
   system: appTasks,  /* Built-in plugin of Hvigor. It cannot be modified. */
   plugins: [],       /* Custom plugin to extend the functionality of Hvigor. */

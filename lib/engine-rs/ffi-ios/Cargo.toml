@@ -16,10 +16,13 @@ crate-type = ["staticlib", "cdylib", "lib"]
 youmo-typist = { path = "../typist" }
 youmo-pack = { path = "../pack" }
 uniffi = "0.33"
+youmo-replay = { path = "../replay", optional = true }
 
 [features]
 # trusts the committed test key: debug/simulator builds only
 test-key = ["youmo-pack/test-key"]
+# the consistency tests' replay on this Mac (ios/tools/replay.sh): never in the app's libraries
+replay = ["dep:youmo-replay"]
 
 [lints]
 workspace = true

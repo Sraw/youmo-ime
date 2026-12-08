@@ -6,7 +6,7 @@ from uat import (PKG, Blocked, block_candidate, case, check, choose, first, gear
 
 
 
-@case("PY-01", mutates="learn")
+@case("PY-01", mutates="learn", platforms="android,ios,harmony")
 def py01(d):
     d.type("nihao")
     d.cands()
