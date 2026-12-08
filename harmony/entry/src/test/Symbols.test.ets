@@ -1,0 +1,128 @@
+import { describe, expect, it } from '@ohos/hypium';
+import { RECENT, RecentItems, SymbolPanel, SymbolPrefs, SymbolStore } from '../main/ets/ime/Symbols';
+
+class MemoryPrefs implements SymbolPrefs {
+  readonly values: Map<string, string> = new Map();
+  saves: number = 0;
+
+  get(key: string): string {
+    return this.values.get(key) ?? '';
+  }
+
+  save(values: [string, string][]): void {
+    values.forEach((v: [string, string]) => this.values.set(v[0], v[1]));
+    this.saves++;
+  }
+}
+
+class Files {
+  readonly files: Map<string, MemoryPrefs> = new Map();
+  locked: boolean = false;
+
+  open(name: string): SymbolPrefs {
+    if (this.locked) {
+      throw new Error('el2 is not there before the first unlock');
+    }
+    let f = this.files.get(name);
+    if (f === undefined) {
+      f = new MemoryPrefs();
+      this.files.set(name, f);
+    }
+    return f;
+  }
+}
+
+export default function symbolsTest() {
+  describe('RecentItems', () => {
+    // ime-core RecentItemsTest's
+    it('the_newest_first_each_once', 0, () => {
+      const r = new RecentItems(12);
+      r.use('，', 1, true);
+      r.use('。', 2, true);
+      r.use('，', 3, true);
+      expect(r.shown(true).join(' ')).assertEqual('， 。');
+      expect(r.stored().join(' ')).assertEqual('。 ，');
+    });
+
+    it('the_oldest_go_past_the_limit', 0, () => {
+      const r = new RecentItems(3);
+      ['a', 'b', 'c', 'd'].forEach((t: string, i: number) => r.use(t, i, true));
+      expect(r.shown(true).join('')).assertEqual('dcb');
+    });
+
+    it('without_the_habits_setting_nothing_is_kept_nor_shown', 0, () => {
+      const r = new RecentItems(12);
+      expect(r.use('a', 1, false)).assertFalse();
+      r.use('b', 2, true);
+      expect(r.shown(false).length).assertEqual(0);
+    });
+
+    it('loads_what_was_stored_its_times_or_none', 0, () => {
+      const r = new RecentItems(2);
+      r.load(['a', 'b', 'c'], [1, 2, 3]);
+      expect(r.stored().join('')).assertEqual('bc');
+      expect(r.storedTimes().join(',')).assertEqual('2,3');
+      r.load(['a'], []);
+      expect(r.storedTimes().join(',')).assertEqual('0');
+    });
+  });
+
+  describe('SymbolPanel', () => {
+    // ime-core SymbolPanelTest's
+    it('never_picked_it_opens_on_the_recent_unless_empty', 0, () => {
+      const p = new SymbolPanel(10, undefined);
+      p.open(true);
+      expect(p.selected).assertEqual(1);
+      p.open(false);
+      expect(p.selected).assertEqual(RECENT);
+    });
+
+    it('picked_it_opens_where_it_was_left', 0, () => {
+      const p = new SymbolPanel(10, undefined);
+      p.select(4);
+      p.open(false);
+      expect(p.selected).assertEqual(4);
+      expect(new SymbolPanel(10, 4).selected).assertEqual(4);
+      // remembered out of range: the first
+      expect(new SymbolPanel(10, 12).selected).assertEqual(1);
+    });
+
+    it('an_empty_recent_is_not_shown_nor_opened_on', 0, () => {
+      const p = new SymbolPanel(10, RECENT);
+      expect(p.shows(RECENT, true)).assertFalse();
+      p.open(true);
+      expect(p.selected).assertEqual(1);
+    });
+  });
+
+  describe('SymbolStore', () => {
+    it('a_digit_is_not_kept', 0, () => {
+      const files = new Files();
+      const s = SymbolStore.open((n: string) => files.open(n));
+      s.use('1', true);
+      s.use('１', true);
+      s.use('、', true);
+      expect(s.recent.shown(true).join('')).assertEqual('、');
+    });
+
+    it('before_the_first_unlock_it_is_memorys_and_the_files_get_it_after', 0, () => {
+      const files = new Files();
+      files.locked = true;
+      const early = SymbolStore.open((n: string) => files.open(n));
+      expect(early.onDisk()).assertFalse();
+      early.use('、', true);
+      early.pick('math');
+      expect(early.recent.shown(true).join('')).assertEqual('、');
+      expect(early.picked()).assertEqual('math');
+      files.locked = false;
+      const later = SymbolStore.open((n: string) => files.open(n), early);
+      expect(later.onDisk()).assertTrue();
+      expect(later.recent.shown(true).join('')).assertEqual('、');
+      expect(later.picked()).assertEqual('math');
+      // and on disk: a store opened afresh reads them
+      const again = SymbolStore.open((n: string) => files.open(n));
+      expect(again.recent.shown(true).join('')).assertEqual('、');
+      expect(again.picked()).assertEqual('math');
+    });
+  });
+}

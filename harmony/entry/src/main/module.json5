@@ -8,6 +8,9 @@
     "deliveryWithInstall": true,
     "installationFree": false,
     "pages": "$profile:main_pages",
+    "requestPermissions": [
+      { "name": "ohos.permission.VIBRATE" }
+    ],
     "abilities": [
       {
         "name": "EntryAbility",
@@ -32,6 +35,8 @@
         "label": "$string:ime_label",
         "type": "inputMethod",
         "exported": true,
+        // the extension's isolated sandbox sees only the groups listed here; the settings are in this one
+        "dataGroupIds": ["group.youmo"],
         "metadata": [
           { "name": "ohos.extension.input_method", "resource": "$profile:input_method_config" }
         ]

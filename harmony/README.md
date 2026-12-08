@@ -19,8 +19,13 @@ one-time-code fields type keys as they are (`,` `.`), as password fields do. Not
 | `entry/src/main/module.json5` | the app's ability and the `inputMethod` extension with its subtype (`profile/input_method_config.json`) |
 | `entry/src/main/ets/ime/YoumoIme.ets` | the extension: the panel, `inputStart`/`inputStop` |
 | `entry/src/main/ets/ime/Typing.ets` | keys to the engine, its reply applied to the field (`InputClient`) |
-| `entry/src/main/ets/ime/KeyboardPage.ets` | the keyboard: the bar and the keys |
+| `entry/src/main/ets/ime/KeyboardPage.ets` | the keyboard: the bar, and the Rust engine's scene on a canvas (taps hit-test its keys) |
+| `entry/src/main/ets/ime/scene/` | the scene's bytes read (`SceneBytes`, as engine-binding's) and drawn (`ScenePainter`, as keyboard-scene's web `CanvasPainter`) |
+| `entry/src/main/resources/rawfile/scene/` | the built-in themes (all but monet), layout (qwerty) and app icons, copied by `tools/build-hap.sh`, not committed |
 | `entry/src/main/ets/pages/Index.ets` | the app's page: how to turn the input method on |
+| `entry/src/main/ets/pages/Settings.ets`, `About.ets` | the settings a test build has, and 关于 (version, licences from `rawfile/licenses/`, copied by `tools/build-hap.sh`) |
+| `entry/src/main/ets/common/Settings.ets` | the settings' preferences, in the app data group `group.youmo` (the extension's `dataGroupIds`): the only place the extension's sandbox shares with the app, so the keyboard sees them only when the signing profile has that group; two files, `settings` the app's to write and `settings-ime` the keyboard's (a flush writes a process's whole copy back) |
+| `entry/src/main/ets/ime/KeyFeedback.ets` | a key's vibration and click by the settings |
 | `entry/src/main/resources/rawfile/text.youmopack` | the text pack, put there by `tools/build-hap.sh` (`TEXT_PACK`), not committed: the input method runs in a sandbox of its own and cannot see the app's files, so the pack comes in the HAP and is mapped in place (`Engine.within` over `getRawFdSync`) |
 | `entry/src/main/cpp/types/libyoumo_ohos/` | the library's `.d.ts`, by hand (napi-ohos writes none without its CLI) |
 | `entry/libs/arm64-v8a/libyoumo_ohos.so` | built by `tools/build-so.sh`, not committed |
@@ -49,7 +54,7 @@ harmony/tools/build-so.sh
 #      $D/sdk/default/openharmony/native/llvm/bin/llvm-strip -o harmony/entry/libs/arm64-v8a/libyoumo_ohos.so \
 #      target/aarch64-unknown-linux-ohos/release/libyoumo_ohos.so
 
-# 2. packages (none remote today; the .so's types are a local file package)
+# 2. packages (hypium for the ArkTS tests; the .so's types are a local file package)
 cd harmony && ohpm install
 
 # 3. the HAP (the first run installs pnpm for hvigor, from the network)
@@ -60,6 +65,9 @@ $D/tools/hvigor/bin/hvigorw assembleHap --mode module -p module=entry@default -p
 
 The engine's own tests run on this machine: `cd lib/engine-rs && cargo test -p youmo-engine-ohos`. The typist on
 a real pack: `cargo run --release -p youmo-engine-ohos --example type -- <text.youmopack> nihao zhongguo`.
+The ArkTS unit tests (`entry/src/test`, on this machine, no device): after `ohpm install`,
+`$D/tools/hvigor/bin/hvigorw test -p module=entry@default -p product=default --no-daemon`; the counts are in
+`entry/.test/default/intermediates/test/coverage_data/test_result.txt` (`Tests run: …`).
 
 ## Signing
 

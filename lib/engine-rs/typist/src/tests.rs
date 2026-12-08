@@ -2,7 +2,7 @@
 //! across opens, and the marks typed for keys the engine leaves.
 
 use crate::opener::Opener;
-use crate::typist::{IN_CLOSE, Key, LearnedWord, OpenError, Reply, StoreLock, Typist, mark};
+use crate::typist::{IN_CLOSE, Key, LearnedWord, OpenError, Reply, StoreLock, Typist, nine_key, syllable};
 use std::fs::{File, Permissions};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -10,9 +10,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use youmo_engine::PinyinData;
+use youmo_engine::pinyin::Fuzzy;
 use youmo_engine::runtime::dump::{DumpBlobs, with_engines};
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::event;
+use youmo_engine::runtime::settings::EngineSettings;
 use youmo_pack::testing::{scratch, stored_zip};
 
 const ZONE: i32 = 8 * 3_600_000;
@@ -39,10 +41,14 @@ fn typed(t: &mut Typist, keys: &str) -> Reply {
 
 // the core's first page for [keys] over the same file, its settings the engine's defaults
 fn core_page(keys: &str) -> Vec<String> {
+    core_page_with(keys, Default::default())
+}
+
+fn core_page_with(keys: &str, settings: EngineSettings) -> Vec<String> {
     let buf = std::fs::read(fixture()).unwrap();
     let data = PinyinData::open(&buf, true).unwrap();
     with_engines(&data, &DumpBlobs(None), |e| {
-        e.set_settings(Default::default());
+        e.set_settings(settings);
         let mut s = None;
         for c in keys.chars() {
             s = Some(e.on_event(im::PINYIN, event::CHAR, c as i32, true, None));
@@ -71,6 +77,35 @@ fn a_tap_picks_on_the_page_shown_after_paging() {
     assert!(next.has_previous_page && !next.candidates.is_empty());
     assert_ne!(next.candidates, first_page.candidates);
     assert_eq!(t.pick(0, true).unwrap().commit, next.candidates[0]);
+}
+
+#[test]
+fn the_whole_list_runs_on_past_the_page_and_picks_by_its_own_count() {
+    let mut t = Typist::open(&pack("whole"), None, ZONE, NOW).unwrap();
+    let page = typed(&mut t, "n").candidates;
+    let whole = t.candidates(0, 100).unwrap();
+    assert!(whole.len() > page.len() && whole.starts_with(&page));
+    let next = t.key(Key::PageDown, true).unwrap();
+    assert_eq!(t.candidates(0, 100).unwrap(), whole, "the same list whatever page is shown");
+    assert!(!next.candidates.is_empty());
+    let at = page.len();
+    assert_eq!(t.pick_at(at as i32, true).unwrap().commit, whole[at]);
+}
+
+#[test]
+fn the_nine_keys_spell_by_digits_and_pick_a_syllable() {
+    let mut t = Typist::open(&pack("nine"), None, ZONE, NOW).unwrap();
+    t.set_nine(true).unwrap();
+    t.key(Key::Char(nine_key(6).unwrap()), true).unwrap();
+    let r = t.key(Key::Char(nine_key(4).unwrap()), true).unwrap();
+    assert!(!r.candidates.is_empty() && r.syllables.contains(&"ni".to_string()), "{r:?}");
+    let at = r.syllables.iter().position(|s| s == "ni").unwrap() as i32;
+    let picked = t.key(Key::Char(syllable(at, r.syllables_id).unwrap()), true).unwrap();
+    assert!(picked.preedit.starts_with("ni"), "{picked:?}");
+    assert_eq!((nine_key(10), syllable(-1, 0)), (None, None));
+    // back to letters: what was typed is dropped
+    assert_eq!(t.set_nine(false).unwrap().preedit, "");
+    assert_eq!(typed(&mut t, "ni").preedit, "ni");
 }
 
 #[test]
@@ -359,32 +394,21 @@ fn a_pack_without_pinyin_does_not_open() {
 }
 
 #[test]
-fn marks_are_chinese_after_a_digit_too() {
-    // Android's default (HalfWidthPuncAfterLetterOrNumber off) types 3。
-    assert_eq!(mark(','), "，");
-    assert_eq!(mark('.'), "。");
-    assert_eq!(mark('^'), "……");
-    assert_eq!(mark('a'), "a");
-}
-
-#[test]
-fn each_mark_is_one_the_apps_built_in_table_offers_for_its_key() {
-    let table = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/src/main/host-assets/pkgdata/punctuation/punc.mb.zh_CN");
-    let table = std::fs::read_to_string(table).unwrap();
-    let offered = |key: char| -> Vec<String> {
-        table
-            .lines()
-            .filter_map(|l| l.split_once(' '))
-            .filter(|(k, _)| k.chars().eq([key]))
-            .flat_map(|(_, rest)| rest.split_whitespace().map(str::to_string).collect::<Vec<_>>())
-            .collect()
-    };
-    for key in ",.?!:;()\\<>[]^_$".chars() {
-        let m = mark(key);
-        assert_ne!(m, key.to_string(), "{key} has a mark");
-        assert!(offered(key).contains(&m), "{key} → {m}: not among {:?}", offered(key));
-    }
+fn marks_are_the_apps_tables_as_the_host_types_them() {
+    let mut t = Typist::open(&pack("marks"), None, ZONE, NOW).unwrap();
+    let mut typed = |c: char| t.key(Key::Char(c), true).unwrap().commit;
+    // the table's first for its key; a key it has not, itself
+    assert_eq!(typed('^'), "……");
+    assert_eq!(typed('~'), "～");
+    assert_eq!(typed('$'), "$");
+    assert_eq!(typed('@'), "@");
+    // a pair's halves in turn
+    assert_eq!((typed('"'), typed('"'), typed('"')), ("“".into(), "”".into(), "“".into()));
+    t.reset().unwrap();
+    assert_eq!(t.key(Key::Char('"'), true).unwrap().commit, "“", "a reset starts the pair anew");
+    let keys = t.punctuation_keys();
+    assert!(keys.contains(&(",".into(), "，".into())) && keys.contains(&("[".into(), "【".into())), "{keys:?}");
+    assert_eq!(keys.iter().filter(|(k, _)| k == "[").count(), 1, "a key's first mark alone");
 }
 
 #[test]
@@ -409,6 +433,77 @@ fn the_model_level_is_taken_by_its_names_alone_and_typing_goes_on() {
     t.set_model_level("LOW").unwrap();
     assert_eq!(typed(&mut t, "ni").candidates, core_page("ni"));
     assert!(t.mapped().unwrap().iter().any(|m| m.contains("pinyin.data")), "{:?}", t.mapped());
+}
+
+#[test]
+fn fuzzy_pairs_are_taken_by_their_names_and_read_as_the_core_reads_them() {
+    let mut t = Typist::open(&pack("fuzzy"), None, ZONE, NOW).unwrap();
+    let fuzzy = EngineSettings { fuzzy: vec![Fuzzy::LN], ..Default::default() };
+    let plain = core_page("li");
+    let with = core_page_with("li", fuzzy);
+    assert_ne!(plain, with, "the fixture reads li apart from ni");
+    t.set_settings("HIGH", &["L_N".to_string()]).unwrap();
+    assert_eq!(typed(&mut t, "li").candidates, with);
+    t.reset().unwrap();
+    assert!(t.set_settings("HIGH", &["l_n".to_string()]).is_err(), "the engine would drop it");
+    t.set_settings("HIGH", &[]).unwrap();
+    assert_eq!(typed(&mut t, "li").candidates, plain);
+}
+
+#[test]
+fn clearing_what_was_learned_puts_a_pick_back_where_it_was() {
+    let p = pack("clear");
+    let dir = scratch("clear-user");
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    let was = 4;
+    let word = typed(&mut t, "ni").candidates[was].clone();
+    t.pick(was as i32, true).unwrap();
+    assert!(t.close(5000).unwrap());
+    assert!(rank_after(&p, &dir, &word) < was, "learned");
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    let at = |t: &mut Typist| typed(t, "ni").candidates.iter().position(|c| *c == word);
+    assert!(at(&mut t).unwrap() < was, "learned, in this session");
+    t.reset().unwrap();
+    assert!(t.clear_learned(false).unwrap());
+    assert_eq!(at(&mut t), Some(was), "cleared in the same session, before any close");
+    t.reset().unwrap();
+    assert!(t.close(5000).unwrap());
+    assert_eq!(rank_after(&p, &dir, &word), was, "cleared, and kept cleared across opens");
+}
+
+fn copy_dir(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for e in std::fs::read_dir(from).unwrap() {
+        let path = e.unwrap().path();
+        let into = to.join(path.file_name().unwrap());
+        if path.is_dir() {
+            copy_dir(&path, &into);
+        } else {
+            std::fs::copy(&path, &into).unwrap();
+        }
+    }
+}
+
+#[test]
+fn a_clear_is_on_disk_before_any_close_and_one_in_memory_alone_is_not_kept() {
+    let p = pack("clear-kill");
+    let dir = scratch("clear-kill-user");
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    let was = 4;
+    let word = typed(&mut t, "ni").candidates[was].clone();
+    t.pick(was as i32, true).unwrap();
+    assert!(t.close(5000).unwrap());
+    let t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    assert!(t.clear_learned(false).unwrap());
+    // the files as a process killed now leaves them
+    let killed = scratch("clear-kill-after");
+    copy_dir(&dir, &killed);
+    drop(t);
+    assert_eq!(rank_after(&p, &killed, &word), was, "cleared on disk without a close");
+    // in memory alone it clears memory: keeping a request for a store is the platform's, by keeps()
+    let m = Typist::open(&p, None, ZONE, NOW).unwrap();
+    assert!(!m.keeps());
+    assert!(m.clear_learned(false).unwrap());
 }
 
 fn files_in(dir: &Path) -> Vec<(String, Vec<u8>)> {

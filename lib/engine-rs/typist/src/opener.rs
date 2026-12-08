@@ -56,19 +56,25 @@ impl Opener {
         self.attempt(stamp, || DataSource::open(data), user_dir, offset_ms, wait, &data.display().to_string())
     }
 
-    /// The same over a pack lying in [file] from [base] for [size] bytes, as a HAP's rawfile.
+    /// The same over a pack lying in [file] from [base] for [size] bytes, as a HAP's rawfile; [lent]: files the pack
+    /// lacks (name, file, offset, length), as the app's own assets.
     pub fn open_within(
         &self,
         file: File,
         base: u64,
         size: u64,
         name: &str,
+        lent: Vec<(String, File, u64, u64)>,
         user_dir: Option<&Path>,
         offset_ms: i32,
         wait: Duration,
     ) -> Result<Option<Typist>, String> {
         let stamp = file.metadata().map(|m| Stamp::of(&m, base)).map_err(|e| format!("{name}: {e}"))?;
-        self.attempt(stamp, || DataSource::open_within(file, base, size, name), user_dir, offset_ms, wait, name)
+        let source = || {
+            let pack = DataSource::open_within(file, base, size, name)?;
+            lent.into_iter().try_fold(pack, |s, (n, f, o, l)| s.lend(&n, f, o, l))
+        };
+        self.attempt(stamp, source, user_dir, offset_ms, wait, name)
     }
 
     fn attempt(

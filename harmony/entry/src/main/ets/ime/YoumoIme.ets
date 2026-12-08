@@ -1,6 +1,6 @@
 // The input method: one fixed soft keyboard panel showing KeyboardPage, the field handed to Typing as it comes.
 import { InputMethodExtensionAbility, inputMethodEngine } from '@kit.IMEKit';
-import { Want } from '@kit.AbilityKit';
+import { AbilityConstant, Configuration, ConfigurationConstant, Want } from '@kit.AbilityKit';
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Typing } from './Typing';
@@ -12,6 +12,7 @@ const HEIGHT_SHARE = 0.36;
 
 export default class YoumoIme extends InputMethodExtensionAbility {
   private panel: inputMethodEngine.Panel | undefined = undefined;
+  private environment: number = -1;
   // a turn, a fold or a tablet's window changes the screen's width under the panel
   private readonly displayChanged = (): void => {
     const panel = this.panel;
@@ -25,6 +26,16 @@ export default class YoumoIme extends InputMethodExtensionAbility {
   onCreate(want: Want): void {
     // the extension's own sandbox: the app's files are out of its sight, so the pack comes in the HAP
     Typing.setFiles(this.context.filesDir, this.context.resourceManager);
+    Typing.setStore(this.context);
+    this.environment = this.context.getApplicationContext().on('environment', {
+      onConfigurationUpdated: (config: Configuration) => {
+        if (config.colorMode !== undefined) {
+          Typing.setSystemDark(config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
+        }
+      },
+      onMemoryLevel: (_level: AbilityConstant.MemoryLevel) => {
+      }
+    });
     const ability = inputMethodEngine.getInputMethodAbility();
     ability.on('inputStart', (keyboard: inputMethodEngine.KeyboardController,
       client: inputMethodEngine.InputClient) => {
@@ -49,6 +60,9 @@ export default class YoumoIme extends InputMethodExtensionAbility {
   }
 
   onDestroy(): void {
+    if (this.environment !== -1) {
+      this.context.getApplicationContext().off('environment', this.environment);
+    }
     try {
       display.off('change', this.displayChanged);
     } catch (e) {
