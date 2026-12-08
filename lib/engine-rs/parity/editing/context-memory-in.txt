@@ -1,0 +1,800 @@
+committed =中 3 0
+context =x 0 =a。
+context = 2 =
+focus e
+remembers 7
+cut
+backspace 0 2
+backspace 1 2
+focus null
+committed =\uD83D\uDE00x 3 13
+deleted
+backspace 2 1
+focus d
+committed =\uDE00\uD83D\uDE00b\uD83D 1 21
+focus c
+focus e
+context =\uD83D\uDE00。 24 null
+context =\uDE00。a\uD83D\uDE00 25 null
+backspace 1 0
+committed =ba 1 28
+context =\uD83D 32 =
+context =\uDE00b\uD83D\uDE00文 33 =
+backspace 0 2
+committed =文x文 0 34
+context = 38 null
+focus b
+deleted
+context =文b\uD83D\uDE00 45 null
+backspace 2 1
+cut
+focus a
+backspace 1 0
+focus b
+deleted
+backspace 2 0
+backspace 2 1
+context =x 57 =
+backspace 0 0
+focus c
+focus e
+context =文\uD83D\uDE00 66 =
+deleted
+deleted
+committed =。 2 76
+backspace 0 0
+focus c
+deleted
+committed =b 1 85
+remembers 86
+context = 88 =
+context = 92 =\uD83D
+committed = 4 96
+context = 100 =a
+context = 103 null
+cut
+context = 105 =
+cut
+backspace 2 2
+backspace 0 0
+committed =\uDE00 3 109
+backspace 0 2
+cut
+focus b
+deleted
+backspace 0 0
+committed =a 4 125
+context = 127 =
+committed = 1 130
+committed = 2 132
+deleted
+committed =b 3 139
+committed = 0 143
+context = 146 =\uD83D\uDE00
+backspace 1 2
+deleted
+cut
+cut
+backspace 1 1
+cut
+focus b
+backspace 2 2
+context = 164 =文a
+focus a
+committed =\uD83D\uDE00中。文 2 167
+deleted
+remembers 174
+committed =\uDE00中\uDE00 0 174
+deleted
+focus null
+focus null
+committed =文 3 182
+backspace 1 2
+remembers 185
+backspace 0 1
+deleted
+backspace 0 2
+backspace 2 2
+backspace 2 1
+focus a
+focus b
+backspace 2 1
+context = 205 =a
+deleted
+context =x文 208 null
+remembers 211
+remembers 215
+focus e
+remembers 217
+deleted
+focus b
+focus d
+context =文x\uDE00中 228 null
+deleted
+backspace 2 1
+backspace 0 1
+committed = 3 240
+backspace 0 2
+deleted
+context = 247 =
+deleted
+remembers 247
+backspace 2 1
+remembers 249
+cut
+committed =ba\uD83D -1 254
+backspace 1 0
+focus null
+context = 256 =a\uDE00
+committed =x 1 258
+cut
+context = 260 =文ax中
+focus a
+remembers 264
+focus a
+committed =x 0 265
+deleted
+focus c
+remembers 267
+backspace 0 2
+backspace 2 2
+backspace 1 0
+committed =\uD83D。x\uD83D 0 278
+remembers 280
+context =。 283 =
+committed = 4 284
+committed =\uD83D\uDE00ba 4 286
+backspace 1 2
+context = 289 =中中b中
+backspace 2 0
+committed =中x 3 294
+backspace 0 1
+context = 298 =
+committed =中\uDE00\uD83D\uDE00。 -1 299
+remembers 300
+committed =b 4 303
+context = 304 =
+backspace 2 0
+backspace 2 0
+committed =\uDE00 2 308
+committed =\uD83D\uDE00b中 4 311
+deleted
+context = 317 =
+backspace 2 0
+cut
+backspace 0 0
+context =a 325 =\uD83D\uD83D\uDE00a
+context =\uD83D\uDE00\uDE00\uD83D\uDE00\uDE00 328 =
+committed =\uD83D\uDE00\uD83D 0 332
+context =\uDE00\uD83D\uDE00b 332 =
+committed =\uD83D\uDE00x\uDE00中 3 334
+focus e
+context =文 340 =\uD83D文b
+committed =。 -1 344
+focus e
+backspace 2 0
+backspace 1 0
+focus null
+deleted
+context = 353 null
+focus a
+focus d
+cut
+remembers 364
+committed =\uD83Db\uD83D\uDE00 -1 367
+context = 370 null
+focus null
+committed =。a 2 372
+committed =bx\uD83D\uDE00 4 376
+context = 378 =a
+committed =文中\uDE00a 4 380
+backspace 0 2
+context =\uDE00x\uDE00中 386 =
+remembers 389
+committed =b -1 391
+cut
+focus null
+backspace 2 2
+committed =中。文 4 405
+context = 407 =中
+focus a
+deleted
+focus d
+remembers 411
+backspace 2 0
+focus d
+focus c
+committed = 2 416
+backspace 2 2
+backspace 1 2
+focus e
+backspace 2 1
+context =文 422 =
+backspace 2 2
+committed = 4 424
+focus b
+deleted
+context =中 432 =文
+context =\uD83D\uDE00\uDE00 433 null
+context =中x 436 null
+focus a
+focus null
+backspace 1 1
+deleted
+deleted
+backspace 1 0
+backspace 1 1
+remembers 451
+context = 451 null
+backspace 0 1
+committed =。b\uD83D\uDE00 4 455
+backspace 1 0
+remembers 458
+deleted
+focus c
+context = 462 =
+context =中bxb 462 =b
+committed =。x 2 466
+context = 470 =文
+remembers 470
+cut
+remembers 475
+backspace 0 1
+context = 477 =
+context = 477 =\uD83D\uDE00
+committed =\uD83D\uDE00中中b 4 478
+deleted
+context = 479 =
+focus c
+context = 485 =文b
+context = 489 =。
+committed =中 1 489
+committed = -1 492
+focus b
+focus a
+context = 496 =
+context =a 499 =\uDE00\uD83D
+backspace 2 1
+backspace 2 2
+focus e
+backspace 1 0
+context = 507 =
+committed =a\uD83D\uDE00 1 509
+remembers 512
+focus c
+committed =\uDE00\uDE00文 3 517
+backspace 2 0
+context =x\uD83D 519 =
+context =a。 519 =
+focus d
+focus e
+context = 525 =文a
+backspace 0 1
+backspace 2 2
+remembers 534
+backspace 2 2
+backspace 1 0
+remembers 541
+backspace 1 1
+context = 542 =
+deleted
+backspace 0 0
+backspace 1 0
+focus b
+backspace 1 0
+remembers 555
+committed = 3 559
+committed =文\uD83D中 0 561
+remembers 561
+focus a
+backspace 2 2
+context =\uD83D\uD83D\uD83D\uDE00中 563 null
+committed =。 0 563
+backspace 2 2
+remembers 565
+context =\uD83D\uDE00b。中 566 =\uD83D
+committed = 3 566
+context = 567 =中ba
+remembers 567
+context =\uDE00x 569 =
+focus e
+committed =\uDE00\uD83D -1 572
+context =中。\uD83D 572 =\uD83D\uDE00
+deleted
+context = 577 =a文文
+remembers 581
+focus d
+committed =\uD83D\uDE00\uD83D\uDE00 4 588
+context =x 588 =
+focus b
+focus c
+committed =a\uD83D。\uDE00 -1 593
+backspace 2 1
+backspace 0 2
+backspace 1 1
+remembers 602
+remembers 602
+committed = 4 604
+committed =\uDE00 0 606
+context =。x\uD83Db 608 =中\uDE00
+backspace 1 2
+committed =xx中 2 614
+deleted
+context = 614 =文\uDE00
+cut
+focus b
+committed =\uD83D 3 618
+backspace 0 1
+committed = 1 625
+committed =\uD83D\uDE00 4 625
+cut
+backspace 2 1
+committed =b 0 633
+context =中 634 =
+committed =\uDE00中x 0 635
+committed =\uD83D\uD83D\uDE00 3 637
+context = 638 =
+context = 638 =
+committed =a -1 640
+context = 643 =文\uD83D\uDE00\uD83Dx
+context = 647 =
+context =文x\uDE00x 648 =\uD83D\uDE00中
+focus d
+deleted
+remembers 655
+deleted
+context = 659 =
+focus b
+focus e
+cut
+deleted
+remembers 671
+backspace 1 2
+committed =文 4 674
+context =中a 678 null
+committed =\uDE00ab。 -1 680
+backspace 1 0
+deleted
+backspace 1 2
+committed =\uD83D 3 687
+context =文\uD83D 688 =
+backspace 0 0
+focus a
+backspace 1 0
+backspace 0 1
+focus null
+focus b
+context = 703 null
+context = 703 =
+context = 705 null
+deleted
+committed =x中文 4 712
+committed =。 3 713
+context = 716 =
+cut
+focus d
+backspace 0 2
+context =文 725 null
+backspace 1 0
+focus d
+committed =文b\uD83D中 -1 731
+focus a
+remembers 732
+backspace 0 2
+context = 738 null
+cut
+committed = 0 742
+focus b
+committed =。 2 743
+context = 747 =
+committed =b -1 751
+remembers 752
+cut
+backspace 2 1
+backspace 2 2
+remembers 765
+committed =x中 4 767
+cut
+backspace 0 0
+focus b
+focus e
+context =。\uD83D文 773 =\uDE00b
+cut
+context = 775 =\uD83D\uD83D\uDE00x
+backspace 1 1
+backspace 1 2
+committed =\uD83D\uD83D 1 781
+focus null
+cut
+remembers 787
+context = 790 =
+backspace 0 2
+context = 797 =
+context = 801 =\uD83D\uD83Dx
+remembers 802
+context = 803 =
+context = 806 null
+remembers 810
+deleted
+backspace 2 2
+backspace 0 1
+cut
+cut
+remembers 820
+committed =\uD83D\uDE00\uDE00 0 823
+cut
+focus a
+committed =\uD83D\uDE00文\uD83D -1 824
+context =中b\uD83D\uDE00\uD83D\uDE00 824 null
+cut
+deleted
+focus a
+context = 831 =bx\uDE00
+context = 835 =
+remembers 839
+context = 839 null
+context =文\uD83D\uDE00 839 =
+focus e
+backspace 1 2
+deleted
+context = 851 null
+context =\uD83D\uDE00bx\uD83D\uDE00 855 null
+cut
+context = 859 =
+cut
+deleted
+remembers 863
+backspace 2 2
+backspace 2 0
+cut
+context = 871 null
+context =\uD83D\uDE00 874 =
+context = 874 =\uD83D\uDE00x\uD83D
+committed =文。中 3 878
+context = 881 =a中
+focus a
+committed =。x\uDE00\uD83D -1 888
+backspace 1 0
+remembers 888
+focus b
+focus d
+context = 895 =
+remembers 895
+context = 895 =
+focus e
+cut
+focus a
+context = 902 =
+context =\uDE00 905 null
+backspace 0 2
+deleted
+remembers 913
+context =\uD83D\uDE00 917 =
+committed =aa 4 918
+context = 920 =b\uDE00\uD83D
+focus e
+cut
+context =\uD83D中 930 null
+cut
+cut
+context = 938 =。x文
+committed =中x -1 938
+context = 942 null
+context = 943 =aa文
+focus c
+committed =b\uDE00\uDE00 0 947
+focus c
+cut
+deleted
+remembers 954
+backspace 0 1
+backspace 0 0
+remembers 958
+backspace 2 2
+committed =b 3 963
+backspace 2 0
+backspace 0 1
+committed =文\uDE00b -1 969
+backspace 2 0
+cut
+backspace 1 2
+context =a文。 975 null
+backspace 0 0
+context =\uD83D\uDE00\uDE00中 982 =bx\uD83D\uDE00
+context = 983 =文中
+focus a
+deleted
+backspace 0 0
+backspace 1 2
+focus e
+cut
+context = 997 null
+cut
+deleted
+focus c
+committed =中 2 1009
+remembers 1009
+cut
+committed =中x文文 1 1014
+focus c
+cut
+committed = 3 1020
+focus e
+context = 1022 null
+context = 1022 null
+committed =中 0 1026
+committed =\uD83D\uDE00\uDE00 2 1028
+committed =中 1 1028
+committed =x中b -1 1031
+focus b
+focus null
+focus a
+remembers 1037
+committed =\uDE00\uDE00中文 -1 1037
+focus c
+deleted
+focus e
+focus a
+focus null
+cut
+backspace 0 2
+backspace 0 0
+backspace 2 0
+remembers 1057
+committed =\uD83D\uDE00a 4 1060
+committed = 3 1062
+committed = 3 1063
+focus a
+context = 1066 null
+context = 1068 =a文中
+backspace 0 0
+focus e
+committed =文 3 1078
+focus b
+focus e
+context = 1085 null
+backspace 0 2
+context =a 1089 null
+cut
+focus null
+context = 1096 =中
+focus d
+remembers 1103
+committed = -1 1104
+backspace 0 0
+context =\uD83D 1108 =
+context =文 1111 =
+remembers 1113
+remembers 1117
+cut
+committed =x\uD83D\uDE00 -1 1121
+backspace 2 2
+focus b
+deleted
+focus b
+remembers 1133
+remembers 1135
+deleted
+context =\uDE00中 1140 =
+cut
+focus b
+cut
+context =\uD83D\uDE00 1150 null
+context = 1154 =
+backspace 1 0
+cut
+backspace 2 2
+committed = 3 1166
+context =文\uDE00文 1168 =
+committed =\uDE00 0 1170
+focus b
+committed =\uD83D中\uD83D 4 1177
+committed =ba。 3 1180
+cut
+context = 1185 =
+remembers 1187
+deleted
+focus null
+context =\uDE00。a\uD83D 1193 =
+focus d
+cut
+context =x\uD83D\uDE00文\uDE00 1196 =a。
+cut
+committed =\uDE00b\uD83D 4 1201
+focus a
+focus b
+cut
+focus d
+committed =ax。 4 1208
+context =\uD83Dx中 1211 =b中\uDE00\uD83D
+backspace 0 1
+backspace 1 1
+backspace 0 0
+backspace 0 2
+committed =\uD83D\uDE00\uDE00中\uD83D\uDE00 4 1226
+focus b
+focus b
+context =\uDE00。b 1229 =
+context = 1233 null
+backspace 2 1
+committed =b文b。 3 1240
+backspace 1 0
+deleted
+context = 1248 =。ba文
+committed =\uDE00a\uD83D。 4 1251
+committed = 3 1255
+focus b
+committed =。\uD83Da -1 1260
+committed =\uDE00 -1 1261
+cut
+context = 1264 =。
+committed =\uD83D\uDE00中x\uDE00 -1 1265
+context =\uD83D\uDE00 1266 null
+remembers 1267
+backspace 0 0
+cut
+focus a
+context = 1276 =
+focus null
+context = 1279 =
+context = 1283 null
+focus b
+backspace 0 2
+remembers 1293
+cut
+cut
+committed =b 0 1302
+cut
+backspace 0 2
+context = 1308 =。
+context =文中中中 1312 =
+cut
+cut
+focus a
+cut
+backspace 1 0
+context =a\uD83D\uDE00 1320 =
+committed =\uD83D\uDE00 0 1324
+backspace 1 0
+focus null
+context = 1326 =
+backspace 0 0
+context =\uD83D\uDE00x 1327 =
+focus null
+committed =\uD83D\uDE00 1 1331
+remembers 1334
+committed =。中 2 1336
+context =\uD83D。 1339 null
+cut
+backspace 1 1
+context =文b\uD83D。 1348 =
+context = 1351 =\uD83D
+remembers 1354
+backspace 1 0
+cut
+deleted
+focus e
+backspace 2 1
+backspace 0 0
+context = 1369 =
+cut
+remembers 1373
+focus e
+context =。文 1379 =\uDE00b。
+backspace 1 0
+focus c
+remembers 1385
+focus e
+context = 1387 =xx
+committed =\uD83D。 0 1391
+focus null
+focus b
+context =\uD83D\uDE00文 1401 =
+deleted
+remembers 1406
+backspace 2 0
+committed =b 2 1409
+remembers 1411
+context =b\uDE00\uD83D\uD83D\uDE00 1415 =文a
+backspace 0 1
+context = 1421 =
+backspace 0 2
+context = 1425 =\uDE00\uD83D\uDE00a
+committed = 0 1428
+context = 1430 =
+context = 1432 null
+remembers 1435
+context = 1437 =a\uDE00x文
+deleted
+deleted
+remembers 1444
+focus null
+backspace 1 0
+focus null
+focus a
+cut
+context = 1458 =
+committed =b 0 1459
+committed =\uD83D中 1 1462
+context = 1465 =
+committed =x\uD83D\uD83D\uDE00 4 1468
+cut
+backspace 0 2
+focus d
+context = 1480 =
+backspace 1 1
+committed =\uD83D\uDE00\uD83Dxa 1 1484
+deleted
+committed =文文 2 1487
+context = 1490 =
+committed =。a 1 1494
+committed =。b 2 1494
+context = 1498 =
+context = 1499 =。
+focus d
+context = 1504 =
+backspace 0 0
+committed =ba 4 1509
+focus c
+backspace 0 2
+focus a
+context = 1522 =
+committed =\uD83D。x 2 1523
+committed =文中\uD83D\uDE00 -1 1525
+focus e
+context =x\uD83D\uDE00。 1529 =
+backspace 1 2
+committed =\uD83D文 2 1532
+cut
+remembers 1535
+context = 1537 =
+committed =\uDE00中中文 1 1539
+backspace 0 0
+deleted
+context = 1544 =
+committed = 2 1545
+focus e
+committed = 4 1547
+deleted
+committed = 2 1554
+backspace 1 1
+backspace 1 1
+committed = 1 1563
+committed =\uD83Db\uD83D\uDE00a 1 1567
+cut
+cut
+focus e
+context =\uD83D 1574 =中\uD83D\uDE00
+focus d
+remembers 1578
+committed =\uDE00。。\uD83D\uDE00 2 1578
+remembers 1579
+context = 1582 =中x\uDE00\uD83D
+focus d
+backspace 0 2
+context =x 1587 =中x
+focus a
+context = 1593 =。\uD83D
+cut
+context =文\uDE00\uD83D\uDE00 1601 =
+cut
+cut
+deleted
+context = 1609 =\uDE00。\uD83D\uDE00\uDE00
+context = 1612 null
+committed =\uDE00 4 1613
+committed =中 0 1613
+context =a\uDE00 1617 =
+deleted
+committed =\uDE00 -1 1619
+backspace 2 2
+context = 1625 null
+backspace 2 1
+focus d
+remembers 1631
+context = 1632 =
+backspace 1 2
+context =\uDE00b\uD83D\uDE00 1636 =
+focus e
+remembers 1643
+remembers 1646

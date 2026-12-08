@@ -1,0 +1,229 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! Paired marks (ime-core's `AutoPairs`): the closer put in with the opener, stepped over when typed, deleted with an
+//! empty pair's opener. Its state lives here; what writes goes through [EditingSession].
+
+use unicode_properties::{GeneralCategory as G, UnicodeGeneralCategory};
+
+use crate::editor::Editor;
+use crate::session::EditingSession;
+
+/// Opener and closer, in Kotlin's order.
+pub const PAIRS: [(u16, u16); 26] = [
+    (b'(' as u16, b')' as u16),
+    (b'[' as u16, b']' as u16),
+    (b'{' as u16, b'}' as u16),
+    (b'"' as u16, b'"' as u16),
+    (0xff08, 0xff09),
+    (0x3010, 0x3011),
+    (0x3014, 0x3015),
+    (0xff3b, 0xff3d),
+    (0xff5b, 0xff5d),
+    (0x300c, 0x300d),
+    (0x300e, 0x300f),
+    (0x300a, 0x300b),
+    (0x3008, 0x3009),
+    (0x201c, 0x201d),
+    (0x2018, 0x2019),
+    (0x3016, 0x3017),
+    (0x3018, 0x3019),
+    (0x2768, 0x2769),
+    (0x2772, 0x2773),
+    (0x2774, 0x2775),
+    (0x27e8, 0x27e9),
+    (0x275b, 0x275c),
+    (0x275d, 0x275e),
+    (0x00ab, 0x00bb),
+    (0x2039, 0x203a),
+    (0xff02, 0xff02),
+];
+const QUOTES: [(u16, u16); 2] = [(0x201c, 0x201d), (0x2018, 0x2019)];
+
+pub fn closer_of(opener: u16) -> Option<u16> {
+    PAIRS.iter().find(|p| p.0 == opener).map(|p| p.1)
+}
+
+fn opener_of(closer: u16) -> Option<u16> {
+    PAIRS.iter().rev().find(|p| p.1 == closer).map(|p| p.0)
+}
+
+fn quote_closer(c: u16) -> Option<u16> {
+    QUOTES.iter().find(|p| p.0 == c).map(|p| p.1)
+}
+
+fn category(code_point: u32) -> G {
+    char::from_u32(code_point).map_or(G::Surrogate, |c| c.general_category())
+}
+
+/// Kotlin's `Char.isWhitespace` (Java's `isWhitespace` or `isSpaceChar`).
+fn is_whitespace(c: u16) -> bool {
+    matches!(c, 0x09..=0x0d | 0x1c..=0x1f)
+        || matches!(category(u32::from(c)), G::SpaceSeparator | G::LineSeparator | G::ParagraphSeparator)
+}
+
+/// `UnicodePunctuation`: Java's seven punctuation categories.
+fn is_unicode_punctuation(c: u16) -> bool {
+    matches!(
+        category(u32::from(c)),
+        G::ConnectorPunctuation
+            | G::DashPunctuation
+            | G::OpenPunctuation
+            | G::ClosePunctuation
+            | G::InitialPunctuation
+            | G::FinalPunctuation
+            | G::OtherPunctuation
+    )
+}
+
+fn punctuation(c: u16) -> bool {
+    is_unicode_punctuation(c) || closer_of(c).is_some() || opener_of(c).is_some()
+}
+
+/// Whether a quote typed after `before` closes one rather than opens one.
+fn quote_closes(before: Option<&[u16]>) -> bool {
+    let Some(before) = before.filter(|b| !b.is_empty()) else { return false };
+    let n = before.len();
+    let last =
+        if n >= 2 && crate::text::is_low_surrogate(before[n - 1]) && crate::text::is_high_surrogate(before[n - 2]) {
+            0x10000 + ((u32::from(before[n - 2]) - 0xd800) << 10) + (u32::from(before[n - 1]) - 0xdc00)
+        } else {
+            u32::from(before[n - 1])
+        };
+    let letter_or_digit = matches!(
+        category(last),
+        G::UppercaseLetter
+            | G::LowercaseLetter
+            | G::TitlecaseLetter
+            | G::ModifierLetter
+            | G::OtherLetter
+            | G::DecimalNumber
+    );
+    letter_or_digit
+        || matches!(category(last), G::ClosePunctuation | G::FinalPunctuation | G::OtherPunctuation)
+        || (last < 0x10000 && opener_of(last as u16).is_some())
+}
+
+#[derive(Clone, Copy, Debug)]
+struct OpenPair {
+    closer: u16,
+    opened: i32,
+}
+
+#[derive(Debug, Default)]
+pub struct AutoPairs {
+    pairs: Vec<OpenPair>,
+    /// Its cursor report still to come; see [AutoPairs::cursor_reported].
+    stepped_over_with_opener: bool,
+}
+
+impl AutoPairs {
+    /// One put in here till its closer is typed, or one typed to step over a closer till the next report.
+    pub fn quote_open(&self) -> bool {
+        self.stepped_over_with_opener || self.pairs.iter().any(|p| p.closer == 0x201d || p.closer == 0x2019)
+    }
+
+    /// A pair fcitx put in itself (成对输入), remembered as one put in here.
+    pub fn committed(&mut self, text: &[u16], cursor: i32, start: i32) {
+        if cursor == 1 && text.len() == 2 && closer_of(text[0]) == Some(text[1]) {
+            self.pairs.push(OpenPair { closer: text[1], opened: start + 1 });
+        }
+    }
+
+    pub fn forget(&mut self) {
+        self.pairs.clear();
+    }
+
+    /// The pairs stay where all of it is inside the innermost (English's space taken back before a `)`).
+    pub(crate) fn deleted_before(&mut self, cursor: i32, units: i32) {
+        if let Some(top) = self.pairs.last() {
+            if cursor - units < top.opened {
+                self.pairs.clear();
+            }
+        }
+    }
+
+    /// A step over with “ stops counting as [AutoPairs::quote_open]: the service, seeing that fall, resets fcitx's count.
+    pub(crate) fn cursor_reported(&mut self) {
+        self.stepped_over_with_opener = false;
+    }
+
+    fn top(&self) -> Option<u16> {
+        self.pairs.last().map(|p| p.closer)
+    }
+}
+
+impl<E: Editor> EditingSession<E> {
+    fn plain_cursor(&self) -> bool {
+        self.editor.is_available() && self.composing.is_empty() && self.selection.latest().is_empty()
+    }
+
+    /// True if handled as a pair or a step over (of a longer text, over its first, the rest committed after).
+    pub fn type_paired(&mut self, text: &[u16]) -> bool {
+        if text.is_empty() || !self.plain_cursor() {
+            return false;
+        }
+        if text.len() > 1 {
+            return self.steps_over_first(text);
+        }
+        let c = text[0];
+        let top = self.pairs.top();
+        let closer = closer_of(c);
+        let closes = top.is_some_and(|t| c == t || quote_closer(c) == Some(t));
+        if !closes && closer.is_none() {
+            return false;
+        }
+        let Some(after) = self.editor.text_after_cursor(1) else { return false };
+        let after = after.first().copied();
+        if closes && after == top {
+            self.pairs.pairs.pop();
+            if quote_closer(c).is_some() {
+                self.pairs.stepped_over_with_opener = true;
+            }
+            self.apply_selection_offset(1, 1);
+            return true;
+        }
+        let Some(closer) = closer else { return false };
+        if after.is_some_and(|a| !is_whitespace(a) && !punctuation(a)) {
+            return false;
+        }
+        if c == closer && quote_closes(self.editor.text_before_cursor(2).as_deref()) {
+            return false;
+        }
+        let at = self.selection.latest().start;
+        self.commit_text(&[c, closer], 1);
+        self.pairs.pairs.push(OpenPair { closer, opened: at + 1 });
+        true
+    }
+
+    fn steps_over_first(&mut self, text: &[u16]) -> bool {
+        let Some(top) = self.pairs.top() else { return false };
+        if text[0] != top {
+            return false;
+        }
+        if self.editor.text_after_cursor(1).and_then(|a| a.first().copied()) != Some(top) {
+            return false;
+        }
+        self.pairs.pairs.pop();
+        self.apply_selection_offset(1, 1);
+        self.commit_text(&text[1..], -1);
+        true
+    }
+
+    /// Before the caller's Backspace: an empty pair's closer is deleted first.
+    pub fn backspace_pair(&mut self) {
+        let Some(top) = self.pairs.pairs.last().copied() else { return };
+        if !self.plain_cursor() || self.selection.latest().start != top.opened {
+            return;
+        }
+        let opener = opener_of(top.closer);
+        self.pairs.pairs.pop();
+        let before = self.editor.text_before_cursor(1);
+        if before.as_deref().filter(|b| b.len() == 1).map(|b| b[0]) != opener
+            || self.editor.text_after_cursor(1).and_then(|a| a.first().copied()) != Some(top.closer)
+        {
+            return;
+        }
+        self.editor.delete_surrounding_text(0, 1, true);
+    }
+}

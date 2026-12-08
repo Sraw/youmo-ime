@@ -17,7 +17,7 @@ an ime-core class with a test.
 
 ## The input view
 
-`FcitxInputMethodService` owns the editing session (`EditingSession` from ime-core over
+`FcitxInputMethodService` owns the editing session (`RustEditing`: the board crate's `EditingSession`, `KeptCommits`, `ArrowKeys`, `LastPosted` and `SettleWaiters`, ime-core's kept as their oracle in tests; over
 `InputConnectionEditor`), decodes `EditorInfo` into `EditorTraits` and `FieldPolicy`, and makes an
 `InputView` per configuration. `InputView` is a tree of components (`dependency/`, a small
 `UniqueViewComponent` injection) under one `InputWindowManager`, which shows one window at a time
@@ -357,7 +357,7 @@ globe's next under the finger. 滑选 (`KeyCommand.SwipeSelect`) reached there t
 instead: its sideways steps (`SwipeSteps`, the same counting and the same 10 dp threshold the
 backspace's selection gets from `KeyGestureRecognizer`) go to `CommonKeyActionListener`'s
 `SwipeSelection` (ime-core), which begins after what is typed is committed (`afterPendingInput`) and
-the editor reported it (`whenSelectionSettled`: ime-core's `SettleWaiters`, its time-outs a `MainWake` on the main looper; woken by the report, a fifth of a second at most; the steps meanwhile
+the editor reported it (`whenSelectionSettled`: `RustEditing.settle`, its time-outs a `MainWake` on the main looper; woken by the report, a fifth of a second at most; the steps meanwhile
 kept), reads the field around the selection once (`readAround`, not in a password)
 to step a grapheme a step (the read dropped where its cursor is not the tracked one, or is only the
 tracked one while a selection predicted is not yet reported), and sets the selection from its anchor (`EditingSession.select`).
@@ -1555,7 +1555,7 @@ height. Docked the service's touchable insets become a region, the keyboard's ba
 floating, the strip is added to the keyboard's region. The undo chip keeps off it
 (`UndoChipPlacement` `stripTop` / `strip`). The physical keyboard's `CandidatesView` is unaffected.
 
-The row also says what a field took and never wrote (`FcitxInputMethodService.keptLine`, ime-core's `KeptCommits` timing and writing it, woken by a `MainWake`, put after the
+The row also says what a field took and never wrote (`FcitxInputMethodService.keptLine`, `RustEditing.kept` timing and writing it, woken by a `MainWake`, put after the
 panel's line below by `forStrip`; [pitfalls.md](pitfalls.md#a-field-that-takes-a-commit-and-drops-it)):
 `CodeRowUi.notice` (its length) makes a tap on that part of the line, and a screen reader's click on
 the row, `writeKept`. The physical keyboard's `CandidatesView` shows the line and takes no tap.

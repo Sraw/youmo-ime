@@ -1,0 +1,7500 @@
+new =b。中中。 2 0
+commit = 1
+before 4
+compose =b 0
+commit =\uD83D\uD83D\uDE00 0
+after 5
+region 9 0
+commit =\uD83Da\uDE00\uD83D\uDE00 2
+before 0
+appDrop
+appSelect 4 0
+after 3
+appSelect 4 3
+before 2
+appReplace 0 0 =xx\uDE00
+compose =\uD83D 3
+commit =中。。a 2
+commit =中文\uD83D\uDE00 2
+compose =b 1
+avail 1
+before 3
+commit = 2
+compose =xba 0
+after 4
+after 0
+new =x 1 0
+commit =a -1
+compose =文 2
+finish
+appDrop
+appDrop
+snap 1
+snap 1
+delete 1 0 1
+region -1 2
+region 3 1
+commit =\uDE00\uDE00文 -1
+compose = 1
+commit =x\uD83Dx -1
+commit = -2
+appReplace 3 4 =。。
+select 5 0
+compose =\uDE00 2
+rewriter none
+commit =xx\uD83D\uDE00 1
+drops 0
+reveal null
+finish
+commit =x 0
+appSets =
+new =\uD83Db 1 1
+before 4
+rewriter none
+commit =中中 3
+region 3 2
+region -1 1
+region -1 3
+snap 1
+rewriter trim
+after 5
+batch =
+reveal null
+rewriter trim
+after 2
+reveal 2147483647
+after 5
+avail 1
+before 5
+commit =\uD83D -2
+avail 1
+compose = 3
+delete 3 2 1
+after 4
+appReplace 1 2 =
+commit = 1
+new =\uD83D 1 1
+commit =\uD83Dxb。 3
+commit = -1
+commit = 0
+commit =\uD83D\uDE00\uD83D\uDE00。\uD83D 1
+select 12 1
+compose =。文\uD83D 1
+appReplace 14 14 =
+drops 0
+select 15 5
+after 0
+select 13 15
+appSets =
+compose = 2
+drops 0
+delete 1 3 0
+rewriter none
+appDrop
+commit = -2
+compose =文a\uD83D -1
+select 0 4
+compose = -1
+commit = 2
+region 0 -1
+avail 1
+new =文\uD83D\uDE00 1 1
+rewriter trim
+delete 1 3 0
+compose = -1
+drops 0
+compose =文中 1
+compose =\uDE00\uDE00 1
+compose =a 1
+appSets =
+finish
+rewriter trim
+appSelect 0 0
+before 4
+drops 0
+batch =x。\uDE00
+commit =b 3
+finish
+appSelect 1 0
+drops 0
+delete 1 1 0
+appDrop
+drops 0
+commit =\uD83D\uDE00 3
+reveal 2
+compose =。。bx -2
+new = 0 0
+delete 2 3 0
+delete 3 1 0
+rewriter none
+finish
+delete 3 2 0
+delete 0 2 0
+before 4
+commit =中\uDE00 -2
+batch =文b\uD83D\uD83D
+compose =b 2
+appReplace 4 4 =
+delete 0 2 0
+reveal 2147483647
+appSets =\uDE00\uDE00\uD83Dx
+select 0 2
+delete 2 2 0
+appSelect 2 2
+snap 0
+commit =\uD83D。 3
+compose =\uD83D\uDE00\uDE00 2
+drops 0
+appSets =。\uDE00\uDE00文
+commit =x文\uDE00 -2
+appSelect 4 2
+new =\uD83D\uDE00x文\uDE00 4 0
+appDrop
+compose =x\uD83D\uDE00\uD83D\uDE00文 1
+compose =b 1
+before 3
+commit =。 -1
+compose =文\uDE00\uD83D\uDE00 -2
+compose =中文。\uDE00 0
+rewriter trim
+batch =\uDE00中
+compose =。中 2
+commit =中 3
+fails 0
+appSets =
+before 1
+compose =文 1
+delete 1 3 0
+finish
+commit =xa\uD83D\uDE00 3
+snap 1
+before 0
+compose = 3
+appDrop
+select -1 -1
+finish
+new =a\uDE00 0 0
+reveal 0
+after 3
+delete 0 1 1
+compose =\uDE00b -2
+appDrop
+appSelect 3 0
+appSelect 1 3
+compose =文\uD83D中 3
+finish
+appReplace 4 4 =
+appSelect 0 1
+snap 1
+reveal null
+commit =x -1
+appDrop
+appReplace 4 4 =
+fails -
+compose =b文\uDE00 -2
+compose =x文 2
+delete 3 0 1
+appDrop
+appDrop
+commit =\uD83D\uD83D\uDE00b\uD83D\uDE00 1
+compose = -2
+new =。 0 1
+batch =\uD83D中a
+appSelect 0 2
+appReplace 0 2 =x
+batch =文\uDE00\uD83D
+before 1
+drops 0
+appReplace 2 3 =
+avail 0
+commit = -2
+select 5 1
+appSets =\uD83D\uDE00文\uD83D\uDE00
+region 3 -1
+delete 3 3 1
+reveal null
+compose = -1
+after 4
+compose =中 2
+delete 0 1 1
+region 4 3
+batch =\uDE00\uDE00
+compose =中\uD83D 3
+avail 1
+before 1
+appSets =a
+new =\uDE00文\uDE00中a 1 1
+commit =。。a -2
+delete 2 3 1
+delete 0 3 0
+appSets =b\uDE00文
+delete 1 2 1
+reveal 2147483647
+compose =。\uDE00b -1
+commit = -2
+commit = 0
+avail 0
+compose = 3
+compose = 1
+finish
+drops 0
+select 1 1
+commit =b中文 3
+batch =
+delete 1 1 1
+compose =ab中 -1
+appSelect 0 1
+compose =\uDE00x 2
+compose =\uDE00中x -2
+finish
+reveal 2
+new =\uD83D\uDE00\uD83D\uDE00。中 2 0
+appReplace 4 6 =
+delete 3 0 0
+snap 1
+appSelect 0 2
+appDrop
+commit =\uDE00文文 -1
+delete 1 0 1
+avail 1
+commit =文x\uD83D 0
+region?
+commit = 3
+select 5 3
+commit = 0
+region 5 3
+commit =x 3
+reveal 2
+delete 1 0 1
+snap 1
+compose =中\uD83D\uD83Db 2
+commit =中。文 -2
+drops 0
+delete 2 2 0
+compose =\uD83D文 -1
+compose =文。。中 0
+new =中\uD83D\uDE00 0 0
+select 3 0
+after 0
+commit =中\uD83D\uDE00b 0
+region 1 1
+avail 0
+appDrop
+rewriter trim
+commit =文x\uDE00 2
+appReplace 3 4 =x
+commit =\uD83D\uD83D\uDE00文 3
+drops 0
+snap 0
+region?
+select 5 4
+delete 3 1 1
+region 3 5
+compose =x\uD83D -1
+compose =bxa 2
+appSets =x
+appReplace 1 1 =中
+compose =\uD83D\uDE00b文x 3
+region -1 -1
+before 3
+appDrop
+new =\uD83D\uD83Da。文x 4 0
+region?
+reveal 0
+rewriter trim
+rewriter none
+before 3
+snap 0
+appSets =\uD83D。中
+appSelect 0 1
+compose =b 3
+appReplace 0 1 =文aa
+compose =文文 -1
+after 1
+region 4 6
+commit = -1
+commit = -1
+snap 1
+drops 0
+avail 1
+appSelect 3 1
+region 1 1
+commit =文\uDE00 -2
+commit =\uD83D\uDE00。\uD83D\uDE00 3
+commit =。中 3
+before 2
+new =x中a\uD83D\uDE00。文 2 0
+commit =中。。 1
+reveal 2147483647
+drops 0
+batch =a
+finish
+after 1
+rewriter none
+delete 1 1 1
+avail 0
+drops 0
+rewriter trim
+delete 0 3 1
+delete 1 1 1
+before 2
+select 3 2
+delete 0 1 0
+delete 1 1 0
+delete 0 3 1
+commit =中中文 2
+select 4 3
+commit =文 0
+fails -
+appDrop
+rewriter none
+new =文 1 1
+appDrop
+appReplace 0 0 =。bxa
+reveal 0
+batch =\uD83D\uDE00中b文
+reveal 2
+after 4
+compose =\uD83Dx中 -1
+region 13 6
+region 14 6
+avail 0
+commit =。b。a 2
+region 10 3
+snap 0
+finish
+appSelect 7 4
+delete 1 3 0
+avail 0
+delete 0 2 0
+commit =\uDE00a\uDE00 0
+before 4
+select 13 13
+commit =。b文a 2
+appReplace 10 10 =a\uD83D\uDE00
+commit =文\uDE00 1
+new =\uD83D\uDE00\uD83D 3 0
+commit =文中a。 -1
+after 4
+select 6 1
+after 1
+reveal null
+compose = -2
+region?
+select -1 1
+delete 0 1 1
+after 4
+appDrop
+appDrop
+appSets =
+fails -
+appSelect 0 0
+before 3
+fails -
+reveal null
+snap 1
+select -1 -1
+compose =a。 1
+region 3 -1
+finish
+finish
+new =x文 2 1
+compose =x中\uD83D\uD83D\uDE00 0
+commit =文。中b 3
+commit =文。文 3
+reveal null
+before 2
+before 1
+compose =x\uDE00 3
+compose =xa文中 2
+compose = 1
+region?
+batch =
+compose =\uD83D\uDE00x 3
+snap 0
+before 2
+appSets =中\uD83D\uDE00
+region?
+compose = -2
+appSets =
+compose =a 0
+appDrop
+reveal 0
+delete 0 1 1
+appSelect 0 0
+appDrop
+new = 0 0
+region 0 0
+reveal 0
+drops 0
+region 1 1
+before 5
+fails 0
+commit =中文\uD83D中 3
+reveal 2147483647
+appDrop
+region?
+delete 3 1 0
+commit = 2
+reveal 0
+commit =b 0
+batch =a
+region -1 -1
+commit =x\uD83Db -2
+rewriter trim
+before 1
+reveal null
+snap 1
+delete 1 2 1
+drops 0
+fails 3
+new =文x 0 0
+region?
+compose =\uDE00 -2
+reveal 2147483647
+drops 0
+batch =。
+region 4 1
+region -1 4
+commit =\uD83D中 -2
+after 4
+snap 0
+commit =。中\uDE00\uD83D 0
+rewriter none
+drops 0
+compose =文b。 -2
+finish
+commit = 2
+appSets =a
+after 1
+region -1 -1
+snap 0
+finish
+commit =bb\uD83D 2
+avail 1
+compose =文文。文 -2
+new =中文\uD83D\uDE00 4 1
+batch =文
+appSelect 2 2
+appSelect 2 2
+delete 0 3 0
+compose =bb中 0
+rewriter trim
+compose =\uDE00b\uDE00。 0
+appSelect 3 3
+select 5 7
+select 7 1
+commit =a -1
+snap 0
+appSets =\uDE00\uD83D。
+region 4 -1
+snap 1
+appReplace 2 2 =\uD83D\uDE00b
+compose = 2
+region 0 0
+compose = 0
+appDrop
+compose =\uD83D\uDE00\uDE00 1
+compose =\uD83D\uDE00文\uD83D\uDE00中 0
+delete 3 0 1
+rewriter none
+new = 0 0
+delete 3 3 1
+commit =\uD83D\uDE00x 0
+appSets =b中\uD83D
+select 0 4
+avail 1
+after 5
+avail 1
+appReplace 0 0 =\uD83D\uDE00\uD83Db
+batch =bab文
+commit = 0
+snap 1
+commit =\uD83D\uD83D\uDE00\uDE00 2
+before 1
+rewriter trim
+commit =中\uD83D。\uD83D\uDE00 2
+delete 2 2 1
+region?
+compose =b。文x 2
+commit =中\uDE00 -1
+before 3
+compose =中b\uDE00 -1
+drops 0
+appSelect 5 0
+appDrop
+new =\uD83D\uDE00x中 0 1
+commit =b\uD83D -1
+batch =x\uD83D\uDE00中
+commit =\uD83D文文 1
+drops 1
+rewriter trim
+compose =。bx 1
+finish
+rewriter none
+compose =\uD83D\uDE00 1
+delete 3 3 0
+commit =。\uD83D\uDE00文。 2
+region?
+commit =中。 -1
+delete 2 0 0
+appDrop
+appReplace 5 9 =\uDE00\uD83D\uDE00
+drops 0
+reveal null
+appSets =
+appSelect 0 0
+appDrop
+batch =\uDE00文x中
+commit =。 0
+select 3 1
+new =\uD83D\uDE00 2 1
+compose =文 -1
+finish
+region 0 -1
+commit =\uDE00\uD83D文 1
+finish
+appSets =bb\uD83D
+delete 0 2 0
+reveal 2147483647
+select 2 0
+appSets =
+region -1 1
+appDrop
+compose =b\uD83D\uDE00 2
+select 1 1
+before 1
+appDrop
+appDrop
+avail 1
+appSets =文a中中
+appSelect 0 3
+select 1 0
+select 0 2
+appSets =x\uDE00
+reveal 2
+new =x\uDE00\uDE00\uDE00\uD83D\uDE00 3 0
+commit =x文中\uD83D\uDE00 1
+avail 1
+snap 1
+appDrop
+avail 1
+region 5 -1
+batch =\uD83D\uDE00a中
+commit =x 0
+region?
+appDrop
+commit = 1
+after 5
+appSets =xb
+select -1 -1
+finish
+commit =\uD83D中中中 3
+commit =文\uD83Dx 3
+commit = 3
+compose = 0
+compose =。\uD83D\uDE00x 3
+commit =b -1
+finish
+before 3
+commit =ab\uDE00 0
+new =xb文中x文 0 0
+drops 0
+delete 1 1 1
+region?
+rewriter trim
+finish
+delete 0 1 1
+compose =中b 2
+fails -
+region 7 6
+compose =中\uDE00 0
+avail 0
+appSets =bax。
+appDrop
+compose =。xa 0
+appSelect 4 1
+select 3 0
+delete 1 1 0
+compose =文a 0
+delete 0 1 1
+delete 0 1 0
+appSets =a
+batch =。x\uDE00文
+appSets =a
+appReplace 1 1 =
+new =xa 0 1
+commit =x\uD83D文a 1
+region 7 4
+commit =ab。 2
+before 3
+compose =文\uD83Dx 1
+commit =中。中\uDE00 -2
+commit =b -1
+finish
+fails -
+reveal 2147483647
+drops 0
+drops 0
+before 3
+reveal 2147483647
+before 3
+appSelect 1 5
+appReplace 3 6 =文\uD83D
+reveal 0
+appReplace 6 11 =b。
+appSets =
+appDrop
+batch =\uD83D\uDE00文文\uD83D\uDE00
+snap 1
+delete 0 1 0
+new =。 1 1
+delete 1 3 1
+compose =文\uD83D\uDE00 -2
+batch =\uD83D
+compose = 1
+commit =\uD83D文 -1
+avail 0
+avail 1
+region 0 2
+appDrop
+appReplace 3 3 =文
+commit =。文\uD83D\uDE00x 2
+commit =\uD83Db中a 3
+delete 1 3 1
+reveal 0
+select 7 11
+delete 0 3 1
+delete 2 2 0
+delete 0 3 1
+batch =
+fails 3
+compose =。。\uD83D 2
+avail 1
+compose =\uDE00 3
+compose =。文 1
+new =中。 0 1
+appSelect 2 2
+delete 0 1 1
+avail 1
+appSets =中\uD83D
+avail 0
+reveal 0
+delete 3 3 1
+compose =a 3
+finish
+appSets =x文
+rewriter trim
+appSelect 0 1
+appSets =bb\uD83D\uDE00\uD83D
+batch =ax\uD83D\uDE00。
+before 1
+drops 0
+finish
+appDrop
+avail 1
+commit =b。a 1
+snap 0
+compose =b\uD83D\uDE00\uD83D 3
+fails 0
+commit =aba -2
+new = 0 1
+delete 3 3 1
+appReplace 0 0 =b中x
+fails -
+after 0
+appDrop
+appSets =
+commit =b文\uD83D文 0
+before 3
+select 4 4
+appSelect 2 4
+region -1 4
+appDrop
+compose = 3
+appDrop
+compose =b文文 -1
+batch =a\uD83D\uDE00
+appReplace 2 2 =
+after 2
+delete 0 2 0
+after 5
+compose =b。\uD83D\uDE00 -1
+compose =\uDE00x。中 -2
+after 2
+finish
+new =\uDE00文aab。 2 0
+drops 1
+commit = 3
+snap 1
+compose =x -2
+before 4
+compose =\uDE00\uD83D文 2
+commit =xa 3
+compose =。bx 1
+region 0 4
+delete 2 1 0
+appReplace 4 4 =
+avail 1
+drops 1
+region 4 7
+finish
+select 0 5
+appDrop
+appSelect 1 3
+commit =文a中 0
+select 4 2
+snap 0
+delete 3 2 0
+rewriter none
+compose =\uD83D\uDE00 3
+new =aa 0 1
+appSets =\uD83D\uDE00。a\uD83D\uDE00
+rewriter none
+delete 2 2 0
+snap 0
+before 0
+commit =\uD83Da\uD83D\uD83D -2
+after 5
+batch =\uDE00\uD83D\uDE00
+commit =x\uD83D\uDE00文\uDE00 -2
+delete 0 0 0
+region?
+appSets =x文x。
+commit =x文。x -2
+finish
+appSelect 1 4
+avail 1
+after 0
+appSelect 4 7
+before 3
+appReplace 7 8 =\uDE00b
+appReplace 5 5 =中\uD83D\uDE00x
+finish
+drops 0
+compose =中中a。 0
+new = 0 0
+region -1 -1
+after 4
+appSets =b。中
+rewriter none
+batch =\uD83D\uDE00\uDE00文
+after 0
+after 3
+before 2
+commit =\uD83D\uDE00\uD83D\uDE00 -1
+compose = 1
+commit =\uDE00 1
+rewriter none
+fails 0
+compose =文 3
+appSets =
+region 1 0
+commit =\uD83Dx 1
+appSets =
+commit =。 -1
+region 1 0
+delete 0 0 0
+commit =x中 1
+appSets =。文
+appReplace 2 2 =\uD83D中\uD83Db
+new =\uD83D。xb\uDE00 1 1
+select 2 3
+rewriter trim
+commit =bx。b -1
+delete 1 2 1
+avail 0
+delete 3 1 0
+appSets =中\uDE00中。
+delete 0 1 0
+avail 1
+appDrop
+compose =中 -2
+appDrop
+batch =\uD83D\uDE00
+commit =\uD83D\uDE00文 -1
+finish
+after 2
+drops 0
+compose =文x文\uD83D 1
+delete 1 3 1
+before 0
+compose =中x中a 1
+appSets =xxx
+appSelect 2 0
+region 2 -1
+new =a\uD83D\uD83D 0 1
+compose =x文\uDE00 -1
+avail 0
+fails -
+rewriter none
+appDrop
+compose = 2
+delete 0 0 1
+batch =x
+delete 0 3 0
+finish
+select 5 3
+reveal null
+compose =。 0
+reveal 2147483647
+rewriter none
+region 1 2
+appReplace 0 2 =中文。
+batch =a\uDE00
+compose =中。\uDE00文 -2
+commit =\uD83D\uDE00文a\uDE00 -2
+commit =。\uD83Dax -2
+compose =。。 0
+rewriter none
+compose =\uD83D\uDE00b中 0
+new =\uDE00 1 0
+delete 3 0 0
+avail 1
+rewriter trim
+reveal 0
+appDrop
+before 0
+commit =中bb 2
+appReplace 3 3 =
+appReplace 0 1 =。
+avail 1
+appSets =a。文
+delete 0 1 1
+compose =\uDE00 2
+avail 0
+batch =b文
+delete 2 0 0
+appSelect 1 2
+compose = 3
+before 3
+fails 3
+compose = 3
+region?
+appSets =
+appSelect 0 0
+new =\uDE00a文。\uD83D\uDE00 2 1
+delete 0 1 1
+reveal 0
+select 5 2
+commit =\uD83D 1
+snap 0
+appReplace 0 2 =
+batch =
+delete 0 3 1
+drops 1
+commit =bxa\uD83D\uDE00 3
+compose = -2
+region 0 2
+rewriter trim
+commit =\uDE00\uD83D\uDE00\uD83D 1
+drops 0
+avail 1
+delete 2 1 0
+before 3
+batch =
+batch =文
+appSelect 1 1
+appSelect 1 1
+finish
+commit =。a -1
+new =a\uDE00 2 0
+avail 1
+drops 1
+drops 0
+appSets =文文
+fails 3
+avail 1
+avail 1
+before 2
+reveal 2147483647
+select -1 -1
+rewriter trim
+select 0 2
+region?
+finish
+appSets =
+appReplace 0 0 =\uD83D
+batch =中ax
+before 2
+snap 1
+commit =\uDE00\uDE00 -1
+avail 1
+commit =b。。 3
+batch =b\uD83D文
+appDrop
+new =\uD83D 0 0
+avail 1
+appSets =
+drops 0
+batch =
+snap 1
+compose =\uD83D中x 1
+delete 0 0 1
+fails 0
+appSets =x
+appSelect 1 0
+region 2 2
+delete 0 2 1
+drops 1
+finish
+appSets =
+commit =baa\uDE00 -1
+compose =\uD83D\uDE00b中。 3
+commit =\uD83D\uDE00b 0
+appSelect 0 0
+snap 1
+commit =\uD83D\uDE00中。 0
+delete 0 0 0
+compose =x。文 -2
+delete 3 3 0
+new =文 1 0
+commit =\uD83D\uD83D\uDE00中文 -1
+commit = -1
+drops 1
+avail 1
+appDrop
+reveal 0
+commit =文b\uD83D -2
+commit =a 1
+appSets =\uDE00。文
+compose =\uDE00 -2
+rewriter none
+commit =b\uD83D中b -1
+appDrop
+snap 0
+appSets =a\uD83D\uDE00。\uD83D\uDE00
+fails 3
+fails 3
+compose =\uD83D文 0
+select 1 6
+finish
+fails -
+appReplace 3 6 =文x
+appSets =中
+batch =ba\uD83D\uDE00中
+new =中x\uDE00 2 1
+commit = -1
+appSelect 0 1
+delete 3 3 0
+drops 1
+snap 0
+commit =\uD83D -1
+before 1
+batch =\uD83D\uDE00\uDE00。\uD83D
+commit =文xb 3
+delete 3 1 0
+commit =x。 3
+batch =
+appSelect 1 1
+before 5
+compose =文 2
+batch =。b
+region 1 1
+reveal 2
+batch =中
+after 3
+appSets =
+after 4
+compose =\uD83D\uDE00\uD83D\uDE00 3
+compose =\uD83D\uD83Da\uD83D -2
+new =中。 0 1
+commit =\uD83D\uDE00。。\uDE00 -2
+before 1
+delete 2 2 0
+appReplace 1 1 =
+rewriter none
+compose =。a\uD83D 1
+batch =中
+delete 1 2 1
+select 0 2
+appSelect 2 0
+delete 1 3 0
+after 0
+select -1 2
+appReplace 0 1 =
+finish
+compose =a -1
+finish
+snap 1
+appReplace 1 1 =
+compose = 2
+compose = 3
+delete 0 0 0
+select 1 0
+commit = -2
+new =x 0 0
+commit =\uDE00 2
+region 3 1
+rewriter trim
+region -1 2
+drops 0
+avail 1
+commit = 2
+before 0
+batch =
+rewriter trim
+commit = -1
+finish
+avail 0
+appDrop
+region?
+region 0 -1
+compose =\uDE00 2
+appSelect 0 0
+drops 1
+rewriter none
+rewriter none
+appSelect 0 0
+finish
+batch =
+new =文\uD83D\uDE00x文\uD83D\uDE00 7 0
+snap 1
+commit = 0
+delete 2 3 0
+appSets =。b
+finish
+compose =。\uD83D\uDE00 2
+commit =中中\uD83D文 -1
+avail 0
+region 4 0
+delete 2 3 1
+before 1
+commit =b。x -1
+rewriter none
+compose = 1
+appReplace 5 6 =a。b
+commit =。中文 2
+reveal 2
+appSelect 0 1
+finish
+appSets =中
+reveal null
+compose =。b\uD83D -2
+commit =x\uD83D\uDE00 2
+delete 0 1 1
+new =\uDE00。 0 0
+compose =\uD83Da\uDE00 -1
+appDrop
+after 3
+rewriter none
+commit =中\uD83D\uDE00\uDE00 -1
+batch =\uD83D\uDE00
+delete 1 2 0
+compose =\uDE00\uDE00ba -1
+commit =\uDE00 0
+appSets =。a
+commit = -2
+before 1
+compose =x。 0
+delete 2 2 0
+reveal 2
+reveal null
+compose =\uD83D\uDE00文中 0
+delete 3 0 0
+compose = -2
+region -1 -1
+appSets =
+commit =x\uD83D 1
+after 1
+avail 1
+new =中文aa\uDE00 3 0
+avail 1
+rewriter trim
+commit =中 3
+select 3 7
+compose =中中中a -1
+finish
+region -1 6
+region 6 3
+commit =\uD83Dxxa 2
+compose =文x中。 1
+commit = 1
+commit =x 2
+commit =a 1
+appSelect 0 3
+region?
+appSets =\uD83D\uD83D\uDE00\uD83D
+reveal 2
+rewriter none
+delete 0 3 1
+drops 0
+before 4
+appReplace 3 3 =a\uDE00\uDE00中
+commit =\uDE00中a 3
+commit =。\uD83D 2
+new = 0 0
+batch =a
+rewriter none
+compose =。中 3
+avail 0
+batch =aa\uD83D\uDE00。
+reveal 0
+commit =。a\uD83D 1
+appSelect 0 0
+appDrop
+finish
+fails 3
+appReplace 0 0 =中\uD83D\uDE00a
+compose =b\uDE00文 2
+compose = 3
+appSets =
+commit =bx\uD83D\uDE00 -2
+compose = 0
+appReplace 0 0 =x。
+appSets =x文\uD83D\uDE00
+compose =bb\uD83D\uDE00 0
+commit =\uD83Daa -2
+appReplace 1 1 =\uD83Db
+compose =x\uD83D\uDE00文。 2
+appSelect 5 6
+new = 0 1
+finish
+commit =\uD83D 0
+commit = -1
+commit =中bb 0
+rewriter trim
+appDrop
+commit =\uD83D\uDE00 -1
+finish
+after 4
+compose =\uD83D\uDE00中 1
+compose =baxx 0
+commit =\uD83D\uDE00。a文 -1
+batch =
+delete 0 3 0
+finish
+finish
+after 5
+appSelect 1 3
+avail 1
+drops 1
+appReplace 3 3 =\uDE00aab
+commit =a 3
+rewriter trim
+appReplace 2 6 =xb中\uD83D\uDE00
+new =\uD83D\uD83D\uDE00\uD83D\uDE00 3 1
+avail 1
+delete 3 1 0
+appReplace 1 1 =。。\uD83D
+commit =\uD83D\uDE00\uD83D文\uD83D 2
+reveal 2147483647
+compose =a 2
+delete 3 3 1
+before 2
+commit =b中中\uD83D 3
+appSets =\uDE00
+appReplace 1 1 =。\uDE00\uDE00
+batch =\uDE00。\uD83D\uDE00
+snap 1
+fails 3
+reveal 2
+commit = -2
+fails 3
+commit =文a -1
+commit = 2
+delete 3 3 1
+before 1
+commit =文 0
+delete 2 3 1
+appSets =\uDE00文
+new =\uD83D\uDE00\uD83D中 0 1
+compose =\uDE00\uD83D\uDE00 -2
+avail 1
+avail 1
+before 1
+region 5 6
+avail 1
+compose =b\uD83D\uDE00 2
+avail 1
+after 4
+snap 0
+commit =文\uD83D\uDE00 0
+compose =\uD83D -2
+reveal null
+fails -
+commit =中 -1
+rewriter none
+appReplace 1 2 =\uD83D\uDE00\uD83D
+rewriter trim
+appSelect 6 1
+commit =x\uD83D 2
+avail 0
+appDrop
+compose =文文文a 3
+compose = 1
+new =。\uDE00 0 0
+rewriter none
+appDrop
+after 0
+reveal 2
+commit =\uDE00b\uDE00\uD83D\uDE00 -1
+appDrop
+batch =\uD83D文
+commit =文文\uDE00。 -2
+drops 0
+compose =x。 0
+after 3
+compose =\uD83D -1
+fails -
+delete 2 1 0
+select 5 -1
+region 2 4
+compose =\uDE00x。x 3
+finish
+compose =中x\uD83D\uDE00x 0
+batch =\uD83D
+appDrop
+after 5
+commit =a 3
+delete 2 3 0
+new =\uD83D 0 0
+snap 1
+commit =bx\uD83D\uDE00 -1
+delete 3 2 1
+appSets =a。
+snap 1
+commit =\uD83Db文\uDE00 3
+appSelect 1 0
+fails 0
+after 2
+appSelect 0 3
+snap 1
+rewriter trim
+delete 0 1 1
+fails 3
+select 4 6
+finish
+fails 0
+before 2
+select 5 5
+commit =中。x 3
+after 4
+reveal null
+fails -
+commit =x 0
+new =b 1 0
+commit =x。b 1
+after 3
+compose =\uD83D\uDE00xb 3
+finish
+appReplace 1 5 =
+commit =\uD83D 3
+commit =b\uD83D 1
+rewriter none
+delete 3 3 1
+delete 0 2 0
+batch =x文
+region?
+commit =。\uD83D\uDE00b 0
+avail 0
+region 6 7
+compose =\uD83D\uDE00 3
+drops 0
+region?
+avail 1
+rewriter none
+batch =文文文a
+appReplace 16 16 =xa
+delete 1 0 0
+compose =b中\uD83D\uDE00 -2
+new =中\uDE00x。 4 1
+appReplace 1 4 =\uDE00\uD83D文a
+select 6 6
+avail 1
+batch =
+appSets =b
+select 0 0
+compose =。。 2
+compose =\uD83Db 0
+appDrop
+finish
+avail 1
+before 4
+delete 1 2 0
+compose =。a 3
+compose =\uD83Dx中 2
+appSelect 3 0
+before 1
+select 4 5
+appSelect 1 1
+avail 1
+reveal 0
+commit =中 2
+region -1 1
+delete 2 3 0
+new =b 0 0
+reveal null
+delete 3 0 0
+snap 1
+appSets =aa
+batch =\uDE00文中
+commit =x中 0
+drops 0
+commit = 2
+delete 2 3 1
+appDrop
+appReplace 0 5 =\uDE00\uD83D
+fails 0
+commit =\uD83Da 2
+snap 0
+commit =。 2
+drops 0
+batch =\uD83D\uD83D\uDE00
+appReplace 0 2 =
+before 2
+appSelect 0 0
+commit =a 0
+finish
+commit =中文\uD83D\uDE00 2
+reveal 2147483647
+new =\uD83Dx\uD83D\uDE00中 3 0
+finish
+finish
+delete 1 3 0
+reveal null
+batch =
+reveal null
+compose =b\uDE00b 3
+compose =\uD83D\uDE00\uDE00\uD83Da 1
+appDrop
+compose =中文 0
+appReplace 7 9 =
+delete 3 0 1
+appSelect 4 0
+appSelect 7 5
+snap 0
+region 2 0
+before 1
+compose =文a\uD83D\uD83D\uDE00 -2
+batch =文\uD83D
+compose =文bx 3
+appSelect 4 1
+select 3 8
+delete 2 2 0
+appSelect 4 4
+new =x中\uDE00a\uD83D 1 1
+batch =。\uDE00xx
+before 5
+select 1 9
+before 4
+before 4
+region?
+drops 0
+commit = -1
+rewriter none
+drops 1
+reveal 0
+delete 2 0 1
+drops 0
+appDrop
+commit =\uD83D文 3
+before 2
+delete 2 0 0
+snap 0
+before 0
+compose =\uD83D中xb -1
+batch =b\uD83D
+appDrop
+avail 1
+appReplace 0 2 =。\uD83D\uD83D\uDE00\uD83D
+new =a\uDE00。 0 0
+compose =\uDE00。。 1
+compose =中。a 1
+compose =。。。 -2
+compose =ba\uD83D\uDE00a -2
+commit = 3
+compose = 2
+commit =。 3
+compose =\uD83D\uDE00a中 -1
+after 2
+commit = 3
+rewriter trim
+before 5
+commit =中。文\uD83D -1
+batch =
+before 0
+region?
+delete 0 1 0
+commit =x\uD83D\uDE00文 -2
+commit =\uD83D\uDE00\uD83D -2
+commit = 0
+after 2
+finish
+finish
+select 1 4
+new =\uD83D\uDE00\uDE00文中。 4 0
+rewriter none
+commit =。\uD83Dx 3
+reveal null
+snap 0
+drops 0
+commit = -1
+region 8 2
+drops 0
+compose = 1
+after 2
+delete 2 3 0
+delete 2 2 1
+commit = 1
+before 3
+appReplace 0 0 =\uD83D\uDE00x
+delete 0 3 1
+avail 0
+snap 1
+compose =\uD83D\uDE00中a 0
+compose =bx\uDE00 1
+rewriter trim
+delete 1 3 1
+region 1 3
+rewriter none
+new =\uDE00a。中\uD83D\uDE00 3 0
+appDrop
+reveal 2147483647
+appSets =b中\uD83D\uD83D\uDE00
+after 3
+compose =中中文 -2
+commit =\uD83D\uD83Db 0
+after 3
+before 1
+avail 0
+select 9 -1
+snap 0
+select 2 2
+appReplace 6 6 =\uDE00\uD83D文\uD83D\uDE00
+compose = 3
+commit =文\uDE00\uDE00 0
+compose = 3
+commit =\uDE00中文\uDE00 1
+appReplace 6 6 =bb
+region 2 6
+appSets =\uD83D
+appDrop
+reveal 2147483647
+fails 0
+select 2 2
+new =\uD83D\uDE00a\uDE00 0 1
+compose =。 0
+select 0 2
+appDrop
+appSets =a。a
+appDrop
+avail 1
+avail 1
+compose =\uDE00xax -2
+after 4
+compose =\uD83D\uDE00\uD83D\uDE00 1
+drops 0
+appSelect 5 2
+appSets =
+delete 2 0 1
+appDrop
+region 1 0
+commit =中\uD83D\uDE00 3
+drops 1
+region 0 1
+after 1
+select 3 0
+region 4 0
+before 1
+appSets =。\uDE00\uD83Da
+new =中b文 2 1
+appSets =\uD83D\uDE00\uD83D\uDE00
+commit =b文\uD83D\uDE00 3
+compose = 0
+commit =x -1
+region 1 2
+after 5
+finish
+after 0
+region?
+commit =中x 1
+reveal 2
+select 9 9
+compose =b\uD83D。a 1
+appReplace 11 14 =中
+appSelect 8 1
+finish
+appSets =
+compose = -2
+finish
+avail 1
+compose =\uD83D\uDE00 1
+compose =文b 3
+delete 1 3 0
+snap 1
+new =b 0 0
+snap 0
+finish
+batch =a
+compose =xb文 1
+avail 0
+compose =\uDE00\uDE00中文 0
+batch =\uD83D\uD83D\uD83D文
+after 1
+delete 0 1 0
+after 0
+delete 1 2 1
+appSelect 2 4
+drops 0
+finish
+commit =\uD83D 2
+appSelect 5 4
+finish
+commit =a\uD83D\uDE00 1
+region 2 4
+rewriter trim
+commit = -2
+delete 2 1 0
+batch =文。\uD83D\uDE00a
+fails 0
+new =x中\uD83D\uDE00中\uDE00\uDE00 2 0
+rewriter trim
+region 3 2
+after 1
+compose =文\uDE00。 -1
+batch =文文
+commit =\uD83D\uDE00 -2
+avail 1
+appDrop
+batch =中\uD83Dxb
+finish
+after 5
+appReplace 1 1 =x\uD83D\uDE00x
+commit =文\uD83D。 1
+delete 1 0 0
+avail 0
+delete 2 2 0
+delete 0 0 1
+snap 1
+rewriter none
+after 2
+before 0
+before 5
+region 3 -1
+avail 1
+new =\uD83Dx。。b\uDE00 3 0
+compose =\uD83D\uDE00b中\uD83D 3
+batch =\uDE00中\uD83Dx
+avail 1
+delete 1 1 1
+reveal 0
+select 3 6
+batch =\uDE00\uD83D\uD83D\uDE00
+appReplace 2 2 =x\uD83D\uDE00
+appReplace 2 10 =\uD83D\uDE00a
+appSets =文
+delete 1 1 1
+commit =aa -2
+before 5
+drops 0
+region -1 -1
+region 1 0
+commit =文\uDE00中 -1
+drops 0
+fails 3
+compose =中\uD83D 0
+batch =。a
+compose =。\uD83D\uDE00\uD83Db 3
+appReplace 10 10 =a
+region 8 5
+new = 0 1
+appSets =\uD83Db
+commit = -2
+before 4
+appReplace 1 1 =\uD83D。
+appSelect 0 1
+compose =\uD83D\uD83D\uD83D中 -2
+compose = -1
+before 0
+delete 0 0 0
+fails 3
+finish
+delete 2 0 1
+avail 1
+batch =\uD83D\uDE00\uD83Db
+delete 2 0 1
+commit =\uD83D\uDE00ax 1
+appSets =\uDE00
+region?
+commit = 1
+compose =。a文\uD83D\uDE00 3
+appSets =b
+after 1
+appSelect 1 1
+delete 1 1 0
+new =\uD83D 1 1
+avail 1
+appSelect 0 1
+batch =\uDE00中
+appSelect 1 1
+compose =\uD83D\uDE00 0
+rewriter trim
+batch =。
+rewriter none
+commit =\uD83D\uDE00 2
+appReplace 2 5 =\uDE00b
+compose =\uD83D\uDE00中a 0
+commit = 0
+appSets =文a
+compose = -1
+appSets =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D
+finish
+appSets =x
+compose =中b 1
+compose =文\uD83D中b 3
+appSelect 2 5
+commit = 2
+before 4
+appSelect 1 1
+finish
+new =。\uDE00\uD83D\uDE00x\uD83D\uDE00文 6 0
+delete 2 3 0
+select 2 5
+after 1
+region 3 4
+reveal null
+appSets =a\uD83D
+delete 3 1 0
+reveal 0
+appReplace 0 0 =。中文
+commit = -2
+drops 0
+finish
+compose =x 2
+compose =文\uD83D\uDE00\uDE00 0
+select 4 8
+delete 0 0 0
+batch =xb\uD83D\uDE00
+commit =。\uD83D\uDE00 3
+snap 1
+drops 0
+compose =b。a -2
+finish
+avail 1
+compose =文。\uD83D\uDE00 2
+new =\uD83D\uDE00文x\uDE00 5 1
+before 4
+delete 3 1 0
+finish
+compose =x\uD83D中中 2
+reveal 2147483647
+appReplace 5 6 =。\uDE00b\uD83D\uDE00
+rewriter none
+commit =\uD83D 0
+appDrop
+snap 0
+select 2 2
+appReplace 1 3 =\uDE00\uD83D\uDE00\uD83D\uDE00
+rewriter trim
+reveal null
+commit =\uD83D\uD83D\uD83D -2
+after 1
+avail 1
+finish
+drops 0
+delete 0 3 1
+drops 1
+before 0
+appSelect 0 1
+commit = 1
+new = 0 0
+appSelect 0 0
+after 3
+reveal null
+region 1 -1
+after 0
+delete 2 0 1
+delete 1 3 0
+fails -
+commit = 0
+snap 1
+reveal 2
+reveal 0
+snap 1
+snap 1
+appReplace 0 0 =a
+avail 1
+rewriter trim
+rewriter none
+snap 0
+finish
+appDrop
+commit =\uDE00。 -2
+reveal 0
+batch =
+new =文文文a 1 1
+appDrop
+delete 2 0 1
+delete 3 1 1
+select 2 2
+commit =中\uDE00 -1
+compose = 0
+commit =中。\uD83D 2
+delete 1 1 0
+drops 1
+appDrop
+compose =x\uD83D\uDE00x 0
+after 1
+snap 0
+appSelect 1 3
+rewriter trim
+drops 0
+commit =aa\uDE00 3
+appReplace 5 5 =a文中
+compose =中 -2
+appSets =x文\uDE00
+batch =
+commit = 0
+compose =\uD83D 0
+rewriter trim
+new =abb文文 5 1
+region?
+compose = 0
+drops 0
+appDrop
+rewriter none
+finish
+after 3
+commit =文文中文 -2
+commit =x -2
+commit =b\uD83D文a 0
+compose =b\uDE00 -1
+before 4
+batch =文
+drops 1
+select 6 6
+avail 1
+avail 0
+drops 0
+select -1 16
+after 2
+commit = -1
+reveal null
+delete 3 3 0
+appSelect 3 2
+new =\uDE00\uD83D\uDE00 3 0
+commit =b\uD83D 2
+region 4 1
+batch =\uDE00x\uD83D
+commit =x 0
+drops 0
+reveal 0
+finish
+drops 1
+snap 0
+batch =xa\uD83D。
+delete 1 2 0
+compose =中a 0
+reveal null
+select 1 5
+commit =\uD83D\uDE00 1
+appSets =\uDE00\uD83Da
+after 1
+appDrop
+batch =
+compose =a -2
+drops 0
+commit =x 3
+region?
+appDrop
+new = 0 0
+appReplace 0 0 =
+select -1 1
+delete 0 2 1
+compose =x文\uDE00 -2
+region 4 4
+commit =\uD83D 2
+before 3
+drops 0
+compose = -2
+drops 0
+rewriter none
+appSets =\uD83D\uDE00
+region -1 3
+compose =文。\uD83D\uDE00\uD83D\uDE00 0
+delete 3 1 0
+compose =\uD83D\uDE00中 1
+appDrop
+appSets =。中b\uDE00
+delete 0 2 0
+compose = 2
+avail 1
+commit =文x中 -2
+appReplace 6 6 =文\uD83D\uDE00
+after 5
+new =。 0 0
+appDrop
+rewriter trim
+before 2
+appReplace 0 0 =
+commit =\uDE00\uD83D\uDE00a\uDE00 3
+snap 1
+commit =\uD83D。\uD83D\uDE00 2
+appSelect 2 1
+commit = 2
+batch =x
+delete 3 2 1
+delete 2 1 1
+select 1 0
+compose = 1
+region?
+commit =x。 0
+commit =\uDE00a中 -2
+delete 1 2 0
+appSelect 0 0
+compose =\uDE00文 3
+finish
+commit =b -1
+finish
+rewriter none
+new =中x文中b。 6 1
+finish
+avail 1
+before 5
+appSelect 6 6
+finish
+before 3
+region 3 1
+delete 3 3 0
+fails -
+before 5
+rewriter trim
+appDrop
+rewriter trim
+before 0
+rewriter trim
+region?
+appReplace 4 4 =\uD83D\uDE00
+commit = 0
+region 4 7
+compose =\uD83D\uDE00 -2
+rewriter trim
+delete 2 3 1
+reveal 0
+batch =xx
+new =b。\uD83D\uDE00。\uDE00b 3 0
+reveal null
+compose =a。 0
+compose =中\uD83Dx 0
+snap 0
+drops 1
+batch =
+reveal 2147483647
+appReplace 0 5 =x\uDE00
+drops 1
+appSets =xba\uDE00
+snap 0
+delete 0 3 1
+delete 0 0 1
+commit =文b\uD83D 1
+before 2
+commit =x。\uD83D\uDE00\uD83D 3
+delete 1 3 1
+compose = -1
+snap 0
+drops 0
+delete 1 2 0
+rewriter none
+batch =中
+after 0
+new = 0 0
+avail 1
+commit =。 0
+reveal 0
+delete 1 3 1
+appSelect 0 0
+finish
+region 0 -1
+compose =文x文 3
+before 0
+compose =a\uD83D 3
+select 1 -1
+appSelect 2 0
+reveal 2147483647
+compose =b\uDE00中b 2
+snap 1
+appDrop
+avail 1
+avail 1
+commit = -1
+compose =\uD83D\uDE00b 2
+commit =\uD83D\uDE00。 -1
+avail 1
+appSets =b
+rewriter none
+new =\uDE00 0 0
+appSelect 0 1
+commit =\uDE00 -2
+before 5
+after 2
+snap 0
+drops 0
+finish
+appReplace 1 1 =b
+finish
+compose =。\uD83D\uDE00中 -2
+after 2
+commit =中\uD83D\uDE00。 -1
+compose =文\uDE00 -1
+drops 0
+snap 1
+reveal 2147483647
+compose =\uD83D中x -1
+reveal 0
+delete 0 1 0
+delete 0 1 0
+reveal null
+appDrop
+appReplace 2 6 =a文\uDE00b
+region?
+new =。ax中 3 1
+commit =\uDE00中b 0
+appSelect 0 2
+region 6 8
+select 7 6
+rewriter none
+appSets =x
+rewriter trim
+finish
+before 5
+finish
+after 1
+before 4
+reveal 2147483647
+select 1 2
+appSets =
+appReplace 0 0 =\uDE00\uD83D\uDE00
+appDrop
+drops 0
+finish
+avail 0
+appSelect 0 0
+compose = 0
+finish
+delete 3 2 0
+new = 0 1
+reveal null
+appSets =ab
+finish
+compose =\uD83D\uDE00\uDE00b 1
+batch =x
+rewriter none
+commit =。文文\uD83D\uDE00 2
+appSelect 3 7
+select 9 7
+commit =文 3
+compose =b\uDE00\uD83D 0
+appDrop
+compose =b 0
+before 3
+rewriter none
+reveal 0
+drops 1
+appReplace 9 9 =\uD83D
+compose = 2
+snap 0
+appDrop
+commit =\uD83D\uDE00\uD83D\uDE00 2
+delete 2 3 0
+region -1 4
+new =\uD83D\uDE00 1 0
+delete 2 2 0
+delete 0 0 1
+reveal null
+appSelect 0 0
+avail 1
+avail 0
+compose =\uDE00 -2
+region?
+appDrop
+appSelect 0 0
+before 3
+drops 0
+after 5
+drops 0
+appReplace 0 0 =a
+compose =文x中 -1
+after 3
+delete 1 2 0
+appSets =
+before 4
+commit = 0
+commit =。b 0
+compose =中xx文 2
+compose =\uD83Db 0
+new =\uDE00。。文\uD83D\uDE00 0 0
+commit =\uD83D\uDE00\uD83D\uD83D\uD83D -1
+delete 2 1 1
+delete 1 3 1
+commit =\uDE00。a\uDE00 0
+delete 0 1 1
+finish
+drops 0
+drops 0
+compose =\uD83D\uDE00a 1
+commit =axa -2
+commit =\uDE00x\uD83D文 3
+commit =a 3
+drops 0
+appReplace 20 20 =
+commit =b 3
+commit = 2
+after 2
+select 22 17
+select 18 7
+before 2
+select 6 3
+rewriter trim
+finish
+batch =aab。
+new =x\uDE00a\uD83D\uDE00\uD83D\uDE00b 0 1
+avail 1
+select 4 3
+delete 1 3 1
+compose =文\uD83D\uDE00a中 3
+compose =\uD83D\uDE00\uD83D中x 0
+snap 0
+avail 0
+compose =\uDE00中。\uD83D -2
+commit = 2
+avail 1
+appReplace 11 12 =中
+region 9 3
+commit =b\uDE00xb -1
+batch =
+region?
+appSelect 8 1
+delete 1 0 0
+compose =中 0
+region 0 4
+after 0
+appReplace 3 3 =b。x
+finish
+appSets =
+appDrop
+new =文\uDE00b\uD83D\uDE00x 4 0
+drops 0
+finish
+after 2
+appReplace 4 6 =文\uD83D\uDE00\uDE00
+compose =文。 1
+drops 0
+compose =\uD83D\uDE00a\uD83D -2
+compose =a文中文 2
+reveal 0
+rewriter trim
+avail 0
+appDrop
+avail 1
+appReplace 6 11 =b
+batch =中\uDE00
+region 3 5
+region?
+before 3
+batch =\uD83D\uD83D\uDE00\uD83D
+region?
+delete 3 3 1
+reveal 0
+compose =中x 0
+batch =a\uD83D
+new =\uDE00x\uD83D\uDE00\uD83D 3 0
+before 1
+appDrop
+before 2
+appSelect 3 2
+compose =。。。x 1
+commit = -2
+commit =文a\uD83D。 -2
+batch =。
+appDrop
+appDrop
+avail 1
+commit =\uD83D\uDE00中 -2
+commit =中x 2
+select 13 15
+reveal null
+appSelect 0 1
+appSets =\uD83D中中
+finish
+after 5
+appDrop
+commit = 0
+delete 1 1 0
+before 1
+drops 1
+new =x 1 0
+after 4
+compose =\uDE00文文\uD83D -1
+fails -
+avail 1
+region 0 2
+after 1
+commit =\uDE00 0
+commit =b 1
+region 1 3
+appReplace 3 3 =a\uD83D\uDE00x
+compose =中a 0
+compose = 3
+appDrop
+reveal 2147483647
+snap 0
+commit =。中文 1
+finish
+appDrop
+drops 0
+after 0
+avail 1
+appReplace 2 5 =
+appSets =\uDE00。\uDE00x
+commit = 2
+new =ax\uD83D\uD83D\uD83D\uDE00 2 0
+appSets =\uD83D文b
+appReplace 1 3 =a
+select 0 2
+avail 0
+fails 0
+avail 1
+appDrop
+rewriter none
+delete 0 1 1
+avail 0
+reveal 0
+appReplace 2 2 =\uD83D。
+commit =x。\uDE00 3
+appReplace 0 1 =\uD83D。文
+drops 1
+delete 0 2 1
+batch =\uD83D
+drops 0
+compose =。ax文 3
+before 2
+after 5
+finish
+after 1
+compose =。b 2
+new =\uD83D\uDE00中b。xa 1 1
+region?
+finish
+select 3 2
+fails -
+snap 0
+compose =aa -1
+before 4
+snap 1
+before 4
+snap 0
+finish
+avail 0
+commit =\uD83D 3
+appSets =\uD83D\uDE00\uDE00中
+region -1 5
+appDrop
+compose = 1
+region 1 3
+batch =
+appDrop
+appSets =b
+region 0 -1
+after 1
+finish
+new =xb。 3 1
+after 4
+appSelect 0 3
+appReplace 0 1 =中
+appDrop
+rewriter trim
+appSets =x\uD83D\uDE00
+after 3
+region?
+rewriter none
+appSelect 2 0
+appDrop
+compose =a\uD83D中 3
+reveal 2
+commit = -2
+finish
+before 2
+commit =文中x\uD83D -1
+commit =\uD83D\uDE00 3
+select 5 8
+commit =中b 0
+region 1 4
+appDrop
+before 4
+select 9 10
+new =\uD83D\uDE00文\uDE00x 0 1
+appReplace 1 1 =。\uDE00
+region -1 4
+snap 0
+compose =中中\uDE00x 1
+select 2 6
+delete 2 2 0
+compose = 2
+appReplace 1 1 =。。\uD83D
+rewriter none
+select 0 -1
+finish
+drops 1
+appReplace 4 4 =xaa
+commit =\uD83D\uDE00 -2
+snap 1
+avail 1
+appSets =中\uD83D\uDE00a\uD83D
+after 0
+avail 1
+compose =。\uDE00 -1
+finish
+appDrop
+compose =\uD83D文 3
+fails -
+new =a中 2 1
+drops 0
+fails -
+compose = -2
+commit =\uD83D\uDE00x文 2
+reveal 0
+appDrop
+before 5
+appReplace 3 3 =ax\uDE00
+region?
+avail 1
+rewriter trim
+appDrop
+compose =中\uD83D\uDE00a 2
+after 5
+appDrop
+after 1
+snap 1
+finish
+before 3
+reveal 0
+before 4
+rewriter trim
+compose =\uD83D\uDE00 -1
+appReplace 3 5 =
+new =bx 2 1
+compose = 1
+compose =bx 3
+avail 0
+snap 1
+snap 1
+appSelect 1 2
+before 2
+appReplace 3 3 =
+after 2
+appReplace 2 3 =文ba文
+delete 2 3 1
+compose =文\uDE00中 0
+finish
+avail 1
+appDrop
+drops 1
+after 5
+rewriter trim
+delete 3 2 1
+batch =文文中
+after 5
+commit =x\uDE00 2
+drops 0
+delete 1 3 1
+new =\uDE00 1 1
+avail 1
+delete 3 3 0
+after 5
+delete 1 3 0
+batch =x中ax
+appReplace 0 4 =\uD83D
+before 4
+delete 2 3 0
+commit =。\uDE00 -2
+appSets =文
+compose =\uD83D\uDE00x -2
+batch =a文\uD83D
+reveal 2147483647
+delete 0 1 1
+commit =\uDE00\uD83D\uDE00\uD83D\uDE00 3
+commit =bxx 1
+appSelect 5 11
+region 4 1
+appDrop
+appSelect 1 2
+compose =中 -1
+commit =a\uDE00b -2
+compose =中文中中 1
+appReplace 11 17 =x中
+new =\uD83D\uDE00\uDE00文 3 0
+snap 1
+delete 1 3 0
+appReplace 1 2 =ab
+fails -
+before 0
+delete 1 1 1
+commit =a -1
+finish
+commit =文xx 1
+region?
+batch =xxa
+before 2
+avail 1
+appSelect 3 8
+drops 1
+appDrop
+compose = 3
+compose =中b -2
+compose =\uDE00 -2
+batch =
+compose =b中b\uDE00 1
+reveal 0
+reveal 2147483647
+delete 3 0 0
+new =a\uDE00\uD83D\uDE00中 5 1
+avail 1
+commit =\uD83D\uDE00b\uD83D\uDE00 -2
+appReplace 3 10 =x中中文
+region -1 4
+drops 1
+commit =\uD83Dx 1
+compose =a\uD83D 2
+reveal 2
+after 0
+snap 0
+commit =b文\uDE00文 -2
+drops 0
+region?
+drops 0
+compose =\uD83D文 1
+compose = 3
+appDrop
+reveal 2
+rewriter trim
+select 1 3
+commit = 3
+commit =\uD83D\uDE00中文 0
+delete 2 3 0
+reveal null
+new =文\uD83D。中 0 0
+rewriter trim
+compose =aa\uD83D 2
+batch =\uD83D。
+region 6 1
+delete 2 0 1
+snap 0
+appSets =。\uD83D\uDE00b
+appDrop
+finish
+reveal null
+compose =xa 0
+commit =a。b 2
+compose =\uD83D\uDE00 -2
+finish
+rewriter none
+commit =\uD83D\uDE00文 3
+compose =文x中b 0
+batch =
+delete 0 0 0
+fails 0
+reveal 2147483647
+after 0
+avail 0
+delete 3 0 0
+new =\uD83D\uDE00 0 1
+reveal 2147483647
+compose =\uD83D\uDE00x 0
+rewriter trim
+delete 2 3 1
+after 4
+before 0
+compose = 1
+appReplace 0 0 =b\uDE00中
+appSets =中\uD83D\uDE00\uD83Da
+commit = 0
+commit = 1
+commit =\uD83D\uDE00。b 0
+compose =x。\uD83D\uDE00中 2
+rewriter none
+appSets =x。
+compose =\uD83D 3
+compose =\uD83D -1
+delete 3 3 1
+region 0 -1
+delete 2 2 0
+batch =
+appDrop
+region?
+commit =。。文\uD83D 2
+new = 0 1
+rewriter trim
+compose =文文 -1
+batch =\uDE00
+reveal null
+appSelect 0 1
+fails 0
+select 2 2
+drops 0
+before 1
+commit =。\uD83D\uD83D 2
+appReplace 1 1 =\uD83D\uDE00
+fails -
+compose =\uD83D\uDE00a\uDE00a -1
+compose =\uD83D 2
+commit =a。\uDE00 -2
+compose =x -2
+appReplace 2 4 =。。a中
+commit =中。 2
+avail 0
+appDrop
+avail 1
+region?
+compose =中 2
+delete 2 0 1
+new = 0 0
+batch =\uD83D\uDE00\uD83D\uDE00
+rewriter none
+rewriter trim
+commit =ax。\uD83D\uDE00 0
+rewriter trim
+fails 0
+appSelect 6 1
+avail 0
+delete 3 3 0
+commit =\uDE00a -1
+region 7 -1
+compose =x\uD83D\uDE00 1
+after 4
+region 1 3
+delete 3 3 1
+drops 0
+commit =b 2
+rewriter none
+drops 0
+commit =\uDE00文文\uDE00 -2
+commit =a\uD83Dx中 2
+delete 0 1 1
+region?
+compose =。\uD83D\uDE00a -1
+new = 0 1
+appSelect 0 0
+region?
+compose = -1
+before 2
+region 0 1
+commit =x 1
+compose =a。中 -2
+delete 3 2 0
+drops 1
+snap 1
+appSets =文。。
+drops 1
+commit =\uD83Db\uD83D -1
+appDrop
+region -1 -1
+delete 0 1 1
+region 4 1
+avail 1
+appSelect 1 0
+appDrop
+delete 1 0 1
+avail 1
+finish
+select 2 3
+new =a文文x 0 0
+delete 2 2 1
+reveal 2
+appSets =\uDE00
+rewriter trim
+compose =b\uD83D\uD83D -1
+commit =文中 -2
+compose =\uDE00\uD83D\uDE00\uD83D 1
+commit =a -1
+region -1 2
+fails 0
+commit =b中b 1
+commit =中中x 3
+drops 0
+drops 0
+delete 3 3 0
+before 5
+select 2 -1
+finish
+commit =xb文 1
+drops 0
+avail 1
+appReplace 2 2 =bb
+batch =
+finish
+new = 0 0
+delete 1 3 0
+appReplace 0 0 =
+region 0 0
+compose =\uD83D 0
+delete 3 0 1
+reveal 2147483647
+appDrop
+rewriter trim
+after 4
+after 1
+compose =\uD83D -2
+appReplace 2 2 =中
+batch =x\uD83D\uDE00\uD83D\uDE00
+batch =a
+commit =a\uD83D\uDE00 -1
+finish
+appSelect 4 5
+compose = 1
+select 3 3
+reveal null
+appSelect 1 3
+compose =\uD83D\uDE00\uD83D\uDE00 -2
+compose = -2
+commit = 1
+new =文\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00b 1 1
+finish
+delete 0 0 1
+batch =。\uD83D中文
+rewriter trim
+commit =\uDE00。 -2
+compose =b\uD83D 1
+before 2
+appReplace 5 5 =。\uDE00x
+appReplace 0 2 =文\uDE00
+snap 0
+commit =\uD83D\uDE00中 -2
+reveal null
+commit =\uDE00文\uD83D\uDE00 -2
+finish
+delete 2 2 0
+commit =xa -2
+reveal 2147483647
+appDrop
+appDrop
+drops 0
+commit =文文 3
+avail 1
+after 1
+compose =a 0
+new =b\uD83Da 1 0
+avail 1
+region -1 2
+avail 1
+appSelect 0 3
+appSets =\uD83D\uDE00文\uD83D
+avail 0
+commit =a 2
+commit =a中 2
+appDrop
+compose =\uD83D\uDE00ab文 3
+appSets =
+region 1 -1
+appSets =中\uDE00\uD83D
+snap 0
+rewriter none
+select 3 1
+commit =xx中 3
+compose =\uDE00xb -2
+compose =axx 0
+reveal 2
+after 5
+finish
+avail 1
+finish
+new =\uD83D\uDE00\uDE00文 4 0
+commit =文中 0
+appReplace 0 1 =
+rewriter trim
+appReplace 4 5 =
+appSelect 1 1
+batch =文文a
+fails 3
+fails -
+rewriter none
+appSelect 5 2
+snap 0
+appReplace 1 1 =b中
+finish
+snap 1
+compose =b\uDE00 1
+rewriter none
+appSets =中
+reveal null
+appReplace 0 1 =\uD83D\uD83D\uDE00
+batch =文b\uD83D
+appSets =
+finish
+delete 2 1 0
+finish
+new =b\uD83D 0 1
+select 1 2
+commit =\uD83D\uDE00 -1
+select -1 0
+rewriter trim
+after 5
+after 2
+compose =中文x 3
+reveal null
+after 0
+delete 1 2 1
+drops 0
+after 0
+delete 3 1 1
+delete 1 3 0
+avail 0
+batch =a
+compose =中 -2
+avail 1
+rewriter trim
+delete 2 0 1
+drops 0
+compose =\uD83D\uDE00 3
+appSets =\uD83D\uDE00。\uD83D
+fails 0
+new =\uD83D\uDE00xx中 4 0
+finish
+region 3 2
+reveal null
+appDrop
+compose =x -1
+delete 3 2 0
+compose = 1
+compose =b。\uD83D\uDE00x -2
+select 5 6
+compose =bb。 -1
+region 5 1
+batch =xx\uDE00
+appSelect 1 3
+delete 2 1 1
+select 0 4
+fails 3
+after 3
+commit =x 0
+appSets =中
+snap 1
+appSelect 0 1
+appReplace 0 1 =\uDE00\uDE00\uD83D
+region -1 1
+snap 1
+new =\uD83D\uDE00b\uDE00 4 0
+before 0
+compose =xx -2
+drops 0
+commit =\uDE00xxa 1
+after 5
+before 2
+reveal 0
+compose =xx -2
+appSets =。b\uD83D
+compose = -2
+finish
+appReplace 3 3 =xb文\uD83D\uDE00
+select 7 7
+before 0
+appReplace 2 8 =\uD83D\uDE00\uD83D
+appSelect 3 3
+compose =xx 0
+compose =\uDE00 3
+compose =中。xx 3
+delete 1 1 1
+commit =文\uDE00b 0
+appReplace 7 8 =。。文
+reveal 0
+commit =。 3
+new =bb\uDE00\uD83D 0 0
+rewriter none
+after 5
+compose =中\uD83D文\uDE00 3
+drops 1
+delete 0 0 1
+before 0
+compose = -1
+snap 1
+appReplace 0 5 =
+commit =文b\uD83D\uDE00 -1
+drops 1
+region?
+reveal 2
+rewriter none
+delete 3 3 0
+commit =中\uD83D\uDE00。 1
+after 3
+appSelect 2 0
+appSelect 3 2
+commit =文\uDE00\uD83D\uDE00 1
+commit =\uDE00文。文 -1
+appDrop
+region -1 -1
+region 4 -1
+new =a\uD83D\uDE00\uDE00xa\uDE00 6 0
+delete 2 2 1
+before 0
+commit =\uDE00\uDE00 3
+rewriter none
+compose =\uDE00\uDE00 2
+commit =abb\uD83D -1
+finish
+appSelect 1 8
+drops 0
+finish
+commit =a -1
+avail 1
+after 0
+appSelect 6 2
+finish
+delete 2 3 0
+delete 3 0 1
+compose =\uDE00 0
+drops 0
+delete 0 1 1
+snap 0
+after 5
+finish
+delete 1 3 1
+new =\uDE00文b文中 4 0
+before 4
+batch =中文
+drops 0
+delete 1 1 1
+avail 1
+avail 0
+before 4
+compose =文\uD83D\uDE00b -1
+snap 0
+before 0
+appSelect 1 0
+reveal null
+after 5
+compose =\uDE00 1
+snap 1
+appReplace 5 5 =x。b
+appReplace 3 4 =
+appDrop
+drops 0
+finish
+appReplace 7 7 =\uD83D\uDE00文x。
+drops 0
+compose =b 1
+appSelect 11 3
+new =b\uD83D 0 1
+appSets =\uD83D\uD83D\uDE00x文
+appReplace 4 5 =a\uD83D
+snap 0
+appSets =
+before 1
+appSets =b文\uD83D
+appReplace 0 0 =b
+delete 0 0 0
+batch =x
+snap 1
+batch =\uD83D\uDE00。x
+finish
+drops 1
+commit =b\uD83D\uDE00\uD83D -1
+appSets =
+delete 1 1 0
+select 1 1
+before 1
+snap 0
+avail 0
+compose = 1
+rewriter none
+appSelect 0 0
+compose =\uD83D\uDE00\uD83D\uDE00。 0
+new =。文中\uD83Dx\uD83D 0 1
+region 1 7
+appReplace 4 4 =b中中
+appReplace 8 9 =
+appSets =\uD83D\uDE00
+before 0
+compose =\uD83D。 3
+before 3
+after 3
+finish
+avail 1
+fails -
+drops 0
+compose =。\uD83D\uDE00\uD83D。 3
+compose =中中b 1
+appSets =中x\uDE00\uD83D
+commit =\uDE00 0
+region 1 2
+rewriter trim
+delete 3 2 1
+batch =\uD83D文\uDE00b
+drops 1
+compose = 0
+snap 0
+appDrop
+new =x中 1 0
+batch =文
+delete 1 1 1
+avail 1
+finish
+reveal 2
+appSelect 1 0
+appDrop
+drops 1
+compose =中\uD83D\uDE00。中 0
+drops 0
+appSets =
+rewriter trim
+commit =x\uD83D\uDE00 3
+compose = 1
+commit = 0
+delete 3 0 1
+commit =。\uD83Dba -2
+before 2
+appDrop
+appSets =\uDE00文
+delete 3 1 1
+reveal null
+delete 2 2 1
+select 0 3
+new =\uD83D\uDE00a 0 1
+appReplace 1 2 =b
+reveal 2147483647
+commit =文\uDE00\uDE00 -2
+commit =\uD83D\uDE00b -2
+commit =文文 -1
+rewriter trim
+snap 1
+commit =中 3
+appSelect 6 5
+after 2
+appDrop
+finish
+commit =b 1
+commit =文\uD83D 1
+delete 3 3 1
+commit =中aa 0
+compose =bxb -1
+appReplace 0 2 =\uDE00中
+before 0
+commit =文文\uDE00 -2
+commit = 3
+avail 0
+region 7 2
+appSets =\uD83D中
+new =\uD83D\uDE00a。。 2 1
+appSelect 0 3
+select 0 -1
+avail 0
+appSelect 3 3
+drops 1
+drops 0
+batch =中x
+appSets =xa\uD83D
+appSelect 1 0
+delete 1 1 0
+region 3 4
+commit =文中中\uD83D\uDE00 3
+finish
+select 0 3
+appSets =
+snap 0
+commit =文 -2
+batch =\uDE00中b
+appSets =\uDE00中
+appSets =\uD83D\uDE00\uD83D\uDE00。\uD83D\uDE00
+appSets =文
+commit =中文 2
+select 2 0
+select 2 0
+new =。\uDE00\uD83Dab 2 0
+appSets =xx
+appReplace 2 2 =文
+after 3
+delete 1 2 0
+batch =。文x
+appReplace 3 4 =。中b
+finish
+compose =中\uDE00\uDE00 -2
+region 3 5
+compose =文 -1
+commit =中中文x 1
+after 3
+reveal 2147483647
+appDrop
+delete 2 3 0
+commit =x中a 1
+commit = -2
+region 6 8
+appSets =文\uDE00\uD83D\uDE00
+before 4
+compose =\uDE00。中 -2
+commit =b。\uD83D文 -1
+appSelect 4 1
+rewriter trim
+new =b\uDE00中 0 0
+compose =\uD83D -1
+region 2 1
+drops 1
+snap 0
+select 1 2
+commit =\uDE00 1
+select 5 2
+delete 0 1 0
+appDrop
+compose =\uDE00 0
+commit = 2
+batch =bb。
+commit =\uDE00\uD83D\uDE00 0
+rewriter trim
+region 1 -1
+appSets =。中\uD83D\uDE00
+commit =\uD83Dbb\uD83D\uDE00 1
+batch =\uD83D\uDE00文\uD83D\uDE00
+appSets =\uDE00xb
+appDrop
+appSelect 1 1
+commit =ab文 0
+drops 0
+before 1
+new =。a 0 0
+compose =文\uD83D\uDE00\uDE00文 -2
+commit =\uD83D\uDE00 -1
+snap 1
+appDrop
+after 1
+commit =\uDE00\uD83D文 1
+delete 3 1 0
+appReplace 1 2 =x
+select 0 4
+after 4
+before 1
+appSets =\uD83D文xb
+compose =x\uDE00aa 0
+finish
+snap 1
+compose =b\uD83D\uDE00。 -1
+snap 0
+batch =x\uD83D\uDE00
+compose =x\uD83D\uDE00 0
+appDrop
+appSets =
+commit =中a\uDE00 -1
+appDrop
+after 2
+new =b 1 1
+drops 0
+rewriter none
+commit =。。 -1
+delete 2 3 0
+snap 1
+finish
+compose =\uDE00\uD83D\uDE00 1
+delete 1 3 1
+snap 1
+before 0
+commit =\uD83D 3
+compose =文 -2
+snap 1
+delete 0 1 0
+delete 1 3 0
+finish
+fails 3
+after 1
+finish
+delete 0 2 1
+appReplace 0 1 =中。\uD83D。
+reveal 2147483647
+compose =中 -2
+delete 1 2 0
+new =a文b中\uD83D\uDE00a 6 1
+commit =文 2
+drops 1
+batch =\uD83D
+compose =\uD83D。 3
+compose = 1
+before 5
+delete 1 0 0
+appDrop
+delete 3 2 1
+drops 0
+finish
+snap 0
+snap 0
+batch =中b
+avail 1
+after 4
+delete 0 3 1
+appSets =中ab
+commit =文 0
+snap 0
+avail 1
+appReplace 4 4 =。
+finish
+appSets =x\uD83D\uDE00文
+new =x 1 1
+drops 0
+select 2 0
+appSelect 0 1
+appSelect 1 1
+commit = 2
+compose =\uDE00文b -2
+compose =中x -1
+drops 1
+avail 1
+compose =x -1
+after 0
+after 3
+before 5
+appSelect 0 0
+fails 3
+select 0 2
+appSelect 0 3
+commit = -2
+select 4 3
+delete 0 1 1
+snap 1
+before 0
+reveal 2147483647
+compose = 0
+new =xb\uD83D中\uD83Db 3 1
+commit =文xa中 1
+after 0
+before 2
+commit =文\uD83D。 2
+appSelect 7 8
+before 4
+after 4
+snap 0
+appSets =a中\uD83D\uDE00中
+avail 0
+compose =\uD83D\uDE00。 0
+rewriter none
+select 0 4
+before 0
+select -1 6
+compose =b中\uD83D\uDE00 0
+rewriter trim
+commit =a。bx -1
+rewriter none
+compose =b\uD83D\uDE00。 -1
+commit = 0
+reveal 2147483647
+commit = 2
+select 2 6
+new =文文\uDE00bbb 1 0
+reveal null
+rewriter trim
+appSelect 4 6
+region?
+commit = -1
+commit =。\uDE00 0
+commit =。文 -2
+avail 1
+commit = -2
+select 0 5
+after 0
+rewriter none
+reveal null
+avail 1
+commit =。x\uD83D中 -1
+snap 1
+appSelect 2 3
+after 5
+appReplace 4 4 =文。
+commit = 3
+appSelect 2 1
+rewriter trim
+appDrop
+commit =\uD83D\uDE00 1
+new =中中 2 1
+appSets =
+drops 0
+snap 1
+delete 3 3 0
+commit = 2
+after 0
+delete 1 1 1
+compose =\uDE00\uDE00a 0
+snap 1
+appSets =文文b\uD83D\uDE00
+after 4
+appReplace 5 5 =\uD83D\uDE00\uD83D\uDE00
+rewriter trim
+snap 0
+region?
+commit =中\uD83D\uDE00a文 1
+compose =文。x -2
+appSets =
+commit =x。文 0
+region?
+select 1 0
+appSelect 0 0
+delete 2 2 1
+appSelect 1 0
+new =\uDE00\uD83D\uDE00中中。\uD83D 6 0
+appDrop
+appSets =中\uD83D\uD83D\uDE00
+after 4
+after 3
+snap 0
+commit =\uDE00x -1
+compose =aa\uDE00\uD83D 3
+select 0 10
+compose = 1
+compose =文\uD83D\uDE00a\uD83D\uDE00 3
+rewriter trim
+compose =。。x 2
+select 0 0
+reveal 0
+select 6 5
+delete 1 1 1
+drops 0
+finish
+compose = 0
+delete 3 0 0
+appSelect 2 0
+commit =。 2
+compose = 3
+finish
+new =a\uD83Dxxxx 3 0
+appReplace 5 5 =文中\uD83D
+avail 1
+select 1 8
+delete 2 0 0
+commit =中 1
+appSets =\uD83D\uDE00
+appReplace 0 0 =
+delete 2 3 1
+drops 0
+after 5
+drops 0
+commit = 2
+commit =文文b。 1
+commit =中 -2
+compose =中。中a -2
+compose =\uD83D 3
+batch =x
+batch =文
+snap 1
+compose =\uD83Db\uD83D\uD83D\uDE00 -1
+compose =bb文。 1
+delete 3 0 1
+compose = 1
+snap 1
+new = 0 0
+select 1 0
+rewriter none
+rewriter none
+batch =中\uDE00\uD83D\uDE00中
+rewriter trim
+reveal 0
+compose = -1
+after 0
+compose =。 -2
+commit =中\uD83D中 1
+fails 3
+batch =。\uD83D\uDE00
+appReplace 2 4 =a\uDE00
+delete 2 0 1
+reveal null
+region?
+compose =\uD83D\uDE00中 1
+commit =\uD83Dbb -1
+rewriter trim
+delete 1 1 1
+reveal 0
+before 2
+delete 0 3 0
+appSets =
+new =文\uDE00 0 1
+before 2
+compose =b中x 2
+select 4 6
+delete 2 3 0
+appSelect 1 0
+compose = 2
+region -1 2
+before 0
+compose =b。\uD83D\uDE00 3
+commit = -2
+compose =。。a -2
+select 1 2
+after 0
+commit = 1
+region?
+appSelect 0 0
+finish
+delete 0 1 1
+delete 3 1 1
+after 3
+drops 1
+region -1 1
+commit =a 0
+commit =b -2
+new =\uD83D\uDE00a中 4 0
+batch =bx
+compose = 0
+select 2 3
+compose = -1
+finish
+appReplace 2 2 =x
+commit =中。\uD83Db -2
+fails 3
+compose = 1
+snap 1
+compose =x 1
+delete 2 0 1
+select 6 10
+before 1
+avail 1
+snap 1
+compose =\uD83D\uD83D 1
+commit =x。 2
+after 1
+after 1
+finish
+drops 0
+compose =\uD83D 2
+compose =中a。文 -1
+new =bx。文x 3 0
+snap 0
+reveal 2
+snap 1
+compose =。x 0
+region 8 6
+region?
+compose =\uD83D\uDE00。\uDE00b -1
+delete 0 1 1
+region?
+commit =a。 0
+commit =a中。\uD83D\uDE00 3
+appSets =a中b
+appSets =xa。
+batch =
+commit = 0
+delete 0 3 1
+before 5
+appSelect 2 0
+region?
+compose = 3
+avail 0
+before 1
+commit = 0
+delete 2 1 0
+new =。 0 0
+compose =\uDE00中a中 -2
+commit = -2
+compose =\uD83D\uD83D\uD83D\uDE00 2
+select 4 2
+compose =b。b。 0
+snap 1
+commit =xb 0
+fails -
+compose = -2
+select 2 0
+before 2
+reveal null
+commit =文bb 1
+commit =中x\uDE00 1
+commit =ab\uD83D\uDE00文 1
+appDrop
+appSelect 6 10
+appDrop
+avail 1
+appReplace 5 5 =\uD83D
+region 1 6
+finish
+compose =文中 2
+batch =
+new =x中x 2 1
+avail 1
+drops 0
+reveal null
+rewriter none
+delete 0 3 1
+delete 3 0 1
+commit = 3
+region 0 0
+after 1
+appSelect 0 0
+commit =b -2
+appReplace 1 1 =bx\uD83D\uDE00文
+drops 0
+batch =\uDE00中
+commit =。\uD83D -1
+appSelect 7 0
+batch =x\uD83D\uDE00a。
+after 4
+commit =。 -2
+commit =中 0
+drops 0
+compose =x\uD83D\uDE00\uDE00 3
+batch =\uD83Dx
+compose =b 3
+new =\uD83D\uDE00\uD83D\uDE00xab 2 1
+before 0
+appDrop
+select 0 4
+appSelect 4 3
+avail 1
+commit =\uD83D\uDE00x中。 -1
+finish
+delete 2 0 0
+before 2
+appDrop
+avail 1
+compose =x\uD83D\uDE00。b -1
+compose =\uDE00a 3
+after 5
+delete 1 0 1
+compose =\uDE00 0
+rewriter none
+avail 1
+commit =\uD83Db 1
+avail 0
+commit = 0
+fails 0
+appDrop
+avail 1
+new =。文 2 1
+delete 3 1 1
+appSets =。
+appSets =b
+appSets =\uDE00\uD83D
+region?
+commit =abx 0
+appSets =
+commit =文\uD83D\uDE00\uDE00 0
+region 1 4
+snap 0
+commit =文 1
+compose =。 2
+reveal 2147483647
+batch =a
+commit =\uDE00文 0
+fails 0
+commit =中中a -2
+drops 0
+select 2 0
+select 0 1
+appSelect 5 0
+commit =文\uDE00 1
+region?
+snap 0
+new =\uDE00。\uD83D\uDE00文\uD83D\uDE00\uD83D\uDE00 5 0
+region 4 2
+before 0
+snap 1
+select 8 5
+after 4
+rewriter none
+compose = -2
+select 7 0
+commit =\uD83D\uDE00\uD83Dx文 2
+fails 3
+snap 0
+batch =a
+commit =文文中 3
+after 2
+snap 1
+appSelect 8 7
+batch =
+rewriter trim
+appSelect 5 1
+before 0
+fails 3
+drops 0
+rewriter none
+rewriter trim
+new = 0 0
+select 0 0
+after 2
+compose = 3
+compose =。中 2
+commit =\uDE00中ab -1
+compose =。\uD83D\uDE00。\uDE00 2
+rewriter none
+appDrop
+drops 1
+before 1
+delete 2 0 1
+finish
+compose =\uD83D -1
+after 4
+appSets =a中
+drops 0
+compose =aax 2
+reveal 0
+appDrop
+commit =a中\uD83D\uDE00\uDE00 2
+select 8 4
+compose =。\uDE00x 2
+before 3
+finish
+new =文。x 0 0
+finish
+drops 0
+finish
+rewriter trim
+select 3 4
+select 1 3
+commit = 3
+select -1 0
+appDrop
+appReplace 1 1 =。文。
+drops 0
+select 1 5
+compose =\uDE00。文\uDE00 2
+region -1 6
+drops 1
+batch =ab文x
+appDrop
+region 1 2
+commit =\uD83D\uDE00x 3
+compose = -2
+drops 0
+before 0
+delete 3 0 0
+select 4 4
+new =\uD83D\uDE00\uD83D\uDE00 4 0
+compose =\uD83D文b 2
+delete 3 3 1
+region 3 -1
+appDrop
+appSets =\uD83D。\uD83D\uD83D
+compose =\uDE00 -1
+delete 2 1 1
+batch =文\uDE00
+commit = 0
+delete 1 1 1
+after 0
+appDrop
+commit =文x 2
+commit =\uDE00 3
+before 2
+compose =a\uDE00xa 3
+appReplace 6 6 =bx\uDE00x
+appSelect 12 7
+compose =\uD83D\uDE00中 1
+before 2
+commit =a 3
+appSets =b
+delete 0 0 0
+region 1 -1
+new =x 1 1
+before 2
+select 0 2
+compose =\uDE00 1
+batch =x文
+compose =文aa 0
+finish
+appDrop
+compose = 1
+drops 0
+appReplace 0 2 =
+batch =文\uD83D\uD83D\uDE00文
+appSets =ba
+select 3 1
+commit = 3
+compose =\uDE00\uD83Dbb 3
+avail 1
+commit = 0
+after 4
+commit =b中 1
+fails 0
+snap 1
+commit =\uD83Dx -1
+appDrop
+region 2 4
+new =\uDE00a 0 0
+commit = -1
+rewriter trim
+delete 0 3 1
+compose =文\uD83D\uDE00 1
+region 5 4
+batch =x中中文
+avail 0
+before 5
+appSets =\uD83D\uDE00b\uD83D\uDE00文
+drops 0
+delete 0 1 0
+snap 0
+finish
+appSets =\uDE00xba
+select 4 3
+snap 1
+finish
+appSets =
+delete 3 0 0
+compose =\uD83D\uDE00中文x -1
+snap 1
+region -1 0
+commit =x 3
+finish
+new =文 1 1
+appReplace 1 1 =中x。
+commit =文 -2
+commit =。b中 -1
+commit =\uD83D\uDE00 2
+after 5
+appReplace 4 8 =
+select 4 7
+select 2 4
+appDrop
+finish
+select 0 1
+compose =\uD83Dxx 0
+delete 2 0 0
+delete 2 0 1
+reveal 0
+fails -
+commit = 0
+avail 1
+commit =bx中 -1
+snap 0
+before 4
+compose =中a\uDE00 -1
+snap 1
+compose =\uD83D\uDE00\uD83D\uDE00a 1
+new =。\uD83D\uDE00文x。 1 1
+reveal 2
+commit =\uD83Dba 2
+select 5 8
+compose =b -2
+snap 0
+commit = -1
+snap 0
+snap 0
+delete 2 2 1
+drops 1
+commit =\uD83D\uDE00中x\uDE00 -2
+compose = 1
+batch =文\uDE00
+after 2
+delete 3 2 0
+drops 1
+before 0
+snap 1
+appSets =。中中
+appDrop
+appReplace 1 1 =a文
+select 3 2
+after 1
+reveal null
+new =文a\uDE00中 3 1
+appReplace 0 0 =
+avail 1
+snap 0
+appSets =
+before 5
+after 0
+delete 0 0 1
+appSets =\uDE00\uD83D\uD83D\uDE00
+drops 0
+appDrop
+fails 0
+after 1
+after 4
+compose =\uD83D\uDE00 2
+delete 0 2 0
+appSets =。
+delete 3 3 0
+appReplace 0 0 =abb
+batch =中文\uDE00a
+appDrop
+delete 2 0 1
+after 2
+appSets =a。中文
+select 4 4
+new =a 0 0
+after 5
+appSets =x\uD83D\uDE00
+commit =b -1
+appDrop
+snap 1
+rewriter none
+compose =\uD83D\uDE00\uD83D -2
+drops 0
+fails 3
+commit =a文\uD83D\uDE00a -1
+appSelect 6 3
+before 5
+commit = 3
+delete 0 0 1
+appSelect 2 1
+appSets =\uDE00
+avail 1
+batch =a文a\uD83D
+batch =
+delete 3 0 1
+select 2 0
+avail 1
+batch =。文中a
+drops 1
+new =a文b\uDE00a 3 0
+region 4 4
+compose =\uD83D\uDE00\uDE00b 1
+commit =文文文 -1
+compose =\uD83D文 -2
+rewriter trim
+compose = -2
+commit =x 3
+after 1
+region 4 3
+rewriter trim
+batch =中x
+compose =a\uDE00 2
+finish
+drops 0
+after 3
+appSelect 2 2
+compose = -1
+avail 0
+delete 3 3 1
+select 1 0
+finish
+commit =xx文a 2
+appSets =。
+compose = 0
+new =x。x中\uDE00\uDE00 4 1
+compose =b中 1
+region 1 7
+drops 1
+appSelect 0 0
+appReplace 0 3 =。
+appSelect 1 5
+avail 1
+delete 0 2 1
+drops 0
+snap 1
+rewriter none
+drops 1
+compose =\uD83D 2
+compose = 3
+delete 0 3 0
+commit = 3
+compose =文\uD83D\uDE00 -2
+select -1 7
+snap 0
+compose = 3
+before 5
+commit =。文 3
+fails 0
+delete 2 0 1
+new = 0 0
+finish
+rewriter none
+commit =\uD83D文\uDE00b 3
+after 2
+region 3 1
+finish
+snap 1
+snap 0
+compose =\uDE00中\uD83D\uDE00 3
+before 1
+commit =\uD83D\uDE00b\uD83D 2
+compose =aa中\uD83D\uDE00 2
+batch =中
+after 2
+commit =xaba -2
+snap 1
+avail 1
+rewriter none
+finish
+appSelect 0 6
+before 3
+region 4 13
+delete 3 1 0
+avail 1
+new =\uDE00中\uD83D。文 2 0
+drops 0
+appDrop
+compose =bx -2
+commit = 1
+avail 1
+appDrop
+delete 3 2 1
+appSelect 5 4
+avail 1
+region 3 0
+appReplace 5 5 =\uD83D\uDE00
+commit =\uDE00 2
+finish
+compose = -1
+finish
+batch =\uDE00\uDE00文
+select 5 7
+region?
+compose =bxx 0
+region?
+delete 0 0 0
+finish
+appSelect 1 1
+commit =a 2
+new =\uD83D文\uD83D\uD83D。 3 0
+batch =
+commit =\uDE00\uDE00 2
+commit =文a。a -1
+delete 3 2 1
+appSets =
+appReplace 0 0 =
+compose = 1
+batch =
+appSelect 0 0
+commit =\uDE00a\uD83D -2
+delete 3 2 0
+compose =。x。 -1
+delete 1 1 0
+select -1 -1
+rewriter none
+commit =。 2
+commit =a\uDE00 3
+before 0
+delete 0 0 1
+appSets =。\uD83D\uDE00
+snap 0
+appSelect 0 0
+delete 3 2 1
+finish
+new =x 1 1
+finish
+appSets =b
+delete 2 1 1
+finish
+region?
+compose =\uD83D\uDE00a。 2
+commit =。x -1
+compose =中a -2
+appSelect 3 4
+commit =\uD83D\uDE00a -2
+commit =x。中 -2
+snap 0
+snap 1
+region?
+rewriter trim
+delete 2 0 1
+drops 0
+select 4 1
+appDrop
+appSets =a
+appSelect 0 1
+region 2 2
+avail 1
+drops 1
+new =。\uD83D文。\uD83D\uDE00文 4 1
+after 1
+compose =。ax\uD83D 0
+compose = 0
+select 5 -1
+after 0
+select 1 -1
+appSelect 3 3
+avail 1
+compose =\uDE00。\uDE00\uD83D\uDE00 0
+commit = -2
+after 2
+compose =中 -2
+drops 1
+commit =b 0
+compose =\uDE00 -1
+rewriter none
+appSets =b。
+finish
+compose =\uD83D。x 3
+compose = 2
+fails 3
+drops 0
+delete 3 0 0
+region 0 0
+new =中文\uDE00\uDE00中 2 0
+delete 2 0 1
+delete 0 0 0
+appReplace 1 2 =
+before 0
+compose =\uD83D中 1
+delete 1 3 1
+compose =\uDE00\uDE00。 3
+appSelect 3 2
+region 0 4
+appDrop
+delete 2 1 1
+region 3 3
+commit = 0
+before 4
+fails 0
+finish
+drops 0
+select 2 -1
+reveal null
+compose =。\uDE00a 3
+before 4
+finish
+appSets =
+after 3
+new =\uD83D\uDE00bx\uDE00 3 1
+avail 1
+rewriter none
+after 2
+rewriter none
+select 5 2
+commit = 3
+rewriter trim
+region -1 3
+reveal 2147483647
+compose =b。 3
+region -1 1
+appSets =中
+delete 3 3 0
+compose =\uDE00 2
+region?
+appDrop
+compose = 1
+reveal 0
+commit =\uDE00b。中 -2
+compose = 3
+rewriter trim
+drops 0
+reveal 2147483647
+compose =abb中 0
+new =ba文x 3 0
+compose =x\uD83Da -2
+commit =\uD83D。 0
+commit = 1
+commit =\uD83D\uDE00 3
+delete 0 1 1
+commit =。x 3
+compose =文x 1
+reveal 0
+after 1
+appDrop
+region 9 6
+appDrop
+commit =\uDE00。 3
+snap 0
+avail 1
+appReplace 2 9 =b\uDE00。
+drops 0
+commit =\uD83D\uDE00b\uDE00\uD83D\uDE00 -1
+commit =\uD83D\uD83D\uDE00x\uD83D -2
+rewriter none
+commit = 0
+appSets =x文x
+avail 1
+appReplace 1 3 =文b中\uD83D\uDE00
+new =b。。\uD83Da文 0 0
+commit =\uDE00a 2
+region?
+appDrop
+finish
+appSelect 1 1
+before 1
+appDrop
+compose =x。b -1
+delete 1 3 1
+select 7 7
+avail 1
+compose =。a 3
+delete 2 2 1
+snap 1
+delete 1 0 1
+batch =文
+rewriter none
+commit =b\uDE00文 3
+region?
+fails -
+commit =。\uDE00\uD83D\uD83D 1
+select -1 2
+region?
+drops 0
+new =xb\uDE00\uD83D\uDE00\uD83D\uDE00 5 0
+avail 0
+compose =文 1
+delete 2 0 0
+finish
+drops 0
+before 0
+commit =。 2
+before 5
+appSets =
+appDrop
+rewriter trim
+rewriter trim
+commit =\uD83D\uDE00 2
+appSelect 0 0
+drops 0
+region -1 1
+appDrop
+delete 2 1 1
+commit = 3
+compose =b -2
+delete 0 0 1
+region 1 1
+after 1
+snap 1
+new =ba。文a 5 0
+compose =x文 2
+delete 1 2 1
+compose =xb -1
+compose = 0
+appReplace 2 2 =\uD83Db\uD83D\uDE00
+commit =a 0
+select 3 6
+batch =xax
+finish
+compose =\uD83Da文 -1
+delete 3 0 1
+appSelect 8 1
+drops 0
+snap 1
+drops 0
+compose =\uD83D\uDE00中b\uD83D\uDE00 1
+before 3
+before 3
+reveal 2147483647
+appSelect 15 7
+commit =\uD83D\uDE00\uDE00\uD83D\uDE00 1
+compose =中文 0
+commit =。\uD83D\uDE00 -1
+fails -
+new =文。 0 1
+appSelect 0 2
+before 0
+batch =x\uDE00。文
+drops 0
+commit =x 1
+compose =\uDE00 1
+region 6 3
+compose =。x 2
+finish
+appSelect 2 5
+delete 3 2 0
+reveal 0
+commit = -2
+rewriter trim
+compose =文a\uD83D\uD83D\uDE00 3
+appSelect 1 4
+rewriter trim
+compose =。x 1
+appSets =\uDE00\uD83D\uDE00
+snap 0
+appSelect 3 1
+commit = 3
+avail 1
+drops 0
+new =\uD83D\uDE00x文中 0 1
+appDrop
+compose = 3
+compose =x中 -2
+appSelect 5 3
+rewriter trim
+commit = 0
+fails -
+appReplace 5 5 =中\uDE00
+avail 1
+after 1
+commit = 0
+rewriter trim
+commit =中x\uD83Dx 3
+compose =中。\uDE00 -1
+finish
+commit =\uD83D\uDE00\uDE00\uD83D\uDE00a 0
+avail 1
+batch =\uDE00
+drops 0
+batch =
+rewriter none
+drops 0
+rewriter none
+appSets =。文
+new =x\uD83D\uDE00。\uD83D 2 0
+appDrop
+delete 2 2 0
+region 0 -1
+fails 0
+region 2 1
+appReplace 0 1 =b
+appReplace 0 1 =
+region 0 0
+delete 2 3 0
+appSets =aa\uD83D\uDE00\uD83D
+snap 1
+fails -
+avail 0
+commit = 2
+compose =b文中\uD83D -2
+rewriter trim
+commit =文xa 3
+fails 3
+appReplace 3 5 =\uD83Da
+delete 1 3 0
+before 4
+compose =\uDE00 -2
+appReplace 1 1 =\uDE00
+reveal 2147483647
+new =中文a文\uD83D 0 1
+finish
+fails 3
+finish
+reveal null
+delete 2 1 0
+delete 1 3 0
+avail 0
+after 2
+appReplace 0 0 =\uD83D
+finish
+delete 1 0 0
+rewriter trim
+avail 1
+batch =x。b中
+commit =b\uD83D\uDE00x\uDE00 3
+finish
+reveal 0
+snap 0
+avail 1
+reveal null
+delete 1 3 0
+appSelect 0 0
+rewriter none
+compose =。中 -2
+new =\uD83D\uDE00\uDE00 3 0
+compose = 3
+appSets =xba中
+delete 2 3 0
+appDrop
+compose =文\uD83D\uDE00中 -2
+commit =b\uD83D\uDE00 3
+compose =。b 2
+region -1 5
+appSelect 2 4
+delete 1 1 0
+delete 1 1 0
+compose =。文。 -2
+commit =b。文 0
+appSets =
+after 2
+after 2
+after 3
+appSelect 0 0
+region 1 0
+appSets =\uD83D
+commit =a文 0
+reveal null
+drops 0
+fails -
+new =中中文\uDE00中 1 1
+delete 3 2 0
+avail 1
+delete 3 0 1
+region?
+appDrop
+snap 0
+batch =\uD83D\uDE00x
+snap 0
+finish
+appSets =
+region?
+rewriter none
+region -1 -1
+rewriter none
+delete 1 1 1
+select 0 -1
+reveal 0
+compose =中 -2
+compose =。文\uD83D\uDE00中 2
+compose =bba -1
+commit =a 2
+rewriter none
+commit = 0
+commit =x。xb 3
+new =。文\uD83D\uDE00 2 0
+delete 2 3 1
+avail 0
+commit =\uDE00 0
+compose =\uDE00。。x 0
+drops 0
+compose =\uD83D -2
+compose =\uD83D\uDE00 -1
+fails -
+after 0
+appDrop
+batch =\uDE00a。中
+appSets =xx\uD83D
+after 3
+select 0 0
+appReplace 0 1 =\uD83D\uDE00。b
+snap 0
+compose =文 3
+before 2
+reveal null
+appDrop
+delete 3 2 1
+before 1
+compose =\uD83D -2
+commit =文\uD83D 1
+new = 0 0
+delete 3 1 0
+compose =中\uD83D\uDE00a文 -1
+appSets =
+commit =。a。 1
+appDrop
+finish
+snap 1
+appSets =\uDE00b
+select 2 0
+snap 1
+region 2 1
+delete 1 2 0
+avail 0
+region?
+delete 0 0 0
+select 1 2
+delete 1 3 0
+appDrop
+select 2 0
+appReplace 2 2 =文
+snap 1
+appSelect 0 3
+drops 0
+commit =中中\uD83D\uDE00 3
+new =\uD83D\uDE00 2 0
+compose = 2
+batch =b\uDE00中
+commit =中b 0
+compose =\uDE00中\uD83D 1
+appDrop
+drops 0
+delete 2 2 1
+delete 1 3 0
+batch =ab
+commit =。 3
+delete 1 1 0
+appDrop
+region?
+appSelect 5 8
+commit =。b\uDE00中 -1
+compose =\uD83Db中 3
+rewriter trim
+avail 1
+commit =\uD83D\uDE00\uDE00b 1
+delete 3 3 0
+avail 1
+reveal 0
+avail 0
+batch =文x
+new =\uD83D 1 0
+appSets =ab文x
+delete 0 3 0
+region 2 0
+drops 1
+commit =x中。 2
+compose =文x\uD83D 0
+batch =x\uDE00b\uDE00
+commit = 0
+region?
+compose =中。 3
+commit =a文\uD83D\uDE00文 1
+reveal 2
+rewriter none
+region 2 -1
+commit = 1
+appReplace 2 4 =a
+compose =。文\uDE00\uD83D\uDE00 2
+compose =\uDE00\uD83D\uDE00b\uDE00 3
+commit = -1
+appDrop
+commit =bx\uDE00 1
+avail 0
+after 3
+compose =。 -2
+new =\uD83D\uDE00xb。a\uD83D\uDE00 1 1
+select 0 7
+rewriter none
+drops 1
+compose =a\uD83D\uD83D 3
+compose =\uD83D\uDE00\uD83D\uDE00\uD83D 0
+finish
+delete 2 3 1
+commit =b\uD83D -1
+appSets =b\uDE00
+commit = -1
+before 1
+fails 3
+before 3
+delete 1 1 1
+rewriter trim
+delete 1 1 0
+commit =xa中\uD83D\uDE00 -2
+commit =中 1
+compose =文中中 3
+delete 2 2 0
+delete 0 0 1
+before 0
+after 5
+appSets =
+new = 0 0
+region?
+region 1 -1
+commit =xb 1
+commit =\uDE00文a 3
+delete 2 0 1
+region -1 4
+delete 2 3 0
+avail 1
+commit =\uD83D\uDE00 3
+select 2 0
+compose =a\uD83Dxx 3
+select -1 4
+region -1 -1
+delete 1 1 0
+after 1
+commit =文 2
+drops 0
+compose = 0
+delete 2 0 1
+delete 3 2 0
+appReplace 0 0 =
+batch =ab\uDE00
+before 0
+compose =b\uDE00 2
+new = 0 1
+appDrop
+snap 1
+snap 0
+appReplace 0 0 =。\uD83D\uDE00
+appSelect 0 0
+avail 1
+commit =\uDE00中中x 3
+region?
+appSets =\uD83D\uDE00\uD83D\uDE00
+region?
+appDrop
+after 0
+commit =\uDE00中\uD83D -1
+region 7 8
+batch =\uD83D
+delete 3 1 0
+compose = 0
+compose =\uDE00文文文 2
+region 4 3
+reveal 0
+batch =\uD83D\uDE00。\uDE00x
+rewriter trim
+delete 0 3 0
+reveal null
+new =\uD83D 1 1
+batch =
+rewriter trim
+appReplace 0 1 =
+batch =\uD83D\uD83D\uDE00。。
+commit =\uD83D -1
+commit = -1
+appReplace 2 2 =\uD83D\uDE00\uDE00
+delete 0 0 0
+appSets =xa\uD83D\uDE00中
+commit = 2
+fails 3
+finish
+compose =\uDE00a 0
+drops 0
+snap 1
+region 4 0
+region?
+compose = 2
+rewriter trim
+appSets =中。\uD83D\uDE00a
+appDrop
+rewriter none
+rewriter trim
+delete 2 3 1
+new =x\uD83D\uDE00。\uD83D\uDE00\uD83D 0 0
+region 0 5
+delete 0 3 1
+appDrop
+delete 2 3 0
+rewriter trim
+appSelect 1 0
+compose =\uD83D\uDE00 0
+appSelect 1 2
+compose =a。 2
+after 1
+region -1 3
+compose = -2
+appSelect 0 0
+delete 0 3 0
+batch =中b
+batch =b\uD83D
+compose = 0
+drops 0
+reveal null
+avail 0
+before 4
+appSelect 1 3
+commit =a\uDE00 2
+compose =\uD83D\uDE00a。。 3
+new =b\uDE00a。中b 1 1
+reveal 2
+before 2
+compose =文\uDE00\uDE00 -1
+compose =\uDE00。中\uD83D\uDE00 0
+drops 1
+rewriter trim
+before 5
+compose =b。\uD83D\uDE00 1
+region?
+commit =中x\uDE00x 0
+select -1 5
+rewriter trim
+delete 0 0 1
+avail 1
+appReplace 3 4 =中。
+compose =b -2
+before 3
+batch =\uD83D\uDE00\uD83D文
+snap 0
+select 2 0
+appReplace 7 11 =。。x\uD83D\uDE00
+commit =\uDE00中 -1
+compose =x\uD83D\uDE00 3
+appSelect 3 9
+new =a中\uD83D\uDE00 0 1
+compose = 2
+compose =bx 2
+avail 0
+appSets =
+reveal 0
+appReplace 0 0 =x\uDE00\uD83D\uD83D
+rewriter trim
+commit =\uD83D\uDE00。x 0
+appDrop
+compose =。\uD83D -2
+delete 1 0 1
+compose =a 3
+fails 0
+snap 0
+appSets =a\uD83D文
+reveal 0
+after 4
+compose =\uD83D\uDE00文\uD83D\uDE00 2
+select 3 -1
+delete 2 2 0
+select 0 0
+commit =\uD83D\uDE00\uD83D\uD83D 2
+compose =a\uD83Db 3
+region?
+new = 0 0
+compose =xb中\uD83D 2
+commit =中。。 0
+drops 0
+batch =axx\uD83D
+finish
+compose =\uD83D\uDE00 3
+commit = -1
+appSelect 7 7
+region 6 0
+avail 1
+snap 1
+commit = -1
+appSets =\uD83D\uDE00
+appReplace 1 1 =\uD83D\uDE00\uD83D\uDE00\uDE00
+appSelect 3 3
+commit =a。。 1
+compose =ab文。 1
+appReplace 2 9 =ax\uDE00b
+appSets =\uD83D\uDE00ba
+delete 1 3 0
+commit =ba\uD83D\uDE00 -1
+compose =x\uDE00 1
+appDrop
+appReplace 8 9 =文
+new =\uDE00\uD83D\uDE00a文\uD83D\uDE00a 8 1
+avail 1
+compose =\uD83D\uDE00\uD83D\uDE00 -2
+compose = 3
+before 2
+after 4
+commit =b\uDE00 2
+finish
+delete 3 1 0
+rewriter trim
+finish
+region?
+appReplace 5 5 =x中文
+delete 3 2 0
+avail 0
+batch =aa
+commit =\uD83D\uDE00\uDE00\uD83D。 -1
+delete 2 1 1
+delete 2 0 1
+appReplace 7 7 =b
+select 9 0
+before 0
+compose = -2
+reveal null
+commit =\uDE00。a -2
+new =中x 1 1
+reveal 2
+appReplace 1 2 =\uDE00
+delete 1 3 0
+region?
+commit =中 3
+delete 0 2 1
+rewriter none
+delete 1 3 1
+compose =\uDE00中x -2
+appSelect 0 2
+commit =x 3
+commit =b中\uD83D\uDE00 0
+reveal 2147483647
+after 2
+appSets =xx中。
+rewriter trim
+region 3 2
+finish
+commit =中a\uD83D 2
+reveal 2
+drops 0
+appSets =\uD83D\uD83D。
+appSets =。
+rewriter trim
+new =中\uDE00\uD83D\uDE00\uD83D。 5 1
+batch =a
+after 2
+compose = -1
+select 1 6
+commit =文中 1
+after 3
+commit =\uDE00中 1
+appReplace 0 4 =
+commit =a\uD83D\uDE00\uD83D\uDE00 -1
+compose = 0
+commit =b\uD83D -2
+appReplace 8 9 =\uDE00。
+compose =。xa中 2
+region 5 12
+select 0 12
+commit = -2
+avail 1
+appDrop
+compose =中\uD83D\uDE00\uD83D 2
+appDrop
+snap 0
+avail 1
+delete 0 0 0
+region -1 0
+new = 0 0
+compose =\uD83D\uDE00中xa -2
+appSets =x\uDE00
+region?
+appReplace 1 2 =文
+snap 1
+appSets =\uDE00
+compose =。 0
+appReplace 2 2 =\uD83D\uDE00x。\uD83D\uDE00
+appSets =\uDE00\uD83D\uDE00
+snap 1
+select 1 3
+compose = 3
+compose =\uDE00。 2
+delete 2 0 0
+appReplace 2 2 =中\uD83D中\uD83D\uDE00
+appReplace 6 7 =\uDE00\uDE00
+appDrop
+compose =a文 3
+snap 1
+appReplace 5 9 =中。
+reveal 2147483647
+fails 3
+drops 0
+commit =\uD83D\uDE00 0
+new =文\uDE00\uD83D\uDE00\uD83D\uDE00a\uD83D 2 0
+avail 0
+commit =\uD83D 3
+fails 0
+appSets =\uDE00。中x
+delete 0 3 0
+snap 1
+delete 2 3 0
+appSelect 0 0
+rewriter trim
+region?
+snap 1
+commit =文b 1
+compose =\uD83D\uDE00xa 1
+rewriter trim
+avail 1
+finish
+commit =\uD83D文。 2
+drops 0
+fails -
+compose =x 0
+after 2
+reveal 2147483647
+region 6 1
+finish
+new =bba 2 1
+before 5
+appSelect 2 3
+commit =\uDE00xa 2
+finish
+region?
+snap 0
+drops 1
+avail 1
+delete 1 3 1
+commit =\uD83Dbaa 3
+region 2 4
+appDrop
+compose =\uDE00中b -1
+commit =\uDE00 3
+batch =\uD83D\uDE00\uD83D
+reveal 0
+finish
+drops 0
+delete 2 2 1
+appReplace 0 3 =
+appSelect 0 0
+appReplace 0 0 =b
+appDrop
+batch =
+new =abx文 0 1
+select 3 4
+commit =\uDE00\uD83D\uDE00 2
+compose =\uD83D中\uD83D\uDE00 2
+commit =文\uD83D中文 2
+commit =文中\uDE00\uD83D -1
+finish
+delete 1 0 1
+snap 0
+commit = 1
+delete 1 3 1
+before 5
+snap 0
+appDrop
+select 12 4
+commit = -2
+drops 0
+appSets =\uDE00x
+fails 3
+rewriter trim
+rewriter none
+commit =\uD83D\uD83D\uDE00。文 -2
+drops 0
+batch =
+after 4
+new =a 0 1
+compose =\uD83D\uDE00文x -1
+commit =\uD83D\uDE00 -1
+region 1 3
+appSelect 1 3
+appSelect 2 1
+compose =b文 0
+region -1 3
+delete 3 2 0
+fails 0
+fails -
+snap 1
+rewriter none
+region 1 2
+snap 1
+appSelect 1 0
+appSets =
+delete 0 2 1
+commit =x 1
+commit =x\uD83D。 -2
+rewriter trim
+before 2
+commit =中bx 0
+appReplace 4 4 =文b文
+select 5 9
+new =\uD83Db文b 2 1
+commit =。a文。 2
+rewriter trim
+rewriter trim
+commit = 0
+after 0
+appReplace 2 4 =中\uDE00
+before 4
+avail 1
+batch =
+reveal 0
+compose =b文文 2
+drops 0
+delete 1 3 1
+region -1 0
+commit =bx\uD83D\uDE00\uDE00 3
+delete 0 1 0
+appReplace 2 4 =
+appSets =中\uDE00a
+delete 3 2 1
+finish
+select 3 4
+fails -
+rewriter trim
+appDrop
+new =。 1 1
+compose =\uDE00\uD83D\uDE00x中 0
+delete 2 0 1
+appSelect 0 5
+reveal null
+appSets =\uD83D
+compose = 3
+finish
+fails 3
+region?
+before 2
+batch =x\uD83Dx文
+appSets =a文
+avail 1
+finish
+batch =ba
+drops 0
+batch =b文
+after 2
+region?
+drops 0
+avail 1
+delete 0 3 0
+appSets =a中\uD83D\uDE00a
+reveal null
+new =a\uD83D\uDE00\uDE00 2 1
+compose =\uDE00 0
+before 1
+appSets =文。b
+region?
+reveal null
+compose =\uD83D -2
+fails 0
+commit =b -2
+region 2 3
+region 2 0
+compose =\uD83D\uD83D\uDE00中x 3
+region 0 8
+region 2 4
+delete 1 1 1
+before 0
+commit =。文 2
+compose =文x中b -2
+reveal null
+region 7 3
+delete 3 0 0
+avail 1
+compose = -1
+rewriter none
+region 5 2
+new =中\uD83D 0 0
+compose =。 -2
+delete 1 3 1
+finish
+select 2 -1
+appDrop
+delete 3 1 0
+compose =x\uDE00\uDE00\uD83D\uDE00 1
+appReplace 3 3 =\uD83D。
+appReplace 1 3 =。\uD83D。a
+delete 2 2 1
+reveal 2147483647
+before 1
+reveal 2147483647
+region 10 9
+select 5 3
+finish
+select 10 6
+commit =\uDE00文\uD83D\uDE00 1
+delete 1 0 0
+region?
+drops 0
+compose =\uD83Da\uD83D 0
+select 11 6
+snap 1
+new =\uDE00\uD83D\uDE00 1 0
+drops 0
+appSets =文
+rewriter trim
+commit =中 -2
+commit =b\uDE00文 2
+commit =b文中\uD83D 3
+appDrop
+rewriter trim
+batch =
+compose =x -1
+batch =\uD83D\uDE00
+snap 1
+compose =。\uD83D中 -1
+appSelect 3 5
+region 4 5
+batch =
+appDrop
+region?
+region?
+delete 3 0 1
+commit =\uD83D\uDE00 -1
+appSets =
+appDrop
+rewriter trim
+new =\uD83D\uDE00\uDE00 1 1
+delete 3 1 1
+region 4 3
+snap 0
+commit = 1
+compose = 2
+compose =\uD83Dx -2
+finish
+before 2
+commit = -1
+appDrop
+region?
+finish
+rewriter trim
+compose =。文 1
+finish
+batch =a
+select 7 3
+drops 0
+delete 3 2 0
+delete 2 1 0
+commit =abx 3
+rewriter trim
+snap 1
+finish
+new = 0 1
+after 5
+appDrop
+delete 3 3 0
+compose =xx 3
+appSets =文x\uDE00x
+commit =中\uD83Db文 -2
+appDrop
+appSets =\uDE00\uD83D\uDE00文
+batch =文aa
+appSets =\uDE00。
+compose = -2
+commit = 1
+delete 1 2 0
+after 2
+delete 1 1 1
+batch =a\uD83D\uDE00文
+delete 1 2 1
+appReplace 1 1 =\uD83D中x
+compose =\uD83D 0
+compose =\uD83D\uDE00。x 1
+delete 1 2 0
+commit = 1
+batch =中xa
+delete 1 0 0
+new =\uD83D\uDE00\uD83D\uDE00\uDE00\uDE00x 7 1
+reveal 2
+delete 2 2 1
+after 5
+reveal 2147483647
+appDrop
+compose =中\uD83Da。 2
+commit = 3
+commit =b 1
+compose =\uDE00x。 3
+delete 1 1 1
+region?
+drops 1
+finish
+finish
+snap 1
+region 11 6
+commit = 0
+after 1
+select 11 1
+finish
+compose =文\uD83D\uDE00 3
+delete 0 1 0
+region?
+delete 3 3 1
+new =a 1 1
+finish
+appReplace 1 1 =中
+compose =\uD83D文。 2
+appSelect 3 0
+compose =b -2
+region 4 1
+region -1 4
+reveal 2
+drops 0
+compose =a 3
+select -1 1
+appReplace 0 0 =文
+rewriter none
+compose = 0
+appSelect 1 1
+appDrop
+compose =x 1
+batch =中
+commit = -1
+compose = 2
+commit =\uD83D\uD83D\uDE00ax 2
+before 0
+compose =\uD83D\uDE00 0
+finish
+new =a文 1 0
+appSelect 0 1
+commit =中x -1
+fails 0
+batch =
+compose =\uD83D\uDE00\uDE00中\uD83D\uDE00 1
+avail 0
+before 0
+select 0 0
+select 0 10
+select 10 7
+compose =\uDE00文b 0
+region 5 2
+drops 0
+snap 0
+delete 3 0 0
+after 5
+avail 1
+region 5 -1
+commit =x\uD83D\uDE00中\uD83D\uDE00 0
+compose =b\uD83Da 2
+compose = 1
+region 4 -1
+before 2
+compose =\uD83D\uDE00\uD83D\uDE00 1
+new =x\uD83D\uDE00。 4 0
+reveal null
+snap 1
+commit = 3
+region?
+region 4 4
+batch =
+finish
+avail 1
+compose =文 0
+compose =文。文文 3
+commit =\uD83D\uDE00 -1
+compose =中\uD83D\uDE00 0
+appSelect 0 7
+finish
+compose =a -1
+rewriter none
+commit =\uDE00。 3
+delete 1 2 1
+after 4
+delete 2 3 0
+reveal 2147483647
+snap 1
+select 1 -1
+fails 3
+new =\uD83D中。 3 1
+appSelect 2 2
+commit =ax 2
+region 3 1
+batch =ab
+avail 1
+appReplace 0 5 =\uD83D\uDE00b\uD83D。
+avail 0
+select 0 0
+delete 0 3 0
+reveal 2
+delete 3 1 1
+after 4
+commit =b 2
+commit =中文\uD83D\uDE00中 -2
+compose =x 0
+select 4 4
+commit =。b 2
+reveal null
+finish
+drops 0
+reveal null
+region 5 -1
+appSets =\uD83D\uDE00
+appReplace 1 2 =
+new =bb 2 0
+rewriter trim
+appSelect 0 2
+batch =
+appDrop
+finish
+appReplace 0 0 =\uD83D\uD83D\uD83D
+batch =aa文
+fails 0
+appSelect 0 1
+finish
+commit =bx -1
+compose = 3
+appDrop
+batch =。文ab
+finish
+select 2 4
+select 1 4
+after 0
+batch =\uD83D\uD83D\uDE00b。
+compose =\uDE00文 3
+before 1
+finish
+avail 1
+appReplace 0 2 =。文
+new =x中x\uDE00。 5 0
+compose = 0
+avail 0
+delete 3 0 1
+compose = 0
+snap 1
+commit = -2
+finish
+reveal null
+region 2 0
+compose =bx\uD83D\uDE00 2
+compose =\uD83D。a。 -1
+select 2 2
+drops 0
+select 4 2
+appSets =\uDE00
+before 2
+appDrop
+appReplace 1 1 =。\uD83D\uDE00\uD83D
+select 5 2
+compose =。中\uD83D 1
+reveal 2147483647
+rewriter trim
+before 5
+appSelect 5 2
+new =\uD83D\uDE00 2 1
+snap 0
+region?
+commit =文 -1
+appReplace 1 2 =x。b\uDE00
+appDrop
+before 3
+finish
+select 6 1
+delete 3 3 1
+select 5 2
+before 1
+region?
+fails -
+reveal 0
+commit =a 0
+drops 1
+batch =中
+fails 3
+reveal null
+finish
+commit =中\uDE00 1
+fails 3
+compose = -2
+commit =a。。 0
+new =\uDE00\uDE00\uD83D\uDE00 0 1
+compose =b\uDE00\uD83D\uDE00\uDE00 -2
+delete 2 2 1
+compose =\uD83D\uDE00\uD83D\uDE00。a -1
+region 11 4
+snap 1
+rewriter none
+snap 0
+snap 0
+commit = -2
+commit =中中。 0
+region 7 2
+rewriter trim
+appReplace 1 2 =xa。
+appSelect 5 1
+delete 1 3 0
+compose =\uD83D\uD83D\uD83D\uDE00 2
+reveal 0
+avail 1
+region?
+appSelect 5 2
+region 4 5
+compose =x 1
+fails 0
+select 6 7
+new =b文a。文x 6 1
+compose =。\uD83D\uDE00文 0
+fails 3
+compose = 3
+compose =文x 0
+commit = 2
+appReplace 2 4 =x\uDE00\uDE00
+region?
+before 1
+drops 0
+appSets =\uD83D\uDE00a\uDE00。
+after 0
+select 4 5
+snap 1
+select 2 -1
+batch =。\uD83D\uDE00\uD83D\uDE00
+batch =\uD83D\uDE00\uDE00\uD83D\uDE00\uD83D
+batch =中\uD83D
+commit =\uD83D\uDE00。\uD83Db 2
+commit =a 1
+drops 0
+after 4
+commit = -2
+delete 2 2 1
+region 8 6
+new =\uD83D\uDE00x 3 0
+region 4 0
+batch =xx文
+fails -
+reveal 0
+avail 1
+delete 0 3 1
+compose =中 3
+finish
+before 1
+reveal 2
+appReplace 1 1 =ba中
+fails 3
+drops 0
+drops 0
+compose =\uD83D\uDE00x 3
+select 11 4
+compose = 3
+region 2 4
+appSets =中。\uDE00
+appSets =\uD83D\uDE00x。
+compose = 3
+delete 0 1 1
+commit =b 3
+appSelect 3 0
+new =a 1 0
+region?
+before 3
+rewriter trim
+select 1 0
+delete 2 3 1
+before 4
+appReplace 0 0 =b
+commit =xaa 0
+appSets =\uD83D\uDE00
+rewriter none
+commit =\uDE00。 3
+snap 1
+appReplace 1 2 =文中
+region 4 0
+appSelect 3 4
+delete 1 1 1
+compose = 3
+appSelect 0 0
+commit =\uD83D。。中 0
+avail 1
+appReplace 0 1 =a
+select 4 3
+batch =中
+region 3 4
+new =\uD83D\uDE00中 0 1
+appSets =
+appReplace 0 0 =。\uD83D中\uD83D\uDE00
+compose =\uD83D\uDE00中 1
+appSets =b
+appDrop
+commit =x -1
+rewriter none
+select 1 2
+appSelect 1 0
+before 1
+compose =中中\uD83D\uD83D\uDE00 -1
+fails 3
+compose =中中 2
+select 0 -1
+compose = 0
+compose =x 2
+commit = 0
+finish
+commit =ab 1
+rewriter none
+avail 1
+delete 0 3 1
+after 4
+batch =ab
+new =x。 1 1
+rewriter none
+appDrop
+compose =\uD83D\uDE00 2
+after 0
+appSelect 2 2
+appReplace 2 4 =\uD83Db\uDE00\uD83D\uDE00
+compose =\uD83Dx\uD83D\uDE00 1
+commit = 3
+region?
+appSelect 6 1
+compose = 2
+drops 0
+finish
+snap 0
+rewriter none
+rewriter none
+finish
+after 0
+batch =aaa
+drops 0
+avail 1
+batch =文。b。
+before 5
+compose =中\uD83D\uDE00 -2
+new =\uD83D\uDE00a 1 1
+commit =a\uDE00b中 2
+after 5
+appDrop
+compose =a 2
+drops 0
+commit =x\uDE00\uDE00 -1
+appReplace 7 10 =中\uD83D文
+appDrop
+compose =bb 1
+compose =。文 0
+compose = 2
+snap 0
+delete 2 2 0
+drops 1
+delete 0 3 0
+appSelect 1 0
+fails 0
+select 7 6
+finish
+reveal null
+select 3 6
+delete 3 1 0
+commit =中\uD83D\uDE00\uD83D -1
+delete 2 2 1
+new =xa中。。x 1 1
+appSelect 0 2
+appReplace 2 3 =文\uD83D
+rewriter trim
+region 6 7
+before 2
+compose =\uD83D\uD83D\uDE00a 3
+delete 0 3 1
+before 5
+fails -
+commit = 3
+commit =x\uD83D\uDE00 1
+compose =文 0
+appReplace 5 5 =
+rewriter trim
+select 5 5
+compose =中\uDE00 -2
+batch =x文a
+rewriter trim
+before 5
+compose =b文。x -2
+appSets =中\uD83D\uDE00
+compose =。 2
+rewriter none
+compose =ax中 -1
+new =a\uDE00文\uD83D\uDE00 5 0
+fails 3
+before 3
+reveal 2
+reveal 2
+reveal 0
+rewriter none
+after 3
+compose = 1
+delete 0 1 1
+finish
+compose =。\uDE00 -1
+compose = 2
+after 0
+appReplace 4 5 =文a
+drops 1
+compose =\uD83D\uDE00b\uD83D\uDE00 -2
+select 4 -1
+appReplace 5 5 =文文b
+after 2
+after 4
+after 3
+appDrop
+batch =\uDE00\uD83D
+finish
+new =\uDE00\uDE00\uDE00\uD83Da 3 1
+delete 0 3 1
+commit =中中 1
+finish
+appSelect 3 4
+compose = -2
+reveal 0
+batch =。x
+appSelect 0 5
+avail 0
+commit =。\uDE00 0
+select 0 4
+region?
+before 4
+after 3
+finish
+appDrop
+commit =中。a -2
+commit =文 -1
+drops 0
+drops 0
+appDrop
+finish
+compose = 1
+snap 0
+new =\uD83D\uDE00中\uD83D\uDE00\uD83D\uDE00文 1 0
+batch =x
+appReplace 8 8 =\uDE00
+delete 2 1 1
+region?
+avail 1
+before 0
+select 4 1
+after 2
+compose =\uDE00\uD83D 2
+commit =a文 -1
+appDrop
+compose =\uDE00 2
+commit =\uD83Db 0
+delete 0 0 1
+commit =b\uDE00中a 3
+snap 1
+reveal 2147483647
+commit =文\uD83D\uD83D -2
+reveal 2
+after 1
+appDrop
+select 1 11
+compose =。 3
+fails 0
+new =\uD83D\uD83D中x 3 0
+avail 1
+appSets =
+compose =中中 3
+after 5
+avail 0
+appSelect 1 2
+after 4
+compose =xb中 0
+compose =。 2
+rewriter none
+before 4
+after 0
+appSelect 2 0
+drops 0
+compose =中x。 0
+batch =中b文
+delete 0 1 0
+commit =文\uD83D\uDE00a文 -2
+reveal null
+appReplace 0 1 =xa中
+batch =
+select 2 0
+drops 0
+compose =中。。中 1
+new =a。x中中 1 0
+appDrop
+fails -
+batch =文xx
+appSelect 4 5
+avail 1
+compose =文b\uD83D\uDE00中 3
+reveal 2
+compose =中\uD83D\uDE00\uDE00。 2
+snap 0
+batch =
+batch =
+delete 1 0 0
+compose =b\uD83D中b 2
+before 5
+drops 0
+commit =\uD83D 1
+appDrop
+appSelect 5 1
+snap 1
+rewriter trim
+snap 0
+commit = 1
+compose =x中 1
+region 3 6
+new = 0 1
+reveal 2
+commit =axb 1
+finish
+commit = -2
+drops 0
+compose =\uDE00\uD83D\uDE00文 0
+finish
+commit =x\uD83D。 1
+compose = 1
+compose =。a 3
+appDrop
+appReplace 8 9 =中。\uD83D\uDE00中
+after 2
+appSets =文
+appSets =
+compose = -2
+appDrop
+drops 1
+region?
+delete 3 1 1
+reveal 2147483647
+commit =\uDE00 2
+delete 1 1 0
+appSelect 0 0
+new =\uD83D\uDE00\uD83D\uDE00文b 2 1
+finish
+before 5
+before 0
+appDrop
+commit =\uDE00 0
+before 0
+region?
+appSets =文
+select 1 0
+select 2 -1
+commit =\uDE00x\uD83D\uDE00 1
+appSets =
+rewriter none
+delete 2 3 0
+avail 1
+select 1 1
+commit =中。 0
+delete 0 3 1
+before 1
+commit =b 1
+compose =\uDE00a -2
+compose = 0
+snap 0
+compose = 3
+new =\uD83D文 1 1
+after 0
+select 1 3
+batch =文a
+avail 0
+appSets =aab
+delete 2 1 1
+select 3 4
+commit =a。中x -2
+rewriter none
+commit =文中\uD83D文 -1
+appReplace 2 3 =a\uD83Dx
+avail 0
+after 4
+region 0 4
+region 4 0
+drops 1
+commit =\uD83D文\uD83D\uD83D -2
+before 2
+appReplace 5 5 =x。a
+finish
+commit = -1
+select 3 6
+compose =x 1
+delete 2 1 0
+new =bb\uD83D\uDE00。\uDE00 0 1
+compose =\uD83D中\uD83D 0
+appSelect 1 5
+snap 0
+reveal 2
+region 3 5
+rewriter none
+appReplace 4 4 =\uDE00。\uD83D\uDE00\uD83D
+snap 0
+fails 3
+appDrop
+drops 0
+appDrop
+drops 0
+finish
+appSets =
+after 1
+select 0 0
+delete 3 2 1
+compose =a 2
+appSets =
+before 0
+appReplace 0 0 =xa
+appReplace 1 2 =\uDE00
+after 1
+new = 0 0
+finish
+finish
+region?
+delete 3 2 0
+finish
+after 1
+compose = 1
+avail 1
+region 1 -1
+select -1 -1
+before 5
+appReplace 0 0 =bax\uD83D
+avail 1
+rewriter trim
+commit =文\uDE00\uD83D\uD83D\uDE00 3
+delete 0 3 1
+drops 1
+compose =文 3
+compose =\uDE00ab -2
+appSelect 2 3
+reveal null
+commit =a中a\uD83D 0
+delete 1 3 0
+avail 1
+new =\uD83D\uDE00xbb中 4 1
+drops 0
+drops 0
+finish
+delete 2 2 1
+snap 1
+drops 0
+compose =b\uD83D\uD83D\uDE00 2
+appSelect 6 0
+avail 1
+after 1
+finish
+appDrop
+commit =\uD83D\uDE00 3
+appReplace 1 2 =b
+delete 1 1 0
+reveal 0
+rewriter trim
+commit =中。 2
+commit = -1
+drops 0
+appDrop
+drops 1
+appDrop
+fails 3
+new =。 1 1
+appSets =xx\uD83D
+region?
+delete 2 0 0
+select 2 0
+appSets =ba\uDE00文
+appSets =\uDE00
+batch =
+snap 1
+appReplace 0 0 =bx\uDE00
+compose = 3
+finish
+appSelect 4 0
+delete 1 3 1
+delete 0 3 0
+avail 1
+commit =文 -1
+finish
+compose = 2
+avail 0
+compose =\uD83D\uDE00 2
+delete 1 1 0
+avail 1
+commit =文文。 -2
+appReplace 4 4 =aa\uD83D文
+new = 0 1
+commit =\uD83D\uDE00 -1
+compose =a文 0
+region -1 2
+commit =\uDE00 0
+compose =\uD83D\uDE00\uDE00 -2
+region 3 2
+batch =。xa
+reveal 2
+reveal 2
+commit =中x中 1
+delete 2 0 1
+appSets =。\uDE00\uD83D。
+batch =a文
+compose =。\uD83Db 3
+compose =。。 -1
+appSets =文\uD83Db
+rewriter trim
+compose =xa 1
+region?
+avail 0
+commit =b -2
+commit =a中。 0
+commit =\uD83D 3
+rewriter trim
+new =b\uD83D\uDE00\uD83D\uDE00\uD83Dx 3 1
+delete 3 0 0
+batch =\uD83D\uDE00文
+before 5
+appSelect 0 4
+after 3
+appDrop
+appSelect 0 2
+select 4 5
+rewriter trim
+snap 1
+drops 0
+batch =\uDE00xa
+fails -
+region?
+commit = 0
+rewriter trim
+fails 3
+region?
+appReplace 4 6 =。
+commit =中b\uD83D\uDE00 2
+select 5 1
+commit = 1
+appSets =
+delete 3 1 1
+new =中x\uD83D\uDE00\uD83D\uDE00 4 0
+commit = -2
+drops 0
+appSelect 1 4
+appSets =中\uD83D\uD83D
+appDrop
+snap 1
+commit =x\uD83D\uD83D中 1
+commit =文 0
+region 9 0
+select 4 0
+appReplace 0 5 =\uDE00\uD83D\uDE00文\uDE00
+select 4 6
+before 1
+appSets =aba中
+compose =\uD83D\uDE00中x -1
+compose =\uD83Da。\uD83D 2
+appDrop
+rewriter trim
+compose =文b\uD83D\uDE00 2
+region 7 3
+commit =文ax\uD83D\uDE00 1
+region 6 5
+select -1 4
+rewriter trim
+new =。a\uDE00中b\uDE00 0 0
+appReplace 3 3 =b。。
+avail 1
+select 6 3
+compose =文\uDE00\uDE00a 0
+before 4
+region 6 0
+reveal 0
+finish
+batch =ba文a
+compose =\uD83D\uDE00 2
+region 12 17
+snap 0
+appDrop
+finish
+region 11 9
+commit =\uDE00\uD83D\uDE00中 -2
+appReplace 13 16 =\uDE00a
+commit =\uD83D\uDE00a中中 -1
+appSelect 1 19
+before 4
+commit =\uD83D -1
+commit =。中 3
+appSelect 3 4
+delete 2 3 1
+new = 0 1
+compose =中b\uD83D\uDE00 1
+avail 1
+reveal 0
+delete 0 2 0
+batch =
+drops 1
+appSelect 0 0
+commit =中\uDE00\uDE00 3
+reveal 0
+commit = 2
+region?
+before 5
+appDrop
+commit =b。\uDE00\uDE00 1
+compose =\uD83D\uDE00\uD83D\uDE00 0
+region 0 0
+reveal 0
+before 1
+commit = 0
+appDrop
+commit =\uDE00 2
+appDrop
+reveal 2
+appReplace 0 0 =x\uDE00
+new = 0 1
+delete 3 1 0
+drops 0
+select -1 0
+region 1 1
+select -1 1
+delete 1 1 0
+before 5
+commit = 2
+compose =\uD83Db中 1
+appDrop
+snap 0
+commit =\uD83D\uDE00a。x -2
+compose =x\uDE00。 2
+snap 0
+before 0
+avail 1
+rewriter none
+appSelect 9 1
+compose =文\uD83D\uDE00\uD83D 0
+finish
+region 13 7
+appSets =
+compose = 0
+region 1 -1
+new =\uDE00\uD83D\uD83D中\uD83D\uDE00a 1 1
+appDrop
+compose =ab 1
+before 3
+appDrop
+finish
+finish
+batch =x\uDE00中
+commit =\uD83D\uDE00。\uDE00a 0
+commit =。aa中 -1
+commit =中 3
+commit =\uD83D\uDE00。文 2
+commit = -1
+region 2 20
+appReplace 8 24 =
+batch =\uD83D\uDE00
+delete 2 2 1
+appSets =b文\uDE00
+region 1 4
+appReplace 3 3 =
+after 2
+batch =
+appSelect 1 1
+avail 0
+commit = 3
+new = 0 0
+appReplace 0 0 =a
+compose =文x 0
+commit =xbx。 2
+compose =文\uD83D\uD83D。 0
+commit = -1
+appSets =bxb
+commit = -1
+batch =
+delete 0 3 0
+compose =。xa\uD83D\uDE00 -1
+appSets =xba
+after 2
+region 4 3
+rewriter none
+batch =
+appReplace 0 0 =b
+appReplace 1 1 =
+after 3
+commit = 1
+compose =文 1
+region?
+appSets =。
+delete 3 0 1
+delete 1 1 1
+new =文。b 2 1
+snap 1
+select 0 -1
+commit =b文\uD83D\uDE00 2
+drops 0
+compose =中\uDE00\uD83D 1
+snap 0
+appDrop
+appSelect 10 6
+commit =\uDE00文\uDE00。 2
+after 3
+appSelect 6 9
+avail 1
+batch =\uD83D文
+delete 0 1 0
+compose = 1
+commit =文xxb 3
+region?
+before 2
+region?
+select 0 10
+appDrop
+before 0
+appSelect 8 5
+batch =\uDE00\uD83D\uDE00。
+new =b 0 1
+snap 1
+compose = 1
+before 2
+reveal 2
+rewriter trim
+compose =\uD83D\uDE00 -2
+commit =b文a -2
+commit =x 0
+appSets =
+fails -
+commit = 3
+compose =b -1
+appReplace 0 1 =x
+snap 1
+compose =a -1
+appSets =
+avail 1
+batch =
+delete 2 3 0
+reveal 0
+appSelect 0 0
+delete 0 1 1
+batch =
+batch =
+new =中b 1 1
+select 2 2
+region?
+region?
+appSelect 1 0
+fails 0
+compose =\uD83D\uDE00b。 1
+avail 1
+delete 3 2 0
+before 5
+snap 1
+appSets =x。a
+snap 0
+select 3 0
+delete 1 0 1
+appDrop
+before 1
+rewriter trim
+commit = 3
+commit =。\uDE00 3
+select 0 -1
+delete 2 0 1
+commit =文文x -1
+region 1 0
+region 0 -1
+new =。中x\uDE00 3 0
+compose = -1
+compose =。 -2
+before 4
+rewriter none
+appSets =
+compose =\uD83D\uDE00 2
+appSelect 2 1
+appSelect 2 1
+snap 1
+drops 0
+appSets =
+compose = 3
+appSelect 0 0
+avail 1
+commit = 1
+appSelect 0 0
+delete 3 0 1
+select -1 1
+reveal null
+drops 0
+region 1 1
+reveal 2
+before 4
+drops 1
+new =ax 0 1
+reveal null
+appSets =
+delete 0 3 0
+appReplace 0 0 =a\uDE00文
+avail 1
+compose =。 0
+avail 1
+region?
+select 2 5
+compose =。a -2
+after 0
+compose =x\uD83D\uDE00\uD83D\uDE00 3
+appSets =
+compose =\uD83D\uDE00。 1
+rewriter none
+drops 0
+select 1 0
+before 2
+delete 0 3 0
+avail 0
+finish
+delete 0 0 0
+batch =。文x
+avail 1
+new =b 1 0
+commit =a -1
+commit =\uD83D文。 1
+appSelect 4 0
+appDrop
+before 5
+compose =中文\uD83D\uDE00\uD83D\uDE00 -1
+region?
+delete 3 1 0
+appSets =a\uD83D\uDE00
+commit =aa中文 0
+appDrop
+snap 0
+finish
+appReplace 4 6 =\uD83D\uDE00文\uD83D\uDE00\uD83D
+compose =a文 -2
+reveal 2
+region 1 7
+compose = 0
+finish
+select 2 2
+rewriter none
+commit =a。b。 1
+appReplace 1 3 =a\uDE00。
+snap 1
+new =中。b 3 0
+appSelect 1 0
+commit = 0
+drops 0
+compose =\uDE00 -1
+avail 1
+fails 0
+reveal null
+commit =a文 1
+appDrop
+delete 1 3 0
+compose =\uD83Dx 3
+compose =b中 0
+after 0
+batch =\uDE00x\uD83D中
+region?
+after 0
+appSets =\uDE00
+region -1 0
+appSets =。文a
+select 0 2
+avail 0
+finish
+reveal 2147483647
+avail 1
+new =中\uDE00 0 0
+appDrop
+delete 3 3 1
+snap 0
+avail 1
+compose =中 3
+after 2
+fails 0
+commit = 0
+commit = 0
+appReplace 2 2 =文xb
+region?
+select -1 4
+commit =\uDE00 0
+appReplace 2 4 =
+reveal 2
+compose = 3
+appSets =x\uD83Da中
+commit = -2
+fails 3
+compose =\uD83D\uDE00中 -1
+appSelect 5 3
+after 5
+fails 0
+region 4 4
+new =a中。文\uDE00文 0 0
+commit =\uD83D\uD83D。 3
+compose =\uD83D\uDE00文b 3
+commit = 0
+appSelect 8 8
+compose =\uD83D\uDE00xb中 1
+appSets =\uDE00x\uDE00
+commit =xb -1
+after 5
+compose =x\uD83D文a -1
+commit =中 -2
+compose = 1
+select -1 -1
+commit =\uD83D\uDE00a 2
+compose =中ba -1
+commit =bb 1
+compose =。b 3
+compose =\uD83D\uDE00 0
+region?
+drops 0
+finish
+compose = 3
+commit =x\uDE00 3
+batch =x中x\uD83D
+before 4
+new =\uD83D\uD83Db 2 1
+compose =a\uDE00\uD83Db -2
+compose =\uDE00 -1
+rewriter none
+after 5
+finish
+rewriter none
+commit =\uD83D\uDE00 -1
+avail 1
+after 0
+region -1 -1
+avail 0
+commit =ax 1
+snap 1
+after 5
+before 2
+commit =\uDE00中中 3
+compose =\uDE00b 3
+region?
+avail 0
+rewriter none
+fails -
+reveal 2
+compose =文文 -1
+commit =xax 1
+new =中中。xx 0 1
+commit =\uD83D\uDE00中文 2
+appReplace 6 6 =\uDE00\uDE00\uD83D
+after 2
+compose =\uD83D 1
+commit = -2
+delete 0 0 0
+region 13 13
+appDrop
+compose =\uD83D\uDE00\uD83D\uDE00 -1
+before 4
+delete 1 3 1
+delete 1 2 1
+appDrop
+select 10 3
+appDrop
+reveal 0
+compose =文\uD83D中\uD83D\uDE00 0
+appSelect 2 8
+drops 0
+compose =\uDE00 -2
+before 1
+compose =ax 1
+appReplace 1 4 =中b\uDE00b
+avail 1
+new =b。x文文 0 0
+avail 1
+reveal 0
+compose =。\uDE00\uD83Db -1
+before 3
+after 3
+region 7 9
+appReplace 4 6 =xb
+select 4 0
+reveal null
+avail 1
+select 3 7
+compose =a 0
+commit =中 1
+delete 0 3 1
+compose =axb -1
+drops 0
+compose =\uD83D\uDE00文 1
+drops 1
+batch =\uD83D。x中
+appDrop
+drops 0
+finish
+region -1 11
+appSets =中中\uD83D\uDE00中
+new = 0 0
+compose =\uD83D\uDE00\uDE00\uDE00 1
+after 1
+appSelect 3 3
+region 0 5
+finish
+drops 1
+region?
+snap 1
+commit =。 1
+rewriter none
+region 3 2
+appSelect 1 3
+compose = 0
+rewriter trim
+region?
+snap 1
+delete 0 2 1
+finish
+delete 0 1 1
+reveal 0
+delete 1 2 1
+commit =b\uD83Db\uD83D 3
+reveal 2
+after 4
+new =\uDE00 1 0
+avail 1
+compose =。文 -1
+select 2 0
+before 3
+appSelect 1 0
+finish
+appReplace 2 2 =b。。
+batch =文x
+appReplace 5 5 =\uD83D\uDE00。
+drops 0
+batch =\uD83D\uDE00\uDE00中
+rewriter trim
+commit =\uD83D\uDE00 -2
+batch =文x。\uD83D
+appSets =\uDE00中文
+delete 2 2 0
+reveal 2
+region 1 2
+snap 0
+appReplace 0 0 =
+compose = 0
+batch =baa\uD83D\uDE00
+appSelect 5 0
+compose =。 3
+new =axx\uD83Dx\uD83D\uDE00 6 1
+appSelect 5 6
+commit =\uD83D\uDE00b 1
+select 1 4
+region 8 0
+appSets =
+appSelect 0 0
+finish
+commit =\uD83D\uDE00文xa -2
+rewriter trim
+compose = -1
+delete 2 0 0
+fails -
+commit = 0
+select -1 4
+appDrop
+delete 3 1 0
+avail 1
+delete 0 1 0
+compose =\uD83D\uDE00 -2
+finish
+batch =\uDE00b
+commit =b\uDE00。 -1
+compose =中中 -2
+batch =b
+new =。。\uDE00\uD83D\uDE00 3 0
+drops 0
+compose =中文 2
+appDrop
+appSelect 7 4
+before 4
+appSets =
+compose =\uD83D -1
+select 0 -1
+select -1 -1
+appSets =。b。\uD83D
+compose =。 0
+finish
+fails -
+region -1 1
+region 2 6
+commit =\uD83D\uD83D\uDE00文 2
+after 3
+rewriter trim
+compose =x\uD83D\uD83D\uDE00x -2
+reveal 0
+commit = 1
+appReplace 2 5 =文。\uD83D\uDE00x
+snap 0
+snap 0
+new = 0 0
+compose =\uD83D\uDE00\uD83D。 3
+select 1 -1
+before 0
+appSelect 1 1
+select 3 2
+snap 0
+finish
+finish
+batch =b\uD83D
+select 3 2
+appDrop
+commit =\uDE00\uDE00 -1
+snap 0
+compose = -1
+after 5
+rewriter none
+appSelect 0 5
+rewriter none
+finish
+batch =ba\uDE00
+appSets =文\uD83D\uDE00
+before 3
+region -1 0
+drops 1
+new =\uD83D\uD83D文 0 1
+region 0 4
+compose =文\uD83Dx 2
+reveal 2
+after 5
+commit =aa\uD83D\uDE00 -2
+rewriter trim
+appSets =\uDE00xxx
+snap 0
+appSets =中文文。
+before 3
+commit =b中 2
+batch =
+appReplace 2 5 =b
+region 0 5
+avail 1
+appDrop
+avail 1
+rewriter none
+select 0 5
+region 0 -1
+compose =\uD83D\uDE00 -1
+snap 1
+delete 1 2 0
+region?
+new =。\uDE00。 3 0
+commit =。x\uDE00 3
+fails -
+region 2 2
+select 2 6
+appReplace 2 2 =\uD83D\uDE00\uD83D
+region 2 5
+appSets =。
+commit =\uD83D\uDE00x。。 0
+avail 1
+avail 1
+appDrop
+snap 1
+avail 1
+delete 2 3 1
+after 3
+delete 3 0 1
+appDrop
+drops 0
+appReplace 0 0 =。
+compose = 1
+compose =文 -2
+compose =中文a文 2
+region 4 6
+finish
+new =b文中 2 0
+delete 2 3 0
+drops 0
+select 1 1
+drops 0
+snap 0
+commit =\uDE00b\uDE00 2
+region 0 0
+appSets =\uD83D
+rewriter none
+after 0
+region -1 -1
+delete 1 1 1
+appDrop
+before 2
+avail 1
+avail 1
+region?
+batch =\uD83D
+snap 1
+commit =\uD83D\uDE00中 -1
+appSets =\uDE00中\uD83D
+compose =文 3
+compose =a\uD83Db -2
+reveal 2147483647
+new =\uD83D。文x 4 0
+after 5
+after 2
+after 4
+batch =
+commit = 3
+appSets =\uDE00
+compose = 0
+reveal 2
+finish
+fails 0
+finish
+select 2 0
+commit =中x -2
+fails -
+before 1
+reveal 2
+region 1 -1
+batch =
+commit =\uD83D。b中 2
+finish
+drops 0
+compose =。文 -2
+rewriter trim
+batch =中x。。
+new =\uD83D\uDE00ba文b文 2 0
+drops 0
+select 5 0
+select -1 6
+snap 1
+select 1 4
+region 0 -1
+appDrop
+drops 0
+commit =中\uD83D 0
+appSets =\uD83D。b
+before 5
+appSets =。。b。
+batch =\uD83D\uD83D\uDE00\uDE00
+compose =b文\uDE00 2
+delete 3 3 1
+region?
+appReplace 7 11 =b
+snap 0
+snap 0
+commit =x文\uDE00 0
+appSets =
+snap 0
+region?
+rewriter none
+new =\uD83D\uDE00b中文\uD83D\uDE00 5 0
+select 7 8
+compose =a 1
+compose =\uD83D\uDE00\uD83D\uDE00\uDE00 2
+after 2
+commit =xx -2
+snap 0
+avail 1
+select 5 6
+commit =\uD83D\uDE00x\uD83D\uDE00 -1
+appSelect 10 1
+appReplace 2 6 =\uD83D\uDE00x\uD83D\uD83D\uDE00
+appSets =x\uDE00
+commit =。\uD83D\uDE00 0
+delete 1 2 1
+snap 1
+finish
+appReplace 0 0 =aa
+finish
+commit = 0
+select 3 1
+commit =文\uD83D\uDE00\uD83D\uDE00文 -1
+commit =\uDE00x -1
+avail 0
+delete 2 1 0
+new =文xb\uD83Db 4 0
+avail 1
+finish
+reveal null
+fails 0
+commit =。xb 3
+appSelect 4 5
+commit =baa -2
+after 1
+finish
+region 1 1
+compose =中文 -2
+select 2 6
+before 1
+rewriter none
+select 5 4
+avail 0
+region 0 7
+rewriter none
+snap 0
+appDrop
+snap 1
+delete 1 3 0
+before 2
+rewriter none
+new =。\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00 2 0
+avail 1
+appReplace 4 5 =\uD83D\uDE00b
+rewriter trim
+region?
+snap 0
+appSelect 8 8
+avail 0
+appDrop
+region?
+finish
+appSelect 7 0
+compose =\uD83D\uDE00 3
+region 3 5
+compose =\uDE00\uD83D文 1
+appReplace 8 9 =bax
+snap 0
+commit =aa。\uDE00 -1
+reveal 2147483647
+compose =\uD83D 0
+drops 0
+select 3 10
+drops 0
+finish
+compose =a文x中 2
+new =中。文。文 5 1
+after 0
+drops 0
+appDrop
+appSets =\uDE00x
+commit = 0
+compose =ba\uD83D\uDE00\uD83D\uDE00 0
+commit =文\uD83D\uDE00 0
+appDrop
+select 1 2
+drops 0
+rewriter none
+commit =文\uD83D -2
+commit =\uDE00 3
+commit =。xx -2
+reveal 0
+commit =\uDE00文 1
+reveal null
+avail 1
+compose = 3
+appSelect 8 0
+select 4 4
+snap 1
+delete 1 0 1
+compose =\uD83D中中\uDE00 0
+new =\uD83D\uD83D\uDE00文文文a 6 0
+commit = 2
+avail 1
+snap 1
+appSelect 0 1
+appSets =\uD83D\uD83D中。
+finish
+reveal 0
+select 4 0
+compose =\uD83D\uDE00b\uD83D\uDE00\uD83D\uDE00 0
+avail 0
+snap 0
+batch =中。\uD83D
+appSelect 1 7
+compose = -2
+snap 1
+snap 1
+after 2
+commit =b。。 1
+compose =\uD83D\uDE00 3
+drops 0
+before 2
+drops 0
+compose =。x\uD83D。 1
+appSets =\uD83Da
+new = 0 1
+commit =。bbb -1
+appSets =\uD83D\uD83Da
+commit =aa\uD83D\uD83D 0
+compose =xx 0
+reveal 2147483647
+commit =a\uDE00。b 0
+select 11 9
+commit =ab文 3
+rewriter trim
+delete 3 3 1
+compose =\uD83D 0
+before 2
+appReplace 0 5 =a\uDE00
+batch =\uDE00中
+before 0
+compose =a\uD83D\uDE00\uD83D\uDE00\uDE00 0
+batch =中。\uDE00b
+appSelect 2 6
+appDrop
+snap 1
+select -1 7
+appSets =\uDE00。a
+compose =\uD83D\uDE00\uDE00\uD83D\uDE00中 3
+commit = 0
+new =a。\uD83D\uDE00文中 6 0
+appDrop
+commit = 1
+compose =文\uDE00 3
+select 6 -1
+commit =。x\uD83D\uDE00 -1
+appReplace 4 4 =a。
+appDrop
+finish
+delete 0 2 1
+batch =\uD83D\uDE00
+delete 2 1 1
+avail 1
+batch =
+before 3
+appReplace 5 5 =\uDE00
+delete 1 0 0
+finish
+reveal 0
+reveal 2147483647
+appReplace 3 6 =x文文中
+compose =文 3
+commit = -1
+commit =\uDE00 -2
+rewriter none
+new =中\uD83D\uDE00文 3 1
+compose =b\uD83D 0
+region 3 6
+drops 0
+appSelect 5 0
+appSets =b\uD83D\uDE00ab
+drops 0
+snap 1
+before 3
+delete 2 2 0
+appSelect 1 2
+batch =
+batch =中中
+region 5 -1
+select 1 2
+after 1
+select 1 2
+commit =。b文文 -1
+select 1 -1
+compose =\uDE00\uDE00中\uD83D -2
+delete 0 2 0
+drops 0
+compose =文 -1
+rewriter none
+appDrop
+new =\uD83Db 0 0
+before 3
+avail 1
+compose = 1
+compose = -1
+compose = 3
+reveal 2147483647
+compose = 3
+select 3 2
+compose = 1
+reveal 2147483647
+region 0 3
+snap 0
+select -1 2
+select 1 2
+compose =。文a 0
+commit = 2
+compose =\uD83Db -2
+delete 1 2 0
+reveal 2147483647
+region -1 3
+rewriter none
+before 0
+delete 3 1 0
+reveal 0
+new =中文 2 1
+appDrop
+appSets =\uDE00a\uD83D\uDE00
+compose = 0
+compose =b 0
+appReplace 5 5 =
+compose =。中中 2
+rewriter trim
+compose =\uD83D\uDE00b\uDE00x 1
+finish
+appSets =\uD83Dxx
+appDrop
+compose =。 -1
+compose =b 3
+reveal 2
+select 5 1
+reveal 2147483647
+appSets =中文a
+drops 0
+finish
+region 2 3
+avail 1
+commit = 2
+appSets =
+appDrop
+new =文文。x 4 0
+avail 1
+after 4
+delete 2 2 1
+appDrop
+compose =。。\uD83D\uDE00 -2
+commit =\uDE00b 1
+compose =x文 0
+snap 1
+drops 0
+appReplace 1 5 =\uD83D\uDE00b
+after 2
+appSets =
+commit =abx 0
+compose =文\uDE00 1
+drops 0
+appDrop
+compose = 1
+select 1 6
+reveal 2
+drops 0
+avail 1
+appSelect 3 0
+delete 0 2 0
+commit =b中x\uDE00 1
+new = 0 0
+commit =\uDE00\uD83D\uDE00\uDE00a -2
+compose =\uDE00中 -2
+drops 0
+appSets =\uDE00\uD83D\uDE00\uD83Db
+compose =\uD83D文 2
+reveal null
+reveal 2147483647
+commit =\uDE00。文 3
+compose =中 -2
+snap 0
+rewriter trim
+appReplace 3 7 =\uD83D\uDE00文
+batch =ba
+region?
+compose = 2
+drops 1
+after 4
+after 3
+snap 1
+finish
+commit =\uD83D\uDE00\uDE00x 2
+commit =x\uD83D\uDE00a\uD83D 3
+avail 1
+appReplace 6 6 =\uD83Db。\uD83D
+new =\uDE00 0 1
+appReplace 1 1 =\uD83D\uDE00a。。
+delete 1 3 1
+snap 1
+compose =b -1
+commit =\uD83Dab\uD83D -1
+commit =a\uD83D\uDE00 2
+before 4
+reveal 0
+snap 0
+commit =\uD83D文\uD83D\uD83D\uDE00 0
+snap 0
+batch =文\uDE00a
+region 6 10
+rewriter trim
+appSets =
+compose =中\uD83D\uDE00x\uDE00 3
+drops 0
+avail 1
+commit =bx -2
+reveal 0
+rewriter none
+after 0
+finish
+reveal 2
+new =中aa\uD83D\uDE00 5 1
+drops 0
+batch =xb。\uDE00
+appDrop
+reveal 0
+drops 0
+appDrop
+appDrop
+region?
+delete 0 1 0
+appSets =文ba\uD83D\uDE00
+batch =。ba。
+appReplace 4 9 =\uD83D
+commit =\uD83D文b 0
+reveal 2147483647
+commit = 0
+delete 0 0 0
+rewriter none
+commit =x 0
+after 1
+commit =\uD83D\uD83D中 1
+delete 0 0 0
+delete 1 2 1
+snap 0
+drops 0
+new =\uD83D\uD83Dx 1 1
+drops 0
+compose =b\uDE00 3
+reveal 2
+delete 3 1 1
+after 1
+appSelect 2 2
+avail 1
+region 1 5
+reveal 0
+avail 0
+appReplace 1 2 =\uDE00
+compose =\uD83D\uDE00 2
+after 0
+reveal null
+reveal null
+snap 0
+appReplace 5 5 =
+appSets =
+after 3
+rewriter none
+drops 1
+appDrop
+commit =中 1
+reveal 2147483647
+new =文 1 1
+reveal 2
+commit =\uD83D\uDE00b\uD83D\uDE00 -1
+delete 1 3 1
+commit =bbba 0
+reveal 0
+reveal null
+appReplace 2 6 =b\uD83D\uDE00。
+reveal null
+commit =文 3
+batch =文x文文
+appDrop
+appSets =\uDE00。
+region 0 -1
+before 0
+batch =\uDE00a\uD83D\uDE00文
+commit = 2
+avail 0
+commit =\uDE00中x文 -1
+compose =中\uD83Dx\uD83D\uDE00 -2
+commit =\uD83D\uDE00 -2
+before 3
+compose =。\uDE00 -2
+before 5
+after 0
+new =中 1 0
+rewriter none
+commit =中\uD83D 3
+appDrop
+commit = -1
+appReplace 3 3 =。。\uDE00。
+region 3 3
+batch =\uD83Da
+delete 1 0 0
+appSets =\uD83D\uDE00文\uD83D\uDE00x
+delete 1 1 1
+region 2 5
+rewriter none
+batch =
+commit =。x 1
+compose =文。\uD83D\uDE00文 1
+appSets =
+finish
+compose = 1
+compose =b文。 0
+before 0
+commit =\uD83Db。 -2
+drops 1
+finish
+rewriter none
+new =。 0 1
+region 1 2
+compose = 1
+compose =a 3
+drops 0
+avail 1
+commit =aa 1
+drops 0
+appReplace 2 2 =文
+delete 2 0 1
+commit =\uD83D\uDE00 3
+commit =\uDE00x 2
+delete 3 0 1
+region -1 2
+appSelect 3 5
+finish
+drops 0
+region 0 1
+commit =a 1
+commit =a -1
+snap 1
+commit =中b。 1
+drops 0
+compose =中\uD83D\uDE00\uD83D\uDE00文 -2
+drops 0
+new = 0 1
+snap 0
+fails 0
+appReplace 0 0 =a。
+before 0
+reveal null
+commit =ab 0
+region 0 0
+before 1
+appSets =\uDE00\uD83D\uDE00
+batch =a。
+compose =\uD83D\uDE00a文\uDE00 0
+compose =。xa 2
+after 3
+region 7 1
+appDrop
+appReplace 1 1 =\uDE00。x
+avail 1
+appReplace 6 6 =文\uD83D\uDE00\uDE00
+commit =b文 0
+avail 1
+appSets =
+appSets =a文
+region?
+compose = 3
+new =x 1 0
+rewriter trim
+compose =中x文\uD83D\uDE00 1
+finish
+delete 3 0 0
+finish
+compose =文\uD83D 1
+appSelect 4 2
+compose = 0
+delete 1 1 1
+appSelect 2 1
+appSets =xb
+delete 1 0 1
+reveal 0
+snap 0
+select 0 2
+delete 0 0 0
+before 1
+appSets =中xx
+region 3 0
+region 3 2
+appSets =文。a
+rewriter none
+appReplace 0 1 =\uD83D\uDE00\uD83D
+select 4 -1
+new =。文x\uDE00。 4 0
+select 2 4
+delete 3 1 0
+region 2 2
+snap 0
+commit = 0
+drops 0
+compose =。。\uDE00 -1
+appDrop
+select -1 1
+delete 1 0 1
+region?
+commit =\uD83D\uDE00b -2
+appReplace 6 6 =x文
+rewriter none
+reveal 2
+region 1 3
+compose =。b\uDE00\uDE00 0
+before 2
+before 2
+appSelect 3 9
+commit =baa 0
+finish
+finish
+commit =aax\uDE00 3
+new =\uD83Da 1 1
+delete 1 2 0
+delete 0 2 1
+compose =\uDE00 0
+snap 1
+appSelect 0 0
+reveal 0
+commit = 0
+fails -
+reveal 2
+compose =文 1
+batch =。\uD83D。\uD83D
+finish
+commit = 0
+batch =\uD83D\uDE00\uD83D
+after 1
+commit =xb -1
+appSets =\uDE00
+delete 1 3 1
+snap 1
+appReplace 0 0 =\uD83D\uDE00bxx
+appDrop
+batch =。xa\uD83D
+delete 0 1 1
+after 2
+new =文 1 1
+commit = 3
+compose =bx文 2
+appReplace 1 1 =
+commit = 1
+commit =\uDE00a -1
+reveal 2147483647
+batch =。中b
+delete 2 1 0
+commit =\uD83D\uDE00 -2
+delete 2 1 1
+before 5
+before 2
+select 3 3
+appDrop
+snap 0
+drops 0
+commit =。。x\uD83D\uDE00 -2
+drops 0
+appDrop
+finish
+commit =。 -2
+before 4
+appReplace 4 4 =x\uD83Dx\uD83D\uDE00
+appSelect 2 3
+new =\uD83D文aa 1 1
+rewriter trim
+reveal 0
+appSelect 1 4
+compose =\uD83D\uDE00\uD83Db文 2
+compose =ax 1
+select 3 4
+commit =a 0
+commit =\uD83D\uDE00文 2
+compose =\uD83D\uDE00中 -2
+finish
+appDrop
+commit =\uD83D\uDE00中b。 -1
+reveal 2
+select 3 -1
+appSets =
+finish
+reveal 0
+delete 2 3 1
+appSelect 0 0
+commit =\uDE00 1
+rewriter trim
+drops 1
+drops 0
+rewriter none
+new =文文\uDE00b\uD83D\uDE00b 6 1
+delete 1 3 0
+appReplace 4 4 =
+commit =\uDE00\uD83D\uDE00\uD83D\uDE00 0
+finish
+region 9 10
+snap 0
+appDrop
+select 7 7
+appSets =文
+drops 1
+drops 0
+finish
+batch =x中a\uD83D\uDE00
+rewriter trim
+appSelect 4 4
+region 2 0
+finish
+commit =xb -2
+reveal 0
+commit =x\uD83D\uD83D中 0
+commit =b 1
+appSets =\uDE00
+reveal 2147483647
+avail 1
+new =a中。 1 1
+region 1 0
+snap 0
+appDrop
+compose = -2
+avail 1
+reveal null
+snap 0
+appDrop
+rewriter trim
+appSelect 3 3
+commit =文\uDE00 -2
+before 3
+region?
+reveal 2147483647
+commit =文a\uD83D\uDE00 0
+commit = 2
+appDrop
+before 0
+after 3
+appSets =文
+commit =\uD83D\uDE00\uD83D 3
+compose =\uD83D\uDE00。\uD83Db 1
+region?
+appReplace 0 0 =中\uDE00
+new =\uD83D\uDE00xb 3 0
+finish
+commit =\uD83D\uDE00文文 -1
+region?
+compose =bx\uD83D\uDE00。 3
+batch =文
+region?
+rewriter none
+compose = 0
+snap 1
+commit =文。中a 1
+region 14 13
+region 10 12
+drops 0
+finish
+before 1
+commit =\uD83D\uDE00 3
+compose = 3
+avail 1
+before 3
+rewriter none
+commit =\uD83D\uD83D\uDE00 3
+batch =a
+appSets =x
+commit =中\uD83D\uDE00 -1
+new =x\uD83Db 2 1
+compose =文x文a -2
+snap 1
+commit =中bb 1
+compose = 0
+region 7 1
+region 5 2
+fails 0
+fails -
+appDrop
+batch =。\uD83D\uDE00
+region -1 2
+after 3
+batch =\uD83D\uDE00。
+appDrop
+appSets =。\uD83D\uDE00\uD83D\uDE00
+commit =ba。 0
+after 2
+region?
+compose =\uDE00文 2
+fails 3
+delete 3 1 0
+delete 1 1 0
+region 3 -1
+after 0
+new =\uD83D\uDE00。x中 5 1
+compose =文b中x -1
+delete 1 2 0
+appSets =文\uDE00中
+compose =xb\uD83D 3
+avail 1
+snap 0
+commit =\uD83D。\uD83D 3
+before 3
+before 0
+commit =a中文\uDE00 3
+snap 0
+commit = 0
+before 5
+before 4
+reveal 2
+batch =\uDE00a文
+compose =。a\uD83D 0
+rewriter none
+snap 1
+appSets =
+appSets =
+compose =中中 2
+delete 2 3 0
+region 2 2
+new =\uDE00aa\uD83D\uDE00中 5 1
+appReplace 5 6 =中
+snap 0
+batch =b。a\uDE00
+appSets =
+avail 1
+delete 3 1 0
+fails 3
+appDrop
+appDrop
+commit =a 2
+region -1 2
+reveal 2
+batch =\uD83D\uDE00
+after 0
+drops 0
+delete 0 2 1
+batch =a文\uD83D文
+appSelect 0 0
+before 0
+after 2
+delete 0 1 1
+drops 0
+snap 1
+compose =文\uD83D\uD83D\uDE00 3
+new = 0 1
+appSelect 0 0
+delete 0 3 1
+batch =
+rewriter none
+snap 0
+compose =文文 0
+commit =。 -1
+compose =\uD83Da\uD83D\uD83D -2
+drops 1
+commit =\uDE00文\uDE00\uD83D\uDE00 0
+appSelect 2 5
+commit = 0
+compose =\uD83D\uDE00\uD83D\uDE00 2
+fails 3
+delete 0 0 0
+region -1 4
+reveal 2147483647
+commit = 0
+before 1
+compose =x 0
+drops 0
+commit = 0
+commit =a\uDE00\uD83D 1
+reveal 2
+new =中x中 1 0
+finish
+compose =\uDE00\uDE00 -2
+appSelect 4 3
+compose =x。中 0
+delete 2 1 0
+drops 1
+delete 1 0 0
+region -1 2
+drops 0
+rewriter trim
+snap 1
+compose =a\uD83D\uD83D\uDE00文 0
+delete 2 0 0
+commit =中\uD83D\uD83D\uDE00 -1
+commit =中文中a 1
+commit =\uD83D\uDE00\uD83D 2
+appSets =
+appDrop
+commit = -1
+finish
+snap 1
+drops 0
+region?
+batch =。
+new = 0 0
+commit =\uDE00\uD83D文\uD83D\uDE00 1
+compose = 1
+after 3
+compose =\uD83D\uDE00文中 -1
+select 5 0
+compose =\uD83D\uDE00 0
+delete 1 2 1
+delete 3 2 1
+fails 0
+compose =。x\uDE00\uD83D -1
+compose = -1
+finish
+appSelect 1 2
+commit =a。x\uD83D\uDE00 -2
+batch =xa\uDE00\uD83D\uDE00
+after 2
+region?
+finish
+rewriter none
+compose =文\uD83D文中 3
+reveal 0
+compose =a 2
+appDrop
+avail 1
+new =\uD83D\uDE00 0 1
+compose = 1
+region?
+appDrop
+batch =
+select -1 1
+commit = 3
+avail 1
+compose =\uD83D\uDE00文 1
+delete 1 1 0
+commit =ba文 -2
+delete 0 0 0
+delete 3 2 0
+appSelect 1 2
+compose =bx。\uDE00 -2
+select -1 4
+commit = 1
+drops 0
+appDrop
+rewriter trim
+finish
+commit =ax中。 0
+delete 2 2 1
+appDrop
+delete 3 3 1
+new =\uDE00中。。中x 2 1
+avail 1
+compose = -2
+select 7 -1
+region 0 0
+after 5
+commit =b\uDE00 2
+batch =\uDE00文x
+compose =文文中文 0
+commit =文文x 0
+batch =x
+batch =。\uD83D\uDE00\uD83D\uDE00b
+batch =\uDE00中。中
+commit =中中\uDE00 2
+snap 1
+select 19 19
+batch =\uD83D\uDE00b。\uD83D\uDE00
+drops 0
+reveal null
+appSets =xb\uD83D\uDE00
+reveal null
+appDrop
+avail 0
+select 2 4
+reveal 2
+new = 0 0
+select -1 0
+appSets =\uDE00
+batch =b中
+appDrop
+appSets =。
+compose =。b\uDE00 -2
+compose =abb 2
+region 1 5
+appSets =文。\uDE00\uD83D
+after 1
+avail 0
+avail 1
+delete 3 0 0
+compose =中 3
+reveal 2
+appDrop
+appDrop
+compose =。\uD83D\uDE00文 -2
+select 1 -1
+appSets =文\uDE00\uDE00
+compose =中。 -1
+appSelect 0 5
+appReplace 0 2 =
+fails 0
+new =x 1 0
+delete 0 0 1
+commit =b\uD83D\uDE00\uDE00 -2
+compose =。\uD83D 1
+before 3
+select 0 7
+appSets =中b中文
+after 3
+appReplace 2 4 =。文
+select 3 -1
+rewriter trim
+reveal 2147483647
+compose =a\uD83D\uDE00 -1
+commit =文 -2
+commit = 2
+batch =
+drops 0
+region -1 -1
+fails 3
+finish
+commit =中中。a -1
+after 0
+region 2 0
+commit =\uD83D\uDE00文 0
+drops 0
+new =\uDE00中x。中 2 1
+delete 0 1 0
+snap 1
+compose =\uDE00\uD83D\uDE00中 2
+drops 0
+commit =\uDE00 3
+snap 0
+commit =x。a 0
+commit =文b。 -2
+commit =。\uD83D\uDE00 1
+select 12 10
+after 5
+region?
+compose =中\uDE00 1
+appSets =
+drops 0
+reveal 2147483647
+commit =a文文 1
+commit =a\uD83D 3
+delete 1 0 1
+appSelect 4 3
+commit = 0
+after 3
+delete 2 1 0
+rewriter trim
+new =。 1 1
+appDrop
+after 5
+after 3
+rewriter none
+rewriter none
+compose = 1
+appSets =中\uDE00x
+reveal 2
+appDrop
+delete 2 0 0
+appReplace 1 1 =\uD83Da\uDE00\uD83D\uDE00
+snap 0
+appSets =
+appReplace 0 0 =。
+delete 1 0 0
+compose =x。\uD83D\uDE00 -1
+delete 3 1 1
+avail 1
+select 5 4
+commit =a 0
+reveal null
+compose = 3
+select 2 0
+compose = 3
+new =\uD83D\uD83D\uD83D\uDE00 0 0
+batch =\uD83D\uDE00\uDE00a
+drops 0
+appSelect 8 1
+batch =
+appDrop
+appDrop
+delete 0 2 1
+reveal 2147483647
+commit = -2
+appReplace 0 0 =b
+finish
+compose =xaa。 3
+avail 1
+commit =文文\uD83D文 3
+batch =文中文b
+avail 1
+batch =b中中\uD83D\uDE00
+select 16 14
+region 9 7
+select 8 1
+drops 0
+compose =ab 2
+appReplace 7 13 =
+drops 0
+new = 0 0
+select 1 -1
+drops 0
+commit =\uD83D文 0
+region -1 3
+compose =。 3
+compose =x。中 1
+commit =\uD83D\uDE00x文 2
+commit =\uD83D\uD83D\uDE00 2
+region 0 5
+commit =a中文x 3
+rewriter none
+appDrop
+select 7 -1
+rewriter none
+select 0 2
+select 6 6
+commit =文a\uD83D\uDE00\uDE00 0
+appSets =文中
+reveal null
+avail 0
+region 1 1
+region?
+reveal 2147483647
+batch =中中
+new = 0 1
+appReplace 0 0 =\uD83D\uDE00\uD83D\uD83D
+batch =。
+delete 0 3 0
+drops 0
+delete 3 2 1
+compose =\uDE00 3
+avail 1
+compose =。a -2
+compose =ba -2
+batch =中x\uDE00中
+delete 2 3 0
+avail 1
+region?
+compose =b 1
+finish
+compose =x\uD83D -1
+compose = -1
+rewriter trim
+compose =文b\uDE00 3
+reveal 2
+region 7 5
+select 5 7
+commit =文x 2
+snap 1
+new = 0 0
+delete 0 3 0
+reveal null
+commit =b 2
+compose =\uDE00文 1
+compose =aax 0
+finish
+snap 0
+appSets =\uD83D\uDE00文\uD83D
+avail 0
+after 2
+region?
+batch =中中\uD83D\uDE00
+delete 1 2 1
+compose =\uD83D\uD83D中 3
+appDrop
+reveal 0
+compose =\uD83D\uDE00 2
+appSelect 0 2
+compose = -2
+batch =。文
+region 1 1
+appDrop
+batch =
+fails 3
+new =。 0 1
+batch =
+commit =文a中 -1
+appDrop
+finish
+compose =中文 -2
+commit = 0
+commit =x 1
+delete 2 3 0
+appDrop
+after 1
+finish
+compose =a 2
+snap 0
+commit =x 1
+commit =。b文\uDE00 2
+select 0 2
+appSelect 5 5
+appReplace 0 0 =\uDE00\uD83D\uDE00aa
+finish
+delete 0 3 0
+appReplace 0 4 =
+delete 1 1 0
+delete 0 1 0
+drops 0
+new =x中\uD83D\uDE00ba中 6 0
+finish
+commit =。\uD83D中 1
+after 3
+appDrop
+appSelect 5 2
+batch =a
+rewriter none
+compose =\uD83D\uDE00a。 2
+appDrop
+commit =\uDE00\uDE00。。 2
+appDrop
+appDrop
+commit =文。 1
+before 2
+commit =abb 3
+avail 1
+appReplace 20 20 =b\uD83D\uDE00中
+delete 0 0 1
+appSelect 8 19
+select 21 12
+avail 0
+rewriter trim
+commit = -2
+drops 1
+new =ba\uDE00 2 0
+appDrop
+drops 0
+select 2 3
+commit =\uD83D中\uDE00 3
+compose = 1
+after 4
+delete 2 0 1
+reveal 0
+delete 1 1 0
+fails 3
+select -1 1
+reveal 2
+select 1 5
+after 5
+drops 1
+before 2
+select 0 0
+finish
+select 5 0
+commit =b\uDE00中b 2
+appDrop
+delete 0 3 0
+rewriter trim
+select 3 0
+new =x\uDE00xx\uD83D\uDE00a 3 0
+appSets =a\uD83D\uDE00。
+delete 1 3 1
+compose =文 2
+batch =
+select 2 -1
+delete 3 1 0
+commit =aaa -1
+commit =中a。b 2
+finish
+compose = 3
+select 7 0
+reveal null
+region 8 4
+reveal 2
+compose =文x文 -2
+delete 0 0 1
+compose =axb 2
+reveal 2147483647
+delete 2 2 0
+finish
+appReplace 3 5 =xx。
+appDrop
+appDrop
+rewriter trim
+new =b文\uD83D。 0 0
+rewriter trim
+appSets =\uD83D
+compose =\uD83D\uDE00\uDE00\uD83D\uDE00 3
+fails 0
+appSets =
+reveal 0
+select 1 1
+rewriter trim
+before 4
+compose =a文xb 0
+appDrop
+commit =axa -2
+compose =中。\uD83D 0
+delete 3 0 1
+commit =文xx 0
+select 3 2
+region?
+appDrop
+after 5
+before 0
+drops 1
+avail 1
+region 1 -1
+reveal 0
+new =\uD83D\uDE00 1 1
+rewriter trim
+rewriter trim
+commit = 1
+compose =\uD83D\uDE00\uD83D\uDE00 3
+commit =文\uD83D\uDE00 2
+before 3
+avail 0
+commit =\uD83D\uDE00\uDE00 0
+appReplace 2 3 =\uDE00
+region 3 5
+appDrop
+avail 1
+rewriter none
+appDrop
+region?
+appSelect 1 0
+rewriter trim
+rewriter none
+appSelect 3 2
+appReplace 4 4 =。。b
+finish
+avail 1
+appSets =a
+appSelect 0 1
+new =中\uD83D。 1 1
+batch =b\uD83D。
+finish
+finish
+batch =\uD83D
+drops 1
+avail 1
+appReplace 2 5 =\uD83D\uDE00文
+snap 1
+snap 1
+compose =文\uD83Da中 3
+select 4 2
+appSets =a\uD83D
+after 2
+appSets =
+appSets =x文\uD83D\uDE00\uD83D
+appDrop
+snap 0
+appSets =
+snap 1
+before 2
+after 3
+reveal 2
+commit =\uDE00\uD83D\uDE00 2
+reveal 0
+new =\uDE00文中\uDE00中中 1 0
+region -1 -1
+compose =\uD83D\uDE00a\uDE00 2
+delete 1 3 0
+avail 1
+after 0
+commit =xxa 0
+delete 3 1 0
+finish
+commit = 1
+appReplace 2 3 =axa
+region?
+reveal null
+compose =。中 0
+commit =中x -2
+delete 1 3 1
+commit = -2
+commit =中中ba -2
+after 4
+appSelect 6 8
+commit =中a 2
+delete 0 0 0
+fails 0
+region -1 1
+region 7 5

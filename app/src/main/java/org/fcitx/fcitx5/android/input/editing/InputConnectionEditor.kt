@@ -67,6 +67,19 @@ class InputConnectionEditor(private val connection: () -> InputConnection?) : In
         }
     }
 
+    // the connection begun on is the one ended, as batchEdit's: another field's may have come between
+    private val batches = ArrayDeque<InputConnection?>()
+
+    override fun beginBatch() {
+        val ic = connection()
+        ic?.beginBatchEdit()
+        batches.addLast(ic)
+    }
+
+    override fun endBatch() {
+        batches.removeLastOrNull()?.endBatchEdit()
+    }
+
     // takeSnapshot is Android 13's: not there to call before (a NoSuchMethodError on Android 10)
     override fun composingRegion(): CursorRange? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Snapshots.composingRegion(connection()) else null

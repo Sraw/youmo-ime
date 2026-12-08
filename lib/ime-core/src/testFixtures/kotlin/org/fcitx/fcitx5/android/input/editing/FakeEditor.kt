@@ -308,15 +308,23 @@ class FakeEditor(
     }
 
     override fun batchEdit(block: () -> Unit) {
-        batchDepth++
-        maxBatchDepth = maxOf(maxBatchDepth, batchDepth)
-        calls += "beginBatchEdit()"
+        beginBatch()
         try {
             block()
         } finally {
-            calls += "endBatchEdit()"
-            batchDepth--
+            endBatch()
         }
+    }
+
+    override fun beginBatch() {
+        batchDepth++
+        maxBatchDepth = maxOf(maxBatchDepth, batchDepth)
+        calls += "beginBatchEdit()"
+    }
+
+    override fun endBatch() {
+        calls += "endBatchEdit()"
+        batchDepth--
     }
 
     /** Simulates the user or the app moving the selection, which the IME then hears about. */

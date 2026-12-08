@@ -1,0 +1,7500 @@
+new =中\uDE00中 0 0
+report
+report
+report
+report
+stash
+late
+pre 2,0=中bx,0=
+send = =
+stash
+send = =。b
+~delay 0
+late
+~delay 0
+voice 0,0=。\uD83D\uDE00a,8=\uD83D文b
+send =b =\uD83D
+late
+delsel
+send =\uD83D =x
+send =x =文
+~delay 4
+report
+~delay 2
+~delay 1
+~delay 3
+new =文a 1 0
+report
+~delay 1
+late
+~delay 2
+late
+finishC
+postland = =b\uDE00
+report
+report
+late
+~delay 0
+send =b\uDE00 =ba
+report
+appSets =a
+report
+late
+report
+send = =中
+report
+jump 3 0 0 3
+report
+report
+pre 0,8=
+~delay 1
+new =\uD83Db。。 2 0
+sens 1
+stash
+late
+stash
+send =\uD83D =
+send = =
+send =aa =。b
+pre 3,0=bxb
+send =\uDE00文 =文x
+~delay 4
+send =文x =a
+report
+tick 486
+report
+send =a =a
+land
+send =a =
+finishC
+leave 1
+pre -1
+report
+appSets =a\uDE00b
+~delay 4
+stash
+new =中 0 0
+stash
+fails -
+send = =。
+late
+appSelect 0 2
+stash
+report
+late
+~delay 1
+late
+send = =xa
+land
+report
+stash
+lforget
+stash
+snap 1
+send =xa =
+report
+stash
+late
+send =中 =。
+send =。 =
+stash
+new =aaa中 2 1
+report
+put =\uDE00\uD83D\uDE00文 2
+send = =\uD83D
+~delay 2
+~delay 0
+pre 4,8=\uDE00中\uD83D\uDE00
+send =\uD83D =
+late
+send = =
+type =”。
+~delay 0
+~delay 1
+stash
+report
+report
+late
+land
+put =。x -1
+send = =xb
+send = =
+stash
+send = =
+sens 1
+around 1 1 =a\uD83D 0
+new =\uD83Dx文 1 1
+~delay 0
+send = =
+send = =
+send = =a
+send =a =
+send = =文。
+acode =
+send =文。 =
+late
+~delay 2
+put =中中文 0
+send =\uDE00 =
+report
+appSelect 4 0
+report
+report
+~delay 1
+report
+send = =\uD83D
+send =\uD83D =文\uDE00
+pre -1
+~delay 0
+send =a =b
+post =b =a\uD83D\uDE00\uD83D\uDE00
+new =x文 2 1
+send = =
+late
+report
+late
+late
+restart 0
+late
+report
+~delay 4
+send = =
+tick 501
+send = =文中
+late
+late
+stash
+postland =文中 =\uD83D\uDE00\uDE00
+pre 3,8=xx\uD83D
+report
+send =\uD83D\uDE00x =\uDE00\uD83D
+send =\uDE00\uD83D =xa
+send =xa =a
+~delay 2
+pre 4,8=xx\uD83D文
+postland =a =
+new = 0 1
+send = =
+send = =
+record 3,0=ab\uD83D,0=
+report
+late
+put = 2
+send = =。
+back 1 1
+voice 0,8=
+tick 736
+report
+report
+~delay 0
+report
+send =。 =中。
+back 1 1
+send =中。 =x
+send =x =b
+late
+send =b =
+resetC
+send = =b\uD83D
+report
+~delay 2
+new =\uD83D\uDE00bb 1 1
+send = =
+land
+stash
+finishC
+~delay 0
+report
+late
+stash
+land
+report
+send = =
+send = =中
+report
+send =a。 =
+send = =
+report
+late
+land
+report
+send = =文文
+send =文文 =
+sens 1
+~delay 3
+send = =\uD83D\uDE00
+new =bxb文 4 0
+send = =文
+stash
+send =文 =
+late
+put = 2
+report
+send = =\uD83D\uDE00
+late
+late
+send =\uD83D\uDE00 =\uD83D\uDE00
+stash
+send =\uDE00中 =
+send = =\uD83Dx
+report
+send =。\uD83D\uDE00 =\uDE00
+report
+vrestart 0 6 8
+late
+postland =\uDE00 =\uD83Dx
+~delay 3
+report
+pre 3,0=\uD83D文b
+stash
+~delay 2
+new = 0 0
+stash
+~delay 2
+stash
+stash
+report
+late
+~delay 4
+send = =
+report
+report
+report
+~delay 3
+stash
+send =中a =\uD83D\uDE00
+sens 1
+code 2,0=\uD83Db,0=中x
+~delay 4
+land
+appSelect 2 0
+late
+~delay 1
+voice -1,0=。中\uD83D
+send = =中\uD83D
+send = =文。
+new =文文\uD83D\uDE00文中\uDE00 3 0
+send =\uD83D\uDE00 =
+~delay 2
+land
+stash
+send = =文
+send = =
+drops 0
+late
+send =中 =
+send = =\uDE00
+stash
+avail 1
+report
+~delay 1
+report
+send = =x\uD83D\uDE00
+send =b =x
+late
+send =x =x文
+send =x文 =\uDE00
+offset 1 0
+report
+~delay 4
+pre 4,8=。中b,0=。中\uD83D\uDE00
+new =xb\uD83D文。 0 1
+report
+send =x =\uD83D
+delsel
+late
+send = =中x
+report
+late
+type =(
+del 0 2 1
+cancel
+report
+report
+postland =中x =
+send = =中\uD83D
+~delay 3
+late
+del 2 0 0
+report
+late
+postland =中\uD83D =中\uD83Dx
+send =中\uD83Dx =x
+send =中 =b
+jump 0 1 8 5
+late
+new =\uD83D\uD83Da 0 1
+stash
+report
+sens 1
+delsel
+late
+send = =x
+send =x =\uD83D。
+send =b中 =文
+report
+post =文 =
+stash
+late
+~delay 0
+field 1
+stash
+report
+report
+late
+report
+stash
+cancel
+send = =b\uD83D
+report
+stash
+new = 0 1
+late
+late
+late
+send = =文
+send =文 =\uD83D\uDE00
+stash
+send =\uD83D\uDE00 =a文
+send =\uD83D\uDE00 =。
+send =。 =
+~delay 2
+late
+late
+report
+pre 0,8=
+send = =b
+late
+appSets =\uD83Db\uD83D\uD83D\uDE00文b
+stash
+~delay 4
+send = =
+send = =
+stash
+send = =文
+stash
+new =\uDE00\uD83D文\uDE00\uDE00中 1 1
+sens 1
+report
+late
+late
+report
+stash
+report
+back 1 0
+~delay 2
+late
+~delay 4
+leave 0
+drops 0
+report
+~delay 1
+vrestart 0 1 6
+report
+~delay 4
+late
+late
+send =a =\uDE00
+~delay 4
+report
+report
+new =\uD83D\uDE00中a\uD83D\uDE00\uD83D 4 1
+delsel
+send = =a
+avail 0
+late
+stash
+report
+send =a =
+~delay 2
+late
+tick 519
+send = =
+late
+~delay 0
+send =\uD83D =文
+late
+~delay 1
+late
+finishC
+send = =
+report
+send = =
+postland = =\uD83D\uDE00中
+late
+report
+new = 0 0
+stash
+report
+send = =中
+stash
+bcode =
+report
+stash
+report
+late
+~delay 2
+stash
+send =a =
+~delay 3
+send = =
+~delay 0
+sens 1
+report
+report
+type =”
+send = =
+~delay 4
+~delay 3
+send = =\uDE00
+~delay 3
+new =。\uDE00文。\uD83D\uDE00 5 0
+send = =x
+report
+postland =x =。a。
+~delay 2
+sens 0
+stash
+stash
+send =。a。 =
+report
+report
+post = =
+late
+voice 1,0=b
+appSets =xa。
+late
+report
+land
+stash
+send = =
+~delay 1
+~delay 2
+late
+send = =\uDE00x
+~delay 3
+new =\uD83D\uDE00\uD83Dx\uD83D 0 0
+report
+send = =a
+report
+~delay 4
+send =a =b
+changing
+send =\uDE00中 =中x
+late
+~delay 3
+late
+sens 1
+report
+report
+send =\uDE00 =x
+offset -2 1
+send =x =
+appSets =
+report
+send = =中x
+field 1
+late
+stash
+report
+~delay 3
+new =中\uD83D\uDE00\uDE00 2 0
+stash
+pback
+send = =中\uD83D
+report
+send = =。
+late
+send =。 =b
+late
+~delay 1
+late
+send =b =
+send =\uDE00 =文
+pre 3,8=,0=。b\uD83D
+leave 1
+report
+late
+~delay 2
+late
+send =文 =
+report
+report
+postland = =\uDE00x
+send =\uDE00x =\uD83D\uDE00文
+late
+new =b文中文\uD83Da 0 1
+postland = =\uD83D。。
+send = =
+send = =。b
+send =。b =文中
+send = =a
+report
+land
+send =中 =\uD83D\uDE00
+send =\uD83D\uDE00 =
+report
+send = =。文
+report
+~delay 3
+back 1 0
+stash
+postland =。文 =文
+~delay 0
+type =。
+report
+~delay 0
+code -1,0=,0=
+stash
+appSets =b。中x文中
+send = =\uD83D
+new =中\uD83Da 1 0
+report
+send = =\uD83D
+postland =\uD83D =\uD83D\uDE00
+~delay 3
+stash
+report
+postland =\uD83D\uDE00 =。文中
+report
+report
+stash
+send =a\uDE00 =
+appReplace 4 4 =
+late
+stash
+finishC
+late
+send =b中 =x
+late
+bcode =\uD83Dx
+type =＂
+delsel
+send =中 =文\uD83D\uDE00
+report
+~delay 3
+new =中 1 1
+late
+lforget
+send = =中
+appSets =x。\uD83Dx中文
+send =中 =。
+sens 1
+late
+send =a\uDE00 =中
+send =中 =
+stash
+report
+stash
+voice 1,0=a\uD83D\uD83D,8=\uDE00中。
+~delay 1
+pre -1
+send =。a =\uD83D
+~delay 0
+late
+~delay 0
+send =b\uD83D\uDE00 =
+stash
+report
+late
+late
+new =xx。 3 1
+~delay 4
+report
+late
+~delay 3
+stash
+send = =
+send = =中x
+late
+late
+send =中 =b
+code -1
+land
+~delay 3
+send =b =\uD83D\uDE00x
+send =中 =b
+report
+stash
+report
+lforget
+report
+send =xa =。b
+~delay 4
+sens 1
+send =\uDE00 =a
+new =xa中b\uDE00。 4 1
+send = =
+send =\uD83D\uD83D\uDE00 =
+report
+stash
+~delay 1
+land
+stash
+sens 1
+send = =\uDE00
+postland =\uDE00 =
+send =b\uDE00 =\uDE00a
+send =x =
+~delay 2
+send = =文中
+back 1 0
+lforget
+late
+report
+report
+late
+stash
+finishC
+late
+~delay 2
+new =文xa文文中 2 0
+type =」
+send = =b\uD83D\uDE00
+late
+send =中 =。
+report
+send = =。x
+send =。x =a
+appSets =。xb\uD83D。
+report
+stash
+report
+late
+stash
+stash
+pre 3,8=,0=b中b
+send =a =。
+~delay 1
+late
+stash
+vrestart 1 -1 5
+appDrop
+stash
+late
+send =。 =文
+new =文 1 1
+report
+late
+~delay 2
+send =\uD83D =\uD83D\uDE00b
+late
+late
+send =\uD83D\uD83D\uDE00 =\uD83Db
+send =\uD83Db =x
+send =b =
+send = =中
+send =a文 =\uD83D\uDE00
+stash
+~delay 2
+stash
+late
+stash
+late
+record 5,0=\uD83D\uDE00\uD83D\uDE00b,0=
+stash
+~delay 4
+send =\uD83D\uDE00 =。b
+sens 1
+send = =\uD83D
+report
+new =文 1 1
+~delay 0
+~delay 0
+report
+send = =
+stash
+late
+stash
+report
+appSets =\uDE00x\uD83D。\uD83D\uDE00
+finishC
+send = =\uD83D\uDE00
+stash
+~delay 4
+send =\uDE00 =b中
+report
+report
+send = =中
+send =中 =文
+~delay 2
+late
+send =ax =
+pre -1,8=aa\uD83D
+late
+drops 0
+new =。\uD83D 1 1
+late
+stash
+send = =\uD83Da
+~delay 3
+send =\uD83Da =文\uDE00
+~delay 0
+stash
+report
+late
+put =\uD83Dxx 0
+stash
+late
+voice -1,8=
+appSets =\uDE00。。文
+~delay 4
+report
+late
+back 1 0
+report
+send =x\uDE00 =
+type =。
+send = =a\uDE00
+send =。 =
+report
+new =中\uD83D\uDE00\uDE00 2 1
+~delay 4
+stash
+code -1
+report
+report
+report
+report
+stash
+send = =\uD83D
+send =\uD83D =文
+send =文 =\uD83Db
+~delay 4
+send = =
+send = =
+send = =b
+report
+report
+send =b =a
+report
+send =中\uD83D =b。
+around 1 2 = -1
+pback
+report
+~delay 3
+new =x中文a 2 0
+stash
+report
+report
+stash
+stash
+post =b =\uDE00
+send =\uDE00 =x\uD83D
+late
+stash
+send =x\uD83D =中
+late
+~delay 3
+report
+send = =x
+back 1 0
+stash
+late
+late
+send =x =。
+~delay 4
+land
+send =。 =中a
+send =\uDE00 =\uD83D
+stash
+new =b\uDE00 2 1
+back 1 0
+send = =。
+send =。 =\uDE00
+late
+stash
+~delay 3
+report
+report
+send =\uD83D\uDE00x =
+send =文 =b中
+send =。 =
+send =\uD83D\uDE00 =x文
+from 1 2
+send =x文 =文\uDE00
+appSets =aa
+send = =\uD83D\uDE00
+send =\uD83D\uDE00 =x
+send =\uD83D\uDE00\uD83D =a\uD83D
+sens 1
+sens 1
+send =a\uD83D =。
+from 0 1
+~delay 2
+pre 4,8=x\uDE00\uDE00,8=\uDE00
+new =\uDE00b。\uDE00b 2 1
+late
+~delay 3
+report
+send = =\uD83D\uDE00\uD83D\uDE00
+~delay 2
+send =\uD83D\uDE00\uD83D\uDE00 =\uD83D\uDE00中
+late
+report
+report
+leave 1
+late
+report
+send =aa =\uD83D文
+pre 0,0=ab
+~delay 1
+report
+late
+send = =\uD83D
+stash
+late
+stash
+stash
+report
+postland =\uD83D =\uD83D\uDE00
+new = 0 0
+stash
+sens 1
+send =\uD83D\uDE00 =
+stash
+late
+~delay 1
+send = =。
+send = =\uDE00文
+send =中b =b
+around 0 2 =x\uD83D\uDE00b 2
+send =b =\uDE00
+stash
+put =a\uD83D\uDE00 1
+send =\uDE00 =
+late
+stash
+appReplace 5 11 =
+send = =\uDE00b
+report
+send =\uD83Db =
+late
+send =中中 =
+late
+late
+new =a\uDE00\uDE00a 0 1
+late
+send =\uD83D =中a
+stash
+from 3 3
+send =中a =中
+~delay 3
+late
+send =中 =
+late
+stash
+from 7 1
+tick 201
+~delay 0
+report
+appSets =\uDE00文a\uDE00b
+report
+stash
+put =\uDE00文 -1
+report
+report
+post = =
+send = =
+send = =
+late
+new =\uD83D\uDE00\uDE00\uD83D文 5 1
+finishC
+send = =中文
+stash
+stash
+report
+report
+report
+report
+land
+~delay 2
+late
+send =\uD83D\uDE00b =\uDE00
+report
+send = =
+bcode =文ba
+late
+send = =
+send = =
+jump -1 9 2 5
+send = =。
+late
+send =。 =
+~delay 0
+stash
+new =中\uD83D中b\uD83D\uDE00 0 1
+stash
+stash
+tick 494
+send = =
+~delay 3
+late
+send = =
+send =x =
+send = =\uD83D\uDE00
+~delay 2
+~delay 3
+finishC
+send =\uDE00 =\uD83D\uDE00
+send =x =
+report
+~delay 2
+report
+quiet sel 2 6
+~delay 4
+late
+late
+land
+late
+appSets =。b。。x
+new =\uD83D\uDE00\uD83D\uDE00x 5 0
+late
+late
+pre -1,0=
+appSets =文\uD83D\uD83D\uD83D
+lforget
+~delay 3
+send = =\uDE00文
+send =\uDE00文 =b
+~delay 2
+stash
+acode =\uDE00b
+put =a 3
+put =文中 0
+send = =
+stash
+finishC
+send = =
+stash
+send = =
+late
+report
+~delay 1
+~delay 2
+report
+new = 0 0
+stash
+report
+jump -1 1 1 -1
+late
+~delay 0
+~delay 4
+send = =
+late
+field 1
+send = =a
+send = =\uD83D\uDE00\uDE00
+late
+late
+~delay 0
+stash
+stash
+late
+report
+late
+~delay 3
+late
+bcode null
+send =\uD83D\uDE00\uDE00 =文文
+postland =文文 =
+new =文 1 1
+send =\uD83D =
+~delay 4
+tick 287
+send = =\uD83D\uD83D\uDE00
+stash
+~delay 3
+send =\uD83D\uD83D\uDE00 =中。
+report
+stash
+put =\uD83D 1
+~delay 0
+from 3 0
+late
+report
+stash
+late
+report
+appSelect 3 5
+report
+~delay 3
+pback
+send = =。。
+post =。。 =\uD83D\uDE00b
+pcommitted =　《 0 3
+new = 0 1
+report
+~delay 2
+stash
+code 3,0=b\uDE00b
+~delay 3
+send = =xx
+finishC
+report
+report
+~delay 4
+land
+stash
+late
+late
+report
+late
+late
+send =xx =
+appSets =x。xb\uD83D
+report
+stash
+late
+send = =b
+~delay 1
+new =\uDE00文b 2 1
+send = =文
+report
+report
+~delay 0
+avail 1
+send =文 =\uD83D\uDE00\uDE00
+pre 3,0=a文。
+send =a\uD83D\uDE00 =。
+stash
+type =’
+report
+late
+appSets =x。\uDE00\uD83Dx\uD83D
+land
+report
+send =。 =\uD83Dx
+report
+stash
+send =\uDE00b =x
+~delay 1
+send =x =
+late
+late
+send = =
+new =。。\uD83D\uD83D\uDE00 3 1
+send =\uD83D\uDE00。 =中x
+code 1,8=\uDE00,8=\uD83D\uDE00\uD83D。
+~delay 3
+pre 6,8=\uDE00,8=\uD83D\uDE00\uD83D。。
+report
+report
+stash
+stash
+send =。b =文
+late
+stash
+lforget
+postland =文 =x
+report
+report
+tick 587
+send = =
+~delay 2
+send =\uDE00\uDE00 =\uD83Db
+lforget
+pre -1,0=\uDE00\uD83D
+late
+drops 0
+stash
+new =。\uD83D\uDE00中中中\uD83D 1 1
+stash
+send = =x文
+stash
+~delay 2
+late
+report
+send =x文 =x
+report
+late
+appSets =中\uDE00
+~delay 0
+stash
+stash
+land
+send =x =\uD83D\uDE00
+send =\uD83D\uDE00 =xb
+report
+report
+back 1 1
+finishC
+report
+~delay 4
+post =xb =ba
+lforget
+new =\uD83D\uDE00。\uD83D\uDE00 4 1
+send = =文
+report
+~delay 0
+report
+send =x =。a
+send =。a =
+report
+vrestart 1 6 -1
+send = =\uD83D
+land
+~delay 1
+stash
+appDrop
+~delay 0
+send =\uD83D =b
+~delay 0
+~delay 0
+send =b =\uDE00\uD83D\uDE00
+report
+late
+drops 1
+report
+post =\uDE00\uD83D\uDE00 =文\uD83D\uDE00b
+stash
+new =\uD83D 1 0
+put =xb中 2
+stash
+send = =
+report
+report
+late
+report
+send =文。 =b
+late
+sel 4 6
+late
+~delay 0
+report
+inline 0
+send =。 =中
+drops 0
+report
+late
+appReplace 1 1 =b
+stash
+late
+report
+put =。中 3
+send =\uD83D\uDE00 =中
+new =文 0 1
+send = =文x
+~delay 0
+late
+sel 4 0
+send =文x =\uD83D
+~delay 1
+report
+send =\uD83D =
+send = =a
+send =a =
+report
+report
+stash
+put =\uD83D\uDE00 2
+stash
+send = =\uD83D\uDE00\uD83D
+report
+tick 701
+late
+put =文a\uD83D\uDE00 -1
+report
+report
+send =\uD83D\uDE00\uD83D =
+send = =。\uDE00
+new =中。文文 3 1
+late
+send =a\uDE00 =
+stash
+~delay 0
+send = =。
+report
+appSelect 5 4
+report
+send =\uD83D =\uDE00
+late
+~delay 2
+send =\uDE00 =
+late
+late
+send = =中
+send =中 =a。
+late
+late
+put =\uD83D -1
+late
+stash
+send =\uD83D\uDE00文 =。
+report
+~delay 3
+new =ba\uDE00中 3 1
+avail 1
+send = =
+tick 571
+code 0,0=。
+~delay 1
+stash
+stash
+report
+late
+send =。中 =
+send =文a =文
+late
+land
+send =文 =。\uDE00
+~delay 1
+~delay 2
+record 2,8=\uD83D,8=\uD83D\uDE00\uDE00
+quiet put =\uDE00\uD83D -1
+send =。\uDE00 =
+late
+report
+send = =a\uD83D\uDE00
+report
+~delay 3
+new =\uD83Dax 3 1
+finishC
+send = =。
+send = =\uD83D
+stash
+~delay 4
+late
+~delay 0
+send =x =b
+~delay 0
+send =文 =
+send = =\uDE00中
+appSets =
+report
+report
+stash
+late
+pre 4,8=x\uD83Db,8=中
+~delay 2
+land
+jump -1 2 4 5
+late
+send =\uD83D =\uD83Da
+stash
+~delay 3
+new =xx\uDE00 2 1
+stash
+pre 7,0=文\uD83D\uDE00,0=\uD83D\uDE00a\uD83D
+stash
+report
+stash
+send = =
+stash
+send =ab =x中
+report
+send =\uD83D\uDE00x =\uD83D\uDE00
+finishC
+report
+report
+sens 1
+report
+late
+stash
+leave 1
+late
+late
+pre -1
+report
+late
+stash
+new =\uD83D文文 3 0
+stash
+send =\uDE00。 =
+~delay 4
+report
+send = =。文
+report
+report
+land
+stash
+late
+report
+send =。文 =
+send =bb =
+late
+voice 0,0=
+stash
+send = =
+voice 3,0=,8=x中b
+send =b中 =x\uDE00
+late
+~delay 4
+send =b =中x
+send =\uD83D文 =中b
+report
+new =。\uD83D\uD83D文\uD83D\uDE00\uDE00 4 1
+stash
+late
+~delay 0
+stash
+send = =\uD83D\uDE00
+send = =\uDE00
+late
+report
+report
+report
+stash
+around 1 0 =a 1
+send =\uDE00 =
+send = =b\uDE00
+type =“
+~delay 1
+send =b\uDE00 =b
+~delay 2
+~delay 1
+~delay 0
+report
+~delay 2
+send =b。 =
+pre 0,8=
+new =\uDE00\uDE00\uD83D\uDE00 0 1
+report
+send = =\uD83D
+late
+send =\uD83D =
+stash
+del 1 2 0
+send = =
+send =文 =a\uDE00
+send =a\uDE00 =
+~delay 0
+late
+send =中 =a\uD83D
+finishC
+report
+appSelect 0 4
+send =a\uD83D =
+report
+sens 1
+stash
+stash
+~delay 1
+send = =文\uD83D
+stash
+report
+new =a中\uD83D\uDE00 2 1
+appSets =b\uD83Dxb文\uD83D
+sel 2 -1
+late
+~delay 1
+send = =ax
+stash
+pre 5,8=\uD83D,0=\uD83D\uDE00\uD83D\uDE00
+late
+send =a =x
+report
+report
+send =x =
+~delay 1
+send =b =
+send =x =\uD83D\uDE00
+land
+report
+send = =a\uDE00
+send =\uD83D\uDE00 =xx
+drops 0
+send =xx =x
+send =x =bb
+late
+~delay 1
+new =xbb\uD83D\uDE00\uD83D 2 1
+~delay 4
+land
+send =。 =\uD83D
+report
+pre 2,0=\uDE00\uDE00中
+report
+~delay 4
+late
+report
+late
+stash
+late
+send =\uD83D =\uD83D\uDE00\uD83D
+jump -1 7 0 3
+stash
+~delay 1
+late
+report
+report
+finishC
+send =\uD83D\uDE00\uD83D =x
+report
+send =x =\uD83D\uDE00
+send =\uD83D\uDE00 =a
+new =文\uD83D 1 1
+stash
+pback
+send = =文
+stash
+code -1,8=ab\uDE00
+put = 3
+stash
+send =x =b
+report
+send = =
+post = =\uD83D\uDE00
+~delay 2
+report
+late
+land
+send =a =\uDE00中
+land
+report
+send =\uDE00中 =
+late
+report
+~delay 2
+~delay 1
+send = =。
+new = 0 1
+report
+send =中。 =文\uDE00
+report
+report
+report
+report
+stash
+send =文\uDE00 =\uD83D\uDE00
+send =\uD83D\uDE00 =文
+appDrop
+report
+late
+stash
+type =’
+send =a =a\uDE00
+stash
+appSelect 5 4
+send =。 =
+send = =
+~delay 0
+stash
+send = =a
+send =文x =a
+late
+new =\uD83D\uDE00a\uD83D\uDE00中 2 1
+~delay 1
+stash
+report
+record -1,8=,8=
+late
+late
+late
+stash
+acode =b
+stash
+send = =
+restart 0
+type =)a
+report
+send = =
+send =中 =
+send = =
+restart 0
+report
+send =中b =bx
+late
+del 2 2 1
+~delay 1
+report
+new =中\uDE00 0 1
+stash
+~delay 4
+report
+send = =x
+late
+stash
+send =x =文x
+late
+report
+stash
+stash
+send =文x =\uDE00。
+~delay 3
+report
+restart 0
+report
+stash
+send =\uDE00。 =
+send = =。b
+late
+late
+send =。b =。
+send = =bx
+stash
+new =\uD83D\uD83Da\uD83D文 5 1
+code 1,0=,0=\uDE00
+back 1 0
+late
+lforget
+tick 333
+avail 1
+send = =。
+send =。 =
+send = =\uD83D\uDE00
+tick 675
+appSets =
+acode =
+~delay 3
+late
+~delay 1
+post =\uD83D\uDE00 =a。
+late
+pre 4,0=\uD83D,0=\uDE00。\uD83D
+report
+stash
+report
+postland =a。 =。x
+stash
+send =。x =x
+new =文x。 2 1
+leave 1
+late
+sens 1
+late
+~delay 2
+send = =x中
+post =x中 =中
+send =b\uD83D =\uD83Da
+send =\uD83Da =
+~delay 3
+send =\uD83D\uDE00 =中
+~delay 4
+report
+stash
+send =中 =\uD83D。
+report
+pre 3,8=\uDE00。b,0=\uD83D
+~delay 4
+~delay 3
+send =\uD83D。 =
+send =b =\uDE00。
+stash
+send = =x
+send = =。
+new =x\uD83Dxb 3 0
+late
+record 0,0=中文,8=x
+~delay 2
+report
+~delay 4
+send = =
+report
+send = =\uD83D
+late
+~delay 4
+send =\uD83D =\uD83Dx
+send =\uD83D =
+late
+send = =b\uD83D\uDE00
+~delay 0
+field 2
+send =b\uD83D\uDE00 =\uD83D\uDE00
+send =文x =x
+send =x =\uD83D\uDE00中
+late
+~delay 1
+~delay 2
+late
+send =\uD83D\uDE00中 =\uDE00文
+new =\uD83D\uDE00ba\uDE00\uD83D\uDE00 5 1
+send = =
+appDrop
+late
+report
+send = =
+~delay 1
+report
+report
+report
+report
+late
+stash
+appDrop
+~delay 1
+report
+stash
+send = =
+stash
+report
+stash
+send =\uD83D\uDE00 =
+back 1 0
+put = 3
+late
+new =。x\uD83Da中\uDE00 4 1
+~delay 1
+late
+land
+stash
+send = =\uD83D\uDE00
+~delay 0
+~delay 3
+report
+late
+tick 318
+~delay 2
+~delay 1
+send = =
+late
+~delay 4
+send = =\uD83D文
+send =\uD83D文 =
+stash
+~delay 1
+late
+report
+stash
+finishC
+report
+new =\uDE00a\uDE00\uD83D\uDE00a\uDE00 7 1
+late
+stash
+field 2
+late
+late
+vrestart 0 3 8
+report
+post = =\uDE00bb
+avail 1
+send =a =中
+post =中 =
+stash
+~delay 3
+stash
+send =文 =文\uD83D
+send =文\uD83D =
+send =x =文
+stash
+report
+late
+send =文。 =ba
+send =xx =。
+send =。 =
+put =\uDE00 -1
+new =b 1 1
+stash
+~delay 4
+post = =\uDE00x
+stash
+stash
+send =\uDE00x =
+stash
+report
+late
+send = =文。
+~delay 4
+report
+report
+stash
+stash
+report
+sens 1
+~delay 0
+send =文。 =
+late
+report
+late
+stash
+report
+new =。abb\uD83D\uDE00 1 1
+late
+stash
+send = =\uD83D
+send =\uD83D =中
+from 0 2
+~delay 2
+back 1 0
+late
+late
+report
+stash
+type =”。
+late
+late
+late
+acode =b文
+send =中 =x
+stash
+pre -1,8=\uDE00,8=
+send =x =
+send = =
+~delay 4
+send = =文
+report
+new =\uDE00\uD83D。 0 1
+stash
+send =中 =a
+send =a =\uDE00
+send =\uDE00 =\uD83D\uDE00
+report
+send = =
+late
+pre 1,8=\uDE00
+changing
+code -1
+finishC
+report
+report
+report
+stash
+late
+send = =b
+send =b =\uD83D\uDE00
+send =\uD83D\uDE00 =
+stash
+send = =\uD83D\uD83D\uDE00
+~delay 3
+report
+late
+new = 0 1
+land
+finishC
+drops 1
+send =\uDE00 =\uD83D
+appSelect 0 0
+post =\uD83D =
+send =文x =文。
+field 0
+late
+~delay 1
+late
+~delay 1
+cancel
+~delay 2
+stash
+back 0 1
+~delay 1
+~delay 4
+send =文。 =
+send = =文
+stash
+late
+report
+postland =文 =b文
+new =中中\uDE00 2 1
+send = =\uD83D
+~delay 4
+send = =文
+send =。a =\uD83D\uDE00
+send = =\uDE00\uD83D\uDE00
+sens 1
+send =\uDE00\uD83D\uDE00 =。
+~delay 3
+stash
+stash
+send =。 =a\uD83D
+send =\uD83D\uDE00\uD83D\uDE00 =
+stash
+~delay 1
+put =\uD83D\uDE00\uD83D 2
+send =\uD83D\uDE00\uD83D\uDE00 =中b
+send =中b =
+send =ax =b\uDE00
+send =\uD83D\uDE00文 =文
+send =x =
+send = =b\uD83D\uDE00
+late
+leave 0
+late
+new =a。 1 1
+~delay 2
+stash
+tick 182
+put = 0
+send = =a中
+sens 1
+finishC
+tick 810
+record 0,8=
+late
+~delay 2
+pre 5,8=x文a,0=\uD83D\uDE00
+late
+send =a中 =中文
+~delay 0
+type =”。
+late
+stash
+~delay 1
+report
+on 1
+drops 0
+post =中文 =a。
+~delay 1
+new =中\uDE00。文。x 3 1
+lforget
+report
+tick 948
+late
+cancel
+sel 7 0
+report
+send = =文\uD83D\uDE00
+~delay 1
+report
+~delay 3
+~delay 3
+bcode =
+late
+stash
+late
+~delay 4
+report
+~delay 4
+~delay 4
+late
+report
+stash
+report
+new =文x。 3 0
+post = =\uD83D文\uD83D
+send =\uD83D文\uD83D =。
+send = =
+report
+report
+stash
+send = =
+appSets =\uD83D中b\uD83D\uDE00
+send =\uDE00\uD83D =b。
+send = =。
+send =。 =
+post = =文a
+drops 1
+report
+late
+appSelect 4 1
+send =文a =
+stash
+stash
+late
+late
+send =\uD83D\uDE00a =中
+~delay 4
+report
+new =\uD83D\uD83D\uD83D\uDE00x。中 0 1
+late
+~delay 1
+report
+late
+send = =x
+send =x =
+stash
+send = =文
+late
+stash
+sens 1
+pre 0,8=,0=
+~delay 3
+late
+land
+send =a =x
+send =bx =中
+appSelect 2 8
+late
+back 1 0
+send =\uDE00 =。文
+report
+stash
+late
+new =xaxb 2 1
+report
+late
+~delay 0
+send = =。
+report
+stash
+report
+report
+late
+stash
+stash
+report
+send =中 =中
+drops 0
+post =中 =中中x
+late
+postland =中中x =中。\uDE00
+del 1 1 0
+stash
+~delay 2
+voice 0,8=x
+report
+send = =。
+around 2 0 =a\uD83D\uDE00\uD83D\uDE00 2
+new =。\uD83D\uDE00\uDE00 3 1
+send = =
+finishC
+late
+late
+stash
+send = =\uD83D\uDE00x
+report
+send =\uD83D\uDE00x =b
+pre 1,8=\uDE00,8=
+~delay 4
+late
+late
+send = =
+~delay 1
+send =。文 =
+report
+send = =
+send = =
+post =文x =\uDE00x
+send =。 =\uD83D
+postland =\uD83D =\uD83Da
+report
+del 0 0 1
+report
+new =中中x 1 1
+send = =
+stash
+report
+report
+appSelect 3 1
+send = =文b
+stash
+stash
+send = =\uD83D\uDE00中
+send = =xx
+~delay 2
+~delay 3
+send =xx =a
+postland =a =
+~delay 2
+code 0,8=,0=中中中
+report
+send =\uDE00 =\uD83D\uDE00
+send =。 =\uDE00
+report
+send =\uDE00 =
+report
+stash
+send = =ab
+new =中b中\uD83D\uDE00 2 1
+sel 2 2
+stash
+send = =
+postland = =\uD83D\uDE00\uD83D\uDE00
+~delay 4
+stash
+send =\uD83D\uDE00\uD83D\uDE00 =x
+stash
+pforget
+send =x =
+report
+~delay 1
+send = =b
+put =。 1
+send =b =\uD83D文
+send =\uD83D文 =\uD83D\uDE00\uDE00
+report
+stash
+send = =\uD83D
+send =\uD83D =。\uD83D\uDE00
+post =。\uD83D\uDE00 =中b
+post =中b =文a\uD83D\uDE00
+stash
+report
+new =。a 2 1
+late
+stash
+~delay 1
+appDrop
+late
+~delay 2
+~delay 1
+~delay 4
+~delay 3
+back 1 0
+late
+post = =ab\uD83D\uDE00
+send =ab\uD83D\uDE00 =a
+~delay 4
+land
+send =\uDE00 =
+sens 0
+send =a =
+restart 0
+stash
+~delay 3
+report
+send = =
+stash
+new =\uD83D 1 0
+send = =\uD83D
+late
+send =x中 =\uD83D
+report
+report
+post =\uD83D =
+send =。 =
+report
+~delay 2
+send =\uDE00 =x
+report
+~delay 4
+~delay 4
+pre 2,8=\uDE00,0=\uD83D
+send =x =a
+type =《
+send = =文中
+appSets =
+send =a =
+report
+send =。 =
+late
+stash
+tick 956
+new =b文。\uD83D 2 1
+land
+late
+stash
+~delay 0
+stash
+del 2 2 0
+acode =b
+send =\uDE00 =b\uD83D\uDE00
+stash
+send =b\uD83D\uDE00 =中
+stash
+send =文中 =x中
+late
+late
+report
+report
+send =x中 =
+late
+send = =\uD83D\uDE00a
+report
+report
+send =\uD83D\uDE00\uDE00 =b文
+pcommitted =”。“ 0 0
+stash
+new =\uD83D\uDE00。中。 5 1
+jump -1 5 2 2
+report
+stash
+late
+stash
+send = =
+send = =
+stash
+stash
+stash
+stash
+~delay 0
+sens 1
+report
+send =文a =\uD83D
+late
+~delay 3
+report
+send =x\uD83D =\uD83D\uDE00
+send =文 =
+stash
+stash
+report
+~delay 0
+new = 0 1
+send = =a。
+stash
+stash
+appSets =xb\uD83D\uD83D\uDE00b
+send =a。 =
+~delay 2
+post = =\uD83D\uDE00。\uD83D
+finishC
+send =\uD83D\uDE00。\uD83D =x\uD83D
+land
+~delay 0
+send =文\uDE00 =\uDE00
+late
+pre 0,0=
+~delay 4
+type ="
+late
+~delay 1
+stash
+report
+report
+late
+post =\uDE00 =\uDE00。
+late
+new =文文\uD83D\uDE00。 5 1
+send =\uD83D\uDE00 =a
+fails 3
+code 2,0=\uDE00,8=\uD83D中
+~delay 0
+stash
+delsel
+late
+late
+report
+send =文中 =\uD83D\uDE00
+report
+stash
+late
+send =\uD83D\uDE00 =
+report
+report
+field 1
+report
+report
+send =a =a文
+late
+back 1 0
+~delay 4
+report
+new =\uD83D\uDE00xb 2 0
+~delay 0
+stash
+send =xa =bb
+late
+late
+stash
+send =bb =x
+late
+sel -1 2
+send =中b =a\uD83D
+late
+~delay 3
+report
+~delay 2
+report
+~delay 4
+send = =文
+late
+~delay 1
+report
+late
+send =文 =\uD83D\uDE00b
+~delay 3
+stash
+new = 0 0
+put =a\uD83D -1
+send = =。
+delsel
+send =。 =中
+pre 5,0=\uDE00,8=\uD83D\uDE00\uD83D文
+stash
+~delay 3
+stash
+finishC
+pre 0,8=\uDE00
+report
+send =中\uD83D\uDE00 =\uD83D\uDE00
+~delay 4
+send =\uD83D\uDE00 =文
+report
+~delay 1
+avail 0
+late
+send =\uD83D\uDE00 =
+report
+send =\uD83D\uDE00\uD83D\uDE00 =
+late
+send =\uDE00\uDE00 =x\uD83D\uDE00
+report
+new =文\uD83Dxxx\uDE00 0 1
+stash
+report
+~delay 0
+~delay 3
+~delay 3
+~delay 0
+report
+send =x =
+send = =
+send =\uD83D =文
+send =xx =\uD83D
+late
+drops 0
+stash
+late
+finishC
+send = =\uD83D\uDE00。
+send =\uD83D\uD83D\uDE00 =
+report
+field 2
+late
+send =\uDE00\uDE00 =b
+post =b =a
+inline 0
+new = 0 1
+report
+avail 0
+report
+send = =\uDE00a
+~delay 0
+stash
+report
+send =b =
+send = =中a
+report
+stash
+stash
+~delay 3
+stash
+stash
+late
+send =中a =a
+late
+late
+~delay 2
+send =a =\uDE00文
+stash
+report
+sens 0
+new =中。文文。 2 1
+stash
+send =\uD83D =
+post =。\uDE00 =中
+pre -1
+lforget
+late
+send = =a\uD83D
+stash
+send =a\uD83D =b
+code 3,0=中\uD83D文,8=
+jump 7 6 11 6
+report
+send =b =a\uD83D\uDE00
+~delay 3
+stash
+late
+report
+late
+send =a\uD83D\uDE00 =文。
+send =文。 =中
+appSets =x\uD83D\uDE00x
+send =\uD83D文 =文\uD83D\uDE00
+stash
+send =文\uD83D\uDE00 =文
+new =\uD83D\uDE00\uDE00b\uDE00\uDE00\uDE00 2 1
+report
+report
+~delay 2
+sens 1
+~delay 0
+send = =\uD83D
+send =\uD83D\uDE00 =b\uD83D
+~delay 0
+late
+send =b\uD83D =x
+late
+stash
+late
+post =x =ab
+report
+send =ab =b
+late
+send =b =
+~delay 4
+~delay 4
+type =”。
+pre 0,8=,0=
+appSelect 0 0
+report
+new =a\uDE00b中\uD83D\uDE00 1 0
+report
+send =\uD83D\uDE00\uD83D\uDE00 =
+report
+drops 0
+send =a =。a
+report
+late
+~delay 1
+send = =
+report
+send =x。 =\uD83D
+send =文\uD83D\uDE00 =
+send = =中x
+late
+stash
+stash
+late
+late
+send =中x =文文
+sens 1
+stash
+sens 1
+appSelect 1 9
+code 4,8=中\uD83D\uDE00,8=\uDE00\uDE00b
+new =\uDE00\uDE00\uD83D\uDE00文\uD83D\uDE00a 0 1
+send =a =\uDE00a
+send =\uDE00a =文。
+land
+report
+send =x\uD83D =
+voice -1,8=a,0=。x。
+send =\uDE00。 =
+stash
+~delay 2
+send =\uD83D =
+back 1 0
+~delay 2
+send = =
+report
+send = =
+postland = =\uDE00\uD83D文
+~delay 1
+send =\uDE00\uD83D文 =文
+send =\uD83D\uDE00\uDE00 =
+report
+~delay 2
+late
+late
+~delay 4
+new = 0 1
+land
+~delay 3
+postland = =\uD83D\uDE00
+late
+drops 1
+sens 1
+send =\uD83D\uDE00 =
+stash
+stash
+stash
+stash
+report
+quiet del 1 0 1
+send = =
+~delay 0
+tick 204
+send = =
+late
+report
+send = =bx
+send =b\uD83D\uDE00 =。x
+send =。x =
+send = =ba
+send =b。 =\uD83D
+new =\uDE00aa 0 0
+report
+late
+send = =
+report
+send = =a
+~delay 0
+late
+~delay 1
+report
+finishC
+report
+late
+~delay 1
+report
+put =x 0
+~delay 2
+put =\uD83Db\uD83D\uDE00 2
+~delay 2
+send =a =\uD83D中
+report
+late
+late
+send =\uD83D中 =a
+appReplace 8 9 =文\uDE00
+new =中 1 1
+stash
+late
+pre 0,0=
+sens 1
+send =\uD83D =
+report
+send = =。
+~delay 1
+around 2 0 =x\uD83D 2
+land
+report
+send =b =文a
+report
+~delay 0
+del 2 1 0
+send =文a =\uD83D\uD83D\uDE00
+send =\uD83D\uD83D\uDE00 =\uDE00
+send = =\uD83D
+vrestart 0 5 1
+send =a文 =x
+postland =x =中
+late
+send =中 =bx
+~delay 0
+new = 0 0
+send = =
+report
+send = =xa
+send =\uD83Db =x
+fails -
+send =x =
+~delay 4
+late
+appSets =中
+stash
+send = =
+land
+land
+pre 2,0=。文,0=a
+late
+late
+send = =ba
+report
+stash
+~delay 0
+late
+report
+late
+send =ba =
+new =\uD83D文 0 1
+report
+quiet back 1 0
+~delay 3
+send =a =a
+~delay 3
+pre 1,0=中,0=
+send =xa =中
+voice 2,8=a,8=\uD83D
+~delay 4
+late
+report
+send =中 =
+send = =。文
+drops 1
+report
+late
+code -1,8=b。,0=\uDE00\uD83D\uDE00
+sens 0
+send =。文 =
+leave 0
+postland = =\uDE00
+stash
+appSets =\uD83D\uDE00ba\uDE00
+report
+new = 0 1
+send =a =
+stash
+drops 1
+restart 0
+send =\uDE00x =xb
+late
+send =b =。\uD83D
+stash
+send =。\uD83D =
+appDrop
+judge
+stash
+send = =aa
+send =aa =
+report
+send = =a
+send =a =x
+late
+~delay 0
+~delay 2
+post =x =中
+stash
+~delay 0
+send = =b\uD83D\uDE00
+new =。\uD83D\uDE00x\uD83D\uDE00 3 0
+report
+send = =\uD83D\uDE00b
+stash
+land
+pback
+report
+stash
+late
+postland =\uD83D\uDE00b =
+report
+late
+report
+report
+send =中x =
+stash
+stash
+report
+stash
+stash
+stash
+stash
+stash
+send = =。a
+put =b\uDE00 2
+new = 0 1
+~delay 3
+stash
+~delay 3
+back 1 1
+~delay 3
+report
+send = =文\uD83D\uDE00
+stash
+late
+put = 1
+report
+send =中 =文
+~delay 1
+postland =文 =
+late
+send = =中
+~delay 1
+~delay 2
+report
+land
+land
+stash
+~delay 4
+report
+new =文\uD83D\uDE00。x\uDE00\uD83D 2 1
+late
+send = =b\uD83D
+report
+stash
+send =b\uD83D =。文
+report
+~delay 0
+pre 2,8=\uD83D\uDE00
+tick 322
+report
+late
+late
+stash
+~delay 1
+stash
+~delay 3
+late
+send = =
+~delay 0
+send =\uD83D\uDE00\uDE00 =
+sens 1
+send = =a。
+send =。文 =
+late
+new =\uDE00\uD83D 1 0
+late
+~delay 3
+~delay 0
+finishC
+send = =\uDE00
+late
+report
+send =\uDE00 =
+~delay 1
+send = =x
+report
+~delay 0
+send = =。
+late
+send =a =xx
+late
+~delay 1
+stash
+put =\uDE00文 2
+send = =中
+appSelect 4 4
+send =\uDE00 =
+stash
+stash
+new =b\uD83D\uDE00。 4 1
+report
+send = =
+appSets =ax
+late
+send =aa =bx
+late
+send =bx =\uD83D\uD83D\uDE00
+field 1
+~delay 4
+late
+postland =\uD83D\uD83D\uDE00 =
+late
+postland = =abb
+stash
+report
+send =文文 =b
+stash
+send = =文文
+send =。。 =\uDE00
+stash
+stash
+tick 597
+~delay 0
+stash
+new =ba\uDE00。 1 1
+stash
+late
+~delay 0
+report
+appSelect 3 2
+send =文文 =\uD83D\uDE00x
+tick 247
+~delay 4
+~delay 3
+late
+code 0,8=x。。,0=。
+appReplace 2 6 =a\uD83Da
+late
+~delay 1
+stash
+report
+send =。\uDE00 =\uD83D
+send =\uD83D =
+report
+send = =。
+send =\uD83D中 =
+report
+send = =
+field 1
+new =中 0 0
+type =《
+postland = =中\uDE00
+~delay 3
+acode =b
+quiet sel 1 0
+send =中\uDE00 =x
+report
+~delay 2
+send =x =
+send = =\uDE00x
+late
+type =　
+pre 0,8=
+~delay 2
+send =\uDE00x =\uDE00
+send =。\uD83D\uDE00 =\uD83D
+appSets =中。\uDE00
+report
+send =x\uD83D\uDE00 =
+~delay 1
+report
+send = =文文
+stash
+late
+new =\uD83D\uDE00\uDE00 0 1
+send = =\uD83D\uD83D
+report
+late
+stash
+send =中 =
+post = =文。中
+avail 1
+~delay 3
+report
+send = =
+send = =b
+stash
+report
+late
+field 2
+report
+land
+~delay 2
+stash
+send =。\uDE00 =\uD83D\uDE00
+offset -2 1
+send =\uD83D\uDE00 =
+late
+pre 3,8=b,0=bb
+new =。 1 1
+report
+report
+late
+send =b =\uD83D
+send = =a
+stash
+finishC
+send =a =
+late
+late
+post = =文文。
+postland =文文。 =。\uD83D\uDE00\uDE00
+report
+~delay 0
+tick 612
+stash
+~delay 3
+report
+stash
+report
+reveal 0
+send =。\uD83D\uDE00\uDE00 =\uD83D中
+land
+stash
+new = 0 0
+record 5,0=,8=\uD83D\uDE00\uD83D\uDE00\uD83D
+late
+stash
+stash
+stash
+pre 5,0=,8=\uD83D\uDE00\uD83D\uDE00\uD83D
+late
+send =b。 =
+send = =
+stash
+report
+~delay 2
+late
+send =中 =a
+report
+stash
+late
+send =a =
+stash
+send = =
+stash
+send = =
+late
+~delay 1
+new =中文。中\uDE00 0 0
+late
+send = =
+~delay 0
+stash
+stash
+send = =xa
+acode =中\uD83D\uDE00
+~delay 1
+stash
+late
+report
+stash
+send = =
+~delay 2
+late
+send = =\uD83D\uDE00
+stash
+stash
+report
+send =\uD83D\uDE00 =
+stash
+stash
+late
+send = =。b
+new =\uD83D\uDE00\uD83Da 3 1
+~delay 0
+report
+send = =。
+stash
+report
+report
+report
+report
+send =。 =a
+report
+stash
+late
+stash
+report
+tick 219
+around 1 1 =x\uD83D\uDE00\uD83D 2
+report
+late
+~delay 4
+send =\uDE00\uD83D\uDE00 =b
+~delay 0
+land
+report
+send =xb =
+new =。文\uDE00a\uD83D\uDE00\uDE00 7 1
+report
+drops 0
+stash
+report
+stash
+send = =a
+~delay 1
+stash
+~delay 1
+delsel
+send =a =
+send = =x
+send =a\uDE00 =x\uDE00
+~delay 4
+send =x\uDE00 =
+pre -1,8=a\uD83Dx
+send = =中
+send =\uD83D。 =
+~delay 0
+late
+send =\uDE00。 =文
+~delay 2
+late
+report
+new =a。文\uD83D\uDE00\uDE00 6 1
+late
+send = =。
+send =。 =
+send = =a
+late
+report
+late
+stash
+send = =\uD83D\uDE00
+late
+~delay 0
+~delay 1
+send =\uD83D\uDE00 =文
+send =文 =a\uDE00
+send =a\uDE00 =\uD83D
+send =\uD83D =中
+late
+report
+send =中 =
+drops 1
+postland = =文\uD83D\uDE00\uD83D\uDE00
+stash
+stash
+pre -1,8=
+new =文aa 1 1
+send = =\uDE00b
+late
+land
+send =\uD83D\uDE00文 =\uD83D
+send =文 =ax
+send =ax =中。
+report
+~delay 2
+send =中。 =文
+~delay 4
+report
+send =文 =。b
+back 0 0
+send =。b =文
+~delay 0
+late
+send =文 =中b
+~delay 2
+stash
+send =文 =中
+stash
+report
+send =中 =x中
+report
+new =\uDE00\uDE00中\uD83D。 1 1
+land
+delsel
+appSelect 3 1
+lforget
+report
+send = =
+late
+late
+report
+land
+send =。 =b文
+appSets =\uD83D
+stash
+put =。\uDE00 -1
+pre 6,8=文文中,8=\uD83D\uDE00\uDE00
+post =b文 =。
+report
+send =。 =\uDE00。
+report
+late
+report
+~delay 4
+send =\uDE00。 =
+land
+new =b 0 1
+vrestart 1 0 -1
+stash
+~delay 4
+~delay 4
+stash
+stash
+send = =\uDE00中
+stash
+pforget
+stash
+send = =a\uD83D\uDE00
+sens 1
+land
+late
+~delay 1
+send =a\uD83D\uDE00 =\uD83D\uDE00。
+stash
+report
+postland =\uD83D\uDE00。 =
+voice -1,8=\uDE00\uDE00
+send = =\uD83D文
+report
+late
+report
+new = 0 1
+~delay 1
+report
+late
+~delay 1
+report
+~delay 2
+send =a =
+post = =b
+~delay 0
+put =中x 2
+send = =\uD83D
+send =\uD83D =文
+put = 2
+pre -1,0=
+send =文 =
+send = =\uD83D
+send =\uD83D =中文
+send =中文 =
+report
+send = =。\uD83D\uDE00
+late
+put = 1
+voice 5,0=\uD83D\uDE00,0=b\uD83D\uDE00
+pre 1,0=\uD83D\uDE00,0=b\uD83D\uDE00a
+new =a\uDE00文b 4 0
+report
+report
+send = =
+send = =
+appSets =a\uD83D\uDE00\uD83D\uDE00\uD83D
+report
+send = =\uD83D
+send =\uD83D =
+send =。 =ax
+late
+report
+report
+report
+send = =b
+report
+~delay 1
+late
+lforget
+report
+sens 0
+report
+late
+stash
+late
+new =xa 0 1
+pre 2,0=中文,8=
+tick 530
+sens 1
+stash
+finishC
+report
+~delay 3
+code 0,0=文。
+land
+stash
+send =\uD83Dx =\uDE00\uD83D\uDE00
+back 1 0
+~delay 1
+~delay 2
+del 2 2 0
+send = =\uD83D
+late
+stash
+~delay 3
+send = =中\uD83D
+~delay 0
+~delay 3
+stash
+report
+new =x 0 1
+send =中x =文
+send =文 =x
+report
+stash
+late
+report
+late
+stash
+~delay 2
+land
+~delay 3
+report
+~delay 0
+offset 0 2
+send =。。 =中
+report
+send =文中 =\uD83D\uDE00
+post =\uD83D\uDE00 =\uD83D\uDE00中b
+late
+stash
+report
+code 1,8=a,0=
+appSelect 5 3
+back 1 0
+new = 0 0
+send = =\uD83D\uDE00。
+report
+report
+send =\uD83D\uDE00。 =\uD83Da
+late
+send =\uD83Da =
+lforget
+late
+land
+stash
+send =文 =
+report
+report
+send = =a
+send =a =
+~delay 3
+report
+send = =\uDE00
+send =\uDE00 =
+stash
+stash
+tick 216
+lforget
+sens 1
+new =b 0 1
+lforget
+stash
+pre 1,8=中,8=
+send = =中中
+~delay 1
+appSelect 2 3
+send =中中 =\uDE00
+stash
+send =\uDE00 =
+~delay 0
+send = =\uDE00
+report
+stash
+late
+late
+send =a =
+appSets =文。b\uD83Dx中
+report
+~delay 1
+late
+report
+avail 1
+finishC
+~delay 3
+new =\uDE00a\uD83D\uD83D文文 3 0
+report
+stash
+postland = =中x
+report
+~delay 2
+report
+~delay 0
+code 3,8=,0=a\uDE00b
+send =中x =
+stash
+avail 1
+send =\uD83D\uDE00 =
+tick 250
+send = =
+land
+postland = =
+send =中 =文\uD83D\uDE00
+appDrop
+report
+send =ax =b。
+stash
+~delay 0
+vrestart 1 1 13
+late
+new =\uD83D\uDE00 2 0
+late
+send = =
+report
+~delay 1
+send = =\uDE00文
+appDrop
+report
+stash
+stash
+report
+~delay 1
+send = =中中
+stash
+report
+report
+~delay 0
+land
+send =\uD83D文 =a
+stash
+send =a =x。
+stash
+stash
+postland =x。 =
+send =文 =
+new =\uD83D\uDE00\uD83Dxa 5 1
+report
+send =\uD83D\uDE00 =
+jump 6 2 6 -1
+late
+late
+send =\uD83Da =bb
+late
+late
+send =bb =a
+~delay 0
+stash
+stash
+send =a =\uDE00
+report
+send =\uDE00 =
+sens 1
+stash
+send =ab =
+report
+send = =。b
+send =。b =\uDE00
+~delay 3
+cancel
+~delay 4
+new =a。 2 1
+pre -1,0=文中
+send = =文
+send = =x
+send =x =文
+send =文 =b
+send =b =
+~delay 0
+late
+send = =a\uDE00
+cancel
+type =)a
+~delay 0
+~delay 2
+~delay 1
+late
+put = -1
+send =a\uDE00 =
+send =。 =x\uD83D\uDE00
+late
+send =x\uD83D\uDE00 =x
+report
+stash
+stash
+stash
+new =bxb中\uD83D\uDE00a 0 1
+pre 3,8=a,0=xb
+~delay 3
+report
+late
+from 4 4
+late
+stash
+send = =
+~delay 0
+~delay 2
+send = =\uDE00\uD83D
+pre 2,0=x\uD83D\uD83D,0=。
+send =\uD83D\uDE00x =
+send =\uD83D中 =中\uD83D
+report
+report
+~delay 3
+~delay 0
+~delay 0
+send =\uD83D\uDE00中 =文b
+stash
+stash
+send = =。
+report
+new =\uD83D\uDE00中x\uD83D\uD83D中 4 1
+report
+late
+~delay 2
+stash
+put =中 -1
+stash
+send =\uD83D\uDE00\uD83D\uDE00 =b中
+postland =b中 =\uD83Dbx
+stash
+send =\uD83Dbx =
+post = =\uD83D中文
+code 3,8=文a,8=x
+~delay 4
+stash
+code 2,8=\uD83D。,0=
+report
+appSets =b\uDE00
+post =中文 =。a
+late
+report
+late
+stash
+report
+late
+new =\uDE00a中 1 1
+land
+report
+send =a\uD83D\uDE00 =。
+send =。 =
+voice 0,0=\uD83D
+~delay 2
+late
+stash
+report
+stash
+~delay 3
+send =中 =\uDE00
+~delay 0
+stash
+send =b =中
+report
+report
+report
+appSets =\uD83Da\uD83D文中
+pre 0,0=,8=
+finishC
+~delay 1
+report
+send =b =x文
+new =a中x 0 1
+late
+late
+send = =a
+appSets =x\uDE00
+stash
+send =。b =b
+land
+report
+pre 3,0=,8=b。x
+~delay 2
+send =b =a
+late
+send =\uDE00。 =\uD83D
+postland =\uD83D =a\uD83D\uDE00\uD83D
+send =a\uD83D\uDE00\uD83D =\uDE00
+send =中\uDE00 =
+postland = =\uDE00
+late
+~delay 0
+stash
+send =b =。b
+postland =。b =\uDE00
+send =\uDE00 =
+send = =
+new =。\uDE00x文\uD83D\uDE00 3 0
+report
+send =\uD83D\uDE00\uD83D\uDE00 =\uD83D\uDE00b
+~delay 3
+report
+report
+stash
+postland =\uD83D\uDE00b =a\uD83D\uDE00
+late
+send =中\uD83D\uDE00 =\uD83D\uDE00。
+type =《
+field 2
+report
+field 2
+late
+sens 0
+~delay 4
+~delay 0
+send =\uD83D\uDE00。 =。
+send =\uD83D\uD83D =
+send = =
+finishC
+~delay 1
+~delay 1
+send =\uD83D\uD83D =\uD83D
+new = 0 0
+offset 1 1
+late
+stash
+late
+~delay 0
+report
+send =\uDE00 =b。
+tick 187
+~delay 4
+late
+restart 0
+send =文中 =\uD83D\uDE00
+late
+late
+~delay 4
+stash
+~delay 2
+report
+sens 1
+postland =\uD83D\uDE00 =
+late
+late
+send = =。\uD83D
+send =x中 =\uD83D\uDE00
+new =\uD83D\uDE00 1 1
+land
+lforget
+send =中 =文\uDE00
+send =\uDE00b =
+pcommitted =」” 0 2
+send = =\uD83D
+send =\uD83D =xa
+late
+late
+late
+~delay 3
+stash
+send =xa =
+finishC
+late
+land
+send = =\uDE00\uD83D
+report
+late
+stash
+late
+send = =
+report
+report
+new =中xb。 1 1
+stash
+stash
+report
+~delay 2
+send =\uDE00 =b
+~delay 4
+stash
+~delay 2
+late
+send =\uD83D\uDE00 =
+stash
+appSelect 4 1
+land
+late
+send =a =\uD83D\uDE00
+report
+send =\uD83D\uDE00 =
+report
+pre 0,8=
+record 0,0=
+stash
+send =\uD83D =
+send =中 =
+send = =b中
+new =。\uD83D 0 1
+report
+stash
+stash
+send = =b
+send =文 =中
+stash
+stash
+postland =中 =\uD83Da。
+record 4,8=a\uDE00,0=a中
+record 3,8=a\uDE00,0=a中
+report
+postland =\uD83Da。 =ax
+report
+~delay 3
+send =ax =a中
+report
+~delay 2
+~delay 4
+send =a中 =中
+sens 1
+appSets =b\uD83Db
+report
+late
+report
+new = 0 1
+vrestart 0 0 0
+~delay 4
+late
+~delay 2
+stash
+land
+late
+appSelect 0 0
+send = =文。
+send =中\uDE00 =文。
+late
+report
+send = =\uD83D
+late
+stash
+post =\uD83D =。\uDE00
+~delay 1
+send =\uDE00。 =
+send =中 =x
+send =x =a文
+lforget
+put =中 1
+report
+report
+new =\uD83Dxa中 0 0
+stash
+~delay 2
+send = =a。
+send =a。 =中
+stash
+~delay 2
+send =文。 =\uD83D\uDE00\uDE00
+stash
+voice 1,0=文。,0=。\uD83D\uD83D
+send =\uD83D\uDE00\uDE00 =\uD83D\uDE00
+~delay 2
+report
+late
+send =\uD83D\uDE00 =x中
+late
+~delay 1
+send =中 =
+lforget
+stash
+send = =中
+land
+post =中 =
+stash
+late
+new =\uDE00文\uD83Dxxa 2 0
+jump 3 7 5 0
+tick 259
+send = =
+stash
+late
+send = =
+send = =中x
+send =b。 =\uD83D\uDE00文
+send =\uD83D\uDE00文 =
+send = =
+~delay 1
+~delay 0
+send = =\uDE00文
+late
+late
+send =\uDE00文 =文
+send =文 =
+report
+put =。\uD83D 2
+~delay 4
+~delay 4
+~delay 3
+report
+report
+new =x 0 0
+stash
+~delay 0
+report
+send = =文文
+drops 0
+send = =\uDE00b
+send =\uDE00b =x
+land
+report
+~delay 1
+back 0 0
+report
+send =b文 =bx
+send =。 =
+appSets =
+report
+lforget
+report
+report
+appSets =文b\uD83D\uDE00a
+send =。 =中
+report
+delsel
+send =中 =文
+new =\uD83D 1 1
+send =中 =\uD83D
+send =\uD83D =
+send = =\uD83D\uDE00\uDE00
+send =x中 =中中
+late
+~delay 2
+report
+land
+stash
+~delay 0
+voice 6,8=\uD83D\uDE00x。,0=\uD83D中
+stash
+late
+late
+send = =\uD83D\uDE00x
+~delay 3
+pforget
+~delay 0
+put = -1
+~delay 2
+stash
+stash
+voice -1
+send =\uD83D\uDE00x =bb
+new =文\uD83D\uDE00文a 0 1
+~delay 1
+report
+late
+late
+~delay 0
+late
+late
+~delay 0
+send = =。
+late
+send =。 =ba
+~delay 2
+post =ba =文。
+~delay 3
+late
+report
+stash
+post =文。 =a文。
+late
+send = =
+send = =\uD83D
+send =a\uDE00 =a。
+~delay 3
+report
+new =xb\uD83D\uDE00\uDE00文 4 1
+late
+late
+~delay 2
+stash
+back 1 0
+type =「
+sens 1
+report
+send =\uD83D\uDE00a =
+late
+report
+report
+send = =\uD83D
+delsel
+stash
+send =\uD83D =。
+send =。 =
+report
+~delay 0
+late
+~delay 1
+back 1 0
+report
+sel 1 3
+new =文bb 3 1
+late
+~delay 4
+stash
+send = =\uDE00
+postland =\uDE00 =
+report
+late
+late
+late
+stash
+send = =中\uDE00
+send =文。 =
+stash
+~delay 4
+send = =
+stash
+send =\uD83D\uDE00 =\uDE00文
+land
+stash
+~delay 1
+stash
+report
+late
+late
+new =中x 1 0
+~delay 4
+postland = =a
+late
+send =a =
+send = =x\uD83D
+late
+send =x\uD83D =b文
+send =b文 =\uD83D
+~delay 4
+send =中 =
+land
+send =xa =
+late
+send = =a
+stash
+late
+postland =a =文
+stash
+stash
+~delay 0
+~delay 0
+land
+jump 1 8 6 2
+report
+new =。\uD83D\uDE00\uDE00 1 1
+field 1
+send = =
+send =aa =
+send =\uD83D\uDE00。 =
+send = =bx
+stash
+report
+~delay 4
+~delay 2
+send =bx =a
+send =a =x
+report
+~delay 2
+send =x =
+put =\uD83D\uDE00b 1
+stash
+send = =
+~delay 4
+tick 82
+stash
+send = =中\uDE00
+late
+late
+send =b =\uDE00
+new =\uD83D。 1 1
+late
+late
+send = =\uD83D\uDE00
+report
+report
+send =\uD83D\uDE00 =
+~delay 3
+send =a =x中
+send = =a
+~delay 2
+send =a =。
+stash
+send = =\uDE00
+land
+send =\uDE00 =\uDE00
+post =\uDE00 =\uD83D\uDE00\uD83D\uDE00
+stash
+stash
+send =\uD83D\uDE00\uD83D\uDE00 =文。
+appSets =b。\uDE00\uD83D。
+~delay 3
+report
+late
+late
+new =文xb\uD83D\uDE00 0 1
+send =\uD83D\uDE00a =\uD83D\uDE00
+~delay 1
+send =\uD83D文 =
+land
+land
+drops 1
+report
+bcode null
+stash
+late
+stash
+send =中 =中中
+lforget
+stash
+send =。b =b
+~delay 0
+~delay 0
+send =a =x文
+post =x文 =中\uDE00a
+~delay 1
+~delay 4
+report
+late
+send =中\uDE00a =
+new =\uDE00x\uDE00 0 1
+stash
+~delay 1
+land
+late
+put =b文 0
+appSelect 0 4
+postland = =x
+sens 0
+~delay 4
+land
+offset -2 -1
+code 1,8=\uDE00,0=
+report
+late
+send =文b =
+reveal 2
+late
+post = =。x\uD83D
+send =。x\uD83D =
+send =文\uD83D =
+late
+send =x\uD83D =
+~delay 4
+send =中 =
+new =\uDE00a 0 0
+send =\uD83D\uDE00 =
+stash
+send = =。
+postland =。 =
+report
+report
+late
+send = =
+stash
+report
+send =ax =文a
+pre 0,0=
+~delay 2
+~delay 1
+report
+~delay 1
+send =文文 =
+send = =a\uDE00
+send =\uDE00 =
+appSets =文\uD83D\uDE00。
+late
+pre 2,8=\uD83D\uD83D
+drops 1
+report
+new =\uD83D中\uD83D\uDE00。\uD83D 3 0
+report
+send = =
+~delay 0
+send =。 =文
+late
+leave 0
+send =x。 =
+~delay 2
+late
+report
+send = =文
+late
+stash
+send =\uD83D中 =
+report
+stash
+send =x =
+report
+report
+stash
+late
+report
+send = =。
+report
+new =\uD83D\uDE00b\uDE00 0 1
+late
+send = =
+stash
+report
+postland = =\uD83D文x
+send =中中 =中\uDE00
+land
+send =中\uDE00 =
+post = =。\uD83D文
+send =。\uD83D文 =x中
+report
+pre -1,0=x\uD83D\uDE00,0=文\uDE00b
+stash
+send = =
+sens 1
+late
+report
+appSets =b中
+from 1 2
+send = =
+stash
+sens 1
+stash
+send = =\uDE00
+new =。\uDE00b中\uDE00b 5 1
+drops 1
+report
+report
+late
+~delay 0
+sel 1 2
+late
+report
+late
+late
+report
+stash
+send = =x
+~delay 3
+finishC
+send =中\uD83D =\uD83D\uD83D\uDE00
+put = 1
+late
+stash
+late
+land
+report
+send =b =\uD83Dx
+~delay 4
+new =\uD83D\uDE00xb\uDE00。 4 1
+stash
+post = =b
+send =b =bb
+stash
+send =bb =
+send = =。
+send =。 =\uD83Dx
+send = =\uD83Dx
+report
+stash
+late
+field 0
+field 2
+send =\uD83Dx =\uDE00\uD83D\uDE00
+send =b\uDE00 =
+stash
+~delay 1
+report
+send =x\uD83D\uDE00 =\uD83D\uD83D
+~delay 1
+~delay 4
+send =\uD83D\uDE00a =\uD83D
+stash
+late
+new =\uD83D文x\uDE00b 0 1
+late
+finishC
+send = =x\uD83D\uDE00
+late
+report
+report
+field 1
+late
+send =x\uD83D\uDE00 =。\uD83D\uDE00
+finishC
+appSelect 6 4
+send =。x =。
+late
+send =\uD83Da =\uDE00\uDE00
+late
+send =\uDE00\uDE00 =x。
+stash
+~delay 4
+late
+send =ba =x
+pre 3,8=aa\uD83D\uDE00,0=\uD83D\uDE00\uD83D\uDE00
+late
+send =x =
+land
+new =x文 2 1
+send = =
+report
+report
+~delay 2
+send =文 =\uD83D\uD83D\uDE00
+send =。x =ax
+report
+report
+send =ax =\uD83D\uDE00
+report
+report
+post =\uD83D\uDE00 =b中
+report
+send =b =b
+report
+send =b =ba
+late
+send =ba =
+report
+late
+stash
+~delay 4
+report
+late
+new =中文a 1 1
+stash
+report
+report
+~delay 2
+send = =中\uD83D
+report
+send = =\uDE00
+drops 0
+tick 907
+send =\uDE00文 =
+send = =。
+report
+late
+send =。 =
+send = =\uD83D\uDE00b
+send =\uD83D\uDE00b =\uD83D\uDE00b
+~delay 3
+send =\uD83D\uDE00b =\uD83D\uDE00
+report
+stash
+~delay 2
+send =\uD83D\uDE00 =b\uDE00
+send =中 =
+late
+new =\uD83D。\uDE00中\uDE00。 3 0
+send = =\uDE00
+~delay 0
+report
+send =\uDE00 =
+put =文文 3
+send =\uD83D =\uD83D\uDE00
+~delay 3
+stash
+~delay 2
+~delay 4
+cancel
+send =\uD83D\uDE00 =a
+send = =b。
+~delay 1
+~delay 0
+late
+send = =
+report
+send =x =文\uD83D
+send =文\uD83D =
+send = =
+finishC
+late
+stash
+new = 0 1
+late
+send = =b
+land
+send =b\uD83D\uDE00 =文\uD83D
+report
+late
+send =文\uD83D =
+send = =bb
+stash
+stash
+report
+postland =bb =
+report
+late
+land
+~delay 1
+late
+put = 0
+report
+late
+late
+send = =\uD83D中
+late
+late
+new =。 1 1
+~delay 4
+late
+send = =\uDE00x
+report
+stash
+late
+send = =文x
+report
+report
+stash
+~delay 2
+land
+send = =文\uDE00
+late
+pre -1,0=b文
+send =\uD83D。 =
+send =xx =
+tick 242
+late
+send = =
+late
+send =b。 =中
+late
+del 0 2 1
+new =ba文 1 1
+land
+stash
+send = =x
+send =文 =。\uD83D\uDE00
+~delay 4
+~delay 4
+stash
+send =x =b
+post =b =文
+report
+stash
+stash
+field 0
+appSets =。b中b
+code 5,8=。\uD83D\uDE00\uD83D,8=\uD83D\uDE00
+send = =
+~delay 4
+jump 11 7 0 -1
+send = =文文
+report
+record 3,8=x,0=a\uDE00
+report
+put =\uDE00。\uDE00 1
+land
+new =。中\uD83D\uDE00\uD83D 0 1
+report
+late
+from 2 0
+stash
+send =中 =b文
+pre 2,0=\uDE00\uDE00
+appDrop
+post =b文 =a
+report
+put =中 0
+send =a =。x
+stash
+late
+~delay 3
+~delay 2
+stash
+send =x =
+stash
+stash
+lforget
+stash
+~delay 2
+late
+~delay 3
+new = 0 1
+report
+stash
+postland = =\uD83D\uDE00
+appSets =x中a\uD83Dx
+late
+send =\uD83D\uDE00 =\uDE00。
+~delay 3
+stash
+report
+tick 873
+report
+~delay 0
+report
+report
+drops 0
+leave 0
+~delay 3
+stash
+send =\uD83D\uDE00\uD83D\uDE00 =
+sens 1
+report
+~delay 2
+late
+sens 1
+new =\uD83Dbb\uD83D\uDE00 3 0
+report
+postland = =\uD83D\uDE00
+send =\uD83D\uDE00 =
+late
+report
+lforget
+report
+send =中\uD83D =\uDE00
+stash
+send =\uDE00 =
+late
+land
+appSelect 1 6
+stash
+late
+~delay 4
+report
+send = =
+send = =xx
+report
+~delay 3
+late
+send =xx =文\uD83D
+report
+new =\uDE00文文\uD83D中。 1 0
+report
+send = =a
+send =中文 =
+report
+stash
+avail 1
+report
+acode =\uD83D中
+~delay 2
+report
+send =\uDE00 =a
+voice 0,0=,0=
+late
+late
+send =a =
+record 0,0=
+send =中文 =a
+late
+report
+stash
+report
+lforget
+stash
+report
+new =。\uD83D。\uD83D\uDE00\uD83D\uDE00 2 1
+send =a =
+sens 1
+appSelect 5 5
+late
+send = =\uD83D
+vrestart 0 0 2
+put = 2
+late
+send = =
+sens 1
+appDrop
+late
+send = =中
+send =中 =\uDE00
+stash
+late
+stash
+send =\uDE00 =。x
+send =。x =中
+send =a =
+post =文 =\uD83D\uDE00\uD83D
+late
+stash
+send =\uD83D\uDE00\uD83D =中a
+new =\uDE00\uD83D 0 1
+report
+stash
+late
+~delay 1
+send =a =。
+~delay 3
+send =\uD83D。 =\uD83D\uDE00
+late
+record 0,0=\uDE00中
+send =\uD83D\uDE00 =\uDE00\uD83D\uDE00
+post =\uDE00\uD83D\uDE00 =\uD83D\uDE00
+stash
+restart 1
+postland =\uD83D\uDE00 =中aa
+late
+report
+sens 1
+late
+report
+report
+appSelect 5 0
+send =\uDE00x =\uD83D\uDE00a
+late
+put =中 3
+new =\uD83D\uDE00bb\uD83D\uDE00文x 1 0
+late
+stash
+stash
+send =中b =\uD83D
+field 2
+record -1
+stash
+stash
+stash
+send =\uD83D =x中
+send =x中 =\uD83D\uDE00
+stash
+~delay 3
+send =\uD83D\uDE00 =
+from 9 0
+late
+~delay 1
+late
+send = =
+send =a =
+send = =
+postland = =
+~delay 2
+~delay 1
+new =a中xa\uDE00 0 1
+send =\uDE00x =\uDE00文
+send =中 =。
+stash
+~delay 3
+send =。 =
+report
+land
+send = =b\uDE00
+report
+appReplace 7 7 =中\uD83D\uDE00a
+~delay 1
+report
+stash
+send =b\uDE00 =\uDE00x
+stash
+send = =a
+code 1,0=,8=\uDE00\uD83Db
+send =a =文
+report
+sens 0
+report
+send =文 =
+send =a。 =
+~delay 3
+new =\uD83D\uDE00。中\uD83D\uDE00 3 1
+post = =x\uD83D\uDE00
+late
+report
+report
+report
+drops 0
+stash
+report
+~delay 3
+send =a\uDE00 =文\uD83D
+send = =。\uDE00
+send =。\uDE00 =\uD83D\uD83D\uDE00
+stash
+code -1
+late
+report
+stash
+report
+send = =
+report
+send = =
+report
+late
+~delay 1
+new =xa\uD83D\uDE00 3 1
+report
+report
+report
+send = =\uDE00
+back 1 0
+report
+stash
+stash
+~delay 4
+late
+report
+pre 0,0=b\uD83D\uDE00文,8=
+send = =\uD83D
+send =。 =中中
+send =\uD83D文 =
+report
+avail 1
+report
+send =x =b\uD83D\uDE00
+stash
+late
+~delay 0
+late
+record 1,0=b,0=
+new =中b 1 1
+late
+~delay 2
+send =b\uDE00 =
+stash
+type =「
+late
+late
+late
+cancel
+late
+stash
+stash
+back 1 0
+~delay 0
+stash
+report
+around 2 2 = 2
+late
+late
+finishC
+~delay 4
+late
+~delay 3
+pre 4,8=\uDE00\uD83D\uDE00\uDE00
+new =中\uD83D\uDE00 3 1
+late
+late
+report
+~delay 1
+send = =
+send =\uD83D\uDE00 =\uDE00
+land
+stash
+report
+drops 1
+send =\uDE00 =文
+pre 4,8=b,8=。\uDE00\uD83D
+report
+report
+stash
+stash
+report
+send =ax =a\uD83D\uDE00
+stash
+snap 0
+~delay 2
+late
+appSets =\uD83D\uDE00\uD83D\uDE00x中文x
+late
+new =\uD83D\uDE00x 3 1
+stash
+report
+report
+late
+report
+drops 1
+sens 1
+stash
+send = =
+send = =a
+stash
+stash
+sens 1
+pre 1,8=中x
+~delay 3
+late
+avail 1
+land
+stash
+appSets =b中
+leave 0
+send =a =\uD83Da
+late
+report
+new =\uD83D\uDE00。b中文 1 1
+send =。\uD83D\uDE00 =
+put =\uDE00 -1
+stash
+~delay 4
+send =ax =\uDE00
+stash
+send =\uDE00 =文
+send =文 =
+late
+leave 0
+late
+send = =xx
+report
+report
+late
+report
+send =xx =a
+~delay 3
+lforget
+send = =文
+quiet put =文 -1
+late
+send =文 =b
+from 4 5
+new = 0 1
+late
+~delay 0
+land
+stash
+stash
+late
+report
+report
+send = =\uD83D\uDE00\uDE00
+~delay 1
+~delay 4
+report
+send =\uD83D\uDE00\uDE00 =b
+report
+~delay 1
+stash
+sel 1 2
+late
+send =\uDE00 =\uDE00
+stash
+send =。中 =
+quiet del 1 0 1
+send =\uDE00 =。。
+code 2,0=b\uD83D,0=b
+new =。x。xb\uD83D\uDE00 0 0
+~delay 4
+report
+sens 1
+cancel
+late
+late
+send = =ba
+~delay 2
+late
+send =a =
+report
+send =文 =中
+~delay 4
+send = =
+around 2 2 =\uDE00 0
+~delay 3
+report
+send = =文
+tick 624
+~delay 2
+report
+land
+send =文 =
+late
+new = 0 1
+send = =\uDE00
+report
+type =“
+appSets =\uD83D\uDE00文文
+land
+put =\uDE00x 2
+put =文x文 0
+late
+report
+~delay 1
+send = =b
+report
+send =b =b
+~delay 0
+report
+report
+send =b =文
+send =。文 =\uDE00\uD83D
+~delay 0
+send = =\uDE00a
+around 0 0 =。中文 0
+send =\uDE00a =。中
+late
+~delay 3
+new =xa 0 1
+send = =a
+send =a =a\uD83D
+send =a =\uD83Db
+late
+stash
+~delay 2
+pre 0,0=\uDE00
+stash
+send = =。a
+stash
+pre -1,8=文
+late
+stash
+send = =
+send =x =
+report
+~delay 2
+avail 1
+late
+pre 4,0=xa文,0=\uD83D
+stash
+stash
+late
+send =x =中x
+new =a\uDE00。中 4 0
+field 1
+late
+code 2,8=文\uD83D
+send = =。
+send =。 =\uD83D\uDE00
+late
+send =\uD83D\uDE00 =
+drops 0
+send = =
+stash
+snap 0
+~delay 3
+report
+send = =b
+send =b =
+report
+~delay 1
+send = =
+stash
+stash
+land
+~delay 4
+stash
+stash
+new = 0 1
+report
+postland = =x。
+report
+report
+~delay 4
+report
+report
+late
+drops 1
+around 2 1 =文。文 0
+pre -1,8=文,8=
+report
+land
+report
+late
+stash
+stash
+stash
+stash
+late
+postland =x。 =中b。
+report
+late
+report
+new =\uD83D\uDE00。 0 1
+delsel
+land
+late
+late
+send =\uD83D文 =x\uD83D\uDE00
+late
+report
+send =。 =x
+send =bx =
+send =ab =
+send = =
+report
+send =。 =。
+stash
+~delay 3
+send =。 =\uD83D文
+~delay 1
+code 2,0=中x
+stash
+late
+send = =文b
+post =文b =a\uD83D
+stash
+report
+new =文a 1 0
+send = =
+send = =文\uDE00
+leave 1
+late
+stash
+send = =文\uD83D
+send =文\uD83D =文
+appSets =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00中x
+delsel
+report
+sens 1
+report
+stash
+send = =
+send = =文
+send =\uD83D =
+send = =
+report
+sens 1
+postland = =\uD83D\uDE00b
+type =　
+land
+send = =
+send = =。文
+new =x\uD83D\uDE00中中文\uD83D 0 1
+lforget
+send =ax =
+~delay 3
+late
+post = =a
+report
+~delay 3
+land
+report
+stash
+send = =
+sens 1
+~delay 1
+drops 1
+late
+offset 2 -1
+report
+~delay 4
+vrestart 1 3 -1
+report
+stash
+type =「
+postland = =
+~delay 3
+new =a 0 1
+stash
+late
+field 1
+appSets =
+late
+send =\uDE00 =x\uDE00
+send = =
+put =中x\uD83D 3
+~delay 1
+send =。 =\uD83D\uDE00
+~delay 4
+land
+send =\uD83D\uDE00 =
+~delay 4
+stash
+stash
+late
+send = =中文
+~delay 2
+~delay 3
+send =中文 =\uDE00
+stash
+late
+appSelect 7 6
+new =。\uD83D\uDE00\uD83D 1 1
+send = =\uDE00
+late
+send =。x =\uD83D\uDE00
+report
+send =ab =
+report
+report
+postland = =
+put = 1
+report
+send = =。
+send = =
+~delay 1
+~delay 2
+delsel
+stash
+tick 265
+~delay 4
+report
+sens 1
+send = =xa
+send = =\uDE00\uD83D\uDE00
+report
+send =。a =\uDE00a
+new =\uD83Db。 3 1
+stash
+late
+postland = =x\uD83D\uDE00
+~delay 0
+tick 191
+send =x\uD83D =\uDE00b
+report
+~delay 2
+pre 4,0=a\uD83D\uDE00x
+stash
+report
+report
+~delay 1
+~delay 1
+send =文中 =\uD83D
+report
+~delay 1
+~delay 2
+report
+stash
+stash
+pre -1
+stash
+~delay 2
+new =。 0 0
+report
+~delay 3
+stash
+sens 1
+report
+late
+offset 0 0
+send =\uD83Db =
+report
+pre 5,0=\uD83D,0=\uD83D\uDE00\uD83D。
+post = =
+stash
+code 5,0=中\uD83Dx,0=中b
+~delay 4
+report
+late
+send =\uDE00a =xb
+stash
+send =xb =中
+pforget
+stash
+report
+stash
+send =中 =\uDE00
+new =b中a 2 1
+sens 0
+appSets =。
+~delay 4
+stash
+late
+stash
+stash
+send = =文
+send =文 =
+send = =x
+send =x =bx
+send =文 =\uD83D中
+send = =\uD83D中
+stash
+late
+late
+~delay 1
+report
+late
+field 1
+report
+stash
+send =\uD83D中 =bb
+late
+new =a\uDE00中\uDE00x 3 1
+late
+from 1 0
+send =\uD83D\uDE00\uD83D\uDE00 =
+sens 1
+send = =文
+stash
+stash
+jump 0 4 4 1
+tick 102
+~delay 2
+send =a =ab
+report
+late
+~delay 2
+send =。 =
+report
+report
+stash
+offset 1 0
+drops 0
+report
+~delay 2
+send =\uDE00。 =
+send = =\uD83Da
+new =b文中文 3 1
+type =《
+~delay 2
+report
+report
+stash
+stash
+stash
+from 4 4
+stash
+report
+send =\uD83D =
+~delay 0
+late
+late
+report
+postland = =\uDE00中\uD83D
+stash
+send =文b =。
+send =。 =a
+send = =文
+pre 2,0=\uD83D文
+report
+put =b\uD83D\uDE00 -1
+send =文 =\uD83D\uDE00。
+new =中x\uDE00\uD83Db 4 1
+late
+send = =\uDE00
+send =\uDE00 =
+send = =中\uD83D\uDE00
+pre 4,8=。a\uD83D\uDE00
+send =。x =\uD83D
+post =xa =
+type =(
+late
+send =a =中
+~delay 1
+stash
+stash
+send =中 =
+stash
+~delay 1
+stash
+send = =
+late
+report
+report
+send =b文 =\uDE00\uD83D\uDE00
+late
+late
+new =\uDE00x 1 1
+pre 0,8=
+send =。b =x。
+report
+late
+send =x。 =\uDE00
+send =\uDE00 =
+send = =ba
+drops 0
+~delay 0
+back 1 0
+send = =x
+report
+late
+send =x =x
+send =。x =a\uD83D\uDE00
+report
+report
+report
+late
+send =a =a
+report
+send =a =a
+stash
+report
+new =b\uD83D\uDE00 1 1
+report
+~delay 0
+report
+late
+send = =b文
+stash
+around 2 2 =文a 1
+send =\uDE00 =中a
+send = =\uDE00\uD83D
+sens 0
+stash
+land
+stash
+lforget
+late
+~delay 4
+late
+send =\uDE00\uD83D =\uD83D文
+stash
+send =\uD83D文 =
+send = =中
+send = =
+send = =
+late
+new =bx\uD83D\uDE00a 2 1
+pre -1,8=,0=
+send = =
+from 1 3
+~delay 3
+~delay 3
+tick 29
+late
+stash
+report
+stash
+pre 0,8=,0=
+stash
+pre 0,8=\uD83D中文
+~delay 2
+report
+late
+finishC
+stash
+late
+~delay 4
+stash
+report
+late
+put =x -1
+new =a\uDE00文 1 1
+send = =\uDE00
+code -1
+~delay 2
+late
+stash
+~delay 2
+report
+report
+late
+report
+late
+sens 0
+stash
+report
+send =\uDE00 =\uD83D\uDE00
+finishC
+send =\uD83D\uDE00 =\uD83D\uDE00b
+~delay 4
+late
+report
+send =\uD83D\uDE00b =
+report
+stash
+late
+new =。\uD83D\uDE00 0 1
+pre 3,8=,8=文\uDE00文
+stash
+~delay 0
+stash
+send = =
+stash
+late
+late
+send = =
+send = =a\uD83D
+~delay 1
+pre 2,8=x\uDE00
+~delay 4
+stash
+land
+~delay 2
+~delay 2
+stash
+send =x。 =。
+sens 1
+~delay 4
+pre -1,8=a。\uDE00,0=文
+report
+send =x =
+new =\uD83D\uDE00 1 1
+late
+stash
+report
+send = =
+send = =\uD83D
+send =\uD83D =
+send = =
+pforget
+postland = =文\uD83D
+send =文\uD83D =\uD83D\uDE00
+late
+report
+~delay 1
+report
+~delay 4
+pforget
+report
+send =\uD83D\uDE00 =
+report
+report
+late
+report
+send = =文
+send =\uD83D\uDE00\uDE00 =\uD83D
+new =中中ab文 5 1
+code 2,8=bx
+tick 125
+stash
+send = =。x
+put =\uD83D\uDE00中 0
+stash
+stash
+late
+late
+stash
+land
+postland =。x =b\uDE00\uDE00
+~delay 2
+send =b\uDE00\uDE00 =
+report
+stash
+late
+~delay 2
+report
+late
+sens 1
+report
+stash
+send = =\uD83Da
+new =\uD83D\uDE00a 0 1
+report
+pre 3,0=\uD83D,8=\uDE00a
+send = =文文
+~delay 1
+code 2,8=,8=。b
+~delay 4
+postland =文文 =\uD83D\uDE00\uD83D\uDE00x
+stash
+postland =\uD83D\uDE00\uD83D\uDE00x =x
+stash
+send =x =a文
+send =a文 =a
+report
+send =a文 =
+send =a =\uD83D\uDE00
+send =b文 =a
+send =\uDE00\uD83D\uDE00 =x
+late
+stash
+~delay 0
+~delay 1
+report
+late
+report
+new =\uD83D\uDE00a\uDE00中 0 0
+stash
+report
+send = =
+send = =文
+stash
+send =文 =
+send = =a
+send =a =
+send = =
+late
+~delay 3
+late
+late
+report
+delsel
+send = =
+send = =x
+report
+appSets =\uD83Dbx文\uD83D\uDE00\uDE00
+report
+~delay 3
+land
+land
+put =文中\uDE00 1
+new =。babb 1 0
+report
+stash
+finishC
+send = =\uD83D文
+report
+stash
+send =\uD83D文 =x
+field 1
+late
+code -1,0=b\uDE00
+report
+late
+finishC
+restart 0
+send =b\uD83D =\uDE00
+send =\uDE00 =\uDE00文
+~delay 0
+stash
+send = =
+report
+report
+~delay 2
+land
+stash
+new =\uDE00\uDE00文 0 1
+field 2
+late
+post =中 =\uD83D\uDE00
+late
+~delay 3
+~delay 2
+report
+avail 1
+send =\uD83D\uDE00 =\uD83D
+late
+lforget
+send =a\uD83D =。
+send =。 =
+report
+late
+send =b =
+late
+~delay 1
+late
+field 1
+report
+stash
+report
+late
+new =b\uDE00\uDE00 0 0
+send = =a\uD83D\uDE00
+report
+late
+report
+send =a\uD83D\uDE00 =
+send = =a
+send =a =x
+report
+delsel
+~delay 4
+stash
+stash
+report
+report
+send =中 =b
+~delay 2
+report
+send =b =xx
+post =xx =a。
+~delay 0
+send = =
+pre 0,0=
+stash
+send = =
+new =\uDE00\uDE00 1 1
+field 0
+cancel
+stash
+appSelect 2 0
+stash
+stash
+send = =x
+report
+stash
+sens 1
+appSets =\uD83Dax中文\uD83D\uDE00
+report
+stash
+send = =中
+report
+late
+pre -1,8=\uD83D\uD83D\uDE00中
+late
+send = =中文
+land
+send =中文 =
+stash
+~delay 1
+late
+new =文 0 1
+send =xx =文
+stash
+send =文 =
+pre 4,0=\uD83D\uDE00x文
+around 2 1 =\uD83D\uDE00 2
+report
+report
+land
+late
+late
+report
+land
+~delay 2
+postland = =
+late
+offset 1 2
+report
+send =a中 =
+report
+~delay 0
+report
+report
+late
+send =x =
+new =x\uD83D。。 0 1
+report
+~delay 3
+finishC
+appSelect 1 2
+stash
+stash
+stash
+code -1
+stash
+stash
+sens 1
+report
+late
+send = =b\uD83D
+send =b\uD83D =中中
+send =文 =。a
+put =b 0
+code 0,8=x中,0=x中
+report
+report
+report
+stash
+finishC
+post =。a =
+new =a文\uDE00文中 3 0
+send = =文b
+late
+field 0
+late
+~delay 3
+report
+report
+sens 1
+~delay 4
+late
+report
+~delay 1
+late
+send =文b =\uDE00\uD83D
+stash
+send =\uDE00\uD83D =\uD83D\uDE00\uDE00
+~delay 1
+report
+field 2
+land
+stash
+offset 1 1
+send = =xx
+stash
+new =中中 0 1
+send =\uDE00\uDE00 =bb
+late
+~delay 4
+send = =
+leave 1
+postland = =x\uD83D\uDE00
+report
+appSets =\uD83D\uDE00b\uD83D\uDE00x
+late
+~delay 4
+late
+late
+send = =\uD83D\uDE00
+send =\uD83D\uDE00 =x
+send =a =
+report
+report
+send = =文
+cancel
+stash
+pforget
+~delay 1
+stash
+send =文 =\uD83Da
+new = 0 1
+send = =b
+appReplace 1 1 =
+send =\uD83D文 =ab
+report
+~delay 0
+postland =ab =中b
+send =中b =文
+~delay 4
+finishC
+~delay 2
+stash
+send = =\uD83D\uDE00
+late
+report
+~delay 1
+send =\uD83D\uDE00 =。
+send =。 =
+post = =a
+~delay 0
+send =a =\uD83D
+late
+appSelect 0 2
+late
+quiet put =文\uD83D\uDE00 -1
+new =abx\uD83D 3 0
+~delay 3
+leave 1
+code -1,8=ba,8=
+pre 2,8=ba,8=
+~delay 3
+send = =
+~delay 2
+send =\uD83D\uDE00。 =\uD83D\uDE00x
+send = =。
+send =。 =
+send =\uD83Db =中中
+~delay 3
+leave 0
+~delay 1
+late
+send = =\uDE00\uD83D\uDE00
+sens 0
+report
+late
+~delay 3
+report
+~delay 2
+send =中x =b
+report
+new =\uD83D\uDE00xb\uD83D\uDE00\uD83D 6 1
+~delay 2
+stash
+acode null
+late
+late
+send = =\uD83D
+late
+report
+offset 1 2
+~delay 4
+send =\uD83D =。。
+late
+send =。。 =xb
+send = =a。
+late
+send =a。 =
+report
+send = =
+send =b =\uD83D。
+send = =
+put =文。 2
+report
+~delay 4
+send = =
+new =\uD83D\uDE00a\uD83D\uDE00文 4 1
+vrestart 1 3 6
+send = =
+stash
+send = =x
+send =x =a\uDE00
+put =x\uD83D 1
+report
+send =中\uDE00 =\uDE00。
+send = =\uD83D\uD83D
+report
+late
+report
+~delay 3
+lforget
+send =\uD83D\uDE00\uD83D =\uD83D\uDE00\uDE00
+jump 8 1 4 11
+late
+send =\uD83D\uDE00\uDE00 =
+report
+~delay 1
+send =文 =。
+sel 5 7
+report
+stash
+new =文\uD83D\uDE00x 2 0
+~delay 3
+late
+stash
+~delay 4
+send = =\uD83D\uDE00。
+send = =\uD83D\uDE00b
+report
+send =。 =\uD83D\uDE00
+stash
+stash
+stash
+stash
+stash
+send =\uD83D\uDE00 =
+send =文a =。中
+late
+~delay 4
+postland =。中 =a\uD83D\uD83D\uDE00
+send =a\uD83D\uD83D\uDE00 =
+late
+send = =文a
+send =b\uDE00 =\uD83D\uDE00
+appSelect 8 8
+send =\uD83D\uDE00 =
+new =文\uD83D\uDE00 1 1
+send = =中
+send =文 =\uD83Da
+postland =\uD83Da =\uDE00文。
+finishC
+send =\uDE00文。 =中b
+late
+send =中b =\uDE00x
+~delay 4
+report
+send = =b
+report
+stash
+send =b =b
+send =文中 =
+send = =b文
+report
+report
+stash
+drops 1
+send =b文 =。
+report
+report
+report
+pre 0,0=xb,0=文x
+new = 0 0
+~delay 1
+stash
+code 5,8=\uD83D\uDE00\uDE00。,0=\uD83D
+cancel
+tick 34
+del 0 1 0
+land
+report
+late
+~delay 4
+stash
+late
+code 1,0=\uD83D\uDE00b,8=文
+~delay 1
+send =。\uD83D\uDE00 =
+send = =中a
+send =中a =\uDE00
+stash
+send =\uDE00 =a
+stash
+field 0
+stash
+land
+send =文。 =bx
+new = 0 0
+report
+~delay 2
+send = =
+~delay 3
+land
+late
+stash
+send = =
+report
+appSelect 0 0
+send = =
+report
+send =\uD83D\uDE00x =
+finishC
+report
+send =中文 =a
+send =文 =\uD83D\uDE00中
+late
+late
+stash
+report
+~delay 2
+~delay 2
+field 1
+new =\uDE00 1 1
+put = 3
+report
+~delay 4
+stash
+late
+send =x =\uDE00a
+send =a =aa
+~delay 3
+report
+~delay 4
+send =aa =\uD83D\uDE00
+send =中 =a\uD83D\uDE00
+report
+late
+type =《
+~delay 4
+stash
+stash
+post =a\uD83D\uDE00 =x\uDE00中
+send =x\uDE00中 =中
+~delay 4
+pback
+report
+report
+new =ax 1 1
+late
+send = =
+report
+report
+stash
+send = =文
+stash
+send =文 =x
+stash
+send = =b\uD83D
+report
+finishC
+postland =b\uD83D =中b\uD83D\uDE00
+report
+~delay 1
+send = =\uD83D
+send = =文
+send =中中 =\uD83D\uDE00x
+report
+report
+late
+stash
+late
+report
+new =\uDE00 0 0
+field 0
+stash
+report
+send = =
+send =\uD83D\uDE00x =\uD83D\uDE00x
+report
+send =\uD83D\uDE00x =
+jump 0 1 1 2
+late
+post = =中
+~delay 1
+stash
+send =中 =\uD83D
+lforget
+report
+delsel
+late
+type =「
+report
+~delay 2
+send =\uD83D =
+stash
+appReplace 1 1 =中\uD83D\uDE00
+late
+new =中文中x 4 1
+pre -1,0=\uD83Dx中,0=文\uDE00a
+~delay 2
+send = =\uDE00
+record 3,8=b,8=。\uD83D
+report
+late
+send = =
+report
+postland = =\uD83D\uDE00a
+voice 0,0=
+~delay 1
+send =\uD83D\uDE00a =
+stash
+late
+late
+send = =
+late
+late
+~delay 0
+stash
+stash
+from 0 10
+late
+send = =b
+new =\uD83D\uDE00xab文 0 1
+report
+send = =\uD83D\uDE00
+send =\uD83D\uDE00 =x
+send =a =。a
+~delay 1
+late
+sens 1
+stash
+send =。a =文
+send = =。x
+stash
+send =。x =
+send = =文中
+send =文中 =
+fails 0
+tick 595
+restart 1
+~delay 3
+report
+pre 3,0=\uDE00文文,0=
+postland = =
+report
+late
+~delay 1
+new =\uD83D\uDE00a 2 1
+~delay 0
+stash
+finishC
+resetC
+report
+report
+late
+land
+stash
+stash
+report
+send = =中。
+stash
+pforget
+send =中。 =\uD83D
+report
+report
+send =\uD83D =
+send = =b\uD83D
+offset -2 2
+send =x。 =中
+field 1
+from 7 6
+stash
+new =中a\uDE00a\uD83D 4 1
+stash
+send = =
+pre -1,8=
+jump -1 4 2 3
+pre 4,0=。\uD83D\uDE00。
+send =。x =
+type =。
+send =\uD83D\uDE00 =b
+lforget
+send =a =\uD83D
+send =\uD83D =\uD83D\uDE00b
+report
+late
+send =\uD83D\uDE00b =x。
+report
+report
+back 1 0
+~delay 3
+send =a文 =\uDE00
+~delay 4
+report
+send = =中a
+send =ba =文\uD83D
+report
+new =a 0 1
+send = =
+report
+~delay 4
+stash
+send =\uD83D\uDE00 =\uD83D\uDE00
+late
+stash
+send =\uD83D\uDE00 =\uDE00\uD83D
+report
+drops 1
+stash
+send =\uDE00a =\uDE00\uD83D
+~delay 3
+stash
+~delay 2
+send =。\uD83D\uDE00 =中
+~delay 3
+late
+appSets =\uD83D\uDE00\uD83D\uDE00b
+late
+late
+send =中 =\uD83D文
+send =b。 =\uD83D\uD83D
+appSets =
+new =中b\uD83D\uDE00\uDE00 3 1
+send =x =
+stash
+finishC
+~delay 3
+~delay 3
+send =\uD83Db =
+late
+late
+postland = =\uDE00x
+report
+~delay 0
+late
+report
+send = =。文
+send =。文 =
+postland = =\uDE00
+late
+~delay 2
+stash
+cancel
+post =b。 =
+stash
+~delay 3
+late
+new =\uD83D文a\uDE00\uD83D\uDE00 6 1
+late
+late
+send = =x
+avail 1
+~delay 3
+send =x =
+send = =x
+report
+send =xx =
+send =x\uDE00 =
+send =\uD83D\uD83D =\uD83D。
+sel 8 -1
+record 3,8=\uD83Db\uD83D
+send =\uD83D。 =
+put = 2
+send = =
+leave 0
+report
+late
+sens 1
+late
+report
+voice 1,8=\uD83D\uDE00中。
+late
+new =\uD83Dx 2 0
+~delay 3
+send = =中
+late
+stash
+send =中 =
+report
+send = =文\uD83D
+report
+stash
+stash
+send =文\uD83D =\uDE00
+send =。\uD83D =aa
+stash
+late
+code 0,8=xa
+put =\uD83D\uDE00。 -1
+code 0,8=
+send =aa =
+send =a文 =
+send = =
+report
+send = =a
+~delay 1
+report
+new =x 0 1
+finishC
+lforget
+send =\uDE00x =文
+stash
+report
+report
+pcommitted =《" 1 1
+~delay 0
+report
+restart 1
+report
+late
+~delay 0
+~delay 0
+pre 1,0=a中文
+sens 1
+sens 1
+send =文 =\uDE00x
+pre -1
+report
+late
+~delay 3
+send =\uDE00x =
+pcommitted =”’ 1 4
+new =x\uDE00b 3 1
+report
+code 2,8=文。,8=
+stash
+~delay 2
+report
+~delay 2
+send = =\uD83D中
+~delay 0
+restart 0
+send =a =。
+send =文中 =\uD83D。
+late
+stash
+stash
+send = =
+field 0
+stash
+report
+postland = =\uDE00。a
+report
+send =\uDE00。a =b
+land
+send =ba =
+stash
+new =a\uD83Da\uDE00。 4 1
+stash
+~delay 4
+report
+send = =\uD83D
+stash
+finishC
+send = =中\uDE00
+drops 1
+stash
+send =中\uDE00 =
+put =中b 2
+send =\uDE00\uDE00 =。a
+resetC
+offset -2 -2
+stash
+report
+report
+~delay 3
+appSelect 4 4
+report
+lforget
+~delay 1
+land
+~delay 3
+new = 0 1
+stash
+land
+back 0 0
+~delay 1
+del 2 2 1
+stash
+late
+~delay 1
+send = =
+send = =
+report
+send = =
+late
+field 2
+report
+send =\uD83D\uDE00 =\uDE00\uD83D\uDE00
+~delay 4
+around 0 1 =\uD83D 0
+report
+send =\uDE00\uD83D\uDE00 =
+code 2,8=x,8=a
+late
+report
+send =b文 =
+new =xa中\uD83D\uDE00 0 1
+report
+send = =
+~delay 2
+finishC
+report
+stash
+appSets =x
+late
+report
+code 0,8=
+send = =
+send =中 =
+report
+report
+~delay 0
+back 1 0
+stash
+send = =。a
+stash
+send =中 =
+send = =。
+send =。 =
+send = =
+send = =
+new =文 1 0
+send =中x =
+put =x\uD83D 3
+report
+late
+send = =
+postland = =\uDE00
+sel 0 1
+~delay 1
+lforget
+~delay 2
+report
+send =文b =
+~delay 0
+send = =x中
+late
+record 1,8=xx
+postland =x中 =
+report
+report
+send = =。
+send =。 =
+send =\uD83D\uDE00\uDE00 =x
+cancel
+~delay 1
+new =\uDE00中文中\uD83D 2 1
+post = =
+voice 2,0=,8=aa
+stash
+report
+~delay 1
+report
+~delay 0
+send =文\uD83D =\uD83D\uDE00文
+send = =b\uD83D
+report
+delsel
+late
+code 0,0=
+~delay 4
+stash
+stash
+finishC
+~delay 2
+late
+late
+~delay 4
+tick 783
+late
+report
+new =\uD83D\uDE00a中\uD83D\uDE00。 5 1
+field 2
+send = =b
+stash
+report
+sens 1
+send =x\uDE00 =
+late
+back 1 0
+send =b =\uD83D中
+vrestart 0 0 7
+report
+land
+late
+send =\uD83D中 =b文
+send =b文 =a。
+stash
+~delay 2
+stash
+stash
+tick 618
+report
+~delay 4
+send =a。 =
+stash
+new =b中 2 0
+pre 2,8=b,8=x
+send =文中 =x
+send =x =
+postland = =。
+report
+postland =。 =b文\uDE00
+postland =b文\uDE00 =\uDE00中
+appSelect 3 0
+back 1 0
+report
+inline 0
+appSelect 2 1
+send =\uDE00b =。
+sens 1
+stash
+~delay 1
+late
+send =。 =\uDE00\uDE00
+drops 1
+late
+report
+report
+~delay 3
+send =\uDE00\uDE00 =x文
+new = 0 1
+sens 1
+send = =中
+lforget
+voice 0,0=中
+send =中 =。
+land
+report
+stash
+stash
+~delay 4
+report
+~delay 3
+send =。 =文\uD83D
+report
+late
+late
+tick 432
+~delay 3
+stash
+appSets =\uDE00。\uD83D\uDE00
+~delay 0
+report
+send = =
+finishC
+new =a\uDE00文b中b 0 0
+send = =\uD83D\uDE00\uDE00
+send = =a。
+send =a。 =
+~delay 3
+late
+send =b\uDE00 =x
+report
+report
+report
+send =\uD83D\uDE00a =ba
+stash
+stash
+~delay 3
+code 2,8=。a,8=
+put =a 2
+report
+back 0 0
+~delay 1
+stash
+send =ba =\uD83D
+late
+~delay 3
+stash
+~delay 0
+new = 0 0
+stash
+report
+stash
+report
+stash
+pre 5,0=a文,0=\uD83D\uDE00文
+~delay 2
+late
+~delay 0
+report
+send = =
+send =a =a
+~delay 0
+send =xx =b\uDE00
+stash
+put = 3
+send =b =
+send = =
+~delay 3
+late
+late
+postland = =\uD83D\uD83D\uDE00
+report
+send = =中
+new = 0 1
+avail 1
+~delay 1
+~delay 1
+late
+send = =\uD83D
+send =\uD83D =
+pre 7,0=文ab,0=中\uD83D\uDE00\uD83D
+field 2
+stash
+put =\uD83D 1
+late
+~delay 2
+stash
+late
+late
+send = =
+send = =\uDE00
+send =\uD83D\uDE00x =x
+late
+bcode =文\uD83D\uDE00
+type =(
+send =x =
+send = =
+send =\uD83D =
+new =文aa中\uDE00 2 1
+report
+late
+stash
+late
+send = =b。
+send =b。 =\uD83D
+postland =\uD83D =
+late
+report
+late
+~delay 2
+stash
+appReplace 2 2 =xb
+late
+send = =中
+send =中\uD83D\uDE00 =
+stash
+stash
+report
+land
+stash
+stash
+~delay 3
+post = =b
+new =文 1 1
+acode =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00
+late
+report
+send = =a
+post =a =
+send = =\uDE00
+stash
+pre 2,0=x,8=\uD83D\uDE00
+send =\uDE00 =
+report
+send = =\uDE00a
+late
+report
+late
+late
+report
+stash
+late
+send =a =中。
+~delay 2
+late
+report
+send =中。 =
+voice -1
+new =\uD83D 1 1
+send =x =中
+late
+late
+send =。 =文
+land
+stash
+report
+judge
+~delay 4
+field 2
+stash
+report
+land
+send =文 =文
+stash
+stash
+send =\uD83D\uDE00。 =。文
+~delay 3
+report
+send =a\uD83D\uDE00 =中\uD83D\uDE00
+report
+report
+back 1 1
+appSelect 3 2
+new =\uD83D\uDE00\uD83Db\uD83D\uD83D\uDE00 7 1
+send = =
+send =x =
+drops 1
+late
+late
+late
+send =文 =\uDE00
+late
+~delay 2
+late
+report
+report
+send =。 =。
+late
+stash
+report
+late
+appSets =中文b文\uD83Dx
+send =。 =b\uD83D
+report
+late
+send =b\uD83D =中
+stash
+send =中 =x
+new =\uD83D\uDE00\uDE00 2 1
+send =。文 =
+late
+late
+~delay 2
+stash
+send = =
+~delay 3
+send = =
+lforget
+send =b文 =。\uD83D
+report
+report
+late
+stash
+stash
+stash
+~delay 1
+stash
+report
+appReplace 2 2 =文
+send =。\uD83D =
+sens 0
+~delay 4
+send = =
+new =文文xxx 2 1
+late
+stash
+report
+put = 2
+send = =\uD83D\uDE00
+code 1,8=。\uD83D,8=
+stash
+~delay 3
+land
+code 2,8=。\uD83D,8=
+report
+report
+send =\uD83D\uDE00 =
+report
+report
+late
+appSets =b中x
+late
+report
+appDrop
+finishC
+drops 0
+~delay 2
+pre 1,0=中
+new =x 0 1
+~delay 4
+stash
+land
+~delay 2
+stash
+~delay 2
+voice 2,0=a\uDE00
+send = =\uDE00x
+send = =
+send = =
+report
+send = =。。
+pre 2,0=a文。
+late
+report
+~delay 0
+report
+report
+report
+stash
+report
+send =。。 =
+send = =文
+report
+new =\uD83Db\uDE00。。\uD83D 0 1
+report
+stash
+send =。 =中
+stash
+send = =a
+~delay 3
+send =。a =bx
+put = -1
+send = =中
+send =中 =a
+send =xx =。
+send =。 =
+post = =中。
+send =。\uD83D =
+send = =
+stash
+stash
+pre 4,0=中x\uD83D,8=a
+finishC
+report
+~delay 0
+stash
+~delay 4
+late
+new =\uDE00文x中文 0 1
+late
+send = =x\uD83D\uDE00
+send =。 =\uDE00中
+stash
+report
+report
+~delay 3
+land
+report
+late
+stash
+late
+back 1 0
+appSets =x\uD83D\uDE00
+late
+report
+~delay 2
+send =b\uD83D =
+late
+~delay 2
+quiet put =b\uD83D -1
+report
+report
+late
+new =文 0 0
+post = =x
+send =\uD83D =x
+late
+report
+report
+stash
+stash
+stash
+send =x =
+post =\uDE00。 =\uD83Db
+send =\uD83Db =
+report
+stash
+voice 0,0=a中b,8=文中文
+late
+~delay 0
+report
+stash
+~delay 2
+late
+pre 7,0=\uD83D\uDE00文b,0=中。\uDE00
+stash
+appSelect 5 11
+send = =\uDE00
+new =x中 0 1
+report
+report
+~delay 0
+late
+send = =
+send = =x
+appDrop
+code -1
+late
+stash
+~delay 1
+stash
+resetC
+send =x =a文
+send = =x
+report
+report
+send =x =。中
+stash
+late
+late
+leave 0
+finishC
+send =。中 =
+new =。。文文 2 1
+report
+report
+late
+send = =
+report
+send = =文
+send = =xa
+late
+send =。中 =
+send =\uDE00 =b
+postland =b =\uDE00\uD83D\uDE00b
+send = =\uD83D\uDE00a
+send =\uD83D\uDE00 =\uD83D\uDE00\uDE00
+late
+~delay 4
+postland =\uD83D\uDE00\uDE00 =中x。
+send =中 =
+report
+stash
+stash
+stash
+send = =a中
+judge
+late
+new =文a中\uD83Da中 2 1
+send = =。
+stash
+send =。 =
+late
+from 0 3
+report
+late
+send = =b。
+~delay 4
+stash
+stash
+late
+stash
+~delay 0
+report
+sens 0
+send =x\uD83D\uDE00 =
+send = =
+send = =x文
+vrestart 1 3 0
+send = =\uD83D
+report
+stash
+send =\uD83D\uDE00\uDE00 =\uD83D\uDE00中
+new = 0 0
+report
+late
+~delay 2
+appSets =\uD83D
+send = =
+send = =\uD83D
+late
+report
+report
+field 2
+postland =\uD83D =
+send = =文\uD83D
+send =\uD83D\uDE00a =
+stash
+late
+appSelect 3 0
+stash
+send =\uD83Da =。
+stash
+stash
+report
+send =\uD83D\uDE00文 =
+late
+late
+new =\uD83D\uDE00\uD83D 3 1
+stash
+late
+send = =
+late
+late
+report
+send = =\uD83D\uDE00b
+send =b =。
+send =。 =\uD83Da
+send =\uD83Da =。
+report
+late
+drops 1
+~delay 1
+~delay 2
+report
+stash
+send =。 =\uD83D\uDE00
+stash
+send =\uD83D\uDE00 =
+late
+report
+back 1 0
+stash
+new =b\uD83Db 3 1
+stash
+late
+pre -1,8=文
+sens 1
+late
+stash
+~delay 3
+~delay 0
+report
+report
+stash
+late
+late
+late
+report
+postland = =中ab
+stash
+late
+stash
+send =xb =
+late
+send =文 =中
+send =中 =\uD83D\uDE00
+stash
+new = 0 0
+report
+late
+send = =
+pre 3,0=中\uD83D\uDE00,0=。\uDE00
+~delay 0
+finishC
+send =x\uDE00 =\uD83D\uDE00中
+land
+send = =a
+~delay 2
+stash
+send =\uD83D =中b
+~delay 4
+report
+report
+~delay 3
+code -1
+appReplace 6 8 =\uD83Dx\uD83D\uDE00
+stash
+del 2 1 0
+late
+~delay 4
+report
+offset -2 1
+new =\uDE00\uDE00文。a 1 1
+postland = =x中b
+send =b =xa
+stash
+restart 0
+code 1,0=\uDE00。。,0=
+send = =xx
+send =文 =文
+report
+late
+send =\uDE00 =
+stash
+send = =文
+report
+report
+sens 1
+send =文 =
+~delay 1
+send = =。文
+stash
+appReplace 10 13 =b\uD83D\uDE00b
+late
+stash
+report
+pre 0,8=
+new =文a文\uDE00\uDE00 2 1
+stash
+stash
+postland = =
+stash
+report
+report
+finishC
+report
+late
+late
+report
+postland = =文a
+stash
+send = =
+report
+send = =
+send =。\uD83D\uDE00 =
+send =x =
+voice -1
+~delay 1
+send = =\uDE00
+late
+stash
+send =\uD83D =\uD83D\uDE00x
+new =文中\uD83D\uDE00 2 0
+send =文 =
+~delay 4
+send =\uD83D =
+report
+land
+report
+postland = =\uD83D文
+stash
+stash
+send =\uD83D文 =
+report
+stash
+report
+land
+land
+send = =\uDE00
+~delay 4
+tick 824
+send =\uDE00 =\uD83D中
+post = =\uDE00
+send =\uDE00 =bx
+send = =
+late
+report
+new =a。bb。 1 1
+quiet back 1 0
+send = =。
+send =。 =
+send = =\uDE00文
+back 1 0
+late
+from 4 1
+voice 0,0=,0=
+report
+late
+stash
+post =\uDE00文 =xx中
+stash
+send =\uDE00中 =文b
+send =\uD83D\uDE00 =\uD83D\uDE00
+send =\uD83D\uDE00 =。。
+late
+late
+stash
+back 0 0
+tick 493
+send =。。 =\uD83D\uDE00
+late
+late
+new = 0 1
+late
+stash
+lforget
+send = =
+pre 2,8=\uD83D,8=中文中
+stash
+~delay 3
+send = =
+~delay 3
+drops 1
+send = =。
+~delay 0
+late
+send = =
+~delay 0
+~delay 3
+late
+late
+~delay 0
+post = =\uD83D\uD83Db
+late
+field 2
+late
+drops 1
+new =\uD83D\uDE00\uDE00文b\uDE00 3 0
+report
+~delay 3
+voice -1
+report
+send = =x
+lforget
+late
+late
+cancel
+~delay 1
+stash
+report
+late
+finishC
+send =\uD83D =中
+report
+send = =
+stash
+late
+~delay 0
+back 1 0
+report
+send = =\uDE00\uDE00
+~delay 1
+new = 0 0
+~delay 1
+code 4,8=中\uD83D\uDE00,0=b
+stash
+send = =
+late
+send = =。文
+send =。文 =
+~delay 2
+around 0 1 =ax 1
+late
+~delay 2
+~delay 4
+report
+~delay 0
+stash
+report
+send = =文
+send =a =\uDE00
+type =(
+send =\uDE00 =
+sens 1
+send =x =文b
+pcommitted =(“ 0 4
+~delay 2
+new =中 1 1
+late
+send = =文\uD83D
+code 0,8=
+report
+land
+acode =x
+send =文\uD83D =
+send =文x =中\uD83D\uDE00
+appDrop
+late
+send =\uDE00 =。文
+changing
+send =。文 =中
+stash
+report
+send =中 =\uD83D\uDE00
+stash
+late
+late
+~delay 2
+send =中b =b。
+offset 0 0
+late
+report
+new = 0 1
+send = =
+postland = =中
+send =中 =xx
+report
+stash
+stash
+send =xx =\uD83D\uD83D
+report
+stash
+send =\uD83D\uD83D =。
+late
+type =＂
+send =。 =中。
+late
+~delay 1
+~delay 3
+~delay 1
+report
+late
+report
+~delay 4
+~delay 4
+voice 0,8=
+send =\uD83D\uDE00x =文。
+new =中a\uD83D\uD83D 1 1
+late
+late
+send =\uD83D。 =\uD83D\uDE00b
+acode null
+send = =x
+~delay 4
+send =x =\uD83D文
+late
+stash
+send =\uD83D\uD83D\uDE00 =ax
+~delay 3
+land
+~delay 1
+report
+report
+send =ax =中\uDE00
+pre 0,0=。文
+~delay 4
+~delay 4
+report
+stash
+~delay 3
+pre 5,8=。,0=b文\uD83D\uDE00
+send =aa =\uD83D\uDE00
+new =文 0 1
+late
+~delay 0
+post = =\uD83D\uDE00
+stash
+send =\uD83D\uDE00 =
+late
+send = =
+report
+~delay 0
+send = =文\uDE00
+send = =b。
+report
+post =b。 =文。\uD83D\uDE00
+send =\uD83D\uDE00 =\uD83D\uDE00\uD83D
+stash
+late
+stash
+send =\uD83D =
+send = =
+lforget
+stash
+stash
+send =x =
+late
+new =aa。\uD83D\uDE00x。 0 1
+~delay 4
+~delay 0
+report
+late
+stash
+late
+send = =。中
+send =文 =。\uD83D
+~delay 0
+stash
+land
+send =\uD83D\uDE00 =b
+report
+report
+drops 0
+late
+report
+~delay 2
+pre 4,0=\uD83D\uDE00\uD83D\uDE00中
+late
+lforget
+stash
+postland =b =\uDE00a
+sens 0
+new =xxx 3 1
+tick 593
+send = =
+sens 1
+late
+~delay 2
+report
+~delay 0
+sens 1
+~delay 0
+late
+leave 1
+pforget
+late
+report
+~delay 4
+pre 1,0=x
+send = =x
+put =\uD83D 0
+~delay 4
+send =。 =
+report
+appReplace 4 5 =
+stash
+appDrop
+new =文\uDE00中\uD83D 0 1
+lforget
+late
+report
+stash
+report
+~delay 3
+report
+send = =
+report
+report
+late
+appSets =
+stash
+send = =\uDE00
+stash
+send =\uDE00 =x
+report
+send =x =a
+send =a =\uDE00
+late
+sens 1
+report
+report
+~delay 0
+new =\uD83D\uDE00\uD83D\uDE00中文\uD83D\uDE00 0 0
+stash
+drops 0
+report
+late
+stash
+stash
+stash
+late
+postland = =
+send =xx =\uDE00x
+late
+pcommitted =」「 0 1
+late
+pre -1,8=b\uD83D\uD83D
+send =a =
+~delay 2
+late
+send = =。中
+report
+~delay 0
+~delay 3
+report
+late
+quiet sel 4 3
+new =中中文x 2 1
+send =\uD83D\uDE00 =a
+send =a =x
+send =x =\uD83D\uDE00
+send = =
+appReplace 3 3 =中a
+report
+report
+report
+late
+stash
+land
+send = =b。
+send = =。
+stash
+~delay 3
+report
+stash
+stash
+send =x。 =
+late
+stash
+~delay 2
+stash
+late
+new =。中 1 1
+around 2 2 =文。。 0
+send = =b\uD83D
+pforget
+stash
+send =b\uD83D =中\uD83D\uDE00
+stash
+stash
+stash
+postland =中\uD83D\uDE00 =a
+report
+send =中\uD83D\uDE00 =\uDE00
+pre -1,8=。中,0=
+post =\uDE00 =
+stash
+restart 1
+report
+send = =a
+~delay 2
+send = =\uD83D\uDE00
+late
+pre 1,0=文
+send =\uD83D\uDE00 =。中
+send =。中 =\uDE00
+lforget
+new =a\uD83Db 1 1
+put =\uD83Db\uDE00 3
+late
+late
+late
+stash
+report
+appSets =\uD83Dxbb
+type ="
+~delay 4
+send = =
+late
+late
+~delay 2
+stash
+stash
+voice -1,0=
+~delay 2
+report
+send = =x
+pre 0,8=
+offset 2 0
+report
+send = =ab
+appSelect 3 3
+new = 0 0
+~delay 1
+put =b。。 -1
+~delay 1
+report
+send =a。 =\uD83D\uDE00b
+send =a =a
+send =\uD83D =\uDE00
+late
+report
+~delay 4
+lforget
+stash
+~delay 0
+finishC
+send =\uDE00 =\uD83D\uDE00
+post =\uD83D\uDE00 =x
+send =\uDE00\uD83D =。x
+send =。x =
+late
+back 1 0
+lforget
+vrestart 0 1 3
+~delay 2
+late
+new =a 1 1
+report
+send = =。
+stash
+pre 2,0=\uD83D\uDE00\uDE00
+send =。 =a\uD83D
+put = 2
+finishC
+late
+sens 1
+stash
+jump 2 0 2 2
+stash
+send =a\uD83D =文
+late
+report
+report
+stash
+put =aa 3
+send = =。
+stash
+tick 282
+~delay 1
+report
+report
+new =。b中。b 2 0
+stash
+send = =b
+postland =b =
+~delay 1
+~delay 1
+land
+fails 0
+~delay 4
+late
+report
+appSelect 2 1
+send = =
+send = =\uDE00。
+send =\uDE00。 =
+late
+late
+send = =x
+send = =
+send = =中x
+stash
+late
+appSelect 4 4
+stash
+pre 0,0=,0=\uD83Da
+new =。\uD83D\uDE00x中\uDE00a 4 0
+pre 0,8=x
+~delay 3
+send = =文
+late
+late
+~delay 1
+around 1 2 =文 0
+send =文 =\uDE00
+~delay 3
+late
+tick 576
+stash
+send =\uDE00 =文
+pre 3,0=b,0=文\uD83D
+~delay 0
+stash
+send =a =\uD83D\uDE00
+send =中文 =。\uDE00
+code -1
+late
+quiet del 1 0 1
+~delay 3
+~delay 4
+postland =。\uDE00 =
+new =x。\uDE00a\uD83D\uDE00b 6 1
+report
+send =。 =
+field 1
+send =。 =
+report
+drops 1
+~delay 1
+~delay 1
+~delay 4
+late
+stash
+~delay 4
+send = =
+stash
+report
+report
+stash
+report
+back 1 0
+send =\uDE00 =
+send = =\uD83D\uDE00
+~delay 0
+send =\uD83D\uD83D\uDE00 =\uDE00a
+send = =\uDE00。
+new = 0 0
+send = =中
+~delay 0
+report
+send =中 =。
+land
+~delay 1
+send =\uD83Da =
+report
+~delay 2
+report
+report
+~delay 4
+send = =。文
+send =\uD83D\uDE00a =
+late
+stash
+late
+~delay 0
+send =文 =文
+~delay 0
+send =文 =
+report
+send =中\uD83D\uDE00 =文
+late
+new =\uD83D文 2 1
+report
+stash
+stash
+send =x =中文
+report
+stash
+send = =。
+appSets =中。a
+late
+appSelect 1 1
+report
+voice 1,8=\uDE00。x
+report
+late
+late
+land
+late
+late
+~delay 1
+send =。 =
+sens 1
+report
+~delay 4
+report
+new =\uD83D\uDE00 0 1
+send =b =\uD83D
+send =\uD83D =\uDE00
+tick 959
+send =\uDE00 =\uD83D
+send =\uD83D\uDE00 =\uD83D
+post =\uD83D =
+send = =文\uDE00
+late
+send =文\uDE00 =
+late
+sens 1
+send =\uD83D\uDE00x =\uD83D
+stash
+send =\uD83D =\uD83D
+report
+report
+send =\uD83D =
+send =\uD83D =\uD83D\uDE00
+sens 0
+appSelect 3 9
+send = =\uD83D\uDE00
+late
+send =\uD83D\uDE00 =
+~delay 3
+new =\uD83D\uDE00ba 2 1
+~delay 3
+send =a =
+back 0 0
+send = =
+stash
+code 0,8=
+stash
+report
+report
+stash
+~delay 1
+report
+~delay 4
+send = =ax
+sens 1
+postland =ax =。\uDE00
+report
+late
+pre 3,0=中\uD83D\uDE00
+pre 3,0=中\uD83D\uDE00
+send =。\uDE00 =
+stash
+~delay 2
+send = =
+new =\uD83D\uDE00\uD83D\uDE00 2 1
+late
+land
+send = =文\uDE00
+report
+report
+send =\uD83Da =\uD83D\uDE00x
+report
+~delay 0
+~delay 0
+send =\uD83D\uDE00x =\uD83D\uDE00。
+~delay 0
+send =\uD83D\uDE00。 =
+~delay 0
+appDrop
+report
+post = =
+offset 2 1
+send =\uDE00 =x\uD83D\uDE00
+send =x\uD83D\uDE00 =\uD83D\uDE00
+postland =\uD83D\uDE00 =\uD83Da\uD83D
+late
+report
+lforget
+send =\uD83Da\uD83D =\uD83D中
+new =\uDE00 1 1
+stash
+send = =\uD83D中
+~delay 4
+report
+late
+send =中\uD83D =文
+send =x =b文
+send = =\uD83Da
+send =\uD83Da =\uDE00x
+stash
+send =\uDE00x =
+report
+send = =\uDE00
+from 1 5
+sens 1
+late
+~delay 2
+voice 0,0=,8=
+send = =\uD83D\uD83D\uDE00
+land
+send =\uD83D\uD83D\uDE00 =x
+report
+report
+~delay 2
+new =b中\uD83D\uDE00文\uD83D 5 0
+field 0
+~delay 4
+stash
+send = =文
+send =中\uDE00 =
+send = =
+stash
+~delay 1
+late
+delsel
+appSets =。
+report
+report
+report
+around 1 1 = 0
+late
+stash
+report
+late
+late
+stash
+late
+late
+sens 1
+new =。\uD83D 1 1
+send =aa =
+late
+~delay 0
+late
+put =文ab 3
+drops 1
+report
+report
+late
+report
+stash
+send = =b中
+late
+stash
+quiet del 1 0 1
+~delay 0
+report
+~delay 2
+send =b中 =。\uDE00
+report
+appDrop
+report
+report
+~delay 0
+new =\uDE00文 0 1
+stash
+report
+send = =x中
+late
+report
+voice 0,0=\uDE00x文
+pre 5,0=\uDE00x文\uD83D\uDE00
+report
+stash
+late
+report
+stash
+pre 7,8=\uD83D\uDE00x,8=x\uD83D\uDE00中
+send =x中 =
+report
+send = =
+report
+appReplace 2 4 =\uDE00文中
+~delay 2
+~delay 0
+~delay 1
+~delay 1
+from 3 0
+voice 2,0=,0=文\uDE00
+new =。\uDE00\uDE00xa文 3 1
+late
+late
+report
+late
+send = =文中
+post =文中 =\uDE00\uD83Da
+record 1,8=a,8=
+report
+late
+late
+report
+late
+late
+late
+report
+back 0 1
+land
+~delay 0
+late
+report
+send =\uDE00\uD83Da =中
+send =xx =中\uDE00
+~delay 2
+stash
+new =x\uD83D 0 1
+~delay 4
+report
+send = =\uD83D\uDE00
+stash
+send =\uD83D\uDE00 =
+~delay 0
+send = =
+late
+restart 0
+send =bx =
+late
+late
+send = =。文
+send =。文 =\uDE00
+stash
+send = =
+~delay 4
+on 1
+stash
+~delay 4
+report
+report
+report
+late
+new =x 0 1
+lforget
+stash
+stash
+~delay 2
+~delay 4
+send = =
+send = =
+report
+send = =\uDE00文
+~delay 3
+back 0 0
+send = =\uD83D\uDE00x
+~delay 1
+late
+around 0 1 =文 1
+late
+report
+late
+report
+finishC
+stash
+late
+send =b\uD83D\uDE00 =\uD83D\uDE00x
+send =\uD83D\uDE00x =\uDE00
+new =a\uDE00b\uDE00文 1 1
+lforget
+late
+~delay 1
+send =。 =
+~delay 3
+send = =文
+sens 1
+send =文 =
+stash
+send = =文\uDE00
+send =文\uDE00 =\uD83D\uDE00\uDE00
+stash
+report
+send = =x。
+send =x。 =
+late
+stash
+late
+stash
+report
+tick 464
+late
+stash
+appSelect 11 5
+new =x\uD83D\uDE00。\uD83D\uD83D 1 1
+~delay 0
+~delay 1
+late
+post = =中b。
+lforget
+report
+send =中b。 =
+send = =
+late
+jump 6 -1 2 -1
+send = =文\uDE00
+post =文\uDE00 =a
+send = =
+report
+~delay 0
+pre -1
+report
+report
+stash
+late
+send = =
+type =(
+appSelect 5 8
+late
+new =\uD83D\uDE00 1 1
+~delay 4
+report
+~delay 2
+report
+stash
+send =\uD83D\uDE00。 =\uD83D\uDE00
+send = =\uDE00\uD83D
+late
+report
+~delay 1
+late
+stash
+send =\uDE00a =
+~delay 0
+report
+send =。中 =b\uDE00
+~delay 1
+send =x =\uDE00\uDE00
+report
+from 6 2
+send =\uDE00\uDE00 =xa
+stash
+report
+~delay 2
+new =中。 2 1
+type =「
+stash
+from 2 4
+send = =文
+type =“
+late
+send =文 =
+late
+send =a =。
+send =a =
+report
+send =\uD83D\uDE00 =文x
+~delay 0
+stash
+late
+pre 2,8=中。,0=中b
+send =文x =\uD83Dx
+send =\uD83Dx =
+send = =x
+put = 1
+postland =x =
+send =b文 =x
+late
+vrestart 0 1 11
+new =a\uD83Db\uD83D\uDE00ab 7 0
+report
+stash
+report
+report
+report
+land
+send = =
+send = =\uD83D\uDE00
+report
+late
+land
+report
+late
+leave 0
+~delay 3
+late
+stash
+~delay 1
+send =\uD83D\uDE00 =aa
+send =aa =。
+stash
+type =＂
+send =。 =a\uDE00
+stash
+new =。\uDE00b中ba 2 1
+report
+stash
+appReplace 4 6 =
+~delay 4
+stash
+~delay 1
+put = 3
+appSets =
+send = =文文
+send =\uDE00文 =\uD83D文
+late
+stash
+report
+send =\uD83D文 =
+send =x =\uD83D中
+report
+pre 0,8=a
+report
+appSets =b文中\uD83D文文
+stash
+send =\uD83D中 =中
+stash
+~delay 2
+send = =。
+new =\uD83D文b文 1 0
+send = =
+send =\uD83Db =中
+late
+send =中 =\uD83D\uDE00
+~delay 2
+send =\uD83Db =文\uDE00
+back 0 0
+report
+send =\uD83D\uDE00 =
+vrestart 1 7 7
+land
+late
+send = =x\uD83D\uDE00
+drops 1
+cancel
+back 1 0
+stash
+appSets =\uD83D文
+late
+pre 2,0=b中。,8=x
+report
+stash
+late
+late

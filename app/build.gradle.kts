@@ -466,7 +466,7 @@ run {
             seams.set(buildType != "release")
             abis.set(Versions.buildABIs(buildAbiOverride).toList())
             ndk.set(androidComponents.sdkComponents.ndkDirectory.map { it.asFile.path })
-            sources.from(fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "scene/src/**", "pack/src/**", "pack/build.rs") })
+            sources.from(fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "board/src/**", "host/src/**", "settings/src/**", "scene/src/**", "pack/src/**", "pack/build.rs") })
             // what core reads with include_str!
             sources.from(fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") })
             // what youmo-pack's build.rs reads: the trusted keys and the formats

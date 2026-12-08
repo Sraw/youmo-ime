@@ -1,0 +1,800 @@
+false
+-
+-	false null
+-
+false
+-
+-	false null
+4
+-	false null
+STRIP	false STRIP
+true
+-	false STRIP
+PerformEditorAction(actionId=3)	true	MoveCursor(position=-1)
+Ignore
+Ignore
+3
+4
+SendKey(keyCode=4, up=true)
+-	false STRIP
+9
+-	false null
+null	false null
+5
+STRIP	false STRIP
+Ignore
+-	false STRIP
+STRIP	false STRIP
+false
+SendEnter	false	MoveCursor(position=0)
+-	false null
+-
+7
+-	false null
+-
+4
+STRIP	false STRIP
+-	false STRIP
+-	false STRIP
+2
+-
+-	false null
+false
+8
+false
+-
+true
+STRIP	false STRIP
+-
+9
+STRIP	false STRIP
+true
+-	false null
+10
+4
+FIELD	false FIELD
+SendEnter	true	MoveCursor(position=-1)
+1
+-	false null
+false
+PerformEditorAction(actionId=5)	true	SendKey
+-	false null
+STRIP	false STRIP
+-
+STRIP	false STRIP
+-	false STRIP
+11
+STRIP	false STRIP
+-	false STRIP
+STRIP	false STRIP
+8
+-
+5
+false
+-
+PerformEditorAction(actionId=4)	true	MoveCursor(position=4)
+1
+-	true STRIP
+SendKey(keyCode=66, up=false)
+PerformEditorAction(actionId=7)	true	MoveCursor(position=5)
+STRIP	true STRIP
+-	false null
+12
+-	false null
+-
+-	false null
+-	true null
+-	true null
+PerformEditorAction(actionId=2)	true	MoveCursor(position=4)
+PerformEditorAction(actionId=5)	true	MoveCursor(position=-1)
+14
+true
+SendEnter	true	MoveCursor(position=4)
+null	true null
+PerformEditorAction(actionId=7)	false	MoveCursor(position=2)
+15
+4
+false
+STRIP	true STRIP
+16
+17
+Ignore
+PerformEditorAction(actionId=2)	false	SendKey
+-	true null
+0
+18
+CommitChar(text=A)
+true
+-
+Ignore
+-	false null
+-
+Ignore
+SendEnter	false	SendKey
+-	false null
+false
+STRIP	false STRIP
+STRIP	false STRIP
+-
+-	false null
+-	false null
+-
+FIELD	false FIELD
+-
+true
+-	false FIELD
+false
+-	false null
+-
+4
+-
+STRIP	false STRIP
+STRIP	false STRIP
+-	false null
+SendKey(keyCode=66, up=false)
+null	false null
+-
+SendKey(keyCode=66, up=false)
+true
+false
+21
+STRIP	false STRIP
+2
+SendKey(keyCode=66, up=false)
+13
+SendEnter	true	MoveCursor(position=4)
+-	false null
+false
+-
+true
+23
+PerformEditorAction(actionId=7)	false	MoveCursor(position=0)
+false
+STRIP	false STRIP
+-	false STRIP
+-	false STRIP
+-
+false
+true
+1
+-
+-
+24
+PerformEditorAction(actionId=4)	true	MoveCursor(position=4)
+STRIP	false STRIP
+STRIP	false STRIP
+SendEnter	false	MoveCursor(position=1)
+-
+26
+-
+STRIP	false STRIP
+-
+-	false null
+false
+-	false null
+29
+false
+30
+-	false null
+SendEnter	true	MoveCursor(position=2)
+-
+-	false null
+true
+SendEnter	true	SendKey
+false
+1
+STRIP	false STRIP
+false
+-	false null
+-	false null
+false
+STRIP	false STRIP
+STRIP	false STRIP
+false
+-	false STRIP
+2
+SendEnter	false	SendKey
+STRIP	false STRIP
+SendEnter	false	SendKey
+false
+-	true STRIP
+-	false null
+Ignore
+-	false null
+-	false null
+PerformEditorAction(actionId=2)	false	SendKey
+-	true null
+false
+-	true null
+STRIP	true STRIP
+-	true STRIP
+-
+null	true null
+false
+-	true null
+true
+0
+PerformEditorAction(actionId=5)	true	MoveCursor(position=3)
+true
+SendEnter	false	MoveCursor(position=0)
+-	true null
+PerformEditorAction(actionId=4)	false	MoveCursor(position=2)
+false
+32
+PerformEditorAction(actionId=4)	false	MoveCursor(position=0)
+-	true null
+STRIP	true STRIP
+4
+-	true STRIP
+-
+PerformEditorAction(actionId=7)	false	MoveCursor(position=2)
+STRIP	true STRIP
+34
+-
+-	true STRIP
+null	true null
+false
+-
+STRIP	true STRIP
+-	true STRIP
+0
+STRIP	true STRIP
+35
+PerformEditorAction(actionId=1)	true	MoveCursor(position=1)
+-
+false
+4
+null	true null
+-	true null
+STRIP	true STRIP
+false
+-	true null
+SendEnter	false	SendKey
+SendEnter	true	MoveCursor(position=-1)
+STRIP	true STRIP
+-	false null
+STRIP	false STRIP
+STRIP	false STRIP
+-
+STRIP	false STRIP
+-	false STRIP
+-	false STRIP
+37
+STRIP	false STRIP
+CommitChar(text=)
+-	false null
+38
+-	false null
+-
+false
+-	false null
+STRIP	false STRIP
+9
+null	false null
+-
+-	false null
+0
+40
+SendEnter	true	SendKey
+STRIP	false STRIP
+-
+42
+SendEnter	false	SendKey
+SendKey(keyCode=66, up=true)
+-	true STRIP
+-	true STRIP
+SendKey(keyCode=4, up=false)
+-	true STRIP
+-
+-
+SendEnter	false	MoveCursor(position=4)
+-	true STRIP
+-	true STRIP
+false
+SendEnter	false	SendKey
+-
+-	true STRIP
+CommitChar(text=中)
+SendKey(keyCode=4, up=true)
+STRIP	true STRIP
+2
+44
+0
+45
+-	true null
+PerformEditorAction(actionId=2)	false	MoveCursor(position=-1)
+false
+-	true null
+PerformEditorAction(actionId=2)	false	SendKey
+46
+SendEnter	true	MoveCursor(position=-1)
+STRIP	true STRIP
+-
+Ignore
+false
+false
+-	true STRIP
+-	true null
+-	true null
+true
+Ignore
+SendEnter	false	SendKey
+-	true null
+false
+-
+false
+PerformEditorAction(actionId=6)	false	SendKey
+false
+-	true null
+false
+SendKey(keyCode=4, up=false)
+49
+-	true null
+STRIP	true STRIP
+PerformEditorAction(actionId=2)	true	MoveCursor(position=2)
+-
+-	true STRIP
+false
+11
+4
+false
+true
+-
+-
+false
+STRIP	true STRIP
+false
+-
+-	false null
+SendEnter	false	SendKey
+SendKey(keyCode=66, up=true)
+-
+SendEnter	false	MoveCursor(position=1)
+-	false null
+-
+-
+false
+-
+54
+CommitChar(text=A)
+PerformEditorAction(actionId=6)	true	MoveCursor(position=3)
+-
+SendEnter	true	MoveCursor(position=3)
+PerformEditorAction(actionId=7)	true	SendKey
+56
+-	false null
+false
+true
+PerformEditorAction(actionId=7)	true	SendKey
+57
+3
+SendKey(keyCode=4, up=false)
+FIELD	false FIELD
+false
+0
+true
+false
+SendEnter	false	SendKey
+-	false FIELD
+-
+FIELD	false FIELD
+FIELD	false FIELD
+PerformEditorAction(actionId=6)	true	MoveCursor(position=2)
+FIELD	false FIELD
+-	false STRIP
+-	false STRIP
+STRIP	false STRIP
+0
+SendEnter	false	SendKey
+SendEnter	true	MoveCursor(position=-1)
+-	false null
+PerformEditorAction(actionId=1)	false	SendKey
+STRIP	false STRIP
+-	false null
+59
+-	false null
+4
+60
+true
+-	true null
+Ignore
+0
+10
+-
+false
+0
+SendEnter	true	SendKey
+CommitChar(text=A)
+Ignore
+-	true null
+false
+10
+-	false null
+false
+-
+STRIP	false STRIP
+-
+true
+PerformEditorAction(actionId=2)	false	SendKey
+-
+false
+62
+true
+PerformEditorAction(actionId=2)	true	MoveCursor(position=3)
+null	false null
+-	false null
+PerformEditorAction(actionId=1)	true	MoveCursor(position=3)
+-
+Ignore
+Ignore
+STRIP	false STRIP
+SendKey(keyCode=66, up=true)
+0
+-	false null
+-
+SendEnter	false	SendKey
+STRIP	false STRIP
+-	true STRIP
+STRIP	true STRIP
+-	false null
+1
+64
+-	false null
+Ignore
+-	false null
+65
+false
+SendKey(keyCode=4, up=true)
+-
+-	false null
+STRIP	false STRIP
+12
+false
+-	false STRIP
+STRIP	false STRIP
+false
+SendEnter	false	SendKey
+Ignore
+-	false null
+0
+1
+-	false null
+-
+-
+false
+PerformEditorAction(actionId=1)	true	MoveCursor(position=-1)
+SendKey(keyCode=66, up=true)
+-	true null
+-
+-
+false
+SendEnter	false	SendKey
+Ignore
+1
+-	false null
+68
+SendEnter	true	SendKey
+-
+-	false null
+SendEnter	false	SendKey
+-
+false
+false
+PerformEditorAction(actionId=1)	false	SendKey
+PerformEditorAction(actionId=3)	false	MoveCursor(position=0)
+Ignore
+-
+-	false null
+72
+STRIP	false STRIP
+STRIP	false STRIP
+STRIP	false STRIP
+-
+Ignore
+false
+null	false null
+74
+false
+Ignore
+-	false null
+-	false null
+0
+75
+-	false null
+SendEnter	true	MoveCursor(position=1)
+76
+PerformEditorAction(actionId=7)	false	SendKey
+STRIP	false STRIP
+77
+78
+SendEnter	false	SendKey
+79
+-
+Ignore
+PerformEditorAction(actionId=3)	true	SendKey
+-	false null
+-	false null
+0
+PerformEditorAction(actionId=1)	false	SendKey
+-	false null
+80
+-	false null
+-
+81
+SendEnter	false	SendKey
+STRIP	false STRIP
+false
+SendKey(keyCode=66, up=false)
+false
+-
+STRIP	false STRIP
+-	false null
+SendEnter	false	SendKey
+STRIP	false STRIP
+PerformEditorAction(actionId=1)	true	SendKey
+false
+false
+82
+-	false null
+-	false null
+PerformEditorAction(actionId=2)	true	MoveCursor(position=3)
+83
+SendKey(keyCode=66, up=true)
+-	false null
+-
+false
+true
+-	true null
+-	false null
+Ignore
+-
+-	true null
+PerformEditorAction(actionId=6)	true	MoveCursor(position=3)
+STRIP	true STRIP
+STRIP	true STRIP
+STRIP	true STRIP
+Ignore
+false
+-	true STRIP
+-
+-
+STRIP	true STRIP
+-
+-
+-
+STRIP	true STRIP
+-	false null
+-	false null
+PerformEditorAction(actionId=4)	true	MoveCursor(position=0)
+-
+-	true null
+-	true null
+-	false null
+0
+false
+STRIP	false STRIP
+SendEnter	false	SendKey
+88
+89
+STRIP	false STRIP
+-	false null
+-	false null
+-
+SendEnter	false	SendKey
+-	false null
+Ignore
+PerformEditorAction(actionId=4)	true	MoveCursor(position=1)
+-	false null
+-
+-
+92
+STRIP	false STRIP
+STRIP	false STRIP
+true
+STRIP	false STRIP
+-
+-	false null
+-	false null
+false
+-
+-
+false
+false
+96
+PerformEditorAction(actionId=5)	true	MoveCursor(position=3)
+7
+SendEnter	false	SendKey
+-	false null
+STRIP	false STRIP
+-	true STRIP
+-	false null
+-	false null
+97
+98
+SendEnter	true	MoveCursor(position=0)
+false
+-
+PerformEditorAction(actionId=3)	false	MoveCursor(position=0)
+PerformEditorAction(actionId=6)	false	MoveCursor(position=2)
+SendEnter	true	SendKey
+-
+100
+-
+FIELD	false FIELD
+FIELD	false FIELD
+1
+SendEnter	false	SendKey
+-
+FIELD	false FIELD
+FIELD	false FIELD
+103
+PerformEditorAction(actionId=6)	false	SendKey
+-	true STRIP
+104
+Ignore
+SendEnter	false	SendKey
+-	true STRIP
+SendEnter	false	SendKey
+STRIP	true STRIP
+SendEnter	false	MoveCursor(position=0)
+-
+Ignore
+-
+-	false null
+107
+-
+-
+-	false null
+-
+SendEnter	true	SendKey
+-	false null
+-	false null
+true
+Ignore
+-
+-	false null
+STRIP	false STRIP
+-	true STRIP
+false
+-	true STRIP
+0
+-
+Ignore
+-
+false
+Ignore
+-
+113
+SendEnter	false	SendKey
+-	true STRIP
+false
+-	false null
+-	false null
+-	false null
+false
+-
+-
+STRIP	false STRIP
+9
+-	true STRIP
+false
+-
+false
+116
+-	true null
+-	true null
+117
+0
+null	true null
+-	true null
+-
+-
+-	true null
+-
+STRIP	true STRIP
+-
+PerformEditorAction(actionId=1)	true	SendKey
+null	true null
+121
+-	true null
+4
+true
+-
+0
+-	true null
+SendKey(keyCode=66, up=true)
+STRIP	true STRIP
+-	true STRIP
+STRIP	true STRIP
+0
+SendEnter	true	MoveCursor(position=4)
+-
+true
+-
+SendEnter	true	MoveCursor(position=1)
+false
+123
+SendEnter	false	MoveCursor(position=3)
+0
+-	true STRIP
+false
+0
+-	true STRIP
+STRIP	true STRIP
+-	true STRIP
+SendEnter	false	SendKey
+SendEnter	true	SendKey
+SendEnter	true	MoveCursor(position=-1)
+PerformEditorAction(actionId=5)	false	MoveCursor(position=0)
+false
+-
+STRIP	true STRIP
+-	true STRIP
+null	true null
+Ignore
+-	true null
+-	false null
+3
+-
+CommitChar(text=中)
+-	false null
+SendEnter	false	SendKey
+SendEnter	false	SendKey
+false
+-
+true
+CommitChar(text=)
+false
+false
+127
+-	false null
+-	false null
+-
+-
+false
+SendEnter	true	SendKey
+null	false null
+STRIP	false STRIP
+129
+SendKey(keyCode=4, up=false)
+-	false STRIP
+-	true STRIP
+-
+-	false null
+SendEnter	false	SendKey
+-
+-	true null
+-	true null
+-	true null
+-	true null
+5
+8
+false
+-	true null
+4
+-	false null
+131
+null	false null
+SendEnter	false	SendKey
+STRIP	false STRIP
+STRIP	false STRIP
+-	false null
+PerformEditorAction(actionId=5)	true	MoveCursor(position=3)
+-	false null
+-	false null
+SendEnter	false	SendKey
+132
+8
+STRIP	false STRIP
+-
+-
+-
+false
+Ignore
+-	false STRIP
+-
+-	false STRIP
+PerformEditorAction(actionId=7)	true	MoveCursor(position=-1)
+PerformEditorAction(actionId=6)	true	MoveCursor(position=0)
+SendKey(keyCode=4, up=false)
+SendEnter	false	SendKey

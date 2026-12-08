@@ -56,6 +56,7 @@ import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
+import org.fcitx.fcitx5.android.core.RustEngineSetup
 import org.fcitx.fcitx5.android.core.ScancodeMapping
 import org.fcitx.fcitx5.android.core.SubtypeManager
 import org.fcitx.fcitx5.android.core.fromKeyEvent
@@ -74,6 +75,7 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceProvider
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ui.idle.InlineSuggestionsUi
 import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
@@ -86,12 +88,8 @@ import org.fcitx.fcitx5.android.input.address.AddressStore
 import org.fcitx.fcitx5.android.input.bar.Calculation
 import org.fcitx.fcitx5.android.input.bar.CalculationOffer
 import org.fcitx.fcitx5.android.input.cursor.CursorRange
-import org.fcitx.fcitx5.android.input.editing.ArrowKeys
-import org.fcitx.fcitx5.android.input.editing.CodeInField
 import org.fcitx.fcitx5.android.input.editing.CodePoints
-import org.fcitx.fcitx5.android.input.editing.CommitCheck
 import org.fcitx.fcitx5.android.input.editing.ContextMemory
-import org.fcitx.fcitx5.android.input.editing.EditingSession
 import org.fcitx.fcitx5.android.input.editing.EditorKeyPolicy
 import org.fcitx.fcitx5.android.input.editing.ForwardedKeys
 import org.fcitx.fcitx5.android.input.editing.InputConnectionEditor
@@ -246,22 +244,20 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private val fieldEditor = WatchedEditor(InputConnectionEditor { currentInputConnection }) { clearedText.edited() }
 
-    private val editingSession = EditingSession(
+    private val editingSession = RustEditing(
         fieldEditor,
         checkThread = if (BuildConfig.DEBUG) ({
             if (Looper.myLooper() != Looper.getMainLooper()) {
                 // logged rather than thrown: a debug build is also someone's daily keyboard
-                Timber.e(IllegalStateException("EditingSession used off the main thread"))
+                Timber.e(IllegalStateException("RustEditing used off the main thread"))
             }
         }) else ({})
     )
 
     @get:VisibleForTesting
-    internal val commitCheck: CommitCheck get() = editingSession.commits
+    internal val keptShown: String? get() = editingSession.kept.shown
 
     private val selection get() = editingSession.selection
-
-    private val codeInField = CodeInField()
 
     private var codePlaceTold = false
 
@@ -282,20 +278,14 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         return drawn.copy(auxDown = FormattedText(arrayOf(head) + aux.strings, intArrayOf(0) + aux.flags, cursor))
     }
 
-    val keptLine: String? get() = kept.shown?.let { getString(R.string.commit_kept, it) }
+    val keptLine: String? get() = editingSession.kept.shown?.let { getString(R.string.commit_kept, it) }
 
     fun writeKept() {
-        kept { write() }
-    }
-
-    private val kept = KeptCommits(editingSession, started = { startedWith != null }) {
-        inputView?.codePlaceChanged()
-        candidatesView?.codePlaceChanged()
-        keptLine?.let(::announce)
+        editingSession.kept.write(started = startedWith != null)
     }
 
     // on the commit clock, set to uptime in onCreate
-    private val keptWake = MainWake({ kept.wakeAt }, kept::tick)
+    private val keptWake = MainWake({ editingSession.kept.wakeAt }) { editingSession.kept.tick(it, started = startedWith != null) }
 
     /**
      * The row is no focus a screen reader follows. The deprecated announce is kept: a live region
@@ -319,17 +309,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     /** A write the field would not take floats the code from then on. */
     private fun placeCode(panel: HostEvent.InputPanel) {
         placedPanel = panel
-        val route = codeInField.route(
+        editingSession.placeCode(
+            panel.preedit.takeIf { panel.code },
             inField = ThemeManager.prefs.codeRow.getValue() == CodeRowStyle.InField,
-            code = if (panel.code) panel.preedit.toString() else null,
-            selection = selection.latest,
-            othersComposing = editingSession.composing.isNotEmpty() && !editingSession.codeInField,
-        )
-        if (route == CodeInField.Route.FIELD) {
-            if (!editingSession.writeCode(panel.preedit) { it.toSpannedString(highlightColor) }) codeInField.floats()
-        } else if (editingSession.codeInField) {
-            editingSession.leaveComposition()
-        }
+        ) { it.toSpannedString(highlightColor) }
         syncCodePlace()
     }
 
@@ -368,12 +351,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private var cursorField: EditorInfo? = null
 
-    private val lastPosted = LastPosted()
 
     val currentInputSelection: CursorRange
         get() = selection.latest
 
-    private val arrowKeys = ArrowKeys(editingSession.selection)
 
     private var highlightColor: Int = DefaultHighlightColor
 
@@ -381,9 +362,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private val autoPairs by prefs.keyboard.autoPairs
     private val switchShortcuts by prefs.candidates.switchShortcuts
 
-    private val contextMemory = ContextMemory(keep = ContextChars)
+    private val contextMemory get() = editingSession.memory
 
-    private val fieldPolicy = FieldPolicy(contextMemory)
+    private val fieldPolicy get() = editingSession.policy
 
     // onFinishInputView's focus out dropped the engine's context; no onStartInput since
     private var contextDropped = false
@@ -595,14 +576,15 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     override fun onCreate() {
         BoardLog.opened = boardOpened
-        editingSession.codeFellBack = {
-            codeInField.fallBack()
-            syncCodePlace()
-        }
-        editingSession.commits.changed = {
-            kept { changed() }
+        editingSession.codeFellBack = ::syncCodePlace
+        editingSession.keptWake = keptWake::rewake
+        editingSession.keptChanged = {
+            inputView?.codePlaceChanged()
+            candidatesView?.codePlaceChanged()
+            keptLine?.let(::announce)
         }
         editingSession.commits.clock = SystemClock::uptimeMillis
+        editingSession.panicked = RustEngineSetup::countPanic
         EngineNotices.sayer = engineSayer
         localeResources?.pickedChanged()
         PunctuationStartKeys.preload(this)
@@ -721,7 +703,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             is HostEvent.InputMethodChanged -> {
                 val im = event.im
                 hardwareKeyboard.inputMethodChanged(im)
-                // the new session knows nothing of the field: told after fcitx's reset of it (FieldPolicy). Not when
+                // the new session knows nothing of the field: told after fcitx's reset of it (Policy.inputMethodChanged). Not when
                 // the same one is refocused (screen turn)
                 if (fieldPolicy.inputMethodChanged(im)) {
                     clearedText.edited()
@@ -748,7 +730,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private fun handleDeleteSurrounding(before: Int, after: Int) {
         editingSession.deleteSurrounding(before, after, inCodePoints = true)
-        repeat(before) { contextMemory.deleted() }
+        contextMemory.deleted(before)
     }
 
     private fun handleBackspaceKey() {
@@ -817,7 +799,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private var phoneField = false
 
     private fun commitTyped(text: String, cursor: Int = -1) {
-        kept { writeBeforeCommit() }
+        editingSession.kept.writeBeforeCommit(started = startedWith != null)
         if (cursor != -1 || !pairing || !editingSession.pairs.type(text)) {
             val start = editingSession.commitStart
             commitText(text, cursor)
@@ -832,7 +814,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         clearedText.edited()
         // a waiting commit is not read back after the editor's action (a chat's send clears the field)
         editingSession.commits.moved()
-        when (val action = EditorKeyPolicy.onReturn(currentInputEditorInfo.toEditorTraits(packageName))) {
+        when (val action = RustEditing.onReturn(currentInputEditorInfo.toEditorTraits(packageName))) {
             EditorKeyPolicy.ReturnAction.SendEnter -> sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
             is EditorKeyPolicy.ReturnAction.PerformEditorAction ->
                 currentInputConnection?.performEditorAction(action.actionId)
@@ -904,12 +886,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             EditorKeyPolicy.Direction.Left -> KeyEvent.KEYCODE_DPAD_LEFT
             EditorKeyPolicy.Direction.Right -> KeyEvent.KEYCODE_DPAD_RIGHT
         }
-        val action = arrowKeys.onArrow(
-            currentInputEditorInfo.toEditorTraits(packageName), direction,
-            textBefore = { currentInputConnection?.getTextBeforeCursor(it, 0) },
-            textAfter = { currentInputConnection?.getTextAfterCursor(it, 0) },
-        )
-        when (action) {
+        when (val action = editingSession.arrows.onArrow(currentInputEditorInfo.toEditorTraits(packageName), direction)) {
             EditorKeyPolicy.ArrowAction.SendKey -> sendDownUpKeyEvents(keyCode)
             is EditorKeyPolicy.ArrowAction.MoveCursor ->
                 currentInputConnection?.setSelection(action.position, action.position)
@@ -929,7 +906,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     fun commitText(text: String, cursor: Int = -1) {
-        kept { writeBeforeCommit() }
+        editingSession.kept.writeBeforeCommit(started = startedWith != null)
         val landed = editingSession.commitText(text, cursor)
         contextMemory.committed(landed, if (landed.length == text.length) cursor else -1, SystemClock.elapsedRealtime())
         voiceAsking.put(landed)
@@ -953,7 +930,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
      */
     fun commitOverEngine(text: String, replacing: String = "", voice: Boolean = false, typed: Boolean = false): Job {
         val address = inAddressField
-        val asked = PostedCommit(startedWith, replacing, text)
+        val asked = startedWith
         val talk = if (voice) voiceAsk.posting() else 0
         return postFcitxJob {
             if (!stillIn(asked, text)) {
@@ -969,9 +946,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 }
                 if (!voice) {
                     val field = if (typed && replacing.isEmpty() && text.length == 1) typedField else postedField
-                    return@launch lastPosted.putIn(asked, field, selection)
+                    return@launch editingSession.putIn(replacing, text, field)
                 }
-                voiceAsk.voice(talk) { lastPosted.putIn(asked, postedField, selection) }
+                voiceAsk.voice(talk) { editingSession.putIn(replacing, text, postedField) }
                 voiceAsk.landed(talk, inField = true)?.let(voiceAsking::tell)
             }
         }
@@ -992,32 +969,26 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         voiceAsk.ended()?.let(voiceAsking::tell)
     }
 
-    private fun stillIn(asked: PostedCommit, text: String): Boolean {
-        if (asked.lands(startedWith)) return true
+    // the field it was asked for in, restarted or not (the screen turned); not another, nor none
+    private fun stillIn(asked: EditorInfo?, text: String): Boolean {
+        if (asked != null && asked === startedWith) return true
         // its length alone: the debug log can be exported
         Timber.d("commitOverEngine: the field changed or finished, ${text.length} chars dropped")
         return false
     }
 
     /** Where the field may not be read, what the app put in is known from the cursor report and deleted unread. */
-    private val postedField = object : LastPosted.Field {
+    private val postedField = object : RustEditing.PostedField {
         override val sensitive: Boolean get() = fieldPolicy.sensitive
-        override val composing: Boolean get() = editingSession.composing.isNotEmpty()
 
-        override fun textBefore(length: Int): CharSequence? = currentInputConnection?.getTextBeforeCursor(length, 0)
-
-        override fun delete(deletion: PostedCommit.Deletion) {
-            if (deletion.inCodePoints) {
-                handleDeleteSurrounding(deletion.count, 0)
-            } else {
-                editingSession.deleteSurrounding(deletion.count, 0, inCodePoints = false)
-            }
+        override fun delete(count: Int, inCodePoints: Boolean) {
+            if (inCodePoints) handleDeleteSurrounding(count, 0) else editingSession.deleteSurrounding(count, 0, inCodePoints = false)
         }
 
         override fun commit(text: String) = commitText(text)
     }
 
-    private val typedField = object : LastPosted.Field by postedField {
+    private val typedField = object : RustEditing.PostedField by postedField {
         override fun commit(text: String) = commitTyped(text)
     }
 
@@ -1113,8 +1084,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     val selectionSettled: Boolean
         get() = selection.settled
 
-    private val settleWaiters = SettleWaiters { selection.settled }
-    private val settleWake = MainWake({ settleWaiters.wakeAt }, settleWaiters::tick)
+    private val settleWake = MainWake({ editingSession.settle.wakeAt }, editingSession.settle::tick)
 
     /**
      * Or after [timeoutMs] where it never does. Below Android 12 滑选's read is placed by the tracked
@@ -1124,14 +1094,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         settle { add(SystemClock.uptimeMillis(), timeoutMs, block) }
     }
 
-    private inline fun settle(change: SettleWaiters.() -> Unit) {
-        settleWaiters.change()
+    private inline fun settle(change: RustEditing.Settle.() -> Unit) {
+        editingSession.settle.change()
         settleWake.rewake()
-    }
-
-    private inline fun kept(change: KeptCommits.() -> Unit) {
-        kept.change()
-        keptWake.rewake()
     }
 
     /**
@@ -1369,10 +1334,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // is taken away when proven ours, else it floats from now on
         if (restarting) {
             when (editingSession.kind) {
-                EditingSession.Kind.PROVISIONAL ->
+                RustEditing.Kind.PROVISIONAL ->
                     editingSession.provisionalRestarted(sameField(startedWith, attribute), attribute.initialSelStart, attribute.initialSelEnd)
-                EditingSession.Kind.CODE -> editingSession.codeRestarted(again)
-                EditingSession.Kind.TEXT -> currentInputConnection?.finishComposingText()
+                RustEditing.Kind.CODE -> editingSession.codeRestarted(again)
+                RustEditing.Kind.TEXT -> currentInputConnection?.finishComposingText()
             }
         }
         if (restarting && cursorField === startedWith) cursorField = attribute
@@ -1380,16 +1345,16 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         commitsStartIn(attribute, sensitive)
         // clears are never put back in another field; a screen turn is the same input
         if (!again) clearedText.forget()
-        lastPosted.forget()
+        editingSession.forgetPosted()
         editingSession.resetComposingState()
         val traits = attribute.toEditorTraits()
         phoneField = traits.number == NumberKind.PHONE
-        codeInField.startInput(traits, restarting)
+        editingSession.codeStartsInput(traits, restarting)
         editingSession.inlineCompletion = traits.isUri || traits.isEmail
         syncCodePlace()
         capabilityFlags = flags
         editingSession.pairs.forget()
-        arrowKeys.forget()
+        editingSession.arrows.forget()
         contextReads.forget()
         val started = fieldPolicy.focusAnother(
             ContextMemory.field(
@@ -1455,7 +1420,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         val virtual = inputDeviceMgr.evaluateOnStartInputView(info, this)
         // a browser's field may say what it is anew here: the later wins
         info.toEditorTraits().let {
-            codeInField.startInputView(it)
+            editingSession.codeStartsInputView(it)
             editingSession.inlineCompletion = it.isUri || it.isEmail
         }
         inputViewStarted = true
@@ -1493,20 +1458,23 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         newSelEnd: Int,
         candidatesStart: Int,
         candidatesEnd: Int
-    ) {
+    ) = editingSession.reported { cursorReported(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd) }
+
+    @Suppress("LongParameterList")
+    private fun cursorReported(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
         Timber.d("onUpdateSelection: old=[$oldSelStart,$oldSelEnd] new=[$newSelStart,$newSelEnd] cand=[$candidatesStart,$candidatesEnd]")
         BoardLog.sink?.selection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         val update = editingSession.onCursorUpdate(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
-        arrowKeys.cursorReported(newSelStart, newSelEnd)
+        editingSession.arrows.cursorReported(newSelStart, newSelEnd)
         // fcitx still counts a “ left open (or stepped over) and would make the next quote a lone ”. The
         // context comes after: the update's, or told here where it tells none
         val quoteReset = editingSession.quoteLeftOpen
         if (quoteReset) postFcitxJob { reset() }
         handleCursorUpdate(update)
         syncCodePlace()
-        if (update != EditingSession.CursorUpdate.None) inputView?.cursorMoved()
-        if (update != EditingSession.CursorUpdate.None) unpredictedSelection?.invoke(CursorRange(newSelStart, newSelEnd))
-        if (quoteReset && update == EditingSession.CursorUpdate.None) tellContextLater()
+        if (update != RustEditing.CursorUpdate.None) inputView?.cursorMoved()
+        if (update != RustEditing.CursorUpdate.None) unpredictedSelection?.invoke(CursorRange(newSelStart, newSelEnd))
+        if (quoteReset && update == RustEditing.CursorUpdate.None) tellContextLater()
         inputView?.updateSelection(newSelStart, newSelEnd)
         settle { wake() }
     }
@@ -1565,10 +1533,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         pet.cursorAt(petCursorPoints[0] - decorLocation[0], petCursorPoints[1] - decorLocation[1], petCursorPoints[3] - decorLocation[1])
     }
 
-    private fun handleCursorUpdate(update: EditingSession.CursorUpdate) {
+    private fun handleCursorUpdate(update: RustEditing.CursorUpdate) {
         when (update) {
-            EditingSession.CursorUpdate.None -> {}
-            EditingSession.CursorUpdate.ResetIfNotEmpty -> {
+            RustEditing.CursorUpdate.None -> {}
+            RustEditing.CursorUpdate.ResetIfNotEmpty -> {
                 postFcitxJob {
                     if (!isEmpty()) {
                         Timber.d("handleCursorUpdate: reset")
@@ -1577,7 +1545,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 }
                 tellContextLater()
             }
-            is EditingSession.CursorUpdate.MovePreeditCursor -> {
+            is RustEditing.CursorUpdate.MovePreeditCursor -> {
                 // only then is a hop back here worth the keys queued behind it on fcitx's thread
                 val codeInField = editingSession.codeInField
                 postFcitxJob {
@@ -1593,7 +1561,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                     }
                 }
             }
-            EditingSession.CursorUpdate.FocusOutIn -> {
+            RustEditing.CursorUpdate.FocusOutIn -> {
                 postFcitxJob { focusOutIn() }
                 tellContextLater()
             }
@@ -1606,7 +1574,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     // a read queued behind a newer one, or from a field since left, is not made
     private val contextReads = ContextReads()
 
-    /** Not read at all in a password or other sensitive field. See [FieldPolicy.context]. */
+    /** Not read at all in a password or other sensitive field. See [RustEditing.Policy.told]. */
     private fun tellContext(
         before: () -> CharSequence? = textBeforeCursor,
         after: () -> CharSequence? = textAfterCursor,
@@ -1614,21 +1582,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         selected: Boolean = selection.latest.isNotEmpty(),
     ) {
         contextReads.ask()
-        val context = fieldPolicy.told(SystemClock.elapsedRealtime(), before, readOnce(after), started, selected) ?: return
+        val context = fieldPolicy.told(SystemClock.elapsedRealtime(), before, after, started, selected) ?: return
         val learning = !fieldPolicy.sensitive
         postFcitxJob { tell(context, learning) }
-    }
-
-    private fun readOnce(read: () -> CharSequence?): () -> CharSequence? {
-        var asked = false
-        var text: CharSequence? = null
-        return {
-            if (!asked) {
-                asked = true
-                text = read()
-            }
-            text
-        }
     }
 
     /**
@@ -1642,7 +1598,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 if (!contextReads.isLatest(read)) null
                 else {
                     val selected = selection.latest.isNotEmpty()
-                    fieldPolicy.told(SystemClock.elapsedRealtime(), textBeforeCursor, readOnce(textAfterCursor), selected = selected)
+                    fieldPolicy.told(SystemClock.elapsedRealtime(), textBeforeCursor, textAfterCursor, selected = selected)
                         ?.let { it to !fieldPolicy.sensitive }
                 }
             }
@@ -1652,7 +1608,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private fun updateComposingText(text: FormattedText) {
         // an empty preedit (a reset before voice's commit) leaves voice's text for the commit to replace
-        if (text.isEmpty() && editingSession.kind != EditingSession.Kind.TEXT) return
+        if (text.isEmpty() && editingSession.kind != RustEditing.Kind.TEXT) return
         if (editingSession.codeInField) {
             editingSession.leaveComposition()
             syncCodePlace()
@@ -1660,16 +1616,16 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         editingSession.updateComposingText(text) { it.toSpannedString(highlightColor) }
     }
 
-    val voiceComposes get() = editingSession.composingText.isEmpty() && !inPasswordField &&
+    val voiceComposes get() = !editingSession.hasComposingText && !inPasswordField &&
         currentInputEditorInfo?.isTypeNull() == false
 
-    val voiceOwnsComposing get() = editingSession.composingText.isEmpty() || editingSession.provisional
+    val voiceOwnsComposing get() = !editingSession.hasComposingText || editingSession.provisional
 
     fun sameField(said: EditorInfo?, now: EditorInfo? = currentInputEditorInfo): Boolean = said != null && now != null &&
         VoiceCommit.sameField(said.fieldIdentity(), now.fieldIdentity(), said === now)
 
 
-    fun watchVoice(taken: ((how: EditingSession.Taken) -> Unit)?) {
+    fun watchVoice(taken: ((how: RustEditing.Taken) -> Unit)?) {
         editingSession.provisionalTaken = taken
     }
 
@@ -1681,7 +1637,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     /** The text itself, as English's word is (specs/pitfalls.md); its commit through fcitx replaces it. */
     fun composeVoice(text: String) {
-        if (editingSession.composingText.isNotEmpty() && !editingSession.provisional) return
+        if (editingSession.hasComposingText && !editingSession.provisional) return
         editingSession.updateComposingText(
             if (text.isEmpty()) FormattedText.Empty else FormattedText(arrayOf(text), intArrayOf(0), -1),
             provisional = true,
@@ -1725,7 +1681,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         currentInputConnection?.apply {
             // voice's tail is taken away, not left as text: its talk types or drops it. The field's own
             // composing region is let go too, whatever the session holds
-            if (editingSession.kind == EditingSession.Kind.TEXT) finishComposingText() else editingSession.leaveComposition()
+            if (editingSession.kind == RustEditing.Kind.TEXT) finishComposingText() else editingSession.leaveComposition()
             monitorCursorAnchor(false)
         }
         editingSession.resetComposingState()
@@ -1743,7 +1699,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // before the connection goes (the framework would keep it as text)
         if (editingSession.provisional) editingSession.updateComposingText(FormattedText.Empty)
         if (editingSession.codeInField) editingSession.leaveComposition()
-        codeInField.finishInput()
+        editingSession.codeFinishesInput()
         syncCodePlace()
         postFcitxJob {
             focus(false)
@@ -1753,7 +1709,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         clearedText.forget()
         // the same field's touch keyboard put away finishes no input
         cursorField = null
-        lastPosted.forget()
+        editingSession.forgetPosted()
         contextReads.forget()
         fieldPolicy.finish()
         settle { drop() }
@@ -1774,7 +1730,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     override fun onDestroy() {
         if (BoardLog.opened === boardOpened) BoardLog.opened = null
         if (EngineNotices.sayer === engineSayer) EngineNotices.sayer = null
-        kept { cancel() }
+        editingSession.kept.cancel()
         getSystemService(InputManager::class.java).unregisterInputDeviceListener(inputDeviceListener)
         watchedPrefs.forEach { (pref, listener) -> pref.unregisterOnChangeListener(listener) }
         keyboardStylePrefs.forEach { it.unregisterOnChangeListener(keyboardStyleListener) }

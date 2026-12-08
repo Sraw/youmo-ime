@@ -1,0 +1,18 @@
+[package]
+name = "youmo-board"
+description = "youmo-ime's keyboard half for every platform: the field's editing, cursor tracking and field policy (ime-core's input/)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "youmo_board"
+
+[dependencies]
+unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
+unicode-segmentation = "1.13"
+
+[lints]
+workspace = true

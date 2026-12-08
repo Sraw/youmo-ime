@@ -149,7 +149,7 @@ first client and stops it after the last.
    `Commit`, `ClientPreedit`, `InputPanel` …) on `eventFlow`, which keeps every event however slow
    its collector. ime-core has no coroutines: the flow is the app's.
 6. On the main thread, `FcitxInputMethodService` applies commits and the composing text through
-   `EditingSession` (ime-core), which keeps its own idea of cursor and selection ahead of the
+   `EditingSession` (Rust, `lib/engine-rs/board`, through `RustEditing`), which keeps its own idea of cursor and selection ahead of the
    editor's lagging reports (`CursorTracker`); `InputView` broadcasts panel events to the bar
    (`KawaiiBarComponent`), the candidate views and the preedit.
 

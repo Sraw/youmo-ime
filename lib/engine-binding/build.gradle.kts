@@ -44,7 +44,7 @@ val cargoHostFfi = tasks.register<Exec>("cargoHostFfi") {
     // a toolchain's cargo given by path finds its rustc beside it
     File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
     inputs.files(
-        fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "scene/src/**", "pack/src/**", "pack/build.rs") },
+        fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "board/src/**", "host/src/**", "settings/src/**", "scene/src/**", "pack/src/**", "pack/build.rs") },
         // what core reads with include_str!
         fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") },
         // what youmo-pack's build.rs reads: the trusted keys and the formats

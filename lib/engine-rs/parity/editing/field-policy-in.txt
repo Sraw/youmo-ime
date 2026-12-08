@@ -1,0 +1,800 @@
+context 1 = =
+context 5 =文\uD83D\uDE00b文 null
+context 6 =\uDE00 =a。文
+told 8 =\uD83D\uDE00\uD83D\uDE00 = 1 0
+context 12 =x\uD83D\uDE00文 =
+im pinyin
+committed =文 19
+told 22 =中中\uD83Db null 0 1
+focus a 0 0
+im rime
+pairs 1 1 1
+focus d 0 1
+committed = 29
+told 30 =\uD83D\uDE00 =x 0 1
+focus e 0 1
+pairs 0 0 1
+focus d 0 0
+context 37 =x中x文 =\uD83D\uD83D\uDE00
+focus a 0 0
+committed =\uD83Db 39
+context 41 = =\uD83D\uDE00b
+context 44 =。 null
+finish
+told 50 null =a文 1 0
+im keyboard
+told 58 = null 1 1
+finish
+told 61 = null 1 0
+focus e 0 0
+context 65 =a中\uD83D\uDE00x =中\uD83D\uDE00x
+context 65 = =
+told 66 =。 null 0 0
+pairs 1 0 1
+pairs 1 0 0
+pairs 0 0 0
+committed =\uDE00 77
+told 78 null = 1 0
+pairs 0 0 1
+focus d 0 1
+focus b 1 1
+context 88 = =
+committed =中 88
+told 91 = =b\uD83D\uD83Dx 0 0
+committed = 92
+context 95 = null
+context 99 =\uD83D中\uD83D\uDE00 =\uDE00文\uD83D\uDE00中
+told 100 = null 1 0
+context 101 = =
+context 103 = =\uD83D\uDE00\uD83D\uDE00
+committed =\uDE00。\uD83D\uDE00\uD83D\uDE00 107
+context 110 = =x
+told 112 = =中中\uD83D 0 1
+context 112 = =\uD83D\uDE00中
+context 113 =bx =a\uD83D\uDE00\uD83D\uDE00
+focus d 0 0
+told 119 = null 1 1
+told 120 =\uD83D文。\uDE00 = 1 0
+im keyboard
+committed =\uD83D。\uD83D\uDE00\uD83D 123
+context 127 =文a =b
+told 128 null = 0 0
+committed =\uDE00中b 130
+focus b 0 1
+committed =\uD83D\uDE00 135
+context 137 = =
+committed =。中 137
+told 137 = = 0 1
+context 137 = null
+context 141 null null
+finish
+context 142 null null
+told 143 null = 0 1
+committed =\uD83D 145
+committed =。b 145
+finish
+pairs 1 0 0
+context 150 null =中
+told 152 =\uDE00bxb null 1 1
+focus e 1 1
+told 155 null =b文b 0 1
+told 155 null =。x 0 1
+committed =ba文a 159
+told 159 =\uD83D\uDE00 = 0 0
+context 162 =a\uD83D\uDE00文\uD83D\uDE00 =
+told 162 =\uD83Db\uD83D\uDE00a =。\uD83D 1 0
+context 162 =b\uD83D\uDE00文中 =bb\uDE00\uD83D
+context 164 =\uD83D\uDE00b\uD83Db =
+committed =\uD83D\uDE00中 168
+context 168 =\uD83D\uDE00 =\uD83Db。\uDE00
+told 168 =b\uD83Dx。 null 0 0
+context 171 =\uD83Db null
+im pinyin
+context 175 =\uD83Da文a =。
+told 179 = null 0 1
+finish
+context 183 =。\uDE00文 =\uD83D\uDE00文b
+im pinyin
+context 185 null =bx
+context 185 = =\uDE00\uD83D\uDE00
+context 188 =中\uD83D\uDE00。中 =
+finish
+focus a 1 0
+context 196 =\uD83D\uDE00 =
+told 200 = = 1 1
+told 201 null null 0 0
+told 201 =b\uD83D\uDE00xb =\uDE00b。\uDE00 1 0
+finish
+finish
+im keyboard
+focus a 1 1
+told 212 null =x中 0 0
+told 216 =\uDE00x\uD83D\uDE00文 = 0 0
+finish
+context 224 null =\uD83D\uDE00a
+pairs 0 0 0
+pairs 0 0 0
+pairs 0 0 0
+told 230 =\uD83D\uD83D\uDE00。\uD83D\uDE00 = 0 0
+context 232 null =文
+told 232 =aa =\uD83D文\uD83D\uDE00\uDE00 0 0
+told 236 = null 1 1
+context 236 =\uD83D\uDE00 null
+committed =b 239
+told 239 = = 1 1
+focus d 0 0
+committed =\uDE00x。\uDE00 240
+focus b 0 0
+im keyboard
+told 248 =b\uDE00 =a\uDE00中 0 0
+committed =\uD83Db\uD83D\uDE00\uD83D\uDE00 252
+pairs 1 0 0
+told 259 null = 1 1
+told 261 =b中\uD83D\uDE00 null 0 1
+committed =。 263
+context 267 null =
+focus a 1 0
+pairs 1 0 0
+context 273 =。中中\uD83D\uDE00 =x
+committed =aa\uD83D\uDE00文 276
+context 280 =。b null
+committed = 284
+pairs 0 0 1
+told 289 null = 0 0
+committed =。中文\uD83D 292
+context 295 =a文。中 =a。\uD83D
+told 297 =。\uD83D = 1 0
+told 299 null = 1 1
+im keyboard
+pairs 0 0 1
+told 305 =a =\uDE00\uD83D 0 1
+pairs 1 0 0
+committed =中a\uDE00 306
+committed =b\uD83D\uDE00 310
+told 314 =aa =\uDE00 0 1
+told 317 = null 1 1
+committed =x。中 317
+told 321 null = 0 0
+finish
+focus c 0 0
+context 325 null =x
+told 329 =x = 1 0
+context 331 =x =中b\uD83D\uDE00
+told 335 =x\uD83D = 0 0
+pairs 1 1 1
+told 336 =\uD83D\uDE00b null 0 1
+committed =b\uDE00x\uDE00 337
+pairs 1 1 1
+context 342 =\uD83D。 =
+context 342 =x文 =
+told 346 = = 1 0
+focus c 1 1
+committed =文文x中 348
+context 351 = =
+context 352 null =\uDE00a中
+context 354 =。 =
+pairs 1 0 0
+focus c 1 0
+committed =文x\uD83D\uDE00 358
+im keyboard
+focus c 0 0
+finish
+committed =中 366
+focus c 0 0
+context 368 = =x
+finish
+context 372 =x\uD83Dx =
+told 373 =a = 1 0
+im keyboard
+committed =a\uDE00文\uD83D\uDE00 376
+context 379 =中b =
+told 379 =b = 0 0
+told 382 = =。x\uD83D\uDE00 1 1
+committed =\uD83D\uDE00 385
+context 387 =x\uD83Dx null
+told 390 = = 0 1
+context 392 =b null
+im pinyin
+told 397 =文\uDE00x =\uD83Db文 1 0
+focus d 0 0
+focus b 0 0
+context 405 null =中\uDE00
+focus b 0 0
+committed =\uDE00x 409
+context 412 = =
+committed =ax 413
+focus c 0 0
+pairs 1 0 0
+told 419 =。中a =中 0 0
+context 421 null =
+told 422 null =\uD83D 1 0
+told 425 = =\uDE00\uDE00a 0 1
+told 428 = = 0 1
+told 432 null = 1 1
+context 434 = =
+told 435 =\uDE00\uD83D\uDE00\uDE00 =中\uD83D\uDE00 0 1
+im rime
+committed =x 438
+im rime
+committed = 444
+focus c 0 0
+focus d 1 0
+committed =\uDE00a\uD83D 451
+told 455 = =ax 0 0
+finish
+context 459 = =
+context 462 = null
+context 462 = =
+finish
+committed = 465
+committed =。。\uDE00b 465
+context 465 =x\uD83D\uDE00x null
+focus b 0 0
+told 470 = =\uD83D。 1 1
+told 471 = null 1 0
+committed =a文\uDE00 472
+told 473 =中x中\uD83D =文中b 0 0
+im rime
+finish
+committed =\uDE00ba文 477
+context 478 =中a =。中\uDE00
+told 482 =\uDE00中。 =b\uD83D\uD83D\uDE00\uD83D 1 0
+pairs 1 0 0
+told 485 =中 null 1 1
+context 486 = null
+told 487 = = 0 1
+focus e 0 0
+focus c 0 1
+im keyboard
+committed =x 498
+committed =\uD83Dx\uD83D 499
+committed =文\uD83D 501
+context 502 null null
+im rime
+context 506 =\uD83D\uDE00 =
+told 510 null null 1 0
+pairs 0 0 0
+focus e 0 1
+context 514 =文\uD83D\uDE00。 =文\uDE00中
+told 514 =\uD83D\uDE00 =x 1 0
+committed =\uD83D\uDE00 518
+focus d 0 0
+focus b 0 0
+committed =文文 528
+finish
+context 535 null null
+finish
+context 541 null =文\uD83D\uDE00a
+told 542 = =\uD83D\uDE00b。 1 0
+pairs 0 0 1
+committed = 546
+context 546 = null
+told 546 =文\uD83D\uDE00\uDE00 = 1 0
+committed = 548
+focus c 0 0
+context 553 = =\uD83D\uDE00\uD83D\uDE00
+focus b 0 0
+pairs 0 0 0
+told 557 null null 1 1
+told 561 = = 1 1
+im rime
+pairs 0 0 0
+told 563 =\uD83D = 1 1
+focus c 0 0
+committed =\uDE00\uD83D\uDE00a\uD83D\uDE00 568
+focus e 0 0
+committed =文a文 575
+told 578 null =ax。 0 1
+context 582 = null
+focus a 0 0
+context 586 =。x\uDE00x =
+committed = 587
+told 590 =\uD83D = 0 1
+told 594 =\uD83D\uDE00 =xb。。 0 0
+told 596 = =\uD83D\uDE00\uDE00\uDE00\uD83D\uDE00 0 0
+committed =\uD83D\uDE00 596
+told 596 =中中文 null 0 0
+told 600 = = 1 1
+told 601 null =\uD83Dx\uD83D\uDE00 1 0
+focus a 0 0
+told 604 =x = 1 1
+told 605 =ab = 1 0
+told 605 = null 1 1
+told 608 null = 1 0
+context 608 null =\uD83D
+committed =b 609
+told 612 =\uD83D\uDE00中x =中。\uDE00 1 1
+context 615 = =
+context 618 = =\uD83D\uDE00。文\uD83D\uDE00
+context 622 =\uD83D\uDE00\uD83Dx =
+context 626 =x文中 =\uD83D\uDE00。b
+finish
+committed =\uDE00\uD83Dx\uD83D\uDE00 630
+pairs 0 1 0
+focus b 0 1
+finish
+told 637 =文\uDE00\uDE00 null 1 1
+told 639 =\uDE00。文 =中\uD83D\uDE00中x 1 1
+finish
+pairs 1 0 0
+told 641 = = 1 0
+told 641 = =\uD83Da\uDE00\uDE00 0 0
+committed =\uD83D。b 645
+told 645 = = 1 1
+finish
+told 648 = =b 1 1
+context 648 = =。x文a
+told 650 = = 0 0
+told 654 =xb\uD83D\uDE00 =文。 1 1
+told 656 null = 0 0
+context 656 null =。
+told 658 =。 = 0 1
+focus e 0 0
+im keyboard
+im pinyin
+told 668 = null 1 1
+context 669 =。\uD83D\uD83Da =
+focus b 0 0
+im pinyin
+told 673 =\uD83Db\uDE00 = 1 0
+context 674 null null
+focus b 1 0
+context 680 null =
+focus c 0 0
+told 683 =ax\uD83D = 0 0
+context 687 null null
+committed =\uD83D\uDE00\uDE00 687
+im rime
+focus e 1 1
+context 691 =\uD83D =\uD83D。\uD83D
+told 695 = null 1 1
+committed =\uD83D 699
+told 703 null null 0 1
+told 704 =。x\uDE00b null 0 0
+finish
+told 709 null =\uD83D\uDE00a\uD83D\uDE00 1 0
+committed =中aa\uD83D 713
+told 714 null =x\uD83D\uDE00 0 1
+told 718 =文\uDE00\uD83Dx =中b 1 0
+finish
+context 724 = null
+context 726 = =
+told 727 null = 0 0
+told 727 =x null 0 1
+im keyboard
+focus d 0 0
+committed =\uDE00a 733
+context 735 null =
+committed = 738
+told 742 = = 1 1
+told 744 = null 0 0
+pairs 0 0 1
+told 747 = = 1 0
+focus e 0 0
+context 751 null =文\uD83D
+committed = 752
+finish
+im keyboard
+context 758 null =
+finish
+told 763 =bx文\uD83D =b\uD83D\uD83D\uDE00 1 0
+told 764 = = 0 1
+im keyboard
+pairs 1 1 1
+context 768 = =。文
+told 771 null null 1 1
+finish
+told 776 =xax。 null 0 1
+committed =文 778
+told 779 = =b。 0 0
+told 782 = null 1 0
+context 782 = =a文\uDE00
+committed =\uDE00 786
+told 786 = = 0 1
+committed =中 788
+context 789 = =
+pairs 0 1 1
+context 793 =\uD83D\uDE00。\uD83D\uDE00 =
+told 797 = null 0 1
+context 798 = =
+told 798 =\uDE00xb null 0 0
+committed = 800
+context 801 = null
+context 801 = =中x文中
+focus c 0 0
+pairs 1 0 1
+finish
+told 810 = null 0 1
+finish
+im pinyin
+context 818 =\uD83D =中
+focus e 0 1
+pairs 1 0 0
+context 822 null =x
+told 822 = =中中x文 1 0
+context 823 =\uDE00\uD83D\uDE00\uDE00b null
+context 825 =\uD83Db文 =a中中\uD83D
+committed =\uD83D\uD83Db\uD83D\uDE00 826
+pairs 1 1 1
+committed =xx 828
+committed =\uD83D\uDE00\uD83D\uDE00文。 828
+focus c 0 0
+finish
+focus e 0 0
+context 833 null =
+told 835 null =bax 1 0
+committed = 836
+finish
+told 842 = =a\uDE00x 0 0
+context 844 null =中a
+focus d 0 0
+context 852 = =
+context 856 =\uD83D\uDE00 =x
+im rime
+pairs 1 1 1
+im rime
+told 860 null = 1 0
+pairs 0 0 0
+context 866 = =中
+finish
+focus d 0 0
+context 875 null =文文
+committed = 878
+committed =文\uD83D\uDE00中 882
+told 882 =\uD83D\uDE00ab\uD83D\uDE00 null 0 1
+im keyboard
+context 888 =文。 =
+im rime
+committed =\uD83D\uDE00 890
+context 891 =。 =。bx
+pairs 0 0 0
+told 896 = = 0 0
+told 898 =文 = 1 1
+told 901 null null 1 1
+context 903 = =a文x\uD83D
+committed =中aa\uDE00 905
+told 907 null = 1 1
+context 911 = =b文。中
+context 911 null =
+context 913 =\uD83D\uDE00 =b\uD83D\uDE00
+told 913 null =文 1 0
+committed =a。\uDE00\uDE00 913
+told 916 =文。\uD83D文 = 1 1
+context 919 =bb =文中\uDE00。
+focus b 1 0
+focus a 0 0
+focus d 0 0
+focus b 1 0
+focus d 0 1
+context 927 = =\uD83Db\uD83D\uDE00
+told 931 =文 =文文。a 0 1
+told 935 = =中 1 1
+context 936 =bxa =
+pairs 1 1 0
+told 940 =b文 =中x\uD83D\uDE00\uD83D 1 0
+told 943 null = 1 1
+focus b 0 0
+pairs 0 0 1
+told 948 null null 0 1
+context 948 =a文b中 null
+context 948 =文bb =\uD83D文\uDE00
+im rime
+im pinyin
+focus d 0 0
+told 955 = =\uD83D\uDE00 0 0
+context 958 =\uDE00\uD83D\uDE00中\uD83D\uDE00 null
+finish
+told 961 =b =\uD83D\uD83D\uDE00\uD83D中 1 1
+finish
+committed =\uD83Da中 966
+told 969 null = 1 0
+focus d 0 0
+told 974 = =文 0 1
+told 977 null =a\uD83D\uDE00。 1 1
+committed =a。b\uD83D 978
+told 979 null =\uD83D 0 0
+told 980 = =。\uDE00文 0 0
+context 980 null =
+context 982 = =
+focus a 1 0
+focus a 0 0
+told 984 null null 0 1
+told 985 =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00 = 0 1
+finish
+focus c 1 0
+pairs 1 1 0
+pairs 1 0 0
+committed =a 994
+context 995 =中b\uDE00 =
+told 996 =。中\uD83D\uDE00 =\uD83Db 0 0
+context 998 null =\uDE00文\uDE00\uDE00
+finish
+focus a 0 0
+im pinyin
+pairs 1 0 0
+im pinyin
+focus e 0 0
+finish
+told 1011 null = 1 0
+committed =b 1012
+told 1014 =\uD83Da\uDE00\uDE00 =x\uD83D\uDE00x\uD83D\uDE00 0 0
+told 1015 =b\uD83D =\uD83D中\uDE00a 0 1
+told 1018 =\uD83D\uDE00 =a 1 1
+pairs 1 0 1
+told 1023 =\uD83D = 1 0
+context 1026 = =
+told 1029 null =\uDE00 0 0
+told 1032 = = 0 0
+finish
+context 1033 =\uD83D\uDE00 =\uD83D
+context 1036 =文\uDE00。 =
+focus c 1 0
+told 1041 =b中a。 =中文。a 0 0
+pairs 1 1 0
+told 1047 null =\uDE00 1 1
+finish
+committed =b文\uD83D 1048
+told 1050 = =中。\uD83D\uDE00中 1 1
+pairs 0 0 0
+focus d 0 0
+pairs 1 0 0
+finish
+context 1059 = =b
+im pinyin
+told 1063 = = 0 1
+told 1064 =文 =bb。 0 0
+focus b 0 1
+told 1069 =\uD83D\uDE00a\uDE00 =ba 0 1
+told 1073 =文文。\uD83D =。xaa 0 0
+told 1074 null =文中\uD83D。 0 0
+told 1074 null = 0 1
+context 1075 =\uD83D =
+context 1078 = null
+im pinyin
+committed =b 1078
+context 1078 null =bb\uD83Da
+told 1082 = =。x 0 1
+focus d 1 0
+im pinyin
+committed =xx 1087
+committed =\uD83Db\uD83D\uDE00。 1091
+context 1092 = =
+context 1092 =文 =x中
+committed =\uD83D文 1092
+told 1096 null = 1 0
+committed = 1098
+context 1099 =中\uD83D\uDE00 =\uD83D\uDE00
+finish
+context 1102 = =
+told 1106 =文\uDE00\uD83D\uDE00\uDE00 =b文 0 0
+context 1107 =\uD83D文\uDE00\uD83D =ba\uD83D
+pairs 1 0 0
+finish
+context 1112 =xa\uD83D =
+told 1114 =中xb null 1 1
+committed = 1114
+focus e 0 0
+told 1118 = = 0 0
+told 1118 null null 0 0
+im rime
+told 1119 = = 0 1
+pairs 0 0 0
+told 1126 null =中 1 0
+finish
+committed =b文\uD83D 1129
+told 1129 = = 0 1
+pairs 0 1 0
+context 1136 = =
+committed =\uDE00\uDE00a中 1139
+committed =x 1143
+pairs 1 1 0
+committed = 1144
+context 1145 =\uD83D\uD83D\uDE00\uD83D =
+told 1149 null = 1 0
+context 1149 null =
+committed =。。\uDE00 1149
+context 1153 =文文\uD83D =文\uD83D\uDE00\uDE00
+told 1156 null = 1 1
+context 1157 = =xx文b
+context 1160 = =中文
+finish
+focus c 0 0
+context 1165 =。文中文 =\uDE00。\uDE00b
+focus e 0 0
+im rime
+context 1172 = =文
+told 1172 =a\uD83Dx\uD83D\uDE00 null 0 1
+focus a 0 0
+context 1175 null =
+committed =\uDE00。 1176
+told 1178 null =\uD83Dx 0 1
+finish
+focus e 1 1
+told 1183 =中 =。。 0 0
+focus b 0 0
+told 1187 = = 0 0
+told 1189 =。\uD83D文文 =文 1 0
+context 1192 = =
+context 1192 =a\uD83D\uDE00 null
+focus e 0 0
+context 1196 = =。
+context 1200 =aa文文 =b中ax
+pairs 1 1 1
+committed =\uD83D\uDE00xa。 1202
+told 1204 = =ab 1 0
+committed =文中 1205
+context 1205 = =aa\uD83D\uDE00
+focus b 0 0
+focus a 0 0
+committed = 1212
+context 1214 null =\uDE00\uD83D\uDE00\uD83D\uDE00
+finish
+committed = 1217
+committed =b 1217
+pairs 0 0 0
+focus b 0 0
+context 1220 = =a\uD83D\uDE00
+context 1221 =。b\uD83D null
+context 1222 null =b
+told 1226 null =文文 0 1
+told 1226 =\uDE00中 null 0 0
+told 1228 =\uD83D\uDE00 =\uD83D文a 0 0
+focus a 0 0
+context 1231 =x\uD83D\uDE00 =
+committed =\uD83D。 1235
+pairs 0 0 0
+context 1243 =\uD83D\uDE00中 =
+focus c 1 0
+told 1248 = =中。。\uD83D\uDE00 0 1
+told 1248 = =。bx文 0 0
+pairs 0 1 0
+told 1254 =a中a = 1 1
+context 1254 = =
+told 1256 =xb\uD83D\uDE00 null 0 0
+told 1257 = =\uDE00\uD83D\uDE00 1 0
+context 1258 =xx =\uDE00文b中
+context 1259 = =a
+told 1259 =\uD83Da null 1 0
+finish
+im keyboard
+context 1260 = =
+told 1261 = =文a中 0 1
+context 1262 =文文 =\uD83D\uDE00文\uD83D
+committed =文b 1263
+context 1266 = =
+told 1266 = =a\uD83D\uDE00 0 1
+told 1268 =\uD83D = 1 0
+committed =文ba文 1269
+context 1270 =。文 =\uD83Db
+focus c 0 0
+im pinyin
+im pinyin
+context 1275 null =\uD83D。a\uDE00
+context 1275 =\uD83D\uDE00中 =\uDE00文\uD83D\uDE00
+committed =b 1279
+pairs 0 0 1
+focus a 0 0
+context 1288 =\uDE00 =
+told 1289 = =\uD83D\uDE00中\uD83D\uDE00 1 0
+context 1291 =中文x\uDE00 =中\uD83D\uDE00中\uD83D\uDE00
+im pinyin
+focus a 0 0
+pairs 0 0 1
+context 1300 = null
+committed = 1303
+context 1303 =\uD83D\uD83D\uDE00\uDE00 =
+told 1304 =文 null 1 1
+committed =\uD83D文 1308
+told 1309 =中x =\uD83Dx中 1 1
+context 1312 null =\uDE00
+focus e 0 0
+told 1315 =。文 = 0 1
+committed =\uD83D\uDE00 1318
+told 1319 =\uD83D =文a中 0 1
+pairs 0 0 0
+context 1326 = =
+focus d 0 0
+context 1330 = =\uDE00中中
+focus a 0 0
+finish
+told 1334 = =文 1 0
+told 1334 =\uD83D null 0 0
+im rime
+context 1336 =\uD83Da =
+told 1339 = =b 0 0
+told 1342 = = 0 1
+context 1346 null null
+pairs 1 1 0
+told 1350 = null 1 0
+focus a 0 0
+context 1355 =\uDE00\uD83D\uD83D\uDE00。 =\uD83D\uDE00
+told 1359 = = 0 1
+told 1362 =文\uDE00b = 1 1
+context 1363 =x =a\uDE00
+focus a 0 0
+context 1370 = =
+finish
+im keyboard
+told 1376 =\uD83D\uD83D\uDE00\uDE00 =b。。a 0 1
+context 1379 null =
+context 1380 = =
+context 1380 =aa中\uD83D =x中
+pairs 0 0 0
+focus c 1 0
+pairs 1 1 0
+im keyboard
+context 1388 =\uD83D\uDE00 =a中。
+pairs 1 0 1
+told 1394 = =\uDE00 1 0
+told 1397 = =中b文 1 0
+pairs 0 0 0
+committed =\uD83D。 1401
+committed = 1401
+told 1402 = =ax 1 1
+focus e 1 0
+pairs 0 0 0
+told 1408 null = 1 1
+told 1410 null null 1 1
+im rime
+told 1410 = =\uD83D 0 0
+focus a 0 1
+pairs 0 0 0
+context 1415 null =
+told 1416 =\uD83D\uDE00\uDE00 =中 1 1
+im rime
+im rime
+context 1420 =x。a =
+told 1423 =中。\uD83D = 1 1
+committed =\uDE00 1426
+told 1429 =\uD83D = 1 1
+focus e 0 0
+context 1430 = =
+im keyboard
+context 1431 = null
+told 1434 = =b中\uD83D 1 0
+focus b 0 1
+told 1435 =中\uD83D = 1 0
+pairs 0 1 1
+told 1438 =x文 =\uD83D 0 0
+committed =xx。\uDE00 1440
+context 1443 =\uDE00a\uD83D\uD83D =中\uD83D\uDE00
+told 1443 =文\uDE00\uDE00 =x。\uD83D\uD83D 0 1
+committed =\uD83Db 1443
+committed =x\uDE00\uD83D\uDE00 1446
+context 1447 =\uD83D\uD83Dx\uD83D =
+context 1447 =。\uDE00 =
+told 1450 =\uD83D\uDE00x中文 =。baa 0 1
+context 1451 null =中a
+im keyboard
+focus e 0 0
+focus a 1 0
+context 1463 =\uD83D\uDE00\uD83D\uDE00 =x中\uD83D\uDE00
+focus e 1 0
+im rime
+context 1474 null =。
+told 1475 = =\uDE00x中b 0 1
+pairs 0 0 0
+context 1480 = =\uD83D\uDE00
+context 1484 =文中\uD83D\uDE00a null
+finish
+finish
+told 1492 =x =中文\uD83D\uDE00 0 0
+context 1494 =b\uDE00文 =
+committed =\uD83Db\uD83D 1494
+committed =a\uD83D。中 1494
+told 1494 =\uD83Dab = 1 0
+focus a 0 1
+told 1500 =\uD83D中文\uDE00 =\uD83D\uD83D 1 0
+im rime
+context 1504 =b\uDE00 =
+focus a 1 0
+context 1504 = =\uD83Dbx中
+told 1506 = =。。。 1 0
+committed =\uDE00文中文 1508
+committed =\uDE00文 1508
+told 1510 =\uD83D\uDE00文 = 1 0
+told 1513 =中b\uD83D = 1 1
+context 1514 = =
+context 1518 =\uD83D\uDE00\uD83D\uD83D null
+context 1519 =a\uDE00 =\uD83D\uDE00x
+context 1523 =中。 =

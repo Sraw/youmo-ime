@@ -16,6 +16,7 @@ crate-type = ["cdylib", "lib"]
 debug-seams = ["dep:youmo-replay"]
 
 [dependencies]
+youmo-board = { path = "../board" }
 youmo-engine = { path = "../core" }
 youmo-engine-kernel = { path = "../kernel" }
 youmo-host = { path = "../host" }

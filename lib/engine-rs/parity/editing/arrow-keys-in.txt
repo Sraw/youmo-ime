@@ -1,0 +1,7500 @@
+new =\uDE00 0
+report next
+predict 0 5
+arrow L 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 0
+text =\uD83D中中\uD83D\uDE00。b
+report 1 3
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report 4 -1
+report next
+report 5 0
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 1 6
+text =\uD83D\uD83D\uDE00
+text =b\uDE00\uDE00aa
+arrow L 00000000000000,-,-,- 1
+predict 5 6
+report next
+arrow L 00000000000000,-,-,- 1
+new = 0
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+predict 5 5
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+forget
+report 2 0
+arrow R 00000000000000,-,-,- 1
+arrow R 10000011001001,D,-,- 0
+report next
+forget
+report next
+arrow R 00000000000000,-,-,- 0
+text =
+predict 3 0
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+new =中bb文\uD83D 0
+report next
+report next
+predict 7 3
+arrow R 00000000000000,-,-,- 1
+report 7 5
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+arrow L 00000111000000,N,6,3 1
+forget
+text =。\uD83D。中
+text =\uD83D\uDE00。b\uDE00x
+predict 5 3
+report -1 7
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+report next
+forget
+report next
+report next
+predict 1 7
+report next
+report next
+new =\uD83D\uDE00中 1
+arrow L 00000000000000,-,-,- 1
+predict 1 4
+report next
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report 2 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000001101001,D,-,3 0
+predict 5 3
+text =。\uD83D文
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 01000000010000,N,-,- 1
+text =文x\uD83D文x
+new = 0
+report next
+arrow R 00000100000000,P,3,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow L 00011000000100,D,2,- 1
+text =
+forget
+text =xb文\uDE00
+report 7 5
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 01001000001000,P,6,- 1
+predict 2 0
+arrow R 00000000000000,-,-,- 1
+report 1 3
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+new =。a\uD83D\uDE00 3
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+forget
+text =x
+arrow L 00000000000000,-,-,- 0
+report next
+text =b中\uDE00b
+predict 2 4
+predict 0 2
+report next
+text =a\uDE00
+arrow L 00000010100000,P,-,3 0
+arrow R 00000000000000,-,-,- 1
+text =a。
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00011010000010,-,4,- 1
+report next
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+predict 1 2
+new =x 0
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+forget
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+report 1 -1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 0
+forget
+arrow L 00000000000000,-,-,- 1
+predict 6 6
+arrow L 00000000000000,-,-,- 1
+forget
+text =x
+forget
+new =\uD83D中 2
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 01000000001000,N,2,1 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 10001001001010,D,-,- 1
+text =\uD83D\uDE00
+text =a
+report next
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+report 7 2
+report next
+forget
+report 3 6
+predict 4 6
+report 5 3
+arrow R 00000000000000,-,-,- 1
+new =a。\uDE00\uDE00。。 3
+report 7 -1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+text =中
+text =。\uD83D
+forget
+arrow R 10000110000000,N,-,6 1
+forget
+forget
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000011000100,P,-,7 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+new =\uD83D\uDE00。 2
+arrow R 00000000000000,-,-,- 1
+predict 0 0
+report 7 6
+arrow R 00010000010100,-,6,- 1
+report next
+forget
+report 0 5
+predict 1 1
+arrow L 00000000000000,-,-,- 1
+report next
+text =
+report next
+arrow R 00000000100001,D,-,- 1
+arrow L 00000001000000,N,7,3 0
+arrow L 00000000000000,-,-,- 1
+forget
+forget
+arrow R 00000000000000,-,-,- 1
+report 6 2
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00010001000000,-,4,1 0
+report 0 7
+report next
+new =\uDE00b\uDE00 2
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 0
+forget
+arrow L 00000000000000,-,-,- 1
+forget
+text =b
+report next
+report 3 -1
+predict 2 4
+arrow L 00000000010100,P,-,6 0
+arrow R 00000000000000,-,-,- 1
+predict 3 1
+arrow L 00000000000000,-,-,- 1
+predict 7 2
+report 1 0
+arrow R 00000000000000,-,-,- 1
+predict 4 5
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+forget
+arrow L 00000000000000,-,-,- 0
+report next
+new =\uD83D\uDE00b 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000001010000,P,2,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+text =\uD83D\uD83D\uD83D中a
+text =\uDE00中b。中x
+arrow R 11100100011000,P,3,- 0
+arrow R 00000000000000,-,-,- 0
+report next
+forget
+report -1 5
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+forget
+predict 2 4
+arrow L 00000000000000,-,-,- 1
+report next
+text =\uD83Dx
+new =a文\uD83D\uDE00中a\uDE00 3
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+predict 1 2
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 4 2
+arrow L 00000000000000,-,-,- 1
+arrow R 00010110001000,P,-,6 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+predict 4 0
+report next
+new =文\uD83D\uDE00\uD83D 2
+report next
+report 1 4
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =文xa\uD83D\uDE00中
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+text =中\uD83D\uDE00x。ba
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+text =。\uD83D\uDE00
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report 7 3
+report next
+report next
+new =文中 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 10010010000000,P,-,- 1
+report next
+arrow L 01000000010000,-,5,- 1
+arrow R 00000000000000,-,-,- 0
+predict 7 0
+text =x
+predict 5 2
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 5 7
+arrow R 00000000000000,-,-,- 1
+report next
+new =。文\uD83D\uDE00 0
+report next
+forget
+report 6 4
+arrow L 00000000000000,-,-,- 1
+report next
+text =。。。b
+report -1 7
+report 4 1
+predict 7 1
+predict 5 7
+predict 1 2
+text =a\uD83D\uDE00b中文。
+arrow L 00000000000000,-,-,- 1
+arrow R 01011000100000,P,1,- 1
+predict 0 1
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+text =中x\uD83D\uDE00b
+text =\uD83D
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =\uD83Dx
+arrow R 00000000000000,-,-,- 1
+new = 0
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 2 7
+arrow R 00000000000000,-,-,- 1
+text =x
+predict 5 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00100010100000,N,1,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+text =。中
+new =。\uDE00\uD83Dba 0
+text =
+report next
+forget
+predict 5 0
+predict 1 0
+text =\uDE00b。
+report next
+report next
+report next
+predict 5 2
+report next
+text =b。\uDE00中
+report -1 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 3 2
+arrow R 10010101000000,N,-,- 1
+predict 4 5
+report next
+arrow R 00000000000000,-,-,- 1
+report 2 3
+report next
+report 5 -1
+new =a 0
+report 0 2
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+arrow L 10000001101000,D,-,3 1
+predict 4 7
+arrow R 00010001000010,D,6,3 1
+report next
+text =x。a中
+text =x\uDE00中a\uD83D\uDE00。
+arrow L 00000000000000,-,-,- 1
+report 6 1
+report next
+predict 3 6
+predict 3 5
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000101010000,P,1,- 1
+report 7 1
+arrow L 00000000000000,-,-,- 1
+text =
+arrow L 00000000000000,-,-,- 1
+new =。\uDE00 2
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00010010000000,D,7,- 1
+report 7 2
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00001110011100,N,7,4 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =中\uD83D
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+new =\uD83D\uD83D\uDE00文b 1
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+text =b\uDE00\uDE00\uD83D中x
+forget
+arrow R 00000000000000,-,-,- 1
+predict 2 6
+arrow L 00000000000000,-,-,- 0
+report next
+forget
+predict 7 4
+arrow R 00000000000000,-,-,- 1
+arrow R 10100101000000,N,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =文\uDE00a中。\uD83D
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+new =\uD83Da 0
+report 3 2
+arrow L 00010000010001,D,-,5 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 10010100001100,P,4,1 1
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 0
+report 3 7
+report next
+report 1 7
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report 4 5
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+new =\uD83D\uDE00 1
+text =\uD83D文文b文
+report 7 4
+report 0 2
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+predict 2 3
+report 7 -1
+arrow R 00000000000000,-,-,- 1
+text =\uD83D\uD83D。文文
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+text =\uD83D\uDE00\uD83D\uDE00b
+arrow R 10100000010100,-,-,- 1
+report next
+predict 3 4
+report next
+report next
+report 5 5
+forget
+arrow L 00000000000000,-,-,- 1
+report 0 5
+new =\uDE00b中中\uDE00 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report 2 7
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+text =中\uD83D。
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+new =b\uDE00ab文 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00010100110110,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000011000001,D,-,5 1
+report next
+report 3 1
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 2 6
+arrow R 00000000000000,-,-,- 1
+new =ax中文a 5
+report next
+text =中文
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+forget
+text =中文\uD83D\uDE00\uD83D
+report next
+report 5 -1
+arrow R 00000000000000,-,-,- 1
+report 5 7
+report next
+predict 2 7
+forget
+forget
+text =\uD83D中b\uD83D
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+new =x 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =aa\uDE00中文
+report 6 0
+arrow L 00000000100101,P,3,3 1
+report next
+arrow L 00000000000000,-,-,- 0
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+arrow L 10000100000000,-,-,- 1
+text =。。\uDE00aa
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000110100100,N,1,- 1
+predict 7 6
+text =。x
+report 4 0
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report 7 -1
+new =x\uD83D\uDE00。\uD83Dax 5
+report 1 3
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+predict 4 1
+arrow R 00000000000000,-,-,- 1
+report next
+report 2 3
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+predict 6 4
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+report -1 7
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 0
+report next
+new =\uD83D\uDE00\uD83D\uDE00\uD83Db中\uDE00 4
+arrow R 00000000000000,-,-,- 0
+text =文\uD83D\uDE00b文\uDE00a
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report -1 0
+text =\uD83D\uDE00x
+text =中。中a\uDE00
+forget
+arrow R 00000000000000,-,-,- 1
+text =
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+text =
+forget
+text =x。
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 6 -1
+predict 3 2
+arrow R 00000000000000,-,-,- 1
+new =ax\uDE00 1
+text =文x
+arrow L 00000000000000,-,-,- 1
+predict 7 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000001000,P,4,- 1
+predict 3 0
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000001000,D,-,5 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 10010000000100,D,6,3 1
+report next
+report 0 0
+new =。\uD83D\uD83D\uDE00\uDE00。\uD83D\uDE00 1
+arrow R 00000000000000,-,-,- 0
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report 5 2
+report 6 4
+report next
+arrow R 00000000000000,-,-,- 0
+arrow L 11000001100001,D,7,5 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+text =a
+report next
+forget
+arrow R 00000000000000,-,-,- 0
+new =\uD83D文文中a\uD83D 1
+arrow L 00000010000000,N,-,- 1
+predict 6 4
+arrow L 00000000000000,-,-,- 1
+report next
+predict 6 4
+predict 1 6
+report next
+report next
+text =\uD83D\uDE00x
+predict 6 5
+text =中中文a
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+arrow R 00000010000111,P,-,2 1
+arrow R 00000000000000,-,-,- 1
+text =
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+forget
+new =\uDE00b中 1
+text =\uDE00a。b中x
+arrow R 00000000000000,-,-,- 1
+forget
+report 7 2
+arrow L 00000000000000,-,-,- 0
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+text =文a中b
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,P,-,- 0
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report 0 5
+arrow L 00000000000000,-,-,- 1
+report 6 3
+new =\uD83D\uDE00\uDE00b\uD83D 0
+predict 7 2
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report 3 5
+arrow R 00000000000000,-,-,- 1
+arrow R 10010101000000,P,-,7 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =\uD83D\uD83D
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+text =x
+forget
+predict 3 5
+report 3 3
+new =。中a文ax 5
+report next
+arrow L 00001100000010,N,-,5 0
+report 7 1
+arrow L 00110010010000,-,-,- 0
+forget
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report 1 1
+predict 5 5
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 3 2
+arrow R 10001010000011,-,-,5 1
+arrow L 00000000000000,-,-,- 1
+report next
+text =
+report next
+report next
+report next
+predict 1 5
+arrow R 00000000000000,-,-,- 0
+forget
+forget
+new =\uDE00a\uD83D\uDE00文。 2
+arrow R 00000000000000,-,-,- 1
+report next
+predict 5 6
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+predict 2 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 5 2
+predict 0 5
+predict 5 7
+report 0 2
+report -1 -1
+report next
+forget
+text =\uDE00\uD83D\uDE00\uD83Da
+text =。中\uD83D\uDE00\uD83D
+predict 2 6
+arrow L 00000000000000,-,-,- 0
+new =\uD83D\uDE00中。 4
+report -1 0
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+text =
+arrow R 00000100010000,D,4,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 1
+text =aab\uD83D\uDE00
+report next
+report next
+report next
+text =。\uD83Db\uDE00。
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+new =\uD83D 1
+report 0 0
+report 4 0
+text =b中\uD83D\uDE00\uD83D
+report next
+predict 6 5
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+predict 3 4
+arrow R 00000000000000,-,-,- 1
+report next
+text =
+arrow L 10100000000000,N,-,2 1
+text =。ax\uD83Dx\uD83D
+report next
+arrow L 00000000000000,-,-,- 1
+predict 4 5
+predict 1 7
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00101000000000,N,-,- 1
+new =文\uDE00中 2
+text =\uD83Da\uDE00文中b
+report next
+text =中\uD83D\uDE00bb
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 01000000000000,D,7,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000010010010,P,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+predict 6 6
+report 0 5
+forget
+report next
+report next
+text =中\uDE00文中x。
+new =。x文\uD83D\uDE00 4
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+text =x\uD83D\uDE00中x
+predict 7 1
+arrow R 00000000011000,-,-,3 1
+text =\uD83D\uD83D\uDE00a
+report next
+arrow R 00000000001000,N,1,1 1
+report next
+arrow L 11000010000000,N,3,7 1
+report 2 0
+forget
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+new =b\uDE00 2
+report next
+predict 6 0
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+forget
+text =\uD83D\uDE00b\uD83Db\uDE00。
+text =b
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 2 2
+forget
+text =x中b\uD83D\uDE00a文
+report next
+arrow L 00000000000000,-,-,- 1
+new =\uD83D\uDE00文\uDE00x\uD83D\uDE00中 7
+predict 1 5
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 01010010000010,D,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+forget
+report next
+forget
+report -1 0
+forget
+arrow L 00000000000000,-,-,- 1
+predict 1 4
+report next
+report 6 4
+report next
+arrow R 00101010000000,D,-,7 1
+report next
+new =\uDE00。 2
+arrow R 01000011000100,P,-,- 1
+report 2 -1
+forget
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+text =xb文\uDE00
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report 4 0
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+predict 6 0
+report 6 2
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 2 2
+report next
+report next
+arrow R 00010101001000,-,-,3 1
+new =x文。。\uD83D 0
+report next
+arrow L 00000000000000,-,-,- 0
+report next
+predict 7 6
+report 5 4
+arrow R 00000000000000,-,-,- 1
+report -1 2
+report -1 1
+forget
+report 0 2
+forget
+report next
+predict 2 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+report 6 7
+forget
+predict 0 3
+new =b。\uD83D\uDE00。 0
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+predict 1 5
+report next
+report 0 -1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+text =。\uDE00中
+report next
+report next
+arrow L 00000000000000,-,-,- 0
+text =中。
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+predict 1 3
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+new =\uD83Dxxb文中 5
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+text =文b\uD83D\uDE00x
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+report 4 7
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 0
+report next
+text =b\uD83D\uDE00\uDE00x。
+text =\uD83D\uDE00
+text =
+forget
+report 0 7
+predict 7 2
+predict 7 7
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+new =bbxa文 4
+arrow R 10000001000100,D,-,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+text =。
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report 0 1
+forget
+report next
+predict 6 1
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+text =
+report 4 -1
+text =ba\uDE00\uDE00
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =a\uD83D 1
+predict 4 5
+report next
+text =
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000100000100,-,-,- 1
+predict 7 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 4 4
+text =
+text =\uD83D\uDE00a
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+predict 1 3
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+predict 7 1
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+report 4 -1
+new = 0
+report next
+report next
+forget
+report next
+arrow R 00000001000000,P,1,5 1
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+text =\uD83Dbxa\uDE00x
+predict 5 5
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report 6 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 5 -1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 01000001001100,P,2,7 1
+report next
+new = 0
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report 4 7
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+report 3 4
+report next
+report next
+arrow R 10000100000000,-,-,2 0
+arrow R 00000000000000,-,-,- 1
+forget
+predict 0 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 3 6
+report next
+arrow R 01000100000000,-,-,- 1
+text =文\uDE00xa
+new =b\uDE00a中 1
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =b\uD83D\uDE00
+report next
+text =中中\uD83D\uDE00中\uD83D\uDE00a
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+text =\uD83D
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report 0 0
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+new =\uD83D\uDE00\uD83D 0
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+arrow L 01100110110000,-,4,- 1
+arrow R 00000000000000,-,-,- 1
+report 2 0
+report 6 7
+arrow L 00000000000100,P,1,1 1
+arrow R 00000000000000,-,-,- 1
+report 3 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow L 11000100010100,-,-,6 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =文b中x\uDE00 3
+text =x\uD83D\uDE00a\uD83D\uDE00
+predict 7 7
+report next
+report next
+forget
+predict 5 4
+arrow L 00000000000000,-,-,- 1
+report -1 6
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000101010001,D,-,7 0
+forget
+arrow R 01000000100010,N,4,- 1
+arrow R 00000000000000,-,-,- 0
+report 7 2
+report next
+report 0 0
+report 6 7
+arrow L 00000000000000,-,-,- 0
+report next
+new =\uD83D\uDE00 2
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+text =
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report 5 7
+report next
+arrow L 00100001000001,-,-,5 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 10000000100000,-,-,7 1
+arrow L 00011000110000,-,-,4 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =文\uD83D\uDE00\uD83D\uDE00
+new =\uD83D\uDE00x中。\uDE00b 7
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+predict 6 2
+predict 7 5
+report next
+report 0 3
+report 6 1
+text =
+arrow L 00100001001100,N,1,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 7 -1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report 5 4
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 0
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+new =文a文\uD83Dx 2
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 7 1
+arrow R 01110000000000,P,-,- 1
+predict 7 3
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =b
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+report next
+report next
+report 4 6
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 0
+forget
+report next
+forget
+report next
+new =。a中中ax 2
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 5 7
+arrow R 00000000000000,-,-,- 1
+report next
+predict 0 4
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 3 0
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+report next
+text =文。文。x
+text =
+arrow R 00000011000000,P,7,- 1
+report 0 0
+new =xb。 3
+report next
+arrow R 00000000000000,-,-,- 1
+predict 2 3
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+report next
+text =b
+forget
+predict 3 5
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+report 6 7
+forget
+report next
+new =a中x 0
+report next
+report 3 7
+forget
+forget
+report next
+report next
+predict 5 5
+report next
+predict 0 7
+report next
+report 3 2
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+text =a文
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+report next
+arrow R 00001000000001,P,-,2 1
+arrow R 00000000000000,-,-,- 1
+new =。文a文 4
+report next
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 0
+text =b中\uD83D\uDE00文b
+report 4 5
+predict 3 4
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+predict 5 0
+report next
+forget
+report next
+text =
+forget
+arrow L 00000000000000,-,-,- 1
+predict 1 3
+predict 6 7
+forget
+arrow L 00000000000000,-,-,- 1
+predict 2 6
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =b。文文\uD83D\uDE00 2
+report next
+predict 4 3
+arrow L 00000000000000,-,-,- 1
+predict 6 1
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+text =文
+predict 3 2
+predict 6 0
+text =
+report next
+report 3 0
+text =\uD83D。
+arrow L 00000000000000,-,-,- 0
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+new =a。\uD83D\uDE00a中 3
+report next
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+forget
+report 1 5
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =b中x文\uD83D\uD83D\uDE00
+arrow L 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report 0 -1
+arrow R 00000010001000,-,2,5 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+new =\uDE00中 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 01000000100010,P,-,1 1
+predict 4 3
+predict 4 3
+text =。bx中\uDE00\uD83D
+arrow L 00000000000000,-,-,- 1
+report 5 2
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report 1 7
+report -1 7
+text =中\uDE00中中xx
+arrow L 00000000000000,-,-,- 1
+predict 0 2
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+new = 0
+arrow L 00000100000000,P,-,- 1
+report next
+predict 3 2
+report next
+report next
+arrow R 00000100001011,D,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 5 6
+report next
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 10101000000100,P,3,- 1
+report next
+report 5 5
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+new =。 1
+predict 1 0
+arrow R 00000000000000,-,-,- 0
+predict 0 3
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report 2 2
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+predict 7 3
+report next
+arrow L 00000000000000,-,-,- 1
+new =中\uD83D\uDE00a\uD83D\uDE00。\uDE00 5
+report next
+report 1 -1
+text =\uDE00\uDE00b\uDE00
+text =x。x
+report next
+predict 1 6
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+predict 7 3
+predict 0 2
+predict 5 6
+report 1 4
+arrow R 00000000000000,-,-,- 0
+report 1 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+forget
+arrow R 00000000000000,-,-,- 1
+predict 7 7
+new =。\uD83D\uD83D 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000001001,-,5,- 1
+text =\uD83D\uDE00。\uDE00
+forget
+report 1 2
+forget
+forget
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+report 0 3
+report next
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+new =文文\uDE00\uD83D 1
+predict 4 7
+report next
+arrow L 00000010001100,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000001000100,P,-,2 1
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+text =
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+predict 3 7
+arrow L 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+new =中。\uD83D\uDE00 4
+arrow L 00011000110000,-,2,6 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+report 5 -1
+report next
+predict 7 3
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 0
+report next
+text =中b
+text =\uD83D文aa。
+report 2 0
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+text =\uD83D\uDE00
+predict 0 2
+text =b中x
+text =中。a文
+new =\uD83D\uDE00。b\uDE00\uD83D 6
+report next
+arrow R 00000000000000,-,-,- 1
+text =x
+forget
+report next
+arrow R 00000000000000,-,-,- 0
+predict 1 3
+arrow L 00000000001001,P,7,5 0
+arrow L 00000000000000,-,-,- 1
+report next
+text =\uD83D\uDE00。a
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 0 1
+report 3 2
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow R 11001010000001,D,5,6 1
+report next
+report next
+predict 5 2
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+new = 0
+report next
+report next
+arrow L 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report 3 2
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 7 6
+forget
+arrow R 00000000000000,-,-,- 1
+report 4 1
+report 0 1
+new =\uD83D\uDE00中。\uD83Db 0
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+arrow L 10001100000100,-,5,2 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+text =文a\uDE00
+report 7 6
+arrow R 00000000000000,-,-,- 1
+text =x文\uD83D\uDE00x\uDE00。
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 7 3
+report 5 0
+text =\uD83D\uDE00ba中。文
+report 5 1
+report next
+text =b
+report next
+text =中文
+report 4 3
+new =b中中b 2
+arrow L 10001001000001,N,4,2 1
+arrow R 00000000000000,-,-,- 0
+forget
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report 0 0
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report 1 0
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+predict 1 3
+predict 6 3
+report 1 7
+arrow L 00000000000000,-,-,- 1
+new =a\uD83Dxa 1
+report next
+report next
+predict 3 5
+arrow L 11010001000000,D,7,- 1
+report 5 3
+arrow R 10000000011000,D,-,- 0
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+predict 2 2
+arrow R 00000000000000,-,-,- 1
+text =。\uD83D\uDE00\uD83D\uD83D\uDE00\uDE00
+report -1 0
+predict 7 2
+arrow R 00000000000000,-,-,- 1
+report next
+report 7 0
+report next
+arrow L 00000000001100,D,-,- 1
+text =中x
+report next
+arrow L 00000000000000,-,-,- 1
+report 5 6
+new =中中 0
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 3 5
+predict 1 5
+report 5 7
+arrow R 00000000000000,-,-,- 0
+forget
+arrow R 00000000000000,-,-,- 1
+text =。\uDE00。
+report next
+arrow L 00000000000000,-,-,- 1
+report 0 7
+report next
+report next
+report 0 2
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+predict 1 5
+report 4 7
+report 6 5
+report 0 7
+arrow L 00000000000000,-,-,- 1
+new =\uD83D 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 01010001000010,-,3,4 1
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 01000000001100,D,7,- 1
+arrow R 00000000001000,P,1,- 1
+arrow L 00000100100000,P,3,- 0
+arrow R 10011100010010,P,2,4 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow L 00000100100000,N,-,- 1
+report 0 2
+arrow R 00000000000000,-,-,- 0
+report -1 0
+new =\uDE00。bx 4
+arrow R 00000000000000,-,-,- 1
+predict 1 1
+arrow L 00000000000000,-,-,- 0
+report 6 2
+report next
+predict 5 4
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00110000000000,-,-,7 1
+predict 4 1
+report 5 3
+arrow R 00000000000000,-,-,- 1
+report next
+report 5 7
+report next
+text =\uD83D\uDE00
+report 5 1
+report next
+report 2 7
+arrow L 00000101010100,P,-,1 0
+arrow L 00100110001100,D,-,4 1
+arrow R 00000000000000,-,-,- 1
+report next
+text =中b
+new =b\uD83D\uDE00a 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000011,D,3,1 1
+report 7 2
+forget
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report 0 0
+text =\uD83D\uDE00
+report 0 -1
+text =
+arrow L 00000000000000,-,-,- 1
+report next
+report 4 1
+arrow L 00000000000000,-,-,- 1
+text =
+predict 4 6
+report 5 0
+arrow R 00000000000000,-,-,- 1
+new =\uDE00 1
+predict 2 5
+report next
+report 3 5
+arrow R 00000000000000,-,-,- 0
+forget
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 1 2
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+report -1 3
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+text =中a\uDE00\uD83D\uDE00xb
+new =\uD83Dx 0
+report 6 7
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 10100000000000,-,5,1 1
+forget
+predict 2 7
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report 4 -1
+arrow L 00010000100101,P,2,- 1
+text =\uD83Db文
+arrow L 00000000000000,-,-,- 1
+arrow R 00100101000000,N,4,2 1
+arrow R 00000000000000,-,-,- 1
+text =。a文文
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 1 6
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+new =a\uD83D\uDE00 2
+report next
+report next
+text =xx文\uD83D\uD83D\uDE00文
+arrow R 00000000000000,-,-,- 1
+arrow R 00100010000100,N,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+text =xb\uDE00\uD83D
+report 0 0
+report 4 4
+report next
+arrow L 00000000000010,-,-,6 1
+arrow L 00000000000000,-,-,- 1
+text =\uDE00文ab\uD83D\uDE00
+new = 0
+arrow R 00000000000000,-,-,- 0
+forget
+predict 6 0
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000011100000,D,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 5 5
+report next
+predict 1 1
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+text =\uD83D\uDE00中
+arrow R 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 1 1
+new =x文 2
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+text =。\uDE00\uD83D\uDE00
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000001001000,P,-,7 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =aaxb\uD83D
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+text =b\uD83D\uDE00\uD83D文文
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =a\uD83D\uDE00bx中a 6
+text =bxx\uD83D\uDE00\uD83D\uDE00
+report 5 -1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+text =中。\uD83D\uD83D\uDE00文\uD83D
+predict 2 4
+text =\uD83D\uDE00xxb。\uD83D\uDE00
+report next
+text =aba文\uD83Da
+predict 6 2
+text =bx\uDE00
+text =。\uDE00
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+text =a\uD83D。
+report next
+new = 0
+report -1 7
+report 7 4
+forget
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+forget
+predict 7 7
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 01000000000011,P,4,6 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+predict 2 4
+arrow R 11100100000000,P,2,6 1
+report next
+arrow L 00000000000000,-,-,- 0
+new =a\uD83D\uD83D\uDE00中x。 4
+report next
+predict 5 4
+text =x。中
+arrow L 00000000000000,N,2,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00001000100010,-,3,- 1
+report 5 1
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+arrow L 00000000000000,-,-,- 0
+report 4 2
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 3 4
+report next
+report 4 6
+arrow R 00000000000000,-,-,- 1
+new =文文。文\uD83D 5
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+forget
+report 5 2
+text =bx
+arrow L 00000000000000,-,-,- 1
+report 0 5
+report 5 -1
+report 5 -1
+arrow R 00000000000000,-,-,- 1
+predict 4 0
+arrow L 00000000000000,-,-,- 1
+report -1 4
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+text =\uD83D
+report 2 1
+forget
+predict 6 7
+new =\uD83D。 1
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report -1 -1
+predict 1 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000010,N,1,2 1
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+text =中文\uD83D\uDE00\uD83D\uDE00
+arrow L 00000000000000,-,-,- 1
+predict 0 7
+arrow R 00000000000000,-,-,- 1
+report 5 1
+arrow R 01001001001000,-,4,- 1
+predict 2 7
+text =
+forget
+text =\uD83D\uDE00\uDE00x\uD83D\uDE00中
+forget
+report next
+new =\uD83D\uD83D。 1
+forget
+text =中xa\uD83D文
+report next
+predict 1 6
+arrow R 00000000000000,-,-,- 1
+predict 1 4
+report next
+text =
+report next
+report next
+report next
+arrow R 00011110001000,-,5,- 1
+report 5 5
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 1 2
+forget
+text =
+report next
+new =。文 2
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+predict 0 3
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00011100000100,D,-,2 1
+report next
+arrow R 10000001000000,P,2,6 1
+forget
+arrow L 00000000000000,-,-,- 1
+report -1 0
+forget
+arrow R 00000000000000,-,-,- 1
+forget
+predict 7 0
+text =\uD83D\uDE00。文中b
+report next
+new =。x\uD83D\uDE00b 4
+report 5 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 4 6
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+text =a
+report next
+report next
+report next
+report next
+report 1 6
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+text =bbb。文
+predict 2 4
+arrow L 00000000000000,-,-,- 1
+new =b 1
+report 4 0
+arrow L 00000000000000,-,-,- 1
+report 6 0
+text =a\uDE00文\uDE00\uD83D
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+predict 4 3
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report 6 1
+forget
+forget
+arrow R 00000000000000,-,6,- 0
+text =
+arrow L 00000000000000,-,-,- 1
+predict 2 6
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 01110110010000,D,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+report 1 5
+new =x 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000011110,D,-,- 1
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+forget
+report 0 4
+forget
+text =中
+arrow R 00000000000000,-,-,- 1
+report next
+report -1 7
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 7 7
+report next
+report 7 5
+report next
+predict 7 2
+new =\uD83D\uDE00aa\uD83Da 5
+report -1 0
+forget
+report 6 3
+report -1 6
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+predict 7 5
+predict 6 7
+arrow L 10001010010100,-,2,- 1
+report next
+forget
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+report 6 3
+text =b\uD83D中文文
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+new =中中中\uD83Db 5
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+report 0 0
+arrow R 00000000000000,-,-,- 1
+report -1 3
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+predict 5 6
+text =b\uD83D\uDE00\uD83D\uDE00中
+report next
+arrow L 00000000000000,-,-,- 1
+report 6 3
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+report 6 6
+report 2 5
+arrow R 00000000000000,-,-,- 1
+new =a\uD83D文\uD83D\uDE00\uD83D\uDE00\uD83D 7
+arrow R 00000000000000,-,-,- 1
+text =b
+predict 5 2
+report 3 -1
+report -1 4
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 0 1
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+text =\uD83D\uD83Db。\uDE00。
+forget
+text =x\uDE00\uD83D\uDE00\uD83D\uDE00
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 01000100001001,N,6,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 2 2
+text =b\uDE00
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000100110000,P,-,- 1
+new =。文 0
+text =。。
+text =
+arrow L 00000000000000,-,-,- 1
+arrow L 00000100011100,-,-,3 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+text =\uD83D\uD83D\uDE00\uD83D\uDE00
+forget
+report next
+arrow L 00100000000000,-,7,- 1
+report 7 6
+arrow L 00000000000000,-,-,- 0
+forget
+report 3 6
+forget
+forget
+arrow L 10011000000100,P,6,- 1
+arrow L 00000000000000,-,-,- 1
+text =ba文\uDE00a\uD83D\uDE00
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+new =文 1
+predict 7 2
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 2 1
+report next
+text =文中
+predict 4 7
+report next
+predict 5 5
+predict 3 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report next
+report 4 6
+forget
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report 1 5
+arrow R 00000000000000,-,-,- 0
+text =a\uDE00\uD83D\uD83D
+report 5 5
+new =文xab\uDE00x 6
+arrow L 00000000000000,-,-,- 1
+report 4 -1
+arrow R 00000000000000,-,-,- 1
+text =中。x\uDE00
+arrow L 00000000000000,D,-,4 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000010000000,-,7,- 1
+arrow L 01000000100001,-,-,- 1
+report next
+text =\uDE00\uD83D\uDE00
+arrow R 00000000000000,-,-,- 1
+report 7 3
+arrow L 00000000000000,-,-,- 0
+report -1 2
+predict 6 3
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 2 3
+arrow L 00000000000000,-,-,- 1
+report 1 4
+text =xa
+new =\uD83D\uDE00中 1
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 6 0
+report next
+forget
+predict 5 4
+report next
+text =
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report -1 2
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+predict 6 3
+arrow L 00000000000000,-,-,- 1
+text =。\uD83D\uDE00\uDE00\uD83D\uDE00\uDE00
+arrow R 00000000000000,-,-,- 1
+new =abx\uD83D。文 5
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 1 2
+text =
+report next
+arrow R 00000010010001,-,6,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report 6 0
+predict 0 7
+report next
+arrow L 00000000000000,-,-,- 0
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report next
+predict 3 5
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =a\uDE00文x 4
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report 2 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report -1 2
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+arrow L 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000010000000,-,-,5 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+new =x\uD83D\uD83D\uD83D\uDE00中b 4
+forget
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+text =\uD83D\uDE00\uD83D中a。中
+predict 5 5
+arrow R 00001010100000,-,3,2 0
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+new =。 1
+arrow L 00000000000000,-,-,- 1
+text =a\uD83D\uDE00\uD83D\uDE00\uD83D中中
+arrow L 00000000000000,-,-,- 1
+report 1 2
+arrow L 00000000000000,-,-,- 1
+predict 6 0
+arrow L 00000000000000,-,-,- 1
+text =\uD83Da
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 4 1
+report next
+arrow R 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 3 5
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000011000,D,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =。 1
+arrow L 00000000000000,-,-,- 1
+report next
+text =。中x
+arrow R 00000000000000,-,-,- 1
+text =文\uDE00\uDE00
+report next
+report next
+predict 5 3
+predict 5 6
+text =x\uD83D\uDE00
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =
+arrow L 10010100100010,N,6,3 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+text =\uD83D\uDE00x\uD83D\uDE00\uD83Dax
+report next
+text =x中\uDE00
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+new =\uDE00b\uDE00 1
+arrow R 00000000000000,-,-,- 1
+report 5 5
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+forget
+report next
+report next
+predict 3 5
+forget
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 7 5
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+new =\uDE00\uD83D\uDE00中中文\uD83D\uDE00 5
+text =文xa
+arrow L 00000000000000,-,-,- 1
+arrow R 01000000000001,D,-,- 1
+predict 5 7
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+text =中中bx
+report next
+report 2 2
+forget
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000001000000,P,-,5 1
+report next
+predict 3 0
+predict 0 7
+report 4 4
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 0
+arrow L 01000000011000,D,-,4 1
+new =\uD83D\uDE00a 0
+report next
+forget
+report next
+predict 7 4
+report next
+text =。bx\uDE00\uD83D中
+arrow L 00000000000000,-,-,- 1
+arrow R 10101000001000,D,-,5 1
+forget
+text =
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+predict 2 7
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 10000010000100,N,7,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+report 3 6
+report 7 -1
+text =\uD83D中
+new =中中。x文 5
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+text =文\uD83D\uDE00\uD83Dx
+arrow L 00000010000000,N,6,5 1
+text =
+report next
+forget
+report next
+predict 7 0
+arrow R 00000000000000,-,-,- 1
+arrow R 00000010001001,-,-,- 1
+report next
+report next
+arrow L 00000100000000,N,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =\uDE00x
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+arrow L 00000000001001,N,-,5 1
+new =\uD83Da。 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =\uD83D\uDE00。
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+text =
+arrow L 00010011000010,N,4,2 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 3 4
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+text =\uD83D\uDE00
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+new =b\uDE00。 2
+report next
+text =
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+arrow L 00001000000010,D,5,- 1
+report next
+report next
+report -1 4
+report next
+text =中x文文aa
+arrow R 00000000000000,-,-,- 1
+report next
+predict 4 4
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =\uD83D
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+forget
+new =\uD83D\uDE00b\uD83D\uDE00 1
+arrow R 00000000000000,-,-,- 1
+report 6 1
+predict 3 5
+forget
+predict 2 0
+text =\uDE00a。文xx
+report next
+report next
+report 2 5
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000010000000,D,5,- 1
+predict 7 4
+report next
+text =b\uD83Db中\uD83D
+forget
+forget
+arrow L 00000000000000,-,-,- 0
+text =\uDE00\uDE00。文aa
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report 5 1
+new =\uD83D文 2
+report next
+predict 1 7
+report next
+arrow L 00000000000000,-,-,- 1
+predict 4 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000110000100,P,1,- 1
+predict 6 6
+forget
+text =\uDE00文中\uDE00a\uD83D
+arrow R 00000000000000,-,-,- 1
+predict 0 4
+arrow R 00000000000000,-,-,- 0
+forget
+arrow R 00000000000000,-,-,- 0
+report next
+arrow R 00001111000001,N,5,5 1
+report -1 0
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+new = 0
+report next
+predict 1 2
+arrow R 00011100000000,N,2,5 1
+arrow L 00000000000000,-,-,- 1
+report 4 3
+arrow R 00000000000000,-,-,- 1
+forget
+report 1 0
+report next
+report 3 7
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report 0 3
+report next
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+new =\uDE00x\uDE00 3
+arrow L 00000000000000,-,-,- 1
+text =xb
+arrow L 10010000010011,D,5,- 1
+predict 2 1
+report next
+predict 2 1
+forget
+report next
+text =\uDE00a\uD83D
+report next
+arrow R 00000000000000,-,-,- 1
+text =a\uD83D\uDE00。
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+predict 5 4
+report next
+predict 0 1
+arrow R 00000000000000,-,-,- 0
+report 3 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+new =b。a 3
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+arrow L 00110000010000,D,7,5 1
+report 5 6
+report next
+predict 0 0
+report next
+text =\uDE00a\uD83D\uDE00\uD83D\uDE00\uDE00a
+predict 6 0
+text =a文\uD83D\uDE00x\uDE00
+report next
+arrow R 00000000000000,-,-,- 0
+text =xxa中\uD83D\uDE00
+report 6 5
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+predict 2 4
+report next
+new =中 0
+report 2 -1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report 2 -1
+arrow R 00101000010011,-,1,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+new =a。\uDE00x\uDE00\uD83D\uDE00 2
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+predict 1 6
+predict 7 2
+arrow L 00000000000000,-,-,- 0
+report 1 3
+report 6 1
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report 7 3
+predict 6 4
+report next
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 7 2
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000001001100,P,-,7 1
+new =\uD83D\uDE00 1
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report 1 2
+arrow R 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 1
+predict 2 7
+text =
+text =x
+predict 7 4
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000100,D,1,1 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+new =xb文\uD83D\uDE00\uD83D 1
+arrow R 00000000000000,-,-,- 1
+predict 6 4
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+text =\uDE00
+report 1 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report 6 5
+report next
+report 4 3
+forget
+arrow L 00000000000000,-,-,- 0
+report next
+text =x
+predict 1 2
+arrow L 10101110000010,P,-,- 1
+report 2 0
+new = 0
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+text =b中\uDE00中a\uD83D\uDE00
+predict 2 6
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+report 5 5
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000010100010,N,-,- 1
+report 6 7
+forget
+report next
+arrow L 00000000000000,-,-,- 0
+new =\uD83Dxb 0
+report next
+predict 1 7
+arrow L 00000000000000,-,-,- 1
+predict 5 2
+text =。\uDE00\uDE00b
+report next
+report 5 4
+arrow L 01001100000101,D,2,7 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report 6 2
+text =中\uD83D\uDE00中中\uD83D\uDE00
+arrow R 00000000000000,-,-,- 1
+report next
+text =。b\uD83D\uDE00
+arrow L 00000000000100,-,4,- 0
+arrow L 00000000000000,-,-,- 0
+report 5 -1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =文b 2
+forget
+text =
+report 4 0
+arrow R 00000000000000,-,-,- 1
+text =\uD83D\uDE00\uD83D
+text =
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+forget
+predict 4 7
+arrow L 00000000000000,-,-,- 1
+report next
+text =\uD83D\uDE00文b\uD83D\uDE00b\uD83D
+report next
+text =b文。
+report next
+arrow L 00000000000000,P,-,- 1
+arrow R 10100000000000,D,-,- 1
+forget
+arrow R 00000011000100,-,6,- 1
+forget
+new =\uD83D\uD83D\uDE00 0
+report next
+report next
+predict 5 3
+report next
+report -1 4
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report next
+report next
+arrow R 00000000000000,-,-,- 0
+forget
+report next
+forget
+report next
+report next
+report next
+forget
+forget
+report next
+new =。 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =。文a中
+report 7 -1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =。。中b
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report 2 6
+arrow L 00000000000000,-,-,- 1
+forget
+predict 4 6
+new = 0
+arrow L 00000000000000,-,-,- 0
+report 2 6
+arrow R 01000100000010,-,-,- 0
+arrow L 00000000000000,-,-,- 0
+forget
+predict 2 0
+report next
+arrow L 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+text =
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00010000000100,D,-,- 0
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 11000000000000,D,3,1 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =\uD83D\uDE00中a文。 2
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report 6 7
+report next
+forget
+predict 1 5
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000010000,N,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00010000000001,D,6,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 10000001010010,D,7,- 1
+report next
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+text =\uD83D\uDE00x\uDE00a
+arrow L 00000000000000,-,-,- 1
+new =a中\uD83D\uDE00a 5
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 5 7
+predict 0 1
+forget
+report next
+report 5 0
+report 4 1
+report next
+arrow R 00000000000000,-,-,- 1
+text =b\uD83D\uD83D\uDE00bbx
+predict 1 6
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =ax文中中x 1
+predict 1 0
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 7 1
+text =ax\uD83Dx。\uD83D
+arrow R 00000000000000,-,-,- 1
+report next
+report -1 3
+report next
+report 0 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000100000000,-,6,- 1
+report 7 2
+arrow L 00000000000000,-,-,- 1
+report 2 4
+text =xb
+text =\uD83D\uD83D
+predict 4 7
+arrow R 00000000000000,-,-,- 1
+new =\uD83Dxa\uD83D\uDE00x 3
+arrow R 00000000000000,-,-,- 1
+text =a中中\uDE00\uDE00
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+report 0 3
+predict 1 3
+arrow R 00000000000000,-,-,- 1
+arrow R 00000001010101,D,3,- 1
+report 3 -1
+text =中。a。\uDE00b
+predict 4 6
+report next
+report next
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00100000000010,-,-,- 0
+arrow R 01010000001000,D,7,2 1
+report next
+predict 2 2
+report next
+predict 2 3
+new = 0
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report 6 3
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report 5 2
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+text =b中
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+new =\uD83Dabb\uD83D\uDE00 2
+text =
+arrow L 11010010010000,N,-,- 1
+report 4 0
+text =
+forget
+arrow L 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+report 7 -1
+report 1 0
+report -1 3
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+text =\uDE00\uDE00bbb\uD83D
+predict 2 7
+arrow L 00000100000010,N,-,- 1
+predict 3 3
+arrow R 00000000000000,-,-,- 1
+new =\uD83D\uDE00b\uDE00中中x 7
+arrow L 00000000000000,-,-,- 1
+forget
+arrow L 00000011000010,P,-,7 1
+text =x
+text =b中\uDE00\uD83D\uDE00。\uD83D\uDE00
+report next
+report 6 6
+report 4 3
+report next
+report next
+report next
+text =。a
+text =\uD83D\uDE00文x\uD83D
+report next
+report 3 5
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+report 7 1
+report -1 0
+predict 5 4
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+new =中\uD83D。b文 2
+report next
+report next
+report -1 6
+text =
+report next
+report next
+text =文文
+predict 6 7
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+text =
+arrow L 00000000000000,-,-,- 0
+predict 7 0
+predict 6 6
+arrow R 00000000000000,-,-,- 1
+text =中\uDE00\uD83Dbx
+report next
+new =bb\uD83D\uDE00。a\uD83D\uDE00 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =
+text =\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00001001000000,D,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00011001010100,D,-,6 1
+arrow R 00010000001011,-,-,1 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+predict 7 1
+new =\uD83D\uDE00a\uDE00b。b 7
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+report next
+arrow L 00000000000000,-,-,- 0
+predict 1 3
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+text =文。
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+predict 7 4
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+predict 2 4
+report 6 -1
+new =\uDE00文 0
+forget
+arrow R 00101000001100,-,2,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+predict 0 7
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+report next
+report 3 5
+text =\uD83D\uDE00bb\uDE00
+report next
+forget
+report next
+report next
+forget
+report 4 -1
+text =\uDE00a\uDE00\uD83D\uDE00
+new = 0
+arrow R 00000000000000,-,-,- 0
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000001100,-,-,3 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 01000000000001,D,4,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00101000101001,N,-,7 0
+report next
+report next
+report next
+report 0 4
+text =\uDE00。中\uD83D\uDE00\uD83D\uDE00
+arrow R 00000001000000,D,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+text =b\uD83D\uD83D\uDE00\uDE00b
+arrow R 00000000000000,-,-,- 1
+report -1 7
+report next
+new = 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report 4 -1
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00001100000110,N,-,1 1
+report next
+report next
+arrow R 00000000000000,-,-,- 0
+report next
+report 3 0
+arrow L 00000000000000,-,-,- 1
+predict 1 4
+report next
+predict 4 7
+arrow L 00000000000000,-,-,- 1
+arrow L 01000101000000,-,-,6 0
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report 4 6
+arrow L 00000000000000,-,-,- 0
+new =\uDE00 1
+arrow L 00000000000000,-,-,- 1
+report next
+text =\uD83D中中。\uD83D
+forget
+forget
+report 4 3
+report -1 1
+report next
+report 0 4
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report next
+arrow R 00000000000001,P,6,2 1
+report 4 6
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+text =
+forget
+arrow L 00000000000000,-,-,- 1
+text =a\uDE00
+report next
+new =\uD83D\uDE00a 2
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 01000110000000,N,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+text =。\uD83D\uDE00\uD83D中\uD83D\uDE00
+forget
+arrow L 00000000000000,-,-,- 1
+report 0 7
+predict 7 4
+arrow R 00000000000000,-,-,- 1
+report 0 0
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 01000000110000,N,7,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =bb\uD83D\uDE00a\uDE00
+new =\uD83D\uDE00\uD83D\uDE00 3
+arrow R 00000000000000,-,-,- 1
+report next
+predict 3 3
+text =
+arrow L 00000000000000,-,-,- 0
+predict 5 6
+report 5 3
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+text =b文。\uD83D\uDE00a\uDE00
+report next
+report 3 4
+forget
+report next
+predict 2 6
+arrow R 10010010000000,N,6,1 1
+report 6 5
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+report 4 4
+new = 0
+arrow R 00000000000000,-,-,- 0
+forget
+report next
+report next
+arrow R 00010000000000,N,1,- 1
+report 2 6
+report next
+arrow L 00000000000000,-,-,- 1
+text =\uD83D\uDE00axa
+arrow R 00000000000000,-,-,- 1
+report 4 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+predict 6 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report 7 5
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+new =\uD83D中\uD83D\uDE00\uD83D\uD83D\uDE00文 7
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+predict 5 7
+predict 3 5
+arrow L 00000000000000,-,-,- 1
+text =\uD83D\uDE00\uD83D
+predict 3 3
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+predict 0 4
+arrow L 00000000000000,-,-,- 1
+predict 6 0
+arrow R 00000000000000,-,-,- 1
+text =\uDE00x中
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+new =文aa文 0
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+text =a\uDE00x
+report next
+arrow L 00000000000000,-,-,- 1
+predict 4 0
+text =\uDE00\uDE00文文ba
+arrow R 00000000000000,-,-,- 1
+predict 2 1
+arrow L 00000000000000,-,-,- 0
+report -1 4
+arrow L 00000001000000,D,-,5 1
+arrow L 00000000000000,-,-,- 1
+text =a
+predict 4 5
+text =文\uDE00aa。。
+arrow L 00000000000000,-,-,- 1
+predict 6 3
+arrow L 01010000000000,N,2,5 1
+forget
+report 6 3
+arrow L 00000000000000,-,-,- 1
+report 5 2
+new =\uD83D\uDE00x 3
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000011100,-,6,- 1
+report 2 1
+arrow L 00000000000000,-,-,- 1
+text =ba\uDE00\uDE00
+report 4 6
+predict 0 4
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+text =
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000100000,D,6,1 1
+report 3 3
+report next
+report next
+report 0 5
+predict 7 7
+arrow L 00000000000000,-,-,- 1
+report next
+new =bb 1
+report 6 7
+report next
+report 7 -1
+report 7 2
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+text =\uDE00\uD83D\uDE00
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000001000010,-,-,- 1
+report 3 1
+predict 5 3
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 0
+arrow R 00000110100001,D,-,1 0
+report 0 0
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+new =\uD83Db 0
+report 7 4
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+predict 2 6
+report 7 6
+arrow R 00000000000000,-,-,- 1
+report 6 7
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+predict 5 4
+report next
+predict 7 7
+arrow R 00000000000000,-,-,- 0
+text =\uDE00。b中\uD83D\uDE00a
+arrow R 00000000000000,-,-,3 1
+report 7 5
+arrow L 00100000100010,D,3,3 1
+arrow R 00000000000000,-,-,- 1
+text =b\uDE00中
+arrow R 00101100000001,D,7,4 1
+arrow L 00000000000000,-,-,- 0
+new =。a。 1
+forget
+arrow R 00000001101001,D,5,7 1
+report -1 4
+report next
+text =
+report next
+report 0 2
+text =中xx。\uD83D
+arrow R 00000000000000,-,-,- 1
+text =x
+arrow L 00000000000000,-,-,- 1
+forget
+arrow L 01100001101010,N,-,7 1
+arrow L 11100110000001,D,-,6 1
+report next
+report next
+text =。中\uDE00\uD83D
+report next
+arrow L 00000000000000,-,-,- 1
+predict 2 7
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+new =。\uDE00x 2
+text =aaax\uD83D\uDE00a
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 0
+arrow R 00000100100000,P,1,- 1
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+report 4 7
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+text =x文\uD83D\uDE00ba
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report -1 7
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00001110000100,-,3,5 0
+predict 1 7
+arrow L 00000000000000,-,-,- 0
+report next
+arrow L 00000100010000,N,6,1 1
+arrow L 00000000000000,-,-,- 1
+new = 0
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000001100010,N,-,- 1
+predict 6 7
+arrow L 00000000000000,-,-,- 1
+predict 1 2
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+predict 4 2
+arrow L 00000001100010,P,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 01000000000000,-,4,7 1
+new =\uDE00\uDE00文x\uDE00\uDE00 5
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+text =\uDE00b。。a
+report next
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+text =
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 4 2
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new = 0
+report 0 7
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 0 4
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00100001000000,D,4,7 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =文ab\uDE00 1
+text =b文中
+arrow L 00000000000000,-,-,- 1
+report 0 3
+report next
+forget
+report next
+predict 6 0
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+report next
+report next
+predict 3 2
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+text =\uDE00x。
+arrow L 00000000000000,-,-,- 0
+text =。文
+arrow R 00000000000000,-,-,- 1
+new =aa\uD83D\uDE00 4
+forget
+arrow R 00000000000000,-,-,- 1
+text =b
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00110000110101,P,-,5 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 10001001010000,P,6,6 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+predict 0 4
+arrow R 00000000000000,-,-,- 1
+new =\uD83D文\uDE00a\uD83Dx 6
+forget
+predict 3 7
+report next
+report next
+predict 5 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report 3 4
+arrow L 00010000000100,P,2,- 0
+arrow L 01011110000100,P,-,2 1
+arrow L 00000000000000,-,-,- 1
+report next
+report 2 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 2 2
+new =。x 2
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+report 3 1
+report next
+report next
+text =a\uD83D\uDE00a中x
+text =文文a\uDE00\uD83D\uDE00
+text =\uD83D\uD83D\uD83D中x\uD83D\uDE00
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00110100010000,P,7,7 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+report next
+new = 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 7 4
+arrow L 00000000000000,-,-,- 1
+text =\uD83D\uDE00\uD83D\uDE00
+report next
+predict 6 6
+report -1 1
+text =文b
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000001,-,1,7 1
+report next
+forget
+report next
+arrow L 00000000000000,-,-,- 0
+predict 7 1
+report next
+report next
+forget
+new =a文 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+text =
+text =a\uDE00bx
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 0
+report next
+report 0 6
+arrow R 01000001001100,N,-,- 1
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 5 1
+new = 0
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report 1 5
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 01000001010011,D,6,- 1
+report next
+predict 4 5
+arrow L 00000000000000,-,-,- 1
+report 0 5
+forget
+predict 4 5
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+new =b\uD83D\uDE00 1
+forget
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+report -1 1
+report next
+report next
+text =\uD83D\uDE00b\uDE00
+report 2 6
+report 0 2
+report next
+arrow R 00000000000000,-,-,- 1
+predict 3 4
+report next
+report next
+report next
+report next
+new =xx 0
+report next
+arrow R 00000000000000,-,-,- 1
+report 4 -1
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+text =\uD83D\uDE00\uDE00x。\uD83D中
+predict 3 5
+forget
+report next
+report next
+report next
+text =\uD83D。\uD83Db\uD83D\uDE00文
+arrow R 00000000000000,-,-,- 1
+report 5 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+forget
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+text =\uD83D\uDE00\uDE00文a
+predict 6 3
+new =。 0
+predict 3 1
+text =b\uD83D\uDE00中\uD83D。b
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report 7 7
+arrow R 00011000000000,P,3,3 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 0 2
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 0
+new = 0
+predict 7 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report -1 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+report next
+arrow R 00000000000000,-,-,- 0
+forget
+arrow R 00000000000000,-,-,- 1
+predict 6 3
+report 7 5
+forget
+arrow L 10000001000110,D,5,- 1
+report 6 -1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 01000000000100,-,-,4 0
+predict 1 7
+new = 0
+arrow L 00000000000000,-,-,- 1
+text =\uD83D\uDE00中
+predict 5 2
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+text =\uD83D\uDE00b\uD83D\uDE00中
+report next
+report 6 1
+arrow L 00000000000000,-,-,- 0
+text =\uD83D\uDE00a
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+predict 5 4
+forget
+arrow L 00000000000000,-,-,- 1
+report -1 7
+text =中\uDE00
+arrow L 00000000000000,-,-,- 1
+forget
+new =。b\uDE00x\uD83D\uDE00\uDE00 1
+report 0 4
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report 5 4
+arrow R 00000000000000,-,-,- 1
+predict 0 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report 2 3
+arrow L 00000000000000,-,-,- 1
+forget
+report 4 4
+report next
+arrow L 00000000000000,-,-,- 1
+report 3 6
+forget
+new =文。中 3
+predict 7 5
+arrow L 00101100000000,P,1,- 1
+report 4 3
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report 7 5
+arrow R 00000100000000,-,5,4 1
+arrow R 00000000000000,-,-,- 1
+predict 4 2
+predict 1 5
+report next
+report 0 3
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 1 7
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+text =ab中文\uDE00
+predict 0 7
+arrow R 00000000000000,-,-,- 1
+report next
+new =b中x。b\uD83D 3
+predict 5 4
+text =b。ab。\uD83D
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report 6 7
+report 7 6
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+report 1 -1
+predict 0 3
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =\uD83D 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 5 0
+report next
+report next
+report 2 2
+report next
+report next
+text =b\uDE00xaxb
+arrow R 00100100000010,-,-,7 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report 7 4
+arrow L 00100001000100,D,-,5 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+new =\uD83D\uDE00b\uD83D\uDE00 5
+arrow L 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+predict 1 3
+arrow R 00000000000000,-,-,- 1
+text =\uD83Db\uD83D\uDE00
+forget
+report next
+report next
+report 1 3
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report 4 7
+predict 0 5
+report next
+predict 3 0
+report 0 7
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+new =\uD83D\uDE00\uD83D\uDE00中。a 7
+report 7 7
+report next
+arrow R 10000100000110,-,-,- 1
+text =a
+forget
+predict 0 1
+report next
+report next
+report next
+report 5 7
+arrow L 00000000000000,-,-,- 1
+forget
+predict 7 5
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =x\uD83Dx
+arrow R 00000000000000,-,-,- 1
+predict 1 0
+report next
+new =文a 1
+forget
+arrow R 00000000000000,-,-,- 1
+forget
+report 5 -1
+text =\uDE00b
+arrow R 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 0
+report next
+predict 5 0
+arrow R 00000000000000,-,-,- 1
+report 2 0
+text =b
+forget
+predict 4 7
+forget
+report 1 1
+report 3 5
+forget
+predict 4 4
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+new =x中\uD83D\uDE00。\uD83D 5
+forget
+report next
+report next
+arrow R 00000000000000,-,-,- 0
+forget
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+predict 5 5
+report next
+arrow R 00000000000000,-,-,- 0
+report -1 4
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report 2 4
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 7 4
+arrow R 00000000000001,N,7,7 1
+new =\uDE00x 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+arrow R 00100100000000,-,-,5 1
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00001000000100,N,3,- 1
+report 2 6
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+text =
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+new =bb 1
+text =。\uD83D中
+arrow L 00000000000000,-,-,- 1
+report next
+text =
+report next
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+text =ba中x
+arrow R 00000000000000,-,-,- 0
+predict 4 1
+forget
+report -1 -1
+arrow R 00000000000000,-,-,- 1
+text =。
+predict 1 2
+text =\uD83D\uDE00\uD83D\uDE00\uD83D
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00010010000111,N,5,- 0
+new =中。ba文\uDE00 3
+report next
+arrow L 00000000000000,-,-,- 1
+text =\uD83D\uDE00
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+text =中\uD83D\uDE00\uD83D\uDE00
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 0
+forget
+report next
+report next
+report next
+report next
+report next
+predict 3 6
+arrow L 00000000000000,-,-,- 1
+report 6 1
+predict 1 6
+report next
+arrow R 00000000000000,-,-,- 1
+predict 1 0
+arrow L 00000000000000,-,-,- 1
+report next
+new =\uDE00 0
+report next
+report -1 4
+arrow R 00010000000100,D,2,7 0
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report next
+forget
+arrow L 00100000100000,P,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+text =
+report next
+text =b\uD83D
+report next
+arrow R 00100000011000,P,3,4 1
+predict 7 0
+arrow R 00000000000000,-,-,- 1
+report next
+report 5 0
+arrow R 00000000000000,-,-,- 1
+new =x。\uD83D\uDE00 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+text =\uD83D。\uDE00
+forget
+report next
+forget
+report next
+report next
+report next
+text =\uD83Db中\uD83D
+text =\uD83D\uDE00中\uD83D
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report 6 4
+arrow R 00000000000000,-,-,- 1
+report 7 0
+report 6 1
+report next
+new =\uDE00。x\uDE00。a 2
+report 1 2
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 1 2
+forget
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow L 10000001000000,P,7,- 0
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,4,- 0
+predict 6 2
+arrow R 00000000000000,-,-,- 1
+text =x\uD83D
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+text =a
+text =中\uDE00中a\uD83D\uD83D
+arrow L 00000000000000,-,-,- 0
+report next
+report next
+new =a\uD83D\uDE00x中 5
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+arrow L 01000000010000,D,3,4 1
+predict 1 0
+arrow R 10001000001000,D,-,2 1
+arrow R 00000100000100,P,4,6 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 4 0
+arrow R 00000000000000,-,-,- 1
+report next
+predict 6 2
+predict 7 3
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000110000,-,4,6 0
+report next
+report 4 3
+new =x\uD83D\uD83D 2
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+predict 0 5
+predict 2 6
+arrow R 00000000000000,-,-,- 1
+text =。。\uD83Dx
+text =。中\uDE00
+arrow R 00000000000000,-,-,- 1
+text =aax\uD83D\uDE00文
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+report next
+arrow R 00011000010000,D,-,- 1
+report 4 5
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+new =b。中中x文 2
+forget
+arrow L 00000000000000,-,-,- 0
+forget
+arrow L 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+predict 2 1
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+text =b中\uDE00文。\uD83D
+arrow R 00000000000000,-,-,- 1
+predict 2 6
+arrow L 00000000000000,-,-,- 1
+text =中\uD83D\uDE00\uDE00\uDE00
+report next
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+new =a文x。 2
+report 0 -1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 0
+predict 5 6
+arrow R 00000000000000,-,-,- 1
+text =。
+text =\uD83D\uDE00中x\uD83D\uDE00\uD83D。
+arrow R 00000000000000,-,-,- 1
+arrow R 00110000010000,P,-,4 1
+predict 1 7
+report -1 2
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report 7 1
+text =b\uD83Dx\uDE00\uD83D。
+forget
+text =\uDE00\uD83D\uDE00\uD83D\uDE00
+new =文\uD83D 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 01100010000010,-,-,4 1
+report next
+arrow R 00000000000000,-,-,- 1
+text =
+predict 6 0
+report next
+report 0 4
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+predict 4 7
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+report next
+arrow L 00000001010001,P,-,2 1
+report next
+arrow R 00001000000100,N,6,1 1
+new =。\uD83D\uDE00文 3
+forget
+text =。\uD83D。\uD83D\uDE00\uD83D\uDE00
+text =
+forget
+report next
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+report 0 5
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00001000100000,D,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+report -1 1
+arrow R 00000000000000,-,-,- 1
+report next
+predict 5 1
+report next
+new =b文\uD83D\uDE00 3
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report -1 7
+report next
+report next
+arrow L 00000000000000,-,-,- 0
+report next
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 0
+report 6 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 3 6
+arrow R 11000100000000,D,6,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+new =b 0
+report next
+arrow R 00000000000000,-,-,- 1
+report 2 1
+report 2 5
+arrow L 00000000000000,-,-,- 1
+predict 4 4
+predict 2 6
+arrow L 00000000000000,-,-,- 0
+predict 4 7
+arrow R 00000000100000,P,3,6 0
+report next
+report next
+forget
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+text =。\uD83D\uDE00中\uD83D\uDE00
+report next
+report 7 1
+new =\uD83D\uDE00a 0
+forget
+arrow L 00000000000000,-,-,- 0
+forget
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+predict 3 7
+predict 7 7
+report next
+report next
+report next
+report next
+predict 7 5
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+text =a\uDE00。b\uD83D。
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report -1 7
+new =文a\uD83D\uDE00中\uDE00 1
+report next
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+text =\uD83D\uDE00文
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,N,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+text =
+arrow R 00000000000000,-,-,- 0
+predict 0 6
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report 2 -1
+new = 0
+predict 2 2
+report next
+text =\uD83Dx
+arrow R 00000000000000,-,-,- 0
+forget
+predict 6 5
+arrow R 00001000001000,P,-,6 1
+report next
+report next
+arrow R 10100110010010,-,-,4 1
+report next
+text =b\uD83D\uDE00aaa
+report next
+arrow R 01010000000000,D,6,1 0
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 3 7
+arrow L 00000001000110,-,-,3 1
+report next
+report 5 5
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 7 2
+arrow L 00000000000000,-,-,- 1
+new =。abx 0
+report next
+arrow R 10001001000001,N,-,2 0
+report next
+predict 1 5
+arrow L 00000000000000,-,-,- 1
+predict 0 4
+arrow L 00000000000000,-,-,- 1
+predict 5 4
+arrow R 00000000000000,-,-,- 1
+arrow L 00000100000000,D,-,3 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+predict 2 0
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+text =x。中a
+arrow L 00000000000000,-,-,- 1
+new =a中a文 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+predict 7 4
+predict 7 1
+report next
+arrow L 00000000000000,-,-,- 1
+report 7 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+text =\uD83D\uDE00。中。\uD83Db
+report next
+text =b\uDE00。x\uDE00。
+predict 3 4
+arrow R 00000000000000,-,-,- 0
+report 3 -1
+arrow L 00000000000000,-,-,- 1
+forget
+text =\uDE00。a\uDE00x
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =文。\uD83D\uDE00\uD83D文 2
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report -1 2
+report next
+arrow R 00000000000000,-,-,- 1
+text =\uD83D\uDE00\uDE00b\uD83D\uDE00a。
+arrow R 00000000000000,-,-,- 1
+text =中\uD83Da
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+predict 1 5
+arrow R 00000000000000,-,-,- 1
+predict 0 5
+report next
+report next
+report next
+report 1 3
+report next
+forget
+report 4 5
+predict 3 7
+new = 0
+arrow R 00000000000000,-,-,- 1
+report 2 1
+report next
+forget
+report next
+forget
+report next
+arrow L 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+predict 3 2
+text =中a
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =bx文\uD83D\uDE00。 5
+arrow R 10000000000100,N,4,3 1
+report next
+arrow L 00000000000000,-,-,- 0
+forget
+report next
+report 2 2
+text =文\uDE00bx文
+arrow L 10000000000000,P,2,3 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 4 3
+report next
+arrow L 00000000000001,-,6,- 1
+report 5 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+predict 3 4
+predict 1 3
+forget
+report next
+report next
+new =xx\uD83D\uDE00 4
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+text =。b
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+forget
+forget
+report next
+report 4 6
+arrow R 00110000000000,-,5,7 1
+report next
+arrow L 00000000000000,-,-,- 0
+predict 3 6
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+report 1 7
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =x 0
+report next
+arrow R 00000000000000,-,-,- 1
+text =x中。b
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+predict 4 4
+report 1 6
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+text =文中\uDE00\uDE00x
+text =b\uD83D\uDE00
+arrow L 00000000000000,-,-,- 1
+report 3 4
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+predict 1 4
+report next
+new =中。a文文x 5
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+predict 6 5
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000010,N,-,5 1
+arrow L 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =
+predict 1 2
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+new =。中a。 2
+forget
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+predict 6 2
+predict 1 2
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+report next
+text =\uD83D\uDE00。\uD83D\uDE00\uDE00
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =
+report next
+text =。
+new =\uD83D 1
+arrow R 00010000001010,-,1,6 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+text =\uDE00a
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+new =。。a\uD83Db 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+predict 4 6
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+new =\uD83Dba文。\uD83D 2
+report next
+report next
+report 2 4
+report 0 -1
+predict 1 2
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report -1 5
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 4 -1
+predict 5 7
+forget
+report next
+text =\uD83Dxbb\uDE00
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00010010010110,D,3,2 1
+arrow R 00100000000011,-,-,- 1
+text =文中
+arrow L 00000000000000,-,-,- 1
+predict 0 7
+new = 0
+text =
+arrow R 00000000000000,-,-,- 0
+forget
+report 6 4
+report -1 -1
+predict 7 4
+arrow R 00001000000001,N,-,3 1
+arrow L 00000000000000,-,-,- 1
+text =
+arrow R 00000000000000,-,-,- 1
+predict 1 5
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+new =文\uDE00ba\uD83D\uDE00 0
+text =b。\uD83D\uDE00
+report next
+predict 7 5
+report next
+text =b\uD83D\uDE00b\uD83D
+report next
+text =\uD83D\uDE00。。中文
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report -1 7
+arrow L 00110000000101,N,6,6 1
+report next
+forget
+forget
+arrow L 00000000000000,-,-,- 0
+report 0 2
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+predict 1 2
+report next
+report 2 0
+report next
+arrow R 00000000000000,-,-,- 1
+new =\uDE00\uD83Da\uD83D\uDE00\uDE00文 1
+text =
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 4 7
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+predict 0 3
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 01010000100000,N,-,- 1
+arrow R 00000000000000,-,-,- 1
+report -1 -1
+arrow L 00000000000000,-,-,- 0
+new =\uD83Da 2
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 01001000000100,P,5,3 1
+text =
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+report next
+text =\uD83D文文\uD83D
+arrow R 10101110100010,-,-,1 0
+arrow L 00000000000101,-,5,6 1
+arrow R 00000000000000,-,-,- 1
+text =。bxxx
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report 6 5
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report 5 6
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =\uD83Da\uDE00ab\uD83D\uDE00 4
+arrow L 00000000000000,-,-,- 1
+predict 0 0
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =\uDE00
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+text =中
+arrow L 00000000000000,-,-,- 1
+predict 7 5
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+new =中。\uD83D 1
+arrow L 00000000000000,-,-,- 0
+report next
+text =x\uD83D\uDE00a\uD83D\uDE00a文
+report 3 0
+text =。
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000001000010,N,4,- 1
+report next
+report next
+predict 3 3
+report next
+text =\uD83D\uDE00。\uD83D
+text =xx\uDE00文中\uDE00
+arrow L 00000000000000,-,-,- 1
+predict 0 7
+report 6 5
+new =\uDE00中\uD83D\uDE00 3
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 0
+report 1 4
+predict 4 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 0
+predict 3 4
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 0
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+new =a。\uD83D\uD83D 0
+arrow R 00000000000000,-,-,- 0
+text =中\uD83D文
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report 3 0
+forget
+text =\uD83D
+report next
+text =
+text =\uD83D\uDE00\uDE00\uD83D中
+arrow R 00000000000000,-,-,- 1
+predict 2 4
+predict 7 5
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+predict 7 0
+arrow R 00101000010010,D,2,3 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00001000000000,P,7,- 1
+text =。
+new =\uD83D\uDE00\uDE00 1
+text =文中\uD83D\uDE00
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+forget
+forget
+report next
+arrow R 00000000100001,N,7,4 0
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+text =\uD83D
+text =\uDE00文。\uDE00文\uDE00
+arrow R 00000000000000,-,-,- 1
+predict 3 3
+report 6 2
+forget
+report 4 6
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+new =\uD83D\uDE00。\uDE00\uDE00\uD83Dx 1
+report 2 3
+report 5 4
+text =x\uD83D。
+predict 2 1
+report 0 5
+forget
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 0
+report next
+report 3 6
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 1 3
+text =中b\uD83D\uDE00\uD83D
+report next
+arrow R 00000000000000,-,-,- 1
+text =\uD83D\uDE00。b\uDE00文
+forget
+report next
+forget
+predict 1 1
+new =xb\uDE00文b 4
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow L 11000001001000,P,1,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 0
+report next
+report 2 7
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+new =a\uD83D\uDE00x 3
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 4 6
+report 7 -1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =b\uD83D\uDE00
+report next
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report 3 4
+report next
+report 5 -1
+arrow R 00000000000000,-,-,- 0
+report next
+new =文文 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+forget
+report next
+report next
+report next
+text =中中中x中
+arrow R 00000000000000,-,-,- 1
+report 1 5
+arrow L 00000000000000,-,-,- 1
+report 4 0
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report -1 3
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =a\uD83D\uDE00中
+report 1 2
+text =x\uD83D\uDE00a\uD83D\uDE00x
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+new =a。 2
+report next
+arrow L 00000000000000,-,-,- 1
+predict 7 1
+predict 7 2
+forget
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+report 1 0
+predict 4 4
+arrow L 00000000000000,-,-,- 1
+predict 1 7
+text =\uDE00\uDE00
+report 0 7
+forget
+text =中\uD83D\uD83D\uDE00b
+text =
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 4 7
+arrow L 00000000000000,-,-,- 0
+predict 6 7
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+new =中\uDE00\uDE00文文文 0
+forget
+predict 3 6
+report next
+arrow R 00000000000000,-,-,- 0
+report 1 0
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+text =ax\uDE00x\uD83Da
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+new =\uDE00x 2
+predict 2 2
+predict 2 5
+report next
+arrow R 10000011100110,-,3,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 6 0
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+predict 6 1
+arrow L 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+predict 2 6
+text =中\uD83D\uDE00ab文。
+report next
+report 7 7
+forget
+arrow L 00000000000000,-,-,- 0
+forget
+new =中。 1
+predict 6 7
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =x
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 2 4
+predict 6 6
+report next
+report 5 4
+arrow L 00000000000000,-,-,- 1
+report 5 6
+report next
+report next
+predict 1 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+predict 3 2
+report 0 1
+arrow R 00000000000000,-,-,- 1
+new =\uDE00\uDE00中a 1
+report next
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 01100001000100,N,-,- 1
+report 7 5
+forget
+arrow R 00000000000000,-,-,- 1
+text =bx
+report 6 4
+arrow R 00000000000000,-,-,- 1
+report next
+report -1 6
+report 7 0
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+text =。x中
+arrow L 00000000000000,-,-,- 0
+forget
+predict 5 5
+report 3 3
+new =\uD83D。\uD83D 1
+report next
+predict 5 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report -1 -1
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+predict 6 0
+arrow R 00000000000000,-,-,- 0
+report next
+forget
+report next
+forget
+arrow R 00000000000000,-,-,- 0
+forget
+arrow R 00000000000000,-,-,- 1
+predict 7 4
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =文。 1
+forget
+arrow L 00000000000000,-,-,- 1
+text =
+report next
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 5 6
+text =
+arrow L 00000000000000,-,-,- 1
+report next
+report -1 3
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+forget
+report next
+predict 6 2
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+text =a\uD83Dx。
+new =\uD83D文中文\uD83D\uDE00\uD83D\uDE00 1
+report next
+report next
+predict 6 5
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00101000000100,D,5,- 1
+report 7 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 0 -1
+arrow R 00000000000000,-,-,- 1
+report next
+predict 0 5
+arrow L 00000000000000,-,-,- 0
+text =文b
+arrow R 00000000000000,-,-,- 1
+text =文xa文\uD83D\uDE00\uD83D\uDE00
+text =bbb。a
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+new =x\uD83D\uDE00。\uD83D\uDE00\uD83D\uDE00 5
+report next
+report next
+report next
+report next
+arrow R 00000001010110,N,2,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 6 7
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow R 10000010001101,-,5,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00010100001000,D,-,- 1
+report next
+arrow R 01000000100000,P,5,6 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =\uD83Db。。b\uD83D 5
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+predict 6 4
+report next
+arrow R 00000000000000,-,-,- 1
+report 1 -1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =。\uDE00aa文\uD83D
+report next
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+predict 6 4
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+text =
+arrow L 00000000000000,-,-,- 1
+new = 0
+report next
+report next
+text =ba\uDE00
+text =文b\uD83D\uDE00。\uD83D\uDE00
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report 6 3
+text =\uD83D\uDE00a文\uDE00。\uD83D\uDE00
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+text =xa文。
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 7 5
+arrow L 00000000000000,-,-,- 0
+new =\uDE00aa 3
+arrow R 01011010000100,N,-,- 1
+report 1 6
+arrow L 00000000000000,-,-,- 1
+report 2 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 01000010001000,P,6,5 1
+text =文\uD83D\uDE00。
+report -1 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+predict 2 4
+report 5 0
+arrow R 00000000000000,-,-,- 1
+forget
+predict 6 4
+report 1 1
+report next
+arrow L 00000000000000,-,-,- 1
+report 4 2
+predict 4 2
+arrow R 00000000000000,-,-,- 1
+text =
+new =文。bb\uDE00中 4
+report next
+forget
+arrow L 01000010000000,P,6,- 1
+report next
+report 7 2
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000010000000,-,3,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report 2 2
+predict 7 3
+report next
+arrow R 11000000101000,N,6,- 1
+forget
+arrow R 00000000000000,N,-,- 1
+predict 7 4
+arrow R 00000000000000,-,-,- 1
+report next
+new =a 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report 1 2
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow R 00000001000000,D,-,2 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 3 4
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+text =
+arrow L 00000000000000,-,-,- 0
+report next
+text =x
+arrow L 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 1 5
+new = 0
+predict 4 7
+arrow R 00000000000000,-,-,- 0
+arrow R 10100000000001,N,4,- 1
+arrow R 00000000000000,-,-,- 0
+report 0 -1
+report next
+arrow L 00000000000000,-,-,- 1
+text =\uDE00
+arrow R 00000000000000,-,-,- 1
+text =
+report next
+report -1 4
+text =\uD83D\uDE00\uD83D
+report next
+arrow R 00000000000000,-,-,- 1
+report 7 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 6 2
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =\uD83Db。 3
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+report next
+report 2 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000011000,D,-,- 0
+text =\uD83D\uDE00\uD83D\uDE00xa\uDE00\uD83D
+arrow R 00000000000000,-,-,- 1
+arrow L 01000000100000,-,-,- 1
+text =文中文x中
+arrow L 00001000111000,P,6,2 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000001000011,P,-,4 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+text =\uDE00
+new =b 1
+report next
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+text =xb\uDE00x
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 0
+forget
+forget
+arrow R 00000000000000,-,-,- 1
+text =中中x\uDE00b
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 0
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+predict 3 2
+predict 2 6
+new =。文\uD83D中 4
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report 1 5
+report 6 -1
+text =\uDE00bx中
+arrow L 00000000000000,-,-,- 1
+text =
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+report 2 3
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report 5 7
+predict 2 2
+text =
+arrow R 00000000000000,-,-,- 1
+report next
+report 5 6
+arrow R 00000000000000,-,-,- 1
+new = 0
+predict 5 6
+arrow L 00000000000000,-,-,- 1
+text =中\uD83D\uDE00
+forget
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00101000000010,D,-,- 1
+arrow L 00000000000000,-,-,- 0
+report next
+predict 0 5
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+report 7 -1
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+forget
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+new =b\uD83D\uDE00x\uD83D 4
+forget
+arrow L 11010000010000,D,5,5 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+text =aa\uD83D\uDE00
+text =b\uDE00\uDE00。x\uD83D\uDE00
+report next
+arrow R 00000000000000,-,-,- 1
+report 6 6
+text =\uDE00
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00001000000100,-,7,2 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 4 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 10000100010001,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 6 1
+forget
+new =x文\uD83D 1
+report next
+forget
+arrow R 00000000000000,-,-,- 0
+forget
+text =a文\uD83D\uDE00文\uD83D
+arrow L 00000000000000,-,-,- 1
+predict 2 6
+arrow L 00100011011000,P,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 2 3
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+report 6 1
+report 0 0
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+predict 3 0
+predict 6 3
+arrow R 00000000000000,-,-,- 0
+text =\uD83D\uDE00a\uD83D
+arrow L 00000000100000,N,6,6 1
+new =b\uDE00文文 4
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00001101000001,D,-,- 1
+report next
+report 2 3
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+predict 7 2
+predict 7 0
+arrow L 01000000000000,N,2,- 1
+forget
+report next
+report next
+report next
+text =b\uDE00\uDE00文
+report next
+predict 7 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+new =b中x。 2
+predict 4 6
+predict 6 3
+report next
+forget
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report next
+report 3 4
+report next
+report next
+report next
+report next
+text =\uD83D\uDE00a
+forget
+arrow R 00000000000000,-,-,- 0
+predict 1 2
+report next
+new =b 0
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 01000100010000,P,-,- 0
+report next
+predict 6 6
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+text =中。b\uDE00x
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+new =中 1
+arrow L 00000011000110,N,-,2 1
+predict 4 3
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 3 4
+report 7 0
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+predict 3 0
+predict 6 6
+text =\uDE00\uD83D\uDE00
+arrow R 00000000000000,-,-,- 1
+report next
+report 0 0
+report next
+arrow L 00000000000000,-,-,- 0
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+text =中b。\uD83D\uDE00\uD83D\uDE00\uDE00
+arrow L 00000000000000,-,-,- 1
+new =。中 0
+arrow R 00000000000000,-,-,- 1
+report next
+predict 5 1
+forget
+report -1 2
+report next
+forget
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+report -1 4
+report next
+arrow R 11100000100000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000010,D,2,- 1
+report next
+predict 2 5
+report 1 5
+text =b\uDE00b文
+report next
+arrow L 00000100001010,D,1,1 1
+new =\uDE00\uD83D\uDE00\uDE00b 2
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 3 1
+report next
+report next
+forget
+text =
+arrow L 00100000000000,N,2,6 1
+arrow L 00000000000001,P,-,1 1
+predict 6 5
+arrow R 01100000000010,D,6,1 0
+arrow R 00000100000110,N,-,3 1
+report next
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 0 -1
+report 1 3
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+new =\uD83D\uDE00 0
+report next
+report next
+predict 3 0
+predict 6 5
+report next
+arrow R 00000110000000,N,-,- 1
+report next
+forget
+text =
+report next
+arrow R 00000000000000,-,-,- 1
+report -1 0
+arrow L 00000000000000,-,-,- 0
+report next
+predict 7 1
+report next
+report next
+arrow L 00000000000000,-,-,- 0
+report next
+text =\uD83D\uDE00b
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow L 11100000000010,-,-,- 1
+report next
+new = 0
+arrow L 00000000000000,-,-,- 1
+predict 4 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+text =\uDE00
+report next
+predict 4 7
+arrow L 00000100100000,-,-,7 1
+report next
+predict 6 4
+arrow L 01100000000001,-,-,7 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00100010000110,N,3,7 1
+report next
+report next
+report next
+text =
+report 6 5
+report next
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+new =。\uD83D\uDE00ab中 2
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 7 5
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+text =\uDE00\uD83D\uDE00\uD83D\uDE00ax
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+report 2 4
+report next
+arrow L 00000000000000,-,-,- 0
+report next
+predict 2 0
+forget
+report 5 0
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+new =\uD83D\uDE00a\uD83D\uDE00x。文 6
+report 6 5
+report 2 6
+arrow L 00001000100000,D,-,7 1
+report next
+arrow L 00000000000000,-,-,- 1
+text =中。xx
+arrow L 00000000000000,-,-,- 0
+report 7 7
+arrow L 10000000000110,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report 5 6
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00100000000000,D,1,5 1
+report next
+predict 7 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 7 0
+new =x\uDE00 0
+text =b
+arrow R 00000000000000,-,-,- 1
+predict 6 2
+predict 6 5
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 1 -1
+report next
+arrow R 01000000111000,N,2,5 1
+report next
+predict 2 0
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+text =
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+report -1 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+new = 0
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 10100001010000,P,5,- 1
+report next
+report next
+report 7 -1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+predict 3 7
+arrow L 00000000000000,-,-,- 1
+report next
+predict 1 6
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report 0 6
+new =中 0
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 10000001000001,N,7,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+report 0 3
+text =中\uD83D\uDE00\uD83D\uD83D\uD83D
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 3 5
+arrow R 00000000000000,-,-,- 1
+predict 2 6
+report next
+text =
+arrow L 00000000000000,-,-,- 1
+report next
+predict 3 6
+text =a
+arrow L 00000000000000,-,-,- 1
+new =\uD83D\uDE00\uD83D\uDE00。\uD83D。 7
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report 2 5
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000010110,-,-,2 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+text =b
+report 1 6
+arrow L 10000010000001,D,-,- 1
+report -1 6
+predict 2 4
+predict 0 6
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+new =中文 0
+arrow R 00000000000000,-,-,- 1
+report 2 4
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+text =x\uDE00
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report 2 0
+text =。
+report 4 5
+arrow L 00000000000000,-,-,- 0
+report next
+report 4 2
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report 3 3
+report 7 3
+new =ab\uD83D中\uDE00 5
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+predict 7 7
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 1 5
+predict 0 7
+arrow R 00000000000000,-,-,- 1
+predict 3 5
+arrow L 00000000000000,-,-,- 1
+report next
+predict 6 6
+arrow L 00000000000000,-,-,- 0
+report next
+report 1 5
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 10001000000010,-,-,- 1
+report next
+report next
+new =\uD83D\uDE00x 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =\uDE00a。\uD83D\uDE00
+report 6 7
+report 4 -1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000001,D,-,2 1
+report next
+predict 3 6
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report 1 7
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =\uDE00
+new =\uDE00\uDE00xa 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000010000110,N,1,3 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 2 2
+report next
+forget
+arrow L 00000000000110,P,1,2 1
+report next
+report next
+report next
+new =。文\uD83D 1
+text =ab。\uDE00中
+report next
+report next
+text =中\uD83D中
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+predict 0 0
+report next
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00110101000000,D,7,4 1
+report 1 5
+text =中x文
+text =x
+forget
+arrow L 00000100000001,P,-,6 1
+predict 6 0
+predict 5 7
+arrow L 00000000000000,-,-,- 1
+report next
+new =文。aa 0
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 4 -1
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+forget
+predict 2 7
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =。axx
+arrow R 01000000010100,P,-,1 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+predict 6 1
+new =a\uD83D\uD83D\uDE00x\uD83D 3
+predict 2 2
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00001000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+text =\uDE00\uD83D中x
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+text =\uD83D\uD83D
+arrow R 00000000000000,-,-,- 1
+report 4 -1
+arrow R 00000000000000,-,-,- 1
+arrow R 00110000010000,N,-,5 1
+report 6 1
+arrow R 00000000000000,-,-,- 1
+predict 0 0
+arrow L 00000000000000,-,-,- 0
+text =文b中a\uD83D中
+arrow L 10100000001000,N,-,- 0
+new =中\uD83D\uDE00 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report 3 3
+report 7 1
+report 6 1
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+report 7 7
+report next
+arrow L 00000000000000,-,-,- 1
+report 0 -1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+report next
+text =中
+arrow R 00000001110010,P,-,- 1
+predict 1 1
+arrow R 00000000000000,-,-,- 1
+text =
+new =x中 1
+text =b
+report 7 4
+report next
+predict 3 0
+report next
+report next
+predict 6 3
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+predict 5 3
+report next
+arrow R 00000000000000,-,-,- 1
+new = 0
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+arrow L 00010001100011,D,7,6 0
+arrow L 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report -1 5
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 10000101001000,-,-,6 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+forget
+report next
+report next
+report next
+new =xx\uD83D\uDE00b\uDE00。 6
+arrow L 00010000000011,N,-,6 1
+arrow R 00000000000000,-,-,- 1
+predict 6 6
+report next
+text =baaba中
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+predict 6 2
+text =
+text =中\uD83D\uDE00\uD83D\uDE00
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+report 3 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+predict 0 1
+report 1 3
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+new = 0
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000001000000,N,-,- 1
+predict 7 4
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 7 4
+report next
+arrow L 00000000000000,-,-,- 1
+predict 0 7
+arrow L 00000100011010,N,7,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+text =
+report 4 7
+forget
+arrow R 00000000000000,-,-,1 1
+arrow L 00000000000000,-,-,- 0
+report next
+new =aa\uD83D 3
+text =x
+report next
+predict 6 5
+report 1 5
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,P,2,2 0
+predict 4 7
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 5 5
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+report next
+report 4 0
+report next
+report next
+report next
+report next
+arrow R 11000001000000,N,-,5 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+new =\uD83D中b 2
+report next
+report next
+forget
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 0
+forget
+report 6 6
+arrow R 01010010000000,D,6,- 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+arrow R 00000000000000,-,-,- 0
+report 7 5
+predict 4 4
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+new =\uD83D\uDE00x\uD83Dx 1
+arrow L 00010000001010,-,4,4 1
+forget
+arrow L 00000000000000,-,-,- 1
+report -1 1
+arrow L 00010000110000,N,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+predict 0 4
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report 2 6
+new =。\uD83D\uDE00文 2
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+report 6 -1
+report 5 5
+text =b\uDE00aax
+report 7 2
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 6 4
+report next
+text =b\uD83D\uDE00x中\uD83Da
+arrow R 00000000000000,-,-,- 1
+report next
+predict 5 7
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+new =。ab\uD83D 2
+text =\uD83D文\uD83D
+arrow L 00000000000000,-,-,- 1
+predict 4 6
+report next
+report next
+forget
+arrow L 00010000000000,D,2,1 1
+text =b\uDE00
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000101000,N,5,1 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report 6 0
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 3 6
+arrow R 00000000000000,-,-,- 1
+arrow L 00000001001010,N,-,6 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+new =\uD83D\uDE00中。ba 3
+report next
+report next
+forget
+arrow L 01000000001110,N,-,6 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000100000001,D,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+predict 6 5
+predict 6 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 10000000100100,P,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+text =。
+forget
+report 2 0
+text =b\uD83D\uDE00\uD83D\uDE00
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+new =b\uD83D\uDE00\uD83Da 4
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report 0 4
+report 5 2
+text =\uDE00\uD83D
+text =a中\uD83D\uDE00\uD83D\uD83D
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+forget
+predict 7 7
+report 2 2
+report next
+arrow L 10000000000000,N,5,- 0
+predict 0 4
+arrow R 00010000001010,D,6,4 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000100001,-,-,4 1
+report next
+arrow R 00000000000000,-,-,- 1
+new =a文 2
+arrow R 00000000000000,-,-,- 0
+report 1 5
+report 0 2
+report next
+predict 0 6
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000001000100,D,1,7 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+predict 7 5
+new =\uD83D 0
+report next
+text =\uD83D
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000100101100,-,6,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 10000010100001,P,5,3 1
+text =a\uD83D\uDE00\uD83Dx
+report 5 5
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+report 3 2
+report next
+report next
+report next
+text =\uD83D
+new =\uD83D。\uD83D 0
+report next
+text =中
+predict 7 0
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+report next
+predict 6 6
+report next
+arrow L 00000000000000,-,-,- 1
+text =\uDE00
+arrow L 00100010000000,-,-,1 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+new =。。bbx 4
+report -1 4
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+text =。中a
+forget
+report next
+report next
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 0
+text =\uDE00\uDE00\uDE00。
+report next
+report next
+arrow R 00000000000000,-,-,- 0
+predict 1 1
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+text =。\uDE00\uDE00\uD83D\uDE00\uD83D\uDE00
+arrow R 00000000000000,-,-,- 1
+report next
+predict 4 5
+predict 4 3
+new =xb文。中文 2
+arrow R 00000000000000,-,-,- 1
+forget
+text =。中\uD83D\uDE00b\uD83D\uDE00\uD83D\uDE00
+forget
+arrow L 00000000000000,-,-,- 1
+predict 6 3
+arrow L 00000000000000,-,-,- 0
+text =\uDE00中\uD83D\uDE00。b
+text =\uDE00
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+predict 1 5
+text =bxb
+forget
+forget
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+new =a。文\uDE00。 0
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report 2 1
+text =\uD83D\uDE00\uD83D文。
+report next
+arrow L 00100100010000,-,-,- 1
+predict 3 7
+predict 2 0
+report next
+text =\uD83D\uDE00
+text =\uDE00中b\uD83D\uDE00文
+arrow L 01110100100000,N,-,- 1
+predict 6 2
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =aa
+predict 5 0
+report 1 6
+new =\uDE00 1
+predict 4 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+report next
+report 1 6
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 10000110100000,-,6,- 1
+report next
+forget
+report next
+report next
+predict 1 5
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+new =文 0
+arrow L 00001100000000,N,3,3 0
+forget
+arrow L 00000000000000,-,-,- 0
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+predict 0 2
+report next
+report 2 1
+report 6 6
+report next
+text =\uD83D\uDE00b\uD83D\uD83D\uDE00
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report 2 3
+report -1 0
+arrow R 00000000000000,-,-,- 1
+forget
+new =b\uDE00x\uD83D\uDE00 1
+arrow L 00000000000000,-,-,- 1
+report next
+text =\uDE00中xba中
+text =b文a
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,D,1,- 1
+predict 0 0
+report 0 1
+text =x
+arrow L 00000000000000,-,-,- 1
+report 4 5
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+report next
+arrow L 01100010000000,-,5,4 0
+arrow R 00000000000000,-,-,- 1
+report 7 6
+report next
+arrow R 00100000001000,P,-,5 1
+forget
+new =\uDE00 0
+report next
+forget
+text =中
+arrow R 00100000000100,P,-,7 1
+text =。文bbb
+predict 0 4
+predict 3 4
+report next
+text =文
+arrow L 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 1
+predict 3 6
+text =中文xa中\uD83D\uDE00
+predict 4 7
+arrow R 00000000000000,-,-,- 1
+text =x
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+text =
+forget
+arrow R 00000000000000,-,-,- 1
+new =文x\uD83D\uDE00 1
+report 1 -1
+forget
+report 5 5
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report 0 3
+predict 3 0
+arrow R 00000000000000,-,-,- 0
+text =
+forget
+report -1 3
+text =\uD83D\uDE00\uD83D
+predict 5 3
+report next
+arrow L 00000000000000,-,-,- 1
+predict 4 6
+arrow L 00000000000000,-,-,- 1
+report 7 0
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 7 5
+report 4 6
+new =。x 1
+report 4 7
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 01000100100010,P,2,- 1
+predict 0 0
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00010000000100,-,5,1 1
+arrow L 00000000000000,-,-,- 1
+predict 7 5
+arrow R 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 1
+report 1 5
+forget
+arrow R 00000000000000,-,-,- 1
+new =。\uD83D\uDE00文文\uD83D\uDE00 1
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+arrow L 00000000000100,N,-,2 1
+arrow L 10100010001000,-,-,5 1
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+report 7 7
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+text =a\uD83D
+forget
+text =中x\uD83Db
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report next
+new =。。a 0
+report 3 4
+report 6 -1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report 7 2
+arrow L 00000000000000,-,-,- 1
+report 2 7
+text =\uD83D\uDE00
+report next
+report next
+report next
+report next
+forget
+report next
+report next
+report next
+report 3 1
+forget
+report 0 -1
+report next
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+new =文\uD83D\uDE00中\uD83D。\uD83D\uDE00 6
+arrow L 00000000000010,D,3,5 1
+arrow L 01001101001010,-,-,4 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+report next
+text =文x
+arrow R 00000000000000,-,-,- 0
+report next
+arrow L 01100000100001,N,6,- 1
+text =\uD83D\uDE00a
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+predict 3 1
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+arrow R 00000000001000,N,1,- 0
+report 3 7
+report next
+arrow L 00000000000000,-,-,- 1
+new =xb。a 4
+report 5 -1
+arrow R 00000000000000,-,-,- 0
+text =b\uD83D\uD83D\uDE00。文
+report next
+forget
+report next
+report 3 3
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+arrow R 00000000010000,-,-,1 1
+report next
+forget
+predict 4 6
+report next
+arrow R 00000000000000,-,-,- 0
+forget
+arrow L 00000000000000,-,-,- 0
+report next
+new =文。文bbb 3
+report next
+report 7 3
+arrow R 00000000000000,-,-,- 1
+predict 6 4
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report 4 6
+forget
+text =。
+text =\uDE00xx中
+predict 7 6
+report 2 -1
+predict 1 2
+arrow R 00000000000000,-,-,- 1
+text =b。b\uD83D。\uDE00
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+text =\uDE00。。
+report next
+new =。 1
+report next
+arrow R 10000100000001,P,1,- 1
+report next
+text =中b。文
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 0 4
+text =\uD83D\uDE00
+arrow L 00000000000000,-,-,- 1
+report 5 -1
+report -1 4
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+report next
+report -1 6
+predict 6 5
+text =bb
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+text =中\uDE00a中中b
+report next
+arrow R 00000000000000,-,-,- 1
+new =文\uD83D\uD83D中中b 3
+arrow L 00000000000000,-,-,- 1
+report next
+forget
+report next
+report 2 5
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+predict 7 0
+report next
+forget
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+predict 1 6
+report next
+report next
+report next
+arrow R 00000000001101,-,6,7 1
+arrow L 00000000000000,-,-,- 1
+report 5 7
+report next
+report next
+new =\uD83D 1
+forget
+arrow R 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 0
+report next
+report next
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+report 0 2
+arrow L 00000000000000,-,-,- 1
+text =\uDE00x中\uDE00a\uDE00
+arrow L 00000000000000,-,-,- 1
+arrow R 00001001100010,D,-,6 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =。ba文
+report next
+report 7 0
+report next
+arrow R 10101000000110,N,1,- 1
+arrow L 00000000000000,-,-,- 1
+text =bab\uDE00文
+new =\uD83D\uDE00\uD83D。 1
+arrow R 11000001000001,P,6,- 1
+text =bb
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+predict 6 6
+report 3 7
+report 1 0
+report next
+text =aabx
+text =
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 3 7
+arrow L 00000000000000,-,-,- 1
+text =文。b\uDE00\uD83D\uD83D\uDE00
+arrow R 00000000000000,-,-,- 1
+arrow L 10000100001001,P,5,3 1
+arrow R 00000000000000,-,-,- 1
+report next
+predict 7 5
+arrow R 00000000000000,-,-,- 1
+new =\uD83D\uDE00x 2
+report 4 7
+text =。\uD83D。
+report next
+forget
+arrow R 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 10000000000100,D,-,2 1
+report 1 7
+report 4 -1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+predict 5 4
+report 2 -1
+arrow L 00000000000000,-,-,- 1
+report 1 0
+new =bx中b 0
+report next
+predict 5 5
+report next
+report next
+report next
+report next
+report 4 3
+text =aa\uDE00\uD83D\uDE00
+forget
+arrow L 00001011110001,N,4,3 1
+text =文文中x
+arrow R 00000000000000,-,-,- 1
+report next
+report next
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+report 3 4
+arrow L 00000011100001,P,4,- 1
+predict 0 3
+arrow L 00101000001000,N,-,2 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+new =a 0
+report next
+report next
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+arrow R 00000000000000,-,-,- 1
+forget
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow R 10000100100100,N,1,5 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+report next
+arrow L 00000000000000,-,-,- 0
+report next
+arrow R 00000000000000,-,-,- 1
+report 2 4
+arrow L 00000000000000,-,-,- 1
+text =\uDE00a文\uD83D
+new =\uD83D\uDE00 2
+arrow L 00000000000000,-,-,- 1
+forget
+predict 1 3
+text =b\uD83D\uDE00b\uD83D\uD83D\uDE00
+forget
+arrow L 00000000000000,-,-,- 1
+predict 0 5
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+predict 6 6
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report 6 1
+predict 2 7
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00001000000001,P,7,- 1
+forget
+predict 1 5
+report next
+report 7 6
+text =bx
+new =a\uD83D\uDE00 1
+report 6 2
+report next
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+forget
+report next
+forget
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 1
+forget
+forget
+report 3 3
+arrow R 00000000000000,-,-,- 1
+forget
+forget
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 0
+text =
+text =。文\uD83D
+arrow R 00000000000000,-,-,- 1
+new =\uDE00\uD83D 1
+report next
+forget
+predict 4 4
+report next
+report 7 7
+forget
+report next
+report -1 4
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 0
+arrow L 00000000000000,-,-,- 1
+report 3 6
+report next
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+predict 1 0
+arrow R 00000000000000,-,-,- 1
+text =文\uD83D\uDE00\uDE00b
+new =文a中 3
+forget
+text =\uDE00\uD83Dx
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 0
+report next
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report 7 -1
+arrow R 00000001100000,N,-,4 1
+arrow L 00000000000000,-,-,- 1
+predict 2 3
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1
+report 3 7
+arrow L 00000000000000,-,-,- 1
+arrow R 10001000000001,D,5,- 1
+report next
+new =\uD83D\uDE00\uD83D\uDE00x\uD83D 2
+arrow R 00000000000000,-,-,- 1
+predict 3 6
+arrow R 00000000000000,-,-,- 1
+predict 7 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+forget
+arrow L 00000000000000,-,-,- 0
+report 2 2
+report next
+forget
+arrow L 00100001100100,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+forget
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+text =中中bx中
+new =\uDE00\uDE00 0
+arrow L 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 0
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+arrow L 00000000000000,-,-,- 1
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+predict 2 6
+arrow R 10000001010000,P,1,5 1
+report next
+arrow L 00000000000000,-,-,- 1
+report next
+predict 0 5
+report next
+report next
+arrow L 00000000000000,-,-,- 1
+report 1 3
+arrow R 00010000101001,N,-,6 1
+arrow R 00000000000000,-,-,- 1
+new =\uD83D。\uD83D\uD83D。 2
+report next
+text =b\uD83D\uD83D\uDE00
+predict 3 4
+predict 5 5
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+predict 5 1
+forget
+arrow R 00000000000000,-,-,- 1
+report next
+predict 4 6
+predict 1 6
+predict 7 7
+report next
+report 1 0
+arrow R 00000000000000,-,-,- 0
+report 0 6
+report next
+arrow R 00000000000000,-,-,- 1
+arrow L 00000000000000,-,-,- 1
+report next
+arrow R 00000000000000,-,-,- 1

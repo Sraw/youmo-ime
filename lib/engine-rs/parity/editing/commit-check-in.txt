@@ -1,0 +1,7500 @@
+new =xa 1
+appSets =\uD83D\uDE00中中\uDE00文
+send =\uD83D\uDE00 1
+moved
+appSets =\uDE00\uD83Da中中文
+reveal 0
+send =a 1
+send =x中 0
+reported
+appSets =。\uD83D文中
+take
+moved
+send =a 1
+appSets =
+reveal null
+tick 452
+on 1
+judge
+judge
+send =bx\uD83D 0
+drops 1
+appSets =
+drops 1
+send =\uD83D\uDE00 1
+avail 0
+new =文\uDE00xxx 4
+take
+reported
+send =中 0
+send = 1
+reported
+reported
+reveal null
+take
+send =文\uD83D\uDE00文 0
+reported
+tick 619
+send = 0
+toWrite 1
+send =xx\uDE00 0
+judge
+appSets =\uDE00\uDE00文
+reported
+appSets =中。文b
+send =b文 1
+judge
+moved
+avail 1
+send =中 0
+send = 0
+new = 0
+send =\uDE00 1
+reported
+appSets =中
+send =\uD83D 1
+reported
+committed =。b 4
+reported
+left
+committed =b文 4
+send =文中 1
+send = 1
+take
+left
+send =文文b 1
+tick 756
+take
+send =x 1
+moved
+judge
+judge
+take
+committed =文\uDE00b -1
+appSets =axxb
+tick 297
+new =\uD83D\uDE00 1
+send =b\uD83Da 1
+send =中\uDE00b 1
+reported
+tick 829
+forget
+reported
+on 1
+send =x。 1
+send = 0
+appSets =b\uDE00中中\uDE00
+send =\uD83D\uDE00\uD83D 1
+send =\uD83D 0
+left
+committed =\uD83D 4
+send =\uD83D\uDE00中 0
+on 1
+tick 444
+reported
+take
+toWrite 1
+on 1
+tick 226
+send =文。 1
+judge
+new =\uDE00\uD83Dbx\uD83D\uDE00 6
+reveal 2
+send = 1
+take
+left
+send = 1
+avail 1
+drops 1
+left
+send =文 1
+judge
+send =b 0
+reveal null
+judge
+send =。 1
+appSets =
+tick 535
+drops 0
+send = 1
+drops 1
+judge
+on 1
+left
+send = 0
+on 1
+new =b。\uD83D\uD83D 0
+send =。 0
+reveal null
+moved
+drops 1
+send = 1
+send = 1
+drops 0
+appSets =文文a中xb
+drops 1
+on 0
+send =文 1
+toWrite 0
+send =\uDE00\uDE00 1
+forget
+drops 1
+forget
+reported
+send =\uD83D\uDE00 1
+judge
+send =x 1
+reported
+left
+send =文 0
+send = 1
+new =中 1
+drops 0
+on 0
+left
+tick 497
+send =bb。 1
+send =b 0
+send = 0
+forget
+send =\uDE00b 1
+avail 1
+reveal null
+appSets =
+moved
+send =x\uDE00 1
+send =\uD83D\uDE00 1
+reveal 2
+moved
+send =文中\uD83D\uDE00 0
+moved
+judge
+send =x。 1
+reveal 2
+send =文\uD83D\uDE00 0
+reported
+new = 0
+send = 1
+committed =a\uDE00 0
+reported
+toWrite 0
+send =\uD83D\uDE00x 0
+drops 0
+judge
+send =\uD83D\uDE00中 1
+toWrite 1
+send =xx 1
+send = 1
+send =x 0
+committed =a文\uDE00 3
+send = 0
+drops 0
+send =\uD83D。 1
+reported
+toWrite 1
+judge
+judge
+judge
+judge
+take
+judge
+new =b 0
+reported
+avail 1
+send =\uD83D\uDE00 0
+reported
+moved
+send =b 1
+left
+left
+drops 1
+send = 1
+send =aa\uD83D 0
+appSets =文\uDE00\uDE00
+forget
+tick 779
+send = 0
+send = 1
+reported
+send =\uD83D中 0
+moved
+send =b中b 1
+reported
+reported
+send = 0
+send =x\uDE00\uD83D\uDE00 0
+new =bx 1
+tick 223
+left
+send = 0
+send =中x\uD83D\uDE00 1
+moved
+send =a文 1
+judge
+reported
+on 1
+toWrite 1
+take
+appSets =a。\uDE00中
+avail 1
+on 1
+tick 556
+reported
+moved
+judge
+moved
+on 0
+left
+send =中\uD83D 0
+send =\uD83D\uDE00\uDE00\uD83D\uDE00 0
+avail 1
+new =\uDE00 0
+send =\uD83Dx\uD83D\uDE00 0
+judge
+send =x 1
+send =b 1
+send = 0
+send =文b 0
+tick 536
+avail 1
+appSets =文
+forget
+judge
+send =b。 0
+send = 0
+send = 1
+take
+send = 1
+committed = 1
+drops 1
+send =\uD83Da文 0
+on 1
+drops 1
+tick 821
+judge
+take
+new = 0
+send =ax 0
+drops 1
+send =中中文 1
+send =bba 1
+send =xa 0
+moved
+reported
+reported
+avail 1
+avail 0
+reveal 2
+moved
+on 1
+reported
+send =中 1
+take
+toWrite 1
+send =\uDE00 0
+send =。aa 1
+take
+left
+committed =文b 5
+moved
+reported
+new =中a文a 3
+forget
+reported
+judge
+send =a文\uD83D 1
+avail 1
+toWrite 0
+reveal null
+avail 0
+take
+judge
+send =。。 0
+drops 0
+reported
+tick 571
+committed = 5
+reported
+drops 0
+send =b 0
+moved
+send =\uDE00 0
+avail 1
+appSets =\uD83D\uD83D\uDE00
+send =\uD83D\uD83Dx 1
+judge
+new = 0
+on 1
+forget
+on 0
+send =xa\uD83D 1
+send =\uD83D\uD83Db 0
+drops 1
+on 1
+tick 423
+reveal 2
+send = 0
+reveal 2
+appSets =\uDE00
+avail 0
+toWrite 1
+reveal 0
+send =\uD83D 0
+send =。。 0
+reveal 0
+drops 1
+moved
+judge
+left
+send = 0
+send =x。 1
+new =。文。\uDE00\uD83D 0
+reveal 2
+moved
+forget
+left
+reported
+appSets =\uDE00\uD83D\uDE00a
+forget
+reported
+send =文\uDE00 1
+moved
+send = 1
+avail 0
+tick 35
+send =中 1
+avail 1
+send =\uD83D\uDE00 0
+send = 0
+reported
+committed =。 2
+left
+send =bxx 1
+send = 0
+left
+toWrite 1
+new =a 0
+avail 1
+send =文b 0
+reveal 0
+judge
+avail 1
+judge
+take
+tick 825
+reported
+forget
+reported
+send = 1
+send = 0
+appSets =中
+tick 304
+toWrite 0
+reported
+reported
+tick 222
+send = 1
+avail 1
+judge
+send = 0
+on 1
+new =\uD83D文xx\uD83D\uDE00 1
+drops 1
+avail 0
+drops 0
+toWrite 0
+tick 618
+take
+take
+judge
+tick 661
+send =中 1
+judge
+send = 1
+moved
+tick 219
+reported
+on 1
+send = 1
+send =aa。 1
+send = 0
+tick 293
+reported
+appSets =。\uDE00文\uDE00\uDE00
+judge
+reported
+new = 0
+reported
+committed = 0
+moved
+send =\uDE00\uD83D\uDE00 1
+appSets =x\uD83D。\uDE00b
+send =a。文 1
+moved
+send =文b 0
+toWrite 0
+reported
+avail 1
+left
+send =文 1
+forget
+send =文\uD83Dx 0
+forget
+left
+committed =\uD83D\uDE00 2
+committed =xbb 4
+take
+send =b中\uD83D 1
+send =中b 1
+send =\uD83D\uDE00\uD83D 0
+committed =b 2
+new = 0
+send =bb 1
+committed =文\uD83D\uDE00 2
+send =\uDE00 1
+tick 772
+appSets =a\uD83D
+toWrite 0
+toWrite 1
+send =\uDE00\uD83Da 0
+reported
+reveal 2
+send = 0
+send =中文a 1
+avail 1
+avail 1
+send =\uDE00 1
+on 1
+reported
+send =\uD83D\uDE00x 1
+forget
+send =。\uD83D\uDE00中 0
+send = 1
+reported
+send =文a 1
+moved
+new = 0
+send =\uD83D。 0
+send =\uD83D\uD83D\uD83D\uDE00 0
+send =\uDE00aa 0
+send = 0
+take
+moved
+on 1
+committed =。 0
+drops 1
+left
+reported
+reveal null
+reported
+appSets =中
+reveal 2
+committed =\uD83D 3
+reported
+reported
+left
+judge
+send =。\uDE00 1
+left
+judge
+forget
+new =。 1
+take
+appSets =
+judge
+send =x中 0
+forget
+moved
+reported
+take
+judge
+send =x中 1
+reported
+send =\uD83D 1
+judge
+avail 0
+on 1
+moved
+take
+reported
+reported
+judge
+reported
+left
+send =\uDE00。 0
+left
+new =bb。a 2
+reported
+toWrite 1
+on 1
+avail 1
+committed =a\uD83D\uDE00 -1
+take
+send = 0
+take
+toWrite 0
+left
+send =\uD83D文 1
+moved
+send =\uD83D\uDE00 0
+reported
+send =\uD83D中b 1
+forget
+on 1
+take
+on 0
+avail 1
+appSets =
+on 0
+forget
+judge
+new =。a。。x 2
+avail 1
+avail 1
+moved
+reveal null
+reveal 2
+left
+send =中 1
+send = 0
+send =b。 1
+tick 456
+send = 1
+reveal 2
+take
+send =\uD83D\uDE00文 1
+forget
+on 1
+committed =中 1
+send = 0
+send =b 0
+judge
+send =a中 1
+send =a 1
+take
+send =文。 0
+new =x\uD83D\uDE00xxxa 4
+send =xa 0
+send =。b 0
+on 1
+drops 1
+forget
+on 1
+take
+send =文 1
+send = 0
+send =中x\uD83D 0
+send =\uDE00x文 0
+tick 68
+reported
+moved
+moved
+send = 1
+judge
+take
+tick 533
+left
+reveal 0
+send =文 0
+judge
+send =。\uD83Da 1
+new =x 1
+left
+send =ax 0
+judge
+forget
+send = 1
+reported
+committed =。中 2
+avail 1
+on 1
+judge
+committed =x文 5
+appSets =b
+appSets =\uDE00
+reveal 0
+avail 1
+reveal null
+send =ba。 0
+judge
+toWrite 0
+forget
+send =。\uD83D\uDE00b 1
+send =\uDE00文 0
+take
+send =中b\uD83D 0
+new =x中中a 1
+moved
+send =。\uD83D 1
+forget
+avail 1
+reveal 2
+left
+reveal 0
+send =a。 1
+on 1
+reveal 2
+moved
+send =b 1
+send =\uDE00 1
+committed =文\uDE00 5
+send =\uD83D 1
+send =b 0
+tick 767
+committed =中中 0
+take
+on 1
+send = 0
+avail 1
+reveal null
+send =a\uD83D 1
+new =a文 1
+judge
+moved
+appSets =b
+send =a 0
+avail 1
+drops 0
+judge
+on 1
+left
+tick 665
+tick 47
+send =x 0
+toWrite 1
+avail 1
+avail 0
+reported
+committed =\uDE00\uDE00 5
+reported
+moved
+judge
+forget
+send =。b 1
+send =b\uDE00 1
+send = 0
+new =\uD83D 1
+send =中文中 0
+send =中。 1
+judge
+send = 1
+judge
+committed =\uDE00a -1
+reported
+send =x文 1
+on 1
+appSets =\uD83D\uDE00\uDE00文文
+reported
+send =中 0
+send =x 0
+send =中文 1
+on 1
+forget
+judge
+on 1
+reveal 2
+reveal null
+reported
+drops 0
+committed =\uD83D\uDE00 -1
+moved
+new = 0
+judge
+left
+take
+appSets =。\uDE00\uD83D文
+send = 0
+appSets =x
+avail 1
+committed =中 2
+send =。 0
+reveal 2
+send =\uDE00xb 1
+on 1
+send =\uDE00\uDE00中 0
+tick 495
+judge
+send = 1
+send =\uDE00 0
+left
+tick 274
+moved
+send = 1
+send =。\uDE00 0
+appSets =。。。xbx
+judge
+new =中ab文 2
+reveal 0
+send =x\uD83D\uDE00\uD83D 0
+toWrite 1
+send =b\uD83D 1
+forget
+forget
+avail 0
+reported
+committed =b文\uD83D\uDE00 0
+judge
+committed = 0
+reported
+send =x\uDE00 1
+judge
+appSets =文
+reported
+drops 1
+send =b。。 1
+moved
+appSets =x文\uDE00b\uDE00
+tick 90
+left
+avail 0
+judge
+new =\uD83D\uDE00 2
+reported
+moved
+reported
+moved
+toWrite 1
+avail 0
+judge
+avail 1
+send = 0
+moved
+toWrite 1
+tick 753
+avail 1
+send =x 0
+judge
+send =\uD83D 1
+appSets =。ax文
+on 0
+judge
+send = 0
+moved
+send = 1
+forget
+moved
+new =x 0
+send =。。b 0
+committed =\uDE00 3
+take
+appSets =\uD83D\uDE00
+on 1
+judge
+reported
+send =x 0
+on 1
+left
+send = 1
+committed =aaa 2
+reported
+on 1
+appSets =\uD83Dx文中中
+left
+forget
+on 1
+on 1
+on 1
+take
+appSets =\uDE00bx文x
+avail 1
+drops 1
+new =\uD83D\uDE00a\uDE00x 0
+send =\uD83Dx中 1
+send = 1
+appSets =。文
+avail 1
+tick 789
+forget
+judge
+forget
+send =\uDE00 0
+send =\uDE00\uDE00a 1
+tick 142
+drops 1
+moved
+send =\uD83D\uDE00\uD83D\uDE00 0
+reported
+send =b 0
+send =b中 1
+toWrite 0
+reveal 0
+forget
+send =。 1
+committed =b 0
+drops 1
+send = 0
+new =a\uDE00\uDE00 1
+left
+drops 0
+judge
+reveal 2
+moved
+left
+send =。x 1
+on 1
+send =文\uD83D\uDE00\uD83D\uDE00 0
+reported
+on 0
+committed =ax。 1
+reveal 0
+reported
+send =中 0
+send = 1
+reported
+send =b 1
+reported
+judge
+moved
+reported
+drops 0
+judge
+new =\uDE00。中\uDE00x 2
+send =\uD83D\uDE00x文 0
+tick 822
+forget
+toWrite 0
+reported
+send = 0
+judge
+avail 0
+appSets =文\uD83D中b
+forget
+send =xa\uDE00 1
+on 1
+send = 1
+reveal 2
+avail 1
+committed =\uD83D\uDE00\uDE00 -1
+send =x中\uDE00 0
+reported
+send =中 0
+send =。x\uD83D\uDE00 0
+send =a\uD83D\uDE00 1
+appSets =aa中\uD83D\uDE00b
+drops 0
+on 0
+new =\uD83Dx 1
+drops 1
+reported
+send =a 1
+judge
+take
+avail 1
+toWrite 1
+reported
+moved
+reported
+committed = 5
+on 0
+left
+toWrite 0
+send = 0
+drops 1
+reveal 2
+take
+send = 1
+on 1
+forget
+reveal 2
+send =\uD83D\uDE00 1
+send =\uD83D 0
+new = 0
+reported
+left
+send =文 0
+judge
+forget
+tick 28
+moved
+appSets =\uD83D\uDE00。x文
+left
+send =\uD83D 1
+send =。 0
+moved
+forget
+send = 0
+send = 0
+send = 0
+judge
+send = 0
+take
+send =文中。 1
+judge
+send =a中\uD83D\uDE00 1
+drops 1
+take
+new = 0
+judge
+moved
+send =a\uDE00 1
+committed =\uD83D\uDE00\uD83D 0
+judge
+judge
+send =b\uD83D\uDE00 1
+moved
+committed =文 1
+left
+send = 0
+reported
+reveal 2
+reported
+forget
+avail 1
+judge
+send =a\uD83D\uDE00\uDE00 1
+judge
+judge
+send =ab 1
+moved
+reveal 0
+send =\uD83D\uDE00\uD83D\uDE00中 0
+new =中x文 0
+tick 24
+send =\uD83D 1
+committed =b。 3
+reported
+send =。\uDE00 1
+appSets =a文
+drops 0
+send = 0
+left
+toWrite 1
+reveal 2
+send =x文a 1
+moved
+committed = 1
+reveal 0
+judge
+moved
+send =\uD83Dx\uDE00 1
+judge
+reported
+toWrite 0
+judge
+send =\uD83D中 0
+left
+new =中x 0
+send = 1
+send =。b中 0
+avail 0
+reveal 2
+take
+take
+committed =\uD83D 4
+committed =文 0
+judge
+judge
+committed =\uD83D\uDE00 3
+reveal 0
+reported
+reported
+forget
+send =x中\uDE00 1
+forget
+drops 1
+reported
+avail 1
+send = 1
+send =\uD83D\uD83D\uDE00b 0
+take
+avail 1
+new =中 0
+forget
+judge
+take
+forget
+moved
+send =\uD83D\uDE00\uDE00 1
+reported
+forget
+judge
+avail 1
+take
+send =\uD83D\uDE00\uD83D\uDE00 1
+send =中中a 0
+toWrite 0
+send = 0
+send =a 0
+avail 0
+forget
+appSets =\uDE00b\uDE00\uDE00
+forget
+on 1
+toWrite 0
+committed =b文文 -1
+judge
+new =b\uDE00\uDE00中x 1
+send =中b 0
+appSets =a文\uD83D\uDE00
+send =\uDE00\uD83D\uDE00 0
+send =\uD83D\uDE00文\uDE00 1
+send = 0
+send =a 1
+take
+drops 1
+send =\uDE00b中 0
+appSets =x
+send =\uD83D 1
+on 1
+judge
+reported
+judge
+reveal 2
+send = 0
+moved
+take
+left
+appSets =\uD83D\uD83D\uDE00b\uD83D\uDE00\uD83D
+on 1
+take
+send = 1
+new =。b\uDE00bb文 4
+send =\uD83D\uDE00中。 1
+left
+send =\uD83D\uDE00\uDE00 0
+take
+send =x。b 0
+committed =\uDE00\uD83D\uDE00x 1
+reported
+toWrite 0
+reported
+send =b 1
+left
+send = 0
+committed =b。 3
+tick 734
+reported
+left
+reported
+reported
+send =\uD83D\uDE00 1
+send = 0
+moved
+committed = -1
+tick 45
+avail 1
+new =\uD83D\uD83Da中\uD83D\uDE00。 5
+toWrite 0
+moved
+take
+on 1
+reported
+send =文a 0
+send =。文 1
+take
+drops 0
+forget
+reported
+send =xba 0
+take
+drops 1
+toWrite 0
+send =\uD83D\uDE00文 1
+toWrite 0
+left
+take
+moved
+send =a文x 0
+appSets =中b文中
+take
+appSets =
+new =\uD83D\uDE00xxa\uD83D\uD83D 6
+toWrite 1
+on 1
+take
+send =中\uD83D 1
+send =\uDE00x\uDE00 0
+moved
+reported
+send =中b 0
+reveal null
+avail 1
+reported
+send =bx 0
+forget
+tick 138
+send = 1
+forget
+avail 0
+forget
+judge
+send = 1
+avail 1
+committed = 2
+send =\uD83D\uD83D\uDE00\uDE00 1
+forget
+new =。x\uD83D 3
+send =。 0
+committed = 3
+send = 1
+forget
+send =b 0
+avail 0
+committed =文 0
+left
+appSets =b\uD83D\uDE00b
+send =x文文 1
+left
+send =\uD83D\uDE00\uD83D\uDE00a 0
+avail 1
+send =x文 1
+send =xx文 1
+appSets =。。中文x
+appSets =\uD83D文。
+appSets =文
+send =\uD83D\uDE00 1
+appSets =\uD83D\uDE00
+send =\uDE00 1
+forget
+forget
+toWrite 1
+new =中xx中。文 1
+moved
+moved
+forget
+send =a 0
+reveal 0
+send =\uD83D 1
+left
+toWrite 1
+judge
+tick 26
+left
+send =b。 0
+forget
+reported
+take
+reported
+send =\uD83D\uDE00。\uD83D 1
+committed =文 2
+avail 1
+send = 0
+avail 1
+take
+toWrite 0
+take
+new =x 0
+reported
+toWrite 1
+judge
+send =\uD83D 0
+send = 1
+send =\uDE00文a 1
+toWrite 1
+send =\uD83D\uDE00 0
+send =x 1
+committed =\uD83D\uDE00 5
+send =\uDE00x 0
+moved
+send =\uDE00中文 0
+moved
+judge
+reported
+moved
+send =中x文 1
+send = 0
+reveal null
+judge
+avail 0
+send =中bb 0
+take
+new =文\uD83D\uD83D\uDE00 1
+on 1
+committed =\uDE00\uD83D\uDE00中 4
+send =x 0
+judge
+send =\uDE00\uDE00文 1
+send = 0
+send =\uD83D\uDE00 1
+appSets =a。b中a
+committed =x 0
+reported
+reported
+send =中。\uD83D\uDE00 1
+judge
+judge
+appSets =。。中b\uDE00
+send =。\uD83D\uDE00 0
+moved
+toWrite 0
+send =文b 1
+send =。。。 1
+reported
+forget
+send =\uDE00\uD83Dx 0
+committed =\uD83D\uD83D\uDE00a -1
+new =中b 1
+committed =b。a 3
+left
+send =\uD83D\uDE00 1
+send =b\uDE00文 0
+tick 384
+on 1
+judge
+moved
+send =文中 0
+reported
+send =中b文 1
+judge
+reported
+on 1
+toWrite 0
+appSets =a\uDE00x\uD83D
+appSets =
+send =\uD83D\uDE00 1
+moved
+moved
+judge
+judge
+left
+take
+new =a\uDE00b。xa 5
+take
+moved
+toWrite 0
+appSets =
+left
+send =b。 0
+toWrite 1
+judge
+judge
+toWrite 0
+toWrite 1
+on 0
+toWrite 0
+drops 1
+on 0
+reveal 2
+send =中x。 0
+reported
+send =a 1
+judge
+appSets =中\uDE00
+left
+drops 1
+send =x\uDE00 0
+new =a 0
+send = 1
+take
+forget
+send = 0
+toWrite 0
+send =b中中 0
+left
+judge
+on 1
+judge
+send = 1
+reported
+committed =xa -1
+avail 1
+send =文\uD83D\uDE00\uDE00 0
+take
+send =\uDE00xb 1
+left
+send = 0
+appSets =a
+on 0
+committed =文 2
+toWrite 0
+on 1
+new = 0
+toWrite 0
+judge
+take
+send =\uD83Dx 0
+take
+send =\uD83D中\uDE00 0
+send = 1
+reveal 0
+send =\uDE00 1
+send =\uDE00x 1
+forget
+committed = 3
+send =\uD83D\uDE00。 1
+judge
+send =\uD83D\uDE00 0
+judge
+on 1
+send =\uD83D\uDE00\uD83D\uD83D 0
+toWrite 0
+on 1
+forget
+judge
+send = 0
+reported
+new =中。bb 2
+judge
+appSets =。
+committed =文 -1
+moved
+appSets =
+send =x\uDE00 0
+judge
+reported
+send = 0
+committed = -1
+send =。b\uDE00 0
+tick 190
+toWrite 0
+reported
+forget
+drops 1
+reveal 2
+drops 1
+send =文 1
+send =ax 0
+reported
+forget
+judge
+drops 0
+new =a中\uD83D\uDE00。 5
+drops 0
+judge
+send =。bx 0
+appSets =\uDE00中b\uDE00
+toWrite 0
+send =中\uD83D\uDE00 0
+committed =文。x 4
+left
+take
+toWrite 0
+moved
+judge
+send =文 1
+take
+appSets =\uD83Dxa
+send =\uD83D\uDE00 0
+reported
+appSets =文\uD83D。
+toWrite 1
+forget
+left
+appSets =文x。中
+reported
+toWrite 0
+new = 0
+judge
+committed =x文文 1
+send = 0
+reported
+avail 0
+moved
+left
+reported
+left
+avail 1
+forget
+judge
+committed =\uD83D 1
+drops 1
+drops 1
+judge
+send = 0
+appSets =\uD83D\uDE00
+send = 1
+send = 0
+avail 1
+on 1
+on 1
+appSets =中。
+new =中 0
+take
+reported
+avail 1
+moved
+reported
+reported
+reveal 2
+avail 0
+send =a中b 0
+send =。 0
+judge
+avail 1
+take
+reveal 2
+judge
+appSets =。ab文x\uD83D\uDE00
+send =\uD83D\uDE00 1
+drops 1
+moved
+reported
+send =。x中 1
+on 1
+send =中文x 0
+reported
+new =。 0
+forget
+moved
+reported
+left
+left
+on 1
+moved
+send = 1
+send =b 1
+tick 841
+on 0
+avail 1
+send =\uD83D\uDE00 1
+avail 0
+moved
+judge
+send =b 0
+appSets =a中x
+appSets =\uD83D\uDE00\uD83D\uDE00b\uD83D\uDE00中\uD83D\uDE00
+send = 1
+drops 0
+take
+appSets =文\uD83D\uDE00\uD83D\uDE00文bx
+send =。文x 1
+new =。x文a 2
+judge
+on 1
+drops 1
+send =\uD83D中a 1
+send =a\uD83D 1
+send = 0
+take
+reveal 2
+take
+avail 1
+send = 0
+committed = 3
+on 1
+take
+send =。\uD83D 1
+reported
+forget
+reported
+judge
+reported
+moved
+judge
+send =\uDE00\uD83D文 0
+forget
+new = 0
+reported
+send =a中\uD83D\uDE00 0
+judge
+forget
+reveal null
+tick 866
+take
+toWrite 0
+send =。ba 1
+send =\uD83D 0
+send =。 1
+send =文 1
+avail 1
+committed =b 0
+drops 1
+take
+reported
+committed =。 1
+send = 0
+take
+send =。\uD83D 1
+send = 0
+reveal 2
+appSets =\uDE00。
+new =ba 2
+left
+send = 1
+send =a 0
+on 1
+reported
+committed =\uDE00 0
+send =中中中 0
+send =\uD83D\uDE00a。 0
+reported
+judge
+tick 667
+send =\uD83D\uDE00 1
+reported
+judge
+reveal 0
+reveal null
+reported
+send = 0
+judge
+reported
+forget
+left
+avail 1
+send =\uDE00文x 0
+new = 0
+appSets =\uDE00中x\uDE00
+judge
+send =\uD83D\uDE00文 1
+tick 854
+committed = 3
+committed = -1
+send = 1
+tick 679
+reported
+drops 1
+send =\uD83D\uDE00 0
+send =。a 0
+committed =ax 5
+drops 1
+moved
+reported
+reported
+left
+reported
+send =文b\uD83D 1
+toWrite 1
+appSets =。。a\uD83D\uD83D\uDE00\uD83D\uDE00
+toWrite 1
+reveal 0
+new =。 0
+tick 338
+judge
+send =\uD83D\uDE00 0
+send =\uD83D文\uD83D 1
+send =\uD83D\uDE00。 1
+send =xa 0
+forget
+committed =\uD83D\uDE00 4
+tick 127
+reported
+left
+reported
+toWrite 0
+send = 1
+reported
+send =xb 0
+toWrite 1
+send = 1
+moved
+send =\uD83D文文 1
+send = 0
+take
+committed =\uD83Dxa -1
+take
+new =\uDE00a。b。 3
+judge
+avail 1
+reveal null
+toWrite 0
+reveal null
+appSets =x中\uDE00
+send =ax 1
+send = 0
+send =。 1
+send =文\uDE00 0
+judge
+send =。 1
+send = 0
+on 1
+drops 1
+on 1
+send =\uDE00 1
+send =a 1
+appSets =\uDE00bx
+send =\uDE00 1
+take
+left
+reported
+reported
+new =\uDE00\uD83D。\uD83D\uDE00 1
+drops 0
+reveal 2
+avail 1
+send =\uDE00 1
+on 1
+tick 360
+tick 359
+on 0
+send =\uD83D\uDE00 0
+send =\uD83D\uDE00\uDE00中 0
+avail 1
+judge
+tick 108
+committed =\uDE00文 1
+send =a 1
+reported
+reported
+committed =b。\uD83D 1
+send =文中文 1
+committed =b中 0
+avail 1
+tick 815
+judge
+committed =ab\uD83D 0
+new =a文\uD83D\uDE00 1
+send =文\uD83D 0
+committed =。\uDE00 4
+committed =\uDE00文 -1
+take
+send = 0
+send =\uDE00 0
+forget
+toWrite 1
+tick 45
+judge
+send = 0
+toWrite 0
+drops 1
+left
+tick 692
+send =。\uD83D 1
+reported
+send =\uDE00x 0
+judge
+on 1
+reported
+drops 1
+judge
+avail 1
+new =中\uD83D\uDE00\uD83D 0
+send =\uDE00 0
+avail 1
+appSets =。中ba
+send =\uD83D 0
+send = 1
+judge
+send =中 0
+drops 0
+send =中。文 0
+send =\uD83D 1
+reported
+forget
+reported
+take
+judge
+send =。文\uD83D\uDE00 0
+drops 1
+reported
+on 1
+moved
+send =a 1
+moved
+reported
+reveal null
+new =b中x 3
+tick 209
+reported
+forget
+send =文。 1
+committed =xb\uD83D\uDE00 5
+reveal 2
+committed = 5
+reported
+avail 1
+committed =\uD83D。b 5
+left
+moved
+avail 1
+avail 0
+judge
+send =a 0
+judge
+moved
+reveal null
+reveal null
+on 0
+reported
+tick 642
+on 0
+new =b 1
+avail 1
+judge
+reported
+reported
+send =中中 0
+on 0
+judge
+judge
+send = 0
+left
+send =\uD83D\uDE00\uD83D\uDE00\uDE00 0
+send =x 1
+toWrite 0
+on 1
+send =\uD83D。\uD83D 1
+forget
+send =b中x 1
+send = 1
+send =中 1
+drops 1
+reveal 2
+take
+take
+committed =\uDE00\uD83Db 1
+new =\uD83D\uDE00 2
+send =b 0
+forget
+send =a 1
+tick 862
+committed =。 2
+avail 1
+drops 1
+send =\uD83D\uDE00\uD83D\uDE00 0
+toWrite 0
+send = 0
+moved
+left
+toWrite 1
+reported
+toWrite 0
+judge
+judge
+forget
+reported
+send = 1
+send =中\uD83D\uDE00 0
+appSets =ba
+on 1
+send = 1
+new =\uD83Da\uD83D 2
+forget
+committed =\uDE00\uD83D\uDE00\uDE00 4
+reported
+reported
+moved
+appSets =文文aa\uD83D
+avail 1
+moved
+tick 155
+send =文\uDE00a 0
+drops 0
+avail 1
+moved
+appSets =\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D。x
+reveal 0
+send =文 0
+committed =\uDE00 -1
+left
+committed = 0
+send = 0
+toWrite 0
+send =\uD83D\uDE00文 0
+reported
+toWrite 0
+new =\uD83D 0
+send =\uDE00 0
+forget
+left
+take
+on 1
+reported
+tick 49
+avail 1
+committed =文 -1
+left
+judge
+judge
+judge
+left
+send =a 0
+moved
+avail 0
+on 1
+appSets =
+tick 339
+judge
+reveal 2
+toWrite 0
+on 1
+new = 0
+moved
+drops 0
+forget
+reveal null
+send =\uDE00b。 0
+toWrite 0
+judge
+judge
+on 1
+appSets =\uDE00\uDE00b\uD83D\uDE00\uDE00x
+tick 470
+judge
+take
+judge
+avail 1
+send =a 1
+left
+send =\uDE00\uD83D\uDE00。 1
+send =。 0
+committed =中中x 0
+judge
+drops 1
+toWrite 0
+send =。 1
+new =x\uDE00\uDE00 3
+send =a 0
+send = 0
+avail 1
+reported
+committed = 5
+reported
+take
+send =。a\uDE00 0
+send = 0
+reveal 0
+judge
+left
+on 1
+reported
+avail 1
+tick 316
+send = 1
+forget
+send =。b\uD83D\uDE00 1
+judge
+moved
+appSets =。中xxx文
+send =a\uD83Db 0
+tick 764
+new =a\uD83D\uDE00。\uD83D\uDE00 3
+toWrite 0
+forget
+judge
+judge
+send =\uDE00 0
+send = 1
+reported
+left
+reported
+left
+reported
+judge
+send =\uDE00\uDE00。 0
+drops 1
+send =x 1
+avail 1
+reveal 0
+reported
+reported
+committed =b。 1
+reveal null
+send =文。x 0
+on 1
+toWrite 0
+new =x文\uD83D\uDE00。 1
+on 1
+appSets =a文\uD83D。
+reveal 2
+appSets =
+reported
+reported
+send =xa 0
+take
+avail 1
+send = 0
+tick 767
+reveal null
+send =b中\uD83D 0
+moved
+on 0
+take
+send = 0
+drops 1
+send =b文 1
+drops 1
+send =xb 1
+on 1
+reveal 2
+toWrite 0
+new =\uD83D\uDE00 1
+left
+reported
+take
+on 0
+reveal 0
+judge
+drops 1
+reported
+forget
+take
+send =aa 0
+toWrite 0
+judge
+send =中 0
+left
+reported
+send =x 0
+left
+appSets =b文\uD83D\uDE00
+judge
+send =中。b 0
+committed = 2
+reported
+appSets =中。中
+new =\uDE00\uDE00文 0
+reported
+left
+committed =\uD83D\uDE00\uDE00a 2
+appSets =aa\uDE00aa
+send =文\uD83D 1
+reported
+send = 0
+avail 1
+reveal 0
+tick 631
+reveal 0
+send =\uD83D\uD83D\uD83D\uDE00 1
+send =ax\uD83D\uDE00 1
+on 1
+left
+drops 0
+send =xx 1
+drops 1
+reported
+tick 226
+forget
+committed = -1
+reveal null
+committed =\uDE00\uD83Db 3
+new = 0
+reported
+left
+moved
+appSets =\uD83D\uDE00\uDE00
+tick 211
+left
+left
+committed =文x -1
+judge
+reported
+send =\uD83D\uD83D\uDE00 0
+appSets =\uDE00文x\uD83D\uDE00
+toWrite 0
+reported
+send = 1
+drops 0
+send =中\uDE00b 1
+forget
+left
+send =文 0
+forget
+committed =\uDE00文中 0
+send =\uD83D 1
+drops 0
+new = 0
+appSets =\uDE00\uDE00x
+reported
+moved
+reveal 2
+take
+avail 1
+drops 1
+send =\uD83D\uDE00 0
+toWrite 0
+avail 1
+send =\uD83D 0
+judge
+send =xb 0
+avail 1
+send = 1
+judge
+avail 1
+reveal null
+forget
+reported
+send =x 0
+reported
+on 1
+forget
+new = 0
+send =x文 0
+send =a 0
+send = 1
+send =中中中 0
+send =a 1
+send =x\uD83D\uDE00 1
+send =\uDE00x。 1
+send =a中\uDE00 1
+send =文\uD83D\uD83D\uDE00 1
+reported
+send =\uD83D\uDE00 1
+judge
+toWrite 1
+send =x\uDE00 0
+reported
+toWrite 1
+appSets =
+send =。 0
+reveal 2
+send =中文b 0
+moved
+judge
+reveal 2
+send =。\uD83D\uDE00 0
+new = 0
+send = 0
+reported
+avail 1
+judge
+send =a\uD83D\uDE00b 1
+committed =中\uDE00。 4
+reported
+forget
+committed =ba -1
+tick 217
+committed = -1
+committed =中\uDE00 -1
+tick 58
+send =a 1
+send = 1
+moved
+on 1
+send = 1
+reported
+send = 0
+send =a 0
+send = 1
+drops 1
+committed =中b中 3
+new =\uD83D\uDE00\uDE00 0
+toWrite 0
+appSets =。
+on 1
+reveal null
+reveal 0
+reported
+send =中 0
+on 1
+send = 1
+toWrite 0
+reported
+judge
+send = 1
+send = 1
+tick 753
+drops 1
+toWrite 1
+drops 1
+forget
+reported
+send =\uD83D\uD83D 1
+forget
+judge
+send =。a 1
+new =x 0
+committed =\uD83D\uD83D\uDE00 5
+send =x\uD83D 1
+appSets =文。
+judge
+reported
+forget
+reported
+take
+reported
+moved
+avail 1
+send =中 0
+avail 1
+forget
+judge
+toWrite 1
+send =\uD83D\uDE00 1
+tick 191
+tick 758
+send =ab 1
+send =中 1
+reveal null
+drops 1
+tick 228
+new =bb中a 1
+moved
+moved
+send = 0
+committed =\uD83D\uDE00中 1
+send =。\uD83D 0
+moved
+left
+tick 449
+appSets =b\uD83D\uDE00x\uDE00xa
+avail 1
+drops 0
+take
+send = 0
+send =\uD83D\uDE00 1
+moved
+reveal null
+send =\uD83D 1
+judge
+send =\uDE00文 1
+reported
+left
+judge
+tick 865
+left
+new =x 1
+judge
+send =a 1
+appSets =\uDE00中a
+send =ab 1
+reported
+send =中 0
+appSets =x\uDE00a\uD83D\uDE00\uD83D\uDE00
+judge
+reveal 0
+drops 0
+avail 1
+avail 0
+judge
+tick 460
+toWrite 0
+send =中 1
+judge
+appSets =文文\uDE00\uD83Da文
+on 1
+send =a文 0
+send =b\uD83D\uDE00\uD83D\uDE00 0
+drops 1
+send =文\uD83D\uDE00b 0
+tick 376
+new = 0
+appSets =中x
+judge
+reported
+send = 1
+left
+on 1
+send =\uD83D\uDE00 0
+on 0
+avail 1
+tick 813
+tick 324
+send =b。 0
+judge
+left
+reported
+toWrite 1
+reveal 0
+avail 1
+avail 0
+send =b 1
+drops 1
+take
+forget
+take
+new =x\uD83D\uDE00。\uDE00文 4
+reveal null
+on 0
+drops 1
+forget
+reveal 2
+reported
+reported
+judge
+send =bx文 1
+tick 887
+avail 1
+reveal 0
+send =b文 0
+reveal 2
+left
+reported
+send =。。文 1
+toWrite 1
+avail 1
+send =\uDE00\uDE00 1
+send =aaa 1
+forget
+send =\uDE00 1
+send = 0
+new =\uDE00 1
+send =\uDE00\uDE00\uD83D 0
+toWrite 0
+judge
+committed =a文 1
+send =a 0
+forget
+send = 1
+send =。 1
+moved
+send = 0
+send =a文 1
+left
+send =x文 1
+appSets =
+send =x\uD83D\uDE00 1
+avail 1
+send =a\uDE00\uD83D\uDE00 1
+send =x 0
+judge
+send =\uDE00中 1
+committed =x文 -1
+send = 0
+avail 1
+moved
+new =\uD83D\uDE00x 3
+reported
+send =b\uD83D\uD83D\uDE00 0
+send =\uDE00x文 0
+moved
+on 0
+reveal 2
+judge
+send =\uDE00文b 0
+send =中\uDE00b 0
+judge
+drops 1
+toWrite 1
+avail 1
+committed = 4
+moved
+send =。xa 1
+toWrite 0
+avail 1
+toWrite 0
+send =b 1
+send = 0
+judge
+tick 576
+take
+new =x 0
+avail 1
+avail 0
+send =文 1
+judge
+send =x 1
+reported
+appSets =\uD83D中\uDE00bb。
+toWrite 0
+tick 663
+send =\uD83D\uDE00\uDE00 1
+reported
+toWrite 0
+reported
+left
+reported
+left
+send =x 1
+take
+judge
+tick 253
+left
+appSets =
+forget
+send =ax。 0
+new =\uDE00\uD83D 2
+moved
+appSets =ax\uD83D中\uDE00
+judge
+left
+avail 1
+tick 489
+appSets =中xxab中
+toWrite 0
+left
+send = 1
+send =bb中 0
+moved
+send =。a 0
+reported
+avail 0
+on 0
+reveal null
+forget
+moved
+judge
+reported
+judge
+take
+judge
+new =中 1
+moved
+appSets =文中\uD83Dx
+send = 0
+avail 1
+send =文\uDE00 1
+reported
+forget
+drops 1
+judge
+reported
+judge
+reported
+send =。文 1
+send = 0
+committed =a中 0
+reported
+judge
+tick 520
+moved
+committed = 2
+reported
+avail 1
+send = 0
+left
+new =。\uD83D\uDE00文 3
+send =b\uD83D\uD83D\uDE00 0
+take
+avail 1
+left
+toWrite 0
+reported
+toWrite 0
+avail 1
+toWrite 0
+forget
+reveal 0
+judge
+appSets =x
+toWrite 1
+moved
+moved
+reported
+take
+judge
+forget
+moved
+judge
+left
+toWrite 0
+new = 0
+forget
+avail 0
+drops 0
+reported
+send =b 1
+drops 1
+committed =中中 3
+judge
+tick 787
+committed = 4
+reported
+judge
+committed =文。b 1
+take
+tick 43
+avail 1
+left
+judge
+drops 0
+drops 1
+reveal 2
+reveal 2
+send =b 1
+send =x 1
+new = 0
+toWrite 1
+send =\uD83D\uDE00\uDE00\uD83D\uDE00 1
+tick 331
+send =xx 1
+send = 1
+reported
+moved
+judge
+tick 417
+drops 0
+tick 673
+take
+judge
+send =\uDE00xx 0
+drops 1
+send =文。 0
+moved
+on 1
+judge
+left
+forget
+tick 156
+reported
+appSets =。文
+new =。中。中x中 4
+left
+judge
+send =。文 1
+judge
+left
+avail 0
+tick 828
+send =\uDE00\uD83D\uDE00 1
+reported
+committed =\uD83D\uDE00 4
+left
+send =x\uD83D 0
+committed = 2
+committed =。x文 5
+send =x\uD83D\uDE00中 1
+on 0
+reported
+avail 0
+drops 1
+take
+reported
+reported
+tick 502
+reported
+new = 0
+reported
+left
+tick 481
+judge
+on 1
+send =b 0
+on 1
+send =\uD83D\uD83D\uDE00 0
+send =x。 1
+send =\uD83D\uD83D\uDE00a 0
+judge
+committed =xxb 4
+send =\uDE00b\uD83D\uDE00 1
+send = 0
+send =a 0
+take
+drops 1
+avail 1
+moved
+on 0
+reveal 0
+toWrite 1
+toWrite 0
+reported
+new =文中\uD83D\uDE00中 2
+judge
+on 1
+send = 1
+moved
+reveal null
+on 1
+send =\uD83D\uDE00 0
+send =\uD83D\uDE00\uD83D\uDE00 1
+send =\uD83D\uD83D\uD83D 1
+avail 0
+reported
+send =\uD83D\uDE00 0
+send =x\uD83D\uDE00 1
+send =\uDE00\uD83D\uDE00\uDE00 0
+left
+send =bx中 0
+tick 759
+send = 1
+left
+judge
+reveal null
+judge
+reveal null
+moved
+new = 0
+judge
+reported
+judge
+on 1
+judge
+take
+on 0
+forget
+tick 585
+tick 263
+send = 1
+send =a 1
+send =文 1
+committed =。\uD83D中 0
+take
+forget
+send =a。 0
+drops 0
+send =。\uD83D 1
+send =\uD83D\uDE00\uDE00文 1
+tick 873
+send =文 1
+reported
+moved
+new =b\uD83D\uDE00x 4
+appSets =\uD83D文xax
+reveal 2
+moved
+moved
+toWrite 0
+send =中 1
+send = 1
+judge
+committed =中。x 0
+take
+send = 1
+appSets =a\uD83D\uDE00\uDE00中a
+send =x\uDE00。 0
+send = 1
+reported
+reported
+on 1
+on 0
+judge
+forget
+moved
+send = 0
+committed = 1
+take
+new = 0
+forget
+reported
+send = 1
+reported
+take
+toWrite 0
+send =中a 0
+moved
+judge
+committed =x 4
+send =。中 1
+forget
+left
+toWrite 0
+send =\uD83D\uDE00 0
+appSets =xa。\uD83D\uD83D
+moved
+judge
+send = 0
+on 1
+on 1
+tick 812
+toWrite 0
+send =b。文 1
+new =a\uD83D\uDE00\uD83D\uDE00a\uDE00 0
+judge
+on 1
+send = 0
+forget
+reveal 0
+drops 1
+appSets =
+appSets =xxxa
+drops 1
+judge
+forget
+forget
+send =\uDE00 1
+take
+send =文x\uD83D 0
+reported
+reveal 2
+drops 0
+send = 0
+judge
+send = 0
+avail 1
+send =\uD83D 1
+forget
+new =文 0
+send =中 1
+toWrite 0
+send =中\uD83D文 1
+tick 581
+send =x 0
+send =中\uDE00\uD83D 1
+appSets =文b文中中。
+tick 627
+send = 1
+send =\uD83D\uDE00\uD83D\uDE00\uD83D 1
+send =。b。 0
+tick 812
+left
+send =\uDE00x 0
+send =bb 0
+reveal 0
+send = 0
+send =。 1
+moved
+committed =xa。 1
+drops 0
+tick 367
+forget
+avail 1
+new =x\uDE00 1
+reported
+moved
+send =\uDE00 0
+appSets =。。\uD83D\uD83D\uDE00b
+send = 0
+left
+send =\uD83Db 0
+left
+on 1
+avail 1
+moved
+reported
+send =。\uD83Dx 1
+on 0
+moved
+send =x中。 1
+reveal 0
+send =aa 1
+send = 1
+judge
+left
+send = 1
+judge
+reported
+new =ax。 1
+reported
+send =xx\uD83D\uDE00 1
+avail 1
+avail 1
+send =\uD83D\uDE00 0
+tick 497
+forget
+send =\uDE00。文 0
+take
+committed =中b文 3
+take
+send =\uD83D中 0
+on 1
+tick 819
+judge
+left
+appSets =
+forget
+reported
+drops 1
+drops 0
+appSets =文中\uD83D\uDE00中a
+reveal 2
+send =。中\uD83D\uDE00 1
+new =\uD83D\uDE00中a\uD83D中 0
+send =\uD83D\uDE00a 0
+send =b中 1
+left
+reported
+committed =a 4
+on 0
+send =a\uD83D\uDE00\uDE00 0
+judge
+moved
+send =\uDE00 0
+judge
+avail 0
+judge
+send = 0
+avail 1
+tick 418
+send =bxa 0
+send =\uD83D\uDE00x文 0
+take
+judge
+judge
+left
+send =\uDE00\uD83Dx 0
+appSets =\uDE00\uD83D\uDE00b
+new =文bx中 3
+send = 0
+toWrite 0
+left
+reveal 2
+send =\uDE00\uDE00\uD83D\uDE00 1
+judge
+take
+toWrite 0
+appSets =\uD83D\uD83D\uDE00\uD83D。
+send =b 0
+send = 0
+judge
+judge
+send =\uD83D\uDE00\uD83D\uDE00 1
+committed =\uDE00 0
+forget
+send =\uDE00 0
+take
+send =\uD83D\uDE00 0
+on 1
+judge
+tick 768
+moved
+drops 1
+new =\uD83D\uDE00\uD83D\uDE00a\uDE00 0
+tick 607
+drops 1
+send =\uD83Da 0
+tick 659
+left
+avail 1
+send =b 0
+send =文 1
+toWrite 0
+forget
+send =b 0
+appSets =中x
+left
+tick 241
+tick 68
+left
+send =。 1
+send =\uD83D 1
+committed =x。 1
+send =a 0
+avail 1
+avail 0
+committed =\uD83D -1
+judge
+new =\uDE00\uD83D\uDE00文xa 3
+moved
+reported
+on 1
+send = 0
+judge
+reveal 2
+send =b文\uDE00 1
+send =文文 0
+moved
+send =文a 1
+forget
+take
+appSets =
+send = 0
+left
+send =\uD83D\uD83D\uDE00\uDE00 1
+reported
+toWrite 0
+send =。\uD83D\uDE00 1
+send =文 0
+moved
+send =\uDE00a 0
+drops 0
+send =x。\uD83D 0
+new =ax。\uD83Da 5
+send = 1
+send =\uD83D\uDE00a 0
+reported
+appSets =中\uDE00
+judge
+tick 475
+send =\uD83D中文 1
+committed =\uD83D\uDE00\uD83D\uDE00 3
+take
+send = 0
+reported
+reported
+avail 1
+send =。文文 1
+on 1
+tick 322
+drops 1
+committed = 1
+moved
+send =文 0
+avail 1
+tick 783
+reported
+moved
+new =xbx 0
+send =x 0
+take
+send =\uD83D\uD83D文 0
+reveal 2
+forget
+left
+send =文\uD83D\uDE00文 1
+tick 598
+send =a 0
+send = 0
+reported
+send =b 1
+appSets =\uDE00b。
+toWrite 1
+judge
+toWrite 0
+take
+send = 1
+reported
+drops 1
+avail 1
+reported
+toWrite 0
+send =。。 1
+new =中ba 2
+send =中。 0
+forget
+left
+take
+judge
+forget
+send =bb 0
+send =中\uDE00文 1
+moved
+reveal null
+moved
+drops 1
+left
+send =\uDE00文\uD83D 1
+judge
+toWrite 1
+send =\uD83D\uDE00x 1
+send =ax 0
+take
+tick 601
+drops 1
+take
+appSets =
+reported
+new =x 1
+send = 1
+judge
+judge
+forget
+send =x\uD83D\uD83D\uDE00 1
+forget
+judge
+reveal 2
+send =ba 1
+send =x文 1
+moved
+on 0
+moved
+moved
+send =x 0
+reveal 2
+send =\uD83D\uD83D 1
+on 0
+judge
+left
+take
+send =\uD83D 0
+send =。 0
+send = 0
+new = 0
+drops 1
+committed = 4
+judge
+judge
+left
+judge
+moved
+appSets =\uDE00bb
+avail 1
+forget
+on 1
+send =\uD83D\uDE00 0
+appSets =b文\uDE00\uDE00
+send = 0
+moved
+on 1
+reported
+toWrite 1
+judge
+reported
+toWrite 0
+on 1
+send =。 1
+send = 1
+new =。\uD83D\uDE00\uD83D 0
+tick 538
+send =\uD83D中b 0
+send = 1
+drops 1
+send =文 1
+forget
+send =\uD83Da 1
+reveal null
+send =\uD83D 1
+send =b中a 0
+reported
+reported
+judge
+send =\uD83D\uDE00。 1
+appSets =b
+forget
+send = 1
+forget
+send = 0
+tick 799
+send =b。 0
+send =文xa 0
+judge
+avail 1
+new = 0
+left
+send =\uD83D\uDE00 1
+left
+drops 1
+send = 1
+send = 0
+drops 1
+send =文bb 0
+send = 0
+take
+left
+send =x。\uD83D 1
+judge
+send =文x 0
+send =aa 0
+toWrite 1
+send =\uDE00文 0
+send =x。 0
+avail 0
+judge
+send =\uD83D\uDE00 1
+send = 1
+send =xbb 0
+reported
+new =\uD83D\uDE00 1
+tick 524
+avail 1
+take
+send = 0
+tick 166
+send =文文中 1
+send =文。a 0
+send =xba 1
+send =a 1
+take
+reported
+avail 0
+on 1
+judge
+send =x\uD83Da 1
+send =x 1
+send =文 1
+reported
+avail 1
+appSets =
+left
+send =中。文 0
+committed = 3
+send =b 0
+new =中\uD83D\uDE00。 4
+reveal 2
+toWrite 0
+send =文。 0
+forget
+toWrite 1
+toWrite 0
+toWrite 0
+take
+judge
+send =文\uD83Dx 0
+send =中\uD83D。 1
+toWrite 1
+on 1
+tick 554
+reveal 2
+send =\uD83D\uDE00 1
+tick 605
+send =中文文 1
+tick 129
+toWrite 1
+tick 331
+avail 1
+reveal 2
+on 1
+new =文文文 3
+judge
+send =a 0
+take
+toWrite 1
+send =\uD83D\uDE00 0
+send = 1
+judge
+send =文\uDE00 1
+committed =xx 1
+forget
+send =xa 1
+drops 0
+take
+drops 1
+avail 1
+on 1
+tick 782
+toWrite 1
+send =文\uD83D\uDE00。 1
+forget
+on 1
+on 1
+send =\uD83D\uDE00\uDE00 1
+judge
+new = 0
+send =文a\uD83D 1
+judge
+send = 0
+reported
+forget
+left
+on 1
+send =。。 0
+judge
+send =文中 1
+judge
+appSets =\uDE00\uD83D\uD83D\uDE00中x
+take
+send = 1
+drops 0
+judge
+send = 0
+appSets =x\uDE00\uD83D\uDE00\uD83D。
+tick 853
+take
+on 1
+on 1
+drops 0
+send =。 0
+new =。b\uDE00\uD83D\uDE00x。 6
+send = 0
+send =\uD83D\uDE00 0
+tick 417
+send =b 0
+send = 0
+toWrite 0
+left
+reveal 2
+forget
+toWrite 0
+toWrite 1
+judge
+on 1
+send =a。。 1
+send =\uD83D。x 1
+tick 672
+send =x 1
+committed =。文a 4
+send =b 1
+send = 0
+on 1
+send =x。a 1
+send =\uDE00a 0
+take
+new =。。 2
+on 1
+on 1
+on 1
+on 1
+send =x\uD83D\uDE00 1
+reveal 2
+send =b 0
+on 1
+left
+moved
+reported
+on 1
+appSets =。文中\uD83D\uDE00。
+reported
+avail 1
+reported
+send =\uD83D\uDE00 0
+send =。中\uD83D 0
+forget
+forget
+reported
+avail 1
+tick 760
+send =\uD83D\uDE00中文 1
+new =\uD83D。。\uD83D 0
+avail 1
+send =文\uD83D\uDE00。 1
+avail 1
+forget
+reported
+send = 0
+left
+toWrite 0
+committed =文a 2
+moved
+reported
+moved
+appSets =
+take
+toWrite 0
+left
+send =\uD83Dx 0
+forget
+send =\uD83D\uD83D\uDE00 1
+left
+send =bb\uDE00 0
+appSets =中\uD83D\uDE00。
+judge
+forget
+new = 0
+send =\uD83Db 1
+reported
+toWrite 0
+left
+reported
+moved
+tick 343
+reported
+moved
+send =xa 0
+forget
+send = 0
+tick 158
+moved
+take
+forget
+committed =\uDE00x\uD83D\uDE00 5
+moved
+judge
+forget
+committed =\uD83D\uDE00文 -1
+avail 1
+reported
+on 1
+new =b文 0
+send =a 1
+committed =a -1
+moved
+send =文。 0
+send =\uD83D\uDE00bb 0
+avail 0
+moved
+send =x 1
+send =\uD83D\uDE00x 0
+on 1
+reported
+on 1
+on 0
+judge
+reported
+avail 1
+tick 622
+reported
+send =\uDE00 1
+send =\uD83D\uDE00 1
+moved
+tick 289
+drops 1
+send = 1
+new =\uDE00 1
+reported
+reported
+tick 484
+drops 0
+moved
+reported
+reveal 0
+toWrite 1
+send =中 0
+judge
+toWrite 1
+avail 1
+reported
+send =a\uD83Dx 0
+reveal null
+reported
+send = 1
+left
+avail 0
+committed =a\uDE00 1
+toWrite 0
+tick 758
+send = 0
+left
+new = 0
+take
+send = 0
+drops 1
+send =\uDE00 1
+send =中\uD83D 0
+drops 1
+judge
+send =b\uDE00文 0
+drops 1
+send =b。文 1
+tick 197
+reveal 2
+judge
+committed =中 4
+on 1
+moved
+reported
+send =aa 1
+moved
+on 1
+forget
+on 1
+reported
+send =x 0
+new =x中中 2
+reported
+forget
+send = 1
+send =\uD83D\uDE00\uDE00 1
+committed =\uDE00x 0
+on 0
+avail 1
+send =中\uD83D\uD83D 0
+avail 1
+reported
+send =。x\uDE00 1
+forget
+moved
+tick 474
+forget
+reveal 0
+committed =b 5
+toWrite 0
+reported
+moved
+reported
+toWrite 0
+judge
+moved
+new =。中x\uDE00 3
+reported
+take
+send =a中 1
+appSets =。b\uD83Da。
+reported
+send =。\uD83D\uDE00 0
+left
+judge
+judge
+take
+toWrite 1
+drops 0
+judge
+drops 0
+send =\uD83D\uD83D\uDE00 1
+reveal 2
+reported
+send = 1
+reveal null
+drops 0
+judge
+left
+judge
+send =x。 1
+new =。a文 2
+send =文a\uD83D\uDE00 0
+reported
+reported
+appSets =
+tick 840
+send =。a中 1
+judge
+appSets =\uD83D文\uD83D\uDE00a
+reported
+forget
+drops 0
+judge
+forget
+left
+judge
+send = 1
+tick 532
+appSets =\uDE00中中中
+left
+toWrite 1
+reveal 0
+left
+tick 255
+reported
+new =文b 1
+forget
+left
+send =b\uDE00 1
+send =\uD83D\uDE00\uDE00\uDE00 0
+toWrite 0
+reported
+judge
+reported
+forget
+send =\uDE00\uD83D。 0
+drops 1
+reveal null
+judge
+send =中。b 1
+drops 1
+send =\uD83D\uD83D 0
+judge
+send = 1
+reported
+judge
+send =文\uDE00 0
+send =文\uD83D\uDE00 1
+send =a 0
+judge
+new =\uDE00\uD83D\uDE00 3
+moved
+judge
+drops 1
+on 1
+judge
+avail 1
+judge
+drops 1
+committed =\uDE00 3
+avail 1
+avail 1
+toWrite 1
+reveal 2
+reported
+avail 1
+appSets =
+tick 260
+judge
+reveal 2
+on 1
+reveal 0
+reported
+send =\uD83D\uD83D\uDE00 0
+reported
+new =x\uDE00 1
+take
+send =\uD83D 1
+judge
+moved
+tick 682
+judge
+appSets =a\uD83Dxx\uD83D\uDE00。
+reveal 0
+forget
+send =\uDE00\uD83D\uDE00a 1
+reveal 2
+forget
+committed =\uD83Db 0
+moved
+reported
+take
+reveal 0
+appSets =文
+forget
+reported
+forget
+send =文xb 0
+drops 1
+left
+new =中。 2
+send =\uD83D 1
+reported
+send =ba 0
+reveal 0
+send = 1
+left
+avail 1
+send =b 1
+judge
+moved
+send =。b。 1
+on 1
+drops 1
+drops 0
+send =a。 1
+left
+reported
+drops 1
+send = 1
+left
+send = 1
+judge
+tick 778
+committed =中 1
+new =x文\uDE00\uD83D 3
+judge
+reported
+send =\uD83Dx\uD83D 0
+send = 1
+judge
+send =\uD83Da文 1
+left
+send =xax 1
+judge
+send = 1
+avail 1
+appSets =b\uD83D\uDE00ba\uD83D
+send =x 0
+moved
+avail 0
+send =\uDE00 1
+take
+send =b中x 0
+send =\uD83D\uD83D\uDE00 1
+judge
+send =b中\uD83D 0
+on 1
+take
+send =。bx 1
+new =文\uD83D\uDE00中。 0
+send =bx 0
+judge
+reported
+forget
+toWrite 0
+send =\uDE00文。 0
+appSets =\uD83D\uDE00x。
+moved
+send = 0
+send =文 0
+appSets =。xab
+send = 1
+forget
+moved
+avail 1
+take
+send =\uD83D\uD83D\uDE00 0
+send =中b 0
+send =\uD83D\uDE00中 0
+reveal null
+moved
+left
+committed = 5
+reported
+new = 0
+forget
+left
+judge
+on 0
+reported
+send = 1
+toWrite 1
+judge
+reported
+send =。 0
+reported
+drops 0
+reported
+reported
+send =文文\uD83D 1
+forget
+toWrite 0
+take
+moved
+send =\uD83D 1
+toWrite 1
+send =文文\uD83D 0
+tick 63
+tick 832
+new =中a 0
+reveal 2
+toWrite 1
+appSets =
+on 1
+reported
+forget
+drops 1
+reveal 0
+appSets =
+reported
+take
+take
+toWrite 0
+forget
+reveal 0
+reported
+reported
+send = 0
+reveal null
+avail 1
+toWrite 1
+send =bx 1
+judge
+reported
+new =\uD83D\uDE00\uD83D\uDE00文b 0
+judge
+send =\uDE00 0
+toWrite 0
+committed =\uDE00 3
+reveal 0
+tick 761
+reported
+appSets =
+send =\uD83D\uDE00\uDE00x 0
+avail 1
+send =\uD83Dx 0
+moved
+toWrite 0
+moved
+send =\uDE00x 1
+avail 1
+tick 378
+send =中a中 1
+send =b\uDE00 0
+reported
+judge
+send =\uD83D\uDE00文x 1
+left
+forget
+new =文aa\uD83D\uDE00。文 5
+send =\uD83D\uDE00x 0
+judge
+reported
+on 0
+committed = 3
+forget
+avail 0
+forget
+reported
+take
+send =文x 1
+send = 1
+toWrite 0
+toWrite 0
+judge
+on 1
+send =\uD83Da 1
+toWrite 1
+send =中。 1
+reported
+avail 1
+avail 0
+reveal 0
+left
+new =。\uD83D\uDE00 2
+avail 1
+avail 1
+send =x文 0
+drops 1
+reveal 2
+committed =\uD83D\uDE00文 -1
+send =文\uD83D\uDE00中 0
+send = 1
+tick 830
+judge
+on 1
+moved
+reported
+judge
+appSets =a
+send =中\uDE00b 1
+send =。中x 1
+send = 1
+send = 1
+forget
+tick 782
+toWrite 0
+reported
+toWrite 0
+new =\uD83Dbaa 1
+moved
+on 1
+reported
+judge
+send =文\uD83D\uDE00 1
+take
+forget
+send =b 1
+take
+tick 185
+send =中文。 1
+toWrite 1
+reported
+send =文b 1
+forget
+take
+take
+send =x 1
+judge
+toWrite 0
+committed =中\uD83D\uDE00 2
+on 0
+avail 1
+moved
+new =\uDE00\uD83D 2
+avail 1
+reported
+reveal null
+forget
+reveal 2
+tick 730
+judge
+avail 1
+left
+avail 0
+toWrite 0
+send =x 1
+take
+take
+tick 251
+send =中\uDE00 0
+send =a 0
+send =中 0
+appSets =中\uD83Da\uD83D\uDE00\uD83D\uDE00
+appSets =中
+toWrite 0
+drops 0
+send =。\uD83D\uDE00。 0
+judge
+new = 0
+judge
+avail 1
+send =文 0
+moved
+drops 1
+appSets =a\uD83D\uDE00
+send =x 0
+judge
+send =bx 1
+left
+appSets =中。\uD83D\uDE00b\uD83Da
+toWrite 1
+avail 0
+send =x中a 0
+send = 1
+committed =a\uD83D。 -1
+send =。文 1
+appSets =
+send =文中 1
+tick 427
+take
+left
+tick 434
+judge
+new =\uD83D\uDE00a\uD83D 2
+reported
+reveal 2
+tick 17
+tick 127
+left
+send = 0
+avail 1
+appSets =文。
+judge
+take
+send =文b\uD83D 1
+left
+send =x 0
+toWrite 0
+appSets =文\uD83D\uDE00\uDE00
+send =中文a 0
+reported
+judge
+send = 1
+forget
+reveal 2
+send =\uD83D中 1
+send =a\uD83D\uD83D\uDE00 0
+left
+new =b\uDE00x\uD83D\uDE00 3
+moved
+send = 0
+appSets =
+moved
+committed = 3
+reveal null
+take
+send =。xa 0
+moved
+send = 1
+on 1
+forget
+appSets =
+reported
+send = 0
+toWrite 1
+drops 1
+send =中 0
+committed =中 3
+send =。 1
+reported
+reveal 0
+appSets =\uD83D\uDE00xa
+avail 0
+new = 0
+tick 152
+send =ba 0
+send =\uD83D。文 0
+drops 1
+take
+avail 1
+send =文\uDE00\uD83D\uDE00 0
+left
+send =\uD83D\uDE00\uD83D\uDE00b 1
+reveal 0
+drops 1
+take
+send =a\uD83Dx 0
+forget
+toWrite 1
+moved
+left
+judge
+on 1
+tick 257
+moved
+drops 1
+judge
+send = 1
+new =b\uDE00中中a 4
+toWrite 0
+send =中x文 0
+toWrite 1
+send =x 1
+take
+send =中\uDE00中 0
+toWrite 0
+forget
+send =中\uDE00 1
+send =\uDE00x 0
+send =a\uDE00 0
+send = 0
+send =\uD83D\uDE00 1
+send =中。中 0
+send =xxb 0
+forget
+send =\uDE00 0
+drops 1
+send =。\uD83D\uDE00 0
+judge
+committed = 2
+left
+drops 1
+toWrite 0
+new =中x 0
+tick 567
+reported
+send =x 0
+reported
+forget
+avail 1
+appSets =中a\uD83D\uDE00\uD83D\uDE00
+send =\uD83Db 0
+judge
+send = 0
+forget
+avail 1
+toWrite 0
+left
+avail 1
+take
+toWrite 0
+send =b\uD83D 1
+send =a\uD83D\uDE00 0
+send =\uD83D\uDE00\uD83D\uDE00 1
+send = 1
+send =文文\uD83D 1
+take
+reported
+new = 0
+forget
+send =b。文 0
+appSets =中。x文b
+send =\uDE00 1
+avail 1
+send = 0
+avail 1
+take
+drops 1
+avail 1
+left
+judge
+judge
+send =ba\uD83D\uDE00 1
+send =\uDE00 1
+reported
+drops 1
+send = 0
+forget
+reported
+avail 1
+committed =。 5
+send =。 0
+appSets =a文中\uD83D
+new =。bbx。\uD83D 0
+appSets =x\uDE00
+on 1
+committed = 4
+drops 1
+send = 1
+forget
+send =b 0
+send =b文\uD83D 0
+send =x 1
+reveal null
+judge
+forget
+send =。 0
+moved
+left
+moved
+send = 1
+drops 1
+toWrite 0
+judge
+send =\uDE00文中 1
+reported
+toWrite 1
+judge
+new =\uD83D\uDE00\uD83D\uDE00x\uD83D\uD83D\uDE00 7
+send =\uD83D\uDE00 1
+send = 1
+forget
+left
+send =。b 0
+judge
+toWrite 0
+judge
+on 1
+send =中。 1
+judge
+judge
+judge
+appSets =xx\uDE00
+left
+on 1
+send = 0
+send =中\uD83D\uD83D\uDE00 1
+send =x 0
+moved
+send = 1
+drops 0
+take
+avail 0
+new =中 0
+take
+committed = 0
+on 0
+moved
+reported
+send =b。 0
+forget
+take
+send = 1
+moved
+send =b 1
+judge
+committed =aa 3
+forget
+take
+send =b\uD83D\uDE00 1
+moved
+avail 1
+reveal 2
+reported
+forget
+judge
+toWrite 1
+judge
+new = 0
+take
+moved
+drops 1
+send = 0
+reported
+send =\uD83D\uD83D\uDE00b 0
+toWrite 1
+send = 0
+on 1
+send =\uD83D\uDE00文a 1
+avail 1
+drops 1
+send =。文。 1
+drops 1
+send =b 1
+drops 0
+reported
+judge
+drops 1
+judge
+on 1
+committed =\uD83D。\uD83D\uDE00 -1
+send = 1
+avail 0
+new =b。 0
+send =\uDE00 0
+reported
+toWrite 0
+send = 1
+left
+on 1
+appSets =\uDE00文xxba
+drops 1
+send =\uDE00x 1
+send =b中x 0
+toWrite 0
+judge
+moved
+reported
+send =中a 0
+avail 1
+reported
+take
+send =\uD83D 0
+appSets =
+send =文文 0
+send =\uD83D。 1
+reveal 2
+toWrite 0
+new =\uDE00 0
+judge
+reported
+moved
+avail 1
+reveal 0
+left
+send =b。 0
+judge
+judge
+judge
+judge
+send =。文 1
+judge
+judge
+appSets =a\uDE00\uDE00x
+judge
+avail 1
+forget
+judge
+reported
+send =\uD83D\uDE00文\uDE00 0
+reveal null
+take
+send =b 1
+new =\uDE00b 0
+reveal null
+forget
+avail 1
+send =xaa 1
+send =\uD83D\uDE00 0
+drops 1
+appSets =\uD83D\uDE00xb
+send =a\uD83D 0
+take
+reveal 0
+send =xxx 0
+send =\uD83Dx。 1
+reveal 0
+appSets =\uD83D\uDE00中
+take
+moved
+take
+left
+reported
+send =\uDE00 1
+judge
+judge
+send =文。x 0
+reported
+new =\uD83D\uDE00\uD83D\uD83D\uDE00中\uD83D\uDE00 8
+reported
+judge
+left
+moved
+forget
+toWrite 0
+on 1
+tick 31
+on 1
+reported
+judge
+judge
+judge
+committed =中 2
+send =。a 0
+drops 1
+send =x 1
+send =\uD83D 1
+send =\uD83D\uDE00 0
+left
+moved
+send =a 1
+appSets =\uDE00\uDE00b\uDE00
+send =。 0
+new =。a\uDE00中bb 2
+send =x\uDE00a 0
+judge
+send =\uD83D 1
+left
+left
+reported
+avail 1
+forget
+send =aa 1
+on 0
+tick 238
+send =\uD83D\uDE00文a 0
+reveal 2
+moved
+moved
+toWrite 0
+left
+appSets =\uD83D\uDE00中\uD83D
+send =中x。 1
+on 0
+send =b 0
+judge
+reveal null
+on 1
+new =\uDE00b 1
+on 0
+reported
+send =中x 1
+on 1
+reported
+send = 0
+send =\uDE00 0
+send =a\uDE00 1
+reveal 0
+judge
+committed =。a 5
+reported
+reported
+drops 0
+send = 1
+moved
+judge
+avail 1
+take
+take
+judge
+send = 1
+avail 0
+left
+new =文\uDE00。x\uD83Dx 3
+committed = 2
+committed = -1
+on 0
+moved
+tick 781
+appSets =文中\uD83D\uDE00文
+judge
+reveal null
+judge
+drops 1
+appSets =。ba中\uDE00\uD83D
+appSets =\uD83D\uDE00a\uDE00
+appSets =\uD83D\uDE00中\uD83D\uDE00。
+forget
+moved
+toWrite 0
+judge
+avail 1
+send =。ab 0
+reported
+send =\uD83Db 1
+moved
+on 1
+reveal 0
+new =b文 2
+judge
+take
+judge
+send =\uDE00a 1
+avail 1
+tick 308
+appSets =b\uD83D\uDE00\uDE00x\uDE00文
+judge
+judge
+avail 1
+committed =文a\uDE00 0
+send =\uD83D文 0
+judge
+appSets =ab\uD83Da
+committed =\uDE00bb 0
+appSets =\uD83D\uDE00\uDE00
+judge
+send = 0
+judge
+toWrite 0
+drops 1
+committed =。。 -1
+take
+send =中 0
+new =。 1
+reported
+on 1
+reported
+judge
+send =a 0
+judge
+send =a 0
+appSets =
+judge
+send = 0
+judge
+reported
+reported
+reveal 0
+send =\uD83D\uDE00 1
+committed =x\uDE00 5
+reported
+committed =x 4
+send =b 1
+toWrite 0
+take
+drops 1
+toWrite 1
+committed = 1
+new = 0
+forget
+take
+send =x\uDE00文 0
+on 1
+send = 1
+left
+reveal null
+judge
+toWrite 1
+reported
+reported
+reveal null
+send =a。中 1
+take
+reported
+reported
+reported
+take
+committed =。a 5
+send =中。 1
+avail 1
+avail 0
+committed = 2
+appSets =。x。\uD83D\uDE00a
+new = 0
+tick 434
+moved
+on 1
+left
+avail 1
+committed =\uD83Db 3
+send = 0
+send =a\uD83D\uDE00b 1
+forget
+drops 0
+toWrite 1
+forget
+take
+drops 1
+tick 736
+reported
+judge
+avail 0
+reported
+send =\uD83D\uD83D 0
+on 1
+judge
+committed =\uD83D\uDE00\uD83D\uDE00x 5
+reported
+new =a\uDE00 2
+reported
+judge
+send =\uD83D\uDE00\uD83D\uDE00 0
+take
+reveal null
+committed =\uD83D\uDE00文中 1
+left
+committed =x\uD83D\uD83D 4
+avail 1
+send = 0
+reported
+forget
+send =ab 1
+tick 366
+send =b文 0
+avail 1
+left
+reveal 0
+send =。 1
+judge
+drops 1
+reveal null
+send =a。文 1
+avail 0
+new = 0
+appSets =。\uD83D\uD83D中文\uDE00
+left
+reported
+reveal 0
+committed =\uDE00文中 -1
+judge
+send =文a 0
+take
+judge
+send =\uDE00a。 0
+judge
+send =文a 1
+reported
+reported
+send = 1
+moved
+send =\uDE00 1
+reveal 0
+send =文a 1
+moved
+appSets =中
+reported
+toWrite 1
+on 1
+new =a 1
+moved
+send = 1
+judge
+reported
+on 1
+avail 1
+send =文b 0
+reported
+on 1
+send =a 1
+toWrite 1
+reported
+avail 1
+send =\uD83D\uDE00b 0
+appSets =。\uD83D\uDE00文
+toWrite 1
+judge
+avail 1
+tick 94
+appSets =文文
+reveal 2
+moved
+send =\uD83D 0
+drops 1
+new =文a中。 0
+reported
+send =a文b 1
+reported
+reported
+moved
+drops 1
+send =x文 1
+tick 123
+send = 1
+reported
+reveal 0
+left
+send = 0
+send =中b 1
+judge
+send =xa 1
+drops 1
+drops 1
+send =xa。 0
+judge
+tick 764
+avail 1
+on 1
+on 0
+new =\uDE00a\uD83D 1
+send =\uDE00 0
+judge
+send =b 0
+send = 1
+left
+drops 1
+reveal 0
+avail 1
+left
+appSets =中文文a
+send =\uD83D\uD83Da 1
+take
+judge
+on 0
+reported
+judge
+judge
+moved
+appSets =。
+judge
+judge
+committed =xb 0
+send =b文。 1
+reveal 0
+new =。\uDE00\uDE00文文\uD83D 1
+reported
+reported
+reveal null
+forget
+send =x。\uDE00 0
+send = 0
+tick 457
+judge
+toWrite 0
+appSets =aa\uDE00b\uDE00
+forget
+reported
+forget
+take
+send =\uD83D\uDE00 1
+reported
+judge
+send =文中b 1
+reported
+toWrite 1
+on 1
+forget
+tick 360
+send =a 0
+new =。 1
+send =\uD83Dx 1
+reported
+tick 138
+reported
+send =b。 0
+forget
+take
+forget
+send =b 1
+avail 1
+appSets =中a中\uDE00a中
+take
+on 1
+tick 117
+judge
+on 1
+moved
+tick 123
+judge
+judge
+send =\uD83D 1
+committed =文文\uDE00 0
+toWrite 0
+forget
+new =文 0
+tick 112
+send =xx 0
+on 1
+committed =\uDE00\uD83D\uDE00 0
+send = 0
+toWrite 0
+send =。\uD83D 0
+send =中\uD83D\uDE00 0
+reported
+reported
+judge
+left
+appSets =b\uD83D
+committed =\uD83Dx -1
+reported
+on 0
+avail 0
+drops 0
+reported
+forget
+tick 140
+take
+on 1
+forget
+new =xb\uD83D\uDE00\uD83D\uDE00 1
+send =\uD83D\uDE00\uD83D\uD83D\uDE00 1
+reported
+left
+send =ab 1
+reveal 2
+avail 0
+reported
+appSets =a\uDE00\uD83Da中\uD83D\uDE00
+send =\uD83D。文 0
+judge
+on 1
+forget
+send =\uD83D中。 0
+left
+send =中 1
+send =x 1
+send =a 1
+tick 70
+send =b。b 0
+judge
+tick 792
+reported
+send =中中 1
+reveal 0
+new =\uD83Da\uD83D\uDE00b 4
+judge
+forget
+send =x\uD83D 1
+moved
+reveal 2
+reveal 0
+send =\uD83Db\uD83D\uDE00 1
+send =x\uDE00x 1
+send = 0
+drops 1
+appSets =\uD83D\uDE00
+reveal null
+forget
+appSets =中a
+appSets =。
+judge
+forget
+appSets =b
+send =a 0
+send = 1
+on 1
+send =文中 0
+reveal 2
+send =中 1
+new =b\uD83D\uDE00 3
+send =x 1
+appSets =b中\uD83D\uDE00
+forget
+tick 452
+on 1
+moved
+avail 1
+send =。 0
+appSets =x文a
+forget
+left
+committed =x 3
+send =。\uD83D。 1
+send =\uD83Da 1
+send = 1
+drops 1
+toWrite 0
+avail 1
+reported
+on 1
+tick 528
+reported
+appSets =
+toWrite 1
+new =ab\uD83D\uDE00b 0
+reveal 0
+committed =a文 1
+judge
+on 1
+tick 188
+send = 0
+drops 1
+send =\uDE00 1
+avail 1
+send =中文 0
+avail 1
+on 0
+reported
+forget
+send = 1
+tick 262
+on 1
+take
+committed =文 5
+send =文\uDE00。 0
+drops 1
+committed =中\uD83D\uD83D\uDE00 5
+send = 0
+reported
+new =\uD83D\uDE00ba中\uD83D\uDE00 7
+toWrite 0
+moved
+send =\uD83D\uDE00。\uDE00 1
+drops 1
+appSets =axb
+send = 0
+send =\uDE00\uD83D\uDE00 1
+forget
+avail 1
+committed =\uD83D。文 2
+send =\uDE00\uD83D\uDE00 0
+appSets =。ax
+tick 145
+reported
+send =文。a 0
+appSets =\uD83Dbb\uD83D文
+on 1
+take
+reported
+take
+avail 1
+send = 1
+left
+left
+new =\uD83D\uDE00a 2
+toWrite 1
+judge
+left
+committed =。 5
+send =\uD83D\uDE00\uD83D\uDE00\uDE00 0
+left
+send =\uD83D\uDE00中\uD83D\uDE00 1
+reported
+reveal null
+appSets =
+send =中a\uD83D 1
+appSets =b。\uD83D\uDE00文\uD83D
+send = 1
+judge
+left
+committed =ab文 2
+send =a\uD83D\uDE00 1
+forget
+left
+reported
+moved
+take
+toWrite 1
+send =\uD83D\uDE00 1
+new =\uD83Da文\uDE00 3
+send =b 0
+toWrite 1
+take
+send =\uDE00b中 0
+send =文 1
+forget
+reveal 2
+on 1
+toWrite 0
+send =中 1
+send =\uDE00 0
+drops 1
+send =文b\uD83D\uDE00 0
+send =中 1
+send =\uDE00中b 0
+reveal null
+send =文 0
+send =a 1
+reveal null
+send =ba 0
+moved
+send = 0
+on 1
+on 0
+new =a 1
+reveal null
+reported
+forget
+send =。 0
+take
+appSets =\uD83D\uDE00b中x\uDE00b
+appSets =\uD83D
+send =b 1
+toWrite 0
+drops 1
+send =中文 1
+judge
+tick 564
+moved
+send =axx 1
+take
+reveal 0
+left
+forget
+send =b中 0
+moved
+send =\uDE00\uD83D\uDE00 0
+take
+send =ab 1
+new =xx文\uD83D\uDE00x 5
+send = 0
+send =a\uD83D 0
+drops 1
+judge
+reveal null
+send =文\uD83D\uDE00 0
+left
+avail 0
+judge
+reported
+take
+send =。a 0
+avail 1
+committed =\uD83D 0
+drops 1
+send =中文文 1
+committed =。文 1
+reported
+avail 1
+take
+reported
+appSets =文
+toWrite 0
+reveal 2
+new =文xxxa 2
+avail 1
+send =\uD83D\uD83Db 1
+judge
+drops 1
+send = 1
+judge
+on 1
+send =\uD83D\uD83Dx 1
+send = 0
+send =\uD83D\uDE00中 1
+tick 210
+send =\uD83Db 0
+reveal null
+forget
+moved
+toWrite 0
+left
+send =\uD83D文 0
+reveal 2
+reveal 2
+forget
+send =\uD83D\uDE00 1
+reported
+judge
+new =中 0
+send = 0
+send =x 1
+forget
+judge
+send =b\uDE00\uD83D 1
+reported
+drops 0
+take
+send =b。文 1
+judge
+send = 0
+committed =\uDE00 1
+reported
+appSets =文\uD83D\uDE00\uDE00中
+send = 0
+forget
+drops 1
+reported
+reported
+reported
+send = 0
+send =a\uD83Db 0
+appSets =文文a
+committed =\uDE00b 1
+new =b\uD83D。a 4
+on 1
+tick 200
+moved
+send = 0
+reported
+appSets =\uD83D\uDE00
+tick 655
+send = 1
+left
+send = 1
+send =\uD83D 0
+committed =\uD83D 1
+judge
+toWrite 0
+left
+reported
+send =\uDE00文 0
+avail 1
+take
+moved
+take
+forget
+tick 74
+send =。中 0
+new =中 1
+reveal 0
+send =文x 0
+send =b 0
+moved
+forget
+on 0
+judge
+drops 1
+reported
+send =\uD83D\uDE00 1
+forget
+send = 1
+send =文x\uD83D\uDE00 1
+avail 1
+avail 1
+moved
+reported
+take
+toWrite 1
+take
+moved
+toWrite 0
+committed =\uDE00x。 1
+tick 163
+new =\uD83Da\uD83D\uDE00\uD83D 4
+send = 0
+forget
+avail 1
+on 1
+reported
+take
+forget
+reported
+reveal 2
+judge
+left
+send =a 1
+judge
+send =文 0
+take
+moved
+left
+take
+judge
+left
+send =\uD83D\uDE00 1
+send = 0
+toWrite 0
+tick 654
+new =\uDE00 0
+send =。\uDE00 1
+reveal 2
+take
+moved
+drops 0
+reported
+judge
+toWrite 1
+committed =文文 3
+avail 0
+send = 1
+tick 546
+toWrite 0
+send =文a 1
+take
+reported
+tick 167
+reported
+reported
+tick 659
+send =a 0
+on 0
+moved
+committed = 1
+new =\uD83D\uD83D\uDE00。文中中 7
+avail 0
+reported
+reveal 2
+take
+send = 1
+send =xx 0
+send =。bb 0
+left
+send = 0
+on 1
+avail 1
+reported
+send =文。\uDE00 1
+send = 0
+avail 0
+appSets =。
+judge
+judge
+forget
+send =。x 0
+appSets =\uDE00\uD83D\uDE00\uDE00a
+toWrite 0
+left
+toWrite 0
+new =a文aa中 3
+take
+toWrite 0
+send = 1
+reported
+take
+on 1
+tick 587
+reveal 2
+tick 680
+take
+avail 0
+committed =b 0
+judge
+take
+reported
+reveal 0
+judge
+moved
+send =b\uDE00 0
+committed =b 3
+take
+left
+judge
+left
+new =中文中文x 5
+take
+reveal null
+take
+left
+send =\uD83D\uDE00 0
+send = 1
+send = 1
+send = 1
+send = 0
+send =b\uD83D文 0
+judge
+take
+moved
+reported
+drops 1
+committed = 5
+send =\uD83D\uDE00\uD83D\uDE00中 1
+avail 0
+toWrite 1
+forget
+committed =x\uD83D\uDE00 5
+moved
+reported
+send =x 0
+new =\uD83D\uDE00a 3
+avail 0
+avail 0
+toWrite 0
+avail 1
+reported
+appSets =
+drops 1
+tick 316
+send =\uDE00 1
+reported
+on 0
+on 1
+reported
+take
+committed =文\uD83D\uDE00 5
+tick 694
+send = 1
+take
+appSets =中\uD83D\uD83D文b\uD83D
+take
+forget
+send =xb 0
+take
+appSets =b。\uD83D\uDE00a
+new = 0
+send = 1
+toWrite 0
+take
+reported
+avail 1
+reveal 2
+tick 633
+avail 1
+send = 0
+forget
+judge
+reported
+committed =文文\uD83D -1
+send =\uDE00a中 1
+judge
+reported
+toWrite 0
+on 1
+forget
+left
+tick 730
+avail 1
+judge
+send =中 0
+new = 0
+appSets =\uD83D\uDE00ax\uD83D
+committed =中b\uD83D 1
+moved
+on 1
+send =b 0
+drops 1
+drops 1
+send =\uDE00\uD83Dx 0
+tick 534
+take
+committed =\uD83D\uDE00 0
+committed =中\uD83D\uDE00\uD83D\uDE00 3
+toWrite 0
+judge
+drops 1
+committed =b 0
+reported
+moved
+reported
+take
+send =b 0
+toWrite 0
+send =中文a 0
+left
+new =。 1
+judge
+avail 0
+toWrite 0
+send =\uD83D 1
+drops 0
+send =x\uD83Dx 0
+send =ba\uD83D\uDE00 1
+committed =。 4
+take
+send =。xx 1
+avail 1
+drops 1
+toWrite 0
+send =\uDE00b 1
+send =文 0
+committed =中x -1
+tick 715
+send =\uD83D\uDE00文 0
+send =x\uDE00。 0
+take
+drops 1
+send =ab 1
+send =b中 1
+moved
+new =bb\uD83D\uDE00\uD83D\uDE00文x 6
+moved
+judge
+drops 1
+reported
+drops 0
+judge
+left
+appSets =文中
+send =中\uD83D\uDE00 1
+reported
+send =\uD83Daa 0
+send =。x 0
+judge
+take
+left
+toWrite 0
+send = 0
+moved
+committed = 4
+toWrite 0
+tick 414
+send = 1
+toWrite 0
+appSets =
+new =。。\uD83D\uDE00 0
+send = 1
+committed =a文。 -1
+send =中\uD83D 0
+drops 0
+reveal 0
+take
+left
+send =a\uD83D\uDE00。 1
+on 1
+forget
+moved
+send =b。 1
+avail 1
+send = 0
+toWrite 0
+toWrite 0
+send = 1
+send =。 0
+send =a 0
+committed =\uD83D\uDE00 3
+appSets =文文
+send =b\uD83D。 1
+left
+reveal null
+new =b 0
+appSets =\uDE00文
+judge
+forget
+left
+send =\uDE00\uD83D 1
+take
+appSets =。xb文\uD83D
+judge
+send = 1
+send = 0
+send =中 0
+appSets =x中b\uD83D\uDE00
+drops 1
+send =中\uD83D\uDE00\uD83D\uDE00 1
+send =\uD83D\uDE00a 1
+send = 1
+take
+send = 0
+avail 1
+judge
+on 1
+send = 1
+judge
+send = 0
+new = 0
+reveal 2
+moved
+drops 1
+left
+forget
+committed =\uD83D\uDE00\uD83Db 2
+committed = 2
+judge
+drops 0
+send =文 1
+send =\uD83D。 1
+moved
+avail 1
+avail 0
+reported
+judge
+send =。\uD83D\uDE00a 1
+send =x\uD83D\uDE00 1
+on 1
+reveal 2
+send =a文 0
+on 1
+committed =b中 4
+judge
+new =\uD83D中。\uD83D\uDE00 5
+left
+send =。文a 0
+send = 0
+send = 1
+judge
+committed =xb 1
+judge
+send =中a 0
+send =\uDE00a 0
+send =。\uD83D 1
+toWrite 0
+committed =xx 1
+moved
+avail 1
+send =b 1
+reveal 2
+send =\uD83D。文 1
+reveal null
+reported
+reported
+on 0
+reported
+toWrite 0
+appSets =
+new =中x。\uD83D\uDE00 1
+tick 881
+forget
+judge
+left
+reported
+reveal 0
+judge
+send =\uDE00\uD83D 0
+send =b。 1
+committed = -1
+reported
+toWrite 0
+send =\uD83D\uDE00中a 0
+on 1
+forget
+drops 1
+judge
+reported
+appSets =中
+avail 1
+appSets =中b
+send =a\uDE00 1
+reported
+forget
+new =bx文 1
+avail 1
+forget
+send =b文\uD83D\uDE00 1
+judge
+send = 1
+judge
+moved
+send =文x 0
+send = 1
+send = 1
+drops 0
+take
+committed =x\uD83D 2
+forget
+appSets =x\uD83D\uDE00
+judge
+moved
+avail 0
+reveal 0
+moved
+committed =ax\uD83D\uDE00 2
+send =\uD83D\uD83D\uD83D 0
+reported
+send = 0
+new =中文x\uDE00\uDE00a 6
+send = 0
+appSets =文b\uDE00
+moved
+avail 0
+on 1
+on 1
+appSets =文\uD83D\uDE00
+left
+toWrite 1
+judge
+drops 0
+appSets =b文
+send =\uD83D\uDE00x 0
+reported
+moved
+reveal 2
+send = 0
+left
+reported
+send =文 0
+send = 0
+toWrite 1
+take
+moved
+new =b中 2
+send =\uD83D。 1
+reported
+toWrite 0
+send = 0
+left
+reported
+take
+forget
+moved
+on 1
+drops 0
+toWrite 1
+on 1
+on 1
+appSets =文文\uD83D\uD83D\uDE00aa
+reported
+send = 0
+on 0
+drops 1
+send =\uD83D\uDE00x\uD83D 0
+tick 789
+take
+left
+take
+new =x文 1
+judge
+reported
+reveal 2
+send =a\uDE00 0
+send = 1
+on 1
+committed =a\uD83D\uDE00\uD83D\uDE00 0
+tick 724
+appSets =b\uDE00中文
+appSets =
+take
+send = 0
+tick 342
+send = 1
+send =\uDE00b 1
+avail 1
+forget
+moved
+left
+send = 0
+send =\uD83D\uD83D\uDE00a 0
+tick 463
+reported
+tick 705
+new =文\uD83D中\uD83D中中 2
+judge
+appSets =a\uDE00b。。文
+avail 0
+on 0
+on 1
+send =文中 1
+moved
+forget
+tick 746
+judge
+send = 1
+judge
+forget
+avail 1
+send = 1
+judge
+judge
+tick 826
+reveal null
+send =中中\uD83D\uDE00 1
+send =x 1
+reported
+left
+drops 0
+new =\uDE00中\uDE00xa中 5
+committed =\uD83D\uD83D\uDE00中 1
+on 1
+send =中 0
+forget
+judge
+tick 127
+send =。a 0
+judge
+moved
+send =中x 0
+avail 0
+left
+send =x 0
+judge
+avail 1
+tick 783
+reveal 2
+send =\uD83D中 1
+reported
+reported
+take
+reported
+take
+toWrite 0
+new =\uD83D\uD83D\uDE00ba 1
+send = 0
+send = 1
+tick 675
+toWrite 0
+avail 0
+committed =ba文 -1
+send =b文a 0
+judge
+reported
+reveal 2
+send =。b 0
+appSets =中\uD83D\uDE00中\uDE00文
+reported
+judge
+send =文\uD83D 0
+send =b\uDE00 1
+judge
+reported
+reveal null
+send =文\uD83D\uDE00 0
+tick 499
+left
+moved
+drops 1
+new = 0
+send =。中\uD83D 0
+toWrite 0
+left
+reported
+judge
+take
+reveal null
+tick 864
+tick 752
+on 0
+send =\uD83D\uDE00 1
+on 1
+tick 830
+send =\uD83D\uDE00中b 1
+send =\uD83D\uDE00 0
+committed = 1
+tick 144
+left
+send = 1
+appSets =
+committed =文\uDE00\uD83D 4
+tick 450
+committed =\uD83D\uD83D\uDE00\uDE00 4
+reveal null
+new =文。x 1
+reveal null
+moved
+reveal 2
+left
+reveal null
+reported
+send =a\uDE00 0
+judge
+send =\uD83D 0
+send =中b\uD83D\uDE00 1
+reported
+judge
+send =b中 1
+left
+avail 1
+toWrite 1
+tick 207
+send =文\uD83D。 1
+appSets =xb
+on 1
+toWrite 1
+send =a 1
+on 1
+take
+new =\uD83D中 2
+avail 1
+send =。文 0
+drops 1
+tick 257
+reported
+toWrite 1
+send =中 0
+send =\uD83D\uDE00 1
+take
+toWrite 0
+forget
+send =中 0
+send =a\uDE00 1
+toWrite 1
+tick 366
+appSets =b
+send =。\uD83D\uDE00 1
+reported
+moved
+avail 1
+on 1
+avail 1
+avail 1
+drops 0
+new =文axb。\uD83D 6
+appSets =
+send =\uD83D 0
+appSets =\uDE00中
+toWrite 0
+tick 888
+avail 1
+on 0
+on 1
+toWrite 1
+send = 1
+tick 198
+send =b 0
+committed =文a 5
+reported
+moved
+moved
+on 0
+on 0
+toWrite 1
+avail 1
+drops 0
+left
+toWrite 0
+reported
+new =中ab 3
+send =\uD83D\uDE00\uD83D 1
+appSets =\uD83D\uD83D\uDE00
+send =\uD83D\uDE00 0
+send =。中 1
+toWrite 0
+send =\uDE00 1
+send =\uDE00 1
+send =\uDE00 1
+on 1
+send = 1
+forget
+reveal null
+appSets =
+send =b 0
+send = 0
+appSets =\uD83D\uDE00\uD83D中。。
+on 1
+send = 0
+send = 1
+judge
+avail 1
+send =x\uD83D\uDE00b 1
+moved
+drops 1
+new = 0
+send = 0
+tick 17
+drops 1
+send =\uDE00 0
+reported
+send =b。 1
+tick 708
+reveal 2
+committed = 2
+left
+send =a 0
+committed =\uD83D\uDE00文a 4
+on 1
+reported
+moved
+appSets =文x\uD83D\uDE00\uD83D\uDE00\uDE00\uD83D\uDE00
+appSets =文axx\uDE00
+on 0
+on 1
+left
+avail 0
+reveal 0
+avail 1
+appSets =
+new =\uDE00\uD83D\uDE00 1
+appSets =\uD83Db\uD83D\uDE00文a\uD83D\uDE00
+reported
+judge
+reported
+appSets =xa。
+moved
+drops 1
+take
+send = 1
+reported
+judge
+send = 0
+send =\uDE00 1
+judge
+send =a 1
+appSets =文
+on 1
+send =x\uD83D\uDE00文 1
+left
+send = 0
+toWrite 0
+left
+avail 1
+judge
+new =a。 0
+judge
+judge
+send = 0
+send = 1
+send = 0
+reported
+send = 0
+judge
+send =\uD83D\uDE00 0
+moved
+drops 0
+judge
+send =\uD83D\uDE00b 0
+appSets =\uD83D\uDE00文
+judge
+on 1
+committed =\uD83D\uD83D 0
+forget
+forget
+send = 1
+send =b 1
+reported
+appSets =\uD83D\uDE00\uDE00
+left
+new =a。\uD83D\uDE00\uD83D\uDE00a文 0
+send =x\uD83D 1
+on 0
+committed =a。x -1
+drops 1
+take
+reported
+left
+judge
+send =\uD83D中文 0
+drops 1
+appSets =\uDE00
+reveal 2
+send = 1
+on 1
+send =。 1
+send = 1
+send =中b中 1
+tick 329
+committed =文a -1
+send =文 1
+judge
+left
+send = 0
+send =\uDE00 1
+new = 0
+avail 1
+send =x中 1
+judge
+judge
+toWrite 0
+send =a中 0
+reveal null
+on 1
+avail 1
+judge
+toWrite 0
+send = 1
+forget
+tick 815
+reported
+send =b 1
+reported
+toWrite 0
+drops 0
+send =\uD83D\uDE00xx 1
+judge
+on 1
+moved
+send =\uD83D\uD83D 1
+new =。 0
+send =a\uD83D\uDE00 1
+forget
+judge
+send =ab 0
+judge
+send =\uDE00文\uDE00 0
+reported
+tick 279
+send = 1
+reported
+judge
+send = 1
+reported
+on 1
+reveal 0
+send = 0
+send =\uD83D\uD83D 0
+send =x\uD83D\uDE00 0
+send = 1
+drops 0
+on 0
+reported
+tick 841
+send =xb 1
+new =。\uD83D\uDE00\uDE00\uD83D\uDE00\uD83D\uDE00文 2
+reported
+toWrite 1
+toWrite 0
+judge
+send =。 1
+on 1
+send =。b 0
+appSets =\uD83D中\uD83D\uDE00\uD83Db\uD83D
+send = 1
+send =文中 1
+reveal null
+send =x 0
+send =b\uDE00 1
+moved
+reveal null
+reported
+send =\uD83D\uDE00a 0
+left
+reported
+reveal 2
+send =中。中 1
+take
+send =文 1
+left
+new = 0
+tick 885
+tick 745
+send = 1
+judge
+send = 1
+avail 1
+appSets =文文\uDE00x中\uDE00
+send = 1
+on 1
+toWrite 0
+left
+moved
+committed = 0
+send =\uDE00 1
+judge
+reported
+send =\uDE00文 0
+reveal 2
+judge
+judge
+left
+reported
+send = 1
+left
+new =\uDE00\uD83D\uDE00\uD83Da\uDE00 3
+send =\uD83D 1
+send =\uDE00x\uD83D 0
+reveal 2
+toWrite 1
+on 1
+send = 0
+moved
+appSets =。\uD83D\uDE00b\uD83D\uDE00
+tick 273
+reveal 2
+send =x 1
+send =a\uD83D\uDE00 0
+reported
+reported
+judge
+committed =\uD83D\uDE00a 5
+moved
+send =x 1
+send =b文\uDE00 1
+forget
+send = 0
+toWrite 1
+send =a\uDE00b 0
+tick 676
+new =x 1
+send = 1
+take
+judge
+send =xa 0
+forget
+avail 1
+moved
+moved
+send =文b\uD83D 0
+send =\uDE00 1
+left
+judge
+send =\uD83D\uD83D\uDE00 1
+toWrite 0
+reveal null
+on 0
+judge
+toWrite 1
+reported
+moved
+committed =\uD83D 2
+tick 453
+send = 1
+take
+new =x文\uD83D\uDE00文\uDE00 0
+send = 1
+tick 541
+send =a 1
+reveal null
+left
+left
+send =文文 1
+reported
+reported
+tick 318
+left
+forget
+reported
+appSets =\uD83D
+reported
+left
+on 1
+send = 0
+tick 833
+toWrite 0
+drops 1
+toWrite 0
+send =\uD83D\uD83Dx 0
+take
+new =\uDE00b中文 0
+drops 1
+send =x\uD83D中 0
+reported
+tick 633
+reveal 2
+take
+take
+reported
+send =。文 1
+appSets =a\uDE00
+tick 702
+judge
+tick 764
+take
+take
+judge
+reveal 0
+moved
+reported
+moved
+toWrite 0
+reveal 0
+send =\uD83D\uDE00 1
+reveal 2
+new =b中\uDE00b文文 4
+appSets =xb
+reported
+forget
+judge
+send = 0
+appSets =a
+reported
+send =ax\uDE00 1
+take
+avail 1
+judge
+send = 0
+send = 1
+send =x\uD83D\uDE00。 0
+toWrite 0
+drops 1
+judge
+reveal 0
+on 1
+judge
+judge
+judge
+tick 875
+send =\uDE00。\uD83D\uDE00 1
+new =x\uDE00\uDE00\uD83D\uDE00 4
+left
+send =\uDE00\uD83D。 0
+reported
+reveal null
+judge
+send = 0
+toWrite 0
+send =\uDE00\uDE00。 0
+reveal 0
+judge
+moved
+avail 1
+judge
+left
+on 1
+send =\uD83D\uDE00x\uDE00 1
+moved
+avail 0
+moved
+on 1
+send =x 1
+reported
+reported
+judge
+new =。文 1
+take
+send = 0
+appSets =中
+avail 1
+avail 1
+toWrite 0
+reported
+toWrite 0
+reveal 0
+judge
+reported
+forget
+appSets =中\uDE00a\uD83D
+drops 0
+judge
+committed = 5
+judge
+avail 1
+moved
+reveal null
+forget
+toWrite 0
+on 1
+send =\uDE00。文 0
+new =中xb\uD83D 2
+committed =文中\uDE00 3
+avail 1
+reported
+take
+moved
+judge
+committed =文文\uD83D\uDE00 5
+left
+send =文 0
+avail 0
+judge
+reveal null
+send =x\uD83D\uDE00a 1
+on 1
+toWrite 1
+judge
+reveal 0
+judge
+toWrite 0
+send =文b\uDE00 1
+reported
+take
+judge
+send = 1
+new =\uD83Dx 0
+send = 1
+send =\uD83D\uDE00\uDE00 0
+send =文b文 1
+send =文x\uD83D 1
+send = 1
+toWrite 1
+drops 1
+avail 1
+judge
+send =\uD83D。 1
+avail 1
+tick 482
+avail 1
+send =\uD83D\uDE00\uD83D\uDE00a 0
+tick 458
+on 1
+reported
+judge
+forget
+on 1
+avail 0
+moved
+judge
+judge
+new =\uDE00a\uD83D\uDE00 1
+judge
+send =\uD83D\uDE00\uDE00 0
+forget
+send =b 0
+send =x\uD83D 0
+take
+judge
+toWrite 0
+committed = 5
+send =xx。 0
+send =\uDE00x中 1
+tick 190
+send = 1
+left
+forget
+send = 1
+committed =中 5
+left
+reported
+tick 593
+send =中\uDE00 0
+toWrite 1
+reported
+send = 0
+new =文 0
+moved
+left
+send =b\uDE00文 0
+on 1
+reveal 2
+send =b 0
+reported
+send =a 0
+appSets =\uDE00文\uD83D\uDE00
+on 1
+committed =\uD83D文\uD83D 0
+drops 1
+judge
+left
+send =\uDE00 0
+send =x 1
+send =\uD83Db 0
+send =x 0
+send =。 0
+tick 888
+judge
+send = 0
+take
+send =\uDE00\uDE00 1
+new =bba文 1
+reveal 2
+send =xa 0
+send = 1
+committed =\uD83D\uDE00aa 1
+on 1
+judge
+moved
+take
+reported
+appSets =\uDE00文x\uD83D
+send = 0
+send = 1
+send = 0
+reported
+send =aa 0
+judge
+drops 1
+take
+send =文x 0
+send = 0
+left
+judge
+send =\uDE00 0
+forget
+new =a\uD83D\uD83D\uDE00 2
+judge
+moved
+committed = 4
+tick 644
+take
+forget
+tick 484
+judge
+send =文 1
+send =文\uD83D中 1
+reported
+toWrite 0
+judge
+send = 1
+reported
+committed =x。 -1
+send =中\uD83D 1
+send = 0
+on 0
+take
+send =\uD83D\uDE00中 1
+on 1
+reported
+left
+new =a\uDE00\uD83D\uDE00\uD83D中。 7
+send =\uDE00x。 1
+left
+appSets =
+forget
+reported
+avail 0
+send =\uD83D\uDE00 0
+send =\uDE00\uD83D\uDE00文 1
+reported
+committed =\uD83D\uDE00x 1
+forget
+send =\uD83D。 1
+send =\uD83Dx 1
+send =\uDE00x 0
+moved
+send = 1
+reported
+committed = 1
+on 1
+reported
+tick 369
+send =b 1
+send =\uDE00中\uD83D 0
+reported
+new = 0
+reported
+drops 0
+judge
+tick 680
+toWrite 0
+forget
+take
+appSets =\uD83Db\uDE00。
+send =\uD83D中 0
+drops 0
+judge
+avail 0
+judge
+avail 1
+send =文 1
+tick 0
+reveal 0
+reveal 0
+reported
+judge
+reveal 2
+send =\uD83D\uDE00b中 1
+avail 1
+reveal null
+new =文中xb。 3
+take
+reveal 2
+moved
+left
+forget
+reported
+take
+reported
+send =a中a 0
+avail 1
+tick 895
+reported
+send =\uD83D\uD83D\uDE00 0
+judge
+judge
+toWrite 0
+moved
+send = 0
+send = 1
+tick 220
+left
+reveal 2
+reveal 0
+appSets =。a
+new =中。a。 1
+moved
+tick 771
+send =文。。 1
+judge
+send = 1
+send = 0
+take
+avail 1
+toWrite 0
+drops 1
+send =\uD83D 0
+send =xb 1
+send = 0
+send =b。中 0
+forget
+committed = 1
+send =xb 1
+appSets =。文x
+toWrite 0
+committed =x -1
+forget
+forget
+reported
+send =文\uD83D文 1
+new =中a\uD83D 3
+send =中ab 0
+committed =x -1
+take
+judge
+take
+on 1
+send =中\uD83D 0
+committed =x\uD83D。 -1
+left
+take
+moved
+take
+appSets =
+committed =\uD83D中 2
+avail 1
+send =\uD83D\uDE00\uDE00\uDE00 0
+appSets =\uD83Da
+send =bax 1
+send =。b文 1
+send =文 0
+moved
+take
+send = 1
+moved
+new =x\uD83D。xb 1
+committed =文 1
+toWrite 0
+reported
+reveal 0
+left
+left
+forget
+send =\uD83D\uDE00。 0
+send =文a 0
+committed =b。b 0
+moved
+on 0
+send =\uD83Da 0
+judge
+avail 1
+send =文\uD83D中 0
+send = 0
+send =\uD83D\uDE00 0
+tick 288
+reported
+reported
+moved
+send =\uDE00a 0
+committed =\uD83D\uDE00文 5
+new =\uD83D文\uDE00文文\uDE00 2
+on 1
+on 0
+moved
+send =bb中 1
+judge
+on 1
+send =b 1
+reported
+reveal 0
+send =文a 1
+on 1
+forget
+judge
+avail 1
+send = 0
+reported
+left
+judge
+drops 1
+send =。。\uD83D\uDE00 1
+judge
+left
+send = 0
+forget
+new =\uDE00x中\uDE00 1
+send = 1
+send =bx 0
+moved
+take
+send = 1
+reported
+tick 558
+send =\uD83D\uD83D\uDE00\uDE00 1
+reported
+tick 489
+send = 0
+appSets =b\uD83D\uDE00
+send =文\uDE00中 1
+on 1
+drops 1
+take
+avail 1
+avail 1
+forget
+send =ab 1
+drops 1
+toWrite 0
+avail 1
+send =中ba 1
+new =中中x 0
+reveal 2
+left
+on 0
+drops 0
+send =中 0
+take
+take
+send =\uD83D 0
+committed =x。 1
+avail 0
+avail 1
+on 1
+take
+judge
+send =b文中 0
+drops 1
+on 1
+committed =a 4
+send =b 1
+forget
+moved
+left
+send =中 1
+tick 625
+new =\uD83D\uDE00 2
+send =文。。 0
+take
+appSets =文中\uD83D\uDE00\uD83Db
+send =ab。 1
+avail 1
+on 1
+send =文\uDE00 0
+send =x 0
+avail 0
+forget
+reported
+send =中中b 0
+drops 1
+send = 1
+send =a\uD83D\uDE00a 0
+send =文a 0
+toWrite 0
+reveal null
+reveal null
+send = 1
+send =文 1
+send =\uDE00 0
+send =。\uD83D\uDE00 0
+reported
+new =a中文文 3
+appSets =a
+send = 0
+drops 1
+send =。\uD83D\uDE00a 0
+reveal null
+send = 0
+take
+send =文 1
+toWrite 0
+forget
+send =\uD83D\uDE00\uD83D\uD83D 1
+send =x文b 0
+reported
+take
+left
+toWrite 0
+on 1
+on 1
+send =。 1
+send =\uDE00a 0
+send =\uD83D\uD83D\uDE00文 0
+send = 0
+send = 1
+committed =x。a -1
+new =\uD83D\uDE00。文 3
+on 0
+reported
+moved
+forget
+judge
+reveal 0
+reported
+drops 1
+on 1
+left
+left
+appSets =中x\uD83D\uDE00。
+toWrite 1
+tick 378
+left
+left
+on 1
+avail 1
+reveal null
+drops 1
+committed =b 4
+on 1
+reveal 0
+reported
+new =文\uDE00。\uD83D\uDE00\uD83D\uDE00\uDE00 3
+send =x。\uDE00 1
+tick 680
+send = 1
+appSets =ax中。
+tick 856
+send =x。\uDE00 1
+take
+reported
+judge
+take
+send =a 0
+take
+judge
+tick 128
+left
+committed = 5
+send = 0
+send =\uD83D中\uDE00 0
+take
+reported
+moved
+send =a\uDE00\uD83D\uDE00 0
+appSets =
+send =。\uDE00 1
+new =中 0
+reported
+send =x 0
+send =。 0
+committed =\uD83Da 0
+on 1
+judge
+send =中 0
+send = 1
+send = 1
+toWrite 0
+send =。\uD83D 0
+committed = 1
+left
+take
+send =\uDE00 1
+forget
+send =\uD83D\uDE00b 0
+send =x\uD83Dx 0
+reported
+forget
+forget
+avail 1
+committed =\uDE00文 2
+tick 285
+new =a文 1
+forget
+send =a 1
+send =\uD83D\uDE00 1
+drops 1
+forget
+send =\uDE00x 1
+send = 1
+send =b\uD83D 0
+committed =a 5
+left
+toWrite 1
+avail 0
+tick 405
+judge
+send =\uD83D\uDE00 0
+send =\uD83D 0
+toWrite 0
+send =\uD83D\uDE00\uD83Dx 0
+toWrite 0
+judge
+judge
+drops 1
+send =文\uD83D\uDE00 1
+on 1
+new = 0
+committed =文x 5
+drops 1
+moved
+forget
+drops 1
+drops 1
+toWrite 0
+drops 1
+send =\uD83D\uDE00 1
+send =\uD83D 0
+forget
+reveal null
+judge
+drops 1
+send =\uD83D 0
+send =\uDE00ab 0
+judge
+send =中\uDE00 1
+on 1
+reported
+avail 1
+judge
+drops 1
+reported
+new =x文 1
+send =中a文 0
+send =中\uD83D\uDE00 1
+send = 0
+tick 163
+send =\uD83D\uDE00中 0
+reveal null
+send =。中 1
+on 0
+drops 1
+appSets =。ax中
+toWrite 0
+reported
+tick 227
+send = 0
+committed =b -1
+moved
+send = 1
+reveal null
+reported
+send =中b 1
+reported
+committed = 5
+reported
+judge
+new = 0
+drops 0
+send =文\uD83Dx 1
+send =\uDE00。\uD83D 1
+tick 198
+committed =b 5
+on 1
+judge
+send =a 0
+send = 0
+send =。 0
+on 1
+appSets =文xab
+judge
+send =b 1
+take
+forget
+avail 1
+take
+forget
+forget
+send =b 1
+reported
+avail 1
+send =中a 0
+new = 0
+left
+reported
+judge
+drops 0
+judge
+take
+judge
+forget
+tick 160
+send =x 1
+left
+toWrite 0
+reported
+committed =\uD83D中\uD83D 3
+avail 1
+toWrite 0
+toWrite 1
+reported
+send =x。\uDE00 0
+take
+reported
+send =\uD83D\uDE00a 0
+left
+send =ab 0
+new =bxa。b 0
+moved
+appSets =。\uD83D\uDE00文中中x
+toWrite 0
+take
+send = 1
+take
+send =aa 0
+appSets =a\uD83D\uDE00\uDE00
+reveal 2
+moved
+judge
+reveal null
+send =\uD83D\uDE00 0
+send = 1
+forget
+committed = 2
+forget
+tick 301
+send =\uDE00b 1
+tick 356
+send = 1
+send =b\uD83D 1
+avail 1
+judge
+new =x\uDE00 0
+toWrite 0
+send = 1
+reported
+judge
+reveal 0
+left
+forget
+reported
+reported
+toWrite 0
+reveal 2
+send =ax 0
+drops 0
+take
+judge
+tick 251
+left
+send = 1
+send = 1
+judge
+reveal 2
+send =b 1
+moved
+on 1
+new = 0
+send =\uDE00\uD83D 1
+take
+reported
+toWrite 0
+reported
+committed = 3
+send =\uDE00 1
+toWrite 0
+left
+toWrite 1
+send =a。 1
+judge
+avail 1
+send =b中\uD83D 1
+judge
+on 1
+judge
+left
+reported
+send = 0
+appSets =中\uD83D\uD83D\uDE00中\uDE00文
+reported
+tick 509
+send =\uD83D\uDE00b 1
+new =\uD83D\uDE00 0
+reported
+take
+reveal 0
+reported
+reported
+tick 616
+tick 376
+moved
+send =。x 1
+forget
+committed = 5
+on 1
+send =\uD83D 0
+reveal null
+send =。 0
+judge
+avail 1
+left
+toWrite 0
+drops 1
+judge
+send =\uD83D\uDE00 1
+avail 1
+send = 1
+new =\uD83D。a\uD83D\uDE00。 4
+send =x\uD83D中 0
+avail 1
+appSets =\uD83D\uDE00\uD83D
+forget
+send =x中 1
+toWrite 0
+judge
+appSets =\uD83Dxa\uD83D\uDE00\uD83D\uDE00文
+forget
+on 1
+moved
+reported
+forget
+committed =\uD83Da\uDE00 4
+judge
+judge
+send =中 0
+left
+appSets =\uD83D\uD83D中
+left
+send =\uD83D\uD83D 0
+left
+toWrite 0
+left
+new =中\uD83D\uDE00 0
+committed =中b\uD83D\uDE00 4
+tick 37
+send =x\uDE00。 1
+drops 0
+tick 209
+on 1
+judge
+reveal 0
+committed =。中文 5
+reported
+send = 1
+toWrite 0
+forget
+send =中 1
+judge
+reveal 2
+appSets =a文\uD83D\uDE00。
+reveal 0
+send =ax\uD83D 1
+send =\uD83D\uDE00xx 0
+left
+appSets =x中
+send = 1
+judge
+new =b 0
+send =b 1
+committed =。\uD83D 0
+drops 1
+reported
+send = 1
+forget
+reveal 2
+reported
+toWrite 0
+moved
+judge
+judge
+send = 1
+toWrite 1
+reported
+drops 1
+take
+judge
+drops 0
+send = 1
+reported
+left
+forget
+moved
+new =\uD83D\uD83D\uDE00 3
+send =中中 1
+left
+send = 1
+send =\uD83D 1
+send = 0
+send = 1
+send =xb 1
+forget
+send =x中 0
+send =\uD83D 1
+send =\uD83D\uDE00 0
+judge
+send =\uD83D\uDE00 0
+reveal 0
+send = 0
+reveal 0
+judge
+judge
+send =\uD83D。a 0
+forget
+reveal 0
+send = 0
+take
+send = 0
+new =\uDE00\uD83Dbabb 6
+forget
+left
+send =\uD83D\uDE00 1
+send =文 0
+send =\uD83D\uDE00a 0
+on 0
+send =a\uD83D\uDE00 0
+on 0
+judge
+send = 0
+left
+send =b\uDE00a 0
+committed =baa 3
+send =。。 0
+drops 1
+reported
+take
+reported
+left
+send =bb 1
+judge
+judge
+send =中\uD83Dx 1
+tick 708
+new =ba文\uDE00b 3
+reveal null
+forget
+send = 0
+send = 0
+committed =xb。 0
+appSets =文。
+avail 0
+appSets =\uD83D\uDE00b\uDE00中
+tick 33
+send =a。a 0
+send =\uD83Db。 0
+send =a 0
+reported
+left
+take
+send = 0
+judge
+committed =。 1
+committed =文 4
+reported
+toWrite 0
+drops 1
+send =\uDE00中\uD83D\uDE00 0
+committed =ax\uD83D 2
+new =\uD83D\uDE00中中 0
+send =b。\uD83D\uDE00 0
+judge
+reported
+appSets =\uD83D
+judge
+left
+drops 0
+tick 536
+send =\uD83D\uDE00 0
+take
+take
+send = 1
+send = 0
+moved
+send = 0
+send =中\uD83D\uDE00中 0
+toWrite 0
+send =\uD83D\uDE00a 1
+appSets =\uD83D\uD83D\uDE00\uD83D
+reported
+forget
+send = 1
+avail 1
+send = 0
+new = 0
+send =\uD83D 1
+send = 1
+forget
+on 1
+drops 0
+send =中中b 1
+send = 1
+reported
+take
+reported
+tick 553
+send = 1
+appSets =b\uD83Da
+drops 1
+avail 1
+send = 1
+judge
+judge
+committed =文 3
+appSets =。x文\uDE00\uD83D\uDE00
+committed =文文文 3
+send = 1
+tick 193
+forget
+new =\uD83D\uDE00\uDE00\uD83D\uDE00\uDE00 3
+send = 0
+take
+forget
+on 1
+reveal 0
+drops 1
+moved
+on 1
+toWrite 0
+send = 0
+judge
+send =中 0
+judge
+send =中\uD83D\uDE00 1
+left
+send = 1
+send = 0
+send =\uD83D\uDE00x 0
+send =中。x 0
+send =x 1
+moved
+judge
+forget
+committed =文 0
+new =b\uDE00bx 2
+take
+send = 0
+tick 836
+forget
+judge
+judge
+reveal 2
+tick 31
+forget
+reported
+avail 0
+reported
+send =\uD83D文 1
+send =ab 1
+send = 0
+avail 1
+tick 345
+send =xb\uD83D\uDE00 1
+avail 1
+judge
+left
+send =\uD83D。 1
+judge
+send =x文b 0
+new =中\uD83D\uDE00b。。 6
+send =。b 0
+tick 497
+send =中\uD83D\uDE00文 1
+committed =x中\uD83D\uDE00 5
+judge
+reveal 2
+committed =\uD83D 4
+take
+send =b\uDE00。 1
+send =x 0
+reported
+moved
+take
+send =x\uD83D 1
+drops 1
+tick 410
+send = 1
+drops 0
+send =中b。 1
+drops 1
+forget
+send =文 0
+take
+send =文x\uD83D\uDE00 1
+new =。\uDE00\uDE00\uDE00文 1
+tick 605
+reveal 2
+avail 1
+toWrite 0
+on 1
+send =a 0
+forget
+committed =b\uD83D\uDE00 4
+send = 0
+take
+toWrite 1
+send = 0
+moved
+moved
+send =\uD83D\uDE00b 1
+send =\uD83D\uDE00中 0
+send =中文 1
+send =\uD83D 1
+send = 1
+send =a 0
+send =\uD83D中 0
+take
+avail 1
+judge
+new =b 0
+appSets =x。x\uD83D\uDE00文
+drops 0
+reported
+reported
+forget
+on 1
+moved
+tick 504
+drops 1
+take
+send = 0
+avail 1
+committed =\uD83D\uDE00 5
+send =b\uDE00 1
+send =\uDE00 0
+judge
+on 0
+moved
+send =b文 0
+take
+tick 734
+reported
+drops 1
+left
+new = 0
+send = 0
+reported
+moved
+forget
+left
+send = 1
+send =中 1
+forget
+judge
+judge
+send =a\uD83D\uDE00\uD83D\uDE00 1
+send =x\uD83D\uDE00文 0
+moved
+appSets =\uDE00a\uD83D\uDE00。a
+send = 1
+committed =\uD83D\uDE00 5
+toWrite 1
+judge
+send =\uD83D\uDE00 1
+left
+judge
+reported
+toWrite 0
+send =x。 0
+new =b。文\uD83D\uDE00。 4
+send =文\uDE00\uD83D\uDE00 1
+judge
+judge
+forget
+on 1
+send = 0
+take
+toWrite 1
+drops 0
+on 1
+send =\uD83D 1
+avail 1
+committed =\uD83D\uDE00\uD83D\uDE00\uD83D 0
+moved
+toWrite 0
+send =x 0
+left
+send =bx中 1
+send =b。 1
+left
+reported
+moved
+appSets =文bx
+committed = 0
+new =x文 0
+send = 0
+on 1
+drops 1
+send =文\uDE00 0
+toWrite 1
+drops 1
+take
+reveal 2
+committed = 0
+reported
+send =\uD83D文 1
+tick 21
+send =\uD83D\uDE00a 1
+send = 1
+send =\uD83D文\uD83D 0
+forget
+avail 0
+tick 648
+tick 458
+on 1
+toWrite 1
+send =a中 1
+avail 1
+send =x。 0
+new =a 0
+judge
+committed =。文中 4
+appSets =文\uD83D\uDE00
+tick 852
+appSets =
+on 0
+moved
+on 1
+left
+reveal 0
+reveal null
+avail 1
+committed =b中 -1
+moved
+committed = 5
+send =。\uDE00b 0
+send =中a 0
+send =。b。 1
+send =\uD83D文\uDE00 0
+on 1
+send = 1
+send =。\uD83Da 1
+judge
+committed =。xx -1
+new =\uD83D 0
+send =\uDE00文a 1
+send =\uD83D\uDE00 0
+forget
+judge
+committed =\uD83D\uDE00\uD83D\uDE00a 1
+judge
+send =中a文 1
+avail 1
+left
+left
+send =\uD83D 0
+avail 1
+drops 0
+forget
+toWrite 0
+send =。\uDE00\uD83D 0
+reported
+reported
+forget
+drops 1
+send =b 1
+drops 1
+left
+send = 0
+new =aax 3
+reported
+on 0
+appSets =\uDE00\uD83D\uDE00a\uDE00ax
+reported
+judge
+send =a。 1
+avail 1
+judge
+send =。\uD83D\uDE00\uD83D\uDE00 0
+forget
+committed =文 5
+send =\uDE00\uD83D 0
+forget
+judge
+avail 1
+forget
+reported
+reported
+send =。中 0
+take
+reveal 0
+moved
+toWrite 0
+avail 0
+new =\uD83D\uDE00。 1
+appSets =\uDE00中
+send =b 0
+send = 0
+take
+take
+send =。 0
+left
+send =\uDE00x 1
+on 1
+send =bb\uDE00 1
+drops 0
+judge
+reveal 0
+avail 0
+send =\uD83D\uDE00 1
+appSets =
+take
+moved
+committed =\uD83D\uDE00 5
+reported
+avail 1
+send =a。 0
+left
+reported
+new = 0
+reported
+judge
+send = 0
+judge
+avail 1
+moved
+forget
+send =a文 1
+left
+on 1
+judge
+appSets =\uDE00中文a
+judge
+appSets =。。
+send =\uD83D 1
+send =中\uD83D\uDE00\uD83D\uDE00 0
+tick 618
+send =中\uDE00中 1
+forget
+on 1
+left
+reported
+on 1
+committed = 5
+new =ba文\uDE00x 5
+take
+tick 279
+send =。 1
+send =中文 1
+forget
+drops 0
+drops 1
+take
+on 1
+reported
+send = 0
+judge
+forget
+committed =中a 3
+avail 1
+committed =a\uD83D文 -1
+send =文 0
+send = 1
+drops 0
+send =\uD83D中x 0
+toWrite 0
+reported
+reported
+send = 0
+new =\uDE00\uD83D\uDE00文aa\uD83D\uDE00 4
+reveal null
+take
+judge
+judge
+send =文 1
+send = 1
+avail 0
+forget
+send =b文 1
+committed =文a\uD83D 0
+on 1
+reveal null
+reveal 0
+judge
+appSets =ab
+left
+toWrite 0
+reported
+appSets =文x中
+drops 1
+committed =xa -1
+moved
+reported
+appSets =
+new =a 0
+send =xb\uD83D\uDE00 0
+reported
+reported
+reveal 2
+take
+forget
+forget
+forget
+left
+drops 1
+send =ax 1
+judge
+reveal null
+take
+reported
+send =\uD83D中a 0
+avail 1
+reported
+tick 728
+judge
+committed =b\uD83D 0
+reveal 2
+judge
+reported
+new =b文a 0
+appSets =ba\uD83D。
+send =\uD83D\uDE00文 0
+toWrite 0
+send =\uD83D\uDE00 0
+moved
+tick 293
+reported
+committed = 0
+moved
+judge
+toWrite 0
+on 1
+left
+toWrite 1
+toWrite 1
+on 1
+toWrite 0
+send = 1
+take
+committed = -1
+send =中 0
+send =\uD83D中b 0
+reported
+send =\uDE00\uD83D\uDE00 0
+new =\uD83D中\uD83D\uDE00中文 6
+send =。。b 1
+committed =\uD83D\uDE00b 5
+appSets =xa
+committed = -1
+reported
+moved
+avail 1
+committed = 3
+left
+drops 0
+left
+tick 381
+left
+send = 0
+send =\uD83D\uDE00文中 0
+committed =xb 2
+drops 0
+reveal 2
+on 1
+send =ax 0
+reported
+avail 0
+send =中 0
+take
+new =。 0
+send =中\uD83Dx 0
+on 1
+drops 1
+judge
+reported
+send =\uDE00 1
+appSets =
+judge
+take
+appSets =。\uD83D\uDE00\uDE00
+send = 0
+judge
+send = 1
+take
+committed =中中b 4
+reported
+judge
+judge
+tick 848
+tick 88
+reported
+judge
+avail 1
+reveal null
+new =b\uD83D\uDE00b。文文 2
+toWrite 0
+take
+send =b 0
+reveal 2
+send =\uDE00中。 1
+judge
+forget
+judge
+reveal 2
+avail 1
+reveal 0
+judge
+reported
+take
+left
+drops 1
+send =\uD83D。 1
+take
+appSets =a。。\uD83D
+judge
+judge
+reveal 0
+moved
+left
+new =文x 1
+take
+send =\uD83D 1
+avail 1
+toWrite 1
+reported
+toWrite 0
+reported
+left
+appSets =
+left
+send =\uDE00a 0
+judge
+send =\uDE00 1
+tick 19
+judge
+reported
+toWrite 1
+send =a\uD83D 0
+send =\uD83D 0
+reported
+judge
+reveal 0
+send = 0
+reported
+new = 0
+take
+judge
+toWrite 0
+on 0
+judge
+take
+toWrite 0
+judge
+on 1
+reveal 0
+drops 0
+send = 0
+on 0
+moved
+forget
+avail 0
+toWrite 0
+drops 1
+left
+judge
+committed =。中 2
+send =文。 1
+moved
+tick 547
+new =。。文\uDE00b 2
+on 1
+send = 0
+reported
+reveal 0
+reported
+forget
+send =文 1
+send =b\uD83D\uDE00 0
+reveal 2
+committed =文中 2
+left
+forget
+take
+send = 1
+send = 0
+send =\uD83D\uDE00中 0
+drops 1
+forget
+committed = 0
+judge
+reported
+reported
+reveal 2
+send =b中。 0
+new =x\uD83D。a。。 2
+send =a。 0
+drops 1
+drops 1
+judge
+moved
+appSets =b文中
+send =文文 1
+send =\uD83D 1
+avail 1
+judge
+reveal 2
+appSets =a。
+avail 1
+appSets =xaax。x
+reported
+committed =\uD83Da\uDE00 2
+reported
+moved
+send =b中 1
+drops 1
+committed =\uD83Dx 4
+reported
+take
+appSets =x文\uD83D\uDE00\uDE00b
+new =中a文x 3
+send = 1
+committed =\uDE00\uD83D\uDE00\uD83D 3
+send = 1
+take
+judge
+drops 1
+take
+avail 1
+reveal 2
+take
+appSets =。a\uDE00\uDE00
+judge
+drops 0
+forget
+reported
+committed =x\uD83D\uDE00。 3
+send =b 1
+send =文 0
+send =文\uDE00 1
+moved
+avail 0
+avail 1
+send =中a 1
+judge
+new =b文a 1
+judge
+avail 1
+reported
+reveal 2
+send =\uD83D\uDE00 0
+send =\uD83D文 0
+judge
+on 1
+avail 1
+reported
+send =ax 1
+moved
+toWrite 0
+take
+send =。。 1
+on 0
+send = 0
+appSets =。\uD83D\uDE00
+reported
+reveal 0
+send =xb 0
+reveal 2
+committed =中\uD83D\uDE00 3
+reported
+new = 0
+on 1
+send =\uD83D\uDE00a\uD83D 0
+reported
+forget
+left
+on 1
+on 0
+reveal 2
+take
+avail 0
+take
+send =a。 0
+judge
+forget
+reported
+send = 0
+send =b 0
+drops 1
+reported
+toWrite 0
+send =中文b 0
+send = 0
+send =x 0
+toWrite 0
+new =\uDE00 1
+judge
+send =bx 1
+on 1
+moved
+reported
+moved
+send =中中 0
+send =\uD83D\uDE00 0
+committed =\uD83D -1
+send =文\uD83D\uDE00。 1
+send =\uD83Da 0
+reveal 2
+committed =b -1
+reveal 2
+avail 1
+forget
+tick 545
+reported
+send =x文\uDE00 0
+avail 1
+reported
+toWrite 0
+take
+judge
+new =a文文\uDE00a 5
+send =文文文 0
+send =\uDE00 1
+on 1
+moved
+tick 60
+forget
+moved
+reveal 2
+judge
+reported
+send =\uD83D\uDE00\uD83D\uDE00\uDE00 0
+moved
+send = 0
+send =文文 0
+send =\uD83D\uDE00文 1
+judge
+toWrite 1
+appSets =b文\uDE00
+avail 1
+on 1
+send =\uDE00\uD83D\uDE00\uDE00 0
+judge
+send =\uD83D中 1
+judge
+new =b 1
+appSets =\uD83Dxb文中
+toWrite 1
+judge
+on 1
+on 1
+send =文文。 1
+take
+judge
+reported
+moved
+send =\uD83D。 0
+moved
+send =。 1
+drops 1
+send = 1
+take
+appSets =。
+judge
+send =a文\uDE00 1
+avail 1
+send =\uD83D\uDE00\uD83D\uDE00中 0
+reported
+forget
+left
+new =a\uD83D\uDE00b中文 6
+toWrite 1
+send =文\uDE00b 1
+take
+send =abb 0
+send =x文\uDE00 1
+send = 1
+forget
+send = 0
+send = 0
+send =文b 0
+send = 0
+reveal null
+reported
+take
+send = 0
+forget
+reported
+toWrite 0
+appSets =。。\uDE00abb
+send =b 1
+send =a 1
+send =\uD83D 1
+reported
+moved
+new =文b\uD83D\uD83D\uDE00x\uDE00 5
+toWrite 1
+take
+moved
+reported
+judge
+tick 478
+left
+judge
+send =文 0
+send =中a\uD83D\uDE00 0
+left
+reveal null
+on 0
+left
+judge
+moved
+appSets =
+on 1
+tick 260
+moved
+left
+on 1
+reported
+send =a 1
+new =xbx中 2
+moved
+on 1
+toWrite 1
+send =a文 1
+take
+take
+send =bx 1
+committed =bx 0
+send = 0
+send =x 1
+avail 1
+avail 1
+on 1
+send = 0
+send = 1
+send = 0
+forget
+send =中aa 1
+committed =\uD83D\uDE00a 4
+forget
+send = 1
+send = 0
+on 0
+appSets =\uDE00\uDE00\uD83D\uDE00
+new = 0
+reported
+drops 0
+send =\uDE00 1
+send =。x\uDE00 0
+moved
+avail 1
+send = 1
+reported
+judge
+send = 1
+reveal 2
+appSets =a\uD83D\uDE00
+tick 470
+reveal 0
+send =文 1
+reported
+appSets =文\uD83Dx
+send =bx 0
+send =文\uD83D中 1
+send = 0
+avail 1
+send =。b 0
+send = 1
+left

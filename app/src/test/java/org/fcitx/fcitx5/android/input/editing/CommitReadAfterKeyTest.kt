@@ -39,8 +39,6 @@ class CommitReadAfterKeyTest {
         return KeyEvent(now, now, action, KeyEvent.KEYCODE_SPACE, 0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD)
     }
 
-    private val KeyboardHarness.commits: CommitCheck get() = service.commitCheck
-
     /** Down and up sent to fcitx; the timestamps they carry, down's first. */
     private fun KeyboardHarness.space(): List<Int> {
         service.onKeyDown(KeyEvent.KEYCODE_SPACE, event(KeyEvent.ACTION_DOWN))
@@ -97,6 +95,6 @@ class CommitReadAfterKeyTest {
         h.emit(HostEvent.Commit("你好", -1))
         h.handedBack(up = true, sent[1])
         h.advance(CommitCheck.WAIT_MS + 50)
-        assertEquals("你好", h.commits.kept)
+        assertEquals("你好", h.service.keptShown)
     }
 }

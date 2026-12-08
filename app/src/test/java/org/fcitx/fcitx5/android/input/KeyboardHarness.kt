@@ -199,24 +199,28 @@ class KeyboardHarness(
             override fun takeSnapshot(): android.view.inputmethod.TextSnapshot? =
                 if (nothingBeforeGiven || nothingAfterGiven || !open) null else super.takeSnapshot()
 
-            override fun beginBatchEdit() = open && super.beginBatchEdit()
+            private var batches = 0
 
-            override fun endBatchEdit() = open && super.endBatchEdit()
+            private fun edited(taken: Boolean) = taken.also { if (reportsInside && batches == 0) selectionDelivered() }
 
-            override fun commitText(text: CharSequence?, newCursorPosition: Int) = open && (writesDropped || super.commitText(text, newCursorPosition))
+            override fun beginBatchEdit() = open && super.beginBatchEdit().also { batches++ }
 
-            override fun setComposingText(text: CharSequence?, newCursorPosition: Int) = open && (writesDropped || super.setComposingText(text, newCursorPosition))
+            override fun endBatchEdit() = open && edited(super.endBatchEdit().also { batches-- })
 
-            override fun setComposingRegion(start: Int, end: Int) = open && (writesDropped || super.setComposingRegion(start, end))
+            override fun commitText(text: CharSequence?, newCursorPosition: Int) = open && (writesDropped || edited(super.commitText(text, newCursorPosition)))
 
-            override fun finishComposingText() = open && (writesDropped || super.finishComposingText())
+            override fun setComposingText(text: CharSequence?, newCursorPosition: Int) = open && (writesDropped || edited(super.setComposingText(text, newCursorPosition)))
 
-            override fun deleteSurroundingText(beforeLength: Int, afterLength: Int) = open && (writesDropped || super.deleteSurroundingText(beforeLength, afterLength))
+            override fun setComposingRegion(start: Int, end: Int) = open && (writesDropped || edited(super.setComposingRegion(start, end)))
+
+            override fun finishComposingText() = open && (writesDropped || edited(super.finishComposingText()))
+
+            override fun deleteSurroundingText(beforeLength: Int, afterLength: Int) = open && (writesDropped || edited(super.deleteSurroundingText(beforeLength, afterLength)))
 
             override fun deleteSurroundingTextInCodePoints(beforeLength: Int, afterLength: Int) =
-                open && (writesDropped || super.deleteSurroundingTextInCodePoints(beforeLength, afterLength))
+                open && (writesDropped || edited(super.deleteSurroundingTextInCodePoints(beforeLength, afterLength)))
 
-            override fun setSelection(start: Int, end: Int) = open && (writesDropped || super.setSelection(start, end))
+            override fun setSelection(start: Int, end: Int) = open && (writesDropped || edited(super.setSelection(start, end)))
 
             override fun performEditorAction(editorAction: Int) = open && super.performEditorAction(editorAction)
         }
@@ -400,6 +404,9 @@ class KeyboardHarness(
     /** Selection changes are not reported to the service, as a lagging editor's. */
     var selectionLags = false
 
+    /** Each edit's selection change is reported before the edit returns: this app's own field on Android 10 to 13. */
+    var reportsInside = false
+
     /** As a device's EditText, a change of the composing span alone is not reported till the next change that is. */
     var spanAloneUnreported = false
 
@@ -422,7 +429,7 @@ class KeyboardHarness(
         val was = delivered
         delivered = now
         service.onUpdateSelection(was[0], was[1], now[0], now[1], now[2], now[3])
-        shadowOf(Looper.getMainLooper()).idle()
+        if (!reportsInside) shadowOf(Looper.getMainLooper()).idle()
     }
 
     fun box(v: View): Rect {

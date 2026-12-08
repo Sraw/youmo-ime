@@ -1,0 +1,7500 @@
+new =中 1 1
+report
+ktick
+put =xbx。\uD83D -1
+put =ba。 -1
+pcommitted ="‘ 0 7
+report
+appSets =文bb文
+ktick
+drops 1
+kwrite
+kcancel
+tick 661
+report
+kwrite
+tick 589
+tick 415
+kcancel
+offset 2 1
+report
+judge
+tick 575
+kchanged
+finishC
+put =\uD83D\uD83D -1
+new =。bb\uDE00\uD83D\uDE00 2 0
+report
+put =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00x文a -1
+drops 1
+ktick
+put =文\uDE00\uD83Da\uDE00\uDE00x。。xb。 -1
+ktick
+back 1 0
+delsel
+put =\uD83D\uDE00b中。\uDE00\uDE00 -1
+report
+kwrite
+inline 0
+kchanged
+kwrite
+judge
+kcancel
+started 0
+late
+pre 1,0=x中,0=文a
+ktick
+kchanged
+finishC
+ktick
+started 1
+new =b\uD83D\uDE00ba 2 1
+kcancel
+kbefore
+started 1
+put =文 -1
+offset -1 2
+drops 1
+put =x -1
+ktick
+kwrite
+ktick
+kchanged
+judge
+pre 0,0=中
+put =\uD83D\uDE00\uD83D -1
+ktick
+acode =
+kwrite
+pre 4,8=\uD83D\uDE00a\uDE00
+kwrite
+kwrite
+put =中x -1
+started 1
+judge
+put =。文ab\uDE00。\uDE00b。a -1
+new =文中a 2 1
+kwrite
+kbefore
+kwrite
+kwrite
+kbefore
+put =文x\uD83D\uDE00中axx -1
+kwrite
+drops 1
+ktick
+ktick
+kbefore
+kwrite
+put =文文x\uD83D\uDE00ab\uDE00\uD83D\uDE00中bab -1
+kbefore
+tick 329
+put = -1
+report
+kwrite
+kwrite
+tick 594
+ktick
+report
+tick 926
+kwrite
+new =。中 0 1
+report
+put = 0
+cancel
+appSets =文a\uDE00
+field 2
+post = =\uDE00\uD83D
+postland =\uDE00\uD83D =。ba
+late
+land
+tick 648
+post = =a\uD83D\uDE00
+tick 571
+land
+restart 0
+restart 0
+report
+appSets =
+finishC
+appSets =文b中
+land
+back 1 0
+late
+post =a\uD83D\uDE00 =\uD83D\uDE00xa
+land
+new =文。\uD83D\uDE00 0 1
+ktick
+put =a文文。中中\uD83D\uDE00\uD83D\uDE00中\uDE00。b -1
+put =x中中 -1
+kbefore
+drops 1
+report
+put = -1
+kwrite
+kwrite
+put =xa\uD83D\uDE00文。。 -1
+kwrite
+ktick
+kwrite
+ktick
+kwrite
+ktick
+kwrite
+drops 1
+kwrite
+ktick
+put =b -1
+ktick
+tick 684
+report
+new =\uDE00文a\uD83D\uDE00中 1 0
+ktick
+kwrite
+put =x\uDE00\uDE00x中\uD83D\uD83D\uDE00\uD83Dbb中 -1
+report
+drops 1
+put =a中。a -1
+kwrite
+kwrite
+kbefore
+put =x\uD83D\uD83D。\uD83D\uDE00xxbb -1
+ktick
+kwrite
+kwrite
+drops 1
+ktick
+kwrite
+put =x\uD83D\uDE00ax。中\uD83D\uDE00。x -1
+ktick
+ktick
+report
+report
+kbefore
+kwrite
+ktick
+new = 0 0
+offset -1 1
+late
+from 0 0
+wtick
+finishC
+wdrop
+report
+report
+wadd -1
+pre 0,0=
+wwake
+wtick
+late
+put =\uD83D\uD83D\uDE00中 3
+wadd 300
+finishC
+late
+wadd 213
+put =a\uD83D中 3
+finishC
+vrestart 1 2 7
+wwake
+wtick
+wadd -1
+new =\uD83D\uDE00x。\uDE00\uD83D\uDE00 3 1
+started 1
+ktick
+put =b\uD83D\uDE00a -1
+tick 559
+put =\uD83D中中中\uD83D\uDE00\uD83D中。a\uD83D -1
+drops 1
+code -1,0=,0=
+ktick
+report
+started 1
+from 21 7
+leave 1
+tick 958
+started 1
+around 2 0 =。\uD83D -1
+drops 1
+put =文\uD83D\uDE00\uD83D文bx\uD83D中aba。 -1
+kchanged
+kwrite
+kwrite
+put =\uDE00中 -1
+appSets =
+kcancel
+kbefore
+new =baa中。 0 1
+drops 1
+kcancel
+kwrite
+drops 1
+pre -1,0=文,0=xx
+pre 2,0=文,0=xx
+type =　
+put = 0
+kbefore
+kwrite
+ktick
+code 0,8=\uD83D\uDE00。
+tick 818
+finishC
+ktick
+appSelect 0 3
+back 0 1
+kchanged
+put = -1
+kwrite
+tick 594
+drops 1
+judge
+put =。 -1
+new =。x 2 1
+report
+kwrite
+put =中 -1
+put =b中中 -1
+ktick
+ktick
+ktick
+report
+put = -1
+ktick
+ktick
+put =b。\uD83Dxxb\uDE00文 -1
+tick 699
+ktick
+put =\uD83D -1
+kwrite
+report
+kbefore
+tick 598
+kwrite
+ktick
+report
+drops 1
+put =\uD83D中\uD83D\uD83D\uD83D\uDE00\uD83D\uDE00。。a。文中 -1
+new = 0 1
+drops 1
+report
+ktick
+report
+ktick
+kbefore
+kwrite
+report
+kbefore
+kbefore
+tick 848
+put =。。。ax\uD83D\uDE00。bx -1
+ktick
+put =\uD83D中b\uD83D\uDE00a\uDE00中a -1
+ktick
+put =\uDE00abb中 -1
+kwrite
+report
+drops 1
+put =中\uD83D\uDE00\uDE00x -1
+drops 1
+put =b\uDE00中\uD83D\uD83D\uDE00\uD83D。aa。 -1
+put =ab\uD83D\uDE00a\uD83D\uDE00x\uD83D\uDE00\uDE00。\uDE00文 -1
+kwrite
+new =。中 2 0
+report
+drops 0
+land
+late
+postland = =文
+land
+land
+report
+report
+tick 817
+restart 1
+sens 1
+report
+report
+land
+land
+report
+land
+land
+drops 1
+sens 1
+tick 639
+stash
+post = =a\uD83D\uDE00文
+new =\uD83D\uDE00x文 3 0
+stash
+wadd 100
+wtick
+stash
+wdrop
+put =b。 -1
+appReplace 6 6 =\uDE00\uD83D\uD83D
+put =\uDE00a\uD83D\uDE00 -1
+appReplace 8 12 =\uDE00
+wadd 0
+put = -1
+tick 352
+stash
+wdrop
+finishC
+sel 10 0
+pre 1,8=中\uD83D\uDE00a
+sel 6 14
+from 7 14
+delsel
+wtick
+put =\uD83D\uDE00中 -1
+wadd 300
+sel 3 1
+new =\uD83D\uDE00xa\uDE00文 1 1
+appDrop
+postland = =中
+drops 1
+lforget
+delsel
+report
+land
+post =中 =。
+post =。 =\uD83Da。
+tick 444
+sens 1
+avail 1
+postland =\uD83Da。 =\uD83D\uDE00文
+postland =\uD83D\uDE00文 =\uDE00
+leave 0
+post =\uDE00 =文文
+late
+lforget
+land
+stash
+sel 1 8
+finishC
+acode =xa\uDE00
+drops 1
+new =\uD83Db\uD83D\uDE00文\uD83D\uDE00文 3 1
+record -1
+jump 0 9 3 9
+wtick
+put =\uD83D -1
+wwake
+finishC
+wwake
+tick 203
+wtick
+pcommitted =。」 0 0
+wtick
+stash
+from 4 7
+code 7,8=b。\uDE00,8=a\uD83D\uDE00中
+acode =\uD83D\uDE00ba
+stash
+report
+sel 2 8
+finishC
+wtick
+wadd 0
+pre 3,0=\uDE00,0=b中
+pre 0,0=
+tick 367
+new =a。 1 1
+report
+put =。中文\uD83D。\uD83D中\uD83D\uDE00\uD83D\uDE00a\uD83D\uDE00 -1
+kwrite
+kbefore
+ktick
+put =x -1
+drops 1
+report
+ktick
+put = -1
+ktick
+ktick
+drops 1
+kwrite
+kwrite
+tick 655
+drops 1
+tick 657
+ktick
+report
+put =。\uDE00。\uD83D\uDE00x\uDE00 -1
+report
+drops 1
+ktick
+new =\uD83D\uDE00axa 3 1
+field 1
+from 1 5
+finishC
+appDrop
+drops 0
+pre 3,8=\uD83D\uDE00\uDE00\uD83D\uDE00,8=中b
+pre 1,8=\uDE00
+appSets =\uD83D中
+del 1 0 1
+put =文 1
+field 0
+postland = =
+late
+appSets =
+post = =中
+post =中 =文
+field 2
+tick 672
+postland =文 =
+pre 5,8=bb,8=\uD83D文a
+pre 0,0=\uD83Dx
+land
+sens 1
+appSets =文b文文
+new =b中。 1 1
+finishC
+land
+sens 1
+voice 0,8=
+pre 3,0=。。b
+land
+drops 1
+late
+report
+postland = =。文中
+code -1,0=文\uD83D\uDE00
+report
+vrestart 1 1 5
+report
+late
+postland =。文中 =文
+land
+drops 1
+pre 0,8=\uDE00
+stash
+lforget
+land
+report
+stash
+new =b 0 1
+stash
+report
+report
+pre 0,0=文\uD83D
+appSelect 3 1
+land
+vrestart 1 3 -1
+sens 1
+post = =。\uDE00
+land
+report
+land
+back 1 0
+postland =。\uDE00 =a\uD83D
+postland =a\uD83D =b
+report
+land
+sens 1
+vrestart 0 0 4
+stash
+late
+sens 1
+field 1
+land
+new =。aa\uDE00a。 6 1
+sel 5 1
+wadd 100
+late
+tick 430
+stash
+pre 4,8=中中\uD83D,8=a
+stash
+tick 14
+voice 4,8=中中\uD83D,8=a
+pback
+tick 549
+stash
+sel 5 9
+wdrop
+put =文。a -1
+tick 573
+put =\uD83D\uD83D\uDE00 2
+late
+quiet sel 3 0
+voice 4,8=中,8=\uD83D中x
+wadd 0
+wwake
+stash
+late
+new =中。 1 1
+sens 1
+appDrop
+report
+lforget
+appSets =x\uDE00\uD83D\uDE00\uD83D\uDE00
+quiet back 1 0
+record -1,0=中,8=
+stash
+land
+finishC
+finishC
+postland = =ba
+appSets =xxbb文
+changing
+report
+report
+avail 1
+voice 0,8=
+finishC
+acode =
+report
+appSets =\uD83D\uD83Dx
+lforget
+record 0,0=
+new = 0 1
+kwrite
+put =中\uD83D\uD83D\uDE00文xx -1
+ktick
+ktick
+put =\uD83D\uDE00\uD83D\uDE00文\uDE00。中bx。 -1
+kwrite
+tick 825
+kbefore
+drops 1
+kwrite
+tick 607
+kbefore
+put =\uD83D。\uD83D\uDE00。\uD83D\uDE00中中 -1
+ktick
+tick 821
+ktick
+put =x\uD83D\uD83D\uD83D\uDE00x文。文 -1
+kwrite
+report
+kwrite
+ktick
+put = -1
+kwrite
+put =\uD83D\uDE00 -1
+new =\uD83D\uDE00中中中。。 0 0
+drops 1
+report
+drops 1
+kwrite
+kbefore
+kwrite
+ktick
+kwrite
+drops 1
+kbefore
+kbefore
+kwrite
+drops 1
+report
+ktick
+ktick
+kbefore
+put =中x。b -1
+kwrite
+kbefore
+put =\uDE00中中bbx文。a\uD83D -1
+put =\uD83D文\uDE00b -1
+put =。文文文 -1
+ktick
+new = 0 1
+record 1,0=。
+ktick
+judge
+appSelect 0 0
+finishC
+ktick
+put =\uD83D文 -1
+kwrite
+kcancel
+ktick
+back 1 0
+back 0 0
+put =文a。\uDE00 -1
+kcancel
+ktick
+tick 567
+leave 1
+put = -1
+tick 770
+kwrite
+drops 1
+type =”
+tick 841
+put =ab -1
+new =\uDE00b 0 1
+land
+postland = =中\uD83D\uDE00b
+drops 1
+finishC
+stash
+post =中\uD83D\uDE00b =\uD83D\uDE00
+appSelect 5 1
+sens 1
+post =\uD83D\uDE00 =\uD83D\uDE00文文
+pre 2,0=b。
+postland =\uD83D\uDE00文文 =。x。
+appReplace 0 5 =。a
+bcode null
+report
+cancel
+report
+land
+sens 1
+appSets =\uDE00中a
+post = =\uD83D\uDE00bx
+fails -
+appSelect 1 3
+finishC
+land
+new =xax 3 0
+put =中中。\uD83D\uDE00\uD83D\uDE00中 -1
+kchanged
+drops 1
+kwrite
+kbefore
+kbefore
+report
+appSelect 3 0
+drops 0
+kbefore
+report
+put =\uD83D\uDE00 -1
+finishC
+from 8 2
+record -1,8=中\uDE00
+put =中文 -1
+started 1
+drops 1
+report
+cancel
+put =中x\uD83D -1
+put =中中 -1
+kcancel
+kbefore
+new =a 0 1
+ktick
+kchanged
+kwrite
+put =。x\uD83D中ba\uD83D中bbx -1
+kwrite
+kwrite
+restart 0
+reveal 0
+ktick
+tick 714
+ktick
+put =b -1
+kcancel
+kchanged
+vrestart 1 1 14
+ktick
+put =x\uD83D\uDE00中\uDE00。xaa文b -1
+around 1 1 =。\uDE00文 0
+started 1
+tick 650
+put =文 -1
+kwrite
+kbefore
+started 1
+new = 0 0
+changing
+report
+tick 866
+drops 1
+voice 0,8=
+put =\uDE00 -1
+code 5,0=\uD83D\uDE00文\uD83D\uDE00
+put =a -1
+judge
+report
+put =。。文中\uD83D\uDE00\uD83D\uDE00中中 -1
+ktick
+finishC
+kwrite
+pre 2,0=中b
+kwrite
+put =\uDE00x。b文\uD83D\uDE00\uD83D\uDE00 -1
+kbefore
+put =\uDE00 3
+finishC
+kchanged
+tick 809
+kwrite
+put =中。 2
+new =。中中b\uD83Dx 4 0
+ktick
+kwrite
+report
+kbefore
+kbefore
+tick 911
+ktick
+kwrite
+kbefore
+kbefore
+ktick
+put =\uD83D\uDE00。。x -1
+drops 1
+report
+kwrite
+kbefore
+put =。\uD83D\uD83D -1
+ktick
+drops 1
+drops 1
+report
+kwrite
+kbefore
+ktick
+new = 0 1
+wdrop
+wtick
+wtick
+finishC
+voice 0,8=中
+put =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00 -1
+wdrop
+sel 0 2
+wwake
+wtick
+delsel
+wtick
+wwake
+record 2,8=\uD83D。,8=
+sel 1 4
+sel 4 4
+wtick
+wdrop
+report
+wadd -1
+wwake
+tick 766
+sel 4 2
+late
+new =中x中a中 1 1
+put =\uD83Da文 -1
+judge
+started 0
+put =b文 -1
+kcancel
+put =\uD83D\uDE00。 -1
+kcancel
+kcancel
+cancel
+ktick
+ktick
+ktick
+kchanged
+kbefore
+tick 853
+kbefore
+kchanged
+ktick
+report
+kwrite
+pre 3,0=b,8=a中
+report
+report
+ktick
+new =a\uD83D\uDE00b。\uD83D\uDE00 4 1
+code 4,8=。\uD83D\uDE00\uDE00
+lforget
+report
+lforget
+post = =b
+drops 1
+post =b =a\uD83D\uDE00
+postland =a\uD83D\uDE00 =文中a
+land
+postland =文中a =a
+report
+sens 1
+field 0
+voice 3,0=中\uD83D\uDE00
+field 2
+land
+report
+around 0 2 =\uD83D\uDE00a文 0
+land
+late
+finishC
+pre 2,8=b文
+code 2,8=b文
+pre -1,8=b文
+new =文文\uD83D\uD83D\uDE00b\uD83D\uDE00 2 1
+ktick
+kwrite
+ktick
+put =\uDE00\uD83Dba中中中文\uDE00a -1
+ktick
+kbefore
+drops 1
+kbefore
+put =\uD83D\uDE00。\uDE00x\uDE00\uDE00bxa -1
+kwrite
+kwrite
+drops 1
+ktick
+put =文x\uDE00\uD83D\uDE00 -1
+drops 1
+kwrite
+put =\uD83D\uD83Da文 -1
+kwrite
+put =baaa\uD83D\uD83D。 -1
+put =中\uD83D\uDE00。\uD83D文\uD83D\uDE00\uD83D\uDE00x中\uDE00\uD83D -1
+kwrite
+kwrite
+kwrite
+report
+new =a中文bxx 1 1
+put =b\uD83D\uDE00 2
+kbefore
+ktick
+kwrite
+put =\uD83D\uDE00 -1
+put =a中文。。ax。。 -1
+report
+put =a\uD83D\uDE00\uD83D\uD83D\uDE00文。\uD83D\uDE00\uD83Db\uD83D -1
+ktick
+cancel
+voice 0,0=。x文
+kwrite
+kwrite
+pre 5,8=xa,8=中\uD83D\uDE00
+report
+ktick
+type =a
+pre 5,0=\uD83D\uDE00\uDE00,8=文a
+report
+report
+judge
+finishC
+back 1 0
+kchanged
+new =a文文\uDE00\uD83D\uDE00 3 0
+wadd 325
+stash
+wwake
+pre 1,0=b
+wadd 0
+wtick
+sel 0 2
+stash
+finishC
+put =b\uD83D\uDE00 -1
+back 1 0
+late
+wadd 100
+wadd 300
+finishC
+wtick
+wadd 219
+sel 6 0
+type =)
+wdrop
+wwake
+wdrop
+report
+wadd -1
+new =\uD83Da。文 0 1
+late
+post =b。 =\uD83D\uD83D
+post =\uD83D\uD83D =\uD83D
+back 1 0
+sens 1
+pback
+land
+sens 1
+back 1 0
+stash
+appSets =\uDE00文中
+finishC
+finishC
+postland =\uD83D =。\uD83D\uDE00
+land
+report
+land
+post =。\uD83D\uDE00 =中x\uD83D\uDE00
+lforget
+tick 665
+report
+report
+land
+sens 1
+new =\uDE00。xx 0 0
+land
+finishC
+quiet put =bbb -1
+sens 1
+postland = =a
+on 0
+leave 0
+pre 2,8=\uD83D\uDE00\uD83D\uDE00,0=xa\uDE00
+voice 0,8=\uD83D\uDE00\uD83D\uDE00,0=xa\uDE00文
+offset 1 -1
+late
+quiet back 1 0
+quiet del 1 0 1
+appSets =xxb\uD83D
+post =a =\uDE00
+reveal 0
+postland =\uDE00 =b\uDE00
+report
+cancel
+finishC
+finishC
+land
+finishC
+voice -1,0=b中
+new = 0 1
+report
+report
+report
+appSets =\uD83D\uDE00\uD83Dx\uDE00
+late
+postland = =x中中
+from 8 8
+pback
+drops 0
+land
+report
+record 6,0=。。\uD83D,8=b\uD83D。
+pre 3,0=。。\uD83D,8=b\uD83D。
+appSets =bab\uDE00。
+acode =
+lforget
+stash
+postland =x中中 =b\uD83D\uDE00
+post =b\uD83D\uDE00 =
+drops 0
+field 0
+report
+postland = =bxx
+land
+new =。a中。\uD83D 0 0
+kbefore
+code 2,0=x,8=文
+put =。bx\uDE00 -1
+ktick
+put =。\uDE00aa\uDE00bx -1
+put =a\uD83D\uDE00 -1
+report
+kbefore
+started 1
+report
+tick 927
+put =x\uDE00x。\uD83D\uDE00\uD83Dab\uD83D文 -1
+appSelect 8 3
+started 1
+kwrite
+ktick
+ktick
+drops 1
+kchanged
+kwrite
+finishC
+pre 3,8=\uD83D\uD83D,8=a
+put = 2
+ktick
+new =文。 0 1
+kwrite
+appSelect 1 1
+ktick
+kbefore
+report
+cancel
+kwrite
+finishC
+ktick
+put =x文中文\uD83D\uD83Db\uD83D\uDE00 -1
+leave 1
+kwrite
+finishC
+kwrite
+put =x。a中\uD83D\uDE00。b\uDE00x -1
+put =中 -1
+kchanged
+around 1 1 = 2
+ktick
+pre 6,0=中\uD83D\uDE00中,8=中\uDE00
+kwrite
+finishC
+judge
+tick 857
+new =b\uD83D\uD83D\uDE00\uD83D 4 1
+wadd 100
+appSelect 2 1
+wadd -1
+code 4,8=\uD83D\uDE00\uD83D\uD83D
+wadd 0
+appReplace 7 7 =
+report
+put =中a\uDE00 1
+pre 0,0=
+stash
+wadd 300
+pre 0,0=\uDE00,0=
+finishC
+pre 4,8=。,0=aa\uDE00
+wadd 0
+wadd 300
+wadd 300
+vrestart 0 13 0
+stash
+late
+wadd 300
+wwake
+late
+tick 746
+new = 0 1
+ktick
+kbefore
+put = -1
+put =\uD83Dxb\uDE00\uD83D\uDE00 -1
+kwrite
+ktick
+ktick
+kwrite
+kwrite
+kbefore
+drops 1
+ktick
+kwrite
+ktick
+kwrite
+kwrite
+ktick
+kwrite
+drops 1
+tick 591
+kwrite
+ktick
+kbefore
+tick 614
+new =。aa\uDE00文a 3 1
+kcancel
+ktick
+pback
+report
+started 1
+started 1
+finishC
+tick 670
+ktick
+kcancel
+started 0
+kbefore
+ktick
+kcancel
+code 2,8=\uDE00,0=x
+drops 0
+kcancel
+put =\uD83D\uDE00 -1
+kbefore
+started 0
+pre 0,8=\uD83D\uDE00,0=
+put =b中 -1
+kcancel
+put =中。中\uD83D\uDE00 -1
+new =x\uD83D\uDE00x 0 1
+ktick
+report
+kwrite
+ktick
+tick 716
+put =。\uDE00\uD83Dx\uD83D\uDE00x。x -1
+put =axx。a中 -1
+report
+kwrite
+put =。中\uD83D\uDE00 -1
+kwrite
+put =aa\uD83D\uDE00\uD83D\uDE00文。b\uD83Db中\uDE00 -1
+tick 800
+put =x。b中中\uDE00b。。\uDE00文文 -1
+ktick
+kwrite
+tick 488
+report
+put =b文a中\uDE00 -1
+put =中b\uDE00\uDE00中中中\uDE00\uD83D\uDE00\uD83D\uDE00 -1
+put =文文x文 -1
+ktick
+report
+kbefore
+new =文x中x。 1 1
+leave 0
+land
+late
+postland = =
+drops 0
+land
+appSelect 0 2
+lforget
+land
+voice 3,8=中b,8=x
+stash
+report
+finishC
+late
+stash
+report
+land
+voice 0,0=
+sens 1
+report
+pre -1,8=中
+land
+report
+pre 6,8=\uD83D\uDE00,0=文\uDE00\uD83D\uDE00
+new =x。\uD83D\uDE00文 2 0
+put =中a文 -1
+put =\uD83D\uDE00\uDE00。 -1
+kwrite
+put =\uD83D\uDE00\uD83D文中中 -1
+kwrite
+kwrite
+tick 849
+put =a文\uD83D\uDE00中x\uDE00\uD83D\uDE00x -1
+kwrite
+kbefore
+kbefore
+put =aa -1
+put =a中文中\uD83D\uDE00。a\uD83D -1
+ktick
+tick 548
+put =\uD83D\uDE00a\uD83D\uDE00a\uD83Dbaba中。 -1
+drops 1
+kwrite
+report
+kwrite
+ktick
+put =\uDE00\uD83D\uDE00x。ababa中\uDE00 -1
+put = -1
+kbefore
+new =\uD83D\uDE00b 2 1
+report
+wadd 100
+wdrop
+wadd 0
+wdrop
+cancel
+report
+appSets =中xa\uD83D文
+wdrop
+cancel
+record 4,8=\uD83D\uDE00。x
+wtick
+wdrop
+restart 1
+sel 0 2
+put = -1
+finishC
+wtick
+judge
+put =。中 -1
+wwake
+wwake
+stash
+snap 1
+new =bb中 3 1
+appSelect 1 3
+kchanged
+kcancel
+put =\uD83Dbx\uD83D。aaa -1
+kwrite
+drops 0
+appDrop
+ktick
+cancel
+voice 4,8=x\uD83D\uDE00,0=x
+kwrite
+report
+ktick
+type =＂
+started 0
+pre 0,8=a
+ktick
+finishC
+tick 852
+started 1
+kwrite
+put =。\uD83D\uDE00。a中\uD83D文ax -1
+tick 492
+put =中 -1
+new =。\uDE00a 0 1
+wtick
+wtick
+type =。
+wadd -1
+late
+wdrop
+sel -1 4
+code -1
+stash
+wadd -1
+wtick
+sel 0 3
+put =\uD83D\uDE00\uD83D\uD83D -1
+wwake
+finishC
+put =b -1
+appSelect 0 3
+leave 1
+put = 1
+pre 1,0=。
+wadd 0
+report
+back 0 0
+wwake
+new =b\uDE00 2 1
+pre 2,8=a中
+put =a\uD83D\uDE00\uD83D\uDE00 -1
+voice 0,0=。文。
+tick 531
+tick 818
+kcancel
+put =中a。中a文x\uDE00中。a文 -1
+put =。 -1
+tick 904
+report
+tick 433
+voice 0,8=
+tick 484
+ktick
+ktick
+pre 3,8=x。中
+jump 0 15 16 4
+pre -1,8=x。中
+kwrite
+back 1 1
+sel 2 7
+report
+ktick
+ktick
+new =\uD83Dxx。 2 1
+record 5,0=\uDE00ba,0=xb
+ktick
+report
+started 0
+tick 762
+kwrite
+tick 730
+kwrite
+pre 1,0=\uDE00ba,0=xb
+report
+ktick
+kbefore
+tick 838
+ktick
+report
+kwrite
+kwrite
+drops 1
+tick 490
+ktick
+put =\uDE00 -1
+kbefore
+kchanged
+finishC
+new =文xb\uD83D\uDE00 5 0
+pcommitted =“" 1 1
+put =b -1
+back 1 0
+stash
+wadd 300
+finishC
+put =x\uDE00 -1
+finishC
+cancel
+finishC
+late
+wtick
+wtick
+code 1,0=xb,0=文
+pre 0,0=xb,0=文
+pcommitted =)”。 0 4
+wtick
+wtick
+wtick
+wdrop
+stash
+put =中 -1
+appSelect 1 5
+wwake
+new =a 1 1
+ktick
+ktick
+kchanged
+type =(
+kwrite
+inline 0
+pre 6,8=\uDE00\uDE00\uDE00,0=\uD83D\uDE00。
+put =x -1
+kwrite
+kwrite
+kwrite
+report
+kwrite
+put =中中 0
+ktick
+type =(
+tick 744
+finishC
+report
+started 1
+drops 0
+record 4,0=文x\uD83D,0=文
+kwrite
+report
+new =。。 2 1
+pcommitted =(　 1 0
+back 1 0
+wtick
+sel 0 1
+put = 3
+finishC
+finishC
+wtick
+sel 0 2
+wtick
+tick 857
+report
+wtick
+tick 915
+wadd 100
+put =xa -1
+tick 283
+wadd 300
+finishC
+wadd -1
+late
+wadd 233
+around 2 1 =bb 1
+code 0,0=
+new =。。 0 0
+drops 1
+lforget
+report
+leave 1
+avail 0
+drops 1
+land
+sens 1
+inline 0
+report
+field 0
+put =文。 1
+report
+put =文。a 2
+restart 0
+appSets =a
+drops 0
+pforget
+land
+appSets =
+lforget
+drops 0
+report
+drops 1
+new =\uD83D\uDE00bx文 1 1
+sel 4 4
+postland = =\uD83D
+sens 0
+land
+post =\uD83D =
+pre 1,8=文\uDE00
+land
+report
+lforget
+report
+post =\uDE00中 =xb。
+land
+post =xb。 =\uDE00a
+field 1
+pre 2,8=中\uDE00
+report
+postland =\uDE00a =
+appDrop
+appSets =文a\uD83Dba
+postland = =\uD83D
+put =中 -1
+acode =
+sens 1
+type ="
+new =\uD83D\uDE00\uDE00\uDE00 3 1
+post = =x
+land
+land
+sens 1
+post =x =\uDE00。\uD83D\uDE00
+sel 6 3
+sens 1
+delsel
+restart 0
+land
+postland =\uDE00。\uD83D\uDE00 =\uD83D\uD83D\uD83D\uDE00
+sens 1
+land
+jump 5 11 11 9
+tick 769
+report
+report
+tick 444
+stash
+field 0
+postland =\uD83D\uD83D\uD83D\uDE00 =中\uD83D\uDE00
+back 1 0
+appSets =b\uD83D\uDE00。。aa
+late
+new =\uD83D 1 1
+kbefore
+tick 366
+report
+report
+kwrite
+put =中\uD83D\uD83Dx\uD83D\uDE00x\uD83D -1
+put =。文文\uDE00\uDE00。中\uDE00。xx\uDE00 -1
+kwrite
+kwrite
+tick 646
+put =文x\uD83D。文\uDE00文b -1
+kwrite
+drops 1
+kbefore
+put =中文文 -1
+drops 1
+ktick
+put = -1
+put =。a文\uD83D -1
+report
+drops 1
+kbefore
+kwrite
+put =\uD83D\uDE00\uD83Dx文\uD83D\uDE00b\uDE00文文\uDE00\uD83D\uDE00\uD83D\uDE00 -1
+new = 0 1
+ktick
+kwrite
+ktick
+ktick
+tick 489
+kwrite
+ktick
+put =x中。。\uD83D\uDE00\uD83D。a\uD83D\uDE00中\uD83D\uDE00 -1
+tick 965
+put = -1
+report
+report
+put =xa中 -1
+kwrite
+kbefore
+ktick
+kbefore
+kwrite
+put =aa -1
+drops 1
+drops 1
+kwrite
+ktick
+kwrite
+new = 0 1
+judge
+put = -1
+put =文 -1
+ktick
+finishC
+tick 386
+ktick
+pre -1,0=\uDE00
+kbefore
+ktick
+appReplace 1 1 =\uDE00中
+ktick
+tick 311
+pre 0,0=\uDE00
+kbefore
+appSelect 1 3
+started 0
+report
+finishC
+started 1
+tick 479
+kwrite
+pre 1,8=\uD83D
+kwrite
+new =文b 0 1
+ktick
+voice 4,0=,8=\uD83D\uDE00文b
+restart 1
+started 1
+pre 4,0=,8=\uD83D\uDE00文b
+code 4,0=,8=\uD83D\uDE00文b
+pre 3,0=a\uD83D\uDE00,8=
+ktick
+around 1 2 =\uD83D 0
+judge
+report
+ktick
+vrestart 1 0 -1
+judge
+tick 339
+kwrite
+drops 0
+kbefore
+tick 770
+put =文文ab。\uDE00\uD83D中b。b\uDE00 -1
+pre 4,8=\uD83D\uDE00,0=a文
+tick 637
+tick 377
+tick 854
+new =a文b\uDE00a\uDE00 2 1
+drops 0
+tick 718
+voice 3,8=a中。
+avail 1
+appSelect 5 4
+tick 625
+kcancel
+appSelect 9 9
+put = -1
+tick 680
+type =‘
+started 1
+tick 432
+drops 1
+pre 3,0=中中。
+delsel
+kwrite
+put =文\uDE00中 -1
+ktick
+back 1 1
+kwrite
+tick 513
+report
+ktick
+new =\uD83D\uDE00。a\uD83D\uDE00文 0 1
+kchanged
+tick 852
+tick 807
+put = -1
+put =ax\uD83D\uDE00\uD83D\uDE00文。 -1
+kwrite
+appSets =\uD83D文\uDE00\uD83D\uDE00
+report
+appDrop
+drops 0
+tick 524
+drops 0
+type =「
+judge
+kcancel
+pre 2,0=ax
+voice 2,0=ax
+kcancel
+ktick
+put =文b文 -1
+put =中ab\uD83D\uDE00\uDE00b -1
+judge
+drops 1
+tick 934
+new =文 0 1
+finishC
+from 1 0
+land
+report
+drops 0
+field 2
+finishC
+report
+field 1
+lforget
+report
+postland = =中b
+land
+report
+report
+avail 1
+late
+sens 1
+late
+land
+pre 1,0=x
+land
+report
+pre 1,0=x
+new =\uD83Daa 2 1
+tick 923
+drops 1
+tick 720
+tick 784
+kwrite
+kbefore
+drops 1
+tick 374
+put =。\uD83D文b。\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00a -1
+ktick
+ktick
+ktick
+ktick
+kbefore
+put =。 -1
+ktick
+kbefore
+kwrite
+report
+put =。。\uD83D\uDE00\uDE00bb\uD83D中 -1
+ktick
+tick 635
+report
+ktick
+new =a\uDE00 0 1
+wdrop
+wdrop
+wadd 300
+wtick
+wtick
+report
+around 2 1 =\uD83D\uDE00\uDE00 0
+wwake
+type =)
+put =\uD83D\uDE00 -1
+wadd -1
+wadd 100
+tick 532
+wtick
+report
+wadd -1
+tick 924
+changing
+report
+tick 587
+wadd 0
+voice 1,8=。,8=。\uD83D\uDE00
+sel 3 6
+pre 4,8=b\uD83D\uDE00中
+new =文 0 1
+wtick
+wadd -1
+report
+wadd 0
+late
+record 4,0=,0=\uD83D\uDE00文a
+tick 157
+wwake
+report
+del 0 1 0
+sel 0 0
+record -1
+wwake
+wtick
+sel 0 0
+wadd 100
+wwake
+sel 0 0
+quiet sel 0 0
+stash
+pre -1,0=中文\uD83D\uDE00
+wwake
+wadd 100
+appDrop
+new =\uDE00bx 2 0
+ktick
+tick 395
+put =中文 -1
+ktick
+put =。中。。。文b中x -1
+ktick
+tick 957
+ktick
+tick 416
+report
+ktick
+kwrite
+kwrite
+put =文 -1
+ktick
+tick 424
+drops 1
+kwrite
+put =\uDE00a文\uD83D\uDE00 -1
+put =b。中\uD83D\uDE00b\uDE00a -1
+ktick
+put =\uD83D\uDE00\uD83D\uDE00 -1
+put =。文\uD83D\uDE00。xbx。\uD83D\uDE00 -1
+report
+new =\uDE00\uD83D\uD83D\uDE00b\uD83D\uDE00 0 1
+ktick
+kwrite
+kbefore
+drops 1
+kwrite
+put =\uD83D\uDE00\uD83D\uDE00。\uD83D\uDE00文中a\uDE00。\uDE00中b -1
+report
+put =b\uDE00\uDE00\uD83D文a -1
+tick 763
+drops 1
+tick 353
+report
+tick 698
+ktick
+ktick
+tick 883
+put =文文\uDE00b -1
+report
+report
+kwrite
+ktick
+kwrite
+kwrite
+kwrite
+new =a中文x 2 0
+post = =
+field 2
+postland = =\uDE00。
+report
+restart 0
+leave 0
+postland =\uDE00。 =\uDE00
+sens 1
+report
+sens 1
+land
+late
+put =\uD83D\uDE00b\uD83D\uDE00 1
+delsel
+stash
+sens 1
+report
+from 0 12
+offset 2 -1
+land
+report
+land
+stash
+post =\uDE00 =\uD83D
+new =aa。\uDE00a 0 1
+started 1
+kwrite
+appSelect 2 2
+judge
+kbefore
+ktick
+kwrite
+finishC
+report
+type =　
+kwrite
+kwrite
+pre -1,0=
+tick 686
+kwrite
+put =\uDE00 -1
+put =\uDE00a文\uD83D\uDE00文文文 -1
+drops 0
+started 1
+started 1
+kcancel
+finishC
+delsel
+kwrite
+new = 0 1
+ktick
+quiet back 1 0
+finishC
+report
+late
+ktick
+tick 717
+put =中。a。\uD83D\uDE00 -1
+finishC
+judge
+appSelect 6 2
+started 1
+appSelect 5 1
+put =b文中\uD83D\uDE00\uD83D\uDE00中a文 -1
+judge
+put =xb文 2
+appSelect 7 1
+pre -1,0=\uDE00,0=
+pre 1,0=\uDE00,0=
+kwrite
+finishC
+report
+appReplace 6 8 =。中b
+kwrite
+new =\uD83D\uDE00。\uD83D\uDE00。 4 1
+report
+finishC
+pre 0,8=\uDE00
+jump 3 7 -1 5
+pre 0,0=,8=
+wtick
+wwake
+pre 6,8=中b文,8=\uD83D\uDE00x
+wadd -1
+put =中b中 -1
+wdrop
+pre -1,0=
+finishC
+wadd -1
+tick 840
+wwake
+wwake
+wwake
+report
+report
+type =《
+voice 3,0=,8=。\uDE00b
+tick 111
+put =中\uD83D\uDE00 -1
+new =。abxx中 2 1
+report
+voice 0,8=
+lforget
+appSets =中a\uD83D\uDE00
+field 2
+post = =。
+postland =。 =
+sens 1
+sens 1
+land
+voice 0,8=
+report
+land
+appSets =b\uD83D文
+late
+finishC
+pre -1
+sens 1
+snap 0
+land
+pre -1
+report
+appSets =\uD83D\uDE00中中a文
+land
+new = 0 1
+put =。a中\uDE00文中。\uD83D -1
+tick 853
+kbefore
+ktick
+report
+kwrite
+report
+ktick
+ktick
+kwrite
+report
+report
+report
+put =a\uD83D。 -1
+ktick
+kwrite
+ktick
+kbefore
+ktick
+kbefore
+drops 1
+kbefore
+ktick
+put =axx文xx中\uD83D\uDE00 -1
+new =ab 0 1
+put =xa\uD83D 2
+wdrop
+pre 3,0=b。,0=。
+wtick
+quiet del 1 0 1
+put =中\uD83D -1
+restart 1
+appReplace 0 0 =\uDE00\uDE00
+wadd -1
+put =a\uDE00文 -1
+wadd 300
+late
+wtick
+wwake
+wwake
+finishC
+tick 339
+wadd 100
+late
+put =中 -1
+wadd 0
+wadd 463
+pre 2,8=\uD83D\uDE00
+stash
+new =中 1 1
+late
+post =\uDE00a =x中\uD83D
+stash
+pre 4,0=a\uD83D\uDE00a
+land
+postland =x中\uD83D =。
+put =\uD83D\uDE00中 2
+snap 1
+quiet put =a\uDE00a -1
+finishC
+post =。 =中文
+field 2
+report
+postland =中文 =。。
+post =。。 =中
+report
+put =\uD83D\uDE00a文 3
+appSets =\uDE00\uD83Db
+pre 1,8=,8=中
+report
+land
+stash
+land
+post = =文x
+new =\uD83D。\uDE00中 0 1
+kwrite
+kwrite
+ktick
+ktick
+kbefore
+ktick
+kwrite
+tick 998
+put =\uDE00\uD83D\uDE00 -1
+drops 1
+kbefore
+kwrite
+ktick
+report
+kwrite
+ktick
+drops 1
+tick 536
+put =\uDE00文\uD83Da。文\uDE00中 -1
+put =xa\uD83Dx中 -1
+tick 967
+ktick
+tick 333
+drops 1
+new =中\uDE00。ax\uDE00 4 0
+kwrite
+ktick
+tick 358
+put =baa -1
+pre 0,8=\uD83D\uDE00\uDE00\uD83D,0=\uD83D
+finishC
+from 1 0
+judge
+voice 5,0=b\uD83D\uDE00,0=中\uD83D
+put =x\uD83D\uDE00中 3
+code -1
+kwrite
+put =中a文x\uDE00\uD83D\uDE00。\uDE00\uD83D\uD83D\uDE00 -1
+kwrite
+tick 690
+quiet put = -1
+kwrite
+put =文\uD83D\uDE00a\uD83D\uDE00a文文xa -1
+ktick
+tick 886
+put =中\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00中\uD83D\uDE00 -1
+pre 4,0=\uDE00bx,0=\uDE00
+put =\uD83D\uD83D中\uD83Dxb -1
+put =\uDE00中\uD83D -1
+new =中 0 1
+pre 6,8=文\uD83D,0=\uDE00\uD83D\uD83D\uDE00
+put = -1
+finishC
+report
+report
+wdrop
+type =a
+code 3,8=a\uDE00,0=a
+late
+report
+wwake
+stash
+cancel
+finishC
+code -1
+cancel
+around 0 2 =中\uD83D\uD83D\uDE00 0
+tick 26
+voice 0,0=,0=
+put =\uD83D -1
+put =a\uD83D\uDE00 -1
+late
+report
+wtick
+new =a\uD83Dx 1 1
+report
+kwrite
+kwrite
+ktick
+tick 919
+drops 1
+report
+kwrite
+kwrite
+ktick
+kwrite
+kwrite
+ktick
+kwrite
+kwrite
+put =\uDE00baa\uD83D\uDE00。ab文\uD83Db -1
+report
+kwrite
+ktick
+put =中 -1
+ktick
+kwrite
+ktick
+put =\uDE00 -1
+new =a 0 1
+drops 1
+drops 1
+kwrite
+ktick
+put =文。\uDE00b\uD83D\uDE00文文文\uD83D\uDE00 -1
+tick 941
+ktick
+ktick
+kwrite
+kwrite
+ktick
+kwrite
+tick 779
+drops 1
+ktick
+kbefore
+report
+put =a\uD83D\uD83D\uDE00\uD83D\uDE00 -1
+drops 1
+put =中baa\uD83D -1
+ktick
+ktick
+drops 1
+kwrite
+new =b 0 1
+drops 0
+report
+tick 778
+tick 531
+sens 0
+report
+report
+report
+avail 1
+report
+land
+sens 1
+post = =\uD83D\uDE00。
+stash
+report
+post =文\uDE00 =ba
+land
+lforget
+tick 99
+lforget
+sens 1
+report
+stash
+sens 1
+new = 0 1
+pre -1,8=,8=
+pre 0,8=b
+late
+voice -1
+wadd 167
+sel 0 0
+report
+wtick
+wwake
+wadd 0
+late
+wwake
+pre 4,8=a\uDE00\uDE00,8=\uD83D
+stash
+code 1,0=x
+report
+voice 4,8=a\uDE00\uDE00,8=\uD83D
+wadd -1
+late
+sel 3 2
+sel 3 4
+wtick
+pre 4,8=a\uDE00\uDE00,8=\uD83D
+tick 339
+new =x。\uD83D\uDE00a 3 1
+stash
+wdrop
+put =\uDE00中 -1
+finishC
+tick 726
+pre -1
+wtick
+cancel
+pre -1
+tick 19
+voice 1,8=,8=b
+pre 1,8=,8=b
+delsel
+wtick
+restart 1
+tick 711
+pre 1,0=\uD83D
+stash
+stash
+tick 816
+wadd 0
+wwake
+wadd 100
+put = 1
+new =\uD83D\uD83D\uDE00\uD83Dx\uDE00 3 1
+pback
+wtick
+stash
+wadd 100
+wtick
+type =＂
+appDrop
+report
+wtick
+wadd 232
+wtick
+sel 1 5
+stash
+stash
+wdrop
+wtick
+late
+record 3,8=x\uD83D\uDE00
+del 1 1 0
+wadd 100
+finishC
+wtick
+wwake
+finishC
+new =中\uD83D\uDE00文\uDE00中 1 1
+kwrite
+kbefore
+kbefore
+delsel
+tick 808
+judge
+code 0,0=b,8=\uDE00
+kwrite
+tick 699
+report
+voice 4,8=\uDE00\uD83D\uDE00。
+back 0 0
+ktick
+sel 2 13
+tick 763
+ktick
+tick 894
+avail 1
+drops 1
+ktick
+appSets =xax中\uD83D\uDE00b
+kchanged
+put =文 -1
+pre 4,8=b\uD83D,8=\uD83Dx
+new =x 1 1
+put =中 -1
+put =b。 -1
+put =b\uD83D\uDE00a\uD83D\uDE00\uDE00 -1
+kwrite
+report
+tick 628
+report
+put =文b -1
+tick 721
+ktick
+kwrite
+tick 588
+put =\uDE00b\uDE00。中中中 -1
+put =a文\uD83D\uD83D\uDE00b文文中a -1
+ktick
+kwrite
+ktick
+kwrite
+drops 1
+kbefore
+ktick
+kwrite
+tick 634
+drops 1
+new =ax 0 1
+kwrite
+started 1
+report
+finishC
+kwrite
+appDrop
+kwrite
+kchanged
+del 0 1 0
+report
+ktick
+ktick
+kbefore
+kwrite
+put =\uD83Db\uD83D\uDE00\uD83Dx文。\uD83Dx\uDE00b。 -1
+ktick
+tick 736
+report
+report
+judge
+started 1
+tick 385
+report
+pre 1,8=a
+new = 0 1
+report
+ktick
+kbefore
+put =\uDE00\uDE00 -1
+report
+tick 706
+put =\uD83D中。\uDE00中中\uD83D\uD83D -1
+put =文a文文。中。 -1
+kwrite
+tick 779
+drops 1
+kwrite
+report
+put = -1
+ktick
+tick 629
+ktick
+kwrite
+report
+put = -1
+ktick
+drops 1
+drops 1
+kwrite
+new =\uD83Dbbbx 1 0
+ktick
+put =b -1
+put =文\uD83D\uDE00a。\uD83D\uDE00\uD83D\uDE00x中\uDE00\uD83D文 -1
+tick 735
+tick 362
+kwrite
+put = -1
+tick 609
+put =中。。中\uDE00。 -1
+put =\uD83D中\uDE00。ab。\uD83D\uDE00\uD83D文文 -1
+put =\uD83D\uDE00b中。\uD83D\uDE00x\uD83D\uDE00 -1
+put =\uDE00 -1
+report
+drops 1
+ktick
+ktick
+put =xa\uDE00a中。\uD83D\uDE00ba\uD83D\uDE00\uDE00\uDE00 -1
+kwrite
+put =b中x\uD83D\uDE00a\uDE00。。中\uD83D。 -1
+ktick
+put =\uD83Db\uD83D文\uD83D\uDE00xa文b\uD83D -1
+drops 1
+ktick
+put = -1
+new =。文。b 4 1
+stash
+finishC
+appSelect 4 3
+back 1 1
+wadd -1
+wwake
+wtick
+type =’
+wadd 155
+stash
+wadd 300
+report
+wwake
+wadd 300
+wtick
+pre 1,8=\uDE00
+appSelect 1 0
+wadd 61
+wtick
+pre 1,8=\uDE00
+code 1,8=\uDE00
+report
+wtick
+wwake
+new =b 0 0
+ktick
+put = -1
+ktick
+put =中\uDE00xbx\uDE00 -1
+drops 1
+report
+tick 897
+drops 1
+report
+ktick
+ktick
+kbefore
+ktick
+tick 340
+tick 685
+ktick
+ktick
+kbefore
+kbefore
+kwrite
+ktick
+put =文 -1
+put =文。\uDE00x\uDE00文\uD83D\uDE00\uD83D\uDE00文 -1
+ktick
+new =bxaaa中 4 1
+pre -1,8=\uD83D\uDE00bb,8=
+late
+report
+report
+sens 0
+report
+finishC
+stash
+post = =\uD83D\uDE00\uD83D
+lforget
+stash
+tick 924
+avail 1
+report
+postland =\uD83D\uDE00\uD83D =
+land
+from 8 5
+appSets =xa\uDE00文文\uD83D
+late
+offset 1 2
+report
+report
+code 0,0=中,8=\uDE00
+field 0
+new =\uD83D\uD83D\uDE00中文b 1 1
+put = -1
+wdrop
+from 5 5
+wadd 0
+wadd 100
+sel 0 1
+pre 3,0=b。x
+wwake
+wtick
+report
+wadd 100
+put =\uD83D\uDE00中 -1
+tick 794
+back 0 0
+wdrop
+put =\uD83D\uDE00\uD83D\uDE00 -1
+tick 46
+wadd 0
+code 3,0=\uDE00\uDE00\uDE00
+record 1,0=,8=\uD83D
+record -1,0=,8=\uD83D
+sel 11 2
+report
+report
+new =中\uD83D\uDE00文\uDE00。x 7 0
+around 2 2 =\uD83D\uD83D 1
+sel 1 1
+appSelect 0 0
+stash
+wtick
+code -1,8=\uD83D,8=b
+delsel
+late
+wdrop
+put =x。。 3
+wwake
+wdrop
+wadd 126
+late
+wtick
+acode =
+wtick
+put =a -1
+put =\uD83D\uDE00b\uD83D\uDE00 1
+quiet back 1 0
+appSelect 10 7
+wwake
+late
+report
+new =xb 2 1
+put =b中\uD83D -1
+wtick
+wtick
+stash
+wadd -1
+cancel
+report
+wadd 0
+wwake
+put =\uD83D\uDE00\uDE00中 -1
+delsel
+wtick
+report
+late
+late
+stash
+pre -1,0=axa,8=
+finishC
+sel 7 7
+tick 701
+report
+tick 508
+put =\uD83D\uD83D\uDE00 0
+tick 719
+new =文文 0 1
+finishC
+pre 1,8=a\uD83D\uDE00\uD83D
+wadd 281
+wwake
+pre 0,8=
+stash
+wtick
+late
+wtick
+wtick
+stash
+restart 0
+wwake
+report
+pre 0,0=
+report
+wwake
+cancel
+late
+wwake
+fails 0
+wwake
+wtick
+tick 912
+new =ba中中\uD83D\uDE00\uD83D 1 1
+post = =
+code -1
+report
+appSets =
+code -1,0=b
+late
+drops 1
+type =’
+post = =文\uD83D\uDE00\uD83D\uDE00
+lforget
+from 1 0
+field 0
+pre -1,0=b
+sens 1
+pre 1,0=b
+report
+pre 1,0=b
+report
+put =\uDE00 2
+report
+land
+report
+drops 1
+finishC
+new =。中 1 0
+ktick
+kwrite
+report
+ktick
+kwrite
+kwrite
+ktick
+put =中a。\uD83D中。。文。中b -1
+kwrite
+kwrite
+kwrite
+ktick
+kbefore
+drops 1
+kbefore
+ktick
+report
+tick 451
+kwrite
+drops 1
+drops 1
+kwrite
+kwrite
+drops 1
+new =\uD83D\uDE00\uDE00 3 1
+drops 1
+lforget
+put =x文 1
+post = =
+postland = =。中
+post =。中 =\uD83Da
+field 2
+late
+code 0,0=\uD83D文b,0=a\uD83D\uDE00
+land
+del 2 0 1
+cancel
+sens 1
+from 2 0
+appSelect 2 2
+postland =\uD83Da =文x
+tick 803
+post =文x =
+postland = =\uD83D\uDE00\uDE00
+postland =\uD83D\uDE00\uDE00 =ba中
+appReplace 1 2 =
+land
+pre 0,8=
+field 2
+new =文 1 1
+land
+put = 1
+put =中\uD83D 1
+type =“
+code -1
+field 0
+postland = =xxx
+land
+pre 1,8=b
+report
+finishC
+late
+restart 0
+appReplace 3 3 =
+finishC
+jump 1 2 -1 1
+report
+around 1 0 =文 0
+pre -1
+land
+lforget
+post = =
+stash
+sel 0 2
+new =\uDE00中中\uD83D\uDE00 0 1
+put = 0
+tick 624
+ktick
+stash
+drops 1
+put =a\uD83D\uDE00 0
+drops 1
+tick 728
+tick 579
+started 1
+kchanged
+kwrite
+judge
+started 1
+kchanged
+report
+fails -
+put =文中文\uDE00 -1
+put =。\uD83D\uD83D -1
+appSelect 3 3
+put =\uD83D\uDE00 0
+type ="
+late
+tick 984
+new =\uD83D\uDE00\uDE00。 1 1
+kwrite
+put =x -1
+report
+kwrite
+tick 447
+tick 303
+kwrite
+put =b\uDE00文 -1
+ktick
+put =\uDE00bb\uD83Dx文b\uD83D\uDE00\uD83D\uDE00b -1
+report
+put =中中中\uD83Db文 -1
+tick 817
+ktick
+ktick
+report
+kwrite
+kwrite
+drops 1
+drops 1
+put =。bbb。\uDE00文。。。\uD83D\uDE00 -1
+kwrite
+drops 1
+kbefore
+new =文\uD83Dab文x 3 0
+kbefore
+put =\uD83D\uDE00x文。\uD83Dax\uD83D\uDE00 -1
+put =文x\uDE00\uD83D\uDE00\uD83D -1
+report
+put =x\uDE00。 -1
+tick 898
+put =x\uD83D\uDE00bb文\uD83D中 -1
+drops 1
+report
+tick 660
+tick 448
+drops 1
+put =中x\uDE00b中ba\uD83D -1
+kbefore
+kwrite
+kwrite
+put =b中\uD83D文\uD83D\uDE00x\uD83D\uDE00文 -1
+put =\uDE00文 -1
+kbefore
+ktick
+drops 1
+kbefore
+put =b文x\uD83D\uDE00\uD83Db中\uD83D\uDE00文\uD83D -1
+ktick
+new =x\uD83D\uDE00中xb\uDE00 7 1
+post = =文文。
+put =。 2
+sens 0
+voice 2,8=,0=\uD83D\uDE00
+pforget
+report
+land
+restart 0
+land
+postland =文文。 =\uD83D
+post =\uD83D =文
+report
+postland =文 =\uD83D\uDE00x
+field 1
+bcode =xx
+post =\uD83D\uDE00x =
+reveal null
+post = =文。
+appSets =x中
+postland =文。 =\uD83Db
+finishC
+postland =\uD83Db =
+drops 1
+post =\uDE00 =ax\uDE00
+new =\uD83D文 2 1
+appSets =\uD83D\uDE00。文b
+late
+report
+post = =中
+land
+report
+postland =中 =\uDE00文\uDE00
+post =\uDE00文\uDE00 =xa
+report
+report
+pre -1,0=x
+stash
+delsel
+appSets =\uDE00aa
+post =xa =a文
+tick 926
+post =a文 =\uDE00
+late
+report
+leave 0
+post =\uDE00文 =\uD83Db\uD83D
+land
+post =。\uD83D =文文\uD83D\uDE00
+report
+new =a。。\uD83D\uDE00\uD83D 2 1
+put =xa文 -1
+kwrite
+report
+report
+put =\uDE00b文a。中文中 -1
+report
+kwrite
+ktick
+ktick
+kwrite
+kwrite
+ktick
+tick 443
+kwrite
+ktick
+ktick
+kbefore
+kwrite
+ktick
+kwrite
+put =\uD83D中 -1
+put = -1
+put =b文a -1
+ktick
+new =文文\uDE00b\uDE00\uDE00 3 1
+ktick
+stash
+kwrite
+put =\uD83D -1
+report
+put =a中ba。a\uDE00\uDE00。。文 -1
+kwrite
+stash
+kwrite
+code 2,8=b文\uD83D\uDE00
+report
+type =　
+judge
+kchanged
+offset 0 -2
+tick 546
+judge
+vrestart 1 11 2
+kwrite
+put =\uDE00\uD83D。b\uD83D\uDE00b -1
+kwrite
+ktick
+judge
+pre -1
+new =b\uD83D 1 1
+wadd -1
+wwake
+voice -1,0=,8=
+pre 6,0=。x,0=\uD83D\uDE00\uD83D\uDE00
+tick 611
+report
+wwake
+finishC
+wtick
+pre 0,8=
+late
+sel 7 7
+put =。。a -1
+report
+report
+late
+wadd 0
+vrestart 1 12 2
+record 1,0=文
+wadd 300
+wdrop
+wtick
+sel 7 11
+finishC
+new = 0 1
+kwrite
+drops 1
+pre 1,0=\uDE00中,0=
+tick 426
+kchanged
+drops 1
+tick 732
+ktick
+kwrite
+put = -1
+kchanged
+delsel
+code 1,0=文文。
+pre 3,8=,8=文b文
+kwrite
+ktick
+started 0
+put =。 -1
+pre 0,8=\uD83D
+tick 825
+kcancel
+put =文\uDE00 0
+kcancel
+started 1
+new =。b 1 0
+put =中\uD83D\uDE00\uD83D\uDE00 1
+pre 3,0=\uD83D\uDE00\uD83D\uDE00
+put = 0
+leave 0
+tick 578
+around 2 1 =。文 1
+kwrite
+kbefore
+ktick
+put =x -1
+kbefore
+kcancel
+kchanged
+put =\uD83D -1
+kcancel
+tick 431
+report
+finishC
+type =”
+kcancel
+put =文 1
+put =x\uD83Dx -1
+pre 5,8=\uD83D\uDE00b\uD83D\uDE00
+from 0 14
+new =中\uD83D\uDE00ax 3 1
+kbefore
+pre 1,8=b,8=b文
+kchanged
+ktick
+started 1
+report
+finishC
+started 1
+drops 1
+put =x\uDE00中 -1
+voice -1
+put =中 -1
+stash
+ktick
+ktick
+put = 2
+drops 1
+kcancel
+drops 1
+tick 466
+tick 878
+pre -1,8=x
+put =\uDE00\uD83D -1
+pre 4,0=x,8=中\uD83D\uDE00
+new =b文 1 1
+kwrite
+tick 532
+ktick
+put =中\uDE00 -1
+tick 645
+drops 1
+put =aa\uD83D\uDE00axb -1
+kbefore
+report
+put =。。中a中\uD83D\uDE00\uD83D -1
+ktick
+drops 1
+kbefore
+put = -1
+report
+kwrite
+ktick
+kwrite
+tick 704
+ktick
+kwrite
+ktick
+kwrite
+report
+new = 0 1
+kbefore
+kbefore
+report
+tick 990
+put =b\uD83D\uDE00x。文\uD83D\uDE00ax\uD83D -1
+kwrite
+drops 1
+tick 961
+ktick
+ktick
+kwrite
+kwrite
+ktick
+ktick
+kwrite
+put =xa中\uD83D\uDE00 -1
+report
+tick 478
+report
+tick 895
+tick 337
+kbefore
+kwrite
+kbefore
+new =\uDE00\uDE00x中\uD83D\uDE00b 6 1
+wtick
+finishC
+wadd 300
+pre 1,0=\uDE00
+vrestart 0 -1 4
+pre 2,0=\uDE00文
+offset 1 1
+tick 112
+wadd 100
+wdrop
+wdrop
+wtick
+wwake
+late
+report
+jump 7 1 7 6
+pre 2,8=中。
+sel 8 1
+wdrop
+report
+finishC
+wwake
+stash
+wwake
+new =\uD83D\uDE00。bb文文 4 1
+report
+around 0 1 =中\uDE00\uDE00 0
+drops 0
+tick 672
+post =a =b文
+report
+tick 822
+stash
+postland =b文 =。
+type =　
+code 4,0=。\uD83D\uDE00,8=中
+land
+pre 1,0=,0=。
+appSets =ax。
+report
+post =。 =ba
+jump 1 0 2 -1
+appSelect 0 0
+pre 3,0=\uDE00\uDE00x
+pre 3,0=\uDE00\uDE00x
+type =(
+stash
+sens 1
+finishC
+new =\uD83D。中 3 1
+kwrite
+pre 1,0=a\uD83D\uDE00
+put =bxx\uD83Db\uDE00文中 -1
+kwrite
+code 0,8=xx\uD83D,0=\uD83D。b
+vrestart 0 9 7
+kwrite
+ktick
+tick 949
+cancel
+kwrite
+put =bb文文文a文 -1
+ktick
+pre 1,0=中
+kwrite
+kchanged
+ktick
+tick 609
+finishC
+judge
+ktick
+kwrite
+judge
+tick 615
+new =\uD83D。x\uD83D\uDE00\uD83D 5 1
+ktick
+put =x中\uD83D\uDE00\uD83D\uDE00。x\uDE00文 -1
+kbefore
+kwrite
+kbefore
+report
+drops 1
+kwrite
+put =a\uDE00\uDE00b。中x\uD83D\uDE00\uD83D\uDE00xb -1
+kwrite
+put =\uDE00\uD83D\uDE00x\uDE00\uDE00中 -1
+kwrite
+ktick
+put = -1
+ktick
+drops 1
+put =文。\uD83D\uD83D\uDE00\uD83D\uDE00b文文 -1
+ktick
+put =中a\uDE00\uD83D\uD83D\uDE00b文文 -1
+put =aab -1
+kwrite
+put =x\uD83D\uDE00。文\uD83D\uDE00中b\uD83D\uDE00\uDE00 -1
+ktick
+drops 1
+new =。中 1 1
+report
+kwrite
+put =a中a -1
+drops 1
+put =ax\uDE00\uD83D\uDE00中文中x\uD83D -1
+put =a。文x。b。x\uDE00 -1
+kbefore
+put =\uD83Dxa文文中a文x\uD83D\uDE00\uDE00 -1
+kwrite
+tick 980
+kwrite
+put =xx\uD83D\uDE00abb\uD83D\uDE00b中b文 -1
+ktick
+kwrite
+put =b\uD83D。文\uDE00\uD83D文ax\uDE00ba -1
+kwrite
+ktick
+ktick
+tick 375
+put =\uD83D文 -1
+put =文中文 -1
+kwrite
+put =\uD83Dbx。\uD83D\uDE00\uDE00\uD83D\uDE00\uD83D\uDE00b -1
+kbefore
+new =x 1 1
+post = =
+sens 1
+post = =。
+field 0
+offset 1 1
+land
+appSelect 1 1
+post =。 =
+pre 3,0=b,8=\uD83D文
+tick 605
+report
+code 3,0=x文中
+land
+drops 0
+jump 4 2 0 -1
+sens 1
+pre 3,0=b,8=\uD83D文
+stash
+finishC
+land
+code 2,8=中x
+field 0
+pre -1
+appSelect 4 2
+new =。\uD83D 2 1
+put =\uD83D\uDE00\uD83D\uDE00\uD83D中\uD83D\uDE00\uDE00x\uD83D\uDE00中 -1
+kbefore
+drops 1
+ktick
+put =\uDE00中\uD83D中 -1
+kwrite
+kwrite
+tick 843
+put =\uD83D中\uD83D中\uDE00\uD83D\uDE00bxx\uD83D\uDE00 -1
+drops 1
+kwrite
+put = -1
+put =。\uD83D\uDE00文\uD83Da -1
+put =。a\uD83D\uDE00\uD83D\uD83Db -1
+report
+ktick
+kbefore
+kwrite
+kbefore
+kwrite
+kbefore
+kwrite
+ktick
+kwrite
+new =。\uD83D\uDE00文 4 1
+appSets =。xax\uD83D\uDE00
+pre 1,0=a
+finishC
+pre 0,0=b,0=\uD83D
+back 0 1
+late
+post =a\uD83D\uDE00 =ax
+report
+land
+report
+report
+tick 309
+report
+stash
+pre 3,0=a。,8=a
+sens 1
+post =ax =x中
+put =aa\uD83D 1
+land
+late
+pre 1,8=\uD83D
+around 1 2 =中文 0
+land
+report
+new =b\uDE00\uD83D\uDE00中\uD83D\uDE00文 0 1
+tick 781
+kbefore
+put =b\uDE00a\uD83D\uDE00b文 -1
+kwrite
+report
+put =中文b文xx\uDE00\uDE00\uD83D\uDE00\uD83D\uDE00文 -1
+put =文\uD83D -1
+ktick
+tick 464
+kwrite
+drops 1
+ktick
+report
+drops 1
+kwrite
+drops 1
+report
+kbefore
+put = -1
+kwrite
+kwrite
+kwrite
+put =xb\uDE00\uDE00中a中 -1
+report
+new =中x 0 1
+ktick
+kwrite
+ktick
+kwrite
+put =中b中\uD83D\uDE00文\uDE00\uD83Dxx文\uDE00\uD83D\uDE00 -1
+put =文中\uD83D文。中\uD83D\uDE00 -1
+kbefore
+ktick
+ktick
+ktick
+ktick
+kbefore
+drops 1
+drops 1
+tick 707
+ktick
+kwrite
+kwrite
+ktick
+report
+put =x。a\uD83D\uDE00中 -1
+ktick
+report
+put =中b\uDE00中 -1
+new =x。b中文 4 0
+late
+wwake
+pre 4,8=。。,8=a中
+report
+pre 0,0=
+wtick
+vrestart 0 9 4
+wtick
+wadd 0
+sel 7 9
+pre 1,8=中中
+appSets =\uDE00文
+pre 2,8=中中
+wadd -1
+pre 0,8=中中
+late
+wadd 0
+wwake
+stash
+report
+wwake
+tick 937
+pre 2,0=,0=。文
+finishC
+new =\uDE00文\uD83D\uDE00中 4 1
+wadd 300
+pre -1,8=
+code 4,0=\uD83D\uDE00a,8=文
+cancel
+wadd 100
+put = -1
+report
+record 3,0=文文。,8=aa
+appSelect 5 2
+jump 3 3 0 6
+del 2 2 0
+type =」
+wadd 300
+wtick
+late
+wtick
+wwake
+put =xa -1
+wtick
+put =bb -1
+put =a 1
+late
+tick 429
+report
+new =文a 0 0
+put =\uD83D\uDE00 -1
+report
+del 0 2 1
+judge
+ktick
+ktick
+started 1
+tick 358
+put =文。\uDE00a中x。bb -1
+put =b\uD83D\uDE00。\uD83D\uD83D\uD83D。文 -1
+type =(
+kbefore
+quiet del 1 0 1
+ktick
+finishC
+leave 0
+finishC
+started 1
+tick 659
+kbefore
+code 1,0=。,8=
+put =bx 2
+put =a\uDE00b\uDE00文\uD83D\uDE00中a -1
+kwrite
+new =。\uD83D中x 1 0
+finishC
+lforget
+sens 0
+report
+sens 1
+appSelect 0 4
+lforget
+quiet back 1 0
+voice 4,0=xa,0=文文
+del 1 2 1
+report
+pre -1
+land
+post = =
+lforget
+report
+code 1,8=\uD83D
+sens 1
+vrestart 0 0 1
+report
+report
+field 1
+sens 1
+report
+new =b文\uDE00 1 1
+land
+sens 0
+sens 1
+tick 798
+appDrop
+field 1
+report
+land
+report
+stash
+post = =中
+code 0,8=
+appSets =aa\uD83D\uDE00\uD83D\uDE00
+code 3,8=中x\uD83D,0=
+land
+sens 1
+lforget
+finishC
+field 1
+stash
+quiet del 1 0 1
+leave 1
+voice 1,8=x
+around 2 1 =\uD83D文 1
+new =文 0 1
+tick 570
+drops 1
+kbefore
+drops 1
+report
+put =\uD83D\uDE00文 -1
+put =b\uD83D\uD83D\uDE00\uD83D\uD83D -1
+report
+put =文 -1
+kbefore
+tick 968
+kwrite
+kbefore
+ktick
+kwrite
+kbefore
+ktick
+put =x -1
+tick 984
+report
+ktick
+kwrite
+put =\uD83Dxb文a -1
+drops 1
+new =\uD83D\uDE00ab。a 1 1
+ktick
+put = -1
+ktick
+report
+put =\uD83D\uD83D -1
+kwrite
+kwrite
+tick 707
+ktick
+drops 1
+ktick
+tick 812
+ktick
+put =aax\uDE00a中\uD83D\uDE00ba\uD83D -1
+tick 910
+kbefore
+kbefore
+ktick
+kwrite
+ktick
+drops 1
+put =axa文文\uD83D -1
+put =\uD83D\uDE00。\uD83D\uDE00。\uD83D -1
+kbefore
+new =a\uD83D\uDE00中 2 0
+report
+judge
+from 3 2
+put =xbaba -1
+kwrite
+delsel
+kwrite
+kwrite
+ktick
+around 1 1 =\uD83Db -1
+started 1
+pre 1,8=a,0=
+drops 1
+ktick
+kcancel
+report
+ktick
+finishC
+report
+kcancel
+put =\uDE00\uD83D\uDE00b中xa。\uDE00文b -1
+bcode =
+drops 1
+cancel
+new =b 1 1
+quiet put =\uD83D\uDE00。文 -1
+put =\uD83D\uDE00 -1
+kcancel
+kchanged
+finishC
+tick 400
+put =a中中x\uD83Db中\uD83D\uDE00 -1
+judge
+tick 751
+pre 1,8=\uDE00,0=。。\uDE00
+report
+started 1
+voice -1
+offset -1 1
+kbefore
+kwrite
+put =\uD83D\uDE00文b -1
+kwrite
+started 1
+pback
+from 2 15
+tick 960
+tick 856
+ktick
+new =aa中 0 1
+ktick
+kwrite
+put = 0
+kwrite
+put =xxb -1
+kcancel
+ktick
+appSelect 4 2
+back 1 0
+kwrite
+offset 0 -2
+ktick
+quiet del 1 0 1
+ktick
+jump 0 1 0 1
+kcancel
+started 0
+put =。x -1
+bcode null
+tick 468
+tick 746
+type =)a
+kcancel
+snap 0
+new =\uD83D中bx\uD83D文 0 0
+ktick
+kwrite
+kbefore
+tick 695
+tick 677
+kwrite
+tick 830
+put =x -1
+kwrite
+drops 1
+drops 1
+ktick
+put =\uD83D。。 -1
+put =xb -1
+report
+drops 1
+drops 1
+put =文 -1
+ktick
+kbefore
+drops 1
+tick 656
+drops 1
+kwrite
+new =b\uD83D\uDE00文 0 1
+late
+from 2 0
+stash
+report
+stash
+record 1,8=b\uD83D\uDE00文,0=
+stash
+tick 36
+stash
+pre -1,8=b\uD83D\uDE00文,0=
+report
+wtick
+stash
+wadd 0
+changing
+wadd 100
+wwake
+stash
+delsel
+wadd -1
+put =x -1
+wtick
+type =　
+tick 232
+new =文x\uD83D。\uDE00\uD83D 4 0
+finishC
+finishC
+code 3,8=\uD83D\uDE00x
+wtick
+sel 4 0
+judge
+put =。\uD83D\uD83D 1
+wtick
+report
+pre 4,8=。\uD83D\uDE00b
+report
+wdrop
+report
+wadd 100
+wadd 309
+finishC
+late
+wwake
+report
+put =x\uD83D\uDE00 -1
+wadd -1
+stash
+tick 89
+pre 3,0=。xb,0=
+new =\uDE00a 1 1
+kchanged
+kwrite
+started 1
+kcancel
+ktick
+finishC
+kchanged
+put =。\uDE00。x -1
+back 1 0
+finishC
+tick 329
+kwrite
+kwrite
+ktick
+sel 0 3
+type =”。
+ktick
+kwrite
+ktick
+drops 1
+cancel
+report
+report
+leave 0
+new = 0 1
+record 1,0=中,8=
+cancel
+land
+appSelect 0 0
+postland = =\uD83D\uD83D\uDE00
+land
+post =\uD83D\uD83D\uDE00 =
+judge
+pre 2,8=文中
+land
+lforget
+delsel
+appSelect 1 3
+pre 3,8=文\uD83D\uDE00
+field 2
+drops 1
+lforget
+land
+report
+post = =。x
+sel 1 -1
+land
+pre 1,0=a文,0=a
+appSelect 0 4
+new =\uDE00a\uD83D\uDE00文文文 1 1
+put =\uDE00b\uDE00中 -1
+kwrite
+kbefore
+ktick
+kbefore
+put =\uD83D\uDE00b中 -1
+kwrite
+kbefore
+tick 994
+kbefore
+ktick
+report
+put =中文ab。\uDE00\uD83D\uDE00b\uD83Dx文x -1
+kwrite
+put =x中\uDE00bba\uD83D文 -1
+kwrite
+ktick
+put =中x\uD83D。中b\uD83Daa -1
+put =中。\uDE00。文b\uDE00\uD83Dx\uD83D -1
+ktick
+put =\uD83D文中中a\uD83D\uD83Dbax中 -1
+ktick
+ktick
+put =xbbaa\uD83D\uDE00。\uD83D\uDE00ab -1
+new =\uD83D\uD83D\uDE00中x 0 1
+wadd 0
+offset 1 -2
+pre 1,8=a,8=
+finishC
+put =\uD83Dx。 -1
+wadd 122
+wadd 17
+wadd -1
+stash
+record 0,0=
+wwake
+acode =x\uD83Dx
+pre 0,8=,8=
+sel 3 1
+wtick
+wadd 300
+appReplace 2 4 =ba
+wdrop
+tick 997
+back 0 0
+wwake
+wtick
+tick 891
+put =a -1
+new =中 0 1
+jump 1 2 1 1
+around 1 2 =\uDE00文 2
+code 4,0=x文,0=文\uDE00
+late
+wadd -1
+put =。\uDE00。 -1
+sel 4 3
+sel 5 0
+report
+wdrop
+wwake
+back 1 0
+finishC
+wadd 100
+pre 1,0=a
+type =「
+wtick
+wadd -1
+put = -1
+stash
+put =a中 2
+pback
+wadd -1
+cancel
+new =aa中 0 0
+tick 706
+field 2
+land
+postland = =。\uDE00
+appReplace 4 4 =中
+put =。\uD83D\uDE00 1
+post =。\uDE00 =\uDE00\uDE00b
+report
+postland =\uDE00\uDE00b =
+sens 1
+field 0
+appSets =
+report
+stash
+postland = =
+tick 145
+drops 1
+report
+report
+postland = =\uDE00x
+report
+postland =\uDE00x =文
+report
+stash
+new =。。\uD83Db文\uDE00 1 1
+appSelect 4 0
+sel 0 6
+tick 986
+wwake
+report
+appSelect 2 5
+wwake
+quiet put =a。\uD83D\uDE00 -1
+wadd 300
+report
+wwake
+wwake
+wadd -1
+put =\uDE00\uDE00中 2
+wtick
+stash
+put =\uD83D\uDE00\uD83D\uDE00。 -1
+report
+put =\uD83D。\uD83D\uDE00 -1
+late
+around 0 2 = 0
+put =a\uD83Da -1
+late
+pre 4,0=中\uD83D,0=xb
+new =a 0 0
+sens 0
+finishC
+pre 5,8=文,8=\uD83D\uDE00文x
+appReplace 3 6 =
+stash
+late
+appSets =a\uD83D\uDE00b\uD83D\uDE00a\uD83D
+sens 1
+pre 5,8=文,8=\uD83D\uDE00文x
+sens 1
+land
+stash
+late
+pre 3,0=,0=\uDE00bb
+sens 1
+post = =
+post = =
+finishC
+leave 1
+appSets =xa
+pre -1,8=,8=
+report
+land
+pre 1,8=,8=\uDE00中
+new =中\uDE00\uD83D\uDE00\uD83D\uDE00 0 0
+sel 6 4
+wwake
+wwake
+late
+late
+tick 590
+tick 145
+wadd 237
+wadd 300
+report
+wtick
+tick 888
+report
+wdrop
+cancel
+pre 3,0=\uD83D\uDE00。
+cancel
+wtick
+wwake
+back 1 0
+late
+put =b -1
+finishC
+put =ab文 -1
+new =a。\uD83D\uDE00 2 1
+tick 639
+pre 5,8=\uD83D\uDE00\uD83D\uDE00b
+tick 293
+late
+wadd 177
+late
+wtick
+pre 6,8=\uD83D\uDE00\uD83D\uDE00b中
+quiet back 1 0
+wadd -1
+sel 6 8
+late
+appSelect 1 3
+finishC
+sel 5 0
+wtick
+put = -1
+put = -1
+put =ba -1
+code 2,8=,8=\uD83D\uDE00
+offset -2 1
+finishC
+wwake
+appReplace 11 11 =\uDE00
+new =\uD83D\uDE00x 2 1
+late
+stash
+stash
+finishC
+put =\uD83D -1
+wdrop
+wadd 0
+wadd 300
+wadd 0
+put =x中\uD83D -1
+put = -1
+wadd 0
+wtick
+stash
+jump 2 4 0 8
+wadd 0
+reveal 2
+sel 0 6
+sel 7 0
+late
+wadd 150
+report
+late
+wtick
+new =\uD83D\uDE00\uD83D\uDE00\uD83Dab文 4 0
+field 1
+land
+report
+drops 0
+tick 746
+pre 2,0=中。,0=中\uD83D\uDE00b
+put =\uD83D\uDE00 1
+appSelect 2 7
+land
+pre 0,8=
+lforget
+drops 0
+back 1 0
+tick 540
+appDrop
+post = =
+report
+finishC
+sens 1
+report
+postland = =
+sens 1
+report
+restart 1
+new =a 0 1
+post = =ba\uD83D\uDE00
+report
+appSets =b
+pre 0,0=。,8=文文
+land
+lforget
+post = =
+land
+land
+drops 1
+appSets =中\uD83D
+code 0,0=
+jump -1 2 1 -1
+appSets =\uD83D
+postland = =
+sens 0
+code 0,8=
+postland = =xx
+report
+field 1
+report
+drops 0
+snap 1
+postland =xx =b\uDE00\uDE00
+new = 0 1
+avail 1
+late
+report
+report
+postland = =a
+jump 2 2 2 2
+post =a =x
+sens 0
+tick 195
+stash
+jump 2 1 -1 2
+tick 788
+back 1 0
+appSets =
+sens 1
+post =x =a\uDE00
+offset 1 -1
+land
+report
+stash
+lforget
+pre 0,8=a。x,8=\uD83D\uDE00文
+report
+late
+new =文a文\uDE00\uD83D\uDE00 1 1
+record 0,0=
+tick 601
+appDrop
+tick 132
+wadd 300
+restart 0
+appSets =\uD83D\uDE00xb文bb
+report
+wadd 100
+quiet sel 2 3
+finishC
+wwake
+stash
+wadd 100
+wwake
+sel 5 2
+appDrop
+wdrop
+stash
+wwake
+put = -1
+wwake
+wtick
+pre 0,8=中b文
+new =。\uD83D\uDE00ax 3 0
+ktick
+ktick
+put =。\uD83D中中x\uD83D中a\uD83D\uDE00b中a -1
+put =aa。\uD83D -1
+tick 929
+kwrite
+report
+drops 1
+report
+tick 680
+drops 1
+kbefore
+kbefore
+ktick
+kwrite
+kbefore
+put =中a中a\uD83D\uDE00\uD83D文 -1
+put =文\uDE00b。。bx\uD83D\uD83D\uD83D\uDE00 -1
+put =文xbb\uD83Db\uD83D\uDE00a\uD83D -1
+ktick
+ktick
+kwrite
+report
+ktick
+new = 0 1
+report
+report
+put =中\uDE00 2
+wwake
+wadd 0
+report
+leave 1
+wwake
+wdrop
+put =\uD83Dx。 -1
+finishC
+wtick
+wadd 100
+stash
+wwake
+wdrop
+appSets =a
+put =bb -1
+report
+pre 3,8=,0=。文。
+wtick
+report
+wadd 144
+reveal 0
+new =中ab\uDE00 0 1
+wadd 300
+wadd 100
+report
+pre -1
+wdrop
+report
+wadd 100
+vrestart 0 -1 3
+wwake
+late
+del 2 1 1
+wadd 100
+tick 259
+tick 2
+code 5,0=中x\uDE00,8=\uD83D中
+bcode =文\uD83D\uDE00
+leave 0
+wadd 118
+code 1,0=\uD83D\uDE00b。
+pre -1
+wadd 0
+wwake
+put =\uD83D\uDE00 -1
+tick 290
+new =。bx中 0 0
+wtick
+wtick
+wadd -1
+wtick
+wdrop
+report
+tick 902
+wadd 100
+tick 601
+stash
+tick 961
+wtick
+wwake
+wadd 100
+wdrop
+pre -1
+stash
+sel 5 -1
+wtick
+wdrop
+appReplace 1 1 =\uDE00\uDE00\uDE00
+wadd 50
+finishC
+tick 384
+new =bab 0 1
+put = -1
+drops 1
+put =a文\uD83D\uDE00b\uD83D\uDE00xb文\uDE00\uD83Da。 -1
+put =xa\uD83D\uD83D中。a中\uD83D\uDE00 -1
+report
+kwrite
+drops 1
+report
+ktick
+ktick
+kwrite
+tick 932
+ktick
+kwrite
+tick 839
+drops 1
+drops 1
+ktick
+report
+kwrite
+kbefore
+ktick
+drops 1
+ktick
+new =\uDE00\uDE00\uD83D。 3 1
+put =\uDE00中\uD83D\uDE00 -1
+ktick
+put =文 -1
+put = -1
+report
+ktick
+kbefore
+judge
+put =\uD83D\uDE00中。 -1
+back 1 1
+appDrop
+kcancel
+kwrite
+pre 2,8=ab
+judge
+put =b文中 -1
+code -1,8=
+voice 3,8=\uD83D中中
+ktick
+appDrop
+ktick
+pre -1
+pcommitted =”《 0 14
+put =。\uD83D文\uDE00\uD83D\uDE00b。x。\uD83D -1
+new =中b\uD83D。文 5 0
+finishC
+quiet sel 3 1
+leave 0
+put =\uDE00bx\uD83D\uDE00b文。文 -1
+snap 0
+ktick
+ktick
+kwrite
+pre 3,8=\uD83D,8=\uDE00文
+pre 3,8=\uD83D,8=\uDE00文
+put =中文 -1
+kchanged
+kbefore
+tick 451
+changing
+put =\uD83D\uDE00ab中中。x文中x -1
+ktick
+judge
+ktick
+put =\uD83Dx。 -1
+late
+kwrite
+drops 1
+put =。a\uDE00 -1
+new =bb文 3 0
+stash
+stash
+report
+back 1 0
+lforget
+drops 0
+leave 1
+report
+sens 0
+stash
+report
+report
+finishC
+field 1
+tick 999
+pre 3,0=\uDE00。a
+report
+postland = =b\uD83D
+sens 1
+land
+report
+post =b\uD83D =
+del 0 0 0
+land
+new =\uD83D\uDE00 2 1
+sens 1
+post = =a
+post = =
+finishC
+appSelect 1 0
+inline 0
+stash
+post =文\uD83D\uDE00 =
+stash
+type =)a
+late
+report
+land
+pre 3,0=bx\uD83D,8=
+record 3,8=,8=文\uD83D\uDE00
+sens 0
+lforget
+land
+finishC
+late
+judge
+stash
+voice 1,8=b
+report
+new =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00中。 8 0
+drops 1
+late
+jump 5 7 8 -1
+field 1
+pre 2,8=中文
+cancel
+finishC
+report
+post = =\uD83D
+postland =\uD83D =。b
+land
+lforget
+field 2
+post =。b =b
+pre 1,0=。a,8=文\uD83D
+stash
+report
+field 0
+tick 558
+finishC
+report
+report
+stash
+back 1 0
+new =ax。\uD83D 1 1
+put =文b\uDE00x -1
+ktick
+kwrite
+ktick
+ktick
+ktick
+report
+ktick
+ktick
+ktick
+report
+kwrite
+tick 898
+kwrite
+ktick
+put =\uD83D。x\uD83D\uDE00x中文 -1
+tick 860
+report
+put =\uD83D\uDE00。中文。\uD83D\uDE00b -1
+kwrite
+tick 425
+report
+kbefore
+ktick
+new = 0 1
+late
+voice -1,0=
+land
+put =中 1
+put =axx 0
+lforget
+appSelect 0 0
+land
+pre 0,8=\uD83D
+lforget
+report
+stash
+code -1
+report
+report
+sens 1
+finishC
+appSets =x。
+appSets =
+pre 1,8=中
+post = =。
+sens 1
+late
+land
+new =。\uDE00 1 1
+report
+drops 1
+ktick
+ktick
+drops 1
+ktick
+ktick
+kwrite
+drops 1
+kbefore
+kwrite
+kwrite
+kwrite
+put = -1
+ktick
+put =中\uD83D\uDE00b。\uD83D\uDE00a文 -1
+kwrite
+kbefore
+kwrite
+put =文\uD83D -1
+drops 1
+kwrite
+put =bbb -1
+report
+new =中 0 1
+kwrite
+put = -1
+restart 1
+restart 0
+ktick
+tick 362
+kwrite
+pre 1,8=\uD83D
+judge
+started 1
+put = 1
+kwrite
+kwrite
+drops 1
+finishC
+put =xa中\uD83D -1
+judge
+record -1,8=文\uDE00,0=\uD83D\uDE00中
+voice 1,8=文\uDE00,0=\uD83D\uDE00中
+tick 981
+record 5,8=文\uDE00,0=\uD83D\uDE00中
+put =\uD83D -1
+kwrite
+kwrite
+new =文\uD83D\uDE00\uD83D 0 1
+ktick
+ktick
+ktick
+put =x\uD83D\uDE00b。中ba\uD83D。b -1
+kwrite
+kwrite
+put =\uD83Dx -1
+ktick
+ktick
+tick 618
+kwrite
+ktick
+ktick
+report
+kbefore
+report
+drops 1
+kwrite
+put =\uDE00bx\uD83D\uDE00bb。中中 -1
+put =b\uDE00 -1
+ktick
+kwrite
+kbefore
+tick 338
+new =\uD83D\uDE00。文 4 1
+report
+finishC
+wtick
+stash
+report
+finishC
+wtick
+pre -1,8=a中
+wadd 271
+pre -1
+wadd 300
+late
+report
+wwake
+pre 3,0=。aa
+report
+sel 3 3
+pre 3,0=。aa
+stash
+offset -1 2
+sel 2 6
+wdrop
+pre 2,8=中b,8=bx
+wadd 0
+new =\uD83D\uDE00 2 1
+vrestart 0 0 3
+appSets =\uD83D\uDE00文
+lforget
+code 0,8=
+land
+late
+appSelect 1 3
+sens 0
+field 2
+finishC
+postland = =中\uD83D
+post =中\uD83D =\uD83Dxa
+postland =\uD83Dxa =。
+appReplace 3 4 =
+lforget
+appSets =\uDE00ba
+postland =。 =文x\uDE00
+appSets =\uD83D\uD83Db文
+sens 0
+field 0
+report
+field 2
+lforget
+appSets =
+new =文 0 1
+ktick
+ktick
+kbefore
+drops 1
+kwrite
+kwrite
+kbefore
+kwrite
+kwrite
+drops 1
+kwrite
+ktick
+kbefore
+ktick
+drops 1
+report
+tick 879
+kbefore
+ktick
+report
+kbefore
+kwrite
+tick 560
+drops 1
+new = 0 1
+appSets =\uDE00。\uD83D中\uDE00文
+report
+code 0,0=b
+postland = =。x
+postland =。x =a
+land
+post =a =文中
+appSets =
+back 1 0
+late
+finishC
+finishC
+tick 73
+land
+postland =文中 =x
+finishC
+appSets =b\uDE00。中
+land
+pre 1,8=\uD83Dx
+resetC
+finishC
+delsel
+snap 0
+finishC
+new = 0 1
+wwake
+report
+wtick
+wtick
+wtick
+wdrop
+appDrop
+wtick
+wadd 300
+tick 615
+pre -1,0=a文。,0=
+pforget
+restart 0
+late
+finishC
+report
+sel 1 0
+wtick
+tick 87
+late
+put =中\uD83D\uDE00 -1
+put =中 -1
+wtick
+resetC
+new =\uD83D\uDE00中 3 1
+tick 442
+pre 0,8=x文,8=中
+finishC
+inline 1
+kwrite
+report
+put =。x文x\uD83D\uDE00b文bx\uD83D\uDE00 -1
+code 0,0=
+judge
+kchanged
+pforget
+finishC
+ktick
+put =。\uD83D中 -1
+drops 1
+finishC
+pre 3,8=xax,8=
+back 1 0
+judge
+avail 1
+put =\uD83D\uD83D\uDE00\uD83D\uD83D\uDE00\uD83D文\uD83Dxb文\uD83D\uD83D\uDE00 -1
+code 8,8=文b\uD83D\uDE00,0=a\uD83D\uDE00a
+ktick
+kchanged
+new =\uD83Dax 1 1
+report
+wtick
+pre 3,8=,0=\uD83D\uDE00中
+wwake
+finishC
+put =\uD83D\uD83D文 -1
+late
+wtick
+late
+wadd -1
+wadd 219
+appReplace 5 5 =
+sel 7 9
+appSelect 9 7
+put =b -1
+wadd 0
+wdrop
+wtick
+tick 132
+stash
+tick 745
+wadd 311
+wadd -1
+wwake
+new =\uD83D文。\uD83D\uDE00 4 1
+wadd 197
+pre 0,0=a,0=
+wadd 133
+stash
+stash
+wdrop
+code 0,0=a,0=
+sel 0 -1
+wtick
+late
+wadd 0
+wadd 300
+late
+wadd -1
+wtick
+code 1,0=a,0=
+finishC
+code 1,0=\uDE00
+wadd 0
+finishC
+wadd 193
+wwake
+wdrop
+late
+new =中中\uDE00文\uD83D\uDE00文 2 1
+wtick
+pre 5,0=。x,8=\uDE00。中
+delsel
+late
+pre 5,0=。x,8=\uDE00。中
+from 7 3
+tick 125
+wadd 375
+on 1
+wtick
+tick 549
+avail 1
+wadd 100
+put =。a文 -1
+report
+wadd 100
+late
+wwake
+finishC
+report
+wwake
+wwake
+finishC
+jump 3 7 9 1
+new =。 0 1
+ktick
+put =。\uDE00ba。。b -1
+finishC
+pre 1,8=,0=a
+tick 582
+put =中xa。a文 -1
+ktick
+offset -2 -2
+finishC
+tick 749
+drops 1
+finishC
+kwrite
+pre 2,8=文文,8=
+put =\uD83Da -1
+report
+put =。a\uD83D。\uD83Daa中\uDE00\uDE00a\uDE00 -1
+tick 887
+finishC
+drops 0
+ktick
+put =\uDE00\uD83D\uDE00b。\uD83D中 -1
+started 1
+drops 0
+new =x 0 0
+sel 0 1
+put =a\uD83D\uDE00 1
+wtick
+wadd -1
+del 1 0 1
+put =\uD83Dx文 -1
+pre 1,8=\uD83D
+wtick
+report
+wadd 300
+code 0,0=
+finishC
+sel 3 3
+finishC
+report
+wadd 8
+put =。\uDE00 -1
+sel 6 6
+from 0 7
+late
+put =\uDE00\uD83D\uDE00\uD83D -1
+wwake
+wwake
+sel 0 0
+new =xbxb 4 1
+report
+sens 1
+land
+report
+tick 148
+drops 0
+land
+type =《
+report
+stash
+finishC
+report
+report
+land
+land
+report
+sens 1
+field 0
+put =中xx -1
+postland = =\uD83D。b
+pre 4,8=文a\uD83D\uDE00
+post =\uD83D。b =x文
+put = 0
+report
+new =\uDE00。 1 1
+finishC
+sel 1 1
+wdrop
+wwake
+late
+quiet put =aba -1
+wadd 0
+wadd -1
+stash
+finishC
+stash
+pre -1,8=,0=
+voice 7,0=\uD83D\uDE00b,0=\uD83D\uDE00中文
+put =\uD83D\uDE00 -1
+wtick
+wdrop
+appSets =文\uD83D\uDE00\uD83D
+pre 1,8=b。,8=x
+wwake
+finishC
+appReplace 2 7 =\uDE00
+around 1 0 =\uD83D\uDE00。a 0
+wadd 100
+wdrop
+new =\uD83D\uDE00 2 1
+pre 3,8=\uD83D\uD83D\uDE00,8=文a
+wtick
+stash
+wdrop
+report
+report
+from 5 7
+pre -1
+put =\uDE00\uDE00x -1
+wwake
+wdrop
+wwake
+leave 1
+code 1,8=\uDE00
+pre 4,0=,0=\uD83D\uD83D\uDE00。
+stash
+from 2 2
+sel 7 0
+jump 0 0 4 4
+tick 917
+pre 1,0=,8=\uD83D
+wadd 300
+pre -1
+wadd 0
+new =中。ab。b 2 1
+pre 0,0=
+tick 443
+kbefore
+pre -1
+kcancel
+ktick
+tick 419
+put = -1
+put =\uD83D。x文x文中x中文中文 -1
+started 1
+put =文a中中文xb\uDE00a -1
+ktick
+kbefore
+put =b。 -1
+drops 1
+report
+kwrite
+report
+kcancel
+report
+pre 1,8=中
+tick 451
+judge
+report
+new =\uD83D。xa 4 1
+finishC
+record 2,8=\uD83D\uDE00
+code 2,8=\uD83D\uDE00
+land
+post =\uDE00b =\uD83D\uDE00
+sens 1
+sel 2 -1
+report
+sens 1
+appSets =\uDE00b\uDE00
+land
+sens 0
+land
+back 0 1
+drops 0
+post = =x文a
+field 2
+lforget
+sens 1
+postland =x文a =\uD83D\uDE00
+report
+sens 0
+lforget
+late
+new =\uDE00x文 0 1
+put =中文a\uD83D\uDE00\uD83D。文。 -1
+put =\uD83D\uDE00bx中aaaxxa -1
+tick 593
+kwrite
+ktick
+ktick
+put =。\uDE00\uDE00a -1
+ktick
+kbefore
+put =文中文 -1
+kwrite
+ktick
+put =\uDE00xx\uD83D\uDE00。中baa -1
+ktick
+ktick
+report
+kwrite
+put =a\uDE00\uDE00x文\uDE00b。\uDE00a\uD83D -1
+ktick
+report
+report
+tick 780
+drops 1
+ktick
+new =x中中\uDE00aa 4 0
+kwrite
+ktick
+put =。aa\uDE00\uDE00中 -1
+kwrite
+kwrite
+tick 463
+kbefore
+put =中b\uD83D -1
+report
+kwrite
+put = -1
+kbefore
+kwrite
+tick 546
+kwrite
+kbefore
+drops 1
+kwrite
+put =\uDE00\uD83D。\uDE00\uD83D\uDE00b\uD83D文b -1
+put =\uD83D\uDE00。\uDE00中\uD83D\uDE00\uD83D -1
+ktick
+kwrite
+report
+ktick
+new =aa中中\uD83D\uDE00中 3 0
+kwrite
+kwrite
+put =xb\uD83D\uDE00\uDE00\uD83D\uDE00\uD83Dba -1
+ktick
+put =\uD83D中b\uD83D\uDE00\uD83Dax\uDE00\uD83Dx -1
+drops 1
+put =中 -1
+kbefore
+ktick
+tick 589
+drops 1
+ktick
+kbefore
+kwrite
+put =ax中中\uD83D\uD83D\uDE00aa\uD83D -1
+ktick
+drops 1
+put = -1
+ktick
+report
+ktick
+report
+put =xx中x\uD83D文\uD83D文\uD83D\uDE00。\uD83Da -1
+kbefore
+new = 0 1
+restart 1
+report
+pre 0,8=
+pre 3,0=\uDE00。,8=\uD83D\uD83D
+stash
+pre 5,0=\uDE00。,8=\uD83D\uD83Db
+jump 0 1 4 6
+tick 459
+tick 244
+land
+postland = =a中\uD83D\uDE00
+report
+sens 1
+quiet del 1 0 1
+land
+pre 0,8=
+drops 0
+report
+tick 826
+tick 526
+land
+land
+on 1
+postland =a中\uD83D\uDE00 =文
+new =\uD83Dbba\uD83D 4 1
+drops 1
+ktick
+kbefore
+kwrite
+report
+ktick
+kbefore
+tick 824
+put =。b\uDE00\uD83D -1
+kwrite
+kwrite
+drops 1
+put =\uDE00\uDE00文\uD83D\uDE00。baab -1
+kwrite
+kbefore
+drops 1
+report
+put = -1
+kwrite
+put =\uDE00。\uDE00bx文\uD83D\uD83D文 -1
+tick 406
+kwrite
+kwrite
+tick 323
+new =中\uD83D\uDE00\uD83D\uDE00。a中 7 1
+tick 444
+kwrite
+tick 744
+tick 860
+tick 790
+ktick
+kwrite
+kwrite
+kbefore
+kwrite
+ktick
+drops 1
+put =\uDE00b文a。文b文\uD83D\uDE00b\uD83D\uDE00文 -1
+put =a -1
+kwrite
+ktick
+ktick
+kwrite
+report
+ktick
+ktick
+kwrite
+report
+ktick
+new =\uDE00\uD83D中b文中 5 1
+pre 4,8=a\uD83D\uDE00b,0=\uD83Db中
+stash
+vrestart 1 8 -1
+wadd 100
+wwake
+pre 0,8=
+tick 435
+report
+wadd 0
+wdrop
+cancel
+wadd 100
+appDrop
+wwake
+pre 1,8=。
+report
+wadd 300
+put =。x\uD83D -1
+voice -1,8=\uDE00\uD83D
+report
+wwake
+put =x 1
+tick 437
+avail 1
+new =。a\uDE00bx文 3 1
+ktick
+ktick
+put =\uD83Db文\uDE00x。\uD83D中\uDE00。\uD83D\uDE00 -1
+put = -1
+ktick
+report
+kbefore
+put =a\uD83D\uDE00\uDE00a\uD83D。文a -1
+report
+put =aa\uDE00\uD83D\uDE00。b中bb\uD83D\uDE00 -1
+tick 620
+put =\uDE00\uD83D -1
+ktick
+ktick
+put =\uD83D\uD83D -1
+tick 913
+drops 1
+kwrite
+kbefore
+report
+ktick
+ktick
+kwrite
+kbefore
+new =\uD83D\uD83D\uDE00\uD83D 4 1
+wadd 100
+sel 0 1
+report
+quiet del 1 0 1
+report
+code 1,0=。
+late
+from 4 4
+sel 1 0
+type =)a
+wwake
+wwake
+late
+stash
+finishC
+on 0
+wwake
+report
+report
+report
+finishC
+record -1
+late
+appDrop
+new =b\uD83D 1 1
+put = 3
+post =中 =\uD83D\uDE00中
+report
+drops 0
+late
+pre 4,8=a\uD83D\uDE00,8=。
+report
+postland =\uD83D\uDE00中 =\uD83D\uDE00\uDE00
+land
+from 1 1
+pre 2,8=文\uDE00
+land
+postland =\uD83D\uDE00\uDE00 =b\uD83D\uDE00
+appSets =\uDE00
+post =b\uD83D\uDE00 =bb
+report
+tick 832
+report
+report
+postland =bb =
+type =「
+put =文\uDE00 0
+stash
+land
+new =a\uD83D\uD83D\uDE00b 3 1
+pre 0,0=
+report
+avail 1
+judge
+pre 2,0=文,8=文
+ktick
+restart 0
+kwrite
+judge
+kwrite
+judge
+started 1
+ktick
+finishC
+ktick
+tick 469
+record 2,0=。中
+leave 1
+kcancel
+kwrite
+kwrite
+pre -1
+pre -1,8=a,8=\uD83D中
+started 1
+new =x文x 2 0
+ktick
+pre 1,8=\uD83Db,0=文
+tick 500
+finishC
+ktick
+kwrite
+appSets =
+avail 1
+report
+put =x文x 0
+ktick
+kcancel
+report
+voice -1,0=,0=\uD83D\uDE00文
+put =\uD83Da\uD83D\uDE00\uDE00aba\uD83D\uDE00文 -1
+finishC
+pre 3,0=。,8=\uD83D\uDE00
+kwrite
+started 1
+back 0 0
+kbefore
+put =bb文\uD83D\uD83D\uDE00。 -1
+kcancel
+tick 594
+new =x。中\uD83D\uDE00 0 0
+back 0 0
+jump 4 2 0 6
+stash
+acode =
+code -1,8=
+report
+sel 5 5
+pre 7,0=bb中,8=\uD83D\uDE00\uD83D\uD83D
+stash
+wwake
+restart 0
+wtick
+restart 1
+finishC
+tick 993
+wwake
+late
+wadd 300
+put =b中 -1
+wwake
+put =\uD83Dxb -1
+back 1 0
+wadd 265
+stash
+new =\uDE00 1 1
+report
+tick 981
+report
+post =文 =\uDE00
+report
+tick 996
+late
+sel 2 1
+sens 0
+land
+report
+post =\uDE00 =a\uD83D中
+lforget
+tick 700
+report
+field 0
+land
+code 0,8=bx\uD83D\uDE00
+leave 0
+pre 1,8=。
+finishC
+field 1
+tick 491
+land
+new =aa\uD83D\uDE00\uD83D\uDE00 6 1
+drops 1
+ktick
+ktick
+report
+ktick
+kbefore
+report
+put =\uD83Da\uD83D\uDE00 -1
+put =\uD83D\uDE00a。\uD83D\uDE00\uD83D中b -1
+put =\uDE00\uD83Dbx中b\uD83D -1
+put =a中。\uD83Da -1
+tick 844
+kwrite
+tick 568
+kwrite
+kwrite
+put =a。中 -1
+kwrite
+kwrite
+ktick
+kwrite
+tick 886
+kwrite
+drops 1
+new = 0 0
+ktick
+drops 1
+report
+kwrite
+put =\uD83D\uDE00\uD83D\uDE00b\uD83Da。文 -1
+ktick
+kbefore
+put =\uD83D\uDE00 -1
+ktick
+kwrite
+kwrite
+report
+tick 471
+kwrite
+ktick
+report
+report
+report
+kwrite
+ktick
+ktick
+ktick
+put =文x\uDE00中 -1
+drops 1
+new =。x 0 1
+drops 1
+kwrite
+report
+tick 577
+ktick
+tick 985
+kwrite
+ktick
+put =文文。。\uD83D -1
+ktick
+drops 1
+put =x\uD83D\uD83D\uDE00\uDE00\uD83D\uD83D\uDE00 -1
+drops 1
+put =b。b\uDE00bxbb\uD83D\uDE00\uD83D -1
+put =文\uD83D\uDE00\uDE00\uD83Da中\uDE00\uD83D\uDE00 -1
+ktick
+put =\uD83D\uDE00中x\uD83D\uDE00中b文a\uD83D -1
+drops 1
+drops 1
+kbefore
+ktick
+put =\uD83D\uDE00b -1
+put =\uD83D\uDE00x文文b -1
+report
+new =b\uDE00文b 4 1
+avail 0
+ktick
+tick 323
+pre 0,8=,8=
+put =。中 -1
+vrestart 0 4 1
+del 0 1 1
+leave 1
+kwrite
+put =xa\uD83D -1
+started 1
+put =aa文b\uD83D\uDE00中x\uDE00x\uD83Db\uD83D -1
+kchanged
+put =。中 -1
+report
+voice -1,0=
+drops 0
+kwrite
+ktick
+put =ax -1
+ktick
+pre 0,0=
+voice -1,8=\uD83D\uDE00。中,0=
+kwrite
+new =\uD83D\uDE00 0 1
+wadd 36
+wtick
+stash
+stash
+wdrop
+wadd 300
+put =文a -1
+put = -1
+wadd -1
+wwake
+wadd -1
+back 1 0
+report
+wwake
+stash
+delsel
+put = -1
+appSelect 0 0
+wadd 176
+record 1,8=\uD83D
+report
+wadd 100
+report
+stash
+new = 0 1
+wadd 0
+wdrop
+finishC
+wadd 300
+pre -1
+back 1 0
+wadd 0
+stash
+appReplace 0 0 =\uDE00xa
+wwake
+wwake
+put = -1
+voice 1,0=文文
+put =\uDE00\uD83D -1
+wtick
+sel 2 2
+wadd -1
+wwake
+pre -1
+wwake
+wdrop
+tick 57
+appReplace 1 1 =文
+wtick
+new =\uD83Da 1 1
+finishC
+sel 3 2
+wadd -1
+finishC
+wadd -1
+wtick
+pre 5,8=中文\uD83D,0=\uDE00。
+late
+late
+stash
+pre 2,0=中b\uD83D\uDE00,8=
+wadd 0
+cancel
+pre 4,0=中b\uD83D\uDE00,8=
+wadd 257
+pre -1
+wwake
+wwake
+wadd 100
+tick 103
+tick 332
+pre -1,8=\uDE00,8=\uDE00\uD83D
+wadd 300
+late
+new =文 1 1
+tick 908
+kwrite
+kchanged
+report
+kwrite
+report
+jump 2 1 2 0
+pre 0,8=
+tick 643
+put = -1
+kwrite
+kcancel
+tick 848
+put =ab\uD83D\uDE00 -1
+kwrite
+put = -1
+kcancel
+kcancel
+tick 581
+ktick
+started 1
+report
+avail 1
+code 3,8=。中x,0=
+new =b文xb\uD83D\uDE00 0 0
+delsel
+finishC
+wadd 300
+sel 2 5
+report
+stash
+wdrop
+wwake
+tick 950
+wadd 325
+stash
+wtick
+stash
+late
+wadd 0
+wtick
+wtick
+sel 0 5
+report
+wadd -1
+wadd 100
+late
+wadd 44
+wdrop
+new = 0 1
+appDrop
+wtick
+pre -1
+tick 631
+around 0 0 =xb 1
+finishC
+wtick
+late
+wdrop
+sel 1 0
+wwake
+wwake
+wwake
+wdrop
+late
+sel 1 1
+tick 172
+code -1,0=\uDE00b,0=\uDE00文
+snap 1
+late
+wwake
+report
+wadd -1
+pre 2,0=\uDE00b,0=\uDE00文
+new =中 0 1
+sel 1 0
+finishC
+wdrop
+offset 2 -1
+stash
+wdrop
+put =aa 0
+sel 3 3
+report
+wwake
+put =x\uD83D\uDE00\uD83D -1
+wtick
+stash
+wadd 100
+back 1 0
+avail 1
+tick 894
+tick 670
+pre -1
+late
+report
+put = -1
+wwake
+wdrop
+new =\uDE00b\uD83D中 2 0
+ktick
+kwrite
+report
+drops 1
+ktick
+tick 752
+ktick
+ktick
+report
+put =文\uD83Dx文x\uDE00x中 -1
+put =a文\uDE00x中ab\uD83D\uDE00a\uD83D。 -1
+ktick
+put =文bb\uDE00。b\uD83Da -1
+report
+kwrite
+put =b\uD83Db。\uDE00。中a。文\uD83D\uDE00 -1
+kbefore
+put =。x文中 -1
+tick 570
+tick 447
+kwrite
+report
+ktick
+ktick
+new =文文。a 0 1
+back 1 1
+kcancel
+tick 699
+judge
+report
+kwrite
+kwrite
+put =a。 -1
+started 0
+pre 5,0=\uD83Db,0=\uD83D\uDE00b
+finishC
+finishC
+put = -1
+started 1
+kchanged
+finishC
+kcancel
+pre 0,0=\uD83D\uDE00\uD83D\uDE00,0=
+report
+appSelect 7 1
+tick 630
+report
+put =a。\uD83D\uDE00 -1
+finishC
+new =\uD83D\uDE00xx\uD83D 5 1
+ktick
+put =中xx\uDE00 -1
+tick 959
+report
+report
+report
+ktick
+kwrite
+put =\uD83Dx中文a中中\uD83D中文a -1
+ktick
+ktick
+kwrite
+tick 963
+kwrite
+kbefore
+put =中\uD83D -1
+ktick
+kbefore
+kwrite
+drops 1
+put =bb\uD83D\uDE00\uD83D中b文 -1
+report
+ktick
+kbefore
+new = 0 1
+voice 2,8=。a
+land
+finishC
+report
+report
+report
+pre 3,8=,8=\uDE00a中
+sens 0
+finishC
+tick 494
+report
+del 1 0 0
+leave 1
+post =。 =a
+appSets =
+postland =a =\uD83D
+offset 1 1
+postland =\uD83D =
+sens 1
+from 0 0
+back 0 0
+finishC
+sens 1
+late
+new =中 1 1
+appSets =
+drops 1
+land
+lforget
+lforget
+put =\uDE00文。 3
+postland = =
+finishC
+pre 5,0=中x,8=。x中
+pback
+type =(
+land
+from 0 0
+late
+post = =
+land
+report
+drops 0
+tick 632
+resetC
+pre 0,8=
+report
+pre 1,0=,0=a
+post = =。。
+new =。a。x 0 0
+put =\uD83D 0
+vrestart 1 3 2
+report
+report
+drops 0
+sens 1
+post = =\uD83Db文
+land
+land
+report
+land
+post =\uD83Db文 =
+sens 1
+appReplace 2 2 =。b\uD83D\uDE00
+vrestart 1 4 12
+report
+pre 2,0=\uDE00,0=\uD83D\uDE00\uDE00
+sens 0
+put =xa中 3
+report
+field 2
+vrestart 1 4 6
+stash
+post = =中a。
+new = 0 1
+tick 643
+ktick
+tick 341
+kwrite
+report
+put =\uD83D中b中b\uD83D\uDE00。文文 -1
+ktick
+ktick
+drops 1
+ktick
+put =\uDE00文 -1
+report
+kwrite
+tick 557
+drops 1
+drops 1
+kwrite
+kwrite
+put =a\uD83D\uDE00中\uD83D\uDE00\uD83D\uDE00文\uD83D。a中 -1
+put =\uD83D\uDE00x\uD83D\uDE00。 -1
+ktick
+kwrite
+put =中ba。中\uD83D\uD83D\uDE00 -1
+put =中文\uDE00abb -1
+new =b\uD83Db中 4 1
+put =\uD83D\uDE00 -1
+kwrite
+kwrite
+kbefore
+kwrite
+put =中x中b\uD83D -1
+report
+drops 1
+kwrite
+tick 622
+kwrite
+kbefore
+put =ab。a\uDE00中\uDE00 -1
+ktick
+report
+ktick
+ktick
+kwrite
+kbefore
+ktick
+drops 1
+drops 1
+put =文\uD83D\uDE00\uDE00axx\uDE00中中\uD83D\uDE00x -1
+ktick
+new =中 1 0
+report
+kwrite
+report
+tick 379
+ktick
+kwrite
+drops 1
+ktick
+put =\uD83D中x中\uDE00\uD83D -1
+ktick
+ktick
+ktick
+drops 1
+ktick
+ktick
+put = -1
+ktick
+tick 501
+ktick
+kwrite
+ktick
+ktick
+put =。b\uD83D\uDE00。 -1
+kwrite
+new =b\uDE00。\uD83D\uDE00文\uDE00 3 1
+wwake
+wtick
+from 1 3
+wtick
+vrestart 0 1 6
+put =\uDE00中\uD83D\uDE00 -1
+wwake
+put = 0
+pre 2,8=a,0=文
+jump 2 8 -1 6
+report
+wtick
+wadd 100
+put =\uDE00。\uD83D\uDE00 -1
+voice 2,8=\uD83D中
+report
+wadd -1
+finishC
+wadd 100
+tick 29
+wdrop
+report
+tick 50
+sel 1 11
+new =x\uDE00b 2 1
+ktick
+put =\uDE00\uD83D中中 -1
+report
+drops 1
+kwrite
+drops 1
+ktick
+ktick
+ktick
+kwrite
+ktick
+ktick
+drops 1
+ktick
+tick 811
+put = -1
+report
+kbefore
+report
+kwrite
+put =。\uDE00b文文。。 -1
+put =文a\uD83D\uDE00中x。文\uDE00b\uDE00\uDE00 -1
+tick 556
+drops 1
+new =\uD83D\uDE00a\uD83Dx 4 1
+pre 5,8=文\uDE00\uD83D,0=。中
+postland = =\uDE00a
+land
+report
+post =\uDE00a =\uD83Dax
+avail 0
+appSelect 6 3
+pre 0,0=
+pre 0,8=xa,8=x
+sens 1
+field 1
+land
+report
+pre 0,0=
+tick 352
+drops 1
+report
+stash
+postland =\uD83Dax =\uD83Db
+report
+report
+report
+sens 0
+restart 1
+new =a\uD83Dx中 4 1
+kchanged
+code 2,0=b\uDE00
+put =。x文文\uD83D。。b文a\uD83D -1
+kwrite
+drops 1
+tick 461
+report
+del 0 2 1
+cancel
+kwrite
+kchanged
+pre 1,8=\uD83D\uDE00\uD83D,0=b\uD83D
+put =\uD83D\uD83D文文\uD83D\uDE00中baaa\uD83D\uDE00\uD83D -1
+kwrite
+ktick
+pre 0,8=,0=。
+kchanged
+pre 1,8=。,8=
+started 1
+tick 415
+jump 0 -1 8 13
+appSets =
+kcancel
+tick 303
+new =中 1 1
+kbefore
+ktick
+report
+tick 531
+kbefore
+tick 422
+report
+ktick
+drops 1
+kbefore
+drops 1
+put =文文 -1
+kwrite
+ktick
+drops 1
+kwrite
+drops 1
+tick 631
+kwrite
+report
+put =\uDE00 -1
+put =\uD83D\uD83D\uDE00\uDE00文 -1
+kwrite
+kwrite
+new =中 0 1
+stash
+wadd 100
+tick 377
+pre 0,0=b
+report
+delsel
+wtick
+wtick
+tick 165
+put =中 -1
+stash
+report
+stash
+code 2,8=b,0=\uDE00
+sel 2 1
+wdrop
+wdrop
+pre 2,8=b,0=\uDE00
+stash
+code 2,8=\uD83D\uDE00,0=
+code -1
+stash
+wtick
+wtick
+new =\uD83Dx\uD83D\uDE00b\uD83D\uDE00 6 1
+put =文文。xaba中。x文中 -1
+report
+drops 1
+kwrite
+kbefore
+kwrite
+report
+kbefore
+kwrite
+kwrite
+drops 1
+kbefore
+report
+kwrite
+kbefore
+drops 1
+ktick
+drops 1
+ktick
+put =文\uDE00a -1
+tick 561
+kwrite
+ktick
+kwrite
+new =中bb\uD83D\uDE00 1 1
+kwrite
+type =」
+pre 0,0=文x,8=x
+put =axxa文中aa\uD83D文 -1
+ktick
+report
+put = -1
+ktick
+code 2,0=。\uD83D
+finishC
+ktick
+appSelect 7 1
+put =。\uD83D。xx\uD83Dbba\uD83D\uDE00中\uD83D -1
+report
+tick 727
+finishC
+finishC
+tick 823
+pre 0,8=b,0=b\uD83D\uDE00
+pre 5,8=b,0=b\uD83D\uDE00\uDE00
+kchanged
+voice 5,8=b,0=b\uD83D\uDE00\uDE00
+ktick
+pre -1
+new =xa中a\uDE00 3 0
+tick 561
+kwrite
+kwrite
+ktick
+ktick
+ktick
+ktick
+report
+kbefore
+kwrite
+tick 630
+kbefore
+tick 402
+kwrite
+put =b\uDE00 -1
+drops 1
+put =b中文 -1
+put =文中axa文\uD83D\uDE00x。中文b -1
+report
+put =x\uDE00aa -1
+put = -1
+ktick
+put =a中。 -1
+ktick
+new =\uDE00a。 3 1
+land
+post = =中x文
+sens 1
+back 1 0
+report
+appSets =中。\uD83D\uDE00a\uD83D\uDE00\uDE00
+land
+tick 807
+report
+drops 0
+pre 2,8=\uDE00,8=\uD83D\uDE00
+report
+land
+sens 0
+delsel
+post =中x文 =\uD83D
+land
+report
+pre -1
+lforget
+field 2
+appDrop
+late
+postland =\uD83D =文\uD83D
+new =a\uD83D\uD83Da 1 1
+put =a -1
+report
+wadd 232
+wtick
+wwake
+put = -1
+finishC
+pre 0,0=
+wtick
+wtick
+stash
+report
+wwake
+put =。 -1
+finishC
+wadd -1
+wtick
+late
+report
+wadd 0
+wtick
+pre 0,8=
+late
+tick 798
+new =。文x 3 1
+cancel
+judge
+kchanged
+put = 0
+put =\uDE00x\uD83D\uDE00\uDE00\uD83D\uDE00。\uD83D\uD83Daa\uD83D\uDE00 -1
+put =\uD83D文aax\uD83D\uDE00中\uD83D中\uD83D\uDE00 -1
+appDrop
+kwrite
+ktick
+kwrite
+started 1
+report
+code 6,8=\uD83D\uDE00\uD83D,0=a\uD83D\uDE00
+report
+kcancel
+ktick
+kcancel
+judge
+tick 460
+kwrite
+put =文b文 -1
+pforget
+kwrite
+kchanged
+new =。 0 0
+report
+finishC
+put =中b\uD83D -1
+report
+put =\uD83D\uDE00中\uD83D\uDE00 3
+late
+tick 723
+wdrop
+appReplace 8 8 =中\uD83D\uDE00\uD83D\uDE00
+wadd -1
+put = -1
+pre 3,0=x,0=文文
+finishC
+acode =\uDE00
+cancel
+appSets =
+put =中文 -1
+wwake
+wtick
+appSets =
+offset 0 -2
+wadd 300
+wwake
+report
+new =中aa\uDE00文a 0 1
+postland = =xa
+report
+pre -1
+stash
+del 0 2 1
+field 2
+tick 875
+sens 1
+postland =xa =a\uD83D\uDE00\uDE00
+report
+land
+quiet sel 2 7
+type ="
+postland =a\uD83D\uDE00\uDE00 =
+lforget
+report
+late
+lforget
+land
+land
+appSelect 3 3
+postland = =文
+postland =文 =b
+sens 1
+new =\uD83D 1 1
+finishC
+post =文。 =b。
+sens 1
+offset -1 0
+report
+appSets =x文\uD83D\uDE00
+fails -
+land
+report
+code 7,0=xx中,8=文a\uD83D\uDE00
+postland =b。 =a\uD83D文
+report
+drops 0
+report
+appSets =\uD83D
+stash
+postland =a\uD83D文 =
+tick 337
+appSets =\uDE00
+field 1
+type =(
+put =。 3
+cancel
+fails -
+new =\uDE00\uD83D\uDE00文 0 0
+kwrite
+tick 842
+report
+report
+ktick
+put = -1
+put =bb文b\uD83D\uD83D\uDE00\uDE00 -1
+put =a\uD83D\uDE00文\uD83D\uD83D\uDE00x\uDE00bxab -1
+tick 314
+put =ab文\uD83D\uDE00 -1
+kbefore
+ktick
+kwrite
+ktick
+put =\uDE00 -1
+kwrite
+ktick
+put =。x文baxa文\uDE00b。x -1
+ktick
+kwrite
+put =bb\uD83D中\uDE00\uD83D\uD83D中\uDE00文ba -1
+ktick
+put =\uDE00x\uD83D中\uD83D文。xb -1
+tick 976
+new =bb\uD83D\uDE00 2 1
+sens 0
+late
+voice 3,8=b中。
+post = =x
+voice 4,8=b,8=x。x
+quiet del 1 0 1
+sens 1
+report
+land
+pre 0,8=,8=
+land
+land
+appSets =a
+appDrop
+late
+avail 1
+field 0
+field 2
+appSelect 0 1
+report
+post =x =x
+report
+back 1 0
+late
+new =ab中。b 1 1
+finishC
+land
+drops 1
+post = =bxa
+land
+lforget
+report
+delsel
+restart 1
+back 1 0
+late
+report
+appSets =bx
+postland =bxa =xx
+snap 0
+late
+report
+report
+postland =xx =\uDE00\uD83D\uDE00
+lforget
+land
+appSets =
+sens 1
+post =\uDE00\uD83D\uDE00 =\uD83D\uDE00
+new =文 0 0
+put =\uD83D\uD83D中文aaa中 -1
+kbefore
+kcancel
+kbefore
+jump 9 3 4 4
+code 1,0=中
+del 1 1 1
+started 1
+jump 6 7 2 7
+late
+kbefore
+report
+put =文文文中x。x\uDE00 -1
+kchanged
+kcancel
+tick 587
+ktick
+kchanged
+kwrite
+put =中 -1
+judge
+kcancel
+kwrite
+started 1
+new =a 0 1
+put =。 0
+kwrite
+ktick
+tick 895
+report
+ktick
+pre -1
+pre 4,8=b,0=\uD83D\uDE00b
+finishC
+put =x文\uD83D\uD83D\uD83D中中b\uDE00\uD83D\uDE00b -1
+kwrite
+record -1
+report
+report
+ktick
+put =a中中aa\uD83D中\uD83D\uD83D。b -1
+started 1
+kwrite
+kchanged
+report
+kwrite
+judge
+sel 8 14
+kwrite
+new =文文\uDE00 2 1
+land
+report
+land
+voice 2,0=x\uD83D\uDE00
+field 0
+sens 1
+lforget
+report
+report
+appReplace 4 6 =文\uD83D
+drops 1
+finishC
+field 2
+appReplace 2 6 =a文\uD83D
+around 1 2 =\uD83D\uDE00\uD83D\uDE00a 1
+tick 193
+report
+around 1 2 =文中a -1
+land
+report
+pre 4,8=\uD83D,0=\uD83D中\uD83D
+postland = =b文\uD83D
+tick 963
+tick 750
+new =文。 1 0
+kwrite
+report
+kwrite
+put = -1
+ktick
+drops 1
+ktick
+kbefore
+tick 796
+ktick
+tick 757
+ktick
+kbefore
+ktick
+tick 704
+put =文x中x中\uD83D\uDE00文 -1
+ktick
+report
+drops 1
+ktick
+tick 668
+ktick
+report
+ktick
+new =文a文\uDE00\uD83D 5 0
+tick 566
+sel 2 4
+wtick
+wadd 300
+report
+wadd -1
+tick 953
+wadd 300
+wdrop
+put =文\uD83D 2
+report
+wdrop
+late
+sel 0 1
+report
+put =。\uD83D\uDE00\uD83D -1
+wtick
+delsel
+wwake
+wadd -1
+wadd 100
+finishC
+late
+wdrop
+new =中中文\uD83Dba 1 1
+quiet put = -1
+finishC
+pcommitted =」＂ 1 2
+put = 1
+put =x -1
+report
+from 7 0
+wtick
+sel 2 5
+report
+finishC
+report
+pre 0,8=,8=文
+wwake
+pre -1
+stash
+tick 977
+wtick
+appDrop
+wtick
+finishC
+late
+wtick
+code -1
+new = 0 1
+pre -1
+report
+late
+wwake
+wtick
+code 0,8=
+report
+sel 0 0
+wtick
+bcode =。
+put =\uD83D\uD83D\uDE00中 -1
+wtick
+late
+wtick
+report
+wadd 0
+wdrop
+from 0 4
+type =”
+wtick
+cancel
+back 1 0
+finishC
+wtick
+new =文b文文x 4 1
+post = =文中
+code 3,8=。\uDE00,8=\uD83Dx
+report
+post =文中 =
+postland = =
+vrestart 1 6 7
+land
+postland = =b文\uDE00
+field 0
+lforget
+voice 4,8=文。中,0=x
+back 1 0
+land
+appReplace 12 13 =\uD83D。\uD83D\uDE00
+sens 1
+land
+sens 0
+sens 0
+delsel
+delsel
+land
+field 1
+land
+sens 1
+new =。 1 1
+kwrite
+kbefore
+finishC
+report
+report
+kwrite
+kwrite
+report
+voice 0,0=\uD83D,0=
+put = -1
+code 1,0=a
+put = -1
+kcancel
+appSelect 1 1
+kcancel
+tick 634
+tick 961
+drops 1
+inline 0
+pre 2,8=。中
+tick 434
+kwrite
+judge
+type =＂
+new =a。 1 1
+report
+drops 1
+field 2
+pback
+report
+pre 4,0=。b,0=\uD83D\uD83D
+postland = =文
+postland =文 =中
+field 0
+field 2
+post =中 =。
+report
+reveal 0
+sens 1
+sens 1
+leave 1
+sens 0
+code 3,8=x\uDE00\uD83D\uDE00
+pre 4,8=x\uDE00\uD83D\uDE00
+put =\uDE00 -1
+post =。 =\uDE00。
+post = =a\uDE00\uD83D
+drops 1
+land
+new = 0 1
+appSelect 0 0
+drops 0
+ktick
+leave 1
+kwrite
+put =\uD83Db -1
+tick 450
+drops 1
+pre 0,8=
+kcancel
+put =文\uD83D\uDE00中中a\uD83D\uDE00。xx\uD83D\uD83D -1
+pre -1
+kwrite
+put =中\uD83D中\uDE00 -1
+ktick
+drops 1
+jump 2 2 0 2
+tick 435
+kchanged
+ktick
+ktick
+tick 995
+put =\uD83D\uDE00bba文\uDE00\uDE00 -1
+tick 837
+new =b。a\uD83D\uDE00。 5 0
+post = =。\uD83D\uD83D\uDE00
+report
+post =。\uD83D\uD83D\uDE00 =\uD83Da
+lforget
+back 0 0
+pre 2,0=。,0=。
+sens 1
+cancel
+appSelect 2 6
+report
+post =。 =b文
+appReplace 6 7 =\uD83Dx文
+report
+report
+land
+record 0,8=\uDE00
+finishC
+appSets =文\uD83D
+postland =b文 =\uD83D
+late
+report
+field 1
+field 0
+appSets =\uD83Db
+new =\uD83D\uDE00\uD83D中。。\uD83D 3 0
+report
+wadd 0
+wdrop
+report
+stash
+wtick
+wtick
+sel 0 2
+stash
+pre 0,0=
+wdrop
+wwake
+wadd -1
+stash
+wadd 0
+code 0,0=文。a,8=
+wwake
+pre 3,0=文。a,8=
+stash
+late
+wadd 300
+vrestart 1 6 3
+report
+type ="
+new =中。a\uD83D\uDE00 2 1
+drops 1
+tick 383
+drops 1
+finishC
+report
+pre 3,0=\uDE00文文
+avail 0
+ktick
+put =\uD83D\uD83D -1
+finishC
+ktick
+put =b文文a。bbx。文 -1
+delsel
+tick 649
+put =b 3
+tick 408
+judge
+ktick
+type =a
+back 0 0
+tick 601
+started 0
+started 1
+drops 1
+new =\uD83Da\uD83D\uD83D\uDE00\uD83D\uDE00 2 1
+report
+wadd -1
+wtick
+wwake
+wadd 0
+wadd 100
+late
+leave 0
+late
+late
+wwake
+put = -1
+stash
+appSelect 3 2
+wdrop
+finishC
+put =xb中 -1
+sel 0 6
+pre 1,8=\uD83D
+late
+wadd 0
+wdrop
+code -1,8=\uD83D
+type =”
+new = 0 1
+sel 1 1
+finishC
+post = =
+report
+late
+reveal 2
+late
+offset -1 1
+tick 538
+postland = =\uD83D\uDE00
+postland =\uD83D\uDE00 =
+land
+restart 0
+post = =
+land
+late
+lforget
+post = =文
+tick 7
+back 0 0
+post =文 =中文
+report
+finishC
+postland =中文 =a\uD83Db
+new = 0 1
+put =\uD83D\uDE00。中。b -1
+kbefore
+kwrite
+kbefore
+kwrite
+report
+kbefore
+drops 1
+put =\uD83D\uDE00aabb -1
+kbefore
+put =a\uD83D\uDE00\uD83Dx文 -1
+ktick
+drops 1
+put =b -1
+put = -1
+put =\uD83D\uD83Dx\uD83D\uDE00\uDE00中。b文 -1
+kwrite
+put =bb\uD83D\uDE00x中a中 -1
+ktick
+tick 314
+ktick
+kwrite
+report
+kwrite
+new =x中a\uD83D\uDE00ax 7 1
+pre 0,0=,8=
+report
+kcancel
+finishC
+tick 896
+appSets =文
+ktick
+ktick
+kchanged
+put =\uDE00 -1
+ktick
+quiet back 1 0
+drops 1
+ktick
+kwrite
+appSelect 1 1
+kchanged
+kwrite
+code 4,0=x\uDE00,8=aa
+drops 1
+put =\uD83D\uDE00\uDE00 -1
+report
+put =\uD83D\uDE00\uDE00x -1
+ktick
+new =\uDE00中x\uD83D\uDE00。 2 1
+kwrite
+put =。a中。b文xxxxx -1
+kwrite
+kwrite
+kwrite
+put =b。\uD83D\uDE00 -1
+kwrite
+kwrite
+drops 1
+ktick
+tick 758
+tick 581
+tick 494
+ktick
+drops 1
+report
+kbefore
+ktick
+report
+kwrite
+drops 1
+tick 634
+put =x。。axx -1
+put =x中文\uD83D\uDE00\uD83D\uDE00\uD83Dx\uD83Dx文x\uD83D -1
+new = 0 1
+kbefore
+ktick
+report
+put =x。x\uDE00 -1
+kbefore
+kbefore
+ktick
+kbefore
+drops 1
+tick 633
+put =\uD83D\uDE00a中\uDE00xxa\uD83D\uD83D\uDE00a\uD83Da -1
+tick 728
+drops 1
+drops 1
+ktick
+kwrite
+put =b\uD83D\uD83D\uDE00中x中\uD83D\uDE00。bx文 -1
+report
+kwrite
+ktick
+put =x中。x\uD83D\uDE00b。\uDE00x\uD83D -1
+put =ba\uD83D\uDE00\uD83D\uDE00 -1
+kbefore
+ktick
+new =aa 2 1
+wadd 300
+wtick
+pre 2,8=,8=x文
+report
+put =。\uD83D -1
+sel 2 3
+quiet del 1 0 1
+put =文x -1
+put = -1
+wwake
+wwake
+code 3,8=b,8=。中
+pre 3,8=b,8=。中
+wtick
+wdrop
+wdrop
+tick 401
+stash
+wtick
+wadd 300
+pre 1,8=b,8=。中
+wdrop
+wwake
+report
+new =\uDE00。\uD83D\uDE00b\uDE00 0 0
+report
+kbefore
+ktick
+ktick
+put =ax\uD83D中文a -1
+put =b\uD83D\uDE00\uD83D\uDE00a\uD83Db\uDE00\uDE00文文 -1
+put =\uD83Da\uD83D -1
+kbefore
+put =文\uD83Da\uD83D\uDE00中x\uD83D文x。\uD83D\uDE00a -1
+put =bax文 -1
+kwrite
+put =\uDE00\uD83D\uDE00\uD83D\uDE00 -1
+drops 1
+ktick
+drops 1
+tick 844
+kbefore
+report
+ktick
+kbefore
+kbefore
+ktick
+put =\uD83D\uD83D\uD83D -1
+ktick
+new =\uD83D\uDE00a中\uD83D\uDE00 0 1
+drops 1
+ktick
+put =中 -1
+kwrite
+ktick
+kwrite
+put =。\uDE00x中中\uD83D -1
+ktick
+put =\uDE00\uD83D\uDE00\uD83D\uDE00文\uDE00\uD83D。\uD83D\uDE00中。\uD83D -1
+drops 1
+ktick
+put =\uD83D\uD83D\uDE00xxx\uD83D\uDE00中。 -1
+report
+report
+report
+drops 1
+tick 711
+put =\uD83Dx\uDE00a\uD83D\uDE00 -1
+put =\uD83D\uDE00\uD83D\uDE00\uD83Db -1
+tick 604
+report
+tick 970
+kwrite
+put = -1
+new =ab\uDE00 3 1
+wdrop
+tick 961
+tick 760
+wdrop
+wtick
+put =b -1
+wwake
+put =\uD83D\uDE00\uDE00 -1
+put =中x -1
+finishC
+finishC
+del 2 0 1
+finishC
+wtick
+wdrop
+pre -1
+wadd 227
+report
+sel 7 6
+wdrop
+sel 0 3
+pback
+snap 1
+stash
+new =\uD83D\uDE00 2 1
+pre 0,0=中\uD83D\uDE00,8=
+wadd 351
+finishC
+code 1,8=b。
+tick 449
+appSelect 5 5
+late
+finishC
+stash
+wwake
+report
+finishC
+report
+wwake
+wadd 300
+tick 935
+wwake
+wadd 300
+record 6,8=中文\uDE00,0=\uDE00\uD83D\uDE00
+stash
+wadd 300
+put =bx -1
+wtick
+wadd 249
+new =ax\uD83D\uD83D\uDE00。中 5 1
+kbefore
+ktick
+ktick
+kwrite
+ktick
+report
+drops 1
+drops 1
+put =\uDE00bx\uDE00\uD83D -1
+ktick
+kbefore
+ktick
+report
+put =中b。\uDE00\uDE00\uDE00 -1
+kwrite
+kwrite
+kwrite
+report
+put =\uD83D\uDE00 -1
+kbefore
+ktick
+report
+put =文b文b\uD83D\uD83Dx中。bb -1
+tick 728
+new =。\uDE00\uD83Da\uD83D\uDE00 1 1
+kbefore
+drops 1
+kwrite
+ktick
+drops 1
+put = -1
+ktick
+put =文。 -1
+drops 1
+report
+ktick
+drops 1
+kwrite
+ktick
+drops 1
+kwrite
+tick 449
+ktick
+put =\uD83D中axa -1
+kbefore
+ktick
+report
+kwrite
+ktick
+new =a\uD83D\uDE00 1 1
+wtick
+wwake
+wtick
+wadd 0
+tick 851
+bcode =
+stash
+offset -1 -2
+sel 0 3
+sel 1 0
+sel 3 1
+stash
+put =b。b -1
+restart 0
+tick 201
+stash
+wdrop
+judge
+tick 966
+wtick
+wadd 100
+record 1,0=,8=\uDE00xb
+wadd 300
+voice -1,0=,8=\uDE00xb
+new =x中。。文 1 1
+type =)
+kwrite
+judge
+type =‘
+kwrite
+kwrite
+started 1
+kbefore
+appSets =
+code -1,0=文,8=x\uD83D\uDE00\uD83D\uDE00
+kbefore
+acode =aa\uDE00
+put =。\uDE00\uDE00文\uD83D\uDE00文 -1
+kwrite
+kwrite
+tick 552
+kwrite
+kwrite
+drops 0
+put =b -1
+kchanged
+ktick
+ktick
+delsel
+new =\uD83Db 1 1
+pre 0,0=
+pre 2,0=\uD83D\uDE00\uD83D\uDE00\uDE00,8=\uD83D\uDE00中
+pcommitted =「「 0 6
+late
+wadd 100
+stash
+put =b -1
+leave 1
+sel 0 3
+pre -1
+finishC
+sel 1 3
+wadd 300
+report
+stash
+quiet del 1 0 1
+wadd 300
+report
+finishC
+wwake
+wtick
+pre 0,8=,0=
+pre -1,0=\uDE00a\uDE00
+wadd 100
+new =b\uDE00x文文 0 0
+drops 1
+put =文\uD83D\uDE00ab -1
+drops 1
+kbefore
+ktick
+put =文中中 -1
+tick 571
+kwrite
+ktick
+ktick
+kwrite
+put =\uDE00bba\uDE00。。 -1
+drops 1
+report
+kbefore
+put =b中中中b\uD83D\uDE00b\uDE00 -1
+put =a中\uD83D\uDE00b -1
+put =ba\uD83Dxab中b\uD83D\uD83D中 -1
+put =\uDE00\uD83D\uDE00 -1
+tick 754
+kwrite
+drops 1
+report
+put =。 -1
+new = 0 1
+pre 0,8=
+code 1,8=中文\uD83D
+wtick
+restart 0
+stash
+stash
+from 3 3
+stash
+sel 2 0
+wadd 0
+sel 0 1
+sel 1 1
+stash
+pre 5,8=。\uDE00文,0=\uD83D。
+pre 5,8=。\uDE00文,0=\uD83D。
+wdrop
+pre 5,8=。\uDE00文,0=\uD83D。
+wtick
+appSets =\uD83D\uDE00\uD83D\uDE00。\uDE00。文
+finishC
+wadd -1
+pre 3,0=,0=中\uDE00文
+sel 1 0
+pre -1,0=,0=中\uDE00文
+new = 0 0
+appSelect 0 0
+drops 1
+kchanged
+ktick
+put =中b\uD83D\uDE00中x -1
+started 1
+kwrite
+ktick
+put =文bx\uD83D。\uD83D\uDE00\uD83D -1
+ktick
+put =x -1
+record 2,0=x,8=。a
+put =ax\uD83D\uDE00中文 -1
+kwrite
+stash
+put =xxaa文 -1
+appSelect 0 0
+back 1 0
+put =文\uD83D\uDE00b中\uD83D\uDE00\uDE00\uD83D -1
+restart 0
+back 1 0
+report
+put =x\uDE00文x中 -1
+drops 1
+new =文\uD83D\uD83D\uDE00b 0 0
+finishC
+around 1 0 =ax\uD83D\uDE00 1
+wtick
+wadd 300
+report
+sel 5 2
+stash
+wwake
+finishC
+late
+wwake
+wtick
+wadd -1
+report
+pre -1
+pcommitted =　」 1 2
+tick 253
+quiet sel 7 1
+finishC
+pforget
+pre 1,0=文\uD83D\uDE00a,0=\uDE00\uD83D\uDE00。
+bcode =\uDE00中
+late
+wwake
+new = 0 1
+put =。。 -1
+report
+report
+offset -2 -1
+put = -1
+kcancel
+kchanged
+pre 4,0=文bb,0=aax
+judge
+tick 832
+started 1
+report
+tick 423
+type ="
+kwrite
+report
+ktick
+kwrite
+started 0
+tick 905
+kcancel
+report
+report
+finishC
+new =文中。 1 1
+postland = =。b。
+tick 500
+land
+drops 1
+drops 1
+postland =。b。 =
+report
+pre 0,8=a
+record 1,8=a
+post =文 =。
+field 2
+stash
+land
+report
+land
+finishC
+pre 2,8=xbx,0=
+appSelect 0 1
+late
+drops 0
+report
+field 1
+field 0
+report
+new =中。\uD83D\uD83D文 1 1
+wtick
+wwake
+wdrop
+report
+stash
+wadd 100
+wtick
+wwake
+wtick
+report
+drops 0
+stash
+report
+judge
+finishC
+report
+wadd 300
+stash
+wadd 100
+voice 2,8=。。\uDE00
+sel 7 3
+wwake
+report
+wwake
+new =xx\uD83D中 1 1
+put =中bb -1
+report
+kwrite
+kbefore
+kwrite
+kbefore
+kwrite
+report
+tick 774
+kwrite
+ktick
+kwrite
+put = -1
+put =\uD83D\uDE00x\uD83D中中中。 -1
+ktick
+report
+kwrite
+tick 669
+kbefore
+put =中\uD83Db文。\uDE00文 -1
+kwrite
+drops 1
+ktick
+kwrite
+new =\uD83D\uDE00\uDE00bb\uD83D\uDE00 1 1
+post = =\uDE00\uD83D\uD83D
+tick 195
+avail 1
+tick 121
+land
+cancel
+sens 1
+land
+report
+late
+land
+land
+post =\uDE00\uD83D\uD83D =。
+pre -1,0=\uD83Dbb,8=\uD83D\uDE00\uDE00x
+late
+post = =xb\uD83D\uDE00
+postland =xb\uD83D\uDE00 =\uD83D\uDE00\uD83D\uDE00\uD83D
+appSets =a
+appSets =\uD83D\uDE00
+from 1 2
+report
+sens 1
+postland =\uD83D\uDE00\uD83D\uDE00\uD83D =x
+leave 1
+new =\uD83D\uDE00文\uDE00 2 1
+ktick
+put =\uD83D文\uD83D\uDE00 -1
+ktick
+tick 960
+report
+report
+kwrite
+report
+ktick
+kwrite
+put =\uD83D\uDE00。x\uD83Da -1
+put =\uD83D。。 -1
+put =。 -1
+report
+tick 964
+tick 696
+tick 792
+put = -1
+report
+ktick
+put =b\uDE00文 -1
+kwrite
+kbefore
+ktick
+new =xb\uD83D 2 1
+report
+ktick
+report
+kwrite
+put =中xbb -1
+ktick
+ktick
+kwrite
+put =bx\uD83D\uDE00a\uD83D\uDE00\uD83Db\uD83D\uDE00\uDE00文\uD83D\uDE00中 -1
+ktick
+report
+ktick
+report
+ktick
+put =\uD83D -1
+put =中\uD83D\uD83D\uDE00\uD83Da\uD83D\uDE00中ab。文\uDE00 -1
+kwrite
+ktick
+kbefore
+kwrite
+report
+kwrite
+tick 576
+ktick
+new = 0 1
+wtick
+wadd 230
+stash
+wadd 344
+wtick
+wadd -1
+wadd 100
+wadd 98
+wadd 118
+back 1 0
+stash
+report
+wdrop
+sel 0 0
+put =\uDE00\uDE00。 -1
+wadd 497
+pre -1
+stash
+sel -1 0
+stash
+wtick
+wadd 0
+wadd 0
+stash
+new =a\uD83D\uDE00\uDE00 4 1
+kchanged
+finishC
+drops 0
+ktick
+judge
+ktick
+tick 431
+kwrite
+kchanged
+ktick
+started 1
+pre -1,0=
+kwrite
+back 1 1
+kwrite
+kwrite
+type =)
+put =\uD83D\uDE00中b 0
+kbefore
+report
+kcancel
+put =\uD83D\uDE00\uDE00中a中\uD83D\uDE00b。\uD83D -1
+judge
+kbefore
+new =文文x 1 0
+ktick
+kwrite
+drops 1
+report
+kbefore
+kbefore
+report
+kwrite
+put =xbb文x。b\uD83D -1
+tick 832
+put =文中x\uDE00\uDE00\uD83D。。。x -1
+drops 1
+tick 628
+put =中。文中\uD83D中\uD83D中中 -1
+ktick
+put =\uD83D\uDE00xxxx\uD83D\uDE00xab -1
+put =。b\uD83D\uDE00 -1
+kwrite
+ktick
+put =中b -1
+report
+ktick
+put =\uD83D -1
+put =。x\uDE00a\uDE00\uD83D\uDE00b\uD83D\uD83D\uDE00 -1
+new = 0 1
+lforget
+vrestart 0 0 -1
+field 2
+avail 1
+report
+report
+pre 1,0=a,0=
+post = =a\uD83D\uDE00
+postland =a\uD83D\uDE00 =
+late
+appSets =a\uD83D文。
+sel 2 4
+put =\uD83D\uDE00 3
+late
+report
+finishC
+sens 0
+from 0 2
+resetC
+put =\uD83D文x -1
+stash
+post = =xaa
+stash
+report
+new =\uD83D 0 1
+offset 1 -1
+kcancel
+kbefore
+pre 1,0=中
+kcancel
+stash
+report
+kwrite
+tick 789
+kbefore
+ktick
+around 1 2 =x中文 0
+finishC
+from 1 3
+kwrite
+kwrite
+ktick
+kcancel
+pre 0,8=中
+kbefore
+appSelect 2 2
+report
+kwrite
+pre 1,8=中
+new =a\uDE00a\uD83D 1 0
+wtick
+late
+wadd 80
+late
+wwake
+around 1 1 =b。x -1
+wtick
+wwake
+wadd -1
+wtick
+pre 2,0=b文
+put =b 1
+wdrop
+wadd -1
+stash
+late
+wadd 439
+wtick
+wadd 449
+report
+put =x\uDE00中 -1
+wdrop
+wwake
+wadd 0
+new =ab\uD83D\uDE00。\uDE00b 4 1
+tick 915
+put =\uD83D\uDE00b -1
+finishC
+wdrop
+wtick
+stash
+wadd 100
+report
+wwake
+wadd 216
+wadd 100
+vrestart 0 9 10
+wwake
+wadd 13
+wadd 100
+report
+wadd 51
+wadd -1
+bcode =。
+finishC
+wtick
+delsel
+put =中 -1
+wadd 300
+new =\uD83D文a 1 1
+lforget
+pre -1
+land
+report
+sens 1
+tick 486
+field 2
+sens 1
+land
+land
+pre -1,0=b。文
+postland = =
+report
+late
+land
+appSets =\uDE00文文。。\uD83D
+record -1
+sens 1
+post =\uD83D\uDE00 =b
+pre -1
+postland =b =\uD83D\uD83D\uDE00
+sens 1
+lforget
+report
+new =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00 5 1
+put =文\uD83D\uDE00 -1
+drops 1
+kwrite
+drops 1
+ktick
+ktick
+put =a文\uD83D\uDE00\uD83D\uDE00文\uD83D\uDE00a中文 -1
+kwrite
+kwrite
+put =\uD83D\uDE00 -1
+kbefore
+kwrite
+ktick
+kwrite
+ktick
+kwrite
+drops 1
+kbefore
+report
+drops 1
+drops 1
+kwrite
+put =\uD83D。文\uD83Db\uD83Da -1
+tick 466
+new =文。\uDE00文 0 0
+ktick
+put =a中a\uDE00\uD83D\uDE00中\uD83D\uDE00bb -1
+kwrite
+back 0 0
+kbefore
+started 1
+started 1
+put =\uD83D\uD83D\uD83D\uDE00 -1
+appReplace 10 18 =xb\uD83D
+judge
+drops 1
+appReplace 4 9 =
+finishC
+ktick
+drops 0
+started 1
+started 1
+pre 1,8=a
+ktick
+put =\uD83Dxa\uD83D。。bax -1
+put =\uDE00\uD83D\uDE00 -1
+voice 7,0=\uD83D\uDE00\uD83D,8=中\uD83D\uDE00文
+finishC
+tick 421
+new =\uDE00xa。ab 5 1
+finishC
+changing
+kwrite
+kcancel
+offset 2 1
+around 2 1 =a。文 0
+kbefore
+pre 2,0=文,8=x
+kwrite
+ktick
+judge
+kwrite
+judge
+report
+pre 2,0=文。。
+report
+kwrite
+around 0 0 = 1
+kbefore
+type =＂
+ktick
+offset 2 -2
+kchanged
+pre -1
+new =\uDE00中中 0 1
+voice 0,0=a。,0=文a。
+tick 758
+report
+kcancel
+tick 439
+pre 4,0=b,0=文文。
+from 4 0
+voice -1,8=。\uD83D。,8=\uDE00\uD83D
+tick 511
+put =中\uDE00文a\uD83D\uDE00中x\uD83D\uDE00xb -1
+around 2 2 = 1
+ktick
+ktick
+started 1
+kchanged
+finishC
+avail 1
+pre 2,8=b。
+kbefore
+type =)a
+tick 384
+tick 558
+ktick
+judge
+new =b\uDE00b文 3 1
+report
+judge
+back 1 0
+drops 1
+finishC
+put =a 1
+started 1
+kwrite
+finishC
+started 0
+ktick
+back 1 0
+around 1 2 = 2
+put =\uD83D\uDE00\uD83D\uDE00 -1
+record 3,0=,8=\uD83D。\uD83D
+tick 571
+judge
+report
+tick 348
+put = 1
+ktick
+ktick
+tick 801
+kwrite
+new =a\uD83D\uDE00 3 1
+wadd -1
+finishC
+bcode =\uD83D\uDE00aa
+stash
+back 1 0
+quiet sel 1 1
+code 2,0=bx
+put = -1
+wtick
+wtick
+finishC
+report
+wadd -1
+wadd 0
+type =」
+appSelect 0 3
+finishC
+del 1 0 0
+sel 0 0
+wadd 265
+type =’
+wadd 7
+wadd 208
+put =x。 -1
+new =\uD83Dxb。b 0 0
+put =。文\uD83D\uDE00b\uD83D -1
+ktick
+vrestart 1 4 7
+leave 0
+tick 429
+voice 1,8=x。\uD83D\uDE00
+tick 327
+quiet put =a -1
+quiet sel 2 11
+delsel
+late
+kcancel
+kbefore
+tick 602
+judge
+put =中文axx。x\uDE00 -1
+code 1,8=。,0=
+report
+tick 627
+put =\uDE00x -1
+kwrite
+finishC
+tick 320
+pre 2,8=bx
+new =文 1 1
+finishC
+cancel
+code 3,0=\uDE00。,0=。
+tick 511
+kwrite
+record 3,0=\uDE00。,0=。
+late
+tick 971
+kwrite
+put =\uDE00 -1
+pre -1,8=b
+delsel
+kcancel
+cancel
+ktick
+put =\uDE00中\uDE00中中x中ax -1
+finishC
+put =中bb\uDE00中\uD83Da\uDE00\uD83D\uDE00。a -1
+judge
+kwrite
+started 1
+put =\uD83Dxa -1
+appSets =中a
+drops 1
+new =文文中\uD83D文 5 1
+report
+report
+post = =\uD83D\uDE00a
+appSets =\uDE00
+appSelect 1 1
+tick 603
+postland =\uD83D\uDE00a =\uDE00
+del 1 2 1
+pre 0,0=a,8=b
+pre -1
+post =\uDE00 =
+report
+sens 1
+finishC
+field 1
+post = =\uD83D文a
+postland =\uD83D文a =文
+land
+record 3,8=文\uDE00b
+del 0 1 1
+post =文 =a
+sens 1
+post =a =\uD83D文\uDE00
+put = 3
+new =b中b\uD83D\uDE00 2 1
+offset -1 2
+delsel
+wdrop
+pre 2,8=a\uDE00
+wadd 0
+finishC
+sel 5 5
+inline 0
+jump 3 3 4 -1
+pcommitted =。’ 0 1
+appSets =
+code -1,8=\uDE00b
+pre -1,8=中a
+wwake
+wadd 0
+sel 0 0
+pre 0,8=中a
+wdrop
+wadd 100
+from 2 1
+wwake
+wtick
+late
+wwake
+new = 0 1
+pre 1,8=bb
+drops 1
+stash
+pre 2,8=bb
+postland = =xa
+post =xa =\uDE00a文
+put = 2
+appSets =x。xa文。
+land
+sens 0
+report
+report
+land
+back 1 0
+report
+stash
+appSets =
+back 1 0
+cancel
+postland =\uDE00a文 =b
+put =\uD83D\uDE00 3
+code 0,0=
+land
+land
+new =a\uDE00。\uD83D 0 1
+kwrite
+kwrite
+ktick
+tick 755
+drops 1
+kwrite
+ktick
+kbefore
+kwrite
+ktick
+report
+report
+kwrite
+ktick
+put =x。文b\uD83D\uDE00中文a -1
+kwrite
+kwrite
+tick 912
+kwrite
+report
+ktick
+kbefore
+drops 1
+kwrite
+new =\uD83D\uDE00xb中中 4 0
+sel 2 5
+wdrop
+stash
+wtick
+wtick
+report
+wadd 0
+appDrop
+record 1,8=b
+pre 0,8=b
+finishC
+code 1,8=b
+sel 0 5
+bcode =中
+report
+wadd 300
+wdrop
+wtick
+stash
+wadd -1
+put =x中 -1
+wwake
+wtick
+wadd 0
+new =x文中 0 0
+stash
+put =\uD83D\uDE00。文 -1
+wtick
+back 1 0
+back 1 0
+wwake
+sel 4 3
+finishC
+wwake
+pre 7,0=b文b,8=\uD83D\uDE00\uD83D\uDE00
+put =。\uDE00 -1
+wtick
+wadd 300
+cancel
+wadd 300
+wadd 223
+wadd 300
+stash
+pre 0,0=,8=
+sel 5 3
+record 5,0=。b\uD83D\uDE00,0=文
+wadd 300
+wwake
+wwake
