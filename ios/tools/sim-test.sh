@@ -1,16 +1,22 @@
 #!/bin/bash
 # The keyboard on a simulator, end to end: boots one (headless), installs the app built by build.sh, puts the text
-# pack in Files' 我的 iPhone (where a user would have it), enables the keyboard with 完全访问 (TCC), runs the UI tests
-# (the first imports the pack through the document picker); then, 完全访问 taken away, the test of a keyboard without
-# it. At each step the tests stop for a screenshot (simctl io) and the keyboard process's footprint; a step named
-# `*-restart-keyboard` also kills the keyboard process. Shuts the simulator down at the end.
-#   ios/tools/sim-test.sh <text.youmopack> [test]   test: one of TypingUITests' (test1Import, test2Nihao, test3Cursor,
-#                                                    test4Learning, test5Levels, test6HostEnded, test7StoreWanted,
-#                                                    testNoFullAccess), or all (default)
+# pack in Files' 我的 iPhone (where a user would have it), enables the keyboard with 完全访问 (TCC), runs the unit tests
+# (YoumoTests, YoumoKeyboardTests; with all) and the UI tests (the first imports the pack through the app's document
+# picker); then, 完全访问 taken away, the test of the keyboard's gate without it. At each step the tests stop for a
+# screenshot (simctl io) and the keyboard process's footprint; a step named `*-restart-keyboard` also kills the keyboard
+# process, `*-open-pack` opens the pack in Files with the app (as 用其他应用打开 does: the system's copy in the app's
+# Documents/Inbox, which the run fails on if it is left); `*-dark`, `*-light` first switch the system's appearance (it
+# starts light). Shuts the simulator down at the end.
+#   ios/tools/sim-test.sh <text.youmopack> [test]   test: of TypingUITests', several by commas (test1Import, test2Nihao, test3Cursor,
+#                                                    test4Learning, test5Levels, test5LevelsPicture, test6HostEnded, test7StoreWanted, test8ReturnKey, test9Panels, testDelete,
+#                                                    testRelaunch, testPanelLocked, testPopups, testNine, testNineHeld, testBackspaceHeld, testAppearance, testLandscape, testLetGo, testLetGoSameKind, testNoFullAccess), or all (default)
 # SIM_NAME: the simulator, made if missing (default youmo-ios-test); another name for a run beside another worktree's.
 # SHOTS: where the screenshots and footprint.txt go (default dev/design/port-ios-shots).
-# LEVEL_LIMIT_MB: test5Levels fails the run when a level's peak footprint passes it (default 46: the ~48 MB said
+# LEVEL_LIMIT_MB: the test5Levels… tests fail the run when a level's peak footprint passes it (default 46: the ~48 MB said
 # of a keyboard's limit, less a margin; a Debug build on the simulator).
+# TEST_TIMEOUT_S: a UI test still running after it fails (default 900; a hung one waited for the app to idle an hour).
+# THEME_DIR: a theme's directory (theme.xml and its files) the Debug keyboard draws instead of pixel, put in the App
+# Group's theme/ (no theme import yet).
 # IMPORT=path: the tests import with `-importPack <file>` (the import past the picker) instead of the picker.
 set -euo pipefail
 IOS=$(cd "$(dirname "$0")/.." && pwd)
@@ -75,7 +81,16 @@ sim defaults write com.apple.keyboard.preferences KeyboardLastUsed "$BUNDLE.keyb
 
 GROUP=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" group.io.github.sraw.youmo)
 # a first run: no pack, nothing learned, the settings' defaults
-rm -rf "$GROUP/text.youmopack" "$GROUP/engine" "$GROUP/engine.lock" "$GROUP/Library/Preferences/group.io.github.sraw.youmo.plist"
+rm -rf "$GROUP/text.youmopack" "$GROUP/engine" "$GROUP/engine.lock" "$GROUP/Library/Preferences/group.io.github.sraw.youmo.plist" \
+  "$GROUP/theme" "$GROUP/test-themes"
+# themes the UI tests ask for (`-testTheme picture`): the memory gate takes them too
+mkdir -p "$GROUP/test-themes"
+cp -R "$IOS/../web/theme-maker/examples/picture" "$GROUP/test-themes/picture"
+if [ -n "${THEME_DIR:-}" ]; then cp -R "$THEME_DIR" "$GROUP/theme"; fi
+APPDATA=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)
+# the system's copies of opened files (Documents/Inbox, a scene's tmp/<id>-Inbox), each to be removed once read
+inbox_copies() { find "$APPDATA/Documents/Inbox" "$APPDATA/tmp" -path '*Inbox/*' -type f 2>/dev/null || true; }
+inbox_copies | while read -r f; do rm -f "$f"; done
 FILES=$(group_dir group.com.apple.FileProvider.LocalStorage)/"File Provider Storage"
 mkdir -p "$FILES"
 # a clone where the file system has them (APFS): the pack is 300 MB
@@ -88,6 +103,7 @@ reboot_with() {
   full_access "$1"
   xcrun simctl boot "$UDID"
   xcrun simctl bootstatus "$UDID" -b >/dev/null
+  xcrun simctl ui "$UDID" appearance light
 }
 
 LOG=$IOS/build/uitest.log
@@ -104,25 +120,31 @@ run_tests() {
   local pack_path=""
   [ "$IMPORT" = path ] && pack_path="$FILES/text.youmopack"
   TEST_RUNNER_SHOTS_DIR="$STEPS" TEST_RUNNER_PACK_PATH="$pack_path" xcodebuild test-without-building \
-    -project "$IOS/Youmo.xcodeproj" -scheme Youmo -derivedDataPath "$IOS/build/dd" -destination "id=$UDID" "$@" \
-    >>"$LOG" 2>&1 &
+    -project "$IOS/Youmo.xcodeproj" -scheme Youmo -derivedDataPath "$IOS/build/dd" -destination "id=$UDID" \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance "${TEST_TIMEOUT_S:-900}" \
+    -maximum-test-execution-time-allowance "${TEST_TIMEOUT_S:-900}" "$@" >>"$LOG" 2>&1 &
   local tests=$! ready step
   while kill -0 "$tests" 2>/dev/null; do
     for ready in "$STEPS"/*.ready; do
       [ -e "$ready" ] || continue
       step=$(basename "$ready" .ready)
       [ -e "$STEPS/$step.done" ] && continue
+      case $step in
+        *-dark) xcrun simctl ui "$UDID" appearance dark; sleep 2 ;;
+        *-light) xcrun simctl ui "$UDID" appearance light; sleep 2 ;;
+      esac
       sleep 0.5
       xcrun simctl io "$UDID" screenshot "$SHOTS/$step.png" >/dev/null 2>&1
       fp=$(footprint_of)
       echo "$step: $fp" | tee -a "$SHOTS/footprint.txt"
-      case $step in level-LOW-restart-keyboard|level-MEDIUM-restart-keyboard|level-HIGH-restart-keyboard)
+      case $step in level-*LOW-restart-keyboard|level-*MEDIUM-restart-keyboard|level-*HIGH-restart-keyboard)
         peak=$(echo "$fp" | sed -n 's/.*(peak): *\([0-9.]*\)M.*/\1/p')
         if [ -z "$peak" ] || awk -v p="$peak" -v l="$LEVEL_LIMIT_MB" 'BEGIN { exit !(p > l) }'; then
           echo "$step: peak ${peak:-unread} MB over $LEVEL_LIMIT_MB" | tee -a "$STEPS/over-limit"
         fi ;;
       esac
       case $step in *-restart-keyboard) pkill -f 'YoumoKeyboard.appex/YoumoKeyboard' || true ;; esac
+      case $step in *-open-pack) xcrun simctl openurl "$UDID" "file://$FILES/text.youmopack" ;; esac
       touch "$STEPS/$step.done"
     done
     sleep 0.3
@@ -131,21 +153,28 @@ run_tests() {
 }
 
 status=0
+# the system brings a crashed keyboard back unseen by the tests: its report is the only trace
+REPORTS=$HOME/Library/Logs/DiagnosticReports
+touch "$STEPS/start"
 T=YoumoUITests/TypingUITests
 if [ "$TEST" != testNoFullAccess ]; then
   reboot_with on
-  only=(-only-testing:$T/$TEST)
+  if [ "$TEST" = all ]; then run_tests -only-testing:YoumoTests -only-testing:YoumoKeyboardTests || status=$?; fi
+  only=()
+  for t in ${TEST//,/ }; do only+=("-only-testing:$T/$t"); done
   [ "$TEST" = all ] && only=(-only-testing:$T -skip-testing:$T/testNoFullAccess)
   run_tests "${only[@]}" || status=$?
 fi
 if [ "$TEST" = all ] || [ "$TEST" = testNoFullAccess ]; then
   reboot_with off
-  # nothing learned before, so the word page's emptiness is this test's
-  rm -rf "$GROUP/engine" "$GROUP/engine.lock"
   run_tests -only-testing:$T/testNoFullAccess || status=$?
 fi
 grep -E 'Test Case|error:|passed|failed' "$LOG" | tail -30
 if [ -s "$STEPS/over-limit" ]; then cat "$STEPS/over-limit"; status=1; fi
+left=$(inbox_copies)
+if [ -n "$left" ]; then echo "the system's copies left in the inboxes:"; echo "$left"; status=1; fi
+crashes=$(find "$REPORTS" -maxdepth 1 -name 'YoumoKeyboard-*.ips' -newer "$STEPS/start" 2>/dev/null)
+if [ -n "$crashes" ]; then echo "the keyboard crashed:"; echo "$crashes"; status=1; fi
 # the keyboard's own figures (task_info), from the unified log
 sim log show --last 15m --style compact --predicate 'subsystem == "io.github.sraw.youmo"' 2>/dev/null \
   | grep -E 'footprint|engine opened|failed|busy|outlasted' | tail -20 > "$IOS/build/keyboard-log.txt" || true

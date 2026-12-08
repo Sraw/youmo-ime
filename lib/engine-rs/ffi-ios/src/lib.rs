@@ -2,11 +2,14 @@
 //! call on the thread that made it (the keyboard's main thread; the engine refuses others). Conversions only; the
 //! logic is the shared typist's.
 
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 use youmo_typist::opener::Opener as Policy;
 use youmo_typist::typist::{Key, LearnedWord, OpenError, Reply, StoreLock, Typist};
+
+mod scene;
 
 uniffi::setup_scaffolding!();
 
@@ -25,6 +28,9 @@ pub struct KeyReply {
     pub has_previous_page: bool,
     pub has_next_page: bool,
     pub handed_back: bool,
+    /// The nine keys' syllables offered for what is typed, and the list's id their picks name ([syllable_key]).
+    pub syllables: Vec<String>,
+    pub syllables_id: i32,
 }
 
 impl From<Reply> for KeyReply {
@@ -38,6 +44,8 @@ impl From<Reply> for KeyReply {
             has_previous_page: r.has_previous_page,
             has_next_page: r.has_next_page,
             handed_back: r.handed_back,
+            syllables: r.syllables,
+            syllables_id: r.syllables_id,
         }
     }
 }
@@ -127,7 +135,12 @@ impl Keyboard {
         self.keeps
     }
 
-    /// [key]: a character as typed, or `space`, `backspace`, `enter`, `pageUp`, `pageDown`.
+    /// Each punctuation key's first mark, as the keys, their bubbles and long presses show it.
+    pub fn punctuation_keys(&self) -> HashMap<String, String> {
+        self.typist().punctuation_keys().into_iter().collect()
+    }
+
+    /// [key]: a character as typed, or `space`, `backspace`, `enter`, `pageUp`, `pageDown`, `keypad:<digit>`.
     pub fn key(&self, key: String, learning: bool) -> Result<KeyReply, TypingError> {
         // the key's name is not in the message: a log may be read by others, a name is what was typed
         let k = Key::named(&key).ok_or_else(|| failed("no such key".to_string()))?;
@@ -137,6 +150,16 @@ impl Keyboard {
     /// The [index]th candidate of the page shown.
     pub fn pick(&self, index: i32, learning: bool) -> Result<KeyReply, TypingError> {
         self.typist().pick(index, learning).map(Into::into).map_err(failed)
+    }
+
+    /// The whole list's first candidate committed and the rest of what is typed dropped.
+    pub fn commit_first(&self, learning: bool) -> Result<KeyReply, TypingError> {
+        self.typist().commit_first(learning).map(Into::into).map_err(failed)
+    }
+
+    /// Pinyin by the nine keys or by letters; what is typed is dropped.
+    pub fn set_nine(&self, nine: bool) -> Result<KeyReply, TypingError> {
+        self.typist().set_nine(nine).map(Into::into).map_err(failed)
     }
 
     pub fn reset(&self) -> Result<KeyReply, TypingError> {
@@ -214,7 +237,7 @@ impl Opener {
     ) -> Result<Option<Arc<Keyboard>>, TypingError> {
         // a pack file is the keyboard's only unchecked input: its signature again (64 bytes and the manifest)
         if Path::new(&data).is_file() {
-            installed_pack(data.clone())?;
+            head(Path::new(&data)).map_err(refused)?;
         }
         let wait = Duration::from_millis(u64::from(lock_wait_ms));
         let opened = self.policy.open(Path::new(&data), user_dir.as_deref().map(Path::new), offset_ms, wait);
@@ -283,6 +306,103 @@ pub fn check_pack(path: String, out: String, free: u64, installed: Option<i32>) 
 /// took is not used by a release one. Throws Failed saying why.
 #[uniffi::export]
 pub fn installed_pack(path: String) -> Result<PackInfo, TypingError> {
-    let m = youmo_pack::built::checker().installed(Path::new(&path)).map_err(refused)?;
+    let m = head(Path::new(&path)).map_err(refused)?;
     Ok(PackInfo { version: m.version, format: m.format, size: m.size() })
+}
+
+/// The nine keys' [digit] as a key while typing pinyin by them; nil for no digit.
+#[uniffi::export]
+pub fn nine_key(digit: u32) -> Option<String> {
+    youmo_typist::typist::nine_key(digit).map(String::from)
+}
+
+/// The [index]th of the syllables a reply offered in list [id], as a key; nil for none.
+#[uniffi::export]
+pub fn syllable_key(index: i32, id: i32) -> Option<String> {
+    youmo_typist::typist::syllable(index, id).map(String::from)
+}
+
+// the signed head, and a format and version this build reads (an older or newer pack is Incompatible, as at import)
+fn head(path: &Path) -> Result<youmo_pack::manifest::Manifest, youmo_pack::shelf::Refusal> {
+    use youmo_pack::shelf::{Refusal, Status};
+    let checker = youmo_pack::built::checker();
+    match checker.judge(&checker.installed(path)?) {
+        Status::Ready(m) => Ok(m),
+        Status::NeedsUpdate(m) | Status::NeedsNewerApp(m) | Status::Damaged(m) => Err(Refusal::Incompatible(m)),
+        Status::Missing => Err(Refusal::NotAPack(String::new())),
+    }
+}
+
+/// Why the keyboard cannot use a pack, as Android's gate (PackGateView) says it.
+#[derive(uniffi::Enum, Debug, PartialEq, Eq)]
+pub enum PackGate {
+    /// Not a pack this build trusts: as none, imported anew (Android reads it as missing).
+    Unsigned,
+    /// Older than this build reads: [version] is the oldest it takes.
+    NeedsUpdate {
+        version: i32,
+    },
+    /// Made for a newer app: [version] is the pack's.
+    NeedsNewerApp {
+        version: i32,
+    },
+    Damaged,
+}
+
+/// The gate for the pack at [path] when its head is what stops it; nil when the head is fine (a pack that still does
+/// not open is damaged).
+#[uniffi::export]
+pub fn pack_gate(path: String) -> Option<PackGate> {
+    head(Path::new(&path)).err().map(gate_of)
+}
+
+fn gate_of(r: youmo_pack::shelf::Refusal) -> PackGate {
+    use youmo_pack::shelf::Refusal;
+    match r {
+        Refusal::NotAPack(_) | Refusal::BadSignature(_) => PackGate::Unsigned,
+        Refusal::Incompatible(m) => {
+            let needed = youmo_pack::built::checker().requirement(m.kind).clone();
+            if needed.needs_newer_app(&m) {
+                PackGate::NeedsNewerApp { version: m.version }
+            } else {
+                PackGate::NeedsUpdate { version: needed.min_version.get(&m.engine).copied().unwrap_or(m.version) }
+            }
+        }
+        _ => PackGate::Damaged,
+    }
+}
+
+#[cfg(test)]
+mod gate_tests {
+    use super::*;
+    use youmo_pack::built::{TEXT_FORMAT, TEXT_MIN_VERSION};
+    use youmo_pack::manifest::{Manifest, PackKind};
+    use youmo_pack::shelf::Refusal;
+
+    fn text(version: i32, format: i32) -> Manifest {
+        Manifest {
+            kind: PackKind::Text,
+            version,
+            format,
+            files: vec![],
+            key: String::new(),
+            engine: PackKind::Text.engine().into(),
+        }
+    }
+
+    #[test]
+    fn gates_as_android_says_them() {
+        assert_eq!(gate_of(Refusal::BadSignature("test".into())), PackGate::Unsigned);
+        assert_eq!(gate_of(Refusal::NotAPack("no manifest.json".into())), PackGate::Unsigned);
+        assert_eq!(
+            gate_of(Refusal::Incompatible(text(TEXT_MIN_VERSION + 3, TEXT_FORMAT + 1))),
+            PackGate::NeedsNewerApp { version: TEXT_MIN_VERSION + 3 }
+        );
+        assert_eq!(
+            gate_of(Refusal::Incompatible(text(TEXT_MIN_VERSION, TEXT_FORMAT - 1))),
+            PackGate::NeedsUpdate { version: TEXT_MIN_VERSION }
+        );
+        assert_eq!(gate_of(Refusal::Unreadable("gone".into())), PackGate::Damaged);
+        assert_eq!(pack_gate("/nonexistent/text.youmopack".into()), Some(PackGate::Damaged));
+    }
 }

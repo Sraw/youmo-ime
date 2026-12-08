@@ -15,6 +15,7 @@ crate-type = ["staticlib", "cdylib", "lib"]
 [dependencies]
 youmo-typist = { path = "../typist" }
 youmo-pack = { path = "../pack" }
+youmo-scene = { path = "../scene" }
 uniffi = "0.33"
 youmo-replay = { path = "../replay", optional = true }
 

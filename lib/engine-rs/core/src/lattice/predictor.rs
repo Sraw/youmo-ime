@@ -22,8 +22,42 @@ const MAX_READINGS: usize = 2187;
 const TAIL: usize = 2;
 const MIDDLE_DOT: u32 = 0xb7;
 
-/// Per character, its readings from the dictionary's one-character words (`charReadingsOf`).
-pub type CharReadings = HashMap<u32, Vec<i32>>;
+/// Per character, its readings from the dictionary's one-character words (`charReadingsOf`). Flat, not a map of lists:
+/// tens of thousands of characters of mostly one reading each, held for the engine's life (an iOS keyboard has ~48 MB).
+pub struct CharReadings {
+    // sorted; the [i]th's readings are readings[starts[i]..starts[i + 1]]
+    chars: Vec<u32>,
+    starts: Vec<u32>,
+    readings: Vec<i32>,
+}
+
+impl CharReadings {
+    // each character's readings in the order given
+    fn of(mut pairs: Vec<(u32, i32)>) -> Self {
+        pairs.sort_by_key(|p| p.0);
+        let count = pairs.chunk_by(|a, b| a.0 == b.0).count();
+        let (mut chars, mut starts) = (Vec::with_capacity(count), Vec::with_capacity(count + 1));
+        let mut at = 0;
+        starts.push(0);
+        for one in pairs.chunk_by(|a, b| a.0 == b.0) {
+            at += one.len() as u32;
+            chars.push(one[0].0);
+            starts.push(at);
+        }
+        CharReadings { chars, starts, readings: pairs.iter().map(|p| p.1).collect() }
+    }
+
+    /// [c]'s readings, none for a character without one.
+    pub fn get(&self, c: &u32) -> Option<&[i32]> {
+        let i = self.chars.binary_search(c).ok()?;
+        Some(&self.readings[self.starts[i] as usize..self.starts[i + 1] as usize])
+    }
+
+    /// A list for each character, to change or hand out.
+    pub fn to_map(&self) -> HashMap<u32, Vec<i32>> {
+        self.chars.iter().filter_map(|c| Some((*c, self.get(c)?.to_vec()))).collect()
+    }
+}
 
 /// `Predictor`: words to offer after a commit, before anything is typed (联想): the model's followers of the last
 /// one or two words, most probable first, with what the user put in after the last word. Made per use over the
@@ -228,7 +262,7 @@ impl<'a, 'd> Predictor<'a, 'd> {
 
 /// `charReadingsOf`.
 pub fn char_readings_of(dictionary: &PinyinDictionary, vocabulary: &Vocabulary) -> CharReadings {
-    let mut readings: CharReadings = HashMap::new();
+    let mut readings = Vec::new();
     let root = PinyinDictionary::ROOT;
     let first = dictionary.first_child(root);
     for node in first..first + dictionary.child_count(root) {
@@ -241,10 +275,10 @@ pub fn char_readings_of(dictionary: &PinyinDictionary, vocabulary: &Vocabulary) 
             if n != text.len() {
                 continue;
             }
-            readings.entry(c).or_default().push(dictionary.syllable(node));
+            readings.push((c, dictionary.syllable(node)));
         }
     }
-    readings
+    CharReadings::of(readings)
 }
 
 fn pow10(x: f32) -> f32 {
@@ -379,5 +413,21 @@ impl Best {
                 ends: vec![0],
             })
             .collect()
+    }
+}
+
+#[cfg(test)]
+mod char_readings_tests {
+    use super::CharReadings;
+
+    #[test]
+    fn each_character_has_its_readings_in_the_order_given() {
+        let r = CharReadings::of(vec![(0x4e50, 7), (0x4e00, 1), (0x4e50, 3), (0x20000, 9), (0x4e50, 5)]);
+        assert_eq!(r.get(&0x4e50), Some(&[7, 3, 5][..]));
+        assert_eq!(r.get(&0x4e00), Some(&[1][..]));
+        assert_eq!(r.get(&0x20000), Some(&[9][..]));
+        assert_eq!(r.get(&0x4e01), None);
+        assert_eq!(r.to_map().len(), 3);
+        assert_eq!(CharReadings::of(vec![]).get(&0x4e00), None);
     }
 }

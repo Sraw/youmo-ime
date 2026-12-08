@@ -1,6 +1,7 @@
 import UIKit
 
-/// The pinyin typed above, this page's candidates below with ‹ › to page; the first in blue unless predicting.
+/// The pinyin typed above, this page's candidates below with ‹ › to page, in the theme's colours over its ground; the
+/// first in the accent's unless predicting.
 final class CandidateBar: UIView {
     var picked: ((Int) -> Void)?
     var paged: ((Bool) -> Void)?
@@ -8,12 +9,22 @@ final class CandidateBar: UIView {
         didSet { if isEmpty { preedit.text = status } }
     }
     private(set) var isEmpty = true
+    #if DEBUG
+    /// The tests' count of engines opened: "<pid> <count>", the process told apart from one started anew.
+    var opened: String? {
+        didSet { preedit.accessibilityValue = opened }
+    }
+    #endif
 
     private let preedit = UILabel()
     private let list = UIStackView()
     private let scroll = UIScrollView()
     private let previousPage = UIButton(type: .system)
     private let nextPage = UIButton(type: .system)
+    // the theme's colours by name (none yet: the system's) and its ground, bottom-aligned, reaching above the bar
+    private var colors: [String: UInt32] = [:]
+    private var ground: CALayer?
+    private var shown = Typing.Shown.empty
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -64,7 +75,31 @@ final class CandidateBar: UIView {
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 
+    /// The theme's colours by name and the ground under the bar and the room above it.
+    func look(colors: [String: UInt32], ground: CALayer) {
+        self.colors = colors
+        self.ground?.removeFromSuperlayer()
+        self.ground = ground
+        layer.insertSublayer(ground, at: 0)
+        setNeedsLayout()
+        preedit.textColor = color("candidateComment") ?? .secondaryLabel
+        for b in [previousPage, nextPage] { b.setTitleColor(color("candidateText") ?? tintColor, for: .normal) }
+        show(shown)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let ground else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        ground.frame.origin = CGPoint(x: 0, y: bounds.height - ground.frame.height)
+        CATransaction.commit()
+    }
+
+    private func color(_ name: String) -> UIColor? { colors[name].map { UIColor(argb: $0) } }
+
     func show(_ s: Typing.Shown) {
+        shown = s
         isEmpty = s.preedit.isEmpty && s.candidates.isEmpty
         preedit.text = isEmpty ? status : s.preedit
         list.arrangedSubviews.forEach { $0.removeFromSuperview() }
@@ -72,7 +107,9 @@ final class CandidateBar: UIView {
             let b = UIButton(type: .system)
             b.setTitle(c, for: .normal)
             b.titleLabel?.font = .systemFont(ofSize: 20)
-            b.setTitleColor(i == 0 && !s.predicting ? .systemBlue : .label, for: .normal)
+            let first = i == 0 && !s.predicting
+            b.setTitleColor((first ? color("accentKey") : color("candidateText")) ?? (first ? .systemBlue : .label),
+                            for: .normal)
             b.accessibilityIdentifier = "cand-\(i)"
             b.addAction(UIAction { [weak self] _ in self?.picked?(i) }, for: .touchUpInside)
             list.addArrangedSubview(b)

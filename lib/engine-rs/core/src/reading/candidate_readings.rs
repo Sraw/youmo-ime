@@ -134,13 +134,13 @@ impl<'d> CandidateReadings<'d> {
             return None;
         }
         let text = self.data.vocabulary.word(word as usize);
-        let mut options: Vec<&Vec<i32>> = Vec::new();
+        let mut options: Vec<&[i32]> = Vec::new();
         for c in text.chars() {
             options.push(self.char_readings().get(&(c as u32))?);
         }
         struct Walk<'w> {
             dictionary: &'w PinyinDictionary<'w>,
-            options: Vec<&'w Vec<i32>>,
+            options: Vec<&'w [i32]>,
             word: i32,
             path: Vec<i32>,
             tried: usize,

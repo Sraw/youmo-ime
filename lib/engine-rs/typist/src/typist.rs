@@ -158,6 +158,8 @@ fn now_ms() -> i64 {
 pub enum Key {
     /// A letter, digit or mark as typed.
     Char(char),
+    /// A digit as a keypad's: while typing it picks that candidate, else it is the digit; never a nine keys' letter key.
+    Keypad(char),
     Space,
     Backspace,
     Enter,
@@ -167,11 +169,15 @@ pub enum Key {
 
 impl Key {
     /// A key by the name the keyboard sends: a single character as itself, else `space`, `backspace`, `enter`,
-    /// `pageUp`, `pageDown`.
+    /// `pageUp`, `pageDown`, or `keypad:<digit>` (as a key's list names it).
     pub fn named(name: &str) -> Option<Key> {
         let mut chars = name.chars();
         if let (Some(c), None) = (chars.next(), chars.next()) {
             return Some(Key::Char(c));
+        }
+        if let Some(digit) = name.strip_prefix("keypad:") {
+            let mut chars = digit.chars();
+            return chars.next().filter(|c| c.is_ascii_digit() && chars.next().is_none()).map(Key::Keypad);
         }
         match name {
             "space" => Some(Key::Space),
@@ -514,6 +520,7 @@ impl Typist {
     pub fn key(&mut self, key: Key, learning: bool) -> Result<Reply, String> {
         let (ev, arg) = match key {
             Key::Char(c) => (event::CHAR, c as i32),
+            Key::Keypad(c) => (event::KEYPAD, c as i32),
             Key::Space => (event::CHAR, ' ' as i32),
             Key::Backspace => (event::BACKSPACE, 0),
             Key::Enter => (event::ENTER, 0),
@@ -525,6 +532,7 @@ impl Typist {
         if !s.handled {
             match key {
                 Key::Char(c) => reply.commit.push_str(&self.mark(c)),
+                Key::Keypad(c) => reply.commit.push(c),
                 Key::Space => reply.commit.push(' '),
                 Key::Backspace | Key::Enter => reply.handed_back = true,
                 Key::PageUp | Key::PageDown => {}
@@ -549,6 +557,13 @@ impl Typist {
     pub fn pick_at(&mut self, index: i32, learning: bool) -> Result<Reply, String> {
         let s = self.event(event::PICK, index, learning)?;
         Ok(self.reply(&s))
+    }
+
+    /// Android's commitAndReset, before text typed past the engine: the whole list's first candidate commits whatever
+    /// page is shown, and what it leaves untyped is dropped. While something is typed alone: else it picks a prediction.
+    pub fn commit_first(&mut self, learning: bool) -> Result<Reply, String> {
+        let picked = self.pick_at(0, learning)?;
+        Ok(Reply { commit: picked.commit, delete_before: picked.delete_before, ..self.reset()? })
     }
 
     /// Pinyin by the nine keys ([nine_key]'s digits, [syllable]'s picks) or by letters; what is typed is dropped.

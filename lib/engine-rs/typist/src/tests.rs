@@ -122,6 +122,36 @@ fn the_nine_keys_spell_by_digits_and_pick_a_syllable() {
 }
 
 #[test]
+fn a_keypad_digit_is_itself_or_a_pick_on_the_nine_keys() {
+    let mut t = Typist::open(&pack("keypad"), None, ZONE, NOW).unwrap();
+    t.set_nine(true).unwrap();
+    let idle = t.key(Key::Keypad('8'), true).unwrap();
+    assert_eq!((idle.commit.as_str(), idle.preedit.as_str()), ("8", ""));
+    t.key(Key::Char(nine_key(6).unwrap()), true).unwrap();
+    let shown = t.key(Key::Char(nine_key(4).unwrap()), true).unwrap();
+    assert!(shown.candidates.len() > 1, "{shown:?}");
+    assert_eq!(t.key(Key::Keypad('2'), true).unwrap().commit, shown.candidates[1]);
+}
+
+#[test]
+fn committing_the_first_takes_the_whole_lists_and_drops_the_rest() {
+    let mut t = Typist::open(&pack("first"), None, ZONE, NOW).unwrap();
+    t.set_nine(true).unwrap();
+    let mut shown = Reply::default();
+    for d in [6, 4, 4, 2, 6] {
+        shown = t.key(Key::Char(nine_key(d).unwrap()), true).unwrap();
+    }
+    let first = shown.candidates[0].clone();
+    let next = t.key(Key::PageDown, true).unwrap();
+    assert!(next.has_previous_page && next.candidates[0] != first, "{next:?}");
+    let r = t.commit_first(true).unwrap();
+    assert_eq!((r.commit, r.preedit.as_str(), r.candidates.len()), (first, "", 0));
+    assert_eq!(t.key(Key::Space, true).unwrap().commit, " ", "nothing left to commit");
+    let r = t.commit_first(true).unwrap();
+    assert_eq!((r.commit.as_str(), r.handed_back), ("", false), "nothing typed");
+}
+
+#[test]
 fn keys_the_engine_leaves_are_done_for_the_field() {
     let mut t = Typist::open(&pack("left"), None, ZONE, NOW).unwrap();
     let r = t.key(Key::Backspace, true).unwrap();
@@ -432,6 +462,8 @@ fn keys_by_name() {
     assert_eq!(Key::named("pageDown"), Some(Key::PageDown));
     assert_eq!(Key::named(""), None);
     assert_eq!(Key::named("shift"), None);
+    assert_eq!(Key::named("keypad:8"), Some(Key::Keypad('8')));
+    assert_eq!(["keypad:", "keypad:a", "keypad:12"].map(Key::named), [None; 3]);
 }
 
 // the fixture has no sentence models, so the levels' pages are alike: what is held here is the names

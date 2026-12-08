@@ -1,0 +1,75 @@
+import Foundation
+
+/// A category of the symbol panel: Android's PickerData.Symbol, by its id.
+struct SymbolCategory {
+    let id: String
+    let name: String
+    let symbols: [String]
+}
+
+let symbolCategories: [SymbolCategory] = [
+    SymbolCategory(id: "common", name: "常用", symbols: ["，", "。", "？", "！", "、", "：", "；", "……", "——", "·", "“", "”", "‘", "’", "（", "）", "《", "》", "【", "】", "～", "@", "#", "%", "&", "*", "+", "-", "=", "/", ",", ".", "?", "!", ":", ";", "\"", "'", "(", ")", "_", "\\", "|", "<", ">", "[", "]", "{", "}", "^", "$", "¥", "€", "£", "°", "℃", "×", "÷", "√", "±"]),
+    SymbolCategory(id: "chinese", name: "中文", symbols: ["，", "。", "？", "！", "、", "：", "；", "……", "——", "·", "“", "”", "‘", "’", "（", "）", "《", "》", "〈", "〉", "【", "】", "「", "」", "『", "』", "〔", "〕", "〖", "〗", "～", "—", "－", "﹏", "＿", "￥", "＃", "％", "＆", "＊", "＠", "｜", "／", "＼", "々", "〃", "〇", "※", "§", "№"]),
+    SymbolCategory(id: "ascii", name: "英文", symbols: ["!", "@", "#", "$", "%", "^", "&", "*", "(", ")", ",", ".", "'", "\"", "=", "_", "`", ":", ";", "?", "~", "|", "+", "-", "\\", "/", "[", "]", "{", "}", "<", ">", "“", "”", "·", "‘", "’", "¡", "¿", "¥", "€", "£", "¢", "©", "®", "℗", "™", "℠", "°", "§", "№", "†", "‡", "‥", "…", "‰", "※", "‾", "⁄", "‼", "⁇", "⁈", "⁉", "√", "π", "±", "×", "÷", "¶", "∆", "¤", "µ", "‹", "›", "«", "»"]),
+    SymbolCategory(id: "brackets", name: "括号", symbols: ["(", ")", "[", "]", "{", "}", "（", "）", "［", "］", "｛", "｝", "❨", "❩", "❲", "❳", "❴", "❵", "‘", "’", "“", "”", "❛", "❜", "❝", "❞", "<", ">", "〈", "〉", "《", "》", "〔", "〕", "【", "】", "〘", "〙", "「", "」", "『", "』", "︵", "︶", "︷", "︸", "︹", "︺", "︻", "︼", "︽", "︾", "︿", "﹀", "﹁", "﹂"]),
+    SymbolCategory(id: "arrows", name: "箭头", symbols: ["←", "↑", "→", "↓", "↔", "↕", "↖", "↗", "↘", "↙", "↚", "↛", "↜", "↝", "↞", "↟", "↠", "↡", "↢", "↣", "↤", "↥", "↦", "↧", "↨", "↩", "↪", "↫", "↬", "↭", "↮", "↯", "↰", "↱", "↲", "↳", "↴", "↵", "↶", "↷", "↸", "↹", "↺", "↻", "↼", "↽", "↾", "↿", "⇀", "⇁", "⇂", "⇃", "⇄", "⇅", "⇆", "⇇", "⇈", "⇉", "⇊", "⇋", "⇌", "⇍", "⇎", "⇏", "⇐", "⇑", "⇒", "⇓", "⇔", "⇕", "⇖", "⇗", "⇘", "⇙", "⇚", "⇛", "⇜", "⇝", "⇞", "⇟", "⇠", "⇡", "⇢", "⇣"]),
+    SymbolCategory(id: "math", name: "数学", symbols: ["+", "-", "×", "÷", "±", "∓", "=", "≠", "∼", "≅", "<", ">", "≤", "≥", "√", "∛", "≈", "≡", "⁺", "⁻", "⊕", "⊗", "%", "‰", "∀", "∂", "∃", "∅", "∆", "∇", "∈", "∉", "∋", "∌", "∏", "∑", "ℵ", "∝", "∞", "∟", "∠", "∧", "∨", "∣", "∥", "∩", "∪", "∫", "∬", "∮", "∴", "∵", "∶", "∷", "⊂", "⊃", "⊄", "⊅", "⊆", "⊇", "∪", "∩", "ⁿ", "α", "β", "γ", "δ", "ε", "ζ", "η", "θ", "ι", "κ", "λ", "μ", "ν", "ξ", "ο", "π", "ρ", "ς", "σ", "τ", "υ", "φ", "χ", "ψ", "ω", "Α", "Β", "Γ", "Δ", "Ε", "Ζ", "Η", "Θ", "Ι", "Κ", "Λ", "Μ", "Ν", "Ξ", "Ο", "Π", "Ρ", "Σ", "Τ", "Υ", "Φ", "Χ", "Ψ", "Ω"]),
+    SymbolCategory(id: "ordinals", name: "序号", symbols: ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩", "⑴", "⑵", "⑶", "⑷", "⑸", "⑹", "⑺", "⑻", "⑼", "⑽", "❶", "❷", "❸", "❹", "❺", "❻", "❼", "❽", "❾", "❿", "㈠", "㈡", "㈢", "㈣", "㈤", "㈥", "㈦", "㈧", "㈨", "㈩", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ", "Ⅺ", "Ⅻ", "Ⅼ", "Ⅽ", "Ⅾ", "Ⅿ", "ⅰ", "ⅱ", "ⅲ", "ⅳ", "ⅴ", "ⅵ", "ⅶ", "ⅷ", "ⅸ", "ⅹ", "ⅺ", "ⅻ", "ⅼ", "ⅽ", "ⅾ", "ⅿ", "¹", "²", "³", "⁴", "₁", "₂", "₃", "₄", "½", "⅓", "⅔", "㊣"]),
+    SymbolCategory(id: "shapes", name: "图形", symbols: ["⚫", "⚪", "●", "○", "■", "□", "⬛", "⬜", "★", "☆", "◆", "◇", "▲", "△", "▶", "▷", "▼", "▽", "◀", "◁", "◐", "◑", "♀", "♂", "♤", "♡", "♧", "♢", "♠", "♥", "♣", "♦", "•", "❖", "✓", "✔", "✕", "✖", "✗", "✘", "✙", "✚", "✛", "✜", "✝", "✞", "✟", "✠", "✡", "✢", "✣", "✤", "✥", "✦", "✧", "✨", "✩", "✪", "✫", "✬", "✭", "✮", "✯", "✰", "✱", "✲", "✳", "✴", "✵", "✶", "✷", "✸", "✹", "✺", "✻", "✼", "✽", "✾", "✿", "❀", "❁", "❂", "❃", "❄", "❅", "❆", "❇", "❈", "❉", "❊", "❋", "❌", "❍", "❎", "❏", "❐", "❑", "❒", "◈", "◉", "◊", "○", "◢", "◣", "◤", "◥", "❢", "❣", "❤", "❥", "❦", "❧"]),
+    SymbolCategory(id: "fullwidth", name: "全角", symbols: ["１", "２", "３", "４", "５", "６", "７", "８", "９", "０", "！", "＠", "＃", "＄", "％", "＾", "＆", "＊", "（", "）", "‘", "’", "＝", "＿", "｀", "：", "；", "？", "〜", "｜", "＋", "―", "＼", "／", "、", "．", "，", "。", "＜", "＞", "ー", "−", "・", "￥", "〒", "々", "仝", "〃", "ゝ", "ゞ", "ヽ", "ヾ"]),
+]
+
+/// The panel's categories, the recently used first (Android's SymbolPanel), which it opens on and what a pick keeps.
+final class SymbolPanel {
+    static let recent = 0
+    private static let first = 1
+    private static let recentLimit = 12
+    private static let recentKey = "picker_recently_used.symbol"
+    private static let pickedKey = "symbol_panel_category"
+
+    let categories: [SymbolCategory]
+    private(set) var selected: Int
+    // a category the user tapped is opened on from then on; else the recently used, while there are any
+    private var picked: Bool
+    private let store: UserDefaults
+    private(set) var recent: [String]
+
+    init(store: UserDefaults = .standard) {
+        self.store = store
+        recent = Array((store.stringArray(forKey: Self.recentKey) ?? []).suffix(Self.recentLimit))
+        let all = [SymbolCategory(id: "recent", name: "最近", symbols: [])] + symbolCategories
+        categories = all
+        let id = store.string(forKey: Self.pickedKey)
+        let kept = id.flatMap { i in all.firstIndex { $0.id == i } }
+        selected = kept ?? Self.first
+        picked = kept != nil
+    }
+
+    /// The recently used, the last first.
+    var recentShown: [String] { recent.reversed() }
+
+    func shows(_ i: Int) -> Bool { i != Self.recent || !recent.isEmpty }
+
+    func open() {
+        if !picked { selected = recent.isEmpty ? Self.first : Self.recent }
+        if !shows(selected) { selected = Self.first }
+    }
+
+    func select(_ i: Int) {
+        guard categories.indices.contains(i) else { return }
+        selected = i
+        picked = true
+        store.set(categories[i].id, forKey: Self.pickedKey)
+    }
+
+    func symbols(_ i: Int) -> [String] { i == Self.recent ? recentShown : categories[i].symbols }
+
+    /// A symbol typed: the most recent of the recently used (a single digit is not kept, as Android's).
+    func use(_ s: String) {
+        if s.count == 1, let c = s.unicodeScalars.first, ("0"..."9").contains(c) || ("０"..."９").contains(c) { return }
+        recent.removeAll { $0 == s }
+        recent.append(s)
+        if recent.count > Self.recentLimit { recent.removeFirst(recent.count - Self.recentLimit) }
+        store.set(recent, forKey: Self.recentKey)
+    }
+}
