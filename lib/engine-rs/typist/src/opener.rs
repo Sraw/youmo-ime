@@ -21,7 +21,7 @@ pub struct Stamp {
 }
 
 impl Stamp {
-    fn of(m: &Metadata, base: u64) -> Stamp {
+    pub(crate) fn of(m: &Metadata, base: u64) -> Stamp {
         Stamp {
             dev: m.dev(),
             ino: m.ino(),

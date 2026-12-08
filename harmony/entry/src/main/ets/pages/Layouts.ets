@@ -9,7 +9,7 @@ import { builtInLayout, checkLayout, LayoutCell, LayoutReport, readLayout, Scene
 import {
   afterDelete, afterSave, afterTicks, builtInUsedSaid, deleteAsked, goingBack, LAYOUTS_GEN, LayoutEntry, layoutExportName, layoutFile,
   layoutOf, layoutsIn, LayoutWrite, listedUnder, MAX_LAYOUTS, panelDraws, panelLayout, panelName, panelPut, replacedSaid, slotNames,
-  SLOTS, usable, usedBy, usedSaid
+  SLOTS, unreadSaid, usable, usedBy, usedSaid
 } from '../common/Layouts';
 import { confirmSaid, findingSaid, infoSaid, refusedSaid } from '../common/LayoutTexts';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
@@ -345,9 +345,10 @@ struct LayoutsPage {
     if (!this.load()) {
       return;
     }
-    const l = this.all.find((e: LayoutEntry) => e.id === id)?.layout;
+    const entry = this.all.find((e: LayoutEntry) => e.id === id);
+    const l = entry?.layout;
     if (id.length > 0 && !panelDraws(panel, l)) {
-      this.toast(l === undefined ? '这个布局的文件读不出，只能删除。' : this.refusal(l));
+      this.toast(l === undefined ? unreadSaid(entry) : this.refusal(l));
       return;
     }
     this.putAll([panelPut(panel, id)]);
@@ -403,7 +404,7 @@ struct LayoutsPage {
   private async info(entry: LayoutEntry): Promise<void> {
     const l = entry.layout;
     if (l === undefined) {
-      this.show({ title: entry.id, text: '这个布局的文件读不出，只能删除。', slots: [], ok: '确定', no: '', then: () => {} });
+      this.show({ title: entry.id, text: unreadSaid(entry), slots: [], ok: '确定', no: '', then: () => {} });
       return;
     }
     const report: LayoutReport = await checkLayout(entry.text, this.themeText, this.dark, false);

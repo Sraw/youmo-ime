@@ -1,0 +1,10 @@
+{
+    "uniqueId": "skishore/makemeahanzi",
+    "description": "the text pack's handwriting models, credited as Android's LicensesFragment does",
+    "name": "手写识别模型：本项目用 Make Me a Hanzi 的笔画（来自文鼎字体）和开源手写字体训练",
+    "website": "https://github.com/skishore/makemeahanzi",
+    "tag": "data",
+    "licenses": [
+        "Arphic Public License"
+    ]
+}

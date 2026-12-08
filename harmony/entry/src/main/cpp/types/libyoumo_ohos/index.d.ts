@@ -15,6 +15,23 @@ export interface KeyReply {
   /** The nine keys' syllables offered for what is typed, and the list's id their picks name (syllableKey). */
   syllables: string[];
   syllablesId: number;
+  /** Beside each candidate (a table's keys still to press), '' for none; as many as candidates, or none at all. */
+  hints: string[];
+  /** A table's or 笔画's words to remember, shown after a pause; absent: the last is withdrawn. */
+  wordOffer?: WordOffer | null;
+  /** The word just remembered, told with 撤销. */
+  remembered?: OfferedWord | null;
+}
+
+/** code: what a table types it by; 笔画's is not to be shown. */
+export interface OfferedWord {
+  text: string;
+  code: string;
+}
+
+export interface WordOffer {
+  id: number;
+  words: OfferedWord[];
 }
 
 /** The nine keys' digit as a key while typing pinyin by them; null for no digit. */
@@ -22,6 +39,19 @@ export function nineKey(digit: number): string | null;
 
 /** The index-th of the syllables a reply offered in list id, as a key; null for none. */
 export function syllableKey(index: number, id: number): string | null;
+
+/** 笔画's screen key by its layout's name ('h', 's', 'p', 'n', 'z', 'any', 'split', 'clear', 'zero'), as a key; null for none. */
+export function strokeKey(name: string): string | null;
+
+/** A table's keyboard: labels what its keys show over each letter ('' the letter; none where they show letters), roots a
+ *  letter's for its long press (where the keys show them all), keys those it reads besides letters. */
+export interface TableBoard {
+  labels: Record<string, string>;
+  roots: Record<string, string>;
+  keys: string;
+  lookUpKey: boolean;
+  lookingUp: boolean;
+}
 
 /** Opens engines by one policy, the shared crate's: a pack that failed is not tried again until its file changes; a
  *  learning directory busy or not writable yet gives an engine that learns in memory (Engine.keeps() false). */
@@ -37,6 +67,33 @@ export class Opener {
     offsetMs: number): Engine | null;
 }
 
+/** Where a finger pressed a typing key, in vp: chars what each of those keys types, boxes four numbers apiece (left,
+ *  top, right, bottom), hit the one pressed. */
+export interface KeyTap {
+  chars: string;
+  boxes: number[];
+  hit: number;
+  x: number;
+  y: number;
+}
+
+/** A line of a candidate's menu: tapped, menuAct by id and then in the lines' place, none closing it. Not enabled: a
+ *  line to read. */
+export interface MenuLine {
+  id: number;
+  label: string;
+  enabled: boolean;
+  then: MenuLine[];
+}
+
+/** What a tap on one did: said a notice (empty for none), with 撤销 where undo is not 0; copy for the clipboard. */
+export interface MenuDone {
+  reply: KeyReply;
+  said: string;
+  undo: number;
+  copy?: string;
+}
+
 /** A file the text pack lacks, lying in fd as getRawFdSync gives a HAP's rawfile. */
 export interface LentFile {
   name: string;
@@ -45,27 +102,181 @@ export interface LentFile {
   length: number;
 }
 
-/** Full pinyin on the Rust engine; every call on the thread that made it. */
+/** One write in the field, in order: 'insert' text at the cursor or over the selection, 'delete' count as deleteForwardSync
+ *  counts (the selection, where there is one), 'action' the field's Return action, its enter key type count. */
+export interface FieldEdit {
+  kind: string;
+  text: string;
+  count: number;
+}
+
+/** What the keyboard writes into the field and where that leaves the cursor (youmo-board's session). Each call gives the
+ *  writes to make. */
+export class Editing {
+  constructor();
+  /** Another field, its cursor not known yet. */
+  start(): void;
+  /** False before the first edit, for which the cursor is read. */
+  placed(): boolean;
+  place(at: number): void;
+  /** The selection, or the character before the cursor. */
+  backspace(before: string | null): FieldEdit[];
+  /** Text past the engine, at the cursor. */
+  write(text: string): FieldEdit[];
+  /** How much the engine's reply deletes, 0 for nothing: the field is then read for reply. */
+  deletes(commit: string, deleteBefore: number, word: string): number;
+  /** The engine's reply to the key typed ('backspace'; '' for a candidate), word the one being typed after it. before:
+   *  the text before the cursor, cursor its place, null where not read. Where what would be deleted is not known to be
+   *  there the key types itself, or ⌫ deletes one, and holds is false. */
+  reply(commit: string, deleteBefore: number, word: string, typed: string, before: string | null,
+    cursor: number | null): FieldEdit[];
+  /** False where the last reply was not made as the engine thinks: it is to forget what it put in. */
+  holds(): boolean;
+  /** Whether what the engine last put in is known to be in the field: else a key that may change it is not given it. */
+  sure(before: string | null, cursor: number | null): boolean;
+  /** The word being typed left in the field, its typing over. */
+  leave(): void;
+  /** False while the field has not told a write made here: its text read is then from before it. */
+  settled(): boolean;
+  /** The field's enter key type; null for none: a new line. */
+  enter(action: number | null): FieldEdit[];
+  /** The field tells its selection: true where the user or the app moved it, not an edit made here. */
+  moved(begin: number, end: number): boolean;
+}
+
+/** 'reading': deliver it and apply the reply as a key's; 'key': do the held one now, took first; 'unloadable': the text
+ *  pack's recognizer cannot load: tell the user and turn 手写 off. Told once a pack, and again at each warmUp of it. */
+export interface InkTurn {
+  kind: string;
+  key: number;
+}
+
+/** Handwriting on the keys. After up, press, took, deliver and each notice, take turn's steps until it gives null, but
+ *  never from within a step (a flag round the loop, cleared in a finally). Each step in a try of its own, what it throws
+ *  logged and the next one taken: the engine throws as it does a held key, and what a touch or key handler lets out ends
+ *  the process. What notice itself throws is caught and logged, and a loop thrown out of is noticed again.
+ *  followed after every answer of the engine's, setMethod's among them. An input method is switched by a key like any
+ *  other (press, then took with 'other'), which puts in what is being read first; switched to past the keys, what is
+ *  being read and the keys held are dropped.
+ *  Nothing is loaded, nor a thread started, before warmUp or the first stroke. Times are in ms of one clock; strokes are
+ *  x and y in turn, as given. engine is the one typed with, null for none. */
+export class Handwriting {
+  /** notice: turn may have something; on this thread, between its other work. */
+  constructor(notice: () => void);
+  /** An engine was opened, or closed (null): the models are its text pack's, and what was written is dropped. */
+  engine(engine: Engine | null): void;
+  /** False once the text pack's recognizer could not load, until another text pack. */
+  loadable(): boolean;
+  /** 手写 was turned on, or the keyboard is shown or an engine was opened with it on. What could not load is not tried
+   *  again: an 'unloadable' turn, noticed, says so again. */
+  warmUp(): void;
+  /** Whether the letters are written on now; open: 手写 is on. */
+  writes(open: boolean, method: string, password: boolean, tempMode: boolean, touchExploring: boolean): boolean;
+  /** The pen up for ms ends a character. */
+  setPause(ms: number): void;
+  down(engine: Engine | null, x: number, y: number): void;
+  /** The points since the last call. */
+  moved(points: number[]): void;
+  up(now: number): void;
+  cancel(now: number): void;
+  /** When tick is due, -1 for never; asked again after up, cancel, took, tick and followed. */
+  wakeAt(): number;
+  /** The strokes of a character the pause ended, to fade. */
+  tick(now: number): number[][] | null;
+  /** Backspace would take a stroke back: a hold of it that begins now stops short of the field. */
+  written(): boolean;
+  /** All to draw, the one under the pen last. */
+  strokes(): number[][];
+  /** The keys moved under the ink: it is gone, what it read stays typed. */
+  wipe(): void;
+  /** Another field, or the keyboard hidden: no reading or held key from before comes after it, so what the caller keeps
+   *  of its held keys is forgotten at once (a password's may be among them). */
+  restart(): void;
+  /** True: do the key now, took first. False: held, a 'key' turn later in the order pressed, or never after a restart or
+   *  an input method switched to past the keys (so once a key's turn comes, those before it are forgotten). Every key may
+   *  ask: none is held in English, without an engine or where nothing is written. key: a whole number of the caller's, 0
+   *  to 2^32 - 1. */
+  press(engine: Engine | null, key: number): boolean;
+  /** As a key is done: true where it took a stroke back, the engine then not told. action: 'backspace', 'engine' for
+   *  another key the engine gets, 'other' for one it does not. */
+  took(engine: Engine | null, action: string, now: number): boolean;
+  turn(): InkTurn | null;
+  /** The reading turn gave; null where the input method writes on no keys, or the engine failed (logged). */
+  deliver(engine: Engine, learning: boolean): KeyReply | null;
+  /** The strokes of the piece the engine ended, to fade; null too where it failed (logged). */
+  followed(engine: Engine): number[][] | null;
+  /** The keyboard is gone; a run going is not waited for. Must be called: notice keeps this one and its models alive. */
+  close(): void;
+}
+
+/** The user's input methods by Android's names and the one typed with, as Android's host switches them: pinyin and English
+ *  at first, pinyin typed with. */
+export class InputMethods {
+  constructor();
+  current(): string;
+  enabled(): string[];
+  /** The user's list, in order. */
+  setListed(list: string[]): void;
+  /** Engine.methods(): those listed but not here are passed over. */
+  setAvailable(available: string[]): void;
+  /** The next one, the first after the last; false with no other. */
+  next(): boolean;
+  /** One of enabled. */
+  choose(name: string): void;
+}
+
+/** The input methods on the Rust engine, pinyin at first; every call on the thread that made it. */
 export class Engine {
   /** Whether what it learns is kept (false: in memory, the learning directory not writable yet). */
   keeps(): boolean;
   /** Each punctuation key's first mark (the app's table), as the keys and their long presses show it. */
   punctuationKeys(): Record<string, string>;
-  /** key: a character as typed, or 'space', 'backspace', 'enter', 'pageUp', 'pageDown'. */
-  key(key: string, learning: boolean): KeyReply;
+  /** key: a character as typed, or 'space', 'backspace', 'enter', 'pageUp', 'pageDown', 'keypad:<digit>'; tap where the
+   *  finger touched it. */
+  key(key: string, learning: boolean, tap?: KeyTap): KeyReply;
+  /** A held candidate's menu, worded: index on the page shown if paged, else of the whole list. Empty for none. */
+  menu(index: number, text: string, paged: boolean, learning: boolean): MenuLine[];
+  /** A tap on the line id of the menu last asked for. */
+  menuAct(id: number): MenuDone;
+  /** 撤销 of the act whose undo was token. */
+  undoAct(token: number): MenuDone;
   /** The index-th candidate of the page shown. */
   pick(index: number, learning: boolean): KeyReply;
+  /** The input methods the text pack has the data for, by Android's names ('engine-pinyin', 'engine-wubi', …,
+   *  'keyboard-us'; 'engine-t9' is pinyin's nine keys). */
+  methods(): string[];
+  /** Whether the text pack has 五笔 98's tables; without them WubiVersion 98 types 86's. */
+  hasWubi98(): boolean;
+  /** Types with name (one of methods) from now on: what is typed goes in as Return commits it. Null where it was the
+   *  input method already. */
+  setMethod(name: string, learning: boolean): KeyReply | null;
+  /** The input method typed with. */
+  method(): string;
+  /** The table typed with, as its keyboard shows it; null for another input method. */
+  tableBoard(): TableBoard | null;
+  /** The text before the cursor where the engine did not put it: a field started, the cursor moved, text typed past the
+   *  engine, another input method. 64 characters of it are enough; not for a field that must not be read. */
+  field(before: string, started: boolean, learning: boolean): void;
+  /** The index-th word of the offer id remembered; before as field's. */
+  remember(id: number, index: number, before: string): KeyReply;
+  /** 撤销 of the word just remembered, in the input method it was. */
+  unremember(text: string, code: string): KeyReply;
+  /** The offer id stayed up long enough to read: left, it is not made again in this field. */
+  offerShown(id: number): KeyReply;
   /** Pinyin by the nine keys or by letters; what is typed is dropped. */
   setNine(nine: boolean): KeyReply;
   /** count candidates of the whole list from the from-th, fewer at its end: the expanded candidates. */
   candidates(from: number, count: number): string[];
   /** The index-th candidate of the whole list, as candidates counts. */
   pickAt(index: number, learning: boolean): KeyReply;
+  /** The whole list's first candidate committed and the rest of what is typed dropped. */
+  commitFirst(learning: boolean): KeyReply;
   reset(): KeyReply;
   setOffset(offsetMs: number): void;
-  /** level 'LOW', 'MEDIUM' or 'HIGH' (which sentence models run) and fuzzy the 模糊音 pairs by the engine's names
-   *  ('Z_ZH', 'AN_ANG', …); every other setting the engine's default. Throws on a name it does not know. */
-  setSettings(level: string, fuzzy: string[]): void;
+  /** level 'LOW', 'MEDIUM' or 'HIGH' (which sentence models run where ModelLevel is Auto) and options by the settings
+   *  schema's keys ('Fuzzy/Z_ZH', 'ShuangpinProfile', 'Wubi/Hint', …), a flag 'True' or 'False'; every other setting
+   *  Android's default, and one whose key or value the schema does not have (logged). */
+  setOptions(level: string, options: Record<string, string>): void;
   /** Android's 清空学到的: what was learned and the habits with it; with all, the user's words, pins and blocks too
    *  (back to as installed). False if there is nothing to clear yet (the learning not there before the first
    *  unlock); throws if the record could not be written. */
@@ -257,10 +468,40 @@ export interface PickedFile {
  *  there is nothing at out. fd stays open until it settles, the caller's to close. */
 export function prepareImport(fd: number, name: string, out: string): Promise<PickedFile>;
 
-/** Reads the pack at path through as Android's import does (signature, manifest, every file's hash), writes it to out
- *  STORED (to be mapped in place) whatever zip it came as, and returns its version; throws saying why not, nothing
- *  left at out. Trusts the release key alone. */
-export function checkPack(path: string, out: string): number;
+/** outcome: imported, cancelled or refused (said: why, for the user). */
+export interface PackImported {
+  outcome: string;
+  version: number;
+  said: string;
+}
+
+/** One import of a text pack, watched from the page while it runs. */
+export class PackImport {
+  constructor();
+  /** The pack in fd (the caller's to close once this returns) into the data group's dir, free bytes free there, off this
+   *  thread: every byte checked as Android's import does, then put in the old one's place in one step. Until then the old
+   *  pack is as it was, whatever stops this; a kill leaves text.youmopack.part, the app's to delete at its start. */
+  run(fd: number, dir: string, free: number): Promise<PackImported>;
+  /** From 0 to 1. */
+  progress(): number;
+  cancel(): void;
+}
+
+/** gate: empty for a pack this build opens, else unsigned, needsUpdate, needsNewerApp (version: the one the gate names)
+ *  or damaged, and said why. */
+export interface PackState {
+  gate: string;
+  version: number;
+  size: number;
+  said: string;
+}
+
+/** The pack at path, its signature checked again by this build's keys. */
+export function packState(path: string): PackState;
+
+/** Whether no engine is on the learning directory dir: one that opened while another still was (keeps() false) is then
+ *  closed and opened again. */
+export function learningFree(dir: string): boolean;
 
 /** A path of a theme's SVG icon: its outline, its own colour (0xAARRGGBB; none: the icon's tint), rule and alpha. */
 export interface SvgPath {
@@ -775,6 +1016,15 @@ export interface LayoutReport {
   family?: string | null;
   ims: string[];
   commits: string[];
+  actions: LayoutAction[];
+}
+
+/** What a key (its label, else its id) does that its base's of its id does not; gesture send, swipe-up, swipe-down, long-press,
+ *  double-tap, item (of a long press's list) or menu. */
+export interface LayoutAction {
+  key: string;
+  gesture: string;
+  action: string;
 }
 
 /** The app's board id as its file's text, null for none. */

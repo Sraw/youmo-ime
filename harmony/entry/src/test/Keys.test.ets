@@ -1,6 +1,8 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { nineSend, returnFace, separating, shownBoard } from '../main/ets/ime/KeyRules';
-import { OwnEdits, deletionOf } from '../main/ets/ime/OwnEdits';
+import type { KeyTap, WordOffer } from 'libyoumo_ohos.so';
+import { Offered, WordOffers } from '../main/ets/ime/WordOffers';
+import { acts, AutoCaps, capsWanted, extraKey, keypadBy, labelledMarks, Marks, listShown, nineSend, returnFace, scrollList, semicolonKey, separating, shownBoard, strokeBy, swipedBy, tapOn, typedBy, typedOf, TypingKey } from '../main/ets/ime/KeyRules';
+import { ENGLISH, PINYIN, SHUANGPIN, STROKE } from '../main/ets/common/InputMethods';
 import { Fingers, KeyRepeat, Timers } from '../main/ets/ime/Touches';
 
 // the keys' canvas as the page drives it: a finger's key by its id, typed when let go
@@ -67,6 +69,21 @@ function code(digit: number): string | null {
 }
 
 export default function keysTest() {
+  describe('tapOn', () => {
+    const keys = ['q', 'w', ';', '2', 'sym:BackSpace'].map((send: string, i: number) =>
+      ({ send: send, left: 80 * i + 0.4, top: 0, right: 80 * i + 80, bottom: 112 } as TypingKey));
+    it('lettersWithTheFingersPlaceInVp', 0, () => {
+      const tap = tapOn(keys, 1, 150, 50, 2, false, false);
+      expect(JSON.stringify(tap)).assertEqual(JSON.stringify(
+        { chars: 'qw', boxes: [0, 0, 40, 56, 40, 0, 80, 56], hit: 1, x: 75, y: 25 } as KeyTap));
+      expect(tapOn(keys, 1, 150, 50, 2, false, true)?.chars).assertEqual('qw;');
+    });
+    it('theNineKeysDigitsAndNoTapOnAnother', 0, () => {
+      expect(tapOn(keys, 3, 250, 50, 2, true, false)?.chars).assertEqual('2');
+      expect(tapOn(keys, 3, 250, 50, 2, false, false)).assertUndefined();
+      expect(tapOn(keys, 4, 330, 50, 2, false, false)).assertUndefined();
+    });
+  });
   describe('Fingers', () => {
     it('two_thumbs_over_each_other_type_both_in_the_order_pressed', 0, () => {
       const b = new Board();
@@ -144,18 +161,26 @@ export default function keysTest() {
 
   describe('KeyRules', () => {
     it('the_nine_keys_give_way_to_the_26_where_keys_type_themselves', 0, () => {
-      expect(shownBoard('Text', true, false, false)).assertEqual('Nine');
+      expect(shownBoard('Text', PINYIN, true, 'Xiaohe', false)).assertEqual('Nine');
       // a password's, an email's, an address's field
-      expect(shownBoard('Text', true, false, true)).assertEqual('Text');
-      expect(shownBoard('Text', true, true, false)).assertEqual('Text');
-      expect(shownBoard('Text', false, false, false)).assertEqual('Text');
-      expect(shownBoard('Symbol', true, false, false)).assertEqual('Symbol');
+      expect(shownBoard('Text', PINYIN, true, 'Xiaohe', true)).assertEqual('Text');
+      expect(shownBoard('Text', ENGLISH, true, 'Xiaohe', false)).assertEqual('Text');
+      expect(shownBoard('Text', PINYIN, false, 'Luan17', false)).assertEqual('Text');
+      expect(shownBoard('Text', SHUANGPIN, true, 'Xiaohe', false)).assertEqual('Text');
+      expect(shownBoard('Text', SHUANGPIN, false, 'Luan17', false)).assertEqual('Luan17');
+      expect(shownBoard('Text', SHUANGPIN, false, 'Luan17', true)).assertEqual('Text');
+      expect(shownBoard('Text', STROKE, true, 'Xiaohe', false) + shownBoard('Text', STROKE, true, 'Xiaohe', true)).assertEqual('StrokeText');
+      expect(strokeBy('action:stroke-any')).assertEqual('any');
+      expect(strokeBy('action:paste')).assertUndefined();
+      expect(typedOf('h', 'key', true).key).assertUndefined();
+      expect(semicolonKey(SHUANGPIN, 'MS') && !semicolonKey(SHUANGPIN, 'Xiaohe') && !semicolonKey(PINYIN, 'MS')).assertTrue();
+      expect(shownBoard('Symbol', PINYIN, true, 'Xiaohe', false)).assertEqual('Symbol');
     });
 
     it('fen_ci_is_in_shifts_place_only_while_pinyin_is_typed', 0, () => {
-      expect(separating(false, 'ni')).assertTrue();
-      expect(separating(false, '')).assertFalse();
-      expect(separating(true, 'ni')).assertFalse();
+      expect(separating(PINYIN, 'ni') && separating(SHUANGPIN, 'ni')).assertTrue();
+      expect(separating(PINYIN, '')).assertFalse();
+      expect(separating(ENGLISH, 'ni')).assertFalse();
     });
 
     it('a_nine_key_sends_its_code_while_typing_and_itself_idle', 0, () => {
@@ -172,6 +197,124 @@ export default function keysTest() {
       expect(nineSend('1', false, true, code)).assertEqual('1');
     });
 
+    it('a_nine_keys_digit_swiped_to_or_held_goes_as_a_keypads', 0, () => {
+      // not the digit's own key: the engine would spell by it
+      expect(typedOf('8', 'keypad:8', true).key).assertEqual('keypad:8');
+      expect(typedOf('8', 'keypad:8', true).plain).assertEqual('8');
+      // a nine key's letter is text, another board's the engine's key
+      expect(typedOf('t', 'key', true).key).assertUndefined();
+      expect(typedOf('t', 'key', false).key).assertEqual('t');
+      expect(typedOf('，', 'as-is', false).key).assertUndefined();
+      expect(typedOf('.com', 'key', false).plain).assertEqual('.com');
+    });
+
+    it('a_layouts_action_types_by_itself_whatever_its_role', 0, () => {
+      expect(typedBy('sym:BackSpace')?.key).assertEqual('backspace');
+      expect(typedBy('sym:Return')?.key).assertEqual('enter');
+      expect(typedBy('a')?.key).assertEqual('a');
+      // one character of two UTF-16 units
+      expect(typedBy('😀')?.key).assertEqual('😀');
+      // written text goes past the engine, which would make , a ， and 1 a pick
+      expect(typedBy('commit:,')?.key).assertUndefined();
+      expect(typedBy('commit:,')?.plain).assertEqual(',');
+      expect(typedBy('keypad:1')?.key).assertEqual('keypad:1');
+      expect(typedBy('keypad:1')?.plain).assertEqual('1');
+      expect(typedBy('sym:1')?.key).assertEqual('1');
+      expect(typedBy('shortcut:paste')).assertUndefined();
+      expect(keypadBy('sym:KP_7')).assertEqual('7');
+      expect(keypadBy('sym:KP_Decimal')).assertEqual('.');
+      expect(keypadBy('sym:KP_Enter')).assertUndefined();
+      // a command's name is no text
+      expect(swipedBy('shortcut:paste')).assertUndefined();
+      expect(swipedBy('sym:Return')).assertUndefined();
+      expect(swipedBy('commit:ok')?.plain).assertEqual('ok');
+      expect(acts('send', 'layout:Symbol') && acts('swipe-up', '1') && acts('double-tap', 'caps:lock')).assertTrue();
+      expect(acts('send', 'shortcut:paste') || acts('long-press', 'a') || acts('swipe-up', 'lang')).assertFalse();
+      expect(listShown(new Array<string>(4000).fill('a')).length).assertEqual(64);
+    });
+
+    it('a_scroll_columns_list_is_the_address_fields_there', 0, () => {
+      expect(scrollList('number', 'text')[0]).assertEqual('+');
+      expect(scrollList('number', 'url')[0]).assertEqual('/');
+      expect(scrollList(undefined, 'email')[0]).assertEqual('@');
+      expect(scrollList(undefined, 'text')[0]).assertEqual(',');
+    });
+
+    // TextUtils.getCapsMode's rules; 1 words, 2 sentences, 3 characters
+    it('a_sentences_start_wants_a_capital_where_the_field_asks_for_one', 0, () => {
+      const at = (before: string): boolean => capsWanted(2, before);
+      expect(at('') && at('  ') && at('Hi.\n') && at('Hi. ') && at('Why? ') && at('"Go!" ') && at('Hi. (') && at('"')).assertTrue();
+      expect(at('Hi') || at('Hi ') || at('Hi.') || at('e.g. ') || at('Hi, ')).assertFalse();
+      expect(capsWanted(1, 'Hi ') && !capsWanted(1, 'Hi')).assertTrue();
+      expect(capsWanted(3, 'Hi')).assertTrue();
+      expect(capsWanted(0, '') || capsWanted(9, '')).assertFalse();
+    });
+
+    it('automatic_shift_goes_off_as_the_cursor_leaves_but_the_users_stays', 0, () => {
+      const caps = new AutoCaps();
+      expect(caps.next('none', true)).assertEqual('once');
+      expect(caps.next('once', false)).assertEqual('none');
+      expect(caps.next('once', false)).assertEqual('once');
+      caps.next('none', true);
+      caps.changed();
+      expect(caps.next('once', false)).assertEqual('once');
+      expect(caps.next('lock', false)).assertEqual('lock');
+    });
+
+    it('a_tables_extra_key_is_one_the_face_has_nowhere_else', 0, () => {
+      expect(extraKey('*', ['*', '@'], false)).assertUndefined();
+      expect(extraKey('*', ['*', '@'], true)).assertEqual('star');
+      expect(extraKey('/;,.', ['*'], false)).assertEqual('semicolon');
+      expect(extraKey('', [], true)).assertUndefined();
+      expect(typedBy('code:U+F0104')?.key?.codePointAt(0)).assertEqual(0xF0104);
+      expect(typedBy('code:U+F0104')?.plain).assertEqual('');
+    });
+
+    it('roots_on_the_keys_put_the_letter_in_the_corner', 0, () => {
+      const marks: Marks = {
+        shortcuts: { 'full/q:up': { 'symbol': '1' }, 'full/z:down': { 'icon': 'undo' }, 'comma:up': { 'symbol': '!' } }
+      };
+      const shown = labelledMarks(marks, false);
+      expect(JSON.stringify(shown.shortcuts)).assertEqual('{"full/q:up":{"symbol":"q"},"full/z:down":{"icon":"undo"},"comma:up":{"symbol":"!"}}');
+      expect(shown.charShortcuts === true && labelledMarks(marks, true).charShortcuts === false).assertTrue();
+    });
+
+    it('words_to_remember_show_after_a_pause_with_no_finger_down', 0, () => {
+      const timers = new HandTimers();
+      let field: string | null = '我叫张大山';
+      let up = '';
+      let seen = 0;
+      const offers = new WordOffers(timers, {
+        before: () => field,
+        show: (w: Offered[]) => {
+          up = w.map((o: Offered) => `${o.index}${o.word.text}`).join();
+        },
+        seen: (id: number) => {
+          seen = id;
+        }
+      });
+      const offer: WordOffer = { id: 3, words: [{ text: '大海', code: 'a' }, { text: '张大山', code: 'b' }] };
+      offers.told(offer);
+      offers.touched(true);
+      expect(timers.pending.size).assertEqual(0);
+      offers.touched(false);
+      expect(up).assertEqual('');
+      timers.tick();
+      // the field's own alone, by its place in the offer
+      expect(up).assertEqual('1张大山');
+      offers.told(offer);
+      expect(up).assertEqual('1张大山');
+      timers.tick();
+      expect(seen).assertEqual(3);
+      offers.told(undefined);
+      expect(up).assertEqual('');
+      // a field not read shows none
+      field = null;
+      offers.told({ id: 4, words: offer.words });
+      timers.tick();
+      expect(up).assertEqual('');
+    });
+
     it('return_shows_the_fields_action_but_plain_return_while_typing', 0, () => {
       expect(returnFace('search', false).icon).assertEqual('search');
       expect(returnFace('search', false).label).assertEqual('搜索');
@@ -179,118 +322,6 @@ export default function keysTest() {
       expect(returnFace('search', true).icon).assertEqual('enter');
       expect(returnFace('enter', false).icon).assertEqual('enter');
       expect(returnFace('whatever', false).label).assertEqual('回车');
-    });
-  });
-
-  describe('OwnEdits', () => {
-    it('a_delete_then_insert_moves_the_cursor_twice_both_its_own', 0, () => {
-      const e = new OwnEdits();
-      // 你好 → 😀 at 2: deleted to 0, inserted to 2
-      e.edit(() => 2, 2, 2);
-      expect(e.own(0, 0)).assertTrue();
-      expect(e.own(2, 2)).assertTrue();
-      // told again where it stays: still its own
-      expect(e.own(2, 2)).assertTrue();
-      // back to where it passed: the user's
-      expect(e.own(0, 0)).assertFalse();
-    });
-
-    it('a_place_passed_twice_and_told_once_is_not_kept_past_a_moment', 0, () => {
-      let t = 0;
-      const e = new OwnEdits(() => t);
-      // at 5: 你 in (6), deleted (5), 你 in again (6); the field tells the last 6 alone
-      e.edit(() => 5, 0, 1);
-      e.edit(() => 5, 1, 0);
-      e.edit(() => 5, 0, 1);
-      expect(e.own(6, 6)).assertTrue();
-      t = 1500;
-      // the user's move back to 5 later is theirs; where the cursor stays is still the edits'
-      expect(e.own(6, 6)).assertTrue();
-      expect(e.own(5, 5)).assertFalse();
-    });
-
-    it('where_an_edit_leaves_the_cursor_is_reckoned_not_read', 0, () => {
-      // the field reads where the cursor was until it has applied the edit: 1, though 你 went in at 1
-      const e = new OwnEdits();
-      e.edit(() => 1, 0, 1);
-      expect(e.own(2, 2)).assertTrue();
-    });
-
-    it('edits_quicker_than_the_field_chain_on_the_last', 0, () => {
-      const e = new OwnEdits();
-      let reads = 0;
-      const at = (): number => {
-        reads++;
-        return 5;
-      };
-      e.edit(at, 0, 1);
-      e.edit(at, 0, 1);
-      e.edit(at, 1, 0);
-      expect(reads).assertEqual(1);
-      expect(e.own(6, 6)).assertTrue();
-      expect(e.own(7, 7)).assertTrue();
-      expect(e.own(6, 6)).assertTrue();
-    });
-
-    it('a_move_elsewhere_or_a_selection_is_the_users', 0, () => {
-      const e = new OwnEdits();
-      e.edit(() => 2, 0, 1);
-      expect(e.own(1, 1)).assertFalse();
-      expect(e.own(3, 3)).assertFalse();
-      e.edit(() => 2, 0, 1);
-      expect(e.own(3, 5)).assertFalse();
-    });
-
-    it('the_last_place_alone_skips_those_before', 0, () => {
-      const e = new OwnEdits();
-      // the field told only where it ended (the two moves at once)
-      e.edit(() => 2, 2, 2);
-      expect(e.own(2, 2)).assertTrue();
-      expect(e.own(0, 0)).assertFalse();
-    });
-  });
-
-  describe('deletionOf', () => {
-    it('counts_code_points_as_the_engine', 0, () => {
-      expect(deletionOf('a😀', 1).count).assertEqual(1);
-      expect(deletionOf('a😀', 1).length).assertEqual(2);
-      expect(deletionOf('a😀', 2).count).assertEqual(2);
-      expect(deletionOf('你好', 2).length).assertEqual(2);
-      // two emoji in a row: one each
-      expect(deletionOf('😀😀', 2).count).assertEqual(2);
-      expect(deletionOf('😀😀', 1).length).assertEqual(2);
-    });
-
-    it('a_combining_mark_is_its_own', 0, () => {
-      expect(deletionOf('e\u0301', 1).count).assertEqual(1);
-      expect(deletionOf('e\u0301', 1).length).assertEqual(1);
-      expect(deletionOf('e\u0301', 2).count).assertEqual(2);
-    });
-
-    it('an_emoji_sequence_is_one_and_goes_whole', 0, () => {
-      const family = '👨\u200d👩\u200d👧';
-      expect(deletionOf('a' + family, 5).count).assertEqual(1);
-      expect(deletionOf('a' + family, 5).length).assertEqual(family.length);
-      expect(deletionOf('a' + family, 6).count).assertEqual(2);
-      // ending inside it: the whole of it
-      expect(deletionOf('a' + family, 2).count).assertEqual(1);
-      expect(deletionOf('a' + family, 2).length).assertEqual(family.length);
-      expect(deletionOf('x👍🏽', 2).count).assertEqual(1);
-      expect(deletionOf('x🇨🇳', 2).count).assertEqual(1);
-      expect(deletionOf('x1\ufe0f\u20e3', 3).count).assertEqual(1);
-      expect(deletionOf('x❤\ufe0f', 2).count).assertEqual(1);
-      // flags pair up from the start
-      expect(deletionOf('🇨🇳🇯🇵', 2).count).assertEqual(1);
-    });
-
-    it('what_is_read_may_begin_inside_a_pair', 0, () => {
-      expect(deletionOf('\ude00a', 1).count).assertEqual(1);
-      expect(deletionOf('\ude00a', 1).length).assertEqual(1);
-    });
-
-    it('fewer_before_the_cursor_than_asked_is_the_engines_count', 0, () => {
-      expect(deletionOf('a', 3).count).assertEqual(3);
-      expect(deletionOf('', 2).length).assertEqual(2);
     });
   });
 }

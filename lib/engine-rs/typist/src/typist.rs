@@ -1,41 +1,49 @@
-//! A keyboard's typing over the binding's engine, as small as the first HarmonyOS and iOS builds need: full pinyin's
-//! keys in, what the field and the bar show out. What the Android host's pipeline does around the engine
-//! (punctuation's full-width marks, keys the engine leaves) is done here for those keys alone, so the platform side
-//! only draws and applies; each binding (N-API, UniFFI) only converts.
+//! A keyboard's typing through the host Android runs (`RustHost`, [crate::host]) over the binding's engine: the input
+//! method's keys in, what the field and the bar show out, so the platform side only draws and applies; each binding
+//! (N-API, UniFFI) only converts.
 
+use crate::candidate_menu::Act;
+use crate::host::{self, BULK, PAGED, UserFiles};
+use crate::opener::Stamp;
+use crate::touch::Tap;
 use std::collections::VecDeque;
 use std::ffi::OsString;
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io::ErrorKind as IoKind;
 use std::os::fd::IntoRawFd;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use youmo_engine::handwriting::InkReading;
 use youmo_engine::learn::Code;
 use youmo_engine::learn::record::kinds;
 use youmo_engine::phrase::{CustomPhrases, Phrase};
 use youmo_engine::pinyin::{Fuzzy, NineKeyLetters, ZhuyinKeys};
+use youmo_engine::runtime::assets::files::PINYIN_DATA;
 use youmo_engine::runtime::im;
-use youmo_engine::runtime::keyboard::event;
+use youmo_engine::runtime::keyboard::{INK, REMEMBER, event};
 use youmo_engine::runtime::learning_ops::shown_keys;
-use youmo_engine::runtime::settings::EngineSettings;
+use youmo_engine::runtime::settings::ModelLevel;
+use youmo_engine::runtime::shelf::{self, TABLE_DIR};
+use youmo_engine::session::Action;
 use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
 use youmo_engine::text::{lossy, u16s};
 use youmo_engine_ffi::{
-    AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAdditions, RsLearningOp, RsLearningResult, RsListed,
-    RsListedItem, RsNineKeys, RsSettings, RsSnapshot, RsStart, RsUserWord, RsUserWordKind, RustEngine, Time, Utf16,
+    AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsHostOut, RsLearningOp,
+    RsLearningResult, RsListed, RsListedItem, RsOfferedWord, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost,
+    Time, Utf16,
 };
-use youmo_host::PunctuationConfig;
-use youmo_host::punctuation::{Punctuation, PunctuationProfile};
-use youmo_host::status_area::StatusArea;
+use youmo_host::engine_options::{EngineOptions, FUZZY, MODEL_LEVEL, ModelChoice, TRUE};
+use youmo_host::host_core::HostSetup;
+use youmo_host::ini::ConfigTree;
+use youmo_host::input_context::Capability;
+use youmo_host::key::{KeyStates, KeySyms};
 use youmo_pack::DataSource;
 
 const KEPT_LOGS: usize = 200;
-// the app's built-in table Android's host reads its marks from
-const PUNCTUATION_TABLE: &str = include_str!("../../../../app/src/main/host-assets/pkgdata/punctuation/punc.mb.zh_CN");
-// the typist's one input context, as the host's punctuation keeps a pair's state by context
-const CONTEXT: i32 = 0;
+// the typist's one input context
+pub(crate) const CONTEXT: i32 = 1;
 
 /// How bad a message is, as the system log has it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -75,7 +83,7 @@ pub struct PackListener {
 }
 
 impl PackListener {
-    fn keep(&self, level: Level, class: &str, message: &str) {
+    pub(crate) fn keep(&self, level: Level, class: &str, message: &str) {
         if let Some(sink) = SINK.get() {
             sink(level, class, message);
         }
@@ -190,6 +198,42 @@ impl Key {
     }
 }
 
+impl Key {
+    fn sym(self) -> i32 {
+        match self {
+            Key::Char(c) => KeySyms::from_unicode(c as i32),
+            Key::Keypad(c) => KeySyms::KP_0 + c.to_digit(10).map_or(0, |d| d as i32),
+            Key::Space => KeySyms::SPACE,
+            Key::Backspace => KeySyms::BACKSPACE,
+            Key::Enter => KeySyms::RETURN,
+            Key::PageUp => KeySyms::PAGE_UP,
+            Key::PageDown => KeySyms::PAGE_DOWN,
+        }
+    }
+}
+
+// the host's input method for [method]: the nine keys' codes are read by pinyin
+pub(crate) fn in_host(method: &str) -> &str {
+    if method == im::T9 { im::PINYIN } else { method }
+}
+
+fn has_table(source: &DataSource, im: &str) -> bool {
+    shelf::table_method(im).is_some_and(|m| source.find(&format!("{TABLE_DIR}/{}", m.file)).is_ok())
+}
+
+fn has_wubi98(source: &DataSource) -> bool {
+    has_table(source, im::WUBI98) && has_table(source, im::WUBI_PINYIN98)
+}
+
+/// A toggle of the status area ([Typist::toggles]); [label] as its button shows it now.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Toggle {
+    pub id: i32,
+    pub name: String,
+    pub label: String,
+    pub on: bool,
+}
+
 /// What one key or pick does: first delete [delete_before] code points before the cursor (Android deletes them with
 /// deleteSurroundingTextInCodePoints; a host counting otherwise converts), then insert [commit]; then
 /// show [preedit] in the field (or the bar) and [candidates] in the bar. [handed_back]: the engine left the key, so
@@ -208,6 +252,40 @@ pub struct Reply {
     /// The nine keys' syllables offered for what is typed, and the list's id their picks name ([syllable]).
     pub syllables: Vec<String>,
     pub syllables_id: i32,
+    /// Beside each of [candidates] (a table's keys still to press), empty for none; as many, or none at all.
+    pub hints: Vec<String>,
+    /// A table's or 笔画's words to remember, characters just typed one at a time: shown after a pause, then
+    /// [Typist::offer_shown] and, tapped, [Typist::remember]. None withdraws the last.
+    pub word_offer: Option<WordOffer>,
+    /// The word just remembered, told with 撤销 ([Typist::unremember]).
+    pub remembered: Option<OfferedWord>,
+    /// Characters the cursor goes back by once [commit] is in: between a pair typed together.
+    pub cursor_back: i32,
+    /// Before [preedit] on the code row: quick input's or Unicode input's name and hint, a table's 拼.
+    pub aux: String,
+    /// Quick input is open: [candidates] are its entries.
+    pub quick_phrase: bool,
+    /// A notice to show ("summary: body"), empty for none.
+    pub tip: String,
+    /// Quick input's ＋添加 was picked: the platform opens its card.
+    pub add_phrase: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WordOffer {
+    pub id: i32,
+    pub words: Vec<OfferedWord>,
+}
+
+/// [code]: what a table types it by; 笔画's is a reading no one typed, not to be shown.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OfferedWord {
+    pub text: String,
+    pub code: String,
+}
+
+pub(crate) fn offered(w: &RsOfferedWord) -> OfferedWord {
+    OfferedWord { text: w.text.lossy(), code: w.code.lossy() }
 }
 
 /// The nine keys' [digit] as the engine reads it while typing pinyin by them (a plain digit picks a candidate).
@@ -216,10 +294,20 @@ pub fn nine_key(digit: u32) -> Option<char> {
     (digit <= 9).then(|| char::from_u32(PINYIN_NINE.0 as u32 + digit)).flatten()
 }
 
+/// 笔画's screen key by its layout's name (`h`, `s`, `p`, `n`, `z`, `any`, `split`, `clear`, `zero`), as a key.
+pub fn stroke_key(name: &str) -> Option<char> {
+    use youmo_engine::runtime::keyboard::{STROKE_KEYS, STROKE_ZERO};
+    let code = match ["h", "s", "p", "n", "z", "any", "split", "clear"].iter().position(|n| *n == name) {
+        Some(i) => STROKE_KEYS.0 + i as i32,
+        None if name == "zero" => STROKE_ZERO,
+        None => return None,
+    };
+    char::from_u32(code as u32)
+}
+
 /// The [index]th of the syllables a reply offered in list [id], as a key.
 pub fn syllable(index: i32, id: i32) -> Option<char> {
     use youmo_engine::runtime::keyboard::SYLLABLES;
-    use youmo_engine::session::Action;
     let ok = (0..Action::SYLLABLE_MAX as i32).contains(&index) && (0..Action::SYLLABLE_IDS).contains(&id);
     ok.then(|| char::from_u32(SYLLABLES.0 as u32 + (id * Action::SYLLABLE_MAX as i32 + index) as u32)).flatten()
 }
@@ -346,7 +434,7 @@ thread_local! {
     pub(crate) static IN_CLOSE: std::cell::RefCell<Option<Box<dyn FnMut()>>> = const { std::cell::RefCell::new(None) };
 }
 
-/// Full pinyin on one engine, on the thread that opened it (the binding refuses others).
+/// One input method at a time on one engine, pinyin at first; on the thread that opened it (the binding refuses others).
 pub struct Typist {
     pub(crate) engine: Arc<RustEngine>,
     pub(crate) listener: Arc<PackListener>,
@@ -354,14 +442,26 @@ pub struct Typist {
     lock: StoreLock,
     closed: bool,
     started: Instant,
-    // the page shown, so a tap's index on it becomes the index among all candidates
-    first: i32,
-    // pinyin by the nine keys (im::T9) rather than letters
-    nine: bool,
+    pub(crate) host: Arc<RustHost>,
+    // the lines of the menu last asked for, by their ids ([Typist::menu])
+    pub(crate) menu: Vec<Option<Act>>,
+    // what the host last had shown, and the files its modules keep: settings change them too, through &self
+    shown: Mutex<Reply>,
+    files: Mutex<UserFiles>,
+    // the engine's calls that failed inside a key, as last counted
+    failures: AtomicU64,
+    // the capability flags last told
+    flags: i64,
+    // the input method typed with, one of [Typist::methods]
+    im: String,
+    // 五笔 types 98's tables
+    pub(crate) wubi98: AtomicBool,
+    // the field takes English suggestions ([Typist::set_word_hints])
+    word_hints: bool,
+    // there is text before the cursor, as told or committed ([Typist::field])
+    wrote: bool,
     // the user directory asked for, while it could not be written when the engine opened
     waiting: Option<PathBuf>,
-    // the host's punctuation at Android's defaults: what a key the engine leaves types, a pair's halves in turn
-    punctuation: Punctuation<i32>,
 }
 
 // whether [dir] can be made and written now: el2's files cannot before the first unlock, nor an App Group's without
@@ -411,6 +511,7 @@ impl Typist {
             None => None,
         };
         let started = Instant::now();
+        let start_time = Time { now: now_ms(), uptime: 0, offset: offset_ms };
         let start = RsStart {
             user_dir: user_dir.map(|d| d.to_string_lossy().into_owned()),
             install_file: user_dir.map(|d| d.join("install-id").to_string_lossy().into_owned()),
@@ -422,26 +523,36 @@ impl Typist {
             simplifier: false,
             kernel: None,
             kernel_tested: false,
-            time: Time { now: now_ms(), uptime: 0, offset: offset_ms },
+            time: start_time,
         };
         let engine = RustEngine::open(listener.clone(), start);
+        // a door answers why the engine did not open; the cheapest asks
+        engine.use_habits().map_err(|e| failed(describe(&e)))?;
+        let wubi98 = has_wubi98(&listener.source);
+        let host = host::open(&engine, &listener, start_time, wubi98).map_err(|e| failed(describe(&e)))?;
         let typist = Typist {
             engine,
             listener,
             lock: StoreLock::new(lock),
             closed: false,
             started,
-            first: 0,
-            nine: false,
+            host,
+            menu: Vec::new(),
+            shown: Mutex::new(Reply::default()),
+            files: Mutex::new(UserFiles::default()),
+            failures: AtomicU64::new(0),
+            flags: 0,
+            im: im::PINYIN.to_string(),
+            wubi98: AtomicBool::new(false),
+            word_hints: true,
+            wrote: false,
             waiting,
-            punctuation: Punctuation::new(
-                PunctuationProfile::parse(PUNCTUATION_TABLE),
-                PunctuationConfig::default(),
-                &mut StatusArea::new(),
-            ),
         };
-        // a door answers why the engine did not open; the cheapest asks
-        typist.engine.use_habits().map_err(|e| failed(describe(&e)))?;
+        typist.set_options("HIGH", &[]).map_err(failed)?;
+        typist.tell_habits(true).map_err(failed)?;
+        for out in host::focus(&typist.host, typist.time(), typist.flags).map_err(|e| failed(describe(&e)))? {
+            typist.told([Ok(out)]).map_err(failed)?;
+        }
         Ok(typist)
     }
 
@@ -457,49 +568,215 @@ impl Typist {
         self.listener.offset_ms.store(offset_ms, Ordering::Relaxed);
     }
 
-    /// Which sentence models run by the settings' names: `LOW` none, `MEDIUM` the small one, `HIGH` (the engine's
-    /// default) the large one too where the small is unsure; every other setting the engine's default, so no 模糊音
-    /// pairs: a platform that has them sets both by [Typist::set_settings].
+    /// Which sentence models run by the settings' names: `LOW` none, `MEDIUM` the small one, `HIGH` the large one too
+    /// where the small is unsure; every other setting Android's default, so no 模糊音 pairs.
     pub fn set_model_level(&self, level: &str) -> Result<(), String> {
-        self.set_settings(level, &[])
+        self.set_options(level, &[])
     }
 
     /// [level] as [Typist::set_model_level], and [fuzzy] the 模糊音 pairs read as one by the engine's names
-    /// (`Z_ZH`, `AN_ANG`, …); every other setting the engine's default.
+    /// (`Z_ZH`, `AN_ANG`, …); every other setting Android's default.
     pub fn set_settings(&self, level: &str, fuzzy: &[String]) -> Result<(), String> {
-        // the engine reads any other name as HIGH
-        if !matches!(level, "LOW" | "MEDIUM" | "HIGH") {
-            return Err(format!("no such model level: {level}"));
-        }
-        // the engine drops a name it does not know: a misspelt one is the caller's mistake, not a pair left out
         if let Some(bad) = fuzzy.iter().find(|f| Fuzzy::of_name(f).is_none()) {
             return Err(format!("no such fuzzy pair: {bad}"));
         }
-        let s = EngineSettings::default();
-        let settings = RsSettings {
-            shuangpin: s.shuangpin.clone(),
-            shuangpin_keys_shown: s.shuangpin_keys_shown,
-            shuangpin_unpaired_slips: s.shuangpin_unpaired_slips,
-            fuzzy: fuzzy.to_vec(),
-            typos: s.typos,
-            prediction: s.prediction,
-            space_picks_prediction: s.space_picks_prediction,
-            emoji: s.emoji,
-            chaizi: s.chaizi,
-            built_in_phrases: s.built_in_phrases,
-            page_size: s.page_size,
-            model_level: level.to_string(),
-            latin_words: s.latin_words,
-            abbreviations: s.abbreviations,
-            tables: Default::default(),
-            nine_keys: RsNineKeys::Named { name: "nine".into() },
-            own_keys: None,
-            english_suggest: s.english_suggest,
-            candidate_reading: s.candidate_reading.key().to_uppercase(),
-            stroke_singles: s.stroke_singles,
-            wubi98: s.wubi98,
+        let on: Vec<_> = fuzzy.iter().map(|f| (format!("{FUZZY}/{f}"), TRUE.to_string())).collect();
+        self.set_options(level, &on)
+    }
+
+    /// The engine's settings by the settings schema's keys (its `Store::Engine`: `ShuangpinProfile`, `WubiVersion`,
+    /// `Wubi/Hint`, `Fuzzy/L_N`, `EnglishSuggest`, …), a flag `True` or `False`; each one not in [options] Android's
+    /// default. [level] (as [Typist::set_model_level]) is what `ModelLevel` `Auto` stands for. One whose key or value is
+    /// not the schema's (a later version's) is the default and logged, the others set.
+    pub fn set_options(&self, level: &str, options: &[(String, String)]) -> Result<(), String> {
+        let auto = match level {
+            "LOW" => ModelLevel::Low,
+            "MEDIUM" => ModelLevel::Medium,
+            "HIGH" => ModelLevel::High,
+            _ => return Err(format!("no such model level: {level}")),
         };
-        self.engine.set_settings(settings).map_err(|e| describe(&e))
+        let mut tree = ConfigTree::new();
+        for (key, value) in options {
+            tree.at(key).value.clone_from(value);
+        }
+        let mut read = EngineOptions::new();
+        // a page's save: partial, so a table's group keeps what is not said
+        read.set_page(im::PINYIN, &tree);
+        for (key, value) in options.iter().filter(|(k, v)| read.get(k) != Some(v)) {
+            self.log(Level::Warn, "no such setting", &format!("{key}={value}"));
+        }
+        // the host knows one level for Auto, the one it was made with
+        if ModelChoice::of(read.get(MODEL_LEVEL).unwrap_or_default()).level().is_none() {
+            let mut set = ConfigTree::new();
+            set.at(MODEL_LEVEL).value = auto.key().to_string();
+            read.set_page(im::PINYIN, &set);
+        }
+        let out = self.host.configure(self.time(), read.text()).map_err(|e| describe(&e))?;
+        let Some(taken) = &out.settings else { return Err("the engine did not take the settings".into()) };
+        self.wubi98.store(taken.wubi98, Ordering::Relaxed);
+        self.told([Ok(out)]).map(|_| ())
+    }
+
+    fn has(&self, file: &str) -> bool {
+        self.listener.source.find(file).is_ok()
+    }
+
+    fn has_table(&self, im: &str) -> bool {
+        has_table(&self.listener.source, im)
+    }
+
+    /// Whether the text pack has 五笔 98's tables (v2 on): without them `WubiVersion` `98` types 86's.
+    pub fn has_wubi98(&self) -> bool {
+        has_wubi98(&self.listener.source)
+    }
+
+    /// The input methods the text pack has the data for, in Android's order, by its names (`engine-pinyin`,
+    /// `engine-shuangpin`, `engine-wubi`, …, `keyboard-us`); then `engine-t9`, pinyin's nine keys.
+    pub fn methods(&self) -> Vec<String> {
+        let mut all = HostSetup::available();
+        all.push(im::T9.to_string());
+        all.retain(|m| match m.as_str() {
+            im::STROKE => self.has("engine/stroke.data"),
+            m if im::is_table(m) => self.has_table(m),
+            _ => true,
+        });
+        all
+    }
+
+    /// The input method typed with.
+    pub fn method(&self) -> &str {
+        &self.im
+    }
+
+    /// Types with [name], one of [Typist::methods], from now on. What is typed goes in as Return commits it, as
+    /// Android's switch; the reply is that and an empty bar, None where [name] was the input method already. Where [name]'s
+    /// data does not open nothing changes; where the one left fails the switch is made all the same and what was typed
+    /// lost, so the same call again is None. What the one left held is let go (the iOS keyboard has 48 MB), but pinyin's; [Typist::field]
+    /// is told again, as the new one has not heard it.
+    pub fn set_method(&mut self, name: &str, learning: bool) -> Result<Option<Reply>, String> {
+        if name == self.im {
+            return Ok(None);
+        }
+        if !self.methods().iter().any(|m| m == name) {
+            return Err(format!("no such input method: {name}"));
+        }
+        let name_in = in_host(name).to_string();
+        self.engine.make(self.time(), name_in.clone()).map_err(|e| describe(&e))?;
+        self.capabilities(learning)?;
+        let old = std::mem::replace(&mut self.im, name.to_string());
+        let old = in_host(&old).to_string();
+        let t = self.time();
+        // the nine keys are pinyin's own, so no switch to the host: what is typed goes in all the same
+        if old == name_in {
+            return self.commit_typed().map(Some);
+        }
+        // what it typed is out by the host's switch; a failure here is of the one left, which has nothing to give
+        let outs = [self.host.set_current_input_method(t, name_in)];
+        let left = self.did(outs);
+        let _ = self.engine.on_event(t, old, event::RESET, event::RESET_LEAVE, learning, None);
+        left.map(Some)
+    }
+
+    // what is typed committed as Return commits it, the session then reset
+    fn commit_typed(&mut self) -> Result<Reply, String> {
+        let t = self.time();
+        self.did([self.host.commit_code(t), self.host.reset(t, false)])
+    }
+
+    pub(crate) fn shown_now(&self) -> Reply {
+        self.shown.lock().unwrap_or_else(|p| p.into_inner()).still_shown()
+    }
+
+    // what these entries of the host's did, together
+    pub(crate) fn told(&self, outs: impl IntoIterator<Item = Result<RsHostOut, EngineError>>) -> Result<Reply, String> {
+        let mut shown = self.shown.lock().unwrap_or_else(|p| p.into_inner());
+        let mut files = self.files.lock().unwrap_or_else(|p| p.into_inner());
+        let mut reply = shown.still_shown();
+        let mut told = Ok(());
+        for out in outs {
+            told = told.and(out.and_then(|o| reply.told(o, &self.host, &mut files)));
+        }
+        shown.clone_from(&reply);
+        // the router resets a session that failed, and that answer is the one told: what the reply lacks is no typing
+        let failures = self.failed();
+        if self.failures.swap(failures, Ordering::Relaxed) < failures {
+            told = told.and(Err(EngineError::Panic { reason: "a call failed inside a key".to_string() }));
+        }
+        told.map(|()| reply).map_err(|e| describe(&e))
+    }
+
+    fn failed(&self) -> u64 {
+        self.host.failures().map_or(0, |f| f.values().sum())
+    }
+
+    // as [told], the field's text noted
+    fn did<const N: usize>(&mut self, outs: [Result<RsHostOut, EngineError>; N]) -> Result<Reply, String> {
+        let r = self.told(outs)?;
+        self.wrote |= !r.commit.is_empty();
+        Ok(r)
+    }
+
+    // the field as the host knows it: [learning] false a sensitive one, English suggestions by [word_hints]
+    fn capabilities(&mut self, learning: bool) -> Result<(), String> {
+        let sensitive = if learning { 0 } else { Capability::SENSITIVE };
+        let flags = sensitive | if self.word_hints { 0 } else { Capability::NO_SPELL_CHECK };
+        if flags != self.flags {
+            let told = self.host.set_capabilities(self.time(), flags);
+            self.told([told])?;
+            self.flags = flags;
+        }
+        Ok(())
+    }
+
+    /// Whether the field takes English suggestions: not a password, an address, an email or one asking for no
+    /// spell check (Android's NO_WORD_HINTS). Without them English's keys type themselves.
+    pub fn set_word_hints(&mut self, on: bool) {
+        self.word_hints = on;
+    }
+
+    /// The text before the cursor where the engine did not put it: a field [started], the cursor moved, text typed past
+    /// the engine, an input method switched to. At least its last 64 characters where there are as many; not told for a
+    /// field that must not be read (a password's).
+    pub fn field(&mut self, before: &str, started: bool, learning: bool) -> Result<(), String> {
+        // its messages were sent: FieldPolicy's
+        let cleared = before.is_empty() && self.wrote;
+        self.wrote = !before.is_empty();
+        // English would offer a word in place of the one before the cursor, which nothing here shows
+        let im = if self.english() { String::new() } else { in_host(&self.im).to_string() };
+        let before = Utf16::from(before);
+        self.engine
+            .context(self.time(), im, before, learning, cleared, started, None, false, true)
+            .map(|_| ())
+            .map_err(|e| describe(&e))
+    }
+
+    /// The [index]th word of the offer [id] remembered; [before]: the text before the cursor, as [Typist::field]'s.
+    pub fn remember(&mut self, id: i32, index: i32, before: &str) -> Result<Reply, String> {
+        self.carried(RsAction::Remember { id, index, before: Utf16::from(before) })
+    }
+
+    /// 撤销 of the word just remembered, in the input method it was.
+    pub fn unremember(&mut self, text: &str, code: &str) -> Result<Reply, String> {
+        self.carried(RsAction::Unremember { text: Utf16::from(text), code: Utf16::from(code) })
+    }
+
+    /// The offer [id] stayed up long enough to read: left, it is not made again in this field.
+    pub fn offer_shown(&mut self, id: i32) -> Result<Reply, String> {
+        self.carried(RsAction::OfferShown { id })
+    }
+
+    fn carried(&mut self, action: RsAction) -> Result<Reply, String> {
+        self.press(KeySyms::from_unicode(REMEMBER), Some(action))
+    }
+
+    // the host's key for [sym], a screen key's press
+    pub(crate) fn press(&mut self, sym: i32, payload: Option<RsAction>) -> Result<Reply, String> {
+        let sent = self.host.send_key(self.time(), sym, KeyStates::VIRTUAL, false, true, 0, payload);
+        self.did([sent])
+    }
+
+    fn english(&self) -> bool {
+        self.im == im::ENGLISH
     }
 
     /// The pack's files the engine has mapped so far, for a debug page's memory figures.
@@ -507,96 +784,159 @@ impl Typist {
         self.engine.mapped().map_err(|e| describe(&e))
     }
 
-    fn event(&mut self, event: i32, arg: i32, learning: bool) -> Result<RsSnapshot, String> {
-        let s = self
-            .engine
-            .on_event(self.time(), self.im().to_string(), event, arg, learning, None)
-            .map_err(|e| describe(&e))?;
-        self.first = s.first;
-        Ok(s)
+    /// [key] through the host; [learning] false in fields that must not be learned from (passwords).
+    pub fn key(&mut self, key: Key, learning: bool) -> Result<Reply, String> {
+        self.capabilities(learning)?;
+        self.press(key.sym(), None)
     }
 
-    /// [key] through the engine; [learning] false in fields that must not be learned from (passwords).
-    pub fn key(&mut self, key: Key, learning: bool) -> Result<Reply, String> {
-        let (ev, arg) = match key {
-            Key::Char(c) => (event::CHAR, c as i32),
-            Key::Keypad(c) => (event::KEYPAD, c as i32),
-            Key::Space => (event::CHAR, ' ' as i32),
-            Key::Backspace => (event::BACKSPACE, 0),
-            Key::Enter => (event::ENTER, 0),
-            Key::PageUp => (event::PAGE_UP, 0),
-            Key::PageDown => (event::PAGE_DOWN, 0),
-        };
-        let s = self.event(ev, arg, learning)?;
-        let mut reply = self.reply(&s);
-        if !s.handled {
-            match key {
-                Key::Char(c) => reply.commit.push_str(&self.mark(c)),
-                Key::Keypad(c) => reply.commit.push(c),
-                Key::Space => reply.commit.push(' '),
-                Key::Backspace | Key::Enter => reply.handed_back = true,
-                Key::PageUp | Key::PageDown => {}
-            }
+    /// [key] as [Typist::key], from a finger at [tap]: a letter or nine key's neighbours are read too where the touch
+    /// was near them.
+    pub fn key_at(&mut self, key: Key, tap: Tap, learning: bool) -> Result<Reply, String> {
+        self.capabilities(learning)?;
+        let sym = key.sym();
+        // the payload carries the place alone: the host's key is [sym]
+        let char = KeySyms::to_unicode(sym) as u16;
+        let payload =
+            tap.touch().map(|t| RsAction::Key { char, glided: false, at: f32::NAN, touch: Some(t), caps_lock: false });
+        self.press(sym, payload)
+    }
+
+    /// The recognizer's [reading] of [piece] (empty: its strokes all taken back), written over the input method's keys
+    /// (Android's `sendInk`); None where it writes on no keys. [Typist::ink_ended] after it, as after any other entry.
+    pub fn ink(&mut self, piece: i32, reading: InkReading, learning: bool) -> Result<Option<Reply>, String> {
+        if !im::writes_on_keys(&self.im) {
+            return Ok(None);
         }
-        Ok(reply)
+        self.capabilities(learning)?;
+        let t = self.time();
+        let im = in_host(&self.im).to_string();
+        let ink = RsAction::from(Action::Ink { piece, reading: Some(reading) });
+        let told = self.engine.make(t, im.clone()).and_then(|()| self.engine.ink(t, ink.clone(), true, im.clone()));
+        told.map_err(|e| describe(&e))?;
+        let shown = self.press(KeySyms::from_unicode(INK), Some(ink.clone()));
+        // whatever the key came to: ink the session never got is held for the next
+        self.engine.ink_sent(t, ink, im).map_err(|e| describe(&e))?;
+        shown.map(Some)
+    }
+
+    /// The text pack's files and which pack it is, for the handwriting models the platform runs.
+    pub fn data(&self) -> std::io::Result<(Stamp, DataSource)> {
+        let (file, region) = self.listener.source.open_region(PINYIN_DATA)?;
+        Ok((Stamp::of(&file.metadata()?, region.offset), self.listener.source.try_clone()?))
+    }
+
+    /// The latest piece the engine ended, whose ink the pad wipes; -1 for none.
+    pub fn ink_ended(&self) -> Result<i32, String> {
+        self.engine.ink_ended().map_err(|e| describe(&e))
     }
 
     /// The [index]th candidate on the page shown.
     pub fn pick(&mut self, index: i32, learning: bool) -> Result<Reply, String> {
-        let s = self.event(event::PICK, self.first.saturating_add(index), learning)?;
-        Ok(self.reply(&s))
+        self.capabilities(learning)?;
+        let picked = self.host.select(self.time(), index, String::new());
+        self.did([picked])
     }
 
     /// [count] candidates of the whole list from the [from]th, fewer at its end: the expanded candidates' grid.
     pub fn candidates(&self, from: i32, count: i32) -> Result<Vec<String>, String> {
-        let list = self.engine.candidates(self.im().to_string(), from, count).map_err(|e| describe(&e))?;
+        let list = self.host.candidates(self.time(), from, count);
+        // a failure here is not the next key's
+        self.failures.store(self.failed(), Ordering::Relaxed);
+        let list = list.map_err(|e| describe(&e))?;
         Ok(list.into_iter().map(|c| c.text.lossy()).collect())
     }
 
     /// The [index]th candidate of the whole list, as [candidates] counts.
     pub fn pick_at(&mut self, index: i32, learning: bool) -> Result<Reply, String> {
-        let s = self.event(event::PICK, index, learning)?;
-        Ok(self.reply(&s))
+        self.capabilities(learning)?;
+        let t = self.time();
+        let (host, bulk) = (self.host.clone(), self.host.set_candidate_paging_mode(t, BULK));
+        self.did([bulk, host.select(t, index, String::new()), host.set_candidate_paging_mode(t, PAGED)])
     }
 
     /// Android's commitAndReset, before text typed past the engine: the whole list's first candidate commits whatever
-    /// page is shown, and what it leaves untyped is dropped. While something is typed alone: else it picks a prediction.
+    /// page is shown, and what it leaves untyped is dropped; English's word goes in as typed (PendingInputPolicy).
+    /// While something is typed alone: else it picks a prediction.
     pub fn commit_first(&mut self, learning: bool) -> Result<Reply, String> {
+        if self.english() {
+            self.capabilities(learning)?;
+            return self.commit_typed();
+        }
         let picked = self.pick_at(0, learning)?;
-        Ok(Reply { commit: picked.commit, delete_before: picked.delete_before, ..self.reset()? })
+        let rest = self.reset()?;
+        Ok(Reply {
+            commit: picked.commit,
+            delete_before: picked.delete_before,
+            cursor_back: picked.cursor_back,
+            ..rest
+        })
     }
 
-    /// Pinyin by the nine keys ([nine_key]'s digits, [syllable]'s picks) or by letters; what is typed is dropped.
+    /// Pinyin by the nine keys ([nine_key]'s digits, [syllable]'s picks) or by letters, whatever the input method
+    /// was; what is typed is dropped.
     pub fn set_nine(&mut self, nine: bool) -> Result<Reply, String> {
         let r = self.reset()?;
-        self.nine = nine;
-        Ok(r)
-    }
-
-    fn im(&self) -> &'static str {
-        if self.nine { im::T9 } else { im::PINYIN }
+        let learning = self.flags & Capability::SENSITIVE == 0;
+        Ok(self.set_method(if nine { im::T9 } else { im::PINYIN }, learning)?.unwrap_or(r))
     }
 
     /// The field changed under the keyboard (another field, the cursor moved): what is typed is dropped.
     pub fn reset(&mut self) -> Result<Reply, String> {
-        let s = self.event(event::RESET, event::RESET_DROP, false)?;
-        self.punctuation.on_reset(CONTEXT, &mut Vec::new());
-        Ok(self.reply(&s))
+        let reset = self.host.reset(self.time(), true);
+        self.told([reset])
     }
 
-    fn reply(&self, s: &RsSnapshot) -> Reply {
-        Reply {
-            commit: s.commit.lossy(),
-            delete_before: s.delete_before,
-            preedit: s.preedit.lossy(),
-            candidates: s.candidates.iter().map(|c| c.lossy()).collect(),
-            predicting: s.predicting,
-            has_previous_page: s.has_previous_page,
-            has_next_page: s.has_next_page,
-            handed_back: false,
-            syllables: s.syllables.iter().map(|c| c.lossy()).collect(),
-            syllables_id: s.syllables_id,
-        }
+    /// Quick input open (Android's 快速输入), whatever the input method: its entries by what is typed until one is
+    /// picked or it is left.
+    pub fn quick_phrase(&mut self, learning: bool) -> Result<Reply, String> {
+        self.capabilities(learning)?;
+        let opened = self.host.trigger_quick_phrase(self.time());
+        self.did([opened])
+    }
+
+    /// Unicode input open: characters by code or name; nothing happens without its data ([host::CHAR_SELECT]).
+    pub fn unicode(&mut self, learning: bool) -> Result<Reply, String> {
+        self.capabilities(learning)?;
+        let opened = self.host.trigger_unicode(self.time());
+        self.did([opened])
+    }
+
+    /// The clipboard's text, whose characters Unicode input lists when opened.
+    pub fn set_clipboard(&self, text: &str) {
+        self.host.set_clipboard(Utf16::from(text));
+    }
+
+    /// The input method's toggles as Android's status area has them: 繁體, Chinese marks, full width; none in English.
+    pub fn toggles(&self) -> Result<Vec<Toggle>, String> {
+        let entries = self.host.status_area().map_err(|e| describe(&e))?;
+        Ok(entries.into_iter().map(|e| Toggle { id: e.id, name: e.name, label: e.short_text, on: e.active }).collect())
+    }
+
+    /// Turns the toggle [id] over; [Typist::punctuation_keys] may change, and what is kept is in [Typist::take_files].
+    pub fn toggle(&mut self, id: i32) -> Result<Reply, String> {
+        let turned = self.host.activate_action(self.time(), id);
+        self.told([turned])
+    }
+
+    /// The files of the host's modules by Android's paths under its data directory (`conf/punctuation.conf`,
+    /// `conf/chttrans.conf`, `data/quickphrase.d/mine.mb`, its `mine.used` and `.disable`s), all of them each time:
+    /// at the open and when a settings page changed one. An open quick input lists them anew.
+    pub fn set_files(&self, files: &[(String, Vec<u8>)]) -> Result<(), String> {
+        let files = UserFiles::of(files);
+        let read = files.read();
+        *self.files.lock().unwrap_or_else(|p| p.into_inner()) = files;
+        self.told([self.host.reload_modules(self.time(), read)]).map(|_| ())
+    }
+
+    /// The files of [Typist::set_files] a toggle or a pick changed since the last take, for the platform to write.
+    pub fn take_files(&self) -> Vec<(String, String)> {
+        std::mem::take(&mut self.files.lock().unwrap_or_else(|p| p.into_inner()).unsaved)
+    }
+
+    // quick input lists the user's own entries while the habits are used, as Android's
+    fn tell_habits(&self, on: bool) -> Result<(), String> {
+        self.host.set_quick_phrase_hooks(Vec::new(), None, on).map_err(|e| describe(&e))
     }
 
     /// Whether what it learns is kept: it holds its user directory's lock.
@@ -718,7 +1058,8 @@ impl Typist {
     /// 「用我的输入习惯」: off, nothing is learned and nothing learned is used, the blocks apart. An engine opens with
     /// it on.
     pub fn set_use_habits(&self, on: bool) -> Result<(), String> {
-        self.engine.set_use_habits(self.time(), on).map_err(|e| describe(&e))
+        self.engine.set_use_habits(self.time(), on).map_err(|e| describe(&e))?;
+        self.tell_habits(on)
     }
 
     pub fn use_habits(&self) -> Result<bool, String> {
@@ -780,6 +1121,7 @@ impl Typist {
             .closing(|| {
                 #[cfg(test)]
                 IN_CLOSE.with(|probe| probe.borrow_mut().as_mut().map(|f| f()));
+                let _ = self.host.close_host();
                 self.engine.close_engine()
             })
             .map_err(|e| describe(&e));
@@ -807,23 +1149,11 @@ pub(crate) fn describe(e: &EngineError) -> String {
 }
 
 impl Typist {
-    /// What a key the engine left types: the host's `pushPunctuationV2`, the table's first mark for its key (a pair's
-    /// halves in turn), the key itself where the table has none.
-    fn mark(&mut self, c: char) -> String {
-        let (first, second) = self.punctuation.push_punctuation_v2(CONTEXT, c as u32);
-        if first.is_empty() {
-            return c.to_string();
-        }
-        String::from_utf16_lossy(&first) + &String::from_utf16_lossy(&second)
-    }
-
-    /// The host's `keys`: each key's first mark, as Android's keyboard shows them on its keys and long presses.
+    /// The host's `keys`: each key's first mark, as Android's keyboard shows them on its keys and long presses; none
+    /// in English.
     pub fn punctuation_keys(&self) -> Vec<(String, String)> {
-        self.punctuation
-            .keys_with(true)
-            .into_iter()
-            .map(|(k, m)| (String::from_utf16_lossy(&k), String::from_utf16_lossy(&m)))
-            .collect()
+        let keys = self.host.punctuation_keys().unwrap_or_default();
+        keys.into_iter().map(|p| (p.key.lossy(), p.value.lossy())).collect()
     }
 }
 

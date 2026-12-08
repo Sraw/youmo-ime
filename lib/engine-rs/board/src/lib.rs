@@ -27,6 +27,7 @@ pub mod hardware_keys;
 pub mod hardware_shortcuts;
 pub mod hold;
 pub mod im_keyboards;
+pub mod ink_keys;
 pub mod key_gesture;
 pub mod key_lists;
 pub mod key_lists_migration;

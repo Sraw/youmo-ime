@@ -1,5 +1,7 @@
 //! The typist on this machine over a real pack, as the keyboard drives it: `cargo run --release -p youmo-typist
-//! --example type -- <text.youmopack or dir> <keys>...`; each argument typed letter by letter, then space.
+//! --example type -- <text.youmopack or dir> <keys>...`; each argument typed letter by letter, then space; `im=<name>`
+//! switches the input method, `<schema key>=<value>` sets that one setting, `toggle=<name>`
+//! turns a toggle over (`chttrans`), `quick` and `unicode` open those inputs for the next keys, `mem` prints this process's footprint (macOS).
 
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -14,7 +16,31 @@ fn main() {
     let t0 = Instant::now();
     let mut t = Typist::open(Path::new(data), None, 8 * 3_600_000, Duration::ZERO).unwrap_or_else(|e| panic!("{e}"));
     println!("opened in {:?}", t0.elapsed());
+    println!("methods {:?}, 98 {}", t.methods(), t.has_wubi98());
     for w in words {
+        if let Some((key, value)) = w.split_once('=') {
+            match key {
+                "toggle" => {
+                    let id = t.toggles().unwrap().into_iter().find(|s| s.name == value).expect(value).id;
+                    t.toggle(id).unwrap();
+                }
+                "im" => println!("{w}: {:?}", t.set_method(value, true).unwrap().map(|r| r.commit)),
+                _ => t.set_options("HIGH", &[(key.to_string(), value.to_string())]).unwrap(),
+            }
+            continue;
+        }
+        if w == "mem" {
+            let out = std::process::Command::new("footprint").arg(std::process::id().to_string()).output().unwrap();
+            let said = String::from_utf8_lossy(&out.stdout);
+            println!("{}", said.lines().find(|l| l.contains("Footprint:")).unwrap_or("no footprint"));
+            continue;
+        }
+        if w == "unicode" || w == "quick" {
+            let t1 = Instant::now();
+            let r = if w == "quick" { t.quick_phrase(true) } else { t.unicode(true) }.unwrap();
+            println!("{w}: {} {:?} in {:?}", r.aux, r.candidates, t1.elapsed());
+            continue;
+        }
         let mut shown = None;
         let t1 = Instant::now();
         for c in w.chars() {

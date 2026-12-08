@@ -150,6 +150,7 @@ struct CommonWordsPage {
         return;
       }
       this.importing = true;
+      const before = this.store?.read().commonWords;
       const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
       let reading: Promise<CommonMade>;
       try {
@@ -159,7 +160,10 @@ struct CommonWordsPage {
       }
       const made = await reading;
       this.ask('导入', commonImportSaid(made), '确定', () => {
-        if (made.added + made.updated > 0) {
+        // left and opened again while the file was read, the page may have changed the list this one was laid over
+        if (this.store?.read().commonWords !== before) {
+          this.failed('没能导入', new Error('常用词刚改过，再导入一次'));
+        } else if (made.added + made.updated > 0) {
           this.save(made.list);
         }
       });

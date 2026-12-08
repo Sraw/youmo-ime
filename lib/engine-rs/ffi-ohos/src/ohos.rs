@@ -2,23 +2,33 @@
 //! [scene_build] over youmo-scene, every call on the thread that made it (the extension's ArkTS thread). Conversions
 //! only; the logic is the typist's and the scene's.
 
+use crate::editing::{self, FieldEdit};
+use crate::ink;
 use crate::layouts;
+use crate::packs;
 use crate::scene::{self, SceneSize};
 use napi_derive_ohos::napi;
-use napi_ohos::bindgen_prelude::{ArrayBuffer, AsyncTask};
+use napi_ohos::bindgen_prelude::{ArrayBuffer, AsyncTask, Function, Utf16String};
+use napi_ohos::threadsafe_function::{ThreadsafeFunctionCallMode, UnknownReturnValue};
 use napi_ohos::{Env, Error, Result, Status, Task};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::ffi::{CString, c_char, c_int, c_uint};
 use std::fs::File;
 use std::io::Read;
 use std::os::fd::BorrowedFd;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
+use std::sync::Arc;
 use std::time::Duration;
+use youmo_board::handwriting::{Stroke, Writes};
+use youmo_board::ink_keys::InkAction;
 use youmo_scene::wire::{LayoutText, PopupAsk, Sizes, ThemeText};
 use youmo_typist::common_words;
+use youmo_typist::menu;
+use youmo_typist::methods;
 use youmo_typist::opener::Opener as Policy;
 use youmo_typist::rare_chars::{Level as RareLevel, RarePage, Row, Search};
+use youmo_typist::touch::{KeyBox, Tap};
 use youmo_typist::typist::{
     self, ItemList, ItemRow, Key, Level, PhraseLine, Reply, Typist, WordKind, WordPut, WordRow,
 };
@@ -74,6 +84,78 @@ pub struct KeyReply {
     pub handed_back: bool,
     pub syllables: Vec<String>,
     pub syllables_id: i32,
+    pub hints: Vec<String>,
+    pub word_offer: Option<WordOffer>,
+    pub remembered: Option<OfferedWord>,
+}
+
+/// Where a finger pressed a typing key, in vp: [chars] what each of those keys types, [boxes] four numbers apiece
+/// (left, top, right, bottom), [hit] the one pressed.
+#[napi(object)]
+pub struct KeyTap {
+    pub chars: String,
+    pub boxes: Vec<f64>,
+    pub hit: u32,
+    pub x: f64,
+    pub y: f64,
+}
+
+/// A line of a candidate's menu ([menu::MenuLine]).
+#[napi(object)]
+pub struct MenuLine {
+    pub id: i32,
+    pub label: String,
+    pub enabled: bool,
+    pub then: Vec<MenuLine>,
+}
+
+impl From<menu::MenuLine> for MenuLine {
+    fn from(l: menu::MenuLine) -> Self {
+        MenuLine { id: l.id, label: l.label, enabled: l.enabled, then: l.then.into_iter().map(Into::into).collect() }
+    }
+}
+
+/// What a tap on it did ([menu::MenuDone]).
+#[napi(object)]
+pub struct MenuDone {
+    pub reply: KeyReply,
+    pub said: String,
+    pub undo: i64,
+    pub copy: Option<String>,
+}
+
+impl From<menu::MenuDone> for MenuDone {
+    fn from(d: menu::MenuDone) -> Self {
+        MenuDone { reply: d.reply.into(), said: d.said, undo: d.undo, copy: d.copy }
+    }
+}
+
+#[napi(object)]
+pub struct TableBoard {
+    // in order: the keyboard compares it with the last one
+    pub labels: BTreeMap<String, String>,
+    pub roots: BTreeMap<String, String>,
+    pub keys: String,
+    pub look_up_key: bool,
+    pub looking_up: bool,
+}
+
+#[napi(object)]
+pub struct OfferedWord {
+    pub text: String,
+    pub code: String,
+}
+
+impl From<typist::OfferedWord> for OfferedWord {
+    fn from(w: typist::OfferedWord) -> Self {
+        OfferedWord { text: w.text, code: w.code }
+    }
+}
+
+#[napi(object)]
+pub struct WordOffer {
+    pub id: i32,
+    pub words: Vec<OfferedWord>,
 }
 
 impl From<Reply> for KeyReply {
@@ -89,6 +171,11 @@ impl From<Reply> for KeyReply {
             handed_back: r.handed_back,
             syllables: r.syllables,
             syllables_id: r.syllables_id,
+            hints: r.hints,
+            word_offer: r
+                .word_offer
+                .map(|o| WordOffer { id: o.id, words: o.words.into_iter().map(Into::into).collect() }),
+            remembered: r.remembered.map(Into::into),
         }
     }
 }
@@ -165,7 +252,7 @@ impl Opener {
     }
 }
 
-const PACK_NAME: &str = "rawfile/text.youmopack";
+const PACK_NAME: &str = "text.youmopack";
 
 // files lent beside a pack, as the typist takes them
 type Lent = Vec<(String, File, u64, u64)>;
@@ -199,18 +286,113 @@ impl Engine {
         self.typist.punctuation_keys().into_iter().collect()
     }
 
-    /// [key]: a character as typed, or `space`, `backspace`, `enter`, `pageUp`, `pageDown`.
+    /// [key]: a character as typed, or `space`, `backspace`, `enter`, `pageUp`, `pageDown`, `keypad:<digit>`; [tap]
+    /// where the finger touched it.
     #[napi(catch_unwind)]
-    pub fn key(&mut self, key: String, learning: bool) -> Result<KeyReply> {
+    pub fn key(&mut self, key: String, learning: bool, tap: Option<KeyTap>) -> Result<KeyReply> {
         // the key's name is not in the message: the log is public, a name is what was typed
         let k = Key::named(&key).ok_or_else(|| failed("no such key".to_string()))?;
-        self.typist.key(k, learning).map(Into::into).map_err(failed)
+        let Some(tap) = tap else { return self.typist.key(k, learning).map(Into::into).map_err(failed) };
+        let at = |b: &[f64; 4]| b.map(|v| v as f32);
+        let keys: Vec<KeyBox> = (tap.chars.chars().zip(tap.boxes.as_chunks::<4>().0.iter().map(at)))
+            .map(|(char, [left, top, right, bottom])| KeyBox { char, left, top, right, bottom })
+            .collect();
+        let tap = Tap { keys: &keys, hit: tap.hit as usize, x: tap.x as f32, y: tap.y as f32 };
+        self.typist.key_at(k, tap, learning).map(Into::into).map_err(failed)
+    }
+
+    /// A held candidate's menu ([Typist::menu]): [index] on the page shown if [paged], else of the whole list.
+    #[napi(catch_unwind)]
+    pub fn menu(&mut self, index: i32, text: Utf16String, paged: bool, learning: bool) -> Result<Vec<MenuLine>> {
+        let text = lossy(Some(text)).unwrap_or_default();
+        let lines = self.typist.menu(index, &text, paged, learning).map_err(failed)?;
+        Ok(lines.into_iter().map(Into::into).collect())
+    }
+
+    /// A tap on the line [id] of the menu last asked for.
+    #[napi(catch_unwind)]
+    pub fn menu_act(&mut self, id: i32) -> Result<MenuDone> {
+        self.typist.menu_act(id).map(Into::into).map_err(failed)
+    }
+
+    /// 撤销 of the act whose `undo` was [token].
+    #[napi(catch_unwind)]
+    pub fn undo_act(&mut self, token: i64) -> Result<MenuDone> {
+        self.typist.undo_act(token).map(Into::into).map_err(failed)
     }
 
     /// The [index]th candidate of the page shown.
     #[napi(catch_unwind)]
     pub fn pick(&mut self, index: i32, learning: bool) -> Result<KeyReply> {
         self.typist.pick(index, learning).map(Into::into).map_err(failed)
+    }
+
+    /// The whole list's first candidate committed and the rest of what is typed dropped.
+    #[napi(catch_unwind)]
+    pub fn commit_first(&mut self, learning: bool) -> Result<KeyReply> {
+        self.typist.commit_first(learning).map(Into::into).map_err(failed)
+    }
+
+    /// The input methods the text pack has the data for, by Android's names (`engine-pinyin`, `engine-wubi`, …,
+    /// `keyboard-us`; `engine-t9` is pinyin's nine keys).
+    #[napi(catch_unwind)]
+    pub fn methods(&self) -> Vec<String> {
+        self.typist.methods()
+    }
+
+    /// Whether the text pack has 五笔 98's tables; without them `WubiVersion` `98` types 86's.
+    #[napi(catch_unwind)]
+    pub fn has_wubi98(&self) -> bool {
+        self.typist.has_wubi98()
+    }
+
+    /// Types with [name] (one of [methods]) from now on: what is typed goes in as Return commits it. Null where it
+    /// was the input method already.
+    #[napi(catch_unwind)]
+    pub fn set_method(&mut self, name: String, learning: bool) -> Result<Option<KeyReply>> {
+        Ok(self.typist.set_method(&name, learning).map_err(failed)?.map(Into::into))
+    }
+
+    /// The input method typed with.
+    #[napi(catch_unwind)]
+    pub fn method(&self) -> String {
+        self.typist.method().to_string()
+    }
+
+    /// The table typed with, as its keyboard shows it; null for another input method.
+    #[napi(catch_unwind)]
+    pub fn table_board(&self) -> Result<Option<TableBoard>> {
+        let each = |l: Vec<(char, String)>| l.into_iter().map(|(c, t)| (c.to_string(), t)).collect();
+        let board = self.typist.table_board().map_err(failed)?;
+        Ok(board.map(|b| TableBoard {
+            labels: each(b.labels),
+            roots: each(b.roots),
+            keys: b.keys,
+            look_up_key: b.look_up_key,
+            looking_up: b.looking_up,
+        }))
+    }
+
+    /// The text before the cursor where the engine did not put it ([Typist::field]).
+    #[napi(catch_unwind)]
+    pub fn field(&mut self, before: Utf16String, started: bool, learning: bool) -> Result<()> {
+        self.typist.field(&lossy(Some(before)).unwrap_or_default(), started, learning).map_err(failed)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn remember(&mut self, id: i32, index: i32, before: Utf16String) -> Result<KeyReply> {
+        let before = lossy(Some(before)).unwrap_or_default();
+        self.typist.remember(id, index, &before).map(Into::into).map_err(failed)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn unremember(&mut self, text: String, code: String) -> Result<KeyReply> {
+        self.typist.unremember(&text, &code).map(Into::into).map_err(failed)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn offer_shown(&mut self, id: i32) -> Result<KeyReply> {
+        self.typist.offer_shown(id).map(Into::into).map_err(failed)
     }
 
     /// Pinyin by the nine keys or by letters; what is typed is dropped.
@@ -241,11 +423,12 @@ impl Engine {
         self.typist.set_offset(offset_ms);
     }
 
-    /// [level] `LOW`, `MEDIUM` or `HIGH` (which sentence models run) and [fuzzy] the 模糊音 pairs by the engine's names
-    /// (`Z_ZH`, `AN_ANG`, …); every other setting the engine's default. Throws on a name it does not know.
+    /// [level] `LOW`, `MEDIUM` or `HIGH` (which sentence models run where `ModelLevel` is `Auto`) and [options] by the
+    /// settings schema's keys (`Fuzzy/Z_ZH`, `ShuangpinProfile`, `Wubi/Hint`, `EnglishSuggest`, …), a flag `True` or
+    /// `False`; every other setting Android's default. Throws on a key or a value the schema does not have.
     #[napi(catch_unwind)]
-    pub fn set_settings(&self, level: String, fuzzy: Vec<String>) -> Result<()> {
-        self.typist.set_settings(&level, &fuzzy).map_err(failed)
+    pub fn set_options(&self, level: String, options: HashMap<String, String>) -> Result<()> {
+        self.typist.set_options(&level, &options.into_iter().collect::<Vec<_>>()).map_err(failed)
     }
 
     /// Android's 清空学到的: what was learned and the habits with it; with [all], the user's words, pins and blocks
@@ -379,6 +562,301 @@ impl Engine {
     #[napi(catch_unwind)]
     pub fn close(&mut self, timeout_ms: u32) -> Result<bool> {
         self.typist.close(u64::from(timeout_ms)).map_err(failed)
+    }
+}
+
+/// The keyboard's next step ([ink::Turn]): [kind] `reading`, `key` (the held one, by [key]) or `unloadable`.
+#[napi(object)]
+pub struct InkTurn {
+    pub kind: String,
+    pub key: u32,
+}
+
+// x and y in turn, as the canvas draws them
+fn points(strokes: Vec<Stroke>) -> Vec<Vec<f64>> {
+    strokes.iter().map(|s| s.iter().map(|&v| f64::from(v)).collect()).collect()
+}
+
+/// Handwriting on the keys ([ink::Handwriting]), every call on the thread that made it; times in ms of one clock.
+#[napi]
+pub struct Handwriting {
+    inner: ink::Handwriting,
+}
+
+#[napi]
+impl Handwriting {
+    /// [notice] is called, on this thread, when [turn] may have something.
+    #[napi(constructor, catch_unwind)]
+    pub fn new(notice: Function<'_, (), UnknownReturnValue>) -> Result<Self> {
+        opening();
+        // weak: a run going does not keep the keyboard's thread from ending
+        let notice = notice.build_threadsafe_function::<()>().weak::<true>().build()?;
+        let notify = move || {
+            // what it throws ends here: uncaught, it would end the process
+            notice.call_with_return_value((), ThreadsafeFunctionCallMode::NonBlocking, |done, _| {
+                let _ = done.inspect_err(|e| hilog(Level::Error, "handwriting's notice", &e.reason));
+                Ok(())
+            });
+        };
+        Ok(Handwriting { inner: ink::Handwriting::new(ink::load, notify) })
+    }
+
+    /// [engine] was opened, null when it was closed: the models are its text pack's, and what was written is dropped.
+    #[napi(catch_unwind)]
+    pub fn engine(&mut self, engine: Option<&Engine>) {
+        self.inner.engine(engine.map(|e| &e.typist));
+    }
+
+    #[napi(catch_unwind)]
+    pub fn loadable(&self) -> bool {
+        self.inner.loadable()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn warm_up(&mut self) {
+        self.inner.warm_up();
+    }
+
+    /// Whether the letters are written on now: 手写 [open], [method] the input method typed with.
+    #[napi(catch_unwind)]
+    pub fn writes(&self, open: bool, method: String, password: bool, temp_mode: bool, touch_exploring: bool) -> bool {
+        self.inner.writes(Writes { open, im: &method, password, temp_mode, touch_exploring, ..Default::default() })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn set_pause(&mut self, ms: i64) {
+        self.inner.set_pause(ms);
+    }
+
+    #[napi(catch_unwind)]
+    pub fn down(&mut self, engine: Option<&Engine>, x: f64, y: f64) {
+        self.inner.down(engine.map(|e| &e.typist), x as f32, y as f32);
+    }
+
+    /// The pen's points since the last call, x and y in turn.
+    #[napi(catch_unwind)]
+    pub fn moved(&mut self, points: Vec<f64>) {
+        points.as_chunks().0.iter().for_each(|&[x, y]| self.inner.moved(x as f32, y as f32));
+    }
+
+    #[napi(catch_unwind)]
+    pub fn up(&mut self, now: i64) {
+        self.inner.up(now);
+    }
+
+    #[napi(catch_unwind)]
+    pub fn cancel(&mut self, now: i64) {
+        self.inner.cancel(now);
+    }
+
+    /// When [tick] is due, -1 for never.
+    #[napi(catch_unwind)]
+    pub fn wake_at(&self) -> i64 {
+        Some(self.inner.wake_at()).filter(|&at| at != i64::MAX).unwrap_or(-1)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn tick(&mut self, now: i64) -> Option<Vec<Vec<f64>>> {
+        self.inner.tick(now).map(points)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn written(&self) -> bool {
+        self.inner.written()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn strokes(&self) -> Vec<Vec<f64>> {
+        points(self.inner.strokes())
+    }
+
+    #[napi(catch_unwind)]
+    pub fn wipe(&mut self) {
+        self.inner.wipe();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn restart(&mut self) {
+        self.inner.restart();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn press(&mut self, engine: Option<&Engine>, key: u32) -> bool {
+        self.inner.press(engine.map(|e| &e.typist), key)
+    }
+
+    /// [action]: `backspace` or `engine` (any other key the engine gets), else a key it does not get.
+    #[napi(catch_unwind)]
+    pub fn took(&mut self, engine: Option<&Engine>, action: String, now: i64) -> bool {
+        let action = match action.as_str() {
+            "backspace" => InkAction::Backspace(None),
+            "engine" => InkAction::Engine,
+            _ => InkAction::Other,
+        };
+        self.inner.took(engine.map(|e| &e.typist), action, now)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn turn(&mut self) -> Option<InkTurn> {
+        let (kind, key) = match self.inner.turn()? {
+            ink::Turn::Reading => ("reading", 0),
+            ink::Turn::Key(key) => ("key", key),
+            ink::Turn::Unloadable => ("unloadable", 0),
+        };
+        Some(InkTurn { kind: kind.to_string(), key })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn deliver(&mut self, engine: &mut Engine, learning: bool) -> Option<KeyReply> {
+        self.inner.deliver(&mut engine.typist, learning).map(Into::into)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn followed(&mut self, engine: &Engine) -> Option<Vec<Vec<f64>>> {
+        self.inner.followed(&engine.typist).map(points)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn close(&mut self) {
+        self.inner.close();
+    }
+}
+
+/// Text read before the cursor, which may begin inside a surrogate pair: a String argument is not checked.
+fn lossy(text: Option<Utf16String>) -> Option<String> {
+    text.map(|t| String::from_utf16_lossy(&t))
+}
+
+/// The user's input methods and the one typed with ([methods::InputMethods]).
+#[napi]
+#[derive(Default)]
+pub struct InputMethods {
+    inner: methods::InputMethods,
+}
+
+#[napi]
+impl InputMethods {
+    #[napi(constructor, catch_unwind)]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn current(&self) -> String {
+        self.inner.current()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn enabled(&self) -> Vec<String> {
+        self.inner.enabled().to_vec()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn set_listed(&mut self, list: Vec<String>) {
+        self.inner.set_listed(list);
+    }
+
+    #[napi(catch_unwind)]
+    pub fn set_available(&mut self, available: Vec<String>) {
+        self.inner.set_available(available);
+    }
+
+    #[napi(catch_unwind)]
+    pub fn next(&mut self) -> bool {
+        self.inner.switch_next()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn choose(&mut self, name: String) {
+        self.inner.choose(&name);
+    }
+}
+
+/// The field's editing session ([editing::Editing]); used on the keyboard's thread alone.
+#[napi]
+pub struct Editing {
+    inner: editing::Editing,
+}
+
+#[napi]
+impl Editing {
+    #[napi(constructor, catch_unwind)]
+    #[allow(clippy::new_without_default)]
+    pub fn new() -> Self {
+        Editing { inner: editing::Editing::default() }
+    }
+
+    #[napi(catch_unwind)]
+    pub fn start(&mut self) {
+        self.inner.start();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn placed(&self) -> bool {
+        self.inner.placed()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn place(&mut self, at: i32) {
+        self.inner.place(at);
+    }
+
+    #[napi(catch_unwind)]
+    pub fn write(&mut self, text: String) -> Vec<FieldEdit> {
+        self.inner.write(&text)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn deletes(&self, commit: String, delete: i32, word: String) -> i32 {
+        self.inner.deletes(&commit, delete, &word)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn reply(
+        &mut self,
+        commit: String,
+        delete: i32,
+        word: String,
+        typed: String,
+        before: Option<Utf16String>,
+        cursor: Option<i32>,
+    ) -> Vec<FieldEdit> {
+        self.inner.reply(&commit, delete, &word, &typed, editing::Read { before: lossy(before).as_deref(), cursor })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn sure(&mut self, before: Option<Utf16String>, cursor: Option<i32>) -> bool {
+        self.inner.sure(editing::Read { before: lossy(before).as_deref(), cursor })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn backspace(&mut self, before: Option<Utf16String>) -> Vec<FieldEdit> {
+        self.inner.backspace(lossy(before).as_deref())
+    }
+
+    #[napi(catch_unwind)]
+    pub fn enter(&mut self, action: Option<i32>) -> Vec<FieldEdit> {
+        self.inner.enter(action)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn holds(&self) -> bool {
+        self.inner.holds()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn leave(&mut self) {
+        self.inner.leave();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn settled(&self) -> bool {
+        self.inner.settled()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn moved(&mut self, begin: i32, end: i32) -> bool {
+        self.inner.moved(begin, end)
     }
 }
 
@@ -1089,16 +1567,116 @@ pub fn replay_check(root: String) -> String {
     }
 }
 
-/// Reads the pack at [path] through as Android's import does (signature, manifest, every file's hash) and writes it to
-/// [out] STORED, to be mapped in place, whatever zip it came as: its version, for the app's import before it renames
-/// the pack into place. Trusts the release key alone.
+/// The text pack imported, as [PackImport::run] answers; `outcome`: imported, cancelled or refused ([said]: why).
+#[napi(object)]
+pub struct PackImported {
+    pub outcome: String,
+    pub version: i32,
+    pub said: String,
+}
+
+/// One import of a text pack, watched from the page while it runs.
+#[napi]
+pub struct PackImport {
+    watch: Arc<packs::Watch>,
+}
+
+pub struct PackImporting {
+    file: Option<File>,
+    dir: String,
+    free: u64,
+    watch: Arc<packs::Watch>,
+}
+
+impl Task for PackImporting {
+    type Output = PackImported;
+    type JsValue = PackImported;
+
+    fn compute(&mut self) -> Result<PackImported> {
+        let Some(file) = self.file.take() else { return Err(failed("imported already".into())) };
+        let probe = |part: &Path| {
+            let mut typist = Typist::open(part, None, 0, Duration::ZERO).map_err(|e| e.to_string())?;
+            typist.close(1000).map(|_| ())
+        };
+        let checker = youmo_pack::built::checker();
+        let made = catch_unwind(AssertUnwindSafe(|| {
+            packs::import(&checker, file, Path::new(&self.dir), self.free, &self.watch, probe)
+        }))
+        .map_err(|_| failed("the engine panicked".into()))?;
+        let (outcome, version, said) = match made {
+            Ok(m) => ("imported", m.version, String::new()),
+            Err(packs::Stopped::Cancelled) => ("cancelled", 0, String::new()),
+            Err(packs::Stopped::Refused(said)) => ("refused", 0, said),
+        };
+        Ok(PackImported { outcome: outcome.into(), version, said })
+    }
+
+    fn resolve(&mut self, _env: Env, made: PackImported) -> Result<PackImported> {
+        Ok(made)
+    }
+}
+
+#[napi]
+impl PackImport {
+    #[napi(constructor, catch_unwind)]
+    pub fn new() -> Self {
+        PackImport { watch: Arc::default() }
+    }
+
+    /// The pack in [fd] (the caller's to close once this returns) into the data group's [dir], [free] bytes free there,
+    /// off the calling thread: every byte checked, then put in the old one's place in one step.
+    #[napi(catch_unwind)]
+    pub fn run(&self, fd: i32, dir: String, free: i64) -> Result<AsyncTask<PackImporting>> {
+        let file = Some(borrowed(fd)?);
+        Ok(AsyncTask::new(PackImporting { file, dir, free: free.max(0) as u64, watch: self.watch.clone() }))
+    }
+
+    /// From 0 to 1.
+    #[napi(catch_unwind)]
+    pub fn progress(&self) -> f64 {
+        self.watch.progress()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn cancel(&self) {
+        self.watch.cancel();
+    }
+}
+
+/// The pack at a path as this build takes it; `gate`: empty for one it opens, else unsigned, needsUpdate,
+/// needsNewerApp (with the version the gate names), damaged, or later (the file does not read now), and [said] why.
+#[napi(object)]
+pub struct PackState {
+    pub gate: String,
+    pub version: i32,
+    pub size: i64,
+    pub said: String,
+}
+
+/// The pack at [path], its signature checked again by this build's keys.
 #[napi(catch_unwind)]
-pub fn check_pack(path: String, out: String) -> Result<i32> {
-    let m = youmo_pack::built::checker()
-        .begin(Path::new(&path))
-        .and_then(|c| c.write_to(Path::new(&out)))
-        .map_err(|r| failed(format!("{r:?}")))?;
-    Ok(m.version)
+pub fn pack_state(path: String) -> PackState {
+    let checker = youmo_pack::built::checker();
+    match packs::state(&checker, Path::new(&path)) {
+        Ok(m) => PackState { gate: String::new(), version: m.version, size: m.size() as i64, said: String::new() },
+        Err((gate, said)) => {
+            let (gate, version) = match gate {
+                packs::Gate::Later => ("later", 0),
+                packs::Gate::Unsigned => ("unsigned", 0),
+                packs::Gate::NeedsUpdate(v) => ("needsUpdate", v),
+                packs::Gate::NeedsNewerApp(v) => ("needsNewerApp", v),
+                packs::Gate::Damaged => ("damaged", 0),
+            };
+            PackState { gate: gate.into(), version, size: 0, said }
+        }
+    }
+}
+
+/// Whether no engine is on the learning directory [dir]: one that opened while another still was ([Engine::keeps] false)
+/// is then closed and opened again.
+#[napi(catch_unwind)]
+pub fn learning_free(dir: String) -> bool {
+    packs::learning_free(Path::new(&dir))
 }
 
 /// A theme as its file's text, the version drawn and the system's colours (ARGB by name); [filesIn] a pack's directory.
@@ -1325,6 +1903,12 @@ pub fn scene_popup<'e>(
 #[napi(catch_unwind)]
 pub fn nine_key(digit: u32) -> Option<String> {
     typist::nine_key(digit).map(String::from)
+}
+
+/// 笔画's screen key by its layout's name, as a key; null for none.
+#[napi(catch_unwind)]
+pub fn stroke_key(name: String) -> Option<String> {
+    typist::stroke_key(&name).map(String::from)
 }
 
 /// The [index]th of the syllables a reply offered in list [id], as a key; null for none.

@@ -2,7 +2,7 @@
 //! app's `CustomLayouts`, which read it, hold it to the app's boards and draw it. The file is not trusted.
 use super::check::{self, Finding, Report, Sources};
 use super::key_data::{self, Mode};
-use super::model::{Fragment, Layout, Part};
+use super::model::{Fragment, Key, KeyAttrs, Layout, Part, Text};
 use super::reader;
 use crate::built_in;
 use crate::engine::measure::{FixedMeasurer, Material};
@@ -10,6 +10,7 @@ use crate::engine::scene_builder::SceneBuilder;
 use crate::kt::OMap;
 use crate::shape::Rect;
 use crate::theme::model::Theme;
+use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::OnceLock;
 
@@ -85,6 +86,58 @@ pub fn held(layout: &Layout) -> Option<(Layout, OMap<String, Fragment>)> {
     Some((held.layout, held.fragments))
 }
 
+/// What a key does on `gesture`: a tap (`send`), `swipe-up`, `swipe-down`, `long-press`, `double-tap`, a long press's
+/// `item` or a `menu`'s. `key` its label, else its id.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KeyAct {
+    pub key: String,
+    pub gesture: String,
+    pub action: String,
+}
+
+/// What [layout]'s own keys do that its base's keys of their ids do not, held and swiped as the app's keys of their names:
+/// for a platform that says what it does not do yet.
+pub fn new_acts(layout: &Layout) -> Vec<KeyAct> {
+    let Some((held, _)) = held(layout) else { return Vec::new() };
+    let base = base(layout).and_then(|b| sources().layout(&b));
+    let fragments = base.map(|b| check::base_fragments(b, sources())).unwrap_or_default();
+    let mut theirs = HashSet::new();
+    let cells = base.map(|b| check::cells(b, &fragments)).unwrap_or_default();
+    for k in check::keys_in(&cells) {
+        theirs.extend(acts_of(k, &KeyAttrs::default()).into_iter().map(|(g, a)| (k.id.clone(), g, a)));
+    }
+    let mut out = Vec::new();
+    for row in check::own_rows(&held) {
+        let under = row.defaults.over(&held.defaults);
+        for k in row.cells.iter().filter_map(check::as_key) {
+            for (gesture, action) in acts_of(k, &under) {
+                if theirs.contains(&(k.id.clone(), gesture.clone(), action.clone())) {
+                    continue;
+                }
+                let label = match &k.attrs.label {
+                    Some(Text::Literal(t)) => check::plain(t),
+                    _ => String::new(),
+                };
+                out.push(KeyAct { key: if label.trim().is_empty() { k.id.clone() } else { label }, gesture, action });
+            }
+        }
+    }
+    out
+}
+
+fn acts_of(k: &Key, under: &KeyAttrs) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = std::iter::once(&k.attrs.over(under))
+        .chain(k.variants.iter().map(|v| &v.attrs))
+        .flat_map(|a| a.actions.iter())
+        .filter(|(g, _)| check::ACTION_ATTRS.contains(&g.as_str()))
+        .cloned()
+        .collect();
+    // an item without a send= types its text, as every platform does
+    out.extend(k.popup.iter().flat_map(|p| &p.items).filter_map(|(_, send)| Some(("item".into(), send.clone()?))));
+    out.extend(k.menu.iter().map(|m| ("menu".into(), m.action.clone())));
+    out
+}
+
 /// A key's place on the thumbnail, its sides shares of the board (0 to 1); `kind` letter, space, enter or function.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Cell {
@@ -134,6 +187,24 @@ mod tests {
         assert_eq!(cells.iter().filter(|c| c.kind == "space").count(), 1);
         assert!(cells.iter().all(|c| c.bounds.left >= 0.0 && c.bounds.right < 1.001 && c.bounds.bottom < 1.001));
         assert!(held(&l).unwrap().1.iter().any(|(src, _)| src == "grouped-bottom"));
+    }
+
+    #[test]
+    fn what_a_key_does_beyond_its_bases_is_told() {
+        let text = file("web/theme-maker/examples/layouts/azerty.layout");
+        let told = |t: &str| {
+            let acts = new_acts(&read(t).unwrap()).into_iter();
+            acts.map(|a| format!("{} {} {}", a.key, a.gesture, a.action)).collect::<Vec<_>>()
+        };
+        // moved letters are told as typing, the base's own commands are not
+        let plain = told(&text);
+        assert!(plain.iter().all(|a| !a.contains(':')), "{plain:?}");
+        let at = text.rfind("</row>").unwrap();
+        let more = r#"<key id="paste" label="粘贴" send="shortcut:paste" swipe-up="ime-picker"><popup from="list"><item text="x" send="lang"/></popup></key>"#;
+        let mut own = told(&format!("{}{more}{}", &text[..at], &text[at..]));
+        own.retain(|a| !plain.contains(a));
+        own.sort();
+        assert_eq!(own, ["粘贴 item lang", "粘贴 send shortcut:paste", "粘贴 swipe-up ime-picker"]);
     }
 
     #[test]

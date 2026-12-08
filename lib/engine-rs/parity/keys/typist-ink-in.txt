@@ -1,0 +1,6000 @@
+new
+nine	3	learn
+nine	3	learn
+enter	0	learn
+words
+nine	6	learn
+nine	4	learn
+nine	3	learn
+nine	6	learn
+nine	4	learn
+ink	0	learn	串	-2.75	乣	-3.0	乥	-4.5	乏	-4.5
+ink	1	learn	丘	-4.75	严	-6.25
+ink	1	learn	万	-0.75	亮	-0.75	丿	-1.0
+ink	2	learn	乻	-4.75	亄	-5.0
+ink	2	learn	亲	-3.0	乆	-3.0	丿	-4.5	丒	-4.75	交	-5.0
+ink	3	learn	产	-0.5	亅	-0.75
+space	0	learn
+backspace	0	learn
+ink	4	learn	亘	-2.5	亿	-2.75	乄	-3.0	丒	-4.5	丐	-6.0
+ink	4	learn	丐	-1.75
+ink	4	learn	乄	-3.25	亣	-4.75	亖	-5.0
+ink	5	learn	书	-4.5	亹	-4.5	万	-4.5	些	-4.5	丫	-4.75
+ink	5	learn	主	-4.5	乴	-4.5	丯	-4.75	乗	-5.0
+ink	6	learn	丗	-2.0	两	-2.25	丵	-2.25	京	-3.75
+at	0	learn
+up	0	learn
+backspace	0	learn
+im	engine-pinyin	learn
+ink	7	learn	今	-3.75	乩	-4.0	亪	-4.25	义	-4.25
+ink	7	learn	丫	-4.75	丿	-4.75	丢	-5.0	亖	-6.5	乡	-6.75	亄	-6.75
+ink	8	private	乂	-0.25	亣	-4.0
+ink	9	private	乡	-0.25	中	-4.0
+space	0	private
+ink	10	private	乂	-0.25	世	-4.0
+ink	11	private	乡	-0.25	义	-4.0
+space	0	private
+ink	12	private	乂	-0.25	乣	-4.0
+ink	13	private	乡	-0.25	亲	-4.0
+space	0	private
+key	m	learn
+key	n	learn
+at	17	learn
+ink	14	private	乽	-4.75	亭	-6.25	习	-6.5	丵	-6.75	乗	-6.75	仅	-8.25
+backspace	0	private
+words
+ink	15	learn	于	-3.5	丸	-3.5
+ink	15	learn	乭	-3.5
+ink	15	learn	亷	-1.5	丬	-1.75
+ink	16	learn	乢	-3.25	丛	-3.5
+ink	16	learn	丏	-1.5	习	-1.75	交	-1.75	乯	-3.25
+ink	16	learn	乓	-2.75	乫	-2.75	且	-4.25
+ink	17	learn	京	-3.5
+ink	17	learn	井	-2.25	亣	-2.25	亇	-3.75
+ink	17	learn	亅	-4.25	互	-4.25	丰	-5.75	亁	-5.75	举	-7.25
+ink	18	learn	事	-3.75	亯	-4.0
+ink	18	learn	丠	-0.5	举	-0.5	乖	-0.5	乧	-0.75
+ink	18	learn	买	-3.0	乆	-3.0	亵	-3.25	丗	-3.5	丣	-3.5
+ink	19	learn	乙	-0.75	亏	-1.0	乘	-1.25	亍	-1.25	丛	-2.75
+ink	19	learn	乃	-3.5	乡	-3.75
+mark	0	learn
+key	a	learn
+key	n	learn
+key	q	learn
+key	u	learn
+ink	20	learn	亲	-1.0	乥	-2.5	乲	-2.75	乕	-2.75	乁	-4.25
+words
+key	m	learn
+key	a	learn
+key	m	learn
+space	0	learn
+nine	6	learn
+ink	21	learn	並	-4.75	买	-6.25	乞	-6.25
+pick	2	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+key	n	learn
+ink	22	learn	丂	-2.75	主	-4.25
+ink	21	learn
+im	engine-wubi	private
+quick	23	learn	乬	-0.25	乭	-0.5	乾	-0.75
+im	engine-wubi	learn
+key	e	learn
+key	o	learn
+ink	24	private	乗	-3.0	买	-4.5	享	-4.5
+ink	25	learn	亀	-1.75	丞	-1.75	乥	-1.75
+ink	25	learn	之	-2.75	亿	-2.75
+ink	26	learn	严	-4.0
+ink	26	learn	串	-0.25	中	-1.75	亢	-1.75	乪	-1.75	乗	-2.0
+ink	26	learn	亠	-3.75	乑	-5.25
+space	0	learn
+new
+backspace	0	private
+backspace	0	learn
+backspace	0	learn
+im	engine-wubi	learn
+key	o	learn
+key	f	learn
+key	o	learn
+ink	27	learn	乕	-3.25	乼	-3.25	今	-3.5	乤	-3.5
+ink	28	learn	仆	-3.75	乻	-5.25	乷	-5.5	亖	-5.75
+space	0	learn
+ink	29	learn	丈	-0.25	乶	-0.25
+ink	29	learn	亭	0.0	人	-1.5	于	-3.0
+ink	29	learn	亜	-1.75	主	-2.0	丧	-2.25	业	-2.25	丄	-3.75
+words
+backspace	0	learn
+key	m	learn
+key	e	learn
+key	n	learn
+key	l	learn
+key	a	learn
+key	i	learn
+space	0	learn
+quick	30	learn	丮	-3.25	九	-3.25	亁	-4.75
+ink	31	learn	亯	-3.0	且	-3.0
+ink	31	learn	久	-2.25	不	-2.5	乡	-2.5
+ink	31	learn	乲	-2.75	仄	-2.75	个	-4.25	东	-4.25	乄	-4.5
+ink	32	learn	三	-4.25	介	-4.25	二	-4.5	丯	-4.5
+ink	32	learn	乻	-2.5	乏	-4.0
+ink	32	learn	乢	0.0	世	-1.5	亍	-3.0	乒	-3.25	专	-3.25
+ink	33	learn	乄	-4.75	亓	-6.25	人	-6.25	丨	-7.75	亹	-8.0	乣	-8.0
+space	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	34	learn	丏	-0.25	亇	-4.0
+ink	35	learn	东	-0.25	乸	-4.0
+space	0	learn
+key	d	learn
+key	a	learn
+key	x	learn
+key	i	learn
+at	14	learn
+ink	36	learn	丌	-2.5	丽	-2.5	与	-2.75	亚	-3.0	书	-4.5
+backspace	0	learn
+ink	37	learn	丏	-0.25	丵	-4.0
+ink	38	learn	东	-0.25	亓	-4.0
+space	0	learn
+ink	39	learn	丏	-0.25	乽	-4.0
+ink	40	learn	东	-0.25	乻	-4.0
+space	0	learn
+key	d	learn
+key	a	learn
+key	x	learn
+key	i	learn
+at	15	learn
+ink	41	learn	乁	-3.5	互	-5.0	亜	-5.0
+backspace	0	learn
+words
+up	0	learn
+field	0	learn
+backspace	0	learn
+ink	42	learn	丞	-1.25
+ink	42	learn	丗	-2.0	丠	-3.5
+mark	0	learn
+field	0	private
+ink	43	learn	了	0.0	両	-0.25	丨	-1.75	丞	-3.25	亪	-3.25
+ink	44	learn	乕	-1.5	乨	-1.75	丒	-3.25	乌	-4.75
+ink	44	learn	亞	-0.25	乼	-0.25
+ink	45	learn	乸	-3.75	亲	-4.0	亞	-4.25
+ink	45	learn	乣	-0.75
+ink	45	learn	乞	-3.5	乖	-5.0	京	-5.25	仂	-5.5
+space	0	learn
+ink	46	learn	也	-0.25	丒	-4.0
+ink	47	learn	争	-0.25	事	-4.0
+space	0	learn
+key	a	learn
+key	n	learn
+key	g	learn
+key	n	learn
+key	i	learn
+at	15	learn
+ink	48	learn	丽	-4.0	乸	-5.5	丫	-7.0	交	-7.0	乣	-7.25
+backspace	0	learn
+ink	49	learn	也	-0.25	乕	-4.0
+ink	50	learn	争	-0.25	乿	-4.0
+space	0	learn
+ink	51	learn	也	-0.25	乯	-4.0
+ink	52	learn	争	-0.25	丘	-4.0
+space	0	learn
+words
+ink	53	learn	乛	-1.25	七	-1.25
+enter	1	learn
+enter	0	learn
+im	engine-wubi	learn
+key	k	learn
+pick	0	learn
+ink	54	private	亱	-2.5	乵	-4.0	乚	-5.5	亏	-5.75	丘	-5.75	乗	-7.25
+ink	55	private	两	-4.25	中	-5.75	乒	-5.75	乁	-6.0	丿	-7.5
+ink	56	private	乒	-1.5	亅	-1.5	亐	-3.0	一	-3.0
+ink	56	private	亯	-2.75	並	-2.75	三	-3.0	买	-3.25	举	-3.25
+ink	57	learn	乖	-4.75	亞	-5.0	亩	-5.25	亂	-6.75	且	-7.0
+ink	58	learn	乧	-2.0	乗	-2.0	丆	-2.25	丂	-2.5	于	-4.0
+ink	59	learn	丏	-4.25	丝	-5.75	乶	-6.0
+ink	59	learn	且	-2.75	人	-4.25	乱	-5.75	世	-7.25	亟	-8.75
+ink	58	learn	仆	-2.5	乒	-2.75
+ink	60	learn	中	-1.0	世	-1.0	丸	-1.25
+ink	60	learn	丬	-2.0	主	-3.5	亹	-3.75
+ink	60	learn	丗	-4.5	亿	-4.75	亀	-5.0	乂	-5.0	亮	-5.25
+ink	61	learn	乭	-1.5	乀	-3.0	七	-3.25	丶	-3.5
+ink	62	learn	乖	-1.25	亻	-1.5
+ink	62	learn	主	-3.75	丅	-4.0
+ink	62	learn	九	-0.75	什	-1.0	乼	-1.0	井	-2.5	么	-2.75	丗	-3.0
+ink	63	learn	亳	-4.75	亝	-4.75	乥	-6.25	些	-7.75	了	-9.25
+ink	63	learn	亦	-3.5	亖	-3.5	仁	-3.5	丬	-3.75
+ink	63	learn	丘	-1.25	両	-1.25	丈	-1.5	丼	-3.0	乕	-4.5	乞	-4.75
+enter	0	learn
+ink	63	learn
+ink	62	learn
+im	engine-wubi	learn
+key	l	learn
+key	o	learn
+ink	64	learn	亚	-4.5	三	-4.5
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+new
+im	engine-shuangpin	learn
+ink	65	learn	乧	0.0	丳	-1.5	介	-3.0	之	-3.25	亗	-3.25
+ink	66	learn	亵	-1.5
+ink	66	learn	亸	-2.75	丌	-3.0	买	-4.5	亅	-4.75	亙	-5.0
+ink	66	learn	乢	-4.25	乖	-4.5
+ink	67	learn	両	-2.0	乱	-2.0	三	-2.0	丟	-3.5
+ink	68	learn	亱	-0.75	亾	-1.0	下	-1.25
+ink	68	learn	临	-3.5	丂	-5.0	下	-5.0	乡	-5.25	丱	-6.75
+ink	68	learn	亨	-4.0	乶	-4.25	亄	-4.25	习	-4.25	仃	-5.75	京	-7.25
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	private
+key	l	learn
+key	a	learn
+key	i	learn
+pick	0	learn
+ink	69	learn	亪	-0.25	书	-4.0
+ink	70	learn	丙	-0.25	並	-4.0
+space	0	learn
+ink	71	learn	亪	-0.25	亙	-4.0
+ink	72	learn	丙	-0.25	予	-4.0
+space	0	learn
+key	d	learn
+key	a	learn
+key	s	learn
+key	h	learn
+key	u	learn
+key	o	learn
+at	18	learn
+ink	73	learn	乗	-4.0	乖	-5.5	乧	-5.5
+backspace	0	learn
+words
+words
+ink	72	learn
+ink	72	learn
+ink	74	learn	𠜎	-4.25	丄	-5.75	乯	-5.75
+ink	75	learn	亄	-3.5	亍	-5.0	亃	-6.5
+enter	0	learn
+ink	76	learn	丑	-1.25	亝	-1.5	丂	-1.75	予	-1.75	下	-3.25
+ink	77	learn	乧	-1.5	仁	-1.5	乵	-1.5	丹	-1.5
+pick	0	learn
+ink	76	learn
+words
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+field	0	learn
+backspace	0	learn
+enter	0	learn
+ink	78	learn	亞	-1.25
+ink	78	learn	丽	-3.75	乜	-4.0	丏	-4.0	亷	-4.0
+ink	79	learn	乊	-0.25	乚	-0.25	乿	-1.75	乑	-3.25	乶	-3.5
+ink	79	learn	乹	-4.0	亖	-4.0	亞	-4.0
+ink	79	learn	乩	-3.0	万	-3.25	亁	-4.75
+pick	0	learn
+ink	79	learn
+field	0	learn
+ink	79	learn
+space	0	learn
+at	1	learn
+ink	80	learn	且	-0.25	亰	-4.0
+ink	81	learn	了	-0.25	举	-4.0
+space	0	learn
+ink	82	learn	且	-0.25	乖	-4.0
+ink	83	learn	了	-0.25	举	-4.0
+space	0	learn
+key	b	learn
+key	u	learn
+key	s	learn
+key	h	learn
+key	i	learn
+at	6	learn
+ink	84	learn	七	-4.5	了	-4.5	両	-4.75	乴	-6.25	丠	-7.75	仁	-8.0
+backspace	0	learn
+ink	85	learn	且	-0.25	丬	-4.0
+ink	86	learn	了	-0.25	买	-4.0
+space	0	learn
+words
+ink	86	learn
+backspace	0	private
+new
+quick	87	learn	乻	-4.25	乣	-5.75
+ink	88	learn	乏	-3.75	仅	-5.25	义	-5.5	亙	-5.5	乵	-5.75
+ink	88	learn	亻	-2.0	亅	-2.0	乙	-2.25	亹	-3.75	乖	-3.75
+ink	89	learn	亦	-1.5	亍	-1.75	亝	-1.75	丏	-3.25	了	-4.75	乳	-6.25
+ink	90	learn	两	0.0	乣	0.0	乻	-0.25	乄	-0.25
+ink	91	learn	习	-3.75	亻	-5.25	亊	-5.25	业	-6.75
+pick	0	learn
+ink	92	learn	乧	-0.5	二	-0.75	乏	-2.25	丩	-2.25	九	-3.75
+ink	93	learn	九	-3.5	乕	-3.5	丠	-3.5
+ink	93	learn	乼	-1.75	乇	-2.0	仅	-3.5
+ink	93	learn	乖	-0.5	万	-0.5	习	-2.0	下	-2.0	丸	-2.25
+ink	94	learn	仃	-0.25	乁	-1.75	亭	-2.0
+ink	94	learn	乾	-2.75	乧	-2.75	乜	-4.25
+ink	94	learn	両	-1.75	七	-2.0	丑	-2.0
+ink	95	learn	二	-4.0
+ink	95	learn	乒	-2.25	乡	-2.5	亄	-4.0
+ink	95	learn	亥	-2.5	亨	-2.5
+pick	3	learn
+im	engine-shuangpin	learn
+moved	1	learn
+im	engine-pinyin	learn
+ink	96	learn	乺	-1.25	丹	-1.25
+ink	97	learn	丣	-0.5	丁	-0.5	丗	-0.75	乇	-2.25	仄	-3.75
+enter	0	learn
+ink	98	learn	亶	-0.25	仉	-4.0
+ink	99	learn	丬	-0.25	乴	-4.0
+space	0	learn
+key	h	learn
+key	e	learn
+key	s	learn
+key	h	learn
+key	u	learn
+key	o	learn
+at	17	learn
+ink	100	learn	丛	-3.75	乞	-5.25	亯	-5.25	丌	-5.5
+backspace	0	learn
+ink	101	learn	亶	-0.25	之	-4.0
+ink	102	learn	丬	-0.25	乼	-4.0
+space	0	learn
+ink	103	learn	亶	-0.25	仃	-4.0
+ink	104	learn	丬	-0.25	乂	-4.0
+space	0	learn
+key	h	learn
+key	e	learn
+key	s	learn
+key	h	learn
+key	u	learn
+key	o	learn
+at	9	learn
+ink	105	learn	亴	-4.5	乹	-4.75	亷	-5.0	丙	-5.0	些	-5.0
+backspace	0	learn
+words
+ink	106	learn	为	-0.25	丟	-4.0
+ink	107	learn	丆	-0.25	丗	-4.0
+space	0	learn
+key	j	learn
+key	u	learn
+key	h	learn
+key	e	learn
+key	d	learn
+key	e	learn
+at	19	learn
+ink	108	learn	京	-3.5	亇	-5.0	亟	-5.0	仆	-5.25
+backspace	0	learn
+ink	109	learn	为	-0.25	举	-4.0
+ink	110	learn	丆	-0.25	也	-4.0
+space	0	learn
+key	j	learn
+key	u	learn
+key	h	learn
+key	e	learn
+key	d	learn
+key	e	learn
+at	9	learn
+ink	111	learn	亏	-2.25	乽	-2.5	世	-4.0	乫	-4.0	亨	-4.25
+backspace	0	learn
+words
+ink	112	learn	乜	-3.0	仉	-3.25	亄	-4.75
+ink	112	learn	亢	-4.5	丌	-4.75	亰	-5.0	丯	-5.25	亥	-5.25	丒	-5.25
+ink	113	learn	乵	-3.0	亰	-3.25
+ink	113	learn	亩	-4.0	仈	-4.25	乥	-5.75
+ink	114	learn	丸	-3.5	丙	-5.0	仅	-5.25
+ink	114	learn	乁	-0.75	仉	-1.0	交	-2.5	二	-2.5
+ink	115	learn	亼	-4.75	亞	-6.25	业	-6.25	丣	-7.75
+ink	115	learn	一	-2.0	丮	-2.25
+backspace	0	learn
+backspace	0	learn
+im	engine-wubi	learn
+nine	2	learn
+nine	4	learn
+nine	4	learn
+nine	4	learn
+nine	4	learn
+ink	116	learn	乵	-3.0	亍	-3.0
+field	0	learn
+im	engine-wubi	learn
+key	h	learn
+key	b	learn
+key	u	learn
+key	s	learn
+enter	0	learn
+moved	0	learn
+ink	116	learn
+im	engine-stroke	learn
+key	s	learn
+key	z	learn
+key	z	learn
+ink	117	private	乴	-3.5	乌	-3.5	丢	-3.5	世	-3.75
+key	a	learn
+key	y	learn
+key	i	learn
+key	n	learn
+key	v	learn
+ink	118	learn	乪	-3.25	乺	-4.75
+im	engine-wubi	learn
+key	u	learn
+key	d	learn
+backspace	0	learn
+ink	119	learn	乪	-0.5	亸	-0.75	专	-1.0
+ink	120	learn	乂	-1.25	丫	-1.5
+ink	120	learn	久	-1.5	亀	-3.0	亞	-3.0	也	-3.25
+ink	120	learn	乣	-2.5	丝	-4.0
+ink	121	learn	亨	-3.75
+ink	121	learn	亸	-2.25	乣	-2.25	乎	-2.25	丶	-3.75	亐	-3.75
+ink	122	learn	亴	-2.0
+ink	122	learn	乥	-0.75	亢	-2.25
+ink	122	learn	乺	-2.25	亢	-2.25	亵	-2.5
+ink	123	learn	业	-3.5	乹	-3.75	举	-4.0	丆	-5.5	丁	-7.0
+ink	123	learn	互	-1.5	云	-1.75	丐	-2.0	乀	-2.25	乖	-2.5
+ink	124	learn	亐	-0.5	万	-2.0	乞	-2.0	丐	-2.0	亗	-2.25
+ink	124	learn	乛	-1.5	乥	-3.0	丅	-3.25	仆	-3.25	专	-4.75	丼	-4.75
+ink	125	learn	亪	-3.0	仂	-3.25	乸	-4.75	介	-4.75
+ink	125	learn	人	-2.75	买	-3.0	亻	-4.5	亥	-6.0	久	-6.0
+ink	126	learn	今	-4.0	亇	-4.0
+ink	126	learn	仁	-2.0	丩	-2.0
+ink	127	learn	亲	-4.5	东	-4.5
+space	0	learn
+words
+ink	128	learn	乤	-4.75
+ink	128	learn	仉	-4.0	享	-4.25	丫	-4.5	乞	-4.5	亇	-6.0	乸	-7.5
+space	0	learn
+quick	129	learn	乖	-1.5	丫	-1.75
+ink	130	learn	亡	-3.75	乚	-5.25
+ink	130	learn	临	-1.0
+ink	130	learn	亦	-4.25	亐	-4.5	亖	-4.5	丕	-4.5
+ink	131	learn	乫	-2.5	乘	-2.5	乡	-2.75	丝	-3.0
+ink	132	learn	七	-3.5	乬	-3.75	亥	-4.0
+pick	0	learn
+ink	131	private	亰	-3.75	丞	-4.0
+key	d	private
+key	a	private
+key	a	private
+key	i	private
+key	n	private
+key	i	private
+ink	133	learn	业	-1.5	串	-1.5	丐	-3.0	一	-3.25	书	-4.75
+new
+nine	4	learn
+nine	6	learn
+pick	0	learn
+im	engine-wubi	learn
+key	g	learn
+backspace	0	learn
+key	a	learn
+key	m	learn
+key	a	learn
+ink	134	learn	丠	0.0	交	0.0	乾	-1.5	乬	-1.75
+down	0	learn
+backspace	0	learn
+nine	2	learn
+enter	0	learn
+ink	133	learn
+im	engine-stroke	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	private
+im	engine-stroke	learn
+key	p	learn
+key	h	learn
+key	h	learn
+key	n	learn
+enter	0	learn
+ink	135	learn	乍	-0.25
+ink	135	learn	互	-3.75	丷	-4.0	亿	-4.25	亃	-5.75	下	-7.25
+ink	135	learn	丰	-3.25	仁	-3.25	为	-4.75	亇	-6.25	亁	-6.5	乥	-8.0
+ink	136	learn	乪	-2.5
+ink	136	learn	且	-2.25	丶	-3.75
+ink	137	learn	不	-4.5	乓	-4.75
+ink	137	learn	义	-3.5	丌	-5.0	乒	-5.25	乪	-5.25	产	-5.5
+ink	138	learn	亐	-1.75	亄	-2.0	亿	-2.0	乂	-2.0	丷	-2.25	亞	-2.25
+key	y	learn
+key	i	learn
+ink	139	learn	么	-2.75	乲	-4.25	久	-4.25
+down	0	learn
+im	engine-wubi	learn
+key	u	learn
+key	w	learn
+ink	140	learn	亹	-4.25	亚	-5.75	乤	-6.0	亭	-6.25	丣	-7.75	乓	-9.25
+ink	141	learn	丟	-4.5	丄	-4.5	乺	-4.75	予	-6.25
+mark	0	learn
+ink	142	learn	丢	-1.0	亡	-1.0
+ink	142	learn	世	-2.25	亪	-3.75
+ink	142	learn	乼	-4.5	亥	-4.5	乍	-4.5	丞	-4.75	之	-5.0
+ink	143	learn	丌	0.0	丨	-0.25	东	-0.25
+ink	144	learn	世	-1.25	乡	-2.75	乿	-4.25	乙	-4.5	乓	-6.0
+ink	144	learn	乜	-0.25
+ink	144	learn	亓	-3.5	亳	-5.0	今	-5.25
+ink	145	learn	亖	-1.25	之	-2.75
+ink	145	learn	丵	-2.0	亩	-2.25	什	-2.5	亳	-2.75	予	-3.0	万	-3.25
+ink	146	learn	亃	-4.75	仁	-4.75	亍	-4.75	久	-6.25	亊	-6.25
+ink	147	learn	亖	-0.25	仆	-4.0
+ink	148	learn	𠜎	-0.25	亻	-4.0
+space	0	learn
+ink	149	learn	亖	-0.25	亗	-4.0
+ink	150	learn	𠜎	-0.25	今	-4.0
+space	0	learn
+key	a	learn
+key	n	learn
+key	g	learn
+key	n	learn
+key	i	learn
+at	19	learn
+ink	151	learn	亪	-0.25	亴	-0.5	义	-2.0
+backspace	0	learn
+ink	152	learn	亖	-0.25	亰	-4.0
+ink	153	learn	𠜎	-0.25	亅	-4.0
+space	0	learn
+key	a	learn
+key	n	learn
+key	g	learn
+key	n	learn
+key	i	learn
+at	10	learn
+ink	154	learn	亹	-2.5	乷	-4.0	乐	-4.0
+backspace	0	learn
+words
+ink	155	learn	亀	-0.25	乓	-4.0
+ink	156	learn	专	-0.25	丟	-4.0
+space	0	learn
+ink	157	learn	亀	-0.25	乨	-4.0
+ink	158	learn	专	-0.25	丌	-4.0
+space	0	learn
+key	j	learn
+key	i	learn
+key	a	learn
+key	z	learn
+key	a	learn
+key	i	learn
+at	6	learn
+ink	159	learn	乾	-3.5	丿	-3.75	习	-5.25	乥	-5.5	亝	-5.5	丑	-5.5
+backspace	0	learn
+words
+moved	1	learn
+ink	160	learn	乇	-3.5	丽	-3.5	亻	-5.0	主	-5.25
+ink	160	learn	仈	0.0	亏	0.0	丢	-0.25	乩	-1.75	二	-1.75
+ink	160	learn	丅	-4.5	介	-4.5	亂	-4.75	乢	-6.25
+ink	161	learn	习	-1.0	乥	-1.25	仆	-1.5	亅	-1.75
+ink	161	learn	井	-3.0	乨	-4.5
+ink	161	learn	乼	-4.0	丂	-5.5
+space	0	learn
+backspace	0	learn
+backspace	0	private
+backspace	0	learn
+ink	162	learn	乯	-0.25	了	-4.0
+ink	163	learn	云	-0.25	乬	-4.0
+space	0	learn
+ink	164	learn	乯	-0.25	乸	-4.0
+ink	165	learn	云	-0.25	丂	-4.0
+space	0	learn
+words
+ink	166	learn	举	-4.5	仇	-4.5	乍	-4.75	亇	-4.75
+ink	166	learn	乭	0.0
+ink	166	learn	亊	-3.75	丈	-4.0	井	-4.0	丘	-4.25	东	-4.5	义	-6.0
+ink	167	learn	乐	-2.25	亄	-2.25	专	-2.5	乞	-2.5
+ink	167	learn	亶	-0.5	丁	-2.0	乎	-2.25
+ink	167	learn	亅	-0.25	両	-1.75	丆	-3.25	乳	-4.75	亂	-5.0	争	-5.25
+ink	168	learn	什	-3.75	亖	-3.75
+ink	168	learn	亼	-2.5	中	-2.75	亃	-3.0	丅	-3.25	仉	-3.5
+ink	168	learn	亁	-2.0	亐	-3.5	乘	-3.75	亏	-5.25	亞	-5.25
+mark	0	learn
+quick	169	learn	丂	-4.75	乯	-5.0	亲	-5.25	乏	-5.25
+backspace	0	learn
+backspace	0	learn
+ink	170	learn	亏	-1.25
+ink	170	learn	乬	-3.25	乐	-4.75	严	-6.25	亖	-7.75	丰	-7.75
+ink	171	learn	乵	-2.25	亢	-3.75
+ink	171	learn	买	-1.0	乯	-1.0	乎	-2.5	乤	-2.75	亃	-4.25
+ink	171	learn	丄	0.0	乜	0.0	乽	-0.25	乎	-0.5	乍	-0.5
+enter	0	learn
+up	0	learn
+down	0	learn
+new
+mark	0	learn
+down	0	learn
+ink	172	learn	丵	-2.25	乙	-3.75	乼	-4.0	並	-5.5
+ink	172	learn	亰	-1.25	乪	-1.25	亝	-1.5
+ink	172	learn	丶	-2.5	乮	-4.0	亲	-5.5	乼	-5.75	亃	-6.0
+pick	0	learn
+key	y	learn
+key	i	learn
+key	o	learn
+ink	173	learn	丿	0.0	京	-0.25	乮	-1.75	亡	-2.0	乄	-2.25	乍	-2.25
+ink	174	learn	了	-2.25
+ink	174	learn	临	-4.25	业	-5.75	丷	-5.75
+ink	175	learn	仄	-4.25	亷	-4.25	乧	-4.5	书	-6.0	严	-6.0
+ink	175	learn	丕	-3.5	亵	-5.0
+ink	176	learn	乕	-4.25	丬	-4.5	乏	-6.0
+ink	176	learn	义	-3.25	下	-3.25	万	-3.5	亴	-3.5	亶	-3.75	亂	-4.0
+ink	177	learn	乖	-0.25	个	-1.75	乏	-2.0	亁	-2.25	亐	-2.25
+ink	177	learn	亻	-2.0
+ink	177	learn	享	-1.0	亻	-2.5
+enter	0	learn
+nine	2	learn
+pick	0	learn
+ink	178	learn	亀	-2.0
+ink	178	learn	乷	-2.75	亴	-2.75	乸	-2.75
+ink	178	learn	介	-4.75	亙	-5.0	上	-6.5	亖	-6.75	乻	-7.0	仂	-7.25
+ink	179	learn	乧	-1.5	久	-1.75
+ink	179	learn	产	-4.5	乞	-6.0	丛	-6.25	乆	-7.75	亮	-7.75	之	-8.0
+ink	180	learn	乞	-1.75	𠜎	-2.0	乼	-3.5	产	-5.0
+ink	181	learn	五	-1.25
+ink	181	learn	互	-3.75	乻	-3.75	乗	-4.0	与	-5.5	丈	-5.75	且	-5.75
+space	0	learn
+ink	182	learn	为	-0.75	亜	-2.25	丕	-2.25	亭	-2.25
+ink	182	learn	丌	-2.75	亏	-4.25	亖	-5.75
+ink	182	learn	乺	-1.75	丅	-2.0	亡	-2.0	仆	-2.0
+ink	183	learn	丁	0.0
+ink	183	learn	丮	-2.75	介	-3.0
+ink	183	learn	乣	-2.25	丠	-2.5	乗	-2.5	丷	-2.75	亮	-4.25
+ink	184	learn	亘	-1.0	上	-2.5	乖	-2.5
+enter	0	learn
+nine	2	learn
+nine	2	learn
+nine	3	learn
+nine	6	learn
+space	0	learn
+ink	184	learn
+ink	185	learn	乞	-0.25	丝	-4.0
+ink	186	learn	丑	-0.25	乹	-4.0
+space	0	learn
+key	x	learn
+key	i	learn
+key	j	learn
+key	u	learn
+at	8	learn
+ink	187	learn	乼	0.0	丂	-0.25	亲	-0.25	乫	-0.5	丷	-0.5	亏	-0.5
+backspace	0	learn
+ink	188	learn	乞	-0.25	乱	-4.0
+ink	189	learn	丑	-0.25	严	-4.0
+space	0	learn
+key	x	learn
+key	i	learn
+key	j	learn
+key	u	learn
+at	11	learn
+ink	190	learn	丹	-3.5	亭	-3.5	亪	-3.5	下	-3.5
+backspace	0	learn
+ink	191	learn	乞	-0.25	亠	-4.0
+ink	192	learn	丑	-0.25	亲	-4.0
+space	0	learn
+words
+backspace	0	private
+backspace	0	learn
+backspace	0	learn
+up	0	private
+ink	193	learn	之	-2.5	丵	-2.75	且	-4.25	仅	-4.25
+ink	194	learn	乘	-1.5	乴	-1.75	仉	-2.0	亠	-3.5
+mark	0	learn
+words
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	195	learn	亝	-1.0	亘	-1.0	乞	-1.25	七	-1.25	于	-2.75
+ink	195	learn	仉	-2.0	专	-2.0	乼	-2.25
+ink	196	learn	之	-1.0	中	-1.0	乴	-1.25	亂	-2.75
+ink	197	learn	乻	-4.5	亡	-4.75	乼	-6.25	丽	-6.5	乑	-6.75
+ink	197	learn	之	-3.75	仃	-4.0	並	-4.0	乑	-4.25	一	-4.5
+ink	198	learn	亗	-4.5	亀	-6.0	乫	-6.25
+ink	198	learn	亽	-2.25	乁	-2.25	买	-2.25
+ink	198	learn	乚	-0.5	丑	-2.0	串	-2.0	亷	-2.25
+enter	0	learn
+key	e	learn
+key	r	learn
+key	a	learn
+key	i	learn
+ink	199	learn	丝	-0.75	亱	-0.75	了	-0.75	亟	-0.75
+ink	199	learn
+space	0	learn
+backspace	0	learn
+mark	0	private
+field	0	learn
+ink	197	learn	丵	-4.5	乬	-4.75
+ink	200	private	丰	-0.75	专	-0.75	丆	-2.25
+ink	200	private	亹	-2.75	乄	-4.25	亽	-5.75	业	-7.25	京	-8.75	云	-9.0
+ink	201	private	乛	-3.25	亍	-3.25	丫	-4.75	亗	-5.0	临	-5.25
+ink	201	private	串	-3.0	亇	-3.25	丈	-3.25
+ink	201	private	乏	-1.5	人	-1.5	丩	-1.5	举	-1.5
+ink	202	private	京	-4.75	亠	-4.75	丱	-5.0
+ink	202	private	乍	-3.25	么	-4.75	亍	-6.25	乸	-6.5	两	-6.5	乬	-6.75
+at	0	private
+backspace	0	learn
+new
+ink	203	learn	亿	-0.25	乷	-0.5	亢	-0.75	亘	-1.0
+ink	203	learn	乥	-4.25	上	-5.75	丞	-5.75	乸	-7.25	乱	-8.75
+ink	204	learn	乯	-1.0	乺	-2.5	乼	-4.0	丑	-4.0	乃	-4.25
+ink	204	learn	久	-1.0	丯	-1.25	乇	-1.5	交	-1.75
+pick	2	learn
+field	0	learn
+ink	205	learn	丟	-4.5	之	-4.5	丒	-4.5	丆	-4.5
+ink	205	learn	亢	-3.25	亝	-3.25
+ink	205	learn	乑	-2.0	丬	-2.25	乭	-2.5	云	-4.0	业	-4.25
+pick	0	learn
+pick	0	learn
+key	e	learn
+key	r	learn
+key	a	learn
+key	i	learn
+ink	206	learn	乔	-2.5	丼	-2.75	乇	-2.75	乧	-3.0	亻	-3.0
+ink	206	learn
+up	0	private
+ink	206	learn
+ink	207	learn	仆	-0.5	亰	-0.5	丒	-0.5	乶	-2.0
+ink	207	learn	乾	-3.25	乌	-3.5
+ink	207	learn	亩	-0.5	乀	-0.75	仉	-0.75	乲	-2.25
+ink	208	learn	也	-3.25	世	-3.5
+ink	208	learn	仆	-4.0	乡	-4.0
+at	0	learn
+ink	209	learn	亇	-1.25	亮	-1.25	丫	-1.25	下	-2.75
+ink	209	learn	亶	-0.25	丹	-0.25	亸	-0.25	丣	-1.75	之	-1.75
+ink	209	learn	乄	-4.25	乣	-4.5
+space	2	learn
+field	0	learn
+up	0	learn
+ink	208	learn
+field	0	learn
+ink	210	learn	与	-1.5	于	-1.5	主	-1.5	万	-3.0
+ink	210	learn	仇	-3.75	丑	-5.25	享	-5.25	亚	-6.75	仃	-7.0	亻	-8.5
+ink	211	learn	乹	-1.25
+ink	211	learn	亪	-4.75	丼	-6.25
+ink	211	learn	两	-4.75	万	-5.0	乻	-5.25
+ink	212	learn	乓	-2.75	不	-2.75	亟	-4.25	乃	-5.75
+ink	212	learn	亭	-3.75	丆	-3.75	亖	-3.75	上	-3.75	亅	-5.25
+mark	0	learn
+up	0	learn
+ink	213	learn	乭	-0.25	丼	-4.0
+ink	214	learn	乤	-0.25	乇	-4.0
+space	0	learn
+key	b	learn
+key	u	learn
+key	l	learn
+key	a	learn
+key	i	learn
+at	9	learn
+ink	215	learn	亾	-2.25	仅	-2.5	丮	-2.5	丽	-2.75	亏	-2.75	乻	-2.75
+backspace	0	learn
+ink	216	learn	乭	-0.25	乳	-4.0
+ink	217	learn	乤	-0.25	么	-4.0
+space	0	learn
+key	b	learn
+key	u	learn
+key	l	learn
+key	a	learn
+key	i	learn
+at	16	learn
+ink	218	learn	乘	-1.5	乪	-3.0	乒	-3.25	仄	-4.75
+backspace	0	learn
+ink	219	learn	乭	-0.25	亝	-4.0
+ink	220	learn	乤	-0.25	乯	-4.0
+space	0	learn
+key	b	learn
+key	u	learn
+key	l	learn
+key	a	learn
+key	i	learn
+at	6	learn
+ink	221	learn	乡	-1.25	亍	-1.5
+backspace	0	learn
+words
+ink	222	learn	亩	-2.5	亲	-2.5	也	-2.5	丆	-2.5
+ink	222	learn	仆	-2.75	了	-2.75	乸	-3.0
+ink	222	learn	个	-1.75	乲	-3.25	丼	-3.5	乣	-5.0	丶	-5.25
+im	engine-stroke	learn
+key	t	learn
+key	a	learn
+ink	223	learn	乞	-1.5	乜	-1.75
+ink	224	private	丷	-0.75	亲	-0.75
+ink	224	private	不	-2.25
+ink	224	private	习	-3.75	乫	-3.75
+at	0	private
+ink	225	learn	业	-3.75	亃	-5.25	什	-5.25	亱	-5.25
+ink	226	learn	亍	-2.75
+ink	226	learn	亴	-4.25	互	-5.75	习	-6.0
+ink	226	learn	丽	-4.75	並	-4.75	亢	-6.25	仉	-7.75
+ink	227	learn	乱	-2.25	丛	-3.75	仇	-4.0	乪	-4.0	专	-4.25
+ink	227	learn	之	-1.75	仂	-1.75
+pick	0	learn
+ink	227	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+key	n	learn
+key	v	learn
+key	n	learn
+key	w	learn
+key	o	learn
+enter	0	learn
+ink	228	learn	七	-1.75	丈	-3.25	丨	-4.75
+ink	228	learn	丳	-0.25	丏	-0.5	两	-2.0
+ink	229	learn	亥	-3.25	乗	-3.5
+ink	229	learn	亐	-3.5	丯	-3.75	乸	-4.0
+ink	229	learn	乳	-2.25	什	-2.25	丄	-2.5	乘	-2.75	乧	-4.25	亘	-5.75
+ink	230	learn	中	-4.25	上	-5.75	乡	-5.75
+ink	230	learn	乛	-3.0
+ink	230	learn	乙	-3.0	丯	-4.5	乁	-4.5	五	-4.75	亽	-4.75	为	-5.0
+new
+ink	231	private	乞	-0.25	乣	-4.0
+ink	232	private	人	-0.25	仉	-4.0
+space	0	private
+key	x	learn
+key	i	learn
+key	a	learn
+key	n	learn
+at	9	learn
+ink	233	private	两	-0.5	乲	-0.5	丰	-0.5	亱	-2.0	乵	-2.25	乺	-3.75
+backspace	0	private
+ink	234	private	乞	-0.25	亠	-4.0
+ink	235	private	人	-0.25	予	-4.0
+space	0	private
+key	x	learn
+key	i	learn
+key	a	learn
+key	n	learn
+at	16	learn
+ink	236	private	乡	-2.5	乫	-2.5	丘	-4.0	书	-4.0	亰	-4.25	享	-4.5
+backspace	0	private
+words
+nine	6	learn
+nine	4	learn
+nine	2	learn
+nine	6	learn
+ink	237	private	丷	-0.5	亪	-0.5	五	-0.5	什	-0.5
+backspace	0	learn
+backspace	0	learn
+field	0	learn
+ink	238	learn	乵	-0.25	丳	-4.0
+ink	239	learn	乳	-0.25	乄	-4.0
+space	0	learn
+ink	240	learn	乵	-0.25	乼	-4.0
+ink	241	learn	乳	-0.25	举	-4.0
+space	0	learn
+key	a	learn
+key	y	learn
+key	i	learn
+key	n	learn
+key	v	learn
+at	10	learn
+ink	242	learn	井	-3.75	丮	-4.0	丛	-5.5	丟	-5.75
+backspace	0	learn
+ink	243	learn	乵	-0.25	丨	-4.0
+ink	244	learn	乳	-0.25	丘	-4.0
+space	0	learn
+key	a	learn
+key	y	learn
+key	i	learn
+key	n	learn
+key	v	learn
+at	7	learn
+ink	245	learn	乺	-4.0	丞	-4.0	丫	-4.25	人	-4.5	乵	-4.5
+backspace	0	learn
+words
+ink	244	learn
+moved	1	learn
+words
+key	a	learn
+key	n	learn
+key	g	learn
+key	n	learn
+key	g	learn
+ink	246	learn	丈	-1.75	乴	-3.25	乀	-4.75	些	-5.0	买	-6.5
+at	6	learn
+ink	247	learn	亀	-0.25	人	-4.0
+ink	248	learn	乬	-0.25	仇	-4.0
+space	0	learn
+ink	249	learn	亀	-0.25	亨	-4.0
+ink	250	learn	乬	-0.25	丄	-4.0
+space	0	learn
+ink	251	learn	亀	-0.25	不	-4.0
+ink	252	learn	乬	-0.25	丹	-4.0
+space	0	learn
+words
+ink	253	learn	乬	-1.25	亁	-1.5	並	-1.5
+mark	0	private
+im	engine-stroke	learn
+key	p	learn
+key	n	learn
+enter	0	learn
+enter	0	learn
+ink	254	private	乊	-0.25
+ink	254	private	举	0.0	亗	-1.5	丣	-1.5	久	-1.5	乊	-3.0
+ink	254	private	仆	-1.0	亸	-2.5
+ink	255	private	云	-4.25	乽	-4.25	亘	-5.75
+ink	255	private	些	-2.75	丹	-2.75
+ink	255	private	产	-4.75	仁	-4.75	乻	-5.0
+ink	256	private	仆	-4.75
+ink	256	private	丿	-0.75	亖	-1.0	亄	-1.0	丫	-1.0
+ink	256	private	下	-0.25	亟	-1.75
+at	0	private
+ink	257	learn	仉	-0.25	乯	-1.75
+ink	258	private	乴	-2.5	不	-2.75	乸	-2.75	与	-3.0
+ink	259	private	为	-0.75	亣	-1.0	亹	-2.5	丫	-2.5
+ink	259	private	丟	-1.25	五	-1.5	亜	-1.5	丐	-1.5
+ink	259	private	买	-4.5	仁	-4.5	亰	-4.5
+ink	260	private	亪	-3.5	仉	-3.5	亁	-3.5	丝	-3.5
+ink	259	private
+ink	261	learn	亡	-0.25	亐	-1.75
+ink	261	learn	予	-0.75	亾	-2.25
+ink	261	learn	亷	-2.75	乘	-4.25	丢	-5.75	乇	-7.25	些	-8.75	乏	-10.25
+ink	262	learn	乶	-0.5
+ink	262	learn	亩	-1.0	亡	-1.25
+ink	263	learn	乣	-3.5
+ink	263	learn	乭	-1.5	乐	-3.0
+ink	263	learn	亐	-3.25	𠜎	-3.25	亷	-4.75
+ink	264	learn	乴	-2.25
+ink	264	learn	亹	-1.25	亼	-1.25	丿	-2.75	井	-4.25
+ink	265	private	亊	-3.5
+ink	265	private	乿	-3.25	亖	-3.5	亪	-3.75	丶	-3.75
+ink	265	private	乑	-2.25	丑	-3.75	亿	-3.75
+ink	266	private	且	-1.5	习	-1.5	丙	-1.5
+ink	266	private	亥	-3.5	亐	-5.0
+ink	266	private	五	-3.25	乺	-3.25	丞	-3.5	乬	-3.75	丽	-4.0
+ink	267	private	乗	-4.25	义	-4.25	乮	-4.25
+ink	268	private	丸	-3.25	乾	-3.5	乍	-3.5	亸	-3.75	丯	-5.25
+ink	268	private	亞	-4.75	丂	-5.0	丯	-5.0
+ink	268	private	丞	-0.5	亜	-0.75	云	-2.25	亢	-3.75	五	-5.25
+pick	0	private
+ink	269	learn	乐	-4.0	不	-4.25	乛	-4.5	三	-4.75	亠	-5.0
+ink	269	learn	乃	-4.75	丸	-6.25	亰	-7.75	乿	-7.75	乧	-7.75
+ink	270	learn	乛	0.0	仄	0.0	乙	-1.5	丸	-1.75	举	-1.75
+ink	271	learn	仉	-0.25
+ink	271	learn	不	-4.75	丧	-4.75	亹	-5.0
+ink	271	learn	丆	-2.0	亳	-3.5	东	-3.5	与	-3.75
+ink	269	learn	亮	0.0	乘	0.0	串	-0.25	下	-1.75
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+key	a	learn
+key	n	learn
+key	g	learn
+key	n	learn
+key	i	learn
+ink	272	learn	仆	-1.0	乼	-1.0	丙	-1.25	丹	-1.25	五	-1.5
+pick	5	learn
+new
+key	y	learn
+key	i	learn
+key	e	learn
+key	r	learn
+key	e	learn
+key	r	learn
+space	0	learn
+down	0	private
+enter	0	learn
+ink	273	learn	两	-3.0	丫	-4.5	乏	-6.0	丅	-6.25	亴	-7.75
+ink	274	learn	丕	-4.75	乄	-4.75	丹	-6.25
+ink	274	learn	亣	-3.25	乌	-4.75	予	-4.75
+mark	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	275	learn	乚	-0.25	丛	-4.0
+ink	276	learn	亗	-0.25	丅	-4.0
+space	0	learn
+ink	277	learn	乚	-0.25	丏	-4.0
+ink	278	learn	亗	-0.25	丩	-4.0
+space	0	learn
+key	d	learn
+key	e	learn
+key	t	learn
+key	a	learn
+key	t	learn
+key	a	learn
+at	16	learn
+ink	279	learn	亗	-1.75	亘	-2.0	亻	-2.25	乇	-2.5	丑	-2.75	乐	-3.0
+backspace	0	learn
+ink	280	learn	乚	-0.25	中	-4.0
+ink	281	learn	亗	-0.25	亞	-4.0
+space	0	learn
+key	d	learn
+key	e	learn
+key	t	learn
+key	a	learn
+key	t	learn
+key	a	learn
+at	18	learn
+ink	282	learn	丨	-3.25	亦	-4.75
+backspace	0	learn
+words
+ink	283	learn	乒	-4.5	业	-6.0	书	-6.0
+ink	283	learn	乱	-2.75	乢	-4.25	丕	-5.75	丮	-5.75	与	-7.25
+ink	283	learn	丬	-3.0	主	-4.5	义	-6.0	亩	-7.5	丛	-7.5	亿	-7.75
+enter	0	learn
+key	l	learn
+key	v	learn
+key	e	learn
+key	l	learn
+key	a	learn
+key	i	learn
+enter	0	learn
+words
+im	engine-pinyin	learn
+ink	284	learn	互	-0.5	丮	-2.0	亏	-2.25	丣	-3.75	乌	-5.25	上	-5.5
+backspace	0	learn
+backspace	0	learn
+ink	285	learn	丟	-0.25	串	-4.0
+ink	286	learn	乛	-0.25	买	-4.0
+space	0	learn
+key	x	learn
+key	i	learn
+key	m	learn
+key	e	learn
+key	n	learn
+at	13	learn
+ink	287	learn	乃	-1.0	仁	-1.0	乥	-2.5	乽	-2.75	二	-4.25
+backspace	0	learn
+ink	288	learn	丟	-0.25	书	-4.0
+ink	289	learn	乛	-0.25	乮	-4.0
+space	0	learn
+key	x	learn
+key	i	learn
+key	m	learn
+key	e	learn
+key	n	learn
+at	10	learn
+ink	290	learn	亚	-4.0	丑	-4.25	亀	-4.25	丩	-5.75
+backspace	0	learn
+ink	291	learn	丟	-0.25	丬	-4.0
+ink	292	learn	乛	-0.25	亀	-4.0
+space	0	learn
+key	x	learn
+key	i	learn
+key	m	learn
+key	e	learn
+key	n	learn
+at	12	learn
+ink	293	learn	介	-1.5	乽	-1.5	举	-1.75	丸	-2.0
+backspace	0	learn
+words
+ink	294	private	乵	-0.5	亼	-0.5
+ink	295	private	乗	-0.5	丛	-2.0	两	-2.0	仅	-2.25	丙	-2.25
+ink	296	private	乢	-4.75	丮	-4.75
+ink	296	private	丗	-2.75
+ink	296	private	乯	-4.25	井	-4.25	乡	-4.5	丳	-4.5	乽	-4.5	亩	-6.0
+space	0	private
+ink	297	learn	亖	-0.25	亊	-4.0
+ink	298	learn	三	-0.25	乍	-4.0
+space	0	learn
+key	l	learn
+key	a	learn
+key	i	learn
+key	l	learn
+key	e	learn
+at	8	learn
+ink	299	learn	亟	-2.75	亓	-2.75	乀	-3.0	乤	-4.5	丵	-4.75	乌	-6.25
+backspace	0	learn
+ink	300	learn	亖	-0.25	丯	-4.0
+ink	301	learn	三	-0.25	丫	-4.0
+space	0	learn
+key	l	learn
+key	a	learn
+key	i	learn
+key	l	learn
+key	e	learn
+at	13	learn
+ink	302	learn	乙	-2.5	人	-2.75
+backspace	0	learn
+ink	303	learn	亖	-0.25	亞	-4.0
+ink	304	learn	三	-0.25	乶	-4.0
+space	0	learn
+key	l	learn
+key	a	learn
+key	i	learn
+key	l	learn
+key	e	learn
+at	16	learn
+ink	305	learn	仉	-2.5	乍	-4.0	乓	-5.5	丂	-5.5
+backspace	0	learn
+words
+down	0	private
+im	engine-pinyin	private
+ink	304	learn
+enter	0	learn
+backspace	0	learn
+backspace	0	learn
+nine	6	learn
+nine	4	learn
+nine	2	learn
+ink	306	learn	丹	0.0	争	0.0	不	0.0
+ink	307	learn	亪	-0.25	亯	-4.0
+ink	308	learn	乃	-0.25	丸	-4.0
+space	0	learn
+ink	309	learn	亪	-0.25	亹	-4.0
+ink	310	learn	乃	-0.25	亓	-4.0
+space	0	learn
+ink	311	learn	亪	-0.25	乓	-4.0
+ink	312	learn	乃	-0.25	亵	-4.0
+space	0	learn
+words
+ink	313	learn	乾	-1.0	亴	-1.25	与	-1.25	亹	-2.75
+ink	313	learn	亳	-0.25	亹	-1.75	乸	-3.25	争	-3.25	井	-4.75
+ink	314	learn	仂	-3.25
+ink	314	learn	乗	-3.75	乁	-3.75	亖	-3.75	丹	-5.25	仃	-6.75
+ink	315	learn	亼	-3.25	交	-4.75
+ink	315	learn	上	-4.25	丛	-4.5
+ink	316	learn	乘	-3.25	亦	-3.25	且	-3.5	乆	-5.0
+ink	316	learn	亡	-1.75	互	-3.25	亂	-3.25	丞	-3.5	丛	-5.0
+ink	316	learn	京	-1.25	乫	-1.5	产	-3.0	乚	-3.25	两	-3.5	乶	-5.0
+ink	317	learn	亃	-4.25	丠	-4.5	亄	-4.75	乇	-4.75	乩	-6.25
+enter	0	learn
+ink	318	learn	乀	-1.0	乕	-2.5	亗	-2.5	下	-2.5
+ink	319	learn	丸	-3.5	井	-3.75	云	-3.75	京	-3.75	乷	-3.75
+ink	319	learn	乞	-2.25
+ink	319	learn	乗	-1.5	七	-1.5	亰	-1.75
+ink	320	learn	予	-4.0	乍	-5.5	且	-5.5
+ink	320	learn	举	-1.25	乮	-1.25	乱	-1.25	乯	-1.5
+ink	320	learn	九	-0.5	仄	-0.5	乏	-2.0	乊	-3.5	亝	-3.75	仅	-3.75
+ink	321	learn	乗	-2.0	乜	-2.25
+pick	0	learn
+im	engine-wubi	learn
+key	t	learn
+key	m	learn
+key	p	learn
+ink	322	learn	业	-2.25	亮	-2.25	乾	-3.75	乒	-5.25	乖	-6.75
+ink	323	learn	仇	-3.5	亜	-3.5	丐	-3.5	丷	-3.75
+at	0	learn
+ink	324	learn	乬	-4.75	临	-4.75	丗	-4.75
+pick	0	learn
+new
+ink	325	learn	九	-2.25
+ink	325	learn	丐	0.0	仂	-0.25	争	-0.25	书	-0.25	丵	-0.5	亙	-0.75
+ink	326	learn	久	-3.25	丼	-3.5	亏	-3.5
+ink	326	learn	丙	-4.25
+ink	326	learn	丸	-0.5	乫	-0.5	亅	-0.5
+at	0	learn
+field	0	learn
+words
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	326	learn
+words
+ink	327	private	亚	-2.5
+ink	327	private	予	-3.25	世	-3.5	乎	-5.0
+ink	327	private	丘	-1.25	乏	-1.25
+ink	328	private	九	-0.5	乕	-2.0	乀	-2.0	丢	-2.25
+ink	328	private	九	-4.25	亻	-4.25	亦	-5.75	丨	-5.75	亷	-5.75
+ink	328	private	义	-4.0	予	-5.5	亢	-7.0	亁	-7.25	仃	-7.25
+ink	329	private	争	-2.5
+ink	329	private	亜	-1.5	乇	-1.75
+ink	330	private	乢	-4.5	丶	-6.0
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	331	learn	乼	-4.0	买	-4.25	乫	-5.75	乯	-5.75	举	-6.0
+ink	331	learn	五	-2.5	乄	-2.5	一	-2.5	乼	-2.75
+mark	0	learn
+ink	332	learn	乍	-0.25	丩	-4.0
+ink	333	learn	亏	-0.25	亂	-4.0
+space	0	learn
+key	x	learn
+key	i	learn
+key	a	learn
+key	n	learn
+at	19	learn
+ink	334	learn	产	-2.25	亥	-2.25	了	-2.5	丂	-4.0
+backspace	0	learn
+ink	335	learn	乍	-0.25	亇	-4.0
+ink	336	learn	亏	-0.25	亿	-4.0
+space	0	learn
+key	x	learn
+key	i	learn
+key	a	learn
+key	n	learn
+at	10	learn
+ink	337	learn	仁	-0.25	串	-0.5	亳	-2.0	丼	-3.5	久	-3.75	乎	-3.75
+backspace	0	learn
+ink	338	learn	乍	-0.25	乼	-4.0
+ink	339	learn	亏	-0.25	仅	-4.0
+space	0	learn
+key	x	learn
+key	i	learn
+key	a	learn
+key	n	learn
+at	12	learn
+ink	340	learn	亪	-3.75	仉	-4.0	万	-4.25
+backspace	0	learn
+words
+ink	341	learn	乞	-3.25	乴	-3.25
+ink	341	learn	互	-4.25	乻	-5.75	乧	-6.0	丑	-6.0	亢	-6.0	乵	-6.0
+ink	342	learn	両	-3.0	二	-4.5	亸	-6.0
+ink	342	learn	且	-1.25	仃	-1.5	丸	-1.75	乶	-1.75
+ink	343	learn	乽	-3.75	丫	-3.75	丒	-5.25	七	-5.5	两	-5.75
+ink	343	learn	丗	-2.25	乯	-2.5	乓	-2.5
+field	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	344	learn	临	-2.75	乚	-2.75	亠	-4.25
+ink	344	learn	乩	-1.75	丑	-1.75
+ink	344	learn	亊	0.0	亡	0.0	乣	0.0	乔	0.0	亅	-0.25	串	-0.25
+ink	345	learn	万	-3.75	丧	-4.0	亻	-4.0	亜	-4.25	举	-5.75
+ink	346	learn	丝	-2.0	亥	-2.0	下	-2.25
+ink	346	learn	上	-2.5	丱	-4.0	丷	-4.25	亽	-4.5	亍	-4.5
+ink	346	learn	亻	-3.25	丿	-4.75	丗	-5.0	万	-5.0
+mark	0	learn
+backspace	0	learn
+backspace	0	learn
+up	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	347	learn	互	0.0	人	0.0	些	0.0	仂	-0.25
+at	0	learn
+ink	346	private	亄	-0.75	亽	-0.75	亐	-1.0
+key	l	learn
+key	v	learn
+key	e	learn
+backspace	0	learn
+at	4	private
+ink	348	private	乓	-0.5	亙	-2.0
+ink	348	private	临	-1.75	乺	-1.75
+ink	348	private	丈	-4.5	专	-4.75	乪	-5.0	仈	-5.0	仉	-5.25
+ink	349	private	仇	-2.75
+ink	349	private	什	-4.0	丕	-4.0	丱	-5.5	丶	-7.0
+ink	350	private	人	-2.75	乐	-4.25
+ink	351	private	乷	-1.75	丅	-2.0	且	-2.25	乑	-2.25	亃	-2.5	亨	-2.75
+space	0	private
+ink	350	learn
+im	engine-wubi	learn
+key	b	learn
+key	f	learn
+space	0	learn
+quick	352	learn	亵	-0.25	予	-0.5	乭	-0.75	乐	-2.25	亍	-2.25
+ink	353	learn	业	-4.5	乼	-4.5	七	-4.5	乨	-6.0
+ink	353	learn	亾	-4.5	乵	-4.75	亙	-5.0
+ink	354	learn	交	-1.75	乩	-3.25	亓	-4.75	丐	-4.75	乒	-4.75	丨	-4.75
+ink	355	learn	了	-4.0	乗	-4.25	享	-4.25	乺	-4.5	乕	-4.75
+ink	355	learn	乲	-4.5	亍	-4.5	丝	-4.5	专	-4.5
+ink	355	learn	乖	-3.75	乀	-3.75	介	-5.25	丳	-6.75	亠	-6.75	乭	-6.75
+space	0	learn
+new
+ink	356	learn	今	-0.5	乙	-2.0	亗	-3.5
+moved	1	learn
+words
+ink	357	learn	丶	-0.25	乘	-4.0
+ink	358	learn	丟	-0.25	乯	-4.0
+space	0	learn
+ink	359	learn	丶	-0.25	丘	-4.0
+ink	360	learn	丟	-0.25	享	-4.0
+space	0	learn
+key	a	learn
+key	i	learn
+key	y	learn
+key	o	learn
+key	u	learn
+at	19	learn
+ink	361	learn	乂	-3.75	亯	-4.0	举	-5.5	东	-5.5	乎	-5.75
+backspace	0	learn
+ink	362	learn	丶	-0.25	乞	-4.0
+ink	363	learn	丟	-0.25	丄	-4.0
+space	0	learn
+words
+ink	364	learn	丕	-0.25	丣	-4.0
+ink	365	learn	亾	-0.25	仆	-4.0
+space	0	learn
+key	g	learn
+key	u	learn
+key	o	learn
+key	z	learn
+key	a	learn
+key	i	learn
+at	13	learn
+ink	366	learn	丳	-2.25	亁	-3.75	串	-5.25	丗	-6.75
+backspace	0	learn
+ink	367	learn	丕	-0.25	丷	-4.0
+ink	368	learn	亾	-0.25	乽	-4.0
+space	0	learn
+key	g	learn
+key	u	learn
+key	o	learn
+key	z	learn
+key	a	learn
+key	i	learn
+at	9	learn
+ink	369	learn	七	-0.25	予	-0.25
+backspace	0	learn
+ink	370	learn	丕	-0.25	乊	-4.0
+ink	371	learn	亾	-0.25	七	-4.0
+space	0	learn
+key	g	learn
+key	u	learn
+key	o	learn
+key	z	learn
+key	a	learn
+key	i	learn
+at	16	learn
+ink	372	learn	乞	-2.75	丅	-2.75	亟	-3.0
+backspace	0	learn
+words
+backspace	0	learn
+backspace	0	private
+backspace	0	private
+backspace	0	private
+backspace	0	learn
+nine	6	learn
+backspace	0	learn
+up	0	learn
+ink	373	learn	亷	-4.5	亄	-4.75	亐	-6.25	亁	-7.75
+ink	373	learn	亊	-1.0
+ink	373	learn	丼	-1.75	九	-2.0	习	-2.25	亮	-2.5	仈	-2.5
+ink	374	learn	丑	-4.25	亰	-5.75	举	-7.25
+ink	374	learn	仆	-3.0	亳	-3.25
+ink	374	learn	万	-1.75	书	-3.25	丄	-3.25
+moved	0	learn
+key	y	learn
+key	o	learn
+key	u	learn
+backspace	0	learn
+key	j	learn
+key	u	learn
+enter	0	learn
+backspace	0	private
+backspace	0	private
+backspace	0	learn
+im	engine-wubi	learn
+key	c	learn
+key	s	learn
+key	y	learn
+key	l	learn
+space	0	learn
+ink	375	learn	亵	-3.5
+ink	375	learn	亗	-0.25	乷	-0.5	亃	-0.5	乗	-0.75
+ink	376	learn	乛	-3.75	乔	-4.0
+ink	377	learn	了	-0.75	仄	-1.0	亁	-1.25
+ink	377	learn	乲	-1.25	了	-1.5	乎	-3.0	七	-3.25	乪	-4.75
+mark	0	learn
+ink	378	learn	乤	-2.75	二	-3.0	乛	-4.5
+ink	378	learn	且	-1.75	丛	-2.0	亴	-2.25	了	-3.75	亂	-4.0
+ink	378	learn	丠	-3.75	亢	-5.25
+ink	379	learn	乓	-1.75	乘	-2.0	亮	-3.5	严	-3.75	乾	-5.25
+ink	379	learn	亩	-4.75	亃	-5.0
+ink	380	learn	主	-4.5	于	-4.75
+ink	380	learn	乁	-1.0	亮	-1.0	乹	-1.0
+ink	381	learn	云	-4.5	丵	-4.5	一	-4.5
+mark	0	learn
+field	0	learn
+quick	382	learn	亪	-1.25	中	-1.5	业	-3.0	仅	-3.0	丐	-3.0
+ink	383	learn	亂	-4.75	乏	-6.25
+ink	384	learn	丒	0.0
+ink	384	learn	乶	0.0	乯	-1.5	仅	-3.0	丶	-3.0	主	-3.0
+ink	384	learn	亘	-0.75	乧	-0.75
+ink	385	learn	主	-1.75	丂	-3.25
+ink	386	learn	亽	-0.25	乑	-0.25	丿	-0.5	亹	-0.5	乙	-0.75
+ink	385	learn
+ink	387	learn	亶	-3.0	乵	-4.5
+ink	388	learn	今	-0.75	丙	-1.0
+ink	388	learn	乛	-1.75
+ink	388	learn	乗	0.0	乲	0.0	乍	-0.25	也	-0.25	互	-0.25	丷	-1.75
+ink	389	learn	乔	0.0	亐	-1.5	亿	-1.75	亯	-3.25	仄	-3.5
+ink	389	learn	乲	-4.25
+ink	389	learn	乯	-0.5	亷	-0.75
+ink	390	learn	丳	-3.25	一	-4.75	亠	-5.0	丙	-5.0
+ink	390	learn	乥	-4.0	亊	-4.25
+ink	390	learn	乆	-3.0	什	-4.5	亄	-4.75	両	-5.0	亭	-5.25	丐	-6.75
+ink	391	learn	乷	-0.25	乁	-0.5	丩	-2.0	之	-2.0
+ink	391	learn	亁	-2.5
+ink	391	learn	乗	-3.75	丐	-3.75	亡	-3.75	乽	-4.0	乇	-4.25
+ink	392	learn	丣	-2.0	乫	-2.25	亀	-3.75	乆	-3.75
+ink	392	learn	习	-1.5	乩	-3.0	丠	-3.0	中	-3.25	丱	-3.25
+ink	393	learn	亐	-1.5	亦	-3.0	丘	-4.5	乕	-4.5	丙	-6.0
+ink	392	learn
+im	engine-wubi	learn
+key	t	learn
+key	w	learn
+key	d	learn
+pick	0	learn
+ink	394	learn	亸	-1.25	一	-2.75	事	-4.25	乶	-4.25
+ink	394	learn	且	-0.25	亯	-1.75
+ink	394	learn	业	-2.5	乨	-4.0	乢	-4.0	三	-4.0	両	-5.5	争	-5.5
+ink	395	learn	亴	-0.5	乥	-0.5	乧	-0.5
+ink	396	learn	丝	-2.0	仃	-3.5	什	-3.75	产	-5.25
+ink	396	learn	乱	-4.0	亜	-4.0	严	-4.0	乮	-4.0	亹	-5.5
+ink	397	learn	丯	-0.5	亩	-2.0	仅	-2.0
+ink	397	learn	与	-1.25	亲	-2.75
+ink	397	learn	乹	-2.75	乑	-2.75	亭	-3.0	乃	-4.5	亝	-4.75
+mark	0	learn
+quick	398	learn	亁	-4.25	乢	-4.5	亻	-4.5	仆	-6.0	亀	-6.25
+ink	399	learn	义	-3.5	乯	-5.0
+ink	399	learn	亼	-3.25	乏	-3.25
+ink	399	learn	业	-4.0	丐	-5.5
+ink	400	learn	产	-2.5	亁	-2.5	乫	-2.75
+space	0	learn
+ink	401	private	乔	-2.75	也	-3.0	亊	-3.0	且	-3.25	亟	-3.5
+ink	401	private	亩	-4.25
+ink	401	private	主	-2.75	丰	-3.0
+ink	402	private	亻	-1.75	久	-3.25	且	-4.75	乇	-6.25
+ink	403	private	买	-1.5	亁	-1.5	乻	-1.75	亚	-3.25	乎	-3.25
+ink	404	private	丱	-1.5	亩	-3.0	丐	-4.5
+ink	404	private	乻	-4.5	些	-4.75	乺	-5.0
+new
+ink	405	learn	亼	-0.25	乓	-4.0
+ink	406	learn	丩	-0.25	仅	-4.0
+space	0	learn
+key	a	learn
+key	n	learn
+key	g	learn
+key	e	learn
+key	r	learn
+at	14	learn
+ink	407	learn	乀	-2.25	乩	-2.5	丸	-2.5	丗	-4.0
+backspace	0	learn
+ink	408	learn	亼	-0.25	于	-4.0
+ink	409	learn	丩	-0.25	乢	-4.0
+space	0	learn
+key	a	learn
+key	n	learn
+key	g	learn
+key	e	learn
+key	r	learn
+at	5	learn
+ink	410	learn	京	-3.5	乧	-5.0	仄	-6.5	丧	-6.75	丝	-6.75
+backspace	0	learn
+words
+words
+ink	411	learn	乽	-2.5	乨	-2.5	久	-2.75	七	-3.0	亥	-3.25	丁	-4.75
+ink	412	learn	亷	-3.5
+ink	412	learn	丂	-0.25	三	-0.5	乒	-0.5	亠	-0.5	乤	-2.0
+ink	412	learn	亟	-1.75	举	-3.25
+ink	413	learn	丛	0.0	临	0.0	丆	-0.25
+ink	413	learn	乕	-3.5	亊	-3.75
+ink	414	learn	亏	-1.25	丠	-1.5	乕	-3.0	且	-4.5	严	-6.0
+ink	414	learn	亳	-4.0	並	-4.0	乳	-5.5	么	-5.5	丮	-5.75
+mark	0	learn
+ink	415	learn	丐	-0.25	什	-4.0
+ink	416	learn	乺	-0.25	亼	-4.0
+space	0	learn
+key	z	learn
+key	i	learn
+key	l	learn
+key	a	learn
+key	i	learn
+at	4	learn
+ink	417	learn	丕	-4.25	互	-5.75
+backspace	0	learn
+ink	418	learn	丐	-0.25	乎	-4.0
+ink	419	learn	乺	-0.25	丧	-4.0
+space	0	learn
+key	z	learn
+key	i	learn
+key	l	learn
+key	a	learn
+key	i	learn
+at	14	learn
+ink	420	learn	亿	-2.25	丢	-2.25	亍	-3.75	亷	-5.25
+backspace	0	learn
+words
+pick	3	learn
+at	2	learn
+im	engine-pinyin	learn
+field	0	learn
+field	0	learn
+pick	4	private
+ink	421	learn	乷	-0.25	中	-4.0
+ink	422	learn	亨	-0.25	乚	-4.0
+space	0	learn
+key	d	learn
+key	e	learn
+key	t	learn
+key	a	learn
+key	t	learn
+key	a	learn
+at	8	learn
+ink	423	learn	亝	-3.75	亰	-3.75	亢	-4.0	乊	-5.5
+backspace	0	learn
+ink	424	learn	乷	-0.25	乴	-4.0
+ink	425	learn	亨	-0.25	个	-4.0
+space	0	learn
+ink	426	learn	乷	-0.25	乀	-4.0
+ink	427	learn	亨	-0.25	乤	-4.0
+space	0	learn
+key	d	learn
+key	e	learn
+key	t	learn
+key	a	learn
+key	t	learn
+key	a	learn
+at	14	learn
+ink	428	learn	亾	-2.5	丰	-2.75	乀	-4.25
+backspace	0	learn
+words
+at	0	learn
+ink	429	learn	亹	-0.5	亘	-0.75	习	-2.25	丨	-2.25	乫	-3.75
+ink	430	learn	乄	-3.25	乔	-4.75	云	-6.25	乪	-7.75	乀	-8.0
+pick	0	learn
+key	b	learn
+key	u	learn
+key	q	learn
+key	u	learn
+key	l	learn
+key	e	learn
+backspace	0	learn
+ink	431	learn	丣	-4.75	丬	-5.0
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+key	l	learn
+key	v	learn
+key	e	learn
+key	l	learn
+key	a	learn
+key	i	learn
+ink	432	learn	乪	-0.5	亚	-2.0	严	-3.5	丷	-5.0
+backspace	0	learn
+backspace	0	learn
+backspace	0	private
+ink	433	learn	二	-1.5	于	-3.0
+enter	0	learn
+ink	433	learn
+key	y	private
+key	i	private
+key	e	private
+key	r	private
+key	e	private
+key	r	private
+pick	0	private
+ink	434	learn	乒	-2.0	丶	-2.0	丷	-3.5	乶	-3.5	不	-3.5
+ink	434	learn	乾	-4.75	丑	-5.0	丌	-5.0	三	-5.25
+mark	0	learn
+ink	434	learn
+backspace	0	learn
+nine	2	learn
+nine	2	learn
+nine	6	learn
+nine	6	learn
+nine	2	learn
+pick	0	learn
+ink	434	learn	乺	0.0	丨	-0.25	亗	-0.5	主	-0.75
+new
+ink	435	learn	仈	-1.25	亓	-1.25	仄	-1.25
+ink	436	learn	亷	-2.25	丑	-3.75
+ink	437	learn	丹	-0.5
+ink	437	learn	乡	0.0	乭	-1.5	乐	-3.0	个	-3.0	両	-3.25
+ink	437	learn	乙	-3.25	丸	-3.5	与	-3.5	亴	-3.75	乊	-3.75	亅	-4.0
+ink	438	learn	乸	-2.0	亦	-3.5	丠	-3.75
+ink	438	learn	两	-1.0	互	-1.25
+enter	3	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+quick	439	learn	上	-2.25	丼	-3.75	亃	-4.0	乾	-4.25	书	-5.75	仃	-7.25
+ink	440	private	上	-4.25
+ink	440	private	乡	-2.75	仈	-3.0	且	-3.0	亭	-3.0	京	-4.5	乻	-4.75
+ink	441	private	书	-4.75
+ink	441	private	亡	-3.75	习	-3.75	丱	-4.0
+ink	441	private	乲	-2.25	丛	-2.5	今	-2.75
+space	0	private
+ink	442	learn	亞	-3.75
+ink	442	learn	亯	-2.75	乬	-3.0	乐	-4.5
+ink	442	learn	丅	-3.75	乂	-3.75	乁	-3.75
+ink	443	learn	乼	-1.75	串	-1.75	亸	-1.75	亱	-1.75
+at	0	learn
+ink	441	learn	义	-1.0	乧	-1.0
+ink	443	private
+im	engine-stroke	learn
+key	s	learn
+key	n	learn
+key	z	learn
+ink	444	learn	丹	-1.75	丿	-1.75	乥	-2.0
+words
+key	t	learn
+key	a	learn
+backspace	0	learn
+ink	445	learn	亶	-2.0	亊	-3.5	丁	-3.5
+ink	446	learn	且	-2.75	乤	-3.0	乆	-4.5	亦	-4.75	丶	-4.75	世	-6.25
+ink	447	learn	仈	-4.5	乆	-6.0	丁	-7.5	乔	-7.5
+ink	447	learn	互	-2.0	乍	-2.25	亅	-3.75	乓	-3.75	亵	-3.75
+ink	448	learn	亂	-2.0
+ink	448	learn	乲	-0.5	乮	-0.5	乂	-2.0	仅	-2.0
+pick	0	learn
+quick	449	private	两	-1.75	𠜎	-1.75
+nine	6	learn
+nine	3	learn
+nine	2	learn
+nine	4	learn
+enter	0	learn
+nine	4	learn
+nine	6	learn
+ink	450	learn	丳	-4.5	仄	-4.5	丄	-4.5	乂	-4.75
+words
+field	0	learn
+key	g	learn
+key	u	learn
+key	o	learn
+key	a	learn
+key	t	learn
+key	a	learn
+space	0	learn
+mark	0	learn
+quick	451	learn	主	-2.25	仉	-3.75
+ink	452	private	亿	-0.75	乒	-2.25
+ink	452	private	也	-0.5
+ink	452	private	丐	-2.75	丣	-2.75	乊	-2.75	亗	-3.0	亵	-3.0	亱	-4.5
+at	2	private
+ink	451	learn
+im	engine-wubi	learn
+key	i	learn
+key	f	learn
+key	a	learn
+ink	453	private	乪	-3.25	乒	-3.25	乞	-3.5	亚	-3.5	丆	-3.75	亃	-4.0
+ink	454	learn	亀	-0.25	亳	-0.5
+ink	454	learn	丝	-1.25	丧	-1.5	乺	-3.0	亟	-4.5
+key	m	learn
+key	a	learn
+key	m	learn
+key	a	learn
+ink	455	learn	乥	-0.25	亙	-1.75	丷	-1.75	亶	-2.0	一	-2.25	乴	-3.75
+key	a	private
+key	i	private
+key	n	private
+enter	0	private
+ink	456	learn	仆	-4.0	亅	-4.0	乤	-5.5	亄	-5.5	丞	-5.5
+ink	457	learn	亼	-0.75	丘	-2.25	亱	-2.25	亓	-2.5	乩	-4.0
+ink	457	learn	京	-0.5	亥	-0.75	亭	-1.0
+ink	458	learn	乞	-0.5	亲	-2.0	仅	-2.25
+enter	0	learn
+ink	457	private	亦	-3.75	亴	-5.25	亮	-5.5
+moved	0	learn
+key	a	learn
+key	j	learn
+key	i	learn
+key	a	learn
+key	n	learn
+key	g	learn
+pick	0	learn
+new
+ink	459	learn	乌	-0.5	之	-0.5
+ink	459	learn	乣	-2.5	乚	-2.5	乫	-2.5	乍	-4.0	亟	-4.25
+enter	0	learn
+ink	460	learn	乌	-0.25	予	-4.0
+ink	461	learn	亭	-0.25	亂	-4.0
+space	0	learn
+ink	462	learn	乌	-0.25	丳	-4.0
+ink	463	learn	亭	-0.25	乊	-4.0
+space	0	learn
+key	j	learn
+key	u	learn
+key	e	learn
+key	o	learn
+at	15	learn
+ink	464	learn	乏	0.0	仆	-0.25	乃	-0.5	丛	-2.0	仁	-2.25
+backspace	0	learn
+words
+field	0	learn
+backspace	0	private
+ink	465	private	亗	-0.25	丨	-4.0
+ink	466	private	乛	-0.25	上	-4.0
+space	0	private
+key	j	learn
+key	u	learn
+key	y	learn
+key	i	learn
+at	12	learn
+ink	467	private	丸	0.0	于	0.0	乗	0.0	乣	0.0
+backspace	0	private
+ink	468	private	亗	-0.25	亇	-4.0
+ink	469	private	乛	-0.25	仆	-4.0
+space	0	private
+words
+down	0	learn
+backspace	0	learn
+words
+im	engine-wubi	learn
+key	a	learn
+key	x	learn
+key	n	learn
+ink	470	learn	亰	-1.25	丯	-1.25	丵	-1.25	乎	-2.75	乜	-3.0	乻	-3.0
+ink	471	learn	亘	-0.25	亂	-0.25
+ink	471	learn	乽	0.0
+ink	471	learn	仁	-4.5	亃	-4.75
+ink	472	learn	乯	-4.25	丆	-4.5	乑	-6.0
+mark	0	learn
+key	d	private
+key	a	private
+key	s	private
+key	h	private
+key	u	private
+key	o	private
+backspace	0	private
+ink	473	learn	丆	-0.25	亖	-4.0
+ink	474	learn	乶	-0.25	乘	-4.0
+space	0	learn
+ink	475	learn	丆	-0.25	亙	-4.0
+ink	476	learn	乶	-0.25	乳	-4.0
+space	0	learn
+ink	477	learn	丆	-0.25	丮	-4.0
+ink	478	learn	乶	-0.25	介	-4.0
+space	0	learn
+words
+words
+pick	2	learn
+backspace	0	learn
+ink	479	learn	乵	-4.75	亷	-6.25	亚	-6.25	亀	-7.75
+ink	480	learn	乱	-1.25	于	-1.5	万	-1.75	乆	-2.0	丰	-2.0
+ink	480	learn	乓	-3.5	乽	-3.5	五	-5.0	乧	-5.25	亀	-5.25
+ink	481	learn	丗	-4.75	乼	-6.25	乮	-6.25	乍	-7.75	业	-9.25	丏	-10.75
+key	m	learn
+key	e	learn
+key	n	learn
+key	t	learn
+key	a	learn
+backspace	0	learn
+enter	0	learn
+ink	482	learn	丌	-0.25	二	-4.0
+ink	483	learn	乾	-0.25	丳	-4.0
+space	0	learn
+key	a	learn
+key	i	learn
+key	m	learn
+key	j	learn
+key	u	learn
+key	e	learn
+at	7	learn
+ink	484	learn	乹	-2.0	乂	-3.5	乍	-5.0	乐	-6.5
+backspace	0	learn
+ink	485	learn	丌	-0.25	亸	-4.0
+ink	486	learn	乾	-0.25	丆	-4.0
+space	0	learn
+words
+ink	487	learn	亠	-0.25	丳	-4.0
+ink	488	learn	乥	-0.25	习	-4.0
+space	0	learn
+ink	489	learn	亠	-0.25	乣	-4.0
+ink	490	learn	乥	-0.25	丹	-4.0
+space	0	learn
+key	a	learn
+key	i	learn
+key	q	learn
+key	u	learn
+at	7	learn
+ink	491	learn	仃	-1.75	乭	-2.0	丒	-2.25	万	-3.75
+backspace	0	learn
+ink	492	learn	亠	-0.25	乛	-4.0
+ink	493	learn	乥	-0.25	人	-4.0
+space	0	learn
+words
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+nine	4	private
+nine	3	private
+nine	2	private
+nine	2	private
+nine	4	private
+backspace	0	private
+key	z	learn
+key	a	learn
+key	i	learn
+key	w	learn
+key	o	learn
+ink	494	learn	𠜎	0.0	丅	0.0	亦	-0.25	乘	-1.75
+ink	495	learn	亀	-2.5
+ink	495	learn	乣	-2.25	丈	-3.75	丽	-5.25	京	-5.25
+pick	0	learn
+ink	495	learn
+ink	493	private	乸	-2.5	乔	-2.75	乚	-4.25	仃	-5.75	乾	-7.25
+ink	495	learn	乵	-1.25	争	-1.25	丩	-1.25	下	-1.25	乏	-2.75
+new
+im	engine-wubi	learn
+key	q	learn
+backspace	0	learn
+ink	496	learn	乆	-1.5
+ink	496	learn	乄	-2.25	亐	-2.5	乮	-2.5	了	-4.0	乑	-5.5	乃	-5.5
+ink	497	learn	亪	-4.25	丯	-5.75	产	-5.75
+ink	497	learn	乖	-1.75	严	-2.0	且	-2.0
+ink	497	learn	互	-3.5	亿	-5.0	仇	-5.0
+ink	498	learn	亷	-1.75	丐	-1.75
+ink	498	learn	亹	-0.75	丐	-2.25	乁	-2.5	亮	-4.0
+ink	498	learn	乸	-3.5	亢	-5.0
+ink	499	private	且	-2.25	亨	-2.25	严	-2.5
+ink	500	private	亜	-2.0	严	-2.0	丗	-2.0	亝	-2.25	之	-3.75	亊	-3.75
+ink	501	private	丵	-1.25
+ink	501	private	人	-0.5	乸	-0.75	些	-2.25
+ink	501	private	亠	-1.5	亡	-3.0	亯	-3.25	且	-3.25	亓	-3.5	亅	-3.5
+space	0	private
+enter	0	learn
+ink	502	learn	乛	-4.25
+ink	502	learn	亡	-4.25	介	-5.75
+ink	502	learn	一	-3.75	乺	-3.75	亡	-5.25	七	-6.75	乛	-8.25
+backspace	0	learn
+nine	4	learn
+nine	2	learn
+nine	6	learn
+nine	4	learn
+nine	2	learn
+ink	503	learn	亍	-2.75	丕	-2.75
+key	a	learn
+key	n	learn
+key	g	learn
+key	u	learn
+key	o	learn
+ink	504	private	五	-4.5	乪	-4.5
+moved	1	learn
+nine	4	learn
+space	0	learn
+ink	503	learn
+backspace	0	learn
+key	d	learn
+key	e	learn
+enter	0	learn
+ink	505	learn	丒	-1.25	亻	-1.25	么	-2.75
+ink	505	learn	丞	-2.0	丟	-3.5
+ink	505	learn	乻	-0.75	丣	-1.0	三	-1.0
+ink	506	learn	丈	-0.25
+ink	506	learn	乾	-1.5	丗	-1.75	乁	-1.75	丂	-3.25
+pick	0	learn
+ink	507	learn	乏	-4.75	丞	-5.0	乯	-5.0	今	-5.25
+ink	508	learn	之	-4.0	乵	-4.0	亼	-4.25	乼	-4.5	乸	-6.0	乴	-6.0
+ink	509	learn	丯	-0.25	一	-1.75
+ink	509	learn	人	-0.75	亴	-0.75	亸	-1.0	丣	-1.0	串	-1.25
+ink	510	learn	争	-3.5	丧	-3.5	乂	-3.75	个	-3.75	亁	-3.75
+ink	510	learn	丸	-0.75	亼	-0.75	丐	-1.0
+backspace	0	learn
+backspace	0	learn
+ink	511	learn	下	-2.5	丂	-2.75	亥	-3.0
+ink	511	learn	井	-1.0
+ink	511	learn	丝	-0.5	乬	-0.75	之	-0.75
+ink	512	learn	乕	-2.5	习	-4.0
+ink	513	learn	仉	-2.75	乓	-3.0	丣	-3.0
+ink	513	learn	书	-3.5	亓	-3.5	亾	-5.0
+ink	514	learn	丸	-3.5	丅	-3.75
+ink	514	learn	乑	-2.0	了	-3.5	乨	-5.0	亟	-6.5	亅	-6.75	乘	-7.0
+ink	515	learn	井	-1.5
+ink	515	learn	仈	-4.5
+ink	515	learn	乵	-3.5	乭	-3.75	乲	-4.0
+key	y	learn
+key	i	learn
+key	o	learn
+ink	516	learn	丑	-2.75	亻	-2.75	乹	-4.25	之	-4.5	专	-4.5	丯	-4.75
+field	0	learn
+field	0	private
+ink	517	private	亵	-0.25	亠	-4.0
+ink	518	private	乊	-0.25	亙	-4.0
+space	0	private
+ink	519	private	亵	-0.25	乺	-4.0
+ink	520	private	乊	-0.25	丹	-4.0
+space	0	private
+key	j	learn
+key	i	learn
+key	e	learn
+key	c	learn
+key	h	learn
+key	u	learn
+at	11	learn
+ink	521	private	乻	0.0	丩	0.0	乚	-1.5
+backspace	0	private
+words
+at	1	private
+quick	522	private	乽	-3.5	丞	-5.0	专	-5.25	乐	-5.25	乩	-5.25
+space	0	learn
+at	6	private
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+new
+ink	521	private	严	-1.5	乲	-1.75	丶	-2.0
+moved	1	learn
+ink	521	learn	仃	-3.5	亭	-3.5	亅	-3.5	乒	-5.0	丟	-6.5
+im	engine-wubi	learn
+im	engine-stroke	learn
+ink	523	learn	上	-0.25	久	-4.0
+ink	524	learn	一	-0.25	举	-4.0
+space	0	learn
+ink	525	learn	上	-0.25	丌	-4.0
+ink	526	learn	一	-0.25	乊	-4.0
+space	0	learn
+key	t	learn
+key	a	learn
+key	z	learn
+key	i	learn
+at	7	learn
+ink	527	learn	丝	-0.25	亜	-0.25	丵	-0.25	亃	-0.5
+backspace	0	learn
+ink	528	learn	上	-0.25	亗	-4.0
+ink	529	learn	一	-0.25	举	-4.0
+space	0	learn
+key	t	learn
+key	a	learn
+key	z	learn
+key	i	learn
+at	15	learn
+ink	530	learn	人	-1.75	丛	-2.0	争	-3.5
+backspace	0	learn
+words
+down	0	learn
+ink	531	learn	亅	-0.25	乎	-4.0
+ink	532	learn	产	-0.25	万	-4.0
+space	0	learn
+key	e	learn
+key	r	learn
+key	c	learn
+key	h	learn
+key	u	learn
+at	7	learn
+ink	533	learn	乌	-2.0	並	-2.0	乎	-2.25	万	-2.5
+backspace	0	learn
+ink	534	learn	亅	-0.25	亨	-4.0
+ink	535	learn	产	-0.25	亸	-4.0
+space	0	learn
+ink	536	learn	亅	-0.25	亦	-4.0
+ink	537	learn	产	-0.25	乶	-4.0
+space	0	learn
+key	e	learn
+key	r	learn
+key	c	learn
+key	h	learn
+key	u	learn
+at	10	learn
+ink	538	learn	丂	-3.75	临	-5.25	亍	-6.75
+backspace	0	learn
+words
+ink	539	learn	仅	-0.25	丟	-4.0
+ink	540	learn	互	-0.25	上	-4.0
+space	0	learn
+ink	541	learn	仅	-0.25	亟	-4.0
+ink	542	learn	互	-0.25	三	-4.0
+space	0	learn
+words
+ink	543	learn	亼	-4.5	么	-4.5	今	-4.75	乗	-5.0	争	-5.0
+ink	543	learn	丅	-3.5	乸	-3.5	乏	-5.0	万	-5.25	举	-5.5	乊	-5.5
+ink	544	learn	丁	-0.75	亍	-1.0	乼	-1.25
+enter	0	learn
+im	engine-stroke	learn
+key	z	learn
+key	p	learn
+ink	545	learn	主	-4.25	亟	-5.75	丹	-7.25	丮	-8.75
+ink	546	learn	両	-3.5	京	-3.5
+ink	546	learn	乆	-2.0	习	-3.5	乴	-3.5
+ink	547	learn	仅	-4.0	临	-4.0	丢	-5.5	亁	-5.75	七	-7.25
+ink	547	learn	于	-4.5	么	-4.75
+ink	547	learn	丧	-3.25	书	-3.25	亣	-4.75
+ink	548	learn	乙	-2.5
+ink	548	learn	乑	-3.25	丳	-4.75	亵	-4.75
+ink	549	learn	亣	-0.25	乵	-0.5
+mark	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	550	private	乌	-4.0	亚	-4.25	亲	-5.75	亱	-6.0
+ink	550	private	乀	-4.25	些	-5.75	亂	-5.75	亪	-5.75	丘	-7.25	亸	-8.75
+ink	551	learn	亪	-4.0	乿	-5.5
+ink	551	learn	乛	-4.5	习	-6.0	丹	-6.25
+ink	551	learn	乻	-4.0	也	-4.25
+ink	552	learn	亪	-2.75	乃	-3.0	丅	-3.0	东	-3.0
+ink	552	learn	乵	-4.25	丒	-4.5
+ink	553	learn	亸	-4.75	九	-6.25	乌	-6.5
+ink	553	learn	丞	-0.25	仅	-0.5	交	-2.0	丨	-2.25	𠜎	-2.5
+pick	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	554	learn	乨	-4.5
+ink	554	learn	乘	-3.5	丬	-3.75
+ink	554	learn	乡	-3.0	亯	-3.25	乧	-3.25	乮	-4.75
+ink	555	learn	亭	-1.75	业	-1.75	乗	-1.75	亏	-3.25	乍	-3.25
+ink	555	learn	于	-2.25
+ink	555	learn	乓	-1.5	九	-3.0
+enter	0	learn
+moved	2	learn
+up	0	learn
+im	engine-stroke	learn
+key	z	learn
+key	s	learn
+key	z	learn
+key	s	learn
+enter	0	learn
+ink	556	learn	下	-4.5	乶	-4.5	両	-4.75
+ink	556	learn	丁	-1.75	乫	-1.75
+ink	556	learn	中	-4.0	争	-5.5	乫	-5.5
+im	engine-wubi	learn
+key	a	learn
+key	b	learn
+key	s	learn
+ink	557	learn	乧	-3.75	亮	-5.25	乬	-5.5	丅	-7.0	井	-7.0
+ink	558	learn	丩	-0.75	临	-2.25	亜	-2.25
+ink	558	learn	云	-3.25	亍	-3.5	丘	-3.5
+ink	558	learn	乬	-4.25	义	-5.75
+pick	0	learn
+ink	559	learn	为	0.0	乖	-1.5
+ink	559	learn	丘	-4.5	乸	-6.0
+space	0	learn
+words
+ink	557	learn	亙	-2.75	丁	-4.25
+ink	560	private	丱	-3.75	乲	-5.25
+ink	560	private	亥	-1.25	丿	-2.75	云	-4.25
+nine	2	learn
+backspace	0	learn
+new
+backspace	0	learn
+ink	559	private
+space	0	learn
+space	0	learn
+im	engine-stroke	learn
+key	n	learn
+key	p	learn
+key	n	learn
+backspace	0	learn
+moved	1	private
+im	engine-stroke	learn
+key	s	learn
+enter	0	learn
+ink	561	learn	乫	-2.25	亡	-3.75	亶	-4.0	乙	-4.0
+ink	562	learn	乣	-3.0	亐	-3.25	乵	-3.25	争	-3.25
+ink	563	learn	丩	-0.5	一	-0.75
+ink	563	learn	丙	-3.5
+ink	563	learn	丑	-3.25	乻	-3.25	丂	-3.25	乙	-4.75
+space	2	learn
+ink	563	learn
+ink	561	learn	井	-4.5	亇	-6.0	乥	-6.0	串	-7.5
+quick	564	learn	丶	0.0	上	-0.25	丛	-0.5	丆	-0.75	丌	-0.75
+ink	565	learn	个	-3.75	串	-4.0
+ink	565	learn	亩	-4.5	丿	-6.0	亴	-6.0	亾	-7.5	乷	-7.75
+enter	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	private
+ink	564	private
+ink	566	learn	丬	-0.25	乫	-4.0
+ink	567	learn	丏	-0.25	丳	-4.0
+space	0	learn
+ink	568	learn	丬	-0.25	丱	-4.0
+ink	569	learn	丏	-0.25	什	-4.0
+space	0	learn
+ink	570	learn	丬	-0.25	买	-4.0
+ink	571	learn	丏	-0.25	乿	-4.0
+space	0	learn
+key	j	learn
+key	u	learn
+key	e	learn
+key	o	learn
+at	11	learn
+ink	572	learn	仇	-0.75	亁	-2.25	乆	-2.25	享	-2.25	丽	-2.25	乹	-3.75
+backspace	0	learn
+words
+ink	573	learn	亷	-2.5	为	-2.75	仇	-2.75
+ink	574	learn	业	-0.25	乂	-0.25
+ink	574	learn	中	-2.25
+ink	574	learn	乩	-1.5	上	-1.75	为	-1.75	丽	-1.75	亡	-2.0
+pick	0	learn
+key	z	learn
+key	a	learn
+key	i	learn
+key	w	learn
+key	o	learn
+enter	0	learn
+ink	572	learn	丝	-1.0	丶	-1.25	亸	-2.75
+ink	575	learn	亝	-3.75	丵	-5.25	不	-6.75
+ink	575	learn	乌	-3.5	义	-3.75	乗	-4.0	乪	-5.5	七	-5.5
+ink	576	learn	严	-4.75	之	-4.75	丬	-6.25	乌	-6.25
+ink	576	learn	乿	-0.75	乾	-1.0	乹	-1.0	乥	-2.5	仄	-2.75
+ink	577	learn	严	-3.5	丰	-5.0
+ink	577	learn	乶	0.0	乣	-1.5
+ink	577	learn	丞	-3.75	亏	-3.75	亿	-5.25
+ink	578	learn	丿	-1.25	仅	-2.75
+ink	578	learn	亓	0.0	乱	-0.25	两	-1.75	不	-3.25	亪	-3.25
+ink	578	learn	丅	-3.0	丩	-4.5	互	-6.0	丯	-7.5
+at	0	learn
+ink	579	learn	仃	-3.0	产	-3.25
+ink	579	learn	丢	-4.5	乻	-4.75	丑	-5.0	𠜎	-5.0
+ink	579	learn	亰	-2.5	丌	-2.5
+enter	2	learn
+ink	580	learn	亥	-3.5	丫	-3.75	亹	-4.0	丿	-4.25
+mark	0	learn
+backspace	0	learn
+nine	4	learn
+nine	3	learn
+nine	6	learn
+nine	3	learn
+ink	581	learn	乞	-3.75	亀	-5.25	亃	-5.5
+field	0	learn
+ink	580	private
+ink	582	learn	亁	-3.0	乏	-4.5	举	-6.0	仅	-6.25
+ink	582	learn	下	-2.75	亙	-3.0	丣	-3.25
+ink	582	learn	丠	0.0	七	-1.5	丬	-1.75	丅	-3.25	业	-3.25	乱	-3.5
+ink	583	learn	习	-0.25	乆	-1.75	仃	-1.75	乾	-2.0	乓	-2.0	丮	-2.25
+ink	584	learn	仁	-1.5	乛	-3.0	书	-3.25	介	-4.75
+ink	584	learn	丮	-4.75	乑	-5.0	亰	-5.0	亡	-5.25
+ink	584	learn	义	-4.75	井	-6.25	人	-6.5	仈	-6.75	乖	-8.25
+at	0	learn
+ink	585	learn	亳	-3.25	书	-3.5
+ink	585	learn	东	-1.5	仆	-1.5	丽	-1.5
+ink	585	learn	乘	-1.25	乷	-1.5	书	-1.5	乢	-1.5	亷	-1.5	交	-1.5
+ink	586	learn	乏	-4.5	为	-6.0	且	-6.25
+ink	587	learn	亴	-3.5
+ink	587	learn	乹	-2.0	且	-2.25
+ink	588	learn	事	-2.5	亁	-2.5	二	-2.5	么	-4.0	七	-4.0
+ink	588	learn	丷	-0.25	么	-0.25	乊	-0.25
+ink	588	learn	乴	-2.25	且	-3.75	亘	-5.25
+pick	0	learn
+new
+key	g	learn
+key	u	learn
+key	o	learn
+key	j	learn
+key	u	learn
+ink	589	learn	人	-3.5	乖	-3.5	些	-3.75	予	-4.0
+ink	588	learn
+ink	590	learn	丬	-0.25	亠	-4.0
+ink	591	learn	亢	-0.25	並	-4.0
+space	0	learn
+ink	592	learn	丬	-0.25	亩	-4.0
+ink	593	learn	亢	-0.25	乻	-4.0
+space	0	learn
+key	j	learn
+key	u	learn
+key	e	learn
+key	o	learn
+at	18	learn
+ink	594	learn	亄	-4.75	互	-6.25	云	-7.75	丝	-8.0	万	-9.5
+backspace	0	learn
+ink	595	learn	丬	-0.25	乕	-4.0
+ink	596	learn	亢	-0.25	乣	-4.0
+space	0	learn
+words
+ink	596	learn
+quick	597	learn	亮	-4.75	亠	-4.75	义	-4.75	亶	-5.0
+ink	598	learn	丿	-1.0
+ink	598	learn	丞	-0.75
+ink	598	learn	丙	-3.0	丫	-3.25	乪	-3.25	亟	-3.5
+ink	598	learn	业	-1.75	丮	-2.0	串	-2.25	乔	-2.5	丫	-2.5	举	-4.0
+moved	1	learn
+ink	598	learn	万	-4.5	书	-4.5	互	-6.0
+ink	599	learn	乁	-1.25
+ink	599	learn	东	-0.75	严	-0.75	両	-0.75	亾	-2.25	云	-2.25
+ink	599	learn	亃	-3.5	丕	-3.5	个	-3.5	亴	-5.0	乾	-6.5
+ink	600	learn	丽	-1.5
+ink	600	learn	丗	0.0	両	-1.5	丫	-3.0	丸	-3.25
+ink	601	learn	世	-2.75	久	-3.0	亐	-4.5	亥	-4.5	乵	-4.75
+mark	0	learn
+ink	602	learn	乫	-3.75	乕	-3.75	云	-5.25	丧	-5.25	亂	-5.5	丆	-5.75
+ink	603	learn	丘	-0.5	亘	-2.0	云	-3.5
+ink	603	learn	乙	-1.25	乏	-2.75	仂	-4.25	丑	-4.5	丨	-6.0
+ink	604	learn	乫	-3.75
+ink	604	learn	丌	-2.25	京	-3.75	亷	-5.25	乐	-5.5
+ink	605	learn	亁	-2.75	乡	-3.0	乷	-4.5	亽	-4.5	亣	-6.0
+ink	605	learn	𠜎	-0.5	亷	-2.0	仂	-2.0
+mark	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+key	m	learn
+key	j	learn
+key	i	learn
+key	a	learn
+ink	606	learn	丈	-3.25	亨	-4.75	井	-4.75	丳	-4.75	乹	-5.0	义	-6.5
+ink	607	learn	临	-0.25	亼	-1.75	亘	-3.25	乚	-3.25	亿	-3.25	亽	-4.75
+ink	608	learn	丁	-3.5
+ink	608	learn	也	-2.5	五	-2.75
+ink	608	learn	乞	0.0	乮	0.0	乺	0.0	介	-1.5	临	-1.75
+space	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	607	learn	五	-4.0	乥	-4.25	乮	-5.75	亱	-6.0	亠	-6.25	串	-6.5
+key	l	learn
+key	v	learn
+key	e	learn
+key	l	learn
+key	a	learn
+key	i	learn
+ink	609	learn	亚	-4.0	七	-5.5
+key	d	learn
+key	a	learn
+enter	0	learn
+ink	610	learn	亥	-3.75
+ink	610	learn	乭	-4.25	乽	-4.5	丵	-6.0	亵	-6.25
+ink	611	learn	乓	-4.25	乚	-4.25
+ink	611	learn	个	-2.0	乾	-2.0	丅	-2.0	于	-2.0	亾	-2.25
+ink	611	learn	业	-2.0	临	-2.0	亨	-3.5	严	-3.75	亿	-5.25
+ink	612	learn	丫	-1.5	丝	-3.0
+ink	612	learn	上	-0.5	亟	-2.0	介	-3.5	乓	-3.75
+at	0	learn
+ink	613	private	人	-4.75	仇	-6.25	亻	-6.5	丁	-6.75	丅	-7.0	亏	-7.25
+ink	614	learn	亾	-0.25
+ink	614	learn	亠	-2.0	于	-3.5
+ink	614	learn	两	-1.0	丠	-1.0
+at	0	learn
+pick	0	private
+key	j	learn
+key	i	learn
+key	a	learn
+key	n	learn
+key	e	learn
+key	r	learn
+enter	0	learn
+down	0	learn
+im	engine-wubi	learn
+key	f	learn
+backspace	0	learn
+ink	615	learn	乲	-2.25	亐	-2.25	丷	-2.25
+ink	615	learn	三	-4.25	乿	-4.25	事	-5.75
+enter	0	learn
+ink	616	learn	仂	-1.25	仅	-1.25	亿	-2.75
+ink	616	learn	乀	-3.5
+ink	616	learn	亭	-3.25	为	-4.75	丵	-6.25	争	-7.75	乖	-7.75	书	-8.0
+ink	617	learn	乶	-4.75
+ink	617	learn	丸	-0.75	与	-2.25	义	-2.5	乨	-2.75
+mark	0	learn
+ink	618	private	乵	-3.75	丹	-3.75	亿	-5.25	亥	-5.5
+ink	619	private	丼	-1.75	乄	-1.75	仁	-1.75	亘	-3.25	乁	-3.5
+ink	620	private	乱	-3.0	丛	-3.0	丨	-3.0	丕	-3.0
+ink	621	private	亮	-0.75
+ink	621	private	久	-0.25	丅	-0.5
+at	2	private
+key	a	private
+key	n	private
+key	a	private
+key	i	private
+ink	622	learn	予	-0.75	丆	-2.25
+new
+moved	1	learn
+backspace	0	learn
+backspace	0	private
+ink	623	learn	二	-3.5	亖	-5.0
+ink	623	learn	亯	-2.25	亚	-2.25	乤	-2.5	亱	-2.5
+ink	624	learn	丈	-2.0	云	-2.0
+ink	625	learn	之	-2.0	亱	-2.25	乹	-2.5	乕	-2.75
+ink	626	learn	亡	-4.75
+ink	626	learn	临	-4.5
+ink	626	learn	丟	-3.0	亴	-4.5	亼	-4.5	专	-4.5
+ink	627	learn	丷	-1.0	习	-2.5	丌	-4.0
+ink	627	learn	亨	-4.25	乻	-4.5
+ink	627	learn	丁	-1.0	丂	-1.25	丝	-2.75
+ink	628	learn	亠	-3.25	亹	-4.75	丳	-4.75	亏	-5.0	五	-5.0
+ink	628	learn	乤	-1.0
+ink	628	learn	人	-1.75	乨	-2.0
+ink	629	learn	乳	-1.25	久	-1.25	今	-1.25	亢	-1.5	享	-1.75	乑	-1.75
+space	0	learn
+ink	630	learn	乣	-4.0
+ink	630	learn	乚	-3.25	丛	-4.75	乀	-6.25	乡	-7.75	亥	-8.0
+ink	630	learn	丅	-0.5	举	-2.0
+space	0	learn
+words
+ink	629	learn	乼	-4.25	亨	-4.5
+backspace	0	learn
+key	a	learn
+key	j	learn
+key	i	learn
+key	a	learn
+key	n	learn
+key	g	learn
+pick	0	learn
+backspace	0	learn
+pick	4	learn
+quick	631	learn	丷	-1.0	亥	-1.25	乎	-2.75	亡	-2.75
+ink	632	learn	仇	-0.25	乤	-1.75
+ink	633	learn	乁	-4.5
+ink	633	learn	亸	-0.5	一	-0.5
+ink	633	learn	乣	-2.5	丬	-2.5	乑	-4.0
+ink	634	learn	丕	-4.75	仇	-5.0	乹	-6.5	产	-6.75
+ink	635	learn	丸	-3.75	丫	-5.25	亘	-5.25	亏	-6.75	丙	-7.0
+ink	635	learn	亩	-2.75	不	-4.25
+ink	635	learn	仈	-2.25	亽	-2.5	丐	-2.75	云	-2.75	乁	-2.75
+pick	0	learn
+ink	636	learn	丿	-0.25	与	-4.0
+ink	637	learn	亝	-0.25	亖	-4.0
+space	0	learn
+key	h	learn
+key	e	learn
+key	j	learn
+key	u	learn
+key	e	learn
+at	14	learn
+ink	638	learn	乂	-3.5	仉	-5.0	乔	-6.5	人	-8.0	东	-8.25
+backspace	0	learn
+ink	639	learn	丿	-0.25	丏	-4.0
+ink	640	learn	亝	-0.25	仃	-4.0
+space	0	learn
+key	h	learn
+key	e	learn
+key	j	learn
+key	u	learn
+key	e	learn
+at	18	learn
+ink	641	learn	亚	-0.75	丩	-1.0	丢	-2.5	亅	-2.75
+backspace	0	learn
+words
+ink	642	learn	丽	-0.25	丬	-4.0
+ink	643	learn	乻	-0.25	乥	-4.0
+space	0	learn
+key	l	learn
+key	a	learn
+key	i	learn
+key	l	learn
+key	e	learn
+at	4	learn
+ink	644	learn	亐	-3.75	丈	-5.25	乇	-5.5	並	-7.0	乍	-7.0
+backspace	0	learn
+ink	645	learn	丽	-0.25	乛	-4.0
+ink	646	learn	乻	-0.25	乽	-4.0
+space	0	learn
+key	l	learn
+key	a	learn
+key	i	learn
+key	l	learn
+key	e	learn
+at	8	learn
+ink	647	learn	乱	-1.5	乮	-1.75
+backspace	0	learn
+ink	648	learn	丽	-0.25	亓	-4.0
+ink	649	learn	乻	-0.25	丐	-4.0
+space	0	learn
+words
+ink	647	learn	丣	-3.5	乳	-3.75	乯	-5.25	且	-6.75	两	-6.75
+nine	4	learn
+backspace	0	learn
+ink	650	private	丮	-0.25	亙	-4.0
+ink	651	private	丨	-0.25	亁	-4.0
+space	0	private
+key	o	learn
+key	r	learn
+key	e	learn
+key	n	learn
+at	8	learn
+ink	652	private	乻	-3.75	乽	-3.75	丅	-3.75	乆	-5.25	什	-5.25
+backspace	0	private
+ink	653	private	丮	-0.25	中	-4.0
+ink	654	private	丨	-0.25	乏	-4.0
+space	0	private
+words
+moved	1	learn
+ink	655	learn	丌	-0.75	亃	-2.25
+at	2	learn
+ink	656	learn	乾	-1.75	仆	-3.25	丹	-3.25	丽	-3.5	亞	-3.75
+ink	657	learn	乗	-4.25	丷	-4.25
+ink	658	learn	両	-0.25	乒	-0.25
+ink	658	learn	丏	-3.0	互	-3.25	亩	-3.25	乷	-3.5
+space	0	learn
+im	engine-stroke	learn
+key	z	learn
+key	p	learn
+key	s	learn
+key	z	learn
+space	0	learn
+ink	659	learn	产	-2.25	也	-2.25	亞	-3.75	业	-3.75
+ink	659	learn	东	-2.25	乽	-2.5	亞	-4.0	乹	-5.5	亐	-5.5
+ink	660	learn	乆	-1.5	丧	-1.5	丮	-3.0
+ink	661	learn	丂	-0.25	丸	-0.5
+ink	661	learn	亽	-3.25	乗	-3.25	乹	-3.25
+ink	662	learn	乱	-4.75	乺	-6.25	丫	-7.75
+space	0	learn
+nine	3	learn
+nine	3	learn
+nine	4	learn
+nine	6	learn
+nine	6	learn
+ink	663	learn	亐	-1.25	乲	-1.5	𠜎	-1.75	买	-1.75	之	-2.0	乐	-3.5
+ink	664	learn	不	-2.5
+ink	664	learn	仃	-4.5	乗	-4.75	亟	-6.25	丨	-7.75	乐	-8.0
+ink	664	learn	乻	-4.25	亟	-4.25	乌	-4.5
+at	0	learn
+quick	665	learn	乙	-0.25	丸	-0.5	串	-2.0	云	-3.5
+ink	666	learn	人	-0.25	乌	-1.75	仆	-3.25	乐	-3.25	九	-4.75	乼	-5.0
+ink	667	learn	乸	-2.25	书	-2.25	両	-2.5	亣	-2.5	乍	-2.5
+ink	667	learn	丰	-4.0	仂	-4.0	亥	-5.5	乳	-5.5	乧	-5.5	乐	-5.75
+key	n	learn
+key	i	learn
+key	l	learn
+key	a	learn
+key	i	learn
+space	0	learn
+new
+ink	667	learn
+down	0	private
+up	0	learn
+ink	666	learn
+ink	668	private	乲	-3.25
+ink	668	private	亴	-0.75	丅	-2.25	亨	-2.5
+ink	668	private	乖	-2.0	丿	-2.25	乃	-2.25	丳	-2.5	仁	-2.5	乔	-4.0
+ink	669	private	乎	-2.25	三	-2.25
+ink	670	private	仅	-1.25	乒	-1.5	乛	-1.75
+ink	671	private	于	-1.75	事	-1.75
+ink	671	private	乲	-4.25	什	-4.5	乀	-4.75	乁	-5.0	亚	-6.5	串	-8.0
+enter	0	private
+nine	6	learn
+ink	672	learn	乻	-3.75	乕	-4.0	丧	-4.0
+enter	0	learn
+backspace	0	learn
+ink	671	learn
+key	j	learn
+key	i	learn
+key	a	learn
+key	z	learn
+key	a	learn
+key	i	learn
+ink	673	learn	乡	-0.75	丝	-2.25
+ink	674	learn	丙	-1.75	予	-3.25	乚	-3.25	仅	-3.25	乬	-4.75
+ink	674	learn	乽	-1.25	亿	-1.25
+ink	675	learn	为	-0.5	丧	-2.0	予	-3.5
+ink	675	learn	七	-2.5	丆	-4.0	亍	-4.25	亐	-5.75	丌	-6.0
+ink	675	learn	丛	-2.75	乕	-3.0	乖	-4.5
+ink	676	learn	乓	-3.0	乀	-3.0	一	-3.0	亶	-3.25	乐	-3.5	並	-3.5
+enter	0	learn
+key	a	learn
+key	n	learn
+space	0	learn
+field	0	learn
+quick	677	learn	丑	-1.75	丠	-1.75	丗	-3.25	义	-3.25	七	-3.25
+ink	678	learn	丙	-3.75	且	-3.75	亇	-4.0	习	-4.25	乁	-4.5	亡	-4.5
+ink	679	learn	乾	-0.75
+ink	679	learn	丯	-1.5	亇	-1.5	严	-1.75	亼	-2.0
+ink	679	learn	亀	-2.25	亲	-2.5	井	-4.0	亪	-5.5	亃	-7.0	享	-7.25
+ink	680	learn	丷	-0.75	亥	-2.25	乃	-2.25
+ink	680	learn	丆	-0.75	今	-0.75
+ink	680	learn	举	-0.25	亜	-0.25
+ink	681	learn	丒	-1.5	亱	-3.0	亜	-3.0	丵	-3.0	丆	-3.0
+ink	681	learn	不	-3.5	乄	-3.75	且	-4.0	乍	-4.0	亜	-5.5	乪	-5.5
+down	0	learn
+key	n	learn
+key	a	learn
+backspace	0	learn
+ink	682	learn	乯	-3.25	不	-3.25	乍	-4.75	乾	-4.75	亹	-4.75
+pick	0	learn
+up	0	learn
+ink	683	learn	亟	-4.5	亢	-4.75	上	-6.25	为	-6.25	亷	-7.75
+ink	684	learn	乡	-0.25	京	-0.5	丷	-2.0	丱	-3.5	买	-5.0
+ink	684	learn	亡	-3.75	乾	-4.0	乏	-5.5
+ink	685	learn	严	-0.5	亥	-0.5
+ink	685	learn	亷	-2.5	仂	-4.0	亦	-4.25	丈	-4.5	产	-6.0
+ink	686	learn	亩	-4.25	些	-4.25
+ink	686	learn	亹	-3.5	二	-3.5	亩	-5.0	主	-5.0	乇	-5.25	乖	-5.5
+backspace	0	learn
+backspace	0	learn
+backspace	0	private
+nine	3	learn
+nine	2	learn
+nine	4	learn
+nine	6	learn
+nine	4	learn
+space	0	learn
+words
+backspace	0	learn
+words
+moved	2	learn
+im	engine-wubi	learn
+new
+key	q	learn
+key	u	learn
+key	a	learn
+key	n	learn
+ink	687	learn	丹	-4.25	人	-4.5	么	-6.0	乪	-6.25
+key	c	learn
+key	h	learn
+key	a	learn
+key	n	learn
+key	g	learn
+pick	0	learn
+im	engine-stroke	learn
+key	z	learn
+key	h	learn
+space	0	learn
+ink	688	learn	三	0.0	丛	0.0	两	-1.5
+ink	688	learn	丑	-4.0	乹	-4.0
+ink	688	learn	买	-1.5	三	-1.75	万	-1.75
+ink	689	learn	亂	-2.5	亪	-4.0	乖	-4.0
+ink	689	learn	亻	-0.25	亮	-1.75	乳	-1.75
+ink	689	learn	乃	-3.0	争	-4.5	之	-6.0	亣	-6.25	与	-6.5
+mark	0	learn
+ink	690	learn	丄	-3.75	了	-5.25
+ink	690	learn	乣	-2.0	丨	-2.0	万	-2.25	人	-3.75
+ink	691	learn	乎	-3.75	亓	-5.25	乬	-5.5	乄	-5.5
+ink	692	learn	丵	-0.25	亼	-4.0
+ink	693	learn	乤	-0.25	与	-4.0
+space	0	learn
+ink	694	learn	丵	-0.25	丘	-4.0
+ink	695	learn	乤	-0.25	丬	-4.0
+space	0	learn
+ink	696	learn	丵	-0.25	乵	-4.0
+ink	697	learn	乤	-0.25	义	-4.0
+space	0	learn
+key	j	learn
+key	i	learn
+key	a	learn
+key	n	learn
+key	e	learn
+key	r	learn
+at	6	learn
+ink	698	learn	中	-0.25	乾	-0.5	丱	-2.0	乫	-2.0	亵	-3.5
+backspace	0	learn
+words
+im	engine-shuangpin	private
+ink	699	learn	丵	-1.5	丱	-1.75	争	-3.25	业	-4.75
+moved	1	learn
+nine	4	learn
+nine	6	learn
+nine	2	learn
+nine	3	learn
+ink	700	private	仆	-2.0	亓	-3.5	丞	-3.5	亮	-3.5	亰	-5.0
+down	0	learn
+mark	0	learn
+ink	700	learn
+pick	6	private
+im	engine-pinyin	learn
+key	x	learn
+key	i	learn
+key	a	learn
+key	n	learn
+key	g	learn
+pick	0	learn
+quick	701	learn	亭	-2.25	乌	-3.75	乽	-3.75
+ink	702	learn	买	-2.75	乀	-2.75	些	-2.75	乾	-4.25	事	-5.75	之	-7.25
+space	2	learn
+ink	700	learn	七	-3.75	亗	-3.75
+ink	703	learn	不	-1.0
+ink	703	learn	串	-1.0	丵	-1.0	丝	-2.5
+at	0	learn
+key	h	learn
+key	e	learn
+key	j	learn
+key	u	learn
+key	e	learn
+space	0	learn
+backspace	0	learn
+backspace	0	learn
+moved	2	learn
+down	0	learn
+im	engine-pinyin	learn
+ink	702	learn
+im	engine-stroke	learn
+key	h	learn
+ink	704	learn	业	-0.75	亩	-0.75	乪	-0.75	亟	-2.25	亽	-3.75	亁	-4.0
+ink	705	private	也	0.0	亅	0.0
+ink	705	private	丿	-2.75	乩	-3.0	丛	-3.25
+ink	705	private	亸	-1.25	亻	-1.25	乖	-2.75	乭	-2.75	亱	-4.25
+ink	706	private	七	-2.5	临	-2.5	亢	-4.0	仃	-5.5	丼	-5.5
+ink	706	private	九	-4.75	严	-4.75	不	-5.0	交	-5.25	了	-5.5	乤	-7.0
+ink	707	private	仅	0.0	亓	-0.25	些	-0.25
+ink	707	private	乲	-4.25	乮	-4.25	予	-4.5	丨	-4.5
+ink	708	private	亦	-0.5
+ink	708	private	丼	-3.5	亦	-5.0	乄	-5.0
+ink	708	private	乜	-3.25	乓	-3.5	亨	-5.0	亃	-6.5	仇	-6.75	乹	-6.75
+mark	0	private
+ink	709	learn	乸	-1.0	亼	-2.5	亄	-2.75	乁	-2.75	不	-3.0
+ink	709	learn	丧	-3.75	仁	-4.0	乼	-4.0	乍	-5.5	仆	-7.0
+ink	710	learn	乑	-3.5
+ink	710	learn	乣	-2.75	一	-3.0	丱	-3.25	乕	-4.75	乺	-6.25
+ink	710	learn	亱	-1.0	乑	-2.5
+ink	711	learn	亮	-3.75	亠	-3.75
+ink	711	learn	丩	-3.25	乺	-3.5	亖	-3.5
+ink	711	learn	乵	-3.5	丱	-5.0	乥	-5.0	仅	-5.25	乒	-5.25	五	-5.25
+im	engine-wubi	learn
+key	t	learn
+key	y	learn
+pick	0	learn
+key	m	learn
+key	e	learn
+key	n	learn
+key	t	learn
+key	a	learn
+ink	712	learn	乷	-2.0	亾	-2.25	亖	-2.5	丝	-4.0	义	-5.5
+new
+ink	713	learn	丣	-0.25	丵	-4.0
+ink	714	learn	乓	-0.25	亿	-4.0
+space	0	learn
+key	m	learn
+key	a	learn
+key	n	learn
+key	g	learn
+key	o	learn
+key	u	learn
+at	16	learn
+ink	715	learn	丕	-3.5	乭	-3.5	业	-5.0	世	-5.0
+backspace	0	learn
+ink	716	learn	丣	-0.25	买	-4.0
+ink	717	learn	乓	-0.25	乇	-4.0
+space	0	learn
+words
+key	o	learn
+key	u	learn
+space	0	learn
+pick	3	learn
+ink	718	learn	乩	-3.25	丢	-3.5	乫	-3.5	下	-3.5
+ink	718	learn	丠	-4.5	亡	-4.5	亟	-4.75
+ink	718	learn	亸	-2.5	为	-4.0	丅	-5.5	互	-7.0	与	-7.25
+ink	719	learn	乱	-1.0	乴	-1.0	亽	-1.25	乌	-2.75
+enter	0	learn
+im	engine-wubi	private
+key	r	private
+key	r	private
+key	s	private
+key	l	private
+space	0	private
+ink	720	learn	乾	-4.75	与	-4.75	丁	-6.25	乧	-6.5	亹	-8.0
+ink	720	learn	乺	0.0	丧	-0.25	乮	-0.5	亮	-2.0	丅	-2.0
+ink	721	learn	亷	-2.5	与	-4.0	乾	-4.0	亸	-4.25	人	-5.75
+ink	721	learn	亻	-0.5	亠	-2.0	亾	-3.5	亊	-5.0
+ink	722	learn	东	-2.25	丼	-2.5	亃	-4.0	亹	-4.25
+ink	722	learn	乙	-4.0	五	-4.25	乹	-4.25	串	-4.25	乬	-5.75	乭	-7.25
+ink	723	learn	亭	-0.75	丢	-2.25	享	-3.75	丁	-5.25
+ink	724	learn	么	-0.75	乕	-1.0
+ink	724	learn	乡	-0.75	习	-1.0	亨	-2.5	丮	-2.75	亮	-4.25
+ink	725	learn	乞	-4.75	乤	-5.0	乄	-5.0
+ink	725	learn	乲	-2.75	丣	-3.0	乨	-3.0	並	-3.0	丙	-3.25
+space	2	learn
+backspace	0	learn
+backspace	0	learn
+nine	6	private
+nine	3	private
+nine	3	private
+space	0	private
+im	engine-wubi	learn
+key	a	learn
+key	i	learn
+backspace	0	learn
+ink	726	learn	丣	0.0	亵	-1.5	亩	-1.75	互	-1.75	乯	-1.75
+ink	727	learn	亱	-3.5	仁	-3.5	介	-3.75	亢	-5.25	乬	-5.5
+ink	728	private	乔	-4.5
+ink	728	private	万	-3.0	丣	-3.25	丁	-4.75
+ink	728	private	乫	-3.25	与	-3.25
+ink	729	private	乙	-1.5	丯	-1.5
+ink	730	private	仇	-3.0	临	-3.0	丷	-3.25
+ink	730	private	丌	-4.5	仁	-4.75	今	-6.25	不	-6.25	亷	-7.75
+ink	731	private	丮	-0.75	乘	-0.75	乡	-1.0	乎	-2.5	亿	-2.5
+ink	731	private	仂	-3.75	仁	-5.25	亍	-5.25	买	-5.5
+at	0	private
+im	engine-pinyin	learn
+backspace	0	learn
+backspace	0	private
+backspace	0	learn
+ink	732	learn	亝	-4.75	亱	-5.0	丌	-5.25	乱	-5.5	东	-5.75
+ink	733	learn	乊	-0.25	亶	-4.0
+ink	734	learn	亵	-0.25	乩	-4.0
+space	0	learn
+ink	735	learn	乊	-0.25	个	-4.0
+ink	736	learn	亵	-0.25	久	-4.0
+space	0	learn
+ink	737	learn	乊	-0.25	亄	-4.0
+ink	738	learn	亵	-0.25	丕	-4.0
+space	0	learn
+words
+ink	739	learn	仉	-0.25	产	-4.0
+ink	740	learn	亘	-0.25	乏	-4.0
+space	0	learn
+ink	741	learn	仉	-0.25	丼	-4.0
+ink	742	learn	亘	-0.25	么	-4.0
+space	0	learn
+ink	743	learn	仉	-0.25	乏	-4.0
+ink	744	learn	亘	-0.25	亳	-4.0
+space	0	learn
+words
+down	0	private
+down	0	learn
+im	engine-shuangpin	learn
+ink	745	learn	両	-2.75	乥	-3.0	亾	-3.0
+ink	745	learn	乾	-1.75	三	-1.75	乖	-1.75	亱	-2.0	丫	-2.0
+ink	745	learn	乢	-4.0	丝	-4.25	串	-4.25	亰	-4.5	三	-4.5	习	-4.5
+mark	0	learn
+im	engine-wubi	learn
+key	v	learn
+key	r	learn
+backspace	0	learn
+ink	746	learn	亥	-2.25	亽	-2.5	亩	-4.0
+ink	747	learn	亣	-1.0	万	-1.0	一	-1.25	丸	-1.5	丿	-1.75
+ink	747	learn	亰	-2.25	介	-3.75	亃	-4.0	亿	-5.5	业	-5.5
+ink	748	learn	乳	-4.75
+ink	748	learn	乄	-0.25	亝	-1.75	乔	-2.0	严	-2.0	乜	-2.25	亊	-3.75
+ink	749	learn	书	-2.75	亰	-3.0	主	-4.5	也	-4.75
+pick	2	learn
+ink	750	learn	乀	-0.5	乩	-0.75
+ink	751	learn	乻	-1.25	亲	-2.75	九	-4.25	乚	-5.75
+ink	752	learn	丸	-3.5	亟	-3.75	丱	-3.75	也	-3.75
+ink	752	learn	乘	-2.5	一	-4.0
+ink	753	learn	丗	-4.75	乌	-5.0	亣	-5.25	乑	-5.5	丽	-5.75
+mark	0	learn
+backspace	0	learn
+backspace	0	learn
+key	o	learn
+key	t	learn
+key	a	learn
+ink	754	learn	丼	-2.75	云	-3.0
+im	engine-pinyin	learn
+key	d	learn
+key	e	learn
+key	t	learn
+key	a	learn
+key	t	learn
+key	a	learn
+backspace	0	learn
+ink	753	learn
+ink	755	learn	乍	-1.75	乾	-3.25	乂	-4.75	亦	-5.0
+pick	7	learn
+new
+nine	2	learn
+nine	3	learn
+nine	4	learn
+nine	2	learn
+backspace	0	learn
+im	engine-stroke	learn
+key	s	learn
+space	0	learn
+ink	756	learn	义	-2.0	么	-3.5
+ink	757	learn	丘	-4.5	五	-4.75	丮	-5.0	亯	-6.5
+ink	758	learn	亀	-1.25	丗	-1.25	亂	-1.25
+ink	758	learn	乓	-1.25	丟	-1.25	亚	-1.5	亮	-1.75	习	-2.0	亡	-2.0
+ink	759	learn	亊	-3.5	亻	-3.75	一	-3.75
+ink	759	learn	亪	-0.25
+ink	759	learn	丒	-4.25	云	-5.75	为	-5.75	乙	-5.75
+enter	0	learn
+ink	760	learn	乭	-2.75	专	-2.75	习	-4.25	为	-4.5
+ink	760	learn	𠜎	-2.75	亳	-2.75	乱	-3.0
+ink	760	learn	亲	-3.75	丐	-4.0	万	-5.5	亯	-5.75	乤	-5.75
+ink	761	learn	乷	-2.5	乛	-4.0	亴	-4.0	串	-4.0	乩	-4.25
+ink	761	learn	乻	-1.5	乓	-1.75	丯	-2.0	丆	-2.25	丽	-3.75
+ink	762	learn	乩	-4.0
+ink	762	learn	亜	-0.75	丆	-1.0	业	-1.25	丙	-1.25
+ink	762	learn	乗	-1.75	亸	-3.25	仃	-3.25
+ink	763	learn	丮	-3.25	丳	-3.5	亰	-5.0	交	-6.5	丁	-8.0	乴	-8.0
+mark	0	learn
+words
+ink	764	learn	並	-3.25	丏	-3.25	乽	-3.25
+ink	764	learn	丘	0.0	丈	-0.25	为	-1.75	丹	-3.25	两	-3.5
+ink	765	learn	交	-0.25	丒	-0.25	丰	-0.25	东	-1.75	亨	-1.75
+ink	765	learn	丂	-0.75	丧	-1.0	严	-2.5	中	-2.75	乢	-3.0
+ink	765	learn	仆	-1.75	乒	-2.0	中	-2.0
+enter	2	learn
+ink	766	learn	乂	-1.5	乭	-3.0	亗	-3.0	买	-4.5
+ink	766	learn	乼	-0.75	亓	-2.25	丐	-2.25
+ink	766	learn	乣	-1.5	五	-1.5	乡	-1.75	了	-2.0
+ink	767	learn	今	-3.25
+ink	767	learn	些	-0.5	严	-2.0	二	-2.0
+ink	767	learn	乍	-4.25	乴	-4.5	云	-6.0	乖	-7.5	亝	-7.75	专	-7.75
+ink	768	learn	亾	-1.75	亇	-1.75	习	-2.0	仈	-2.0
+ink	768	learn	乹	-3.75	丿	-4.0	亏	-5.5	三	-7.0	亥	-8.5	乺	-8.75
+ink	769	learn	什	-3.75	亅	-4.0	丟	-5.5	乘	-5.75	乓	-5.75
+ink	769	learn	乙	-3.75	井	-5.25	丼	-6.75	乌	-8.25	丂	-8.25
+ink	769	learn	乢	-2.25	乁	-2.25	丗	-2.5	七	-2.75	乺	-4.25
+ink	769	learn
+key	j	learn
+key	i	learn
+key	a	learn
+space	0	learn
+ink	770	learn	亅	-2.25	丳	-2.5	亡	-2.5	亥	-2.75	什	-3.0	亃	-4.5
+space	0	learn
+ink	771	learn	仇	0.0	丬	0.0
+ink	772	learn	交	0.0	乕	-1.5	乷	-3.0
+ink	772	learn	亱	-4.75
+ink	772	learn	乣	-0.75	亯	-2.25	上	-2.25	乒	-2.25	乼	-2.5
+ink	773	learn	乻	-1.25
+ink	773	learn	亐	-1.0
+ink	773	learn	亭	-0.75	乓	-2.25	产	-2.25
+ink	774	learn	乓	-2.25	乃	-2.5	乴	-2.75
+ink	774	learn	予	-1.75	书	-1.75
+ink	774	learn	乁	-0.25	亡	-0.25	丮	-0.5
+enter	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	775	learn	什	-3.5	乒	-5.0	乾	-5.0
+ink	775	learn	串	-0.25	仃	-1.75	亏	-3.25
+im	engine-wubi	learn
+key	b	learn
+key	a	learn
+pick	0	learn
+im	engine-stroke	learn
+key	z	learn
+ink	776	learn	享	-0.5	乳	-2.0	丑	-2.25	乶	-2.25
+key	g	learn
+key	u	learn
+key	o	learn
+key	a	learn
+key	t	learn
+key	a	learn
+pick	0	learn
+ink	777	learn	今	-2.75	乆	-2.75	亍	-4.25	于	-4.25
+ink	777	learn	乐	-0.5	乾	-0.75	丏	-0.75	乜	-2.25	丹	-2.5
+ink	778	learn	亜	-1.5
+ink	778	learn	乜	-2.5	乫	-2.5
+ink	779	learn	仁	-1.5	与	-1.75	乾	-2.0	乂	-2.0
+ink	779	learn	五	-2.75	乃	-3.0	亻	-3.0	亾	-4.5
+ink	779	learn	丝	-4.5	久	-4.5	产	-6.0
+ink	780	learn	乙	-0.75	亵	-1.0	乿	-1.0	並	-1.0
+ink	780	learn	不	-4.5	乾	-4.5
+ink	780	learn	亸	-2.25	丂	-2.25	亦	-2.25
+key	l	learn
+key	v	learn
+key	e	learn
+key	n	learn
+key	i	learn
+backspace	0	learn
+key	g	learn
+key	e	learn
+key	x	learn
+key	i	learn
+ink	781	learn	丟	-0.75	乲	-0.75	乥	-1.0
+ink	782	learn	丯	-0.25	亪	-1.75	丛	-2.0
+backspace	0	learn
+backspace	0	learn
+ink	783	private	丣	-2.25	丽	-2.5	仇	-2.75	亵	-3.0
+ink	783	private	亊	-3.5	亖	-5.0	亅	-5.0	乔	-6.5	亨	-8.0
+ink	784	private	万	-1.75	亜	-3.25	乌	-4.75	亾	-5.0
+ink	785	private	一	-3.75
+ink	785	private	亮	-0.25	乒	-0.5	乶	-0.5	亂	-2.0	亼	-2.25
+ink	785	private	亻	-2.5	仂	-4.0	亜	-4.25	亢	-4.25	乂	-4.5
+ink	786	learn	乓	-2.75	不	-2.75	亳	-4.25
+ink	787	learn	亀	-0.75	丗	-0.75	人	-0.75
+ink	787	learn	亭	-3.75	乏	-5.25	七	-5.25
+space	0	learn
+field	0	learn
+key	q	learn
+key	u	learn
+key	o	learn
+key	z	learn
+key	i	learn
+ink	788	learn	三	-0.25	丩	-0.25
+new
+space	0	learn
+ink	789	learn	亗	-3.25	仃	-3.25	两	-4.75	丶	-4.75	京	-4.75
+at	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+key	a	learn
+key	n	learn
+key	g	learn
+ink	790	learn	交	-2.5	乃	-4.0	亊	-4.25	亅	-5.75
+ink	791	learn	世	-4.0
+ink	791	learn	乫	-4.25	两	-4.25
+ink	792	learn	丌	-4.5	乩	-4.75
+ink	793	learn	丶	-1.25	𠜎	-2.75	乆	-4.25	临	-4.25
+ink	793	learn	乴	-2.25	乎	-2.5
+im	keyboard-us	learn
+words
+ink	794	learn	仅	-0.25	亮	-4.0
+ink	795	learn	个	-0.25	享	-4.0
+space	0	learn
+key	n	learn
+key	d	learn
+key	e	learn
+key	r	learn
+key	e	learn
+key	n	learn
+at	7	learn
+ink	796	learn	亲	-0.5	京	-0.75	主	-1.0	什	-1.0	乶	-1.25
+backspace	0	learn
+ink	797	learn	仅	-0.25	业	-4.0
+ink	798	learn	个	-0.25	丨	-4.0
+space	0	learn
+key	n	learn
+key	d	learn
+key	e	learn
+key	r	learn
+key	e	learn
+key	n	learn
+at	12	learn
+ink	799	learn	丛	-4.25	亿	-4.5	乮	-4.75	为	-6.25	今	-6.5
+backspace	0	learn
+words
+quick	800	learn	乸	-0.25	亰	-1.75	乑	-3.25
+ink	801	private	乾	-1.5	乬	-1.75	乓	-3.25	举	-3.25
+ink	801	private	亾	-3.5	乙	-5.0
+ink	801	private	乫	-1.0	乡	-1.0	乺	-2.5
+ink	802	private	乔	-1.25	争	-1.25	义	-1.25	之	-1.25	亁	-2.75
+ink	802	private	乖	-1.0	乵	-1.25	什	-2.75
+ink	803	private	亝	-4.5	亰	-4.75	乧	-5.0	亿	-5.25
+ink	803	private	乥	-3.25	乗	-3.5
+ink	803	private	丌	-0.5	丼	-2.0
+ink	804	private	乍	-2.5
+ink	804	private	亟	-2.0
+ink	804	private	人	-4.25	乄	-4.25	丨	-4.25
+pick	0	private
+backspace	0	learn
+backspace	0	learn
+ink	805	learn	丧	-3.75	亷	-5.25	乑	-6.75	乺	-8.25
+ink	805	learn	乤	-2.0	亣	-2.0	丿	-3.5	亟	-3.75	亖	-5.25
+ink	806	learn	乡	-0.5	举	-2.0	亓	-2.0	丳	-2.0
+ink	807	learn	乶	-0.5	亯	-2.0	主	-3.5	为	-5.0
+ink	807	learn	亲	-3.75	人	-4.0	乞	-5.5	丸	-7.0	丟	-7.0	乎	-7.25
+enter	0	learn
+field	0	private
+ink	808	learn	丹	-0.25	亘	-4.0
+ink	809	learn	乄	-0.25	主	-4.0
+space	0	learn
+ink	810	learn	丹	-0.25	乥	-4.0
+ink	811	learn	乄	-0.25	些	-4.0
+space	0	learn
+words
+ink	812	learn	丿	-3.5	丌	-3.75	今	-3.75
+ink	812	learn	亹	-0.25	亵	-1.75	乎	-3.25	亯	-3.5	乁	-3.75
+mark	2	learn
+ink	813	learn	並	-0.25	乇	-0.25
+ink	813	learn	乁	-0.5	乂	-2.0	世	-3.5
+ink	813	learn	乏	-1.75	乐	-1.75	乻	-1.75	乛	-1.75
+enter	0	learn
+im	engine-wubi	learn
+key	j	learn
+key	d	learn
+key	n	learn
+ink	814	learn	亁	-0.25	乀	-1.75	云	-2.0	亙	-3.5
+ink	815	learn	亂	-0.25	举	-0.5
+ink	816	learn	亯	-0.25	亊	-0.5	三	-0.75	产	-1.0
+ink	816	learn	丕	-2.5	丐	-2.5	亁	-2.75
+ink	816	learn	丗	-3.5	亃	-3.5	丄	-3.5	乎	-3.75
+ink	817	learn	亰	-1.25	举	-2.75	乥	-3.0	乀	-4.5	亥	-4.75
+pick	3	learn
+im	engine-pinyin	learn
+ink	818	learn	亸	-1.5	丅	-1.75
+ink	818	learn	乼	-3.75	产	-5.25
+ink	818	learn	丹	-0.25	乢	-0.5	乇	-0.5	亲	-0.5	丸	-2.0
+ink	819	learn	七	-3.75
+ink	819	learn	乛	-1.5	乣	-3.0	介	-3.0	亽	-4.5	乕	-6.0
+pick	0	learn
+ink	820	learn	乊	-0.5
+ink	820	learn	仇	-2.5	丸	-4.0	丩	-5.5	事	-7.0	下	-7.25	亥	-8.75
+ink	821	learn	亓	-0.5	亳	-2.0	东	-3.5	乀	-3.75	丑	-3.75
+ink	821	learn	丘	-0.25	乿	-1.75
+ink	821	learn	乣	-1.25	仃	-2.75	丵	-4.25	亸	-4.25
+ink	822	learn	介	-4.75
+ink	822	learn	亴	-4.5	乔	-4.5	丈	-4.5	产	-4.75
+ink	823	learn	亅	-1.75	丮	-1.75
+ink	823	learn	乁	-0.75	两	-0.75	不	-2.25
+backspace	0	learn
+nine	3	learn
+backspace	0	learn
+ink	823	learn
+backspace	0	learn
+backspace	0	learn
+im	engine-wubi	learn
+up	0	learn
+new
+key	g	learn
+key	e	learn
+key	x	learn
+key	i	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+key	y	learn
+key	i	learn
+key	d	learn
+key	e	learn
+ink	824	learn	三	-0.5	丵	-2.0
+nine	6	learn
+nine	2	learn
+ink	825	learn	乺	-0.25	乘	-1.75	丢	-3.25
+field	0	learn
+im	engine-stroke	learn
+ink	826	learn	亗	-1.0	予	-1.0	亖	-1.25	丳	-2.75	乪	-3.0
+mark	0	learn
+key	x	learn
+key	i	learn
+key	o	learn
+key	u	learn
+key	a	learn
+key	n	learn
+ink	827	learn	亮	-2.25	丄	-2.25	乺	-2.25	乑	-2.5	仂	-4.0
+nine	3	learn
+nine	2	learn
+nine	4	learn
+ink	828	learn	乫	-3.25	亡	-3.25	产	-4.75	世	-6.25
+field	0	learn
+backspace	0	learn
+backspace	0	learn
+mark	0	private
+ink	829	learn	五	-0.25	丝	-4.0
+ink	830	learn	亊	-0.25	亖	-4.0
+space	0	learn
+ink	831	learn	五	-0.25	乃	-4.0
+ink	832	learn	亊	-0.25	上	-4.0
+space	0	learn
+ink	833	learn	五	-0.25	乭	-4.0
+ink	834	learn	亊	-0.25	串	-4.0
+space	0	learn
+key	m	learn
+key	y	learn
+key	o	learn
+key	u	learn
+at	8	learn
+ink	835	learn	仆	0.0	丷	0.0	买	-0.25	乭	-0.5
+backspace	0	learn
+words
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	836	learn	亿	-0.25	丄	-4.0
+ink	837	learn	亁	-0.25	丙	-4.0
+space	0	learn
+key	q	learn
+key	u	learn
+key	a	learn
+key	n	learn
+key	z	learn
+key	i	learn
+at	9	learn
+ink	838	learn	些	-1.75	亨	-1.75	亯	-3.25
+backspace	0	learn
+ink	839	learn	亿	-0.25	乗	-4.0
+ink	840	learn	亁	-0.25	乃	-4.0
+space	0	learn
+key	q	learn
+key	u	learn
+key	a	learn
+key	n	learn
+key	z	learn
+key	i	learn
+at	12	learn
+ink	841	learn	事	-3.25	丣	-3.25	乸	-3.25	二	-3.25
+backspace	0	learn
+ink	842	learn	亿	-0.25	丮	-4.0
+ink	843	learn	亁	-0.25	亐	-4.0
+space	0	learn
+key	q	learn
+key	u	learn
+key	a	learn
+key	n	learn
+key	z	learn
+key	i	learn
+at	7	learn
+ink	844	learn	乜	-2.25	乤	-2.5
+backspace	0	learn
+words
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	845	learn	严	-1.5
+ink	845	learn	並	-1.0	万	-1.0	乣	-2.5
+ink	845	learn	丧	-2.75	乙	-3.0
+at	0	learn
+at	4	learn
+ink	846	learn	久	-0.25	介	-4.0
+ink	847	learn	亸	-0.25	亣	-4.0
+space	0	learn
+ink	848	learn	久	-0.25	书	-4.0
+ink	849	learn	亸	-0.25	丅	-4.0
+space	0	learn
+key	g	learn
+key	u	learn
+key	o	learn
+key	j	learn
+key	u	learn
+at	5	learn
+ink	850	learn	乜	-0.75	亗	-0.75	乗	-1.0	业	-1.25	乿	-1.25	九	-1.5
+backspace	0	learn
+ink	851	learn	久	-0.25	並	-4.0
+ink	852	learn	亸	-0.25	与	-4.0
+space	0	learn
+key	g	learn
+key	u	learn
+key	o	learn
+key	j	learn
+key	u	learn
+at	4	learn
+ink	853	learn	丬	-0.25	书	-0.5	乳	-0.5	乧	-2.0	乙	-3.5	乗	-5.0
+backspace	0	learn
+words
+words
+key	n	learn
+key	v	learn
+key	l	learn
+key	a	learn
+key	i	learn
+pick	0	learn
+backspace	0	learn
+backspace	0	learn
+im	engine-stroke	learn
+key	n	learn
+key	h	learn
+pick	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+new
+ink	854	learn	亙	-0.25	亠	-4.0
+ink	855	learn	了	-0.25	仁	-4.0
+space	0	learn
+key	q	learn
+key	u	learn
+key	l	learn
+key	a	learn
+key	i	learn
+at	8	learn
+ink	856	learn	丹	-3.25	乴	-4.75	亁	-5.0	亴	-6.5
+backspace	0	learn
+ink	857	learn	亙	-0.25	乔	-4.0
+ink	858	learn	了	-0.25	乱	-4.0
+space	0	learn
+ink	859	learn	亙	-0.25	乯	-4.0
+ink	860	learn	了	-0.25	丝	-4.0
+space	0	learn
+key	q	learn
+key	u	learn
+key	l	learn
+key	a	learn
+key	i	learn
+at	18	learn
+ink	861	learn	丆	-1.0	丛	-1.25	乱	-1.5	东	-1.5	丐	-3.0	亿	-3.0
+backspace	0	learn
+words
+ink	862	learn	並	-0.5	不	-2.0
+ink	863	learn	之	-2.0	云	-3.5	人	-3.75
+ink	864	learn	丸	-4.25	乪	-4.25
+ink	864	learn	久	-2.25	亞	-3.75	丨	-5.25	九	-5.5
+ink	865	learn	也	-3.5	乐	-3.75	之	-5.25	乴	-5.5	乸	-5.5
+ink	865	learn	亣	-2.5	丰	-2.75	丼	-3.0	井	-3.25	乯	-4.75	乻	-6.25
+space	0	learn
+ink	865	learn
+key	n	learn
+key	g	learn
+key	o	learn
+key	n	learn
+key	g	learn
+space	0	learn
+down	0	learn
+down	0	learn
+ink	866	learn	乾	-0.25	什	-4.0
+ink	867	learn	仆	-0.25	丙	-4.0
+space	0	learn
+key	a	learn
+key	n	learn
+key	g	learn
+key	m	learn
+key	a	learn
+at	4	learn
+ink	868	learn	乒	-1.0	丰	-2.5	严	-2.75	亻	-3.0	义	-3.0
+backspace	0	learn
+ink	869	learn	乾	-0.25	亠	-4.0
+ink	870	learn	仆	-0.25	丫	-4.0
+space	0	learn
+ink	871	learn	乾	-0.25	乚	-4.0
+ink	872	learn	仆	-0.25	一	-4.0
+space	0	learn
+words
+backspace	0	learn
+ink	873	learn	丵	-0.25	了	-4.0
+ink	874	learn	丣	-0.25	仈	-4.0
+space	0	learn
+key	m	learn
+key	e	learn
+key	n	learn
+key	l	learn
+key	a	learn
+key	i	learn
+at	6	learn
+ink	875	learn	亯	-2.25	临	-2.5	丢	-4.0	乀	-5.5	丨	-7.0	乹	-7.0
+backspace	0	learn
+ink	876	learn	丵	-0.25	両	-4.0
+ink	877	learn	丣	-0.25	乱	-4.0
+space	0	learn
+key	m	learn
+key	e	learn
+key	n	learn
+key	l	learn
+key	a	learn
+key	i	learn
+at	16	learn
+ink	878	learn	丘	-3.75	乵	-4.0	义	-5.5
+backspace	0	learn
+words
+words
+im	engine-stroke	learn
+key	p	learn
+key	z	learn
+key	n	learn
+key	s	learn
+backspace	0	learn
+ink	879	learn	事	-2.5	丸	-2.75	乨	-3.0	丱	-3.25	亄	-4.75
+words
+nine	4	private
+backspace	0	private
+ink	880	learn	习	-1.75	丒	-3.25	丛	-3.5	丅	-3.75	乱	-3.75
+ink	881	learn	乵	-3.5	亪	-3.5	丢	-5.0
+ink	882	learn	丏	-2.5	丼	-2.5	乵	-2.75	丷	-3.0	丞	-3.25
+ink	882	learn	于	-3.25	为	-4.75	𠜎	-6.25	丅	-7.75
+ink	882	learn	乱	-4.25	丗	-4.5	乢	-4.75	両	-6.25
+ink	882	learn	二	-0.25	乁	-0.5
+ink	882	private
+mark	0	learn
+moved	1	private
+im	engine-stroke	learn
+key	n	learn
+key	h	learn
+key	p	learn
+backspace	0	learn
+nine	4	learn
+nine	3	learn
+ink	883	learn	乼	-1.0	亦	-1.25	乿	-2.75	乻	-2.75	丳	-4.25
+ink	884	learn	亹	-4.0	乆	-4.25	亞	-5.75	丆	-7.25	二	-8.75
+space	0	learn
+ink	885	private	乶	-0.5
+ink	885	private	乭	-4.5	丙	-4.75
+ink	885	private	乘	-1.5	云	-1.75	且	-2.0
+ink	886	private	乒	-0.75	丂	-1.0	业	-2.5	了	-4.0
+ink	886	private	亂	-0.25	亴	-0.5
+ink	886	private	乛	-4.25	仄	-5.75
+ink	887	private	亊	-1.25
+ink	887	private	乖	-2.25	乺	-3.75	仃	-4.0
+space	0	private
+ink	888	learn	乤	-1.25	丁	-1.25	乻	-2.75	丄	-2.75	丽	-2.75
+ink	888	learn	亅	-1.0
+ink	888	learn	仈	-1.5	亦	-1.75	丼	-2.0	丆	-3.5
+ink	889	learn	丑	-1.5	亻	-3.0
+ink	890	learn	云	-2.0
+ink	890	learn	乙	-1.25	丧	-1.5
+ink	891	learn	久	-0.75	亱	-0.75	丌	-1.0	严	-1.0
+ink	891	learn	两	-4.25	𠜎	-5.75	両	-6.0	乷	-6.0	亽	-6.0	亙	-6.25
+words
+key	y	learn
+key	i	learn
+key	j	learn
+key	u	learn
+enter	0	learn
+new
+backspace	0	learn
+backspace	0	learn
+backspace	0	private
+ink	892	learn	乥	-3.0	么	-3.25	于	-3.25	乞	-4.75
+space	1	learn
+nine	3	learn
+nine	2	learn
+nine	6	learn
+nine	6	learn
+nine	3	learn
+space	0	learn
+ink	891	learn
+ink	893	learn	亡	-1.25
+ink	893	learn	九	-1.25	买	-2.75
+ink	894	learn	亏	-3.0	了	-3.0
+ink	894	learn	亯	-1.0	亠	-1.0
+ink	894	learn	乵	-3.5	亍	-5.0
+ink	895	learn	争	-1.25	仃	-1.25
+ink	895	learn	丞	-2.25	乐	-2.5	乣	-4.0	丬	-4.0	乊	-4.0
+ink	895	learn	为	-3.5	下	-3.75	丙	-4.0
+ink	896	learn	乼	-2.5	三	-2.75	丘	-3.0	乳	-4.5	乆	-6.0	义	-6.0
+space	0	learn
+im	engine-wubi	learn
+key	x	learn
+key	a	learn
+ink	897	learn	乪	-2.75	丼	-4.25
+quick	898	learn	丐	-3.5	仈	-3.5	互	-3.75
+ink	899	learn	丶	-2.0	亇	-3.5	乧	-5.0	乨	-5.25	亍	-5.25
+ink	899	learn	丁	-1.0	仉	-1.0	亶	-1.25	亢	-1.5
+ink	899	learn	仃	-0.5	丠	-0.5	二	-0.75
+ink	900	learn	乛	-4.25
+ink	900	learn	与	-3.0	亥	-4.5	亄	-6.0	亱	-6.25
+ink	900	learn	产	-4.75	丟	-4.75	乬	-5.0	亹	-5.0
+ink	901	learn	丗	-0.75	京	-1.0	亾	-1.25
+ink	901	learn	互	0.0	亀	-0.25	丕	-1.75
+ink	902	learn	両	-4.5	亖	-4.75	丠	-5.0
+ink	902	learn	𠜎	-2.75	举	-2.75	亽	-3.0
+backspace	0	learn
+ink	903	private	丟	-4.75	中	-4.75	亲	-5.0	产	-5.25	乔	-6.75
+ink	904	private	丢	-1.75	亾	-3.25	亶	-4.75	乤	-5.0
+ink	904	private	丽	-4.5	乀	-4.75	互	-5.0	与	-5.0	乐	-5.25	丆	-5.5
+mark	0	private
+ink	905	learn	与	-0.25	丽	-4.0
+ink	906	learn	什	-0.25	丝	-4.0
+space	0	learn
+ink	907	learn	与	-0.25	丵	-4.0
+ink	908	learn	什	-0.25	临	-4.0
+space	0	learn
+ink	909	learn	与	-0.25	乬	-4.0
+ink	910	learn	什	-0.25	丹	-4.0
+space	0	learn
+words
+ink	908	learn	乒	-3.25	亽	-3.25	亲	-3.5	为	-5.0	乀	-5.25
+key	q	learn
+key	u	learn
+key	l	learn
+key	a	learn
+key	i	learn
+space	0	learn
+ink	909	learn
+key	d	learn
+key	e	learn
+ink	911	learn	丒	0.0	乄	-0.25	乳	-1.75	乏	-2.0
+field	0	learn
+quick	912	learn	串	-3.5	产	-3.5	丆	-3.5
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+words
+ink	912	learn	丝	-2.25	丏	-3.75	乏	-5.25	专	-5.5	仈	-5.5
+ink	913	learn	乩	-0.25	产	-0.25	丶	-1.75	乀	-3.25
+pick	0	learn
+ink	914	learn	丟	-3.25	丏	-3.5	下	-3.75	人	-4.0	仆	-4.0
+ink	914	private
+im	engine-shuangpin	learn
+words
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+new
+im	engine-shuangpin	private
+words
+im	engine-stroke	private
+im	engine-wubi	learn
+key	h	learn
+key	o	learn
+key	v	learn
+key	t	learn
+pick	0	learn
+ink	915	learn	仃	-0.25	亣	-4.0
+ink	916	learn	丹	-0.25	什	-4.0
+space	0	learn
+key	m	learn
+key	a	learn
+key	g	learn
+key	u	learn
+key	o	learn
+at	10	learn
+ink	917	learn	京	-3.25	丒	-4.75	三	-6.25	亙	-6.25
+backspace	0	learn
+ink	918	learn	仃	-0.25	丈	-4.0
+ink	919	learn	丹	-0.25	书	-4.0
+space	0	learn
+ink	920	learn	仃	-0.25	今	-4.0
+ink	921	learn	丹	-0.25	𠜎	-4.0
+space	0	learn
+words
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	private
+im	engine-wubi	learn
+key	a	learn
+key	n	learn
+key	g	learn
+key	n	learn
+key	i	learn
+ink	922	learn	亹	-0.75	些	-2.25
+key	j	learn
+key	u	learn
+key	h	learn
+key	e	learn
+key	d	learn
+key	e	learn
+ink	923	private	亳	-4.75	乍	-5.0	亂	-5.25	亱	-5.5
+backspace	0	private
+at	0	learn
+ink	924	learn	丨	-0.25	亝	-4.0
+ink	925	learn	京	-0.25	亯	-4.0
+space	0	learn
+key	q	learn
+key	u	learn
+key	o	learn
+key	z	learn
+key	i	learn
+at	5	learn
+ink	926	learn	乧	-1.25	丆	-1.5	京	-1.5	买	-3.0	亯	-3.0	乽	-3.0
+backspace	0	learn
+ink	927	learn	丨	-0.25	亲	-4.0
+ink	928	learn	京	-0.25	乧	-4.0
+space	0	learn
+key	q	learn
+key	u	learn
+key	o	learn
+key	z	learn
+key	i	learn
+at	5	learn
+ink	929	learn	亽	-1.0	乓	-1.25	丧	-1.5
+backspace	0	learn
+words
+at	6	learn
+key	n	learn
+key	v	learn
+ink	930	learn	丳	-4.0	下	-4.25
+backspace	0	learn
+backspace	0	learn
+ink	931	private	亢	-0.25	举	-4.0
+ink	932	private	亿	-0.25	交	-4.0
+space	0	private
+ink	933	private	亢	-0.25	乻	-4.0
+ink	934	private	亿	-0.25	亮	-4.0
+space	0	private
+words
+ink	935	learn	乲	-0.25	丐	-4.0
+ink	936	learn	乲	-0.25	乗	-4.0
+space	0	learn
+key	g	learn
+key	u	learn
+key	o	learn
+key	a	learn
+key	t	learn
+key	a	learn
+at	18	learn
+ink	937	learn	义	-3.25	亙	-3.25	乥	-3.25	乘	-4.75	丗	-6.25
+backspace	0	learn
+ink	938	learn	乲	-0.25	亯	-4.0
+ink	939	learn	乲	-0.25	亹	-4.0
+space	0	learn
+words
+key	e	learn
+key	r	learn
+ink	940	learn	乤	-4.25	仇	-4.5	丗	-6.0	丢	-6.25	三	-6.25
+nine	3	learn
+ink	941	learn	乥	-1.25	二	-1.5
+key	b	learn
+key	u	learn
+key	d	learn
+key	e	learn
+enter	0	learn
+field	0	learn
+at	7	learn
+key	y	learn
+key	o	learn
+key	u	learn
+pick	0	learn
+ink	942	learn	仁	-0.5	丠	-0.75	事	-0.75	亃	-0.75	仆	-2.25
+ink	943	learn	亵	-2.0	亲	-2.25	乞	-2.25
+ink	943	learn	乥	-3.0	交	-3.25	亓	-4.75	了	-4.75	介	-6.25
+ink	944	learn	亰	-3.75
+ink	944	learn	乻	-2.5	亲	-2.5	乼	-2.75	亾	-2.75	丛	-3.0	乭	-3.25
+at	0	learn
+ink	945	learn	乘	-1.25	丙	-1.5
+ink	945	learn	乜	-0.75	亨	-0.75	享	-1.0	亸	-2.5	丑	-2.75
+ink	946	learn	亹	-4.25	乁	-4.5	丰	-4.75	乲	-5.0	仇	-5.25
+ink	946	learn	乧	-1.75	丿	-2.0	亻	-2.25
+pick	0	learn
+new
+backspace	0	private
+backspace	0	learn
+im	engine-stroke	learn
+key	p	learn
+key	z	learn
+ink	947	learn	乹	-0.75	亸	-2.25	亱	-2.25	丱	-2.25
+ink	948	learn	𠜎	-1.5	亩	-1.5	之	-1.5	丹	-3.0
+ink	948	learn	七	-3.25	世	-3.25	乚	-3.5	丄	-3.75
+ink	948	learn	亪	-3.5	乘	-5.0	丽	-5.0	临	-5.0	乀	-6.5
+at	0	learn
+ink	949	learn	么	-4.5	亾	-4.75	为	-6.25	乊	-6.25
+enter	0	learn
+backspace	0	learn
+moved	2	learn
+ink	950	learn	乎	-3.75	乙	-5.25	互	-6.75	仂	-6.75	云	-7.0
+ink	950	learn	亽	0.0	于	0.0
+ink	951	learn	亞	-3.75
+ink	951	learn	丏	-3.5	乯	-5.0
+ink	951	learn	东	-1.75	乮	-1.75	乆	-3.25	丫	-4.75	万	-4.75	京	-6.25
+quick	952	learn	亭	0.0	亘	0.0	世	-0.25	乳	-0.5
+key	j	learn
+key	u	learn
+ink	953	learn	仁	-1.0	亞	-1.25	丰	-1.5
+ink	954	private	仉	-0.25	丁	-4.0
+ink	955	private	丌	-0.25	乾	-4.0
+space	0	private
+ink	956	private	仉	-0.25	乱	-4.0
+ink	957	private	丌	-0.25	今	-4.0
+space	0	private
+key	q	learn
+key	u	learn
+key	a	learn
+key	n	learn
+at	10	learn
+ink	958	private	下	-0.5	丘	-0.5	争	-0.75	于	-2.25
+backspace	0	private
+ink	959	private	仉	-0.25	丼	-4.0
+ink	960	private	丌	-0.25	为	-4.0
+space	0	private
+words
+ink	961	learn	丮	-2.25	乃	-3.75
+ink	961	learn	亷	-3.25	乌	-4.75	交	-4.75	亖	-5.0	丠	-6.5	之	-6.75
+ink	962	learn	且	-1.5	亩	-1.5	仉	-1.5	五	-3.0	丵	-3.25
+ink	963	learn	亹	-3.0	丝	-3.0	丣	-3.0	並	-3.0
+ink	963	learn	亅	-4.0	丙	-5.5	丱	-5.5	丘	-5.75	乗	-7.25
+ink	964	learn	乀	-4.5
+ink	964	learn	乗	-1.0	了	-1.0	乻	-1.25	乶	-2.75
+ink	964	learn	丣	-1.5	丰	-1.75	乿	-2.0
+ink	965	learn	乳	0.0	丷	-0.25	乧	-0.5	丽	-2.0
+ink	966	learn	乑	-0.5	丵	-0.75	两	-1.0	事	-1.0	丹	-2.5
+ink	966	learn	且	-0.75
+ink	966	learn	亂	-2.5	三	-2.5	乲	-4.0	丬	-4.25	丿	-5.75
+ink	967	learn	举	-2.75	什	-2.75	乑	-2.75	为	-3.0	乤	-4.5	介	-4.75
+at	0	learn
+ink	968	learn	万	-4.25	乎	-4.25	亽	-5.75	乂	-6.0	仅	-6.0
+ink	968	learn	仃	-2.75	丛	-3.0	乃	-4.5	举	-4.75	乊	-5.0
+ink	969	learn	亠	-1.75	乽	-2.0	仂	-3.5	乣	-5.0	下	-6.5
+ink	969	learn	乽	-1.5	亯	-3.0
+pick	2	learn
+ink	970	learn	亳	0.0	丟	0.0	丠	-1.5	乳	-1.75	亀	-2.0	乥	-2.25
+ink	971	learn	乢	-0.5	享	-2.0	云	-2.0
+ink	971	learn	亃	-3.5	于	-3.75	亪	-4.0	乌	-4.25	下	-4.25
+ink	971	learn	久	-4.25	乊	-4.25	丼	-4.5	乀	-4.5	九	-4.75
+space	0	learn
+ink	972	learn	井	-4.25	三	-5.75
+ink	973	learn	乏	-4.25	丶	-5.75	乶	-6.0
+ink	974	learn	产	-1.75	亦	-1.75	丌	-1.75
+ink	974	learn	丫	-1.25	乛	-1.25	亡	-1.5	亟	-1.5	乓	-1.5
+ink	975	learn	乄	-0.5	乫	-0.75	仇	-0.75	並	-1.0	乊	-2.5	亁	-2.75
+at	0	learn
+ink	976	learn	乻	-1.75	交	-3.25	个	-3.25	也	-3.25	万	-4.75
+ink	976	learn	乲	-1.5	乬	-3.0	仂	-3.25	亂	-3.5	三	-3.75
+ink	977	learn	乱	-4.75	丞	-6.25	世	-6.25	丷	-6.25	主	-6.5
+key	e	learn
+key	r	learn
+backspace	0	learn
+ink	978	learn	乀	-3.25	丏	-3.5	习	-3.5
+ink	978	learn	乞	-3.0
+ink	978	learn	丮	-2.0	乾	-2.25	丘	-2.25	乕	-3.75	主	-3.75
+space	0	learn
+backspace	0	learn
+key	x	learn
+key	i	learn
+key	m	learn
+key	e	learn
+key	n	learn
+ink	979	learn	亍	-0.5	与	-0.5
+words
+key	b	learn
+key	u	learn
+key	q	learn
+key	u	learn
+key	l	learn
+key	e	learn
+space	0	learn
+ink	980	learn	乵	-1.75	亳	-3.25	下	-4.75	乷	-5.0	丶	-5.0
+ink	981	learn	乃	-0.75	亓	-1.0	亥	-1.25
+ink	981	learn	亝	-4.25	什	-4.5
+ink	981	learn	亵	-4.0	亗	-5.5	仄	-7.0	丑	-8.5	买	-8.75
+at	0	learn
+words
+backspace	0	learn
+key	g	learn
+key	u	learn
+key	o	learn
+space	0	learn
+ink	982	learn	亼	-4.0	乌	-4.25
+ink	982	learn	乪	-0.75	乐	-0.75	乳	-2.25	久	-3.75
+ink	983	learn	丝	-2.0
+ink	983	learn	亍	0.0	乐	-0.25
+ink	983	learn	严	-0.75	亏	-2.25	両	-2.25	乴	-2.25	云	-3.75
+ink	984	learn	亣	-3.25	乯	-4.75	仅	-6.25	乥	-6.25	丮	-7.75
+ink	985	learn	今	-4.25	亄	-4.5	交	-4.75	両	-6.25
+up	0	learn
+new
+ink	986	learn	亅	-0.25	一	-1.75	亞	-2.0	丩	-2.25
+ink	986	learn	亍	-0.5
+ink	986	learn	之	-2.25	亀	-2.5	乸	-2.5	井	-2.5	丬	-2.75
+ink	987	learn	乡	-3.0
+ink	987	learn	事	-1.75	介	-2.0	乹	-2.25	乁	-2.5
+ink	987	learn	亅	-2.25	乨	-2.5	世	-4.0	乄	-4.25	丽	-5.75
+ink	988	learn	五	-4.5	中	-4.75	丁	-5.0	亸	-5.25	乨	-5.25
+ink	989	learn	乀	-3.25	争	-3.25
+ink	989	learn	乒	-1.75	乞	-1.75
+ink	989	learn	丢	0.0	亵	-0.25
+at	2	learn
+down	0	learn
+im	engine-stroke	learn
+key	h	learn
+key	s	learn
+key	n	learn
+enter	0	learn
+ink	990	learn	丰	-0.5	主	-0.75	乃	-1.0	之	-2.5	个	-4.0
+ink	990	learn	乸	0.0	今	-0.25	乏	-1.75	丟	-2.0	仇	-3.5
+ink	990	learn	严	-1.0	亩	-1.0	乨	-2.5	乛	-2.75	乌	-2.75
+ink	991	learn	亲	-4.5	乶	-6.0
+ink	991	learn	乷	-3.0	丗	-3.25
+ink	991	learn	乐	-0.5	与	-0.75	乱	-2.25
+ink	992	learn	乻	-2.25	丞	-3.75	丁	-3.75
+ink	992	learn	亩	-0.5	亘	-0.5	乜	-0.75
+ink	992	learn	乴	-2.25	亃	-2.5	乛	-2.75	亯	-4.25	乷	-5.75	丵	-6.0
+pick	0	learn
+ink	993	learn	一	-3.5	严	-5.0	丸	-5.25	丅	-5.5	丏	-7.0	仃	-8.5
+ink	994	learn	乯	-0.5	亖	-0.75	买	-1.0
+enter	0	learn
+at	3	learn
+backspace	0	private
+backspace	0	learn
+backspace	0	learn
+ink	995	learn	亞	-3.75	丄	-5.25
+ink	995	learn	丽	-3.25	之	-3.25	乨	-3.5
+space	0	learn
+moved	1	learn
+ink	993	learn	二	-3.0	乬	-4.5	亮	-4.5	丝	-6.0
+im	engine-stroke	learn
+key	p	learn
+ink	996	learn	亹	-0.25	主	-0.25	争	-0.25
+ink	997	learn	亳	-0.5	三	-0.5
+ink	998	learn	丘	-4.25	临	-4.5	予	-4.75	丂	-4.75	丠	-4.75
+ink	998	learn	仁	-4.5
+ink	998	learn	乲	-1.75	乆	-2.0	丽	-2.0
+at	0	learn
+ink	999	learn	之	-2.0
+ink	999	learn	亁	-4.75	介	-4.75	丿	-4.75	丟	-5.0
+ink	1000	learn	严	-3.25	产	-3.5
+space	0	learn
+backspace	0	learn
+backspace	0	learn
+nine	4	learn
+nine	4	learn
+ink	1001	private	亯	-0.75	中	-1.0
+moved	2	learn
+key	a	learn
+key	j	learn
+key	i	learn
+key	a	learn
+key	n	learn
+key	g	learn
+pick	0	learn
+im	engine-stroke	learn
+words
+ink	1001	learn
+im	engine-pinyin	private
+ink	1001	private
+im	engine-wubi	learn
+key	j	learn
+space	0	learn
+ink	1002	learn	丠	-3.25	且	-4.75	亓	-6.25
+enter	0	learn
+im	engine-stroke	private
+key	z	private
+ink	1003	learn	仉	-3.5	乮	-3.75
+ink	1004	learn	乃	-1.0	亳	-1.0	乏	-2.5
+ink	1004	learn	上	-0.5	亁	-0.5
+words
+space	0	learn
+words
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	1005	learn	亢	-0.5	么	-0.75	亜	-0.75	乡	-2.25	乂	-2.25
+ink	1005	learn	丢	-4.5	七	-6.0	丬	-6.0	人	-6.25
+space	0	learn
+new
+backspace	0	learn
+key	y	private
+key	i	private
+key	d	private
+key	e	private
+key	w	private
+key	o	private
+ink	1006	private	严	-4.5	仇	-4.5	亲	-4.75	一	-6.25
+quick	1007	learn	亦	-4.75	丝	-6.25	丵	-6.25	什	-6.25	二	-6.5
+ink	1008	learn	丬	-1.5	享	-3.0	亂	-4.5	交	-4.75	亩	-4.75
+ink	1008	learn	仇	-1.5	乀	-3.0
+space	0	learn
+im	engine-stroke	learn
+key	p	learn
+key	n	learn
+key	p	learn
+ink	1009	private	丧	-0.25	乻	-1.75	亇	-3.25	丱	-3.5	乽	-3.5	亏	-3.75
+ink	1010	learn	产	-0.25
+ink	1010	learn	丌	-2.0	亾	-2.0	乚	-3.5	事	-3.5
+ink	1010	learn	乻	-0.25	丝	-0.5	仇	-0.75	丅	-1.0
+ink	1011	learn	亡	-3.5
+ink	1011	learn	乻	-3.25	乓	-3.5	些	-3.5	亩	-3.5
+ink	1011	learn	乾	-0.25	丆	-0.25	乢	-0.5	且	-2.0	亠	-2.0	亦	-2.0
+at	0	learn
+ink	1012	private	乑	-3.25	不	-3.25
+ink	1012	private	书	-2.25	二	-3.75	乚	-3.75	丕	-3.75
+enter	0	private
+ink	1013	private	丗	-4.5	亞	-6.0	乑	-7.5	义	-7.75	丘	-8.0	丂	-9.5
+ink	1014	private	亽	-2.75	仅	-3.0	丳	-4.5	丄	-4.5
+ink	1014	private	什	-4.0	些	-5.5	仇	-5.5	亾	-5.5	丯	-7.0	亷	-7.0
+ink	1015	private	之	-3.75	丁	-4.0
+at	0	private
+ink	1016	learn	乖	-1.0	亽	-2.5	介	-2.5	亩	-2.5
+enter	0	learn
+ink	1015	learn
+ink	1017	learn	乄	-0.25	丸	-4.0
+ink	1018	learn	乶	-0.25	亮	-4.0
+space	0	learn
+key	m	learn
+key	a	learn
+key	n	learn
+key	g	learn
+at	19	learn
+ink	1019	learn	仉	-4.0	东	-4.0	亹	-4.25	乡	-4.25	乾	-4.25	丏	-5.75
+backspace	0	learn
+ink	1020	learn	乄	-0.25	亏	-4.0
+ink	1021	learn	乶	-0.25	于	-4.0
+space	0	learn
+words
+ink	1022	learn	一	-3.0	亐	-3.0	仁	-3.25	乑	-4.75
+ink	1023	learn	乵	-0.75	亡	-1.0
+ink	1023	learn	乆	-1.5	丆	-1.5	乴	-1.5	亠	-1.75	专	-2.0
+ink	1024	learn	乼	-1.25	丕	-2.75	丱	-3.0	予	-3.0	亹	-4.5	丿	-6.0
+ink	1025	learn	亜	-0.5	亖	-0.5
+ink	1025	learn	井	-3.25	丝	-3.25	两	-3.25	事	-4.75
+at	0	learn
+ink	1024	learn
+key	d	learn
+key	a	learn
+key	x	learn
+key	i	learn
+ink	1026	learn	争	-1.25	乄	-2.75
+ink	1027	learn	乾	-0.25	乵	-4.0
+ink	1028	learn	丅	-0.25	丑	-4.0
+space	0	learn
+ink	1029	learn	乾	-0.25	亥	-4.0
+ink	1030	learn	丅	-0.25	乇	-4.0
+space	0	learn
+key	a	learn
+key	a	learn
+key	a	learn
+key	i	learn
+at	12	learn
+ink	1031	learn	乍	-3.25	丟	-3.5
+backspace	0	learn
+words
+im	engine-stroke	learn
+key	h	learn
+key	z	learn
+ink	1032	learn	並	-2.5	亡	-2.5	亽	-2.75
+ink	1033	learn	亠	-4.5	乨	-4.75	仆	-6.25	乷	-6.5
+ink	1033	learn	丗	-3.0	丠	-3.25
+ink	1033	learn	业	-4.5	仁	-4.5	事	-4.75
+ink	1034	learn	乁	-1.5	仁	-3.0	争	-4.5	乧	-6.0	亐	-6.25	产	-7.75
+ink	1035	private	亞	0.0
+ink	1035	private	不	-3.25	乩	-4.75	乮	-4.75	丯	-4.75	乵	-6.25	丵	-6.25
+ink	1036	private	丁	-4.75	且	-5.0	亦	-5.0	丮	-5.25	乇	-6.75
+ink	1037	private	九	-4.25
+ink	1037	private	亰	-3.0	乚	-3.25	丕	-4.75	举	-6.25
+ink	1038	private	丛	-3.25	中	-4.75	丈	-6.25	亀	-7.75
+ink	1038	private	亣	-4.5	乨	-6.0	亐	-6.25	今	-6.25	乼	-6.25
+pick	1	private
+ink	1038	learn	丷	-2.25	些	-3.75
+mark	0	learn
+im	engine-pinyin	learn
+down	0	learn
+ink	1039	learn	亾	0.0	亮	0.0	乔	0.0
+ink	1039	learn	人	-1.25	乢	-2.75	乲	-4.25	亳	-4.25
+ink	1039	learn	仇	-0.75	丕	-1.0	么	-1.25	並	-1.25
+ink	1040	learn	亷	-2.0
+ink	1040	learn	亊	-4.75
+ink	1040	learn	乻	-1.25	乃	-1.25	丈	-2.75	乜	-2.75
+ink	1041	learn	亭	-4.5	亽	-4.5	专	-6.0	乊	-6.25	亖	-6.5	亲	-6.5
+pick	0	learn
+ink	1042	learn	亝	-2.75	丶	-2.75
+ink	1042	learn	乹	-3.5	亙	-5.0	亚	-5.25
+ink	1042	learn	上	-2.0	乕	-2.0	亗	-3.5	丄	-5.0
+field	0	learn
+ink	1043	learn	亊	-1.0	争	-1.0	亐	-2.5
+ink	1043	learn	亮	0.0	丞	0.0	丏	0.0
+ink	1043	learn	买	-1.25	乹	-1.5	乸	-1.75	乥	-1.75	亄	-1.75
+pick	0	learn
+ink	1044	learn	丅	-1.5	云	-3.0	丧	-3.25	亏	-4.75	亠	-5.0	乯	-6.5
+ink	1045	learn	乼	-1.75	亱	-1.75	乇	-2.0	亍	-2.0	乯	-2.25
+space	0	learn
+ink	1046	learn	乿	-3.5	乄	-3.5
+ink	1046	learn	亜	-0.5	亇	-2.0	丆	-3.5	丁	-5.0
+ink	1046	learn	亓	-1.0	乄	-2.5
+ink	1047	learn	乙	-0.5	事	-2.0	乶	-2.0	三	-2.25	亢	-2.5
+ink	1047	learn	乗	-1.25	乸	-1.25	人	-1.5	仄	-1.5
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+new
+key	s	learn
+key	h	learn
+key	a	learn
+key	n	learn
+key	g	learn
+ink	1048	learn	亞	-2.75	丞	-3.0	亷	-3.0	丰	-3.0
+ink	1049	learn	乷	-2.75
+ink	1049	learn	乃	-2.0	之	-2.25
+ink	1049	learn	Ａ	-2.75	丯	-3.0	临	-4.5	义	-4.5
+ink	1050	learn	丘	-2.0
+ink	1050	learn	也	-3.75
+ink	1050	learn	Ｂ	-0.75	亠	-0.75	乀	-1.0	乖	-1.25
+space	0	learn
+ink	1051	learn	丶	-1.75	丌	-2.0	乘	-2.25	亅	-2.5
+ink	1051	learn	乔	-4.75	乞	-5.0	丆	-5.0	予	-5.0	乕	-5.25
+ink	1051	learn	丑	-2.25	今	-2.25	乱	-3.75	且	-4.0	乿	-5.5
+ink	1052	learn	乧	-4.25	仇	-4.25	乵	-4.25	乶	-4.5	什	-6.0	亡	-6.0
+at	0	learn
+at	3	learn
+pick	2	learn
+moved	1	learn
+nine	2	learn
+nine	3	learn
+nine	3	learn
+nine	2	learn
+nine	6	learn
+space	0	learn
+quick	1053	learn	丰	-3.5	东	-3.75	乹	-4.0	串	-4.0	亀	-4.25	仁	-4.25
+quick	1054	learn	亰	-4.25	丶	-5.75	且	-6.0
+ink	1055	learn	亢	-3.25	亊	-3.25
+ink	1055	learn	且	-3.25	东	-3.5
+ink	1055	learn	乘	-0.75	亯	-2.25	乣	-3.75
+ink	1056	learn	乼	-3.25	上	-3.25	亦	-3.25	丩	-3.5	丳	-3.5
+ink	1056	learn	丈	-0.75
+ink	1056	learn	买	0.0	丯	-0.25
+ink	1057	learn	为	-1.5	亅	-3.0	亂	-4.5	主	-4.5
+ink	1057	learn	交	-3.0	亶	-3.25
+ink	1057	learn	乏	-4.5	乳	-4.5	亊	-4.5	丱	-6.0
+space	0	learn
+key	o	private
+key	x	private
+key	i	private
+ink	1058	learn	乢	-4.5	且	-4.75
+ink	1059	learn	乄	-1.5	下	-3.0	丑	-3.25	丌	-3.25	丞	-3.25	丰	-4.75
+mark	0	learn
+moved	1	learn
+key	a	learn
+key	n	learn
+key	g	learn
+key	n	learn
+key	i	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	1060	learn	仉	-4.25	亷	-5.75	丼	-7.25
+ink	1061	learn	亃	-2.25	丣	-3.75	乓	-5.25	亅	-5.5	丮	-7.0	亚	-7.25
+ink	1062	learn	丗	-3.75	两	-5.25	与	-5.5	乓	-7.0	丌	-7.25	乙	-7.25
+ink	1063	learn	中	-4.75	什	-4.75	乺	-4.75	亂	-4.75
+ink	1063	learn	乪	-2.5	丹	-2.5	争	-2.75
+ink	1063	learn	乵	-4.5	乷	-4.5	主	-4.75	亲	-6.25	乓	-7.75
+backspace	0	learn
+backspace	0	learn
+quick	1064	learn	丙	-4.25	亗	-4.5
+ink	1065	learn	丣	-2.5	丱	-2.5	乙	-4.0	乹	-4.25
+ink	1065	learn	亄	-4.5	二	-4.5	丨	-4.5
+ink	1066	learn	临	-1.75	丯	-2.0	些	-2.25	亃	-2.5	二	-2.5
+ink	1066	learn	乢	-1.0	争	-2.5	亦	-2.5	丂	-4.0
+mark	1	learn
+ink	1067	learn	亙	-1.75	什	-2.0	亪	-2.25
+ink	1067	learn	东	-1.25	亓	-1.25	亚	-1.25	亏	-1.25
+ink	1068	learn	丹	-0.5
+ink	1068	learn	丠	-1.75	京	-1.75	仄	-3.25
+ink	1068	learn	乆	-1.5	乩	-3.0
+ink	1069	learn	亽	-2.5	串	-2.5
+ink	1070	learn	仂	-2.75
+ink	1070	learn	互	-1.0	享	-1.0	乷	-2.5	乮	-2.5	乶	-2.5	乱	-4.0
+enter	0	learn
+pick	1	learn
+field	0	private
+im	engine-wubi	learn
+key	b	learn
+key	u	learn
+key	j	learn
+key	t	learn
+enter	0	learn
+im	engine-wubi	learn
+key	e	learn
+key	y	learn
+key	q	learn
+key	l	learn
+space	0	learn
+ink	1071	learn	临	-4.25	乊	-4.25
+ink	1072	learn	丕	-0.75	义	-0.75	乴	-2.25
+ink	1073	learn	乒	-0.75	仈	-1.0
+ink	1073	learn	乢	-2.25	书	-2.5	些	-2.5	乐	-4.0	丟	-4.25
+ink	1073	learn	义	-3.5	久	-3.75	丯	-5.25
+ink	1074	learn	乷	-4.25	亾	-4.25	亶	-4.25	享	-4.25
+ink	1074	learn
+new
+backspace	0	learn
+backspace	0	learn
+im	engine-stroke	learn
+key	s	learn
+key	h	learn
+ink	1075	learn	亘	-3.5	丆	-5.0	上	-6.5	七	-6.5	不	-6.5	亲	-8.0
+ink	1076	learn	乒	-1.0	也	-2.5	与	-2.75
+ink	1077	learn	亾	-4.75	乗	-4.75
+ink	1078	learn	仅	-4.25	丬	-4.5	乣	-4.5	与	-6.0	乡	-6.25	亏	-6.5
+space	0	learn
+ink	1079	learn	乍	-1.0	乕	-1.25	亪	-2.75	万	-2.75
+ink	1080	learn	乣	-0.75	串	-2.25	亜	-2.5	亿	-4.0	亲	-4.25	东	-4.25
+ink	1081	learn	乙	-4.75	丗	-6.25	亃	-6.5
+space	0	private
+ink	1082	learn	丬	-1.75	乫	-2.0	乢	-2.25	丟	-2.5
+ink	1082	learn	七	-3.0	仅	-3.0
+ink	1082	learn	久	-1.0	丕	-2.5	买	-4.0	亙	-4.0	丑	-5.5
+field	0	learn
+ink	1083	learn	亜	0.0	临	0.0	亍	-0.25	乛	-0.25
+ink	1083	learn	𠜎	-1.75	万	-2.0
+ink	1083	learn	之	-4.75	买	-4.75
+ink	1084	learn	仃	-0.75	亼	-2.25	丢	-2.5	亩	-2.75	乘	-2.75
+ink	1085	learn	万	-2.25	人	-2.25	且	-2.25
+ink	1085	learn	下	-2.75	亓	-3.0	乯	-3.0	予	-4.5	丮	-4.75
+ink	1085	learn	严	-4.25	仂	-5.75	亦	-6.0
+ink	1086	learn	乲	-3.0	习	-3.25	仃	-3.25	乀	-3.25	亩	-3.25
+ink	1086	learn	乸	-2.75	丘	-4.25
+ink	1086	learn	亸	0.0	乐	-1.5
+ink	1087	learn	乴	-1.75	丵	-2.0	亝	-2.25	人	-3.75	乙	-3.75	井	-3.75
+moved	0	learn
+ink	1088	private	乩	-2.5	书	-4.0	丽	-4.0	亙	-4.0	些	-4.25	丐	-4.5
+space	0	private
+nine	2	learn
+nine	2	learn
+nine	6	learn
+nine	6	learn
+backspace	0	learn
+ink	1089	private	亨	-0.75	丿	-1.0	乗	-2.5
+at	0	private
+pick	2	learn
+backspace	0	learn
+backspace	0	learn
+ink	1089	private
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+words
+ink	1090	private	今	-0.25	亙	-4.0
+ink	1091	private	乘	-0.25	丂	-4.0
+space	0	private
+ink	1092	private	今	-0.25	仈	-4.0
+ink	1093	private	乘	-0.25	丐	-4.0
+space	0	private
+key	A	learn
+key	B	learn
+at	16	learn
+ink	1094	private	下	-0.25	亠	-1.75	丈	-3.25	些	-3.5	丿	-3.5
+backspace	0	private
+words
+im	engine-wubi	private
+key	g	private
+pick	0	private
+ink	1095	private	両	-2.5	乓	-2.5
+space	0	private
+ink	1096	learn	乳	-2.0	乃	-2.0	乤	-2.0	乱	-2.25	书	-3.75
+ink	1096	learn	于	-4.75	乺	-5.0	乗	-5.25	乡	-5.25
+ink	1096	learn	乳	-4.5	亜	-4.5	丿	-4.75	亖	-4.75	两	-6.25
+ink	1097	learn	丁	-4.25	乭	-4.25
+ink	1097	learn	仂	-2.0	亙	-2.25	云	-2.25	乿	-2.25	乸	-2.25
+ink	1098	learn	𠜎	-3.5	丄	-3.5	什	-3.75
+enter	0	learn
+ink	1099	learn	专	-2.0
+ink	1099	learn	串	-2.75
+ink	1099	learn	亞	-2.25	乴	-2.25
+pick	0	learn
+ink	1100	learn	乒	-0.25	买	-4.0
+ink	1101	learn	乾	-0.25	乊	-4.0
+space	0	learn
+key	z	learn
+key	a	learn
+key	i	learn
+key	y	learn
+key	i	learn
+key	n	learn
+at	8	learn
+ink	1102	learn	乳	-2.75	亲	-4.25	人	-5.75
+backspace	0	learn
+ink	1103	learn	乒	-0.25	乱	-4.0
+ink	1104	learn	乾	-0.25	丕	-4.0
+space	0	learn
+ink	1105	learn	乒	-0.25	京	-4.0
+ink	1106	learn	乾	-0.25	产	-4.0
+space	0	learn
+words
+backspace	0	learn
+backspace	0	learn
+im	engine-wubi	learn
+key	i	learn
+enter	0	learn
+ink	1107	learn	临	0.0	些	-0.25	乖	-0.5	乻	-0.75	井	-1.0
+ink	1107	learn	丮	-0.75	二	-0.75	丩	-2.25
+ink	1107	learn	丆	-0.75	丑	-1.0	丫	-2.5	互	-2.75
+pick	0	learn
+ink	1108	learn	七	-0.75	亳	-2.25
+ink	1108	learn	亠	-3.75	乢	-3.75	人	-3.75	两	-3.75
+ink	1109	learn	丗	-0.25	亜	-0.5
+ink	1110	learn	乢	-1.75	丿	-2.0	丙	-2.0	乿	-2.25
+ink	1110	learn	乽	-2.0	丄	-2.0
+ink	1111	learn	乜	-3.0	亠	-4.5	丆	-4.5	京	-6.0	乓	-7.5	乒	-9.0
+ink	1112	learn	乆	-2.75	亸	-2.75
+ink	1112	learn	乳	-0.75	亄	-1.0
+ink	1112	learn	乏	-3.0	亍	-4.5	丽	-4.5
+quick	1113	learn	什	-0.5	乶	-0.5	乃	-0.5	不	-2.0	乼	-2.0
+ink	1114	learn	亷	-1.25	亻	-1.25
+ink	1114	learn	丮	-2.5	互	-2.5	丨	-2.75	亢	-2.75
+ink	1114	learn	乲	-1.75	书	-1.75	乓	-3.25	亩	-4.75
+ink	1115	learn	七	-2.75	乖	-4.25	亡	-4.5	乶	-6.0	亙	-6.25
+ink	1116	learn	乵	-0.75	乗	-1.0
+ink	1116	learn	乎	-0.75	互	-1.0	亝	-1.0	五	-1.0	乍	-1.25
+mark	0	learn
+ink	1117	learn	串	-0.25	亶	-4.0
+ink	1118	learn	丧	-0.25	乡	-4.0
+space	0	learn
+ink	1119	learn	串	-0.25	仅	-4.0
+ink	1120	learn	丧	-0.25	丹	-4.0
+space	0	learn
+ink	1121	learn	串	-0.25	丟	-4.0
+ink	1122	learn	丧	-0.25	习	-4.0
+space	0	learn
+key	x	learn
+key	i	learn
+key	d	learn
+key	a	learn
+key	w	learn
+key	o	learn
+at	19	learn
+ink	1123	learn	乖	-1.25	丽	-1.25	亖	-2.75	中	-4.25
+backspace	0	learn
+words
+new
+ink	1124	learn	丅	-1.25	亻	-2.75	亹	-3.0	乡	-4.5	业	-6.0	並	-6.25
+space	0	learn
+pick	3	learn
+nine	3	private
+nine	2	private
+nine	2	private
+nine	3	private
+ink	1125	learn	井	-1.0	乌	-1.25	乺	-2.75	乣	-2.75	亏	-2.75
+key	z	learn
+key	a	learn
+key	i	learn
+key	x	learn
+key	i	learn
+backspace	0	learn
+words
+up	0	learn
+ink	1125	learn
+ink	1125	learn
+quick	1126	learn	下	-3.75	乺	-3.75	专	-5.25	丵	-5.25	什	-5.25	丽	-5.5
+im	engine-stroke	learn
+ink	1126	learn
+backspace	0	learn
+backspace	0	learn
+ink	1125	learn
+ink	1127	learn	之	-4.5	亘	-4.75
+ink	1128	learn	乙	-2.75	丑	-3.0	争	-4.5	严	-6.0
+ink	1128	learn	亠	-3.25	乢	-4.75
+mark	0	learn
+ink	1128	learn
+ink	1129	learn	乾	-0.75	亠	-2.25
+ink	1129	learn	介	-4.25	乨	-5.75	亥	-7.25
+ink	1130	learn	亚	-0.25	並	-0.25	专	-0.25
+ink	1130	learn	乣	-1.25	介	-1.5	串	-1.5
+ink	1131	learn	丩	-3.75	九	-4.0	乾	-4.25	乷	-5.75	亢	-7.25
+ink	1132	learn	井	-4.0	亜	-4.0	丨	-4.25	东	-5.75
+ink	1132	learn	两	-2.75
+ink	1132	learn	乿	-3.5	亣	-3.75
+space	0	learn
+ink	1131	learn	乗	-1.5	亯	-3.0	丝	-4.5	亷	-4.75
+field	0	learn
+ink	1133	private	亷	-1.0	乪	-2.5	亗	-2.5	丩	-2.75
+ink	1133	private	丟	-1.0	亻	-1.0	仁	-1.0	丝	-1.25	丘	-1.5	丩	-1.5
+ink	1134	private	乖	-2.0	仂	-2.25	且	-2.25
+ink	1135	private	买	-2.0	仉	-2.25
+ink	1135	private	亟	-0.75	乹	-0.75	下	-1.0	乼	-2.5
+ink	1136	private	东	-1.0	乫	-1.25
+pick	0	private
+im	engine-wubi	learn
+key	m	learn
+key	n	learn
+key	g	learn
+ink	1137	learn	丏	-2.25	于	-2.25	亽	-3.75
+mark	0	learn
+backspace	0	learn
+key	y	learn
+key	i	learn
+ink	1138	learn	乤	-4.75	乜	-4.75	什	-5.0	亝	-6.5	丵	-6.75	丒	-7.0
+ink	1136	learn	互	-1.25	丘	-1.25	之	-1.5	仇	-1.75	丧	-1.75	丣	-3.25
+at	4	learn
+new
+ink	1139	learn	严	-2.75	丹	-2.75	七	-2.75
+ink	1139	learn	乖	-0.75	丏	-2.25	亊	-3.75	丯	-5.25
+ink	1140	learn	亢	-0.75	丮	-1.0	亅	-1.0	乼	-1.25
+ink	1140	learn	之	-2.25	乖	-2.5	仃	-4.0	七	-4.0	乶	-5.5
+ink	1141	learn	亣	-4.0
+ink	1141	learn	亄	-0.75	亥	-1.0	也	-2.5	五	-2.75	书	-2.75	仃	-4.25
+ink	1142	learn	乲	-0.5	丟	-0.5	个	-2.0
+ink	1142	learn	乪	-1.0	仉	-1.0
+ink	1142	learn	乴	-3.75	乩	-5.25	两	-5.25
+enter	0	learn
+ink	1141	learn
+ink	1143	learn	丬	-4.0	乃	-4.0
+ink	1143	learn	乣	-3.75	乱	-3.75	仈	-3.75
+ink	1144	learn	亢	-4.75	乫	-6.25	交	-6.5	严	-6.75
+ink	1144	learn	亲	-0.25
+ink	1144	learn	乳	-2.25	𠜎	-2.25
+ink	1145	learn	亚	-2.25	万	-2.25	东	-2.25	五	-3.75	乿	-5.25	乴	-6.75
+ink	1146	learn	乻	-4.75	亼	-4.75	丣	-4.75	丞	-4.75
+ink	1145	learn
+up	0	learn
+ink	1147	learn	𠜎	-2.5	乒	-2.75	五	-2.75	丱	-4.25
+ink	1147	learn	丘	-1.25	云	-1.5	乣	-3.0
+ink	1148	learn	人	-4.75
+ink	1148	learn	互	-2.25	世	-2.25	乗	-2.25	丆	-2.25
+ink	1148	learn	乍	-2.5	亩	-2.75	丰	-3.0	丧	-4.5	亜	-4.75
+ink	1149	learn	丙	-3.75
+ink	1149	learn	乹	-4.25	丅	-4.5	乳	-4.75	亱	-5.0	仄	-6.5
+ink	1150	learn	乢	-2.75	乘	-3.0
+backspace	0	learn
+backspace	0	learn
+field	0	learn
+field	0	learn
+ink	1151	learn	亷	0.0	亹	0.0	乺	0.0	两	-1.5	丳	-3.0	乓	-4.5
+ink	1152	learn	亡	-2.5	与	-4.0	丈	-4.0	丕	-5.5
+ink	1153	learn	亷	-0.75	亸	-2.25
+ink	1154	learn	亹	-1.5	丂	-1.5	丽	-3.0	些	-3.0
+ink	1155	learn	亵	-1.75	𠜎	-3.25	乌	-4.75
+ink	1156	learn	乾	-4.0	亞	-5.5	事	-7.0	亂	-7.0
+ink	1156	learn	业	-4.5	乯	-4.75	亁	-6.25	丠	-6.5	不	-8.0	乏	-8.0
+ink	1157	learn	亪	-3.5	乎	-3.75	亐	-3.75
+ink	1157	learn	上	-3.75	亳	-4.0	亩	-5.5
+at	3	learn
+ink	1158	learn	东	-0.25	义	-4.0
+ink	1159	learn	丶	-0.25	井	-4.0
+space	0	learn
+key	n	learn
+key	g	learn
+key	o	learn
+key	n	learn
+key	g	learn
+at	5	learn
+ink	1160	learn	今	-2.75	专	-2.75	丨	-3.0	丳	-3.25	个	-3.5	且	-3.75
+backspace	0	learn
+ink	1161	learn	东	-0.25	乇	-4.0
+ink	1162	learn	丶	-0.25	亦	-4.0
+space	0	learn
+words
+ink	1163	learn	亟	-0.5
+ink	1163	learn	乀	-4.0	三	-4.0	丠	-4.25	乫	-4.5
+ink	1163	learn	介	-2.75	亥	-4.25
+ink	1164	learn	乚	-1.75	丌	-1.75	丽	-2.0	今	-3.5
+space	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	1165	learn	万	-0.25	与	-0.5	为	-0.75	乩	-1.0	亣	-1.0
+ink	1165	learn	乣	-1.75	仉	-3.25
+ink	1166	learn	乎	0.0	仁	-1.5	乴	-1.75
+pick	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	1165	learn
+ink	1167	learn	乇	0.0	乤	0.0	丳	0.0	亂	0.0
+ink	1168	learn	乓	-4.5
+ink	1168	learn	亘	-3.75	乻	-4.0	亶	-4.25	亴	-4.25
+ink	1168	learn	亘	-2.0	乍	-3.5	丨	-5.0	乻	-5.25	丂	-5.25	串	-5.25
+ink	1169	learn	主	-2.75	五	-2.75
+ink	1170	learn	亽	0.0	亙	-1.5	亰	-1.5	乑	-1.75	乎	-3.25
+pick	0	learn
+ink	1171	learn	丣	-1.5	今	-1.5
+ink	1172	learn	临	-0.75	乩	-2.25	书	-3.75	乥	-3.75	今	-4.0
+ink	1172	learn	亱	-3.5	乾	-3.5	丱	-3.5
+space	0	learn
+key	n	learn
+key	i	learn
+key	w	learn
+key	o	learn
+key	q	learn
+key	u	learn
+space	0	learn
+ink	1171	learn
+at	2	learn
+key	d	learn
+key	a	learn
+key	t	learn
+key	a	learn
+key	j	learn
+key	u	learn
+pick	0	learn
+key	e	private
+key	r	private
+key	a	private
+key	i	private
+space	0	private
+im	engine-stroke	learn
+field	0	learn
+new
+ink	1170	learn	仂	-4.75	亴	-6.25	丞	-7.75
+key	d	learn
+key	e	learn
+pick	0	learn
+im	engine-stroke	learn
+key	n	learn
+key	h	learn
+key	h	learn
+key	p	learn
+backspace	0	learn
+key	n	learn
+key	d	learn
+key	e	learn
+key	r	learn
+key	e	learn
+key	n	learn
+ink	1173	learn	乮	-0.75	且	-0.75	介	-1.0	亏	-1.0
+im	engine-stroke	learn
+key	z	learn
+key	z	learn
+key	h	learn
+backspace	0	learn
+ink	1174	learn	云	-4.25	丅	-5.75	亏	-7.25	丫	-8.75	乙	-10.25
+ink	1174	learn	亭	-4.75	丒	-4.75	亓	-6.25	亥	-6.5	亽	-8.0	个	-8.0
+at	3	learn
+ink	1175	learn	丯	-0.25	互	-4.0
+ink	1176	learn	亮	-0.25	乶	-4.0
+space	0	learn
+ink	1177	learn	丯	-0.25	乞	-4.0
+ink	1178	learn	亮	-0.25	亩	-4.0
+space	0	learn
+key	r	learn
+key	e	learn
+key	n	learn
+key	n	learn
+key	g	learn
+at	17	learn
+ink	1179	learn	丌	-2.0	亮	-2.0
+backspace	0	learn
+ink	1180	learn	丯	-0.25	乳	-4.0
+ink	1181	learn	亮	-0.25	什	-4.0
+space	0	learn
+key	r	learn
+key	e	learn
+key	n	learn
+key	n	learn
+key	g	learn
+at	4	learn
+ink	1182	learn	亃	-0.75	亇	-1.0	三	-2.5	仇	-4.0
+backspace	0	learn
+words
+at	6	learn
+im	engine-stroke	private
+key	p	private
+key	p	private
+key	h	private
+key	p	private
+enter	0	private
+im	engine-wubi	learn
+key	e	learn
+key	g	learn
+pick	0	learn
+ink	1183	learn	丣	-1.25	亶	-2.75	乄	-4.25	亄	-4.25
+ink	1183	learn	丆	-3.25	亗	-4.75	丂	-5.0	亪	-5.0	両	-6.5
+ink	1183	learn	亄	-1.25	丢	-2.75	乂	-4.25	万	-4.25
+ink	1184	learn	今	-1.5
+ink	1184	learn	乓	-0.25	丅	-0.25
+ink	1185	learn	乌	-0.25	亜	-0.5	东	-0.75	亢	-0.75
+key	n	learn
+key	g	learn
+key	a	learn
+key	n	learn
+backspace	0	learn
+down	0	learn
+key	s	learn
+key	h	learn
+key	u	learn
+key	o	learn
+backspace	0	learn
+ink	1186	learn	亖	-1.25	仈	-1.5	亾	-3.0	也	-3.0	事	-3.25
+ink	1186	learn	乡	-3.25	乏	-3.5
+ink	1186	learn	亶	-3.0	今	-3.0	亻	-3.25	乞	-3.25	主	-3.25
+ink	1187	learn	丠	-1.5	丙	-1.75	亷	-2.0	京	-2.25	产	-2.25
+space	0	learn
+ink	1188	learn	买	-0.25	丳	-0.25	万	-0.25
+ink	1189	learn	乃	-3.75	亱	-3.75
+ink	1190	learn	丶	-2.5	乬	-2.5	丼	-2.75	亇	-2.75
+ink	1190	learn	七	-1.0	两	-1.0	乯	-1.0
+ink	1190	learn	乱	-3.25	丙	-4.75	也	-6.25	丹	-6.25
+ink	1191	learn	乿	-0.25	乯	-4.0
+ink	1192	learn	丩	-0.25	丣	-4.0
+space	0	learn
+key	a	learn
+key	n	learn
+key	g	learn
+key	u	learn
+key	o	learn
+at	16	learn
+ink	1193	learn	乂	0.0	乀	-1.5	久	-3.0	丧	-3.0
+backspace	0	learn
+ink	1194	learn	乿	-0.25	专	-4.0
+ink	1195	learn	丩	-0.25	乎	-4.0
+space	0	learn
+words
+quick	1196	learn	下	-1.75	仁	-3.25	亥	-3.25
+field	0	learn
+key	s	learn
+key	h	learn
+key	u	learn
+key	o	learn
+backspace	0	learn
+key	g	learn
+key	e	learn
+pick	0	learn
+ink	1197	learn	乆	-3.5	乣	-5.0	仅	-6.5	仂	-8.0	万	-8.0
+ink	1198	learn	什	-3.0
+ink	1198	learn	乡	-3.5	个	-5.0	亇	-6.5
+ink	1198	learn	产	-3.5	乤	-3.75	乗	-3.75
+ink	1199	learn	亰	-3.0	也	-4.5
+ink	1199	learn	书	-3.0	丅	-3.0
+ink	1199	learn	习	-4.75	丐	-4.75	仂	-5.0
+pick	0	learn
+ink	1200	learn	仃	-2.25
+ink	1200	learn	亢	-4.75	产	-6.25	乻	-6.5	丱	-6.75	丧	-7.0
+ink	1200	learn	乧	-3.0	什	-3.0	亞	-4.5	乄	-4.75
+ink	1201	learn	京	-3.75	乪	-4.0	乯	-4.0
+ink	1202	learn	乥	-0.25	二	-0.25	丏	-0.25	乔	-1.75	亘	-2.0	丼	-2.0
+im	engine-stroke	private
+key	p	private
+key	p	private
+key	n	private
+key	p	private
+ink	1203	learn	亊	-4.5	买	-4.5	並	-6.0
+ink	1204	private	井	-2.75	乂	-2.75
+ink	1204	private	丞	-4.75	丌	-4.75	乍	-4.75	乲	-6.25	亩	-7.75
+ink	1204	private	乼	-0.5	乻	-0.5	亄	-2.0	丸	-2.0
+ink	1205	private	丰	-1.25	亩	-1.5	两	-1.5	乤	-1.75	丧	-3.25
+ink	1205	private	乵	-4.25
+ink	1205	private	仅	-2.75	亢	-4.25	亁	-4.25	亊	-4.25	七	-4.5
+ink	1206	learn	乘	-2.75	丑	-4.25	久	-4.25	乪	-4.25	仂	-5.75
+ink	1206	learn	亂	-1.5	久	-1.5	亴	-1.75	丙	-3.25
+ink	1207	learn	乎	-1.5	上	-1.75	並	-2.0	乁	-2.25
+ink	1207	learn	东	-3.5	丠	-3.75	丩	-5.25	一	-5.5	亝	-7.0
+ink	1207	learn	乴	-3.0	个	-3.25	亼	-3.5	亮	-5.0	乪	-6.5
+ink	1208	learn	丙	-1.5	丨	-3.0	亹	-4.5
+ink	1209	learn	书	-1.75	𠜎	-1.75	买	-1.75	丶	-2.0	丷	-2.0
+ink	1209	learn	中	-3.5	亗	-3.5	产	-5.0	亹	-5.0
+ink	1209	learn	乲	-0.25	亶	-0.5
+pick	0	learn
+quick	1210	learn	乣	-2.0	亞	-3.5	云	-5.0	亖	-5.0	丝	-5.0	丑	-5.0
+new
+im	engine-wubi	learn
+ink	1211	private	与	-3.5	些	-3.75	乆	-4.0	乧	-4.25
+ink	1211	private	仉	-4.5	乙	-4.5	乞	-6.0	之	-6.25	亲	-6.25	丞	-6.25
+ink	1212	private	九	-0.5	乾	-2.0	丩	-2.0	丵	-2.0
+ink	1212	private	亀	-3.5	七	-3.5	丄	-3.75	中	-5.25
+ink	1212	private	乕	0.0	乹	-0.25	丞	-0.5	丣	-2.0
+ink	1213	private	丸	-4.25	之	-4.5
+ink	1213	private	亽	0.0	仇	-0.25	亯	-1.75	互	-1.75	亄	-2.0
+ink	1213	private	亰	-1.75	乹	-3.25	丮	-4.75	世	-5.0	𠜎	-5.0
+ink	1214	learn	乞	-2.0	也	-2.25	主	-2.5	亏	-4.0
+ink	1214	learn	亸	-4.25	亃	-4.5
+ink	1215	learn	乗	-2.0	亻	-3.5	丶	-3.5	乒	-5.0	乼	-5.0
+ink	1216	learn	今	-2.75	乒	-2.75	乭	-3.0
+ink	1216	learn	乂	-3.75	亨	-5.25	也	-6.75	乘	-6.75
+ink	1216	learn	为	-4.25	亞	-4.5	乤	-4.5
+ink	1217	learn	丱	-4.5	京	-6.0
+enter	0	learn
+ink	1216	learn	丢	-3.0	亄	-3.0
+quick	1218	learn	乨	-1.5	亥	-1.75	並	-2.0
+ink	1219	learn	五	-0.5	乷	-0.5
+ink	1219	learn	亅	-3.0	丳	-3.0
+ink	1219	learn	亻	-2.25	乚	-2.25
+ink	1220	learn	乳	-2.0	乪	-2.0	乙	-3.5
+ink	1221	learn	久	-2.0	亽	-3.5
+ink	1221	learn	两	-2.5	乔	-4.0	买	-4.25
+ink	1222	learn	习	-0.75	乗	-1.0	亻	-1.25
+space	0	learn
+quick	1223	learn	东	-0.75	丩	-0.75	亘	-0.75	乺	-1.0
+ink	1222	learn
+ink	1224	learn	么	-4.25	丯	-4.5	今	-4.75
+ink	1225	learn	亰	-1.25	丢	-1.25	乓	-1.5	亱	-1.5
+ink	1225	learn	乪	-0.75	亅	-0.75
+ink	1226	learn	仈	-0.75	乴	-1.0	乶	-1.0	亙	-2.5
+ink	1226	learn	亃	-2.75	乶	-4.25	业	-4.25	亦	-4.5	亻	-6.0
+ink	1226	learn	丅	-1.25	丩	-2.75
+ink	1227	learn	丗	-3.0	丣	-3.0	乲	-4.5	乞	-6.0
+im	engine-stroke	learn
+key	z	learn
+key	z	learn
+ink	1228	learn	乁	-4.5	亡	-6.0	仃	-6.0	东	-7.5	丣	-7.75	丫	-9.25
+ink	1229	learn	乵	-2.25	亁	-2.25	丛	-2.5	丙	-2.5	事	-2.75
+ink	1229	learn	丆	0.0	丑	-1.5	仂	-1.75
+enter	0	learn
+ink	1230	learn	亢	-1.25	乔	-1.5	乊	-1.75
+ink	1230	learn	九	-4.5
+ink	1230	learn	丈	-2.25	事	-2.5	乯	-2.75	于	-2.75
+ink	1231	learn	什	-0.25	亥	-1.75
+ink	1232	learn	乼	-2.75	亍	-3.0	乻	-3.0
+ink	1232	learn	人	-4.25	乴	-4.25	亗	-5.75	亹	-7.25
+ink	1233	learn	乷	-4.5	並	-4.5
+space	0	learn
+key	n	learn
+key	i	learn
+key	l	learn
+key	a	learn
+key	i	learn
+ink	1234	learn	专	-4.25	丰	-5.75	习	-6.0	乔	-6.25	乆	-7.75
+key	n	learn
+key	a	learn
+ink	1235	private	丿	-0.75	亞	-0.75	丽	-2.25	亸	-3.75	些	-4.0
+im	engine-wubi	learn
+at	0	learn
+ink	1236	learn	仈	-1.25	丝	-1.5	乻	-1.5	丏	-3.0	乁	-3.0
+ink	1236	learn	亯	-4.75	乍	-5.0
+ink	1237	learn	丈	-2.5	丮	-4.0	互	-4.25	乵	-4.5	乍	-4.75	万	-5.0
+ink	1238	learn	之	-1.75	乮	-1.75	且	-1.75	亖	-2.0	丏	-2.25
+ink	1239	learn	乲	-4.25	三	-5.75	亽	-7.25	亰	-8.75
+ink	1239	learn	丟	-3.5	亵	-5.0	乳	-6.5	丽	-6.75	亢	-7.0	丛	-8.5
+space	0	learn
+ink	1238	learn	亡	-2.75	並	-2.75	乞	-2.75	亪	-3.0	乏	-4.5	乴	-6.0
+up	0	private
+nine	3	learn
+nine	6	learn
+nine	3	learn
+nine	2	learn
+nine	2	learn
+backspace	0	learn
+ink	1239	learn
+ink	1240	learn	乄	-3.0	乩	-3.0	举	-4.5	丠	-4.75	亊	-5.0
+ink	1240	learn	事	-4.25	乷	-4.25	什	-5.75	乸	-5.75
+ink	1240	learn	乹	-4.75	乵	-4.75
+space	0	learn
+ink	1238	learn	乻	-0.5	丶	-2.0
+field	0	learn
+ink	1240	learn
+ink	1239	learn	丙	-0.5	丿	-0.5	仃	-0.75	亁	-1.0	丣	-1.0
+im	engine-wubi	learn
+ink	1241	learn	乣	-4.5	亝	-4.5	亘	-4.75	丙	-4.75
+ink	1242	learn	乱	-4.0
+ink	1242	learn	乎	-4.0	𠜎	-4.25	乀	-5.75	亗	-7.25	亶	-7.5	亸	-9.0
+space	0	learn
+im	engine-stroke	learn
+key	s	learn
+key	n	learn
+key	z	learn
+backspace	0	learn
+ink	1243	learn	乲	-4.0	亭	-5.5
+ink	1243	learn	乂	-0.25	亶	-1.75	丑	-3.25	乸	-3.5	人	-5.0
+ink	1244	learn	丅	-4.0	七	-4.0
+ink	1244	learn	业	-0.5	仁	-0.5	亾	-0.75
+space	0	learn
+new
+ink	1245	learn	介	0.0	丁	-1.5	丘	-1.75	乢	-1.75	亁	-3.25
+ink	1246	learn	丌	-1.5	乃	-1.75	丑	-3.25	亦	-3.5	什	-5.0
+ink	1246	learn	乜	-3.0	亝	-4.5	中	-4.75	乼	-4.75
+ink	1246	learn	乱	-2.75	亳	-2.75	予	-4.25
+ink	1247	learn	丐	0.0	上	-1.5
+ink	1247	learn	亇	-0.5	仂	-2.0
+ink	1248	learn	亽	-1.0	乊	-1.25	三	-1.25
+ink	1248	learn	乏	-1.5	亟	-1.5	丝	-1.5	乆	-3.0	五	-3.25	亀	-3.25
+ink	1249	learn	乑	-1.5	久	-1.75	世	-3.25
+ink	1249	learn	丯	-1.5	乸	-3.0
+ink	1249	learn	买	-3.5	下	-3.5	亖	-3.5	丶	-3.75	专	-3.75	乎	-3.75
+ink	1250	learn	五	-1.75	仄	-2.0
+ink	1250	learn	仂	-2.75	乭	-3.0	丏	-3.25	仆	-4.75	丆	-6.25
+space	2	learn
+ink	1251	private	並	-2.25	与	-2.25
+ink	1252	private	乱	-1.0	仃	-2.5	丶	-2.75
+im	engine-wubi	learn
+key	s	learn
+key	v	learn
+enter	0	learn
+up	0	learn
+im	engine-pinyin	learn
+down	0	learn
+ink	1253	learn	井	-4.5	亼	-4.5	丬	-4.5
+enter	3	learn
+ink	1254	learn	乆	-4.25	丩	-5.75
+ink	1254	learn	丧	-3.0	亅	-3.0	下	-4.5	丑	-6.0
+ink	1254	learn	五	-0.5	万	-0.75	三	-0.75
+enter	0	learn
+im	engine-stroke	learn
+key	z	learn
+key	p	learn
+key	h	learn
+key	s	learn
+backspace	0	learn
+ink	1255	learn	乭	-4.25	乩	-5.75	亴	-5.75	人	-6.0	乸	-6.0
+ink	1256	learn	亩	-1.5	丱	-1.5	乃	-3.0	丂	-3.0	丷	-3.25
+ink	1256	learn	丁	-0.5	乔	-0.5	丰	-2.0	乞	-2.0
+ink	1257	learn	乒	-2.75	乊	-2.75	为	-3.0	丒	-3.25
+ink	1257	learn	乓	-2.5
+ink	1257	learn	乹	-4.75	丏	-5.0	両	-6.5	丬	-6.5	亇	-6.75	乇	-6.75
+ink	1258	learn	主	-4.75	专	-5.0
+ink	1258	learn	亗	-2.5	亼	-2.5	严	-2.75
+ink	1258	learn	书	-3.5	仁	-3.5	両	-5.0
+space	0	learn
+ink	1259	learn	乑	-2.75	亚	-3.0	亄	-4.5
+ink	1260	private	丣	-0.25	亯	-4.0
+ink	1261	private	丫	-0.25	亙	-4.0
+space	0	private
+key	x	learn
+key	i	learn
+key	m	learn
+key	e	learn
+key	n	learn
+at	4	learn
+ink	1262	private	乣	-1.0	乵	-1.0	乎	-1.25	丷	-2.75
+backspace	0	private
+ink	1263	private	丣	-0.25	乇	-4.0
+ink	1264	private	丫	-0.25	丸	-4.0
+space	0	private
+ink	1265	private	丣	-0.25	亼	-4.0
+ink	1266	private	丫	-0.25	並	-4.0
+space	0	private
+words
+mark	0	learn
+nine	2	learn
+ink	1267	learn	亲	-0.75	乤	-2.25
+moved	2	learn
+im	engine-stroke	learn
+key	p	learn
+ink	1268	learn	不	-4.0	于	-4.25
+ink	1269	learn	乾	-1.75	与	-2.0
+ink	1269	learn	享	-3.5	丌	-3.5	亍	-5.0
+enter	0	learn
+ink	1270	learn	亯	-4.75	亞	-5.0	什	-5.0	亸	-6.5	丏	-8.0
+at	4	learn
+ink	1271	learn	乵	-4.0	乥	-4.25	亯	-4.5	下	-4.75
+ink	1271	learn	丙	0.0	亡	0.0	乤	-0.25	亷	-1.75
+ink	1271	learn	亩	-4.5	些	-6.0	专	-6.0	乊	-6.0	也	-7.5	乍	-9.0
+ink	1272	learn	丼	-0.5	亪	-0.5	亐	-2.0	亢	-3.5
+ink	1272	learn	乖	-0.75	乒	-1.0	了	-1.25	予	-1.25	久	-1.25	亏	-2.75
+ink	1273	learn	亅	0.0	丅	-1.5	亷	-1.75	乵	-3.25	交	-4.75
+ink	1273	learn	什	-1.75	乸	-3.25	丛	-4.75
+down	0	learn
+words
+backspace	0	learn
+backspace	0	learn
+moved	2	learn
+moved	0	learn
+ink	1274	learn	丬	-0.25	什	-4.0
+ink	1275	learn	亜	-0.25	乞	-4.0
+space	0	learn
+key	c	learn
+key	h	learn
+key	u	learn
+key	a	learn
+key	b	learn
+key	a	learn
+at	5	learn
+ink	1276	learn	乩	-2.25	亏	-3.75	丣	-3.75	並	-3.75
+backspace	0	learn
+ink	1277	learn	丬	-0.25	丼	-4.0
+ink	1278	learn	亜	-0.25	乐	-4.0
+space	0	learn
+key	c	learn
+key	h	learn
+key	u	learn
+key	a	learn
+key	b	learn
+key	a	learn
+at	5	learn
+ink	1279	learn	乑	-4.5	乞	-4.5	乛	-4.75
+backspace	0	learn
+words
+ink	1280	learn	乯	-0.25	习	-0.5	丰	-0.5	亍	-0.5
+ink	1280	learn	丒	-3.75	丢	-5.25	不	-5.5	乩	-5.5
+ink	1280	learn	世	-4.25	亃	-4.5
+ink	1281	learn	亨	-1.0	串	-1.0	且	-1.25	产	-1.25
+ink	1281	learn	主	-4.75	乆	-6.25	产	-6.25	事	-7.75
+ink	1281	learn	东	-1.75	云	-1.75	丗	-2.0
+ink	1282	learn	乁	-4.75	丠	-5.0
+ink	1282	learn	乇	-2.75	习	-4.25
+ink	1282	learn	乵	-4.25	乌	-4.25	乊	-4.5
+at	0	learn
+words
+new
+ink	1282	learn
+quick	1283	learn	丠	-2.75	五	-4.25	乭	-5.75	争	-6.0
+key	b	learn
+key	u	learn
+ink	1284	learn	丣	-4.5	交	-4.75	丧	-4.75	亹	-5.0
+im	engine-wubi	learn
+key	f	learn
+key	q	learn
+enter	0	learn
+quick	1285	learn	丂	-2.75	买	-4.25	丈	-4.5
+ink	1286	learn	乬	-1.5	丳	-1.5
+mark	0	learn
+ink	1287	learn	介	-0.75	乆	-1.0
+ink	1287	learn	乵	-3.75	乜	-3.75	亵	-3.75
+ink	1288	learn	严	-0.25	乢	-0.25	丆	-1.75
+ink	1288	learn	亚	-3.5	亁	-5.0
+ink	1288	learn	乊	-4.5	乲	-6.0	义	-7.5	亥	-7.5	也	-7.75
+ink	1289	learn	丅	-4.0
+ink	1289	learn	𠜎	-4.0	両	-5.5	乊	-5.5	仆	-5.5
+ink	1290	learn	乒	0.0	亯	-1.5	丌	-1.5
+ink	1290	learn	书	-2.75
+ink	1290	learn	乕	-3.25	丏	-4.75
+ink	1291	learn	义	-2.25	今	-2.5
+ink	1292	learn	东	-2.75	且	-4.25	丿	-5.75	亇	-7.25	中	-7.5	买	-7.5
+ink	1293	learn	乙	-0.25	业	-4.0
+ink	1294	learn	乞	-0.25	乕	-4.0
+space	0	learn
+key	a	learn
+key	n	learn
+key	g	learn
+key	e	learn
+key	r	learn
+at	4	learn
+ink	1295	learn	丗	-1.25	乁	-1.5
+backspace	0	learn
+ink	1296	learn	乙	-0.25	亻	-4.0
+ink	1297	learn	乞	-0.25	个	-4.0
+space	0	learn
+ink	1298	learn	乙	-0.25	乫	-4.0
+ink	1299	learn	乞	-0.25	乯	-4.0
+space	0	learn
+key	a	learn
+key	n	learn
+key	g	learn
+key	e	learn
+key	r	learn
+at	5	learn
+ink	1300	learn	丙	-4.25	丣	-4.5	亀	-6.0	久	-7.5
+backspace	0	learn
+words
+im	engine-wubi	learn
+key	s	learn
+key	b	learn
+key	e	learn
+ink	1301	learn	乮	-1.75	亅	-1.75
+ink	1302	learn	亻	-3.25	乷	-3.25	业	-3.5	乞	-3.5	乱	-5.0
+ink	1302	learn	丂	-0.75	丣	-2.25	亶	-2.5	中	-2.75	亀	-4.25
+ink	1302	learn	丣	-1.5	下	-1.75	产	-1.75	亼	-2.0	亾	-2.25
+ink	1303	learn	丏	-1.75	乜	-1.75
+ink	1303	learn	互	0.0	仅	0.0
+ink	1303	learn	乄	0.0	乳	0.0	丫	0.0
+ink	1304	learn	乀	-3.0	义	-3.0	丿	-3.25	丰	-4.75	乼	-5.0
+ink	1304	learn	丑	-0.5	亨	-0.5	云	-2.0	乓	-2.25	乫	-2.5
+ink	1305	learn	亊	0.0	乓	-0.25
+ink	1305	learn	乢	-0.5	交	-0.75	乬	-2.25	乺	-2.5	丅	-2.75
+ink	1305	learn	仆	-4.5	亂	-6.0	𠜎	-6.0	乼	-6.0	临	-7.5
+key	n	learn
+key	i	learn
+key	w	learn
+key	o	learn
+key	q	learn
+key	u	learn
+enter	0	learn
+ink	1306	learn	下	-0.25	仃	-4.0
+ink	1307	learn	乾	-0.25	丶	-4.0
+space	0	learn
+ink	1308	learn	下	-0.25	丟	-4.0
+ink	1309	learn	乾	-0.25	乺	-4.0
+space	0	learn
+ink	1310	learn	下	-0.25	丛	-4.0
+ink	1311	learn	乾	-0.25	丱	-4.0
+space	0	learn
+key	j	learn
+key	i	learn
+key	a	learn
+key	n	learn
+key	e	learn
+key	r	learn
+at	17	learn
+ink	1312	learn	丫	-1.75	丸	-1.75	丏	-1.75	世	-2.0
+backspace	0	learn
+words
+ink	1313	learn	亂	0.0	亘	0.0	丢	-1.5	乒	-3.0	丠	-3.25
+ink	1313	learn	丷	-1.25
+ink	1313	learn	三	-4.5	串	-4.5	亳	-4.75	丠	-5.0	乆	-5.0	乲	-6.5
+ink	1314	learn	乘	-4.5	为	-4.75	亝	-6.25	丨	-7.75	亹	-8.0	乑	-9.5
+ink	1315	learn	乩	-0.25	丌	-0.5	乳	-0.5	亊	-0.75
+space	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	private
+im	engine-wubi	learn
+ink	1314	learn
+ink	1316	learn	乜	-2.25
+ink	1316	learn	丐	0.0	了	-1.5	交	-1.75	仉	-3.25
+ink	1316	learn	主	-1.75	丸	-3.25	义	-3.5	乚	-3.75
+ink	1317	learn	中	-4.0	乂	-4.25	亏	-4.25
+ink	1317	learn	丹	-3.0	人	-3.25
+ink	1317	learn	亁	-4.25	乾	-5.75	亰	-6.0
+ink	1318	learn	予	-3.25	乤	-3.25	亡	-3.25	乫	-4.75
+ink	1318	learn	乑	-3.25	亀	-4.75
+mark	0	learn
+ink	1318	learn
+ink	1319	learn	丗	-0.25	亻	-4.0
+ink	1320	learn	丵	-0.25	丣	-4.0
+space	0	learn
+key	n	learn
+key	g	learn
+key	a	learn
+key	n	learn
+at	11	learn
+ink	1321	learn	亮	0.0	京	0.0	乙	-0.25
+backspace	0	learn
+ink	1322	learn	丗	-0.25	乕	-4.0
+ink	1323	learn	丵	-0.25	乯	-4.0
+space	0	learn
+ink	1324	learn	丗	-0.25	乊	-4.0
+ink	1325	learn	丵	-0.25	亏	-4.0
+space	0	learn
+words
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	1326	learn	丛	-2.75	互	-2.75	些	-3.0
+ink	1326	learn	为	-4.25	丼	-4.25	丣	-5.75	七	-7.25	互	-8.75	並	-8.75
+ink	1327	learn	予	-0.5	仃	-2.0	仉	-2.0	乿	-2.25	丫	-3.75
+ink	1327	learn	亨	-1.25	両	-1.5	习	-3.0	乶	-3.0
+ink	1328	learn	亦	-3.5	乜	-5.0	乍	-5.25	丸	-5.25	个	-6.75
+pick	0	learn
+quick	1329	learn	亶	-2.25	世	-2.5	且	-2.75
+ink	1330	private	且	-4.5	丒	-6.0	享	-6.0	与	-7.5	亾	-9.0
+ink	1330	private	予	-4.0	仇	-4.25	亝	-4.25
+backspace	0	learn
+backspace	0	learn
+key	n	learn
+key	o	learn
+key	u	learn
+key	c	learn
+key	h	learn
+key	u	learn
+ink	1331	private	个	-3.75	乶	-3.75	仇	-3.75
+ink	1332	learn	亥	-0.25	乐	-4.0
+ink	1333	learn	乜	-0.25	了	-4.0
+space	0	learn
+ink	1334	learn	亥	-0.25	乣	-4.0
+ink	1335	learn	乜	-0.25	乒	-4.0
+space	0	learn
+key	s	learn
+key	h	learn
+key	i	learn
+key	n	learn
+at	8	learn
+ink	1336	learn	仃	-1.75	乔	-3.25
+backspace	0	learn
+ink	1337	learn	亥	-0.25	亝	-4.0
+ink	1338	learn	乜	-0.25	乩	-4.0
+space	0	learn
+key	s	learn
+key	h	learn
+key	i	learn
+key	n	learn
+at	14	learn
+ink	1339	learn	乓	-2.25	乜	-2.25	交	-2.25	亮	-3.75	乙	-3.75
+backspace	0	learn
+words
+ink	1340	learn	亟	-3.0	书	-3.25	仄	-3.5	亦	-5.0
+ink	1340	learn	仆	-3.0	亏	-4.5	么	-6.0	丳	-6.0	丛	-7.5
+ink	1341	learn	亲	-1.5	亡	-1.5	主	-1.5	乻	-3.0	丹	-3.0
+at	0	learn
+new
+ink	1342	learn	乌	-0.25	亞	-4.0
+ink	1343	learn	乀	-0.25	仅	-4.0
+space	0	learn
+ink	1344	learn	乌	-0.25	亟	-4.0
+ink	1345	learn	乀	-0.25	乢	-4.0
+space	0	learn
+key	x	learn
+key	i	learn
+key	a	learn
+key	n	learn
+at	5	learn
+ink	1346	learn	丞	-4.75	丳	-5.0	丮	-6.5	主	-6.75	乣	-8.25	丂	-8.25
+backspace	0	learn
+ink	1347	learn	乌	-0.25	乲	-4.0
+ink	1348	learn	乀	-0.25	丳	-4.0
+space	0	learn
+key	x	learn
+key	i	learn
+key	a	learn
+key	n	learn
+at	5	learn
+ink	1349	learn	丌	-1.5	丫	-3.0	五	-4.5	且	-4.75
+backspace	0	learn
+words
+ink	1349	learn
+ink	1350	learn	买	-4.75	亘	-6.25
+ink	1350	learn	亁	-2.25	仅	-2.5
+enter	0	learn
+ink	1350	learn
+im	engine-stroke	learn
+up	0	learn
+ink	1351	learn	两	-4.25	亃	-5.75
+at	0	learn
+words
+im	engine-pinyin	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+key	a	learn
+key	i	learn
+key	n	learn
+pick	0	learn
+ink	1352	learn	丛	-2.0
+ink	1352	learn	乣	-2.0	专	-2.0	五	-2.25	丯	-2.5	予	-4.0
+mark	0	learn
+ink	1353	private	七	-4.0	丬	-4.0	乇	-4.25
+ink	1354	private	丢	-0.75	亙	-0.75
+ink	1354	private	乕	-1.25	亄	-1.5	上	-3.0
+ink	1355	private	串	-3.25	丑	-3.5
+ink	1355	private	乮	-4.0	丽	-4.25
+at	0	private
+ink	1356	learn	仈	-0.75	乏	-0.75	亐	-0.75
+ink	1356	learn	亞	-4.0	乵	-5.5
+ink	1357	learn	亵	-2.75	严	-3.0	久	-3.0
+pick	0	learn
+ink	1358	learn	万	-1.25	亜	-1.5	亭	-1.5	亗	-1.75	仆	-2.0	丩	-2.0
+ink	1359	learn	乤	-3.0	亘	-3.0	丏	-3.0	丨	-3.0	丌	-4.5
+ink	1359	learn	乯	-0.25	並	-0.25	乃	-1.75
+ink	1359	learn	亮	-1.75	亍	-1.75	亾	-2.0
+mark	1	learn
+ink	1360	learn	严	-0.25	乛	-1.75	乓	-3.25	丰	-4.75
+ink	1360	learn	仂	-0.5	乒	-0.5	于	-0.75	丑	-1.0
+ink	1361	learn	乬	-3.75	亷	-5.25
+ink	1361	learn	丂	-2.0	乺	-2.0	乫	-2.0	乸	-3.5
+ink	1362	learn	乬	0.0	主	0.0	丝	-0.25	亻	-0.5	乐	-2.0
+ink	1362	learn	亿	0.0	仂	-0.25
+ink	1363	learn	乔	-2.75	丵	-3.0	乾	-3.0	亐	-3.0	両	-4.5	丕	-4.75
+at	0	learn
+ink	1364	learn	亹	-2.0	丼	-3.5	亪	-3.75	亲	-4.0
+ink	1365	learn	丗	-4.0	于	-5.5	产	-5.75	主	-7.25
+ink	1365	learn	两	-3.25	一	-4.75	乎	-6.25	亸	-7.75
+im	engine-shuangpin	learn
+im	engine-wubi	learn
+key	c	learn
+key	a	learn
+key	o	learn
+key	b	learn
+space	0	learn
+ink	1366	learn	乩	-1.0	产	-1.25	乱	-1.5	丩	-3.0	严	-3.0
+ink	1366	learn	么	-2.75	丏	-2.75	𠜎	-4.25
+pick	0	learn
+key	m	learn
+key	a	learn
+key	w	learn
+key	o	learn
+key	m	learn
+key	a	learn
+ink	1367	learn	乔	-2.5	乿	-2.75	亥	-3.0
+moved	0	private
+im	engine-stroke	learn
+key	s	learn
+key	s	learn
+key	h	learn
+pick	0	learn
+ink	1368	learn	亿	-0.25	二	-0.25	亱	-0.5	亁	-2.0	乮	-2.0
+ink	1368	learn	亄	-4.5	亏	-6.0	乶	-6.0	乡	-6.0	上	-6.0
+ink	1369	learn	乓	-1.0	乚	-2.5	仅	-2.5	丮	-2.5
+ink	1370	learn	丷	-2.75	亃	-2.75	亹	-3.0	亊	-3.0	习	-3.0
+ink	1370	learn	乓	-4.25	亪	-4.25	仄	-5.75	亢	-7.25
+enter	0	learn
+ink	1371	learn	乀	-2.25	丳	-2.25	七	-2.25	亇	-2.25	乸	-2.25
+at	0	learn
+nine	4	learn
+nine	4	learn
+nine	2	learn
+ink	1372	learn	东	-4.75	並	-4.75	丁	-4.75	义	-5.0
+ink	1373	learn	乪	-4.5	乧	-4.75	乞	-6.25	万	-6.5	乺	-8.0
+ink	1374	learn	亨	-3.25
+ink	1374	learn	亊	-4.25	乵	-4.5	乭	-4.5	七	-4.75
+ink	1374	learn	亵	-2.0	亄	-3.5	乯	-3.75
+at	0	learn
+ink	1373	learn
+new
+quick	1375	learn	乃	-3.75	乐	-4.0	亦	-4.0	乹	-4.0	乏	-5.5
+ink	1376	learn	丽	-3.25	之	-4.75	並	-4.75	丨	-4.75
+ink	1377	learn	之	-1.25	丸	-1.5	且	-1.75	丕	-2.0	亮	-2.25	亀	-2.5
+ink	1378	learn	世	-2.5	丮	-4.0	亾	-4.0	乿	-4.0
+ink	1378	learn	乣	-4.25	万	-5.75
+ink	1379	learn	井	-4.75	乊	-6.25	丞	-6.5
+ink	1379	learn	不	-4.75	亪	-4.75	丐	-4.75	亀	-6.25	仅	-6.25	乣	-6.25
+mark	0	learn
+key	e	learn
+key	r	learn
+key	l	learn
+key	a	learn
+key	i	learn
+space	0	learn
+ink	1378	learn
+field	0	learn
+ink	1377	learn	云	-1.0	乵	-1.0	丿	-2.5	丁	-4.0	丝	-4.0
+quick	1380	learn	亭	-2.75	了	-4.25	主	-4.25
+ink	1379	learn
+im	engine-wubi	learn
+key	i	learn
+key	g	learn
+key	s	learn
+key	i	learn
+pick	0	learn
+ink	1381	private	乪	-4.0	亁	-5.5	乄	-5.75	乧	-7.25	不	-7.25
+ink	1382	private	之	-0.25	丄	-1.75	亮	-3.25	乞	-3.5	乳	-5.0
+ink	1383	private	亓	-2.75
+ink	1383	private	乇	-3.5	亥	-5.0
+ink	1383	private	久	-3.25	仁	-4.75	乇	-6.25	乓	-6.5	五	-6.75	乃	-6.75
+ink	1384	learn	乲	-0.25	个	-1.75	仈	-2.0	二	-3.5
+ink	1385	learn	亙	-2.25	乁	-2.5	九	-2.75	亖	-4.25	亯	-5.75
+ink	1386	learn	亽	-3.0	为	-3.0	乛	-4.5	乙	-6.0
+ink	1386	learn	丷	-4.5	丵	-4.5	丑	-4.5
+ink	1386	learn	乎	-0.25	予	-0.5	乮	-2.0
+mark	2	learn
+backspace	0	learn
+backspace	0	learn
+key	b	learn
+key	u	learn
+key	l	learn
+key	a	learn
+key	i	learn
+ink	1387	learn	与	-2.25	乥	-2.25	亂	-3.75	丷	-5.25
+backspace	0	learn
+backspace	0	learn
+key	m	learn
+key	a	learn
+key	x	learn
+key	i	learn
+key	a	learn
+key	n	learn
+pick	0	learn
+ink	1388	learn	亽	-0.5
+ink	1388	learn	丩	-0.75	亶	-0.75	亘	-1.0	亯	-1.0
+ink	1388	learn	丝	-3.75	亀	-5.25	亢	-6.75	丁	-7.0	习	-7.25	亨	-8.75
+pick	0	learn
+up	0	learn
+im	keyboard-us	learn
+key	a	learn
+key	y	learn
+key	i	learn
+key	n	learn
+key	v	learn
+ink	1389	learn	仆	-0.75	丗	-1.0	亶	-2.5	乶	-4.0
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	1389	learn
+backspace	0	learn
+backspace	0	private
+backspace	0	learn
+ink	1390	learn	不	0.0	丮	-1.5	乇	-3.0	亽	-3.25	争	-3.5
+ink	1390	learn	乽	-1.25	乨	-2.75	二	-2.75	亓	-4.25	乍	-4.5
+ink	1390	learn	亷	-1.0	亏	-1.25	仂	-2.75	亵	-2.75	东	-3.0
+ink	1391	learn	专	-1.5	丷	-3.0	亯	-4.5	两	-4.75	並	-4.75	丱	-5.0
+ink	1392	learn	之	-2.75	乭	-3.0	丼	-3.0	両	-3.0	举	-3.25	丨	-3.5
+ink	1393	learn	为	-2.25	万	-2.25
+ink	1393	learn	亸	-4.0	乍	-4.25	今	-4.5
+im	engine-stroke	learn
+key	z	learn
+key	z	learn
+backspace	0	learn
+ink	1394	learn	乁	-3.5	丟	-3.75	乧	-5.25	亩	-5.5
+ink	1394	learn	万	-4.0	亼	-4.25	丞	-4.5
+mark	3	learn
+ink	1395	private	仄	-4.25	亮	-4.5
+ink	1395	private	乐	-0.25	丱	-0.25	两	-0.5	乾	-2.0	井	-2.25
+ink	1395	private	丏	-2.25	丅	-2.25
+ink	1396	private	亨	-0.75
+ink	1396	private	亮	-2.5	乿	-2.75	亸	-3.0	下	-4.5	亱	-4.75
+ink	1396	private	乄	-2.75	亷	-3.0
+ink	1397	learn	乫	-1.75	亽	-3.25
+ink	1397	learn	亐	0.0	丨	-1.5	亀	-1.5
+ink	1397	learn	产	-4.75	乾	-5.0
+ink	1398	learn	乎	-1.5	乷	-3.0
+ink	1399	learn	亩	-2.0
+ink	1399	learn	丛	-1.25	亠	-2.75	乘	-4.25	亓	-4.25	乜	-4.25
+pick	0	learn
+ink	1400	learn	专	-0.25	乱	-1.75	亚	-1.75
+mark	0	learn
+ink	1401	learn	丠	-4.75	亘	-4.75	亞	-5.0	事	-5.25	亙	-5.25
+ink	1402	learn	仁	-3.25	亁	-3.25	乐	-3.5	亙	-3.5
+ink	1403	learn	亲	-3.25	习	-4.75	乞	-4.75	且	-6.25	乴	-7.75	乣	-8.0
+space	0	learn
+key	m	learn
+key	e	learn
+key	n	learn
+backspace	0	learn
+new
+field	0	learn
+ink	1404	learn	丱	-2.25	什	-3.75	乓	-3.75	丌	-3.75
+ink	1404	learn	亐	-3.75	丟	-5.25	京	-5.5	井	-5.75
+ink	1404	learn	义	-3.5	亥	-3.75
+ink	1405	learn	什	-2.5	乎	-2.5
+ink	1406	learn	京	-0.25	丑	-0.25	仄	-0.25	丯	-0.25	亓	-0.5
+ink	1406	learn	乌	-0.75	亖	-1.0	乨	-1.0	丢	-1.25
+at	0	learn
+ink	1407	learn	乊	0.0	也	-1.5	七	-3.0
+ink	1407	learn	丨	-3.5	五	-5.0	丽	-5.25	亮	-5.25	乍	-5.5
+ink	1407	learn	乿	-2.25	亘	-3.75	丮	-3.75	乩	-3.75	仂	-3.75	交	-4.0
+ink	1408	learn	主	-1.0	为	-2.5
+ink	1408	learn	丝	-4.25	両	-4.25	乮	-5.75	也	-6.0
+ink	1409	learn	丄	-3.75	互	-5.25	乣	-6.75	亐	-7.0	些	-7.0
+ink	1409	learn	亾	-3.75	乻	-4.0	亣	-5.5	乚	-5.75	亗	-5.75
+ink	1409	learn	乊	0.0	互	-0.25
+enter	0	learn
+ink	1410	learn	乍	-4.0	丵	-4.25	亩	-5.75
+ink	1411	learn	书	-1.75	乮	-2.0	丘	-2.0	亪	-2.0	乞	-2.25
+ink	1411	learn	乵	-0.75	丬	-2.25	云	-3.75	丂	-5.25	上	-5.25
+ink	1411	learn	並	-2.0	仉	-2.0	些	-3.5	乕	-3.75
+nine	3	learn
+nine	4	learn
+nine	4	learn
+ink	1412	learn	亁	-0.25	亡	-0.25	丳	-0.25	上	-0.25
+im	engine-wubi	learn
+key	w	learn
+key	a	learn
+key	p	learn
+key	c	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	1413	learn	万	0.0	丸	-1.5
+ink	1413	learn	亖	-0.75	亮	-0.75	么	-2.25
+space	0	learn
+ink	1412	private
+moved	2	learn
+pick	6	learn
+ink	1414	private	亨	-4.75	临	-4.75	丽	-5.0
+space	0	private
+im	engine-wubi	learn
+key	o	learn
+key	q	learn
+ink	1415	learn	三	-3.25	乹	-4.75
+ink	1416	learn	亠	-0.75	丧	-1.0
+ink	1416	learn	乵	-4.25	亐	-4.25	之	-4.5
+space	0	learn
+key	h	learn
+key	a	learn
+key	o	learn
+key	h	learn
+key	e	learn
+ink	1417	learn	亗	-3.5	乓	-3.5	举	-5.0
+ink	1418	learn	亳	-4.5	乜	-4.75	丑	-6.25	丁	-6.25	亂	-6.5
+ink	1418	learn	乫	-2.0	乾	-2.0	乡	-2.25
+ink	1418	learn	丄	-3.25	丝	-3.5	乩	-3.75	丨	-4.0	万	-4.25
+ink	1419	learn	亇	-3.75	乸	-3.75	丮	-4.0
+ink	1419	learn	乧	-4.25	亴	-4.5
+ink	1420	learn	乮	-0.5	争	-0.5
+ink	1420	learn	丑	-3.5	乻	-5.0
+ink	1421	learn	丢	-3.5	乵	-3.5
+space	1	learn
+down	0	learn
+ink	1422	learn	乧	-4.75	今	-4.75	亴	-5.0	仁	-5.0	也	-5.25
+ink	1423	learn	乣	-0.5	与	-0.5	亪	-0.5	丼	-0.75
+pick	0	learn
+im	engine-stroke	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+im	engine-stroke	learn
+key	n	learn
+ink	1424	learn	两	-1.25	丵	-2.75	乃	-3.0	亜	-3.25
+ink	1425	learn	乕	-0.5	亀	-0.75	乙	-2.25
+im	engine-pinyin	learn
+im	engine-wubi	private
+key	n	private
+key	s	private
+ink	1426	private	乃	-3.25	亷	-3.25	亜	-3.25	丹	-4.75	了	-4.75	七	-6.25
+ink	1425	learn
+field	0	learn
+key	n	learn
+key	o	learn
+key	u	learn
+key	c	learn
+key	h	learn
+key	u	learn
+ink	1427	learn	乏	-2.25	丵	-3.75	乶	-3.75	乹	-5.25	丒	-5.5
+ink	1428	learn	争	-1.5	二	-1.5	亦	-1.5	丗	-1.5	乤	-1.75
+ink	1428	learn	乔	-2.75	乨	-3.0
+mark	0	learn
+new
+down	0	learn
+ink	1429	learn	亍	-0.25	仃	-4.0
+ink	1430	learn	乺	-0.25	争	-4.0
+space	0	learn
+key	m	learn
+key	a	learn
+key	n	learn
+key	g	learn
+at	16	learn
+ink	1431	learn	亳	-1.0	丈	-2.5	亇	-4.0	亦	-5.5	丰	-5.75	业	-5.75
+backspace	0	learn
+ink	1432	learn	亍	-0.25	丫	-4.0
+ink	1433	learn	乺	-0.25	丮	-4.0
+space	0	learn
+key	m	learn
+key	a	learn
+key	n	learn
+key	g	learn
+at	19	learn
+ink	1434	learn	亙	-0.5	事	-0.5	乫	-0.5	乳	-0.5	么	-2.0	乞	-3.5
+backspace	0	learn
+words
+ink	1434	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	1435	learn	𠜎	-0.25	丫	-4.0
+ink	1436	learn	亵	-0.25	仂	-4.0
+space	0	learn
+key	e	learn
+key	r	learn
+key	l	learn
+key	a	learn
+key	i	learn
+at	10	learn
+ink	1437	learn	丳	-3.0	乏	-4.5	争	-4.75
+backspace	0	learn
+ink	1438	learn	𠜎	-0.25	上	-4.0
+ink	1439	learn	亵	-0.25	丵	-4.0
+space	0	learn
+key	e	learn
+key	r	learn
+key	l	learn
+key	a	learn
+key	i	learn
+at	11	learn
+ink	1440	learn	乖	-1.75	乁	-2.0
+backspace	0	learn
+ink	1441	learn	𠜎	-0.25	京	-4.0
+ink	1442	learn	亵	-0.25	丠	-4.0
+space	0	learn
+key	e	learn
+key	r	learn
+key	l	learn
+key	a	learn
+key	i	learn
+at	13	learn
+ink	1443	learn	仂	-0.25	京	-1.75	乇	-2.0	乤	-3.5	与	-5.0	丂	-6.5
+backspace	0	learn
+words
+backspace	0	learn
+ink	1444	learn	亴	-0.25	专	-4.0
+ink	1445	learn	乺	-0.25	京	-4.0
+space	0	learn
+ink	1446	learn	亴	-0.25	亞	-4.0
+ink	1447	learn	乺	-0.25	世	-4.0
+space	0	learn
+key	y	learn
+key	i	learn
+key	j	learn
+key	u	learn
+at	13	learn
+ink	1448	learn	亞	-3.5	亻	-3.5	乾	-5.0	亄	-6.5	享	-6.5
+backspace	0	learn
+ink	1449	learn	亴	-0.25	仃	-4.0
+ink	1450	learn	乺	-0.25	事	-4.0
+space	0	learn
+key	y	learn
+key	i	learn
+key	j	learn
+key	u	learn
+at	15	learn
+ink	1451	learn	串	-3.0	丗	-3.25	乮	-3.5
+backspace	0	learn
+words
+backspace	0	learn
+ink	1450	learn	丒	-3.75	也	-4.0	乹	-5.5
+ink	1452	private	𠜎	-2.25
+ink	1452	private	亱	-2.75	丮	-2.75	丱	-4.25	乗	-4.5
+ink	1452	private	不	-2.0	亇	-3.5
+ink	1453	private	亅	-1.75	亸	-3.25	丄	-3.25
+ink	1453	private	丿	-4.0
+ink	1453	private	乨	-3.5	中	-3.75	乻	-4.0	丐	-4.0	丢	-4.25	之	-5.75
+ink	1454	private	乚	-3.0
+ink	1454	private	久	-0.5	丆	-2.0	九	-2.0	义	-2.0
+key	m	learn
+key	a	learn
+space	0	learn
+ink	1455	learn	乊	-0.25	乕	-4.0
+ink	1456	learn	丢	-0.25	亜	-4.0
+space	0	learn
+key	t	learn
+key	a	learn
+key	z	learn
+key	i	learn
+at	12	learn
+ink	1457	learn	串	-0.25	丄	-0.5
+backspace	0	learn
+ink	1458	learn	乊	-0.25	亵	-4.0
+ink	1459	learn	丢	-0.25	介	-4.0
+space	0	learn
+key	t	learn
+key	a	learn
+key	z	learn
+key	i	learn
+at	18	learn
+ink	1460	learn	亰	-2.0	両	-3.5	乪	-5.0	丰	-6.5
+backspace	0	learn
+words
+ink	1460	learn	亿	-2.5	乬	-2.75
+ink	1460	learn
+ink	1461	learn	专	-1.75	些	-2.0	亦	-2.0
+ink	1461	learn	亊	0.0	亾	-0.25
+ink	1462	learn	乜	-4.25	为	-5.75	仉	-6.0	丐	-7.5
+ink	1462	learn	亄	-2.0
+ink	1462	learn	万	-1.0	乺	-1.25	人	-2.75	乣	-4.25
+ink	1463	learn	仆	-2.5	亸	-2.75	人	-4.25	九	-5.75	产	-7.25
+ink	1463	learn	丱	-4.75	乆	-5.0	今	-6.5
+ink	1463	learn	亻	-4.0	丄	-4.0	乒	-4.25	中	-5.75	乫	-7.25
+space	2	learn
+field	0	learn
+im	keyboard-us	learn
+ink	1464	learn	乖	-0.25	举	-4.0
+ink	1465	learn	严	-0.25	云	-4.0
+space	0	learn
+ink	1466	learn	乖	-0.25	丠	-4.0
+ink	1467	learn	严	-0.25	丧	-4.0
+space	0	learn
+ink	1468	learn	乖	-0.25	亷	-4.0
+ink	1469	learn	严	-0.25	仈	-4.0
+space	0	learn
+key	h	learn
+key	e	learn
+key	j	learn
+key	u	learn
+key	e	learn
+at	12	learn
+ink	1470	learn	亴	-2.25	亄	-3.75	丕	-5.25
+backspace	0	learn
+words
+quick	1471	learn	丂	-2.75	仁	-3.0	丁	-3.0
+quick	1472	learn	亯	-1.75	了	-3.25
+ink	1473	learn	介	-0.5	个	-2.0	乵	-2.0
+ink	1473	learn	亗	-0.5	丱	-0.75	乵	-2.25	三	-2.5	亥	-2.5
+mark	0	learn
+key	j	learn
+key	i	learn
+key	e	learn
+key	c	learn
+key	h	learn
+key	u	learn
+ink	1474	learn	丅	-4.25	仁	-5.75	亄	-7.25	亹	-8.75
+words
+up	0	learn
+ink	1475	learn	乎	-0.25	亪	-4.0
+ink	1476	learn	丗	-0.25	什	-4.0
+space	0	learn
+ink	1477	learn	乎	-0.25	乄	-4.0
+ink	1478	learn	丗	-0.25	么	-4.0
+space	0	learn
+key	m	learn
+key	a	learn
+key	c	learn
+key	h	learn
+key	u	learn
+at	13	learn
+ink	1479	learn	丢	-2.75	丳	-2.75	丽	-4.25	一	-4.5
+backspace	0	learn
+ink	1480	learn	乎	-0.25	亟	-4.0
+ink	1481	learn	丗	-0.25	乁	-4.0
+space	0	learn
+words
+field	0	learn
+ink	1482	learn	乗	-3.0	七	-3.0	亓	-3.25
+ink	1483	learn	亝	-3.75	乁	-4.0	丢	-4.0	乮	-4.25
+ink	1483	learn	乛	-2.75	亸	-2.75	事	-4.25	丷	-4.5	亰	-4.75
+ink	1484	learn	一	-1.25	乷	-1.5
+ink	1484	learn	乲	-0.5	乊	-0.5	亹	-0.5	买	-0.5
+new
+ink	1485	private	丮	-0.25	丫	-0.5
+ink	1485	private	亀	-3.25	乚	-3.5	亗	-5.0	为	-6.5	亟	-6.75	仅	-7.0
+words
+backspace	0	learn
+ink	1486	learn	亍	-4.5	亊	-4.75
+ink	1486	learn	万	-2.75	亚	-3.0	乨	-3.25	亪	-4.75	丅	-4.75
+key	n	learn
+key	g	learn
+ink	1487	learn	亼	-3.75	乾	-5.25	且	-6.75	乙	-6.75
+ink	1488	private	之	-2.5	乿	-2.75	仄	-4.25	乨	-5.75
+ink	1488	private	习	-0.25	亹	-0.5	井	-2.0	乤	-3.5	丆	-5.0
+ink	1488	private	乡	-3.75	丩	-5.25
+ink	1489	private	主	-3.25	于	-4.75	丑	-5.0	也	-5.0
+ink	1489	private	乷	-3.5	乹	-5.0	丞	-6.5
+ink	1489	private	仆	-4.75	亄	-6.25
+ink	1490	private	丟	-1.25	乩	-1.5	久	-1.75
+ink	1490	private	仈	-3.0	丷	-3.0	亝	-3.0	乒	-4.5	乕	-6.0
+ink	1491	learn	丄	-4.5	乹	-6.0	争	-7.5	丳	-7.5	丫	-9.0
+ink	1491	learn	买	-1.0	亶	-1.0
+mark	0	learn
+im	engine-stroke	learn
+key	s	learn
+key	z	learn
+ink	1492	learn	亪	-2.5	乩	-2.5	亯	-2.5	乴	-4.0	仈	-5.5
+ink	1493	learn	与	-2.5	亞	-4.0	乵	-4.25	丘	-5.75	亨	-7.25
+ink	1493	learn	亲	-4.0	丱	-4.0
+ink	1494	learn	丯	-2.25	予	-3.75
+ink	1494	learn	丳	-4.75	亷	-5.0
+ink	1494	learn	两	-1.25	乞	-1.5	丈	-1.5	乐	-1.75	主	-2.0	乥	-2.0
+mark	0	learn
+ink	1495	learn	乙	-1.5	下	-1.75	丄	-3.25	争	-4.75
+ink	1496	learn	丏	-0.75
+ink	1496	learn	乱	-0.5	不	-0.75	享	-0.75
+ink	1497	learn	丅	-0.25	亡	-1.75	书	-1.75	亱	-3.25	乗	-3.25
+ink	1498	learn	两	-2.5	乁	-2.5
+ink	1498	learn	丁	-2.75	亰	-4.25
+ink	1498	learn	乌	-4.75	下	-6.25	亳	-6.5	並	-6.5	乧	-6.75
+mark	0	learn
+ink	1499	learn	乑	-0.25	乪	-4.0
+ink	1500	learn	什	-0.25	丽	-4.0
+space	0	learn
+key	n	learn
+key	g	learn
+key	a	learn
+key	n	learn
+at	13	learn
+ink	1501	learn	亽	-1.5	乱	-1.5
+backspace	0	learn
+ink	1502	learn	乑	-0.25	了	-4.0
+ink	1503	learn	什	-0.25	亷	-4.0
+space	0	learn
+key	n	learn
+key	g	learn
+key	a	learn
+key	n	learn
+at	18	learn
+ink	1504	learn	云	-3.5	亨	-3.5	亼	-5.0	乣	-6.5	丠	-6.75	丱	-6.75
+backspace	0	learn
+words
+backspace	0	learn
+words
+key	n	learn
+key	i	learn
+key	l	learn
+key	a	learn
+key	i	learn
+ink	1505	learn	亟	0.0	亠	-0.25	乻	-0.25	中	-0.25
+key	z	learn
+key	i	learn
+backspace	0	learn
+im	engine-wubi	learn
+key	d	learn
+key	o	learn
+key	f	learn
+key	w	learn
+ink	1506	learn	丟	-1.75	仉	-1.75	丷	-3.25
+moved	0	learn
+moved	0	learn
+up	0	learn
+ink	1507	learn	两	-2.75
+ink	1507	learn	什	-4.5	仁	-4.75	乗	-4.75	亮	-5.0
+ink	1508	learn	乴	-3.25	五	-3.25	乙	-3.25
+ink	1508	learn	乕	-3.5
+ink	1508	learn	亭	-2.5	与	-2.5	亠	-2.5	亷	-4.0	么	-4.25
+space	0	learn
+space	0	learn
+key	x	learn
+key	i	learn
+key	d	learn
+key	a	learn
+key	w	learn
+key	o	learn
+space	0	learn
+ink	1509	learn	亷	-3.75	亚	-3.75	为	-4.0	乤	-5.5	亸	-5.75	亪	-5.75
+ink	1510	learn	个	-2.75	乏	-4.25	乱	-4.5	乐	-6.0	仄	-6.25	且	-6.25
+ink	1511	learn	争	-3.5	乪	-3.5	为	-5.0	亿	-6.5
+ink	1511	learn	丗	-3.5	丨	-3.75	亚	-5.25
+ink	1511	learn	亣	-1.5	为	-3.0	丞	-3.0	乁	-3.0	亅	-3.25
+space	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+at	2	learn
+ink	1512	private	乾	-0.25	乗	-4.0
+ink	1513	private	乕	-0.25	乬	-4.0
+space	0	private
+ink	1514	private	乾	-0.25	丏	-4.0
+ink	1515	private	乕	-0.25	丬	-4.0
+space	0	private
+ink	1516	private	乾	-0.25	中	-4.0
+ink	1517	private	乕	-0.25	乣	-4.0
+space	0	private
+words
+nine	4	learn
+enter	0	learn
+down	0	learn
+new
+ink	1518	learn	丛	-0.5	仂	-0.75	亯	-0.75
+ink	1518	learn	丹	-0.25	上	-0.5	乞	-2.0	丠	-2.25	仅	-3.75	丐	-3.75
+ink	1519	learn	丿	-0.75	亓	-2.25	仅	-2.5
+ink	1520	learn	么	-4.25	乸	-4.5	丮	-4.5
+ink	1520	learn	什	-2.75	亯	-4.25	乼	-4.25	丽	-5.75	亲	-6.0	乽	-7.5
+ink	1521	learn	仁	-2.0	乕	-3.5	丽	-3.5	乁	-3.75	京	-3.75
+ink	1521	learn	么	-0.75	乛	-1.0	亀	-1.0	乞	-2.5	仇	-2.75
+ink	1521	learn	丝	-1.75	义	-3.25	乨	-3.25	仂	-3.25
+enter	0	learn
+key	x	learn
+key	i	learn
+key	d	learn
+key	a	learn
+key	w	learn
+key	o	learn
+ink	1522	learn	亪	-1.25	丕	-1.5	丫	-1.75
+key	c	learn
+key	h	learn
+key	a	learn
+key	n	learn
+key	g	learn
+ink	1523	learn	丩	-1.75	仈	-2.0	乘	-2.25	亚	-2.25
+backspace	0	learn
+backspace	0	learn
+backspace	0	private
+key	y	learn
+key	i	learn
+key	d	learn
+key	e	learn
+ink	1524	learn	乏	-1.5	丹	-1.75	义	-3.25	亂	-3.5
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	1525	learn	业	-0.25
+ink	1525	learn	亡	-0.5	乻	-0.5	临	-2.0
+ink	1525	learn	之	-2.75	什	-4.25
+ink	1526	learn	万	-1.25	乞	-1.25
+ink	1526	learn	乕	-1.25	互	-1.25
+ink	1527	learn	丸	-1.25
+ink	1527	learn	书	-2.75	丁	-2.75	亻	-4.25	亅	-4.25
+quick	1528	learn	丣	-0.75	乸	-0.75	亜	-2.25
+ink	1529	learn	亅	-4.5	乜	-6.0	交	-6.0
+ink	1529	learn	乏	-4.0	乼	-4.0	丹	-5.5	丣	-5.75	亍	-6.0
+ink	1529	learn	亽	-2.0	丣	-2.0	亿	-3.5	乗	-3.75	丅	-4.0
+moved	2	learn
+ink	1530	learn	亼	0.0
+ink	1530	learn	乵	-4.25
+ink	1530	learn	亲	-2.0	乃	-2.25	丑	-2.5	互	-4.0	乭	-5.5
+at	0	learn
+pick	1	learn
+ink	1530	learn
+ink	1531	learn	乷	-1.25	丵	-1.25	仄	-1.5	义	-1.5	丁	-3.0
+ink	1531	learn	乗	-2.75	丬	-2.75
+ink	1531	learn	予	-2.75	九	-3.0	亼	-3.25	丣	-3.5	丯	-3.5
+mark	0	learn
+ink	1532	private	丰	-4.75	亨	-5.0
+enter	0	private
+nine	3	learn
+nine	2	learn
+nine	3	learn
+pick	0	learn
+key	g	learn
+key	e	learn
+key	x	learn
+key	i	learn
+enter	0	learn
+ink	1533	learn	丢	-0.5	亣	-2.0	乹	-3.5	乸	-3.5	乫	-5.0	乵	-6.5
+ink	1534	learn	亍	-4.25	亽	-5.75	些	-6.0	之	-6.0
+ink	1534	learn	亄	-4.75	亩	-4.75	乫	-4.75	乛	-4.75	丌	-6.25
+ink	1534	learn	一	-3.25	乒	-3.25
+ink	1535	learn	丘	-3.5	亓	-3.75
+ink	1535	learn	亹	-1.5	乔	-1.75	亡	-2.0	亴	-2.0	乽	-2.25	专	-3.75
+mark	0	learn
+ink	1534	learn
+ink	1536	learn	亐	-4.5
+ink	1536	learn	乲	-3.0	乂	-4.5	亝	-4.75	于	-6.25	七	-7.75
+space	2	learn
+ink	1537	learn	乏	-2.5	乤	-2.75	亍	-2.75
+ink	1537	learn	亵	-2.5
+ink	1537	learn	仉	-3.25	亲	-3.25	亁	-3.5
+ink	1535	private	乮	-3.0	互	-4.5	丟	-4.75	乛	-4.75	京	-6.25
+field	0	learn
+words
+im	engine-stroke	learn
+ink	1538	learn	乧	-4.75	二	-5.0	丝	-5.0
+ink	1539	learn	乍	-3.25	両	-3.5	乛	-3.5	丑	-3.75	乙	-4.0
+ink	1539	learn	京	-2.25	亢	-2.5	丧	-4.0	乘	-4.0	交	-4.25
+ink	1540	learn	乥	-0.5	串	-0.75	亳	-1.0	丙	-1.25	且	-1.5
+enter	0	learn
+nine	4	learn
+nine	3	learn
+ink	1541	learn	丘	-1.5	严	-1.75
+new
+im	engine-wubi	learn
+key	l	learn
+key	y	learn
+enter	0	learn
+field	0	learn
+backspace	0	learn
+backspace	0	learn
+im	engine-stroke	learn
+key	n	learn
+key	s	learn
+key	n	learn
+ink	1542	learn	七	-4.0	亙	-5.5
+key	n	learn
+key	v	learn
+key	j	learn
+key	i	learn
+key	e	learn
+ink	1543	learn	九	-4.0	亩	-5.5	乿	-5.5	亜	-5.75	乑	-7.25
+ink	1544	learn	丂	-0.25	乺	-4.0
+ink	1545	learn	九	-0.25	乑	-4.0
+space	0	learn
+key	r	learn
+key	e	learn
+key	n	learn
+key	r	learn
+key	e	learn
+key	n	learn
+at	15	learn
+ink	1546	learn	乆	-3.25	丕	-3.25	亹	-3.25
+backspace	0	learn
+ink	1547	learn	丂	-0.25	乹	-4.0
+ink	1548	learn	九	-0.25	京	-4.0
+space	0	learn
+ink	1549	learn	丂	-0.25	七	-4.0
+ink	1550	learn	九	-0.25	乄	-4.0
+space	0	learn
+key	r	learn
+key	e	learn
+key	n	learn
+key	r	learn
+key	e	learn
+key	n	learn
+at	19	learn
+ink	1551	learn	乓	-2.5	亏	-2.75	乯	-4.25	亞	-4.5	丌	-4.5	亲	-4.75
+backspace	0	learn
+words
+ink	1552	learn	乗	-2.0	仃	-2.25	乜	-2.5	乘	-2.75
+ink	1553	learn	乢	-0.75	丧	-2.25	亯	-3.75
+ink	1554	learn	丆	-2.75	丹	-4.25	亢	-5.75
+ink	1554	learn	五	-4.75	亳	-5.0	丿	-5.25	乁	-5.5	京	-5.75	乕	-6.0
+ink	1555	learn	乏	-1.25	京	-1.5	亮	-1.75	之	-3.25
+ink	1556	learn	习	-0.25	乎	-4.0
+ink	1557	learn	乢	-0.25	个	-4.0
+space	0	learn
+key	d	learn
+key	e	learn
+key	s	learn
+key	h	learn
+key	i	learn
+at	11	learn
+ink	1558	learn	亿	-0.5	丞	-0.5	仂	-0.75
+backspace	0	learn
+ink	1559	learn	习	-0.25	乱	-4.0
+ink	1560	learn	乢	-0.25	乡	-4.0
+space	0	learn
+key	d	learn
+key	e	learn
+key	s	learn
+key	h	learn
+key	i	learn
+at	4	learn
+ink	1561	learn	乆	-0.5	乊	-0.75	七	-0.75
+backspace	0	learn
+ink	1562	learn	习	-0.25	乯	-4.0
+ink	1563	learn	乢	-0.25	仇	-4.0
+space	0	learn
+words
+backspace	0	learn
+ink	1563	learn
+key	l	learn
+key	e	learn
+ink	1564	learn	乹	-2.75	丶	-2.75	乮	-4.25	亩	-4.25	举	-4.25
+ink	1565	learn	仈	-1.0	丌	-2.5	乔	-2.5	亁	-4.0	亴	-5.5
+ink	1565	learn	与	-3.0	亨	-3.0
+enter	0	learn
+ink	1566	learn	九	-4.75	亚	-6.25	乻	-6.5	乶	-6.75
+ink	1567	learn	上	-1.75	丒	-1.75	今	-3.25	乘	-3.5	丢	-3.75
+ink	1567	learn	乹	-1.5
+ink	1567	learn	也	-2.5	云	-2.5	乪	-2.5	仉	-2.5	亊	-2.75	仄	-3.0
+enter	0	learn
+im	engine-stroke	learn
+moved	1	learn
+down	0	private
+im	engine-stroke	learn
+key	p	learn
+key	p	learn
+key	h	learn
+key	s	learn
+ink	1568	private	么	-0.25	也	-1.75
+ink	1569	learn	乚	-1.0	亭	-1.0	亄	-1.25	乙	-1.25
+ink	1569	learn	乏	-3.75	丈	-5.25
+ink	1569	learn	乾	-4.25	乛	-5.75	亗	-6.0	丶	-6.0
+ink	1570	learn	丮	-3.5	亀	-3.5	临	-5.0	享	-5.0
+ink	1570	learn	么	-2.75	乱	-3.0	乖	-4.5	乔	-6.0	亠	-7.5
+ink	1570	learn	乎	-2.75	一	-4.25	乕	-4.25
+ink	1571	learn	乏	-3.25
+ink	1571	learn	丸	-2.0	亝	-2.0	乡	-2.0	人	-2.25
+ink	1571	learn	乜	-3.0	亅	-4.5	丁	-4.5
+at	1	learn
+ink	1572	learn	乍	-0.25	乳	-4.0
+ink	1573	learn	丛	-0.25	亝	-4.0
+space	0	learn
+key	n	learn
+key	y	learn
+key	i	learn
+at	7	learn
+ink	1574	learn	仃	-0.25	仇	-0.25
+backspace	0	learn
+ink	1575	learn	乍	-0.25	今	-4.0
+ink	1576	learn	丛	-0.25	书	-4.0
+space	0	learn
+key	n	learn
+key	y	learn
+key	i	learn
+at	4	learn
+ink	1577	learn	乂	-2.25	乕	-2.5
+backspace	0	learn
+ink	1578	learn	乍	-0.25	互	-4.0
+ink	1579	learn	丛	-0.25	丞	-4.0
+space	0	learn
+key	n	learn
+key	y	learn
+key	i	learn
+at	6	learn
+ink	1580	learn	互	-2.75	乛	-3.0
+backspace	0	learn
+words
+at	5	learn
+backspace	0	learn
+backspace	0	learn
+im	engine-stroke	learn
+key	z	learn
+key	h	learn
+ink	1581	learn	乘	-3.75	亼	-5.25
+ink	1582	learn	丌	-3.25
+ink	1582	learn	乽	-0.5	仈	-0.75	乷	-0.75
+ink	1582	learn	与	-0.5	中	-0.75	两	-0.75	亦	-2.25
+ink	1583	learn	两	-4.5	乫	-4.75	乴	-6.25
+ink	1584	learn	亗	-0.25	书	-0.5	乼	-2.0	乐	-2.25
+ink	1584	learn	亙	-4.75	乖	-5.0
+space	2	learn
+ink	1584	learn
+ink	1585	learn	亹	-1.25	亣	-1.25	丟	-2.75	事	-4.25
+ink	1585	learn	乡	-0.25	亓	-0.5	亲	-2.0
+ink	1586	learn	久	-2.0	乵	-2.0	予	-2.0	丆	-2.25
+ink	1586	learn	並	-0.5	丷	-0.5	享	-0.75	乊	-1.0	丑	-2.5
+ink	1586	learn	九	-3.5	亳	-5.0
+mark	0	learn
+nine	4	learn
+nine	2	learn
+nine	4	learn
+space	0	learn
+key	l	learn
+key	v	learn
+key	e	learn
+key	l	learn
+key	a	learn
+key	i	learn
+ink	1587	learn	乆	-2.0	产	-2.0	亐	-2.25	事	-2.5	亷	-2.5
+new
+moved	2	learn
+ink	1585	learn	乭	-4.0	丷	-5.5	不	-5.5	亩	-7.0	乳	-8.5
+key	d	learn
+key	a	learn
+key	a	learn
+key	i	learn
+key	n	learn
+key	i	learn
+space	0	learn
+enter	0	learn
+ink	1588	learn	乐	-0.5
+ink	1588	learn	丣	-0.75	乍	-0.75	乒	-2.25
+ink	1588	learn	丳	-4.25	丘	-4.5
+ink	1589	learn	丅	-3.5	习	-5.0	丷	-6.5	亳	-8.0
+ink	1589	learn	些	-1.25	乩	-1.5	亓	-1.75	亐	-3.25	丞	-4.75	仆	-4.75
+backspace	0	learn
+ink	1590	learn	丬	-3.0	乙	-4.5	乲	-4.5	亊	-6.0	乜	-6.25
+ink	1590	learn	乛	-2.0	上	-2.0	云	-2.25
+pick	0	learn
+key	j	learn
+key	i	learn
+key	a	learn
+key	n	learn
+enter	0	learn
+quick	1591	private	亜	-1.0	亪	-2.5	亣	-4.0	交	-4.25
+ink	1592	learn	乼	-2.0	二	-3.5	亄	-5.0
+ink	1593	learn	也	-3.25	享	-3.5	乾	-3.75	亙	-4.0	乎	-4.25
+ink	1593	learn	仅	-0.5	乺	-0.5	亊	-0.75	亾	-0.75
+enter	0	learn
+im	engine-stroke	learn
+key	n	learn
+enter	0	learn
+ink	1594	learn	亮	-3.0	丝	-3.0	于	-3.25
+ink	1594	learn	乢	-3.0	乏	-3.0	乣	-3.0
+ink	1594	learn	亵	-3.5	亭	-3.75	万	-4.0	乘	-5.5
+quick	1595	learn	事	-4.0	亾	-4.0	三	-4.25
+ink	1596	learn	仆	-3.75	亇	-4.0	丗	-5.5
+ink	1596	learn	丩	-3.25	丕	-3.5	亰	-3.75	亠	-5.25
+enter	0	learn
+ink	1597	learn	乻	-1.75	且	-2.0
+ink	1598	learn	丈	-3.0	乫	-4.5	亚	-4.75	九	-4.75
+ink	1598	learn	丢	-0.5	亭	-0.75	亡	-2.25
+ink	1598	learn	三	-4.0	丩	-4.25	丱	-4.5	乬	-4.5
+space	0	learn
+im	engine-wubi	learn
+key	c	learn
+key	e	learn
+ink	1599	learn	亪	-3.75	么	-3.75	不	-3.75	万	-5.25	丙	-6.75	上	-7.0
+ink	1600	private	丕	-3.0	业	-3.0	乺	-4.5	乷	-4.75
+ink	1600	private	乀	-0.25	丯	-0.5
+ink	1600	private	买	-1.75	丙	-1.75	乱	-1.75
+words
+backspace	0	learn
+backspace	0	private
+ink	1601	learn	乚	-3.5	丝	-3.5	丕	-3.5	亡	-5.0	了	-6.5
+ink	1602	learn	乛	-3.5	丫	-3.75	也	-3.75	乓	-3.75	丿	-5.25
+ink	1602	learn	买	-0.5	亶	-0.75	下	-1.0	亀	-1.25
+ink	1602	learn	亰	-2.0	上	-3.5	丁	-5.0
+ink	1603	learn	亀	-0.5	久	-2.0	乭	-3.5
+key	x	private
+key	i	private
+key	d	private
+key	a	private
+key	w	private
+key	o	private
+backspace	0	private
+ink	1604	learn	丹	-2.75	仇	-2.75
+ink	1604	learn	乹	-4.25	云	-5.75	仁	-7.25	世	-7.5	亓	-7.5	乍	-7.5
+at	0	learn
+nine	4	learn
+nine	4	learn
+pick	0	learn
+ink	1605	learn	享	-0.25	乣	-1.75	乳	-2.0
+ink	1605	learn	亲	-1.25	亀	-1.5
+ink	1606	learn	亿	-0.5	亘	-0.75
+ink	1606	learn	丷	-1.25
+ink	1606	learn	两	-4.0	乊	-4.25	一	-4.5	乏	-4.75	乣	-4.75	亹	-6.25
+enter	0	learn
+ink	1607	learn	丝	-0.25	亣	-4.0
+ink	1608	learn	乣	-0.25	亞	-4.0
+space	0	learn
+ink	1609	learn	丝	-0.25	一	-4.0
+ink	1610	learn	乣	-0.25	乪	-4.0
+space	0	learn
+key	r	learn
+key	e	learn
+key	n	learn
+key	n	learn
+key	g	learn
+at	17	learn
+ink	1611	learn	丐	-3.75	亰	-4.0
+backspace	0	learn
+ink	1612	learn	丝	-0.25	丂	-4.0
+ink	1613	learn	乣	-0.25	亪	-4.0
+space	0	learn
+words
+field	0	learn
+im	keyboard-us	learn
+pick	3	learn
+key	z	learn
+key	h	learn
+key	o	learn
+key	n	learn
+key	g	learn
+ink	1614	learn	丛	-0.25	亏	-1.75	丶	-2.0	丑	-2.25
+new
+ink	1615	learn	乕	-1.25	亪	-1.25
+ink	1616	learn	丌	-4.5	争	-4.75	乐	-6.25	严	-6.25	乞	-6.5
+ink	1617	learn	亽	-3.0	云	-3.0	亮	-4.5	乚	-4.75	丈	-6.25
+ink	1617	learn	书	-1.25	严	-1.5	亁	-1.5
+ink	1618	learn	亾	-2.0
+ink	1618	learn	乵	-2.75	丧	-3.0	些	-4.5
+key	b	learn
+key	u	learn
+key	r	learn
+key	e	learn
+key	n	learn
+space	0	learn
+ink	1618	learn	井	-2.75	仁	-3.0
+moved	2	learn
+ink	1619	private	争	-2.0	买	-2.0	丽	-2.0
+ink	1620	private	专	-2.0	丝	-3.5	乵	-3.5	亘	-5.0
+ink	1620	private	仂	0.0	乆	-1.5	个	-1.5
+ink	1620	private	之	-3.75	乾	-3.75	丼	-3.75	丆	-3.75
+ink	1621	private	仈	-3.25	亡	-3.25	什	-4.75	东	-6.25	亖	-7.75
+ink	1621	private	介	-1.5	亨	-3.0
+ink	1621	private	万	-0.75	亏	-2.25
+ink	1622	private	乣	-2.0	交	-2.0	丽	-3.5	丌	-3.5	亵	-3.5	乇	-3.75
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+ink	1623	learn	亾	0.0	亓	0.0	上	-1.5	丮	-1.5	乕	-1.75
+ink	1623	learn	与	-2.75	乭	-2.75	书	-2.75	丿	-4.25	亚	-4.5
+ink	1623	learn	乳	0.0	亂	-0.25
+ink	1624	learn	亁	-3.0	乻	-4.5
+ink	1624	learn	享	-0.25	九	-1.75	丸	-1.75	交	-2.0	亞	-2.25	丛	-2.5
+ink	1625	learn	丼	-1.0	乇	-2.5	乚	-2.5	义	-4.0
+ink	1625	learn	乻	-4.75	丂	-4.75	丈	-4.75	亟	-4.75	为	-4.75
+ink	1626	learn	亴	-3.25	乛	-4.75	亙	-4.75	𠜎	-5.0	乐	-5.0
+ink	1626	learn	不	-0.25	乼	-0.5
+ink	1626	learn	乡	-0.25	丅	-1.75	习	-2.0	亨	-2.0
+ink	1625	learn	乩	-2.25	亏	-3.75
+ink	1627	learn	亢	-0.25	亝	-4.0
+ink	1628	learn	亏	-0.25	些	-4.0
+space	0	learn
+key	m	learn
+key	a	learn
+key	c	learn
+key	h	learn
+key	u	learn
+at	8	learn
+ink	1629	learn	乲	-0.75	乍	-2.25	乓	-2.5
+backspace	0	learn
+ink	1630	learn	亢	-0.25	上	-4.0
+ink	1631	learn	亏	-0.25	亩	-4.0
+space	0	learn
+key	m	learn
+key	a	learn
+key	c	learn
+key	h	learn
+key	u	learn
+at	4	learn
+ink	1632	learn	丯	-1.0	丐	-2.5	亴	-2.5	人	-2.5	乼	-4.0	丢	-4.0
+backspace	0	learn
+ink	1633	learn	亢	-0.25	乪	-4.0
+ink	1634	learn	亏	-0.25	亲	-4.0
+space	0	learn
+words
+ink	1635	learn	仇	-3.75
+ink	1635	learn	井	-1.0	举	-1.25	乜	-1.5	仉	-1.5	乣	-1.5
+space	0	learn
+key	n	learn
+key	v	learn
+backspace	0	learn
+key	m	learn
+key	a	learn
+key	w	learn
+key	o	learn
+key	m	learn
+key	a	learn
+ink	1636	private	丽	-1.75	乜	-2.0	互	-3.5	丘	-3.75	争	-5.25
+nine	4	learn
+nine	3	learn
+nine	6	learn
+ink	1637	learn	丝	-4.75	义	-4.75	乤	-6.25
+im	engine-pinyin	learn
+backspace	0	learn
+ink	1638	learn	仉	-4.5	个	-4.75
+ink	1638	learn	乳	-4.0	乂	-4.0
+ink	1638	learn	乡	-2.0	亅	-3.5
+ink	1639	learn	乸	-0.5
+ink	1639	learn	乶	-1.25	丣	-1.25	乓	-1.25
+ink	1639	learn	乲	-2.25	下	-2.25
+space	0	learn
+key	b	learn
+key	u	learn
+key	d	learn
+key	e	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+key	x	learn
+key	i	learn
+key	d	learn
+key	a	learn
+space	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+im	engine-pinyin	learn
+ink	1640	learn	举	-3.75	乡	-5.25	乞	-5.25	一	-5.25	乏	-6.75
+ink	1640	learn	丱	-0.5	乾	-0.75	亠	-1.0	云	-1.25
+ink	1640	learn	买	-3.5	乛	-3.5	下	-5.0
+at	7	private
+key	g	learn
+key	e	learn
+enter	0	learn
+at	3	learn
+new
+space	0	learn
+ink	1641	private	仆	0.0	为	-0.25
+ink	1641	private	乛	-4.5	亮	-4.5	亿	-4.5
+ink	1639	learn	仇	-1.5	丰	-3.0	严	-3.0	一	-4.5
+ink	1641	private	产	-4.5	乼	-6.0
+key	o	learn
+key	a	learn
+key	n	learn
+enter	0	learn
+ink	1642	learn	与	-3.75	主	-4.0	丄	-4.25	乒	-4.25	亸	-4.25	亴	-5.75
+ink	1643	learn	亃	-2.5	丛	-2.5	亐	-4.0	乵	-4.25	丢	-4.25
+ink	1643	learn	丢	-1.5
+ink	1643	learn	乱	-3.25	亦	-3.5	丘	-5.0	乗	-5.25	丒	-6.75
+ink	1644	learn	亥	-4.0	亯	-4.0
+ink	1644	learn	仃	-0.25	亮	-0.25	亏	-0.25	乓	-1.75
+ink	1644	learn	丒	-2.5	乹	-4.0	乌	-4.25
+space	1	learn
+key	l	learn
+key	v	learn
+key	e	learn
+key	l	learn
+key	a	learn
+key	i	learn
+pick	0	learn
+quick	1645	learn	亄	-0.25	亥	-1.75
+ink	1646	learn	両	-0.25	井	-0.25
+ink	1646	learn	丵	-3.25	𠜎	-3.25	乊	-4.75	乨	-5.0	亓	-5.25
+ink	1646	private
+ink	1645	learn
+down	0	learn
+ink	1647	learn	乍	-2.25	东	-2.25	临	-3.75	乫	-3.75	介	-5.25
+ink	1648	learn	丣	-3.25	丢	-3.5	介	-3.5
+ink	1648	learn	乖	-1.0	亿	-2.5	乨	-4.0	丁	-4.0	乺	-5.5
+ink	1648	learn	乣	-2.25	丰	-2.5
+ink	1649	learn	乸	-3.0	丶	-4.5
+ink	1649	learn	丩	-4.5	三	-4.75	亟	-6.25
+ink	1650	learn	书	-4.75	亡	-4.75	乺	-4.75	事	-5.0	亼	-5.25
+ink	1650	learn	丕	-3.75	什	-5.25	亻	-6.75
+ink	1650	learn	亣	-2.5	乔	-2.5	亚	-4.0
+pick	0	learn
+ink	1649	learn
+quick	1651	learn	丁	-0.5	乴	-0.5	乙	-0.5	𠜎	-0.75	举	-1.0
+key	z	learn
+key	a	learn
+key	i	learn
+key	n	learn
+ink	1652	learn	举	-4.75	乕	-5.0	乥	-6.5	义	-6.75	之	-7.0	乍	-7.25
+ink	1653	learn	乏	-3.5	云	-3.75	丙	-5.25
+ink	1653	learn	丏	-1.75	乤	-3.25	亇	-3.25	三	-3.25
+ink	1653	learn	丯	-3.0	为	-3.25	主	-3.5	亓	-3.5
+ink	1654	learn	乃	-2.0	亭	-3.5	丢	-3.5
+ink	1655	learn	争	-3.25	书	-3.5	仄	-5.0	丈	-5.0	亯	-5.0
+ink	1655	learn	乄	-3.5	人	-3.75	乆	-5.25	举	-6.75
+ink	1656	learn	丹	-1.75	亻	-3.25	亪	-4.75	亐	-5.0	云	-6.5
+ink	1656	learn	丆	-0.25	亖	-0.5	丕	-0.5
+space	3	learn
+ink	1655	learn
+key	q	private
+key	u	private
+key	a	private
+key	n	private
+key	z	private
+key	i	private
+enter	0	private
+key	e	learn
+key	r	learn
+key	l	learn
+key	a	learn
+key	i	learn
+space	0	learn
+im	engine-wubi	learn
+key	u	learn
+space	0	learn
+im	engine-wubi	learn
+key	c	learn
+key	s	learn
+key	m	learn
+space	0	learn
+words
+backspace	0	learn
+backspace	0	learn
+new
+pick	5	learn
+ink	1657	private	举	-0.5	介	-0.75	专	-2.25	丝	-3.75	亿	-5.25
+pick	0	private
+words
+im	engine-wubi	learn
+key	l	learn
+key	b	learn
+key	r	learn
+key	y	learn
+backspace	0	learn
+ink	1656	learn	丫	-0.75	乖	-1.0	丄	-1.0
+ink	1658	learn	上	-0.75
+ink	1658	learn	上	-1.0	亁	-2.5	乺	-2.5	乢	-4.0	两	-5.5
+ink	1658	learn	乡	-0.75	丂	-1.0	亩	-2.5
+ink	1659	learn	云	-4.25	亨	-5.75	亂	-6.0
+ink	1659	learn	仆	-4.5	世	-6.0	並	-6.25	亭	-6.25	丩	-6.5	产	-8.0
+ink	1660	learn	亣	-1.25	丈	-2.75	丹	-4.25	亻	-4.5	乇	-4.5
+ink	1660	learn	仈	-1.75	仉	-3.25	亐	-3.5	乃	-5.0	亡	-5.0
+ink	1660	learn	仈	-3.5	亯	-3.75	乤	-3.75	丛	-4.0	主	-4.25
+pick	0	learn
+ink	1661	learn	三	-1.0	亏	-1.0	亣	-1.25
+ink	1662	learn	丯	-3.5	亵	-3.75	乏	-4.0
+ink	1663	learn	互	-4.5
+ink	1663	learn	丵	-4.75	丂	-5.0
+ink	1663	learn	丫	-3.0	乚	-3.25	乱	-3.25
+ink	1664	learn	乄	-1.75	丕	-1.75	乾	-3.25
+mark	0	learn
+ink	1665	learn	丸	-2.5	乡	-2.75	主	-3.0
+ink	1665	learn	乍	-4.25	丒	-4.5	亵	-4.75	乊	-4.75	亳	-6.25	乜	-6.25
+ink	1666	learn	人	-4.75	丟	-6.25	亯	-7.75
+ink	1666	learn	什	-2.5	乌	-2.75	亂	-3.0	丶	-3.25
+ink	1666	learn	乤	-3.75	丛	-4.0	乄	-5.5	𠜎	-5.5	亦	-5.75	亖	-5.75
+ink	1667	learn	丐	0.0	乀	0.0	乪	-0.25	乣	-0.5
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+quick	1668	learn	井	0.0	七	0.0	丮	-1.5
+ink	1669	learn	亢	-2.0	丮	-2.0	丱	-2.0	丈	-2.25	乯	-2.25
+ink	1669	learn	丏	-4.75	仅	-5.0	丗	-5.0
+ink	1669	learn	乘	-4.5	丰	-4.5	乳	-4.75
+ink	1670	learn	丽	-0.75	亾	-2.25	丛	-2.5
+ink	1670	learn	乎	-1.25	么	-1.5	亻	-1.75	乯	-2.0	书	-3.5
+ink	1671	learn	乬	-4.25	丵	-4.25
+ink	1671	learn	为	-2.5	亞	-4.0
+pick	0	learn
+pick	1	learn
+key	b	learn
+key	u	learn
+backspace	0	learn
+ink	1670	learn	于	-4.75	丸	-6.25	乼	-6.25
+moved	2	learn
+up	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+backspace	0	learn
+moved	2	learn
+moved	1	learn
+quick	1672	learn	亊	-4.0	么	-5.5	丝	-7.0
+ink	1673	learn	下	-4.25
+ink	1673	learn	乴	-3.5	享	-5.0	丨	-6.5
+mark	0	learn
+quick	1674	learn	仁	-0.75	丠	-2.25
+ink	1675	learn	丠	-3.0
+ink	1675	learn	仁	0.0	乪	-0.25	亓	-0.25	亱	-1.75	九	-3.25
+ink	1675	learn	乘	-2.25	乕	-3.75	亮	-4.0
+ink	1676	learn	仄	-4.25	丒	-4.25	亨	-4.5	丙	-4.75	亼	-6.25
+ink	1677	learn	丘	-1.75
+ink	1677	learn	仄	-1.25
+ink	1677	learn	仃	-3.25	乐	-3.5	习	-5.0	丰	-5.25
+pick	0	learn
+ink	1678	learn	且	-1.25	乭	-1.5	並	-1.75	仅	-2.0	亗	-2.0	么	-3.5
+ink	1679	learn	乛	-4.5
+ink	1679	learn	亜	-2.25	乂	-2.25	乱	-3.75	五	-3.75	亍	-3.75	丒	-4.0
+ink	1680	learn	亠	-1.25	上	-2.75
+ink	1681	learn	井	-0.25	串	-4.0
+ink	1682	learn	乇	-0.25	亄	-4.0
+space	0	learn
+ink	1683	learn	井	-0.25	乊	-4.0
+ink	1684	learn	乇	-0.25	东	-4.0
+space	0	learn

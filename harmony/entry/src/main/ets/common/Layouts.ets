@@ -2,14 +2,12 @@
 // where it is chosen. Which input method may be typed on one, what is stored, and the texts, with no engine's library, so
 // unit tests load it.
 import { preferences } from '@kit.ArkData';
-import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import type { UserLayout } from 'libyoumo_ohos.so';
+import { noFile } from './Files';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-// @kit.CoreFileKit's "no such file or directory"
-const NO_FILE = 13900002;
 
 // AppPrefs' keys; PINYIN_KEYBOARD's and ENGLISH_KEYBOARD's values Full, NineKeys (pinyin's) and Custom
 export const PINYIN_KEYBOARD = 'pinyin_keyboard';
@@ -45,6 +43,8 @@ export interface LayoutFiles {
   write(name: string, text: string): void;
   remove(name: string): void;
   list(): string[];
+  // a file made and deleted; throws where the directory takes none
+  probe(): void;
 }
 
 // what the settings hold of them
@@ -77,11 +77,14 @@ export class LayoutEntry {
   readonly id: string;
   readonly text: string;
   readonly layout: UserLayout | undefined;
+  // the file itself could not be read, for now: what is in it may be good
+  readonly waits: boolean;
 
-  constructor(id: string, text: string, layout: UserLayout | undefined) {
+  constructor(id: string, text: string, layout: UserLayout | undefined, waits: boolean = false) {
     this.id = id;
     this.text = text;
     this.layout = layout;
+    this.waits = waits;
   }
 
   get name(): string {
@@ -113,13 +116,12 @@ export function layoutsIn(files: LayoutFiles, read: LayoutReader): LayoutEntry[]
     if (!validId(id)) {
       return;
     }
-    let text = '';
     try {
-      text = files.read(name);
+      out.push(LayoutEntry.of(id, files.read(name), read));
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'layout %{public}s: %{public}s', id, (e as Error).message);
+      out.push(new LayoutEntry(id, '', undefined, true));
     }
-    out.push(LayoutEntry.of(id, text, read));
   });
   const order = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
   return out.sort((a: LayoutEntry, b: LayoutEntry) => order(a.name, b.name) || order(a.id, b.id));
@@ -214,7 +216,7 @@ export class ChosenLayouts {
       return read;
     } catch (e) {
       // gone: the app's is drawn; not readable for now: the last read, and read again at the next field
-      if (Number((e as BusinessError).code) === NO_FILE) {
+      if (noFile(e as Error, () => files.probe())) {
         this.before.delete(id);
         return undefined;
       }
@@ -341,10 +343,16 @@ export function afterDelete(c: LayoutChoice, id: string, was: UserLayout | undef
   return out.concat([[LAYOUTS_OFFERED, Offered.of(c).without(id)]]);
 }
 
+// the panels on the layout [by] replaces that it is no board of
+function panelsLeft(c: LayoutChoice, by: UserLayout): string[] {
+  return PANELS.filter((p: string) => panelLayout(c, p) === by.id && by.family !== p);
+}
+
 // once [l] is saved over a layout of its id, or ([anew]) under an id that was left on
 export function afterSave(c: LayoutChoice, l: UserLayout, anew: boolean): LayoutWrite[] {
   const out: LayoutWrite[] = [];
   goingBack(c, l.id, l).forEach((s: string) => out.push(...keyboardPuts(s, baseOf(s, l), '')));
+  panelsLeft(c, l).forEach((p: string) => out.push(panelPut(p, '')));
   return anew ? out.concat([[LAYOUTS_OFFERED, Offered.of(c).without(l.id)]]) : out;
 }
 
@@ -363,7 +371,9 @@ function backSaid(slots: string[], l: UserLayout | undefined): string {
 
 export function replacedSaid(c: LayoutChoice, by: UserLayout): string {
   const back = goingBack(c, by.id, by);
-  return back.length === 0 ? '' : `这一版${slotNames(back)}用不了，导入后${backSaid(back, by)}。`;
+  const panels = panelsLeft(c, by).map(panelName);
+  return back.length + panels.length === 0 ? '' : `这一版${[slotNames(back)].concat(panels).filter((n: string) => n.length > 0).join('、')}用不了，` +
+    `导入后${[backSaid(back, by)].concat(panels.map((p: string) => `${p}换回内置的`)).filter((n: string) => n.length > 0).join('、')}。`;
 }
 
 export function deleteAsked(c: LayoutChoice, e: LayoutEntry): string {
@@ -389,7 +399,18 @@ export function usedSaid(c: LayoutChoice, e: LayoutEntry): string {
       `用在：${panelName(panel)}${panelDraws(panel, e.layout) ? '' : '（读不出，暂用内置的）'}`;
   }
   const slots = usedBy(c, e.id, e.layout);
-  return slots.length === 0 ? '' : `用在：${slotNames(slots)}`;
+  return slots.length === 0 ? '' : `用在：${slotNames(slots)}${drawnSaid(c, slots, e)}`;
+}
+
+/** Said after a layout one of [slots] chose that is not drawn: the app's keyboard is, in its place. */
+export function drawnSaid(c: LayoutChoice, slots: string[], e: LayoutEntry): string {
+  return slots.some((s: string) => layoutOf(c, s) === e.id && !usable(s, e.layout)) ?
+    `（${e.waits ? '暂时读不出' : '这个版本读不了'}，暂用内置的）` : '';
+}
+
+/** Said of a layout whose file gives none. */
+export function unreadSaid(e: LayoutEntry | undefined): string {
+  return e?.waits === true ? '这个布局的文件暂时读不出，稍后再打开这一页。' : '这个布局的文件读不出，只能删除。';
 }
 
 // the line under the app's own [panel] board

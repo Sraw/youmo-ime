@@ -1311,11 +1311,15 @@ dependencies = [
 name = "youmo-engine-ohos"
 version = "0.1.0"
 dependencies = [
+ "ed25519-dalek",
  "napi-build-ohos",
  "napi-derive-ohos",
  "napi-ohos",
+ "sha2",
  "tempfile",
  "youmo-backup",
+ "youmo-board",
+ "youmo-engine",
  "youmo-pack",
  "youmo-replay",
  "youmo-scene",
@@ -1373,6 +1377,7 @@ dependencies = [
  "youmo-engine-ffi",
  "youmo-host",
  "youmo-pack",
+ "youmo-settings",
 ]
 
 [[package]]

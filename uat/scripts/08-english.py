@@ -26,6 +26,26 @@ def en02(d):
     return f"候选 {c[:3]}，框里「{t}」"
 
 
+@case("EN-37", base="B0-英文", mutates="learn", platforms="harmony", needs="harmony:看 App 的 onChange")
+def en37(d):
+    d.type("ok", after=0.5)
+    t, told = d.field_text(), d.told()
+    check(t == "ok" and told == "ok", f"框里「{t}」，App 收到「{told}」")
+    d.space()
+    d.expect_field("ok ")
+    return f"App 收到「{told}」"
+
+
+@case("EN-38", base="B0-英文", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
+def en38(d):
+    d.switch("engine/EnglishSuggest", True)
+    d.switch("engine/EnglishSuggest", False, True)
+    d.type("teh")
+    c = d.cands()
+    check("the" in c[:3], f"候选 {c[:4]}")
+    return f"候选 {c[:3]}"
+
+
 @case("EN-19", base="B0-设置", mutates=True)
 def en19(d):
     glide_on(d, "英文", "nosuggest")

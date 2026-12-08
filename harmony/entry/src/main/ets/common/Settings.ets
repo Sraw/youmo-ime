@@ -6,6 +6,8 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { COMMON_WORDS } from './CommonWords';
+import { noFile, unlocked } from './Files';
+import { ENABLED_METHODS, methodsOf, optionsOf } from './InputMethods';
 import {
   CUSTOM, ENGLISH_KEYBOARD, ENGLISH_LAYOUT, FULL, LayoutChoice, LayoutFiles, LAYOUTS_GEN, LAYOUTS_OFFERED, NINE_KEYS, NUMBER_LAYOUT, PINYIN_KEYBOARD,
   PINYIN_LAYOUT, SYMBOLS_LAYOUT
@@ -34,8 +36,7 @@ const SEEN_FILE = 'settings-seen.json';
 // the keyboard's own file not loading this many reads in a row is lost, and begun anew: all in it is made again
 // (DoneNotes, the lists). The app's is the user's to give up (restart)
 const LOST_READS = 3;
-// @kit.CoreFileKit's "no such file or directory"
-export const NO_FILE = 13900002;
+const PROBE_FILE = 'unlocked.probe';
 
 // Android's InputFeedbackMode, by its names
 export const FOLLOWING_SYSTEM = 'FollowingSystem';
@@ -54,6 +55,8 @@ export const DARK_THEME = 'dark_mode_theme';
 export const PINYIN_KEYBOARDS: string[][] = [[FULL, '全键盘'], [NINE_KEYS, '九键']];
 // the 模糊音 pairs ticked, by the engine's names, as a JSON list
 export const FUZZY = 'fuzzy';
+// 英文's 句首自动大写
+export const ENGLISH_AUTO_CAPS = 'english_auto_caps';
 // 用我的输入习惯
 export const USE_HABITS = 'learning.use_habits';
 // 清空学到的, asked by the app and done by the keyboard (which holds the learning): each request an id of its own,
@@ -209,6 +212,10 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   lightTheme: ThemeChoice = DEFAULT_LIGHT;
   darkTheme: ThemeChoice = DEFAULT_DARK;
   fuzzy: string[] = [];
+  // the engine's other settings apart from their defaults (InputMethods.ets)
+  options: string[][] = [];
+  methods: string[] = methodsOf('');
+  englishAutoCaps: boolean = true;
   // off until read: what cannot be told must not be learned from
   useHabits: boolean = false;
   // the custom phrase file's text; empty for none
@@ -259,6 +266,11 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     return this.followDark ? (systemDark ? this.darkTheme : this.lightTheme) : this.normalTheme;
   }
 
+  // the engine's settings by the schema's keys, all that are not its defaults
+  engineOptions(): string[][] {
+    return this.fuzzy.map((p: string) => [`Fuzzy/${p}`, 'True']).concat(this.options);
+  }
+
   // [app]: the app's file, [ime]: the keyboard's
   static from(app: Getter, ime: Getter): Settings {
     const s = new Settings();
@@ -290,6 +302,9 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.lightTheme = ThemeChoice.of(text(app, LIGHT_THEME), DEFAULT_LIGHT);
     s.darkTheme = ThemeChoice.of(text(app, DARK_THEME), DEFAULT_DARK);
     s.fuzzy = fuzzyOf(text(app, FUZZY));
+    s.options = optionsOf(app);
+    s.methods = methodsOf(text(app, ENABLED_METHODS));
+    s.englishAutoCaps = app(ENGLISH_AUTO_CAPS, true) !== false;
     s.useHabits = app(USE_HABITS, true) !== false;
     s.phrases = text(app, PHRASES);
     s.phrasesGen = time(app, PHRASES_GEN);
@@ -481,7 +496,7 @@ export function clearLearnedFor(s: Settings, keeps: () => boolean, clear: (all: 
 
 // Android's learning_clear_learned_message and learning_clear_all_message, of what the HarmonyOS keyboard has
 export function clearMessage(all: boolean): string {
-  const when = '学到的东西在键盘自己的存储里，下次打开键盘时清。';
+  const when = '学到的东西由键盘来清，下次打开键盘时清。';
   return all ? '回到刚装好，清掉：\n· 各处学到的顺序、改选和次数，前后搭配和学到的联想\n· 英文的次数和排序，符号面板的「最近」\n' +
     '· 你的词、手动加的词、导入的词\n· 固定、往后排、屏蔽、不再联想\n\n留下：\n· 自定义短语（到「自定义短语」里删）\n· 常用词（到「常用词」里删）\n\n' + when :
     '清掉：\n· 各处学到的顺序、改选和使用次数，只上屏过一次的记录\n· 前后搭配和学到的联想\n· 英文的次数和排序\n· 符号面板的「最近」\n\n' +
@@ -558,6 +573,8 @@ export interface DataFiles extends MailFiles, LayoutFiles {
   write(name: string, text: string): void;
   // whether the directory is found, so read and write can work
   ready(): boolean;
+  // the directory to be found again
+  lose(): void;
 }
 
 export class SystemData implements DataFiles {
@@ -613,8 +630,23 @@ export class SystemData implements DataFiles {
     return this.dir !== undefined;
   }
 
+  lose(): void {
+    this.dir = undefined;
+  }
+
   read(name: string): string {
     return fs.readTextSync(this.path(name));
+  }
+
+  probe(): void {
+    const path = this.path(PROBE_FILE);
+    fs.closeSync(fs.openSync(path, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY));
+    try {
+      fs.unlinkSync(path);
+    } catch (e) {
+      // the other process, probing too, deleted it
+      hilog.debug(DOMAIN, TAG, 'probe: %{public}s', (e as Error).message);
+    }
   }
 
   write(name: string, text: string): void {
@@ -636,6 +668,8 @@ export class SystemData implements DataFiles {
 export class SeenFiles {
   private readonly files: DataFiles;
   private seen: string[] | undefined = undefined;
+  // the note reads, but is no list: written anew
+  private broken: boolean = false;
   private readonly putting: Set<string> = new Set();
 
   // [files] this process's own (DataFiles.find false)
@@ -643,18 +677,34 @@ export class SeenFiles {
     this.files = files;
   }
 
-  // undefined where the note is there but does not read
+  // undefined where the note is there but does not read, or it cannot be told yet whether it is there
   private load(): string[] | undefined {
     if (this.seen === undefined) {
+      let text = '[]';
       try {
-        this.seen = JSON.parse(this.files.read(SEEN_FILE)) as string[];
+        text = this.files.read(SEEN_FILE);
       } catch (e) {
-        if (Number((e as BusinessError).code) === NO_FILE) {
-          this.seen = [];
+        if (!noFile(e as Error, () => this.files.probe())) {
+          return undefined;
         }
+      }
+      try {
+        this.seen = JSON.parse(text) as string[];
+      } catch (e) {
+        this.broken = true;
       }
     }
     return this.seen;
+  }
+
+  // false while the note could not be read, so an empty preferences file says nothing (before the first unlock)
+  get known(): boolean {
+    return this.load() !== undefined || this.broken;
+  }
+
+  // the process's own directory is open
+  get unlocked(): boolean {
+    return unlocked(() => this.files.probe());
   }
 
   // true also where that cannot be told
@@ -673,7 +723,10 @@ export class SeenFiles {
 
   // one not written is tried again at the next read
   add(file: string): void {
-    const seen = this.load() ?? [];
+    if (!this.known) {
+      return;
+    }
+    const seen = this.seen ?? [];
     if (seen.includes(file) || this.putting.has(file)) {
       return;
     }
@@ -698,6 +751,8 @@ export class SettingsStore {
   private readonly seen: SeenFiles;
   // reads in a row the keyboard's own file did not load
   private misses: number = 0;
+  // this process's copy of its own file was taken while that could be empty for want of the first unlock
+  private early: boolean = false;
   // each TextFile's text as last read or written here, by its generation: an unchanged one is not read again
   private readonly texts: Map<string, TextRead> = new Map();
   // whether the group's files open, undefined until known
@@ -746,16 +801,30 @@ export class SettingsStore {
     return this.probe() !== false;
   }
 
-  // a profile without the group is final; any other failure (an extension started before the first unlock, its
-  // group directory not open yet) is tried again at the next read
+  // a build said to have no data group, asked again: true where that is not so (any more), the directory and the settings
+  // then to be found and read again
+  regroup(): boolean {
+    if (this.grouped !== false) {
+      return false;
+    }
+    this.grouped = undefined;
+    if (this.probe() === false) {
+      return false;
+    }
+    this.data.lose();
+    this.texts.clear();
+    return true;
+  }
+
+  // a profile without the group is final but for [regroup], once told after the first unlock (before it the same error may
+  // mean another thing); any other failure (the group's directory not open yet) is tried again at the next read
   private probe(): boolean | undefined {
     if (this.grouped === undefined) {
       try {
-        this.files.getter(this.own(), GROUP, false);
+        this.mine(GROUP);
         this.grouped = true;
       } catch (e) {
-        // the emulator's preferences throw it with the code as a string
-        const no = Number((e as BusinessError).code) === NO_GROUP;
+        const no = this.noGroup(e as Error);
         hilog.warn(DOMAIN, TAG, 'settings: %{public}s: %{public}s %{public}s', no ? 'no data group' : 'not yet',
           String((e as BusinessError).code), (e as Error).message);
         if (no) {
@@ -764,6 +833,28 @@ export class SettingsStore {
       }
     }
     return this.grouped;
+  }
+
+  private noGroup(e: Error): boolean {
+    // the emulator's preferences throw it with the code as a string
+    if (Number((e as BusinessError).code) !== NO_GROUP || !this.seen.unlocked) {
+      return false;
+    }
+    // [e] may be from just before the unlock
+    try {
+      this.mine(GROUP);
+      return false;
+    } catch (again) {
+      return Number((again as BusinessError).code) === NO_GROUP;
+    }
+  }
+
+  // this process's own file as it is here, but for a copy taken too early
+  private mine(group: string | undefined): Getter {
+    const known = this.seen.known;
+    const get = this.files.getter(this.own(), group, known && this.early);
+    this.early = !known;
+    return get;
   }
 
   private own(): string {
@@ -831,7 +922,7 @@ export class SettingsStore {
       this.data.read(file.file);
       return false;
     } catch (e) {
-      return Number((e as BusinessError).code) === NO_FILE;
+      return noFile(e as Error, () => this.data.probe());
     }
   }
 
@@ -853,7 +944,7 @@ export class SettingsStore {
     }
     return this.data.find(grouped).then(() => {
       const mine = this.writer === Writer.APP ? PHRASES_FILE : WORDS_FILE;
-      const own = this.files.getter(this.own(), grouped ? GROUP : undefined, false);
+      const own = this.mine(grouped ? GROUP : undefined);
       const old = own(mine.key, '');
       if (typeof old !== 'string' || old.length === 0) {
         return Promise.resolve();
@@ -869,29 +960,33 @@ export class SettingsStore {
   }
 
   // whether [get] has [name]'s keys, not those of a file that did not load. Asked before any other key is read: once
-  // loaded it stays so, where a load that failed is tried again at each key
-  private loaded(name: string, group: string | undefined, get: Getter): boolean {
+  // loaded it stays so, where a load that failed is tried again at each key. [known]: SeenFiles.known before [get] was made
+  private loaded(name: string, group: string | undefined, get: Getter, known: boolean): boolean {
     const id = SettingsStore.id(name, group);
     if (get(WRITTEN, false) === true) {
+      if (name === this.own()) {
+        this.early = false;
+      }
       this.seen.add(id);
       return true;
     }
-    return !this.seen.has(id);
+    return known && !this.seen.has(id);
   }
 
   // undefined when it does not read (the other process flushing it, say), told apart from one that is empty
   private file(name: string, group: string | undefined): Getter | undefined {
     const mine = name === this.own();
     try {
-      let get = this.files.getter(name, group, !mine);
-      let ok = this.loaded(name, group, get);
+      const known = this.seen.known;
+      let get = mine ? this.mine(group) : this.files.getter(name, group, true);
+      let ok = this.loaded(name, group, get, known);
       if (!ok && mine) {
         // nothing of this process's is on its way into it (put refuses), so its copy can go
         get = this.files.getter(name, group, true);
-        ok = this.loaded(name, group, get);
+        ok = this.loaded(name, group, get, known);
       }
       if (mine && this.writer === Writer.KEYBOARD) {
-        this.misses = ok ? 0 : this.misses + 1;
+        this.misses = ok ? 0 : known || this.seen.unlocked ? this.misses + 1 : this.misses;
       }
       if (ok || (mine && this.lost())) {
         return get;
@@ -911,7 +1006,7 @@ export class SettingsStore {
   // export not saved as they are
   restart(): Promise<void> {
     const grouped = this.probe();
-    if (this.writer !== Writer.APP || grouped === undefined) {
+    if (this.writer !== Writer.APP || grouped === undefined || !this.seen.unlocked) {
       return Promise.reject(new Error('the settings cannot be opened yet'));
     }
     const group = grouped ? GROUP : undefined;
@@ -922,7 +1017,7 @@ export class SettingsStore {
       const gen = (file: TextFile): number => this.gone(file) ? 0 : Date.now();
       const anew: [string, preferences.ValueType][] = [[USE_HABITS, false], [PHRASES_GEN, gen(PHRASES_FILE)],
         [COMMON_WORDS_GEN, gen(COMMON_FILE)], [LAYOUTS_GEN, Date.now()], [RARE_CHARS_GEN, gen(RARE_FILE)],
-        [EXPORT_KEPT, exportFound(this.data.list(), String(this.file(IME_FILE, group)?.(EXPORT_DONE, '') ?? ''))], [WRITTEN, true]];
+        ...exportFound(this.data.list(), String(this.file(IME_FILE, group)?.(EXPORT_DONE, '') ?? '')), [WRITTEN, true]];
       return Promise.all(anew.map((w: [string, preferences.ValueType]) => this.files.put(APP_FILE, group, w[0], w[1])))
         .then(() => {});
     });
@@ -940,8 +1035,9 @@ export class SettingsStore {
     }
     const group = grouped ? GROUP : undefined;
     try {
-      const own = this.files.getter(this.own(), group, false);
-      if (!this.loaded(this.own(), group, own) && !this.lost()) {
+      const known = this.seen.known;
+      const own = this.mine(group);
+      if (!this.loaded(this.own(), group, own, known) && !this.lost()) {
         return Promise.reject(new Error('没能读出设置'));
       }
       if (own(WRITTEN, false) !== true) {

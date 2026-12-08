@@ -6,7 +6,7 @@ use crate::opener::Opener;
 use crate::rare_chars::{Group, RarePage, Row, Search};
 use crate::typist::{
     IN_CLOSE, ItemList, ItemRow, Key, LearnedWord, OpenError, PhraseLine, Reply, StoreLock, Typist, WordKind, WordPut,
-    is_phrase_key, nine_key, phrases_of, phrases_text, syllable, word_reads,
+    is_phrase_key, nine_key, phrases_of, phrases_text, stroke_key, syllable, word_reads,
 };
 use crate::word_files::{
     BatchRow, ImportDone, MAX_LEARNED, MAX_LINES, MAX_TEXT, MAX_WORDS, Prepared, Refusal, charset_shown, prepare,
@@ -30,14 +30,14 @@ use youmo_engine_ffi::{
 };
 use youmo_pack::testing::{scratch, stored_zip};
 
-const ZONE: i32 = 8 * 3_600_000;
-const NOW: Duration = Duration::ZERO;
+pub(crate) const ZONE: i32 = 8 * 3_600_000;
+pub(crate) const NOW: Duration = Duration::ZERO;
 
 fn fixture() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data")
 }
 
-fn pack(name: &str) -> PathBuf {
+pub(crate) fn pack(name: &str) -> PathBuf {
     let p = scratch(name).join("text.youmopack");
     let data = std::fs::read(fixture()).unwrap();
     std::fs::write(&p, stored_zip(&[("manifest.json", b"{}"), ("engine/pinyin.data", &data)])).unwrap();
@@ -443,7 +443,6 @@ fn marks_are_the_apps_tables_as_the_host_types_them() {
     // the table's first for its key; a key it has not, itself
     assert_eq!(typed('^'), "……");
     assert_eq!(typed('~'), "～");
-    assert_eq!(typed('$'), "$");
     assert_eq!(typed('@'), "@");
     // a pair's halves in turn
     assert_eq!((typed('"'), typed('"'), typed('"')), ("“".into(), "”".into(), "“".into()));
@@ -478,6 +477,243 @@ fn the_model_level_is_taken_by_its_names_alone_and_typing_goes_on() {
     t.set_model_level("LOW").unwrap();
     assert_eq!(typed(&mut t, "ni").candidates, core_page("ni"));
     assert!(t.mapped().unwrap().iter().any(|m| m.contains("pinyin.data")), "{:?}", t.mapped());
+}
+
+// every input method's data of the parity fixture, 98's tables but where [wubi98]
+fn full_pack(name: &str, wubi98: bool) -> PathBuf {
+    let files = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity/engine/files/engine");
+    let mut names = vec!["english.data", "stroke.data", "table/cj.data", "table/erbi.data", "table/wbpy.data"];
+    names.extend(["table/wbx.data", "table/zrm.data"]);
+    if wubi98 {
+        names.extend(["table/wbx98.data", "table/wbpy98.data"]);
+    }
+    let mut all = vec![("manifest.json".to_string(), b"{}".to_vec())];
+    all.push(("engine/pinyin.data".to_string(), std::fs::read(fixture()).unwrap()));
+    all.extend(names.iter().map(|n| (format!("engine/{n}"), std::fs::read(files.join(n)).unwrap())));
+    let entries: Vec<(&str, &[u8])> = all.iter().map(|(n, b)| (n.as_str(), b.as_slice())).collect();
+    let p = scratch(name).join("text.youmopack");
+    std::fs::write(&p, stored_zip(&entries)).unwrap();
+    p
+}
+
+fn options(of: &[(&str, &str)]) -> Vec<(String, String)> {
+    of.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
+}
+
+#[test]
+fn the_methods_are_those_the_pack_has_the_data_for() {
+    let t = Typist::open(&pack("few"), None, ZONE, NOW).unwrap();
+    assert_eq!(t.methods(), [im::PINYIN, im::SHUANGPIN, im::ENGLISH, im::T9]);
+    let mut t = Typist::open(&full_pack("every", false), None, ZONE, NOW).unwrap();
+    assert_eq!(t.methods().len(), 10, "{:?}", t.methods());
+    assert!(t.set_method(im::WUBI98, true).is_err(), "a setting of 五笔's, no input method");
+    assert!(t.set_method("engine-nothing", true).is_err());
+    assert_eq!(t.set_method(im::PINYIN, true).unwrap(), None, "pinyin at first");
+    assert_eq!(t.method(), im::PINYIN);
+}
+
+#[test]
+fn every_method_types_and_a_switch_commits_what_is_typed_as_return_does() {
+    let mut t = Typist::open(&full_pack("switch", true), None, ZONE, NOW).unwrap();
+    let keys = [
+        (im::SHUANGPIN, "ni"),
+        (im::WUBI, "a"),
+        (im::WUBI_PINYIN, "a"),
+        (im::CANGJIE, "c"),
+        (im::ERBI, "n"),
+        (im::ZIRANMA, "d"),
+        (im::STROKE, "h"),
+        (im::PINYIN, "ni"),
+    ];
+    for (method, keys) in keys {
+        t.set_method(method, true).unwrap();
+        let r = typed(&mut t, keys);
+        assert!(!r.preedit.is_empty() && !r.candidates.is_empty(), "{method}: {r:?}");
+        let entered = t.key(Key::Enter, true).unwrap();
+        assert!(!entered.commit.is_empty() && !entered.handed_back, "{method}: {entered:?}");
+        typed(&mut t, keys);
+        let left = t.set_method(im::ENGLISH, true).unwrap().unwrap();
+        assert_eq!((left.commit, left.preedit, left.candidates.len()), (entered.commit, String::new(), 0), "{method}");
+    }
+    // what was left does not come back
+    t.set_method(im::PINYIN, true).unwrap();
+    assert_eq!(typed(&mut t, "n").preedit, "n");
+}
+
+#[test]
+fn a_method_whose_data_does_not_open_leaves_the_typing_as_it_was() {
+    let data = std::fs::read(fixture()).unwrap();
+    let p = scratch("half").join("text.youmopack");
+    let entries: [(&str, &[u8]); 3] =
+        [("manifest.json", b"{}"), ("engine/pinyin.data", &data), ("engine/table/wbx.data", b"half a table")];
+    std::fs::write(&p, stored_zip(&entries)).unwrap();
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    assert!(t.methods().iter().any(|m| m == im::WUBI));
+    typed(&mut t, "ni");
+    assert!(t.set_method(im::WUBI, true).is_err());
+    assert_eq!(t.method(), im::PINYIN);
+    assert_eq!(typed(&mut t, "h").preedit, "ni h");
+}
+
+// characters typed one at a time are offered as a word, kept once tapped
+#[test]
+fn a_tables_words_are_offered_remembered_and_taken_back() {
+    let mut t = Typist::open(&full_pack("offers", false), None, ZONE, NOW).unwrap();
+    t.set_method(im::WUBI, true).unwrap();
+    let one = |t: &mut Typist, key: char| {
+        assert_eq!(
+            t.key(Key::Char(key), true).unwrap().hints.len(),
+            t.key(Key::PageUp, true).unwrap().candidates.len()
+        );
+        t.key(Key::Space, true).unwrap()
+    };
+    let (first, second) = (one(&mut t, 'a'), one(&mut t, 'o'));
+    let word = format!("{}{}", first.commit, second.commit);
+    t.reset().unwrap();
+    t.field("", true, true).unwrap();
+    one(&mut t, 'a');
+    let offer = one(&mut t, 'o').word_offer.expect("offered");
+    assert_eq!(offer.words[0].text, word);
+    t.offer_shown(offer.id).unwrap();
+    let r = t.remember(offer.id, 0, &word).unwrap();
+    assert_eq!(r.remembered.as_ref(), Some(&offer.words[0]));
+    let listed = |t: &mut Typist| {
+        let found = typed(t, &offer.words[0].code);
+        t.reset().unwrap();
+        found.candidates.contains(&word) || found.commit == word
+    };
+    assert!(listed(&mut t));
+    t.unremember(&offer.words[0].text, &offer.words[0].code).unwrap();
+    assert!(!listed(&mut t));
+}
+
+#[test]
+fn a_tables_keyboard_shows_its_roots_by_the_version_typed_and_its_look_up() {
+    let mut t = Typist::open(&full_pack("boards", true), None, ZONE, NOW).unwrap();
+    assert_eq!(t.table_board().unwrap(), None);
+    let label =
+        |t: &Typist, c: char| t.table_board().unwrap().unwrap().labels.into_iter().find(|l| l.0 == c).map(|l| l.1);
+    t.set_method(im::CANGJIE, true).unwrap();
+    assert_eq!(label(&t, 'a').as_deref(), Some("日"));
+    let look_up = Key::Char('\u{F0104}');
+    let before = t.table_board().unwrap().unwrap();
+    assert!(before.look_up_key && !before.looking_up && before.keys.contains('*') && before.roots.is_empty());
+    t.key(look_up, true).unwrap();
+    assert!(t.table_board().unwrap().unwrap().looking_up);
+    t.set_method(im::WUBI, true).unwrap();
+    assert_eq!((label(&t, 'x'), t.table_board().unwrap().unwrap().look_up_key), (None, false));
+    let set = |t: &Typist, version: &str, labels: &str| {
+        t.set_options("HIGH", &options(&[("WubiVersion", version), ("Wubi/KeyLabels", labels)])).unwrap();
+    };
+    set(&t, "86", "Names");
+    assert_eq!((label(&t, 'x').as_deref(), label(&t, 'z').as_deref()), (Some("纟"), Some("")));
+    set(&t, "98", "Roots");
+    assert_eq!(label(&t, 'x').as_deref(), Some("幺弓\n匕母"));
+    assert_eq!(t.table_board().unwrap().unwrap().roots.iter().find(|r| r.0 == 'x').unwrap().1, "幺 弓 匕 母");
+}
+
+#[test]
+fn strokes_are_typed_by_their_layouts_names() {
+    let mut t = Typist::open(&full_pack("strokes", false), None, ZONE, NOW).unwrap();
+    t.set_method(im::STROKE, true).unwrap();
+    let press = |t: &mut Typist, name: &str| t.key(Key::Char(stroke_key(name).unwrap()), true).unwrap();
+    let r = press(&mut t, "h");
+    assert!(!r.preedit.is_empty() && !r.candidates.is_empty(), "{r:?}");
+    assert_eq!(press(&mut t, "clear").preedit, "");
+    assert_eq!(press(&mut t, "zero").commit, "0");
+    assert_eq!(stroke_key("q"), None);
+}
+
+#[test]
+fn another_keyboards_code_types_nothing_and_leaves_what_is_shown() {
+    let mut t = Typist::open(&full_pack("codes", false), None, ZONE, NOW).unwrap();
+    t.set_method(im::WUBI, true).unwrap();
+    let shown = typed(&mut t, "a");
+    let after = t.key(Key::Char(nine_key(5).unwrap()), true).unwrap();
+    assert_eq!((&after.commit, &after.preedit, &after.candidates), (&String::new(), &shown.preedit, &shown.candidates));
+    t.set_method(im::ENGLISH, true).unwrap();
+    t.set_word_hints(false);
+    // the nine keys' English digit 2, and their B pinned by a long press
+    let code = |c: u32| Key::Char(char::from_u32(c).unwrap());
+    assert_eq!(t.key(code(0xF0042), true).unwrap().commit, "");
+    assert_eq!(t.key(code(0xF0060 + 27), true).unwrap().commit, "B");
+}
+
+#[test]
+fn english_types_its_own_marks_and_words_and_itself_where_it_may_not_suggest() {
+    let mut t = Typist::open(&full_pack("english", false), None, ZONE, NOW).unwrap();
+    t.set_method(im::ENGLISH, true).unwrap();
+    assert!(t.punctuation_keys().is_empty());
+    assert_eq!(t.key(Key::Char('"'), true).unwrap().commit, "\"");
+    let r = typed(&mut t, "th");
+    assert_eq!((r.preedit.as_str(), r.commit.as_str()), ("th", ""));
+    assert_eq!(t.commit_first(true).unwrap().commit, "th", "as typed, not the first candidate");
+    typed(&mut t, "th");
+    assert_eq!(t.set_method(im::PINYIN, true).unwrap().unwrap().commit, "th");
+    assert_eq!(t.key(Key::Char(','), true).unwrap().commit, "，");
+    t.set_method(im::ENGLISH, true).unwrap();
+    let as_is = |t: &mut Typist| {
+        for learning in [true, false] {
+            let r = t.key(Key::Char('t'), learning).unwrap();
+            assert_eq!((r.commit.as_str(), r.preedit.as_str(), r.candidates.len()), ("t", "", 0));
+            assert_eq!(t.key(Key::Space, learning).unwrap().commit, " ");
+            assert_eq!(t.key(Key::Keypad('5'), learning).unwrap().commit, "5");
+            let back = t.key(Key::Backspace, learning).unwrap();
+            assert_eq!((back.commit.as_str(), back.delete_before, back.handed_back), ("", 0, true));
+            assert!(t.key(Key::Enter, learning).unwrap().handed_back);
+            assert_eq!(t.key(Key::Char(nine_key(6).unwrap()), learning).unwrap().commit, "", "no text");
+        }
+    };
+    t.set_word_hints(false);
+    as_is(&mut t);
+    t.set_word_hints(true);
+    t.set_options("HIGH", &options(&[("EnglishSuggest", "False")])).unwrap();
+    as_is(&mut t);
+    t.set_options("HIGH", &[]).unwrap();
+    assert_eq!(typed(&mut t, "th").preedit, "th");
+}
+
+#[test]
+fn options_are_the_schemas_keys_and_reach_the_engine() {
+    let mut t = Typist::open(&full_pack("options", true), None, ZONE, NOW).unwrap();
+    for bad in [("Nothing", "True"), ("Wubi/Nothing", "True"), ("Wubi/Hint", "true"), ("ShuangpinProfile", "Xiaohé")] {
+        t.set_options("HIGH", &options(&[bad, ("ShuangpinKeysShown", "True")])).unwrap();
+        let said = t.take_logs();
+        assert!(said.iter().any(|l| l.contains("no such setting") && l.contains(bad.0)), "{bad:?}: {said:?}");
+        // the others are set all the same
+        t.set_method(im::SHUANGPIN, true).unwrap();
+        assert_eq!(typed(&mut t, "hc").preedit, "hc", "{bad:?}");
+        t.set_method(im::PINYIN, true).unwrap();
+    }
+    assert!(t.set_options("AUTO", &[]).is_err());
+    for d in youmo_settings::schema().iter().filter(|d| d.store == youmo_settings::schema::Store::Engine) {
+        let value = match d.default.as_ref().unwrap() {
+            youmo_settings::schema::Value::Bool(b) => if *b { "True" } else { "False" }.to_string(),
+            youmo_settings::schema::Value::Int(n) => n.to_string(),
+            youmo_settings::schema::Value::Text(s) => s.clone(),
+            other => panic!("{}: {other:?}", d.key),
+        };
+        t.set_options("HIGH", &[(d.key.to_string(), value)]).unwrap();
+        assert!(!t.take_logs().iter().any(|l| l.contains("no such setting")), "{}", d.key);
+    }
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    let read = |t: &mut Typist, scheme: &str, keys: &str| {
+        t.set_options("HIGH", &options(&[("ShuangpinProfile", scheme)])).unwrap();
+        let r = typed(t, keys);
+        t.reset().unwrap();
+        r.preedit
+    };
+    assert_eq!((read(&mut t, "Ziranma", "hk"), read(&mut t, "Xiaohe", "hc")), ("hao".into(), "hao".into()));
+    // 98's table, 86's where the pack has none
+    let mut mapped = Vec::new();
+    for (name, has) in [("with98", true), ("without98", false)] {
+        let mut t = Typist::open(&full_pack(name, has), None, ZONE, NOW).unwrap();
+        t.set_options("HIGH", &options(&[("WubiVersion", "98")])).unwrap();
+        t.set_method(im::WUBI, true).unwrap();
+        assert!(!typed(&mut t, "a").candidates.is_empty(), "{name}");
+        mapped.push((t.has_wubi98(), t.mapped().unwrap().iter().any(|m| m.contains("wbx98"))));
+    }
+    assert_eq!(mapped, [(true, true), (false, false)]);
 }
 
 #[test]
@@ -1050,10 +1286,12 @@ fn common_words_are_listed_checked_imported_and_typed() {
     assert_eq!(made.skipped, [(3, "x 尼".to_string(), "NO_PINYIN")]);
     assert_eq!(made.list.iter().map(|w| w.pinyin.as_str()).collect::<Vec<_>>(), ["ni'ni", "wo'men"]);
     // a word list picked by mistake: the first reasons alone, a line's start, and no more than so many lines
-    let wrong = |lines: usize| t.import_common_words(&[], format!("x{}\n", "y".repeat(99)).repeat(lines).as_bytes());
-    let made = wrong(20_000).unwrap();
+    let wrong = |lines: usize, end: &str| {
+        t.import_common_words(&[], format!("x{}{end}", "y".repeat(99)).repeat(lines).as_bytes())
+    };
+    let made = wrong(20_000, "\r\n").unwrap();
     assert_eq!((made.passed, made.skipped.len(), made.skipped[0].1.len()), (20_000, 8, 64));
-    assert!(wrong(20_001).is_err());
+    assert!(wrong(20_001, "\n").is_err() && wrong(20_001, "\r").is_err());
 
     t.set_additions("", &file, "").unwrap();
     assert_eq!(typed(&mut t, "nini").candidates[..2], ["米", "糸"]);

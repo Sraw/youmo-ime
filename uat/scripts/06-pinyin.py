@@ -16,6 +16,25 @@ def py01(d):
     return f"框里是「{t}」"
 
 
+@case("PY-184", mutates="learn", platforms="harmony", needs="harmony:画的菜单")
+def py184(d):
+    d.type("shi")
+    c = d.cands()
+    lines = d.hold(2)
+    check("固定首位" in lines and "屏蔽" in lines and "为什么排在这" in lines, f"菜单 {list(lines)}")
+    d.menu_tap("固定首位")
+    said, pinned = d.undone()
+    check(pinned[0] == c[1] and said == f"已固定「{c[1]}」", f"候选 {pinned[:3]}，提示「{said}」")
+    check(d.cands()[0] == c[0], f"撤销后候选 {d.cands()[:3]}")
+    d.hold(2)
+    d.menu_tap("屏蔽")
+    check(c[1] in d.cands(), "没确定就屏蔽了")
+    d.menu_tap("确定屏蔽")
+    _, left = d.undone()
+    check(c[1] not in left, f"屏蔽后候选 {left[:3]}")
+    check(d.cands()[:2] == c[:2], f"撤销后候选 {d.cands()[:3]}")
+    return f"菜单 {list(lines)}，「{said}」"
+
 
 SENTENCE, SENTENCE_PY, PIECES = "汪小明", "wangxiaoming", ("汪", "小明")
 

@@ -1,6 +1,7 @@
-//! The Rust engine bound for HarmonyOS: `youmo-typist` and the Scene exported through N-API (`ohos`), conversions and
-//! the hilog sink only. `ohos` is built for HarmonyOS alone; the typing's tests are the shared crate's, the Scene's
-//! conversions (`scene`) and the backup's are tested here on the host.
+//! The Rust engine bound for HarmonyOS: `youmo-typist`, the board's editing session (`editing`) and the Scene exported
+//! through N-API (`ohos`), conversions and the hilog sink only. `ohos` is built for HarmonyOS alone; the typing's tests
+//! are the shared crate's; `editing`, handwriting (`ink`), the Scene's conversions (`scene`), the text pack's import
+//! (`packs`) and the backup's are tested here on the host.
 
 macro_rules! object {
     ($($t:tt)*) => {
@@ -24,7 +25,14 @@ macro_rules! failure {
 pub mod backup;
 #[cfg(target_env = "ohos")]
 mod backups;
+pub mod editing;
+pub mod ink;
+#[cfg(test)]
+mod ink_tests;
 pub mod layouts;
 #[cfg(target_env = "ohos")]
 mod ohos;
+pub mod packs;
 pub mod scene;
+#[cfg(test)]
+mod slow_field_tests;

@@ -45,7 +45,8 @@ export interface Exported {
 }
 
 // [install] the id this install's backups carry, kept from the last one made; [empty] also where that is not known;
-// [recovered]: found with its mark lost, so [at] is not when it was made, and a clear may have come after it
+// [recovered]: found with its mark lost, so [at] is not when it was made, and a clear may have come after it;
+// [clearedAt] the last clear before it
 export interface ExportResult {
   id: number;
   at: number;
@@ -53,6 +54,7 @@ export interface ExportResult {
   failed: boolean;
   empty: boolean;
   recovered?: boolean;
+  clearedAt?: number;
 }
 
 // libyoumo_ohos.so's PickedFile and PickedList
@@ -85,6 +87,8 @@ export interface FileMail {
   exportAsked: number;
   exportKept: string;
   exportDone: string;
+  // when the last clear was done, 0 for none
+  clearedAt: number;
 }
 
 export interface FileDoors {
@@ -152,18 +156,21 @@ export function exportFailed(m: FileMail): boolean {
   return m.exportAsked > 0 && !exportToDo(m) && !exportReady(m);
 }
 
-// the export to save: the one kept while another is made, until that is written with something in it
+// the export to save: the one kept while another is made, until that is written with something in it. One kept from
+// before a clear is to be saved first though another was made since: what it holds is nowhere else
 export function exportUnsaved(m: FileMail): ExportResult | undefined {
   const last = exportReady(m) ? exportResult(m) : undefined;
-  return last?.empty === false ? last : withId<ExportResult>(m.exportKept) ?? last;
+  const kept = withId<ExportResult>(m.exportKept);
+  const cleared = kept !== undefined && kept.at <= (last?.clearedAt ?? 0);
+  return last?.empty === false && !cleared ? last : kept ?? last;
 }
 
 // whether the export to save can be made again: not while another is waited for, nor once what it holds was cleared
-export function exportRemakes(m: FileMail, clearedAt: number): boolean {
+export function exportRemakes(m: FileMail): boolean {
   const unsaved = exportUnsaved(m);
   // the one made last too, which another would take the place of though an older one is saved first
   const recovered = unsaved?.recovered === true || (exportReady(m) && exportResult(m)?.recovered === true);
-  return unsaved !== undefined && !exportToDo(m) && !recovered && clearedAt < unsaved.at;
+  return unsaved !== undefined && !exportToDo(m) && !recovered && m.clearedAt < unsaved.at;
 }
 
 // another export asked for, the one not saved kept; written in order
@@ -179,6 +186,50 @@ export function exportSaid(made: ExportResult, clearedAt: number): string {
     '它可能是清空以前的，删掉就找不回来了。' : clearedAt >= made.at ? '它是清空以前的，删掉就找不回来了。' : '');
 }
 
+/** 导出's dialog: what it says, its buttons (the last 取消) and the export not saved it is of, if any. */
+export interface ExportQuestion {
+  said: string;
+  buttons: string[];
+  unsaved?: ExportResult;
+}
+
+export const SAVE = '存成文件';
+export const REMAKE = '重新导出';
+export const LET_GO = '不要了，删掉';
+export const MAKE = '确定';
+
+// none while the first export is waited for; [clearing]: a clear is asked for and not done
+export function exportQuestion(m: FileMail, clearing: boolean): ExportQuestion | undefined {
+  const unsaved = exportUnsaved(m);
+  if (unsaved !== undefined) {
+    return { said: exportSaid(unsaved, m.clearedAt), buttons: [SAVE].concat(exportRemakes(m) ? [REMAKE] : [], [LET_GO, '取消']), unsaved: unsaved };
+  }
+  return exportToDo(m) ? undefined :
+    { said: clearing ? `${EXPORT_WARNING}\n\n排着的清空在导出以后做，导出的是清空以前的。` : EXPORT_WARNING, buttons: [MAKE, '取消'] };
+}
+
+/**
+ * The button tapped and what it was asked over. The keyboard may clear or export while the dialog is up (the user
+ * types in another app): what it asked is no longer so then, and it is asked again as it is now. [now] undefined where
+ * the settings do not read, or nothing is to be asked.
+ */
+export async function exportAnswer(now: () => ExportQuestion | undefined,
+  choose: (q: ExportQuestion) => Promise<string>): Promise<[string, ExportQuestion] | undefined> {
+  let q = now();
+  while (q !== undefined) {
+    const tapped = await choose(q);
+    if (tapped === '' || tapped === '取消') {
+      return undefined;
+    }
+    const after = now();
+    if (JSON.stringify(after) === JSON.stringify(q)) {
+      return [tapped, q];
+    }
+    q = after;
+  }
+  return undefined;
+}
+
 // the export [id] is saved, or given up, and those before it; one made meanwhile stays
 export function exportLet(m: FileMail, id: number): [string, string | number][] {
   const out: [string, string | number][] = [];
@@ -192,18 +243,23 @@ export function exportLet(m: FileMail, id: number): [string, string | number][] 
   return out;
 }
 
-// EXPORT_KEPT where the app's requests are lost: the export still among the data directory's [names], the keyboard's
-// last where it has something in it
-export function exportFound(names: string[], exportDone: string): string {
+// the app's where its requests are lost: the export still among the data directory's [names], the keyboard's last where
+// it has something in it, and with it one from before a clear, as exportUnsaved gives them
+export function exportFound(names: string[], exportDone: string): [string, string | number][] {
+  // an id is the time it was asked for, or near it
+  const found = (id: number): string => {
+    const made: ExportResult = { id: id, at: id, install: '', failed: false, empty: false, recovered: true };
+    return id === 0 ? '' : JSON.stringify(made);
+  };
   const ids = names.map((n: string) => Number(/^export-(\d+)\.fxlb$/.exec(n)?.[1] ?? 0)).filter((id: number) => id > 0);
   const last = withId<ExportResult>(exportDone);
   if (last !== undefined && !last.failed && !last.empty && ids.includes(last.id)) {
-    return exportDone;
+    const cleared = last.clearedAt ?? 0;
+    const before = Math.max(0, ...ids.filter((i: number) => i < last.id && i <= cleared));
+    return before === 0 ? [[EXPORT_KEPT, exportDone]] : [[EXPORT_KEPT, found(before)], [EXPORT_ASKED, last.id]];
   }
   const id = Math.max(0, ...ids.filter((i: number) => i !== last?.id || last.recovered === true));
-  // an id is the time it was asked for, or near it
-  const found: ExportResult = { id: id, at: id, install: '', failed: false, empty: false, recovered: true };
-  return id === 0 ? '' : JSON.stringify(found);
+  return [[EXPORT_KEPT, found(id)]];
 }
 
 // fsync's "invalid argument", "function not implemented" and "unknown error" (ENOTSUP has no code of its own): a
@@ -253,7 +309,8 @@ export function exportFor(doors: FileDoors, mail: FileMail, files: MailFiles, no
   if (!exportToDo(mail) || !doors.keeps()) {
     return Promise.resolve();
   }
-  const done: ExportResult = { id: mail.exportAsked, at: now, install: exportResult(mail)?.install ?? '', failed: false, empty: true };
+  const done: ExportResult = { id: mail.exportAsked, at: now, install: exportResult(mail)?.install ?? '', failed: false, empty: true,
+    clearedAt: mail.clearedAt };
   try {
     // there already, it is whole, and only its mark was lost: one made again could be of what a clear since has left
     if (!files.list().includes(exportFile(done.id))) {

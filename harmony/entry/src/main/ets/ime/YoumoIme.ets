@@ -24,7 +24,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
   };
 
   onCreate(want: Want): void {
-    // the extension's own sandbox: the app's files are out of its sight, so the pack comes in the HAP
+    // the extension's own sandbox: the app's files are out of its sight but for the data group's
     Typing.setFiles(this.context.filesDir, this.context.resourceManager);
     Typing.setStore(this.context);
     this.environment = this.context.getApplicationContext().on('environment', {

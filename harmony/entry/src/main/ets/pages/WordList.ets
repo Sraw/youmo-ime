@@ -3,8 +3,8 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { Engine, Opener, RareChars, wordReads } from 'libyoumo_ohos.so';
-import { rareCharsOf } from '../common/AppEngine';
+import { Engine, RareChars, wordReads } from 'libyoumo_ohos.so';
+import { rareCharsOf, withEngine } from '../common/AppEngine';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import {
   ADDED, BLOCKED, LEARNED, ListsRead, listStatus, opsMissed, opsOf, queued, removalAsked, removalOf, WORD_KINDS, WORD_OPS, wordDetail, WordOp, WordRow, WORDS_ASKED, wordsFound
@@ -15,7 +15,6 @@ const TAG = 'youmo';
 const GREY = '#57606A';
 const BLUE = '#0969DA';
 const RED = '#CF222E';
-const PACK = 'text.youmopack';
 
 interface WordListParams {
   kind: string;
@@ -111,22 +110,11 @@ struct WordListPage {
     });
   }
 
-  // Android's pinyinOf, on an engine of the HAP's pack opened in memory alone for it (the learning is the keyboard's)
+  // Android's pinyinOf
   private readingOf(text: string): string | undefined {
-    const resources = this.getUIContext().getHostContext()?.resourceManager;
-    if (resources === undefined) {
-      return undefined;
-    }
-    let engine: Engine | null = null;
     try {
-      const raw = resources.getRawFdSync(PACK);
-      try {
-        engine = new Opener().within(raw.fd, raw.offset, raw.length, [], undefined, 0);
-        return engine?.pinyinOf(text) ?? undefined;
-      } finally {
-        engine?.close(2000);
-        resources.closeRawFdSync(PACK);
-      }
+      return withEngine<string | undefined>(this.getUIContext().getHostContext() as common.Context,
+        (e: Engine) => e.pinyinOf(text) ?? undefined);
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'reading: %{public}s', (e as Error).message);
       return undefined;

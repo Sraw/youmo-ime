@@ -244,14 +244,16 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 键、候选、输入框只按无障碍 id 找（`key-<键>`、`cand-<序号>`、`field`、`preedit`），每条用例前重开 App、清掉学到的词；
 `HarmonyDriver` 用 `hdc shell`：`uitest uiInput click` 点、`uitest dumpLayout` 读候选（`cand-<序号>`）、码行（`preedit`）和 App 页的框
 （`try-lines`）；键盘是一块画布，没有逐键的节点，键的位置读键盘自己写进 hilog 的 `key <id>=左,上,右,下`（画布 `keyboard` 里的像素，
-每换一次布局写一遍），每条用例前 `bm clean -d` 清掉 App 的数据（学到的词）、重开 App、点框、`ime -s` 切到我们的输入法。
+每换一次布局写一遍），每条用例前清掉 App 的数据、重开 App、点框、`ime -s` 切到我们的输入法。清数据分两步：`bm clean -d` 清 App 和键盘自己的沙箱；
+学到的词和设置在数据组里，`bm clean` 不清，由 debug 包自己清（`aa start … --ps uat reset`，`UatReset.ets`），只留文字包。release 包不认这个参数，用例记"阻塞"。
 
 iOS 上跑：`ios/tools/build.sh`，`xcrun simctl clone <一台> <名字>` 弄一台自己的模拟器，再
 `uat.py run --platform ios --sim <名字> --pack <文字包>`（不写 `--ids` 就跑标了 iOS 的全部）。iOS 键盘现在只有拼音：
 基线不是 B0 的（EN-02 的 B0-英文、TBL-01 的 B0-五笔）记"阻塞：基线没到"，等键盘有了那个输入法再在 `IOS_BASES` 里加。
 
-鸿蒙上跑：`harmony/tools/build-hap.sh`、`hdc install -r` 装好（文字包在 HAP 里），再 `uat.py run --platform harmony [--hdc <serial>]`。
-鸿蒙键盘也只有拼音，基线照 iOS 记"阻塞"，有了再在 `HARMONY_BASES` 里加。
+鸿蒙上跑：`UAT=1 harmony/tools/build-hap.sh`、`hdc install -r` 装好，再 `uat.py run --platform harmony [--hdc <serial>]`。
+HAP 要是这一版带 `UAT=1` 编的 debug 包：每条用例开始时驱动用 `hdc` 叫 App 清掉学到的词和设置，别的包不认这条命令，用例记"阻塞"；这种包不要给人用。App 里没有能用的文字包时（第一条用例，或上一条删了它），驱动把 `HARMONY_TEXT_PACK`（默认 `app/build/packs/` 里最新的）放进「下载」，点「导入文字包」选它。
+鸿蒙键盘还没有的基线照 iOS 记"阻塞"，有了再在 `HARMONY_BASES` 里加。
 
 用例默认只在 Android 上跑；`platforms="android,ios,harmony"` 标的也在另两个平台跑（不在这台设备的平台上的，记"在别处跑"）。
 标了的用例只能用上面那些步骤：不写 `needs=`，基线是 B0 或选了某个输入法、某种键盘的 B0-…，函数里的 `d` 只用来调
@@ -263,7 +265,7 @@ iOS 上跑：`ios/tools/build.sh`，`xcrun simctl clone <一台> <名字>` 弄�
 格子里是结果，没通过的带原因；「—」是没标这个平台，「没跑」是没有这个平台的 run 或那次 run 里没有它）和
 `dev/uat-out/<同名>/matrix.tsv`（每个用例 × 平台一行：`id platform state seen`）。run 的平台看名字：`-ios-`、`-harmony-`，其余是 Android。
 
-现在共 1424 条（P0 169、P1 1080、P2 175）：模拟器上跑 307 条（其中 250 条在 JVM 上也断言，设备上留作冒烟或照跑；3 条标了三个平台都跑），在别处跑 1117 条（JVM 943、发版时 28、真机或手工 112、语音 25、增强语音 7、没有语音包 2）。
+现在共 1433 条（P0 172、P1 1086、P2 175）：模拟器上跑 307 条（其中 250 条在 JVM 上也断言，设备上留作冒烟或照跑；3 条标了三个平台都跑），在别处跑 1126 条（JVM 943、发版时 28、真机或手工 113、语音 25、增强语音 7、没有语音包 2、鸿蒙 8）。
 
 （2026-11 从 redroid 搬到模拟器时 `needs=` 改了两处：原来的 `emu:` 去掉，实体键盘用例不再单独跑；`release,redroid:` 改名 `release,scripted:`，意思不变：发版时脚本跑。）
 

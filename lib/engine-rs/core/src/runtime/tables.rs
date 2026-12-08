@@ -118,6 +118,11 @@ impl<'d> TableRegistry<'d> {
         self.tables.borrow_mut().retain(|k, _| typed.contains(k.as_str()));
     }
 
+    /// Lets go of [im]'s table, read anew at its next key.
+    pub fn let_go(&self, im: &str) {
+        self.tables.borrow_mut().remove(im);
+    }
+
     /// `lookUpMode(im)`: the 拼 key's state, kept across remade sessions.
     pub fn look_up_mode(&self, im: &str) -> Rc<Cell<bool>> {
         self.look_ups.borrow_mut().entry(im.to_string()).or_default().clone()

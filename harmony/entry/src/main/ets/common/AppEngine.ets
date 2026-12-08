@@ -1,22 +1,19 @@
-// An engine of the app's own over the HAP's text pack, for what a page asks of the dictionary: it has no learning,
+// An engine of the app's own over the text pack, for what a page asks of the dictionary: it has no learning,
 // which is the keyboard's alone.
 import { common } from '@kit.AbilityKit';
 import { text } from '@kit.ArkGraphics2D';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { CommonImport, CommonWord, Engine, importCommonWords, LentFile, openRareChars, Opener, RareChars } from 'libyoumo_ohos.so';
+import { OpenPack, withPack } from './Packs';
+import { SettingsStore, Writer } from './Settings';
 
-// in the HAP's rawfile: the input method's sandbox is not the app's, so a pack the app imported is out of its sight
-export const PACK_NAME = 'text.youmopack';
+function appPack<T>(context: common.Context, use: (pack: OpenPack) => T): T {
+  return withPack(SettingsStore.of(context, Writer.APP), context.resourceManager, use);
+}
 
 export function withEngine<T>(context: common.Context, use: (engine: Engine) => T): T {
-  const resources = context.resourceManager;
-  const raw = resources.getRawFdSync(PACK_NAME);
-  let engine: Engine | null = null;
-  try {
-    engine = new Opener().within(raw.fd, raw.offset, raw.length, [], undefined, 0);
-  } finally {
-    resources.closeRawFdSync(PACK_NAME);
-  }
+  const engine = appPack<Engine | null>(context,
+    (pack: OpenPack) => new Opener().within(pack.fd, pack.offset, pack.length, [], undefined, 0));
   if (engine === null) {
     throw new Error('文字包打不开');
   }
@@ -29,13 +26,8 @@ export function withEngine<T>(context: common.Context, use: (engine: Engine) => 
 
 // the common words file in [file], the caller's to close once this returns, laid over [list]
 export function commonWordsImported(context: common.Context, list: CommonWord[], file: number): Promise<CommonImport> {
-  const resources = context.resourceManager;
-  const raw = resources.getRawFdSync(PACK_NAME);
-  try {
-    return importCommonWords(raw.fd, raw.offset, raw.length, list, file);
-  } finally {
-    resources.closeRawFdSync(PACK_NAME);
-  }
+  return appPack<Promise<CommonImport>>(context,
+    (pack: OpenPack) => importCommonWords(pack.fd, pack.offset, pack.length, list, file));
 }
 
 // beside the pack for 生僻字屏蔽's grid: the levels, and the characters 拆字 types
@@ -51,8 +43,8 @@ export function rareCharsOf(context: common.Context, file: string): Promise<Rare
     return { name: name, fd: r.fd, offset: r.offset, length: r.length };
   };
   try {
-    const pack = region(PACK_NAME);
-    return openRareChars(pack.fd, pack.offset, pack.length, RARE_ASSETS.map(region), file);
+    return appPack<Promise<RareChars | null>>(context,
+      (pack: OpenPack) => openRareChars(pack.fd, pack.offset, pack.length, RARE_ASSETS.map(region), file));
   } finally {
     opened.forEach((name: string) => resources.closeRawFdSync(name));
   }

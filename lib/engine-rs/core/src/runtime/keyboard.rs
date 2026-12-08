@@ -24,6 +24,8 @@ pub mod event {
     /// Cursor moved or input method left: input ends; with [RESET_DROP], what is shown is dropped.
     pub const RESET: i32 = 7;
     pub const RESET_DROP: i32 = 1;
+    /// The input method left for another by a host short of memory: what it alone holds is let go after.
+    pub const RESET_LEAVE: i32 = 2;
     /// Argument: fcitx keysym.
     pub const OTHER: i32 = 8;
     pub const FORGET: i32 = 9;

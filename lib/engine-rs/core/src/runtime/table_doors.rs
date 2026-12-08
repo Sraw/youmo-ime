@@ -144,6 +144,7 @@ mod tests {
     use super::super::assets::{Blobs, Bytes};
     use super::super::dump::{DumpBlobs, with_engines};
     use super::super::im;
+    use super::super::keyboard::event;
     use super::super::shelf::table_method;
     use super::*;
     use crate::data::PinyinData;
@@ -172,6 +173,33 @@ mod tests {
         let tables = std::env::var_os("YOUMO_BENCH_TABLES").filter(|d| !d.is_empty()).map(PathBuf::from);
         let blobs = Counted(DumpBlobs(Some(dir.join("engine/files"))), Cell::new(0), tables);
         with_engines(&data, &blobs, |e| f(e, &blobs))
+    }
+
+    // a host short of memory leaves an input method: what it alone holds goes, and it types again as before
+    #[test]
+    fn an_input_method_left_lets_go_of_its_session_and_data() {
+        with_tables(|e, _| {
+            for (im, keys) in
+                [(im::WUBI, "a"), (im::CANGJIE, "c"), (im::STROKE, "h"), (im::ENGLISH, "th"), (im::SHUANGPIN, "ni")]
+            {
+                let typed = |e: &mut Engines<'_>| {
+                    e.make(im).expect("its session");
+                    let s = keys.chars().map(|c| e.on_event(im, event::CHAR, c as i32, true, None)).last();
+                    s.map(|s| (s.preedit, s.candidates)).expect("typed")
+                };
+                let before = typed(e);
+                assert!(!before.0.is_empty(), "{im}");
+                e.on_event(im, event::RESET, event::RESET_LEAVE, true, None);
+                assert!(!e.desk.sessions.contains_key(im) && !e.desk.keyboards.contains_key(im), "{im}");
+                assert!(e.parts.tables.loaded(im).is_none(), "{im}");
+                assert!(!e.parts.assets.shelf().is_some_and(|s| s.strokes_held()), "{im}");
+                assert_eq!(typed(e), before, "{im}");
+                e.on_event(im, event::RESET, event::RESET_LEAVE, true, None);
+            }
+            e.make(im::PINYIN).expect("its session");
+            e.on_event(im::PINYIN, event::RESET, event::RESET_LEAVE, true, None);
+            assert!(e.desk.sessions.contains_key(im::PINYIN), "the others read its data");
+        });
     }
 
     // the cached answer is the one made anew at each step that changes it, and asking reads no table

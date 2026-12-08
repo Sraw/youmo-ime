@@ -254,6 +254,11 @@ impl<'d> Engines<'d> {
 
     /// `onEvent`: nothing picked is learned unless [learning]; [payload] what the host's key carries.
     pub fn on_event(&mut self, im: &str, event: i32, arg: i32, learning: bool, payload: Option<&Action>) -> Snapshot {
+        if event == event::RESET && arg == event::RESET_LEAVE {
+            let s = self.on_event(im, event::RESET, 0, learning, payload);
+            self.let_go(im);
+            return s;
+        }
         if im::LATIN_IMS.contains(&im) {
             self.sync_latin();
         }
@@ -275,6 +280,33 @@ impl<'d> Engines<'d> {
         self.forgotten();
         self.voice_answered(im, event, &s, learning, voice);
         self.annotated(im, s)
+    }
+
+    // [event::RESET_LEAVE]; pinyin's stays, as the others read its data
+    fn let_go(&mut self, im: &str) {
+        if matches!(im, im::PINYIN | im::T9) {
+            return;
+        }
+        let held: Vec<String> = self
+            .desk
+            .keyboards
+            .keys()
+            .filter(|n| *n == im || im == im::SHUANGPIN && self.shuangpin.holds(n))
+            .cloned()
+            .collect();
+        if im == im::SHUANGPIN {
+            self.shuangpin.drop_all();
+        }
+        // its handwriting pieces end with it, as in [remake_sessions]
+        self.ink_ended_before = self.latest_piece();
+        for name in held.iter().map(String::as_str).chain([im]) {
+            self.desk.keyboards.remove(name);
+            self.desk.sessions.remove(name);
+        }
+        if im == im::STROKE {
+            self.parts.assets.drop_strokes();
+        }
+        self.parts.tables.let_go(im::table_of(im, self.settings.wubi98));
     }
 
     // 笔画's remembered words are the user's, saved here after the event: adding one makes the sessions anew. Its 撤销

@@ -1,0 +1,13 @@
+# The handwriting runtime tried on a HarmonyOS device (tools/ink-check.sh): a program, in no build of the app
+[package]
+name = "ink-check"
+version = "0.1.0"
+edition = "2024"
+license = "LGPL-2.1-or-later"
+publish = false
+
+[dependencies]
+youmo-engine = { path = "../../../lib/engine-rs/core" }
+youmo-pack = { path = "../../../lib/engine-rs/pack" }
+
+[workspace]

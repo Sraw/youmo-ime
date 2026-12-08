@@ -1,0 +1,11 @@
+{
+    "uniqueId": "abseil/abseil-cpp",
+    "artifactVersion": "20250814.0",
+    "description": "built into handwriting's onnxruntime",
+    "name": "abseil/abseil-cpp",
+    "website": "https://github.com/abseil/abseil-cpp/blob/20250814.0/LICENSE",
+    "tag": "native",
+    "licenses": [
+        "Apache-2.0"
+    ]
+}

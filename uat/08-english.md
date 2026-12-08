@@ -169,3 +169,13 @@
 - **操作**：打开输入测试台的「搜索框和自动补全」页（`search`，见 TESTBED.md），依次在「自动补全框」（AutoCompleteTextView）、「系统搜索框」（SearchView）、「appcompat 搜索框的写法」（和 appcompat SearchView 一样的 inputType）里点 t e h，看候选栏，点空格。
 - **预期**：三个框里候选栏都有「the」，空格后框里是「the 」（和普通输入框一样改正，不是「teh 」）。只有应用要求不提示的框（EN-14）不提示。
 - **JVM**：`CapabilityFlagsTest.aSearchOrCompletingFieldSuggestsOnlyAFieldAskingNoneAloneDoesNot`（`0x30001`、`0x90001` 不算不要提示，单词提示按钮照常出现；只有 NO_SUGGESTIONS 的照旧）+ `CapabilityFlagsWidgetsTest.completingAndSearchWidgetsAreOrdinaryFields`（四种控件实际给的 inputType）+ `NineKeysTapUatTest.aFieldsFlagsDecideMultiTapOrSpelling`（九键英文照常预测，不连按）；改正本身同 EN-02；设备上照跑（真控件、真引擎）。
+
+### EN-37 [P0] 鸿蒙：正在打的英文词 App 也拿得到
+- **前提**：B0-英文，鸿蒙。
+- **操作**：在 App 页的「多行」框点 o k，不按空格，看框下面的「App 收到：」；再按空格。
+- **预期**：不按空格时就是「App 收到：ok」（App 的「发送」不会少最后一个词）；按空格后框里是「ok 」。
+
+### EN-38 [P1] 鸿蒙：设置页的开关关掉再打开，存下来的是打开
+- **前提**：B0-英文，鸿蒙，**单词提示** 开着。
+- **操作**：**设置 → 英文 → 单词提示** 关掉，不离开这一页再打开；回到「多行」框点 t e h。
+- **预期**：候选栏有「the」。

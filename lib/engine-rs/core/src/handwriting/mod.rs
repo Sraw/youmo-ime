@@ -2,14 +2,15 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! Handwriting (`engine/handwriting`): the decoder that reads characters written one at a time as a sentence, and
-//! the recognizers' inputs. The recognizers themselves run on the platform (onnxruntime); their readings come in
-//! as [`InkReading`]s.
+//! the recognizers' inputs. The models themselves run on the platform (onnxruntime); a character's readings come in
+//! as an [`InkReading`].
 
 mod decoder;
 pub mod dump;
 pub mod fdlibm;
 pub mod features;
 pub mod ink_over;
+pub mod recognizer;
 pub mod session;
 pub mod session_dump;
 

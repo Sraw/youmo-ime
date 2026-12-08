@@ -174,7 +174,11 @@ impl Checker {
     /// A pack file's signed head read and judged, nothing written yet: the caller looks at the manifest (kind, size,
     /// version) before [Checking::write_to] reads every file through.
     pub fn begin(&self, path: &Path) -> Result<Checking, Refusal> {
-        let file = File::open(path).map_err(|e| Refusal::Unreadable(e.to_string()))?;
+        self.begin_file(File::open(path).map_err(|e| Refusal::Unreadable(e.to_string()))?)
+    }
+
+    /// The same of a file already open (a document picker's, which may have no path of its own), read from where it is.
+    pub fn begin_file(&self, file: File) -> Result<Checking, Refusal> {
         let mut zip = ZipStream::new(file);
         let (m, bytes, signature) = self.head(&mut zip)?;
         if !matches!(self.judge(&m), Status::Ready(_)) {
@@ -210,7 +214,7 @@ impl Checker {
     #[cfg(test)]
     pub(crate) fn check_file(&self, path: &Path) -> Result<Manifest, Refusal> {
         let mut c = self.begin(path)?;
-        copy_files(&mut c.zip, &c.m, Out::None, &mut |_, _| {})?;
+        copy_files(&mut c.zip, &c.m, Out::None, &mut |_, _| true)?;
         Ok(c.m)
     }
 }
@@ -231,15 +235,24 @@ impl Checking {
     /// Every file read through and checked, the pack written to [out] as this build makes packs (every entry
     /// STORED, to be mapped in place) whatever zip it came as: a pack zipped again with compression takes where
     /// Android's import takes it. Nothing left at [out] if it is refused.
-    pub fn write_to(mut self, out: &Path) -> Result<Manifest, Refusal> {
-        let r = self.write(out);
+    pub fn write_to(self, out: &Path) -> Result<Manifest, Refusal> {
+        self.write_watched(out, &mut |_, _| true)
+    }
+
+    /// [write_to], [progress] told the bytes copied and their total: false stops it, refused as Unreadable.
+    pub fn write_watched(
+        mut self,
+        out: &Path,
+        progress: &mut dyn FnMut(u64, u64) -> bool,
+    ) -> Result<Manifest, Refusal> {
+        let r = self.write(out, progress);
         if r.is_err() {
             let _ = fs::remove_file(out);
         }
         r.map(|()| self.m)
     }
 
-    fn write(&mut self, out: &Path) -> Result<(), Refusal> {
+    fn write(&mut self, out: &Path, progress: &mut dyn FnMut(u64, u64) -> bool) -> Result<(), Refusal> {
         let io = |e: io::Error| Refusal::Unreadable(e.to_string());
         let mut w = StoredWriter::create(out).map_err(io)?;
         for (name, data) in [(manifest::NAME, &self.bytes), (manifest::SIGNATURE, &self.signature)] {
@@ -247,7 +260,7 @@ impl Checking {
             w.write(data).map_err(io)?;
             w.end().map_err(io)?;
         }
-        copy_files(&mut self.zip, &self.m, Out::Zip(&mut w), &mut |_, _| {})?;
+        copy_files(&mut self.zip, &self.m, Out::Zip(&mut w), progress)?;
         w.finish().map_err(io)
     }
 }
@@ -397,7 +410,7 @@ fn copy_files<R: Read>(
     zip: &mut ZipStream<R>,
     m: &Manifest,
     mut to: Out<'_>,
-    progress: &mut dyn FnMut(u64, u64),
+    progress: &mut dyn FnMut(u64, u64) -> bool,
 ) -> Result<(), Refusal> {
     let listed: BTreeMap<&str, &manifest::Entry> = m.files.iter().map(|e| (e.path.as_str(), e)).collect();
     let mut seen = HashSet::new();
@@ -458,7 +471,9 @@ fn copy_files<R: Read>(
                 w.write(&buf[..n]).map_err(io)?;
             }
             copied += n as u64;
-            progress(copied, total);
+            if !progress(copied, total) {
+                return Err(Refusal::Unreadable("stopped".into()));
+            }
         }
         if let Some(out) = out {
             out.sync_all().map_err(io)?;
@@ -737,7 +752,11 @@ impl Shelf {
         let result = (|| -> Result<(), Refusal> {
             let io = |e: io::Error| Refusal::Unreadable(e.to_string());
             fs::create_dir_all(&staging).map_err(io)?;
-            copy_files(zip, &m, Out::Dir(&staging), progress)?;
+            let mut told = |copied, total| {
+                progress(copied, total);
+                true
+            };
+            copy_files(zip, &m, Out::Dir(&staging), &mut told)?;
             write_synced(&staging.join(manifest::NAME), &bytes).map_err(io)?;
             write_synced(&staging.join(manifest::SIGNATURE), &signature).map_err(io)?;
             let ms = self.ports.now_ms();

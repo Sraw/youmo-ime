@@ -16,5 +16,8 @@ youmo-engine-ffi = { path = "../ffi" }
 youmo-host = { path = "../host" }
 youmo-pack = { path = "../pack" }
 
+[dev-dependencies]
+youmo-settings = { path = "../settings" }
+
 [lints]
 workspace = true

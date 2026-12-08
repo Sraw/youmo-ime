@@ -1868,6 +1868,45 @@ class FakeHdc:
         return [tuple(int(v) for v in c.split()[-2:]) for c in self.ran if c.startswith("uitest uiInput click")]
 
 
+class FakeMethodsApp(FakeHdc):
+    """the HarmonyOS app's pages down to 输入法, tapped by where their nodes are"""
+
+    def __init__(self, methods, group=True):
+        super().__init__()
+        self.methods, self.group, self.page, self.adding = methods, group, 0, False
+
+    def ids(self):
+        if self.page == 0:
+            return ["open-settings"]
+        if self.page == 1:
+            return ["settings-methods"] + ([] if self.group else ["settings-no-group"])
+        rows = [f"method-{k}{m}" for m in self.methods for k in ("", "up-", "remove-")] + ["method-add"]
+        return rows + ([f"method-add-{m}" for m in ("a", "b", "c", "d") if m not in self.methods] if self.adding else [])
+
+    def layout(self):
+        return _node("", "[0,0][9,9]", children=[_node(i, f"[0,{n}][0,{n}]") for n, i in enumerate(self.ids())])
+
+    def sh(self, cmd):
+        if cmd.endswith("Back"):
+            self.page -= 1
+        elif "click" in cmd:
+            id = self.ids()[int(cmd.split()[-1])]
+            verb, _, m = id.removeprefix("method-").partition("-")
+            if self.page < 2:
+                self.page += 1
+            elif verb == "up":
+                i = self.methods.index(m)
+                self.methods[i - 1:i + 1] = [m, self.methods[i - 1]]
+            elif verb == "remove":
+                self.methods.remove(m)
+            elif m:
+                self.methods.append(m)
+                self.adding = False
+            else:
+                self.adding = True
+        return ""
+
+
 def _node(id, bounds, text=None, children=()):
     a = {"id": id, "bounds": bounds}
     if text is not None:
@@ -1888,12 +1927,52 @@ _HARMONY_KEYS_LOG = """12-08 13:56:19.875 1 1 I A05970/youmo: keys: 4
 12-08 13:56:19.875 1 1 I A05970/youmo: key space=449,617,858,822
 12-08 13:56:19.875 1 1 I A05970/youmo: key backspace=1122,411,1320,617
 """
+_HARMONY_RESET_LOG = _HARMONY_KEYS_LOG + "12-08 13:56:20.875 1 1 I A05970/youmo: uat: reset\n"
+
+
+class FakeImportApp(FakeHdc):
+    """the HarmonyOS app's home page and the system's file picker, each tap on what is asked for a step on"""
+    STEPS = ["导入文字包", "浏览", "我的手机", "Download", "uat-p.youmopack"]
+
+    def __init__(self, state, said):
+        super().__init__()
+        self.state, self.said, self.at, self.sent = state, said, 0, []
+
+    def send(self, local, remote):
+        self.sent.append(remote)
+
+    def sh(self, cmd):
+        if cmd.startswith("uitest uiInput click"):
+            self.at += 1
+        return super().sh(cmd)
+
+    def layout(self):
+        def node(id, text):
+            return {"attributes": {"id": id, "text": text, "bounds": "[0,0][10,10]"}}
+        if 0 < self.at < len(self.STEPS):
+            return {"children": [node("", self.STEPS[self.at])]}
+        return {"children": [node("pack-state", self.state), node("pack-import", self.STEPS[0])] +
+                ([node("pack-said", self.said)] if self.at else [])}
 
 
 class HarmonyDriverTest(unittest.TestCase):
     """the HarmonyOS driver: keys tapped at the places the keyboard logs, the bar and the field read by their ids"""
 
-    def driver(self, layouts=None, log=_HARMONY_KEYS_LOG):
+    def test_the_text_pack_is_imported_where_the_app_has_none(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(uat.time, "sleep"):
+            pack = os.path.join(d, "p.youmopack")
+            open(pack, "w").close()
+            with mock.patch.dict(os.environ, HARMONY_TEXT_PACK=pack):
+                app = FakeImportApp("还没有文字包，导入后才能打字", "已导入文字包 v1")
+                uat.HarmonyDriver("x", hdc=app)._import_pack()
+                self.assertEqual((app.at, app.sent), (5, [f"{uat.HARMONY_DOWNLOAD}/uat-p.youmopack"]))
+                there = FakeImportApp("文字包 v1（311 MB）", "")
+                uat.HarmonyDriver("x", hdc=there)._import_pack()
+                self.assertEqual((there.at, there.sent), (0, []))
+                with self.assertRaises(uat.Blocked):
+                    uat.HarmonyDriver("x", hdc=FakeImportApp("文字包已损坏，请重新导入", "导入失败：空间不够"))._import_pack()
+
+    def driver(self, layouts=None, log=_HARMONY_RESET_LOG):
         hdc = FakeHdc(layouts or [_harmony_layout()], log)
         return uat.HarmonyDriver("127.0.0.1:5557", hdc=hdc), hdc
 
@@ -1926,6 +2005,10 @@ class HarmonyDriverTest(unittest.TestCase):
             uat.run_harmony(a, [])
         run.assert_not_called()
         self.assertIn("--real-device", str(e.exception))
+
+    def test_keys_still_being_logged_are_none_yet(self):
+        d, _ = self.driver(log=_HARMONY_KEYS_LOG.rsplit("\n", 2)[0] + "\n")
+        self.assertEqual({}, d._key_places())
 
     def test_the_latest_logged_keys_count(self):
         log = _HARMONY_KEYS_LOG + "x I A05970/youmo: keys: 1\nx I A05970/youmo: key n=0,0,100,100\n"
@@ -1960,8 +2043,19 @@ class HarmonyDriverTest(unittest.TestCase):
     def test_a_baseline_the_keyboard_lacks_blocks(self):
         d, _ = self.driver()
         with self.assertRaises(uat.Blocked) as e:
-            d.reach("B0-英文", None)
-        self.assertIn("B0-英文", str(e.exception))
+            d.reach("B0-九键双拼", None)
+        self.assertIn("B0-九键双拼", str(e.exception))
+
+    def test_the_baselines_input_methods_are_set_whatever_the_last_case_left(self):
+        for left in (["b"], ["c", "b", "a"], ["a", "b", "c"], ["d"]):
+            app = FakeMethodsApp(left)
+            with mock.patch.object(uat.time, "sleep"):
+                uat.HarmonyDriver("x", hdc=app)._set_methods(["a", "b", "c"])
+            self.assertEqual((["a", "b", "c"], 0), (app.methods, app.page))
+
+    def test_an_added_input_method_blocks_where_the_keyboard_cannot_be_told(self):
+        with mock.patch.object(uat.time, "sleep"), self.assertRaises(uat.Blocked):
+            uat.HarmonyDriver("x", hdc=FakeMethodsApp(["a", "b"], group=False))._set_methods(["a", "b", "c"])
 
     def test_reaching_the_baseline_waits_for_the_keyboard_to_show(self):
         no_keyboard = _node("", "[0,0][1320,2856]", children=[_node("try-lines", "[84,1067][1236,1403]", "")])
@@ -1977,6 +2071,27 @@ class HarmonyDriverTest(unittest.TestCase):
         with mock.patch.object(uat.time, "sleep"), mock.patch.object(uat.time, "time", side_effect=range(0, 1000, 5)):
             with self.assertRaises(uat.Blocked):
                 d.reach("B0", None)
+
+    def test_the_data_group_is_reset_by_the_app_and_a_build_that_does_not_blocks(self):
+        for log, want in (("x E A05970/youmo: uat: not reset: an engine is on the learning", "没清掉"),
+                          (_HARMONY_KEYS_LOG, "UAT=1")):
+            d, hdc = self.driver(log=log)
+            with mock.patch.object(uat.time, "sleep"), mock.patch.object(uat.time, "time", side_effect=range(0, 1000, 5)):
+                with self.assertRaises(uat.Blocked) as e:
+                    d._reset_group()
+            self.assertIn(want, str(e.exception))
+        d, hdc = self.driver(log="x I A05970/youmo: uat: reset")
+        d._reset_group()
+        self.assertEqual("aa force-stop io.github.sraw.youmo", hdc.ran[-1])
+
+    def test_deleting_the_pack_confirms_in_the_dialog_not_on_the_page(self):
+        page = _node("", "[0,0][9,9]", children=[
+            _node("pack-import", "[0,0][10,10]", "导入文字包"), _node("pack-delete", "[0,20][10,30]", "删除"),
+            _node("", "[0,40][10,50]", "删除"), _node("try-lines", "[0,60][10,70]", "")])
+        d, hdc = self.driver([page])
+        with mock.patch.object(uat.time, "sleep"):
+            d.delete_pack()
+        self.assertEqual([(5, 25), (5, 45), (5, 65)], hdc.clicks())
 
     def test_reaching_the_baseline_restarts_the_app_without_its_learned_words_and_switches_to_ours(self):
         d, hdc = self.driver()

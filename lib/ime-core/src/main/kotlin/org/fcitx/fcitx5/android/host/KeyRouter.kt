@@ -180,6 +180,11 @@ class KeyRouter(
             e.filterAndAccept()
             return
         }
+        // nor the codes sent for no key (a candidate's act undone, another input method's), with nothing shown to change
+        if (unicode in NO_KEYS_FIRST until NO_KEYS_END) {
+            e.filterAndAccept()
+            return
+        }
         // right after a glide, Backspace and other chars are the session's; an ASCII letter types itself
         val afterGlide = glidedAsIs.also { glidedAsIs = false }
         val letter = unicode in 'a'.code..'z'.code || unicode in 'A'.code..'Z'.code
@@ -581,6 +586,10 @@ class KeyRouter(
         private const val NINE_KEYS_FIRST = 0xF0040
         private const val NINE_LETTERS_FIRST = 0xF0060
         private const val NINE_KEYS_END = NINE_LETTERS_FIRST + 2 * LETTERS
+
+        // Keyboard's INK to its STROKES
+        private const val NO_KEYS_FIRST = 0xF0100
+        private const val NO_KEYS_END = 0xF0120
 
         /** `offerActions`: a long press's offers, in the menu's order. */
         internal val OFFER_ACTIONS = listOf(

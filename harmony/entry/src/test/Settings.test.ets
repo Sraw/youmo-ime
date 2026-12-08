@@ -1,10 +1,16 @@
+import {
+  addable, ENABLED_METHODS, EngineOption, ENGLISH_SUGGEST, methodsOf, movedUp, optionIn, rememberedText, removed, storedAs, STROKE_OFFERS, STROKE_ORDER,
+  TABLE_SETTINGS,
+  TableSettings
+} from '../main/ets/common/InputMethods';
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
+import { NO_FILE } from '../main/ets/common/Files';
 import { FULL, NINE_KEYS, PINYIN_KEYBOARD } from '../main/ets/common/Layouts';
 import {
   CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, clearAsk, clearLearnedFor, clearMessage, clearRequest, clearsAll, clearStatus,
   clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HAPTIC, LIGHT_THEME,
-  NORMAL_THEME, PHRASES_GEN, NO_FILE, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, SOUND, ThemeChoice, fuzzyOf,
+  NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, SOUND, ThemeChoice, fuzzyOf,
   themeChoices, USE_HABITS, Writer
 } from '../main/ets/common/Settings';
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
@@ -48,6 +54,8 @@ export class Process implements PrefsFiles, DataFiles {
   unreadableData: string[] = [];
   unwritableData: string[] = [];
   dataFound: boolean = true;
+  // before the first unlock: no file is there or can be made, and preferences read empty
+  locked: boolean = false;
   // a flush at once, not when the test says
   instant: boolean = false;
   // keys read of the app's file before it loads
@@ -67,7 +75,7 @@ export class Process implements PrefsFiles, DataFiles {
     const id = `${group ?? ''}/${file}`;
     let copy = this.copies.get(id);
     if (copy === undefined) {
-      copy = new Map<string, preferences.ValueType>(this.disk.files.get(id) ?? new Map<string, preferences.ValueType>());
+      copy = new Map<string, preferences.ValueType>((this.locked ? undefined : this.disk.files.get(id)) ?? new Map<string, preferences.ValueType>());
       this.copies.set(id, copy);
     }
     return copy;
@@ -111,15 +119,21 @@ export class Process implements PrefsFiles, DataFiles {
     if (!this.dataFound || this.unreadableData.includes(name)) {
       throw new Error(`${name} unreadable`);
     }
-    const text = this.disk.folder.get(name);
+    const text = this.locked ? undefined : this.disk.folder.get(name);
     if (text === undefined) {
       throw new CodedError(NO_FILE);
     }
     return text;
   }
 
+  probe(): void {
+    if (!this.dataFound || this.locked) {
+      throw new CodedError(13900012);
+    }
+  }
+
   write(name: string, text: string): void {
-    if (!this.dataFound || this.unwritableData.includes(name)) {
+    if (!this.dataFound || this.locked || this.unwritableData.includes(name)) {
       throw new Error(`${name} unwritable`);
     }
     this.disk.folder.set(name, text);
@@ -139,6 +153,10 @@ export class Process implements PrefsFiles, DataFiles {
 
   ready(): boolean {
     return this.dataFound;
+  }
+
+  lose(): void {
+    this.dataFound = false;
   }
 
   flush(): void {
@@ -166,6 +184,38 @@ export default function settingsTest() {
       expect(s.fuzzy.length).assertEqual(0);
       expect(s.useHabits).assertTrue();
       expect(settingsOf(new Map([[USE_HABITS, false]])).useHabits).assertFalse();
+      expect(s.engineOptions().length).assertEqual(0);
+      expect(s.englishAutoCaps).assertTrue();
+    });
+
+    it('input_methods_are_the_users_in_order_and_as_installed_where_none_are_kept', 0, () => {
+      expect(settingsOf(new Map()).methods.join()).assertEqual('engine-pinyin,keyboard-us');
+      expect(settingsOf(new Map([[ENABLED_METHODS, '["keyboard-us","gone","engine-pinyin","keyboard-us"]']])).methods.join())
+        .assertEqual('keyboard-us,engine-pinyin');
+      expect(methodsOf('[]').length + methodsOf('{').length + methodsOf('null').length).assertEqual(6);
+      expect(movedUp(['a', 'b', 'c'], 'c').join() + movedUp(['a', 'b'], 'a').join()).assertEqual('a,c,ba,b');
+      expect(removed(['a', 'b'], 'a').join() + removed(['b'], 'b').join()).assertEqual('bb');
+    });
+
+    it('table_settings_are_the_engines_keys_and_defaults', 0, () => {
+      const keys = TABLE_SETTINGS.map((t: TableSettings) => t.options().map((o: EngineOption) => `${o.key}=${o.values[0]}`).join(' '));
+      expect(keys[0]).assertEqual('Wubi/KeyLabels=None Wubi/AutoSelect=True Wubi/Hint=True Wubi/OrderPolicy=No Wubi/OfferWords=True');
+      expect(keys[1]).assertEqual('Cangjie/KeyLabels=Names Cangjie/AutoSelect=True Cangjie/Hint=False Cangjie/OrderPolicy=No Cangjie/OfferWords=True');
+      expect(keys[3]).assertEqual('Erbi/AutoSelect=True Erbi/Hint=False Erbi/OrderPolicy=No Erbi/OfferWords=True');
+      const set: Map<string, preferences.ValueType> = new Map([['engine/Wubi/KeyLabels', 'Roots'], ['engine/Cangjie/KeyLabels', 'None']]);
+      expect(JSON.stringify(settingsOf(set).options)).assertEqual('[["Wubi/KeyLabels","Roots"],["Cangjie/KeyLabels","None"]]');
+      expect(addable(['engine-pinyin'])[0]).assertEqual('engine-wubi');
+      expect(STROKE_ORDER.values[0] + STROKE_OFFERS.values[0]).assertEqual('FreqTrue');
+      expect(rememberedText('engine-stroke', '大山', 'da shan')).assertEqual('记住了『大山』，成了你的词');
+      expect(rememberedText('engine-wubi', '张大山', 'xdmm')).assertEqual('记住了『张大山』：五笔 xdmm');
+    });
+
+    it('the_engine_is_given_its_settings_apart_from_their_defaults_and_known_values_alone', 0, () => {
+      const off: Map<string, preferences.ValueType> = new Map([[storedAs(ENGLISH_SUGGEST), 'False'], [FUZZY, '["L_N"]']]);
+      const s = settingsOf(off);
+      expect(JSON.stringify(s.engineOptions())).assertEqual('[["Fuzzy/L_N","True"],["EnglishSuggest","False"]]');
+      expect(optionIn(s.options, ENGLISH_SUGGEST)).assertEqual('False');
+      expect(settingsOf(new Map([[storedAs(ENGLISH_SUGGEST), 'Maybe']])).options.length).assertEqual(0);
     });
 
     it('the_theme_follows_the_system_or_is_the_one_chosen', 0, () => {
@@ -497,10 +547,111 @@ export default function settingsTest() {
       lone.groupFails = 0;
       expect(none.shared).assertFalse();
       expect(none.read().fuzzy.length).assertEqual(0);
+      // but for a keyboard with no pack, which asks again at each field
+      lone.groupFails = 15501002;
+      expect(none.regroup()).assertFalse();
+      expect(none.dataReady).assertTrue();
+      lone.groupFails = 0;
+      expect(none.regroup()).assertTrue();
+      expect(none.dataReady).assertFalse();
+      expect(none.read().fuzzy.join(',')).assertEqual('L_N');
+      expect(none.regroup()).assertFalse();
       // as the emulator throws it
       const spelt = new Process(disk);
       spelt.groupFails = '15501002';
       expect(new SettingsStore(spelt, Writer.APP, spelt, unseen()).shared).assertFalse();
+    });
+
+    it('no_group_told_before_the_first_unlock_is_not_final', 0, () => {
+      const disk = new Disk();
+      disk.files.set('group.youmo/settings', new Map<string, preferences.ValueType>([['written', true], [FUZZY, '["L_N"]']]));
+      const side = new Process(disk);
+      side.groupFails = 15501002;
+      const own = new Process(new Disk());
+      own.locked = true;
+      const ime = new SettingsStore(side, Writer.KEYBOARD, side, new SeenFiles(own));
+      expect(ime.shared).assertTrue();
+      expect(ime.read().appOk).assertFalse();
+      own.locked = false;
+      side.groupFails = 0;
+      expect(ime.read().fuzzy.join()).assertEqual('L_N');
+      expect(ime.shared).assertTrue();
+    });
+
+    it('settings_read_empty_before_the_first_unlock_are_not_read_and_not_written_back', 0, async (done: Function) => {
+      // the keyboard's note with and without the files it read once
+      for (const note of ['["group.youmo/settings","group.youmo/settings-ime"]', '']) {
+        const disk = new Disk();
+        disk.files.set('group.youmo/settings', new Map<string, preferences.ValueType>([['written', true], [USE_HABITS, false]]));
+        disk.files.set('group.youmo/settings-ime', new Map<string, preferences.ValueType>([['written', true], [CLEAR_DONE, 'r1']]));
+        const sandbox = new Disk();
+        if (note.length > 0) {
+          sandbox.folder.set('settings-seen.json', note);
+        }
+        const side = new Process(disk);
+        side.instant = true;
+        side.locked = true;
+        const own = new Process(sandbox);
+        own.locked = true;
+        const ime = new SettingsStore(side, Writer.KEYBOARD, side, new SeenFiles(own));
+        let refused = 0;
+        // more often than a file is lost after
+        for (let i = 0; i < 5; i++) {
+          const s = ime.read();
+          expect(s.appOk).assertFalse();
+          expect(s.useHabits).assertFalse();
+          await ime.put(CLEARED_AT, 5).catch(() => refused++);
+        }
+        expect(refused).assertEqual(5);
+        expect(side.puts).assertEqual(0);
+        side.locked = false;
+        own.locked = false;
+        // unlocked in the same process, its empty copy still there
+        await ime.put(CLEARED_AT, 6).catch(() => refused++);
+        const s = ime.read();
+        expect(s.appOk).assertTrue();
+        expect(s.useHabits).assertFalse();
+        expect(s.clearDone).assertEqual('r1');
+        expect(disk.files.get('group.youmo/settings-ime')?.get(CLEAR_DONE)).assertEqual('r1');
+      }
+      done();
+    });
+
+    it('a_note_that_does_not_read_is_not_written_over', 0, () => {
+      const disk = new Disk();
+      disk.files.set('group.youmo/settings', new Map<string, preferences.ValueType>([['written', true]]));
+      const sandbox = new Disk();
+      sandbox.folder.set('settings-seen.json', '["group.youmo/settings-ime"]');
+      const own = new Process(sandbox);
+      own.unreadableData = ['settings-seen.json'];
+      const side = new Process(disk);
+      const ime = new SettingsStore(side, Writer.KEYBOARD, side, new SeenFiles(own));
+      expect(ime.read().appOk).assertTrue();
+      expect(sandbox.folder.get('settings-seen.json')).assertEqual('["group.youmo/settings-ime"]');
+      own.unreadableData = [];
+      ime.read();
+      expect(sandbox.folder.get('settings-seen.json')).assertContain('"group.youmo/settings"');
+      // nor does it keep the keyboard's own file, gone, from being begun anew
+      own.unreadableData = ['settings-seen.json'];
+      const later = new SettingsStore(side, Writer.KEYBOARD, side, new SeenFiles(own));
+      expect(later.read().imeOk).assertFalse();
+      later.read();
+      expect(later.read().imeOk).assertTrue();
+    });
+
+    it('a_build_with_the_group_and_one_without_leave_each_others_settings_alone', 0, async (done: Function) => {
+      const disk = new Disk();
+      disk.files.set('/settings', new Map<string, preferences.ValueType>([['written', true], [FUZZY, '["L_N"]']]));
+      const side = new Process(disk);
+      side.instant = true;
+      const app = new SettingsStore(side, Writer.APP, side, unseen());
+      await app.migrate();
+      expect(app.read().fuzzy.length).assertEqual(0);
+      await app.put(FUZZY, '["Z_ZH"]');
+      const lone = new Process(disk);
+      lone.groupFails = 15501002;
+      expect(new SettingsStore(lone, Writer.APP, lone, unseen()).read().fuzzy.join()).assertEqual('L_N');
+      done();
     });
 
     it('a_clear_is_written_done_only_where_the_engine_cleared', 0, () => {

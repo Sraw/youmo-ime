@@ -8,9 +8,9 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { prepareImport } from 'libyoumo_ohos.so';
 import { clearToDo, Settings, SettingsStore, Writer } from '../common/Settings';
 import {
-  batchDetail, batchNamed, EXPORT_WARNING, exportAgain, exportFile, exportLet, exportName, exportRemakes, ExportResult, exportSaid, exportStatus, exportToDo,
-  exportUnsaved, IMPORT_ASKED, ImportAsk, importAsked, importConfirm, importFile, importResult, importStatus, importToDo, nextId, noSync, PickedFile,
-  refusedSaid, sweepFiles, working
+  batchDetail, batchNamed, exportAgain, exportAnswer, exportFile, exportLet, exportName, ExportQuestion, exportQuestion, ExportResult, exportStatus,
+  exportToDo, IMPORT_ASKED, ImportAsk, importAsked, importConfirm, importFile, importResult, importStatus, importToDo, LET_GO, MAKE, nextId, noSync,
+  PickedFile, refusedSaid, SAVE, sweepFiles, working
 } from '../common/WordFiles';
 import { ImportBatch, ListsRead, listStatus, opsMissed, opsOf, queued, WORD_OPS, WORDS_ASKED } from '../common/Words';
 
@@ -192,26 +192,25 @@ struct WordFilesPage {
   }
 
   private async exportTapped(): Promise<void> {
-    const store = this.usable();
-    const unsaved = exportUnsaved(this.s);
-    if (store === undefined || this.busy || (exportToDo(this.s) && unsaved === undefined)) {
+    if (this.busy) {
       return;
     }
     this.busy = true;
     try {
-      if (unsaved !== undefined) {
-        const buttons = ['存成文件', '重新导出', '不要了，删掉', '取消']
-          .filter((b: string) => b !== '重新导出' || exportRemakes(this.s, this.s.clearedAt));
-        const what = buttons[await this.choose('导出', exportSaid(unsaved, this.s.clearedAt), buttons)];
-        if (what === '存成文件') {
-          await this.save(store, unsaved);
-        } else if (what === '不要了，删掉') {
-          this.putAll(exportLet(this.s, unsaved.id));
-        } else if (what === '重新导出') {
-          this.putAll(exportAgain(this.s, Date.now()));
-        }
-      } else if (await this.ask('导出',
-        clearToDo(this.s).length > 0 ? `${EXPORT_WARNING}\n\n排着的清空在导出以后做，导出的是清空以前的。` : EXPORT_WARNING, '确定')) {
+      const answer = await exportAnswer(
+        () => this.usable() === undefined ? undefined : exportQuestion(this.s, clearToDo(this.s).length > 0),
+        async (q: ExportQuestion) => q.unsaved === undefined ? (await this.ask('导出', q.said, MAKE) ? MAKE : '') :
+          q.buttons[await this.choose('导出', q.said, q.buttons)] ?? '');
+      const store = this.store;
+      if (answer === undefined || store === undefined) {
+        return;
+      }
+      const unsaved = answer[1].unsaved;
+      if (answer[0] === SAVE && unsaved !== undefined) {
+        await this.save(store, unsaved);
+      } else if (answer[0] === LET_GO && unsaved !== undefined) {
+        this.putAll(exportLet(this.s, unsaved.id));
+      } else {
         this.putAll(exportAgain(this.s, Date.now()));
       }
     } catch (e) {

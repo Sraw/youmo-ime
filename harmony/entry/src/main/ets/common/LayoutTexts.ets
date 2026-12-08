@@ -1,5 +1,6 @@
 // LayoutTexts: a check's findings in words, the import's confirm and refusal, 信息.
-import type { LayoutFinding, LayoutReport, UserLayout } from 'libyoumo_ohos.so';
+import type { LayoutAction, LayoutFinding, LayoutReport, UserLayout } from 'libyoumo_ohos.so';
+import { acts } from '../ime/KeyRules';
 import { slotNames, SLOTS } from './Layouts';
 
 // LayoutImport.SHOWN: the rest only counted
@@ -133,6 +134,19 @@ function warnings(r: LayoutReport): string[] {
   return said.length === 0 ? [] : ['注意：'].concat(said);
 }
 
+const GESTURES: Record<string, string> = {
+  'send': '点按', 'swipe-up': '上滑', 'swipe-down': '下滑', 'long-press': '长按', 'double-tap': '双击', 'item': '长按里的一项', 'menu': '长按菜单'
+};
+
+// the keys of which something is not done here
+function undone(r: LayoutReport): string[] {
+  const said = r.actions.filter((a: LayoutAction) => !acts(a.gesture, a.action))
+    .map((a: LayoutAction) => `「${a.key}」${GESTURES[a.gesture] ?? a.gesture}`);
+  const each = Array.from(new Set(said));
+  return each.length === 0 ? [] :
+    [`鸿蒙版还不支持这些键的动作：${each.slice(0, SHOWN).join('、')}${each.length > SHOWN ? `，还有 ${each.length - SHOWN} 个` : ''}`];
+}
+
 // [old] the layout it replaces, [back] what the input methods that cannot type on it go back to
 export function confirmSaid(l: UserLayout, r: LayoutReport, old: UserLayout | string | undefined, back: string): string {
   const out: string[] = [];
@@ -143,10 +157,10 @@ export function confirmSaid(l: UserLayout, r: LayoutReport, old: UserLayout | st
     out.push(`替换已有的『${name}』${was !== undefined && now !== undefined ? `${was} → ${now}` : ''}`);
   }
   return out.concat(back.length > 0 ? [back] : [], metaSaid(l), [usedFor(l, r)],
-    r.commits.length > 0 ? [`这个布局里有 ${r.commits.length} 个键会直接打出写好的文字：${commitsSaid(r.commits)}`] : [], warnings(r)).join('\n');
+    r.commits.length > 0 ? [`这个布局里有 ${r.commits.length} 个键会直接打出写好的文字：${commitsSaid(r.commits)}`] : [], undone(r), warnings(r)).join('\n');
 }
 
 export function infoSaid(l: UserLayout, r: LayoutReport): string {
   return metaSaid(l).concat([usedFor(l, r)],
-    r.commits.length > 0 ? [`直接打出写好的文字的键：${commitsSaid(r.commits)}`] : [], warnings(r)).join('\n');
+    r.commits.length > 0 ? [`直接打出写好的文字的键：${commitsSaid(r.commits)}`] : [], undone(r), warnings(r)).join('\n');
 }

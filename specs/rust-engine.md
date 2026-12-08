@@ -230,7 +230,9 @@ into the Kotlin user words on every lookup, and go once the user words move.
    user's words (their readings and counts, blocked, imported only, merged, coarse), blocks met before and after
    the search is forgotten; each sentence's text, score bits and words with their readings, and where the decode
    started anew. `ink.tsv` holds `InkFeatures` to it: rasters, images and paths of made-up ink, thinning, planes,
-   resampling, and `Math.atan2` and `Math.hypot` on edge and random values. Learning's backups (`parity/learn-backup/`,
+   resampling, and `Math.atan2` and `Math.hypot` on edge and random values. `recognizer.tsv`
+   (`InkRecognizerParityTest`): made-up scores of the two models (ties, infinities, NaN, some missing) as the characters
+   `InkRecognizer` reads from them, in order with their score bits. Learning's backups (`parity/learn-backup/`,
    `LearnBackupParityTest`): long-press menus' rows, ops and reasons over every tier, then typing with automatic
    backups, every `BackupOp`, restores of this and other installs' backups (an older build's, a later build's, a bare
    log, an export, garbled and torn ones), 退回恢复前, clears, restore stashes taken or resumed, install ids and the
@@ -481,7 +483,8 @@ per line.
   `session_dump`; the decoders take the user's words through a scorer trait),
   `glide` (`GlideLayout`, `GlidePath`; `PinyinGlide` and `TableGlide`, the readings of a glide in pinyin, 双拼 and
   the tables; `GlideSession`, glide over a Chinese input method's session; `dump`), `handwriting`
-  (`HandwritingDecoder` over the recognizers' readings, the user's readings through `UserWords::reading`;
+  (`recognizer`, a character from the scores of two models the platform runs; `HandwritingDecoder` over the
+  recognizers' readings, the user's readings through `UserWords::reading`;
   `HandwritingSession`, the readings coming in as the Ink action's, and `InkOver`, handwriting over another
   session's keys; `session_dump`; `features`, `InkFeatures`' raster, planes and path, with fdlibm's `atan2` and
   `hypot` ported, as the JVM's `Math` computes them; whether bionic's agree is not yet measured), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock` with its calendar, `LearnLog` with its
@@ -586,8 +589,8 @@ per line.
   rawfile) or a directory. `manifest`, `ed25519` and `shelf` are ime-core's `PackManifest`, `Ed25519` and
   `PackShelf` ported (a stream's zip read by `youmo-zip`'s `ZipStream` as `ZipInputStream` reads it: STORED and DEFLATED entries, data descriptors, sizes and CRCs checked); the app runs
   `Shelf` through `ffi`'s `RsPackShelf` (engine-binding's `RustPackShelf`), the clock, free space and which engines this
-  phone runs answered by `PackPorts`. `Checker::check_into` reads a pack file through as an import does and writes it
-  STORED, to be mapped in place, whatever zip it came as (iOS's and HarmonyOS's `checkPack`). `built` has the keys and formats of `app/pack-keys` and `app/packs.properties` (build.rs).
+  phone runs answered by `PackPorts`. `Checker::begin` and `Checking::write_to` read a pack file through as an import does and write it
+  STORED, to be mapped in place, whatever zip it came as (iOS's `checkPack`; HarmonyOS's `ffi-ohos` `packs` imports through `write_watched`, which tells its progress and can be stopped). `built` has the keys and formats of `app/pack-keys` and `app/packs.properties` (build.rs).
 - `zip` (`youmo-zip`): no dependencies past `miniz_oxide`. Zips without seeking: `ZipStream` reads one front to back as
   `ZipInputStream` does (a pack's import); `Strict` reads a backup the same way and also checks the central directory
   against the entries streamed, one to one, counts its `Limits` on the bytes actually read and inflated, and never reads
@@ -643,7 +646,8 @@ per line.
   `ios/project.yml`). Its `replay` feature (never in the app's libraries) carries youmo-replay: `ios/tools/replay.sh` runs
   `replayCheck` from Swift on this Mac.
 - `ffi-ohos` (`youmo-engine-ohos`, `libyoumo_ohos.so`): the same for HarmonyOS through N-API (`Opener`, `Engine`),
-  conversions and the hilog `Sink` only, compiled for the ohos target alone. `harmony/tools/build-so.sh` builds it into
+  conversions and the hilog `Sink` only, compiled for the ohos target alone; `packs` imports the text pack into the data
+  group and tells the keyboard whether the one there works (`packState`). `harmony/tools/build-so.sh` builds it into
   the ArkTS project `harmony/` (its README).
 - The backup in all three bindings is one source, `backup/door/`: `door.rs` (the types and `Door`, conversions only)
   compiled into each, `uniffi.rs` (`Backups` for Kotlin and Swift) into `ffi` and `ffi-ios`; `ffi-ohos/src/backups.rs` is

@@ -3,12 +3,17 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { RareChars, readLayout } from 'libyoumo_ohos.so';
-import { rareCharsOf } from '../common/AppEngine';
-import { CUSTOM, FULL, keyboardPuts, LayoutEntry, layoutOf, layoutsIn, LayoutWrite, listedFor } from '../common/Layouts';
+import { Engine, RareChars, readLayout } from 'libyoumo_ohos.so';
+import { rareCharsOf, withEngine } from '../common/AppEngine';
+import { APP_IMPORTS } from '../common/PackImports';
+import { CUSTOM, drawnSaid, FULL, keyboardPuts, LayoutEntry, layoutOf, layoutsIn, LayoutWrite, listedFor } from '../common/Layouts';
+import {
+  EngineOption, ENGLISH, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
+  storedAs, KEY_LABELS, STROKE, STROKE_OFFERS, STROKE_ORDER, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION
+} from '../common/InputMethods';
 import { rareHeld } from '../common/RareChars';
 import {
-  clearAsk, clearMessage, clearNotes, clearStatus, DARK_THEME, FEEDBACK_MODES, FOLLOW_DARK, FUZZY, FUZZY_PAIRS, fuzzyToggled,
+  clearAsk, clearMessage, clearNotes, clearStatus, DARK_THEME, ENGLISH_AUTO_CAPS, FEEDBACK_MODES, FOLLOW_DARK, FUZZY, FUZZY_PAIRS, fuzzyToggled,
   HAPTIC, LIGHT_THEME, NORMAL_THEME, PINYIN_KEYBOARDS, Settings, SettingsStore, SOUND, ThemeChoice, themeChoices, USE_HABITS,
   Writer
 } from '../common/Settings';
@@ -24,6 +29,11 @@ interface RowText {
   summary: string;
 }
 
+// whether the text pack has 五笔 98, once asked: asking opens an engine
+let hasWubi98: boolean | undefined = undefined;
+// PackImports.packs when it was asked
+let wubi98Pack: number = 0;
+
 @Entry
 @ComponentV2
 struct SettingsPage {
@@ -35,6 +45,9 @@ struct SettingsPage {
   @Local rare: string = '';
   private rareCounted: string | undefined = undefined;
   @Local fuzzyOpen: boolean = false;
+  // whether the text pack has 98's tables
+  @Local wubi98: boolean = false;
+  @Local refused: number = 0;
   @Local clearing: boolean = false;
   @Local clearAll: boolean = false;
   // the export not saved yet goes too
@@ -92,6 +105,18 @@ struct SettingsPage {
         this.put(WORDS_ASKED, `${Date.now()}`);
       }
       this.countRare(this.s);
+      if (wubi98Pack !== APP_IMPORTS.packs) {
+        wubi98Pack = APP_IMPORTS.packs;
+        hasWubi98 = undefined;
+      }
+      if (hasWubi98 === undefined && (this.s.methods.includes(WUBI) || this.s.methods.includes(WUBI_PINYIN))) {
+        try {
+          hasWubi98 = withEngine(this.getUIContext().getHostContext() as common.UIAbilityContext, (e: Engine) => e.hasWubi98());
+        } catch (e) {
+          hilog.error(DOMAIN, TAG, '98: %{public}s', (e as Error).message);
+        }
+      }
+      this.wubi98 = hasWubi98 ?? false;
       this.readLayouts(this.store);
     }
   }
@@ -131,7 +156,7 @@ struct SettingsPage {
 
   private askRestart(): void {
     this.getUIContext().showAlertDialog({
-      message: '原来的设置会丢掉：主题、模糊音等回到默认，「用我的输入习惯」先关着，排着的改动不做了。自定义短语、常用词、生僻字屏蔽、学到的词和没存走的导出留着。',
+      message: '原来的设置会丢掉：主题、模糊音等回到默认，「用我的输入习惯」先关着，排着的改动不做了。自定义短语、常用词、生僻字屏蔽、学到的词和没存走的导出留着；自己的布局也留着，要重新选。',
       primaryButton: { value: '取消', action: () => {} },
       secondaryButton: {
         value: '重置', action: () => {
@@ -163,7 +188,7 @@ struct SettingsPage {
 
   // an input method's keyboards: the app's, then the user's layouts turned on for it, each its name and value, a layout's id after CUSTOM
   private keyboardsOf(slot: string): string[][] {
-    const own = listedFor(this.s, slot, this.layouts).map((e: LayoutEntry) => [`${CUSTOM} ${e.id}`, e.name]);
+    const own = listedFor(this.s, slot, this.layouts).map((e: LayoutEntry) => [`${CUSTOM} ${e.id}`, e.name + drawnSaid(this.s, [slot], e)]);
     return (slot === 'pinyin' ? PINYIN_KEYBOARDS : [[FULL, '全键盘']]).concat(own);
   }
 
@@ -303,6 +328,82 @@ struct SettingsPage {
     .layoutWeight(1)
   }
 
+  // on written as [yes], off as [no], under [key], the row's id too
+  @Builder
+  switchRow(title: string, summary: string, key: string, on: boolean, yes: preferences.ValueType, no: preferences.ValueType) {
+    Row() {
+      this.row({ title: title, summary: summary })
+      Toggle({ type: ToggleType.Switch, isOn: on })
+        // not against [on]: a builder's argument stays as it was when the page was built
+        .onChange((now: boolean) => this.put(key, now ? yes : no))
+        .id(`settings-${key}`)
+    }
+    .width('100%')
+    .padding({ top: 8, bottom: 8 })
+  }
+
+  // an engine's flag, [value] as it is
+  @Builder
+  optionSwitch(title: string, summary: string, o: EngineOption, value: string) {
+    this.switchRow(title, summary, storedAs(o), value === 'True', 'True', 'False')
+  }
+
+  // an engine's choice, each of [choices] its value and text
+  @Builder
+  optionRow(r: RowText, o: EngineOption, choices: string[][], value: string) {
+    Row() {
+      this.row({ title: r.title, summary: r.summary })
+      Select(choices.map((c: string[]) => { const s: SelectOption = { value: c[1] }; return s; }))
+        .selected(Math.max(0, choices.findIndex((c: string[]) => c[0] === value)))
+        .value(choices.find((c: string[]) => c[0] === value)?.[1] ?? '')
+        .onSelect((i: number) => {
+          if (o === WUBI_VERSION && choices[i][0] === '98' && !this.wubi98) {
+            this.getUIContext().getPromptAction().showToast({ message: '98 版需要文字包 v2' });
+            // the row made anew, as the choice is kept
+            this.refused++;
+            return;
+          }
+          this.put(storedAs(o), choices[i][0]);
+        })
+        .id(`settings-${storedAs(o)}`)
+    }
+    .width('100%')
+    .padding({ top: 8, bottom: 8 })
+  }
+
+  // InputMethodSettings' rows of a table
+  @Builder
+  tableRows(t: TableSettings, options: string[][]) {
+    Column() {
+      this.section(nameOf(t.im))
+      if (t.im === WUBI || t.im === WUBI_PINYIN) {
+        this.optionRow({
+          title: '版本', summary: '五笔和五笔拼音共用。两个版本学到的东西（记住的词、调频顺序、按码屏蔽）各记各的，换回来还在'
+        }, WUBI_VERSION, this.wubiVersions(), optionIn(options, WUBI_VERSION))
+        if (t.labels !== undefined) {
+          this.optionRow({ title: '按键显示', summary: '显示所选版本的键名或每个键的全部字根；显示全部字根时，长按键看大图' }, t.labels,
+            KEY_LABELS, optionIn(options, t.labels))
+        }
+      } else if (t.labels !== undefined) {
+        this.switchRow('字根键盘', '字母键和输入的码显示字根（日月金…），字母在角上', storedAs(t.labels), optionIn(options, t.labels) !== 'None',
+          'Names', 'None')
+      }
+      this.optionSwitch('只有一个候选时直接上屏', '编码打满时也直接上屏第一个', t.autoSelect, optionIn(options, t.autoSelect))
+      this.optionSwitch('显示编码提示', '在每个候选旁显示还要按的键', t.hint, optionIn(options, t.hint))
+      this.switchRow('调频', '候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打', storedAs(t.order),
+        optionIn(options, t.order) !== 'No', 'Freq', 'No')
+      this.optionSwitch('逐字打出后给出组词', '一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住', t.offerWords,
+        optionIn(options, t.offerWords))
+    }
+    .alignItems(HorizontalAlign.Start)
+    .width('100%')
+  }
+
+  // 98's tables come with text pack v2
+  private wubiVersions(): string[][] {
+    return [['86', '86 版'], ['98', this.wubi98 ? '98 版' : '98 版（需要文字包 v2）']];
+  }
+
   @Builder
   modeRow(title: string, key: string, mode: string, id: string) {
     Row() {
@@ -377,19 +478,23 @@ struct SettingsPage {
 
         this.section('输入法')
         Row() {
-          this.row({
-            title: '拼音',
-            summary: '全拼。双拼鸿蒙版还没有'
-          })
+          this.row({ title: '输入法', summary: this.s.methods.map((m: string) => nameOf(m)).join('、') })
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: METHODS_PAGE }))
+        .id('settings-methods')
+        Row() {
+          this.row({ title: '拼音键盘', summary: '' })
           this.keyboards('pinyin')
         }.width('100%').padding({ top: 8, bottom: 8 })
-        Row() {
-          this.row({ title: '英文', summary: '键盘上的 🌐 键在拼音和英文之间切换' })
-          // Android's English nine keys are not here: a choice only with a layout of the user's
-          if (this.keyboardsOf('english').length > 1) {
+        // Android's English nine keys are not here: a choice only with a layout of the user's
+        if (this.keyboardsOf('english').length > 1) {
+          Row() {
+            this.row({ title: '英文键盘', summary: '' })
             this.keyboards('english')
-          }
-        }.width('100%').padding({ top: 8, bottom: 8 })
+          }.width('100%').padding({ top: 8, bottom: 8 })
+        }
 
         this.section('拼音（全拼）')
         Row() {
@@ -412,6 +517,29 @@ struct SettingsPage {
             .width('100%')
             .padding({ left: 8 })
           }, (p: string[]) => p[0])
+        }
+
+        if (this.s.methods.includes(SHUANGPIN)) {
+          this.section('双拼')
+          this.optionRow({ title: '双拼方案', summary: '' }, SHUANGPIN_SCHEME, SCHEMES, optionIn(this.s.options, SHUANGPIN_SCHEME))
+          this.optionSwitch('编码行显示双拼按键', '编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）', SHUANGPIN_KEYS_SHOWN,
+            optionIn(this.s.options, SHUANGPIN_KEYS_SHOWN))
+        }
+        ForEach(TABLE_SETTINGS.filter((t: TableSettings) => this.s.methods.includes(t.im)), (t: TableSettings) => {
+          this.tableRows(t, this.s.options)
+        }, (t: TableSettings) => `${t.im} ${this.refused} ${this.wubi98} ${JSON.stringify(this.s.options)}`)
+        if (this.s.methods.includes(STROKE)) {
+          this.section('笔画')
+          this.switchRow('调频', '候选按你的选择排。关着时只按字词常用程度和前面打的字排', storedAs(STROKE_ORDER),
+            optionIn(this.s.options, STROKE_ORDER) !== 'No', 'Freq', 'No')
+          this.optionSwitch('逐字打出后给出组词', '一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词，点了记成你的词，拼音里也能打',
+            STROKE_OFFERS, optionIn(this.s.options, STROKE_OFFERS))
+        }
+        if (this.s.methods.includes(ENGLISH)) {
+          this.section('英文')
+          this.optionSwitch('单词提示', '显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏', ENGLISH_SUGGEST,
+            optionIn(this.s.options, ENGLISH_SUGGEST))
+          this.switchRow('句首自动大写', '在句子开头自动打开 Shift（应用的输入框要求时）', ENGLISH_AUTO_CAPS, this.s.englishAutoCaps, true, false)
         }
 
         this.section('外观')
@@ -468,7 +596,7 @@ struct SettingsPage {
           .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/WordList', params: { kind: k[0] } }))
           .id(`settings-words-${k[0]}`)
         }, (k: string[]) => k[0])
-        // no tables here yet: their blocks only once there are some (from strokes, or a backup)
+        // a table's blocks only once there are some
         ForEach(ITEM_LISTS.filter((k: string[]) => k[0] !== TABLE_BLOCKS || this.read.of(this.s.words).tableBlocks.length > 0),
           (k: string[]) => {
             Row() {
