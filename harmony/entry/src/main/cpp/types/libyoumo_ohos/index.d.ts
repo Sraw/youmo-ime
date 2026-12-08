@@ -70,6 +70,16 @@ export class Engine {
    *  (back to as installed). False if there is nothing to clear yet (the learning not there before the first
    *  unlock); throws if the record could not be written. */
   clearLearned(all: boolean): boolean;
+  /** The user's custom phrases as formatPhrases wrote them (empty: none, the built-in ones alone). */
+  setPhrases(text: string): void;
+  /** The user's words of kind ('added', 'learned', 'blocked') as the word page lists them. */
+  userWords(kind: string): UserWord[];
+  /** The reading the dictionary gives text, null when it has none (Android's pinyinOf). */
+  pinyinOf(text: string): string | null;
+  /** 添加词, or with block 屏蔽一个词; pinyin blank reads the word's own. */
+  putWord(text: string, pinyin: string, block: boolean): WordPutting;
+  /** Deletes words as listed of kind: added ones untypeable, learned forgotten, blocked shown again. How many were there. */
+  removeWords(kind: string, words: UserWord[]): number;
   /** True once the learning directory this engine opened without (not writable yet: el2 before the first unlock)
    *  can be written: close it and open another, which reads the learning there. */
   userDirReady(): boolean;
@@ -78,6 +88,43 @@ export class Engine {
   /** Closes the engine, waiting up to timeoutMs for its writes; false if they outlast it. */
   close(timeoutMs: number): boolean;
 }
+
+/** A custom phrase: order its place among the candidates from 1, negative while turned off. */
+export interface CustomPhrase {
+  key: string;
+  order: number;
+  value: string;
+}
+
+/** The user's phrase file read as the engine reads it, turned-off ones too. */
+export function customPhrases(text: string): CustomPhrase[];
+
+/** phrases as the phrase file, for customPhrases and Engine.setPhrases. */
+export function formatPhrases(phrases: CustomPhrase[]): string;
+
+/** Whether key may be a phrase's key: letters alone. */
+export function isPhraseKey(key: string): boolean;
+
+/** A word as the word page lists it: lastUsed local days since the epoch and idle typing days since (-2147483648 when
+ *  unknown), order larger for later learned, table the input method of a table's word (empty for pinyin's). */
+export interface UserWord {
+  text: string;
+  pinyin: string;
+  count: number;
+  lastUsed: number;
+  idle: number;
+  order: number;
+  table: string;
+}
+
+/** What Engine.putWord did: outcome 'put' (pinyin the one used), 'unknown' (no reading found) or 'invalid'. */
+export interface WordPutting {
+  outcome: string;
+  pinyin?: string;
+}
+
+/** Whether pinyin reads text, a syllable a character. */
+export function wordReads(text: string, pinyin: string): boolean;
 
 /** Reads the pack at path through as Android's import does (signature, manifest, every file's hash), writes it to out
  *  STORED (to be mapped in place) whatever zip it came as, and returns its version; throws saying why not, nothing

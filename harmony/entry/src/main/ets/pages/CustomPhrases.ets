@@ -1,0 +1,314 @@
+// 自定义短语, as Android's page: the user's phrase file as a list, edited in place and saved whole at each change;
+// the keyboard reads it at the next field it opens on.
+import { common } from '@kit.AbilityKit';
+import { fileIo, picker } from '@kit.CoreFileKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { util } from '@kit.ArkTS';
+import { customPhrases, formatPhrases } from 'libyoumo_ohos.so';
+import {
+  Imported, importSaid, keyTyped, ListSaves, PHRASES, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited,
+  phrasesImported, phraseSwitched, phrasesWithout
+} from '../common/Phrases';
+import { SettingsStore, Writer } from '../common/Settings';
+
+const DOMAIN = 0x5970;
+const TAG = 'youmo';
+const GREY = '#57606A';
+const BLUE = '#0969DA';
+
+@Entry
+@ComponentV2
+struct CustomPhrasesPage {
+  private store: SettingsStore | undefined = undefined;
+  @Local list: PhraseItem[] = [];
+  @Local editing: boolean = false;
+  // the row edited, -1 for a new one
+  @Local at: number = -1;
+  @Local code: string = '';
+  @Local order: string = '';
+  @Local value: string = '';
+  @Local error: string = '';
+  // false when the file did not read (Android's readable): the list is not what it holds, so nothing is saved over it
+  @Local readable: boolean = false;
+  // the file is not there at all (removed from outside): nothing to read again, so it may be started anew
+  @Local gone: boolean = false;
+  private saves: ListSaves<PhraseItem[]> = new ListSaves<PhraseItem[]>();
+
+  aboutToAppear(): void {
+    this.store = SettingsStore.of(this.context(), Writer.APP);
+    this.load(this.store);
+  }
+
+  private load(store: SettingsStore): void {
+    const s = store.read();
+    this.readable = s.appOk;
+    this.gone = s.phrasesGone;
+    this.list = customPhrases(s.phrases);
+  }
+
+  private askRestart(): void {
+    this.getUIContext().showAlertDialog({
+      message: '原来的短语文件不见了，读不回来。新建一个空的短语文件后，可以导入或重新添加短语。',
+      primaryButton: { value: '取消', action: () => {} },
+      secondaryButton: { value: '新建', action: () => this.restart() }
+    });
+  }
+
+  private restart(): void {
+    const store = this.store;
+    if (store === undefined) {
+      return;
+    }
+    store.restartPhrases().then(() => this.load(store)).catch((e: Error) => {
+      hilog.error(DOMAIN, TAG, 'phrases restart: %{public}s', e.message);
+      this.toast(`没能新建：${e.message}`);
+    });
+  }
+
+  private context(): common.UIAbilityContext {
+    return this.getUIContext().getHostContext() as common.UIAbilityContext;
+  }
+
+  private toast(message: string): void {
+    try {
+      this.getUIContext().getPromptAction().showToast({ message: message });
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'toast: %{public}s', (e as Error).message);
+    }
+  }
+
+  private save(list: PhraseItem[]): void {
+    const store = this.store;
+    if (store === undefined || !this.readable) {
+      return;
+    }
+    this.saves.save(this.list, list, (shown: PhraseItem[]) => {
+      this.list = shown;
+    }, () => store.put(PHRASES, formatPhrases(list))).catch((e: Error) => {
+      hilog.error(DOMAIN, TAG, 'phrases: %{public}s', e.message);
+      this.toast(`没能保存：${e.message}`);
+    });
+  }
+
+  private edit(index: number): void {
+    const p: PhraseItem | undefined = index >= 0 ? this.list[index] : undefined;
+    this.at = index;
+    this.code = p?.key ?? '';
+    this.order = p === undefined ? '' : String(Math.abs(p.order));
+    this.value = p?.value ?? '';
+    this.error = '';
+    this.editing = true;
+  }
+
+  private done(): void {
+    const wrong = phraseError(this.code, this.value);
+    if (wrong !== undefined) {
+      this.error = wrong;
+      return;
+    }
+    // an edit keeps the row's switch: one turned off stays off
+    const was: PhraseItem | undefined = this.at >= 0 ? this.list[this.at] : undefined;
+    const order = phraseOrder(this.order);
+    const item: PhraseItem = { key: this.code, order: was !== undefined && was.order < 0 ? -Math.abs(order) : order, value: this.value };
+    this.save(phrasesEdited(this.list, this.at, item));
+    this.editing = false;
+  }
+
+  private remove(): void {
+    if (this.at >= 0) {
+      this.save(phrasesWithout(this.list, this.at));
+    }
+    this.editing = false;
+  }
+
+  private async importFile(): Promise<void> {
+    try {
+      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+      if (uris.length === 0) {
+        return;
+      }
+      const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
+      let bytes: ArrayBuffer;
+      try {
+        bytes = new ArrayBuffer(fileIo.statSync(file.fd).size);
+        fileIo.readSync(file.fd, bytes);
+      } finally {
+        fileIo.closeSync(file);
+      }
+      const text = util.TextDecoder.create('utf-8', { ignoreBOM: true }).decodeToString(new Uint8Array(bytes));
+      const done: Imported = phrasesImported(this.list, customPhrases(text));
+      if (done.added > 0) {
+        this.save(done.list);
+      }
+      this.toast(importSaid(done));
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'phrases import: %{public}s', (e as Error).message);
+      this.toast(`没能导入：${(e as Error).message}`);
+    }
+  }
+
+  private async exportFile(): Promise<void> {
+    // a copy: the list may change while the picker is up
+    const text = formatPhrases(this.list.slice());
+    try {
+      const uris = await new picker.DocumentViewPicker(this.context()).save({ newFileNames: ['youmo-phrases.txt'] });
+      if (uris.length === 0) {
+        return;
+      }
+      const file = fileIo.openSync(uris[0], fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
+      try {
+        // the bytes alone: the view's buffer may be larger
+        const bytes = new util.TextEncoder().encodeInto(text);
+        fileIo.writeSync(file.fd, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+      } finally {
+        fileIo.closeSync(file);
+      }
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'phrases export: %{public}s', (e as Error).message);
+      this.toast(`没能导出：${(e as Error).message}`);
+    }
+  }
+
+  @Builder
+  label(text: string) {
+    Text(text).fontSize(13).fontColor(GREY)
+  }
+
+  @Builder
+  form() {
+    Column({ space: 12 }) {
+      Text(this.at < 0 ? '添加' : '编辑').fontSize(20).fontWeight(FontWeight.Medium)
+      // the fields read the state here, not through a builder's parameters, which are copies and would not redraw
+      Column({ space: 4 }) {
+        this.label('输入码')
+        // letters filtered as typed: a state left equal by the filter would not redraw the field
+        TextInput({ text: this.code })
+          .inputFilter('[A-Za-z]')
+          .onChange((s: string) => this.code = keyTyped(s))
+          .id('phrase-key')
+        this.label('候选位置')
+        TextInput({ text: this.order }).onChange((s: string) => this.order = s).id('phrase-order')
+        this.label('短语')
+        TextArea({ text: this.value }).height(120).onChange((s: string) => this.value = s).id('phrase-value')
+      }
+      .alignItems(HorizontalAlign.Start)
+      .width('100%')
+      if (this.error.length > 0) {
+        Text(this.error).fontSize(13).fontColor('#CF222E').id('phrase-error')
+      }
+      Row({ space: 12 }) {
+        if (this.at >= 0) {
+          Button('删除').backgroundColor('#CF222E').onClick(() => this.remove()).id('phrase-delete')
+        }
+        Blank()
+        Button('取消').backgroundColor(GREY).onClick(() => this.editing = false).id('phrase-cancel')
+        Button('确定').onClick(() => this.done()).id('phrase-ok')
+      }
+      .width('100%')
+    }
+    .padding(24)
+    .width('100%')
+  }
+
+  // back leaves the form, not the page, as a dialog's would
+  onBackPress(): boolean {
+    if (this.editing) {
+      this.editing = false;
+      return true;
+    }
+    return false;
+  }
+
+  build() {
+    if (this.editing) {
+      Scroll() {
+        this.form()
+      }
+      .width('100%')
+      .height('100%')
+      .align(Alignment.Top)
+    } else {
+      this.page()
+    }
+  }
+
+  @Builder
+  page() {
+    Stack({ alignContent: Alignment.BottomEnd }) {
+      Column() {
+        Row() {
+          Text('自定义短语').fontSize(28).fontWeight(FontWeight.Bold).layoutWeight(1)
+          if (this.readable) {
+            Text('导入').fontSize(15).fontColor(BLUE).margin({ right: 16 }).onClick(() => this.importFile())
+              .id('phrases-import')
+            Text('导出').fontSize(15).fontColor(BLUE).onClick(() => this.exportFile()).id('phrases-export')
+          }
+        }
+        .width('100%')
+        Text('打拼音时打一个缩写出一段话，比如 dz 出你的地址；长的、多行的、偶尔用的，存到「快速输入」。改动在下次打开键盘时生效。')
+          .fontSize(13)
+          .fontColor(GREY)
+          .margin({ top: 4, bottom: 8 })
+        if (!this.readable) {
+          Text(this.gone ? '自定义短语的文件不见了（可能被清理过），原来的短语读不回来；新建之前，键盘也先不用模糊音等设置。' :
+            '没能读出自定义短语，这里先不显示也不保存，免得盖掉原来的。稍后重新打开这一页。')
+            .fontSize(13)
+            .fontColor('#CF222E')
+            .backgroundColor('#FFEBE9')
+            .padding(8)
+            .borderRadius(6)
+            .id('phrases-unreadable')
+          if (this.gone) {
+            Button('新建空的短语文件').margin({ top: 8 }).onClick(() => this.askRestart()).id('phrases-restart')
+          }
+        }
+        if (this.store !== undefined && !this.store.shared) {
+          Text('这个安装包没有应用数据组，键盘看不到这里的短语。')
+            .fontSize(13)
+            .fontColor('#9A6700')
+            .backgroundColor('#FFF8C5')
+            .padding(8)
+            .borderRadius(6)
+            .id('phrases-no-group')
+        }
+        List() {
+          ForEach(this.list, (p: PhraseItem, i: number) => {
+            ListItem() {
+              Row() {
+                Text(phraseEntry(p))
+                  .fontSize(16)
+                  .fontColor(p.order < 0 ? GREY : undefined)
+                  .layoutWeight(1)
+                // Android's per-row check box: on or off by the order's sign
+                Toggle({ type: ToggleType.Checkbox, isOn: p.order > 0 })
+                  .onChange((on: boolean) => {
+                    if (on !== p.order > 0) {
+                      this.save(phrasesEdited(this.list, i, phraseSwitched(p, on)));
+                    }
+                  })
+                  .id(`phrase-on-${i}`)
+              }
+              .width('100%')
+              .padding({ top: 12, bottom: 12 })
+            }
+            .onClick(() => this.edit(i))
+            .id(`phrase-${i}`)
+          }, (p: PhraseItem, i: number) => `${i}:${p.key},${p.order}=${p.value}`)
+        }
+        .divider({ strokeWidth: 0.5, color: '#D0D7DE' })
+        .layoutWeight(1)
+        .id('phrases-list')
+      }
+      .alignItems(HorizontalAlign.Start)
+      .padding({ left: 24, right: 24, top: 24 })
+      .width('100%')
+      .height('100%')
+
+      if (this.readable) {
+        Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => this.edit(-1)).id('phrases-add')
+      }
+    }
+    .width('100%')
+    .height('100%')
+  }
+}

@@ -1,0 +1,273 @@
+// One of the user's word lists (手动添加的词, 自动学到的词, 屏蔽的词), as the keyboard last listed it: the learning is in
+// the keyboard's sandbox, so adds and deletes are queued for it and done at the next field it opens on.
+import { common } from '@kit.AbilityKit';
+import { preferences } from '@kit.ArkData';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { Engine, Opener, wordReads } from 'libyoumo_ohos.so';
+import { Settings, SettingsStore, Writer } from '../common/Settings';
+import {
+  ADDED, BLOCKED, LEARNED, ListsRead, opsMissed, opsOf, queued, removalAsked, removalOf, WORD_KINDS, WORD_OPS, wordDetail, WordOp, WordRow, WORDS_ASKED, wordsFound
+} from '../common/Words';
+
+const DOMAIN = 0x5970;
+const TAG = 'youmo';
+const GREY = '#57606A';
+const BLUE = '#0969DA';
+const RED = '#CF222E';
+const PACK = 'text.youmopack';
+
+interface WordListParams {
+  kind: string;
+}
+
+@Entry
+@ComponentV2
+struct WordListPage {
+  private store: SettingsStore | undefined = undefined;
+  private kind: string = ADDED;
+  @Local s: Settings = new Settings();
+  private readonly read: ListsRead = new ListsRead();
+  @Local query: string = '';
+  @Local adding: boolean = false;
+  @Local word: string = '';
+  @Local pinyin: string = '';
+  @Local error: string = '';
+
+  aboutToAppear(): void {
+    const params = this.getUIContext().getRouter().getParams() as WordListParams | undefined;
+    this.kind = params?.kind ?? ADDED;
+    this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
+    this.s = this.store.read();
+    // the lists as they are at the keyboard's next field
+    this.put(WORDS_ASKED, `${Date.now()}`);
+  }
+
+  onPageShow(): void {
+    if (this.store !== undefined) {
+      this.s = this.store.read();
+    }
+  }
+
+  onBackPress(): boolean {
+    if (this.adding) {
+      this.adding = false;
+      return true;
+    }
+    return false;
+  }
+
+  private put(key: string, value: preferences.ValueType): void {
+    const store = this.store;
+    if (store === undefined) {
+      return;
+    }
+    const flushed = store.put(key, value);
+    this.s = store.read();
+    flushed.catch((e: Error) => {
+      hilog.error(DOMAIN, TAG, 'words %{public}s: %{public}s', key, e.message);
+      try {
+        this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
+      } catch (t) {
+        hilog.warn(DOMAIN, TAG, 'toast: %{public}s', (t as Error).message);
+      }
+    });
+  }
+
+  // refused while the queue did not read: one written over it would drop the requests in it
+  private ask(op: WordOp): void {
+    if (!this.s.appOk) {
+      return;
+    }
+    this.put(WORD_OPS, JSON.stringify(queued(opsOf(this.s.wordOps), this.s.wordsDone, op, Date.now())));
+  }
+
+  private title(): string {
+    return WORD_KINDS.find((k: string[]) => k[0] === this.kind)?.[1] ?? '';
+  }
+
+  private removal(): string {
+    return removalOf(this.kind);
+  }
+
+  private pending(): number {
+    return opsOf(this.s.wordOps).filter((o: WordOp) => o.id > this.s.wordsDone).length;
+  }
+
+  private status(): string {
+    const lists = this.read.of(this.s.words);
+    const pending = this.pending();
+    const at = lists.at === 0 ? '键盘还没列过：打开一次键盘再回来' : `键盘 ${new Date(lists.at).toLocaleString()} 列的`;
+    return pending === 0 ? at : `${at}；${pending} 项改动下次打开键盘时生效`;
+  }
+
+  private askRemove(w: WordRow): void {
+    this.getUIContext().showAlertDialog({
+      message: removalAsked(this.kind, 1),
+      primaryButton: { value: '取消', action: () => {} },
+      secondaryButton: {
+        value: this.removal(), fontColor: RED, action: () => this.ask({
+          id: 0, op: 'remove', kind: this.kind, text: '', pinyin: '', rows: [w]
+        })
+      }
+    });
+  }
+
+  // Android's pinyinOf, on an engine of the HAP's pack opened in memory alone for it (the learning is the keyboard's)
+  private readingOf(text: string): string | undefined {
+    const resources = this.getUIContext().getHostContext()?.resourceManager;
+    if (resources === undefined) {
+      return undefined;
+    }
+    let engine: Engine | null = null;
+    try {
+      const raw = resources.getRawFdSync(PACK);
+      try {
+        engine = new Opener().within(raw.fd, raw.offset, raw.length, [], undefined, 0);
+        return engine?.pinyinOf(text) ?? undefined;
+      } finally {
+        engine?.close(2000);
+        resources.closeRawFdSync(PACK);
+      }
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'reading: %{public}s', (e as Error).message);
+      return undefined;
+    }
+  }
+
+  private add(): void {
+    const text = this.word.trim();
+    if (text.length === 0) {
+      this.error = '词不能为空';
+      return;
+    }
+    // as Android's: a blank pinyin is filled in with the dictionary's reading, not saved, so the user checks it (a
+    // polyphone's word may read otherwise) and taps 确定 again
+    if (this.pinyin.trim().length === 0) {
+      const read = this.readingOf(text);
+      if (read === undefined) {
+        this.error = '找不到读音，请填写拼音';
+      } else {
+        this.pinyin = read;
+        this.error = '';
+      }
+      return;
+    }
+    if (!wordReads(text, this.pinyin)) {
+      this.error = '拼音和词对不上：每个字一个音节';
+      return;
+    }
+    this.ask({ id: 0, op: this.kind === BLOCKED ? 'block' : 'add', kind: this.kind, text: text, pinyin: this.pinyin, rows: [] });
+    this.adding = false;
+  }
+
+  @Builder
+  form() {
+    Column({ space: 12 }) {
+      Text(this.kind === BLOCKED ? '屏蔽一个词' : '添加词').fontSize(20).fontWeight(FontWeight.Medium)
+      Text('词').fontSize(13).fontColor(GREY)
+      TextInput({ text: this.word }).onChange((s: string) => this.word = s).id('word-text')
+      Text('拼音，如 you mo（留空自动填）').fontSize(13).fontColor(GREY)
+      TextInput({ text: this.pinyin }).onChange((s: string) => this.pinyin = s).id('word-pinyin')
+      if (this.error.length > 0) {
+        Text(this.error).fontSize(13).fontColor(RED).id('word-error')
+      }
+      Row({ space: 12 }) {
+        Blank()
+        Button('取消').backgroundColor(GREY).onClick(() => this.adding = false).id('word-cancel')
+        Button('确定').onClick(() => this.add()).id('word-ok')
+      }
+      .width('100%')
+    }
+    .alignItems(HorizontalAlign.Start)
+    .padding(24)
+    .width('100%')
+  }
+
+  @Builder
+  page() {
+    Stack({ alignContent: Alignment.BottomEnd }) {
+      Column() {
+        Text(this.title()).fontSize(28).fontWeight(FontWeight.Bold)
+        Text(this.status()).fontSize(13).fontColor(GREY).margin({ top: 4, bottom: 8 }).id('words-status')
+        // what the keyboard could not do of those asked, till the next request
+        ForEach(opsMissed(opsOf(this.s.wordOps), this.s.wordsDone, this.s.wordResults), (line: string) => {
+          Text(line).fontSize(13).fontColor(RED).margin({ bottom: 4 })
+        }, (line: string, i: number) => `${i}:${line}`)
+        if (!this.s.appOk || !this.s.imeOk) {
+          Text(this.s.appOk ? '没能读出键盘列的词，稍后重新打开这一页。' : '没能读出排着的改动，这里先不能添加或删除，免得盖掉原来的。稍后重新打开这一页。')
+            .fontSize(13)
+            .fontColor('#CF222E')
+            .backgroundColor('#FFEBE9')
+            .padding(8)
+            .borderRadius(6)
+            .id('words-unreadable')
+        }
+        if (this.store !== undefined && !this.store.shared) {
+          Text('这个安装包没有应用数据组，看不到键盘里的词，这里的改动键盘也收不到。')
+            .fontSize(13)
+            .fontColor('#9A6700')
+            .backgroundColor('#FFF8C5')
+            .padding(8)
+            .borderRadius(6)
+            .id('words-no-group')
+        }
+        Search({ value: this.query, placeholder: '搜索词或拼音' })
+          .onChange((s: string) => this.query = s)
+          .margin({ top: 8 })
+          .id('words-search')
+        if (this.read.of(this.s.words).of(this.kind).length === 0) {
+          Text('还没有词').fontSize(15).fontColor(GREY).margin({ top: 24 }).id('words-empty')
+        }
+        List() {
+          ForEach(wordsFound(this.read.of(this.s.words).of(this.kind), this.query), (w: WordRow, i: number) => {
+            ListItem() {
+              Row() {
+                Column({ space: 2 }) {
+                  Text(w.text).fontSize(18)
+                  Text(wordDetail(w, this.kind)).fontSize(13).fontColor(GREY)
+                }
+                .alignItems(HorizontalAlign.Start)
+                .layoutWeight(1)
+                Text(this.removal()).fontSize(14).fontColor(BLUE).onClick(() => this.askRemove(w)).id(`word-remove-${i}`)
+              }
+              .width('100%')
+              .padding({ top: 10, bottom: 10 })
+            }
+            .id(`word-${i}`)
+          }, (w: WordRow) => `${w.text}|${w.pinyin}|${w.table}`)
+        }
+        .divider({ strokeWidth: 0.5, color: '#D0D7DE' })
+        .layoutWeight(1)
+        .id('words-list')
+      }
+      .alignItems(HorizontalAlign.Start)
+      .padding({ left: 24, right: 24, top: 24 })
+      .width('100%')
+      .height('100%')
+
+      if (this.kind !== LEARNED && this.s.appOk) {
+        Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => {
+          this.word = '';
+          this.pinyin = '';
+          this.error = '';
+          this.adding = true;
+        }).id('words-add')
+      }
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  build() {
+    if (this.adding) {
+      Scroll() {
+        this.form()
+      }
+      .width('100%')
+      .height('100%')
+      .align(Alignment.Top)
+    } else {
+      this.page()
+    }
+  }
+}

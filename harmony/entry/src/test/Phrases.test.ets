@@ -1,0 +1,108 @@
+import { describe, expect, it } from '@ohos/hypium';
+import {
+  escapeValue, importSaid, keyTyped, ListSaves, phraseSwitched, MAX_PHRASES, PHRASES, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited, phrasesImported,
+  phrasesWithout
+} from '../main/ets/common/Phrases';
+import { Getter, Settings } from '../main/ets/common/Settings';
+import { preferences } from '@kit.ArkData';
+
+function p(key: string, order: number, value: string): PhraseItem {
+  return { key: key, order: order, value: value };
+}
+
+function texts(list: PhraseItem[]): string {
+  return list.map((x: PhraseItem) => `${x.key},${x.order}=${x.value}`).join('|');
+}
+
+export default function phrasesTest() {
+  describe('phrases', () => {
+    it('rowShowsTheFirstLineUpToTwentyCharacters', 0, () => {
+      expect(phraseEntry(p('dz', 1, '北京'))).assertEqual('dz,1=北京');
+      expect(phraseEntry(p('ml', 1, '第一行\n第二行'))).assertEqual('ml,1="第一行\\n第二行"');
+      expect(phraseEntry(p('long', -2, 'abcdefghijklmnopqrstuvwxyz'))).assertEqual('long,2=abcdefghijklm…');
+      expect(escapeValue('a "b"\\')).assertEqual('"a \\"b\\"\\\\"');
+      expect(escapeValue('北京')).assertEqual('北京');
+    });
+
+    it('aPhraseIsSwitchedBySignAndOneOnOrOffIsImportedOnce', 0, () => {
+      expect(phraseSwitched(p('dz', 3, '北京'), false).order).assertEqual(-3);
+      expect(phraseSwitched(p('dz', -3, '北京'), true).order).assertEqual(3);
+      const done = phrasesImported([p('dz', -1, '北京')], [p('dz', 1, '北京')]);
+      expect(done.added).assertEqual(0);
+      expect(done.list.length).assertEqual(1);
+    });
+
+    it('keysAreLettersInLowerCaseAndOrdersNeverZero', 0, () => {
+      expect(keyTyped("D'z1;x")).assertEqual('dzx');
+      expect(phraseOrder('3')).assertEqual(3);
+      expect(phraseOrder('-2')).assertEqual(-2);
+      expect(phraseOrder('0')).assertEqual(1);
+      expect(phraseOrder('')).assertEqual(1);
+      expect(phraseOrder('2abc')).assertEqual(1);
+      // Android's Int: ten digits up to its largest
+      expect(phraseOrder('1000000000')).assertEqual(1000000000);
+      expect(phraseOrder('2147483648')).assertEqual(1);
+    });
+
+    it('emptyKeyOrPhraseIsRefusedKeyFirst', 0, () => {
+      expect(phraseError(' ', '')).assertEqual('输入码不能为空');
+      expect(phraseError('dz', '')).assertEqual('短语不能为空');
+      expect(phraseError('dz', ' ') === undefined).assertTrue();
+    });
+
+    it('editsReplaceAddAndRemoveInPlace', 0, () => {
+      const list = [p('a', 1, 'A'), p('b', 1, 'B')];
+      expect(texts(phrasesEdited(list, 0, p('c', 2, 'C')))).assertEqual('c,2=C|b,1=B');
+      expect(texts(phrasesEdited(list, -1, p('c', 2, 'C')))).assertEqual('a,1=A|b,1=B|c,2=C');
+      expect(texts(phrasesWithout(list, 0))).assertEqual('b,1=B');
+      expect(texts(list)).assertEqual('a,1=A|b,1=B');
+    });
+
+    it('anImportAddsOnlyWhatIsNewUpToTheLimit', 0, () => {
+      const list = [p('a', 1, 'A')];
+      const done = phrasesImported(list, [p('a', 1, 'A'), p('b', 1, 'B'), p('b', 1, 'B')]);
+      expect(texts(done.list)).assertEqual('a,1=A|b,1=B');
+      expect(done.added).assertEqual(1);
+      expect(importSaid(done)).assertEqual('导入了 1 条短语');
+      const full: PhraseItem[] = [];
+      for (let i = 0; i < MAX_PHRASES - 1; i++) {
+        full.push(p('k', i + 1, `${i}`));
+      }
+      const over = phrasesImported(full, [p('x', 1, 'X'), p('y', 1, 'Y'), p('z', 1, 'Z')]);
+      expect(over.added).assertEqual(1);
+      expect(over.over).assertEqual(2);
+      expect(importSaid(over)).assertEqual(`导入了 1 条短语；另有 2 条没导入：导入最多加到 ${MAX_PHRASES} 条`);
+    });
+
+    it('settingsReadThePhraseTextFromTheAppsFile', 0, () => {
+      const values = new Map<string, preferences.ValueType>([[PHRASES, 'dz,1=北京\n']]);
+      const get: Getter = (key: string, fallback: preferences.ValueType) => values.get(key) ?? fallback;
+      expect(Settings.from(get, get).phrases).assertEqual('dz,1=北京\n');
+      const none: Getter = (key: string, fallback: preferences.ValueType) => fallback;
+      expect(Settings.from(none, none).phrases).assertEqual('');
+    });
+
+    it('a_failed_save_shows_the_list_before_it_again_unless_a_later_save_was_made', 0, async (done: Function) => {
+      const saves = new ListSaves<string[]>();
+      let shown: string[] = ['a'];
+      const show = (l: string[]) => {
+        shown = l;
+      };
+      let failed = false;
+      await saves.save(shown, ['a', 'b'], show, () => Promise.reject(new Error('no'))).catch(() => {
+        failed = true;
+      });
+      expect(failed).assertTrue();
+      expect(shown.join()).assertEqual('a');
+      let fail: (e: Error) => void = () => {};
+      const first = saves.save(shown, ['a', 'c'], show, () => new Promise<void>((ok: () => void, no: (e: Error) => void) => {
+        fail = no;
+      }));
+      await saves.save(shown, ['a', 'c', 'd'], show, () => Promise.resolve());
+      fail(new Error('no'));
+      await first.catch(() => {});
+      expect(shown.join()).assertEqual('a,c,d');
+      done();
+    });
+  });
+}

@@ -4,8 +4,9 @@ import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common } from '@kit.AbilityKit';
-import { Engine, KeyReply, LentFile, Opener } from 'libyoumo_ohos.so';
+import { Engine, KeyReply, LentFile, Opener, UserWord } from 'libyoumo_ohos.so';
 import { clearLearnedFor, NINE_KEYS, Settings, SettingsStore, Writer } from '../common/Settings';
+import { WordDoors, WordPut, WordRow, wordsAnswerPut } from '../common/Words';
 import { KeyFeedback } from './KeyFeedback';
 import { OwnEdits, deletionOf } from './OwnEdits';
 
@@ -126,6 +127,8 @@ export class Typing {
   private static systemDark: boolean = false;
   // the 模糊音 pairs the open engine was given, so a field's start sets them only when they changed
   private static engineFuzzy: string | undefined = undefined;
+  // the custom phrases the engine has: one opens with none, so a user without any never reloads it
+  private static enginePhrases: string = '';
   // the engine's punctuation keys, the app's table every engine reads alike
   private static marks: Record<string, string> | undefined = undefined;
 
@@ -151,7 +154,11 @@ export class Typing {
   // what the app's settings page wrote since the last field
   private static readSettings(): void {
     if (Typing.store !== undefined) {
-      Typing.settings = Typing.store.read();
+      // one that did not read is not the user's settings: the last read stay (no phrases dropped, no ops redone)
+      const read = Typing.store.read();
+      if ((read.appOk && read.imeOk) || !Typing.settings.appOk) {
+        Typing.settings = read;
+      }
     }
     KeyFeedback.set(Typing.settings.haptic, Typing.settings.sound);
     Typing.setNine(Typing.settings.pinyinKeyboard === NINE_KEYS);
@@ -161,6 +168,9 @@ export class Typing {
   // the settings that are the engine's, and a 清空学到的 the app asked for (the learning is in this sandbox alone)
   private static settle(engine: Engine): void {
     const s = Typing.settings;
+    if (!s.appOk) {
+      return;
+    }
     const fuzzy = s.fuzzy.join(',');
     if (fuzzy !== Typing.engineFuzzy) {
       try {
@@ -170,10 +180,20 @@ export class Typing {
         hilog.error(DOMAIN, TAG, 'settings: %{public}s', messageOf(e));
       }
     }
+    if (s.phrases !== Typing.enginePhrases) {
+      try {
+        engine.setPhrases(s.phrases);
+        Typing.enginePhrases = s.phrases;
+      } catch (e) {
+        hilog.error(DOMAIN, TAG, 'phrases: %{public}s', messageOf(e));
+      }
+    }
     const store = Typing.store;
-    if (store === undefined) {
+    // the done marks not read: what was done would be done again
+    if (store === undefined || !s.imeOk) {
       return;
     }
+    Typing.wordsAsked(engine, store);
     try {
       const failed = (e: Error) => hilog.error(DOMAIN, TAG, 'cleared: %{public}s', e.message);
       for (const w of clearLearnedFor(s, () => engine.keeps(), () => engine.clearLearned(false), Date.now())) {
@@ -181,6 +201,19 @@ export class Typing {
       }
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'clear learned: %{public}s', messageOf(e));
+    }
+  }
+
+  // what the app's word pages asked (Words.ets' wordsAnswer), its writes put in order
+  private static wordsAsked(engine: Engine, store: SettingsStore): void {
+    const failed = (e: Error) => hilog.error(DOMAIN, TAG, 'words: %{public}s', e.message);
+    const doors = new EngineDoors(engine);
+    try {
+      // the marks written are set in the settings too: a field after a read that failed keeps them
+      wordsAnswerPut(doors, Typing.settings, Date.now(), store.dataReady,
+        (key: string, value: string | number) => store.put(key, value)).catch(failed);
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'words: %{public}s', messageOf(e));
     }
   }
 
@@ -272,6 +305,7 @@ export class Typing {
     const engine = Typing.engine;
     Typing.engine = undefined;
     Typing.engineFuzzy = undefined;
+    Typing.enginePhrases = '';
     if (engine !== undefined) {
       try {
         engine.close(2000);
@@ -569,5 +603,32 @@ export class Typing {
         hilog.warn(DOMAIN, TAG, 'enter: %{public}s', messageOf(e));
       });
     });
+  }
+}
+
+// the engine's word doors for Words.ets' wordsAnswer
+class EngineDoors implements WordDoors {
+  private readonly engine: Engine;
+
+  constructor(engine: Engine) {
+    this.engine = engine;
+  }
+
+  keeps(): boolean {
+    return this.engine.keeps();
+  }
+
+  putWord(text: string, pinyin: string, block: boolean): WordPut {
+    const put = this.engine.putWord(text, pinyin, block);
+    const out: WordPut = { outcome: put.outcome, pinyin: put.pinyin };
+    return out;
+  }
+
+  removeWords(kind: string, rows: WordRow[]): number {
+    return this.engine.removeWords(kind, rows as UserWord[]);
+  }
+
+  userWords(kind: string): WordRow[] {
+    return this.engine.userWords(kind);
   }
 }

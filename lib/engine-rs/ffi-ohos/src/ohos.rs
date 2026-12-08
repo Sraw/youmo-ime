@@ -14,7 +14,7 @@ use std::path::Path;
 use std::time::Duration;
 use youmo_scene::wire::{LayoutText, PopupAsk, Sizes, ThemeText};
 use youmo_typist::opener::Opener as Policy;
-use youmo_typist::typist::{self, Key, Level, Reply, Typist};
+use youmo_typist::typist::{self, Key, Level, PhraseLine, Reply, Typist, WordKind, WordPut, WordRow};
 
 #[link(name = "hilog_ndk.z")]
 unsafe extern "C" {
@@ -239,6 +239,46 @@ impl Engine {
         self.typist.clear_learned(all).map_err(failed)
     }
 
+    /// The user's custom phrases as [formatPhrases] wrote them (empty: none, the built-in ones alone).
+    #[napi(catch_unwind)]
+    pub fn set_phrases(&self, text: String) -> Result<()> {
+        self.typist.set_phrases(&text).map_err(failed)
+    }
+
+    /// The user's words of [kind] (`added`, `learned`, `blocked`) as the word page lists them.
+    #[napi(catch_unwind)]
+    pub fn user_words(&self, kind: String) -> Result<Vec<UserWord>> {
+        let rows = self.typist.user_words(word_kind(&kind)?).map_err(failed)?;
+        Ok(rows.into_iter().map(UserWord::from).collect())
+    }
+
+    /// The reading the dictionary gives [text], null when it has none (Android's `pinyinOf`, for the word page to fill
+    /// in and the user to check).
+    #[napi(catch_unwind)]
+    pub fn pinyin_of(&self, text: String) -> Result<Option<String>> {
+        self.typist.pinyin_of(&text).map_err(failed)
+    }
+
+    /// 添加词, or with [block] 屏蔽一个词; [pinyin] blank reads the word's own. `put` with the pinyin used, `unknown`
+    /// (no reading found) or `invalid` (the pinyin does not read it).
+    #[napi(catch_unwind)]
+    pub fn put_word(&self, text: String, pinyin: String, block: bool) -> Result<WordPutting> {
+        Ok(match self.typist.put_word(&text, &pinyin, block).map_err(failed)? {
+            WordPut::Put(p) => WordPutting { outcome: "put".into(), pinyin: Some(p) },
+            WordPut::Unknown => WordPutting { outcome: "unknown".into(), pinyin: None },
+            WordPut::Invalid => WordPutting { outcome: "invalid".into(), pinyin: None },
+        })
+    }
+
+    /// Deletes [words] as listed of [kind]: added ones untypeable, learned forgotten, blocked shown again. How many
+    /// were there.
+    #[napi(catch_unwind)]
+    pub fn remove_words(&self, kind: String, words: Vec<UserWord>) -> Result<u32> {
+        let rows: Vec<WordRow> = words.into_iter().map(WordRow::from).collect();
+        let n = self.typist.remove_words(word_kind(&kind)?, &rows).map_err(failed)?;
+        Ok(u32::try_from(n).unwrap_or(u32::MAX))
+    }
+
     /// True once the learning directory this engine opened without (not writable yet: el2 before the first unlock)
     /// can be written: close it and open another, which reads the learning there.
     #[napi(catch_unwind)]
@@ -317,6 +357,92 @@ pub fn svg_icon(text: String) -> Option<SvgIcon> {
             })
             .collect(),
     })
+}
+
+/// A custom phrase: [order] its place among the candidates from 1, negative while turned off.
+#[napi(object)]
+pub struct CustomPhrase {
+    pub key: String,
+    pub order: i32,
+    pub value: String,
+}
+
+/// The user's phrase file read as the engine reads it, turned-off ones too.
+#[napi(catch_unwind)]
+pub fn custom_phrases(text: String) -> Vec<CustomPhrase> {
+    typist::phrases_of(&text).into_iter().map(|p| CustomPhrase { key: p.key, order: p.order, value: p.value }).collect()
+}
+
+/// [phrases] as the phrase file, for [custom_phrases] and `Engine.setPhrases`.
+#[napi(catch_unwind)]
+pub fn format_phrases(phrases: Vec<CustomPhrase>) -> String {
+    let lines: Vec<PhraseLine> =
+        phrases.into_iter().map(|p| PhraseLine { key: p.key, order: p.order, value: p.value }).collect();
+    typist::phrases_text(&lines)
+}
+
+/// Whether [key] may be a phrase's key: letters alone.
+#[napi(catch_unwind)]
+pub fn is_phrase_key(key: String) -> bool {
+    typist::is_phrase_key(&key)
+}
+
+/// A word as the word page lists it: lastUsed local days since the epoch and idle typing days since (-2147483648
+/// when unknown), order larger for later learned, table the input method of a table's word (empty for pinyin's).
+#[napi(object)]
+pub struct UserWord {
+    pub text: String,
+    pub pinyin: String,
+    pub count: f64,
+    pub last_used: i32,
+    pub idle: i32,
+    pub order: f64,
+    pub table: String,
+}
+
+impl From<WordRow> for UserWord {
+    fn from(w: WordRow) -> Self {
+        UserWord {
+            text: w.text,
+            pinyin: w.pinyin,
+            count: f64::from(w.count),
+            last_used: w.last_used,
+            idle: w.idle,
+            order: w.order as f64,
+            table: w.table,
+        }
+    }
+}
+
+impl From<UserWord> for WordRow {
+    fn from(w: UserWord) -> Self {
+        WordRow {
+            text: w.text,
+            pinyin: w.pinyin,
+            count: w.count as f32,
+            last_used: w.last_used,
+            idle: w.idle,
+            order: w.order as i64,
+            table: w.table,
+        }
+    }
+}
+
+/// What `Engine.putWord` did: outcome `put` (pinyin the one used), `unknown` or `invalid`.
+#[napi(object)]
+pub struct WordPutting {
+    pub outcome: String,
+    pub pinyin: Option<String>,
+}
+
+fn word_kind(name: &str) -> Result<WordKind> {
+    WordKind::named(name).ok_or_else(|| failed(format!("no such word list: {name}")))
+}
+
+/// Whether [pinyin] reads [text], a syllable a character.
+#[napi(catch_unwind)]
+pub fn word_reads(text: String, pinyin: String) -> bool {
+    typist::word_reads(&text, &pinyin)
 }
 
 /// The scene calls that panicked so far, caught and answered as refusals; each went to hilog with its place and trace.

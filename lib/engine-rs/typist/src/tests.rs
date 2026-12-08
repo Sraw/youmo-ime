@@ -2,7 +2,10 @@
 //! across opens, and the marks typed for keys the engine leaves.
 
 use crate::opener::Opener;
-use crate::typist::{IN_CLOSE, Key, LearnedWord, OpenError, Reply, StoreLock, Typist, nine_key, syllable};
+use crate::typist::{
+    IN_CLOSE, Key, LearnedWord, OpenError, PhraseLine, Reply, StoreLock, Typist, WordKind, WordPut, is_phrase_key,
+    nine_key, phrases_of, phrases_text, syllable, word_reads,
+};
 use std::fs::{File, Permissions};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -584,4 +587,115 @@ fn a_busy_store_opens_the_engine_on_memory_alone() {
     opened.close(5000).unwrap();
     holder.close(5000).unwrap();
     assert!(Opener::new().open(&p, Some(&dir), ZONE, NOW).unwrap().unwrap().keeps());
+}
+
+#[test]
+fn custom_phrases_are_offered_at_their_place_and_off_ones_not() {
+    let p = pack("phrases");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    let before = typed(&mut t, "ni").candidates;
+    t.reset().unwrap();
+    t.set_phrases("ni,2=你的地址\nni,-1=关掉的\n").unwrap();
+    let shown = typed(&mut t, "ni").candidates;
+    assert_eq!(shown[1], "你的地址");
+    assert_eq!(shown[0], before[0]);
+    assert!(!shown.iter().any(|c| c == "关掉的"));
+    t.reset().unwrap();
+    t.set_phrases("").unwrap();
+    assert_eq!(typed(&mut t, "ni").candidates, before, "none: the built-in ones alone");
+}
+
+#[test]
+fn the_phrase_file_reads_and_writes_as_the_engine_does() {
+    let lines = phrases_of("; a comment\nDz,1=北京\ndz,-2=off\nml,1=\n多\n行\nkb,1=\"\"\n");
+    let line = |k: &str, o: i32, v: &str| PhraseLine { key: k.into(), order: o, value: v.into() };
+    // each key's by order, the keys as the engine lists them
+    assert_eq!(lines, vec![line("dz", -2, "off"), line("dz", 1, "北京"), line("kb", 1, ""), line("ml", 1, "多\n行")]);
+    assert_eq!(phrases_of(&phrases_text(&lines)), lines);
+    assert!(is_phrase_key("dz"));
+    assert!(!is_phrase_key("d'z"));
+    assert!(!is_phrase_key(""));
+}
+
+fn texts_of(t: &Typist, kind: WordKind) -> Vec<(String, String)> {
+    t.user_words(kind).unwrap().into_iter().map(|w| (w.text, w.pinyin)).collect()
+}
+
+#[test]
+fn a_word_added_by_hand_reads_its_own_pinyin_is_typed_and_deleted() {
+    let p = pack("added");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    assert!(!typed(&mut t, "women").candidates.iter().any(|c| c == "亭乩"));
+    t.reset().unwrap();
+    assert_eq!(t.put_word("亭乩", " ", false).unwrap(), WordPut::Put("wo men".into()));
+    assert_eq!(texts_of(&t, WordKind::Added), vec![("亭乩".to_string(), "wo men".to_string())]);
+    assert!(typed(&mut t, "women").candidates.iter().any(|c| c == "亭乩"));
+    t.reset().unwrap();
+    let rows = t.user_words(WordKind::Added).unwrap();
+    assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap(), 0, "only of the kind named");
+    assert_eq!(t.remove_words(WordKind::Added, &rows).unwrap(), 1);
+    assert!(texts_of(&t, WordKind::Added).is_empty());
+    assert!(!typed(&mut t, "women").candidates.iter().any(|c| c == "亭乩"));
+}
+
+#[test]
+fn a_word_whose_pinyin_does_not_read_it_or_is_unknown_is_not_put() {
+    let p = pack("unput");
+    let t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    assert_eq!(t.put_word("亭乩", "wo", false).unwrap(), WordPut::Invalid);
+    assert_eq!(t.put_word("abc", "", false).unwrap(), WordPut::Unknown);
+    assert!(texts_of(&t, WordKind::Added).is_empty());
+    // what the word page fills in for the user to check, none where the dictionary has no reading
+    assert_eq!(t.pinyin_of(" 亭乩 ").unwrap(), Some("wo men".to_string()));
+    assert_eq!(t.pinyin_of("abc").unwrap(), None);
+    assert!(word_reads("亭乩", "wo men"));
+    assert!(!word_reads("亭乩", "wo"));
+}
+
+// the word pages' mailbox writes its done mark after the op: the op must be on disk by then
+#[test]
+fn words_put_and_removed_are_kept_across_opens_of_the_user_directory() {
+    let p = pack("kept-words");
+    let dir = scratch("kept-words-user");
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    assert_eq!(t.put_word("亭乩", "", false).unwrap(), WordPut::Put("wo men".into()));
+    assert!(t.close(5000).unwrap());
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    assert_eq!(texts_of(&t, WordKind::Added), vec![("亭乩".to_string(), "wo men".to_string())]);
+    let rows = t.user_words(WordKind::Added).unwrap();
+    assert_eq!(t.remove_words(WordKind::Added, &rows).unwrap(), 1);
+    assert!(t.close(5000).unwrap());
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    assert!(texts_of(&t, WordKind::Added).is_empty());
+    t.close(5000).unwrap();
+}
+
+#[test]
+fn a_blocked_word_is_not_offered_until_shown_again() {
+    let p = pack("blocked");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    let first = typed(&mut t, "ni").candidates[0].clone();
+    t.reset().unwrap();
+    assert_eq!(t.put_word(&first, "ni", true).unwrap(), WordPut::Put("ni".into()));
+    assert_eq!(texts_of(&t, WordKind::Blocked), vec![(first.clone(), "ni".to_string())]);
+    assert!(!typed(&mut t, "ni").candidates.contains(&first));
+    t.reset().unwrap();
+    let rows = t.user_words(WordKind::Blocked).unwrap();
+    assert_eq!(t.remove_words(WordKind::Blocked, &rows).unwrap(), 1);
+    assert_eq!(typed(&mut t, "ni").candidates[0], first);
+}
+
+#[test]
+fn a_learned_word_is_listed_with_its_uses_and_removed() {
+    let p = pack("learned-rows");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    let made = make_a_word(&mut t);
+    let rows = t.user_words(WordKind::Learned).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!((rows[0].text.as_str(), rows[0].pinyin.as_str(), rows[0].table.as_str()), (made.as_str(), "wo men", ""));
+    assert!(rows[0].count > 0.0);
+    assert_eq!(WordKind::named("learned"), Some(WordKind::Learned));
+    assert_eq!(WordKind::named("Learned"), None);
+    assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap(), 1);
+    assert!(t.user_words(WordKind::Learned).unwrap().is_empty());
 }
