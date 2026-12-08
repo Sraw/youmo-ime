@@ -5,8 +5,8 @@ import os
 /// its host app goes to the background (the engine refuses other threads). Closing lets go of the learning store in
 /// the App Group, so the app can list and delete learned words while the keyboard is away, and a keyboard suspended
 /// by iOS holds no lock there (which iOS kills it for: 0xdead10cc). An ended host app tells the keyboard nothing, so
-/// it is also closed when the app asks for the store and before a suspension ([Held]). A new import is seen at the
-/// next showing; a pack that failed is not retried until it changes.
+/// it is also closed when the app asks for the store and before a suspension ([Held]). A pack that failed is not
+/// retried until it changes.
 final class Typing {
     static let shared = Typing()
 
@@ -23,6 +23,9 @@ final class Typing {
         var hasPreviousPage = false
         var hasNextPage = false
         var handedBack = false
+        /// The nine keys' syllables for what is typed, and the list's id a pick names ([syllableKey]).
+        var syllables: [String] = []
+        var syllablesId: Int32 = 0
 
         static let empty = Shown()
 
@@ -37,6 +40,8 @@ final class Typing {
             hasPreviousPage = r.hasPreviousPage
             hasNextPage = r.hasNextPage
             handedBack = r.handedBack
+            syllables = r.syllables
+            syllablesId = r.syllablesId
         }
     }
 
@@ -47,15 +52,24 @@ final class Typing {
     }
 
     private var engine: Keyboard?
+    // the engine's punctuation keys: the app's table, alike for every engine
+    private var marks: [String: String]?
     /// Tries a pack that failed again only once an import changed it; a busy store gives memory alone.
     private let opener = Opener()
     private var level: String?
+    /// Pinyin by the nine keys: told to each engine opened.
+    private var nine = false
     /// The controller showing the keyboard: one hiding after another showed does not close the other's engine.
     private var owner: ObjectIdentifier?
     /// Memory ran short in this process: HIGH runs as MEDIUM for the rest of its life.
     private var eased = false
-    /// Why there is no engine, for the bar; nil when typing works.
+    /// Why there is no engine, for the bar; nil when typing works. The gate says it first: the bar shows it only when
+    /// the pack changed between the gate's look and a key.
     private(set) var problem: String? = Typing.noPack
+    /// The gate for the pack as last opened; nil when it opened.
+    private(set) var refused: KeyboardGate? = .noPack
+    /// Engines opened in this process (the tests count the reopens an import makes).
+    private(set) var opens = 0
     /// The engine keeps what it learns: false when the learning store did not open (the app had it past the wait,
     /// or it may not be had): memory alone this showing; the next showing tries again.
     private(set) var keeps = false
@@ -87,10 +101,15 @@ final class Typing {
         return PackId(inode: inode, modified: modified, size: size)
     }
 
-    /// [owner] shows the keyboard.
-    func startField(owner: AnyObject) {
+    /// [owner] shows the keyboard: its hiding closes the engine, another's does not.
+    func own(_ owner: AnyObject) {
         self.owner = ObjectIdentifier(owner)
+    }
+
+    /// The engine opened if it is not: nil, else the gate to show.
+    func opened() -> KeyboardGate? {
         prepare()
+        return engine == nil ? refused ?? .badPack : nil
     }
 
     private func prepare() {
@@ -112,6 +131,7 @@ final class Typing {
     private func open() {
         guard let id = packId(), let pack = Shared.pack else {
             problem = Typing.noPack
+            refused = .noPack
             return
         }
         let t0 = Date()
@@ -134,10 +154,14 @@ final class Typing {
                 }
             }
             problem = nil
+            refused = nil
+            opens += 1
             level = nil
+            if nine { _ = try? opened.setNine(nine: true) }
             Shared.log.notice("engine opened in \(Int(Date().timeIntervalSince(t0) * 1000)) ms, \(id.size) bytes")
         } catch {
             problem = "文字包打不开，请在幽默输入法 App 里重新导入"
+            refused = KeyboardGate.refused(packGate(path: pack.path))
             Shared.log.error("open failed: \(String(describing: error), privacy: .public)")
         }
     }
@@ -190,12 +214,31 @@ final class Typing {
     }
 
     /// nil: no engine, the key types itself.
+    /// Each punctuation key's mark as a key typed through the engine commits it: none before it first opened, where
+    /// keys type themselves. The table does not change, so a close in between keeps it.
+    func punctuation() -> [String: String] {
+        if marks == nil, let engine { marks = engine.punctuationKeys() }
+        return marks ?? [:]
+    }
+
     func key(_ name: String, learning: Bool) -> Shown? {
         call { try $0.key(key: name, learning: learning) }
     }
 
     func pick(_ index: Int, learning: Bool) -> Shown? {
         call { try $0.pick(index: Int32(index), learning: learning) }
+    }
+
+    /// The list's first candidate committed whatever page is shown, the rest of what is typed dropped.
+    func commitFirst(learning: Bool) -> Shown? {
+        call { try $0.commitFirst(learning: learning) }
+    }
+
+    /// Pinyin by the nine keys or by letters: what is typed goes, as on a switch of input method.
+    func setNine(_ on: Bool) -> Shown? {
+        guard on != nine else { return nil }
+        nine = on
+        return call(clears: true) { try $0.setNine(nine: on) }
     }
 
     func reset() -> Shown? {

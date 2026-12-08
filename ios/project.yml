@@ -43,6 +43,17 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         LSSupportsOpeningDocumentsInPlace: false
+        # .youmopack: 用其他应用打开 and the share sheet offer the app; the system copies the file into Documents/Inbox
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: 幽默输入法资源包
+            LSHandlerRank: Owner
+            LSItemContentTypes: [io.github.sraw.youmo.pack]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: io.github.sraw.youmo.pack
+            UTTypeDescription: 幽默输入法资源包
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [youmopack]
     entitlements:
       path: App/Youmo.entitlements
       properties:
@@ -57,6 +68,25 @@ targets:
       - Shared
       - path: build/generated/youmo_ios.swift
         group: Generated
+      # the scene's built-in theme, layout and app icons, from where Android and the theme maker take them
+      - path: ../lib/keyboard-scene/src/commonMain/themes/pixel.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/qwerty.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/symbols.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/number.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/nine.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../web/theme-maker/generated/youmo-engine-icons.json
+        buildPhase: resources
+        group: Scene
     dependencies:
       - framework: build/YoumoEngine.xcframework
         embed: false
@@ -81,6 +111,37 @@ targets:
         com.apple.security.application-groups: ["$(YOUMO_APP_GROUP)"]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.keyboard
+  # the keyboard's pure parts, compiled in without the engine: no host app (a keyboard cannot host tests)
+  YoumoKeyboardTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - UnitTests
+      - path: Keyboard/KeyPopups.swift
+        group: UnitTests
+      - path: Keyboard/Scene/SceneBytes.swift
+        group: UnitTests
+      - path: Keyboard/Scene/Pictures.swift
+        group: UnitTests
+      - path: Keyboard/Scene/ThemeCache.swift
+        group: UnitTests
+      - path: Keyboard/Fingers.swift
+        group: UnitTests
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.unittests
+      GENERATE_INFOPLIST_FILE: YES
+  # the app's own parts, in the app
+  YoumoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Youmo
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.tests
+      TEST_HOST: $(BUILT_PRODUCTS_DIR)/Youmo.app/Youmo
+      BUNDLE_LOADER: $(TEST_HOST)
+      GENERATE_INFOPLIST_FILE: YES
   YoumoUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -96,6 +157,8 @@ schemes:
     build:
       targets:
         Youmo: all
+        YoumoKeyboardTests: [test]
+        YoumoTests: [test]
         YoumoUITests: [test]
     test:
-      targets: [YoumoUITests]
+      targets: [YoumoTests, YoumoKeyboardTests, YoumoUITests]

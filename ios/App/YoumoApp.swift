@@ -3,12 +3,22 @@ import UniformTypeIdentifiers
 
 @main
 struct YoumoApp: App {
+    #if DEBUG
+    @UIApplicationDelegateAdaptor(Turns.self) private var turns
+    #endif
+
     init() {
         #if DEBUG
         // UI tests pick the sentence models the keyboard runs: `-modelLevel LOW|MEDIUM|HIGH`
         if let level = UserDefaults.standard.string(forKey: "modelLevel") {
             Shared.settings?.set(level, forKey: Shared.modelLevelKey)
         }
+        // and the pinyin keyboard: `-pinyinKeyboard Full|NineKeys`
+        if let keyboard = UserDefaults.standard.string(forKey: "pinyinKeyboard") {
+            Shared.settings?.set(keyboard, forKey: Shared.pinyinKeyboardKey)
+        }
+        // and the theme (`-testTheme picture`), none without it
+        Shared.settings?.set(UserDefaults.standard.string(forKey: "testTheme"), forKey: Shared.testThemeKey)
         #endif
     }
 
@@ -17,13 +27,52 @@ struct YoumoApp: App {
     }
 }
 
+#if DEBUG
+/// The app is upright alone; `-allowLandscape YES` lets the tests turn it, for the keyboard's landscape.
+private final class Turns: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        UserDefaults.standard.bool(forKey: "allowLandscape") ? .allButUpsideDown : .portrait
+    }
+}
+#endif
+
 struct HomeView: View {
     @State private var status = PackImport.status()
+    @State private var installed = PackImport.installed
+    // why the last import or delete failed, apart from what is installed (which a failed import leaves)
+    @State private var failure: String?
     @State private var importing = false
     @State private var busy = false
+    // what onOpenURL brought while an import ran
+    @State private var queued: [URL] = []
+    @Environment(\.scenePhase) private var phase
+    @State private var deleting = false
     @State private var level = Shared.modelLevel
+    @State private var nineKeys = Shared.nineKeys
     @State private var text = ""
     @FocusState private var focused: Bool
+    #if DEBUG
+    @State private var other = "12345678"
+    @FocusState private var focusedOther: Bool
+    @State private var switchOnEdit = false
+    #endif
+
+    // the tests' return key: `-submitLabel search` and the like
+    private static var submitLabel: SubmitLabel {
+        #if DEBUG
+        switch UserDefaults.standard.string(forKey: "submitLabel") {
+        case "go": return .go
+        case "search": return .search
+        case "send": return .send
+        case "next": return .next
+        case "done": return .done
+        default: return .return
+        }
+        #else
+        return .return
+        #endif
+    }
 
     var body: some View {
         NavigationStack {
@@ -32,7 +81,15 @@ struct HomeView: View {
                     TextField("在这里打字", text: $text, axis: .vertical)
                         .lineLimit(2...5)
                         .focused($focused)
+                        .submitLabel(Self.submitLabel)
                         .accessibilityIdentifier("field")
+                        #if DEBUG
+                        .onChange(of: text) {
+                            guard switchOnEdit else { return }
+                            switchOnEdit = false
+                            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(250)) { focusedOther = true }
+                        }
+                        #endif
                     #if DEBUG
                     // the tests' stand-in for the word page beside the keyboard (iPad split view): the store taken
                     // for `-holdStoreMs <ms>`, the keyboard shown meanwhile
@@ -43,16 +100,71 @@ struct HomeView: View {
                         }
                         .accessibilityIdentifier("holdStore")
                     }
+                    // the tests' field changed or keyboard hidden under a held key: `-letGoMs <ms>` after a tap here
+                    let later = UserDefaults.standard.integer(forKey: "letGoMs")
+                    if later > 0 {
+                        // another kind of field, or with `-sameKind YES` one the first's traits do not tell apart
+                        TextField("另一个框", text: $other)
+                            .textContentType(UserDefaults.standard.bool(forKey: "sameKind") ? nil : .name)
+                            .submitLabel(UserDefaults.standard.bool(forKey: "sameKind") ? .return : .search)
+                            .focused($focusedOther)
+                            .accessibilityIdentifier("field2")
+                        Button("稍后换框") {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(later)) {
+                                if focusedOther { focused = true } else { focusedOther = true }
+                            }
+                        }
+                        .accessibilityIdentifier("switchField")
+                        // the next edit of the first field (a held Backspace's first) moves to the other soon after
+                        Button("改了就换框") { switchOnEdit = true }
+                            .accessibilityIdentifier("switchOnEdit")
+                        Button("稍后收起键盘") {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(later)) {
+                                focused = false
+                                focusedOther = false
+                            }
+                        }
+                        .accessibilityIdentifier("hideKeyboard")
+                        // turned (`-allowLandscape YES`), the keyboard leaves no room for these buttons: hidden, then
+                        // shown for the other field, by itself
+                        .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
+                            guard UserDefaults.standard.bool(forKey: "allowLandscape"), UIDevice.current.orientation.isLandscape
+                            else { return }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(later)) { focused = false }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(later + 2000)) { focusedOther = true }
+                        }
+                    }
                     #endif
                 }
                 Section("文字包") {
                     Text(status).font(.footnote).accessibilityIdentifier("packStatus")
+                    if let failure {
+                        Text(failure).font(.footnote).foregroundStyle(.red).accessibilityIdentifier("packFailure")
+                    }
                     Button(busy ? "导入中…" : "导入文字包") { importing = true }
                         .disabled(busy)
                         .accessibilityIdentifier("importPack")
+                    if installed {
+                        Button("删除文字包", role: .destructive) { deleting = true }
+                            .disabled(busy)
+                            .accessibilityIdentifier("deletePack")
+                    }
+                    Text("资源包（.youmopack）在「文件」里点开、或从别的 App 用「共享」→ 幽默输入法，也能导入。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
                 Section("词库") {
                     NavigationLink("学到的词") { WordsView() }.accessibilityIdentifier("learnedWords")
+                }
+                Section("拼音键盘") {
+                    Picker("键盘", selection: $nineKeys) {
+                        Text("全键盘").tag(false)
+                        Text("九键").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .onChange(of: nineKeys) { _, v in
+                        Shared.settings?.set(v ? "NineKeys" : "Full", forKey: Shared.pinyinKeyboardKey)
+                    }
                 }
                 Section("整句模型") {
                     Picker("档位", selection: $level) {
@@ -66,7 +178,7 @@ struct HomeView: View {
                 Section("启用键盘") {
                     Text("设置 → 通用 → 键盘 → 键盘 → 添加新键盘 → 幽默输入法，再点它打开「允许完全访问」。")
                         .font(.footnote)
-                    Text("「允许完全访问」只用来把键盘学到的词存进本 App 和键盘共用的文件夹，好在这里查看和删除。幽默输入法不联网，不收集也不上传你打的字。不开也能照常打字，只是不学新词。")
+                    Text("键盘要「允许完全访问」才能打字：文字包导入在本 App 和键盘共用的文件夹里，键盘学到的词也存在那里，好在这里查看和删除。幽默输入法不联网，不收集也不上传你打的字。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -78,6 +190,23 @@ struct HomeView: View {
             guard case .success(let url) = result else { return }
             importPack(url)
         }
+        .confirmationDialog("删除文字包？", isPresented: $deleting, titleVisibility: .visible) {
+            Button("删除", role: .destructive) {
+                failure = PackImport.delete()
+                refresh()
+            }
+                .accessibilityIdentifier("confirmDelete")
+        } message: {
+            Text("删除后键盘不能打字，直到再导入文字包。学到的词不删。")
+        }
+        // 用其他应用打开 and the share sheet: the system's copy in the app's container, removed once read
+        .onOpenURL { url in
+            guard url.isFileURL else { return }
+            if busy { queued.append(url) } else { importPack(url, opened: true) }
+        }
+        .onChange(of: phase) { _, p in
+            if p == .background && !busy { PackImport.sweepInboxes() }
+        }
         .onAppear {
             // a `.part` is an import's while it runs, else one cut short
             if !busy { PackImport.dropPartial() }
@@ -86,20 +215,55 @@ struct HomeView: View {
             if !busy, let path = UserDefaults.standard.string(forKey: "importPack") {
                 importPack(URL(fileURLWithPath: path))
             }
+            // the field's text to start from: `-text <text>`
+            if let start = UserDefaults.standard.string(forKey: "text"), text.isEmpty { text = start }
             if ProcessInfo.processInfo.arguments.contains("-focusField") { focused = true }
             #endif
         }
     }
 
-    private func importPack(_ url: URL) {
+    private func refresh() {
+        status = PackImport.status()
+        installed = PackImport.installed
+    }
+
+    private func importPack(_ url: URL, opened: Bool = false) {
         busy = true
-        status = "导入中…"
+        failure = nil
+        // a user gone back to the app the file came from: the copy goes on there (seconds), not at the next return
+        let task = BackgroundTask("pack import")
         DispatchQueue.global(qos: .userInitiated).async {
-            let s = PackImport.run(from: url)
+            let failed = PackImport.run(from: url, opened: opened)
             DispatchQueue.main.async {
-                status = s
-                busy = false
+                task.end()
+                failure = failed
+                refresh()
+                if queued.isEmpty {
+                    busy = false
+                } else {
+                    importPack(queued.removeFirst(), opened: true)
+                }
             }
         }
+    }
+}
+
+/// Time to finish in the background, ended once: at the end of the work or when the time runs out (then the work is
+/// suspended with the app, not killed with it; a `.part` it leaves is dropped at the next onAppear).
+private final class BackgroundTask {
+    private var id = UIBackgroundTaskIdentifier.invalid
+
+    init(_ name: String) {
+        id = UIApplication.shared.beginBackgroundTask(withName: name) { [self] in
+            Shared.log.error("\(name, privacy: .public): background time ran out")
+            end()
+        }
+    }
+
+    /// On the main thread.
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
     }
 }

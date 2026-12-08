@@ -140,7 +140,7 @@ impl<'d> Engines<'d> {
             .shelf()
             .map(|s| s.char_readings())
             .unwrap_or_else(|| std::rc::Rc::new(crate::lattice::char_readings_of(&data.dictionary, &data.vocabulary)));
-        assets.simplified.get().with_traditional(&by_char)
+        assets.simplified.get().with_traditional(&by_char.to_map())
     }
 
     /// `charReading`: likeliest first, `zhang/chang`; empty for none.

@@ -1262,6 +1262,7 @@ dependencies = [
  "uniffi",
  "youmo-pack",
  "youmo-replay",
+ "youmo-scene",
  "youmo-typist",
 ]
 

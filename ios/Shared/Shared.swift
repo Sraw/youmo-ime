@@ -30,6 +30,16 @@ enum Shared {
         settings?.string(forKey: modelLevelKey) ?? defaultModelLevel
     }
 
+    /// A Debug build's theme from the App Group's test-themes, picked by the UI tests (`-testTheme picture`).
+    static let testThemeKey = "testTheme"
+
+    /// Android's `pinyin_keyboard`: `Full` (the 26 keys) or `NineKeys`.
+    static let pinyinKeyboardKey = "pinyinKeyboard"
+
+    static var nineKeys: Bool {
+        settings?.string(forKey: pinyinKeyboardKey) == "NineKeys"
+    }
+
     /// Where what the keyboard learns is kept (`learn.log` and the rest, as on Android), with `engine.lock` beside
     /// it: one process at a time opens an engine on it (the Rust typist takes the lock).
     static func learningDir() -> URL? {
@@ -38,21 +48,43 @@ enum Shared {
         return dir
     }
 
-    private static var storeWanted: CFNotificationName { CFNotificationName("\(group).store-wanted" as CFString) }
+    private static var storeWanted: String { "\(group).store-wanted" }
+    private static var packName: String { "\(group).pack-changed" }
 
     /// The app is about to open the learning store: told to the keyboard's process, which lets go of it.
-    static func wantStore() {
-        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), storeWanted, nil, nil, true)
+    static func wantStore() { post(storeWanted) }
+
+    /// [f] on the main thread whenever the app is about to open the store; for the life of the process.
+    static func onStoreWanted(_ f: @escaping () -> Void) {
+        NotificationCenter.default.addObserver(forName: forwarded(storeWanted), object: nil, queue: .main) { _ in f() }
     }
 
-    private static var wanted: (() -> Void)?
+    /// The app imported or deleted the text pack: told to a keyboard that is up, which opens the new one or shows
+    /// the gate without waiting to be shown again.
+    static func packChanged() { post(packName) }
 
-    /// [f] on the main thread whenever the app is about to open the store.
-    static func onStoreWanted(_ f: @escaping () -> Void) {
-        wanted = f
-        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), nil, { _, _, _, _, _ in
-            DispatchQueue.main.async { Shared.wanted?() }
-        }, storeWanted.rawValue, nil, .deliverImmediately)
+    /// Posted on the main thread, in this process's NotificationCenter, whenever the app imported or deleted the pack.
+    static var packChangedNote: Notification.Name { forwarded(packName) }
+
+    private static func post(_ name: String) {
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName(name as CFString),
+                                             nil, nil, true)
+    }
+
+    private static var forwarding: Set<String> = []
+
+    /// The Darwin notification [name] as a NotificationCenter one: the Darwin center told once per process (it calls
+    /// each registration, so one per keyboard controller would run each observer as many times), each observer
+    /// gone with its object.
+    private static func forwarded(_ name: String) -> Notification.Name {
+        if forwarding.insert(name).inserted {
+            // the C callback captures nothing: the name it is given is the name to post
+            CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), nil, { _, _, name, _, _ in
+                guard let name = name?.rawValue as String? else { return }
+                DispatchQueue.main.async { NotificationCenter.default.post(name: Notification.Name(name), object: nil) }
+            }, name as CFString, nil, .deliverImmediately)
+        }
+        return Notification.Name(name)
     }
 
     /// How long the keyboard waits for the app to let go of the learning store, on the main thread: the app holds

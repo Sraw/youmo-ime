@@ -7,10 +7,9 @@ use super::{NO_WORD, Vocabulary};
 /// vocabulary's UTF-16 in place. The vocabulary is handed to [find](Self::find), so the slots borrow nothing and
 /// can live beside the data they index.
 pub struct WordSlots {
-    // id + 1 of the word hashed there, 0 for none; at most two thirds full
-    slots: Vec<i32>,
-    mask: usize,
-    shift: u32,
+    // id + 1 of the word hashed there, 0 for none. Half full whatever the size, and three bytes each: 2 MB for the
+    // model's words, held for the engine's life (an iOS keyboard has ~48 MB for everything)
+    slots: Vec<[u8; 3]>,
 }
 
 const HASH_MULTIPLIER: i32 = 31;
@@ -19,23 +18,22 @@ const GOLDEN: i32 = -0x61c8_8647;
 
 impl WordSlots {
     pub fn new(vocabulary: &Vocabulary, size: usize) -> Self {
-        let wanted = (size.max(1) as i32).wrapping_mul(3) / 2;
-        // Integer.highestOneBit(wanted) shl 1
-        let len = if wanted <= 0 { 0 } else { (1usize << (31 - wanted.leading_zeros())) << 1 };
-        let mut index = WordSlots { slots: vec![0; len], mask: len.wrapping_sub(1), shift: 32 - len.trailing_zeros() };
+        assert!(size < 1 << 24, "{size} words for three-byte slots");
+        let mut index = WordSlots { slots: vec![[0; 3]; 2 * size + 1] };
         for id in 0..size {
             // each word's offsets unpacked once: this runs between keys while warming up
             let word = vocabulary.utf16_bytes(id);
             let mut slot = index.hash(word.len() / 2, |i| unit(word, i));
-            while index.slots[slot] != 0 {
+            while index.id(slot) >= 0 {
                 // a duplicate word keeps its first id, the model's likelier
-                if vocabulary.utf16_bytes((index.slots[slot] - 1) as usize) == word {
+                if vocabulary.utf16_bytes(index.id(slot) as usize) == word {
                     break;
                 }
-                slot = (slot + 1) & index.mask;
+                slot = index.after(slot);
             }
-            if index.slots[slot] == 0 {
-                index.slots[slot] = id as i32 + 1;
+            if index.id(slot) < 0 {
+                let [a, b, c, _] = (id as u32 + 1).to_le_bytes();
+                index.slots[slot] = [a, b, c];
             }
         }
         index
@@ -45,7 +43,7 @@ impl WordSlots {
     pub fn find(&self, vocabulary: &Vocabulary, text: &[u16]) -> i32 {
         let mut slot = self.hash(text.len(), |i| text[i]);
         loop {
-            let id = self.slots[slot] - 1;
+            let id = self.id(slot);
             if id < 0 {
                 return NO_WORD;
             }
@@ -53,8 +51,20 @@ impl WordSlots {
             if word.len() == text.len() * 2 && text.iter().enumerate().all(|(i, &c)| unit(word, i) == c) {
                 return id;
             }
-            slot = (slot + 1) & self.mask;
+            slot = self.after(slot);
         }
+    }
+
+    // the word hashed at [slot], -1 for none
+    #[inline]
+    fn id(&self, slot: usize) -> i32 {
+        let [a, b, c] = self.slots[slot];
+        i32::from_le_bytes([a, b, c, 0]) - 1
+    }
+
+    #[inline]
+    fn after(&self, slot: usize) -> usize {
+        if slot + 1 == self.slots.len() { 0 } else { slot + 1 }
     }
 
     fn hash(&self, length: usize, char: impl Fn(usize) -> u16) -> usize {
@@ -63,7 +73,7 @@ impl WordSlots {
             h = h.wrapping_mul(HASH_MULTIPLIER).wrapping_add(char(i) as i32);
         }
         // high bits of a Fibonacci hash: CJK code points are consecutive, so low bits alone make runs
-        (h.wrapping_mul(GOLDEN) as u32 >> self.shift) as usize
+        ((h.wrapping_mul(GOLDEN) as u32 as u64 * self.slots.len() as u64) >> 32) as usize
     }
 }
 
