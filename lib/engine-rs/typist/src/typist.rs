@@ -12,13 +12,14 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use youmo_engine::phrase::{CustomPhrases, Phrase};
 use youmo_engine::pinyin::Fuzzy;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::event;
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine_ffi::{
-    AddressData, EngineError, EngineListener, ErrorKind, Opened, RsLearningOp, RsLearningResult, RsNineKeys,
-    RsSettings, RsSnapshot, RsStart, RsUserWordKind, RustEngine, Time,
+    AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAdditions, RsLearningOp, RsLearningResult,
+    RsNineKeys, RsSettings, RsSnapshot, RsStart, RsUserWord, RsUserWordKind, RustEngine, Time, Utf16,
 };
 use youmo_host::PunctuationConfig;
 use youmo_host::punctuation::{Punctuation, PunctuationProfile};
@@ -610,6 +611,55 @@ impl Typist {
         Ok(true)
     }
 
+    /// The user's words of one [kind] as Android's word page lists them (`userWords(kind)`).
+    pub fn user_words(&self, kind: WordKind) -> Result<Vec<WordRow>, String> {
+        let words = self.engine.user_words(Some(kind.rs())).map_err(|e| describe(&e))?;
+        Ok(words.iter().map(WordRow::of).collect())
+    }
+
+    /// Android's `pinyinOf`: the reading the dictionary gives [text], none when it has none; a word page fills its
+    /// pinyin field with it for the user to check (a polyphone may read otherwise) before adding.
+    pub fn pinyin_of(&self, text: &str) -> Result<Option<String>, String> {
+        Ok(self.engine.pinyin_of(Utf16::from(text.trim())).map_err(|e| describe(&e))?.map(|p| p.lossy()))
+    }
+
+    /// Android's 添加词 ([block] false) or 屏蔽一个词 (true): [pinyin] blank reads the word's own (`pinyinOf`).
+    pub fn put_word(&self, text: &str, pinyin: &str, block: bool) -> Result<WordPut, String> {
+        let text = text.trim();
+        let pinyin = if pinyin.trim().is_empty() {
+            match self.pinyin_of(text)? {
+                Some(p) => p,
+                None => return Ok(WordPut::Unknown),
+            }
+        } else {
+            pinyin.to_string()
+        };
+        if !word_reads(text, &pinyin) {
+            return Ok(WordPut::Invalid);
+        }
+        let time = self.time();
+        let put = if block {
+            self.engine.block_word(time, text.to_string(), pinyin.clone())
+        } else {
+            self.engine.add_word(time, text.to_string(), pinyin.clone())
+        };
+        Ok(if put.map_err(|e| describe(&e))? { WordPut::Put(pinyin) } else { WordPut::Invalid })
+    }
+
+    /// Android's 删除 on the word page: of [kind], each [words] row as listed (text, pinyin and table alike) added
+    /// words untypeable, learned ones forgotten, blocked ones shown again (`removeWords`). How many were there.
+    pub fn remove_words(&self, kind: WordKind, words: &[WordRow]) -> Result<usize, String> {
+        let listed: Vec<RsUserWord> = (self.engine.user_words(Some(kind.rs())).map_err(|e| describe(&e))?)
+            .into_iter()
+            .filter(|w| words.iter().any(|r| r.same(w)))
+            .collect();
+        let n = listed.len();
+        if n > 0 {
+            self.engine.remove_words(self.time(), listed).map_err(|e| describe(&e))?;
+        }
+        Ok(n)
+    }
+
     /// Clears what was learned, as Android's 清空学到的: the orders, picks and counts, the pairs and learned
     /// predictions, so the habits that put a word first go with it; the user's own words (their counts zeroed),
     /// pins and blocks stay unless [all] (back to as installed). False if the engine has no record to clear now
@@ -625,6 +675,13 @@ impl Typist {
             RsLearningResult::Failed => Err("not cleared: the record could not be written".to_string()),
             _ => Ok(false),
         }
+    }
+
+    /// The user's custom phrases ([phrases_text]'s text; empty for none, the built-in ones alone), as Android's
+    /// `reload` with the phrase file read again; the platform has no dictionaries, common words or rare characters yet.
+    pub fn set_phrases(&self, text: &str) -> Result<(), String> {
+        let additions = RsAdditions { phrases: text.to_string(), ..Default::default() };
+        self.engine.reload(self.time(), Some(additions)).map_err(|e| describe(&e))
     }
 
     /// The user directory's lock, for letting go of it after a close that returned false ([StoreLock::let_go]).
@@ -696,4 +753,109 @@ impl Typist {
             .map(|(k, m)| (String::from_utf16_lossy(&k), String::from_utf16_lossy(&m)))
             .collect()
     }
+}
+
+/// A custom phrase as the phrase page lists it: [order] its place among the candidates from 1, negative while off.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PhraseLine {
+    pub key: String,
+    pub order: i32,
+    pub value: String,
+}
+
+/// The user's phrase file read as the engine reads it, turned-off ones too, each key's in order.
+pub fn phrases_of(text: &str) -> Vec<PhraseLine> {
+    CustomPhrases::parse(text)
+        .all()
+        .into_iter()
+        .map(|p| PhraseLine { key: p.key, order: p.order, value: p.value })
+        .collect()
+}
+
+/// [lines] as the phrase file (`CustomPhrases.format`), for [phrases_of] and [Typist::set_phrases].
+pub fn phrases_text(lines: &[PhraseLine]) -> String {
+    let phrases: Vec<Phrase> =
+        lines.iter().map(|l| Phrase { key: l.key.clone(), order: l.order, value: l.value.clone() }).collect();
+    CustomPhrases::format(&phrases)
+}
+
+/// Whether [key] may be a phrase's key: letters alone (`CustomPhrases.isKey`).
+pub fn is_phrase_key(key: &str) -> bool {
+    CustomPhrases::is_key(key)
+}
+
+/// Which of the user's word lists (`UserWord.Kind`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WordKind {
+    Added,
+    Learned,
+    Blocked,
+}
+
+impl WordKind {
+    /// By Android's names in lower case: `added`, `learned`, `blocked`.
+    pub fn named(name: &str) -> Option<WordKind> {
+        match name {
+            "added" => Some(WordKind::Added),
+            "learned" => Some(WordKind::Learned),
+            "blocked" => Some(WordKind::Blocked),
+            _ => None,
+        }
+    }
+
+    fn rs(self) -> RsUserWordKind {
+        match self {
+            WordKind::Added => RsUserWordKind::Added,
+            WordKind::Learned => RsUserWordKind::Learned,
+            WordKind::Blocked => RsUserWordKind::Blocked,
+        }
+    }
+}
+
+/// A word as the word page lists it: [count] its uses, [last_used] local days since the epoch and [idle] typing days
+/// since (each [i32::MIN] when unknown), [order] larger for later learned, [table] the input method of a table's word
+/// (empty for pinyin's).
+#[derive(Clone, Debug, PartialEq)]
+pub struct WordRow {
+    pub text: String,
+    pub pinyin: String,
+    pub count: f32,
+    pub last_used: i32,
+    pub idle: i32,
+    pub order: i64,
+    pub table: String,
+}
+
+impl WordRow {
+    fn of(w: &RsUserWord) -> WordRow {
+        WordRow {
+            text: w.text.lossy(),
+            pinyin: w.pinyin.lossy(),
+            count: w.count,
+            last_used: w.last_used,
+            idle: w.idle,
+            order: w.order,
+            table: w.table.lossy(),
+        }
+    }
+
+    fn same(&self, w: &RsUserWord) -> bool {
+        self.text == w.text.lossy() && self.pinyin == w.pinyin.lossy() && self.table == w.table.lossy()
+    }
+}
+
+/// What [Typist::put_word] did.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum WordPut {
+    /// Added or blocked, read as this pinyin.
+    Put(String),
+    /// No reading found for a blank pinyin (`word_pinyin_unknown`).
+    Unknown,
+    /// The pinyin does not read the word, a syllable a character (`word_pinyin_invalid`).
+    Invalid,
+}
+
+/// Whether [pinyin] reads [text], a syllable a character (`WordLists.entry`), for a page to say so before asking.
+pub fn word_reads(text: &str, pinyin: &str) -> bool {
+    youmo_engine::user::word_lists::entry(text, pinyin).is_some()
 }

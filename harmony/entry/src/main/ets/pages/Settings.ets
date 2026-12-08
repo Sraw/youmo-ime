@@ -7,6 +7,7 @@ import {
   CLEAR_ASKED, clearRequest, clearStatus, DARK_THEME, FEEDBACK_MODES, FOLLOW_DARK, FUZZY, FUZZY_PAIRS, fuzzyToggled,
   HAPTIC, LIGHT_THEME, NORMAL_THEME, NINE_KEYS, PINYIN_KEYBOARD, PINYIN_KEYBOARDS, Settings, SettingsStore, SOUND, ThemeChoice, themeChoices, Writer
 } from '../common/Settings';
+import { ListsRead, WORD_KINDS, WORDS_ASKED } from '../common/Words';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -22,6 +23,7 @@ interface RowText {
 struct SettingsPage {
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
+  private readonly read: ListsRead = new ListsRead();
   @Local fuzzyOpen: boolean = false;
 
   aboutToAppear(): void {
@@ -29,10 +31,14 @@ struct SettingsPage {
     this.s = this.store.read();
   }
 
-  // back from the keyboard: what it wrote meanwhile (a clear done)
+  // back from the keyboard: what it wrote meanwhile (a clear done, the word lists); and the lists asked for again, so
+  // the counts follow the typing (the keyboard lists them only when asked)
   onPageShow(): void {
     if (this.store !== undefined) {
       this.s = this.store.read();
+      if (this.store.shared) {
+        this.put(WORDS_ASKED, `${Date.now()}`);
+      }
     }
   }
 
@@ -41,6 +47,16 @@ struct SettingsPage {
     const store = this.store;
     if (store === undefined) {
       return;
+    }
+    // a value built from one that did not read (the fuzzy pairs) would write defaults over the file: read it again,
+    // and refuse while it still does not read (as the phrase and word pages)
+    if (!this.s.appOk) {
+      this.s = store.read();
+      if (!this.s.appOk) {
+        this.getUIContext().getPromptAction().showToast({ message: this.s.phrasesGone ?
+          '自定义短语的文件不见了，先到「自定义短语」新建一个空的' : '没能读出设置，这次没保存，稍后再试' });
+        return;
+      }
     }
     const flushed = store.put(key, value);
     this.s = store.read();
@@ -62,6 +78,16 @@ struct SettingsPage {
     if (ticked !== undefined) {
       this.put(FUZZY, JSON.stringify(ticked));
     }
+  }
+
+  // as the keyboard last listed them
+  private wordCount(kind: string): string {
+    if (this.store !== undefined && !this.store.shared) {
+      return '这个安装包没有应用数据组，看不到键盘里的词';
+    }
+    const lists = this.read.of(this.s.words);
+    return lists.at === 0 ? '打开一次键盘后显示' :
+      `${lists.of(kind).length} 个（键盘 ${new Date(lists.at).toLocaleString()} 列的）`;
   }
 
   private askClear(): void {
@@ -200,6 +226,22 @@ struct SettingsPage {
         this.modeRow('按键音', SOUND, this.s.sound, 'settings-sound')
 
         this.section('词库')
+        ForEach(WORD_KINDS, (k: string[]) => {
+          Row() {
+            this.row({ title: k[1], summary: this.wordCount(k[0]) })
+          }
+          .width('100%')
+          .padding({ top: 8, bottom: 8 })
+          .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/WordList', params: { kind: k[0] } }))
+          .id(`settings-words-${k[0]}`)
+        }, (k: string[]) => k[0])
+        Row() {
+          this.row({ title: '自定义短语', summary: '打拼音时打一个缩写出一段话，比如 dz 出你的地址；长的、多行的、偶尔用的，存到「快速输入」' })
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/CustomPhrases' }))
+        .id('settings-custom-phrases')
         Row() {
           this.row({ title: '清空学到的', summary: clearStatus(this.s, this.store?.shared ?? true) })
         }

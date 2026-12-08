@@ -1,0 +1,227 @@
+import { describe, expect, it } from '@ohos/hypium';
+import { preferences } from '@kit.ArkData';
+import { Settings } from '../main/ets/common/Settings';
+import {
+  ADDED, BLOCKED, LEARNED, listsOf, ListsRead, opsMissed, opsOf, opsToDo, queued, removalAsked, resultSaid, wordDetail, WordLists, WordOp, WordRow,
+  WORD_OPS, WORD_RESULTS, WORDS, WORDS_ANSWERED, WORDS_DONE, WordDoors, WordMail, WordPut, wordsAnswer, wordsAnswerPut, wordsFound
+} from '../main/ets/common/Words';
+
+// an engine's word doors that note what was asked of them
+class Doors implements WordDoors {
+  kept: boolean = true;
+  calls: string[] = [];
+  keeps(): boolean {
+    return this.kept;
+  }
+  putWord(text: string, pinyin: string, block: boolean): WordPut {
+    this.calls.push(`${block ? 'block' : 'add'}:${text}`);
+    if (text === '炸') {
+      throw new Error('boom');
+    }
+    return { outcome: 'put', pinyin: pinyin.length > 0 ? pinyin : 'guessed' };
+  }
+  removeWords(kind: string, rows: WordRow[]): number {
+    this.calls.push(`remove:${rows.map((r: WordRow) => r.text).join()}`);
+    return rows.length;
+  }
+  userWords(kind: string): WordRow[] {
+    return [];
+  }
+}
+
+function mail(ops: WordOp[], done: number, asked: string, answered: string): WordMail {
+  return { wordOps: JSON.stringify(ops), wordsDone: done, wordsAsked: asked, wordsAnswered: answered };
+}
+
+function opOf(id: number, kind: string, text: string, how: string): WordOp {
+  return { id: id, op: how, kind: kind, text: text, pinyin: '', rows: how === 'remove' ? [row(text, '', 0)] : [] };
+}
+
+function valueOf(writes: [string, string | number][], key: string): string | number | undefined {
+  return writes.find((w: [string, string | number]) => w[0] === key)?.[1];
+}
+
+function row(text: string, pinyin: string, count: number): WordRow {
+  return { text: text, pinyin: pinyin, count: count, lastUsed: 0, idle: 0, order: 0, table: '' };
+}
+
+function op(kind: string, text: string): WordOp {
+  return { id: 0, op: 'add', kind: kind, text: text, pinyin: '', rows: [] };
+}
+
+export default function wordsTest() {
+  describe('words', () => {
+    it('opsAreNumberedOnAndThoseDoneDropped', 0, () => {
+      let ops = queued([], 0, op(ADDED, '甲'), 0);
+      ops = queued(ops, 0, op(ADDED, '乙'), 0);
+      expect(ops.map((o: WordOp) => o.id).join(',')).assertEqual('1,2');
+      // the keyboard did the first: it goes, and the next is numbered past both
+      ops = queued(ops, 1, op(BLOCKED, '丙'), 0);
+      expect(ops.map((o: WordOp) => `${o.id}${o.text}`).join(',')).assertEqual('2乙,3丙');
+      // all done: numbering goes on past what was done, so the keyboard never skips a new one as done
+      expect(queued([], 3, op(ADDED, '丁'), 0)[0].id).assertEqual(4);
+      // the keyboard's mark not read (0) and nothing queued: the time still numbers it past the 7 done
+      expect(queued([], 0, op(ADDED, '戊'), 1700000000000)[0].id > 7).assertTrue();
+      expect(opsToDo(opsOf(JSON.stringify(ops)), 2).map((o: WordOp) => o.text).join('')).assertEqual('丙');
+    });
+
+    it('badJsonReadsAsNone', 0, () => {
+      expect(opsOf('').length).assertEqual(0);
+      expect(opsOf('{').length).assertEqual(0);
+      expect(opsOf('{"a":1}').length).assertEqual(0);
+      expect(listsOf('nope').at).assertEqual(0);
+      const lists = new WordLists();
+      lists.at = 5;
+      lists.learned = [row('我们', 'wo men', 2)];
+      const back = listsOf(JSON.stringify(lists));
+      expect(back.at).assertEqual(5);
+      expect(back.of(LEARNED)[0].text).assertEqual('我们');
+      expect(back.of(ADDED).length).assertEqual(0);
+    });
+
+    it('searchMatchesTextOrPinyinWithoutSpaces', 0, () => {
+      const rows = [row('幽默', 'you mo', 0), row('我们', 'wo men', 3)];
+      expect(wordsFound(rows, 'youm').map((w: WordRow) => w.text).join()).assertEqual('幽默');
+      expect(wordsFound(rows, '我').map((w: WordRow) => w.text).join()).assertEqual('我们');
+      expect(wordsFound(rows, ' ').length).assertEqual(2);
+      // the word in any case, ' ignored, prefix matches first
+      const more = [row('我们的', "wo'men de", 1), row('iPhone', 'iphone', 1), row('他们', 'ta men', 1)];
+      expect(wordsFound(more, 'IPHONE').map((w: WordRow) => w.text).join()).assertEqual('iPhone');
+      expect(wordsFound(more, "men").map((w: WordRow) => w.text).join()).assertEqual('我们的,他们');
+      expect(wordsFound(more, 'tamen').map((w: WordRow) => w.text).join()).assertEqual('他们');
+      expect(wordsFound([row('他们', 'ta men', 1), row('们', 'men', 1)], 'men').map((w: WordRow) => w.text).join()).assertEqual('们,他们');
+      expect(wordDetail(rows[1], LEARNED)).assertEqual('wo men · 打过 3 次');
+      // learned with its count rounded to 0: once at least, as Android's coerceAtLeast(1)
+      expect(wordDetail(row('你好', 'ni hao', 0.2), LEARNED)).assertEqual('ni hao · 打过 1 次');
+      // an added one shows no count, whatever the engine has counted
+      expect(wordDetail(rows[1], ADDED)).assertEqual('wo men');
+      expect(removalAsked(LEARNED, 1)).assertEqual('删除这 1 个词？');
+      expect(removalAsked(BLOCKED, 2)).assertEqual('恢复显示这 2 个词？');
+    });
+
+    it('resultsSayWhatAndroidSays', 0, () => {
+      expect(resultSaid(undefined)).assertEqual('下次打开键盘时生效');
+      expect(resultSaid('unknown')).assertEqual('找不到读音，请填写拼音');
+      expect(resultSaid('invalid')).assertEqual('拼音和词对不上：每个字一个音节');
+      expect(resultSaid('put:wo men')).assertEqual('');
+    });
+
+    it('theMailboxIsReadFromEachSidesFile', 0, () => {
+      const app = new Map<string, preferences.ValueType>([[WORD_OPS, '[{"id":1}]'], [WORDS_DONE, 9]]);
+      const ime = new Map<string, preferences.ValueType>([[WORDS_DONE, 1], [WORDS, '{"at":3}'], [WORD_OPS, 'x']]);
+      const s = Settings.from((k: string, f: preferences.ValueType) => app.get(k) ?? f,
+        (k: string, f: preferences.ValueType) => ime.get(k) ?? f);
+      expect(s.wordOps).assertEqual('[{"id":1}]');
+      expect(s.wordsDone).assertEqual(1);
+      expect(listsOf(s.words).at).assertEqual(3);
+    });
+
+    it('theKeyboardDoesTheOpsInOrderMarksTheLastDoneAndListsOnce', 0, () => {
+      const d = new Doors();
+      // asked in this order: add then remove (the reverse would leave it added)
+      const ops = [opOf(9, ADDED, '乙', 'remove'), opOf(8, ADDED, '乙', 'add'), opOf(3, ADDED, '甲', 'add')];
+      const w = wordsAnswer(d, mail(ops, 3, 'a1', ''), 50);
+      expect(d.calls.join('|')).assertEqual('add:乙|remove:乙');
+      expect(valueOf(w, WORDS_DONE)).assertEqual(9);
+      expect(JSON.parse(valueOf(w, WORD_RESULTS) as string)['8']).assertEqual('put:guessed');
+      expect(valueOf(w, WORDS_ANSWERED)).assertEqual('a1');
+      expect(listsOf(valueOf(w, WORDS) as string).at).assertEqual(50);
+      // all done and the lists answered: nothing again
+      const again = new Doors();
+      expect(wordsAnswer(again, mail(ops, 9, 'a1', 'a1'), 60).length).assertEqual(0);
+      expect(again.calls.length).assertEqual(0);
+      // asked again with nothing to do: the lists alone
+      const lists = wordsAnswer(new Doors(), mail(ops, 9, 'a2', 'a1'), 70);
+      expect(valueOf(lists, WORDS_DONE) === undefined).assertTrue();
+      expect(valueOf(lists, WORDS_ANSWERED)).assertEqual('a2');
+    });
+
+    it('theRequestIsMarkedAnsweredOnlyOnceTheListsAreWritten', 0, async (done: Function) => {
+      const doors = new Doors();
+      const m = mail([], 0, 'a1', '');
+      const keys: string[] = [];
+      let failed = false;
+      await wordsAnswerPut(doors, m, 5, true, (key: string, value: string | number) => {
+        keys.push(key);
+        return key === WORDS ? Promise.reject(new Error('disk full')) : Promise.resolve();
+      }).catch(() => {
+        failed = true;
+      });
+      expect(failed).assertTrue();
+      expect(keys.includes(WORDS_ANSWERED)).assertFalse();
+      // asked again at the next field
+      expect(m.wordsAnswered).assertEqual('');
+      const written: string[] = [];
+      await wordsAnswerPut(doors, m, 6, true, (key: string, value: string | number) => {
+        written.push(key);
+        return Promise.resolve();
+      });
+      expect(written.join(',')).assertEqual(`${WORDS},${WORDS_ANSWERED}`);
+      expect(m.wordsAnswered).assertEqual('a1');
+      done();
+    });
+
+    it('nothingIsAnsweredWhileTheDataDirectoryIsNotFound', 0, async (done: Function) => {
+      const doors = new Doors();
+      const m = mail([opOf(1, '', '你好', 'add')], 0, 'a1', '');
+      let puts = 0;
+      await wordsAnswerPut(doors, m, 5, false, (key: string, value: string | number) => {
+        puts++;
+        return Promise.resolve();
+      });
+      expect(puts).assertEqual(0);
+      expect(m.wordsDone).assertEqual(0);
+      expect(m.wordsAnswered).assertEqual('');
+      done();
+    });
+
+    it('aReadKeptForALaterFieldHoldsTheMarksWrittenSoNothingIsDoneTwice', 0, () => {
+      // the keyboard keeps its last read when the next does not read (Typing.readSettings): the same mail again
+      const ops = [opOf(5, LEARNED, '我们', 'remove')];
+      const kept = mail(ops, 0, 'a1', '');
+      const d = new Doors();
+      expect(wordsAnswer(d, kept, 10).length > 0).assertTrue();
+      expect(kept.wordsDone).assertEqual(5);
+      expect(kept.wordsAnswered).assertEqual('a1');
+      expect(wordsAnswer(d, kept, 20).length).assertEqual(0);
+      expect(d.calls.join('|')).assertEqual('remove:我们');
+    });
+
+    it('listsAreParsedOnceForEachTextRead', 0, () => {
+      const read = new ListsRead();
+      const json = JSON.stringify({ at: 5, added: [row('甲', 'jia', 0)], learned: [], blocked: [] });
+      const first = read.of(json);
+      expect(read.of(json) === first).assertTrue();
+      expect(first.added.length).assertEqual(1);
+      expect(read.of('').at).assertEqual(0);
+    });
+
+    it('opsTheKeyboardCouldNotDoAreSaid', 0, () => {
+      const ops = [opOf(2, ADDED, '乙', 'add'), opOf(1, ADDED, 'abc', 'add'), opOf(3, BLOCKED, '丙', 'block'),
+        opOf(4, ADDED, '丁', 'add')];
+      const results = JSON.stringify({ '1': 'unknown', '2': 'put:yi', '3': 'failed:boom', '4': 'unknown' });
+      // 4 not done yet: not said, whatever an older batch wrote
+      expect(opsMissed(ops, 3, results).join('|')).assertEqual('「abc」找不到读音，请填写拼音|「丙」没做成：boom');
+      expect(opsMissed(ops, 3, '').length).assertEqual(0);
+    });
+
+    it('anEngineThatDoesNotKeepDoesNothingAndOneFailingOpLetsTheRestBeDone', 0, () => {
+      const d = new Doors();
+      d.kept = false;
+      const ops = [opOf(1, ADDED, '炸', 'add'), opOf(2, BLOCKED, '丙', 'block'), opOf(3, ADDED, '丁', 'forget')];
+      expect(wordsAnswer(d, mail(ops, 0, 'a', ''), 1).length).assertEqual(0);
+      expect(d.calls.length).assertEqual(0);
+      d.kept = true;
+      const w = wordsAnswer(d, mail(ops, 0, 'a', ''), 1);
+      const results = JSON.parse(valueOf(w, WORD_RESULTS) as string) as Record<string, string>;
+      expect(results['1']).assertEqual('failed:boom');
+      expect(results['2']).assertEqual('put:guessed');
+      // an op it does not know is not taken for an add
+      expect(results['3']).assertEqual('failed:unknown op forget');
+      expect(d.calls.join('|')).assertEqual('add:炸|block:丙');
+      expect(valueOf(w, WORDS_DONE)).assertEqual(3);
+      // a broken entry in the queue does not stop the rest
+      expect(opsOf('[null, {"id": "x"}, {"id": 4, "op": "add"}]').map((o: WordOp) => o.id).join()).assertEqual('4');
+    });
+  });
+}

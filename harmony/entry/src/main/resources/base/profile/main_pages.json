@@ -3,6 +3,8 @@
     "pages/Index",
     "pages/Settings",
     "pages/About",
+    "pages/CustomPhrases",
+    "pages/WordList",
     "ime/KeyboardPage"
   ]
 }
