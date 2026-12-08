@@ -17,6 +17,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.constraintlayout.widget.ConstraintLayout
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
+import org.fcitx.fcitx5.android.engine.rs.RustPetHit
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyMotionSwitch
 import org.fcitx.fcitx5.android.scene.pet.Pet
 import org.fcitx.fcitx5.android.scene.pet.PetMachine
@@ -76,7 +77,7 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     val shown: Boolean get() = showing
 
     /** The cells of [hitCellPx] in its box where some frame draws; none till the frames are in. */
-    val hit: List<PetHitShape.Cells> get() = frames?.hit.orEmpty()
+    val hit: RustPetHit get() = frames?.hit ?: RustPetHit.None
     val hitCellPx: Int get() = frames?.cellPx ?: 0
 
     @VisibleForTesting

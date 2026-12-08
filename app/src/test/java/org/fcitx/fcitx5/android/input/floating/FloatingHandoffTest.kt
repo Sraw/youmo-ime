@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.floating
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
+import org.fcitx.fcitx5.android.engine.rs.RustHandoffTouch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -52,7 +53,7 @@ class FloatingHandoffTest {
         frame.dispatchTouchEvent(event(MotionEvent.ACTION_DOWN, 500f, 1900f))
         frame.removeAllViews()
         frame.addView(View(context))
-        FloatingHandoff(frame, HandoffTouch(0), 500f, 1900f) { receiver }.start()
+        FloatingHandoff(frame, RustHandoffTouch(0), 500f, 1900f) { receiver }.start()
     }
 
     @Test
@@ -93,7 +94,7 @@ class FloatingHandoffTest {
 
     private fun handOffTheSecondFinger() {
         frame.removeAllViews()
-        FloatingHandoff(frame, HandoffTouch(1), 500f, 1950f) { receiver }.start()
+        FloatingHandoff(frame, RustHandoffTouch(1), 500f, 1950f) { receiver }.start()
     }
 
     @Test

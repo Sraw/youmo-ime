@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.rs.RustSceneGroups
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneEnvs
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
@@ -75,7 +76,7 @@ class GroupedKeyboard private constructor(
 
     private val groups: List<String> = grouping.letters.tag().split(',')
 
-    private val ownIds: List<String> = grouping.layout?.takeIf { grouping.own != null }?.let { SceneGroups.ids(it.layout, it.fragments) }.orEmpty()
+    private val ownIds: List<String> = grouping.layout?.takeIf { grouping.own != null }?.let { RustSceneGroups(it.layout, it.fragments).ids }.orEmpty()
 
     companion object {
         const val Name14 = "Grouped14"
@@ -93,8 +94,9 @@ class GroupedKeyboard private constructor(
         internal fun grouping(context: Context, builtIn: NineKeyLetters, own: Boolean, log: Boolean = true, custom: String? = null): Grouping {
             val id = layoutOf(builtIn)
             val shown = custom?.let { customLayout(context, it) } ?: SceneLayouts.of(context, id) ?: return Grouping(builtIn, null, null)
-            return when (val taken = SceneGroups.taken(shown.layout, builtIn, own, shown.fragments)) {
-                SceneGroups.Taken.BuiltIn -> Grouping(NineKeyLetters.custom(SceneGroups.written(shown.layout, shown.fragments)), null, shown)
+            val groups = RustSceneGroups(shown.layout, shown.fragments)
+            return when (val taken = groups.taken(builtIn, own)) {
+                SceneGroups.Taken.BuiltIn -> Grouping(NineKeyLetters.custom(groups.written), null, shown)
                 is SceneGroups.Taken.Own -> Grouping(taken.letters, taken.written, shown)
                 is SceneGroups.Taken.Refused -> {
                     // a settings page asks on each refresh ([KeyboardLabels]): only the keyboard made logs it
@@ -209,11 +211,11 @@ class GroupedKeyboard private constructor(
 
     override fun pressed(key: KeyRef, clickAt: Float, clickDown: Float, action: KeyAction): KeyAction = tapped(action, clickAt, letters, leaning, clickDown)
 
-    // the layout's lean= (按落点加权); a layout of other groups, or none read: as built in (SceneGroups.leaningOf)
+    // the layout's lean= (按落点加权); a layout of other groups, or none read: as built in
     private val leaning: Set<String> get() {
         val layout = drawnLayout ?: grouping.layout
         leaningKept?.takeIf { it.first === layout }?.let { return it.second }
-        return SceneGroups.leaningOf(letters, layout?.layout, layout?.fragments.orEmpty()).also { leaningKept = layout to it }
+        return RustSceneGroups.leaning(letters, layout?.let { RustSceneGroups(it.layout, it.fragments) }).also { leaningKept = layout to it }
     }
 
     private var leaningKept: Pair<SceneLayout?, Set<String>>? = null

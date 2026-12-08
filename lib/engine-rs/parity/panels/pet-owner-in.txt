@@ -1,0 +1,8000 @@
+new
+299 down 0 1 1 UNPLACED
+1 arriving POINTER_DOWN 3
+1 arriving CANCEL 1
+299 handed POINTER_UP 1
+1 handed DOWN 2
+301 down 1 1 1 UNPLACED
+1 handed POINTER_DOWN 1
+299 arriving UP 3
+100 handed CANCEL 2
+100 key 0
+100 key 0
+300 arriving POINTER_UP 3
+299 arriving CANCEL 2
+100 handed POINTER_DOWN 0
+300 handed POINTER_UP 2
+300 down 0 1 1 ABOVE
+1 down 0 1 1 ABOVE
+301 down 0 1 1 OVER_KEYS
+299 arriving MOVE 1
+new
+301 down 0 0 1 UNPLACED
+300 arriving UP 3
+301 handed MOVE 2
+300 handed POINTER_DOWN 2
+100 handed POINTER_UP 2
+299 down 0 1 1 UNPLACED
+299 down 2 0 1 OVER_KEYS
+1 handed CANCEL 1
+299 arriving POINTER_UP 1
+100 down 0 1 1 ABOVE
+300 down 1 1 0 ABOVE
+301 handed MOVE 0
+301 handed UP 1
+300 arriving UP 1
+100 down 2 1 0 ABOVE
+new
+300 key 0
+299 down 2 1 1 OVER_KEYS
+100 down 0 1 1 UNPLACED
+299 down 2 1 1 UNPLACED
+299 down 1 1 1 OVER_KEYS
+100 arriving POINTER_DOWN 3
+100 handed MOVE 2
+299 down 2 1 1 OVER_KEYS
+1 handed POINTER_UP 0
+1 arriving POINTER_UP 1
+1 down 1 1 1 ABOVE
+1 down 2 1 1 ABOVE
+1 arriving CANCEL 2
+100 arriving CANCEL 2
+100 handed UP 2
+301 arriving POINTER_UP 1
+301 key 1
+100 arriving DOWN 3
+100 down 2 1 1 OVER_KEYS
+301 handed CANCEL 2
+299 handed CANCEL 0
+new
+100 handed CANCEL 0
+299 down 0 1 1 OVER_KEYS
+1 down 0 0 1 OVER_KEYS
+300 down 0 1 1 OVER_KEYS
+100 key 0
+1 arriving CANCEL 3
+301 handed POINTER_UP 0
+100 handed POINTER_UP 1
+299 down 1 0 1 OVER_KEYS
+new
+1 key 0
+301 down 0 0 1 ABOVE
+301 down 1 1 1 UNPLACED
+100 arriving DOWN 1
+299 handed POINTER_UP 2
+300 key 1
+299 handed DOWN 2
+1 arriving CANCEL 3
+301 down 2 0 1 UNPLACED
+1 key 1
+100 arriving POINTER_UP 1
+299 down 1 1 0 UNPLACED
+100 down 1 1 1 UNPLACED
+299 handed MOVE 2
+1 arriving DOWN 1
+300 down 2 1 1 ABOVE
+100 down 0 1 1 ABOVE
+299 down 1 1 1 OVER_KEYS
+301 down 0 1 0 OVER_KEYS
+300 arriving MOVE 2
+301 down 0 1 0 UNPLACED
+1 down 1 0 1 UNPLACED
+301 arriving CANCEL 1
+299 handed POINTER_DOWN 1
+100 down 0 1 1 OVER_KEYS
+1 handed POINTER_DOWN 2
+1 handed DOWN 0
+1 down 1 0 1 ABOVE
+300 handed DOWN 2
+301 handed UP 2
+299 down 2 1 1 ABOVE
+1 key 0
+301 handed MOVE 0
+1 arriving DOWN 3
+301 down 0 1 1 ABOVE
+299 handed POINTER_UP 0
+100 down 0 1 1 ABOVE
+100 arriving CANCEL 2
+299 handed POINTER_DOWN 1
+300 arriving UP 1
+299 down 0 1 0 OVER_KEYS
+1 arriving UP 3
+100 down 2 1 0 UNPLACED
+301 down 2 1 1 OVER_KEYS
+100 down 2 1 1 ABOVE
+299 down 1 1 1 OVER_KEYS
+100 arriving CANCEL 1
+300 down 2 0 1 UNPLACED
+301 handed CANCEL 0
+300 handed UP 1
+1 handed MOVE 1
+301 arriving POINTER_DOWN 1
+300 handed UP 1
+300 down 1 1 0 ABOVE
+1 handed UP 1
+1 down 0 0 1 OVER_KEYS
+100 key 0
+100 down 0 1 1 UNPLACED
+301 down 0 0 1 UNPLACED
+1 down 0 1 0 OVER_KEYS
+299 down 2 1 1 ABOVE
+300 arriving POINTER_UP 1
+100 down 0 1 0 ABOVE
+301 handed POINTER_DOWN 2
+299 down 0 1 1 UNPLACED
+300 down 0 1 1 OVER_KEYS
+301 arriving POINTER_UP 3
+299 key 0
+1 key 1
+1 key 0
+301 down 2 1 0 UNPLACED
+299 handed POINTER_UP 2
+301 arriving POINTER_DOWN 1
+100 down 1 0 0 UNPLACED
+299 key 0
+299 handed DOWN 1
+100 arriving POINTER_DOWN 1
+301 down 2 1 1 OVER_KEYS
+100 handed POINTER_DOWN 1
+100 down 1 1 0 UNPLACED
+299 down 0 1 1 UNPLACED
+299 down 2 1 0 ABOVE
+299 handed CANCEL 2
+299 down 1 1 1 UNPLACED
+new
+299 down 0 1 1 OVER_KEYS
+301 handed MOVE 1
+299 down 0 1 1 ABOVE
+301 handed MOVE 1
+100 down 0 1 1 ABOVE
+300 handed UP 1
+300 handed POINTER_UP 1
+1 down 2 1 1 ABOVE
+300 down 1 1 1 ABOVE
+300 key 0
+301 handed POINTER_DOWN 0
+299 arriving POINTER_UP 2
+299 down 0 0 1 ABOVE
+300 down 0 1 1 OVER_KEYS
+1 down 2 1 1 ABOVE
+299 key 0
+100 arriving POINTER_DOWN 1
+299 arriving CANCEL 3
+1 down 1 1 1 OVER_KEYS
+1 down 2 1 1 OVER_KEYS
+1 arriving MOVE 1
+300 handed DOWN 2
+299 arriving DOWN 3
+299 key 1
+300 key 0
+100 key 0
+301 handed POINTER_DOWN 2
+301 handed DOWN 1
+299 arriving POINTER_UP 1
+299 down 0 1 1 UNPLACED
+299 down 1 0 1 UNPLACED
+1 down 0 1 0 ABOVE
+299 down 2 0 1 ABOVE
+299 handed MOVE 0
+301 down 1 1 1 OVER_KEYS
+300 down 2 1 1 ABOVE
+299 key 1
+300 arriving CANCEL 1
+301 handed POINTER_UP 1
+1 down 2 0 0 UNPLACED
+301 arriving CANCEL 2
+1 handed POINTER_UP 1
+100 down 2 1 1 ABOVE
+301 down 0 1 1 ABOVE
+301 handed POINTER_DOWN 0
+301 down 1 0 1 ABOVE
+100 down 0 1 1 ABOVE
+1 down 1 1 1 UNPLACED
+301 down 0 1 1 OVER_KEYS
+299 arriving DOWN 3
+100 arriving POINTER_DOWN 3
+299 arriving DOWN 3
+301 arriving CANCEL 1
+301 down 2 1 1 UNPLACED
+300 down 0 1 1 OVER_KEYS
+301 down 2 0 1 ABOVE
+100 handed CANCEL 1
+1 arriving UP 2
+299 handed DOWN 0
+100 down 2 1 1 UNPLACED
+299 arriving POINTER_DOWN 1
+300 arriving UP 2
+100 down 0 1 1 UNPLACED
+1 down 1 1 1 ABOVE
+1 down 1 1 0 ABOVE
+301 down 0 1 1 ABOVE
+301 arriving CANCEL 2
+new
+299 handed CANCEL 1
+1 handed DOWN 2
+301 down 1 1 1 UNPLACED
+299 handed MOVE 2
+301 handed DOWN 2
+100 handed POINTER_DOWN 0
+300 down 1 1 1 UNPLACED
+1 arriving POINTER_DOWN 2
+301 down 1 1 1 UNPLACED
+1 arriving DOWN 2
+1 handed UP 1
+300 down 2 0 1 OVER_KEYS
+299 handed POINTER_UP 0
+299 down 2 1 1 UNPLACED
+300 key 0
+100 arriving POINTER_UP 1
+299 key 0
+1 handed DOWN 2
+301 down 2 1 1 OVER_KEYS
+299 handed POINTER_UP 1
+1 handed MOVE 1
+300 key 1
+1 down 1 1 1 UNPLACED
+299 down 1 1 1 OVER_KEYS
+100 down 2 1 1 ABOVE
+100 arriving UP 2
+300 arriving POINTER_DOWN 3
+301 arriving MOVE 2
+300 key 1
+100 down 2 0 1 ABOVE
+300 arriving POINTER_DOWN 2
+1 down 2 1 1 OVER_KEYS
+301 down 0 1 1 OVER_KEYS
+299 arriving CANCEL 3
+301 arriving POINTER_UP 2
+301 arriving CANCEL 3
+1 arriving UP 2
+300 arriving POINTER_DOWN 1
+1 handed POINTER_DOWN 2
+100 handed POINTER_DOWN 1
+1 arriving CANCEL 3
+100 down 2 1 1 UNPLACED
+300 handed CANCEL 0
+301 handed POINTER_UP 0
+299 down 1 1 1 UNPLACED
+1 handed POINTER_DOWN 0
+100 handed POINTER_UP 2
+299 arriving POINTER_UP 1
+300 handed MOVE 1
+100 handed CANCEL 1
+301 handed MOVE 0
+100 down 1 1 1 ABOVE
+301 down 1 1 1 UNPLACED
+1 handed POINTER_UP 2
+300 key 1
+100 handed DOWN 1
+301 arriving POINTER_DOWN 2
+1 down 2 1 1 ABOVE
+299 arriving CANCEL 2
+new
+301 handed POINTER_DOWN 1
+299 handed POINTER_UP 2
+100 down 2 1 1 OVER_KEYS
+100 key 1
+299 key 0
+100 down 1 1 1 OVER_KEYS
+100 down 0 0 0 OVER_KEYS
+100 arriving POINTER_UP 3
+301 arriving MOVE 1
+100 key 1
+300 handed POINTER_UP 1
+299 down 1 1 0 OVER_KEYS
+100 arriving CANCEL 1
+301 handed UP 1
+301 arriving DOWN 2
+301 arriving UP 1
+1 down 1 1 1 ABOVE
+1 down 1 1 0 ABOVE
+299 down 0 1 1 UNPLACED
+301 down 1 1 1 OVER_KEYS
+299 down 0 1 1 ABOVE
+100 down 0 1 0 OVER_KEYS
+301 handed UP 1
+299 down 2 1 1 ABOVE
+301 down 2 1 1 ABOVE
+301 down 2 1 1 UNPLACED
+300 handed CANCEL 0
+1 arriving CANCEL 1
+299 handed POINTER_DOWN 2
+299 arriving POINTER_UP 2
+1 down 1 1 1 ABOVE
+301 key 0
+1 handed DOWN 1
+299 down 0 0 1 OVER_KEYS
+100 down 0 1 1 ABOVE
+301 arriving MOVE 1
+100 handed MOVE 2
+301 key 0
+301 down 2 1 1 UNPLACED
+100 arriving DOWN 1
+1 key 1
+300 key 0
+300 handed POINTER_DOWN 2
+301 down 0 0 1 OVER_KEYS
+299 key 1
+299 down 1 1 0 OVER_KEYS
+300 handed DOWN 2
+299 handed UP 0
+300 handed DOWN 1
+300 down 1 0 1 OVER_KEYS
+300 down 0 1 0 ABOVE
+100 down 0 1 1 OVER_KEYS
+300 handed DOWN 0
+100 down 2 1 1 UNPLACED
+301 arriving MOVE 2
+300 down 1 1 0 ABOVE
+299 arriving MOVE 2
+300 handed CANCEL 0
+301 down 1 1 0 UNPLACED
+301 handed UP 1
+300 handed CANCEL 2
+300 handed POINTER_DOWN 0
+300 down 2 1 1 ABOVE
+299 down 2 0 0 UNPLACED
+299 arriving UP 1
+301 handed MOVE 1
+299 handed MOVE 1
+299 down 2 1 1 UNPLACED
+300 down 0 1 0 UNPLACED
+300 down 0 1 0 UNPLACED
+299 down 2 1 1 OVER_KEYS
+301 handed CANCEL 0
+1 handed DOWN 2
+299 handed DOWN 2
+299 down 1 1 1 OVER_KEYS
+299 arriving DOWN 3
+301 arriving DOWN 3
+new
+299 handed UP 1
+100 down 0 1 1 OVER_KEYS
+1 handed UP 0
+301 arriving CANCEL 3
+300 down 1 0 1 UNPLACED
+299 handed UP 1
+100 arriving MOVE 1
+100 key 1
+100 arriving CANCEL 2
+300 handed UP 2
+100 down 2 1 1 ABOVE
+1 down 2 0 1 ABOVE
+301 down 2 1 0 ABOVE
+100 arriving POINTER_UP 2
+300 down 2 1 1 ABOVE
+1 down 1 1 1 ABOVE
+300 down 2 1 1 ABOVE
+299 handed POINTER_DOWN 2
+299 handed POINTER_UP 1
+299 handed POINTER_DOWN 1
+1 arriving MOVE 1
+100 down 2 1 1 OVER_KEYS
+299 down 0 0 1 UNPLACED
+301 down 0 1 1 UNPLACED
+100 arriving POINTER_UP 2
+1 handed POINTER_UP 1
+100 down 0 0 1 OVER_KEYS
+301 arriving DOWN 1
+1 arriving POINTER_DOWN 3
+299 arriving MOVE 2
+299 arriving DOWN 1
+301 arriving MOVE 3
+299 down 1 1 1 UNPLACED
+1 arriving CANCEL 3
+1 down 2 1 1 ABOVE
+299 down 2 1 0 OVER_KEYS
+301 down 0 1 1 OVER_KEYS
+100 down 2 1 0 OVER_KEYS
+299 handed MOVE 2
+300 arriving MOVE 1
+100 arriving MOVE 1
+299 arriving POINTER_DOWN 3
+100 key 0
+1 down 0 1 1 OVER_KEYS
+300 down 1 1 1 OVER_KEYS
+300 handed POINTER_UP 1
+301 down 1 1 1 UNPLACED
+301 handed POINTER_UP 0
+300 arriving UP 1
+299 handed UP 1
+300 down 2 1 1 ABOVE
+300 handed DOWN 0
+1 down 2 1 1 UNPLACED
+300 down 2 1 1 ABOVE
+299 down 1 1 1 OVER_KEYS
+299 arriving POINTER_UP 1
+1 arriving DOWN 3
+300 arriving MOVE 2
+301 handed CANCEL 0
+1 down 0 1 1 OVER_KEYS
+301 down 1 1 1 OVER_KEYS
+1 arriving CANCEL 3
+301 down 2 1 1 OVER_KEYS
+300 arriving CANCEL 1
+1 arriving DOWN 1
+300 handed POINTER_UP 2
+299 down 0 1 0 ABOVE
+1 arriving MOVE 2
+1 handed POINTER_UP 2
+299 down 2 1 1 OVER_KEYS
+1 down 2 1 0 ABOVE
+301 handed UP 1
+300 down 0 1 1 ABOVE
+299 handed CANCEL 1
+301 handed POINTER_DOWN 2
+300 down 0 0 1 ABOVE
+299 handed DOWN 0
+300 down 0 1 1 OVER_KEYS
+301 handed UP 0
+new
+300 down 2 1 0 UNPLACED
+301 handed MOVE 1
+300 arriving DOWN 2
+299 arriving POINTER_DOWN 2
+300 down 2 0 1 ABOVE
+1 arriving DOWN 3
+100 handed DOWN 0
+300 down 2 1 1 UNPLACED
+301 down 0 1 0 ABOVE
+100 down 2 1 1 UNPLACED
+1 arriving DOWN 3
+1 handed CANCEL 0
+100 down 0 1 1 ABOVE
+301 down 1 1 1 UNPLACED
+1 down 0 1 1 OVER_KEYS
+1 down 1 1 1 ABOVE
+1 down 1 1 0 OVER_KEYS
+1 arriving POINTER_DOWN 3
+1 down 0 1 1 ABOVE
+300 down 0 1 1 ABOVE
+1 handed MOVE 1
+1 handed MOVE 2
+100 down 0 1 1 UNPLACED
+1 key 0
+299 down 2 0 1 OVER_KEYS
+100 down 2 0 1 UNPLACED
+300 key 1
+100 handed POINTER_DOWN 0
+300 key 1
+300 arriving CANCEL 2
+299 down 1 1 1 OVER_KEYS
+100 key 0
+100 arriving UP 3
+299 handed UP 0
+1 handed UP 1
+1 down 0 1 1 ABOVE
+100 handed CANCEL 1
+100 arriving DOWN 3
+1 key 1
+299 handed DOWN 0
+299 down 0 1 0 UNPLACED
+300 handed MOVE 1
+new
+301 handed MOVE 2
+new
+1 down 2 1 1 UNPLACED
+301 down 0 0 1 OVER_KEYS
+301 down 0 1 1 OVER_KEYS
+299 down 1 1 1 ABOVE
+300 key 0
+301 down 2 1 0 OVER_KEYS
+100 down 2 1 0 UNPLACED
+301 arriving CANCEL 1
+301 down 2 1 1 UNPLACED
+1 down 0 1 1 UNPLACED
+100 key 0
+100 key 0
+100 arriving POINTER_DOWN 1
+300 arriving MOVE 1
+300 key 0
+300 down 2 0 1 OVER_KEYS
+300 down 0 0 1 ABOVE
+301 down 1 1 1 UNPLACED
+300 down 0 0 0 OVER_KEYS
+301 arriving UP 3
+1 down 1 1 1 UNPLACED
+300 handed CANCEL 2
+299 key 0
+1 handed POINTER_DOWN 1
+300 down 1 1 1 OVER_KEYS
+299 down 0 1 1 OVER_KEYS
+299 handed DOWN 2
+300 handed CANCEL 0
+299 key 0
+1 down 1 1 1 UNPLACED
+100 down 1 1 1 OVER_KEYS
+1 arriving UP 2
+299 handed POINTER_UP 0
+1 handed UP 2
+100 key 0
+299 key 0
+300 arriving POINTER_DOWN 3
+100 key 0
+300 handed CANCEL 1
+100 handed POINTER_UP 1
+300 down 2 1 1 ABOVE
+299 down 1 1 1 UNPLACED
+1 handed MOVE 1
+1 handed CANCEL 1
+100 handed MOVE 2
+1 down 2 1 1 OVER_KEYS
+1 down 2 1 1 UNPLACED
+300 arriving DOWN 2
+300 handed MOVE 1
+300 down 1 1 1 OVER_KEYS
+299 down 1 1 1 ABOVE
+1 arriving MOVE 2
+301 handed UP 2
+1 handed POINTER_UP 2
+300 down 1 1 1 ABOVE
+299 arriving POINTER_UP 1
+301 down 1 1 1 ABOVE
+299 handed DOWN 0
+301 down 1 1 1 UNPLACED
+301 handed DOWN 1
+301 down 0 1 1 OVER_KEYS
+300 key 0
+299 down 2 1 1 OVER_KEYS
+300 arriving MOVE 1
+300 arriving MOVE 1
+301 handed DOWN 1
+300 down 0 1 1 UNPLACED
+300 down 2 1 1 OVER_KEYS
+301 handed POINTER_DOWN 2
+100 down 0 1 1 ABOVE
+299 key 1
+1 down 2 1 1 UNPLACED
+1 handed POINTER_UP 0
+new
+100 down 0 1 1 OVER_KEYS
+300 handed CANCEL 1
+1 down 2 1 1 UNPLACED
+100 arriving CANCEL 3
+1 handed DOWN 0
+300 arriving POINTER_DOWN 3
+300 down 2 1 0 UNPLACED
+301 down 2 1 1 OVER_KEYS
+299 down 1 1 1 UNPLACED
+299 arriving POINTER_UP 2
+301 down 2 0 1 OVER_KEYS
+100 down 1 0 1 UNPLACED
+301 down 0 1 1 UNPLACED
+301 down 1 1 1 ABOVE
+300 down 1 1 1 OVER_KEYS
+299 arriving POINTER_DOWN 1
+100 arriving UP 1
+301 down 2 1 1 ABOVE
+301 down 0 1 0 ABOVE
+299 down 1 1 1 UNPLACED
+100 handed POINTER_UP 1
+300 handed POINTER_UP 1
+100 key 1
+299 handed MOVE 0
+301 key 0
+299 key 0
+1 down 0 1 1 UNPLACED
+301 down 2 1 1 ABOVE
+100 down 2 1 1 OVER_KEYS
+301 handed DOWN 1
+100 down 0 1 1 UNPLACED
+299 handed UP 1
+301 down 0 0 1 OVER_KEYS
+299 arriving MOVE 3
+301 key 1
+300 handed POINTER_UP 1
+1 handed MOVE 2
+299 handed CANCEL 2
+300 handed MOVE 2
+300 down 2 1 0 OVER_KEYS
+301 key 1
+1 key 1
+1 arriving POINTER_UP 2
+1 down 2 1 1 UNPLACED
+1 key 0
+1 down 1 0 1 ABOVE
+1 arriving CANCEL 1
+301 down 1 1 1 ABOVE
+1 down 2 1 1 OVER_KEYS
+299 down 0 0 1 UNPLACED
+100 down 0 1 1 ABOVE
+100 down 0 1 0 ABOVE
+new
+1 arriving DOWN 2
+1 handed POINTER_UP 1
+301 down 1 1 1 UNPLACED
+299 down 2 0 1 OVER_KEYS
+301 key 1
+301 down 2 1 1 UNPLACED
+100 key 0
+299 down 0 1 1 ABOVE
+100 handed UP 0
+299 down 0 1 1 UNPLACED
+100 arriving CANCEL 3
+299 arriving MOVE 2
+1 arriving CANCEL 1
+300 handed MOVE 2
+300 key 0
+301 arriving POINTER_DOWN 3
+299 down 0 1 1 OVER_KEYS
+299 arriving DOWN 3
+301 down 2 1 1 ABOVE
+301 down 0 1 1 OVER_KEYS
+100 down 0 1 1 OVER_KEYS
+299 down 2 1 1 ABOVE
+301 arriving CANCEL 1
+301 key 0
+1 handed MOVE 2
+100 handed DOWN 0
+1 down 1 0 1 ABOVE
+299 handed CANCEL 0
+100 arriving DOWN 2
+299 handed CANCEL 0
+1 down 2 1 1 UNPLACED
+300 down 2 1 0 OVER_KEYS
+new
+299 handed UP 0
+1 down 1 1 1 UNPLACED
+299 down 0 1 0 OVER_KEYS
+1 down 1 1 1 ABOVE
+300 handed POINTER_DOWN 0
+300 handed POINTER_DOWN 0
+100 down 2 1 1 OVER_KEYS
+1 key 0
+301 down 2 1 1 ABOVE
+new
+1 arriving UP 2
+100 handed DOWN 2
+1 handed POINTER_UP 1
+300 down 0 1 0 OVER_KEYS
+299 arriving MOVE 2
+1 handed CANCEL 0
+1 arriving CANCEL 3
+1 handed DOWN 0
+299 down 1 1 1 OVER_KEYS
+301 handed MOVE 0
+299 down 1 1 0 UNPLACED
+300 arriving CANCEL 2
+300 arriving DOWN 3
+301 handed CANCEL 1
+301 down 2 1 1 UNPLACED
+301 arriving POINTER_UP 2
+301 handed POINTER_UP 0
+299 down 0 1 1 UNPLACED
+300 down 0 0 1 UNPLACED
+1 arriving UP 2
+300 down 2 1 0 ABOVE
+299 handed POINTER_UP 1
+301 down 0 0 1 UNPLACED
+1 arriving POINTER_UP 1
+299 handed CANCEL 2
+100 down 2 1 1 UNPLACED
+299 handed POINTER_DOWN 2
+299 handed POINTER_DOWN 2
+301 handed DOWN 0
+301 down 1 1 1 ABOVE
+300 down 1 1 1 ABOVE
+299 down 1 0 1 OVER_KEYS
+1 down 2 1 1 UNPLACED
+301 handed POINTER_UP 2
+301 handed MOVE 0
+299 handed MOVE 2
+1 handed MOVE 1
+1 arriving MOVE 1
+299 handed MOVE 1
+299 down 2 1 1 OVER_KEYS
+100 arriving MOVE 3
+301 handed CANCEL 2
+301 arriving POINTER_UP 3
+1 key 0
+1 down 0 1 1 OVER_KEYS
+301 down 2 0 1 ABOVE
+300 down 1 1 1 UNPLACED
+300 arriving UP 2
+1 handed POINTER_DOWN 0
+1 down 0 0 1 OVER_KEYS
+100 down 1 0 1 ABOVE
+299 handed POINTER_UP 1
+301 down 0 1 1 ABOVE
+300 arriving POINTER_DOWN 1
+301 arriving POINTER_UP 1
+100 down 1 1 1 UNPLACED
+100 arriving UP 1
+100 down 1 1 1 ABOVE
+299 down 1 1 0 ABOVE
+100 handed POINTER_DOWN 0
+100 key 0
+299 handed CANCEL 0
+300 down 2 1 1 OVER_KEYS
+301 down 2 1 1 OVER_KEYS
+100 down 1 1 1 OVER_KEYS
+299 down 2 0 1 UNPLACED
+301 down 0 1 0 ABOVE
+299 down 2 1 1 UNPLACED
+301 handed UP 2
+299 handed UP 0
+300 key 1
+100 down 0 1 1 ABOVE
+300 arriving DOWN 1
+100 key 0
+1 arriving CANCEL 1
+300 handed POINTER_UP 2
+301 down 2 1 1 ABOVE
+1 down 2 1 1 OVER_KEYS
+301 down 1 0 1 ABOVE
+100 key 0
+299 arriving DOWN 2
+1 down 0 1 1 ABOVE
+300 down 1 1 1 UNPLACED
+301 handed POINTER_DOWN 0
+299 key 0
+100 down 0 1 1 ABOVE
+299 arriving DOWN 3
+1 down 2 1 1 OVER_KEYS
+100 down 0 1 0 ABOVE
+301 arriving DOWN 2
+301 down 2 1 1 UNPLACED
+100 handed CANCEL 1
+1 down 0 1 1 UNPLACED
+300 handed UP 0
+1 arriving CANCEL 3
+100 arriving MOVE 3
+301 arriving POINTER_UP 1
+301 down 0 1 1 UNPLACED
+1 handed DOWN 1
+299 arriving POINTER_DOWN 1
+100 handed CANCEL 1
+300 handed POINTER_UP 0
+301 handed MOVE 1
+1 down 1 1 1 OVER_KEYS
+299 arriving CANCEL 2
+1 down 1 1 1 ABOVE
+1 key 0
+100 arriving UP 3
+100 handed POINTER_UP 0
+100 arriving POINTER_DOWN 3
+299 down 2 1 1 OVER_KEYS
+300 down 1 0 1 UNPLACED
+301 arriving CANCEL 2
+301 down 2 0 1 ABOVE
+1 handed MOVE 1
+300 arriving POINTER_UP 3
+301 down 1 1 1 UNPLACED
+299 down 0 1 1 ABOVE
+300 key 0
+100 down 0 1 1 UNPLACED
+300 arriving CANCEL 2
+300 arriving POINTER_DOWN 2
+100 down 0 1 1 ABOVE
+300 down 1 1 1 OVER_KEYS
+100 down 1 1 1 ABOVE
+100 handed POINTER_UP 1
+100 down 0 0 1 UNPLACED
+100 handed DOWN 1
+300 arriving MOVE 2
+1 down 1 1 0 OVER_KEYS
+1 handed UP 0
+301 handed UP 2
+301 arriving UP 2
+1 handed MOVE 0
+299 arriving UP 1
+300 down 2 1 0 OVER_KEYS
+301 arriving MOVE 3
+100 down 1 1 1 OVER_KEYS
+1 arriving CANCEL 1
+300 arriving UP 3
+300 arriving UP 1
+299 down 0 0 1 ABOVE
+100 arriving CANCEL 3
+299 key 0
+1 arriving UP 1
+301 down 2 1 1 UNPLACED
+299 handed UP 1
+299 down 0 1 1 OVER_KEYS
+301 handed MOVE 0
+new
+100 handed MOVE 0
+301 arriving DOWN 1
+299 handed POINTER_DOWN 2
+299 down 0 1 0 UNPLACED
+301 key 0
+299 arriving UP 2
+100 key 0
+1 down 2 1 0 ABOVE
+299 down 0 1 1 ABOVE
+300 down 0 1 1 ABOVE
+299 arriving DOWN 1
+301 handed MOVE 2
+100 handed UP 0
+299 key 0
+100 arriving POINTER_UP 1
+1 down 0 1 1 UNPLACED
+299 handed POINTER_UP 2
+100 down 0 1 1 OVER_KEYS
+300 down 0 1 0 ABOVE
+1 down 1 0 1 ABOVE
+100 key 0
+1 arriving CANCEL 2
+100 down 0 1 1 ABOVE
+100 handed DOWN 0
+301 handed POINTER_UP 1
+301 down 2 1 1 UNPLACED
+100 down 1 1 0 OVER_KEYS
+100 handed UP 1
+1 arriving UP 2
+100 key 1
+100 down 2 1 1 OVER_KEYS
+100 handed POINTER_UP 2
+300 down 2 1 0 ABOVE
+299 handed CANCEL 1
+301 down 1 1 1 ABOVE
+299 down 2 1 1 UNPLACED
+300 down 1 1 1 UNPLACED
+301 handed CANCEL 1
+300 down 1 1 1 UNPLACED
+1 handed MOVE 0
+301 handed POINTER_UP 2
+new
+301 down 2 1 0 ABOVE
+300 key 0
+100 arriving UP 3
+1 down 2 1 1 ABOVE
+299 handed POINTER_UP 1
+301 handed CANCEL 0
+100 arriving POINTER_UP 2
+300 handed POINTER_UP 1
+100 handed CANCEL 1
+300 down 2 1 0 OVER_KEYS
+299 handed POINTER_UP 1
+100 down 1 1 1 OVER_KEYS
+299 handed CANCEL 2
+100 down 0 1 1 UNPLACED
+100 down 0 1 1 UNPLACED
+300 key 0
+new
+1 handed POINTER_UP 1
+100 down 2 1 1 ABOVE
+301 arriving CANCEL 2
+301 arriving UP 3
+1 arriving DOWN 3
+100 handed POINTER_UP 2
+1 arriving POINTER_DOWN 3
+299 down 1 1 1 OVER_KEYS
+100 down 1 1 1 UNPLACED
+299 key 1
+new
+300 down 1 0 0 ABOVE
+301 arriving POINTER_UP 2
+100 down 0 1 1 OVER_KEYS
+299 arriving POINTER_DOWN 2
+300 handed MOVE 0
+300 key 1
+new
+300 key 1
+299 key 1
+1 arriving UP 2
+301 handed POINTER_DOWN 1
+300 key 0
+1 handed CANCEL 0
+301 handed DOWN 1
+299 down 2 1 1 ABOVE
+301 down 2 0 1 OVER_KEYS
+300 arriving DOWN 1
+100 handed MOVE 2
+100 handed CANCEL 2
+301 handed CANCEL 0
+300 arriving POINTER_DOWN 1
+100 down 2 1 1 UNPLACED
+100 handed POINTER_UP 1
+100 down 0 1 1 UNPLACED
+301 handed DOWN 0
+300 arriving CANCEL 1
+299 handed POINTER_UP 0
+100 down 2 1 1 UNPLACED
+300 down 2 1 1 OVER_KEYS
+100 handed DOWN 2
+300 down 1 1 1 OVER_KEYS
+299 arriving MOVE 2
+300 arriving MOVE 2
+1 down 1 1 1 OVER_KEYS
+100 down 1 1 1 OVER_KEYS
+1 down 1 0 1 UNPLACED
+300 down 0 1 1 OVER_KEYS
+299 key 1
+299 handed MOVE 1
+299 down 1 1 1 ABOVE
+100 handed POINTER_DOWN 2
+1 arriving DOWN 2
+301 arriving CANCEL 1
+1 down 1 1 1 UNPLACED
+100 arriving UP 3
+300 handed UP 0
+299 key 0
+100 handed UP 1
+299 down 2 1 1 OVER_KEYS
+301 key 0
+299 arriving CANCEL 1
+301 arriving DOWN 1
+1 down 2 1 1 ABOVE
+301 down 1 1 1 OVER_KEYS
+300 arriving DOWN 3
+1 key 0
+1 down 1 1 1 OVER_KEYS
+100 handed DOWN 0
+301 arriving MOVE 2
+1 down 1 1 1 OVER_KEYS
+299 down 0 1 1 OVER_KEYS
+100 down 2 1 1 ABOVE
+new
+301 handed DOWN 2
+1 down 0 1 1 OVER_KEYS
+1 handed POINTER_DOWN 1
+1 arriving MOVE 3
+100 key 1
+100 arriving POINTER_UP 3
+301 down 0 1 1 UNPLACED
+1 handed MOVE 0
+301 handed POINTER_DOWN 2
+100 handed UP 2
+1 handed DOWN 0
+300 handed POINTER_UP 2
+1 handed UP 1
+100 arriving POINTER_DOWN 1
+301 down 2 1 1 UNPLACED
+new
+299 down 2 1 1 OVER_KEYS
+1 arriving MOVE 3
+301 arriving POINTER_DOWN 2
+1 handed MOVE 2
+300 down 1 0 0 OVER_KEYS
+300 arriving CANCEL 1
+1 handed MOVE 1
+300 down 1 1 1 UNPLACED
+100 down 0 1 1 UNPLACED
+299 arriving POINTER_UP 1
+100 handed POINTER_UP 1
+1 key 1
+1 down 2 1 1 ABOVE
+new
+300 arriving POINTER_UP 2
+100 handed DOWN 2
+1 arriving CANCEL 1
+1 handed POINTER_UP 1
+301 down 2 1 1 UNPLACED
+301 handed CANCEL 2
+300 down 2 1 1 ABOVE
+300 down 1 1 1 OVER_KEYS
+300 key 0
+100 arriving DOWN 2
+1 handed POINTER_UP 2
+100 handed DOWN 1
+301 down 0 0 0 OVER_KEYS
+299 down 0 1 0 ABOVE
+1 handed UP 1
+301 handed CANCEL 0
+301 arriving CANCEL 2
+100 arriving POINTER_UP 2
+300 handed DOWN 0
+1 down 1 0 1 OVER_KEYS
+100 down 2 1 1 ABOVE
+1 arriving POINTER_UP 2
+299 down 2 1 1 UNPLACED
+1 down 0 1 1 UNPLACED
+301 handed POINTER_DOWN 2
+100 handed POINTER_DOWN 2
+299 handed CANCEL 2
+300 handed POINTER_UP 2
+300 arriving CANCEL 2
+1 key 0
+299 handed POINTER_DOWN 0
+1 down 0 0 0 OVER_KEYS
+100 key 1
+301 down 2 1 1 UNPLACED
+300 down 1 1 1 ABOVE
+301 handed MOVE 0
+301 arriving CANCEL 3
+1 down 1 1 1 OVER_KEYS
+100 key 0
+300 down 1 0 0 UNPLACED
+300 down 1 0 1 ABOVE
+300 key 0
+300 down 2 1 1 OVER_KEYS
+300 key 0
+299 down 0 1 1 UNPLACED
+301 handed POINTER_UP 2
+1 down 1 1 1 OVER_KEYS
+100 handed UP 1
+1 down 1 1 1 ABOVE
+100 arriving CANCEL 2
+1 down 1 1 1 OVER_KEYS
+1 down 2 1 1 ABOVE
+100 down 2 1 1 UNPLACED
+1 arriving POINTER_DOWN 2
+100 down 2 1 1 ABOVE
+300 down 1 0 1 ABOVE
+1 arriving CANCEL 3
+299 down 2 1 1 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+299 arriving UP 3
+299 arriving DOWN 1
+300 handed CANCEL 0
+301 handed POINTER_UP 2
+300 down 1 1 1 ABOVE
+1 down 2 1 1 UNPLACED
+1 arriving POINTER_UP 1
+1 handed UP 0
+301 down 2 1 1 ABOVE
+1 down 2 1 1 UNPLACED
+300 handed MOVE 1
+301 arriving POINTER_UP 3
+100 down 0 1 1 UNPLACED
+1 down 2 1 1 ABOVE
+301 handed MOVE 0
+301 down 2 1 1 ABOVE
+300 key 0
+100 handed UP 1
+299 handed DOWN 2
+100 down 1 1 1 OVER_KEYS
+100 handed POINTER_UP 2
+299 handed DOWN 0
+299 arriving POINTER_DOWN 1
+100 arriving DOWN 3
+301 key 1
+1 arriving POINTER_DOWN 2
+299 down 0 1 0 UNPLACED
+1 handed POINTER_DOWN 0
+301 arriving UP 2
+100 arriving MOVE 1
+301 down 1 0 1 UNPLACED
+300 arriving POINTER_DOWN 1
+100 down 2 1 1 OVER_KEYS
+300 handed POINTER_UP 2
+299 handed UP 1
+1 down 1 1 1 OVER_KEYS
+1 handed CANCEL 2
+299 arriving POINTER_UP 2
+100 handed POINTER_UP 1
+1 handed CANCEL 2
+300 handed UP 2
+300 key 0
+1 arriving DOWN 2
+100 key 0
+299 down 2 0 1 ABOVE
+new
+1 down 0 1 0 ABOVE
+1 handed CANCEL 2
+299 handed POINTER_DOWN 2
+299 down 1 1 1 UNPLACED
+299 down 2 1 1 OVER_KEYS
+new
+1 handed DOWN 1
+300 handed CANCEL 2
+301 handed POINTER_DOWN 0
+299 down 2 0 0 UNPLACED
+1 arriving DOWN 3
+100 handed UP 1
+301 down 1 1 1 ABOVE
+300 handed MOVE 0
+300 handed POINTER_UP 1
+1 down 2 1 1 OVER_KEYS
+100 key 1
+1 handed CANCEL 1
+300 down 1 1 1 OVER_KEYS
+301 arriving POINTER_DOWN 2
+300 arriving DOWN 2
+300 arriving POINTER_UP 1
+299 key 0
+301 down 1 1 1 ABOVE
+299 down 0 1 0 ABOVE
+299 down 2 0 1 UNPLACED
+301 down 1 1 1 UNPLACED
+300 arriving POINTER_UP 3
+100 handed POINTER_UP 1
+1 down 2 1 1 OVER_KEYS
+299 down 1 1 1 OVER_KEYS
+301 handed MOVE 2
+299 handed MOVE 2
+301 down 0 0 1 OVER_KEYS
+1 arriving CANCEL 1
+100 down 1 1 1 UNPLACED
+1 down 2 1 1 ABOVE
+300 handed UP 0
+299 key 0
+301 down 1 1 1 OVER_KEYS
+301 handed POINTER_UP 2
+301 down 2 1 1 ABOVE
+300 arriving CANCEL 3
+100 handed CANCEL 0
+301 arriving POINTER_UP 3
+100 down 0 1 0 ABOVE
+301 down 0 1 1 UNPLACED
+300 down 1 1 1 OVER_KEYS
+299 arriving CANCEL 1
+299 arriving POINTER_DOWN 2
+299 down 0 0 1 OVER_KEYS
+299 down 1 1 1 ABOVE
+299 down 1 1 1 ABOVE
+1 down 0 0 1 ABOVE
+300 handed POINTER_UP 0
+100 handed UP 0
+300 handed POINTER_DOWN 1
+301 handed UP 0
+1 arriving MOVE 1
+299 arriving DOWN 2
+299 down 1 1 1 OVER_KEYS
+100 arriving CANCEL 3
+100 arriving POINTER_DOWN 1
+301 handed POINTER_UP 0
+300 down 1 1 0 UNPLACED
+301 key 1
+1 handed CANCEL 0
+300 arriving POINTER_DOWN 1
+301 handed POINTER_UP 2
+100 down 1 1 1 UNPLACED
+300 down 1 1 1 UNPLACED
+301 arriving POINTER_UP 3
+100 down 0 1 0 ABOVE
+301 handed POINTER_UP 1
+100 handed POINTER_DOWN 2
+299 handed UP 2
+1 arriving CANCEL 1
+100 arriving UP 3
+100 arriving MOVE 3
+299 handed MOVE 2
+1 handed DOWN 1
+100 handed POINTER_DOWN 2
+301 key 0
+100 down 1 1 1 UNPLACED
+301 arriving POINTER_DOWN 2
+300 handed POINTER_DOWN 1
+100 down 2 1 1 ABOVE
+299 handed DOWN 0
+299 down 0 1 1 ABOVE
+300 down 2 1 1 UNPLACED
+300 handed UP 0
+301 handed POINTER_DOWN 0
+299 handed UP 0
+1 key 0
+100 key 1
+301 down 2 1 1 OVER_KEYS
+300 arriving POINTER_DOWN 1
+301 arriving MOVE 3
+299 handed MOVE 1
+100 arriving CANCEL 2
+new
+100 arriving UP 2
+299 down 0 1 1 UNPLACED
+1 down 2 1 1 UNPLACED
+300 down 0 0 1 OVER_KEYS
+299 down 0 1 1 UNPLACED
+1 arriving UP 2
+300 key 1
+300 down 2 1 1 OVER_KEYS
+301 handed UP 1
+301 arriving MOVE 1
+299 handed DOWN 2
+300 arriving POINTER_DOWN 1
+301 key 1
+300 down 1 1 1 ABOVE
+1 handed POINTER_DOWN 2
+1 arriving POINTER_UP 2
+1 down 0 0 0 UNPLACED
+301 down 1 0 1 ABOVE
+299 down 2 1 1 ABOVE
+1 down 2 1 1 ABOVE
+299 arriving POINTER_DOWN 2
+1 arriving POINTER_DOWN 3
+300 handed CANCEL 1
+1 down 2 0 1 ABOVE
+301 arriving DOWN 2
+1 handed DOWN 2
+300 down 0 1 1 ABOVE
+1 down 0 1 1 OVER_KEYS
+299 arriving POINTER_UP 3
+1 arriving POINTER_DOWN 2
+1 handed POINTER_UP 1
+300 key 0
+299 handed MOVE 2
+299 handed DOWN 1
+299 down 0 1 1 ABOVE
+1 down 0 1 1 UNPLACED
+300 handed UP 1
+301 down 0 1 1 UNPLACED
+299 arriving POINTER_DOWN 3
+299 down 1 1 1 OVER_KEYS
+1 arriving POINTER_DOWN 3
+301 down 1 1 1 OVER_KEYS
+299 down 2 1 0 UNPLACED
+new
+300 handed DOWN 2
+299 handed CANCEL 2
+100 down 0 1 1 UNPLACED
+300 down 0 1 1 OVER_KEYS
+1 handed CANCEL 2
+301 handed POINTER_UP 0
+1 handed CANCEL 2
+301 handed POINTER_UP 2
+300 down 0 0 1 ABOVE
+1 down 1 1 0 OVER_KEYS
+300 down 1 0 1 ABOVE
+300 down 1 1 1 ABOVE
+1 handed POINTER_DOWN 0
+100 down 0 0 1 UNPLACED
+301 arriving DOWN 1
+1 down 1 1 1 UNPLACED
+1 down 2 1 1 OVER_KEYS
+100 down 2 1 1 ABOVE
+301 handed DOWN 2
+301 arriving MOVE 2
+100 down 2 1 1 OVER_KEYS
+300 down 0 1 1 UNPLACED
+301 handed UP 1
+301 handed UP 0
+299 down 2 0 1 ABOVE
+299 handed UP 0
+new
+301 handed MOVE 0
+301 down 0 0 1 OVER_KEYS
+100 arriving DOWN 1
+300 arriving POINTER_DOWN 3
+1 arriving CANCEL 1
+300 down 2 1 0 UNPLACED
+299 down 0 1 0 OVER_KEYS
+300 down 0 1 0 ABOVE
+100 down 0 1 1 ABOVE
+300 handed DOWN 1
+300 handed CANCEL 0
+299 down 0 1 1 UNPLACED
+1 arriving UP 3
+300 handed CANCEL 0
+1 down 1 1 0 UNPLACED
+300 down 0 1 0 ABOVE
+1 arriving UP 3
+100 handed CANCEL 0
+299 down 0 1 1 OVER_KEYS
+301 down 2 1 1 ABOVE
+100 handed DOWN 2
+299 down 1 1 1 OVER_KEYS
+100 handed UP 1
+1 down 0 1 1 ABOVE
+300 arriving POINTER_DOWN 3
+299 handed UP 0
+1 down 2 1 0 OVER_KEYS
+1 down 1 1 1 UNPLACED
+100 key 1
+299 down 2 1 1 ABOVE
+1 down 2 1 1 OVER_KEYS
+1 down 0 1 1 ABOVE
+300 handed MOVE 2
+299 handed DOWN 1
+300 down 2 1 1 ABOVE
+301 handed UP 2
+300 down 0 1 1 OVER_KEYS
+300 down 2 1 1 OVER_KEYS
+100 down 2 1 1 UNPLACED
+301 down 2 1 1 UNPLACED
+1 down 0 1 1 OVER_KEYS
+301 down 0 1 1 ABOVE
+299 arriving CANCEL 2
+299 down 2 1 1 ABOVE
+299 down 2 1 1 ABOVE
+100 handed POINTER_DOWN 0
+299 handed MOVE 2
+100 key 0
+300 handed POINTER_DOWN 1
+100 arriving UP 3
+301 arriving POINTER_UP 3
+300 down 2 1 1 ABOVE
+100 down 2 1 1 OVER_KEYS
+299 handed UP 2
+1 down 0 1 0 OVER_KEYS
+1 handed MOVE 1
+301 arriving UP 3
+299 down 2 0 0 OVER_KEYS
+301 key 1
+301 down 2 1 1 OVER_KEYS
+100 arriving POINTER_DOWN 3
+1 down 0 1 1 UNPLACED
+100 down 2 0 0 UNPLACED
+301 down 2 1 1 OVER_KEYS
+100 down 2 1 0 ABOVE
+300 arriving DOWN 2
+299 down 1 1 1 ABOVE
+301 arriving UP 3
+300 arriving UP 2
+299 down 0 1 1 UNPLACED
+299 down 1 0 0 UNPLACED
+301 down 2 1 1 OVER_KEYS
+100 arriving CANCEL 2
+301 handed CANCEL 2
+301 down 0 1 0 OVER_KEYS
+299 down 1 1 1 OVER_KEYS
+301 handed CANCEL 0
+299 down 0 1 1 OVER_KEYS
+100 arriving POINTER_DOWN 3
+100 down 0 1 1 OVER_KEYS
+100 handed CANCEL 0
+299 handed UP 2
+299 handed MOVE 0
+1 handed CANCEL 2
+100 arriving DOWN 1
+299 arriving UP 3
+100 down 2 1 0 ABOVE
+299 handed POINTER_DOWN 1
+1 handed MOVE 2
+301 down 0 1 1 UNPLACED
+299 arriving CANCEL 3
+1 handed UP 2
+300 handed POINTER_DOWN 2
+300 down 2 1 1 ABOVE
+300 down 1 1 0 OVER_KEYS
+299 handed POINTER_UP 2
+301 arriving POINTER_DOWN 3
+301 down 0 1 0 UNPLACED
+299 down 0 1 1 ABOVE
+new
+301 handed DOWN 2
+301 handed DOWN 1
+300 arriving CANCEL 2
+1 down 1 1 1 ABOVE
+300 down 0 0 1 UNPLACED
+301 down 0 1 1 UNPLACED
+301 down 2 1 1 OVER_KEYS
+299 down 1 1 1 OVER_KEYS
+300 key 0
+100 arriving DOWN 2
+299 handed CANCEL 0
+100 down 0 1 1 OVER_KEYS
+1 down 0 1 1 ABOVE
+300 handed POINTER_UP 1
+1 key 1
+100 handed DOWN 2
+301 down 1 1 1 UNPLACED
+301 handed MOVE 1
+300 arriving POINTER_DOWN 3
+100 arriving DOWN 1
+301 key 0
+299 handed POINTER_DOWN 1
+299 handed POINTER_DOWN 2
+300 arriving CANCEL 2
+100 handed POINTER_DOWN 2
+299 key 1
+300 handed MOVE 2
+1 down 2 1 0 UNPLACED
+1 handed DOWN 2
+100 key 0
+301 handed DOWN 0
+301 arriving POINTER_DOWN 3
+300 down 0 1 1 ABOVE
+299 handed CANCEL 2
+100 key 0
+300 down 1 1 1 ABOVE
+301 down 0 0 1 UNPLACED
+300 handed UP 2
+1 handed MOVE 0
+100 down 1 1 1 ABOVE
+1 handed POINTER_DOWN 2
+100 handed DOWN 0
+299 arriving CANCEL 2
+1 handed POINTER_UP 1
+301 down 2 1 1 ABOVE
+100 arriving POINTER_DOWN 1
+300 down 2 1 1 UNPLACED
+299 handed DOWN 2
+1 handed MOVE 1
+301 handed DOWN 0
+1 handed CANCEL 0
+301 down 2 1 1 OVER_KEYS
+300 down 0 1 1 UNPLACED
+1 handed UP 2
+299 down 1 1 1 ABOVE
+300 handed POINTER_DOWN 2
+300 down 1 1 1 OVER_KEYS
+299 handed MOVE 0
+300 key 0
+301 down 1 0 1 OVER_KEYS
+301 handed MOVE 0
+301 key 1
+300 handed MOVE 2
+100 key 0
+100 down 0 1 0 UNPLACED
+100 handed DOWN 0
+301 key 1
+301 down 2 1 1 ABOVE
+300 handed POINTER_UP 1
+100 handed POINTER_UP 0
+301 arriving POINTER_UP 1
+1 arriving CANCEL 2
+1 down 2 1 1 UNPLACED
+1 arriving MOVE 3
+299 handed MOVE 1
+1 handed CANCEL 0
+300 down 2 1 1 ABOVE
+299 arriving DOWN 1
+300 arriving DOWN 3
+301 down 2 1 1 ABOVE
+new
+1 down 2 0 1 UNPLACED
+1 down 1 1 1 UNPLACED
+1 down 1 1 1 OVER_KEYS
+1 down 0 1 1 UNPLACED
+100 handed UP 1
+301 arriving MOVE 1
+301 arriving POINTER_UP 1
+1 handed POINTER_DOWN 0
+100 handed UP 2
+300 down 0 1 1 UNPLACED
+1 down 2 1 1 UNPLACED
+299 down 1 1 1 ABOVE
+100 down 0 1 1 OVER_KEYS
+301 down 2 1 1 OVER_KEYS
+300 key 1
+100 down 0 1 1 OVER_KEYS
+1 down 0 1 0 OVER_KEYS
+100 down 1 1 1 UNPLACED
+1 arriving CANCEL 1
+300 handed DOWN 2
+301 key 0
+100 key 0
+301 key 1
+299 arriving POINTER_DOWN 3
+301 key 0
+301 handed CANCEL 2
+1 arriving POINTER_UP 1
+1 down 2 1 1 OVER_KEYS
+301 arriving POINTER_DOWN 3
+299 handed MOVE 0
+1 down 1 1 1 UNPLACED
+100 handed DOWN 2
+299 down 1 1 1 OVER_KEYS
+301 arriving POINTER_UP 2
+301 arriving UP 2
+100 down 0 1 1 ABOVE
+301 arriving DOWN 1
+301 down 1 1 1 OVER_KEYS
+300 handed UP 1
+299 down 1 1 1 ABOVE
+1 down 2 1 1 OVER_KEYS
+299 handed POINTER_DOWN 1
+1 down 1 1 1 UNPLACED
+1 down 0 1 0 OVER_KEYS
+300 arriving POINTER_DOWN 3
+1 handed POINTER_UP 0
+new
+299 arriving CANCEL 2
+100 handed CANCEL 1
+1 down 1 1 1 ABOVE
+301 handed POINTER_DOWN 0
+300 handed CANCEL 1
+299 arriving POINTER_UP 2
+301 arriving MOVE 2
+1 key 0
+300 handed UP 1
+300 handed POINTER_UP 2
+300 arriving POINTER_UP 1
+299 key 1
+100 handed POINTER_DOWN 0
+new
+301 down 0 1 1 OVER_KEYS
+100 handed CANCEL 1
+300 arriving POINTER_DOWN 3
+100 arriving DOWN 1
+300 down 0 1 1 UNPLACED
+299 down 0 1 1 UNPLACED
+299 handed POINTER_UP 2
+300 arriving MOVE 3
+1 down 0 0 1 OVER_KEYS
+1 arriving POINTER_DOWN 3
+299 handed POINTER_DOWN 0
+1 down 0 1 1 OVER_KEYS
+301 down 0 1 0 OVER_KEYS
+100 handed UP 1
+1 handed DOWN 2
+100 handed POINTER_UP 1
+1 arriving POINTER_DOWN 2
+301 down 1 1 1 UNPLACED
+100 down 1 1 1 OVER_KEYS
+300 down 0 1 1 UNPLACED
+1 handed DOWN 0
+100 handed CANCEL 1
+300 handed CANCEL 1
+299 arriving POINTER_UP 3
+299 handed UP 2
+100 down 1 1 1 ABOVE
+100 key 0
+300 down 2 1 0 UNPLACED
+299 arriving DOWN 1
+299 down 2 1 0 UNPLACED
+300 handed DOWN 0
+1 handed POINTER_DOWN 2
+299 down 1 1 1 ABOVE
+1 down 1 1 1 ABOVE
+299 key 0
+100 down 0 1 1 ABOVE
+300 down 2 1 1 ABOVE
+1 down 0 1 1 ABOVE
+299 down 1 1 1 OVER_KEYS
+1 handed CANCEL 0
+100 key 1
+300 down 1 1 1 OVER_KEYS
+299 handed DOWN 0
+100 down 1 1 1 ABOVE
+301 handed UP 2
+301 down 0 1 0 UNPLACED
+100 arriving POINTER_DOWN 3
+1 down 1 1 1 ABOVE
+100 arriving DOWN 3
+301 handed MOVE 1
+1 handed CANCEL 2
+100 handed MOVE 2
+300 down 0 1 1 ABOVE
+1 key 0
+300 down 0 1 1 ABOVE
+300 down 1 1 1 UNPLACED
+1 handed POINTER_DOWN 0
+100 arriving UP 2
+100 arriving UP 3
+100 handed POINTER_DOWN 1
+1 handed UP 2
+300 handed CANCEL 2
+1 handed POINTER_DOWN 1
+100 handed POINTER_DOWN 2
+1 arriving POINTER_DOWN 1
+299 arriving DOWN 3
+301 arriving DOWN 1
+1 handed DOWN 1
+100 key 1
+299 handed MOVE 0
+100 handed POINTER_DOWN 2
+100 arriving MOVE 1
+301 key 0
+299 handed MOVE 0
+299 handed DOWN 2
+1 down 2 1 0 ABOVE
+300 down 2 1 1 UNPLACED
+300 down 0 1 1 UNPLACED
+299 down 1 1 1 UNPLACED
+1 key 0
+300 key 0
+300 key 0
+300 arriving CANCEL 2
+299 handed POINTER_UP 2
+100 down 0 1 1 OVER_KEYS
+299 down 2 1 1 OVER_KEYS
+100 down 1 1 1 OVER_KEYS
+301 down 0 1 1 ABOVE
+299 arriving DOWN 1
+299 down 2 0 1 ABOVE
+299 handed POINTER_UP 1
+300 down 0 1 1 ABOVE
+new
+1 key 0
+299 down 1 1 0 UNPLACED
+100 handed POINTER_DOWN 1
+301 down 1 1 1 OVER_KEYS
+1 key 0
+299 key 1
+301 arriving DOWN 3
+100 handed DOWN 1
+301 down 1 1 1 UNPLACED
+300 down 0 1 1 OVER_KEYS
+300 key 0
+300 arriving POINTER_DOWN 1
+1 handed POINTER_UP 0
+301 handed UP 1
+100 arriving UP 1
+1 arriving UP 3
+301 handed POINTER_UP 1
+299 down 2 0 1 OVER_KEYS
+299 arriving CANCEL 2
+1 arriving POINTER_DOWN 2
+100 handed POINTER_UP 2
+299 down 1 1 1 ABOVE
+1 handed UP 1
+301 down 0 1 1 ABOVE
+1 arriving DOWN 2
+new
+301 down 2 1 1 ABOVE
+299 key 0
+1 down 1 1 0 ABOVE
+301 handed POINTER_DOWN 2
+100 down 1 1 1 UNPLACED
+299 handed POINTER_DOWN 2
+299 down 1 1 0 OVER_KEYS
+300 arriving CANCEL 1
+299 down 2 1 1 ABOVE
+301 handed POINTER_UP 1
+100 down 0 1 1 OVER_KEYS
+100 key 1
+299 down 1 0 1 OVER_KEYS
+300 arriving UP 1
+300 arriving MOVE 2
+300 down 1 1 1 UNPLACED
+300 down 0 1 0 ABOVE
+100 arriving UP 3
+299 down 0 1 1 ABOVE
+100 down 1 1 1 UNPLACED
+1 handed MOVE 0
+301 down 2 1 1 UNPLACED
+299 down 0 1 1 OVER_KEYS
+100 handed DOWN 2
+1 handed POINTER_DOWN 1
+301 arriving UP 2
+1 arriving POINTER_DOWN 3
+new
+301 down 0 1 1 UNPLACED
+301 arriving CANCEL 1
+100 down 1 1 0 UNPLACED
+1 down 1 1 1 OVER_KEYS
+300 down 1 1 0 ABOVE
+299 arriving DOWN 3
+299 key 0
+1 down 2 1 1 OVER_KEYS
+300 arriving MOVE 3
+1 down 0 1 1 OVER_KEYS
+300 down 2 1 1 ABOVE
+300 arriving UP 2
+100 handed MOVE 2
+300 down 1 1 1 ABOVE
+299 handed POINTER_UP 2
+1 handed POINTER_UP 2
+300 down 0 1 1 OVER_KEYS
+299 key 1
+1 down 0 1 0 OVER_KEYS
+100 key 0
+301 down 2 1 1 OVER_KEYS
+300 down 0 1 0 UNPLACED
+301 handed UP 2
+299 down 2 0 0 OVER_KEYS
+1 down 0 1 1 OVER_KEYS
+299 down 1 1 1 ABOVE
+1 down 2 1 1 ABOVE
+300 handed CANCEL 2
+100 down 2 1 1 UNPLACED
+300 arriving UP 2
+301 handed POINTER_UP 0
+1 down 1 1 1 UNPLACED
+299 arriving DOWN 1
+300 down 1 1 1 ABOVE
+300 down 2 1 1 ABOVE
+100 handed CANCEL 0
+1 down 2 1 1 OVER_KEYS
+1 down 2 1 1 ABOVE
+300 down 0 1 1 UNPLACED
+1 arriving POINTER_DOWN 1
+301 down 2 1 1 UNPLACED
+1 arriving UP 3
+299 handed POINTER_DOWN 1
+301 arriving POINTER_DOWN 1
+100 down 0 1 1 ABOVE
+1 arriving MOVE 3
+100 handed POINTER_DOWN 2
+100 key 0
+new
+301 handed MOVE 1
+299 key 1
+1 arriving DOWN 2
+300 down 1 1 0 ABOVE
+301 key 1
+299 arriving CANCEL 2
+1 handed POINTER_DOWN 0
+301 down 1 1 0 ABOVE
+300 handed MOVE 0
+301 handed UP 1
+100 arriving CANCEL 2
+301 handed DOWN 0
+1 handed CANCEL 0
+300 arriving MOVE 3
+299 handed DOWN 0
+301 handed POINTER_UP 0
+299 handed MOVE 2
+301 down 2 1 1 OVER_KEYS
+299 down 1 1 1 OVER_KEYS
+100 arriving POINTER_DOWN 1
+1 down 0 0 1 UNPLACED
+300 arriving MOVE 3
+100 handed MOVE 2
+299 down 1 1 1 ABOVE
+300 handed POINTER_DOWN 0
+100 down 0 1 0 ABOVE
+100 handed MOVE 2
+300 handed UP 0
+301 handed DOWN 2
+301 down 0 1 1 ABOVE
+100 handed POINTER_DOWN 2
+301 down 2 0 1 ABOVE
+301 down 1 1 1 UNPLACED
+100 down 0 1 1 OVER_KEYS
+1 key 0
+100 handed MOVE 1
+301 handed MOVE 0
+100 handed POINTER_DOWN 2
+299 down 2 0 1 OVER_KEYS
+301 down 0 1 1 OVER_KEYS
+300 handed MOVE 2
+301 handed MOVE 0
+301 down 1 1 1 ABOVE
+299 handed CANCEL 0
+299 handed MOVE 2
+1 handed DOWN 1
+100 down 2 1 1 OVER_KEYS
+301 down 2 1 1 ABOVE
+301 handed POINTER_UP 2
+100 key 0
+300 handed MOVE 1
+300 down 0 1 1 ABOVE
+1 down 0 1 1 OVER_KEYS
+300 down 0 1 1 UNPLACED
+1 down 0 1 1 ABOVE
+100 down 0 0 1 ABOVE
+100 key 1
+300 handed POINTER_DOWN 0
+299 down 1 1 1 UNPLACED
+300 handed POINTER_UP 0
+new
+300 down 0 1 1 UNPLACED
+300 down 2 1 1 UNPLACED
+1 key 0
+1 handed DOWN 2
+299 down 1 1 1 OVER_KEYS
+299 handed DOWN 2
+301 arriving POINTER_UP 1
+300 arriving MOVE 2
+1 arriving POINTER_DOWN 3
+301 down 0 0 1 ABOVE
+300 arriving DOWN 1
+299 handed CANCEL 1
+1 down 2 1 1 OVER_KEYS
+299 down 0 1 1 UNPLACED
+299 down 1 0 1 OVER_KEYS
+300 down 0 1 1 ABOVE
+300 key 0
+301 down 2 1 0 UNPLACED
+300 down 2 1 1 ABOVE
+299 down 0 1 1 ABOVE
+300 handed POINTER_DOWN 2
+100 arriving MOVE 3
+100 handed DOWN 1
+1 down 0 1 1 ABOVE
+299 down 2 1 1 OVER_KEYS
+1 down 0 1 1 UNPLACED
+300 handed POINTER_UP 0
+100 down 2 1 1 ABOVE
+301 down 0 1 1 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+299 down 2 1 1 ABOVE
+301 arriving POINTER_DOWN 1
+100 handed POINTER_UP 1
+299 key 0
+300 arriving MOVE 3
+301 down 0 1 1 UNPLACED
+299 handed CANCEL 1
+299 down 2 1 1 OVER_KEYS
+299 key 0
+301 down 1 1 1 OVER_KEYS
+299 handed POINTER_DOWN 2
+301 key 0
+1 key 0
+301 key 1
+300 handed UP 1
+301 down 0 1 1 ABOVE
+299 arriving CANCEL 2
+300 handed POINTER_UP 1
+1 arriving UP 1
+1 down 1 1 0 ABOVE
+299 arriving POINTER_UP 1
+299 down 1 1 1 UNPLACED
+299 handed POINTER_UP 0
+299 handed DOWN 2
+301 arriving UP 2
+301 handed MOVE 1
+299 down 0 1 1 UNPLACED
+301 handed CANCEL 1
+301 handed POINTER_DOWN 2
+299 handed POINTER_UP 0
+100 down 0 1 0 ABOVE
+100 down 0 1 0 ABOVE
+301 down 1 1 1 OVER_KEYS
+1 down 2 1 1 ABOVE
+299 handed DOWN 1
+301 arriving DOWN 1
+300 handed CANCEL 2
+300 arriving POINTER_UP 2
+299 down 2 1 1 ABOVE
+1 arriving MOVE 1
+1 handed UP 1
+299 handed POINTER_UP 2
+299 handed MOVE 1
+301 arriving POINTER_UP 3
+100 handed CANCEL 0
+100 key 1
+300 handed POINTER_UP 1
+301 key 0
+299 down 1 0 1 ABOVE
+1 down 1 0 1 UNPLACED
+1 handed DOWN 0
+100 handed DOWN 0
+1 handed CANCEL 2
+299 key 0
+100 handed POINTER_DOWN 1
+100 handed UP 2
+300 down 1 1 1 ABOVE
+299 down 1 1 1 UNPLACED
+100 down 1 1 1 ABOVE
+1 handed CANCEL 1
+100 down 2 1 1 OVER_KEYS
+301 key 0
+301 handed UP 0
+100 down 2 1 1 OVER_KEYS
+300 arriving UP 1
+301 handed POINTER_UP 0
+300 handed DOWN 0
+1 down 1 1 1 UNPLACED
+301 handed DOWN 1
+299 down 2 1 1 OVER_KEYS
+300 arriving MOVE 1
+300 arriving POINTER_DOWN 1
+100 down 2 1 1 ABOVE
+1 handed POINTER_DOWN 1
+300 down 1 1 1 ABOVE
+100 arriving UP 1
+300 handed POINTER_DOWN 2
+299 arriving MOVE 1
+300 handed POINTER_UP 1
+100 down 2 1 1 UNPLACED
+1 arriving MOVE 1
+299 handed POINTER_DOWN 1
+100 handed UP 1
+1 down 0 1 1 OVER_KEYS
+1 handed CANCEL 1
+1 key 1
+299 arriving MOVE 3
+301 down 2 0 1 OVER_KEYS
+301 arriving CANCEL 3
+1 arriving CANCEL 3
+301 handed POINTER_UP 1
+100 down 2 0 0 OVER_KEYS
+299 down 1 1 1 ABOVE
+299 down 2 1 1 UNPLACED
+300 down 2 1 1 OVER_KEYS
+1 down 0 1 1 UNPLACED
+299 arriving MOVE 1
+100 handed UP 0
+100 handed CANCEL 0
+301 down 0 1 1 UNPLACED
+299 down 2 1 1 UNPLACED
+299 handed POINTER_DOWN 0
+300 down 0 1 0 UNPLACED
+301 handed UP 1
+1 handed MOVE 0
+300 arriving POINTER_UP 1
+299 arriving CANCEL 1
+100 key 0
+300 down 1 1 1 UNPLACED
+301 down 1 1 1 OVER_KEYS
+1 down 0 1 1 OVER_KEYS
+300 handed CANCEL 2
+301 handed DOWN 2
+100 key 0
+300 down 1 1 1 UNPLACED
+301 handed DOWN 1
+100 arriving POINTER_UP 2
+299 down 1 1 1 OVER_KEYS
+100 down 1 1 1 OVER_KEYS
+1 arriving MOVE 3
+300 handed POINTER_DOWN 2
+100 arriving MOVE 1
+301 arriving MOVE 2
+new
+301 handed DOWN 2
+299 handed DOWN 0
+301 down 1 1 1 UNPLACED
+100 down 2 1 1 ABOVE
+100 down 0 0 1 UNPLACED
+100 down 0 1 1 UNPLACED
+301 down 0 1 1 UNPLACED
+299 down 0 1 1 OVER_KEYS
+300 down 2 1 1 UNPLACED
+299 handed CANCEL 2
+299 handed UP 1
+1 handed UP 0
+301 handed DOWN 0
+100 down 1 1 1 UNPLACED
+301 handed POINTER_DOWN 2
+1 handed POINTER_UP 1
+1 arriving CANCEL 2
+301 down 2 0 1 OVER_KEYS
+1 down 2 1 1 OVER_KEYS
+100 handed POINTER_DOWN 0
+100 down 0 1 1 OVER_KEYS
+300 down 2 0 1 UNPLACED
+300 handed POINTER_UP 1
+299 down 0 1 0 ABOVE
+301 down 0 1 1 OVER_KEYS
+299 down 0 1 1 ABOVE
+100 down 0 1 1 UNPLACED
+301 down 1 1 1 OVER_KEYS
+1 down 2 1 1 ABOVE
+299 down 0 1 1 ABOVE
+100 down 2 0 0 ABOVE
+1 handed CANCEL 1
+1 handed POINTER_UP 0
+299 arriving MOVE 1
+301 handed POINTER_UP 1
+300 arriving POINTER_UP 1
+301 key 1
+299 key 0
+299 handed CANCEL 1
+299 key 0
+1 handed DOWN 1
+300 handed POINTER_UP 0
+100 down 2 1 1 OVER_KEYS
+300 handed POINTER_UP 1
+100 handed CANCEL 0
+301 down 2 1 1 OVER_KEYS
+1 down 2 1 1 ABOVE
+301 down 2 0 1 ABOVE
+1 arriving CANCEL 3
+299 handed CANCEL 1
+300 down 2 1 1 OVER_KEYS
+1 handed DOWN 2
+100 arriving DOWN 3
+301 key 0
+300 down 2 1 1 ABOVE
+301 handed CANCEL 2
+299 handed POINTER_UP 2
+299 down 0 1 1 UNPLACED
+299 arriving POINTER_DOWN 3
+new
+301 handed CANCEL 0
+300 down 2 1 1 OVER_KEYS
+301 down 0 1 1 ABOVE
+100 key 0
+301 handed DOWN 0
+100 handed CANCEL 0
+301 down 1 1 1 OVER_KEYS
+299 down 0 1 0 UNPLACED
+301 key 0
+299 down 1 1 1 UNPLACED
+1 arriving MOVE 1
+100 handed UP 2
+1 key 0
+100 handed DOWN 2
+1 down 1 1 1 ABOVE
+300 handed MOVE 0
+300 key 1
+299 key 0
+301 down 1 1 1 OVER_KEYS
+299 arriving POINTER_DOWN 2
+301 down 1 1 1 ABOVE
+100 down 0 1 1 ABOVE
+1 down 2 0 1 ABOVE
+299 down 0 1 1 UNPLACED
+299 arriving UP 2
+300 down 1 1 1 UNPLACED
+301 arriving POINTER_DOWN 3
+new
+100 arriving POINTER_DOWN 2
+100 arriving UP 2
+300 down 2 1 1 OVER_KEYS
+1 down 2 1 1 UNPLACED
+100 handed POINTER_UP 0
+1 key 1
+100 handed POINTER_DOWN 2
+1 down 2 1 1 OVER_KEYS
+100 handed MOVE 1
+299 key 1
+299 down 2 1 1 OVER_KEYS
+299 down 0 1 1 UNPLACED
+299 handed POINTER_DOWN 0
+100 down 1 0 1 OVER_KEYS
+1 down 0 1 1 OVER_KEYS
+301 down 2 1 0 ABOVE
+1 down 1 1 1 OVER_KEYS
+300 key 0
+299 arriving CANCEL 3
+100 arriving POINTER_UP 3
+100 handed POINTER_UP 2
+300 arriving UP 3
+100 down 1 1 1 ABOVE
+100 arriving MOVE 3
+300 arriving CANCEL 2
+301 arriving UP 1
+100 key 0
+100 handed POINTER_DOWN 2
+300 down 1 1 1 UNPLACED
+1 down 1 0 1 OVER_KEYS
+301 down 2 1 0 OVER_KEYS
+100 down 2 1 1 OVER_KEYS
+1 down 2 1 0 OVER_KEYS
+1 handed MOVE 0
+299 down 0 1 1 UNPLACED
+1 key 1
+100 arriving POINTER_UP 1
+300 down 1 1 1 ABOVE
+1 handed UP 2
+301 key 0
+100 down 0 1 1 OVER_KEYS
+1 arriving UP 3
+299 down 0 1 1 ABOVE
+299 down 1 1 1 OVER_KEYS
+300 down 1 1 1 UNPLACED
+new
+300 handed POINTER_UP 1
+100 handed POINTER_UP 1
+100 down 0 1 0 ABOVE
+100 arriving DOWN 2
+301 key 1
+300 handed UP 0
+100 down 1 0 1 UNPLACED
+1 down 1 0 1 ABOVE
+300 handed MOVE 2
+100 down 1 1 1 UNPLACED
+299 down 0 1 0 OVER_KEYS
+299 down 1 1 1 ABOVE
+100 handed POINTER_UP 1
+299 handed MOVE 1
+1 down 1 1 1 ABOVE
+300 arriving MOVE 1
+300 handed DOWN 0
+1 handed UP 1
+300 handed POINTER_DOWN 0
+100 handed MOVE 0
+300 handed MOVE 2
+301 arriving CANCEL 2
+301 down 2 0 1 ABOVE
+299 down 0 1 1 OVER_KEYS
+301 down 0 0 1 OVER_KEYS
+100 down 0 1 0 UNPLACED
+299 down 0 1 1 OVER_KEYS
+301 handed POINTER_DOWN 0
+1 key 1
+100 down 2 1 1 OVER_KEYS
+299 down 0 0 1 ABOVE
+100 down 0 1 1 ABOVE
+300 down 2 1 1 OVER_KEYS
+100 key 0
+100 down 1 1 0 UNPLACED
+100 arriving MOVE 3
+300 key 0
+299 handed UP 2
+300 handed DOWN 1
+301 arriving CANCEL 2
+1 arriving DOWN 2
+301 down 2 1 1 OVER_KEYS
+299 down 0 1 1 ABOVE
+1 down 0 1 1 OVER_KEYS
+100 arriving DOWN 3
+301 arriving UP 2
+1 down 2 1 1 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+1 key 0
+1 arriving POINTER_DOWN 2
+299 arriving UP 2
+300 arriving DOWN 3
+299 down 0 1 0 OVER_KEYS
+299 handed POINTER_UP 0
+1 down 0 1 1 OVER_KEYS
+299 down 0 1 1 OVER_KEYS
+1 down 1 0 0 OVER_KEYS
+300 handed UP 0
+1 down 0 1 1 UNPLACED
+100 down 1 1 1 OVER_KEYS
+new
+100 arriving DOWN 2
+100 down 2 1 1 UNPLACED
+299 arriving UP 3
+100 key 0
+299 arriving UP 1
+new
+1 down 0 1 0 OVER_KEYS
+1 down 2 0 1 UNPLACED
+301 arriving CANCEL 1
+300 key 1
+299 down 1 1 1 ABOVE
+300 handed DOWN 0
+301 arriving UP 2
+1 handed CANCEL 0
+299 down 1 1 1 OVER_KEYS
+300 handed POINTER_UP 0
+299 handed POINTER_DOWN 0
+300 handed DOWN 1
+300 arriving MOVE 2
+1 down 2 0 1 UNPLACED
+299 key 1
+301 key 1
+new
+1 arriving POINTER_UP 1
+301 down 1 1 1 UNPLACED
+301 arriving UP 1
+300 down 2 1 1 OVER_KEYS
+299 arriving DOWN 2
+301 down 1 1 1 UNPLACED
+new
+299 arriving MOVE 3
+1 down 2 1 1 ABOVE
+1 down 2 0 1 UNPLACED
+299 handed UP 1
+301 arriving CANCEL 2
+301 arriving POINTER_DOWN 3
+301 key 1
+299 down 1 1 1 ABOVE
+301 handed DOWN 0
+1 arriving UP 2
+100 handed POINTER_UP 2
+299 arriving UP 3
+1 down 2 1 1 UNPLACED
+100 handed POINTER_DOWN 2
+1 down 1 1 1 ABOVE
+300 handed UP 1
+299 down 2 1 0 OVER_KEYS
+1 arriving POINTER_DOWN 3
+100 arriving MOVE 3
+100 arriving DOWN 3
+100 arriving MOVE 3
+100 arriving DOWN 1
+300 down 1 1 0 ABOVE
+100 down 0 0 1 UNPLACED
+100 key 0
+300 arriving POINTER_UP 2
+1 down 1 1 1 ABOVE
+1 key 0
+299 arriving DOWN 1
+100 handed UP 1
+100 handed DOWN 0
+1 key 1
+300 arriving DOWN 1
+300 down 1 1 1 UNPLACED
+300 handed POINTER_DOWN 0
+1 down 0 1 1 OVER_KEYS
+1 down 2 0 1 ABOVE
+301 down 1 1 1 OVER_KEYS
+1 arriving DOWN 2
+300 arriving DOWN 3
+299 down 2 1 1 ABOVE
+301 down 2 0 1 OVER_KEYS
+300 arriving UP 2
+301 down 0 1 1 UNPLACED
+1 down 1 0 1 OVER_KEYS
+1 handed POINTER_UP 0
+100 down 1 1 1 ABOVE
+300 key 0
+1 key 0
+299 key 1
+1 handed POINTER_DOWN 1
+new
+1 arriving POINTER_DOWN 1
+100 arriving POINTER_DOWN 3
+299 handed UP 1
+300 down 0 1 1 OVER_KEYS
+1 key 1
+301 handed DOWN 0
+301 down 1 1 1 UNPLACED
+300 down 1 1 1 OVER_KEYS
+301 down 0 1 1 UNPLACED
+301 down 2 1 1 ABOVE
+300 handed POINTER_DOWN 2
+299 handed MOVE 2
+1 down 0 1 1 UNPLACED
+301 arriving UP 3
+301 down 1 1 1 ABOVE
+1 down 0 1 1 ABOVE
+300 handed DOWN 2
+301 handed CANCEL 1
+new
+100 handed MOVE 2
+300 handed POINTER_DOWN 2
+1 down 1 1 1 OVER_KEYS
+299 down 2 1 1 OVER_KEYS
+100 handed MOVE 0
+301 down 0 1 1 ABOVE
+100 handed MOVE 1
+299 down 1 1 1 OVER_KEYS
+300 handed DOWN 2
+301 handed POINTER_DOWN 1
+1 down 1 1 1 OVER_KEYS
+1 arriving POINTER_DOWN 2
+301 arriving POINTER_DOWN 1
+299 down 2 1 1 OVER_KEYS
+301 arriving POINTER_UP 1
+301 arriving POINTER_UP 1
+301 down 1 1 1 OVER_KEYS
+299 arriving DOWN 1
+301 handed UP 1
+100 handed POINTER_UP 0
+300 handed UP 0
+300 handed DOWN 0
+1 handed POINTER_DOWN 0
+299 down 1 1 1 UNPLACED
+new
+301 down 1 1 0 OVER_KEYS
+300 handed POINTER_UP 2
+301 key 1
+1 down 0 1 1 OVER_KEYS
+299 handed POINTER_UP 1
+299 down 0 1 1 ABOVE
+100 arriving MOVE 2
+299 arriving CANCEL 2
+301 down 1 1 0 ABOVE
+100 down 0 1 0 ABOVE
+299 handed UP 1
+1 down 2 1 1 OVER_KEYS
+1 down 1 1 1 UNPLACED
+300 key 0
+1 handed UP 0
+1 down 1 0 1 OVER_KEYS
+300 down 2 1 1 ABOVE
+1 arriving MOVE 2
+1 handed UP 1
+100 handed UP 1
+300 key 1
+300 arriving CANCEL 1
+100 arriving UP 1
+300 handed DOWN 1
+300 key 1
+100 handed DOWN 2
+301 arriving UP 3
+1 down 0 1 0 ABOVE
+301 arriving DOWN 2
+299 key 1
+300 down 0 1 1 UNPLACED
+300 handed DOWN 0
+1 handed POINTER_DOWN 2
+300 handed CANCEL 1
+299 handed UP 1
+100 down 0 1 1 UNPLACED
+1 arriving MOVE 3
+1 arriving POINTER_DOWN 1
+100 down 2 1 1 OVER_KEYS
+1 down 1 1 1 UNPLACED
+301 handed CANCEL 2
+299 handed DOWN 1
+299 down 2 1 1 ABOVE
+301 handed CANCEL 1
+299 handed CANCEL 2
+300 handed DOWN 0
+1 handed UP 1
+1 down 2 1 1 OVER_KEYS
+1 down 1 1 1 ABOVE
+300 down 1 1 1 ABOVE
+301 key 1
+301 key 0
+301 down 0 1 1 OVER_KEYS
+300 handed DOWN 2
+100 down 0 1 1 UNPLACED
+301 arriving UP 2
+1 handed POINTER_DOWN 0
+100 down 1 1 1 OVER_KEYS
+300 down 1 1 1 OVER_KEYS
+299 handed CANCEL 1
+301 handed DOWN 2
+300 arriving DOWN 2
+1 handed DOWN 2
+300 down 2 1 1 ABOVE
+299 arriving CANCEL 2
+100 down 2 1 1 ABOVE
+301 arriving POINTER_DOWN 3
+300 arriving POINTER_UP 1
+100 key 0
+100 arriving UP 1
+100 arriving POINTER_DOWN 1
+1 down 2 1 1 ABOVE
+100 key 1
+1 down 1 0 1 ABOVE
+301 down 0 1 1 OVER_KEYS
+301 down 2 1 1 OVER_KEYS
+299 down 2 1 1 OVER_KEYS
+299 arriving POINTER_DOWN 2
+300 key 0
+100 key 0
+299 down 2 1 1 UNPLACED
+301 key 0
+299 down 0 0 1 OVER_KEYS
+301 handed MOVE 1
+300 handed CANCEL 2
+1 handed DOWN 1
+1 arriving MOVE 1
+1 handed POINTER_UP 2
+1 handed MOVE 2
+301 down 0 1 1 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+100 down 0 1 1 OVER_KEYS
+1 down 1 1 1 ABOVE
+100 handed MOVE 0
+300 arriving MOVE 3
+301 down 0 1 1 ABOVE
+301 arriving UP 3
+300 down 0 1 1 OVER_KEYS
+100 down 1 1 1 ABOVE
+100 down 1 1 1 UNPLACED
+301 arriving UP 1
+300 down 1 1 1 OVER_KEYS
+299 handed POINTER_UP 2
+1 key 1
+301 handed UP 2
+300 down 0 1 1 OVER_KEYS
+300 arriving MOVE 1
+1 handed CANCEL 1
+299 down 2 1 1 ABOVE
+300 down 1 1 1 OVER_KEYS
+301 handed DOWN 1
+1 key 1
+1 down 0 1 1 OVER_KEYS
+100 down 1 1 1 UNPLACED
+1 handed MOVE 1
+100 handed UP 0
+100 handed UP 1
+300 down 0 1 1 UNPLACED
+301 key 1
+300 key 0
+1 arriving CANCEL 2
+1 down 1 1 1 OVER_KEYS
+299 down 0 1 1 OVER_KEYS
+100 handed POINTER_DOWN 0
+1 down 2 1 1 OVER_KEYS
+1 down 0 0 1 OVER_KEYS
+1 handed UP 0
+299 handed POINTER_UP 2
+1 down 1 1 1 ABOVE
+1 handed MOVE 0
+1 handed MOVE 0
+301 key 1
+1 down 1 1 1 UNPLACED
+300 handed MOVE 1
+300 handed UP 0
+300 arriving POINTER_UP 3
+300 down 0 1 1 OVER_KEYS
+100 handed POINTER_UP 2
+301 key 0
+301 down 0 1 0 OVER_KEYS
+1 key 0
+300 key 0
+1 handed MOVE 0
+300 down 1 1 1 ABOVE
+299 arriving MOVE 2
+299 arriving MOVE 1
+300 key 0
+1 handed POINTER_DOWN 0
+300 handed DOWN 0
+299 handed CANCEL 0
+100 down 0 1 1 OVER_KEYS
+100 down 0 1 1 ABOVE
+301 arriving DOWN 3
+299 down 1 0 0 ABOVE
+100 handed UP 2
+301 down 0 1 0 OVER_KEYS
+301 down 1 1 1 UNPLACED
+100 down 1 1 1 ABOVE
+300 down 2 1 1 ABOVE
+300 down 0 1 1 ABOVE
+300 down 1 1 0 ABOVE
+300 handed DOWN 2
+100 down 2 0 1 OVER_KEYS
+301 down 1 1 1 UNPLACED
+1 key 1
+300 handed DOWN 1
+299 handed MOVE 1
+1 handed POINTER_DOWN 2
+299 handed CANCEL 0
+300 handed CANCEL 2
+300 arriving MOVE 1
+301 down 0 1 0 ABOVE
+1 handed MOVE 2
+300 handed DOWN 2
+300 down 1 1 1 OVER_KEYS
+1 arriving POINTER_UP 3
+100 down 2 1 1 ABOVE
+299 down 0 1 1 OVER_KEYS
+300 down 1 1 0 UNPLACED
+301 down 1 1 1 ABOVE
+299 down 2 1 1 ABOVE
+301 down 1 1 0 OVER_KEYS
+1 down 1 1 1 UNPLACED
+299 handed UP 1
+1 down 0 1 1 OVER_KEYS
+100 handed POINTER_DOWN 0
+300 down 2 1 1 OVER_KEYS
+300 handed CANCEL 1
+1 handed POINTER_UP 0
+299 handed CANCEL 2
+300 key 0
+100 down 1 1 1 ABOVE
+299 arriving UP 3
+1 handed POINTER_UP 1
+299 arriving POINTER_UP 1
+100 down 1 1 1 OVER_KEYS
+301 arriving DOWN 2
+301 down 1 1 0 UNPLACED
+301 key 0
+300 down 0 1 1 OVER_KEYS
+100 handed DOWN 2
+100 down 1 1 1 OVER_KEYS
+100 handed UP 2
+100 arriving POINTER_DOWN 3
+1 down 1 0 1 ABOVE
+299 down 0 0 1 UNPLACED
+299 arriving POINTER_UP 2
+300 handed POINTER_DOWN 1
+300 down 2 0 0 UNPLACED
+1 down 1 1 1 ABOVE
+100 down 1 1 1 ABOVE
+299 down 2 1 1 UNPLACED
+1 down 2 1 0 OVER_KEYS
+299 down 2 0 1 ABOVE
+301 handed POINTER_DOWN 2
+100 handed POINTER_DOWN 2
+100 handed CANCEL 1
+300 handed POINTER_DOWN 1
+300 down 0 1 1 OVER_KEYS
+1 down 0 1 1 UNPLACED
+301 down 1 1 1 ABOVE
+300 down 1 1 0 ABOVE
+1 down 2 1 1 UNPLACED
+100 down 0 0 1 OVER_KEYS
+300 arriving POINTER_DOWN 2
+1 handed DOWN 1
+100 down 2 1 1 ABOVE
+100 handed MOVE 0
+300 down 1 1 1 ABOVE
+301 down 1 1 1 ABOVE
+299 down 2 0 1 ABOVE
+100 arriving POINTER_UP 1
+301 handed POINTER_UP 0
+299 down 2 1 0 ABOVE
+new
+1 handed POINTER_UP 1
+300 arriving UP 1
+299 down 1 1 0 ABOVE
+299 handed POINTER_DOWN 1
+100 handed POINTER_UP 2
+1 down 1 1 1 ABOVE
+1 down 1 1 1 UNPLACED
+299 handed CANCEL 1
+100 down 2 1 1 UNPLACED
+300 arriving UP 1
+301 arriving POINTER_UP 3
+299 key 0
+1 handed POINTER_UP 2
+299 key 0
+1 key 0
+1 handed MOVE 0
+1 down 0 1 1 ABOVE
+301 down 1 1 1 UNPLACED
+1 arriving DOWN 3
+300 arriving POINTER_UP 1
+1 down 0 0 0 ABOVE
+299 arriving CANCEL 1
+299 arriving CANCEL 3
+100 down 0 1 1 OVER_KEYS
+1 handed CANCEL 0
+299 key 0
+301 handed POINTER_DOWN 2
+new
+new
+301 handed CANCEL 1
+299 arriving CANCEL 3
+299 key 1
+299 handed CANCEL 1
+299 handed POINTER_DOWN 2
+1 down 1 1 1 UNPLACED
+299 arriving POINTER_DOWN 1
+299 handed MOVE 2
+301 arriving UP 3
+100 handed CANCEL 0
+301 down 2 1 1 ABOVE
+1 down 1 1 1 UNPLACED
+1 handed DOWN 2
+300 arriving DOWN 3
+300 key 0
+1 handed UP 2
+100 down 0 1 1 ABOVE
+301 down 0 0 1 ABOVE
+299 down 1 0 1 ABOVE
+300 down 1 1 1 OVER_KEYS
+100 handed POINTER_DOWN 0
+300 handed POINTER_DOWN 1
+1 arriving UP 2
+100 down 1 1 1 UNPLACED
+299 arriving POINTER_UP 3
+299 down 1 0 1 UNPLACED
+300 down 1 1 1 OVER_KEYS
+300 handed POINTER_DOWN 0
+301 down 0 1 1 OVER_KEYS
+100 down 0 1 1 UNPLACED
+301 down 0 1 1 OVER_KEYS
+1 down 0 1 1 ABOVE
+100 arriving MOVE 2
+1 handed CANCEL 1
+1 down 0 0 1 OVER_KEYS
+301 arriving DOWN 3
+301 arriving POINTER_DOWN 1
+100 down 2 0 1 OVER_KEYS
+301 down 1 1 1 OVER_KEYS
+1 arriving UP 1
+100 handed DOWN 2
+100 down 1 1 1 OVER_KEYS
+301 down 2 1 1 OVER_KEYS
+1 key 0
+301 down 0 1 1 UNPLACED
+299 handed UP 1
+299 key 0
+301 key 0
+100 key 0
+1 down 1 1 0 UNPLACED
+301 down 2 1 1 ABOVE
+1 down 0 0 0 OVER_KEYS
+1 down 2 1 1 UNPLACED
+301 key 0
+301 arriving UP 3
+100 down 2 1 1 UNPLACED
+301 down 2 1 1 ABOVE
+299 down 2 1 1 UNPLACED
+300 handed UP 2
+301 down 0 1 1 UNPLACED
+100 down 0 1 1 UNPLACED
+299 down 1 1 1 OVER_KEYS
+1 down 0 1 1 OVER_KEYS
+100 key 1
+1 down 0 1 1 UNPLACED
+299 arriving DOWN 1
+new
+1 down 0 0 1 UNPLACED
+301 down 0 1 1 ABOVE
+299 arriving DOWN 2
+301 handed MOVE 1
+1 handed POINTER_DOWN 2
+301 down 0 0 1 UNPLACED
+299 handed POINTER_UP 1
+100 handed POINTER_DOWN 1
+1 arriving POINTER_DOWN 1
+100 down 0 1 1 OVER_KEYS
+301 arriving UP 3
+301 handed DOWN 2
+100 arriving POINTER_UP 3
+299 down 1 1 1 UNPLACED
+300 down 1 1 1 ABOVE
+301 arriving POINTER_DOWN 2
+300 down 0 1 1 UNPLACED
+300 down 2 1 1 UNPLACED
+300 down 0 1 1 OVER_KEYS
+299 down 1 1 1 OVER_KEYS
+299 down 1 1 1 UNPLACED
+301 handed DOWN 2
+301 down 0 1 1 UNPLACED
+299 arriving DOWN 2
+299 down 1 1 1 ABOVE
+301 down 1 1 1 UNPLACED
+100 arriving UP 2
+1 key 0
+1 handed UP 1
+1 down 0 1 1 ABOVE
+100 down 2 1 1 ABOVE
+1 down 1 1 1 OVER_KEYS
+100 handed POINTER_UP 1
+301 arriving CANCEL 2
+300 handed DOWN 1
+300 down 2 1 1 OVER_KEYS
+100 down 1 1 1 UNPLACED
+299 arriving MOVE 3
+300 down 2 1 1 ABOVE
+301 arriving MOVE 3
+301 handed POINTER_DOWN 2
+301 arriving UP 1
+301 down 1 1 1 ABOVE
+300 down 2 1 1 UNPLACED
+300 down 1 1 1 OVER_KEYS
+299 arriving POINTER_DOWN 1
+299 down 0 1 1 ABOVE
+100 down 2 1 1 OVER_KEYS
+100 arriving CANCEL 3
+100 key 0
+1 down 2 1 1 UNPLACED
+300 arriving DOWN 3
+1 down 1 1 1 ABOVE
+301 key 0
+299 down 2 1 1 UNPLACED
+299 arriving POINTER_UP 2
+300 key 0
+300 key 1
+301 handed MOVE 0
+1 key 0
+299 arriving CANCEL 2
+100 handed POINTER_DOWN 2
+300 down 2 0 1 OVER_KEYS
+299 handed CANCEL 1
+1 key 1
+300 arriving POINTER_UP 1
+301 down 1 0 0 OVER_KEYS
+301 handed CANCEL 0
+1 handed POINTER_DOWN 1
+300 down 1 1 1 OVER_KEYS
+299 down 1 1 1 UNPLACED
+301 key 0
+100 down 0 1 1 OVER_KEYS
+100 handed CANCEL 2
+301 down 1 1 0 OVER_KEYS
+299 arriving UP 3
+100 down 0 1 1 ABOVE
+299 down 2 0 1 ABOVE
+301 handed MOVE 1
+300 arriving UP 1
+301 handed MOVE 2
+300 down 2 1 1 ABOVE
+300 key 1
+301 arriving POINTER_DOWN 1
+100 down 2 1 1 UNPLACED
+300 arriving POINTER_UP 2
+300 handed DOWN 0
+299 down 2 1 1 OVER_KEYS
+300 arriving UP 3
+299 down 1 1 1 UNPLACED
+1 arriving CANCEL 3
+300 handed MOVE 0
+299 handed MOVE 0
+299 down 2 1 1 ABOVE
+100 handed CANCEL 0
+1 key 0
+300 handed DOWN 2
+299 down 0 0 1 UNPLACED
+100 down 1 0 1 UNPLACED
+300 down 0 1 1 OVER_KEYS
+1 down 0 1 1 UNPLACED
+299 handed MOVE 1
+300 down 0 1 1 ABOVE
+301 down 0 1 1 ABOVE
+300 down 1 1 1 OVER_KEYS
+300 key 0
+300 handed CANCEL 1
+new
+299 arriving CANCEL 1
+299 handed POINTER_DOWN 1
+300 down 1 1 1 UNPLACED
+1 down 0 1 1 ABOVE
+301 arriving POINTER_DOWN 3
+new
+300 arriving MOVE 3
+300 handed MOVE 0
+300 key 1
+1 arriving CANCEL 3
+300 handed DOWN 0
+1 handed MOVE 0
+300 down 2 1 1 UNPLACED
+1 down 0 0 0 ABOVE
+300 down 2 1 1 ABOVE
+1 arriving POINTER_DOWN 3
+1 down 0 1 1 UNPLACED
+300 down 0 1 1 OVER_KEYS
+300 arriving CANCEL 1
+301 arriving CANCEL 3
+299 arriving CANCEL 2
+1 down 1 0 1 UNPLACED
+100 arriving POINTER_UP 1
+301 down 0 1 1 OVER_KEYS
+299 arriving CANCEL 3
+301 down 0 1 1 UNPLACED
+300 handed DOWN 2
+300 arriving POINTER_UP 1
+301 down 0 1 1 OVER_KEYS
+301 down 0 1 1 ABOVE
+301 down 0 1 1 UNPLACED
+301 key 0
+1 arriving CANCEL 1
+301 down 1 1 1 ABOVE
+1 handed DOWN 0
+new
+299 handed MOVE 2
+100 key 0
+301 handed DOWN 2
+300 handed POINTER_DOWN 0
+301 handed DOWN 2
+301 down 0 1 1 OVER_KEYS
+300 arriving POINTER_UP 3
+1 arriving DOWN 3
+300 key 1
+100 arriving UP 3
+301 down 1 1 1 OVER_KEYS
+300 down 1 1 1 UNPLACED
+301 key 1
+1 handed UP 2
+299 arriving MOVE 3
+301 arriving POINTER_UP 2
+300 arriving UP 2
+1 arriving POINTER_DOWN 3
+100 key 0
+100 down 2 1 0 OVER_KEYS
+301 key 0
+299 arriving POINTER_UP 1
+301 down 1 1 1 OVER_KEYS
+1 arriving MOVE 3
+299 handed UP 0
+300 handed UP 1
+100 handed CANCEL 1
+299 key 0
+300 down 2 1 1 UNPLACED
+100 handed DOWN 1
+301 down 0 1 0 ABOVE
+299 down 2 1 1 ABOVE
+301 handed POINTER_UP 1
+299 arriving POINTER_UP 3
+299 handed MOVE 2
+299 arriving MOVE 3
+new
+100 down 2 0 1 OVER_KEYS
+299 handed CANCEL 2
+301 arriving POINTER_DOWN 1
+100 handed DOWN 1
+299 down 2 1 1 UNPLACED
+299 key 1
+100 down 0 1 1 UNPLACED
+300 arriving MOVE 2
+100 down 0 1 1 UNPLACED
+300 down 1 1 1 OVER_KEYS
+299 key 1
+299 down 1 1 1 ABOVE
+100 handed POINTER_DOWN 2
+1 down 1 1 1 UNPLACED
+299 key 0
+301 down 0 1 1 ABOVE
+1 handed DOWN 2
+1 handed POINTER_UP 2
+300 arriving UP 1
+301 arriving POINTER_UP 3
+1 down 2 1 1 UNPLACED
+301 down 2 1 1 ABOVE
+100 handed UP 0
+1 down 0 1 1 UNPLACED
+100 down 2 0 0 UNPLACED
+299 handed UP 0
+100 handed CANCEL 0
+299 arriving UP 3
+1 arriving POINTER_DOWN 2
+301 down 1 1 1 OVER_KEYS
+300 down 0 1 0 OVER_KEYS
+300 down 2 1 1 OVER_KEYS
+1 down 0 1 1 UNPLACED
+300 arriving POINTER_UP 2
+299 arriving UP 3
+1 key 0
+301 down 1 1 1 OVER_KEYS
+300 arriving POINTER_UP 3
+299 arriving CANCEL 1
+1 down 2 1 1 ABOVE
+301 arriving POINTER_UP 2
+299 key 1
+300 key 1
+new
+300 key 0
+301 down 1 1 1 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+100 down 1 1 0 ABOVE
+301 arriving CANCEL 3
+299 down 2 1 1 OVER_KEYS
+299 handed POINTER_UP 2
+300 down 0 1 1 OVER_KEYS
+300 down 2 1 1 UNPLACED
+100 arriving MOVE 2
+1 down 2 1 1 ABOVE
+1 arriving UP 2
+299 handed MOVE 1
+301 arriving UP 3
+1 down 1 1 1 OVER_KEYS
+1 arriving CANCEL 2
+300 handed POINTER_UP 1
+100 arriving POINTER_UP 1
+299 down 0 1 1 OVER_KEYS
+301 handed POINTER_DOWN 2
+300 handed DOWN 2
+300 handed CANCEL 2
+1 down 2 1 1 ABOVE
+100 handed MOVE 1
+301 arriving POINTER_UP 3
+300 handed UP 0
+299 arriving DOWN 3
+100 key 0
+301 down 1 0 0 OVER_KEYS
+301 arriving POINTER_DOWN 2
+301 down 1 1 1 UNPLACED
+100 down 1 1 1 ABOVE
+100 down 2 1 1 ABOVE
+299 handed CANCEL 0
+299 arriving UP 2
+1 handed POINTER_DOWN 2
+1 handed UP 0
+300 handed DOWN 0
+300 arriving DOWN 3
+301 down 1 1 1 OVER_KEYS
+301 down 1 1 1 UNPLACED
+100 arriving DOWN 2
+100 down 0 1 0 UNPLACED
+300 arriving POINTER_DOWN 1
+1 arriving CANCEL 3
+299 handed CANCEL 1
+300 key 1
+301 down 0 1 0 ABOVE
+100 down 0 1 1 OVER_KEYS
+100 down 1 1 1 ABOVE
+301 handed CANCEL 0
+1 handed POINTER_DOWN 2
+299 handed DOWN 2
+300 key 0
+1 down 2 1 1 UNPLACED
+300 down 1 1 1 ABOVE
+1 handed MOVE 2
+100 key 1
+100 arriving DOWN 1
+300 arriving POINTER_UP 3
+299 key 0
+100 down 0 0 1 ABOVE
+300 arriving UP 3
+301 down 1 1 1 OVER_KEYS
+301 handed POINTER_UP 1
+300 handed DOWN 0
+100 down 1 1 1 OVER_KEYS
+301 handed POINTER_DOWN 2
+300 arriving POINTER_UP 3
+100 down 1 0 1 ABOVE
+100 handed CANCEL 0
+301 arriving POINTER_DOWN 3
+300 key 0
+100 down 1 1 1 ABOVE
+299 down 0 1 0 ABOVE
+100 handed POINTER_DOWN 2
+299 arriving MOVE 3
+299 down 2 1 1 UNPLACED
+299 arriving POINTER_DOWN 3
+1 arriving POINTER_UP 2
+100 handed MOVE 1
+300 handed MOVE 1
+300 down 2 1 1 UNPLACED
+100 handed MOVE 1
+301 arriving DOWN 3
+301 down 2 1 1 UNPLACED
+300 handed DOWN 2
+301 down 0 1 1 OVER_KEYS
+1 down 1 1 1 ABOVE
+299 down 0 1 1 OVER_KEYS
+1 down 2 1 1 ABOVE
+1 down 2 1 0 OVER_KEYS
+1 down 2 1 1 ABOVE
+299 handed CANCEL 1
+299 arriving UP 2
+299 down 1 1 1 OVER_KEYS
+100 arriving POINTER_UP 2
+1 handed UP 1
+1 arriving DOWN 1
+1 arriving POINTER_UP 3
+300 key 1
+301 arriving UP 1
+301 arriving CANCEL 2
+300 arriving POINTER_DOWN 3
+1 down 1 1 0 OVER_KEYS
+100 handed UP 2
+100 down 1 1 0 OVER_KEYS
+300 down 0 1 1 UNPLACED
+1 handed UP 1
+301 arriving POINTER_UP 1
+301 down 2 1 1 UNPLACED
+300 down 0 1 1 OVER_KEYS
+299 handed DOWN 0
+301 key 0
+301 down 1 1 1 UNPLACED
+100 handed DOWN 1
+1 arriving DOWN 2
+1 key 1
+300 down 2 0 1 OVER_KEYS
+299 down 0 1 0 ABOVE
+1 down 1 1 1 OVER_KEYS
+299 down 2 0 1 UNPLACED
+299 down 2 0 1 UNPLACED
+299 key 0
+300 handed POINTER_DOWN 2
+100 handed MOVE 1
+299 handed POINTER_UP 1
+100 down 0 1 1 ABOVE
+1 down 0 1 1 ABOVE
+299 arriving MOVE 1
+301 arriving POINTER_UP 1
+100 handed POINTER_UP 0
+300 key 0
+100 down 1 1 1 ABOVE
+1 down 2 1 1 ABOVE
+300 handed DOWN 1
+100 down 1 1 1 ABOVE
+1 down 2 1 1 OVER_KEYS
+300 key 1
+1 key 1
+300 handed CANCEL 2
+new
+301 handed CANCEL 2
+100 down 0 1 1 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+100 down 0 1 1 ABOVE
+301 down 2 1 1 ABOVE
+301 handed UP 2
+new
+100 arriving CANCEL 3
+300 handed POINTER_UP 1
+100 down 1 1 1 OVER_KEYS
+301 handed DOWN 1
+299 handed CANCEL 2
+301 handed CANCEL 2
+300 arriving POINTER_UP 1
+300 arriving UP 2
+299 arriving CANCEL 1
+1 arriving POINTER_DOWN 1
+300 key 1
+299 down 1 1 0 UNPLACED
+301 handed MOVE 2
+300 down 2 1 1 OVER_KEYS
+100 down 1 1 0 UNPLACED
+100 down 0 1 1 OVER_KEYS
+300 arriving CANCEL 3
+301 key 0
+299 key 0
+100 handed UP 1
+301 down 2 1 1 ABOVE
+1 down 0 1 1 ABOVE
+300 down 1 1 0 ABOVE
+300 down 0 1 0 OVER_KEYS
+301 handed CANCEL 0
+300 down 2 1 1 ABOVE
+1 down 2 1 1 OVER_KEYS
+100 down 2 1 1 ABOVE
+300 arriving MOVE 1
+301 down 0 1 1 UNPLACED
+301 arriving POINTER_UP 1
+100 arriving MOVE 3
+100 down 1 1 1 UNPLACED
+100 down 0 1 1 ABOVE
+300 down 0 1 0 OVER_KEYS
+299 down 0 1 1 ABOVE
+299 handed MOVE 2
+299 key 0
+100 down 1 0 1 UNPLACED
+301 handed UP 2
+1 handed MOVE 1
+301 down 1 1 1 UNPLACED
+1 arriving POINTER_UP 3
+301 arriving CANCEL 3
+301 handed UP 0
+100 handed POINTER_DOWN 2
+301 handed MOVE 2
+301 handed POINTER_UP 2
+100 key 0
+300 handed UP 0
+300 down 0 1 1 UNPLACED
+100 key 0
+1 handed POINTER_UP 0
+301 key 0
+300 arriving UP 1
+301 down 1 1 1 OVER_KEYS
+301 down 0 1 1 OVER_KEYS
+100 down 2 1 1 OVER_KEYS
+299 handed DOWN 2
+300 down 0 1 1 OVER_KEYS
+301 down 1 0 1 OVER_KEYS
+100 down 1 1 1 OVER_KEYS
+300 down 0 1 1 ABOVE
+1 handed DOWN 0
+301 down 0 1 1 UNPLACED
+300 arriving UP 2
+1 down 0 0 1 ABOVE
+new
+300 handed CANCEL 0
+299 arriving UP 1
+300 key 0
+1 down 1 1 1 OVER_KEYS
+299 handed POINTER_DOWN 2
+300 arriving UP 3
+299 down 0 1 1 OVER_KEYS
+301 down 1 0 1 ABOVE
+300 down 1 0 1 OVER_KEYS
+301 down 2 1 1 UNPLACED
+299 arriving POINTER_DOWN 3
+100 down 2 1 1 ABOVE
+100 handed MOVE 2
+299 arriving POINTER_UP 2
+100 handed CANCEL 1
+300 handed POINTER_UP 0
+300 down 2 1 0 UNPLACED
+301 key 0
+301 down 1 1 1 ABOVE
+299 handed DOWN 2
+301 arriving MOVE 1
+301 down 2 1 1 UNPLACED
+300 down 1 1 1 OVER_KEYS
+301 handed UP 0
+1 down 1 1 1 UNPLACED
+299 arriving MOVE 3
+1 key 0
+299 key 0
+100 down 2 1 1 ABOVE
+300 handed CANCEL 1
+1 down 1 1 0 OVER_KEYS
+100 down 0 1 1 ABOVE
+1 key 1
+299 handed UP 2
+300 down 2 1 1 UNPLACED
+301 down 1 1 1 ABOVE
+299 down 0 1 1 ABOVE
+1 key 0
+299 down 2 0 0 OVER_KEYS
+100 down 0 1 1 UNPLACED
+1 handed DOWN 2
+300 key 0
+1 arriving MOVE 3
+100 handed DOWN 0
+1 arriving UP 3
+299 handed DOWN 0
+300 down 2 1 1 OVER_KEYS
+new
+299 key 0
+100 down 1 0 0 UNPLACED
+299 handed POINTER_DOWN 2
+299 down 0 1 1 OVER_KEYS
+301 down 2 1 1 UNPLACED
+299 down 2 1 1 ABOVE
+1 handed POINTER_DOWN 2
+300 arriving DOWN 3
+1 handed CANCEL 0
+299 down 2 1 1 ABOVE
+100 handed UP 0
+299 handed POINTER_DOWN 0
+100 down 2 0 1 OVER_KEYS
+100 handed MOVE 1
+299 handed UP 0
+1 down 1 1 1 OVER_KEYS
+301 arriving MOVE 2
+300 down 2 0 1 ABOVE
+300 key 0
+1 arriving DOWN 1
+301 handed DOWN 2
+301 handed DOWN 1
+301 down 1 1 1 UNPLACED
+300 arriving MOVE 1
+301 down 2 1 1 OVER_KEYS
+100 arriving POINTER_UP 1
+301 down 1 1 1 OVER_KEYS
+299 arriving UP 1
+299 handed MOVE 2
+301 handed CANCEL 1
+300 down 1 1 1 OVER_KEYS
+1 handed POINTER_UP 0
+100 key 0
+301 handed POINTER_UP 1
+299 down 1 1 1 ABOVE
+299 handed POINTER_DOWN 2
+299 down 0 0 1 ABOVE
+300 down 0 0 1 OVER_KEYS
+100 handed POINTER_UP 2
+100 handed POINTER_UP 1
+301 handed POINTER_UP 2
+300 handed DOWN 0
+1 down 0 1 1 ABOVE
+100 key 1
+301 key 0
+299 handed UP 0
+300 arriving CANCEL 2
+299 arriving DOWN 3
+300 key 0
+299 down 0 1 1 OVER_KEYS
+300 down 0 1 1 UNPLACED
+100 down 1 1 1 OVER_KEYS
+300 down 2 1 1 OVER_KEYS
+100 arriving CANCEL 2
+301 down 2 1 1 ABOVE
+100 down 0 1 0 UNPLACED
+301 arriving DOWN 2
+1 down 0 0 0 ABOVE
+301 handed UP 1
+301 key 1
+299 arriving CANCEL 2
+300 handed CANCEL 2
+300 handed POINTER_UP 0
+301 handed UP 1
+299 key 0
+100 handed POINTER_DOWN 0
+1 down 1 1 1 ABOVE
+301 handed MOVE 0
+1 arriving CANCEL 1
+299 down 0 1 1 UNPLACED
+300 handed MOVE 0
+1 handed POINTER_DOWN 1
+1 handed DOWN 2
+300 arriving DOWN 3
+1 down 0 0 1 UNPLACED
+300 down 2 1 1 OVER_KEYS
+1 down 1 0 0 OVER_KEYS
+301 key 0
+299 handed UP 2
+1 handed DOWN 2
+299 down 2 0 1 UNPLACED
+299 handed MOVE 2
+1 down 2 1 1 UNPLACED
+1 handed CANCEL 0
+1 key 1
+300 handed UP 0
+301 arriving POINTER_DOWN 1
+301 down 2 1 1 UNPLACED
+300 down 0 1 1 ABOVE
+299 down 0 0 0 OVER_KEYS
+100 down 2 0 1 OVER_KEYS
+299 down 0 1 1 ABOVE
+300 down 2 1 1 ABOVE
+299 handed MOVE 2
+1 down 2 1 1 OVER_KEYS
+301 key 1
+301 handed UP 1
+1 down 2 1 0 UNPLACED
+300 down 2 1 0 ABOVE
+100 handed DOWN 2
+301 arriving POINTER_DOWN 1
+301 arriving UP 2
+301 arriving UP 2
+1 arriving DOWN 1
+100 down 2 1 1 UNPLACED
+301 down 0 1 0 OVER_KEYS
+100 arriving POINTER_UP 3
+1 handed POINTER_UP 2
+100 down 1 1 0 ABOVE
+100 handed POINTER_UP 1
+299 down 2 1 1 OVER_KEYS
+300 arriving MOVE 2
+1 down 0 0 1 OVER_KEYS
+300 handed DOWN 1
+1 handed MOVE 0
+1 key 1
+100 key 0
+300 down 1 1 1 ABOVE
+300 key 0
+299 arriving DOWN 2
+299 down 1 1 1 UNPLACED
+299 down 1 1 1 OVER_KEYS
+299 down 1 1 1 ABOVE
+new
+300 handed POINTER_DOWN 1
+299 key 1
+301 key 0
+301 down 0 1 1 ABOVE
+300 handed POINTER_DOWN 2
+299 key 0
+300 arriving MOVE 3
+100 down 0 1 1 ABOVE
+1 handed CANCEL 0
+299 down 0 1 1 UNPLACED
+100 down 0 1 0 OVER_KEYS
+300 down 1 1 1 UNPLACED
+299 handed MOVE 2
+301 down 2 1 0 OVER_KEYS
+300 arriving MOVE 3
+301 down 0 1 1 OVER_KEYS
+299 arriving POINTER_DOWN 2
+300 handed MOVE 0
+299 down 2 1 0 OVER_KEYS
+100 handed MOVE 0
+301 arriving POINTER_UP 3
+301 down 1 1 0 UNPLACED
+100 arriving POINTER_UP 1
+100 handed CANCEL 0
+301 arriving UP 2
+299 handed MOVE 1
+100 down 2 1 1 OVER_KEYS
+299 down 2 1 0 UNPLACED
+301 key 0
+100 down 2 0 0 ABOVE
+299 down 0 1 1 UNPLACED
+301 arriving UP 1
+301 down 1 0 1 OVER_KEYS
+300 arriving DOWN 1
+1 down 2 0 1 ABOVE
+299 key 0
+301 key 0
+1 handed POINTER_DOWN 0
+301 handed UP 1
+100 down 1 1 1 UNPLACED
+299 down 2 1 1 OVER_KEYS
+100 down 2 1 1 UNPLACED
+100 down 0 0 1 ABOVE
+100 down 1 1 1 ABOVE
+300 down 1 1 0 OVER_KEYS
+299 handed CANCEL 0
+299 arriving UP 2
+100 down 2 0 1 OVER_KEYS
+1 arriving UP 3
+301 handed POINTER_DOWN 1
+100 down 0 0 0 ABOVE
+1 down 1 1 0 ABOVE
+299 key 0
+100 down 2 0 1 UNPLACED
+301 handed CANCEL 2
+301 key 0
+299 down 1 1 1 ABOVE
+1 down 2 1 0 OVER_KEYS
+300 arriving UP 3
+299 arriving MOVE 1
+301 arriving UP 1
+300 down 1 1 1 ABOVE
+100 down 2 1 1 UNPLACED
+100 arriving POINTER_DOWN 3
+299 down 0 1 1 OVER_KEYS
+100 down 1 1 1 ABOVE
+new
+1 handed POINTER_UP 0
+301 handed CANCEL 1
+300 handed DOWN 2
+new
+301 handed CANCEL 0
+1 down 2 1 0 OVER_KEYS
+1 handed CANCEL 1
+100 handed MOVE 2
+301 arriving CANCEL 3
+1 key 1
+100 key 1
+301 down 1 1 1 OVER_KEYS
+1 handed CANCEL 1
+301 handed UP 2
+300 down 2 1 1 UNPLACED
+100 arriving POINTER_UP 1
+301 down 0 1 1 OVER_KEYS
+1 handed CANCEL 1
+1 down 1 1 1 OVER_KEYS
+299 arriving UP 1
+new
+1 down 1 1 0 OVER_KEYS
+100 down 2 1 1 OVER_KEYS
+300 down 0 1 1 OVER_KEYS
+new
+1 down 1 1 1 ABOVE
+100 handed POINTER_DOWN 1
+300 down 2 1 1 ABOVE
+299 down 0 0 1 ABOVE
+300 down 2 1 0 UNPLACED
+300 handed CANCEL 0
+300 key 1
+299 arriving POINTER_UP 1
+300 key 1
+299 down 2 1 1 OVER_KEYS
+300 handed UP 0
+1 arriving UP 3
+300 handed POINTER_UP 2
+299 arriving MOVE 1
+300 down 2 1 1 ABOVE
+299 down 2 1 1 OVER_KEYS
+1 handed MOVE 1
+300 down 2 1 0 OVER_KEYS
+299 arriving POINTER_DOWN 3
+299 arriving MOVE 3
+100 arriving MOVE 3
+100 arriving POINTER_UP 1
+301 arriving UP 1
+301 arriving UP 3
+301 down 2 0 0 OVER_KEYS
+300 down 0 1 1 UNPLACED
+299 down 0 1 1 OVER_KEYS
+301 key 0
+299 arriving DOWN 2
+1 down 0 1 1 UNPLACED
+300 down 0 1 1 OVER_KEYS
+100 down 0 1 1 ABOVE
+1 down 0 1 1 OVER_KEYS
+299 down 1 1 1 OVER_KEYS
+301 down 2 1 1 OVER_KEYS
+299 handed POINTER_UP 1
+301 handed CANCEL 2
+1 down 2 1 1 UNPLACED
+300 down 1 1 1 OVER_KEYS
+100 handed DOWN 2
+299 down 1 1 1 UNPLACED
+300 down 1 1 1 UNPLACED
+299 down 2 1 1 OVER_KEYS
+1 arriving POINTER_DOWN 1
+1 down 0 1 0 ABOVE
+100 down 1 1 1 ABOVE
+301 handed DOWN 2
+1 down 1 1 1 UNPLACED
+300 arriving UP 2
+301 down 2 1 1 ABOVE
+1 key 0
+299 handed POINTER_UP 1
+1 key 0
+301 down 0 0 1 UNPLACED
+100 down 0 1 1 UNPLACED
+301 down 2 1 1 OVER_KEYS
+300 down 1 1 1 OVER_KEYS
+1 key 0
+1 key 0
+1 handed POINTER_DOWN 0
+299 down 2 1 0 ABOVE
+301 down 0 1 1 ABOVE
+1 arriving MOVE 2
+299 down 1 1 1 OVER_KEYS
+100 down 1 1 1 UNPLACED
+301 down 1 1 1 OVER_KEYS
+300 down 2 1 1 UNPLACED
+299 key 0
+301 down 2 1 1 ABOVE
+299 handed CANCEL 2
+300 key 0
+301 key 0
+1 arriving POINTER_DOWN 3
+1 down 1 0 0 ABOVE
+299 handed CANCEL 0
+299 down 2 1 1 ABOVE
+301 handed DOWN 1
+100 arriving POINTER_UP 3
+301 arriving UP 2
+100 arriving DOWN 3
+301 down 1 0 1 ABOVE
+1 arriving CANCEL 1
+299 arriving MOVE 3
+300 handed MOVE 2
+301 down 0 1 1 OVER_KEYS
+100 down 1 1 1 ABOVE
+1 down 1 1 1 UNPLACED
+1 handed DOWN 0
+299 handed POINTER_UP 0
+299 down 2 1 1 ABOVE
+299 down 1 1 1 OVER_KEYS
+100 handed DOWN 1
+100 down 0 0 1 OVER_KEYS
+300 handed DOWN 0
+300 down 2 1 1 ABOVE
+300 key 0
+300 down 0 1 1 UNPLACED
+100 down 2 1 1 ABOVE
+301 handed MOVE 2
+300 down 0 1 1 OVER_KEYS
+1 arriving POINTER_UP 3
+300 handed UP 1
+301 down 2 1 1 ABOVE
+301 down 1 1 1 ABOVE
+100 down 0 1 1 OVER_KEYS
+299 down 0 1 1 OVER_KEYS
+300 down 2 1 0 UNPLACED
+100 arriving UP 1
+301 down 2 1 1 ABOVE
+1 handed POINTER_DOWN 1
+299 down 1 0 1 ABOVE
+301 down 0 0 1 OVER_KEYS
+100 arriving DOWN 2
+100 key 0
+299 handed POINTER_UP 2
+100 down 2 1 1 OVER_KEYS
+300 handed MOVE 0
+301 down 2 1 1 ABOVE
+301 down 2 1 1 OVER_KEYS
+1 down 1 1 1 UNPLACED
+1 handed UP 2
+301 handed POINTER_DOWN 0
+100 handed POINTER_DOWN 0
+1 down 0 1 1 OVER_KEYS
+100 handed UP 2
+1 down 0 0 1 UNPLACED
+299 arriving DOWN 2
+100 handed UP 2
+301 arriving CANCEL 2
+1 arriving MOVE 2
+1 down 1 1 0 OVER_KEYS
+1 handed POINTER_DOWN 2
+299 arriving DOWN 1
+300 down 0 1 1 UNPLACED
+301 handed CANCEL 2
+301 down 2 1 1 OVER_KEYS
+1 down 1 1 1 UNPLACED
+300 key 1
+299 down 0 1 0 OVER_KEYS
+300 handed UP 2
+299 down 1 1 0 OVER_KEYS
+301 down 1 1 1 ABOVE
+1 handed DOWN 1
+299 down 1 1 1 ABOVE
+300 key 0
+100 key 0
+301 down 0 1 1 OVER_KEYS
+new
+299 down 2 1 1 UNPLACED
+1 handed POINTER_DOWN 1
+299 handed MOVE 2
+300 arriving MOVE 1
+1 handed POINTER_UP 0
+1 down 1 1 1 ABOVE
+1 down 1 1 1 ABOVE
+301 handed UP 1
+100 down 1 1 0 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+100 down 1 1 0 OVER_KEYS
+300 down 2 0 1 ABOVE
+299 down 1 1 1 OVER_KEYS
+100 key 1
+299 arriving POINTER_UP 1
+1 key 0
+100 down 1 1 1 ABOVE
+299 down 0 1 1 ABOVE
+300 arriving POINTER_UP 1
+100 down 1 1 1 OVER_KEYS
+1 arriving UP 2
+299 down 0 1 1 OVER_KEYS
+301 down 0 1 1 ABOVE
+299 down 1 1 1 OVER_KEYS
+300 down 0 1 1 UNPLACED
+300 arriving POINTER_DOWN 3
+new
+300 handed DOWN 0
+300 arriving DOWN 2
+1 handed MOVE 1
+300 down 2 1 0 ABOVE
+300 arriving MOVE 2
+100 arriving DOWN 1
+1 down 0 1 1 ABOVE
+299 arriving POINTER_DOWN 2
+1 down 0 1 0 UNPLACED
+300 down 0 1 1 ABOVE
+301 down 2 0 0 OVER_KEYS
+100 key 1
+301 down 2 0 1 UNPLACED
+1 handed UP 2
+299 handed POINTER_DOWN 2
+300 down 2 1 1 UNPLACED
+1 handed CANCEL 1
+300 arriving CANCEL 2
+new
+1 down 0 1 1 OVER_KEYS
+300 handed DOWN 0
+300 key 0
+301 handed DOWN 1
+299 down 1 0 1 ABOVE
+1 arriving POINTER_UP 1
+1 handed POINTER_DOWN 2
+299 handed UP 1
+299 down 0 1 1 UNPLACED
+301 handed MOVE 1
+100 down 1 1 0 OVER_KEYS
+300 down 0 1 1 OVER_KEYS
+299 down 1 1 1 OVER_KEYS
+301 key 0
+1 arriving MOVE 2
+301 arriving POINTER_UP 3
+299 down 0 1 1 OVER_KEYS
+299 down 1 1 1 ABOVE
+100 down 2 1 0 ABOVE
+100 handed POINTER_UP 2
+301 down 0 0 1 ABOVE
+100 arriving POINTER_DOWN 3
+1 arriving CANCEL 2
+300 down 0 1 1 OVER_KEYS
+100 arriving MOVE 3
+301 key 0
+299 down 1 1 1 UNPLACED
+299 down 2 1 1 ABOVE
+301 down 1 1 1 OVER_KEYS
+299 arriving POINTER_UP 3
+100 handed MOVE 2
+300 handed CANCEL 2
+100 down 1 1 1 ABOVE
+301 key 0
+299 key 1
+299 handed CANCEL 1
+1 handed POINTER_UP 2
+100 arriving POINTER_DOWN 2
+300 key 1
+301 down 1 1 1 ABOVE
+300 arriving CANCEL 2
+299 arriving CANCEL 2
+1 down 1 1 1 OVER_KEYS
+300 down 2 1 1 ABOVE
+1 handed MOVE 1
+299 arriving POINTER_DOWN 2
+300 handed CANCEL 0
+1 arriving UP 3
+301 key 0
+1 handed DOWN 2
+300 down 2 1 1 ABOVE
+300 down 1 1 1 ABOVE
+301 arriving DOWN 3
+100 down 0 0 1 OVER_KEYS
+100 down 2 1 1 OVER_KEYS
+100 down 0 1 0 OVER_KEYS
+100 handed POINTER_UP 2
+100 handed CANCEL 1
+1 handed UP 0
+300 key 0
+1 down 2 1 1 OVER_KEYS
+300 handed CANCEL 2
+1 arriving UP 1
+301 down 2 1 0 ABOVE
+100 key 1
+301 key 0
+1 arriving MOVE 1
+301 down 2 1 1 OVER_KEYS
+100 handed UP 2
+299 handed MOVE 2
+100 handed MOVE 0
+301 down 0 1 0 UNPLACED
+100 handed CANCEL 0
+300 down 2 1 0 ABOVE
+301 arriving UP 1
+300 key 0
+1 handed POINTER_UP 0
+100 arriving POINTER_UP 1
+299 arriving UP 2
+100 key 0
+301 key 1
+299 handed CANCEL 2
+1 arriving POINTER_UP 3
+300 arriving POINTER_UP 3
+100 down 1 1 1 ABOVE
+300 handed POINTER_UP 2
+300 handed POINTER_UP 2
+301 down 0 0 1 UNPLACED
+299 down 0 1 0 ABOVE
+299 down 0 1 1 ABOVE
+100 arriving POINTER_DOWN 3
+300 arriving CANCEL 1
+100 down 2 1 1 UNPLACED
+299 handed POINTER_DOWN 1
+299 down 1 1 0 UNPLACED
+1 handed CANCEL 2
+300 arriving POINTER_DOWN 1
+299 down 2 1 1 ABOVE
+1 handed POINTER_DOWN 0
+299 down 2 0 1 OVER_KEYS
+300 down 2 0 1 UNPLACED
+1 down 2 1 0 ABOVE
+300 arriving MOVE 2
+299 handed POINTER_UP 0
+301 arriving POINTER_UP 3
+299 arriving MOVE 3
+301 handed MOVE 0
+1 handed CANCEL 2
+1 down 2 1 1 ABOVE
+300 arriving MOVE 1
+299 handed MOVE 2
+301 down 1 1 0 UNPLACED
+299 down 1 1 1 ABOVE
+300 arriving CANCEL 3
+100 arriving MOVE 1
+301 key 1
+301 down 1 1 1 UNPLACED
+1 down 2 1 1 ABOVE
+100 key 0
+301 handed UP 1
+301 arriving DOWN 1
+299 key 0
+299 arriving MOVE 1
+299 down 0 1 1 OVER_KEYS
+300 down 1 1 1 UNPLACED
+300 handed POINTER_DOWN 1
+299 down 2 1 1 UNPLACED
+301 handed UP 0
+100 handed MOVE 2
+300 down 1 0 1 OVER_KEYS
+301 handed POINTER_UP 1
+301 handed POINTER_DOWN 2
+299 down 0 1 1 ABOVE
+100 handed UP 1
+299 handed MOVE 0
+299 arriving POINTER_DOWN 1
+100 key 1
+300 key 0
+100 arriving POINTER_UP 3
+301 handed DOWN 0
+100 down 2 1 0 ABOVE
+100 handed POINTER_DOWN 2
+300 handed MOVE 1
+300 handed MOVE 1
+300 down 2 1 1 ABOVE
+299 down 1 1 1 UNPLACED
+299 down 2 1 1 OVER_KEYS
+301 key 1
+1 down 1 1 1 ABOVE
+300 arriving MOVE 2
+299 handed MOVE 0
+100 handed UP 0
+301 handed POINTER_DOWN 1
+299 down 0 1 1 OVER_KEYS
+100 handed POINTER_UP 2
+299 down 1 1 1 OVER_KEYS
+301 down 1 1 1 UNPLACED
+300 key 0
+299 handed UP 0
+1 down 2 1 1 ABOVE
+100 down 1 1 1 ABOVE
+301 down 0 1 1 UNPLACED
+300 handed MOVE 1
+100 down 0 1 1 ABOVE
+299 down 0 1 1 UNPLACED
+1 down 2 1 1 OVER_KEYS
+299 down 0 0 1 UNPLACED
+100 handed POINTER_UP 0
+301 handed DOWN 2
+1 arriving UP 3
+1 down 0 1 1 OVER_KEYS
+1 down 2 1 1 UNPLACED
+300 down 1 1 1 ABOVE
+299 down 2 1 1 OVER_KEYS
+300 handed DOWN 1
+1 key 0
+301 arriving CANCEL 3
+1 down 2 1 1 UNPLACED
+301 arriving DOWN 1
+100 handed DOWN 2
+299 down 2 1 1 ABOVE
+300 handed POINTER_UP 0
+100 down 0 1 1 UNPLACED
+new
+1 arriving UP 1
+1 key 1
+100 handed CANCEL 2
+299 handed UP 1
+1 handed POINTER_DOWN 2
+100 handed POINTER_UP 1
+100 key 0
+100 handed MOVE 0
+100 handed UP 2
+300 down 2 1 1 ABOVE
+300 handed DOWN 1
+1 key 0
+100 down 2 1 1 OVER_KEYS
+300 handed POINTER_UP 2
+299 key 1
+1 arriving POINTER_DOWN 3
+301 down 2 0 1 ABOVE
+300 down 2 1 1 UNPLACED
+300 down 0 1 0 UNPLACED
+299 down 0 1 1 OVER_KEYS
+301 arriving POINTER_DOWN 1
+301 down 1 1 0 ABOVE
+100 arriving UP 1
+100 handed POINTER_DOWN 0
+1 arriving POINTER_DOWN 3
+301 key 1
+301 key 0
+299 arriving DOWN 1
+300 down 0 1 1 ABOVE
+301 down 1 1 1 UNPLACED
+301 handed MOVE 2
+1 key 0
+301 down 2 1 1 ABOVE
+300 arriving CANCEL 3
+100 handed MOVE 0
+1 arriving POINTER_DOWN 2
+299 arriving CANCEL 1
+301 key 1
+1 down 2 1 1 OVER_KEYS
+1 arriving UP 1
+301 handed POINTER_DOWN 2
+300 arriving POINTER_DOWN 2
+299 down 2 1 1 OVER_KEYS
+301 arriving POINTER_UP 3
+300 arriving MOVE 3
+299 key 0
+100 down 2 1 1 ABOVE
+299 down 1 1 1 ABOVE
+299 arriving MOVE 1
+1 handed UP 2
+301 down 1 1 1 OVER_KEYS
+300 down 1 1 1 OVER_KEYS
+300 down 0 0 1 OVER_KEYS
+1 handed POINTER_DOWN 2
+100 down 0 0 1 ABOVE
+299 down 1 1 0 ABOVE
+299 handed CANCEL 2
+300 down 2 1 1 ABOVE
+100 down 1 1 1 OVER_KEYS
+301 handed UP 2
+300 down 2 0 0 OVER_KEYS
+1 down 2 0 0 ABOVE
+301 down 0 1 0 OVER_KEYS
+100 down 0 1 1 OVER_KEYS
+299 down 1 1 1 ABOVE
+300 down 2 1 1 UNPLACED
+1 arriving DOWN 1
+1 handed UP 0
+301 handed UP 2
+300 key 0
+299 down 1 1 1 UNPLACED
+301 handed CANCEL 2
+299 handed CANCEL 2
+299 down 1 1 1 UNPLACED
+301 arriving UP 1
+299 down 0 1 1 UNPLACED
+299 down 0 1 1 OVER_KEYS
+299 arriving DOWN 1
+100 down 2 1 1 UNPLACED
+100 arriving CANCEL 3
+301 handed MOVE 0
+299 handed CANCEL 2
+1 down 0 1 1 OVER_KEYS
+100 down 0 1 1 UNPLACED
+301 handed POINTER_DOWN 1
+299 handed POINTER_UP 1
+301 down 0 1 0 ABOVE
+100 arriving POINTER_UP 3
+301 handed CANCEL 0
+301 down 0 0 1 UNPLACED
+299 down 2 1 1 OVER_KEYS
+301 handed DOWN 1
+1 handed MOVE 2
+100 down 2 0 1 UNPLACED
+299 down 0 0 1 UNPLACED
+100 down 2 1 1 OVER_KEYS
+299 arriving CANCEL 2
+301 down 0 1 1 ABOVE
+301 arriving POINTER_DOWN 2
+299 down 1 1 0 OVER_KEYS
+299 down 0 1 1 ABOVE
+new
+1 handed DOWN 1
+299 down 1 0 1 UNPLACED
+300 arriving POINTER_DOWN 3
+299 handed CANCEL 1
+301 down 0 1 1 ABOVE
+1 down 1 1 1 OVER_KEYS
+100 down 2 1 1 OVER_KEYS
+299 handed POINTER_DOWN 2
+1 down 1 1 1 UNPLACED
+1 handed UP 2
+1 down 1 1 1 UNPLACED
+1 arriving CANCEL 1
+1 down 1 1 1 OVER_KEYS
+100 down 0 0 1 UNPLACED
+301 handed POINTER_UP 1
+100 down 2 1 1 OVER_KEYS
+301 down 2 1 1 OVER_KEYS
+301 handed UP 0
+299 arriving POINTER_DOWN 2
+1 key 0
+300 down 2 1 0 UNPLACED
+1 arriving POINTER_DOWN 2
+100 down 2 1 1 ABOVE
+1 arriving POINTER_DOWN 3
+100 arriving MOVE 3
+1 down 1 1 1 OVER_KEYS
+301 down 0 1 1 OVER_KEYS
+300 down 1 1 0 ABOVE
+1 down 2 0 1 OVER_KEYS
+100 arriving DOWN 2
+301 down 0 1 0 UNPLACED
+301 handed POINTER_UP 2
+299 handed DOWN 1
+1 down 0 1 1 UNPLACED
+301 down 2 1 1 UNPLACED
+300 handed UP 2
+100 arriving UP 2
+100 down 0 0 1 UNPLACED
+300 handed DOWN 0
+301 handed POINTER_UP 0
+100 handed POINTER_UP 1
+299 handed MOVE 1
+299 arriving CANCEL 2
+299 down 1 1 1 UNPLACED
+1 handed POINTER_UP 1
+300 handed CANCEL 2
+301 down 1 1 1 UNPLACED
+100 handed POINTER_UP 1
+100 down 0 1 1 UNPLACED
+299 handed POINTER_DOWN 1
+301 down 1 1 0 OVER_KEYS
+1 arriving POINTER_UP 3
+301 down 2 1 0 ABOVE
+100 arriving MOVE 1
+300 handed POINTER_DOWN 0
+299 down 1 1 1 UNPLACED
+100 handed CANCEL 1
+1 down 1 1 1 UNPLACED
+299 handed POINTER_UP 1
+300 down 0 1 1 OVER_KEYS
+299 down 2 1 0 UNPLACED
+301 handed DOWN 2
+300 handed DOWN 2
+100 handed UP 0
+301 down 2 0 1 OVER_KEYS
+299 handed CANCEL 0
+301 down 1 1 1 OVER_KEYS
+1 down 2 1 1 OVER_KEYS
+100 down 2 0 1 UNPLACED
+100 arriving CANCEL 1
+300 down 2 1 1 UNPLACED
+300 arriving POINTER_DOWN 1
+1 arriving CANCEL 2
+300 handed POINTER_DOWN 0
+300 handed UP 0
+1 down 0 1 1 OVER_KEYS
+299 key 0
+100 handed MOVE 2
+299 arriving DOWN 2
+100 down 1 1 1 ABOVE
+300 key 0
+300 arriving UP 1
+301 arriving CANCEL 3
+1 arriving MOVE 3
+301 arriving CANCEL 3
+100 arriving CANCEL 1
+100 down 0 1 1 OVER_KEYS
+300 handed DOWN 1
+301 arriving UP 1
+1 key 1
+300 down 1 1 1 UNPLACED
+301 down 1 1 1 OVER_KEYS
+1 handed MOVE 1
+301 key 0
+100 arriving CANCEL 2
+300 down 0 1 1 ABOVE
+299 handed POINTER_UP 0
+299 handed MOVE 2
+300 down 0 0 1 OVER_KEYS
+300 down 1 1 1 UNPLACED
+1 handed UP 1
+299 down 0 1 1 ABOVE
+100 handed MOVE 0
+301 handed MOVE 2
+300 down 1 1 0 UNPLACED
+299 down 0 1 1 UNPLACED
+301 handed UP 2
+299 handed UP 2
+301 handed CANCEL 0
+299 handed POINTER_UP 2
+299 key 0
+300 arriving UP 1
+299 arriving UP 3
+300 handed POINTER_UP 1
+301 arriving POINTER_DOWN 3
+299 key 0
+299 arriving POINTER_DOWN 3
+1 down 1 1 1 OVER_KEYS
+299 arriving POINTER_UP 1
+301 handed MOVE 2
+1 down 2 1 1 ABOVE
+301 down 1 1 1 UNPLACED
+100 handed POINTER_DOWN 2
+300 handed POINTER_DOWN 1
+1 down 0 1 1 ABOVE
+1 handed MOVE 1
+100 handed UP 1
+100 handed POINTER_DOWN 0
+299 down 0 1 1 OVER_KEYS
+1 down 2 1 1 UNPLACED
+1 down 0 1 1 OVER_KEYS
+1 arriving POINTER_DOWN 1
+299 down 1 1 0 OVER_KEYS
+300 handed UP 2
+300 key 0
+300 handed MOVE 1
+100 handed DOWN 0
+100 key 1
+1 handed POINTER_DOWN 0
+301 arriving POINTER_DOWN 1
+100 arriving POINTER_UP 3
+new
+1 down 0 1 1 UNPLACED
+301 down 1 1 1 OVER_KEYS
+301 down 1 1 1 ABOVE
+301 down 0 1 1 ABOVE
+299 handed UP 2
+1 down 1 1 0 ABOVE
+300 handed DOWN 1
+300 down 0 1 0 OVER_KEYS
+301 down 0 1 0 OVER_KEYS
+299 down 2 1 1 UNPLACED
+new
+300 handed CANCEL 2
+301 handed CANCEL 1
+299 handed UP 2
+300 down 0 1 0 OVER_KEYS
+100 down 0 1 1 ABOVE
+100 down 1 1 0 ABOVE
+100 down 2 0 1 ABOVE
+299 handed DOWN 1
+300 down 2 1 1 OVER_KEYS
+300 down 0 1 0 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+300 arriving POINTER_DOWN 3
+1 key 1
+300 key 0
+301 down 1 0 1 ABOVE
+299 down 0 1 1 UNPLACED
+100 down 2 1 1 UNPLACED
+100 handed MOVE 2
+100 down 2 1 0 UNPLACED
+1 handed POINTER_UP 0
+301 down 2 1 1 UNPLACED
+1 down 0 1 1 UNPLACED
+1 down 0 1 1 OVER_KEYS
+100 handed UP 1
+299 down 0 1 0 ABOVE
+299 handed MOVE 1
+1 down 2 1 1 OVER_KEYS
+301 handed MOVE 0
+100 handed UP 2
+1 arriving CANCEL 2
+300 arriving DOWN 1
+1 down 1 1 1 ABOVE
+300 down 0 1 1 UNPLACED
+300 down 0 0 1 ABOVE
+new
+1 handed UP 2
+100 arriving POINTER_UP 3
+299 arriving POINTER_DOWN 2
+300 handed POINTER_DOWN 1
+301 down 0 1 1 UNPLACED
+299 down 2 1 1 UNPLACED
+299 handed POINTER_UP 1
+301 down 2 1 1 OVER_KEYS
+301 down 2 1 1 OVER_KEYS
+1 key 0
+100 arriving POINTER_DOWN 1
+301 down 1 1 1 OVER_KEYS
+1 handed POINTER_UP 2
+300 arriving MOVE 1
+300 handed CANCEL 1
+1 down 1 1 0 UNPLACED
+299 arriving POINTER_UP 2
+300 handed MOVE 1
+299 key 0
+299 handed CANCEL 1
+100 key 0
+100 down 1 1 1 UNPLACED
+1 handed UP 2
+100 handed CANCEL 0
+300 down 1 0 1 UNPLACED
+301 arriving POINTER_DOWN 1
+300 arriving UP 1
+299 down 0 1 1 UNPLACED
+1 handed DOWN 2
+301 down 0 1 0 ABOVE
+1 arriving MOVE 2
+299 handed DOWN 0
+100 handed POINTER_UP 1
+301 arriving DOWN 1
+301 key 0
+300 handed UP 1
+1 arriving MOVE 2
+1 key 1
+299 arriving POINTER_UP 1
+100 arriving MOVE 1
+100 arriving POINTER_DOWN 1
+301 down 2 1 1 UNPLACED
+1 handed CANCEL 1
+299 down 2 1 1 ABOVE
+100 down 1 1 1 OVER_KEYS
+299 handed DOWN 1
+301 down 0 1 1 UNPLACED
+100 handed MOVE 2
+1 handed MOVE 2
+1 handed MOVE 2
+300 down 0 1 0 UNPLACED
+1 down 0 1 1 UNPLACED
+301 down 1 1 1 UNPLACED
+1 handed MOVE 0
+301 handed POINTER_UP 1
+301 arriving DOWN 1
+1 down 0 1 0 OVER_KEYS
+301 down 0 1 0 UNPLACED
+299 handed POINTER_UP 2
+1 handed CANCEL 0
+301 handed DOWN 2
+1 down 2 1 0 UNPLACED
+1 handed POINTER_UP 2
+300 key 0
+300 arriving POINTER_UP 1
+300 down 1 1 1 OVER_KEYS
+1 arriving POINTER_DOWN 3
+300 key 0
+300 down 0 1 1 UNPLACED
+1 down 0 1 1 OVER_KEYS
+300 handed UP 0
+299 handed UP 0
+1 handed CANCEL 1
+301 handed MOVE 2
+299 down 2 1 1 UNPLACED
+100 handed CANCEL 2
+301 handed POINTER_DOWN 1
+1 down 0 1 1 UNPLACED
+100 down 2 1 1 ABOVE
+299 handed POINTER_UP 1
+1 handed CANCEL 2
+300 down 0 0 1 UNPLACED
+299 down 2 1 1 UNPLACED
+1 arriving CANCEL 1
+300 handed POINTER_UP 0
+100 arriving POINTER_UP 3
+301 down 1 1 1 UNPLACED
+299 key 1
+1 arriving DOWN 2
+301 key 1
+300 handed CANCEL 2
+301 down 0 1 1 ABOVE
+1 down 1 1 1 UNPLACED
+301 key 0
+301 arriving POINTER_DOWN 2
+301 handed DOWN 2
+301 handed MOVE 2
+299 down 2 1 1 ABOVE
+300 key 0
+300 key 0
+299 down 1 1 1 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+1 arriving POINTER_DOWN 1
+299 down 0 1 1 UNPLACED
+100 down 0 1 1 OVER_KEYS
+301 down 0 1 0 UNPLACED
+301 handed POINTER_DOWN 0
+301 down 2 1 1 UNPLACED
+299 down 1 0 1 ABOVE
+100 down 1 1 1 ABOVE
+299 down 1 0 1 OVER_KEYS
+301 arriving MOVE 3
+299 key 0
+1 down 1 1 1 OVER_KEYS
+299 down 0 1 1 ABOVE
+300 down 0 1 1 UNPLACED
+100 handed CANCEL 1
+299 key 0
+299 arriving DOWN 1
+299 arriving POINTER_DOWN 1
+1 handed POINTER_DOWN 2
+1 arriving UP 2
+1 handed CANCEL 2
+100 arriving POINTER_DOWN 2
+100 key 0
+1 arriving CANCEL 3
+100 handed POINTER_UP 1
+100 handed CANCEL 1
+299 handed CANCEL 1
+1 down 2 1 1 OVER_KEYS
+300 down 0 1 1 ABOVE
+300 down 0 1 1 ABOVE
+299 handed POINTER_UP 0
+301 down 0 1 1 OVER_KEYS
+1 handed DOWN 1
+301 handed POINTER_UP 1
+300 handed DOWN 2
+299 down 1 1 1 UNPLACED
+300 handed POINTER_UP 1
+301 down 0 1 0 OVER_KEYS
+100 down 2 0 1 OVER_KEYS
+1 handed MOVE 1
+299 key 1
+300 handed MOVE 1
+301 key 0
+1 handed CANCEL 1
+299 down 2 1 1 UNPLACED
+299 down 0 1 1 UNPLACED
+100 handed MOVE 0
+301 down 1 0 1 UNPLACED
+300 down 2 1 1 OVER_KEYS
+1 down 0 1 1 OVER_KEYS
+100 handed CANCEL 0
+299 arriving POINTER_DOWN 2
+301 key 0
+100 handed DOWN 1
+299 arriving UP 3
+301 down 0 1 1 UNPLACED
+300 down 1 1 1 ABOVE
+1 handed CANCEL 1
+100 arriving MOVE 3
+301 key 1
+299 handed UP 2
+100 arriving POINTER_DOWN 1
+300 handed CANCEL 1
+299 key 0
+301 down 1 1 1 UNPLACED
+100 arriving DOWN 3
+301 down 0 1 1 UNPLACED
+300 down 0 1 1 UNPLACED
+301 key 0
+1 handed POINTER_DOWN 1
+300 handed MOVE 0
+300 handed UP 1
+299 down 0 0 1 ABOVE
+300 handed DOWN 2
+100 down 0 1 1 OVER_KEYS
+1 handed DOWN 1
+1 down 0 1 1 OVER_KEYS
+299 handed UP 0
+301 down 0 1 1 OVER_KEYS
+300 down 1 1 1 OVER_KEYS
+301 key 0
+1 handed UP 2
+300 down 1 1 1 OVER_KEYS
+299 down 1 1 1 OVER_KEYS
+299 down 2 1 1 ABOVE
+301 key 0
+299 down 2 1 1 OVER_KEYS
+1 down 2 0 1 OVER_KEYS
+299 down 1 1 1 UNPLACED
+299 down 1 0 1 ABOVE
+100 handed UP 1
+301 arriving UP 1
+300 handed DOWN 0
+100 handed CANCEL 1
+301 down 2 1 1 OVER_KEYS
+1 handed MOVE 1
+300 arriving POINTER_UP 2
+300 arriving UP 1
+new
+1 key 0
+299 arriving POINTER_DOWN 1
+1 key 0
+1 down 0 0 1 ABOVE
+1 down 2 1 1 UNPLACED
+100 arriving DOWN 1
+299 arriving MOVE 2
+299 down 1 1 1 UNPLACED
+300 down 0 1 1 UNPLACED
+300 down 2 1 1 OVER_KEYS
+300 down 0 1 1 UNPLACED
+300 handed POINTER_UP 0
+299 key 0
+300 handed UP 0
+300 down 1 0 1 ABOVE
+1 handed POINTER_DOWN 1
+100 down 1 1 1 OVER_KEYS
+299 key 0
+1 handed CANCEL 2
+100 key 0
+301 down 1 1 1 OVER_KEYS
+301 arriving POINTER_UP 1
+1 down 1 1 1 OVER_KEYS
+299 handed POINTER_UP 1
+100 arriving UP 3
+299 key 0
+301 handed MOVE 2
+301 key 0
+301 down 0 1 1 ABOVE
+100 arriving MOVE 2
+1 handed CANCEL 1
+300 down 1 1 1 UNPLACED
+301 down 1 1 1 UNPLACED
+300 handed MOVE 2
+300 handed CANCEL 1
+301 handed POINTER_UP 1
+299 handed UP 2
+1 down 0 1 1 OVER_KEYS
+100 handed MOVE 2
+300 down 0 0 0 UNPLACED
+300 down 2 1 1 UNPLACED
+1 handed CANCEL 1
+300 down 2 1 1 ABOVE
+new
+300 down 2 1 1 ABOVE
+100 arriving POINTER_UP 3
+299 down 1 1 1 UNPLACED
+100 key 1
+100 down 0 1 1 UNPLACED
+1 down 2 1 0 UNPLACED
+300 down 1 1 1 OVER_KEYS
+new
+299 arriving DOWN 2
+301 key 0
+300 down 1 1 0 UNPLACED
+100 handed MOVE 0
+100 arriving POINTER_UP 3
+1 key 0
+100 handed CANCEL 2
+299 handed POINTER_DOWN 0
+100 handed MOVE 1
+301 arriving POINTER_DOWN 2
+299 down 1 1 0 ABOVE
+100 down 1 1 1 OVER_KEYS
+300 handed CANCEL 2
+299 key 1
+1 down 0 1 0 UNPLACED
+300 arriving CANCEL 2
+300 down 2 1 1 OVER_KEYS
+100 down 2 1 1 ABOVE
+100 down 0 1 1 ABOVE
+301 handed DOWN 0
+1 arriving DOWN 1
+301 down 0 1 1 UNPLACED
+299 down 1 1 0 ABOVE
+301 arriving CANCEL 1
+100 arriving MOVE 1
+300 key 0
+100 key 1
+301 handed DOWN 0
+100 key 1
+100 arriving MOVE 1
+301 arriving DOWN 3
+299 handed POINTER_DOWN 0
+100 down 1 1 1 OVER_KEYS
+301 down 1 0 1 OVER_KEYS
+1 down 0 0 1 ABOVE
+301 down 1 0 1 UNPLACED
+1 handed UP 1
+301 down 2 0 1 ABOVE
+299 handed POINTER_DOWN 2
+1 arriving MOVE 2
+300 handed UP 0
+300 arriving POINTER_DOWN 1
+300 arriving POINTER_DOWN 2
+300 down 1 1 1 ABOVE
+1 down 0 0 1 OVER_KEYS
+100 handed UP 0
+1 down 1 1 1 ABOVE
+1 arriving DOWN 2
+299 arriving POINTER_DOWN 1
+1 down 0 1 1 ABOVE
+301 arriving CANCEL 3
+100 down 0 1 0 OVER_KEYS
+100 down 1 1 1 UNPLACED
+300 down 1 1 1 OVER_KEYS
+100 handed POINTER_DOWN 0
+1 down 2 1 1 OVER_KEYS
+1 handed POINTER_DOWN 2
+300 key 1
+1 arriving MOVE 1
+100 handed CANCEL 2
+301 arriving DOWN 3
+100 down 1 1 1 OVER_KEYS
+300 down 2 1 0 OVER_KEYS
+100 arriving DOWN 1
+300 down 0 1 1 OVER_KEYS
+300 arriving POINTER_UP 2
+300 down 0 1 1 UNPLACED
+299 arriving MOVE 2
+300 down 1 1 1 UNPLACED
+299 down 1 1 1 UNPLACED
+300 handed MOVE 0
+1 arriving CANCEL 3
+299 arriving DOWN 3
+1 down 1 1 1 UNPLACED
+301 handed POINTER_DOWN 0
+301 down 1 1 1 UNPLACED
+299 down 2 1 1 OVER_KEYS
+100 handed DOWN 0
+1 down 1 1 1 UNPLACED
+1 key 0
+299 handed DOWN 2
+1 handed DOWN 0
+1 handed DOWN 1
+299 key 0
+300 handed CANCEL 2
+299 down 2 1 1 ABOVE
+1 arriving MOVE 1
+1 down 2 1 1 ABOVE
+301 arriving UP 2
+301 handed POINTER_UP 2
+299 key 0
+300 arriving DOWN 1
+301 handed POINTER_DOWN 2
+301 handed CANCEL 0
+301 handed CANCEL 0
+301 down 0 1 1 OVER_KEYS
+300 down 2 1 1 OVER_KEYS
+1 handed DOWN 2
+299 handed CANCEL 1
+1 down 0 1 1 ABOVE
+299 down 1 0 1 ABOVE
+299 down 2 0 0 ABOVE
+300 handed POINTER_DOWN 1
+100 arriving DOWN 1
+300 down 0 1 0 UNPLACED
+100 key 0
+300 arriving UP 1
+299 handed POINTER_UP 2
+300 down 1 1 1 ABOVE
+301 down 0 1 1 UNPLACED
+301 down 0 1 1 ABOVE
+1 down 0 1 1 OVER_KEYS
+299 handed POINTER_DOWN 2
+new
+1 handed POINTER_DOWN 2
+100 down 2 1 1 OVER_KEYS
+300 arriving POINTER_UP 1
+1 handed DOWN 1
+299 down 1 1 1 ABOVE
+301 down 2 1 1 OVER_KEYS
+300 handed CANCEL 0
+100 down 0 0 0 OVER_KEYS
+299 handed MOVE 0
+100 handed CANCEL 0
+100 down 1 1 1 UNPLACED
+100 arriving MOVE 3
+300 down 2 1 1 OVER_KEYS
+299 down 2 1 0 ABOVE
+1 down 0 1 1 UNPLACED
+1 arriving DOWN 3
+299 key 0
+299 handed DOWN 0
+301 arriving MOVE 1
+300 key 1
+100 arriving MOVE 2
+299 handed DOWN 2
+100 down 1 0 1 UNPLACED
+301 down 1 1 1 UNPLACED
+301 arriving DOWN 1
+1 arriving CANCEL 2
+1 handed POINTER_DOWN 1
+1 handed DOWN 1
+300 arriving MOVE 3
+299 arriving CANCEL 2
+299 down 1 1 1 ABOVE
+new
+1 down 2 1 1 ABOVE
+299 handed POINTER_DOWN 2
+299 arriving UP 2
+301 handed MOVE 2
+300 down 2 1 1 UNPLACED
+100 down 0 1 1 OVER_KEYS
+300 down 0 1 1 ABOVE
+100 down 0 1 1 UNPLACED
+1 key 0
+299 handed POINTER_DOWN 0
+1 handed POINTER_DOWN 2
+1 key 0
+1 key 1
+301 handed POINTER_UP 0
+1 handed POINTER_DOWN 1
+299 arriving POINTER_DOWN 3
+299 down 2 1 1 UNPLACED
+299 down 0 1 1 OVER_KEYS
+299 handed CANCEL 1
+300 handed MOVE 1
+1 key 0
+300 handed POINTER_DOWN 1
+300 down 0 1 1 ABOVE
+100 handed POINTER_DOWN 2
+100 arriving MOVE 1
+300 down 2 0 1 OVER_KEYS
+100 handed POINTER_DOWN 0
+299 handed DOWN 2
+100 arriving MOVE 2
+1 key 1
+299 handed CANCEL 1
+299 down 1 1 0 UNPLACED
+299 down 1 1 1 UNPLACED
+1 handed POINTER_DOWN 0
+300 handed CANCEL 2
+301 down 1 1 1 ABOVE
+301 handed CANCEL 2
+301 handed POINTER_DOWN 2
+299 handed UP 1
+301 handed MOVE 1
+300 handed POINTER_DOWN 1
+299 down 0 1 1 UNPLACED
+300 down 0 1 1 UNPLACED
+1 down 1 0 1 ABOVE
+301 down 0 1 1 UNPLACED
+300 handed MOVE 0
+301 handed CANCEL 0
+100 arriving POINTER_DOWN 1
+299 arriving UP 2
+301 arriving POINTER_DOWN 3
+100 key 1
+1 arriving UP 1
+300 down 1 0 1 UNPLACED
+100 key 0
+301 handed UP 0
+1 down 1 1 1 UNPLACED
+100 handed DOWN 2
+301 down 1 1 1 OVER_KEYS
+1 arriving CANCEL 3
+299 arriving UP 1
+300 arriving MOVE 1
+300 down 0 0 1 UNPLACED
+new
+1 down 2 1 1 UNPLACED
+301 down 0 0 1 OVER_KEYS
+1 handed UP 1
+300 arriving MOVE 3
+1 down 1 1 0 OVER_KEYS
+300 handed MOVE 1
+1 key 0
+100 handed DOWN 0
+100 handed POINTER_UP 0
+100 handed CANCEL 0
+1 handed UP 2
+301 key 1
+100 key 1
+1 arriving MOVE 2
+1 down 0 1 1 UNPLACED
+299 arriving CANCEL 1
+1 handed UP 0
+1 handed MOVE 2
+299 down 0 1 1 OVER_KEYS
+1 key 0
+299 arriving CANCEL 3
+301 down 1 1 1 UNPLACED
+299 key 0
+300 key 0
+301 handed UP 1
+299 handed MOVE 2
+301 down 1 1 1 OVER_KEYS
+100 handed MOVE 0
+100 key 0
+301 handed CANCEL 1
+100 handed POINTER_UP 0
+300 down 1 1 1 UNPLACED
+100 down 1 1 1 OVER_KEYS
+1 down 0 1 1 ABOVE
+299 down 0 1 1 UNPLACED
+100 arriving POINTER_DOWN 1
+1 down 0 1 1 OVER_KEYS
+100 down 1 1 1 ABOVE
+299 down 2 1 1 ABOVE
+1 down 2 1 1 ABOVE
+100 arriving POINTER_DOWN 1
+300 down 0 1 1 ABOVE
+301 key 1
+100 down 1 0 1 OVER_KEYS
+1 down 2 1 1 UNPLACED
+100 key 0
+100 key 0
+299 down 2 1 1 OVER_KEYS
+299 down 2 1 1 ABOVE
+299 handed POINTER_DOWN 2
+300 down 2 1 1 UNPLACED
+1 arriving UP 1
+300 handed MOVE 1
+300 down 2 1 0 UNPLACED
+100 down 1 1 1 UNPLACED
+300 arriving CANCEL 1
+1 arriving POINTER_UP 1
+100 key 0
+100 handed UP 1
+299 down 1 1 1 UNPLACED
+1 down 1 1 1 OVER_KEYS
+300 down 2 1 1 OVER_KEYS
+301 down 2 0 0 ABOVE
+new
+300 handed POINTER_DOWN 1
+301 down 1 1 1 OVER_KEYS
+1 down 0 1 1 UNPLACED
+100 down 2 1 1 OVER_KEYS
+300 arriving UP 2
+299 handed UP 1
+299 arriving MOVE 3
+301 handed CANCEL 1
+299 key 0
+299 arriving POINTER_DOWN 3
+299 down 2 1 1 OVER_KEYS
+100 handed UP 2
+301 handed POINTER_DOWN 1
+299 down 2 1 0 UNPLACED
+100 key 0
+100 down 1 1 1 UNPLACED
+300 down 0 1 0 ABOVE
+1 arriving POINTER_DOWN 2
+301 handed POINTER_DOWN 0
+301 handed POINTER_DOWN 2
+301 down 0 1 1 ABOVE
+1 down 0 1 0 ABOVE
+100 down 2 1 1 ABOVE
+100 handed POINTER_DOWN 2
+300 key 0
+100 handed DOWN 0
+100 handed CANCEL 1
+301 down 0 1 1 ABOVE
+1 handed DOWN 2
+301 down 2 1 1 ABOVE
+300 down 2 1 1 ABOVE
+301 arriving UP 3
+299 arriving CANCEL 1
+100 handed CANCEL 0
+301 down 0 1 1 UNPLACED
+100 key 1
+299 arriving CANCEL 3
+299 handed UP 1
+299 down 2 1 1 UNPLACED
+1 down 1 1 1 ABOVE
+100 down 2 1 1 ABOVE
+300 down 2 1 1 OVER_KEYS
+299 arriving POINTER_UP 2
+1 down 2 1 1 OVER_KEYS
+300 arriving MOVE 2
+1 key 0
+new
+299 down 1 0 1 UNPLACED
+300 down 1 1 0 ABOVE
+301 down 1 1 1 UNPLACED
+299 down 1 1 1 UNPLACED
+300 arriving POINTER_DOWN 1
+1 handed POINTER_UP 0
+299 down 1 0 1 UNPLACED
+300 down 2 1 1 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+100 handed POINTER_UP 0
+1 key 0
+301 down 0 0 1 OVER_KEYS
+301 handed POINTER_DOWN 0
+299 down 0 0 1 UNPLACED
+299 down 1 0 0 OVER_KEYS
+100 handed MOVE 0
+1 handed MOVE 2
+1 arriving POINTER_UP 1
+299 down 1 1 1 UNPLACED
+300 arriving MOVE 1
+299 handed POINTER_DOWN 0
+300 key 1
+100 down 1 1 0 ABOVE
+301 handed CANCEL 2
+300 down 1 1 1 OVER_KEYS
+299 down 1 1 1 UNPLACED
+301 key 1
+301 key 1
+299 key 1
+299 arriving CANCEL 2
+100 key 0
+100 down 2 1 1 OVER_KEYS
+1 arriving POINTER_DOWN 3
+300 arriving DOWN 2
+1 arriving POINTER_DOWN 2
+301 down 1 0 1 ABOVE
+300 key 0
+301 down 1 1 1 ABOVE
+100 key 1
+100 down 1 1 1 UNPLACED
+299 handed DOWN 2
+1 down 0 1 1 OVER_KEYS
+100 handed MOVE 0
+1 handed DOWN 2
+301 down 1 1 0 OVER_KEYS
+300 down 0 0 1 OVER_KEYS
+299 handed DOWN 1
+100 key 0
+299 down 1 1 1 OVER_KEYS
+301 handed POINTER_UP 2
+300 handed UP 2
+299 handed POINTER_DOWN 2
+299 down 1 0 1 OVER_KEYS
+1 arriving CANCEL 2
+100 arriving UP 2
+299 arriving POINTER_UP 1
+1 down 0 1 1 UNPLACED
+1 down 1 1 1 ABOVE
+299 down 0 0 1 UNPLACED
+301 down 0 1 1 ABOVE
+1 down 0 1 1 UNPLACED
+301 handed MOVE 0
+301 key 1
+301 handed POINTER_UP 2
+301 arriving DOWN 3
+1 down 1 1 1 ABOVE
+300 down 2 1 1 UNPLACED
+300 down 2 0 1 OVER_KEYS
+301 arriving POINTER_DOWN 3
+300 down 2 1 1 OVER_KEYS
+300 handed POINTER_DOWN 1
+299 handed POINTER_UP 2
+100 handed UP 0
+301 key 1
+300 handed UP 2
+300 down 2 1 1 ABOVE
+1 handed UP 0
+1 handed CANCEL 1
+300 down 0 1 1 ABOVE
+100 down 1 1 1 UNPLACED
+100 down 2 1 1 OVER_KEYS
+100 handed POINTER_DOWN 0
+300 arriving MOVE 2
+301 key 1
+300 handed POINTER_UP 1
+299 key 0
+100 arriving MOVE 3
+300 handed POINTER_DOWN 2
+300 handed UP 1
+300 arriving MOVE 2
+299 down 2 1 1 OVER_KEYS
+299 down 2 1 1 UNPLACED
+100 arriving POINTER_UP 3
+300 down 0 1 1 OVER_KEYS
+100 arriving UP 1
+100 down 0 1 1 ABOVE
+300 handed DOWN 2
+300 arriving UP 3
+300 key 0
+100 arriving CANCEL 1
+100 down 2 1 1 UNPLACED
+300 down 2 0 1 OVER_KEYS
+100 handed MOVE 0
+100 down 2 1 1 UNPLACED
+100 down 1 1 0 ABOVE
+299 arriving POINTER_UP 2
+1 handed POINTER_DOWN 1
+300 handed POINTER_UP 1
+299 handed POINTER_DOWN 1
+299 arriving POINTER_DOWN 3
+1 down 1 1 1 UNPLACED
+1 down 0 1 1 UNPLACED
+300 key 0
+301 down 0 1 1 UNPLACED
+299 down 1 1 1 UNPLACED
+100 down 2 1 0 UNPLACED
+299 key 0
+100 handed POINTER_UP 2
+300 arriving CANCEL 1
+299 down 1 1 1 ABOVE
+300 down 1 1 1 UNPLACED
+1 handed DOWN 0
+299 handed CANCEL 0
+1 down 1 1 1 ABOVE
+301 down 1 0 1 OVER_KEYS
+300 arriving POINTER_DOWN 3
+300 handed POINTER_UP 1
+100 handed MOVE 1
+301 down 2 0 1 ABOVE
+299 handed UP 2
+301 key 0
+100 key 0
+299 down 2 1 1 UNPLACED
+1 arriving MOVE 1
+301 down 0 1 1 ABOVE
+1 down 0 1 1 OVER_KEYS
+1 arriving MOVE 2
+100 handed POINTER_UP 2
+1 handed POINTER_DOWN 0
+301 down 1 1 1 OVER_KEYS
+300 handed CANCEL 2
+100 down 1 1 1 UNPLACED
+100 handed POINTER_DOWN 1
+100 arriving UP 3
+100 down 0 1 1 ABOVE
+1 arriving DOWN 2
+301 handed CANCEL 2
+300 handed MOVE 2
+1 key 0
+300 key 1
+299 handed MOVE 0
+299 down 0 1 1 OVER_KEYS
+300 handed DOWN 2
+301 handed UP 0
+1 handed POINTER_UP 1
+1 handed MOVE 2
+300 down 2 1 1 UNPLACED
+1 down 2 1 1 ABOVE
+1 key 0
+300 handed POINTER_DOWN 0
+299 arriving POINTER_UP 3
+300 handed DOWN 2
+300 handed CANCEL 0
+301 arriving POINTER_DOWN 3
+100 down 1 1 1 UNPLACED
+100 arriving UP 3
+300 arriving POINTER_DOWN 1
+300 handed POINTER_DOWN 1
+299 down 0 1 1 ABOVE
+301 down 2 0 1 ABOVE
+300 arriving POINTER_UP 1
+301 down 0 1 1 UNPLACED
+100 down 0 0 1 OVER_KEYS
+1 handed POINTER_DOWN 1
+new
+301 handed POINTER_DOWN 2
+1 handed POINTER_DOWN 0
+100 handed UP 0
+300 key 0
+1 handed CANCEL 2
+1 down 2 1 1 UNPLACED
+300 down 2 1 1 OVER_KEYS
+300 down 1 1 1 UNPLACED
+300 handed MOVE 0
+301 key 0
+1 down 1 0 0 OVER_KEYS
+300 down 1 1 0 UNPLACED
+100 arriving DOWN 1
+100 key 0
+1 arriving UP 1
+1 down 0 1 1 ABOVE
+299 key 0
+100 down 1 1 1 ABOVE
+1 key 0
+301 handed POINTER_DOWN 1
+1 key 0
+300 key 0
+301 handed POINTER_DOWN 0
+299 arriving POINTER_UP 1
+300 arriving POINTER_DOWN 2
+300 down 0 1 1 ABOVE
+100 down 0 1 1 OVER_KEYS
+1 down 0 1 1 OVER_KEYS
+100 down 0 0 1 UNPLACED
+299 handed CANCEL 0
+1 arriving POINTER_DOWN 3
+1 arriving DOWN 1
+300 arriving MOVE 1
+301 key 0
+1 key 1
+301 down 1 1 1 OVER_KEYS
+300 arriving DOWN 2
+301 arriving POINTER_UP 3
+1 handed POINTER_UP 2
+100 down 1 1 1 UNPLACED
+1 arriving UP 1
+300 handed POINTER_UP 0
+301 arriving POINTER_UP 2
+new
+299 down 0 1 1 ABOVE
+1 down 2 1 0 ABOVE
+299 down 1 0 1 UNPLACED
+300 down 0 1 1 ABOVE
+300 arriving MOVE 1
+1 handed DOWN 0
+301 down 0 1 1 OVER_KEYS
+1 down 1 1 1 ABOVE
+100 down 0 1 1 UNPLACED
+300 down 1 0 1 UNPLACED
+1 down 2 0 1 ABOVE
+100 handed DOWN 2
+301 key 1
+301 handed UP 0
+301 arriving UP 3
+301 key 0
+1 handed POINTER_DOWN 0
+1 handed POINTER_DOWN 2
+300 down 0 1 1 UNPLACED
+100 key 0
+100 key 1
+100 down 0 1 1 ABOVE
+299 handed UP 1
+100 handed POINTER_UP 1
+301 key 0
+299 arriving UP 3
+100 arriving MOVE 2
+300 down 0 1 1 OVER_KEYS
+1 down 2 1 1 UNPLACED
+301 down 1 0 0 ABOVE
+299 arriving POINTER_DOWN 1
+301 arriving POINTER_DOWN 2
+301 arriving UP 1
+100 key 0
+100 key 0
+301 arriving CANCEL 2
+301 key 0
+100 down 0 1 1 ABOVE
+1 handed UP 1
+300 handed POINTER_DOWN 1
+299 down 2 1 1 ABOVE
+1 key 0
+301 down 0 1 1 ABOVE
+300 down 1 1 1 ABOVE
+1 handed POINTER_DOWN 2
+1 down 0 1 1 OVER_KEYS
+300 down 0 1 1 UNPLACED
+301 key 1
+301 handed POINTER_DOWN 2
+1 down 1 1 1 UNPLACED
+301 handed POINTER_UP 1
+1 arriving CANCEL 2
+300 key 0
+301 arriving DOWN 1
+299 arriving UP 3
+301 handed CANCEL 0
+299 handed CANCEL 2
+301 arriving POINTER_DOWN 3
+100 handed UP 2
+301 arriving POINTER_DOWN 3
+1 arriving UP 3
+100 handed DOWN 1
+301 handed POINTER_UP 1
+301 arriving MOVE 3
+299 down 1 1 1 UNPLACED
+100 down 0 1 1 OVER_KEYS
+new
+299 arriving POINTER_UP 1
+299 handed POINTER_UP 2
+1 down 2 1 1 UNPLACED
+1 arriving DOWN 3
+301 handed POINTER_DOWN 2
+1 handed UP 0
+new
+1 down 1 1 1 OVER_KEYS
+299 arriving MOVE 1
+299 arriving POINTER_UP 3
+100 handed DOWN 0
+100 key 1
+300 down 0 1 0 UNPLACED
+301 handed CANCEL 1
+299 arriving POINTER_UP 2
+300 key 0
+299 key 0
+300 down 2 1 1 ABOVE
+301 down 0 1 1 UNPLACED
+100 handed UP 1
+300 key 0
+100 arriving MOVE 2
+100 down 0 1 1 ABOVE
+299 handed MOVE 0
+300 down 0 1 1 UNPLACED
+100 down 2 1 1 UNPLACED
+301 down 0 1 1 OVER_KEYS
+100 down 1 0 1 ABOVE
+300 key 0
+300 arriving MOVE 3
+301 handed POINTER_DOWN 1
+299 handed POINTER_UP 2
+1 down 2 0 0 UNPLACED
+301 handed MOVE 2
+299 down 0 1 1 OVER_KEYS
+301 key 1
+300 down 1 1 1 ABOVE
+100 down 1 1 1 OVER_KEYS
+1 arriving POINTER_UP 3
+1 arriving POINTER_UP 2
+300 arriving CANCEL 1
+299 key 1
+100 down 2 1 1 OVER_KEYS
+299 down 0 1 1 UNPLACED
+299 down 1 1 1 ABOVE
+300 key 0
+300 down 2 1 1 ABOVE
+301 handed CANCEL 1
+100 down 1 1 1 ABOVE
+1 key 0
+300 key 1
+299 key 0
+301 key 0
+300 down 1 1 1 OVER_KEYS
+1 handed POINTER_DOWN 0
+100 key 1
+1 key 0
+1 key 0
+1 down 1 0 0 UNPLACED
+1 arriving POINTER_DOWN 1
+301 key 0
+301 arriving POINTER_DOWN 3
+1 down 1 1 1 ABOVE
+300 arriving DOWN 2
+299 down 1 1 1 UNPLACED
+1 down 2 1 1 OVER_KEYS
+100 handed POINTER_DOWN 0
+301 handed CANCEL 0
+299 arriving CANCEL 2
+1 down 1 1 1 OVER_KEYS
+100 down 2 1 1 OVER_KEYS
+100 key 0
+301 key 1
+100 down 1 1 1 OVER_KEYS
+100 arriving CANCEL 1
+100 down 2 1 1 OVER_KEYS
+1 key 0
+100 down 0 1 1 ABOVE
+100 key 0
+300 down 2 1 0 UNPLACED
+1 arriving POINTER_UP 1
+300 handed MOVE 2
+300 arriving POINTER_DOWN 2
+new
+1 arriving UP 3
+100 arriving POINTER_UP 3
+301 key 0
+100 handed POINTER_UP 2
+300 arriving MOVE 1
+299 key 1
+1 down 1 1 0 ABOVE
+299 down 1 1 0 UNPLACED
+new
+300 handed UP 2
+301 arriving CANCEL 3
+299 down 0 1 0 OVER_KEYS
+301 down 0 1 1 UNPLACED
+100 handed CANCEL 0
+301 key 0
+1 arriving POINTER_DOWN 3
+299 handed UP 1
+100 handed UP 0
+301 key 1
+100 arriving POINTER_UP 1
+1 down 1 1 1 UNPLACED
+1 down 0 1 1 UNPLACED
+1 handed UP 1
+300 handed POINTER_UP 0
+299 key 0
+299 handed DOWN 2
+300 down 2 1 0 ABOVE
+1 down 2 1 1 UNPLACED
+1 handed MOVE 0
+299 down 2 1 1 UNPLACED
+1 down 1 1 1 UNPLACED
+1 down 2 1 1 UNPLACED
+301 handed POINTER_DOWN 1
+299 handed POINTER_DOWN 1
+301 down 1 1 1 UNPLACED
+300 handed POINTER_UP 2
+100 handed DOWN 1
+299 down 2 1 0 ABOVE
+299 down 0 1 1 OVER_KEYS
+300 down 1 1 1 OVER_KEYS
+1 handed CANCEL 2
+1 handed UP 0
+300 handed UP 2
+100 arriving UP 1
+299 down 0 1 1 UNPLACED
+300 handed POINTER_UP 2
+1 arriving UP 1
+301 down 0 1 0 OVER_KEYS
+100 down 2 0 1 UNPLACED
+300 down 2 1 1 UNPLACED
+299 key 0
+301 key 0
+1 down 2 0 1 ABOVE
+301 down 2 1 1 UNPLACED
+301 handed POINTER_DOWN 1
+100 down 1 1 1 OVER_KEYS
+300 key 0
+301 down 0 0 1 ABOVE
+100 handed CANCEL 0
+301 handed DOWN 1
+301 down 0 1 1 ABOVE
+1 down 1 1 1 UNPLACED
+299 key 1
+301 handed POINTER_DOWN 1
+299 key 1
+300 down 0 1 1 OVER_KEYS
+299 down 2 1 1 OVER_KEYS
+300 handed POINTER_UP 2
+1 handed POINTER_UP 2
+299 down 1 1 1 OVER_KEYS
+300 arriving CANCEL 2
+100 down 1 1 1 ABOVE
+100 handed UP 1
+299 down 0 1 1 ABOVE
+300 handed POINTER_DOWN 0
+299 key 0
+299 down 1 1 1 ABOVE
+1 down 1 1 1 UNPLACED
+100 handed POINTER_DOWN 0
+1 down 0 1 1 UNPLACED
+300 handed POINTER_UP 1
+1 arriving DOWN 3
+100 handed CANCEL 2
+1 key 1
+301 down 2 1 1 ABOVE
+1 handed UP 0
+100 down 0 1 1 UNPLACED
+1 arriving POINTER_DOWN 3
+301 handed POINTER_DOWN 2
+299 arriving POINTER_DOWN 1
+1 handed UP 1
+300 arriving MOVE 3
+299 down 2 0 1 ABOVE
+1 handed CANCEL 1
+299 down 0 1 1 OVER_KEYS
+300 down 2 1 1 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+1 arriving DOWN 3
+100 handed MOVE 0
+1 down 1 1 1 ABOVE
+301 down 2 1 1 ABOVE
+299 handed CANCEL 1
+1 down 0 0 1 UNPLACED
+299 down 1 1 1 ABOVE
+1 handed UP 0
+299 down 2 1 0 OVER_KEYS
+300 key 0
+301 handed POINTER_UP 2
+300 key 0
+301 down 1 1 1 OVER_KEYS
+100 down 2 1 1 OVER_KEYS
+301 key 0
+1 key 1
+1 down 0 1 1 OVER_KEYS
+300 down 0 1 1 UNPLACED
+300 down 1 1 1 ABOVE
+300 down 1 1 1 UNPLACED
+300 handed POINTER_UP 2
+100 arriving DOWN 2
+1 key 0
+1 down 0 1 1 OVER_KEYS
+299 down 0 1 0 OVER_KEYS
+301 down 2 1 1 UNPLACED
+301 down 2 1 0 UNPLACED
+100 handed UP 2
+1 handed POINTER_DOWN 2
+1 down 1 1 1 OVER_KEYS
+301 down 1 1 1 UNPLACED
+299 down 1 1 1 UNPLACED
+299 down 1 1 1 ABOVE
+301 down 1 1 1 UNPLACED
+1 down 0 1 1 UNPLACED
+299 down 0 1 1 ABOVE
+100 arriving UP 2
+300 handed POINTER_UP 2
+299 down 1 1 0 ABOVE
+301 key 0
+1 key 1
+new
+1 handed POINTER_DOWN 1
+299 arriving MOVE 1
+299 arriving UP 2
+300 arriving MOVE 3
+100 key 1
+299 key 0
+300 down 2 1 1 UNPLACED
+100 down 2 1 1 OVER_KEYS
+100 down 2 1 1 OVER_KEYS
+100 down 0 1 0 OVER_KEYS
+new
+300 key 0
+1 handed POINTER_UP 2
+300 key 1
+299 down 2 0 1 UNPLACED
+300 down 2 1 0 ABOVE
+100 down 0 1 1 UNPLACED
+301 down 0 1 1 UNPLACED
+301 handed DOWN 0
+100 down 0 1 1 UNPLACED
+100 down 1 1 1 OVER_KEYS
+1 down 1 0 1 UNPLACED
+100 key 0
+300 down 0 1 0 UNPLACED
+100 down 1 1 1 UNPLACED
+100 arriving POINTER_UP 3
+299 down 0 0 1 UNPLACED
+299 handed UP 1
+300 handed MOVE 0
+301 down 1 1 1 UNPLACED
+299 key 1
+1 handed DOWN 2
+299 arriving CANCEL 2
+301 down 2 1 1 ABOVE
+1 handed POINTER_UP 0
+299 arriving UP 3
+new
+1 key 0
+301 arriving MOVE 2
+301 down 2 1 1 OVER_KEYS
+299 down 1 1 1 OVER_KEYS
+300 handed UP 0
+299 handed POINTER_UP 2
+299 down 0 1 1 UNPLACED
+new
+299 handed POINTER_DOWN 1
+300 handed DOWN 2
+100 down 0 1 1 OVER_KEYS
+1 handed POINTER_DOWN 1
+1 down 1 1 1 UNPLACED
+1 handed CANCEL 1
+1 handed DOWN 2
+100 down 2 1 1 UNPLACED
+1 down 2 0 1 OVER_KEYS
+299 handed POINTER_DOWN 1
+299 down 1 0 1 OVER_KEYS
+100 down 0 1 1 ABOVE
+300 key 0
+300 handed CANCEL 1
+1 handed POINTER_UP 1
+1 arriving CANCEL 2
+new
+301 key 0
+300 key 0
+100 down 1 1 1 UNPLACED
+1 down 1 1 1 OVER_KEYS
+301 arriving POINTER_DOWN 2
+300 handed POINTER_DOWN 2
+299 down 1 1 0 OVER_KEYS
+1 handed MOVE 1
+301 handed DOWN 2
+300 handed POINTER_UP 2
+299 down 2 1 1 OVER_KEYS
+301 key 0
+299 down 0 0 1 ABOVE
+100 handed CANCEL 1
+299 down 0 0 1 ABOVE
+1 down 1 1 1 UNPLACED
+1 arriving UP 2
+100 down 1 0 0 ABOVE
+301 down 2 1 1 OVER_KEYS
+1 down 0 1 1 ABOVE
+299 down 2 1 1 OVER_KEYS
+100 handed UP 0
+100 down 2 1 1 OVER_KEYS
+300 down 0 1 1 UNPLACED
+new
+1 handed POINTER_DOWN 2
+300 key 0
+1 down 0 1 1 OVER_KEYS
+300 key 0
+300 down 1 1 1 OVER_KEYS
+100 handed DOWN 1
+300 down 2 1 1 ABOVE
+299 handed POINTER_DOWN 2
+100 key 0
+300 down 0 1 1 OVER_KEYS
+299 down 1 1 1 OVER_KEYS
+301 down 2 0 1 UNPLACED
+301 handed CANCEL 2
+299 handed POINTER_DOWN 1
+1 key 0
+1 arriving MOVE 1
+299 down 1 1 1 ABOVE
+301 down 2 1 1 UNPLACED
+299 arriving UP 3
+299 down 0 1 1 ABOVE
+100 key 0
+1 down 1 1 1 UNPLACED
+1 arriving UP 3
+300 handed CANCEL 0
+100 handed POINTER_DOWN 0
+100 arriving UP 1
+299 handed DOWN 0
+299 handed POINTER_UP 1
+300 down 2 1 1 OVER_KEYS
+1 key 0
+100 down 2 1 1 ABOVE
+300 arriving MOVE 3
+300 down 2 1 1 UNPLACED
+300 handed UP 0
+300 down 2 0 0 ABOVE
+301 down 1 1 1 ABOVE
+299 down 1 1 0 ABOVE
+301 key 0
+1 down 2 1 1 OVER_KEYS
+100 arriving UP 2
+301 down 2 0 1 OVER_KEYS
+300 down 1 1 1 UNPLACED
+300 arriving DOWN 2
+1 key 0
+300 arriving POINTER_UP 2
+301 handed POINTER_UP 1
+301 handed MOVE 1
+1 down 2 1 1 UNPLACED
+100 handed UP 2
+301 key 0
+1 handed POINTER_UP 0
+299 down 2 1 0 ABOVE
+301 handed DOWN 1
+1 down 0 1 0 ABOVE
+299 handed POINTER_DOWN 1
+300 arriving POINTER_DOWN 2
+100 handed UP 2
+301 down 2 1 1 ABOVE
+299 arriving UP 2
+301 down 0 1 0 UNPLACED
+1 arriving CANCEL 2
+100 arriving CANCEL 3
+new
+299 handed POINTER_UP 2
+299 handed CANCEL 1
+300 down 2 1 1 OVER_KEYS
+100 handed CANCEL 0
+100 down 0 1 1 OVER_KEYS
+299 handed POINTER_UP 1
+1 down 0 1 1 UNPLACED
+100 handed CANCEL 0
+300 down 2 1 1 UNPLACED
+100 down 1 1 1 OVER_KEYS
+301 arriving POINTER_DOWN 3
+299 handed MOVE 1
+299 down 2 1 1 UNPLACED
+100 handed CANCEL 0
+300 arriving POINTER_UP 3
+300 handed POINTER_UP 2
+300 handed CANCEL 0
+299 handed MOVE 0
+1 handed DOWN 1
+300 down 0 1 1 OVER_KEYS
+301 down 1 0 0 ABOVE
+1 down 0 1 0 OVER_KEYS
+1 down 1 0 1 UNPLACED
+300 down 2 1 1 OVER_KEYS
+1 handed POINTER_DOWN 1
+100 handed POINTER_UP 0
+301 arriving DOWN 2
+100 arriving DOWN 2
+299 arriving POINTER_UP 3
+1 down 0 1 1 UNPLACED
+100 arriving POINTER_UP 3
+100 handed DOWN 0
+300 down 1 1 1 UNPLACED
+100 handed POINTER_UP 0
+299 handed DOWN 1
+301 arriving DOWN 2
+299 down 0 1 1 OVER_KEYS
+301 handed POINTER_UP 0
+100 handed UP 2
+100 down 1 1 1 ABOVE
+1 down 0 0 1 UNPLACED
+301 arriving UP 3
+1 key 0
+100 handed POINTER_UP 1
+100 handed DOWN 2
+300 handed DOWN 2
+100 arriving POINTER_UP 3
+299 down 0 1 1 OVER_KEYS
+100 arriving POINTER_UP 2
+100 down 1 1 1 ABOVE
+299 down 0 0 1 ABOVE
+299 arriving DOWN 2
+301 down 0 0 1 UNPLACED
+299 down 0 1 1 ABOVE
+299 down 0 1 1 UNPLACED
+301 key 1
+new
+1 down 1 1 1 ABOVE
+100 down 2 0 1 OVER_KEYS
+301 key 0
+299 down 2 1 0 ABOVE
+301 key 0
+1 down 2 0 1 UNPLACED
+100 arriving UP 2
+1 handed MOVE 0
+1 handed MOVE 1
+299 arriving POINTER_DOWN 3
+1 handed UP 1
+301 handed MOVE 1
+100 key 0
+1 arriving DOWN 3
+300 arriving UP 3
+300 arriving CANCEL 3
+1 down 1 1 1 ABOVE
+301 key 0
+1 down 0 0 1 UNPLACED
+301 down 2 1 1 UNPLACED
+100 handed POINTER_UP 1
+100 down 0 1 1 UNPLACED
+300 down 0 1 1 ABOVE
+300 handed CANCEL 1
+301 arriving DOWN 3
+301 down 0 1 1 UNPLACED
+100 key 0
+1 handed CANCEL 0
+299 down 0 1 1 UNPLACED
+1 down 1 1 1 ABOVE
+299 arriving CANCEL 3
+299 down 2 1 1 UNPLACED
+299 down 0 1 0 UNPLACED
+301 arriving DOWN 1
+100 down 0 1 1 ABOVE
+1 handed CANCEL 1
+300 handed MOVE 0
+300 handed POINTER_UP 2
+301 down 0 1 1 UNPLACED
+100 down 1 1 1 OVER_KEYS
+301 down 2 1 1 ABOVE
+100 key 1
+301 down 0 1 1 OVER_KEYS
+301 down 1 1 1 UNPLACED
+100 down 1 1 1 OVER_KEYS
+1 arriving UP 3
+301 handed POINTER_UP 0
+1 arriving DOWN 2
+299 down 2 1 1 ABOVE
+1 handed DOWN 2
+300 key 0
+300 arriving CANCEL 1
+100 key 0
+300 down 0 1 1 UNPLACED
+301 down 0 0 1 OVER_KEYS
+299 handed UP 2
+100 down 2 1 1 ABOVE
+299 handed DOWN 1
+300 handed UP 0
+300 handed POINTER_DOWN 0
+301 handed CANCEL 1
+299 handed DOWN 1
+1 down 0 1 1 ABOVE
+300 down 0 0 1 OVER_KEYS
+301 down 0 1 0 UNPLACED
+1 handed DOWN 1
+301 arriving CANCEL 3
+299 key 0
+1 key 1
+300 key 0
+300 down 1 1 1 ABOVE
+299 key 0
+301 down 2 1 1 ABOVE
+299 down 0 1 1 ABOVE
+299 handed POINTER_DOWN 2
+100 handed POINTER_UP 0
+299 handed POINTER_DOWN 0
+299 handed POINTER_DOWN 0
+301 arriving POINTER_UP 1
+300 down 2 1 0 UNPLACED
+100 handed CANCEL 2
+1 down 2 1 1 OVER_KEYS
+100 down 1 1 1 OVER_KEYS
+300 down 2 1 1 UNPLACED
+1 down 2 1 0 ABOVE
+1 down 2 1 0 UNPLACED
+1 down 1 1 0 ABOVE
+100 down 1 1 0 ABOVE
+300 down 2 1 1 OVER_KEYS
+301 key 0
+300 arriving MOVE 3
+1 down 1 0 1 ABOVE
+1 down 1 1 1 UNPLACED
+301 down 1 1 1 UNPLACED
+1 down 2 1 0 OVER_KEYS
+299 arriving POINTER_UP 1
+300 arriving POINTER_DOWN 1
+300 down 1 1 1 OVER_KEYS
+301 down 1 1 1 ABOVE
+100 down 0 1 1 UNPLACED
+1 handed POINTER_DOWN 2
+300 handed CANCEL 1
+1 key 0
+100 down 1 1 1 OVER_KEYS
+300 down 2 1 1 OVER_KEYS
+301 down 2 0 1 ABOVE
+100 handed CANCEL 1
+301 down 0 1 0 UNPLACED
+100 down 1 1 1 UNPLACED
+300 arriving UP 3
+301 key 0
+1 down 0 1 1 ABOVE
+299 arriving MOVE 3
+300 down 1 0 1 OVER_KEYS
+301 down 0 0 1 ABOVE
+300 down 0 1 1 ABOVE
+300 handed POINTER_UP 0
+301 key 1
+301 down 1 1 1 ABOVE
+300 down 2 1 0 OVER_KEYS
+1 handed CANCEL 1
+299 handed UP 2
+301 handed DOWN 0
+100 key 0
+1 arriving DOWN 2
+299 arriving CANCEL 3
+300 handed POINTER_DOWN 2
+100 arriving POINTER_DOWN 2
+300 down 1 1 1 ABOVE
+1 handed POINTER_DOWN 2
+299 down 2 1 1 OVER_KEYS
+1 handed POINTER_DOWN 0
+301 key 1
+301 handed UP 0
+100 arriving POINTER_DOWN 3
+1 down 1 1 1 UNPLACED
+299 arriving DOWN 1
+300 down 1 1 1 OVER_KEYS
+100 down 1 1 1 ABOVE
+100 arriving POINTER_UP 1
+100 arriving UP 1
+299 arriving POINTER_UP 1
+300 down 0 1 0 OVER_KEYS
+100 handed POINTER_DOWN 0
+300 handed POINTER_DOWN 2
+100 arriving POINTER_UP 1
+300 down 2 1 1 OVER_KEYS
+100 handed POINTER_DOWN 0
+301 down 1 1 1 OVER_KEYS
+300 handed POINTER_UP 2
+1 handed UP 2
+301 handed POINTER_UP 1
+299 arriving UP 1
+1 arriving DOWN 2
+300 down 2 1 1 ABOVE
+301 arriving CANCEL 2
+301 handed UP 2
+100 arriving POINTER_UP 2
+301 handed MOVE 1
+300 down 0 1 0 OVER_KEYS
+301 down 0 1 1 OVER_KEYS
+new
+1 down 1 0 1 ABOVE
+1 down 0 1 1 ABOVE
+300 down 0 1 1 UNPLACED
+1 down 2 1 1 OVER_KEYS
+100 handed POINTER_UP 2
+100 down 2 1 1 OVER_KEYS
+1 arriving DOWN 2
+100 arriving POINTER_DOWN 2
+299 arriving DOWN 1
+100 down 0 1 1 UNPLACED
+1 handed POINTER_DOWN 1
+100 down 0 1 1 OVER_KEYS
+1 handed UP 1
+1 down 2 0 1 ABOVE
+301 down 2 1 1 OVER_KEYS
+301 arriving MOVE 3
+100 key 1
+301 down 1 1 1 UNPLACED
+1 down 2 1 1 OVER_KEYS
+299 down 2 1 1 OVER_KEYS
+299 handed MOVE 0
+100 handed POINTER_UP 0
+1 down 1 1 1 OVER_KEYS
+300 down 0 1 1 UNPLACED
+300 arriving CANCEL 3
+300 down 0 1 1 OVER_KEYS
+1 arriving CANCEL 3
+301 handed POINTER_DOWN 2
+301 key 0
+100 down 0 1 1 ABOVE
+1 arriving UP 1
+1 handed MOVE 1
+100 key 0
+299 down 0 1 1 ABOVE
+100 handed DOWN 2
+1 handed POINTER_UP 2
+1 down 0 1 1 OVER_KEYS
+299 down 0 1 1 UNPLACED
+100 handed MOVE 2
+299 handed POINTER_DOWN 0
+new
+300 handed UP 2
+301 down 0 1 1 OVER_KEYS
+301 handed CANCEL 1
+100 down 0 1 1 ABOVE
+301 handed POINTER_DOWN 0
+100 arriving CANCEL 3
+100 key 0
+300 key 0
+100 handed CANCEL 2
+1 arriving MOVE 1
+300 down 1 1 1 UNPLACED
+301 arriving POINTER_DOWN 2
+new
+299 down 2 1 1 ABOVE
+300 arriving UP 2
+299 key 0
+300 handed MOVE 2
+1 down 1 1 1 OVER_KEYS
+1 arriving MOVE 2
+299 down 0 1 0 OVER_KEYS
+100 handed UP 0
+301 down 2 1 0 OVER_KEYS
+300 handed POINTER_DOWN 1
+299 down 2 1 1 UNPLACED
+1 handed POINTER_DOWN 0
+301 down 2 1 0 OVER_KEYS
+300 handed MOVE 1
+301 handed CANCEL 2
+300 down 1 1 1 ABOVE
+100 down 2 1 1 OVER_KEYS
+100 down 2 1 1 UNPLACED
+100 handed POINTER_DOWN 2
+100 down 2 1 1 ABOVE
+100 down 1 1 1 UNPLACED
+299 handed CANCEL 0
+299 key 1
+300 arriving DOWN 1
+1 handed DOWN 0
+301 down 0 1 1 OVER_KEYS
+1 handed CANCEL 0
+300 down 2 1 1 OVER_KEYS
+299 arriving DOWN 1
+100 down 2 1 1 ABOVE
+299 key 1
+300 handed UP 2
+299 arriving POINTER_DOWN 1
+new
+299 handed UP 1
+1 handed POINTER_UP 2
+300 handed POINTER_UP 2
+1 down 0 1 1 UNPLACED
+100 arriving POINTER_UP 2
+1 handed CANCEL 2
+299 down 2 1 1 ABOVE
+100 arriving CANCEL 3
+300 down 2 1 1 OVER_KEYS
+300 key 0
+299 handed POINTER_DOWN 1
+299 arriving CANCEL 1
+1 arriving POINTER_UP 3
+300 handed POINTER_UP 2
+300 arriving UP 1
+300 down 0 1 0 OVER_KEYS
+100 down 0 1 0 UNPLACED
+300 arriving CANCEL 3
+1 down 1 0 0 OVER_KEYS
+301 down 1 1 1 OVER_KEYS
+299 down 2 1 1 UNPLACED
+1 down 0 1 1 OVER_KEYS
+300 down 2 1 1 UNPLACED
+100 down 2 1 1 ABOVE
+301 down 0 1 1 UNPLACED
+299 down 0 1 0 ABOVE
+100 key 0
+300 down 0 1 1 UNPLACED
+100 down 2 1 1 OVER_KEYS
+1 down 0 1 1 OVER_KEYS
+100 handed UP 0
+new
+301 down 1 1 1 ABOVE
+1 down 2 1 0 OVER_KEYS
+1 down 0 1 1 OVER_KEYS
+301 arriving DOWN 1
+299 handed MOVE 0
+1 handed UP 1
+300 handed POINTER_UP 1
+301 handed POINTER_DOWN 1
+new
+299 arriving CANCEL 1
+100 key 1
+299 key 0
+100 handed CANCEL 1
+300 arriving UP 2
+1 handed POINTER_DOWN 2
+100 down 2 1 1 UNPLACED
+1 down 0 1 1 ABOVE
+1 handed CANCEL 1
+100 arriving CANCEL 3
+100 arriving POINTER_UP 2
+100 handed UP 0
+301 handed MOVE 1
+100 handed POINTER_DOWN 1
+300 down 2 1 1 OVER_KEYS
+100 handed CANCEL 2
+299 handed CANCEL 2
+100 down 2 1 0 UNPLACED
+1 down 2 1 1 UNPLACED
+300 down 2 1 1 ABOVE
+1 handed POINTER_DOWN 0
+301 arriving MOVE 2
+301 down 0 0 1 ABOVE
+300 key 1
+1 arriving CANCEL 2
+100 arriving MOVE 1
+301 down 2 1 1 OVER_KEYS
+100 key 0
+300 key 0
+100 arriving UP 3
+299 down 0 1 1 UNPLACED
+1 arriving DOWN 2
+301 arriving POINTER_UP 2
+100 down 1 1 1 ABOVE
+301 down 1 0 0 UNPLACED
+301 down 0 1 0 OVER_KEYS
+301 arriving DOWN 1
+300 down 0 0 1 OVER_KEYS
+299 arriving POINTER_DOWN 1
+1 arriving POINTER_DOWN 3
+1 key 1
+299 key 0
+301 arriving POINTER_UP 2
+301 down 0 0 1 ABOVE
+301 down 0 1 1 ABOVE
+new
+299 down 1 1 1 OVER_KEYS
+300 down 2 0 1 UNPLACED
+300 handed MOVE 1
+300 arriving MOVE 1
+299 handed POINTER_UP 1
+100 arriving MOVE 3
+299 arriving POINTER_DOWN 2
+300 down 2 1 0 UNPLACED
+301 down 2 1 1 OVER_KEYS
+299 down 0 1 1 ABOVE
+299 down 2 1 1 OVER_KEYS
+301 down 0 1 1 OVER_KEYS
+100 handed MOVE 2
+100 down 1 1 1 OVER_KEYS
+301 handed DOWN 1
+1 down 0 1 1 OVER_KEYS
+1 handed MOVE 2
+100 down 0 1 1 UNPLACED
+301 down 2 1 1 ABOVE
+300 down 1 1 1 OVER_KEYS
+300 key 0
+301 key 0
+299 handed DOWN 0
+100 down 0 1 1 ABOVE
+new
+300 down 0 1 1 UNPLACED
+299 down 0 1 1 OVER_KEYS
+299 down 0 0 0 UNPLACED
+301 down 0 1 1 ABOVE
+299 arriving CANCEL 1
+299 down 2 1 1 OVER_KEYS
+1 arriving MOVE 2
+100 key 1
+1 arriving POINTER_DOWN 1
+300 handed POINTER_DOWN 1
+301 handed POINTER_DOWN 1
+100 down 2 0 1 UNPLACED
+1 down 0 1 1 ABOVE
+1 arriving CANCEL 3
+301 down 1 1 1 ABOVE
+300 key 0
+100 handed DOWN 1
+100 handed UP 1
+100 arriving POINTER_DOWN 1
+100 down 2 1 1 OVER_KEYS
+300 handed UP 2
+301 key 0
+300 arriving POINTER_DOWN 1
+100 down 0 0 1 OVER_KEYS
+299 arriving DOWN 2
+100 key 1
+1 handed MOVE 2
+299 arriving DOWN 1
+299 arriving POINTER_UP 3
+301 handed CANCEL 2
+300 arriving MOVE 3
+301 arriving MOVE 3
+299 down 0 1 1 OVER_KEYS
+300 handed MOVE 1
+299 handed UP 2
+300 down 2 1 1 ABOVE
+299 down 1 1 0 UNPLACED
+299 down 1 1 1 OVER_KEYS
+301 arriving POINTER_DOWN 1
+301 arriving POINTER_DOWN 1
+301 down 1 0 1 ABOVE
+299 down 0 1 1 OVER_KEYS
+301 handed UP 0
+100 key 0
+299 key 0
+300 arriving UP 1
+299 arriving DOWN 1
+301 down 2 1 1 OVER_KEYS
+1 down 0 1 1 OVER_KEYS
+1 arriving UP 2
+299 arriving MOVE 3
+300 arriving POINTER_DOWN 2
+100 down 0 1 1 ABOVE
+1 key 1
+300 handed MOVE 1
+1 arriving POINTER_DOWN 1
+299 down 2 1 1 UNPLACED
+300 handed UP 2
+300 down 1 1 0 UNPLACED
+301 arriving UP 2
+100 handed MOVE 1
+100 arriving UP 3
+299 arriving CANCEL 2
+300 arriving UP 3
+301 key 0
+301 handed POINTER_DOWN 1
+300 down 1 1 1 UNPLACED
+1 down 2 1 0 OVER_KEYS
+1 down 1 1 0 OVER_KEYS
+301 down 0 1 0 OVER_KEYS
+300 arriving CANCEL 1
+100 down 2 1 1 UNPLACED
+1 key 0
+1 handed POINTER_DOWN 1
+299 arriving POINTER_UP 2
+301 arriving CANCEL 1
+300 key 1
+1 down 1 1 1 OVER_KEYS
+100 handed MOVE 1
+100 down 0 1 1 OVER_KEYS
+300 down 0 1 1 ABOVE
+300 arriving UP 3
+300 handed DOWN 0
+299 handed POINTER_UP 2
+299 down 2 1 1 UNPLACED
+301 arriving POINTER_DOWN 3
+100 key 0
+100 handed CANCEL 1
+300 down 2 0 1 ABOVE
+1 down 0 1 0 OVER_KEYS
+100 arriving POINTER_DOWN 3
+299 arriving UP 2
+1 down 0 1 1 OVER_KEYS
+100 down 1 1 1 OVER_KEYS
+300 handed CANCEL 0
+100 handed CANCEL 0
+100 handed DOWN 0
+300 down 1 0 1 UNPLACED
+299 down 1 1 1 ABOVE
+new
+301 arriving UP 2
+301 down 2 1 1 UNPLACED
+100 handed POINTER_DOWN 1
+301 down 0 1 1 OVER_KEYS
+300 arriving POINTER_UP 3
+100 down 1 1 1 UNPLACED
+1 arriving POINTER_UP 1
+299 down 0 1 1 ABOVE
+300 down 2 0 1 UNPLACED
+299 arriving UP 3
+100 arriving MOVE 2
+301 handed POINTER_DOWN 1
+300 down 0 1 1 ABOVE
+299 arriving MOVE 2
+300 handed DOWN 0
+1 handed POINTER_DOWN 0
+301 down 0 1 1 ABOVE
+100 down 2 0 1 UNPLACED
+1 arriving MOVE 3
+100 arriving DOWN 2
+300 handed POINTER_DOWN 2
+299 key 0
+301 handed POINTER_UP 1
+301 down 0 1 1 ABOVE
+100 down 2 0 1 UNPLACED
+100 handed POINTER_DOWN 1
+301 key 0
+1 handed POINTER_DOWN 1
+301 down 1 1 1 OVER_KEYS
+1 handed POINTER_UP 2
+301 arriving POINTER_UP 1
+1 arriving POINTER_DOWN 1
+100 handed UP 2
+new
+1 handed UP 2
+1 arriving POINTER_DOWN 1
+1 down 1 1 1 OVER_KEYS
+300 down 0 0 1 OVER_KEYS
+300 arriving MOVE 3
+100 down 1 1 1 ABOVE
+100 handed DOWN 0
+300 key 1
+301 down 2 1 0 UNPLACED
+301 down 1 1 1 OVER_KEYS
+301 key 1
+299 handed POINTER_UP 1
+1 key 0
+300 handed CANCEL 0
+100 handed POINTER_UP 1
+299 down 2 1 1 UNPLACED
+301 arriving POINTER_DOWN 2
+300 down 0 1 0 UNPLACED
+300 down 0 1 0 ABOVE
+300 key 1
+301 arriving DOWN 2
+300 down 0 1 1 ABOVE
+1 key 1
+1 arriving POINTER_DOWN 3
+1 down 2 1 1 OVER_KEYS
+300 arriving POINTER_UP 3
+300 down 1 1 1 UNPLACED
+300 arriving DOWN 3
+100 handed CANCEL 1
+301 down 0 1 1 ABOVE
+1 handed UP 0
+299 down 1 1 1 OVER_KEYS
+1 arriving DOWN 1
+1 handed POINTER_DOWN 1
+100 handed CANCEL 2
+100 down 0 1 1 UNPLACED
+299 down 1 1 1 ABOVE
+300 handed DOWN 0
+1 down 0 0 1 ABOVE
+299 key 1
+100 arriving MOVE 1
+100 handed DOWN 2
+100 down 0 1 1 UNPLACED
+301 down 2 0 1 OVER_KEYS
+301 down 0 1 1 UNPLACED
+300 key 0
+299 key 1
+299 handed DOWN 2
+299 arriving POINTER_DOWN 3
+299 down 2 1 1 ABOVE
+1 down 2 0 1 ABOVE
+301 arriving UP 3
+301 down 1 1 1 ABOVE
+new
+299 key 1
+1 down 2 1 1 OVER_KEYS
+100 down 1 1 1 UNPLACED
+301 down 0 1 0 OVER_KEYS
+1 down 0 1 1 UNPLACED
+new
+1 down 1 0 1 ABOVE
+100 handed MOVE 2
+1 handed DOWN 2
+299 down 0 1 1 ABOVE
+100 down 2 1 1 OVER_KEYS
+100 arriving POINTER_UP 2
+1 down 2 1 1 ABOVE
+299 arriving MOVE 1
+301 down 2 1 1 ABOVE
+1 key 0
+299 arriving POINTER_DOWN 1
+299 handed DOWN 1
+100 down 2 1 1 OVER_KEYS
+299 key 1
+100 down 1 1 1 ABOVE
+300 handed UP 2
+100 key 0
+1 arriving UP 3
+1 handed DOWN 2
+100 arriving POINTER_DOWN 1
+100 down 1 1 1 ABOVE
+100 down 2 1 1 ABOVE
+1 down 2 1 1 ABOVE
+1 down 2 1 1 ABOVE
+301 down 1 1 1 OVER_KEYS
+299 down 0 1 1 OVER_KEYS
+100 down 2 1 1 ABOVE
+new
+299 key 1
+1 down 1 1 1 ABOVE
+299 key 0
+100 down 1 1 1 OVER_KEYS
+300 down 0 1 1 OVER_KEYS
+100 down 2 1 1 ABOVE
+300 arriving CANCEL 2
+300 handed DOWN 2
+300 arriving POINTER_UP 1
+1 key 0
+301 down 2 1 1 UNPLACED
+100 arriving CANCEL 2
+1 handed MOVE 0
+299 key 0
+301 handed DOWN 1
+new
+1 handed POINTER_DOWN 0
+1 down 0 1 1 ABOVE
+300 key 1
+100 handed POINTER_DOWN 2
+301 handed POINTER_DOWN 2
+1 arriving MOVE 3
+300 arriving POINTER_UP 2
+100 arriving MOVE 1
+1 arriving CANCEL 2
+299 arriving POINTER_DOWN 2
+100 key 0
+1 down 0 1 1 UNPLACED
+100 arriving UP 1
+299 down 0 1 1 OVER_KEYS
+300 handed POINTER_UP 0
+new
+100 key 0
+301 arriving CANCEL 2
+301 arriving CANCEL 1
+100 arriving UP 2
+100 down 1 1 0 OVER_KEYS
+300 handed POINTER_DOWN 0
+299 down 2 1 0 ABOVE
+100 handed POINTER_DOWN 2
+299 key 1
+299 down 0 0 1 ABOVE
+301 down 2 1 1 UNPLACED
+100 down 0 0 1 UNPLACED
+100 arriving CANCEL 1
+100 down 1 1 1 UNPLACED
+1 key 1
+1 handed POINTER_DOWN 1
+299 down 2 1 1 ABOVE
+100 arriving DOWN 3
+299 down 1 1 0 UNPLACED
+300 down 2 1 1 OVER_KEYS
+299 handed DOWN 1
+301 down 2 1 1 UNPLACED
+300 key 0
+100 arriving DOWN 1
+299 arriving POINTER_UP 1
+299 down 0 0 1 ABOVE
+300 down 0 0 1 ABOVE
+301 down 2 1 1 OVER_KEYS
+301 handed CANCEL 2
+new
+299 handed POINTER_UP 2
+100 arriving UP 2
+301 down 2 1 1 UNPLACED
+100 handed DOWN 0
+300 handed POINTER_DOWN 2
+100 handed POINTER_UP 2
+1 down 0 1 1 OVER_KEYS
+300 handed POINTER_UP 0
+1 handed CANCEL 1
+300 arriving MOVE 3
+1 arriving POINTER_DOWN 1
+301 arriving CANCEL 1
+100 arriving POINTER_DOWN 1
+new
+301 handed POINTER_UP 1
+301 arriving POINTER_UP 3
+299 down 2 1 1 UNPLACED
+301 key 0
+100 down 2 1 1 UNPLACED
+1 handed MOVE 0
+301 down 0 1 0 UNPLACED
+301 key 0
+100 down 2 1 1 ABOVE
+300 down 2 1 1 ABOVE
+299 arriving POINTER_DOWN 1
+1 handed MOVE 0
+100 down 1 1 1 OVER_KEYS
+1 key 1
+299 key 0
+301 handed POINTER_UP 1
+301 handed CANCEL 2
+1 handed MOVE 1
+301 key 0
+300 down 0 0 1 UNPLACED
+1 handed POINTER_UP 2
+300 handed CANCEL 2
+100 down 0 1 0 OVER_KEYS
+299 down 0 1 1 UNPLACED
+1 arriving MOVE 1
+300 handed CANCEL 2
+301 down 0 1 0 OVER_KEYS
+299 arriving DOWN 3
+1 handed MOVE 0
+301 handed POINTER_DOWN 2
+100 handed MOVE 0
+100 down 0 1 1 ABOVE
+301 down 2 1 1 UNPLACED
+299 down 2 1 1 UNPLACED
+300 handed POINTER_UP 2
+301 handed CANCEL 1
+300 handed POINTER_DOWN 2
+1 down 2 1 1 UNPLACED
+301 key 1
+300 handed MOVE 1
+300 arriving POINTER_DOWN 2
+100 key 0
+301 down 2 1 1 OVER_KEYS
+300 handed DOWN 2
+1 key 0
+100 down 0 1 1 UNPLACED
+300 handed UP 1
+1 handed MOVE 2
+299 handed POINTER_UP 2
+301 down 2 1 1 ABOVE
+299 down 1 1 0 UNPLACED
+299 down 1 1 1 OVER_KEYS
+299 down 2 1 1 OVER_KEYS
+1 down 0 0 0 ABOVE
+299 handed UP 1
+301 key 1
+299 handed POINTER_UP 2
+1 arriving POINTER_UP 3
+300 handed UP 0
+100 down 1 1 0 ABOVE
+301 arriving POINTER_UP 1
+100 down 1 1 1 OVER_KEYS
+299 down 2 1 1 UNPLACED
+1 down 2 1 1 UNPLACED
+301 key 0
+301 down 1 1 0 ABOVE
+300 down 0 1 0 UNPLACED
+100 down 2 1 1 OVER_KEYS
+301 key 1
+100 arriving DOWN 3
+300 down 0 1 1 UNPLACED
+300 down 0 1 0 OVER_KEYS
+300 handed CANCEL 1
+299 down 1 1 1 UNPLACED
+100 arriving DOWN 3
+300 key 0
+100 down 0 1 1 UNPLACED
+100 down 2 1 1 ABOVE
+300 down 2 1 1 UNPLACED
+301 handed POINTER_DOWN 2
+299 down 0 0 1 ABOVE
+300 key 0
+100 key 0
+301 handed UP 0
+301 key 0
+301 down 1 1 1 OVER_KEYS
+1 handed MOVE 1
+1 down 2 1 1 ABOVE
+299 arriving UP 2
+300 key 0
+301 arriving MOVE 1
+300 handed MOVE 2
+301 arriving MOVE 2
+100 down 0 0 1 UNPLACED
+300 arriving UP 2
+1 down 1 1 1 ABOVE
+299 down 2 1 1 UNPLACED
+301 down 2 1 0 ABOVE
+301 handed POINTER_DOWN 1
+new
+301 down 2 1 1 UNPLACED
+1 arriving DOWN 2
+301 down 1 1 1 ABOVE
+300 down 2 1 1 OVER_KEYS
+300 down 2 1 0 ABOVE
+1 handed UP 2
+301 arriving DOWN 1
+300 arriving MOVE 2
+299 down 0 1 1 ABOVE
+299 handed POINTER_DOWN 0
+300 handed POINTER_DOWN 2
+300 arriving MOVE 3
+100 handed UP 2
+300 handed DOWN 2
+301 arriving DOWN 1
+300 down 1 1 1 OVER_KEYS
+301 down 0 1 1 OVER_KEYS
+100 arriving POINTER_UP 2
+299 down 0 1 1 OVER_KEYS
+301 handed CANCEL 2
+1 handed UP 2
+301 arriving POINTER_DOWN 3
+300 key 0
+301 handed UP 0
+301 arriving CANCEL 3
+1 handed DOWN 0
+301 arriving POINTER_DOWN 1
+1 key 0
+299 down 1 1 1 UNPLACED
+1 key 0
+301 handed UP 0
+100 arriving UP 2
+299 handed MOVE 1
+301 down 0 1 1 OVER_KEYS
+1 handed MOVE 2
+1 arriving POINTER_UP 3
+300 key 0
+300 arriving POINTER_DOWN 3
+300 down 0 1 1 UNPLACED
+100 down 2 1 1 ABOVE
+299 down 0 1 1 OVER_KEYS
+301 down 2 0 1 OVER_KEYS
+299 down 0 0 0 OVER_KEYS
+100 key 0
+299 key 0
+1 down 2 1 1 UNPLACED
+299 down 0 1 1 OVER_KEYS
+299 down 2 1 1 ABOVE
+301 arriving POINTER_UP 2
+300 down 0 1 1 ABOVE
+301 handed POINTER_UP 1
+100 arriving MOVE 3
+1 down 0 1 1 OVER_KEYS
+new
+300 down 2 1 1 ABOVE
+100 handed MOVE 1
+100 handed CANCEL 0
+299 down 0 1 1 OVER_KEYS
+300 down 2 1 1 ABOVE
+299 handed POINTER_UP 0
+100 arriving CANCEL 2
+100 down 0 1 1 UNPLACED
+299 arriving MOVE 3
+301 handed DOWN 2
+100 key 0
+301 arriving MOVE 3
+100 handed POINTER_DOWN 1
+1 arriving UP 3
+1 arriving MOVE 2
+301 handed MOVE 1
+301 key 0
+1 arriving MOVE 2
+100 handed CANCEL 1
+299 down 1 1 1 ABOVE
+100 handed DOWN 2
+301 handed UP 0
+299 down 2 1 1 UNPLACED
+1 down 2 1 1 UNPLACED
+301 handed POINTER_DOWN 1
+299 down 1 1 1 OVER_KEYS
+1 down 1 1 1 UNPLACED
+100 arriving POINTER_UP 2
+100 arriving DOWN 1
+100 handed MOVE 0
+300 arriving UP 1
+299 down 1 1 0 OVER_KEYS
+100 down 1 1 1 OVER_KEYS
+new
+100 down 1 1 1 ABOVE
+1 down 1 1 1 ABOVE
+300 arriving UP 1
+100 down 1 1 1 OVER_KEYS
+100 down 0 1 1 UNPLACED
+100 down 0 1 1 ABOVE
+301 arriving CANCEL 3
+300 handed CANCEL 1
+1 handed UP 0
+300 down 1 0 1 UNPLACED
+1 handed UP 0
+100 key 0
+1 down 0 0 1 OVER_KEYS
+1 key 0
+301 arriving POINTER_UP 3
+100 down 0 0 0 ABOVE
+299 handed POINTER_UP 0
+100 arriving POINTER_UP 1
+299 handed POINTER_UP 2
+1 handed MOVE 2
+301 down 2 1 1 OVER_KEYS
+1 key 0
+300 key 0
+1 handed CANCEL 1
+1 arriving POINTER_UP 2
+100 handed UP 2
+100 arriving UP 1
+1 arriving DOWN 3
+1 down 1 1 1 OVER_KEYS
+300 arriving POINTER_UP 2
+100 arriving UP 1
+299 handed POINTER_UP 0
+100 down 2 1 1 UNPLACED
+301 handed POINTER_DOWN 2
+100 arriving CANCEL 2
+299 arriving CANCEL 2
+299 handed DOWN 0
+301 down 0 1 1 OVER_KEYS
+1 down 0 1 1 UNPLACED
+1 arriving POINTER_DOWN 2
+100 down 0 1 1 ABOVE
+1 down 0 1 1 OVER_KEYS
+new
+300 arriving UP 2
+1 handed CANCEL 1
+1 down 1 1 1 UNPLACED
+100 key 0
+299 arriving MOVE 3
+301 handed UP 0
+1 key 0
+100 key 0
+299 handed POINTER_UP 0
+299 arriving CANCEL 2
+100 key 0
+299 handed POINTER_UP 2
+300 handed POINTER_UP 2
+300 handed MOVE 2
+299 down 1 1 1 UNPLACED
+300 handed POINTER_UP 2
+new
+100 handed POINTER_UP 1
+1 down 1 0 0 OVER_KEYS
+1 down 0 1 1 OVER_KEYS
+1 handed CANCEL 2
+new
+300 key 0
+301 arriving POINTER_UP 2
+1 arriving CANCEL 1
+1 handed MOVE 2
+1 down 1 1 1 ABOVE
+100 arriving MOVE 1
+301 handed DOWN 1
+100 handed CANCEL 2
+300 down 0 1 1 ABOVE
+299 down 2 1 1 OVER_KEYS
+new
+1 handed CANCEL 2
+100 arriving MOVE 2
+299 down 0 1 1 ABOVE
+301 arriving DOWN 1
+299 arriving MOVE 2
+1 handed CANCEL 0
+new
+299 down 1 1 1 ABOVE
+1 down 2 1 1 OVER_KEYS
+100 down 0 1 1 UNPLACED
+301 down 2 1 0 OVER_KEYS
+299 down 0 1 1 OVER_KEYS
+1 down 0 0 1 ABOVE
+299 handed POINTER_DOWN 2
+1 down 1 1 1 ABOVE
+100 arriving POINTER_UP 1
+301 arriving POINTER_UP 1
+301 down 1 1 1 ABOVE
+300 arriving DOWN 3
+100 handed POINTER_DOWN 0
+300 arriving POINTER_UP 1
+301 down 1 1 1 OVER_KEYS
+300 handed POINTER_UP 2
+300 down 0 1 0 OVER_KEYS
+300 handed POINTER_UP 2
+100 down 2 0 1 ABOVE
+1 down 0 1 1 OVER_KEYS
+301 arriving CANCEL 2
+300 down 2 0 1 UNPLACED
+299 down 1 1 1 OVER_KEYS
+301 handed POINTER_DOWN 1
+300 down 1 1 0 ABOVE
+299 handed MOVE 1
+100 handed POINTER_DOWN 1
+300 handed UP 2
+299 arriving POINTER_UP 1
+301 handed DOWN 2
+1 down 1 0 1 UNPLACED
+300 down 2 1 1 UNPLACED
+300 arriving MOVE 2
+299 handed CANCEL 0
+300 down 1 1 1 UNPLACED
+299 handed POINTER_DOWN 1
+1 handed POINTER_DOWN 1
+299 arriving CANCEL 1
+300 handed POINTER_DOWN 0
+301 down 2 1 1 ABOVE
+300 handed CANCEL 1
+301 handed POINTER_UP 1
+301 down 2 0 0 OVER_KEYS
+100 handed DOWN 1
+299 handed POINTER_DOWN 0
+300 down 0 1 1 UNPLACED
+299 handed POINTER_UP 2
+100 down 0 1 1 UNPLACED
+299 down 2 1 1 ABOVE
+100 down 1 1 1 OVER_KEYS
+299 down 0 1 1 ABOVE
+1 down 0 1 1 UNPLACED
+1 down 1 1 1 OVER_KEYS
+300 down 2 1 1 OVER_KEYS
+100 down 2 0 1 UNPLACED
+100 key 0
+300 down 2 1 1 UNPLACED
+300 key 0
+299 handed CANCEL 1
+100 key 0
+300 arriving POINTER_DOWN 2
+1 down 0 1 1 OVER_KEYS
+100 down 0 1 1 ABOVE
+299 down 1 1 1 ABOVE
+301 down 0 0 1 OVER_KEYS
+301 arriving MOVE 3
+299 down 1 1 1 UNPLACED
+300 handed POINTER_UP 0
+299 key 0
+299 down 2 1 1 ABOVE
+1 down 2 0 1 ABOVE
+299 handed POINTER_UP 2
+299 arriving POINTER_DOWN 2
+100 arriving CANCEL 2
+300 down 0 0 1 UNPLACED
+301 down 0 1 1 ABOVE
+300 down 1 1 1 OVER_KEYS
+301 handed POINTER_DOWN 0
+1 down 0 1 1 UNPLACED
+299 down 2 1 1 OVER_KEYS
+300 down 2 0 1 ABOVE
+1 arriving UP 2
+299 handed MOVE 1
+301 down 0 0 1 UNPLACED
+300 handed POINTER_UP 1
+299 arriving CANCEL 3
+299 down 2 1 0 UNPLACED
+100 arriving CANCEL 3
+301 handed POINTER_UP 1
+100 down 0 1 1 OVER_KEYS
+300 handed DOWN 1
+300 key 1
+299 down 2 1 1 UNPLACED
+299 down 2 1 1 UNPLACED
+301 down 2 1 1 OVER_KEYS
+299 handed POINTER_DOWN 2
+299 arriving UP 3
+299 arriving DOWN 1
+100 handed POINTER_DOWN 1
+1 down 1 1 1 OVER_KEYS
+300 arriving DOWN 3
+300 handed POINTER_UP 2
+301 handed POINTER_DOWN 1
+299 key 0
+1 down 2 0 1 OVER_KEYS
+1 down 0 0 1 UNPLACED
+1 handed MOVE 2
+100 handed DOWN 2
+1 key 0
+299 handed UP 1
+301 down 2 1 1 UNPLACED
+299 arriving UP 1
+1 arriving MOVE 1
+299 arriving UP 2
+301 down 0 1 1 OVER_KEYS
+299 handed POINTER_UP 2
+299 arriving DOWN 2
+1 handed MOVE 1
+299 handed POINTER_DOWN 0
+1 arriving DOWN 1
+301 handed MOVE 1
+100 key 0
+300 arriving POINTER_DOWN 1
+100 down 1 0 1 OVER_KEYS
+299 key 0
+100 arriving POINTER_DOWN 1
+299 key 0
+301 handed CANCEL 1
+100 handed POINTER_UP 1
+300 handed UP 2
+100 down 2 1 1 OVER_KEYS
+299 down 1 1 0 UNPLACED
+100 handed MOVE 0
+300 down 2 1 1 ABOVE
+301 down 2 1 1 UNPLACED
+1 handed UP 0
+300 down 0 1 1 ABOVE
+299 down 1 1 1 OVER_KEYS
+300 arriving DOWN 2
+301 handed POINTER_DOWN 2
+300 down 0 1 1 OVER_KEYS
+300 handed UP 0
+299 down 0 1 0 UNPLACED
+300 arriving CANCEL 3
+300 down 2 1 1 ABOVE
+300 down 1 1 1 OVER_KEYS
+300 down 1 0 1 OVER_KEYS
+1 down 1 1 0 OVER_KEYS
+1 handed MOVE 1
+300 down 0 1 1 UNPLACED
+300 arriving UP 2
+1 handed MOVE 2
+300 arriving MOVE 2
+301 handed UP 1
+300 down 1 1 1 UNPLACED
+299 arriving MOVE 3
+300 handed MOVE 2
+301 key 0
+301 down 1 1 1 UNPLACED
+300 down 1 1 1 ABOVE
+1 down 1 1 1 ABOVE
+299 handed POINTER_UP 1
+1 down 0 1 1 ABOVE
+300 arriving POINTER_DOWN 2
+300 down 1 1 1 ABOVE
+1 handed DOWN 2
+299 down 1 1 0 UNPLACED
+100 handed CANCEL 1
+100 down 1 1 1 OVER_KEYS
+299 down 1 1 1 OVER_KEYS
+301 handed CANCEL 1
+300 down 1 1 1 UNPLACED
+299 arriving POINTER_DOWN 2
+100 arriving UP 2
+300 handed POINTER_UP 2
+301 handed UP 1
+300 down 2 1 1 UNPLACED
+301 down 0 1 0 OVER_KEYS
+299 down 2 1 1 OVER_KEYS
+100 handed DOWN 1
+100 handed DOWN 1
+301 handed POINTER_UP 2
+301 down 0 0 1 ABOVE
+1 handed DOWN 0
+299 down 2 0 1 UNPLACED
+299 down 1 0 1 UNPLACED
+100 down 2 1 1 OVER_KEYS
+301 key 0
+1 handed CANCEL 0
+300 arriving MOVE 1
+300 key 0
+1 handed MOVE 0
+300 handed CANCEL 0
+299 arriving MOVE 1
+299 handed POINTER_UP 0
+301 arriving MOVE 1
+100 handed POINTER_DOWN 1
+299 down 1 0 1 OVER_KEYS
+301 arriving MOVE 2
+301 arriving DOWN 2
+301 down 2 1 1 UNPLACED
+301 down 0 1 1 UNPLACED
+299 down 1 1 1 OVER_KEYS
+100 handed POINTER_DOWN 2
+1 handed POINTER_DOWN 2
+299 key 1
+300 handed POINTER_UP 2
+301 down 1 1 0 ABOVE
+299 down 1 1 1 UNPLACED
+299 down 1 1 0 OVER_KEYS
+301 handed DOWN 1
+100 handed POINTER_UP 1
+1 down 1 0 1 UNPLACED
+1 key 0
+299 down 1 1 1 ABOVE
+301 down 2 1 1 ABOVE
+301 arriving POINTER_UP 1
+301 arriving POINTER_DOWN 3
+299 down 2 1 1 UNPLACED
+299 down 0 1 1 UNPLACED
+301 down 0 1 0 OVER_KEYS
+301 arriving MOVE 1
+100 down 0 1 1 ABOVE
+300 down 0 1 1 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+100 down 2 1 1 ABOVE
+100 handed POINTER_UP 1
+299 down 2 1 0 ABOVE
+301 down 1 1 0 UNPLACED
+301 handed POINTER_DOWN 2
+1 handed CANCEL 1
+301 key 0
+299 down 0 1 1 OVER_KEYS
+301 arriving UP 2
+1 down 0 1 1 UNPLACED
+100 arriving DOWN 1
+299 down 1 1 1 OVER_KEYS
+301 handed POINTER_DOWN 1
+1 arriving POINTER_DOWN 1
+1 down 1 0 1 UNPLACED
+301 handed POINTER_UP 2
+301 handed POINTER_UP 1
+301 down 1 1 1 OVER_KEYS
+299 arriving DOWN 1
+100 down 2 1 1 ABOVE
+100 handed DOWN 2
+100 key 1
+100 down 2 1 1 OVER_KEYS
+new
+100 down 1 1 1 OVER_KEYS
+300 down 0 1 1 ABOVE
+301 down 2 0 1 OVER_KEYS
+1 down 2 1 1 OVER_KEYS
+299 key 0
+301 handed DOWN 2
+301 arriving CANCEL 1
+301 handed UP 2
+100 down 2 1 1 UNPLACED
+1 down 0 1 1 ABOVE
+1 down 0 1 1 ABOVE
+301 down 0 1 1 OVER_KEYS
+299 handed UP 1
+1 handed POINTER_UP 1
+299 handed UP 2
+1 handed CANCEL 2
+301 down 1 0 1 OVER_KEYS
+1 handed POINTER_DOWN 0
+301 down 0 1 1 UNPLACED
+301 handed DOWN 2
+300 handed POINTER_DOWN 1
+299 handed MOVE 2
+301 down 2 1 1 UNPLACED
+299 down 0 1 1 ABOVE
+300 down 0 1 1 ABOVE
+1 down 2 1 0 ABOVE
+300 down 2 1 1 OVER_KEYS
+300 down 0 1 1 UNPLACED
+1 down 2 0 1 UNPLACED
+299 arriving POINTER_DOWN 3
+301 down 0 1 1 ABOVE
+299 down 2 1 1 OVER_KEYS
+300 handed CANCEL 1
+299 down 2 1 1 UNPLACED
+1 key 0
+301 down 2 1 0 OVER_KEYS
+1 arriving DOWN 1
+100 arriving POINTER_DOWN 1
+100 handed MOVE 2
+300 down 2 1 1 OVER_KEYS
+1 down 1 1 1 UNPLACED
+100 handed POINTER_DOWN 0
+301 arriving DOWN 3
+100 arriving MOVE 1
+300 handed MOVE 1
+100 handed UP 0
+301 handed MOVE 2
+1 handed POINTER_DOWN 2
+1 arriving MOVE 3
+299 down 1 1 1 ABOVE
+100 handed CANCEL 2
+100 handed MOVE 2
+100 down 0 1 1 UNPLACED
+100 down 1 1 1 ABOVE
+1 key 0
+1 down 1 1 1 ABOVE
+new
+1 key 0
+1 down 0 1 0 OVER_KEYS
+299 key 1
+300 arriving UP 3
+100 down 1 1 1 OVER_KEYS
+1 key 0
+1 down 0 1 1 OVER_KEYS
+1 down 2 1 0 UNPLACED
+299 arriving MOVE 3
+299 handed CANCEL 2
+100 arriving MOVE 2
+1 arriving POINTER_UP 1
+301 handed DOWN 2
+1 down 2 1 1 ABOVE
+1 handed CANCEL 0
+300 handed CANCEL 1
+100 down 2 1 1 OVER_KEYS
+301 handed DOWN 2
+1 arriving CANCEL 1
+299 down 2 1 1 ABOVE
+301 handed MOVE 0
+301 handed DOWN 2
+100 down 2 0 1 UNPLACED
+301 key 0
+100 down 2 1 0 ABOVE
+100 down 0 1 1 OVER_KEYS
+301 down 0 1 1 UNPLACED
+1 down 0 0 0 OVER_KEYS
+100 arriving POINTER_UP 3
+299 arriving DOWN 1
+1 handed UP 1
+1 down 0 1 0 UNPLACED
+100 handed MOVE 1
+300 down 0 1 1 ABOVE
+301 handed POINTER_UP 2
+new
+300 handed POINTER_DOWN 0
+100 down 0 1 1 OVER_KEYS
+100 down 0 1 1 ABOVE
+100 handed CANCEL 2
+100 arriving CANCEL 1
+299 handed MOVE 2
+100 key 0
+new
+300 down 2 1 1 ABOVE
+1 arriving POINTER_DOWN 1
+1 down 2 1 1 ABOVE
+1 handed POINTER_DOWN 2
+299 down 1 1 1 ABOVE
+301 key 1
+100 arriving POINTER_UP 2
+1 arriving UP 3
+301 handed CANCEL 0
+300 handed MOVE 1
+1 down 0 0 1 UNPLACED
+100 handed DOWN 0
+300 down 1 1 1 UNPLACED
+301 handed DOWN 2
+300 key 0
+100 down 1 1 1 UNPLACED
+300 down 0 1 1 UNPLACED
+301 handed UP 0
+299 arriving UP 1
+300 handed CANCEL 0
+301 arriving POINTER_DOWN 2
+301 handed POINTER_DOWN 1
+100 arriving POINTER_UP 1
+100 down 2 1 1 ABOVE
+301 arriving MOVE 3
+1 down 0 1 1 UNPLACED
+299 key 1
+300 handed UP 2
+299 handed POINTER_UP 1
+300 down 0 1 0 OVER_KEYS
+299 handed UP 1
+301 down 0 1 1 OVER_KEYS
+100 down 2 1 1 UNPLACED
+299 down 1 1 1 OVER_KEYS
+300 down 0 1 1 ABOVE
+1 handed POINTER_UP 0
+299 down 0 1 0 OVER_KEYS
+1 arriving MOVE 1
+300 handed UP 2
+299 down 2 1 1 ABOVE
+300 key 0
+100 arriving POINTER_DOWN 3
+299 arriving DOWN 3
+301 down 2 1 0 OVER_KEYS
+100 down 0 1 1 ABOVE
+100 key 0
+100 handed DOWN 1
+299 key 0
+301 down 0 1 1 ABOVE
+1 down 0 1 1 UNPLACED
+301 down 2 1 1 ABOVE
+100 handed MOVE 0
+299 key 1
+299 down 0 1 1 UNPLACED
+1 arriving POINTER_UP 3
+1 handed POINTER_DOWN 0
+301 down 2 1 0 ABOVE
+299 handed CANCEL 2
+300 down 1 1 0 ABOVE
+1 handed POINTER_DOWN 0
+301 down 1 1 1 ABOVE
+301 down 1 1 1 ABOVE
+299 arriving CANCEL 2
+100 down 2 1 1 OVER_KEYS
+100 down 1 1 0 OVER_KEYS
+new
+300 handed POINTER_DOWN 1
+299 handed UP 0
+100 arriving CANCEL 1
+1 down 2 1 1 OVER_KEYS
+300 arriving UP 3
+299 down 1 1 1 ABOVE
+300 key 0
+299 arriving CANCEL 2
+1 down 1 1 1 ABOVE
+100 arriving MOVE 3
+1 down 1 1 1 OVER_KEYS
+1 arriving POINTER_UP 1
+100 arriving POINTER_UP 3
+299 down 1 1 1 UNPLACED
+1 arriving DOWN 3
+299 down 0 1 1 ABOVE
+300 handed MOVE 1
+299 handed MOVE 1
+301 down 0 1 1 UNPLACED
+1 handed MOVE 2
+100 down 2 0 1 ABOVE
+1 handed UP 2
+301 down 0 1 1 UNPLACED
+299 arriving CANCEL 2
+299 handed CANCEL 0
+1 down 0 1 1 UNPLACED
+100 arriving POINTER_DOWN 2
+300 handed CANCEL 2
+1 arriving POINTER_DOWN 3
+1 down 1 1 1 UNPLACED
+299 down 0 1 0 OVER_KEYS
+301 down 1 1 1 UNPLACED
+1 handed DOWN 0
+299 down 0 0 1 UNPLACED
+299 down 0 1 1 ABOVE
+301 down 0 1 1 ABOVE
+300 arriving POINTER_UP 2
+1 arriving DOWN 3
+299 down 1 1 1 OVER_KEYS
+301 handed CANCEL 2
+100 down 0 1 1 UNPLACED
+300 handed POINTER_UP 2
+1 down 1 1 1 UNPLACED
+new
+100 arriving DOWN 1
+100 down 0 1 1 UNPLACED
+new
+300 arriving CANCEL 1
+300 down 1 1 1 UNPLACED
+301 handed UP 0
+1 handed POINTER_DOWN 2
+300 arriving POINTER_DOWN 3
+100 down 2 1 1 UNPLACED
+299 handed MOVE 1
+299 handed UP 1
+299 down 0 1 1 UNPLACED
+100 down 2 1 1 ABOVE
+1 down 0 1 1 ABOVE
+299 down 1 1 1 UNPLACED
+1 handed MOVE 1
+299 arriving DOWN 2
+301 handed POINTER_DOWN 1
+299 arriving DOWN 3
+301 handed UP 2
+299 handed POINTER_UP 1
+299 down 2 1 1 OVER_KEYS
+301 arriving DOWN 2
+1 key 0
+301 down 2 1 1 OVER_KEYS
+301 down 1 1 0 OVER_KEYS
+300 down 0 1 1 ABOVE
+299 down 2 1 1 ABOVE
+1 down 2 1 1 ABOVE
+100 handed CANCEL 2
+100 handed MOVE 2
+100 arriving POINTER_UP 2
+301 down 2 1 0 UNPLACED
+100 down 1 1 1 OVER_KEYS
+100 handed POINTER_UP 2
+300 down 1 1 1 ABOVE
+301 handed POINTER_UP 1
+300 down 2 1 1 OVER_KEYS
+301 down 1 0 1 UNPLACED
+300 arriving MOVE 3
+1 handed DOWN 1
+299 key 0
+100 down 0 1 1 ABOVE
+1 arriving MOVE 2
+300 down 2 1 1 OVER_KEYS
+100 arriving CANCEL 1
+300 down 2 0 1 UNPLACED
+100 arriving DOWN 1
+299 down 0 1 1 UNPLACED
+1 down 1 0 1 UNPLACED
+100 key 0
+301 down 1 1 1 OVER_KEYS
+1 handed UP 1
+299 handed CANCEL 1
+1 down 1 1 0 OVER_KEYS
+100 arriving MOVE 3
+300 down 0 1 1 ABOVE
+1 handed UP 1
+100 arriving CANCEL 1
+300 handed UP 1
+299 down 2 1 1 OVER_KEYS
+1 handed POINTER_UP 0
+300 handed DOWN 2
+299 handed MOVE 0
+300 handed DOWN 1
+100 key 0
+1 down 0 0 1 ABOVE
+301 arriving POINTER_UP 3
+299 arriving MOVE 2
+299 handed MOVE 1
+300 handed CANCEL 0
+1 key 0
+1 arriving POINTER_DOWN 3
+301 down 1 1 1 ABOVE
+100 handed DOWN 0
+299 down 1 1 1 OVER_KEYS
+301 handed POINTER_DOWN 0
+299 down 2 0 1 UNPLACED
+300 handed DOWN 0
+299 handed DOWN 0
+300 down 2 1 1 UNPLACED
+100 down 1 1 0 OVER_KEYS
+300 down 2 1 1 UNPLACED
+301 arriving UP 2
+300 handed UP 2
+299 arriving DOWN 2
+1 down 0 1 0 ABOVE
+301 handed CANCEL 2
+300 down 1 1 1 ABOVE
+100 handed POINTER_DOWN 2
+300 handed MOVE 2
+301 arriving DOWN 3
+299 down 2 1 1 OVER_KEYS
+301 arriving POINTER_UP 2
+301 down 2 1 1 UNPLACED
+300 down 2 1 1 OVER_KEYS
+299 down 0 1 1 ABOVE
+301 handed POINTER_UP 2
+300 handed CANCEL 0
+299 handed MOVE 2
+300 down 2 1 1 UNPLACED
+299 arriving POINTER_UP 2
+1 handed POINTER_UP 0
+299 key 0
+301 down 1 1 1 ABOVE
+300 handed CANCEL 2
+100 down 1 1 1 ABOVE
+1 key 1
+300 handed MOVE 2
+1 handed CANCEL 1
+300 down 1 1 1 UNPLACED
+300 arriving POINTER_UP 2
+100 key 0
+300 arriving POINTER_DOWN 2
+301 down 2 1 1 OVER_KEYS
+301 handed DOWN 0
+1 handed DOWN 2
+300 down 2 0 1 UNPLACED
+300 down 1 1 0 ABOVE
+299 down 2 1 0 OVER_KEYS
+301 arriving CANCEL 2
+301 handed UP 2
+100 down 0 1 1 ABOVE
+301 handed POINTER_UP 2
+1 handed POINTER_DOWN 1
+300 down 2 1 1 OVER_KEYS
+100 handed UP 1
+300 down 0 1 0 ABOVE
+301 down 2 1 0 ABOVE
+300 down 0 1 0 OVER_KEYS
+300 key 0
+300 handed MOVE 0
+1 handed POINTER_UP 1
+100 down 0 1 1 UNPLACED
+1 arriving MOVE 2
+1 down 2 1 1 OVER_KEYS
+1 handed POINTER_DOWN 1
+300 handed CANCEL 1
+100 arriving POINTER_DOWN 2
+300 key 0
+1 handed MOVE 1
+100 down 1 1 1 UNPLACED
+100 down 1 0 1 ABOVE
+299 down 1 1 1 ABOVE
+1 down 1 1 1 UNPLACED
+299 arriving DOWN 1
+300 key 0
+1 handed DOWN 2
+300 arriving POINTER_DOWN 1
+100 down 0 0 1 UNPLACED
+299 key 1
+1 down 0 1 1 ABOVE
+299 down 0 1 1 ABOVE
+1 handed MOVE 1
+100 down 1 1 1 UNPLACED
+100 arriving CANCEL 1
+301 handed CANCEL 2
+301 arriving DOWN 1
+301 down 1 1 1 ABOVE
+300 down 2 1 1 ABOVE
+301 arriving UP 3
+301 arriving MOVE 3
+301 down 1 1 1 ABOVE
+299 handed UP 2
+301 handed UP 0
+1 down 2 1 1 UNPLACED
+100 arriving DOWN 1
+301 down 2 1 1 UNPLACED
+100 handed POINTER_UP 1
+299 arriving POINTER_UP 3
+100 key 1
+1 handed POINTER_UP 0
+299 arriving UP 3
+301 handed POINTER_UP 1
+1 down 2 1 1 OVER_KEYS
+299 down 0 1 1 ABOVE
+299 arriving CANCEL 1
+301 handed CANCEL 2
+100 handed DOWN 1
+1 handed POINTER_DOWN 2
+100 arriving DOWN 2
+300 handed POINTER_UP 0
+299 handed POINTER_DOWN 2
+100 down 2 1 1 OVER_KEYS
+301 down 0 1 0 OVER_KEYS
+100 handed POINTER_DOWN 2
+300 handed POINTER_UP 0
+301 down 2 1 0 ABOVE
+299 down 0 0 1 UNPLACED
+299 down 0 1 1 ABOVE
+301 down 0 0 1 UNPLACED
+1 key 1
+299 arriving CANCEL 3
+100 down 0 1 1 ABOVE
+300 arriving CANCEL 2
+301 down 0 1 1 OVER_KEYS
+1 arriving UP 1
+300 arriving CANCEL 1
+100 handed POINTER_DOWN 0
+299 down 1 1 1 OVER_KEYS
+100 down 1 1 1 UNPLACED
+1 handed UP 2
+1 handed CANCEL 2
+299 down 2 1 1 ABOVE
+299 down 2 1 1 UNPLACED
+1 down 0 1 1 OVER_KEYS
+1 handed POINTER_DOWN 0
+299 handed UP 0
+1 handed CANCEL 1
+301 arriving MOVE 2
+300 handed DOWN 2
+1 handed DOWN 0
+300 down 0 1 1 UNPLACED
+100 handed DOWN 2
+299 handed MOVE 1
+100 handed POINTER_DOWN 2
+301 down 1 1 1 ABOVE
+301 down 1 1 1 ABOVE
+100 arriving DOWN 2
+299 handed POINTER_UP 1
+301 key 0
+301 handed CANCEL 1
+300 key 0
+1 handed POINTER_UP 1
+1 down 2 1 1 ABOVE
+300 handed POINTER_DOWN 2
+300 handed MOVE 0
+300 down 2 1 0 ABOVE
+299 handed CANCEL 2
+299 key 0
+299 down 1 1 1 OVER_KEYS
+299 down 1 0 1 ABOVE
+299 handed POINTER_UP 0
+299 arriving MOVE 2
+301 down 2 1 0 UNPLACED
+299 handed DOWN 1
+100 down 2 1 1 OVER_KEYS
+299 arriving UP 1
+100 handed POINTER_UP 2
+1 down 2 1 1 ABOVE
+1 arriving MOVE 2
+300 down 0 1 1 UNPLACED
+1 handed MOVE 0
+300 handed POINTER_DOWN 0
+301 down 2 1 1 UNPLACED
+299 handed UP 2
+1 handed UP 2
+299 arriving POINTER_UP 2
+299 down 2 1 1 OVER_KEYS
+299 arriving POINTER_UP 1
+301 down 0 1 1 OVER_KEYS
+1 down 2 1 1 UNPLACED
+299 key 1
+100 key 0
+300 down 2 1 1 UNPLACED
+299 handed POINTER_DOWN 0
+301 handed UP 0
+1 handed POINTER_UP 0
+300 handed CANCEL 0
+301 arriving POINTER_UP 3
+1 handed POINTER_DOWN 1
+100 handed CANCEL 1
+100 down 0 1 1 ABOVE
+1 down 2 1 1 UNPLACED
+100 down 1 1 1 UNPLACED
+299 down 0 1 1 OVER_KEYS
+301 down 2 1 1 OVER_KEYS
+301 handed UP 1
+300 arriving UP 1
+1 handed POINTER_DOWN 2
+100 key 0
+301 down 1 1 1 UNPLACED
+1 handed POINTER_DOWN 0
+301 handed UP 2
+300 down 2 1 1 OVER_KEYS
+100 down 1 1 0 ABOVE
+301 handed POINTER_UP 0
+300 down 0 0 1 OVER_KEYS
+1 down 1 1 1 ABOVE
+299 down 0 0 1 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+1 arriving MOVE 3
+301 arriving UP 1
+1 down 1 1 0 ABOVE
+100 handed POINTER_UP 0
+1 arriving UP 3
+1 handed MOVE 2
+300 handed UP 1
+299 handed MOVE 1
+1 handed POINTER_DOWN 2
+301 handed POINTER_DOWN 0
+299 key 1
+299 handed MOVE 0
+301 arriving CANCEL 2
+301 handed CANCEL 2
+300 down 2 1 1 OVER_KEYS
+300 handed MOVE 2
+300 down 1 0 1 UNPLACED
+1 arriving POINTER_UP 2
+299 handed MOVE 0
+300 handed POINTER_UP 1
+299 arriving CANCEL 1
+301 down 0 1 1 UNPLACED
+1 down 1 1 1 OVER_KEYS
+1 handed POINTER_DOWN 2
+100 down 1 1 1 OVER_KEYS
+301 handed POINTER_UP 2
+299 handed POINTER_UP 2
+301 down 0 1 1 OVER_KEYS
+100 handed UP 1
+1 down 1 0 1 UNPLACED
+300 down 2 1 0 ABOVE
+301 handed MOVE 2
+300 handed POINTER_UP 0
+299 handed CANCEL 0
+301 down 2 1 1 UNPLACED
+301 handed POINTER_UP 0
+301 handed DOWN 1
+1 down 1 1 1 ABOVE
+100 key 0
+1 handed MOVE 0
+301 down 0 1 1 OVER_KEYS
+300 handed DOWN 2
+100 arriving DOWN 2
+300 arriving DOWN 1
+100 arriving DOWN 1
+299 down 0 1 1 ABOVE
+100 arriving POINTER_DOWN 2
+100 down 2 1 1 OVER_KEYS
+1 down 0 1 1 OVER_KEYS
+299 down 1 1 1 OVER_KEYS
+300 key 0
+300 key 1
+1 down 1 0 1 ABOVE
+299 down 1 1 1 UNPLACED
+300 key 0
+301 down 0 1 0 ABOVE
+100 down 2 1 1 ABOVE
+1 handed CANCEL 1
+100 handed MOVE 1
+1 handed DOWN 0
+301 arriving DOWN 1
+1 arriving UP 2
+1 down 1 1 1 UNPLACED
+1 down 2 1 1 ABOVE
+1 arriving DOWN 3
+100 down 0 1 1 UNPLACED
+301 handed MOVE 2
+300 handed POINTER_UP 1
+301 handed UP 0
+301 down 0 1 1 ABOVE
+1 arriving MOVE 2
+300 handed MOVE 1
+301 arriving UP 2
+301 arriving POINTER_DOWN 2
+299 down 2 1 1 OVER_KEYS
+300 down 2 0 1 UNPLACED
+299 arriving CANCEL 1
+301 down 2 0 1 ABOVE
+100 arriving MOVE 2
+301 handed POINTER_DOWN 0
+299 handed POINTER_UP 2
+new
+1 arriving POINTER_UP 1
+300 down 2 1 0 ABOVE
+300 key 0
+300 handed POINTER_DOWN 1
+300 down 0 1 0 ABOVE
+300 down 0 1 1 ABOVE
+100 handed DOWN 1
+300 down 1 1 1 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+1 down 2 1 1 UNPLACED
+100 down 0 1 1 UNPLACED
+301 handed POINTER_UP 1
+300 handed CANCEL 1
+300 down 2 1 1 OVER_KEYS
+299 down 2 0 1 UNPLACED
+301 handed POINTER_DOWN 0
+299 down 2 0 0 UNPLACED
+100 down 1 1 1 ABOVE
+301 handed UP 1
+1 down 1 1 1 ABOVE
+1 down 0 1 1 ABOVE
+299 arriving POINTER_UP 1
+299 handed MOVE 1
+100 down 0 1 1 ABOVE
+299 down 2 0 1 UNPLACED
+100 down 0 1 1 UNPLACED
+299 arriving POINTER_UP 2
+300 down 1 1 1 OVER_KEYS
+299 handed UP 0
+299 arriving POINTER_DOWN 2
+300 down 2 1 1 OVER_KEYS
+1 down 0 1 1 ABOVE
+299 down 1 1 1 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+100 down 1 1 1 ABOVE
+300 down 0 1 1 ABOVE
+100 arriving MOVE 2
+100 down 0 1 1 UNPLACED
+300 down 1 0 1 UNPLACED
+100 down 1 1 0 UNPLACED
+300 handed DOWN 0
+299 down 0 1 1 ABOVE
+301 arriving DOWN 1
+299 handed DOWN 0
+299 handed POINTER_UP 2
+299 arriving POINTER_DOWN 1
+1 handed POINTER_UP 1
+299 arriving POINTER_UP 2
+299 down 1 1 1 UNPLACED
+299 handed POINTER_UP 0
+300 down 2 1 1 UNPLACED
+300 arriving UP 2
+100 handed POINTER_DOWN 2
+300 arriving UP 2
+301 handed CANCEL 2
+299 handed MOVE 0
+1 down 2 1 1 UNPLACED
+1 handed MOVE 1
+299 handed POINTER_UP 1
+299 handed DOWN 0
+300 handed CANCEL 2
+1 down 1 1 1 ABOVE
+1 down 2 1 1 UNPLACED
+299 handed UP 1
+300 arriving MOVE 3
+100 down 1 1 1 UNPLACED
+299 arriving MOVE 3
+301 down 2 0 1 OVER_KEYS
+1 key 1
+100 arriving MOVE 2
+100 down 1 1 1 ABOVE
+1 arriving POINTER_DOWN 2
+1 down 0 1 1 ABOVE
+301 arriving POINTER_DOWN 2
+100 down 2 1 1 OVER_KEYS
+299 handed POINTER_UP 2
+300 down 1 1 1 OVER_KEYS
+299 arriving MOVE 1
+301 handed POINTER_UP 1
+299 down 2 1 1 OVER_KEYS
+1 handed DOWN 2
+299 down 0 1 1 OVER_KEYS
+301 down 0 0 1 UNPLACED
+299 handed POINTER_UP 1
+300 down 1 1 1 ABOVE
+299 handed POINTER_UP 1
+299 handed POINTER_DOWN 2
+301 arriving POINTER_DOWN 3
+301 handed CANCEL 0
+1 key 0
+299 down 0 1 1 ABOVE
+300 down 2 0 0 ABOVE
+301 key 0
+301 down 0 1 1 OVER_KEYS
+100 down 1 1 1 ABOVE
+301 down 0 1 1 OVER_KEYS
+1 down 1 1 1 UNPLACED
+100 key 1
+301 down 0 1 1 UNPLACED
+1 down 2 1 1 UNPLACED
+1 down 1 1 1 OVER_KEYS
+299 handed UP 1
+1 key 1
+300 down 1 1 1 UNPLACED
+1 arriving MOVE 3
+300 down 0 1 1 UNPLACED
+301 down 0 1 1 ABOVE
+new
+300 handed UP 0
+300 down 2 0 1 ABOVE
+100 handed CANCEL 1
+301 arriving MOVE 2
+100 handed POINTER_UP 2
+1 down 2 0 1 UNPLACED
+300 down 1 1 0 UNPLACED
+299 handed POINTER_UP 2
+100 handed MOVE 2
+100 down 0 1 1 ABOVE
+299 down 1 1 0 ABOVE
+1 down 2 0 1 UNPLACED
+299 down 0 1 0 OVER_KEYS
+301 handed MOVE 1
+100 down 2 1 0 ABOVE
+301 down 1 1 0 UNPLACED
+301 down 0 1 1 UNPLACED
+301 down 0 1 1 OVER_KEYS
+301 key 0
+100 down 2 1 1 ABOVE
+299 down 1 0 1 ABOVE
+301 down 2 1 1 OVER_KEYS
+299 down 1 1 1 UNPLACED
+301 down 2 1 0 OVER_KEYS
+100 down 1 1 1 OVER_KEYS
+301 handed MOVE 0
+299 down 2 1 1 OVER_KEYS
+100 handed CANCEL 1
+301 key 1
+299 handed POINTER_DOWN 0
+1 down 0 1 1 OVER_KEYS
+299 handed CANCEL 0
+new
+301 down 2 1 1 ABOVE
+1 key 0
+301 handed DOWN 1
+1 down 2 1 1 ABOVE
+299 down 0 1 1 UNPLACED
+299 down 1 1 1 OVER_KEYS
+300 down 2 1 1 OVER_KEYS
+300 handed CANCEL 2
+299 handed POINTER_UP 0
+301 down 1 1 1 OVER_KEYS
+1 arriving DOWN 3
+1 down 0 1 0 ABOVE
+300 arriving UP 3
+300 key 0
+1 down 2 1 1 UNPLACED
+100 down 1 1 1 OVER_KEYS
+299 down 2 1 1 ABOVE
+299 down 0 1 1 ABOVE
+299 handed DOWN 1
+100 handed POINTER_DOWN 2
+300 down 1 1 1 OVER_KEYS
+300 handed DOWN 0
+299 handed POINTER_UP 0
+100 arriving MOVE 2
+301 arriving DOWN 1
+100 arriving UP 3
+300 down 1 1 1 OVER_KEYS
+1 down 2 1 1 ABOVE
+299 key 0
+1 down 0 1 0 OVER_KEYS
+100 key 0
+300 key 1
+100 down 0 1 1 UNPLACED
+299 down 0 1 1 ABOVE
+300 arriving CANCEL 1
+100 key 1
+100 down 2 1 1 ABOVE
+1 handed MOVE 1
+300 down 1 1 1 ABOVE
+100 down 2 1 0 ABOVE
+301 down 1 1 1 ABOVE
+299 arriving POINTER_UP 1
+301 down 0 1 1 OVER_KEYS
+301 down 2 1 1 OVER_KEYS
+301 handed DOWN 2
+100 down 1 1 1 ABOVE
+100 handed CANCEL 1
+300 down 0 1 0 ABOVE
+301 down 2 1 1 UNPLACED
+1 key 0
+299 down 0 1 1 UNPLACED
+1 key 1
+1 arriving POINTER_UP 1
+1 handed CANCEL 1
+300 key 1
+299 key 0
+1 key 0
+299 arriving UP 1
+300 down 1 1 0 UNPLACED
+301 down 0 1 1 ABOVE
+300 down 2 1 1 OVER_KEYS
+301 arriving POINTER_UP 2
+1 down 0 1 1 UNPLACED
+new
+1 arriving CANCEL 3
+1 down 0 0 0 ABOVE
+1 down 2 1 0 ABOVE
+100 down 1 1 1 UNPLACED
+301 down 0 1 1 UNPLACED
+300 down 0 1 0 UNPLACED
+299 down 1 0 1 OVER_KEYS
+300 down 2 1 1 ABOVE
+1 key 0
+100 down 1 1 1 ABOVE
+1 handed DOWN 1
+300 handed POINTER_UP 2
+300 down 1 1 0 OVER_KEYS
+300 down 0 1 1 OVER_KEYS
+301 handed POINTER_DOWN 1
+299 arriving POINTER_UP 1
+1 arriving DOWN 3
+1 down 1 0 1 UNPLACED
+100 down 1 1 0 UNPLACED
+299 down 2 1 1 UNPLACED
+300 down 2 1 1 ABOVE
+300 arriving UP 1
+299 down 2 1 1 ABOVE
+1 arriving POINTER_DOWN 1
+300 key 0
+299 down 1 1 1 ABOVE
+301 arriving CANCEL 3
+301 arriving MOVE 1
+299 handed DOWN 1
+300 down 2 1 1 UNPLACED
+100 down 0 1 0 UNPLACED
+300 arriving POINTER_UP 2
+1 down 2 1 1 UNPLACED
+300 handed POINTER_DOWN 2
+301 handed CANCEL 1
+301 down 0 1 1 ABOVE
+100 arriving POINTER_UP 2
+1 down 2 1 1 ABOVE
+300 down 1 1 1 ABOVE
+100 handed POINTER_UP 2
+299 handed DOWN 2
+300 arriving POINTER_DOWN 2
+100 handed POINTER_DOWN 0
+299 down 0 1 1 UNPLACED
+1 down 2 0 0 UNPLACED
+301 arriving POINTER_DOWN 2
+299 handed UP 1
+1 down 2 1 1 OVER_KEYS
+300 down 0 0 1 OVER_KEYS
+301 down 1 1 1 OVER_KEYS
+300 handed POINTER_UP 2
+301 arriving CANCEL 2
+100 down 1 1 1 ABOVE
+300 handed MOVE 1
+100 down 2 1 0 OVER_KEYS
+300 down 2 1 1 UNPLACED
+100 arriving CANCEL 1
+100 down 2 0 1 OVER_KEYS
+1 arriving CANCEL 2
+100 down 0 1 0 OVER_KEYS
+299 key 0
+299 down 2 0 1 OVER_KEYS
+1 key 0
+299 arriving CANCEL 1
+299 arriving DOWN 2
+299 down 1 1 1 ABOVE
+301 arriving UP 3
+new
+299 down 0 1 1 OVER_KEYS
+300 arriving DOWN 3
+299 down 1 1 1 OVER_KEYS
+299 key 1
+100 arriving POINTER_DOWN 3
+1 down 0 0 1 ABOVE
+301 handed POINTER_DOWN 1
+300 handed POINTER_DOWN 2
+100 arriving CANCEL 3
+300 handed CANCEL 2
+300 arriving DOWN 3
+1 key 0
+300 key 0
+300 down 0 1 1 ABOVE
+100 down 1 1 0 OVER_KEYS
+299 down 2 1 0 ABOVE
+1 handed POINTER_DOWN 2
+301 handed DOWN 1
+301 key 0
+301 arriving MOVE 2
+300 arriving POINTER_DOWN 3
+299 down 2 1 1 UNPLACED
+301 handed UP 0
+300 handed POINTER_UP 1
+299 down 2 1 1 UNPLACED
+100 down 0 1 1 UNPLACED
+299 arriving POINTER_DOWN 2
+300 key 0
+299 handed POINTER_UP 0
+300 down 0 1 1 OVER_KEYS
+299 handed DOWN 2
+299 key 0
+1 down 0 1 1 UNPLACED
+1 down 1 0 1 OVER_KEYS
+1 handed POINTER_UP 2
+301 arriving MOVE 2
+100 handed CANCEL 0
+1 key 0
+100 arriving CANCEL 3
+301 handed POINTER_DOWN 0
+1 arriving POINTER_UP 2
+301 down 1 1 1 UNPLACED
+299 handed POINTER_DOWN 2
+100 handed MOVE 0
+300 down 0 1 1 OVER_KEYS
+300 down 1 1 1 ABOVE
+100 handed CANCEL 1
+299 down 2 1 1 ABOVE
+100 handed DOWN 2
+1 arriving POINTER_UP 2
+301 handed POINTER_DOWN 2
+100 down 1 1 0 OVER_KEYS
+301 down 0 1 1 ABOVE
+1 down 1 1 1 UNPLACED
+300 handed MOVE 0
+300 handed POINTER_UP 0
+100 handed UP 2
+301 down 0 0 0 OVER_KEYS
+300 key 1
+299 arriving UP 3
+299 down 2 0 1 ABOVE
+100 down 1 1 1 OVER_KEYS
+299 down 2 1 1 ABOVE
+100 arriving DOWN 3
+299 handed UP 2
+299 key 0
+300 down 0 1 1 ABOVE
+1 down 0 1 1 UNPLACED
+301 handed CANCEL 0
+100 arriving DOWN 2
+300 key 1
+100 handed CANCEL 1
+299 key 0
+1 arriving POINTER_DOWN 1
+301 down 2 1 1 OVER_KEYS
+300 handed POINTER_UP 0
+100 down 0 1 0 ABOVE
+100 handed POINTER_DOWN 2
+100 down 1 1 1 ABOVE
+299 down 2 0 1 UNPLACED
+1 handed POINTER_DOWN 1
+299 handed UP 1
+300 handed CANCEL 1
+300 handed POINTER_UP 0
+299 key 1
+301 arriving POINTER_UP 1
+300 handed UP 2
+300 down 0 1 0 OVER_KEYS
+100 handed DOWN 2
+300 down 2 1 1 OVER_KEYS
+299 arriving DOWN 1
+299 arriving POINTER_UP 3
+300 handed POINTER_UP 2
+1 down 1 1 0 OVER_KEYS
+100 handed CANCEL 0
+299 down 1 1 1 ABOVE
+301 handed MOVE 0
+299 down 1 1 1 UNPLACED
+100 down 1 0 1 UNPLACED
+1 handed UP 2
+301 handed MOVE 2
+301 down 1 1 1 UNPLACED
+301 handed CANCEL 0
+1 arriving MOVE 1
+301 down 2 1 1 ABOVE
+100 down 1 1 1 UNPLACED
+301 arriving UP 2
+300 down 0 1 1 OVER_KEYS
+301 handed CANCEL 2
+300 down 0 1 0 OVER_KEYS
+300 handed POINTER_DOWN 0
+300 handed DOWN 1
+301 down 1 1 1 UNPLACED
+1 down 2 1 1 OVER_KEYS
+301 down 1 1 1 OVER_KEYS
+1 arriving POINTER_UP 1
+100 arriving UP 2
+299 down 0 1 1 ABOVE
+1 handed CANCEL 2
+301 arriving UP 3
+1 down 0 0 1 UNPLACED
+1 key 1
+new
+100 handed DOWN 1
+301 down 0 1 1 UNPLACED
+1 down 1 1 1 OVER_KEYS
+300 handed MOVE 0
+1 down 1 1 1 ABOVE
+299 down 2 1 1 ABOVE
+1 arriving POINTER_DOWN 2
+300 down 0 1 1 OVER_KEYS
+301 handed CANCEL 1
+300 down 1 1 0 UNPLACED
+100 down 2 1 1 OVER_KEYS
+301 down 0 1 1 ABOVE
+299 down 0 0 1 OVER_KEYS
+301 down 1 1 0 OVER_KEYS
+100 down 1 1 0 UNPLACED
+300 key 1
+299 arriving POINTER_UP 2
+301 handed MOVE 1
+299 handed MOVE 0
+new
+100 arriving POINTER_DOWN 3
+301 down 0 0 1 UNPLACED
+300 handed DOWN 1
+100 arriving CANCEL 2
+300 down 1 1 1 UNPLACED
+100 key 0
+300 down 1 1 1 UNPLACED
+301 down 2 1 1 OVER_KEYS
+100 key 0
+300 key 0
+301 down 2 1 0 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+299 down 1 1 1 ABOVE
+1 down 2 1 1 OVER_KEYS
+1 handed MOVE 1
+1 key 1
+1 arriving MOVE 3
+300 arriving CANCEL 2
+300 down 2 1 0 OVER_KEYS
+100 down 2 0 1 UNPLACED
+300 arriving MOVE 1
+300 handed UP 0
+299 handed CANCEL 1
+300 handed POINTER_UP 2
+100 handed MOVE 1
+100 down 0 1 1 ABOVE
+1 down 0 1 1 ABOVE
+100 arriving POINTER_UP 1
+300 down 1 0 1 OVER_KEYS
+1 arriving MOVE 2
+299 key 0
+300 down 0 0 1 OVER_KEYS
+100 handed DOWN 1
+301 down 1 0 1 UNPLACED
+300 key 0
+1 arriving DOWN 1
+1 down 0 1 1 UNPLACED
+301 handed POINTER_DOWN 1
+1 arriving CANCEL 2
+1 down 1 1 1 ABOVE
+300 down 0 1 1 OVER_KEYS
+301 down 0 1 1 UNPLACED
+100 handed DOWN 0
+1 down 0 1 1 OVER_KEYS
+301 down 1 1 0 ABOVE
+100 down 1 0 1 ABOVE
+299 handed DOWN 0
+1 key 0
+100 arriving POINTER_UP 1
+301 down 0 1 1 UNPLACED
+300 key 0
+1 down 0 1 1 UNPLACED
+301 handed CANCEL 0
+1 handed POINTER_UP 1
+300 down 0 1 1 ABOVE
+100 down 1 1 1 ABOVE
+301 handed CANCEL 2
+100 key 1
+301 down 0 1 1 OVER_KEYS
+1 down 1 1 1 UNPLACED
+100 key 0
+300 down 0 1 1 ABOVE
+299 down 1 1 1 UNPLACED
+100 arriving POINTER_UP 3
+100 handed DOWN 1
+301 key 1
+1 down 2 1 1 OVER_KEYS
+1 down 2 1 1 UNPLACED
+299 down 0 1 0 OVER_KEYS
+1 arriving POINTER_UP 2
+299 arriving DOWN 3
+301 arriving DOWN 3
+301 down 1 1 1 OVER_KEYS
+1 handed MOVE 0
+301 down 2 1 1 ABOVE
+300 handed MOVE 0
+1 handed MOVE 0
+301 arriving POINTER_UP 3
+100 handed DOWN 0
+100 handed DOWN 2
+100 down 1 1 1 OVER_KEYS
+300 down 0 1 1 OVER_KEYS
+1 down 1 1 1 OVER_KEYS
+301 handed POINTER_UP 1
+1 arriving POINTER_UP 1
+300 down 0 1 0 ABOVE
+100 down 0 1 1 UNPLACED
+100 handed POINTER_DOWN 1
+299 arriving MOVE 2
+100 down 1 1 1 OVER_KEYS
+1 arriving DOWN 1
+100 down 2 1 1 ABOVE
+301 down 0 1 1 ABOVE
+300 arriving POINTER_DOWN 1
+301 down 1 1 0 ABOVE
+299 handed MOVE 2
+300 down 2 1 1 UNPLACED
+100 arriving UP 2
+300 arriving POINTER_DOWN 2
+300 handed POINTER_DOWN 1
+299 down 2 1 1 OVER_KEYS
+299 down 0 1 1 UNPLACED
+1 arriving POINTER_DOWN 3
+300 key 0
+300 arriving CANCEL 1
+300 handed MOVE 0
+1 down 2 1 1 ABOVE
+1 down 0 1 1 UNPLACED
+300 down 0 1 1 ABOVE
+300 down 1 1 0 UNPLACED
+301 handed DOWN 0
+300 down 0 1 1 OVER_KEYS
+300 down 0 1 0 UNPLACED
+299 down 2 1 1 ABOVE
+300 down 0 1 1 ABOVE
+301 arriving MOVE 2
+1 arriving CANCEL 3
+301 down 0 1 1 ABOVE
+100 down 0 1 0 ABOVE
+299 handed DOWN 2
+1 down 2 1 1 OVER_KEYS
+301 handed UP 0
+100 down 2 1 1 ABOVE
+100 arriving POINTER_DOWN 1
+1 down 2 1 1 UNPLACED
+300 handed MOVE 0
+1 handed CANCEL 1
+299 down 2 1 1 UNPLACED
+1 arriving POINTER_DOWN 3
+100 handed DOWN 0
+1 arriving POINTER_UP 2
+1 down 0 1 1 ABOVE
+300 key 1
+300 handed DOWN 1
+100 down 0 1 1 ABOVE
+100 handed POINTER_UP 1
+300 down 1 1 0 OVER_KEYS
+299 down 0 1 1 UNPLACED
+301 down 0 1 0 UNPLACED
+100 arriving POINTER_DOWN 1
+1 down 1 1 1 OVER_KEYS
+300 handed POINTER_UP 2
+1 down 1 1 1 OVER_KEYS
+100 down 1 1 1 OVER_KEYS
+1 arriving CANCEL 3
+1 down 0 1 0 ABOVE
+300 key 0
+300 handed CANCEL 0
+301 down 1 1 1 UNPLACED
+301 key 1
+301 down 2 1 1 OVER_KEYS
+300 handed CANCEL 2
+301 down 0 0 1 UNPLACED
+1 handed CANCEL 0
+100 arriving MOVE 2
+301 arriving UP 1
+299 handed POINTER_UP 2
+299 key 0
+new
+301 down 2 1 1 OVER_KEYS
+299 down 0 1 1 ABOVE
+301 handed CANCEL 1
+301 down 1 1 0 OVER_KEYS
+299 handed POINTER_DOWN 2
+301 handed DOWN 2
+1 down 1 1 1 ABOVE
+299 arriving POINTER_DOWN 1
+300 down 1 0 1 ABOVE
+301 arriving POINTER_UP 1
+301 handed UP 2
+1 down 0 1 1 ABOVE
+299 arriving MOVE 1
+301 handed UP 2
+301 down 2 1 0 ABOVE
+1 handed CANCEL 0
+100 handed DOWN 2
+299 handed POINTER_DOWN 2
+300 down 1 1 1 ABOVE
+100 arriving CANCEL 3
+299 down 0 1 1 OVER_KEYS
+301 handed UP 1
+299 down 1 1 1 UNPLACED
+100 arriving POINTER_UP 1
+100 arriving MOVE 2
+1 handed DOWN 1
+301 handed UP 0
+100 handed POINTER_UP 0
+301 arriving UP 3
+1 down 2 1 1 ABOVE
+100 arriving MOVE 1
+100 down 1 1 0 UNPLACED
+301 down 2 1 1 UNPLACED
+300 handed UP 0
+300 down 2 1 1 UNPLACED
+100 down 2 0 1 OVER_KEYS
+299 handed CANCEL 1
+1 handed POINTER_DOWN 1
+100 arriving POINTER_DOWN 2
+100 down 1 1 1 OVER_KEYS
+300 down 2 1 1 UNPLACED
+100 arriving UP 2
+1 handed POINTER_UP 1
+300 handed DOWN 0
+100 arriving MOVE 1
+299 down 1 1 1 ABOVE
+299 handed POINTER_UP 2
+1 down 0 1 1 UNPLACED
+299 arriving CANCEL 3
+300 down 1 1 1 OVER_KEYS
+299 arriving POINTER_UP 1
+1 down 1 1 0 OVER_KEYS
+301 down 1 1 1 UNPLACED
+100 down 0 1 1 OVER_KEYS
+100 key 1
+299 handed UP 1
+100 down 1 0 0 ABOVE
+301 key 0
+1 handed DOWN 1
+300 down 1 1 1 UNPLACED
+301 key 0
+300 arriving POINTER_DOWN 1
+1 handed UP 0
+299 handed POINTER_UP 2
+1 arriving UP 1
+301 handed MOVE 0
+299 arriving UP 2
+100 arriving POINTER_DOWN 1
+100 key 0
+1 handed DOWN 2
+299 down 2 1 1 ABOVE
+301 down 1 1 1 OVER_KEYS
+299 down 1 1 1 OVER_KEYS
+299 down 2 1 1 ABOVE
+100 handed DOWN 2
+300 handed POINTER_UP 2
+100 key 0
+100 handed DOWN 2
+1 handed CANCEL 2
+300 handed POINTER_UP 0
+100 down 1 1 1 OVER_KEYS
+299 arriving CANCEL 2
+1 down 1 1 1 OVER_KEYS
+301 down 1 1 1 OVER_KEYS
+100 arriving UP 2
+100 handed POINTER_UP 1
+100 down 2 0 1 OVER_KEYS
+100 down 2 0 1 OVER_KEYS
+1 handed CANCEL 0
+1 down 0 0 1 OVER_KEYS
+299 down 1 1 1 UNPLACED
+299 handed CANCEL 1
+299 handed MOVE 2
+299 handed UP 2
+100 down 0 0 1 OVER_KEYS
+1 down 2 1 1 UNPLACED
+100 down 2 0 1 OVER_KEYS
+1 arriving UP 1
+100 down 2 0 1 ABOVE
+1 arriving POINTER_UP 2
+100 key 0
+100 down 1 1 1 OVER_KEYS
+301 down 1 1 1 OVER_KEYS
+301 arriving POINTER_DOWN 2
+1 handed POINTER_DOWN 0
+301 down 2 1 1 ABOVE
+100 key 0
+299 down 0 1 1 OVER_KEYS
+299 arriving DOWN 1
+301 key 0
+1 handed MOVE 0
+301 down 2 1 1 ABOVE
+100 arriving UP 1
+301 down 0 0 1 UNPLACED
+1 arriving POINTER_UP 2
+300 handed DOWN 2
+299 arriving CANCEL 3
+300 arriving UP 3
+300 down 0 1 1 ABOVE
+100 down 2 0 1 ABOVE
+299 key 0
+100 arriving POINTER_DOWN 3
+1 arriving POINTER_DOWN 2
+1 down 1 1 1 OVER_KEYS
+299 handed DOWN 1
+100 down 0 1 1 UNPLACED
+299 handed POINTER_DOWN 0
+1 handed UP 1
+1 down 0 1 1 UNPLACED
+1 handed MOVE 1
+301 arriving UP 2
+1 handed DOWN 1
+100 arriving CANCEL 1
+301 arriving POINTER_DOWN 1
+301 down 0 0 1 OVER_KEYS
+1 down 2 0 1 OVER_KEYS
+301 handed POINTER_UP 2
+301 arriving POINTER_DOWN 2
+301 handed CANCEL 2
+100 handed POINTER_DOWN 1
+300 down 0 1 1 ABOVE
+300 handed UP 2
+299 arriving CANCEL 3
+1 down 1 1 1 UNPLACED
+299 handed MOVE 0
+301 down 2 1 1 UNPLACED
+301 down 2 1 1 ABOVE
+1 arriving MOVE 2
+new
+300 handed POINTER_DOWN 2
+1 arriving POINTER_DOWN 1
+1 handed UP 1
+300 handed POINTER_DOWN 1
+300 down 2 0 0 OVER_KEYS
+100 arriving POINTER_DOWN 3
+100 handed UP 2
+100 key 0
+299 down 2 1 1 ABOVE
+100 arriving UP 3
+100 arriving CANCEL 1
+1 handed DOWN 0
+1 key 0
+1 down 1 1 1 ABOVE
+301 arriving MOVE 1
+300 arriving MOVE 1
+299 arriving DOWN 3
+300 handed MOVE 0
+299 arriving CANCEL 2
+301 arriving POINTER_UP 3
+1 down 1 0 1 OVER_KEYS
+299 handed CANCEL 0
+299 key 1
+299 down 0 1 0 UNPLACED
+1 down 1 1 0 ABOVE
+301 down 2 1 1 ABOVE
+100 down 2 1 0 UNPLACED
+300 handed UP 0
+299 arriving CANCEL 1
+100 arriving DOWN 2
+301 arriving CANCEL 3
+100 down 1 1 1 OVER_KEYS
+100 arriving UP 2
+1 down 2 1 1 OVER_KEYS
+299 down 1 1 1 UNPLACED
+299 down 2 1 1 UNPLACED
+1 down 0 0 1 UNPLACED
+100 down 0 0 1 ABOVE
+1 key 1
+1 handed POINTER_UP 0
+300 down 0 1 1 ABOVE
+100 arriving POINTER_DOWN 2
+299 down 1 1 0 UNPLACED
+299 down 2 1 1 OVER_KEYS
+1 key 0
+100 arriving MOVE 3
+299 down 2 1 0 UNPLACED
+301 down 2 1 1 UNPLACED
+299 down 1 1 1 UNPLACED
+100 down 2 1 1 OVER_KEYS
+new
+300 down 1 1 0 UNPLACED
+300 key 1
+100 arriving MOVE 3
+299 handed MOVE 2
+299 arriving POINTER_UP 1
+1 handed MOVE 2
+300 down 2 1 1 UNPLACED
+100 key 1
+1 down 0 1 0 UNPLACED
+1 down 0 0 1 OVER_KEYS
+1 arriving POINTER_DOWN 2
+100 handed UP 2
+299 arriving MOVE 2
+1 handed MOVE 1
+1 down 2 1 0 ABOVE
+299 arriving POINTER_DOWN 3
+1 handed POINTER_DOWN 1
+301 key 1
+299 handed POINTER_UP 2
+301 down 0 1 1 UNPLACED
+1 arriving POINTER_UP 1
+1 key 1
+301 handed UP 1
+new
+100 down 0 1 1 ABOVE
+300 handed CANCEL 2
+300 down 2 0 1 UNPLACED
+301 arriving POINTER_UP 1
+300 handed DOWN 0
+299 down 1 0 1 ABOVE
+299 handed POINTER_UP 0
+1 down 2 1 1 ABOVE
+301 down 2 1 1 UNPLACED
+301 down 0 1 1 OVER_KEYS
+300 handed CANCEL 2
+299 arriving UP 2
+100 arriving UP 3
+299 down 0 1 0 ABOVE
+301 handed MOVE 2
+1 handed POINTER_DOWN 1
+1 handed DOWN 2
+301 down 2 1 1 ABOVE
+1 arriving CANCEL 2
+301 key 1
+299 handed POINTER_DOWN 0
+1 handed UP 1
+100 down 1 1 1 OVER_KEYS
+299 down 1 0 1 ABOVE
+301 arriving CANCEL 1
+299 arriving POINTER_DOWN 2
+100 arriving DOWN 1
+301 arriving POINTER_DOWN 2
+300 handed DOWN 0
+1 handed POINTER_DOWN 1
+299 handed MOVE 1
+100 down 1 1 1 ABOVE
+100 key 0
+299 down 0 1 1 OVER_KEYS
+new
+100 handed CANCEL 0
+299 down 1 1 1 OVER_KEYS
+100 handed CANCEL 0
+299 handed POINTER_UP 0
+100 down 1 1 1 OVER_KEYS
+299 down 0 1 1 UNPLACED
+1 handed UP 0
+299 arriving CANCEL 3
+100 handed UP 1
+100 down 2 1 1 ABOVE
+300 key 0
+300 handed POINTER_UP 0
+100 down 0 1 1 UNPLACED
+301 down 2 1 1 OVER_KEYS
+301 down 0 1 1 ABOVE
+301 handed POINTER_DOWN 1
+100 arriving POINTER_DOWN 1
+301 handed UP 2
+1 arriving MOVE 2
+100 handed CANCEL 1
+100 handed POINTER_DOWN 1
+300 arriving DOWN 2
+1 arriving POINTER_DOWN 3
+1 handed DOWN 2
+1 handed UP 1
+301 key 0
+100 down 1 0 1 OVER_KEYS
+300 down 0 1 1 OVER_KEYS
+299 down 1 1 1 ABOVE
+100 down 0 1 1 OVER_KEYS
+299 arriving POINTER_DOWN 1
+301 handed UP 1
+301 handed POINTER_UP 2
+100 handed POINTER_UP 1
+300 arriving POINTER_UP 1
+100 key 0
+100 down 1 1 1 ABOVE
+299 down 1 1 1 OVER_KEYS
+100 arriving POINTER_DOWN 1
+299 down 0 1 1 ABOVE
+1 arriving UP 2
+299 down 2 0 1 UNPLACED
+300 arriving DOWN 1
+1 handed POINTER_DOWN 0
+1 handed UP 2
+100 down 1 1 1 OVER_KEYS
+299 down 2 0 1 ABOVE
+1 down 0 1 1 OVER_KEYS
+299 key 0
+1 down 1 1 1 ABOVE
+300 key 0
+1 key 1
+301 down 2 1 1 ABOVE
+301 down 0 1 1 UNPLACED
+100 handed CANCEL 2
+100 handed MOVE 0
+299 arriving DOWN 3
+100 down 0 1 1 ABOVE
+301 handed DOWN 1
+300 arriving MOVE 2
+299 handed POINTER_UP 2
+1 handed CANCEL 1
+299 handed CANCEL 0
+1 handed POINTER_UP 0
+100 handed POINTER_DOWN 2
+299 key 0
+299 down 0 1 1 UNPLACED
+100 handed POINTER_DOWN 1
+1 arriving CANCEL 1
+1 down 2 1 1 UNPLACED
+1 arriving UP 2
+300 arriving CANCEL 1
+300 down 0 1 1 OVER_KEYS
+299 arriving DOWN 1
+299 down 2 0 0 ABOVE
+301 arriving CANCEL 1
+1 handed POINTER_UP 0
+100 handed CANCEL 0
+1 down 1 1 1 OVER_KEYS
+1 handed MOVE 2
+1 down 2 1 1 UNPLACED
+1 down 0 1 1 UNPLACED
+301 arriving UP 1
+299 down 0 1 1 ABOVE
+1 down 0 1 1 OVER_KEYS
+299 key 1
+301 handed CANCEL 1
+301 down 0 1 1 ABOVE
+301 down 1 1 1 OVER_KEYS
+301 key 1
+300 arriving UP 3
+299 key 1
+301 key 1
+300 key 0
+301 down 2 1 1 UNPLACED
+301 handed UP 0
+301 down 0 1 1 UNPLACED
+299 down 2 1 1 OVER_KEYS
+301 handed UP 0
+301 handed UP 2
+100 down 2 1 1 ABOVE
+1 down 1 1 1 UNPLACED
+100 handed DOWN 0
+300 arriving DOWN 1
+1 down 1 1 1 OVER_KEYS
+301 handed MOVE 2
+1 handed DOWN 2
+100 down 1 1 1 OVER_KEYS
+1 arriving DOWN 1
+300 handed POINTER_DOWN 2
+1 down 2 1 1 ABOVE
+301 handed DOWN 0
+1 arriving MOVE 2
+1 down 1 1 0 OVER_KEYS
+100 down 2 1 1 UNPLACED
+100 down 0 1 1 ABOVE
+100 key 1
+300 down 2 0 1 ABOVE
+301 down 2 1 0 OVER_KEYS
+299 handed DOWN 0
+1 down 0 1 1 UNPLACED
+301 down 2 1 1 ABOVE
+300 arriving POINTER_UP 2
+1 down 0 1 1 UNPLACED
+100 handed POINTER_UP 1
+301 arriving CANCEL 2
+100 handed DOWN 2
+301 handed UP 0
+1 down 2 0 1 OVER_KEYS
+299 down 1 1 1 ABOVE
+100 handed POINTER_UP 2
+1 key 0
+100 down 2 1 0 UNPLACED
+1 key 0
+300 key 0
+1 arriving POINTER_UP 1
+1 down 0 1 0 ABOVE
+300 handed POINTER_DOWN 2
+299 key 0
+299 down 2 1 0 ABOVE
+1 key 0
+301 down 0 1 1 UNPLACED
+301 down 1 1 1 UNPLACED
+1 handed UP 0
+1 key 1
+100 key 0
+299 handed UP 2
+299 key 1
+299 handed DOWN 1
+100 handed DOWN 2
+301 handed UP 0
+299 handed DOWN 2
+100 down 2 1 1 OVER_KEYS
+299 arriving MOVE 3
+1 handed DOWN 1
+301 key 0
+1 handed POINTER_DOWN 0
+100 down 1 0 1 OVER_KEYS
+300 handed CANCEL 2
+301 handed CANCEL 0
+301 down 1 1 1 OVER_KEYS
+299 handed POINTER_UP 1
+100 down 1 1 1 OVER_KEYS
+300 arriving POINTER_DOWN 1
+300 arriving MOVE 3
+301 handed CANCEL 1
+300 down 1 1 0 ABOVE
+301 handed MOVE 2
+300 down 2 1 1 ABOVE
+300 handed CANCEL 2
+300 handed POINTER_DOWN 1
+100 handed UP 0
+299 handed UP 2
+299 down 1 1 1 UNPLACED
+100 handed CANCEL 0
+1 down 0 1 1 UNPLACED
+299 down 1 1 1 ABOVE
+299 down 2 1 1 UNPLACED
+100 down 2 1 1 OVER_KEYS
+301 handed POINTER_UP 1
+301 arriving CANCEL 1
+1 down 0 1 1 UNPLACED
+300 down 2 1 1 OVER_KEYS
+300 down 0 1 1 ABOVE
+300 key 0
+301 arriving POINTER_DOWN 2
+299 down 0 1 1 ABOVE
+100 key 0
+300 down 0 1 1 ABOVE
+300 arriving MOVE 2
+301 arriving CANCEL 3
+301 down 1 1 1 UNPLACED
+100 down 2 1 1 OVER_KEYS
+300 arriving POINTER_DOWN 3
+100 down 0 1 1 OVER_KEYS
+301 down 0 1 0 ABOVE
+301 down 0 1 1 UNPLACED
+1 handed MOVE 1
+299 handed DOWN 2

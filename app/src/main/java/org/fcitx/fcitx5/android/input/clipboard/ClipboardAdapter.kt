@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustClipboardPages
 import org.fcitx.fcitx5.android.scene.engine.PanelLooks
 import org.fcitx.fcitx5.android.utils.DeviceUtil
 import org.fcitx.fcitx5.android.utils.item
@@ -31,8 +32,6 @@ abstract class ClipboardAdapter(
 
     companion object {
         private const val PLACE_CHANGED = "place"
-
-        private val A11Y_ACTIONS = setOf(ClipboardAction.Favorite, ClipboardAction.Unfavorite, ClipboardAction.MoveFirst)
 
         @StringRes
         fun label(action: ClipboardAction) = when (action) {
@@ -71,41 +70,6 @@ abstract class ClipboardAdapter(
                 newItem: ClipboardEntry
             ): Boolean {
                 return oldItem == newItem
-            }
-        }
-
-        /**
-         * excerpt text to show on ClipboardEntryUi, to reduce render time of very long text.
-         * No more of the text is looked at than [lines] full lines and their breaks.
-         */
-        fun excerptText(
-            str: String,
-            mask: Boolean = false,
-            lines: Int = 4,
-            chars: Int = 128
-        ): String = buildString {
-            // a very long text is not scanned to its end, yet the lines after a long one still show
-            val scanEnd = min(str.length, lines * (chars + 1))
-            var lineBreak = -1
-            for (i in 1..lines) {
-                val start = lineBreak + 1   // skip previous '\n'
-                val excerptEnd = min(start + chars, scanEnd)
-                lineBreak = (start until scanEnd).firstOrNull { str[it] == '\n' } ?: -1
-                if (lineBreak < 0) {
-                    if (mask) {
-                        append(ClipboardEntry.BULLET.repeat(excerptEnd - start))
-                    } else {
-                        append(str.substring(start, excerptEnd))
-                    }
-                    break
-                } else {
-                    val end = min(excerptEnd, lineBreak)
-                    if (mask) {
-                        appendLine(ClipboardEntry.BULLET.repeat(end - start))
-                    } else {
-                        appendLine(str.substring(start, end))
-                    }
-                }
             }
         }
     }
@@ -149,11 +113,10 @@ abstract class ClipboardAdapter(
             root.setOnLongClickListener(null)
         }
         val masked = entry.sensitive && maskSensitive
-        val actions = ClipboardPages.actions(page, entry.sensitive, masked, first = position == 0)
+        val (actions, readOut) = RustClipboardPages.actions(page, entry.sensitive, masked, first = position == 0)
         with(holder.entryUi) {
-            setEntry(excerptText(entry.text, masked), masked)
-            // in TalkBack's actions menu without the long press
-            actions.filter { it in A11Y_ACTIONS }.forEach { action ->
+            setEntry(RustClipboardPages.excerpt(entry.text, masked), masked)
+            readOut.forEach { action ->
                 holder.a11yActions += ViewCompat.addAccessibilityAction(root, ctx.getString(label(action))) { _, _ ->
                     act(action, entry)
                     true

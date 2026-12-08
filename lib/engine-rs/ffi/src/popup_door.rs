@@ -1,0 +1,224 @@
+//! A key's popups, the preview's words and the emoji and symbol panels for Android (the board crate's `popup_layout`,
+//! `popup_focus`, `preview_label`, `picker`, `emoji_tones`) through [crate::policy_door]; the preview's place, asked at every
+//! key, through plain JNI on Kotlin's `RustPreview`. Nothing calls back.
+
+use jni_sys::{JNIEnv, jboolean, jclass, jint, jlong};
+use std::cell::RefCell;
+use std::ffi::c_void;
+use youmo_board::emoji_tones;
+use youmo_board::notice_place::Frame;
+use youmo_board::picker::{self, EmojiSearchQuery, Outcome, PickerSections, RecentItems, SymbolPanel};
+use youmo_board::popup_focus::PopupFocus;
+use youmo_board::popup_layout::{self as popup, FixedMenu, Placed, PopupKeysLayout, PopupKeysSize, PopupMenuLayout};
+use youmo_board::preview_label;
+
+use crate::jni_door::method;
+use crate::policy_door::{In, Out};
+use crate::touch_door::bind;
+
+/// RustPopupLayout's, RustPreview's and RustPicker's ops.
+pub(crate) fn answer(op: jint, i: &mut In) -> Out {
+    let o = Out::default();
+    match op {
+        80 => {
+            let keys = i.popup_keys();
+            o.number(keys.columns as i32).number(keys.room().unwrap_or(-1))
+        }
+        81 => o.flag(preview_label::is_words(&i.text())),
+        82 => {
+            let (label, size, least, width, padding) = (i.text(), i.float(), i.float(), i.float(), i.float());
+            let known: Vec<(String, f32, f32)> = i.many(|i| (i.text(), i.float(), i.float()));
+            let lacking = RefCell::new(None);
+            let room = preview_label::room(width, size, padding);
+            // a width not told yet ends the search: Kotlin measures it and asks again
+            let fit = preview_label::fit(&label, size, least, room, |text, size| {
+                let told = known.iter().find(|k| k.0 == text && k.1 == size).map(|k| k.2);
+                told.unwrap_or_else(|| {
+                    *lacking.borrow_mut() = Some((text.to_owned(), size));
+                    0.0
+                })
+            });
+            match lacking.into_inner() {
+                Some((text, size)) => o.flag(false).text(&text).text(&size.to_string()),
+                None => o.flag(true).text(&fit.text).text(&fit.size.to_string()),
+            }
+        }
+        83 => {
+            let (from, as_is) = (i.number() as usize, i.flag());
+            let items = i.texts();
+            o.all(items.iter().enumerate(), |o, (at, item)| o.flag(popup::maps(at, item, from, as_is)))
+        }
+        84 => o.flag(popup::types_as_key(&i.text())),
+        85 => {
+            let only = usize::try_from(i.number()).ok();
+            // the texts stay with Kotlin
+            let lists = i.many(|i| vec![String::new(); i.number() as usize]);
+            let sections = PickerSections::new(&lists, only);
+            let ends = sections.starts.iter().skip(1).copied().chain([sections.rows.len()]);
+            o.all(sections.starts.iter().zip(ends), |o, (start, end)| {
+                let headed = sections.rows[*start..end].first().is_some_and(|r| r.text.is_none());
+                o.number(*start as i32).flag(headed).flag(end > *start)
+            })
+        }
+        86 => {
+            let (limit, stored) = (i.number() as usize, i.texts());
+            let at = i.many(In::number);
+            let mut items = RecentItems::new(limit, stored, &at);
+            let changed = match i.number() {
+                0 => true,
+                1 => items.use_item(&i.text(), i.number(), true),
+                _ => items.clear_since(i.number()),
+            };
+            o.flag(changed).all(items.stored(), |o, (text, at)| o.text(text).text(&at.to_string()))
+        }
+        87 => o.all(picker::long_press(&i.text()).unwrap_or_default(), |o, s| o.text(s)),
+        // whether it draws as one emoji is Kotlin's to see
+        88 => o.text(&emoji_tones::preferred(&i.text(), i.number() as usize, |_| true)),
+        _ => {
+            let others = emoji_tones::others(&i.text(), i.number() as usize, |_| true);
+            o.all(others.unwrap_or_default(), |o, e| o.text(&e))
+        }
+    }
+}
+
+impl In<'_> {
+    fn frame(&mut self) -> Frame {
+        let mut side = || self.number() as i32;
+        Frame { left: side(), top: side(), right: side(), bottom: side() }
+    }
+
+    fn popup_keys(&mut self) -> PopupKeysLayout {
+        let (outer, trigger) = (self.frame(), self.frame());
+        let size = PopupKeysSize { key_height: self.number() as i32, lift: self.number() as i32 };
+        PopupKeysLayout::new(outer, trigger, size, self.number() as usize, self.number() as usize, self.number() as i32)
+    }
+}
+
+/// What RustPopupLayout.kt's and RustPicker.kt's classes keep here.
+pub(crate) enum Kept {
+    Popup(Placed, PopupFocus),
+    Search(EmojiSearchQuery),
+    Symbols(SymbolPanel),
+}
+
+impl Kept {
+    pub(crate) fn new(kind: jint, i: &mut In) -> Self {
+        match kind {
+            40 => {
+                let keys = i.popup_keys();
+                let placed = keys.place(i.number() as i32, i.number() as i32);
+                let focus = keys.focus(&placed);
+                Self::Popup(placed, focus)
+            }
+            41 => {
+                let (outer, trigger) = (i.frame(), i.frame());
+                let mut number = || i.number() as i32;
+                let (cell, count, lift) = ((number(), number()), number() as usize, number());
+                let start = usize::try_from(number()).ok();
+                let (over, at) = (number() != 0, (number(), number()));
+                let down = number() != 0;
+                let fixed = start.map(|start| FixedMenu { start, at: over.then_some(at), down });
+                let menu = PopupMenuLayout { count, cell, lift, fixed };
+                let placed = menu.place(&outer, &trigger);
+                let focus = menu.focus(&placed, &trigger);
+                Self::Popup(placed, focus)
+            }
+            42 => Self::Search(EmojiSearchQuery::default()),
+            _ => {
+                let (categories, first) = (i.number() as usize, i.number() as usize);
+                Self::Symbols(SymbolPanel::new(categories, first, usize::try_from(i.number()).ok()))
+            }
+        }
+    }
+
+    pub(crate) fn call(&mut self, op: jint, i: &mut In) -> Out {
+        let o = Out::default();
+        match self {
+            Self::Popup(p, _) => {
+                let o = o.number(p.x).number(p.y).number(p.start.0 as i32).number(p.start.1 as i32);
+                o.all(&p.rows, |o, row| o.number(row.len() as i32).all(row, |o, slot| o.number(*slot)))
+            }
+            Self::Search(q) => {
+                let outcome = match op {
+                    0 => q.type_letters(&i.text()),
+                    1 => q.backspace(i.flag()),
+                    2 => q.clear_all(),
+                    3 => q.restore(),
+                    _ => {
+                        q.clear();
+                        Outcome::Changed
+                    }
+                };
+                o.number(outcome as i32).text(q.text())
+            }
+            Self::Symbols(_) => o,
+        }
+    }
+
+    pub(crate) fn tell(&mut self, op: jint, a: i64) -> i64 {
+        match self {
+            Self::Popup(_, focus) => {
+                let (x, y) = floats(a);
+                focus.move_to(x, y).map_or(-1, i64::from)
+            }
+            Self::Symbols(panel) => {
+                match op {
+                    0 => {}
+                    1 => panel.open(a != 0),
+                    2 => panel.select(a as usize),
+                    _ => return panel.shows(a as usize, op == 4).into(),
+                }
+                panel.selected() as i64
+            }
+            Self::Search(_) => 0,
+        }
+    }
+}
+
+/// Two floats' bits in a long, the first above.
+pub(crate) fn floats(both: i64) -> (f32, f32) {
+    (f32::from_bits((both >> 32) as u32), f32::from_bits(both as u32))
+}
+
+/// Two ints in a long, the first above.
+pub(crate) fn ints(a: i32, b: i32) -> jlong {
+    i64::from(a) << 32 | i64::from(b as u32)
+}
+
+/// The key's left, right and bottom; the bubble's left and top.
+extern "system" fn preview_at(
+    _: *mut JNIEnv,
+    _: jclass,
+    left: jint,
+    right: jint,
+    bottom: jint,
+    width: jint,
+    height: jint,
+    gap: jint,
+    keyboard: jint,
+) -> jlong {
+    let (left, top) = popup::preview_at(&Frame { left, top: 0, right, bottom }, (width, height), gap, keyboard);
+    ints(left, top)
+}
+
+extern "system" fn preview_left(_: *mut JNIEnv, _: jclass, since: jlong) -> jlong {
+    popup::preview_left(since).unwrap_or(0)
+}
+
+/// Below 0: no such motion.
+extern "system" fn preview_moves(_: *mut JNIEnv, _: jclass, since: jlong, appear: jint, going: jint) -> jboolean {
+    let ms = |ms: jint| (ms >= 0).then_some(ms);
+    popup::preview_moves(since, ms(appear), ms(going)).into()
+}
+
+/// # Safety
+/// As [crate::touch_door::register].
+pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
+    let door = [
+        method(b"place\0", b"(IIIIIII)J\0", preview_at as *mut c_void),
+        method(b"rest\0", b"(J)J\0", preview_left as *mut c_void),
+        method(b"moving\0", b"(JII)Z\0", preview_moves as *mut c_void),
+    ];
+    // SAFETY: as above
+    unsafe { bind(env, c"org/fcitx/fcitx5/android/engine/rs/RustPreview", &door).is_some() }
+}

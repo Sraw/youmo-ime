@@ -184,7 +184,7 @@ pub struct ZhuyinKeys;
 pub const SYMBOLS: &str = "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩ";
 /// ˉ ˊ ˇ ˋ ˙ for 1 to 5.
 pub const MARKS: &str = "ˉˊˇˋ˙";
-const GROUP_SYMBOLS: [&str; 11] = [
+pub const GROUP_SYMBOLS: [&str; 11] = [
     "ㄅㄉㄚ",
     "ㄍㄐㄞ",
     "ㄓㄗㄢㄦ",

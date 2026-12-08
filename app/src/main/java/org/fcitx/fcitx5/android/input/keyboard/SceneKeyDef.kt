@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.ScancodeMapping
 import org.fcitx.fcitx5.android.core.UNICODE
+import org.fcitx.fcitx5.android.engine.rs.RustSceneBehavior
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneIcons
 import org.fcitx.fcitx5.android.input.keys.KeyOutput
@@ -75,9 +76,10 @@ class SceneKeyDef(
     }
 
     companion object {
-        fun of(node: KeyNode, table: Table): SceneKeyDef = of(SceneBehavior.of(node), node, table)
+        fun of(node: KeyNode, table: Table): SceneKeyDef =
+            RustSceneBehavior.read(node).let { of(it.does, it.swiped, node, table) }
 
-        fun of(b: SceneBehavior, node: KeyNode, table: Table): SceneKeyDef {
+        fun of(b: SceneBehavior, swiped: String?, node: KeyNode, table: Table): SceneKeyDef {
             fun act(a: SceneAction?) = a?.let {
                 if (it is SceneAction.Group) {
                     table.group(it.letters, node).also { g -> if (g == null) Timber.w("scene key %s: no group of %s", b.id, it.letters) }
@@ -94,7 +96,7 @@ class SceneKeyDef(
                 act(b.swipe)?.let { add(Behavior.Swipe(it)) }
                 act(b.doubleTap)?.let { add(Behavior.DoubleTap(it)) }
             }
-            val popups = popupsOf(b, node, table, ::act)
+            val popups = popupsOf(b, swiped, node, table, ::act)
             return SceneKeyDef(b, behaviors, popups.toTypedArray().takeIf { it.isNotEmpty() }) { name -> table.action(name, node) }
         }
 
@@ -115,7 +117,7 @@ class SceneKeyDef(
 
         fun bubbleOf(b: SceneBehavior, node: KeyNode, table: Table): String? = b.bubble?.let { table.bubble(node) ?: it.content }
 
-        private fun popupsOf(b: SceneBehavior, node: KeyNode, table: Table, act: (SceneAction?) -> KeyAction?): List<Popup> = buildList {
+        private fun popupsOf(b: SceneBehavior, swiped: String?, node: KeyNode, table: Table, act: (SceneAction?) -> KeyAction?): List<Popup> = buildList {
             b.bubble?.let {
                 val content = bubbleOf(b, node, table)!!
                 // a named key's swipe shows what the resolver swipes it to: its corner empty; the layout's only for a key of no name
@@ -126,7 +128,7 @@ class SceneKeyDef(
                 is SceneBehavior.LongPopup.Preset -> add(Popup.Keyboard.Preset(p.label, p.transformPunctuation))
                 is SceneBehavior.LongPopup.Listed -> add(Popup.Keyboard.Explicit(p.items.toTypedArray(), asIs = p.asIs))
                 // a theme's own group of no name: the built-in list of its letters, none the user can change
-                is SceneBehavior.LongPopup.Letters -> add(grouped(p.letters, b.swipe?.let(SceneBehavior::typed)) { name -> table.action(name, node) })
+                is SceneBehavior.LongPopup.Letters -> add(grouped(p.letters, swiped) { name -> table.action(name, node) })
                 // made by a key's name alone (a nine key's, 注音九键's group): a key of none has no long press
                 is SceneBehavior.LongPopup.Composed -> Timber.w("scene key %s: a long press made by name on a key of none", b.id)
                 null -> {}

@@ -14,6 +14,9 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustPetActions
+import org.fcitx.fcitx5.android.engine.rs.RustPetRoom
+import org.fcitx.fcitx5.android.engine.rs.RustPetTouch
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
@@ -167,7 +170,7 @@ class PetHost private constructor(
         if (!above) return
         cursor = if (x.isNaN() || top.isNaN() || bottom.isNaN()) null else floatArrayOf(x, top, bottom)
         val box = boxAbove()
-        fade(box != null && cursor != null && PetPlacement.covers(box, x, top, bottom))
+        fade(box != null && cursor != null && RustPetRoom.covers(box, x, top, bottom))
     }
 
     // not while dragged: the box it is lifted from is no longer where it is
@@ -196,7 +199,7 @@ class PetHost private constructor(
         service.petFollowsCursor(want)
     }
 
-    private fun takes(): Boolean = PetTouchOwner.takes(placer.whereNow, faded, keyboard?.writes() == true, !actions().isEmpty)
+    private fun takes(): Boolean = RustPetTouch.takes(placer.whereNow, faded, keyboard?.writes() == true, !actions().isEmpty)
 
     private fun runCommand(command: KeyCommand) {
         // as a key's swipe runs it; what reads the field, not in a password one
@@ -204,7 +207,7 @@ class PetHost private constructor(
         keyActions.listener.onKeyAction(KeyAction.ShortcutAction(KeyShortcut.Command(command)), KeyActionListener.Source.Keyboard)
     }
 
-    private fun actions(): PetActionStore = PetActionStore.parse(prefs.petActions.getValue())
+    private fun actions(): RustPetActions = RustPetActions.parse(prefs.petActions.getValue())
 
     // what a screen reader offers where it takes touches: the gestures set, and standing above moving the pet a tenth of the
     // way at a time; faded, nothing. Told again whenever what it takes may have changed: its place, a fade, the keys' writing

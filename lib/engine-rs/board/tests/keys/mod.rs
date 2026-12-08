@@ -1,10 +1,11 @@
-//! The golden files of parity/keys/ (ime-eval's KeyParity). A line's fields are apart by tabs, a tab, line break or
-//! backslash in one escaped.
+//! The golden files of parity/ (ime-eval's KeyParity), in keys/ where a name has no folder. A line's fields are apart by
+//! tabs, a tab, line break or backslash in one escaped.
 
 use std::fmt::Display;
 
 pub fn same(name: &str, mut run: impl FnMut(&[&str]) -> Vec<String>) {
-    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/keys");
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity");
+    let dir = if name.contains('/') { dir.into() } else { format!("{dir}/keys") };
     let input = std::fs::read_to_string(format!("{dir}/{name}-in.txt")).unwrap();
     let expected = std::fs::read_to_string(format!("{dir}/{name}.tsv")).unwrap();
     assert_eq!(input.split('\n').count(), expected.split('\n').count(), "{name}: line count");

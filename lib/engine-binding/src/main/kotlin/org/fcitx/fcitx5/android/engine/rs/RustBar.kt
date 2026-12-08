@@ -1,0 +1,72 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.engine.rs
+
+import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.input.bar.CandidateBarHeight
+import org.fcitx.fcitx5.android.input.bar.CandidateSpacing
+
+/**
+ * The candidate bar's and the expanded page's measures, by the board crate's `bar_layout` and `expanded_layout` through
+ * plain JNI (the ffi crate's `bar_door.rs`): numbers alone cross as a key lays the bar out. On any thread. Where the library
+ * did not load no word is listed, and the bar is its default size.
+ */
+object RustBar {
+    /** A word as drawn, its readings counted. */
+    abstract class Word {
+        /** Px of the word up to [end]; of "…" for -1. Asked from inside a call: it calls nothing of the library. */
+        abstract fun start(end: Int): Float
+    }
+
+    /** A word of no more characters is never cut: [cut] need not be asked. */
+    const val NEVER_CUT = 5
+
+    private const val DEFAULT_PADDING_DP = 9
+
+    /** As [CandidateBarHeight.dp]. */
+    fun heightDp(textSp: Int, reading: ReadingStyle, percent: Double): Int =
+        if (TouchLibrary.loaded) height(textSp, reading == ReadingStyle.PINYIN, percent) else CandidateBarHeight.DEFAULT_DP
+
+    /** As [CandidateSpacing.paddingDp]. */
+    fun paddingDp(textSp: Int): Int = if (TouchLibrary.loaded) padding(textSp) else DEFAULT_PADDING_DP
+
+    /** Where [text], [width] px wide and its label and comment [aside], is cut on a bar whose words have [room], -1 where it is shown whole. */
+    fun cut(word: Word, text: String, room: Int, width: Float, aside: Float): Int =
+        if (TouchLibrary.loaded) cutAt(word, text, room, width, aside) else -1
+
+    /** The least px of an English word in a room [width] wide, each followed by [trailing]. */
+    fun englishSlot(width: Int, trailing: Int): Int = if (TouchLibrary.loaded) slot(width, trailing) else 0
+
+    /**
+     * How many of [listed] words show, the first always: [sizes] has the px the first [measured] want, up to the first past
+     * [width], and is left with what those shown get. [total]: with those behind ⌄, below 0 where not told. Not [fills]: the
+     * row is only as wide as its words.
+     */
+    @Suppress("LongParameterList")
+    fun row(sizes: IntArray, measured: Int, listed: Int, total: Int, width: Int, trailing: Int, least: Int, english: Boolean, fills: Boolean): Int =
+        if (TouchLibrary.loaded) fit(sizes, measured, listed, total, width, trailing, least, english, fills) else 0
+
+    /** The expanded page's. */
+    fun columns(landscape: Boolean): Int = if (TouchLibrary.loaded) columnsAcross(landscape) else 1
+
+    /**
+     * The columns of [columns] each word takes into [spans], the first from column [at]; [ems] the [n] words' widths, the
+     * last only for the one before it unless the list [ends] there.
+     */
+    @Suppress("LongParameterList")
+    fun cells(columns: Int, at: Int, ems: FloatArray, n: Int, ends: Boolean, spans: IntArray) {
+        if (TouchLibrary.loaded) spans(columns, at, ems, n, ends, spans) else spans.fill(1)
+    }
+
+    @JvmStatic private external fun height(textSp: Int, pinyin: Boolean, percent: Double): Int
+    @JvmStatic private external fun padding(textSp: Int): Int
+    @JvmStatic private external fun cutAt(word: Word, text: String, room: Int, width: Float, aside: Float): Int
+    @JvmStatic private external fun slot(width: Int, trailing: Int): Int
+    @Suppress("LongParameterList")
+    @JvmStatic private external fun fit(sizes: IntArray, measured: Int, listed: Int, total: Int, width: Int, trailing: Int, least: Int, english: Boolean, fills: Boolean): Int
+    @JvmStatic private external fun columnsAcross(landscape: Boolean): Int
+    @Suppress("LongParameterList")
+    @JvmStatic private external fun spans(columns: Int, at: Int, ems: FloatArray, n: Int, ends: Boolean, spans: IntArray)
+}

@@ -10,6 +10,7 @@ import androidx.transition.Transition
 import androidx.transition.TransitionManager
 import androidx.transition.TransitionSet
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcaster
 import org.fcitx.fcitx5.android.input.dependency.UniqueViewComponent
@@ -49,15 +50,15 @@ class InputWindowManager : UniqueViewComponent<InputWindowManager, FrameLayout>(
         add: View
     ) {
         val motion = motionSettings()
-        if (!motion.animates)
+        if (!RustMotion.animates(motion))
             return
         enterAnimation?.apply {
-            if (duration < 0) duration = Motion.Medium.enter(motion)
+            if (duration < 0) duration = RustMotion.enter(Motion.Medium, motion)
             if (interpolator == null) interpolator = Motion.Curve.Enter.interpolator
             addTarget(add)
         }
         exitAnimation?.apply {
-            if (duration < 0) duration = Motion.Medium.exit(motion)
+            if (duration < 0) duration = RustMotion.exit(Motion.Medium, motion)
             if (interpolator == null) interpolator = Motion.Curve.Exit.interpolator
             addTarget(remove)
         }

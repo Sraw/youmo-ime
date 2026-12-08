@@ -1,0 +1,2000 @@
+new
+clearAll
+restore
+type h
+back 0
+back 0
+back 0
+restore
+back 0
+restore
+clearAll
+back 1
+restore
+clear
+type ni
+back 1
+back 0
+clear
+clear
+new
+type h
+clearAll
+clear
+clear
+restore
+restore
+new
+clear
+type h
+back 1
+type h
+type ni
+type h
+back 0
+clearAll
+clear
+back 0
+back 0
+back 0
+back 1
+clearAll
+restore
+restore
+back 1
+type ni
+clearAll
+clearAll
+back 1
+type ni
+clear
+back 1
+back 0
+back 0
+restore
+back 0
+clearAll
+back 1
+back 1
+back 0
+restore
+back 0
+restore
+back 1
+back 1
+clearAll
+back 0
+restore
+back 0
+type h
+restore
+clear
+back 1
+back 0
+back 0
+type h
+back 0
+back 0
+clear
+back 0
+back 0
+back 0
+type ni
+back 0
+back 1
+back 0
+clear
+back 0
+restore
+back 0
+back 0
+type h
+back 0
+type ni
+type ni
+back 0
+back 1
+back 0
+clear
+clear
+restore
+back 0
+back 0
+back 0
+new
+type ni
+clear
+restore
+clearAll
+clear
+back 0
+clear
+restore
+clear
+back 1
+back 0
+type h
+clear
+type h
+back 0
+restore
+clear
+clearAll
+type h
+clearAll
+clearAll
+type h
+type ni
+clear
+restore
+back 1
+type ni
+back 1
+type ni
+clearAll
+type h
+type h
+clearAll
+back 0
+back 1
+type ni
+type ni
+back 0
+back 0
+restore
+clearAll
+new
+back 0
+clearAll
+clear
+clearAll
+clearAll
+type h
+back 0
+restore
+type ni
+type h
+clearAll
+type ni
+back 0
+back 0
+back 0
+clearAll
+clear
+clear
+back 1
+back 0
+clearAll
+clear
+new
+restore
+back 0
+type ni
+clearAll
+type h
+back 1
+type h
+clearAll
+clear
+clear
+back 0
+type h
+clearAll
+type ni
+back 0
+clearAll
+back 0
+restore
+back 0
+back 0
+clear
+type h
+restore
+back 0
+clearAll
+back 0
+restore
+back 0
+type h
+type h
+clear
+restore
+back 1
+restore
+back 1
+type ni
+clear
+back 0
+clearAll
+back 0
+type h
+type h
+clear
+type ni
+back 1
+type h
+back 1
+restore
+clearAll
+restore
+clearAll
+type h
+type h
+back 0
+back 1
+back 1
+type ni
+type ni
+restore
+back 0
+clear
+clearAll
+type h
+back 0
+back 1
+clearAll
+back 1
+type h
+new
+type ni
+back 1
+clear
+type h
+clearAll
+clear
+clearAll
+back 0
+type h
+back 1
+type ni
+back 0
+back 0
+clear
+clear
+restore
+restore
+type ni
+type h
+new
+clearAll
+clear
+clear
+back 0
+type ni
+restore
+clearAll
+type h
+back 0
+back 0
+type h
+type ni
+back 0
+back 1
+back 0
+type ni
+back 0
+type h
+back 0
+back 0
+type h
+back 0
+back 0
+type ni
+back 0
+back 0
+clearAll
+type h
+type ni
+type ni
+type ni
+clearAll
+clearAll
+clearAll
+type ni
+type ni
+back 1
+clearAll
+back 0
+back 0
+type ni
+type ni
+back 0
+back 1
+back 0
+clear
+type h
+type ni
+back 0
+type h
+back 0
+type ni
+restore
+back 0
+restore
+clear
+back 0
+clearAll
+back 0
+back 0
+clearAll
+clear
+type ni
+back 0
+back 0
+type ni
+restore
+type h
+restore
+type ni
+restore
+back 1
+back 0
+type ni
+restore
+back 0
+back 0
+restore
+restore
+clear
+type h
+type ni
+back 0
+back 0
+type h
+clear
+type ni
+type h
+type ni
+back 0
+clear
+back 0
+back 0
+type h
+type h
+back 1
+back 0
+back 0
+back 1
+type ni
+type ni
+restore
+new
+type h
+back 0
+back 1
+restore
+restore
+clearAll
+type h
+restore
+clear
+type ni
+back 0
+back 1
+restore
+back 0
+back 1
+type ni
+clearAll
+restore
+type ni
+type ni
+back 0
+restore
+type h
+back 0
+clear
+restore
+clear
+clearAll
+type ni
+type ni
+back 0
+back 0
+clearAll
+restore
+back 0
+clearAll
+back 1
+back 0
+restore
+restore
+type h
+back 0
+clearAll
+back 1
+clear
+type ni
+clear
+back 1
+clear
+clear
+back 1
+back 0
+restore
+type ni
+type h
+type h
+type h
+back 0
+back 0
+type h
+type ni
+restore
+type h
+type h
+restore
+back 0
+type ni
+type ni
+clearAll
+restore
+clearAll
+type h
+clear
+restore
+back 0
+new
+clearAll
+back 1
+clearAll
+type ni
+type h
+restore
+restore
+type ni
+restore
+back 1
+clearAll
+back 0
+back 1
+back 0
+type ni
+type ni
+restore
+back 0
+restore
+type h
+type ni
+back 0
+back 1
+restore
+back 0
+back 1
+type h
+clearAll
+restore
+back 1
+back 0
+back 0
+back 0
+type h
+restore
+type h
+type h
+new
+back 1
+back 0
+back 1
+back 0
+type h
+clearAll
+type h
+clearAll
+back 0
+type h
+restore
+back 1
+back 0
+back 1
+type ni
+back 1
+back 0
+back 0
+back 0
+type ni
+clearAll
+back 0
+clear
+clear
+type ni
+back 0
+back 0
+clear
+clear
+type h
+back 1
+clearAll
+back 0
+back 0
+clear
+back 1
+clear
+new
+clear
+back 0
+back 0
+back 0
+back 0
+type h
+clearAll
+clear
+restore
+clear
+back 0
+clearAll
+back 0
+back 1
+back 0
+type h
+type ni
+type h
+clear
+back 0
+back 0
+clear
+type ni
+type ni
+back 0
+clearAll
+back 0
+type h
+clearAll
+back 0
+back 0
+restore
+clearAll
+back 0
+clear
+type ni
+clearAll
+clearAll
+back 1
+back 0
+type h
+clearAll
+clearAll
+type ni
+new
+clear
+type ni
+clear
+type h
+type ni
+back 0
+back 0
+type ni
+back 0
+type ni
+type ni
+new
+restore
+clearAll
+clear
+clearAll
+clearAll
+clearAll
+type ni
+type ni
+back 0
+back 0
+clearAll
+clear
+restore
+clearAll
+type h
+back 0
+back 0
+back 0
+type h
+type ni
+type ni
+back 0
+type ni
+type h
+clear
+type ni
+new
+new
+type ni
+clearAll
+clear
+back 1
+back 0
+type h
+clear
+type h
+clearAll
+clear
+type h
+type h
+clear
+restore
+back 0
+restore
+restore
+clearAll
+back 1
+back 0
+clearAll
+back 0
+back 0
+restore
+back 0
+back 0
+type ni
+back 0
+type h
+clearAll
+back 0
+back 0
+back 0
+back 0
+restore
+back 0
+type ni
+type h
+type h
+type h
+back 0
+restore
+clearAll
+clear
+restore
+clearAll
+back 1
+clearAll
+type ni
+type ni
+back 0
+restore
+back 0
+restore
+restore
+clear
+back 0
+clear
+clearAll
+clearAll
+type h
+type h
+clearAll
+back 0
+type h
+back 0
+back 0
+type h
+clear
+type ni
+clear
+restore
+clearAll
+back 1
+type h
+type ni
+back 0
+type h
+type ni
+clear
+restore
+restore
+clear
+restore
+back 0
+clear
+clearAll
+back 0
+type h
+restore
+back 1
+clear
+type ni
+back 0
+back 1
+clear
+back 0
+back 0
+restore
+clearAll
+restore
+type h
+clear
+back 0
+type ni
+back 0
+clear
+clearAll
+back 1
+clearAll
+type ni
+back 1
+back 0
+clearAll
+back 1
+clearAll
+back 0
+type h
+type h
+back 0
+restore
+clear
+back 1
+back 1
+type ni
+type h
+clear
+back 0
+clearAll
+type ni
+back 1
+back 0
+type ni
+back 0
+clear
+type h
+type ni
+restore
+type h
+back 0
+back 0
+back 0
+type h
+clearAll
+type ni
+back 0
+back 0
+back 1
+clear
+back 0
+type h
+back 0
+clear
+clearAll
+restore
+type ni
+restore
+clearAll
+back 1
+restore
+type ni
+restore
+back 0
+restore
+clearAll
+back 0
+back 0
+clearAll
+type ni
+restore
+type ni
+back 0
+restore
+back 0
+type ni
+back 0
+type h
+back 0
+back 1
+type ni
+back 1
+type h
+back 0
+back 0
+clearAll
+clearAll
+back 1
+type h
+back 0
+clear
+clearAll
+new
+clear
+back 0
+restore
+type ni
+back 1
+type ni
+type h
+type h
+back 0
+back 1
+back 1
+type h
+back 0
+back 0
+restore
+clearAll
+type h
+restore
+clearAll
+back 0
+type ni
+type h
+back 0
+type h
+type ni
+type ni
+restore
+type ni
+clearAll
+clearAll
+clearAll
+clearAll
+type ni
+back 1
+clear
+restore
+restore
+restore
+type h
+back 0
+back 0
+type h
+back 0
+back 1
+restore
+clear
+back 0
+back 0
+clear
+back 0
+back 0
+clearAll
+type ni
+back 0
+back 0
+clear
+type h
+restore
+type ni
+clearAll
+restore
+type ni
+back 0
+type h
+clearAll
+restore
+type ni
+type ni
+clearAll
+restore
+back 0
+back 0
+clear
+restore
+back 0
+type ni
+type h
+back 0
+back 0
+clear
+back 0
+restore
+back 0
+type h
+type h
+clear
+clear
+type h
+type h
+type ni
+back 1
+back 0
+clear
+back 1
+back 1
+clear
+clear
+clear
+back 0
+back 0
+back 0
+back 1
+type ni
+back 0
+back 1
+back 1
+clearAll
+clearAll
+clear
+restore
+type ni
+back 1
+clearAll
+clearAll
+clear
+type ni
+back 0
+clearAll
+type h
+restore
+type h
+restore
+clear
+back 0
+restore
+restore
+type h
+restore
+clearAll
+restore
+restore
+clearAll
+back 0
+back 1
+back 1
+clearAll
+clearAll
+back 1
+type ni
+back 1
+type h
+type ni
+back 0
+back 0
+type h
+back 0
+clear
+clear
+back 0
+clear
+clearAll
+back 0
+clearAll
+back 1
+back 0
+back 0
+clear
+clear
+back 0
+type h
+back 1
+back 1
+type h
+type ni
+back 0
+type ni
+type h
+clear
+back 0
+back 1
+back 0
+clearAll
+clearAll
+back 1
+clear
+type ni
+back 0
+back 0
+back 1
+back 0
+clear
+back 0
+back 0
+type h
+clear
+back 0
+clear
+type ni
+clear
+clear
+clearAll
+back 1
+type ni
+clear
+clearAll
+new
+clear
+restore
+back 0
+type h
+type h
+back 0
+clearAll
+clear
+back 0
+clearAll
+type ni
+restore
+back 1
+restore
+type h
+clearAll
+clear
+clearAll
+back 1
+back 0
+back 0
+back 0
+back 0
+back 0
+back 1
+clear
+clearAll
+back 0
+new
+back 1
+type h
+clear
+back 0
+type ni
+clear
+clearAll
+type h
+type h
+clearAll
+back 0
+type h
+back 0
+clearAll
+back 0
+back 0
+clearAll
+back 0
+clearAll
+clearAll
+clearAll
+clearAll
+back 0
+clear
+clearAll
+restore
+type h
+new
+restore
+clear
+back 1
+back 0
+type h
+back 0
+restore
+back 1
+type h
+back 0
+type h
+back 0
+clear
+back 0
+type ni
+back 0
+type h
+back 1
+back 0
+new
+back 0
+clearAll
+back 0
+back 0
+type ni
+clear
+clearAll
+clearAll
+back 0
+restore
+back 0
+back 0
+back 1
+restore
+back 1
+type h
+back 1
+clearAll
+back 1
+type ni
+restore
+back 0
+restore
+back 0
+type ni
+back 0
+back 0
+restore
+back 1
+back 1
+type h
+clearAll
+back 0
+back 0
+type ni
+type ni
+type h
+back 1
+back 1
+type ni
+clearAll
+back 0
+back 0
+restore
+back 0
+back 1
+back 1
+clear
+type h
+type h
+type h
+clearAll
+back 0
+back 0
+back 0
+clearAll
+restore
+clear
+restore
+type h
+clearAll
+back 1
+clearAll
+clearAll
+clearAll
+clearAll
+restore
+back 0
+clear
+restore
+type ni
+back 0
+type h
+restore
+clearAll
+type ni
+back 0
+clearAll
+back 0
+back 1
+back 0
+back 0
+clearAll
+back 0
+back 0
+back 0
+clearAll
+clear
+clear
+back 0
+clearAll
+clearAll
+type ni
+back 0
+clear
+back 0
+type ni
+back 1
+back 0
+type h
+clear
+type h
+type ni
+clear
+back 1
+clearAll
+clearAll
+back 0
+back 0
+back 0
+clearAll
+clearAll
+back 0
+back 0
+clearAll
+back 1
+restore
+restore
+type ni
+clear
+clear
+type h
+type ni
+back 1
+clear
+back 0
+back 0
+type ni
+back 1
+restore
+type ni
+back 0
+restore
+restore
+back 0
+restore
+back 0
+type ni
+new
+back 0
+back 0
+back 0
+restore
+clear
+back 1
+clearAll
+clearAll
+back 1
+back 1
+new
+type h
+type ni
+back 0
+restore
+type h
+restore
+type h
+type h
+clear
+type h
+back 0
+restore
+type ni
+back 0
+type ni
+type h
+back 0
+clear
+restore
+clearAll
+back 0
+restore
+type h
+type h
+type h
+type ni
+back 1
+clear
+clear
+clear
+back 0
+back 1
+clearAll
+clear
+type h
+clear
+type ni
+back 1
+restore
+back 0
+back 0
+type h
+back 1
+back 0
+clearAll
+clearAll
+type h
+type ni
+clear
+restore
+restore
+type h
+type h
+back 0
+type ni
+back 0
+clearAll
+back 0
+back 0
+type ni
+restore
+type h
+type ni
+clearAll
+type h
+clear
+type ni
+type ni
+back 1
+back 1
+type ni
+type ni
+back 0
+back 1
+back 1
+back 1
+type h
+clearAll
+restore
+back 0
+back 1
+restore
+clearAll
+type h
+type ni
+back 0
+back 1
+type h
+type h
+type h
+back 0
+back 0
+type h
+back 0
+type h
+clearAll
+type h
+restore
+restore
+clearAll
+type ni
+back 0
+clearAll
+back 1
+restore
+back 0
+type h
+type ni
+clearAll
+back 1
+clear
+clearAll
+type ni
+restore
+back 0
+back 1
+type ni
+type ni
+back 0
+type h
+clearAll
+back 1
+back 0
+back 0
+back 0
+restore
+restore
+type ni
+type h
+clear
+back 0
+restore
+back 1
+clearAll
+clearAll
+restore
+back 0
+type ni
+type h
+type h
+type h
+back 0
+restore
+back 0
+type h
+back 0
+restore
+back 0
+clear
+clearAll
+clearAll
+back 1
+clearAll
+back 1
+clear
+restore
+back 0
+clearAll
+back 0
+type ni
+back 1
+type h
+type h
+back 1
+clearAll
+type ni
+back 1
+type ni
+clearAll
+clearAll
+type ni
+type h
+back 0
+restore
+restore
+clearAll
+back 0
+back 0
+type ni
+type h
+type ni
+clearAll
+back 0
+clearAll
+type ni
+clearAll
+type ni
+clear
+back 0
+type h
+new
+back 0
+back 0
+clearAll
+type ni
+type h
+type h
+clearAll
+clearAll
+clearAll
+type ni
+clear
+clear
+back 1
+type ni
+restore
+clearAll
+clearAll
+restore
+type h
+back 0
+type ni
+back 0
+clear
+type h
+clear
+type ni
+clearAll
+back 0
+back 1
+type ni
+type h
+type ni
+type h
+clear
+back 0
+type ni
+type ni
+back 0
+new
+restore
+new
+clear
+back 0
+back 0
+clearAll
+type h
+back 0
+clearAll
+clear
+type ni
+clearAll
+type ni
+clear
+clear
+clearAll
+back 0
+type ni
+clearAll
+type h
+back 0
+clear
+clearAll
+back 0
+type ni
+restore
+restore
+back 0
+clear
+clear
+back 0
+clearAll
+back 1
+clear
+back 1
+clearAll
+clear
+clearAll
+restore
+back 0
+type ni
+new
+back 1
+restore
+back 0
+clear
+clearAll
+type h
+back 0
+type ni
+back 0
+back 0
+back 0
+back 0
+back 1
+type h
+type h
+type ni
+back 0
+restore
+clearAll
+clearAll
+clearAll
+clearAll
+back 0
+type h
+clearAll
+back 1
+clearAll
+type h
+back 0
+type h
+back 0
+type h
+back 1
+back 1
+back 0
+clear
+restore
+restore
+restore
+type h
+restore
+back 0
+clearAll
+restore
+type ni
+clearAll
+back 0
+back 1
+clear
+restore
+restore
+clear
+back 0
+clearAll
+back 1
+back 1
+clear
+back 1
+restore
+clear
+back 0
+type h
+restore
+back 0
+back 0
+clear
+back 0
+type ni
+clear
+type h
+back 0
+new
+restore
+restore
+back 0
+back 0
+back 0
+type h
+clearAll
+clear
+back 1
+back 0
+back 0
+back 0
+restore
+type ni
+restore
+clear
+back 1
+restore
+back 0
+type h
+back 1
+restore
+clear
+clear
+back 0
+back 1
+clear
+back 1
+restore
+type h
+back 0
+clear
+clearAll
+back 0
+back 1
+back 1
+clearAll
+type h
+type h
+clear
+back 0
+type h
+back 0
+restore
+back 0
+clearAll
+back 0
+restore
+restore
+type ni
+clear
+new
+type ni
+clear
+back 0
+type ni
+back 0
+type h
+restore
+type h
+back 1
+restore
+type h
+type ni
+back 0
+clear
+clear
+type h
+clear
+type h
+clearAll
+type h
+back 1
+clearAll
+clear
+clearAll
+clearAll
+type ni
+type ni
+type ni
+type h
+back 0
+clear
+type ni
+restore
+back 0
+back 0
+back 0
+clear
+restore
+clearAll
+back 0
+type h
+type ni
+clear
+type h
+restore
+restore
+back 0
+back 1
+back 1
+restore
+type h
+restore
+type ni
+back 1
+type ni
+type ni
+back 0
+new
+restore
+back 0
+restore
+clear
+clear
+back 0
+back 0
+type ni
+type ni
+type h
+clearAll
+type h
+clearAll
+type ni
+back 0
+restore
+back 0
+back 1
+clear
+back 0
+clear
+new
+type h
+restore
+back 1
+type ni
+back 1
+type ni
+back 0
+clearAll
+back 0
+clear
+back 0
+type h
+back 0
+clear
+type h
+clearAll
+clear
+restore
+back 0
+type ni
+back 0
+type ni
+clearAll
+clearAll
+clearAll
+clearAll
+back 1
+type ni
+back 1
+restore
+back 1
+type h
+back 1
+back 1
+type h
+back 1
+back 0
+back 0
+type h
+type h
+type h
+type ni
+restore
+new
+type h
+back 0
+back 0
+back 0
+type ni
+back 0
+back 1
+clearAll
+back 1
+type ni
+back 0
+back 0
+type ni
+restore
+restore
+type h
+clearAll
+back 1
+back 1
+clearAll
+type h
+back 1
+type ni
+restore
+back 0
+type h
+restore
+restore
+restore
+restore
+back 0
+type h
+clearAll
+clear
+type ni
+type ni
+back 0
+back 0
+type h
+back 0
+back 1
+back 1
+back 1
+back 0
+back 0
+back 0
+type h
+restore
+back 1
+restore
+new
+back 0
+clearAll
+clear
+back 0
+restore
+clear
+clear
+back 0
+clear
+type ni
+back 0
+back 0
+type ni
+type ni
+type h
+back 0
+back 1
+clear
+clearAll
+back 0
+back 1
+back 1
+back 1
+type ni
+back 1
+restore
+clear
+restore
+clearAll
+back 1
+back 0
+type ni
+back 0
+back 0
+type ni
+restore
+back 0
+type ni
+clear
+back 1
+clear
+restore
+new
+clearAll
+restore
+restore
+clear
+type h
+type ni
+clear
+type h
+clearAll
+type h
+type h
+back 1
+back 0
+type h
+clear
+type ni
+back 0
+restore
+type ni
+type h
+back 0
+back 1
+restore
+clearAll
+clearAll
+clear
+type ni
+restore
+type h
+back 1
+back 0
+restore
+new
+restore
+back 0
+back 1
+type h
+clear
+clearAll
+back 1
+back 0
+type ni
+back 1
+type h
+type ni
+clearAll
+back 0
+restore
+clearAll
+back 0
+restore
+restore
+clearAll
+clearAll
+type h
+type ni
+clear
+back 0
+clear
+type ni
+back 1
+restore
+back 0
+restore
+back 0
+back 1
+type h
+clearAll
+clearAll
+type h
+back 0
+back 0
+restore
+type h
+type ni
+clear
+type ni
+restore
+back 0
+clear
+clearAll
+back 0
+back 0
+clear
+clear
+back 0
+clearAll
+restore
+clearAll
+back 0
+back 1
+type h
+back 0
+clearAll
+type ni
+clearAll
+restore
+back 0
+type h
+back 0
+type ni
+back 0
+back 1
+back 0
+clearAll
+back 1
+restore
+back 1
+restore
+type h
+restore
+clearAll
+back 0
+clear
+type h
+clear
+clear
+type h
+type h
+type ni
+back 0
+back 1
+back 1
+type ni
+back 0
+clear
+back 0
+back 0
+back 0
+back 0
+clear
+clearAll
+clear
+type h
+type ni
+restore
+back 1
+clear
+type ni
+back 0
+back 0
+type ni
+type h
+clear
+back 0
+back 1
+back 0
+restore
+clear
+restore
+type h
+clearAll
+restore
+clear
+back 1
+type h
+back 1
+type ni
+back 0
+back 0
+clear
+clear
+restore
+back 1
+clear
+type ni
+type ni
+type ni
+restore
+clear
+restore
+back 0
+back 0

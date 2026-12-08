@@ -56,6 +56,7 @@ import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.host.QuickPhraseFiles
 import org.fcitx.fcitx5.android.host.QuickPhraseMine
+import org.fcitx.fcitx5.android.host.QuickPhraseStore
 import org.fcitx.fcitx5.android.ui.main.MainViewModel.ButtonMode
 import org.fcitx.fcitx5.android.ui.main.addOverflowMenu
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
@@ -887,13 +888,13 @@ private sealed class Shelf(val saved: String) {
     }
 }
 
-internal fun quickPhraseImportToast(ctx: Context, r: QuickPhraseManager.Imported): String {
+internal fun quickPhraseImportToast(ctx: Context, r: QuickPhraseStore.Imported): String {
     val skipped = skippedToast(ctx, r)
-    val said = if (r.overLimit == 0) skipped else ctx.getString(R.string.import_over_limit, skipped, r.overLimit, QuickPhraseManager.MAX_ENTRIES)
+    val said = if (r.overLimit == 0) skipped else ctx.getString(R.string.import_over_limit, skipped, r.overLimit, QuickPhraseStore.MAX_ENTRIES)
     return if (r.keyless == 0) said else ctx.getString(R.string.quick_phrase_import_keyless, said, r.keyless)
 }
 
-private fun skippedToast(ctx: Context, r: QuickPhraseManager.Imported): String {
+private fun skippedToast(ctx: Context, r: QuickPhraseStore.Imported): String {
     if (r.added + r.duplicates + r.tooLong + r.overLimit == 0) {
         // not a .mb file: said so, not "0 imported"
         return if (r.badKey == 0) ctx.getString(R.string.quick_phrase_import_none)

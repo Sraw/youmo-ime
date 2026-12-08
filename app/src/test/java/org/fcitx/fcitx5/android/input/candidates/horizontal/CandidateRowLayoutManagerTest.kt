@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.flexbox.FlexboxLayoutManager
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.input.bar.CandidateSpacing
 import org.fcitx.fcitx5.android.input.candidates.expanded.decoration.FlexboxVerticalDecoration
 import org.junit.Assert.assertEquals
@@ -125,16 +126,12 @@ class CandidateRowLayoutManagerTest {
         val rv = recycler(rtl, lm, a)
         return Bar(rv, { shown }, { w, t ->
             widths = w
-            lm.minWidth = 0
-            when (fill) {
-                Fill.English -> {
-                    lm.minWidth = rv.width / 3 - DIVIDER - GAP
-                    val g = w.size >= 3
-                    lm.grows = { g }
-                }
-                Fill.Never -> lm.grows = { false }
-                Fill.Auto -> lm.grows = { CandidateSpacing.stretches(it, t) }
-                Fill.Always -> lm.grows = { true }
+            lm.english = fill == Fill.English
+            lm.minWidth = if (fill == Fill.English) RustBar.englishSlot(rv.width, DIVIDER + GAP) else 0
+            lm.total = when (fill) {
+                Fill.Never -> 0
+                Fill.Auto, Fill.English -> t
+                Fill.Always -> -1
             }
             @Suppress("NotifyDataSetChanged")
             a.notifyDataSetChanged()

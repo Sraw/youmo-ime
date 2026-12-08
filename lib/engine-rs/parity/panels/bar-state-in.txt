@@ -1,0 +1,2000 @@
+new
+attached
+attached
+detached 0
+candidates 0
+updated 1
+updated 1
+attached
+opened
+updated 1
+opened
+updated 1
+attached
+updated 0
+candidates 0
+attached
+detached 0
+closed
+candidates 1
+closed
+candidates 1
+opened
+candidates 0
+attached
+candidates 0
+preedit 0
+preedit 1
+preedit 1
+preedit 0
+updated 0
+updated 0
+updated 1
+candidates 1
+updated 1
+candidates 1
+candidates 0
+attached
+preedit 1
+candidates 0
+candidates 0
+candidates 1
+attached
+attached
+preedit 0
+candidates 1
+candidates 0
+opened
+updated 0
+detached 1
+candidates 1
+candidates 0
+preedit 1
+detached 1
+detached 0
+detached 1
+detached 0
+preedit 0
+updated 1
+candidates 1
+candidates 1
+candidates 1
+updated 1
+closed
+detached 1
+preedit 1
+updated 1
+closed
+candidates 0
+detached 0
+candidates 0
+attached
+preedit 1
+preedit 0
+updated 1
+candidates 0
+updated 1
+candidates 1
+candidates 1
+detached 1
+candidates 0
+updated 1
+updated 1
+closed
+candidates 0
+closed
+detached 1
+candidates 1
+detached 0
+preedit 0
+opened
+candidates 1
+preedit 0
+opened
+updated 1
+updated 1
+attached
+closed
+preedit 0
+closed
+attached
+updated 1
+opened
+updated 1
+closed
+preedit 1
+candidates 1
+updated 1
+detached 1
+attached
+preedit 1
+attached
+attached
+candidates 0
+attached
+preedit 0
+updated 0
+opened
+closed
+candidates 1
+preedit 1
+candidates 1
+preedit 1
+detached 0
+detached 0
+preedit 0
+detached 1
+closed
+closed
+attached
+attached
+updated 1
+updated 0
+candidates 1
+candidates 0
+candidates 0
+candidates 0
+candidates 0
+detached 1
+candidates 1
+updated 1
+updated 0
+updated 0
+updated 1
+candidates 0
+updated 0
+candidates 0
+candidates 1
+preedit 1
+attached
+detached 0
+closed
+updated 0
+updated 0
+candidates 0
+detached 0
+closed
+detached 0
+detached 0
+updated 0
+closed
+detached 0
+candidates 0
+closed
+closed
+closed
+closed
+updated 0
+updated 0
+detached 0
+candidates 0
+updated 0
+updated 1
+updated 1
+candidates 1
+candidates 1
+attached
+updated 1
+preedit 1
+candidates 1
+candidates 0
+candidates 1
+candidates 0
+updated 0
+preedit 0
+candidates 0
+updated 1
+closed
+opened
+closed
+detached 0
+candidates 0
+detached 0
+closed
+detached 1
+preedit 0
+preedit 0
+opened
+detached 0
+detached 1
+candidates 1
+candidates 1
+closed
+preedit 0
+detached 0
+detached 1
+attached
+closed
+attached
+preedit 0
+preedit 0
+opened
+updated 0
+closed
+candidates 1
+detached 0
+candidates 1
+preedit 1
+updated 0
+updated 1
+candidates 0
+candidates 1
+candidates 1
+attached
+updated 1
+attached
+candidates 1
+candidates 0
+attached
+opened
+preedit 0
+opened
+candidates 0
+candidates 0
+opened
+opened
+detached 1
+candidates 0
+attached
+preedit 0
+attached
+detached 1
+preedit 0
+preedit 0
+preedit 1
+updated 0
+attached
+candidates 1
+opened
+attached
+attached
+attached
+updated 1
+candidates 0
+updated 0
+attached
+attached
+updated 1
+candidates 1
+detached 0
+updated 0
+detached 0
+preedit 1
+detached 0
+candidates 1
+candidates 0
+preedit 1
+updated 0
+updated 1
+candidates 0
+updated 0
+updated 1
+candidates 0
+candidates 1
+preedit 0
+updated 1
+updated 1
+candidates 0
+opened
+updated 1
+detached 1
+candidates 0
+updated 0
+opened
+candidates 1
+candidates 1
+detached 1
+opened
+updated 0
+updated 1
+updated 0
+candidates 1
+updated 1
+opened
+candidates 1
+candidates 0
+candidates 0
+preedit 0
+candidates 0
+detached 0
+preedit 0
+candidates 1
+candidates 0
+candidates 0
+updated 0
+candidates 1
+attached
+closed
+candidates 1
+preedit 0
+attached
+candidates 1
+candidates 0
+updated 1
+updated 0
+updated 1
+opened
+candidates 0
+updated 1
+preedit 1
+candidates 1
+candidates 0
+detached 1
+candidates 1
+candidates 0
+detached 0
+preedit 1
+closed
+preedit 1
+preedit 0
+opened
+candidates 0
+detached 0
+detached 0
+updated 1
+candidates 0
+detached 1
+updated 0
+updated 1
+candidates 0
+opened
+updated 0
+opened
+updated 1
+attached
+attached
+updated 1
+attached
+candidates 0
+opened
+updated 1
+candidates 0
+updated 1
+closed
+candidates 1
+candidates 1
+attached
+updated 0
+preedit 1
+updated 1
+attached
+updated 0
+opened
+preedit 0
+updated 0
+preedit 1
+attached
+updated 1
+preedit 0
+attached
+candidates 0
+candidates 1
+preedit 1
+attached
+attached
+updated 0
+closed
+detached 0
+candidates 1
+opened
+opened
+candidates 0
+closed
+candidates 1
+attached
+candidates 0
+updated 0
+attached
+opened
+updated 1
+candidates 0
+candidates 1
+candidates 0
+candidates 0
+detached 1
+detached 1
+updated 0
+closed
+updated 0
+detached 1
+updated 1
+updated 0
+candidates 0
+updated 1
+detached 1
+updated 0
+preedit 0
+attached
+updated 0
+preedit 1
+attached
+detached 1
+candidates 1
+updated 1
+preedit 1
+attached
+updated 1
+opened
+updated 0
+candidates 1
+candidates 1
+candidates 0
+candidates 1
+closed
+candidates 0
+candidates 0
+updated 0
+preedit 0
+updated 0
+candidates 1
+updated 0
+candidates 0
+updated 0
+updated 0
+preedit 1
+preedit 0
+updated 0
+candidates 1
+opened
+updated 0
+updated 1
+preedit 0
+candidates 1
+candidates 0
+updated 0
+detached 0
+attached
+updated 0
+attached
+opened
+closed
+updated 1
+updated 0
+candidates 1
+preedit 1
+preedit 1
+opened
+updated 0
+updated 1
+closed
+candidates 0
+candidates 1
+candidates 0
+attached
+updated 1
+updated 1
+candidates 1
+candidates 0
+closed
+opened
+detached 1
+candidates 1
+candidates 0
+updated 1
+candidates 0
+updated 1
+attached
+opened
+candidates 1
+closed
+opened
+candidates 0
+opened
+preedit 0
+candidates 1
+candidates 1
+candidates 1
+attached
+preedit 1
+candidates 1
+preedit 1
+candidates 1
+opened
+preedit 0
+opened
+candidates 1
+updated 1
+candidates 0
+updated 1
+detached 0
+attached
+candidates 0
+detached 0
+attached
+candidates 1
+closed
+opened
+candidates 1
+updated 0
+updated 1
+updated 0
+detached 0
+updated 0
+detached 0
+attached
+attached
+detached 1
+detached 1
+preedit 0
+preedit 1
+candidates 1
+candidates 0
+candidates 1
+opened
+detached 1
+candidates 1
+preedit 0
+updated 0
+updated 1
+preedit 1
+candidates 0
+closed
+candidates 0
+updated 0
+detached 0
+preedit 0
+closed
+preedit 1
+candidates 1
+updated 1
+attached
+preedit 1
+updated 1
+candidates 0
+detached 1
+closed
+updated 1
+candidates 1
+candidates 0
+candidates 1
+candidates 1
+updated 0
+updated 0
+updated 0
+preedit 0
+candidates 0
+updated 1
+detached 1
+updated 0
+preedit 1
+updated 0
+preedit 1
+attached
+candidates 1
+preedit 1
+candidates 1
+attached
+attached
+candidates 1
+candidates 1
+preedit 1
+detached 0
+candidates 0
+attached
+detached 1
+candidates 1
+attached
+updated 1
+updated 0
+detached 1
+attached
+preedit 0
+opened
+candidates 0
+updated 1
+updated 1
+candidates 0
+updated 1
+detached 0
+attached
+preedit 0
+preedit 1
+updated 1
+detached 1
+attached
+updated 0
+preedit 1
+updated 0
+updated 1
+updated 1
+updated 1
+opened
+opened
+updated 1
+updated 0
+updated 1
+detached 0
+detached 1
+preedit 1
+candidates 1
+detached 0
+closed
+candidates 1
+preedit 1
+candidates 0
+detached 0
+attached
+preedit 1
+opened
+updated 0
+detached 1
+detached 1
+attached
+updated 0
+attached
+preedit 0
+preedit 0
+attached
+candidates 1
+attached
+candidates 0
+detached 1
+updated 0
+preedit 0
+candidates 1
+candidates 0
+closed
+updated 0
+candidates 0
+updated 0
+attached
+attached
+detached 0
+preedit 0
+preedit 0
+attached
+candidates 1
+updated 1
+candidates 1
+attached
+candidates 0
+updated 0
+opened
+detached 1
+updated 0
+candidates 0
+detached 0
+opened
+detached 1
+preedit 1
+candidates 0
+candidates 0
+updated 0
+updated 1
+attached
+candidates 0
+candidates 1
+candidates 1
+detached 1
+detached 0
+detached 1
+updated 1
+detached 0
+updated 1
+detached 1
+candidates 0
+candidates 1
+updated 0
+updated 1
+candidates 0
+attached
+attached
+candidates 0
+closed
+attached
+detached 0
+candidates 1
+attached
+preedit 1
+attached
+updated 1
+opened
+detached 1
+closed
+candidates 0
+attached
+preedit 0
+preedit 0
+updated 0
+detached 1
+candidates 1
+preedit 0
+candidates 0
+attached
+updated 1
+candidates 0
+attached
+detached 0
+updated 0
+updated 0
+candidates 0
+updated 0
+updated 1
+attached
+candidates 1
+candidates 0
+candidates 1
+candidates 1
+updated 1
+attached
+updated 1
+detached 0
+candidates 1
+attached
+candidates 0
+updated 0
+detached 0
+preedit 1
+preedit 1
+preedit 0
+closed
+candidates 0
+candidates 0
+opened
+detached 0
+detached 0
+opened
+updated 0
+updated 1
+candidates 0
+updated 0
+updated 1
+updated 1
+updated 1
+candidates 1
+updated 0
+updated 1
+detached 0
+preedit 1
+updated 1
+candidates 1
+updated 1
+candidates 0
+updated 1
+updated 0
+attached
+updated 0
+closed
+opened
+updated 1
+opened
+updated 1
+updated 1
+opened
+candidates 1
+attached
+detached 1
+preedit 0
+preedit 1
+preedit 1
+attached
+attached
+opened
+updated 1
+detached 0
+detached 0
+candidates 1
+attached
+updated 1
+detached 0
+updated 1
+updated 1
+preedit 1
+candidates 1
+candidates 0
+detached 0
+attached
+updated 1
+updated 0
+preedit 0
+updated 1
+detached 0
+detached 1
+attached
+updated 0
+updated 1
+detached 1
+detached 1
+detached 0
+opened
+candidates 1
+opened
+updated 0
+detached 0
+attached
+attached
+updated 0
+candidates 0
+candidates 0
+detached 1
+updated 0
+candidates 1
+updated 0
+candidates 1
+updated 1
+preedit 0
+candidates 1
+preedit 1
+candidates 0
+closed
+candidates 1
+updated 0
+attached
+updated 0
+preedit 1
+updated 0
+candidates 0
+opened
+updated 1
+preedit 0
+candidates 1
+updated 0
+updated 1
+candidates 1
+opened
+candidates 1
+candidates 0
+candidates 0
+candidates 0
+preedit 1
+candidates 0
+detached 0
+preedit 0
+attached
+attached
+preedit 1
+candidates 0
+updated 1
+attached
+updated 1
+updated 0
+opened
+candidates 1
+updated 0
+candidates 0
+attached
+candidates 0
+attached
+updated 1
+updated 1
+preedit 1
+closed
+updated 1
+candidates 0
+updated 0
+updated 1
+attached
+updated 1
+preedit 1
+updated 1
+detached 0
+updated 1
+updated 0
+attached
+attached
+candidates 0
+updated 0
+attached
+candidates 1
+candidates 1
+updated 0
+opened
+detached 1
+detached 1
+preedit 0
+closed
+detached 1
+opened
+preedit 1
+opened
+opened
+updated 0
+closed
+attached
+updated 0
+attached
+updated 1
+candidates 1
+preedit 0
+updated 0
+closed
+attached
+detached 0
+detached 0
+attached
+closed
+detached 1
+candidates 0
+opened
+detached 0
+candidates 0
+candidates 1
+candidates 1
+attached
+preedit 0
+closed
+opened
+candidates 1
+candidates 0
+attached
+attached
+candidates 1
+updated 0
+detached 1
+detached 0
+candidates 1
+detached 0
+opened
+opened
+attached
+candidates 0
+attached
+candidates 1
+opened
+updated 1
+closed
+updated 0
+opened
+closed
+updated 1
+opened
+candidates 1
+closed
+updated 0
+updated 1
+attached
+candidates 0
+updated 1
+attached
+detached 1
+preedit 1
+candidates 0
+updated 0
+attached
+candidates 1
+attached
+candidates 1
+updated 1
+detached 0
+candidates 1
+preedit 0
+updated 0
+candidates 0
+preedit 1
+opened
+candidates 0
+closed
+attached
+updated 0
+updated 0
+opened
+candidates 0
+detached 0
+detached 0
+preedit 1
+updated 1
+updated 1
+detached 1
+updated 0
+updated 1
+candidates 1
+candidates 1
+updated 0
+candidates 0
+updated 1
+detached 0
+candidates 0
+updated 0
+preedit 0
+updated 1
+candidates 0
+updated 1
+attached
+preedit 0
+preedit 0
+candidates 1
+preedit 1
+updated 1
+updated 1
+updated 0
+candidates 1
+updated 1
+updated 1
+candidates 1
+updated 1
+closed
+detached 0
+closed
+candidates 0
+closed
+candidates 1
+updated 1
+updated 1
+candidates 0
+preedit 1
+attached
+updated 1
+updated 1
+preedit 1
+preedit 0
+detached 0
+updated 0
+updated 0
+attached
+detached 0
+candidates 0
+detached 0
+opened
+updated 0
+candidates 0
+candidates 0
+updated 1
+candidates 1
+closed
+opened
+candidates 0
+updated 1
+detached 1
+updated 1
+detached 1
+detached 1
+updated 1
+candidates 0
+detached 0
+closed
+attached
+candidates 0
+updated 0
+updated 1
+updated 1
+candidates 1
+candidates 0
+detached 1
+detached 1
+attached
+candidates 0
+candidates 0
+attached
+detached 0
+detached 1
+candidates 1
+attached
+candidates 0
+detached 1
+closed
+updated 1
+updated 0
+preedit 1
+attached
+candidates 1
+detached 0
+detached 0
+candidates 0
+updated 0
+candidates 1
+updated 1
+attached
+candidates 0
+closed
+candidates 1
+updated 0
+detached 0
+preedit 1
+candidates 1
+updated 1
+detached 0
+detached 1
+preedit 1
+candidates 0
+updated 1
+updated 0
+attached
+updated 0
+detached 1
+candidates 1
+candidates 1
+detached 1
+preedit 1
+updated 1
+candidates 0
+closed
+attached
+candidates 0
+candidates 1
+attached
+attached
+candidates 0
+candidates 0
+updated 0
+closed
+closed
+opened
+updated 0
+updated 0
+candidates 1
+detached 1
+candidates 0
+preedit 1
+updated 1
+updated 0
+closed
+updated 0
+updated 1
+updated 1
+updated 0
+opened
+candidates 1
+updated 0
+updated 0
+attached
+preedit 0
+detached 1
+opened
+candidates 1
+opened
+candidates 1
+preedit 1
+detached 1
+attached
+updated 0
+updated 0
+closed
+updated 1
+updated 1
+detached 1
+attached
+updated 0
+updated 0
+preedit 0
+candidates 0
+updated 0
+candidates 0
+candidates 0
+preedit 0
+preedit 1
+candidates 0
+candidates 1
+preedit 1
+updated 0
+detached 0
+opened
+updated 1
+updated 1
+attached
+updated 1
+closed
+candidates 1
+updated 0
+candidates 1
+closed
+candidates 1
+detached 0
+candidates 0
+candidates 1
+updated 1
+updated 0
+detached 1
+candidates 0
+preedit 1
+preedit 1
+opened
+preedit 1
+opened
+attached
+candidates 0
+closed
+candidates 0
+candidates 0
+updated 0
+attached
+updated 0
+updated 1
+updated 0
+candidates 1
+candidates 0
+preedit 1
+preedit 1
+opened
+candidates 0
+candidates 1
+updated 1
+attached
+updated 1
+closed
+candidates 0
+detached 0
+preedit 0
+attached
+attached
+updated 0
+opened
+candidates 0
+attached
+attached
+candidates 1
+detached 0
+attached
+attached
+candidates 0
+preedit 0
+preedit 0
+preedit 0
+candidates 0
+preedit 1
+candidates 1
+updated 1
+attached
+updated 0
+closed
+candidates 1
+updated 1
+updated 1
+candidates 1
+candidates 1
+candidates 1
+updated 1
+updated 0
+updated 0
+updated 1
+updated 0
+candidates 1
+opened
+preedit 0
+updated 0
+candidates 0
+candidates 0
+attached
+updated 0
+detached 1
+candidates 0
+closed
+detached 0
+updated 0
+candidates 1
+candidates 1
+updated 1
+updated 0
+updated 1
+candidates 1
+attached
+preedit 0
+updated 1
+updated 0
+detached 0
+opened
+preedit 1
+closed
+updated 0
+candidates 1
+updated 0
+updated 0
+attached
+attached
+opened
+candidates 1
+detached 0
+updated 1
+detached 1
+preedit 1
+candidates 1
+updated 1
+preedit 0
+updated 1
+candidates 0
+candidates 0
+candidates 0
+detached 0
+attached
+detached 0
+candidates 1
+updated 0
+updated 0
+closed
+opened
+detached 1
+attached
+preedit 1
+preedit 1
+candidates 0
+updated 0
+preedit 1
+candidates 0
+closed
+detached 1
+candidates 0
+updated 0
+updated 0
+detached 0
+candidates 1
+attached
+attached
+updated 1
+opened
+opened
+preedit 0
+preedit 1
+updated 0
+updated 1
+updated 0
+detached 0
+closed
+candidates 0
+updated 1
+candidates 1
+candidates 1
+preedit 0
+updated 0
+attached
+updated 1
+preedit 1
+opened
+preedit 0
+closed
+opened
+detached 1
+opened
+candidates 1
+attached
+preedit 1
+attached
+candidates 1
+closed
+closed
+candidates 1
+updated 0
+detached 1
+opened
+preedit 0
+updated 1
+updated 0
+candidates 1
+attached
+candidates 1
+preedit 0
+updated 0
+updated 1
+updated 1
+detached 0
+updated 0
+updated 0
+candidates 0
+candidates 1
+updated 1
+updated 1
+attached
+candidates 0
+updated 1
+preedit 1
+attached
+attached
+candidates 0
+detached 0
+detached 1
+candidates 0
+candidates 1
+updated 1
+updated 1
+candidates 1
+detached 0
+candidates 0
+closed
+attached
+candidates 0
+preedit 0
+candidates 0
+attached
+updated 1
+updated 1
+updated 0
+attached
+candidates 0
+preedit 0
+detached 0
+attached
+updated 0
+attached
+candidates 1
+updated 1
+detached 0
+candidates 1
+detached 0
+detached 0
+updated 0
+preedit 0
+candidates 1
+updated 0
+attached
+updated 0
+candidates 1
+candidates 0
+candidates 0
+preedit 1
+detached 0
+detached 0
+updated 0
+attached
+closed
+detached 0
+updated 0
+candidates 0
+candidates 0
+updated 1
+updated 0
+opened
+closed
+closed
+updated 1
+attached
+updated 1
+detached 0
+preedit 1
+candidates 0
+candidates 0
+preedit 1
+preedit 1
+candidates 0
+attached
+attached
+candidates 1
+candidates 0
+detached 0
+preedit 1
+updated 1
+candidates 1
+updated 1
+attached
+updated 1
+candidates 0
+closed
+candidates 0
+candidates 0
+preedit 0
+closed
+detached 1
+candidates 0
+updated 1
+updated 1
+closed
+opened
+closed
+updated 0
+attached
+candidates 1
+preedit 1
+opened
+updated 0
+preedit 0
+updated 0
+updated 0
+updated 1
+detached 0
+updated 1
+candidates 0
+updated 1
+closed
+preedit 1
+detached 1
+candidates 0
+updated 0
+candidates 1
+updated 1
+candidates 0
+detached 0
+updated 1
+attached
+closed
+opened
+updated 1
+preedit 0
+updated 1
+detached 0
+candidates 1
+preedit 0
+candidates 1
+detached 1
+preedit 1
+candidates 1
+candidates 0
+preedit 1
+updated 1
+opened
+candidates 0
+detached 0
+candidates 0
+candidates 1
+opened
+updated 1
+preedit 1
+detached 1
+preedit 0
+candidates 1
+attached
+updated 0
+attached
+preedit 0
+attached
+candidates 0
+detached 0
+updated 1
+updated 1
+updated 1
+candidates 1
+opened
+candidates 1
+preedit 1
+candidates 0
+updated 0
+candidates 0
+updated 0
+attached
+candidates 0
+preedit 1
+attached
+detached 1
+candidates 0
+preedit 0
+updated 1
+preedit 0
+candidates 0
+updated 0
+attached
+attached
+candidates 1
+updated 1
+detached 1
+attached
+updated 0
+attached
+attached
+candidates 0
+attached
+preedit 1
+attached
+opened
+updated 1
+closed
+opened
+updated 1
+closed
+candidates 0
+attached
+preedit 0
+candidates 0
+candidates 0
+candidates 0
+attached
+attached
+candidates 0
+candidates 1
+opened
+updated 0
+updated 0
+candidates 1
+attached
+updated 0
+attached
+closed
+updated 0
+detached 1
+attached
+candidates 0
+candidates 0
+candidates 0
+attached
+candidates 1
+preedit 0
+attached
+candidates 1
+updated 0
+closed
+candidates 1
+attached
+candidates 0
+preedit 0
+updated 1
+candidates 1
+preedit 0
+closed
+candidates 1
+updated 0
+updated 1
+candidates 1
+candidates 1
+candidates 0
+attached
+attached
+preedit 0
+attached
+preedit 1
+preedit 1
+candidates 0
+detached 1
+detached 1
+candidates 1
+attached
+attached
+closed
+preedit 0
+opened
+closed
+updated 1
+attached
+updated 0
+opened
+updated 0
+attached
+candidates 0
+detached 1
+attached
+candidates 0
+closed
+candidates 1
+attached
+candidates 1
+detached 1
+candidates 0
+attached
+candidates 1
+preedit 1
+updated 1
+candidates 0
+candidates 0
+attached
+candidates 1
+attached
+closed
+candidates 0
+attached
+preedit 1
+candidates 1
+candidates 1
+updated 1
+attached
+updated 0
+candidates 1
+candidates 0
+updated 0
+updated 1
+candidates 1
+updated 1
+attached
+updated 1
+candidates 1
+attached
+detached 1
+attached
+detached 0
+candidates 0
+updated 1
+attached
+candidates 0
+opened
+updated 0
+updated 1
+updated 0
+candidates 1
+candidates 1
+attached
+candidates 1
+updated 1
+attached
+closed
+updated 1
+candidates 0
+candidates 1
+attached
+preedit 0
+detached 1
+candidates 0
+candidates 1
+opened
+candidates 0
+detached 1
+updated 1
+detached 0
+candidates 1
+candidates 1
+opened
+attached
+updated 1
+preedit 1
+attached
+updated 0
+preedit 0
+updated 0
+opened
+preedit 1
+opened
+attached
+candidates 0
+candidates 0
+updated 0
+detached 0
+updated 0
+attached
+updated 0
+candidates 0
+preedit 1
+preedit 0
+attached
+preedit 1
+updated 1
+attached
+preedit 0
+candidates 0
+candidates 1
+candidates 0
+detached 1
+attached
+candidates 1
+opened
+opened
+detached 0
+detached 0
+updated 1
+candidates 0
+attached
+preedit 0
+preedit 0
+candidates 0
+detached 0
+candidates 1
+attached
+candidates 0
+updated 0
+closed
+closed
+preedit 0
+updated 0
+detached 1
+preedit 1
+candidates 0
+updated 0
+candidates 0
+detached 1
+updated 1
+detached 0
+attached
+detached 0
+detached 0
+closed
+attached
+detached 0
+candidates 0
+detached 0
+closed
+preedit 0
+detached 0
+candidates 0
+opened
+candidates 0
+opened
+updated 1
+candidates 1
+updated 0
+detached 1
+candidates 0
+updated 1
+closed
+candidates 0
+updated 1
+detached 0
+updated 0
+updated 0
+detached 1
+candidates 0
+updated 0
+candidates 1
+updated 0
+attached
+candidates 1
+updated 0
+detached 0
+attached
+updated 1
+preedit 0
+detached 1
+candidates 1
+opened
+candidates 1
+candidates 0
+attached
+detached 0
+candidates 0
+opened
+detached 1
+candidates 0
+attached
+closed
+attached
+preedit 0
+updated 1
+closed
+closed
+updated 0
+detached 1
+attached
+candidates 1
+candidates 1
+detached 0
+updated 1
+preedit 1
+updated 0
+detached 1
+opened
+updated 0
+updated 0
+candidates 0
+updated 1
+attached
+detached 1
+updated 1
+updated 1
+updated 0
+attached
+preedit 1
+closed
+detached 1
+candidates 1
+detached 1
+updated 1
+updated 1
+updated 0
+detached 1
+preedit 1
+candidates 0
+updated 0
+candidates 0
+updated 1
+candidates 0
+candidates 1
+updated 1
+detached 1
+updated 0
+candidates 1
+opened
+candidates 0
+candidates 1
+candidates 0
+detached 1
+updated 1
+candidates 1
+candidates 1
+candidates 0
+preedit 1
+candidates 1
+updated 0
+closed
+candidates 0
+attached
+attached
+candidates 1
+closed
+detached 1
+detached 0
+updated 1
+attached
+detached 1
+detached 1
+candidates 1
+updated 0
+attached
+preedit 0
+attached
+attached
+candidates 1
+candidates 1
+updated 1
+candidates 1
+candidates 1
+candidates 1
+detached 1
+attached
+updated 1
+opened
+attached
+candidates 1
+closed
+updated 1
+preedit 0
+preedit 0
+opened
+updated 0
+updated 0
+candidates 0
+updated 0
+opened
+candidates 0
+candidates 1
+preedit 0
+candidates 1
+updated 0
+updated 0
+candidates 1
+updated 1
+closed
+updated 0
+detached 0
+candidates 1
+candidates 1
+detached 0
+preedit 0
+opened
+detached 1
+preedit 1
+attached
+detached 1
+closed
+candidates 0
+attached
+updated 1
+updated 0
+detached 0
+closed
+candidates 0
+preedit 0
+updated 0
+closed
+updated 1
+opened
+updated 0
+updated 0
+attached
+candidates 1
+attached
+preedit 0
+candidates 0
+candidates 1
+detached 0
+attached
+updated 1
+updated 1
+attached
+detached 0
+candidates 1
+detached 1
+updated 0
+closed
+preedit 0
+candidates 0
+detached 0
+detached 1
+candidates 0
+updated 0
+attached
+closed
+updated 0
+candidates 0
+preedit 1
+attached
+preedit 0
+candidates 1
+closed
+updated 0
+preedit 0
+attached
+updated 1
+attached
+attached
+candidates 1
+updated 0
+updated 1
+closed
+updated 0
+attached
+closed
+updated 1
+attached
+updated 0
+updated 0
+updated 0
+updated 0
+candidates 1
+detached 1
+updated 1
+updated 1
+attached
+candidates 0
+detached 0
+candidates 1
+attached

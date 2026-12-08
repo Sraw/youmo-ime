@@ -21,6 +21,7 @@ import android.widget.TableRow
 import android.widget.TextView
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.reading.CharCard
+import org.fcitx.fcitx5.android.engine.rs.RustCandidateMenu
 import org.fcitx.fcitx5.android.input.popup.CharCardLayout
 import org.fcitx.fcitx5.android.utils.styledColorOrDefault
 import splitties.dimensions.dp
@@ -61,7 +62,7 @@ class CharCardView(
         bottomMargin = dp(ROW_GAP)
     }
 
-    val readingsScroll: ScrollView = CappedScroll(context, CharCardLayout.readingRows(twoColumns)).apply {
+    val readingsScroll: ScrollView = CappedScroll(context, RustCandidateMenu.readingRows(twoColumns)).apply {
         isVerticalScrollBarEnabled = true
         addView(readings)
     }

@@ -9,6 +9,8 @@ import android.view.View
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.updateLayoutParams
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.rs.RustPetRoom
+import org.fcitx.fcitx5.android.engine.rs.RustPetSpots
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.pet.PetPlacement.Above
@@ -44,10 +46,9 @@ internal class PetPlacer(
     private val barSize = dp(KawaiiBarComponent.heightDp(view.context) - GAP_DP)
     private val snap = dp(SNAP_DP)
 
-    // as last placed above: the keys' box and the room's top in the window, the input view's own place there, the bar
+    // as last placed above: over the keys' box and under the room's top in the window, the input view's own place there, the bar
     private var placed: PetPlacement.Place? = null
-    private var keysBox = Box(0, 0, 0, 0)
-    private var roomTop = 0
+    private var over = RustPetRoom(Box(0, 0, 0, 0), 0, view.sizePx, sinkMax)
     private var originX = 0
     private var originY = 0
     private var ltr = true
@@ -108,13 +109,12 @@ internal class PetPlacer(
         val spots = prefs.petSpots.getValue()
         if (spots != spotsRead) {
             spotsRead = spots
-            spot = PetSpotStore.parse(spots)[where]
+            spot = RustPetSpots(spots)[where]
         } else if (placed != null && r.contentEquals(seen)) {
             return
         }
         r.copyInto(seen)
-        keysBox = Box(r[KEYS_LEFT], r[KEYS_TOP], r[KEYS_RIGHT], r[KEYS_BOTTOM])
-        roomTop = r[ROOM_TOP]
+        over = RustPetRoom(Box(r[KEYS_LEFT], r[KEYS_TOP], r[KEYS_RIGHT], r[KEYS_BOTTOM]), r[ROOM_TOP], view.sizePx, sinkMax)
         originX = r[ORIGIN_X]
         originY = r[ORIGIN_Y]
         ltr = r[LTR] == 1
@@ -129,19 +129,20 @@ internal class PetPlacer(
         if (lifted()) return
         val size = view.sizePx
         val was = placed
-        val now = PetPlacement.place(keysBox, roomTop, size, theme, spot, sinkMax, ltr, dock)
+        val to = over.place(theme, spot, ltr, dock, barSize)
+        val now = to.place
         placed = now
         when (now) {
             is Above -> {
                 view.scaled(1f)
-                kawaiiBar().petRoom(now.roomLeft?.let { it == ltr }, dock.room(size))
+                kawaiiBar().petRoom(now.roomLeft?.let { it == ltr }, to.barRoom)
                 view.place(now.left - originX, now.top - originY)
                 boxInWindow.set(now.left, now.top, now.left + size, now.top + size)
             }
             is BarEnd -> {
-                kawaiiBar().petRoom(now.left == ltr, dock.room(barSize))
+                kawaiiBar().petRoom(now.left == ltr, to.barRoom)
                 view.scaled(barSize.toFloat() / size)
-                view.place(dock.leftOf(barSize, now.left) - originX, barTop + barHeight / 2 - barSize / 2 - originY)
+                view.place(to.barLeft - originX, barTop + barHeight / 2 - barSize / 2 - originY)
                 boxInWindow.setEmpty()
             }
         }
@@ -156,27 +157,28 @@ internal class PetPlacer(
     }
 
     /** Where a box lifted from [left], [top] in the window may go as it follows the finger. */
-    fun dragged(left: Int, top: Int): Pair<Int, Int> = PetPlacement.dragged(keysBox, roomTop, view.sizePx, left, top, sinkMax)
+    fun dragged(left: Int, top: Int): RustPetRoom = over.apply { drag(left, top) }
 
     /** Drawn at [left], [top] in the window, as [dragged] gave them: true where that is at a snap line. */
     fun drawAt(left: Int, top: Int): Boolean {
         val size = view.sizePx
         view.place(left - originX, top - originY)
+        val keysBox = over.keys
         return left - keysBox.left <= snap || keysBox.right - size - left <= snap || (keysBox.top - (top + size)) in 0..snap
     }
 
     /** Let go at [left], [top] in the window, as [dragged] gave them: stays there, snapped to the keyboard's top and sides. */
-    fun drop(left: Int, top: Int) = save(PetPlacement.spot(keysBox, roomTop, view.sizePx, left, top, sinkMax, snap))
+    fun drop(left: Int, top: Int) = save(over.spot(left, top, snap))
 
     /** Where it stands as the user's spot, the theme's place made one where they never moved it; null not standing above. */
-    fun spotNow(): PetPlacement.Spot? = standing?.let { spot ?: PetPlacement.spotOf(keysBox, roomTop, view.sizePx, it, sinkMax) }
+    fun spotNow(): PetPlacement.Spot? = standing?.let { spot ?: over.spot(it.left, it.top, snap = 0) }
 
     /** [from] moved a tenth of the way by [dx], [dy]; null where it is at that edge already. */
-    fun nudged(from: PetPlacement.Spot, dx: Int, dy: Int): PetPlacement.Spot? = PetPlacement.nudged(keysBox, view.sizePx, from, dx, dy)
+    fun nudged(from: PetPlacement.Spot, dx: Int, dy: Int): PetPlacement.Spot? = over.nudged(from, dx, dy)
 
     /** The user's spot for this place, null: where the theme puts it. Placed there at once. */
     fun save(spot: PetPlacement.Spot?) {
-        val spots = PetSpotStore.parse(prefs.petSpots.getValue()).with(where, spot).serialize()
+        val spots = RustPetSpots(prefs.petSpots.getValue()).with(where, spot)
         prefs.petSpots.setValue(spots)
         spotsRead = spots
         this.spot = spot

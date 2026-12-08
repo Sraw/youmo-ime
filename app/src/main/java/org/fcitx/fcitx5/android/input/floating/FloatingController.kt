@@ -21,6 +21,11 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustFloating
+import org.fcitx.fcitx5.android.engine.rs.RustFloatingResize
+import org.fcitx.fcitx5.android.engine.rs.RustFloatingSwitch
+import org.fcitx.fcitx5.android.engine.rs.RustHandoffTouch
+import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.input.floating.FloatingSwitch.Bounds
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
@@ -78,7 +83,7 @@ class FloatingController(
     fun handleLook(scenes: Set<String> = SceneWindow.scenes(context, theme, floating)): WindowLooks.Handle =
         SceneWindow.handle(theme, scenes, side == FloatingHandleSide.Top)
 
-    private val switch = FloatingSwitch()
+    private val switch = RustFloatingSwitch()
     private lateinit var keyboard: View
 
     var placer: FloatingPlacer? = null
@@ -164,7 +169,7 @@ class FloatingController(
         get() = placer?.dragging == true || resize != null || switch.docking || (floating && (keyboard.scaleX != 1f || keyboard.scaleY != 1f))
 
     private fun drag(dx: Float, dy: Float) {
-        if (switch.drag(dx, dy)) placer?.drag(dx, dy)
+        if (switch.drag(dx, dy)) placer?.drag(dx, dy, handleAtBottom)
     }
 
     // let go in the zone at the bottom: docked, as Gboard's
@@ -175,7 +180,7 @@ class FloatingController(
     // the view is made anew for floating, so the rest of the touch is passed to the new one from the frame
     // both are in. TalkBack's long press is no touch: nothing carried on (a later touch would be taken for
     // it), and its place kept as laid out, else lost on the next turn or theme
-    private fun detach(rawX: Float, rawY: Float, touch: HandoffTouch?) {
+    private fun detach(rawX: Float, rawY: Float, touch: RustHandoffTouch?) {
         val frame = root.parent as? ViewGroup ?: return
         InputFeedbacks.hapticFeedback(keyboard, longPress = true)
         val at = IntArray(2).also { root.getLocationOnScreen(it) }
@@ -200,18 +205,18 @@ class FloatingController(
         val handle = handle ?: return
         if (grab.underFinger) placer.grabbed(grab.x, grab.y, handle.left + handle.width / 2f, handle.top + handle.height / 2f, keep = grab.ended)
         else placer.place()
-        val ms = Motion.Long.enter(motionSettings())
+        val ms = RustMotion.enter(Motion.Long, motionSettings())
         if (ms == 0L || board.width == 0 || board.height == 0) return
-        board.scaleX = FloatingKeyboard.startScale(grab.from.width, board.width.toFloat())
-        board.scaleY = FloatingKeyboard.startScale(grab.from.height, board.height.toFloat())
-        board.pivotX = FloatingKeyboard.pivot(grab.from.left, grab.from.width, board.left + board.translationX, board.width.toFloat())
-        board.pivotY = FloatingKeyboard.pivot(grab.from.top, grab.from.height, board.top + board.translationY, board.height.toFloat())
+        board.scaleX = RustFloating.startScale(grab.from.width, board.width.toFloat())
+        board.scaleY = RustFloating.startScale(grab.from.height, board.height.toFloat())
+        board.pivotX = RustFloating.pivot(grab.from.left, grab.from.width, board.left + board.translationX, board.width.toFloat())
+        board.pivotY = RustFloating.pivot(grab.from.top, grab.from.height, board.top + board.translationY, board.height.toFloat())
         board.animate().scaleX(1f).scaleY(1f).setDuration(ms).setInterpolator(Motion.Curve.Move.interpolator).setListener(null).start()
     }
 
     // ended or cancelled, it docks
     private fun dock() {
-        val ms = Motion.Long.enter(motionSettings())
+        val ms = RustMotion.enter(Motion.Long, motionSettings())
         when (switch.dock(animates = ms > 0L && keyboard.isLaidOut)) {
             FloatingSwitch.Dock.Now -> KeyboardStyles.floatingOff(screenBuilt)
             FloatingSwitch.Dock.Sliding -> Unit
@@ -227,7 +232,7 @@ class FloatingController(
     }
 
     // a right corner staying at [stayX], [stayY]: its top as it [growsDown], else its bottom. The limit buzzed once
-    private var resize: FloatingKeyboard.Resize? = null
+    private var resize: RustFloatingResize? = null
     private var stayX = 0f
     private var stayY = 0f
     private var growsDown = true
@@ -253,7 +258,7 @@ class FloatingController(
         stayY = if (growsDown) top else top + h
         barsPx = h - size.keysHeightPx
         val along = if (growsDown) roomBottom - top else top + h - roomTop
-        val r = FloatingKeyboard.Resize(
+        val r = RustFloatingResize(
             size.widthDp, context.resources.displayMetrics.density, w, h, size.keysHeightPx.toFloat(), growsDown,
             KeyboardArea.floatingBounds(screenBuilt), stayX, along,
         )
@@ -266,13 +271,13 @@ class FloatingController(
     private fun growsDown(placer: FloatingPlacer): Boolean {
         val top = keyboard.top + keyboard.translationY
         val roomTop = placer.topInset.toFloat()
-        return FloatingKeyboard.growsDown(handleAtBottom, top, top + keyboard.height, roomTop, roomTop + placer.room)
+        return RustFloating.growsDown(handleAtBottom, top, top + keyboard.height, roomTop, roomTop + placer.room)
     }
 
     // not while one is under way: the way it grows is set as it begins
-    private fun showGrowth() {
+    private fun showGrowth(known: Boolean? = null) {
         val placer = placer ?: return
-        if (resize == null) handle?.showGrowth(growsDown(placer))
+        if (resize == null) handle?.showGrowth(known ?: growsDown(placer))
     }
 
     // the keys' scene made again at the size, the bars only wider; its staying corner where it was
@@ -342,10 +347,10 @@ class FloatingController(
                 mark.isVisible = true
             }
             mark.animate().alpha(1f).scaleY(1f).setInterpolator(Motion.Curve.Enter.interpolator)
-                .setDuration(Motion.Long.enter(motion)).withEndAction(null).start()
+                .setDuration(RustMotion.enter(Motion.Long, motion)).withEndAction(null).start()
         } else {
             mark.animate().alpha(0f).scaleY(0f).setInterpolator(Motion.Curve.Exit.interpolator)
-                .setDuration(Motion.Medium.exit(motion)).withEndAction { mark.isVisible = false }.start()
+                .setDuration(RustMotion.exit(Motion.Medium, motion)).withEndAction { mark.isVisible = false }.start()
         }
     }
 

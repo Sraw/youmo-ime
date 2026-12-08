@@ -1,0 +1,3000 @@
+new
+down 80.0 8.125
+down 120.0 6.125
+end
+down 60.0 9.25
+move 97.125 5.375
+down 80.0 2.125
+down 80.0 1.0
+end
+move 97.75 6.125
+move 116.625 0.875
+move 102.625 2.875
+fire
+down 60.0 0.125
+down 120.5 9.5
+down 79.5 5.5
+move 85.25 4.0
+end
+down 100.0 9.25
+move 107.75 7.625
+down 120.0 4.0
+down 120.0 9.625
+down 100.0 6.125
+move 59.25 8.5
+down 80.0 5.75
+down 60.0 5.25
+move 115.0 5.125
+end
+down 80.0 3.125
+fire
+move 104.75 1.75
+fire
+move 114.75 9.625
+end
+down 120.5 3.375
+down 60.0 9.375
+down 120.0 5.5
+move 81.25 2.5
+down 120.5 7.25
+down 120.0 2.0
+down 80.0 1.5
+down 80.0 3.625
+move 67.875 0.625
+move 56.5 4.75
+move 79.25 9.0
+fire
+move 102.125 5.625
+down 60.0 3.0
+down 100.0 7.25
+move 121.0 6.625
+down 79.5 7.875
+down 60.0 8.375
+fire
+move 67.25 9.375
+fire
+down 80.0 9.25
+fire
+down 60.0 1.75
+down 120.5 4.75
+down 120.5 5.0
+down 60.0 5.375
+down 60.0 2.625
+down 60.0 6.0
+move 75.0 9.0
+move 103.5 6.25
+down 120.5 4.625
+down 79.5 8.25
+end
+down 100.0 7.125
+move 105.5 1.5
+down 79.5 6.875
+down 60.0 6.25
+down 79.5 6.0
+end
+down 80.0 0.0
+fire
+down 100.0 1.375
+down 60.0 2.375
+down 120.0 0.25
+move 108.5 7.5
+move 59.125 6.0
+down 60.0 5.125
+move 96.5 0.625
+move 86.375 10.0
+fire
+down 79.5 2.0
+down 80.0 4.0
+down 120.0 3.875
+end
+new
+down 120.5 5.125
+move 70.125 10.0
+move 66.25 8.125
+move 122.25 7.875
+down 120.0 2.125
+move 80.875 6.75
+end
+end
+new
+move 88.625 0.0
+end
+down 79.5 5.75
+move 115.125 8.5
+down 120.0 6.75
+down 100.0 3.75
+down 120.0 9.75
+down 120.0 6.75
+down 80.0 1.0
+move 108.125 8.875
+down 60.0 1.75
+move 61.125 6.625
+down 100.0 2.5
+end
+down 100.0 4.5
+down 120.5 5.625
+move 98.5 6.875
+fire
+new
+move 50.125 8.125
+move 111.625 1.375
+down 100.0 1.375
+end
+down 60.0 7.625
+down 120.0 7.75
+down 120.0 2.75
+down 79.5 5.75
+fire
+down 100.0 4.25
+move 70.375 9.0
+down 120.5 2.375
+down 79.5 9.25
+fire
+down 80.0 7.0
+move 102.625 9.75
+down 100.0 6.375
+move 53.0 2.875
+down 79.5 4.5
+down 120.5 1.875
+fire
+move 96.5 5.25
+fire
+down 120.0 0.125
+move 112.125 5.25
+down 80.0 5.0
+end
+down 79.5 6.5
+fire
+down 100.0 1.5
+fire
+down 120.0 4.875
+move 72.5 4.125
+down 120.0 9.0
+move 122.125 4.5
+fire
+move 91.75 7.625
+end
+down 79.5 1.0
+down 80.0 7.875
+down 100.0 7.25
+move 58.25 8.875
+down 120.0 7.75
+move 123.625 0.25
+down 79.5 8.75
+move 58.5 1.0
+fire
+move 118.0 1.0
+move 94.75 6.375
+move 94.125 3.375
+move 105.625 6.625
+move 76.625 3.5
+down 80.0 2.375
+move 71.625 6.125
+down 100.0 2.625
+down 79.5 7.625
+down 120.5 3.375
+end
+down 80.0 1.25
+move 50.25 10.0
+move 102.125 7.5
+end
+down 80.0 0.0
+end
+move 65.625 8.25
+end
+move 114.25 4.875
+down 120.5 5.75
+move 63.5 4.625
+down 120.5 1.125
+move 76.25 4.875
+move 86.875 6.875
+move 82.5 0.625
+move 80.625 8.0
+down 80.0 5.75
+end
+down 60.0 7.625
+down 60.0 0.375
+down 120.5 2.25
+down 79.5 1.25
+down 120.0 1.75
+move 120.875 9.5
+down 100.0 6.25
+down 80.0 2.875
+end
+down 60.0 0.875
+down 60.0 3.5
+down 60.0 4.125
+end
+fire
+down 60.0 2.125
+fire
+fire
+fire
+down 120.0 4.125
+move 92.5 6.625
+move 91.5 8.125
+down 79.5 4.0
+move 82.625 6.375
+move 89.375 2.125
+down 80.0 6.75
+down 80.0 7.125
+move 78.0 7.25
+down 100.0 7.0
+fire
+end
+fire
+end
+down 60.0 7.125
+down 79.5 2.0
+move 73.5 1.75
+down 80.0 1.75
+move 123.0 8.5
+down 120.0 0.25
+down 60.0 2.5
+down 80.0 7.625
+fire
+end
+move 50.0 0.875
+down 120.5 5.125
+down 100.0 2.875
+move 116.875 0.875
+down 60.0 6.375
+move 96.375 6.5
+down 60.0 7.875
+down 79.5 3.5
+fire
+down 60.0 2.875
+move 109.875 4.875
+fire
+down 80.0 10.0
+down 60.0 9.875
+fire
+move 83.125 3.125
+down 120.0 0.375
+end
+down 100.0 1.625
+move 90.75 2.375
+end
+move 68.875 9.25
+move 55.875 1.125
+down 60.0 4.75
+down 60.0 5.25
+end
+end
+move 54.625 4.75
+down 60.0 8.5
+move 102.625 5.25
+end
+down 60.0 1.5
+move 102.875 8.375
+down 79.5 0.375
+end
+end
+down 120.0 7.0
+move 112.75 7.5
+down 79.5 5.75
+down 60.0 4.125
+down 120.0 1.75
+down 80.0 2.75
+move 70.125 5.25
+move 67.125 8.5
+move 101.125 1.75
+down 120.5 2.25
+down 60.0 9.75
+move 55.75 8.0
+move 92.0 8.625
+move 84.875 9.875
+end
+down 79.5 0.625
+move 123.25 0.5
+down 100.0 8.375
+down 60.0 5.5
+down 120.0 3.25
+fire
+fire
+move 106.5 1.875
+down 80.0 10.0
+down 79.5 3.75
+down 80.0 1.375
+move 60.875 7.5
+move 110.125 2.5
+down 60.0 3.375
+fire
+down 60.0 9.5
+move 57.625 2.125
+down 120.0 0.125
+down 100.0 0.375
+down 100.0 3.25
+fire
+fire
+fire
+move 95.875 2.125
+end
+move 70.125 6.375
+down 80.0 7.0
+fire
+down 100.0 8.25
+move 74.125 6.0
+move 105.875 7.125
+fire
+down 100.0 9.625
+end
+down 100.0 6.625
+fire
+move 67.0 6.5
+move 94.25 6.625
+end
+move 119.5 6.625
+down 100.0 4.25
+move 83.875 5.5
+down 60.0 1.125
+down 120.5 3.125
+end
+down 120.0 5.75
+down 120.5 1.25
+move 88.375 6.625
+fire
+down 100.0 9.75
+down 120.5 5.375
+down 60.0 6.75
+down 80.0 7.0
+move 90.625 7.125
+down 100.0 4.625
+down 100.0 0.75
+move 103.25 6.125
+fire
+move 67.25 7.625
+move 81.0 10.0
+down 60.0 9.0
+fire
+down 100.0 6.5
+down 120.5 8.0
+down 60.0 8.625
+down 60.0 9.125
+down 60.0 4.75
+down 60.0 0.875
+down 100.0 9.375
+fire
+down 120.5 9.5
+move 55.75 8.0
+move 81.25 3.0
+down 120.5 4.75
+move 53.125 2.75
+fire
+move 94.25 0.25
+move 74.875 2.625
+down 100.0 5.25
+move 82.75 3.75
+down 79.5 6.0
+move 111.0 9.0
+fire
+down 80.0 10.0
+end
+move 50.75 8.0
+down 60.0 7.5
+move 73.75 1.75
+down 60.0 2.625
+move 102.5 2.375
+down 80.0 8.25
+move 72.375 4.25
+end
+fire
+move 81.625 8.125
+move 82.125 1.125
+down 80.0 9.75
+move 118.125 3.25
+move 93.125 7.625
+move 77.125 3.375
+move 72.25 1.25
+down 100.0 6.5
+down 79.5 4.375
+down 120.0 8.625
+down 120.0 8.25
+move 94.75 5.125
+down 80.0 8.625
+new
+move 111.5 5.125
+down 80.0 8.875
+move 69.625 3.5
+move 119.125 4.125
+down 120.5 8.5
+fire
+down 80.0 7.875
+down 120.5 3.375
+move 79.375 3.625
+end
+down 80.0 7.75
+fire
+new
+end
+down 80.0 8.75
+move 83.75 3.625
+down 80.0 8.0
+move 106.75 7.875
+down 100.0 4.0
+move 117.75 9.5
+move 74.5 7.125
+down 120.0 3.0
+down 100.0 8.0
+end
+down 80.0 7.375
+move 54.0 0.125
+end
+move 68.625 6.875
+move 102.5 3.25
+down 120.0 3.0
+down 120.5 0.625
+move 75.625 6.25
+move 57.75 0.0
+fire
+end
+move 86.5 6.375
+down 120.0 4.625
+fire
+down 79.5 5.75
+down 120.5 1.875
+end
+down 120.5 7.375
+move 58.25 4.125
+down 79.5 5.0
+move 59.5 3.125
+move 83.875 9.75
+down 60.0 0.5
+move 70.75 10.0
+down 100.0 7.125
+move 72.625 3.5
+move 68.25 8.625
+move 122.625 6.125
+move 55.0 9.125
+move 82.125 2.5
+down 60.0 3.375
+end
+down 80.0 5.375
+down 120.5 0.125
+end
+down 79.5 7.25
+move 89.875 4.0
+down 120.5 9.5
+move 105.125 4.75
+down 100.0 4.25
+down 120.0 5.625
+move 50.625 9.25
+down 120.5 9.0
+down 60.0 6.5
+down 100.0 6.25
+move 124.875 3.625
+move 70.625 7.625
+move 65.75 2.0
+down 79.5 9.125
+down 80.0 3.125
+end
+down 79.5 1.125
+down 60.0 8.125
+down 79.5 0.0
+move 113.5 0.0
+move 87.375 5.5
+move 104.75 5.625
+fire
+down 120.5 3.875
+move 99.125 6.875
+down 120.0 9.875
+move 78.375 9.0
+down 100.0 2.75
+move 104.125 5.875
+move 104.125 2.875
+down 120.0 7.625
+down 79.5 4.0
+fire
+move 92.125 5.375
+move 117.25 8.125
+down 60.0 2.125
+end
+down 120.5 7.0
+end
+fire
+move 89.25 3.0
+fire
+move 60.0 4.25
+down 120.0 8.25
+move 69.75 4.0
+end
+move 75.375 2.5
+move 52.625 7.0
+move 55.5 9.375
+end
+fire
+move 73.5 3.375
+down 80.0 0.375
+fire
+down 60.0 4.875
+move 68.875 2.75
+down 79.5 9.25
+down 60.0 7.25
+down 120.0 4.25
+down 80.0 2.875
+down 120.5 0.375
+move 54.875 0.25
+down 120.5 0.25
+fire
+end
+down 79.5 1.25
+fire
+move 50.75 1.25
+down 120.5 8.75
+move 108.625 9.625
+down 100.0 1.875
+move 52.875 3.0
+down 60.0 9.875
+down 120.5 4.375
+down 100.0 8.75
+end
+down 79.5 3.875
+down 120.5 1.75
+down 79.5 2.875
+down 100.0 0.375
+down 80.0 2.625
+down 120.5 9.625
+move 89.0 0.875
+down 80.0 9.75
+end
+down 120.0 9.25
+down 60.0 2.875
+new
+move 115.75 5.375
+move 112.25 9.875
+move 113.0 2.75
+down 100.0 0.125
+end
+down 120.0 9.75
+down 100.0 7.625
+move 54.875 9.375
+move 92.75 0.875
+move 110.75 5.75
+move 81.125 9.0
+down 79.5 7.5
+move 81.125 1.375
+down 120.0 3.125
+down 100.0 9.125
+move 70.875 7.625
+move 116.125 2.125
+move 79.25 7.0
+down 120.5 6.5
+move 98.75 6.625
+down 100.0 9.375
+move 66.0 1.75
+move 71.875 9.375
+move 109.75 7.75
+move 119.875 9.625
+down 120.0 1.75
+down 79.5 6.375
+end
+down 100.0 8.375
+down 60.0 0.5
+end
+move 76.625 7.625
+down 120.5 3.5
+down 80.0 8.875
+down 80.0 3.625
+down 60.0 7.0
+end
+down 100.0 3.25
+move 89.375 3.875
+down 120.0 6.0
+move 55.25 4.375
+move 85.75 7.75
+move 51.875 3.875
+down 120.5 0.0
+down 100.0 2.25
+fire
+down 80.0 5.5
+move 110.25 5.5
+down 100.0 6.25
+down 80.0 1.875
+down 79.5 0.625
+new
+end
+fire
+move 102.625 9.25
+move 117.125 1.0
+move 50.0 7.375
+fire
+down 120.0 3.375
+down 80.0 7.0
+down 120.0 3.75
+move 73.25 9.375
+down 79.5 5.875
+move 69.375 10.0
+move 95.0 0.875
+down 79.5 4.5
+move 81.5 9.875
+down 60.0 5.625
+end
+down 100.0 1.125
+move 109.375 5.25
+down 60.0 1.125
+move 56.875 9.375
+down 60.0 6.75
+move 124.5 8.25
+down 60.0 2.125
+end
+down 120.0 7.75
+down 60.0 4.0
+end
+down 80.0 9.5
+fire
+down 100.0 6.875
+down 60.0 3.375
+down 120.5 9.0
+move 116.0 7.25
+move 71.0 8.5
+move 96.625 1.25
+down 60.0 1.125
+down 100.0 5.375
+down 100.0 1.0
+move 120.125 4.25
+move 104.25 3.5
+down 120.5 9.25
+end
+down 120.5 7.25
+down 120.5 4.25
+down 80.0 0.125
+fire
+fire
+move 85.125 9.0
+end
+fire
+fire
+down 79.5 1.75
+fire
+fire
+move 77.25 3.375
+down 120.0 1.625
+move 107.25 9.375
+move 100.5 2.375
+down 60.0 4.125
+down 60.0 1.5
+move 99.375 0.375
+end
+down 120.5 2.5
+move 63.25 5.375
+move 61.375 0.75
+down 120.0 0.5
+end
+move 124.875 8.375
+down 100.0 0.125
+new
+down 120.5 6.375
+move 75.25 3.375
+end
+move 110.125 3.625
+move 53.875 0.125
+down 79.5 4.5
+down 120.0 5.875
+down 79.5 6.75
+down 120.5 1.375
+fire
+move 66.125 9.0
+end
+down 120.5 4.625
+down 60.0 3.875
+down 120.0 4.25
+end
+move 87.375 9.25
+move 80.625 0.125
+down 120.0 9.5
+down 80.0 3.875
+end
+move 63.75 9.25
+fire
+fire
+move 120.625 0.75
+down 79.5 0.5
+move 92.25 9.75
+move 83.875 3.25
+down 60.0 5.25
+fire
+down 80.0 5.0
+down 100.0 3.625
+move 65.0 6.25
+move 121.25 5.5
+move 107.5 1.25
+move 77.0 5.125
+down 80.0 2.375
+fire
+down 79.5 5.375
+down 120.5 6.0
+down 60.0 3.0
+move 96.75 5.25
+fire
+down 80.0 7.5
+end
+down 120.5 0.125
+down 120.5 9.25
+end
+down 80.0 1.125
+down 120.0 0.875
+move 81.375 9.25
+move 121.25 1.0
+end
+end
+move 65.125 4.375
+end
+down 120.5 8.75
+down 60.0 2.125
+move 123.875 2.75
+move 74.625 4.125
+down 60.0 4.5
+move 60.375 2.5
+down 120.5 8.125
+down 60.0 3.5
+down 100.0 7.125
+fire
+move 116.375 3.875
+move 60.5 1.25
+down 60.0 0.375
+down 120.0 2.0
+down 120.0 8.0
+end
+end
+move 64.0 5.25
+down 120.0 8.125
+move 72.5 3.375
+down 80.0 1.375
+down 60.0 8.375
+down 80.0 7.125
+move 124.875 2.875
+end
+down 79.5 0.625
+move 96.0 7.75
+down 60.0 1.0
+move 67.625 6.75
+move 99.625 2.5
+move 63.5 3.625
+end
+fire
+move 98.25 8.0
+move 50.625 7.375
+down 80.0 10.0
+down 60.0 9.75
+down 120.0 9.875
+move 50.75 6.25
+down 120.0 8.625
+down 80.0 7.5
+down 120.0 4.125
+down 120.0 7.0
+new
+down 80.0 7.625
+end
+move 56.375 0.75
+move 100.375 3.875
+move 115.875 4.0
+down 120.5 6.5
+down 120.5 3.625
+fire
+move 80.75 8.0
+end
+down 100.0 5.5
+move 83.5 8.375
+down 60.0 5.0
+move 90.25 1.375
+down 100.0 2.875
+down 120.5 9.125
+fire
+fire
+move 85.75 5.75
+move 53.25 4.625
+down 100.0 4.125
+down 79.5 2.5
+down 120.0 0.75
+down 120.0 7.75
+move 120.375 5.25
+move 72.875 3.125
+move 76.375 7.875
+move 110.5 0.25
+down 100.0 7.5
+end
+down 120.5 7.375
+move 55.75 1.125
+new
+fire
+end
+move 97.0 7.25
+move 85.125 7.0
+down 120.0 7.625
+end
+down 60.0 8.75
+down 80.0 9.375
+move 54.25 0.125
+move 68.5 0.25
+down 120.5 4.125
+move 111.5 1.0
+move 108.5 6.0
+down 120.0 0.25
+down 60.0 5.75
+down 120.5 7.75
+down 120.5 1.375
+move 74.875 5.625
+move 86.5 5.75
+down 79.5 0.0
+move 80.875 3.875
+down 79.5 0.5
+down 120.5 6.5
+down 60.0 1.5
+new
+move 79.375 3.625
+move 56.0 7.5
+down 79.5 5.5
+down 79.5 9.625
+move 62.125 2.875
+move 79.625 8.25
+move 110.625 5.125
+move 103.625 8.875
+down 60.0 3.625
+end
+fire
+move 114.0 1.875
+move 101.0 9.625
+fire
+down 100.0 7.625
+down 79.5 6.75
+move 70.5 2.75
+down 120.0 7.25
+down 60.0 5.5
+move 77.875 4.75
+down 60.0 7.875
+down 60.0 6.25
+move 93.75 8.5
+down 120.5 5.375
+down 120.0 8.375
+down 100.0 8.125
+move 90.375 0.0
+down 79.5 4.375
+down 60.0 1.625
+down 80.0 3.125
+move 99.5 6.25
+move 120.375 5.125
+fire
+move 95.875 2.875
+down 100.0 2.75
+end
+down 60.0 9.125
+down 80.0 0.875
+down 79.5 7.625
+down 80.0 6.5
+down 120.5 6.875
+down 79.5 3.125
+move 76.125 3.5
+down 60.0 7.875
+down 120.0 3.125
+move 82.75 2.375
+down 60.0 9.125
+down 60.0 7.625
+move 77.125 9.75
+down 80.0 6.875
+down 79.5 8.0
+move 54.25 8.75
+down 120.0 1.5
+end
+move 92.875 4.0
+down 60.0 6.375
+fire
+move 98.875 5.25
+move 72.0 0.75
+down 80.0 9.875
+down 100.0 3.625
+move 77.0 9.375
+down 79.5 5.875
+down 80.0 4.125
+down 100.0 4.75
+move 88.75 3.125
+move 108.75 5.25
+fire
+move 66.5 8.5
+move 103.125 9.375
+down 120.5 5.875
+down 79.5 9.375
+down 100.0 6.375
+down 120.5 9.0
+end
+move 118.75 3.5
+move 82.625 7.875
+fire
+down 100.0 7.625
+down 120.0 9.5
+down 100.0 3.375
+down 60.0 6.875
+end
+down 120.0 10.0
+fire
+move 56.375 6.625
+move 53.125 6.375
+fire
+down 80.0 9.5
+fire
+fire
+down 79.5 7.75
+down 120.5 10.0
+move 120.125 5.125
+down 120.5 9.875
+down 60.0 7.25
+move 111.0 1.875
+down 79.5 8.75
+move 80.125 1.125
+down 100.0 6.875
+move 109.375 9.5
+move 105.0 0.5
+fire
+move 91.125 2.125
+down 60.0 3.125
+move 54.25 8.875
+down 79.5 0.375
+down 60.0 6.75
+move 89.75 7.375
+down 80.0 2.875
+move 115.875 5.125
+fire
+move 57.0 7.125
+down 100.0 9.25
+fire
+fire
+down 120.0 5.5
+move 109.25 3.875
+down 120.5 5.375
+move 115.875 2.375
+down 80.0 0.625
+down 120.5 0.25
+down 80.0 4.25
+down 60.0 9.25
+fire
+move 69.625 5.875
+move 106.25 4.75
+down 80.0 5.875
+move 80.25 1.625
+down 80.0 7.75
+move 81.125 2.375
+move 51.75 6.75
+down 120.0 0.875
+down 60.0 2.625
+down 100.0 2.5
+down 80.0 6.0
+down 80.0 7.75
+move 110.875 1.125
+down 120.5 2.125
+down 120.5 4.0
+down 120.5 4.0
+move 52.5 5.5
+down 80.0 6.875
+fire
+move 102.625 1.625
+down 80.0 4.375
+end
+fire
+end
+down 100.0 3.375
+down 120.0 6.25
+end
+fire
+fire
+down 80.0 0.875
+move 105.25 6.875
+down 100.0 1.375
+move 77.25 2.875
+move 52.375 9.875
+down 79.5 4.625
+down 80.0 3.125
+end
+down 60.0 9.5
+move 63.5 8.0
+fire
+move 79.625 9.875
+down 120.5 4.0
+down 120.5 0.5
+move 87.375 0.75
+fire
+down 60.0 4.125
+down 60.0 3.75
+move 70.5 6.875
+down 100.0 7.5
+fire
+move 100.875 4.5
+down 100.0 1.0
+move 105.25 1.875
+down 79.5 7.75
+down 79.5 9.125
+down 100.0 3.0
+end
+down 80.0 8.625
+down 120.0 6.5
+down 100.0 4.875
+new
+move 77.75 3.25
+down 120.0 8.875
+down 120.5 5.125
+down 60.0 7.625
+move 65.875 8.75
+move 79.5 4.75
+down 120.0 8.5
+move 53.5 0.0
+down 60.0 0.75
+move 99.375 4.0
+fire
+move 104.625 4.125
+down 120.0 4.25
+down 100.0 0.375
+move 79.0 7.5
+move 112.125 8.125
+fire
+down 80.0 0.125
+move 110.0 8.25
+move 79.5 6.875
+new
+down 120.5 3.0
+fire
+move 107.625 8.125
+move 104.375 1.625
+down 100.0 8.125
+down 120.0 4.0
+move 97.625 6.25
+new
+new
+fire
+move 75.5 2.875
+fire
+end
+down 80.0 5.125
+move 117.75 4.375
+end
+down 120.0 5.375
+down 79.5 9.75
+fire
+down 120.5 1.75
+move 51.25 4.75
+end
+down 120.5 1.375
+down 120.5 6.625
+down 79.5 3.25
+end
+down 120.5 0.0
+down 120.5 2.0
+down 100.0 3.625
+fire
+down 60.0 4.375
+down 100.0 3.75
+move 92.5 7.5
+down 80.0 1.875
+down 79.5 0.0
+down 120.5 8.875
+down 60.0 6.75
+down 120.0 9.75
+down 100.0 9.25
+down 79.5 6.625
+fire
+move 106.5 3.25
+move 51.0 5.875
+down 100.0 5.125
+fire
+move 97.75 0.875
+end
+move 98.25 7.0
+down 120.5 0.375
+down 100.0 5.5
+end
+down 60.0 0.0
+end
+down 120.5 2.375
+down 80.0 9.875
+move 99.125 0.375
+move 81.0 10.0
+down 60.0 2.375
+move 88.25 1.125
+move 50.875 2.5
+down 120.5 4.25
+down 120.0 9.0
+fire
+down 80.0 1.625
+down 79.5 4.375
+down 80.0 4.625
+end
+down 79.5 5.75
+move 80.375 6.875
+down 60.0 6.625
+move 121.5 9.125
+fire
+move 73.5 6.625
+down 60.0 4.625
+down 60.0 0.125
+move 67.125 5.75
+move 53.125 2.25
+down 80.0 4.375
+end
+fire
+move 107.375 2.25
+down 120.0 1.5
+move 110.75 4.625
+down 120.5 9.5
+down 100.0 6.75
+down 120.5 1.875
+down 79.5 2.25
+move 87.125 2.75
+new
+down 120.0 0.75
+down 60.0 8.0
+down 79.5 3.125
+fire
+new
+end
+fire
+move 57.125 1.75
+down 79.5 8.0
+move 84.5 8.875
+end
+fire
+fire
+down 60.0 7.875
+down 60.0 5.5
+down 120.0 5.625
+end
+down 80.0 4.625
+end
+move 62.5 6.125
+fire
+move 106.625 5.25
+down 60.0 3.875
+down 120.0 1.25
+move 84.625 3.125
+down 60.0 6.25
+down 80.0 3.875
+down 80.0 0.25
+fire
+down 80.0 6.25
+down 120.5 5.0
+end
+move 63.875 1.875
+down 80.0 6.25
+down 100.0 9.125
+down 60.0 2.5
+down 120.5 6.25
+fire
+fire
+down 79.5 9.25
+move 69.125 6.75
+fire
+move 102.75 7.125
+move 120.75 9.125
+down 79.5 5.5
+down 120.0 8.25
+down 100.0 0.375
+down 80.0 7.5
+end
+move 54.5 3.875
+move 102.125 9.125
+down 100.0 2.75
+move 67.75 7.625
+down 80.0 7.25
+fire
+down 100.0 0.75
+down 79.5 6.75
+down 120.0 0.875
+move 74.25 6.625
+move 65.5 1.0
+down 120.5 9.875
+down 60.0 0.25
+down 79.5 4.5
+down 120.5 9.125
+move 73.75 9.5
+move 86.75 2.375
+down 60.0 4.125
+fire
+end
+move 105.75 5.0
+down 79.5 7.0
+down 80.0 8.625
+down 100.0 5.25
+move 83.75 1.0
+down 120.5 3.625
+down 79.5 6.25
+fire
+down 120.0 4.375
+fire
+down 120.0 0.375
+down 100.0 8.25
+fire
+move 78.75 4.0
+down 120.5 4.625
+down 120.5 2.75
+move 69.25 8.875
+fire
+down 80.0 10.0
+down 120.0 9.0
+down 120.0 0.625
+move 74.0 3.125
+down 80.0 0.25
+down 79.5 4.25
+move 60.25 2.125
+down 100.0 7.5
+move 90.375 9.375
+move 59.625 4.625
+move 113.125 6.5
+down 120.0 0.5
+down 100.0 2.125
+end
+move 124.75 0.0
+move 81.25 1.875
+move 94.375 6.75
+down 80.0 3.125
+fire
+move 113.875 0.875
+down 80.0 6.25
+move 73.75 7.125
+down 100.0 2.375
+down 100.0 6.875
+end
+down 120.5 3.25
+end
+down 60.0 8.75
+end
+move 96.75 9.25
+down 60.0 5.375
+down 120.5 6.75
+down 100.0 8.125
+down 79.5 4.25
+down 60.0 4.625
+move 55.375 8.0
+fire
+move 69.25 2.75
+down 79.5 2.125
+end
+down 120.0 8.25
+down 120.0 4.875
+down 120.5 3.875
+down 80.0 9.75
+down 120.5 7.375
+move 76.125 0.875
+move 89.125 6.0
+down 120.5 9.5
+fire
+end
+end
+move 90.375 8.625
+down 120.0 4.75
+down 120.5 3.375
+new
+end
+end
+fire
+move 121.75 0.625
+move 95.875 2.375
+move 112.0 1.375
+down 79.5 2.25
+fire
+move 99.75 8.875
+down 80.0 0.375
+down 120.0 2.75
+move 97.0 4.25
+end
+down 120.0 2.125
+move 53.875 5.875
+new
+down 100.0 7.25
+down 100.0 8.5
+fire
+fire
+down 100.0 6.25
+end
+end
+fire
+down 100.0 3.375
+down 60.0 5.0
+fire
+down 120.0 8.75
+end
+move 110.375 9.875
+move 65.25 8.5
+down 120.0 0.0
+end
+down 120.5 5.5
+move 73.0 4.25
+fire
+down 80.0 0.875
+down 120.5 10.0
+down 79.5 4.125
+down 80.0 0.75
+down 120.5 7.625
+move 115.875 8.5
+fire
+down 120.0 6.625
+fire
+move 63.25 9.125
+end
+down 79.5 2.125
+down 79.5 3.0
+move 92.5 5.375
+move 58.75 6.375
+down 80.0 8.5
+down 60.0 7.75
+down 120.0 9.25
+down 100.0 7.875
+down 120.0 2.5
+end
+move 100.875 7.75
+down 120.5 4.375
+fire
+move 56.75 2.625
+move 63.5 4.625
+move 111.125 2.5
+down 79.5 10.0
+down 120.0 5.5
+down 80.0 4.25
+end
+fire
+down 79.5 7.125
+fire
+end
+move 96.625 0.375
+down 60.0 8.375
+move 116.125 7.875
+move 61.5 7.125
+down 79.5 6.0
+down 120.0 2.75
+end
+down 60.0 1.5
+move 78.625 4.875
+fire
+move 108.375 7.75
+move 88.625 6.75
+down 120.0 6.0
+down 100.0 4.125
+end
+down 79.5 9.625
+fire
+down 80.0 10.0
+down 60.0 9.625
+down 100.0 9.125
+down 80.0 5.125
+down 120.5 9.375
+fire
+move 79.375 6.625
+end
+move 118.125 0.5
+down 80.0 3.75
+move 79.875 9.75
+end
+move 59.375 1.0
+move 54.875 4.125
+down 60.0 9.75
+move 84.625 0.375
+down 80.0 3.0
+end
+move 85.75 3.625
+down 79.5 4.125
+fire
+fire
+down 79.5 5.375
+move 122.625 4.75
+end
+end
+move 120.125 8.625
+down 60.0 3.0
+new
+down 79.5 6.125
+end
+down 79.5 7.0
+down 80.0 5.875
+move 73.0 1.0
+fire
+down 100.0 5.875
+move 55.0 4.25
+down 100.0 0.5
+down 60.0 2.25
+move 83.375 6.75
+down 79.5 2.0
+move 56.5 3.625
+move 51.125 7.75
+end
+down 120.0 6.25
+move 71.5 3.625
+move 55.25 0.5
+down 120.0 3.5
+down 79.5 9.5
+down 120.0 3.625
+fire
+fire
+move 62.375 7.5
+move 54.0 1.75
+down 120.0 9.5
+down 80.0 4.625
+move 121.875 5.5
+end
+move 60.0 8.5
+move 102.75 9.5
+move 123.125 4.75
+down 60.0 5.375
+end
+move 93.125 6.75
+move 60.375 7.375
+end
+move 107.25 5.375
+down 60.0 4.375
+new
+move 61.75 3.375
+down 80.0 8.125
+move 104.875 8.375
+move 110.0 9.625
+fire
+down 60.0 4.875
+down 80.0 8.75
+down 100.0 5.75
+end
+down 60.0 0.375
+fire
+move 110.0 7.375
+end
+down 60.0 8.875
+move 118.375 0.75
+move 109.375 3.875
+move 109.375 2.875
+down 120.5 5.875
+move 114.5 4.625
+end
+fire
+fire
+down 120.5 2.0
+move 52.375 1.75
+move 113.125 5.25
+fire
+fire
+move 61.625 3.875
+down 79.5 10.0
+down 120.5 4.25
+move 90.0 7.625
+move 69.625 3.5
+down 120.0 6.25
+fire
+move 116.0 4.125
+down 80.0 1.75
+end
+fire
+move 115.875 0.625
+move 50.875 8.25
+move 109.0 9.25
+move 51.625 0.25
+end
+new
+move 104.0 4.125
+end
+down 120.0 2.75
+fire
+end
+down 60.0 2.25
+down 120.5 3.25
+move 111.5 1.0
+fire
+down 79.5 4.0
+end
+move 76.375 0.0
+move 93.375 0.125
+move 123.0 3.375
+down 79.5 7.75
+move 57.0 1.75
+move 122.5 6.125
+down 80.0 7.75
+move 124.25 7.625
+move 54.625 10.0
+move 114.75 8.125
+move 120.5 3.75
+fire
+down 120.5 2.0
+down 79.5 1.5
+down 120.5 5.75
+down 80.0 5.875
+down 60.0 3.625
+down 100.0 7.875
+down 79.5 6.375
+fire
+down 80.0 7.875
+move 124.875 0.5
+move 64.0 9.375
+fire
+down 120.0 5.125
+down 60.0 5.5
+move 111.25 9.125
+new
+fire
+fire
+move 113.75 8.875
+move 109.125 0.0
+move 114.25 2.75
+down 79.5 8.125
+move 71.0 5.875
+fire
+down 79.5 3.375
+down 120.5 6.25
+new
+down 120.0 9.25
+move 56.375 8.5
+move 50.0 7.125
+move 122.125 6.625
+move 64.625 6.875
+move 90.0 6.375
+down 79.5 3.75
+move 55.625 4.875
+fire
+down 80.0 8.375
+move 96.25 9.0
+fire
+down 100.0 9.125
+down 80.0 2.375
+fire
+down 80.0 8.5
+down 60.0 7.875
+move 92.5 9.0
+down 120.5 2.5
+fire
+down 60.0 5.625
+move 101.75 0.25
+down 120.0 4.875
+down 60.0 0.75
+down 60.0 3.25
+end
+move 55.25 4.25
+end
+move 87.125 0.75
+move 52.875 3.25
+down 120.5 7.75
+down 100.0 3.5
+end
+down 100.0 4.25
+move 52.0 0.5
+fire
+fire
+end
+down 60.0 4.625
+down 120.5 8.5
+end
+move 71.625 9.875
+move 88.75 5.625
+down 80.0 9.125
+down 80.0 9.125
+down 120.0 6.625
+move 121.0 1.75
+move 73.5 1.75
+down 60.0 0.75
+down 60.0 7.875
+end
+move 102.75 6.875
+down 80.0 4.375
+down 60.0 6.0
+fire
+move 82.25 1.125
+down 79.5 6.875
+down 60.0 0.375
+down 120.0 6.25
+down 100.0 3.0
+down 120.5 1.75
+end
+down 80.0 0.625
+move 96.625 8.375
+move 97.625 1.5
+down 79.5 6.875
+end
+down 80.0 1.25
+down 60.0 6.875
+move 120.625 3.75
+down 79.5 9.125
+down 120.5 0.5
+down 100.0 1.25
+move 97.5 6.375
+fire
+move 99.875 1.75
+fire
+move 80.75 5.875
+down 79.5 8.0
+down 120.0 9.125
+down 60.0 7.25
+end
+down 80.0 4.875
+down 120.5 2.5
+fire
+move 105.0 4.625
+move 51.125 7.125
+fire
+move 52.375 5.875
+move 121.625 5.5
+fire
+down 120.0 6.0
+down 79.5 2.25
+move 61.0 0.875
+down 79.5 4.625
+fire
+move 105.0 3.75
+down 80.0 7.875
+down 60.0 0.75
+move 91.25 6.75
+move 69.125 6.875
+move 108.5 9.0
+end
+move 66.5 3.75
+move 76.375 0.5
+down 79.5 8.5
+down 79.5 2.5
+down 79.5 0.375
+move 76.75 6.375
+move 99.375 2.375
+down 79.5 8.125
+fire
+move 89.25 4.125
+fire
+move 104.5 5.75
+move 124.625 1.125
+down 60.0 3.75
+move 106.125 2.75
+down 79.5 7.375
+move 68.5 0.875
+move 54.75 8.875
+down 80.0 9.75
+down 120.5 5.625
+move 74.5 5.0
+fire
+down 80.0 2.625
+new
+end
+down 120.5 0.125
+move 99.75 1.875
+move 117.375 5.25
+down 60.0 3.375
+down 79.5 9.0
+down 120.0 4.5
+end
+end
+fire
+move 81.125 9.375
+down 80.0 0.125
+down 120.5 2.75
+end
+down 120.0 6.375
+down 79.5 0.125
+down 100.0 5.5
+end
+down 120.0 9.625
+down 79.5 2.25
+move 83.375 7.25
+move 81.375 7.375
+move 50.625 1.5
+move 112.75 4.125
+move 72.375 4.25
+end
+down 79.5 6.5
+down 80.0 7.875
+move 92.0 1.625
+fire
+end
+fire
+end
+down 120.0 1.75
+move 103.5 7.375
+down 120.0 1.625
+end
+move 93.0 3.625
+move 70.25 2.625
+fire
+down 120.0 8.625
+move 84.75 4.625
+down 80.0 9.25
+down 100.0 1.75
+down 100.0 6.375
+down 80.0 9.0
+down 120.5 2.0
+fire
+down 100.0 0.125
+down 80.0 7.625
+end
+down 120.5 6.0
+fire
+move 89.625 0.875
+down 100.0 7.375
+down 60.0 1.25
+end
+move 123.25 0.5
+down 120.5 9.75
+move 99.75 7.875
+down 120.0 0.875
+move 106.125 6.875
+down 120.5 1.0
+move 80.25 3.625
+move 94.875 8.5
+end
+move 64.75 1.875
+down 120.0 4.125
+move 79.875 0.25
+down 79.5 1.375
+down 60.0 0.25
+down 79.5 8.375
+down 80.0 2.625
+end
+down 100.0 1.375
+down 60.0 1.625
+down 80.0 9.5
+move 56.75 2.75
+down 80.0 5.5
+move 76.25 2.375
+move 110.875 7.25
+end
+move 105.25 7.375
+down 100.0 1.875
+move 52.625 0.0
+down 100.0 7.375
+move 83.25 5.125
+end
+move 60.75 1.25
+move 113.25 9.375
+fire
+down 80.0 3.625
+down 60.0 4.875
+fire
+down 80.0 5.75
+fire
+move 50.125 3.625
+down 60.0 6.125
+fire
+fire
+move 88.0 4.0
+down 79.5 7.5
+down 100.0 3.75
+fire
+new
+move 83.75 9.125
+move 54.625 1.625
+end
+fire
+down 80.0 0.625
+down 100.0 9.0
+move 108.125 2.0
+move 79.25 2.0
+down 100.0 1.5
+down 60.0 9.125
+new
+fire
+down 120.0 2.625
+down 60.0 5.875
+fire
+fire
+fire
+move 121.5 2.625
+move 79.125 9.125
+down 60.0 4.0
+down 79.5 0.25
+down 100.0 5.125
+down 80.0 5.875
+down 120.5 2.25
+down 120.0 3.875
+fire
+move 105.625 5.375
+down 120.5 4.75
+move 65.0 0.25
+move 108.0 7.75
+down 120.5 2.25
+move 64.25 5.375
+move 57.25 2.5
+down 120.5 3.5
+end
+move 50.0 8.0
+down 120.5 0.5
+move 94.5 5.25
+down 120.5 7.75
+move 67.5 0.625
+end
+down 120.5 8.875
+end
+move 106.375 7.75
+fire
+down 120.0 8.625
+move 120.25 5.75
+end
+move 55.5 4.375
+move 105.5 2.875
+down 100.0 1.75
+down 120.0 2.0
+down 100.0 7.125
+end
+move 67.125 8.875
+move 59.875 1.25
+move 110.125 4.75
+fire
+down 120.0 7.625
+fire
+move 77.125 8.75
+down 60.0 7.375
+down 60.0 2.75
+down 100.0 7.375
+down 60.0 6.25
+down 79.5 4.125
+end
+down 80.0 6.0
+down 100.0 9.375
+down 120.0 7.75
+down 120.0 5.875
+move 72.125 6.0
+end
+down 80.0 3.375
+move 91.25 6.75
+down 79.5 2.5
+move 108.5 4.625
+down 120.0 7.875
+move 103.5 7.875
+move 72.0 9.25
+move 60.25 0.875
+move 99.125 9.25
+move 111.375 8.75
+down 120.5 9.375
+down 79.5 4.875
+down 120.0 4.625
+down 60.0 4.375
+move 88.5 0.125
+down 60.0 9.875
+down 100.0 6.5
+move 85.25 8.625
+down 80.0 3.25
+down 80.0 4.625
+down 120.5 4.875
+down 79.5 4.75
+down 120.5 8.0
+down 60.0 1.875
+fire
+move 109.75 4.375
+move 115.375 6.5
+down 120.5 3.875
+fire
+down 120.5 3.625
+down 80.0 5.625
+fire
+down 100.0 1.375
+down 60.0 9.875
+move 83.75 2.5
+end
+down 120.5 1.625
+move 84.375 8.5
+down 120.5 8.625
+down 80.0 5.875
+fire
+down 80.0 0.0
+fire
+down 60.0 6.625
+move 57.375 4.375
+move 107.0 5.875
+fire
+down 79.5 2.25
+down 100.0 6.875
+move 114.5 1.875
+move 111.875 8.25
+move 60.25 1.125
+down 80.0 9.875
+fire
+end
+move 109.875 2.0
+fire
+move 74.125 2.75
+move 112.375 5.75
+move 80.25 4.125
+down 60.0 8.125
+down 100.0 0.0
+move 87.75 7.375
+move 59.875 2.875
+down 100.0 3.0
+fire
+down 79.5 9.125
+down 60.0 4.875
+down 80.0 3.875
+move 103.5 6.75
+move 92.125 3.375
+down 79.5 7.125
+down 79.5 2.5
+fire
+down 120.0 2.25
+down 80.0 4.5
+move 119.375 9.0
+move 95.125 8.0
+move 124.0 1.625
+end
+down 60.0 7.25
+move 97.75 1.375
+down 80.0 3.375
+end
+down 100.0 7.375
+fire
+move 102.5 0.25
+down 100.0 9.625
+down 79.5 1.0
+fire
+move 100.875 1.25
+down 79.5 7.75
+fire
+move 63.875 1.875
+down 120.5 7.0
+move 124.625 9.5
+down 120.5 0.875
+fire
+down 120.0 8.375
+move 117.0 6.25
+down 120.0 2.75
+down 79.5 5.5
+down 120.5 3.875
+down 120.5 6.5
+new
+down 60.0 9.125
+end
+move 80.75 2.0
+end
+move 118.625 4.625
+down 60.0 9.375
+move 101.875 9.75
+down 120.5 8.875
+end
+end
+down 120.0 8.625
+down 100.0 3.875
+move 55.125 9.625
+move 95.125 9.5
+down 80.0 9.5
+move 83.0 1.875
+down 79.5 8.125
+move 69.375 10.0
+end
+move 55.625 5.5
+end
+move 65.125 4.875
+end
+end
+end
+move 57.375 8.75
+down 100.0 3.125
+down 120.5 0.5
+fire
+down 80.0 0.875
+move 101.375 1.75
+down 120.0 3.625
+down 100.0 1.375
+move 50.625 7.875
+down 120.5 0.875
+down 120.5 6.625
+end
+down 79.5 2.25
+end
+move 65.75 4.25
+down 100.0 9.875
+down 79.5 3.125
+end
+down 120.0 7.625
+down 79.5 0.375
+fire
+fire
+move 92.75 10.0
+down 79.5 6.0
+move 118.0 0.0
+down 80.0 2.875
+move 53.0 3.0
+down 120.0 5.5
+end
+end
+move 94.75 7.625
+down 100.0 5.5
+end
+fire
+new
+move 111.375 7.875
+move 74.125 9.875
+down 120.5 4.875
+end
+move 107.0 0.875
+move 106.875 3.25
+end
+end
+move 61.625 5.125
+down 120.5 3.625
+move 104.125 5.0
+move 59.125 2.125
+down 80.0 0.0
+down 79.5 5.75
+move 87.375 3.125
+down 80.0 1.0
+move 75.125 8.625
+down 79.5 3.5
+down 80.0 6.875
+end
+down 80.0 0.75
+down 120.0 7.0
+end
+fire
+move 57.125 8.0
+down 79.5 0.75
+end
+down 100.0 4.25
+new
+fire
+end
+move 103.875 5.375
+move 82.875 1.5
+down 80.0 1.75
+move 54.0 2.125
+move 73.0 6.125
+fire
+move 104.75 0.125
+down 79.5 4.5
+move 119.25 9.75
+fire
+down 120.0 7.25
+move 98.125 8.625
+down 60.0 8.25
+down 120.5 1.375
+move 98.5 8.125
+end
+move 50.75 1.625
+move 57.625 4.375
+move 71.5 4.25
+move 91.875 8.125
+move 63.625 9.875
+end
+down 60.0 4.625
+end
+move 121.875 5.625
+down 80.0 0.625
+end
+move 117.375 9.125
+down 100.0 5.375
+down 120.0 0.875
+down 80.0 4.125
+down 120.5 5.375
+down 80.0 2.25
+end
+fire
+down 120.5 7.375
+move 121.125 8.75
+move 64.25 0.625
+down 79.5 4.25
+end
+fire
+down 100.0 9.5
+down 60.0 1.125
+down 60.0 9.625
+move 123.0 4.875
+down 79.5 0.375
+new
+move 91.125 8.875
+down 120.5 8.0
+end
+move 76.125 7.125
+down 120.5 4.125
+down 100.0 4.875
+down 80.0 7.625
+down 120.0 6.5
+down 120.5 4.375
+down 120.0 5.125
+move 99.125 7.625
+down 100.0 2.375
+end
+fire
+down 79.5 5.0
+move 79.0 1.5
+down 60.0 1.125
+down 80.0 5.5
+move 118.0 5.25
+fire
+down 80.0 8.75
+move 120.875 0.5
+move 121.5 2.25
+down 120.5 10.0
+move 98.5 6.125
+move 51.5 7.875
+move 73.375 4.0
+down 79.5 2.125
+move 75.875 7.875
+down 80.0 5.625
+end
+down 80.0 0.75
+move 56.0 1.125
+down 120.0 6.625
+down 80.0 6.875
+move 53.125 3.125
+down 120.0 1.5
+end
+move 64.125 7.75
+down 100.0 5.375
+move 82.0 4.25
+move 73.25 2.875
+down 80.0 6.5
+new
+move 73.625 9.625
+end
+move 96.375 8.25
+fire
+move 118.25 1.625
+down 60.0 6.5
+down 100.0 2.375
+move 72.75 4.0
+end
+fire
+end
+down 60.0 4.75
+fire
+down 120.0 1.75
+down 80.0 8.875
+move 51.5 4.0
+move 53.375 1.0
+down 100.0 8.125
+down 120.5 7.0
+new
+down 80.0 7.5
+fire
+move 64.0 2.875
+end
+move 80.625 5.5
+fire
+new
+down 120.5 9.0
+end
+down 100.0 4.125
+fire
+down 80.0 1.875
+move 83.125 4.125
+down 100.0 1.25
+down 60.0 5.625
+move 54.0 4.5
+down 120.0 6.125
+fire
+fire
+down 60.0 5.875
+fire
+down 80.0 2.375
+down 80.0 7.625
+move 59.625 1.625
+down 80.0 9.0
+move 91.125 0.0
+move 115.625 5.75
+down 120.0 7.375
+down 120.0 9.5
+new
+end
+move 56.625 3.125
+move 102.625 6.625
+move 82.25 4.375
+fire
+down 60.0 2.5
+down 120.0 6.75
+end
+move 102.875 0.0
+down 80.0 7.5
+down 60.0 6.5
+down 100.0 6.875
+down 100.0 8.5
+move 58.5 8.75
+move 85.875 8.25
+fire
+down 79.5 8.75
+down 80.0 0.5
+move 103.75 9.875
+end
+move 105.625 7.375
+down 60.0 4.875
+down 120.5 5.0
+down 80.0 0.0
+down 100.0 9.875
+down 100.0 7.5
+down 120.0 9.5
+move 53.5 8.625
+down 80.0 6.625
+down 80.0 4.0
+fire
+fire
+down 120.5 8.25
+move 97.0 6.75
+move 111.5 4.5
+down 79.5 4.75
+end
+move 89.875 4.5
+move 119.125 8.375
+move 92.875 5.875
+move 88.5 5.375
+down 120.5 5.25
+end
+fire
+down 100.0 9.75
+down 60.0 4.5
+down 120.0 4.5
+move 62.75 4.875
+end
+end
+down 100.0 7.25
+move 105.375 7.625
+move 71.375 1.875
+down 79.5 9.0
+end
+move 97.0 4.5
+move 87.25 1.625
+down 60.0 10.0
+move 102.625 6.75
+move 76.75 6.375
+fire
+end
+move 71.75 9.375
+down 60.0 0.125
+move 56.5 0.75
+move 76.5 9.375
+move 53.0 3.5
+down 120.0 5.75
+down 79.5 9.875
+down 120.5 7.75
+end
+move 90.25 1.5
+move 55.375 0.375
+end
+down 60.0 0.75
+move 88.375 6.75
+down 79.5 0.875
+down 79.5 2.625
+move 72.0 4.0
+move 76.875 7.625
+move 54.375 0.5
+move 67.125 0.375
+down 120.5 9.25
+down 60.0 3.75
+move 74.0 4.25
+move 57.375 6.375
+move 58.5 9.0
+move 86.125 3.25
+move 113.125 9.5
+fire
+fire
+down 79.5 6.75
+fire
+move 72.75 6.5
+down 100.0 4.5
+down 100.0 0.0
+down 120.5 6.125
+down 120.0 8.625
+new
+down 100.0 8.625
+move 63.0 8.0
+down 60.0 9.25
+down 60.0 0.875
+move 89.25 8.25
+down 100.0 6.625
+new
+down 120.0 6.0
+down 120.5 5.375
+down 100.0 5.75
+move 104.625 8.125
+move 100.375 0.375
+move 97.75 0.125
+down 100.0 5.375
+down 120.0 8.875
+move 114.5 4.0
+move 67.5 2.25
+down 79.5 0.375
+move 111.0 9.125
+move 82.625 6.75
+fire
+fire
+fire
+down 120.5 0.25
+end
+down 79.5 4.5
+down 79.5 2.75
+down 120.5 2.5
+move 72.75 5.125
+down 100.0 5.125
+move 104.125 7.625
+move 58.375 0.0
+move 105.0 0.75
+move 79.875 7.625
+end
+down 120.0 6.75
+down 120.0 1.75
+move 119.25 2.25
+down 100.0 7.0
+down 120.0 5.125
+fire
+down 79.5 2.875
+down 80.0 5.875
+move 87.875 1.125
+move 87.125 7.25
+move 105.0 0.125
+move 110.375 3.125
+move 114.625 5.25
+end
+end
+move 111.0 6.5
+move 68.75 6.25
+down 100.0 9.125
+move 64.5 8.125
+down 120.0 9.625
+fire
+down 80.0 7.375
+down 60.0 4.375
+fire
+down 60.0 2.125
+down 80.0 5.625
+end
+move 58.75 4.375
+down 79.5 3.375
+move 68.375 9.125
+down 100.0 8.0
+down 120.0 0.5
+move 113.0 0.125
+move 61.375 1.125
+down 60.0 3.375
+end
+move 112.375 3.625
+move 108.0 8.75
+move 54.25 0.5
+down 120.0 8.375
+down 80.0 2.75
+move 56.375 4.125
+move 85.625 6.75
+down 60.0 7.5
+down 60.0 7.25
+move 104.375 0.5
+down 120.0 9.625
+move 93.625 0.375
+fire
+down 120.5 6.375
+end
+move 96.5 2.375
+move 107.875 7.25
+move 64.625 7.375
+end
+end
+end
+move 116.875 6.75
+down 120.0 4.5
+move 82.125 1.0
+down 80.0 8.875
+move 81.625 2.75
+down 120.0 3.625
+move 56.875 5.25
+move 93.375 8.125
+move 87.75 9.0
+end
+down 100.0 4.125
+move 118.75 2.75
+down 79.5 7.125
+down 120.0 4.25
+fire
+move 95.25 3.25
+move 98.25 8.125
+fire
+down 120.0 4.125
+move 108.125 1.375
+down 120.5 3.375
+move 87.625 7.625
+fire
+down 60.0 6.5
+move 115.125 3.625
+move 125.0 1.0
+down 120.5 4.25
+move 118.875 5.375
+move 111.875 6.625
+move 73.5 6.5
+down 60.0 2.0
+down 79.5 8.125
+down 100.0 3.625
+down 120.0 4.25
+move 103.875 9.5
+move 106.375 2.875
+end
+down 79.5 8.625
+down 60.0 6.5
+down 79.5 7.875
+move 117.125 5.75
+move 114.875 6.75
+move 54.125 0.875
+new
+down 120.0 7.375
+down 120.5 4.875
+new
+move 98.375 2.75
+down 60.0 5.625
+end
+end
+fire
+down 80.0 3.25
+fire
+down 120.0 2.5
+down 120.5 4.75
+down 60.0 6.0
+down 60.0 8.625
+down 60.0 9.75
+down 80.0 9.0
+end
+fire
+down 79.5 8.875
+fire
+move 110.125 0.75
+down 120.5 7.0
+down 120.0 2.0
+down 79.5 6.0
+move 118.375 1.125
+down 79.5 9.0
+fire
+move 68.875 7.375
+down 80.0 1.625
+move 116.0 2.25
+fire
+end
+new
+fire
+move 95.125 4.875
+fire
+move 86.625 0.5
+down 60.0 4.75
+down 80.0 0.25
+move 63.375 9.875
+down 120.0 2.875
+down 60.0 8.75
+end
+move 95.375 5.125
+move 100.625 2.875
+down 80.0 2.125
+down 120.5 6.25
+down 120.0 8.5
+end
+move 112.375 0.75
+move 65.25 2.625
+down 120.0 4.5
+move 100.75 3.125
+down 79.5 5.0
+end
+fire
+end
+move 78.0 5.875
+down 80.0 6.75
+fire
+down 120.0 1.75
+down 100.0 6.375
+move 120.5 6.5
+move 55.25 1.875
+move 58.125 9.375
+move 117.75 2.75
+down 120.0 8.375
+down 120.0 4.125
+fire
+move 119.5 9.5
+move 119.875 3.875
+down 120.0 2.875
+down 60.0 1.25
+fire
+down 120.0 1.75
+move 110.75 8.875
+end
+down 120.5 10.0
+move 71.875 7.75
+move 102.5 4.0
+fire
+down 100.0 5.125
+down 120.5 8.625
+end
+down 79.5 8.5
+move 104.5 3.125
+down 80.0 2.625
+down 60.0 7.625
+move 100.875 4.75
+end
+down 100.0 3.875
+fire
+down 79.5 9.875
+fire
+down 79.5 8.125
+fire
+move 111.875 5.0
+move 107.625 6.125
+down 120.0 8.375
+down 120.5 6.875
+move 107.625 4.375
+down 100.0 3.125
+move 74.5 6.5
+fire
+down 60.0 9.625
+down 120.5 2.25
+fire
+down 100.0 0.875
+down 79.5 9.5
+end
+end
+down 80.0 5.25
+move 100.125 0.25
+down 60.0 4.0
+move 67.875 0.25
+move 84.0 8.375
+down 120.5 2.125
+move 75.875 5.0
+move 122.75 3.625
+move 81.125 0.625
+new
+move 80.625 2.375
+down 79.5 2.625
+move 123.5 2.375
+end
+move 95.25 2.75
+end
+down 79.5 3.875
+move 96.875 1.875
+down 120.5 1.625
+move 56.125 2.625
+fire
+down 60.0 3.25
+down 79.5 5.125
+down 120.5 8.875
+move 81.875 5.125
+down 60.0 1.75
+down 100.0 4.75
+down 100.0 5.0
+move 65.375 7.25
+move 60.25 9.125
+fire
+move 116.5 8.875
+fire
+down 120.0 5.75
+down 100.0 6.625
+down 60.0 2.5
+move 99.125 5.5
+move 95.75 3.75
+down 120.0 1.0
+down 79.5 9.125
+move 93.0 6.625
+down 120.5 1.5
+down 100.0 10.0
+move 94.25 2.5
+fire
+down 100.0 8.75
+move 91.5 6.0
+fire
+end
+move 123.0 8.25
+move 124.75 0.875
+down 120.0 3.875
+down 79.5 5.5
+end
+move 96.5 1.5
+move 123.875 6.875
+down 60.0 9.5
+down 79.5 3.375
+end
+down 60.0 7.375
+move 99.125 0.875
+fire
+move 98.625 4.375
+end
+down 120.5 7.75
+move 100.5 2.75
+down 60.0 9.5
+down 100.0 8.375
+down 100.0 1.25
+move 53.0 2.5
+move 120.375 5.625
+end
+down 120.0 7.875
+move 55.125 5.25
+end
+end
+move 88.0 1.875
+down 120.0 7.5
+move 89.875 0.125
+down 120.5 0.75
+down 120.5 5.0
+down 79.5 8.375
+down 120.5 6.5
+down 80.0 6.75
+end
+move 77.0 7.5
+down 120.5 1.125
+down 120.0 0.125
+down 120.5 3.25
+move 102.0 1.875
+end
+down 79.5 4.75
+move 76.75 8.875
+move 120.875 7.125
+move 71.75 8.625
+move 100.5 2.375
+move 103.25 8.875
+down 79.5 2.875
+move 78.5 3.375
+move 112.0 1.125
+down 120.0 7.875
+end
+end
+down 100.0 3.0
+move 64.875 0.125
+move 75.5 1.125
+fire
+move 79.25 3.375
+down 60.0 9.25
+fire
+move 120.25 9.125
+fire
+move 86.625 8.0
+down 120.0 9.75
+new
+down 80.0 6.875
+end
+move 63.25 1.125
+move 97.625 8.375
+end
+move 114.375 9.25
+end
+end
+down 120.5 1.875
+down 60.0 5.25
+down 60.0 7.5
+down 120.0 0.375
+down 100.0 7.375
+move 76.5 6.375
+move 55.0 9.5
+down 60.0 7.0
+down 80.0 9.25
+move 70.375 4.625
+end
+down 80.0 1.5
+move 54.875 0.875
+down 60.0 2.375
+move 71.75 6.25
+fire
+down 100.0 0.875
+move 104.125 9.5
+fire
+down 80.0 0.875
+end
+fire
+down 120.5 8.125
+down 100.0 3.625
+move 54.0 5.25
+fire
+down 80.0 1.25
+move 71.25 8.625
+move 113.125 6.125
+down 120.0 2.625
+move 107.875 9.0
+down 80.0 4.5
+down 100.0 4.375
+move 123.875 7.125
+down 79.5 3.125
+down 80.0 7.125
+down 60.0 9.375
+down 120.5 0.375
+down 60.0 6.625
+down 120.5 2.25
+down 60.0 8.75
+down 100.0 6.875
+down 80.0 1.75
+move 58.75 5.0
+move 109.125 4.875
+down 120.0 7.75
+fire
+move 86.875 8.625
+down 80.0 7.25
+down 120.0 4.375
+down 79.5 2.125
+fire
+move 73.5 5.625
+down 120.5 2.125
+down 60.0 8.5
+fire
+down 120.5 2.75
+down 60.0 5.375
+down 79.5 2.25
+down 80.0 0.875
+end
+move 84.25 7.0
+new
+move 68.625 8.75
+down 120.5 8.375
+down 80.0 0.25
+end
+down 80.0 5.0
+move 58.375 2.875
+move 81.375 5.375
+move 99.125 6.5
+down 120.0 8.875
+down 79.5 2.375
+down 120.5 8.25
+move 64.125 3.25
+down 79.5 1.875
+move 71.375 1.125
+down 120.5 9.625
+end
+fire
+down 60.0 9.625
+new
+down 80.0 4.25
+down 100.0 1.75
+down 120.0 0.0
+move 110.0 1.875
+down 120.5 7.75
+end
+end
+fire
+down 80.0 7.125
+down 100.0 6.125
+end
+fire
+down 80.0 5.25
+down 60.0 5.5
+end
+end
+move 124.5 5.375
+down 80.0 2.125
+down 79.5 3.375
+down 79.5 6.25
+move 96.75 10.0
+down 120.0 2.25
+end
+move 57.75 0.25
+move 67.875 8.25
+end
+end
+move 121.875 3.375
+down 120.5 1.25
+fire
+move 87.375 2.625
+move 88.25 9.75
+fire
+down 79.5 8.0
+down 120.0 9.875
+move 95.0 7.875
+end
+down 80.0 8.125
+down 100.0 9.75
+down 120.5 6.0
+move 97.625 2.25
+down 80.0 1.75
+fire
+move 98.0 8.25
+end
+down 120.5 7.0
+fire
+down 80.0 8.0
+down 80.0 1.625
+down 100.0 5.625
+down 120.0 5.375
+down 79.5 7.875
+down 100.0 4.125
+down 120.0 5.75
+down 80.0 4.0
+down 100.0 2.25
+fire
+move 59.25 1.625
+move 86.25 1.875
+move 69.375 0.75
+fire
+down 79.5 6.875
+fire
+move 107.0 9.625
+new
+down 120.5 1.0
+move 105.625 2.75
+down 79.5 4.375
+move 94.875 8.0
+move 93.75 0.625
+move 119.25 2.0
+move 107.5 1.375
+move 109.0 7.625
+down 79.5 9.0
+down 100.0 6.625
+move 70.625 9.375
+down 79.5 3.875
+down 80.0 0.625
+end
+new
+down 120.5 2.375
+end
+down 79.5 4.125
+move 106.375 10.0
+down 79.5 4.5
+down 60.0 1.875
+fire
+down 120.0 7.5
+move 86.0 3.125
+down 60.0 3.5
+fire
+move 115.625 0.625
+down 100.0 2.875
+move 59.625 2.5
+fire
+down 120.0 8.25
+move 98.125 2.5
+down 100.0 6.25
+move 51.0 9.5
+down 100.0 3.375
+move 77.5 9.25
+fire
+down 100.0 2.375
+down 120.5 5.25
+move 97.75 9.875
+end
+down 120.5 3.125
+down 120.5 3.125
+down 79.5 4.125
+end
+down 60.0 2.75
+move 69.5 7.0
+down 120.5 7.625
+down 100.0 0.0
+move 90.375 0.25
+down 80.0 1.125
+down 79.5 3.25
+move 109.375 0.25
+down 120.5 0.625
+end
+down 79.5 4.875
+move 115.625 0.5
+down 60.0 1.0
+fire
+down 100.0 4.0
+down 80.0 5.125
+move 102.75 5.25
+down 120.0 5.875
+down 100.0 8.75
+move 59.5 2.625
+move 80.875 4.75
+move 77.25 5.25
+move 102.75 8.25
+down 100.0 1.0
+down 120.0 5.75
+fire
+end
+fire
+fire
+move 109.0 9.875
+down 80.0 4.25
+down 79.5 9.0
+move 67.875 9.875
+end
+down 80.0 0.875
+down 79.5 9.375
+down 79.5 6.625
+down 120.0 4.625
+down 120.0 2.5
+down 120.5 9.625
+end
+end
+move 69.375 0.25
+move 56.875 1.25
+move 101.0 6.0
+down 60.0 3.0
+down 79.5 6.5
+down 100.0 2.5
+down 100.0 9.125
+move 102.5 6.625
+new
+down 79.5 3.375
+move 74.25 4.25
+fire
+move 117.75 9.875
+down 120.0 0.0
+fire
+move 100.375 6.75
+move 124.625 8.375
+down 79.5 1.5
+move 84.75 4.75
+move 95.625 2.5
+move 55.625 1.0
+down 120.5 7.875
+fire
+move 82.75 3.875
+down 60.0 2.125
+down 80.0 3.125
+down 120.0 8.25
+move 91.125 7.125
+down 100.0 9.25
+down 120.0 1.0
+fire
+down 120.0 7.25
+down 120.0 7.375
+move 78.75 2.75
+fire
+down 80.0 0.875
+down 60.0 6.875
+down 120.0 0.75
+move 105.375 4.5
+down 80.0 0.375
+down 79.5 0.375
+down 120.0 2.375
+fire
+move 114.125 8.375
+down 120.0 8.0
+down 79.5 4.0
+down 60.0 3.25
+move 62.375 9.75
+down 80.0 5.375
+down 120.0 3.25
+down 79.5 3.75
+move 61.75 9.625
+fire
+move 115.625 0.75
+move 106.75 1.625
+move 89.375 8.375
+down 60.0 5.125
+down 120.5 9.75
+fire
+move 72.25 4.75
+down 79.5 2.75
+down 60.0 5.75
+move 70.375 2.625
+move 83.5 1.125
+move 52.25 2.125
+fire
+down 120.0 4.625
+down 100.0 5.125
+down 60.0 3.125
+down 100.0 7.375
+fire
+down 60.0 8.625
+down 79.5 8.0
+move 77.5 1.25
+down 79.5 2.75
+down 79.5 4.375
+down 60.0 3.0
+fire
+fire
+down 80.0 0.875
+move 105.5 5.0
+move 102.25 8.5
+end
+fire
+fire
+fire
+down 80.0 1.75
+end
+move 89.375 5.0
+down 80.0 5.25
+end
+down 79.5 6.125
+move 81.125 8.125
+move 109.625 3.75
+down 60.0 9.75
+down 60.0 8.875
+down 60.0 3.375
+move 69.75 4.25
+move 111.5 8.375
+move 77.875 3.5
+down 120.5 9.5
+fire
+down 80.0 4.75
+down 79.5 1.5
+fire
+down 79.5 2.0
+move 87.375 4.375
+move 120.375 2.75
+move 88.125 9.125
+down 120.0 9.375
+move 111.625 6.375
+down 79.5 6.875
+down 120.0 7.375
+end
+fire
+down 120.5 9.75
+fire
+down 80.0 7.875
+down 120.5 5.75
+move 81.0 1.875
+move 96.0 7.875
+move 83.375 6.75
+down 80.0 9.625
+fire
+down 60.0 2.125
+end
+fire
+down 80.0 2.375
+move 71.0 3.875
+down 120.0 1.875
+down 120.0 3.0
+fire
+down 79.5 1.0
+down 60.0 7.0
+fire
+down 100.0 2.25
+move 50.625 3.125
+new
+move 56.5 1.5
+fire
+down 120.0 3.625
+move 60.875 1.875
+move 106.875 0.375

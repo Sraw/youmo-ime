@@ -13,7 +13,7 @@ import android.view.View
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceEnum
-import org.fcitx.fcitx5.android.input.feedback.KeySoundChoice
+import org.fcitx.fcitx5.android.engine.rs.RustKeySound
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.audioManager
@@ -106,7 +106,7 @@ object InputFeedbacks {
 
     private val audioManager = appContext.audioManager
 
-    /** Whether it sounds, then which and how loud (KeySoundChoice); [system]: the click where no theme sound plays. */
+    /** Whether it sounds, then which and how loud ([RustKeySound]); [system]: the click where no theme sound plays. */
     fun soundEffect(key: SoundKey, system: SoundKey = key) {
         Trace.beginSection("InputFeedbacks.soundEffect")
         try {
@@ -129,10 +129,11 @@ object InputFeedbacks {
 
     private fun play(key: SoundKey, system: SoundKey, fromTheme: Boolean, volume: Int) {
         val sounds = ThemeSounds.shared
-        when (val choice = KeySoundChoice.choose(key, sounds.given, sounds.loaded, fromTheme, volume, system)) {
-            is KeySoundChoice.Choice.Theme ->
-                if (!sounds.play(choice.key, choice.volume)) playSystemClick(system, KeySoundChoice.systemVolume(volume))
-            is KeySoundChoice.Choice.System -> playSystemClick(choice.key, choice.volume)
+        val choice = RustKeySound.choose(key, sounds.given, sounds.loaded, fromTheme, volume, system)
+        if (!RustKeySound.ofTheme(choice)) {
+            playSystemClick(RustKeySound.key(choice), RustKeySound.volume(choice))
+        } else if (!sounds.play(RustKeySound.key(choice), RustKeySound.volume(choice))) {
+            playSystemClick(system, RustKeySound.systemVolume(volume))
         }
     }
 

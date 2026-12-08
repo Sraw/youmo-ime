@@ -1,0 +1,4000 @@
+new
+use ！ 39 1
+load 2 。 36
+clear 11
+use c 58 1
+use ！ 43 1
+use ！ 22 1
+use x 3 1
+use ！ 41 1
+use c 16 1
+use a 10 1
+use ！ 44 1
+use 。 40 0
+use 。 27 1
+use ！ 8 0
+use x 42 1
+use ！ 26 0
+use b 4 1
+clear 45
+use ！ 29 1
+use x 13 0
+use ！ 22 1
+new
+use 。 12 1
+clear 14
+use a 35 0
+use x 49 1
+load 5 c！！！b！ 56,42,59,11
+use b 2 0
+use a 36 1
+use b 24 1
+use x 28 1
+use 。 47 0
+use c 23 0
+new
+use b 56 1
+use c 24 1
+load 4 x。 48,14,11,17,34,1
+clear 26
+use a 15 0
+use a 41 1
+load 1 ！c 17,48,6
+use 。 32 1
+clear 46
+clear 0
+use c 8 0
+use a 27 1
+load 3  14,7,36,7,18,33
+use b 51 1
+new
+use 。 18 1
+use c 21 1
+load 5  39,38,7,42,13,30
+use a 51 1
+clear 0
+use c 54 1
+use b 19 1
+use b 29 0
+load 5 ax！ac 
+use ！ 42 0
+use x 4 1
+use c 30 1
+use x 40 1
+use 。 31 1
+use c 39 0
+load 5 xxx 26,15,43
+use 。 6 1
+load 2 。ba 16,44,34,10
+use ！ 4 1
+use b 48 1
+clear 32
+use ！ 0 1
+use 。 13 1
+use c 52 0
+use 。 37 1
+use x 52 1
+use b 52 0
+use c 29 1
+use 。 9 1
+use c 41 1
+use x 2 1
+use 。 1 1
+new
+load 2 ！xab。 52,52,54,48
+use a 48 1
+use a 35 1
+use x 56 0
+use b 50 1
+load 5 ！x！ 25,2,11,23,9,8
+use b 25 1
+clear 44
+use x 8 1
+use b 35 0
+use b 44 0
+use b 37 1
+use a 51 0
+use ！ 55 1
+load 4 。xx 30,42,26,27,10,23
+use c 21 1
+clear 41
+use b 52 1
+use a 42 1
+use 。 35 1
+use c 26 0
+use ！ 52 1
+clear 13
+load 4 bb 27,27,44,21,48,30
+use a 8 1
+use a 1 1
+use x 13 1
+use a 56 1
+use 。 22 0
+clear 53
+use x 15 1
+use b 23 1
+use x 49 1
+clear 16
+use 。 19 1
+use ！ 59 1
+use x 7 1
+use x 56 1
+use 。 15 1
+use 。 49 1
+use b 6 1
+use ！ 45 1
+use b 45 1
+use ！ 45 1
+use 。 34 1
+use c 16 1
+use a 54 1
+use 。 26 1
+use 。 44 0
+clear 0
+use b 44 1
+use b 31 0
+use c 22 1
+use x 1 1
+use x 26 1
+use ！ 26 1
+use ！ 39 1
+use x 17 1
+use x 8 1
+use x 20 1
+load 4 。ca 
+use x 31 1
+use 。 17 1
+use b 37 1
+use c 14 0
+use ！ 6 1
+use a 1 1
+load 5 b！bcxc 15,9,5
+use a 48 1
+use a 53 1
+use ！ 59 1
+use 。 40 1
+use c 1 1
+use ！ 22 1
+use 。 28 0
+use a 42 1
+use a 57 1
+use c 39 0
+use b 46 1
+use ！ 37 0
+clear 43
+use b 37 0
+clear 54
+use x 40 1
+use x 9 1
+load 4 ax！！c。 45,5,15,18,43
+use c 59 1
+use ！ 10 1
+use b 9 0
+use ！ 41 1
+clear 45
+use 。 32 1
+use ！ 5 1
+use b 51 1
+use c 22 1
+use x 10 1
+use ！ 32 1
+use 。 18 1
+use 。 37 1
+use 。 47 1
+use 。 2 1
+use ！ 48 1
+use a 32 0
+use c 39 0
+use 。 52 0
+use x 58 1
+new
+use c 49 1
+clear 39
+use a 41 1
+use x 36 1
+use x 35 1
+use b 48 1
+use ！ 41 1
+use x 37 1
+load 1 。xbb！ 
+use ！ 46 1
+use c 32 0
+use ！ 51 1
+use a 1 0
+use ！ 8 1
+clear 47
+use c 6 1
+clear 8
+use 。 53 0
+use x 47 0
+use c 53 1
+clear 0
+use b 30 1
+load 4  39,27,26,21,52,47
+use 。 5 1
+use 。 37 0
+use c 27 1
+use 。 52 1
+use 。 0 1
+use a 49 1
+clear 7
+use c 35 1
+use b 13 1
+use 。 26 0
+use x 48 1
+use 。 35 0
+use a 22 1
+use c 18 1
+use ！ 55 1
+use 。 32 1
+use x 44 0
+load 4 aax 18
+clear 43
+use a 27 1
+use c 24 1
+use c 5 1
+use x 55 0
+use b 15 1
+use x 46 0
+use c 54 0
+use ！ 54 1
+use a 19 1
+load 1 。 35,47,28,32,20,46
+use c 40 0
+use b 54 1
+use ！ 50 1
+use x 20 0
+use b 20 1
+use ！ 25 1
+use a 1 1
+use b 20 1
+use x 51 0
+use ！ 50 1
+use b 40 1
+use ！ 52 0
+use b 33 1
+use ！ 17 0
+load 3 。ac 43,17,29,39
+use 。 28 1
+use a 8 0
+use a 13 0
+use a 6 0
+use x 42 1
+use 。 20 1
+use 。 2 1
+use a 29 1
+use ！ 21 1
+use 。 3 1
+load 2 a 9,54,57,49
+clear 0
+use 。 2 1
+use b 8 1
+use x 36 1
+use b 2 1
+use ！ 1 0
+use ！ 10 1
+load 3 cb 36,37,57
+clear 0
+use b 19 1
+use b 4 1
+use ！ 46 1
+use b 31 1
+use c 58 0
+use x 45 0
+load 3 ！。baax 28,4,15
+use x 3 1
+use x 34 0
+use 。 37 1
+clear 58
+use c 8 0
+use x 36 1
+use ！ 59 0
+use c 42 0
+use a 16 1
+use x 19 0
+use ！ 59 1
+clear 0
+clear 52
+use a 22 1
+use 。 35 1
+use ！ 6 1
+use x 25 1
+use a 10 1
+clear 52
+use c 38 1
+use x 42 1
+use c 35 1
+use c 8 1
+load 2 ！！xbb 19,14,4,1,17,12
+use 。 31 1
+use x 46 1
+use ！ 51 1
+load 4 。cxx 10,59,35,51,35
+use c 20 0
+use ！ 56 1
+use a 8 1
+load 3 。 48,21,10,26,28,46
+use b 1 0
+use b 37 0
+use a 36 0
+use ！ 56 1
+use 。 5 1
+use x 28 0
+use 。 7 1
+use 。 45 1
+use ！ 39 1
+use c 44 1
+use x 58 1
+use ！ 43 1
+use c 22 1
+new
+use c 39 1
+load 2 bc 27,23,8,46,48,38
+load 4 a！a。c 
+use b 16 0
+use a 33 1
+use c 55 1
+use b 37 0
+use a 23 1
+use 。 13 0
+use b 36 0
+use 。 51 1
+use a 0 1
+use x 11 1
+load 5  20,42,4,22,20
+use ！ 19 1
+use a 51 0
+clear 0
+use a 57 1
+use a 2 1
+use b 53 1
+use c 15 1
+use c 16 1
+use 。 12 1
+load 4 a 5,57
+use a 6 0
+clear 0
+use c 57 1
+use ！ 51 0
+load 2  8,30,29,22
+clear 39
+use ！ 22 1
+use c 51 1
+use b 11 1
+clear 0
+load 4 xc 53
+load 5 axcbc 35
+load 1 ！！b。c 
+clear 35
+use b 29 1
+use a 16 1
+use 。 18 1
+use 。 54 1
+use ！ 38 0
+use b 42 0
+use a 52 0
+load 4 ！xb 18,16
+use c 55 1
+use c 38 1
+clear 0
+use a 46 1
+clear 56
+use ！ 28 1
+clear 30
+load 2 ccx！xb 35
+use a 14 1
+load 2  12,44,3,26
+use ！ 4 1
+load 1 ！。ba！ 
+use x 20 1
+use ！ 0 0
+load 5 。aa 49,45,19,21
+use x 22 1
+use ！ 14 1
+use 。 51 0
+load 5 b 49,25,13,50,45,43
+use x 10 0
+use b 30 1
+use b 25 1
+use a 12 1
+use ！ 47 1
+use b 45 1
+use c 25 1
+use b 46 1
+use ！ 24 1
+use a 12 1
+use a 12 1
+load 1 。aa！！ 47,43,21,52
+use ！ 31 0
+use x 9 0
+use ！ 55 1
+use x 56 1
+use b 44 1
+use ！ 4 0
+use b 48 1
+use 。 15 1
+use ！ 20 0
+use a 54 1
+use b 22 1
+use 。 47 1
+use x 23 1
+use x 23 1
+use ！ 21 1
+use ！ 27 1
+use c 26 0
+use a 29 1
+use a 36 1
+use b 56 1
+use c 41 0
+use a 55 1
+use 。 20 1
+use a 12 1
+use c 36 1
+use 。 26 1
+use c 26 1
+use b 14 1
+use 。 6 1
+use b 34 0
+clear 3
+use 。 48 1
+load 3 ！x。。x 2,59
+use a 23 1
+load 3 xcxa 54
+use c 52 0
+use 。 40 1
+use c 34 1
+clear 0
+use b 37 1
+clear 17
+use x 53 1
+clear 55
+use a 48 0
+use 。 6 1
+use 。 22 0
+use b 36 0
+use a 1 0
+use b 44 1
+load 1 bbba 
+use 。 34 1
+use ！ 53 1
+clear 0
+use 。 0 1
+use c 58 1
+use a 0 0
+load 2 。cc 26,25,5,47
+use ！ 57 1
+use x 59 1
+load 1 xc！a 
+clear 0
+use x 25 1
+use b 2 1
+use a 13 1
+use a 29 0
+use b 54 0
+use a 39 1
+use b 11 1
+use 。 57 1
+use b 47 1
+clear 12
+use ！ 30 1
+use ！ 13 1
+use b 58 1
+use b 30 1
+clear 57
+use b 27 0
+use 。 57 1
+use a 32 0
+use x 6 0
+use 。 15 0
+use x 8 1
+use b 0 1
+use b 51 1
+use a 25 1
+use a 5 1
+use x 31 1
+use ！ 24 1
+use b 15 1
+use ！ 29 1
+use 。 18 1
+use b 14 1
+use b 51 0
+use b 0 0
+use b 26 1
+use b 28 1
+use b 7 0
+use ！ 24 1
+use a 59 1
+use a 47 1
+use 。 0 1
+use 。 15 1
+use 。 17 1
+use a 44 1
+use ！ 33 0
+clear 21
+use x 3 0
+use ！ 45 0
+load 3 cx 45,6,41,7,4
+use 。 33 1
+use a 20 1
+use b 51 0
+use 。 31 1
+use 。 51 1
+use c 54 1
+use b 1 1
+use c 0 1
+use x 9 1
+clear 14
+use ！ 7 0
+use c 21 0
+use x 12 1
+clear 11
+use 。 34 1
+use c 36 1
+use ！ 43 0
+load 1  
+use b 47 1
+use x 25 1
+use x 41 1
+use 。 26 1
+use b 0 1
+use b 27 1
+use ！ 38 0
+use x 40 1
+use ！ 0 1
+use a 51 0
+use x 6 0
+use ！ 46 1
+use x 37 1
+use x 6 1
+use ！ 48 1
+use ！ 19 1
+use ！ 1 1
+use x 40 1
+use ！ 43 1
+use 。 13 1
+use 。 12 1
+use b 33 1
+use c 40 1
+use ！ 55 1
+use ！ 32 0
+use a 53 1
+use a 0 0
+use 。 20 1
+use a 7 0
+use 。 50 1
+use x 18 1
+use ！ 6 0
+use 。 7 0
+load 4 axca 54,4,5,55,48,0
+use ！ 56 1
+load 5  3,18,29
+use b 28 1
+use 。 37 1
+load 4 c 25,50,47,50
+use a 0 1
+use c 41 1
+load 4  42,59,33,42,33,27
+use x 22 1
+use b 50 1
+use 。 8 1
+use ！ 33 1
+use c 25 1
+use x 51 1
+load 1 ！b！！ 38,14,24,20,49
+use a 13 1
+use a 0 1
+use ！ 9 1
+use a 38 1
+load 4 。。。 
+load 5 bcx！ 39,45,28,29
+use x 21 1
+use b 50 1
+clear 17
+use b 16 1
+use 。 34 1
+use b 20 1
+use a 57 1
+load 4 。x。a 59,0,5,1,38,16
+use c 20 1
+new
+clear 0
+use b 37 0
+use ！ 13 1
+use c 19 1
+use x 13 1
+use ！ 18 0
+use 。 10 1
+use c 14 1
+use x 49 1
+use ！ 34 1
+use 。 19 1
+use a 22 1
+use a 56 1
+new
+load 2 。！！！ 0,53
+use ！ 27 0
+use 。 51 1
+use c 6 1
+use ！ 33 1
+clear 0
+use ！ 54 1
+use 。 2 0
+use ！ 13 0
+use b 9 0
+use c 12 1
+use 。 14 0
+use c 43 1
+use b 16 1
+use b 59 1
+use ！ 40 1
+use x 55 1
+use ！ 9 1
+use c 26 0
+use a 38 1
+use 。 24 1
+use x 16 1
+use 。 58 1
+use 。 59 1
+use b 59 1
+use b 7 0
+use 。 27 1
+use 。 53 1
+use c 52 1
+new
+load 4  34
+use ！ 30 0
+load 5 x 16,55,16,25,6,7
+use b 56 1
+use 。 21 1
+load 2  59,15,51,8,7
+use 。 44 0
+clear 0
+use a 10 1
+use 。 29 0
+load 3 c。！ 45,0,6,33,51,34
+use x 31 1
+use 。 31 1
+use b 55 1
+use b 29 1
+use c 26 1
+use 。 28 1
+use a 28 1
+use b 31 0
+use ！ 21 1
+use a 22 1
+use x 27 0
+use c 42 0
+use a 39 0
+load 2 ！a 35,28,57,34
+load 4 x。ca 1,28,12
+use ！ 7 1
+use x 18 0
+use a 45 1
+use ！ 1 1
+use b 10 1
+use ！ 45 1
+use a 12 1
+use ！ 29 1
+new
+use ！ 19 1
+load 2 ax。 44,49,6
+use c 10 1
+new
+use x 16 1
+use a 28 1
+load 1 c。ccx 50,40,30,28,57,59
+use c 19 0
+use c 44 0
+use x 7 1
+use a 10 1
+use x 11 1
+use c 10 1
+use a 15 1
+clear 0
+use a 44 0
+use a 9 1
+clear 45
+use x 8 1
+use 。 40 0
+use x 25 1
+use a 33 1
+use b 27 1
+use c 30 1
+use c 5 1
+use 。 36 1
+use a 0 1
+use a 45 1
+use ！ 29 1
+use 。 39 1
+clear 31
+use ！ 27 0
+use b 50 1
+use 。 19 1
+load 5 。 4
+use b 43 1
+load 2 ca 11,55
+use b 54 1
+use b 27 1
+load 3 c！！x 12,12,2,25,57,2
+use 。 0 1
+use ！ 10 1
+use a 47 0
+use 。 49 1
+use ！ 59 1
+load 3 。xc 48
+use x 10 1
+use x 14 1
+use b 46 1
+use b 54 1
+use ！ 43 1
+use a 20 1
+use x 41 1
+use a 41 0
+load 4 ！ 40,47,17
+use b 44 1
+use ！ 4 0
+use x 54 1
+use c 47 1
+use a 3 1
+use 。 51 1
+load 5  19,16,58
+use c 36 1
+use b 7 1
+use 。 13 0
+load 2 。c。 48,53,26,55,5,13
+use b 46 1
+use x 44 1
+use a 13 0
+use ！ 7 1
+use c 50 1
+use 。 9 1
+use 。 30 1
+use b 10 1
+use a 29 1
+use ！ 8 1
+use b 10 1
+use c 0 1
+use ！ 48 1
+use c 25 0
+use 。 15 0
+use x 23 1
+use c 54 1
+use c 12 1
+clear 33
+use b 10 1
+load 4 cb。c 39,4
+use b 58 1
+use ！ 45 0
+use b 33 0
+use a 26 1
+clear 15
+use ！ 55 1
+use c 33 1
+use ！ 47 1
+use ！ 18 0
+use c 33 1
+use 。 58 0
+use 。 59 1
+use 。 31 0
+use x 23 1
+use ！ 27 1
+use a 41 1
+load 3 b！ac。 9,34
+clear 0
+use a 32 0
+use x 35 1
+use c 57 1
+use x 9 0
+use a 11 1
+use b 39 1
+use b 2 1
+use a 58 1
+use 。 49 1
+use b 4 1
+use 。 25 1
+use ！ 34 1
+use b 31 1
+load 3 x。。。x！ 
+clear 5
+use 。 34 1
+use c 33 1
+use c 59 1
+use b 59 1
+use a 29 1
+clear 0
+load 2 a 39,38,26
+use a 33 1
+use c 58 1
+use c 18 0
+use b 0 0
+new
+load 1 c。x 7
+use a 41 1
+use b 9 1
+use c 35 1
+use c 8 0
+use b 26 1
+load 3 caxxb 51,52,18,59
+use a 49 0
+use c 45 1
+use c 10 1
+use 。 3 1
+use 。 55 0
+use x 0 1
+use ！ 57 1
+use c 14 1
+use a 28 1
+use ！ 29 1
+use a 26 1
+use x 31 1
+use b 28 1
+use ！ 25 0
+use 。 23 1
+use 。 7 1
+use ！ 24 1
+use b 59 1
+use a 55 1
+clear 58
+use ！ 21 1
+use a 27 1
+use ！ 17 1
+use c 1 1
+use b 12 0
+clear 0
+clear 0
+use x 34 1
+use x 36 1
+use c 7 1
+use x 18 1
+clear 32
+use x 13 1
+load 5  7,36,26,21,30,16
+use x 41 1
+use c 25 0
+use 。 11 1
+use 。 30 0
+use ！ 30 1
+use x 42 1
+use ！ 12 1
+new
+use x 59 1
+use 。 6 0
+use x 54 1
+load 4 。ab 50,26
+clear 0
+use c 35 1
+use x 42 1
+use x 56 0
+use c 2 0
+use ！ 38 0
+use x 8 1
+load 4 。xccca 6,1,36,49,39
+use x 40 0
+clear 51
+load 5 c 54,7,49
+use a 18 1
+clear 0
+use ！ 10 1
+use b 57 1
+use x 17 1
+load 1 。baa 2,8,17,39,45,24
+use a 45 0
+use ！ 56 0
+use a 18 0
+use a 37 1
+use x 5 1
+use b 36 1
+use b 58 0
+use c 57 1
+use b 25 1
+use x 38 1
+use x 46 0
+clear 0
+use c 13 1
+use b 58 1
+use x 39 1
+use ！ 38 1
+use 。 19 1
+load 5 xc 22,19,52,43
+new
+clear 48
+clear 43
+use b 46 1
+use 。 18 1
+use b 12 1
+use c 53 1
+use 。 33 1
+use a 32 1
+use x 11 1
+use 。 55 1
+use c 25 1
+use a 31 1
+use ！ 29 0
+use a 40 1
+use c 28 1
+use x 38 1
+use b 30 1
+use b 14 1
+use ！ 44 1
+use c 13 0
+clear 13
+use c 39 1
+load 5 ！。a 52,45,12
+load 2 axxba。 55,17,23,46
+use ！ 24 1
+use c 46 1
+use c 31 1
+use 。 51 1
+load 5 ！bc！cb 56,12,10
+use ！ 0 1
+use b 38 1
+use x 53 1
+use c 27 1
+use x 15 1
+use ！ 59 1
+use a 25 1
+use 。 15 1
+use b 48 1
+use ！ 36 0
+use c 57 0
+use c 13 1
+use a 39 1
+use 。 37 1
+use x 13 1
+use c 43 1
+use 。 55 1
+use ！ 10 1
+use b 3 1
+use b 39 1
+use c 40 1
+use c 16 1
+use a 58 0
+use ！ 4 1
+clear 0
+use b 57 1
+load 5 b 20,26,43,39,53
+use 。 0 1
+use x 12 0
+use ！ 17 1
+use c 51 1
+use x 9 1
+use 。 21 1
+use 。 16 1
+use c 24 0
+use 。 56 1
+clear 0
+use a 24 1
+use b 14 1
+clear 0
+use 。 21 0
+clear 21
+load 3 bcxb 16
+use 。 47 1
+load 2 b 28,6
+use x 46 1
+clear 0
+use x 15 1
+use a 8 0
+use x 28 1
+use c 5 1
+use c 14 1
+new
+use a 30 0
+use a 35 0
+clear 0
+use a 13 0
+use b 33 0
+use x 43 1
+use b 33 1
+use 。 9 1
+use x 18 1
+use 。 31 1
+use c 43 1
+use a 6 1
+use ！ 54 0
+clear 0
+load 1 x。 52,19,48,1,4,39
+use c 0 1
+use b 2 1
+use c 12 1
+use b 15 1
+use ！ 26 0
+use 。 28 1
+use b 9 0
+use a 10 0
+use x 52 0
+load 4 。。！。a 45
+use ！ 45 1
+use x 11 0
+use x 26 1
+use ！ 28 1
+use ！ 49 1
+use b 19 1
+use a 55 0
+use c 47 1
+use 。 47 1
+load 5 bba！x 28,23,22,16
+use c 50 1
+use a 37 0
+new
+use 。 1 0
+use c 52 1
+load 2 b！。c！c 57,15,52,24,31,56
+use x 38 1
+use 。 54 1
+use b 33 1
+use x 47 0
+use x 47 1
+use x 30 1
+use a 4 0
+clear 0
+use 。 42 1
+use x 37 1
+clear 51
+use a 15 1
+use a 45 0
+use ！ 5 1
+use ！ 57 1
+clear 46
+use ！ 46 0
+new
+use ！ 50 0
+use c 29 1
+use c 55 1
+clear 0
+use 。 48 1
+use b 51 0
+use 。 37 1
+clear 0
+clear 39
+use ！ 31 1
+use c 16 0
+use b 56 0
+use x 26 1
+use c 17 0
+use a 4 1
+use x 34 1
+use 。 27 1
+new
+use x 41 1
+use c 12 0
+use b 36 0
+use b 55 0
+use ！ 40 1
+use a 15 1
+load 1 ！！baaa 29
+load 4 x 29,48,17,11
+use x 52 1
+use c 12 1
+use b 46 1
+use b 16 1
+use ！ 2 0
+use b 9 1
+use ！ 54 1
+use c 59 1
+use 。 30 1
+use x 19 1
+use 。 22 1
+use ！ 56 1
+use 。 46 0
+use c 42 1
+use b 41 1
+use 。 44 1
+use a 50 1
+use a 47 1
+use b 8 0
+use ！ 27 0
+use a 48 1
+use c 4 1
+load 1 x 54,41,8
+use 。 29 1
+load 2  
+use x 25 0
+clear 8
+use a 20 1
+use ！ 8 0
+use c 11 1
+use ！ 47 1
+use 。 2 1
+use ！ 1 1
+clear 56
+clear 0
+use c 22 1
+use 。 44 1
+use 。 41 1
+clear 3
+use ！ 10 1
+use x 26 1
+use x 15 1
+use b 31 1
+use x 23 1
+use x 31 1
+load 5 。ccx 26,12
+use x 9 1
+use ！ 12 1
+use 。 57 0
+use ！ 36 1
+use b 16 1
+use b 26 1
+use a 15 1
+use ！ 17 1
+use x 52 1
+use c 37 1
+use 。 48 1
+clear 0
+use a 50 0
+use a 48 1
+use a 11 1
+use a 42 0
+use b 6 1
+use c 26 1
+clear 50
+use a 36 1
+clear 0
+use a 46 1
+use b 51 1
+load 5  41
+use a 16 0
+use a 52 1
+use a 54 1
+use c 53 1
+use c 5 1
+use x 36 0
+use b 49 1
+use x 31 0
+use ！ 38 1
+use b 4 1
+use c 29 1
+use x 26 1
+use a 55 0
+use ！ 31 1
+use c 29 0
+use a 10 0
+use x 55 0
+use ！ 5 0
+use b 19 1
+load 4  28,18,26
+use x 5 1
+use c 32 1
+use ！ 31 1
+use c 20 1
+use x 47 1
+use c 54 1
+use b 17 1
+use a 47 1
+use c 10 0
+use 。 31 1
+use x 30 1
+use ！ 50 1
+use ！ 46 1
+use ！ 12 1
+clear 32
+load 1 x 15,2,14
+use x 54 1
+use a 41 1
+use ！ 52 1
+use 。 48 1
+use c 24 1
+use x 34 1
+use c 40 1
+load 4 accb。 
+use ！ 41 0
+use a 24 1
+clear 14
+use 。 12 0
+use x 31 1
+clear 0
+use ！ 42 1
+use c 59 0
+use c 10 1
+load 3 c 
+use a 8 1
+use 。 7 1
+use ！ 1 0
+use c 51 1
+new
+use a 53 1
+new
+use a 35 0
+use c 1 1
+use 。 7 1
+use ！ 39 1
+use c 8 1
+use ！ 27 1
+use 。 40 1
+use b 29 0
+use b 28 1
+use x 55 1
+new
+use b 42 0
+use a 27 0
+use x 0 1
+use 。 33 0
+use ！ 37 1
+use 。 2 1
+use ！ 35 1
+use a 54 1
+use c 55 1
+use 。 58 1
+use b 51 1
+use a 0 1
+use c 51 1
+use x 15 0
+use b 16 1
+clear 46
+use x 50 1
+use x 22 1
+load 4 xx 19,50,32,42
+use x 18 1
+load 1 x 10
+load 4 acc 22,55,57,59
+use a 56 1
+use 。 53 1
+use ！ 23 1
+clear 51
+use b 5 1
+use 。 6 1
+use a 26 1
+use a 16 0
+use x 6 1
+use ！ 46 0
+clear 12
+use x 0 1
+use 。 34 1
+use a 27 1
+use 。 33 1
+use c 28 1
+use c 38 0
+load 2 b。bcc。 42,43
+use a 32 1
+use 。 17 0
+use a 49 0
+use x 49 1
+load 2  28
+use 。 20 1
+use b 5 1
+use x 2 1
+load 5 c 
+use a 22 1
+use b 12 1
+use x 25 0
+use x 42 0
+use c 47 1
+use b 5 1
+use x 29 1
+use b 14 1
+use 。 24 1
+use x 29 0
+use 。 30 0
+use ！ 30 1
+use x 41 1
+use c 12 1
+use a 34 0
+use c 58 1
+use 。 38 1
+use x 58 0
+use b 7 1
+use c 36 1
+use c 1 1
+use a 25 0
+clear 43
+use c 52 1
+use c 33 1
+use a 4 1
+clear 1
+use x 53 1
+use c 27 1
+load 1 x！b 16,43,35,5,4,13
+use 。 24 1
+use x 11 1
+use 。 12 1
+use 。 40 1
+use a 34 1
+use ！ 41 1
+use b 20 1
+use ！ 31 1
+load 3 。！。xc 15,19,15,51,11,20
+use 。 31 0
+clear 42
+use x 35 0
+use x 54 1
+use 。 26 0
+use ！ 32 1
+use b 1 0
+new
+load 3 ca！b！ 29
+use c 4 1
+use x 59 1
+use 。 49 1
+use x 11 1
+use x 27 1
+use 。 12 1
+load 4 cab 
+use c 19 1
+use 。 12 1
+use ！ 15 1
+use 。 12 1
+use b 17 1
+load 2  20,30
+use x 41 1
+use c 11 1
+load 5 cbxacb 
+use c 26 1
+use ！ 38 1
+use ！ 7 0
+use c 21 1
+use 。 55 0
+clear 55
+use a 31 1
+use c 0 0
+load 1 baaxa 31,23,43,4
+use b 17 1
+use 。 19 1
+use 。 46 1
+load 3 cxa！ 54,52
+use ！ 51 0
+load 1 xba。 40,8,58
+use b 50 0
+use ！ 6 1
+use a 9 0
+use ！ 47 1
+clear 0
+load 5 xac 31,44,56,4,4
+use c 14 1
+load 4 ba 11,24,25,23
+load 4 ！bcxac 14
+use x 46 0
+use b 55 1
+use x 48 1
+use a 28 1
+use 。 14 1
+use a 31 1
+use b 40 1
+load 4 bb。ax。 
+use x 53 1
+use a 37 1
+use c 13 1
+use 。 40 1
+use c 42 0
+use 。 46 1
+use x 42 1
+use 。 30 0
+use x 45 0
+use c 18 1
+use a 16 1
+use 。 44 1
+use 。 50 1
+use b 23 1
+use 。 39 1
+use c 28 1
+use b 3 1
+load 1 a！cx 47,9
+use ！ 7 1
+use a 40 1
+clear 22
+use ！ 25 1
+use a 28 1
+use x 57 0
+use c 34 1
+use 。 49 1
+use b 39 0
+use a 58 0
+use c 4 1
+use b 12 0
+use ！ 6 0
+use b 32 1
+use ！ 50 1
+use ！ 20 1
+use x 20 1
+use x 48 0
+use x 34 1
+clear 0
+clear 0
+clear 29
+use x 0 0
+use x 5 1
+use b 9 1
+use 。 34 0
+use a 1 1
+use b 53 0
+use 。 8 1
+use ！ 4 1
+use ！ 14 1
+load 4 a 4,50,11,33,54
+use 。 3 0
+use 。 3 1
+use a 36 0
+use ！ 53 1
+use a 52 0
+use ！ 59 1
+use a 31 1
+load 4  25,52,37,25,49,38
+use x 2 1
+use b 35 1
+use 。 11 1
+use ！ 5 1
+use c 24 0
+load 4 aa。。 28,48
+use 。 29 0
+use a 59 0
+use 。 54 0
+use 。 14 1
+use b 20 1
+use c 14 1
+clear 43
+load 1 ！。！ 36,11,0,9,12,2
+load 3 ax 28,51,16,34,18
+use x 17 1
+use c 18 1
+use c 59 0
+use a 49 0
+use ！ 15 1
+use a 35 0
+use x 15 1
+use b 38 0
+use 。 12 1
+clear 0
+use c 16 1
+use x 15 1
+use c 45 0
+use a 14 1
+use 。 51 1
+use 。 14 0
+use x 54 0
+use b 28 0
+use b 32 1
+clear 0
+use c 52 0
+use ！ 19 1
+use b 46 1
+use c 52 1
+load 4 c 1,35
+use x 8 0
+clear 56
+use ！ 7 1
+use x 1 1
+load 3 a。！ba 37
+use a 42 1
+use c 10 1
+use c 21 1
+clear 30
+clear 0
+use x 30 1
+use 。 53 1
+use x 17 0
+use ！ 58 1
+use c 21 1
+use b 34 1
+new
+use c 24 1
+use a 40 0
+use x 16 0
+use ！ 40 1
+use x 10 1
+use 。 3 1
+use c 5 1
+use ！ 51 1
+use b 20 0
+use c 36 0
+use a 1 1
+clear 12
+clear 0
+use ！ 44 1
+use 。 30 0
+use x 41 1
+use a 2 1
+use 。 15 1
+use 。 37 1
+use 。 13 0
+use x 57 1
+use ！ 50 1
+use x 59 1
+use c 31 0
+use 。 53 1
+use c 16 1
+use b 36 1
+use c 26 1
+use ！ 34 1
+clear 55
+use 。 39 0
+use c 3 1
+use 。 57 0
+load 4 。！ 18,16,15,5,16,29
+use c 33 1
+use 。 1 1
+use a 47 1
+use ！ 45 1
+use 。 35 1
+use ！ 57 0
+use a 58 1
+use a 15 1
+load 4 ！b！ 13,3,36,14,53
+use x 32 1
+load 1  
+use c 18 1
+use b 33 1
+use a 22 1
+use ！ 58 1
+use b 15 1
+use a 36 1
+clear 18
+use b 9 0
+use 。 13 0
+use x 59 1
+use b 53 1
+use 。 10 1
+use a 2 1
+use x 37 1
+new
+use ！ 31 1
+load 5 。bxa！c 51
+use 。 26 1
+clear 0
+use 。 1 1
+use a 20 0
+use c 33 1
+use 。 4 1
+use b 17 0
+use ！ 44 1
+use b 26 1
+use a 35 1
+load 4 ！ 42,37,41
+use c 15 1
+use 。 1 1
+use a 9 1
+use x 37 0
+use b 42 1
+use a 47 0
+use ！ 48 1
+use ！ 31 1
+use c 58 1
+use c 39 1
+use x 12 1
+load 1 aabxa 25,44,3,56
+use b 35 1
+use x 52 0
+use b 24 1
+use ！ 8 1
+use 。 24 1
+clear 0
+load 4 ax 42,20
+use ！ 1 1
+use b 38 1
+use b 31 1
+use x 3 1
+use x 51 1
+use b 53 1
+use x 24 1
+use x 47 0
+use 。 36 1
+use ！ 56 1
+use c 27 1
+load 4 cbab 54,19,22,56,30,19
+use b 43 1
+use b 17 1
+use 。 41 1
+use a 27 0
+use ！ 8 0
+use a 32 0
+use b 51 1
+use a 2 1
+use 。 33 1
+load 4 a。b 
+new
+clear 52
+load 2  17,11
+use ！ 29 1
+load 5  53,30,10,44
+use a 54 1
+use ！ 18 1
+use ！ 21 1
+use x 3 0
+use a 53 1
+use 。 59 1
+use 。 36 1
+use x 59 1
+use c 31 1
+clear 0
+use 。 26 1
+use a 29 0
+use a 26 1
+use 。 8 1
+use 。 25 1
+load 3  35,38
+use 。 26 1
+use ！ 57 1
+load 3 xc！。。。 53,9,39,51,42,28
+use c 8 1
+use c 31 1
+use a 38 0
+use 。 39 1
+use x 6 0
+new
+use x 11 1
+use x 53 1
+use x 6 1
+use c 24 1
+use x 30 1
+clear 23
+use b 2 0
+use 。 3 1
+load 1  54,1,55,25
+use b 41 0
+use x 27 1
+use c 20 1
+use x 8 1
+use b 22 0
+load 5 x 3
+clear 43
+use ！ 55 0
+use a 43 0
+use a 4 1
+clear 0
+load 1 cbb！ 53,29
+use b 26 1
+use b 27 1
+use b 7 1
+load 2 a。cabx 10,3,16,38
+use ！ 37 1
+use ！ 38 1
+clear 0
+use c 20 1
+use ！ 1 0
+use c 14 1
+use b 22 0
+use a 14 1
+use x 11 0
+use x 12 0
+load 2  21,53,33,47
+use c 37 1
+load 5 cx 8,47
+use ！ 1 1
+clear 0
+use ！ 30 1
+clear 55
+use 。 52 1
+use 。 46 1
+use c 3 1
+use ！ 5 1
+use c 54 0
+clear 46
+load 1 ！bxxab 32,9
+use ！ 50 0
+use 。 34 1
+use c 0 1
+use a 24 1
+use c 33 0
+use a 46 1
+use b 58 1
+use c 51 1
+new
+use b 7 1
+use 。 58 1
+use x 59 1
+use a 19 1
+use c 46 1
+use c 10 1
+use c 17 0
+use ！ 30 1
+use c 44 1
+use b 43 0
+use a 33 1
+use ！ 56 1
+use x 42 1
+use 。 33 0
+use a 5 1
+load 1 xb 27,43
+use x 35 0
+use 。 4 1
+use b 40 0
+use c 36 1
+use 。 3 0
+use c 49 1
+use x 40 1
+use ！ 20 1
+use c 1 1
+use c 58 1
+use ！ 18 1
+clear 0
+use ！ 1 0
+use ！ 14 0
+use a 6 1
+use ！ 20 1
+use 。 54 0
+use c 18 1
+use b 28 1
+use 。 49 1
+use x 46 1
+use ！ 4 0
+load 1 bca 24,8,42
+use 。 27 0
+use a 3 1
+use x 59 1
+use x 10 1
+use a 38 1
+use ！ 16 1
+use a 1 1
+use c 44 1
+use ！ 33 1
+use a 13 1
+use a 48 0
+use 。 59 1
+use a 36 1
+use b 18 1
+use a 27 1
+use b 5 1
+use 。 27 1
+load 3  25
+use c 37 1
+load 1 ！cx。b 0,44,20,17,54,3
+use a 44 1
+use x 4 1
+use x 56 0
+clear 31
+use ！ 3 1
+use a 37 1
+use x 3 1
+use x 14 0
+use 。 13 1
+use c 58 1
+use ！ 14 1
+clear 0
+use ！ 37 1
+new
+use x 7 0
+use 。 54 1
+use ！ 51 1
+use c 8 1
+clear 5
+use x 21 0
+use ！ 48 1
+use c 0 1
+use x 48 0
+use x 47 1
+use x 28 1
+load 1 ！。！x 49,14,0,19,9
+use a 1 1
+use b 46 1
+use x 7 1
+clear 51
+use b 55 1
+use ！ 50 1
+use x 36 0
+clear 0
+use 。 57 1
+use 。 34 1
+use b 55 1
+use c 47 1
+load 4 xccx 28
+use a 16 1
+use a 49 1
+use a 12 0
+use c 3 1
+clear 0
+clear 0
+use a 4 1
+clear 58
+use x 56 1
+use c 27 0
+use x 27 0
+use ！ 13 1
+use 。 0 1
+use b 35 1
+use a 20 1
+use ！ 50 0
+use c 38 1
+clear 8
+use b 46 1
+use x 4 0
+use ！ 48 1
+clear 15
+clear 0
+use x 8 1
+load 1 bxcbb 43,45,45,44,13,51
+clear 0
+use ！ 56 1
+use b 4 1
+use ！ 30 0
+use x 40 1
+use a 21 1
+use a 58 1
+use x 46 1
+use x 51 1
+use b 54 1
+use c 0 1
+use b 53 1
+use x 18 0
+use a 59 1
+use b 28 1
+use 。 59 0
+use x 33 0
+use a 30 1
+use ！ 37 0
+use a 53 1
+use 。 36 1
+use 。 9 1
+use x 45 1
+use 。 20 1
+use ！ 37 1
+use 。 11 0
+use a 10 1
+use b 13 1
+use a 11 1
+use x 49 0
+use a 51 0
+use x 47 1
+use ！ 11 1
+use a 24 0
+use 。 6 0
+use b 7 1
+use ！ 20 0
+clear 0
+use x 24 0
+use x 44 0
+use 。 32 0
+use a 30 0
+use c 31 0
+use b 18 1
+use ！ 44 0
+use c 52 1
+load 2  
+use 。 7 1
+use a 37 1
+use 。 55 1
+new
+use c 41 1
+use c 22 1
+use ！ 12 0
+use 。 22 0
+load 4 xx！ac 20
+use b 26 1
+use ！ 32 1
+clear 0
+use a 39 1
+clear 0
+use a 33 1
+use x 32 1
+use a 23 1
+use ！ 40 1
+use ！ 24 1
+use a 39 1
+use c 56 1
+use a 27 1
+use c 26 1
+clear 0
+use a 38 1
+use b 10 1
+clear 31
+use b 29 1
+clear 0
+use 。 31 1
+use ！ 49 1
+use ！ 23 1
+use a 4 0
+use b 53 0
+use x 52 0
+use ！ 21 0
+use ！ 3 1
+use ！ 54 1
+use a 28 1
+use x 10 1
+use b 6 1
+use 。 57 0
+use c 30 1
+use x 42 0
+use a 50 1
+use ！ 3 0
+use b 0 1
+use c 32 0
+new
+use x 13 0
+use x 34 1
+use c 43 1
+use b 5 1
+use c 46 1
+use ！ 27 1
+use x 16 1
+use b 26 0
+use 。 37 1
+use ！ 51 1
+use x 14 1
+use x 33 1
+use b 41 1
+use 。 10 1
+use b 14 1
+use b 18 1
+load 4  18,12
+use b 47 1
+use a 20 1
+use 。 20 1
+clear 0
+clear 0
+use c 12 1
+use x 54 1
+use a 37 1
+use c 8 1
+use ！ 56 1
+use c 40 1
+use a 23 1
+use 。 24 1
+use 。 1 1
+use 。 33 1
+use ！ 45 0
+clear 42
+use 。 35 0
+use x 34 1
+use a 48 1
+use x 35 0
+load 1  18,1,22,3,22,56
+use b 59 1
+use x 20 0
+use c 20 1
+use b 18 1
+use ！ 52 1
+clear 26
+use b 5 1
+use x 47 0
+use x 17 1
+use c 24 0
+use b 22 1
+use x 11 1
+clear 7
+use a 9 1
+use a 30 1
+use x 6 1
+clear 33
+use b 34 1
+load 2 ！ab 54,24,2,25
+use c 41 1
+use c 46 0
+use a 47 1
+use c 49 1
+use x 53 0
+use b 25 1
+use b 35 0
+use a 54 1
+use x 30 1
+use x 43 1
+use 。 27 1
+use b 3 0
+clear 8
+use b 39 1
+use x 54 1
+use b 53 1
+use c 33 0
+use c 54 1
+use c 28 1
+use 。 23 1
+use ！ 35 0
+load 3 ！！ 32,33,45,34,15
+use a 47 1
+use 。 52 1
+use b 58 1
+use 。 9 1
+load 4 。a！xc 
+use 。 51 1
+clear 27
+use x 9 1
+use x 4 1
+use x 18 1
+use b 11 1
+use a 15 0
+use a 57 0
+use b 26 1
+use b 24 1
+use b 14 1
+use 。 9 1
+use 。 16 1
+use 。 9 0
+use ！ 37 0
+clear 0
+use x 17 1
+use b 4 0
+new
+use 。 13 1
+use x 27 1
+use a 19 1
+clear 26
+use ！ 38 1
+use b 7 1
+use ！ 26 1
+load 3 ！ 52,13
+load 1 xc 40,46,30,4,17
+load 1 axb。 57,44
+use b 38 1
+use b 41 1
+clear 0
+clear 0
+use c 34 1
+use 。 17 1
+use b 31 1
+clear 0
+new
+use 。 18 1
+clear 0
+use 。 35 1
+use 。 0 0
+use ！ 5 1
+load 2 。！！x！ 6,57,10
+use a 28 0
+use b 15 0
+use a 28 1
+use x 37 1
+use 。 32 0
+use x 22 0
+load 5 。bc 55,19
+use b 43 1
+clear 18
+use c 28 1
+use x 18 1
+clear 0
+clear 43
+use x 45 1
+new
+use x 11 1
+use b 22 0
+use a 31 0
+use c 17 1
+use ！ 23 1
+use x 23 0
+clear 45
+load 4 x 2
+use 。 51 1
+use c 3 1
+use ！ 28 1
+use x 12 1
+use b 18 1
+load 2 。x。cbb 29
+use c 57 0
+use x 58 0
+use x 57 1
+use ！ 15 1
+use x 40 0
+use 。 33 1
+use 。 44 1
+use ！ 3 1
+use x 37 1
+use ！ 52 1
+clear 29
+use a 51 1
+use b 27 1
+use 。 21 0
+use a 11 0
+use x 13 1
+clear 22
+use ！ 21 1
+use c 40 1
+use c 23 1
+use a 36 0
+use a 17 1
+use b 53 1
+use b 54 1
+clear 0
+use 。 38 0
+use c 35 0
+use 。 56 1
+use ！ 58 1
+use a 3 1
+use a 12 1
+clear 43
+use ！ 19 1
+use 。 24 1
+use a 18 0
+use b 46 1
+load 3 cx 18,18,23
+use c 21 1
+use b 34 1
+use c 40 1
+new
+use ！ 19 1
+use x 10 1
+clear 25
+use a 26 1
+use x 3 0
+use a 44 1
+use b 19 0
+use b 22 1
+use x 6 1
+use x 59 0
+use ！ 4 1
+use c 42 1
+use 。 47 1
+use ！ 23 0
+use b 23 1
+use c 29 1
+use x 26 1
+use ！ 57 0
+use x 41 0
+clear 41
+use x 2 1
+use ！ 58 1
+use ！ 24 1
+use 。 19 0
+use 。 45 1
+use a 12 1
+use c 58 1
+use 。 6 0
+load 3 。cxa。 36,40,35,33,45
+use ！ 41 1
+use x 54 1
+use b 19 1
+use c 3 1
+load 1 x！。 13,35,49,30,59
+clear 22
+use b 51 0
+use x 55 1
+use ！ 51 1
+use ！ 21 1
+use 。 54 1
+use ！ 2 1
+use c 22 1
+use 。 8 1
+use a 29 1
+use a 10 1
+use x 53 1
+use c 55 1
+use ！ 50 1
+use 。 3 1
+use x 28 0
+clear 0
+load 3 ccc！c 17,5,0,52,19,13
+use x 0 1
+use a 2 1
+use x 6 1
+use a 38 1
+use ！ 52 1
+use 。 23 1
+use b 1 1
+use a 11 1
+use b 6 1
+use 。 0 1
+use x 6 1
+use ！ 14 1
+use c 42 1
+use x 1 1
+use c 12 0
+use 。 13 1
+use 。 39 1
+use a 41 1
+use 。 53 1
+use b 49 1
+use a 42 1
+clear 12
+use c 14 1
+load 2 ！aaa 11,13,19,36
+use c 0 1
+use x 10 0
+use b 15 1
+use a 49 1
+use ！ 22 1
+use c 19 0
+use a 4 1
+clear 22
+use 。 41 0
+use x 0 1
+use b 54 1
+use b 14 1
+use x 57 1
+clear 24
+use x 40 0
+load 4 xb。。ac 32,28,18,34,33
+use a 44 1
+use ！ 21 0
+use c 28 0
+use b 23 1
+use ！ 25 0
+use a 11 1
+use b 12 0
+use 。 36 1
+use b 35 0
+use ！ 1 0
+use a 15 0
+use x 16 1
+use 。 55 1
+use 。 15 1
+use x 27 1
+use 。 5 1
+use 。 58 1
+use a 7 1
+load 5  46,24,11,0,5
+use b 50 1
+clear 23
+use 。 43 1
+use c 8 0
+use a 3 1
+use a 30 1
+use b 55 1
+use b 45 1
+use a 7 1
+load 1  45,22,43,34,4
+clear 0
+use c 35 1
+use b 43 0
+use a 47 0
+use c 58 0
+use x 32 1
+use c 22 0
+use c 25 1
+use ！ 7 0
+use ！ 14 0
+use ！ 14 0
+use ！ 47 1
+use x 7 1
+use c 59 1
+use b 50 1
+clear 10
+use b 34 0
+use c 3 1
+use x 9 0
+use a 6 0
+use b 54 1
+new
+use b 19 1
+use a 57 0
+use x 46 1
+clear 0
+use 。 46 1
+load 4 a 54,15,34,58,52,44
+use x 18 1
+clear 39
+use 。 34 1
+use c 28 1
+use a 56 1
+clear 0
+use c 53 1
+clear 0
+use 。 59 1
+use c 39 1
+use x 49 1
+clear 16
+clear 40
+use c 50 1
+use b 10 1
+use 。 22 0
+use x 54 1
+clear 0
+load 4 acca。！ 10,59,8
+use c 33 1
+use x 24 1
+use b 32 1
+use x 41 0
+use 。 40 0
+use a 55 1
+use 。 49 1
+clear 23
+load 5 。xb 15,26,58,18,11,58
+use a 15 1
+use x 14 1
+use a 28 1
+use a 20 1
+use a 51 1
+use 。 20 1
+use 。 1 1
+use x 5 1
+use x 0 1
+use 。 35 1
+use ！ 31 0
+clear 16
+use ！ 36 1
+use 。 30 0
+use 。 34 1
+use ！ 45 1
+use 。 40 1
+use c 57 0
+use 。 44 1
+new
+clear 0
+use x 38 1
+load 5 x！cc！a 12,27,32
+use a 51 1
+use a 50 1
+use ！ 53 1
+use b 4 0
+use x 6 1
+use ！ 29 1
+use x 3 1
+use c 4 1
+use b 49 1
+load 4 ！ca！ 49,24,45,21,52
+use b 4 1
+use a 3 1
+use 。 27 1
+clear 14
+use a 49 1
+use 。 34 1
+use b 0 0
+use x 29 1
+use a 18 1
+use b 29 1
+use 。 15 1
+use a 48 0
+use b 55 1
+use c 56 1
+use x 29 1
+use c 5 1
+use 。 41 1
+use b 44 0
+use 。 52 1
+use c 40 1
+use 。 7 1
+use ！ 2 1
+use ！ 32 1
+use ！ 12 1
+clear 36
+use a 52 1
+use a 40 1
+use a 57 0
+load 4 。x 50
+use ！ 1 1
+use ！ 21 1
+use 。 51 1
+load 1 xxx！。 9,42,30,37,46,6
+use b 41 1
+use b 44 1
+use x 50 1
+use c 8 1
+use c 10 0
+use a 8 1
+use 。 24 1
+use 。 40 0
+clear 0
+use c 29 1
+use 。 26 1
+use 。 33 1
+use a 27 0
+use 。 44 1
+use ！ 19 1
+use 。 35 1
+clear 51
+new
+use ！ 26 1
+use x 44 1
+use a 1 1
+use b 5 0
+use a 21 0
+new
+use x 12 1
+load 2 。！！xc 24,29,46,56,32,58
+use ！ 22 1
+use b 20 1
+clear 0
+use x 31 0
+use a 43 0
+use c 8 1
+clear 38
+clear 57
+use x 28 1
+clear 0
+use 。 25 1
+use x 58 1
+new
+use x 46 1
+use a 26 0
+use ！ 22 1
+use a 41 1
+use ！ 55 1
+use a 49 1
+use ！ 55 1
+use b 29 1
+use b 39 1
+use x 29 0
+use c 4 0
+use ！ 21 1
+load 4 bbbb 22,15,35,39
+use b 9 0
+use b 53 1
+use c 35 1
+use x 28 1
+use c 56 1
+use a 41 0
+clear 0
+use ！ 3 1
+use b 10 1
+use 。 48 0
+use b 12 1
+new
+use c 2 1
+use a 24 0
+use c 37 0
+use b 56 1
+use 。 51 1
+use b 18 1
+use x 3 1
+use a 29 1
+use ！ 10 1
+use b 20 1
+clear 31
+clear 13
+use 。 5 0
+use b 25 1
+use ！ 35 0
+use x 44 1
+use x 45 1
+use x 44 1
+load 5 bx。 
+use 。 49 1
+load 1 a。ccx 58,27,11,55,1,21
+use b 46 0
+use x 37 1
+use b 50 1
+use b 8 1
+clear 0
+load 5 ！ 38,20
+use a 10 0
+use x 35 0
+use b 46 1
+use c 23 1
+use a 20 1
+use x 34 1
+use b 19 1
+use c 14 1
+use x 32 1
+use ！ 19 0
+use x 36 1
+use c 0 0
+use a 39 1
+use a 23 0
+use x 16 1
+use b 11 1
+use 。 16 0
+use a 10 1
+use x 33 1
+use a 17 1
+use 。 46 1
+use a 26 0
+use a 54 1
+use 。 7 1
+use b 25 1
+clear 0
+use ！ 40 0
+use 。 25 1
+use ！ 23 1
+use a 28 1
+use x 12 1
+use b 47 1
+use 。 35 0
+use ！ 56 0
+load 5 ！c！ 
+use 。 58 1
+load 4 ！xx。！a 4,8,33,57,27,35
+use a 53 1
+use a 59 1
+use c 3 1
+load 4 x 21
+use 。 35 1
+clear 0
+clear 15
+use 。 11 0
+use ！ 23 1
+use x 26 1
+new
+use ！ 24 1
+use ！ 7 1
+use 。 42 0
+new
+use a 1 0
+use b 36 0
+use a 14 1
+use x 49 1
+use ！ 51 0
+use a 46 1
+clear 0
+use x 45 0
+load 2 。。ba 17
+use x 34 1
+use ！ 49 1
+clear 15
+use b 43 1
+use x 40 1
+use c 36 1
+use c 37 1
+use 。 25 1
+use x 10 1
+load 1 x！x。 15,21,7,41,6
+use x 59 0
+use b 35 1
+load 4 c 
+use c 18 1
+use x 3 1
+clear 7
+use c 41 1
+use x 21 1
+use 。 2 1
+use c 1 1
+use b 10 1
+use x 43 0
+use b 1 1
+use x 57 1
+new
+load 3 a 41,38,3
+use b 26 0
+use 。 40 1
+use x 4 1
+use x 7 1
+use 。 15 1
+use c 44 1
+use c 24 0
+use ！ 6 1
+use 。 6 1
+use x 25 1
+use a 8 1
+load 5 b 
+clear 31
+use c 34 1
+load 4 。 17,51
+use 。 50 0
+use c 26 1
+use a 5 0
+use ！ 47 0
+use c 22 0
+use a 44 1
+use b 40 0
+use c 27 0
+clear 6
+use c 48 1
+use a 9 1
+use a 25 1
+use ！ 22 0
+use ！ 3 0
+use x 59 0
+use c 29 1
+use 。 12 1
+use a 57 1
+use b 23 1
+use 。 34 1
+load 1 b！aacx 38,7,12,27,51,5
+use b 39 0
+use 。 27 1
+use 。 25 1
+use b 4 1
+use ！ 31 1
+use ！ 44 1
+use c 53 1
+use 。 39 1
+use c 34 0
+use b 44 1
+use b 8 0
+load 3 c 56,18,14,2,51,33
+load 2 ！ 3
+use b 25 1
+use b 9 0
+use a 1 1
+use c 42 1
+use b 32 0
+use x 48 1
+use c 21 1
+use a 38 0
+use b 41 1
+use b 55 1
+use x 32 0
+load 2 。！cc 49,17,1,43
+use c 58 1
+load 1 xx 19,31,47,57,42
+use c 12 1
+use a 14 1
+clear 16
+use ！ 58 1
+use ！ 6 1
+use x 25 1
+use b 33 1
+use 。 19 1
+use x 46 1
+clear 0
+use b 39 1
+use b 14 1
+load 1 ！ca 
+use b 54 1
+use ！ 14 1
+use b 47 1
+load 3 cxb 6
+use 。 10 1
+use b 59 1
+use a 53 1
+use x 32 1
+load 5 ！ 
+use a 41 1
+use x 48 1
+use c 41 1
+clear 38
+clear 0
+use a 43 1
+use ！ 54 1
+use a 8 0
+use c 57 1
+use a 42 0
+load 3 xaaa 43,1,29,21,24,6
+clear 0
+load 4 cxb！xa 24,13,41
+use c 2 1
+use x 55 1
+use a 19 0
+use c 13 1
+use 。 16 0
+use a 4 0
+use x 38 0
+use c 28 1
+use c 43 1
+load 1 ac！ 
+use ！ 24 1
+use 。 22 1
+use x 34 1
+load 3 ac。。！x 13,47,24
+use c 57 0
+use x 39 1
+use c 59 1
+use 。 12 1
+use a 43 0
+use b 43 1
+clear 37
+use ！ 0 1
+use b 21 1
+load 2 x！ 5,12
+use b 7 0
+use 。 41 1
+use a 21 1
+load 1  28,43,28,1,40,27
+clear 0
+clear 31
+use 。 34 1
+use 。 0 0
+use b 2 1
+use x 5 1
+use ！ 12 1
+use 。 21 1
+use a 28 1
+use 。 8 1
+use a 46 0
+use a 53 1
+use a 17 0
+use x 36 1
+use c 12 1
+use x 13 0
+use x 55 1
+use c 20 0
+use 。 27 1
+use a 15 1
+use b 8 1
+use c 51 1
+use c 0 0
+use x 23 1
+use a 0 1
+use a 26 1
+use c 58 1
+load 2  
+use 。 29 1
+use x 55 1
+use b 24 1
+use ！ 12 1
+use ！ 4 1
+use b 21 1
+load 2  
+use a 26 1
+use 。 33 1
+use b 35 1
+use b 14 0
+use c 22 1
+clear 0
+use a 52 1
+use c 6 1
+use b 11 1
+use b 17 1
+use c 38 1
+new
+use a 43 1
+use a 22 1
+use b 49 0
+use c 29 1
+use ！ 2 1
+clear 0
+use c 41 1
+use c 20 1
+use x 22 1
+use ！ 0 1
+use a 23 0
+use b 32 1
+load 5 cbc！c 57
+use b 45 1
+use b 24 0
+clear 0
+use c 33 0
+use ！ 1 1
+use b 24 1
+clear 0
+use a 18 1
+use b 10 1
+use c 17 0
+use c 48 1
+use 。 17 1
+use c 1 1
+use ！ 30 0
+use b 37 0
+use x 38 1
+use 。 43 1
+clear 0
+use c 8 1
+use c 2 1
+load 2 ！a 51,19,48,22,54
+use a 48 1
+use a 9 0
+use 。 35 1
+use c 52 0
+load 4 a。aa 0,53
+use 。 43 1
+new
+use a 52 1
+new
+use 。 14 1
+use b 47 1
+use a 16 1
+use b 7 1
+use 。 36 0
+load 1 a 18,36,29,49,30
+clear 0
+use c 13 1
+use b 27 1
+clear 0
+use ！ 27 1
+use c 3 1
+use b 53 1
+clear 0
+use c 28 1
+use a 22 1
+use b 12 1
+use b 24 1
+clear 0
+use a 33 0
+use c 31 1
+use 。 7 1
+use a 17 1
+use c 22 1
+use 。 15 1
+use a 53 1
+use ！ 45 1
+use x 22 1
+use a 48 1
+use x 0 1
+use ！ 4 1
+use c 28 0
+use x 43 1
+use ！ 8 1
+use c 33 0
+use 。 39 1
+clear 44
+clear 55
+use a 22 1
+load 1 a。bx。 52,0,29,22,41
+use b 22 0
+use ！ 2 1
+use b 55 1
+clear 58
+use c 36 0
+use c 16 1
+use b 32 1
+clear 42
+use b 41 0
+load 4 xcac 36
+use ！ 21 1
+use 。 40 1
+use 。 8 0
+use 。 10 0
+use b 28 1
+use 。 47 0
+use a 10 1
+load 1 cc 18
+use 。 17 0
+use ！ 16 1
+use b 56 1
+use 。 40 1
+use 。 27 0
+use 。 27 1
+use c 49 1
+clear 0
+use c 45 1
+use b 48 0
+use 。 41 1
+use x 55 1
+use b 50 1
+use c 22 1
+use a 49 1
+use 。 14 1
+use ！ 13 1
+load 2 aaa。 7,10,32
+use c 11 1
+use a 14 1
+use ！ 2 1
+use b 23 0
+clear 23
+use b 1 1
+use b 32 1
+use ！ 2 1
+use b 22 0
+new
+load 2 a。axc 19,9,5,44,19,17
+use ！ 9 1
+use c 38 0
+use 。 52 1
+use a 54 0
+use c 3 1
+use b 45 0
+use a 50 1
+clear 19
+use a 21 0
+use c 54 1
+use x 12 1
+use b 35 0
+use b 27 0
+use c 11 1
+use b 20 1
+use x 45 1
+load 4 。bcc 10,39
+use x 8 1
+load 2 bxb 43
+use x 0 1
+use a 0 0
+use x 42 1
+use c 25 0
+use x 49 1
+use b 24 1
+use 。 45 1
+use x 43 1
+use ！ 39 1
+clear 0
+use b 31 1
+use ！ 37 1
+use c 39 1
+use b 1 0
+use ！ 4 0
+use b 30 1
+use b 19 1
+use ！ 19 0
+use ！ 34 1
+use 。 33 0
+use ！ 45 0
+clear 51
+use b 3 1
+use c 8 1
+use c 31 0
+load 4 ax 
+load 4 。c 21,50,14,40,4
+use ！ 10 0
+use 。 18 1
+use x 54 1
+use a 59 1
+use c 33 1
+use c 8 1
+use c 51 1
+use 。 38 1
+clear 0
+use ！ 28 1
+use a 28 0
+use x 15 0
+use 。 43 1
+use x 53 0
+use c 13 1
+use x 32 1
+use 。 8 1
+use 。 46 1
+use b 44 1
+use c 37 0
+use ！ 4 1
+clear 14
+use a 20 1
+load 3 x！。xc 57,0,48,12,20
+use x 12 1
+use 。 36 1
+use ！ 10 0
+clear 0
+use b 38 1
+use c 53 1
+use 。 55 1
+use x 9 1
+use c 59 1
+use a 17 1
+use ！ 8 0
+clear 52
+use 。 39 1
+use ！ 17 1
+use a 40 0
+use a 55 1
+use c 12 0
+use 。 22 1
+use 。 8 1
+use c 8 1
+use ！ 12 1
+use ！ 10 0
+use 。 45 1
+use b 12 1
+use ！ 4 1
+use ！ 22 1
+use b 49 1
+use x 16 1
+use 。 15 1
+use x 3 1
+clear 0
+clear 0
+use 。 8 1
+use 。 11 1
+use 。 57 1
+use b 7 1
+use b 24 1
+use a 32 1
+use 。 28 1
+use b 48 1
+use ！ 21 0
+use b 28 1
+use c 43 0
+use c 35 0
+use a 20 0
+use c 42 1
+use ！ 32 0
+use ！ 39 1
+use c 13 0
+use 。 57 1
+new
+use b 19 0
+use x 52 1
+use a 16 1
+use a 7 1
+use ！ 10 0
+use b 49 0
+use c 39 1
+use ！ 25 1
+clear 7
+use c 55 1
+use a 44 1
+load 2 c！b 33,58,22
+use x 42 0
+load 3 x。！b！b 40,2,8
+use 。 5 1
+use x 8 1
+use x 37 0
+use c 8 1
+use a 42 1
+use a 15 0
+use x 3 1
+new
+use a 56 0
+use 。 4 0
+use a 2 1
+use ！ 19 1
+use a 6 1
+use b 10 1
+use c 55 1
+use b 6 1
+load 1 c。b！b。 
+clear 0
+use 。 58 0
+use c 10 1
+use x 13 0
+use ！ 7 1
+use c 32 1
+use 。 12 1
+use 。 18 1
+use ！ 6 0
+use x 45 0
+use 。 9 1
+use 。 0 1
+use a 33 1
+use x 50 0
+use ！ 30 0
+use b 58 0
+use a 22 1
+use ！ 43 0
+use b 38 1
+use c 54 1
+use b 3 1
+use 。 50 1
+clear 0
+use b 22 1
+use ！ 27 1
+use c 32 0
+use b 40 1
+clear 21
+use 。 40 1
+use b 7 1
+use a 25 1
+clear 38
+use b 22 0
+use x 39 0
+clear 41
+use x 57 0
+use a 33 1
+use 。 39 0
+use c 23 1
+load 1 ！ 36,27,17,38,2
+use ！ 59 1
+use c 33 0
+use a 31 1
+use b 2 1
+load 1 xab。c 33,27
+use 。 19 1
+use 。 12 1
+load 5 axa。a 55,46,27
+use x 21 1
+use c 48 1
+use ！ 44 0
+load 4 c 8,37,35
+use 。 44 1
+load 3  14,40,23,38,41,48
+use 。 20 1
+use 。 29 1
+use c 17 1
+use c 48 0
+use c 37 1
+clear 0
+use a 50 0
+use x 14 1
+new
+use x 12 0
+use x 59 1
+use a 33 1
+use 。 57 1
+use b 25 1
+use c 27 1
+use a 41 1
+use b 50 0
+use x 42 0
+use ！ 9 0
+use c 0 0
+use 。 7 1
+load 1 c！bc 15,26,8,10,29,15
+use 。 4 1
+use b 6 1
+use c 52 1
+use ！ 8 0
+use a 25 1
+use b 8 0
+clear 0
+use x 23 1
+use b 16 1
+use x 18 0
+use ！ 49 1
+use a 51 0
+use c 31 0
+use 。 20 1
+use ！ 38 1
+use c 21 1
+use x 57 1
+use ！ 54 1
+use b 13 1
+use x 38 1
+use a 19 1
+use b 21 1
+use a 17 1
+use 。 15 1
+use c 2 1
+use x 2 0
+use ！ 51 1
+clear 29
+use b 7 0
+use b 3 1
+clear 58
+use x 13 1
+use c 59 1
+use 。 37 1
+use ！ 9 1
+use ！ 1 1
+use a 7 1
+use a 46 1
+new
+use a 25 1
+use 。 16 1
+use 。 31 0
+load 1 c。xab 3,1,28,26
+use a 33 1
+load 2  
+use ！ 57 1
+use c 6 1
+use 。 52 0
+clear 0
+use a 54 0
+use b 37 1
+use 。 28 1
+use a 53 0
+use x 3 0
+use b 21 1
+use ！ 41 1
+use b 4 1
+use b 7 0
+use c 27 1
+use ！ 29 1
+use c 12 0
+use ！ 46 1
+use a 48 1
+use x 0 1
+use b 56 1
+use 。 50 1
+use c 36 1
+use x 35 1
+use x 45 1
+use x 31 1
+use ！ 43 1
+use 。 1 1
+load 1 b。！。c 49,8
+use x 26 1
+use b 9 0
+use b 22 0
+use b 13 1
+use b 19 0
+load 1 ！x！cc。 
+clear 0
+use c 27 1
+use ！ 10 1
+use b 55 1
+use x 20 1
+use ！ 6 1
+use 。 32 1
+use c 28 0
+load 2 cx。。 46
+use b 12 1
+clear 0
+use x 12 1
+clear 0
+use x 20 1
+use ！ 21 0
+use c 16 1
+use a 28 1
+clear 0
+use 。 47 1
+use b 27 1
+use 。 50 1
+use b 13 0
+use ！ 1 1
+use 。 58 1
+use x 13 1
+use c 22 0
+clear 38
+clear 4
+use a 39 1
+use c 2 1
+use b 45 1
+use a 35 1
+new
+use c 45 0
+use b 47 0
+use b 56 1
+use c 24 0
+load 2 x！b 39,51,4,37
+use 。 0 1
+load 4 b 15,51,25,2,8,2
+use a 39 1
+use x 7 1
+clear 0
+use c 48 1
+use b 7 1
+use c 33 1
+load 1 ！ 59,8,22
+use ！ 51 1
+use ！ 59 0
+load 5 。a。 7,8,32
+use a 32 1
+use 。 29 1
+clear 0
+use b 11 1
+use c 23 1
+use ！ 23 1
+use x 42 1
+use a 13 1
+use x 33 1
+load 2 a。bxx。 38,50,8,9,59,33
+use ！ 1 1
+use b 51 1
+use b 2 0
+use c 14 1
+use x 32 0
+use a 25 1
+use c 33 1
+use a 6 1
+use 。 15 1
+use 。 40 0
+use c 51 1
+use a 28 1
+use b 59 0
+use ！ 36 1
+use c 16 1
+use b 21 0
+load 1 abxa 
+load 5 b 57,15,45,54,10
+use a 47 1
+clear 33
+use ！ 55 1
+use a 52 1
+use x 35 1
+clear 0
+use 。 53 0
+use c 24 1
+use ！ 59 0
+use b 36 1
+load 5 bcacx 
+load 1  57,33,33
+use 。 38 1
+use a 32 0
+use b 13 1
+use b 39 1
+use b 27 1
+use b 3 1
+use 。 32 1
+load 1 c 19,27,22,26
+load 5 。x。cc 14,11,55
+use b 22 0
+use 。 20 1
+use ！ 22 1
+use x 9 0
+use ！ 26 1
+clear 0
+use ！ 54 0
+use a 13 0
+use a 57 1
+use c 40 1
+use b 31 1
+use a 11 1
+load 3  47,2,54,20,43,4
+use x 20 1
+use ！ 8 1
+load 1 ab！。。c 57,28
+use 。 18 1
+use ！ 5 1
+use x 40 0
+use b 55 1
+use b 19 1
+use 。 12 1
+use a 17 1
+use x 5 1
+use x 59 1
+use 。 23 1
+use c 6 0
+use x 53 1
+use x 20 1
+load 1 ！aaaba 54,20,17,42,51,55
+use a 40 0
+use b 0 1
+use c 7 1
+use c 23 1
+use ！ 34 0
+use c 24 0
+use c 50 1
+use ！ 10 1
+load 5 x 20,44
+use x 32 0
+use ！ 14 1
+load 1 。 12
+use ！ 53 1
+use c 48 1
+use ！ 29 1
+use x 16 1
+use b 59 1
+use ！ 21 1
+use ！ 58 0
+use b 21 0
+use x 51 1
+clear 0
+use a 36 1
+new
+use ！ 21 1
+use x 37 1
+use x 6 0
+use c 14 1
+clear 0
+use a 7 1
+use c 0 0
+use a 12 0
+use x 13 0
+use ！ 26 1
+use b 26 1
+load 5 a！ 16,56,48,8,50
+use x 5 1
+clear 0
+use a 39 0
+use b 24 1
+use ！ 4 0
+use b 50 1
+use x 57 0
+use x 20 1
+load 5 xax。ac 47,15,49,56
+use 。 47 0
+use a 28 1
+use a 41 0
+use 。 33 1
+use ！ 38 1
+use 。 37 1
+use 。 41 0
+clear 6
+use c 20 1
+use 。 4 1
+clear 0
+clear 0
+clear 7
+load 4 xc 50,4,9,12,5
+clear 0
+use ！ 25 1
+use c 43 1
+use 。 23 1
+new
+use x 50 1
+use c 52 1
+use a 34 0
+clear 0
+use c 25 1
+use 。 26 1
+use ！ 35 1
+use x 40 0
+use x 9 1
+use c 41 1
+use 。 26 1
+use c 0 1
+load 3  
+use 。 43 1
+use b 48 1
+use c 5 1
+use a 34 1
+new
+use a 50 1
+use ！ 29 1
+use c 22 0
+use 。 2 1
+use x 20 1
+use ！ 49 0
+use x 29 1
+use 。 9 0
+use 。 7 1
+use x 18 0
+use b 59 1
+clear 36
+load 3 a！xb 33,32,56,19,5,35
+use x 50 1
+use x 55 0
+use x 37 1
+use a 55 1
+use ！ 1 1
+use x 36 1
+use c 13 1
+use a 55 0
+use ！ 39 1
+load 1 acc。b！ 16,41,13,29,19
+use ！ 54 1
+use ！ 6 1
+use x 57 1
+use a 39 1
+use x 27 1
+use 。 21 1
+use c 12 0
+use x 54 1
+clear 37
+use c 55 1
+use c 23 1
+use c 27 1
+use 。 26 1
+load 4 bc！c。a 4
+use ！ 11 1
+use ！ 30 1
+use a 42 1
+use b 28 1
+clear 0
+use c 57 1
+use x 30 0
+use b 59 1
+use b 37 1
+new
+use x 51 1
+use 。 52 1
+use c 12 0
+use b 7 0
+use 。 29 0
+use a 54 1
+use 。 36 1
+use a 36 1
+use x 20 1
+clear 0
+use x 48 1
+use 。 31 1
+use ！ 19 1
+use ！ 2 0
+use b 26 1
+use c 8 0
+load 4 x！c！ 20,33,22
+load 4 。c。a 49
+use c 56 1
+use 。 45 1
+use b 21 1
+use a 4 1
+use ！ 2 1
+clear 18
+use a 13 1
+use b 43 1
+use ！ 56 1
+use a 52 1
+new
+use x 30 0
+use b 56 1
+use b 5 0
+use 。 35 1
+clear 35
+use a 48 1
+use x 22 1
+use b 45 1
+use x 33 1
+use c 28 1
+use x 16 0
+use ！ 36 1
+use c 44 0
+use x 34 1
+use x 1 1
+use a 19 1
+use 。 43 0
+use x 3 1
+use a 56 1
+load 3 aba。ca 16,27,39
+clear 55
+use ！ 33 1
+use ！ 5 0
+clear 0
+use 。 18 1
+use ！ 52 0
+use x 23 1
+use ！ 2 1
+use 。 21 1
+new
+use b 31 1
+use 。 26 1
+use 。 33 1
+use 。 29 0
+use c 5 1
+use a 14 0
+use b 47 1
+use c 25 1
+use a 27 1
+load 4  
+use x 3 1
+use a 3 1
+use x 58 1
+use a 41 1
+use c 33 0
+use ！ 59 1
+use c 30 0
+use a 30 1
+clear 46
+clear 0
+use 。 16 1
+use a 16 1
+use c 59 1
+use c 50 0
+use c 35 1
+use 。 1 1
+clear 0
+use a 57 1
+load 4 。。 2,59,54,45
+use ！ 31 1
+use a 48 1
+use c 59 1
+use ！ 28 1
+use a 23 0
+use ！ 53 1
+use ！ 44 1
+new
+use b 7 1
+use ！ 14 0
+use ！ 58 1
+clear 0
+use ！ 22 1
+clear 0
+clear 0
+use x 40 0
+use c 27 0
+use ！ 16 1
+use ！ 48 0
+use c 40 0
+use x 18 1
+use a 11 0
+load 1 bax！c 50,54,10,15
+use ！ 58 1
+load 3 acc 30,44,53
+new
+use ！ 58 1
+use a 25 1
+use b 5 1
+use 。 1 1
+use 。 18 0
+use a 32 0
+use ！ 31 1
+use ！ 16 1
+use ！ 28 1
+use b 48 1
+use 。 17 1
+use ！ 11 1
+use ！ 43 1
+use a 54 1
+use c 48 1
+load 2 xbbcb 25
+use b 28 1
+use 。 33 0
+use 。 52 1
+use b 4 1
+new
+use a 5 1
+use 。 13 1
+use x 2 1
+clear 0
+use c 38 0
+use 。 20 1
+use c 25 1
+use ！ 32 1
+use b 0 1
+use a 56 1
+use x 28 1
+use ！ 23 1
+load 1 ！ab。c 12,26,11,43,58
+new
+use 。 33 1
+clear 48
+load 4 cc 52,38,0,8,36,22
+use a 35 1
+use a 50 0
+use a 3 1
+load 4  56,58,36,17
+use ！ 36 0
+use x 56 0
+load 4 ca！！x 22,23,50,50,25,2
+use a 35 1
+use a 16 1
+use 。 49 1
+load 4 cb！x 5,5,24,22
+use c 7 1
+use a 53 0
+use 。 46 1
+use a 30 0
+clear 0
+use a 29 1
+use 。 22 1
+load 3 。cb 2,51
+use x 57 0
+use b 31 0
+use b 9 1
+load 5 aac！ 46,33,20,19,17,52
+use b 13 1
+use b 48 1
+use b 53 1
+use ！ 6 1
+use x 18 1
+use 。 25 1
+use x 56 1
+load 2 bx！！ 
+use ！ 38 1
+load 5  5,56,31,39,0
+use a 31 0
+use ！ 7 1
+clear 24
+use a 16 1
+use b 27 1
+use b 17 1
+use b 55 1
+use b 37 1
+use b 37 1
+use 。 3 1
+use a 19 0
+use b 30 1
+load 2 b 9,12,15,30,2
+use x 15 0
+use b 48 1
+use x 11 1
+use b 50 1
+load 5 ！b。c 21,44,44,35,15
+use b 7 1
+load 3 ca 15,42,46
+use ！ 47 1
+use ！ 6 1
+load 1 c 10,54
+use b 6 1
+use c 14 0
+use b 59 1
+use ！ 4 1
+use a 21 0
+load 4 bx！c 17
+use a 1 1
+use x 8 1
+use x 25 1
+use a 20 1
+use 。 41 1
+use 。 33 1
+use x 49 1
+use 。 20 1
+use ！ 28 1
+clear 58
+use ！ 44 0
+load 4 ax！ 0,38,16
+use x 24 0
+use ！ 27 1
+use x 52 1
+load 2 ！aca 24,43,3,23,36
+use a 35 1
+use c 42 0
+use b 24 1
+use a 54 1
+use b 44 1
+use 。 9 0
+use ！ 3 1
+use 。 51 1
+use x 38 1
+clear 0
+use a 59 0
+use x 35 0
+use a 39 0
+use 。 26 1
+use c 49 1
+use ！ 58 1
+use ！ 15 1
+use x 48 1
+clear 41
+use x 56 0
+use x 40 1
+use c 46 0
+use x 46 1
+use ！ 46 1
+use x 27 0
+use a 4 1
+use ！ 39 0
+use ！ 14 1
+use a 0 1
+use ！ 28 1
+use 。 26 1
+use x 59 1
+use a 11 1
+use a 31 1
+use ！ 1 0
+use c 18 1
+use 。 21 1
+use 。 1 1
+use c 34 1
+use 。 55 1
+use x 46 1
+use c 5 1
+use a 3 1
+use c 26 1
+use x 47 1
+clear 0
+use a 49 1
+use 。 54 0
+use ！ 52 1
+use b 45 0
+use b 5 1
+use a 37 0
+use ！ 43 1
+use x 50 1
+load 3 ！cba 29,13
+use ！ 38 1
+load 5 。b 48,36,35,40,3
+use 。 35 1
+use b 22 0
+use a 3 0
+clear 34
+use a 1 0
+use b 54 1
+load 4 c！。。b 44,38,27,47,59,52
+load 5 ！ 
+use x 36 1
+use 。 13 1
+use 。 49 1
+load 3 baca！ 57
+clear 0
+use ！ 33 0
+use x 11 1
+use b 27 0
+use 。 52 1
+load 2 xa 
+use 。 54 1
+use x 52 1
+clear 0
+use a 8 1
+use x 2 1
+use c 3 0
+load 1 b！。x！ 43,11,47,53,40
+use a 8 1
+use ！ 43 1
+use a 37 0
+use 。 58 0
+load 2  24,12
+use c 4 0
+clear 0
+use a 41 1
+use a 54 1
+use ！ 1 1
+use a 50 1
+use b 2 0
+use a 47 1
+use a 39 0
+load 5 ba 46,16,28,19,45,23
+use ！ 6 1
+use c 48 1
+use x 28 1
+use 。 5 1
+use ！ 6 1
+use a 37 1
+load 4 ！ax 6,13,44,51,33
+use c 13 1
+use x 44 1
+load 4 a。xc。b 29,11,46,3,33
+clear 0
+use x 44 0
+use x 2 0
+use x 43 1
+use c 33 1
+use a 31 1
+use b 15 1
+use c 13 1
+use b 36 1
+use b 11 1
+use b 29 1
+use x 33 1
+use x 6 0
+use b 6 0
+use c 1 1
+use ！ 23 1
+use a 21 1
+use c 4 0
+use a 4 1
+use c 37 1
+use 。 36 1
+use 。 31 1
+clear 0
+use 。 56 1
+new
+use x 22 1
+use a 55 1
+use ！ 25 1
+use ！ 22 1
+use ！ 17 0
+use c 55 1
+load 4  43,7,54,2
+clear 32
+use b 3 1
+load 2  43,29,41,47,58
+use b 19 1
+use x 31 1
+use c 6 1
+use a 9 1
+use 。 41 0
+clear 8
+use ！ 9 1
+use c 22 0
+use c 6 1
+use x 33 0
+use x 50 0
+use c 56 1
+use a 56 1
+use 。 54 1
+use c 7 0
+load 5 xc 29
+use a 56 0
+use x 12 0
+clear 0
+use 。 18 0
+load 1 b。xbc！ 
+use b 58 0
+use c 53 1
+use b 41 0
+load 4 x！ 25,30,58
+load 2 ！！c！ca 28,0,59,54
+load 2 x 35,25,23,24,21
+load 1 ！bcb 8,7,7,54,27
+use ！ 36 1
+load 5 x 57,57
+use x 50 1
+use b 4 1
+use 。 46 1
+use c 35 0
+use 。 21 1
+use x 29 1
+use 。 31 0
+use 。 56 0
+use x 3 1
+use b 2 1
+use b 19 0
+use a 22 0
+use 。 6 1
+load 3 x。x！ 47,48,54,37,18
+use ！ 0 0
+clear 0
+use ！ 32 1
+use c 30 0
+use b 39 1
+clear 0
+use 。 9 1
+new
+use ！ 29 1
+use b 47 0
+clear 48
+use a 46 0
+use a 15 1
+use ！ 41 1
+use 。 4 1
+use 。 8 1
+use 。 24 1
+use b 1 1
+use a 54 0
+use b 54 0
+use a 55 1
+load 5  47
+clear 35
+use a 4 0
+load 1 aaax 33,45,27,53,36
+use a 30 1
+use ！ 22 1
+use x 56 1
+use a 13 1
+use b 3 1
+use ！ 43 1
+use c 58 0
+use 。 26 1
+use ！ 42 1
+use c 17 1
+use c 37 1
+use ！ 59 1
+use x 6 1
+use 。 59 1
+use 。 19 1
+new
+load 3 ！cbx 19
+use b 47 1
+use a 11 1
+clear 0
+use a 58 1
+use ！ 28 1
+clear 28
+use c 55 1
+clear 17
+use 。 19 1
+load 1 bb 0,14,31,56,49
+use b 20 0
+load 5 c！xax！ 
+use b 39 1
+use c 40 1
+use a 3 0
+use x 39 0
+use x 7 1
+load 2 。cac 6,30,27,22
+use c 58 0
+use ！ 26 1
+clear 0
+use x 45 1
+use a 44 0
+use a 55 1
+use ！ 24 0
+clear 0
+use x 35 1
+use ！ 13 1
+use ！ 47 1
+clear 0
+use c 58 1
+use b 40 0
+use ！ 47 1
+clear 0
+use x 12 1
+use c 9 1
+load 4 xaaa 14,57,27
+use 。 35 1
+use a 53 1
+use b 18 0
+clear 27
+use 。 29 1
+use ！ 43 0
+use 。 3 1
+use c 44 1
+use a 17 1
+use ！ 16 0
+use 。 47 1
+use b 17 0
+use ！ 4 1
+use 。 4 1
+use x 11 1
+use c 14 1
+use b 57 1
+use x 0 1
+use b 53 1
+use 。 14 1
+use b 26 1
+use b 1 1
+use ！ 38 0
+use ！ 52 0
+use x 27 1
+use 。 38 0
+use c 49 1
+use c 1 1
+clear 0
+use 。 6 1
+clear 54
+use ！ 8 1
+clear 0
+use c 41 0
+use b 3 1
+clear 0
+use a 37 1
+use x 16 0
+use a 47 1
+use b 37 0
+new
+use a 42 0
+use b 8 1
+use b 15 1
+use b 14 1
+use x 40 0
+use b 56 1
+use b 51 0
+use a 34 1
+use b 56 1
+use x 42 1
+use a 1 1
+use a 35 0
+use 。 20 1
+use ！ 13 1
+load 1 a 22,51
+use b 17 1
+use x 55 1
+use x 16 1
+use x 51 0
+use 。 28 0
+use c 45 0
+use b 34 1
+load 4 a！a 31
+use b 14 1
+use ！ 56 1
+use c 27 1
+new
+use ！ 37 1
+use ！ 59 0
+load 3 bx 19
+clear 0
+use b 29 1
+use x 55 1
+use 。 3 1
+use 。 3 1
+use c 1 1
+use c 0 1
+new
+use a 3 1
+load 4 。 44,29
+use x 7 1
+load 2 。a。！a 
+use a 5 1
+use b 28 1
+use ！ 32 1
+clear 0
+use x 22 1
+use b 14 1
+use 。 53 0
+use ！ 41 1
+use x 1 0
+use c 58 1
+use ！ 32 1
+use ！ 11 1
+load 3  24,59,43
+use ！ 15 1
+use ！ 36 1
+clear 0
+use ！ 42 1
+use a 28 0
+use a 55 1
+use a 10 1
+clear 27
+load 5  52,41,29,40
+use a 59 1
+use b 54 1
+use ！ 55 1
+use c 8 1
+use c 53 1
+clear 0
+use b 13 1
+clear 38
+use x 22 1
+use a 12 1
+use b 4 0
+use 。 29 1
+use b 59 1
+use b 39 1
+clear 30
+clear 0
+use x 0 0
+use 。 59 1
+clear 0
+use 。 12 1
+use x 26 0
+use a 44 1
+clear 51

@@ -25,6 +25,7 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.rs.RustSceneTyping
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.data.InputFeedbacks
@@ -49,7 +50,6 @@ import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
 import org.fcitx.fcitx5.android.input.preedit.PreeditComponent
-import org.fcitx.fcitx5.android.input.scene.SceneTyping
 import org.fcitx.fcitx5.android.input.wm.EssentialWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
@@ -408,7 +408,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         syncLock()
         address = RustKeyRules.addressKeys(traits)
         multiLine = traits.showsLines
-        typingField = SceneTyping.field(traits, service.inPasswordField)
+        typingField = RustSceneTyping.field(traits, service.inPasswordField)
         typingChanged()
         currentKeyboard?.address = address
         currentKeyboard?.inMultiLineField = multiLine
@@ -446,7 +446,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     private var typingField: String? = null
 
     private fun typingChanged() {
-        val scenes = SceneTyping.scenes(typingIm, typingField)
+        val scenes = RustSceneTyping.scenes(typingIm, typingField)
         SceneEnvs.typing = scenes
     }
 

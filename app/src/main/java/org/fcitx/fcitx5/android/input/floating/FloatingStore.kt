@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.floating
 
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.rs.RustFloating
 import org.fcitx.fcitx5.android.input.floating.FloatingKeyboard.Spot
 
 /** No view needed, so the keyboard's size is known before its view is (KeyboardArea.floatingSize). */
@@ -18,8 +19,8 @@ object FloatingStore {
     /** Else the one place 0.6.0 kept. */
     fun spot(landscape: Boolean): Spot = prefs.run {
         val old = Spot(floatingKeyboardX.getValue(), floatingKeyboardY.getValue())
-        if (landscape) FloatingKeyboard.keptSpot(floatingLandscapeX.getValue(), floatingLandscapeY.getValue(), old)
-        else FloatingKeyboard.keptSpot(floatingPortraitX.getValue(), floatingPortraitY.getValue(), old)
+        if (landscape) RustFloating.keptSpot(floatingLandscapeX.getValue(), floatingLandscapeY.getValue(), old)
+        else RustFloating.keptSpot(floatingPortraitX.getValue(), floatingPortraitY.getValue(), old)
     }
 
     fun keepSpot(landscape: Boolean, spot: Spot) = prefs.run {

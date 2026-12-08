@@ -15,7 +15,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
-import org.fcitx.fcitx5.android.input.floating.FloatingKeyboard
+import org.fcitx.fcitx5.android.engine.rs.RustFloating
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.keyboardCompact
 import org.fcitx.fcitx5.android.input.theme.NavbarTint
@@ -67,7 +67,7 @@ object SceneWindow {
                 compact -> keys.gap.vCompact
                 else -> keys.gap.v
             }
-            val radius = FloatingKeyboard.cornerDp(keys.radiusDp, if (land) keys.gap.hLand else keys.gap.h, v, keys.blocks)
+            val radius = RustFloating.cornerDp(keys.radiusDp, if (land) keys.gap.hLand else keys.gap.h, v, keys.blocks)
             WindowLooks.Frame(radius.toDouble(), false, null, WindowLooks.ELEVATION_DP, null)
         }
 

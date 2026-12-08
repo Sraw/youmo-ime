@@ -27,6 +27,8 @@ import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustMotion
+import org.fcitx.fcitx5.android.engine.rs.RustNoticeState
 import org.fcitx.fcitx5.android.input.Contrast
 import org.fcitx.fcitx5.android.input.NoticeState
 import org.fcitx.fcitx5.android.input.UndoChipPlacement
@@ -72,7 +74,7 @@ class UndoChip(
 
     private var row: View? = null
 
-    private val state = NoticeState<Undo>()
+    private val state = RustNoticeState<Undo>()
 
     private var slide = Slide.Up
 
@@ -97,6 +99,9 @@ class UndoChip(
     private var shownFor = 0L
 
     val showing: Boolean get() = window?.isShowing == true
+
+    /** [showing], hidden under a menu or on its way out: what is typed may still put it away. */
+    val up: Boolean get() = window != null
 
     /** One said in its place would lapse it. */
     val holdsUndo: Boolean get() = state.holdsUndo
@@ -222,7 +227,7 @@ class UndoChip(
         state.dismiss()?.lapsed?.invoke()
         val shown = window ?: return
         val box = box ?: return gone()
-        val ms = if (animated && shown.isShowing) Motion.Medium.exit(motion()) else 0L
+        val ms = if (animated && shown.isShowing) RustMotion.exit(Motion.Medium, motion()) else 0L
         val fromAlpha = box.alpha
         val fromX = box.translationX
         val fromY = box.translationY
@@ -270,7 +275,7 @@ class UndoChip(
         // the window is the chip's size, so what has not slid out is cut at its edge, as if from behind it
         val (fromX, fromY) = offset()
         box.alpha = 0f
-        animate(Motion.Medium.enter(motion()), Motion.Curve.Enter, end = ::reposition) { t ->
+        animate(RustMotion.enter(Motion.Medium, motion()), Motion.Curve.Enter, end = ::reposition) { t ->
             box.alpha = t
             box.translationX = fromX * (1 - t)
             box.translationY = fromY * (1 - t)
@@ -302,7 +307,7 @@ class UndoChip(
         val boxAlpha = box.alpha
         val boxX = box.translationX
         val boxY = box.translationY
-        animate(Motion.Short.enter(motion()), Motion.Curve.Move, end = { old?.let(box::removeView); reposition() }) { t ->
+        animate(RustMotion.enter(Motion.Short, motion()), Motion.Curve.Move, end = { old?.let(box::removeView); reposition() }) { t ->
             windowLeft = lerp(from.left, target.left, t)
             windowTop = lerp(from.top, target.top, t)
             windowWidth = lerp(from.width, target.width, t)

@@ -23,6 +23,7 @@ import androidx.transition.TransitionManager
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.input.bar.BarIcons
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
@@ -183,8 +184,8 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
     fun show(page: ClipboardPage, shows: ClipboardShows, searching: Boolean = false) {
         Timber.d("Switch clipboard to $page $shows")
         val motion = motionSettings()
-        if (motion.animates)
-            TransitionManager.beginDelayedTransition(root, Fade().apply { duration = Motion.Medium.enter(motion) })
+        if (RustMotion.animates(motion))
+            TransitionManager.beginDelayedTransition(root, Fade().apply { duration = RustMotion.enter(Motion.Medium, motion) })
         viewAnimator.displayedChild = when (shows) {
             ClipboardShows.List -> if (page == ClipboardPage.Recent) 0 else 1
             ClipboardShows.Empty -> if (page == ClipboardPage.Recent) 2 else 3

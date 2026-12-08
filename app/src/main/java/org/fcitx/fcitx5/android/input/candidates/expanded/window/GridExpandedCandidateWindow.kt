@@ -27,9 +27,8 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.input.bar.ExpandButtonStateMachine.BooleanKey.ExpandedCandidatesEmpty
-import org.fcitx.fcitx5.android.input.bar.ExpandButtonStateMachine.TransitionEvent.ExpandedCandidatesAttached
-import org.fcitx.fcitx5.android.input.bar.ExpandButtonStateMachine.TransitionEvent.ExpandedCandidatesDetached
+import org.fcitx.fcitx5.android.engine.rs.RustBar
+import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.broadcast.PreeditEmptyStateComponent
@@ -71,7 +70,7 @@ class GridExpandedCandidateWindow :
 
     companion object {
         /** More where the window is 横屏, a wide one upright too. */
-        fun spanCount(context: Context): Int = if (KeyboardArea.landscape(context)) 8 else 6
+        fun spanCount(context: Context): Int = RustBar.columns(KeyboardArea.landscape(context))
     }
 
     private val imeScope by manager.imeScope()
@@ -88,7 +87,7 @@ class GridExpandedCandidateWindow :
     private val prefs = AppPrefs.getInstance()
 
     // 移除动画 does not scale RecyclerView's scroller, as it does an animator
-    private val animates: Boolean get() = motionSettings().animates
+    private val animates: Boolean get() = RustMotion.animates(motionSettings())
 
     private lateinit var candidateLayout: ExpandedCandidateLayout
 
@@ -111,12 +110,12 @@ class GridExpandedCandidateWindow :
     private fun lastFullyVisible() = layoutManager.findLastCompletelyVisibleItemPosition()
 
     override fun enterAnimation(lastWindow: InputWindow): Transition = Slide(Gravity.TOP).apply {
-        duration = Motion.Long.enter(motionSettings())
+        duration = RustMotion.enter(Motion.Long, motionSettings())
         interpolator = Motion.Curve.Enter.interpolator
     }
 
     override fun exitAnimation(nextWindow: InputWindow): Transition = Slide(Gravity.TOP).apply {
-        duration = Motion.Long.exit(motionSettings())
+        duration = RustMotion.exit(Motion.Long, motionSettings())
         interpolator = Motion.Curve.Exit.interpolator
     }
 
@@ -235,7 +234,7 @@ class GridExpandedCandidateWindow :
     }
 
     override fun onAttached() {
-        bar.expandButtonStateMachine.push(ExpandedCandidatesAttached)
+        bar.expandButton.attached()
         // above the keyboard for the hint's own 2 s; counted only once said. Not over a notice with 撤销, which it
         // would lapse, the act then standing untaken: said at a later opening instead
         val shown = prefs.internal.strokePageHintShown
@@ -283,10 +282,7 @@ class GridExpandedCandidateWindow :
     }
 
     override fun onDetached() {
-        bar.expandButtonStateMachine.push(
-            ExpandedCandidatesDetached,
-            ExpandedCandidatesEmpty to (horizontalCandidate.adapter.total == adapter.offset)
-        )
+        bar.expandButton.detached(empty = horizontalCandidate.adapter.total == adapter.offset)
         candidatesSubmitJob?.cancel()
         offsetJob?.cancel()
         candidateLayout.embeddedKeyboard.keyActionListener = null

@@ -19,21 +19,17 @@ import androidx.customview.widget.ExploreByTouchHelper
 import org.fcitx.fcitx5.android.data.theme.BoardImages
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustSceneA11y
 import org.fcitx.fcitx5.android.engine.rs.RustScenes
 import org.fcitx.fcitx5.android.input.scene.CanvasFrame
 import org.fcitx.fcitx5.android.scene.Parsed
-import org.fcitx.fcitx5.android.scene.Box
-import org.fcitx.fcitx5.android.scene.KeyNode
-import org.fcitx.fcitx5.android.scene.KeyState
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.Scene
 import org.fcitx.fcitx5.android.scene.engine.Env
 import org.fcitx.fcitx5.android.scene.engine.Input
 import org.fcitx.fcitx5.android.scene.engine.TextMeasurer
 import timber.log.Timber
-import kotlin.math.ceil
 import kotlin.math.floor
-import kotlin.math.roundToInt
 
 /** Each popup's scene made in the environment the keyboard is in now, so its looks are the keyboard's. */
 class PopupScenes(
@@ -111,10 +107,8 @@ class PopupSceneView internal constructor(context: Context, painter: (View) -> S
             field = value
             outset.setEmpty()
             if (value != null) {
-                // a text or an icon stays in its cell, and CanvasFrame's guess of a text's ink is wide
-                val ops = (value.base + value.keys.flatMap { it.ops(false) }).filter { it !is Op.Text && it !is Op.Icon }
-                val e = CanvasFrame.extent(Box(0.0, 0.0, value.width, value.height), ops, EDGE_PX)
-                outset.set(ceil(-e.left).toInt().coerceAtLeast(0), ceil(-e.top).toInt().coerceAtLeast(0), ceil(e.right - value.width).toInt().coerceAtLeast(0), ceil(e.bottom - value.height).toInt().coerceAtLeast(0))
+                val out = CanvasFrame.popupOutset(value)
+                outset.set(out[0], out[1], out[2], out[3])
             }
             // a focus moved draws again, its size the same; its shadow's reach is its size too
             if (outset != before) onOutsetChanged?.invoke(before, Rect(outset))
@@ -146,59 +140,48 @@ class PopupSceneView internal constructor(context: Context, painter: (View) -> S
     private inner class Speech : ExploreByTouchHelper(this) {
         val reading = NodeReading({ resources.configuration.locales[0] }, ::sendEventForVirtualView)
 
-        override fun getVirtualViewAt(x: Float, y: Float): Int {
-            val keys = scene?.keys ?: return INVALID_ID
-            val at = keys.indexOfFirst { spoken(it) && it.bounds.contains(x.toDouble() - outset.left, y.toDouble() - outset.top) }
-            return if (at < 0) INVALID_ID else at
-        }
+        override fun getVirtualViewAt(x: Float, y: Float): Int =
+            scene?.let { RustSceneA11y.popupAt(it, outset.left, outset.top, x.toDouble(), y.toDouble()) }?.takeIf { it >= 0 } ?: INVALID_ID
 
         override fun getVisibleVirtualViews(virtualViewIds: MutableList<Int>) {
-            scene?.keys?.forEachIndexed { i, k -> if (spoken(k)) virtualViewIds += i }
+            nodes().mapTo(virtualViewIds) { it.key }
         }
 
         override fun onPopulateNodeForVirtualView(virtualViewId: Int, node: AccessibilityNodeInfoCompat) {
-            val k = scene?.keys?.getOrNull(virtualViewId)
-            val b = k?.bounds
             // asked of a key gone with the last scene: a node there must still have bounds and words
-            node.contentDescription = k?.let(::words).orEmpty()
-            node.text = k?.label.orEmpty()
+            val k = nodes().find { it.key == virtualViewId }
+            node.contentDescription = k?.words.orEmpty()
+            node.text = k?.text.orEmpty()
             @Suppress("DEPRECATION")
-            node.setBoundsInParent(
-                if (b == null) Rect() else Rect(
-                    b.left.roundToInt() + outset.left, b.top.roundToInt() + outset.top,
-                    b.right.roundToInt() + outset.left, b.bottom.roundToInt() + outset.top,
-                ),
-            )
-            node.isSelected = k != null && KeyState.Selected in k.states
-            node.isEnabled = k != null && KeyState.Disabled !in k.states
-            node.className = if (k != null && k.ops(false).any { it is Op.Icon }) IMAGE_CLASS else TEXT_CLASS
+            node.setBoundsInParent(k?.bounds?.let { Rect(it[0], it[1], it[2], it[3]) } ?: Rect())
+            node.isSelected = k?.selected == true
+            node.isEnabled = k?.enabled == true
+            node.className = if (k?.image == true) IMAGE_CLASS else TEXT_CLASS
             // not a TextView's line or page: one line, no page
-            reading.node(virtualViewId, k?.let(::words), node)
+            reading.node(virtualViewId, k?.words, node)
         }
 
         override fun onPopulateEventForVirtualView(virtualViewId: Int, event: AccessibilityEvent) {
-            reading.populate(virtualViewId, scene?.keys?.getOrNull(virtualViewId)?.let(::words), event)
+            reading.populate(virtualViewId, words(virtualViewId), event)
         }
 
         // picked as the finger lifts (PopupComponent): nothing done here
         override fun onPerformActionForVirtualView(virtualViewId: Int, action: Int, arguments: Bundle?): Boolean =
-            reading.perform(virtualViewId, scene?.keys?.getOrNull(virtualViewId)?.let(::words), action, arguments) ?: false
+            reading.perform(virtualViewId, words(virtualViewId), action, arguments) ?: false
     }
 
-    private fun words(k: KeyNode): String? = (k.a11y ?: k.label)?.takeIf { it.isNotEmpty() }
+    private fun nodes() = scene?.let { RustSceneA11y.popupNodes(it, outset.left, outset.top) }.orEmpty()
 
-    private fun spoken(k: KeyNode) = words(k) != null
+    private fun words(key: Int): String? = nodes().find { it.key == key }?.words
 
     /** For tests. */
     @VisibleForTesting
     fun spokenKeys(): List<AccessibilityNodeInfoCompat> {
         val provider = speech.getAccessibilityNodeProvider(this) ?: return emptyList()
-        return scene?.keys.orEmpty().indices.filter { spoken(scene!!.keys[it]) }.mapNotNull { provider.createAccessibilityNodeInfo(it) }
+        return nodes().mapNotNull { provider.createAccessibilityNodeInfo(it.key) }
     }
 
     private companion object {
-        // for the edges' anti-aliasing, as a key's node has
-        const val EDGE_PX = 2.0
 
         const val TEXT_CLASS = "android.widget.TextView"
         const val IMAGE_CLASS = "android.widget.ImageView"

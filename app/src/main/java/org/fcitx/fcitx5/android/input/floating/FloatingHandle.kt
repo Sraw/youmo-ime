@@ -20,6 +20,8 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.view.ViewCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustGripPress
+import org.fcitx.fcitx5.android.engine.rs.RustHandoffTouch
 import org.fcitx.fcitx5.android.input.bar.BarIconDrawables
 import org.fcitx.fcitx5.android.input.bar.BarIcons
 import org.fcitx.fcitx5.android.input.keyboard.canvas.PackIcons
@@ -54,7 +56,7 @@ class FloatingHandle(
         ) : Mode
 
         /** TalkBack's long press, no touch: the grip's middle and none. */
-        class Docked(val onDetach: (rawX: Float, rawY: Float, touch: HandoffTouch?) -> Unit) : Mode
+        class Docked(val onDetach: (rawX: Float, rawY: Float, touch: RustHandoffTouch?) -> Unit) : Mode
     }
 
     /** [end] as it lifts or is taken (a second finger, the system); [step] false at its limit already. */
@@ -80,10 +82,10 @@ class FloatingHandle(
     // on top, the strip's edge against the bar starts no drag or hold: a swipe on the bar's suggestions a bit high moves nothing
     private val barEdge = if (side == FloatingHandleSide.Top) dp(BAR_EDGE_DP) else 0
 
-    private val press = GripPress(slop, dp(GripPress.GRIP_TOUCH_DP).toFloat())
+    private val press = RustGripPress(slop, dp(GripPress.GRIP_TOUCH_DP).toFloat())
 
     // the keys may hold other fingers, split away from here
-    private var touch: HandoffTouch? = null
+    private var touch: RustHandoffTouch? = null
 
     private val detach = Runnable { if (press.fire()) (mode as? Mode.Docked)?.run { onDetach(lastX, lastY, touch) } }
 
@@ -266,7 +268,7 @@ class FloatingHandle(
     private fun hold(e: MotionEvent): Boolean {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                touch = HandoffTouch(e.getPointerId(0))
+                touch = RustHandoffTouch(e.getPointerId(0))
                 lastX = e.rawX
                 lastY = e.rawY
                 if (press.down(e.x, e.y, width.toFloat())) postDelayed(detach, ViewConfiguration.getLongPressTimeout().toLong())

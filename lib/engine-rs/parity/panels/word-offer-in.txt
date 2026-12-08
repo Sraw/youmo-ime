@@ -1,0 +1,6000 @@
+new
+offered 2 世界
+due 011 null
+up
+offered 7 你好
+due 000 好
+due 011 打开世界
+released
+noticed
+offered 1 
+up
+up
+down
+offered 3 开世界
+shown 2
+released
+offered 8 世界
+due 001 null
+shown 8
+up
+offered 4 世界,你好,开世界
+offered 6 
+down
+down
+offered 1 界,开世界,好
+noticed
+hidden
+hidden
+offered 2 开世界,世界,世界
+seen 1001
+up
+up
+up
+up
+due 001 好
+due 011 
+due 000 好
+seen 1000
+released
+up
+noticed
+new
+down
+offered 6 开世界,世界,界
+up
+up
+seen 1
+offered 1 
+hidden
+due 001 null
+due 011 
+due 001 x你好
+shown 1
+seen 1
+hidden
+seen 1
+offered 4 开世界,世界
+offered 6 好
+due 000 null
+offered 2 世界
+up
+shown 1
+shown 4
+seen 999
+offered 8 你好,你好
+offered 1 好
+up
+due 011 打开世界
+noticed
+up
+up
+released
+shown 6
+hidden
+released
+shown 4
+due 001 null
+shown 4
+offered 6 你好,界
+due 101 打开世界
+due 011 null
+seen 1
+due 001 好
+offered 2 界,界
+released
+seen 1001
+seen 999
+due 001 
+up
+released
+up
+offered 3 开世界
+noticed
+seen 1001
+offered 2 
+up
+released
+offered 6 
+seen 999
+seen 1000
+released
+seen 1
+released
+seen 1000
+released
+released
+seen 1
+offered 7 
+withdrawn
+noticed
+hidden
+seen 1001
+offered 5 开世界
+seen 999
+down
+seen 999
+seen 999
+withdrawn
+offered 6 好,你好,你好
+down
+released
+seen 400
+up
+offered 5 界,世界
+shown 0
+seen 1
+offered 4 你好,界
+due 001 x你好
+offered 7 开世界,你好
+offered 2 界,开世界
+up
+due 101 x你好
+withdrawn
+seen 1000
+shown 7
+hidden
+offered 1 开世界
+due 001 打开世界
+due 001 null
+seen 1
+up
+new
+offered 5 
+seen 1001
+up
+up
+up
+seen 400
+up
+shown 8
+shown 6
+seen 999
+offered 2 好
+due 001 x你好
+shown 6
+released
+due 011 打开世界
+shown 3
+offered 8 世界
+shown 7
+offered 1 
+seen 1001
+down
+released
+new
+released
+seen 1
+up
+up
+withdrawn
+up
+offered 2 开世界,界
+due 001 null
+withdrawn
+up
+seen 999
+offered 0 开世界
+offered 6 你好,好,好
+released
+seen 1000
+released
+offered 5 开世界
+down
+seen 1001
+seen 1
+due 001 null
+withdrawn
+offered 0 开世界,开世界,界
+offered 1 
+seen 999
+withdrawn
+offered 0 你好,开世界,世界
+shown 2
+seen 999
+withdrawn
+noticed
+offered 2 界
+withdrawn
+up
+down
+hidden
+seen 1001
+shown 1
+up
+released
+due 000 null
+up
+offered 7 你好
+new
+up
+seen 999
+offered 7 你好,好
+noticed
+released
+seen 999
+offered 0 开世界
+offered 5 开世界,界,好
+hidden
+offered 5 世界
+up
+seen 1000
+seen 400
+up
+noticed
+seen 400
+released
+new
+up
+withdrawn
+seen 1
+offered 2 你好,世界,开世界
+up
+shown 8
+offered 2 界,开世界
+offered 1 开世界,世界,你好
+down
+offered 3 界,界,界
+released
+offered 1 好
+hidden
+withdrawn
+noticed
+up
+seen 1001
+due 001 null
+hidden
+due 001 好
+withdrawn
+up
+shown 4
+up
+shown 5
+offered 0 
+due 001 null
+released
+offered 0 你好,好,好
+offered 3 
+offered 4 开世界,世界
+offered 3 界,开世界
+seen 400
+offered 5 好
+due 000 null
+up
+due 001 打开世界
+seen 1000
+due 001 null
+up
+offered 1 你好,开世界
+up
+shown 0
+offered 7 界,好,开世界
+noticed
+up
+down
+seen 1000
+offered 6 
+offered 0 世界
+due 001 x你好
+seen 1001
+down
+offered 3 你好,你好,界
+released
+hidden
+offered 7 开世界
+shown 0
+offered 6 
+withdrawn
+offered 5 你好,世界
+released
+released
+noticed
+offered 6 界,好,开世界
+seen 1
+offered 6 好,界
+due 001 好
+offered 0 你好,好
+down
+seen 1001
+offered 6 开世界,好
+offered 3 世界,好,世界
+seen 1000
+shown 5
+due 000 null
+hidden
+due 000 好
+due 011 好
+seen 1
+up
+seen 999
+offered 2 好,好
+shown 0
+down
+new
+shown 8
+up
+withdrawn
+seen 999
+released
+seen 400
+offered 6 界,你好
+seen 999
+withdrawn
+offered 5 世界,开世界,界
+seen 999
+hidden
+due 011 打开世界
+up
+offered 3 你好
+shown 1
+up
+offered 0 
+released
+seen 1000
+offered 2 界,世界,好
+seen 400
+noticed
+offered 4 开世界
+offered 7 你好
+up
+due 000 null
+due 011 好
+down
+seen 400
+down
+released
+due 001 null
+shown 1
+released
+shown 5
+seen 1001
+offered 7 好,你好,界
+seen 1000
+up
+offered 4 你好,开世界,好
+noticed
+seen 1000
+seen 1000
+offered 7 
+offered 4 好,世界
+seen 1000
+hidden
+down
+seen 1001
+down
+up
+due 001 null
+seen 1001
+seen 999
+seen 999
+due 001 打开世界
+up
+offered 2 
+seen 400
+offered 3 世界,开世界,界
+due 001 好
+new
+up
+due 000 null
+due 011 
+up
+offered 7 
+offered 4 你好,界,好
+offered 7 你好
+shown 0
+seen 999
+released
+released
+seen 1
+up
+due 000 好
+shown 5
+offered 3 世界
+withdrawn
+noticed
+up
+due 001 x你好
+released
+shown 6
+offered 3 
+released
+down
+offered 1 界,开世界
+shown 4
+offered 6 界,界,好
+shown 5
+down
+hidden
+due 001 null
+up
+seen 999
+due 011 打开世界
+due 101 好
+seen 999
+down
+released
+offered 5 你好,世界
+offered 8 你好
+seen 1
+down
+down
+up
+down
+seen 1
+down
+due 000 x你好
+up
+seen 1001
+shown 5
+offered 3 界,界,好
+down
+noticed
+due 101 null
+up
+down
+offered 6 好,世界
+due 001 
+withdrawn
+seen 1
+up
+up
+due 001 null
+down
+down
+withdrawn
+offered 1 开世界,好,世界
+offered 0 
+offered 1 好,界,世界
+up
+offered 5 
+seen 999
+offered 4 好,开世界,世界
+up
+up
+up
+withdrawn
+noticed
+seen 1000
+seen 1000
+noticed
+seen 1
+offered 0 你好,好,界
+shown 5
+due 011 
+seen 400
+seen 1000
+down
+offered 5 你好,你好
+due 001 
+offered 7 
+released
+up
+offered 8 开世界,好,好
+offered 5 
+shown 7
+shown 2
+released
+up
+seen 999
+offered 3 
+up
+up
+withdrawn
+up
+down
+shown 8
+due 101 
+seen 1000
+up
+released
+withdrawn
+down
+seen 999
+due 001 x你好
+released
+up
+offered 5 开世界,开世界
+up
+noticed
+offered 2 
+up
+due 000 好
+down
+offered 1 界
+shown 3
+seen 1000
+offered 5 界,好
+seen 1000
+down
+seen 400
+offered 0 好,世界
+due 001 x你好
+offered 8 你好
+up
+offered 3 好,好,开世界
+up
+shown 1
+shown 2
+due 001 打开世界
+due 001 好
+up
+offered 3 
+up
+seen 400
+offered 0 世界
+seen 400
+down
+offered 6 
+up
+offered 3 
+shown 5
+released
+up
+shown 8
+due 101 x你好
+seen 400
+withdrawn
+up
+down
+seen 400
+up
+offered 2 你好,开世界
+seen 400
+offered 5 
+withdrawn
+due 101 好
+offered 1 好
+up
+offered 4 好,好
+seen 1
+due 001 好
+offered 7 
+offered 3 
+offered 2 世界,世界
+due 000 
+noticed
+offered 4 
+released
+offered 7 界,开世界,好
+due 101 好
+seen 999
+up
+up
+offered 2 
+due 001 x你好
+up
+due 011 null
+up
+offered 0 
+shown 3
+released
+offered 5 世界,你好
+shown 5
+released
+new
+shown 0
+released
+up
+up
+withdrawn
+hidden
+withdrawn
+released
+up
+up
+seen 999
+due 001 打开世界
+offered 3 好
+up
+shown 1
+offered 0 
+seen 1000
+offered 0 
+seen 1
+due 000 null
+hidden
+released
+due 001 x你好
+down
+seen 1000
+offered 7 
+down
+seen 1000
+offered 7 
+down
+shown 6
+offered 3 世界,你好,你好
+withdrawn
+offered 0 
+seen 400
+due 001 x你好
+offered 0 好,界
+shown 0
+seen 999
+due 001 
+offered 0 世界,世界
+up
+seen 400
+down
+down
+up
+seen 999
+up
+seen 1001
+seen 1
+offered 0 世界,界
+due 000 
+offered 4 开世界
+due 001 打开世界
+released
+up
+due 101 x你好
+due 011 
+released
+withdrawn
+offered 5 世界
+due 001 null
+up
+up
+shown 7
+withdrawn
+offered 8 
+due 001 好
+due 011 好
+seen 1001
+offered 1 好,界,好
+seen 400
+offered 1 世界,你好,你好
+seen 1000
+seen 1
+due 001 
+seen 1
+seen 1000
+offered 7 开世界,界
+released
+due 001 
+offered 6 你好,好,开世界
+up
+seen 1001
+due 001 好
+due 001 打开世界
+down
+up
+seen 1
+offered 5 
+up
+up
+offered 0 界,界,开世界
+offered 0 好,世界
+due 001 好
+up
+shown 0
+seen 1
+up
+noticed
+due 101 打开世界
+seen 1000
+down
+up
+shown 8
+seen 1000
+due 001 null
+withdrawn
+up
+withdrawn
+noticed
+offered 7 世界,好,界
+offered 1 你好,开世界,世界
+offered 7 界
+up
+up
+hidden
+seen 400
+withdrawn
+new
+seen 1
+seen 1001
+hidden
+up
+seen 1001
+due 001 
+released
+withdrawn
+down
+offered 3 界,开世界
+up
+released
+withdrawn
+new
+up
+withdrawn
+due 001 
+due 001 
+offered 1 好,你好
+seen 999
+seen 999
+hidden
+shown 3
+due 001 x你好
+offered 5 好
+offered 1 
+withdrawn
+up
+offered 4 你好
+seen 999
+shown 0
+seen 1001
+seen 400
+seen 1
+withdrawn
+shown 3
+due 001 
+due 000 null
+new
+up
+seen 1
+withdrawn
+due 001 
+released
+offered 6 界
+withdrawn
+due 001 x你好
+withdrawn
+shown 3
+withdrawn
+up
+up
+seen 1001
+offered 7 
+noticed
+withdrawn
+seen 999
+due 001 好
+due 001 
+shown 6
+due 001 null
+withdrawn
+noticed
+offered 2 你好
+down
+seen 999
+withdrawn
+seen 400
+noticed
+shown 4
+offered 3 你好,界
+due 011 null
+hidden
+due 001 null
+due 101 打开世界
+up
+offered 0 你好,开世界,界
+seen 999
+hidden
+offered 5 好,世界
+new
+released
+offered 5 世界
+shown 8
+hidden
+seen 999
+seen 400
+noticed
+due 011 打开世界
+shown 1
+seen 1001
+offered 4 世界,界
+noticed
+due 011 
+due 001 null
+new
+due 000 
+offered 6 开世界
+new
+up
+hidden
+due 001 
+up
+up
+offered 3 开世界,界,你好
+due 101 打开世界
+seen 999
+up
+seen 999
+offered 5 好,开世界,开世界
+up
+offered 7 好,好,开世界
+seen 400
+due 001 打开世界
+seen 1
+seen 999
+due 001 好
+offered 3 世界,开世界,界
+seen 1
+due 001 
+withdrawn
+due 001 好
+noticed
+seen 1
+up
+offered 2 
+down
+seen 1
+due 001 null
+up
+down
+offered 5 
+seen 1
+offered 3 界,你好,开世界
+seen 1
+up
+noticed
+offered 8 好
+offered 7 
+up
+released
+released
+new
+up
+due 001 好
+released
+seen 1001
+down
+offered 6 
+noticed
+due 001 
+seen 1001
+withdrawn
+up
+due 001 null
+seen 1000
+offered 0 
+seen 1001
+released
+offered 1 你好,好
+due 000 好
+offered 6 
+up
+due 001 打开世界
+seen 1
+withdrawn
+seen 1
+offered 8 
+noticed
+seen 1
+offered 5 界,好,界
+offered 7 世界
+offered 4 
+offered 8 世界,界
+due 011 
+offered 1 世界
+due 000 打开世界
+down
+hidden
+withdrawn
+released
+due 011 好
+up
+seen 400
+up
+down
+up
+shown 3
+hidden
+up
+offered 7 开世界,界,你好
+withdrawn
+released
+released
+offered 7 
+offered 6 世界,好
+offered 7 界
+released
+up
+down
+withdrawn
+noticed
+offered 8 开世界,界,界
+withdrawn
+up
+offered 5 
+released
+down
+due 011 打开世界
+due 001 x你好
+up
+shown 8
+noticed
+seen 1
+due 011 打开世界
+offered 7 界
+seen 1001
+offered 8 世界,开世界
+seen 1
+up
+offered 3 开世界
+seen 400
+seen 1001
+up
+down
+seen 999
+released
+noticed
+due 011 
+seen 1001
+due 000 null
+seen 1
+offered 4 
+down
+seen 1
+released
+offered 2 
+seen 1
+due 001 x你好
+seen 1
+hidden
+seen 1000
+up
+seen 1000
+due 011 null
+up
+released
+up
+due 001 好
+due 011 打开世界
+released
+noticed
+offered 8 好,开世界
+up
+up
+offered 1 你好,好
+up
+shown 2
+offered 7 
+offered 3 
+due 001 x你好
+due 001 x你好
+seen 1001
+offered 7 界
+up
+seen 1001
+withdrawn
+shown 5
+due 000 
+up
+withdrawn
+shown 7
+due 101 好
+withdrawn
+shown 5
+withdrawn
+up
+withdrawn
+shown 8
+up
+due 101 
+offered 8 世界,界
+shown 5
+released
+due 011 打开世界
+down
+up
+up
+due 001 null
+down
+noticed
+seen 1000
+hidden
+shown 2
+seen 999
+down
+up
+withdrawn
+withdrawn
+offered 7 开世界,你好
+hidden
+noticed
+down
+seen 1
+noticed
+offered 4 好
+offered 3 好,开世界
+offered 0 世界
+up
+withdrawn
+withdrawn
+released
+new
+due 011 
+offered 5 好,世界
+up
+due 001 好
+hidden
+released
+up
+due 000 
+up
+up
+due 000 好
+seen 400
+up
+up
+up
+noticed
+withdrawn
+shown 8
+shown 5
+up
+offered 1 好,你好
+due 001 
+down
+offered 6 好,开世界
+up
+up
+noticed
+withdrawn
+offered 6 
+shown 8
+offered 8 开世界
+due 101 打开世界
+shown 7
+due 001 好
+offered 1 好,你好,好
+released
+seen 1000
+offered 3 好,好,开世界
+withdrawn
+due 101 null
+down
+offered 2 世界
+up
+withdrawn
+seen 1
+seen 400
+released
+due 000 好
+up
+released
+up
+up
+shown 8
+seen 999
+noticed
+seen 999
+withdrawn
+up
+new
+seen 1000
+due 001 
+hidden
+offered 7 开世界
+released
+up
+up
+offered 1 世界,你好,世界
+offered 8 好,界,开世界
+shown 6
+seen 400
+seen 1
+due 101 打开世界
+up
+seen 1001
+withdrawn
+up
+new
+up
+offered 5 世界,开世界
+offered 0 你好,你好,开世界
+up
+offered 4 
+hidden
+due 000 null
+up
+seen 400
+up
+seen 1
+up
+up
+down
+offered 0 好,好,界
+due 001 
+up
+offered 8 世界
+seen 1
+due 000 x你好
+down
+offered 0 世界,开世界
+seen 1001
+seen 1
+up
+offered 2 世界
+offered 4 世界,世界
+due 001 
+up
+seen 1001
+due 001 打开世界
+down
+noticed
+up
+offered 6 
+noticed
+released
+withdrawn
+offered 2 开世界
+due 001 x你好
+noticed
+seen 999
+offered 2 
+shown 5
+shown 2
+up
+offered 2 你好,世界
+seen 1
+seen 1000
+offered 2 
+offered 6 界,界,界
+up
+seen 1001
+due 001 好
+offered 0 
+withdrawn
+seen 400
+released
+offered 3 
+offered 7 好
+offered 8 
+offered 4 
+withdrawn
+due 001 好
+withdrawn
+offered 4 你好
+up
+noticed
+offered 6 界,你好,开世界
+up
+offered 6 你好
+offered 5 
+seen 1000
+hidden
+seen 400
+up
+offered 1 好
+up
+new
+due 101 null
+seen 1001
+due 001 
+withdrawn
+seen 1000
+offered 3 你好,界,你好
+released
+due 001 x你好
+up
+noticed
+seen 400
+due 001 x你好
+down
+offered 4 你好,你好
+seen 1
+due 101 x你好
+new
+shown 2
+shown 8
+offered 6 
+seen 400
+due 001 
+due 101 null
+released
+shown 8
+offered 1 世界,好,界
+new
+seen 1001
+up
+up
+due 001 x你好
+up
+shown 3
+seen 400
+due 001 好
+due 001 null
+down
+up
+shown 6
+down
+shown 3
+up
+due 101 
+seen 400
+offered 5 界
+down
+offered 8 开世界
+offered 0 界
+seen 1
+seen 999
+noticed
+down
+due 001 
+due 001 好
+up
+seen 999
+up
+seen 1000
+offered 2 界
+released
+withdrawn
+withdrawn
+seen 1001
+up
+up
+withdrawn
+up
+offered 5 开世界
+seen 1001
+withdrawn
+hidden
+down
+withdrawn
+withdrawn
+offered 7 界,世界,开世界
+offered 1 
+hidden
+up
+released
+up
+offered 2 界,好
+up
+offered 2 世界,开世界
+up
+new
+up
+hidden
+up
+offered 8 
+offered 5 
+offered 6 你好,你好
+seen 400
+seen 400
+due 101 打开世界
+seen 1000
+due 101 打开世界
+withdrawn
+shown 7
+released
+up
+withdrawn
+up
+hidden
+offered 6 好,世界,你好
+withdrawn
+shown 4
+up
+hidden
+shown 4
+seen 1
+offered 7 界,你好
+up
+due 000 
+up
+withdrawn
+offered 8 你好,世界
+offered 2 
+offered 8 
+down
+seen 999
+down
+offered 7 界
+seen 999
+due 000 打开世界
+offered 3 
+noticed
+due 000 打开世界
+due 001 打开世界
+due 101 
+down
+offered 1 
+noticed
+seen 999
+due 001 好
+offered 8 你好
+seen 1
+offered 0 
+due 001 null
+due 001 null
+seen 999
+new
+withdrawn
+up
+down
+offered 4 界
+shown 3
+up
+offered 3 开世界,开世界
+due 001 
+offered 6 
+noticed
+released
+up
+noticed
+released
+down
+shown 5
+down
+offered 3 世界
+offered 3 界,好,开世界
+offered 7 
+up
+offered 5 
+offered 4 世界,你好,世界
+released
+withdrawn
+seen 1000
+offered 1 界,你好
+offered 8 世界,开世界
+released
+withdrawn
+shown 2
+withdrawn
+down
+up
+shown 6
+up
+released
+offered 3 你好
+shown 7
+shown 3
+offered 4 
+released
+seen 1000
+offered 5 世界
+offered 7 
+seen 1000
+shown 1
+seen 1
+withdrawn
+due 001 好
+withdrawn
+withdrawn
+offered 5 
+noticed
+down
+shown 4
+up
+released
+released
+up
+withdrawn
+seen 1001
+released
+due 101 打开世界
+hidden
+seen 1000
+offered 4 
+withdrawn
+released
+withdrawn
+due 011 
+seen 1000
+seen 1001
+withdrawn
+up
+offered 2 界,世界,开世界
+offered 2 世界,界,你好
+offered 1 你好,好
+due 001 null
+noticed
+down
+up
+noticed
+offered 0 你好,界,世界
+offered 4 界,世界,界
+seen 400
+due 101 x你好
+offered 8 
+offered 1 好
+due 000 
+due 011 打开世界
+up
+due 101 好
+offered 0 世界
+offered 5 好,好,你好
+up
+released
+up
+down
+seen 1001
+due 101 
+down
+withdrawn
+noticed
+offered 7 世界,世界
+up
+due 000 好
+down
+offered 6 
+seen 1000
+shown 8
+due 000 null
+offered 3 世界
+up
+up
+due 001 好
+withdrawn
+up
+up
+shown 8
+offered 4 好,开世界
+offered 0 界
+due 001 x你好
+up
+due 001 
+noticed
+new
+up
+up
+withdrawn
+down
+up
+up
+shown 1
+seen 400
+withdrawn
+up
+down
+down
+due 000 
+new
+hidden
+seen 1000
+offered 0 世界,世界,你好
+due 001 x你好
+seen 1001
+seen 1
+up
+due 011 null
+shown 7
+offered 3 界
+seen 999
+due 000 x你好
+offered 3 你好,好,界
+hidden
+seen 1000
+withdrawn
+offered 2 世界,世界
+offered 5 界,好
+due 001 打开世界
+due 000 好
+released
+up
+offered 7 界,开世界
+shown 2
+up
+offered 8 
+due 000 打开世界
+hidden
+seen 999
+due 000 x你好
+up
+offered 8 界,你好
+due 001 打开世界
+withdrawn
+due 101 x你好
+down
+released
+withdrawn
+withdrawn
+offered 5 好
+offered 3 开世界,好
+up
+due 001 x你好
+up
+down
+offered 6 开世界
+down
+up
+due 001 x你好
+noticed
+shown 6
+down
+seen 1001
+offered 3 界,世界,世界
+withdrawn
+withdrawn
+due 101 打开世界
+due 001 好
+hidden
+down
+noticed
+offered 2 你好,开世界,好
+seen 1000
+seen 1000
+seen 400
+due 101 
+shown 4
+up
+seen 1000
+hidden
+offered 0 界
+withdrawn
+withdrawn
+released
+noticed
+due 011 好
+seen 999
+offered 3 
+released
+shown 6
+shown 1
+withdrawn
+offered 1 世界,你好,好
+due 001 好
+shown 2
+down
+hidden
+seen 1000
+seen 999
+noticed
+noticed
+withdrawn
+down
+withdrawn
+hidden
+offered 1 
+offered 2 开世界,开世界,世界
+offered 4 你好,你好,界
+offered 0 
+offered 8 开世界
+released
+offered 4 界,你好
+seen 400
+offered 7 好
+new
+due 000 打开世界
+offered 2 
+released
+due 000 打开世界
+offered 4 
+seen 999
+seen 1001
+offered 8 
+seen 400
+due 001 x你好
+due 001 x你好
+seen 1000
+offered 3 你好
+new
+up
+shown 3
+due 001 
+withdrawn
+shown 2
+due 011 打开世界
+due 101 
+released
+seen 400
+offered 0 开世界
+seen 1000
+up
+due 011 打开世界
+withdrawn
+shown 2
+offered 3 好
+down
+noticed
+offered 7 开世界
+released
+up
+down
+seen 999
+offered 5 
+due 011 好
+withdrawn
+up
+hidden
+down
+up
+hidden
+shown 4
+due 000 null
+released
+seen 400
+released
+up
+shown 1
+due 000 x你好
+seen 1001
+offered 5 界
+due 101 null
+up
+seen 999
+offered 7 好,世界,你好
+released
+down
+due 001 好
+shown 5
+due 101 null
+new
+offered 6 你好
+seen 1
+due 001 打开世界
+new
+offered 4 世界,好,开世界
+seen 400
+withdrawn
+withdrawn
+offered 6 开世界,界,界
+shown 1
+seen 1001
+withdrawn
+offered 3 开世界,世界
+offered 2 世界
+down
+due 001 打开世界
+down
+offered 1 界
+offered 7 你好,你好
+down
+up
+released
+down
+up
+offered 3 世界,世界,你好
+withdrawn
+released
+down
+seen 1000
+withdrawn
+offered 8 世界,世界,开世界
+due 001 
+up
+offered 1 界,你好,开世界
+offered 4 开世界
+hidden
+offered 1 你好,世界,好
+released
+offered 8 
+due 011 
+released
+due 011 null
+new
+withdrawn
+due 101 打开世界
+due 001 
+offered 6 世界
+offered 7 界
+down
+due 011 打开世界
+seen 1001
+withdrawn
+up
+hidden
+due 011 打开世界
+shown 4
+due 001 好
+seen 400
+noticed
+hidden
+due 001 
+offered 1 开世界,好
+offered 8 界,界
+offered 3 好,开世界
+up
+offered 4 
+offered 8 界
+due 011 
+due 001 好
+withdrawn
+up
+withdrawn
+seen 1001
+hidden
+released
+offered 8 你好,开世界,你好
+down
+due 001 好
+offered 6 界,你好
+offered 3 界,开世界,你好
+shown 6
+due 000 打开世界
+up
+offered 6 
+released
+down
+noticed
+shown 6
+seen 1
+due 001 打开世界
+offered 2 你好,开世界
+released
+released
+shown 6
+down
+seen 1
+seen 999
+noticed
+due 011 好
+noticed
+up
+seen 1001
+shown 4
+offered 1 好
+offered 0 开世界,好
+up
+offered 1 你好,世界,好
+up
+seen 1000
+noticed
+released
+up
+offered 5 界,你好,界
+hidden
+offered 4 世界
+offered 3 
+seen 1001
+shown 7
+offered 1 界
+offered 0 
+released
+due 101 打开世界
+seen 1000
+seen 1001
+up
+noticed
+offered 6 好,世界
+up
+offered 7 好
+seen 1000
+up
+up
+released
+due 001 null
+released
+new
+released
+up
+up
+offered 8 开世界,开世界
+withdrawn
+offered 0 界,界
+offered 0 界,你好
+shown 0
+withdrawn
+due 001 x你好
+seen 1
+offered 5 好,世界
+noticed
+offered 0 世界,界,开世界
+seen 1001
+up
+up
+offered 3 世界
+hidden
+offered 7 开世界,界,开世界
+released
+offered 8 
+due 001 null
+up
+due 000 打开世界
+shown 3
+offered 6 你好,你好
+down
+seen 1001
+hidden
+offered 3 好,你好,你好
+down
+offered 5 
+released
+offered 2 好,世界
+up
+due 011 null
+seen 999
+due 001 null
+offered 4 
+offered 2 开世界,界,开世界
+released
+seen 1000
+hidden
+offered 5 你好
+due 001 
+offered 6 好
+down
+due 001 打开世界
+offered 3 开世界,你好
+up
+due 101 好
+seen 400
+seen 1000
+shown 5
+released
+due 001 好
+offered 0 界,世界,开世界
+seen 400
+due 001 null
+withdrawn
+offered 2 开世界,开世界
+due 001 x你好
+up
+up
+offered 0 世界,好,好
+up
+hidden
+due 001 x你好
+seen 400
+due 000 
+seen 1001
+seen 1000
+shown 4
+up
+offered 1 你好,开世界
+released
+up
+due 101 x你好
+offered 8 世界,好,你好
+hidden
+offered 2 
+shown 5
+shown 8
+due 001 好
+seen 400
+seen 1000
+up
+offered 0 界,世界
+withdrawn
+hidden
+up
+down
+offered 5 
+offered 8 界
+offered 8 世界,界
+withdrawn
+up
+due 001 null
+released
+hidden
+released
+up
+up
+shown 7
+withdrawn
+seen 999
+offered 4 
+seen 1000
+released
+withdrawn
+new
+down
+withdrawn
+due 011 好
+shown 5
+offered 4 你好,你好
+due 001 null
+seen 400
+offered 7 好
+offered 4 世界
+noticed
+due 011 null
+noticed
+released
+offered 1 好,好,好
+up
+withdrawn
+offered 7 好,世界
+seen 999
+up
+offered 3 你好,你好,世界
+seen 999
+down
+withdrawn
+offered 5 界,界
+offered 0 
+down
+due 011 null
+down
+due 000 打开世界
+offered 7 
+down
+up
+released
+shown 3
+hidden
+due 000 好
+released
+due 001 x你好
+offered 3 界
+offered 0 你好,世界,你好
+released
+offered 5 界,好,界
+up
+up
+offered 5 开世界,界,好
+up
+seen 1000
+offered 5 你好,世界,开世界
+due 101 好
+due 000 x你好
+withdrawn
+seen 1000
+down
+due 001 好
+withdrawn
+up
+offered 1 你好
+down
+seen 1000
+hidden
+hidden
+up
+offered 8 你好,界
+up
+due 011 好
+up
+offered 6 你好
+up
+due 000 
+noticed
+down
+up
+down
+offered 3 好
+hidden
+due 001 打开世界
+seen 1000
+offered 3 世界,好
+new
+up
+offered 0 开世界,开世界
+offered 6 
+offered 3 
+offered 4 界,你好
+noticed
+up
+up
+up
+offered 5 
+due 000 x你好
+shown 4
+withdrawn
+offered 4 世界,开世界
+due 001 
+seen 1001
+offered 8 界,你好
+down
+due 001 打开世界
+offered 8 开世界,开世界,界
+up
+offered 8 开世界,世界,好
+released
+shown 3
+released
+due 011 
+offered 4 界,好,界
+released
+hidden
+up
+due 101 好
+up
+up
+down
+offered 4 好
+seen 1
+hidden
+seen 1000
+down
+released
+offered 4 界,界
+up
+seen 1001
+released
+due 001 
+shown 1
+released
+offered 5 界,界
+offered 0 界,开世界,世界
+shown 5
+offered 0 你好,好,好
+shown 4
+released
+hidden
+withdrawn
+new
+up
+offered 6 开世界,世界
+shown 6
+offered 4 你好
+seen 999
+offered 4 界
+due 011 
+offered 2 开世界,世界
+released
+withdrawn
+due 011 打开世界
+offered 0 
+offered 6 好,界,界
+down
+shown 0
+withdrawn
+new
+up
+released
+seen 1001
+seen 999
+released
+seen 1001
+down
+seen 400
+seen 1001
+seen 400
+due 001 打开世界
+withdrawn
+withdrawn
+withdrawn
+seen 1
+shown 4
+hidden
+up
+offered 6 
+noticed
+due 000 null
+due 101 x你好
+due 001 null
+offered 1 好
+up
+down
+offered 7 世界,好
+up
+due 000 
+shown 5
+withdrawn
+shown 7
+withdrawn
+offered 5 世界
+down
+offered 1 界,世界,界
+shown 8
+due 001 打开世界
+offered 8 
+due 001 好
+released
+down
+up
+withdrawn
+seen 400
+offered 6 
+due 011 null
+seen 400
+offered 6 
+withdrawn
+released
+hidden
+offered 3 
+withdrawn
+offered 5 世界
+up
+released
+shown 6
+up
+up
+down
+up
+withdrawn
+offered 4 界
+offered 5 你好,世界
+hidden
+up
+offered 4 世界
+offered 0 开世界
+due 011 x你好
+due 011 打开世界
+down
+offered 6 
+withdrawn
+down
+up
+shown 5
+due 101 打开世界
+noticed
+noticed
+withdrawn
+offered 4 开世界,界
+shown 5
+seen 1001
+noticed
+seen 1000
+up
+seen 400
+down
+up
+up
+shown 7
+offered 2 你好,好,你好
+offered 2 世界,界,开世界
+down
+withdrawn
+up
+seen 999
+up
+up
+due 001 
+seen 999
+shown 7
+due 001 x你好
+released
+offered 5 
+up
+due 001 
+offered 5 好
+seen 400
+seen 1001
+offered 0 世界,世界,开世界
+seen 400
+offered 2 
+up
+released
+offered 2 开世界
+due 001 好
+seen 1000
+due 101 
+due 001 null
+shown 3
+offered 5 开世界,好
+offered 8 好,你好
+released
+noticed
+due 101 
+new
+due 000 打开世界
+offered 2 
+due 001 好
+up
+offered 3 
+withdrawn
+seen 1000
+due 101 x你好
+offered 2 好,世界,开世界
+withdrawn
+seen 1001
+offered 4 
+down
+due 101 打开世界
+withdrawn
+withdrawn
+offered 0 好,界,好
+due 000 打开世界
+due 011 打开世界
+seen 999
+withdrawn
+offered 1 
+up
+released
+released
+up
+new
+noticed
+seen 1001
+seen 1001
+up
+offered 3 世界,世界
+shown 4
+offered 4 
+seen 1001
+seen 1
+shown 3
+offered 8 界,世界
+offered 1 好
+offered 5 开世界
+noticed
+down
+noticed
+due 000 好
+down
+due 001 null
+withdrawn
+seen 1
+up
+down
+down
+due 011 
+offered 1 好,世界,界
+down
+seen 1
+down
+due 000 x你好
+seen 1001
+seen 999
+offered 5 
+offered 8 
+offered 3 
+noticed
+up
+up
+due 101 
+down
+up
+offered 5 界,世界
+up
+offered 5 开世界,世界,世界
+down
+seen 1001
+seen 999
+offered 0 你好,世界,世界
+offered 0 
+offered 5 
+noticed
+withdrawn
+due 000 x你好
+hidden
+up
+withdrawn
+due 101 null
+seen 1
+offered 2 
+offered 4 你好,开世界,你好
+seen 1
+withdrawn
+withdrawn
+seen 1001
+released
+withdrawn
+seen 999
+shown 1
+offered 0 开世界,你好
+seen 1000
+released
+due 101 
+due 011 好
+hidden
+released
+withdrawn
+offered 2 界
+seen 1
+up
+due 000 打开世界
+seen 400
+due 001 null
+down
+shown 0
+down
+offered 7 
+hidden
+up
+up
+released
+offered 5 好
+up
+due 011 x你好
+offered 4 
+due 000 打开世界
+up
+seen 400
+offered 4 开世界
+offered 7 开世界,界,开世界
+up
+shown 5
+offered 1 好
+hidden
+hidden
+released
+seen 1001
+offered 6 好,开世界
+shown 8
+seen 999
+up
+due 101 好
+offered 7 好
+released
+due 001 x你好
+offered 5 世界
+down
+seen 400
+seen 400
+seen 1
+offered 8 好,界,界
+released
+up
+up
+seen 400
+due 000 打开世界
+up
+down
+offered 6 世界,好,开世界
+due 101 好
+noticed
+seen 1001
+up
+up
+shown 7
+due 001 null
+offered 5 界,开世界
+due 001 好
+released
+released
+shown 4
+withdrawn
+down
+up
+seen 1
+offered 1 好
+offered 0 
+noticed
+down
+due 001 好
+released
+up
+down
+hidden
+due 001 打开世界
+released
+up
+due 101 
+due 101 好
+seen 1
+up
+down
+withdrawn
+noticed
+up
+offered 6 开世界,你好
+down
+offered 1 界,你好,你好
+up
+offered 1 界,好
+down
+up
+offered 5 开世界,好,好
+due 011 打开世界
+offered 4 
+offered 2 
+shown 2
+due 011 x你好
+released
+offered 2 
+shown 4
+offered 8 好,界
+up
+up
+offered 1 你好,你好
+up
+offered 5 好,好,你好
+due 011 null
+seen 1
+down
+offered 5 世界
+seen 999
+due 000 null
+up
+shown 2
+shown 3
+offered 7 你好,世界,界
+withdrawn
+offered 2 
+down
+hidden
+hidden
+withdrawn
+shown 2
+down
+down
+shown 8
+due 011 x你好
+up
+withdrawn
+down
+offered 0 
+released
+due 011 x你好
+offered 6 世界,界,世界
+due 011 
+seen 400
+offered 4 开世界,你好,世界
+offered 0 
+up
+due 000 打开世界
+due 001 好
+seen 1
+seen 1001
+due 101 null
+offered 3 世界,好
+due 001 
+offered 2 界
+hidden
+down
+released
+seen 1000
+up
+withdrawn
+up
+up
+due 000 打开世界
+noticed
+shown 8
+noticed
+released
+released
+up
+up
+seen 1
+seen 400
+noticed
+noticed
+noticed
+up
+new
+due 000 x你好
+up
+due 101 x你好
+seen 400
+offered 2 
+up
+offered 1 你好,好,你好
+up
+down
+released
+seen 1001
+up
+noticed
+seen 400
+offered 8 世界,你好
+seen 400
+down
+new
+shown 3
+offered 0 
+due 001 打开世界
+up
+due 001 x你好
+due 001 打开世界
+seen 1
+offered 4 
+up
+up
+shown 3
+shown 5
+shown 1
+up
+withdrawn
+seen 999
+up
+due 000 打开世界
+withdrawn
+due 001 好
+due 101 好
+withdrawn
+hidden
+offered 2 
+offered 3 界
+seen 1001
+offered 5 
+offered 2 
+up
+up
+noticed
+released
+seen 400
+withdrawn
+up
+released
+up
+offered 3 
+seen 1001
+offered 8 开世界
+offered 8 世界
+due 000 x你好
+up
+offered 5 界,你好
+offered 8 你好
+due 101 打开世界
+down
+seen 400
+offered 0 
+offered 5 你好,开世界
+up
+due 101 
+noticed
+withdrawn
+shown 3
+offered 7 界
+offered 1 开世界
+up
+withdrawn
+new
+due 101 打开世界
+due 000 好
+due 101 
+offered 6 你好
+hidden
+down
+up
+seen 1001
+shown 5
+released
+seen 1000
+down
+shown 5
+released
+due 000 null
+shown 5
+shown 8
+due 011 x你好
+due 101 null
+due 001 打开世界
+hidden
+due 001 null
+seen 1001
+offered 4 界,开世界
+due 001 
+up
+seen 1000
+seen 999
+offered 6 世界
+due 001 null
+new
+shown 6
+down
+shown 6
+up
+released
+noticed
+seen 1
+new
+noticed
+offered 0 好,开世界,界
+due 001 
+released
+due 101 打开世界
+seen 1001
+released
+offered 4 好,你好
+down
+seen 1001
+up
+down
+down
+hidden
+noticed
+noticed
+shown 2
+seen 999
+withdrawn
+offered 3 界,开世界,世界
+offered 2 好,世界
+offered 7 好
+offered 6 世界,好,你好
+up
+offered 4 
+hidden
+due 001 好
+due 001 打开世界
+up
+noticed
+hidden
+new
+released
+offered 7 你好
+withdrawn
+shown 1
+up
+offered 8 
+hidden
+due 011 打开世界
+shown 3
+up
+noticed
+shown 6
+seen 400
+up
+up
+hidden
+offered 5 界,你好,世界
+due 001 x你好
+due 011 
+up
+offered 4 世界,世界
+up
+offered 0 好,开世界
+new
+down
+seen 1
+shown 1
+due 000 
+down
+due 001 打开世界
+offered 4 世界,开世界,好
+seen 999
+due 101 null
+seen 999
+due 001 好
+withdrawn
+noticed
+down
+seen 400
+seen 400
+offered 7 
+offered 3 
+due 001 null
+seen 999
+shown 3
+released
+due 001 
+released
+due 101 好
+offered 7 好,界
+due 001 x你好
+new
+withdrawn
+released
+up
+up
+up
+up
+offered 3 世界
+shown 4
+up
+noticed
+seen 1000
+offered 8 界,好,界
+down
+noticed
+offered 7 开世界
+hidden
+due 011 
+up
+shown 6
+up
+released
+up
+offered 6 界
+down
+offered 5 
+due 000 好
+shown 8
+shown 8
+released
+offered 0 
+offered 6 界,世界
+offered 6 好,好
+offered 2 世界
+offered 1 好,世界,界
+released
+offered 7 
+due 000 好
+due 000 
+up
+offered 2 
+shown 5
+seen 1001
+down
+offered 2 开世界,开世界
+up
+up
+up
+released
+due 001 null
+released
+seen 999
+noticed
+withdrawn
+withdrawn
+offered 4 界,世界,界
+seen 1001
+up
+up
+down
+shown 8
+offered 3 世界,你好,世界
+withdrawn
+up
+up
+up
+down
+noticed
+up
+noticed
+down
+offered 3 你好,开世界
+due 101 null
+up
+up
+due 001 
+offered 5 开世界,你好
+shown 4
+due 000 x你好
+due 001 打开世界
+down
+released
+due 001 null
+seen 400
+due 001 
+shown 2
+up
+withdrawn
+shown 7
+due 101 
+offered 4 开世界
+due 001 x你好
+offered 7 界,好
+noticed
+down
+offered 0 
+shown 3
+seen 1001
+up
+due 011 x你好
+seen 999
+noticed
+withdrawn
+due 000 好
+up
+due 001 x你好
+hidden
+down
+offered 8 好,世界
+offered 8 好,世界,开世界
+withdrawn
+up
+withdrawn
+shown 4
+due 011 x你好
+new
+offered 8 世界
+withdrawn
+noticed
+offered 5 世界,好
+shown 7
+due 001 x你好
+up
+withdrawn
+offered 3 
+released
+seen 999
+due 011 好
+due 001 null
+withdrawn
+seen 1000
+offered 0 你好,界
+shown 7
+offered 7 
+up
+down
+offered 4 界,你好
+hidden
+up
+offered 6 好,好
+due 001 
+released
+seen 1001
+seen 400
+up
+new
+up
+due 001 
+up
+up
+due 001 好
+shown 2
+due 011 
+up
+up
+down
+seen 1
+noticed
+released
+offered 4 
+seen 999
+up
+up
+down
+offered 0 你好,世界
+released
+seen 400
+shown 6
+due 001 null
+offered 0 界,界
+withdrawn
+seen 1000
+offered 7 好,你好
+offered 4 界,世界,开世界
+offered 2 
+released
+down
+offered 4 开世界,你好
+up
+due 000 打开世界
+offered 8 
+offered 8 世界,你好,界
+offered 1 
+up
+released
+offered 0 开世界
+withdrawn
+withdrawn
+new
+shown 6
+down
+due 011 
+up
+offered 3 你好,好
+offered 7 开世界
+due 101 打开世界
+released
+due 011 好
+withdrawn
+offered 6 
+withdrawn
+due 001 null
+due 000 好
+offered 7 好,界,世界
+seen 1
+new
+withdrawn
+released
+seen 1001
+up
+new
+down
+released
+shown 8
+seen 400
+down
+due 001 好
+hidden
+offered 4 
+seen 999
+due 011 null
+down
+down
+seen 1000
+released
+seen 1
+offered 1 你好
+due 001 null
+offered 1 你好
+new
+noticed
+up
+down
+due 001 好
+up
+down
+offered 8 开世界,世界,世界
+withdrawn
+due 011 null
+down
+up
+hidden
+down
+up
+shown 2
+withdrawn
+noticed
+noticed
+offered 2 好
+released
+shown 4
+up
+up
+hidden
+up
+shown 0
+offered 1 开世界
+withdrawn
+seen 1001
+due 001 null
+noticed
+offered 8 世界,开世界
+due 001 好
+up
+new
+down
+released
+due 001 x你好
+due 001 x你好
+new
+offered 4 你好
+up
+up
+withdrawn
+up
+up
+seen 400
+seen 1
+down
+seen 400
+seen 1001
+up
+up
+withdrawn
+down
+up
+up
+up
+up
+up
+released
+offered 4 
+hidden
+up
+offered 0 界
+seen 400
+hidden
+due 001 打开世界
+offered 2 
+down
+released
+shown 7
+withdrawn
+seen 999
+up
+offered 2 开世界,界,世界
+due 001 x你好
+offered 4 
+released
+seen 1
+down
+noticed
+up
+released
+due 000 打开世界
+down
+seen 400
+withdrawn
+due 001 x你好
+offered 0 世界,界
+seen 400
+down
+offered 1 好
+up
+seen 400
+offered 5 
+up
+noticed
+offered 7 好,界
+offered 0 界,界
+due 011 打开世界
+shown 7
+up
+shown 6
+up
+due 101 打开世界
+down
+seen 1001
+up
+up
+seen 1000
+released
+up
+seen 400
+seen 1001
+released
+offered 4 世界,界,世界
+due 000 好
+due 001 null
+noticed
+up
+due 001 x你好
+new
+up
+noticed
+seen 1000
+due 101 x你好
+released
+withdrawn
+seen 1001
+down
+up
+due 001 
+seen 1000
+new
+offered 3 界,好,好
+offered 2 界,开世界,界
+up
+offered 3 
+offered 3 
+released
+due 001 null
+offered 8 世界,界,界
+hidden
+seen 400
+hidden
+seen 1
+withdrawn
+offered 5 
+seen 999
+due 001 打开世界
+down
+due 000 null
+withdrawn
+offered 8 世界,你好
+released
+hidden
+up
+due 001 
+offered 0 界
+withdrawn
+offered 2 好,界
+due 001 
+noticed
+up
+up
+seen 400
+seen 1
+released
+released
+offered 5 开世界,开世界
+offered 0 好,界,好
+down
+up
+shown 1
+withdrawn
+due 001 打开世界
+shown 2
+released
+up
+released
+down
+hidden
+offered 3 
+due 101 null
+seen 999
+released
+released
+seen 1000
+down
+up
+released
+due 000 
+up
+up
+hidden
+up
+offered 1 
+up
+down
+down
+seen 1
+up
+released
+up
+down
+due 101 打开世界
+seen 400
+due 000 null
+offered 2 你好,世界
+noticed
+seen 999
+offered 3 世界,开世界
+released
+withdrawn
+released
+offered 4 你好,你好
+withdrawn
+hidden
+offered 3 
+due 001 打开世界
+offered 6 世界
+offered 1 
+shown 1
+seen 999
+new
+offered 4 
+up
+hidden
+due 101 
+offered 7 开世界,世界,好
+offered 3 好,你好,世界
+offered 0 
+due 101 
+due 001 好
+released
+shown 1
+down
+offered 2 
+offered 8 好,你好
+due 000 好
+due 001 
+noticed
+offered 5 世界,开世界
+offered 1 世界,好,你好
+offered 6 
+offered 8 界,开世界
+down
+up
+down
+offered 6 
+down
+shown 1
+offered 2 好
+due 001 
+due 000 x你好
+shown 4
+due 001 好
+hidden
+withdrawn
+hidden
+due 011 x你好
+offered 1 好,世界
+hidden
+released
+noticed
+released
+seen 999
+seen 1001
+hidden
+seen 400
+up
+offered 5 好
+offered 0 
+seen 1000
+released
+offered 8 你好,你好
+new
+seen 1
+down
+up
+up
+withdrawn
+offered 8 世界,世界,界
+hidden
+offered 7 开世界
+down
+seen 1001
+offered 6 
+up
+offered 0 
+noticed
+due 001 打开世界
+offered 6 开世界,你好
+offered 0 世界
+shown 3
+up
+withdrawn
+seen 1000
+withdrawn
+released
+seen 1
+offered 6 界
+offered 2 你好
+up
+seen 1
+offered 1 你好
+withdrawn
+due 000 x你好
+due 000 好
+down
+seen 999
+noticed
+down
+due 000 x你好
+seen 400
+seen 400
+due 000 打开世界
+down
+seen 1001
+seen 400
+shown 1
+hidden
+seen 1000
+offered 6 世界,你好
+hidden
+offered 3 好,界,开世界
+due 001 打开世界
+offered 5 界,你好,开世界
+withdrawn
+noticed
+due 101 打开世界
+offered 0 开世界
+released
+offered 3 你好,好
+seen 1001
+up
+offered 4 界
+up
+due 001 null
+seen 1
+withdrawn
+due 001 
+down
+shown 8
+released
+up
+offered 4 好
+seen 1001
+offered 1 开世界
+offered 5 好,好,世界
+offered 0 
+offered 4 世界,界
+down
+seen 999
+up
+offered 2 
+hidden
+offered 2 好,你好,界
+shown 2
+withdrawn
+due 101 好
+up
+new
+released
+up
+withdrawn
+up
+down
+shown 3
+down
+down
+shown 7
+offered 4 开世界
+up
+due 001 
+up
+shown 0
+due 001 x你好
+down
+withdrawn
+released
+up
+released
+withdrawn
+seen 400
+offered 7 世界,世界
+due 001 null
+shown 7
+due 101 好
+seen 1001
+due 101 null
+down
+released
+due 001 null
+hidden
+shown 5
+offered 8 好,好,界
+up
+offered 6 开世界,好,界
+offered 8 好
+down
+up
+seen 1000
+due 001 打开世界
+due 101 
+down
+due 000 打开世界
+shown 5
+up
+shown 6
+due 001 打开世界
+up
+due 001 
+offered 7 开世界,好,界
+due 001 打开世界
+released
+released
+offered 3 界,好
+due 001 null
+released
+up
+seen 1000
+up
+withdrawn
+seen 400
+offered 3 好,世界,世界
+down
+due 001 好
+seen 1000
+down
+withdrawn
+up
+offered 6 
+noticed
+offered 4 开世界,开世界
+seen 1001
+offered 3 
+due 001 好
+offered 4 世界,你好
+down
+down
+seen 1001
+offered 4 界,世界,界
+shown 6
+seen 400
+offered 1 好
+offered 6 开世界
+hidden
+new
+withdrawn
+withdrawn
+due 000 x你好
+offered 2 开世界,开世界,界
+new
+up
+shown 5
+withdrawn
+due 001 
+shown 0
+seen 999
+offered 4 开世界,你好
+released
+seen 1001
+offered 8 你好,你好
+down
+due 101 打开世界
+up
+up
+released
+up
+seen 1000
+offered 8 你好,界,你好
+withdrawn
+up
+noticed
+withdrawn
+down
+released
+offered 5 你好,世界
+seen 1
+due 001 打开世界
+up
+withdrawn
+offered 2 开世界
+up
+due 001 好
+down
+offered 3 开世界
+seen 999
+due 000 好
+up
+offered 5 你好
+up
+down
+due 101 
+down
+due 001 打开世界
+noticed
+up
+hidden
+withdrawn
+shown 4
+seen 1
+seen 1000
+seen 999
+offered 1 你好,开世界,界
+seen 1000
+seen 999
+seen 999
+shown 6
+seen 400
+up
+released
+withdrawn
+withdrawn
+offered 8 世界,开世界
+released
+withdrawn
+shown 1
+noticed
+up
+due 001 打开世界
+offered 0 好,好
+down
+seen 400
+withdrawn
+offered 1 好,界,界
+offered 3 界,你好
+up
+up
+seen 1
+offered 8 你好
+offered 2 你好,你好,好
+withdrawn
+due 011 
+seen 1
+new
+offered 8 好,开世界
+down
+new
+released
+shown 5
+offered 7 
+hidden
+shown 3
+seen 1000
+up
+offered 2 你好,好,开世界
+offered 4 
+down
+down
+due 001 打开世界
+due 011 null
+offered 2 
+up
+due 001 好
+up
+offered 8 好,你好,世界
+up
+seen 400
+hidden
+up
+up
+down
+withdrawn
+offered 4 你好
+offered 0 好,好
+offered 0 世界,你好,开世界
+offered 7 界
+withdrawn
+up
+due 001 null
+offered 1 
+due 001 好
+offered 4 世界
+due 000 x你好
+withdrawn
+offered 8 开世界,界
+withdrawn
+down
+up
+offered 3 开世界,你好,界
+due 011 打开世界
+new
+released
+released
+due 101 打开世界
+up
+up
+offered 5 
+seen 999
+offered 1 
+seen 1001
+due 001 null
+down
+seen 1001
+up
+due 001 打开世界
+up
+up
+offered 4 开世界,开世界,好
+offered 7 
+shown 6
+due 001 好
+offered 5 开世界,好
+up
+up
+up
+down
+seen 400
+withdrawn
+noticed
+withdrawn
+noticed
+offered 3 
+down
+released
+down
+offered 1 开世界,好
+seen 1001
+up
+down
+down
+new
+up
+offered 4 界,好,世界
+offered 3 世界,好,好
+due 001 null
+noticed
+shown 3
+offered 3 界
+seen 1000
+up
+seen 400
+due 001 null
+due 011 打开世界
+up
+released
+up
+withdrawn
+seen 1000
+due 101 
+offered 4 
+due 001 x你好
+up
+released
+up
+due 001 x你好
+due 101 
+due 001 null
+offered 2 界
+shown 5
+down
+offered 2 你好
+up
+withdrawn
+due 001 好
+new
+up
+seen 1001
+up
+offered 4 好
+seen 1000
+seen 1000
+seen 1001
+offered 0 界,世界,界
+offered 0 界
+seen 999
+seen 999
+up
+up
+seen 999
+due 001 打开世界
+due 001 打开世界
+offered 4 
+down
+released
+offered 6 
+up
+down
+seen 999
+seen 400
+due 011 打开世界
+due 000 打开世界
+due 001 null
+offered 6 好,你好,开世界
+shown 3
+offered 8 世界
+offered 6 
+due 001 打开世界
+offered 0 好
+up
+offered 0 界,你好,你好
+shown 1
+up
+offered 5 开世界
+withdrawn
+seen 1000
+due 001 null
+seen 1000
+offered 7 开世界,开世界,世界
+shown 2
+due 001 null
+seen 1000
+up
+seen 1
+up
+seen 1001
+offered 7 世界
+withdrawn
+seen 400
+hidden
+shown 7
+offered 0 开世界,好
+released
+seen 1001
+seen 400
+down
+up
+up
+hidden
+shown 1
+offered 4 
+hidden
+released
+withdrawn
+due 001 null
+due 101 null
+seen 1001
+offered 4 
+seen 400
+withdrawn
+due 000 打开世界
+due 000 打开世界
+released
+noticed
+due 001 打开世界
+offered 3 好,开世界
+withdrawn
+due 001 null
+seen 1001
+offered 8 你好,你好,开世界
+noticed
+shown 2
+released
+seen 1000
+offered 8 界
+seen 1001
+up
+due 101 打开世界
+down
+released
+withdrawn
+offered 3 你好,界,开世界
+due 011 好
+shown 2
+released
+seen 1000
+shown 7
+hidden
+seen 999
+due 001 null
+withdrawn
+offered 7 你好,界
+released
+up
+offered 7 界,好
+up
+due 001 好
+shown 2
+offered 6 开世界
+noticed
+offered 3 开世界
+shown 8
+due 001 好
+offered 4 
+offered 1 
+new
+up
+offered 0 界,世界,界
+seen 1000
+withdrawn
+offered 5 开世界,开世界
+withdrawn
+down
+offered 4 你好,界
+shown 7
+offered 5 世界,开世界
+up
+seen 400
+due 001 
+shown 1
+offered 1 界
+due 101 null
+released
+withdrawn
+released
+offered 4 好
+offered 6 好,你好,好
+offered 2 世界,世界,开世界
+down
+seen 1000
+up
+seen 400
+withdrawn
+offered 0 
+offered 7 世界,好,你好
+up
+offered 8 
+withdrawn
+up
+noticed
+offered 7 世界,你好
+up
+due 001 好
+up
+up
+offered 4 开世界,好
+down
+due 101 打开世界
+new
+released
+shown 2
+shown 2
+withdrawn
+released
+noticed
+seen 1
+offered 3 好,你好,好
+seen 999
+up
+seen 999
+seen 999
+new
+offered 7 界
+released
+offered 3 界,好,开世界
+seen 400
+offered 5 开世界
+due 101 x你好
+seen 1000
+due 001 null
+up
+due 001 
+shown 7
+noticed
+shown 1
+due 011 打开世界
+offered 7 好
+down
+withdrawn
+up
+offered 5 好,开世界
+offered 5 好
+up
+offered 4 好
+offered 2 你好,开世界
+down
+offered 6 开世界,界,界
+seen 1
+seen 1001
+offered 2 好,世界
+offered 6 好,开世界
+noticed
+seen 999
+seen 1
+seen 400
+due 101 打开世界
+offered 6 开世界
+down
+up
+due 101 
+up
+up
+offered 7 
+up
+up
+seen 1
+released
+released
+up
+shown 4
+seen 1001
+due 011 x你好
+hidden
+offered 8 
+up
+down
+seen 999
+released
+due 000 null
+down
+down
+seen 1000
+shown 1
+up
+seen 1
+offered 1 界
+hidden
+new
+seen 1000
+shown 1
+released
+withdrawn
+seen 1
+down
+shown 5
+due 001 好
+due 001 null
+due 001 打开世界
+offered 5 界,好
+seen 1000
+offered 6 开世界,你好
+seen 999
+due 001 null
+down
+shown 7
+offered 6 开世界,好,开世界
+offered 4 好,你好
+seen 999
+shown 4
+hidden
+due 001 x你好
+due 101 
+up
+shown 1
+due 001 null
+withdrawn
+due 001 好
+down
+up
+down
+down
+due 101 打开世界
+up
+withdrawn
+offered 6 世界,世界,好
+seen 1
+noticed
+seen 999
+shown 5
+offered 5 
+due 001 打开世界
+offered 1 界,好,你好
+seen 999
+down
+offered 2 开世界
+hidden
+due 011 null
+due 000 打开世界
+seen 999
+noticed
+up
+due 000 好
+down
+due 101 
+shown 1
+offered 6 
+noticed
+shown 4
+down
+offered 2 
+shown 3
+up
+offered 5 好,好
+down
+up
+offered 0 界,好
+offered 5 你好,你好
+withdrawn
+up
+seen 1001
+due 001 打开世界
+released
+seen 1000
+up
+seen 999
+new
+released
+released
+offered 6 世界,开世界,世界
+withdrawn
+due 001 
+seen 1001
+released
+seen 1
+offered 4 世界,好
+withdrawn
+due 011 
+seen 999
+seen 400
+released
+shown 6
+down
+released
+seen 1
+new
+offered 6 界,世界,界
+shown 3
+hidden
+down
+offered 0 世界,开世界,开世界
+down
+due 101 打开世界
+due 101 null
+up
+down
+down
+offered 3 
+up
+offered 8 界,好,界
+up
+hidden
+withdrawn
+due 001 x你好
+withdrawn
+up
+offered 5 你好
+offered 7 你好,界,好
+offered 8 
+due 001 
+up
+due 001 x你好
+up
+seen 1
+due 001 x你好
+offered 6 开世界,世界,世界
+seen 400
+seen 1001
+up
+seen 999
+offered 7 界,开世界
+due 011 null
+seen 1000
+due 000 null
+offered 1 开世界,世界
+seen 400
+offered 1 世界
+withdrawn
+withdrawn
+up
+seen 1001
+offered 0 好,好,界
+hidden
+due 011 null
+due 101 打开世界
+down
+due 001 好
+up
+due 101 null
+offered 7 
+up
+due 000 打开世界
+due 101 x你好
+new
+offered 3 
+up
+shown 1
+due 001 打开世界
+released
+shown 3
+up
+offered 2 开世界,开世界
+offered 2 好
+up
+down
+down
+offered 1 界,世界
+shown 2
+released
+offered 7 世界,开世界,好
+due 000 x你好
+offered 0 你好
+seen 999
+due 001 
+up
+down
+due 001 x你好
+withdrawn
+down
+released
+down
+released
+seen 1001
+seen 400
+withdrawn
+released
+offered 3 界
+due 000 打开世界
+offered 4 
+offered 6 开世界,好
+shown 4
+offered 6 你好
+withdrawn
+noticed
+new
+offered 7 世界,世界,界
+offered 7 你好,开世界
+shown 8
+offered 3 开世界
+due 001 打开世界
+up
+due 001 null
+shown 1
+up
+due 001 null
+up
+up
+offered 7 好
+seen 1
+hidden
+up
+up
+seen 400
+seen 1001
+up
+down
+seen 400
+up
+due 101 x你好
+up
+seen 1
+offered 7 好
+seen 999
+up
+up
+offered 8 开世界,界,世界
+noticed
+up
+up
+released
+seen 999
+due 001 x你好
+shown 1
+noticed
+up
+shown 7
+due 001 null
+offered 5 开世界
+shown 8
+due 001 打开世界
+offered 3 好,好
+offered 0 世界,世界
+seen 1001
+noticed
+offered 0 
+new
+noticed
+hidden
+hidden
+seen 1000
+down
+withdrawn
+hidden
+offered 0 界
+offered 1 世界
+offered 1 好,世界
+hidden
+shown 1
+seen 999
+hidden
+down
+shown 4
+noticed
+seen 400
+noticed
+down
+offered 6 好
+shown 6
+due 000 好
+down
+seen 999
+offered 5 你好
+seen 1001
+down
+down
+released
+withdrawn
+noticed
+offered 0 世界,开世界
+withdrawn
+down
+seen 400
+offered 7 
+offered 0 
+up
+offered 5 开世界
+withdrawn
+due 001 打开世界
+up
+seen 400
+released
+due 001 
+seen 1001
+shown 6
+seen 999
+offered 4 
+seen 1
+released
+due 001 null
+up
+up
+up
+withdrawn
+offered 3 
+offered 8 开世界,界
+due 011 打开世界
+offered 1 开世界,好,界
+seen 1
+offered 7 
+due 101 null
+noticed
+offered 7 开世界,你好,界
+up
+offered 1 好,开世界
+shown 1
+seen 1001
+withdrawn
+up
+offered 3 世界
+offered 3 
+offered 8 好,界,好
+seen 999
+up
+due 000 打开世界
+shown 6
+up
+seen 999
+up
+released
+down
+down
+due 001 x你好
+up
+shown 2
+noticed
+shown 7
+due 001 打开世界
+offered 4 好,世界
+offered 6 你好,世界,你好
+noticed
+up
+withdrawn
+seen 999
+due 001 打开世界
+up
+seen 1
+seen 1001
+offered 5 开世界,好,你好
+offered 2 界,你好
+seen 400
+seen 1001
+withdrawn
+up
+offered 6 你好,你好
+shown 2
+offered 5 界,好
+up
+up
+released
+released
+up
+new
+released
+up
+offered 4 
+due 001 打开世界
+shown 3
+offered 5 你好,开世界,你好
+due 001 x你好
+seen 1001
+offered 3 好
+seen 999
+down
+seen 1000
+noticed
+released
+due 001 好
+offered 3 你好
+up
+new
+shown 7
+offered 5 
+seen 1000
+due 001 好
+offered 7 界
+up
+hidden
+seen 1001
+offered 3 界
+offered 1 开世界,开世界
+seen 1000
+withdrawn
+seen 400
+seen 1000
+seen 1000
+seen 999
+shown 5
+seen 400
+due 101 x你好
+new
+released
+offered 8 好,开世界
+withdrawn
+due 001 
+withdrawn
+seen 999
+withdrawn
+shown 8
+seen 400
+up
+released
+withdrawn
+down
+offered 6 好
+shown 0
+shown 2
+offered 6 开世界
+up
+shown 6
+up
+offered 5 好,好,世界
+offered 8 你好
+up
+due 001 null
+new
+noticed
+released
+seen 1
+due 001 好
+seen 400
+up
+hidden
+withdrawn
+offered 3 世界,开世界,开世界
+offered 6 世界,好
+offered 7 
+offered 6 开世界,世界
+up
+offered 8 开世界,界,好
+shown 1
+seen 999
+up
+offered 7 界,世界
+withdrawn
+offered 0 
+up
+due 001 打开世界
+offered 2 开世界
+seen 999
+withdrawn
+withdrawn
+new
+up
+shown 1
+down
+offered 0 界,你好
+up
+offered 6 好,世界,你好
+up
+offered 6 开世界
+shown 4
+due 001 
+down
+due 000 null
+up
+offered 8 好,界,好
+up
+shown 3
+up
+up
+hidden
+shown 5
+seen 1000
+seen 1001
+seen 999
+withdrawn
+down
+shown 5
+down
+withdrawn
+due 011 
+offered 7 开世界,你好
+offered 1 开世界,好
+due 001 null
+offered 2 好
+up
+offered 0 好,好
+noticed
+released
+withdrawn
+noticed
+offered 0 
+shown 0
+hidden
+due 000 好
+up
+offered 2 
+seen 400
+down
+up
+due 000 打开世界
+up
+due 001 打开世界
+up
+offered 8 界
+up
+due 101 x你好
+seen 400
+offered 4 
+offered 0 你好,好
+offered 5 开世界,好
+offered 8 开世界,开世界,好
+shown 0
+hidden
+seen 400
+seen 999
+seen 1000
+seen 400
+released
+noticed
+withdrawn
+due 011 null
+hidden
+withdrawn
+up
+withdrawn
+due 000 null
+released
+due 001 好
+offered 4 世界
+noticed
+due 001 好
+offered 3 你好,你好
+down
+offered 8 世界
+offered 7 界,好
+offered 2 开世界,你好
+seen 1
+offered 1 好,世界,界
+offered 3 好,界,界
+up
+due 001 null
+up
+due 101 打开世界
+seen 400
+hidden
+up
+due 011 null
+due 000 打开世界
+due 000 打开世界
+offered 3 你好
+seen 400
+new
+offered 7 开世界,世界,好
+seen 1
+up
+withdrawn
+up
+up
+down
+seen 1000
+down
+up
+seen 1001
+down
+offered 6 界,界
+new
+seen 400
+seen 999
+down
+released
+withdrawn
+due 101 
+seen 999
+due 011 x你好
+up
+offered 8 好,好
+hidden
+due 000 
+offered 4 开世界
+seen 1
+down
+down
+withdrawn
+up
+up
+down
+offered 3 开世界,世界,好
+due 000 好
+due 101 x你好
+due 101 
+due 001 好
+shown 8
+up
+offered 2 
+noticed
+down
+seen 1000
+due 000 打开世界
+offered 0 世界,开世界,界
+up
+down
+seen 1001
+seen 999
+offered 4 界
+noticed
+shown 6
+due 001 
+released
+offered 8 好,好,你好
+up
+due 001 null
+noticed
+new
+down
+hidden
+due 001 打开世界
+due 001 好
+up
+released
+offered 7 
+down
+seen 1000
+hidden
+seen 1001
+seen 999
+due 000 x你好
+seen 400
+hidden
+up
+seen 400
+up
+withdrawn
+shown 3
+hidden
+withdrawn
+offered 1 
+seen 999
+offered 8 
+noticed
+due 001 x你好
+hidden
+noticed
+released
+shown 5
+seen 1001
+down
+seen 1001
+seen 1000
+shown 0
+hidden
+offered 6 开世界,世界
+up
+up
+seen 999
+seen 1
+shown 1
+due 011 打开世界
+released
+seen 1
+up
+seen 999
+withdrawn
+due 000 打开世界
+up
+up
+seen 1001
+shown 2
+up
+released
+down
+offered 7 开世界,好,好
+up
+up
+withdrawn
+offered 3 好
+released
+seen 400
+seen 1000
+up
+new
+released
+noticed
+up
+down
+seen 1000
+due 011 x你好
+released
+due 001 好
+up
+offered 0 世界,好,世界
+seen 1001
+seen 1
+due 001 null
+due 101 打开世界
+down
+due 001 
+due 000 x你好
+released
+up
+offered 8 你好,你好
+down
+due 000 x你好
+noticed
+up
+offered 5 世界,世界
+hidden
+up
+up
+hidden
+shown 7
+due 001 好
+due 001 好
+shown 4
+due 001 
+hidden
+up
+due 000 
+seen 1000
+down
+due 001 好
+up
+up
+up
+down
+up
+withdrawn
+up
+offered 8 好
+withdrawn
+down
+seen 1000
+due 101 null
+withdrawn
+noticed
+due 011 x你好
+up
+withdrawn
+withdrawn
+shown 8
+up
+up
+withdrawn
+seen 1
+offered 7 世界,界,世界
+due 001 x你好
+up
+due 001 
+hidden
+up
+noticed
+offered 8 
+shown 8
+seen 1000
+offered 7 你好,开世界,世界
+released
+offered 2 
+up
+noticed
+down
+up
+down
+offered 7 你好
+released
+hidden
+due 000 null
+seen 400
+seen 999
+offered 0 
+withdrawn
+seen 1001
+up
+seen 1000
+seen 1001
+seen 1
+up
+seen 1000
+due 001 
+due 011 好
+up
+offered 1 你好,界,好
+down
+released
+due 001 打开世界
+offered 2 世界,世界
+up
+new
+up
+shown 8
+released
+down
+up
+seen 1001
+shown 8
+up
+hidden
+shown 2
+released
+up
+due 001 x你好
+hidden
+withdrawn
+hidden
+due 101 
+up
+shown 8
+up
+seen 400
+due 001 
+offered 2 
+withdrawn
+up
+new
+up
+withdrawn
+due 001 null
+seen 1000
+noticed
+hidden
+due 000 null
+shown 0
+due 001 x你好
+offered 3 开世界,你好
+offered 6 开世界,世界,世界
+due 000 x你好
+up
+released
+withdrawn
+noticed
+up
+withdrawn
+offered 6 世界,好
+released
+released
+seen 999
+seen 1001
+seen 1001
+hidden
+withdrawn
+released
+up
+released
+withdrawn
+shown 4
+released
+new
+hidden
+released
+offered 7 你好,好,开世界
+withdrawn
+down
+down
+new
+up
+shown 5
+down
+shown 3
+withdrawn
+shown 6
+up
+up
+offered 0 界,开世界
+released
+up
+seen 400
+due 101 x你好
+seen 1000
+shown 4
+up
+released
+up
+down
+offered 7 
+new
+down
+withdrawn
+offered 3 开世界
+down
+offered 4 世界,开世界,世界
+released
+shown 2
+up
+released
+up
+down
+released
+withdrawn
+down
+seen 999
+seen 1
+due 000 打开世界
+released
+released
+seen 999
+released
+offered 8 好,世界
+released
+due 001 x你好
+offered 7 
+due 001 
+up
+offered 0 界,世界
+new
+released
+offered 8 
+seen 999
+down
+offered 7 你好,世界
+shown 3
+released
+offered 8 
+down
+due 001 好
+shown 7
+shown 1
+offered 0 
+offered 0 好,世界
+due 001 好
+up
+withdrawn
+up
+up
+released
+due 001 null
+released
+seen 1000
+withdrawn
+seen 1001
+up
+released
+due 011 x你好
+seen 400
+new
+noticed
+offered 5 好,好
+offered 6 界
+withdrawn
+down
+up
+released
+due 001 x你好
+up
+offered 4 好
+due 000 好
+down
+new
+up
+offered 3 界
+up
+seen 1000
+withdrawn
+offered 4 好
+released
+seen 1
+offered 4 你好
+up
+seen 1
+due 011 打开世界
+seen 999
+hidden
+up
+withdrawn
+shown 4
+hidden
+up
+seen 400
+due 001 好
+offered 2 世界,界,界
+offered 2 
+down
+seen 1000
+due 001 null
+offered 3 开世界,世界
+withdrawn
+down
+down
+up
+due 000 打开世界
+due 001 x你好
+offered 1 开世界,开世界,开世界
+offered 5 
+offered 7 
+offered 5 
+offered 3 开世界
+offered 4 
+offered 3 
+seen 1000
+up
+seen 400
+offered 5 好,世界,界
+due 001 null
+due 001 
+withdrawn
+offered 4 
+up
+new
+down
+new
+down
+shown 4
+shown 0
+withdrawn
+seen 1001
+due 001 打开世界
+up
+down
+withdrawn
+due 101 打开世界
+due 001 好
+offered 8 界,你好,开世界
+due 101 x你好
+shown 8
+seen 999
+due 001 x你好
+seen 1001
+up
+seen 999
+down
+noticed
+offered 4 界,开世界
+up
+noticed
+offered 3 好
+offered 7 
+offered 7 世界,开世界,好
+up
+withdrawn
+offered 2 
+shown 4
+seen 999
+seen 400
+withdrawn
+offered 5 你好
+offered 6 
+seen 1
+due 011 
+seen 1001
+down
+offered 1 
+noticed
+due 001 打开世界
+withdrawn
+due 011 null
+up
+due 000 x你好
+seen 1
+up
+up
+up
+offered 2 世界,开世界
+shown 2
+seen 999
+seen 1001
+seen 1
+seen 999
+down
+offered 2 
+seen 400
+due 000 打开世界
+offered 2 好,世界,好
+hidden
+due 000 null
+offered 0 好,世界,开世界
+seen 400
+hidden
+seen 1000
+seen 999
+new
+due 001 好
+down
+offered 5 开世界
+released
+up
+up
+up
+due 001 好
+up
+down
+offered 6 
+shown 1
+seen 1
+offered 4 界,世界,界
+down
+due 000 好
+shown 1
+due 011 打开世界
+down
+noticed
+down
+up
+seen 1000
+up
+due 001 null
+seen 1001
+noticed
+seen 999
+withdrawn
+due 001 
+seen 400
+seen 1001
+up
+down
+released
+due 001 null
+offered 6 世界
+released
+withdrawn
+down
+seen 1
+shown 6
+down
+up
+offered 7 好
+seen 400
+seen 1000
+up
+offered 6 开世界,好
+up
+up
+shown 5
+shown 5
+seen 1000
+seen 1
+released
+due 000 null
+seen 999
+withdrawn
+seen 1000
+up
+due 001 打开世界
+seen 400
+seen 1
+seen 1000
+seen 400
+offered 3 好,开世界
+offered 7 你好,世界
+due 101 好
+up
+offered 7 你好,开世界
+offered 6 
+offered 3 界,开世界
+seen 999
+withdrawn
+offered 2 你好,界,你好
+offered 5 界,开世界,好
+due 011 null
+new
+due 011 打开世界
+offered 2 开世界,世界
+shown 1
+offered 8 好
+shown 5
+offered 6 
+offered 5 好,开世界,世界
+down
+up
+due 001 x你好
+due 011 x你好
+withdrawn
+hidden
+withdrawn
+seen 999
+seen 1000
+down
+hidden
+down
+offered 6 世界,界,界
+offered 6 
+seen 1
+due 101 x你好
+up
+hidden
+offered 2 世界,界
+withdrawn
+down
+seen 400
+withdrawn
+due 001 好
+offered 8 
+down
+withdrawn
+seen 1
+hidden
+released
+offered 7 
+shown 0
+withdrawn
+due 001 好
+new
+up
+hidden
+seen 1
+down
+shown 5
+due 001 
+up
+withdrawn
+seen 400
+due 101 好
+seen 1001
+seen 1001
+offered 6 
+due 001 打开世界
+new
+offered 2 开世界,世界,好
+noticed
+withdrawn
+released
+down
+up
+up
+seen 1001
+offered 6 世界,世界
+released
+seen 1
+due 101 null
+hidden
+shown 3
+released
+offered 7 世界,你好,你好
+offered 5 好,世界
+up
+down
+up
+shown 0
+seen 999
+shown 1
+up
+up
+released
+offered 8 开世界,世界,界
+offered 4 开世界
+offered 1 世界,好
+offered 3 世界
+offered 0 
+due 001 打开世界
+withdrawn
+up
+up
+down
+released
+up
+due 001 打开世界
+seen 1000
+up
+offered 8 世界
+seen 1001
+down
+offered 6 世界,你好
+withdrawn
+offered 8 开世界
+down
+due 000 x你好
+down
+offered 1 开世界
+offered 5 界
+due 011 
+withdrawn
+seen 400
+up
+offered 2 好
+hidden
+shown 2
+up
+shown 8
+offered 6 界,你好
+seen 1000
+due 001 
+offered 1 界,世界
+seen 1
+withdrawn
+withdrawn
+due 001 打开世界
+down
+down
+seen 400
+down
+withdrawn
+released
+released
+offered 4 界,好
+offered 7 
+withdrawn
+down
+seen 400
+withdrawn
+withdrawn
+due 101 打开世界
+seen 1001
+offered 0 你好,你好,界
+offered 6 
+new
+shown 3
+offered 4 界
+due 101 打开世界
+up
+up
+due 001 null
+seen 1
+down
+down
+offered 1 界,界
+up
+up
+up
+shown 0
+noticed
+withdrawn
+released
+down
+seen 999
+offered 0 开世界,世界,界
+seen 400
+up
+offered 4 
+down
+offered 7 
+withdrawn
+up
+down
+due 001 null
+seen 1
+noticed
+up
+due 011 x你好
+due 101 打开世界
+seen 400
+offered 0 好,你好
+withdrawn
+offered 7 界
+shown 7
+due 101 
+new
+offered 6 你好,你好,界
+shown 8
+up
+offered 8 界,你好
+down
+shown 3
+noticed
+new
+up
+down
+due 001 好
+offered 4 开世界,开世界
+offered 6 
+due 011 打开世界
+up
+shown 8
+offered 7 开世界
+seen 999
+released
+offered 0 界,开世界,开世界
+offered 7 开世界
+offered 5 
+withdrawn
+offered 8 好,世界
+down
+withdrawn
+seen 1001
+offered 7 
+up
+up
+withdrawn
+down
+offered 3 世界
+shown 5
+released
+offered 3 界,你好,你好
+due 101 x你好
+seen 999
+due 001 x你好
+offered 5 世界
+offered 7 
+withdrawn
+shown 3
+seen 400
+offered 7 你好
+offered 7 开世界,界
+withdrawn
+up
+up
+withdrawn
+seen 1
+seen 1001
+released
+offered 3 开世界,你好,开世界
+new
+shown 8
+down
+down
+offered 6 好,开世界,世界
+seen 400
+due 001 
+offered 2 开世界,界,界
+seen 1000
+seen 1001
+down
+released
+offered 3 
+released
+due 011 打开世界
+up
+offered 1 
+offered 5 开世界,你好
+due 001 好
+down
+up
+hidden
+up
+offered 1 开世界,你好
+seen 1
+offered 2 
+offered 8 
+noticed
+up
+seen 999
+withdrawn
+offered 2 开世界,世界,开世界
+withdrawn
+withdrawn
+offered 5 界,你好
+offered 5 界
+offered 8 世界,好
+withdrawn
+up
+offered 4 界,世界
+down
+withdrawn
+withdrawn
+seen 400
+down
+up
+up
+offered 1 好,好,世界
+seen 999
+up
+withdrawn
+offered 5 世界,好
+offered 0 开世界,界
+down
+released
+shown 3
+released
+due 001 x你好
+down
+offered 2 世界,开世界
+down
+shown 3
+withdrawn
+down
+up
+due 001 打开世界
+seen 1000
+up
+due 011 好
+down
+due 001 打开世界
+due 101 
+seen 1001
+offered 1 
+up
+hidden
+seen 400
+up
+due 011 打开世界
+seen 999
+due 001 打开世界
+shown 0
+up
+seen 999
+offered 0 好,你好
+down
+shown 4
+due 001 x你好
+seen 1001
+down
+noticed
+up
+offered 1 世界
+down
+up
+offered 5 界,世界,好
+offered 4 界,世界,世界
+offered 3 界,你好
+due 011 
+up
+up
+down
+due 001 null
+up
+due 001 好
+withdrawn
+up
+offered 6 你好,开世界
+released
+offered 8 界,你好,好
+offered 6 界,界
+seen 999
+shown 8
+down
+due 101 打开世界
+up
+due 001 null
+seen 999
+withdrawn
+due 001 x你好
+offered 6 你好,好
+offered 6 世界
+withdrawn
+up
+hidden
+offered 6 开世界,界
+down
+seen 1000
+due 000 
+noticed
+seen 1
+offered 2 
+due 000 
+due 000 打开世界
+due 011 
+up
+due 101 x你好
+down
+due 001 x你好
+withdrawn
+seen 999
+hidden
+withdrawn
+offered 8 
+hidden
+offered 2 
+offered 7 开世界,你好,你好
+due 001 x你好
+due 001 x你好
+seen 1
+seen 1
+due 101 
+hidden
+up
+offered 0 你好,界
+seen 400
+up
+offered 1 
+shown 2
+up
+released
+due 001 x你好
+up
+down
+noticed
+up
+offered 7 
+down
+withdrawn
+seen 1
+due 001 null
+seen 1001
+noticed
+seen 1001
+due 101 x你好
+offered 8 
+offered 4 世界,世界,世界
+seen 400
+released
+due 011 打开世界
+offered 6 开世界
+offered 3 
+released
+down
+noticed
+due 011 打开世界
+withdrawn
+seen 1001
+shown 4
+due 011 好
+due 101 
+up
+seen 1001
+shown 1
+up
+offered 2 世界
+due 001 打开世界
+shown 3
+up
+seen 1000
+released
+seen 1
+offered 3 你好
+seen 1000
+shown 1
+offered 2 
+up
+seen 1000
+due 001 好
+released
+seen 1001
+up
+due 001 好
+seen 1000
+shown 4
+offered 8 你好,好
+offered 5 好,开世界
+up
+offered 5 你好,界
+withdrawn
+noticed
+offered 4 
+shown 6
+offered 6 
+hidden
+offered 0 世界,好
+noticed
+down
+seen 1000
+due 101 x你好
+down
+seen 1001
+up
+seen 1001
+offered 1 世界,界
+released
+offered 0 好,世界
+offered 2 世界,好
+noticed
+shown 0
+offered 6 开世界,好
+seen 1000
+up
+due 000 null
+offered 5 
+shown 1
+shown 1
+offered 8 好,界
+up
+offered 3 你好,世界,好
+up
+released
+seen 999
+released
+up
+due 001 打开世界
+offered 4 好
+withdrawn
+due 001 
+noticed
+offered 2 世界
+withdrawn
+seen 999
+seen 1
+offered 3 
+released
+due 011 null
+released
+noticed
+offered 1 
+offered 7 界,开世界
+offered 8 开世界,好
+down
+released
+up
+released
+down
+down
+offered 8 界,界
+withdrawn
+up
+released
+due 001 打开世界
+seen 400
+down
+shown 2
+up
+seen 400
+shown 6
+up
+up
+due 101 打开世界
+offered 2 世界
+down
+withdrawn
+offered 1 开世界,好
+due 000 打开世界
+shown 0
+noticed
+offered 7 
+noticed
+offered 0 世界,你好,界
+down
+up
+offered 5 开世界,你好
+offered 2 好,你好
+withdrawn
+due 001 
+shown 8
+due 000 
+seen 400
+seen 1000
+up
+due 011 null
+shown 6
+down
+down
+offered 5 好,你好,开世界
+withdrawn
+down
+new
+released
+due 011 打开世界
+withdrawn
+offered 7 好,好
+down
+shown 4
+down
+offered 7 你好
+withdrawn
+due 001 
+hidden
+offered 5 界
+up
+down
+withdrawn
+seen 999
+released
+released
+up
+due 001 
+offered 2 界
+new
+due 001 x你好
+withdrawn
+offered 1 你好,世界
+withdrawn
+down
+up
+noticed
+shown 3
+up
+hidden
+offered 2 界,你好,开世界
+offered 8 
+down
+up
+seen 1001
+noticed
+offered 3 
+due 101 好
+shown 0
+offered 4 
+noticed
+released
+offered 6 世界
+withdrawn
+seen 1
+offered 1 
+offered 2 
+seen 1001
+shown 0
+seen 1
+up
+released
+withdrawn
+down
+offered 0 开世界,界
+down
+noticed
+offered 2 世界,你好,界
+seen 1
+seen 999
+offered 2 界,开世界,你好
+offered 0 
+seen 1000
+shown 2
+shown 4
+due 001 x你好
+offered 2 
+new
+up
+due 001 x你好
+up
+due 011 好
+withdrawn
+seen 1001
+seen 400
+released
+offered 1 
+up
+released
+seen 1
+up
+offered 0 开世界,你好,你好
+shown 5
+seen 1
+due 000 x你好
+down
+withdrawn
+seen 1000
+down
+new
+down
+seen 999
+offered 3 开世界,开世界,世界
+withdrawn
+up
+seen 1000
+due 001 x你好
+seen 1001
+down
+shown 3
+offered 2 你好
+up
+due 101 好
+shown 5
+up
+down
+noticed
+offered 0 世界
+seen 1001
+up
+new
+offered 4 你好,好,界
+down
+seen 1001
+due 000 
+offered 8 开世界,世界,好
+seen 1000
+due 001 x你好
+offered 4 
+up
+up
+offered 8 好,世界
+offered 5 世界
+up
+due 101 
+down
+offered 1 界,好,开世界
+noticed
+released
+seen 999
+released
+shown 2
+offered 0 开世界,开世界,你好
+up
+seen 999
+withdrawn
+shown 7
+shown 8
+seen 400
+seen 1001
+due 001 好
+noticed
+due 011 好
+offered 1 开世界,界
+seen 1001
+down
+due 001 x你好
+down
+noticed
+up
+up
+down
+due 001 x你好
+offered 6 
+up
+offered 3 
+withdrawn
+down
+hidden
+seen 400
+down
+released
+withdrawn
+seen 400
+up
+seen 1001
+up
+up
+due 101 打开世界
+offered 0 你好,你好,界
+shown 6
+due 101 
+noticed
+down
+shown 3
+released
+due 001 
+released
+up
+due 001 好
+released
+offered 3 
+shown 2
+down
+shown 8
+hidden
+offered 0 
+offered 7 你好,界
+up
+offered 0 好,世界,界
+shown 2
+due 101 
+offered 3 开世界,好
+shown 7
+hidden
+up
+down
+seen 999
+up
+seen 1000
+shown 5
+down
+offered 7 
+shown 2
+offered 2 世界,好,界
+up
+offered 0 好,开世界,界
+released
+shown 4
+up
+offered 5 你好,你好,你好
+offered 3 你好,界,开世界
+up
+noticed
+up
+offered 8 开世界,你好
+offered 8 
+withdrawn
+withdrawn
+down
+due 011 
+offered 7 界
+due 101 好
+hidden
+offered 1 好,好,开世界
+down
+offered 6 开世界
+released
+withdrawn
+due 000 x你好
+up
+due 001 好
+down
+released
+offered 0 开世界
+seen 999
+offered 3 开世界
+offered 8 好,好,开世界
+due 101 x你好
+due 101 x你好
+down
+up
+due 011 好
+seen 1000
+offered 3 
+offered 4 世界,好
+down
+offered 2 
+due 001 打开世界
+offered 3 
+down
+shown 8
+hidden
+up
+withdrawn
+shown 3
+noticed
+offered 2 世界
+offered 1 世界
+seen 400
+due 000 x你好
+withdrawn
+up
+up
+up
+seen 999
+offered 6 开世界,你好,界
+new
+shown 2
+up
+due 001 打开世界
+up
+due 011 x你好
+shown 1
+shown 4
+up
+withdrawn
+up
+seen 1001
+seen 999
+released
+offered 2 世界,你好
+seen 1001
+down
+offered 2 好,界
+withdrawn
+released
+offered 1 界,好
+offered 1 你好
+offered 5 
+noticed
+released
+due 011 null
+down
+due 001 好
+offered 1 世界
+seen 999
+noticed
+up
+offered 6 
+up
+new
+down
+offered 5 
+due 101 
+offered 1 
+offered 4 界,你好
+released
+offered 6 好,世界
+up
+seen 1001
+noticed
+up
+offered 1 界,好
+seen 1001
+seen 999
+seen 1
+withdrawn
+offered 4 
+released
+due 001 null
+up
+due 001 打开世界
+released
+seen 400
+shown 3
+offered 2 开世界
+offered 3 好
+shown 7
+offered 6 
+due 101 null
+seen 1
+new
+due 001 打开世界
+due 001 null
+up
+withdrawn
+released
+offered 2 世界
+offered 4 你好
+noticed
+shown 4
+seen 400
+released
+offered 2 好,好
+shown 8
+released
+withdrawn
+released
+seen 1000
+withdrawn
+seen 1000
+due 001 
+up
+offered 3 界,开世界,世界
+released
+up
+offered 7 好,你好
+due 011 null
+offered 7 好,界
+offered 5 
+released
+due 000 
+offered 5 
+up
+seen 400
+up
+up
+due 011 x你好
+up
+due 101 
+withdrawn
+noticed
+seen 400
+seen 999
+due 001 好
+down
+offered 4 
+seen 999
+due 000 x你好
+due 001 打开世界
+offered 1 
+offered 4 界,好
+withdrawn
+shown 2
+released
+new
+shown 7
+released
+offered 2 世界,开世界
+seen 400
+shown 3
+seen 1
+new
+down
+due 101 好
+withdrawn
+due 101 x你好
+up
+due 011 打开世界
+due 000 打开世界
+down
+up
+shown 7
+up
+offered 8 好
+withdrawn
+due 101 
+offered 0 界,好
+offered 8 好,世界
+seen 1000
+seen 400
+up
+seen 400
+withdrawn
+offered 4 你好
+new
+offered 1 
+withdrawn
+noticed
+due 011 x你好
+up
+due 000 好
+offered 6 
+offered 4 好,世界,好
+seen 1001
+due 001 
+due 001 x你好
+offered 0 好,世界,界
+due 001 打开世界
+shown 2
+down
+shown 5
+up
+offered 3 你好
+up
+seen 1001
+offered 3 
+up
+offered 0 世界,好
+released
+up
+up
+up
+seen 1
+seen 400
+seen 1000
+seen 999
+offered 0 
+due 001 打开世界
+due 101 x你好
+due 001 x你好
+released
+withdrawn
+down
+seen 1
+offered 5 你好,好
+up
+released
+shown 7
+released
+down
+offered 0 
+due 001 
+offered 0 开世界,世界,开世界
+offered 0 世界,世界
+hidden
+offered 0 
+offered 5 你好,好
+down
+due 101 null
+due 011 x你好
+up
+due 011 
+up
+offered 8 你好
+offered 6 世界,好
+due 001 null
+offered 6 界,好,界
+offered 0 
+up
+offered 3 你好,界
+withdrawn
+up
+seen 1001
+due 101 null
+offered 5 你好,界
+up
+down
+hidden
+seen 1000
+offered 3 
+released
+up
+new
+down
+shown 2
+offered 2 世界,世界,世界
+due 101 null
+seen 1
+due 001 好
+offered 8 世界,好
+noticed
+due 101 打开世界
+due 001 
+up
+seen 1
+seen 1000
+seen 400
+seen 1000
+seen 400
+due 101 null
+seen 1001
+down
+new
+released
+up
+released
+shown 2
+due 101 好
+seen 400
+due 000 打开世界
+offered 8 好,开世界,你好
+offered 6 开世界,世界
+seen 1000
+seen 1000
+offered 1 开世界,你好,好
+hidden
+hidden
+offered 6 
+down
+offered 1 世界,界,好
+up
+seen 1
+offered 4 
+seen 1
+offered 3 开世界,好,开世界
+due 101 好

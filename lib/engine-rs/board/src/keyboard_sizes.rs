@@ -1,0 +1,195 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! 键盘高度, 两侧边距 and 底部边距 (ime-core's `KeyboardSizes`, `KeyboardHeightLevels`, `KeyboardHeightCap`, `ImeRoom` and
+//! `LevelPick`): at 跟随主题 the theme's where it gives one, else the setting's numbers; [keys_height] comes after.
+
+use youmo_scene::engine::env::Env;
+use youmo_scene::engine::expand;
+use youmo_scene::kt::{OMap, first_min_by, round_int};
+use youmo_scene::layout::model::{Fragment, Layout};
+use youmo_scene::theme::model::KeyboardSizes as ThemeSizes;
+use youmo_scene::theme::values::Twin;
+
+/// % for the height, dp for a padding.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Setting {
+    pub follow: bool,
+    pub portrait: i32,
+    pub landscape: i32,
+}
+
+impl Setting {
+    /// The theme's where it is followed and gives one.
+    fn themed(&self, theme: Option<Twin>) -> Option<Twin> {
+        theme.filter(|_| self.follow)
+    }
+
+    fn of(&self, landscape: bool) -> i32 {
+        if landscape { self.landscape } else { self.portrait }
+    }
+
+    fn dp(&self, theme: Option<Twin>, landscape: bool) -> f64 {
+        self.themed(theme).map_or(self.of(landscape).into(), |t| t.of(landscape))
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct KeyboardSizes {
+    pub height: Setting,
+    pub side_padding: Setting,
+    pub bottom_padding: Setting,
+    /// 贴底: no room for the navigation bar.
+    pub bottom_flush: bool,
+    pub theme: ThemeSizes,
+}
+
+/// A layout of more rows has them shorter, as upright.
+pub const LANDSCAPE_ROWS: i32 = 4;
+
+impl KeyboardSizes {
+    /// Upright, a percent of `screen`; turned, [LANDSCAPE_ROWS] rows of the level's row dp (no screen share, so keys match
+    /// across heights and Android 14/15's bars).
+    pub fn height_px(&self, screen: i32, landscape: bool, density: f32, large: bool) -> i32 {
+        if !landscape {
+            return self.percent_height_px(screen, screen, false);
+        }
+        let level = self.height.dp(self.theme.height, true);
+        (f64::from(LANDSCAPE_ROWS) * landscape_row_dp(level, large) * f64::from(density)) as i32
+    }
+
+    /// As 0.6.0 had it, turned of the short side: a floating keyboard keeps its 0.6.0 size and takes nothing of the app's.
+    pub fn percent_height_px(&self, screen: i32, width: i32, landscape: bool) -> i32 {
+        let base = if landscape { screen.min(width) } else { screen };
+        match self.height.themed(self.theme.height) {
+            Some(t) => (f64::from(base) * t.of(landscape) / 100.0) as i32,
+            None => base * self.height.of(landscape) / 100,
+        }
+    }
+
+    pub fn side_padding_dp(&self, landscape: bool) -> f64 {
+        self.side_padding.dp(self.theme.side_padding, landscape)
+    }
+
+    pub fn bottom_padding_dp(&self, landscape: bool) -> f64 {
+        self.bottom_padding.dp(self.theme.bottom_padding, landscape)
+    }
+
+    /// A theme's bottom padding followed is over the navigation bar's room, not instead of it.
+    pub fn flush(&self) -> bool {
+        self.bottom_flush && self.bottom_padding.themed(self.theme.bottom_padding).is_none()
+    }
+
+    /// By the height followed, the theme's percentages rounded as a setting's; one answer for both orientations.
+    pub fn compact(&self) -> bool {
+        match self.height.themed(self.theme.height) {
+            Some(t) => is_compact(round_int(t.portrait), round_int(t.landscape)),
+            None => is_compact(self.height.portrait, self.height.landscape),
+        }
+    }
+}
+
+/// 键盘高度's, 紧凑, 矮, 标准, 高, 很高, in the settings list's order. Upright: the keys' share of the screen's height.
+/// Turned: the value names a row's dp in [landscape_row_dp]'s table, so keys are as tall on any sideways screen; stored
+/// values stayed (`49` is 标准) so 0.6.0 reads them as its percentages. 紧凑 draws smaller text and no corner marks under the
+/// letter.
+pub const LEVELS: [[i32; 2]; 5] = [[20, 34], [26, 42], [30, 49], [34, 55], [38, 60]];
+
+pub const COMPACT: usize = 0;
+
+/// A display short side this wide or more (a foldable's inner screen, a tablet) takes the large rows turned.
+pub const LARGE_SHORT_SIDE_DP: i32 = 600;
+
+// 横屏's row at each level, dp: 标准 48 on a phone (as 搜狗, 讯飞), 56 on a large screen (as Gboard)
+const PHONE_ROW_DP: [f64; 5] = [34.0, 41.0, 48.0, 54.0, 59.0];
+const LARGE_ROW_DP: [f64; 5] = [48.0, 52.0, 56.0, 60.0, 64.0];
+
+// past the table's ends (a theme's height, an old value): a row this much a level lower, higher, down to the floor
+const BELOW_DP_PER_LEVEL: f64 = 0.5;
+const ABOVE_DP_PER_LEVEL: f64 = 0.8;
+const LOWEST_ROW_DP: f64 = 28.0;
+
+/// Interpolated between levels, extended past the ends by the per-level dp ([LOWEST_ROW_DP] at least).
+pub fn landscape_row_dp(level: f64, large: bool) -> f64 {
+    let rows = if large { LARGE_ROW_DP } else { PHONE_ROW_DP };
+    let at = LEVELS.map(|l| f64::from(l[1]));
+    if level <= at[0] {
+        return LOWEST_ROW_DP.max(rows[0] - (at[0] - level) * BELOW_DP_PER_LEVEL);
+    }
+    if level >= at[4] {
+        return rows[4] + (level - at[4]) * ABOVE_DP_PER_LEVEL;
+    }
+    let i = at.iter().rposition(|a| *a <= level).expect("a level that is a number");
+    rows[i] + (rows[i + 1] - rows[i]) * (level - at[i]) / (at[i + 1] - at[i])
+}
+
+/// As the settings list shows it.
+pub fn nearest_level(portrait: i32, landscape: i32) -> usize {
+    nearest([portrait, landscape], &LEVELS)
+}
+
+/// One answer for both orientations, as the setting is one.
+pub fn is_compact(portrait: i32, landscape: i32) -> bool {
+    nearest_level(portrait, landscape) == COMPACT
+}
+
+/// Levels are stored nowhere: the nearest to what the preferences hold, the same answer for settings and keyboard. Distances
+/// scaled by how far apart the levels set each preference; a tie goes to the earlier (an old 23% / 38% is 紧凑).
+pub fn nearest<const N: usize>(held: [i32; N], levels: &[[i32; N]]) -> usize {
+    let span = |k: usize| {
+        let of = || levels.iter().map(|l| l[k]);
+        of().max().unwrap_or(0) - of().min().unwrap_or(0)
+    };
+    let off = |i: &usize| -> f64 {
+        (0..N).map(|k| f64::from((held[k] - levels[*i][k]).abs()) / f64::from(span(k).max(1))).sum()
+    };
+    first_min_by(0..levels.len(), off).expect("levels")
+}
+
+pub const MIN_APP_DP: i32 = 120;
+pub const MIN_ROW_DP: i32 = 36;
+
+/// A layout not read yet counts so.
+pub const DEFAULT_ROWS: f64 = 4.0;
+
+/// `bars`: everything docked above the keys, fixed per input method (a floating code row not counted); `handle`: a docked
+/// drag handle; `rows` as [row_units] counts them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Room {
+    pub available: i32,
+    pub bars: i32,
+    pub bottom_padding: i32,
+    pub handle: i32,
+    pub rows: f64,
+    pub density: f32,
+}
+
+/// The keys give way so the app keeps [MIN_APP_DP] over the keyboard, but never below [MIN_ROW_DP] a row; a level's own lower
+/// keys are not raised.
+pub fn keys_height(requested: i32, room: &Room) -> i32 {
+    let app = round_int((MIN_APP_DP as f32 * room.density).into());
+    let left = room.available - room.bars - room.handle - room.bottom_padding - app;
+    let least = round_int(room.rows * f64::from(MIN_ROW_DP) * f64::from(room.density));
+    requested.min(left.max(least)).max(0)
+}
+
+/// Rows in units of the tallest: by the shortest, a thin custom row would count the others many times and push the floor past
+/// the room.
+pub fn row_units(heights: &[f64]) -> f64 {
+    let heights = || heights.iter().copied().filter(|h| *h > 0.0);
+    heights().reduce(f64::max).map_or(DEFAULT_ROWS, |tallest| heights().sum::<f64>() / tallest)
+}
+
+/// As the keyboard and settings expand it (注音's five); four where it does not expand.
+pub fn layout_row_units(layout: &Layout, fragments: &OMap<String, Fragment>, env: &Env) -> f64 {
+    let rows = expand::rows(layout, fragments, env, None).or_null();
+    rows.map_or(DEFAULT_ROWS, |rows| row_units(&rows.iter().map(|r| r.height).collect::<Vec<_>>()))
+}
+
+/// Room the docked keyboard and app share: the IME window less the nav bar room the input view keeps. One sum for the first
+/// frame, the settings preview and tests. `display_height` the whole display (below API 35 the screen height already left a
+/// bar out); `status_bar` 0 where it is not shown; the input method's bar `ime_nav` (48 dp with gestures, not apps' 24 dp)
+/// unless `flush`.
+pub fn ime_room(display_height: i32, status_bar: i32, ime_nav: i32, flush: bool) -> i32 {
+    display_height - status_bar - if flush { 0 } else { ime_nav }
+}

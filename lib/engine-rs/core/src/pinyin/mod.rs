@@ -32,7 +32,7 @@ pub(crate) use spelling_index::split;
 pub use spelling_index::{SpellingIndex, SyllableMatches, split as split_spelling};
 pub use syllables::{Syllables, syllables};
 pub use t9::{KeySpelling, T9Segmenter};
-pub use zhuyin::{Zhuyin, ZhuyinKeys};
+pub use zhuyin::{GROUP_SYMBOLS, Zhuyin, ZhuyinKeys};
 
 /// Turns typed input into the syllables it may stand for, for every pinyin input style (`Segmenter.kt`).
 pub trait Segmenter {

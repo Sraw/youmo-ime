@@ -1,0 +1,4000 @@
+			0
+true	！39	！	0
+	。36	。	0
+true			0
+true	c58	c	0
+true	c58 ！43	！c	0
+true	c58 ！22	！c	0
+true	！22 x3	x！	0
+true	x3 ！41	！x	0
+true	！41 c16	c！	0
+true	c16 a10	ac	0
+true	a10 ！44	！a	0
+false	a10 ！44	！a	0
+true	！44 。27	。！	0
+false	！44 。27	。！	0
+true	。27 x42	x。	0
+false	。27 x42	x。	0
+true	x42 b4	bx	0
+false	x42 b4	bx	0
+true	b4 ！29	！b	0
+false	b4 ！29	！b	0
+true	b4 ！22	！b	0
+			0
+true	。12	。	0
+false	。12	。	0
+false	。12	。	0
+true	。12 x49	x。	0
+	！0 ！0 ！0 b0 ！0	！b！！！	0
+false	！0 ！0 ！0 b0 ！0	！b！！！	0
+true	！0 ！0 b0 ！0 a36	a！b！！	0
+true	！0 ！0 ！0 a36 b24	ba！！！	0
+true	！0 ！0 a36 b24 x28	xba！！	0
+false	！0 ！0 a36 b24 x28	xba！！	0
+false	！0 ！0 a36 b24 x28	xba！！	0
+			0
+true	b56	b	0
+true	b56 c24	cb	0
+	x0 。0	。x	0
+false	x0 。0	。x	0
+false	x0 。0	。x	0
+true	x0 。0 a41	a。x	0
+	c0	c	0
+true	。32	。	0
+false	。32	。	0
+true			0
+false			0
+true	a27	a	0
+			0
+true	b51	b	0
+			0
+true	。18	。	0
+true	。18 c21	c。	0
+			0
+true	a51	a	0
+true			0
+true	c54	c	0
+true	c54 b19	bc	0
+false	c54 b19	bc	0
+	a0 x0 ！0 a0 c0	ca！xa	0
+false	a0 x0 ！0 a0 c0	ca！xa	0
+true	a0 ！0 a0 c0 x4	xca！a	0
+true	a0 ！0 a0 x4 c30	cxa！a	0
+true	a0 ！0 a0 c30 x40	xca！a	0
+true	！0 a0 c30 x40 。31	。xca！	0
+false	！0 a0 c30 x40 。31	。xca！	0
+	x26 x15 x43	xxx	0
+true	x26 x15 x43 。6	。xxx	0
+	b0 a0	ab	0
+true	a0 ！4	！a	0
+true	！4 b48	b！	0
+true	！4	！	0
+true	！0	！	0
+true	！0 。13	。！	0
+false	！0 。13	。！	0
+true	！0 。37	。！	0
+true	。37 x52	x。	0
+false	。37 x52	x。	0
+true	x52 c29	cx	0
+true	c29 。9	。c	0
+true	。9 c41	c。	0
+true	c41 x2	xc	0
+true	x2 。1	。x	0
+			0
+	b0 。0	。b	0
+true	。0 a48	a。	0
+true	。0 a35	a。	0
+false	。0 a35	a。	0
+true	a35 b50	ba	0
+	！0 x0 ！0	！x！	0
+true	！0 x0 ！0 b25	b！x！	0
+false	！0 x0 ！0 b25	b！x！	0
+true	！0 ！0 b25 x8	xb！！	0
+false	！0 ！0 b25 x8	xb！！	0
+false	！0 ！0 b25 x8	xb！！	0
+true	！0 ！0 x8 b37	bx！！	0
+false	！0 ！0 x8 b37	bx！！	0
+true	x8 b37 ！55	！bx	0
+	。0 x0 x0	xx。	0
+true	。0 x0 x0 c21	cxx。	0
+false	。0 x0 x0 c21	cxx。	0
+true	x0 x0 c21 b52	bcxx	0
+true	x0 c21 b52 a42	abcx	0
+true	c21 b52 a42 。35	。abc	0
+false	c21 b52 a42 。35	。abc	0
+true	b52 a42 。35 ！52	！。ab	0
+true			0
+	b0 b0	bb	0
+true	b0 b0 a8	abb	0
+true	b0 b0 a1	abb	0
+true	b0 b0 a1 x13	xabb	0
+true	b0 b0 x13 a56	axbb	0
+false	b0 b0 x13 a56	axbb	0
+true	b0 b0 x13	xbb	0
+true	b0 b0 x15	xbb	0
+true	x15 b23	bx	0
+true	b23 x49	xb	0
+true			0
+true	。19	。	0
+true	。19 ！59	！。	0
+true	。19 ！59 x7	x！。	0
+true	。19 ！59 x56	x！。	0
+true	！59 x56 。15	。x！	0
+true	！59 x56 。49	。x！	0
+true	！59 x56 。49 b6	b。x！	0
+true	x56 。49 b6 ！45	！b。x	0
+true	x56 。49 ！45 b45	b！。x	0
+true	x56 。49 b45 ！45	！b。x	0
+true	x56 b45 ！45 。34	。！bx	0
+true	b45 ！45 。34 c16	c。！b	0
+true	！45 。34 c16 a54	ac。！	0
+true	！45 c16 a54 。26	。ac！	0
+false	！45 c16 a54 。26	。ac！	0
+true			0
+true	b44	b	0
+false	b44	b	0
+true	b44 c22	cb	0
+true	b44 c22 x1	xcb	0
+true	b44 c22 x26	xcb	0
+true	b44 c22 x26 ！26	！xcb	0
+true	b44 c22 x26 ！39	！xcb	0
+true	b44 c22 ！39 x17	x！cb	0
+true	b44 c22 ！39 x8	x！cb	0
+true	b44 c22 ！39 x20	x！cb	0
+	。0 c0 a0	ac。	0
+true	。0 c0 a0 x31	xac。	0
+true	c0 a0 x31 。17	。xac	0
+true	a0 x31 。17 b37	b。xa	0
+false	a0 x31 。17 b37	b。xa	0
+true	x31 。17 b37 ！6	！b。x	0
+true	。17 b37 ！6 a1	a！b。	0
+	！0 b0 c0 x0 c0	cxcb！	0
+true	b0 c0 x0 c0 a48	acxcb	0
+true	b0 c0 x0 c0 a53	acxcb	0
+true	c0 x0 c0 a53 ！59	！acxc	0
+true	x0 c0 a53 ！59 。40	。！acx	0
+true	x0 a53 ！59 。40 c1	c。！ax	0
+true	x0 a53 。40 c1 ！22	！c。ax	0
+false	x0 a53 。40 c1 ！22	！c。ax	0
+true	x0 。40 c1 ！22 a42	a！c。x	0
+true	x0 。40 c1 ！22 a57	a！c。x	0
+false	x0 。40 c1 ！22 a57	a！c。x	0
+true	。40 c1 ！22 a57 b46	ba！c。	0
+false	。40 c1 ！22 a57 b46	ba！c。	0
+true	。40 c1 ！22	！c。	0
+false	。40 c1 ！22	！c。	0
+false	。40 c1 ！22	！c。	0
+true	。40 c1 ！22 x40	x！c。	0
+true	。40 c1 ！22 x9	x！c。	0
+	！0 ！0 c0 。0	。c！！	0
+true	！0 ！0 。0 c59	c。！！	0
+true	。0 c59 ！10	！c。	0
+false	。0 c59 ！10	！c。	0
+true	。0 c59 ！41	！c。	0
+true	。0 ！41	！。	0
+true	！41 。32	。！	0
+true	。32 ！5	！。	0
+true	。32 ！5 b51	b！。	0
+true	。32 ！5 b51 c22	cb！。	0
+true	！5 b51 c22 x10	xcb！	0
+true	b51 c22 x10 ！32	！xcb	0
+true	c22 x10 ！32 。18	。！xc	0
+true	c22 x10 ！32 。37	。！xc	0
+true	c22 x10 ！32 。47	。！xc	0
+true	c22 x10 ！32 。2	。！xc	0
+true	c22 x10 。2 ！48	！。xc	0
+false	c22 x10 。2 ！48	！。xc	0
+false	c22 x10 。2 ！48	！。xc	0
+false	c22 x10 。2 ！48	！。xc	0
+true	c22 。2 ！48 x58	x！。c	0
+			0
+true	c49	c	0
+true			0
+true	a41	a	0
+true	a41 x36	xa	0
+true	a41 x35	xa	0
+true	a41 x35 b48	bxa	0
+true	x35 b48 ！41	！bx	0
+true	b48 ！41 x37	x！b	0
+	！0	！	0
+true	！46	！	0
+false	！46	！	0
+true	！51	！	0
+false	！51	！	0
+true	！8	！	0
+false	！8	！	0
+true	c6	c	0
+false	c6	c	0
+false	c6	c	0
+false	c6	c	0
+true	c53	c	0
+true			0
+true	b30	b	0
+			0
+true	。5	。	0
+false	。5	。	0
+true	。5 c27	c。	0
+true	c27 。52	。c	0
+true	c27 。0	。c	0
+true	c27 。0 a49	a。c	0
+true	。0	。	0
+true	。0 c35	c。	0
+true	。0 c35 b13	bc。	0
+false	。0 c35 b13	bc。	0
+true	。0 c35 b13 x48	xbc。	0
+false	。0 c35 b13 x48	xbc。	0
+true	c35 b13 x48 a22	axbc	0
+true	b13 x48 a22 c18	caxb	0
+true	x48 a22 c18 ！55	！cax	0
+true	a22 c18 ！55 。32	。！ca	0
+false	a22 c18 ！55 。32	。！ca	0
+	a0 a0 x0	xaa	0
+false	a0 a0 x0	xaa	0
+true	x0 a27	ax	0
+true	x0 a27 c24	cax	0
+true	x0 a27 c5	cax	0
+false	x0 a27 c5	cax	0
+true	x0 a27 c5 b15	bcax	0
+false	x0 a27 c5 b15	bcax	0
+false	x0 a27 c5 b15	bcax	0
+true	a27 c5 b15 ！54	！bca	0
+true	c5 b15 ！54 a19	a！bc	0
+	。0	。	0
+false	。0	。	0
+true	b54	b	0
+true	！50	！	0
+false	！50	！	0
+true	b20	b	0
+true	！25	！	0
+true	a1	a	0
+true	b20	b	0
+false	b20	b	0
+true	！50	！	0
+true	b40	b	0
+false	b40	b	0
+true	b33	b	0
+false	b33	b	0
+	。0 a0 c0	ca。	0
+true	a0 c0 。28	。ca	0
+false	a0 c0 。28	。ca	0
+false	a0 c0 。28	。ca	0
+false	a0 c0 。28	。ca	0
+true	c0 。28 x42	x。c	0
+true	c0 x42 。20	。xc	0
+true	c0 x42 。2	。xc	0
+true	x42 。2 a29	a。x	0
+true	。2 a29 ！21	！a。	0
+true	a29 ！21 。3	。！a	0
+	a0	a	0
+true			0
+true	。2	。	0
+true	。2 b8	b。	0
+true	b8 x36	xb	0
+true	x36 b2	bx	0
+false	x36 b2	bx	0
+true	b2 ！10	！b	0
+	c0 b0	bc	0
+true			0
+true	b19	b	0
+true	b4	b	0
+true	b4 ！46	！b	0
+true	！46 b31	b！	0
+false	！46 b31	b！	0
+false	！46 b31	b！	0
+	a0 a0 x0	xaa	0
+true	a0 a0 x3	xaa	0
+false	a0 a0 x3	xaa	0
+true	a0 x3 。37	。xa	0
+false	a0 x3 。37	。xa	0
+false	a0 x3 。37	。xa	0
+true	a0 。37 x36	x。a	0
+false	a0 。37 x36	x。a	0
+false	a0 。37 x36	x。a	0
+true	。37 x36 a16	ax。	0
+false	。37 x36 a16	ax。	0
+true	x36 a16 ！59	！ax	0
+true			0
+false			0
+true	a22	a	0
+true	a22 。35	。a	0
+true	a22 。35 ！6	！。a	0
+true	。35 ！6 x25	x！。	0
+true	！6 x25 a10	ax！	0
+false	！6 x25 a10	ax！	0
+true	x25 a10 c38	cax	0
+true	a10 c38 x42	xca	0
+true	a10 x42 c35	cxa	0
+true	a10 x42 c8	cxa	0
+	b0 b0	bb	0
+true	b0 。31	。b	0
+true	。31 x46	x。	0
+true	x46 ！51	！x	0
+	。0 c0 x0 x0	xxc。	0
+false	。0 c0 x0 x0	xxc。	0
+true	c0 x0 x0 ！56	！xxc	0
+true	x0 x0 ！56 a8	a！xx	0
+	。0	。	0
+false	。0	。	0
+false	。0	。	0
+false	。0	。	0
+true	。0 ！56	！。	0
+true	！56 。5	。！	0
+false	！56 。5	。！	0
+true	！56 。7	。！	0
+true	！56 。45	。！	0
+true	。45 ！39	！。	0
+true	。45 ！39 c44	c！。	0
+true	！39 c44 x58	xc！	0
+true	c44 x58 ！43	！xc	0
+true	x58 ！43 c22	c！x	0
+			0
+true	c39	c	0
+	b0 c0	cb	0
+	！0 a0 。0 c0	c。a！	0
+false	！0 a0 。0 c0	c。a！	0
+true	！0 。0 c0 a33	ac。！	0
+true	！0 。0 a33 c55	ca。！	0
+false	！0 。0 a33 c55	ca。！	0
+true	！0 。0 c55 a23	ac。！	0
+false	！0 。0 c55 a23	ac。！	0
+false	！0 。0 c55 a23	ac。！	0
+true	！0 c55 a23 。51	。ac！	0
+true	！0 c55 。51 a0	a。c！	0
+true	c55 。51 a0 x11	xa。c	0
+			0
+true	！19	！	0
+false	！19	！	0
+true			0
+true	a57	a	0
+true	a2	a	0
+true	a2 b53	ba	0
+true	a2 b53 c15	cba	0
+true	a2 b53 c16	cba	0
+true	a2 b53 c16 。12	。cba	0
+	a0	a	0
+false	a0	a	0
+true			0
+true	c57	c	0
+false	c57	c	0
+			0
+false			0
+true	！22	！	0
+true	！22 c51	c！	0
+true	c51 b11	bc	0
+true			0
+	x0 c0	cx	0
+	a0 x0 c0 b0 c0	cbcxa	0
+	c0	c	0
+false	c0	c	0
+true	b29	b	0
+true	a16	a	0
+true	。18	。	0
+true	。54	。	0
+false	。54	。	0
+false	。54	。	0
+false	。54	。	0
+	！0 x0 b0	bx！	0
+true	！0 x0 b0 c55	cbx！	0
+true	！0 x0 b0 c38	cbx！	0
+true			0
+true	a46	a	0
+false	a46	a	0
+true	a46 ！28	！a	0
+true	！28	！	0
+	x0 b0	bx	0
+true	b0 a14	ab	0
+			0
+true	！4	！	0
+	！0	！	0
+true	x20	x	0
+false	x20	x	0
+	。0 a0 a0	aa。	0
+true	。0 a0 a0 x22	xaa。	0
+true	。0 a0 a0 x22 ！14	！xaa。	0
+false	。0 a0 a0 x22 ！14	！xaa。	0
+	b0	b	0
+false	b0	b	0
+true	b30	b	0
+true	b25	b	0
+true	b25 a12	ab	0
+true	b25 a12 ！47	！ab	0
+true	a12 ！47 b45	b！a	0
+true	a12 ！47 b45 c25	cb！a	0
+true	a12 ！47 c25 b46	bc！a	0
+true	a12 c25 b46 ！24	！bca	0
+true	c25 b46 ！24 a12	a！bc	0
+true	c25 b46 ！24 a12	a！bc	0
+	！0	！	0
+false	！0	！	0
+false	！0	！	0
+true	！55	！	0
+true	x56	x	0
+true	b44	b	0
+false	b44	b	0
+true	b48	b	0
+true	。15	。	0
+false	。15	。	0
+true	a54	a	0
+true	b22	b	0
+true	。47	。	0
+true	x23	x	0
+true	x23	x	0
+true	！21	！	0
+true	！27	！	0
+false	！27	！	0
+true	a29	a	0
+true	a36	a	0
+true	b56	b	0
+false	b56	b	0
+true	a55	a	0
+true	。20	。	0
+true	a12	a	0
+true	c36	c	0
+true	。26	。	0
+true	c26	c	0
+true	b14	b	0
+true	。6	。	0
+false	。6	。	0
+true			0
+true	。48	。	0
+	。0 。0 x0	x。。	0
+true	。0 x0 a23	ax。	0
+	c0 x0 a0	axc	0
+false	c0 x0 a0	axc	0
+true	x0 a0 。40	。ax	0
+true	a0 。40 c34	c。a	0
+true			0
+true	b37	b	0
+true			0
+true	x53	x	0
+false	x53	x	0
+false	x53	x	0
+true	x53 。6	。x	0
+false	x53 。6	。x	0
+false	x53 。6	。x	0
+false	x53 。6	。x	0
+true	x53 。6 b44	b。x	0
+	a0	a	0
+true	。34	。	0
+true	！53	！	0
+true			0
+true	。0	。	0
+true	c58	c	0
+false	c58	c	0
+	c0 c0	cc	0
+true	c0 ！57	！c	0
+true	！57 x59	x！	0
+	a0	a	0
+true			0
+true	x25	x	0
+true	b2	b	0
+true	a13	a	0
+false	a13	a	0
+false	a13	a	0
+true	a39	a	0
+true	b11	b	0
+true	。57	。	0
+true	b47	b	0
+true			0
+true	！30	！	0
+true	！13	！	0
+true	b58	b	0
+true	b30	b	0
+false	b30	b	0
+false	b30	b	0
+true	。57	。	0
+false	。57	。	0
+false	。57	。	0
+false	。57	。	0
+true	x8	x	0
+true	b0	b	0
+true	b51	b	0
+true	a25	a	0
+true	a5	a	0
+true	x31	x	0
+true	！24	！	0
+true	b15	b	0
+true	！29	！	0
+true	。18	。	0
+true	b14	b	0
+false	b14	b	0
+false	b14	b	0
+true	b26	b	0
+true	b28	b	0
+false	b28	b	0
+true	！24	！	0
+true	a59	a	0
+true	a47	a	0
+true	。0	。	0
+true	。15	。	0
+true	。17	。	0
+true	a44	a	0
+false	a44	a	0
+true			0
+false			0
+false			0
+	c0 x0	xc	0
+true	c0 x0 。33	。xc	0
+true	x0 。33 a20	a。x	0
+false	x0 。33 a20	a。x	0
+true	x0 a20 。31	。ax	0
+true	x0 a20 。51	。ax	0
+true	a20 。51 c54	c。a	0
+true	。51 c54 b1	bc。	0
+true	。51 b1 c0	cb。	0
+true	b1 c0 x9	xcb	0
+false	b1 c0 x9	xcb	0
+false	b1 c0 x9	xcb	0
+false	b1 c0 x9	xcb	0
+true	b1 c0 x12	xcb	0
+true	b1 c0	cb	0
+true	b1 c0 。34	。cb	0
+true	b1 。34 c36	c。b	0
+false	b1 。34 c36	c。b	0
+			0
+true	b47	b	0
+true	x25	x	0
+true	x41	x	0
+true	。26	。	0
+true	b0	b	0
+true	b27	b	0
+false	b27	b	0
+true	x40	x	0
+true	！0	！	0
+false	！0	！	0
+false	！0	！	0
+true	！46	！	0
+true	x37	x	0
+true	x6	x	0
+true	！48	！	0
+true	！19	！	0
+true	！1	！	0
+true	x40	x	0
+true	！43	！	0
+true	。13	。	0
+true	。12	。	0
+true	b33	b	0
+true	c40	c	0
+true	！55	！	0
+false	！55	！	0
+true	a53	a	0
+false	a53	a	0
+true	。20	。	0
+false	。20	。	0
+true	。50	。	0
+true	x18	x	0
+false	x18	x	0
+false	x18	x	0
+	a0 x0 c0 a0	acxa	0
+true	x0 c0 a0 ！56	！acx	0
+			0
+true	b28	b	0
+true	b28 。37	。b	0
+	c0	c	0
+true	c0 a0	ac	0
+true	a0 c41	ca	0
+			0
+true	x22	x	0
+true	x22 b50	bx	0
+true	x22 b50 。8	。bx	0
+true	x22 b50 。8 ！33	！。bx	0
+true	b50 。8 ！33 c25	c！。b	0
+true	。8 ！33 c25 x51	xc！。	0
+	！0	！	0
+true	a13	a	0
+true	a0	a	0
+true	！9	！	0
+true	a38	a	0
+	。0 。0 。0	。。。	0
+	b39 c45 x28 ！29	！xcb	0
+true	b39 c45 ！29 x21	x！cb	0
+true	c45 ！29 x21 b50	bx！c	0
+true			0
+true	b16	b	0
+true	b16 。34	。b	0
+true	。34 b20	b。	0
+true	。34 b20 a57	ab。	0
+	。0 x0 。0 a0	a。x。	0
+true	x0 。0 a0 c20	ca。x	0
+			0
+false			0
+false			0
+true	！13	！	0
+true	！13 c19	c！	0
+true	！13 c19 x13	xc！	0
+false	！13 c19 x13	xc！	0
+true	c19 x13 。10	。xc	0
+true	x13 。10 c14	c。x	0
+true	。10 c14 x49	xc。	0
+true	c14 x49 ！34	！xc	0
+true	x49 ！34 。19	。！x	0
+true	！34 。19 a22	a。！	0
+true	！34 。19 a56	a。！	0
+			0
+	！0 ！0	！！	0
+false	！0 ！0	！！	0
+true	！0 。51	。！	0
+true	。51 c6	c。	0
+true	c6 ！33	！c	0
+true			0
+true	！54	！	0
+false	！54	！	0
+false	！54	！	0
+false	！54	！	0
+true	！54 c12	c！	0
+false	！54 c12	c！	0
+true	！54 c43	c！	0
+true	c43 b16	bc	0
+true	c43 b59	bc	0
+true	b59 ！40	！b	0
+true	！40 x55	x！	0
+true	x55 ！9	！x	0
+false	x55 ！9	！x	0
+true	！9 a38	a！	0
+true	a38 。24	。a	0
+true	。24 x16	x。	0
+true	x16 。58	。x	0
+true	x16 。59	。x	0
+true	。59 b59	b。	0
+false	。59 b59	b。	0
+true	b59 。27	。b	0
+true	b59 。53	。b	0
+true	。53 c52	c。	0
+			0
+			0
+false			0
+	x0	x	0
+true	x0 b56	bx	0
+true	x0 b56 。21	。bx	0
+			0
+false			0
+false			0
+true	a10	a	0
+false	a10	a	0
+	c0 。0 ！0	！。c	0
+true	。0 ！0 x31	x！。	0
+true	！0 x31 。31	。x！	0
+true	x31 。31 b55	b。x	0
+true	x31 。31 b29	b。x	0
+true	。31 b29 c26	cb。	0
+true	b29 c26 。28	。cb	0
+true	c26 。28 a28	a。c	0
+false	c26 。28 a28	a。c	0
+true	。28 a28 ！21	！a。	0
+true	。28 ！21 a22	a！。	0
+false	。28 ！21 a22	a！。	0
+false	。28 ！21 a22	a！。	0
+false	。28 ！21 a22	a！。	0
+	！0 a0	a！	0
+	x0 。0 c0 a0	ac。x	0
+true	。0 c0 a0 ！7	！ac。	0
+false	。0 c0 a0 ！7	！ac。	0
+true	。0 c0 ！7 a45	a！c。	0
+true	。0 c0 a45 ！1	！ac。	0
+true	c0 a45 ！1 b10	b！ac	0
+true	c0 a45 b10 ！45	！bac	0
+true	c0 b10 ！45 a12	a！bc	0
+true	c0 b10 a12 ！29	！abc	0
+			0
+true	！19	！	0
+	x49 。6	。x	0
+true	。6 c10	c。	0
+			0
+true	x16	x	0
+true	x16 a28	ax	0
+	x0	x	0
+false	x0	x	0
+false	x0	x	0
+true	x7	x	0
+true	a10	a	0
+true	x11	x	0
+true	c10	c	0
+true	a15	a	0
+true			0
+false			0
+true	a9	a	0
+false	a9	a	0
+true	x8	x	0
+false	x8	x	0
+true	x25	x	0
+true	a33	a	0
+true	b27	b	0
+true	c30	c	0
+true	c5	c	0
+true	。36	。	0
+true	a0	a	0
+true	a45	a	0
+true	！29	！	0
+true	。39	。	0
+true			0
+false			0
+true	b50	b	0
+true	。19	。	0
+	。4	。	0
+true	。4 b43	b。	0
+	c11 a55	ac	0
+true	a55 b54	ba	0
+true	a55 b27	ba	0
+	！0 ！0 x0	x！！	0
+true	！0 x0 。0	。x！	0
+true	x0 。0 ！10	！。x	0
+false	x0 。0 ！10	！。x	0
+true	x0 ！10 。49	。！x	0
+true	x0 。49 ！59	！。x	0
+	。0 x0 c0	cx。	0
+true	。0 c0 x10	xc。	0
+true	。0 c0 x14	xc。	0
+true	c0 x14 b46	bxc	0
+true	c0 x14 b54	bxc	0
+true	x14 b54 ！43	！bx	0
+true	b54 ！43 a20	a！b	0
+true	！43 a20 x41	xa！	0
+false	！43 a20 x41	xa！	0
+	！0	！	0
+true	！0 b44	b！	0
+false	！0 b44	b！	0
+true	！0 b44 x54	xb！	0
+true	！0 b44 x54 c47	cxb！	0
+true	b44 x54 c47 a3	acxb	0
+true	x54 c47 a3 。51	。acx	0
+			0
+true	c36	c	0
+true	c36 b7	bc	0
+false	c36 b7	bc	0
+	c0 。0	。c	0
+true	。0 b46	b。	0
+true	b46 x44	xb	0
+false	b46 x44	xb	0
+true	x44 ！7	！x	0
+true	！7 c50	c！	0
+true	c50 。9	。c	0
+true	c50 。30	。c	0
+true	。30 b10	b。	0
+true	b10 a29	ab	0
+true	a29 ！8	！a	0
+true	！8 b10	b！	0
+true	b10 c0	cb	0
+true	c0 ！48	！c	0
+false	c0 ！48	！c	0
+false	c0 ！48	！c	0
+true	！48 x23	x！	0
+true	x23 c54	cx	0
+true	x23 c12	cx	0
+false	x23 c12	cx	0
+true	c12 b10	bc	0
+	c0 b0 。0 c0	c。bc	0
+true	c0 。0 c0 b58	bc。c	0
+false	c0 。0 c0 b58	bc。c	0
+false	c0 。0 c0 b58	bc。c	0
+true	。0 c0 b58 a26	abc。	0
+true	。0 c0	c。	0
+true	。0 c0 ！55	！c。	0
+true	。0 ！55 c33	c！。	0
+true	。0 c33 ！47	！c。	0
+false	。0 c33 ！47	！c。	0
+true	。0 ！47 c33	c！。	0
+false	。0 ！47 c33	c！。	0
+true	！47 c33 。59	。c！	0
+false	！47 c33 。59	。c！	0
+true	！47 c33 。59 x23	x。c！	0
+true	c33 。59 x23 ！27	！x。c	0
+true	。59 x23 ！27 a41	a！x。	0
+	a0 c0 。0	。ca	0
+true			0
+false			0
+true	x35	x	0
+true	x35 c57	cx	0
+false	x35 c57	cx	0
+true	x35 c57 a11	acx	0
+true	c57 a11 b39	bac	0
+true	c57 a11 b2	bac	0
+true	c57 b2 a58	abc	0
+true	b2 a58 。49	。ab	0
+true	a58 。49 b4	b。a	0
+true	a58 b4 。25	。ba	0
+true	b4 。25 ！34	！。b	0
+true	。25 ！34 b31	b！。	0
+	。0 x0 ！0	！x。	0
+false	。0 x0 ！0	！x。	0
+true	x0 ！0 。34	。！x	0
+true	！0 。34 c33	c。！	0
+true	！0 。34 c59	c。！	0
+true	。34 c59 b59	bc。	0
+true	c59 b59 a29	abc	0
+true			0
+	a0	a	0
+true	a33	a	0
+true	a33 c58	ca	0
+false	a33 c58	ca	0
+false	a33 c58	ca	0
+			0
+	x0	x	0
+true	a41	a	0
+true	b9	b	0
+true	c35	c	0
+false	c35	c	0
+true	b26	b	0
+	x0 x0 b0	bxx	0
+false	x0 x0 b0	bxx	0
+true	x0 b0 c45	cbx	0
+true	x0 b0 c10	cbx	0
+true	b0 c10 。3	。cb	0
+false	b0 c10 。3	。cb	0
+true	c10 。3 x0	x。c	0
+true	。3 x0 ！57	！x。	0
+true	x0 ！57 c14	c！x	0
+true	！57 c14 a28	ac！	0
+true	c14 a28 ！29	！ac	0
+true	c14 ！29 a26	a！c	0
+true	！29 a26 x31	xa！	0
+true	a26 x31 b28	bxa	0
+false	a26 x31 b28	bxa	0
+true	x31 b28 。23	。bx	0
+true	x31 b28 。7	。bx	0
+true	b28 。7 ！24	！。b	0
+true	。7 ！24 b59	b！。	0
+true	！24 b59 a55	ab！	0
+true	！24 a55	a！	0
+true	a55 ！21	！a	0
+true	！21 a27	a！	0
+true	a27 ！17	！a	0
+true	a27 ！17 c1	c！a	0
+false	a27 ！17 c1	c！a	0
+true			0
+false			0
+true	x34	x	0
+true	x36	x	0
+true	x36 c7	cx	0
+true	c7 x18	xc	0
+false	c7 x18	xc	0
+true	c7 x13	xc	0
+			0
+true	x41	x	0
+false	x41	x	0
+true	x41 。11	。x	0
+false	x41 。11	。x	0
+true	x41 。11 ！30	！。x	0
+true	。11 ！30 x42	x！。	0
+true	。11 x42 ！12	！x。	0
+			0
+true	x59	x	0
+false	x59	x	0
+true	x54	x	0
+	。0 a0 b0	ba。	0
+true			0
+true	c35	c	0
+true	c35 x42	xc	0
+false	c35 x42	xc	0
+false	c35 x42	xc	0
+false	c35 x42	xc	0
+true	c35 x8	xc	0
+	c0 c0 c0 a0	accc	0
+false	c0 c0 c0 a0	accc	0
+false	c0 c0 c0 a0	accc	0
+	c0	c	0
+true	c0 a18	ac	0
+true			0
+true	！10	！	0
+true	！10 b57	b！	0
+true	！10 b57 x17	xb！	0
+	a0	a	0
+false	a0	a	0
+false	a0	a	0
+false	a0	a	0
+true	a37	a	0
+true	x5	x	0
+true	b36	b	0
+false	b36	b	0
+true	c57	c	0
+true	b25	b	0
+true	x38	x	0
+false	x38	x	0
+true			0
+true	c13	c	0
+true	b58	b	0
+true	x39	x	0
+true	！38	！	0
+true	。19	。	0
+	x0 c0	cx	0
+			0
+false			0
+false			0
+true	b46	b	0
+true	b46 。18	。b	0
+true	。18 b12	b。	0
+true	。18 b12 c53	cb。	0
+true	b12 c53 。33	。cb	0
+true	c53 。33 a32	a。c	0
+true	。33 a32 x11	xa。	0
+true	a32 x11 。55	。xa	0
+true	x11 。55 c25	c。x	0
+true	。55 c25 a31	ac。	0
+false	。55 c25 a31	ac。	0
+true	。55 c25 a40	ac。	0
+true	。55 a40 c28	ca。	0
+true	a40 c28 x38	xca	0
+true	c28 x38 b30	bxc	0
+true	c28 x38 b14	bxc	0
+true	x38 b14 ！44	！bx	0
+false	x38 b14 ！44	！bx	0
+true			0
+true	c39	c	0
+	！52 。45 a12	a。！	0
+	a0 。0	。a	0
+true	。0 ！24	！。	0
+true	！24 c46	c！	0
+true	！24 c31	c！	0
+true	c31 。51	。c	0
+	b0 c0 ！0 c0 b0	bc！cb	0
+true	b0 c0 c0 b0 ！0	！bccb	0
+true	c0 c0 ！0 b38	b！cc	0
+true	c0 c0 ！0 b38 x53	xb！cc	0
+true	！0 b38 x53 c27	cxb！	0
+true	！0 b38 c27 x15	xcb！	0
+true	b38 c27 x15 ！59	！xcb	0
+true	b38 c27 x15 ！59 a25	a！xcb	0
+true	c27 x15 ！59 a25 。15	。a！xc	0
+true	x15 ！59 a25 。15 b48	b。a！x	0
+false	x15 ！59 a25 。15 b48	b。a！x	0
+false	x15 ！59 a25 。15 b48	b。a！x	0
+true	！59 a25 。15 b48 c13	cb。a！	0
+true	！59 。15 b48 c13 a39	acb。！	0
+true	！59 b48 c13 a39 。37	。acb！	0
+true	b48 c13 a39 。37 x13	x。acb	0
+true	b48 a39 。37 x13 c43	cx。ab	0
+true	b48 a39 x13 c43 。55	。cxab	0
+true	a39 x13 c43 。55 ！10	！。cxa	0
+true	x13 c43 。55 ！10 b3	b！。cx	0
+true	x13 c43 。55 ！10 b39	b！。cx	0
+true	x13 。55 ！10 b39 c40	cb！。x	0
+true	x13 。55 ！10 b39 c16	cb！。x	0
+false	x13 。55 ！10 b39 c16	cb！。x	0
+true	x13 。55 b39 c16 ！4	！cb。x	0
+true			0
+true	b57	b	0
+	b0	b	0
+true	b0 。0	。b	0
+false	b0 。0	。b	0
+true	b0 。0 ！17	！。b	0
+true	b0 。0 ！17 c51	c！。b	0
+true	b0 。0 ！17 c51 x9	xc！。b	0
+true	b0 ！17 c51 x9 。21	。xc！b	0
+true	b0 ！17 c51 x9 。16	。xc！b	0
+false	b0 ！17 c51 x9 。16	。xc！b	0
+true	b0 ！17 c51 x9 。56	。xc！b	0
+true			0
+true	a24	a	0
+true	a24 b14	ba	0
+true			0
+false			0
+false			0
+	c0 x0 b0	bxc	0
+true	x0 b0 。47	。bx	0
+	b0	b	0
+true	b0 x46	xb	0
+true			0
+true	x15	x	0
+false	x15	x	0
+true	x28	x	0
+true	x28 c5	cx	0
+true	x28 c14	cx	0
+			0
+false			0
+false			0
+false			0
+false			0
+false			0
+true	x43	x	0
+true	x43 b33	bx	0
+true	x43 b33 。9	。bx	0
+true	b33 。9 x18	x。b	0
+true	b33 x18 。31	。xb	0
+true	x18 。31 c43	c。x	0
+true	。31 c43 a6	ac。	0
+false	。31 c43 a6	ac。	0
+true			0
+	。0	。	0
+true	c0	c	0
+true	b2	b	0
+true	c12	c	0
+true	b15	b	0
+false	b15	b	0
+true	。28	。	0
+false	。28	。	0
+false	。28	。	0
+false	。28	。	0
+	。0 ！0 。0 a0	a。！。	0
+true	。0 。0 a0 ！45	！a。。	0
+false	。0 。0 a0 ！45	！a。。	0
+true	。0 a0 ！45 x26	x！a。	0
+true	。0 a0 x26 ！28	！xa。	0
+true	。0 a0 x26 ！49	！xa。	0
+true	a0 x26 ！49 b19	b！xa	0
+false	a0 x26 ！49 b19	b！xa	0
+true	x26 ！49 b19 c47	cb！x	0
+true	！49 b19 c47 。47	。cb！	0
+	b0 b0 a0 ！0 x0	x！abb	0
+true	b0 a0 ！0 x0 c50	cx！ab	0
+false	b0 a0 ！0 x0 c50	cx！ab	0
+			0
+false			0
+true	c52	c	0
+	！31 c56	c！	0
+true	c56 x38	xc	0
+true	x38 。54	。x	0
+true	。54 b33	b。	0
+false	。54 b33	b。	0
+true	b33 x47	xb	0
+true	b33 x30	xb	0
+false	b33 x30	xb	0
+true			0
+true	。42	。	0
+true	。42 x37	x。	0
+false	。42 x37	x。	0
+true	x37 a15	ax	0
+false	x37 a15	ax	0
+true	a15 ！5	！a	0
+true	a15 ！57	！a	0
+true	a15	a	0
+false	a15	a	0
+			0
+false			0
+true	c29	c	0
+true	c55	c	0
+true			0
+true	。48	。	0
+false	。48	。	0
+true	。37	。	0
+true			0
+false			0
+true	！31	！	0
+false	！31	！	0
+false	！31	！	0
+true	！31 x26	x！	0
+false	！31 x26	x！	0
+true	！31 x26 a4	ax！	0
+true	！31 a4 x34	xa！	0
+true	a4 x34 。27	。xa	0
+			0
+true	x41	x	0
+false	x41	x	0
+false	x41	x	0
+false	x41	x	0
+true	x41 ！40	！x	0
+true	x41 ！40 a15	a！x	0
+	a0	a	0
+	x0	x	0
+true	x52	x	0
+true	x52 c12	cx	0
+true	x52 c12 b46	bcx	0
+true	x52 c12 b16	bcx	0
+false	x52 c12 b16	bcx	0
+true	x52 c12 b9	bcx	0
+true	x52 c12 b9 ！54	！bcx	0
+true	x52 b9 ！54 c59	c！bx	0
+true	b9 ！54 c59 。30	。c！b	0
+true	！54 c59 。30 x19	x。c！	0
+true	！54 c59 x19 。22	。xc！	0
+true	c59 x19 。22 ！56	！。xc	0
+false	c59 x19 。22 ！56	！。xc	0
+true	x19 。22 ！56 c42	c！。x	0
+true	。22 ！56 c42 b41	bc！。	0
+true	！56 c42 b41 。44	。bc！	0
+true	c42 b41 。44 a50	a。bc	0
+true	c42 b41 。44 a47	a。bc	0
+false	c42 b41 。44 a47	a。bc	0
+false	c42 b41 。44 a47	a。bc	0
+true	c42 b41 。44 a48	a。bc	0
+true	b41 。44 a48 c4	ca。b	0
+	x0	x	0
+true	。29	。	0
+			0
+false			0
+false			0
+true	a20	a	0
+false	a20	a	0
+true	a20 c11	ca	0
+true	c11 ！47	！c	0
+true	！47 。2	。！	0
+true	。2 ！1	！。	0
+false	。2 ！1	！。	0
+true			0
+true	c22	c	0
+true	c22 。44	。c	0
+true	c22 。41	。c	0
+true			0
+true	！10	！	0
+true	！10 x26	x！	0
+true	！10 x15	x！	0
+true	x15 b31	bx	0
+true	b31 x23	xb	0
+true	b31 x31	xb	0
+	。0 c0 c0 x0	xcc。	0
+true	。0 c0 c0 x9	xcc。	0
+true	。0 c0 c0 x9 ！12	！xcc。	0
+false	。0 c0 c0 x9 ！12	！xcc。	0
+true	。0 c0 c0 x9 ！36	！xcc。	0
+true	c0 c0 x9 ！36 b16	b！xcc	0
+true	c0 c0 x9 ！36 b26	b！xcc	0
+true	c0 x9 ！36 b26 a15	ab！xc	0
+true	c0 x9 b26 a15 ！17	！abxc	0
+true	c0 b26 a15 ！17 x52	x！abc	0
+true	b26 a15 ！17 x52 c37	cx！ab	0
+true	a15 ！17 x52 c37 。48	。cx！a	0
+true			0
+false			0
+true	a48	a	0
+true	a11	a	0
+false	a11	a	0
+true	a11 b6	ba	0
+true	a11 b6 c26	cba	0
+false	a11 b6 c26	cba	0
+true	b6 c26 a36	acb	0
+true			0
+true	a46	a	0
+true	a46 b51	ba	0
+			0
+false			0
+true	a52	a	0
+true	a54	a	0
+true	a54 c53	ca	0
+true	a54 c5	ca	0
+false	a54 c5	ca	0
+true	a54 c5 b49	bca	0
+false	a54 c5 b49	bca	0
+true	a54 c5 b49 ！38	！bca	0
+true	a54 c5 ！38 b4	b！ca	0
+true	a54 ！38 b4 c29	cb！a	0
+true	a54 ！38 b4 c29 x26	xcb！a	0
+false	a54 ！38 b4 c29 x26	xcb！a	0
+true	a54 b4 c29 x26 ！31	！xcba	0
+false	a54 b4 c29 x26 ！31	！xcba	0
+false	a54 b4 c29 x26 ！31	！xcba	0
+false	a54 b4 c29 x26 ！31	！xcba	0
+false	a54 b4 c29 x26 ！31	！xcba	0
+true	a54 c29 x26 ！31 b19	b！xca	0
+			0
+true	x5	x	0
+true	x5 c32	cx	0
+true	x5 c32 ！31	！cx	0
+true	x5 ！31 c20	c！x	0
+true	！31 c20 x47	xc！	0
+true	！31 x47 c54	cx！	0
+true	！31 x47 c54 b17	bcx！	0
+true	x47 c54 b17 a47	abcx	0
+false	x47 c54 b17 a47	abcx	0
+true	c54 b17 a47 。31	。abc	0
+true	b17 a47 。31 x30	x。ab	0
+true	a47 。31 x30 ！50	！x。a	0
+true	a47 。31 x30 ！46	！x。a	0
+true	a47 。31 x30 ！12	！x。a	0
+true	。31 x30 ！12	！x。	0
+	x0	x	0
+true	x54	x	0
+true	a41	a	0
+true	！52	！	0
+true	。48	。	0
+true	c24	c	0
+true	x34	x	0
+true	c40	c	0
+	c0 c0 b0 。0	。bcc	0
+false	c0 c0 b0 。0	。bcc	0
+true	c0 b0 。0 a24	a。bc	0
+true	c0 b0 。0	。bc	0
+false	c0 b0 。0	。bc	0
+true	c0 b0 。0 x31	x。bc	0
+true			0
+true	！42	！	0
+false	！42	！	0
+true	！42 c10	c！	0
+	c0	c	0
+true	c0 a8	ac	0
+true	c0 a8 。7	。ac	0
+false	c0 a8 。7	。ac	0
+true	a8 。7 c51	c。a	0
+			0
+true	a53	a	0
+			0
+false			0
+true	c1	c	0
+true	c1 。7	。c	0
+true	c1 。7 ！39	！。c	0
+true	。7 ！39 c8	c！。	0
+true	。7 c8 ！27	！c。	0
+true	c8 ！27 。40	。！c	0
+false	c8 ！27 。40	。！c	0
+true	！27 。40 b28	b。！	0
+true	。40 b28 x55	xb。	0
+			0
+false			0
+false			0
+true	x0	x	0
+false	x0	x	0
+true	x0 ！37	！x	0
+true	x0 ！37 。2	。！x	0
+true	x0 。2 ！35	！。x	0
+true	。2 ！35 a54	a！。	0
+true	！35 a54 c55	ca！	0
+true	a54 c55 。58	。ca	0
+true	c55 。58 b51	b。c	0
+true	。58 b51 a0	ab。	0
+true	b51 a0 c51	cab	0
+false	b51 a0 c51	cab	0
+true	a0 c51 b16	bca	0
+true	a0 b16	ba	0
+true	a0 b16 x50	xba	0
+true	a0 b16 x22	xba	0
+	x0 x0	xx	0
+true	x18	x	0
+	x10	x	0
+	a0 c0 c0	cca	0
+true	c0 c0 a56	acc	0
+true	c0 c0 a56 。53	。acc	0
+true	c0 a56 。53 ！23	！。ac	0
+true	c0 ！23	！c	0
+true	c0 ！23 b5	b！c	0
+true	c0 ！23 b5 。6	。b！c	0
+true	！23 b5 。6 a26	a。b！	0
+false	！23 b5 。6 a26	a。b！	0
+true	b5 。6 a26 x6	xa。b	0
+false	b5 。6 a26 x6	xa。b	0
+true	b5 。6 x6	x。b	0
+true	b5 。6 x0	x。b	0
+true	b5 x0 。34	。xb	0
+true	b5 x0 。34 a27	a。xb	0
+true	b5 x0 a27 。33	。axb	0
+true	x0 a27 。33 c28	c。ax	0
+false	x0 a27 。33 c28	c。ax	0
+	c0 。0	。c	0
+true	。0 a32	a。	0
+false	。0 a32	a。	0
+false	。0 a32	a。	0
+true	a32 x49	xa	0
+			0
+true	。20	。	0
+true	。20 b5	b。	0
+true	b5 x2	xb	0
+	c0	c	0
+true	c0 a22	ac	0
+true	c0 a22 b12	bac	0
+false	c0 a22 b12	bac	0
+false	c0 a22 b12	bac	0
+true	a22 b12 c47	cba	0
+true	a22 c47 b5	bca	0
+true	a22 c47 b5 x29	xbca	0
+true	a22 c47 x29 b14	bxca	0
+true	a22 c47 x29 b14 。24	。bxca	0
+false	a22 c47 x29 b14 。24	。bxca	0
+false	a22 c47 x29 b14 。24	。bxca	0
+true	c47 x29 b14 。24 ！30	！。bxc	0
+true	c47 b14 。24 ！30 x41	x！。bc	0
+true	b14 。24 ！30 x41 c12	cx！。b	0
+false	b14 。24 ！30 x41 c12	cx！。b	0
+true	b14 。24 ！30 x41 c58	cx！。b	0
+true	b14 ！30 x41 c58 。38	。cx！b	0
+false	b14 ！30 x41 c58 。38	。cx！b	0
+true	！30 x41 c58 。38 b7	b。cx！	0
+true	！30 x41 。38 b7 c36	cb。x！	0
+true	！30 x41 。38 b7 c1	cb。x！	0
+false	！30 x41 。38 b7 c1	cb。x！	0
+false	！30 x41 。38 b7 c1	cb。x！	0
+true	！30 x41 。38 b7 c52	cb。x！	0
+true	！30 x41 。38 b7 c33	cb。x！	0
+true	x41 。38 b7 c33 a4	acb。x	0
+true			0
+true	x53	x	0
+true	x53 c27	cx	0
+	b0	b	0
+true	。24	。	0
+true	x11	x	0
+true	。12	。	0
+true	。40	。	0
+true	a34	a	0
+true	！41	！	0
+true	b20	b	0
+true	！31	！	0
+	。0 x0 c0	cx。	0
+false	。0 x0 c0	cx。	0
+false	。0 x0 c0	cx。	0
+false	。0 x0 c0	cx。	0
+true	。0 c0 x54	xc。	0
+false	。0 c0 x54	xc。	0
+true	c0 x54 ！32	！xc	0
+false	c0 x54 ！32	！xc	0
+			0
+	！0 b0 ！0	！b！	0
+true	b0 ！0 c4	c！b	0
+true	！0 c4 x59	xc！	0
+true	c4 x59 。49	。xc	0
+true	c4 。49 x11	x。c	0
+true	c4 。49 x27	x。c	0
+true	c4 x27 。12	。xc	0
+	c0 a0 b0	bac	0
+true	a0 b0 c19	cba	0
+true	a0 b0 c19 。12	。cba	0
+true	b0 c19 。12 ！15	！。cb	0
+true	b0 c19 ！15 。12	。！cb	0
+true	c19 ！15 。12 b17	b。！c	0
+			0
+true	x41	x	0
+true	x41 c11	cx	0
+	b0 x0 a0 c0 b0	bcaxb	0
+true	b0 x0 a0 b0 c26	cbaxb	0
+true	x0 a0 b0 c26 ！38	！cbax	0
+false	x0 a0 b0 c26 ！38	！cbax	0
+true	x0 a0 b0 ！38 c21	c！bax	0
+false	x0 a0 b0 ！38 c21	c！bax	0
+false	x0 a0 b0 ！38 c21	c！bax	0
+true	x0 b0 ！38 c21 a31	ac！bx	0
+false	x0 b0 ！38 c21 a31	ac！bx	0
+	a0	a	0
+true	b17	b	0
+true	。19	。	0
+true	。46	。	0
+	x0 a0 ！0	！ax	0
+false	x0 a0 ！0	！ax	0
+	。0	。	0
+false	。0	。	0
+true	！6	！	0
+false	！6	！	0
+true	！47	！	0
+true			0
+	x0 a0 c0	cax	0
+true	x0 a0 c14	cax	0
+	b0 a0	ab	0
+	c0 x0 a0 c0	caxc	0
+false	c0 x0 a0 c0	caxc	0
+true	x0 a0 c0 b55	bcax	0
+true	a0 c0 b55 x48	xbca	0
+true	c0 b55 x48 a28	axbc	0
+true	b55 x48 a28 。14	。axb	0
+true	b55 x48 。14 a31	a。xb	0
+true	x48 。14 a31 b40	ba。x	0
+	。0 a0 x0 。0	。xa。	0
+true	。0 a0 。0 x53	x。a。	0
+true	。0 。0 x53 a37	ax。。	0
+true	。0 x53 a37 c13	cax。	0
+true	x53 a37 c13 。40	。cax	0
+false	x53 a37 c13 。40	。cax	0
+true	x53 a37 c13 。46	。cax	0
+true	a37 c13 。46 x42	x。ca	0
+false	a37 c13 。46 x42	x。ca	0
+false	a37 c13 。46 x42	x。ca	0
+true	a37 。46 x42 c18	cx。a	0
+true	。46 x42 c18 a16	acx。	0
+true	x42 c18 a16 。44	。acx	0
+true	x42 c18 a16 。50	。acx	0
+true	c18 a16 。50 b23	b。ac	0
+true	c18 a16 b23 。39	。bac	0
+true	a16 b23 。39 c28	c。ba	0
+true	a16 。39 c28 b3	bc。a	0
+	x0	x	0
+true	！7	！	0
+true	a40	a	0
+true			0
+true	！25	！	0
+true	a28	a	0
+false	a28	a	0
+true	c34	c	0
+true	。49	。	0
+false	。49	。	0
+false	。49	。	0
+true	c4	c	0
+false	c4	c	0
+false	c4	c	0
+true	b32	b	0
+true	！50	！	0
+true	！20	！	0
+true	x20	x	0
+false	x20	x	0
+true	x34	x	0
+true			0
+false			0
+false			0
+false			0
+true	x5	x	0
+true	b9	b	0
+false	b9	b	0
+true	a1	a	0
+false	a1	a	0
+true	。8	。	0
+true	！4	！	0
+true	！14	！	0
+	a0	a	0
+false	a0	a	0
+true	a0 。3	。a	0
+false	a0 。3	。a	0
+true	a0 。3 ！53	！。a	0
+false	a0 。3 ！53	！。a	0
+true	a0 。3 ！59	！。a	0
+true	。3 ！59 a31	a！。	0
+			0
+true	x2	x	0
+true	x2 b35	bx	0
+true	x2 b35 。11	。bx	0
+true	x2 b35 。11 ！5	！。bx	0
+false	x2 b35 。11 ！5	！。bx	0
+	a0 a0 。0 。0	。。aa	0
+false	a0 a0 。0 。0	。。aa	0
+false	a0 a0 。0 。0	。。aa	0
+false	a0 a0 。0 。0	。。aa	0
+true	a0 a0 。14	。aa	0
+true	a0 a0 。14 b20	b。aa	0
+true	a0 。14 b20 c14	cb。a	0
+false	a0 。14 b20 c14	cb。a	0
+	！0	！	0
+	a0 x0	xa	0
+true	a0 x17	xa	0
+true	a0 x17 c18	cxa	0
+false	a0 x17 c18	cxa	0
+false	a0 x17 c18	cxa	0
+true	x17 c18 ！15	！cx	0
+false	x17 c18 ！15	！cx	0
+true	c18 ！15 x15	x！c	0
+false	c18 ！15 x15	x！c	0
+true	！15 x15 。12	。x！	0
+true			0
+true	c16	c	0
+true	c16 x15	xc	0
+false	c16 x15	xc	0
+true	c16 x15 a14	axc	0
+true	x15 a14 。51	。ax	0
+false	x15 a14 。51	。ax	0
+false	x15 a14 。51	。ax	0
+false	x15 a14 。51	。ax	0
+true	a14 。51 b32	b。a	0
+true			0
+false			0
+true	！19	！	0
+true	！19 b46	b！	0
+true	！19 b46 c52	cb！	0
+	c0	c	0
+false	c0	c	0
+false	c0	c	0
+true	c0 ！7	！c	0
+true	c0 ！7 x1	x！c	0
+	！0 b0 a0	ab！	0
+true	！0 b0 a42	ab！	0
+true	b0 a42 c10	cab	0
+true	b0 a42 c21	cab	0
+true	b0 c21	cb	0
+true			0
+true	x30	x	0
+true	x30 。53	。x	0
+false	x30 。53	。x	0
+true	x30 。53 ！58	！。x	0
+true	。53 ！58 c21	c！。	0
+true	！58 c21 b34	bc！	0
+			0
+true	c24	c	0
+false	c24	c	0
+false	c24	c	0
+true	c24 ！40	！c	0
+true	c24 ！40 x10	x！c	0
+true	！40 x10 。3	。x！	0
+true	x10 。3 c5	c。x	0
+true	。3 c5 ！51	！c。	0
+false	。3 c5 ！51	！c。	0
+false	。3 c5 ！51	！c。	0
+true	c5 ！51 a1	a！c	0
+true	c5 a1	ac	0
+true			0
+true	！44	！	0
+false	！44	！	0
+true	！44 x41	x！	0
+true	！44 x41 a2	ax！	0
+true	x41 a2 。15	。ax	0
+true	x41 a2 。37	。ax	0
+false	x41 a2 。37	。ax	0
+true	a2 。37 x57	x。a	0
+true	。37 x57 ！50	！x。	0
+true	。37 ！50 x59	x！。	0
+false	。37 ！50 x59	x！。	0
+true	！50 x59 。53	。x！	0
+true	x59 。53 c16	c。x	0
+true	。53 c16 b36	bc。	0
+true	。53 b36 c26	cb。	0
+true	b36 c26 ！34	！cb	0
+false	b36 c26 ！34	！cb	0
+false	b36 c26 ！34	！cb	0
+true	b36 ！34 c3	c！b	0
+false	b36 ！34 c3	c！b	0
+	。0 ！0	！。	0
+true	。0 ！0 c33	c！。	0
+true	！0 c33 。1	。c！	0
+true	！0 c33 。1 a47	a。c！	0
+true	c33 。1 a47 ！45	！a。c	0
+true	c33 a47 ！45 。35	。！ac	0
+false	c33 a47 ！45 。35	。！ac	0
+true	c33 ！45 。35 a58	a。！c	0
+true	c33 ！45 。35 a15	a。！c	0
+	！0 b0 ！0	！b！	0
+true	！0 b0 ！0 x32	x！b！	0
+			0
+true	c18	c	0
+true	b33	b	0
+true	a22	a	0
+true	！58	！	0
+true	b15	b	0
+true	a36	a	0
+true			0
+false			0
+false			0
+true	x59	x	0
+true	b53	b	0
+true	。10	。	0
+true	a2	a	0
+true	x37	x	0
+			0
+true	！31	！	0
+	b0 x0 a0 ！0 c0	c！axb	0
+true	x0 a0 ！0 c0 。26	。c！ax	0
+true			0
+true	。1	。	0
+false	。1	。	0
+true	。1 c33	c。	0
+true	c33 。4	。c	0
+false	c33 。4	。c	0
+true	c33 。4 ！44	！。c	0
+true	c33 。4 ！44 b26	b！。c	0
+true	c33 。4 ！44 b26 a35	ab！。c	0
+	！0	！	0
+true	！0 c15	c！	0
+true	！0 c15 。1	。c！	0
+true	！0 c15 。1 a9	a。c！	0
+false	！0 c15 。1 a9	a。c！	0
+true	c15 。1 a9 b42	ba。c	0
+false	c15 。1 a9 b42	ba。c	0
+true	。1 a9 b42 ！48	！ba。	0
+true	。1 a9 b42 ！31	！ba。	0
+true	a9 b42 ！31 c58	c！ba	0
+true	a9 b42 ！31 c39	c！ba	0
+true	b42 ！31 c39 x12	xc！b	0
+	a0	a	0
+true	b35	b	0
+false	b35	b	0
+true	b24	b	0
+true	！8	！	0
+true	。24	。	0
+true			0
+	a42 x20	xa	0
+true	a42 x20 ！1	！xa	0
+true	a42 x20 ！1 b38	b！xa	0
+true	a42 x20 ！1 b31	b！xa	0
+true	a42 ！1 b31 x3	xb！a	0
+true	a42 ！1 b31 x51	xb！a	0
+true	a42 ！1 x51 b53	bx！a	0
+true	a42 ！1 b53 x24	xb！a	0
+false	a42 ！1 b53 x24	xb！a	0
+true	！1 b53 x24 。36	。xb！	0
+true	b53 x24 。36 ！56	！。xb	0
+true	x24 。36 ！56 c27	c！。x	0
+	c0 b0 a0 b0	babc	0
+true	c0 a0 b43	bac	0
+true	c0 a0 b17	bac	0
+true	c0 a0 b17 。41	。bac	0
+false	c0 a0 b17 。41	。bac	0
+false	c0 a0 b17 。41	。bac	0
+false	c0 a0 b17 。41	。bac	0
+true	c0 a0 。41 b51	b。ac	0
+true	c0 。41 b51 a2	ab。c	0
+true	c0 b51 a2 。33	。abc	0
+	a0 。0 b0	b。a	0
+			0
+false			0
+			0
+true	！29	！	0
+			0
+true	a54	a	0
+true	a54 ！18	！a	0
+true	a54 ！21	！a	0
+false	a54 ！21	！a	0
+true	！21 a53	a！	0
+true	！21 a53 。59	。a！	0
+true	！21 a53 。36	。a！	0
+true	！21 a53 。36 x59	x。a！	0
+true	！21 a53 。36 x59 c31	cx。a！	0
+true			0
+true	。26	。	0
+false	。26	。	0
+true	。26 a26	a。	0
+true	a26 。8	。a	0
+true	a26 。25	。a	0
+			0
+true	。26	。	0
+true	。26 ！57	！。	0
+	。51 。42 。28	。。。	0
+true	。42 。28 c8	c。。	0
+true	。42 。28 c31	c。。	0
+false	。42 。28 c31	c。。	0
+true	c31 。39	。c	0
+false	c31 。39	。c	0
+			0
+true	x11	x	0
+true	x53	x	0
+true	x6	x	0
+true	x6 c24	cx	0
+true	c24 x30	xc	0
+true			0
+false			0
+true	。3	。	0
+			0
+false			0
+true	x27	x	0
+true	c20	c	0
+true	x8	x	0
+false	x8	x	0
+	x3	x	0
+false	x3	x	0
+false	x3	x	0
+false	x3	x	0
+true	x3 a4	ax	0
+true			0
+	！0	！	0
+true	b26	b	0
+true	b27	b	0
+true	b7	b	0
+	b0 x0	xb	0
+true	x0 ！37	！x	0
+true	x0 ！38	！x	0
+true			0
+true	c20	c	0
+false	c20	c	0
+true	c14	c	0
+false	c14	c	0
+true	c14 a14	ac	0
+false	c14 a14	ac	0
+false	c14 a14	ac	0
+			0
+true	c37	c	0
+	c8 x47	xc	0
+true	c8 x47 ！1	！xc	0
+true			0
+true	！30	！	0
+false	！30	！	0
+true	！30 。52	。！	0
+true	！30 。46	。！	0
+true	！30 。46 c3	c。！	0
+true	。46 c3 ！5	！c。	0
+false	。46 c3 ！5	！c。	0
+true	c3 ！5	！c	0
+	b0	b	0
+false	b0	b	0
+true	。34	。	0
+true	c0	c	0
+true	a24	a	0
+false	a24	a	0
+true	a46	a	0
+true	b58	b	0
+true	c51	c	0
+			0
+true	b7	b	0
+true	b7 。58	。b	0
+true	b7 。58 x59	x。b	0
+true	。58 x59 a19	ax。	0
+true	x59 a19 c46	cax	0
+true	x59 a19 c10	cax	0
+false	x59 a19 c10	cax	0
+true	a19 c10 ！30	！ca	0
+true	a19 ！30 c44	c！a	0
+false	a19 ！30 c44	c！a	0
+true	！30 c44 a33	ac！	0
+true	c44 a33 ！56	！ac	0
+true	a33 ！56 x42	x！a	0
+false	a33 ！56 x42	x！a	0
+true	！56 x42 a5	ax！	0
+	b43	b	0
+false	b43	b	0
+true	。4	。	0
+false	。4	。	0
+true	c36	c	0
+false	c36	c	0
+true	c49	c	0
+true	x40	x	0
+true	！20	！	0
+true	c1	c	0
+true	c58	c	0
+true	！18	！	0
+true			0
+false			0
+false			0
+true	a6	a	0
+true	！20	！	0
+false	！20	！	0
+true	c18	c	0
+true	b28	b	0
+true	。49	。	0
+true	x46	x	0
+false	x46	x	0
+	a42	a	0
+false	a42	a	0
+true	a3	a	0
+true	x59	x	0
+true	x10	x	0
+true	a38	a	0
+true	！16	！	0
+true	a1	a	0
+true	c44	c	0
+true	！33	！	0
+true	a13	a	0
+false	a13	a	0
+true	。59	。	0
+true	a36	a	0
+true	b18	b	0
+true	a27	a	0
+true	b5	b	0
+true	。27	。	0
+			0
+true	c37	c	0
+	b0	b	0
+true	a44	a	0
+true	x4	x	0
+false	x4	x	0
+false	x4	x	0
+true	！3	！	0
+true	a37	a	0
+true	x3	x	0
+false	x3	x	0
+true	。13	。	0
+true	c58	c	0
+true	！14	！	0
+true			0
+true	！37	！	0
+			0
+false			0
+true	。54	。	0
+true	。54 ！51	！。	0
+true	。54 ！51 c8	c！。	0
+true			0
+false			0
+true	！48	！	0
+true	！48 c0	c！	0
+false	！48 c0	c！	0
+true	！48 c0 x47	xc！	0
+true	！48 c0 x28	xc！	0
+	x0	x	0
+true	a1	a	0
+true	b46	b	0
+true	x7	x	0
+false	x7	x	0
+true	b55	b	0
+true	！50	！	0
+false	！50	！	0
+true			0
+true	。57	。	0
+true	。34	。	0
+true	b55	b	0
+true	c47	c	0
+	x0 c0 c0 x0	xccx	0
+true	c0 c0 x0 a16	axcc	0
+true	c0 c0 x0 a49	axcc	0
+false	c0 c0 x0 a49	axcc	0
+true	x0 a49 c3	cax	0
+true			0
+false			0
+true	a4	a	0
+false	a4	a	0
+true	a4 x56	xa	0
+false	a4 x56	xa	0
+false	a4 x56	xa	0
+true	a4 x56 ！13	！xa	0
+true	a4 x56 ！13 。0	。！xa	0
+true	x56 ！13 。0 b35	b。！x	0
+true	！13 。0 b35 a20	ab。！	0
+false	！13 。0 b35 a20	ab。！	0
+true	。0 b35 a20 c38	cab。	0
+true	。0	。	0
+true	。0 b46	b。	0
+false	。0 b46	b。	0
+true	。0 b46 ！48	！b。	0
+true	。0	。	0
+true			0
+true	x8	x	0
+	b0	b	0
+true			0
+true	！56	！	0
+true	b4	b	0
+false	b4	b	0
+true	x40	x	0
+true	a21	a	0
+true	a58	a	0
+true	x46	x	0
+true	x51	x	0
+true	b54	b	0
+true	c0	c	0
+true	b53	b	0
+false	b53	b	0
+true	a59	a	0
+true	b28	b	0
+false	b28	b	0
+false	b28	b	0
+true	a30	a	0
+false	a30	a	0
+true	a53	a	0
+true	。36	。	0
+true	。9	。	0
+true	x45	x	0
+true	。20	。	0
+true	！37	！	0
+false	！37	！	0
+true	a10	a	0
+true	b13	b	0
+true	a11	a	0
+false	a11	a	0
+false	a11	a	0
+true	x47	x	0
+true	！11	！	0
+false	！11	！	0
+false	！11	！	0
+true	b7	b	0
+false	b7	b	0
+true			0
+false			0
+false			0
+false			0
+false			0
+false			0
+true	b18	b	0
+false	b18	b	0
+true	c52	c	0
+			0
+true	。7	。	0
+true	。7 a37	a。	0
+true	a37 。55	。a	0
+			0
+true	c41	c	0
+true	c22	c	0
+false	c22	c	0
+false	c22	c	0
+	x0 ！0 a0 c0	ca！x	0
+true	！0 a0 c0 b26	bca！	0
+true	a0 c0 b26 ！32	！bca	0
+true			0
+true	a39	a	0
+true			0
+true	a33	a	0
+true	a33 x32	xa	0
+true	x32 a23	ax	0
+true	x32 a23 ！40	！ax	0
+true	x32 a23 ！24	！ax	0
+true	x32 ！24 a39	a！x	0
+true	x32 ！24 a39 c56	ca！x	0
+true	x32 ！24 c56 a27	ac！x	0
+true	x32 ！24 a27 c26	ca！x	0
+true			0
+true	a38	a	0
+true	a38 b10	ba	0
+true	b10	b	0
+true	b29	b	0
+true			0
+true	。31	。	0
+true	。31 ！49	！。	0
+true	。31 ！23	！。	0
+false	。31 ！23	！。	0
+false	。31 ！23	！。	0
+false	。31 ！23	！。	0
+false	。31 ！23	！。	0
+true	。31 ！3	！。	0
+true	。31 ！54	！。	0
+true	。31 ！54 a28	a！。	0
+true	。31 ！54 a28 x10	xa！。	0
+true	！54 a28 x10 b6	bxa！	0
+false	！54 a28 x10 b6	bxa！	0
+true	a28 x10 b6 c30	cbxa	0
+false	a28 x10 b6 c30	cbxa	0
+true	x10 b6 c30 a50	acbx	0
+false	x10 b6 c30 a50	acbx	0
+true	x10 c30 a50 b0	bacx	0
+false	x10 c30 a50 b0	bacx	0
+			0
+false			0
+true	x34	x	0
+true	x34 c43	cx	0
+true	x34 c43 b5	bcx	0
+true	x34 b5 c46	cbx	0
+true	b5 c46 ！27	！cb	0
+true	c46 ！27 x16	x！c	0
+false	c46 ！27 x16	x！c	0
+true	！27 x16 。37	。x！	0
+true	x16 。37 ！51	！。x	0
+true	。37 ！51 x14	x！。	0
+true	。37 ！51 x33	x！。	0
+true	！51 x33 b41	bx！	0
+true	x33 b41 。10	。bx	0
+true	x33 。10 b14	b。x	0
+true	x33 。10 b18	b。x	0
+			0
+true	b47	b	0
+true	b47 a20	ab	0
+true	b47 a20 。20	。ab	0
+true			0
+false			0
+true	c12	c	0
+true	c12 x54	xc	0
+true	c12 x54 a37	axc	0
+true	x54 a37 c8	cax	0
+true	x54 a37 c8 ！56	！cax	0
+true	x54 a37 ！56 c40	c！ax	0
+true	x54 ！56 c40 a23	ac！x	0
+true	！56 c40 a23 。24	。ac！	0
+true	！56 c40 a23 。1	。ac！	0
+true	！56 c40 a23 。33	。ac！	0
+false	！56 c40 a23 。33	。ac！	0
+true	c40 a23 。33	。ac	0
+false	c40 a23 。33	。ac	0
+true	c40 a23 。33 x34	x。ac	0
+true	c40 。33 x34 a48	ax。c	0
+false	c40 。33 x34 a48	ax。c	0
+			0
+true	b59	b	0
+false	b59	b	0
+true	c20	c	0
+true	b18	b	0
+true	！52	！	0
+true			0
+true	b5	b	0
+false	b5	b	0
+true	x17	x	0
+false	x17	x	0
+true	b22	b	0
+true	x11	x	0
+true			0
+true	a9	a	0
+true	a30	a	0
+true	x6	x	0
+false	x6	x	0
+true	b34	b	0
+	a0 b0	ba	0
+true	b0 c41	cb	0
+false	b0 c41	cb	0
+true	c41 a47	ac	0
+true	a47 c49	ca	0
+false	a47 c49	ca	0
+true	c49 b25	bc	0
+false	c49 b25	bc	0
+true	b25 a54	ab	0
+true	a54 x30	xa	0
+true	a54 x43	xa	0
+true	x43 。27	。x	0
+false	x43 。27	。x	0
+true			0
+true	b39	b	0
+true	b39 x54	xb	0
+true	x54 b53	bx	0
+false	x54 b53	bx	0
+true	b53 c54	cb	0
+true	b53 c28	cb	0
+true	c28 。23	。c	0
+false	c28 。23	。c	0
+	！0 ！0	！！	0
+true	！0 ！0 a47	a！！	0
+true	！0 a47 。52	。a！	0
+true	a47 。52 b58	b。a	0
+true	a47 b58 。9	。ba	0
+	a0 ！0 x0 c0	cx！a	0
+true	！0 x0 c0 。51	。cx！	0
+true	！0 x0 c0	cx！	0
+true	！0 c0 x9	xc！	0
+true	！0 c0 x4	xc！	0
+true	！0 c0 x18	xc！	0
+true	！0 c0 x18 b11	bxc！	0
+false	！0 c0 x18 b11	bxc！	0
+false	！0 c0 x18 b11	bxc！	0
+true	！0 c0 x18 b26	bxc！	0
+true	！0 c0 x18 b24	bxc！	0
+true	！0 c0 x18 b14	bxc！	0
+true	c0 x18 b14 。9	。bxc	0
+true	c0 x18 b14 。16	。bxc	0
+false	c0 x18 b14 。16	。bxc	0
+false	c0 x18 b14 。16	。bxc	0
+true			0
+true	x17	x	0
+false	x17	x	0
+			0
+true	。13	。	0
+true	。13 x27	x。	0
+true	。13 x27 a19	ax。	0
+true	。13 a19	a。	0
+true	。13 a19 ！38	！a。	0
+true	a19 ！38 b7	b！a	0
+true	a19 b7 ！26	！ba	0
+	！0	！	0
+	c0	c	0
+	。0	。	0
+true	b38	b	0
+true	b41	b	0
+true			0
+false			0
+true	c34	c	0
+true	。17	。	0
+true	b31	b	0
+true			0
+			0
+true	。18	。	0
+true			0
+true	。35	。	0
+false	。35	。	0
+true	。35 ！5	！。	0
+	x0 ！0	！x	0
+false	x0 ！0	！x	0
+false	x0 ！0	！x	0
+true	！0 a28	a！	0
+true	a28 x37	xa	0
+false	a28 x37	xa	0
+false	a28 x37	xa	0
+	。0 b0 c0	cb。	0
+true	。0 c0 b43	bc。	0
+true	。0 c0	c。	0
+true	。0 c28	c。	0
+true	。0 c28 x18	xc。	0
+true			0
+false			0
+true	x45	x	0
+			0
+true	x11	x	0
+false	x11	x	0
+false	x11	x	0
+true	x11 c17	cx	0
+true	x11 c17 ！23	！cx	0
+false	x11 c17 ！23	！cx	0
+false	x11 c17 ！23	！cx	0
+	x2	x	0
+true	x2 。51	。x	0
+true	x2 。51 c3	c。x	0
+true	x2 。51 c3 ！28	！c。x	0
+true	。51 c3 ！28 x12	x！c。	0
+true	c3 ！28 x12 b18	bx！c	0
+	b0 b0	bb	0
+false	b0 b0	bb	0
+false	b0 b0	bb	0
+true	b0 x57	xb	0
+true	x57 ！15	！x	0
+false	x57 ！15	！x	0
+true	！15 。33	。！	0
+true	！15 。44	。！	0
+true	。44 ！3	！。	0
+true	！3 x37	x！	0
+true	x37 ！52	！x	0
+true			0
+true	a51	a	0
+true	a51 b27	ba	0
+false	a51 b27	ba	0
+false	a51 b27	ba	0
+true	b27 x13	xb	0
+true	x13	x	0
+true	x13 ！21	！x	0
+true	！21 c40	c！	0
+true	！21 c23	c！	0
+false	！21 c23	c！	0
+true	c23 a17	ac	0
+true	a17 b53	ba	0
+true	a17 b54	ba	0
+true			0
+false			0
+false			0
+true	。56	。	0
+true	。56 ！58	！。	0
+true	！58 a3	a！	0
+true	！58 a12	a！	0
+true	a12	a	0
+true	a12 ！19	！a	0
+true	！19 。24	。！	0
+false	！19 。24	。！	0
+true	。24 b46	b。	0
+	c0 x0	xc	0
+true	x0 c21	cx	0
+true	x0 c21 b34	bcx	0
+true	x0 b34 c40	cbx	0
+			0
+true	！19	！	0
+true	！19 x10	x！	0
+false	！19 x10	x！	0
+true	！19 x10 a26	ax！	0
+false	！19 x10 a26	ax！	0
+true	！19 x10 a44	ax！	0
+false	！19 x10 a44	ax！	0
+true	x10 a44 b22	bax	0
+true	a44 b22 x6	xba	0
+false	a44 b22 x6	xba	0
+true	b22 x6 ！4	！xb	0
+true	x6 ！4 c42	c！x	0
+true	！4 c42 。47	。c！	0
+false	！4 c42 。47	。c！	0
+true	c42 。47 b23	b。c	0
+true	。47 b23 c29	cb。	0
+true	b23 c29 x26	xcb	0
+false	b23 c29 x26	xcb	0
+false	b23 c29 x26	xcb	0
+false	b23 c29 x26	xcb	0
+true	b23 c29 x2	xcb	0
+true	c29 x2 ！58	！xc	0
+true	c29 x2 ！24	！xc	0
+false	c29 x2 ！24	！xc	0
+true	x2 ！24 。45	。！x	0
+true	！24 。45 a12	a。！	0
+true	。45 a12 c58	ca。	0
+false	。45 a12 c58	ca。	0
+	x35 a33 。45	。ax	0
+true	a33 。45 ！41	！。a	0
+true	。45 ！41 x54	x！。	0
+true	！41 x54 b19	bx！	0
+true	x54 b19 c3	cbx	0
+	。0	。	0
+false	。0	。	0
+false	。0	。	0
+true	x55	x	0
+true	！51	！	0
+true	！21	！	0
+true	。54	。	0
+true	！2	！	0
+true	c22	c	0
+true	。8	。	0
+true	a29	a	0
+true	a10	a	0
+true	x53	x	0
+true	c55	c	0
+true	！50	！	0
+true	。3	。	0
+false	。3	。	0
+true			0
+	c0 ！0 c0	c！c	0
+true	！0 c0 x0	xc！	0
+true	c0 x0 a2	axc	0
+true	c0 a2 x6	xac	0
+true	c0 x6 a38	axc	0
+true	x6 a38 ！52	！ax	0
+true	a38 ！52 。23	。！a	0
+true	！52 。23 b1	b。！	0
+true	。23 b1 a11	ab。	0
+true	。23 a11 b6	ba。	0
+true	a11 b6 。0	。ba	0
+true	b6 。0 x6	x。b	0
+true	。0 x6 ！14	！x。	0
+true	x6 ！14 c42	c！x	0
+true	！14 c42 x1	xc！	0
+false	！14 c42 x1	xc！	0
+true	c42 x1 。13	。xc	0
+true	c42 x1 。39	。xc	0
+true	x1 。39 a41	a。x	0
+true	x1 a41 。53	。ax	0
+true	a41 。53 b49	b。a	0
+true	。53 b49 a42	ab。	0
+true			0
+true	c14	c	0
+	a19 a36	aa	0
+true	a36 c0	ca	0
+false	a36 c0	ca	0
+true	c0 b15	bc	0
+true	b15 a49	ab	0
+true	a49 ！22	！a	0
+false	a49 ！22	！a	0
+true	！22 a4	a！	0
+true	a4	a	0
+false	a4	a	0
+true	a4 x0	xa	0
+true	x0 b54	bx	0
+true	x0 b14	bx	0
+true	b14 x57	xb	0
+true	b14	b	0
+false	b14	b	0
+	。0 。0 a0 c0	ca。。	0
+true	。0 。0 c0 a44	ac。。	0
+false	。0 。0 c0 a44	ac。。	0
+false	。0 。0 c0 a44	ac。。	0
+true	。0 c0 a44 b23	bac。	0
+false	。0 c0 a44 b23	bac。	0
+true	。0 c0 b23 a11	abc。	0
+false	。0 c0 b23 a11	abc。	0
+true	c0 b23 a11 。36	。abc	0
+false	c0 b23 a11 。36	。abc	0
+false	c0 b23 a11 。36	。abc	0
+false	c0 b23 a11 。36	。abc	0
+true	b23 a11 。36 x16	x。ab	0
+true	b23 a11 x16 。55	。xab	0
+true	b23 a11 x16 。15	。xab	0
+true	b23 a11 。15 x27	x。ab	0
+true	b23 a11 x27 。5	。xab	0
+true	b23 a11 x27 。58	。xab	0
+true	b23 x27 。58 a7	a。xb	0
+			0
+true	b50	b	0
+true			0
+true	。43	。	0
+false	。43	。	0
+true	。43 a3	a。	0
+true	。43 a30	a。	0
+true	。43 a30 b55	ba。	0
+true	。43 a30 b45	ba。	0
+true	。43 b45 a7	ab。	0
+			0
+false			0
+true	c35	c	0
+false	c35	c	0
+false	c35	c	0
+false	c35	c	0
+true	x32	x	0
+false	x32	x	0
+true	c25	c	0
+false	c25	c	0
+false	c25	c	0
+false	c25	c	0
+true	！47	！	0
+true	x7	x	0
+true	c59	c	0
+true	b50	b	0
+true			0
+false			0
+true	c3	c	0
+false	c3	c	0
+false	c3	c	0
+true	b54	b	0
+			0
+true	b19	b	0
+false	b19	b	0
+true	b19 x46	xb	0
+true			0
+true	。46	。	0
+	a0	a	0
+true	a0 x18	xa	0
+false	a0 x18	xa	0
+true	a0 x18 。34	。xa	0
+true	a0 x18 。34 c28	c。xa	0
+true	x18 。34 c28 a56	ac。x	0
+true			0
+true	c53	c	0
+true			0
+true	。59	。	0
+true	。59 c39	c。	0
+true	。59 c39 x49	xc。	0
+true			0
+false			0
+true	c50	c	0
+true	c50 b10	bc	0
+false	c50 b10	bc	0
+true	c50 b10 x54	xbc	0
+true			0
+	c0 a0 。0 ！0	！。ac	0
+true	a0 。0 ！0 c33	c！。a	0
+true	。0 ！0 c33 x24	xc！。	0
+true	！0 c33 x24 b32	bxc！	0
+false	！0 c33 x24 b32	bxc！	0
+false	！0 c33 x24 b32	bxc！	0
+true	c33 x24 b32 a55	abxc	0
+true	x24 b32 a55 。49	。abx	0
+true			0
+	。0 x0 b0	bx。	0
+true	。0 x0 b0 a15	abx。	0
+true	。0 b0 a15 x14	xab。	0
+true	。0 b0 x14 a28	axb。	0
+true	。0 b0 x14 a20	axb。	0
+true	。0 b0 x14 a51	axb。	0
+true	b0 x14 a51 。20	。axb	0
+true	b0 x14 a51 。1	。axb	0
+true	b0 a51 。1 x5	x。ab	0
+true	b0 a51 。1 x0	x。ab	0
+true	b0 a51 x0 。35	。xab	0
+false	b0 a51 x0 。35	。xab	0
+true	b0 x0	xb	0
+true	b0 x0 ！36	！xb	0
+false	b0 x0 ！36	！xb	0
+true	b0 x0 ！36 。34	。！xb	0
+true	b0 x0 。34 ！45	！。xb	0
+true	b0 x0 ！45 。40	。！xb	0
+false	b0 x0 ！45 。40	。！xb	0
+true	b0 x0 ！45 。44	。！xb	0
+			0
+false			0
+true	x38	x	0
+	！0 c0 c0 ！0 a0	a！cc！	0
+true	！0 c0 c0 ！0 a51	a！cc！	0
+true	！0 c0 c0 ！0 a50	a！cc！	0
+true	c0 c0 a50 ！53	！acc	0
+false	c0 c0 a50 ！53	！acc	0
+true	c0 c0 a50 ！53 x6	x！acc	0
+true	c0 c0 a50 x6 ！29	！xacc	0
+true	c0 c0 a50 ！29 x3	x！acc	0
+true	a50 ！29 x3 c4	cx！a	0
+true	a50 ！29 x3 c4 b49	bcx！a	0
+	！0 c0 a0 ！0	！ac！	0
+true	c0 a0 ！0 b4	b！ac	0
+true	c0 ！0 b4 a3	ab！c	0
+true	！0 b4 a3 。27	。ab！	0
+true	！0 b4 a3	ab！	0
+true	！0 b4 a49	ab！	0
+true	！0 b4 a49 。34	。ab！	0
+false	！0 b4 a49 。34	。ab！	0
+true	b4 a49 。34 x29	x。ab	0
+true	b4 。34 x29 a18	ax。b	0
+true	。34 x29 a18 b29	bax。	0
+true	x29 a18 b29 。15	。bax	0
+false	x29 a18 b29 。15	。bax	0
+true	x29 a18 。15 b55	b。ax	0
+true	a18 。15 b55 c56	cb。a	0
+true	。15 b55 c56 x29	xcb。	0
+true	。15 b55 x29 c5	cxb。	0
+true	b55 x29 c5 。41	。cxb	0
+false	b55 x29 c5 。41	。cxb	0
+true	b55 x29 c5 。52	。cxb	0
+true	b55 x29 。52 c40	c。xb	0
+true	b55 x29 c40 。7	。cxb	0
+true	x29 c40 。7 ！2	！。cx	0
+true	x29 c40 。7 ！32	！。cx	0
+true	x29 c40 。7 ！12	！。cx	0
+true	x29 。7 ！12	！。x	0
+true	x29 。7 ！12 a52	a！。x	0
+true	x29 。7 ！12 a40	a！。x	0
+false	x29 。7 ！12 a40	a！。x	0
+	。0 x0	x。	0
+true	。0 x0 ！1	！x。	0
+true	。0 x0 ！21	！x。	0
+true	x0 ！21 。51	。！x	0
+	。0	。	0
+true	b41	b	0
+true	b44	b	0
+true	x50	x	0
+true	c8	c	0
+false	c8	c	0
+true	a8	a	0
+true	。24	。	0
+false	。24	。	0
+true			0
+true	c29	c	0
+true	。26	。	0
+true	。33	。	0
+false	。33	。	0
+true	。44	。	0
+true	！19	！	0
+true	。35	。	0
+false	。35	。	0
+			0
+true	！26	！	0
+true	！26 x44	x！	0
+true	！26 x44 a1	ax！	0
+false	！26 x44 a1	ax！	0
+false	！26 x44 a1	ax！	0
+			0
+true	x12	x	0
+	x0 c0	cx	0
+true	c0 ！22	！c	0
+true	！22 b20	b！	0
+true			0
+false			0
+false			0
+true	c8	c	0
+false	c8	c	0
+false	c8	c	0
+true	c8 x28	xc	0
+true			0
+true	。25	。	0
+true	。25 x58	x。	0
+			0
+true	x46	x	0
+false	x46	x	0
+true	x46 ！22	！x	0
+true	x46 ！22 a41	a！x	0
+true	x46 a41 ！55	！ax	0
+true	x46 ！55 a49	a！x	0
+true	x46 a49 ！55	！ax	0
+true	a49 ！55 b29	b！a	0
+true	a49 ！55 b39	b！a	0
+false	a49 ！55 b39	b！a	0
+false	a49 ！55 b39	b！a	0
+true	a49 b39 ！21	！ba	0
+	b22 b15 b35 b39	bbbb	0
+false	b22 b15 b35 b39	bbbb	0
+true	b53	b	0
+true	b53 c35	cb	0
+true	b53 c35 x28	xcb	0
+true	b53 x28 c56	cxb	0
+false	b53 x28 c56	cxb	0
+true			0
+true	！3	！	0
+true	！3 b10	b！	0
+false	！3 b10	b！	0
+true	！3 b12	b！	0
+			0
+true	c2	c	0
+false	c2	c	0
+false	c2	c	0
+true	c2 b56	bc	0
+true	c2 b56 。51	。bc	0
+true	c2 。51 b18	b。c	0
+true	。51 b18 x3	xb。	0
+true	b18 x3 a29	axb	0
+true	x3 a29 ！10	！ax	0
+true	a29 ！10 b20	b！a	0
+false	a29 ！10 b20	b！a	0
+true	！10	！	0
+false	！10	！	0
+true	！10 b25	b！	0
+false	！10 b25	b！	0
+true	！10 b25 x44	xb！	0
+true	！10 b25 x45	xb！	0
+true	！10 b25 x44	xb！	0
+	b0 x0 。0	。xb	0
+true	b0 x0 。49	。xb	0
+	x0	x	0
+false	x0	x	0
+true	x37	x	0
+true	b50	b	0
+true	b8	b	0
+true			0
+	！0	！	0
+false	！0	！	0
+false	！0	！	0
+true	！0 b46	b！	0
+true	！0 b46 c23	cb！	0
+true	！0 b46 c23 a20	acb！	0
+true	！0 b46 c23 a20 x34	xacb！	0
+true	！0 c23 a20 x34 b19	bxac！	0
+true	！0 a20 x34 b19 c14	cbxa！	0
+true	！0 a20 b19 c14 x32	xcba！	0
+false	！0 a20 b19 c14 x32	xcba！	0
+true	！0 a20 b19 c14 x36	xcba！	0
+false	！0 a20 b19 c14 x36	xcba！	0
+true	！0 b19 c14 x36 a39	axcb！	0
+false	！0 b19 c14 x36 a39	axcb！	0
+true	！0 b19 c14 a39 x16	xacb！	0
+true	！0 c14 a39 x16 b11	bxac！	0
+false	！0 c14 a39 x16 b11	bxac！	0
+true	！0 c14 x16 b11 a10	abxc！	0
+true	！0 c14 b11 a10 x33	xabc！	0
+true	！0 c14 b11 x33 a17	axbc！	0
+true	c14 b11 x33 a17 。46	。axbc	0
+false	c14 b11 x33 a17 。46	。axbc	0
+true	c14 b11 x33 。46 a54	a。xbc	0
+true	c14 b11 x33 a54 。7	。axbc	0
+true	c14 x33 a54 。7 b25	b。axc	0
+true			0
+false			0
+true	。25	。	0
+true	。25 ！23	！。	0
+true	。25 ！23 a28	a！。	0
+true	。25 ！23 a28 x12	xa！。	0
+true	。25 ！23 a28 x12 b47	bxa！。	0
+false	。25 ！23 a28 x12 b47	bxa！。	0
+false	。25 ！23 a28 x12 b47	bxa！。	0
+	！0 c0 ！0	！c！	0
+true	！0 c0 ！0 。58	。！c！	0
+	x33 。57 ！27 a35	a！。x	0
+true	x33 。57 ！27 a53	a！。x	0
+true	x33 。57 ！27 a59	a！。x	0
+true	。57 ！27 a59 c3	ca！。	0
+	x21	x	0
+true	x21 。35	。x	0
+true			0
+false			0
+false			0
+true	！23	！	0
+true	！23 x26	x！	0
+			0
+true	！24	！	0
+true	！7	！	0
+false	！7	！	0
+			0
+false			0
+false			0
+true	a14	a	0
+true	a14 x49	xa	0
+false	a14 x49	xa	0
+true	x49 a46	ax	0
+true			0
+false			0
+	b0 a0	ab	0
+true	a0 x34	xa	0
+true	x34 ！49	！x	0
+true			0
+true	b43	b	0
+true	b43 x40	xb	0
+true	x40 c36	cx	0
+true	x40 c37	cx	0
+true	c37 。25	。c	0
+true	。25 x10	x。	0
+	。0	。	0
+false	。0	。	0
+true	b35	b	0
+	c0	c	0
+true	c18	c	0
+true	c18 x3	xc	0
+true	x3	x	0
+true	x3 c41	cx	0
+true	c41 x21	xc	0
+true	c41 x21 。2	。xc	0
+true	x21 。2 c1	c。x	0
+true	x21 。2 c1 b10	bc。x	0
+false	x21 。2 c1 b10	bc。x	0
+true	x21 。2 c1 b1	bc。x	0
+true	。2 c1 b1 x57	xbc。	0
+			0
+	a0	a	0
+false	a0	a	0
+true	a0 。40	。a	0
+true	a0 。40 x4	x。a	0
+true	a0 。40 x7	x。a	0
+true	a0 x7 。15	。xa	0
+true	x7 。15 c44	c。x	0
+false	x7 。15 c44	c。x	0
+true	。15 c44 ！6	！c。	0
+true	c44 ！6 。6	。！c	0
+true	！6 。6 x25	x。！	0
+true	。6 x25 a8	ax。	0
+	b0	b	0
+false	b0	b	0
+true	b0 c34	cb	0
+	。0	。	0
+false	。0	。	0
+true	。0 c26	c。	0
+false	。0 c26	c。	0
+false	。0 c26	c。	0
+false	。0 c26	c。	0
+true	。0 c26 a44	ac。	0
+false	。0 c26 a44	ac。	0
+false	。0 c26 a44	ac。	0
+true	。0	。	0
+true	。0 c48	c。	0
+true	。0 c48 a9	ac。	0
+true	。0 c48 a25	ac。	0
+false	。0 c48 a25	ac。	0
+false	。0 c48 a25	ac。	0
+false	。0 c48 a25	ac。	0
+true	。0 a25 c29	ca。	0
+true	a25 c29 。12	。ca	0
+true	c29 。12 a57	a。c	0
+true	c29 。12 a57 b23	ba。c	0
+true	c29 a57 b23 。34	。bac	0
+	x5	x	0
+false	x5	x	0
+true	。27	。	0
+true	。25	。	0
+true	b4	b	0
+true	！31	！	0
+true	！44	！	0
+true	c53	c	0
+true	。39	。	0
+false	。39	。	0
+true	b44	b	0
+false	b44	b	0
+	c0	c	0
+	！3	！	0
+true	！3 b25	b！	0
+false	！3 b25	b！	0
+true	b25 a1	ab	0
+true	a1 c42	ca	0
+false	a1 c42	ca	0
+true	c42 x48	xc	0
+true	x48 c21	cx	0
+false	x48 c21	cx	0
+true	c21 b41	bc	0
+true	c21 b55	bc	0
+false	c21 b55	bc	0
+	c1 c43	cc	0
+true	c58	c	0
+	x0	x	0
+true	c12	c	0
+true	a14	a	0
+false	a14	a	0
+true	！58	！	0
+true	！6	！	0
+true	x25	x	0
+true	b33	b	0
+true	。19	。	0
+true	x46	x	0
+true			0
+true	b39	b	0
+true	b14	b	0
+	a0	a	0
+true	b54	b	0
+true	！14	！	0
+true	b47	b	0
+	c0 x0 b0	bxc	0
+true	x0 b0 。10	。bx	0
+true	x0 。10 b59	b。x	0
+true	。10 b59 a53	ab。	0
+true	b59 a53 x32	xab	0
+	！0	！	0
+true	！0 a41	a！	0
+true	！0 a41 x48	xa！	0
+true	！0 a41 x48 c41	cxa！	0
+true	！0	！	0
+true			0
+true	a43	a	0
+true	a43 ！54	！a	0
+false	a43 ！54	！a	0
+true	a43 ！54 c57	c！a	0
+false	a43 ！54 c57	c！a	0
+	a0 a0 a0	aaa	0
+true			0
+	b0 ！0 x0 a0	ax！b	0
+true	！0 x0 a0 c2	cax！	0
+true	！0 a0 c2 x55	xca！	0
+false	！0 a0 c2 x55	xca！	0
+true	！0 a0 x55 c13	cxa！	0
+false	！0 a0 x55 c13	cxa！	0
+false	！0 a0 x55 c13	cxa！	0
+false	！0 a0 x55 c13	cxa！	0
+true	！0 a0 x55 c28	cxa！	0
+true	！0 a0 x55 c43	cxa！	0
+	！0	！	0
+true	！24	！	0
+true	。22	。	0
+true	x34	x	0
+	。0 ！0 x0	x！。	0
+false	。0 ！0 x0	x！。	0
+true	。0 ！0 x39	x！。	0
+true	！0 x39 c59	cx！	0
+true	x39 c59 。12	。cx	0
+false	x39 c59 。12	。cx	0
+true	c59 。12 b43	b。c	0
+true	。12	。	0
+true	。12 ！0	！。	0
+true	。12 ！0 b21	b！。	0
+	x5 ！12	！x	0
+false	x5 ！12	！x	0
+true	！12 。41	。！	0
+true	。41 a21	a。	0
+			0
+false			0
+false			0
+true	。34	。	0
+false	。34	。	0
+true	b2	b	0
+true	x5	x	0
+true	！12	！	0
+true	。21	。	0
+true	a28	a	0
+true	。8	。	0
+false	。8	。	0
+true	a53	a	0
+false	a53	a	0
+true	x36	x	0
+true	c12	c	0
+false	c12	c	0
+true	x55	x	0
+false	x55	x	0
+true	。27	。	0
+true	a15	a	0
+true	b8	b	0
+true	c51	c	0
+false	c51	c	0
+true	x23	x	0
+true	a0	a	0
+true	a26	a	0
+true	c58	c	0
+			0
+true	。29	。	0
+true	。29 x55	x。	0
+true	x55 b24	bx	0
+true	b24 ！12	！b	0
+true	b24 ！4	！b	0
+true	！4 b21	b！	0
+			0
+true	a26	a	0
+true	a26 。33	。a	0
+true	。33 b35	b。	0
+false	。33 b35	b。	0
+true	b35 c22	cb	0
+true			0
+true	a52	a	0
+true	a52 c6	ca	0
+true	c6 b11	bc	0
+true	c6 b17	bc	0
+true	b17 c38	cb	0
+			0
+true	a43	a	0
+true	a22	a	0
+false	a22	a	0
+true	a22 c29	ca	0
+true	a22 c29 ！2	！ca	0
+true			0
+true	c41	c	0
+true	c20	c	0
+true	c20 x22	xc	0
+true	c20 x22 ！0	！xc	0
+false	c20 x22 ！0	！xc	0
+true	x22 ！0 b32	b！x	0
+	c0 b0 c0 ！0 c0	c！cbc	0
+true	c0 c0 ！0 c0 b45	bc！cc	0
+false	c0 c0 ！0 c0 b45	bc！cc	0
+true			0
+false			0
+true	！1	！	0
+true	！1 b24	b！	0
+true			0
+true	a18	a	0
+true	a18 b10	ba	0
+false	a18 b10	ba	0
+true	a18 b10 c48	cba	0
+true	a18 b10 c48 。17	。cba	0
+true	a18 b10 。17 c1	c。ba	0
+false	a18 b10 。17 c1	c。ba	0
+false	a18 b10 。17 c1	c。ba	0
+true	a18 b10 。17 c1 x38	xc。ba	0
+true	a18 b10 c1 x38 。43	。xcba	0
+true			0
+true	c8	c	0
+true	c2	c	0
+	！0 a0	a！	0
+true	！0 a48	a！	0
+false	！0 a48	a！	0
+true	a48 。35	。a	0
+false	a48 。35	。a	0
+	a0 。0 a0 a0	aa。a	0
+true	a0 a0 a0 。43	。aaa	0
+			0
+true	a52	a	0
+			0
+true	。14	。	0
+true	。14 b47	b。	0
+true	。14 b47 a16	ab。	0
+true	。14 a16 b7	ba。	0
+false	。14 a16 b7	ba。	0
+	a0	a	0
+true			0
+true	c13	c	0
+true	b27	b	0
+true			0
+true	！27	！	0
+true	c3	c	0
+true	b53	b	0
+true			0
+true	c28	c	0
+true	a22	a	0
+true	b12	b	0
+true	b24	b	0
+true			0
+false			0
+true	c31	c	0
+true	。7	。	0
+true	a17	a	0
+true	c22	c	0
+true	。15	。	0
+true	a53	a	0
+true	！45	！	0
+true	x22	x	0
+true	a48	a	0
+true	x0	x	0
+true	！4	！	0
+false	！4	！	0
+true	x43	x	0
+true	！8	！	0
+false	！8	！	0
+true	。39	。	0
+false	。39	。	0
+false	。39	。	0
+true	a22	a	0
+	。41	。	0
+false	。41	。	0
+true	！2	！	0
+true	b55	b	0
+false	b55	b	0
+false	b55	b	0
+true	c16	c	0
+true	b32	b	0
+false	b32	b	0
+false	b32	b	0
+	x0 c0 a0 c0	cacx	0
+true	c0 a0 c0 ！21	！cac	0
+true	a0 c0 ！21 。40	。！ca	0
+false	a0 c0 ！21 。40	。！ca	0
+false	a0 c0 ！21 。40	。！ca	0
+true	c0 ！21 。40 b28	b。！c	0
+false	c0 ！21 。40 b28	b。！c	0
+true	！21 。40 b28 a10	ab。！	0
+	c0	c	0
+false	c0	c	0
+true	！16	！	0
+true	b56	b	0
+true	。40	。	0
+false	。40	。	0
+true	。27	。	0
+true	c49	c	0
+true			0
+true	c45	c	0
+false	c45	c	0
+true	。41	。	0
+true	x55	x	0
+true	b50	b	0
+true	c22	c	0
+true	a49	a	0
+true	。14	。	0
+true	！13	！	0
+	a0 。0	。a	0
+true	。0 c11	c。	0
+true	c11 a14	ac	0
+true	a14 ！2	！a	0
+false	a14 ！2	！a	0
+false	a14 ！2	！a	0
+true	！2 b1	b！	0
+true	！2 b32	b！	0
+true	b32 ！2	！b	0
+false	b32 ！2	！b	0
+			0
+	x0 c0	cx	0
+true	c0 ！9	！c	0
+false	c0 ！9	！c	0
+true	！9 。52	。！	0
+false	！9 。52	。！	0
+true	。52 c3	c。	0
+false	。52 c3	c。	0
+true	c3 a50	ac	0
+true	c3	c	0
+false	c3	c	0
+true	c54	c	0
+true	c54 x12	xc	0
+false	c54 x12	xc	0
+false	c54 x12	xc	0
+true	x12 c11	cx	0
+true	c11 b20	bc	0
+true	b20 x45	xb	0
+	。0 b0 c0 c0	ccb。	0
+true	b0 c0 c0 x8	xccb	0
+	x0 b0	bx	0
+true	b0 x0	xb	0
+false	b0 x0	xb	0
+true	b0 x42	xb	0
+false	b0 x42	xb	0
+true	b0 x49	xb	0
+true	x49 b24	bx	0
+true	b24 。45	。b	0
+true	。45 x43	x。	0
+true	x43 ！39	！x	0
+true			0
+true	b31	b	0
+true	b31 ！37	！b	0
+true	！37 c39	c！	0
+false	！37 c39	c！	0
+false	！37 c39	c！	0
+true	c39 b30	bc	0
+true	c39 b19	bc	0
+false	c39 b19	bc	0
+true	b19 ！34	！b	0
+false	b19 ！34	！b	0
+false	b19 ！34	！b	0
+false	b19 ！34	！b	0
+true	！34 b3	b！	0
+true	b3 c8	cb	0
+false	b3 c8	cb	0
+	a0 x0	xa	0
+	。0 c0	c。	0
+false	。0 c0	c。	0
+true	c0 。18	。c	0
+true	c0 。18 x54	x。c	0
+true	c0 。18 x54 a59	ax。c	0
+true	。18 x54 a59 c33	cax。	0
+true	。18 x54 a59 c8	cax。	0
+true	。18 x54 a59 c51	cax。	0
+true	x54 a59 c51 。38	。cax	0
+true			0
+true	！28	！	0
+false	！28	！	0
+false	！28	！	0
+true	！28 。43	。！	0
+false	！28 。43	。！	0
+true	！28 。43 c13	c。！	0
+true	！28 。43 c13 x32	xc。！	0
+true	！28 c13 x32 。8	。xc！	0
+true	！28 c13 x32 。46	。xc！	0
+true	c13 x32 。46 b44	b。xc	0
+false	c13 x32 。46 b44	b。xc	0
+true	x32 。46 b44 ！4	！b。x	0
+true	！4	！	0
+true	！4 a20	a！	0
+	。48 x12 c20	cx。	0
+true	。48 c20 x12	xc。	0
+true	c20 x12 。36	。xc	0
+false	c20 x12 。36	。xc	0
+true			0
+true	b38	b	0
+true	b38 c53	cb	0
+true	b38 c53 。55	。cb	0
+true	c53 。55 x9	x。c	0
+true	。55 x9 c59	cx。	0
+true	x9 c59 a17	acx	0
+false	x9 c59 a17	acx	0
+true	x9 a17	ax	0
+true	x9 a17 。39	。ax	0
+true	a17 。39 ！17	！。a	0
+false	a17 。39 ！17	！。a	0
+true	。39 ！17 a55	a！。	0
+false	。39 ！17 a55	a！。	0
+true	！17 a55 。22	。a！	0
+true	！17 a55 。8	。a！	0
+true	a55 。8 c8	c。a	0
+true	。8 c8 ！12	！c。	0
+false	。8 c8 ！12	！c。	0
+true	c8 ！12 。45	。！c	0
+true	！12 。45 b12	b。！	0
+true	。45 b12 ！4	！b。	0
+true	。45 b12 ！22	！b。	0
+true	。45 ！22 b49	b！。	0
+true	！22 b49 x16	xb！	0
+true	b49 x16 。15	。xb	0
+true	b49 。15 x3	x。b	0
+true			0
+false			0
+true	。8	。	0
+true	。11	。	0
+true	。57	。	0
+true	。57 b7	b。	0
+true	。57 b24	b。	0
+true	。57 b24 a32	ab。	0
+true	b24 a32 。28	。ab	0
+true	a32 。28 b48	b。a	0
+false	a32 。28 b48	b。a	0
+true	a32 。28 b28	b。a	0
+false	a32 。28 b28	b。a	0
+false	a32 。28 b28	b。a	0
+false	a32 。28 b28	b。a	0
+true	。28 b28 c42	cb。	0
+false	。28 b28 c42	cb。	0
+true	b28 c42 ！39	！cb	0
+false	b28 c42 ！39	！cb	0
+true	c42 ！39 。57	。！c	0
+			0
+false			0
+true	x52	x	0
+true	x52 a16	ax	0
+true	x52 a7	ax	0
+false	x52 a7	ax	0
+false	x52 a7	ax	0
+true	x52 a7 c39	cax	0
+true	a7 c39 ！25	！ca	0
+true			0
+true	c55	c	0
+true	c55 a44	ac	0
+	！58 b22	b！	0
+false	！58 b22	b！	0
+	b0 ！0 b0	b！b	0
+true	！0 b0 。5	。b！	0
+true	b0 。5 x8	x。b	0
+false	b0 。5 x8	x。b	0
+true	。5 x8 c8	cx。	0
+true	x8 c8 a42	acx	0
+false	x8 c8 a42	acx	0
+true	c8 a42 x3	xac	0
+			0
+false			0
+false			0
+true	a2	a	0
+true	a2 ！19	！a	0
+true	！19 a6	a！	0
+true	！19 a6 b10	ba！	0
+true	a6 b10 c55	cba	0
+true	a6 c55 b6	bca	0
+	。0	。	0
+true			0
+false			0
+true	c10	c	0
+false	c10	c	0
+true	！7	！	0
+true	c32	c	0
+true	。12	。	0
+true	。18	。	0
+false	。18	。	0
+false	。18	。	0
+true	。9	。	0
+true	。0	。	0
+true	a33	a	0
+false	a33	a	0
+false	a33	a	0
+false	a33	a	0
+true	a22	a	0
+false	a22	a	0
+true	b38	b	0
+true	c54	c	0
+true	b3	b	0
+true	。50	。	0
+true			0
+true	b22	b	0
+true	！27	！	0
+false	！27	！	0
+true	b40	b	0
+true			0
+true	。40	。	0
+true	b7	b	0
+true	a25	a	0
+false	a25	a	0
+false	a25	a	0
+false	a25	a	0
+false	a25	a	0
+false	a25	a	0
+true	a33	a	0
+false	a33	a	0
+true	c23	c	0
+	！0	！	0
+true	！59	！	0
+false	！59	！	0
+true	a31	a	0
+true	b2	b	0
+	c0	c	0
+true	。19	。	0
+true	。12	。	0
+	a0 x0 a0 。0 a0	a。axa	0
+true	a0 a0 。0 a0 x21	xa。aa	0
+true	a0 。0 a0 x21 c48	cxa。a	0
+false	a0 。0 a0 x21 c48	cxa。a	0
+	c0	c	0
+true	c0 。44	。c	0
+			0
+true	。20	。	0
+true	。29	。	0
+true	。29 c17	c。	0
+false	。29 c17	c。	0
+true	。29 c37	c。	0
+true			0
+false			0
+true	x14	x	0
+			0
+false			0
+true	x59	x	0
+true	x59 a33	ax	0
+true	x59 a33 。57	。ax	0
+true	a33 。57 b25	b。a	0
+true	。57 b25 c27	cb。	0
+true	b25 c27 a41	acb	0
+false	b25 c27 a41	acb	0
+false	b25 c27 a41	acb	0
+false	b25 c27 a41	acb	0
+false	b25 c27 a41	acb	0
+true	c27 a41 。7	。ac	0
+	c0	c	0
+true	。4	。	0
+true	b6	b	0
+true	c52	c	0
+false	c52	c	0
+true	a25	a	0
+false	a25	a	0
+true			0
+true	x23	x	0
+true	b16	b	0
+false	b16	b	0
+true	！49	！	0
+false	！49	！	0
+false	！49	！	0
+true	。20	。	0
+true	！38	！	0
+true	c21	c	0
+true	x57	x	0
+true	！54	！	0
+true	b13	b	0
+true	x38	x	0
+true	a19	a	0
+true	b21	b	0
+true	a17	a	0
+true	。15	。	0
+true	c2	c	0
+false	c2	c	0
+true	！51	！	0
+true			0
+false			0
+true	b3	b	0
+false	b3	b	0
+true	x13	x	0
+true	c59	c	0
+true	。37	。	0
+true	！9	！	0
+true	！1	！	0
+true	a7	a	0
+true	a46	a	0
+			0
+true	a25	a	0
+true	a25 。16	。a	0
+false	a25 。16	。a	0
+	b0	b	0
+true	a33	a	0
+			0
+true	！57	！	0
+true	！57 c6	c！	0
+false	！57 c6	c！	0
+true			0
+false			0
+true	b37	b	0
+true	b37 。28	。b	0
+false	b37 。28	。b	0
+false	b37 。28	。b	0
+true	。28 b21	b。	0
+true	b21 ！41	！b	0
+true	！41 b4	b！	0
+false	！41 b4	b！	0
+true	b4 c27	cb	0
+true	c27 ！29	！c	0
+false	c27 ！29	！c	0
+true	c27 ！46	！c	0
+true	！46 a48	a！	0
+true	a48 x0	xa	0
+true	x0 b56	bx	0
+true	b56 。50	。b	0
+true	。50 c36	c。	0
+true	c36 x35	xc	0
+true	c36 x45	xc	0
+true	c36 x31	xc	0
+true	x31 ！43	！x	0
+true	！43 。1	。！	0
+	c0	c	0
+true	x26	x	0
+false	x26	x	0
+false	x26	x	0
+true	b13	b	0
+false	b13	b	0
+	。0	。	0
+true			0
+true	c27	c	0
+true	！10	！	0
+true	b55	b	0
+true	x20	x	0
+true	！6	！	0
+true	。32	。	0
+false	。32	。	0
+	。0 。0	。。	0
+true	。0 b12	b。	0
+true			0
+true	x12	x	0
+true			0
+true	x20	x	0
+false	x20	x	0
+true	x20 c16	cx	0
+true	c16 a28	ac	0
+true			0
+true	。47	。	0
+true	。47 b27	b。	0
+true	b27 。50	。b	0
+false	b27 。50	。b	0
+true	。50 ！1	！。	0
+true	！1 。58	。！	0
+true	。58 x13	x。	0
+false	。58 x13	x。	0
+true	x13	x	0
+true			0
+true	a39	a	0
+true	a39 c2	ca	0
+true	c2 b45	bc	0
+true	b45 a35	ab	0
+			0
+false			0
+false			0
+true	b56	b	0
+false	b56	b	0
+	！0 b0	b！	0
+true	b0 。0	。b	0
+	b0	b	0
+true	b0 a39	ab	0
+true	b0 a39 x7	xab	0
+true			0
+true	c48	c	0
+true	c48 b7	bc	0
+true	b7 c33	cb	0
+	！0	！	0
+true	！51	！	0
+false	！51	！	0
+	。7 a8 。32	。a。	0
+true	。7 。32 a32	a。。	0
+true	a32 。29	。a	0
+true			0
+true	b11	b	0
+true	b11 c23	cb	0
+true	b11 c23 ！23	！cb	0
+true	b11 c23 ！23 x42	x！cb	0
+true	b11 c23 ！23 x42 a13	ax！cb	0
+true	b11 c23 ！23 a13 x33	xa！cb	0
+	x59 。33	。x	0
+true	。33 ！1	！。	0
+true	！1 b51	b！	0
+false	！1 b51	b！	0
+true	b51 c14	cb	0
+false	b51 c14	cb	0
+true	c14 a25	ac	0
+true	a25 c33	ca	0
+true	c33 a6	ac	0
+true	a6 。15	。a	0
+false	a6 。15	。a	0
+true	。15 c51	c。	0
+true	c51 a28	ac	0
+false	c51 a28	ac	0
+true	a28 ！36	！a	0
+true	！36 c16	c！	0
+false	！36 c16	c！	0
+	a0	a	0
+	b0	b	0
+true	b0 a47	ab	0
+true	b0	b	0
+true	b0 ！55	！b	0
+true	b0 ！55 a52	a！b	0
+true	b0 ！55 a52 x35	xa！b	0
+true			0
+false			0
+true	c24	c	0
+false	c24	c	0
+true	c24 b36	bc	0
+	b0 c0 a0 c0 x0	xcacb	0
+			0
+true	。38	。	0
+false	。38	。	0
+true	b13	b	0
+true	b39	b	0
+true	b27	b	0
+true	b3	b	0
+true	。32	。	0
+	c0	c	0
+	。0 x0 。0 c0 c0	cc。x。	0
+false	。0 x0 。0 c0 c0	cc。x。	0
+true	x0 c0 c0 。20	。ccx	0
+true	x0 c0 c0 。20 ！22	！。ccx	0
+false	x0 c0 c0 。20 ！22	！。ccx	0
+true	x0 c0 c0 。20 ！26	！。ccx	0
+true			0
+false			0
+false			0
+true	a57	a	0
+true	a57 c40	ca	0
+true	a57 c40 b31	bca	0
+true	c40 b31 a11	abc	0
+			0
+true	x20	x	0
+true	x20 ！8	！x	0
+	c0	c	0
+true	。18	。	0
+true	！5	！	0
+false	！5	！	0
+true	b55	b	0
+true	b19	b	0
+true	。12	。	0
+true	a17	a	0
+true	x5	x	0
+true	x59	x	0
+true	。23	。	0
+false	。23	。	0
+true	x53	x	0
+true	x20	x	0
+	a55	a	0
+false	a55	a	0
+true	b0	b	0
+true	c7	c	0
+true	c23	c	0
+false	c23	c	0
+false	c23	c	0
+true	c50	c	0
+true	！10	！	0
+	x0	x	0
+false	x0	x	0
+true	x0 ！14	！x	0
+	。12	。	0
+true	！53	！	0
+true	c48	c	0
+true	！29	！	0
+true	x16	x	0
+true	b59	b	0
+true	！21	！	0
+false	！21	！	0
+false	！21	！	0
+true	x51	x	0
+true			0
+true	a36	a	0
+			0
+true	！21	！	0
+true	！21 x37	x！	0
+false	！21 x37	x！	0
+true	！21 x37 c14	cx！	0
+true			0
+true	a7	a	0
+false	a7	a	0
+false	a7	a	0
+false	a7	a	0
+true	a7 ！26	！a	0
+true	a7 ！26 b26	b！a	0
+	a0 ！0	！a	0
+true	a0 ！0 x5	x！a	0
+true			0
+false			0
+true	b24	b	0
+false	b24	b	0
+true	b50	b	0
+false	b50	b	0
+true	b50 x20	xb	0
+	a0 x0 。0 a0 c0	ca。xa	0
+false	a0 x0 。0 a0 c0	ca。xa	0
+true	x0 。0 c0 a28	ac。x	0
+false	x0 。0 c0 a28	ac。x	0
+true	x0 c0 a28 。33	。acx	0
+true	x0 c0 a28 。33 ！38	！。acx	0
+true	x0 c0 a28 ！38 。37	。！acx	0
+false	x0 c0 a28 ！38 。37	。！acx	0
+true	x0 c0	cx	0
+true	x0 c20	cx	0
+true	x0 c20 。4	。cx	0
+true			0
+false			0
+false			0
+	x0 c0	cx	0
+true			0
+true	！25	！	0
+true	！25 c43	c！	0
+true	！25 c43 。23	。c！	0
+			0
+true	x50	x	0
+true	x50 c52	cx	0
+false	x50 c52	cx	0
+true			0
+true	c25	c	0
+true	c25 。26	。c	0
+true	c25 。26 ！35	！。c	0
+false	c25 。26 ！35	！。c	0
+true	。26 ！35 x9	x！。	0
+true	！35 x9 c41	cx！	0
+true	x9 c41 。26	。cx	0
+true	x9 。26 c0	c。x	0
+			0
+true	。43	。	0
+true	。43 b48	b。	0
+true	。43 b48 c5	cb。	0
+true	b48 c5 a34	acb	0
+			0
+true	a50	a	0
+true	a50 ！29	！a	0
+false	a50 ！29	！a	0
+true	a50 ！29 。2	。！a	0
+true	！29 。2 x20	x。！	0
+false	！29 。2 x20	x。！	0
+true	！29 。2 x29	x。！	0
+false	！29 。2 x29	x。！	0
+true	！29 x29 。7	。x！	0
+false	！29 x29 。7	。x！	0
+true	x29 。7 b59	b。x	0
+true	x29 。7	。x	0
+	！0 x0 b0	bx！	0
+true	！0 b0 x50	xb！	0
+false	！0 b0 x50	xb！	0
+true	！0 b0 x37	xb！	0
+true	b0 x37 a55	axb	0
+true	x37 a55 ！1	！ax	0
+true	a55 ！1 x36	x！a	0
+true	！1 x36 c13	cx！	0
+false	！1 x36 c13	cx！	0
+true	x36 c13 ！39	！cx	0
+	！0	！	0
+true	！54	！	0
+true	！6	！	0
+true	x57	x	0
+true	a39	a	0
+true	x27	x	0
+true	。21	。	0
+false	。21	。	0
+true	x54	x	0
+true			0
+true	c55	c	0
+true	c23	c	0
+true	c27	c	0
+true	。26	。	0
+	！0 c0 。0 a0	a。c！	0
+true	c0 。0 a0 ！11	！a。c	0
+true	c0 。0 a0 ！30	！a。c	0
+true	c0 。0 ！30 a42	a！。c	0
+true	。0 ！30 a42 b28	ba！。	0
+true			0
+true	c57	c	0
+false	c57	c	0
+true	c57 b59	bc	0
+true	c57 b37	bc	0
+			0
+true	x51	x	0
+true	x51 。52	。x	0
+false	x51 。52	。x	0
+false	x51 。52	。x	0
+false	x51 。52	。x	0
+true	x51 。52 a54	a。x	0
+true	x51 a54 。36	。ax	0
+true	x51 。36 a36	a。x	0
+true	。36 a36 x20	xa。	0
+true			0
+true	x48	x	0
+true	x48 。31	。x	0
+true	x48 。31 ！19	！。x	0
+false	x48 。31 ！19	！。x	0
+true	。31 ！19 b26	b！。	0
+false	。31 ！19 b26	b！。	0
+	x0 ！0 c0 ！0	！c！x	0
+	。0 c0 。0 a0	a。c。	0
+true	。0 。0 a0 c56	ca。。	0
+true	a0 c56 。45	。ca	0
+true	a0 c56 。45 b21	b。ca	0
+true	c56 。45 b21 a4	ab。c	0
+true	。45 b21 a4 ！2	！ab。	0
+true	a4 ！2	！a	0
+true	！2 a13	a！	0
+true	！2 a13 b43	ba！	0
+true	a13 b43 ！56	！ba	0
+true	b43 ！56 a52	a！b	0
+			0
+false			0
+true	b56	b	0
+false	b56	b	0
+true	b56 。35	。b	0
+true			0
+true	a48	a	0
+true	a48 x22	xa	0
+true	a48 x22 b45	bxa	0
+true	a48 b45 x33	xba	0
+true	b45 x33 c28	cxb	0
+false	b45 x33 c28	cxb	0
+true	x33 c28 ！36	！cx	0
+false	x33 c28 ！36	！cx	0
+true	c28 ！36 x34	x！c	0
+true	c28 ！36 x1	x！c	0
+true	！36 x1 a19	ax！	0
+false	！36 x1 a19	ax！	0
+true	！36 a19 x3	xa！	0
+true	！36 x3 a56	ax！	0
+	。0 c0 a0	ac。	0
+false	。0 c0 a0	ac。	0
+true	c0 a0 ！33	！ac	0
+false	c0 a0 ！33	！ac	0
+true			0
+true	。18	。	0
+false	。18	。	0
+true	。18 x23	x。	0
+true	。18 x23 ！2	！x。	0
+true	x23 ！2 。21	。！x	0
+			0
+true	b31	b	0
+true	b31 。26	。b	0
+true	b31 。33	。b	0
+false	b31 。33	。b	0
+true	b31 。33 c5	c。b	0
+false	b31 。33 c5	c。b	0
+true	。33 c5 b47	bc。	0
+true	。33 b47 c25	cb。	0
+true	b47 c25 a27	acb	0
+			0
+true	x3	x	0
+true	x3 a3	ax	0
+true	a3 x58	xa	0
+true	x58 a41	ax	0
+false	x58 a41	ax	0
+true	x58 a41 ！59	！ax	0
+false	x58 a41 ！59	！ax	0
+true	x58 ！59 a30	a！x	0
+true	a30	a	0
+true			0
+true	。16	。	0
+true	。16 a16	a。	0
+true	。16 a16 c59	ca。	0
+false	。16 a16 c59	ca。	0
+true	。16 a16 c35	ca。	0
+true	a16 c35 。1	。ca	0
+true			0
+true	a57	a	0
+	。0 。0	。。	0
+true	。0 。0 ！31	！。。	0
+true	。0 。0 ！31 a48	a！。。	0
+true	。0 ！31 a48 c59	ca！。	0
+true	。0 a48 c59 ！28	！ca。	0
+false	。0 a48 c59 ！28	！ca。	0
+true	。0 a48 c59 ！53	！ca。	0
+true	。0 a48 c59 ！44	！ca。	0
+			0
+true	b7	b	0
+false	b7	b	0
+true	b7 ！58	！b	0
+true			0
+true	！22	！	0
+true			0
+false			0
+false			0
+false			0
+true	！16	！	0
+false	！16	！	0
+false	！16	！	0
+true	！16 x18	x！	0
+false	！16 x18	x！	0
+	c0	c	0
+true	！58	！	0
+	a30 c44 c53	cca	0
+			0
+true	！58	！	0
+true	！58 a25	a！	0
+true	！58 a25 b5	ba！	0
+true	a25 b5 。1	。ba	0
+false	a25 b5 。1	。ba	0
+false	a25 b5 。1	。ba	0
+true	b5 。1 ！31	！。b	0
+true	b5 。1 ！16	！。b	0
+true	b5 。1 ！28	！。b	0
+true	。1 ！28 b48	b！。	0
+true	！28 b48 。17	。b！	0
+true	b48 。17 ！11	！。b	0
+true	b48 。17 ！43	！。b	0
+true	。17 ！43 a54	a！。	0
+true	！43 a54 c48	ca！	0
+	c0 b0	bc	0
+true	c0 b28	bc	0
+false	c0 b28	bc	0
+true	b28 。52	。b	0
+true	。52 b4	b。	0
+			0
+true	a5	a	0
+true	a5 。13	。a	0
+true	a5 。13 x2	x。a	0
+true			0
+false			0
+true	。20	。	0
+true	。20 c25	c。	0
+true	。20 c25 ！32	！c。	0
+true	c25 ！32 b0	b！c	0
+true	！32 b0 a56	ab！	0
+true	b0 a56 x28	xab	0
+true	a56 x28 ！23	！xa	0
+	c58	c	0
+			0
+true	。33	。	0
+false	。33	。	0
+	c0 c0	cc	0
+true	c0 c0 a35	acc	0
+false	c0 c0 a35	acc	0
+true	c0 c0 a3	acc	0
+			0
+false			0
+false			0
+	a0 ！0 ！0 x0	x！！a	0
+true	！0 ！0 x0 a35	ax！！	0
+true	！0 ！0 x0 a16	ax！！	0
+true	！0 x0 a16 。49	。ax！	0
+	c5 b5 ！24 x22	x！bc	0
+true	b5 ！24 x22 c7	cx！b	0
+false	b5 ！24 x22 c7	cx！b	0
+true	！24 x22 c7 。46	。cx！	0
+false	！24 x22 c7 。46	。cx！	0
+true			0
+true	a29	a	0
+true	a29 。22	。a	0
+	。0 c0 b0	bc。	0
+false	。0 c0 b0	bc。	0
+false	。0 c0 b0	bc。	0
+true	。0 c0 b9	bc。	0
+	a0 a0 c0 ！0	！caa	0
+true	a0 a0 c0 ！0 b13	b！caa	0
+true	a0 a0 c0 ！0 b48	b！caa	0
+true	a0 a0 c0 ！0 b53	b！caa	0
+true	a0 a0 c0 b53 ！6	！bcaa	0
+true	a0 c0 b53 ！6 x18	x！bca	0
+true	c0 b53 ！6 x18 。25	。x！bc	0
+true	c0 b53 ！6 。25 x56	x。！bc	0
+	！0 ！0	！！	0
+true	！38	！	0
+			0
+false			0
+true	！7	！	0
+false	！7	！	0
+true	！7 a16	a！	0
+true	！7 a16 b27	ba！	0
+true	！7 a16 b17	ba！	0
+true	！7 a16 b55	ba！	0
+true	！7 a16 b37	ba！	0
+true	！7 a16 b37	ba！	0
+true	！7 a16 b37 。3	。ba！	0
+false	！7 a16 b37 。3	。ba！	0
+true	！7 a16 。3 b30	b。a！	0
+	b0	b	0
+false	b0	b	0
+true	b48	b	0
+true	b48 x11	xb	0
+true	x11 b50	bx	0
+	！0 b0 。0 c0	c。b！	0
+true	！0 。0 c0 b7	bc。！	0
+	c0 a0	ac	0
+true	c0 a0 ！47	！ac	0
+true	c0 a0 ！6	！ac	0
+	c0	c	0
+true	b6	b	0
+false	b6	b	0
+true	b59	b	0
+true	！4	！	0
+false	！4	！	0
+	b0 x0 ！0 c0	c！xb	0
+true	x0 ！0 c0 a1	ac！x	0
+true	！0 c0 a1 x8	xac！	0
+true	！0 c0 a1 x25	xac！	0
+true	！0 c0 x25 a20	axc！	0
+true	c0 x25 a20 。41	。axc	0
+true	c0 x25 a20 。33	。axc	0
+true	c0 a20 。33 x49	x。ac	0
+true	c0 a20 x49 。20	。xac	0
+true	a20 x49 。20 ！28	！。xa	0
+false	a20 x49 。20 ！28	！。xa	0
+false	a20 x49 。20 ！28	！。xa	0
+	a0 x38 ！16	！xa	0
+false	a0 x38 ！16	！xa	0
+true	a0 x38 ！27	！xa	0
+true	a0 ！27 x52	x！a	0
+	c0 a0	ac	0
+true	c0 a35	ac	0
+false	c0 a35	ac	0
+true	a35 b24	ba	0
+true	b24 a54	ab	0
+true	a54 b44	ba	0
+false	a54 b44	ba	0
+true	b44 ！3	！b	0
+true	！3 。51	。！	0
+true	。51 x38	x。	0
+true			0
+false			0
+false			0
+false			0
+true	。26	。	0
+true	。26 c49	c。	0
+true	c49 ！58	！c	0
+true	c49 ！15	！c	0
+true	！15 x48	x！	0
+true	！15	！	0
+false	！15	！	0
+true	！15 x40	x！	0
+false	！15 x40	x！	0
+true	！15 x46	x！	0
+true	x46 ！46	！x	0
+false	x46 ！46	！x	0
+true	！46 a4	a！	0
+false	！46 a4	a！	0
+true	a4 ！14	！a	0
+true	！14 a0	a！	0
+true	a0 ！28	！a	0
+true	！28 。26	。！	0
+true	。26 x59	x。	0
+true	x59 a11	ax	0
+true	x59 a31	ax	0
+false	x59 a31	ax	0
+true	a31 c18	ca	0
+true	c18 。21	。c	0
+true	c18 。1	。c	0
+true	。1 c34	c。	0
+true	c34 。55	。c	0
+true	。55 x46	x。	0
+true	x46 c5	cx	0
+true	c5 a3	ac	0
+true	a3 c26	ca	0
+true	c26 x47	xc	0
+true			0
+true	a49	a	0
+false	a49	a	0
+true	a49 ！52	！a	0
+false	a49 ！52	！a	0
+true	！52 b5	b！	0
+false	！52 b5	b！	0
+true	b5 ！43	！b	0
+true	！43 x50	x！	0
+	c0 b0 a0	abc	0
+true	b0 a0 ！38	！ab	0
+	。0 b0	b。	0
+true	b0 。35	。b	0
+false	b0 。35	。b	0
+false	b0 。35	。b	0
+true	b0	b	0
+false	b0	b	0
+true	b54	b	0
+	！0 。0 。0 b0	b。。！	0
+	！0	！	0
+true	！0 x36	x！	0
+true	！0 x36 。13	。x！	0
+true	！0 x36 。49	。x！	0
+	c0 a0 ！0	！ac	0
+true			0
+false			0
+true	x11	x	0
+false	x11	x	0
+true	x11 。52	。x	0
+	x0 a0	ax	0
+true	a0 。54	。a	0
+true	。54 x52	x。	0
+true			0
+true	a8	a	0
+true	a8 x2	xa	0
+false	a8 x2	xa	0
+	！40	！	0
+true	a8	a	0
+true	！43	！	0
+false	！43	！	0
+false	！43	！	0
+			0
+false			0
+false			0
+true	a41	a	0
+true	a54	a	0
+true	a54 ！1	！a	0
+true	！1 a50	a！	0
+false	！1 a50	a！	0
+true	！1 a47	a！	0
+false	！1 a47	a！	0
+	b0 a0	ab	0
+true	b0 a0 ！6	！ab	0
+true	b0 a0 ！6 c48	c！ab	0
+true	b0 a0 ！6 c48 x28	xc！ab	0
+true	a0 ！6 c48 x28 。5	。xc！a	0
+true	a0 c48 x28 。5 ！6	！。xca	0
+true	c48 x28 。5 ！6 a37	a！。xc	0
+	！0 a0 x0	xa！	0
+true	！0 a0 x0 c13	cxa！	0
+true	！0 a0 c13 x44	xca！	0
+	x0 c0 。0 b0	b。cx	0
+true			0
+false			0
+false			0
+true	x43	x	0
+true	x43 c33	cx	0
+true	x43 c33 a31	acx	0
+true	x43 c33 a31 b15	bacx	0
+true	x43 a31 b15 c13	cbax	0
+true	x43 a31 c13 b36	bcax	0
+true	x43 a31 c13 b11	bcax	0
+true	x43 a31 c13 b29	bcax	0
+true	a31 c13 b29 x33	xbca	0
+false	a31 c13 b29 x33	xbca	0
+false	a31 c13 b29 x33	xbca	0
+true	a31 b29 x33 c1	cxba	0
+true	b29 x33 c1 ！23	！cxb	0
+true	x33 c1 ！23 a21	a！cx	0
+false	x33 c1 ！23 a21	a！cx	0
+true	x33 c1 ！23 a4	a！cx	0
+true	x33 ！23 a4 c37	ca！x	0
+true	！23 a4 c37 。36	。ca！	0
+true	！23 a4 c37 。31	。ca！	0
+true			0
+true	。56	。	0
+			0
+true	x22	x	0
+true	x22 a55	ax	0
+true	x22 a55 ！25	！ax	0
+true	x22 a55 ！22	！ax	0
+false	x22 a55 ！22	！ax	0
+true	a55 ！22 c55	c！a	0
+			0
+false			0
+true	b3	b	0
+			0
+true	b19	b	0
+true	b19 x31	xb	0
+true	x31 c6	cx	0
+true	c6 a9	ac	0
+false	c6 a9	ac	0
+true	c6	c	0
+true	c6 ！9	！c	0
+false	c6 ！9	！c	0
+true	！9 c6	c！	0
+false	！9 c6	c！	0
+false	！9 c6	c！	0
+true	！9 c56	c！	0
+true	c56 a56	ac	0
+true	a56 。54	。a	0
+false	a56 。54	。a	0
+	x0 c0	cx	0
+false	x0 c0	cx	0
+false	x0 c0	cx	0
+true			0
+false			0
+	！0	！	0
+false	！0	！	0
+true	c53	c	0
+false	c53	c	0
+	x0 ！0	！x	0
+	c0 a0	ac	0
+	x0	x	0
+	b0	b	0
+true	！36	！	0
+	x0	x	0
+true	x50	x	0
+true	x50 b4	bx	0
+true	x50 b4 。46	。bx	0
+false	x50 b4 。46	。bx	0
+true	x50 b4 。21	。bx	0
+true	b4 。21 x29	x。b	0
+false	b4 。21 x29	x。b	0
+false	b4 。21 x29	x。b	0
+true	b4 。21 x3	x。b	0
+true	。21 x3 b2	bx。	0
+false	。21 x3 b2	bx。	0
+false	。21 x3 b2	bx。	0
+true	x3 b2 。6	。bx	0
+	。0 x0 ！0	！x。	0
+false	。0 x0 ！0	！x。	0
+true			0
+true	！32	！	0
+false	！32	！	0
+true	！32 b39	b！	0
+true			0
+true	。9	。	0
+			0
+true	！29	！	0
+false	！29	！	0
+false	！29	！	0
+false	！29	！	0
+true	！29 a15	a！	0
+true	a15 ！41	！a	0
+true	a15 ！41 。4	。！a	0
+true	a15 ！41 。8	。！a	0
+true	a15 ！41 。24	。！a	0
+true	！41 。24 b1	b。！	0
+false	！41 。24 b1	b。！	0
+false	！41 。24 b1	b。！	0
+true	。24 b1 a55	ab。	0
+			0
+false			0
+false			0
+	x0	x	0
+true	a30	a	0
+true	！22	！	0
+true	x56	x	0
+true	a13	a	0
+true	b3	b	0
+true	！43	！	0
+false	！43	！	0
+true	。26	。	0
+true	！42	！	0
+true	c17	c	0
+true	c37	c	0
+true	！59	！	0
+true	x6	x	0
+true	。59	。	0
+true	。19	。	0
+			0
+	c0 b0 x0	xbc	0
+true	c0 x0 b47	bxc	0
+true	x0 b47 a11	abx	0
+true			0
+true	a58	a	0
+true	a58 ！28	！a	0
+true			0
+true	c55	c	0
+true			0
+true	。19	。	0
+	b0	b	0
+false	b0	b	0
+	！0 x0 a0 x0 ！0	！xax！	0
+true	x0 a0 x0 ！0 b39	b！xax	0
+true	a0 x0 ！0 b39 c40	cb！xa	0
+false	a0 x0 ！0 b39 c40	cb！xa	0
+false	a0 x0 ！0 b39 c40	cb！xa	0
+true	a0 ！0 b39 c40 x7	xcb！a	0
+	a27 c22	ca	0
+false	a27 c22	ca	0
+true	c22 ！26	！c	0
+true			0
+true	x45	x	0
+false	x45	x	0
+true	x45 a55	ax	0
+false	x45 a55	ax	0
+true			0
+true	x35	x	0
+true	x35 ！13	！x	0
+true	x35 ！47	！x	0
+true			0
+true	c58	c	0
+false	c58	c	0
+true	c58 ！47	！c	0
+true			0
+true	x12	x	0
+true	x12 c9	cx	0
+	x0 a0 a0 a0	aaax	0
+true	a0 a0 a0 。35	。aaa	0
+true	。35 a53	a。	0
+false	。35 a53	a。	0
+true			0
+true	。29	。	0
+false	。29	。	0
+true	。3	。	0
+true	。3 c44	c。	0
+true	。3 c44 a17	ac。	0
+false	。3 c44 a17	ac。	0
+true	c44 a17 。47	。ac	0
+false	c44 a17 。47	。ac	0
+true	c44 a17 。47 ！4	！。ac	0
+true	c44 a17 ！4 。4	。！ac	0
+true	a17 ！4 。4 x11	x。！a	0
+true	！4 。4 x11 c14	cx。！	0
+true	。4 x11 c14 b57	bcx。	0
+true	。4 c14 b57 x0	xbc。	0
+true	。4 c14 x0 b53	bxc。	0
+true	c14 x0 b53 。14	。bxc	0
+true	c14 x0 。14 b26	b。xc	0
+true	c14 x0 。14 b1	b。xc	0
+false	c14 x0 。14 b1	b。xc	0
+false	c14 x0 。14 b1	b。xc	0
+true	c14 。14 b1 x27	xb。c	0
+false	c14 。14 b1 x27	xb。c	0
+true	。14 b1 x27 c49	cxb。	0
+true	。14 b1 x27 c1	cxb。	0
+true			0
+true	。6	。	0
+false	。6	。	0
+true	。6 ！8	！。	0
+true			0
+false			0
+true	b3	b	0
+true			0
+true	a37	a	0
+false	a37	a	0
+true	a47	a	0
+false	a47	a	0
+			0
+false			0
+true	b8	b	0
+true	b15	b	0
+true	b14	b	0
+false	b14	b	0
+true	b56	b	0
+false	b56	b	0
+true	b56 a34	ab	0
+true	a34 b56	ba	0
+true	a34 b56 x42	xba	0
+true	b56 x42 a1	axb	0
+false	b56 x42 a1	axb	0
+true	x42 a1 。20	。ax	0
+true	a1 。20 ！13	！。a	0
+	a0	a	0
+true	b17	b	0
+true	x55	x	0
+true	x16	x	0
+false	x16	x	0
+false	x16	x	0
+false	x16	x	0
+true	b34	b	0
+	a0 ！0 a0	a！a	0
+true	a0 ！0 a0 b14	ba！a	0
+true	a0 a0 b14 ！56	！baa	0
+true	a0 b14 ！56 c27	c！ba	0
+			0
+true	！37	！	0
+false	！37	！	0
+	b0 x0	xb	0
+true			0
+true	b29	b	0
+true	b29 x55	xb	0
+true	b29 x55 。3	。xb	0
+true	b29 x55 。3	。xb	0
+true	x55 。3 c1	c。x	0
+true	x55 。3 c0	c。x	0
+			0
+true	a3	a	0
+	。0	。	0
+true	。0 x7	x。	0
+	！0 a0	a！	0
+true	！0 a5	a！	0
+true	a5 b28	ba	0
+true	b28 ！32	！b	0
+true			0
+true	x22	x	0
+true	x22 b14	bx	0
+false	x22 b14	bx	0
+true	b14 ！41	！b	0
+false	b14 ！41	！b	0
+true	！41 c58	c！	0
+true	c58 ！32	！c	0
+true	c58 ！11	！c	0
+			0
+true	！15	！	0
+true	！36	！	0
+true			0
+true	！42	！	0
+false	！42	！	0
+true	！42 a55	a！	0
+true	！42 a10	a！	0
+true	a10	a	0
+			0
+true	a59	a	0
+true	a59 b54	ba	0
+true	a59 b54 ！55	！ba	0
+true	a59 b54 ！55 c8	c！ba	0
+true	a59 b54 ！55 c53	c！ba	0
+true			0
+true	b13	b	0
+false	b13	b	0
+true	b13 x22	xb	0
+true	b13 x22 a12	axb	0
+false	b13 x22 a12	axb	0
+true	b13 x22 a12 。29	。axb	0
+true	x22 a12 。29 b59	b。ax	0
+true	x22 a12 。29 b39	b。ax	0
+true	x22 a12 。29	。ax	0
+true			0
+false			0
+true	。59	。	0
+true			0
+true	。12	。	0
+false	。12	。	0
+true	。12 a44	a。	0
+false	。12 a44	a。	0

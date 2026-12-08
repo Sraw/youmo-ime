@@ -11,6 +11,10 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import org.fcitx.fcitx5.android.data.InputFeedbacks
+import org.fcitx.fcitx5.android.engine.rs.RustPetActions
+import org.fcitx.fcitx5.android.engine.rs.RustPetHit
+import org.fcitx.fcitx5.android.engine.rs.RustPetRoom
+import org.fcitx.fcitx5.android.engine.rs.RustPetTouch
 import org.fcitx.fcitx5.android.input.pet.PetActionStore.Gesture
 import org.fcitx.fcitx5.android.input.pet.PetTouchOwner.Edge
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
@@ -18,24 +22,22 @@ import org.fcitx.fcitx5.android.scene.pet.PetTrigger
 import kotlin.math.roundToInt
 
 /**
- * The pet's touches, as [PetTouchOwner] and [PetTouchGate] decide them: the input view's fingers counted around the board's,
+ * The pet's touches, as [RustPetTouch] decides them: the input view's fingers counted around the board's,
  * the pet's own on its drawn cells run as the gesture the user set, or, standing above, held to lift and drag it.
  */
 internal class PetTouch(
     private val view: PetView,
     private val placer: PetPlacer,
-    /** Whether it takes touches where it is now ([PetTouchOwner.takes]). */
+    /** Whether it takes touches where it is now ([RustPetTouch.takes]). */
     private val takes: () -> Boolean,
-    private val actions: () -> PetActionStore,
+    private val actions: () -> RustPetActions,
     /** What a gesture runs, as a key's swipe would. */
     private val command: (KeyCommand) -> Unit,
 ) {
-    private val owner = PetTouchOwner(
-        PetTouchGate(ViewConfiguration.get(view.context).scaledTouchSlop.toFloat(), ViewConfiguration.getLongPressTimeout().toLong(), ViewConfiguration.getDoubleTapTimeout().toLong()),
-    )
-    private val gate get() = owner.gate
+    private val owner =
+        RustPetTouch(ViewConfiguration.get(view.context).scaledTouchSlop.toFloat(), ViewConfiguration.getLongPressTimeout().toLong(), ViewConfiguration.getDoubleTapTimeout().toLong())
 
-    val lifted: Boolean get() = gate.lifted
+    val lifted: Boolean get() = owner.lifted
 
     // a drag: where the box and the finger were as it was lifted, and whether it is at a snap line
     private var downLeft = 0
@@ -43,14 +45,14 @@ internal class PetTouch(
     private var downX = 0f
     private var downY = 0f
     private var snapped = false
-    private val held = Runnable { if (gate.held(SystemClock.uptimeMillis(), lifts = placer.standing != null)) lift() }
-    private val single = Runnable { gesture(gate.timeout(SystemClock.uptimeMillis())) }
+    private val held = Runnable { if (owner.held(SystemClock.uptimeMillis(), lifts = placer.standing != null)) lift() }
+    private val single = Runnable { gesture(owner.timeout(SystemClock.uptimeMillis())) }
 
     // the cells as last merged, kept till the box or the cells change: the region is asked for on every traversal
     private val cells = Region()
     private val cellsBox = Rect()
     private val cellRect = Rect()
-    private var cellsHit: List<PetHitShape.Cells>? = null
+    private var cellsHit: RustPetHit? = null
 
     init {
         view.touch = ::touched
@@ -89,7 +91,7 @@ internal class PetTouch(
             cellsBox.set(box)
             cells.setEmpty()
             val r = cellRect
-            for (c in hit) {
+            for (c in hit.cells) {
                 r.set(box.left + c.left * cell, box.top + c.top * cell, box.left + c.right * cell, box.top + c.bottom * cell)
                 if (r.intersect(box)) cells.op(r, Region.Op.UNION)
             }
@@ -101,8 +103,8 @@ internal class PetTouch(
         val now = SystemClock.uptimeMillis()
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                val drawn = PetTouchOwner.drawn(view.hit, view.hitCellPx, e.x, e.y)
-                when (owner.down(now, e.rawX, e.rawY, e.getPointerId(0), drawn, drawn && takes(), placer.whereNow)) {
+                val drawn = view.hitCellPx != 0 && view.hit.drawn(view.hitCellPx, e.x, e.y)
+                when (owner.down(now, e.rawX, e.rawY, e.getPointerId(0), drawn && takes(), placer.whereNow)) {
                     PetTouchOwner.Down.PASS -> return false
                     PetTouchOwner.Down.COUNT -> view.postDelayed(held, ViewConfiguration.getLongPressTimeout().toLong())
                     PetTouchOwner.Down.KEEP -> Unit
@@ -119,7 +121,7 @@ internal class PetTouch(
                 if (i < 0) return true
                 val x = e.getRawX(i)
                 val y = e.getRawY(i)
-                if (gate.lifted) dragTo(x, y) else gate.move(x, y)
+                if (owner.lifted) dragTo(x, y) else owner.move(x, y)
             }
             MotionEvent.ACTION_UP -> {
                 view.removeCallbacks(held)
@@ -127,7 +129,7 @@ internal class PetTouch(
                 if (i < 0) return true
                 val x = e.getRawX(i)
                 val y = e.getRawY(i)
-                val act = gate.up(now, x, y, double = actions()[Gesture.DOUBLE] != null)
+                val act = owner.up(now, x, y, double = actions()[Gesture.DOUBLE] != null)
                 // a second touch that was no tap leaves the first to run as its wait ends
                 if (act == PetTouchGate.Act.DOUBLE) view.removeCallbacks(single)
                 if (act == PetTouchGate.Act.DROP) dropped(x, y) else gesture(act)
@@ -150,7 +152,7 @@ internal class PetTouch(
     // a key or a finger the pet did not take means no second tap is coming: the waiting one runs before what they do
     private fun tapNow() {
         view.removeCallbacks(single)
-        gesture(gate.timeout(SystemClock.uptimeMillis() + ViewConfiguration.getDoubleTapTimeout()))
+        gesture(owner.timeout(SystemClock.uptimeMillis() + ViewConfiguration.getDoubleTapTimeout()))
     }
 
     /** [g] as a finger's or a screen reader's. */
@@ -169,28 +171,28 @@ internal class PetTouch(
         view.lift(true)
     }
 
-    private fun draggedTo(rawX: Float, rawY: Float): Pair<Int, Int> =
+    private fun draggedTo(rawX: Float, rawY: Float): RustPetRoom =
         placer.dragged(downLeft + (rawX - downX).roundToInt(), downTop + (rawY - downY).roundToInt())
 
     private fun dragTo(rawX: Float, rawY: Float) {
-        val (left, top) = draggedTo(rawX, rawY)
-        val edge = placer.drawAt(left, top)
+        val to = draggedTo(rawX, rawY)
+        val edge = placer.drawAt(to.x, to.y)
         if (edge && !snapped) InputFeedbacks.hapticFeedback(view)
         snapped = edge
     }
 
     private fun dropped(rawX: Float, rawY: Float) {
-        val (left, top) = draggedTo(rawX, rawY)
+        val to = draggedTo(rawX, rawY)
         view.lift(false)
-        placer.drop(left, top)
+        placer.drop(to.x, to.y)
     }
 
     /** Nothing pending; a lifted pet set down, [replace]: put back where it stands, which a view being taken away has no need of. */
     fun cancel(replace: Boolean = true) {
         view.removeCallbacks(held)
         view.removeCallbacks(single)
-        val wasLifted = gate.lifted
-        gate.cancel()
+        val wasLifted = owner.lifted
+        owner.cancel()
         if (wasLifted) {
             view.lift(false)
             placer.unplace(now = replace)

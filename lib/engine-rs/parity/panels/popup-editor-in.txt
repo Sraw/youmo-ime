@@ -1,0 +1,8000 @@
+new
+first
+tap|1
+delete
+toggle|AsIs
+toggle|Variables
+right
+left
+list|x abcdefghijklmnop  a||ⅷ|AsIs|7
+delete
+add|AsIs|字  你好\t
+list|-- 字 x 字 x|$year|ß|Variables|7
+move|5|5
+tap|2
+list|é ٣|𠀀|x1|AsIs|4
+add|Variables|$year 
+add|AsIs|x ٣\r.abcdefghijklmnopqrstuvwxyz $year 
+tap|1
+toggle|AsIs
+delete
+tap|4
+add|AsIs|1abcdefghijklmnopqrstuvwxyz ⅷ　
+list|½ ! abcdefghijklmnop|.|$year|Variables|6
+move|5|4
+tap|8
+add|Variables|Tababcdefghijklmnopqrstuvwxyz 字　Tab\r
+delete
+delete
+add|AsIs|$year -- x1 1\r\n
+left
+add|AsIs|é 
+tap|7
+left
+right
+add|-|Tab  ! 
+list||你好|½|AsIs|2
+add|-|x  ¥  \rabcdefghijklmnopqrstuvwxyz 
+right
+add|-|字  B x\tß 
+list||😀|Tab|-|1
+add|-|𠀀 abcdefghijklmnop\nabcdefghijklmnop　
+add|Variables|½\t.\r\n字\r
+list|x|𠀀|ß|Variables|8
+list||ß|ⅷ|Variables|5
+add|AsIs|x1 ²\n\r
+right
+toggle|AsIs
+left
+add|AsIs|$year\n
+add|AsIs|½\n
+toggle|Variables
+right
+list|Tab ! x x1 ⅷ ²|½|abcdefghijklmnopq|AsIs|1
+right
+move|3|1
+tap|6
+add|-|-- ß　
+toggle|Variables
+tap|2
+delete
+first
+left
+toggle|Variables
+left
+tap|4
+new
+add|Variables|a é\r
+toggle|AsIs
+move|4|5
+list||𠀀|²|AsIs|5
+delete
+list|a é abcdefghijklmnopq $year|.|x|Variables|5
+right
+add|-|\né 
+new
+move|1|7
+delete
+list|， abcdefghijklmnop x x1|½|½|Variables|3
+left
+list|. ， B ⅷ|，|Tab|AsIs|7
+toggle|Variables
+delete
+tap|2
+first
+right
+add|Variables|$year  ，\t a\t
+first
+add|-|， x\r\nx1 
+left
+toggle|Variables
+tap|1
+add|AsIs|你好abcdefghijklmnopqrstuvwxyz 😀　abcdefghijklmnopq 
+delete
+tap|3
+add|-|
+delete
+add|AsIs|😀 
+left
+first
+left
+add|AsIs|x\rTab　½\t
+first
+add|Variables|. abcdefghijklmnopqrstuvwxyz ½ 
+first
+move|6|1
+delete
+first
+right
+right
+list|， ½ 字 ٣ ¥|x|ß|AsIs|6
+add|AsIs|abcdefghijklmnopqabcdefghijklmnopqrstuvwxyz ²abcdefghijklmnopqrstuvwxyz $year\r
+list|ⅷ x1 ⅷ|你好|¥|Variables|6
+tap|8
+tap|6
+add|-|
+right
+first
+tap|6
+first
+add|AsIs|字\nx1\t!　
+delete
+left
+left
+first
+add|-|
+add|-|
+add|Variables|x\r
+add|AsIs|
+right
+add|-|， a\n½\r\n
+first
+toggle|Variables
+move|1|2
+left
+right
+first
+move|0|5
+right
+tap|8
+add|AsIs|
+tap|4
+list|x ½ 𠀀||abcdefghijklmnop|-|6
+tap|7
+tap|3
+add|Variables|-- 
+first
+delete
+tap|0
+delete
+add|-|abcdefghijklmnop $year ½\tⅷ\n
+move|1|6
+tap|7
+add|Variables|
+toggle|AsIs
+tap|6
+left
+delete
+new
+add|-|字\t
+toggle|Variables
+tap|7
+right
+tap|2
+add|-|. ，  字 
+tap|1
+move|6|7
+move|6|5
+left
+list|¥|𠀀|B|AsIs|4
+add|Variables|
+tap|6
+tap|5
+move|4|3
+list|字 ² ²|字|a|AsIs|8
+new
+tap|8
+delete
+right
+add|-|ⅷ 1 ，\r²　
+add|-|
+tap|3
+tap|0
+delete
+add|-|B  x  $year\t
+delete
+add|AsIs|ß\rTab ß\r\n
+add|AsIs|¥\r\n!\r\n--abcdefghijklmnopqrstuvwxyz 
+add|-|x1\na abcdefghijklmnop\r\n
+add|-|abcdefghijklmnopabcdefghijklmnopqrstuvwxyz 字 abcdefghijklmnop\t
+move|2|5
+right
+toggle|Variables
+add|Variables|😀 字\r\n٣\r\n
+add|-|  
+tap|0
+add|-|$yearabcdefghijklmnopqrstuvwxyz \r\n
+first
+toggle|Variables
+tap|4
+tap|3
+tap|7
+first
+left
+right
+add|AsIs|ⅷ  abcdefghijklmnop  
+delete
+add|AsIs|你好　. 😀\t
+left
+add|AsIs|
+add|Variables|éabcdefghijklmnopqrstuvwxyz ⅷ\r\n
+move|4|4
+first
+add|Variables|ⅷ ²abcdefghijklmnopqrstuvwxyz ⅷ\t
+add|-|abcdefghijklmnop  
+add|AsIs|你好\r\n1\r\n你好\r你好\r\n
+add|AsIs|𠀀 ¥\tx\n
+list||𠀀|½|Variables|6
+list|é  ， 字|٣|x|AsIs|2
+tap|2
+left
+add|-|½  
+toggle|Variables
+first
+move|1|4
+left
+first
+tap|7
+add|-|你好  .\r𠀀\r\n
+tap|4
+left
+tap|5
+toggle|Variables
+delete
+first
+list|² ， 你好|abcdefghijklmnop|٣|-|5
+toggle|AsIs
+right
+first
+left
+add|AsIs|!\r\naabcdefghijklmnopqrstuvwxyz 
+left
+toggle|Variables
+add|-|½  x1\né\r²  
+first
+list|Tab abcdefghijklmnop|你好|$year|AsIs|1
+first
+left
+add|-|字 . ٣ 
+left
+tap|4
+delete
+add|-|1 𠀀abcdefghijklmnopqrstuvwxyz x1\r
+delete
+add|-|$year\t
+add|AsIs|
+tap|2
+right
+right
+add|AsIs|
+add|AsIs|a\té　! ¥\r
+add|Variables|$year\r\n，　
+left
+tap|1
+delete
+add|AsIs|²\n字 
+add|Variables|x .\r\nB 
+tap|7
+add|AsIs|x1 x1\r
+tap|6
+add|AsIs|-- 
+add|-|
+add|Variables|½\t$year abcdefghijklmnopq\t
+list|， B a|$year|字|Variables|7
+left
+list|-- abcdefghijklmnop ٣ Tab|B|ⅷ|Variables|7
+add|Variables|1abcdefghijklmnopqrstuvwxyz Tab\tTab  
+delete
+right
+add|-|字 
+delete
+list||字|.|-|2
+add|AsIs|𠀀  ٣\r\n
+first
+right
+left
+move|3|4
+right
+add|Variables|𠀀\r\na  .　
+tap|8
+toggle|Variables
+first
+tap|0
+left
+tap|5
+right
+list|😀 你好 ß ¥ $year|½||-|8
+list||.|!|Variables|5
+toggle|Variables
+add|AsIs|Tab\n，\r\n² 
+delete
+move|2|0
+first
+delete
+tap|8
+tap|0
+left
+tap|0
+add|-|Tab . 
+add|Variables|a\n! 
+add|Variables|½\n字 !　
+toggle|Variables
+add|-|ß\nabcdefghijklmnopq\r\nB\n.\r
+tap|2
+delete
+list|字 ， 😀|Tab|B|AsIs|2
+tap|7
+delete
+move|7|6
+add|-|1 abcdefghijklmnopq\r
+tap|2
+move|7|2
+tap|5
+add|-|$year  Tababcdefghijklmnopqrstuvwxyz 字　
+tap|7
+tap|2
+tap|8
+tap|4
+toggle|AsIs
+list||你好|字|AsIs|3
+toggle|AsIs
+list||a|$year|Variables|3
+right
+delete
+add|AsIs|x 𠀀 😀 
+add|AsIs|
+add|Variables|😀 é\tabcdefghijklmnopqabcdefghijklmnopqrstuvwxyz x1 
+add|AsIs|\r.abcdefghijklmnopqrstuvwxyz 
+first
+add|Variables|x1\r\n٣ !\r\nx\r\n
+first
+tap|2
+move|3|0
+tap|6
+tap|4
+first
+first
+add|Variables|😀abcdefghijklmnopqrstuvwxyz 1\n
+first
+delete
+tap|4
+tap|3
+add|-|a\t٣\r， ! 
+delete
+move|7|5
+first
+left
+first
+add|AsIs|٣\t
+tap|0
+list|1|ⅷ|x|Variables|1
+add|-|--\r
+right
+add|-|!　
+tap|5
+left
+toggle|Variables
+left
+right
+add|-|字\r\n
+delete
+first
+tap|7
+right
+right
+add|-|\rTab　1 abcdefghijklmnop　
+first
+add|-|½\r\nx1　字　ß 
+add|Variables|字\r--  
+toggle|Variables
+tap|6
+delete
+tap|0
+left
+add|-|
+add|Variables|$year ٣\nabcdefghijklmnop　
+tap|6
+list|² ¥ ，|𠀀|.|-|4
+toggle|AsIs
+delete
+add|AsIs|x  ! !  
+right
+move|4|3
+delete
+add|AsIs|x　你好　x1abcdefghijklmnopqrstuvwxyz abcdefghijklmnopq\r\n
+left
+left
+list|ⅷ ٣|--|x1|AsIs|4
+delete
+first
+move|3|3
+move|6|1
+add|-|字 𠀀\ta\t
+right
+add|AsIs|
+delete
+add|-|Babcdefghijklmnopqrstuvwxyz ⅷ\t٣\r\na\t
+add|Variables|ⅷ 
+add|AsIs|B  
+add|-|abcdefghijklmnopq\téabcdefghijklmnopqrstuvwxyz ²\t½ 
+right
+add|Variables|¥ \nx1 
+list|٣ a --|，|٣|AsIs|4
+right
+right
+add|Variables|abcdefghijklmnop x 😀 
+list|² B 1 Tab|ⅷ|é|AsIs|2
+tap|1
+right
+tap|0
+first
+right
+delete
+toggle|Variables
+add|-|
+first
+add|-|B\r¥  
+toggle|Variables
+add|Variables|٣  a\r\n
+move|3|6
+move|1|2
+left
+list|٣|x|²|Variables|3
+list|， ² ! ，|--|.|AsIs|2
+add|AsIs|B $year  字\r
+toggle|Variables
+add|Variables|-- 你好  .　--\r
+list|😀|$year|，|AsIs|2
+move|5|7
+first
+tap|3
+delete
+move|2|4
+add|AsIs|ⅷabcdefghijklmnopqrstuvwxyz 𠀀　𠀀　
+move|4|2
+tap|1
+move|7|4
+delete
+add|-|!\rⅷ  ¥ 
+add|Variables|𠀀 abcdefghijklmnop ٣\r\n
+list|𠀀  ! ¥|é|B|-|3
+toggle|AsIs
+move|2|2
+tap|6
+move|2|0
+move|4|6
+tap|1
+list|B|abcdefghijklmnop|¥|AsIs|4
+move|2|7
+add|-|𠀀 
+first
+add|-|\r\n
+add|-|½abcdefghijklmnopqrstuvwxyz abcdefghijklmnop\r² ٣ 
+tap|1
+right
+tap|4
+move|1|0
+add|Variables|a\tabcdefghijklmnopabcdefghijklmnopqrstuvwxyz 😀　
+left
+first
+move|5|6
+right
+list|! x  a|!|x|AsIs|8
+add|Variables|! 
+toggle|AsIs
+new
+right
+first
+delete
+left
+first
+list|é 你好|٣|1|Variables|3
+delete
+delete
+right
+delete
+toggle|Variables
+right
+add|-|
+add|Variables|$year 
+add|AsIs|
+left
+delete
+left
+add|-|é ¥abcdefghijklmnopqrstuvwxyz 
+add|-|
+add|AsIs|
+tap|7
+move|2|7
+add|Variables|𠀀  
+add|-|Tab ¥abcdefghijklmnopqrstuvwxyz 
+add|AsIs|ⅷ 1\t
+delete
+tap|4
+add|-|x abcdefghijklmnopq\r. 
+first
+right
+left
+tap|7
+right
+move|0|4
+tap|6
+list|a ß .|Tab|𠀀|-|3
+toggle|AsIs
+list|½ !|$year|$year|Variables|5
+right
+add|-|\r\nⅷ\r，\té　
+move|6|2
+new
+toggle|AsIs
+add|Variables|abcdefghijklmnop\nB\rTab  
+first
+tap|0
+right
+add|AsIs|B Tab\t! 
+first
+list|1 B|a|Tab|-|4
+add|AsIs|! é  
+add|AsIs|²\r\n， 
+right
+toggle|Variables
+move|2|3
+tap|6
+tap|3
+tap|6
+new
+add|Variables|1\r\n
+tap|4
+add|Variables|½ 😀 1\r\r
+first
+first
+add|AsIs|
+toggle|AsIs
+tap|7
+toggle|AsIs
+first
+delete
+toggle|AsIs
+list|$year ²|$year|$year|Variables|4
+delete
+move|5|0
+add|-|é ⅷ  
+delete
+delete
+list||字|¥|AsIs|2
+left
+move|5|5
+toggle|AsIs
+tap|5
+add|AsIs|Tab　abcdefghijklmnopq\r\n， 
+list|abcdefghijklmnopq x1 ! a|٣|½|Variables|8
+tap|5
+add|-|!\n😀\r\na\r
+right
+add|AsIs|
+add|-|B 字 ٣ abcdefghijklmnopq 
+add|-|
+right
+toggle|Variables
+add|AsIs|你好\n.  
+add|-|
+add|AsIs|
+add|Variables|x1\t
+add|AsIs|abcdefghijklmnopq é 
+add|AsIs|
+first
+list||abcdefghijklmnop|x1|-|6
+delete
+left
+right
+add|Variables|， -- 
+tap|1
+delete
+move|3|3
+add|Variables|½\nTab\r
+move|3|6
+left
+first
+left
+toggle|Variables
+add|Variables|abcdefghijklmnop　abcdefghijklmnopq\n
+delete
+list|你好 x|$year|٣|-|4
+add|-|²\r\na　é\t
+toggle|Variables
+tap|7
+list|¥ ! 1|abcdefghijklmnopq|𠀀|AsIs|6
+list|. B 𠀀 Tab 字 ，|x|1|AsIs|8
+add|AsIs|!abcdefghijklmnopqrstuvwxyz 
+delete
+add|AsIs|Tab\n
+add|Variables|é\n，\t
+add|AsIs|😀abcdefghijklmnopqrstuvwxyz ß 
+left
+first
+right
+tap|0
+move|2|7
+tap|2
+new
+first
+left
+delete
+toggle|Variables
+right
+delete
+add|AsIs|x1  $year　x1　
+add|Variables|😀 你好abcdefghijklmnopqrstuvwxyz ß 你好\n
+left
+delete
+add|AsIs|
+first
+list|𠀀  ß x1 ，|!|abcdefghijklmnopq|Variables|8
+add|-|x1\r你好　½ 
+list|² ¥ x1 ß|x|𠀀|Variables|7
+left
+tap|5
+add|Variables|. \n² a　
+toggle|Variables
+move|7|2
+tap|1
+list|x .|B|ⅷ|-|6
+toggle|AsIs
+delete
+first
+list|¥ 😀  ² x 字|abcdefghijklmnopq|你好|-|8
+tap|6
+new
+tap|7
+first
+list|a x --|Tab|ⅷ|Variables|2
+right
+first
+first
+add|-|x 
+tap|1
+tap|8
+right
+tap|1
+tap|6
+add|AsIs|
+tap|7
+add|AsIs|
+left
+list|ß x   é|$year|$year|-|2
+delete
+move|7|4
+tap|2
+add|Variables|
+left
+add|-|字\na 你好\t
+first
+list|$year ⅷ ٣|é|1|Variables|1
+toggle|AsIs
+delete
+toggle|AsIs
+tap|0
+delete
+tap|0
+move|0|5
+add|-|1\n.\tx\r\n
+toggle|Variables
+first
+move|7|7
+delete
+tap|7
+move|1|3
+toggle|AsIs
+left
+left
+toggle|AsIs
+list|你好  你好 ²|，|x|-|5
+move|0|7
+tap|7
+first
+move|6|6
+tap|8
+add|AsIs|¥  x1 Tab 𠀀\n
+add|-|a　😀　$year\t 
+tap|8
+add|Variables|éabcdefghijklmnopqrstuvwxyz xabcdefghijklmnopqrstuvwxyz  𠀀　
+add|AsIs|B\t𠀀  你好 𠀀\r\n
+first
+first
+delete
+add|-|，\n
+move|2|4
+toggle|AsIs
+add|Variables|--\r
+add|AsIs|，abcdefghijklmnopqrstuvwxyz 字abcdefghijklmnopqrstuvwxyz ² 
+add|Variables|.  B\r\n¥　
+add|-|a\tx\r\n
+toggle|Variables
+new
+add|AsIs|
+delete
+list|. $year|ß||AsIs|7
+left
+tap|6
+new
+toggle|Variables
+new
+toggle|AsIs
+move|0|6
+delete
+add|AsIs|
+move|5|1
+add|-|a 
+add|-|٣ ¥\r! 
+list|1|1|é|-|6
+first
+add|-|x  
+move|7|5
+add|-|B 字　. 你好　
+new
+tap|2
+left
+add|AsIs|😀 你好abcdefghijklmnopqrstuvwxyz 𠀀 ⅷ\r
+add|AsIs|字\r\nßabcdefghijklmnopqrstuvwxyz 
+right
+delete
+right
+move|7|4
+list|é B|$year|²|AsIs|4
+add|AsIs|
+add|AsIs|B　 ，abcdefghijklmnopqrstuvwxyz abcdefghijklmnop\r\n
+add|AsIs|!　$year 
+right
+add|AsIs|½\n٣ $year 
+add|Variables|¥\n
+add|Variables|aabcdefghijklmnopqrstuvwxyz 1　! B  
+new
+add|Variables|
+add|-|
+left
+first
+add|AsIs|字\r
+delete
+list|. x ß ٣ -- ²|，|1|AsIs|8
+add|Variables|\tß\rTab  
+tap|0
+move|1|3
+toggle|AsIs
+move|0|6
+move|7|7
+first
+first
+add|-|你好　$year 
+right
+left
+delete
+add|-|é 字  ¥\t
+add|Variables|x\r.\t字　
+list|é 𠀀 ² -- é|--|x|-|4
+add|-|-- ⅷ\t
+left
+right
+tap|8
+right
+left
+add|Variables|1\nB\rB  a  
+add|Variables|. a\t
+add|AsIs|你好\ra  
+toggle|AsIs
+add|-|𠀀\t
+toggle|AsIs
+right
+add|-|abcdefghijklmnopq 
+add|Variables|B B\r\nxabcdefghijklmnopqrstuvwxyz 
+first
+left
+left
+new
+move|4|1
+toggle|Variables
+move|7|5
+toggle|Variables
+add|Variables|²\t
+list|.|$year|é|-|7
+move|5|3
+add|-|\tß abcdefghijklmnop 
+toggle|AsIs
+delete
+delete
+delete
+left
+list|abcdefghijklmnop $year $year 1|1|é|AsIs|1
+add|AsIs|你好  ¥\r\nabcdefghijklmnop　𠀀 
+toggle|Variables
+first
+new
+add|AsIs|
+left
+first
+toggle|Variables
+list|-- abcdefghijklmnopq !|a|a|Variables|7
+add|AsIs|你好　
+add|-|B\r\n-- 
+move|7|4
+add|-|ⅷ\n𠀀\n
+right
+tap|7
+new
+tap|8
+add|Variables|B　abcdefghijklmnop\r
+tap|4
+left
+right
+right
+delete
+tap|0
+delete
+add|Variables|abcdefghijklmnopq\t
+add|-|字\t½\n
+tap|0
+list|😀 ß|abcdefghijklmnopq|，|AsIs|4
+add|AsIs|
+tap|2
+add|-|abcdefghijklmnopq\r\na\n你好 
+list|² ½ a abcdefghijklmnop 你好 ²|你好|a|Variables|8
+list|， ! x1 𠀀 abcdefghijklmnopq .|٣|x|AsIs|7
+add|Variables|ⅷ　.\t字　
+left
+add|Variables|
+add|AsIs|a 
+tap|3
+add|AsIs|
+move|4|7
+add|AsIs|
+delete
+add|Variables|ß  ß\n
+move|0|2
+tap|1
+list|abcdefghijklmnop x ß |٣|é|-|3
+first
+move|1|7
+right
+first
+tap|2
+tap|1
+first
+move|4|6
+add|Variables|ß 
+first
+first
+add|Variables|
+tap|1
+toggle|AsIs
+tap|7
+right
+add|Variables|
+toggle|AsIs
+toggle|Variables
+tap|8
+add|Variables|Babcdefghijklmnopqrstuvwxyz x\t
+new
+right
+delete
+add|AsIs|x 
+delete
+delete
+add|-|
+move|5|1
+first
+add|Variables|
+tap|7
+toggle|AsIs
+delete
+add|-|😀\r
+left
+first
+list|B 😀  ½ 字|¥|B|-|1
+add|AsIs|
+list||abcdefghijklmnopq|，|-|2
+tap|1
+add|AsIs|½ 
+list|ⅷ ٣ ! ²|B|😀|AsIs|5
+list|abcdefghijklmnop|½|abcdefghijklmnopq|Variables|5
+list||é|字|-|3
+left
+right
+add|AsIs|字　!  
+first
+tap|4
+toggle|Variables
+move|3|0
+right
+left
+tap|5
+tap|4
+first
+move|1|3
+right
+delete
+left
+toggle|AsIs
+list|😀||😀|-|6
+left
+first
+add|AsIs|²\r
+add|-|
+first
+add|AsIs|
+toggle|Variables
+first
+left
+left
+first
+list|! $year|你好|½|Variables|3
+move|0|5
+first
+tap|5
+right
+first
+toggle|AsIs
+first
+add|Variables|😀 abcdefghijklmnop\t²\r\n
+tap|8
+tap|1
+first
+delete
+first
+add|Variables|--　abcdefghijklmnopq\r，\n!　
+add|Variables|𠀀 abcdefghijklmnopq aabcdefghijklmnopqrstuvwxyz 1 
+first
+list|abcdefghijklmnop abcdefghijklmnopq -- 字|a||Variables|7
+move|5|3
+add|-|½abcdefghijklmnopqrstuvwxyz !\r²abcdefghijklmnopqrstuvwxyz x\r
+add|-|!\n!\r\n
+add|-|1　
+left
+new
+list||x|²|-|4
+list|$year ⅷ . .|¥|½|AsIs|7
+list||¥|²|Variables|3
+first
+add|-|a ⅷ 
+delete
+add|-|abcdefghijklmnop\r\nabcdefghijklmnopq  ٣ 你好\r
+left
+add|-|é  .\né\r\n
+move|1|3
+left
+add|Variables|ß\r\n字\nB\r
+first
+add|-|ⅷ\r\n
+delete
+left
+toggle|AsIs
+tap|7
+delete
+first
+left
+tap|8
+toggle|AsIs
+delete
+add|AsIs|B\n
+move|1|2
+add|AsIs|abcdefghijklmnopabcdefghijklmnopqrstuvwxyz 
+tap|8
+tap|7
+add|AsIs|1\r
+add|Variables|ⅷ  Tab .  xabcdefghijklmnopqrstuvwxyz 
+left
+add|AsIs|a 字abcdefghijklmnopqrstuvwxyz 1 x1 
+list|， ¥ a B|Tab||AsIs|2
+add|AsIs|½ abcdefghijklmnop\r\n
+left
+list|𠀀 . ² 𠀀 😀|¥|x1|Variables|8
+left
+add|-|abcdefghijklmnopq  . 
+tap|6
+right
+tap|6
+add|Variables|
+tap|3
+first
+list|¥ ²|--|字|AsIs|8
+delete
+add|AsIs|abcdefghijklmnop 
+toggle|AsIs
+add|AsIs|你好 --\t
+add|AsIs|abcdefghijklmnopqrstuvwxyz 
+add|AsIs|abcdefghijklmnopq\r
+add|-|
+right
+list||你好|你好|AsIs|1
+left
+move|1|2
+new
+add|AsIs|٣　B abcdefghijklmnop\t字\n
+right
+tap|6
+first
+tap|8
+add|AsIs|!abcdefghijklmnopqrstuvwxyz --\rⅷ  x\r\n
+right
+add|-|1 $year\n
+left
+list|$year  1 𠀀 --|abcdefghijklmnopq|字|-|1
+tap|2
+move|4|7
+toggle|AsIs
+list|x|1|ⅷ|-|1
+move|4|7
+toggle|AsIs
+add|AsIs|x\t٣　
+left
+move|0|4
+toggle|AsIs
+delete
+delete
+add|Variables|$year  
+new
+first
+list|-- ٣ 1 字 ß|¥|a|Variables|5
+move|1|0
+left
+add|-|
+move|0|0
+tap|7
+list|ß B|é|Tab|AsIs|6
+add|-|Tab\nⅷ　--\t¥\r\n
+add|AsIs|
+add|AsIs|
+add|Variables|
+move|4|3
+delete
+list|𠀀 abcdefghijklmnopq  ⅷ|😀|𠀀|AsIs|6
+left
+add|-|a 
+add|Variables|½\r😀\rx1　
+first
+delete
+move|3|4
+tap|0
+right
+add|Variables|\rx1 $year  ¥ 
+toggle|Variables
+tap|1
+add|-|¥abcdefghijklmnopqrstuvwxyz x1abcdefghijklmnopqrstuvwxyz ß  Tab\r
+add|AsIs|
+add|Variables|$year\na\n😀abcdefghijklmnopqrstuvwxyz x\r\n
+left
+add|AsIs|. a 
+left
+left
+toggle|AsIs
+first
+right
+add|AsIs|字 
+left
+first
+right
+add|-|a　\r\n
+tap|1
+first
+tap|7
+left
+right
+left
+tap|6
+add|Variables|
+first
+toggle|AsIs
+tap|5
+tap|1
+left
+right
+tap|1
+first
+add|-|é  
+right
+move|3|1
+first
+add|AsIs|abcdefghijklmnop\né\rB　x1\r\n
+delete
+left
+tap|0
+add|-|abcdefghijklmnopqabcdefghijklmnopqrstuvwxyz 1 a\rabcdefghijklmnopq 
+right
+toggle|AsIs
+tap|5
+delete
+tap|4
+first
+left
+tap|1
+right
+add|-|B\tabcdefghijklmnopq é\t
+left
+left
+add|-|
+add|-|Tab\t
+move|5|3
+toggle|AsIs
+left
+right
+add|AsIs|ⅷabcdefghijklmnopqrstuvwxyz 
+add|-|
+add|AsIs|² ٣ ½\r\n
+add|AsIs|你好 ，\r𠀀\rⅷ　
+first
+left
+toggle|AsIs
+tap|7
+new
+add|-|
+list|Tab ¥|Tab|1|Variables|1
+add|Variables|!\r.abcdefghijklmnopqrstuvwxyz 
+add|Variables|x1\t
+move|6|3
+left
+add|-|
+list|a 😀|²|你好|Variables|8
+add|-|.\r\nx\ta  B 
+add|Variables|é\t
+list|! $year x 字 😀|a|½|Variables|5
+add|AsIs|½\r\n　
+list||你好|--|Variables|7
+first
+move|4|0
+add|Variables|é\r\n-- 
+tap|8
+tap|1
+move|1|4
+add|Variables|
+move|2|3
+new
+move|1|5
+left
+right
+right
+right
+toggle|Variables
+add|-|ⅷ　  ß 
+left
+list|abcdefghijklmnopq 字|abcdefghijklmnopq|x|-|3
+delete
+left
+tap|0
+first
+add|AsIs|
+add|AsIs|
+first
+toggle|AsIs
+tap|7
+move|3|7
+first
+tap|0
+right
+right
+list|x1 字 ， ² ٣ ٣|ⅷ|ß|-|7
+first
+tap|5
+tap|0
+delete
+left
+tap|2
+first
+first
+toggle|AsIs
+tap|2
+right
+add|AsIs|B 
+left
+tap|1
+add|Variables|\r😀\rB\r½ 
+tap|1
+move|5|5
+toggle|AsIs
+tap|0
+delete
+add|Variables|¥abcdefghijklmnopqrstuvwxyz ٣\r\n
+toggle|Variables
+left
+delete
+list|， ⅷ abcdefghijklmnop abcdefghijklmnop abcdefghijklmnop|Tab|a|Variables|3
+list|abcdefghijklmnop 字 😀 x abcdefghijklmnop .|!|B|AsIs|1
+move|2|0
+toggle|Variables
+toggle|AsIs
+tap|8
+toggle|Variables
+toggle|AsIs
+list|! abcdefghijklmnop|||AsIs|7
+list|，|.|.|-|2
+delete
+tap|5
+right
+new
+left
+tap|0
+toggle|Variables
+add|Variables|--　$year Tab\n
+toggle|Variables
+move|2|3
+list|$year ⅷ a $year|!|²|-|2
+tap|7
+first
+left
+tap|7
+delete
+list|𠀀 x1|abcdefghijklmnop|½|AsIs|2
+right
+left
+add|-|x --\r
+first
+tap|8
+add|-|
+add|AsIs|½　
+move|7|1
+right
+tap|1
+move|7|6
+left
+add|Variables|ß é  é ٣　
+delete
+tap|3
+move|7|3
+add|-|字 ²\n
+toggle|AsIs
+left
+tap|6
+move|1|2
+list|B ¥|é|a|Variables|8
+tap|0
+right
+tap|8
+tap|0
+add|Variables|
+toggle|AsIs
+add|-|x\ra 
+left
+delete
+list|!|--|--|AsIs|3
+delete
+list|é x ! . ½ ²|$year|Tab|AsIs|6
+move|1|4
+add|-|ß 𠀀\n--\r!\r
+tap|1
+add|-|² 字 
+add|AsIs|
+list|é 1||B|AsIs|1
+tap|8
+add|Variables|ⅷ !  
+toggle|AsIs
+add|AsIs|😀 x1abcdefghijklmnopqrstuvwxyz ٣　٣  
+right
+list|𠀀 . a !|x1|ⅷ|-|4
+list|， 字 abcdefghijklmnop|ß|Tab|-|7
+add|Variables|你好  
+add|Variables|¥  Tab\n¥ ß\t
+delete
+list||¥|é|Variables|5
+delete
+toggle|AsIs
+add|-|x　1\r\nx 
+right
+add|-|aabcdefghijklmnopqrstuvwxyz a\r\n¥abcdefghijklmnopqrstuvwxyz 
+first
+tap|6
+right
+tap|5
+add|Variables|
+toggle|AsIs
+first
+tap|7
+add|AsIs|.\t
+right
+toggle|Variables
+delete
+tap|4
+add|AsIs|ⅷ　
+right
+list||你好|²|AsIs|6
+list||x|x|AsIs|4
+list||||AsIs|2
+delete
+delete
+tap|6
+delete
+toggle|AsIs
+delete
+list|x1 ¥ ß|!|.|-|4
+add|Variables|²\n² 
+tap|8
+list|ß a x1  ½ Tab|x|½|AsIs|6
+move|1|2
+list|x x . . 你好|𠀀|²|Variables|3
+left
+move|7|0
+move|4|1
+add|-|字 ，  !abcdefghijklmnopqrstuvwxyz ß 
+toggle|AsIs
+add|Variables|½ 1　你好 !abcdefghijklmnopqrstuvwxyz 
+tap|5
+tap|8
+add|-|.\tabcdefghijklmnopq ß  
+tap|4
+left
+add|-|，\r字 a \t
+first
+left
+move|6|6
+tap|3
+delete
+new
+right
+tap|2
+first
+add|AsIs|
+move|6|0
+right
+toggle|Variables
+left
+add|Variables|--abcdefghijklmnopqrstuvwxyz x1\n
+add|Variables|x 
+delete
+tap|5
+delete
+add|-|
+add|Variables|
+right
+delete
+right
+right
+move|4|1
+add|Variables|½\t½ a 
+delete
+tap|2
+new
+toggle|Variables
+add|-|1\r
+add|AsIs|abcdefghijklmnopq\r\na　x1 $year\r\n
+move|3|5
+add|AsIs|.\té\t
+left
+add|-|😀\r你好\r\nTababcdefghijklmnopqrstuvwxyz abcdefghijklmnop 
+right
+first
+tap|3
+add|-|B\n
+add|AsIs|٣\r\nx1 
+move|4|6
+move|7|7
+first
+list|é|$year|ß|AsIs|3
+left
+delete
+move|3|5
+add|-|٣　é  
+list|， ⅷ é|abcdefghijklmnop|٣|-|2
+tap|2
+add|-|
+delete
+move|2|5
+new
+delete
+move|3|6
+list| ٣ 𠀀 ٣ ٣ ¥|abcdefghijklmnop|ß|AsIs|7
+right
+new
+right
+tap|6
+left
+add|Variables|
+move|2|1
+first
+left
+toggle|Variables
+first
+add|AsIs|¥　.abcdefghijklmnopqrstuvwxyz ¥ 
+add|AsIs|abcdefghijklmnopq　abcdefghijklmnopq  .\n
+left
+tap|2
+add|AsIs|²\na　a　x  
+left
+tap|0
+add|AsIs|1abcdefghijklmnopqrstuvwxyz 
+add|-|¥ 
+list||.|abcdefghijklmnop|Variables|4
+tap|1
+tap|7
+add|-|Tab -- ，\tx\r\n
+tap|6
+add|AsIs|-- B 
+first
+add|Variables|B é\n.abcdefghijklmnopqrstuvwxyz 字  
+left
+tap|5
+list|$year ¥|Tab|😀|Variables|2
+tap|3
+delete
+add|Variables|
+add|-|😀\r\nabcdefghijklmnop\rⅷ  ½\n
+toggle|AsIs
+first
+toggle|Variables
+first
+add|-|٣ 你好 a　
+left
+left
+add|Variables|𠀀 abcdefghijklmnopq 
+left
+list|abcdefghijklmnop . -- é -- ٣|1||Variables|8
+add|AsIs|你好\tB\n¥ 你好\t
+tap|5
+move|3|2
+toggle|Variables
+first
+tap|5
+list|abcdefghijklmnopq ¥|B|你好|Variables|7
+tap|1
+add|-|
+tap|0
+add|AsIs|
+add|-|
+tap|0
+right
+tap|7
+add|-|abcdefghijklmnopq\t. .  
+move|2|0
+move|5|5
+tap|6
+add|-|! a\r
+add|-|
+move|1|4
+right
+left
+delete
+add|AsIs|abcdefghijklmnopq\r
+add|-|B .\té　٣\r\n
+first
+toggle|Variables
+new
+tap|4
+list|ß|ß|abcdefghijklmnopq|Variables|4
+right
+right
+tap|7
+move|7|0
+tap|8
+right
+list|x1 𠀀 字 x ¥|!|Tab|-|2
+first
+first
+first
+move|6|7
+list||ⅷ|ß|AsIs|8
+add|Variables|😀 你好\r😀 
+add|-|é 　٣  
+tap|7
+list| ß .|，|.|AsIs|4
+left
+add|AsIs|¥\t
+add|AsIs|é !\nx1abcdefghijklmnopqrstuvwxyz 字 
+new
+tap|1
+delete
+add|AsIs|B　--abcdefghijklmnopqrstuvwxyz 字 𠀀 
+left
+tap|7
+list|½   |Tab|x1|Variables|6
+toggle|AsIs
+tap|6
+add|AsIs|. -- 你好\r\n𠀀　
+add|Variables|¥  
+tap|1
+list|𠀀 ! ¥ a abcdefghijklmnopq|𠀀|B|Variables|2
+add|AsIs|ß\ra\r
+toggle|AsIs
+toggle|AsIs
+right
+move|6|2
+right
+new
+add|-|$year\r--\r\n
+add|-|
+tap|2
+delete
+delete
+add|AsIs|x1\r
+left
+add|Variables|x1　abcdefghijklmnopq\t
+add|Variables|
+add|-|
+tap|8
+first
+first
+tap|0
+move|5|1
+add|-|a\n
+delete
+first
+add|Variables|x1\rabcdefghijklmnop\r\n
+right
+add|Variables|1 
+move|5|4
+toggle|AsIs
+right
+move|1|2
+add|AsIs|²  1　
+left
+toggle|Variables
+toggle|AsIs
+tap|8
+tap|3
+first
+tap|6
+add|-|𠀀  ß  
+toggle|AsIs
+add|Variables|𠀀abcdefghijklmnopqrstuvwxyz  .  
+right
+move|6|2
+add|AsIs|٣  😀 B　ⅷ 
+first
+delete
+toggle|AsIs
+left
+delete
+delete
+left
+add|-|ⅷ\n² 
+move|3|7
+list||abcdefghijklmnop|a|Variables|3
+list|½ 😀 -- 𠀀 x|a|٣|AsIs|5
+list|你好 你好 .|ß||-|8
+right
+tap|4
+right
+left
+tap|8
+add|-|. B  你好\r
+tap|5
+right
+add|AsIs|1 abcdefghijklmnopq 
+add|AsIs|²\r\na\r\n
+add|AsIs|x x1\r
+right
+move|5|2
+tap|0
+tap|8
+right
+add|-|你好abcdefghijklmnopqrstuvwxyz a x1abcdefghijklmnopqrstuvwxyz ½　
+add|AsIs|Tab  ½\n你好　
+delete
+toggle|AsIs
+list|. 😀 é B ¥ --|ß|B|AsIs|1
+add|-|B\nabcdefghijklmnopq 
+toggle|AsIs
+first
+tap|4
+right
+add|Variables|!abcdefghijklmnopqrstuvwxyz 
+add|-|
+add|-|$year 
+right
+delete
+right
+left
+list|，|😀|Tab|Variables|5
+toggle|Variables
+delete
+left
+add|-|B　
+right
+add|AsIs|
+list|ß x abcdefghijklmnop|x1|abcdefghijklmnopq|Variables|3
+first
+right
+tap|2
+list||½|abcdefghijklmnopq|-|1
+add|Variables|x\r½\n
+add|-|x\r1 
+toggle|Variables
+left
+add|AsIs| ß　٣\r\n
+first
+first
+tap|3
+tap|8
+move|1|7
+tap|6
+tap|1
+list|! abcdefghijklmnopq ¥ 😀 -- 𠀀|😀|x1|AsIs|6
+right
+tap|5
+move|6|3
+add|Variables|abcdefghijklmnop ß ½\r\nß 
+tap|4
+tap|1
+add|AsIs|abcdefghijklmnopq  abcdefghijklmnop\t¥\r\nTab 
+add|AsIs|abcdefghijklmnopq\n! Tab  
+first
+left
+list|. x|¥|--|AsIs|8
+move|6|4
+right
+tap|0
+add|AsIs|.\r\n
+add|-|ⅷ ¥\n٣\n
+left
+new
+add|AsIs|½\t٣\t𠀀 ，\n
+move|0|3
+add|Variables|ⅷ 
+move|1|7
+right
+left
+add|Variables|.abcdefghijklmnopqrstuvwxyz 
+add|AsIs|𠀀\t
+left
+move|3|0
+delete
+first
+toggle|Variables
+right
+first
+add|AsIs|
+tap|5
+tap|5
+right
+add|Variables|字abcdefghijklmnopqrstuvwxyz $year  B  ² 
+move|6|3
+first
+delete
+add|AsIs|Tab $year\r\n1abcdefghijklmnopqrstuvwxyz ，\t
+toggle|Variables
+move|0|5
+add|AsIs|
+list|x B x 字|ß|x|AsIs|6
+add|-|
+tap|4
+list|x 你好 . ¥|x|abcdefghijklmnopq|-|1
+right
+list|-- |!|a|-|8
+left
+first
+right
+first
+left
+add|AsIs|. 
+add|AsIs|
+move|1|5
+delete
+left
+list|$year a|²|٣|-|4
+list|$year 😀|½|--|-|8
+right
+add|Variables|
+right
+list|𠀀 a 你好|--|.|Variables|3
+right
+move|1|3
+delete
+right
+list|a|Tab|ⅷ|Variables|2
+add|-|!\r1 
+left
+new
+right
+add|Variables|\ré　é\t
+tap|8
+tap|2
+first
+delete
+tap|1
+right
+add|-|½\n  
+add|-|a\t
+add|Variables|字abcdefghijklmnopqrstuvwxyz é ¥ 1\r\n
+move|3|3
+list|. Tab ٣ 😀 😀 ß|!|1|AsIs|6
+right
+tap|2
+right
+first
+add|-|1  B\nabcdefghijklmnopq B\t
+add|Variables|½ a\r𠀀\tx\n
+list|é . Tab ， ٣|²|B|-|4
+delete
+tap|0
+left
+add|-|1　B  ⅷ\r
+add|AsIs|.\t
+list|1|ß|，|-|8
+move|2|5
+left
+add|-|
+add|-|字\tTab  x\n，abcdefghijklmnopqrstuvwxyz 
+right
+add|Variables|¥abcdefghijklmnopqrstuvwxyz \r\n1  
+left
+left
+tap|7
+add|-|!\r
+toggle|AsIs
+move|1|6
+tap|1
+move|2|3
+move|3|3
+toggle|AsIs
+tap|3
+list|x é 你好 ⅷ 你好 ⅷ|$year|½|AsIs|4
+move|7|2
+left
+add|AsIs|\rⅷabcdefghijklmnopqrstuvwxyz x1abcdefghijklmnopqrstuvwxyz 
+tap|4
+add|Variables|
+tap|6
+delete
+tap|2
+tap|7
+add|-|Tab x1  ß 
+left
+delete
+add|AsIs|😀\tⅷ　
+first
+delete
+move|0|4
+first
+toggle|Variables
+list|abcdefghijklmnop|--|ⅷ|AsIs|8
+add|Variables|abcdefghijklmnopq  𠀀  a\n
+add|Variables|abcdefghijklmnop  ٣\r\n
+tap|8
+left
+left
+move|2|0
+left
+left
+add|AsIs|.\r\nabcdefghijklmnop  abcdefghijklmnopabcdefghijklmnopqrstuvwxyz 😀\r
+left
+first
+add|AsIs|abcdefghijklmnopq ² 
+add|AsIs|$year  
+first
+list|é B x Tab|B|½|Variables|2
+toggle|AsIs
+right
+delete
+add|Variables|
+left
+add|-|é　abcdefghijklmnopqabcdefghijklmnopqrstuvwxyz 你好 abcdefghijklmnop 
+toggle|AsIs
+left
+tap|6
+list| Tab|½|😀|-|7
+first
+right
+list|é x1 B . abcdefghijklmnop abcdefghijklmnopq|ⅷ|$year|-|4
+tap|1
+add|Variables|xabcdefghijklmnopqrstuvwxyz $year\n
+right
+toggle|AsIs
+add|AsIs|.\n
+move|1|3
+tap|0
+add|-|你好  abcdefghijklmnopq　1\t字\r\n
+add|Variables|字\r
+tap|4
+tap|8
+left
+delete
+tap|8
+move|3|4
+add|Variables|Tab x1 
+toggle|Variables
+toggle|AsIs
+toggle|AsIs
+first
+left
+right
+first
+move|3|7
+add|AsIs|
+list|$year ½ 1 .|²|٣|Variables|7
+left
+add|AsIs|.abcdefghijklmnopqrstuvwxyz 字　B\r\nTab\r
+first
+add|AsIs|½\t² 1　! 
+toggle|AsIs
+tap|1
+toggle|Variables
+add|Variables|
+add|AsIs|
+first
+right
+add|Variables|ß\t
+list|٣ 😀|²|$year|-|5
+add|AsIs|
+right
+add|AsIs|1\r\n\r\n1 1　
+add|AsIs|，\n你好\r
+delete
+add|Variables|a　
+tap|5
+left
+move|1|0
+first
+list|x1 ß|.|字|-|6
+add|Variables|ⅷabcdefghijklmnopqrstuvwxyz 
+add|Variables|你好 ß　.\nabcdefghijklmnopq\t
+first
+toggle|Variables
+tap|6
+right
+tap|4
+add|-|٣ 1\n½　😀\r\n
+left
+toggle|Variables
+move|7|2
+tap|2
+left
+add|-|B\r\n
+tap|1
+first
+add|-|
+left
+toggle|Variables
+add|Variables|. 
+delete
+right
+first
+tap|0
+move|6|2
+toggle|Variables
+tap|6
+move|6|6
+left
+list|abcdefghijklmnopq abcdefghijklmnop|Tab|abcdefghijklmnop|AsIs|6
+toggle|AsIs
+move|2|1
+toggle|AsIs
+add|AsIs|1 
+delete
+list||1|abcdefghijklmnop|Variables|7
+toggle|AsIs
+first
+add|-|x1 ½  Tab\r.\t
+add|-|
+left
+first
+tap|6
+add|AsIs|1\n² 
+delete
+first
+add|Variables|ßabcdefghijklmnopqrstuvwxyz 你好 
+right
+add|-|\t
+new
+delete
+add|AsIs|¥abcdefghijklmnopqrstuvwxyz ²　$year ²\r\n
+add|AsIs|٣  --\r\n!\r字\t
+move|4|5
+add|AsIs|٣\nTab 你好 ٣　
+add|AsIs|x\n²abcdefghijklmnopqrstuvwxyz 😀  
+toggle|Variables
+right
+toggle|Variables
+tap|5
+left
+toggle|AsIs
+left
+add|AsIs|
+left
+add|AsIs|½  😀abcdefghijklmnopqrstuvwxyz 
+list||--|ß|AsIs|8
+toggle|AsIs
+tap|7
+toggle|Variables
+list|ⅷ ٣ B|Tab|1|-|7
+move|7|6
+toggle|Variables
+add|AsIs|½abcdefghijklmnopqrstuvwxyz 
+left
+add|-|¥　--\na  B\t
+add|AsIs|é aabcdefghijklmnopqrstuvwxyz 1  .  
+tap|5
+list|abcdefghijklmnop ² é|--|x|-|3
+list|你好 -- -- abcdefghijklmnopq -- ⅷ|abcdefghijklmnopq|abcdefghijklmnopq|-|5
+list|字 x ٣ 😀|.|٣|-|5
+move|1|5
+first
+left
+toggle|AsIs
+tap|5
+delete
+first
+first
+tap|6
+new
+list|字 x .|½|é|-|6
+left
+toggle|Variables
+add|-|x ½\r\na $year\t
+right
+tap|8
+left
+tap|2
+tap|0
+move|2|2
+move|5|0
+right
+list|Tab 𠀀|abcdefghijklmnop|1|-|6
+list|ß 1 abcdefghijklmnop|!|a|-|1
+list| !  |字|²|Variables|8
+right
+tap|6
+add|AsIs|¥ x1 Babcdefghijklmnopqrstuvwxyz é\r
+delete
+move|0|0
+add|-|
+right
+add|AsIs|
+tap|6
+toggle|Variables
+toggle|Variables
+delete
+add|AsIs|x1 
+left
+list|𠀀  1 . ½ Tab|$year|ß|AsIs|8
+tap|3
+delete
+tap|7
+add|AsIs|.\r
+list|x1|a|٣|Variables|3
+delete
+list|-- é B|¥|ⅷ|-|3
+right
+left
+list|， . abcdefghijklmnopq|abcdefghijklmnop|a|-|6
+tap|8
+tap|4
+add|AsIs|1\r，　x\n
+list|¥ $year Tab|abcdefghijklmnopq|٣|Variables|5
+move|3|2
+toggle|Variables
+new
+move|2|2
+delete
+delete
+tap|2
+new
+move|2|4
+move|3|5
+tap|7
+move|5|5
+tap|7
+add|-|字\r\n
+add|Variables|--\t字  
+list| ，|Tab|x1|Variables|7
+list| $year B 😀|𠀀|é|AsIs|4
+tap|2
+right
+add|Variables|　٣\r ٣\n
+tap|5
+toggle|Variables
+tap|2
+left
+first
+add|-|😀\n!\r字\t
+list|abcdefghijklmnopq . 😀 a ¥ x|1|abcdefghijklmnopq|Variables|2
+toggle|Variables
+add|-|字 x　½  ! 
+list|𠀀 ß|é|é|Variables|8
+add|-|
+list|😀 ² ¥ abcdefghijklmnop 𠀀 x1|abcdefghijklmnopq|1|Variables|3
+add|AsIs|ßabcdefghijklmnopqrstuvwxyz 1 
+new
+first
+left
+add|Variables|  
+add|AsIs|字 ß 
+move|5|0
+delete
+right
+list|𠀀 ， 字 Tab ² a|ⅷ||-|4
+toggle|AsIs
+toggle|Variables
+right
+add|AsIs|1 !\r\n
+first
+right
+delete
+toggle|Variables
+tap|8
+move|5|5
+left
+add|-|
+delete
+toggle|AsIs
+toggle|Variables
+tap|7
+first
+left
+tap|3
+add|Variables|abcdefghijklmnopq\t
+add|-|! ß\nx1abcdefghijklmnopqrstuvwxyz a 
+add|AsIs|½  
+move|2|4
+list| . 字 -- B |ⅷ|x1|AsIs|8
+right
+list|ß !  ¥ ٣ é|--|٣|AsIs|7
+add|-|abcdefghijklmnopabcdefghijklmnopqrstuvwxyz ٣  x　
+add|Variables|𠀀\n
+left
+add|AsIs|abcdefghijklmnopq  
+list|B é 你好 B ⅷ |½|𠀀|Variables|3
+tap|3
+add|AsIs|
+tap|5
+first
+right
+add|AsIs|
+delete
+add|Variables|𠀀abcdefghijklmnopqrstuvwxyz ٣abcdefghijklmnopqrstuvwxyz .\t$year 
+first
+tap|2
+toggle|AsIs
+delete
+add|Variables| 😀  
+left
+move|1|1
+delete
+first
+delete
+move|4|5
+list||abcdefghijklmnop|٣|-|1
+toggle|Variables
+add|Variables|ⅷabcdefghijklmnopqrstuvwxyz 𠀀 😀\n
+add|AsIs|  1 ½　𠀀　
+left
+left
+add|-|-- ，\r\n²\r
+first
+move|2|3
+first
+delete
+left
+toggle|Variables
+left
+tap|5
+tap|6
+move|0|0
+list|$year B 你好 ， ， ß|ⅷ|abcdefghijklmnopq|-|2
+right
+toggle|AsIs
+tap|4
+list|-- 😀 1 é 1 x1||é|Variables|1
+right
+delete
+list|字 a abcdefghijklmnopq|½|x|AsIs|7
+add|Variables|--\r
+add|Variables|
+tap|3
+left
+new
+move|5|6
+delete
+right
+list|你好||$year|Variables|2
+left
+first
+add|AsIs|
+first
+move|1|3
+move|1|0
+tap|0
+tap|4
+left
+left
+tap|3
+move|3|1
+add|-|x1\tB\n
+left
+tap|1
+add|-|ⅷ ， 
+toggle|AsIs
+right
+toggle|AsIs
+left
+delete
+left
+right
+tap|5
+new
+tap|2
+tap|4
+toggle|AsIs
+left
+right
+toggle|AsIs
+move|4|5
+delete
+first
+move|0|5
+right
+right
+delete
+left
+left
+toggle|AsIs
+move|6|6
+add|AsIs|² $year\r\n٣  ，\t
+left
+toggle|AsIs
+tap|7
+delete
+tap|2
+move|5|3
+list|a ½ ٣ ²  B|B|²|-|7
+tap|7
+add|AsIs|½ x1\n𠀀  
+delete
+first
+first
+tap|4
+tap|8
+tap|3
+add|AsIs|é B\t
+left
+tap|0
+tap|1
+delete
+tap|3
+tap|1
+first
+add|Variables|
+add|AsIs|¥　
+add|Variables|
+delete
+tap|6
+add|AsIs|Tab  
+add|Variables|¥\r
+move|6|7
+toggle|AsIs
+add|-|²\n. 
+tap|4
+first
+left
+move|2|2
+add|-|，\nabcdefghijklmnop 
+right
+delete
+delete
+add|Variables|你好\r\n!　²\t
+list||😀|x|-|5
+move|4|1
+right
+left
+left
+delete
+add|-|.　字 
+list|B 😀 ² a a x1|，|字|AsIs|5
+first
+first
+add|AsIs|
+move|3|2
+list|B 😀 $year |abcdefghijklmnopq|😀|-|2
+new
+move|3|7
+move|0|3
+tap|2
+left
+first
+add|AsIs|abcdefghijklmnopabcdefghijklmnopqrstuvwxyz $year\n² a\r\n
+add|-|　½\tTab 
+move|4|6
+tap|4
+move|1|0
+add|-|你好 ½  
+delete
+right
+first
+add|-|٣\rabcdefghijklmnop\t٣\r\n
+right
+tap|4
+tap|2
+tap|1
+delete
+tap|2
+delete
+left
+add|AsIs|，\tⅷabcdefghijklmnopqrstuvwxyz 
+left
+first
+move|2|7
+add|Variables|1 B　½ ¥ 
+tap|4
+add|Variables|B\n!\r\n. ¥\t
+tap|8
+right
+new
+first
+right
+left
+toggle|Variables
+add|Variables|B x1 
+add|Variables|¥abcdefghijklmnopqrstuvwxyz 😀\tx x1　
+left
+add|Variables|é  Tab\rabcdefghijklmnop\r
+right
+toggle|Variables
+list|٣ $year . .|²|B|Variables|6
+tap|5
+tap|1
+delete
+tap|6
+add|-|B 
+toggle|AsIs
+add|-|ⅷ　
+tap|1
+toggle|AsIs
+first
+list|$year a ٣ 😀 abcdefghijklmnopq|，|，|-|2
+left
+left
+list||!|é|Variables|1
+move|3|5
+left
+add|Variables|
+left
+right
+add|-|
+tap|6
+toggle|Variables
+tap|7
+tap|0
+add|AsIs|
+right
+move|2|4
+add|Variables|²abcdefghijklmnopqrstuvwxyz 
+add|-|
+add|Variables|
+list|B é|字|1|Variables|7
+first
+add|Variables|
+tap|2
+move|7|5
+left
+move|5|3
+add|Variables|B\r\n😀\r
+add|-|
+toggle|Variables
+delete
+add|Variables|　--\r\n
+list|x ½ --|$year|😀|-|1
+move|6|3
+list|字|!|²|Variables|3
+add|Variables|$year .\r
+left
+add|AsIs|𠀀 𠀀\r𠀀\té 
+move|5|1
+tap|6
+add|Variables|
+add|Variables|
+tap|1
+tap|5
+first
+toggle|Variables
+list|a ½ abcdefghijklmnopq 𠀀 𠀀|½|ⅷ|Variables|8
+right
+move|5|3
+move|5|0
+tap|5
+tap|7
+add|AsIs|x ， 你好\r\n
+right
+add|Variables|
+add|Variables|ß\n
+add|-|½\néabcdefghijklmnopqrstuvwxyz 
+add|AsIs|!　
+add|AsIs|.\r\n
+add|Variables| 字 --\t$year 
+right
+move|7|0
+add|-|a\n字\r
+left
+left
+right
+toggle|AsIs
+first
+delete
+left
+list|٣ 😀 x1||é|Variables|3
+right
+toggle|Variables
+left
+move|6|5
+move|0|7
+first
+tap|6
+add|-|½　abcdefghijklmnop\n!　
+first
+tap|7
+add|-|! 😀\r😀　
+add|AsIs|¥abcdefghijklmnopqrstuvwxyz 
+move|6|7
+tap|5
+move|4|6
+delete
+right
+list| ¥ ß ²|Tab|x|AsIs|5
+add|-|x1　Tababcdefghijklmnopqrstuvwxyz x1\r
+add|-|½\t
+add|-|ß\r\n٣  é　
+tap|2
+toggle|Variables
+move|7|3
+first
+right
+first
+tap|3
+toggle|Variables
+delete
+add|-|éabcdefghijklmnopqrstuvwxyz x1 abcdefghijklmnopq 字  
+new
+delete
+add|AsIs|𠀀  ! 
+add|Variables|  𠀀\t
+delete
+tap|4
+move|2|5
+add|Variables|Babcdefghijklmnopqrstuvwxyz 你好abcdefghijklmnopqrstuvwxyz 
+move|6|4
+first
+left
+first
+add|AsIs|Tab  
+right
+right
+tap|3
+left
+list| B|，|，|AsIs|2
+toggle|AsIs
+left
+add|AsIs|abcdefghijklmnopq\r
+toggle|Variables
+first
+add|AsIs|٣\tabcdefghijklmnop 
+list|! abcdefghijklmnop||x1|-|8
+tap|6
+tap|3
+move|6|2
+tap|6
+move|3|3
+left
+list|! 😀|x1|é|AsIs|8
+tap|4
+delete
+move|1|6
+add|AsIs|
+left
+list|$year é |x|²|-|8
+delete
+left
+add|AsIs|
+first
+delete
+add|-|😀\tx 
+right
+tap|1
+add|Variables|a\nabcdefghijklmnopq\t
+delete
+move|3|4
+left
+add|AsIs|
+add|-|
+left
+add|Variables|
+right
+delete
+left
+move|7|7
+left
+tap|5
+right
+tap|1
+toggle|AsIs
+right
+delete
+delete
+add|Variables|😀 Tababcdefghijklmnopqrstuvwxyz 
+add|-|
+toggle|Variables
+list||😀|²|AsIs|2
+add|-|!　
+add|AsIs|abcdefghijklmnop\n² 
+add|-|.\n
+tap|2
+add|-|½\r\n½  1\t😀 
+toggle|AsIs
+right
+first
+toggle|AsIs
+left
+delete
+left
+tap|7
+add|Variables|x\rabcdefghijklmnopqabcdefghijklmnopqrstuvwxyz .  ² 
+list|$year ² 𠀀|²|𠀀|AsIs|6
+tap|6
+delete
+add|AsIs|
+tap|6
+first
+list|x ! ， 字|，|a|Variables|2
+add|-|
+add|Variables|😀abcdefghijklmnopqrstuvwxyz é 
+first
+add|AsIs|
+add|-| 
+list|你好  -- 😀|!|--|-|3
+add|-|
+tap|7
+right
+tap|1
+toggle|AsIs
+add|Variables|
+first
+add|Variables|$year 你好 
+tap|5
+right
+new
+delete
+right
+delete
+tap|4
+left
+add|AsIs|a\r\n
+delete
+first
+add|AsIs|
+delete
+tap|4
+tap|0
+tap|7
+toggle|AsIs
+delete
+left
+toggle|AsIs
+add|Variables|abcdefghijklmnop 😀\r½ 
+tap|8
+left
+list|😀 ⅷ é Tab|B|a|Variables|3
+toggle|AsIs
+right
+left
+delete
+move|5|0
+tap|0
+move|6|1
+list|² x ² ⅷ 字 ½|abcdefghijklmnopq|，|-|4
+list||!|a|Variables|5
+list|x . abcdefghijklmnopq ß|$year||AsIs|8
+list|½ ⅷ|½|--|Variables|2
+move|1|5
+add|Variables|x1 
+toggle|Variables
+delete
+add|Variables|¥abcdefghijklmnopqrstuvwxyz abcdefghijklmnop --\r\n
+first
+add|Variables|٣abcdefghijklmnopqrstuvwxyz 字 Tab\r
+toggle|Variables
+add|Variables|
+add|AsIs|ⅷ  
+tap|1
+left
+toggle|AsIs
+tap|2
+move|1|4
+add|Variables|ß x\n
+toggle|Variables
+add|Variables|字\t! 
+first
+add|Variables|x\t
+right
+add|Variables|x1abcdefghijklmnopqrstuvwxyz 
+add|AsIs|
+add|-|1\r\n-- abcdefghijklmnopq ½\n
+delete
+move|4|4
+right
+first
+add|-|٣\tx1 é é　
+new
+add|Variables|𠀀 你好 x\t٣\n
+toggle|Variables
+toggle|Variables
+toggle|Variables
+tap|0
+add|-|٣abcdefghijklmnopqrstuvwxyz a\rB\t
+left
+left
+left
+left
+left
+tap|2
+move|2|7
+list|😀 ½ 1 ，|，|.|Variables|1
+add|AsIs|
+add|AsIs|abcdefghijklmnop\t😀 !　
+delete
+move|4|1
+tap|3
+add|-|
+first
+tap|7
+add|AsIs|
+toggle|AsIs
+first
+first
+list|Tab ¥ a ⅷ x|½|你好|AsIs|2
+add|-|😀\r\n𠀀\n
+tap|8
+tap|4
+add|-|¥\r\nTab\rx1 ß\r\n
+list|𠀀 𠀀 ⅷ ²|٣|😀|-|2
+move|1|7
+tap|3
+toggle|Variables
+tap|0
+first
+new
+toggle|AsIs
+first
+add|Variables|B x1 a\r²\r\n
+first
+tap|4
+add|Variables|
+add|Variables|a　
+list|字 é ٣ !|Tab|1|-|5
+add|Variables|😀 😀　x1　
+tap|8
+add|Variables|
+add|AsIs|. 
+list|ß 𠀀 𠀀 --|é|你好|Variables|4
+add|Variables|，abcdefghijklmnopqrstuvwxyz é abcdefghijklmnop\r\nB\r
+toggle|AsIs
+add|Variables|\nabcdefghijklmnop\t
+toggle|AsIs
+add|-|½  ，\r\n
+add|AsIs|
+delete
+tap|2
+right
+left
+add|Variables|.  
+move|5|1
+delete
+right
+tap|6
+add|-|
+add|-|Tab 字 
+add|Variables|٣\n
+list|-- ⅷ ， ⅷ|ⅷ|😀|Variables|3
+toggle|AsIs
+list| 你好 -- é ² 你好|，|你好|AsIs|7
+toggle|Variables
+list|𠀀 ½ abcdefghijklmnop 字 |Tab|é|AsIs|5
+toggle|AsIs
+tap|6
+add|Variables|.　! ²abcdefghijklmnopqrstuvwxyz 
+add|-|٣ Tab ²abcdefghijklmnopqrstuvwxyz ⅷ 
+tap|4
+tap|3
+right
+right
+right
+move|5|6
+move|7|5
+left
+add|Variables|
+add|Variables|½\n.  x\nTab\t
+add|-|--　x 你好abcdefghijklmnopqrstuvwxyz 
+delete
+add|Variables|
+add|Variables|a 
+add|Variables|
+delete
+right
+toggle|Variables
+tap|4
+add|AsIs|² 
+first
+tap|2
+tap|6
+tap|3
+add|-|
+add|-|，\r\n--abcdefghijklmnopqrstuvwxyz abcdefghijklmnopq 
+right
+toggle|Variables
+first
+tap|1
+right
+add|Variables|字\tabcdefghijklmnopqabcdefghijklmnopqrstuvwxyz 你好\t$year　
+add|-|ß\t
+right
+list||，|abcdefghijklmnop|Variables|7
+left
+toggle|AsIs
+tap|1
+right
+move|2|6
+tap|8
+tap|7
+toggle|AsIs
+add|-|𠀀 ， Tab　$year\r\n
+add|AsIs|a　x1 
+add|Variables|abcdefghijklmnop\n.　
+add|AsIs|.\n字\r\n
+tap|5
+toggle|Variables
+left
+add|-|ß\r.\r字\n
+add|Variables|，\t
+delete
+list||ⅷ|abcdefghijklmnop|AsIs|1
+tap|3
+tap|3
+tap|7
+right
+add|AsIs|$year  ½ ß B 
+tap|3
+move|2|7
+toggle|Variables
+right
+delete
+first
+list|1 你好|😀|--|Variables|7
+add|Variables|ß\n😀\r你好 
+add|-|Tababcdefghijklmnopqrstuvwxyz 
+add|AsIs|abcdefghijklmnopq\r\n
+add|Variables|abcdefghijklmnopq\n
+add|Variables|1　
+toggle|Variables
+first
+list|٣ 你好 abcdefghijklmnop abcdefghijklmnop Tab|𠀀|!|AsIs|8
+left
+tap|7
+delete
+add|AsIs|
+move|6|2
+list|， abcdefghijklmnop abcdefghijklmnopq ⅷ|--|½|-|8
+first
+list|a ٣ a $year ß 𠀀|a|Tab|AsIs|7
+first
+move|2|4
+left
+list|é 1 é 😀 |é|x|Variables|4
+move|6|1
+toggle|AsIs
+list||$year|ß|-|8
+first
+first
+left
+toggle|AsIs
+left
+list|abcdefghijklmnopq 你好 ⅷ ²|1||-|5
+add|AsIs|a\t字\r
+left
+toggle|Variables
+add|-|aabcdefghijklmnopqrstuvwxyz 
+delete
+tap|1
+add|AsIs|ⅷ　
+delete
+left
+first
+move|7|5
+move|5|7
+add|-|abcdefghijklmnopq\r
+add|-|x 1　ⅷ B  
+move|6|7
+add|AsIs| Babcdefghijklmnopqrstuvwxyz B 
+move|1|0
+add|Variables|
+add|-|
+list|B|a||Variables|6
+delete
+tap|5
+first
+tap|3
+delete
+first
+add|-|$year   
+left
+list|x1 abcdefghijklmnopq 你好 ⅷ|Tab|B|Variables|1
+tap|8
+add|Variables|$year\n
+add|AsIs|abcdefghijklmnop\r\n字\rTab 
+right
+tap|7
+left
+add|Variables|abcdefghijklmnopq abcdefghijklmnopq\txabcdefghijklmnopqrstuvwxyz 
+delete
+add|Variables|abcdefghijklmnop　😀 
+move|3|3
+toggle|AsIs
+tap|1
+tap|0
+tap|1
+left
+add|AsIs| ½  
+delete
+new
+add|AsIs|
+tap|5
+list|𠀀|B|abcdefghijklmnop|AsIs|4
+tap|4
+add|AsIs|abcdefghijklmnop　 ½\r\nx\t
+add|Variables|x1\n
+list|! abcdefghijklmnop|a|!|Variables|6
+tap|3
+move|7|6
+move|0|6
+list|ⅷ  ! 你好 --|字|你好|-|7
+toggle|Variables
+add|Variables|
+list|B ² 字 .|字|²|AsIs|2
+add|Variables|
+list|-- ² ²  ½ 😀|--|𠀀|AsIs|8
+toggle|Variables
+add|AsIs|abcdefghijklmnopqabcdefghijklmnopqrstuvwxyz 
+first
+left
+tap|3
+toggle|Variables
+list|Tab ² 字 abcdefghijklmnop 1|x|.|Variables|2
+add|AsIs|， x\n٣abcdefghijklmnopqrstuvwxyz 
+add|-|
+add|Variables|𠀀 
+left
+left
+list||𠀀|a|AsIs|1
+new
+tap|7
+first
+move|0|1
+right
+right
+delete
+list|x B 字 ，|x|😀|-|1
+delete
+left
+first
+tap|3
+first
+toggle|AsIs
+left
+new
+tap|3
+tap|0
+first
+add|AsIs|😀\nx 
+right
+first
+add|AsIs|abcdefghijklmnop\n😀 𠀀\n
+list|x $year ，||²|AsIs|7
+add|-|
+tap|7
+add|-|abcdefghijklmnopq 
+toggle|Variables
+move|1|0
+add|AsIs|¥ 你好 ½  ½ 
+move|1|1
+list|² x . $year 𠀀|٣|𠀀|-|3
+move|1|4
+add|Variables|，\r\n𠀀\r\nBabcdefghijklmnopqrstuvwxyz --abcdefghijklmnopqrstuvwxyz 
+toggle|AsIs
+tap|0
+right
+list||ⅷ|x1|AsIs|8
+add|Variables|ⅷ\t
+add|Variables|x1 
+tap|6
+tap|1
+list|x1 1 Tab ٣ Tab|ⅷ|😀|Variables|8
+add|-|!  -- ß\n你好 
+delete
+tap|7
+left
+add|AsIs|abcdefghijklmnopq 
+right
+toggle|AsIs
+list|Tab ß é x $year .|$year|😀|-|2
+list|² -- ² ½ 字 ²|𠀀|!|AsIs|4
+toggle|AsIs
+tap|0
+add|-|ⅷ\r\n
+first
+right
+list|½ ½ ß B x !|ⅷ|.|-|4
+left
+first
+right
+first
+tap|4
+list|abcdefghijklmnopq ß ٣ a|é|!|Variables|4
+tap|6
+delete
+delete
+toggle|Variables
+tap|5
+tap|0
+tap|2
+right
+add|Variables|¥ 字\réabcdefghijklmnopqrstuvwxyz 1　
+move|1|6
+right
+add|-|😀 
+tap|0
+list|😀 $year x1|٣|Tab|AsIs|8
+tap|4
+toggle|AsIs
+move|2|4
+list|B ² ⅷ !|字|abcdefghijklmnopq|-|6
+add|Variables|abcdefghijklmnopq\r\n. ²\t٣  
+add|-|😀\t--　
+tap|0
+tap|8
+list|B ٣ é|abcdefghijklmnopq|B|-|1
+right
+tap|0
+left
+tap|5
+delete
+tap|3
+left
+tap|4
+toggle|AsIs
+tap|8
+right
+first
+right
+delete
+toggle|Variables
+tap|4
+add|-|x1\r
+first
+list||ⅷ|你好|-|3
+right
+tap|6
+add|-|你好 --    ½ 
+tap|7
+add|-|$year\rx1 
+delete
+left
+right
+toggle|Variables
+add|Variables|-- Tab\n¥ .\r
+first
+right
+right
+add|-|　1\rß\n𠀀 
+tap|0
+tap|4
+delete
+delete
+tap|4
+tap|1
+tap|3
+left
+toggle|Variables
+add|AsIs|，\n😀\r\nx1  é　
+add|AsIs|，  ，\n
+add|Variables|abcdefghijklmnopq --abcdefghijklmnopqrstuvwxyz a\r\n!\r
+add|AsIs|
+delete
+delete
+add|-|
+delete
+right
+add|AsIs|
+list||$year|٣|-|8
+tap|7
+add|-|B ²\r\n
+add|-|
+tap|3
+move|1|4
+first
+add|Variables|ß\t$year\r\nx 
+right
+add|Variables|
+add|-|字\r\n𠀀　! 
+add|AsIs|
+tap|7
+tap|3
+first
+move|0|2
+tap|0
+toggle|AsIs
+first
+add|AsIs|
+left
+right
+delete
+list|， a ! 字 abcdefghijklmnopq 字|😀|𠀀|-|5
+tap|6
+delete
+tap|0
+tap|3
+delete
+first
+tap|1
+left
+list|$year 1 -- abcdefghijklmnopq 字 1|1|你好|AsIs|2
+first
+add|-|² 
+right
+add|Variables|Tab\r
+tap|7
+tap|0
+add|AsIs|
+tap|4
+add|-|abcdefghijklmnop\r
+first
+add|Variables|，  
+add|AsIs|
+list|! ٣ --  a ¥|Tab|B|-|3
+add|-|ß 
+list|٣ $year|²|😀|Variables|2
+new
+right
+add|AsIs|
+tap|7
+list||abcdefghijklmnopq|x1|AsIs|8
+add|-|1\n!　
+left
+list|B 😀 x 你好 ² ⅷ|½|Tab|Variables|3
+right
+add|Variables|，  x1 abcdefghijklmnopq\t
+add|Variables|x abcdefghijklmnopq\r
+right
+first
+first
+right
+add|-|ß 
+right
+list|x1 B x1 ¥ Tab|!|½|-|6
+tap|6
+toggle|AsIs
+toggle|AsIs
+tap|8
+add|AsIs|!　² 字  
+first
+move|1|2
+tap|6
+delete
+tap|0
+tap|5
+add|AsIs|٣ 1\t字 ! 
+add|Variables|， 1  
+tap|0
+add|AsIs|é　\r\nx1\n¥ 
+left
+add|-|，\n¥\ta\n
+add|-|1 abcdefghijklmnop 1 $year  
+add|AsIs|²abcdefghijklmnopqrstuvwxyz \t.  ½ 
+add|AsIs|你好 ¥abcdefghijklmnopqrstuvwxyz --abcdefghijklmnopqrstuvwxyz 
+left
+add|-|.  ßabcdefghijklmnopqrstuvwxyz 
+left
+add|-|¥ abcdefghijklmnop  ¥\t
+add|-|$year\t¥\r\n-- B\t
+add|Variables|𠀀\r\nß Tababcdefghijklmnopqrstuvwxyz 
+tap|3
+add|Variables|
+add|Variables|，\t--\r\n
+first
+tap|0
+right
+delete
+right
+add|AsIs|a  1\tx1\r. 
+tap|5
+move|4|2
+tap|3
+add|Variables|-- ٣　
+right
+tap|2
+first
+tap|4
+add|-|a  abcdefghijklmnopq  x1\n
+add|Variables|!\t. ٣ Tab\t
+toggle|Variables
+first
+first
+list|x1 字|$year|Tab|-|2
+tap|3
+add|AsIs|
+add|AsIs|你好\r， 𠀀abcdefghijklmnopqrstuvwxyz 
+first
+right
+right
+delete
+tap|2
+right
+add|-|½ ¥\n
+add|AsIs|abcdefghijklmnopq\rB\tⅷ 字  
+move|3|5
+tap|1
+toggle|AsIs
+tap|3
+first
+list|! 你好 ¥ ½ ٣|abcdefghijklmnopq|¥|Variables|1
+toggle|Variables
+first
+delete
+add|-|¥abcdefghijklmnopqrstuvwxyz x\r\n
+tap|7
+move|2|6
+tap|7
+add|Variables|1\r你好　x1abcdefghijklmnopqrstuvwxyz x 
+add|AsIs|
+first
+toggle|AsIs
+toggle|AsIs
+add|Variables|😀　
+add|-|
+add|Variables|\t$year . \n
+tap|1
+toggle|AsIs
+add|-|😀\r
+right
+tap|0
+tap|8
+delete
+tap|8
+list||ⅷ|x|Variables|4
+delete
+first
+move|3|0
+toggle|Variables
+left
+left
+delete
+tap|6
+delete
+left
+tap|6
+new
+move|3|6
+tap|8
+first
+add|Variables|.\r\nx ⅷ\n
+add|Variables|Tab 
+move|1|6
+move|4|1
+tap|8
+toggle|Variables
+tap|7
+toggle|Variables
+add|Variables|
+add|-|--\t
+add|-|
+toggle|Variables
+tap|6
+add|AsIs|x1 ， x\r1  
+toggle|Variables
+tap|0
+left
+left
+list|abcdefghijklmnop x ||²|Variables|4
+list|٣ 字|¥|𠀀|Variables|8
+move|6|6
+delete
+delete
+add|-|
+move|6|3
+first
+add|AsIs|½ 
+tap|4
+list|²|1|ß|-|7
+left
+tap|8
+left
+add|AsIs|Tab\nß\r
+list|Tab|1|x1|-|6
+tap|7
+add|AsIs|，  x abcdefghijklmnop 
+move|6|7
+add|Variables|²abcdefghijklmnopqrstuvwxyz abcdefghijklmnopq\r\n𠀀abcdefghijklmnopqrstuvwxyz 
+add|Variables|abcdefghijklmnopq\r
+left
+list|٣ 😀 1 ， a ß|abcdefghijklmnopq|1|-|7
+toggle|Variables
+list|你好 B|x||AsIs|2
+add|-|字  😀\n𠀀 
+add|AsIs|
+add|AsIs|
+first
+left
+add|Variables|²\t.  ，  
+list||x|٣|-|7
+left
+right
+new
+first
+tap|2
+move|7|6
+delete
+tap|2
+tap|0
+add|-|x !\n$year\t²\n
+tap|5
+list||Tab|٣|-|5
+left
+toggle|AsIs
+tap|7
+right
+move|1|2
+tap|4
+tap|6
+add|-|abcdefghijklmnop　
+add|-|.\n1　abcdefghijklmnopq　
+add|-|$yearabcdefghijklmnopqrstuvwxyz 1  $year\n
+first
+toggle|AsIs
+add|-|
+tap|1
+tap|3
+add|AsIs|你好 -- ß 
+right
+first
+add|Variables|字\t
+delete
+tap|8
+tap|7
+add|-|.abcdefghijklmnopqrstuvwxyz ²　你好\t
+tap|4
+add|Variables|
+add|Variables|
+right
+right
+move|1|4
+left
+first
+add|-|  
+first
+add|-|
+first
+toggle|Variables
+add|AsIs|.\r\n٣\r字abcdefghijklmnopqrstuvwxyz ¥\n
+add|Variables|¥\nabcdefghijklmnopq ⅷ\tabcdefghijklmnop\t
+delete
+list|² ⅷ ß||B|Variables|1
+first
+tap|8
+list|😀 😀|你好|x1|Variables|3
+first
+delete
+first
+right
+move|6|2
+left
+toggle|Variables
+add|Variables|x\r\n ， 😀\r
+delete
+delete
+toggle|AsIs
+right
+move|6|1
+tap|8
+new
+add|AsIs|ß 
+left
+tap|3
+add|AsIs|x　a  é　B  
+right
+tap|7
+add|Variables|
+add|AsIs|½ 字\n
+move|0|3
+move|0|3
+tap|8
+first
+add|Variables|
+delete
+left
+add|-|
+delete
+right
+tap|7
+add|Variables|!\t¥  
+move|6|6
+add|-|abcdefghijklmnop Tab  ²\r٣\r
+left
+add|-|-- é 你好  
+delete
+move|3|3
+tap|1
+tap|4
+add|Variables|𠀀 
+add|Variables|
+add|Variables|x1 ²\r\nß　
+tap|3
+add|Variables|😀\nⅷ ß\t
+tap|1
+toggle|AsIs
+right
+tap|3
+list|-- ¥ 𠀀 你好|.|x1|AsIs|5
+list|x1 ß|¥|ß|Variables|6
+add|Variables|，　-- 
+add|AsIs|x1 
+add|-|ß\r¥\r\né　
+first
+list|😀 ½ a|x1|$year|AsIs|5
+tap|3
+toggle|AsIs
+toggle|Variables
+left
+add|AsIs|
+move|4|1
+first
+right
+tap|1
+tap|8
+left
+add|-|𠀀\t²  𠀀abcdefghijklmnopqrstuvwxyz ßabcdefghijklmnopqrstuvwxyz 
+list|1 1 ，|B|字|Variables|6
+left
+toggle|AsIs
+tap|8
+delete
+right
+add|AsIs|x\tx 
+add|-|x1  x\n
+list|你好 . ⅷ ! x1|你好|x|Variables|5
+tap|5
+list|ß Tab|abcdefghijklmnop|--|Variables|6
+delete
+add|Variables|.\té 
+right
+tap|6
+tap|5
+tap|7
+toggle|AsIs
+tap|3
+tap|3
+tap|6
+toggle|AsIs
+add|AsIs|.　¥\rß 
+left
+add|AsIs|-- ⅷ x x\n
+add|-|ⅷabcdefghijklmnopqrstuvwxyz --\né\r\n
+toggle|Variables
+tap|7
+delete
+first
+add|AsIs|²　1 .\n
+right
+tap|5
+list|ⅷ ! ½ Tab 1 ¥|1|你好|AsIs|8
+move|3|6
+add|AsIs|$year  ， 你好  
+left
+left
+delete
+first
+right
+list|abcdefghijklmnop x 你好 ， 1 !|𠀀|字|Variables|3
+tap|6
+left
+add|AsIs|
+left
+toggle|Variables
+move|6|3
+delete
+left
+add|AsIs|B 
+tap|1
+first
+tap|6
+tap|7
+add|-|
+right
+first
+add|-|
+move|1|0
+list|$year 😀 x1 ! !|$year|é|Variables|1
+delete
+tap|7
+delete
+move|6|5
+list|² ß . ٣ ٣|ß|ß|-|6
+move|4|7
+add|AsIs|!\r\n٣\n٣\t
+right
+toggle|AsIs
+tap|8
+left
+tap|4
+right
+right
+move|5|0
+move|7|4
+first
+add|AsIs|1 Tab\né abcdefghijklmnop 
+move|2|7
+toggle|Variables
+right
+new
+right
+add|-|ⅷ\r\nabcdefghijklmnop 
+toggle|AsIs
+add|-|x ²　，abcdefghijklmnopqrstuvwxyz x  
+delete
+tap|1
+first
+add|AsIs|ⅷ é  xabcdefghijklmnopqrstuvwxyz 
+move|3|6
+add|AsIs|字\ré\t
+tap|1
+first
+first
+list|$year $year|½|abcdefghijklmnopq|Variables|4
+add|-|1abcdefghijklmnopqrstuvwxyz 
+add|Variables|٣\r\n1\t
+tap|1
+right
+right
+first
+add|Variables|٣  😀　1\r1 
+add|AsIs|²\r\n😀\r字\r\n
+tap|2
+add|AsIs|¥　
+toggle|AsIs
+right
+list|你好 ! abcdefghijklmnop|²|a|AsIs|6
+toggle|Variables
+move|3|0
+tap|4
+add|AsIs|! \rabcdefghijklmnop  
+tap|5
+tap|4
+delete
+toggle|Variables
+delete
+tap|5
+list||x|ⅷ|Variables|6
+delete
+right
+delete
+add|Variables|ⅷabcdefghijklmnopqrstuvwxyz 1\r
+right
+tap|5
+move|4|6
+add|AsIs|¥\n--\ra ß  
+add|-|　--\t
+add|-|x\r\n٣abcdefghijklmnopqrstuvwxyz 你好 
+move|6|7
+toggle|AsIs
+tap|8
+list|$year ， 😀|¥|$year|-|4
+toggle|AsIs
+tap|6
+move|6|2
+delete
+add|Variables|
+add|AsIs|
+add|Variables|abcdefghijklmnop  
+add|AsIs|é abcdefghijklmnop  
+add|AsIs|
+add|Variables|
+tap|5
+tap|1
+right
+right
+move|2|2
+add|-|¥\nⅷ\r
+first
+add|AsIs|
+left
+tap|0
+right
+add|Variables|😀abcdefghijklmnopqrstuvwxyz 你好 ¥\rTab 
+list|x ， ⅷ ß|½|，|Variables|2
+tap|3
+list|Tab $year B x ， x1|Tab|1|AsIs|5
+tap|7
+add|Variables|
+add|-|
+add|AsIs|
+right
+delete
+add|Variables|x1 
+tap|1
+tap|5
+add|AsIs|
+add|-|. é　abcdefghijklmnop\r
+add|-|½  
+move|4|6
+first
+toggle|AsIs
+toggle|Variables
+right
+add|Variables|abcdefghijklmnopq 
+right
+tap|7
+tap|0
+new
+add|Variables|
+right
+add|-|1\r\n
+tap|2
+delete
+list|abcdefghijklmnop ß  Tab ٣|𠀀|.|Variables|8
+add|-|𠀀 Tab　字\r\n. 
+delete
+left
+tap|7
+move|0|7
+add|Variables|abcdefghijklmnopq　𠀀\tabcdefghijklmnop ! 
+first
+right
+right
+delete
+add|-|a 
+toggle|Variables
+tap|0
+tap|5
+new
+tap|8
+tap|5
+tap|5
+add|Variables|¥ B !  1\n
+tap|7
+tap|5
+add|Variables|¥\nabcdefghijklmnopq　1 
+first
+move|4|1
+new
+right
+first
+list|. . 你好 Tab |abcdefghijklmnop|.|AsIs|4
+left
+list|² abcdefghijklmnop ½ abcdefghijklmnopq B ²|abcdefghijklmnopq|B|Variables|2
+delete
+tap|7
+tap|6
+left
+add|AsIs|x1\r\n
+add|AsIs|a x\r\n-- 
+add|Variables|x\r𠀀\nx1\r
+move|1|2
+list|. ¥|Tab|!|-|4
+add|-|Tab\r.  ⅷ\t
+tap|1
+first
+toggle|Variables
+first
+delete
+right
+add|-|--  字\t𠀀abcdefghijklmnopqrstuvwxyz . 
+right
+right
+left
+first
+add|AsIs|aabcdefghijklmnopqrstuvwxyz 你好　¥\n
+tap|1
+delete
+tap|7
+add|-|Tababcdefghijklmnopqrstuvwxyz 
+right
+move|5|0
+move|1|6
+left
+move|1|6
+tap|7
+add|Variables|
+add|Variables|é  ² 
+left
+first
+first
+add|AsIs|Tab  
+add|-|²\t𠀀\r
+move|7|6
+left
+first
+add|Variables|!\t字 ß\t
+delete
+move|1|3
+right
+move|4|1
+move|6|6
+add|-|a\r\nx 
+toggle|Variables
+list|$year Tab 😀 字 ٣ !|，|ß|AsIs|6
+first
+list|abcdefghijklmnop 字 a|²|!|-|1
+add|-|¥\r\né　
+tap|8
+left
+first
+toggle|Variables
+right
+add|AsIs|. 𠀀 
+move|2|1
+delete
+add|Variables|x1 𠀀 
+add|-|.  𠀀  
+left
+tap|5
+left
+left
+toggle|AsIs
+tap|0
+left
+delete
+tap|5
+add|Variables|a  abcdefghijklmnopq\r
+right
+move|6|2
+toggle|Variables
+tap|4
+tap|4
+tap|1
+left
+left
+delete
+tap|3
+move|0|5
+tap|2
+tap|3
+move|0|0
+tap|1
+add|-|é\r1 \n，\t
+right
+left
+right
+move|0|7
+add|AsIs|字 abcdefghijklmnop\tx 𠀀 
+right
+tap|7
+first
+move|5|3
+move|3|3
+add|-|
+add|-|-- $year 
+left
+left
+left
+add|Variables|
+right
+left
+right
+new
+toggle|AsIs
+delete
+toggle|AsIs
+tap|0
+tap|0
+tap|0
+list|x  a abcdefghijklmnopq abcdefghijklmnop|--||Variables|6
+add|-|ß  ٣\rx　
+list||x|你好|Variables|6
+left
+add|Variables|字\rx1 \r\né 
+right
+add|Variables|
+add|AsIs|x　
+add|AsIs|ⅷ\r\n¥\r\nabcdefghijklmnopqabcdefghijklmnopqrstuvwxyz 😀\r
+add|AsIs|
+right
+add|Variables|
+add|Variables|字\r\n
+toggle|AsIs
+add|Variables|$year ²　
+right
+tap|5
+delete
+right
+first
+first
+tap|2
+tap|3
+first
+tap|2
+first
+left
+toggle|Variables
+right
+first
+tap|5
+add|Variables|x\té\r\n
+add|-|x1\r
+add|-|abcdefghijklmnop  Tab　
+add|AsIs|¥\r\n٣ 
+toggle|Variables
+list|a Tab|٣|ß|-|1
+add|-| Tab\n¥\t
+add|-|x 
+first
+first
+tap|6
+right
+left
+add|Variables|Tababcdefghijklmnopqrstuvwxyz Tab ²\n
+first
+add|AsIs|
+tap|2
+add|AsIs| ß\r
+add|-|.　字\n¥ x1  
+add|Variables|，abcdefghijklmnopqrstuvwxyz é 
+first
+tap|7
+add|-|1 x1 
+add|-|abcdefghijklmnopq\t
+toggle|AsIs
+move|7|3
+add|AsIs|
+add|Variables|Tab a　， $year\r
+list||½|--|AsIs|5
+add|Variables|， !\t1 
+add|Variables|字\tⅷ . 
+delete
+tap|8
+first
+tap|8
+add|-|😀 x1\r\n😀\r\n$year\r
+add|-|¥ 
+right
+toggle|Variables
+add|Variables|
+tap|2
+right
+add|Variables|é ，abcdefghijklmnopqrstuvwxyz Tab\r\n
+add|-|²\n٣\rabcdefghijklmnopabcdefghijklmnopqrstuvwxyz a\r
+add|-|abcdefghijklmnopqabcdefghijklmnopqrstuvwxyz 
+add|Variables|²abcdefghijklmnopqrstuvwxyz 
+add|AsIs|字 $year\n
+add|-|
+right
+move|0|7
+tap|8
+list|B|!|x1|Variables|8
+first
+tap|2
+left
+delete
+add|AsIs|¥ abcdefghijklmnopqrstuvwxyz -- 
+list|a 字  ٣|x1|ß|AsIs|3
+list|ß ß 字|B|你好|AsIs|4
+first
+move|4|5
+move|7|7
+new
+add|AsIs|
+first
+left
+add|Variables|B\nTab\r
+toggle|Variables
+first
+left
+move|2|2
+first
+right
+tap|0
+list|abcdefghijklmnopq ² ⅷ|٣|Tab|-|3
+add|Variables|abcdefghijklmnopq\nß\na\n
+right
+add|-|
+list|ß ， ! 你好 a|!|¥|Variables|2
+tap|8
+add|AsIs|a 𠀀 
+move|0|3
+delete
+list|ⅷ  ²|Tab|x|Variables|8
+add|-|² ٣\t
+add|AsIs|1  ٣abcdefghijklmnopqrstuvwxyz 1\r\nabcdefghijklmnopq  
+right
+right
+left
+move|2|6
+toggle|Variables
+delete
+delete
+first
+delete
+tap|2
+tap|8
+add|-|1\r😀\t， 
+add|Variables|abcdefghijklmnop B　é\t
+right
+add|-|½ x1\t
+add|AsIs|ⅷ\n
+left
+list|٣|𠀀|abcdefghijklmnop|AsIs|1
+list|你好|٣|²|-|7
+tap|4
+first
+add|AsIs|abcdefghijklmnop  
+add|-|
+add|Variables| 1 x 
+right
+first
+move|2|4
+list|² 😀 Tab ! 你好 ²|Tab|a|AsIs|1
+add|-|
+toggle|AsIs
+first
+add|-|B\n-- ， 
+left
+left
+tap|0
+tap|0
+add|-|B  $year\r
+toggle|Variables
+add|Variables|abcdefghijklmnopq　
+left
+add|-|ⅷ 
+toggle|Variables
+list|é x abcdefghijklmnopq 1 $year|字|B|AsIs|2
+add|-|B\r\nB\r²\r
+left
+first
+toggle|AsIs
+right
+tap|0
+list|你好 x $year|½||AsIs|3
+move|0|0
+delete
+add|-|
+toggle|Variables
+left
+first
+move|6|6
+tap|4
+right
+move|2|7
+add|Variables|x  abcdefghijklmnopq\nx1 
+tap|5
+first
+toggle|AsIs
+toggle|Variables
+right
+tap|1
+first
+right
+add|AsIs|.\nß Tab\r.　
+delete
+right
+add|AsIs|ⅷ . ⅷ 
+first
+tap|2
+tap|5
+add|AsIs|
+tap|8
+list|字 ٣ a 😀 ，|，|--|AsIs|3
+add|-|
+right
+left
+add|-|𠀀 😀\r٣ 
+delete
+tap|6
+add|Variables|é\r\na\t
+tap|2
+left
+tap|1
+toggle|AsIs
+add|Variables|a\tabcdefghijklmnopq\n!\r\n٣　
+tap|2
+list|¥ ² x1|!|a|AsIs|6
+tap|7
+move|4|0
+add|AsIs|²\ré  ，  
+tap|5
+tap|1
+right
+move|7|6
+tap|2
+add|AsIs|½ 😀 !　字\t
+add|AsIs|
+move|5|6
+add|-|ß\r\n
+add|AsIs|𠀀 
+first
+right
+delete
+toggle|Variables
+add|AsIs|x1abcdefghijklmnopqrstuvwxyz 你好 --\rⅷ　
+right
+left
+list|𠀀 ¥ ٣ ½ a|你好|abcdefghijklmnop|Variables|1
+tap|3
+right
+add|-|B ! B\t
+first
+add|-|1\r　
+first
+add|-|¥\nⅷ  Tababcdefghijklmnopqrstuvwxyz 
+tap|8
+toggle|AsIs
+add|-|abcdefghijklmnop\r\n
+add|Variables|² abcdefghijklmnopq  x1\tⅷabcdefghijklmnopqrstuvwxyz 
+add|AsIs|é\r𠀀abcdefghijklmnopqrstuvwxyz 
+left
+tap|5
+move|3|2
+first
+right
+toggle|Variables
+first
+tap|2
+left
+right
+add|-|
+add|Variables|
+left
+new
+tap|0
+add|Variables|!\r😀 B\t
+add|AsIs|
+first
+first
+move|0|5
+first
+toggle|Variables
+left
+tap|3
+first
+tap|5
+move|6|2
+toggle|Variables
+tap|8
+add|-|x1\t.\n
+delete
+add|AsIs|
+add|Variables|
+list|abcdefghijklmnopq ¥ 你好|a|𠀀|AsIs|4
+first
+list|𠀀 ¥ ß abcdefghijklmnopq|é|Tab|Variables|6
+delete
+left
+right
+left
+add|AsIs|éabcdefghijklmnopqrstuvwxyz 你好 字  abcdefghijklmnopqrstuvwxyz 
+add|-|. ! 
+tap|4
+add|AsIs|-- abcdefghijklmnopq\t²abcdefghijklmnopqrstuvwxyz 😀　
+tap|8
+move|5|0
+right
+first
+tap|5
+add|Variables|--abcdefghijklmnopqrstuvwxyz abcdefghijklmnop  
+left
+left
+add|Variables|
+add|AsIs|é  ½\r\n1\r
+add|Variables|¥ abcdefghijklmnopq\nB\r-- 
+add|AsIs|ⅷ\nx1\r\n字 ٣  
+list|é ， 𠀀 a|a|--|AsIs|7
+tap|1
+right
+right
+left
+tap|8
+toggle|AsIs
+right
+list|.|½|x1|AsIs|7
+tap|5
+add|Variables|aabcdefghijklmnopqrstuvwxyz 
+right
+right
+add|Variables|
+add|-|a\tx1 --abcdefghijklmnopqrstuvwxyz 
+add|Variables|٣\n1\nabcdefghijklmnopq ²abcdefghijklmnopqrstuvwxyz 
+add|Variables|
+first
+add|Variables|，\t  é\r\nabcdefghijklmnop\n
+left
+move|5|5
+tap|5
+tap|3
+add|AsIs|abcdefghijklmnopq  😀　
+tap|0
+tap|5
+add|AsIs|， ٣\r\n
+right
+delete
+add|Variables|
+tap|8
+move|3|6
+toggle|AsIs
+tap|3
+add|AsIs|
+right
+add|AsIs|x1\r. 
+list|你好|Tab|1|-|5
+tap|8
+add|-|x1\r.abcdefghijklmnopqrstuvwxyz ， 
+tap|7
+add|AsIs|é  ¥　a\r😀  
+first
+list|𠀀|a|.|AsIs|6
+add|-|😀　
+left
+add|-|字 ½ ٣ $year 
+tap|3
+toggle|AsIs
+move|6|4
+right
+add|-|x1\n字 
+toggle|AsIs
+tap|6
+first
+tap|5
+first
+tap|0
+tap|1
+first
+list|😀|ⅷ|.|AsIs|8
+tap|7
+list|x1 x ¥|abcdefghijklmnop|½|Variables|7
+tap|4
+tap|6
+first
+right
+list|$year B  ¥ 😀 𠀀|٣|字|Variables|6
+list|a ß ß 1 1|x|字|AsIs|5
+add|-|Tab\t$year\r
+first
+list|B ß abcdefghijklmnop --|，|²|Variables|7
+move|0|3
+left
+toggle|AsIs
+add|AsIs|² abcdefghijklmnopq\r\n!　
+add|AsIs|𠀀 B\t1\r
+first
+add|-|
+add|AsIs|1 ß\r\n$year ½ 
+first
+list|你好 abcdefghijklmnopq Tab 𠀀 😀|é|abcdefghijklmnop|Variables|4
+add|-|
+first
+add|Variables|abcdefghijklmnopq ，\t.\ta\r
+tap|0
+list||😀|.|AsIs|4
+move|2|4
+delete
+first
+tap|8
+move|0|1
+list||¥|你好|AsIs|7
+add|-|--\t
+move|7|0
+toggle|AsIs
+toggle|AsIs
+tap|0
+list|B|abcdefghijklmnop|B|-|3
+first
+add|-|abcdefghijklmnop\r²\n
+toggle|AsIs
+add|AsIs|B\t
+toggle|AsIs
+move|4|1
+add|AsIs|
+right
+add|-|1\r\n字 abcdefghijklmnopq ß\r\n
+left
+add|Variables|Tab 𠀀\ta\r\n.　
+left
+left
+tap|8
+first
+tap|3
+tap|6
+left
+list|abcdefghijklmnopq|ⅷ|¥|-|8
+add|Variables|--\n¥ ٣  abcdefghijklmnopqabcdefghijklmnopqrstuvwxyz 
+right
+add|-|，\r
+tap|6
+add|-|--\r\n字  你好 .\r
+add|AsIs|abcdefghijklmnop 
+move|7|3
+left
+delete
+delete
+add|Variables|
+add|Variables|ⅷ　é x1 😀 
+toggle|AsIs
+right
+list|² B ß  abcdefghijklmnopq 你好|B|$year|Variables|1
+right
+left
+toggle|AsIs
+left
+delete
+tap|0
+add|-|$year 你好 ½ 
+first
+first
+list||你好|ⅷ|AsIs|1
+add|AsIs|😀\n
+move|4|2
+move|6|6
+add|-|--\na\r\nabcdefghijklmnop　
+tap|7
+toggle|Variables
+tap|5
+add|Variables|1 abcdefghijklmnop\n
+right
+tap|5
+add|-|x1 ß\t
+tap|8
+delete
+add|-|
+tap|3
+list|a x  Tab|Tab|²|Variables|1
+toggle|Variables
+move|3|5
+delete
+tap|6
+delete
+first
+tap|8
+toggle|Variables
+move|6|4
+delete
+tap|0
+move|1|2
+list|，|ß|!|AsIs|2
+left
+tap|1
+left
+list|你好|abcdefghijklmnop|1|AsIs|6
+add|-| 
+left
+add|Variables|٣abcdefghijklmnopqrstuvwxyz B Tab ， 
+move|3|1
+list|--|abcdefghijklmnop|x1|AsIs|2
+move|7|1
+toggle|Variables
+toggle|Variables
+tap|7
+add|Variables|.\r
+add|AsIs|𠀀 😀\n1\n¥ 
+add|AsIs|x\ra\r.\t½\t
+list|， Tab 字|½|ⅷ|AsIs|4
+right
+delete
+tap|6
+list|½  字 ， abcdefghijklmnopq|1|a|AsIs|8
+first
+delete
+toggle|AsIs
+tap|6
+delete
+add|Variables|ⅷ a  ٣　
+left
+add|Variables|1　你好\n² 
+list|¥ -- abcdefghijklmnop ， a|abcdefghijklmnopq|ⅷ|AsIs|2
+delete
+right
+right
+tap|5
+move|4|7
+add|Variables|
+add|AsIs|
+right
+first
+add|Variables|𠀀 
+right
+add|Variables|字  abcdefghijklmnopq\rabcdefghijklmnopq\tⅷ 
+delete
+first
+tap|3
+add|-|
+tap|7
+add|-| 
+add|AsIs|1\rx1  ½ ½abcdefghijklmnopqrstuvwxyz 
+move|5|3
+tap|8
+tap|4
+first
+add|Variables|$year\n，\n
+tap|5
+tap|5
+delete
+add|AsIs|
+tap|2
+tap|8
+tap|1
+right
+right
+left
+move|3|3
+delete
+first
+list|² ²|Tab|字|-|7
+new
+tap|6
+list|a ⅷ ! .|😀|字|Variables|3
+delete
+tap|8
+left
+left
+add|AsIs|ⅷ\r\n
+add|AsIs|é 1 
+delete
+add|AsIs|½\r
+add|AsIs|
+list|字 ⅷ 1 ß é|x|²|-|1
+new
+move|0|2
+tap|8
+add|-|😀 ，\r\n٣\r\nabcdefghijklmnopq\r\n
+tap|5
+add|-|٣ 
+list|² 你好|B|é|AsIs|2
+delete
+add|-|你好  a $year  ß\t
+add|-| 
+tap|5
+list|! . ， ٣|x|，|-|2
+delete
+list|Tab x1  é 𠀀 Tab|abcdefghijklmnop|Tab|Variables|6
+add|AsIs|𠀀\rⅷ é 
+right
+tap|5
+add|AsIs|٣abcdefghijklmnopqrstuvwxyz ，\t
+list|. ² a ⅷ|abcdefghijklmnopq|!|AsIs|8
+add|Variables|½ ，　$year\r. 
+add|Variables|Tab x\r\na\r\nxabcdefghijklmnopqrstuvwxyz 
+delete
+first
+add|-|¥\r\n¥  
+add|Variables|
+delete
+move|7|6
+first
+first
+right
+list|é ¥ a|，|𠀀|Variables|3
+add|AsIs|x1\r
+first
+delete
+new
+tap|2
+toggle|AsIs
+toggle|Variables
+toggle|AsIs
+add|AsIs|ß\r\n² 
+move|3|4
+move|6|2
+move|3|2
+add|AsIs|ß  
+tap|0
+tap|6
+left
+toggle|Variables
+list||，|1|Variables|3
+list|-- x ⅷ 字 ²|𠀀|.|-|1
+move|1|0
+toggle|Variables
+move|6|0
+add|-|
+left
+move|0|5
+tap|4
+add|AsIs|. !abcdefghijklmnopqrstuvwxyz 
+tap|5
+tap|8
+add|Variables|²\nTab\n你好\n
+add|-|你好abcdefghijklmnopqrstuvwxyz 
+tap|3
+right
+move|4|4
+add|-|
+move|4|5
+list|é a 1 字 ¥|$year|¥|-|6
+move|2|5
+move|0|0
+tap|2
+tap|0
+left
+move|6|5
+first
+first
+tap|2
+tap|7
+add|AsIs|²abcdefghijklmnopqrstuvwxyz ½\tB 1　
+add|Variables|字 
+list|! ٣ ½ ² 😀 B|²|abcdefghijklmnop|Variables|5
+left
+list|ß $year abcdefghijklmnop B Tab|ß|½|-|2
+delete
+left
+add|Variables|1 
+tap|7
+first
+toggle|AsIs
+delete
+add|-|٣\r
+left
+left
+left
+tap|3
+add|-|abcdefghijklmnopq 
+right
+list|abcdefghijklmnop|abcdefghijklmnop|😀|AsIs|1
+tap|6
+add|Variables|
+first
+first
+move|4|5
+move|6|0
+right
+tap|8
+list|你好 abcdefghijklmnop Tab|é|é|Variables|5
+left
+add|-|abcdefghijklmnop\r\n¥\t
+right
+tap|6
+delete
+toggle|Variables
+add|AsIs|. 😀\raabcdefghijklmnopqrstuvwxyz 
+left
+add|AsIs|
+add|-|٣\n¥abcdefghijklmnopqrstuvwxyz 
+delete
+move|4|6
+add|-|
+add|Variables|é  
+move|4|4
+toggle|Variables
+move|3|6
+move|2|5
+move|4|2
+add|AsIs|!\r$year\rB\r--\n
+right
+right
+tap|4
+toggle|AsIs
+add|-|1  
+list|! 𠀀 ， abcdefghijklmnop ， x|x|Tab|Variables|4
+list|½ ， é Tab |½|--|-|8
+right
+right
+first
+delete
+tap|4
+add|AsIs|!\n٣ ٣\r
+first
+toggle|Variables
+tap|0
+first
+left
+tap|0
+tap|0
+add|-|--\r\nabcdefghijklmnopq abcdefghijklmnopqrstuvwxyz 
+new
+right
+tap|2
+toggle|AsIs
+left
+list|٣|٣|abcdefghijklmnopq|Variables|4
+tap|8
+add|-|! 
+tap|2
+move|3|0
+right
+list|! abcdefghijklmnop . Tab B|abcdefghijklmnopq|½|Variables|2
+delete
+toggle|AsIs
+first
+add|-|$year  
+add|-|，\r\n. abcdefghijklmnop 你好 
+add|-|-- abcdefghijklmnopq　
+right
+list|😀 B x 1 ² x|𠀀|½|AsIs|2
+left
+list|𠀀|.|$year|Variables|8
+tap|7
+add|AsIs|abcdefghijklmnopq -- 
+tap|7
+tap|2
+left
+new
+add|-|a  abcdefghijklmnopq　
+list|¥ ¥ 1 x|¥|字|-|7
+right
+new
+left
+add|AsIs|字\tß\rabcdefghijklmnopabcdefghijklmnopqrstuvwxyz 
+move|0|5
+add|Variables|
+add|Variables|ß 字\n
+right
+add|-|
+toggle|AsIs
+move|2|2
+add|-|abcdefghijklmnopq\n
+tap|8
+delete
+tap|3
+add|-|
+new
+list|! é ， ! ⅷ|1|a|Variables|2
+delete
+left
+add|-|
+delete
+right
+add|-|x1\r\n$yearabcdefghijklmnopqrstuvwxyz abcdefghijklmnopq\t
+add|Variables|字  ，\t字 
+left
+toggle|Variables
+add|-| ，  ¥ 
+list| ٣ abcdefghijklmnopq $year !|!|字|-|1
+move|1|1
+add|-|𠀀\r\n😀 
+left
+toggle|AsIs
+add|AsIs|B 
+first
+first
+toggle|Variables
+right
+tap|4
+tap|3
+tap|7
+move|6|0
+right
+add|-|  abcdefghijklmnopq ٣ 
+delete
+move|0|6
+left
+list|𠀀 你好 ٣|.||AsIs|8
+tap|2
+tap|3
+delete
+tap|0
+left
+left
+tap|0
+add|AsIs|abcdefghijklmnopq\n$year　
+add|-|² abcdefghijklmnop\na\n字 
+add|AsIs|ⅷ\n$year  ß 
+delete
+tap|7
+tap|1
+first
+tap|2
+list|abcdefghijklmnop ! ¥ x B|Tab|٣|AsIs|4
+list||é||Variables|4
+tap|0
+toggle|Variables
+tap|0
+tap|6
+toggle|AsIs
+toggle|Variables
+add|-|
+left
+left
+add|AsIs|! 字\n
+tap|8
+tap|2
+left
+right
+list||字||AsIs|4
+list|你好 --|，|½|-|3
+toggle|AsIs
+toggle|AsIs
+right
+toggle|AsIs
+left
+add|AsIs|--　，\n1　éabcdefghijklmnopqrstuvwxyz 
+left
+add|AsIs|٣\nTababcdefghijklmnopqrstuvwxyz abcdefghijklmnop -- 
+add|Variables|\r\né ß\r
+list|½ 你好 ， ½ abcdefghijklmnop ß|a|é|AsIs|2
+toggle|AsIs
+add|AsIs|
+delete
+delete
+add|Variables|. 𠀀  abcdefghijklmnop　
+tap|4
+add|Variables|B\n你好\r--abcdefghijklmnopqrstuvwxyz abcdefghijklmnop\r
+toggle|AsIs
+add|-|B\nB -- \r
+add|-|
+add|Variables|x1  B\tabcdefghijklmnopq -- 
+add|-|
+tap|4
+add|-|B $year Tab\nß\t
+tap|4
+tap|4
+right
+move|6|3
+delete
+delete
+add|AsIs|
+left
+tap|0
+move|0|2
+delete
+move|2|3
+delete
+add|Variables|
+add|Variables|😀　
+right
+toggle|AsIs
+tap|5
+right
+left
+first
+list|é abcdefghijklmnopq|--|!|-|1
+first
+left
+first
+toggle|Variables
+left
+tap|6
+toggle|Variables
+tap|1
+add|AsIs|²\n.　ⅷ\r\nⅷ\n
+toggle|AsIs
+first
+toggle|AsIs
+right
+left
+tap|4
+right
+first
+left
+add|Variables|.abcdefghijklmnopqrstuvwxyz ⅷabcdefghijklmnopqrstuvwxyz ² abcdefghijklmnop 
+add|-|
+list|½ 𠀀 😀 字 ! a|½|!|AsIs|4
+add|-|x1　abcdefghijklmnopq\r
+add|AsIs|¥ 
+tap|1
+tap|2
+add|AsIs|abcdefghijklmnopabcdefghijklmnopqrstuvwxyz abcdefghijklmnop\r\n字\r
+list||ⅷ|B|-|3
+toggle|Variables
+list||٣|Tab|Variables|1
+add|Variables|
+right
+tap|5
+add|AsIs|! 
+tap|0
+left
+tap|8
+toggle|Variables
+move|2|4
+left
+tap|1
+tap|1
+tap|3
+add|Variables|，\n.  
+first
+list|字 𠀀 𠀀 ! ² B|字|x|Variables|7
+add|-|$year  
+move|5|4
+add|AsIs|abcdefghijklmnopq ٣  ， ， 
+tap|1
+list|，|²|B|AsIs|5
+left
+tap|5
+left
+list|x 𠀀 𠀀|x1|a|-|3
+add|AsIs|ⅷ ²　你好abcdefghijklmnopqrstuvwxyz ，\t
+left
+move|6|4
+tap|6
+delete
+right
+move|2|1
+left
+add|AsIs|¥  字\ra   
+add|AsIs|𠀀abcdefghijklmnopqrstuvwxyz x\r， 
+add|AsIs|，  --　½ 𠀀\n
+list|Tab ٣|a|ß|AsIs|1
+add|-|\tx1\r
+add|-|!\r\n!　-- 😀 
+move|6|3
+new
+first
+add|-|Tab  
+first
+left
+delete
+list|a ß ² Tab|x1|ⅷ|Variables|3
+toggle|Variables
+list||abcdefghijklmnopq|!|Variables|4
+first
+add|Variables|$yearabcdefghijklmnopqrstuvwxyz a 
+add|-|
+add|AsIs|
+left
+add|Variables|B 
+right
+right
+left
+tap|4
+move|1|5
+add|Variables|  ⅷ\nabcdefghijklmnop\ré\r\n
+delete
+first
+tap|5
+right
+tap|7
+first
+add|Variables|
+first
+list|x 1 Tab 你好 你好|--|你好|AsIs|2
+first
+toggle|AsIs
+add|-|٣\r\n字 abcdefghijklmnop\n
+right
+add|Variables|
+toggle|Variables
+move|7|4
+left
+add|Variables|abcdefghijklmnop\nx1 é\r--\r
+left
+move|6|5
+toggle|Variables
+tap|8
+add|AsIs|Tababcdefghijklmnopqrstuvwxyz ٣  𠀀\n
+right
+delete
+add|-|ⅷ  1 x 
+left
+tap|0
+add|-|½　.　
+move|7|2
+tap|7
+left
+list|abcdefghijklmnop abcdefghijklmnop 𠀀 . --|ⅷ|ß|Variables|4
+first
+first
+right
+first
+add|AsIs|² x　
+new
+tap|7
+list||¥|1|-|3
+toggle|Variables
+right
+delete
+left
+add|Variables|1 
+move|3|3
+toggle|Variables
+right
+tap|2
+right
+add|-|ß　a　
+list|! . ²|$year|B|-|8
+list|٣ abcdefghijklmnopq 你好|٣|!|-|7
+add|Variables|
+move|3|0
+add|AsIs| ， x1 x1 
+add|-|abcdefghijklmnop\r\n
+new
+list|，|¥|é|AsIs|5
+right
+list|² 你好 Tab ， x ٣||你好|AsIs|4
+add|AsIs|
+tap|7
+left
+list|ⅷ|ß|٣|Variables|6
+left
+add|AsIs|
+left
+tap|2
+tap|8
+list|½ 𠀀 a|你好|字|-|5
+move|1|4
+toggle|Variables
+toggle|AsIs
+first
+left
+toggle|Variables
+add|Variables|! 1abcdefghijklmnopqrstuvwxyz Tab 
+delete
+tap|1
+add|Variables|x\r\né\t
+list|x 𠀀 字  abcdefghijklmnopq|$year|$year|Variables|8
+add|AsIs|
+add|AsIs|!\t. B  .abcdefghijklmnopqrstuvwxyz 
+delete
+delete
+toggle|Variables
+first
+add|-|ß 
+move|5|4
+add|-|¥ B\n²\r\n1  
+delete
+first
+move|4|5
+delete
+toggle|Variables
+tap|8
+add|Variables|! 你好abcdefghijklmnopqrstuvwxyz -- 
+add|AsIs|你好\r\n¥  
+add|Variables|
+first
+add|AsIs|٣\r𠀀\r\n，\rabcdefghijklmnopqabcdefghijklmnopqrstuvwxyz 
+right
+add|AsIs|½\t¥\t𠀀 
+toggle|AsIs
+add|AsIs|!  ½\r\n
+add|AsIs|\nB 你好 
+add|AsIs|B 
+delete
+tap|3
+delete
+tap|0
+move|7|0
+delete
+left
+add|-|ß 字 a $year\r\n
+left
+delete
+add|AsIs|
+toggle|Variables
+tap|4
+toggle|AsIs
+tap|8
+tap|7
+first
+add|Variables|ⅷ\r\n
+left
+tap|2
+move|6|2
+left
+tap|3
+tap|4
+new
+tap|6
+add|AsIs|. ⅷ　1  . 
+delete
+right
+toggle|AsIs
+tap|0
+list|a|ⅷ|ß|AsIs|2
+add|AsIs|²\ta　
+list||字|٣|Variables|5
+move|5|6
+tap|3
+add|-|abcdefghijklmnop\r你好abcdefghijklmnopqrstuvwxyz 1   
+add|Variables|Tababcdefghijklmnopqrstuvwxyz B\r\n٣ B 
+move|4|6
+add|Variables|-- B\nabcdefghijklmnopq 
+first
+add|-|ß  $yearabcdefghijklmnopqrstuvwxyz 
+add|Variables|
+tap|8
+list|x ² $year $year|abcdefghijklmnop|½|Variables|7
+new
+right
+new
+right
+first
+add|Variables|ⅷ\r\n字  x1\t字　
+move|6|7
+list|. . ， 字 abcdefghijklmnopq|你好|a|-|5
+first
+add|Variables|😀\t--  --\nx1 
+toggle|AsIs
+move|2|6
+add|AsIs|x\n
+tap|5
+delete
+right
+right
+move|1|5
+delete
+add|AsIs|¥ 
+right
+tap|6
+move|7|7
+list|x1|é|--|Variables|6
+add|Variables|x1 B\t¥abcdefghijklmnopqrstuvwxyz B 
+add|AsIs|
+add|-|
+tap|3
+move|6|6
+delete
+move|1|2
+new
+add|Variables|
+list|½ -- 1|字|abcdefghijklmnop|-|7
+tap|1
+left
+add|Variables|
+delete
+tap|2
+tap|2
+toggle|Variables
+tap|0
+delete
+tap|5
+right
+move|7|3
+first
+toggle|AsIs
+first
+add|-|😀 ¥\r字 
+add|-|ßabcdefghijklmnopqrstuvwxyz abcdefghijklmnop 
+toggle|Variables
+right
+add|-|\r٣\nabcdefghijklmnopq\r
+add|AsIs|¥\t½ abcdefghijklmnopqabcdefghijklmnopqrstuvwxyz !\r\n
+add|-|  你好 
+add|-|abcdefghijklmnop ½\r
+move|2|4
+add|Variables|，  
+delete
+tap|3
+add|-|.　😀  
+add|Variables|é  -- . 
+tap|8
+add|Variables|
+add|-|Tab ² 
+add|-|你好\nB\r\n²abcdefghijklmnopqrstuvwxyz 
+add|Variables|
+tap|6
+list|1|字|--|AsIs|7
+tap|4
+add|-|abcdefghijklmnopabcdefghijklmnopqrstuvwxyz !　¥\n
+left
+add|-|ⅷabcdefghijklmnopqrstuvwxyz ²\rxabcdefghijklmnopqrstuvwxyz ²  
+add|AsIs|٣\t$year　x1 😀\r
+move|6|5
+add|-|
+add|-|😀 
+add|Variables|
+move|5|5
+list|你好 --|.|Tab|-|4
+toggle|Variables
+list|x1 $year ，|¥|a|Variables|7
+add|AsIs|字　
+delete
+move|7|4
+delete
+add|Variables|$year 𠀀  😀 
+add|AsIs|B\r\n𠀀 xabcdefghijklmnopqrstuvwxyz ⅷ　
+tap|2
+delete
+delete
+add|-|
+move|3|4
+toggle|Variables
+add|Variables|
+tap|5
+toggle|Variables
+tap|0
+list||٣|abcdefghijklmnopq|-|4
+add|AsIs|字 --\r\nß\r
+add|-|
+right
+add|-|x1\n
+tap|7
+add|-|a \r\n!abcdefghijklmnopqrstuvwxyz 
+first
+left
+add|Variables|xabcdefghijklmnopqrstuvwxyz 
+move|1|5
+left
+first
+move|6|3
+add|AsIs|
+tap|2
+add|-|
+add|Variables| 　
+list|😀 abcdefghijklmnopq $year é --|𠀀|¥|Variables|2
+add|AsIs|B　$year ½\r\n
+toggle|Variables
+tap|0
+left
+right
+delete
+delete
+list||!|𠀀|AsIs|2
+list|ß é|ⅷ|!|-|1
+list|1 abcdefghijklmnopq abcdefghijklmnopq x|||Variables|8
+delete
+toggle|AsIs
+first
+first
+right
+first
+tap|5
+delete
+add|AsIs|½\n.　，\r\nTab　
+toggle|Variables
+toggle|Variables
+tap|3
+tap|8
+left
+tap|3
+add|Variables|
+add|Variables|
+right
+add|-|
+add|AsIs|
+list||²|abcdefghijklmnop|-|4
+move|5|6
+add|-|abcdefghijklmnopq  你好  
+toggle|Variables
+first
+toggle|AsIs
+add|AsIs|，\n\n
+tap|1
+tap|2
+right
+first
+tap|4
+first
+delete
+left
+delete
+right
+first
+tap|8
+list|é abcdefghijklmnopq 字 abcdefghijklmnop abcdefghijklmnopq $year|$year|½|-|5
+list|😀 abcdefghijklmnop . 😀|B||-|2
+add|Variables|x abcdefghijklmnopq 
+add|-|B\tTab　
+tap|6
+right
+move|1|5
+add|-|，  ٣abcdefghijklmnopqrstuvwxyz 
+list| é 𠀀 abcdefghijklmnopq $year ²|Tab|x1|Variables|4
+left
+list|² abcdefghijklmnop ¥ |Tab|٣|-|4
+move|2|1
+add|AsIs|B 字　ß x\r\n
+right
+left
+left
+delete
+right
+add|AsIs|abcdefghijklmnopq\rⅷ 
+left
+left
+list|ß ½ x ⅷ|abcdefghijklmnopq|½|Variables|4
+delete
+add|Variables|
+new
+right
+add|-|
+first
+add|-|ß 
+left
+list|--  abcdefghijklmnop $year|x1|$year|-|7
+left
+left
+toggle|Variables
+add|Variables|x1\r
+left
+left
+add|AsIs|. B ，\r
+add|AsIs|，　ⅷabcdefghijklmnopqrstuvwxyz abcdefghijklmnopq\r\n--\r\n
+first
+move|4|6
+list|$year ½ 字|😀|²|AsIs|1
+first
+list|² ² x1 . Tab|𠀀|abcdefghijklmnop|AsIs|3
+right
+add|Variables|¥\rx\n½ 
+delete
+add|-|B ⅷ　abcdefghijklmnop\r\n¥\r
+delete
+tap|0
+add|Variables|a 字 𠀀 
+add|Variables|字 ⅷabcdefghijklmnopqrstuvwxyz a  
+list||½|𠀀|-|6
+toggle|Variables
+add|AsIs|字\t𠀀\r
+add|AsIs|
+list||x1|1|Variables|1
+first
+tap|6
+right
+move|2|4
+add|AsIs|1　𠀀\tabcdefghijklmnopq\r\n
+first
+add|AsIs|a ¥ --　
+delete
+move|4|0
+list|٣ ٣ $year ， a|Tab|ⅷ|Variables|5
+add|-|你好\tx1 
+add|AsIs|Tab  ßabcdefghijklmnopqrstuvwxyz ⅷ ²\r\n
+add|AsIs|x1\r\nx　!abcdefghijklmnopqrstuvwxyz 
+tap|0
+tap|4
+add|AsIs|
+left
+add|Variables|
+left
+first
+left
+add|Variables|
+add|Variables|abcdefghijklmnop ٣ \r\n
+tap|7
+tap|5
+tap|7
+list||ß|𠀀|-|3
+delete
+first
+tap|0
+right
+add|Variables|， 
+move|0|3
+add|-|abcdefghijklmnopq\na ½\n
+tap|8
+delete
+tap|4
+move|0|6
+right
+list|²|，|1|-|1
+add|-|
+add|Variables|Tababcdefghijklmnopqrstuvwxyz 字  
+tap|7
+first
+list|¥ ٣ |$year||-|7
+left
+move|7|3
+left
+move|5|1
+add|-|Tab　𠀀 
+left
+tap|8
+left
+delete
+move|5|4
+add|Variables|!\nx1\t--\r\n
+add|Variables|你好  \r\n字\r\nx1\r
+delete
+add|Variables|
+list|abcdefghijklmnopq .|٣||-|6
+delete
+left
+add|AsIs|， 1　
+left
+toggle|Variables
+delete
+tap|7
+left
+tap|4
+first
+add|-|abcdefghijklmnop\t，\n
+tap|7
+right
+tap|7
+add|-|𠀀abcdefghijklmnopqrstuvwxyz Tababcdefghijklmnopqrstuvwxyz x 
+toggle|AsIs
+tap|4
+add|AsIs|Tab　.　
+delete
+tap|4
+add|Variables|abcdefghijklmnopqabcdefghijklmnopqrstuvwxyz 
+delete
+left
+add|-|abcdefghijklmnop 😀 
+add|Variables|
+left
+add|-|B\r\nabcdefghijklmnopq 字\n
+list|， ¥|ⅷ|a|Variables|8
+add|-|!abcdefghijklmnopqrstuvwxyz ٣ 
+delete
+move|5|1
+toggle|Variables
+toggle|AsIs
+add|AsIs|\r😀\t
+add|Variables|
+first
+left
+toggle|AsIs
+toggle|AsIs
+tap|5
+move|6|5
+add|Variables|٣ 1\n.\n😀 
+add|AsIs|abcdefghijklmnopq\n
+add|Variables|abcdefghijklmnopq\n
+tap|4
+add|AsIs|Tab\n1  
+left
+right
+first
+add|AsIs|٣\r\na 𠀀　²\r
+add|AsIs|，\r½\n
+delete
+move|0|1
+add|Variables|¥\r\n😀  abcdefghijklmnopqabcdefghijklmnopqrstuvwxyz 
+right
+add|AsIs|½ abcdefghijklmnopq 你好abcdefghijklmnopqrstuvwxyz ⅷ　
+right
+add|AsIs|
+first
+left
+add|-|$yearabcdefghijklmnopqrstuvwxyz .\n😀 
+first
+tap|4
+first
+list|1|，|Tab|Variables|6
+delete
+tap|2
+right
+new
+first
+add|Variables|x\n
+first
+tap|7
+delete
+move|3|0
+left
+delete
+right
+add|Variables|， 
+first
+list|٣ 你好 x x ⅷ abcdefghijklmnopq|--|𠀀|Variables|8
+move|0|2
+delete
+delete
+first
+first
+move|2|0
+tap|4
+right
+move|2|7
+right
+add|Variables|½\t
+left
+toggle|Variables
+tap|5
+toggle|AsIs
+add|AsIs|$year\r\n¥\t
+first
+toggle|AsIs
+tap|0
+add|-|. é --\r
+left
+add|-|
+toggle|AsIs
+right
+move|0|0
+tap|2
+add|Variables|Tab\r\n
+toggle|Variables
+left
+tap|4
+add|Variables|aabcdefghijklmnopqrstuvwxyz ，\nⅷabcdefghijklmnopqrstuvwxyz 
+right
+move|1|0
+left
+delete
+move|1|1
+list|a ² -- 😀 你好 abcdefghijklmnop|ß|²|-|6
+add|Variables|. abcdefghijklmnop\nabcdefghijklmnopq $year  
+delete
+toggle|AsIs
+first
+move|3|4
+first
+tap|7
+right
+list|Tab é 字|²|abcdefghijklmnop|-|6
+first
+left
+move|7|3
+left
+toggle|AsIs
+list|$year ٣ ½ abcdefghijklmnop $year x|你好|é|-|1
+left
+add|-|. abcdefghijklmnop\t¥\nabcdefghijklmnop\n
+add|Variables|¥\r\nTab B\r
+list||²|--|-|8
+delete
+right
+toggle|AsIs
+left
+left
+tap|2
+first
+right
+delete
+right
+add|Variables|. ⅷ\r\n
+tap|5
+tap|8
+add|AsIs|abcdefghijklmnopqrstuvwxyz ²\té　²abcdefghijklmnopqrstuvwxyz 
+delete
+tap|7
+tap|8
+right
+delete
+right
+add|AsIs|字　
+left
+add|Variables|
+add|-|ß  x　
+first
+move|0|1
+tap|2
+tap|4
+tap|1
+tap|2
+add|Variables|1 ½　ß\n² 
+delete
+right
+first
+left
+list|٣ ½ ，|.|²|-|4
+delete
+delete
+move|2|2
+move|5|1
+add|AsIs|½  ٣\té\r
+tap|8
+tap|7
+left
+tap|8
+left
+first
+add|AsIs|，\n1abcdefghijklmnopqrstuvwxyz 
+move|4|2
+add|AsIs|abcdefghijklmnopq 
+tap|1
+right
+tap|8
+toggle|AsIs
+tap|8
+left
+delete
+left
+first
+toggle|AsIs
+move|7|4
+add|Variables|x1\r\nTababcdefghijklmnopqrstuvwxyz ! 𠀀 
+add|Variables|1abcdefghijklmnopqrstuvwxyz 　-- 
+add|-|abcdefghijklmnop abcdefghijklmnopq\rxabcdefghijklmnopqrstuvwxyz 
+toggle|Variables
+new
+add|Variables|٣ 
+first
+left
+add|-|，\r\n\n
+toggle|Variables
+left
+first
+tap|6
+right
+first
+toggle|Variables
+delete
+toggle|Variables
+tap|0
+new
+tap|7
+left
+first
+add|-|
+delete
+add|-|ßabcdefghijklmnopqrstuvwxyz 
+toggle|Variables
+list| ²|²|abcdefghijklmnop|-|8
+add|Variables|aabcdefghijklmnopqrstuvwxyz $year\n
+move|1|3
+tap|6
+toggle|AsIs
+tap|1
+toggle|AsIs
+tap|8
+delete
+add|AsIs|.  
+tap|3
+right
+list|你好|Tab|字|-|7
+tap|8
+add|-|!  
+tap|8
+toggle|AsIs
+tap|0
+left
+tap|3
+add|-|٣ B\r𠀀  
+add|Variables|¥  ⅷ\r\n
+delete
+tap|1
+first
+right
+add|Variables|
+list|$year ½ x1 ٣ ² $year|😀|!|AsIs|7
+tap|1
+left
+left
+tap|5
+move|1|3
+left
+list|é x1 ß|a|𠀀|AsIs|6
+add|-|，\r.　
+new
+toggle|AsIs
+add|AsIs|
+tap|1
+list|$year abcdefghijklmnop x ß ½|.|ß|Variables|3
+tap|4
+move|0|7
+first
+move|2|7
+delete
+right
+toggle|AsIs
+list|. ! a|ß|é|Variables|6
+add|-|𠀀　
+left
+tap|6
+toggle|AsIs
+list|abcdefghijklmnopq 😀 1 ß -- $year|Tab|x|Variables|6
+first
+add|AsIs|
+right
+toggle|Variables
+tap|6
+left
+move|2|2
+add|Variables|😀\t
+first
+toggle|Variables
+add|-|¥ 
+delete
+left
+first
+left
+add|-|ⅷ　٣\r\nTab  😀\r
+right
+add|Variables|½ ٣abcdefghijklmnopqrstuvwxyz ½ 
+move|0|0
+first
+list||𠀀|字|AsIs|4
+add|AsIs| abcdefghijklmnopq\r\nB　
+right
+left
+left
+add|Variables|
+add|AsIs|你好\tx 
+left
+tap|7
+add|-|， 😀\t
+add|-|٣\nabcdefghijklmnopabcdefghijklmnopqrstuvwxyz abcdefghijklmnopq  
+add|AsIs|٣\n٣\r
+toggle|Variables
+tap|6
+toggle|Variables
+tap|3
+tap|0
+add|AsIs|
+list|²|，|½|Variables|4
+left
+right
+first
+add|AsIs|，\r
+left
+left
+right
+move|1|1
+first
+first
+tap|2
+add|Variables|. $yearabcdefghijklmnopqrstuvwxyz x  x\r\n
+left
+left
+add|-|é\n--\n
+toggle|AsIs
+right
+move|1|2
+add|-|Tab\rx\r\nⅷ  
+delete
+tap|6
+right
+add|Variables|Babcdefghijklmnopqrstuvwxyz --  ⅷ　½abcdefghijklmnopqrstuvwxyz 
+list||½|Tab|-|7
+list|-- 你好|.|$year|-|1
+toggle|AsIs
+add|AsIs|²\n¥ 字  
+right
+first
+right
+add|AsIs|
+add|AsIs|x abcdefghijklmnop 　😀 
+toggle|Variables
+tap|8
+add|Variables|字\n你好\rB  
+move|2|1
+move|3|3
+list|²|𠀀|x1|-|5
+list|½ x !|٣|$year|-|4
+toggle|AsIs
+add|-|x　
+toggle|AsIs
+delete
+right
+tap|7
+list|x1 x|😀|$year|Variables|8
+list|𠀀 é|²|😀|-|6
+first
+add|AsIs|𠀀\r٣  
+tap|7
+toggle|Variables
+add|Variables|!\r²\r--  
+tap|8
+add|-|²\n
+delete
+list|x1|½|¥|Variables|3
+first
+delete
+left
+tap|2
+left
+list||𠀀|²|Variables|7
+move|6|6
+delete
+add|-|Tab\ra\r\n.abcdefghijklmnopqrstuvwxyz 
+list|B|1|é|-|1
+right
+delete
+add|Variables|a 
+add|AsIs|
+right
+add|-|
+move|5|3
+first
+first
+tap|1
+add|AsIs|!\r\n
+left
+add|-|Tab abcdefghijklmnop  ß  
+toggle|AsIs
+add|AsIs|abcdefghijklmnopq\n
+tap|7
+delete
+right
+add|-|٣\t
+toggle|Variables
+tap|4
+add|AsIs|abcdefghijklmnopq \r¥\t
+add|-|éabcdefghijklmnopqrstuvwxyz .  ! $year\t
+tap|6
+add|Variables|!\r--\r\n
+delete
+delete
+move|7|2
+move|1|1
+tap|8
+add|AsIs|²\t٣ 
+tap|8
+left
+first
+right
+right
+first
+add|-|ⅷ\r
+right
+left
+add|-|
+add|AsIs|abcdefghijklmnopq\rⅷ\r\n😀　
+tap|7
+add|-|$year\t
+delete
+right
+tap|8
+list|abcdefghijklmnop|x|𠀀|Variables|2
+first
+tap|4
+toggle|Variables
+add|-|٣\r\n.\r
+first
+move|2|3
+add|-|abcdefghijklmnopq --　² ²abcdefghijklmnopqrstuvwxyz 
+delete
+add|Variables|1　
+add|Variables|𠀀abcdefghijklmnopqrstuvwxyz ! aabcdefghijklmnopqrstuvwxyz abcdefghijklmnopq\r\n
+right
+right
+delete
+add|-|字 
+left
+tap|7
+delete
+right
+new
+first
+right
+left
+add|-|B 
+tap|0
+toggle|AsIs
+new
+list||abcdefghijklmnop|é|AsIs|4
+list|-- ⅷ B ½ ²|abcdefghijklmnop|𠀀|-|4
+right
+delete
+list|x Tab 1|Tab||Variables|8
+add|-|
+left
+add|Variables|abcdefghijklmnopabcdefghijklmnopqrstuvwxyz a  abcdefghijklmnopq 
+move|6|7
+tap|2
+left
+tap|5
+move|7|6
+right
+right
+tap|6
+tap|3
+delete
+add|Variables|ß ，abcdefghijklmnopqrstuvwxyz Tab\n
+add|AsIs|
+tap|7
+add|Variables|😀\n
+right
+delete
+list||😀|x1|Variables|5
+add|-|，\r\nⅷ\r\nx1 ⅷ 
+delete
+toggle|AsIs
+new
+right
+move|3|4
+first
+tap|0
+delete
+add|-|¥\n¥ 
+move|1|0
+add|-|x1 $year  你好\ré  
+first
+add|Variables|
+left
+first
+add|Variables|é B 你好  
+right
+first
+add|-|²　a\t
+list| $year 𠀀 😀|B|ⅷ|AsIs|6
+add|Variables|$year\r
+right
+list|¥ x 1|--|.|-|8
+first
+right
+move|5|6
+tap|8
+tap|7
+tap|7
+add|AsIs|　Tababcdefghijklmnopqrstuvwxyz ² x1\n
+new
+first
+list|𠀀 x1|字|字|Variables|5
+add|Variables|¥ Babcdefghijklmnopqrstuvwxyz ¥ 
+first
+tap|0
+first
+list|-- x1 . 字 𠀀 字|1|，|Variables|1
+delete
+new
+add|Variables|é 
+first
+add|Variables|\rß\r
+delete
+tap|8
+add|Variables|B ٣\t
+move|0|0
+first
+tap|2
+toggle|Variables
+add|AsIs|x1abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqabcdefghijklmnopqrstuvwxyz ²\r
+delete
+tap|6
+list||٣|--|-|6
+list|， ! a  ß abcdefghijklmnop|abcdefghijklmnop|é|AsIs|3
+add|Variables|，\ra  
+move|0|1
+right
+add|AsIs|$year x1 ¥\r\n
+add|AsIs|
+add|Variables|½abcdefghijklmnopqrstuvwxyz ! 
+delete
+add|Variables|
+first
+delete
+right
+add|-|
+delete
+add|Variables|字\nx1\r1\r\nⅷ　
+first
+add|-|😀  
+first
+left
+delete
+add|AsIs|𠀀 
+tap|1
+toggle|Variables
+left
+toggle|Variables
+delete
+toggle|Variables
+list|² 𠀀|B|--|AsIs|7
+delete
+first
+tap|2
+right
+first
+delete
+add|Variables|abcdefghijklmnopq\n
+tap|1
+tap|3
+first
+add|-|x1\n你好\r\nabcdefghijklmnopq !\r
+left
+move|2|5
+left
+list| B 😀 ¥|x1|¥|-|2
+add|-|!\rTab\r
+add|AsIs|B aabcdefghijklmnopqrstuvwxyz 
+first
+right
+add|-|!\té ٣ 
+new
+add|-| $year\n٣ 
+tap|1
+add|AsIs|ⅷ\r٣ 
+tap|4
+tap|8
+delete
+left
+add|AsIs|字\na .\t
+list||x|，|AsIs|2
+left
+tap|4
+add|-|²\tß  1\r\n
+right
+toggle|AsIs
+tap|0
+move|6|3
+tap|1
+right
+tap|3
+first
+left
+left
+list|， 😀 ¥ 你好 B|1|abcdefghijklmnopq|-|4
+right
+delete
+new
+first
+add|AsIs|1  
+move|2|4
+add|AsIs|$year ，  \t
+add|Variables|😀\tTababcdefghijklmnopqrstuvwxyz ß  
+tap|8
+left
+move|6|2
+left
+tap|1
+tap|8
+move|0|5
+add|AsIs|字\rⅷabcdefghijklmnopqrstuvwxyz x  你好\r
+tap|6
+left
+delete
+tap|0
+right
+left
+tap|3
+first
+add|-|abcdefghijklmnop ! 
+move|1|0
+list|字 . ß|你好|，|-|3
+toggle|Variables
+delete
+move|0|5
+move|1|2
+toggle|AsIs
+delete
+delete
+first
+delete
+left
+list|字 ! ß 😀 你好 .|¥|--|AsIs|5
+right
+tap|8
+delete
+tap|1
+list|B|x1|abcdefghijklmnop|Variables|3
+tap|8
+list|😀 a ² 字 ! 𠀀|，|，|AsIs|1
+tap|8
+delete
+delete
+add|-|，\r\nTab\n$year ，\r\n
+add|-|ß  $year\r\n.  x1\r
+list|你好 x1 ⅷ $year Tab abcdefghijklmnopq|，|你好|AsIs|8
+new
+left
+add|-|.\nTab 
+add|Variables|--\r
+add|-|字 
+right
+move|1|2
+right
+add|Variables|，　
+right
+delete
+left
+right
+tap|0
+toggle|Variables
+add|Variables|1abcdefghijklmnopqrstuvwxyz ٣\n!  
+first
+add|-| 
+list|² é 😀 . ß|字|.|AsIs|7
+left
+add|Variables|你好\t¥\n，\r. 
+add|AsIs|--\nⅷ\r\nabcdefghijklmnopq\r
+first
+tap|6
+list|! --|你好||-|8
+tap|7
+list||你好||-|6
+add|AsIs|é\r\nabcdefghijklmnop\ta\r\n
+first
+tap|4
+right
+tap|5
+left
+tap|1
+left
+delete
+toggle|AsIs
+toggle|Variables
+move|0|3
+tap|7
+right
+delete
+tap|7
+list|1 x1 ² ²|¥|½|AsIs|7
+first
+right
+add|AsIs|x\r　$year\t你好　
+first
+delete
+add|-|é ٣　é\n
+right
+move|4|5
+add|AsIs|abcdefghijklmnop\rabcdefghijklmnopabcdefghijklmnopqrstuvwxyz 
+tap|2
+tap|7
+add|-|é  
+list|，|ⅷ|Tab|AsIs|6
+move|6|0
+right
+move|0|0
+tap|8
+first
+first
+first
+first
+first
+list|😀 --|¥|¥|AsIs|6
+tap|5
+toggle|Variables
+right
+delete
+first
+tap|5
+add|Variables|½ x1　
+right
+tap|0
+list|--|é|，|Variables|7
+tap|5
+first
+add|-|x1abcdefghijklmnopqrstuvwxyz 1  ٣　Tab 
+toggle|Variables
+add|AsIs|ß\r字\rabcdefghijklmnopqabcdefghijklmnopqrstuvwxyz éabcdefghijklmnopqrstuvwxyz 
+tap|3
+delete
+delete
+add|AsIs|1 𠀀 字\n!  
+tap|0
+right
+toggle|AsIs
+first
+left
+right
+first
+toggle|AsIs
+add|Variables|Tab B\n
+first
+move|3|2
+left
+add|Variables|1　𠀀 $year　
+add|AsIs|
+add|Variables|é\n字\t
+tap|7
+first
+delete
+first
+tap|5
+first
+first
+left
+delete
+tap|6
+right
+tap|5
+add|AsIs|ß 
+first
+left
+move|6|2
+right
+tap|5
+first
+move|1|2
+right
+new
+move|5|2
+delete
+move|5|5
+first
+move|3|0
+add|-|， ٣\tTab 
+tap|3
+add|AsIs|
+first
+add|Variables|，abcdefghijklmnopqrstuvwxyz \r.\n
+toggle|Variables
+right
+list|abcdefghijklmnopq 1 . ¥ .|!|²|Variables|7
+delete
+add|Variables|\r\n$year 
+first
+left
+add|AsIs|，\r，\r\nx  𠀀 
+add|-|abcdefghijklmnopq  ٣ 
+toggle|AsIs
+list|B abcdefghijklmnop x a abcdefghijklmnop|abcdefghijklmnop|abcdefghijklmnopq|-|3
+first
+tap|5
+add|Variables|\r¥\n
+add|-|a\t.　éabcdefghijklmnopqrstuvwxyz ²\n
+new
+list|x1 x abcdefghijklmnop abcdefghijklmnopq ½|ß|$year|AsIs|8
+delete
+toggle|AsIs
+toggle|Variables
+move|0|2
+left
+left
+add|AsIs|
+list| ! a x|--|ß|AsIs|1
+add|AsIs|--abcdefghijklmnopqrstuvwxyz !abcdefghijklmnopqrstuvwxyz 
+add|Variables|abcdefghijklmnop\n!　
+left
+first
+tap|2
+left
+toggle|Variables
+list|½ $year|²|.|AsIs|7
+right
+add|AsIs|Tab  
+right
+tap|1
+move|6|1
+first
+add|AsIs|Tab 😀\n
+tap|8
+add|Variables|
+add|AsIs|x .abcdefghijklmnopqrstuvwxyz 
+add|Variables|x\nTab  
+first
+first
+list|𠀀 ß 😀 x $year x|B|ⅷ|-|8
+list|é .|é|B|Variables|7
+first
+add|-|
+list| ß ½ Tab ! 𠀀|字|½|Variables|1
+toggle|AsIs
+left
+tap|8
+list|ⅷ a  ² !|Tab|Tab|AsIs|8
+right
+right
+add|AsIs|
+add|AsIs|-- 
+left
+right
+add|Variables|𠀀\nⅷ\r
+delete
+toggle|Variables
+tap|7
+add|Variables|٣\n² 
+list|字 字 x|²|ß|AsIs|5
+delete
+list|abcdefghijklmnopq ½ ¥ 𠀀 Tab|1|²|-|5
+tap|5
+tap|6
+tap|0
+add|-|a  .\r\n٣ 
+first
+toggle|AsIs
+add|AsIs|你好 
+add|-| 
+delete
+delete
+tap|2
+left
+add|Variables|¥\rß é x1\r
+tap|6
+add|AsIs|B\n¥\r\n
+add|AsIs|，\r\n1\r\n
+move|7|5
+left
+add|Variables|
+right
+add|Variables|¥ 
+delete
+list|1 abcdefghijklmnop ! $year ß 𠀀|abcdefghijklmnop|Tab|AsIs|1
+add|Variables|B  !\n你好\r\n
+first
+right
+left
+toggle|AsIs
+add|AsIs|٣abcdefghijklmnopqrstuvwxyz 
+add|AsIs|--\n.\r\n
+tap|3
+tap|8
+add|Variables|
+add|AsIs| $year\n.\rß\r\n
+toggle|Variables
+left
+first
+new
+right
+tap|4
+delete
+delete
+add|-|
+list|abcdefghijklmnop ٣||½|Variables|5
+toggle|Variables
+toggle|AsIs
+add|-|٣ B\r\nß\r
+left
+toggle|AsIs
+left
+first
+toggle|Variables
+tap|0
+list|B . 1 .|.||AsIs|5
+move|4|4
+right
+toggle|Variables
+first
+add|AsIs|¥ ٣ 
+right
+add|Variables|abcdefghijklmnopq  你好\r\n你好\t½　
+add|AsIs|! 
+add|Variables|x1\r\nxabcdefghijklmnopqrstuvwxyz ß  𠀀\r
+left
+first
+tap|3
+move|7|5
+move|3|5
+tap|1
+delete
+tap|0
+toggle|Variables
+left
+add|AsIs|
+move|2|4
+add|Variables|你好abcdefghijklmnopqrstuvwxyz 
+add|-|!\r\n😀  你好 
+add|-|٣\ré\r\nx\nB 
+tap|8
+add|-|٣\na ⅷ\r\n
+tap|1
+delete
+delete
+add|Variables|你好 ½\n¥ ß　
+tap|5
+tap|0
+list||abcdefghijklmnopq|1|AsIs|2
+add|AsIs|abcdefghijklmnopqabcdefghijklmnopqrstuvwxyz 1abcdefghijklmnopqrstuvwxyz abcdefghijklmnopq  
+left
+toggle|AsIs
+add|AsIs|😀 B ٣ 
+add|AsIs|¥abcdefghijklmnopqrstuvwxyz ½\t字  
+tap|1
+add|AsIs|é\r
+list|x -- 字|٣|Tab|Variables|3
+move|6|3
+add|AsIs|，\r\nB\r\nx1\r\n，  
+first
+first
+list|½|--|ⅷ|-|5
+list|abcdefghijklmnop .|abcdefghijklmnop|1|Variables|8
+tap|8
+toggle|Variables
+delete
+add|AsIs|B　abcdefghijklmnopqrstuvwxyz ⅷ\t
+left
+tap|1
+add|AsIs|é !\n½ ⅷ\n
+add|-|--　. 字\rⅷ　
+move|2|0
+right
+move|1|3
+right
+list|¥ 1 ⅷ|!|你好|AsIs|6
+move|3|3
+new
+add|AsIs|² --\r\nx1 你好　
+right
+list|B -- ， a a ，|，|😀|-|5
+tap|7
+tap|8
+add|Variables|Tab 
+delete
+add|Variables|字 你好 !\n
+tap|2
+right
+tap|3
+add|AsIs|
+move|5|5
+add|Variables|¥abcdefghijklmnopqrstuvwxyz 
+first
+toggle|Variables
+first
+list|ß B 字 x1|𠀀|B|Variables|6
+list|𠀀  abcdefghijklmnopq x 你好 𠀀|½|ß|AsIs|6
+left
+tap|0
+tap|7
+tap|0
+list| ! 你好 ß|²|a|Variables|6
+delete
+left
+add|AsIs|ßabcdefghijklmnopqrstuvwxyz ½\r\n
+left
+add|Variables|
+right
+tap|8
+add|-|a  ¥\r
+add|Variables|1\r\n
+add|-|!abcdefghijklmnopqrstuvwxyz 
+left
+tap|2
+first
+left
+first
+delete
+add|AsIs|1abcdefghijklmnopqrstuvwxyz 😀abcdefghijklmnopqrstuvwxyz 
+add|AsIs|B ٣ abcdefghijklmnopq 𠀀\r\n
+move|5|3
+toggle|AsIs
+tap|6
+toggle|AsIs
+first
+first
+tap|0
+list|1   a 😀|é|abcdefghijklmnop|Variables|4
+left
+add|AsIs|字 字\tß\nTab　
+list|ß abcdefghijklmnopq|abcdefghijklmnop|𠀀|Variables|2
+left
+toggle|AsIs
+tap|2
+add|Variables|abcdefghijklmnopq\t
+first
+tap|6
+tap|5
+new
+tap|1
+first
+move|4|6
+add|-|Tababcdefghijklmnopqrstuvwxyz 
+left
+first
+left
+add|AsIs|你好\n. 
+delete
+move|7|0
+move|5|1
+right
+right
+new
+tap|4
+tap|4
+right
+add|-|
+add|-|¥\t你好  
+tap|0
+tap|4
+left
+toggle|AsIs
+tap|4
+add|AsIs|，\t²\t
+add|-|!  a  
+new
+add|-|a abcdefghijklmnopq .\n1　
+list|abcdefghijklmnopq . 字 ٣|٣|abcdefghijklmnop|AsIs|2
+right
+tap|3
+add|-|，\n
+add|-|
+first
+add|AsIs|ⅷ　٣\r\n½ a\n
+delete
+first
+add|Variables|x 字 你好\r¥ 
+left
+add|Variables|.\t
+tap|2
+toggle|Variables
+delete
+list|$year ½|!|x1|AsIs|1
+add|AsIs|
+tap|7
+move|5|4
+list|ß 𠀀 你好 $year $year !|$year|你好|AsIs|1
+left
+tap|1
+move|0|6
+add|AsIs|
+delete
+tap|7
+right
+add|AsIs|
+tap|3
+move|3|4
+first
+list|½||ß|-|8
+right
+add|Variables|é  B 字 
+tap|3
+delete
+toggle|Variables
+add|-|😀  abcdefghijklmnopq 你好abcdefghijklmnopqrstuvwxyz 
+first
+tap|2
+add|AsIs|字 𠀀 😀 
+move|2|6
+list|!|你好|--|-|4
+delete
+tap|4
+toggle|AsIs
+tap|0
+move|6|6
+add|-|字  $yearabcdefghijklmnopqrstuvwxyz 
+tap|4
+left
+tap|2
+add|AsIs|你好　--  
+first
+move|4|0
+tap|5
+list|ⅷ a ¥|é|abcdefghijklmnopq|AsIs|3
+tap|3
+left
+list|x1|1|x|AsIs|4
+delete
+add|AsIs|
+toggle|Variables
+first
+tap|5
+list|$year abcdefghijklmnop 字 . 字 𠀀|ⅷ|x1|Variables|4
+tap|0
+right
+left
+add|-|--\r\n
+right
+add|-|
+toggle|Variables
+add|-|abcdefghijklmnopq abcdefghijklmnopqrstuvwxyz 
+first
+toggle|Variables
+add|AsIs|Tab\rⅷ abcdefghijklmnopq .  
+move|1|7
+left
+right
+left
+tap|1
+list|² a|ß|--|AsIs|5
+add|AsIs|¥　!\t  
+right
+first
+add|-|abcdefghijklmnopq 
+first
+right
+first
+list|Tab x1 abcdefghijklmnop ¥|.|$year|Variables|7
+tap|5
+move|4|1
+first
+add|Variables|😀 ß\t
+add|AsIs|ⅷ 
+delete
+add|-|é x . . 
+add|-|Tab\r
+add|Variables|
+move|5|5
+right
+tap|1
+tap|5
+tap|2
+first
+move|4|4
+add|AsIs|--　字 
+tap|5
+delete
+tap|2
+right
+add|Variables|
+tap|6
+tap|7
+right
+toggle|AsIs
+list|abcdefghijklmnopq ٣ 字 你好 𠀀 $year|$year|😀|-|5
+first
+add|-|𠀀abcdefghijklmnopqrstuvwxyz 😀\r\nB　
+tap|5
+add|Variables|😀\tabcdefghijklmnopq　abcdefghijklmnop 
+tap|1
+tap|4
+first
+left
+first
+tap|6
+list|a 1 字 𠀀|x1|Tab|Variables|8
+list|é 𠀀 Tab ¥ 1|B|你好|AsIs|1
+right
+add|AsIs|²abcdefghijklmnopqrstuvwxyz ß ٣\n
+right
+toggle|AsIs
+tap|8
+add|-|abcdefghijklmnopq  abcdefghijklmnop\n$year x1 
+tap|5
+add|AsIs|
+first
+tap|0
+add|AsIs|，\r\n
+add|AsIs|Tab  ß\n²　
+left
+toggle|AsIs
+right
+tap|5
+new
+add|-|
+left
+add|Variables|你好\n¥  
+toggle|Variables
+delete
+move|2|6
+first
+right
+tap|5
+add|-|1\n 
+tap|0
+right
+list|$year 😀 --|٣|x|AsIs|2
+toggle|AsIs
+add|AsIs|½\r\nⅷ abcdefghijklmnop ²\n
+left
+add|AsIs|Tab\r\na　
+right
+tap|1
+left
+add|-|abcdefghijklmnopq　
+toggle|AsIs
+add|Variables|abcdefghijklmnopabcdefghijklmnopqrstuvwxyz 
+move|1|6
+add|AsIs|ßabcdefghijklmnopqrstuvwxyz Tababcdefghijklmnopqrstuvwxyz 
+left
+tap|1
+tap|3
+tap|6
+tap|8
+tap|7
+list|é Tab abcdefghijklmnopq|B||Variables|4
+list||.|1|-|6
+add|Variables|aabcdefghijklmnopqrstuvwxyz 　
+right
+add|AsIs|abcdefghijklmnop　xabcdefghijklmnopqrstuvwxyz ⅷ 字\r\n
+left
+move|3|7
+tap|5
+add|-|
+list|x1 !|.|字|-|7
+add|AsIs|½abcdefghijklmnopqrstuvwxyz 字\r\n
+tap|4
+add|AsIs|! 
+delete
+add|-|
+tap|3
+add|Variables|abcdefghijklmnopq ，abcdefghijklmnopqrstuvwxyz x\n
+list|x1 -- 1 ß !||𠀀|Variables|7
+left
+add|-|²\té  
+list|é ²|字|x1|AsIs|1
+add|-|字\t é\n
+add|AsIs|½ 1 😀\n
+first
+tap|3
+move|4|4
+add|Variables|
+delete
+toggle|AsIs
+delete
+right
+list|字|x|abcdefghijklmnopq|Variables|6
+add|-|𠀀  ß x -- 
+list|٣ $year|，|你好|-|7
+tap|4
+add|AsIs|abcdefghijklmnopq  x  ½ 
+tap|4
+delete
+list|1 1 abcdefghijklmnopq $year Tab|¥|B|Variables|8
+first
+tap|7
+right
+tap|0
+add|Variables|ß　你好abcdefghijklmnopqrstuvwxyz ß ß 
+tap|0
+add|AsIs|， 
+tap|7
+add|AsIs|abcdefghijklmnopabcdefghijklmnopqrstuvwxyz --\r\néabcdefghijklmnopqrstuvwxyz 
+list| a abcdefghijklmnopq ² Tab 😀|x|¥|-|2
+tap|3
+tap|1
+toggle|Variables
+add|Variables|a\nB  1\r$yearabcdefghijklmnopqrstuvwxyz 
+right
+first
+move|7|3
+right
+move|3|1
+list|x1 B abcdefghijklmnop abcdefghijklmnopq $year ，|1|ß|-|1
+add|-|é ⅷ\r\n😀 ! 
+right
+tap|3
+toggle|AsIs
+first
+add|Variables|é\n² ⅷ\t
+add|-|abcdefghijklmnopqabcdefghijklmnopqrstuvwxyz ß\t
+move|0|0
+toggle|AsIs
+add|-|你好 \n
+toggle|Variables
+new
+tap|1
+tap|5
+left
+delete
+tap|7
+tap|3
+first
+add|-|ⅷ  é\n
+tap|5
+move|4|7
+move|3|4
+toggle|Variables
+tap|2
+move|6|2
+toggle|Variables
+right
+delete
+first
+add|AsIs|
+add|-|Tab\r
+add|Variables| ٣\rⅷ　😀\r
+tap|8
+add|Variables|
+tap|6
+list|٣ 𠀀|x||-|7
+add|Variables|٣ 
+right
+add|-|abcdefghijklmnop\tx\rⅷ\n
+tap|8
+tap|0
+tap|6
+tap|1
+left
+toggle|AsIs
+left
+add|Variables|٣  ß\r$year　
+new
+move|1|5
+right
+add|Variables|字　²\r\n²  😀abcdefghijklmnopqrstuvwxyz 
+add|-|B\r\n!　
+right
+tap|1
+delete
+toggle|AsIs
+add|Variables|é\n  
+toggle|AsIs
+add|Variables|\rⅷ\r½ 
+list|字 !|.|B|Variables|6
+right
+move|3|2
+add|Variables|ß\r$yearabcdefghijklmnopqrstuvwxyz é\r\n， 
+add|Variables|B 
+add|AsIs|
+right
+delete
+move|3|5
+tap|1
+toggle|AsIs
+add|AsIs|x\r𠀀abcdefghijklmnopqrstuvwxyz 
+toggle|AsIs
+add|-|你好\r， .\r\nabcdefghijklmnop\r
+tap|5
+tap|4
+add|AsIs|B\r\n字\t
+left
+tap|5
+list||😀|.|AsIs|2
+tap|3
+add|Variables|Tab  
+toggle|Variables
+first
+add|Variables|ⅷabcdefghijklmnopqrstuvwxyz x　-- 1 
+add|Variables|Tab ٣  
+add|Variables|
+list|x1 abcdefghijklmnopq|é|B|Variables|3
+list|²|Tab|字|-|6
+tap|2
+toggle|Variables
+add|AsIs|，\n¥ x1 abcdefghijklmnop\r\n
+tap|5
+left
+new
+delete
+right
+tap|7
+tap|5
+list|abcdefghijklmnopq 你好 abcdefghijklmnopq 😀 B ß|1|!|AsIs|5
+tap|5
+add|-|¥\r，abcdefghijklmnopqrstuvwxyz 
+first
+left
+toggle|AsIs
+add|Variables|. 
+move|0|2
+move|2|0
+right
+list|!||𠀀|-|4
+tap|5
+add|AsIs|B 
+add|-|abcdefghijklmnopq  !abcdefghijklmnopqrstuvwxyz x1　
+toggle|AsIs
+add|AsIs|٣ a\r
+delete
+add|Variables|$year\r
+add|AsIs|
+tap|0
+add|-|
+left
+move|5|6
+first
+right
+add|-|ⅷabcdefghijklmnopqrstuvwxyz ， 
+list|abcdefghijklmnopq abcdefghijklmnop|字|ⅷ|-|5
+add|AsIs|½\r\n字\r\n
+add|Variables|Tab  字  ，\r\n$year\t
+left
+right
+list|. ٣ |x|x|-|8
+add|Variables|² ٣abcdefghijklmnopqrstuvwxyz 
+left
+add|Variables|!abcdefghijklmnopqrstuvwxyz x\r\n
+first
+delete
+add|-|\tTab 
+toggle|AsIs
+tap|2
+list|abcdefghijklmnopq|😀|你好|Variables|4
+move|3|7
+toggle|Variables
+first
+move|7|4
+right
+delete
+delete
+delete
+add|Variables|1 
+list|abcdefghijklmnop abcdefghijklmnopq ⅷ 1 x é|x|½|AsIs|5
+tap|1
+add|AsIs|
+add|Variables|.\tß\r\nx\r\n. 
+add|AsIs|a  
+left
+add|AsIs|!\r\n　.\r\n
+right
+first
+left
+move|1|2
+first
+add|Variables|𠀀abcdefghijklmnopqrstuvwxyz ! 
+move|4|2
+add|AsIs|
+left
+list|B 字 ٣ ¥ ⅷ|²|𠀀|-|2
+tap|0
+delete
+tap|2
+toggle|AsIs
+right
+list|¥ ½|abcdefghijklmnopq|你好|Variables|4
+left
+tap|7
+right
+add|AsIs|𠀀\r\n. 
+tap|0
+right
+move|0|6
+right
+right
+left
+first
+move|7|6
+delete
+right
+tap|0
+toggle|Variables
+delete
+toggle|AsIs
+right
+tap|1
+right
+delete
+move|3|1
+left
+list|， 1 é ，|x|𠀀|-|2
+first
+list|B 😀||--|AsIs|2
+list|字|1|.|AsIs|4
+add|AsIs|²\r\nß\rTab\t字　
+first
+add|AsIs|$yearabcdefghijklmnopqrstuvwxyz ⅷ\t你好\ta\n
+delete
+tap|3
+add|AsIs|x1 ß 
+delete
+move|4|0
+toggle|Variables
+tap|2
+left
+toggle|AsIs
+delete
+add|Variables|½\r
+tap|5
+right
+tap|7
+left
+move|1|5
+add|Variables|ⅷ abcdefghijklmnopq 
+move|1|2
+right
+tap|3
+list||x1|B|AsIs|7
+first
+first
+right
+tap|0
+toggle|Variables
+left
+move|1|2
+first
+toggle|AsIs
+delete
+first
+left
+add|-|
+left
+tap|0
+first
+list||.|，|Variables|2
+add|Variables|abcdefghijklmnopq ! 
+left
+move|6|3
+tap|7
+tap|0
+tap|7
+delete
+move|4|6
+add|Variables|
+left
+add|AsIs|Tab  你好 字　
+left
+tap|4
+new
+right
+add|Variables|--\r\n𠀀\n
+right
+right
+first
+toggle|AsIs
+left
+list|B x1 字 a !|1|½|Variables|6
+tap|3
+delete
+toggle|Variables
+tap|4
+first
+add|-|😀\ta\t
+tap|6
+tap|7
+left
+first
+left
+toggle|Variables
+first
+tap|3
+tap|5
+tap|7
+tap|7
+toggle|AsIs
+tap|6
+delete
+list|é a abcdefghijklmnopq . ¥|字|😀|-|7
+tap|8
+first
+first
+add|-|--abcdefghijklmnopqrstuvwxyz x　
+right
+first
+first
+add|-|😀 a\n
+add|-|abcdefghijklmnopq\rabcdefghijklmnopq\nabcdefghijklmnopqabcdefghijklmnopqrstuvwxyz  
+add|Variables|٣\r¥  
+toggle|Variables
+add|-|\té 
+tap|6
+add|Variables|ⅷ\r\n.\t
+move|2|0
+list|½ . -- abcdefghijklmnopq é .|ⅷ|!|Variables|4
+first
+add|AsIs|abcdefghijklmnop\r½ B 
+toggle|Variables
+add|Variables|a\rⅷabcdefghijklmnopqrstuvwxyz B 
+first
+first
+left
+toggle|Variables
+add|-|٣ 字  abcdefghijklmnop　
+add|-|ⅷ x  ß\ta 
+move|6|1
+tap|1
+first
+toggle|AsIs
+toggle|Variables
+first
+tap|4
+tap|4
+list||é|abcdefghijklmnopq|AsIs|4
+add|-|你好\r\n你好\r你好\r\n，abcdefghijklmnopqrstuvwxyz 
+add|Variables|$year　
+left
+move|5|2
+move|5|7
+tap|4
+add|Variables|
+left
+tap|2
+right
+add|-|½ !　， 
+left
+add|-|B\r\n!  字 
+add|Variables|Tab\r\nß 
+move|7|6
+add|-|\r٣ ⅷ\nB\t
+move|7|5
+left
+add|-|Tab　¥　abcdefghijklmnop\r
+add|-|aabcdefghijklmnopqrstuvwxyz a  abcdefghijklmnopq 
+first
+right
+add|-|x1  \t
+right
+list|😀 你好 😀 你好 ٣ ½|你好|²|Variables|8
+tap|8
+right
+add|Variables|😀 
+toggle|Variables
+list|Tab ٣ ²|$year|1|Variables|7
+delete
+right
+add|Variables|ß\r字  
+move|7|0
+add|-|
+move|6|6
+first
+add|-|😀\r
+left
+right
+tap|8
+add|-|
+list|abcdefghijklmnopq --|字|😀|Variables|6
+list|😀 ， ⅷ -- ²|abcdefghijklmnop|ⅷ|Variables|8
+left
+tap|0
+delete
+first
+right
+move|3|3
+right
+tap|4
+delete
+delete
+delete
+toggle|Variables
+move|7|0
+right
+toggle|Variables
+first
+add|-|1  1　abcdefghijklmnopq  
+add|-|𠀀　
+first
+add|AsIs|$year\r\n字abcdefghijklmnopqrstuvwxyz 　
+add|AsIs|.abcdefghijklmnopqrstuvwxyz ½\t!　
+toggle|Variables
+move|6|6
+list|abcdefghijklmnopq 😀 ² --|!|.|AsIs|3
+move|1|0
+left
+add|-|ⅷ\t.\t，\n，　
+left
+list|. ٣|𠀀|Tab|AsIs|6
+add|AsIs|\tabcdefghijklmnop　
+add|AsIs|
+toggle|Variables
+tap|3
+toggle|Variables
+toggle|Variables
+left
+tap|2
+add|AsIs|ß\r
+delete
+toggle|Variables
+right
+toggle|AsIs
+add|-|$year 
+add|-|字  x1\r\n
+left
+add|-|B　， 你好 Tab\t
+first
+delete
+right
+toggle|Variables
+tap|0
+add|Variables|.\nB　.abcdefghijklmnopqrstuvwxyz 
+list|x1 a ¥ B|.|abcdefghijklmnopq|AsIs|4
+add|Variables|¥\rB 𠀀\r😀　
+toggle|AsIs
+delete
+add|-|
+toggle|Variables
+move|6|6
+toggle|Variables
+left
+toggle|Variables
+left
+toggle|AsIs
+toggle|Variables
+left
+right
+first
+add|-|字  x\t𠀀\n
+add|-|ß\rß\n
+delete
+delete
+first
+left
+toggle|AsIs
+move|2|1
+left
+toggle|Variables
+list|² ，|x1|你好|AsIs|8
+add|-|abcdefghijklmnopq　٣ 😀 a\r\n
+tap|4
+toggle|AsIs
+left
+right
+tap|1
+list|Tab ٣ x ， x|你好|你好|-|3
+list|é|，|²|-|8
+right
+move|5|1
+add|AsIs|٣ 
+add|AsIs|$year ， ½\r
+tap|5
+add|-|
+first
+add|Variables| Tab B 
+toggle|Variables
+delete
+move|1|6
+tap|4
+add|Variables|¥\nabcdefghijklmnopq　
+move|0|3
+list|x|٣|ß|AsIs|4
+first
+left
+move|4|2
+right
+new
+first
+add|-|B  ٣\t
+first
+move|3|0
+add|Variables|$year\r\n，\rB  
+add|Variables|abcdefghijklmnop --abcdefghijklmnopqrstuvwxyz x\nabcdefghijklmnopabcdefghijklmnopqrstuvwxyz 
+tap|1
+tap|5
+right
+right
+list|x 字 ½|字|，|AsIs|2
+tap|7
+add|-|--\r¥ 
+tap|6
+add|AsIs|
+toggle|Variables
+right
+left
+move|2|5
+right
+delete
+add|Variables|½\rB a  𠀀abcdefghijklmnopqrstuvwxyz 
+right
+tap|1
+add|Variables|B  
+tap|4
+right
+toggle|Variables
+add|AsIs|
+left
+add|-|你好\t你好  
+move|1|7
+list|. ² é 𠀀 ß x|¥|ⅷ|Variables|6
+move|5|5
+tap|0
+add|AsIs|1\né　𠀀 ²\n
+first
+right
+toggle|Variables
+tap|0
+delete
+toggle|AsIs
+tap|6
+move|1|5
+first
+add|Variables|½  1　
+left
+right
+first
+toggle|Variables
+right
+delete
+right
+add|Variables|𠀀\r\na  a　
+move|2|4
+left
+toggle|Variables
+right
+move|1|4
+right
+delete
+add|Variables|--　x 1\r\n
+left
+add|AsIs|é\t
+tap|6
+add|-|
+add|-|.  
+add|-|--\r
+add|-|
+move|7|3
+toggle|AsIs
+move|0|6
+list||x1|é|AsIs|4
+list|字 -- 𠀀|.|.|AsIs|6
+first
+move|0|0
+left
+toggle|Variables
+first
+delete
+right
+add|-|!\nß\n
+add|Variables|\rabcdefghijklmnopq\tB 
+tap|3
+tap|5
+tap|0
+left
+left
+add|-|
+list||!||Variables|8
+list|abcdefghijklmnopq ٣|²|x1|Variables|3
+add|-|1\ré\n. B 
+left
+toggle|AsIs
+right
+add|AsIs|abcdefghijklmnop\nabcdefghijklmnopq  ²\n
+right
+toggle|AsIs
+right
+tap|5
+add|-|😀 
+add|AsIs|²abcdefghijklmnopqrstuvwxyz x　1 ²　
+tap|1
+tap|5
+list|你好 ½ --|abcdefghijklmnopq|abcdefghijklmnop|AsIs|6
+add|-|é ß !\r
+tap|8
+add|AsIs|B　
+move|3|1
+first
+list|a x1|𠀀|你好|-|1
+left
+add|-|Tab　½abcdefghijklmnopqrstuvwxyz $year\r\nxabcdefghijklmnopqrstuvwxyz 
+move|3|6
+add|Variables|x .\n--　
+right
+first
+add|AsIs|¥  --  ٣\t
+left
+add|AsIs|
+move|3|1
+tap|8
+move|7|7
+right
+list|-- ¥|--|²|-|2
+tap|4
+first
+left
+add|Variables|abcdefghijklmnop\nß\nx\n
+first
+list|$year ٣ 字 ٣ ，|😀||Variables|6
+delete
+tap|5
+add|Variables|½abcdefghijklmnopqrstuvwxyz ß 
+add|Variables|1\tB\n𠀀　
+delete
+delete
+first
+tap|0
+add|AsIs|x1　😀 
+list|-- Tab ⅷ x|x|²|AsIs|7
+first
+tap|8
+right
+add|-|abcdefghijklmnopqrstuvwxyz abcdefghijklmnop\t你好 $year　
+right
+add|-|
+list|字|é|--|Variables|7
+add|-|é　
+left
+left
+left
+move|6|1
+left
+list|² x1  -- 字 B|abcdefghijklmnop|1|Variables|4
+left
+tap|2
+tap|7
+toggle|Variables
+tap|4
+right
+tap|3
+list|¥ ¥ ٣ ⅷ|x|abcdefghijklmnop|Variables|4
+add|Variables|你好　
+tap|7
+first
+tap|4
+add|Variables|$year  
+add|AsIs|٣　ⅷ　
+add|AsIs|a\n
+delete
+add|Variables|abcdefghijklmnop　1\r\n
+tap|8
+right
+first
+add|Variables|
+list|𠀀 $year Tab 😀 abcdefghijklmnop a|½|x|-|6
+move|1|0
+move|3|1
+add|Variables|é 
+add|Variables|x\r1  
+tap|5
+add|AsIs|x ²\n!\r\n٣ 
+list|abcdefghijklmnop 字  ¥ . ²|abcdefghijklmnopq|𠀀|AsIs|7
+left
+delete
+toggle|Variables
+list|! 1 ² abcdefghijklmnop ²|é|1|Variables|2
+delete
+add|-|
+first
+delete
+list| a 字 1|x|abcdefghijklmnop|Variables|1
+add|-|abcdefghijklmnopq 
+first
+add|Variables|é　!　
+right
+delete
+left
+tap|3
+move|4|0
+tap|7
+tap|4
+toggle|Variables
+right
+first
+delete
+first
+toggle|AsIs
+move|6|5
+tap|5
+tap|7
+move|7|2
+add|-|字\r
+first
+tap|7
+tap|3
+left
+add|Variables|😀 
+delete
+tap|5
+right
+left
+toggle|AsIs
+add|-|! . 1 
+tap|2
+tap|1
+delete
+list|𠀀|ß|!|-|1
+add|Variables|𠀀\t
+left
+list|$year ⅷ 𠀀|.|x1|AsIs|1
+toggle|Variables
+tap|0
+add|-|Tababcdefghijklmnopqrstuvwxyz ß　𠀀 
+list|ⅷ $year|x|ⅷ|Variables|4
+first
+toggle|AsIs
+delete
+list|-- ! é ½|é|abcdefghijklmnopq|-|4
+add|-|²\tx1　
+toggle|Variables
+delete
+move|6|0
+move|0|0
+add|AsIs|a Tab　² ½ 
+first
+move|3|4
+list|ß abcdefghijklmnop abcdefghijklmnopq x|你好|ß|-|2
+tap|7
+right
+add|-|字\r你好\r\n𠀀\r\nß 
+add|-|
+list|abcdefghijklmnop -- x1 ， ， x1|1|你好|Variables|2
+add|Variables|٣ 你好abcdefghijklmnopqrstuvwxyz . ß\r
+list|Tab|.|a|Variables|3
+left
+move|0|6
+move|3|6
+tap|4
+left
+add|-|，　
+toggle|AsIs
+first
+add|Variables|
+new
+left
+add|-|x1abcdefghijklmnopqrstuvwxyz abcdefghijklmnopq 
+add|-|² Tab\rx1\r\n
+list|x ， ½|abcdefghijklmnop|你好|Variables|4
+add|-|$year　--  
+tap|6
+add|Variables|1 😀 ⅷ\r\n
+right
+add|Variables|! 
+add|AsIs|字\r\n
+add|AsIs|
+left
+move|4|7
+tap|1
+list|，|Tab|abcdefghijklmnopq|-|6
+right
+add|-|x1\r\n，\nBabcdefghijklmnopqrstuvwxyz 
+list|²||😀|-|7
+toggle|Variables
+add|-|
+move|1|1
+add|Variables|ß\r
+add|AsIs|x1 
+toggle|AsIs
+add|-|abcdefghijklmnop $year 
+add|Variables|ß 
+left
+add|-|$year\n 1\r$year　
+tap|6
+delete
+tap|0
+add|AsIs|!  
+left
+list|a|¥|，|Variables|8
+left
+delete
+first
+move|3|0
+right
+move|5|1
+toggle|AsIs
+delete
+add|-|
+add|-|， 字  😀 
+toggle|AsIs
+tap|7
+add|AsIs|\rⅷ é\r
+add|Variables|
+add|-|abcdefghijklmnop $year\nx 
+list|é ٣|x|😀|-|8
+list|¥ --|²|²|-|2
+list|½ 字|你好|，|AsIs|5
+delete
+toggle|AsIs
+left
+list|字 ٣ ! x1 ! 😀|é|abcdefghijklmnopq|-|8
+toggle|Variables
+right
+left
+add|Variables|ⅷ 😀\r¥ ß\r\n
+tap|5
+tap|6
+tap|3
+move|2|5
+move|4|5
+tap|0
+left
+move|0|0
+add|-|x1　²\r
+toggle|AsIs
+add|AsIs|字abcdefghijklmnopqrstuvwxyz 
+add|AsIs|! ß\r\nⅷ é\r\n
+delete
+right
+first
+add|Variables|1  !  ! 
+toggle|Variables
+add|AsIs|字abcdefghijklmnopqrstuvwxyz !　
+add|-|¥\r\nTababcdefghijklmnopqrstuvwxyz ²\r𠀀\t
+move|3|7
+first
+first
+add|-|½　字 Tab\t¥ 
+add|Variables|你好\t
+toggle|AsIs
+add|-|
+add|AsIs|　
+add|Variables|.abcdefghijklmnopqrstuvwxyz 
+add|-|é\ré  --  
+left
+toggle|AsIs
+delete
+tap|6
+first
+right
+list|! 𠀀 ⅷ ¥ abcdefghijklmnopq|𠀀|𠀀|Variables|1
+tap|4
+add|-|你好\r\n
+add|-|
+list||Tab|x|AsIs|4
+add|AsIs|𠀀 
+left
+delete
+list|B|B|B|Variables|4
+add|-|
+add|AsIs|abcdefghijklmnopq\rB 
+move|4|6
+toggle|AsIs
+right
+tap|6
+right
+add|-|
+add|AsIs|ⅷ 1\n  ⅷ 
+delete
+toggle|AsIs
+list|ⅷ ß ⅷ é 字 ¥|你好|²|-|6
+add|AsIs|
+add|-|，\t
+move|2|7
+tap|1
+left
+right
+delete
+add|Variables|²　é 字 B 
+delete
+move|6|0
+first
+first
+right
+right
+toggle|Variables
+first
+delete
+add|-|
+tap|4
+new
+left
+move|6|7
+list|² ¥ x||٣|AsIs|4
+right
+left
+add|Variables|，\n.\t
+left
+tap|4
+toggle|AsIs
+list|x1 ß|ß||Variables|4
+move|6|0
+toggle|Variables
+add|-|½\r\n𠀀abcdefghijklmnopqrstuvwxyz 
+move|4|2
+add|Variables|Tab ， 1\n
+first
+add|Variables|abcdefghijklmnopq  Babcdefghijklmnopqrstuvwxyz x1\tB\r\n
+tap|3
+tap|8
+tap|8
+list||abcdefghijklmnopq|²|AsIs|1
+move|5|4
+toggle|Variables
+delete
+toggle|Variables
+move|3|2
+first
+left
+add|Variables|!\r\nⅷabcdefghijklmnopqrstuvwxyz ½ 
+toggle|AsIs
+add|AsIs|!\t𠀀 ¥\r\n
+right
+first
+move|5|4
+first
+left
+delete
+toggle|AsIs
+tap|4
+right
+left
+delete
+add|AsIs|😀abcdefghijklmnopqrstuvwxyz B　
+first
+move|3|0
+move|1|5
+move|7|1
+add|AsIs|Tab\r\n
+add|-|字 Tab ⅷ　Babcdefghijklmnopqrstuvwxyz 
+add|AsIs|
+move|0|7
+left
+tap|0
+tap|6
+tap|1
+left
+first
+right
+toggle|Variables
+list||é|٣|AsIs|7
+add|AsIs|¥\r
+add|AsIs|-- x1\txabcdefghijklmnopqrstuvwxyz é  
+add|-|²\r\n字\tabcdefghijklmnop\n
+left
+list|a ， abcdefghijklmnop|x1|!|Variables|1
+tap|3
+left
+tap|0
+move|0|6
+tap|3
+left
+add|Variables|x1 Tab　
+add|-|
+tap|7
+move|3|7
+add|-|éabcdefghijklmnopqrstuvwxyz 𠀀 字  
+left
+move|7|1
+list|ⅷ é -- ß|é|٣|-|3
+add|-|字abcdefghijklmnopqrstuvwxyz Tab 
+move|4|1
+add|AsIs|
+toggle|Variables
+add|Variables|ß\n
+move|7|1
+delete
+delete
+tap|2
+tap|7
+toggle|AsIs
+left
+right
+toggle|AsIs
+add|AsIs|字\r\n\t字abcdefghijklmnopqrstuvwxyz 
+list|²|é|x1|AsIs|2
+delete
+left
+delete
+move|6|1
+move|4|3
+toggle|AsIs
+add|Variables|abcdefghijklmnop　
+delete
+tap|1
+tap|2
+add|Variables|٣\r\n٣abcdefghijklmnopqrstuvwxyz 你好　
+right
+delete
+first
+tap|6
+tap|0
+list|ⅷ ! x 😀|$year|B|AsIs|8
+add|-|，\ré  ¥abcdefghijklmnopqrstuvwxyz 1\r\n
+add|Variables|
+left
+toggle|Variables
+tap|5
+add|AsIs|
+toggle|Variables
+add|Variables|😀 .  
+toggle|Variables
+add|-|
+add|-|a 
+add|-|٣  
+left
+add|AsIs|
+delete
+first
+list|ⅷ x a|ß|!|-|1
+add|-|x1\r\n$yearabcdefghijklmnopqrstuvwxyz 
+list|abcdefghijklmnop|𠀀|²|-|6
+add|-|$year 
+add|Variables|abcdefghijklmnopabcdefghijklmnopqrstuvwxyz 
+move|3|2
+move|5|3
+move|5|2
+left
+add|-|Tab　字　²  --\r
+move|4|6
+add|Variables|²abcdefghijklmnopqrstuvwxyz B\t1\t٣  
+list|½ ， ⅷ|٣||AsIs|3
+delete
+add|Variables|
+tap|4
+toggle|Variables
+first
+add|AsIs|𠀀 😀\n
+toggle|AsIs
+tap|4
+toggle|AsIs
+tap|4
+add|Variables|¥  abcdefghijklmnopq\n$yearabcdefghijklmnopqrstuvwxyz \r
+add|-|B　
+tap|0
+toggle|AsIs
+left
+first
+add|-|abcdefghijklmnop x\t² 
+delete
+tap|5
+left
+move|1|1
+move|6|5
+tap|7
+add|AsIs|， . x1\t
+list|² !|ⅷ|a|-|3
+first
+delete
+list|B x1 𠀀|x1|a|-|3
+list|你好|²|٣|AsIs|3
+tap|1
+tap|2
+tap|5
+right
+list|²|²||Variables|2
+first
+left
+tap|3
+add|-|𠀀\r٣ 字\t½ 
+toggle|Variables
+toggle|AsIs
+first
+first
+add|AsIs|x\r
+first
+add|-|! --abcdefghijklmnopqrstuvwxyz --  
+right
+move|4|2
+right
+right
+add|-|\r
+add|AsIs|abcdefghijklmnop\r!\r\n½\tTab 
+left
+add|-|𠀀　é\n\ré\r
+right
+tap|6
+toggle|AsIs
+tap|6
+list||¥|x1|AsIs|3
+tap|3
+first
+left
+add|-|½　ß\r\n
+add|Variables|abcdefghijklmnopq　abcdefghijklmnop　
+left
+right
+add|Variables|B\rⅷ 
+add|AsIs|$year\nxabcdefghijklmnopqrstuvwxyz x1 
+left
+delete
+add|Variables|.\n$yearabcdefghijklmnopqrstuvwxyz 
+delete
+move|1|4
+first
+toggle|Variables
+add|Variables|
+toggle|AsIs
+list|x1 ٣ $year 😀 é 1|٣|1|Variables|6
+add|Variables|abcdefghijklmnopqrstuvwxyz 
+add|AsIs|ⅷ 
+list|x1 abcdefghijklmnopq x1 ² --||ⅷ|Variables|5
+add|Variables|½\r😀 𠀀 ! 
+left
+tap|2
+add|AsIs|²\t½\r\n¥\r\nTababcdefghijklmnopqrstuvwxyz 
+delete
+delete
+add|AsIs|ß x1 x 
+first
+tap|6
+first
+move|2|0
+move|2|2
+move|2|2
+add|Variables|--　--\r
+new
+move|2|6
+tap|5
+list|¥ ٣ x . abcdefghijklmnopq|字|ß|Variables|3
+delete
+delete
+add|Variables|x1 1 𠀀abcdefghijklmnopqrstuvwxyz ⅷ　
+add|Variables|a abcdefghijklmnop\r¥\n
+move|5|5
+list||abcdefghijklmnopq|abcdefghijklmnop|AsIs|1
+right
+tap|0
+new
+list|𠀀 .|é||Variables|7
+first
+list|$year 字|x1|1|-|1
+add|AsIs|字 $year\r\n
+tap|6
+tap|1
+delete
+delete
+add|AsIs|--   
+move|3|2
+move|1|1
+tap|3
+left
+list||ⅷ|，|AsIs|5
+add|AsIs|
+tap|0
+tap|8
+first
+right
+add|Variables|²　ß 
+toggle|AsIs
+add|AsIs|ⅷ\r½ 
+add|AsIs|a ½　　abcdefghijklmnopq\r
+right
+move|3|3
+first
+add|AsIs|ßabcdefghijklmnopqrstuvwxyz abcdefghijklmnop .\t
+add|Variables|abcdefghijklmnopabcdefghijklmnopqrstuvwxyz ²　
+delete
+left
+toggle|Variables
+toggle|AsIs
+new
+left
+left
+add|Variables|ß abcdefghijklmnopq 
+add|AsIs|é abcdefghijklmnop\r\nⅷabcdefghijklmnopqrstuvwxyz 1\r
+new
+left
+first
+first
+add|Variables|
+move|4|3
+list|字 B ² abcdefghijklmnop|--|.|AsIs|4
+add|-|ß 1\n abcdefghijklmnop 
+tap|2
+move|2|5
+left
+add|-|Tab　
+tap|4
+delete
+move|0|7
+tap|5
+add|Variables|é 
+move|0|0
+tap|5
+list|a -- 字 !|¥|٣|AsIs|8
+add|-|ß\n¥  😀\rB\t
+add|AsIs|x 
+delete
+add|-|\n，  
+left
+toggle|Variables
+move|4|3
+delete
+list|x 1 𠀀 ß . ，|²|$year|-|1
+delete
+first
+tap|3
+first
+move|4|7
+tap|2
+list|x x x ½|x1|ⅷ|-|5
+tap|0
+list|² ² $year ²|x1|--|AsIs|8
+move|6|3
+first
+delete
+toggle|AsIs
+toggle|Variables
+left
+delete
+right
+list|½ $year|你好|abcdefghijklmnop|AsIs|2
+add|AsIs|
+tap|1
+move|0|4
+add|AsIs|
+delete
+move|1|6
+list|٣ ， 你好 -- ½ ß|1|ⅷ|-|1
+move|5|1
+right
+toggle|Variables
+new
+toggle|AsIs
+add|Variables|😀 
+list|B 字 ，|$year|😀|Variables|8
+toggle|AsIs
+list|--|a|abcdefghijklmnopq|Variables|4
+add|Variables|²abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqabcdefghijklmnopqrstuvwxyz x1　a\r
+right
+tap|7
+delete
+delete
+list|Tab|²|!|-|6
+new
+tap|3
+right
+right
+new
+toggle|AsIs
+add|Variables|a 
+tap|7
+delete
+list|$year  ß 你好|𠀀|é|-|7
+first
+add|AsIs|ß x1 
+right
+right
+new
+tap|8
+list|B ٣ abcdefghijklmnop|𠀀|ß|-|7
+add|AsIs|ß x1\rabcdefghijklmnopq é 
+first
+add|Variables|x\r\n
+toggle|Variables
+toggle|AsIs
+list|x ⅷ ， |，|字|Variables|8
+add|AsIs|
+tap|4
+left
+first
+tap|3
+tap|0
+add|Variables|
+right
+add|-|字\r\nß 
+add|Variables|abcdefghijklmnop ⅷ　½\t你好 
+tap|8
+left
+move|1|4
+delete
+add|-|😀 
+list|你好 😀||字|AsIs|6
+toggle|AsIs
+tap|1
+move|1|0
+add|Variables|，abcdefghijklmnopqrstuvwxyz 字 你好\r\n
+toggle|Variables
+toggle|AsIs
+right
+left
+delete
+left
+tap|8
+first
+list| 𠀀|1|!|Variables|2
+delete
+tap|1
+delete
+move|5|3
+right
+add|-|
+left
+add|-|²\t， 𠀀　Tab\r\n
+tap|0
+add|-|½  ½  
+add|-|字\rxabcdefghijklmnopqrstuvwxyz \r\nx1abcdefghijklmnopqrstuvwxyz 
+add|AsIs|abcdefghijklmnopq 
+tap|6
+add|AsIs|
+add|AsIs|abcdefghijklmnop 
+move|3|1
+tap|8
+right
+add|-|
+new
+move|4|4
+right
+first
+toggle|Variables
+tap|5
+right
+list|¥ ß . 1||²|-|1
+right
+list||abcdefghijklmnop|¥|-|4
+right
+add|-|你好\r
+left
+move|3|3
+add|Variables|abcdefghijklmnopq　
+toggle|Variables
+toggle|Variables
+move|1|4
+list|. 你好 x abcdefghijklmnop|ß|，|-|2
+tap|0
+delete
+first
+list|𠀀|.|ß|-|3
+move|4|3
+first
+add|Variables|
+tap|6
+add|AsIs|字\t
+move|0|3
+add|-|B B　$yearabcdefghijklmnopqrstuvwxyz 
+tap|4
+add|AsIs|¥\r\n，\t
+toggle|AsIs
+delete
+move|5|2
+left
+move|4|6
+list|-- 你好 .  你好 .|字|٣|Variables|2
+first
+delete
+move|5|2
+move|5|7
+list||x|B|AsIs|6
+move|5|4
+tap|8
+toggle|Variables
+delete
+first
+delete
+add|-|
+left
+list|x1 a 😀 a x --|1|!|Variables|7
+add|AsIs|²\r\n. !\r\n$year\r\n
+list||½|B|Variables|4
+toggle|Variables
+tap|5
+delete
+right
+tap|5
+delete
+right
+delete
+delete
+add|Variables|字 ! 
+right
+add|Variables|a\r
+toggle|AsIs
+tap|3
+list||，|a|AsIs|6
+delete
+list|x1 𠀀|.|--|Variables|5
+tap|0
+tap|7
+right
+list|1|٣|ß|AsIs|6
+tap|0
+add|-|1 😀\r\n٣abcdefghijklmnopqrstuvwxyz ⅷabcdefghijklmnopqrstuvwxyz 
+delete
+tap|0
+move|0|6
+list|٣ 字 x1 1 x1 é||!|Variables|5
+add|Variables|a　，\t
+toggle|AsIs
+add|AsIs|.  
+move|7|5
+delete
+toggle|AsIs
+add|-|你好\nß\r\n😀\rß 
+move|3|3
+left
+left
+tap|1
+add|-|¥\rx1 --\n¥abcdefghijklmnopqrstuvwxyz 
+tap|7
+list|你好 你好 B 字|😀|é|Variables|8
+list|²|a|abcdefghijklmnopq|-|6
+tap|1
+move|1|4
+right
+add|AsIs|
+tap|2
+first
+delete
+left
+toggle|Variables
+add|Variables|𠀀  
+add|AsIs|
+first
+toggle|AsIs
+list||abcdefghijklmnop|é|AsIs|8
+add|AsIs|   
+toggle|Variables
+list|abcdefghijklmnop . ! ¥ ¥|字|é|AsIs|4
+add|Variables|
+left
+tap|1
+first
+list|.|²|x1|-|6
+toggle|Variables
+toggle|AsIs
+right
+list|字 1 你好 x !|é|x|AsIs|1
+tap|2
+new
+add|Variables|٣ ß abcdefghijklmnop\r\n
+tap|4
+left
+list|abcdefghijklmnopq 1 😀|𠀀||-|5
+add|Variables|ß ٣ abcdefghijklmnopq\r\n
+first
+right
+tap|1
+add|AsIs|é\r\n1  
+add|Variables|
+move|7|1
+tap|3
+delete
+tap|7
+move|1|0
+first
+add|AsIs|
+move|5|6
+first
+add|Variables| $year é\r
+tap|1
+add|AsIs|
+tap|0
+tap|8
+left
+first
+tap|4
+tap|6
+list|你好 ß x1 é|，|ⅷ|AsIs|1
+list||.|ß|-|8
+first
+tap|6
+list|x1 1|½|$year|-|4
+delete
+add|Variables|¥\n
+move|3|0
+delete
+add|AsIs|B\rß\r\n
+tap|0
+list|-- 你好 B|!|1|-|2
+delete
+add|Variables|
+toggle|AsIs
+add|AsIs|
+move|7|2
+right
+list|½ x1 Tab ⅷ|x1|é|Variables|4
+first
+add|AsIs|😀\r， 
+add|Variables|
+list|² x abcdefghijklmnop 𠀀|1|B|Variables|6
+list|¥ ¥ -- B  😀|B|你好|Variables|2
+first
+first
+left
+right
+add|AsIs|😀 éabcdefghijklmnopqrstuvwxyz 😀\r
+add|AsIs|
+tap|3
+toggle|AsIs
+add|AsIs|! .\r\n
+toggle|Variables
+new
+add|AsIs|x1 ½\r٣\t
+delete
+tap|6
+tap|7
+add|AsIs|½　x 
+right
+tap|8
+toggle|Variables
+right
+list|. ½ abcdefghijklmnopq abcdefghijklmnop 😀|abcdefghijklmnop|--|-|6
+add|AsIs|a !\r\n½\r
+move|6|5
+tap|7
+tap|0
+list|x ² |B|.|Variables|2
+delete
+add|-|
+right
+move|2|7
+list|ⅷ|😀|¥|Variables|4
+list|1 ½|¥|ⅷ|-|7
+move|5|7
+tap|8
+tap|1
+delete
+list|! é x1|.|1|Variables|6
+add|-|é　ß ½\tx\n
+delete
+tap|0
+tap|3
+right
+tap|8
+add|AsIs|
+list|ß 😀 $year ² .|²|ß|-|2
+add|AsIs|abcdefghijklmnop  
+tap|4
+first
+delete
+delete
+tap|8
+right
+toggle|Variables
+list|ⅷ a |ⅷ|½|Variables|2
+tap|6
+tap|1
+first
+first
+list|² ，|ⅷ|字|-|6
+tap|2
+add|AsIs|$year  ²\tB　abcdefghijklmnopq\n
+tap|6
+list|½ ² 字 ²|，|.|Variables|8
+first
+add|-|1 ，  
+move|7|3
+add|Variables|a\r   abcdefghijklmnopq  
+left
+tap|6
+add|AsIs|! \n
+toggle|Variables
+add|-|
+add|AsIs|ⅷabcdefghijklmnopqrstuvwxyz abcdefghijklmnopabcdefghijklmnopqrstuvwxyz . . 
+list|1 x  !|字|ⅷ|AsIs|4
+tap|8
+right
+left
+left
+delete
+toggle|Variables
+toggle|AsIs
+delete
+tap|5
+left
+first
+add|AsIs|٣ ½\t
+add|AsIs|abcdefghijklmnopabcdefghijklmnopqrstuvwxyz 字  .　
+add|-|é abcdefghijklmnopabcdefghijklmnopqrstuvwxyz 
+first
+move|3|2
+delete
+first
+add|AsIs|\nß\n你好abcdefghijklmnopqrstuvwxyz 
+first
+left
+first
+tap|5
+tap|3
+delete
+add|-|x1 .　
+add|AsIs|a\n
+left
+tap|2
+tap|3
+move|6|3
+toggle|Variables
+first
+list|😀|你好|½|AsIs|6
+toggle|AsIs
+move|3|7
+list|-- B $year 😀|x|a|AsIs|6
+add|Variables|😀\n
+tap|4
+first
+first
+add|-|a\t
+add|AsIs|𠀀 
+right
+right
+right
+delete
+toggle|Variables
+tap|3
+delete
+add|AsIs|½\r
+move|6|1
+first
+tap|8
+new
+delete
+left
+tap|7
+first
+list||$year|B|-|2
+add|Variables|
+left
+list||ß|¥|AsIs|4
+tap|8
+add|AsIs|字\tabcdefghijklmnop\t
+add|Variables|½\r\n
+move|4|2
+toggle|Variables
+move|0|6
+delete
+tap|2
+add|AsIs|. abcdefghijklmnopabcdefghijklmnopqrstuvwxyz !\t
+left
+delete
+delete
+tap|3
+move|4|0
+tap|0
+tap|3
+left
+add|Variables|٣  
+right
+first
+first
+delete
+right
+left
+add|-|
+add|-|
+first
+move|1|1
+left
+list|||$year|Variables|2
+tap|6
+left
+delete
+toggle|Variables
+list||1|!|-|3
+delete
+right
+left
+left
+first
+first
+tap|7
+add|Variables|
+delete
+list|-- 𠀀 abcdefghijklmnopq 😀 ⅷ|abcdefghijklmnop|é|Variables|2
+toggle|AsIs
+tap|0
+tap|2
+toggle|AsIs
+right
+list|Tab 你好 a 😀 1|abcdefghijklmnop||AsIs|4
+first
+tap|3
+add|-|²\r\n½\rTab a 
+toggle|AsIs
+list||x1|ß|Variables|4
+left
+tap|1
+right
+list|Tab ß ½ a ½ ß|ß|，|AsIs|5
+add|AsIs|-- ٣\n
+add|AsIs|字 ß\t$year 
+right
+move|4|0
+left
+move|3|4
+right
+add|-|½abcdefghijklmnopqrstuvwxyz ¥abcdefghijklmnopqrstuvwxyz é -- 
+list|， ! é|٣|²|Variables|4
+list|𠀀 . x ٣ a 𠀀|½|，|-|7
+first
+list|ⅷ x . -- 你好 𠀀|x|٣|-|6
+toggle|AsIs
+first
+right
+new
+list|𠀀 ! ½|字|٣|Variables|7
+delete
+first
+add|Variables|x1\r\n½ 字\t
+left
+delete
+add|Variables| 
+toggle|Variables
+move|3|5
+add|Variables|xabcdefghijklmnopqrstuvwxyz aabcdefghijklmnopqrstuvwxyz 
+tap|1
+add|AsIs|. é 
+add|Variables|
+right
+first
+first
+first
+tap|8
+left
+list|😀 𠀀|，|𠀀|AsIs|8
+right
+add|-|
+toggle|AsIs
+add|Variables|a\r\n，\r\n--abcdefghijklmnopqrstuvwxyz 
+add|AsIs|， 1 x\r¥ 
+add|-|你好\r\n𠀀\r字 字\n
+tap|6
+toggle|AsIs
+delete
+move|5|6
+tap|5
+tap|1
+delete
+delete
+left
+tap|7
+tap|7
+add|Variables|，\rx　ß　
+list||--|，|Variables|8
+left
+left
+add|-|$year\t\t²abcdefghijklmnopqrstuvwxyz 
+add|Variables|x1\nabcdefghijklmnop\r\nBabcdefghijklmnopqrstuvwxyz x1 
+add|AsIs|ß\n!abcdefghijklmnopqrstuvwxyz 1  .\r\n
+tap|5
+tap|8
+add|Variables|B\t.\r\r𠀀abcdefghijklmnopqrstuvwxyz 
+left
+toggle|AsIs
+add|AsIs|x1　ⅷ x\né\r\n
+add|AsIs|1 $yearabcdefghijklmnopqrstuvwxyz 
+left
+move|6|3
+add|-|! x1 ٣abcdefghijklmnopqrstuvwxyz 
+tap|4
+new
+tap|3
+first

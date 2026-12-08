@@ -17,6 +17,7 @@ import android.widget.TableRow
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.reading.WordCard
+import org.fcitx.fcitx5.android.engine.rs.RustCandidateMenu
 import org.fcitx.fcitx5.android.input.popup.CharCardLayout
 import org.fcitx.fcitx5.android.utils.styledColorOrDefault
 import splitties.dimensions.dp
@@ -80,7 +81,7 @@ class WordCardView(
         orientation = if (twoColumns) HORIZONTAL else VERTICAL
         val pad = dp(PADDING)
         setPadding(pad, pad, pad, pad)
-        val scroll = CappedScroll(context, CharCardLayout.wordRows(twoColumns)).apply {
+        val scroll = CappedScroll(context, RustCandidateMenu.wordRows(twoColumns)).apply {
             isVerticalScrollBarEnabled = true
             addView(table)
         }

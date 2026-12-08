@@ -1,0 +1,1000 @@
+¥ 字 Tab abcdefghijklmnopq	1	0
+字 abcdefghijklmnop -- x	4	0
+ⅷ	4	0
+½ Tab 😀 ⅷ 字	0	0
+. x1 字 你好 x1	4	0
+. ß ٣ a B	5	0
+你好 -- ² ¥ -- 😀	1	1
+1  字 ，	6	0
+٣ Tab a	1	0
+x1	5	1
+， B ! ß ß	1	1
+你好 a B ⅷ ½ $year	3	0
+B abcdefghijklmnop 😀	1	0
+-- 你好	0	0
+Tab $year Tab	0	0
+é  x	3	1
+你好 é Tab x1	5	0
+	1	0
+字 x	2	0
+， 字	2	0
+x1	5	1
+! x ! ! abcdefghijklmnopq	4	0
+😀 😀 ¥	0	1
+x  abcdefghijklmnopq x1 ¥	6	1
+ⅷ x 𠀀	1	1
+Tab ß abcdefghijklmnopq	2	0
+abcdefghijklmnopq 你好 😀 x x1 é	3	1
+ 字 字 B abcdefghijklmnop	4	0
+你好	0	1
+abcdefghijklmnopq 𠀀	0	0
+𠀀 ⅷ	5	0
+x1 ½ ! ! abcdefghijklmnopq ½	0	0
+你好   abcdefghijklmnop a 😀	5	0
+B é	4	0
+B	4	0
+字 1 é ß	0	0
+ⅷ 字 -- 	6	0
+𠀀	5	1
+.  字 你好 😀	2	0
+a .	4	0
+字 Tab 	1	1
+a abcdefghijklmnopq	2	0
+x ， x x1	2	0
+1 ⅷ 你好 ! ٣	5	0
+Tab ¥ ٣ ß	3	1
+x 𠀀 ，	1	0
+你好 . 1 ٣	6	0
+a a ² ⅷ ⅷ ，	6	1
+x1 é 😀 ٣ é	2	0
+² B 1 ¥ ，	2	0
+--	5	0
+𠀀 abcdefghijklmnopq B 😀	4	0
+ß ，	6	0
+x1 abcdefghijklmnopq ⅷ abcdefghijklmnopq ß	4	0
+¥	4	0
+ⅷ Tab 字 x1 ² é	5	1
+B	5	0
+$year Tab 字 -- 你好 abcdefghijklmnopq	1	0
+𠀀 ，  abcdefghijklmnop 😀 --	2	0
+Tab  ٣ ½	2	0
+Tab ¥	1	0
+¥ ⅷ ， $year	5	0
+abcdefghijklmnop ⅷ 😀 ， -- 1	6	1
+½ ß ， x	1	0
+é ⅷ 1 ² 𠀀 abcdefghijklmnopq	2	0
+B .	3	0
+😀 𠀀 𠀀	2	0
+½	2	0
+𠀀 字 1	2	0
+. B --	2	0
+，	6	0
+Tab ⅷ	3	0
+ abcdefghijklmnopq ， ⅷ abcdefghijklmnop	2	0
+٣	2	1
+-- ß 你好 Tab é	4	0
+abcdefghijklmnop 你好 	2	0
+x1 你好 $year 1	0	0
+! ² 你好 B !	6	0
+ⅷ x --	6	0
+你好 Tab	4	0
+a B	4	0
+٣ abcdefghijklmnopq é	0	0
+你好 Tab ⅷ	2	1
+² ٣ a ¥ ²	0	0
+٣ ⅷ ½	2	0
+abcdefghijklmnopq ⅷ	5	0
+你好 ! abcdefghijklmnop .	2	0
+٣ ½ ， 😀 a	6	1
+² 	4	0
+a $year ， 𠀀 abcdefghijklmnop	1	0
+Tab 你好	0	0
+a	4	1
+!	1	0
+²	1	0
+. 😀 abcdefghijklmnop	1	1
+. x B ¥ ! 字	0	0
+¥ 	5	1
+x1 -- 字 B	5	0
+😀 abcdefghijklmnop a é	5	1
+abcdefghijklmnopq	4	1
+字	4	1
+， abcdefghijklmnopq 你好	2	0
+x1 ， ٣	6	0
+ⅷ . x	3	0
+B ٣  ¥	0	0
+½ a . B 😀	1	0
+x1 字	0	0
+! $year 字	4	0
+abcdefghijklmnopq 1 .	2	1
+-- a 😀 B ² x1	4	0
+😀 ² abcdefghijklmnopq Tab ，	1	0
+x1 𠀀 ! 你好 abcdefghijklmnopq	6	0
+. ٣ ，	4	0
+a $year a 字 abcdefghijklmnopq	3	0
+$year . é	5	0
+abcdefghijklmnopq 字 ٣ ½ ! ٣	0	0
+¥ 	0	0
+² -- x	4	0
+ß $year	0	1
+ⅷ ß 𠀀	2	0
+𠀀 ß ¥	6	1
+²	6	1
+ⅷ 1 ½ ⅷ x1	1	0
+x	0	0
+é	0	0
+B 1	5	0
+-- ⅷ ⅷ 	2	0
+é 😀 !  ½	1	0
+! ! -- ， ⅷ 😀	3	0
+x x --	1	0
+-- abcdefghijklmnop	2	0
+¥ 字 😀 x	3	0
+， B	4	0
+𠀀 abcdefghijklmnop -- Tab Tab	5	0
+字 . x	0	1
+ß ½ 你好 你好 $year	1	1
+é ¥	6	1
+，	2	0
+1 x1 -- ٣ é 字	1	0
+-- ½ 字	6	1
+𠀀 😀 ² x Tab	3	0
+𠀀 ² 😀 B x1	3	0
+¥ ⅷ abcdefghijklmnopq B B	2	0
+， a é Tab	3	0
+² 𠀀	3	0
+abcdefghijklmnopq 字 ٣ ²	2	0
+😀 é a $year a é	4	0
+B ß 1 ½ 1	2	0
+¥	0	0
+½ 😀 x1 abcdefghijklmnopq é --	4	0
+²  ⅷ $year ， B	1	1
+! ß 1 字	6	0
+é Tab $year a 1	0	0
+x $year	0	0
+é	1	1
+--	4	0
+٣ 你好	4	0
+😀 x	5	0
+! . 😀 ² $year	0	0
+٣ abcdefghijklmnop	2	0
+! ⅷ	5	0
+ⅷ ¥ -- 😀 😀 --	4	0
+1	3	0
+字	4	0
+字 abcdefghijklmnopq	4	0
+ß ß	5	1
+¥  ²	4	0
+a ٣	6	0
+x ⅷ 😀 1 x .	3	0
+ 𠀀 -- 1	6	0
+x ² ² ٣ abcdefghijklmnop	2	1
+! $year x	4	0
+a ²	4	0
+😀 é a ٣	2	1
+é 字	1	0
+¥ abcdefghijklmnop	3	0
+a 😀 𠀀 $year	1	0
+1 x1  ! .	2	0
+! ⅷ	1	0
+字	6	0
+-- $year abcdefghijklmnopq x1 abcdefghijklmnop a	2	0
+x 你好 ß 𠀀 ⅷ	5	0
+😀  ß	2	0
+abcdefghijklmnop ß	5	0
+x1	2	0
+a ½	2	0
+😀 ⅷ	4	0
+abcdefghijklmnopq 😀 ß ， !	1	0
+-- -- 你好 𠀀	5	0
+¥  ! $year 𠀀 !	6	0
+abcdefghijklmnopq ，	4	1
+abcdefghijklmnopq	1	0
+x1 é a 😀	4	0
+1 ¥ abcdefghijklmnopq --	4	0
+𠀀 ⅷ abcdefghijklmnop	0	1
+ⅷ Tab x ! 字 𠀀	4	0
+ x1 你好 é	0	0
+é ⅷ -- 1 .	1	0
+٣ 字 ， ٣ 𠀀	5	0
+ⅷ $year -- --	4	0
+😀 x ! .	4	1
+1 abcdefghijklmnopq x 𠀀 B	1	0
+٣  字	4	0
+$year x1 ，	1	0
+ß ¥	5	0
+， 𠀀	2	1
+-- 字 ¥ 😀 x1 1	5	0
+$year	4	0
+， 𠀀 é !	2	0
+𠀀 𠀀 ß !	2	0
+𠀀 . ² --	4	0
+¥ ٣	0	0
+a abcdefghijklmnopq ß	6	0
+ 你好 😀 ¥	3	0
+1 B	0	1
+é	3	0
+Tab $year	6	0
+é a ß x1	6	0
+Tab ， . x1 $year 1	5	1
+你好 你好  ! Tab Tab	2	0
+²	5	0
+ Tab ¥	0	0
+你好 é $year ½	6	0
+²  é Tab ，	3	1
+a ¥ ٣ ½ abcdefghijklmnop	0	1
+𠀀 B	4	1
+¥ ß 1 😀 -- 	0	0
+é .  1 字 ²	4	0
+a	1	1
+， abcdefghijklmnopq 1 é Tab 𠀀	5	0
+! $year B x1	0	0
+! ٣ abcdefghijklmnopq a ⅷ	5	0
+ⅷ a -- ٣	2	1
+. ² 𠀀 ٣	3	0
+Tab --	3	0
+x1 Tab $year --	0	0
+abcdefghijklmnop 你好	1	0
+--	5	0
+. 1 -- ² x 1	2	0
+字	3	0
+a $year 𠀀 Tab	0	0
+-- B abcdefghijklmnop	1	0
+1	0	0
+é ¥ $year	6	0
+	3	0
+a Tab x1	6	0
+¥ abcdefghijklmnopq ⅷ 😀 😀	6	0
+² 𠀀 -- ， x	5	1
+𠀀 x1 a	0	0
+𠀀 $year ⅷ ß 𠀀	2	0
+， ½ ⅷ ² .	4	0
+Tab a . a	1	0
+$year 1 abcdefghijklmnopq 你好	2	0
+abcdefghijklmnopq abcdefghijklmnopq	3	0
+! ½	1	0
+1 x1 x1	1	0
+字 B é ٣ ٣	3	0
+ß 𠀀 abcdefghijklmnop x1 ¥ !	4	0
+-- --	5	0
+é x 𠀀 字	0	0
+x1 -- ! ¥ ²	6	0
+x	5	0
+1 你好	3	0
+-- é ⅷ  字	4	0
+abcdefghijklmnop é -- 字 ，	3	0
+é 😀 a . ⅷ é	3	1
+¥	0	0
+abcdefghijklmnop B ² ½	3	1
+	6	0
+abcdefghijklmnopq	3	0
+½ ² ½ . ⅷ a	4	1
+x1 x ⅷ	4	0
+a $year $year ٣	4	1
+² ½ B ß	3	0
+¥ B ² ¥ ²	1	0
+. x1 abcdefghijklmnopq a ٣	2	0
+B Tab 你好 ß  ٣	5	0
+B 😀 ，	3	0
+B 	5	0
+. 你好 abcdefghijklmnopq 1	1	0
+x ß B abcdefghijklmnop	6	0
+$year Tab 😀 ， B	2	0
+abcdefghijklmnopq abcdefghijklmnop abcdefghijklmnopq 😀 Tab abcdefghijklmnop	2	0
+$year	5	0
+Tab x ½ $year ! --	3	0
+٣ a 你好 😀 . ß	4	0
+² abcdefghijklmnop 𠀀 你好	5	1
+é ⅷ ß 😀 ， é	1	1
+a --	0	1
+， 𠀀 a 1 x1 ½	6	0
+	0	1
+， . x . ½	4	0
+¥ a	1	0
+B	6	0
+٣ x ， abcdefghijklmnop abcdefghijklmnop	5	0
+٣	6	0
+abcdefghijklmnop abcdefghijklmnopq ¥ a	1	1
+-- 𠀀 abcdefghijklmnopq	5	0
+B ²	3	0
+abcdefghijklmnop abcdefghijklmnopq ， abcdefghijklmnopq ⅷ	5	0
+B 字 1	1	0
+Tab ，	2	1
+😀 ¥ abcdefghijklmnop B ¥ $year	2	0
+. Tab	2	0
+x1 字	6	0
+ß B ， abcdefghijklmnop	4	0
+字 B a 你好 --	3	0
+x a ⅷ . ， ⅷ	1	1
+ⅷ abcdefghijklmnop 你好 x1	3	0
+½ x1 B	6	0
+٣ B	6	0
+，	3	0
+² ٣ Tab a	0	1
+字 1 é	6	0
+é !	0	0
+1	5	0
+¥ Tab abcdefghijklmnopq Tab abcdefghijklmnopq 1	6	0
+x1 字 Tab	3	0
+Tab 字 ， ¥	4	0
+é	1	0
+$year B  ² 😀 abcdefghijklmnopq	4	0
+😀 ß	1	0
+$year B x1	2	0
+1	3	0
+. é abcdefghijklmnop	4	0
+ß -- Tab é ½ x	6	0
+x1 abcdefghijklmnop ， abcdefghijklmnopq	5	0
+𠀀 x x abcdefghijklmnop --	0	0
+B	6	1
+B Tab	0	0
+x ¥	0	0
+abcdefghijklmnopq	1	0
+𠀀 . é ²	6	0
+x1 1 !	1	0
+，	4	1
+ⅷ -- 字	5	0
+a ， ² ⅷ	3	0
+abcdefghijklmnop	6	0
+. a ²	2	0
+ x1 abcdefghijklmnop $year	2	1
+ß x 𠀀	2	0
+a	1	1
+¥ ² 你好	6	0
+. 你好 𠀀 abcdefghijklmnopq -- é	5	1
+¥	6	0
+² . 1 ! . ⅷ	3	1
+a é ٣ ¥  𠀀	3	0
+a 😀  𠀀	0	0
+-- 	0	0
+$year ² a ß	0	0
+ß	2	0
+٣	3	0
+$year x1 $year B Tab ß	5	0
+x ⅷ abcdefghijklmnopq x1 .	5	0
+abcdefghijklmnop 你好 é ٣	2	1
+a $year ß	6	0
+abcdefghijklmnop 😀	4	0
+x1 ß ٣ B . B	6	1
+½ . 😀	1	0
+٣ ½ !	6	1
+$year ， 𠀀 a	6	0
+B a ， x ٣	1	0
+¥ 😀 abcdefghijklmnopq ! 字 ٣	4	0
+. 𠀀 ¥ x1 a !	6	1
+x1 $year 1 B	0	1
+Tab ² x ! ٣	3	0
+a a 你好 a ⅷ	3	0
+½ . 字 abcdefghijklmnopq	0	1
+😀 a ¥	1	0
+! x 字  ß	4	1
+. $year é	6	0
+B -- ß	4	1
+1 -- ，	3	0
+٣ . Tab abcdefghijklmnopq 😀	1	0
+𠀀	1	0
+² x1	5	1
+$year ٣ 字 𠀀	0	1
+é 字	5	0
+1 Tab abcdefghijklmnopq	0	1
+B ٣ a	3	0
+! x1 字 字 . ²	2	0
+𠀀	4	0
+你好 你好 abcdefghijklmnop ，	2	1
+😀 ² é 你好 ¥	3	0
+! ² 字 Tab . 😀	3	0
+٣ x1 abcdefghijklmnop ¥	3	1
+! abcdefghijklmnopq	1	1
+x1	1	1
+ⅷ 😀 ⅷ 😀 字	0	0
+abcdefghijklmnop 😀 a $year	5	0
+， ! ß ⅷ abcdefghijklmnop 你好	4	0
+! ٣ 1 Tab ⅷ !	0	0
+--  $year ß	0	0
+1 ⅷ	2	0
+ Tab abcdefghijklmnop 你好  Tab	6	1
+x ß	2	0
+ 1 B	4	0
+abcdefghijklmnopq	5	0
+𠀀	5	0
+. ! !	6	0
+é 1 é ½	6	1
+-- 你好	5	0
+B abcdefghijklmnopq	0	0
+😀 abcdefghijklmnopq	3	0
+😀 1 ¥ ß 字 !	4	0
+٣ . ! --	2	1
+x Tab ， 1	6	0
+a ٣ ß	6	0
+x 1 abcdefghijklmnop 😀	5	0
+$year ß ß é é 😀	4	1
+Tab ，	1	0
+， é ! ， ½ 你好	6	0
+B	0	0
+B ⅷ a	3	0
+¥	1	0
+é	2	0
+abcdefghijklmnop B a abcdefghijklmnop	1	0
+abcdefghijklmnop 𠀀	6	0
+é 😀 ⅷ x B	1	0
+-- x1	4	0
+abcdefghijklmnop x ⅷ ，	2	0
+ß abcdefghijklmnopq a x1 x 字	4	0
+1 😀 ， ， .	0	0
+½ ß	5	0
+， ½ x -- Tab 1	1	0
+x1 Tab ß ⅷ ½	3	0
+𠀀 abcdefghijklmnop ， -- abcdefghijklmnopq a	3	1
+é $year é	4	1
+٣ ß	2	0
+x 你好 你好 .	0	0
+x1 abcdefghijklmnopq 	1	0
+ß 字 !	3	0
+a . B ， B	0	0
+B 𠀀 ٣ a 😀	5	0
+$year ! ٣ ß 😀	0	0
+abcdefghijklmnop 😀 a	0	0
+a 😀 ٣ abcdefghijklmnop x1	1	0
+😀 B	3	0
+1 ٣ 𠀀 B x	1	0
+abcdefghijklmnopq abcdefghijklmnop  字	1	0
+½ ß B	2	0
+. 字 😀 -- 𠀀	4	0
+! ½ . a	4	0
+² ² ⅷ . 😀 é	3	0
+abcdefghijklmnop x1 abcdefghijklmnop 你好 abcdefghijklmnop	5	0
+𠀀  字 $year B	2	0
+-- a a abcdefghijklmnop ¥ 𠀀	6	1
+𠀀	0	0
+abcdefghijklmnop x $year	4	0
+é ²	0	0
+x1 ² ½ $year 字	0	0
+a 字 字 Tab ß a	0	1
+٣ 字 abcdefghijklmnop 你好	1	0
+， x ß é ，	4	0
+B ² --	0	0
+ⅷ	1	0
+字 --	5	0
+ⅷ ¥	3	0
+é . 1 a	4	1
+😀 ½ $year 𠀀 a a	1	1
+你好 	3	0
+¥ . 1 😀	3	0
+x ² x1 ½	4	0
+٣ 1 .	3	0
+，	4	0
+abcdefghijklmnopq abcdefghijklmnop Tab	3	0
+ⅷ abcdefghijklmnop é --	6	1
+😀 é ! x1 !	2	0
+ß ， 你好 Tab	0	0
+! abcdefghijklmnopq	6	0
+² Tab 1 ½ x	6	0
+x1	3	1
+𠀀 1 ß ½ x a	6	0
+x abcdefghijklmnopq a  ² abcdefghijklmnopq	3	0
+abcdefghijklmnopq abcdefghijklmnopq 字 ， Tab .	5	1
+² x1 é 你好 ß ²	2	0
+𠀀	1	0
+٣	0	1
+😀 Tab 你好 . ， 	4	0
+B $year 字 x x1 ⅷ	3	0
+1 ¥ 你好	5	1
+. abcdefghijklmnopq ß Tab abcdefghijklmnop x	2	0
+1	3	1
+𠀀 abcdefghijklmnop abcdefghijklmnop 😀 abcdefghijklmnopq	4	0
+abcdefghijklmnopq ٣ ⅷ x Tab ¥	1	1
+² Tab 你好 .	4	0
+B abcdefghijklmnop ¥ B ½ 1	3	0
+x1	3	0
+$year ٣ é	3	0
+字 ² 1 😀	5	0
+B  𠀀 你好 你好 ٣	1	0
+x1 abcdefghijklmnop ² ¥ abcdefghijklmnop 1	0	1
+٣ 𠀀 B	3	0
+-- ² x1	5	0
+1 B . 字	6	0
+x ² ! ⅷ ¥ a	1	0
+😀 .	6	1
+! 𠀀 ，	5	0
+x1 	0	1
+1 𠀀 😀 x -- .	3	0
+a 你好	5	0
+abcdefghijklmnop ß a	1	0
+é	1	0
+x1 .	2	1
+² Tab 😀 B ⅷ ½	5	1
+Tab ¥	2	0
+½ abcdefghijklmnop ٣	6	0
+，	2	0
+abcdefghijklmnop  -- 字	6	0
+$year ß $year	4	0
+𠀀 你好	4	0
+ $year	6	0
+¥ $year ¥ 𠀀 x Tab	1	0
+½ 𠀀	3	0
+$year ⅷ ½ é -- 你好	6	1
+B	0	1
+ß 字 Tab  . Tab	3	0
+½ 𠀀	2	0
+ a	3	0
+½ x1 ٣ 字 --	4	0
+ß 字 ¥	6	0
+²	5	0
+abcdefghijklmnopq	2	0
+٣	1	0
+. ²	3	0
+ⅷ ¥ 😀 ⅷ x1	6	0
+ß ß	4	1
+² ß	6	0
+é .	0	0
+1 你好 Tab	0	0
+! ⅷ a $year é 𠀀	6	0
+. B 𠀀 $year a	6	1
+𠀀 1 ²	5	1
+abcdefghijklmnop x B	4	0
+a é abcdefghijklmnopq $year é	0	0
+é ⅷ	2	0
+² ⅷ 1 ²	1	0
+$year	2	0
+， ⅷ 𠀀 ， abcdefghijklmnopq	5	0
+ß !	0	0
+😀 ½ Tab x	3	0
+--	0	0
+ß 字	1	0
+B B ，  .	5	0
+$year	6	0
+! 😀 é	2	0
+. abcdefghijklmnop a B	6	0
+ⅷ 你好 Tab $year $year	4	0
+1 . x1 😀 ! ，	0	0
+B ٣ $year x ½ Tab	0	0
+😀 abcdefghijklmnopq	1	0
+² 😀 字 ß --	0	1
+😀 ß	5	0
+你好 -- ， 你好 ¥ abcdefghijklmnopq	4	0
+abcdefghijklmnopq B B ² 你好 ß	4	1
+你好 𠀀 ⅷ .	6	0
+你好 ٣ abcdefghijklmnop ¥ 字	2	0
+1	2	0
+ x abcdefghijklmnopq	4	0
+٣ x ¥ ½ B	5	0
+😀 . abcdefghijklmnopq	4	0
+1	2	0
+x1 1 Tab --	6	0
+， 字 x	2	0
+. 字 ²	0	1
+ß é ß	3	1
+! ⅷ Tab .	3	0
+abcdefghijklmnop ! --	6	0
+ⅷ -- -- Tab 😀 你好	6	1
+1 Tab 😀 字	1	0
+	3	0
+😀 Tab ，	0	0
+é ½ é	0	0
+ⅷ abcdefghijklmnopq B	3	1
+B	4	0
+ 😀 --	3	0
+B ß	2	1
+x ⅷ !	0	0
+é ß -- ½	4	0
+٣	4	0
+--  ， 字 -- !	6	0
+x1	2	1
+a ⅷ ٣	6	0
+x1 abcdefghijklmnopq x 字	1	1
+😀 ß	4	0
+x 1 abcdefghijklmnop	5	1
+ a	2	0
+a ½ --	3	1
+ⅷ -- ½ --  abcdefghijklmnopq	6	0
+x Tab 𠀀 abcdefghijklmnopq	3	0
+  你好 x -- ，	4	0
+ⅷ	0	1
+abcdefghijklmnopq é --  . 你好	0	1
+! --	2	0
+字  $year $year	2	0
+٣ $year ⅷ	5	0
+ B ½ x1	1	1
+𠀀 ² ²	4	0
+B !	6	0
+. ¥ 你好  $year 	6	0
+٣	3	0
+Tab	6	1
+ⅷ ٣ 你好	4	0
+! abcdefghijklmnop ¥ abcdefghijklmnop Tab 字	2	1
+¥ Tab x $year	1	0
+你好	5	0
+$year  𠀀 ¥ 1	4	0
+٣ é ¥ abcdefghijklmnop $year	1	0
+， ! x abcdefghijklmnopq -- a	5	0
+B	4	0
+	5	1
+ⅷ B	6	0
+abcdefghijklmnop 𠀀 é a é	3	0
+ß . 你好 😀 ! abcdefghijklmnopq	3	1
+٣	4	1
+Tab ¥	0	1
+😀 B 𠀀 -- .	4	1
+ⅷ 1 ⅷ ! ½	0	0
+	4	0
+x  é ß ， x1	1	1
+¥ B 𠀀 你好 abcdefghijklmnop	0	0
+½	0	0
+x1 x1 ¥	5	1
+字	4	0
+abcdefghijklmnop	4	0
+， 你好 -- 	3	0
+abcdefghijklmnop  B	6	1
+1 ¥ $year ! ß	6	0
+٣ 你好 字 😀 ٣ ¥	5	0
+你好	3	0
+a	6	1
+½	4	1
+𠀀 ⅷ é a 	6	0
+abcdefghijklmnop 𠀀 你好 ，	4	1
+$year	2	0
+. Tab	5	1
+٣	4	0
+𠀀	0	0
+. é	2	0
+字 $year ¥ 1 😀	3	0
+² x	5	0
+ⅷ 𠀀	1	0
+½ ½ ½ ⅷ 𠀀	4	0
+x ⅷ ½ abcdefghijklmnop	3	0
+字 ß . ，  字	5	0
+，	5	0
+你好	4	1
+x -- -- ß x ٣	2	0
+٣ 	1	0
+ⅷ ¥	6	0
+x 字	2	1
+!	1	0
+字  ⅷ abcdefghijklmnop ⅷ	3	0
+，	1	0
+Tab	4	1
+B	5	1
+Tab $year ，	0	0
+a	2	0
+B B $year	1	1
+， 😀	0	0
+😀	0	0
+， 𠀀 Tab	6	0
+B . 你好 ，	5	0
+a -- x1 x B	5	0
+½ -- 1 . Tab	6	0
+é ß -- ¥ ¥ B	1	0
+ B 	6	1
+ⅷ	2	0
+😀 ² 你好 ⅷ	0	0
+$year ⅷ Tab ² ß	3	1
+ 😀 ² !	4	0
+字 ² ß ， --	3	0
+² 	4	0
+² -- 字 . ¥	1	0
+𠀀 ⅷ -- Tab ⅷ	5	0
+$year	4	0
+.	3	0
+a B ² 你好	0	0
+你好 ß ² . ß ⅷ	2	0
+ 字 x 𠀀	0	0
+ß é ß ¥ 	5	0
+𠀀 B 𠀀 ! ٣	0	0
+Tab !	3	0
+你好 B 😀 ٣ ½ ß	0	0
+a	3	0
+abcdefghijklmnopq	3	0
+a	6	0
+ é x é ß é	1	0
+½ Tab Tab x1	3	1
+， ½ a	1	1
+𠀀 Tab é Tab ٣	5	1
+a ٣	2	0
+B a 你好	1	0
+， ² 1	3	1
+😀 你好  你好 x1 ²	4	1
+	3	0
+x1 x ⅷ abcdefghijklmnopq --	4	0
+abcdefghijklmnopq ，	0	0
+. 😀 .	2	0
+! abcdefghijklmnop abcdefghijklmnopq ٣	4	0
+1 😀 abcdefghijklmnopq 😀 ⅷ	2	0
+ ß 你好	5	1
+abcdefghijklmnop  𠀀 你好	3	0
+a 1	1	0
+é 你好 x1 x1 B	3	1
+٣ $year . abcdefghijklmnopq . !	4	0
+字 ⅷ abcdefghijklmnop ٣ x1 B	6	0
+1 a	0	0
+² 字 Tab ½ --	3	0
+ß	0	0
+😀 B abcdefghijklmnopq ٣ 字	6	0
+ⅷ 你好 Tab a	6	0
+x1 x ⅷ ½ ¥	0	1
+x 𠀀 你好 abcdefghijklmnop -- abcdefghijklmnopq	3	1
+$year x	6	0
+abcdefghijklmnopq $year x	0	0
+² x	5	0
+ß 1 ½	2	0
+½ é abcdefghijklmnop é ，	5	0
+! !	2	0
+½ a abcdefghijklmnop abcdefghijklmnop 	3	0
+B 😀 abcdefghijklmnopq -- ⅷ	2	0
+𠀀	2	0
+😀	4	1
+字 ² Tab	6	0
+$year ¥ abcdefghijklmnop ¥	4	0
+ß B a ¥	5	0
+½ x x -- $year 你好	1	0
+a a ，	4	0
+é x ，	3	0
+Tab	4	1
+ⅷ abcdefghijklmnop 𠀀 你好 𠀀 x	3	0
+x 你好 ⅷ ⅷ é ß	2	0
+𠀀 $year $year x ½	0	0
+¥ a ٣	6	1
+abcdefghijklmnop abcdefghijklmnopq 你好 Tab	2	0
+𠀀 你好	2	0
+² $year $year é	4	0
+ⅷ ½	0	1
+abcdefghijklmnop abcdefghijklmnopq B ß	4	0
+你好 ! ² -- ⅷ	6	0
+٣ 1 -- ² 字 ²	5	1
+abcdefghijklmnop ⅷ 𠀀 B	1	0
+a ⅷ ⅷ ! Tab a	2	1
+x ß	2	1
+² ² Tab ²	3	0
+x	4	0
+你好	5	0
+x1 -- ß 1 Tab	5	0
+😀	4	0
+é ， ， ² 	6	0
+ß . $year	2	0
+ⅷ	3	1
+abcdefghijklmnop ¥ abcdefghijklmnop 字 a B	0	0
+. 字 1 a $year	4	0
+½ x 1 . ٣ x1	6	0
+1 ½ ¥	6	0
+ ! x !	3	1
+𠀀 😀 😀 ¥ abcdefghijklmnop	3	0
+1 x1 ¥	0	1
+B Tab ٣ ! é ß	6	0
+B	6	0
+ 😀	5	0
+¥ abcdefghijklmnop ， ß	2	0
+ ß 1	5	0
+x1 字  $year .	3	1
+x1	1	0
+abcdefghijklmnopq 你好 😀 abcdefghijklmnopq	2	1
+Tab Tab 你好	3	0
+² 	1	0
+٣	4	1
+x $year ² ， abcdefghijklmnopq 	6	0
+ 字 字	0	0
+1 ß	4	0
+😀 $year é ⅷ -- a	0	0
+你好 ٣	1	0
+， 1	1	0
+1  𠀀 ½ Tab	2	0
+٣ B	6	0
+ ß ß ¥ 你好	4	0
+𠀀	6	1
+Tab x1 . -- 1	1	0
+ ! -- ½ 1 ，	0	0
+! ½ ٣	3	0
+1 x a a abcdefghijklmnop ⅷ	2	0
+¥ ， 𠀀 ， 1	1	0
+² ß ² -- 你好	0	0
+😀 abcdefghijklmnop 你好 .	5	1
+$year a 😀 é a --	1	0
+٣ 😀 ⅷ a 你好	2	1
+ 字 ² ½	0	0
+² ¥ ß Tab	5	0
+¥ ٣ B ß	6	0
+字	4	1
+𠀀 ⅷ .	5	0
+$year	2	0
+你好 abcdefghijklmnopq abcdefghijklmnop ! $year é	6	0
+， é $year ¥ Tab .	5	0
+B ½ Tab  .	4	1
+1 ² 😀 B	2	0
+你好 $year 1 -- abcdefghijklmnop	2	0
+你好	0	0
+¥ 𠀀 字	4	0
+x1 ! . 字	5	0
+é ¥	4	0
+ⅷ	5	0
+😀 𠀀 ß	6	0
+٣ -- é 1	1	0
+Tab abcdefghijklmnop ² ! . 你好	3	0
+ⅷ é a  B	6	0
+٣ 字 B	1	0
+½ x1	3	1
+! ! B ⅷ	4	1
+x1 x Tab 字	1	0
+abcdefghijklmnopq	6	0
+ⅷ	4	0
+abcdefghijklmnopq 你好 ¥	1	1
+¥ !	1	0
+٣ 𠀀 😀 你好 😀	6	0
+x ， Tab ! $year	3	0
+你好 ½	4	0
+é x ½ 𠀀	0	1
+-- . x1 abcdefghijklmnopq  ß	3	0
+٣ B	2	1
+ Tab ²	2	0
+! ⅷ	1	1
+٣ ¥ x	6	0
+abcdefghijklmnop ¥ 😀 abcdefghijklmnop	6	0
+--	1	0
+-- ，	6	1
+½ abcdefghijklmnopq	0	0
+😀 1 ² ½ a	0	0
+x ² 你好 😀	4	1
+1	1	0
+B ² ! ٣	3	1
+. ¥ 𠀀	5	0
+½ ¥ a	3	0
+٣	5	1
+1 -- 😀 x1 ٣ x	3	0
+$year 你好 $year	3	0
+² ² ² -- 	1	0
+x ⅷ ¥ Tab a	2	0
+٣	4	0
+$year ⅷ B 😀 字	5	0
+abcdefghijklmnopq	6	1
+abcdefghijklmnop 1 $year 𠀀 ½ a	1	0
+1 1 ٣ 𠀀 1	1	1
+!	4	1
+. 1	5	0
+ß .	2	1
+é ² a 1 B	2	1
+²	0	0
+² x ß $year 字	1	0
+x $year x -- 你好 1	1	1
+² a ! é é $year	2	0
+½ x abcdefghijklmnopq ， a	0	1
+𠀀 ! B B	5	0
+$year B B	1	0
+. abcdefghijklmnop ß 𠀀	6	0
+B	3	0
+$year ß . 1 你好 abcdefghijklmnop	1	1
+B B B	1	0
+é 字	3	1
+. é	2	0
+-- $year é 😀 ½	6	0
+𠀀 ⅷ -- B abcdefghijklmnopq abcdefghijklmnopq	1	0
+é B	0	0
+½ a . Tab ² abcdefghijklmnopq	2	0
+😀 😀 你好	0	0
+é 字 	2	0
+B . abcdefghijklmnopq	0	1
+abcdefghijklmnop ! ! ， ⅷ abcdefghijklmnopq	0	0
+a	1	0
+abcdefghijklmnop a  $year	5	0
+x 你好 Tab	4	0
+你好 ß ½ -- ， 1	3	1
+abcdefghijklmnop	0	0
+a a	0	0
+!  x 𠀀 字	5	0
+𠀀 ٣ $year 𠀀 ² 😀	1	0
+ⅷ -- ٣ x1 ½	2	0
+½ B B ² 1 .	0	0
+! é a	2	0
+𠀀 字	0	0
+abcdefghijklmnopq	4	1
+abcdefghijklmnopq	5	0
+你好 ⅷ ² $year ²	0	0
+你好 abcdefghijklmnopq . $year	0	0
+. 1 abcdefghijklmnopq abcdefghijklmnopq ² 𠀀	3	0
+B ⅷ $year abcdefghijklmnop Tab	2	0
+! 𠀀 ! 𠀀 !	3	0
+ß a ² abcdefghijklmnop	4	0
+B ! 😀 ¥	0	1
+你好 $year 😀	3	1
+， 𠀀 你好 .  --	4	0
+-- abcdefghijklmnop ²	2	0
+B a $year abcdefghijklmnopq	6	0
+ⅷ	1	0
+， 字	4	0
+你好	2	0
+ß Tab	1	0
+--	1	0
+ⅷ abcdefghijklmnop	0	0
+¥	5	1
+字	5	0
+ⅷ	2	0
+Tab ß x1 --	4	0
+! ⅷ ⅷ ß B	0	0
+𠀀 ß ٣ 你好	2	1
+😀 ٣ 𠀀	1	0
+abcdefghijklmnopq $year ٣ 你好 é ½	3	0
+x Tab !	2	0
+² x	2	0
+ß ， abcdefghijklmnop a abcdefghijklmnop .	0	0
+字	4	0
+Tab ٣ Tab B ，	3	1
+٣ ，	5	0
+Tab  ¥ x1 x	2	0
+¥ ， $year 1 x	5	1
+! ⅷ	1	0
+B ½ 𠀀 x1	0	0
+你好 abcdefghijklmnopq	6	0
+. Tab 1 𠀀	4	0
+a x1  x a abcdefghijklmnopq	6	1
+𠀀 B ½ Tab a x1	1	0
+-- --	1	1
+ß	3	0
+abcdefghijklmnop ! ٣ Tab ß	6	0
+abcdefghijklmnopq ² x1	2	0
+𠀀 x1 𠀀 ½ abcdefghijklmnopq	2	0
+Tab a x1  字 字	6	0
+x1 ⅷ	5	1
+é 你好 ٣ abcdefghijklmnop	2	0
+你好 ß 	1	0
+B	4	0
+. é ⅷ abcdefghijklmnop x1	3	0
+B $year é	4	0
+1 abcdefghijklmnop $year 𠀀	4	0
+x1 ! a	6	0
+	4	1
+٣ B ¥ x a	4	0
+𠀀 1 Tab ， ½ 	1	0
+$year abcdefghijklmnop ½ . x1 ½	3	1
+. . a é ， 	2	0
+. ½ 😀 !	2	0
+Tab 𠀀	2	0
+ 字 Tab ß é é	2	0
+--	2	0
+² 😀	2	0
+1 𠀀 $year	0	0
+٣ é	0	1
+. ٣ é	5	0
+abcdefghijklmnop $year  x1 $year	3	0
+abcdefghijklmnopq a x1	5	0
+² é ½	2	1
+1 x1 a	2	1
+a 字 B	4	1
+. abcdefghijklmnopq abcdefghijklmnopq ²	4	0
+𠀀 ¥	6	0
+½ ⅷ -- . --	4	0
+٣	6	0
+٣ x1	4	0
+٣ ! B 😀 😀	2	0
+a x1 é 1	3	0
+! abcdefghijklmnop 1 x1 ⅷ	0	0
+x1 ⅷ 	4	1
+é abcdefghijklmnopq	3	0
+你好 ¥	2	0
+字 abcdefghijklmnopq	6	0
+² a abcdefghijklmnopq 你好 B 	1	0
+1 你好	3	0
+ ٣	3	1
+$year x 😀  x1 --	6	0
+--	3	0
+é abcdefghijklmnop 字 ⅷ	5	1
+. $year	4	1
+a	3	0
+$year Tab 字 ß ½ 字	6	0
+字 abcdefghijklmnop 字	6	0
+x 1 Tab 你好 ½	0	0
+， x ½ $year	3	1
+. !	0	0
+， abcdefghijklmnopq $year Tab é 字	2	0
+ é abcdefghijklmnop 1	1	0
+$year 字 Tab	4	1
+² B abcdefghijklmnopq 𠀀 . abcdefghijklmnopq	4	0
+$year x -- ²	1	0
+ⅷ	5	0
+𠀀 ß	4	0
+你好 ß	4	0
+x $year B	0	0
+²	5	1
+Tab abcdefghijklmnop 1 你好 𠀀 ²	2	1
+$year	2	1
+abcdefghijklmnopq abcdefghijklmnopq x	5	0
+٣ B 1 Tab 𠀀 ²	0	1
+😀 𠀀 a 你好 $year ¥	2	0
+x -- 你好 a B	6	1
+é é	0	0
+，	5	1

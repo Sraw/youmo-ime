@@ -13,6 +13,7 @@ import android.os.Build
 import android.text.TextPaint
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceEnum
+import org.fcitx.fcitx5.android.engine.rs.RustPickerPopups
 
 object EmojiModifier {
 
@@ -23,58 +24,6 @@ object EmojiModifier {
         Type_4("🏽", R.string.emoji_skin_tone_type_4),
         Type_5("🏾", R.string.emoji_skin_tone_type_5),
         Type_6("🏿", R.string.emoji_skin_tone_type_6)
-    }
-
-    /**
-     * **Special Case 1:** Drop `U+FE0F` (Variation Selector-16) when combining with skin tone
-     */
-    private fun shouldSkipVariationSelector16(ch: Int): Boolean {
-        return UCharacter.hasBinaryProperty(ch, UProperty.EMOJI_MODIFIER_BASE)
-                && !UCharacter.hasBinaryProperty(ch, UProperty.EMOJI_PRESENTATION)
-    }
-
-    private const val VariationSelector16 = 0xFE0F
-
-    /**
-     * **Special Case 2:** Make `U+1F91D`(🤝 Handshake) in 🧑‍🤝‍🧑 not modifiable
-     */
-    private val SpecialCase2 = intArrayOf(
-        0x1F9D1, 0x200D, 0x1F91D, 0x200D, 0x1F9D1,
-    )
-
-    private fun isModifiable(modifiable: BooleanArray): Boolean {
-        val sum = modifiable.count { it }
-        // bail if too crowded
-        // eg. https://emojipedia.org/family-man-medium-light-skin-tone-woman-medium-light-skin-tone-girl-medium-light-skin-tone-boy-medium-light-skin-tone
-        return sum == 1 || sum == 2
-    }
-
-    private fun getCodePoints(emoji: String): Pair<IntArray, BooleanArray> {
-        val codePoints = emoji.codePoints().toArray()
-        val modifiable = BooleanArray(codePoints.size) {
-            UCharacter.hasBinaryProperty(codePoints[it], UProperty.EMOJI_MODIFIER_BASE)
-        }
-        if (codePoints contentEquals SpecialCase2) {
-            modifiable[2] = false
-        }
-        return codePoints to modifiable
-    }
-
-    private fun buildEmoji(codePoints: IntArray, modifiable: BooleanArray, tone: SkinTone): String {
-        return buildString {
-            var i = 0
-            while (i < codePoints.size) {
-                appendCodePoint(codePoints[i])
-                if (modifiable[i]) {
-                    append(tone.value)
-                    if (tone != SkinTone.Default &&
-                        codePoints.getOrNull(i + 1) == VariationSelector16 &&
-                        shouldSkipVariationSelector16(codePoints[i])
-                    ) i++
-                }
-                i++
-            }
-        }
     }
 
     private val DefaultTextPaint by lazy {
@@ -102,20 +51,12 @@ object EmojiModifier {
         return { isValidEmoji(it, paint) }
     }
 
-    fun getPreferredTone(emoji: String, tone: SkinTone): String {
-        val (codePoints, modifiable) = getCodePoints(emoji)
-        if (tone == SkinTone.Default || !isModifiable(modifiable)) return emoji
-        val candidate = buildEmoji(codePoints, modifiable, tone)
-        return if (isValidEmoji(candidate)) candidate else emoji
-    }
+    // by this device's ICU: Rust's newer table would offer tones Android 10 never did (👪, 🤝), and its font takes them for glyphs
+    private fun takesTones(emoji: String) = emoji.codePoints().anyMatch { UCharacter.hasBinaryProperty(it, UProperty.EMOJI_MODIFIER_BASE) }
 
-    fun produceSkinTones(emoji: String, excludeTone: SkinTone): Array<String>? {
-        val (codePoints, modifiable) = getCodePoints(emoji)
-        if (!isModifiable(modifiable)) return null
-        val candidates = SkinTone.entries
-            .filter { it != excludeTone }
-            .map { buildEmoji(codePoints, modifiable, it) }
-            .filter { isValidEmoji(it) }
-        return if (candidates.isEmpty()) null else candidates.toTypedArray()
-    }
+    fun getPreferredTone(emoji: String, tone: SkinTone): String =
+        if (takesTones(emoji)) RustPickerPopups.preferredTone(emoji, tone.ordinal, ::isValidEmoji) else emoji
+
+    fun produceSkinTones(emoji: String, excludeTone: SkinTone): Array<String>? =
+        if (takesTones(emoji)) RustPickerPopups.otherTones(emoji, excludeTone.ordinal, ::isValidEmoji) else null
 }

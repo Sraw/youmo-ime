@@ -8,6 +8,7 @@ import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.engine.rs.RustPetActions
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.pet.PetActionStore.Gesture
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
@@ -37,7 +38,7 @@ object PetAccessibility {
      * [tap]: a double tap on it, as the screen reader's click; otherwise it taps its centre, which may be the app's or a
      * key's. [moves]: standing above, where it can be moved.
      */
-    fun set(view: PetView, shown: Boolean, moves: Boolean, actions: PetActionStore, run: (KeyCommand) -> Unit, move: (Move) -> Boolean, tap: () -> Unit) {
+    fun set(view: PetView, shown: Boolean, moves: Boolean, actions: RustPetActions, run: (KeyCommand) -> Unit, move: (Move) -> Boolean, tap: () -> Unit) {
         @Suppress("UNCHECKED_CAST")
         (view.getTag(TAG_KEY) as? List<Int>)?.forEach { ViewCompat.removeAccessibilityAction(view, it) }
         view.importantForAccessibility = if (shown) View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO

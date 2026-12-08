@@ -63,15 +63,22 @@ import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.CharCard
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.reading.WordCard
+import org.fcitx.fcitx5.android.engine.rs.RustCandidateMenu
+import org.fcitx.fcitx5.android.engine.rs.RustCardNav
+import org.fcitx.fcitx5.android.engine.rs.RustChipTyping
+import org.fcitx.fcitx5.android.engine.rs.RustNoticePlace
+import org.fcitx.fcitx5.android.engine.rs.RustWordOfferGate
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
+import org.fcitx.fcitx5.android.host.QuickPhraseStore
 import org.fcitx.fcitx5.android.input.candidates.CharCardView
 import org.fcitx.fcitx5.android.input.candidates.CompactLineView
 import org.fcitx.fcitx5.android.input.candidates.WordCardView
 import org.fcitx.fcitx5.android.input.candidates.tapsTo
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.learning.CandidateLearningMenu
+import org.fcitx.fcitx5.android.input.learning.CandidateMenu
 import org.fcitx.fcitx5.android.input.learning.UndoChip
 import org.fcitx.fcitx5.android.input.popup.CardNav
 import org.fcitx.fcitx5.android.input.popup.CharCardLayout
@@ -181,12 +188,12 @@ abstract class BaseInputView(
         val gap = dp(4)
         val strip = if (undoStrip(undoStripAt)) undoStripAt else null
         if (undoFloating(undoKeyboard, undoScreen)) {
-            return UndoChipPlacement.floating(undoScreen.box(), undoKeyboard.box(), width, height, gap, strip?.box())
+            return RustNoticePlace.floating(undoScreen.box(), undoKeyboard.box(), width, height, gap, strip?.box())
         }
         val bar = IntArray(2).also { undoAnchor.getLocationInWindow(it) }
         val over = undoAbove
         val aboveAt = IntArray(2).also { over.getLocationInWindow(it) }
-        return UndoChipPlacement.docked(
+        return RustNoticePlace.docked(
             windowWidth = undoAnchor.rootView.width,
             chipWidth = width,
             candidates = aboveKeys || undoAnchorShowsCandidates,
@@ -249,7 +256,7 @@ abstract class BaseInputView(
         dropOffer()
     }
 
-    private val offerGate = WordOfferGate()
+    private val offerGate = RustWordOfferGate()
 
     private val offerDue = Runnable { showOffer() }
 
@@ -359,14 +366,15 @@ abstract class BaseInputView(
     /** A tip [say]s nothing over it. */
     val holdsUndo: Boolean get() = undoChip?.holdsUndo == true
 
-    private val chipTyping = ChipTyping()
+    private val chipTyping = RustChipTyping()
 
     private fun typed(event: HostEvent) {
+        val shown = undoChip?.up == true
         val goes = when (event) {
-            is HostEvent.ClientPreedit -> chipTyping.editorPreedit(event.text.toString())
-            is HostEvent.InputPanel -> chipTyping.barPreedit(event.preedit.toString())
-            is HostEvent.Key -> chipTyping.key(event.up)
-            is HostEvent.Commit -> chipTyping.typed()
+            is HostEvent.ClientPreedit -> chipTyping.editorPreedit(event.text.toString(), shown)
+            is HostEvent.InputPanel -> chipTyping.barPreedit(event.preedit.toString(), shown)
+            is HostEvent.Key -> chipTyping.key(event.up, shown)
+            is HostEvent.Commit -> chipTyping.typed(shown)
             else -> false
         }
         if (goes) undoChip?.typed()
@@ -415,7 +423,7 @@ abstract class BaseInputView(
                     }
                 }
             }
-            val nav = CardNav(card)
+            val nav = RustCardNav(card)
             val head = if (card == null) null else FrameLayout(themedContext)
             // a picked line may show others in its place (a block's confirmation): the same popup
             var shown = lines
@@ -438,7 +446,7 @@ abstract class BaseInputView(
             fun twoColumns() = nav.twoColumns(KeyboardArea.landscape(context), floatingKeyboard, pagedCandidates)
             // a card's menu has a fixed width (two columns in landscape); a title's or reading line's only what it needs
             fun width(): Int {
-                val widest = CharCardLayout.width(resources.displayMetrics.widthPixels, dp(320), twoColumns())
+                val widest = RustCandidateMenu.cardWidth(resources.displayMetrics.widthPixels, dp(320), twoColumns())
                 return if (nav.expanded) widest else min(adapter.widest(FrameLayout(themedContext)), widest)
             }
             var charOfWord: CharCard? = null
@@ -507,7 +515,7 @@ abstract class BaseInputView(
     /** Returns the view TalkBack's focus goes to, null before any step. */
     private fun headView(
         card: CandidateCard,
-        nav: CardNav,
+        nav: RustCardNav,
         text: String,
         accent: Int,
         charOfWord: CharCard?,
@@ -576,33 +584,21 @@ abstract class BaseInputView(
     }
 
     private fun quickPhraseLines(idx: Int, text: String, found: QuickPhraseBook.Found): List<CandidateLearningMenu.Line> {
-        val entry = found.entry
-        val commit = CandidateLearningMenu.Line(context.getString(R.string.quick_phrase_commit)) {
-            service.postFcitxJob { select(idx, text) }
-            null
+        var removed: QuickPhraseStore.Removed? = null
+        fun act(act: CandidateMenu.Act) = when (act) {
+            CandidateMenu.Phrase.COMMIT -> service.postFcitxJob { select(idx, text) }
+            CandidateMenu.Phrase.COPY -> copy(found.content)
+            CandidateMenu.Phrase.EDIT -> AppUtil.launchQuickPhraseEditor(context, found.entry)
+            CandidateMenu.Phrase.DELETE -> quickPhraseChange { removed = QuickPhraseManager.remove(found.entry) }
+            // after the deletion: an equal entry added meanwhile is kept as it is
+            CandidateMenu.Phrase.RESTORE -> quickPhraseChange { removed?.let { QuickPhraseManager.restore(it) } }
+            is CandidateMenu.Learn, is CandidateMenu.Report -> error("the engine's, not quick input's")
         }
-        val copy = CandidateLearningMenu.Line(context.getString(R.string.quick_phrase_copy)) {
-            copy(found.content)
-            null
+        fun line(line: CandidateMenu.Line): CandidateLearningMenu.Line = CandidateLearningMenu.Line(learningMenu.say(line.label), line.enabled) {
+            line.act?.let(::act)
+            line.then?.map(::line)
         }
-        if (!found.mine) return listOf(commit, copy)
-        val edit = CandidateLearningMenu.Line(context.getString(R.string.edit)) {
-            AppUtil.launchQuickPhraseEditor(context, entry)
-            null
-        }
-        val delete = CandidateLearningMenu.Line(context.getString(R.string.delete)) {
-            var removed: QuickPhraseManager.Removed? = null
-            quickPhraseChange { removed = QuickPhraseManager.remove(entry) }
-            listOf(
-                CandidateLearningMenu.Line(context.getString(R.string.quick_phrase_deleted), enabled = false),
-                CandidateLearningMenu.Line(context.getString(R.string.undo)) {
-                    // after the deletion: an equal entry added meanwhile is kept as it is
-                    quickPhraseChange { removed?.let { QuickPhraseManager.restore(it) } }
-                    null
-                },
-            )
-        }
-        return listOf(commit, copy, edit, delete)
+        return RustCandidateMenu.phraseLines(found.mine).map(::line)
     }
 
     // in order: an undo never runs before its deletion
@@ -746,7 +742,7 @@ abstract class BaseInputView(
      * Grown anew from [pressed] where the window went to the candidate's other side ([CardNav.growsAnew]);
      * else changed in place (grown on each tap, it went blank for two frames).
      */
-    private fun showStep(menu: ListPopupWindow, nav: CardNav, pressed: View) {
+    private fun showStep(menu: ListPopupWindow, nav: RustCardNav, pressed: View) {
         val wasAbove = menu.listView?.rootView?.let { above(it, pressed) }
         menu.show()
         scrollbarShown(menu.listView, card = true)

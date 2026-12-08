@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.input.AutoScaleTextView
 import org.fcitx.fcitx5.android.input.bar.CandidateBarHeight
 import org.fcitx.fcitx5.android.input.keyboard.CustomGestureView
@@ -31,7 +32,6 @@ import splitties.views.dsl.core.matchParent
 import splitties.views.dsl.core.view
 import splitties.views.dsl.core.wrapContent
 import splitties.views.gravityCenter
-import java.text.BreakIterator
 import kotlin.math.roundToInt
 
 class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarLook = SceneBar.of(ctx, theme)) : Ui {
@@ -39,7 +39,7 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
     private val textSp = ThemeManager.prefs.candidateTextSize.getValue()
 
     /**
-     * On the bar, its width: a candidate but the first wider (its label and comment counted) than [BAR_SHARE] of it shows its start, or it would
+     * On the bar, its width: a candidate but the first wider (its label and comment counted) than its share of it ([RustBar.cut]) shows its start, or it would
      * push the rest off the bar unseen; null (the expanded list) shows all whole.
      */
     var barWidth: (() -> Int)? = null
@@ -108,7 +108,7 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
         fun annotated(builder: SpannableStringBuilder) {
             if (hint && readings.isNotEmpty()) {
                 val fm = text.paint.fontMetrics
-                val baseline = (ctx.dp(CandidateBarHeight.dp(textSp, ReadingStyle.OFF, bar.heightPercent)) - (fm.bottom - fm.top)) / 2 - fm.top
+                val baseline = (ctx.dp(RustBar.heightDp(textSp, ReadingStyle.OFF, bar.heightPercent)) - (fm.bottom - fm.top)) / 2 - fm.top
                 val size = ReadingSpan.hintSize(text.paint, baseline, floor)
                 ReadingSpan.annotate(builder, shownText, readings, altFg, size, baseline)
             } else {
@@ -116,14 +116,15 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
             }
         }
         // the bar's first by place too: with none lit (快速输入 with nothing typed) cutting it would show nothing more
-        val width = barWidth?.takeIf { !lit && index != 0 && whole.codePointCount(0, whole.length) > BAR_LEAST }?.invoke() ?: 0
+        val width = barWidth?.takeIf { !lit && index != 0 && whole.codePointCount(0, whole.length) > RustBar.NEVER_CUT }?.invoke() ?: 0
         measuredOn = if (width > 0) width else -1
         // measured and not cut: drawn as measured
         val asIs = if (width <= 0) null else {
             val drawn = SpannableStringBuilder().also(::annotated)
             // the label and the comment are in the same view: the half is theirs too
             val aside = SpannableStringBuilder(label).apply { appendComment(candidate, altFg) }
-            cut = cutAt(drawn, width * BAR_SHARE - Layout.getDesiredWidth(aside, text.paint))
+            starts.drawn = drawn
+            cut = RustBar.cut(starts, whole, width, Layout.getDesiredWidth(drawn, text.paint), Layout.getDesiredWidth(aside, text.paint))
             if (cut < 0) drawn else {
                 shownText = whole.substring(0, cut) + "…"
                 readings = readings.take(whole.codePointCount(0, cut))
@@ -143,36 +144,16 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
         }
     }
 
-    // where [drawn] is cut to fit [room] with its "…", at a character's edge (an emoji of several code points whole);
-    // -1 if it fits, never fewer than [BAR_LEAST] characters
-    private fun cutAt(drawn: CharSequence, room: Float): Int {
-        val paint = text.paint
-        if (Layout.getDesiredWidth(drawn, paint) <= room) return -1
-        val left = room - paint.measureText("…")
-        val edges = BreakIterator.getCharacterInstance().apply { setText(drawn.toString()) }
-        // each character's end but the last's
-        val ends = generateSequence { edges.next().takeIf { it != BreakIterator.DONE && it < drawn.length } }.toList()
-        if (ends.isEmpty()) return -1
-        // a prefix only widens as it grows: the longest that fits found by halves, the first [BAR_LEAST] kept anyway
-        var kept = minOf(BAR_LEAST, ends.size) - 1
-        var over = ends.size
-        while (over - kept > 1) {
-            val mid = (kept + over) / 2
-            if (Layout.getDesiredWidth(drawn, 0, ends[mid], paint) <= left) kept = mid else over = mid
-        }
-        // "…" for the last character alone would take its room and hide it
-        return if (kept == ends.size - 1) -1 else ends[kept]
+    private val starts = object : RustBar.Word() {
+        var drawn: CharSequence = ""
+
+        override fun start(end: Int): Float =
+            if (end < 0) text.paint.measureText("…") else Layout.getDesiredWidth(drawn, 0, end, text.paint)
     }
 
     /** The shown text and what is read out, for tests. */
     internal val drawnText: CharSequence get() = text.text
     internal val spoken: CharSequence? get() = text.contentDescription
-
-    companion object {
-        // room left beside it for the first and the next few
-        const val BAR_SHARE = 0.5f
-        const val BAR_LEAST = 5
-    }
 }
 
 internal fun SpannableStringBuilder.appendComment(candidate: CandidateWord, @ColorInt fg: Int) {

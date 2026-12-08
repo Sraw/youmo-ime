@@ -1,0 +1,2000 @@
+gh+,cv+,bn,qw+,as,m+,df-,ty+,jk-,er,l,zx,op-,ui-	2	2	1
+ty,op-,qw,m,as-,ui,df+,jk+,zx-,er,cv+,bn+,l,gh	5	1	1
+z-,rt,jk+,u,p,y,q-,a,we,sd,l;+,h,m,fg+,bn+,xc+,io,v	8	1	0
+q-,we+,rt,y,u+,io,p,a,sd+,fg,h,jk,l;+,z-,xc,v,bn,m-	7	1	1
+ab,cde,fg-,hi jkl,mnopq+,rs t+,uvwxy-,z	6	0	0
+we,jk,v+,m+,a,xc,p-,sd,q,h+,u,rt,io-,fg,z+,y-,l;+,bn-	13	1	0
+qw,er,ty,ui-,op+,as+,df-,gh,jk-,l,zx+,cv+,bn,m	3	0	1
+we,rt,y,u,io,p-,a-,sd,fg+,h,jk-,l;-,z,xc-,v,bn,m,q	5	2	1
+l;-,rt+,y-,u-,io,z-,bn-,v-,we,fg+,sd+,h,jk,q,a-,xc,p,m+	15	0	0
+q+,we-,rt+,y+,u+,io-,p,a+,sd,fg-,h,jk,l;,z+,xc,v,bn,m+	7	1	1
+we+,rt,y,u,io+,p,a,sd+,fg,h,jk,l;,z-,xc+,v-,bn,m,q-	0	0	0
+op,ifu-,bc-,v,de kgz-,xj+,tm shn-,ywl,rqa	0	0	0
+ab cd,ef,gh,ijkl-,mnopq+,rs,tu,v,wx+,yz+	1	2	1
+cv,qw-,op,gh,l+,er,ty+,bn-,m-,zx-,ui,as,df,jk-	7	0	1
+qd,mnbo-,r+,stc,uhl-,zgk,ei awp-,yvjfx	7	0	1
+we+,rt,y-,u,io-,p+,a+,sd,fg,h,jk+,l;,z-,xc-,v,bn,m,we-	1	0	1
+qw-,as,gh,l+,ui,ty,df-,zx,m,er,cv+,jk,bn,op	12	0	0
+yp l,oh,c-,ukjr,i,e,bdwf,q-,mg-,ta,vs,xnz	8	1	0
+qpi,oavde-,w-,b-,rs,jkul-,g+,f-,mx zc,nt,y-,h	1	2	0
+we,rt-,y,u+,io,p,a-,sd,fg,h,jk,l;+,z,xc,v,bn,m+,q	11	0	0
+qw+,er-,ty,ui+,op,as,df+,gh,jk,l,zx,cv,bn,m-	3	2	1
+op,zx,as,gh,qw-,df-,l,er,jk,bn,ui,cv,ty,m-	6	0	1
+df-,ty,zx-,bn,m-,gh,l,jk,op,qw,ui,as-,er,cv	13	2	1
+nav,g,rbk+,j+,yz poq+,lmiwt,dexuh,c+,s-,f+	5	1	1
+qw,er,ty,ui,op+,as-,df,gh,jk-,l+,zx,cv,bn-,m-	5	0	0
+qw+,er-,ty-,ui,op,as,df+,gh,jk+,l,zx,cv-,bn,m+	1	2	1
+ui-,df-,zx,jk,gh-,cv+,op+,ty,as,qw+,er+,l,m+,bn+	9	1	1
+f,g-,hi j,klmno,pqr-,s-,tuvwx,y,z-,q	5	2	0
+qw,er,ty,ui,op,as-,df,gh,jk+,l+,zx-,cv-,bn,m	12	2	1
+ab cd-,efg,hi j,k,l,m,nopq,rs+,tuvw,xy,z	6	0	0
+q,we,rt,y-,u,io+,p,a-,sd-,fg,h,jk,l;-,z-,xc,v,bn,m	11	1	1
+q-,we,rt,y-,u-,io,p,a+,sd+,fg,h,jk+,l;-,z,xc,v,bn,m+	14	1	1
+de fg,hi,jklmn,op,qr,st-,uvwxy,z,ab-	3	2	1
+ab+,cdefg,hi,jkl,mnopq,rs tuv,wxyz	6	1	1
+ab-,cd,ef-,g+,hi jk+,lmno,pqr,stuvw-,xyz+	4	2	1
+y,p+,bn-,l;,jk,io+,rt+,h,fg,we,xc-,v,z,m,u+,sd-,q,a	2	0	0
+ab cde,fghi,jk lmn,opqrs+,tuv,wx y,z	5	2	1
+qw-,er+,ty,ui+,op+,as,df,gh,jk-,l,zx,cv,bn-,m	8	0	0
+nfx,zjelm,dh+,woupk-,it qv,ygarb,c,s	7	1	1
+qw,er,ty,ui,op,as,df-,gh,jk+,l,zx-,cv,bn,m-	3	1	1
+ae,ctdv+,iml,uk+,rojhq-,ygbpw,zf-,xns	5	0	1
+q-,we,rt+,y+,u,io,p-,a,sd,fg+,h,jk,l;+,z,xc-,v,bn-,m	4	0	0
+p,bn+,fg,h,io,z,a+,sd,q+,jk+,v,y,l;,rt+,m-,u,xc,we	8	1	0
+q+,we-,rt,y-,u,io,p,a,sd,fg,h,jk+,l;,z+,xc+,v,bn+,m	12	2	1
+q+,we-,rt,y,u,io,p,a,sd-,fg,h,jk,l;-,z,xc,v,bn,m+	4	1	1
+q,we,rt,y,u-,io,p,a,sd+,fg,h,jk-,l;,z,xc+,v,bn,m,q+,we+,rt+,y,u+,io-,p+,a,sd-,fg+,h,jk-,l;,z+,xc,v-,bn-,m,q,we-,rt,y,u+,io+,p-,a,sd-,fg,h+,jk-,l;+,z,xc-,v+,bn,m,q,we+,rt,y+,u,io+,p,a+,sd+,fg+,h,jk,l;,z,xc,v-,bn,m-	21	0	0
+v+,jk,fg,xc,m,sd-,bn,q,y,a,h-,rt,io+,z-,p,l;+,we,u	17	2	0
+er,as,qw,op,m,ty,l,gh+,jk,cv,df,zx-,ui,bn	3	1	0
+ab cd,ef+,gh-,ijkl,mn op-,qrst,u,vwx-,yz	5	0	1
+bn,rt,y,p-,u,io,fg-,a,l;,we+,xc,h-,z,jk-,sd-,m,v,q	14	1	1
+z,we,u,fg+,xc,sd+,bn,m,v,jk,y,a+,rt+,p,io-,l;,h+,q	13	1	1
+q+,we,rt,y+,u+,io,p,a-,sd-,fg,h,jk,l;,z,xc,v,bn-,m	1	2	0
+q,we+,rt-,y,u,io,p+,a,sd-,fg,h,jk,l;,z,xc,v-,bn,m+	3	1	0
+q-,we+,rt+,y,u+,io+,p,a-,sd,fg,h-,jk,l;,z-,xc,v,bn,m	10	2	0
+ns mtd,bzi+,fhec,lq,jyu-,og va,prkxw	5	1	1
+ab,cdefg,hijkl,mno+,pqrst+,uvwx,yz-	4	1	0
+we+,bn+,h,sd,v,jk,p+,fg-,xc-,l;-,io,m+,z,q,u,y-,a,rt,we-,bn,h+,sd-,v,jk,p+,fg-,xc,l;+,io-,m-,z-,q,u+,y,a,rt,we,bn+,h,sd,v+,jk,p,fg,xc+,l;,io,m-,z,q,u,y,a,rt+,we-,bn-,h,sd,v-,jk,p,fg,xc,l;,io,m,z-,q,u,y-,a+,rt+	3	1	1
+qw+,er-,ty-,ui,op,as,df,gh,jk,l-,zx-,cv-,bn,m	8	1	1
+df,m,bn+,jk,zx+,cv,op,as,gh,ty,qw,l-,ui-,ab	0	2	0
+qw,er,ty+,ui,op,as+,df-,gh,jk+,l,zx-,cv,bn,m-	7	2	1
+abcde,fghij,klm+,n,opqrs,tuvwx-,yz	1	2	0
+q+,we,rt,y,u+,io+,p-,a+,sd-,fg,h,jk-,l;,z,xc-,v+,bn,m	13	1	0
+rt,bn+,jk-,we,sd,fg,u,y-,m+,p,xc,z,h+,q+,v,io,a+,l;	12	0	1
+l,df+,jk,op+,er-,gh,m-,cv,as+,zx,ty+,ui,bn-,qw+	4	2	1
+df,jk-,er-,l,op,ty,m,as,zx,bn,qw,ui+,gh+,ab	9	0	1
+qw,er+,ty-,ui-,op+,as+,df,gh+,jk+,l-,zx-,cv,bn,m	0	2	1
+abcde,f,gh ijk+,lmno,pqrst,uv,wx yz	5	2	1
+fg h+,ij k-,l,mno,pq-,r,stuvw,x,y-,z,ab	2	0	1
+cv+,jk,bn,as-,df,ty,er,l,gh,ui,op,zx,m+,qw	1	1	0
+as,op,er,l,m,ty,cv,qw,gh,jk+,zx,bn,df,ui-	1	1	0
+qw,er,ty+,ui-,op,as,df-,gh+,jk+,l,zx-,cv+,bn,m	7	1	1
+vbli,gk,m,yc jpo-,nrsdt,a,wux+,feqzh	5	2	1
+zi rpa-,ftujl-,y-,g+,xs q-,kh,ncm,vbe,wo,d-	5	0	0
+er,l-,m-,as,zx,ty,jk,bn,ui-,qw,df-,gh,op,cv	4	0	1
+qw-,er,ty-,ui,op,as+,df+,gh,jk,l+,zx,cv,bn-,m	1	1	0
+libr,qwdvh,sk,nz,to f+,em-,cxp,gy au,j-	8	2	0
+q,we,rt,y,u,io-,p,a+,sd,fg-,h,jk,l;,z,xc,v-,bn,m+	17	2	1
+m+,ui-,cv,ty,op,zx+,l,gh-,as,qw,df,er,jk,ab	6	2	1
+pw sc,ymx,tuor,ef,v,lqh,i-,j,gbnz+,ak-,ab+	7	1	0
+abc+,de+,f+,ghijk,lmnop,q+,r+,st+,uv wx,yz+	1	2	0
+sd,joc-,tlkm+,fzi,bv uwy,rx qne-,ap-,hg+	0	2	0
+m,cv+,as+,df-,jk,zx+,er+,ty,qw,ui,bn-,gh+,l+,ab	1	1	1
+op,as,df,bn-,er-,ui,gh,m+,ty,l,qw,jk,cv,zx	13	0	1
+qw+,er+,ty,ui,op,as,df+,gh,jk,l+,zx,cv,bn,m	11	1	1
+hzv+,snw-,fk x,ur ci-,py eqo,dlgt-,ja m,b+	0	0	0
+q,we+,rt-,y-,u,io+,p,a,sd-,fg,h,jk,l;,z,xc+,v,bn,m	14	0	0
+abc,d-,ef ghi,j+,kl,mn-,op,qrstu,vwx,yz-	7	1	0
+xbhkp,wa f,gj,l,tzeiy,s-,cvdru+,nqo-,m	3	0	0
+er+,ty,ui,op,as-,df,gh,jk+,l,zx-,cv+,bn+,m,q-	5	0	1
+bn,z,a,io+,h-,we,p,sd+,fg,m,rt-,l;,v,q,y-,u+,xc+,jk	17	0	1
+abc,def,gh ijk+,lm,nopq,rstu,v+,w,x,yz-	0	1	1
+er,ty,ui,op,as,df,gh,jk-,l,zx,cv,bn,m,er-	10	0	1
+qw,er+,ty,ui+,op,as-,df-,gh,jk+,l,zx+,cv,bn,m-	4	0	0
+jyuep,q,hbt,c,g,io,zr,lafxn,wk,msdv	2	0	1
+we+,v,h,z,q,rt+,bn+,xc,m,sd-,io,l;+,p-,u,jk,a-,y-,fg-	9	2	0
+we,rt,y,u-,io,p,a,sd-,fg-,h+,jk,l;,z,xc,v,bn,m,we	15	1	0
+qw,er+,ty,ui+,op+,as+,df-,gh,jk,l,zx+,cv,bn,m-	2	0	0
+w,nf,mp stq,jo l,ig,c-,k,zh,da bvx-,uyre	1	0	0
+qw,er,ty,ui,op,as-,df-,gh,jk,l,zx-,cv,bn,m+	4	0	0
+qe,mobk,cy lu,wh sa,gztrv,pf dji,n,x	7	2	1
+hlqv,r,o,gasx,fbiyp,njzm,wuktd,e,c	1	0	1
+cdef+,gh,ijkl+,mn,opqrs,tuvw,x,yz-,q	8	0	1
+qw,er,ty,ui,op-,as,df,gh-,jk,l+,zx+,cv-,bn,m	13	0	0
+q,we,rt,y,u-,io+,p,a,sd+,fg,h,jk,l;,z,xc,v,bn,m	2	1	1
+qw,er,ty,ui,op+,as-,df,gh-,jk,l,zx,cv+,bn,m	10	2	0
+ab cd-,e,fg hi,jklmn+,op qrs,t+,u,v-,w+,xy-,z	2	2	0
+ab,cdef,ghij,klmn,o-,pqr-,st,uv+,w,xy z	2	1	1
+q,we-,rt+,y-,u,io+,p,a,sd+,fg+,h-,jk+,l;-,z-,xc-,v,bn,m	1	2	0
+ty-,bn,l,m,cv-,gh,jk,zx,ui,er-,df,qw+,as+,op	12	0	0
+qw,er,ty,ui,op,as-,df,gh,jk+,l-,zx-,cv,bn+,m	6	2	0
+zvj+,tof,sy q-,dxhau,lnkm,rce+,pg,b+,i+,w+	2	2	0
+tha,bp l,cf-,no sxr,my,kw qu+,zdv,j,q	1	1	0
+q,h,xc,sd-,io-,u,a-,bn-,we-,y+,m,rt,p,jk+,z+,fg-,l;-,v	10	1	1
+qw,er,ty,ui-,op,as,df,gh+,jk+,l,zx,cv+,bn-,m-	6	0	0
+a-,p,sd+,q+,we+,y-,fg,z-,jk,rt,u-,m+,v+,h,bn+,io,xc,q	1	2	1
+ty,l-,ui,m,qw,op-,df,bn,as-,gh-,zx,er-,jk,cv	5	1	0
+abcde+,fg,hi+,jk-,lm no+,pq rs-,tuvwx,y,z-	1	2	1
+q,we,rt+,y+,u-,io-,p+,a+,sd,fg-,h,jk+,l;,z,xc,v,bn-,m	16	0	1
+q-,we+,rt-,y+,u,io-,p,a+,sd,fg,h+,jk-,l;,z-,xc,v,bn,m+	3	0	0
+qw,er+,ty+,ui,op,as-,df,gh+,jk,l+,zx,cv,bn+,m	3	1	1
+q,we,rt,y,u,io-,p,a-,sd,fg-,h,jk,l;,z-,xc,v,bn+,m	4	0	0
+qw+,ty+,op+,bn,er,zx-,l-,m,as-,df,jk,cv,gh-,ui	11	0	1
+q,we,rt,y,u-,io+,p,a-,sd+,fg,h-,jk,l;+,z,xc+,v,bn+,m-	2	2	1
+q,we,rt-,y-,u,io-,p,a+,sd,fg,h+,jk,l;,z+,xc+,v,bn-,m	0	2	0
+sd+,we-,p,y-,v,z,rt,fg,m,q,xc+,io-,l;+,a-,bn-,u,h,sd+	4	1	0
+cd+,efgh+,i,jklm+,nopq,rstu,vwxyz,cd	3	1	1
+tid,hlvyf-,bux,ncgqp+,kmoae,szrw-,j-,tid,hlvyf-,bux,ncgqp+,km oae+,szrw,j-,tid,hlvyf,bux,nc gqp-,km oae-,szrw,j,tid,hlvyf,bux+,ncgqp,kmoae,szrw,j-	8	1	1
+d,jks-,f,bt-,c,r+,yiha,lqgp+,zo,vwnxu,em	6	0	0
+q+,we,rt,y,u+,io,p+,a-,sd+,fg,h,jk,l;-,z,xc+,v,bn-,m	1	0	0
+q+,we+,rt+,y,u-,io,p-,a,sd+,fg,h-,jk,l;-,z,xc-,v+,bn-,m	10	1	0
+zlt+,pgx+,v-,hj snf-,i,o-,ak,m+,d-,cubwy,q+	4	2	1
+gh,jk,ui,zx,er,cv,df,qw+,l-,bn+,ty,as,op+,m+	7	0	1
+qw,er-,ty,ui,op,as,df,gh+,jk,l-,zx-,cv-,bn,m+	1	0	1
+df,cv-,gh,ty-,bn+,as-,m,zx+,er,op+,jk,qw,ui,l+	5	0	1
+q,we+,rt,y-,u,io,p,a,sd,fg,h,jk,l;,z-,xc,v,bn,m-	13	1	1
+q-,we,rt,y+,u+,io,p-,a,sd,fg,h,jk,l;,z,xc,v,bn-,m+	1	1	1
+ab cde+,fg hi,jklm,no p+,qrst-,uvwxy-,z-	0	2	0
+q,we-,rt,y,u+,io-,p,a+,sd+,fg,h,jk,l;,z,xc,v,bn,m+	0	1	1
+a-,bcd+,ef-,gh,ij klm+,nop-,qr-,st uv,wxy-,z	3	1	0
+k,px,g+,w-,vlynf,sd ab,uh,rem-,cj+,ab	6	2	1
+qw,er+,ty-,ui,op,as+,df,gh-,jk+,l,zx,cv,bn+,m+	1	0	0
+gh+,as+,cv+,op-,bn,zx,ui,er,m-,qw-,df-,jk,l-,q-	7	0	0
+q-,we,rt,y,u+,io-,p-,a,sd+,fg,h+,jk-,l;+,z,xc+,v-,bn-,m-	14	1	1
+q,we,rt,y,u-,io+,p,a,sd-,fg,h-,jk,l;-,z-,xc+,v+,bn,m	6	0	1
+bn,z,sd,u-,fg+,we+,q,v,io,xc-,p,y+,a-,l;,m-,jk+,rt,h-	6	2	0
+abcd-,efgh+,ij kl,mnop+,qrst-,uvwxy,z	3	1	1
+qw,er+,ty+,ui-,op,as-,df-,gh-,jk-,l,zx,cv-,bn-,m	0	2	1
+q,we,rt+,y,u-,io,p-,a,sd,fg+,h,jk,l;-,z+,xc,v,bn+,m	8	2	0
+we,rt,y+,u,io,p,a,sd+,fg,h-,jk,l;+,z,xc+,v,bn+,m,q	13	1	0
+q,we,rt-,y+,u+,io+,p,a,sd-,fg-,h,jk,l;,z+,xc-,v+,bn,m	6	1	1
+qw,er,ty,ui,op,as,df-,gh,jk,l,zx,cv,bn,m	4	1	1
+we,rt-,y,u+,io,p,a,sd,fg-,h,jk+,l;,z+,xc,v-,bn,m,ab-	7	0	0
+l-,zx+,ui,ty,as,bn,cv-,qw,op,df,m,jk,er,gh+	8	0	1
+q,we,rt-,y,u,io+,p,a,sd+,fg-,h,jk,l;,z+,xc-,v+,bn-,m	3	0	0
+er,ty,ui+,op,as,df,gh-,jk,l,zx-,cv-,bn,m+,er	13	0	1
+zx,qw-,as,gh,er,ui,cv,op,jk,bn-,l,m,ty+,df	2	0	0
+abcde-,fghij,klmno,p,qr s-,tuvwx,yz	3	1	0
+vn+,y-,hl,kx,mzb,it-,urjop,edc,gs wqf+,a	3	0	0
+q-,we+,rt+,y,u-,io,p+,a,sd+,fg,h-,jk-,l;-,z,xc,v,bn-,m-	7	2	1
+q-,we,rt,y,u-,io,p-,a,sd-,fg,h-,jk+,l;,z,xc,v-,bn,m-,q,we,rt-,y,u,io,p,a-,sd-,fg,h,jk,l;,z,xc,v,bn,m-,q,we,rt,y,u,io,p,a,sd+,fg,h-,jk,l;+,z-,xc,v,bn+,m,q+,we+,rt,y-,u-,io,p,a,sd-,fg,h-,jk-,l;-,z+,xc,v,bn,m	18	1	0
+q,we,rt,y,u-,io+,p,a,sd,fg,h,jk,l;-,z,xc,v+,bn+,m	15	0	1
+fg,p+,io,a,v+,z,xc-,we,q-,y,u+,sd-,m,l;,rt,bn,jk,h	16	2	1
+h,we,z,io,y-,a-,bn+,m-,fg-,rt,jk,l;-,v,q,sd,u+,xc+,p	2	1	1
+q,we,rt,y-,u-,io,p-,a,sd,fg,h+,jk,l;,z,xc,v,bn+,m-	2	0	0
+ivslt-,yjbn,qoudz-,frc,kg,me,axp,hw-	2	2	0
+q,we,rt,y+,u,io+,p,a,sd,fg,h-,jk,l;-,z-,xc,v,bn-,m	3	0	0
+er,jk,gh-,cv,as,m,df+,l,bn,ui,zx,op-,ty,qw	11	0	0
+jk+,a,l;,u,z-,sd,rt,y,q,h,xc,p,io,bn,v,fg,we,m+	4	0	0
+q+,we-,rt,y+,u+,io,p,a+,sd,fg-,h+,jk-,l;,z-,xc,v,bn,m	6	1	1
+qw,er,ty,ui,op,as,df,gh,jk+,l+,zx,cv,bn-,m	3	0	0
+q-,we,rt,y-,u,io,p,a-,sd,fg-,h,jk,l;,z,xc-,v,bn+,m-	16	2	1
+q,we,rt-,y-,u,io,p,a,sd,fg,h,jk,l;,z,xc-,v,bn,m+	2	0	0
+qw,er,ty-,ui-,op,as+,df,gh,jk+,l,zx,cv,bn+,m	2	0	0
+op,jk-,df,gh,as+,cv,ty,qw,l-,bn-,ui+,zx,er,m-	3	1	0
+u,l;,io,fg,z,bn,y,p,m,sd-,a,xc,h-,q,v+,rt,jk,we	6	1	1
+xc-,v,bn,rt,y,we+,fg,h,p+,sd,jk-,l;,io+,z,a,m,q+,u	2	1	1
+as-,op,l,qw,bn,gh,df+,m,ui-,zx-,jk+,ty,cv,er	13	0	0
+oz,wsqih+,bvgla-,cmy,en+,tp dfj,ruxk	4	0	0
+m+,sd,jk+,fg,a,q,xc,bn,h+,y,we+,u,l;,io,p,v+,rt,z	1	0	0
+io-,p,sd+,we,l;,fg,xc,v,z,h-,q-,y+,u,rt+,m,a,bn,q	5	2	1
+a,b,cd,efgh,ijk,lm,nopqr-,st+,uvw,xyz	2	1	0
+qjusz,cag,fv+,pidr,bk,we t,hl,my xn-,o	3	1	1
+fghi-,jklmn,o+,pqrst,uvw,x-,y,z,q	5	2	0
+jk,y,p,rt+,z,bn,h,l;,io,m,v,fg+,a,xc,we,q,sd,u	12	1	1
+ty-,cv,m,er,df,qw,op-,ui+,gh+,bn,l,jk,zx,as-,ty,cv+,m+,er,df,qw,op+,ui+,gh,bn+,l,jk,zx,as,ty,cv+,m+,er,df-,qw+,op,ui-,gh,bn,l,jk+,zx+,as,ty-,cv+,m,er,df,qw,op-,ui,gh+,bn-,l,jk,zx,as	42	1	0
+zr xcp+,ve-,fiyd+,mwh,unlo,bsg+,ka-,tqj+	2	2	1
+qw-,er-,ty,ui,op+,as-,df,gh,jk+,l,zx,cv+,bn+,m-	3	0	1
+qw,er,ty,ui,op,as+,df,gh+,jk+,l,zx,cv,bn,m	5	1	1
+l,as,ty,cv,m+,zx,op+,bn,gh+,er,qw+,df,jk,ui	13	0	1
+q+,we,rt,y-,u,io,p-,a,sd,fg,h,jk,l;+,z,xc,v-,bn,m,q,we,rt,y,u+,io-,p,a,sd,fg+,h,jk,l;,z+,xc-,v,bn+,m-,q+,we,rt,y,u-,io,p-,a+,sd-,fg-,h-,jk,l;+,z,xc+,v+,bn-,m+,q+,we,rt,y,u-,io-,p+,a,sd+,fg,h+,jk+,l;-,z,xc,v,bn,m	6	0	0
+j,axe-,ch,w,qpfr,tvn+,i,gsmdb+,ol,zkyu-	9	2	0
+qw-,m,op,cv,df+,ty,as,l+,er+,gh,zx-,bn-,jk,ui	10	0	0
+xdc,gtboa,hkzm,ryfn+,wqij,l+,xdc	3	0	1
+m,ui,op+,jk+,er,zx,qw,bn-,df,gh-,ty,cv,l,as+	4	2	0
+q,we,rt,y,u,io+,p+,a,sd+,fg-,h,jk-,l;,z,xc+,v,bn,m	14	2	0
+smi-,tdloh+,f-,vc,an+,p-,gk-,y+,ze j+,qr u,x,w,b	10	1	0
+we,rt,y,u-,io,p,a,sd-,fg+,h,jk,l;,z,xc-,v+,bn+,m-,ab	10	2	0
+er,ty-,ui+,op,as,df+,gh+,jk,l,zx,cv,bn-,m-,ab-	9	1	0
+q,we-,rt,y,u,io-,p,a,sd,fg,h-,jk-,l;+,z,xc,v,bn,m	0	0	0
+ab-,cd,ef gh,ijklm,no+,pq,r+,stuvw+,xyz+	7	0	1
+m,fg-,io-,we+,q,h-,a,p,v,u,rt+,jk,xc,bn,l;,z,sd,y	4	1	1
+qw-,er+,ty,ui,op-,as,df,gh,jk+,l-,zx,cv-,bn,m-	2	1	1
+a+,rt-,z,y,xc,q,u+,l;,h,sd+,m-,v,bn-,we+,p,fg,io,jk-	4	2	0
+ab,c,d,ef-,gh-,i+,jk+,lmno+,pq,rstuv+,wxy,z	9	0	1
+sd,h,p,a,we,bn-,z,y-,u,v,fg,rt-,xc-,jk,l;-,q,m,ab	8	1	0
+qw+,er+,ty+,ui-,op,as+,df,gh-,jk,l,zx,cv,bn,m+,qw,er,ty,ui,op-,as,df,gh,jk,l,zx,cv,bn,m+,qw-,er+,ty-,ui-,op,as+,df+,gh,jk,l,zx,cv,bn,m-,qw+,er-,ty,ui,op,as,df,gh-,jk+,l,zx,cv+,bn,m	25	2	0
+q,we-,rt,y+,u,io,p-,a,sd,fg,h-,jk,l;,z,xc,v,bn-,m	7	1	1
+as+,df+,ty+,jk,qw,bn,zx,cv,gh,l-,op,ui,er-,m	12	2	0
+p+,y+,u,io-,fg+,q+,v-,z,m+,rt,l;,bn-,h,jk,sd+,a+,we,xc	7	1	1
+q+,we,rt,y,u,io-,p,a-,sd,fg-,h-,jk-,l;-,z,xc+,v,bn,m	0	1	0
+gh,er,ui,df,l,as+,op,jk,ty,m,bn,zx,cv-,qw	0	2	1
+fg+,rt-,we,h+,y-,jk+,bn+,xc+,p-,v,q,l;,m,u,io,z-,a+,sd	6	2	1
+qw,er,ty-,ui,op+,as+,df,gh,jk+,l,zx,cv+,bn,m	4	1	1
+ef ghi,jk-,lm no-,pqr,stuv,w-,xyz+,q	3	2	0
+abcd,ef,gh+,ijk,lmn+,opqrs,tu+,vwx,y,z	7	0	0
+a+,bcdef-,g+,h+,ijk,lm-,no pqr-,s,tu vwx,y,z	2	0	0
+v,jk,l;,we,y+,q,bn+,h,rt,io,u,xc,z,fg,a,m,p,sd	12	2	1
+qw+,er,ty,ui+,op-,as,df+,gh+,jk,l-,zx+,cv+,bn-,m+	8	2	0
+piyxz,vths-,ac m,bkuwj-,oe df,rlq,ng+	4	2	0
+a,bc d,efgh-,ijklm+,n-,o-,pqr-,st,uvw-,xyz	9	2	0
+qw+,er+,ty+,ui,op-,as,df,gh+,jk,l,zx+,cv,bn+,m	5	2	1
+er,as-,l,df,jk,gh-,op,qw,zx+,cv-,ui,bn,ty,m	8	1	1
+ab c,defgh-,ij+,k+,l+,m,nopqr,st+,uvwx,yz	2	2	0
+qw+,er+,ty-,ui+,op+,as+,df-,gh+,jk+,l,zx,cv,bn,m	7	2	0
+qw-,er+,ty+,ui+,op,as+,df-,gh+,jk,l,zx,cv,bn+,m	4	1	0
+m-,cv+,jk,l-,bn+,ui,qw,zx,ty-,op-,er,gh,df,m	2	1	0
+ut,fzpn+,qmbjg,x,wr,l,yd,sh,koa,evic	6	1	0
+ab cde,fg,hi,j,klmno+,pq,rs,tu v+,w,xy-,z	8	0	1
+higjo,uq y+,lvxbe-,wf-,r,tz,cnd,ps+,kam	6	1	1
+gh,jk-,m,as-,er,ui,ty+,bn-,cv,df,op,zx-,qw,gh	9	0	1
+nkj,zu peo,m,xv icl,yaqdt,rh g,wf,s,b	5	0	1
+ednq,sa-,ouvz,wgf+,pj-,b-,rxik+,tmcl,hy	0	1	0
+cnl,f,vdq-,u,j+,okt,gis,reh,pa+,ywmbx,z	7	2	0
+abc,d,ef,gh ijk-,lmnop-,qr stu,vw x+,yz	7	0	1
+b-,cde,fg+,hij-,klm-,nopqr,st+,uvwx,yz,b	0	2	1
+q,we,rt,y,u,io-,p-,a,sd,fg+,h,jk+,l;-,z,xc,v,bn,m	4	1	0
+m,y,rt,p,z-,we+,bn,xc,sd,a+,l;-,q,u,fg,v,io,jk-,h	12	0	1
+pd,jmriw-,fh,el+,voga-,ck,qn,tyu,bxzs+	2	0	1
+m+,p,h,u,jk,fg,l;,bn,io-,q,sd,rt,y-,we,a,z-,v-,xc+	1	0	1
+u+,fg-,z+,m,jk+,rt,sd,h,bn,q,v,io,l;,xc-,we+,y,a-,ab-	16	0	0
+qw+,er,ty,ui-,op,as,df,gh-,jk,l+,zx+,cv,bn,m+	3	0	1
+q,we-,rt-,y,u+,io+,p,a,sd,fg,h,jk+,l;,z,xc,v,bn-,m	13	2	0
+qw,er+,ty+,ui,op,as-,df+,gh,jk,l,zx-,cv+,bn-,m+	1	0	0
+ab,cde,f+,ghij,kl,mno,pq-,rs t+,uvwxy,z	0	0	1
+rf p,wi+,zc,e+,tyhs,djo,ml kun,x,gvb,q,a	3	0	0
+qw,er,ty,ui-,op,as,df,gh,jk+,l-,zx-,cv,bn+,m-	12	2	0
+p-,z,a+,v-,xc,bn,u-,jk,sd-,y,rt,m+,q+,we,l;,io,fg,h	6	2	1
+op,m,jk,bn,er,df,ui-,cv,as,zx-,qw-,l,gh,op+	10	2	1
+l;,y,bn+,we,m,jk,sd-,u,rt,xc,h,z,v,q,p,a,fg,io+	7	1	1
+abcde,fgh,ij,kl mn,opqrs,t,uv,w-,xy,z	1	0	0
+z+,l;,y,jk,v+,xc+,fg+,h-,m-,sd,io,q+,p,u,bn,we,a+,rt	14	2	1
+q,we-,rt+,y,u-,io-,p+,a,sd-,fg,h-,jk-,l;,z,xc,v+,bn,m	2	2	1
+abcd,efg,h,ijklm,n,op qr+,s,tuvwx,yz-	1	2	0
+m,as,op,ty,cv,er-,gh-,ui,zx,jk-,df-,l,bn+,qw-	6	0	1
+abc,d,ef-,gh ijk+,lmnop+,qrst,uv-,wxy+,z	2	0	0
+xc,jk,l;+,we,v,fg+,h-,z,q+,bn,a+,sd,u,m,p,rt,y-,io	12	2	1
+w,u-,l,jr,xtdkp,mav,c-,b+,goey,ziqs,fnh	6	1	1
+fg+,io,z+,v,xc+,a-,sd,m,q+,l;+,h,bn,u,jk+,we,rt-,y,fg	12	2	1
+q,we,rt,y,u,io,p-,a,sd,fg,h,jk,l;-,z,xc-,v,bn,m	8	0	0
+m+,fg,v,q,u+,jk-,z,y+,bn,rt-,h,a,xc+,we,p,sd-,io+,ab	9	0	0
+qw,er,ty-,ui,op-,as,df+,gh+,jk-,l,zx+,cv,bn,m+	7	1	1
+oml-,xsyzu,reft,dwvjc,b,aqign+,ph k+	6	0	1
+qw,er-,ty,ui-,op+,as,df,gh,jk-,l-,zx,cv,bn,m	8	2	1
+f,actv-,egj-,p+,m,wr z-,q,lk yb,dhxo+,ns iu	4	1	1
+q+,rt,p,jk-,y-,io,we-,bn+,m+,l;+,xc,u-,v,fg-,sd,z-,a,h	10	1	1
+q+,we-,rt,y,u,io,p-,a+,sd,fg,h,jk+,l;,z-,xc,v,bn,m	1	2	1
+q+,we,rt,y,u-,io-,p,a+,sd+,fg,h-,jk,l;,z,xc,v+,bn+,m-	15	0	0
+ab cd+,e-,fghi,jk lmn,o+,pq r,s,tuvwx,y-,z	7	2	1
+m,gh,er-,jk,zx,ty-,qw,ui,cv,df,l,op,bn,m	7	2	1
+q+,we,rt,y-,u,io,p,a-,sd-,fg,h,jk,l;,z,xc,v,bn-,m+	3	0	0
+we,rt,y,u,io+,p,a,sd+,fg,h+,jk,l;,z,xc-,v,bn-,m,we	6	2	1
+we-,rt+,y,u+,io,p,a,sd-,fg,h,jk,l;+,z,xc,v,bn,m,ab+	10	1	0
+qw,er+,ty+,ui+,op+,as+,df-,gh,jk-,l,zx,cv,bn,m+	8	1	1
+a+,gt,q,z-,mulp,wojdx-,insf+,h+,c,rv,e+,ab	1	2	0
+ca+,ebyi,j+,zl,fm-,d,hs+,nxp,kw-,og+,rvqu,t	11	0	1
+q+,we,rt,y,u,io,p,a,sd+,fg,h,jk,l;,z+,xc,v+,bn-,m+	17	1	0
+q+,we,rt,y,u,io,p,a+,sd,fg,h+,jk-,l;+,z,xc,v,bn,m+	0	1	1
+u,we+,a-,h,xc,sd,fg,q,m-,p,v+,io,rt-,jk+,y,bn-,z,q	3	0	1
+ab cd,ef+,gh,ij klm-,nop+,qr,st u+,vw xyz	0	2	0
+qw,er-,ty-,ui,op-,as-,df+,gh,jk-,l,zx,cv,bn+,m	4	1	0
+jr,pcbz+,gdixe,wn+,omfks-,qy vh,ua+,lt	5	0	0
+df,zx,er-,qw,m,ty,gh-,l,as,ui-,op+,jk,bn,cv-	3	2	1
+bj n+,lr+,ps,xm a,wd+,c,vhfq,o,yzguk,ite-	0	0	1
+qw,er,ty-,ui,op,as+,df,gh,jk-,l,zx+,cv,bn,m-	13	2	1
+er+,ty-,ui+,op,as,df,gh,jk,l-,zx,cv,bn+,m+,er+	12	2	0
+hy mv+,a+,zn qp+,wx gou,l,skjdi,fbrc,et	1	0	1
+a-,bc+,de f,gh+,ij,k+,lmno+,p-,qr stu,vwx+,y,z-	8	2	1
+xbvh-,nj r-,ki fdq-,em+,oa yzg,u+,w,psl,ct	2	0	0
+q+,we+,rt,y,u,io,p+,a,sd,fg-,h,jk,l;,z+,xc,v,bn-,m-	13	1	1
+thme-,za,r,csixv,jqnkw,pgbl,y,udfo	1	2	0
+qw,er,ty-,ui,op-,as,df-,gh,jk,l+,zx,cv+,bn+,m	0	2	0
+qcukm-,tilfo,pngw,dzvs+,ye x,r-,ja,bh	2	1	1
+df,l+,zx,er,cv,op-,gh-,bn,m,ui+,qw,as,ty,jk-	6	1	0
+qw+,er-,ty,ui,op,as,df,gh,jk+,l-,zx,cv+,bn+,m	4	2	0
+qw+,er,ty,ui,op,as,df+,gh-,jk,l+,zx,cv-,bn,m	10	1	1
+bn-,a,l;+,h,jk,q,rt-,m+,p,sd,fg,io+,u,we+,xc+,y,v,z	12	0	0
+qw+,cv,op,m,gh-,er-,df,as+,bn,ty,l,jk+,ui,qw+	5	1	0
+ty,l,op+,zx-,df-,m,bn+,jk,qw+,er,cv+,gh,as,ui+	9	0	1
+q,we-,rt+,y,u,io,p-,a,sd,fg,h,jk,l;,z,xc-,v,bn,m	14	1	1
+qw,er,ty,ui-,op,as,df+,gh,jk-,l,zx,cv,bn,m	12	2	1
+qw,er-,ty,ui,op+,as,df,gh+,jk,l-,zx-,cv-,bn,m	0	0	1
+h,io,m+,fg,we,sd,a-,p,l;,rt+,u,bn,z,y,q,v,xc,jk	4	2	1
+ov-,krmu+,iq,sj,d,alz+,en-,byh+,w,gp cxf,t	5	0	0
+fg,io+,q-,jk,bn+,h,a,l;-,xc,v-,m,sd,z,rt+,u,p+,y,we	0	2	0
+elc,vushm-,jabwx-,yf r,g+,k+,n+,oq,tdzip	1	2	1
+ab cde,fghi,jklmn+,op,qrstu,vw xyz,abcde-,fghi,jklmn+,op+,qrstu+,vwxyz+,ab cde,fghi-,jklmn-,op,qr stu,vwxyz,abcde+,fghi,jklmn,op,qr stu,vw xyz	20	2	0
+qw,er,ty-,ui,op,as+,df,gh-,jk-,l,zx,cv,bn,m	7	1	1
+fg,rt,bn,h,we,u,m,io,a,jk,y-,xc,p+,l;,q-,v,z,sd	10	0	0
+we-,p-,rt,sd,fg-,z,v,bn,q-,m-,y,u,h-,jk,l;-,xc-,a+,we	6	1	0
+q-,we,rt,y-,u,io-,p-,a-,sd+,fg,h,jk-,l;+,z-,xc,v-,bn-,m+	9	1	0
+qw,er-,ty,ui,op,as,df-,gh,jk,l,zx+,cv,bn-,m-	7	1	0
+fe+,qps,wtgy+,b,nok,i+,ra,dhj+,x,vum-,c,q-	10	0	0
+m,we+,l;,h,a,q,rt-,u,sd+,y+,jk-,fg,bn,v,io,xc,z-,p	7	2	0
+abcd,ef-,gh ij,klmno+,pq rs,tuv-,wxy,z	4	1	1
+qw+,er-,ty+,ui+,op,as-,df,gh,jk,l-,zx,cv+,bn,m	7	1	1
+rt,a,xc,h,fg,y-,sd+,z,m,jk,q-,l;-,bn,u,we+,io+,v+,p-	15	0	0
+q,we,rt,y,u-,io,p+,a+,sd,fg,h,jk,l;-,z+,xc,v,bn,m,q,we,rt+,y-,u+,io+,p-,a,sd,fg,h-,jk,l;+,z,xc-,v,bn,m,q,we+,rt,y,u,io,p,a,sd,fg-,h+,jk,l;,z,xc,v-,bn,m+,q,we,rt+,y,u-,io-,p,a-,sd,fg,h,jk,l;-,z-,xc+,v,bn+,m	1	0	0
+q,we-,rt,y-,u+,io,p,a+,sd,fg+,h,jk,l;,z,xc+,v-,bn,m	2	0	0
+q,we,rt,y,u-,io,p,a,sd,fg,h+,jk,l;,z,xc,v,bn,m	16	2	0
+qw+,op,zx-,gh+,m,ty,er,as,df,cv,bn,jk,l-,ui	4	0	0
+bn,m,df+,ui-,as,zx-,er,qw-,l-,ty,jk,op-,cv-,gh	8	0	1
+qw,er,ty,ui,op+,as+,df+,gh,jk-,l+,zx,cv-,bn+,m	7	1	1
+qw-,er,ty+,ui,op,as+,df,gh-,jk,l,zx-,cv,bn,m+	6	2	1
+zx+,gh,op,er,l,qw,jk,m+,bn-,df,ui+,as,ty,cv	10	0	1
+abcde+,fg+,hi-,jklmn+,op+,qrstu,vw x,yz-	1	0	1
+jk,rt,a-,xc,u,q,fg+,bn,z,y+,m+,h,io,p,l;+,we,v-,sd+	11	2	1
+ab+,cde-,fgh+,i-,jk l,mn opq+,rs,tuvwx,yz	7	1	1
+q+,we,rt,y-,u-,io,p,a,sd-,fg,h,jk+,l;,z-,xc,v,bn,m	10	2	1
+ab c,defg,hij,klmn,op q+,r,st-,uv+,wx-,y,z	3	1	0
+qw,er,ty,ui+,op,as,df-,gh-,jk,l-,zx,cv,bn+,m	9	0	1
+upq+,b,or t+,x-,ne,ykz,glwja-,hmvic-,d+,sf	9	2	0
+a,bc d,efghi+,jklmn+,o,p,qrstu,vwx,yz+	7	2	0
+jk-,df,er,ty,ui,l,m,as-,zx,cv,op-,qw,gh,q	7	2	0
+q+,we,rt-,y,u,io,p+,a,sd+,fg,h,jk-,l;-,z-,xc-,v+,bn-,m+,q+,we,rt,y,u,io+,p-,a-,sd+,fg,h,jk,l;+,z-,xc,v,bn-,m-,q-,we-,rt+,y,u,io+,p,a,sd,fg,h,jk,l;+,z,xc,v-,bn,m,q,we,rt,y,u+,io,p-,a,sd,fg+,h,jk+,l;,z,xc,v,bn+,m	4	1	1
+qw,er+,ty,ui,op,as,df+,gh-,jk,l+,zx,cv-,bn,m-	1	0	0
+bn,m,sd,p+,l;,h,u-,jk+,v-,rt,z,y,q,we,a,xc,fg,io	13	0	1
+abc,def-,g+,hi j,klm,no+,p,qrs+,tuvwx+,y,z-	3	1	1
+a,b+,cd e-,fg h-,ijkl,mnopq+,rstu,vwxyz	7	1	0
+bn+,jk,ui,df-,as,op,ty,qw,cv,zx-,l-,m,gh-,ab+	0	1	1
+bn,q-,sd,m,z,l;+,xc,jk,v,a,u,fg+,p,y,we,io,rt-,h+	11	1	1
+er,jk,bn,op,ui,m-,l,ty,qw,gh,cv+,as+,zx+,df	13	1	1
+z,qomdc,i,w,n-,rgjeu-,fk,shxtb,y,lv,pa	10	0	0
+m,zx,er,as-,gh+,cv-,ty,l-,ui,jk-,qw,bn+,df,op	11	1	0
+q+,we,rt,y,u+,io,p,a,sd,fg,h+,jk-,l;-,z,xc,v+,bn,m	9	0	0
+er,ty+,ui,op,as-,df,gh+,jk,l,zx+,cv+,bn+,m,er	0	0	0
+ty,df-,as,zx,er,ui-,jk+,m,qw-,op,bn+,l,gh,q+	8	0	0
+q,we,rt,y,u,io,p,a-,sd,fg,h,jk-,l;,z,xc,v,bn,m	15	2	1
+qw-,er,ty+,ui,op,as,df+,gh,jk+,l,zx,cv-,bn,m	1	1	0
+zx,qw,bn,cv-,as-,ty,df,er,gh,op,m+,jk+,ui,l	8	1	0
+a+,we,fg-,q,v,h-,p,io-,l;,z,y-,xc,sd,u,m,rt,bn,q	13	1	1
+qw+,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m+	10	1	0
+qw,er,ty-,ui,op+,as-,df-,gh,jk,l,zx,cv,bn,m-	7	0	0
+q,we-,rt-,y-,u,io+,p,a,sd,fg,h+,jk,l;+,z,xc+,v,bn,m	4	1	0
+q,we,rt+,y,u,io+,p-,a,sd,fg+,h,jk-,l;,z-,xc+,v,bn,m	12	0	1
+rt,y,io-,sd,p+,a+,u,h-,we,z,m,l;,q-,bn,xc,fg,jk,v-,rt,y,io,sd-,p-,a,u,h,we,z,m,l;-,q,bn,xc+,fg,jk,v,rt+,y+,io,sd+,p,a,u,h,we-,z,m,l;+,q,bn,xc,fg,jk,v,rt+,y,io,sd,p-,a-,u,h+,we+,z+,m+,l;,q,bn-,xc,fg,jk+,v+	69	2	1
+a-,bcd-,e-,fghi,jk,lmn,opqrs,tu,vw xyz	4	0	0
+jk+,a+,m,u,sd,z+,fg+,l;+,y,bn-,v,p+,io,q,we,rt,xc,h	12	0	1
+er,ty,ui+,op+,as,df,gh,jk,l,zx,cv,bn,m+,er	9	0	0
+yo,cn,lb qgr+,tmzd-,ju,x,s-,fh kv-,wipa,e	7	1	0
+ab,c,d,efghi+,jk-,l-,mn,opq-,rst-,uv w,xyz	10	1	0
+q+,we-,rt-,y,u,io,p-,a,sd+,fg,h+,jk,l;,z,xc+,v,bn+,m+	7	0	1
+qw,er-,ty,ui,op-,as,df,gh,jk,l,zx,cv+,bn,m+	9	0	0
+op+,er,ty,l-,zx+,ui-,qw,m,gh+,jk,bn,df,as-,cv	1	1	0
+qw,er,ty+,ui,op+,as,df,gh,jk,l,zx+,cv,bn-,m	4	2	0
+wtfhg,uem,vr lc,pz,sjaki,do bqx,ny	4	2	1
+v,m+,h,z,we,bn-,q,rt,y,io,l;,xc,u,a-,fg,sd-,jk,p	17	1	1
+qw,er,ty+,ui-,op+,as,df+,gh,jk,l,zx,cv,bn,m	7	1	1
+cv,l-,er+,df,ty,op,gh,zx,as-,ui,jk,bn+,m,qw	9	2	0
+qw-,er,ty,ui-,op,as,df+,gh+,jk-,l,zx,cv+,bn+,m	2	1	0
+q,we,rt,y,u,io,p,a,sd+,fg+,h,jk,l;,z,xc,v+,bn-,m	16	2	0
+qw+,er,ty-,ui,op+,as,df-,gh+,jk,l-,zx+,cv,bn,m	1	1	1
+er+,jk-,as,l,df+,ui,m,gh,qw,op-,zx,cv,bn-,ty	12	0	1
+y,we+,m,a-,fg,q,rt,v,h-,io,u,jk,z,sd+,bn-,xc,l;,ab	1	2	0
+q,we,rt,y,u,io-,p+,a+,sd,fg+,h,jk,l;,z,xc,v,bn,m-	11	2	1
+er,cv,l+,gh,jk,df,qw-,as+,bn,ty-,op+,m+,ui+,zx	13	1	0
+p,z,l;,u+,io,fg+,h,a-,m-,rt-,v,xc+,bn-,sd,y,jk+,we,q+	8	0	1
+q,we+,rt+,y,u+,io+,p,a-,sd+,fg,h,jk,l;-,z,xc,v,bn,m+	6	0	1
+qw+,er,ty+,ui+,op,as+,df-,gh,jk,l-,zx,cv+,bn-,m+	7	0	0
+jk,df,er,cv-,bn,as,ty,op,gh,zx,l,ui,qw,q-	12	0	1
+abc+,def,g,h-,ij klm,nop+,qrst,uv,w,x+,yz	1	1	1
+q,we,rt,y,u,io,p,a,sd,fg+,h,jk+,l;-,z,xc,v+,bn+,m	10	1	0
+a,bcd,efghi,jklm+,n,opq,r+,stuv,wx-,y,z-	1	1	1
+bjwd,rk z-,sqma,hl gou,exi+,p,tnvc-,yf	7	2	0
+qw,er-,ty,ui+,op,as,df-,gh,jk,l,zx+,cv,bn+,m-	4	1	1
+zs,dh nuv,co,lqgre-,bt f+,jwi,xy mk+,ap-	7	0	1
+udky,s,gol,ijwqe-,mzr,npvh-,x,cbfa,q+	2	2	0
+q,we+,rt,y,u,io,p+,a,sd-,fg+,h,jk,l;-,z,xc,v+,bn+,m	11	1	1
+h+,bn-,l;+,p+,jk-,io,m,u-,sd,v+,xc,a+,y,q-,rt-,fg,z+,we+	9	2	0
+xc,h,y,sd,jk+,rt,l;,v,q,io-,u,a,bn-,we,p,z,m,fg+	17	0	1
+w+,sdcum+,vi yeh,oq,r,zp gnj-,fa,k,xb+,w	2	0	1
+bn,v+,h-,we,fg,rt,io,y,xc,jk-,m,sd,z+,u,q-,a+,l;,p-	12	1	0
+a,bcdef,gh,ij klm,nop,qr-,stuvw,xyz	3	1	1
+byw,r+,v,f,koul,mcgd-,h,is zqe,jxpnt,a+	5	2	1
+elbgf,m,nt,xj-,ry,zikp,qa v-,uwc,shdo+	4	2	1
+q,we-,rt,y,u-,io-,p-,a,sd,fg-,h,jk-,l;+,z-,xc,v,bn-,m	7	2	0
+qw,er,ty+,ui+,op,as,df,gh,jk,l,zx+,cv,bn+,m+	12	1	1
+h,kgps+,z+,x+,v,oma+,tjl,bi-,yq nu-,w,cfer,d-	10	0	0
+q,we+,rt-,y-,u-,io,p,a-,sd+,fg+,h-,jk+,l;,z+,xc,v,bn,m	10	0	1
+qw,er,ty-,ui,op,as,df,gh-,jk+,l+,zx-,cv,bn-,m+	7	2	1
+df-,jk,zx-,ui+,gh,cv-,l,qw,op-,ty,er,bn+,as,m-	10	1	0
+abcd+,efghi-,jklmn+,op qr,st uv,w+,xyz	3	0	0
+xc,we,bn,a-,p+,u+,z,sd+,m,q+,io-,jk-,fg+,rt-,v,y,h-,l;	6	2	0
+op-,ty,as+,qw+,ui,df,bn,gh+,er,jk+,zx+,l,cv-,m	12	1	0
+jk,m+,p,a+,rt,xc,y,bn,h+,fg,q+,z,we,l;-,io,v+,sd,jk	4	2	1
+l;,xc,m,jk,sd,p+,u,we-,rt,q-,fg,y,v+,z,io+,bn,h+,a	16	1	0
+gobfd,zh,mp,rqcnv+,ts+,w-,ij,uxe+,l+,y,gobfd+	7	1	0
+gh,ty-,df,as,op,m+,ui,qw+,l,cv-,zx-,bn,jk,er	2	2	0
+q,we+,rt,y,u,io,p,a,sd+,fg-,h,jk,l;+,z,xc+,v,bn,m-	0	1	0
+ywb-,o,thi-,xvkas-,m+,cqfr+,pe zu,nlgjd+	4	2	0
+ibf,ns,ov,zwgr,kt ce,hmujq+,pax-,lyd+	0	2	0
+q-,we,rt,y,u,io,p,a+,sd+,fg-,h,jk,l;,z-,xc,v+,bn,m-	6	2	0
+xc+,jk,u,sd-,rt,fg,m,l;,bn,we,a-,q,v+,h,z,y,p,io	15	2	0
+er,ty+,ui-,op+,as-,df,gh+,jk,l-,zx,cv-,bn+,m,ab	10	2	1
+q,we,rt,y,u+,io,p,a,sd+,fg,h,jk-,l;,z,xc,v,bn+,m-	1	0	0
+q-,we+,rt,y,u,io,p,a,sd+,fg,h,jk-,l;-,z-,xc,v+,bn,m	8	1	0
+q+,we,rt,y-,u,io,p-,a,sd-,fg-,h+,jk,l;,z,xc,v,bn-,m-	0	0	0
+op,er-,bn,qw,df,ui,as-,jk,ty+,zx+,l,cv,gh-,ab	8	0	0
+lhnwi,jv-,y,qpurt,k,em sbx+,ozdfc-,ga	7	0	1
+lv nw,tmhz,c-,fxkyu+,oajdg-,p,riqb,se	6	2	1
+a-,l;+,rt+,v,u,xc,sd,y,h+,z,bn+,q,we,fg,m,p+,jk,a+	8	0	0
+itfr+,vk x-,nh p,lsyum,dg qej,zowc,ba+	6	0	1
+q+,we-,rt,y,u+,io+,p+,a,sd-,fg,h,jk,l;,z,xc,v,bn,m+	11	1	0
+uk-,ip yn+,m,jqwdv+,ab,hgce+,xz+,ftosr,l	0	2	1
+q,we-,rt+,y+,u-,io-,p+,a,sd,fg,h,jk,l;,z,xc,v,bn+,m-	16	1	1
+fg,bn-,z,p-,q,l;,a,sd,rt-,jk,we,xc+,h,y-,v,io,m,u	2	0	0
+obtji+,qzg,pyal-,mf,khnrs+,w-,u,de-,xv,c+	1	0	1
+op,zx+,jk,cv-,m,qw+,gh-,l,as,ui+,bn,df,ty-,er-,op,zx-,jk+,cv,m,qw,gh,l+,as,ui,bn-,df,ty,er,op,zx,jk,cv,m-,qw,gh,l+,as,ui+,bn,df+,ty,er,op,zx,jk+,cv-,m-,qw-,gh,l-,as+,ui,bn,df,ty,er+	35	0	1
+cnk-,vfxa,dumgi-,leh,wj+,szt,p,qby+,ro+	2	2	0
+mx,pg-,zir,oc+,nbdau,qtle,w+,ksv,h-,j,fy+	7	1	1
+gh-,df,cv,op,as+,zx,jk+,ty,bn-,qw,er,l+,m,ui	0	2	0
+xg uz,er,jhtld,nv wa-,bfom,cypi,kq-,xguz+	3	0	1
+a,bc-,def,g-,hijkl,mn o,pqr,stuv,wxyz	1	2	1
+a,bcdef-,g+,hi jk,lmnop+,qrstu,vw x+,y+,z	7	0	1
+op-,cv+,gh,ui+,df,qw-,bn,l+,zx,ty,as-,m+,jk-,er	12	0	1
+qw-,er+,ty+,ui,op,as-,df,gh,jk+,l,zx+,cv-,bn+,m+	13	1	0
+qw+,er+,ty,ui,op,as-,df-,gh,jk,l-,zx,cv-,bn-,m+	4	1	0
+qw+,er,ty,ui+,op,as,df,gh,jk,l,zx,cv-,bn,m	2	1	1
+q+,we,rt+,y-,u,io,p+,a,sd,fg+,h-,jk-,l;,z,xc+,v,bn-,m	16	2	1
+q,we,rt,y+,u,io,p,a-,sd+,fg,h,jk,l;,z,xc,v,bn,m-	9	1	1
+wa,ze,hd n+,rvcu,qbxi,sf j,og,tpl,k,ym	9	0	1
+g,os,fape,rivz,qtk,yj,xnhm,cd bw+,q	5	1	1
+z,jk,a,m-,v,h+,fg,sd,y+,rt,we,u,q-,xc,bn+,l;,p,io+	12	2	1
+bn,m,zx,ty-,ui,gh,df,jk+,cv,op,l,er-,qw,ab	3	1	1
+ty,jk,gh,m+,bn-,l,cv,er+,op+,qw,zx,df,ui,as	3	1	0
+cd+,e,fghij,k,lmno,pqrs,tu-,v,wxy,z,cd	7	1	1
+q+,we,rt,y,u,io,p,a,sd,fg,h,jk+,l;,z,xc-,v,bn-,m+	12	1	0
+sd,v,we+,p,fg,l;-,jk,q,rt,h+,bn-,u-,y,io+,a,xc-,z,m+	0	0	0
+mfju,sc,od hln-,vzxte,qw kgy,ipbr-,a	5	1	0
+kvhg,zy,tw d,msirf,ubalx-,oqjnc+,ep	0	1	0
+qw,er,ty+,ui,op+,as,df-,gh+,jk+,l+,zx+,cv,bn-,m	4	1	0
+qw,er+,ty,ui,op,as,df-,gh,jk,l,zx+,cv-,bn,m	7	1	0
+qw,er,ty+,ui,op-,as,df-,gh+,jk,l+,zx+,cv+,bn-,m	10	1	1
+a-,bc,d-,e,f-,g-,hi jkl+,mno+,pq,rs,tu vw+,x,yz	11	2	1
+h,l;,jk+,io,z,m+,xc,q-,fg,y,p,v-,sd,we,rt-,a-,u,ab	2	0	1
+ab+,cd ef,ghi-,jk-,l,mnopq,rstuv,w+,xy z	8	0	1
+fg,we,sd+,q,xc-,p,h,jk,y+,z-,m+,bn,io,l;-,a,v,u-,rt	14	2	0
+we,xc+,sd,q,y,h,a-,v,p,bn,io-,m+,l;+,z,fg-,rt+,jk,u+	1	0	0
+cv,as+,zx,ui+,df,ty-,gh+,qw,l,m+,op-,er,bn,jk+	12	1	1
+q-,we,rt-,y+,u,io,p,a,sd,fg+,h+,jk-,l;+,z,xc,v,bn+,m	10	1	1
+er,ty+,ui,op+,as+,df,gh,jk,l,zx+,cv,bn-,m,q	9	0	0
+df+,as,m,ty-,bn,qw,jk,ui+,gh-,er,zx-,op,cv+,l-	12	0	1
+y+,we+,bn,rt,p,fg,h,l;,sd,a+,z,v,m,io+,q,xc-,jk+,u	1	1	0
+io+,m,a+,we,v-,u,z,y,h-,xc-,fg,sd,p,l;,jk+,q,bn,rt,io+,m+,a+,we+,v,u-,z,y,h,xc,fg,sd,p,l;+,jk+,q,bn,rt,io,m,a-,we,v,u-,z,y-,h,xc,fg,sd,p,l;,jk-,q,bn,rt,io,m,a-,we,v,u,z-,y-,h,xc+,fg+,sd+,p,l;-,jk,q,bn,rt	25	0	0
+op+,bn,cv,ty,l+,zx,jk,er+,qw+,gh,ui,m-,as,df	7	2	0
+jk,er,gh,ui,df,m+,as,bn,op-,zx+,cv,qw+,ty,l	7	0	0
+ty,zx,df-,ui-,jk,op-,m-,cv,bn,qw-,gh-,as+,er,l,ty,zx,df+,ui,jk,op-,m,cv+,bn+,qw,gh,as,er,l+,ty-,zx,df,ui,jk,op,m,cv+,bn,qw+,gh,as,er+,l,ty+,zx+,df,ui,jk+,op,m,cv,bn-,qw+,gh-,as-,er-,l	52	2	1
+a-,bcdef-,gh ij,klmn,op-,qr,stuv,wx yz	0	0	1
+v-,we,p,a-,y+,h,rt-,m+,jk,xc,l;,bn,sd,io,z,u-,fg-,q+	8	0	1
+sd-,rt,l;-,xc,fg,io,q,bn,z-,m,h+,y,we,u,jk,a,p,v	6	1	1
+qw+,er+,ty+,ui+,op,as+,df,gh,jk,l-,zx,cv-,bn-,m-	9	2	1
+ab cde,fghi,jkl,mnop-,qrst,uvwx-,yz	0	1	1
+er,df,cv+,ui+,ty+,qw,jk-,as,m-,bn+,op-,l,gh,zx	3	2	1
+qw,er-,ty,ui+,op,as,df-,gh-,jk,l,zx+,cv,bn+,m	0	2	0
+q,we+,rt,y,u,io+,p+,a,sd,fg-,h,jk+,l;,z+,xc,v-,bn,m	2	2	0
+ui,m,er,bn,l-,gh-,ty,qw,jk-,cv,op,as,df,zx+	1	1	1
+ab,cd ef,gh ijk,lmn,o,pqrst+,uvwxy-,z	5	0	0
+znf,bg+,y,xr,iw ua,hc,od+,tks-,lp,qe-,vjm	5	2	1
+qw+,er,ty+,ui+,op,as+,df+,gh,jk,l,zx-,cv,bn,m-	3	2	1
+q,we,rt,y-,u,io,p-,a,sd,fg,h,jk,l;,z,xc,v-,bn+,m+	0	1	1
+qw,er+,ty,ui,op,as-,df,gh,jk,l,zx,cv-,bn+,m	12	2	0
+q-,z,v,u,m,h,bn-,rt,fg,l;,sd,xc,y-,io,a,we,p,jk	14	1	0
+qw,er,ty+,ui,op,as,df,gh,jk,l,zx+,cv,bn,m-,qw,er,ty+,ui,op-,as-,df,gh+,jk-,l,zx,cv+,bn+,m,qw,er,ty,ui+,op,as-,df,gh-,jk,l,zx-,cv+,bn,m+,qw,er-,ty-,ui+,op-,as,df,gh,jk+,l+,zx-,cv,bn,m	33	1	1
+qw-,er,ty,ui,op-,as,df,gh,jk,l,zx,cv,bn,m	3	0	1
+bn-,cv+,op+,l,as,m,qw-,ui,jk+,zx,ty,gh,er,df+	9	0	0
+jk,df,ty,gh-,l,er,qw+,as,bn-,ui,op,zx-,m+,cv-	5	1	1
+q-,we,rt,y,u+,io-,p,a,sd,fg,h,jk+,l;-,z,xc,v,bn,m	14	2	1
+q,we,rt,y,u-,io,p+,a+,sd+,fg-,h+,jk,l;-,z,xc+,v-,bn,m	1	1	0
+df,as,qw,er,ui+,m+,jk,bn-,op-,cv-,zx-,ty,l-,gh-	9	0	1
+ab-,cdef+,ghij,k-,lm,nopq,rs t+,uv,wxy,z	9	0	0
+a,y,fg-,xc,sd,q,jk,rt-,l;+,m,p,z,v-,we-,io,bn,u,h,a,y,fg,xc,sd,q-,jk,rt,l;,m+,p,z-,v-,we+,io-,bn-,u,h-,a,y+,fg,xc,sd,q+,jk,rt,l;,m,p+,z+,v,we-,io,bn,u,h,a,y,fg,xc,sd,q,jk-,rt,l;,m,p-,z,v-,we-,io,bn,u,h	70	1	0
+z+,y,rt+,sd,io,u+,v,m,fg-,we-,h+,xc+,jk+,l;+,a-,p,q+,ab	17	2	0
+xc,l;,jk,a,rt-,sd-,p,m-,q,we,y,z,bn,io,h-,u,v+,fg,xc+,l;,jk,a,rt,sd+,p,m-,q+,we,y-,z+,bn,io,h,u-,v,fg,xc,l;+,jk-,a-,rt,sd,p,m+,q,we-,y,z+,bn-,io,h-,u,v,fg-,xc,l;+,jk,a,rt,sd,p,m,q-,we+,y+,z,bn-,io,h,u,v+,fg	38	1	0
+qw,er,ty-,ui,op,as,df,gh+,jk+,l,zx,cv,bn-,m	13	2	0
+qw,er+,ty-,ui,op,as,df,gh+,jk,l+,zx,cv,bn+,m	5	1	1
+qw,er,ty,ui,op,as,df,gh,jk+,l,zx,cv-,bn,m+	6	2	1
+cv,op-,df,l,ui-,qw,jk,gh,m,er,bn+,zx-,ty,as	7	1	0
+qw,er,ty+,ui,op,as+,df-,gh,jk,l+,zx+,cv,bn-,m	0	0	0
+q+,we,rt,y+,u,io,p+,a,sd,fg,h+,jk,l;,z,xc+,v,bn,m+	8	0	1
+qw-,er,ty+,ui+,op-,as-,df,gh+,jk-,l-,zx-,cv,bn,m	10	1	0
+a-,bc d,efg+,h,ijkl,mnop+,qrst-,uv,wxyz,a,bcd,efg+,h-,ijkl,mnop,qr st-,uv+,wxyz,a,bc d,efg+,h,ijkl,mnop+,qrst,uv+,wxyz,a-,bc d+,efg-,h,ijkl,mn op,qrst,uv-,wxyz	29	0	0
+v-,a-,jk-,we+,q+,y,z,h+,l;+,xc-,io+,bn,fg,m,sd-,p-,u,rt	16	1	0
+qw,er+,ty,ui-,op,as,df-,gh,jk+,l,zx,cv,bn,m+	11	0	1
+fg,sd+,a,l;,h+,m,u,y,rt,xc-,io,q,z,v-,bn,p,jk,we	4	1	1
+ab,cdefg,hijk-,lmno-,pqrst-,uvwxy+,z-	5	1	1
+s,ua wzk,pt+,mdbn,cg x,yv,ojfh,irelq	6	1	1
+l;,jk,rt,z,y+,v+,sd-,u+,q,p,h-,we,m,bn,fg+,xc-,a-,io+	14	0	1
+cv,l+,op,jk-,df+,ty-,er,m-,gh,qw+,as+,ui,zx-,bn+	11	0	0
+zx-,er-,bn,op,as+,m-,l,qw,ty,jk-,ui+,cv-,gh,df+	6	2	1
+er,ty-,ui,op,as,df-,gh,jk,l-,zx,cv,bn,m-,ab+	12	1	1
+abc-,d+,e,fgh,i,j,kl+,mno,pqr,st-,uv,wxy,z	2	1	1
+p,jk+,h,m+,z,bn,v-,xc,u,sd,l;+,we-,a+,rt-,fg,y-,io+,q-	11	0	0
+ogusp,hncji,ybdwv-,qr,kz,am tle,xf-	3	2	0
+qw,er,ty+,ui,op,as-,df+,gh,jk,l-,zx+,cv-,bn,m	4	2	0
+ab cde,fgh-,i-,j-,klmn,o,pqrs,t,u,vw,xy+,z+	8	2	0
+zx-,qw+,er+,ty,ui,m,as+,bn,df,cv,gh,op,jk,ab	7	0	1
+jk,we,q-,rt+,y,fg+,m,bn,xc-,h,v,p-,z,a-,sd-,l;,io,u	13	1	0
+abcd-,e,fg,hi-,jklm,no pqr+,stuv,wxy,z	7	1	1
+sd,bn-,m,we,u,io,p,h,a,q-,rt,l;,fg,z,xc,y-,jk,v	8	0	0
+er,as-,df,bn,jk,zx+,ui+,qw+,m,l,op-,gh,ty-,cv	1	2	0
+efgh,ij-,klmno,pqr-,st uvw,xyz,q+	1	1	1
+jk-,v,q,rt+,bn-,we,p,a,z,y-,io+,xc+,m-,h,fg-,u-,sd,l;-	3	1	1
+k-,lx ecr,nbfs-,dp vh,toyi+,mgujz+,q,wa	3	2	0
+is rdf,nhm,wo,ey,katlg,pcuxv-,q-	3	1	1
+er+,ty-,ui,op,as,df,gh,jk+,l,zx,cv-,bn,m-,er	0	0	1
+qw,er,ty-,ui,op,as,df,gh,jk,l,zx-,cv-,bn+,m-	12	0	0
+qw,er,ty,ui-,op-,as+,df,gh,jk-,l,zx-,cv+,bn,m	11	0	0
+fg+,p,y-,q,xc-,bn+,sd+,m,we,a-,u-,z,h,v,l;,io+,jk+,rt	0	0	0
+qw,er,ty,ui,op,as-,df,gh,jk+,l,zx+,cv-,bn,m	5	2	1
+io,q+,jk,bn,z,y,sd,m-,a-,h,p,fg,we,v,xc,rt,l;,u-,io-,q,jk,bn,z-,y,sd+,m-,a,h+,p+,fg+,we,v,xc+,rt,l;-,u,io,q,jk-,bn,z,y+,sd+,m+,a+,h,p+,fg,we,v,xc,rt,l;,u,io,q+,jk,bn+,z+,y-,sd,m,a,h,p,fg,we-,v,xc-,rt,l;,u-	10	0	1
+zx,op,ui+,m,ty+,cv-,qw,gh,df,er,bn+,jk,as,l	3	2	1
+q,we,rt,y,u,io,p+,a,sd,fg,h,jk,l;,z,xc-,v,bn,m+	0	2	0
+jk,bn+,er-,cv+,gh,as,ty,m+,l,op+,zx-,ui+,qw,df+	5	0	0
+qw,er,ty-,ui,op,as,df,gh,jk,l,zx+,cv,bn,m	7	0	0
+qw+,er,ty,ui-,op+,as-,df,gh,jk+,l+,zx,cv,bn,m	9	0	0
+df+,m,ty,bn,op+,jk,gh+,er+,as,cv,l,qw,zx,ui	12	0	0
+q,we-,rt,y,u+,io,p+,a+,sd+,fg+,h-,jk,l;,z,xc-,v,bn+,m-	0	2	0
+po,gf,trv-,xw kj,em nyq,hzdbi,a,ul cs-	7	2	1
+pisul,nj+,e,cy kmq,f,ag dxv-,rb twh-,zo-,pisul,nj,e,cykmq-,f,ag dxv-,rbtwh,zo-,pisul,nj,e+,cy kmq,f,agdxv+,rbtwh,zo+,pi sul,nj,e,cykmq+,f,agdxv,rbtwh-,zo-	31	0	0
+a+,b+,c-,de fgh,ijklm,no,pq,r,stuvw+,x-,yz	9	1	1
+ab,cdef,ghi-,jk+,lm,nopq,r,st-,uvwx-,yz,ab,cd ef,ghi+,jk-,lm,nopq,r,st,uv wx,yz,ab-,cdef+,gh i,jk,lm,nopq-,r,st+,uv wx,yz-,ab,cdef,gh i,jk,lm+,no pq,r+,st,uvwx,yz	29	1	1
+abc-,de f,gh,ij,klmn+,opq,rst-,uv,wx-,yz+	5	2	0
+c,de fgh,ij k,lmno-,p,qr,st+,uvwxy,z-,q-	1	1	0
+qw,er,ty,ui,op+,as+,df+,gh-,jk-,l,zx,cv-,bn+,m	7	0	1
+we,fg-,l;,z-,sd+,v,h+,y,rt+,jk,bn,q-,u+,a,io+,m,p,xc+	3	1	1
+bn,df+,op,cv,zx,l,m,jk,er,ty,gh,ui-,as-,qw+	4	0	0
+abc-,defg,hi-,jk-,lm nop,qrst,uvwxy,z	5	2	0
+abcde,fg hij-,klmno,p+,qr-,stu,vw x-,yz	6	0	0
+as,gh,jk,zx+,bn-,l,er-,ty+,op,m-,df,qw+,ui+,cv+	12	0	0
+ty,gh,as-,cv+,m,zx,df,jk+,op-,qw,er-,bn-,l-,ui	4	2	1
+rt,u,z+,l;,q,bn,h,jk+,y,p,fg,we-,a,xc+,io,m-,v,sd	11	0	1
+jk,z,we+,bn+,h,p,m+,fg,l;,io,v-,u,y+,xc-,a,q,sd,rt+	6	2	0
+as,jk,m+,gh,cv,er,ui,ty,l+,bn,df,op,zx,qw	0	0	0
+ab,cd ef+,gh ij,klmno,pqr,stuvw,x,yz	0	1	1
+qw,er,ty,ui-,op,as,df,gh,jk-,l,zx,cv,bn+,m+	9	1	1
+df+,op,bn,jk-,l-,zx,cv,ui-,ty,qw+,er,m,gh-,as-	10	1	1
+q,we+,rt,y-,u+,io+,p,a,sd+,fg+,h+,jk,l;-,z-,xc,v,bn+,m	4	0	0
+abc+,defgh+,i-,jk,lmnop+,q,rst,uv-,wxy,z	3	1	1
+ab+,cd ef,gh+,ijklm,no pq,rs tu,vw xyz	0	1	1
+io-,u,m,xc+,fg+,bn,sd+,y+,z,v-,p+,l;,jk+,h,we,q,a+,q+	12	1	0
+abcd,e-,f+,ghi,jk lmn,opq+,r,stuvw,xyz-	0	0	1
+bn+,ui,m,as+,qw,df+,l-,zx,ty-,er,op,gh,jk,cv-,bn+,ui+,m,as,qw,df,l-,zx+,ty,er,op-,gh,jk-,cv,bn,ui,m,as,qw+,df,l,zx+,ty+,er-,op-,gh-,jk,cv,bn,ui-,m-,as,qw,df,l+,zx+,ty,er,op,gh+,jk-,cv-	9	0	0
+y-,u+,xc+,fg-,io,q,we-,rt,h+,p,l;,jk,v,m,a,bn,sd+,z+	14	1	0
+ki zq-,ly,oe,jsmn,xbw+,f-,cv-,dhp+,tugr+,ab	4	0	1
+zx-,er,as,m-,cv,df,ty+,op-,l+,jk,gh,qw,ui,q	7	2	0
+bn-,h-,we,jk-,q,a+,v-,y,sd,l;,z+,u,io,p,m,xc+,rt,bn	12	2	1
+er,ty,ui-,op+,as,df+,gh-,jk,l,zx-,cv,bn,m-,er+	10	0	1
+q,we,rt-,y-,u,io+,p,a,sd,fg,h,jk,l;,z,xc,v+,bn,m	14	1	1
+abcde,fg+,hijkl-,mn+,opqr,stuv-,wxy-,z+	4	0	0
+q,we,rt,y,u,io,p,a-,sd-,fg,h+,jk,l;,z-,xc-,v,bn+,m-	8	0	1
+a,b+,cd,ef,ghijk,l-,mn,op,qr-,stuvw,xyz-	1	1	1
+we-,rt,y,u,io,p-,a,sd-,fg,h,jk,l;,z,xc-,v,bn-,m-,q	6	0	0
+xy,bhg+,owvqz,cirjp,eu am,lk+,tn,sfd+	1	1	1
+ui+,m,df,l,gh-,op-,bn+,jk,as,cv,qw,ty,er+,zx+	4	0	0
+abcde-,fghi-,jk lm,n+,o-,pq,rstuv,wx,y+,z+	9	2	0
+ab,cd ef,g,hij,klm+,nopqr,st,uv-,w-,xyz+	2	1	1
+u,y+,sd+,bn,h+,v,a,we,l;,p,fg-,rt,q+,m-,xc+,jk-,io,z	3	1	0
+u,z-,v+,q-,io+,xc+,a,h,y-,p-,we,jk,l;-,m,fg+,bn,sd,u-	11	1	0
+sd,z,l;,io,bn+,u-,a,rt+,y,p,v+,fg,h+,jk,we,q,m,ab+	3	2	1
+qw+,er-,ty,ui,op,as+,df,gh,jk,l,zx+,cv+,bn,m+	8	1	0
+dti-,r+,fa+,p,gqk,x+,mj n+,svzwe-,u,olb,yc,h	11	0	0
+q+,we-,rt,y+,u,io,p,a,sd,fg,h,jk,l;-,z-,xc,v,bn,m+	1	0	1
+abc,de fg,h+,ij kl,m-,nopq,rs t+,uv,wxy,z-	2	2	1
+r+,bylv-,zxa-,kmqe,gdpo+,ijw,f,hstuc+,n+,r,bylv-,zxa+,kmqe,gdpo,ijw,f,hs tuc+,n,r,by lv-,zxa+,km qe,gdpo,ijw,f-,hstuc-,n,r+,by lv,zxa,kmqe,gd po-,ij w,f+,hstuc,n+	21	0	0
+we,a-,y,sd,h,v,xc+,p,u-,rt,bn,fg-,z,m,io,jk,q,we+	1	2	0
+q+,we,rt+,y,u,io-,p,a-,sd,fg+,h,jk,l;,z,xc,v,bn,m+	6	0	0
+defg,hijkl,mnopq,rstu,vw-,xyz,defg-	6	0	0
+jpfan+,z+,duql,hteic,ry-,ok v,gx m,b,ws	5	0	0
+er+,op-,ui-,m,bn-,ty,cv+,qw,as-,zx,jk,gh,df,l	13	1	0
+we,rt,y,u,io,p,a,sd,fg-,h,jk-,l;+,z,xc-,v,bn,m,q+	9	1	0
+qw,er,ty-,ui+,op,as,df+,gh+,jk,l-,zx,cv-,bn+,m+	11	1	0
+a,bn,v,h-,p,l;,z,y,fg,q,rt,io,m-,u-,sd,xc,we+,jk	10	0	1
+q,we,rt,y,u,io-,p,a,sd,fg,h,jk,l;,z,xc-,v+,bn,m,q+,we,rt,y,u,io+,p,a,sd,fg,h,jk,l;,z+,xc,v,bn+,m,q,we-,rt,y,u,io,p,a,sd,fg,h+,jk,l;-,z+,xc,v+,bn+,m+,q,we,rt,y,u,io,p,a-,sd+,fg-,h,jk,l;-,z,xc,v-,bn,m	47	1	0
+l,df+,as,ty-,cv,zx,op+,bn+,qw-,ui,jk,m,gh,l	3	2	1
+qw,er,ty,ui,op,as+,df+,gh-,jk,l-,zx+,cv-,bn,m	7	0	0
+d,cv,tmug+,rq j,i,kxynf+,wsoa,bp,zl-,q+	2	2	1
+ioajm-,kdp,te hby,ln,ru,gs z+,cxqw,vf+	5	1	1
+q+,we,rt,y,u-,io,p,a,sd,fg,h,jk,l;,z-,xc,v-,bn,m-	8	2	0
+z,bn,a-,io,y,h,fg-,p-,we+,jk,q+,v+,xc,sd+,rt+,l;-,m+,u	13	1	0
+q+,we,rt,y-,u,io+,p-,a,sd,fg+,h+,jk+,l;,z,xc,v,bn+,m	17	2	1
+abc,defgh-,i+,j,klmno-,p+,q,rstu,vw,x,yz-	8	1	1
+a,p+,n,gf c,y,l+,rqud,vjbte,izwoh,smkx-	3	0	1
+as,bn+,cv,gh,jk-,op+,zx,er+,m,ty,qw-,l+,ui,df	10	1	0
+ty+,er,l,op,ui,as,df+,jk-,cv,zx,qw-,gh,bn,m	13	0	0
+ab c+,de-,fghi,jk lm,n,op q,r-,st uv,wxy,z	6	0	0
+ui-,l-,er,op+,zx+,ty,gh+,jk+,m,qw,as,df,bn+,cv-	5	0	0
+fg,h,i-,jk+,lm+,nop-,q,rstuv,w,xyz-,q-	9	0	0
+fg,z,m+,l;,u,xc,v,h,io,bn,we,p+,y-,q,rt,sd-,a,fg-	1	0	1
+cv,er,ty+,zx-,df,m,ui-,bn,l,qw,gh,as,op+,jk	2	2	0
+bn,sd,q+,u,h,v,p,m,a,l;,rt+,fg-,y-,io+,xc,we+,z-,jk+	15	0	1
+jk,gh,qw+,cv,ty,bn,l,m-,zx,ui,df-,er,op-,ab	1	0	0
+a,xc,l;,h,jk,bn-,we+,y,q,p,io-,v,sd+,z,rt,fg,m,u	11	0	1
+a,z,v+,q-,bn,xc-,io,p,u,sd+,fg+,m,l;+,we,rt+,jk+,y,h	1	2	0
+ty+,er,qw-,bn,as+,df-,jk,cv-,op,ui,l,zx,m,gh	6	2	1
+q-,we,rt-,y+,u,io+,p+,a,sd,fg-,h,jk-,l;,z,xc,v,bn+,m	16	1	1
+q-,we,rt-,y,u+,io,p,a,sd,fg,h,jk,l;,z+,xc,v,bn+,m	17	0	1
+gh,zx,cv,qw-,ty+,l+,df+,op+,bn,m,er,ui,as-,jk	10	0	0
+qw,er,ty,ui+,op,as,df,gh+,jk,l,zx,cv,bn-,m-	0	0	0
+er+,ty,ui-,op,as,df,gh,jk-,l,zx,cv-,bn,m-,er-	1	1	1
+q,we,rt+,y+,u,io,p+,a,sd+,fg-,h-,jk,l;,z,xc-,v-,bn,m	4	1	0
+qw+,er-,ty,ui,op-,as,df-,gh,jk,l,zx,cv,bn,m	10	0	1
+qw-,er-,ty+,ui+,op,as+,df,gh,jk,l-,zx+,cv-,bn,m	2	1	0
+p,mdckl,yqra,ez+,fw h+,gj-,votn,xbui-,s	4	2	0
+q+,we,rt,y,u-,io,p,a+,sd-,fg-,h+,jk-,l;,z,xc-,v+,bn,m	12	1	0
+h,io+,xc+,sd,jk,a,rt,u+,bn-,l;-,v,m+,p,we,z,fg,y-,q	4	1	0
+qw,er,ty+,ui+,op,as,df,gh+,jk-,l,zx,cv+,bn,m	8	1	0
+q,we,rt,y+,u,io+,p,a,sd+,fg,h-,jk-,l;,z-,xc+,v+,bn-,m	12	0	0
+abcd,efghi,jk+,lmn,opqr,s,tu v,wxyz	1	1	1
+ab cde,fghi,j,k-,lmnop+,qrstu,vwx-,yz	0	2	0
+jk,ty+,gh+,m,qw-,bn+,cv-,op-,er,as-,df,zx,l,ui+	1	0	0
+ab,cde,fgh+,i,jk lm,n-,o,pqrst-,u-,vw,xyz,ab,cd e-,fgh,i+,jklm+,n,o,pqrst-,u,vw,xy z-,ab-,cde,fgh,i,jk lm-,n-,o-,pq rst,u,vw,xyz-,ab-,cde,fgh-,i-,jklm+,n,o,pqrst+,u+,vw+,xy z	22	1	0
+p,bn,y,io+,h-,sd,l;+,z-,jk,m,a,rt,v,we,q,u+,fg-,xc+	5	0	0
+abc,de fgh-,i,j,kl+,mn op+,qrst,u-,vwxyz+	7	1	1
+qw,er-,ty-,ui,op+,as,df,gh,jk+,l,zx,cv-,bn,m-	10	1	0
+a,jk-,l;+,sd,fg+,xc,z+,m-,rt+,io-,we+,v+,bn,p-,q,h,y,u-,a+,jk,l;,sd-,fg,xc,z+,m,rt,io,we+,v,bn,p-,q+,h,y,u,a,jk-,l;-,sd+,fg,xc,z+,m-,rt,io,we+,v-,bn,p,q-,h,y,u-,a,jk+,l;+,sd+,fg,xc+,z-,m,rt+,io+,we+,v,bn+,p,q+,h+,y-,u-	20	0	0
+op,as,zx-,qw,ty+,jk+,er+,m,cv,l,gh-,bn,ui,df,op+,as,zx,qw,ty,jk,er-,m,cv,l+,gh,bn,ui-,df,op,as,zx,qw,ty+,jk+,er-,m-,cv-,l+,gh,bn,ui,df+,op,as,zx,qw,ty+,jk,er,m,cv,l,gh,bn,ui+,df	40	0	1
+ab c,de,fghij-,kl mno,pqrs,tuv,wxyz-	2	0	0
+y,rt,fg+,m,we,jk-,bn+,z+,h,p,io+,l;,v+,xc,a,u-,sd+,q+	4	1	1
+i,gv jl,nwezs,oyacd,xt-,hm pr,ku+,fq b-	7	2	1
+q,we-,rt,y-,u,io+,p,a,sd,fg,h-,jk+,l;,z,xc,v-,bn,m-	2	1	0
+xc,v-,sd-,m,jk+,fg,bn-,u,q,we,l;-,y,io,h-,z+,p+,a+,rt	10	0	0
+q+,we,rt-,y,u+,io,p-,a,sd-,fg-,h-,jk,l;,z,xc,v-,bn,m	8	2	1
+q+,y,sd,m+,fg,l;,z-,p-,v,bn+,xc,io-,h,rt,we,jk-,u-,q	13	0	0
+io,bn,sd,h,we,y,u,p,jk,q,z+,fg,l;,a+,v+,rt,xc-,io-	3	0	1
+op,er-,m,jk,cv+,bn,gh,zx,as,df-,ty-,ui,qw,l+	1	1	0
+abcde,fg+,hij-,klmn,opqr-,s-,tuvw,xy+,z	2	1	1
+sg-,hfclu,b+,ywqmj,vi-,oa-,tn rpx,dkez	4	1	1
+as-,m,qw,cv,bn+,ty,l-,er,gh,zx,jk-,df,ui,op	1	2	1
+q,we+,rt-,y,u,io,p+,a,sd-,fg+,h,jk,l;-,z+,xc+,v-,bn,m	8	1	0
+b-,cd e,fgh,ij k,lm nop,qrst,uvwx-,y,z,ab	8	1	0
+q,we,rt,y,u-,io,p,a+,sd,fg,h,jk,l;-,z,xc,v+,bn+,m	17	0	1
+er,jk,as,ui,gh,m+,cv+,bn-,l-,qw,zx,df,op-,ab	1	0	0
+qw+,er-,ty+,ui-,op+,as-,df,gh,jk+,l+,zx,cv-,bn-,m-	0	2	1
+q+,we,rt+,y,u,io+,p+,a+,sd,fg,h-,jk,l;,z-,xc-,v,bn-,m+	13	1	0
+ui,bn-,jk,df+,zx,m,gh+,as-,cv,ty,op,er,qw,l	11	2	0
+er-,ty,ui,op-,as+,df-,gh,jk+,l,zx,cv,bn-,m,ab	8	2	1
+u,jk,z+,rt,io-,v+,l;,y,xc,a,p,m+,we-,sd,fg-,bn+,q,h	2	2	0
+q+,u,l;,y,rt+,z-,sd,fg,jk,p,m,io-,bn+,a-,we+,xc-,h,v	16	1	1
+h+,q,xc,rt+,y,sd,m,jk,v,io-,we-,p+,fg-,z,l;-,bn-,u-,a	11	1	1
+fg,p,l;+,we+,sd-,rt,z-,h,q,v,m-,a,io,bn,y,xc+,u,q-	16	1	1
+q,we,rt-,y-,u-,io,p,a-,sd,fg-,h,jk-,l;+,z,xc,v,bn,m	0	0	1
+we,sd,xc,p,z,bn,a-,q,y,l;,u,fg,rt-,v,jk-,io,h,m	2	1	1
+we+,rt,y,u,io,p+,a+,sd,fg-,h,jk,l;+,z+,xc,v+,bn,m,we	11	2	0
+qw,er,ty,ui,op,as,df,gh,jk-,l,zx,cv,bn-,m	10	0	0
+ab,cd e,f,gh+,ijklm-,no p+,qrst+,uvwxy,z+,ab,cde-,f,gh,ijklm,nop+,qrst,uvwxy,z-,ab+,cde,f,gh,ij klm,no p+,qrst,uvwxy-,z-,ab,cde,f,gh,ijklm-,nop,qrst,uvwxy+,z	25	1	0
+abcde+,fg+,hij,klm,nop,qr,s,tu,vwxyz-	0	0	1
+qw,er+,ty+,ui,op-,as,df+,gh,jk-,l-,zx,cv-,bn,m	1	1	0
+v,bn,xc+,p,fg,z,q-,a-,io,sd,m,y+,l;,rt-,u,jk,we-,h	7	0	0
+ef,y,jaxm,o-,ri-,bztl+,s+,vq-,pc hg,ukdn+,q	5	2	0
+feo+,qx,jbuw,cntli-,ahsyv,g+,mdk,prz	6	1	0
+q-,we,rt,y,u+,io+,p,a-,sd,fg-,h,jk,l;+,z+,xc-,v,bn,m-	14	0	1
+l,as,qw+,er,jk,zx+,bn-,df+,gh+,ui,m+,ty-,cv-,op,l,as-,qw,er-,jk,zx-,bn-,df+,gh,ui,m,ty,cv,op-,l,as+,qw,er,jk,zx,bn+,df,gh+,ui,m,ty,cv,op-,l,as-,qw+,er+,jk,zx,bn,df,gh+,ui,m-,ty+,cv,op-	28	0	0
+hf-,n,lkdy+,tsmxp,zgov,b+,qwua,ricje	4	0	0
+q,we-,rt,y,u-,io,p+,a,sd,fg,h,jk+,l;-,z-,xc,v+,bn,m	15	1	0
+q,we,rt-,y-,u,io,p+,a+,sd+,fg,h-,jk,l;,z,xc,v-,bn,m	9	2	0
+qw,er,ty,ui-,op,as,df,gh,jk,l,zx,cv,bn,m	13	2	1
+er-,ty,ui,op,as-,df,gh,jk+,l,zx,cv,bn,m-,q	10	2	1
+egus+,v,nbqi+,oa,dhkjx,r,zt+,p,f,cl+,mwy-	4	0	1
+a+,bc-,d-,efg,hijk,lmnop+,qrs-,tuvw+,xy,z	3	0	0
+q,we,rt+,y-,u,io+,p-,a,sd,fg,h-,jk+,l;+,z+,xc+,v-,bn+,m	1	2	0
+ne+,mkrtp,db,s-,y+,lw,quzx+,ajihv,ofcg,ne-,mkrtp+,db-,s,y+,lw,quzx,ajihv,ofcg,ne-,mk rtp,db-,s,y+,lw+,qu zx+,ajihv,ofcg,ne,mk rtp+,db,s-,y+,lw-,quzx,aj ihv-,ofcg+	19	2	0
+op-,l,qw,zx,df-,cv,gh-,jk,m+,ui-,bn,ty,er,ab+	1	0	1
+a,bcde-,fghij,kl mno,p-,qrst,uv w,xy z,a,bcde-,fghij,klmno+,p,qrst,uv w,xyz,a,bcde,fghij+,klmno,p+,qrst,uvw,xyz-,a+,bc de,fghij+,klmno-,p+,qrst,uvw,xyz	10	2	0
+q-,z,u-,p,fg,xc+,io,h,bn,sd-,v-,m-,l;-,a-,y+,jk-,rt,we-	5	2	0
+qw,er+,ty,ui,op,as+,df-,gh-,jk+,l+,zx-,cv,bn+,m	6	2	0
+ui+,df+,m,l,cv,op-,zx,as,gh,qw-,bn,ty,er-,jk	9	2	0
+as+,df,ui,zx-,gh,m,qw+,ty+,er,l-,cv+,bn,jk,op	12	1	0
+d,k,vzg,umxri+,n,qpea,s+,f+,ol+,hwc,b,tyj	5	2	0
+er,ty,ui,op,as,df+,gh,jk,l-,zx,cv,bn,m+,er	4	0	1
+nr b,y,zxpfi,o,c-,qawdj,tmuke,h-,vs,lg	4	0	0
+m,l,op-,ty,gh,bn-,zx-,df,er-,as+,qw,ui,cv,q	1	1	1
+qw+,er,ty+,ui,op,as-,df,gh,jk,l,zx,cv-,bn,m-,qw,er-,ty+,ui,op,as-,df-,gh+,jk-,l,zx,cv,bn-,m,qw,er,ty-,ui+,op,as-,df,gh-,jk-,l,zx,cv,bn,m,qw,er-,ty+,ui-,op,as+,df-,gh,jk-,l,zx,cv,bn,m	12	1	0
+q,we+,rt,y+,u,io,p,a,sd+,fg,h,jk-,l;,z,xc,v,bn,m	15	2	0
+qw,er+,ty,ui,op,as,df,gh,jk,l-,zx,cv+,bn-,m	9	0	0
+qw-,er-,ty,ui+,op-,as,df,gh,jk,l,zx-,cv,bn-,m	4	2	1
+qw-,er,ty-,ui,op,as,df+,gh-,jk,l,zx+,cv,bn-,m+	11	2	1
+a,bcd,e,fghi,jk lmn-,o,pq,rstu,v+,wxy,z+	7	1	0
+qw,er,ty,ui+,op,as-,df,gh,jk,l,zx,cv-,bn,m+	8	2	1
+qw-,l,op,zx,m,gh,ty,df,er,as+,jk,cv,ui-,q+	3	0	0
+we+,rt,y,u,io,p,a+,sd-,fg,h,jk-,l;,z+,xc-,v,bn+,m-,ab	14	0	0
+pjeh,xs-,tbwkg+,aufdz,lmrvq,i,yc,on-,pjeh,xs+,tbwkg,aufdz+,lmrvq+,i,yc,on-,pj eh,xs,tb wkg,aufdz+,lmrvq,i,yc,on+,pjeh,xs-,tbwkg,aufdz+,lmrvq+,i,yc,on	23	1	1
+gh,bn,cv,op,ui,ty+,er,jk-,as,df,zx,l,qw,m	10	0	1
+abc+,defg+,h,i+,jk lm+,no,pqr-,stuv,wx yz	1	1	0
+ef,g,h,ijkl-,mn,opq,r,stu-,v,wxyz,q	4	1	1
+qw-,er+,ty-,ui-,op-,as,df,gh+,jk-,l,zx,cv,bn+,m+	13	2	1
+abc+,defgh,ij-,kl,mn op+,qrs+,t,uvw,xyz	0	1	0
+op,ui-,jk,er+,zx,bn+,cv-,gh,l-,df,qw+,m,ty+,as	1	1	1
+q-,we,rt-,y,u,io-,p,a,sd+,fg,h,jk,l;,z-,xc,v,bn+,m	3	0	1
+ab cd,efg,hi,jklmn,op+,qrstu,vwx,y,z	6	1	0
+qw-,er,ty,ui+,op+,as-,df-,gh+,jk+,l-,zx,cv,bn+,m+	13	1	0
+jk,io+,a,p,bn,l;-,y-,xc,q,rt+,h,u,m,z,fg+,sd-,we,v-	2	2	1
+k+,gmz+,yp,ehtvx,rlo-,aj+,ds fb,ic u,q,wn	5	0	0
+cd e,fg hi-,jklmn,op qr,stuv,w-,xy z,cd e-	4	1	1
+y,p,q,z+,we-,a-,fg,xc-,h,u,sd,l;,jk+,rt+,bn,v,io,m	13	1	1
+q,rt,xc-,u,a,sd-,y+,io-,bn,p,fg,l;+,jk,v,m,we,h,z	10	2	1
+xc+,a,jk,we+,bn-,y-,l;,fg,v-,h-,u,rt-,z,m,sd,q-,p,ab	10	0	1
+mbwh-,uf jeg+,axtcs-,dkylp+,zrv,i,qo,q+	0	0	0
+q,we-,rt,y+,u,io-,p,a+,sd,fg,h+,jk-,l;,z,xc,v,bn+,m+	10	0	1
+abc-,d,e+,fghij,k,lm no-,p,q,rs tu,vwx+,yz	6	1	0
+qw-,bn,er,m+,as,gh,ui-,l-,zx-,op,jk+,cv+,df,ty	13	2	1
+qw,er-,ty+,ui,op,as,df,gh,jk,l,zx,cv+,bn,m+	6	2	1
+jk,df,er+,cv,gh+,op+,zx+,as,l,ui,m,ty,qw,bn	13	0	0
+u-,xc-,l;+,a,io,jk+,we,q,p,h,fg,sd,v+,y-,z-,m-,rt,bn+	0	0	0
+pai,c,z+,gn,kt+,vu-,mjxsr+,ydoh+,w,lbf,eq	0	2	1
+eym,ng,jb+,rp+,suax+,lqtcd+,izofv,wkh+	6	1	1
+qw,er+,ty-,ui,op+,as,df-,gh-,jk,l+,zx-,cv,bn,m	7	0	1
+er,ty-,ui,op+,as,df,gh,jk-,l,zx,cv,bn,m+,er+	5	2	1
+l,ga,umk,f+,er-,sz,q-,xj wv-,bc+,td i-,oy-,hp,n-	7	0	1
+er+,ty+,ui-,op-,as+,df+,gh,jk,l,zx+,cv,bn+,m,q	7	2	0
+a,bc d,efghi,jk l,mnopq+,rstu-,vw x,yz+	2	2	1
+ab,cdef+,ghijk+,lmno-,pq,rst,uvwx,yz	7	1	1
+gh,ty,cv,qw,er,jk,bn,op,zx-,as,df,ui,m,ab+	2	0	0
+qw,er-,ty+,ui,op-,as,df,gh,jk-,l,zx+,cv+,bn-,m	4	2	1
+qw+,er+,ty,ui,op,as-,df,gh,jk,l+,zx,cv,bn,m+	2	1	1
+qw,er+,ty,ui,op,as-,df,gh,jk,l+,zx,cv,bn,m	3	0	1
+df,zx,cv+,jk+,l,qw,op,er+,ty-,bn,m+,as,ui-,gh-	3	2	0
+qw+,er-,ty,ui,op,as,df-,gh,jk+,l-,zx-,cv,bn,m+,qw+,er,ty+,ui+,op-,as+,df,gh,jk,l-,zx+,cv,bn,m,qw-,er-,ty+,ui-,op+,as,df,gh,jk,l,zx,cv-,bn,m+,qw,er-,ty,ui,op-,as,df,gh,jk,l,zx,cv,bn+,m	18	1	0
+q,we,rt,y,u,io,p-,a-,sd-,fg,h,jk,l;,z,xc,v,bn,m	6	1	0
+r,c,kv,e,bfhg,da,joxm-,zs,wy niq,up l-,t	4	2	1
+fg-,q,l;,z+,m,rt+,io,we,a,u-,jk+,y,sd,h,v,p+,bn,xc	7	1	1
+gh,op,cv,qw+,m,l,df,zx,er-,as,bn,jk+,ty,ui-	7	1	0
+dy-,jxq+,zo+,w,lmt+,vhin,erkg,sp,f+,ac,bu	7	0	1
+fy,dezh,qm-,wcx+,n,kvji,golat+,ru s,pb	1	2	0
+q,we,rt,y,u-,io,p,a,sd,fg,h-,jk,l;,z-,xc+,v+,bn,m	14	0	0
+qw-,er-,ty,ui,op,as+,df,gh,jk-,l,zx,cv+,bn,m	6	2	0
+m,bn-,l+,op+,gh+,ty,as,cv,qw,ui,er,zx-,df-,m	8	1	1
+er,ty,ui,op-,as,df,gh+,jk,l+,zx,cv,bn-,m,er	4	2	0
+qw,er,ty,ui,op,as,df,gh,jk+,l,zx,cv-,bn,m	0	0	1
+jk,er+,ui+,m,df+,cv,as,op+,qw-,ty,zx,bn,l+,gh	9	2	0
+as,ty,df-,jk,m,l,op-,gh,qw,bn-,cv,zx+,ui,er	8	2	0
+q-,we,rt,y,u,io,p+,a,sd,fg+,h,jk,l;,z,xc+,v,bn,m	2	0	0
+qw-,er-,ty+,ui,op-,as-,df-,gh+,jk,l,zx+,cv,bn,m	3	2	0
+q+,we,rt,y,u,io,p,a+,sd,fg,h,jk,l;,z,xc,v,bn-,m,q,we-,rt+,y-,u,io,p,a+,sd,fg,h,jk+,l;-,z+,xc,v,bn,m,q-,we,rt,y+,u+,io-,p,a,sd,fg,h,jk,l;,z-,xc,v,bn+,m-,q,we,rt,y,u,io+,p,a,sd+,fg+,h,jk,l;,z-,xc,v,bn-,m	33	2	0
+q,we,rt+,y,u-,io+,p-,a,sd,fg+,h,jk,l;-,z,xc-,v-,bn+,m	10	0	0
+q,we,rt-,y,u,io-,p,a,sd-,fg+,h,jk+,l;-,z+,xc+,v,bn,m+	13	0	0
+qw+,as,cv-,m,gh,bn,er,op-,jk,ty,l-,zx,df,ui	8	1	1
+qw-,er,ty,ui,op,as,df-,gh,jk+,l,zx+,cv,bn,m-	3	2	1
+v+,jk,xc,a,y,m+,bn+,h,q,io-,sd,z,we-,l;,fg,rt,p+,u	17	2	1
+l;-,sd,rt,a,jk-,u,we,p+,fg,v+,h,io,xc,z-,bn,y,q,m	15	2	0
+ab,cd ef,gh,ij,kl+,mn,opq-,rs t-,uv w,x,yz	1	1	0
+ab cde-,fg,h,ij klm,no,p+,q,rstu,vw x+,yz	0	1	1
+z,m,y,v,rt,p-,xc,fg-,we+,jk,u,bn,sd,q,io+,a+,l;,h	3	1	0
+m,a+,l;,we,h+,rt+,z,xc-,y,io,bn,v,sd,p-,jk,fg+,q,u	5	0	0
+fg hi-,j+,k+,l-,mn opq-,rstu,vwxyz,fg hi	6	0	1
+z,q,io+,u,fg-,jk-,we,m,p-,l;-,y+,a,xc,sd+,bn,h+,rt,v-	12	1	0
+as,jk,m+,l+,zx-,er,df-,bn,cv,op-,gh,qw,ty,ui	4	0	0
+abcde,f,g+,hijkl,m+,no pq-,rs tuv,wxyz	1	1	0
+qw,er-,ty+,ui,op,as+,df-,gh,jk,l,zx+,cv-,bn,m	13	1	0
+efghi+,j,kl-,mn,opq,rstu,vw-,xy z,ab	4	1	0
+bn,xc,z+,sd,y,jk,we,io,rt,fg+,l;,v,a,u,p,h,q,m	4	1	0
+op,as,ui,gh,er,df-,qw,l,ty,cv,bn,m,jk,ab-	11	1	1
+df,op-,ui,cv,m,er-,jk-,l,bn,gh,qw,ty,as,zx	7	0	0
+u-,e,sv my+,pq+,nr xl,akow,ft,zd,jb cih,g+	6	0	1
+a-,sd,h+,z-,we,u,v,bn,fg+,l;,xc,m,io,p,y-,jk-,rt-,q,a,sd,h,z-,we,u-,v,bn,fg-,l;,xc,m,io,p,y-,jk,rt,q,a,sd-,h,z,we-,u,v-,bn,fg,l;,xc+,m+,io-,p,y,jk-,rt,q,a,sd,h,z+,we+,u+,v-,bn,fg-,l;+,xc-,m,io,p,y-,jk,rt-,q+	16	1	0
+qw,er-,ty-,ui+,op,as,df-,gh,jk,l,zx+,cv,bn,m	8	1	1
+ab,cdefg,h-,ijk-,lm,nopqr-,s,tuv,wx y,z	2	0	1
+gcpr+,qdufk-,beax,hsw,lnom,z,ab	0	0	0
+xc,y,q-,v,a+,l;,io,bn,fg,z,jk+,sd-,u,we,h+,m+,rt,p+	2	1	0
+pvf,sod+,jty,ql-,hkxmr,ceu-,gbnwi+,za	0	0	1
+a,z,h,l;+,bn+,u+,fg,we+,xc+,q,y,jk,sd,p+,rt+,v,io,a-	10	1	0
+yv gfq,pn,ehxd,ol-,ws+,cj-,tkimu,bz ra	7	0	1
+l,gh+,ty+,m,op+,ui+,zx-,df,bn,er,cv,jk,as-,ab-	4	2	0
+a-,bc de+,fg-,hi-,jklm,nopq+,rs tuv,wxyz	6	1	0
+qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m-	10	2	0
+cv,ui,ty-,er,as,df,gh,m,bn-,qw-,jk,op,l+,zx	4	1	1
+q,we-,rt+,y,u+,io,p,a,sd,fg-,h,jk-,l;,z+,xc+,v,bn,m	15	2	0
+er-,ty+,ui,op-,as+,df,gh+,jk,l,zx+,cv,bn,m,q	1	0	1
+cdef,ghij,klm,n,op qrs,t,uvwx+,yz,ab-	8	2	1
+bcde+,fg+,hi jkl,mnop-,q,rs+,tuv,wxy-,z,q	8	1	0
+qw,er,ty-,ui+,op+,as+,df,gh-,jk,l,zx,cv,bn,m	3	1	1
+zx-,l+,bn,op,m,df,ty,ui+,jk+,as,er,qw+,cv-,gh	0	2	1
+abcd,e,fghi,jkl,mnopq+,rstu,v-,wxyz,abcd,e,fg hi,jk l+,mnopq,rstu,v+,wx yz-,abcd-,e,fghi,jkl,mnopq+,rstu-,v+,wxyz,abcd-,e+,fghi,jkl+,mnopq,rstu,v,wxyz	29	1	0
+sd+,l;,jk-,xc,p+,we,h-,v-,u,q,fg+,y+,m,bn,a-,io,z-,rt,sd-,l;,jk-,xc,p+,we,h,v,u,q+,fg,y,m,bn-,a,io+,z,rt,sd,l;,jk,xc,p,we+,h,v,u,q,fg,y-,m+,bn,a,io,z,rt+,sd,l;,jk-,xc+,p-,we,h,v,u+,q+,fg,y,m,bn-,a,io,z+,rt	33	1	1
+ab,cd e,fghi,jk+,lmn+,op+,qr,s+,tuvw,xy+,z	10	2	0
+we,rt-,y-,u,io,p,a,sd,fg,h,jk,l;,z,xc-,v,bn,m,q	5	0	0
+lw rc,y,do+,aij,sfxhn+,zb kt,qg vp-,eum	0	2	0
+io,y,jk+,q,m-,u,p,sd,h,fg,we,xc,a,z+,l;,rt+,bn+,v	15	1	0
+jk,bn+,m,df,ty+,qw,l-,zx,op+,er,ui,gh-,as-,cv+	10	1	0
+a,p,sd,l;,y,v,h-,jk+,fg,io+,z,u+,m,rt+,bn-,we,xc,q	15	0	0
+de fgh,ij,klm-,nopq,rs,tuvw+,xyz,ab	3	2	1
+ab,c,defgh,i,jkl,mn o,pqrst-,uv,wxyz	5	1	0
+b+,k+,a,xd ntu-,gzi,hem+,qw,j,ro+,vsp,lycf-	5	2	0
+m,ty+,df,jk,op,gh,er,ui-,zx,l,as,qw-,cv,bn-	6	0	0
+m-,ui+,qw+,cv,ty,jk,l-,zx-,df,op,gh+,as-,er-,bn	10	0	0
+abc+,de fgh,ij+,kl mn+,opqrs-,tu,vwxyz+	6	2	0
+jk,df+,gh-,ui+,er,qw+,l,as-,bn,zx-,cv,ty-,m,op+	1	1	1
+q,we,rt,y,u,io+,p,a,sd-,fg,h,jk,l;-,z-,xc,v-,bn,m	17	1	0
+n,icobf,gql+,zp-,s,dh,xktvr,wau,e,mjy,n,icobf,gql+,zp,s,dh+,xk tvr-,wau,e-,mj y+,n,icobf,gql-,zp+,s,dh,xktvr,wau,e,mjy,n,icobf,gql+,zp,s+,dh-,xk tvr,wa u+,e,mjy	19	1	0
+ab,cdefg+,hij,kl,mno,pqrst,uvwx,yz-	5	1	1
+jz ht+,uc b,la y-,iewgm,frnv+,q+,px,ab	1	0	1
+a,bc+,defgh,ijklm+,n,opq+,rstuv+,w-,xyz	2	1	1
+abc,de fg,h,ij kl+,mn op+,qr,s,tu v,wxyz+	7	1	0
+qw-,er,ty-,ui,op+,as,df-,gh,jk,l-,zx,cv,bn+,m-	8	2	1
+q,we-,rt-,y,u,io,p+,a-,sd,fg,h+,jk,l;-,z,xc+,v-,bn,m	8	0	1
+bjrs+,m+,cxyhf-,l,w,tnq+,zopve,gdau-,ab	0	1	1
+gept,bywr,uv-,hnqcd-,zi,sol+,jxmka,f-	2	1	0
+q,we,rt,y,u-,io+,p,a,sd,fg,h-,jk,l;,z-,xc,v-,bn,m	7	0	0
+ab-,c+,def,gh ij,klm,no p-,qr st,uv,w,x,yz	10	2	1
+qw-,er,ty,ui,op-,as,df,gh,jk,l,zx,cv,bn,m-	13	2	0
+a,bcdef-,g,h,ijkl,mn o,pq-,rs t,uvw-,x,y+,z	4	0	1
+efgh+,ijklm,nop+,qrstu+,v+,wxy+,z-,efgh-	1	2	1
+abcd+,ef ghi,jk lm-,n,opq+,rst+,uv,wxy+,z	0	0	1
+qw-,er,ty,ui,op,as-,df,gh-,jk,l,zx,cv+,bn-,m-	5	2	0
+u+,r-,so+,ztd,xwnq,lygj,b+,kfha,e+,vic,q-	1	0	1
+qw-,er,ty,ui+,op+,as-,df,gh,jk-,l-,zx-,cv,bn-,m	4	1	0
+y+,um b-,xq gw,fa nt,zk+,ir-,l+,ph ds,v+,y-	6	0	0
+kzj-,a-,c-,ym gb,vu s,np,hiwdq,er lxo+,f+,t	5	1	0
+qw,er,ty,ui,op-,as,df,gh,jk,l,zx,cv+,bn-,m	1	1	1
+a+,bcdef-,ghi,jk+,lmnop-,qr stu+,vw xy,z+	6	2	1
+ethd,yaj,gu,v-,cm i,oqpw,n,z,k-,sl+,xrfb+	2	2	1
+q,we,rt-,y,u+,io,p,a,sd+,fg-,h,jk-,l;,z+,xc,v-,bn+,m+	15	2	1
+rt,z,m,jk,bn,xc,p,u,v,l;,sd-,fg,q,y-,h,io-,we-,a+	14	0	1
+u-,vkfe,y,no p,mc sb,ghldq,ja xw,zrti	1	2	0
+p,a,q,sd,z,h,m,bn-,rt+,jk,v,xc-,fg-,io+,we,u+,y,l;-	7	1	1
+qw,er+,ty,ui,op+,as+,df,gh,jk,l+,zx,cv,bn-,m	5	2	1
+ty,as,op,jk-,qw,cv,l+,gh-,ui,m,df,zx,er+,bn+	5	1	0
+q,we,rt+,y,u,io,p,a+,sd,fg-,h,jk+,l;,z+,xc,v+,bn,m-,q,we+,rt+,y+,u-,io+,p,a-,sd+,fg,h+,jk,l;,z,xc+,v-,bn,m,q+,we,rt-,y,u-,io-,p,a+,sd,fg,h,jk,l;-,z+,xc,v+,bn,m,q,we,rt,y-,u,io-,p,a,sd,fg+,h,jk,l;-,z,xc-,v,bn+,m+	62	1	0
+qfi,vde+,zy m-,nw jc,skogl+,uabhr,pt x+	3	2	0
+wql+,coyka+,xrts,b-,iz epj,vh,nm+,ab	0	2	1
+q,we,rt,y,u,io,p,a,sd,fg,h,jk-,l;+,z,xc,v-,bn,m-	5	0	1
+qw,er,ty,ui,op,as,df,gh,jk-,l-,zx,cv,bn,m+	13	2	0
+jn av,ws,bzqpm,rt ec-,ugkiy,f,xl,doh	0	0	0
+qw,er,ty-,ui-,op,as,df,gh,jk-,l+,zx,cv,bn-,m-,qw,er,ty,ui,op,as-,df+,gh-,jk-,l+,zx,cv,bn,m,qw-,er+,ty+,ui-,op-,as,df-,gh,jk,l,zx+,cv,bn,m,qw-,er,ty+,ui,op-,as,df-,gh-,jk,l,zx-,cv+,bn,m	1	0	0
+we,rt,y+,u+,io,p+,a,sd,fg,h,jk,l;,z,xc-,v,bn-,m+,q-	8	2	0
+qw,er+,ty,ui,op-,as,df,gh,jk,l+,zx,cv,bn,m	9	2	0
+z,p,l;-,rt,y-,io,we,bn,m,v,fg,h-,xc,u,jk,q-,sd-,a	7	1	1
+qw,er-,ty-,ui,op,as-,df-,gh,jk,l+,zx-,cv,bn,m	13	1	0
+q,we-,rt,y,u+,io,p,a-,sd+,fg+,h,jk-,l;+,z,xc,v+,bn,m	4	0	1
+ab,cd,efghi,jk-,lmno,p,qrs+,t+,uvwxy-,z	8	1	0
+qw,er,ty,ui+,op,as-,df,gh+,jk,l,zx+,cv,bn,m+	4	0	0
+d+,ksrne+,hfw+,j,capu,vi-,qz,glt,q	3	1	1
+bkr,j,h,so gqi,em,txznl,f,aycup,dvw	6	2	0
+rw q,t-,ah,yxmu,njgcd,p+,kio,fb esl,v+,z	1	2	0
+cdef+,ghijk,lm no+,p+,qr+,st uv-,w-,x+,yz-,ab	0	2	1
+q,we,rt-,y-,u,io,p,a,sd+,fg,h,jk,l;+,z,xc+,v+,bn-,m	0	1	1
+q,h,z,we,xc-,jk-,rt,bn,u,io+,m,sd,a,p-,y,fg-,l;,v-	13	0	1
+q-,we,rt+,y-,u,io,p-,a+,sd,fg,h,jk-,l;,z,xc,v,bn-,m	11	2	0
+abcde-,fgh+,ij-,klmno+,pqrst,u+,v,wx yz	4	2	1
+gh+,zx,bn,qw+,df,as,cv+,jk-,m,ui+,l+,ty+,op,er	8	2	1
+ab cde,fg,hi j,klmn,opq,rs tuv-,w,x+,yz	4	1	0
+ab,cde-,fghi,jk,lmno+,pqrs,tuvwx,yz-	6	2	1
+nb,oriph,wu,m,dv e,lxy,ctgz,akjqf,s	5	1	0
+ab c,d+,ef+,ghi,j+,kl mno,pq r+,st,u,v,wx,yz-	3	1	0
+cd+,e,fg,h,ijklm+,n,opq,rst-,uvw,xy,z,cd+	6	2	0
+qw+,er+,ty,ui,op,as,df-,gh,jk,l,zx+,cv,bn,m+,qw,er+,ty,ui+,op+,as,df,gh-,jk,l+,zx,cv,bn,m-,qw,er-,ty,ui,op,as,df-,gh+,jk-,l+,zx-,cv,bn,m+,qw,er,ty,ui,op,as-,df+,gh+,jk,l-,zx,cv,bn+,m	52	1	1
+m,h,bn-,z-,we,v+,sd+,fg-,q,jk-,p,l;,io-,xc-,a-,y-,u,rt	9	2	0
+iqbj+,m-,hxe-,y-,uv ak,ncw,dsgo,tz p,l,f+,r	10	0	1
+q,we+,rt,y+,u,io-,p,a+,sd-,fg+,h+,jk-,l;,z-,xc,v+,bn,m+	5	0	0
+xc-,m+,jk-,u,sd+,rt+,a,v,y,fg-,z-,l;,io+,q,bn,we,p+,q	2	1	0
+ab cde,fg,hijk+,lmnop,qr,st,uv wx-,yz	0	0	0
+er,ty-,ui,op,as,df,gh-,jk,l,zx,cv-,bn+,m,q-	13	2	1
+abcde+,fg hij-,k,l-,mn,opqr,stuv,wx y,z	2	0	1
+q-,we+,rt,y-,u,io-,p,a,sd,fg,h-,jk,l;,z,xc,v-,bn,m-	3	2	1
+q,we,rt,y-,u,io+,p,a,sd,fg-,h,jk-,l;+,z-,xc-,v-,bn-,m-	0	1	0
+qw+,er-,ty-,ui,op+,as,df,gh,jk-,l,zx,cv-,bn-,m,qw,er,ty,ui,op-,as,df,gh-,jk-,l,zx+,cv,bn,m,qw-,er,ty,ui,op,as,df,gh,jk+,l,zx,cv+,bn,m,qw,er,ty,ui,op,as,df-,gh+,jk,l,zx+,cv+,bn-,m+	11	1	0
+ty,zx-,er-,cv+,op,qw+,bn,gh,df-,l,as-,ui-,jk,m	13	2	0
+q,we,rt,y,u+,io+,p-,a+,sd,fg,h,jk,l;,z-,xc-,v,bn+,m	14	2	1
+a,p-,m,fg,y,v+,u,jk-,rt+,z,sd-,h,we,l;-,q,bn,io,xc-	9	1	1
+m+,y,we+,bn,h,l;+,q,u,v,sd-,fg-,rt-,xc,io,a+,jk+,z+,p+	0	2	0
+du ima+,tgrb,cl-,wxn,z,yph,fo vs,kj+,eq	1	2	0
+jtu,e,omy+,nc pr+,fdqs+,kx ia+,lz-,hb,vg w+	5	2	0
+at bn,i+,ry,mp,s,xceo-,dwul,zgh+,qj+,fk,v	8	0	0
+sxlc-,e,jv+,d,iz uh-,rw-,y-,kfqn+,b+,o+,gp,mta	11	1	0
+a,bc,def+,g,hi jk,l,mn op,qrstu-,vwxyz	2	2	0
+as-,cv-,jk-,gh,er,op,df+,ty,m,ui,zx+,qw,bn-,l-	4	2	1
+a+,bcde+,fg,h+,ij,k,l+,m,nop+,qr stu,v-,wx yz	8	1	1
+q,we,rt+,y,u+,io,p-,a,sd+,fg+,h,jk,l;,z-,xc-,v+,bn-,m+	3	1	0
+q+,we-,rt-,y,u,io+,p,a+,sd,fg,h-,jk,l;+,z,xc-,v,bn-,m-	14	0	1
+rt-,we-,bn,u,jk,sd,a+,h+,fg,l;+,z+,p,m+,io-,v,y,xc,q	16	0	1
+a,z,l;,we,bn,p,y-,rt-,q,sd,h,fg,m+,io,u,v-,jk+,xc+	5	2	1
+z,fg-,rt+,io,h,p,we+,y,m,xc,bn+,v,q,sd,l;,a-,u+,jk	17	1	1
+qw-,er,ty,ui,op,as-,df,gh,jk-,l,zx,cv-,bn,m	5	0	0
+er,ty,ui,op+,as,df-,gh-,jk,l,zx,cv+,bn,m+,q	12	0	0
+zx+,cv,gh,df,l,bn+,er,m+,ty-,qw-,op+,as,ui,jk	7	1	1
+abcde,fgh,ijklm+,no pq-,rs tu,vw+,xy-,z	2	1	0
+ab-,cdef,gh ijk,lmno+,pq-,r+,st uvw,xyz	4	1	0
+q,we,rt-,y,u-,io,p,a,sd-,fg,h,jk+,l;-,z,xc+,v+,bn,m+	2	0	0
+l,ty,qw,jk-,cv-,df+,ui,gh-,as+,zx,bn+,m,op,er+	2	1	1
+qw+,er,ty,ui,op,as,df+,gh,jk,l+,zx,cv,bn,m	11	2	0
+ui,zx,m,l,qw+,cv,bn+,as,ty,er+,op+,df+,jk,gh-	11	0	0
+cvl,w,dmeai,g-,op,ytx,kbs-,n-,fujq,rzh	6	2	1
+qw,er,ty,ui-,op,as,df+,gh+,jk,l-,zx+,cv,bn,m	1	0	0
+ln mfy-,k+,gpsuv,ha wrz+,xjd,t,ei cb+,oq+	4	2	0
+u-,m,jk-,we+,fg,h+,l;-,sd,q+,rt+,bn+,z-,xc,p,v,io,y+,a	12	1	1
+er,cv-,bn,df,m,zx,op,ty-,as-,l-,jk,gh+,qw,ui	10	2	1
+q-,we,rt,y,u+,io,p,a+,sd-,fg,h+,jk,l;,z,xc,v-,bn,m	5	2	1
+abcde,fg,hijk-,lm n+,opqrs-,tuvwx-,y,z-	1	2	1
+cv,bn,as-,l,er,gh,qw-,ty-,m+,op,df,zx-,jk,ui	8	0	0
+as,jk,m,op,cv,ui,qw,gh,ty+,bn,zx+,l+,er,df+	13	0	1
+abcd,ef,g,hij+,klmno,pq+,rs t-,uv wx-,yz-	3	2	0
+sd-,we+,v,jk,rt-,u,bn,m+,io,h,q-,y+,a,xc-,p+,l;+,z,fg	11	1	0
+de fgh+,ijkl,mnop,qr s+,t,uvw-,xyz,q	0	2	0
+df,m-,gh-,l,jk,op+,zx,ty+,bn,cv-,ui-,er,as+,qw+	0	1	1
+qw,er+,ty+,ui,op-,as,df,gh,jk,l+,zx-,cv,bn-,m+	8	0	0
+q+,we,rt+,y,u+,io,p,a+,sd,fg,h,jk,l;,z+,xc+,v+,bn,m-	6	2	0
+ty,gh+,ui+,l,jk,cv+,zx,m-,er,bn-,df+,as-,qw,op	7	2	1
+we,io-,jk,u,xc,bn+,v,z,y,p,rt-,sd,h,m-,l;,q,fg,q-	13	2	1
+l;,jk,io,h+,fg-,q,p-,we+,a,rt,z+,m,v,u+,y,sd,bn-,xc	10	1	1
+l;-,v-,fg,p,u+,m,bn,sd-,io+,z,y,q,we+,jk-,rt,a+,xc-,h	14	2	1
+er,ty+,ui,op-,as,df,gh,jk-,l-,zx,cv+,bn,m+,er+	11	0	1
+ab-,cdefg+,h,i+,j-,klmn+,opqrs-,tuvw+,xy,z	6	2	1
+er,df,l,cv,qw-,as,jk+,ty+,op-,gh-,ui,bn+,zx-,m+	13	1	0
+er,ui,as,ty,cv,l+,jk,zx,op+,qw+,bn+,gh,df,m+	11	2	0
+jk+,v,we,sd-,a,m,xc-,io,rt,bn+,u,y,z,l;,p,fg,h,q	3	2	0
+we+,y,u,xc,sd,a,l;,m,z,p,rt,q+,v,fg+,h,io,jk,bn	1	1	1
+q,we,rt+,y,u+,io+,p+,a,sd,fg,h,jk,l;,z+,xc-,v+,bn,m	6	1	1
+er,ty-,ui,op-,as+,df,gh+,jk-,l,zx,cv+,bn,m,ab	9	2	0
+bn,jk+,df,er-,ui+,ty,m+,l,zx,as,cv-,gh,op,qw-	9	0	0
+qw+,er+,ty,ui+,op,as-,df,gh,jk,l+,zx-,cv+,bn+,m	4	2	0
+ab c+,de+,f+,ghijk,lmno-,p-,qrstu,vw+,xyz,abc+,de+,f,ghijk-,lmno,p,qrstu+,vw+,xyz,abc,de+,f,ghijk,lm no-,p,qrstu-,vw,xyz-,abc+,de,f,gh ijk-,lmno,p,qr stu-,vw,xyz	15	1	0
+we-,rt-,y,u,io,p,a-,sd,fg-,h,jk-,l;,z,xc,v,bn,m+,we	13	0	1
+we,xc+,fg-,v,l;-,a,bn,h-,p,u+,m+,y,io+,z,q,sd,jk,rt+	17	1	1
+qw,er,ty,ui+,op,as,df,gh,jk-,l,zx-,cv+,bn-,m-	6	2	1
+abcde,fghi,jkl,mn+,o,p-,qr s,tuv,wx y,z-,abcde,fg hi-,jkl-,mn,o,p-,qrs,tuv,wxy,z-,abcde-,fg hi-,jkl,mn-,o,p,qr s,tuv,wxy,z,abcde-,fghi-,jkl,mn+,o+,p,qrs,tuv,wxy-,z	12	2	0
+wu-,kb lec+,s+,mtz-,po,vhnq,yia,gxdj,fr	1	2	0
+p+,fg+,xc,v,u,a-,jk-,rt,bn,h+,io-,we,l;,m+,sd-,q,z,y	6	1	1
+qw-,er,ty,ui-,op-,as+,df,gh-,jk,l,zx+,cv,bn-,m+	1	2	0
+q,we,rt+,y,u-,io+,p,a+,sd,fg,h,jk,l;,z,xc+,v,bn+,m	14	0	1
+gh-,as-,ui,zx+,op,jk+,bn,df,ty-,l,cv-,m,er,qw	1	0	1
+we,rt-,y,u-,io-,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m,ab	1	0	1
+aue-,l,g-,fy wh,cv r,n,z,b,jotdk,im-,sq,xp	8	1	0
+xm+,wd,pk,yn+,r,vtual+,gc hij-,ob,sezq,f-	3	1	0
+q,we,rt,y-,u+,io,p,a,sd,fg,h,jk,l;,z,xc-,v,bn,m	9	2	0
+de-,f,gh,ij klm-,n+,opq,rstuv-,wxyz,q+	2	1	1
+q,we,rt,y-,u,io,p,a,sd-,fg-,h-,jk,l;-,z,xc+,v,bn,m	10	0	1
+abcd,ef-,gh i,jk lmn+,opqr+,stuv-,w,xy-,z+	7	2	1
+op,l-,qw-,er,ty+,m-,df,jk+,cv,zx,gh,ui,as,bn+	4	2	0
+qw,gh,er,bn-,jk,l-,df,m-,ty,op,ui+,cv,zx,as	12	2	1
+gh,l,as-,bn,er,qw+,df,cv,jk,m,zx-,op,ty-,ui	9	0	0
+df-,op-,cv+,bn-,er,as+,gh,zx,l,qw,ui,jk,ty+,m-	7	1	1
+q,we,rt-,y+,u-,io,p-,a,sd+,fg,h+,jk,l;+,z,xc+,v+,bn,m+	12	2	1
+tb,fhxc-,ojl,q+,msg,p-,wa i,y,nukve,zdr+	2	0	1
+yruqp+,be f,hjolx,gndtc,vaims,z+,w+,ab+	6	1	1
+q+,we,rt+,y,u,io+,p,a,sd,fg,h,jk,l;,z+,xc,v,bn,m+	14	2	0
+qw+,er-,ty,ui,op,as+,df,gh,jk,l-,zx-,cv,bn+,m	7	2	1
+q,we,rt,y,u-,io,p,a,sd,fg,h,jk+,l;,z+,xc+,v,bn,m	5	0	1
+sd,xc+,io-,q,v,m-,z,bn,a,we-,h+,rt,p-,y,l;-,u,jk,fg	2	2	1
+qw,er+,ty,ui,op+,as+,df,gh+,jk-,l+,zx,cv+,bn-,m	13	0	0
+gh+,ty,df,jk+,zx,l,m,ui+,as,qw-,cv,bn+,er+,gh+	3	2	1
+er+,ty-,ui,op,as,df,gh-,jk,l+,zx+,cv,bn,m,er	9	2	0
+we,rt+,y+,u,io+,p,a,sd,fg,h,jk-,l;-,z,xc,v+,bn+,m,q	0	1	0
+p,fg,jk-,h-,a,u-,z,m+,rt,xc-,q-,sd-,v,l;-,bn,io,we+,y	2	0	1
+m,q-,rt-,p+,bn,sd,a-,v,we,u,l;,fg,xc+,io,h,z,y-,jk+,m-,q,rt-,p,bn,sd,a,v-,we,u-,l;,fg,xc,io,h-,z+,y+,jk-,m,q+,rt,p,bn,sd,a-,v+,we+,u,l;,fg-,xc+,io,h,z+,y+,jk+,m,q-,rt,p-,bn-,sd-,a,v,we+,u+,l;-,fg+,xc,io+,h,z,y,jk+	3	2	1
+abcde,fg hij+,kl mn-,op+,qrstu,vw,xyz	4	0	0
+jh vdo,bszcy,fi+,ew,gx,uptm+,qrk+,lna	5	1	1
+io+,l;+,fg,h-,p-,bn,u,m+,y,rt-,xc+,jk-,a,sd,we+,v+,q+,ab	0	2	1
+q-,we,rt,y,u,io+,p,a+,sd,fg,h+,jk+,l;+,z+,xc,v,bn,m	15	0	0
+q,we,rt-,y,u+,io+,p,a,sd,fg+,h+,jk,l;+,z,xc-,v,bn,m	17	0	0
+a-,bc def+,ghijk,l,mno,pqr+,stu+,v,wxyz	1	1	0
+op+,zx,ty-,qw,er-,cv-,as,gh+,ui+,m,df+,l+,jk,ab+	5	0	0
+djfp,t,en,wm cu-,yg-,xv zqh,l-,i+,osabk+,r	9	2	1
+q+,we,rt+,y,u-,io-,p,a-,sd,fg+,h,jk+,l;,z,xc,v,bn,m-	15	1	0
+c,de f-,ghi+,j+,klmn+,opq,rs,tu,vwxyz+,ab-	3	2	0
+cv,jk+,l+,ty,op,bn-,gh-,zx+,as,er,ui,qw+,m,df	5	0	0
+pxq,ys tw,b,mc,eu-,f,akn-,rd lho,jvizg	0	1	0
+q,m+,rt+,y,xc-,z+,sd+,v,u,fg-,jk+,a,p-,bn+,we,l;,h,io	9	2	0
+a-,b+,cdef-,ghij,kl,mn,o+,p-,qr,stu,vw,xy+,z+	0	0	1
+cv,jk+,er-,qw+,gh,zx-,m,l,bn,ty,as,df,ui+,op-	5	0	1
+jk,cv,df,qw,zx-,ty,er,as+,gh,bn,op+,m+,ui,jk	4	2	1
+q,we+,rt-,y,u,io+,p,a+,sd,fg,h-,jk-,l;,z-,xc+,v,bn,m,q,we,rt,y,u,io,p,a-,sd,fg,h,jk+,l;,z,xc,v,bn+,m,q-,we+,rt,y-,u,io,p,a+,sd,fg-,h+,jk+,l;,z-,xc,v-,bn-,m,q,we,rt,y-,u,io,p,a+,sd+,fg,h-,jk,l;-,z,xc+,v,bn,m	8	2	1
+ui+,er,zx,qw,op,l,df,as,m,bn,gh,jk,ty,cv	12	0	0
+hbc-,mjpgf,ry,k+,tduvz,lniwq+,aex-,os-	0	1	0
+abcd,efghi,jk,lm,nopq+,r,st uv,wx-,yz	2	1	1
+as,df,cv,zx,l-,m,op-,ty+,bn+,er+,jk-,qw,gh+,ui+	7	1	0
+er,ty,ui,op,as-,df,gh,jk+,l-,zx,cv,bn+,m+,q-	9	0	0
+q,we,rt-,y,u+,io,p,a,sd,fg,h-,jk+,l;-,z,xc,v,bn+,m	7	1	1
+jsneb,wud,c+,xz,tp-,kv,fg,y,a+,irm-,qh+,lo+	9	2	0
+er-,ty,ui,op,as-,df,gh,jk,l,zx,cv-,bn,m+,q-	0	1	0
+m+,fg-,jk,q,xc,we,p,v,bn+,z,h-,io-,a,y,l;,sd-,u,rt	13	2	0
+qw,er-,ty,ui-,op,as+,df,gh+,jk,l-,zx,cv,bn,m	6	0	1
+er,ty,ui,op-,as,df,gh,jk,l,zx+,cv,bn,m,q	12	1	0
+y,avtrh,o,ld-,nwzuk,mixj-,scqb,ef g+,p+	7	1	0
+er-,op,df-,qw+,as+,bn+,m+,jk-,gh-,l,ui,cv,ty,zx	7	0	0
+q,we,rt-,y+,u,io,p,a-,sd,fg-,h+,jk,l;,z,xc,v,bn,m	14	1	1
+rt-,p,h,we,a-,u,fg+,m,z-,bn-,sd,y+,q-,jk,xc,io,l;-,v+	3	1	0
+rt,a,xc,p,m,v,we,u-,jk-,z-,h,bn+,y+,sd,io,fg,l;,ab-	12	0	0
+a,bcd,efgh,ij,k+,lmno,pq,r-,st,uvwxy,z	3	2	0
+a-,bc d,efghi,j-,k,lm,nopqr,st+,uvw,xy,z	10	2	0
+qw-,er+,ty,ui,op,as,df,gh+,jk,l-,zx,cv,bn-,m+	2	2	0
+fg,q-,a,y,v,io,sd,z,we,l;,xc,m+,u,bn+,jk,p,h,rt-	10	0	1
+h+,sd,fg,q,p+,xc,v,io,z-,rt+,m-,l;,y,jk-,u,we+,a-,bn	8	2	1
+fwr,ucxgj,vbnoi,z,t+,ysh,ke-,mpla,dq+	5	2	1
+z,h+,v,u+,io,xc-,fg+,q,y+,sd,bn,rt,p-,l;-,a-,m,we,jk+	16	0	0
+q,we,rt+,y,u,io,p,a,sd,fg-,h+,jk,l;-,z+,xc+,v-,bn,m	1	0	1
+qw,er,ty-,ui,op,as,df,gh+,jk-,l-,zx-,cv,bn-,m+	0	1	0
+s+,h,ikw-,gzyac,qb j,ft,el om,vu,pxnr,d+	6	1	1
+l;,rt,y,io,v,z,u+,jk,p,q-,h,m,fg,a,bn,xc,we+,sd	3	0	1
+as+,bn,l,op-,jk-,m-,df-,ty,gh,cv-,qw,er-,zx,q	12	0	1
+qw-,er,ty,ui+,op,as,df,gh,jk,l,zx,cv,bn,m	2	2	0
+qw,er,ty,ui,op,as-,df,gh,jk+,l+,zx-,cv+,bn+,m+	8	1	1
+l,jk,qw+,as+,er,ui+,gh-,cv,bn+,ty-,m,zx,op,df+	6	1	0
+q,we-,rt+,y+,u,io-,p,a,sd,fg+,h,jk,l;,z,xc,v+,bn,m-	15	0	0
+z,q,y,sd,v,rt,we+,m,u,l;,p-,fg-,xc+,a-,h,bn-,jk+,io	3	2	0
+ui-,bn,jk+,df-,m-,cv,op-,gh,as,ty-,er-,zx,l+,qw-	6	2	1
+qw-,er,ty,ui-,op-,as,df,gh,jk+,l,zx-,cv,bn+,m	1	2	1
+u,jk-,l;+,xc-,m,y,q+,fg,a,rt-,v,io,z,bn,sd,we,h+,p+	4	2	0
+q,we,rt,y+,u+,io+,p+,a,sd+,fg-,h,jk-,l;+,z,xc,v,bn,m	5	0	0
+cv-,op,zx-,er+,as+,bn+,qw-,m,df,l,jk+,gh,ui,ty	11	0	0
+m,l;+,we-,q-,u+,io,sd,fg-,bn,v,a,jk+,rt-,xc+,y+,h,z-,p-	4	2	1
+y,nq icv,mop,abj,gh u,r,ls+,xt f-,wd kez	6	0	0
+a,bc def,ghij,kl m,nop-,qr,st uv,wxyz-,a,bc def,ghij-,klm-,nop,qr,stuv,wx yz,a,bcdef+,ghij-,klm-,nop,qr+,stuv,wxyz,a,bcdef+,ghij,klm,no p,qr,stuv,wxyz+	6	2	0
+dpvs,kt-,ca w-,xfnhe,ujz-,bylm,io rqg-	3	2	0
+zx,ui,gh+,bn+,qw,as+,cv,er,op,m,jk,df+,l+,ty	13	1	1
+sgd-,mfwo-,a,ik n-,uh,qc,pzy+,vrtjx-,lbe	1	1	1
+ab,cdef,ghij,kl mn+,o,p,q-,r,s,t,uv,wxyz	3	0	0
+qw-,er+,ty-,ui,op,as-,df,gh,jk,l-,zx,cv,bn,m-	12	1	1
+a-,v-,u,we-,rt,h,z,y+,xc,p,q,bn,fg,io+,l;-,sd,jk,m	10	2	1
+m,cv-,op+,jk,as,l,ty,er-,bn-,zx,df,gh,ui-,qw+	9	1	0
+qw-,er,ty+,ui,op,as,df+,gh,jk,l,zx-,cv,bn+,m-	6	2	1
+a,we,u,l;,y,h-,m,xc,p+,rt,z,io,sd+,bn,fg-,jk,v,q-	6	1	1
+abcd,ef,gh,ijkl-,mn opq-,rs t+,uvwxy,z+	4	0	0
+v-,l;,h,fg,a+,xc-,bn,m,q,jk,sd,rt-,z+,p,we+,y+,io,u	8	0	1
+q,we,rt+,y,u,io,p,a,sd-,fg+,h+,jk+,l;,z+,xc+,v,bn,m	10	1	1
+op+,ty,l,bn,zx+,ui,gh+,jk,er,df+,cv-,qw+,m+,as+	1	2	0
+rt,jk-,io,xc,we-,z+,bn,a+,q,h,u,sd,y+,p,m+,fg+,l;+,v-	2	2	1
+i,gx,qf ab,h+,kw cy,ndeom,uz-,sp jt,rv l+	4	1	1
+q+,we-,rt,y+,u,io+,p,a,sd,fg+,h+,jk,l;,z,xc+,v+,bn-,m	13	1	0
+q+,we-,rt,y,u,io,p,a,sd,fg,h,jk+,l;,z,xc,v+,bn,m-,q-,we,rt,y+,u-,io+,p,a,sd+,fg,h,jk,l;-,z,xc,v,bn,m,q,we,rt-,y+,u-,io+,p,a+,sd+,fg,h-,jk,l;+,z,xc-,v-,bn,m,q,we-,rt,y,u-,io,p+,a+,sd-,fg+,h,jk,l;,z,xc,v+,bn,m+	29	1	0
+q,we+,rt-,y,u+,io,p+,a,sd,fg-,h-,jk+,l;,z+,xc-,v,bn,m	7	0	1
+qw,er+,ty,ui+,op,as,df,gh,jk,l,zx,cv,bn,m-,qw,er,ty,ui-,op+,as-,df,gh-,jk,l+,zx+,cv,bn-,m,qw+,er-,ty,ui+,op,as+,df-,gh,jk,l,zx,cv-,bn,m,qw,er,ty,ui-,op,as+,df-,gh+,jk,l,zx,cv,bn,m+	41	0	0
+abc,de fg+,hijk+,lmnop-,qrs-,tu+,vwxyz+,ab c,de fg,hi jk,lmnop,qrs-,tu+,vwxyz,abc,defg,hi jk,lmnop+,qrs+,tu,vw xyz,ab c,de fg-,hijk,lmnop,qrs,tu+,vw xyz-	11	0	1
+qw,er,ty,ui-,op,as,df,gh,jk,l,zx-,cv-,bn,m+	5	1	0
+l,jk-,df+,gh+,as,op-,bn-,cv,m-,qw,er,ui,ty,zx+	11	2	1
+g,ci+,ny kpu,xwzmj-,eas+,lrtvf,h,ab	6	2	0
+hujpw,gv+,ke,zbts-,ndr,x,o+,li qyc-,ma f+	3	0	0
+eth+,xys,gqor,zv,kjdn,plc-,wf,bmiu,a-	2	2	1
+op+,l,df,bn,ty,zx,qw+,m+,jk+,cv,gh,er+,as-,ui	8	1	1
+l;,m-,q,io,fg,we,u-,z+,v,bn+,jk,p,xc,a,rt-,y,h-,sd+	1	1	0
+l+,m-,qw,df,cv,er,gh+,as,ui+,jk-,op+,bn,zx-,ty	1	2	0
+cv,qw-,gh+,er,zx,l,as+,df+,jk+,ui-,bn,ty,op,m-	0	2	0
+bn+,er-,ui,m,zx-,df,jk,ty,as-,gh,qw,op,l,cv	10	1	0
+a+,bc+,d-,efghi,jk lm-,nop-,qrst,uvwxy,z	4	2	1
+a+,b-,cdef,g,hijk,lmno+,pq,rstu,vwxy,z	9	2	1
+wp oc-,kgsu-,rf qab+,mnxve+,zldy,th-,ij+	4	0	1
+fg,we,v,bn,m,xc-,sd+,y,h+,l;+,z,a-,io,jk-,p,q+,u,rt	0	1	1
+s,oxjeh,t,dmyk+,pfu,qw b,va,lg,zir,cn+	4	0	0
+qw,er-,ty,ui,op+,as+,df,gh,jk,l,zx-,cv-,bn,m	3	1	1
+q,we-,rt,y,u,io+,p,a,sd+,fg,h-,jk+,l;,z,xc,v-,bn,m-	11	2	1
+ab,c,defg+,hijkl-,mno+,pqrst+,uvwxy,z-	3	2	0
+we,rt+,y-,u,io,p+,a,sd,fg,h+,jk,l;,z+,xc-,v,bn+,m,q	12	2	0
+qw,er+,ty,ui-,op,as,df+,gh,jk,l,zx,cv-,bn-,m-	1	2	1
+qw-,er,ty,ui,op+,as,df,gh,jk+,l,zx,cv-,bn,m	10	1	1
+qw+,er-,ty,ui+,op-,as,df,gh-,jk,l,zx-,cv-,bn+,m	8	0	0
+fg-,rt,q,a-,u,m,bn,jk,v-,l;,p,io+,xc,y,we,h,z,sd	0	0	1
+bn,y+,z,a+,xc,we,rt+,h+,fg-,p-,sd,q,m,jk+,v,l;,u,io+	14	0	1
+bn-,qw,jk+,cv-,as,ty-,df-,l,zx-,ui,m+,gh,er,q+	3	1	1
+fg,we-,bn,p,rt,a,io,jk,u,z,q-,y,xc,v,m,h,sd,q+	15	1	0
+q,we,rt-,y+,u,io,p,a+,sd,fg+,h+,jk,l;,z-,xc-,v-,bn+,m	0	1	1
+q,we+,rt,y+,u,io+,p,a,sd+,fg+,h+,jk,l;-,z+,xc-,v,bn,m-	12	2	0
+qw-,er,ty,ui,op,as,df-,gh-,jk,l-,zx-,cv-,bn+,m	12	1	0
+q-,we-,rt,y-,u-,io,p,a-,sd,fg-,h,jk+,l;,z,xc,v,bn-,m,q-,we-,rt,y,u,io,p,a+,sd,fg+,h,jk+,l;,z,xc,v,bn,m,q,we,rt,y,u+,io,p+,a,sd,fg,h,jk,l;,z-,xc-,v,bn,m+,q,we,rt-,y-,u+,io,p-,a+,sd+,fg,h,jk-,l;,z,xc,v,bn,m	53	1	1
+op-,cv+,jk,df,as,ui,l+,m+,er-,qw,gh+,bn,zx+,ty	1	1	0
+jk+,gh+,l+,zx,ui,cv+,bn,er,df,qw+,op,as,ty-,jk	12	1	0
+abcde,fghij,kl+,m+,n,o-,pqrst,uvwxy,z	7	1	1
+qw,er,ty+,ui,op-,as,df,gh+,jk+,l-,zx,cv-,bn-,m+	10	1	0
+p+,rt-,jk-,q,io,we,fg-,bn-,y,xc+,z,u,v-,l;,sd,h-,a,m	4	2	0
+qw,df,cv+,er,bn+,op+,m-,as,gh+,zx,ui-,ty,jk,l	11	0	1
+a-,bc+,defgh+,i,jklmn+,op+,qrst,uv,wx yz+	0	2	0
+jtv-,l,o,eqf-,zrys,wig-,b,cmpu,nx ahd+,k	9	1	1
+l+,gh-,cv-,op+,qw,er,jk,as,bn+,m,ui,zx-,ty-,df+	9	0	1
+as,df,er,l,op,ui,bn-,gh,m,qw-,ty-,cv+,jk+,zx	5	2	0
+abcd-,efgh,ijk,l,mnopq,rs tu,vwxy,z-	6	2	1
+qw,er+,ty,ui,op,as,df+,gh,jk,l,zx,cv,bn-,m,qw+,er-,ty+,ui,op,as-,df+,gh+,jk,l+,zx,cv,bn-,m+,qw,er+,ty+,ui,op,as,df,gh+,jk,l,zx+,cv-,bn,m,qw,er,ty,ui,op-,as,df,gh,jk-,l,zx,cv-,bn,m-	46	2	1
+qw+,er,ty,ui,op+,as+,df,gh+,jk,l,zx,cv,bn+,m	9	2	0
+abc,de f-,gh ij+,k+,lm+,no,pqrst,uvw+,xyz+	8	2	0
+er,ty,ui,op,as,df,gh,jk-,l,zx,cv-,bn,m+,q	9	0	1
+zru+,ft+,vd,w+,jyilo+,x,as bhg-,ekcmp,n+,q	4	1	0
+pmavd,gew,sn qlk-,fjhtc-,z,ub rox,i,y	6	2	0
+rt,v,we,jk+,bn,z-,q,sd-,l;-,xc+,y,h,u,fg,m,a,p,rt	4	0	1
+qw-,er,ty,ui+,op,as,df,gh,jk,l+,zx,cv,bn,m	5	1	1
+as,jk,zx,df,cv+,gh,ty+,m,bn,er,qw,op,l-,ui+	11	2	1
+lxvro-,zi q,kg+,jpsnd,yb eau,h,f-,mt+,wc	1	0	0
+a,bc,de,f,gh-,ij-,klmno-,p+,qrst+,uv w,xyz	10	1	1
+jk+,a,l;-,m-,z,fg,io,h+,sd,xc,v+,y,q,p,u,rt-,we-,bn	11	1	1
+er-,ty-,ui,op-,as-,df,gh,jk-,l-,zx,cv,bn-,m,q+	2	1	1
+bcde+,fghij,klm,n,opq,rstu+,v,wx,y,z-,q	3	0	0
+q,jk,v+,we-,p,u,m+,z,bn,rt,h-,io,sd-,a,fg+,y+,l;,xc	4	1	1
+q,we,rt,y,u,io+,p,a+,sd+,fg-,h,jk,l;,z,xc,v,bn+,m	4	2	0
+qw-,er,ty,ui,op+,as,df+,gh,jk+,l+,zx-,cv+,bn,m+	6	0	1
+l;,sd+,v+,we,u,q,rt,xc-,m,y,fg,p,z+,io+,jk+,a-,h,bn	11	1	0
+qw,er,ty-,ui,op-,as,df+,gh,jk-,l,zx-,cv-,bn+,m	7	2	0
+er,ty,ui,op,as+,df-,gh,jk-,l+,zx,cv,bn,m-,q	12	0	0
+er,zx+,op,jk-,ui-,m,ty,qw,cv+,l,bn-,gh-,as+,df	6	1	1
+zfipu+,lmhq,jeayx,dt on,sw g,krvcb	4	2	0
+m,zx,jk,bn,ty,er,gh,df,qw+,op,ui-,cv,as,l	2	1	0
+q,we,rt,y,u+,io-,p,a,sd,fg,h,jk,l;-,z,xc,v,bn+,m-	11	2	1
+q,we,rt-,y-,u,io-,p+,a,sd-,fg,h,jk,l;,z,xc,v+,bn,m-	6	2	0
+qw+,cv,bn,as,jk,ty,op-,zx,l+,m,er,ui,gh,df-	1	0	0
+qw-,er-,ty+,ui+,op,as,df+,gh,jk-,l,zx-,cv-,bn+,m+	2	1	0
+ab jsh,di zt,nr,pou-,gk,lmc+,ywfq,e+,vx	1	0	1
+er+,df,as+,jk,bn+,gh-,zx+,op-,cv-,l,m,qw,ui+,ab	1	0	1
+as-,l-,ty+,bn,jk-,ui,m-,df,op+,cv,zx-,qw-,gh-,er	2	0	0
+syzd,rpqf,un b,w,jx,mlkg,hct,o,ei va	7	1	0
+y+,jk,z,p-,l;,sd,v,q+,fg,io-,h,m,we,u+,rt,a-,bn,xc-	9	2	0
+er+,ty,ui,op,as,df-,gh,jk,l,zx-,cv-,bn+,m,q-	11	2	1
+w,dt xve,y,mszbg,io+,nh-,kc,frq,lpa,j,u-	8	0	1
+qw+,er,ty-,ui,op,as+,df+,gh+,jk,l-,zx,cv-,bn+,m	10	1	1
+q+,we,rt+,y,u,io,p+,a+,sd,fg-,h,jk-,l;,z+,xc,v,bn+,m	9	1	0
+q+,we,rt,y+,u,io,p,a+,sd-,fg+,h,jk,l;,z,xc+,v+,bn,m-	8	0	1
+yv-,ofgn-,peua+,xt,jb,mliz+,kh,cr+,s,w,dq	3	0	0
+ty+,l-,m,zx,cv,df,qw,gh,bn,ui-,jk,as-,op,er-	3	2	0
+pfou,g-,rblce+,dys,a-,wh xiz,nk,q+	3	2	0
+a,bcd,e+,fghi,jk+,lm+,nop,qrst,uvwx,yz+	4	1	0
+abcde+,fg-,hijkl,mnopq+,rs,tuvwx,yz-	4	1	1
+ui-,er,op+,bn+,qw-,df,gh,l-,m-,as-,cv,zx,jk,ty	0	2	0
+we,rt,y-,u,io,p+,a,sd,fg-,h+,jk+,l;-,z-,xc,v,bn,m-,ab+	11	2	0
+a,we,v,sd-,q,y-,u+,rt-,z-,io,p+,jk,bn+,m,fg,h,l;-,xc	4	0	1
+abc+,defg+,hijk-,lmnop-,qr st-,uv w,xyz+	4	2	1
+h-,fg+,xc+,q,io,sd-,y,z,l;,bn,a+,m,v-,p,we,rt,u,jk	8	1	0
+rt,jk,m-,q-,a,we,v-,fg,sd-,bn,io,h-,l;,z,p,y+,xc-,u	15	2	0
+f,n,m,es+,c,yupgd-,xlr,t-,k,wa,qv,bzjo+,ih	0	2	1
+abcde,f,ghi,jkl,mn opq,rst-,uvwxy,z	6	2	0
+bn,rt,p,fg+,y,we,z+,q-,v,sd,jk-,u-,l;,h-,m,io,xc+,a	17	0	0
+bc def,g,hi jkl,mnopq+,r,stuvw-,xyz,ab	6	0	1
+cv,op,qw,zx+,as,jk,bn-,m+,er,ty-,ui+,l,gh,df	5	2	0
+qw,er,ty+,ui,op-,as-,df,gh,jk,l,zx-,cv,bn+,m+	12	0	0
+ym+,txr-,ikfl+,n,z,b+,p-,sw-,a,cujo,hv g-,e,qd+	10	1	1
+a,bc de+,fghi+,jklmn+,op qrs+,tuvwx+,yz-	4	0	0
+er-,ty,ui,op,as,df+,gh,jk,l,zx,cv,bn,m,er	1	2	1
+q,we,rt-,y,u,io,p-,a+,sd+,fg,h+,jk,l;-,z,xc-,v+,bn,m	16	2	1
+a,h,xc,we,sd,u,fg,m-,l;,jk,p,y+,bn+,v-,z+,q,io,rt	14	0	0
+er,gh,jk,l,zx+,as,ui,cv,qw,ty,m,op-,df,bn+	6	2	0
+qw,er-,ty,ui,op-,as,df+,gh,jk,l+,zx,cv,bn-,m	5	1	1
+we,v,sd,bn,jk,p,fg,u+,z+,io,h-,m+,q,rt+,l;-,y,a,xc+,we,v-,sd,bn,jk-,p,fg,u,z+,io,h-,m-,q-,rt,l;,y,a,xc,we,v-,sd,bn,jk+,p,fg+,u,z+,io,h,m,q-,rt+,l;,y+,a,xc,we,v,sd,bn-,jk,p,fg,u+,z,io+,h,m,q,rt,l;,y,a,xc-	27	0	1
+gh-,l-,op,jk-,m,zx+,ty,qw,er,df+,as+,bn,ui,cv-	8	2	0
+abcde,f,gh+,i,jklm,nopq,rs,tuv+,wx,yz	4	1	0
+a-,y,p,u,l;,rt,jk,we+,fg,h+,q+,xc-,io+,m+,z+,v-,bn,sd-,a,y,p-,u,l;,rt+,jk,we+,fg,h+,q+,xc,io,m-,z+,v,bn+,sd,a,y,p+,u,l;,rt,jk-,we,fg,h,q-,xc-,io+,m,z,v,bn,sd,a,y,p,u+,l;+,rt,jk+,we,fg,h,q+,xc,io+,m+,z,v,bn+,sd+	37	0	0
+q,we,rt,y+,u-,io,p,a-,sd,fg-,h,jk,l;-,z-,xc+,v,bn,m	5	1	0
+qw,er-,ty+,ui,op-,as,df,gh,jk-,l,zx,cv-,bn-,m	5	1	1
+rt-,u,sd,v,we,q-,m-,z,bn-,y+,jk,io,fg+,a+,l;,xc+,h,p-	15	1	1
+qw,er,ty+,ui-,op-,as,df,gh-,jk-,l,zx-,cv,bn,m+	11	1	0
+ot,cyxs-,iqr,mpkw,eb nd,jl,ga,uf zhv,ot-,cyxs+,iqr,mpkw-,ebnd,jl+,ga+,ufzhv+,ot+,cyxs,iq r,mp kw-,ebnd,jl,ga,ufzhv,ot,cy xs,iqr,mpkw,ebnd+,jl,ga+,ufzhv	6	0	1
+q-,l;,v+,xc+,z-,u+,sd,h,bn+,rt,fg+,m-,we-,a,io-,y-,p-,jk+	14	1	1
+er+,df,m-,l,as,cv,ui+,qw,op+,zx,bn-,ty,jk+,gh-	4	0	1
+oy-,wari,ukm,h,cb-,enqj,sdz+,fptvl+,gx	3	0	0
+ty,bn-,gh+,as-,op,m,zx,jk,ui,cv,l,df,er,qw	13	0	1
+er-,ty,ui,op+,as,df,gh+,jk,l,zx,cv,bn,m,q	8	1	1
+q+,we+,rt-,y,u,io+,p+,a,sd+,fg,h+,jk-,l;,z,xc,v,bn+,m-	3	0	1
+we+,rt,y-,u,io,p,a,sd,fg,h-,jk-,l;,z,xc,v,bn+,m,q	0	1	1
+we+,rt,y,u,io,p,a,sd,fg,h,jk,l;,z-,xc-,v-,bn-,m-,ab-	7	2	1
+ab,cde,fghi,jklmn+,opqr+,s-,tu,vwxyz	7	2	1
+q,we,rt-,y+,u,io,p+,a+,sd-,fg,h,jk-,l;-,z-,xc,v,bn-,m+	11	0	0
+bn,y-,h,a+,we,q-,v,sd,rt,u,l;,m,xc,fg-,z+,p-,io,jk	3	2	1
+ef,g,hi-,jklm-,nopqr,s,t+,u-,vw-,xyz-,ef	1	2	0
+qw,er,ty,ui+,op,as,df,gh+,jk,l,zx+,cv,bn+,m+	0	2	1
+q,we+,rt,y-,u,io,p,a,sd-,fg,h,jk,l;,z+,xc-,v,bn+,m-	2	2	1
+er+,cv,df,l,as-,zx,jk,m+,bn,ui,op-,ty+,gh,qw	13	0	0
+qw,er,ty-,ui+,op,as,df+,gh+,jk-,l,zx,cv-,bn,m	10	0	0
+l;-,we-,v,q,xc-,io+,y-,bn,h,sd+,z+,fg,p-,u+,jk-,m+,a-,rt+	6	1	1
+hmsn+,lrjbg,yt-,za+,pvxqc+,oiu,fke+,ab	0	2	0
+qw,er,ty,ui+,op,as,df,gh+,jk,l,zx,cv-,bn,m+	9	2	0
+q-,we,rt,y,u-,io,p,a-,sd,fg,h-,jk,l;+,z,xc,v,bn,m	0	0	1
+l,cv+,gh,qw-,df+,as,er,ui+,ty-,op+,bn,jk,m,q	0	2	1
+jk+,sd,a,bn,z+,xc+,q,h+,we-,rt-,io+,m,p-,u,y,fg,v+,jk	17	2	0
+q+,we-,rt-,y,u,io,p,a,sd-,fg,h,jk-,l;-,z+,xc,v,bn+,m+	13	1	0
+efgh,ij kl+,mno,pq r+,stuv,wx,y,z,q+	0	2	0
+fg+,hi jkl,m,n,op q,rs,tuvwx,yz,q-	7	0	0
+cd+,efghi,jkl+,mnopq,r,s,tuv,wx+,yz,cd	2	0	1
+qw-,er,ty,ui+,op-,as-,df+,gh,jk,l,zx-,cv,bn,m	3	0	0
+yb,qikgj,ne,zc sfd,tuw,plo-,av m,hx+,yb	3	2	1
+q,we,rt,y-,u+,io,p,a,sd,fg,h-,jk+,l;,z,xc-,v,bn-,m	0	2	1
+irun-,q-,vm jbh,fsal-,e,wz dxt+,kc+,o-,ir un	6	2	0
+io+,jk,a,bn,m,y,u,q,we,xc+,p+,h,v-,l;,rt+,z,sd-,fg	17	1	0
+io,a-,jk,q,u,rt,v+,h-,l;,y,bn,fg+,we,xc+,p,z,m,sd-	3	0	0
+qw,er,ty,ui,op+,as+,df-,gh,jk,l,zx-,cv,bn,m-	9	0	1
+qw+,ui+,ty,df-,as+,l,cv+,zx-,jk,gh,m+,er,bn,op-	11	1	0
+ab,cd ef-,gh ijk,lmn,o,pqr+,st u+,v,wx yz	0	2	1
+ab,cdef,ghij,klm+,nopqr,stuv-,wx+,yz	1	1	1
+fnxh,rc,sjpoa-,eq,dmgiy-,l+,uvk,w-,bt z+	5	2	1
+jk,as-,zx,gh-,er+,df+,cv+,m,ui,bn,l,qw-,ty,op-	0	0	0
+ab-,cd e,f,ghi,jklm-,nopqr,stuvw,xy z	6	1	0
+ui+,gh,er,m,op,bn,qw,ty+,zx-,as,jk,cv,df,l+	2	1	1
+q,we,rt,y,u,io-,p-,a-,sd,fg+,h,jk+,l;+,z,xc,v,bn,m	9	0	1
+a,bc+,def,ghijk+,l,mn o,pqrs-,tu-,v,wxyz-	2	0	1
+abc,de fgh,ij+,klm,nopqr+,stuvw,xyz	5	0	0
+k,hnl,ip,w,x+,fmtd-,aug,q,ze sb-,o,yjvr,c-	9	1	0
+q-,we,rt+,y,u,io-,p,a-,sd+,fg-,h+,jk,l;,z,xc-,v+,bn,m	4	1	0
+qw,er,ty,ui,op-,as,df,gh,jk,l+,zx+,cv,bn,m	0	1	0
+qw,er+,ty+,ui,op,as+,df+,gh,jk,l,zx-,cv,bn,m-	12	2	0
+qw,er+,ty+,ui,op-,as,df,gh+,jk,l,zx,cv,bn-,m+	0	0	1
+qw,er,ty,ui,op-,as,df-,gh,jk,l+,zx,cv,bn,m	4	2	0
+qw+,er,ty+,ui,op,as-,df-,gh,jk,l,zx,cv,bn+,m	5	0	0
+abcd,efghi,jklmn,opqrs-,tu+,vw,xyz	6	2	1
+qi u,p-,lyrs,jt,gm-,x+,cb+,neof+,d,z-,a-,hwvk	0	0	1
+df,as-,jk,er,zx-,qw,op+,cv-,m,gh,l,ui,ty-,bn	5	0	1
+urq-,kep,fv x+,hig,ys-,z-,b-,nlajc,twod,m	3	2	1
+zx,m-,as-,bn,er+,ty,ui,jk-,cv,op,l,qw+,df,q	1	1	1
+qw+,er,ty,ui-,op-,as+,df,gh,jk,l+,zx,cv,bn-,m+	1	2	1
+gaspr-,bfwj,t-,oicv,dz xne,um+,qhlky+	3	1	0
+bn,l;,q-,rt,sd-,v,p,io,xc+,a,h,y,jk,u+,z,we-,fg-,m+	12	1	1
+sdp,xy cfq+,vl mjt,gnbok,h+,au,e-,w,riz-	8	0	0
+qw,er-,ty+,ui+,op,as,df+,gh,jk,l+,zx,cv-,bn+,m+,qw-,er,ty,ui,op+,as,df,gh-,jk,l,zx-,cv,bn+,m,qw,er,ty-,ui+,op,as-,df,gh,jk,l,zx,cv-,bn,m-,qw+,er,ty-,ui,op,as-,df-,gh,jk+,l,zx-,cv,bn,m	28	0	0
+l-,m,ty+,bn+,jk,as,gh,df,ui,er+,cv,zx+,qw,l	4	0	0
+qo m,xw gaj,tun,c+,eyirp,lhvb,z-,kd fs,qom,xwgaj,tun,c-,ey irp-,lh vb+,z,kdfs,qom,xw gaj,tun+,c-,eyirp-,lhvb,z+,kdfs,qom,xwgaj-,tun,c+,ey irp+,lhvb,z,kdfs	24	2	0
+q+,we-,rt+,y,u,io+,p+,a,sd,fg+,h,jk,l;,z+,xc,v,bn,m-	11	2	0
+jw vz,tlncb,euird-,xq,pf sh,ok+,gm-,q	6	2	0
+q,we-,rt,y,u,io-,p-,a-,sd-,fg,h,jk,l;,z,xc,v,bn,m+	1	0	1
+jk+,rt,q-,xc,we,sd-,bn,io,y-,h-,l;,u,fg-,z,a+,m+,p,v	10	2	1
+qw,er,ty,ui+,op,as-,df,gh-,jk,l+,zx+,cv+,bn+,m+	3	1	1
+z,bn+,io-,h,jk+,u,v,sd,a+,l;-,y,xc,rt,we+,fg-,m,p,q+	10	1	0
+gh+,op,ty,bn+,jk-,as+,zx,cv-,df,qw,er+,l,m-,ui	11	1	1
+qw-,er,ty+,ui-,op,as,df-,gh,jk+,l,zx,cv,bn+,m-	1	2	0
+sk,itz,p-,rj h,vg,ylx,nd ouf+,qa c,ab+	5	0	1
+q+,we-,rt-,y,u,io,p-,a,sd+,fg,h,jk,l;+,z,xc,v+,bn,m+	8	0	0
+l;,sd,we,q-,bn,jk+,p,y-,io,m-,a+,rt,u-,xc-,fg-,h,z,v-	6	2	1
+ab+,cde+,fghij,klm+,no pqr-,stuv,wxy,z	0	1	1
+a+,p-,u,fg,y,io,jk,rt,xc,we+,h-,sd,l;,m+,v,q,z,bn	2	2	1
+qw+,er+,ty-,ui,op,as,df,gh,jk,l,zx+,cv,bn,m	5	1	0
+gh,df+,qw,bn,ty,op+,as+,er,zx-,jk,m,l-,ui,cv	3	0	1
+m,qw,jk,bn,er,op,ty,df,l-,ui-,gh,cv+,zx,as	4	2	0
+ui+,df+,l-,m-,as,gh+,cv,er-,qw-,bn,jk-,op,ty,zx+	11	0	1
+q-,we+,rt,y+,u-,io,p-,a,sd,fg+,h,jk,l;,z,xc+,v,bn+,m-	13	0	1
+q,we+,rt,y+,u-,io,p-,a,sd,fg,h,jk-,l;,z-,xc,v+,bn,m	9	2	0
+q+,we,rt-,y,u+,io,p,a,sd-,fg-,h,jk,l;,z,xc,v,bn+,m-	2	2	0
+rt,z-,jk,we-,y,xc,p,fg+,bn,h+,l;-,q,a,m,io,v,u+,ab+	14	1	0
+q,ro,dzh-,a,pi,gk+,ftv,xcbej,n-,um,l-,yw-,ab+	0	1	0
+q,we+,rt+,y,u,io,p,a,sd+,fg,h+,jk,l;,z,xc+,v,bn,m	8	0	1
+cx,nfjm-,o,v-,dysg,w,hizak,q,l+,eurb,pt	6	2	0
+ab cd+,ef g,hi,jk lmn+,opqrs-,tuvw+,xyz,abcd,efg,hi,jk lmn-,opqrs+,tu vw,xyz,abcd,efg,hi,jk lmn-,op qrs,tuvw,xyz,abcd-,efg,hi,jklmn+,opqrs+,tu vw,xyz	25	1	0
+fg,y,h-,v-,jk,xc,a,u+,bn,z,q,p-,sd,we,l;,io,rt,ab	16	2	1
+oipu,lfad-,btnz-,s,jh vr,ge,k,wx,ab+	4	0	0
+we-,l;,bn,m,y,u,h,z,jk,fg+,xc+,sd+,q,a,rt-,p,v+,io+	16	0	0
+er-,ty,ui-,op+,as-,df,gh-,jk,l,zx,cv,bn,m,er-	6	0	0
+sd-,p-,l;-,xc+,a,z,q+,y+,v,rt,h-,u,m+,io,we,jk,fg,bn	4	1	1
+mw,ca u-,syn+,ol jeb,pxdq-,g,fizh,rvt,k	8	1	0
+q,we-,rt-,y-,u,io+,p,a,sd,fg-,h,jk,l;,z,xc,v,bn-,m-	14	0	1
+z+,rt+,bn+,we,u+,q+,h,xc,jk,io+,fg,l;,p,y,sd+,a,m,v+	1	0	1
+q,we,rt,y,u+,io-,p,a+,sd-,fg,h-,jk,l;-,z,xc+,v,bn-,m	6	2	0
+qw+,er,ty,ui,op,as,df,gh,jk,l,zx-,cv,bn-,m	4	0	0
+andsk,ytzir,j,og,m,qcpx+,vl euf,w,h,b+	8	1	0
+z+,v,l;+,io-,a+,sd-,q+,y-,bn,xc,h,fg,jk,rt,m,we,p,u	1	1	0
+h,m+,v+,fg,p+,q,rt,bn,y,z,a-,xc,u,we,sd,io-,jk-,l;	9	1	1
+p+,bn,rt+,we-,y,u,l;,jk,a,io+,v+,sd,m-,z,q,h+,xc-,fg	7	0	1
+jk-,io,a+,we,h,m-,fg-,v+,sd+,bn,z,rt-,l;,u+,xc,q,p-,y	1	0	0
+er+,ty,ui,op-,as-,df,gh,jk,l,zx,cv+,bn+,m,ab	13	0	0
+abc,defg-,hijk,lm nop,qr s,t,uv+,wxyz	5	0	0
+efg,h+,ijklm-,nop-,qr,st,u,vwx,yz-,q	8	0	0
+abc+,de,fghij,kl m,no,pq+,rs tu,vwxy,z	8	0	1
+dr vb,m+,w,ki-,cz+,fj-,nh o+,lutp,yg x,s,qa-,e	8	1	0
+qw,er+,ty,ui,op,as,df+,gh+,jk-,l,zx,cv-,bn+,m+	13	1	0
+bn,rt+,z,sd+,q-,p+,a,y,h,we+,v,io,l;+,fg-,u-,xc,jk+,ab-	8	2	0
+ab,cde,fghi,j,kl mn+,o,p,qrst-,uvw-,x,y,z	3	1	0
+cv,bn-,zx-,l-,ui,gh,as,qw,jk,op,m-,er,ty,df	7	0	1
+abcde,fg h,ijkl+,m,nop,qrstu-,vwx-,yz	4	1	1
+qw-,er+,ty,ui,op-,as,df-,gh-,jk,l+,zx,cv,bn-,m	12	1	1
+abcd,efg,hi-,jklm-,n,opqr,st+,uvwx,yz-	3	0	0
+rt,io,bn,z-,u-,fg,m,h-,xc,v+,a+,p+,q,we-,y,jk,sd+,rt+	12	0	1
+er,op+,gh,bn+,jk-,m-,qw,l,df-,zx-,ui,cv-,ty,as-	8	0	1
+cbipu+,xl,f,zo vw,q-,gehsa-,ynrm,d,t+,jk+	5	1	0
+q-,we,rt,y-,u+,io+,p,a,sd,fg,h+,jk,l;,z-,xc,v,bn-,m+	17	0	0
+q,we,rt,y,u-,io+,p,a+,sd,fg+,h,jk+,l;-,z,xc-,v+,bn-,m-	7	1	1
+qw,er,ty+,ui-,op,as,df+,gh,jk-,l+,zx,cv,bn,m-	1	1	0
+ab,cdefg,hi jkl,mn,opqrs+,tu,vwxy+,z	2	2	0
+q,we,rt,y+,u+,io,p,a-,sd,fg,h,jk,l;+,z-,xc-,v,bn,m	17	0	0
+unb+,vlid-,wacks,r+,jx qo,yegm+,phtzf	4	2	0
+v,y,we,q,h-,jk,u,fg,sd+,bn-,io,z,xc,m-,l;+,rt-,a+,v	14	0	1
+qw,er+,ty,ui-,op,as,df-,gh,jk,l,zx+,cv,bn,m	8	1	0
+jk,u,q+,fg,rt,a,y,h,bn,z,l;,m+,v,p,xc+,io,we+,sd-	1	2	1
+bkm,cd+,ljso-,iq rn-,xhu,fvtp-,ewg-,za-,y	6	1	0
+q,wv aj-,fd pi,lb,r,yec,om h,tk xun-,zgs	1	2	0
+q+,we,rt,y,u+,io,p,a+,sd+,fg,h,jk,l;-,z,xc-,v,bn-,m	1	0	0
+a,bc,de fg,hi jkl,mnop,qr,stuvw,x,y+,z	5	0	1
+as,m+,op,qw,bn,ty,l,ui,zx,er,gh-,jk,cv-,df	10	2	1
+abcde,fgh-,i+,jk lmn+,o-,pq rst,uvwxy-,z	7	2	0
+fnj+,zx h,vk ea-,ugblc-,w-,std-,rp iqy-,om	5	0	0
+ab cde+,fg hi+,jk lm,no,pqr-,st,u-,vw+,xyz	7	0	1
+rt-,m-,l;-,a-,fg-,v+,xc-,sd,y+,io,p-,q,h,z-,bn,jk,we-,u-,rt,m,l;,a,fg,v,xc-,sd,y,io-,p,q,h,z-,bn,jk+,we-,u+,rt,m,l;,a,fg-,v-,xc,sd,y-,io-,p,q,h+,z,bn,jk,we,u,rt,m,l;,a+,fg,v+,xc-,sd+,y-,io,p-,q,h,z,bn,jk,we+,u+	13	2	1
+abcd,ef gh,ij-,k,lm+,no-,pq rs,tuvw,xyz,abcd-,efgh,ij-,k,lm+,no-,pqrs-,tuvw,xy z,ab cd+,ef gh,ij,k-,lm-,no,pqrs,tuvw+,xyz,ab cd+,efgh,ij,k-,lm+,no,pqrs,tuvw,xyz	1	0	1
+er-,ty-,ui,op,as,df-,gh+,jk+,l-,zx,cv,bn-,m-,q-	6	0	0
+qw+,er,ty,ui-,op+,as,df-,gh,jk+,l,zx+,cv-,bn+,m+,qw,er+,ty+,ui-,op,as-,df+,gh,jk,l,zx,cv-,bn+,m,qw,er+,ty,ui,op+,as,df,gh-,jk,l-,zx,cv,bn+,m,qw,er,ty,ui+,op,as-,df,gh+,jk,l-,zx,cv+,bn,m+	6	2	0
+qw,er+,ty-,ui-,op+,as-,df-,gh,jk,l+,zx,cv,bn,m	7	0	0
+qw-,er-,ty-,ui-,op+,as+,df,gh,jk,l-,zx,cv+,bn,m+	10	2	1
+qw,er,ty,ui,op,as,df,gh,jk,l,zx+,cv+,bn,m	9	1	0
+we-,bn,v-,xc,a,fg,l;,h,io-,sd,m,rt+,u,y,jk,p-,z,q+,we+,bn,v,xc,a-,fg+,l;-,h,io,sd-,m,rt-,u+,y-,jk,p-,z,q+,we,bn,v,xc,a+,fg,l;-,h,io-,sd-,m,rt-,u,y-,jk,p-,z+,q-,we,bn-,v,xc,a,fg-,l;,h,io,sd,m-,rt+,u,y,jk+,p-,z-,q	6	0	0
+q,we-,rt,y-,u+,io,p,a,sd-,fg,h-,jk-,l;+,z,xc+,v,bn,m-	10	0	1
+q+,we,rt-,y+,u,io,p+,a+,sd-,fg,h+,jk-,l;,z,xc-,v,bn,m	13	1	0
+fg,l;-,q,we,y,u,io,sd,p,h,bn-,m+,jk-,a+,z,rt-,xc,v	8	2	1
+h,sd-,y,jk+,p,v,io,fg+,m,we-,bn+,xc+,rt+,q-,z,u,l;+,a-	12	1	1
+l;,p,h+,y+,z-,we-,rt,a+,v,io-,bn+,q,fg,u,jk,m,xc,l;-	8	1	1
+abcde,fghij+,kl+,mno-,pq r-,st,uv w+,xyz	3	1	0
+zx,qw+,op-,bn,l+,m,as+,gh+,jk,df+,er,ty-,cv,ui	2	2	1
+er,ty+,ui-,op,as,df,gh+,jk,l,zx,cv,bn+,m+,q	2	1	0
+ls v-,cu qk,njxpi,awroh-,mzd,y,efg,tb	1	2	0
+ty-,jk-,bn,df,gh,cv-,er,op,qw,m,as,zx-,ui,l	11	0	0
+q-,we+,rt+,y-,u,io-,p,a-,sd+,fg,h,jk,l;,z,xc,v,bn,m+	12	0	0
+ab cde+,fgh,ijkl,mnopq,rstu,vw-,xyz+	5	0	0
+sd,we,q,rt,y,v,z-,u,m-,io+,l;,p+,fg,xc,bn-,a-,h+,jk	11	1	0
+hs n,pl,jy uwr+,qgx,czdm,vkt+,i+,ob ae+,f-,hsn,pl,jy uwr,qgx-,czdm,vk t-,i+,obae,f-,hs n,pl,jyuwr,qg x,czdm-,vkt,i+,obae,f-,hs n-,pl,jyuwr,qg x,cz dm,vkt,i,ob ae-,f	25	1	1
+er+,qw-,cv,ty-,gh+,m,jk+,op,l,ui-,df,as,bn,zx-	9	2	0
+qw+,er-,ty,ui+,op+,as,df,gh,jk+,l-,zx+,cv,bn-,m+	0	1	0
+we,rt+,y-,u,io,p+,a,sd,fg,h,jk,l;+,z,xc-,v,bn,m,q	12	0	1
+as lb-,xr+,ye,qtp+,gwcn,juim,hzd-,ab	4	1	0
+qw,er,ty,ui-,op,as,df-,gh,jk-,l+,zx+,cv-,bn,m	10	0	1
+q-,we,rt,y+,u,io+,p,a,sd,fg-,h,jk-,l;,z,xc,v-,bn,m	3	2	0
+cv-,l+,gh+,bn,as,m,ui-,qw,op,ty,zx,jk-,df+,er	2	2	0
+q,we,rt-,y,u+,io-,p,a,sd-,fg,h,jk,l;,z,xc-,v,bn,m+	11	2	0
+nc,td i,km,jb,a,u,oe-,wpz,qlv-,gfh-,xy,r-,nc	11	1	0
+y+,fg-,q,u-,jk,p,a+,we,m+,z,io,rt,xc-,bn,l;-,v,h+,y-	3	1	1
+a,bcd,ef,ghijk-,l,mn,o+,p-,qrs,tu-,vwxy,z	7	0	0
+pbqe,yamjx+,ohgi,zdrf,s,lku,vn,w,c+,t	7	0	1
+a+,bcde,f+,gh,i,jk-,lmnop,qrs-,t,uv,w,xy z-	5	0	0
+l;+,fg,q-,bn,a,io-,m-,p,z,u,v,y,xc-,rt,we,h,jk,sd	15	2	0
+di f+,wel-,cn pb,m,ot+,q,akuxv,h-,gzrs,jy	3	2	1
+q,we,rt,y+,u,io-,p+,a,sd,fg+,h,jk,l;-,z,xc,v+,bn-,m-	17	1	1
+qw,cv,l,gh,op-,ui-,as,bn+,df-,jk,ty,m+,zx-,er-	5	2	1
+qw-,er+,ty,ui,op-,as+,df,gh,jk,l,zx+,cv,bn,m	10	0	0
+m,df,ty-,jk+,l+,qw,bn,zx,cv,ui-,as+,gh+,op,er+	4	2	0
+ui,op+,df+,er,m,l+,zx,bn+,qw+,as,ty+,cv,gh+,jk	10	0	0
+df+,m,qw,ui,as,er,zx,bn,gh,cv,jk-,ty,l,op+	2	1	0
+q,we,rt,y+,u-,io,p,a,sd,fg,h+,jk+,l;,z,xc,v+,bn+,m+	15	0	0
+lheg,a-,yxof-,m,p,kj,n-,s,wd,bu,qt iv,zc,r	12	0	0
+q,we+,rt,y,u,io-,p+,a-,sd,fg,h,jk-,l;,z,xc-,v-,bn,m+	12	1	0
+gevl-,orxf,phd+,wybt-,ck n-,q-,misu+,az j	5	1	1
+ab-,cd+,e-,fgh+,ij k+,lmnop,q,rstu,vwxyz	7	2	1
+qw,er,ty,ui,op,as+,df-,gh-,jk-,l,zx,cv-,bn-,m+	1	0	0
+qw+,er+,ty,ui-,op,as,df-,gh+,jk,l-,zx-,cv-,bn,m	11	1	0
+edk,p,ulhsf-,bzctr,qw y,g,oj-,n,mv,i,xa+,edk-,p+,ulhsf,bz ctr,qwy,g,oj-,n,mv+,i,xa,ed k,p+,ulhsf+,bz ctr+,qwy,g,oj+,n,mv,i,xa,edk+,p-,ul hsf,bzctr,qwy+,g,oj,n,mv+,i,xa-	18	2	0
+m,l,op,ty,bn+,cv,ui,qw,df,as-,zx,jk,er+,gh+	10	2	1
+l+,zx,cv-,m,jk,bn-,op,as-,ty,df,qw,ui+,gh,er,l,zx,cv+,m+,jk,bn+,op,as,ty-,df,qw,ui,gh,er,l+,zx+,cv,m,jk,bn+,op-,as,ty+,df,qw,ui-,gh-,er,l+,zx+,cv,m,jk-,bn,op,as,ty,df+,qw-,ui,gh,er+	25	2	1
+q-,we-,rt+,y,u-,io,p,a,sd,fg+,h,jk,l;,z,xc-,v,bn-,m+	5	1	1
+q,we,rt,y,u+,io+,p,a,sd,fg,h,jk,l;+,z,xc-,v,bn,m	1	0	1
+q-,we,rt,y,u,io+,p,a+,sd-,fg,h,jk,l;-,z,xc,v+,bn+,m-	16	2	0
+b+,u+,ewky,s+,adhlf,rxv,t,jgcq,n,oi pz-,b	1	2	0
+q,we+,rt,y,u+,io+,p,a,sd,fg-,h-,jk,l;,z,xc+,v,bn,m	12	2	0
+qw,er,ty-,ui,op+,as,df,gh,jk,l,zx,cv,bn+,m	4	0	0
+er,op+,gh,ty,zx,bn,qw-,ui,cv,l-,as-,df,jk,m-	5	1	0
+er,ty+,ui-,op+,as,df,gh,jk,l,zx,cv,bn,m,er	8	0	0
+we,rt-,y,u+,io,p-,a,sd+,fg,h-,jk-,l;-,z+,xc,v,bn-,m+,q-	5	1	0
+ab+,cdef,ghi,jk,l,mn-,opqrs,t-,uvw,x,y,z-	0	0	0
+er,ty,ui,op-,as+,df,gh,jk,l+,zx,cv,bn-,m,ab	1	2	0
+jk,op,df-,l+,zx-,as,ty,cv,ui,er,m+,bn-,gh-,qw	0	2	1
+du,fm,gt,q,lrbxn,oajpw-,z,iy c+,kve-,sh	4	1	1
+a,bcde,fghi-,jklmn-,op,qr stu+,vwxyz-	4	0	1
+a,b+,cdefg,hi j-,klm,no pqr-,stuvw,xy-,z	6	1	1
+qw,er,ty,ui,op+,as,df,gh+,jk,l,zx,cv+,bn,m-	12	2	1
+ui-,zx,jk,qw+,df+,er+,cv-,m-,op,bn,gh,ty+,l+,as-	3	0	0
+er-,ty-,ui+,op-,as,df,gh,jk-,l+,zx,cv-,bn-,m,ab-	2	0	0
+as,df,jk,er,m,cv-,qw-,op,bn,ui,l,ty+,zx+,as-	4	0	1
+ab,cd-,efgh+,ijk,lmno-,pq,rs tu,vwxy,z	6	2	1
+mq t,if c,z-,lbuw,yvsxp-,ekd-,a,jhr,ng o	1	0	0
+q+,we,rt+,y,u,io,p,a,sd,fg,h-,jk,l;,z,xc,v,bn,m+,q-,we,rt,y+,u,io+,p,a-,sd+,fg-,h-,jk,l;-,z,xc,v,bn+,m-,q,we,rt,y,u+,io+,p,a+,sd-,fg-,h,jk+,l;,z+,xc,v-,bn,m,q,we-,rt,y,u,io,p,a,sd+,fg,h-,jk,l;-,z,xc,v+,bn,m-	15	2	0
+qw,er+,ty,ui-,op,as-,df,gh,jk,l,zx,cv,bn,m	8	0	1
+rb-,mxy,nu-,vsoaf,zc,qte,i,dk hg,w+,q	5	2	0
+grl,fyae,pw,vn,b+,cmsz-,dxu+,tk jiq,h,o	4	1	1
+abc,de,f,ghijk,l,m,n,opqr,st,uv,wxyz	4	0	1
+er,ty,ui,op,as,df,gh-,jk+,l-,zx,cv,bn-,m,ab	11	1	1
+qw,er+,ty,ui,op+,as,df+,gh,jk,l+,zx,cv,bn,m	5	0	1
+qw+,er-,ty,ui,op,as-,df+,gh,jk,l,zx+,cv,bn,m	8	0	0
+zx+,jk,cv,ty,op-,df+,qw-,l,er-,bn,ui,as,m+,gh,zx,jk,cv,ty,op,df,qw+,l,er,bn,ui,as-,m+,gh,zx,jk,cv-,ty,op,df,qw+,l,er-,bn,ui-,as,m,gh,zx-,jk,cv,ty-,op,df+,qw,l,er+,bn+,ui,as,m+,gh	3	1	1
+qw+,er,ty-,ui-,op,as,df-,gh,jk+,l-,zx,cv-,bn,m+	7	1	0
+m-,rt-,h+,sd+,v,q,u+,z,p+,a,jk,y,bn-,l;,xc-,we,fg,io-	4	2	0
+ui+,ty+,as,cv-,l-,zx,df+,jk,er,qw,gh-,op,bn,m	6	2	1
+gh+,zx,as,l,er-,m-,bn,df,qw+,ui,jk,ty,op,cv	7	0	1
+zx-,jk,ty-,df-,ui+,m+,bn-,qw-,er,as+,l-,gh,cv-,op-	13	1	1
+abc,defg-,hi,jklmn-,o+,pqrs,tuv,wxyz-	7	0	0
+fg+,l;,u,xc-,bn,q,h-,y-,sd,m-,jk,z,we,v,p,io,rt,a	8	0	0
+z,io-,xc,q+,a,rt-,sd,bn,jk,u,h+,fg,y-,we,p+,v,l;+,m	7	2	1
+we,rt,y-,u+,io,p,a+,sd,fg,h,jk+,l;+,z,xc-,v,bn+,m,we	2	1	0
+qw,er,ty-,ui,op,as+,df,gh+,jk-,l,zx,cv-,bn-,m	1	2	0
+defgh,ijklm+,n,op q+,r,stuv-,wxyz,ab	1	1	0
+er-,ty,ui,op,as,df-,gh-,jk,l-,zx,cv,bn+,m-,q	2	2	0
+l;,bn,fg,jk-,y,u,h,z-,we,m,xc-,p,io,a+,q+,rt,v,sd	11	1	1
+df-,ty+,as,jk+,cv,er,ui,op-,l,qw,gh,bn+,m,zx	12	2	0
+ab,cde+,fghij,klmn,op+,qr st,uv,wx-,yz+	3	0	0
+cdef,gh i+,j,k,lm nop,qr,stuv+,wxy,z-,ab-	5	0	0
+qw-,er,ty-,ui-,op,as,df-,gh,jk,l,zx,cv,bn,m	2	2	0
+q,we,rt,y-,u,io-,p,a-,sd,fg,h,jk+,l;+,z,xc,v,bn,m+	3	0	1
+g+,obuc,mrzt,hvs-,nl,pia,y,xkf,we q-,ab	8	2	1
+qw,er,bn,gh+,cv,jk,df,as,l+,ui-,ty,zx+,op,m	0	1	0
+cv-,jk,as+,op,gh,df,l,bn,m,zx,qw,ty,er,cv+	3	1	0
+m+,df,ui+,zx,cv+,ty+,as,jk,bn,op,er,qw,l+,gh	6	0	0
+zr,fo-,mpugl,ec-,sq vyj,dxthw+,ak,ni+,b+	5	2	1
+io,y,rt-,m-,z,h-,q-,fg,v+,u-,sd-,jk,p,a,xc,we,l;+,bn	11	0	0
+a,b-,cd e+,f,ghijk,l,mnopq,rstuv,wx yz	4	0	1
+cv,as,er,ui,zx,qw-,gh,l-,ty,bn,op,m+,df,jk	1	2	1
+abc,def-,ghi,jklmn-,opqr,stuv-,wx y+,z	0	1	1
+ab+,c+,d,efgh,i,j+,k,l,mno-,pq rst-,u-,vwxyz	4	0	0
+qw,er+,ty+,ui-,op+,as+,df,gh,jk,l,zx-,cv-,bn-,m	10	2	1
+efgh,ij k,lm no,p,qr+,stuv,w-,xyz+,efgh	2	2	0
+tkhe-,zv,mngp-,joqy,sld,axrf,i-,uwcb	6	1	0
+ab cde,fg-,hij,k-,lm,nopq,rstuv+,w,xyz	3	2	0
+q,we,rt,y-,u+,io,p+,a,sd,fg,h-,jk,l;+,z-,xc,v,bn-,m	1	1	1
+q,we,rt,y,u,io,p,a,sd,fg,h+,jk,l;,z-,xc,v+,bn,m	15	2	1
+jk+,zx-,df,qw,cv+,op,l,bn+,as,gh+,ui,ty,m-,er	5	0	1
+q,we,rt,y,u,io,p,a,sd,fg-,h,jk-,l;-,z,xc,v-,bn,m	15	2	1
+q,we,rt,y,u,io-,p,a,sd+,fg-,h-,jk,l;+,z,xc-,v,bn-,m	1	0	0
+fsa,mhjr+,nt,e,pb w,k,y,izul,cd,ox,q	1	2	1
+yv,x,pdue,ti qlh,s,m,jowrb,g,zc ak,n-,f-	1	2	0
+jk,ty-,bn-,er,ui+,l,cv+,as,gh,zx,op-,qw+,m,df+	9	2	1
+er-,as,qw,jk,ui,bn-,l,op,m-,gh,ty,df,zx,cv+	12	0	0
+qw,er,ty,ui,op,as-,df+,gh-,jk,l,zx-,cv,bn,m	13	0	1
+abc,d,efghi,jklm+,nopqr+,st,uvwxy,z	0	0	1
+abc+,d+,e,fg-,h,ijkl,mn+,op,q,rs,tuvwx,yz	9	1	0
+qw,er-,ty,ui,op,as,df,gh-,jk,l,zx,cv,bn+,m	12	1	1
+bn,ui,m+,df-,op,as-,gh+,zx,er-,qw,jk-,l,cv,ty-,bn,ui-,m,df,op,as-,gh,zx,er-,qw,jk,l+,cv,ty-,bn,ui+,m,df,op,as+,gh,zx,er,qw,jk,l,cv,ty-,bn-,ui,m-,df-,op-,as,gh,zx,er+,qw,jk,l,cv,ty	12	1	1
+q+,we,rt,y,u-,io,p+,a,sd,fg,h,jk,l;-,z,xc,v,bn,m+	17	2	1
+l;+,y,q,io+,rt,m+,fg+,xc,jk-,sd,we,h,z,a,p,v,bn,l;	11	1	1
+qw,l-,bn+,er,df-,gh+,jk,cv,ty+,ui,zx,op-,as,m	13	0	1
+abc+,d+,efghi,jklm-,n,opqrs,tuv+,wx yz-	7	1	1
+q,we-,rt,y,u+,io-,p+,a,sd,fg+,h+,jk+,l;+,z,xc+,v,bn+,m	15	0	0
+q,we,rt,y+,u+,io+,p,a+,sd+,fg-,h,jk,l;+,z,xc,v,bn+,m+	3	0	0
+df-,gh+,ui,op,cv+,jk+,m-,ty,zx,l,as,qw-,er,df	11	2	1
+qw-,er+,ty+,ui+,op,as,df-,gh,jk+,l-,zx,cv,bn,m-	3	2	1
+m,bn,zx,as+,er,ui,qw,jk+,df+,gh,l,ty,cv-,op	6	1	0
+zc,p+,mw,fa+,qe r,yh+,ji+,s,olgxn+,tu b,dv+,k	2	2	0
+er,ty-,ui,op,as,df-,gh,jk,l+,zx,cv,bn,m,ab	9	0	0
+ly-,hfpr,t,gva,dkz+,swij-,mxuo,ce qbn+	6	0	0
+q,m,bn,h,u,sd,p-,l;,jk,rt,io,y,fg-,v+,z+,xc,we,a	1	1	1
+abcd,efgh,ijklm,no pq+,rst,uvwx,yz	4	1	1
+q,we-,rt+,y,u-,io+,p-,a,sd-,fg+,h,jk,l;+,z,xc,v,bn+,m	12	2	1
+n+,lf,zk i+,tgj+,rb hxd,sw,muqa,vo pe,yc	7	1	0
+m,vh bk,xuqr-,pl-,ycsoa,ief+,dtgw,zn+,j,m,vhbk,xuqr,pl+,ycsoa,ie f,dt gw,zn-,j,m-,vh bk,xuqr,pl,ycsoa,ief,dt gw,zn,j,m+,vhbk+,xuqr-,pl,yc soa,ief,dt gw,zn-,j	27	1	0
+abcde-,fghi-,jklmn,opq-,rst+,u-,vwxy,z-	5	0	1
+qw+,er-,ty-,ui,op,as-,df,gh-,jk,l-,zx-,cv,bn-,m	0	1	0
+zj l-,iq,nfmk-,yrgvb,h,tpa,cwseo,dx u	7	1	1
+ab cde-,fg+,hi j,kl m,n+,opqr,st,uv-,wxy,z	9	2	1
+l;-,m-,z,p,h,we-,xc,v-,bn+,y-,a,jk+,io,rt+,fg,u-,q,sd	6	2	0
+op-,zx,df-,jk,as-,l,bn,gh,qw-,er,cv,m,ty-,ui	10	2	0
+joz,tbhwm-,k+,yuivd,rlse,x,cnp,fq-,q	2	2	1
+cv-,df-,gh-,qw-,er,op+,ty-,m,bn,zx+,jk,as,ui,l+	3	1	0
+ui,jk,m,ty,df,bn+,op,cv+,l,zx,gh-,as-,qw+,ab-	6	0	1
+fg,v,m,io,sd,xc,jk,h,z,bn+,we+,rt,q,y,a+,p,u,l;	6	0	1
+qw,er,ty-,ui,op,as,df-,gh-,jk,l-,zx,cv+,bn,m+	13	0	0
+cde+,fgh-,ij,kl,m,nopq,rstuv,wxyz,ab	8	0	1
+vgzri,xy,oa cfd+,qn buh+,t,kslpe,mwj-	4	1	0
+qw,er,ty+,ui,op,as,df,gh,jk,l,zx-,cv-,bn,m+	11	0	1
+sn b+,r,ktj,d-,mzyli,o+,afqec,vpuxh-,wg	0	1	1
+q,we+,rt-,y,u,io+,p,a+,sd,fg,h-,jk+,l;-,z,xc+,v-,bn,m	13	1	1
+kd+,iaoel,vyrbm,hq-,xft,gzpsj,c-,w,nu-	1	1	0
+q+,we+,rt-,y+,u-,io,p,a,sd-,fg+,h,jk,l;,z,xc,v+,bn-,m	0	0	0
+u,xc,bn,io,v+,sd,z,a+,p,jk,rt,fg+,we,q,m,y,h+,l;+	6	2	1
+tc rv,omia-,wqhf,z+,ebjkn,xd gyl-,p-,su-	4	0	1
+ty+,cv,gh+,l,ui-,as,er+,df,bn-,zx,jk+,m+,qw,op+,ty,cv,gh,l,ui,as,er+,df,bn,zx+,jk-,m,qw,op-,ty,cv,gh+,l+,ui,as-,er+,df-,bn,zx,jk-,m,qw+,op-,ty,cv,gh,l,ui+,as-,er,df,bn,zx-,jk+,m,qw,op	42	0	1
+xc,q,io,z-,m-,fg,u,we,v,l;,p+,a-,sd,y,bn+,rt+,h,jk-	4	0	0
+qw+,m+,gh,ty,l-,bn+,jk,as,zx,cv,er+,df,ui,op	12	2	1
+ndcmf,phelg,kt wxu-,ryoj+,ba s+,ndcmf	5	0	1
+qw,er-,ty,ui,op,as-,df,gh,jk,l,zx,cv,bn,m,qw+,er,ty,ui-,op,as-,df,gh,jk,l,zx+,cv,bn,m+,qw-,er-,ty-,ui-,op+,as,df-,gh+,jk,l,zx,cv,bn,m,qw,er+,ty,ui+,op-,as,df,gh,jk+,l,zx+,cv,bn,m-	14	0	0
+b,gr,oywva,dh t,qmz,eiljf,cn ukx-,s,p	3	0	0
+q+,we,rt,y-,u,io-,p+,a-,sd,fg-,h+,jk,l;-,z,xc+,v,bn-,m	6	2	0
+cv,qw-,l,gh,zx,bn,ui+,df,jk,er,as+,ty-,op,m	13	0	0
+qw+,er,ty,ui,op,as,df-,gh,jk,l+,zx+,cv,bn+,m-	6	1	1
+q,we,rt,y-,u,io-,p+,a,sd-,fg+,h+,jk,l;,z,xc+,v,bn,m	17	2	0
+abc,def,gh,i,jk+,lmnop,qr,s+,tu v,wx,yz	1	0	0
+er,ty-,ui-,op,as-,df,gh,jk+,l+,zx+,cv-,bn,m,er	7	2	0
+xydo,qa,tkj-,fmp,uh zns,vw,eg br+,lci+	3	0	1
+abc-,def,gh,ijklm,no,pq r+,st u-,vwxy-,z-	4	0	1
+ab,c,defg,hijk,lm,no pqr,stuv-,w,xyz-	2	1	1
+qw,er+,ty+,ui,op+,as-,df-,gh,jk+,l-,zx,cv,bn+,m-	12	2	1
+q,we+,rt+,y,u-,io-,p,a,sd-,fg+,h+,jk,l;,z-,xc-,v,bn,m+	8	2	0
+io,h+,fg+,jk,u+,p,z-,q,l;,y-,we,m,rt-,bn,xc+,sd,a+,ab+	15	2	1
+a,bcdef,gh,ij k,l,m,nopqr-,stuv,wx yz	5	0	0
+al,sebc-,pywf,zik-,nhm,v,txd,ouq,rg,j	7	2	1
+q+,we-,rt+,y,u+,io,p-,a+,sd-,fg,h,jk,l;,z+,xc,v+,bn,m	16	2	1
+qw,er-,ty+,ui,op-,as,df-,gh+,jk-,l,zx,cv,bn,m	5	2	0
+qw,er-,ty-,ui+,op,as,df-,gh+,jk+,l,zx,cv+,bn,m	8	1	1
+h,xc,rt,io-,sd,y,u,fg,bn+,l;+,m,jk,p,q,a-,v,we+,h-	13	2	0
+we,rt,y-,u-,io,p,a+,sd,fg,h-,jk,l;,z,xc,v-,bn-,m,q	0	1	1
+qw,er,ty-,ui-,op+,as,df,gh-,jk-,l+,zx-,cv,bn-,m	10	1	1
+qw+,er,ty,ui,op-,as,df,gh+,jk+,l-,zx,cv,bn+,m-	8	2	1
+bz e,iu+,qh,j,mtnl-,pd x+,avcsr,ywfo-,gk	5	0	1
+df,zx,as,ty-,l,gh-,er,bn,qw,op+,ui,jk,m,df	6	0	1
+ui+,zx,cv,ty-,er,df,qw,gh,m+,op-,bn-,l,as,jk	8	2	1
+fjvo+,dcm+,zay-,tx lgq-,hn kws,ru-,ibe,p-	1	2	1
+qw,zx+,m,jk+,bn,df+,l-,er,op,ui,gh,ty,cv,as+,qw+,zx+,m,jk,bn,df,l+,er-,op+,ui,gh,ty,cv,as,qw,zx,m,jk,bn,df+,l-,er-,op,ui,gh,ty-,cv+,as,qw,zx,m-,jk,bn-,df+,l,er-,op+,ui+,gh,ty,cv+,as-	26	2	0
+q-,we-,rt,y+,u-,io,p,a,sd,fg,h,jk-,l;,z-,xc,v,bn-,m	7	1	1
+a+,bcdef+,g-,hij+,klm+,n,op,qrst,uv wxy-,z	6	1	0
+abcd,efgh-,ijklm,n+,o-,pq r,s,tu vw,x,yz	9	0	0
+we,rt-,y,u,io-,p,a-,sd,fg-,h,jk,l;+,z-,xc-,v,bn,m,we-	15	0	1
+qw+,er,ty,ui,op-,as,df,gh,jk,l,zx+,cv,bn,m	4	1	1
+qw,er,ty+,ui,op,as,df,gh-,jk,l,zx+,cv-,bn,m	0	0	1
+cv-,df-,m-,zx,bn,ui+,er+,jk-,ty-,gh,op,as+,l-,qw	13	1	1
+zx,cv,gh-,jk-,ui,m,qw,er,l,df,op+,as,ty-,bn-	3	2	1
+abc-,defg-,hi,jkl,mn,opqrs,t+,uv,wxyz-	5	2	1
+we+,rt,y-,u+,io,p,a,sd,fg,h,jk-,l;-,z,xc,v,bn,m+,ab+	15	2	1
+cv+,m,df,as,zx,op-,er+,bn,l,qw-,gh-,ty,ui,jk	13	1	0
+q+,we,rt,y,u-,io+,p,a-,sd+,fg,h,jk,l;+,z,xc,v-,bn,m-	17	1	1
+we,rt,y+,u,io-,p,a,sd,fg,h,jk,l;-,z,xc-,v,bn-,m-,ab	3	1	1
+u-,zvgmc+,poeqh,w,ilak-,jnbs-,r,fd xty+	4	2	1
+qw-,er-,ty-,ui,op,as,df,gh,jk+,l-,zx-,cv-,bn,m,qw,er+,ty,ui,op,as,df,gh+,jk,l,zx-,cv-,bn,m-,qw,er,ty,ui,op-,as+,df,gh,jk,l,zx,cv,bn,m,qw+,er,ty,ui,op,as+,df,gh,jk,l,zx,cv-,bn,m	48	2	1
+a,bcde,fg hij,klmn+,opqr-,st,uvwxy+,z+	4	1	0
+abcde-,fg,hijk-,lmn,o,p,q+,rs tuv+,wxy,z	6	2	0
+we-,rt,y+,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn-,m,we	0	0	0
+bn,jk-,we-,p,xc+,y,m,v,z,io+,sd,h,fg+,u-,a,q,rt+,l;-	6	1	1
+abcde+,f,ghij+,klmno,pqrst,uv,wx-,yz+	0	0	1
+we,rt,y+,u,io+,p,a+,sd,fg,h+,jk,l;+,z,xc,v,bn+,m+,ab	16	0	0
+c,def,ghijk-,lmn,o+,pqrst,uv wxy-,z,q	6	1	0
+er+,ty,ui+,op+,as,df-,gh,jk,l,zx,cv,bn,m,er-	7	0	1
+qw+,er,ty+,ui,op,as+,df,gh+,jk,l,zx,cv,bn,m-	6	1	0
+df,qw,jk,as+,zx,cv-,ui,m-,l,ty+,er+,op+,gh,bn+	8	2	0
+x-,zkwmd-,yf p,ltnhj,rbvi,g,s,ouc,qa e	1	2	1
+gh+,op,zx,ty,m+,er+,l-,qw,bn,jk,as,cv,df+,ui-	8	2	1
+hj-,uyzem-,xk pwf,q-,cb+,srgt+,i-,dn,ab-	4	2	1
+q-,we-,rt,y,u,io,p,a+,sd,fg-,h,jk,l;-,z,xc+,v,bn,m	17	0	1
+abc,de fgh-,i,jk+,l,mnop-,qrstu-,vw+,xy z-	7	0	1
+l-,xwdo+,arv,yhnb,iz-,em gqj,k,ptcsu,f+	0	0	0
+qw+,er,ty,ui,op,as-,df,gh+,jk+,l,zx,cv,bn+,m+	0	2	0
+er,ty,ui,op+,as,df,gh,jk+,l,zx,cv,bn-,m,er	6	1	0
+jk,er-,gh,op,ty+,zx+,l,bn,ui,m,df,cv-,qw+,as-	12	0	1
+qw-,er,ty+,ui+,op,as,df-,gh,jk-,l,zx+,cv+,bn,m	3	0	0
+io,xc-,sd,l;,h,y,v,z,p,we,fg,bn,a+,q+,jk+,u,rt-,m	15	2	0
+qw+,er,ty,ui,op+,as,df-,gh,jk-,l,zx-,cv-,bn,m	0	1	0
+ty,zx+,bn,l+,as-,gh-,er+,m-,qw,cv-,jk+,df,ui,op	9	0	1
+er,ty,ui,op,df,zx,jk+,qw-,gh,l,bn,m,as-,cv+	2	0	1
+lv,op r-,s,uhgj-,daf-,y,iebcz,qxnkm-,tw	3	2	0
+qgbc,whn,tk,vpd,eaz,ouis-,r,j,xfm,y-,q-	4	0	0
+m,as,l,gh,er,jk-,ui,op,ty+,cv,zx,qw,bn,df,m,as-,l,gh,er,jk,ui,op+,ty,cv,zx-,qw,bn+,df+,m,as,l,gh,er,jk,ui,op,ty+,cv,zx,qw,bn,df,m-,as,l+,gh,er,jk,ui,op-,ty,cv,zx,qw,bn,df+	3	0	0
+q,we-,rt+,y+,u,io+,p,a+,sd+,fg,h,jk,l;,z,xc,v,bn,m+	8	2	1
+bn+,df+,gh,m-,as,qw-,cv,l,op-,ui,ty-,zx,er,jk	2	2	1
+q+,we,rt,y+,u,io,p-,a,sd-,fg,h+,jk+,l;-,z+,xc,v,bn-,m	15	2	1
+jk+,df-,bn,op,l+,ty,gh-,qw,zx,ui-,er+,cv,as-,m+	7	0	1
+nbvex,aq,fw,lg,rhztj-,io,kp,s-,uc,d,ym	7	0	0
+q+,we,rt+,y,u+,io,p,a+,sd-,fg,h,jk,l;-,z-,xc,v,bn,m+	0	2	1
+qw,er,ty-,ui-,op,as,df,gh,jk+,l,zx,cv+,bn,m,qw+,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn-,m,qw-,er,ty+,ui+,op,as,df,gh,jk,l,zx-,cv,bn,m,qw+,er,ty+,ui,op,as,df+,gh-,jk-,l,zx,cv,bn,m-	21	2	1
+m,rt,bn-,p,z,we-,h,xc,fg,a,q-,sd+,v,io-,l;,jk,y+,u	1	0	1
+a,v,fg,u,we-,m,h,p,rt-,y,l;+,xc,io,q-,z,bn,jk,q-	10	1	0
+p,m-,rt,sd-,h,v-,q,bn,fg,u,we+,z,io,jk,l;-,y,xc+,a	8	2	0
+jk,zx,as-,bn-,op-,cv-,df,qw,gh,l-,ui,ty+,er-,m	2	0	0
+a,bcd-,ef,ghi+,jklmn-,opq-,rs,tuvw+,xy z+	8	1	1
+abc-,de,fg hi-,jkl,mno,pqrst+,uv,w-,xy z-	2	1	0
+as-,gh,qw,df+,m-,zx,ty+,ui+,er,cv+,op,l+,jk,bn	5	1	0
+as-,op,ui,er-,gh,m+,ty,zx,bn,qw+,jk-,df-,l+,cv+	9	1	1
+nr mjs,aei,ldu,xyhck,zpvg-,qb,wft-,o	4	1	0
+q+,we,rt,y+,u,io,p,a+,sd,fg,h,jk,l;,z-,xc,v+,bn,m+	10	2	0
+ab-,cd,efg,h-,i,jklm,nopqr,st-,u-,vw-,xy,z-	8	0	1
+er+,ty+,ui-,op,as,df+,gh+,jk+,l,zx,cv-,bn,m,er	1	0	1
+ab c+,defg-,h,ijkl,mnopq,rstuv,wx yz	1	2	0
+q-,we+,rt,y,u,io,p,a,sd-,fg,h,jk,l;,z,xc,v+,bn,m	13	1	0
+er+,ty-,ui,op,as,df+,gh-,jk,l,zx+,cv,bn,m-,q-	0	0	1
+vasik,p,tlbug,w+,ndf,jxhq,z,yrm+,eo,c	2	2	1
+jk,m,l;-,u,y+,xc,z+,bn,h-,rt,p,v,sd,we+,a,q,io,q	5	2	1
+qw,er,ty-,ui,op+,as+,df,gh,jk-,l+,zx,cv,bn,m	12	2	0
+q,we,rt,y+,u,io,p,a-,sd-,fg,h,jk,l;,z+,xc+,v,bn,m	5	1	0
+q-,we,rt+,y,u,io-,p,a,sd,fg+,h,jk,l;,z,xc,v,bn-,m-	5	0	1
+o+,cf lk+,s-,nbu,irdm+,ty-,a+,x,hq wvj+,z,e-,q	10	2	0
+abcd,ef g+,hij-,k,lmnop,qr-,s+,tu+,vwx,yz	5	0	1
+io-,l;,z,xc+,m,h-,we,jk-,q-,bn,sd,u-,p-,y-,v+,rt,fg,a	13	2	1
+we-,p+,io,y+,a-,l;+,sd,h+,u,jk-,bn,rt+,q,fg-,m,xc,z,v,we-,p,io-,y,a+,l;+,sd,h-,u,jk,bn,rt,q+,fg,m,xc,z,v+,we,p+,io-,y,a,l;,sd,h,u,jk+,bn,rt,q+,fg+,m,xc,z-,v,we+,p,io,y,a,l;,sd,h,u,jk,bn,rt,q+,fg,m+,xc,z,v	42	2	1
+zb jex-,rq d,ikm,tfg,wapvc-,sl+,nu,yoh+	2	1	0
+ab,cdefg,h+,i,jk-,lmn,o-,pqrst+,uv,wxyz+	6	1	0
+abcd-,e+,f,g,h,i+,jklmn+,opqr-,s+,tu,v,wxyz	1	0	1
+we-,rt+,y+,u-,io,p+,a+,sd,fg,h,jk,l;+,z,xc,v,bn,m,ab-	0	2	1
+ib w-,cap-,rxsj,lhvzk,o-,u,fg tn-,ab	1	0	0
+qw,er+,ty,ui,op+,as,df,gh,jk,l,zx+,cv,bn,m	5	1	0
+l,qajbd,r,okfx,vt,ig ue-,mz,nw,ab	4	2	1
+ty,zx-,er-,cv-,l+,bn+,qw,df,jk,ui-,gh-,op,m,as	3	1	1
+er-,ty+,ui,op,as,df-,gh,jk,l-,zx,cv-,bn-,m,ab	3	2	0
+rt-,u,fg,m,q,xc+,sd,jk,z,y,io,bn,p,a,we+,v+,l;+,h-	11	2	1
+sd,rt,h,m+,q+,fg,z+,l;-,p,bn-,io-,u,y,we-,a,jk-,xc,v-	3	2	0
+q,we,rt,y,u+,io+,p,a,sd,fg+,h,jk+,l;+,z,xc,v,bn-,m,q,we+,rt-,y,u,io+,p+,a-,sd,fg,h,jk+,l;-,z,xc-,v+,bn-,m,q,we+,rt,y,u,io-,p,a+,sd,fg,h+,jk,l;+,z,xc+,v,bn,m,q,we-,rt-,y,u-,io,p,a,sd,fg+,h,jk,l;,z,xc-,v-,bn+,m	38	0	0
+abc+,d-,e-,fghij,klmn+,op+,q+,r-,s+,tuv,wx+,yz	6	0	0
+ty,er-,df-,m,op-,gh-,l+,qw,as,ui,bn+,cv-,jk,zx	7	1	0
+abcd+,efg-,hi,jklm,nopqr+,stu,vw-,xyz+	7	2	0
+df,bn,gh,as+,ty,op,m,er,ui,qw,jk+,cv-,l+,zx	10	1	0
+qw,er-,ty,ui-,op-,as-,df+,gh,jk-,l+,zx-,cv+,bn-,m	12	1	0
+a+,bcdef,gh,ijklm-,nop+,qrstu+,vwx,yz	1	1	0
+abcde+,fghi,jk lmn,op+,qrs,t-,uvw-,xy z	5	0	0
+pvbxn-,oa+,t-,hq dej,zg cus+,fm,wiry+,k-,l+	6	2	1
+lq+,ic-,u,e,gwksx,fj,nymtv,rboa,d,ab	4	0	1
+ty,df,op,jk,bn+,zx,gh,m,cv,er,ui-,qw,as,l	3	1	0
+p,jk-,q,we+,l;,m,h-,xc,rt-,y,a-,z-,u,io,fg,sd-,bn,ab+	17	1	1
+q,we+,rt,y,u,io,p,a,sd,fg,h,jk,l;,z+,xc,v,bn-,m	7	1	1
+ab,c-,de+,f,gh,ij kl,mnopq,rs tu+,vw xyz+	8	0	1
+er,as,zx,qw,bn,op-,df,m-,l,jk,cv,gh+,ui,ty-	12	0	0
+qw,er,ty,ui,op-,as+,df,gh+,jk,l,zx,cv+,bn,m-	3	1	0
+qw,er-,ty-,ui+,op,as,df,gh,jk,l+,zx-,cv,bn,m,qw+,er,ty+,ui-,op,as-,df-,gh,jk,l,zx+,cv-,bn-,m,qw,er,ty-,ui-,op+,as,df-,gh,jk,l-,zx+,cv,bn+,m,qw,er,ty+,ui+,op+,as-,df,gh-,jk,l,zx+,cv-,bn,m	8	1	0
+ltf+,ng,re b,zc xq,id s-,hk mya,jvp+,owu-	3	2	0
+qw,cv-,ui,m,as-,df,er,jk+,op,zx,gh,ty,bn-,q	11	2	0
+er-,m-,ui+,op+,df,ty-,bn,zx-,cv,jk,qw,gh,as,l-	2	2	0
+q,we,rt,y,u,io,p,a,sd+,fg,h,jk,l;,z,xc,v-,bn,m	14	2	1
+a-,bcd-,ef+,ghijk,l-,mnop,qr,st uv,wxyz-	8	2	1
+q,we,rt,y,u,io,p-,a+,sd,fg+,h,jk,l;-,z,xc,v+,bn-,m	8	1	0
+qw-,er,ty,ui+,op-,as+,df,gh,jk+,l+,zx,cv,bn+,m	3	0	1
+q-,we-,rt,y-,u,io+,p+,a,sd,fg+,h,jk+,l;,z,xc,v,bn-,m	11	0	1
+qw-,er,ty,ui-,op,as,df,gh-,jk-,l-,zx-,cv+,bn,m	12	2	0
+vin,u+,d,zk g,cp w,bf,ohaq-,xmr,le,s,tjy	7	1	0
+gzaf,jhmt,wxie,db-,sov,nclup,ky r,q-	0	2	1
+lbp+,vjy+,etdak+,mw,gf cuh,xosqn,zir	4	2	0
+qw,er,ty,ui-,op,as,df,gh,jk,l,zx,cv+,bn,m-,qw,er,ty,ui,op,as-,df,gh+,jk,l,zx+,cv,bn,m-,qw,er+,ty,ui,op-,as,df,gh,jk,l-,zx,cv,bn,m,qw,er,ty,ui,op,as+,df,gh,jk,l,zx+,cv,bn,m+	10	1	1
+qw,er,ty,ui,op,as+,df-,gh+,jk,l+,zx,cv+,bn,m+	3	2	0
+qw,er+,ty,ui+,op+,as+,df+,gh,jk,l+,zx-,cv,bn,m	4	0	0
+hglpr,t,wjd,q,zyobm-,kuev,fx ncs,ia	2	2	0
+jx,fat,wypc,egnbk,m,vr,du,ol,qs+,ih-,z,jx+,fat+,wypc,egnbk-,m,vr-,du,ol-,qs,ih-,z,jx-,fa t+,wypc,egnbk,m+,vr-,du+,ol+,qs-,ih,z,jx,fat,wy pc,eg nbk,m,vr,du,ol-,qs+,ih,z	3	2	1
+q,we,rt-,y,u,io,p,a+,sd+,fg,h+,jk,l;-,z+,xc,v,bn,m	6	1	0
+q,we,rt,y-,u-,io,p+,a,sd-,fg,h,jk-,l;,z,xc-,v,bn,m-	4	2	1
+a,bc-,defg-,h,ijkl-,mnopq,rs t,uv+,wx,yz-	4	1	0
+qw,er,ty,ui+,op+,as+,df-,gh,jk-,l,zx,cv+,bn,m	9	0	1
+ab-,cd ef,gh ij,klmno,pqr,st u,vw,x+,yz	4	2	0
+t,acxz-,wg+,vodiu-,nr kym,bf pje+,shlq-,t-,acxz+,wg,vodiu,nrkym,bfpje+,sh lq,t,ac xz,wg,vodiu-,nrkym-,bfpje,shlq+,t,acxz,wg+,vodiu,nr kym,bf pje+,sh lq	26	0	0
+q,we,rt+,y-,u-,io,p,a,sd+,fg-,h,jk,l;,z,xc,v+,bn,m+	5	0	0
+ty+,as,qw,er,bn-,ui+,jk+,op,m,df,cv-,zx,gh,l-	11	2	0
+jv-,n,z,aol+,tr fw,k+,qi us,ymcgx,hp,e-,db	8	2	1
+q-,we,rt,y+,u-,io,p,a,sd+,fg,h+,jk+,l;+,z-,xc,v,bn,m+	0	2	1
+rt,p+,l;,y,xc-,we,m,z,jk+,q,a,io,v+,u,bn,fg,h-,rt	13	1	0
+fg-,h,u,io-,sd+,q,xc,a,we+,m+,bn,p,l;,rt-,y+,jk+,z-,ab	17	2	0
+qw+,er,ty,ui,op+,as,df+,gh-,jk,l+,zx,cv,bn+,m	0	0	0
+abcd,e+,fg,hij-,klm,no,p-,qrs,tuvwx,yz+	6	0	0
+as,l+,zx-,ui,m,op+,jk+,gh,bn,qw,er,ty,df,cv	1	0	0
+we,rt+,y+,u,io,p,a,sd,fg,h,jk,l;-,z,xc,v-,bn,m,q	3	2	1
+qw,er,ty,ui-,op,as+,df+,gh,jk,l,zx,cv-,bn,m-	0	2	1
+q-,we,rt+,y,u,io,p,a,sd+,fg,h+,jk-,l;+,z-,xc,v+,bn-,m+,q,we,rt+,y+,u+,io,p,a,sd,fg+,h+,jk,l;,z-,xc,v+,bn+,m-,q+,we,rt+,y-,u,io,p-,a,sd,fg,h,jk-,l;+,z+,xc,v,bn+,m,q-,we+,rt,y,u,io-,p,a,sd,fg,h+,jk,l;+,z,xc,v-,bn,m-	40	2	1
+ty,er,qw,cv-,m,op,gh,bn,df,l,jk,as,zx,ui+	10	2	0
+q,we+,rt,y+,u+,io,p,a,sd,fg+,h-,jk+,l;,z+,xc,v,bn,m	8	0	0
+ty,qw-,as+,cv,l-,op,gh+,df,zx,jk,er,bn+,m,ui	12	2	1
+qw+,er-,ty,ui,op-,as,df+,gh-,jk-,l,zx+,cv,bn,m+	8	1	0
+ui,er+,jk,op,df-,l,cv-,ty-,qw+,gh-,m-,as,zx,bn-	4	0	1
+fg,we+,sd,bn,m,h,rt,jk-,u,q,p,y,l;,xc,io,z-,v,a-	2	0	1
+er,m+,gh,bn,cv+,l,ty,qw,op,ui,jk,zx-,as+,df	13	1	1
+ui-,zx-,op+,ty-,cv+,bn-,er,as+,m+,qw,l,gh,jk+,df	12	2	1
+we-,jk-,fg-,m,bn,u,l;,y+,rt+,xc+,p+,sd,io,v-,h-,q,a,z-	10	1	1
+xezfu,kw-,ia v,clsqb,n+,pdgoh+,y,j-,rt m	8	2	0
+oebi-,pwdt+,jgxq+,zykl+,hmsnu,va,rcf+	3	2	0
+q,we,rt,y,u,io+,p,a,sd,fg,h-,jk+,l;-,z+,xc,v,bn,m	7	1	0
+q+,we+,rt-,y,u-,io-,p+,a-,sd,fg,h,jk,l;,z+,xc-,v,bn+,m	0	2	1
+abcde,f+,gh,ij,klmno+,pq+,rs tuv-,wxy+,z	1	1	0
+q,we+,rt-,y,u+,io,p+,a+,sd+,fg,h,jk-,l;+,z-,xc,v+,bn+,m-	14	1	0
+abcd-,e,f-,gh,ij,k,lmno,pqrs,tuvw,xyz	7	0	0
+we,rt,y,u-,io-,p,a,sd,fg+,h-,jk,l;,z-,xc,v-,bn-,m+,ab-	15	1	0
+cb v-,lgkwn-,tyq,xhzpa-,moeij,uf+,rd,s	4	2	1
+q,we,rt,y,u,io,p-,a,sd-,fg-,h,jk-,l;,z,xc,v+,bn-,m	16	1	1
+fg,hij+,klmn,o,pq,rs,tuv-,wxy+,z+,fg+	7	2	1
+er,zx-,m,qw-,cv+,op,bn+,ty,as,ui,l,df,jk,er-	7	0	0
+q-,we,rt,y,u-,io,p,a+,sd-,fg+,h,jk,l;+,z+,xc,v,bn,m-	1	1	1
+xc,fg,h,jk+,io+,bn+,v,sd,rt-,y,q-,we,z,l;,a,u,m,p,xc,fg,h,jk,io,bn,v-,sd-,rt,y+,q,we,z,l;-,a,u,m+,p+,xc,fg,h-,jk,io+,bn,v,sd,rt,y,q,we,z,l;,a,u-,m-,p+,xc-,fg-,h,jk+,io+,bn+,v,sd,rt,y,q,we,z-,l;+,a,u,m,p	47	1	0
+abcd,efg,hi j,k-,lm,nopqr,stu-,vw-,x-,yz-	1	2	0
+zx,qw-,er-,gh,bn+,ty,l,op,as,cv+,jk,ui,m,df+,zx,qw-,er,gh,bn-,ty-,l+,op+,as,cv,jk,ui,m,df,zx,qw,er-,gh,bn-,ty,l-,op,as,cv,jk,ui,m+,df,zx,qw,er,gh+,bn,ty,l+,op-,as,cv,jk+,ui,m,df+	32	0	1
+d,pw ijk,stn+,uc a,bhq+,mxvf-,re,ozl-,y,g	5	2	1
+q,we,rt,y,u+,io,p,a,sd,fg+,h-,jk,l;,z,xc-,v,bn-,m+	10	2	1
+q,we-,rt-,y,u-,io,p,a,sd,fg-,h+,jk,l;-,z-,xc,v,bn-,m	9	2	0
+jk,io,rt+,we,z+,bn,fg,y,xc,h+,sd,u,v,a,l;,q+,p,jk	4	2	1
+jk,p,h,a+,sd,q+,xc,u,rt,we,l;,io-,m,fg+,bn,v+,z,y	5	1	0
+ab+,cdefg,hi jk,lm-,nop-,qr s-,t+,uvwx,yz-	2	1	1
+h+,z,rt+,u,xc,bn,jk-,we+,q,y,a,io,v,l;,sd,fg,p,m+	15	1	0
+l+,gh,cv,df,m,qw,as,er-,zx+,op-,jk,ui,bn,ty-	3	2	0
+trhyi,be q,vm a,fcso+,kjz+,npwx,gu,tr hyi	2	1	1
+qw,er-,ty,ui,op,as+,df,gh+,jk,l,zx,cv,bn+,m-	11	0	1
+q,we+,rt,y,u+,io,p,a,sd+,fg+,h+,jk-,l;,z,xc,v,bn-,m	15	2	0
+q-,we+,rt,y,u+,io-,p,a,sd,fg-,h,jk-,l;+,z-,xc,v,bn-,m	11	0	1
+er+,ty-,ui-,op-,as,df,gh,jk,l,zx+,cv,bn,m,ab	9	2	0
+a,b+,c-,de fgh,ijklm,nopqr+,st-,uv,wxy,z	6	1	1
+abc+,de f-,g+,h,ij kl,mno-,pqrst-,uv+,w,xy-,z	4	1	0
+we+,rt,y,u,io,p+,a+,sd-,fg,h+,jk-,l;,z+,xc+,v+,bn+,m+,we	12	2	0
+we-,rt,y,u,io+,p,a+,sd+,fg,h,jk,l;+,z+,xc,v-,bn,m-,we	9	2	1
+q,we,rt,y,u,io,p+,a,sd-,fg,h,jk,l;,z,xc,v+,bn+,m	17	0	1
+q,we,rt,y,u,io+,p,a,sd,fg-,h+,jk,l;,z,xc+,v+,bn+,m-	2	1	1
+q,we,rt,y,u-,io+,p-,a,sd-,fg-,h,jk-,l;-,z,xc,v+,bn,m	11	2	1
+cdefg-,hi j,klmn,opqrs,t,uv wxy,z-,cdefg	4	2	1
+nf pg-,q+,rh,xbkio,jcdva,eyut,wms-,lz	2	0	0
+zyd-,a,bf,wor,tves,icpmn-,qhlgk-,jxu	3	1	1
+zml-,s,nh,kxp,wd c+,uv q,br+,j,yte+,aio+,fg	3	1	0
+ui,bn-,as,cv,jk+,ty,l,op,m,er,zx+,qw+,gh,ui	1	0	1
+jk,ui,qw-,zx+,as-,l,bn,m,cv,er-,ty,op,gh+,ab+	12	1	1
+f-,dzap,ik+,qu ws,rlyng,ojmxe-,h,c,vbt	0	2	0
+df+,jk-,m,ty,cv,zx,qw+,as,op-,l+,ui,gh,er,bn-	4	2	1
+qw,er,ty,ui,op-,as,df,gh,jk,l,zx,cv,bn,m	9	1	1
+er-,ty-,ui-,op,as-,df,gh,jk-,l-,zx,cv,bn+,m-,ab+	12	2	1
+q,we,rt,y-,u-,io,p,a-,sd-,fg-,h-,jk,l;+,z-,xc,v-,bn,m	7	0	1
+bn,gh+,ui,ty+,op,cv+,jk,m,qw,zx,er,df-,as-,l+	3	0	1
+l;,z,p,bn-,rt-,h,fg,jk,u,sd-,a,v-,xc-,q,io+,y+,we,m-,l;,z,p,bn,rt,h,fg-,jk+,u-,sd-,a-,v,xc,q,io,y,we,m,l;,z+,p,bn,rt,h,fg,jk+,u,sd-,a-,v-,xc,q,io+,y-,we,m-,l;,z+,p+,bn,rt,h,fg+,jk+,u,sd,a+,v-,xc,q-,io+,y,we+,m-	53	1	1
+zx-,cv+,op,gh-,df-,jk,l-,ui,m,bn,er,qw-,ty-,q+	3	1	0
+rt-,l;,v+,bn,sd+,io+,h,a-,fg,m,p,u+,q+,xc-,jk+,y+,we-,z	2	1	0
+ecjb,fai+,pmqrg-,tnxw,y,z,dshov-,ul-,k	1	0	1
+p,l;,z,io-,y-,fg-,m+,v,u-,sd+,we-,a,jk,rt,bn+,h,q,xc-	4	0	1
+y,we+,jk,h,rt,xc,l;-,q+,io,m+,p-,u+,v,fg+,z,sd+,bn+,a+	15	0	0
+abc,de,fg hi,jklm,nopqr+,s+,t-,uvwxy,z+	8	2	1
+we-,rt-,y-,u,io,p-,a,sd+,fg-,h,jk,l;+,z,xc+,v,bn,m+,ab-	17	2	0
+zx,ty,bn,l,qw,as,df,jk,cv,ui,gh,er-,m,op+	5	1	1
+bn-,a-,h,p+,we,sd,xc,z,q,l;+,io-,y,rt-,m,v-,jk,fg,u-	5	1	1
+abc+,def,gh ijk,l,m,nopq,rs-,t,u,vw,xy z-	9	1	0
+qw,er+,ty-,ui,op,as+,df,gh,jk,l-,zx,cv,bn,m	11	1	1
+cv+,ui,ty,jk,m,gh-,df,as+,qw+,er+,l,bn+,op,zx	6	0	0
+qw,er+,ty,ui,op,as,df,gh,jk+,l,zx,cv,bn,m+	4	1	1
+ab,cdef+,ghi+,jkl-,mnopq,rs,tuvwx,yz	6	2	1
+jk,l+,m,op-,zx,qw+,df,as,ui+,er,bn,ty,cv,q	1	1	1
+cde,f-,ghijk-,lmn,op qr,s,tu vwx,yz-,q	2	0	0
+ms o,w,tb vcq,da h,zg j,rei-,knpu-,x-,fly	3	1	0
+qw-,er,ty,ui,op-,as,df+,gh,jk+,l,zx,cv-,bn-,m-	12	0	0
+q,we,rt,y,u-,io+,p-,a,sd,fg,h+,jk,l;-,z+,xc,v,bn,m	15	1	1
+gh,cv+,l,ui+,op-,ty,jk,df,zx,as+,er,qw-,bn,m+	4	0	1
+ty,op,m,er-,as,bn,cv+,ui,jk+,zx+,qw,l,gh,df	0	2	0
+bqlc,dx,hz u,swag+,yvfi,knptr,m-,je,o	1	2	1
+q,we,rt-,y,u,io,p,a-,sd,fg,h+,jk,l;,z,xc,v-,bn,m+	7	0	0
+q,we-,rt,y,u,io-,p,a+,sd,fg+,h,jk-,l;,z,xc,v+,bn,m	5	0	0
+q+,we,rt,y-,u+,io,p,a-,sd,fg,h+,jk-,l;+,z+,xc-,v,bn-,m-	9	1	0
+qw+,er+,ty+,ui,op+,as,df,gh,jk+,l+,zx,cv,bn+,m-	3	1	1
+abcde-,fg h-,ijklm-,nopq+,rst,uv wx,yz+	2	1	1
+ab c-,d-,e-,fgh+,ijklm-,nopqr,st uv,w+,xyz-	8	1	1
+h-,a,sd,v,q,m+,u,p,xc-,rt,l;,jk-,we,fg,z+,bn,io,h	15	1	1
+ab c,defgh,ijkl,mno,p-,qrst+,uv-,wxyz	6	0	0
+qw,er+,ty,ui,op-,as,df,gh+,jk+,l+,zx-,cv+,bn+,m	9	2	0
+q,we,rt+,y,u,io+,p+,a-,sd,fg,h,jk,l;+,z,xc+,v,bn,m	9	1	1
+q,we,rt,y,u+,io,p,a,sd,fg,h,jk,l;,z+,xc,v,bn-,m	0	0	1
+ab,cde-,fg hi+,j-,klmn,opqrs+,tuvwx-,yz	5	1	0
+fghi,j,kl+,mn opq,rst,uvwxy,z,q-	3	2	0
+jk,qw-,bn-,ty-,zx,ui,op-,cv,m-,er,l,gh,as,df-,jk,qw+,bn,ty-,zx,ui-,op,cv-,m,er,l,gh,as+,df,jk,qw-,bn,ty,zx,ui-,op+,cv+,m,er,l,gh-,as,df-,jk+,qw+,bn+,ty,zx,ui,op,cv,m,er,l-,gh+,as,df	7	2	1
+er,ty+,ui,op,as,df,gh+,jk,l,zx,cv-,bn,m,ab	10	2	0
+l;,u-,bn-,p+,jk+,q+,z-,we,y,rt,m+,v-,io-,h,a-,xc,fg,sd+	3	2	0
+q-,we,rt-,y-,u,io,p,a+,sd+,fg,h,jk,l;,z,xc-,v-,bn-,m	8	0	0
+qw,er-,ty+,ui,op-,as-,df-,gh+,jk,l,zx-,cv,bn,m-	0	0	0
+bn+,jk,xc+,l;,z,we+,rt-,p-,fg-,u,h+,y,v-,io,q,sd,a-,m	17	2	1
+bc def,ghij,klm,nop-,qr,stuv,wxy+,z-,q	3	0	1
+qw+,er-,ty,ui+,op-,as,df-,gh+,jk,l,zx-,cv,bn,m+	13	0	0
+q-,we,rt,y,u-,io-,p,a+,sd-,fg,h-,jk-,l;,z+,xc-,v+,bn+,m-	17	1	0
+ty,df-,gh-,m-,l,bn,ui,cv-,qw,as,zx,jk,er-,op	7	0	1
+y,bn-,v-,u+,z,m+,sd,rt,we,jk,q,l;,h-,a+,io,xc-,fg,p+	8	1	0
+khrgm,bajd+,cyl-,we tn,iofsp-,xuzqv	5	2	1
+fghi,jk lm,no p,qrst,uvwx,yz,ab+	5	1	1
+abc+,def,ghi,jkl,mnopq-,rst,uvw,xy-,z+,abc+,de f,gh i,jk l,mn opq,rst+,uvw,xy,z,abc,def,ghi,jkl-,mnopq,rst,uvw,xy+,z+,abc-,def+,ghi,jkl+,mnopq-,rst,uvw-,xy,z	11	1	1
+q,we,rt-,y,u,io,p,a,sd,fg,h,jk-,l;-,z,xc+,v,bn-,m+	11	2	0
+fs n-,e,p+,wb ki,dlq,toav+,zc hmg,uyrx-,j	6	0	1
+op-,l,ty,jk,cv+,gh,qw,zx,m+,df+,ui,er,bn,as	11	1	1
+q,we,rt-,y,u,io,p,a,sd,fg,h,jk,l;-,z-,xc,v,bn+,m	8	1	0
+qw+,er,ty,ui-,op,as-,df-,gh,jk,l,zx-,cv,bn,m+	4	0	0
+df-,m-,cv,jk-,bn,ty+,l,as,er+,zx+,gh,qw+,op+,ui,df,m,cv,jk+,bn-,ty,l-,as-,er+,zx,gh,qw+,op,ui+,df-,m-,cv,jk,bn,ty,l+,as,er,zx,gh,qw+,op,ui,df,m,cv+,jk-,bn,ty-,l,as,er,zx+,gh-,qw,op,ui	6	1	0
+abc,d,efg,h,ijklm+,nopq,rs tuv-,wxy,z	8	0	0
+ui-,gh-,cv+,l,op,jk+,as,zx,er,ty-,m+,qw,df+,bn	7	1	0
+we,rt-,y+,u+,io,p,a,sd,fg,h,jk-,l;,z,xc,v,bn,m+,q+	8	2	1
+qw,er,ty,ui,op,as,df,gh-,jk-,l,zx-,cv,bn+,m	6	2	1
+q,we,rt-,y-,u,io,p+,a,sd+,fg+,h,jk,l;,z-,xc-,v,bn+,m	7	1	1
+e,tw+,o+,rl nxp,d-,bq g,aycs,j,vufk-,q	1	0	1
+a-,io-,z+,p,bn,xc,l;,m,fg-,jk,v-,u,rt,we,h,sd-,q+,y-	6	2	1
+o,cw,rkvqp,ga-,xi,zl s,hbnuf+,d-,t,me,ab	4	1	0
+bn+,qw-,m,cv-,op-,er,gh,l,as,ui,zx,ty,jk,df-	8	2	1
+qw,er+,ty-,ui,op,as,df,gh,jk+,l,zx,cv-,bn-,m-	8	2	1
+q,we,rt-,y+,u,io,p,a,sd,fg,h-,jk,l;,z,xc-,v-,bn,m+	15	2	0
+abcd-,efghi+,j,kl,mn+,o-,pq,rst-,uv wx,yz-	9	1	1
+qw,er-,ty,ui,op-,as+,df-,gh-,jk-,l+,zx,cv,bn,m	0	1	1
+l+,gh,m,jk,ty,op,ui,cv,bn,as,qw,zx+,er-,q	0	2	1
+xv,ct rpl,ibms-,dgf+,ekuj-,zq wo,ah,yn	3	1	0
+h+,jk,l;,io,we,bn,xc,m-,sd-,y,u+,p,v,z,fg-,q,rt,a	6	2	0
+we-,rt,y+,u,io,p,a,sd,fg,h,jk,l;,z-,xc,v,bn,m-,we+	3	0	1
+qbsjp,aidty-,hm+,krgl,xv+,ezu,cnfw+,o	3	2	1
+qw,er+,ty,ui-,op,as-,df,gh,jk-,l,zx,cv,bn-,m	3	0	1
+ab c,defg-,hijkl,m,nopq,r,st uvw-,xyz	2	1	1
+abc+,de-,fghij,k-,lm+,no p,qrstu,vw xyz-	1	2	0
+cqeg,arsp-,iu,o,yj m,kfxv,wn+,zbldh+,t	4	0	1
+ef g+,hi,jkl,mnopq-,rst,uv,wxyz,ab	7	0	0
+er,ty,ui-,op,as,df,gh,jk,l,zx+,cv-,bn+,m-,er-	0	0	0
+fgh-,ijk+,lm nop,qr s,t,uv-,wx,y,z,q	7	0	0
+q,we,rt,y+,u-,io,p,a,sd,fg-,h,jk+,l;-,z+,xc,v,bn,m	16	0	1
+ui+,jk-,df+,ty+,er+,l,qw,op,cv-,bn,zx,m,gh,as	7	0	1
+q-,we,rt,y,u,io-,p+,a,sd,fg,h,jk+,l;,z,xc-,v,bn-,m	9	1	0
+vu,nl,jsaf,zpqx,icbr+,to,kge,hwy,d+,vu	9	1	1
+er,ty,ui+,op,as-,df,gh+,jk,l,zx,cv-,bn,m-,er-	7	0	0
+rt,fg,u,a,jk+,y-,we+,m+,io-,p,v,xc-,bn-,sd,q-,l;,h-,z-	2	1	0
+rz+,la bmp,t,ojun,ds xc+,qw,eigk,hfy,v	6	2	1
+z,p-,v-,rt,io-,we+,h,a,q,m-,jk+,y,l;,sd,xc,bn,fg-,u	14	2	1
+lw,etn,svqzr-,xg+,cd yjf,upia-,okhm,b	2	2	1
+qw,er,ty,ui,op,as-,df,gh+,jk+,l+,zx,cv,bn,m	3	1	0
+er-,ty,ui,op+,as-,df,gh,jk-,l+,zx,cv+,bn,m,ab	12	2	0
+abcd,ef ghi,jkl,m-,n,op-,qrstu-,vwxyz	0	0	1
+er,ty+,ui,op+,as,df,gh,jk,l-,zx-,cv-,bn,m,er	9	1	0
+fghi,jklm,n,op q,r,s,t,uv wx+,yz,q	3	1	1
+q,we,rt,y-,u,io,p,a,sd+,fg+,h+,jk,l;-,z+,xc,v,bn-,m	4	1	1
+q-,we-,rt+,y,u,io,p,a,sd,fg+,h,jk,l;,z-,xc,v-,bn+,m-,q-,we,rt,y,u,io,p,a,sd,fg+,h-,jk,l;,z,xc,v,bn+,m-,q,we+,rt+,y,u+,io+,p,a+,sd,fg,h-,jk-,l;,z+,xc+,v,bn,m+,q+,we,rt-,y,u,io,p,a,sd-,fg,h-,jk,l;,z,xc+,v,bn,m	37	2	0
+l,qw,ui+,cv-,ty-,df+,op,m-,er-,bn,zx+,jk+,gh,as	10	0	1
+we,fg-,a,u,sd-,q+,io,bn,y,m,jk,h,v,p,l;+,xc+,z-,rt+	16	0	1
+qw,er+,ty,ui,op-,as-,df+,gh-,jk,l,zx,cv+,bn,m	2	0	1
+xc,fg-,q,h,l;,a,p+,v,we,jk+,rt+,io,bn,m-,z,u,y,sd+	16	0	0
+abcd-,e,fg,hijk,lm-,nop,q+,rs,tu vw,xyz	8	2	1
+qw,er,ty,ui,op+,as+,df,gh,jk,l-,zx+,cv+,bn+,m+	5	2	1
+alxko,bvucf,g-,wjzqt,nhm+,p-,ri ey+,sd	3	0	1
+abcd,efgh+,ijkl,m+,nopqr,stu,vwxy,z	4	0	0
+h+,m,fg,rt,u,io,bn,jk-,q,p,l;+,we,y+,a+,xc,z,v-,sd	17	0	0
+qw-,er,ty,ui,op,as,df+,gh+,jk,l+,zx,cv,bn,m-,qw,er,ty,ui+,op+,as,df-,gh-,jk,l+,zx,cv,bn+,m,qw,er,ty-,ui+,op,as,df+,gh+,jk+,l-,zx,cv+,bn,m,qw-,er,ty+,ui-,op-,as-,df,gh+,jk,l,zx,cv,bn,m-	22	1	0
+h,y,a+,rt+,p,z,v,io,we+,m,q,u-,jk,xc,l;,fg,sd,bn	2	2	1
+vp-,uqn,fybmk,lergt-,s,h-,ax ci+,jd,woz+	1	0	0
+q,we-,rt,y+,u-,io,p+,a,sd,fg,h,jk+,l;-,z,xc,v+,bn,m	3	2	1
+qw,er-,ty+,ui,op-,as,df+,gh+,jk,l-,zx,cv,bn,m	6	1	0
+q-,we,rt+,y,u,io,p,a,sd+,fg+,h,jk-,l;+,z+,xc,v,bn-,m	17	1	1
+qw,er-,ty,ui-,op-,as+,df,gh-,jk-,l,zx+,cv-,bn,m+	8	2	1
+aciou+,xkg+,d,ply-,qv+,mf en+,zjhr,t,b+,s-,w-	0	1	1
+l-,gh,er,as,zx,df+,cv,m,ui,ty,bn,qw-,op,ab+	12	2	0
+u,xc,we,rt,bn,y-,l;,a,m+,h-,p,fg+,z-,v-,jk,io-,q+,sd	14	1	1
+p,u-,y+,h,q,rt,m,fg+,v,z,a,l;,jk-,sd-,io,xc,we-,p+	7	1	1
+q,we,rt-,y,u,io,p+,a-,sd-,fg-,h,jk,l;+,z+,xc-,v-,bn+,m+	6	1	0
+abc,de,fg hi-,jklmn-,opq-,rs-,tu vwx-,yz	5	0	1
+ef v-,t+,z,jyldk,xb c,as nwp+,m+,rih+,o-,uqg	2	2	1
+ty+,df-,as,cv,gh,l,m+,qw,ui+,bn,op+,er,jk,q	12	1	1
+io+,u,xc,bn,sd,y+,jk+,rt,m,z-,p-,a,q+,we,fg-,l;,v,h	17	0	1
+q,we,rt,y,u+,io,p,a,sd,fg-,h,jk,l;,z,xc-,v+,bn,m-	9	1	1
+q+,we,rt-,y,u,io+,p,a,sd,fg,h,jk,l;,z-,xc,v,bn,m	13	1	1
+qw-,er-,ty,ui,op-,as,df,gh,jk+,l+,zx-,cv,bn,m	9	1	0
+er-,ty+,ui,op,as+,df,gh,jk+,l-,zx,cv,bn,m-,q	12	1	0
+qw,er+,ty+,ui-,op+,as+,df,gh,jk-,l,zx,cv,bn,m	4	0	0
+roe+,i,hw b-,sf pkz+,t-,xglj+,vq,dnamc-,uy+	0	2	0
+qw-,er,ty-,ui,op-,as,df+,gh-,jk,l+,zx,cv+,bn,m+	6	0	0
+u,m+,sd-,fg,rt,we-,io-,l;+,xc,a,y,q,z+,v,bn,h+,jk,p-	17	2	0
+qw,er,ty,ui+,op+,as,df-,gh,jk+,l,zx,cv+,bn,m	11	2	0
+a,bc,de fgh,ijklm,nop,qrstu,vwx,yz	0	1	0
+ab c,de fgh,ij,kl-,mnopq,rstuv,wxy,z-	6	1	0
+q,we+,rt+,y-,u,io+,p,a,sd,fg+,h,jk,l;,z,xc,v,bn-,m+	13	1	0
+lx u,h-,o,res-,jimdv,af-,tq+,wnzc-,pbgy,k	2	2	1
+qw,er,ty-,ui,op,as,df,gh-,jk,l,zx,cv-,bn+,m-	8	2	0
+q+,we+,rt-,y,u+,io-,p,a,sd,fg-,h-,jk+,l;,z,xc+,v,bn-,m+	3	2	0
+gh-,df-,er-,as+,op+,qw,zx,jk,ui,l-,bn-,cv,ty,m	5	1	0
+cv,df-,ui,bn-,ty-,qw-,m,jk,as+,op,zx-,l,er,gh	8	0	0
+q-,we,rt,y,u,io,p,a,sd,fg-,h,jk+,l;,z+,xc+,v-,bn+,m	3	2	1
+q,we+,rt,y+,u,io-,p-,a,sd,fg,h,jk,l;+,z,xc-,v+,bn,m	16	2	0
+qw+,er+,ty,ui,op,as-,df,gh,jk,l+,zx,cv+,bn+,m	2	1	0
+h+,a,m,p,jk,v,fg,bn+,io+,l;,we-,rt,z,xc+,sd,u,y+,q	17	0	1
+yqki-,ojcxz,ldhtr,vse,nu bg,apw-,mf+	4	2	1
+ab-,cd,e-,fg hi-,jk,lmno+,pqrst,uvwx-,yz	7	1	1
+eyi-,phjfu-,wrvqa+,mx s,ld tz,cob,nkg	0	0	1
+bn,cv-,ty-,m,gh,qw,ui,as-,op,er,zx-,jk,l,df	11	1	1
+oub+,wsph-,gq,rxekv,lc+,fmna,idtzj-,y+	4	0	1
+abcde+,fghij+,klmn,opq,rs-,tu,vw+,xyz	7	2	1
+qw,er,ty-,ui-,op-,as,df,gh,jk,l,zx,cv+,bn-,m	7	0	1
+ui,zx,op+,gh-,jk,df-,bn+,m,qw,cv,l-,ty,as+,er+	9	2	0
+qw,er+,ty-,ui,op,as,df,gh,jk+,l-,zx,cv-,bn+,m	10	1	0
+ir,yjg,lqe-,czt,pfd,mu owa-,s,hnk,bvx	4	1	0
+uh,on-,bq,tw drm,ec,s,zk-,ig,j-,vya-,pxlf	4	2	1
+qw,er-,ty,ui,op-,as+,df,gh,jk,l,zx,cv,bn,m	13	0	0
+zx+,ui,ty+,as+,gh-,cv+,qw,m,jk-,op+,df,bn,er,l	11	2	0
+ef g+,hijkl,m-,no,p,qrs,tuv,wxyz-,ab-	2	2	0
+er+,ty,ui,op,as,df,gh,jk-,l-,zx,cv-,bn,m,er	5	1	0
+qw+,er,ty,ui-,op,as,df,gh,jk+,l,zx,cv,bn-,m	8	2	1
+abcd,efgh+,i,jk,lm no,pqrst,uv,wxyz	1	1	1
+mfsrq,yp+,ec bhz-,g,dkwol-,u,jantv+,ix-	7	0	0
+ab cd,e-,fghi,jk,lmn+,opqrs+,tu v,w,xyz-	2	1	1
+k,vwmef-,trc,yj,g,dps,izaq,bno,h+,uxl	3	0	1
+pilgu,fw-,xdetv,n,q-,koay-,rc,mb,js,hz,pilgu,fw,xdetv-,n,q+,koay+,rc,mb,js-,hz,pilgu,fw,xdetv+,n+,q,koay,rc,mb,js-,hz+,pilgu+,fw-,xd etv,n,q,koay,rc+,mb,js+,hz	13	1	1
+qw+,er-,ty,ui,op,as,df+,gh+,jk,l-,zx,cv,bn,m	9	2	1
+q-,we,rt,y,u,io,p,a,sd,fg+,h,jk,l;-,z-,xc-,v+,bn,m	16	1	0
+ab,cde,fghij,k-,l,m,nopq+,rst,uvw,xy z+,ab,cd e,fghij-,k-,l,m-,no pq-,rs t+,uvw-,xyz,ab-,cde,fghij+,k-,l,m+,nopq,rst,uv w,xyz,ab+,cde,fghij,k,l,m-,nopq-,rst,uvw,xy z+	29	0	0
+q-,we,rt,y+,u,io-,p+,a,sd,fg,h,jk+,l;,z,xc+,v,bn,m+	6	0	1
+io+,xc-,q+,rt-,jk+,we,bn,p,h,u-,sd,y,m,a,v,fg,l;,z-	6	1	0
+io,v-,y,fg,rt,sd,h,bn-,l;,xc,jk-,q,a,we+,u-,p-,z,m	2	2	1
+rt,h,io,q,m,we-,xc,a-,p,l;+,fg-,bn,u-,v+,jk,z,y,sd	17	0	0
+cv,qw+,er-,l,ui,df,bn-,m,jk-,ty,gh-,op,as-,q-	2	0	1
+bsg+,dkepn-,fl+,tx,jiw,hzqav,m-,uoc,q	2	2	0
+l;,jk,fg+,v,we,rt+,p,a,m-,y+,z,bn,xc,q+,h-,sd,io-,u-	7	2	1
+g+,niljh,upavf+,z,syxbo,wek+,t+,qcdm,r+	5	1	0
+ab cd,ef,ghij,k,l,mn,op q,rs tuv,w,x,yz	1	1	1
+we,rt,y,u,io,p,a+,sd,fg,h+,jk+,l;,z,xc,v+,bn,m,we	11	2	0
+l;,q+,z-,u,a,p,sd,we,rt+,h,y-,v-,io,m,jk,bn,fg,xc	11	2	1
+bn-,sd,h,m,v,we,z,fg,xc,a+,io,p,rt-,u,q,y+,jk,l;	0	2	0
+xc,rt-,bn,h-,we,v-,jk,l;+,p+,sd+,io,u-,m,fg,a,q,z,y	7	0	0
+a,bc-,d-,e,fgh,ij+,kl-,mno-,p,q-,r,st+,uv,wxyz+	13	2	0
+abcd,efg,hijk-,lmnop-,q,rstu,vw x,y,z	7	2	1
+abcd,ef,ghi-,jklm,nop,qrs,tuv-,wxy+,z+	2	2	0
+qw,er,ty-,ui,op,as+,df-,gh,jk,l,zx-,cv+,bn-,m	3	0	0
+qw,er,ty,ui-,op-,as+,df,gh+,jk-,l,zx,cv+,bn+,m	2	2	0
+ui,ty-,zx-,m,op,df,qw,jk,er,l,as,cv,bn-,gh	11	1	0
+a-,bc def,ghi+,jklmn-,opq,r+,stuv,wxyz	1	0	0
+bn+,sd,p,l;-,xc-,rt,v,q+,z-,y,io-,fg+,u,m+,jk,a,h,we	0	1	1
+gpkir,fe n+,u-,oxw,dj,zv sa,mcltb,hy,q	6	2	1
+cde+,fgh,ijk-,lm n-,o,p,qrstu+,vw xyz,q	2	2	1
+q-,we,rt-,y+,u,io,p,a+,sd,fg,h,jk+,l;-,z,xc,v,bn,m+	9	2	1
+bcd-,efgh,ij,k,l+,mno+,p,qr+,st,uv-,w-,xyz,bcd+	6	2	0
+fg,sd,q-,l;,u-,a,rt,v,z+,xc+,bn,h-,io,m+,we-,jk-,y+,p	4	2	0
+a+,we+,fg,l;-,jk-,p,q-,u-,rt+,h-,sd-,v+,io,bn,z,m+,xc,y+	2	2	1
+q,we,rt,y,u+,io,p+,a,sd-,fg-,h+,jk+,l;+,z-,xc,v,bn+,m	5	2	0
+qw-,er,ty-,ui,op-,as-,df,gh,jk-,l,zx+,cv,bn,m+	12	0	1
+a+,b-,cd-,ef-,ghij-,klmn+,opqr-,st-,uvwxy,z	2	2	1
+n,h,jupao,z,e,dr,gw tsy-,k,l+,mi cxf,vqb	5	1	1
+bm,kpz-,cnuaw,lh-,iedq-,sv,tx ryg,fo,j-	6	0	0
+eoq-,rbphj,y+,mgzd,s-,t-,vficx,knal,uw+	1	1	0
+abcd+,efgh-,ijk-,lm nop,qrst+,uv,wx yz	1	1	0
+ol msh+,ng+,re-,jaqfd-,xk,up cy+,t,wzvi-,b	2	0	1
+y-,fg+,rt,bn,we+,io,z,l;,xc+,jk,q-,sd,u-,m,a-,h,p,v-	9	2	1
+q+,we,rt,y,u,io-,p+,a,sd-,fg+,h+,jk,l;,z-,xc,v-,bn,m	15	0	1
+df,zx,bn-,l-,ty,gh+,er-,as-,op-,ui,m+,cv-,qw-,jk,df,zx-,bn,l,ty+,gh-,er,as,op,ui+,m-,cv-,qw,jk+,df-,zx,bn-,l,ty+,gh-,er,as,op-,ui-,m+,cv,qw,jk,df,zx+,bn+,l,ty+,gh,er+,as,op,ui,m-,cv-,qw,jk	17	2	0
+ab cde-,f-,gh ij-,k,lm n-,o+,pq,rstuv+,wxyz	0	0	0
+qw,er-,ty,ui+,op,as-,df+,gh,jk,l,zx,cv,bn-,m+	2	2	1
+qw-,er-,ty,ui,op,as,df,gh,jk,l,zx+,cv,bn,m+	4	2	0
+cd ef,ghi,jk,lmnop-,qrstu,vw+,xy-,z,cdef	7	0	1
+qw,er,ty,ui,op+,as-,df-,gh,jk,l,zx+,cv+,bn,m	12	1	1
+zx+,ui,qw,cv,ty,m+,df,op,er,bn,gh,l,as,jk	5	2	1
+q,we+,rt,y,u+,io,p,a,sd,fg,h,jk+,l;,z-,xc,v,bn,m+	0	1	1
+qw,er,ty,ui+,op,as-,df+,gh+,jk+,l+,zx-,cv-,bn,m,qw,er,ty,ui+,op,as,df+,gh,jk,l-,zx-,cv+,bn,m-,qw+,er,ty,ui+,op,as,df+,gh-,jk-,l,zx+,cv,bn-,m,qw+,er,ty+,ui-,op,as-,df-,gh,jk-,l,zx+,cv,bn-,m-	1	2	1
+kx vfl,tmd,i,z,eaqpo,csrg,wn,hb+,ju y+	4	2	0
+kxtm+,ei hdf,qp jw,cvysr,bul-,q-	3	0	0
+qw+,er,ty,ui,op+,as,df,gh+,jk+,l-,zx-,cv,bn,m	1	2	1
+q-,we,rt-,y,u,io+,p,a,sd,fg,h+,jk,l;+,z,xc,v,bn,m	6	2	0
+twpyv,z+,ea+,ib+,jfhm,gckod,rlqs-,u-,n-,x+	7	0	0
+df,cv,as,er,ui,zx,bn-,op,jk,qw,ty,gh,m,l	12	1	1
+io+,a,h,z,p,bn,q,m-,xc,rt,jk,sd,v,we,y+,l;,fg+,u	14	1	0
+bcde+,f,g,hi jk-,l,mn,op qr,stuv+,wxyz-,ab+	2	0	0
+abcde,fg h,i,jklmn-,opqr,stu,vw xy+,z	7	0	1
+qw,er-,ty,ui,op,as+,df+,gh+,jk,l-,zx-,cv,bn,m	1	1	1
+u,xc,y-,jk,l;,sd-,a,rt,h+,bn,fg+,io,z,q,p,m,we,v	10	2	0
+y,bn,xc,l;,p-,rt-,z-,u,m,q,we,fg,jk-,io,a,v,sd,y	12	2	0
+qw-,er,ty,ui,op,as-,df,gh+,jk,l-,zx,cv,bn+,m+	5	2	1
+qw-,er,ty,ui+,op+,as,df-,gh-,jk,l,zx-,cv-,bn-,m	3	0	1
+u,xc,rt-,fg-,bn,sd+,v+,a-,jk+,l;+,we,y+,z-,io,m,h,q,p	6	0	1
+omge,pl-,tsaxd,w-,rz h,nquk,v-,ybc,ifj-	1	1	1
+ui,qw,l,bn-,zx+,ty-,op,jk+,m+,cv,gh,as-,er,df	11	0	0
+abcd-,efgh,ijklm,nopq,rst,uv-,wx-,yz	4	1	1
+zusq-,m,gk+,xl hci,dtryv,b,a,joew+,n-,fp-	8	1	0
+q+,h+,y-,fg,p-,we,bn,v,l;+,rt,z,m-,u,io,jk,a,sd,q	14	0	1
+ulvy-,fq z,xosnk,hd cma,eb,g,wjt,pi,r	4	2	0
+we,rt,y,u,io,p-,a,sd-,fg-,h,jk-,l;+,z+,xc,v+,bn,m-,q-	6	0	1
+as-,jk-,op-,gh,df+,er+,cv-,bn,qw,m,ty-,ui,zx,l-	12	0	1
+l;+,io,h,u,v,rt+,we,m+,a-,fg-,jk-,bn-,xc-,p,q+,sd+,z,y	1	2	1
+v,bn-,m,l;,we,rt,sd,a,u,fg-,p,z,xc-,q+,jk-,h,y+,io+	5	0	0
+h+,fg,m+,jk,bn-,z-,sd-,u,p,we,l;-,rt+,y-,xc,io,a,q,v	3	0	1
+qw-,er+,ty,ui,op-,as-,df,gh,jk-,l,zx,cv,bn+,m+	9	2	0
+we+,a,rt,jk,u-,io+,v,q,p,bn-,fg,l;,h+,sd,y,z+,m,ab-	17	0	1
+yd,i+,n+,t,osvf,m+,qwkjg+,xcz-,b,ur,eh+,l+,ap-	0	1	0
+q,we,rt,y,u,io-,p,a,sd-,fg-,h,jk,l;,z+,xc+,v,bn+,m	3	1	0
+qw-,er,ty,ui-,op+,as,df,gh,jk+,l,zx,cv,bn-,m	0	1	1
+jg-,y,ek+,fvom,prxwu,nqc+,al bh+,s,zd,it	5	0	1
+qw,er,ty,ui,op,as+,df,gh+,jk,l,zx-,cv+,bn,m	13	1	0
+bn-,xc,fg,m,z-,a,we+,jk+,q,io,v+,u+,h+,sd,y,p,rt,l;	3	0	0
+df-,jk,zx,l-,er,m+,op,ui,gh-,ty,bn,qw,as,cv	7	0	0
+er,ty,ui,op,as,df+,gh+,jk+,l,zx,cv+,bn+,m,q	0	2	1
+abc+,d,ef-,ghi,jklm-,no,pq-,rs tuv,wxy,z	7	1	1
+we,rt-,y+,u,io,p,a,sd+,fg+,h,jk,l;,z,xc,v+,bn,m+,q	5	2	1
+b,cde+,fghij-,kl mno,pqr+,stu+,vw+,xyz+,ab	1	0	0
+qw,er+,ty,ui+,op,as,df+,gh,jk,l,zx,cv,bn,m-	11	2	0
+tb s+,cy lwj,aqf,n,rd uxk+,io,zg,ehpvm-	4	2	1
+d,ef ghi,jkl,m+,n-,opqr-,st-,uvw-,xyz,ab	2	0	1
+z,l;,xc,a,rt+,u,v,jk+,p,y,q,m+,io+,fg,we-,h,bn+,sd	9	1	1
+bn,we,q,jk+,m,u,p,h-,rt,a,sd+,fg-,l;+,xc,v-,io,z+,bn	7	0	1
+er,ty+,ui-,op,as+,df,gh,jk,l+,zx,cv,bn,m+,q	12	1	1
+ab-,cde,fg,hi-,jkl,m,nop,q,rs t,uvwx,yz+	9	1	0
+h+,rnzge,abs,ko+,u,pt xjf-,yv,lq,q+	3	1	0
+uxm,v,f-,rts,iakgl-,pz-,dn ejo+,yhw-,b-,qc	9	0	1
+gh-,zx,qw,m,ui,l,op,bn,ty,as+,cv+,jk-,er,df	4	0	0
+ab,cdefg-,hijk-,lmn-,opqrs,tuvw,xyz	5	0	1
+sz muv,gbyxn,aw oc+,pl,hj+,kiet-,q,df,r-	6	0	0
+jk,sd-,bn-,q,we,y,m,z+,p,l;,a+,io,fg+,v,h,xc+,u,jk	13	2	0
+defgh+,i-,jklm,no pq+,r+,st-,uv wxy+,z+,de fgh+	2	2	1
+ej yo,awr+,hzts+,fdqlb,pvx,cgmi,un k+	0	1	0
+i,v,gr tox-,dk+,n,pquz,sl mw-,ba jc+,yhef-	1	1	1
+q,we,rt,y,u+,io,p,a,sd,fg,h,jk+,l;-,z,xc,v,bn,m	2	1	1
+bn,df-,l-,as,qw,ty-,op,zx,m,ui+,er,jk+,cv,gh	4	0	0
+abcde-,fghi,jkl-,mn,op q+,rstuv,wx y-,z	3	2	0
+ui-,bn-,er,l,cv,df,zx,ty,op+,jk,m-,gh-,as,ab	4	1	0
+jznu,m,flip+,oabt-,wydv,hg qxe,rs ck	1	1	0
+a,b-,cdef+,ghijk,lm nop,qrs,t-,uv w,xyz	1	1	1
+q,we,rt,y+,u,io,p+,a,sd,fg,h+,jk+,l;+,z+,xc+,v+,bn+,m	14	1	0
+io,p-,fg,y-,v,h,u,l;,we-,m,sd+,jk+,xc+,a+,z+,bn,rt+,ab	11	2	0
+ab,cdef,ghij,k-,l+,m,no+,pqrs,tuvwx,y+,z	3	1	1
+bn,xc,p+,we,io-,l;+,q,m,fg,a,h,v+,y,u,z-,jk,rt,sd+	4	2	0
+n,o,mpyve-,uc,z-,biakf,xdrwh-,ljsq+,tg	7	1	0
+bn,h,jk,sd,rt,xc,v+,z+,p,io,q,fg+,u,we,m,l;,a,y	15	0	0
+qw,cv,df-,er-,op,gh,m,ty,jk+,zx,bn+,ui,l+,as	10	2	0
+gh-,l-,bn-,op,zx-,df+,as,ty-,m,er,qw,jk-,cv,ui	4	1	1
+aixbd-,ngrtj,s,lyhm-,qpo,zcu+,vf,q	6	2	0
+er,df,ui,op,l,ty,m,bn-,qw+,jk+,zx-,cv,gh,as	12	1	0
+zjrs,qlu,v,dw+,i,ye k,xhf,obmp+,n,at-,cg,zjrs,qlu,v,dw,i-,yek,xh f,obmp,n,at,cg,zjrs,ql u+,v-,dw,i-,ye k,xhf-,ob mp-,n-,at+,cg-,zjrs+,qlu,v,dw,i,yek,xhf,ob mp,n-,at-,cg	35	0	1
+gh,op,as,cv,er+,df,m,ty,ui-,zx,qw-,l-,bn+,jk	5	2	0
+qw-,m-,er-,ty,cv,op,gh+,ui,as+,jk+,df-,zx,bn-,l	10	0	1
+kmv,zfs,wt,i,y+,ubo,je qn-,gl,drxac,hp	3	2	0
+fmon-,qtg-,jpeab,uzyh,xr,cl,idwk,vs	0	0	0
+zx,df+,er,ui+,qw+,cv,as+,bn,op+,m+,jk+,l,gh,ty-	2	1	0
+ab,cde,fghij+,kl,mnop+,qrs,t+,u,vw,xy,z	9	0	1
+a-,p,io+,bn,m-,z,q,xc-,y-,we-,sd-,l;+,jk-,rt,u-,v,h,fg	16	0	1
+ab+,cd,efgh,i,jk,lm,nopq,r,stuvw,xyz-	5	1	1
+m,io-,a,u,xc,fg+,z-,p+,l;,jk,v,y-,sd,rt,bn+,h,q,we+	12	1	1
+y,we,l;-,xc+,q+,jk,h,m,z-,rt,sd,p,v,io,fg,bn-,a,u	14	2	0
+l;+,jk+,bn,q+,a+,m+,v-,sd,rt,u,io,p-,y,z,h,fg,we-,xc+	13	1	1
+qw-,er,ty,ui,op-,as,df,gh,jk,l,zx,cv,bn,m-	10	2	0
+qw+,zx+,op,jk,as,ty,cv+,ui,gh,df,bn,er,l,m-	8	2	1
+zgf,t-,dbxej,s,c-,ruk,v+,iml,o,wqhyp-,na	8	2	1
+nq,t+,c,g,r,dv+,jb,l,fzaxk-,ue-,y,wm,sohip-	0	2	0
+d+,iy toz-,ag b-,kje,lv,mfqx,spnh+,wur,c	8	1	0
+p,xc+,z,sd,v,fg,h,io,m,rt+,y,q,bn,a,l;,we,jk+,u	14	1	1
+ab,cdef,gh,ij kl,m,no,p,qrstu,vwx,y,z	6	1	0
+abc,defg,hi-,jkl,mnopq,rstu,vwxyz+	5	2	1
+ty-,op+,ui-,bn+,cv,zx+,m,er+,as-,jk-,df,l,gh,qw-	8	2	1
+h-,a-,xc,bn,jk,z+,u-,we,l;,p,y+,fg-,v-,rt,m,q-,sd,io-	11	2	0
+abc,def-,g+,h,ij,klm,nopq,r,stuv+,w-,xyz+	8	2	0
+qw,er,ty,ui+,op+,as-,df,gh,jk,l,zx,cv,bn-,m	0	2	0
+buf,oljzv-,xq,m,adt,kiy,gsc+,n,wehpr	7	2	1
+a+,bcde-,fghij,kl mn,opq+,rs,t,uv,wxyz	6	0	0
+cdef-,g-,hij-,klmn,op-,q,rstuv-,wxy+,z+,ab-	9	0	1
+abc+,def-,gh ij,kl,mnop-,qr s,t,uvw-,xy,z	0	1	0
+gl-,kc-,psh,oj b+,xaf,n,vrdu,m-,tzqe,yiw	5	2	0
+xc+,y,p+,v-,io,q-,a,rt+,bn-,u,z,h,we,fg,sd,m,jk-,l;-,xc,y,p,v,io,q-,a,rt,bn+,u,z,h-,we,fg,sd+,m+,jk,l;,xc,y+,p,v,io+,q+,a,rt+,bn+,u,z,h,we,fg,sd,m,jk+,l;-,xc,y-,p+,v,io+,q-,a-,rt+,bn,u,z,h,we,fg-,sd,m+,jk,l;-	0	2	1
+m-,l,as,zx,gh,qw+,ty,op,jk-,ui+,er,df+,bn+,cv-	3	1	0
+qw,op+,l+,gh-,m+,bn+,zx,ui,df,er+,as+,jk,ty,cv	5	0	0
+x-,cv q+,pzuog-,rjky,slwhe,bina-,mftd	3	1	1
+er,ty,ui+,op+,as,df,gh-,jk,l,zx,cv-,bn,m-,q-	5	0	0
+we-,rt+,y,u,io,p-,a,sd,fg,h,jk-,l;,z-,xc,v+,bn-,m,q+	9	1	0
+gh,qw-,er-,jk+,ty,zx,l,m,cv,df,bn,op,ui+,as	5	2	0
+vhkj,rg c+,bw t,f-,lnsy-,xm-,i+,eqdpu-,azo	8	2	0
+ab cd-,e,fg,h,ij+,klmno,pq rs,tuvw,xyz+	0	0	1
+a-,b-,cdef+,g,h,ijk,lm n-,op+,qrst,uv,wxyz	6	2	0
+b-,gfav-,cht+,jw,z,om-,nd ur,lspk,ye,ix q+	2	1	0

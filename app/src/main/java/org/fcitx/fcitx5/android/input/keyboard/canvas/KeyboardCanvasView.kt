@@ -22,6 +22,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import androidx.annotation.VisibleForTesting
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityEventCompat
@@ -29,6 +30,8 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import org.fcitx.fcitx5.android.data.theme.BoardImages
 import org.fcitx.fcitx5.android.data.theme.PackDrawGuard
+import org.fcitx.fcitx5.android.engine.rs.RustSceneA11y
+import org.fcitx.fcitx5.android.engine.rs.RustToldKeys
 import org.fcitx.fcitx5.android.input.PictureHost
 import org.fcitx.fcitx5.android.input.keyboard.HandwritingMode
 import org.fcitx.fcitx5.android.input.scene.CanvasFrame
@@ -84,7 +87,7 @@ class KeyboardCanvasView(
 
     // recorded once each, kept across scenes where the same. [down], [state] and [said] travel with the key,
     // so a scene remade for a typed key looks up nothing by name
-    private class Faces(val node: KeyNode, val state: String?, val said: String?) {
+    private class Faces(val node: KeyNode) {
         var normal: RenderNode? = null
         var pressed: RenderNode? = null
         var down = false
@@ -213,10 +216,8 @@ class KeyboardCanvasView(
             built = s
             pack = drawn.pack
             scenePack = drawn.pack
-            var said: MutableList<Int>? = null
-            var worded: MutableList<Int>? = null
             faces = s.keys.mapIndexed { i, k ->
-                val f = Faces(k, SceneA11y.state(k.role, k.states, k.actions["long-press"]), SceneA11y.of(k, ::stringNamed).description)
+                val f = Faces(k)
                 val was = old.getOrNull(i)?.takeIf { it.of(k) } ?: old.firstOrNull { it.of(k) }
                 if (was != null) {
                     f.down = was.down
@@ -229,8 +230,6 @@ class KeyboardCanvasView(
                         // a state change (Shift, locked) crossfades; a new layout or relabel in the same state shows at once
                         crossFade(was, f, repainted || was.node.states == k.states || was.node.bounds != k.bounds)
                     }
-                    if (was.state != f.state) (said ?: ArrayList<Int>().also { said = it }) += i
-                    if (was.said != f.said) (worded ?: ArrayList<Int>().also { worded = it }) += i
                 }
                 f
             }
@@ -243,11 +242,25 @@ class KeyboardCanvasView(
             speech.reading.clear()
             speech.invalidateRoot()
             // as a view's state description: TalkBack reads it out when the key has focus
-            said?.forEach { speech.invalidateVirtualView(it, AccessibilityEventCompat.CONTENT_CHANGE_TYPE_STATE_DESCRIPTION) }
-            worded?.forEach { speech.invalidateVirtualView(it, AccessibilityEventCompat.CONTENT_CHANGE_TYPE_CONTENT_DESCRIPTION) }
+            tellChanges(old, s.keys)
             host.built(s)
             return s
         }
+
+    // what a screen reader was told of the keys, kept only while one is on
+    private val told = RustToldKeys()
+
+    private val accessibility = context.getSystemService(AccessibilityManager::class.java)
+
+    private fun tellChanges(old: List<Faces>, keys: List<KeyNode>) {
+        if (accessibility?.isEnabled != true) {
+            told.forget()
+            return
+        }
+        val changed = told.changed(old.map { it.node }, keys, ::stringNamed)
+        changed.states.forEach { speech.invalidateVirtualView(it, AccessibilityEventCompat.CONTENT_CHANGE_TYPE_STATE_DESCRIPTION) }
+        changed.words.forEach { speech.invalidateVirtualView(it, AccessibilityEventCompat.CONTENT_CHANGE_TYPE_CONTENT_DESCRIPTION) }
+    }
 
     fun invalidateScene() {
         dirty = true
@@ -665,10 +678,10 @@ class KeyboardCanvasView(
     fun alt(id: String, copy: Int = 0): String? = keyAt(id, copy)?.alt?.takeIf { it.isNotEmpty() }
 
     @VisibleForTesting
-    fun spoken(id: String, copy: Int = 0): String? = keyAt(id, copy)?.let { SceneA11y.of(it, ::stringNamed).description }
+    fun spoken(id: String, copy: Int = 0): String? = keyAt(id, copy)?.let { RustSceneA11y.description(it, ::stringNamed) }
 
     @VisibleForTesting
-    fun enabled(id: String, copy: Int = 0): Boolean = keyAt(id, copy)?.let { SceneA11y.of(it, ::stringNamed).enabled && host.key(it)?.keyEnabled != false } == true
+    fun enabled(id: String, copy: Int = 0): Boolean = keyAt(id, copy)?.let { a11y(it).enabled } == true
 
     @VisibleForTesting
     fun click(id: String, copy: Int = 0): Boolean = keyAt(id, copy)?.let(host::key)?.click() == true
@@ -707,11 +720,8 @@ class KeyboardCanvasView(
 
     /** Click and long click are the key's own, as a view's performClick and performLongClick were. */
     private inner class Speech : ExploreByTouchHelper(this) {
-        override fun getVirtualViewAt(x: Float, y: Float): Int {
-            val s = current ?: return INVALID_ID
-            val k = s.keyAt(x.toDouble(), y.toDouble()) ?: return INVALID_ID
-            return s.keys.indexOf(k)
-        }
+        override fun getVirtualViewAt(x: Float, y: Float): Int =
+            current?.run { keyAt(x.toDouble(), y.toDouble())?.let(keys::indexOf) } ?: INVALID_ID
 
         override fun getVisibleVirtualViews(virtualViewIds: MutableList<Int>) {
             current?.keys?.indices?.forEach { virtualViewIds += it }
@@ -726,24 +736,24 @@ class KeyboardCanvasView(
                 node.setBoundsInParent(Rect())
                 return
             }
-            val said = SceneA11y.of(k, host.board, ::stringNamed)
+            val drawn = a11y(k)
+            val said = drawn.said
             node.text = said.text
             node.contentDescription = said.description
             node.className = SceneA11y.CLASS_NAME
             val b = k.bounds
             @Suppress("DEPRECATION")
-            node.setBoundsInParent(Rect(b.left.roundToInt(), b.top.roundToInt(), b.right.roundToInt(), b.bottom.roundToInt()))
+            node.setBoundsInParent(drawn.bounds.let { Rect(it[0], it[1], it[2], it[3]) })
             node.setBoundsInScreen(onScreen(b.left, b.top, b.right, b.bottom))
             said.resourceName?.let { node.viewIdResourceName = "$resourcePackage:id/$it" }
             node.stateDescription = said.state
             node.extras.putString(SceneA11y.EXTRA_KEY, said.id)
             said.alt?.let { node.extras.putString(SceneA11y.EXTRA_ALT, it) }
-            val key = host.key(k)
-            node.isEnabled = said.enabled && key?.keyEnabled != false
-            node.isClickable = key != null
-            node.isLongClickable = key?.longClickable == true
-            if (node.isEnabled && node.isClickable) node.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK)
-            if (node.isEnabled && node.isLongClickable) {
+            node.isEnabled = drawn.enabled
+            node.isClickable = drawn.clickable
+            node.isLongClickable = drawn.longClickable
+            if (drawn.clicks) node.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK)
+            if (drawn.longClicks) {
                 node.addAction(
                     said.longClick?.let { AccessibilityNodeInfoCompat.AccessibilityActionCompat(AccessibilityNodeInfoCompat.ACTION_LONG_CLICK, it) }
                         ?: AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
@@ -755,20 +765,22 @@ class KeyboardCanvasView(
         val reading = NodeReading({ resources.configuration.locales[0] }, ::sendEventForVirtualView)
 
         override fun onPopulateEventForVirtualView(virtualViewId: Int, event: AccessibilityEvent) {
-            reading.populate(virtualViewId, current?.keys?.getOrNull(virtualViewId)?.let { SceneA11y.of(it, ::stringNamed).description }, event)
+            reading.populate(virtualViewId, current?.keys?.getOrNull(virtualViewId)?.let { RustSceneA11y.description(it, ::stringNamed) }, event)
         }
 
         override fun onPerformActionForVirtualView(virtualViewId: Int, action: Int, arguments: Bundle?): Boolean {
             val k = current?.keys?.getOrNull(virtualViewId) ?: return false
-            reading.perform(virtualViewId, SceneA11y.of(k, ::stringNamed).description, action, arguments)?.let { return it }
-            val key = host.key(k)?.takeIf { it.keyEnabled && KeyState.Disabled !in k.states } ?: return false
+            val drawn = a11y(k)
+            reading.perform(virtualViewId, drawn.said.description, action, arguments)?.let { return it }
             return when (action) {
-                AccessibilityNodeInfoCompat.ACTION_CLICK -> true.also { key.click(KeyRef.scene(k.id, k.copy)) }
-                AccessibilityNodeInfoCompat.ACTION_LONG_CLICK -> key.longClickable.also { if (it) key.longClick(KeyRef.scene(k.id, k.copy)) }
+                AccessibilityNodeInfoCompat.ACTION_CLICK -> drawn.clicks.also { if (it) host.key(k)?.click(KeyRef.scene(k.id, k.copy)) }
+                AccessibilityNodeInfoCompat.ACTION_LONG_CLICK -> drawn.longClicks.also { if (it) host.key(k)?.longClick(KeyRef.scene(k.id, k.copy)) }
                 else -> false
             }
         }
     }
+
+    private fun a11y(k: KeyNode) = RustSceneA11y.node(k, host.board, host.key(k)?.let { SceneA11y.Taps(it.keyEnabled, it.longClickable) }, ::stringNamed)
 
     private val resourcePackage: String by lazy { resources.getResourcePackageName(org.fcitx.fcitx5.android.R.id.keyboard_view) }
 

@@ -52,6 +52,7 @@ pub mod punctuation;
 pub mod quickphrase;
 pub mod quickphrase_book;
 pub mod quickphrase_keys;
+pub mod quickphrase_store;
 pub mod quickphrase_table;
 pub mod status_area;
 pub mod temp_mode;

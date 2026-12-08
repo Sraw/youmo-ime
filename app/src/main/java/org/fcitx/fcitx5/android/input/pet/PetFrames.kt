@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.Rect
 import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.data.theme.ThemeAssets
+import org.fcitx.fcitx5.android.engine.rs.RustPetHit
 import org.fcitx.fcitx5.android.scene.pet.Pet
 import org.fcitx.fcitx5.android.scene.pet.PetLimits
 import org.fcitx.fcitx5.android.scene.pet.PetState
@@ -29,17 +30,17 @@ class PetFrames private constructor(
     fun sheet(name: PetState.Name): Sheet? = sheets[name.ordinal]
 
     /** Where any frame draws in its box, in cells of [cellPx] ([hit]): set off the main thread before the frames are handed over. */
-    var hit: List<PetHitShape.Cells> = emptyList()
+    var hit: RustPetHit = RustPetHit.None
         private set
     var cellPx = 0
         private set
 
     // a pixel more than half opaque is the pet's; each frame drawn as onDraw does, the cells it covers taken
-    private fun hitOf(boxPx: Int, cell: Int): List<PetHitShape.Cells> {
+    private fun hitOf(boxPx: Int, cell: Int): RustPetHit {
         val n = (boxPx + cell - 1) / cell
         val drawn = BooleanArray(n * n)
         for (sheet in sheets) if (sheet != null) mark(sheet, boxPx, cell, n, drawn)
-        return PetHitShape.of(n, n) { c, r -> drawn[r * n + c] }
+        return RustPetHit.of(n, n, drawn)
     }
 
     private fun mark(sheet: Sheet, boxPx: Int, cell: Int, n: Int, drawn: BooleanArray) {

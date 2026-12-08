@@ -21,7 +21,13 @@ enum class FavoritesEmpty { LongPressARecent, TurnOnHistory, LimitIsZero }
 
 enum class ClipboardAction { Favorite, Unfavorite, MoveFirst, Split, Edit, SaveQuickPhrase, Share, Delete }
 
+/** What is said of a favourite no longer one. */
+enum class Unfavorited { Dropped, Moved, Merged }
+
 object ClipboardPages {
+
+    /** In TalkBack's actions menu without the long press. */
+    val A11Y_ACTIONS = setOf(ClipboardAction.Favorite, ClipboardAction.Unfavorite, ClipboardAction.MoveFirst)
 
     /**
      * [remembered] unless something was copied since the panel was left ([copiesAtLeave] counts copies taken; both
@@ -53,10 +59,21 @@ object ClipboardPages {
     /** With 粘贴后回到键盘 off a paste stays anyway: no lock to offer. */
     fun showsLock(returnAfterPaste: Boolean): Boolean = returnAfterPaste
 
-    /** What a search looks through: the page it was opened on first; 最近 only while the history is on, as its page shows. */
-    fun <T> searched(page: ClipboardPage, listening: Boolean, recent: List<T>, favorites: List<T>): List<T> {
+    /**
+     * What a search looks through: the page it was opened on first; 最近 only while the history is on, as its page shows;
+     * each [text] once. None [masked]: dots found by letters would give away what they hide.
+     */
+    fun <T> searched(page: ClipboardPage, listening: Boolean, recent: List<T>, favorites: List<T>, masked: (T) -> Boolean, text: (T) -> String): List<T> {
         val shownRecent = if (listening) recent else emptyList()
-        return if (page == ClipboardPage.Favorites) favorites + shownRecent else shownRecent + favorites
+        val all = if (page == ClipboardPage.Favorites) favorites + shownRecent else shownRecent + favorites
+        return all.filterNot(masked).distinctBy(text)
+    }
+
+    /** [moved] to 最近, or there already; [dropped] where 最近 would hide it: the history off or its limit 0. */
+    fun unfavorited(dropped: Boolean, moved: Boolean): Unfavorited = when {
+        dropped -> Unfavorited.Dropped
+        moved -> Unfavorited.Moved
+        else -> Unfavorited.Merged
     }
 
     /**

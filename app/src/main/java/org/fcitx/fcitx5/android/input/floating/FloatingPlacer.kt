@@ -6,13 +6,27 @@ package org.fcitx.fcitx5.android.input.floating
 
 import android.graphics.Rect
 import android.view.View
+import org.fcitx.fcitx5.android.engine.rs.RustFloating
+import org.fcitx.fcitx5.android.engine.rs.RustFloatingDrag
 import org.fcitx.fcitx5.android.input.floating.FloatingKeyboard.Spot
 import splitties.dimensions.dp
 
 /** Laid out at the bottom and moved by translation, so a drag lays nothing out again. */
 class FloatingPlacer(private val parent: View, private val view: View, private val landscape: Boolean) {
 
-    private var spot = FloatingStore.spot(landscape)
+    // a share of its room each way: no object a move of the finger
+    private var spotX = 0f
+    private var spotY = 0f
+    private var spot: Spot
+        get() = Spot(spotX, spotY)
+        set(value) {
+            spotX = value.x
+            spotY = value.y
+        }
+
+    init {
+        spot = FloatingStore.spot(landscape)
+    }
 
     var bottomInset = 0
         set(value) {
@@ -30,14 +44,15 @@ class FloatingPlacer(private val parent: View, private val view: View, private v
 
     val dragging get() = moved
 
-    private val dock = FloatingDrag(view.context.dp(DOCK_SLOP_DP).toFloat())
+    private val dock = RustFloatingDrag(view.context.dp(DOCK_SLOP_DP).toFloat())
 
     // the docking zone's mark shows there
     private val markHeight = view.context.dp(DOCK_MARK_DP)
 
     var onZone: (Boolean) -> Unit = {}
 
-    var onPlaced: () -> Unit = {}
+    /** Told whether a resize would now grow it down, where that is known. */
+    var onPlaced: (growsDown: Boolean?) -> Unit = {}
 
     private val location = IntArray(2)
 
@@ -45,26 +60,33 @@ class FloatingPlacer(private val parent: View, private val view: View, private v
     val room get() = (parent.height - bottomInset - topInset - markHeight).toFloat()
 
     fun place() {
-        val (left, top) = FloatingKeyboard.place(spot, view.width.toFloat(), view.height.toFloat(), parent.width.toFloat(), room)
-        view.translationX = left - view.left
-        view.translationY = top + topInset - view.top
-        onPlaced()
+        val (left, top) = RustFloating.place(spot, view.width.toFloat(), view.height.toFloat(), parent.width.toFloat(), room)
+        placeAt(left, top, null)
     }
 
-    fun drag(dx: Float, dy: Float) {
-        val left = view.left + view.translationX + dx
+    private fun placeAt(left: Float, top: Float, growsDown: Boolean?) {
+        view.translationX = left - view.left
+        view.translationY = top + topInset - view.top
+        onPlaced(growsDown)
+    }
+
+    fun drag(dx: Float, dy: Float, handleBottom: Boolean) {
         val was = dock.inZone
-        val top = dock.move(view.top + view.translationY - topInset, dy, (room - view.height).coerceAtLeast(0f))
-        spot = FloatingKeyboard.spot(left, top, view.width.toFloat(), view.height.toFloat(), parent.width.toFloat(), room)
+        dock.move(
+            view.left + view.translationX + dx, view.top + view.translationY - topInset, dy,
+            view.width.toFloat(), view.height.toFloat(), parent.width.toFloat(), room, topInset.toFloat(), view.top.toFloat(), handleBottom,
+        )
+        spotX = dock.spotX
+        spotY = dock.spotY
         moved = true
         // the service's touchable region is asked anew with it
-        place()
+        placeAt(dock.left, dock.top, dock.growsDown)
         if (dock.inZone != was) onZone(dock.inZone)
     }
 
     /** Laid out first: its size is not known before. [keep]: the finger lifted before it was laid out. */
     fun grabbed(fingerX: Float, fingerY: Float, gripX: Float, gripY: Float, keep: Boolean) {
-        spot = FloatingKeyboard.underFinger(fingerX, fingerY - topInset, gripX, gripY, view.width.toFloat(), view.height.toFloat(), parent.width.toFloat(), room)
+        spot = RustFloating.underFinger(fingerX, fingerY - topInset, gripX, gripY, view.width.toFloat(), view.height.toFloat(), parent.width.toFloat(), room)
         place()
         // the finger below where it can go (the docked grip is lower): taken up first, the grip then under it.
         // Kept, no finger is down: the next drag starts afresh, else it stuck for the slack
@@ -91,7 +113,7 @@ class FloatingPlacer(private val parent: View, private val view: View, private v
 
     /** In the room: from [topInset]. */
     fun resized(left: Float, top: Float, w: Float, h: Float) {
-        spot = FloatingKeyboard.spot(left, top, w, h, parent.width.toFloat(), room)
+        spot = RustFloating.spot(left, top, w, h, parent.width.toFloat(), room)
     }
 
     fun keep() = FloatingStore.keepSpot(landscape, spot)

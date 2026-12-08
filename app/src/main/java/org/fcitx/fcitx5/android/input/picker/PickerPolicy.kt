@@ -6,6 +6,7 @@
 package org.fcitx.fcitx5.android.input.picker
 
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.rs.RustPickerPopups
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef
 import org.fcitx.fcitx5.android.input.popup.EmojiModifier
 
@@ -39,7 +40,7 @@ class DefaultPickerPolicy : PickerPolicy {
     override fun transform(raw: String) = raw
     // committed as shown as the cell is
     override fun popup(raw: String): KeyDef.Popup.Keyboard? =
-        PickerLongPress[raw]?.let { KeyDef.Popup.Keyboard.Explicit(it, asIs = true) }
+        RustPickerPopups.symbol(raw)?.let { KeyDef.Popup.Keyboard.Explicit(it, asIs = true) }
 
     override fun invalidateKey() = Unit
 }

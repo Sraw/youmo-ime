@@ -11,7 +11,7 @@ use youmo_scene::keys::scroll_defaults::{self, MERGED, ScrollItem};
 use youmo_scene::kt::{OBuild, OMap, oget, oput};
 use youmo_scene::skin::text::lines;
 
-use crate::key_lists::{clip, is_blank, rejects, trim_end, trimmed};
+use crate::key_lists::{clip, is_blank, rejects, trim_end, trimmed, version_of};
 use crate::shortcut::{Group, KeyCommand, escape, unescape};
 
 pub const HEADER: &str = "@1";
@@ -114,12 +114,10 @@ impl ScrollListStore {
     /// Not this format, or nothing: none set.
     pub fn parse(text: &str) -> Self {
         let mut lines = lines(trimmed(text));
-        let version = lines.next().and_then(|l| trim_end(l).strip_prefix('@')).unwrap_or("");
-        if version.is_empty() || !version.bytes().all(|b| b.is_ascii_digit()) {
+        let Some(version) = lines.next().and_then(|l| version_of(trim_end(l))) else {
             return Self::default();
-        }
-        // past a number is still a later version's, never one to write over
-        if version.parse::<i32>().unwrap_or(i32::MAX) > 1 {
+        };
+        if version > 1 {
             return Self { newer: Some(text.into()), ..Default::default() };
         }
         let mut lists = OBuild::new();

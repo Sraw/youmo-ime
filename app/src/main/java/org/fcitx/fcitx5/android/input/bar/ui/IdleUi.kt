@@ -21,6 +21,8 @@ import android.widget.ProgressBar
 import android.widget.ViewAnimator
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustBarRules
+import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.input.bar.BarIconDrawables
 import org.fcitx.fcitx5.android.input.bar.BarIcons
 import org.fcitx.fcitx5.android.input.bar.IdleUiPolicy.Display
@@ -223,12 +225,12 @@ class IdleUi(
     private fun sizeCells() {
         val layout = arranged ?: return
         val preferred = ctx.dp(KawaiiBarComponent.buttonWidthDp(ctx))
-        val cell = layout.slots(root.width, preferred).cellPx
+        val cell = RustBarRules.slots(layout, root.width, preferred).cellPx
         val startCells = cells(petStartPx - cell, cell)
         val endCells = cells(petEndPx - cell, cell)
         val start = startCells * cell
         val end = endCells * cell
-        val s = layout.slots(root.width, preferred, startCells + endCells)
+        val s = RustBarRules.slots(layout, root.width, preferred, startCells + endCells)
         slots = s
         buttonsUi.cellPx = cell
         (listOf<View>(menuButton) + (0 until pinnedBar.childCount).map(pinnedBar::getChildAt)).forEach {
@@ -440,7 +442,7 @@ class IdleUi(
         menuButton.apply {
             if (targetRotation == iconRotation) return
             iconAnimate().cancel()
-            val ms = if (instant) 0L else Motion.Medium.enter(motionSettings())
+            val ms = if (instant) 0L else RustMotion.enter(Motion.Medium, motionSettings())
             if (ms > 0L) {
                 iconAnimate().setDuration(ms).setInterpolator(Motion.Curve.Move.interpolator).rotation(targetRotation)
             } else {
@@ -459,7 +461,7 @@ class IdleUi(
                 setIcon(BarIcons.menu(open))
                 iconRotation = menuRotation(open)
             }
-            val ms = if (instant) 0L else Motion.Long.enter(motionSettings())
+            val ms = if (instant) 0L else RustMotion.enter(Motion.Long, motionSettings())
             if (ms > 0L) {
                 iconAnimate().setDuration(ms / 2).alpha(0f).withEndAction {
                     show()
@@ -478,17 +480,17 @@ class IdleUi(
     }
 
     private fun setAnimation(motion: Motion.Settings) {
-        animator.inAnimation = inAnimation.apply { duration = Motion.Medium.enter(motion) }
-        animator.outAnimation = outAnimation.apply { duration = Motion.Medium.exit(motion) }
+        animator.inAnimation = inAnimation.apply { duration = RustMotion.enter(Motion.Medium, motion) }
+        animator.outAnimation = outAnimation.apply { duration = RustMotion.exit(Motion.Medium, motion) }
     }
 
     private fun enableSlideTransition(inTarget: View, outTarget: View, inGravity: Int, outGravity: Int, motion: Motion.Settings) {
         val slideIn = Slide(inGravity).apply {
-            duration = Motion.Medium.enter(motion)
+            duration = RustMotion.enter(Motion.Medium, motion)
             interpolator = Motion.Curve.Enter.interpolator
         }
         val slideOut = Slide(outGravity).apply {
-            duration = Motion.Medium.exit(motion)
+            duration = RustMotion.exit(Motion.Medium, motion)
             interpolator = Motion.Curve.Exit.interpolator
         }
         slideIn.addTarget(inTarget)
@@ -502,7 +504,7 @@ class IdleUi(
     }
 
     private fun skipsAnimation(state: Display, fromUser: Boolean, motion: Motion.Settings) =
-        !fromUser || !motion.animates || state.isUnanimated() || currentState.isUnanimated()
+        !fromUser || !RustMotion.animates(motion) || state.isUnanimated() || currentState.isUnanimated()
 
     private fun Display.isUnanimated() = this == Display.InlineSuggestion || this == Display.NumberRow
 
@@ -528,13 +530,13 @@ class IdleUi(
         if (state == Display.NumberRow) {
             numberRow.keyActionListener = commonKeyActionListener.listener
             numberRow.popupActionListener = popup.listener
-            if (fromUser && motion.animates) {
+            if (fromUser && RustMotion.animates(motion)) {
                 enableSlideTransition(numberRow, idleBody, Gravity.END, Gravity.START, motion)
             }
             numberRow.visibility = View.VISIBLE
             idleBody.visibility = View.GONE
         } else if (currentState == Display.NumberRow) {
-            if (fromUser && motion.animates) {
+            if (fromUser && RustMotion.animates(motion)) {
                 enableSlideTransition(idleBody, numberRow, Gravity.START, Gravity.END, motion)
             }
             idleBody.visibility = View.VISIBLE

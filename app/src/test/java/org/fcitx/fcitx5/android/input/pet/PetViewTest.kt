@@ -183,9 +183,9 @@ class PetViewTest {
     fun theCellsItTakesFollowItsFeet() {
         // drawn rows 14–153 standing, 7–146 at a corner: in 10 px cells, 1–15 and 0–14
         val (above, _) = opaque(28, 28, 154, Pet.Place.ABOVE, cellPx = 10)
-        assertEquals(1 to 16, above.hit.minOf { it.top } to above.hit.maxOf { it.bottom })
+        assertEquals(1 to 16, above.hit.cells.minOf { it.top } to above.hit.cells.maxOf { it.bottom })
         val (corner, _) = opaque(28, 28, 154, Pet.Place.KEYBOARD, cellPx = 10)
-        assertEquals(0 to 15, corner.hit.minOf { it.top } to corner.hit.maxOf { it.bottom })
+        assertEquals(0 to 15, corner.hit.cells.minOf { it.top } to corner.hit.cells.maxOf { it.bottom })
     }
 
     @Test

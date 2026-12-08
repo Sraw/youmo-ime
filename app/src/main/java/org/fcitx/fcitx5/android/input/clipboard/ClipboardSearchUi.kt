@@ -26,6 +26,7 @@ import androidx.core.view.ViewCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustClipboardSearch
 import org.fcitx.fcitx5.android.input.picker.EmojiSearchUi
 import org.fcitx.fcitx5.android.scene.engine.PanelLooks
 import org.fcitx.fcitx5.android.utils.alpha
@@ -97,7 +98,7 @@ class ClipboardSearchUi(
     }
 
     fun show(typed: String, hits: List<Hit>) {
-        val letters = ClipboardSearch.letters(typed)
+        val letters = RustClipboardSearch.letters(typed)
         query.text = letters.ifEmpty { context.getString(R.string.clipboard_search_hint) }
         query.setTextColor(
             when {
@@ -107,7 +108,7 @@ class ClipboardSearchUi(
             }
         )
         // the search stops at its limit: more may be there
-        val found = if (hits.size >= ClipboardSearch.LIMIT) R.string.clipboard_search_found_more else R.string.clipboard_search_found
+        val found = if (hits.size >= RustClipboardSearch.LIMIT) R.string.clipboard_search_found_more else R.string.clipboard_search_found
         query.contentDescription = if (letters.isEmpty()) null else context.getString(found, letters, hits.size)
         row.removeAllViews()
         if (letters.isNotEmpty() && hits.isEmpty()) {
@@ -126,7 +127,7 @@ class ClipboardSearchUi(
     }
 
     private fun chip(hit: Hit) = TextView(context).apply {
-        val (shown, at) = ClipboardSearch.excerpt(hit.entry.text, hit.match)
+        val (shown, at) = RustClipboardSearch.excerpt(hit.entry.text, hit.match)
         text = SpannableString(shown).apply {
             setSpan(StyleSpan(Typeface.BOLD), at.first, at.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             setSpan(UnderlineSpan(), at.first, at.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)

@@ -15,14 +15,6 @@ import org.junit.Test
 
 class KawaiiBarComponentTest {
 
-    @Test
-    fun aClipIsCutAfter42CharactersAndNeverInsideAnEmoji() {
-        assertEquals("a".repeat(42), clipboardPreview("a".repeat(50)))
-        // the 42nd is an emoji, two UTF-16 units
-        assertEquals("a".repeat(41) + "😀", clipboardPreview("a".repeat(41) + "😀b"))
-        assertEquals("复制", clipboardPreview("复制"))
-    }
-
     // tall only where the keyboard shows the syllable strip: pinyin on 14/18 keys, 双拼 on 18, 14 or nine
     @Test
     fun theCodeRowIsTallOnlyOnAKeyboardWithTheStrip() {

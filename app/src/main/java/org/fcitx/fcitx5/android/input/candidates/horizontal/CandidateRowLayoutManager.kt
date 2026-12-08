@@ -10,8 +10,9 @@ import android.view.View
 import android.view.View.MeasureSpec
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.roundToInt
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 
 /**
  * Placed as FlexboxLayoutManager's first line was (wrap, flex-start, stretch, every flexGrow 1): its sizes,
@@ -19,13 +20,20 @@ import kotlin.math.roundToInt
  */
 class CandidateRowLayoutManager : RecyclerView.LayoutManager() {
 
+    /** English's words share the row in slots, each at least [minWidth]. */
+    var english = false
+
     var minWidth = 0
 
-    var grows: (Int) -> Boolean = { true }
+    /** Of the list, with those behind ⌄; below 0 where not known. */
+    var total = -1
 
     var onLaidOut: (Int) -> Unit = {}
 
     private val decor = Rect()
+
+    // kept between layouts: the bar is laid out at every key
+    private var sizes = IntArray(0)
 
     override fun generateDefaultLayoutParams() =
         RecyclerView.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -37,35 +45,33 @@ class CandidateRowLayoutManager : RecyclerView.LayoutManager() {
         detachAndScrapAttachedViews(recycler)
         if (state.itemCount == 0) return
         val padH = paddingLeft + paddingRight
-        var used = padH
-        var shown = 0
-        for (i in 0 until state.itemCount) {
-            val view = recycler.getViewForPosition(i)
+        // no width to fit (UNSPECIFIED): all in the row
+        val room = if (widthMode == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else width - padH
+        if (sizes.size < state.itemCount) sizes = IntArray(state.itemCount)
+        var used = 0
+        var trailing = 0
+        var measured = 0
+        var past: View? = null
+        // no more words made than up to the first past the room
+        while (measured < state.itemCount && used <= room) {
+            val view = recycler.getViewForPosition(measured)
             val lp = view.layoutParams as RecyclerView.LayoutParams
             val margins = lp.leftMargin + lp.rightMargin
             view.measure(getChildMeasureSpec(width, widthMode, padH + margins, lp.width, false), heightSpec(lp))
-            if (view.measuredWidth < minWidth) {
-                view.measure(exactly(minWidth), exactly(view.measuredHeight))
-            }
             calculateItemDecorationsForChild(view, decor)
-            val w = view.measuredWidth + margins + decor.left + decor.right
-            // the first always shown, however wide; no width to fit (UNSPECIFIED): all in the row
-            if (shown > 0 && widthMode != MeasureSpec.UNSPECIFIED && width < used + w) {
-                recycler.recycleView(view)
-                break
-            }
-            addView(view)
-            used += w
-            shown++
+            trailing = margins + decor.left + decor.right
+            sizes[measured] = view.measuredWidth
+            used += max(view.measuredWidth, minWidth) + trailing
+            if (measured++ > 0 && used > room) past = view else addView(view)
         }
-        val main = when (widthMode) {
-            MeasureSpec.EXACTLY -> width
-            MeasureSpec.UNSPECIFIED -> used
-            else -> min(used, width)
+        val fit = RustBar.row(sizes, measured, state.itemCount, total, room, trailing, minWidth, english, fills = widthMode == MeasureSpec.EXACTLY)
+        past?.let(recycler::recycleView)
+        val shown = min(fit, childCount)
+        for (i in childCount - 1 downTo shown) removeAndRecycleViewAt(i, recycler)
+        for (i in 0 until shown) {
+            val view = getChildAt(i)!!
+            if (view.measuredWidth != sizes[i]) view.measure(exactly(sizes[i]), heightSpec(view.layoutParams as RecyclerView.LayoutParams))
         }
-        if (used < main && grows(shown)) share(main, used, shown, grow = true)
-        // a lone word wider than the bar shrunk to it
-        else if (used > main) share(main, used, shown, grow = false)
         val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
         var start = if (rtl) width - paddingRight else paddingLeft
         for (i in 0 until shown) {
@@ -82,44 +88,6 @@ class CandidateRowLayoutManager : RecyclerView.LayoutManager() {
                 view.layout(start, top, start + w, top + view.measuredHeight)
                 start += w + lp.rightMargin + getRightDecorationWidth(view)
             }
-        }
-    }
-
-    /** As FlexboxHelper.expandFlexItems / shrinkFlexItems with every flexGrow and flexShrink 1; one held at [minWidth]. */
-    private fun share(main: Int, used: Int, shown: Int, grow: Boolean) {
-        val frozen = BooleanArray(shown)
-        var line = used
-        var free = shown
-        while (free > 0 && (grow || main <= line)) {
-            val before = line
-            val unit = (if (grow) main - line else line - main) / free.toFloat()
-            var again = false
-            var carried = 0f
-            for (i in 0 until shown) {
-                val view = getChildAt(i)!!
-                if (frozen[i]) continue
-                line -= view.measuredWidth
-                var raw = if (grow) view.measuredWidth + unit else view.measuredWidth - unit
-                if (i == shown - 1) {
-                    raw += carried
-                    carried = 0f
-                }
-                var w = raw.roundToInt()
-                if (!grow && w < minWidth) {
-                    again = true
-                    w = minWidth
-                    frozen[i] = true
-                    free--
-                } else {
-                    carried += raw - w
-                    val carry = if (carried > 1.0) 1 else if (carried < -1.0) -1 else 0
-                    w += carry
-                    carried -= carry
-                }
-                view.measure(exactly(w), heightSpec(view.layoutParams as RecyclerView.LayoutParams))
-                line += view.measuredWidth
-            }
-            if (!again || before == line) return
         }
     }
 

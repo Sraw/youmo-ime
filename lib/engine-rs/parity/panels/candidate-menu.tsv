@@ -1,0 +1,925 @@
+[learning_forget =Delete:3:国家(learning_done_forget,text=國家)]	Delete:3:国家(learning_done_forget,text=國家)
+[learning_forget =page:Delete:3:国家(learning_done_forget,text=國家)]	page:Delete:3:国家(learning_done_forget,text=國家)
+[learning_forget =Delete:3:国家(learning_done_forget,text=國家)]	Delete:3:国家(learning_done_forget,text=國家)
+[learning_forget =page:Delete:3:国家(learning_done_forget,text=國家)]	page:Delete:3:国家(learning_done_forget,text=國家)
+[learning_delete =Delete:3:国家(learning_done_delete,text=國家)]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_delete =page:Delete:3:国家(learning_done_delete,text=國家)]	page:Delete:3:国家(learning_done_delete,text=國家)
+[learning_delete =Delete:3:国家(learning_done_delete,text=國家)]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_delete =page:Delete:3:国家(learning_done_delete,text=國家)]	page:Delete:3:国家(learning_done_delete,text=國家)
+[learning_delete =Delete:3:国家(learning_done_delete,text=國家)]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_delete =page:Delete:3:国家(learning_done_delete,text=國家)]	page:Delete:3:国家(learning_done_delete,text=國家)
+[learning_delete =Delete:3:国家(learning_done_delete,text=國家)]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_delete =page:Delete:3:国家(learning_done_delete,text=國家)]	page:Delete:3:国家(learning_done_delete,text=國家)
+[learning_delete =Delete:3:国家(learning_done_delete,text=國家)]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_delete =page:Delete:3:国家(learning_done_delete,text=國家)]	page:Delete:3:国家(learning_done_delete,text=國家)
+[learning_delete =Delete:3:国家(learning_done_delete,text=國家)]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_delete =page:Delete:3:国家(learning_done_delete,text=國家)]	page:Delete:3:国家(learning_done_delete,text=國家)
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =page:Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_under_code,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_under_code,text=國家! cancel learning_block_confirm =page:Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =page:Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_under_code,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_under_code,text=國家! cancel learning_block_confirm =page:Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =page:Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_under_code,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_under_code,text=國家! cancel learning_block_confirm =page:Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =page:Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_under_code,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_block >[learning_block_under_code,text=國家! cancel learning_block_confirm =page:Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =page:Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =page:Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =page:Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =page:Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =page:Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =page:Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =page:Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_unpin =page:Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =page:Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =page:Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =page:Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =page:Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =page:Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =page:Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =page:Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_demote =page:Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =page:Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =page:Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =page:Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =page:Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =page:Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =page:Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =page:Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_undemote =page:Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =page:Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =page:Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =page:Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =page:Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =page:Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =page:Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =page:Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_phrase =page:Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =page:Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =page:Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =page:Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =page:Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =page:Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =page:Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =page:Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =page:Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =page:NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =page:NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =page:NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =page:NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =page:NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =page:NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =page:NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =page:NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_why >[learning_why_unknown! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_pinned! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_first_here! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_first_here! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_first_here! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_first_here! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_first_here! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_first_here! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_first_here! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_first_here! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_across! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_prediction! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_across! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_across! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_alone! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_prediction! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_alone! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_alone! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_used,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_used,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_used,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_used,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_floored! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_prediction! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_floored! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_floored! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_lifted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_prediction! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_lifted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_lifted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_mine! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_prediction! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_mine! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_mine! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_dictionary! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_prediction! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_dictionary! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_dictionary! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_imported! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_prediction! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_imported! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_imported! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_unknown! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_prediction! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=3! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=pred,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_unknown! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=engine-wubi,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_unknown! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_long! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=2! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_remembered,im=other,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_demoted! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=3! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=2! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=0! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_pin =page:Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =page:Report:3:國家(learning_report_copied)]]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_why >[learning_why_phrase,count=1! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家) learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete =Delete:3:国家(learning_done_delete,text=國家) learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)] learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家) learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家) learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家) learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)] learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+null	null
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)] learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)] learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家) learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家) learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家) learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家) learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)] learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家) learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)] learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家) learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_delete =Delete:3:国家(learning_done_delete,text=國家) learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家) learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家) learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)] learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	null
+null	null
+[learning_delete =Delete:3:国家(learning_done_delete,text=國家) learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家) learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家) learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家) learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)]]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)] learning_demote =Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)] learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家) learning_pin =Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)] learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家) learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)] learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家) learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家) learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家) learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家) learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家) learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)] learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_delete =Delete:3:国家(learning_done_delete,text=國家) learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)]]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)] learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家) learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家) learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_delete =Delete:3:国家(learning_done_delete,text=國家)]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家) learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)] learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家) learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)] learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家) learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	null
+null	null
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)] learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家) learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家) learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家) learning_delete =Delete:3:国家(learning_done_delete,text=國家) learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家) learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家) learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家) learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)] learning_delete =Delete:3:国家(learning_done_delete,text=國家)]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家) learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)] learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_unpin =Unpin:3:国家(learning_done_unpin,text=國家) learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家) learning_forget =Delete:3:国家(learning_done_forget,text=國家) learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)] learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)]]	Delete:3:国家(learning_done_forget,text=國家)
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家) learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)] learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)] learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)] learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家) learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家) learning_demote =Demote:3:国家(learning_done_demote,text=國家)]	null
+[learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)] learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家) learning_delete =Delete:3:国家(learning_done_delete,text=國家) learning_pin =Pin:3:国家(learning_done_pin,text=國家)]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家) learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+null	null
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家) learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家) learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)] learning_delete =Delete:3:国家(learning_done_delete,text=國家)]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家) learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_undemote =Undemote:3:国家(learning_done_undemote,text=國家) learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家) learning_delete =Delete:3:国家(learning_done_delete,text=國家)]	Delete:3:国家(learning_done_delete,text=國家)
+[learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)] learning_pin =Pin:3:国家(learning_done_pin,text=國家)]	null
+[learning_pin =Pin:3:国家(learning_done_pin,text=國家) learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家) learning_delete_common_word =Unpin:3:国家(learning_done_delete_common_word,text=國家) learning_why >[learning_why_unknown! learning_copy_report =Report:3:國家(learning_report_copied)]]	null
+null	null
+[learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家)]	null
+[learning_no_predict =NoPredict:3:国家(learning_done_no_predict,text=國家) learning_block >[learning_block_everywhere,text=國家! cancel learning_block_confirm =Block:3:国家(learning_done_block,text=國家)]]	null
+[learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+[learning_demote =Demote:3:国家(learning_done_demote,text=國家) learning_delete_phrase =Unpin:3:国家(learning_done_delete_phrase,text=國家)]	null
+null	null

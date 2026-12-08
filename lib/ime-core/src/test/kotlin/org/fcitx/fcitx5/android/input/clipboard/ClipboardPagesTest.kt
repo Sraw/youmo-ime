@@ -84,8 +84,12 @@ class ClipboardPagesTest {
 
     @Test
     fun aSearchLooksThroughThePageItWasOpenedOnFirst() = assertRows(
-        "from 最近: recent first" to { assertEquals(listOf("r", "f"), ClipboardPages.searched(Recent, listening = true, listOf("r"), listOf("f"))) },
-        "from 收藏: favourites first" to { assertEquals(listOf("f", "r"), ClipboardPages.searched(Favorites, listening = true, listOf("r"), listOf("f"))) },
-        "history off: the favourites alone, as 最近 shows none" to { assertEquals(listOf("f"), ClipboardPages.searched(Recent, listening = false, listOf("r"), listOf("f"))) },
+        "from 最近: recent first" to { assertEquals(listOf("r", "f"), searched(Recent, listening = true, listOf("r"), listOf("f"))) },
+        "from 收藏: favourites first" to { assertEquals(listOf("f", "r"), searched(Favorites, listening = true, listOf("r"), listOf("f"))) },
+        "history off: the favourites alone, as 最近 shows none" to { assertEquals(listOf("f"), searched(Recent, listening = false, listOf("r"), listOf("f"))) },
+        "a masked one is not found, a text twice is once" to { assertEquals(listOf("a", "f"), searched(Recent, listening = true, listOf("a", "•r"), listOf("f", "a"))) },
     )
+
+    private fun searched(page: ClipboardPage, listening: Boolean, recent: List<String>, favorites: List<String>) =
+        ClipboardPages.searched(page, listening, recent, favorites, masked = { it.startsWith("•") }) { it }
 }

@@ -1,0 +1,100 @@
+new
+shown 0
+new
+hidden
+hidden
+shown 0
+shown 0
+shown 0
+shown 0
+hidden
+shown 1
+shown 1
+shown 1
+shown 0
+shown 0
+shown 1
+shown 1
+shown 1
+shown 1
+shown 0
+shown 0
+hidden
+shown 0
+shown 0
+shown 1
+shown 0
+shown 1
+hidden
+shown 1
+shown 0
+hidden
+hidden
+shown 1
+hidden
+shown 0
+shown 0
+hidden
+hidden
+shown 0
+shown 0
+shown 0
+shown 1
+hidden
+shown 1
+hidden
+shown 1
+hidden
+hidden
+hidden
+shown 1
+shown 1
+shown 1
+shown 1
+hidden
+shown 1
+hidden
+hidden
+shown 1
+shown 0
+hidden
+shown 1
+shown 0
+shown 1
+shown 0
+shown 0
+shown 0
+shown 0
+shown 1
+shown 0
+shown 1
+shown 0
+hidden
+new
+shown 0
+shown 1
+shown 0
+shown 1
+shown 0
+hidden
+hidden
+shown 0
+hidden
+shown 0
+shown 0
+shown 0
+shown 0
+hidden
+hidden
+new
+shown 1
+hidden
+shown 1
+shown 1
+hidden
+shown 0
+hidden
+shown 1
+hidden
+shown 0
+shown 1

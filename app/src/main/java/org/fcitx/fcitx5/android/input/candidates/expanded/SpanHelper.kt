@@ -6,9 +6,8 @@
 package org.fcitx.fcitx5.android.input.candidates.expanded
 
 import androidx.recyclerview.widget.GridLayoutManager
-import kotlin.math.ceil
-import kotlin.math.max
 import kotlin.math.min
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 
 class SpanHelper(
     private val adapter: GridPagingCandidateViewAdapter,
@@ -19,11 +18,8 @@ class SpanHelper(
 
     private val layout = ArrayList<ItemLayout>()
 
-    private fun getMinSpanSize(position: Int) = min(
-        // approximately three characters or one Chinese characters per span
-        // at least one span for each word, in case measureWidth got zero due to whatever font issues
-        max(1, ceil(adapter.measureWidth(position) / 1.5).toInt()), manager.spanCount
-    )
+    private var ems = FloatArray(0)
+    private var spans = IntArray(0)
 
     private fun invalidate() {
         layout.clear()
@@ -51,16 +47,18 @@ class SpanHelper(
         }
         val itemCount = adapter.itemCount
         // layout a row of items each time
-        val batchEnd = min(spanCount * (position / spanCount + 1), adapter.itemCount)
-        for (i in layout.size until batchEnd) {
-            var size = getMinSpanSize(i)
-            val nextSize = if (i + 1 < itemCount) getMinSpanSize(i + 1) else null
-            // we still have rest span spaces,
-            // but it can't hold the next item
-            if (nextSize != null && span + size + nextSize > spanCount) {
-                // stretch this item to fill the line
-                size = spanCount - span
-            }
+        val batchEnd = min(spanCount * (position / spanCount + 1), itemCount)
+        val from = layout.size
+        // the next is measured too: an item it does not fit beside is stretched to the line's end
+        val end = min(batchEnd + 1, itemCount)
+        if (ems.size < end - from) {
+            ems = FloatArray(end - from)
+            spans = IntArray(end - from)
+        }
+        for (i in from until end) ems[i - from] = adapter.measureWidth(i)
+        RustBar.cells(spanCount, span, ems, end - from, ends = batchEnd == itemCount, spans)
+        for (i in from until batchEnd) {
+            val size = spans[i - from]
             layout.add(ItemLayout(span, size, group))
             span += size
             if (span == spanCount) {

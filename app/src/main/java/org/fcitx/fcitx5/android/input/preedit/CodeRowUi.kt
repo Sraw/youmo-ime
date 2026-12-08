@@ -16,6 +16,7 @@ import androidx.core.text.buildSpannedString
 import androidx.core.view.doOnPreDraw
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustCodeRow
 import org.fcitx.fcitx5.android.host.HostEvent
 import splitties.dimensions.dp
 import splitties.views.dsl.core.add
@@ -77,7 +78,7 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
                     return true
                 }
                 if (preeditShown.isEmpty()) return false
-                onTap?.invoke(CodeRow.tapAt(offset, cursorShown, auxShown, preeditShown))
+                onTap?.invoke(RustCodeRow.tapAt(offset, cursorShown, auxShown, preeditShown))
                 return true
             }
         })
@@ -114,7 +115,7 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
         val x = if (cursorShown < 0) upView.width else upView.totalPaddingLeft + layout.getPrimaryHorizontal(cursorShown).toInt()
         // the keyboard's side padding is on the root, outside the row
         val seen = row.width
-        val to = CodeRow.scrollFor(x, ctx.dp(REVEAL_MARGIN), row.scrollX, seen) ?: return
+        val to = RustCodeRow.scrollFor(x, ctx.dp(REVEAL_MARGIN), row.scrollX, seen) ?: return
         row.scrollTo(to, 0)
     }
 

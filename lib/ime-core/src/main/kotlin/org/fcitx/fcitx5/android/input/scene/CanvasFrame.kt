@@ -6,6 +6,8 @@ package org.fcitx.fcitx5.android.input.scene
 
 import org.fcitx.fcitx5.android.scene.Box
 import org.fcitx.fcitx5.android.scene.Op
+import org.fcitx.fcitx5.android.scene.Scene
+import kotlin.math.ceil
 import kotlin.math.hypot
 
 /** What a frame of KeyboardCanvasView draws of a key, as values: the view only records and draws this. */
@@ -52,6 +54,14 @@ object CanvasFrame {
         return Box(b.left - pad, b.top - pad, b.right + pad, b.bottom + pad)
     }
 
+    /** Round a popup's [scene] where its shadow reaches: left, top, right and bottom, whole pixels. */
+    fun popupOutset(scene: Scene): IntArray {
+        // a text or an icon stays in its cell, and the guess of a text's ink is wide
+        val ops = (scene.base + scene.keys.flatMap { it.ops(false) }).filter { it !is Op.Text && it !is Op.Icon }
+        val e = extent(Box(0.0, 0.0, scene.width, scene.height), ops, EDGE_PX)
+        return listOf(-e.left, -e.top, e.right - scene.width, e.bottom - scene.height).map { ceil(it).toInt().coerceAtLeast(0) }.toIntArray()
+    }
+
     private fun ink(op: Op.Text): Box {
         // letter spacing (em) widens it; a stroke reaches round it, a shadow moved and blurred
         val spaced = op.size * op.letterSpacing.coerceAtLeast(0.0) * op.text.length
@@ -72,6 +82,9 @@ object CanvasFrame {
 
     /** Recorded again when the view moves over the picture. */
     fun showsPicture(ops: List<Op>): Boolean = ops.any { it is Op.Picture }
+
+    // for the edges' anti-aliasing
+    private const val EDGE_PX = 2.0
 
     // a text's ink at most this many times its size above and below its baseline (accents, descenders)
     private const val TEXT_UP = 1.5

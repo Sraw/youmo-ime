@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.data.RecentlyUsed
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.rs.RustPickerSections
 import org.fcitx.fcitx5.android.input.keyboard.CustomGestureView.OnGestureListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.CommitAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.HostKeyAction
@@ -45,7 +46,7 @@ class PickerGridAdapter(
 
     val categories = listOf(PickerData.RecentlyUsedCategory) + rawData.map { it.first }
 
-    private var sections = PickerSections.Empty
+    private var sections = RustPickerSections.Empty
 
     /** from the next [rebuild]; null for all of them */
     var only: Int? = null
@@ -86,7 +87,7 @@ class PickerGridAdapter(
             filtered = rawData.map { (_, items) -> items.filter(policy::filter) }
             transforms.clear()
         }
-        sections = PickerSections(listOf(recentlyUsed.items(habits)) + filtered, only)
+        sections = RustPickerSections(listOf(recentlyUsed.items(habits)) + filtered, only)
         notifyDataSetChanged()
     }
 

@@ -4,8 +4,12 @@
  */
 package org.fcitx.fcitx5.android.input.scene
 
+import org.fcitx.fcitx5.android.scene.Box
 import org.fcitx.fcitx5.android.scene.KeyNode
 import org.fcitx.fcitx5.android.scene.KeyState
+import org.fcitx.fcitx5.android.scene.Op
+import org.fcitx.fcitx5.android.scene.Scene
+import kotlin.math.roundToInt
 import org.fcitx.fcitx5.android.scene.rules.KeyNames
 
 /**
@@ -23,6 +27,16 @@ data class KeySpeech(
     val longClick: String? = null,
 )
 
+/** A drawn key's node: [bounds] left, top, right and bottom in the keyboard's pixels; nothing offered of a disabled one is done. */
+class KeyA11y(val said: KeySpeech, val bounds: IntArray, val enabled: Boolean, val clickable: Boolean, val longClickable: Boolean) {
+    val clicks: Boolean get() = enabled && clickable
+    val longClicks: Boolean get() = enabled && longClickable
+}
+
+/** A popup's node, [key] its place among the scene's keys: [bounds] in its view's pixels, [selected] the one in focus, [image] an icon, not words. */
+class PopupA11y(val key: Int, val words: String, val text: String, val bounds: IntArray, val selected: Boolean, val enabled: Boolean, val image: Boolean)
+
+/** What a screen reader finds on a drawn keyboard or popup: a node a key, its box, its words, what it does. */
 object SceneA11y {
     private val RESOURCE = Regex("a11y_[a-z0-9_]+")
 
@@ -88,4 +102,53 @@ object SceneA11y {
         enabled = KeyState.Disabled !in key.states,
         longClick = longClick(key, string),
     )
+
+    /** What the keyboard has of a drawn key. */
+    class Taps(val enabled: Boolean, val longClickable: Boolean)
+
+    /** [taps] null: a key that does nothing. */
+    fun node(key: KeyNode, board: String?, taps: Taps?, string: (String) -> String?): KeyA11y {
+        val said = of(key, board, string)
+        return KeyA11y(said, rounded(key.bounds), said.enabled && taps?.enabled != false, taps != null, taps?.longClickable == true)
+    }
+
+    private fun rounded(b: Box) = intArrayOf(b.left.roundToInt(), b.top.roundToInt(), b.right.roundToInt(), b.bottom.roundToInt())
+
+    /** The place among [scene]'s keys of the one under the finger, its node's number; -1 for none. */
+    fun at(scene: Scene, x: Double, y: Double): Int = scene.keyAt(x, y)?.let(scene.keys::indexOf) ?: -1
+
+    /** What was told of a key, to tell a change once its scene is made again. */
+    class Told(val id: String, val copy: Int, val state: String?, val description: String)
+
+    /** The nodes whose state changed, and those whose words did. */
+    class Changes(val states: List<Int>, val words: List<Int>)
+
+    /** A key new to the keyboard is neither. */
+    fun changed(was: List<Told>, now: List<Told>): Changes {
+        val states = ArrayList<Int>()
+        val words = ArrayList<Int>()
+        now.forEachIndexed { i, n ->
+            // in its old place but for a new layout
+            val w = was.getOrNull(i)?.takeIf { it.of(n) } ?: was.firstOrNull { it.of(n) } ?: return@forEachIndexed
+            if (w.state != n.state) states += i
+            if (w.description != n.description) words += i
+        }
+        return Changes(states, words)
+    }
+
+    private fun Told.of(other: Told) = id == other.id && copy == other.copy
+
+    /** Every key that has words; [left] and [top]: the room round the scene. No click: picked as the finger lifts. */
+    fun popupNodes(scene: Scene, left: Int, top: Int): List<PopupA11y> = scene.keys.mapIndexedNotNull { i, k ->
+        if (k.a11y.isEmpty()) return@mapIndexedNotNull null
+        val b = rounded(k.bounds)
+        PopupA11y(
+            i, k.a11y, k.label.orEmpty(), intArrayOf(b[0] + left, b[1] + top, b[2] + left, b[3] + top),
+            KeyState.Selected in k.states, KeyState.Disabled !in k.states, k.ops(false).any { it is Op.Icon },
+        )
+    }
+
+    /** The popup key with words under the finger; -1 for none. */
+    fun popupAt(scene: Scene, left: Int, top: Int, x: Double, y: Double): Int =
+        scene.keys.indexOfFirst { it.a11y.isNotEmpty() && it.bounds.contains(x - left, y - top) }
 }

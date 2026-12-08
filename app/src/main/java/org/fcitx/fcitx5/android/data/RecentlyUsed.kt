@@ -10,7 +10,7 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import kotlinx.serialization.json.Json
 import org.fcitx.fcitx5.android.FcitxApplication
-import org.fcitx.fcitx5.android.input.picker.RecentItems
+import org.fcitx.fcitx5.android.engine.rs.RustRecentItems
 import timber.log.Timber
 
 /** A picker's 「最近」, oldest first, with times under [type]`.times`; [habits] is 「用我的输入习惯」. */
@@ -38,7 +38,7 @@ class RecentlyUsed(val type: String, val limit: Int) {
             val prefs = preferences
             val types = prefs.all.keys.filterNot { it.endsWith(TIMES) }
             for (type in types) {
-                val items = RecentItems(Int.MAX_VALUE).apply { load(loadItems(prefs, type), loadTimes(prefs, type)) }
+                val items = RustRecentItems(Int.MAX_VALUE).apply { load(loadItems(prefs, type), loadTimes(prefs, type)) }
                 if (items.clearSince(from)) save(prefs, type, items)
             }
             cleared++
@@ -63,7 +63,7 @@ class RecentlyUsed(val type: String, val limit: Int) {
         private fun loadTimes(prefs: SharedPreferences, type: String): List<Long> =
             prefs.getString(type + TIMES, null)?.let { runCatching { Json.decodeFromString<List<Long>>(it) }.getOrNull() }.orEmpty()
 
-        private fun save(prefs: SharedPreferences, type: String, items: RecentItems) {
+        private fun save(prefs: SharedPreferences, type: String, items: RustRecentItems) {
             prefs.edit {
                 putString(type, Json.encodeToString<List<String>>(items.stored))
                 putString(type + TIMES, Json.encodeToString<List<Long>>(items.storedTimes))
@@ -73,11 +73,11 @@ class RecentlyUsed(val type: String, val limit: Int) {
 
     private val sharedPreferences = preferences
 
-    private val recent = RecentItems(limit)
+    private val recent = RustRecentItems(limit)
     private var read = -1
 
     // reread if [clear] ran since
-    private fun fresh(): RecentItems {
+    private fun fresh(): RustRecentItems {
         if (read != cleared) {
             recent.load(if (read == -1) migrate() ?: loadItems(sharedPreferences, type) else loadItems(sharedPreferences, type), loadTimes(sharedPreferences, type))
             read = cleared
