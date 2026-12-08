@@ -21,10 +21,12 @@ import java.io.File
 import java.util.concurrent.Executor
 
 /** A real engine on small data (no user dictionary, warmed up on the caller's thread). */
-fun tinyEngineSide(home: File, blobs: Blobs, wrap: (EngineDoors, EngineHost) -> EngineHost = { _, host -> host }) =
+// [wrap]ped, Kotlin's host over it (the Rust host calls the engine itself); else the app's, Rust's
+fun tinyEngineSide(home: File, blobs: Blobs, wrap: ((EngineDoors, EngineHost) -> EngineHost)? = null) =
     object : KotlinHost.EngineSide {
         val engines = rustDoors?.invoke(blobs) ?: Engines(blobs = blobs, userDir = null, warmUps = Executor(Runnable::run))
-        override val host: EngineHost = wrap(engines, EnginesHost(engines))
+        override val host: EngineHost = EnginesHost(engines).let { wrap?.invoke(engines, it) ?: it }
+        override fun doors(): EngineDoors? = if (wrap == null) TestRustDoors.made(engines) else null
         override fun data() = HostConfig(File(home, "data"), writable = true)
         override fun config() = HostConfig(File(home, "config"), writable = true)
         override fun start() = Unit

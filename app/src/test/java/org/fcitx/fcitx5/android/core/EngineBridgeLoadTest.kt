@@ -5,13 +5,21 @@
 package org.fcitx.fcitx5.android.core
 
 import android.os.Looper
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.assertRows
+import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineUnavailable
 import org.fcitx.fcitx5.android.engine.runtime.EngineUnavailableException
+import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -85,6 +93,30 @@ class EngineBridgeLoadTest {
             // not latched for the next row: each row's engineDown is its own
             assertFalse(EngineBridge.engineDown)
         }
+    }
+
+    @Test
+    fun aHostWhoseLibraryDoesNotLoadHandsKeysBackAndSaysSo() {
+        EngineBridge.engineMaker = { throw UnsatisfiedLinkError("no libyoumo_engine_ffi.so") }
+        val events = HostLog<HostEvent>()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        val host = KotlinHost(appContext).apply {
+            scope.launch { eventFlow.collect(events::add) }
+            start()
+            until("the host ready") { isReady }
+        }
+        try {
+            runBlocking { host.sendKey('n', 0u, 0, up = false, timestamp = 0) }
+            val back = events.list().filterIsInstance<HostEvent.Key>().single()
+            assertEquals('n'.code, back.unicode)
+            assertTrue(runBlocking { host.isEmpty() && host.enabledIme().isEmpty() })
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(listOf(appContext.getString(R.string.engine_failed_to_load)), said)
+        } finally {
+            host.stop()
+            scope.cancel()
+        }
+        assertFalse(host.isReady)
     }
 
     @Test

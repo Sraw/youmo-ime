@@ -77,6 +77,14 @@ class JniDoor internal constructor(private val handle: Long, private val free: (
 
     fun withheldOf(texts: List<String>): List<Boolean> = read(lent { withheldOf(it, texts.toTypedArray()) }, FfiConverterSequenceBoolean::read)
 
+    /** [RustHost.sendKey] of the host [host] names (a `uniffiCloneHandle()` the caller holds till [releaseHost]), typing into this engine. */
+    @Suppress("LongParameterList")
+    fun hostSendKey(host: Long, time: Time, sym: Int, states: Int, up: Boolean, virtual: Boolean, timestamp: Int, payload: RsAction?): RsHostOut {
+        val bytes = payload?.let { bytesOf(it, FfiConverterOptionalTypeRsAction) }
+        val flags = (if (up) 1 else 0) or (if (virtual) 2 else 0)
+        return read(lent { hostSendKey(it, host, time.now, time.uptime, time.offset, sym, states, flags, timestamp, bytes) }, FfiConverterTypeRsHostOut::read)
+    }
+
     /** [lent] for a test: [call] given the handle as a door is. */
     internal fun <T> lentFor(call: (Long) -> T): T = lent(call)
 
@@ -137,6 +145,14 @@ class JniDoor internal constructor(private val handle: Long, private val free: (
         @JvmStatic private external fun withheld(handle: Long, text: String): ByteArray?
 
         @JvmStatic private external fun withheldOf(handle: Long, texts: Array<String>): ByteArray?
+
+        /** [flags]: release, virtual from the lowest bit up. */
+        @JvmStatic private external fun hostSendKey(
+            handle: Long, host: Long, now: Long, uptime: Long, offset: Int, sym: Int, states: Int, flags: Int, timestamp: Int, payload: ByteArray?,
+        ): ByteArray?
+
+        /** Gives back [hostSendKey]'s host count, on the host's thread after its close. */
+        @JvmStatic external fun releaseHost(host: Long)
 
         @JvmStatic private external fun release(handle: Long)
     }

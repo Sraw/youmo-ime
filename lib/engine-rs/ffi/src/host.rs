@@ -6,38 +6,67 @@
 //! events it made in order; questions return their answer and leave any event for the next entry.
 
 use crate::bound::ThreadBound;
-use crate::{EngineError, RsAction, RsOfferedWord, RsWordOffer, RustEngine, Time, Utf16};
+use crate::convert::{nine_keys, rs_settings};
+use crate::{EngineError, RsAction, RsNineKeys, RsOfferedWord, RsSettings, RsWordOffer, RustEngine, Time, Utf16};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use youmo_engine::learn::control::{LearningOp, LearningResult};
+use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::engines::EngineHost;
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::session::{Action, Choice, Offers, Snapshot};
 use youmo_engine::text::Text;
 use youmo_host::FormattedText;
+use youmo_host::charselect::CharNames;
 use youmo_host::chinese_converter::{ChineseConverter, OpenCcData};
 use youmo_host::chinese_modules::{ChineseModules, ModuleFiles, ModuleInputs};
 use youmo_host::engine_options::EngineOptions;
+use youmo_host::host_core::Retyping;
 use youmo_host::host_core::{HostCore, HostSetup};
 use youmo_host::host_events::{CandidateEntry, HostEvent, Persist};
 use youmo_host::input_contexts::SwitchReason;
 use youmo_host::key::Key;
-use youmo_host::key_router::HostStrings;
+use youmo_host::key_router::{HostStrings, Typed};
 use youmo_host::panel::LayoutHint;
 use youmo_host::profile::Profile;
 use youmo_host::punctuation::{PunctuationConfig, PunctuationProfile};
-use youmo_host::quickphrase::QuickPhraseHooks;
+use youmo_host::quickphrase::{QuickPhraseHooks, QuickPhraseStrings};
 use youmo_host::quickphrase_book::{QuickPhraseBook, QuickPhraseEntry};
 use youmo_host::quickphrase_table::{PkgDataDir, QuickPhraseTable};
 use youmo_host::status_area::StatusEntry;
+use youmo_host::unicode_input::UnicodeStrings;
 
 /// The engine as the host types into it: each call one crossing of [RustEngine]'s door at the entry's time.
 struct EngineDoor {
     engine: Arc<RustEngine>,
     time: Rc<Cell<Time>>,
+    answered: Rc<RefCell<Option<RsAnswered>>>,
+    overlay: Rc<RefCell<Overlay>>,
+}
+
+/// What only the platform knows about the settings, laid over the host's before they reach the engine.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct RsPlatformFacts {
+    /// The nine keys' letters as the user set them.
+    pub nine_keys: RsNineKeys,
+    /// Whether the text pack has 五笔 98's tables: without them 98 chosen types 86's.
+    pub has_wubi98: bool,
+}
+
+struct Overlay {
+    facts: RsPlatformFacts,
+    // the settings the engine took since the last entry returned (a question's timers' too), for the platform's copy
+    sent: Option<RsSettings>,
+}
+
+impl Overlay {
+    fn new() -> Self {
+        let facts = RsPlatformFacts { nine_keys: RsNineKeys::Named { name: "standard".into() }, has_wubi98: true };
+        Overlay { facts, sent: None }
+    }
 }
 
 // a door refused (closed, off its thread, a panic inside) is a panic to the router, which catches it as Kotlin's
@@ -53,7 +82,9 @@ impl EngineHost for EngineDoor {
             e.make(im)?;
             Ok(e.on_event(im, event, arg, learning, payload))
         });
-        or_panic(made.and_then(|r| r))
+        let made = made.and_then(|r| r);
+        *self.answered.borrow_mut() = Some(RsAnswered::of(im, &made));
+        or_panic(made)
     }
 
     fn candidates(&mut self, im: &str, from: i32, count: i32) -> Vec<Choice> {
@@ -64,8 +95,13 @@ impl EngineHost for EngineDoor {
         or_panic(self.engine.call(None, |e, _| e.offers(im, index)))
     }
 
-    fn settings(&mut self, settings: EngineSettings) {
+    fn settings(&mut self, mut settings: EngineSettings) {
+        let facts = self.overlay.borrow().facts.clone();
+        settings.nine_keys = nine_keys(&facts.nine_keys);
+        settings.wubi98 &= facts.has_wubi98;
+        let sent = rs_settings(&settings, facts.nine_keys);
         or_panic(self.engine.settings(settings));
+        self.overlay.borrow_mut().sent = Some(sent);
     }
 
     fn learning(&mut self, im: Option<&str>, op: &LearningOp) -> LearningResult {
@@ -81,6 +117,139 @@ pub struct RsHostSetup {
     pub show_input_method_information: bool,
     /// 性能档位 自动 on this device, `ModelLevel` by its Kotlin name.
     pub auto_level: String,
+    /// The app's translations; none: fcitx's English.
+    pub strings: Option<RsHostStrings>,
+}
+
+/// `HostStrings` as the app translates them.
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct RsHostStrings {
+    pub default_group: String,
+    pub half: String,
+    /// In `Offer::ALL`'s order: forget, pin, unpin, block, delete phrase, delete common word, demote, undemote.
+    pub offers: Vec<String>,
+    /// "summary: body" per `Tip`: punctuation on, off, traditional on, simplified on.
+    pub tips: Vec<String>,
+    pub quick_phrase_aux: String,
+    pub quick_phrase_add: String,
+    pub quick_phrase_hint: String,
+    pub unicode_aux: String,
+    pub unicode_hint: String,
+    /// In `CharNames`' order: CJK ideograph, Hangul syllable, non-private high surrogate, private high surrogate,
+    /// low surrogate, private use, Tangut ideograph, plane 15 private use, plane 16 private use, not assigned.
+    pub char_names: Vec<String>,
+}
+
+impl From<RsHostStrings> for HostStrings {
+    fn from(r: RsHostStrings) -> Self {
+        let english = HostStrings::english();
+        // one missing keeps fcitx's English, never a panic at the host's making
+        let fill = |given: Vec<String>, mut out: Vec<String>| {
+            for (o, g) in out.iter_mut().zip(given) {
+                *o = g;
+            }
+            out
+        };
+        let offers = fill(r.offers, english.offers.to_vec());
+        let tips = fill(r.tips, english.tips.to_vec());
+        let mut n = r.char_names.into_iter();
+        let d = UnicodeStrings::default().names;
+        let mut next = |or: String| n.next().unwrap_or(or);
+        let names = CharNames {
+            cjk_ideograph: next(d.cjk_ideograph),
+            hangul_syllable: next(d.hangul_syllable),
+            non_private_high_surrogate: next(d.non_private_high_surrogate),
+            private_high_surrogate: next(d.private_high_surrogate),
+            low_surrogate: next(d.low_surrogate),
+            private_use: next(d.private_use),
+            tangut_ideograph: next(d.tangut_ideograph),
+            plane15_private_use: next(d.plane15_private_use),
+            plane16_private_use: next(d.plane16_private_use),
+            not_assigned: next(d.not_assigned),
+        };
+        HostStrings {
+            default_group: r.default_group,
+            half: r.half,
+            offers: offers.try_into().unwrap_or(english.offers),
+            tips: tips.try_into().unwrap_or(english.tips),
+            quick_phrase: QuickPhraseStrings {
+                aux: r.quick_phrase_aux,
+                add: r.quick_phrase_add,
+                empty_hint: r.quick_phrase_hint,
+            },
+            unicode: UnicodeStrings { aux: r.unicode_aux, hint: r.unicode_hint, names },
+        }
+    }
+}
+
+/// The engine's last answer in an entry, for what the platform shows beside the host (the syllable bar, the English
+/// keyboard's state); [failure] when the door refused it or the engine panicked, for the platform to say why (a pack
+/// missing or damaged) as it did when it called the engine itself.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RsAnswered {
+    pub im: String,
+    pub failure: Option<EngineError>,
+    pub typing: bool,
+    pub predicting: bool,
+    pub syllables: Vec<Utf16>,
+    pub syllables_id: i32,
+    pub syllables_said: Vec<Utf16>,
+}
+
+impl RsAnswered {
+    fn of(im: &str, made: &Result<Snapshot, EngineError>) -> Self {
+        let utf16 = |v: &[Text]| v.iter().cloned().map(Utf16).collect();
+        let s = made.as_ref().ok();
+        RsAnswered {
+            im: im.to_owned(),
+            failure: made.as_ref().err().cloned(),
+            typing: s.is_some_and(|s| !s.preedit.is_empty()),
+            predicting: s.is_some_and(|s| s.predicting),
+            syllables: s.map_or_else(Vec::new, |s| utf16(&s.syllables)),
+            syllables_id: s.map_or(0, |s| s.syllables_id),
+            syllables_said: s.map_or_else(Vec::new, |s| utf16(&s.syllables_said)),
+        }
+    }
+}
+
+/// What [RustHost::clear_typed] dropped, to be typed again by [RustHost::retype].
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RsRetyping {
+    pub im: String,
+    /// None: kept back (a sensitive field's).
+    pub keys: Option<Vec<RsTyped>>,
+    pub keyboard: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RsTyped {
+    pub event: i32,
+    pub arg: i32,
+    pub payload: Option<RsAction>,
+}
+
+impl From<Retyping> for RsRetyping {
+    fn from(r: Retyping) -> Self {
+        let typed = |t: Typed| RsTyped { event: t.event, arg: t.arg, payload: t.payload.map(Into::into) };
+        RsRetyping { im: r.im, keys: r.keys.map(|k| k.into_iter().map(typed).collect()), keyboard: r.keyboard }
+    }
+}
+
+impl From<RsRetyping> for Retyping {
+    fn from(r: RsRetyping) -> Self {
+        let typed = |t: RsTyped| Typed { event: t.event, arg: t.arg, payload: t.payload.map(Into::into) };
+        Retyping { im: r.im, keys: r.keys.map(|k| k.into_iter().map(typed).collect()), keyboard: r.keyboard }
+    }
+}
+
+/// A quick input entry as its list shows it.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RsQuickPhraseFound {
+    pub key: String,
+    pub content: String,
+    pub mine: bool,
+    pub note: String,
+    pub folder: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, uniffi::Record)]
@@ -113,13 +282,21 @@ pub struct RsModuleFiles {
     pub used: Vec<RsQuickPhraseUsed>,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+/// The modules' large data, asked where first needed (the first 繁體 text, Unicode's first trigger), on the host's
+/// thread, each at most once: not read while the host opens. A read that fails answers none, the app saying why.
+#[uniffi::export(with_foreign)]
+pub trait RsModuleData: Send + Sync {
+    /// OpenCC's s2tw, as `OpenCcData::write` lays it out; none: 繁體 shows 简体.
+    fn converter(&self) -> Option<Vec<u8>>;
+    /// `charselectdata`; none: no Unicode input.
+    fn char_select_data(&self) -> Option<Vec<u8>>;
+}
+
+#[derive(Clone, uniffi::Record)]
 pub struct RsModuleInputs {
     pub files: RsModuleFiles,
-    /// OpenCC's s2tw, as `OpenCcData::write` lays it out; none: 繁體 shows 简体.
-    pub converter: Option<Vec<u8>>,
-    /// `charselectdata`; none: no Unicode input.
-    pub char_select_data: Option<Vec<u8>>,
+    /// None: no converter, no Unicode input.
+    pub data: Option<Arc<dyn RsModuleData>>,
     /// The clipboard's text at the making; [RustHost::set_clipboard] tells it after.
     pub clipboard: Utf16,
     /// Quick input's book and Unicode's index built on a thread of their own, as the app's are; off in tests, where
@@ -263,11 +440,18 @@ pub enum RsHostEvent {
 pub struct RsHostOut {
     pub answer: bool,
     pub events: Vec<RsHostEvent>,
+    pub answered: Option<RsAnswered>,
+    /// The settings the engine took, the platform's facts laid over: the platform's copy of them, not sent again.
+    pub settings: Option<RsSettings>,
+    /// When the host's next timer is due (uptime ms), for the platform's one timer: no crossing of its own after each entry.
+    pub next_due: Option<i64>,
 }
 
 struct HostState {
     core: HostCore<'static>,
     time: Rc<Cell<Time>>,
+    answered: Rc<RefCell<Option<RsAnswered>>>,
+    overlay: Rc<RefCell<Overlay>>,
     now: Arc<AtomicI64>,
     background: bool,
 }
@@ -500,9 +684,10 @@ fn inputs(
     inputs.punctuation_config = f.punctuation_config;
     inputs.chttrans_enabled = f.chttrans_enabled;
     inputs.quick_phrases = f.quick_phrases;
-    let mut converter = m.converter;
+    let data = m.data;
+    let d = data.clone();
     inputs.converter = Box::new(move || {
-        let data = OpenCcData::read(converter.take()?).ok()?;
+        let data = OpenCcData::read(asked(&d, |d| d.converter())?).ok()?;
         ChineseConverter::s2tw(&data).ok()
     });
     let e = engine.clone();
@@ -514,9 +699,8 @@ fn inputs(
     let now = now.clone();
     inputs.quick_phrase_hooks =
         QuickPhraseHooks { now: Box::new(move || now.load(Ordering::SeqCst)), ..Default::default() };
-    // taken by the one load (UnicodeInput's), as the converter is: the 4.5 MB never held twice
-    let data = Mutex::new(m.char_select_data);
-    inputs.char_select_data = Box::new(move || data.lock().expect("unpoisoned").take());
+    // asked once (UnicodeInput keeps what it made), as the converter is
+    inputs.char_select_data = Box::new(move || asked(&data, |d| d.char_select_data()));
     let clipboard = clipboard.clone();
     inputs.clipboard = Box::new(move || clipboard.lock().expect("unpoisoned").clone());
     let background = m.background;
@@ -530,6 +714,12 @@ fn inputs(
     inputs
 }
 
+// a foreign read that threw past the app's own catch (a panic here) is a read that failed, the host's entry going on
+fn asked(data: &Option<Arc<dyn RsModuleData>>, read: impl Fn(&dyn RsModuleData) -> Option<Vec<u8>>) -> Option<Vec<u8>> {
+    let d = data.as_deref()?;
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| read(d))).ok().flatten()
+}
+
 /// The host over [engine], on the thread that calls it after: the engine's own, else OffThread. Close it with
 /// [RustHost::close_host] before the engine.
 #[uniffi::export]
@@ -541,7 +731,7 @@ pub fn open_host(
 ) -> Result<RsHostMade, EngineError> {
     // made on another thread it would open fine, then every key fail inside the router where no one sees it
     engine.inner.get()?;
-    let strings = HostStrings::english();
+    let strings = setup.strings.map_or_else(HostStrings::english, Into::into);
     let available = HostSetup::available();
     let mut host = HostSetup::new(Profile::load(setup.profile.as_deref(), &available, &strings.default_group));
     host.first_run = setup.first_run;
@@ -552,10 +742,12 @@ pub fn open_host(
     let clipboard = Arc::new(Mutex::new(modules.as_ref().map_or_else(Text::new, |m| m.clipboard.0.clone())));
     let background = modules.as_ref().is_some_and(|m| m.background);
     let modules = modules.map(|m| ChineseModules::new(inputs(m, &engine, &now, &clipboard), &strings));
-    let door = EngineDoor { engine, time: cell.clone() };
+    let answered = Rc::new(RefCell::new(None));
+    let overlay = Rc::new(RefCell::new(Overlay::new()));
+    let door = EngineDoor { engine, time: cell.clone(), answered: answered.clone(), overlay: overlay.clone() };
     let mut core = HostCore::new(Box::new(door), host, modules);
     let events = core.take_events().into_iter().map(Into::into).collect();
-    let state = HostState { core, time: cell, now, background };
+    let state = HostState { core, time: cell, answered, overlay, now, background };
     let host = RustHost { inner: ThreadBound::new(RefCell::new(Some(state))), clipboard };
     Ok(RsHostMade { host: Arc::new(host), events })
 }
@@ -648,6 +840,18 @@ impl RustHost {
         self.act(time, |c| c.set_own_keys(own))
     }
 
+    /// Laid over every settings sent from now on; changed, the last ones are sent again with them.
+    pub fn set_platform_facts(&self, time: Time, facts: RsPlatformFacts) -> Result<RsHostOut, EngineError> {
+        let overlay = self.state()?.overlay.clone();
+        let changed = overlay.borrow().facts != facts;
+        overlay.borrow_mut().facts = facts;
+        self.act(time, |c| {
+            if changed {
+                c.resend_settings();
+            }
+        })
+    }
+
     pub fn reset(&self, time: Time, drop: bool) -> Result<RsHostOut, EngineError> {
         self.act(time, |c| c.reset(drop))
     }
@@ -704,6 +908,46 @@ impl RustHost {
 
     pub fn set_input_methods(&self, time: Time, list: Vec<String>) -> Result<RsHostOut, EngineError> {
         self.act(time, |c| c.set_input_methods(&list))
+    }
+
+    /// Quick input's settings, read by its keys: the nine keys' letters (2's first), the layout's own groups in
+    /// use, and whether the user's own entries are listed (not with the habits off).
+    pub fn set_quick_phrase_hooks(
+        &self,
+        nine_keys: Vec<String>,
+        own_keys: Option<Vec<String>>,
+        with_mine: bool,
+    ) -> Result<(), EngineError> {
+        let mut s = self.state()?;
+        if let Some(m) = s.core.modules_mut() {
+            let keys: Vec<&str> = nine_keys.iter().map(String::as_str).collect();
+            m.quick_phrase.hooks.nine_keys = NineKeyLetters::of(&keys);
+            m.quick_phrase.hooks.own_keys =
+                own_keys.map(|g| NineKeyLetters::custom(&g.iter().map(String::as_str).collect::<Vec<_>>()));
+            m.quick_phrase.hooks.with_mine = with_mine;
+        }
+        Ok(())
+    }
+
+    /// 清除: what is typed dropped, to be typed again; none with nothing typed. [keyboard]: the one it is typed on.
+    pub fn clear_typed(&self, time: Time, keyboard: Option<String>) -> Result<RsClearedOut, EngineError> {
+        let mut cleared = None;
+        let out = self.act(time, |c| cleared = c.clear_typed(|_| keyboard).map(Into::into))?;
+        Ok(RsClearedOut { typing: cleared, out })
+    }
+
+    /// [typing] typed again; answers false where the input method or [keyboard] changed since.
+    pub fn retype(&self, time: Time, typing: RsRetyping, keyboard: Option<String>) -> Result<RsHostOut, EngineError> {
+        let typing: Retyping = typing.into();
+        self.run(time, |c| c.retype(&typing, keyboard.as_deref()))
+    }
+
+    /// Quick input's entry at [index] of its open list; none for ＋添加 or none shown.
+    pub fn quick_phrase_at(&self, index: i32) -> Result<Option<RsQuickPhraseFound>, EngineError> {
+        self.ask(|c| {
+            let f = c.quick_phrase_at(usize::try_from(index).ok()?)?;
+            Some(RsQuickPhraseFound { key: f.key, content: f.content, mine: f.mine, note: f.note, folder: f.folder })
+        })
     }
 
     pub fn is_empty(&self) -> Result<bool, EngineError> {
@@ -772,6 +1016,12 @@ impl RustHost {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RsClearedOut {
+    pub typing: Option<RsRetyping>,
+    pub out: RsHostOut,
+}
+
 /// A candidate's action as the panel lists it.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct RsCandidateAction {
@@ -790,8 +1040,13 @@ impl RustHost {
     fn run(&self, time: Time, f: impl FnOnce(&mut HostCore<'static>) -> bool) -> Result<RsHostOut, EngineError> {
         let mut s = self.state()?;
         s.at(time);
+        s.answered.borrow_mut().take();
         let answer = f(&mut s.core);
-        Ok(RsHostOut { answer, events: s.core.take_events().into_iter().map(Into::into).collect() })
+        let answered = s.answered.borrow_mut().take();
+        let settings = s.overlay.borrow_mut().sent.take();
+        let events = s.core.take_events().into_iter().map(Into::into).collect();
+        let next_due = s.core.next_due();
+        Ok(RsHostOut { answer, events, answered, settings, next_due })
     }
 
     fn act(&self, time: Time, f: impl FnOnce(&mut HostCore<'static>)) -> Result<RsHostOut, EngineError> {

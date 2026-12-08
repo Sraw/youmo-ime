@@ -27,7 +27,8 @@ import org.fcitx.fcitx5.android.engine.rs.slowEngineWrites
  *
  * Both answer the panics counted so far (`panics`), why the engine made last is none (`failed`, or none), the host
  * restarts spent on engines that broke opening (`remakes`), and of the engine made last its `kernel`, `busy`,
- * `mapped` and all its panics, its own threads' too (`enginePanics`).
+ * `mapped` and all its panics, its own threads' too (`enginePanics`), and the engine calls its host's keys failed
+ * (`hostFailures`: call and input method = count, `none`, or `?` with no host or none answered in time).
  */
 class RustEngineProbe : ContentProvider() {
 
@@ -74,6 +75,8 @@ class RustEngineProbe : ContentProvider() {
         private const val POLL_MS = 50L
         private const val MAPPED_WAIT_MS = 5_000L
 
+        internal fun failures(counts: Map<String, Long>) = counts.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${it.value}" }.ifEmpty { "none" }
+
         /** What [call] answers whatever the method. */
         internal fun told(out: Bundle) {
             out.putInt("panics", AppPrefs.getInstance().internal.rustEnginePanics.getValue())
@@ -86,6 +89,8 @@ class RustEngineProbe : ContentProvider() {
             out.putInt("enginePanics", e.panics)
             // G12: answered on the engine's thread after the keys queued; "?" if it is gone or busy past the wait
             out.putString("mapped", e.mappedFrom(MAPPED_WAIT_MS)?.joinToString(",") ?: "?")
+            // the engine calls the host's keys failed (a key answered by nothing), by call and input method
+            out.putString("hostFailures", e.hostFailuresFrom(MAPPED_WAIT_MS)?.let(::failures) ?: "?")
         }
 
         /**

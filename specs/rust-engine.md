@@ -79,7 +79,8 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
   bytes misread refuse that one scene. The packs are read through the same library, so none can be read then: every pack, the voice pack too, reads as missing (`UnloadedShelf`), and the keyboard is not the import gate. The same classes hold for a Rust engine with no text pack (it answers (a) and
   throws the pack's own exception at the rest). The developer page and the debug and benchmark builds' probe
   (`RustEngineProbe`: `adb shell content call --uri content://<package>.rust.engine --method get`) say the panics,
-  why there is no engine (`failed`), the restarts spent and the engine's own counts. Nothing is copied: the
+  why there is no engine (`failed`), the restarts spent, the engine's own counts and, the probe only, the engine calls
+  the Rust host's keys failed (`hostFailures`, by call and input method). Nothing is copied: the
   Kotlin engine of 0.7.1 and this one read and write the same files. Closing the engine waits (5 s) for its own
   writes of the user's data, log compactions and backups (`awaitWrites`), not warm-ups or reads ahead; writes that
   outlast it are waited for by the next one made (30 s), so two engines never write one file. A close on the main
@@ -554,7 +555,8 @@ per line.
   then the word index, the models the level runs, 笔画's order and word buckets once 笔画 was in a field (let go with
   its ranks while another input method types, as Kotlin's `dropStrokes`), English's keys once its data was read.
   `jni_door` carries the doors of every key through plain JNI (onEvent, candidates, offers, inkEnded, tableKeyboard,
-  withheld, context, make, glide, ink, inkSent, tableKeys, withheldOf), registered when Kotlin's `JniDoor` loads the
+  withheld, context, make, glide, ink, inkSent, tableKeys, withheldOf, and the Rust host's sendKey through the engine's
+  door), registered when Kotlin's `JniDoor` loads the
   library, answering UniFFI's bytes; the rest go through JNA (`RustEngines.Parts.jni`, on in the app;
   `EngineDoorBenchmark` measures both). A panic or a payload that does not read there answers `Panic`, counted; `doorStats` counts the doors and the time inside them.
   `scene` binds `scene` (below) for the app's keyboard, key cells and swipe-fates page, the only builder of their

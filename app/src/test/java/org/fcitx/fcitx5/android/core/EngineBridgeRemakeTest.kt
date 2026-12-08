@@ -257,7 +257,8 @@ class EngineBridgeRemakeTest {
             until("remade", { made.size }) { made.size == 2 && host.isReady }
             remakeDone()
             until("told the settings", { made[1].settings }) { made[1].settings.shuangpin == "MS" }
-            assertEquals(made[0].settings, made[1].settings)
+            // no host opens on the broken one (keys handed back till the restart): it is told nothing
+            assertEquals("Ziranma", made[0].settings.shuangpin)
         } finally {
             host.stop()
             conf.delete()

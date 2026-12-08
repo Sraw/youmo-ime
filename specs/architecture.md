@@ -134,7 +134,7 @@ first client and stops it after the last.
 2. `CommonKeyActionListener` turns it into a call on the service: most become
    `service.postFcitxJob { sendKey(...) }`, onto the host thread, in order; a job that throws is logged and
    dropped (the host's scope has no handler: a door with no engine behind it would end the process).
-3. `KotlinHost.sendKey` calls `HostCore.sendKey` on the active input context, which runs the key
+3. `KotlinHost.sendKey` calls the Rust host's `send_key` (`RustHostDoor`; Kotlin's `HostCore.sendKey` is its oracle in tests, specs/host.md) on the active input context, which runs the key
    through `KeyPipeline`, fcitx's phases in order: an active temp mode (quick phrase, Unicode) takes
    every key; else the engine (`KeyRouter`) maps it to an `EngineEvent` (`engine/runtime/Keyboard.kt`)
    for the input method's session; then the modules' hooks (fullwidth, Ctrl+. for punctuation,
