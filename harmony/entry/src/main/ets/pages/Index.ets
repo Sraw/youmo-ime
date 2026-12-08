@@ -10,6 +10,9 @@ struct Index {
       Text('到「设置 → 系统 → 输入法」里打开幽默输入法，选「完整体验模式」，再选作当前输入法。')
         .fontSize(14)
         .fontColor('#57606A')
+      Button('设置')
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Settings' }))
+        .id('open-settings')
       Text('试一试').fontSize(16).fontWeight(FontWeight.Medium)
       // one field of each kind the keyboard treats apart: several lines, and those whose keys type themselves
       TextArea({ placeholder: '多行：打拼音，回车换行' }).height(96).id('try-lines')

@@ -13,6 +13,7 @@ name = "youmo_typist"
 [dependencies]
 youmo-engine = { path = "../core" }
 youmo-engine-ffi = { path = "../ffi" }
+youmo-host = { path = "../host" }
 youmo-pack = { path = "../pack" }
 
 [lints]

@@ -20,4 +20,5 @@ pub mod scene_text;
 pub mod shape;
 pub mod skin;
 pub mod theme;
+pub mod wire;
 pub mod xml;

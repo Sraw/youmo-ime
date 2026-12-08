@@ -20,8 +20,20 @@ pub struct Region {
 /// are read from the file its directory was read from, even after a new import is renamed over the path.
 #[derive(Debug)]
 pub enum DataSource {
-    Pack { path: PathBuf, file: File, entries: HashMap<String, (u64, u64)> },
+    Pack {
+        path: PathBuf,
+        file: File,
+        entries: HashMap<String, (u64, u64)>,
+    },
     Dir(PathBuf),
+    /// A file the pack lacks lent from elsewhere (the app's own asset, as Android's APK holds it), over the rest.
+    Lent {
+        name: String,
+        file: File,
+        offset: u64,
+        length: u64,
+        rest: Box<DataSource>,
+    },
 }
 
 impl DataSource {
@@ -32,7 +44,24 @@ impl DataSource {
                 DataSource::Pack { path: path.clone(), file: file.try_clone()?, entries: entries.clone() }
             }
             DataSource::Dir(d) => DataSource::Dir(d.clone()),
+            DataSource::Lent { name, file, offset, length, rest } => DataSource::Lent {
+                name: name.clone(),
+                file: file.try_clone()?,
+                offset: *offset,
+                length: *length,
+                rest: Box::new(rest.try_clone()?),
+            },
         })
+    }
+
+    /// The same with [name] read from [file], from [offset] for [length] bytes, where the pack lacks it; refused
+    /// past [file]'s end as [open_within] is, since a mapped page past it is a SIGBUS no panic catches.
+    pub fn lend(self, name: &str, file: File, offset: u64, length: u64) -> io::Result<DataSource> {
+        let whole = file.metadata()?.len();
+        if offset.checked_add(length).is_none_or(|end| end > whole) {
+            return Err(bad(&format!("{name}: past the file's end")));
+        }
+        Ok(DataSource::Lent { name: name.to_string(), file, offset, length, rest: Box::new(self) })
     }
 
     /// A `.youmopack` file, or a directory holding the pack's files under their names.
@@ -70,6 +99,12 @@ impl DataSource {
             return Err(io::Error::new(io::ErrorKind::InvalidInput, format!("{name}: not a name within the pack")));
         }
         match self {
+            DataSource::Lent { name: lent, offset, length, rest, .. } => match rest.find(name) {
+                Err(e) if e.kind() == io::ErrorKind::NotFound && lent == name => {
+                    Ok(Region { file: PathBuf::from(format!("lent/{name}")), offset: *offset, length: *length })
+                }
+                found => found,
+            },
             DataSource::Dir(d) => whole(d.join(name)),
             DataSource::Pack { path, entries, .. } => match entries.get(name) {
                 Some(&(offset, length)) => Ok(Region { file: path.clone(), offset, length }),
@@ -81,6 +116,15 @@ impl DataSource {
     /// [name]'s region and a descriptor of its own on the file holding it: for a pack's entry the pack held open,
     /// for the rest the path opened now.
     pub fn open_region(&self, name: &str) -> io::Result<(File, Region)> {
+        if let DataSource::Lent { name: lent, file, rest, .. } = self {
+            return match rest.open_region(name) {
+                Err(e) if e.kind() == io::ErrorKind::NotFound && lent == name => {
+                    let region = self.find(name)?;
+                    Ok((file.try_clone().map_err(|e| io::Error::new(e.kind(), format!("{name}: {e}")))?, region))
+                }
+                found => found,
+            };
+        }
         let region = self.find(name)?;
         let file = match self {
             DataSource::Pack { file, .. } if !Path::new(name).is_absolute() => file.try_clone(),
@@ -248,6 +292,29 @@ mod tests {
         f.read_exact_at(&mut got, r.offset).unwrap();
         assert_eq!(got, b"abcdef");
         assert!(DataSource::open_within(File::open(&p).unwrap(), base, hap.len() as u64, "rawfile").is_err());
+        // a file the pack lacks, lent from the HAP's header; the pack's own still read from the pack
+        let lent = src.lend("engine/b.data", File::open(&p).unwrap(), 2, 6).unwrap().try_clone().unwrap();
+        let (f, r) = lent.open_region("engine/b.data").unwrap();
+        let mut got = vec![0u8; r.length as usize];
+        f.read_exact_at(&mut got, r.offset).unwrap();
+        assert_eq!(got, b"header");
+        let (f, r) = lent.open_region("engine/a.data").unwrap();
+        let mut got = vec![0u8; r.length as usize];
+        f.read_exact_at(&mut got, r.offset).unwrap();
+        assert_eq!(got, b"abcdef");
+        assert!(lent.open_region("engine/c.data").is_err());
+        // a file the pack has: the pack's, not the lent one
+        let both = lent.lend("engine/a.data", File::open(&p).unwrap(), 2, 6).unwrap();
+        let (f, r) = both.open_region("engine/a.data").unwrap();
+        let mut got = vec![0u8; r.length as usize];
+        f.read_exact_at(&mut got, r.offset).unwrap();
+        assert_eq!(got, b"abcdef");
+        assert_eq!(both.find("engine/a.data").unwrap().length, 6);
+        assert_ne!(both.find("engine/a.data").unwrap().file, Path::new("lent/engine/a.data"));
+        // a region running past the file's end is refused, as open_within's own is
+        let src = DataSource::open_within(File::open(&p).unwrap(), base, pack.len() as u64, "rawfile").unwrap();
+        let past = src.lend("engine/b.data", File::open(&p).unwrap(), hap.len() as u64 - 2, 6);
+        assert!(past.is_err_and(|e| e.to_string().contains("past the file's end")));
     }
 
     #[test]

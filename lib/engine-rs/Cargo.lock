@@ -1263,6 +1263,7 @@ dependencies = [
  "napi-derive-ohos",
  "napi-ohos",
  "youmo-pack",
+ "youmo-scene",
  "youmo-typist",
 ]
 
@@ -1298,6 +1299,7 @@ version = "0.1.0"
 dependencies = [
  "youmo-engine",
  "youmo-engine-ffi",
+ "youmo-host",
  "youmo-pack",
 ]
 

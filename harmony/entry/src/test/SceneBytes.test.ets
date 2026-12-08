@@ -1,0 +1,140 @@
+import { describe, expect, it } from '@ohos/hypium';
+import { SceneSize } from 'libyoumo_ohos.so';
+import { Lacking, MAX_ROUNDS, Op, PopupAnswer, SceneBytes, TextOp, untilSized } from '../main/ets/ime/scene/SceneBytes';
+
+// youmo-scene's wire::popup for a preview of "q" over a 100 px key in the pixel theme (env 1080 by 720 at 2.625), as
+// ffi-ohos answers it: first the texts it lacks, then, told their sizes (FixedMeasurer), the scene
+const LACKING_Q = '01020100000001000000710600000073797374656d900100000000000000304e400000000000000000';
+const PREVIEW_Q =
+  '01000000000000000059400000000000007340000000000100000007000000707265766965770000000007000000707265766965770000' +
+  '00000000000000000000000000000000000000000000594000000000000073400000000000002540000000000000254000000000000025' +
+  '40000000000000254000000000000000000000000000000000000000000000594000000000000073400000000000000000000000000000' +
+  '00000000000000000059400000000000007340000000000000000000000000000000000000000000000000000000000000000000000000' +
+  '0000494000000000000063400000000000000000000000000000f0bf000000000200000000000000030000000400000000000000000000' +
+  '00000000000000000000000000594000000000005473400000000000002540000000000000254000000000000025400000000000002540' +
+  '00000000000015400000003300000000000000000000000000000000000000000000000059400000000000007340000000000000254000' +
+  '0000000000254000000000000025400000000000002540eeeeeeff000801000000713333333333e33f4000000000006955400600000073' +
+  '797374656d900100000000000000304e40212121ff000000000000f03f00000000000000000000000000000000000001050000006c6162' +
+  '656c0100000000030000000400000000000000000000000000000000000000000000005940000000000054734000000000000025400000' +
+  '00000000254000000000000025400000000000002540000000000000154000000033000000000000000000000000000000000000000000' +
+  '000000594000000000000073400000000000002540000000000000254000000000000025400000000000002540eeeeeeff000801000000' +
+  '713333333333e33f4000000000006955400600000073797374656d900100000000000000304e40212121ff000000000000f03f00000000' +
+  '000000000000000000000000000001050000006c6162656c01000000710000000001010000007100000000000000080000007374616e64' +
+  '61726400000000010000000000000000000000000000000000000000000000000000005940000000000000734000000000000000000000' +
+  '00000000000000000000000059400000000000007340000000000000000000000000000000000000000000000000000059400000000000' +
+  '007340010100000000';
+
+function bytesOf(hex: string): ArrayBuffer {
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) {
+    out[i] = parseInt(hex.substring(i * 2, i * 2 + 2), 16);
+  }
+  return out.buffer;
+}
+
+// UTF-8 by hand: the local runner's util.TextDecoder gives ''
+function utf8(bytes: Uint8Array): string {
+  let out = '';
+  let i = 0;
+  while (i < bytes.length) {
+    const b = bytes[i];
+    const n = b < 0x80 ? 1 : b < 0xE0 ? 2 : b < 0xF0 ? 3 : 4;
+    let c = n === 1 ? b : b & (0xFF >> (n + 1));
+    for (let k = 1; k < n; k++) {
+      c = (c << 6) | (bytes[i + k] & 0x3F);
+    }
+    out += String.fromCodePoint(c);
+    i += n;
+  }
+  return out;
+}
+
+function sizeOf(t: Lacking): SceneSize {
+  const s: SceneSize = {
+    text: t.text, font: t.font, weight: t.weight, size: t.size, letterSpacing: t.letterSpacing, advance: 10,
+    inkLeft: 0, inkTop: -8, inkRight: 10, inkBottom: 0, top: -10, bottom: 3
+  };
+  return s;
+}
+
+function thrown(f: () => void): string {
+  try {
+    f();
+  } catch (e) {
+    return (e as Error).message;
+  }
+  return '';
+}
+
+export default function sceneBytesTest() {
+  describe('SceneBytes', () => {
+    it('a_popup_lacking_sizes_names_each_text_and_answers_nothing_yet', 0, () => {
+      const lacking: Lacking[] = [];
+      expect(SceneBytes.readPopup(bytesOf(LACKING_Q), lacking, utf8)).assertUndefined();
+      expect(lacking.length).assertEqual(1);
+      expect(lacking[0].text).assertEqual('q');
+      expect(lacking[0].font).assertEqual('system');
+      expect(lacking[0].weight).assertEqual(400);
+      expect(lacking[0].size).assertEqual(60.375);
+      expect(lacking[0].letterSpacing).assertEqual(0);
+    });
+
+    it('its_scene_once_told_is_the_key_with_its_letter', 0, () => {
+      const lacking: Lacking[] = [];
+      const a = SceneBytes.readPopup(bytesOf(PREVIEW_Q), lacking, utf8) as PopupAnswer;
+      expect(lacking.length).assertEqual(0);
+      expect(a.problems.length).assertEqual(0);
+      const scene = a.scene!;
+      expect(scene.width > 0 && scene.height > 0).assertTrue();
+      const texts = scene.keys.flatMap((k) => k.ops(false)).concat(scene.base)
+        .filter((o: Op) => o instanceof TextOp).map((o: Op) => (o as TextOp).text);
+      expect(texts.includes('q')).assertTrue();
+    });
+
+    it('another_format_is_refused', 0, () => {
+      const b = bytesOf(PREVIEW_Q);
+      new Uint8Array(b)[0] = 2;
+      expect(thrown(() => SceneBytes.readPopup(b, [], utf8))).assertEqual("the popup's bytes are format 2, not 1");
+      expect(thrown(() => SceneBytes.read(b, [], utf8))).assertEqual("the scene's bytes are format 2, not 1");
+    });
+
+    it('bytes_left_over_are_refused', 0, () => {
+      const hex = PREVIEW_Q + '00';
+      expect(thrown(() => SceneBytes.readPopup(bytesOf(hex), [], utf8))).assertEqual("1 of the popup's bytes not read");
+      expect(thrown(() => SceneBytes.read(bytesOf(LACKING_Q + '0000'), [], utf8))).assertEqual("2 of the scene's bytes not read");
+    });
+
+    it('problems_and_numbers_are_answers_too', 0, () => {
+      // tag 1: one problem, line 3, "x"
+      const refused = SceneBytes.readPopup(bytesOf('0101' + '01000000' + '03000000' + '01000000' + '78'), [], utf8);
+      expect(refused?.problems.length).assertEqual(1);
+      expect(refused?.problems[0].line).assertEqual(3);
+      expect(refused?.problems[0].message).assertEqual('x');
+      // tag 0, kind 2: the numbers 1.5 and 2
+      const numbers = SceneBytes.readPopup(bytesOf('010002' + '02000000' + '000000000000f83f' + '0000000000000040'), [], utf8);
+      expect(numbers?.numbers.join(',')).assertEqual('1.5,2');
+    });
+
+    it('asked_again_with_the_sizes_told_until_answered', 0, () => {
+      const answers = [LACKING_Q, PREVIEW_Q];
+      let asked = 0;
+      const told: string[] = [];
+      const a = untilSized((lacking: Lacking[]) => SceneBytes.readPopup(bytesOf(answers[asked++]), lacking, utf8),
+        (sizes: SceneSize[]) => sizes.forEach((s: SceneSize) => told.push(s.text)), sizeOf);
+      expect(a?.scene !== undefined).assertTrue();
+      expect(asked).assertEqual(2);
+      expect(told.join(',')).assertEqual('q');
+    });
+
+    it('an_answer_that_never_comes_gives_up_after_its_rounds', 0, () => {
+      let asked = 0;
+      const a = untilSized((lacking: Lacking[]) => {
+        asked++;
+        return SceneBytes.readPopup(bytesOf(LACKING_Q), lacking, utf8);
+      }, (sizes: SceneSize[]) => {
+      }, sizeOf);
+      expect(a).assertUndefined();
+      expect(asked).assertEqual(MAX_ROUNDS);
+    });
+  });
+}
