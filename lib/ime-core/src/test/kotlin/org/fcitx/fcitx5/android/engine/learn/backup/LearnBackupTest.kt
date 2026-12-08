@@ -238,6 +238,17 @@ class LearnBackupTest {
     }
 
     @Test
+    fun aWordNoReaderTakesIsLeftOutNotTheBackup() {
+        val word = ListedWord("幽默", "you'mo")
+        // past writeUTF's limit, and each under it but the two past a record's
+        val long = listOf(ListedWord("你".repeat(22_000), "ni"), ListedWord("你".repeat(15_000), "ni'".repeat(15_000)))
+        val read = LearnBackup.read(LearnBackup.bytes(head, learned(), long + word, long + word, voiceAlways = long.map { it.text } + "幽默"))
+        assertEquals(listOf(word), read.added)
+        assertEquals(listOf(word), read.blocked)
+        assertEquals(listOf(long[1].text, "幽默"), read.voiceAlways)
+    }
+
+    @Test
     fun addressesPastWriteUtfsLimitAreLeftOutNotTheBackup() {
         val long = AddressData("1\t" + "a".repeat(70_000), "1\ta@qq.com")
         val read = LearnBackup.read(LearnBackup.bytes(head, learned(), listOf(ListedWord("幽默", "you'mo")), emptyList(), long))

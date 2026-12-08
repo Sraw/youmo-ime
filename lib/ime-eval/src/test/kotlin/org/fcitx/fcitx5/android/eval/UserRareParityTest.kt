@@ -14,6 +14,8 @@ import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.user.RareChoice
 import org.fcitx.fcitx5.android.engine.user.RareChoice.Change
 import org.fcitx.fcitx5.android.engine.user.RareGrid
+import org.fcitx.fcitx5.android.ui.rare.RareEdits
+import org.fcitx.fcitx5.android.ui.rare.RareEdits.Found
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -24,7 +26,7 @@ import kotlin.random.Random
 /**
  * The Rust engine's golden files for 生僻字屏蔽 (lib/engine-rs/parity/user/rare-*): a made-up `pinyin.data` whose
  * readings reach every group, a `charlevels.data` of 8,105 ranked characters and their traditional forms, and over
- * them [RareDump]'s lines: levels, grids, choices parsed, changed and written, and their gates.
+ * them [RareDump]'s lines: levels, grids, choices parsed, changed and written, their gates, and the page's [RareEdits].
  * `-Pparity.record=true` writes them anew.
  * contract: lib/engine-rs/parity/user/rare-*, read by lib/engine-rs/core/tests/user_rare_parity.rs; mutation cannot see it.
  */
@@ -69,7 +71,9 @@ class UserRareParityTest {
 /**
  * Input lines, a kind and a tab first, code points in hex: `O` cps, each one's level; `G` a modulus and cps, the grid
  * whose 扩展 characters count as typed unless a multiple of it, with the cps as others, then its order and searches;
- * `C` a choice's text (`¶` for line breaks, `→` for tabs), changes (`on1`, `gL3+`, `o5201-`, `reset`) and cps it is asked about.
+ * `C` a choice's text (`¶` for line breaks, `→` for tabs), changes (`on1`, `gL3+`, `o5201-`, `reset`) and cps it is asked about;
+ * `E` a modulus as `G`'s, a choice's text, the page's steps over it (`C`'s changes, `t3` a cell toggled, `s3 5+` cells set,
+ * `u2` a step undone, `v2:text` two changes saved into that file) and its searches.
  */
 internal object RareDump {
 
@@ -80,6 +84,7 @@ internal object RareDump {
                 "O" -> for (cp in cps(f[1])) append("o\t").append(hex(cp)).append('\t').append(levels.of(cp)?.name ?: "-").append('\n')
                 "G" -> grid(data, levels, f[1].toInt(), cps(f[2]), f.drop(3), this)
                 "C" -> choice(levels, f[1].replace('¶', '\n').replace('→', '\t'), f[2], cps(f[3]), this)
+                "E" -> edits(data, levels, f, this)
             }
         }
     }
@@ -122,6 +127,55 @@ internal object RareDump {
         }
         out.append("w\t").append(next.format().replace('\n', '¶').replace('\t', '→')).append('\t').append(next == read).append('\n')
         holds(next, levels, probes, out)
+    }
+
+    private fun sign(held: Boolean) = if (held) "+" else "-"
+
+    private fun changed(c: Change): String = when (c) {
+        is Change.On -> if (c.on) "on1" else "on0"
+        is Change.Group -> "g" + c.level.name + sign(c.held)
+        is Change.One -> "o" + hex(c.codePoint) + sign(c.held)
+        Change.Reset -> "reset"
+    }
+
+    private fun found(f: Found): String = when (f) {
+        is Found.Cells -> "cells " + f.cells.joinToString(" ")
+        is Found.Common -> "common " + hex(f.codePoint)
+        is Found.NotOurs -> "notOurs " + hex(f.codePoint)
+        is Found.NoCell -> "noCell " + hex(f.codePoint) + " " + f.level.name
+    }
+
+    private fun edits(data: PinyinData, levels: CharLevels, f: List<String>, out: StringBuilder) {
+        val mod = f[1].toInt()
+        val grid = RareGrid.copy(levels, data.charReadings, emptySequence()) { it % mod != 0 }
+        fun parsed(s: String) = RareChoice.parse(s.replace('¶', '\n').replace('→', '\t'))
+        val e = RareEdits(grid, levels, parsed(f[2]))
+        val undos = ArrayList<RareEdits.Undo>()
+        for (step in f[3].split(',')) {
+            var did = "-"
+            try {
+                when (step[0]) {
+                    'u' -> if (undos.isNotEmpty()) did = e.undo(undos[step.drop(1).toInt() % undos.size]).toString()
+                    'v' -> e.saved(parsed(step.substringAfter(':')), minOf(step.drop(1).substringBefore(':').toInt(), e.changes.size))
+                    't' -> undos += e.toggle(step.drop(1).toInt() % grid.size)
+                    's' -> undos += e.set(step.drop(1).dropLast(1).split(' ').map { it.toInt() % grid.size }, step.endsWith("+"))
+                    else -> when (val c = change(step)) {
+                        is Change.Group -> undos += e.setGroup(c.level, c.held)
+                        Change.Reset -> undos += e.reset()
+                        else -> e.setOn(step == "on1")
+                    }
+                }
+            } catch (_: IllegalStateException) {
+                did = "!"
+            }
+            val held = Level.entries.map { e.heldIn(it) }
+            out.append("e\t").append(step).append('\t').append(did).append('\t')
+                .append(if (e.choice.newer) "newer" else e.choice.format().replace('\n', '¶').replace('\t', '→')).append('\t')
+                .append(e.changes.joinToString(",", transform = ::changed)).append('\t').append(held.joinToString(" ")).append('\t')
+                .append(e.heldCount()).append('\n')
+        }
+        val sorted = grid.sorted()
+        for (q in f.drop(4)) out.append("q\t").append(q).append('\t').append(found(RareEdits.search(q, grid, levels, sorted))).append('\n')
     }
 
     private fun holds(choice: RareChoice, levels: CharLevels, probes: List<Int>, out: StringBuilder) {
@@ -231,6 +285,24 @@ internal class RareMade(private val random: Random) {
             out += "G\t$mod\t" + hexes(others) + "\t" + listOf("zhong", "LV", "lü", "Hang", "x", "").joinToString("\t")
         }
         repeat(60) { out += "C\t" + text().replace('\n', '¶').replace('\t', '→') + "\t" + changes() + "\t" + hexes(probes()) }
+        repeat(24) {
+            val mod = listOf(1, 2, 3, 7).random(random)
+            out += "E\t$mod\t" + text().replace('\n', '¶').replace('\t', '→') + "\t" + List(12) { step() }.joinToString(",") + "\t" + searches()
+        }
         return out
+    }
+
+    private fun step(): String = when (random.nextInt(8)) {
+        0, 1 -> "t" + random.nextInt(1000)
+        2 -> "s" + List(1 + random.nextInt(4)) { random.nextInt(1000) }.joinToString(" ") + if (random.nextBoolean()) "+" else "-"
+        3 -> "g" + Level.entries.random(random).name + if (random.nextBoolean()) "+" else "-"
+        4 -> listOf("on1", "on1", "on0", "reset").random(random)
+        5, 6 -> "u" + random.nextInt(12)
+        else -> "v" + random.nextInt(4) + ":on→1¶groups→" + listOf("EXT", "L3 LATER", "").random(random) + "¶block→" + Character.toString(basic.random(random))
+    }
+
+    private fun searches(): String {
+        val pasted = (all + listed.take(8) + traditional.map { it.first }).filter { it > 0x7F }
+        return (List(6) { Character.toString(pasted.random(random)) } + listOf(" zhong ", "LV", "lü", "ü", "a", "", "犇犇", "é", "\u3000")).joinToString("\t")
     }
 }

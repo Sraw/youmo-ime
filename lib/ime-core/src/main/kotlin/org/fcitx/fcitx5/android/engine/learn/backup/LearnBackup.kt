@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.engine.learn.LearnState
 import org.fcitx.fcitx5.android.engine.store.RecordFormat
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
+import java.io.DataOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -110,7 +111,7 @@ object LearnBackup {
         }, keeps = if (head.kind == BackupHead.BEFORE_RESTORE) { _ -> true } else ::backedUp)
         for (w in added) out.write(word(ADDED, w))
         for (w in blocked) out.write(word(BLOCKED, w))
-        for (t in voiceAlways) out.write(FORMAT.record(VOICE_ALWAYS) { writeUTF(t) })
+        for (t in voiceAlways) out.write(listed(VOICE_ALWAYS) { writeUTF(t) })
         if (addresses != null) {
             // the address book's caps keep them under writeUTF's 64 KB; past it they are left out, not the whole backup
             try {
@@ -130,7 +131,14 @@ object LearnBackup {
 
     const val MIN_PHRASE_USES = 2
 
-    private fun word(type: Byte, w: ListedWord) = FORMAT.record(type) {
+    // nothing for a text past writeUTF's 64 KB, or both past a record's, which would end the file there for its reader
+    private fun listed(type: Byte, write: DataOutputStream.() -> Unit): ByteArray = try {
+        FORMAT.record(type, write).takeIf { it.size <= 4 + RecordFormat.MAX_RECORD + 4 }
+    } catch (_: UTFDataFormatException) {
+        null
+    } ?: ByteArray(0)
+
+    private fun word(type: Byte, w: ListedWord) = listed(type) {
         writeUTF(w.text)
         writeUTF(w.code)
     }

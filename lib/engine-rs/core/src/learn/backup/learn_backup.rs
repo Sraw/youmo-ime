@@ -113,8 +113,8 @@ fn record(kind: i8, write: impl FnOnce(&mut DataOut)) -> io::Result<Vec<u8>> {
 }
 
 /// [state], lists and [addresses] as a backup headed by [head]; the pre-restore copy ([BackupHead::BEFORE_RESTORE])
-/// takes every row, others only [backed_up] ones (`LearnBackup.bytes`). An error for a text past what `writeUTF`
-/// takes, as Java throws; addresses that long are left out instead.
+/// takes every row, others only [backed_up] ones (`LearnBackup.bytes`). A word no reader takes
+/// ([listed]), and addresses that long, are left out, not the whole backup.
 pub fn bytes(
     head: &BackupHead,
     state: &LearnState,
@@ -148,13 +148,13 @@ pub fn bytes(
         keeps,
     );
     for w in added {
-        out.extend(word(ADDED, w)?);
+        out.extend(word(ADDED, w));
     }
     for w in blocked {
-        out.extend(word(BLOCKED, w)?);
+        out.extend(word(BLOCKED, w));
     }
     for t in voice_always {
-        out.extend(record(VOICE_ALWAYS, |o| o.utf(t))?);
+        out.extend(listed(VOICE_ALWAYS, |o| o.utf(t)));
     }
     if let Some(a) = addresses {
         // past writeUTF's 64 KB they are left out, not the whole backup
@@ -170,14 +170,33 @@ pub fn bytes(
     Ok(out)
 }
 
+/// Whether [bytes], as [bytes()] made them, hold anything of the user's, told by their records' kinds alone.
+pub fn holds_any(bytes: &[u8]) -> bool {
+    let mut any = false;
+    FORMAT.read(bytes, &mut |_| {}, None, &mut |kind, _| {
+        any |= match kind {
+            ADDED | BLOCKED | VOICE_ALWAYS => true,
+            records::HEAD | records::KIND | records::CUT | records::DATE_ROW => false,
+            _ => !(HEAD..=LAST).contains(&kind),
+        };
+        Ok(())
+    });
+    any
+}
+
 /// A whole phrase used once is left out (most never recur, and the file is handed around); the phone still counts
 /// it (`backedUp`).
 pub fn backed_up(r: &LearnRecord) -> bool {
     !matches!(r, LearnRecord::PhraseRow { count, .. } if *count < MIN_PHRASE_USES)
 }
 
-fn word(kind: i8, w: &ListedWord) -> io::Result<Vec<u8>> {
-    record(kind, |o| {
+// nothing for a text past writeUTF's 64 KB, or both past a record's, which would end the file there for its reader
+fn listed(kind: i8, write: impl FnOnce(&mut DataOut)) -> Vec<u8> {
+    record(kind, write).ok().filter(|r| r.len() <= 4 + RecordFormat::MAX_RECORD + 4).unwrap_or_default()
+}
+
+fn word(kind: i8, w: &ListedWord) -> Vec<u8> {
+    listed(kind, |o| {
         o.utf(&w.text);
         o.utf(&w.code);
     })
@@ -336,5 +355,25 @@ impl Origin {
 impl Default for Origin {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::text::u16s;
+
+    #[test]
+    fn a_word_no_reader_takes_is_left_out_not_the_backup() {
+        let word = |t: &str, c: &str| ListedWord::new(u16s(t), u16s(c));
+        let head = BackupHead { time: 1, day: 0, install_id: 2, kind: BackupHead::SAVED, version: u16s("1") };
+        // past writeUTF's limit, and each under it but the two past a record's
+        let long = word(&"你".repeat(22_000), "ni");
+        let both = word(&"你".repeat(15_000), &"ni'".repeat(15_000));
+        let words = [long, both, word("幽默", "you'mo")];
+        let always: Vec<Text> = words.iter().map(|w| w.text.clone()).collect();
+        let read = read(&bytes(&head, &LearnState::new(), &words, &words, None, &always).unwrap()).unwrap();
+        assert!(read.added == words[2..] && read.blocked == words[2..]);
+        assert!(read.voice_always == always[1..]);
     }
 }

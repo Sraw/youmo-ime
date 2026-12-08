@@ -3,10 +3,11 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { Engine, Opener, wordReads } from 'libyoumo_ohos.so';
+import { Engine, Opener, RareChars, wordReads } from 'libyoumo_ohos.so';
+import { rareCharsOf } from '../common/AppEngine';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import {
-  ADDED, BLOCKED, LEARNED, ListsRead, opsMissed, opsOf, queued, removalAsked, removalOf, WORD_KINDS, WORD_OPS, wordDetail, WordOp, WordRow, WORDS_ASKED, wordsFound
+  ADDED, BLOCKED, LEARNED, ListsRead, listStatus, opsMissed, opsOf, queued, removalAsked, removalOf, WORD_KINDS, WORD_OPS, wordDetail, WordOp, WordRow, WORDS_ASKED, wordsFound
 } from '../common/Words';
 
 const DOMAIN = 0x5970;
@@ -32,6 +33,8 @@ struct WordListPage {
   @Local word: string = '';
   @Local pinyin: string = '';
   @Local error: string = '';
+  @Local held: string = '';
+  private rare: RareChars | undefined = undefined;
 
   aboutToAppear(): void {
     const params = this.getUIContext().getRouter().getParams() as WordListParams | undefined;
@@ -39,7 +42,9 @@ struct WordListPage {
     this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
     this.s = this.store.read();
     // the lists as they are at the keyboard's next field
-    this.put(WORDS_ASKED, `${Date.now()}`);
+    if (this.s.appOk) {
+      this.put(WORDS_ASKED, `${Date.now()}`);
+    }
   }
 
   onPageShow(): void {
@@ -73,9 +78,10 @@ struct WordListPage {
     });
   }
 
-  // refused while the queue did not read: one written over it would drop the requests in it
+  // refused while the queue did not read: one written over it would drop the requests in it; or the keyboard's done
+  // mark, which a new request's id is to be past
   private ask(op: WordOp): void {
-    if (!this.s.appOk) {
+    if (!this.s.appOk || !this.s.imeOk) {
       return;
     }
     this.put(WORD_OPS, JSON.stringify(queued(opsOf(this.s.wordOps), this.s.wordsDone, op, Date.now())));
@@ -89,15 +95,8 @@ struct WordListPage {
     return removalOf(this.kind);
   }
 
-  private pending(): number {
-    return opsOf(this.s.wordOps).filter((o: WordOp) => o.id > this.s.wordsDone).length;
-  }
-
   private status(): string {
-    const lists = this.read.of(this.s.words);
-    const pending = this.pending();
-    const at = lists.at === 0 ? '键盘还没列过：打开一次键盘再回来' : `键盘 ${new Date(lists.at).toLocaleString()} 列的`;
-    return pending === 0 ? at : `${at}；${pending} 项改动下次打开键盘时生效`;
+    return listStatus(this.read.of(this.s.words), opsOf(this.s.wordOps), this.s.wordsDone);
   }
 
   private askRemove(w: WordRow): void {
@@ -134,6 +133,28 @@ struct WordListPage {
     }
   }
 
+  // 生僻字屏蔽 as the file has it, to say at once that a word with a character held cannot be typed; saving not stopped
+  private readRare(): void {
+    this.rare = undefined;
+    if (this.kind !== ADDED || this.s.rareChars.length === 0) {
+      return;
+    }
+    const failed = (e: Error): void => hilog.warn(DOMAIN, TAG, 'words rare: %{public}s', e.message);
+    try {
+      rareCharsOf(this.getUIContext().getHostContext() as common.Context, this.s.rareChars).then((page: RareChars | null) => {
+        this.rare = page ?? undefined;
+        this.sayRare();
+      }).catch(failed);
+    } catch (e) {
+      failed(e as Error);
+    }
+  }
+
+  private sayRare(): void {
+    const held = this.rare?.heldIn(this.word) ?? [];
+    this.held = held.length === 0 ? '' : `“${held.join('、')}” 是屏蔽的生僻字，加了也打不出`;
+  }
+
   private add(): void {
     const text = this.word.trim();
     if (text.length === 0) {
@@ -165,7 +186,13 @@ struct WordListPage {
     Column({ space: 12 }) {
       Text(this.kind === BLOCKED ? '屏蔽一个词' : '添加词').fontSize(20).fontWeight(FontWeight.Medium)
       Text('词').fontSize(13).fontColor(GREY)
-      TextInput({ text: this.word }).onChange((s: string) => this.word = s).id('word-text')
+      TextInput({ text: this.word }).onChange((s: string) => {
+        this.word = s;
+        this.sayRare();
+      }).id('word-text')
+      if (this.held.length > 0) {
+        Text(this.held).fontSize(13).fontColor(GREY).id('word-held')
+      }
       Text('拼音，如 you mo（留空自动填）').fontSize(13).fontColor(GREY)
       TextInput({ text: this.pinyin }).onChange((s: string) => this.pinyin = s).id('word-pinyin')
       if (this.error.length > 0) {
@@ -215,7 +242,7 @@ struct WordListPage {
           .onChange((s: string) => this.query = s)
           .margin({ top: 8 })
           .id('words-search')
-        if (this.read.of(this.s.words).of(this.kind).length === 0) {
+        if (this.read.of(this.s.words).at > 0 && this.read.of(this.s.words).of(this.kind).length === 0) {
           Text('还没有词').fontSize(15).fontColor(GREY).margin({ top: 24 }).id('words-empty')
         }
         List() {
@@ -245,11 +272,13 @@ struct WordListPage {
       .width('100%')
       .height('100%')
 
-      if (this.kind !== LEARNED && this.s.appOk) {
+      if (this.kind !== LEARNED && this.s.appOk && this.s.imeOk) {
         Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => {
           this.word = '';
           this.pinyin = '';
           this.error = '';
+          this.held = '';
+          this.readRare();
           this.adding = true;
         }).id('words-add')
       }

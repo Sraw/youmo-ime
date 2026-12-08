@@ -17,6 +17,27 @@ export const BLOCKED = 'blocked';
 // Android's my_words_added, my_words_learned, my_words_blocked
 export const WORD_KINDS: string[][] = [[ADDED, '手动添加的词'], [LEARNED, '自动学到的词'], [BLOCKED, '屏蔽的词']];
 
+export const NO_PREDICT = 'no_predict';
+export const PINS = 'pins';
+export const DEMOTED = 'demoted';
+export const TABLE_BLOCKS = 'table_blocks';
+// Android's my_words_no_predict, my_words_pinned, my_words_demoted, my_words_table_blocked, in its page's order
+export const ITEM_LISTS: string[][] = [[NO_PREDICT, '不再联想的搭配'], [PINS, '固定的词'], [DEMOTED, '往后排的词'],
+  [TABLE_BLOCKS, '码表里按码屏蔽的']];
+
+// libyoumo_ohos.so's LearnedItem, apart as WordRow is
+export interface ItemRow {
+  text: string;
+  reading: string;
+  prev: string;
+  kind: string;
+  keys: string;
+  shown: string;
+  form: string;
+  scheme: string;
+  old: boolean;
+}
+
 // libyoumo_ohos.so's UserWord, apart so this file loads where the library does not (unit tests)
 export interface WordRow {
   text: string;
@@ -28,7 +49,16 @@ export interface WordRow {
   table: string;
 }
 
-// one thing asked of the learning: op 'add' or 'block' a word (pinyin blank: the word's own), or 'remove' rows of kind
+// a list imported, as Engine.importBatches lists it
+export interface ImportBatch {
+  id: number;
+  file: string;
+  day: number;
+  left: number;
+}
+
+// one thing asked of the learning: op 'add' or 'block' a word (pinyin blank: the word's own), 'remove' rows of kind,
+// 'unlist' items of the list kind, or 'drop_import' a batch
 export interface WordOp {
   id: number;
   op: string;
@@ -36,6 +66,8 @@ export interface WordOp {
   text: string;
   pinyin: string;
   rows: WordRow[];
+  items?: ItemRow[];
+  batch?: ImportBatch;
 }
 
 export class WordLists {
@@ -44,9 +76,23 @@ export class WordLists {
   added: WordRow[] = [];
   learned: WordRow[] = [];
   blocked: WordRow[] = [];
+  noPredict: ItemRow[] = [];
+  pins: ItemRow[] = [];
+  demoted: ItemRow[] = [];
+  tableBlocks: ItemRow[] = [];
+  imports: ImportBatch[] = [];
 
   of(kind: string): WordRow[] {
     return kind === ADDED ? this.added : kind === LEARNED ? this.learned : this.blocked;
+  }
+
+  items(list: string): ItemRow[] {
+    return list === NO_PREDICT ? this.noPredict : list === PINS ? this.pins : list === DEMOTED ? this.demoted : this.tableBlocks;
+  }
+
+  // Android's blockedThatReturn: what 全部清空 brings back
+  blockedThatReturn(): number {
+    return this.blocked.length + this.tableBlocks.length;
   }
 }
 
@@ -75,6 +121,11 @@ export function listsOf(json: string): WordLists {
     lists.added = Array.isArray(read.added) ? read.added : [];
     lists.learned = Array.isArray(read.learned) ? read.learned : [];
     lists.blocked = Array.isArray(read.blocked) ? read.blocked : [];
+    lists.noPredict = Array.isArray(read.noPredict) ? read.noPredict : [];
+    lists.pins = Array.isArray(read.pins) ? read.pins : [];
+    lists.demoted = Array.isArray(read.demoted) ? read.demoted : [];
+    lists.tableBlocks = Array.isArray(read.tableBlocks) ? read.tableBlocks : [];
+    lists.imports = Array.isArray(read.imports) ? read.imports : [];
   }
   return lists;
 }
@@ -128,11 +179,51 @@ export function opsMissed(ops: WordOp[], done: number, results: string): string[
     const result: string | undefined = said !== null && typeof said === 'object' ? said[String(o.id)] : undefined;
     const why = o.id <= done && result !== undefined ? resultSaid(result) : '';
     if (why.length > 0) {
-      const words = o.op === 'remove' && Array.isArray(o.rows) ? o.rows.map((r: WordRow) => r.text).join('、') : o.text;
+      const words = o.op === 'remove' && Array.isArray(o.rows) ? o.rows.map((r: WordRow) => r.text).join('、') :
+        o.op === 'unlist' && Array.isArray(o.items) ? o.items.map((r: ItemRow) => r.text).join('、') : o.text;
       out.push(`「${words}」${why}`);
     }
   }
   return out;
+}
+
+// when the keyboard made the lists, and how many of the requests it has not done yet
+export function listStatus(lists: WordLists, ops: WordOp[], done: number): string {
+  const pending = opsToDo(ops, done).length;
+  const at = lists.at === 0 ? '键盘还没列过：打开一次键盘再回来' : `键盘 ${new Date(lists.at).toLocaleString()} 列的`;
+  return pending === 0 ? at : `${at}；${pending} 项改动下次打开键盘时生效`;
+}
+
+// Android's learning_kind_ and keyboard_zhuyin_ names, and ShuangpinNames
+const FORMS: Record<string, string> = {
+  'full': '全拼', 'handwriting': '手写', 'zhuyin_nine': '注音九键', 'zhuyin_full': '注音全键盘', 'strokes': '笔画查字',
+  'shuangpin': '双拼', 'shuangpin_nine': '双拼九键', 'shuangpin_keys14': '双拼 14 键', 'shuangpin_keys18': '双拼 18 键',
+  'nine_keys': '拼音九键', 'keys18': '拼音 18 键', 'keys14': '拼音 14 键', 'keys_own': '拼音 自己的分组', 'table': '码表'
+};
+const SCHEMES: Record<string, string> = {
+  'Ziranma': '自然码', 'MS': '微软', 'Xiaohe': '小鹤', 'Shoudao': '首道', 'Luan17': '乱序17', 'Ziguang': '紫光', 'ABC': '智能ABC',
+  'Zhongwenzhixing': '中文之星', 'PinyinJiajia': '拼音加加', 'GB Standard': '国标'
+};
+
+// an item's second line, as LearnedItemsFragment.detail
+export function itemDetail(i: ItemRow, list: string): string {
+  if (list === NO_PREDICT) {
+    return i.prev.length === 0 ? '整段：哪里都不再联想' : `不再跟在「${i.prev}」后面联想`;
+  }
+  const scheme: string | undefined = SCHEMES[i.scheme];
+  const form = (FORMS[i.form] ?? FORMS['table']) + (scheme === undefined ? '' : ` · ${scheme}`);
+  if (list === TABLE_BLOCKS) {
+    return `在 ${i.shown} 下不显示 · ${form}`;
+  }
+  if (list === DEMOTED) {
+    return `在 ${i.shown} 下排到第一页后面 · ${form}`;
+  }
+  return i.old ? `旧记录，已不起作用 · ${i.shown} · ${form}` : `在 ${i.shown} 下第一 · ${form}`;
+}
+
+// Android's learning_suggest_again, learning_unpin, learning_undemote, unblock_word
+export function itemRemoval(list: string): string {
+  return list === NO_PREDICT ? '恢复联想' : list === PINS ? '取消固定' : list === DEMOTED ? '取消往后排' : '恢复显示';
 }
 
 // a row's second line, as Android's: its pinyin, and for learned ones how many times typed (word_typed_times, 1 at least)
@@ -187,6 +278,10 @@ export interface WordDoors {
   putWord(text: string, pinyin: string, block: boolean): WordPut;
   removeWords(kind: string, rows: WordRow[]): number;
   userWords(kind: string): WordRow[];
+  listItems(list: string): ItemRow[];
+  removeItems(list: string, items: ItemRow[]): number;
+  importBatches(): ImportBatch[];
+  dropImport(batch: ImportBatch): number;
 }
 
 export interface WordPut {
@@ -206,6 +301,12 @@ function opDone(doors: WordDoors, op: WordOp): string {
   try {
     if (op.op === 'remove') {
       return `removed:${doors.removeWords(op.kind, op.rows)}`;
+    }
+    if (op.op === 'unlist') {
+      return `removed:${doors.removeItems(op.kind, op.items ?? [])}`;
+    }
+    if (op.op === 'drop_import' && op.batch !== undefined) {
+      return `removed:${doors.dropImport(op.batch)}`;
     }
     if (op.op !== 'add' && op.op !== 'block') {
       return `failed:unknown op ${op.op}`;
@@ -237,15 +338,36 @@ export function wordsAnswer(doors: WordDoors, mail: WordMail, now: number): [str
     out.push([WORDS_DONE, mail.wordsDone]);
     out.push([WORD_RESULTS, JSON.stringify(results)]);
   }
+  let lists: WordLists;
+  try {
+    lists = listed(doors, now);
+  } catch (e) {
+    if (out.length === 0) {
+      throw e as Error;
+    }
+    // the ops are done all the same; the lists at a later field
+    mail.wordsAnswered = '';
+    out.push([WORDS_ANSWERED, '']);
+    return out;
+  }
+  out.push([WORDS, JSON.stringify(lists)]);
+  mail.wordsAnswered = mail.wordsAsked;
+  out.push([WORDS_ANSWERED, mail.wordsAsked]);
+  return out;
+}
+
+function listed(doors: WordDoors, now: number): WordLists {
   const lists = new WordLists();
   lists.at = now;
   lists.added = doors.userWords(ADDED);
   lists.learned = doors.userWords(LEARNED);
   lists.blocked = doors.userWords(BLOCKED);
-  out.push([WORDS, JSON.stringify(lists)]);
-  mail.wordsAnswered = mail.wordsAsked;
-  out.push([WORDS_ANSWERED, mail.wordsAsked]);
-  return out;
+  lists.noPredict = doors.listItems(NO_PREDICT);
+  lists.pins = doors.listItems(PINS);
+  lists.demoted = doors.listItems(DEMOTED);
+  lists.tableBlocks = doors.listItems(TABLE_BLOCKS);
+  lists.imports = doors.importBatches();
+  return lists;
 }
 
 // wordsAnswer's writes put through [put] in order, nothing while the data directory is not [ready] (the lists would

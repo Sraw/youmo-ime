@@ -1,10 +1,15 @@
 //! The typist over the parity fixture packed as a resource pack: what each key gives the field, learning kept
 //! across opens, and the marks typed for keys the engine leaves.
 
+use crate::common_words::{common_word, common_words_of, common_words_text};
 use crate::opener::Opener;
+use crate::rare_chars::{Group, RarePage, Row, Search};
 use crate::typist::{
-    IN_CLOSE, Key, LearnedWord, OpenError, PhraseLine, Reply, StoreLock, Typist, WordKind, WordPut, is_phrase_key,
-    nine_key, phrases_of, phrases_text, syllable, word_reads,
+    IN_CLOSE, ItemList, ItemRow, Key, LearnedWord, OpenError, PhraseLine, Reply, StoreLock, Typist, WordKind, WordPut,
+    is_phrase_key, nine_key, phrases_of, phrases_text, syllable, word_reads,
+};
+use crate::word_files::{
+    BatchRow, ImportDone, MAX_LEARNED, MAX_LINES, MAX_TEXT, MAX_WORDS, Prepared, Refusal, charset_shown, prepare,
 };
 use std::fs::{File, Permissions};
 use std::os::unix::fs::PermissionsExt;
@@ -13,11 +18,16 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use youmo_engine::PinyinData;
-use youmo_engine::pinyin::Fuzzy;
+use youmo_engine::data::Level;
+use youmo_engine::pinyin::{Fuzzy, ZhuyinKeys};
 use youmo_engine::runtime::dump::{DumpBlobs, with_engines};
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::event;
 use youmo_engine::runtime::settings::EngineSettings;
+use youmo_engine::user::dictionary_format::Reason;
+use youmo_engine_ffi::{
+    RsCandidateAct, RsCode, RsLearningOp, RsLearningResult, RsListedItem, RsOnCandidate, Time, Utf16,
+};
 use youmo_pack::testing::{scratch, stored_zip};
 
 const ZONE: i32 = 8 * 3_600_000;
@@ -474,16 +484,22 @@ fn clearing_what_was_learned_puts_a_pick_back_where_it_was() {
     assert_eq!(rank_after(&p, &dir, &word), was, "cleared, and kept cleared across opens");
 }
 
-fn copy_dir(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).unwrap();
-    for e in std::fs::read_dir(from).unwrap() {
-        let path = e.unwrap().path();
-        let into = to.join(path.file_name().unwrap());
-        if path.is_dir() {
-            copy_dir(&path, &into);
-        } else {
-            std::fs::copy(&path, &into).unwrap();
+// [from]'s files as they were at one moment: the engine's threads may still be writing there, so they are read until
+// two reads agree (a temporary file listed may be renamed away before it is read)
+fn copy_at_once(from: &Path, to: &Path) {
+    let mut last = None;
+    for _ in 0..500 {
+        let now = read_files(from).ok();
+        if now.is_some() && now == last {
+            break;
         }
+        last = now;
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    for (name, bytes) in last.expect("the files read") {
+        let into = to.join(name);
+        std::fs::create_dir_all(into.parent().unwrap()).unwrap();
+        std::fs::write(into, bytes).unwrap();
     }
 }
 
@@ -500,7 +516,7 @@ fn a_clear_is_on_disk_before_any_close_and_one_in_memory_alone_is_not_kept() {
     assert!(t.clear_learned(false).unwrap());
     // the files as a process killed now leaves them
     let killed = scratch("clear-kill-after");
-    copy_dir(&dir, &killed);
+    copy_at_once(&dir, &killed);
     drop(t);
     assert_eq!(rank_after(&p, &killed, &word), was, "cleared on disk without a close");
     // in memory alone it clears memory: keeping a request for a store is the platform's, by keeps()
@@ -509,15 +525,24 @@ fn a_clear_is_on_disk_before_any_close_and_one_in_memory_alone_is_not_kept() {
     assert!(m.clear_learned(false).unwrap());
 }
 
-fn files_in(dir: &Path) -> Vec<(String, Vec<u8>)> {
-    let mut v: Vec<_> = std::fs::read_dir(dir)
-        .unwrap()
-        .map(|e| e.unwrap().path())
-        .filter(|p| p.is_file())
-        .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), std::fs::read(&p).unwrap()))
-        .collect();
+// by their paths under [dir]
+fn read_files(dir: &Path) -> std::io::Result<Vec<(String, Vec<u8>)>> {
+    let mut v = Vec::new();
+    for e in std::fs::read_dir(dir)? {
+        let p = e?.path();
+        let name = p.file_name().unwrap().to_string_lossy().into_owned();
+        if p.is_dir() {
+            v.extend(read_files(&p)?.into_iter().map(|(n, b)| (format!("{name}/{n}"), b)));
+        } else {
+            v.push((name, std::fs::read(&p)?));
+        }
+    }
     v.sort();
-    v
+    Ok(v)
+}
+
+fn files_in(dir: &Path) -> Vec<(String, Vec<u8>)> {
+    read_files(dir).unwrap()
 }
 
 #[test]
@@ -595,13 +620,13 @@ fn custom_phrases_are_offered_at_their_place_and_off_ones_not() {
     let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
     let before = typed(&mut t, "ni").candidates;
     t.reset().unwrap();
-    t.set_phrases("ni,2=你的地址\nni,-1=关掉的\n").unwrap();
+    t.set_additions("ni,2=你的地址\nni,-1=关掉的\n", "", "").unwrap();
     let shown = typed(&mut t, "ni").candidates;
     assert_eq!(shown[1], "你的地址");
     assert_eq!(shown[0], before[0]);
     assert!(!shown.iter().any(|c| c == "关掉的"));
     t.reset().unwrap();
-    t.set_phrases("").unwrap();
+    t.set_additions("", "", "").unwrap();
     assert_eq!(typed(&mut t, "ni").candidates, before, "none: the built-in ones alone");
 }
 
@@ -698,4 +723,395 @@ fn a_learned_word_is_listed_with_its_uses_and_removed() {
     assert_eq!(WordKind::named("Learned"), None);
     assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap(), 1);
     assert!(t.user_words(WordKind::Learned).unwrap().is_empty());
+}
+
+// a long press on the first of "n"'s candidates past the first that takes [act], as the keyboard's menu does it
+fn act_on(t: &mut Typist, act: RsCandidateAct) -> String {
+    let shown = typed(t, "n").candidates;
+    let took = (1..shown.len()).find(|&i| {
+        let on = RsOnCandidate { act, index: i as i32, text: Utf16::from(shown[i].as_str()) };
+        let time = Time { now: 1_700_000_000_000, uptime: 0, offset: ZONE };
+        let op = RsLearningOp::OnCandidate { on };
+        let done = t.engine.learning(time, Some(im::PINYIN.to_string()), op, None, None);
+        matches!(done, Ok(RsLearningResult::Done { .. }))
+    });
+    t.reset().unwrap();
+    shown[took.expect("one that takes it")].clone()
+}
+
+#[test]
+fn pins_and_words_put_back_are_listed_under_their_keys_and_taken_off() {
+    let p = pack("items");
+    let dir = scratch("items-user");
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    let was = typed(&mut t, "n").candidates;
+    t.reset().unwrap();
+    let pinned = act_on(&mut t, RsCandidateAct::Pin);
+    assert_eq!(typed(&mut t, "n").candidates[0], pinned);
+    t.reset().unwrap();
+    let pins = t.list_items(ItemList::Pins).unwrap();
+    assert_eq!(pins.len(), 1);
+    let pin = &pins[0];
+    assert_eq!((pin.text.as_str(), pin.shown.as_str(), pin.form.as_str(), pin.old), (&*pinned, "n", "full", false));
+    let back = act_on(&mut t, RsCandidateAct::Demote);
+    let demoted = t.list_items(ItemList::Demoted).unwrap();
+    assert_eq!(demoted.iter().map(|i| i.text.as_str()).collect::<Vec<_>>(), vec![back.as_str()]);
+    assert_eq!(t.remove_items(ItemList::Demoted, &pins).unwrap(), 0, "only off the list named");
+    assert_eq!(t.remove_items(ItemList::Pins, &pins).unwrap(), 1);
+    assert_eq!(t.remove_items(ItemList::Demoted, &demoted).unwrap(), 1);
+    assert!(t.close(5000).unwrap());
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    for list in ["pins", "no_predict", "demoted", "table_blocks"] {
+        assert_eq!(t.list_items(ItemList::named(list).unwrap()).unwrap(), vec![], "{list}");
+    }
+    assert_eq!(ItemList::named("PINS"), None);
+    assert_eq!(typed(&mut t, "n").candidates, was);
+}
+
+#[test]
+fn an_items_keys_are_shown_by_the_keyboard_they_are_typed_on() {
+    let row = |kind: &str, keys: &str| {
+        let code = Some(RsCode { kind: Utf16::from(kind), keys: Utf16::from(keys) });
+        let text = Utf16::from("你");
+        let (prev, reading) = (Utf16::from(""), Utf16::from(""));
+        ItemRow::of(&RsListedItem { code, prev, text, reading, blocked: false, demoted: false })
+    };
+    let g18 = youmo_engine::pinyin::NineKeyLetters::g18().tag();
+    let g14 = youmo_engine::pinyin::NineKeyLetters::g14().tag();
+    for (kind, form, scheme) in [
+        ("qp", "full", ""),
+        ("hw", "handwriting", ""),
+        ("zy:nine", "zhuyin_nine", ""),
+        ("zy:dachen", "zhuyin_full", ""),
+        ("tb:strokes", "strokes", ""),
+        ("tb:wbx", "table", ""),
+        ("sp:Ziranma", "shuangpin", "Ziranma"),
+        (&format!("spk:Xiaohe:{g18}"), "shuangpin_keys18", "Xiaohe"),
+        (&format!("spk:Xiaohe:{g14}"), "shuangpin_keys14", "Xiaohe"),
+        ("t9:abc", "nine_keys", ""),
+        ("t9m:abc", "nine_keys", ""),
+        (&format!("qk:{g18}"), "keys18", ""),
+        (&format!("qk:{g14}"), "keys14", ""),
+        ("qk:abcdef,ghijkl", "keys_own", ""),
+    ] {
+        let r = row(kind, "ni");
+        assert_eq!((r.form.as_str(), r.scheme.as_str()), (form, scheme), "{kind}");
+    }
+    assert_eq!(row("tb:strokes", "hs'p").shown, "一丨'丿");
+    assert_eq!(row("tb:wbx", "hs").shown, "hs");
+    let tone = String::from_utf16(&[ZhuyinKeys::tone_code(3)]).unwrap();
+    assert!(row("zy:dachen", &tone).old, "a tone typed is read no more");
+    assert!(!row("zy:dachen", "ni").old && !row("qp", &tone).old);
+}
+
+#[test]
+fn without_the_habits_nothing_learned_is_used_nor_learned_till_they_are_back() {
+    let p = pack("habits");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    assert!(t.use_habits().unwrap(), "on at the open");
+    let was = typed(&mut t, "ni").candidates;
+    t.pick(4, true).unwrap();
+    let learned = typed(&mut t, "ni").candidates;
+    assert_ne!(learned, was);
+    t.reset().unwrap();
+    t.set_use_habits(false).unwrap();
+    assert_eq!(typed(&mut t, "ni").candidates, was);
+    t.pick(3, true).unwrap();
+    t.set_use_habits(true).unwrap();
+    assert_eq!(typed(&mut t, "ni").candidates, learned, "what was learned before, and no more");
+}
+
+#[test]
+fn clearing_all_takes_the_users_words_pins_and_blocks_and_leaves_the_phrases() {
+    let p = pack("clear-all");
+    let dir = scratch("clear-all-user");
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    let was = typed(&mut t, "n").candidates;
+    t.reset().unwrap();
+    t.set_additions("dz,1=北京\n", "", "").unwrap();
+    act_on(&mut t, RsCandidateAct::Pin);
+    t.put_word("亭乩", "", false).unwrap();
+    t.put_word(&was[0], "", true).unwrap();
+    assert!(t.clear_learned(false).unwrap());
+    assert_eq!(t.list_items(ItemList::Pins).unwrap().len(), 1, "the plain clear leaves them");
+    assert_eq!((texts_of(&t, WordKind::Added).len(), texts_of(&t, WordKind::Blocked).len()), (1, 1));
+    assert!(t.clear_learned(true).unwrap());
+    assert_eq!(typed(&mut t, "dz").candidates[0], "北京");
+    t.reset().unwrap();
+    assert!(t.close(5000).unwrap());
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    assert!(t.list_items(ItemList::Pins).unwrap().is_empty());
+    assert!(texts_of(&t, WordKind::Added).is_empty() && texts_of(&t, WordKind::Blocked).is_empty());
+    assert_eq!(typed(&mut t, "n").candidates, was);
+}
+
+fn prepared(bytes: &[u8], name: &str, out: &Path) -> Result<Prepared, Refusal> {
+    prepare(&mut &*bytes, name, out)
+}
+
+#[test]
+fn an_export_is_a_backup_another_install_restores_and_a_cut_one_changes_nothing() {
+    let (p, dir) = (pack("export"), scratch("export-files"));
+    let file = dir.join("export.fxlb");
+    let a = Typist::open(&p, Some(&dir.join("a")), ZONE, NOW).unwrap();
+    a.put_word("你泥", "ni ni", false).unwrap();
+    a.put_word("泥你", "ni ni", true).unwrap();
+    std::fs::write(dir.join("list"), "泥泥 ni'ni 5\n").unwrap();
+    a.import_prepared(&dir.join("list"), "表.txt", Some(1)).unwrap();
+    assert!(!a.export_words(&file).unwrap().empty);
+    let made_by = a.export_words(&file).unwrap().install;
+    let bytes = std::fs::read(&file).unwrap();
+
+    let b = Typist::open(&p, Some(&dir.join("b")), ZONE, NOW).unwrap();
+    let out = dir.join("in");
+    // known by its head, whatever its name
+    match prepared(&bytes, "words.txt", &out) {
+        Ok(Prepared::Backup { made: Some((time, install)) }) => assert!(time > 0 && install == made_by && install != 0),
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(b.import_prepared(&out, "words.txt", None), Ok(ImportDone::Restored));
+    assert_eq!(texts_of(&b, WordKind::Added), [("你泥".to_string(), "ni ni".to_string())]);
+    assert_eq!(texts_of(&b, WordKind::Blocked), [("泥你".to_string(), "ni ni".to_string())]);
+    assert_eq!(
+        b.import_batches().unwrap().iter().map(|r| (r.file.as_str(), r.left)).collect::<Vec<_>>(),
+        [("表.txt", 1)]
+    );
+
+    let c = Typist::open(&p, Some(&dir.join("c")), ZONE, NOW).unwrap();
+    let cut = dir.join("cut");
+    assert!(matches!(prepared(&bytes[..bytes.len() - 1], "export.fxlb", &cut), Err(Refusal::Backup)));
+    assert!(matches!(prepared("你泥 ni ni".as_bytes(), "Export.FXLB", &cut), Err(Refusal::Backup)));
+    assert!(!cut.exists());
+    std::fs::write(&cut, &bytes[..bytes.len() - 1]).unwrap();
+    assert!(c.import_prepared(&cut, "export.fxlb", None).is_err());
+    assert_eq!(texts_of(&c, WordKind::Added), []);
+    assert_eq!(c.import_prepared(&dir.join("none"), "", None), Ok(ImportDone::Gone));
+}
+
+#[test]
+fn a_word_list_is_a_batch_listed_and_dropped_and_the_users_own_comes_back_as_it_was() {
+    let (p, dir) = (pack("lists"), scratch("lists-files"));
+    let t = Typist::open(&p, Some(&dir.join("user")), ZONE, NOW).unwrap();
+    let out = dir.join("in");
+    // GBK with Windows' line ends
+    let gbk = b"\xc4\xe3\xc4\xe0 ni'ni 5\r\n\xc4\xe0\xc4\xe3 ni'ni 3\r\n";
+    match prepared(gbk, "表.txt", &out) {
+        Ok(Prepared::Words { words: 2, detected: Some(d) }) => assert_eq!(charset_shown(d.charset), Some("GBK")),
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(std::fs::read_to_string(&out).unwrap(), "你泥 ni'ni 5\n泥你 ni'ni 3\n");
+    let done = ImportDone::Words { imported: 2, added: 0, blocked: 0, unread: 0 };
+    assert_eq!(t.import_prepared(&out, "表.txt", Some(2)), Ok(done));
+    let batches = t.import_batches().unwrap();
+    assert_eq!(batches.iter().map(|b| (b.file.as_str(), b.left)).collect::<Vec<_>>(), [("表.txt", 2)]);
+    // with the two there, no more than the limit less two
+    assert_eq!(t.import_prepared(&out, "", Some(MAX_WORDS - 1)), Ok(ImportDone::Full));
+    // an id listed before a clear is another batch's after it
+    assert_eq!(t.drop_import(&BatchRow { file: "别的".to_string(), ..batches[0].clone() }), Ok(0));
+    assert_eq!(t.drop_import(&batches[0]), Ok(2));
+    assert_eq!(t.import_batches().unwrap(), []);
+
+    let own = "# youmo-words 1\n你泥 ni'ni\n!泥你 ni'ni\n";
+    assert_eq!(prepared(own.as_bytes(), "own.txt", &out).unwrap(), Prepared::Words { words: 0, detected: None });
+    let done = ImportDone::Words { imported: 0, added: 1, blocked: 1, unread: 0 };
+    assert_eq!(t.import_prepared(&out, "own.txt", Some(0)), Ok(done));
+    assert_eq!(texts_of(&t, WordKind::Added)[0].0, "你泥");
+    assert_eq!(texts_of(&t, WordKind::Blocked)[0].0, "泥你");
+}
+
+#[test]
+fn a_prepared_list_is_its_words_and_whose_it_is() {
+    let (p, dir) = (pack("kept-lines"), scratch("kept-lines-files"));
+    let t = Typist::open(&p, Some(&dir.join("user")), ZONE, NOW).unwrap();
+    let out = dir.join("in");
+    // told past more blank lines than the head a file's kind is read from
+    let blank = "\r\n".repeat(100_000);
+    let long = format!("{} {}", "你".repeat(22_000), "ni'".repeat(22_000));
+    let own = format!("\u{FEFF}{blank}# youmo-words 1\n\n# 注\n  # 注\n你泥 ni'ni\n{long}\n{blank}~ 泥你 ni'ni 2.0");
+    assert_eq!(prepared(own.as_bytes(), "own.txt", &out).unwrap(), Prepared::Words { words: 0, detected: None });
+    assert_eq!(std::fs::read_to_string(&out).unwrap(), "# youmo-words 1\n你泥 ni'ni\n0\n~ 泥你 ni'ni 2.0\n");
+    let done = ImportDone::Words { imported: 0, added: 2, blocked: 0, unread: 1 };
+    assert_eq!(t.import_prepared(&out, "own.txt", Some(0)), Ok(done));
+    assert!(!t.export_words(&dir.join("export.fxlb")).unwrap().empty);
+    assert!(t.clear_learned(true).unwrap());
+    assert!(t.export_words(&dir.join("export.fxlb")).unwrap().empty);
+    // an export's mark under another comment is another's list
+    prepared("# 词库\n# youmo-words 1\n你泥 ni'ni 5\n".as_bytes(), "a.txt", &out).unwrap();
+    assert_eq!(std::fs::read_to_string(&out).unwrap(), "# 词库\n你泥 ni'ni 5\n");
+}
+
+#[test]
+fn an_import_not_on_the_disk_is_said_and_done_again_by_another_engine() {
+    let (p, dir) = (pack("unsaved"), scratch("unsaved-files"));
+    let (out, backup) = (dir.join("in"), dir.join("backup"));
+    let open = |user: &str| Typist::open(&p, Some(&dir.join(user)), ZONE, NOW).unwrap();
+    std::fs::write(&out, "# youmo-words 1\n你泥 ni'ni\n").unwrap();
+    let mut t = open("lists");
+    // where the list is written before it is renamed
+    let blocked = dir.join("lists/words.added.new");
+    std::fs::create_dir_all(blocked.join("x")).unwrap();
+    assert_eq!(t.import_prepared(&out, "", Some(0)), Ok(ImportDone::Unsaved));
+    t.export_words(&backup).unwrap();
+    std::fs::create_dir_all(dir.join("restored/words.added.new/x")).unwrap();
+    assert_eq!(open("restored").import_prepared(&backup, "", None), Ok(ImportDone::Unsaved));
+    std::fs::remove_dir_all(&blocked).unwrap();
+    assert!(t.close(5000).unwrap());
+    let done = ImportDone::Words { imported: 0, added: 1, blocked: 0, unread: 0 };
+    assert_eq!(open("lists").import_prepared(&out, "", Some(0)), Ok(done));
+
+    // English's blocks are a list of their own
+    std::fs::write(&out, "# youmo-words 1\n!@en teh\n").unwrap();
+    std::fs::create_dir_all(dir.join("english/words.en.blocked.new/x")).unwrap();
+    assert_eq!(open("english").import_prepared(&out, "", Some(0)), Ok(ImportDone::Unsaved));
+
+    // a record that does not open
+    std::fs::write(&out, "你泥 ni'ni 5\n").unwrap();
+    std::fs::create_dir_all(dir.join("record/learn.log/x")).unwrap();
+    assert_eq!(open("record").import_prepared(&out, "", Some(1)), Ok(ImportDone::Unsaved));
+}
+
+#[test]
+fn a_picked_file_of_no_words_or_past_the_limits_is_refused_and_nothing_written() {
+    let out = scratch("refused").join("in");
+    let format = |bytes: &[u8], name: &str| match prepared(bytes, name, &out) {
+        Err(Refusal::Format(r)) => r,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(format(b"\0\x01\x02\x03", "film.mp4"), Reason::Binary);
+    assert_eq!(format(b"", "empty.txt"), Reason::NoWords);
+    assert_eq!(format(b"no cells", "a.scel"), Reason::Unreadable);
+    assert_eq!(format(b"no trie", "A.DICT"), Reason::Unreadable);
+    assert_eq!(format(&vec![b'\n'; MAX_TEXT + 1], "long.txt"), Reason::TooLarge);
+    let words = "你泥 ni'ni 1\n".repeat(MAX_WORDS + 1);
+    assert!(matches!(prepared(words.as_bytes(), "many.txt", &out), Err(Refusal::Words)));
+    // the user's own export is held to its lines
+    let own = format!("# youmo-words 1\n{}", "你 ni\n".repeat(MAX_LINES + 1));
+    assert!(matches!(prepared(own.as_bytes(), "own.txt", &out), Err(Refusal::Words)));
+    let learned = format!("# youmo-words 1\n{}", "~ 你 ni 1.0\n".repeat(MAX_LEARNED + 1));
+    assert!(matches!(prepared(learned.as_bytes(), "own.txt", &out), Err(Refusal::Words)));
+    assert!(!out.exists());
+}
+
+#[test]
+fn common_words_are_listed_checked_imported_and_typed() {
+    let mut t = Typist::open(&pack("common-words"), None, ZONE, NOW).unwrap();
+    let strings = |s: &[&str]| s.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+    let word = common_word("你泥", "ni ni", &strings(&[" 米 ", "", "糸"])).unwrap();
+    assert_eq!((word.pinyin.as_str(), &word.replacements), ("ni'ni", &strings(&["米", "糸"])));
+    // two characters' initials spell a syllable off full pinyin's 26 keys
+    assert_eq!((&word.keys, word.full_only), (&strings(&["nini", "nn"]), true));
+    assert_eq!(common_word("你泥", "ni", &strings(&["米"])), Err("NO_PINYIN"));
+    assert_eq!(common_word("你泥", "ni ni", &strings(&["a b"])), Err("BLANK_IN_REPLACEMENT"));
+
+    // what the file has that is not read stays in it
+    let file = common_words_text(std::slice::from_ref(&word), "# youmo-common-words 1\n# 我的\n你[ni]\t尔\n").unwrap();
+    assert_eq!(file, "# youmo-common-words 1\n你泥[ni'ni]\t米\t糸\n# 我的\n");
+    assert_eq!(common_words_of(&file), Some(vec![word.clone()]));
+    let later = "# youmo-common-words 2\n";
+    assert_eq!(common_words_of(later), None);
+    assert!(common_words_text(&[], later).is_err());
+
+    // a word without its pinyin takes the dictionary's
+    let made =
+        t.import_common_words(std::slice::from_ref(&word), "你泥[ni'ni] 泥\n亭乩 尼\nx 尼\n".as_bytes()).unwrap();
+    assert_eq!((made.added, made.updated, made.full.len()), (1, 1, 0));
+    assert_eq!(made.skipped, [(3, "x 尼".to_string(), "NO_PINYIN")]);
+    assert_eq!(made.list.iter().map(|w| w.pinyin.as_str()).collect::<Vec<_>>(), ["ni'ni", "wo'men"]);
+    // a word list picked by mistake: the first reasons alone, a line's start, and no more than so many lines
+    let wrong = |lines: usize| t.import_common_words(&[], format!("x{}\n", "y".repeat(99)).repeat(lines).as_bytes());
+    let made = wrong(20_000).unwrap();
+    assert_eq!((made.passed, made.skipped.len(), made.skipped[0].1.len()), (20_000, 8, 64));
+    assert!(wrong(20_001).is_err());
+
+    t.set_additions("", &file, "").unwrap();
+    assert_eq!(typed(&mut t, "nini").candidates[..2], ["米", "糸"]);
+    t.reset().unwrap();
+    t.set_additions("", "", "").unwrap();
+    assert!(!typed(&mut t, "nini").candidates.contains(&"糸".to_string()));
+}
+
+// the parity grid's data: a few hundred made-up characters of every group
+fn rare_pack(name: &str) -> PathBuf {
+    let p = scratch(name).join("text.youmopack");
+    let read = |name: &str| std::fs::read(fixture().with_file_name("user").join(name)).unwrap();
+    let (data, levels) = (read("rare-pinyin.data"), read("rare-levels.data"));
+    let files: [(&str, &[u8]); 3] =
+        [("manifest.json", b"{}"), ("engine/pinyin.data", &data), ("engine/charlevels.data", &levels)];
+    std::fs::write(&p, stored_zip(&files)).unwrap();
+    p
+}
+
+fn rare_shown(p: &RarePage, rows: &[Row]) -> String {
+    let row = |r: &Row| match *r {
+        Row::Cell(i) => p.cell(i).unwrap().0,
+        Row::Letter(l) => (l as char).into(),
+        Row::Head(level, n) => format!("{}{n}", level.name()),
+    };
+    rows.iter().map(row).collect::<Vec<_>>().join(" ")
+}
+
+#[test]
+fn rare_characters_are_listed_changed_taken_back_and_held() {
+    let mut t = Typist::open(&rare_pack("rare"), None, ZONE, NOW).unwrap();
+    let mut p = t.rare_page("").unwrap().unwrap();
+    let held = |p: &RarePage| p.groups().iter().map(|g| g.held).collect::<Vec<_>>();
+    let group = |level, total, held, undrawn| Group { level, total, held, unread: 0, undrawn };
+    assert_eq!(p.groups()[..2], [group(Level::Ext, 9, 9, 0), group(Level::L3, 18, 0, 0)]);
+    assert_eq!((p.on(), p.held_count()), (false, 0), "off until turned on");
+    assert_eq!(rare_shown(&p, &p.rows(Level::Ext)), "h 𠀴 l 𠁵 m 𠁛 n 𠄄 x 𠁎 y 𠀚 𠃝 z 𠃷 𠁁");
+    // what the phone cannot draw is left out of the rows and samples
+    let cell = |p: &RarePage, c: &str| p.chars().iter().position(|x| x == c).unwrap();
+    assert_eq!(p.samples(Level::Ext)[0], "𠮷", "picked, though no cell");
+    let picked = ["𠮷", "𡃁", "𨋢", "𠹷", "𦧲"].map(|c| cell(&p, c));
+    p.set_undrawn(&[&picked[..], &[cell(&p, "𠁵"), cell(&p, "𠀚")]].concat());
+    assert_eq!(rare_shown(&p, &p.rows(Level::Ext)), "h 𠀴 m 𠁛 n 𠄄 x 𠁎 y 𠃝 z 𠃷 𠁁");
+    assert_eq!(p.groups()[0], group(Level::Ext, 9, 9, 2));
+    assert_eq!(p.samples(Level::Ext), ["𩵋", "𠀴", "𠁛", "𠄄", "𠃝", "𠃷"]);
+
+    let Search::Rows(rows) = p.search(" 𠃷").unwrap() else { panic!() };
+    assert_eq!(rare_shown(&p, &rows), "EXT1 z 𠃷");
+    let Search::Rows(rows) = p.search("XING").unwrap() else { panic!() };
+    assert!(rare_shown(&p, &rows).starts_with("EXT2 h 𠀴 x 𠁎 L3"));
+    assert_eq!(p.search("，").unwrap(), Search::NotOurs("，".into()));
+    assert_eq!(p.search("q").unwrap(), Search::Rows(vec![]));
+
+    p.set_on(true).unwrap();
+    assert!(!p.can_undo(), "the switch is no step");
+    p.set(&[cell(&p, "𠃷")], false).unwrap();
+    assert_eq!(held(&p), [8, 0, 0, 0]);
+    assert_eq!(p.held_in("𠃷𠄄我𠄄").unwrap(), ["𠄄"]);
+    p.check_group(Level::Ext).unwrap();
+    assert_eq!(held(&p), [9, 0, 0, 0], "some held: all");
+    assert!(p.undo() && !p.undo());
+    assert_eq!((held(&p), p.changes()), (vec![8, 0, 0, 0], 2));
+    p.check_group(Level::L3).unwrap();
+    p.check_group(Level::L3).unwrap();
+    assert_eq!(held(&p), [8, 0, 0, 0], "all held: none");
+    assert!(p.can_undo());
+
+    // laid over the file as it is then, its own lines kept; a change made meanwhile is still to save
+    let file = p.updated("on\t0\nlater\tyes\n").unwrap();
+    assert_eq!(file, "# youmo-rare-chars 1\non\t1\ngroups\tEXT\nallow\t𠃷\nblock\t\nlater\tyes\n");
+    assert!(!p.undo(), "on its way to the file");
+    let sent = p.changes();
+    p.reset().unwrap();
+    p.saved(&file, sent).unwrap();
+    assert_eq!((p.changes(), p.can_undo(), held(&p)), (1, false, vec![9, 0, 0, 0]));
+
+    let mut offered = |text: &str| {
+        t.set_additions("", "", text).unwrap();
+        let shown = typed(&mut t, "zhong").candidates;
+        t.reset().unwrap();
+        shown.contains(&"𠃷".to_string())
+    };
+    assert!(offered("") && offered(&file), "let through");
+    assert!(!offered(&p.updated(&file).unwrap()), "held");
+
+    // a later version's is off, and neither changed nor written over
+    let later = "# youmo-rare-chars 2\non\t1\n";
+    assert!(offered(later) && p.updated(later).is_err());
+    let mut p = t.rare_page(later).unwrap().unwrap();
+    assert!(p.newer() && p.reset().is_err() && p.changes() == 0);
+    // without the levels there is no page
+    assert!(Typist::open(&pack("rare-none"), None, ZONE, NOW).unwrap().rare_page("").unwrap().is_none());
 }

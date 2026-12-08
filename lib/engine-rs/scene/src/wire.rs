@@ -9,7 +9,7 @@ use crate::engine::scene_builder::SceneBuilder;
 use crate::json::env_json;
 use crate::kt::OMap;
 use crate::layout::model::{Fragment, KeyAttrs, Layout};
-use crate::layout::reader;
+use crate::layout::{reader, user};
 use crate::parsed::{Parsed, Problem};
 use crate::scene::{KeyEffect, KeyNode, KeyState, MarkFate, Op, Scene, SlotNode};
 use crate::shape::{PathOp, Rect, Shape};
@@ -61,6 +61,8 @@ pub struct LayoutText {
 
 enum LayoutSource {
     Text { layout: String, fragments: HashMap<String, String> },
+    // a file of the user's, drawn as `layout::user` holds it
+    User(String),
     // made, not read: no file could say a literal `{` or a size of many decimals, which a grid's cell may have
     Cell(Box<Result<KeyAttrs, Vec<Problem>>>),
 }
@@ -68,6 +70,11 @@ enum LayoutSource {
 impl LayoutText {
     pub fn new(layout: String, fragments: HashMap<String, String>) -> Self {
         LayoutText { id: NEXT_ID.fetch_add(1, Ordering::Relaxed), source: LayoutSource::Text { layout, fragments } }
+    }
+
+    /// A layout of the user's, its file's text.
+    pub fn user(text: String) -> Self {
+        LayoutText { id: NEXT_ID.fetch_add(1, Ordering::Relaxed), source: LayoutSource::User(text) }
     }
 
     /// Kotlin `SceneKeyCell.build`'s layout of [attrs].
@@ -172,6 +179,11 @@ fn problems<T>(p: Parsed<T>) -> Result<T, Vec<Problem>> {
     }
 }
 
+/// The theme itself, for the checks that ask one; none when it does not read.
+pub fn theme_of(t: &ThemeText) -> Option<Rc<Theme>> {
+    theme_read(t).as_ref().as_ref().ok().map(|read| read.theme.clone())
+}
+
 fn theme_read(t: &ThemeText) -> Rc<Result<ThemeRead, Vec<Problem>>> {
     kept(&THEMES, t.id, KEPT_THEMES, || {
         // checked as the app read it already: no limit of its own here
@@ -260,6 +272,10 @@ fn layout_read(l: &LayoutText) -> Rc<Result<LayoutRead, Vec<Problem>>> {
     match &l.source {
         // not kept: a grid's cells, each its own, would push the boards' out
         LayoutSource::Cell(attrs) => Rc::new(attrs.as_ref().clone().map(|a| (cell_layout(a), Vec::new()))),
+        LayoutSource::User(text) => kept(&LAYOUTS, l.id, KEPT_LAYOUTS, || {
+            let none = || vec![Problem { line: 0, message: "no layout of the user's".into() }];
+            user::read(text).as_ref().and_then(user::held).ok_or_else(none)
+        }),
         LayoutSource::Text { layout, fragments } => kept(&LAYOUTS, l.id, KEPT_LAYOUTS, || {
             let layout = problems(reader::layout(layout))?;
             let mut read: OMap<String, Fragment> = Vec::new();

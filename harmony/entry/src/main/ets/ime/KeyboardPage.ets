@@ -12,11 +12,12 @@ import { KeyList, SceneBarBase, SceneLayout, SceneMeasurer, SceneSize, SceneThem
 import { KeyFeedback } from './KeyFeedback';
 import { CANCELLED, PopupFocus, PopupGrid, bubbles, placesOf } from './KeyPopups';
 import { Box, Built, KeyNode, Lacking, PictureOp, PopupAnswer, Scene, askPopup, buildScene } from './scene/SceneBytes';
-import { FAMILY, IconData, ScenePainter, css, font } from './scene/ScenePainter';
+import { FAMILY, IconData, ScenePainter, css, font, measured } from './scene/ScenePainter';
 import { ThemeFiles } from './scene/ThemeFiles';
 import { nineSend, returnFace, separating, shownBoard } from './KeyRules';
 import { RECENT, RECENT_CATEGORY, SYMBOLS, SymbolCategory, SymbolPanel, SymbolStore, prefsOf } from './Symbols';
 import { Fingers, KeyRepeat, SystemTimers } from './Touches';
+import { LayoutEntry } from '../common/Layouts';
 import { Shown, Typing } from './Typing';
 
 const DOMAIN = 0x5970;
@@ -58,8 +59,14 @@ const SYMBOL_SIZE = 24;
 const SYMBOL_LONG = 0.6;
 // ScenePanels.picker's default: the categories' text the keys' faded, the one shown opaque on the keyboard's colour
 const SIDE_FADE = 153;
-// ScrollDefaults' built-in lists of a `scroll` slot, top to bottom; the number pad's is the only one a board here names
-const SCROLL_LISTS: Map<string, string[]> = new Map([['number', ['+', '-', '*', '/', '%', ',', ':', '(', ')', '#']]]);
+// ScrollDefaults' built-in lists of a `scroll` slot, top to bottom: the number pad's, and those a user's layout may name
+const NUMBER_SIDE: string[] = ['+', '-', '*', '/', '%', ',', ':', '(', ')', '#'];
+const SCROLL_LISTS: Map<string, string[]> = new Map([
+  ['number', NUMBER_SIDE], ['phone', NUMBER_SIDE], ['datetime', NUMBER_SIDE], ['nine', NINE_SIDE],
+  ['nine-english', [',', '.', '?', '!', '\'', '-', ':', ';', '@']],
+  ['url', ['/', '.', '.com', ':', '-', '_', '?', '=', '&', '#', '.cn', '.net', '.org']],
+  ['email', ['@', '.', '.com', '-', '_', '+', '.cn', '.net', '.org']]
+]);
 // Android's ScrollColumn.ITEM_TEXT_DP
 const SCROLL_TEXT = 16;
 // Android's keyboard_long_press_delay default and BaseKeyboard's inputSwipeThreshold
@@ -372,6 +379,10 @@ struct KeyboardPage {
   private themeFiles: string | undefined = undefined;
   private theme: SceneTheme | undefined = undefined;
   private readonly layouts: Map<string, SceneLayout> = new Map();
+  // the user's, by the file read
+  private readonly userLayouts: Map<LayoutEntry, SceneLayout> = new Map();
+  // those the engine would not build: the app's is drawn
+  private readonly refused: Set<LayoutEntry> = new Set();
   private board: string = 'Text';
   // the nine keys' side column in vp, its face the scene's
   @Local nineSlot: Box | undefined = undefined;
@@ -508,31 +519,41 @@ struct KeyboardPage {
   }
 
   private measure(t: Lacking): SceneSize {
-    const c = this.ctx;
-    c.font = font(t.weight, t.size, this.painter?.assets.family(t.font) ?? FAMILY);
-    c.letterSpacing = `${t.letterSpacing * t.size}px`;
-    const m = c.measureText(t.text);
-    const size: SceneSize = {
-      text: t.text,
-      font: t.font,
-      weight: t.weight,
-      size: t.size,
-      letterSpacing: t.letterSpacing,
-      advance: m.width,
-      inkLeft: -m.actualBoundingBoxLeft,
-      inkTop: -m.actualBoundingBoxAscent,
-      inkRight: m.actualBoundingBoxRight,
-      inkBottom: m.actualBoundingBoxDescent,
-      top: -m.fontBoundingBoxAscent,
-      bottom: m.fontBoundingBoxDescent
-    };
-    return size;
+    return measured(this.ctx, t, this.painter?.assets.family(t.font) ?? FAMILY);
+  }
+
+  // the user's layout drawn for the board shown
+  private userLayout(): LayoutEntry | undefined {
+    const own = Typing.layouts.drawn(this.shownBoard(), this.english || this.shown.plain);
+    if (own === undefined || this.refused.has(own)) {
+      return undefined;
+    }
+    if (!this.userLayouts.has(own)) {
+      this.userLayouts.set(own, SceneLayout.user(own.text));
+    }
+    return own;
+  }
+
+  private refuse(own: LayoutEntry | undefined): void {
+    if (own !== undefined) {
+      this.refused.add(own);
+      this.rebuild();
+    }
+  }
+
+  @Monitor('shown.layouts')
+  layoutsChanged(): void {
+    this.userLayouts.clear();
+    this.refused.clear();
+    this.closePopup();
+    this.rebuild();
   }
 
   // the canvas in px, as Android's: the scene's sizes and the theme's dp are the engine's to work out from density
   private rebuild(): void {
     const theme = this.theme;
-    const layout = this.layouts.get(this.shownBoard());
+    const own = this.userLayout();
+    const layout = own === undefined ? this.layouts.get(this.shownBoard()) : this.userLayouts.get(own);
     if (!this.ready || this.pxWidth <= 0 || this.pxHeight <= 0 || theme === undefined || layout === undefined) {
       return;
     }
@@ -549,6 +570,7 @@ struct KeyboardPage {
     const composing = separating(this.english, this.shown.preedit);
     envOf.input.composing = composing;
     envOf.input.field = this.shown.field;
+    envOf.input.pad = this.shownBoard() === 'Number' ? 'full' : undefined;
     const face = returnFace(this.shown.action, composing);
     envOf.texts.returnIcon = face.icon;
     envOf.texts.returnLabel = face.label;
@@ -560,10 +582,12 @@ struct KeyboardPage {
       built = buildScene(theme, layout, env, this.measurer, (t: Lacking) => this.measure(t));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'scene: %{public}s %{public}s', (e as Error).message, (e as Error).stack);
+      this.refuse(own);
       return;
     }
     if (built.scene === undefined) {
       built.problems.forEach((p) => hilog.error(DOMAIN, TAG, 'scene refused: %{public}d %{public}s', p.line, p.message));
+      this.refuse(own);
       return;
     }
     this.scene = built.scene;
@@ -1037,6 +1061,11 @@ struct KeyboardPage {
       return;
     }
     const name = nameOf(key);
+    // a user's layout's key of more than one character
+    if (name === undefined && send.startsWith('commit:')) {
+      this.typeItem(send.substring('commit:'.length), 'key');
+      return;
+    }
     if (name === undefined) {
       hilog.info(DOMAIN, TAG, 'scene: the key %{public}s does nothing yet', key.id);
       return;
@@ -1343,9 +1372,8 @@ struct KeyboardPage {
     this.symbols.scrollToIndex(0);
   }
 
-  // 「用我的输入习惯」 has no setting here: on, as Android's default
   private recentShown(): string[] {
-    return this.symbolStore?.recent.shown(true) ?? [];
+    return this.symbolStore?.shown(Typing.habits()) ?? [];
   }
 
   // Android's ScrollColumn: the items in the alt keys' text, so many in view, a tap types one as it is
@@ -1365,7 +1393,7 @@ struct KeyboardPage {
               pressed: { .backgroundColor(this.color('keyPressHighlight')) },
               normal: { .backgroundColor(Color.Transparent) }
             })
-            .onClick(() => Typing.text(item))
+            .onClick(() => this.shownBoard() === 'Number' ? Typing.text(item) : this.typeItem(item, 'key'))
         }
       }, (item: string, i: number) => `${i}:${item}`)
     }
@@ -1378,7 +1406,7 @@ struct KeyboardPage {
 
   private pickSymbol(symbol: string): void {
     if (!Typing.inPassword()) {
-      this.symbolStore?.use(symbol, true);
+      this.symbolStore?.use(symbol, Typing.habits());
       // locked, the panel stays: the recently used are there to go to now
       this.recentEmpty = this.recentShown().length === 0;
     }
@@ -1478,6 +1506,7 @@ class EnvInput {
   ime: string = 'pinyin';
   composing: boolean = false;
   field: string = 'text';
+  pad: string | undefined = undefined;
 }
 
 class EnvTexts {

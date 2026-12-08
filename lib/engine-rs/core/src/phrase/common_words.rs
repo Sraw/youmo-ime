@@ -520,7 +520,9 @@ fn lines(text: &str) -> Vec<Line> {
 // `(\S+?)\s*\[([^\]]*)\](.*)` matched whole: a word, its bracketed reading (a blank between allowed), the rest
 fn read_line(line: &str) -> Option<(&str, &str, &str)> {
     // `.` matches no line break
-    let breaks = |s: &str| s.contains(['\n', '\r', '\u{85}', '\u{2028}', '\u{2029}']);
+    let last_break = line.rfind(['\n', '\r', '\u{85}', '\u{2028}', '\u{2029}']);
+    // kept between the `[`s: searched from each, a line of them alone would take a file's length squared
+    let mut close = 0;
     for (i, c) in line.char_indices() {
         if regex_space(c) {
             return None;
@@ -530,10 +532,11 @@ fn read_line(line: &str) -> Option<(&str, &str, &str)> {
         if line.as_bytes()[open] != b'[' {
             continue;
         }
-        let Some(close) = line[open + 1..].find(']').map(|j| open + 1 + j) else { continue };
-        let rest = &line[close + 1..];
-        if !breaks(rest) {
-            return Some((&line[..word_end], &line[open + 1..close], rest));
+        if close <= open {
+            close = line[open + 1..].find(']').map(|j| open + 1 + j)?;
+        }
+        if last_break.is_none_or(|b| b < close) {
+            return Some((&line[..word_end], &line[open + 1..close], &line[close + 1..]));
         }
     }
     None
@@ -548,4 +551,52 @@ fn comments(text: &str) -> Vec<(usize, String)> {
             (t.starts_with('#') && header_version(t).is_none()).then(|| (i + 1, t.to_string()))
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_line_reads_by_its_first_bracket_however_many_there_are() {
+        assert_eq!(read_line("你[ni] 尔"), Some(("你", "ni", " 尔")));
+        assert_eq!(read_line("a[b[c]d]e"), Some(("a", "b[c", "d]e")));
+        for line in [
+            "a[b]\u{2028}[c]d",
+            "[[]",
+            "a [b]c",
+            "a b[c]",
+            "a[b",
+            "a[b]\u{85}c]d",
+            "ab]\u{85}[c]",
+            "[a]\u{85}[b]",
+            "x[[]\u{85}[]]",
+        ] {
+            assert_eq!(read_line(line), read_slowly(line), "{line}");
+        }
+        // an 8 MB line of them ends
+        for end in ["", "]\u{85}"] {
+            assert_eq!(read_line(&("[".repeat(8 << 20) + end)), None);
+        }
+    }
+
+    // each `[` searched from anew
+    fn read_slowly(line: &str) -> Option<(&str, &str, &str)> {
+        for (i, c) in line.char_indices() {
+            if regex_space(c) {
+                return None;
+            }
+            let word_end = i + c.len_utf8();
+            let open = line[word_end..].find(|c: char| !regex_space(c)).map(|j| word_end + j)?;
+            if line.as_bytes()[open] != b'[' {
+                continue;
+            }
+            let Some(close) = line[open + 1..].find(']').map(|j| open + 1 + j) else { continue };
+            let rest = &line[close + 1..];
+            if !rest.contains(['\n', '\r', '\u{85}', '\u{2028}', '\u{2029}']) {
+                return Some((&line[..word_end], &line[open + 1..close], rest));
+            }
+        }
+        None
+    }
 }

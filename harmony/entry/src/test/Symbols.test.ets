@@ -105,6 +105,37 @@ export default function symbolsTest() {
       expect(s.recent.shown(true).join('')).assertEqual('、');
     });
 
+    it('a_clear_empties_the_recently_used_on_disk_and_keeps_the_category', 0, () => {
+      const files = new Files();
+      const s = SymbolStore.open((n: string) => files.open(n));
+      s.use('、', true);
+      s.pick('math');
+      s.clearRecent();
+      expect(s.recent.shown(true).length).assertEqual(0);
+      const again = SymbolStore.open((n: string) => files.open(n));
+      expect(again.recent.shown(true).length).assertEqual(0);
+      expect(again.picked()).assertEqual('math');
+    });
+
+    it('a_clear_empties_a_store_already_open_which_does_not_write_its_old_ones_back', 0, () => {
+      const files = new Files();
+      const s = SymbolStore.open((n: string) => files.open(n));
+      s.use('、', true);
+      SymbolStore.clear((n: string) => files.open(n));
+      expect(s.shown(true).length).assertEqual(0);
+      s.use('。', true);
+      SymbolStore.clear((n: string) => files.open(n));
+      s.use('！', true);
+      expect(SymbolStore.open((n: string) => files.open(n)).shown(true).join('')).assertEqual('！');
+      // a store in memory alone, whose symbols the files are given
+      files.locked = true;
+      const early = SymbolStore.open((n: string) => files.open(n));
+      early.use('？', true);
+      files.locked = false;
+      SymbolStore.clear((n: string) => files.open(n));
+      expect(SymbolStore.open((n: string) => files.open(n), early).shown(true).length).assertEqual(0);
+    });
+
     it('before_the_first_unlock_it_is_memorys_and_the_files_get_it_after', 0, () => {
       const files = new Files();
       files.locked = true;

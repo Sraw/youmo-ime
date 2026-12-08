@@ -1,0 +1,347 @@
+// 导入词库, 导出 and 导入的词, as Android's dictionary and word pages have them: the app picks, checks and saves files;
+// the keyboard, which holds the learning, imports and exports at its next field (WordFiles.ets).
+import { common } from '@kit.AbilityKit';
+import { preferences } from '@kit.ArkData';
+import { BusinessError } from '@kit.BasicServicesKit';
+import { fileIo, fileUri, picker } from '@kit.CoreFileKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { prepareImport } from 'libyoumo_ohos.so';
+import { clearToDo, Settings, SettingsStore, Writer } from '../common/Settings';
+import {
+  batchDetail, batchNamed, EXPORT_WARNING, exportAgain, exportFile, exportLet, exportName, exportRemakes, ExportResult, exportSaid, exportStatus, exportToDo,
+  exportUnsaved, IMPORT_ASKED, ImportAsk, importAsked, importConfirm, importFile, importResult, importStatus, importToDo, nextId, noSync, PickedFile,
+  refusedSaid, sweepFiles, working
+} from '../common/WordFiles';
+import { ImportBatch, ListsRead, listStatus, opsMissed, opsOf, queued, WORD_OPS, WORDS_ASKED } from '../common/Words';
+
+const DOMAIN = 0x5970;
+const TAG = 'youmo';
+const GREY = '#57606A';
+// how often what the keyboard wrote is read while it is waited for
+const WAITING_MS = 1000;
+
+@Entry
+@ComponentV2
+struct WordFilesPage {
+  private store: SettingsStore | undefined = undefined;
+  @Local s: Settings = new Settings();
+  @Local busy: boolean = false;
+  @Local reading: boolean = false;
+  @Local field: string = '';
+  private readonly read: ListsRead = new ListsRead();
+  private timer: number = -1;
+
+  aboutToAppear(): void {
+    this.store = SettingsStore.of(this.context(), Writer.APP);
+    this.s = this.store.read();
+    if (this.store.shared && this.s.appOk) {
+      this.put(WORDS_ASKED, `${Date.now()}`);
+    }
+  }
+
+  onPageShow(): void {
+    this.reread();
+    this.sweep();
+    // the keyboard opened on this page's field answers while the page stays shown
+    this.timer = setInterval(() => {
+      if (this.waiting() || this.s.wordsAsked !== this.s.wordsAnswered) {
+        this.reread();
+      }
+    }, WAITING_MS);
+  }
+
+  onPageHide(): void {
+    clearInterval(this.timer);
+  }
+
+  aboutToDisappear(): void {
+    clearInterval(this.timer);
+  }
+
+  private waiting(): boolean {
+    return importToDo(this.s) !== undefined || exportToDo(this.s);
+  }
+
+  private reread(): void {
+    if (this.store !== undefined) {
+      this.s = this.store.read();
+    }
+  }
+
+  private sweep(): void {
+    if (this.store !== undefined && this.store.dataReady && this.s.appOk && this.s.imeOk) {
+      sweepFiles(this.store.mailFiles, this.s, working);
+    }
+  }
+
+  private context(): common.UIAbilityContext {
+    return this.getUIContext().getHostContext() as common.UIAbilityContext;
+  }
+
+  private toast(message: string): void {
+    try {
+      this.getUIContext().getPromptAction().showToast({ message: message });
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'toast: %{public}s', (e as Error).message);
+    }
+  }
+
+  private ask(title: string, message: string, ok: string): Promise<boolean> {
+    return new Promise<boolean>((resolve: (yes: boolean) => void) => {
+      this.getUIContext().showAlertDialog({
+        title: title,
+        message: message,
+        primaryButton: { value: '取消', action: () => resolve(false) },
+        secondaryButton: { value: ok, action: () => resolve(true) },
+        cancel: () => resolve(false)
+      });
+    });
+  }
+
+  // the button tapped, -1 for none
+  private choose(title: string, message: string, buttons: string[]): Promise<number> {
+    return new Promise<number>((resolve: (button: number) => void) => {
+      this.getUIContext().showAlertDialog({
+        title: title,
+        message: message,
+        buttonDirection: DialogButtonDirection.VERTICAL,
+        buttons: buttons.map((b: string, i: number): AlertDialogButtonOptions => {
+          return { value: b, action: () => resolve(i) };
+        }),
+        cancel: () => resolve(-1)
+      });
+    });
+  }
+
+  // the files no request has any more go once it is written
+  private put(key: string, value: preferences.ValueType): Promise<void> {
+    const store = this.store;
+    if (store === undefined) {
+      return Promise.resolve();
+    }
+    const flushed = store.put(key, value);
+    this.s = store.read();
+    return flushed.then(() => this.sweep()).catch((e: Error) => {
+      hilog.error(DOMAIN, TAG, 'word files %{public}s: %{public}s', key, e.message);
+      this.toast(`没能保存：${e.message}`);
+    });
+  }
+
+  private putAll(writes: [string, preferences.ValueType][]): void {
+    writes.forEach((w: [string, preferences.ValueType]) => this.put(w[0], w[1]));
+  }
+
+  // both files read and the directory found, else told so: an ask over what did not read could repeat an id
+  private usable(): SettingsStore | undefined {
+    this.reread();
+    const store = this.store;
+    if (store === undefined || !store.dataReady || !this.s.appOk || !this.s.imeOk) {
+      this.toast('没能读出设置，稍后再试');
+      return undefined;
+    }
+    return store;
+  }
+
+  private async importPicked(): Promise<void> {
+    const store = this.usable();
+    if (store === undefined || this.busy) {
+      return;
+    }
+    this.busy = true;
+    const last = Math.max(importAsked(this.s)?.id ?? 0, importResult(this.s)?.id ?? 0, this.s.importTried);
+    const id = nextId(last, Date.now());
+    working.push(id);
+    let asked = false;
+    try {
+      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+      if (uris.length === 0) {
+        return;
+      }
+      const name = new fileUri.FileUri(uris[0]).name;
+      const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
+      let found: PickedFile;
+      this.reading = true;
+      try {
+        found = await prepareImport(file.fd, name, store.mailFiles.path(importFile(id))) as PickedFile;
+      } finally {
+        this.reading = false;
+        fileIo.closeSync(file);
+      }
+      if (found.outcome === 'refused') {
+        await this.ask('导入错误', refusedSaid(found), '确定');
+        return;
+      }
+      const backup = found.outcome === 'backup';
+      if (!await this.ask(backup ? '从备份恢复' : '并入用户词库', importConfirm(found, this.s), backup ? '确定' : '导入词库')) {
+        return;
+      }
+      const ask: ImportAsk = { id: id, name: name, words: backup ? -1 : found.words };
+      asked = true;
+      await this.put(IMPORT_ASKED, JSON.stringify(ask));
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'words import: %{public}s', (e as Error).message);
+      this.toast(`没能导入：${(e as Error).message}`);
+    } finally {
+      working.splice(working.indexOf(id), 1);
+      this.busy = false;
+      if (!asked) {
+        this.reread();
+        this.sweep();
+      }
+    }
+  }
+
+  private async exportTapped(): Promise<void> {
+    const store = this.usable();
+    const unsaved = exportUnsaved(this.s);
+    if (store === undefined || this.busy || (exportToDo(this.s) && unsaved === undefined)) {
+      return;
+    }
+    this.busy = true;
+    try {
+      if (unsaved !== undefined) {
+        const buttons = ['存成文件', '重新导出', '不要了，删掉', '取消']
+          .filter((b: string) => b !== '重新导出' || exportRemakes(this.s, this.s.clearedAt));
+        const what = buttons[await this.choose('导出', exportSaid(unsaved, this.s.clearedAt), buttons)];
+        if (what === '存成文件') {
+          await this.save(store, unsaved);
+        } else if (what === '不要了，删掉') {
+          this.putAll(exportLet(this.s, unsaved.id));
+        } else if (what === '重新导出') {
+          this.putAll(exportAgain(this.s, Date.now()));
+        }
+      } else if (await this.ask('导出',
+        clearToDo(this.s).length > 0 ? `${EXPORT_WARNING}\n\n排着的清空在导出以后做，导出的是清空以前的。` : EXPORT_WARNING, '确定')) {
+        this.putAll(exportAgain(this.s, Date.now()));
+      }
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'words export: %{public}s', (e as Error).message);
+      this.toast(`没能导出：${(e as Error).message}`);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  // the keyboard's copy goes once it is saved
+  private async save(store: SettingsStore, made: ExportResult): Promise<void> {
+    const from = store.mailFiles.path(exportFile(made.id));
+    if (!fileIo.accessSync(from)) {
+      this.putAll(exportLet(this.s, made.id));
+      this.toast('导出的文件不见了，再导出一次');
+      return;
+    }
+    const uris = await new picker.DocumentViewPicker(this.context()).save({
+      newFileNames: [exportName(new Date(made.at))]
+    });
+    if (uris.length === 0) {
+      return;
+    }
+    const to = fileIo.openSync(uris[0], fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
+    try {
+      await fileIo.copyFile(from, to.fd);
+      try {
+        fileIo.fsyncSync(to.fd);
+      } catch (e) {
+        if (!noSync(Number((e as BusinessError).code))) {
+          throw e as Error;
+        }
+        hilog.warn(DOMAIN, TAG, 'words export: %{public}s', (e as Error).message);
+      }
+    } finally {
+      fileIo.closeSync(to);
+    }
+    this.putAll(exportLet(this.s, made.id));
+    this.toast('已导出');
+  }
+
+  private async drop(batch: ImportBatch): Promise<void> {
+    if (!await this.ask('撤掉这批', `撤掉 ${batchNamed(batch)} 里还不是你的 ${batch.left} 个词？你已经在用的词会留下。`, '撤掉这批')) {
+      return;
+    }
+    if (this.usable() !== undefined) {
+      this.put(WORD_OPS, JSON.stringify(queued(opsOf(this.s.wordOps), this.s.wordsDone,
+        { id: 0, op: 'drop_import', kind: '', text: batchNamed(batch), pinyin: '', rows: [], batch: batch }, Date.now())));
+    }
+  }
+
+  @Builder
+  batches() {
+    Text('导入的词').fontSize(14).fontColor('#0969DA').fontWeight(FontWeight.Medium).margin({ top: 20, bottom: 4 })
+    Text(listStatus(this.read.of(this.s.words), opsOf(this.s.wordOps), this.s.wordsDone)).fontSize(13).fontColor(GREY)
+    ForEach(opsMissed(opsOf(this.s.wordOps), this.s.wordsDone, this.s.wordResults), (m: string) => {
+      Text(m).fontSize(13).fontColor('#CF222E')
+    }, (m: string) => m)
+    if (this.read.of(this.s.words).at > 0 && this.read.of(this.s.words).imports.length === 0) {
+      Text('还没有导入过词表。').fontSize(15).margin({ top: 8 }).id('word-files-none')
+    }
+    ForEach(this.read.of(this.s.words).imports, (b: ImportBatch) => {
+      Row() {
+        Column({ space: 2 }) {
+          Text(batchNamed(b)).fontSize(16)
+          Text(batchDetail(b)).fontSize(13).fontColor(GREY)
+        }
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
+        Text('撤掉这批').fontSize(14).fontColor('#CF222E')
+      }
+      .width('100%')
+      .padding({ top: 8, bottom: 8 })
+      .onClick(() => this.drop(b))
+      .id(`word-files-batch-${b.id}`)
+    }, (b: ImportBatch) => `${b.id} ${b.left} ${b.file}`)
+  }
+
+  build() {
+    Scroll() {
+      Column() {
+        Text('导入和导出词库').fontSize(28).fontWeight(FontWeight.Bold)
+        if (this.store !== undefined && !this.store.shared) {
+          Text('这个安装包没有应用数据组，键盘收不到文件：要在 AppGallery Connect 给应用加数据组 group.youmo，再用新的 profile 签名。')
+            .fontSize(13)
+            .fontColor('#9A6700')
+            .backgroundColor('#FFF8C5')
+            .padding(8)
+            .borderRadius(6)
+            .margin({ top: 8 })
+            .id('word-files-no-group')
+        }
+        Column() {
+          Column({ space: 2 }) {
+            Text('导入词库').fontSize(16)
+            Text(this.reading ? '正在读取词库' : importStatus(this.s)).fontSize(13).fontColor(GREY)
+          }
+          .alignItems(HorizontalAlign.Start)
+          .width('100%')
+          .padding({ top: 12, bottom: 8 })
+          .onClick(() => this.importPicked())
+          .id('word-files-import')
+          Column({ space: 2 }) {
+            Text('导出').fontSize(16)
+            Text(exportStatus(this.s)).fontSize(13).fontColor(GREY)
+          }
+          .alignItems(HorizontalAlign.Start)
+          .width('100%')
+          .padding({ top: 8, bottom: 8 })
+          .onClick(() => this.exportTapped())
+          .id('word-files-export')
+          if (this.waiting()) {
+            TextInput({ text: this.field, placeholder: '点这里打开键盘' })
+              .onChange((v: string) => this.field = v)
+              .id('word-files-field')
+          }
+          this.batches()
+        }
+        .alignItems(HorizontalAlign.Start)
+        .width('100%')
+        .enabled(this.store?.shared ?? true)
+        .opacity(this.store?.shared ?? true ? 1 : 0.4)
+      }
+      .alignItems(HorizontalAlign.Start)
+      .padding(24)
+      .width('100%')
+    }
+    .width('100%')
+    .height('100%')
+    .align(Alignment.Top)
+  }
+}

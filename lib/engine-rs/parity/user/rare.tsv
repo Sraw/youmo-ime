@@ -1245,3 +1245,651 @@ x	true	0	d8f49994	000000000000000000000000000000000000000000000000
 w	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→¶	false
 h	000000000000000000000000100000000000000000000000	000001
 x	true	0	d8f49994	000000000000000000000000000000000000000000000000
+e	s880+	-	# youmo-rare-chars 1¶on→1¶groups→OUT EXT¶allow→¶block→¶colour→red¶# note¶	o521f+	0 0 0 0 63 14	77
+e	t898	-	# youmo-rare-chars 1¶on→1¶groups→OUT EXT¶allow→剅¶block→¶colour→red¶# note¶	o521f+,o5245-	0 0 0 0 62 14	76
+e	u4	true	# youmo-rare-chars 1¶on→1¶groups→OUT EXT¶allow→¶block→¶colour→red¶# note¶		0 0 0 0 63 14	77
+e	t548	-	# youmo-rare-chars 1¶on→1¶groups→OUT EXT¶allow→剢¶block→¶colour→red¶# note¶	o5262-	0 0 0 0 62 14	76
+e	s127 635 284 995+	-	# youmo-rare-chars 1¶on→1¶groups→OUT EXT¶allow→剢¶block→㑆¶colour→red¶# note¶	o5262-,o3446+,o5217+,o522c+,o5217+	0 0 0 1 62 14	77
+e	gL1-	-	# youmo-rare-chars 1¶on→1¶groups→OUT EXT¶allow→剢¶block→㑆¶colour→red¶# note¶	o5262-,o3446+,o5217+,o522c+,o5217+,gL1-	0 0 0 1 62 14	77
+e	gEXT+	-	# youmo-rare-chars 1¶on→1¶groups→OUT EXT¶allow→剢¶block→㑆¶colour→red¶# note¶	o5262-,o3446+,o5217+,o522c+,o5217+,gL1-,gEXT+	0 0 0 1 62 14	77
+e	v0:on→1¶groups→EXT¶block→劆	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㑆列刬劆¶	o5262-,o3446+,o5217+,o522c+,o5217+,gL1-,gEXT+	0 0 0 1 3 14	18
+e	t79	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㑆列刬劄劆¶	o5262-,o3446+,o5217+,o522c+,o5217+,gL1-,gEXT+,o5284+	0 0 0 1 4 14	19
+e	t911	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㑆列刬剴劄劆¶	o5262-,o3446+,o5217+,o522c+,o5217+,gL1-,gEXT+,o5284+,o5274+	0 0 1 1 4 14	20
+e	u11	false	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㑆列刬剴劄劆¶	o5262-,o3446+,o5217+,o522c+,o5217+,gL1-,gEXT+,o5284+,o5274+	0 0 1 1 4 14	20
+e	u2	false	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㑆列刬剴劄劆¶	o5262-,o3446+,o5217+,o522c+,o5217+,gL1-,gEXT+,o5284+,o5274+	0 0 1 1 4 14	20
+q	剂	cells 56
+q	初	cells 39
+q	刉	cells 26
+q	剆	cells 59
+q	賈	cells 92
+q	刻	common 523b
+q	 zhong 	cells 7 19 47 70 95 16 102 118
+q	LV	cells 69 2 115 9 1 45 33 40 111 119 104
+q	lü	cells 69 2 115 9 1 45 33 40 111 119 104
+q	ü	notOurs fc
+q	a	cells 69 62 116 91 114 23 99 61 46 73
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	u11	-	# youmo-rare-chars 1¶on→0¶groups→TRAD EXT L2 LATER¶allow→¶block→¶		0 0 0 25 0 14	0
+e	u5	-	# youmo-rare-chars 1¶on→0¶groups→TRAD EXT L2 LATER¶allow→¶block→¶		0 0 0 25 0 14	0
+e	s352 30 769 115-	-	# youmo-rare-chars 1¶on→0¶groups→TRAD EXT L2 LATER¶allow→𠅹¶block→¶	o20145-,o520f-,o5234-,o20179-	0 0 0 24 0 14	0
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→TRAD EXT L2 LATER¶allow→𠅹¶block→¶	o20145-,o520f-,o5234-,o20179-,on1	0 0 0 24 0 14	38
+e	v1:on→1¶groups→L3 LATER¶block→剧	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→剧¶	o520f-,o5234-,o20179-,on1	0 0 18 0 1 0	19
+e	u3	false	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→剧¶	o520f-,o5234-,o20179-,on1	0 0 18 0 1 0	19
+e	reset	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	o520f-,o5234-,o20179-,on1,reset	0 0 0 0 0 14	14
+e	t79	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→劄¶	o520f-,o5234-,o20179-,on1,reset,o5284+	0 0 0 0 1 14	15
+e	reset	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	o520f-,o5234-,o20179-,on1,reset,o5284+,reset	0 0 0 0 0 14	14
+e	gEXT+	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	o520f-,o5234-,o20179-,on1,reset,o5284+,reset,gEXT+	0 0 0 0 0 14	14
+e	gL3+	-	# youmo-rare-chars 1¶on→1¶groups→L3 EXT¶allow→¶block→¶	o520f-,o5234-,o20179-,on1,reset,o5284+,reset,gEXT+,gL3+	0 0 18 0 0 14	32
+e	v1:on→1¶groups→L3 LATER¶block→刉	-	# youmo-rare-chars 1¶on→1¶groups→L3 EXT¶allow→¶block→¶	o5234-,o20179-,on1,reset,o5284+,reset,gEXT+,gL3+	0 0 18 0 0 14	32
+q	剑	noCell 5251 TRAD
+q	剠	cells 67
+q	利	common 5229
+q	㒡	cells 17
+q	剙	common 5259
+q	羅	cells 96
+q	 zhong 	cells 7 19 47 70 95 16 102 118
+q	LV	cells 69 2 115 9 1 45 33 40 111 119 104
+q	lü	cells 69 2 115 9 1 45 33 40 111 119 104
+q	ü	notOurs fc
+q	a	cells 69 62 116 91 114 23 99 61 46 73
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	v1:on→1¶groups→L3 LATER¶block→刄	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→¶		0 0 18 0 0 0	18
+e	u0	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→¶		0 0 18 0 0 0	18
+e	u5	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→¶		0 0 18 0 0 0	18
+e	u6	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→¶		0 0 18 0 0 0	18
+e	t710	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→剺¶	o527a+	0 0 18 1 0 0	19
+e	v2:on→1¶groups→EXT¶block→剎	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶		0 0 0 0 0 0	0
+e	t513	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→劙¶	o5299+	0 0 0 1 0 0	1
+e	s710 747+	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐸剺劙¶	o5299+,o527a+,o3438+	0 0 0 2 1 0	3
+e	t684	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐸刳剺劙¶	o5299+,o527a+,o3438+,o5233+	0 0 0 2 2 0	4
+e	gEXT+	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐸刳剺劙¶	o5299+,o527a+,o3438+,o5233+,gEXT+	0 0 0 2 2 0	4
+e	on0	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→㐸刳剺劙¶	o5299+,o527a+,o3438+,o5233+,gEXT+,on0	0 0 0 2 2 0	0
+e	u5	false	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→㐸刳剺劙¶	o5299+,o527a+,o3438+,o5233+,gEXT+,on0	0 0 0 2 2 0	0
+q	剸	common 5278
+q	刄	cells 24
+q	剹	cells 73
+q	剷	common 5277
+q	剋	common 524b
+q	𠅟	cells 102
+q	 zhong 	cells 7 19 47 70 95 16
+q	LV	cells 69 2 104 9 1 45 33 40
+q	lü	cells 69 2 104 9 1 45 33 40
+q	ü	notOurs fc
+q	a	cells 69 62 105 91 103 23 99 61 46 73
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	v2:on→1¶groups→EXT¶block→剰	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶		0 0 0 0 0 12	12
+e	t560	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→劘¶	o5298+	0 0 0 1 0 12	13
+e	s907 93 57 946-	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→劘¶	o5298+,o528c-,of906-,o5243-,o3423-	0 0 0 1 0 12	13
+e	t501	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→刍劘¶	o5298+,o528c-,of906-,o5243-,o3423-,o520d+	0 0 0 1 1 12	14
+e	t881	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→刍剀劘¶	o5298+,o528c-,of906-,o5243-,o3423-,o520d+,o5240+	0 0 0 2 1 12	15
+e	gL3-	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→刍剀劘¶	o5298+,o528c-,of906-,o5243-,o3423-,o520d+,o5240+,gL3-	0 0 0 2 1 12	15
+e	u6	true	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→劘¶	o5298+	0 0 0 1 0 12	13
+e	gEXT+	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→劘¶	o5298+,gEXT+	0 0 0 1 0 12	13
+e	u0	true	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶		0 0 0 0 0 12	12
+e	u0	true	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶		0 0 0 0 0 12	12
+e	t155	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→刚¶	o521a+	0 0 0 0 1 12	13
+e	v2:on→1¶groups→EXT¶block→则	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶		0 0 0 0 0 12	12
+q	劝	cells 90
+q	剡	common 5261
+q	刊	common 520a
+q	㐇	cells 0
+q	㑆	cells 7
+q	剻	cells 75
+q	 zhong 	cells 7 19 47 70 95 16 108
+q	LV	cells 69 2 114 9 1 45 33 40 110 104
+q	lü	cells 69 2 114 9 1 45 33 40 110 104
+q	ü	notOurs fc
+q	a	cells 69 62 115 91 113 23 99 61 46 73 100
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	v0:on→1¶groups→¶block→券	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→券¶		0 0 1 0 0 0	1
+e	reset	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	reset	0 0 0 0 0 14	14
+e	t123	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐪¶	reset,o342a+	0 0 0 0 1 14	15
+e	gEXT-	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㐪¶	reset,o342a+,gEXT-	0 0 0 0 1 0	1
+e	gOUT-	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→¶	reset,o342a+,gEXT-,gOUT-	0 0 0 0 0 0	0
+e	gEXT-	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→¶	reset,o342a+,gEXT-,gOUT-,gEXT-	0 0 0 0 0 0	0
+e	t271	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→刐¶	reset,o342a+,gEXT-,gOUT-,gEXT-,o5210+	0 0 0 0 1 0	1
+e	gL1-	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→刐¶	reset,o342a+,gEXT-,gOUT-,gEXT-,o5210+,gL1-	0 0 0 0 1 0	1
+e	u9	true	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐪¶	reset,o342a+	0 0 0 0 1 14	15
+e	s518 239+	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐪创¶	reset,o342a+,o521b+,o2a728+	0 0 1 0 1 14	16
+e	t749	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐪刍创¶	reset,o342a+,o521b+,o2a728+,o520d+	0 0 1 0 2 14	17
+e	t54	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐪刍创刿¶	reset,o342a+,o521b+,o2a728+,o520d+,o523f+	0 0 1 0 3 14	18
+q	删	common 5220
+q	𠃝	cells 107
+q	剺	cells 74
+q	剸	common 5278
+q	㑢	cells 10
+q	刅	common 5205
+q	 zhong 	cells 7 19 47 70 95 16 102 118
+q	LV	cells 69 2 115 9 1 45 33 40 111 119 104
+q	lü	cells 69 2 115 9 1 45 33 40 111 119 104
+q	ü	notOurs fc
+q	a	cells 69 62 116 91 114 23 99 61 46 73
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	v3:on→1¶groups→EXT¶block→刣	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→刣¶		0 0 0 0 1 12	13
+e	t968	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→刄刣¶	o5204+	0 0 1 0 1 12	14
+e	t411	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→刄刣剃¶	o5204+,o5243+	0 0 1 0 2 12	15
+e	t693	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠁵¶block→刄刣剃¶	o5204+,o5243+,o20075-	0 0 1 0 2 11	14
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠁵¶block→刄刣剃¶	o5204+,o5243+,o20075-,on1	0 0 1 0 2 11	14
+e	v1:on→1¶groups→L3 LATER¶block→剮	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→剃¶	o5243+,o20075-,on1	0 0 18 0 1 0	19
+e	gL2+	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→剃¶	o5243+,o20075-,on1,gL2+	0 0 18 0 1 0	19
+e	u4	false	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→剃¶	o5243+,o20075-,on1,gL2+	0 0 18 0 1 0	19
+e	t348	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→剃𠅟¶	o5243+,o20075-,on1,gL2+,o2015f+	0 0 18 1 1 0	20
+e	t594	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→㐱剃𠅟¶	o5243+,o20075-,on1,gL2+,o2015f+,o3431+	0 0 18 1 2 0	21
+e	u9	true	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→剃¶	o5243+,o20075-,on1	0 0 18 0 1 0	19
+e	t302	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→剃剜¶	o5243+,o20075-,on1,o525c+	0 0 18 1 1 0	20
+q	洛	cells 97
+q	𪜙	cells 116
+q	剠	cells 67
+q	剉	cells 60
+q	㐱	cells 4
+q	𪜣	cells 117
+q	 zhong 	cells 7 19 47 70 95 16 108
+q	LV	cells 69 2 114 9 1 45 33 40 110 104
+q	lü	cells 69 2 114 9 1 45 33 40 110 104
+q	ü	notOurs fc
+q	a	cells 69 62 115 91 113 23 99 61 46 73 100
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	u3	-	# youmo-rare-chars 1¶on→1¶groups→L1 L2 LATER¶allow→刕𠂜𠂶¶block→¶		0 0 0 0 0 0	0
+e	u4	-	# youmo-rare-chars 1¶on→1¶groups→L1 L2 LATER¶allow→刕𠂜𠂶¶block→¶		0 0 0 0 0 0	0
+e	t45	-	# youmo-rare-chars 1¶on→1¶groups→L1 L2 LATER¶allow→¶block→刭¶	o522d+	0 0 0 0 1 0	1
+e	t795	-	# youmo-rare-chars 1¶on→1¶groups→L1 L2 LATER¶allow→¶block→刭刽¶	o522d+,o523d+	0 0 0 0 2 0	2
+e	u2	true	# youmo-rare-chars 1¶on→1¶groups→L1 L2 LATER¶allow→刕𠂜𠂶¶block→¶		0 0 0 0 0 0	0
+e	t440	-	# youmo-rare-chars 1¶on→1¶groups→L1 L2 LATER¶allow→¶block→㒚¶	o349a+	0 0 0 0 1 0	1
+e	u5	true	# youmo-rare-chars 1¶on→1¶groups→L1 L2 LATER¶allow→刕𠂜𠂶¶block→¶		0 0 0 0 0 0	0
+e	gL2+	-	# youmo-rare-chars 1¶on→1¶groups→L1 L2 LATER¶allow→¶block→¶	gL2+	0 0 0 0 0 0	0
+e	v3:on→1¶groups→L3 LATER¶block→刽	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→刽¶		0 0 18 0 1 0	19
+e	gL1-	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→刽¶	gL1-	0 0 18 0 1 0	19
+e	on0	-	# youmo-rare-chars 1¶on→0¶groups→L3 LATER¶allow→¶block→刽¶	gL1-,on0	0 0 18 0 1 0	0
+e	u7	false	# youmo-rare-chars 1¶on→0¶groups→L3 LATER¶allow→¶block→刽¶	gL1-,on0	0 0 18 0 1 0	0
+q	刉	cells 26
+q	裸	common f912
+q	𠂩	common 200a9
+q	㐣	cells 2
+q	㒚	cells 16
+q	剐	common 5250
+q	 zhong 	cells 7 19 47 70 95 16
+q	LV	cells 69 2 104 9 1 45 33 40
+q	lü	cells 69 2 104 9 1 45 33 40
+q	ü	notOurs fc
+q	a	cells 69 62 105 91 103 23 99 61 46 73
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	s720 163 901 353+	-	# youmo-rare-chars 1¶on→0¶groups→L3 EXT¶allow→¶block→㑢㑰刭剻¶# youmo-rare-chars 1¶	o3470+,o522d+,o527b+,o2a723+	0 0 18 2 3 12	0
+e	gEXT-	-	# youmo-rare-chars 1¶on→0¶groups→L3¶allow→¶block→㑢㑰刭剻¶# youmo-rare-chars 1¶	o3470+,o522d+,o527b+,o2a723+,gEXT-	0 0 18 2 3 0	0
+e	t588	-	# youmo-rare-chars 1¶on→0¶groups→L3¶allow→¶block→㑢㑰刭剻𪜙¶# youmo-rare-chars 1¶	o3470+,o522d+,o527b+,o2a723+,gEXT-,o2a719+	0 0 18 2 3 1	0
+e	t332	-	# youmo-rare-chars 1¶on→0¶groups→L3¶allow→¶block→㑢㑰刭剻羅𪜙¶# youmo-rare-chars 1¶	o3470+,o522d+,o527b+,o2a723+,gEXT-,o2a719+,of90f+	0 0 18 2 4 1	0
+e	t852	-	# youmo-rare-chars 1¶on→0¶groups→L3¶allow→刉¶block→㑢㑰刭剻羅𪜙¶# youmo-rare-chars 1¶	o3470+,o522d+,o527b+,o2a723+,gEXT-,o2a719+,of90f+,o5209-	0 0 17 2 4 1	0
+e	t459	-	# youmo-rare-chars 1¶on→0¶groups→L3¶allow→刉¶block→㑢㑰刭剻羅𠃃𪜙¶# youmo-rare-chars 1¶	o3470+,o522d+,o527b+,o2a723+,gEXT-,o2a719+,of90f+,o5209-,o200c3+	0 0 17 2 4 2	0
+e	v1:on→1¶groups→L3 LATER¶block→刋	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→刉¶block→刋刭剻羅𠃃𪜙¶	o522d+,o527b+,o2a723+,gEXT-,o2a719+,of90f+,o5209-,o200c3+	0 0 17 0 4 2	23
+e	gOUT+	-	# youmo-rare-chars 1¶on→1¶groups→L3 OUT LATER¶allow→刉¶block→𠃃𪜙¶	o522d+,o527b+,o2a723+,gEXT-,o2a719+,of90f+,o5209-,o200c3+,gOUT+	0 0 17 0 63 2	82
+e	gL1-	-	# youmo-rare-chars 1¶on→1¶groups→L3 OUT LATER¶allow→刉¶block→𠃃𪜙¶	o522d+,o527b+,o2a723+,gEXT-,o2a719+,of90f+,o5209-,o200c3+,gOUT+,gL1-	0 0 17 0 63 2	82
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→L3 OUT LATER¶allow→刉¶block→𠃃𪜙¶	o522d+,o527b+,o2a723+,gEXT-,o2a719+,of90f+,o5209-,o200c3+,gOUT+,gL1-,on1	0 0 17 0 63 2	82
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→L3 OUT LATER¶allow→刉¶block→𠃃𪜙¶	o522d+,o527b+,o2a723+,gEXT-,o2a719+,of90f+,o5209-,o200c3+,gOUT+,gL1-,on1,on1	0 0 17 0 63 2	82
+e	gL2-	-	# youmo-rare-chars 1¶on→1¶groups→L3 OUT LATER¶allow→刉¶block→𠃃𪜙¶	o522d+,o527b+,o2a723+,gEXT-,o2a719+,of90f+,o5209-,o200c3+,gOUT+,gL1-,on1,on1,gL2-	0 0 17 0 63 2	82
+q	刖	common 5216
+q	刏	cells 30
+q	劏	cells 84
+q	劎	cells 83
+q	劒	common 5292
+q	刹	cells 51
+q	 zhong 	cells 7 19 47 70 95 16 108
+q	LV	cells 69 2 114 9 1 45 33 40 110 104
+q	lü	cells 69 2 114 9 1 45 33 40 110 104
+q	ü	notOurs fc
+q	a	cells 69 62 115 91 113 23 99 61 46 73 100
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	v2:on→1¶groups→¶block→剥	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→剥¶		0 0 1 0 0 0	1
+e	u1	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→剥¶		0 0 1 0 0 0	1
+e	u7	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→剥¶		0 0 1 0 0 0	1
+e	t774	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→剜剥¶	o525c+	0 0 1 1 0 0	2
+e	t461	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→剜剥𠃪¶	o525c+,o200ea+	0 0 1 2 0 0	3
+e	t994	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→券剜剥𠃪¶	o525c+,o200ea+,o5238+	0 0 2 2 0 0	4
+e	v2:on→1¶groups→EXT¶block→剅	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→券剅¶	o5238+	0 0 1 0 1 12	14
+e	v0:on→1¶groups→¶block→刨	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→刨券¶	o5238+	0 0 1 0 0 0	1
+e	gOUT-	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→券¶	o5238+,gOUT-	0 0 1 0 0 0	1
+e	s239 171 905-	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→券¶	o5238+,gOUT-,o342a-,o523d-,o5284-	0 0 1 0 0 0	1
+e	gL1+	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→券¶	o5238+,gOUT-,o342a-,o523d-,o5284-,gL1+	0 0 1 0 0 0	1
+e	t740	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→刑券¶	o5238+,gOUT-,o342a-,o523d-,o5284-,gL1+,o5211+	0 0 1 0 1 0	2
+q	剠	cells 67
+q	剒	common 5252
+q	剚	common 525a
+q	剤	common 5264
+q	剶	cells 72
+q	刀	common 5200
+q	 zhong 	cells 7 19 47 70 95 16 108
+q	LV	cells 69 2 114 9 1 45 33 40 110 104
+q	lü	cells 69 2 114 9 1 45 33 40 110 104
+q	ü	notOurs fc
+q	a	cells 69 62 115 91 113 23 99 61 46 73 100
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	u5	-	# youmo-rare-chars 1¶on→0¶groups→L3 EXT L1 L2¶allow→剂¶block→¶# youmo-rare-chars 1¶		0 0 18 0 0 14	0
+e	reset	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→¶	reset	0 0 0 0 0 14	0
+e	s745-	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→¶	reset,o5206-	0 0 0 0 0 14	0
+e	t478	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→𪜞¶block→¶	reset,o5206-,o2a71e-	0 0 0 0 0 13	0
+e	gL2-	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→𪜞¶block→¶	reset,o5206-,o2a71e-,gL2-	0 0 0 0 0 13	0
+e	u5	true	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→¶	reset	0 0 0 0 0 14	0
+e	t779	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→剆¶	reset,o5246+	0 0 1 0 0 14	0
+e	u4	true	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→¶	reset	0 0 0 0 0 14	0
+e	u9	true	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→¶	reset	0 0 0 0 0 14	0
+e	gL3-	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→¶	reset,gL3-	0 0 0 0 0 14	0
+e	s634-	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→¶	reset,gL3-,o5214-	0 0 0 0 0 14	0
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	reset,gL3-,o5214-,on1	0 0 0 0 0 14	14
+q	㒽	cells 20
+q	𪜣	noCell 2a723 EXT
+q	㑢	cells 10
+q	㒽	cells 20
+q	劈	common 5288
+q	剑	noCell 5251 TRAD
+q	 zhong 	cells 7 19 47 70 95 16 102 118
+q	LV	cells 69 2 115 9 1 45 33 40 111 119 104
+q	lü	cells 69 2 115 9 1 45 33 40 111 119 104
+q	ü	notOurs fc
+q	a	cells 69 62 116 91 114 23 99 61 46 73
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	v1:on→1¶groups→¶block→刱	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→¶		0 0 0 0 0 0	0
+e	reset	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	reset	0 0 0 0 0 12	12
+e	u6	true	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→¶		0 0 0 0 0 0	0
+e	v2:on→1¶groups→EXT¶block→剌	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→剌¶		0 0 0 0 0 12	12
+e	u0	false	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→剌¶		0 0 0 0 0 12	12
+e	gOUT+	-	# youmo-rare-chars 1¶on→1¶groups→OUT EXT¶allow→¶block→剌¶	gOUT+	0 0 0 0 63 12	75
+e	v1:on→1¶groups→L3 LATER¶block→刹	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→¶		0 0 18 0 0 0	18
+e	t865	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→初¶block→¶	o521d-	0 0 17 0 0 0	17
+e	u6	false	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→初¶block→¶	o521d-	0 0 17 0 0 0	17
+e	v3:on→1¶groups→EXT¶block→前	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→前¶		0 0 1 0 0 12	13
+e	s470+	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→前¶	o2a719+	0 0 1 0 0 12	13
+e	u6	false	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→前¶	o2a719+	0 0 1 0 0 12	13
+q	刡	common 5221
+q	前	cells 62
+q	刵	common 5235
+q	剞	common 525e
+q	刺	cells 52
+q	𠅹	cells 114
+q	 zhong 	cells 7 19 47 70 95 16 108
+q	LV	cells 69 2 114 9 1 45 33 40 110 104
+q	lü	cells 69 2 114 9 1 45 33 40 110 104
+q	ü	notOurs fc
+q	a	cells 69 62 115 91 113 23 99 61 46 73 100
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	t581	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠄑¶block→¶extra→line¶# youmo-rare-chars 1¶	o20111-	0 0 0 0 0 11	11
+e	t11	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠄑¶block→㑩¶extra→line¶# youmo-rare-chars 1¶	o20111-,o3469+	0 0 0 0 1 11	12
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠄑¶block→㑩¶extra→line¶# youmo-rare-chars 1¶	o20111-,o3469+,on1	0 0 0 0 1 11	12
+e	gL3-	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠄑¶block→㑩¶extra→line¶# youmo-rare-chars 1¶	o20111-,o3469+,on1,gL3-	0 0 0 0 1 11	12
+e	v0:on→1¶groups→L3 LATER¶block→剭	-	# youmo-rare-chars 1¶on→1¶groups→LATER¶allow→¶block→㑩¶	o20111-,o3469+,on1,gL3-	0 0 0 0 1 0	1
+e	u9	false	# youmo-rare-chars 1¶on→1¶groups→LATER¶allow→¶block→㑩¶	o20111-,o3469+,on1,gL3-	0 0 0 0 1 0	1
+e	t377	-	# youmo-rare-chars 1¶on→1¶groups→LATER¶allow→¶block→㑩刃¶	o20111-,o3469+,on1,gL3-,o5203+	0 0 0 0 2 0	2
+e	v3:on→1¶groups→¶block→剋	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→刃¶	gL3-,o5203+	0 0 0 0 1 0	1
+e	t704	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→刃𠅹¶	gL3-,o5203+,o20179+	0 0 0 1 1 0	2
+e	u11	false	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→刃𠅹¶	gL3-,o5203+,o20179+	0 0 0 1 1 0	2
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→刃𠅹¶	gL3-,o5203+,o20179+,on1	0 0 0 1 1 0	2
+e	reset	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	gL3-,o5203+,o20179+,on1,reset	0 0 0 0 0 12	12
+q	𠃝	cells 106
+q	㒨	cells 18
+q	剫	common 526b
+q	契	cells 94
+q	剝	common 525d
+q	創	common 5275
+q	 zhong 	cells 7 19 47 70 95 16 108
+q	LV	cells 69 2 114 9 1 45 33 40 110 104
+q	lü	cells 69 2 114 9 1 45 33 40 110 104
+q	ü	notOurs fc
+q	a	cells 69 62 115 91 113 23 99 61 46 73 100
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	gL2-	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→¶# youmo-rare-chars 1¶	gL2-	0 0 0 0 0 14	0
+e	t276	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→刘¶# youmo-rare-chars 1¶	gL2-,o5218+	0 0 0 1 0 14	0
+e	u6	true	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→劊𠀚𪜙¶# youmo-rare-chars 1¶		0 0 0 0 0 14	0
+e	t43	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→别¶# youmo-rare-chars 1¶	o522b+	0 0 0 0 1 14	0
+e	s138 659 210 403+	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→㒨别剆劝¶# youmo-rare-chars 1¶	o522b+,o34a8+,o5246+,o529d+,o522b+	0 0 1 1 2 14	0
+e	u6	true	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→劊𠀚𪜙¶# youmo-rare-chars 1¶		0 0 0 0 0 14	0
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶# youmo-rare-chars 1¶	on1	0 0 0 0 0 14	14
+e	v0:on→1¶groups→EXT¶block→剋	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	on1	0 0 0 0 0 14	14
+e	t777	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→剃¶	on1,o5243+	0 0 0 0 1 14	15
+e	u10	false	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→剃¶	on1,o5243+	0 0 0 0 1 14	15
+e	u4	true	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	on1	0 0 0 0 0 14	14
+e	u9	true	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	on1	0 0 0 0 0 14	14
+q	切	common 5207
+q	剪	common 526a
+q	剸	common 5278
+q	剛	cells 65
+q	劔	noCell 5294 TRAD
+q	刽	cells 53
+q	 zhong 	cells 7 19 47 70 95 16 102 118
+q	LV	cells 69 2 115 9 1 45 33 40 111 119 104
+q	lü	cells 69 2 115 9 1 45 33 40 111 119 104
+q	ü	notOurs fc
+q	a	cells 69 62 116 91 114 23 99 61 46 73
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	s33 254 958 94+	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐱划刧契¶	o5212+,o5227+,o3431+,of909+	0 0 1 1 2 0	4
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐱划刧契¶	o5212+,o5227+,o3431+,of909+,on1	0 0 1 1 2 0	4
+e	t844	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐱划刧契𠅟¶	o5212+,o5227+,o3431+,of909+,on1,o2015f+	0 0 1 2 2 0	5
+e	t359	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐱划刣刧契𠅟¶	o5212+,o5227+,o3431+,of909+,on1,o2015f+,o5223+	0 0 1 2 3 0	6
+e	s24 420-	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐱划刣刧契¶	o5212+,o5227+,o3431+,of909+,on1,o2015f+,o5223+,o5204-,o2015f-	0 0 1 1 3 0	5
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐱划刣刧契¶	o5212+,o5227+,o3431+,of909+,on1,o2015f+,o5223+,o5204-,o2015f-,on1	0 0 1 1 3 0	5
+e	t184	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐱划刣刧劃契¶	o5212+,o5227+,o3431+,of909+,on1,o2015f+,o5223+,o5204-,o2015f-,on1,o5283+	0 0 2 1 3 0	6
+e	u5	true	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶		0 0 0 0 0 0	0
+e	u1	true	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐱划刧契¶		0 0 1 1 2 0	4
+e	t477	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐱划刧刽契¶	o523d+	0 0 1 1 3 0	5
+e	reset	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	o523d+,reset	0 0 0 0 0 0	0
+e	t848	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㐇¶	o523d+,reset,o3407+	0 0 0 0 1 0	1
+q	剝	common 525d
+q	刓	common 5213
+q	初	cells 39
+q	剀	cells 55
+q	裸	common f912
+q	𠀚	noCell 2001a EXT
+q	 zhong 	cells 7 19 47 70 95 16
+q	LV	cells 69 2 104 9 1 45 33 40
+q	lü	cells 69 2 104 9 1 45 33 40
+q	ü	notOurs fc
+q	a	cells 69 62 105 91 103 23 99 61 46 73
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	u8	-	# youmo-rare-chars 1¶on→0¶groups→LATER¶allow→㒨刁刢¶block→𪜨¶		0 0 0 0 0 1	0
+e	gL3-	-	# youmo-rare-chars 1¶on→0¶groups→LATER¶allow→¶block→𪜨¶	gL3-	0 0 0 0 0 1	0
+e	t979	-	# youmo-rare-chars 1¶on→0¶groups→LATER¶allow→¶block→𠁛𪜨¶	gL3-,o2005b+	0 0 0 0 0 2	0
+e	s366 13 139 214+	-	# youmo-rare-chars 1¶on→0¶groups→LATER¶allow→¶block→㑷㑾劙𠁛𠅅𪜨¶	gL3-,o2005b+,o20145+,o3477+,o347e+,o5299+	0 0 1 1 2 2	0
+e	u9	true	# youmo-rare-chars 1¶on→0¶groups→LATER¶allow→㒨刁刢¶block→𪜨¶		0 0 0 0 0 1	0
+e	u2	true	# youmo-rare-chars 1¶on→0¶groups→LATER¶allow→¶block→𠁛𪜨¶		0 0 0 0 0 2	0
+e	t622	-	# youmo-rare-chars 1¶on→0¶groups→LATER¶allow→¶block→𠁛𪜙𪜨¶	o2a719+	0 0 0 0 0 3	0
+e	u0	true	# youmo-rare-chars 1¶on→0¶groups→LATER¶allow→㒨刁刢¶block→𪜨¶		0 0 0 0 0 1	0
+e	u8	true	# youmo-rare-chars 1¶on→0¶groups→LATER¶allow→㒨刁刢¶block→𪜨¶		0 0 0 0 0 1	0
+e	v2:on→1¶groups→¶block→剟	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→¶		0 0 0 0 0 0	0
+e	gEXT+	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	gEXT+	0 0 0 0 0 19	19
+e	u6	false	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	gEXT+	0 0 0 0 0 19	19
+q	劈	common 5288
+q	刯	cells 46
+q	㐿	cells 6
+q	㑢	cells 10
+q	剠	cells 67
+q	則	common 5247
+q	 zhong 	cells 7 19 47 70 95 16 121 103 123 112
+q	LV	cells 69 2 119 9 1 45 33 40 115 121 124
+q	lü	cells 69 2 119 9 1 45 33 40 115 121 124
+q	ü	notOurs fc
+q	a	cells 69 62 120 91 118 23 99 61 46 73 100
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	t907	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→剆¶# youmo-rare-chars¶	o5246+	0 0 1 0 0 0	1
+e	u0	true	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶# youmo-rare-chars¶		0 0 0 0 0 0	0
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶# youmo-rare-chars¶	on1	0 0 0 0 0 0	0
+e	reset	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	on1,reset	0 0 0 0 0 0	0
+e	v2:on→1¶groups→¶block→列	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→列¶		0 0 0 0 1 0	1
+e	u5	false	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→列¶		0 0 0 0 1 0	1
+e	gL1-	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→列¶	gL1-	0 0 0 0 1 0	1
+e	s724 949 690+	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→列刿劘𠅅¶	gL1-,o5298+,o20145+,o523f+	0 0 1 1 2 0	4
+e	v2:on→1¶groups→EXT¶block→别	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→别刿𠅅¶	o20145+,o523f+	0 0 1 0 2 0	3
+e	on0	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→别刿𠅅¶	o20145+,o523f+,on0	0 0 1 0 2 0	0
+e	u6	false	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→别刿𠅅¶	o20145+,o523f+,on0	0 0 1 0 2 0	0
+e	s184 535 219-	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→别刿𠅅¶	o20145+,o523f+,on0,o5283-,o3438-,o3446-	0 0 1 0 2 0	0
+q	刡	common 5221
+q	剁	common 5241
+q	刼	common 523c
+q	剬	common 526c
+q	刹	cells 51
+q	刓	common 5213
+q	 zhong 	cells 7 19 47 70 95 16
+q	LV	cells 69 2 104 9 1 45 33 40
+q	lü	cells 69 2 104 9 1 45 33 40
+q	ü	notOurs fc
+q	a	cells 69 62 105 91 103 23 99 61 46 73
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	gEXT+	-	# youmo-rare-chars 1¶on→0¶groups→TRAD EXT¶allow→¶block→券劆¶	gEXT+	0 0 1 25 1 14	0
+e	t170	-	# youmo-rare-chars 1¶on→0¶groups→TRAD EXT¶allow→¶block→劆¶	gEXT+,o5238-	0 0 0 25 1 14	0
+e	v3:on→1¶groups→¶block→劜	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→¶		0 0 0 0 0 0	0
+e	v2:on→1¶groups→¶block→剦	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→¶		0 0 0 0 0 0	0
+e	t13	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㑷¶	o3477+	0 0 0 0 1 0	1
+e	gL1-	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㑷¶	o3477+,gL1-	0 0 0 0 1 0	1
+e	u3	true	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㑷¶	o3477+	0 0 0 0 1 0	1
+e	t115	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㑷𠅹¶	o3477+,o20179+	0 0 0 1 1 0	2
+e	t53	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㑷刽𠅹¶	o3477+,o20179+,o523d+	0 0 0 1 2 0	3
+e	on0	-	# youmo-rare-chars 1¶on→0¶groups→¶allow→¶block→㑷刽𠅹¶	o3477+,o20179+,o523d+,on0	0 0 0 1 2 0	0
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㑷刽𠅹¶	o3477+,o20179+,o523d+,on0,on1	0 0 0 1 2 0	3
+e	t818	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㑷刽落𠅹¶	o3477+,o20179+,o523d+,on0,on1,of918+	0 0 0 1 3 0	4
+q	删	common 5220
+q	落	cells 98
+q	剑	noCell 5251 TRAD
+q	刃	cells 23
+q	剂	cells 56
+q	𪜙	cells 117
+q	 zhong 	cells 7 19 47 70 95 16 102 118
+q	LV	cells 69 2 115 9 1 45 33 40 111 119 104
+q	lü	cells 69 2 115 9 1 45 33 40 111 119 104
+q	ü	notOurs fc
+q	a	cells 69 62 116 91 114 23 99 61 46 73
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	u2	-	# youmo-rare-chars 1¶on→0¶groups→TRAD LATER¶allow→剒剻賈¶block→刣別券𠄫¶		0 0 1 24 1 1	0
+e	v0:on→1¶groups→L3 LATER¶block→刬	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→刬¶		0 0 18 0 1 0	19
+e	v2:on→1¶groups→¶block→刎	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→¶		0 0 0 0 0 0	0
+e	gL2-	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→¶	gL2-	0 0 0 0 0 0	0
+e	t246	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㑢¶	gL2-,o3462+	0 0 0 1 0 0	1
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㑢¶	gL2-,o3462+,on1	0 0 0 1 0 0	1
+e	u5	true	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→¶	gL2-	0 0 0 0 0 0	0
+e	s99 462 647+	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→剃亂𠃷¶	gL2-,of91b+,o200f7+,o5243+	0 0 0 0 2 1	3
+e	gEXT+	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→剃亂¶	gL2-,of91b+,o200f7+,o5243+,gEXT+	0 0 0 0 2 12	14
+e	reset	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	gL2-,of91b+,o200f7+,o5243+,gEXT+,reset	0 0 0 0 0 12	12
+e	t466	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→𠅟¶	gL2-,of91b+,o200f7+,o5243+,gEXT+,reset,o2015f+	0 0 0 1 0 12	13
+e	gL1-	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→𠅟¶	gL2-,of91b+,o200f7+,o5243+,gEXT+,reset,o2015f+,gL1-	0 0 0 1 0 12	13
+q	𠅅	cells 111
+q	剾	common 527e
+q	券	cells 50
+q	𪜨	noCell 2a728 EXT
+q	削	cells 61
+q	剽	common 527d
+q	 zhong 	cells 7 19 47 70 95 16 108
+q	LV	cells 69 2 114 9 1 45 33 40 110 104
+q	lü	cells 69 2 114 9 1 45 33 40 110 104
+q	ü	notOurs fc
+q	a	cells 69 62 115 91 113 23 99 61 46 73 100
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	gL3+	-	# youmo-rare-chars 1¶on→1¶groups→L3 L1 LATER¶allow→¶block→¶extra→line¶# youmo-rare-chars 1¶	gL3+	0 0 18 0 0 0	18
+e	v1:on→1¶groups→¶block→劅	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→¶		0 0 0 0 0 0	0
+e	t689	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→劙¶	o5299+	0 0 0 1 0 0	1
+e	v2:on→1¶groups→L3 LATER¶block→剿	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→¶		0 0 18 0 0 0	18
+e	t927	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→劕¶	o5295+	0 0 18 0 1 0	19
+e	s259 249 179-	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→剆¶block→劕¶	o5295+,o34b6-,o345b-,o5246-	0 0 17 0 1 0	18
+e	v0:on→1¶groups→L3 LATER¶block→刹	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→剆¶block→劕¶	o5295+,o34b6-,o345b-,o5246-	0 0 17 0 1 0	18
+e	u9	false	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→剆¶block→劕¶	o5295+,o34b6-,o345b-,o5246-	0 0 17 0 1 0	18
+e	t99	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→剆¶block→劕亂¶	o5295+,o34b6-,o345b-,o5246-,of91b+	0 0 17 0 2 0	19
+e	reset	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	o5295+,o34b6-,o345b-,o5246-,of91b+,reset	0 0 0 0 0 14	14
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶	o5295+,o34b6-,o345b-,o5246-,of91b+,reset,on1	0 0 0 0 0 14	14
+e	t590	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠄑¶block→¶	o5295+,o34b6-,o345b-,o5246-,of91b+,reset,on1,o20111-	0 0 0 0 0 13	13
+q	㐪	cells 3
+q	刎	common 520e
+q	句	cells 93
+q	㑔	cells 8
+q	劊	common 528a
+q	剟	common 525f
+q	 zhong 	cells 7 19 47 70 95 16 102 118
+q	LV	cells 69 2 115 9 1 45 33 40 111 119 104
+q	lü	cells 69 2 115 9 1 45 33 40 111 119 104
+q	ü	notOurs fc
+q	a	cells 69 62 116 91 114 23 99 61 46 73
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	s6 21 47-	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→¶block→刭剹¶	o343f-,o34cb-,o5230-	0 0 0 0 2 12	0
+e	u11	true	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→A⺀〇奈¶block→刞刭剹劁¶		0 0 0 0 2 12	0
+e	v2:on→1¶groups→¶block→刴	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→刴¶		0 0 0 0 1 0	1
+e	u7	false	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→刴¶		0 0 0 0 1 0	1
+e	v1:on→1¶groups→¶block→剹	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→剹¶		0 0 0 0 1 0	1
+e	u9	false	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→剹¶		0 0 0 0 1 0	1
+e	u6	false	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→剹¶		0 0 0 0 1 0	1
+e	u9	false	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→剹¶		0 0 0 0 1 0	1
+e	on0	-	# youmo-rare-chars 1¶on→0¶groups→¶allow→¶block→剹¶	on0	0 0 0 0 1 0	0
+e	v3:on→1¶groups→EXT¶block→剳	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶		0 0 0 0 0 12	12
+e	v1:on→1¶groups→EXT¶block→剏	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→¶		0 0 0 0 0 12	12
+e	t509	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→刚¶	o521a+	0 0 0 0 1 12	13
+q	刓	common 5213
+q	劍	cells 82
+q	刻	common 523b
+q	𠀴	noCell 20034 EXT
+q	劊	common 528a
+q	刍	cells 29
+q	 zhong 	cells 7 19 47 70 95 16 108
+q	LV	cells 69 2 114 9 1 45 33 40 110 104
+q	lü	cells 69 2 114 9 1 45 33 40 110 104
+q	ü	notOurs fc
+q	a	cells 69 62 115 91 113 23 99 61 46 73 100
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	u9	-	# youmo-rare-chars 1¶on→1¶groups→L3 OUT EXT L2¶allow→¶block→¶# youmo-rare-chars 1¶		0 0 18 0 63 12	93
+e	t318	-	# youmo-rare-chars 1¶on→1¶groups→L3 OUT EXT L2¶allow→劍¶block→¶# youmo-rare-chars 1¶	o528d-	0 0 18 0 62 12	92
+e	gOUT-	-	# youmo-rare-chars 1¶on→1¶groups→L3 EXT L2¶allow→¶block→¶# youmo-rare-chars 1¶	o528d-,gOUT-	0 0 18 0 0 12	30
+e	u0	true	# youmo-rare-chars 1¶on→1¶groups→L3 OUT EXT L2¶allow→¶block→¶# youmo-rare-chars 1¶		0 0 18 0 63 12	93
+e	s3 481+	-	# youmo-rare-chars 1¶on→1¶groups→L3 OUT EXT L2¶allow→¶block→¶# youmo-rare-chars 1¶	o342a+,o345b+	0 0 18 0 63 12	93
+e	s665 825 575 36-	-	# youmo-rare-chars 1¶on→1¶groups→L3 OUT EXT L2¶allow→剻𠁵𪜣¶block→¶# youmo-rare-chars 1¶	o342a+,o345b+,o527b-,o2a723-,o20075-,o5218-	0 0 18 0 62 10	90
+e	v3:on→1¶groups→L3 LATER¶block→剺	-	# youmo-rare-chars 1¶on→1¶groups→L3 LATER¶allow→¶block→剺¶	o2a723-,o20075-,o5218-	0 0 18 1 0 0	19
+e	v0:on→1¶groups→EXT¶block→劋	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠁵𪜣¶block→¶	o2a723-,o20075-,o5218-	0 0 0 0 0 10	10
+e	t282	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠁵𪜣¶block→刯¶	o2a723-,o20075-,o5218-,o522f+	0 0 0 0 1 10	11
+e	u6	false	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠁵𪜣¶block→刯¶	o2a723-,o20075-,o5218-,o522f+	0 0 0 0 1 10	11
+e	s600+	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠁵𪜣¶block→㑢刯¶	o2a723-,o20075-,o5218-,o522f+,o3462+	0 0 0 1 1 10	12
+e	v3:on→1¶groups→¶block→剛	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㑢刯剛¶	o522f+,o3462+	0 0 0 1 2 0	3
+q	剺	cells 74
+q	𠃐	noCell 200d0 EXT
+q	剏	common 524f
+q	刈	common 5208
+q	㑆	cells 7
+q	劅	common 5285
+q	 zhong 	cells 7 19 47 70 95 16 108
+q	LV	cells 69 2 114 9 1 45 33 40 110 104
+q	lü	cells 69 2 114 9 1 45 33 40 110 104
+q	ü	notOurs fc
+q	a	cells 69 62 115 91 113 23 99 61 46 73 100
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	t487	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→𠃷¶block→¶# youmo-rare-chars 1¶	o200f7-	0 0 0 0 0 18	0
+e	t990	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→𠃷𠄫¶block→¶# youmo-rare-chars 1¶	o200f7-,o2012b-	0 0 0 0 0 17	0
+e	t9	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→𠃷𠄫¶block→㑛¶# youmo-rare-chars 1¶	o200f7-,o2012b-,o345b+	0 0 0 0 1 17	0
+e	t380	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→𠃷𠄫¶block→㐸㑛¶# youmo-rare-chars 1¶	o200f7-,o2012b-,o345b+,o3438+	0 0 0 0 2 17	0
+e	v2:on→1¶groups→¶block→剰	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㐸㑛¶	o345b+,o3438+	0 0 0 0 2 0	2
+e	gL2+	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㐸㑛¶	o345b+,o3438+,gL2+	0 0 0 0 2 0	2
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㐸㑛¶	o345b+,o3438+,gL2+,on1	0 0 0 0 2 0	2
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㐸㑛¶	o345b+,o3438+,gL2+,on1,on1	0 0 0 0 2 0	2
+e	v3:on→1¶groups→EXT¶block→刴	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→刴¶	on1,on1	0 0 0 0 1 19	20
+e	u11	false	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→刴¶	on1,on1	0 0 0 0 1 19	20
+e	s729-	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠁛¶block→刴¶	on1,on1,o2005b-	0 0 0 0 1 18	19
+e	t605	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠁛𠁵¶block→刴¶	on1,on1,o2005b-,o20075-	0 0 0 0 1 17	18
+q	制	common 5236
+q	剈	common 5248
+q	刲	common 5232
+q	羅	cells 96
+q	𪜭	common 2a72d
+q	剭	common 526d
+q	 zhong 	cells 7 19 47 70 95 16 121 103 123 112
+q	LV	cells 69 2 119 9 1 45 33 40 115 121 124
+q	lü	cells 69 2 119 9 1 45 33 40 115 121 124
+q	ü	notOurs fc
+q	a	cells 69 62 120 91 118 23 99 61 46 73 100
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	v2:on→1¶groups→EXT¶block→刿	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→刿¶		0 0 0 0 1 19	20
+e	u8	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→刿¶		0 0 0 0 1 19	20
+e	s797 420 261+	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㑩刭到刿¶	o5230+,o522d+,o3469+	0 0 0 1 3 19	23
+e	gTRAD+	-	# youmo-rare-chars 1¶on→1¶groups→TRAD EXT¶allow→¶block→㑩刭刿¶	o5230+,o522d+,o3469+,gTRAD+	0 0 0 25 3 19	47
+e	s961 75 845-	-	# youmo-rare-chars 1¶on→1¶groups→TRAD EXT¶allow→劑¶block→㑩刭刿¶	o5230+,o522d+,o3469+,gTRAD+,o5291-,o527b-,of90c-	0 0 0 24 3 19	46
+e	u0	true	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→刿¶		0 0 0 0 1 19	20
+e	u1	true	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㑩刭到刿¶		0 0 0 1 3 19	23
+e	s950 616+	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→¶block→㑩刭到刿剻𠅅¶	o527b+,o20145+	0 0 1 1 4 19	25
+e	t604	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠁛¶block→㑩刭到刿剻𠅅¶	o527b+,o20145+,o2005b-	0 0 1 1 4 18	24
+e	on1	-	# youmo-rare-chars 1¶on→1¶groups→EXT¶allow→𠁛¶block→㑩刭到刿剻𠅅¶	o527b+,o20145+,o2005b-,on1	0 0 1 1 4 18	24
+e	on0	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→𠁛¶block→㑩刭到刿剻𠅅¶	o527b+,o20145+,o2005b-,on1,on0	0 0 1 1 4 18	0
+e	t913	-	# youmo-rare-chars 1¶on→0¶groups→EXT¶allow→𠁛¶block→㑩创刭到刿剻𠅅¶	o527b+,o20145+,o2005b-,on1,on0,o521b+	0 0 2 1 4 18	0
+q	割	common 5272
+q	㑰	cells 12
+q	剈	common 5248
+q	刂	common 5202
+q	剿	common 527f
+q	剑	noCell 5251 TRAD
+q	 zhong 	cells 7 19 47 70 95 16 121 103 123 112
+q	LV	cells 69 2 119 9 1 45 33 40 115 121 124
+q	lü	cells 69 2 119 9 1 45 33 40 115 121 124
+q	ü	notOurs fc
+q	a	cells 69 62 120 91 118 23 99 61 46 73 100
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 
+e	u2	-	newer		0 0 0 0 0 19	0
+e	s518 708 864-	!	newer		0 0 0 0 0 19	0
+e	t330	!	newer		0 0 0 0 0 19	0
+e	on1	!	newer		0 0 0 0 0 19	0
+e	t616	!	newer		0 0 0 0 0 19	0
+e	t96	!	newer		0 0 0 0 0 19	0
+e	u2	-	newer		0 0 0 0 0 19	0
+e	u5	-	newer		0 0 0 0 0 19	0
+e	t744	!	newer		0 0 0 0 0 19	0
+e	on1	!	newer		0 0 0 0 0 19	0
+e	v0:on→1¶groups→¶block→刘	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→刘¶		0 0 0 1 0 0	1
+e	t375	-	# youmo-rare-chars 1¶on→1¶groups→¶allow→¶block→㐇刘¶	o3407+	0 0 0 1 1 0	2
+q	刄	cells 24
+q	賈	cells 92
+q	㐀	noCell 3400 L3
+q	刚	cells 37
+q	剙	common 5259
+q	功	common 529f
+q	 zhong 	cells 7 19 47 70 95 16 121 103 123 112
+q	LV	cells 69 2 119 9 1 45 33 40 115 121 124
+q	lü	cells 69 2 119 9 1 45 33 40 115 121 124
+q	ü	notOurs fc
+q	a	cells 69 62 120 91 118 23 99 61 46 73 100
+q		cells 
+q	犇犇	cells 
+q	é	notOurs e9
+q	　	cells 

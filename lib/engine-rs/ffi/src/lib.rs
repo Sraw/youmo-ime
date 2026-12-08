@@ -1057,6 +1057,11 @@ impl Drop for RustEngine {
 }
 
 impl RustEngine {
+    /// [rare_grid](Self::rare_grid) as the core has it, for Rust over this crate (the typist).
+    pub fn rare_cells(&self) -> Result<Option<youmo_engine::user::RareGrid>, EngineError> {
+        self.call(None, |e, _| e.rare_grid())
+    }
+
     // a panic caught outside the doors' own catch (the JNI door reading its arguments): counted and logged as theirs
     fn panicked_outside(&self, trace: &str) {
         self.panics.fetch_add(1, Ordering::SeqCst);

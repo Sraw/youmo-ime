@@ -2,19 +2,27 @@
 //! [scene_build] over youmo-scene, every call on the thread that made it (the extension's ArkTS thread). Conversions
 //! only; the logic is the typist's and the scene's.
 
+use crate::layouts;
 use crate::scene::{self, SceneSize};
 use napi_derive_ohos::napi;
-use napi_ohos::bindgen_prelude::ArrayBuffer;
-use napi_ohos::{Env, Error, Result, Status};
+use napi_ohos::bindgen_prelude::{ArrayBuffer, AsyncTask};
+use napi_ohos::{Env, Error, Result, Status, Task};
 use std::collections::HashMap;
 use std::ffi::{CString, c_char, c_int, c_uint};
 use std::fs::File;
+use std::io::Read;
 use std::os::fd::BorrowedFd;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 use std::time::Duration;
 use youmo_scene::wire::{LayoutText, PopupAsk, Sizes, ThemeText};
+use youmo_typist::common_words;
 use youmo_typist::opener::Opener as Policy;
-use youmo_typist::typist::{self, Key, Level, PhraseLine, Reply, Typist, WordKind, WordPut, WordRow};
+use youmo_typist::rare_chars::{Level as RareLevel, RarePage, Row, Search};
+use youmo_typist::typist::{
+    self, ItemList, ItemRow, Key, Level, PhraseLine, Reply, Typist, WordKind, WordPut, WordRow,
+};
+use youmo_typist::word_files::{self, BatchRow, Order, Prepared, Refusal, Source};
 
 #[link(name = "hilog_ndk.z")]
 unsafe extern "C" {
@@ -143,25 +151,33 @@ impl Opener {
         user_dir: Option<String>,
         offset_ms: i32,
     ) -> Result<Option<Engine>> {
-        let bad = |fd: i32, offset: i64, length: i64| fd < 0 || offset < 0 || length < 0;
-        if bad(fd, offset, length) || lent.iter().any(|l| bad(l.fd, l.offset, l.length)) {
-            return Err(failed("no such region".to_string()));
-        }
-        let lent = lent
-            .into_iter()
-            .map(|l| Ok((l.name, borrowed(l.fd)?, l.offset as u64, l.length as u64)))
-            .collect::<Result<Vec<_>>>()?;
+        let (pack, lent) = regions(fd, offset, length, lent)?;
         engine(self.policy.open_within(
-            borrowed(fd)?,
+            pack,
             offset as u64,
             length as u64,
-            "rawfile/text.youmopack",
+            PACK_NAME,
             lent,
             user_dir.as_deref().map(Path::new),
             offset_ms,
             Duration::ZERO,
         ))
     }
+}
+
+const PACK_NAME: &str = "rawfile/text.youmopack";
+
+// files lent beside a pack, as the typist takes them
+type Lent = Vec<(String, File, u64, u64)>;
+
+// the pack's file and the [lent] ones of this call's own, their regions checked
+fn regions(fd: i32, offset: i64, length: i64, lent: Vec<LentFile>) -> Result<(File, Lent)> {
+    let bad = |fd: i32, offset: i64, length: i64| fd < 0 || offset < 0 || length < 0;
+    if bad(fd, offset, length) || lent.iter().any(|l| bad(l.fd, l.offset, l.length)) {
+        return Err(failed("no such region".to_string()));
+    }
+    let own = |l: LentFile| Ok((l.name, borrowed(l.fd)?, l.offset as u64, l.length as u64));
+    Ok((borrowed(fd)?, lent.into_iter().map(own).collect::<Result<_>>()?))
 }
 
 #[napi]
@@ -239,10 +255,11 @@ impl Engine {
         self.typist.clear_learned(all).map_err(failed)
     }
 
-    /// The user's custom phrases as [formatPhrases] wrote them (empty: none, the built-in ones alone).
+    /// The user's custom phrases as [formatPhrases] wrote them (empty: none, the built-in ones alone), 常用词 as
+    /// [formatCommonWords] did, and 生僻字屏蔽 as [RareChars::updated] did (empty: off).
     #[napi(catch_unwind)]
-    pub fn set_phrases(&self, text: String) -> Result<()> {
-        self.typist.set_phrases(&text).map_err(failed)
+    pub fn set_additions(&self, phrases: String, common_words: String, rare_chars: String) -> Result<()> {
+        self.typist.set_additions(&phrases, &common_words, &rare_chars).map_err(failed)
     }
 
     /// The user's words of [kind] (`added`, `learned`, `blocked`) as the word page lists them.
@@ -277,6 +294,72 @@ impl Engine {
         let rows: Vec<WordRow> = words.into_iter().map(WordRow::from).collect();
         let n = self.typist.remove_words(word_kind(&kind)?, &rows).map_err(failed)?;
         Ok(u32::try_from(n).unwrap_or(u32::MAX))
+    }
+
+    /// What the user set on words, of [list] (`pins`, `no_predict`, `demoted`, `table_blocks`), as Android lists it.
+    #[napi(catch_unwind)]
+    pub fn list_items(&self, list: String) -> Result<Vec<LearnedItem>> {
+        let rows = self.typist.list_items(item_list(&list)?).map_err(failed)?;
+        Ok(rows.into_iter().map(LearnedItem::from).collect())
+    }
+
+    /// Takes [items] as listed off [list]. How many were there.
+    #[napi(catch_unwind)]
+    pub fn remove_items(&self, list: String, items: Vec<LearnedItem>) -> Result<u32> {
+        let rows: Vec<ItemRow> = items.into_iter().map(ItemRow::from).collect();
+        let n = self.typist.remove_items(item_list(&list)?, &rows).map_err(failed)?;
+        Ok(u32::try_from(n).unwrap_or(u32::MAX))
+    }
+
+    /// Android's 导出: the whole user library as a learning backup into the file [to].
+    #[napi(catch_unwind)]
+    pub fn export_words(&self, to: String) -> Result<Exported> {
+        let made = self.typist.export_words(Path::new(&to)).map_err(failed)?;
+        Ok(Exported { install: made.install.to_string(), empty: made.empty })
+    }
+
+    /// Imports [from], which [prepareImport] wrote of the file named [name] and said holds [words] (null: a backup).
+    /// One that throws may have done part of it; importing it again does the rest.
+    #[napi(catch_unwind)]
+    pub fn import_prepared(&self, from: String, name: String, words: Option<u32>) -> Result<ImportDone> {
+        let none = |outcome: &str| ImportDone { outcome: outcome.into(), imported: 0, added: 0, blocked: 0, unread: 0 };
+        let n = |n: u64| u32::try_from(n).unwrap_or(u32::MAX);
+        let done = self.typist.import_prepared(Path::new(&from), &name, words.map(|w| w as usize)).map_err(failed)?;
+        Ok(match done {
+            word_files::ImportDone::Words { imported, added, blocked, unread } => ImportDone {
+                outcome: "words".into(),
+                imported: n(imported),
+                added: n(added),
+                blocked: n(blocked),
+                unread: n(unread),
+            },
+            word_files::ImportDone::Restored => none("restored"),
+            word_files::ImportDone::Unsaved => none("unsaved"),
+            word_files::ImportDone::Full => none("full"),
+            word_files::ImportDone::Gone => none("gone"),
+        })
+    }
+
+    /// 导入的词: the lists imported, the newest first, those with nothing left to undo left out.
+    #[napi(catch_unwind)]
+    pub fn import_batches(&self) -> Result<Vec<ImportBatch>> {
+        let rows = self.typist.import_batches().map_err(failed)?;
+        Ok(rows.into_iter().map(|b| ImportBatch { id: b.id, file: b.file, day: b.day, left: b.left }).collect())
+    }
+
+    /// 撤掉这批: [batch] as listed, the user's own words staying. How many went.
+    #[napi(catch_unwind)]
+    pub fn drop_import(&self, batch: ImportBatch) -> Result<u32> {
+        let ImportBatch { id, file, day, left } = batch;
+        let n = self.typist.drop_import(&BatchRow { id, file, day, left }).map_err(failed)?;
+        Ok(u32::try_from(n).unwrap_or(u32::MAX))
+    }
+
+    /// 「用我的输入习惯」: off, nothing is learned and nothing learned is used, the blocks apart. An engine opens with
+    /// it on.
+    #[napi(catch_unwind)]
+    pub fn set_use_habits(&self, on: bool) -> Result<()> {
+        self.typist.set_use_habits(on).map_err(failed)
     }
 
     /// True once the learning directory this engine opened without (not writable yet: el2 before the first unlock)
@@ -373,7 +456,87 @@ pub fn custom_phrases(text: String) -> Vec<CustomPhrase> {
     typist::phrases_of(&text).into_iter().map(|p| CustomPhrase { key: p.key, order: p.order, value: p.value }).collect()
 }
 
-/// [phrases] as the phrase file, for [custom_phrases] and `Engine.setPhrases`.
+/// A 常用词 as its page lists it: what it is typed by, the last on full pinyin's 26 keys alone with `fullOnly`.
+#[napi(object)]
+pub struct CommonWord {
+    pub text: String,
+    pub pinyin: String,
+    pub replacements: Vec<String>,
+    pub keys: Vec<String>,
+    pub full_only: bool,
+}
+
+impl From<common_words::CommonWord> for CommonWord {
+    fn from(w: common_words::CommonWord) -> Self {
+        CommonWord {
+            text: w.text,
+            pinyin: w.pinyin,
+            replacements: w.replacements,
+            keys: w.keys,
+            full_only: w.full_only,
+        }
+    }
+}
+
+fn rows(list: Vec<CommonWord>) -> Vec<common_words::CommonWord> {
+    let row = |w: CommonWord| common_words::CommonWord {
+        text: w.text,
+        pinyin: w.pinyin,
+        replacements: w.replacements,
+        keys: w.keys,
+        full_only: w.full_only,
+    };
+    list.into_iter().map(row).collect()
+}
+
+/// A line not imported, by number from 1, with its `CommonWords.Problem`.
+#[napi(object)]
+pub struct SkippedLine {
+    pub line: u32,
+    pub text: String,
+    pub problem: String,
+}
+
+/// [import_common_words]' list as it would be, and what came of the file; `full` the words without room, the first few
+/// of them and of the lines `skipped`, `passed` how many in all.
+#[napi(object)]
+pub struct CommonImport {
+    pub list: Vec<CommonWord>,
+    pub added: u32,
+    pub updated: u32,
+    pub skipped: Vec<SkippedLine>,
+    pub full: Vec<String>,
+    pub passed: u32,
+}
+
+/// A dialog's fields read: the word, or the `CommonWords.Problem` with them.
+#[napi(object)]
+pub struct CommonChecked {
+    pub word: Option<CommonWord>,
+    pub problem: String,
+}
+
+/// The common words file's words; null for a later version's, which is not to be shown, nor saved over.
+#[napi(catch_unwind)]
+pub fn common_words(text: String) -> Option<Vec<CommonWord>> {
+    Some(common_words::common_words_of(&text)?.into_iter().map(Into::into).collect())
+}
+
+#[napi(catch_unwind)]
+pub fn check_common_word(text: String, pinyin: String, replacements: Vec<String>) -> CommonChecked {
+    match common_words::common_word(&text, &pinyin, &replacements) {
+        Ok(w) => CommonChecked { word: Some(w.into()), problem: String::new() },
+        Err(problem) => CommonChecked { word: None, problem: problem.into() },
+    }
+}
+
+/// [list] as the common words file, the lines [file] has that are not words kept. Throws for a later version's.
+#[napi(catch_unwind)]
+pub fn format_common_words(list: Vec<CommonWord>, file: String) -> Result<String> {
+    common_words::common_words_text(&rows(list), &file).map_err(failed)
+}
+
+/// [phrases] as the phrase file, for [custom_phrases] and `Engine.setAdditions`.
 #[napi(catch_unwind)]
 pub fn format_phrases(phrases: Vec<CustomPhrase>) -> String {
     let lines: Vec<PhraseLine> =
@@ -428,11 +591,45 @@ impl From<UserWord> for WordRow {
     }
 }
 
+/// A word the user pinned, put back (往后排) or blocked under keys, or a prediction off after prev (empty: a whole
+/// phrase, off everywhere); form and scheme name the keyboard the keys (shown as the user reads them) are typed on, old
+/// one no longer read.
+#[napi(object)]
+pub struct LearnedItem {
+    pub text: String,
+    pub reading: String,
+    pub prev: String,
+    pub kind: String,
+    pub keys: String,
+    pub shown: String,
+    pub form: String,
+    pub scheme: String,
+    pub old: bool,
+}
+
+impl From<ItemRow> for LearnedItem {
+    fn from(i: ItemRow) -> Self {
+        let ItemRow { text, reading, prev, kind, keys, shown, form, scheme, old } = i;
+        LearnedItem { text, reading, prev, kind, keys, shown, form, scheme, old }
+    }
+}
+
+impl From<LearnedItem> for ItemRow {
+    fn from(i: LearnedItem) -> Self {
+        let LearnedItem { text, reading, prev, kind, keys, shown, form, scheme, old } = i;
+        ItemRow { text, reading, prev, kind, keys, shown, form, scheme, old }
+    }
+}
+
 /// What `Engine.putWord` did: outcome `put` (pinyin the one used), `unknown` or `invalid`.
 #[napi(object)]
 pub struct WordPutting {
     pub outcome: String,
     pub pinyin: Option<String>,
+}
+
+fn item_list(name: &str) -> Result<ItemList> {
+    ItemList::named(name).ok_or_else(|| failed(format!("no such list: {name}")))
 }
 
 fn word_kind(name: &str) -> Result<WordKind> {
@@ -449,6 +646,419 @@ pub fn word_reads(text: String, pinyin: String) -> bool {
 #[napi(catch_unwind)]
 pub fn scene_panics() -> u32 {
     scene::panics()
+}
+
+/// A list imported ([Engine::import_batches]): day days since the epoch, left words not the user's yet.
+#[napi(object)]
+pub struct ImportBatch {
+    pub id: i32,
+    pub file: String,
+    pub day: i32,
+    pub left: i32,
+}
+
+/// An export made: this install's id, as [prepare_import] gives a backup's; `empty` when the library had nothing in it.
+#[napi(object)]
+pub struct Exported {
+    pub install: String,
+    pub empty: bool,
+}
+
+/// What [Engine::import_prepared] did: `words` with the counts, `restored` (a backup merged in), `unsaved` (some of it
+/// in memory alone: open another engine before importing it again), `full` (no room with those imported before) or
+/// `gone` (no such file).
+#[napi(object)]
+pub struct ImportDone {
+    pub outcome: String,
+    pub imported: u32,
+    pub added: u32,
+    pub blocked: u32,
+    pub unread: u32,
+}
+
+/// What [prepare_import] found: `backup` (made at that time by that install, 0 and empty for an older build's), `words`
+/// with how many, or `refused` with the reason: a `DictionaryFormat.Reason`'s name, `BACKUP` (not a whole backup),
+/// `WORDS` (too many) or `IO` with the message.
+#[napi(object)]
+pub struct PickedFile {
+    pub outcome: String,
+    pub reason: String,
+    pub message: String,
+    pub made: i64,
+    pub install: String,
+    pub words: u32,
+    pub list: Option<PickedList>,
+}
+
+/// A word list's layout by `DictionaryFormat.Detected`'s names; charset empty for UTF-8.
+#[napi(object)]
+pub struct PickedList {
+    pub rime: bool,
+    pub charset: String,
+    pub pinyin_first: bool,
+    pub reading: String,
+    pub weight: String,
+    pub words: i32,
+    pub text_only: i32,
+    pub unread: i32,
+}
+
+fn picked(found: std::result::Result<Prepared, Refusal>) -> PickedFile {
+    let mut p = PickedFile {
+        outcome: "refused".into(),
+        reason: String::new(),
+        message: String::new(),
+        made: 0,
+        install: String::new(),
+        words: 0,
+        list: None,
+    };
+    match found {
+        Ok(Prepared::Backup { made }) => {
+            p.outcome = "backup".into();
+            if let Some((time, install)) = made {
+                p.made = time;
+                p.install = install.to_string();
+            }
+        }
+        Ok(Prepared::Words { words, detected }) => {
+            p.outcome = "words".into();
+            p.words = words as u32;
+            p.list = detected.map(|d| PickedList {
+                rime: d.source == Source::Rime,
+                charset: word_files::charset_shown(d.charset).unwrap_or_default().into(),
+                pinyin_first: d.order == Some(Order::PinyinFirst),
+                reading: format!("{:?}", d.reading),
+                weight: format!("{:?}", d.weight),
+                words: d.words,
+                text_only: d.text_only,
+                unread: d.unread,
+            });
+        }
+        Err(Refusal::Backup) => p.reason = "BACKUP".into(),
+        Err(Refusal::Words) => p.reason = "WORDS".into(),
+        Err(Refusal::Format(r)) => p.reason = r.name().into(),
+        Err(Refusal::Io(e)) => {
+            p.reason = "IO".into();
+            p.message = e.to_string();
+        }
+    }
+    p
+}
+
+pub struct Preparing {
+    file: File,
+    name: String,
+    out: String,
+}
+
+impl Task for Preparing {
+    type Output = PickedFile;
+    type JsValue = PickedFile;
+
+    fn compute(&mut self) -> Result<PickedFile> {
+        // a panic here would end the app: on libuv's thread nothing catches it
+        let read = AssertUnwindSafe(|| word_files::prepare(&mut self.file, &self.name, Path::new(&self.out)));
+        catch_unwind(read).map(picked).map_err(|_| failed("the file could not be read".to_string()))
+    }
+
+    fn resolve(&mut self, _env: Env, found: PickedFile) -> Result<PickedFile> {
+        Ok(found)
+    }
+}
+
+/// Reads the picked file in [fd], named [name], through off the calling thread and writes [out] for
+/// [Engine::import_prepared]; refused, there is nothing at [out]. [fd] the caller's to close.
+#[napi(catch_unwind)]
+pub fn prepare_import(fd: i32, name: String, out: String) -> Result<AsyncTask<Preparing>> {
+    Ok(AsyncTask::new(Preparing { file: borrowed(fd)?, name, out }))
+}
+
+pub struct CommonImporting {
+    pack: Option<(File, Lent)>,
+    offset: u64,
+    length: u64,
+    list: Vec<common_words::CommonWord>,
+    file: File,
+}
+
+impl Task for CommonImporting {
+    type Output = common_words::CommonImport;
+    type JsValue = CommonImport;
+
+    fn compute(&mut self) -> Result<Self::Output> {
+        let Some((pack, lent)) = self.pack.take() else { return Err(failed("imported already".into())) };
+        let import = || {
+            let mut bytes = Vec::new();
+            let max = word_files::MAX_TEXT;
+            (&self.file).take(max as u64 + 1).read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+            if bytes.len() > max {
+                return Err("文件太大".to_string());
+            }
+            let opened =
+                Policy::new().open_within(pack, self.offset, self.length, PACK_NAME, lent, None, 0, Duration::ZERO)?;
+            let Some(mut typist) = opened else { return Err("the text pack did not open".to_string()) };
+            let made = typist.import_common_words(&self.list, &bytes);
+            typist.close(0)?;
+            made
+        };
+        catch_unwind(AssertUnwindSafe(import)).unwrap_or_else(|_| Err("the engine panicked".into())).map_err(failed)
+    }
+
+    fn resolve(&mut self, _env: Env, made: Self::Output) -> Result<Self::JsValue> {
+        Ok(CommonImport {
+            list: made.list.into_iter().map(Into::into).collect(),
+            added: made.added as u32,
+            updated: made.updated as u32,
+            skipped: made
+                .skipped
+                .into_iter()
+                .map(|(line, text, problem)| SkippedLine { line: line as u32, text, problem: problem.into() })
+                .collect(),
+            full: made.full,
+            passed: made.passed as u32,
+        })
+    }
+}
+
+/// The user's common words file in [file] (8 MB at most) laid over [list] off the calling thread, its words' pinyin from
+/// the pack in [fd] as [open_rare_chars] takes it. Every fd is the caller's to close once this returns.
+#[napi(catch_unwind)]
+pub fn import_common_words(
+    fd: i32,
+    offset: i64,
+    length: i64,
+    list: Vec<CommonWord>,
+    file: i32,
+) -> Result<AsyncTask<CommonImporting>> {
+    let pack = Some(regions(fd, offset, length, Vec::new())?);
+    let file = borrowed(file)?;
+    Ok(AsyncTask::new(CommonImporting { pack, offset: offset as u64, length: length as u64, list: rows(list), file }))
+}
+
+pub struct RareOpening {
+    pack: Option<(File, Lent)>,
+    offset: u64,
+    length: u64,
+    text: String,
+}
+
+impl Task for RareOpening {
+    type Output = Option<RarePage>;
+    type JsValue = Option<RareChars>;
+
+    fn compute(&mut self) -> Result<Self::Output> {
+        let Some((pack, lent)) = self.pack.take() else { return Ok(None) };
+        let open = || {
+            let opened =
+                Policy::new().open_within(pack, self.offset, self.length, PACK_NAME, lent, None, 0, Duration::ZERO)?;
+            let Some(mut typist) = opened else { return Err("the text pack did not open".to_string()) };
+            let page = typist.rare_page(&self.text);
+            typist.close(0)?;
+            page
+        };
+        catch_unwind(AssertUnwindSafe(open)).unwrap_or_else(|_| Err("the engine panicked".into())).map_err(failed)
+    }
+
+    fn resolve(&mut self, _env: Env, page: Self::Output) -> Result<Self::JsValue> {
+        Ok(page.map(|page| RareChars { page }))
+    }
+}
+
+/// 生僻字屏蔽's page over its file's [text] and the pack in [fd] with `charlevels.data` [lent], as [Opener::within] takes
+/// them, off the calling thread; null where the levels do not read. Every fd is the caller's to close once this returns.
+#[napi(catch_unwind)]
+pub fn open_rare_chars(
+    fd: i32,
+    offset: i64,
+    length: i64,
+    lent: Vec<LentFile>,
+    text: String,
+) -> Result<AsyncTask<RareOpening>> {
+    let pack = Some(regions(fd, offset, length, lent)?);
+    Ok(AsyncTask::new(RareOpening { pack, offset: offset as u64, length: length as u64, text }))
+}
+
+#[napi(object)]
+pub struct RareGroup {
+    pub level: String,
+    pub total: u32,
+    pub held: u32,
+    pub unread: u32,
+    pub undrawn: u32,
+}
+
+#[napi(object)]
+pub struct RareState {
+    pub on: bool,
+    pub newer: bool,
+    pub held: u32,
+    pub can_undo: bool,
+    pub changes: u32,
+    pub groups: Vec<RareGroup>,
+}
+
+/// A row: `cell` -1 on a letter's (`title` the letter) and a group's (`level` and how many, `title` empty).
+#[napi(object)]
+pub struct RareRow {
+    pub cell: i32,
+    pub title: String,
+    pub level: String,
+    pub count: u32,
+}
+
+/// `kind` `rows`, or what the character pasted (`text`) is: `common`, `notOurs`, `noCell` (held with `level`).
+#[napi(object)]
+pub struct RareFound {
+    pub kind: String,
+    pub text: String,
+    pub level: String,
+    pub rows: Vec<RareRow>,
+}
+
+#[napi(object)]
+pub struct RareCell {
+    pub text: String,
+    pub readings: Vec<String>,
+}
+
+fn rare_rows(rows: Vec<Row>) -> Vec<RareRow> {
+    let row = |cell: i32, title: String, level: &str, count: usize| RareRow {
+        cell,
+        title,
+        level: level.into(),
+        count: count as u32,
+    };
+    let of = |r| match r {
+        Row::Cell(i) => row(i as i32, String::new(), "", 0),
+        Row::Letter(l) => row(-1, (l as char).to_ascii_uppercase().into(), "", 0),
+        Row::Head(level, n) => row(-1, String::new(), level.name(), n),
+    };
+    rows.into_iter().map(of).collect()
+}
+
+fn rare_level(name: &str) -> Result<RareLevel> {
+    RareLevel::named(name).ok_or_else(|| failed(format!("no group {name}")))
+}
+
+fn places(cells: Vec<u32>) -> Vec<usize> {
+    cells.into_iter().map(|i| i as usize).collect()
+}
+
+#[napi]
+pub struct RareChars {
+    page: RarePage,
+}
+
+#[napi]
+impl RareChars {
+    #[napi(catch_unwind)]
+    pub fn state(&self) -> RareState {
+        let group = |g: youmo_typist::rare_chars::Group| RareGroup {
+            level: g.level.name().into(),
+            total: g.total as u32,
+            held: g.held as u32,
+            unread: g.unread as u32,
+            undrawn: g.undrawn as u32,
+        };
+        RareState {
+            on: self.page.on(),
+            newer: self.page.newer(),
+            held: self.page.held_count() as u32,
+            can_undo: self.page.can_undo(),
+            changes: self.page.changes() as u32,
+            groups: self.page.groups().into_iter().map(group).collect(),
+        }
+    }
+
+    /// Every cell's character, by its number, then samples that are no cell.
+    #[napi(catch_unwind)]
+    pub fn chars(&self) -> Vec<String> {
+        self.page.chars()
+    }
+
+    /// Those of chars the phone has no glyph for, left out from here on.
+    #[napi(catch_unwind)]
+    pub fn set_undrawn(&mut self, cells: Vec<u32>) {
+        self.page.set_undrawn(&places(cells));
+    }
+
+    #[napi(catch_unwind)]
+    pub fn samples(&self, level: String) -> Result<Vec<String>> {
+        Ok(self.page.samples(rare_level(&level)?))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn rows(&self, level: String) -> Result<Vec<RareRow>> {
+        Ok(rare_rows(self.page.rows(rare_level(&level)?)))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn search(&self, query: String) -> Result<RareFound> {
+        let (kind, text, level, rows) = match self.page.search(&query).map_err(failed)? {
+            Search::Rows(rows) => ("rows", String::new(), "", rows),
+            Search::Common(text) => ("common", text, "", Vec::new()),
+            Search::NotOurs(text) => ("notOurs", text, "", Vec::new()),
+            Search::NoCell(text, level) => ("noCell", text, level.name(), Vec::new()),
+        };
+        Ok(RareFound { kind: kind.into(), text, level: level.into(), rows: rare_rows(rows) })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn cell(&self, i: u32) -> Option<RareCell> {
+        self.page.cell(i as usize).map(|(text, readings)| RareCell { text, readings })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn held(&self, i: u32) -> bool {
+        self.page.held(i as usize)
+    }
+
+    /// The characters of [text] held, each once.
+    #[napi(catch_unwind)]
+    pub fn held_in(&self, text: String) -> Result<Vec<String>> {
+        self.page.held_in(&text).map_err(failed)
+    }
+
+    /// Not a step [undo](Self::undo) takes back; as every change, throws for a later version's file.
+    #[napi(catch_unwind)]
+    pub fn set_on(&mut self, on: bool) -> Result<()> {
+        self.page.set_on(on).map_err(failed)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn set(&mut self, cells: Vec<u32>, held: bool) -> Result<()> {
+        self.page.set(&places(cells), held).map_err(failed)
+    }
+
+    /// A group's box pressed: all held, or none where all were.
+    #[napi(catch_unwind)]
+    pub fn check_group(&mut self, level: String) -> Result<()> {
+        self.page.check_group(rare_level(&level)?).map_err(failed)
+    }
+
+    /// 恢复默认.
+    #[napi(catch_unwind)]
+    pub fn reset(&mut self) -> Result<()> {
+        self.page.reset().map_err(failed)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn undo(&mut self) -> bool {
+        self.page.undo()
+    }
+
+    /// The changes not saved laid over [file], the file as it is now. Throws for a later version's.
+    #[napi(catch_unwind)]
+    pub fn updated(&mut self, file: String) -> Result<String> {
+        self.page.updated(&file).map_err(failed)
+    }
+
+    /// [file] was written with the first [sent] changes; no undo past it.
+    #[napi(catch_unwind)]
+    pub fn saved(&mut self, file: String, sent: u32) -> Result<()> {
+        self.page.saved(&file, sent as usize).map_err(failed)
+    }
 }
 
 // the app's library carries this text, the test library not: harmony/hvigorfile.ts refuses a HAP without it
@@ -567,6 +1177,12 @@ impl SceneLayout {
         SceneLayout(LayoutText::new(layout, fragments))
     }
 
+    /// A layout of the user's, its file's text, what it includes the app's: refused as it is built where it does not read.
+    #[napi(factory, catch_unwind)]
+    pub fn user(text: String) -> Self {
+        SceneLayout(LayoutText::user(text))
+    }
+
     /// Its named keys' built-in long-press lists, the letters' as [caps] has them; none for a layout not read.
     #[napi(catch_unwind)]
     pub fn key_lists(&self, caps: bool) -> Vec<scene::KeyList> {
@@ -578,6 +1194,46 @@ impl SceneLayout {
     pub fn marks(&self, punctuation: HashMap<String, String>) -> Option<String> {
         scene::marks(&self.0, punctuation)
     }
+}
+
+/// The app's board [id] as its file's text, null for none.
+#[napi(catch_unwind)]
+pub fn built_in_layout(id: String) -> Option<String> {
+    youmo_scene::built_in::layout(&id).map(Into::into)
+}
+
+/// The layout of the user's file's [text], its keys' places with it; null where it does not read.
+#[napi(catch_unwind)]
+pub fn read_layout(text: String) -> Option<layouts::UserLayout> {
+    layouts::read(&text)
+}
+
+pub struct LayoutChecking {
+    text: String,
+    theme: ThemeText,
+    strict: bool,
+}
+
+impl Task for LayoutChecking {
+    type Output = layouts::LayoutReport;
+    type JsValue = layouts::LayoutReport;
+
+    fn compute(&mut self) -> Result<Self::Output> {
+        let check = || layouts::report(&self.text, Some(&self.theme), self.strict);
+        catch_unwind(AssertUnwindSafe(check)).map_err(|_| failed("the check panicked".into()))
+    }
+
+    fn resolve(&mut self, _env: Env, report: Self::Output) -> Result<Self::JsValue> {
+        Ok(report)
+    }
+}
+
+/// The user's layout's [text] checked off the calling thread, every scene of it built: as an import ([strict]), or as one
+/// already taken. [theme] a theme's text, told of the keys it leaves blank ([dark]: in its dark colours).
+#[napi(catch_unwind)]
+pub fn check_layout(text: String, theme: String, dark: bool, strict: bool) -> AsyncTask<LayoutChecking> {
+    let theme = scene::theme(theme, dark, HashMap::new(), HashMap::new(), None);
+    AsyncTask::new(LayoutChecking { text, theme, strict })
 }
 
 /// The platform's text sizes, told in batches: what [scene_build] answers it lacks, measured and told at once.

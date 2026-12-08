@@ -3,11 +3,17 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { RareChars, readLayout } from 'libyoumo_ohos.so';
+import { rareCharsOf } from '../common/AppEngine';
+import { CUSTOM, FULL, keyboardPuts, LayoutEntry, layoutOf, layoutsIn, LayoutWrite, listedFor } from '../common/Layouts';
+import { rareHeld } from '../common/RareChars';
 import {
-  CLEAR_ASKED, clearRequest, clearStatus, DARK_THEME, FEEDBACK_MODES, FOLLOW_DARK, FUZZY, FUZZY_PAIRS, fuzzyToggled,
-  HAPTIC, LIGHT_THEME, NORMAL_THEME, NINE_KEYS, PINYIN_KEYBOARD, PINYIN_KEYBOARDS, Settings, SettingsStore, SOUND, ThemeChoice, themeChoices, Writer
+  clearAsk, clearMessage, clearNotes, clearStatus, DARK_THEME, FEEDBACK_MODES, FOLLOW_DARK, FUZZY, FUZZY_PAIRS, fuzzyToggled,
+  HAPTIC, LIGHT_THEME, NORMAL_THEME, PINYIN_KEYBOARDS, Settings, SettingsStore, SOUND, ThemeChoice, themeChoices, USE_HABITS,
+  Writer
 } from '../common/Settings';
-import { ListsRead, WORD_KINDS, WORDS_ASKED } from '../common/Words';
+import { exportFailed, exportReady, exportUnsaved, sweepFiles, working } from '../common/WordFiles';
+import { ITEM_LISTS, ListsRead, TABLE_BLOCKS, WORD_KINDS, WordLists, WORDS_ASKED } from '../common/Words';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -23,12 +29,58 @@ interface RowText {
 struct SettingsPage {
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
+  @Local layouts: LayoutEntry[] = [];
   private readonly read: ListsRead = new ListsRead();
+  // 生僻字屏蔽's summary, and the file it counts
+  @Local rare: string = '';
+  private rareCounted: string | undefined = undefined;
   @Local fuzzyOpen: boolean = false;
+  @Local clearing: boolean = false;
+  @Local clearAll: boolean = false;
+  // the export not saved yet goes too
+  @Local clearExport: boolean = false;
 
   aboutToAppear(): void {
     this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
     this.s = this.store.read();
+  }
+
+  private uncounted(e?: Error): void {
+    if (e !== undefined) {
+      hilog.warn(DOMAIN, TAG, 'rare characters: %{public}s', e.message);
+    }
+    this.rare = '';
+    this.rareCounted = undefined;
+  }
+
+  // 「关」 or how many are held, counted off this thread
+  private countRare(s: Settings): void {
+    if (!s.rareCharsOk) {
+      this.uncounted();
+      return;
+    }
+    if (s.rareChars === this.rareCounted) {
+      return;
+    }
+    this.rareCounted = s.rareChars;
+    const said = (summary: string): void => {
+      if (this.rareCounted === s.rareChars) {
+        this.rare = summary;
+      }
+    };
+    // none kept is off, with nothing to count
+    if (s.rareChars.length === 0) {
+      said('关');
+      return;
+    }
+    try {
+      rareCharsOf(this.getUIContext().getHostContext() as common.UIAbilityContext, s.rareChars).then((page: RareChars | null) => {
+        const state = page?.state();
+        said(state === undefined ? '' : state.on && !state.newer ? rareHeld(state.held) : '关');
+      }).catch((e: Error) => this.uncounted(e));
+    } catch (e) {
+      this.uncounted(e as Error);
+    }
   }
 
   // back from the keyboard: what it wrote meanwhile (a clear done, the word lists); and the lists asked for again, so
@@ -36,33 +88,62 @@ struct SettingsPage {
   onPageShow(): void {
     if (this.store !== undefined) {
       this.s = this.store.read();
-      if (this.store.shared) {
+      if (this.store.shared && this.s.appOk) {
         this.put(WORDS_ASKED, `${Date.now()}`);
       }
+      this.countRare(this.s);
+      this.readLayouts(this.store);
     }
   }
 
+  onBackPress(): boolean {
+    if (this.clearing) {
+      this.clearing = false;
+      return true;
+    }
+    return false;
+  }
+
   // read back at once, before the flush: a second change made meanwhile builds on this one
-  private put(key: string, value: preferences.ValueType): void {
+  // true once written
+  private put(key: string, value: preferences.ValueType): Promise<boolean> {
     const store = this.store;
     if (store === undefined) {
-      return;
+      return Promise.resolve(false);
     }
     // a value built from one that did not read (the fuzzy pairs) would write defaults over the file: read it again,
     // and refuse while it still does not read (as the phrase and word pages)
     if (!this.s.appOk) {
       this.s = store.read();
       if (!this.s.appOk) {
-        this.getUIContext().getPromptAction().showToast({ message: this.s.phrasesGone ?
-          '自定义短语的文件不见了，先到「自定义短语」新建一个空的' : '没能读出设置，这次没保存，稍后再试' });
-        return;
+        this.getUIContext().getPromptAction().showToast({ message: '没能读出设置，这次没保存，稍后再试' });
+        return Promise.resolve(false);
       }
     }
     const flushed = store.put(key, value);
     this.s = store.read();
-    flushed.catch((e: Error) => {
+    return flushed.then(() => true).catch((e: Error) => {
       hilog.error(DOMAIN, TAG, 'settings %{public}s: %{public}s', key, e.message);
       this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
+      return false;
+    });
+  }
+
+  private askRestart(): void {
+    this.getUIContext().showAlertDialog({
+      message: '原来的设置会丢掉：主题、模糊音等回到默认，「用我的输入习惯」先关着，排着的改动不做了。自定义短语、常用词、生僻字屏蔽、学到的词和没存走的导出留着。',
+      primaryButton: { value: '取消', action: () => {} },
+      secondaryButton: {
+        value: '重置', action: () => {
+          const store = this.store;
+          store?.restart().then(() => {
+            this.s = store.read();
+          }).catch((e: Error) => {
+            hilog.error(DOMAIN, TAG, 'settings restart: %{public}s', e.message);
+            this.getUIContext().getPromptAction().showToast({ message: `没能重置：${e.message}` });
+          });
+        }
+      }
     });
   }
 
@@ -80,25 +161,128 @@ struct SettingsPage {
     }
   }
 
+  // an input method's keyboards: the app's, then the user's layouts turned on for it, each its name and value, a layout's id after CUSTOM
+  private keyboardsOf(slot: string): string[][] {
+    const own = listedFor(this.s, slot, this.layouts).map((e: LayoutEntry) => [`${CUSTOM} ${e.id}`, e.name]);
+    return (slot === 'pinyin' ? PINYIN_KEYBOARDS : [[FULL, '全键盘']]).concat(own);
+  }
+
+  private keyboardOf(slot: string): string[] {
+    const id = layoutOf(this.s, slot);
+    const value = id.length > 0 ? `${CUSTOM} ${id}` : slot === 'pinyin' ? this.s.pinyinKeyboard : this.s.englishKeyboard;
+    // a layout whose file is gone
+    return this.keyboardsOf(slot).find((k: string[]) => k[0] === value) ?? [FULL, '全键盘'];
+  }
+
+  private readLayouts(store: SettingsStore): void {
+    try {
+      this.layouts = layoutsIn(store.dataFiles, readLayout);
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
+    }
+  }
+
+  @Builder
+  keyboards(slot: string) {
+    Select(this.keyboardsOf(slot).map((k: string[]) => { const o: SelectOption = { value: k[1] }; return o; }))
+      .selected(Math.max(0, this.keyboardsOf(slot).findIndex((k: string[]) => k[0] === this.keyboardOf(slot)[0])))
+      .value(this.keyboardOf(slot)[1])
+      .onSelect((i: number) => {
+        const picked = this.keyboardsOf(slot)[i][0].split(' ');
+        keyboardPuts(slot, picked[0], picked[1] ?? '').forEach((w: LayoutWrite) => this.put(w[0], w[1]));
+      })
+      .id(`settings-${slot}-keyboard`)
+  }
+
   // as the keyboard last listed them
-  private wordCount(kind: string): string {
+  private listed(count: (lists: WordLists) => number): string {
     if (this.store !== undefined && !this.store.shared) {
       return '这个安装包没有应用数据组，看不到键盘里的词';
     }
     const lists = this.read.of(this.s.words);
     return lists.at === 0 ? '打开一次键盘后显示' :
-      `${lists.of(kind).length} 个（键盘 ${new Date(lists.at).toLocaleString()} 列的）`;
+      `${count(lists)} 个（键盘 ${new Date(lists.at).toLocaleString()} 列的）`;
   }
 
-  private askClear(): void {
-    this.getUIContext().showAlertDialog({
-      title: '清空学到的？',
-      message: '清掉：各处学到的顺序、改选和使用次数，只上屏过一次的记录；前后搭配和学到的联想（也包括整段话的次数）；' +
-        '英文的次数和排序。\n留下：手动加的词、固定、往后排、屏蔽、不再联想；你的词（次数清零）；导入的词。\n' +
-        '学到的东西在键盘自己的存储里，下次打开键盘时清。',
-      primaryButton: { value: '取消', action: () => {} },
-      secondaryButton: { value: '清空', fontColor: '#CF222E', action: () => this.put(CLEAR_ASKED, clearRequest(Date.now(), Math.random())) }
+  private openClear(): void {
+    if (this.store !== undefined) {
+      this.s = this.store.read();
+    }
+    this.clearAll = false;
+    this.clearExport = false;
+    this.clearing = true;
+  }
+
+  // read again as the user confirms: a clear asked over files that do not read would be asked over defaults
+  private clear(): void {
+    this.clearing = false;
+    const store = this.store;
+    if (store === undefined) {
+      return;
+    }
+    // as the dialog showed it: an export that failed since still keeps the keyboard from clearing
+    const dropExport = exportFailed(this.s) || (exportReady(this.s) && this.clearExport);
+    const dropUnsaved = exportUnsaved(this.s) !== undefined && this.clearExport;
+    this.s = store.read();
+    const asks = clearAsk(this.s, this.clearAll, Date.now(), Math.random(), dropExport, dropUnsaved);
+    if (asks.length === 0) {
+      this.getUIContext().getPromptAction().showToast({ message: '没能读出设置，这次没清，稍后再试' });
+      return;
+    }
+    Promise.all(asks.map((w: [string, preferences.ValueType]) => this.put(w[0], w[1]))).then((done: boolean[]) => {
+      const s = store.read();
+      if (!done.includes(false) && s.appOk && s.imeOk) {
+        sweepFiles(store.mailFiles, s, working);
+      }
     });
+  }
+
+  // Android's dialog: what goes and what stays, and 「全部清空」 with how many blocked words it brings back
+  @Builder
+  clearForm() {
+    Column({ space: 12 }) {
+      Text('清空学到的').fontSize(20).fontWeight(FontWeight.Medium)
+      Text(clearMessage(this.clearAll)).fontSize(15).id('clear-message')
+      ForEach(clearNotes(this.s, this.clearAll), (n: string) => {
+        Text(n).fontSize(13).fontColor('#9A6700')
+      }, (n: string) => n)
+      if (exportUnsaved(this.s) !== undefined) {
+        Row() {
+          Checkbox({ name: 'clear-export' })
+            .select(this.clearExport)
+            .onChange((on: boolean) => this.clearExport = on)
+            .id('clear-export')
+          Text('还有一份导出没存走，里面有你常打的字：一起删掉').fontSize(15).layoutWeight(1)
+        }
+      }
+      Row() {
+        Checkbox({ name: 'clear-all' })
+          .select(this.clearAll)
+          .onChange((on: boolean) => this.clearAll = on)
+          .enabled(this.s.imeOk && this.s.wordsGen > 0)
+          .id('clear-all')
+        Column({ space: 2 }) {
+          Text('全部清空（回到刚装好）').fontSize(15)
+          if (!this.s.imeOk) {
+            Text('没能读出键盘列的词，稍后再试').fontSize(13).fontColor(GREY)
+          } else if (this.s.wordsGen === 0) {
+            Text('键盘还没列过：打开一次键盘再回来').fontSize(13).fontColor(GREY)
+          } else if (this.read.of(this.s.words).blockedThatReturn() > 0) {
+            Text(`屏蔽的 ${this.read.of(this.s.words).blockedThatReturn()} 个词会重新出现`).fontSize(13).fontColor(GREY)
+          }
+        }
+        .alignItems(HorizontalAlign.Start)
+      }
+      Row({ space: 12 }) {
+        Blank()
+        Button('取消').backgroundColor(GREY).onClick(() => this.clearing = false).id('clear-cancel')
+        Button('清空').backgroundColor('#CF222E').onClick(() => this.clear()).id('clear-ok')
+      }
+      .width('100%')
+    }
+    .alignItems(HorizontalAlign.Start)
+    .padding(24)
+    .width('100%')
   }
 
   @Builder
@@ -148,6 +332,24 @@ struct SettingsPage {
   }
 
   build() {
+    Stack() {
+      this.page()
+      if (this.clearing) {
+        Scroll() {
+          this.clearForm()
+        }
+        .width('100%')
+        .height('100%')
+        .align(Alignment.Top)
+        .backgroundColor($r('sys.color.background_primary'))
+      }
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  @Builder
+  page() {
     Scroll() {
       Column() {
         Text('设置').fontSize(28).fontWeight(FontWeight.Bold)
@@ -161,21 +363,32 @@ struct SettingsPage {
             .margin({ top: 8 })
             .id('settings-no-group')
         }
+        if (!this.s.appOk) {
+          Text('没能读出设置，这里先不能改，免得盖掉原来的；「用我的输入习惯」先关着。关掉应用重新打开再看，还是这样就点这里重置。')
+            .fontSize(13)
+            .fontColor('#9A6700')
+            .backgroundColor('#FFF8C5')
+            .padding(8)
+            .borderRadius(6)
+            .margin({ top: 8 })
+            .onClick(() => this.askRestart())
+            .id('settings-unread')
+        }
 
         this.section('输入法')
         Row() {
           this.row({
             title: '拼音',
-            summary: `全拼 · ${this.s.pinyinKeyboard === NINE_KEYS ? '九键' : '全键盘（26 键）'}。双拼鸿蒙版还没有`
+            summary: '全拼。双拼鸿蒙版还没有'
           })
-          Select(PINYIN_KEYBOARDS.map((k: string[]) => { const o: SelectOption = { value: k[1] }; return o; }))
-            .selected(Math.max(0, PINYIN_KEYBOARDS.findIndex((k: string[]) => k[0] === this.s.pinyinKeyboard)))
-            .value(PINYIN_KEYBOARDS.find((k: string[]) => k[0] === this.s.pinyinKeyboard)?.[1] ?? '')
-            .onSelect((i: number) => this.put(PINYIN_KEYBOARD, PINYIN_KEYBOARDS[i][0]))
-            .id('settings-pinyin-keyboard')
+          this.keyboards('pinyin')
         }.width('100%').padding({ top: 8, bottom: 8 })
         Row() {
           this.row({ title: '英文', summary: '键盘上的 🌐 键在拼音和英文之间切换' })
+          // Android's English nine keys are not here: a choice only with a layout of the user's
+          if (this.keyboardsOf('english').length > 1) {
+            this.keyboards('english')
+          }
         }.width('100%').padding({ top: 8, bottom: 8 })
 
         this.section('拼音（全拼）')
@@ -221,20 +434,51 @@ struct SettingsPage {
           this.themeRow('主题', NORMAL_THEME, this.s.normalTheme, themeChoices(true, true), 'settings-theme')
         }
 
+        Row() {
+          this.row({ title: '布局', summary: '按键怎么排：导入在网页上做的布局，用在拼音、英文、数字键盘或符号面板上' })
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Layouts' }))
+        .id('settings-layouts')
+
         this.section('声音与振动')
         this.modeRow('按键时振动', HAPTIC, this.s.haptic, 'settings-haptic')
         this.modeRow('按键音', SOUND, this.s.sound, 'settings-sound')
 
         this.section('词库')
+        Row() {
+          this.row({ title: '用我的输入习惯', summary: '关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用' })
+          Toggle({ type: ToggleType.Switch, isOn: this.s.useHabits })
+            .onChange((on: boolean) => {
+              if (on !== this.s.useHabits) {
+                this.put(USE_HABITS, on);
+              }
+            })
+            .id('settings-use-habits')
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
         ForEach(WORD_KINDS, (k: string[]) => {
           Row() {
-            this.row({ title: k[1], summary: this.wordCount(k[0]) })
+            this.row({ title: k[1], summary: this.listed((l: WordLists) => l.of(k[0]).length) })
           }
           .width('100%')
           .padding({ top: 8, bottom: 8 })
           .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/WordList', params: { kind: k[0] } }))
           .id(`settings-words-${k[0]}`)
         }, (k: string[]) => k[0])
+        // no tables here yet: their blocks only once there are some (from strokes, or a backup)
+        ForEach(ITEM_LISTS.filter((k: string[]) => k[0] !== TABLE_BLOCKS || this.read.of(this.s.words).tableBlocks.length > 0),
+          (k: string[]) => {
+            Row() {
+              this.row({ title: k[1], summary: this.listed((l: WordLists) => l.items(k[0]).length) })
+            }
+            .width('100%')
+            .padding({ top: 8, bottom: 8 })
+            .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/LearnedItems', params: { list: k[0] } }))
+            .id(`settings-items-${k[0]}`)
+          }, (k: string[]) => k[0])
         Row() {
           this.row({ title: '自定义短语', summary: '打拼音时打一个缩写出一段话，比如 dz 出你的地址；长的、多行的、偶尔用的，存到「快速输入」' })
         }
@@ -243,12 +487,35 @@ struct SettingsPage {
         .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/CustomPhrases' }))
         .id('settings-custom-phrases')
         Row() {
+          this.row({ title: '常用词', summary: '打一个词的拼音或首字母，先出你定的替换项，比如 mzp 出「米」「糸」' })
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/CommonWords' }))
+        .id('settings-common-words')
+        Row() {
+          this.row({ title: '生僻字屏蔽', summary: this.rare })
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/RareChars' }))
+        .id('settings-rare-chars')
+        Row() {
+          this.row({ title: '导入和导出词库', summary: '支持 .txt、.dict 和搜狗 .scel 文件；整个用户词库可以存成一个文件' })
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        .enabled(this.store?.shared ?? true)
+        .opacity(this.store?.shared ?? true ? 1 : 0.4)
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/WordFiles' }))
+        .id('settings-word-files')
+        Row() {
           this.row({ title: '清空学到的', summary: clearStatus(this.s, this.store?.shared ?? true) })
         }
         .width('100%')
         .padding({ top: 8, bottom: 8 })
         .enabled(this.store?.shared ?? true)
-        .onClick(() => this.askClear())
+        .onClick(() => this.openClear())
         .id('settings-clear-learned')
 
         this.section('其他')

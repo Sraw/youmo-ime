@@ -2,13 +2,15 @@ import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
 import { Settings } from '../main/ets/common/Settings';
 import {
-  ADDED, BLOCKED, LEARNED, listsOf, ListsRead, opsMissed, opsOf, opsToDo, queued, removalAsked, resultSaid, wordDetail, WordLists, WordOp, WordRow,
+  ADDED, BLOCKED, DEMOTED, ImportBatch, ITEM_LISTS, itemDetail, itemRemoval, ItemRow, LEARNED, listsOf, ListsRead, listStatus, NO_PREDICT, PINS,
+  TABLE_BLOCKS, opsMissed, opsOf, opsToDo, queued, removalAsked, resultSaid, wordDetail, WordLists, WordOp, WordRow,
   WORD_OPS, WORD_RESULTS, WORDS, WORDS_ANSWERED, WORDS_DONE, WordDoors, WordMail, WordPut, wordsAnswer, wordsAnswerPut, wordsFound
 } from '../main/ets/common/Words';
 
 // an engine's word doors that note what was asked of them
 class Doors implements WordDoors {
   kept: boolean = true;
+  unlisted: boolean = false;
   calls: string[] = [];
   keeps(): boolean {
     return this.kept;
@@ -27,6 +29,27 @@ class Doors implements WordDoors {
   userWords(kind: string): WordRow[] {
     return [];
   }
+  listItems(list: string): ItemRow[] {
+    if (this.unlisted) {
+      throw new Error('not listed');
+    }
+    return [item(list, 'full', '')];
+  }
+  removeItems(list: string, items: ItemRow[]): number {
+    this.calls.push(`unlist:${list}:${items.map((r: ItemRow) => r.text).join()}`);
+    return items.length;
+  }
+  importBatches(): ImportBatch[] {
+    return [{ id: 3, file: '表.txt', day: 1, left: 2 }];
+  }
+  dropImport(batch: ImportBatch): number {
+    this.calls.push(`drop:${batch.id}`);
+    return batch.left;
+  }
+}
+
+function item(text: string, form: string, scheme: string): ItemRow {
+  return { text: text, reading: '', prev: '', kind: '', keys: '', shown: 'ni', form: form, scheme: scheme, old: false };
 }
 
 function mail(ops: WordOp[], done: number, asked: string, answered: string): WordMail {
@@ -185,6 +208,50 @@ export default function wordsTest() {
       expect(kept.wordsAnswered).assertEqual('a1');
       expect(wordsAnswer(d, kept, 20).length).assertEqual(0);
       expect(d.calls.join('|')).assertEqual('remove:我们');
+    });
+
+    it('itemsAreTakenOffTheirListAndListedWithTheWords', 0, () => {
+      const d = new Doors();
+      const ops = [opOf(1, PINS, '', 'unlist'), opOf(2, DEMOTED, '', 'unlist')];
+      ops[0].items = [item('你', 'full', '')];
+      const w = wordsAnswer(d, mail(ops, 0, 'a1', ''), 50);
+      expect(d.calls.join('|')).assertEqual('unlist:pins:你|unlist:demoted:');
+      expect(JSON.parse(valueOf(w, WORD_RESULTS) as string)['1']).assertEqual('removed:1');
+      const lists = listsOf(valueOf(w, WORDS) as string);
+      // each list under its own name
+      ITEM_LISTS.forEach((k: string[]) => expect(lists.items(k[0]).map((i: ItemRow) => i.text).join()).assertEqual(k[0]));
+      lists.blocked = [row('甲', 'jia', 0), row('乙', 'yi', 0)];
+      expect(lists.blockedThatReturn()).assertEqual(3);
+      // lists an older build wrote have none
+      expect(listsOf('{"at":3}').items(PINS).length).assertEqual(0);
+      expect(opsMissed(ops, 2, '{"1":"failed:boom"}').join('|')).assertEqual('「你」没做成：boom');
+      expect(listStatus(new WordLists(), ops, 1)).assertEqual('键盘还没列过：打开一次键盘再回来；1 项改动下次打开键盘时生效');
+    });
+
+    it('itemsSayWhatAndroidSays', 0, () => {
+      expect(itemDetail(item('你', 'full', ''), PINS)).assertEqual('在 ni 下第一 · 全拼');
+      expect(itemDetail(item('你', 'shuangpin_keys18', 'Xiaohe'), DEMOTED)).assertEqual('在 ni 下排到第一页后面 · 双拼 18 键 · 小鹤');
+      expect(itemDetail(item('你', 'strokes', ''), TABLE_BLOCKS)).assertEqual('在 ni 下不显示 · 笔画查字');
+      const off = item('们', '', '');
+      expect(itemDetail(off, NO_PREDICT)).assertEqual('整段：哪里都不再联想');
+      off.prev = '我';
+      expect(itemDetail(off, NO_PREDICT)).assertEqual('不再跟在「我」后面联想');
+      const old = item('你', 'zhuyin_nine', '');
+      old.old = true;
+      expect(itemDetail(old, PINS)).assertEqual('旧记录，已不起作用 · ni · 注音九键');
+      expect(ITEM_LISTS.map((k: string[]) => itemRemoval(k[0])).join()).assertEqual('恢复联想,取消固定,取消往后排,恢复显示');
+    });
+
+    it('listsThatDoNotListLeaveTheOpsDoneAndAreListedLater', 0, () => {
+      const d = new Doors();
+      d.unlisted = true;
+      const m = mail([opOf(5, ADDED, '甲', 'add')], 0, 'a', 'a');
+      const writes = wordsAnswer(d, m, 9);
+      expect(writes.map((w: [string, string | number]) => w[0]).join()).assertEqual([WORDS_DONE, WORD_RESULTS, WORDS_ANSWERED].join());
+      expect(valueOf(writes, WORDS_DONE)).assertEqual(5);
+      d.unlisted = false;
+      expect(wordsAnswer(d, m, 10).map((w: [string, string | number]) => w[0]).join()).assertEqual([WORDS, WORDS_ANSWERED].join());
+      expect(d.calls.join()).assertEqual('add:甲');
     });
 
     it('listsAreParsedOnceForEachTextRead', 0, () => {

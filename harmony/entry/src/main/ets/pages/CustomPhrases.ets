@@ -41,7 +41,7 @@ struct CustomPhrasesPage {
 
   private load(store: SettingsStore): void {
     const s = store.read();
-    this.readable = s.appOk;
+    this.readable = s.phrasesOk;
     this.gone = s.phrasesGone;
     this.list = customPhrases(s.phrases);
   }
@@ -59,7 +59,7 @@ struct CustomPhrasesPage {
     if (store === undefined) {
       return;
     }
-    store.restartPhrases().then(() => this.load(store)).catch((e: Error) => {
+    store.restartText(PHRASES).then(() => this.load(store)).catch((e: Error) => {
       hilog.error(DOMAIN, TAG, 'phrases restart: %{public}s', e.message);
       this.toast(`没能新建：${e.message}`);
     });
