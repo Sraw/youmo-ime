@@ -30,8 +30,6 @@ data class ClipboardEntry(
     val sensitive: Boolean = false
 ) {
     companion object {
-        const val BULLET = "•"
-
         const val TABLE_NAME = "clipboard"
 
         private val IS_SENSITIVE = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

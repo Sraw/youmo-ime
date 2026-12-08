@@ -1486,8 +1486,11 @@ def dialog_text(d, way, pinyin, word):
             raise Blocked("键盘上没有退格")
         for _ in range(len(ed.text) + 2):
             d.tap(bksp, 0.15)
+    # a letter was once lost here: each touch sent to the keyboard's window logged, for Device.evidence
+    d.sh("setprop log.tag.InputTransportPublisher DEBUG")
     d.type(pinyin)
     c = d.cands(want=word)
+    d.sh("setprop log.tag.InputTransportPublisher ''")
     if word not in c:
         raise Blocked(f"打 {pinyin} 候选里没有 {word}：{c[:5]}")
     d.pick(word)

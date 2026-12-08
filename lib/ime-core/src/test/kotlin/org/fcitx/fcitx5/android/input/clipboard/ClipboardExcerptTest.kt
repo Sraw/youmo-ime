@@ -4,16 +4,15 @@
  */
 package org.fcitx.fcitx5.android.input.clipboard
 
-import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class ClipboardAdapterTest {
+class ClipboardExcerptTest {
 
-    private val b = ClipboardEntry.BULLET
+    private val b = ClipboardExcerpt.BULLET
 
     private fun excerpt(text: String, mask: Boolean = false, chars: Int = 128) =
-        ClipboardAdapter.excerptText(text, mask, chars = chars)
+        ClipboardExcerpt.of(text, mask, chars = chars)
 
     @Test
     fun aMaskedEntryKeepsItsLineBreaks() {

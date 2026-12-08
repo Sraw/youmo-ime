@@ -34,6 +34,8 @@ import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
+import org.fcitx.fcitx5.android.engine.rs.RustClipboardPages
+import org.fcitx.fcitx5.android.engine.rs.RustClipboardSearch
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.dependency.fcitx
@@ -45,6 +47,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.canvas.ScenePanels
+import org.fcitx.fcitx5.android.engine.rs.RustSearchQuery
 import org.fcitx.fcitx5.android.input.picker.EmojiSearchQuery
 import org.fcitx.fcitx5.android.input.picker.EmojiSearchUi
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
@@ -135,10 +138,10 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
                 service.lifecycleScope.launch {
                     val unfavored = ClipboardManager.unfavorite(id) ?: return@launch
                     val (_, undo) = unfavorites.deleted(listOf(unfavored))
-                    val said = when {
-                        unfavored.dropped -> R.string.clipboard_unfavorited_dropped
-                        unfavored.timestamp != null -> R.string.clipboard_unfavorited_moved
-                        else -> R.string.clipboard_unfavorited
+                    val said = when (RustClipboardPages.unfavorited(unfavored.dropped, moved = unfavored.timestamp != null)) {
+                        Unfavorited.Dropped -> R.string.clipboard_unfavorited_dropped
+                        Unfavorited.Moved -> R.string.clipboard_unfavorited_moved
+                        Unfavorited.Merged -> R.string.clipboard_unfavorited
                     }
                     service.say(context.getString(said), undo)
                 }
@@ -190,17 +193,17 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
     }
 
     private fun showLock() {
-        ui.showLock(ClipboardPages.showsLock(clipboardReturnAfterPaste), locked)
+        ui.showLock(clipboardReturnAfterPaste, locked)
     }
 
-    private val query = EmojiSearchQuery()
+    private val query = RustSearchQuery()
 
     private var searching = false
 
     // what a search looks through, read when it opens: the matcher and the entries
     private var searched: Deferred<Searched>? = null
 
-    private class Searched(val matcher: ClipboardSearch, val entries: List<ClipboardEntry>, val favorites: Set<String>)
+    private class Searched(val matcher: RustClipboardSearch, val entries: List<ClipboardEntry>, val favorites: Set<String>)
 
     private var searchJob: Job? = null
 
@@ -248,7 +251,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
                     throw e
                 } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                     Timber.w(e, "The clipboard's entries unread for its search")
-                    Searched(ClipboardSearch.of(emptyMap()), emptyList(), emptySet())
+                    Searched(RustClipboardSearch(emptyMap()), emptyList(), emptySet())
                 }
             }
             search.show("", emptyList())
@@ -265,14 +268,11 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
             throw e
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             Timber.w(e, "No character readings for the clipboard's search")
-            ClipboardSearch.of(emptyMap())
+            RustClipboardSearch(emptyMap())
         }
         val favorites = ClipboardManager.entries(favorite = true)
         val recent = if (listening) ClipboardManager.entries(favorite = false) else emptyList()
-        val entries = ClipboardPages.searched(from, listening, recent, favorites)
-            // dots found by letters would give away what they hide
-            .filterNot { it.sensitive && clipboardMaskSensitive }
-            .distinctBy { it.text }
+        val entries = RustClipboardPages.searched(from, listening, recent, favorites, masked = { it.sensitive && clipboardMaskSensitive }) { it.text }
         // a favourite is a copy: found first on 最近, it is starred all the same
         return Searched(matcher, entries, favorites.mapTo(HashSet()) { it.text })
     }
@@ -287,7 +287,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
         searchJob?.cancel()
         val search = ui.search ?: return
         val source = searched ?: return
-        if (ClipboardSearch.letters(typed).isEmpty()) return search.show(typed, emptyList())
+        if (RustClipboardSearch.letters(typed).isEmpty()) return search.show(typed, emptyList())
         searchJob = service.lifecycleScope.launch {
             val found = source.await()
             val hits = withContext(Dispatchers.Default) {
@@ -402,16 +402,16 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
     private fun showPage() {
         val listening = clipboardEnabledPref.getValue()
         if (page == ClipboardPage.Favorites) {
-            ui.favoritesEmptyUi.setHint(ClipboardPages.favoritesEmpty(listening, prefs.clipboardHistoryLimit.getValue()))
+            ui.favoritesEmptyUi.setHint(RustClipboardPages.favoritesEmpty(listening, prefs.clipboardHistoryLimit.getValue()))
         }
-        ui.show(page, ClipboardPages.shows(page, listening, empty.getValue(page)), searching)
+        ui.show(page, RustClipboardPages.shows(page, listening, empty.getValue(page)), searching)
     }
 
     override fun onAttached() {
         empty[ClipboardPage.Recent] = ClipboardManager.recentCount == 0
         empty[ClipboardPage.Favorites] = ClipboardManager.favoriteCount == 0
         val remembered = ClipboardPage.entries.firstOrNull { it.name == internal.clipboardPage.getValue() } ?: ClipboardPage.Recent
-        selectPage(ClipboardPages.opening(remembered, copiesAtLeave, ClipboardManager.copies, clipboardEnabledPref.getValue(), backFrom))
+        selectPage(RustClipboardPages.opening(remembered, copiesAtLeave, ClipboardManager.copies, clipboardEnabledPref.getValue(), backFrom))
         for (list in lists.values) {
             list.adapter.addLoadStateListener(list.loadStateListener)
             list.submitJob = imeScope.launch {
@@ -472,14 +472,14 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
 
         // the engine hands the same readings each time: spelled once, not at each search opened. Held weakly, so an
         // engine made anew lets its old map go
-        private var matcher: Pair<WeakReference<Map<Int, IntArray>>, ClipboardSearch>? = null
+        private var matcher: Pair<WeakReference<Map<Int, IntArray>>, RustClipboardSearch>? = null
 
-        private suspend fun matcherOf(readings: Map<Int, IntArray>): ClipboardSearch =
+        private suspend fun matcherOf(readings: Map<Int, IntArray>): RustClipboardSearch =
             matcher?.takeIf { it.first.get() === readings }?.second
-                ?: withContext(Dispatchers.Default) { ClipboardSearch.of(readings) }.also { matcher = WeakReference(readings) to it }
+                ?: withContext(Dispatchers.Default) { RustClipboardSearch(readings) }.also { matcher = WeakReference(readings) to it }
 
         /** Whether a paste from the panel or its 切词 goes back to the keys: the lock and the setting. */
-        fun returnsAfterPaste(setting: Boolean) = ClipboardPages.returnsAfterPaste(locked, setting)
+        fun returnsAfterPaste(setting: Boolean) = RustClipboardPages.returnsAfterPaste(locked, setting)
 
         /** The keys hidden or another field: unlocked. */
         fun inputFinished() {

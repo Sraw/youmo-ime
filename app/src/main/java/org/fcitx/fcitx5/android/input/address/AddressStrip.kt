@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.core.CapabilityFlags
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustAddressSuggestions
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.input.editing.ContextMemory
 import org.fcitx.fcitx5.android.input.editing.toEditorTraits
@@ -71,8 +72,18 @@ class AddressStrip(private val ctx: Context, private val theme: Theme, private v
         refresh(info.initialSelStart, info.initialSelEnd, read)
     }
 
+    // of the settings as they are: made anew as they change
+    private var suggestions: RustAddressSuggestions? = null
+
+    private fun suggestions(): RustAddressSuggestions {
+        val (lists, book) = AddressStore.lists() to AddressStore.book()
+        return suggestions?.takeIf { it.lists === lists && it.book === book } ?: RustAddressSuggestions(lists, book).also { suggestions = it }
+    }
+
     fun finish() {
         field = null
+        // an address forgotten in the settings is not held here meanwhile
+        suggestions = null
         show(emptyList())
     }
 
@@ -88,9 +99,7 @@ class AddressStrip(private val ctx: Context, private val theme: Theme, private v
         if (around == null || start != end || around.selected.isNotEmpty()) return show(emptyList())
         val habits = prefs.internal.useHabits.getValue()
         // not offered while not remembered, kept for when they are again
-        val book = AddressStore.book().takeIf { habits }
-            ?.let { if (prefs.keyboard.rememberAddresses.getValue()) it else AddressBook(it.counts) }
-        show(AddressSuggestions.suggest(f, around.before, around.after, AddressStore.lists(), book, read = READ))
+        show(suggestions().suggest(f, around.before, around.after, habits, remembers = prefs.keyboard.rememberAddresses.getValue(), read = READ))
     }
 
     private class Around(val before: String, val selected: String, val after: String) {

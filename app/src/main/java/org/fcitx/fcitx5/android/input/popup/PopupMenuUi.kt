@@ -8,6 +8,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.view.View
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustPopupMenu
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef
 import org.fcitx.fcitx5.android.input.keyboard.canvas.PopupScenes
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneIcons
@@ -47,21 +48,16 @@ class PopupMenuUi(
 
     private val itemWidth = sceneKeys?.width?.toInt() ?: keySize
 
-    private val columnCount = items.size
-    private val focusColumn = fixed?.start
-        ?: calcInitialFocusedColumn(columnCount, itemWidth, outerBounds, triggerBounds)
+    private val placed = RustPopupMenu.place(
+        outerBounds.box, triggerBounds.box, itemWidth, keySize, items.size, Popups.px(Popups.MENU_LIFT_DP, scenes.density).toInt(),
+        fixed?.start, fixed?.at, fixed?.down == true,
+    )
 
-    override val offsetX = when {
-        fixed?.at != null -> fixed.at.left - triggerBounds.left
-        fixed != null -> EditMenuLayout.rowLeft(triggerBounds.centerX(), itemWidth, outerBounds.left, outerBounds.right, items.size, fixed.start) - triggerBounds.left
-        else -> ((triggerBounds.width() - itemWidth) / 2) - (itemWidth * focusColumn)
-    }
-    override val offsetY = fixed?.at?.let { it.top - triggerBounds.top }
-        ?: -Popups.px(Popups.MENU_LIFT_DP, scenes.density).toInt()
+    override val offsetX get() = placed.x
 
-    private val columnOrder = if (fixed != null) IntArray(columnCount) { it } else createColumnOrder(columnCount, focusColumn)
+    override val offsetY get() = placed.y
 
-    private var focusedIndex = columnOrder[focusColumn]
+    private var focusedIndex = placed.first
 
     private val sceneView = sceneKeys?.let { made(focusedIndex) }?.let { first -> scenes.view(ctx).also { it.scene = first } }
 
@@ -71,7 +67,7 @@ class PopupMenuUi(
     // never shown (PopupComponent)
     override val root: View = sceneView ?: View(ctx)
 
-    private fun made(focus: Int) = scenes.made("menu", builder?.menu(cells, columnOrder.toList(), focus, disabled))
+    private fun made(focus: Int) = scenes.made("menu", builder?.menu(cells, placed.rows.single().toList(), focus, disabled))
 
     // false where it could not be: the one before kept with the focus, so a lift picks the cell drawn selected
     private fun drawScene(focus: Int): Boolean {
@@ -80,28 +76,7 @@ class PopupMenuUi(
         return true
     }
 
-    // as a long press's keys pick: by how far the finger moves, down off the key none
-    private val focus = run {
-        // in onChangeFocus's coordinates (offsetY up). Opened down: a finger going on down from a swipe down is no going
-        // back. Else the edit menu's its top, the finger above it as it opens
-        val (below, at, aboveAt) = if (fixed?.down == true) {
-            Triple(Float.POSITIVE_INFINITY, Float.NaN, (triggerBounds.height() - offsetY).toFloat())
-        } else {
-            Triple(triggerBounds.height().toFloat(), ((if (fixed != null) 0 else triggerBounds.height()) - offsetY).toFloat(), Float.NaN)
-        }
-        PopupFocus(
-            rows = listOf(columnOrder.copyOf()),
-            startRow = 0,
-            startColumn = focusColumn,
-            stepX = itemWidth * PopupFocus.STEP,
-            stepY = keySize * PopupFocus.STEP,
-            cancelBelow = below,
-            cancelAt = at,
-            cancelAboveAt = aboveAt,
-        )
-    }
-
-    override fun onChangeFocus(x: Float, y: Float) = moveFocus(focus, x, y, focusedIndex, ::drawScene) {
+    override fun onChangeFocus(x: Float, y: Float) = moveFocus(placed, x, y, focusedIndex, ::drawScene) {
         focusedIndex = it
         onFocusMoved(root)
     }

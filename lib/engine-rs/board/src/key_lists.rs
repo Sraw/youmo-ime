@@ -251,8 +251,7 @@ impl KeyLists {
     /// migrates.
     pub fn needs_migration(text: &str) -> bool {
         let header = header(text);
-        let version = header.strip_prefix('@').is_some_and(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit()));
-        !version || header == HEADER_1
+        version_of(header).is_none() || header == HEADER_1
     }
 
     /// The one version `key_lists_migration::upgrade` changes.
@@ -297,6 +296,13 @@ pub(crate) fn trimmed(text: &str) -> &str {
 
 pub(crate) fn trim_end(line: &str) -> &str {
     line.trim_end_matches(is_whitespace)
+}
+
+/// `@1`'s 1; past a number is still a later version's, never one to write over.
+pub(crate) fn version_of(header: &str) -> Option<i32> {
+    let digits = header.strip_prefix('@')?;
+    let version = !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit());
+    version.then(|| digits.parse().unwrap_or(i32::MAX))
 }
 
 fn header(text: &str) -> &str {

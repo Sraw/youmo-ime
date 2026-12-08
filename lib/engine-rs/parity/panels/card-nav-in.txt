@@ -1,0 +1,1500 @@
+new word
+pick 3
+back
+back
+pick 0
+pick 2
+open
+back
+back
+new line
+pick 3
+back
+open
+pick 3
+back
+pick 1
+pick 1
+new looked
+pick 2
+back
+pick 3
+back
+new looked
+open
+back
+open
+back
+pick 0
+back
+open
+open
+pick 2
+pick 0
+open
+pick 1
+pick 0
+back
+pick 0
+open
+open
+pick 2
+new word
+new word
+new word
+back
+open
+back
+pick 1
+pick 0
+open
+pick 1
+pick 3
+back
+pick 2
+open
+pick 2
+back
+pick 1
+back
+open
+new word
+new word
+pick 3
+back
+back
+open
+new none
+back
+back
+open
+new none
+back
+open
+open
+pick 3
+back
+open
+back
+back
+open
+new word
+pick 2
+pick 3
+back
+pick 1
+pick 1
+back
+new looked
+open
+back
+new line
+pick 0
+back
+open
+back
+back
+back
+open
+back
+new char
+pick 3
+pick 0
+open
+back
+back
+new word
+pick 1
+back
+pick 0
+pick 1
+open
+open
+back
+open
+back
+new word
+back
+back
+back
+open
+pick 3
+pick 3
+open
+back
+open
+pick 2
+back
+open
+back
+pick 3
+new looked
+pick 1
+pick 0
+back
+back
+pick 0
+back
+pick 3
+pick 0
+open
+open
+pick 2
+back
+open
+open
+open
+new looked
+pick 1
+pick 3
+pick 2
+back
+open
+new looked
+open
+back
+back
+back
+open
+back
+back
+open
+open
+back
+back
+back
+new word
+back
+pick 0
+open
+open
+pick 2
+new line
+open
+open
+open
+new char
+back
+open
+pick 0
+open
+new looked
+pick 3
+pick 1
+open
+back
+back
+open
+pick 3
+back
+new line
+back
+back
+pick 1
+open
+open
+back
+open
+pick 2
+pick 2
+new char
+open
+open
+pick 0
+pick 1
+pick 3
+pick 1
+pick 2
+new looked
+pick 3
+back
+new looked
+open
+back
+open
+open
+new word
+pick 2
+pick 0
+pick 3
+back
+back
+open
+open
+open
+pick 3
+open
+open
+back
+back
+pick 2
+back
+pick 2
+open
+open
+open
+pick 1
+new word
+open
+new word
+pick 2
+open
+back
+pick 0
+back
+open
+open
+back
+new word
+pick 3
+back
+pick 2
+back
+new word
+pick 0
+open
+back
+open
+pick 3
+new char
+open
+new word
+pick 0
+open
+open
+back
+new word
+open
+pick 3
+back
+new char
+open
+pick 0
+back
+new word
+open
+back
+new none
+open
+open
+open
+new looked
+pick 2
+pick 2
+pick 3
+open
+open
+pick 0
+open
+new word
+pick 3
+open
+back
+pick 1
+back
+pick 3
+pick 0
+new word
+pick 2
+open
+pick 3
+pick 0
+open
+back
+new none
+back
+pick 1
+back
+pick 0
+back
+new word
+new word
+pick 3
+open
+open
+back
+pick 2
+back
+back
+open
+open
+pick 1
+new char
+back
+new char
+new looked
+back
+open
+open
+back
+pick 3
+open
+pick 1
+back
+open
+back
+open
+new none
+back
+back
+pick 1
+new word
+open
+open
+pick 2
+pick 2
+back
+open
+open
+back
+open
+back
+new none
+open
+new looked
+new char
+open
+pick 2
+back
+new word
+pick 1
+pick 3
+pick 3
+open
+pick 0
+back
+new word
+open
+back
+pick 0
+new looked
+open
+back
+open
+open
+back
+pick 0
+open
+pick 3
+back
+pick 0
+pick 2
+open
+open
+open
+new line
+back
+new word
+open
+new looked
+back
+back
+new word
+pick 2
+open
+pick 0
+pick 2
+pick 0
+back
+open
+open
+back
+back
+back
+pick 2
+pick 0
+pick 0
+open
+open
+back
+open
+open
+new none
+pick 1
+back
+open
+pick 2
+pick 2
+back
+back
+pick 0
+back
+open
+pick 2
+pick 3
+pick 2
+pick 3
+open
+new line
+pick 3
+open
+back
+new char
+back
+back
+pick 1
+open
+pick 1
+open
+back
+pick 2
+back
+open
+new word
+back
+pick 3
+pick 0
+open
+new none
+back
+open
+new none
+open
+open
+open
+pick 0
+new char
+open
+open
+new looked
+open
+pick 1
+open
+pick 1
+pick 2
+open
+pick 0
+back
+back
+new char
+pick 1
+new none
+open
+pick 2
+open
+back
+new word
+open
+pick 0
+open
+pick 1
+open
+back
+pick 3
+back
+pick 0
+pick 0
+pick 3
+open
+new word
+pick 2
+pick 0
+back
+back
+pick 0
+open
+pick 0
+pick 2
+open
+pick 3
+open
+pick 3
+open
+new looked
+pick 2
+open
+new none
+pick 3
+open
+new word
+pick 2
+pick 1
+open
+open
+back
+open
+open
+pick 2
+back
+back
+new word
+open
+back
+back
+open
+open
+back
+pick 1
+pick 2
+open
+back
+new word
+back
+open
+back
+pick 1
+new word
+back
+back
+back
+open
+back
+pick 1
+open
+pick 3
+back
+open
+open
+open
+pick 3
+open
+back
+back
+pick 3
+back
+back
+back
+back
+back
+pick 1
+pick 3
+pick 0
+open
+new looked
+pick 3
+open
+back
+pick 2
+pick 2
+open
+pick 1
+pick 0
+open
+back
+back
+new looked
+open
+back
+pick 1
+new none
+open
+open
+open
+pick 1
+back
+pick 3
+back
+open
+back
+back
+open
+pick 3
+pick 2
+open
+pick 0
+new none
+back
+new word
+pick 2
+back
+back
+pick 2
+open
+open
+back
+back
+pick 1
+new none
+open
+back
+pick 0
+pick 0
+back
+new looked
+pick 0
+open
+pick 2
+pick 2
+open
+back
+pick 0
+pick 3
+pick 0
+open
+pick 3
+back
+open
+open
+open
+open
+new line
+new word
+back
+pick 1
+back
+open
+open
+pick 2
+open
+back
+pick 3
+pick 1
+pick 1
+pick 3
+open
+open
+open
+open
+open
+back
+new word
+back
+open
+new char
+open
+back
+pick 2
+back
+back
+back
+open
+back
+open
+open
+open
+new word
+back
+new line
+open
+back
+open
+pick 2
+back
+open
+new char
+back
+pick 2
+back
+back
+open
+open
+new word
+pick 2
+open
+new word
+pick 0
+new word
+back
+new line
+pick 0
+open
+open
+new word
+back
+open
+open
+new word
+open
+pick 1
+pick 2
+back
+new line
+pick 1
+pick 0
+back
+back
+back
+pick 1
+pick 1
+open
+pick 2
+open
+pick 0
+open
+back
+new none
+back
+new word
+open
+pick 3
+back
+open
+back
+pick 2
+back
+pick 2
+pick 2
+back
+new none
+back
+pick 0
+pick 1
+back
+open
+pick 1
+open
+back
+open
+open
+back
+back
+back
+open
+pick 0
+pick 3
+new word
+pick 3
+new word
+new line
+pick 2
+pick 3
+pick 0
+pick 3
+open
+back
+pick 0
+pick 2
+open
+open
+back
+new word
+pick 1
+back
+pick 3
+open
+pick 1
+pick 2
+open
+pick 3
+open
+pick 3
+pick 0
+open
+open
+back
+pick 3
+back
+pick 1
+open
+back
+back
+back
+open
+open
+back
+open
+pick 0
+back
+new word
+pick 0
+new word
+open
+pick 2
+pick 1
+pick 2
+new word
+open
+pick 2
+open
+back
+pick 2
+open
+open
+new none
+pick 3
+back
+open
+back
+new line
+new word
+pick 1
+open
+pick 0
+new line
+pick 0
+back
+back
+open
+new line
+open
+back
+back
+back
+open
+open
+pick 1
+back
+open
+open
+back
+pick 1
+back
+pick 3
+back
+open
+back
+open
+back
+pick 0
+back
+open
+new word
+pick 3
+pick 1
+pick 0
+back
+back
+back
+pick 2
+back
+pick 3
+pick 0
+pick 0
+open
+open
+pick 2
+pick 3
+open
+pick 1
+open
+back
+new word
+back
+back
+open
+open
+back
+back
+pick 3
+open
+back
+new word
+new line
+back
+new line
+open
+back
+new word
+back
+pick 1
+pick 2
+pick 3
+back
+back
+back
+new word
+pick 2
+pick 0
+back
+new word
+open
+pick 3
+back
+open
+pick 3
+pick 3
+open
+open
+pick 1
+pick 3
+back
+open
+back
+new none
+open
+open
+back
+open
+back
+back
+new word
+back
+back
+new word
+pick 3
+pick 3
+back
+back
+pick 1
+pick 0
+open
+new none
+open
+open
+pick 2
+back
+pick 0
+open
+open
+new line
+back
+back
+back
+pick 1
+open
+open
+pick 1
+new word
+pick 0
+open
+back
+pick 2
+back
+open
+open
+back
+open
+pick 2
+open
+pick 1
+open
+back
+pick 0
+open
+pick 1
+back
+pick 1
+open
+open
+back
+back
+pick 0
+back
+back
+back
+back
+pick 2
+pick 3
+back
+open
+back
+back
+open
+new word
+back
+back
+new none
+back
+new word
+back
+pick 3
+back
+open
+back
+pick 2
+back
+back
+open
+new word
+open
+pick 0
+pick 1
+open
+open
+open
+open
+pick 3
+back
+open
+back
+pick 2
+open
+open
+pick 1
+pick 0
+back
+back
+open
+pick 2
+back
+back
+back
+new none
+back
+pick 3
+back
+pick 0
+open
+back
+new word
+open
+open
+open
+back
+back
+back
+back
+open
+back
+pick 0
+new word
+pick 2
+back
+new word
+back
+open
+pick 3
+back
+pick 2
+open
+new none
+new word
+back
+new none
+open
+pick 3
+new looked
+back
+back
+back
+pick 1
+new word
+pick 1
+back
+new none
+pick 0
+pick 0
+back
+open
+back
+open
+pick 1
+back
+back
+pick 1
+open
+open
+pick 3
+pick 2
+pick 3
+back
+pick 1
+open
+pick 0
+back
+new looked
+pick 0
+pick 3
+open
+new word
+new char
+back
+back
+pick 0
+open
+open
+open
+pick 1
+back
+open
+open
+back
+open
+open
+pick 1
+back
+back
+back
+open
+open
+back
+pick 0
+pick 3
+back
+pick 0
+new none
+pick 1
+open
+pick 1
+open
+pick 3
+open
+pick 1
+pick 0
+pick 1
+pick 3
+open
+open
+pick 3
+back
+open
+open
+pick 2
+pick 3
+back
+back
+pick 0
+pick 2
+new line
+open
+open
+pick 3
+pick 3
+pick 1
+back
+pick 3
+new looked
+back
+open
+open
+open
+pick 2
+pick 1
+back
+back
+new char
+back
+open
+open
+back
+open
+new char
+open
+pick 3
+pick 0
+pick 2
+open
+open
+new line
+back
+new none
+back
+back
+back
+back
+pick 0
+new word
+back
+pick 0
+pick 1
+pick 0
+pick 1
+pick 0
+open
+pick 0
+open
+back
+pick 3
+back
+open
+new line
+pick 1
+open
+open
+back
+open
+pick 1
+pick 0
+pick 0
+pick 2
+open
+open
+back
+new char
+new char
+back
+pick 1
+open
+pick 1
+back
+open
+new word
+new word
+pick 2
+back
+open
+pick 2
+pick 3
+open
+new word
+pick 1
+new word
+pick 2
+new word
+pick 2
+new char
+pick 1
+pick 2
+back
+back
+open
+open
+back
+pick 0
+open
+pick 2
+pick 1
+pick 0
+open
+pick 1
+new looked
+open
+open
+open
+open
+back
+back
+new line
+pick 3
+new none
+pick 1
+pick 1
+back
+pick 0
+open
+open
+back
+back
+back
+pick 3
+open
+open
+back
+open
+pick 3
+pick 2
+pick 0
+back
+pick 1
+new line
+new char
+open
+new word
+back
+pick 0
+open
+back
+new line
+back
+pick 2
+pick 3
+open
+pick 1
+new none
+back
+pick 1
+pick 1
+open
+back
+pick 0
+pick 3
+new word
+open
+open
+back
+new none
+pick 3
+open
+back
+back
+pick 3
+new line
+pick 2
+pick 1
+open
+pick 3
+back
+open
+new none
+open
+back
+open
+open
+back
+open
+pick 3
+pick 3
+new none
+pick 2
+new looked
+pick 0
+pick 3
+open
+back
+back
+open
+new word
+back
+open
+back
+back
+open
+new line
+open
+pick 1
+open
+back
+pick 2
+open
+back
+open
+new char
+open
+open
+back
+back
+back
+pick 0
+pick 0
+open
+pick 1
+back
+pick 2
+pick 0
+open
+back
+open
+new looked
+open
+open
+open
+pick 0
+back
+new word
+open
+pick 1
+open
+back
+pick 3
+open
+open
+pick 3
+back
+pick 1
+back
+new word
+pick 1
+open
+new char
+open
+back
+open
+pick 0
+pick 3
+new word
+open
+back
+back
+pick 3
+pick 1
+open
+open
+new word
+pick 1
+open
+back
+open
+back
+back
+open
+new word
+open
+new char
+open
+back
+back
+open
+open
+new char
+new word
+back
+new none
+open
+back
+open
+pick 2
+pick 1
+new word
+back
+back
+pick 1
+new looked
+back
+pick 3
+pick 2
+pick 2
+back
+open
+pick 2
+pick 1
+back
+back
+open
+pick 3
+new word
+back
+back
+pick 2
+pick 1
+back
+back
+new char
+new looked
+pick 0
+new word
+new word
+pick 3
+pick 3
+pick 2
+back
+open
+new char
+new looked
+pick 2
+open
+back
+back
+open
+open
+pick 3
+open
+open
+back
+back
+back
+pick 0
+open
+back
+pick 3
+back
+open
+open
+back
+new word
+new looked
+back
+pick 3
+new looked
+new char
+open
+new word
+back
+open
+back
+back
+new line
+pick 1
+back
+back
+open
+new char
+open
+open
+new word
+open
+pick 2
+pick 2
+open
+back
+new looked
+pick 3
+back
+pick 0
+open
+back
+open
+back
+pick 0
+open
+pick 0
+open

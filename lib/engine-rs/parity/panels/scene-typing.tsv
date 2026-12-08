@@ -1,0 +1,400 @@
+url	im=table im=wubi field=url
+password	im=table im=wubipinyin field=password
+null	im=shuangpin
+password	im=table im=wubi field=password
+password	im=table im=wubi field=password
+null	im=pinyin
+password	field=password
+password	im=table im=cangjie field=password
+password	im=table im=erbi field=password
+email	im=table im=wubi field=email
+password	im=table im=erbi field=password
+password	im=table im=erbi field=password
+email	im=table im=cangjie field=email
+password	im=shuangpin field=password
+password	im=table im=cangjie field=password
+password	im=table im=erbi field=password
+url	im=stroke field=url
+password	im=table im=wubi field=password
+password	im=table im=ziranma field=password
+password	im=table im=cangjie field=password
+password	field=password
+null	
+null	im=table im=wubi
+number	im=english field=number
+url	im=pinyin field=url
+password	im=pinyin field=password
+password	im=table im=wubi field=password
+url	field=url
+password	im=table im=wubipinyin field=password
+password	im=pinyin field=password
+password	im=table im=erbi field=password
+password	im=english field=password
+email	field=email
+password	im=table im=erbi field=password
+url	im=english field=url
+email	im=table im=cangjie field=email
+password	im=table im=wubi field=password
+password	field=password
+password	im=pinyin field=password
+password	im=english field=password
+password	im=table im=ziranma field=password
+password	im=shuangpin field=password
+null	im=table im=wubi
+password	im=table im=wubi field=password
+password	im=table im=wubi field=password
+email	im=table im=wubi field=email
+password	im=table im=wubipinyin field=password
+number	im=pinyin field=number
+email	im=english field=email
+password	im=table im=wubi field=password
+password	field=password
+password	field=password
+email	im=table im=wubipinyin field=email
+password	im=pinyin field=password
+url	im=table im=wubi field=url
+url	im=table im=wubipinyin field=url
+password	im=english field=password
+null	im=pinyin
+number	im=pinyin field=number
+number	im=table im=erbi field=number
+null	im=table im=cangjie
+url	im=table im=ziranma field=url
+password	im=table im=wubi field=password
+password	im=table im=cangjie field=password
+password	im=stroke field=password
+url	field=url
+email	im=table im=erbi field=email
+password	im=table im=wubipinyin field=password
+url	im=pinyin field=url
+password	field=password
+password	im=table im=ziranma field=password
+email	im=pinyin field=email
+password	im=stroke field=password
+email	im=shuangpin field=email
+email	im=table im=wubi field=email
+url	im=table im=wubi field=url
+email	im=table im=wubipinyin field=email
+password	field=password
+password	im=table im=wubi field=password
+password	im=table im=wubipinyin field=password
+password	im=table im=wubipinyin field=password
+password	field=password
+password	im=table im=wubi field=password
+null	
+url	im=table im=cangjie field=url
+number	im=table im=wubi field=number
+number	im=english field=number
+number	im=table im=wubi field=number
+url	im=english field=url
+null	im=pinyin
+url	im=table im=wubi field=url
+password	im=table im=erbi field=password
+password	im=english field=password
+email	im=table im=cangjie field=email
+password	im=english field=password
+url	im=table im=ziranma field=url
+password	im=table im=erbi field=password
+null	im=table im=cangjie
+url	im=table im=ziranma field=url
+password	im=table im=wubi field=password
+password	im=pinyin field=password
+url	im=stroke field=url
+password	field=password
+password	im=table im=erbi field=password
+null	
+number	field=number
+url	field=url
+url	im=table im=erbi field=url
+email	im=table im=cangjie field=email
+password	field=password
+password	im=table im=wubi field=password
+url	im=stroke field=url
+null	
+null	im=table im=wubi
+password	im=table im=cangjie field=password
+email	im=table im=wubi field=email
+null	im=table im=wubipinyin
+url	im=table im=wubi field=url
+url	im=shuangpin field=url
+url	im=english field=url
+password	im=table im=wubi field=password
+url	im=table im=wubi field=url
+url	field=url
+url	im=table im=wubi field=url
+password	im=table im=wubi field=password
+email	field=email
+password	im=table im=erbi field=password
+password	im=pinyin field=password
+number	im=table im=wubi field=number
+email	im=pinyin field=email
+password	im=shuangpin field=password
+password	im=shuangpin field=password
+password	im=table im=wubi field=password
+password	im=stroke field=password
+password	im=pinyin field=password
+password	im=stroke field=password
+password	im=pinyin field=password
+email	im=table im=wubi field=email
+password	field=password
+null	im=pinyin
+email	im=table im=ziranma field=email
+email	field=email
+password	field=password
+url	im=stroke field=url
+password	im=table im=erbi field=password
+url	im=table im=ziranma field=url
+url	im=table im=erbi field=url
+password	im=table im=erbi field=password
+password	im=table im=wubipinyin field=password
+url	im=pinyin field=url
+url	im=stroke field=url
+email	im=english field=email
+email	im=table im=cangjie field=email
+password	im=shuangpin field=password
+password	field=password
+email	im=table im=wubi field=email
+password	im=table im=wubipinyin field=password
+password	im=pinyin field=password
+url	im=pinyin field=url
+password	im=english field=password
+password	field=password
+password	im=pinyin field=password
+email	im=table im=wubi field=email
+password	field=password
+password	im=table im=erbi field=password
+password	im=table im=wubi field=password
+password	im=english field=password
+url	im=pinyin field=url
+url	im=table im=wubi field=url
+url	field=url
+password	field=password
+email	field=email
+url	im=table im=ziranma field=url
+number	im=table im=wubi field=number
+password	im=pinyin field=password
+password	im=table im=wubi field=password
+password	im=table im=wubi field=password
+number	im=table im=ziranma field=number
+null	im=stroke
+url	im=table im=cangjie field=url
+password	im=table im=erbi field=password
+number	im=stroke field=number
+password	field=password
+password	im=table im=ziranma field=password
+url	im=table im=cangjie field=url
+password	im=table im=ziranma field=password
+number	im=pinyin field=number
+password	im=pinyin field=password
+password	field=password
+password	im=table im=wubipinyin field=password
+password	im=shuangpin field=password
+email	im=table im=ziranma field=email
+number	im=table im=erbi field=number
+url	im=table im=wubi field=url
+password	im=pinyin field=password
+url	im=pinyin field=url
+url	im=table im=ziranma field=url
+password	im=english field=password
+password	field=password
+password	im=table im=wubi field=password
+url	im=table im=cangjie field=url
+password	field=password
+url	im=table im=erbi field=url
+password	im=english field=password
+number	im=pinyin field=number
+email	im=table im=wubi field=email
+password	im=shuangpin field=password
+email	im=table im=ziranma field=email
+password	field=password
+url	im=stroke field=url
+url	im=table im=wubi field=url
+email	im=table im=wubi field=email
+password	im=pinyin field=password
+null	
+password	field=password
+password	im=table im=wubipinyin field=password
+password	field=password
+null	im=english
+email	im=table im=wubi field=email
+null	im=pinyin
+number	im=table im=wubipinyin field=number
+null	im=english
+url	im=table im=wubi field=url
+password	im=table im=erbi field=password
+url	im=pinyin field=url
+email	im=table im=cangjie field=email
+url	im=pinyin field=url
+password	im=stroke field=password
+password	im=table im=cangjie field=password
+email	im=table im=wubi field=email
+email	im=pinyin field=email
+password	im=english field=password
+null	im=pinyin
+password	field=password
+email	im=stroke field=email
+url	im=table im=wubi field=url
+number	field=number
+password	im=pinyin field=password
+password	im=stroke field=password
+password	field=password
+password	field=password
+password	im=english field=password
+password	field=password
+password	im=table im=wubi field=password
+url	im=table im=ziranma field=url
+password	im=table im=wubi field=password
+url	field=url
+password	field=password
+email	im=table im=ziranma field=email
+password	im=stroke field=password
+null	
+password	field=password
+url	field=url
+password	im=table im=cangjie field=password
+email	im=table im=wubipinyin field=email
+null	
+number	im=stroke field=number
+email	field=email
+number	im=table im=cangjie field=number
+url	im=table im=cangjie field=url
+password	im=shuangpin field=password
+number	field=number
+email	im=table im=ziranma field=email
+password	field=password
+url	field=url
+url	im=pinyin field=url
+password	im=table im=wubi field=password
+password	im=pinyin field=password
+email	im=table im=erbi field=email
+password	field=password
+url	field=url
+null	im=stroke
+password	im=table im=erbi field=password
+password	im=stroke field=password
+password	im=table im=ziranma field=password
+password	im=pinyin field=password
+password	im=pinyin field=password
+password	field=password
+url	im=english field=url
+password	im=table im=erbi field=password
+password	field=password
+password	field=password
+password	field=password
+password	field=password
+null	im=stroke
+password	im=table im=erbi field=password
+password	im=table im=ziranma field=password
+url	im=pinyin field=url
+password	field=password
+password	im=stroke field=password
+email	im=table im=erbi field=email
+password	im=table im=wubi field=password
+password	im=table im=ziranma field=password
+null	im=english
+url	im=pinyin field=url
+password	im=table im=wubi field=password
+password	im=english field=password
+password	im=table im=wubi field=password
+password	im=table im=ziranma field=password
+password	im=pinyin field=password
+null	im=pinyin
+password	im=shuangpin field=password
+password	im=english field=password
+email	im=pinyin field=email
+url	field=url
+email	im=table im=wubipinyin field=email
+number	im=pinyin field=number
+password	im=shuangpin field=password
+url	field=url
+email	im=table im=wubipinyin field=email
+password	field=password
+url	im=table im=wubi field=url
+url	im=pinyin field=url
+email	im=table im=wubi field=email
+password	im=table im=cangjie field=password
+password	im=table im=ziranma field=password
+password	im=table im=wubipinyin field=password
+password	im=table im=cangjie field=password
+password	im=stroke field=password
+password	im=english field=password
+password	im=shuangpin field=password
+url	im=table im=ziranma field=url
+password	field=password
+password	im=table im=cangjie field=password
+password	im=pinyin field=password
+password	im=table im=cangjie field=password
+password	im=table im=wubipinyin field=password
+email	im=shuangpin field=email
+url	im=table im=ziranma field=url
+url	im=pinyin field=url
+url	im=table im=wubi field=url
+password	im=pinyin field=password
+null	im=table im=erbi
+password	im=table im=erbi field=password
+url	im=table im=erbi field=url
+password	field=password
+password	im=pinyin field=password
+url	im=table im=wubipinyin field=url
+url	im=stroke field=url
+null	im=table im=cangjie
+password	im=english field=password
+password	im=table im=wubipinyin field=password
+url	field=url
+url	im=table im=cangjie field=url
+password	field=password
+null	im=table im=wubi
+password	im=table im=ziranma field=password
+email	field=email
+password	im=table im=erbi field=password
+null	im=pinyin
+password	im=table im=wubi field=password
+password	im=table im=wubi field=password
+password	field=password
+url	im=pinyin field=url
+url	field=url
+null	im=table im=wubi
+null	im=table im=erbi
+password	im=table im=wubi field=password
+password	im=table im=erbi field=password
+password	field=password
+null	im=english
+password	field=password
+email	im=shuangpin field=email
+number	im=pinyin field=number
+password	im=table im=wubi field=password
+password	im=table im=wubi field=password
+password	field=password
+password	im=table im=erbi field=password
+password	im=table im=cangjie field=password
+null	
+url	im=table im=ziranma field=url
+password	field=password
+null	im=table im=erbi
+password	im=table im=ziranma field=password
+password	field=password
+number	field=number
+number	im=pinyin field=number
+password	field=password
+password	im=table im=cangjie field=password
+password	field=password
+password	im=table im=ziranma field=password
+url	im=table im=wubi field=url
+password	im=table im=wubi field=password
+url	im=pinyin field=url
+password	field=password
+password	im=english field=password
+password	field=password
+password	im=table im=wubipinyin field=password
+password	im=stroke field=password
+password	im=table im=erbi field=password
+password	im=shuangpin field=password
+url	im=english field=url
+url	field=url
+password	im=table im=wubipinyin field=password
+url	im=table im=erbi field=url
+password	field=password
+password	im=table im=wubipinyin field=password
+url	im=table im=cangjie field=url
+password	im=pinyin field=password
+email	im=table im=erbi field=email

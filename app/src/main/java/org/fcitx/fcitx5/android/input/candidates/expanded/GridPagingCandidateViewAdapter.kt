@@ -22,6 +22,7 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.input.bar.CandidateBarHeight
 import org.fcitx.fcitx5.android.input.candidates.CandidateViewHolder
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
@@ -80,7 +81,7 @@ abstract class GridPagingCandidateViewAdapter(theme: Theme) : PagingCandidateVie
         val annotated = SpannableStringBuilder()
         if (hint) {
             val fm = paint.fontMetrics
-            val bar = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, CandidateBarHeight.dp(textSp, ReadingStyle.OFF, barPercent()).toFloat(), metrics)
+            val bar = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, RustBar.heightDp(textSp, ReadingStyle.OFF, barPercent()).toFloat(), metrics)
             val baseline = (bar - (fm.bottom - fm.top)) / 2 - fm.top
             ReadingSpan.annotate(annotated, candidate.text, candidate.readings, 0, ReadingSpan.hintSize(paint, baseline, floor), baseline)
         } else {
@@ -93,7 +94,7 @@ abstract class GridPagingCandidateViewAdapter(theme: Theme) : PagingCandidateVie
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CandidateViewHolder {
         return super.onCreateViewHolder(parent, viewType).apply {
             itemView.apply {
-                layoutParams = GridLayoutManager.LayoutParams(matchParent, dp(CandidateBarHeight.dp(textSp, EngineState.candidateReading.value, barPercent(context))))
+                layoutParams = GridLayoutManager.LayoutParams(matchParent, dp(RustBar.heightDp(textSp, EngineState.candidateReading.value, barPercent(context))))
             }
         }
     }

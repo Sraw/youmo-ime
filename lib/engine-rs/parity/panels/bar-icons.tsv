@@ -1,0 +1,34 @@
+undo:Undo undo:Undo undo:Undo
+redo:Redo redo:Redo redo:Redo
+cursor-move:CursorMove cursor-move:CursorMove cursor-move:CursorMove
+clipboard:Clipboard clipboard:Clipboard clipboard:Clipboard
+more:MoreHoriz more:MoreHoriz more:MoreHoriz
+emoji:TagFaces emoji:TagFaces emoji:TagFaces
+voice:Voice voice:Voice voice:Voice
+hide-keyboard:ArrowDropDown hide-keyboard:ArrowDropDown hide-keyboard:ArrowDropDown
+trad-simp-off:ChttransSimp trad-simp:ChttransTrad trad-simp-off:ChttransSimp
+full-width:FullwidthActive full-width:FullwidthActive full-width-off:FullwidthInactive
+punctuation:PuncActive punctuation:PuncActive punctuation-off:PuncInactive
+floating:OpenWith floating:OpenWith floating:OpenWith
+one-handed:PanTool one-handed:PanTool one-handed:PanTool
+habits-off:ViewPrivate habits-off:ViewPrivate habits-off:ViewPrivate
+clear-recent:DeleteSweep clear-recent:DeleteSweep clear-recent:DeleteSweep
+theme:Palette theme:Palette theme:Palette
+input-method-settings:Language input-method-settings:Language input-method-settings:Language
+choose-keyboard:Dialpad choose-keyboard:Dialpad choose-keyboard:Dialpad
+quick-input:QuickPhrase quick-input:QuickPhrase quick-input:QuickPhrase
+handwriting:Handwriting handwriting:Handwriting handwriting:Handwriting
+word-hint:WordHint word-hint:WordHint word-hint-off:WordHintOff
+number-row:NumberPad number-row:NumberPad number-row:NumberPad
+trad-simp:ChttransTrad
+trad-simp-off:ChttransSimp
+punctuation:PuncActive
+punctuation-off:PuncInactive
+full-width:FullwidthActive
+full-width-off:FullwidthInactive
+prediction:PredictionActive
+prediction-off:PredictionInactive
+
+toolbar-expand:ExpandMore toolbar-collapse:ExpandMore undo:Undo redo:Redo cursor-move:CursorMove clipboard:Clipboard more:MoreHoriz emoji:TagFaces voice:Voice hide-keyboard:ArrowDropDown trad-simp-off:ChttransSimp full-width:FullwidthActive punctuation:PuncActive floating:OpenWith one-handed:PanTool habits-off:ViewPrivate clear-recent:DeleteSweep theme:Palette input-method-settings:Language choose-keyboard:Dialpad quick-input:QuickPhrase handwriting:Handwriting word-hint:WordHint number-row:NumberPad trad-simp:ChttransTrad full-width-off:FullwidthInactive punctuation-off:PuncInactive word-hint-off:WordHintOff candidates-expand:ExpandMore candidates-collapse:ExpandLess predictions-close:Close floating-dock:VerticalAlignBottom floating-resize:OpenInFull one-handed-exit:OpenInFull touch-keyboard:Keyboard candidates-prev:ArrowPrev candidates-next:ArrowNext
+theme:Palette input-method-settings:Language keyboard-settings:Keyboard choose-keyboard:Dialpad one-handed:PanTool floating:OpenWith habits-off:ViewPrivate clear-recent:DeleteSweep trad-simp:ChttransTrad trad-simp-off:ChttransSimp punctuation:PuncActive punctuation-off:PuncInactive full-width:FullwidthActive full-width-off:FullwidthInactive prediction:PredictionActive prediction-off:PredictionInactive app-settings:Settings clipboard:Clipboard backspace:Backspace clipboard-search:Search lock:Lock lock-open:LockOpen
+toolbar-expand:ExpandMore toolbar-collapse:ExpandMore

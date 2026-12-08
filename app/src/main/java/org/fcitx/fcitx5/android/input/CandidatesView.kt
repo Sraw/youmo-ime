@@ -25,11 +25,11 @@ import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustFloatingButton
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.bar.BarIconDrawables
 import org.fcitx.fcitx5.android.input.bar.BarIcons
 import org.fcitx.fcitx5.android.input.candidates.floating.PagedCandidatesUi
-import org.fcitx.fcitx5.android.input.floating.FloatingButtonPlacement
 import org.fcitx.fcitx5.android.input.floating.FloatingButtonPlacement.Area
 import org.fcitx.fcitx5.android.input.floating.FloatingButtonPlacement.Spot
 import org.fcitx.fcitx5.android.input.keyboard.canvas.PackIcons
@@ -85,7 +85,7 @@ class CandidatesView(
 
     private var shouldUpdatePosition = false
 
-    private val placement = FloatingButtonPlacement()
+    private val placement = RustFloatingButton()
     private val internalPrefs = AppPrefs.getInstance().internal
     private var savedButtonX by internalPrefs.keyboardButtonX
     private var savedButtonY by internalPrefs.keyboardButtonY
@@ -286,10 +286,10 @@ class CandidatesView(
 
     // translationX counts from the right edge in RTL; places, from the left
     private fun toLeft(tX: Float, w: Int) =
-        FloatingButtonPlacement.toLeft(tX, w.toFloat(), parentSize[0], layoutDirection == LAYOUT_DIRECTION_RTL)
+        RustFloatingButton.toLeft(tX, w.toFloat(), parentSize[0], layoutDirection == LAYOUT_DIRECTION_RTL)
 
     private fun toTranslation(left: Float, w: Int) =
-        FloatingButtonPlacement.toTranslation(left, w.toFloat(), parentSize[0], layoutDirection == LAYOUT_DIRECTION_RTL)
+        RustFloatingButton.toTranslation(left, w.toFloat(), parentSize[0], layoutDirection == LAYOUT_DIRECTION_RTL)
 
     /** Events come through touchEventReceiverWindow, which moves along, so raw (screen) places measure the drag. */
     @SuppressLint("ClickableViewAccessibility")
@@ -319,7 +319,7 @@ class CandidatesView(
     private fun dragMove(v: View, e: MotionEvent) {
         val dx = e.rawX - dragStart[0]
         val dy = e.rawY - dragStart[1]
-        if (!dragging && FloatingButtonPlacement.isDrag(dx, dy, touchSlop)) {
+        if (!dragging && RustFloatingButton.isDrag(dx, dy, touchSlop)) {
             dragging = true
             // the press drawn and the click its up would make: cancelled, this is a drag
             val cancel = MotionEvent.obtain(e).apply { action = MotionEvent.ACTION_CANCEL }
@@ -327,10 +327,12 @@ class CandidatesView(
             cancel.recycle()
         }
         if (!dragging) return
-        val w = width
-        val spot = placement.clamp(dragStart[2] + dx, dragStart[3] + dy, w.toFloat(), height.toFloat(), area())
-        translationX = toTranslation(spot.x, w)
-        translationY = spot.y
+        placement.drag(
+            dragStart[2] + dx, dragStart[3] + dy, width.toFloat(), height.toFloat(), parentSize[0], parentSize[1],
+            topInsets.toFloat(), parentSize[1] - bottomInsets, layoutDirection == LAYOUT_DIRECTION_RTL,
+        )
+        translationX = placement.x
+        translationY = placement.y
         // its window right under the finger, not after the settle delay: the next taps land on it
         receiverPlace[0] = translationX.roundToInt()
         receiverPlace[1] = translationY.roundToInt()
@@ -354,7 +356,7 @@ class CandidatesView(
         val sameSize = w == receiverPlace[2] && h == receiverPlace[3]
         // a jump past the button's size (a tap elsewhere) is no scroll: the window left behind would take the
         // app's taps while taps on the button went through
-        val near = FloatingButtonPlacement.isScroll(
+        val near = RustFloatingButton.isScroll(
             tX.roundToInt() - receiverPlace[0], tY.roundToInt() - receiverPlace[1], w, h, sameSize
         )
         receiverPlace[0] = tX.roundToInt()

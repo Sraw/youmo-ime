@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustKeyboardSizes
 import org.fcitx.fcitx5.android.input.PictureHost
 import org.fcitx.fcitx5.android.input.ThemePictureDrawable
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
@@ -144,7 +145,7 @@ class KeyboardPreviewUi(override val ctx: Context, val theme: Theme) : Ui {
         val handle = if (ThemeManager.prefs.alwaysShowHandle.getValue()) ctx.dp(FloatingHandle.HEIGHT_DP) else 0
         val requested = KeyboardArea.requestedHeight(screen)
         val room = KeyboardArea.predictedRoom(screen)
-        return w to KeyboardHeightCap.keysHeight(requested, room, barHeight, keyboardBottomPaddingPx, handle, density = screen.density)
+        return w to RustKeyboardSizes.keysHeight(requested, room, barHeight, keyboardBottomPaddingPx, handle, density = screen.density)
     }
 
     // their text and marks are set as made. Above init, which sets it

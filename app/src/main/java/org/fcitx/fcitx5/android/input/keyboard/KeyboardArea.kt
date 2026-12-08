@@ -17,6 +17,8 @@ import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustFloating
+import org.fcitx.fcitx5.android.engine.rs.RustKeyboardSizes
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.floating.FloatingHandle
@@ -38,19 +40,20 @@ object KeyboardArea {
         SceneThemes.of(theme, ThemeManager.shownLook(theme))?.keyboardSizes ?: ThemeSizes()
     }
 
-    fun sizes(): KeyboardSizes {
+    fun sizes(): RustKeyboardSizes {
         // first: the theme manager's preferences moved the sizes to following (ThemePrefs.migrateSizeFollow)
         val theme = themeSizes()
         val keyboard = AppPrefs.getInstance().keyboard
         fun setting(follow: ManagedPreference.PBool, portrait: ManagedPreference.PInt, landscape: ManagedPreference.PInt) =
             KeyboardSizes.Setting(follow.getValue(), portrait.getValue(), landscape.getValue())
-        return KeyboardSizes(
+        val sizes = KeyboardSizes(
             setting(keyboard.keyboardHeightFollowTheme, keyboard.keyboardHeightPercent, keyboard.keyboardHeightPercentLandscape),
             setting(keyboard.keyboardSidePaddingFollowTheme, keyboard.keyboardSidePadding, keyboard.keyboardSidePaddingLandscape),
             setting(keyboard.keyboardBottomPaddingFollowTheme, keyboard.keyboardBottomPadding, keyboard.keyboardBottomPaddingLandscape),
             keyboard.bottomFlush,
             theme,
         )
+        return RustKeyboardSizes(sizes)
     }
 
     /**
@@ -326,7 +329,7 @@ object KeyboardArea {
      * Before the input view is measured, and on a settings page: errs to the app's side. InputView takes its own
      * height as it is measured.
      */
-    fun predictedRoom(s: Screen): Int = ImeRoom.available(
+    fun predictedRoom(s: Screen): Int = RustKeyboardSizes.room(
         s.realHeightPx,
         s.statusBarPx,
         s.imeNavPx,
@@ -354,7 +357,7 @@ object KeyboardArea {
         barDp: Int = barDp(s),
         room: Int = predictedRoom(s),
         rows: Double = KeyboardHeightCap.DEFAULT_ROWS,
-    ): Int = KeyboardHeightCap.keysHeight(
+    ): Int = RustKeyboardSizes.keysHeight(
         requestedHeight(s),
         room,
         s.dp((barDp + codeRowDp).toDouble()),
@@ -377,13 +380,13 @@ object KeyboardArea {
 
     /** A pure function of [s] and the settings: known before layout (the insets only move it, FloatingPlacer). */
     fun floatingSize(s: Screen): FloatingKeyboard.Size =
-        FloatingKeyboard.size(FloatingStore.widthDp(s.landscape), s.widthDp, floatingBase(s), floatingBounds(s))
+        RustFloating.size(FloatingStore.widthDp(s.landscape), s.widthDp, floatingBase(s), floatingBounds(s))
 
     fun floatingBounds(s: Screen): FloatingKeyboard.Bounds {
         val codeRow = if (KawaiiBarComponent.codeRowFloats()) 0 else CodeRowHeight.STRIP_DP
         val bars = s.dp((barDp(s) + FloatingHandle.HEIGHT_DP + codeRow).toDouble())
         val room = s.realHeightPx - s.statusBarPx - s.imeNavPx - s.dp(FloatingPlacer.DOCK_MARK_DP.toDouble())
-        return FloatingKeyboard.bounds(s.widthDp, widthDp(s, floating = false), floatingBase(s), bars, room)
+        return RustFloating.bounds(s.widthDp, widthDp(s, floating = false), floatingBase(s), bars, room)
     }
 
     fun splits(s: Screen): Boolean = KeyboardStyles.of(s).splits

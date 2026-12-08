@@ -26,6 +26,7 @@ import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.host.QuickPhraseFiles
+import org.fcitx.fcitx5.android.host.QuickPhraseStore
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.ui.main.settings.QuickPhraseFragment
@@ -514,28 +515,28 @@ class QuickPhraseSettingsUatTest {
             dir.deleteRecursively()
         }
         val rows = listOf(
-            Triple("nothing read: not a .mb file", QuickPhraseManager.Imported(0, 0, 0), said(R.string.quick_phrase_import_none)),
-            Triple("added and duplicates only", QuickPhraseManager.Imported(2, 1, 0), said(R.string.quick_phrase_import_done, 2, 1)),
+            Triple("nothing read: not a .mb file", QuickPhraseStore.Imported(0, 0, 0), said(R.string.quick_phrase_import_none)),
+            Triple("added and duplicates only", QuickPhraseStore.Imported(2, 1, 0), said(R.string.quick_phrase_import_done, 2, 1)),
             Triple(
-                "too long ones said with the limit", QuickPhraseManager.Imported(2, 1, 3),
+                "too long ones said with the limit", QuickPhraseStore.Imported(2, 1, 3),
                 said(R.string.quick_phrase_import_done_too_long, 2, 1, 3, QuickPhraseBook.MAX_CONTENT),
             ),
             Triple(
-                "bad keys said after the rest", QuickPhraseManager.Imported(2, 0, 0, badKey = 4),
+                "bad keys said after the rest", QuickPhraseStore.Imported(2, 0, 0, badKey = 4),
                 said(R.string.quick_phrase_import_bad_key, said(R.string.quick_phrase_import_done, 2, 0), 4, QuickPhraseBook.MAX_KEY, QuickPhraseBook.MAX_NOTE),
             ),
             Triple(
-                "only bad keys: said, not 'not a .mb file'", QuickPhraseManager.Imported(0, 0, 0, badKey = 1),
+                "only bad keys: said, not 'not a .mb file'", QuickPhraseStore.Imported(0, 0, 0, badKey = 1),
                 said(R.string.quick_phrase_import_bad_key, said(R.string.quick_phrase_import_done, 0, 0), 1, QuickPhraseBook.MAX_KEY, QuickPhraseBook.MAX_NOTE),
             ),
             Triple("a picture picked for the file: said to be no 快速输入 file", picture, said(R.string.quick_phrase_import_none)),
             Triple(
-                "keyless ones added said last", QuickPhraseManager.Imported(3, 0, 0, keyless = 2),
+                "keyless ones added said last", QuickPhraseStore.Imported(3, 0, 0, keyless = 2),
                 said(R.string.quick_phrase_import_keyless, said(R.string.quick_phrase_import_done, 3, 0), 2),
             ),
             Triple(
-                "past the list's limit: the rest said, not 'not a .mb file' when none went in", QuickPhraseManager.Imported(0, 0, 0, overLimit = 5),
-                said(R.string.import_over_limit, said(R.string.quick_phrase_import_done, 0, 0), 5, QuickPhraseManager.MAX_ENTRIES),
+                "past the list's limit: the rest said, not 'not a .mb file' when none went in", QuickPhraseStore.Imported(0, 0, 0, overLimit = 5),
+                said(R.string.import_over_limit, said(R.string.quick_phrase_import_done, 0, 0), 5, QuickPhraseStore.MAX_ENTRIES),
             ),
         )
         assertRows(rows, { it.first }) { (_, r, expected) -> assertEquals(expected, quickPhraseImportToast(app, r)) }

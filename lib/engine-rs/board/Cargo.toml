@@ -11,7 +11,7 @@ publish.workspace = true
 name = "youmo_board"
 
 [dependencies]
-unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
+unicode-properties = { version = "0.1", default-features = false, features = ["emoji", "general-category"] }
 unicode-segmentation = "1.13"
 youmo-engine = { path = "../core" }
 youmo-scene = { path = "../scene" }

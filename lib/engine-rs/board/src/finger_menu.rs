@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! The menus picked by a finger's travel (ime-core's `EditMenuLayout` and `InputMethodMenu`): 编辑菜单 and 选输入法, placed where
+//! notices go, not under the finger.
+
+use crate::notice_place::{Place, Slide};
+use crate::shortcut::KeyCommand;
+
+/// 编辑菜单: in a fixed order, 粘贴 over the finger's key, learnt without looking.
+pub const CELLS: [KeyCommand; 5] =
+    [KeyCommand::SelectAll, KeyCommand::Cut, KeyCommand::Copy, KeyCommand::Paste, KeyCommand::Undo];
+
+/// 粘贴's.
+pub const START: usize = 3;
+
+/// A password's field gives nothing to copy or cut.
+pub fn disabled(command: KeyCommand, password: bool) -> bool {
+    password && command.reads_field()
+}
+
+/// A row of `count` cells, `start`'s centred over the key, kept within `outer`'s left and right where it fits.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MenuRow {
+    pub key_center: i32,
+    pub cell: i32,
+    pub outer: (i32, i32),
+    pub count: i32,
+    pub start: i32,
+}
+
+impl MenuRow {
+    pub fn left(&self) -> i32 {
+        let left = self.key_center - self.cell / 2 - self.cell * self.start;
+        // too narrow a window to fit: its left edge kept, the row's right end cut off
+        left.min(self.outer.1 - self.cell * self.count).max(self.outer.0)
+    }
+
+    /// Its left and top, where `notice` goes; above `room_top` nothing shows, so over the bar at `bar_middle`. Picking is by
+    /// finger travel, not place.
+    pub fn place(&self, notice: &Place, room_top: i32, bar_middle: i32) -> (i32, i32) {
+        let across = matches!(notice.slide, Slide::Up | Slide::Down);
+        let left = if across { self.left() } else { notice.left };
+        // over the bar, but not off the view's top either (a bar shorter than a cell, high up)
+        let over_bar = || (bar_middle - self.cell / 2).max(room_top);
+        (left, if notice.top >= room_top { notice.top } else { over_bar() })
+    }
+}
+
+/// 选输入法: the `methods` enabled in the list's order, 🌐's, then a cell for 更多… (🌐's long press: other apps' keyboards too).
+/// The `current` one's cell is disabled; the finger starts on the one 🌐 would switch to, so a lift straight away is 🌐's tap.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct InputMethodMenu {
+    pub methods: Vec<String>,
+    pub start: usize,
+    pub current: Option<usize>,
+}
+
+impl InputMethodMenu {
+    /// At most `fit` cells, two at least. Too many: the current one and those 🌐 reaches after it, wrapping, so the next few
+    /// are a step away; the rest through 更多….
+    pub fn of(enabled: &[String], current: &str, fit: usize) -> Self {
+        let room = fit.max(2) - 1;
+        let at = enabled.iter().position(|m| m == current);
+        let methods: Vec<String> = match at {
+            Some(at) if enabled.len() > room => enabled.iter().cycle().skip(at).take(room).cloned().collect(),
+            _ => enabled.iter().take(room).cloned().collect(),
+        };
+        let cell = |m: &str| methods.iter().position(|s| s == m);
+        let next = at.filter(|_| enabled.len() > 1).map(|at| &enabled[(at + 1) % enabled.len()]);
+        let start = next.and_then(|n| cell(n)).unwrap_or(methods.len());
+        let current = cell(current);
+        Self { methods, start, current }
+    }
+}

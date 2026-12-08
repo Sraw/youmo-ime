@@ -53,11 +53,11 @@ class FloatingPlacerTest {
     @Test
     fun aDragCancelledInTheZoneDoesNotDockAndKeepsWhereItFloated() {
         val p = placer()
-        p.drag(0f, -300f)
+        p.drag(0f, -300f, handleBottom = false)
         assertFalse("not in the zone", p.drop(lifted = true))
         val kept = FloatingStore.spot(false).y
         // into the zone, then the system takes the touch (or a second finger comes)
-        p.drag(0f, 3000f)
+        p.drag(0f, 3000f, handleBottom = false)
         assertEquals(listOf(true), zone)
         assertFalse(p.drop(lifted = false))
         assertEquals(listOf(true, false), zone)
@@ -67,10 +67,10 @@ class FloatingPlacerTest {
     @Test
     fun liftedInTheZoneItDocksAndTheFloatingPlaceStays() {
         val p = placer()
-        p.drag(0f, -300f)
+        p.drag(0f, -300f, handleBottom = false)
         p.drop(lifted = true)
         val kept = FloatingStore.spot(false).let { it.x to it.y }
-        p.drag(0f, 3000f)
+        p.drag(0f, 3000f, handleBottom = false)
         assertTrue(p.drop(lifted = true))
         assertEquals(listOf(true, false), zone)
         // not the bottom it was dragged to: the next float starts where it last floated
@@ -96,7 +96,7 @@ class FloatingPlacerTest {
         prefs.floatingKeyboardY.setValue(0f)
         val p = grabbedPlacer()
         p.grabbed(fingerX = 500f, fingerY = 1950f, gripX = 200f, gripY = 388f, keep = false)
-        p.drag(0f, 100f)
+        p.drag(0f, 100f, handleBottom = false)
         assertTrue("docks", p.drop(lifted = true))
         assertEquals(0f to 0f, FloatingStore.spot(false).let { it.x to it.y })
     }
@@ -107,7 +107,7 @@ class FloatingPlacerTest {
         val p = grabbedPlacer()
         p.grabbed(fingerX = 500f, fingerY = 1990f, gripX = 200f, gripY = 388f, keep = true)
         assertEquals("clamped to the lowest top, 1568 (the slack 34 below)", 1568f - 1600f, view.translationY, 0.01f)
-        p.drag(0f, -100f)
+        p.drag(0f, -100f, handleBottom = false)
         assertEquals(1468f - 1600f, view.translationY, 0.01f)
     }
 }

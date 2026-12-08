@@ -17,6 +17,8 @@ import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustSearchQuery
+import org.fcitx.fcitx5.android.engine.rs.RustSymbolPanel
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.broadcast.PunctuationComponent
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyDrawableComponent
@@ -76,7 +78,7 @@ class PickerWindow(
     // by its id, not its place or its label, which change between versions
     private var pickedCategory by AppPrefs.getInstance().internal.symbolPanelCategory
 
-    private val sidePanel by lazy { SymbolPanel(adapter.categories.size, FirstCategory, categoryOf(adapter.categories, pickedCategory)) }
+    private val sidePanel by lazy { RustSymbolPanel(adapter.categories.size, FirstCategory, categoryOf(adapter.categories, pickedCategory)) }
 
     private lateinit var pickerLayout: PickerLayout
 
@@ -93,7 +95,7 @@ class PickerWindow(
     // read at each opening, not pushed at the field's start: ⋯ switches it mid-field
     private val habits = AppPrefs.getInstance().internal.useHabits
 
-    private val query = EmojiSearchQuery()
+    private val query = RustSearchQuery()
 
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
         keepsNoRecent = capFlags.hasAny(CapabilityFlag.PasswordOrSensitive)
@@ -162,7 +164,7 @@ class PickerWindow(
                 }
                 commonKeyActionListener.listener.onKeyAction(it, source)
                 // the keys below it send no CommitAction
-                if (panel && sidePanel.returnsAfterPick(locked)) backToKeyboard()
+                if (panel && !locked) backToKeyboard()
             }
 
             else -> commonKeyActionListener.listener.onKeyAction(it, source)

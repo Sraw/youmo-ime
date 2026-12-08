@@ -18,11 +18,11 @@ import com.google.android.material.snackbar.Snackbar
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustPetActions
+import org.fcitx.fcitx5.android.engine.rs.RustPetSpots
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
-import org.fcitx.fcitx5.android.input.pet.PetActionStore
 import org.fcitx.fcitx5.android.input.pet.PetActionStore.Gesture
 import org.fcitx.fcitx5.android.input.pet.PetHost
-import org.fcitx.fcitx5.android.input.pet.PetSpotStore
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
 import org.fcitx.fcitx5.android.ui.main.settings.cards.ChoiceCard
@@ -66,7 +66,7 @@ internal class PetActionsCard(
     }
 
     /** 「轻点　剪贴板」: greyed and not taken where the theme in use has no pet. */
-    private fun row(ctx: Context, actions: PetActionStore, g: Gesture, on: Boolean): View {
+    private fun row(ctx: Context, actions: RustPetActions, g: Gesture, on: Boolean): View {
         val name = ctx.getString(nameOf(g))
         val command = actions[g]
         val said = command?.let { ctx.getString(KeyShortcutLooks.of(it).label) } ?: ctx.getString(R.string.pet_gesture_none)
@@ -120,7 +120,7 @@ internal class PetActionsCard(
         val ctx = v.context
         val now = load()
         if (now.newer) return Snackbar.make(v, R.string.pet_actions_newer, Snackbar.LENGTH_LONG).show()
-        val commands = listOf<KeyCommand?>(null) + PetActionStore.OFFERED
+        val commands = listOf<KeyCommand?>(null) + RustPetActions.OFFERED
         val names = commands.map { c -> c?.let { ctx.getString(KeyShortcutLooks.of(it).label) } ?: ctx.getString(R.string.pet_gesture_none) }
         show(
             AlertDialog.Builder(ctx)
@@ -149,18 +149,18 @@ internal class PetActionsCard(
     companion object {
         private val prefs get() = AppPrefs.getInstance().internal
 
-        fun load(): PetActionStore = PetActionStore.parse(prefs.petActions.getValue())
+        fun load(): RustPetActions = RustPetActions.parse(prefs.petActions.getValue())
 
         /** Nothing written where [value] is a later version's. */
-        fun save(value: PetActionStore) {
+        fun save(value: RustPetActions) {
             if (!value.newer) prefs.petActions.setValue(value.serialize())
         }
 
-        fun spots(): PetSpotStore = PetSpotStore.parse(prefs.petSpots.getValue())
+        fun spots(): RustPetSpots = RustPetSpots(prefs.petSpots.getValue())
 
         fun resetSpots() {
             val s = spots()
-            if (!s.newer) prefs.petSpots.setValue(s.cleared().serialize())
+            if (!s.newer) prefs.petSpots.setValue(s.cleared())
         }
 
         /** The gestures set. */
@@ -173,7 +173,7 @@ internal class PetActionsCard(
 
         /** One a later version wrote is kept as it is. */
         fun resetAll() {
-            if (!load().newer) save(PetActionStore.Empty)
+            if (!load().newer) save(RustPetActions.Empty)
         }
 
         /** 「宠物 · 轻点」 and the rest, for the settings' search. */

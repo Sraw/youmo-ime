@@ -22,6 +22,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.input.bar.BarIconDrawables
 import org.fcitx.fcitx5.android.input.bar.BarIcons
 import org.fcitx.fcitx5.android.input.bar.ToolbarButtonLooks
@@ -244,7 +245,7 @@ class ToolButton(context: Context) : CustomGestureView(context) {
     }
 
     // the ripple's spread is animation too: off with 移除动画 as with 禁用动画
-    private fun pressHighlight(@ColorInt color: Int): Drawable = if (!motionSettings().animates) {
+    private fun pressHighlight(@ColorInt color: Int): Drawable = if (!RustMotion.animates(motionSettings())) {
         circlePressHighlightDrawable(color)
     } else {
         borderlessRippleDrawable(color, dp(20))

@@ -8,10 +8,10 @@ import android.content.Context
 import android.graphics.Rect
 import android.view.View
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustPlaced
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
+import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import splitties.views.dsl.core.Ui
-import kotlin.math.abs
-import kotlin.math.roundToInt
 
 abstract class PopupContainerUi(
     override val ctx: Context,
@@ -36,53 +36,6 @@ abstract class PopupContainerUi(
      */
     abstract val offsetY: Int
 
-    /**
-     * The one nearest the middle that leaves every column inside [outerBounds], else the one past them least:
-     * keys wider than the trigger may leave none that fits, and [PopupKeyboardUi] moves itself in. Bounds not
-     * laid out yet: the middle one.
-     */
-    fun calcInitialFocusedColumn(
-        columnCount: Int,
-        columnWidth: Int,
-        outerBounds: Rect,
-        triggerBounds: Rect
-    ): Int {
-        val middle = (columnCount - 1) / 2
-        // every column is past empty bounds, and the search took one at the right: the popup opened left of the key
-        if (outerBounds.isEmpty) return middle
-        val keyLeft = triggerBounds.left + (triggerBounds.width() - columnWidth) / 2
-        val leftSpace = keyLeft - outerBounds.left
-        val rightSpace = outerBounds.right - (keyLeft + columnWidth)
-        // not a column at a time: that loop never ended for keys of no width
-        return (0 until columnCount).minWith(
-            compareBy<Int> { maxOf(columnWidth * it - leftSpace, columnWidth * (columnCount - it - 1) - rightSpace, 0) }
-                .thenBy { abs(it - middle) }
-        )
-    }
-
-    /**
-     * column order priority: center, right, left. eg.
-     * ```
-     * | 6 | 4 | 2 | 0 | 1 | 3 | 5 |
-     * ```
-     * in case free space is not enough in right (left), just skip that cell. eg.
-     * ```
-     *    | 3 | 2 | 1 | 0 |(no free space)
-     * (no free space)| 0 | 1 | 2 | 3 |
-     * ```
-     */
-    fun createColumnOrder(columnCount: Int, initialFocus: Int) = IntArray(columnCount).also {
-        var order = 0
-        it[initialFocus] = order++
-        for (i in 1 until columnCount * 2) {
-            val sign = if (i % 2 == 0) -1 else 1
-            val delta = (i / 2f).roundToInt()
-            val nextColumn = initialFocus + sign * delta
-            if (nextColumn < 0 || nextColumn >= columnCount) continue
-            it[nextColumn] = order++
-        }
-    }
-
     fun changeFocus(x: Float, y: Float): Boolean {
         return onChangeFocus(x - offsetX, y - offsetY)
     }
@@ -96,9 +49,9 @@ abstract class PopupContainerUi(
     abstract fun onChangeFocus(x: Float, y: Float): Boolean
 
     protected inline fun moveFocus(
-        focus: PopupFocus, x: Float, y: Float, from: Int, draw: (Int) -> Boolean, moved: (Int) -> Unit
+        placed: RustPlaced, x: Float, y: Float, from: Int, draw: (Int) -> Boolean, moved: (Int) -> Unit
     ): Boolean {
-        val newFocus = focus.moveTo(x, y)
+        val newFocus = placed.moveTo(x, y)
         if (newFocus == PopupFocus.CANCELLED) {
             onDismissSelf(this)
             return true
@@ -109,3 +62,5 @@ abstract class PopupContainerUi(
 
     abstract fun onTrigger(): KeyAction?
 }
+
+internal val Rect.box: Box get() = Box(left, top, right, bottom)

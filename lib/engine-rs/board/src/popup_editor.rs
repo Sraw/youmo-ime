@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! A key's long press (or a scroll list) as settings edit it (ime-core's `PopupEditor`): every item alike; one selected, its
+//! first, marks moving with items.
+
+use std::collections::{HashMap, HashSet};
+
+use youmo_scene::kt::trim;
+
+use crate::key_lists::{First, ItemMark, clip, rejects};
+
+#[derive(Clone, Debug)]
+pub struct PopupEditor {
+    items: Vec<String>,
+    marks: HashMap<String, ItemMark>,
+    first: Option<String>,
+    selected: Option<usize>,
+    /// Items at most.
+    max: usize,
+}
+
+impl PopupEditor {
+    pub fn new(items: &[String], first: Option<&str>, marks: &[(String, ItemMark)], max: usize) -> Self {
+        let items = distinct(items.iter().map(String::as_str));
+        let marks = marks.iter().filter(|(t, _)| items.contains(t)).cloned().collect();
+        let first = first.map(String::from).filter(|f| items.contains(f));
+        Self { items, marks, first, selected: None, max }
+    }
+
+    pub fn items(&self) -> &[String] {
+        &self.items
+    }
+
+    pub fn mark(&self, item: &str) -> Option<ItemMark> {
+        self.marks.get(item).copied()
+    }
+
+    /// None with no first.
+    pub fn first(&self) -> Option<&str> {
+        self.first.as_deref()
+    }
+
+    pub fn selected(&self) -> Option<usize> {
+        self.selected
+    }
+
+    fn chosen(&self) -> Option<&String> {
+        self.selected.map(|i| &self.items[i])
+    }
+
+    /// Selects it, or nothing if it was selected already.
+    pub fn tap(&mut self, index: usize) {
+        self.selected = Some(index).filter(|i| self.selected != Some(*i) && *i < self.items.len());
+    }
+
+    pub fn can_make_first(&self) -> bool {
+        self.chosen().is_some_and(|item| Some(item) != self.first.as_ref())
+    }
+
+    pub fn can_move_left(&self) -> bool {
+        self.selected.is_some_and(|i| i > 0)
+    }
+
+    pub fn can_move_right(&self) -> bool {
+        self.selected.is_some_and(|i| i + 1 < self.items.len())
+    }
+
+    /// One mark per item; 不转中文标点 only on an English mark `keys` convert. A variables item longer than [crate::key_lists::MAX_ITEM] keeps its
+    /// mark, or it would be cut.
+    pub fn can_mark(&self, mark: ItemMark, keys: &HashSet<String>) -> bool {
+        let Some(item) = self.chosen() else { return false };
+        let has = self.mark(item);
+        if has.is_some_and(|m| m != mark) || has == Some(ItemMark::Variables) && clip(item, None).len() < item.len() {
+            return false;
+        }
+        mark != ItemMark::AsIs || can_keep_as_is(item, keys)
+    }
+
+    /// Or off where it has it.
+    pub fn toggle(&mut self, mark: ItemMark) {
+        let Some(item) = self.chosen().cloned() else { return };
+        match self.mark(&item) {
+            Some(m) if m == mark => _ = self.marks.remove(&item),
+            Some(_) => {}
+            None => _ = self.marks.insert(item, mark),
+        }
+    }
+
+    pub fn make_first(&mut self) {
+        if let Some(item) = self.chosen() {
+            self.first = Some(item.clone());
+        }
+    }
+
+    /// Dragged (or a step left or right): `from` put at `to`; whatever was selected stays selected.
+    pub fn shift(&mut self, from: usize, to: usize) {
+        if from.max(to) >= self.items.len() {
+            return;
+        }
+        let was = self.chosen().cloned();
+        let item = self.items.remove(from);
+        self.items.insert(to, item);
+        self.selected = self.items.iter().position(|i| Some(i) == was.as_ref());
+    }
+
+    /// The selected one; the first, if it was, falls back to the list's first (none with none).
+    pub fn delete(&mut self) {
+        let Some(at) = self.selected else { return };
+        let gone = self.items.remove(at);
+        self.marks.remove(&gone);
+        if self.first.as_ref() == Some(&gone) {
+            self.first = First::Default.of(&self.items).map(String::from);
+        }
+        // the next item: none left, nothing selected
+        self.selected = self.items.len().checked_sub(1).map(|last| at.min(last));
+    }
+
+    /// Adds `text`'s items not there yet, up to the most; false when some did not fit. [ItemMark::Variables]: one item
+    /// ([template]), marked whether it holds a variable or not (the user's mark, drawn as 「变量」); [ItemMark::AsIs]: those
+    /// [can_keep_as_is]. An unmarked item already there takes `mark`.
+    pub fn add(&mut self, text: &str, mark: Option<ItemMark>, keys: &HashSet<String>) -> bool {
+        let template = template(text);
+        let typed = match mark {
+            Some(ItemMark::Variables) => distinct(Some(template.as_str()).filter(|t| !t.is_empty()).into_iter()),
+            _ => distinct(tokens(text)),
+        };
+        let new: Vec<&String> = typed.iter().filter(|t| !self.items.contains(t)).collect();
+        let room = self.max.saturating_sub(self.items.len());
+        let fits = new.len() <= room;
+        let added: Vec<String> = new.into_iter().take(room).cloned().collect();
+        if self.items.is_empty() {
+            self.first = added.first().cloned();
+        }
+        self.items.extend(added);
+        if let Some(mark) = mark {
+            for item in typed {
+                let marks = mark == ItemMark::Variables || can_keep_as_is(&item, keys);
+                if marks && self.items.contains(&item) {
+                    self.marks.entry(item).or_insert(mark);
+                }
+            }
+        }
+        fits
+    }
+}
+
+fn distinct<'a>(items: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let mut seen = HashSet::new();
+    items.filter(|i| seen.insert(*i)).map(String::from).collect()
+}
+
+/// `text`'s items: apart by whitespace, full-width and no-break spaces too, as typed by accident.
+pub fn tokens(text: &str) -> impl Iterator<Item = &str> {
+    text.split_whitespace()
+}
+
+/// The first of `text`'s items no list keeps; within longer text a key code is text.
+pub fn key_code_in(text: &str) -> Option<&str> {
+    tokens(text).find(|t| rejects(t))
+}
+
+/// One character a Chinese punctuation table of `keys` converts.
+pub fn can_keep_as_is(text: &str, keys: &HashSet<String>) -> bool {
+    text.chars().count() == 1 && keys.contains(text)
+}
+
+/// Line breaks as spaces (the field is one line), trimmed, [crate::key_lists::MAX_TEMPLATE] code points at most.
+pub fn template(text: &str) -> String {
+    let line = text.replace("\r\n", " ").replace(['\n', '\r'], " ");
+    clip(trim(&line), Some(ItemMark::Variables)).into()
+}

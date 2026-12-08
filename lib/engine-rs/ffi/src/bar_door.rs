@@ -1,0 +1,357 @@
+//! The candidate bar for Android (the board crate's `bar_layout`, `expanded_layout`, `bar_state`, `idle_bar`, `hide_swipe`,
+//! `toolbar`, `calculation`): Kotlin's `RustBar` through plain JNI, as every key lays the bar out, the rest through
+//! [crate::policy_door]. Only a word too long for the bar is asked of Kotlin from inside a call: how wide its
+//! starts are, which calls nothing here.
+
+use jni_sys::{
+    JNI_FALSE, JNIEnv, jboolean, jclass, jdouble, jfloat, jfloatArray, jint, jintArray, jmethodID, jobject, jsize,
+    jstring, jvalue,
+};
+use std::ffi::c_void;
+use std::sync::OnceLock;
+use youmo_board::bar_layout::{self as bar, Fit, WordWidths};
+use youmo_board::bar_state::{BarState, ExpandButton};
+use youmo_board::calculation::{self, Worked};
+use youmo_board::expanded_layout::{self as expanded, Spans};
+use youmo_board::hide_swipe::{self, Does};
+use youmo_board::idle_bar::{self, Display, IdleBar};
+use youmo_board::key_gesture::{Event, GestureType};
+use youmo_board::toolbar::{self, Button, Situation, ToolbarConfig};
+use youmo_engine::reading::ReadingStyle;
+
+use crate::board_door::units;
+use crate::jni_door::method;
+use crate::policy_door::{In, Out};
+use crate::touch_door::{bind, guarded, ids, thrown};
+
+/// RustBar's and RustBarRules' ops.
+pub(crate) fn answer(op: jint, i: &mut In) -> Out {
+    let o = Out::default();
+    match op {
+        40 => {
+            let button = hide_swipe::Button {
+                width: i.number() as i32,
+                height: i.number() as i32,
+                threshold_x: i.float(),
+                threshold_y: i.float(),
+            };
+            let (offers, rtl) = (i.flag(), i.flag());
+            let answer = hide_swipe::of(&gesture(i), button, offers, rtl);
+            let does = answer.does.map_or(-1, |d| if d == Does::Hide { 0 } else { 1 });
+            o.number(does).maybe(answer.turn.map(|t| t.to_string()).as_deref())
+        }
+        41 => o.flag(hide_swipe::hides(&gesture(i))),
+        42 => o.flag(idle_bar::clip_recent(i.number(), i.number())),
+        43 => o.text(&idle_bar::clip_preview(&i.text(), i.flag())),
+        44 => match calculation::of(&i.units().unwrap_or_default(), i.flag()) {
+            Some(Worked { result, sum }) => o.text(&result).units(Some(&sum)),
+            None => o.maybe(None),
+        },
+        45 => {
+            let config = ToolbarConfig::parse(&i.text());
+            let layout = config.layout(&Situation {
+                voice: i.flag(),
+                trad_simp: i.flag(),
+                one_handed: i.flag(),
+                keyboards: i.flag(),
+                handwriting: i.flag(),
+                word_hint: i.flag(),
+                full_width: i.flag(),
+                punctuation: i.flag(),
+                number_row: i.flag(),
+            });
+            o.buttons(&layout.toolbar).buttons(&layout.pinned).buttons(&layout.unavailable)
+        }
+        46 => o.flag(toolbar::word_hint_offered(&i.text(), i.number())),
+        _ => {
+            let layout = toolbar::Layout { toolbar: i.buttons(), pinned: i.buttons(), unavailable: vec![] };
+            let slots = layout.slots(i.number() as i32, i.number() as i32, i.number() as i32);
+            o.number(slots.count).number(slots.cell_px).buttons(&slots.toolbar).buttons(&slots.overflow)
+        }
+    }
+}
+
+fn gesture(i: &mut In) -> Event {
+    Event {
+        kind: [GestureType::Down, GestureType::Move, GestureType::Up][i.number() as usize],
+        cancelled: i.flag(),
+        x: i.float(),
+        y: i.float(),
+        total_x: i.number() as i32,
+        total_y: i.number() as i32,
+        consumed: false,
+        count_x: 0,
+        count_y: 0,
+        swiped_y: false,
+        count_cross_y: 0,
+        tap_gone: false,
+        last_finger: true,
+    }
+}
+
+impl In<'_> {
+    pub(crate) fn float(&mut self) -> f32 {
+        self.text().parse().expect("a float")
+    }
+
+    // ToolbarButton's ordinals are Button::ALL's, held by RustBarTest
+    fn buttons(&mut self) -> Vec<Button> {
+        self.many(|i| Button::ALL[i.number() as usize])
+    }
+}
+
+impl Out {
+    fn buttons(self, buttons: &[Button]) -> Self {
+        let place = |b: &Button| Button::ALL.iter().position(|a| a == b).unwrap_or_default() as i32;
+        self.number(buttons.len() as i32).all(buttons, |o, b| o.number(place(b)))
+    }
+}
+
+/// What RustBarState.kt's classes keep here, told in numbers alone: every key tells the first two.
+pub(crate) enum Kept {
+    Face(BarState),
+    Expand(ExpandButton),
+    Idle(Box<IdleBar>),
+}
+
+impl Kept {
+    pub(crate) fn new(kind: jint) -> Self {
+        match kind {
+            20 => Self::Face(BarState::default()),
+            21 => Self::Expand(ExpandButton::default()),
+            _ => Self::Idle(Box::default()),
+        }
+    }
+
+    pub(crate) fn tell(&mut self, op: jint, a: i64, b: i64) -> i64 {
+        let on = a != 0;
+        match self {
+            Self::Face(s) => {
+                match op {
+                    0 => s.preedit(on),
+                    1 => s.candidates(on),
+                    2 => s.panel_opened(),
+                    _ => s.window_closed(),
+                };
+                s.face() as i64
+            }
+            Self::Expand(s) => {
+                match op {
+                    0 => s.updated(on),
+                    1 => s.attached(),
+                    _ => s.detached(on),
+                };
+                s.state() as i64
+            }
+            Self::Idle(s) => told(s, op, a, b),
+        }
+    }
+}
+
+fn told(s: &mut IdleBar, op: jint, a: i64, b: i64) -> i64 {
+    let on = a != 0;
+    let shown = |d: Option<Display>| d.map_or(-1, |d| d as i64);
+    match op {
+        0 => return shown(s.decide(on)),
+        1 => return shown(s.menu_tapped(a)),
+        2 => s.copied(on, b),
+        3 => s.drop_clip(),
+        4 => s.field_started(on),
+        5 => s.layout_switched(on),
+        6 => s.keyboards_remade(),
+        7 => s.ask_number_row(on),
+        8 => s.inline_suggestions(on),
+        // its words stay with Kotlin
+        9 => s.offer(Worked { result: String::new(), sum: vec![] }, a as i32),
+        10 => return s.drop_calculation().into(),
+        11 => return s.cursor_moved(a as i32, b as i32).into(),
+        12 => return s.offers_number_row().into(),
+        _ => return s.wake_at(),
+    }
+    0
+}
+
+ids! {
+    start: c"start", c"(I)F";
+}
+
+static IDS: OnceLock<Ids> = OnceLock::new();
+
+/// Kotlin's `RustBar.Word`, for one call.
+struct Word {
+    env: *mut JNIEnv,
+    word: jobject,
+    start: jmethodID,
+    whole: usize,
+    width: f32,
+    aside: f32,
+}
+
+impl Word {
+    fn ask(&self, end: i32) -> f32 {
+        // SAFETY: the env is the calling thread's; the method is the class's, its signature the argument's
+        unsafe {
+            if thrown(self.env) {
+                return 0.0;
+            }
+            ((**self.env).CallFloatMethodA.unwrap())(self.env, self.word, self.start, &jvalue { i: end })
+        }
+    }
+}
+
+impl WordWidths for Word {
+    fn line(&self, _: usize, _: Option<usize>) -> f32 {
+        unreachable!("Kotlin's view measures its line")
+    }
+
+    // most words fit: told with the call
+    fn start(&self, _: usize, end: usize) -> f32 {
+        if end == self.whole { self.width } else { self.ask(end as i32) }
+    }
+
+    fn aside(&self, _: usize) -> f32 {
+        self.aside
+    }
+
+    fn ellipsis(&self) -> f32 {
+        self.ask(-1)
+    }
+}
+
+/// # Safety
+/// [env] the calling thread's, [word] a live `RustBar.Word`, [text] a live String.
+unsafe extern "system" fn cut(
+    env: *mut JNIEnv,
+    _: jclass,
+    word: jobject,
+    text: jstring,
+    room: jint,
+    width: jfloat,
+    aside: jfloat,
+) -> jint {
+    // SAFETY: as above
+    let text = unsafe { units(env, text) };
+    let Some(ids) = IDS.get() else { return -1 };
+    let widths = Word { env, word, start: ids.start, whole: text.len(), width, aside };
+    // SAFETY: as above
+    unsafe { guarded(env, -1, || bar::cut_at(0, &text, room, &widths).map_or(-1, |at| at as jint)) }
+}
+
+/// [sizes]' first [measured] are what the words want, up to the first past the room; left as what they get. How many show.
+///
+/// # Safety
+/// [env] the calling thread's, [sizes] a live int array.
+unsafe extern "system" fn fit(
+    env: *mut JNIEnv,
+    _: jclass,
+    sizes: jintArray,
+    measured: jint,
+    listed: jint,
+    total: jint,
+    width: jint,
+    trailing: jint,
+    least: jint,
+    english: jboolean,
+    fills: jboolean,
+) -> jint {
+    let fit = Fit {
+        width,
+        trailing,
+        least,
+        english: english != JNI_FALSE,
+        listed: listed as usize,
+        total: usize::try_from(total).ok(),
+        fills: fills != JNI_FALSE,
+    };
+    // SAFETY: as above; a region past the array throws
+    unsafe {
+        let mut wanted = vec![0; measured as usize];
+        ((**env).GetIntArrayRegion.unwrap())(env, sizes, 0, measured, wanted.as_mut_ptr());
+        if thrown(env) {
+            return 0;
+        }
+        let shown = guarded(env, Vec::new(), || fit.sizes(|i| wanted[i]));
+        if !thrown(env) {
+            ((**env).SetIntArrayRegion.unwrap())(env, sizes, 0, shown.len() as jsize, shown.as_ptr());
+        }
+        shown.len() as jint
+    }
+}
+
+/// How many columns each word of [ems] but the last takes from [at] on, into [spans]; the last is read for the one before it,
+/// and laid out too where it is the list's own last ([ends]).
+///
+/// # Safety
+/// [env] the calling thread's, the arrays live, [spans] as long as [n].
+unsafe extern "system" fn spans(
+    env: *mut JNIEnv,
+    _: jclass,
+    columns: jint,
+    at: jint,
+    ems: jfloatArray,
+    n: jint,
+    ends: jboolean,
+    spans: jintArray,
+) {
+    // SAFETY: as above; a region past an array throws
+    unsafe {
+        let mut words = vec![0.0; n.max(0) as usize];
+        // a negative n throws here, as a region past the array
+        ((**env).GetFloatArrayRegion.unwrap())(env, ems, 0, n, words.as_mut_ptr());
+        if thrown(env) {
+            return;
+        }
+        let taken = guarded(env, Vec::new(), || {
+            let mut grid = Spans { columns: columns as usize, at: at as usize, row: 0 };
+            let laid = words.len() - usize::from(ends == JNI_FALSE);
+            (0..laid).map(|i| grid.next(words[i], words.get(i + 1).copied()) as jint).collect()
+        });
+        if !thrown(env) {
+            ((**env).SetIntArrayRegion.unwrap())(env, spans, 0, taken.len() as jsize, taken.as_ptr());
+        }
+    }
+}
+
+extern "system" fn height_dp(_: *mut JNIEnv, _: jclass, text_sp: jint, pinyin: jboolean, percent: jdouble) -> jint {
+    bar::height_dp(text_sp, if pinyin == JNI_FALSE { ReadingStyle::Off } else { ReadingStyle::Pinyin }, percent)
+}
+
+extern "system" fn padding_dp(_: *mut JNIEnv, _: jclass, text_sp: jint) -> jint {
+    bar::padding_dp(text_sp)
+}
+
+extern "system" fn english_slot(_: *mut JNIEnv, _: jclass, width: jint, trailing: jint) -> jint {
+    bar::english_slot(width, trailing)
+}
+
+extern "system" fn columns(_: *mut JNIEnv, _: jclass, landscape: jboolean) -> jint {
+    expanded::columns(landscape != JNI_FALSE) as jint
+}
+
+/// # Safety
+/// As [crate::touch_door::register].
+pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
+    let door = [
+        method(
+            b"cutAt\0",
+            b"(Lorg/fcitx/fcitx5/android/engine/rs/RustBar$Word;Ljava/lang/String;IFF)I\0",
+            cut as *mut c_void,
+        ),
+        method(b"fit\0", b"([IIIIIIIZZ)I\0", fit as *mut c_void),
+        method(b"spans\0", b"(II[FIZ[I)V\0", spans as *mut c_void),
+        method(b"height\0", b"(IZD)I\0", height_dp as *mut c_void),
+        method(b"padding\0", b"(I)I\0", padding_dp as *mut c_void),
+        method(b"slot\0", b"(II)I\0", english_slot as *mut c_void),
+        method(b"columnsAcross\0", b"(Z)I\0", columns as *mut c_void),
+    ];
+    // SAFETY: as above
+    unsafe {
+        let word = ((**env).FindClass.unwrap())(env, c"org/fcitx/fcitx5/android/engine/rs/RustBar$Word".as_ptr());
+        if word.is_null() {
+            return false;
+        }
+        let Some(ids) = Ids::of(env, word) else { return false };
+        IDS.get_or_init(|| ids);
+        bind(env, c"org/fcitx/fcitx5/android/engine/rs/RustBar", &door).is_some()
+    }
+}

@@ -1,0 +1,1500 @@
+cangjie english shuangpin	shuangpin	7
+wubi cangjie	wubi	3
+stroke	pinyin	0
+	pinyin	3
+pinyin shuangpin cangjie stroke wubi english	cangjie	2
+shuangpin	pinyin	2
+english cangjie pinyin stroke	stroke	6
+english stroke wubi cangjie pinyin	cangjie	4
+shuangpin wubi pinyin stroke english	stroke	8
+cangjie english shuangpin	pinyin	1
+stroke cangjie english	english	3
+cangjie pinyin shuangpin wubi	pinyin	4
+stroke shuangpin	shuangpin	7
+english stroke shuangpin pinyin cangjie	pinyin	5
+shuangpin	shuangpin	3
+stroke	pinyin	7
+english wubi cangjie	cangjie	6
+english cangjie wubi pinyin shuangpin	english	2
+	pinyin	0
+cangjie pinyin	pinyin	0
+wubi	wubi	0
+english wubi pinyin cangjie stroke	cangjie	5
+shuangpin wubi	wubi	7
+shuangpin english stroke	pinyin	4
+shuangpin english stroke cangjie	english	2
+wubi shuangpin english cangjie pinyin	english	4
+pinyin	pinyin	2
+english shuangpin pinyin wubi stroke cangjie	shuangpin	8
+wubi english cangjie	wubi	4
+cangjie stroke pinyin english wubi	english	3
+wubi	wubi	4
+shuangpin wubi stroke cangjie	pinyin	6
+cangjie	pinyin	1
+wubi english stroke cangjie	english	8
+cangjie wubi shuangpin pinyin english stroke	wubi	1
+stroke shuangpin wubi cangjie pinyin	shuangpin	0
+shuangpin stroke	stroke	6
+english shuangpin cangjie wubi	shuangpin	7
+	pinyin	3
+cangjie	pinyin	5
+stroke	pinyin	1
+stroke pinyin english wubi	stroke	2
+pinyin cangjie	pinyin	6
+stroke pinyin wubi english shuangpin	pinyin	8
+stroke	stroke	8
+wubi	wubi	0
+	pinyin	3
+shuangpin cangjie	shuangpin	1
+shuangpin wubi english pinyin	pinyin	3
+cangjie pinyin stroke shuangpin	stroke	0
+	pinyin	6
+stroke wubi	pinyin	4
+shuangpin stroke	pinyin	3
+wubi pinyin stroke english cangjie	pinyin	0
+stroke wubi shuangpin pinyin english cangjie	cangjie	5
+	pinyin	7
+wubi cangjie stroke english	pinyin	1
+english pinyin	pinyin	7
+	pinyin	3
+english	english	4
+	pinyin	2
+cangjie english	english	8
+english shuangpin wubi cangjie stroke	cangjie	8
+english shuangpin stroke pinyin cangjie wubi	stroke	2
+cangjie shuangpin pinyin english stroke	pinyin	3
+english shuangpin wubi cangjie stroke	wubi	6
+english stroke	pinyin	1
+wubi cangjie pinyin	cangjie	6
+shuangpin cangjie pinyin stroke english	english	6
+english stroke wubi cangjie shuangpin	english	4
+shuangpin cangjie pinyin wubi english	english	8
+stroke	stroke	2
+pinyin wubi	pinyin	3
+stroke wubi	pinyin	4
+wubi english cangjie pinyin stroke	english	7
+english	pinyin	6
+shuangpin wubi	shuangpin	2
+stroke pinyin cangjie english wubi shuangpin	english	4
+pinyin	pinyin	4
+english stroke	english	1
+cangjie pinyin english wubi stroke shuangpin	stroke	8
+wubi cangjie stroke pinyin shuangpin	stroke	7
+pinyin	pinyin	7
+wubi shuangpin english stroke	wubi	7
+cangjie shuangpin pinyin stroke english wubi	cangjie	8
+stroke english pinyin wubi shuangpin cangjie	shuangpin	4
+english cangjie pinyin	pinyin	4
+cangjie english	cangjie	1
+stroke pinyin	stroke	4
+stroke	stroke	2
+english pinyin wubi stroke	pinyin	0
+english cangjie stroke pinyin shuangpin wubi	english	3
+wubi english pinyin stroke shuangpin	pinyin	0
+	pinyin	4
+cangjie wubi shuangpin english stroke pinyin	wubi	7
+pinyin	pinyin	2
+english cangjie stroke wubi pinyin shuangpin	stroke	8
+shuangpin stroke pinyin wubi english	pinyin	4
+cangjie shuangpin wubi stroke pinyin english	shuangpin	1
+	pinyin	6
+stroke pinyin english	pinyin	8
+cangjie english	cangjie	8
+shuangpin cangjie	cangjie	1
+shuangpin cangjie english pinyin wubi stroke	shuangpin	1
+cangjie wubi	pinyin	5
+wubi stroke cangjie	pinyin	1
+cangjie pinyin stroke	pinyin	6
+	pinyin	5
+stroke cangjie	cangjie	2
+english cangjie stroke	cangjie	8
+shuangpin	pinyin	3
+pinyin stroke english wubi	pinyin	4
+cangjie pinyin wubi stroke	pinyin	2
+english stroke wubi cangjie shuangpin	wubi	8
+stroke	stroke	2
+english stroke	pinyin	6
+shuangpin cangjie pinyin stroke english	pinyin	1
+english stroke cangjie pinyin wubi shuangpin	english	3
+wubi shuangpin stroke	stroke	7
+shuangpin	pinyin	8
+pinyin	pinyin	7
+wubi cangjie shuangpin stroke english	shuangpin	2
+cangjie shuangpin wubi	cangjie	2
+shuangpin	pinyin	1
+shuangpin	shuangpin	1
+pinyin wubi	pinyin	1
+wubi stroke pinyin english	pinyin	7
+pinyin stroke cangjie english wubi	wubi	8
+	pinyin	0
+pinyin english wubi shuangpin cangjie	pinyin	3
+wubi	pinyin	8
+	pinyin	6
+cangjie stroke shuangpin pinyin	stroke	3
+pinyin wubi cangjie shuangpin stroke english	wubi	4
+pinyin	pinyin	8
+	pinyin	8
+shuangpin cangjie english wubi pinyin	wubi	0
+wubi stroke cangjie english shuangpin	pinyin	0
+shuangpin pinyin stroke wubi cangjie	stroke	6
+cangjie wubi english shuangpin stroke pinyin	cangjie	5
+pinyin stroke wubi shuangpin cangjie	wubi	8
+shuangpin	shuangpin	6
+shuangpin pinyin cangjie	pinyin	8
+english stroke	stroke	8
+cangjie	cangjie	2
+shuangpin	pinyin	5
+shuangpin	pinyin	4
+english wubi stroke cangjie shuangpin	pinyin	0
+pinyin english stroke	pinyin	1
+pinyin	pinyin	8
+english shuangpin	english	3
+shuangpin pinyin	pinyin	5
+stroke english pinyin	pinyin	8
+	pinyin	7
+shuangpin cangjie wubi english stroke pinyin	stroke	3
+english wubi	pinyin	8
+stroke wubi shuangpin pinyin cangjie	stroke	0
+stroke english shuangpin pinyin wubi	english	8
+english	pinyin	0
+stroke wubi	wubi	6
+english	pinyin	2
+english shuangpin stroke	shuangpin	4
+shuangpin english cangjie	english	7
+wubi english pinyin stroke shuangpin cangjie	wubi	6
+wubi pinyin english cangjie shuangpin	english	4
+shuangpin stroke pinyin cangjie wubi	wubi	7
+	pinyin	0
+shuangpin cangjie stroke pinyin wubi english	pinyin	4
+stroke wubi	stroke	3
+stroke pinyin english cangjie	pinyin	1
+shuangpin stroke	stroke	3
+shuangpin stroke wubi cangjie english	english	0
+pinyin shuangpin wubi cangjie stroke english	english	4
+	pinyin	1
+pinyin stroke english shuangpin wubi	shuangpin	7
+	pinyin	8
+english shuangpin pinyin cangjie stroke	pinyin	8
+	pinyin	4
+wubi stroke	wubi	0
+cangjie stroke wubi	cangjie	5
+cangjie shuangpin stroke english pinyin	cangjie	0
+wubi	pinyin	3
+	pinyin	1
+pinyin wubi stroke cangjie shuangpin english	wubi	4
+shuangpin stroke wubi cangjie pinyin english	pinyin	1
+	pinyin	3
+stroke cangjie	pinyin	0
+wubi english stroke cangjie pinyin shuangpin	shuangpin	7
+shuangpin wubi english stroke cangjie	english	6
+stroke shuangpin wubi english pinyin cangjie	pinyin	7
+cangjie shuangpin stroke wubi english pinyin	cangjie	0
+cangjie pinyin stroke	pinyin	2
+cangjie pinyin shuangpin	cangjie	7
+cangjie	cangjie	8
+pinyin english cangjie wubi stroke shuangpin	english	4
+english cangjie shuangpin wubi stroke	stroke	8
+shuangpin wubi english	pinyin	0
+wubi cangjie shuangpin	pinyin	6
+pinyin	pinyin	6
+english pinyin wubi cangjie shuangpin	wubi	0
+wubi english pinyin stroke shuangpin	pinyin	1
+	pinyin	0
+pinyin wubi cangjie shuangpin english	wubi	5
+english stroke cangjie shuangpin wubi pinyin	cangjie	6
+shuangpin cangjie	cangjie	0
+cangjie stroke english shuangpin wubi	shuangpin	6
+stroke pinyin shuangpin	shuangpin	1
+cangjie pinyin	cangjie	0
+wubi stroke cangjie english pinyin shuangpin	shuangpin	7
+cangjie english pinyin	pinyin	8
+wubi pinyin cangjie shuangpin stroke	shuangpin	5
+english pinyin stroke	english	1
+shuangpin pinyin stroke	pinyin	2
+stroke shuangpin cangjie pinyin	shuangpin	3
+english shuangpin	english	0
+pinyin cangjie english	cangjie	6
+pinyin english	english	3
+stroke english wubi shuangpin pinyin cangjie	english	5
+shuangpin wubi	shuangpin	6
+english shuangpin	pinyin	6
+pinyin	pinyin	8
+cangjie wubi stroke	pinyin	3
+cangjie stroke shuangpin english wubi	english	7
+stroke english shuangpin cangjie	english	3
+english cangjie shuangpin wubi pinyin	wubi	2
+stroke cangjie	pinyin	1
+wubi cangjie pinyin english shuangpin stroke	shuangpin	2
+english stroke wubi shuangpin cangjie	shuangpin	3
+pinyin shuangpin stroke english	stroke	0
+shuangpin english cangjie	cangjie	7
+shuangpin stroke pinyin english cangjie	pinyin	8
+cangjie	pinyin	1
+cangjie wubi pinyin shuangpin	wubi	1
+english cangjie	english	5
+shuangpin pinyin english	english	3
+english shuangpin cangjie wubi stroke	english	3
+	pinyin	2
+wubi	wubi	4
+pinyin english shuangpin wubi cangjie	pinyin	5
+cangjie wubi english	wubi	3
+stroke wubi cangjie	pinyin	7
+english cangjie shuangpin pinyin wubi stroke	pinyin	2
+wubi english cangjie stroke pinyin	cangjie	7
+shuangpin	shuangpin	8
+shuangpin wubi pinyin stroke english cangjie	shuangpin	1
+wubi pinyin english shuangpin cangjie	pinyin	1
+pinyin stroke cangjie shuangpin	shuangpin	7
+pinyin	pinyin	0
+cangjie shuangpin english	english	4
+pinyin	pinyin	6
+	pinyin	8
+shuangpin cangjie wubi	wubi	0
+wubi stroke pinyin shuangpin	pinyin	6
+shuangpin pinyin wubi english cangjie	shuangpin	6
+pinyin	pinyin	1
+cangjie stroke english	english	1
+cangjie english stroke wubi	pinyin	3
+english pinyin stroke shuangpin cangjie	pinyin	3
+cangjie pinyin wubi shuangpin stroke english	shuangpin	2
+shuangpin	pinyin	2
+	pinyin	3
+	pinyin	1
+stroke shuangpin cangjie	cangjie	8
+pinyin english cangjie wubi	wubi	8
+english pinyin cangjie shuangpin wubi stroke	pinyin	2
+shuangpin stroke cangjie english	shuangpin	8
+	pinyin	4
+pinyin wubi	wubi	5
+shuangpin	pinyin	5
+wubi english pinyin shuangpin	english	1
+stroke pinyin shuangpin english wubi cangjie	cangjie	0
+english stroke cangjie	stroke	8
+	pinyin	7
+cangjie wubi shuangpin pinyin stroke english	pinyin	7
+english	pinyin	4
+stroke pinyin cangjie english shuangpin	pinyin	1
+stroke	stroke	4
+stroke	stroke	8
+english pinyin shuangpin	pinyin	8
+pinyin english cangjie	cangjie	7
+pinyin english cangjie	pinyin	3
+english stroke cangjie pinyin	stroke	2
+shuangpin cangjie pinyin	cangjie	3
+stroke wubi shuangpin cangjie pinyin english	cangjie	2
+wubi shuangpin cangjie pinyin stroke english	cangjie	2
+pinyin stroke wubi cangjie	pinyin	2
+wubi stroke english shuangpin cangjie pinyin	wubi	5
+wubi english cangjie	cangjie	7
+cangjie stroke pinyin wubi	stroke	8
+shuangpin wubi english stroke pinyin cangjie	pinyin	7
+wubi cangjie shuangpin stroke	shuangpin	7
+cangjie	cangjie	1
+english pinyin wubi	wubi	3
+pinyin wubi	pinyin	1
+shuangpin	shuangpin	8
+english wubi cangjie stroke pinyin	cangjie	3
+shuangpin	shuangpin	6
+shuangpin pinyin stroke wubi	pinyin	3
+pinyin stroke shuangpin english wubi cangjie	pinyin	0
+	pinyin	2
+cangjie shuangpin english wubi stroke	english	6
+stroke pinyin cangjie	pinyin	2
+pinyin stroke shuangpin english wubi	pinyin	8
+pinyin cangjie shuangpin wubi stroke english	shuangpin	8
+pinyin wubi english stroke cangjie	pinyin	6
+pinyin shuangpin english stroke	shuangpin	5
+stroke shuangpin wubi	stroke	4
+shuangpin pinyin cangjie	cangjie	2
+cangjie	pinyin	7
+wubi cangjie shuangpin stroke	stroke	5
+pinyin cangjie english	pinyin	1
+english stroke wubi	english	7
+cangjie pinyin stroke shuangpin english wubi	stroke	7
+english wubi shuangpin cangjie pinyin	shuangpin	1
+stroke pinyin wubi english	english	8
+wubi pinyin english shuangpin cangjie stroke	cangjie	4
+shuangpin cangjie stroke	stroke	2
+stroke shuangpin	stroke	0
+cangjie english stroke	cangjie	8
+stroke wubi pinyin	stroke	7
+english wubi pinyin	english	6
+stroke pinyin shuangpin wubi cangjie english	stroke	3
+	pinyin	6
+stroke pinyin english shuangpin cangjie	stroke	0
+pinyin	pinyin	4
+	pinyin	1
+cangjie	pinyin	4
+wubi stroke cangjie shuangpin	stroke	7
+	pinyin	2
+english shuangpin pinyin cangjie wubi stroke	pinyin	7
+cangjie shuangpin	pinyin	2
+cangjie stroke wubi shuangpin	cangjie	8
+	pinyin	2
+english	pinyin	2
+english wubi shuangpin pinyin cangjie	pinyin	0
+cangjie stroke pinyin shuangpin english	english	5
+cangjie english stroke shuangpin pinyin	pinyin	3
+shuangpin cangjie pinyin	cangjie	8
+english wubi	wubi	7
+english cangjie pinyin stroke wubi	wubi	4
+pinyin wubi stroke	stroke	8
+wubi english pinyin	english	5
+pinyin wubi	pinyin	0
+english stroke wubi pinyin shuangpin	stroke	3
+cangjie	pinyin	1
+cangjie stroke wubi pinyin shuangpin	pinyin	0
+stroke shuangpin cangjie wubi pinyin	pinyin	5
+shuangpin stroke english wubi cangjie pinyin	wubi	0
+pinyin english cangjie stroke shuangpin wubi	wubi	0
+pinyin cangjie english shuangpin wubi	pinyin	2
+english cangjie wubi stroke shuangpin	stroke	2
+cangjie shuangpin	cangjie	2
+wubi shuangpin stroke english pinyin cangjie	stroke	6
+pinyin wubi shuangpin english stroke cangjie	english	8
+english pinyin wubi	wubi	6
+wubi	wubi	3
+shuangpin stroke pinyin wubi	shuangpin	2
+wubi stroke cangjie pinyin english shuangpin	cangjie	6
+	pinyin	6
+shuangpin wubi	pinyin	4
+english pinyin	pinyin	4
+english stroke pinyin shuangpin wubi	pinyin	2
+pinyin english cangjie wubi	pinyin	8
+pinyin stroke wubi cangjie	cangjie	6
+	pinyin	8
+cangjie wubi	wubi	1
+english pinyin shuangpin cangjie wubi stroke	pinyin	0
+shuangpin pinyin wubi	wubi	3
+wubi stroke	pinyin	6
+stroke wubi english cangjie pinyin shuangpin	english	2
+wubi shuangpin pinyin cangjie stroke	cangjie	7
+stroke cangjie wubi pinyin shuangpin english	pinyin	2
+cangjie stroke english	cangjie	7
+pinyin shuangpin cangjie	shuangpin	3
+english cangjie shuangpin	english	1
+wubi english stroke pinyin shuangpin	pinyin	6
+shuangpin stroke wubi pinyin cangjie english	shuangpin	3
+shuangpin cangjie wubi	wubi	8
+pinyin	pinyin	4
+	pinyin	7
+pinyin cangjie stroke wubi shuangpin english	cangjie	1
+stroke	stroke	7
+cangjie	pinyin	6
+cangjie english pinyin	pinyin	1
+cangjie stroke shuangpin english wubi pinyin	shuangpin	3
+stroke wubi	stroke	5
+cangjie shuangpin stroke pinyin wubi	stroke	5
+shuangpin pinyin cangjie wubi	shuangpin	7
+shuangpin stroke	stroke	1
+wubi cangjie pinyin shuangpin stroke	pinyin	2
+cangjie english stroke pinyin	pinyin	4
+pinyin	pinyin	2
+english stroke pinyin shuangpin wubi cangjie	stroke	2
+stroke shuangpin pinyin	pinyin	2
+pinyin shuangpin english	shuangpin	1
+	pinyin	5
+stroke	pinyin	7
+stroke pinyin	pinyin	7
+stroke cangjie pinyin shuangpin	stroke	0
+wubi english pinyin	wubi	3
+pinyin shuangpin english stroke wubi	english	7
+pinyin shuangpin	pinyin	6
+shuangpin pinyin english cangjie	cangjie	5
+stroke wubi pinyin cangjie shuangpin english	stroke	3
+	pinyin	7
+wubi	pinyin	8
+wubi cangjie pinyin	pinyin	1
+	pinyin	5
+english shuangpin stroke cangjie pinyin	stroke	3
+pinyin wubi cangjie shuangpin	pinyin	8
+	pinyin	5
+wubi stroke	pinyin	4
+stroke	pinyin	5
+stroke english wubi cangjie	cangjie	7
+cangjie	pinyin	6
+stroke pinyin cangjie	pinyin	3
+cangjie english wubi pinyin	cangjie	3
+stroke	pinyin	5
+english shuangpin wubi cangjie pinyin	pinyin	5
+stroke shuangpin pinyin wubi cangjie english	wubi	3
+wubi stroke	wubi	7
+wubi shuangpin	wubi	7
+	pinyin	6
+shuangpin wubi pinyin	pinyin	1
+	pinyin	5
+wubi stroke	pinyin	8
+shuangpin	pinyin	2
+english	pinyin	1
+	pinyin	4
+cangjie pinyin english wubi stroke	pinyin	4
+shuangpin cangjie stroke english wubi pinyin	pinyin	4
+stroke pinyin cangjie shuangpin wubi	cangjie	3
+pinyin wubi shuangpin cangjie stroke	wubi	1
+stroke cangjie shuangpin pinyin	pinyin	0
+stroke wubi shuangpin english	wubi	5
+shuangpin stroke pinyin wubi cangjie	wubi	4
+pinyin cangjie stroke wubi shuangpin english	wubi	4
+	pinyin	3
+cangjie stroke wubi shuangpin english	cangjie	2
+	pinyin	7
+shuangpin stroke wubi cangjie english pinyin	cangjie	5
+pinyin stroke shuangpin english wubi	wubi	2
+stroke cangjie pinyin	stroke	7
+wubi stroke english shuangpin pinyin cangjie	shuangpin	5
+wubi cangjie english stroke shuangpin	pinyin	7
+pinyin	pinyin	5
+shuangpin stroke english	stroke	1
+shuangpin stroke wubi english cangjie pinyin	english	5
+	pinyin	4
+stroke wubi pinyin cangjie	cangjie	7
+cangjie english wubi pinyin shuangpin stroke	shuangpin	6
+pinyin stroke wubi shuangpin english cangjie	pinyin	5
+	pinyin	1
+	pinyin	8
+pinyin	pinyin	7
+shuangpin wubi	pinyin	6
+stroke pinyin english cangjie	english	1
+stroke english	english	3
+english wubi stroke shuangpin cangjie pinyin	english	5
+shuangpin wubi	shuangpin	7
+pinyin shuangpin english cangjie stroke	english	7
+shuangpin stroke	shuangpin	6
+cangjie pinyin stroke shuangpin english wubi	pinyin	2
+english pinyin	pinyin	6
+cangjie wubi pinyin stroke shuangpin english	wubi	3
+cangjie pinyin stroke shuangpin english wubi	stroke	6
+wubi cangjie stroke pinyin	stroke	3
+stroke wubi	wubi	7
+pinyin english	pinyin	1
+english	pinyin	1
+	pinyin	4
+	pinyin	3
+english	english	1
+english cangjie stroke shuangpin wubi	pinyin	6
+shuangpin	pinyin	7
+pinyin	pinyin	3
+	pinyin	4
+stroke pinyin wubi cangjie	pinyin	4
+wubi english shuangpin stroke cangjie pinyin	english	4
+stroke cangjie wubi	stroke	8
+wubi	wubi	4
+shuangpin wubi english	shuangpin	7
+wubi pinyin cangjie shuangpin	pinyin	8
+wubi pinyin	pinyin	0
+pinyin stroke shuangpin wubi cangjie english	pinyin	7
+	pinyin	3
+stroke cangjie pinyin	cangjie	1
+cangjie pinyin english wubi	wubi	6
+english	english	2
+english pinyin cangjie wubi	english	3
+shuangpin wubi pinyin english stroke cangjie	shuangpin	8
+	pinyin	0
+english pinyin cangjie shuangpin	cangjie	7
+shuangpin	pinyin	7
+shuangpin pinyin wubi	shuangpin	7
+shuangpin stroke pinyin wubi english	wubi	5
+cangjie pinyin wubi shuangpin	pinyin	7
+pinyin cangjie shuangpin stroke english wubi	stroke	4
+cangjie stroke wubi english	pinyin	1
+pinyin wubi stroke cangjie shuangpin	stroke	8
+pinyin stroke wubi cangjie shuangpin	stroke	6
+english pinyin stroke cangjie shuangpin	pinyin	1
+english wubi shuangpin cangjie pinyin	wubi	4
+wubi cangjie pinyin stroke english	pinyin	8
+pinyin wubi stroke cangjie shuangpin	pinyin	1
+	pinyin	7
+cangjie stroke english shuangpin wubi pinyin	shuangpin	3
+pinyin stroke	pinyin	2
+shuangpin	pinyin	1
+shuangpin stroke	pinyin	5
+cangjie pinyin	pinyin	7
+wubi	wubi	4
+shuangpin	shuangpin	1
+shuangpin wubi english pinyin stroke cangjie	wubi	0
+	pinyin	8
+shuangpin stroke english	english	6
+shuangpin wubi cangjie english pinyin	pinyin	1
+wubi cangjie shuangpin pinyin	pinyin	2
+wubi english stroke	pinyin	8
+pinyin stroke cangjie shuangpin	pinyin	5
+	pinyin	4
+wubi shuangpin pinyin cangjie stroke english	pinyin	2
+stroke wubi pinyin shuangpin	shuangpin	0
+	pinyin	2
+english	english	6
+	pinyin	8
+	pinyin	3
+pinyin stroke cangjie english	stroke	3
+shuangpin	pinyin	5
+wubi cangjie	cangjie	8
+wubi	pinyin	2
+shuangpin cangjie stroke wubi pinyin	stroke	3
+	pinyin	7
+cangjie wubi	pinyin	0
+shuangpin pinyin stroke wubi	pinyin	5
+english shuangpin cangjie pinyin stroke	cangjie	4
+pinyin cangjie	pinyin	8
+shuangpin cangjie wubi stroke	shuangpin	3
+cangjie english	pinyin	3
+english pinyin shuangpin stroke wubi	english	4
+shuangpin stroke	pinyin	1
+wubi english cangjie pinyin stroke	cangjie	4
+pinyin english cangjie shuangpin stroke	shuangpin	1
+stroke pinyin english wubi cangjie shuangpin	shuangpin	8
+shuangpin cangjie stroke english pinyin	shuangpin	4
+wubi english	wubi	1
+english cangjie	pinyin	5
+stroke wubi shuangpin	shuangpin	4
+pinyin stroke	pinyin	3
+pinyin wubi cangjie shuangpin english	shuangpin	4
+	pinyin	2
+wubi shuangpin cangjie stroke pinyin english	stroke	5
+shuangpin	pinyin	5
+	pinyin	3
+cangjie wubi pinyin shuangpin	pinyin	3
+stroke cangjie english pinyin	stroke	3
+shuangpin pinyin stroke cangjie english wubi	english	2
+	pinyin	1
+stroke pinyin wubi cangjie shuangpin english	shuangpin	4
+pinyin wubi cangjie shuangpin english	shuangpin	0
+cangjie english shuangpin pinyin wubi	cangjie	1
+	pinyin	8
+stroke shuangpin cangjie	stroke	4
+shuangpin stroke cangjie english	english	3
+wubi shuangpin pinyin cangjie english	pinyin	4
+stroke	pinyin	7
+cangjie shuangpin	shuangpin	6
+stroke pinyin	stroke	3
+pinyin shuangpin	pinyin	4
+stroke pinyin	stroke	8
+stroke english	stroke	6
+	pinyin	6
+wubi cangjie english	cangjie	5
+stroke wubi pinyin shuangpin	pinyin	8
+pinyin wubi english stroke	pinyin	8
+pinyin wubi english cangjie stroke shuangpin	pinyin	7
+pinyin wubi cangjie	pinyin	1
+cangjie wubi english	english	0
+pinyin english stroke	english	3
+wubi stroke shuangpin cangjie pinyin	wubi	7
+shuangpin wubi	pinyin	6
+pinyin	pinyin	1
+english wubi stroke pinyin	wubi	3
+cangjie stroke english pinyin shuangpin wubi	cangjie	6
+	pinyin	5
+shuangpin english stroke pinyin	pinyin	6
+wubi	pinyin	8
+cangjie pinyin	pinyin	1
+english cangjie shuangpin pinyin	shuangpin	0
+shuangpin cangjie stroke wubi english pinyin	stroke	3
+stroke pinyin english shuangpin cangjie wubi	wubi	0
+	pinyin	7
+stroke shuangpin english wubi	shuangpin	3
+pinyin wubi shuangpin	wubi	7
+stroke shuangpin	shuangpin	3
+pinyin english cangjie stroke wubi shuangpin	stroke	6
+pinyin stroke english shuangpin wubi	stroke	0
+shuangpin cangjie english wubi stroke pinyin	wubi	0
+	pinyin	1
+	pinyin	2
+	pinyin	8
+pinyin wubi stroke shuangpin cangjie english	cangjie	2
+	pinyin	5
+stroke shuangpin english cangjie	english	0
+pinyin english shuangpin stroke wubi	stroke	7
+english cangjie	english	3
+	pinyin	1
+shuangpin cangjie english pinyin wubi stroke	shuangpin	1
+shuangpin cangjie pinyin english	cangjie	8
+pinyin english cangjie wubi stroke shuangpin	pinyin	8
+pinyin shuangpin english	pinyin	0
+pinyin cangjie shuangpin	cangjie	4
+shuangpin wubi pinyin english stroke	pinyin	5
+english stroke shuangpin wubi pinyin	pinyin	5
+english pinyin	pinyin	8
+pinyin english wubi stroke cangjie shuangpin	stroke	8
+shuangpin wubi english	wubi	5
+pinyin shuangpin	pinyin	5
+pinyin english stroke shuangpin cangjie	pinyin	2
+wubi shuangpin pinyin english cangjie	english	4
+shuangpin pinyin wubi stroke english cangjie	pinyin	2
+cangjie pinyin english	english	6
+wubi shuangpin cangjie pinyin english	wubi	0
+pinyin wubi english cangjie	pinyin	3
+pinyin shuangpin cangjie	cangjie	7
+pinyin shuangpin stroke	stroke	8
+stroke wubi english	english	3
+pinyin shuangpin wubi cangjie english	wubi	6
+stroke wubi	wubi	3
+pinyin wubi shuangpin	pinyin	1
+shuangpin stroke	stroke	3
+	pinyin	0
+stroke wubi cangjie shuangpin english	shuangpin	7
+english shuangpin	english	8
+wubi cangjie shuangpin stroke english	stroke	2
+	pinyin	0
+	pinyin	0
+	pinyin	5
+pinyin shuangpin stroke wubi english cangjie	wubi	6
+shuangpin pinyin wubi stroke cangjie english	english	2
+cangjie wubi shuangpin stroke	wubi	7
+	pinyin	3
+cangjie english shuangpin wubi pinyin stroke	pinyin	4
+wubi pinyin	pinyin	5
+cangjie shuangpin	pinyin	3
+wubi shuangpin cangjie	wubi	1
+shuangpin stroke	stroke	4
+cangjie pinyin	pinyin	0
+stroke pinyin cangjie	stroke	7
+stroke english	stroke	8
+	pinyin	8
+pinyin stroke wubi	pinyin	8
+pinyin wubi shuangpin cangjie	pinyin	7
+	pinyin	4
+english stroke shuangpin wubi	english	3
+wubi cangjie pinyin stroke shuangpin	stroke	0
+	pinyin	5
+	pinyin	7
+cangjie wubi pinyin english	wubi	0
+wubi stroke cangjie shuangpin pinyin english	pinyin	6
+pinyin english stroke cangjie	stroke	5
+cangjie pinyin	pinyin	7
+cangjie shuangpin	pinyin	5
+stroke pinyin wubi english cangjie shuangpin	pinyin	1
+english pinyin stroke shuangpin cangjie wubi	shuangpin	5
+wubi shuangpin cangjie stroke english pinyin	pinyin	0
+stroke shuangpin	pinyin	6
+pinyin shuangpin cangjie	pinyin	5
+english	pinyin	4
+shuangpin pinyin	pinyin	2
+cangjie wubi english	cangjie	1
+	pinyin	3
+pinyin shuangpin english wubi cangjie	english	7
+pinyin english shuangpin	pinyin	8
+stroke	stroke	7
+english shuangpin stroke wubi pinyin cangjie	wubi	8
+wubi cangjie pinyin stroke	pinyin	4
+	pinyin	3
+	pinyin	7
+wubi cangjie	cangjie	2
+english shuangpin wubi stroke	pinyin	5
+english pinyin shuangpin stroke	english	1
+	pinyin	1
+cangjie pinyin stroke wubi shuangpin english	pinyin	4
+	pinyin	6
+cangjie stroke english wubi pinyin	wubi	6
+cangjie stroke english pinyin shuangpin	pinyin	2
+pinyin shuangpin cangjie	pinyin	2
+cangjie shuangpin english pinyin stroke	english	4
+pinyin wubi english cangjie shuangpin	shuangpin	6
+shuangpin	pinyin	0
+stroke english wubi	stroke	0
+	pinyin	6
+	pinyin	6
+shuangpin stroke	stroke	6
+wubi	wubi	3
+cangjie	cangjie	3
+	pinyin	2
+cangjie shuangpin	shuangpin	8
+english pinyin cangjie shuangpin wubi stroke	wubi	3
+english stroke cangjie wubi shuangpin	stroke	0
+english	english	6
+	pinyin	8
+wubi	wubi	1
+english shuangpin pinyin wubi cangjie	pinyin	3
+shuangpin wubi pinyin cangjie	pinyin	4
+stroke cangjie shuangpin wubi pinyin	cangjie	1
+	pinyin	0
+	pinyin	8
+english wubi shuangpin cangjie stroke	english	4
+pinyin wubi	pinyin	5
+pinyin cangjie stroke shuangpin english wubi	wubi	1
+pinyin stroke wubi cangjie shuangpin english	pinyin	7
+pinyin stroke shuangpin wubi	pinyin	8
+english	english	1
+english wubi	wubi	4
+pinyin shuangpin english	pinyin	8
+shuangpin	shuangpin	4
+english cangjie pinyin shuangpin	pinyin	8
+cangjie	cangjie	4
+stroke	pinyin	6
+shuangpin stroke english wubi cangjie	english	3
+stroke pinyin wubi shuangpin	wubi	4
+wubi stroke	pinyin	4
+pinyin cangjie english stroke shuangpin wubi	shuangpin	5
+english cangjie wubi shuangpin	pinyin	0
+	pinyin	0
+	pinyin	5
+wubi stroke	wubi	7
+	pinyin	6
+english stroke pinyin shuangpin	english	2
+shuangpin pinyin stroke	pinyin	8
+english wubi stroke	pinyin	8
+cangjie wubi	pinyin	1
+stroke english wubi pinyin	wubi	2
+english wubi	pinyin	8
+wubi cangjie shuangpin english	pinyin	8
+wubi pinyin shuangpin cangjie	pinyin	4
+english shuangpin wubi	english	2
+pinyin	pinyin	6
+	pinyin	1
+pinyin wubi english cangjie	wubi	8
+cangjie pinyin shuangpin stroke english	pinyin	2
+shuangpin wubi	wubi	7
+english pinyin	pinyin	1
+wubi	wubi	3
+cangjie shuangpin pinyin wubi stroke	pinyin	3
+shuangpin stroke wubi	shuangpin	0
+shuangpin stroke cangjie english wubi	english	4
+cangjie pinyin wubi shuangpin	shuangpin	7
+stroke pinyin cangjie	pinyin	8
+pinyin cangjie english	pinyin	3
+shuangpin english stroke wubi	english	1
+	pinyin	4
+english pinyin stroke cangjie	cangjie	0
+wubi pinyin cangjie	cangjie	0
+pinyin	pinyin	0
+english cangjie pinyin stroke wubi shuangpin	pinyin	3
+shuangpin english pinyin cangjie	shuangpin	0
+english shuangpin wubi	shuangpin	1
+english wubi stroke pinyin cangjie	wubi	5
+stroke	stroke	2
+shuangpin wubi english stroke cangjie pinyin	english	8
+shuangpin cangjie pinyin stroke english	stroke	0
+	pinyin	5
+	pinyin	4
+shuangpin	pinyin	3
+wubi english cangjie	english	1
+	pinyin	0
+cangjie english pinyin	pinyin	8
+wubi cangjie pinyin shuangpin stroke english	cangjie	1
+	pinyin	2
+pinyin stroke	stroke	4
+english pinyin shuangpin cangjie stroke	pinyin	3
+stroke english shuangpin wubi pinyin	shuangpin	4
+stroke english cangjie shuangpin	english	8
+	pinyin	3
+stroke cangjie shuangpin	stroke	2
+cangjie english pinyin wubi shuangpin	english	0
+english pinyin cangjie	pinyin	6
+english pinyin stroke shuangpin wubi cangjie	pinyin	8
+stroke wubi cangjie pinyin english shuangpin	english	0
+stroke english	pinyin	0
+stroke english	stroke	4
+	pinyin	6
+	pinyin	2
+cangjie pinyin english	pinyin	0
+cangjie	pinyin	5
+pinyin	pinyin	6
+stroke	pinyin	1
+english cangjie	english	8
+pinyin cangjie wubi	pinyin	4
+	pinyin	6
+pinyin cangjie wubi shuangpin stroke english	pinyin	1
+shuangpin stroke wubi cangjie english	pinyin	3
+pinyin stroke cangjie english	stroke	2
+stroke wubi pinyin cangjie shuangpin english	pinyin	7
+	pinyin	2
+shuangpin pinyin wubi english	pinyin	7
+stroke cangjie	cangjie	3
+pinyin shuangpin cangjie wubi english stroke	shuangpin	0
+	pinyin	8
+	pinyin	2
+english wubi	wubi	6
+	pinyin	6
+stroke pinyin shuangpin	pinyin	4
+	pinyin	6
+english pinyin stroke shuangpin	english	2
+pinyin stroke wubi shuangpin	shuangpin	4
+cangjie english shuangpin	shuangpin	0
+pinyin shuangpin cangjie	cangjie	2
+pinyin stroke shuangpin	pinyin	5
+shuangpin english	shuangpin	0
+english shuangpin wubi pinyin	english	7
+stroke shuangpin	shuangpin	3
+pinyin cangjie shuangpin stroke english wubi	stroke	6
+cangjie	pinyin	4
+shuangpin english stroke pinyin	pinyin	2
+	pinyin	3
+english	english	2
+english	english	6
+stroke english wubi pinyin shuangpin	shuangpin	6
+cangjie wubi english stroke pinyin	cangjie	4
+wubi english shuangpin cangjie stroke pinyin	pinyin	7
+pinyin english	pinyin	4
+cangjie pinyin wubi english stroke shuangpin	pinyin	0
+cangjie wubi english	wubi	8
+pinyin	pinyin	7
+pinyin english	pinyin	3
+english stroke shuangpin pinyin cangjie wubi	shuangpin	5
+wubi shuangpin	shuangpin	2
+english shuangpin cangjie stroke pinyin	shuangpin	7
+cangjie shuangpin english	pinyin	0
+	pinyin	0
+	pinyin	3
+cangjie stroke shuangpin wubi pinyin	pinyin	8
+stroke shuangpin pinyin cangjie	shuangpin	2
+english shuangpin pinyin cangjie wubi stroke	pinyin	0
+pinyin stroke shuangpin cangjie wubi	cangjie	4
+stroke	pinyin	5
+cangjie shuangpin stroke	stroke	4
+cangjie pinyin shuangpin wubi	shuangpin	4
+shuangpin wubi english stroke pinyin	wubi	8
+shuangpin wubi cangjie english pinyin	cangjie	5
+shuangpin pinyin english cangjie wubi stroke	pinyin	7
+pinyin	pinyin	8
+english pinyin	pinyin	1
+shuangpin english cangjie	english	5
+wubi english stroke cangjie pinyin shuangpin	wubi	2
+	pinyin	0
+cangjie	pinyin	3
+cangjie english shuangpin pinyin stroke wubi	pinyin	4
+	pinyin	0
+shuangpin stroke	shuangpin	7
+pinyin shuangpin english wubi	pinyin	7
+stroke cangjie	cangjie	5
+wubi stroke pinyin shuangpin	wubi	5
+wubi	wubi	4
+shuangpin stroke	shuangpin	6
+wubi english pinyin stroke cangjie	wubi	0
+english stroke shuangpin cangjie wubi pinyin	pinyin	7
+shuangpin stroke wubi pinyin english	wubi	8
+stroke pinyin wubi shuangpin english	pinyin	3
+wubi	wubi	4
+shuangpin stroke cangjie pinyin	shuangpin	2
+cangjie pinyin wubi	cangjie	2
+pinyin wubi stroke	wubi	6
+wubi pinyin	pinyin	2
+english shuangpin	shuangpin	1
+	pinyin	3
+shuangpin stroke cangjie wubi pinyin	shuangpin	5
+pinyin cangjie	pinyin	4
+stroke shuangpin	pinyin	7
+	pinyin	0
+pinyin cangjie stroke english	stroke	3
+english cangjie shuangpin stroke pinyin	stroke	2
+english pinyin wubi	pinyin	5
+pinyin wubi english stroke	pinyin	8
+cangjie wubi	cangjie	6
+english wubi	english	3
+english cangjie	english	1
+	pinyin	2
+cangjie english stroke pinyin shuangpin wubi	shuangpin	1
+cangjie english pinyin	pinyin	1
+	pinyin	2
+shuangpin pinyin cangjie english wubi stroke	wubi	1
+stroke wubi english cangjie pinyin	english	4
+	pinyin	1
+shuangpin english stroke pinyin cangjie wubi	cangjie	0
+cangjie wubi shuangpin	wubi	4
+stroke pinyin wubi shuangpin cangjie english	pinyin	2
+wubi pinyin	pinyin	4
+pinyin wubi cangjie stroke english shuangpin	shuangpin	0
+	pinyin	3
+	pinyin	0
+pinyin wubi shuangpin cangjie	wubi	7
+english wubi	wubi	0
+wubi stroke pinyin shuangpin cangjie english	shuangpin	0
+cangjie	cangjie	1
+pinyin stroke	pinyin	7
+shuangpin pinyin wubi english stroke cangjie	shuangpin	8
+	pinyin	2
+shuangpin pinyin stroke english	shuangpin	4
+english stroke	pinyin	4
+stroke pinyin cangjie english wubi	wubi	5
+pinyin stroke english cangjie shuangpin wubi	pinyin	3
+cangjie wubi shuangpin english	english	0
+wubi english cangjie shuangpin	cangjie	1
+pinyin	pinyin	0
+english	pinyin	8
+wubi english	pinyin	4
+wubi pinyin stroke cangjie shuangpin	stroke	3
+stroke	pinyin	8
+wubi pinyin shuangpin stroke english	pinyin	3
+pinyin wubi	wubi	1
+cangjie stroke shuangpin	shuangpin	3
+wubi pinyin	wubi	2
+wubi	wubi	7
+	pinyin	7
+wubi pinyin stroke cangjie	stroke	3
+english wubi stroke shuangpin pinyin	pinyin	1
+shuangpin stroke english wubi	stroke	5
+pinyin stroke english	pinyin	8
+shuangpin stroke cangjie	pinyin	0
+	pinyin	3
+english pinyin wubi stroke cangjie shuangpin	pinyin	5
+stroke	stroke	5
+english	pinyin	2
+stroke cangjie wubi english	wubi	5
+wubi stroke shuangpin	pinyin	0
+pinyin stroke english shuangpin	shuangpin	8
+english pinyin stroke	stroke	1
+wubi english shuangpin cangjie pinyin	wubi	4
+cangjie pinyin stroke	stroke	5
+stroke	stroke	1
+shuangpin wubi	wubi	0
+english cangjie shuangpin	pinyin	0
+wubi stroke cangjie shuangpin pinyin	cangjie	0
+english cangjie shuangpin pinyin wubi	pinyin	4
+	pinyin	1
+shuangpin pinyin english stroke cangjie	pinyin	7
+	pinyin	4
+	pinyin	1
+pinyin	pinyin	7
+wubi	wubi	2
+	pinyin	3
+cangjie pinyin stroke wubi english shuangpin	wubi	0
+pinyin	pinyin	8
+pinyin english wubi cangjie	pinyin	6
+	pinyin	8
+cangjie shuangpin pinyin stroke	cangjie	3
+english stroke cangjie shuangpin wubi pinyin	pinyin	0
+	pinyin	3
+pinyin shuangpin cangjie stroke english	stroke	5
+stroke shuangpin wubi english cangjie pinyin	wubi	2
+stroke wubi english shuangpin	shuangpin	3
+shuangpin english cangjie stroke wubi	wubi	2
+	pinyin	6
+cangjie pinyin shuangpin wubi stroke	pinyin	2
+wubi english pinyin	pinyin	8
+pinyin wubi	pinyin	0
+	pinyin	5
+shuangpin cangjie	shuangpin	7
+wubi	wubi	4
+shuangpin stroke wubi pinyin english	pinyin	7
+cangjie shuangpin pinyin wubi	pinyin	6
+wubi shuangpin	wubi	3
+wubi shuangpin pinyin stroke	wubi	2
+pinyin stroke	stroke	7
+cangjie pinyin wubi stroke english	wubi	7
+stroke english pinyin wubi shuangpin	wubi	5
+stroke	stroke	0
+stroke cangjie	pinyin	6
+cangjie	pinyin	4
+cangjie pinyin wubi stroke english shuangpin	stroke	6
+	pinyin	2
+pinyin cangjie english shuangpin stroke	pinyin	8
+wubi stroke pinyin	pinyin	1
+stroke english	english	8
+stroke pinyin english shuangpin cangjie	cangjie	4
+pinyin cangjie english wubi	english	1
+stroke wubi pinyin english	stroke	2
+pinyin stroke wubi cangjie shuangpin english	wubi	2
+pinyin shuangpin english wubi	english	7
+cangjie shuangpin wubi english	shuangpin	5
+	pinyin	1
+pinyin english	pinyin	4
+wubi cangjie english	pinyin	2
+english	pinyin	8
+english stroke cangjie wubi pinyin shuangpin	pinyin	1
+stroke english	pinyin	1
+english shuangpin wubi pinyin	wubi	3
+	pinyin	7
+english pinyin shuangpin cangjie	pinyin	8
+wubi pinyin stroke shuangpin	stroke	4
+english stroke pinyin shuangpin cangjie	pinyin	0
+stroke	pinyin	5
+pinyin english	pinyin	0
+pinyin shuangpin cangjie stroke	stroke	0
+pinyin	pinyin	3
+english wubi cangjie shuangpin	wubi	1
+stroke cangjie	pinyin	4
+cangjie wubi stroke	stroke	3
+cangjie shuangpin	cangjie	8
+stroke shuangpin english cangjie pinyin wubi	wubi	0
+stroke cangjie english shuangpin wubi	shuangpin	1
+cangjie wubi stroke english pinyin	wubi	4
+english pinyin cangjie shuangpin stroke	pinyin	7
+shuangpin stroke english	english	2
+	pinyin	2
+cangjie stroke pinyin wubi english shuangpin	wubi	4
+	pinyin	1
+stroke pinyin shuangpin cangjie wubi english	stroke	2
+	pinyin	2
+	pinyin	7
+cangjie shuangpin pinyin	pinyin	4
+stroke pinyin wubi cangjie english shuangpin	pinyin	6
+stroke shuangpin	stroke	3
+pinyin shuangpin cangjie wubi english	shuangpin	4
+	pinyin	7
+english shuangpin	shuangpin	8
+cangjie pinyin	cangjie	6
+english shuangpin stroke wubi cangjie	stroke	3
+	pinyin	2
+stroke shuangpin cangjie pinyin english	pinyin	0
+english	english	2
+	pinyin	4
+stroke pinyin	pinyin	7
+	pinyin	8
+wubi english shuangpin stroke	wubi	5
+cangjie stroke shuangpin	pinyin	6
+shuangpin cangjie english pinyin	cangjie	2
+pinyin	pinyin	1
+pinyin wubi	wubi	8
+stroke	stroke	6
+english stroke shuangpin wubi cangjie	stroke	5
+shuangpin	shuangpin	8
+english	english	7
+wubi	pinyin	4
+shuangpin wubi	shuangpin	6
+english pinyin shuangpin	pinyin	0
+stroke cangjie wubi pinyin shuangpin	stroke	4
+english shuangpin	pinyin	1
+shuangpin stroke wubi pinyin	pinyin	7
+cangjie pinyin stroke wubi english shuangpin	wubi	2
+wubi shuangpin	wubi	2
+stroke wubi shuangpin cangjie english pinyin	wubi	8
+stroke pinyin shuangpin english	shuangpin	5
+pinyin	pinyin	8
+cangjie wubi	wubi	3
+stroke pinyin wubi english shuangpin	shuangpin	5
+	pinyin	3
+stroke cangjie pinyin english shuangpin	pinyin	5
+cangjie pinyin shuangpin	pinyin	0
+wubi pinyin stroke cangjie	cangjie	7
+shuangpin	shuangpin	1
+cangjie english	english	3
+english shuangpin cangjie wubi stroke pinyin	pinyin	8
+shuangpin wubi stroke cangjie	wubi	6
+shuangpin stroke	shuangpin	4
+shuangpin pinyin stroke	pinyin	2
+	pinyin	8
+stroke	stroke	3
+english wubi pinyin shuangpin stroke	wubi	6
+	pinyin	3
+	pinyin	4
+pinyin cangjie	cangjie	4
+shuangpin	pinyin	6
+wubi shuangpin english stroke pinyin cangjie	english	4
+cangjie shuangpin	cangjie	7
+	pinyin	2
+wubi english shuangpin pinyin	shuangpin	4
+wubi	pinyin	1
+stroke wubi cangjie pinyin shuangpin	wubi	3
+pinyin stroke english shuangpin wubi	pinyin	4
+shuangpin	shuangpin	0
+pinyin shuangpin stroke	stroke	4
+cangjie pinyin wubi stroke shuangpin	cangjie	4
+english	pinyin	3
+stroke wubi cangjie pinyin	wubi	7
+shuangpin pinyin cangjie	cangjie	0
+shuangpin stroke wubi cangjie pinyin	wubi	7
+cangjie english pinyin stroke wubi	stroke	6
+cangjie stroke english	stroke	2
+cangjie stroke english	pinyin	4
+	pinyin	6
+stroke shuangpin wubi english pinyin cangjie	wubi	4
+stroke wubi english cangjie	wubi	7
+pinyin english stroke cangjie wubi	english	2
+stroke cangjie english shuangpin wubi pinyin	wubi	4
+pinyin	pinyin	6
+	pinyin	8
+	pinyin	1
+pinyin shuangpin wubi stroke english cangjie	pinyin	5
+	pinyin	0
+wubi cangjie	wubi	8
+stroke pinyin shuangpin cangjie english	pinyin	6
+pinyin english stroke cangjie wubi	english	0
+cangjie pinyin shuangpin stroke	shuangpin	0
+cangjie english stroke shuangpin pinyin	pinyin	4
+	pinyin	6
+stroke cangjie shuangpin wubi english	shuangpin	6
+	pinyin	3
+shuangpin	shuangpin	4
+english stroke shuangpin wubi pinyin	stroke	8
+wubi english shuangpin cangjie stroke pinyin	cangjie	8
+shuangpin cangjie stroke english	english	3
+stroke	stroke	7
+shuangpin pinyin english wubi cangjie stroke	stroke	4
+stroke english	stroke	2
+cangjie wubi english pinyin	cangjie	3
+shuangpin	shuangpin	4
+cangjie	pinyin	6
+pinyin wubi	wubi	2
+	pinyin	7
+pinyin wubi shuangpin stroke english cangjie	english	7
+pinyin stroke english cangjie	english	0
+english	pinyin	2
+cangjie wubi pinyin shuangpin english	english	2
+stroke shuangpin cangjie english wubi	wubi	3
+pinyin	pinyin	2
+pinyin shuangpin english cangjie	english	0
+wubi cangjie stroke shuangpin pinyin	wubi	2
+pinyin english stroke shuangpin	pinyin	2
+english stroke	pinyin	8
+english	pinyin	2
+stroke	pinyin	3
+shuangpin english cangjie	cangjie	4
+english stroke cangjie pinyin shuangpin	stroke	5
+pinyin wubi cangjie english shuangpin stroke	shuangpin	1
+pinyin stroke	pinyin	4
+english	pinyin	7
+	pinyin	5
+stroke cangjie	stroke	8
+pinyin	pinyin	1
+	pinyin	6
+	pinyin	4
+	pinyin	3
+stroke shuangpin pinyin english	pinyin	2
+english	pinyin	8
+stroke shuangpin wubi cangjie english pinyin	cangjie	7
+english stroke wubi shuangpin	english	0
+pinyin	pinyin	1
+shuangpin cangjie wubi stroke	stroke	1
+cangjie stroke shuangpin english pinyin wubi	shuangpin	4
+pinyin cangjie wubi stroke	cangjie	2
+pinyin shuangpin stroke english wubi cangjie	pinyin	7
+	pinyin	1
+shuangpin wubi stroke	stroke	6
+	pinyin	0
+wubi stroke pinyin shuangpin english cangjie	wubi	8
+cangjie	pinyin	6
+stroke pinyin wubi	pinyin	7
+english wubi pinyin shuangpin cangjie	pinyin	5
+	pinyin	8
+cangjie shuangpin pinyin wubi english	pinyin	7
+	pinyin	7
+wubi english shuangpin cangjie	shuangpin	1
+shuangpin english stroke pinyin wubi cangjie	wubi	1
+english pinyin shuangpin	pinyin	1
+pinyin cangjie english	english	4
+	pinyin	8
+english	english	3
+english shuangpin stroke wubi pinyin	stroke	1
+wubi cangjie pinyin english	cangjie	4
+shuangpin wubi cangjie english stroke pinyin	cangjie	6
+	pinyin	7
+shuangpin pinyin stroke english wubi	pinyin	6
+	pinyin	8
+cangjie pinyin stroke english shuangpin wubi	pinyin	6
+	pinyin	6
+english cangjie shuangpin	cangjie	3
+	pinyin	7
+pinyin stroke wubi english shuangpin cangjie	pinyin	3
+	pinyin	3
+shuangpin cangjie pinyin	pinyin	1
+cangjie wubi shuangpin	wubi	7
+	pinyin	2
+english stroke pinyin	pinyin	5
+shuangpin pinyin wubi english	pinyin	0
+cangjie pinyin stroke wubi shuangpin	wubi	1
+	pinyin	5
+wubi cangjie shuangpin	cangjie	2
+cangjie pinyin	pinyin	8
+english cangjie wubi pinyin stroke	english	4
+pinyin wubi english cangjie stroke	pinyin	1
+pinyin stroke	stroke	6
+wubi pinyin english shuangpin	pinyin	7
+english cangjie pinyin shuangpin	cangjie	5
+english cangjie pinyin stroke	stroke	7
+cangjie stroke wubi pinyin english shuangpin	shuangpin	0
+english cangjie pinyin	pinyin	0
+english cangjie pinyin stroke	stroke	1
+shuangpin english pinyin cangjie wubi	english	2
+shuangpin cangjie	cangjie	2
+	pinyin	5
+english	english	1
+stroke english cangjie wubi shuangpin pinyin	cangjie	2
+wubi pinyin shuangpin	shuangpin	4
+wubi cangjie english	wubi	2
+	pinyin	1
+stroke english cangjie shuangpin wubi pinyin	pinyin	0
+pinyin	pinyin	4
+pinyin stroke shuangpin	pinyin	1
+wubi pinyin cangjie	pinyin	1
+english stroke shuangpin wubi	english	4
+stroke english wubi pinyin	wubi	0
+stroke wubi cangjie pinyin shuangpin	pinyin	0
+	pinyin	1
+pinyin stroke shuangpin	shuangpin	3
+pinyin english	pinyin	2
+shuangpin pinyin wubi english	english	8
+	pinyin	1
+cangjie	pinyin	7
+wubi pinyin stroke	pinyin	6
+wubi	pinyin	0
+shuangpin wubi	pinyin	3
+shuangpin	shuangpin	2
+pinyin cangjie english	english	0
+shuangpin pinyin wubi cangjie stroke	shuangpin	2
+english	english	6
+stroke english wubi pinyin	wubi	5
+english wubi pinyin stroke shuangpin	wubi	3
+shuangpin cangjie pinyin english	english	0
+pinyin cangjie stroke	pinyin	8
+cangjie pinyin wubi english shuangpin	pinyin	7
+cangjie pinyin stroke wubi shuangpin	stroke	2
+pinyin	pinyin	4
+shuangpin cangjie stroke pinyin english	pinyin	1
+stroke shuangpin english wubi cangjie pinyin	shuangpin	7
+wubi cangjie shuangpin pinyin english stroke	shuangpin	1
+cangjie stroke shuangpin english wubi	wubi	6
+cangjie pinyin stroke wubi english	pinyin	2
+pinyin cangjie english stroke	pinyin	1
+pinyin stroke english shuangpin cangjie	pinyin	1
+stroke shuangpin wubi pinyin cangjie english	cangjie	5
+pinyin stroke shuangpin english wubi cangjie	stroke	8
+stroke wubi pinyin cangjie	stroke	8
+english wubi shuangpin cangjie stroke	pinyin	0
+wubi shuangpin cangjie stroke english	stroke	7
+	pinyin	0
+pinyin cangjie shuangpin wubi stroke english	english	0
+stroke shuangpin	shuangpin	2
+stroke shuangpin english pinyin wubi	shuangpin	1
+stroke english wubi shuangpin pinyin cangjie	pinyin	3
+stroke english	pinyin	3
+shuangpin cangjie	cangjie	5
+wubi cangjie stroke pinyin shuangpin english	stroke	0
+wubi	pinyin	3
+english shuangpin cangjie wubi	cangjie	6
+cangjie stroke	pinyin	8
+english	english	0
+stroke english pinyin wubi	wubi	3
+pinyin shuangpin stroke english cangjie	shuangpin	8
+pinyin shuangpin cangjie stroke wubi english	cangjie	3
+shuangpin cangjie english stroke pinyin	pinyin	4
+shuangpin pinyin wubi	pinyin	3
+shuangpin	shuangpin	5
+english pinyin	pinyin	6
+stroke shuangpin cangjie english pinyin	pinyin	6
+	pinyin	6
+cangjie english	cangjie	0
+pinyin	pinyin	4
+wubi pinyin	wubi	7
+pinyin shuangpin english stroke wubi cangjie	english	0
+cangjie pinyin	cangjie	1
+cangjie shuangpin pinyin wubi english stroke	english	1
+cangjie pinyin	cangjie	1
+cangjie pinyin stroke english	cangjie	1
+shuangpin wubi pinyin cangjie	cangjie	2
+shuangpin stroke english pinyin	pinyin	4
+english pinyin wubi	english	2
+shuangpin stroke wubi	pinyin	2
+wubi pinyin shuangpin	pinyin	8
+english cangjie wubi stroke shuangpin pinyin	english	0
+wubi english cangjie	cangjie	0
+	pinyin	1
+english	english	1
+shuangpin	pinyin	2
+shuangpin wubi pinyin cangjie english	wubi	0
+stroke english pinyin cangjie wubi shuangpin	pinyin	3
+shuangpin english pinyin	english	1
+wubi shuangpin	shuangpin	5
+wubi	wubi	8
+cangjie pinyin	pinyin	8
+english cangjie pinyin shuangpin	pinyin	4
+	pinyin	3
+stroke	stroke	8
+shuangpin cangjie wubi pinyin english stroke	pinyin	0
+wubi pinyin english cangjie shuangpin stroke	pinyin	7
+	pinyin	4
+	pinyin	1
+pinyin stroke	pinyin	6
+shuangpin stroke pinyin english	stroke	0
+pinyin stroke english cangjie shuangpin wubi	shuangpin	2
+stroke cangjie english shuangpin	cangjie	3
+cangjie	pinyin	3
+pinyin wubi cangjie	pinyin	6
+stroke cangjie	cangjie	7
+shuangpin stroke pinyin wubi cangjie english	wubi	3
+english wubi cangjie	english	6
+pinyin	pinyin	3
+cangjie	pinyin	0
+english shuangpin	shuangpin	8
+pinyin english stroke	stroke	7
+english shuangpin wubi	shuangpin	7
+shuangpin pinyin cangjie wubi	pinyin	7
+stroke	pinyin	6
+wubi pinyin	pinyin	8
+wubi english shuangpin cangjie stroke	pinyin	4
+	pinyin	2
+wubi cangjie shuangpin stroke	wubi	0
+english cangjie pinyin wubi shuangpin stroke	shuangpin	3
+wubi cangjie stroke	stroke	0
+wubi cangjie pinyin	pinyin	7
+cangjie	pinyin	0
+pinyin cangjie	cangjie	5
+wubi cangjie english shuangpin pinyin	english	5
+cangjie	pinyin	3
+shuangpin cangjie pinyin	pinyin	3
+wubi stroke	pinyin	0
+	pinyin	5
+english shuangpin stroke wubi cangjie pinyin	pinyin	2
+pinyin wubi stroke cangjie shuangpin	pinyin	8
+stroke english shuangpin wubi	english	7
+	pinyin	2
+pinyin	pinyin	6
+cangjie english stroke pinyin shuangpin wubi	stroke	3
+cangjie shuangpin stroke	pinyin	7
+stroke pinyin	stroke	5
+shuangpin stroke cangjie english wubi	stroke	7
+english wubi stroke pinyin	stroke	3
+cangjie english wubi pinyin stroke shuangpin	wubi	7
+stroke pinyin english	pinyin	7
+wubi pinyin	pinyin	1
+pinyin cangjie stroke english shuangpin wubi	pinyin	8
+cangjie pinyin	pinyin	1
+stroke english wubi shuangpin	english	8
+	pinyin	6
+stroke pinyin	pinyin	8
+wubi english cangjie shuangpin pinyin stroke	pinyin	1
+wubi	pinyin	6
+cangjie english pinyin shuangpin	pinyin	4
+cangjie stroke shuangpin pinyin english wubi	pinyin	2
+cangjie english	pinyin	7
+cangjie pinyin wubi english shuangpin	shuangpin	1
+english cangjie shuangpin pinyin wubi stroke	shuangpin	5
+	pinyin	6
+wubi english stroke cangjie	english	6
+wubi english stroke	wubi	7
+pinyin	pinyin	1
+stroke pinyin english	pinyin	6
+shuangpin cangjie english wubi	wubi	1
+wubi	wubi	0
+shuangpin stroke	pinyin	4
+cangjie wubi english stroke pinyin shuangpin	pinyin	0
+stroke cangjie pinyin shuangpin english	stroke	5
+shuangpin stroke wubi english	english	7
+cangjie shuangpin pinyin stroke wubi english	shuangpin	7
+shuangpin english	english	4
+shuangpin english wubi pinyin stroke cangjie	english	1
+	pinyin	6
+pinyin english wubi shuangpin cangjie stroke	shuangpin	1
+	pinyin	2
+cangjie stroke pinyin english	stroke	2
+shuangpin stroke	stroke	7
+stroke english wubi shuangpin cangjie pinyin	cangjie	7
+shuangpin cangjie english stroke	stroke	0
+stroke shuangpin english pinyin	stroke	0
+	pinyin	0
+	pinyin	2
+english cangjie pinyin wubi	pinyin	2
+	pinyin	0
+cangjie english shuangpin	pinyin	6
+pinyin shuangpin	shuangpin	7
+pinyin shuangpin stroke english wubi cangjie	pinyin	1
+pinyin stroke cangjie wubi shuangpin english	pinyin	8
+	pinyin	4
+english cangjie shuangpin wubi pinyin	pinyin	7
+shuangpin cangjie	shuangpin	7
+stroke shuangpin cangjie wubi pinyin english	cangjie	3
+english wubi shuangpin pinyin	wubi	6
+stroke	stroke	1
+cangjie stroke pinyin english	stroke	4
+pinyin english shuangpin wubi stroke	wubi	0
+wubi pinyin	pinyin	7
+stroke shuangpin cangjie pinyin wubi english	pinyin	6
+english	pinyin	7
+stroke	stroke	8
+english shuangpin stroke wubi	english	8
+english wubi	english	1
+shuangpin cangjie	cangjie	1
+stroke english wubi cangjie	english	6
+pinyin english cangjie	english	1
+cangjie	pinyin	6
+shuangpin english wubi cangjie	cangjie	0
+stroke english pinyin	stroke	6
+shuangpin wubi english pinyin stroke	pinyin	7
+stroke shuangpin wubi english	pinyin	2
+stroke english pinyin shuangpin wubi cangjie	pinyin	0
+shuangpin	shuangpin	8
+cangjie english shuangpin wubi pinyin stroke	cangjie	3
+pinyin english stroke shuangpin cangjie	cangjie	0
+shuangpin cangjie	shuangpin	8
+cangjie shuangpin english stroke	shuangpin	0
+pinyin stroke	pinyin	8
+english shuangpin stroke cangjie wubi pinyin	wubi	6
+english shuangpin	english	4
+english	english	4
+pinyin	pinyin	8
+english stroke wubi	stroke	8
+wubi shuangpin stroke cangjie pinyin english	shuangpin	1
+stroke english cangjie	cangjie	5
+stroke cangjie english	cangjie	0
+english stroke pinyin wubi cangjie	english	6
+wubi	wubi	3
+english stroke	pinyin	6
+shuangpin	pinyin	2
+english cangjie pinyin stroke wubi	pinyin	3
+wubi cangjie english stroke pinyin	pinyin	5
+	pinyin	2
+	pinyin	3
+english pinyin shuangpin	english	6
+stroke english cangjie shuangpin pinyin	pinyin	8
+shuangpin stroke cangjie english wubi pinyin	shuangpin	4
+pinyin stroke wubi shuangpin cangjie english	english	6
+	pinyin	5
+shuangpin stroke	stroke	8
+cangjie stroke wubi english pinyin shuangpin	cangjie	5
+cangjie wubi english pinyin	cangjie	5
+shuangpin cangjie pinyin	pinyin	4
+english stroke cangjie shuangpin pinyin	shuangpin	0
+cangjie	pinyin	0
+pinyin	pinyin	1
+shuangpin cangjie stroke wubi english pinyin	shuangpin	3
+cangjie shuangpin wubi pinyin stroke english	shuangpin	8
+wubi stroke pinyin	wubi	1
+wubi stroke shuangpin pinyin	wubi	1
+wubi shuangpin cangjie stroke	wubi	2
+english wubi	pinyin	8
+pinyin stroke cangjie english wubi	stroke	8
+cangjie stroke	stroke	8
+stroke shuangpin	pinyin	3
+cangjie stroke wubi shuangpin	wubi	7
+wubi shuangpin english	pinyin	1
+pinyin shuangpin stroke wubi english cangjie	cangjie	8
+shuangpin	shuangpin	3
+cangjie wubi english	cangjie	0
+english	english	0
+	pinyin	5
+	pinyin	2
+shuangpin stroke wubi english	english	7
+cangjie	pinyin	3
+stroke pinyin english	pinyin	1
+cangjie	pinyin	4
+wubi shuangpin	wubi	0
+english stroke wubi cangjie pinyin shuangpin	english	7
+stroke english cangjie shuangpin pinyin	cangjie	6
+wubi stroke shuangpin cangjie	wubi	5
+pinyin	pinyin	2
+cangjie wubi shuangpin pinyin	pinyin	6
+stroke english shuangpin pinyin cangjie	english	0
+wubi pinyin	pinyin	2
+pinyin english wubi stroke cangjie	cangjie	3
+wubi cangjie english	english	5
+	pinyin	4
+	pinyin	3
+pinyin stroke wubi english cangjie	wubi	1
+wubi pinyin english stroke shuangpin	pinyin	2
+wubi pinyin	wubi	6
+shuangpin	shuangpin	5
+pinyin english cangjie stroke	pinyin	4
+stroke	pinyin	6
+stroke pinyin wubi shuangpin	stroke	5
+cangjie pinyin shuangpin wubi	shuangpin	1
+shuangpin stroke wubi pinyin	wubi	0
+wubi stroke cangjie	pinyin	4
+stroke shuangpin pinyin cangjie	cangjie	5
+stroke shuangpin wubi cangjie	shuangpin	8
+pinyin shuangpin stroke wubi cangjie english	wubi	1
+pinyin wubi stroke shuangpin	wubi	7
+english shuangpin pinyin cangjie	pinyin	0
+english pinyin wubi shuangpin	wubi	7
+shuangpin cangjie	shuangpin	6
+pinyin wubi english cangjie shuangpin stroke	shuangpin	8
+english cangjie	pinyin	5
+shuangpin stroke wubi english	stroke	2
+cangjie wubi pinyin shuangpin english	pinyin	0
+	pinyin	1
+stroke cangjie english	cangjie	5
+cangjie wubi stroke	pinyin	5
+pinyin shuangpin wubi stroke cangjie	pinyin	5
+stroke english	english	2
+shuangpin stroke wubi pinyin	stroke	7
+pinyin english	pinyin	8
+	pinyin	2
+wubi english pinyin shuangpin	wubi	3
+cangjie shuangpin wubi stroke english	cangjie	0
+pinyin wubi cangjie english stroke shuangpin	cangjie	2
+cangjie pinyin	pinyin	3

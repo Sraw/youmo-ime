@@ -8,9 +8,9 @@ import android.view.View
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.engine.rs.RustSceneBehavior
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
-import org.fcitx.fcitx5.android.input.scene.SceneBehavior
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.ui.main.settings.PlaceholderStrings
 import org.junit.Assert.assertEquals
@@ -56,7 +56,8 @@ class NumberKeyboardTest {
         val k = keyboard()
         val scene = KeyboardHarness.all(k).filterIsInstance<KeyboardCanvasView>().single().scene!!
         val lines = scene.keys.map { node ->
-            val now = SceneKeyDef.of(SceneKeyDef.onBoard(SceneBehavior.of(node), scene), node, object : SceneKeyDef.Table {})
+            val read = RustSceneBehavior.read(node)
+            val now = SceneKeyDef.of(SceneKeyDef.onBoard(read.does, scene), read.swiped, node, object : SceneKeyDef.Table {})
             val popups = now.popup.orEmpty().map { p -> (p as? KeyDef.Popup.Menu)?.items?.map { it.action }?.let { "menu $it" } ?: "$p" }.toSet()
             WiringSnapshot.line(node.id, now.shortcut, now.swipesBothWays, actions(now), popups, WiringSnapshot.layoutSound(now.systemSound), now.isSpace, now.isBackspace, k.sceneKey(node)!!.keyEnabled)
         }

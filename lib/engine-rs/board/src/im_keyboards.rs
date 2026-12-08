@@ -57,6 +57,24 @@ pub enum Layout {
     Stroke,
 }
 
+impl Layout {
+    /// In Kotlin's order.
+    pub const ALL: [Self; 12] = [
+        Self::Text,
+        Self::Pinyin14,
+        Self::Pinyin18,
+        Self::PinyinNine,
+        Self::Shuangpin18,
+        Self::Shuangpin14,
+        Self::ShuangpinNine,
+        Self::Shuangpin17,
+        Self::ZhuyinNine,
+        Self::ZhuyinFull,
+        Self::EnglishNine,
+        Self::Stroke,
+    ];
+}
+
 /// [ImKeyboard::Full] where never chosen; the tables share one choice `table`; a custom id missing from `customs` does
 /// not read.
 #[derive(Clone, Debug, Default)]

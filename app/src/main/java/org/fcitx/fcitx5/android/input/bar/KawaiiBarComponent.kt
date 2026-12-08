@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.bar
 
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
 import android.util.Size
 import android.view.KeyEvent
 import android.view.View
@@ -41,18 +42,18 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.rs.RustBar
+import org.fcitx.fcitx5.android.engine.rs.RustBarRules
+import org.fcitx.fcitx5.android.engine.rs.RustBarState
+import org.fcitx.fcitx5.android.engine.rs.RustCodeRowHeight
+import org.fcitx.fcitx5.android.engine.rs.RustExpandButton
+import org.fcitx.fcitx5.android.engine.rs.RustIdleBar
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.address.AddressStrip
 import org.fcitx.fcitx5.android.input.bar.ExpandButtonStateMachine.State.ClickToAttachWindow
 import org.fcitx.fcitx5.android.input.bar.ExpandButtonStateMachine.State.ClickToDetachWindow
 import org.fcitx.fcitx5.android.input.bar.ExpandButtonStateMachine.State.Hidden
-import org.fcitx.fcitx5.android.input.bar.KawaiiBarStateMachine.BooleanKey.CandidateEmpty
-import org.fcitx.fcitx5.android.input.bar.KawaiiBarStateMachine.BooleanKey.PreeditEmpty
-import org.fcitx.fcitx5.android.input.bar.KawaiiBarStateMachine.TransitionEvent.CandidatesUpdated
-import org.fcitx.fcitx5.android.input.bar.KawaiiBarStateMachine.TransitionEvent.ExtendedWindowAttached
-import org.fcitx.fcitx5.android.input.bar.KawaiiBarStateMachine.TransitionEvent.PreeditUpdated
-import org.fcitx.fcitx5.android.input.bar.KawaiiBarStateMachine.TransitionEvent.WindowDetached
 import org.fcitx.fcitx5.android.input.bar.ui.CandidateUi
 import org.fcitx.fcitx5.android.input.bar.ui.IdleUi
 import org.fcitx.fcitx5.android.input.bar.ui.TitleUi
@@ -77,7 +78,7 @@ import org.fcitx.fcitx5.android.input.keyboard.HandwritingMode
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
-import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
+import org.fcitx.fcitx5.android.input.keyboard.KeyHoldClock
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneTrace
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
@@ -97,11 +98,6 @@ import splitties.views.dsl.core.lParams
 import splitties.views.dsl.core.matchParent
 import java.util.concurrent.Executor
 import kotlin.coroutines.resume
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.hypot
-import kotlin.math.min
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 
 class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(),
@@ -152,22 +148,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     private var inlineSuggestionsJob: Job? = null
 
-    private var isClipboardFresh: Boolean = false
+    private val idle = RustIdleBar()
 
-    private var calculation: CalculationOffer? = null
-    private var isInlineSuggestionPresent: Boolean = false
-    private var isCapabilityFlagsPassword: Boolean = false
     private var capabilities = 0L
-    private var isKeyboardLayoutNumber: Boolean = false
-    private var isToolbarManuallyToggled: Boolean = false
-
-    // a password's toolbar open by default: folded by the menu key, kept so till the next field
-    private var isToolbarShut: Boolean = false
-
-    // the toolbar the user had open before folding a password's: open again from the next field on
-    private var isToolbarOpenPastShut = false
-
-    private var isNumberRowAsked = false
 
     // the global lastEntry may be set after the listeners are told, or be another's by then
     private var shownEntry: ClipboardEntry? = null
@@ -178,20 +161,14 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             if (!clipboardSuggestion.getValue()) return@OnClipboardUpdateListener
             imeScope.launch {
                 shownEntry = it
-                if (it.text.isEmpty()) {
-                    isClipboardFresh = false
-                } else {
+                if (it.text.isNotEmpty()) {
                     val masked = it.sensitive && clipboardMaskSensitive
-                    idleUi.clipboardUi.text.text = if (masked) {
-                        ClipboardEntry.BULLET.repeat(min(42, it.text.length))
-                    } else {
-                        clipboardPreview(it.text)
-                    }
+                    idleUi.clipboardUi.text.text = RustBarRules.clipPreview(it.text, masked)
                     // its pieces would show what the dots hide
                     idleUi.clipboardUi.offerSplit(!masked)
-                    isClipboardFresh = true
-                    launchClipboardTimeoutJob()
                 }
+                idle.copied(it.text.isEmpty(), SystemClock.uptimeMillis())
+                timeClipboard()
                 evalIdleUiState()
             }
         }
@@ -200,10 +177,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private val onClipboardSuggestionUpdateListener =
         ManagedPreference.OnChangeListener<Boolean> { _, it ->
             if (!it) {
-                isClipboardFresh = false
-                evalIdleUiState()
-                clipboardTimeoutJob?.cancel()
-                clipboardTimeoutJob = null
+                dropClip()
             }
         }
 
@@ -227,28 +201,24 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         }
     }
 
-    private fun launchClipboardTimeoutJob() {
+    private fun timeClipboard() {
         clipboardTimeoutJob?.cancel()
+        if (idle.wakeAt == KeyHoldClock.NEVER) return
         clipboardTimeoutJob = imeScope.launch {
-            delay(CLIPBOARD_ITEM_TIMEOUT_MS)
-            isClipboardFresh = false
-            clipboardTimeoutJob = null
+            delay(idle.wakeAt - SystemClock.uptimeMillis())
+            idle.dropClip()
             evalIdleUiState()
         }
     }
 
+    private fun dropClip() {
+        idle.dropClip()
+        timeClipboard()
+        evalIdleUiState()
+    }
+
     private fun evalIdleUiState(fromUser: Boolean = false) {
-        val newState = IdleUiPolicy.decide(
-            IdleUiPolicy.Inputs(
-                isNumberRowAsked = isNumberRowAsked, isClipboardFresh = isClipboardFresh, isInlineSuggestionPresent = isInlineSuggestionPresent,
-                isPasswordField = isCapabilityFlagsPassword, isNumberLayout = isKeyboardLayoutNumber,
-                // nothing of the toolbar's to show (ToolbarConfig.Layout.moreOnly)
-                isToolbarManuallyToggled = isToolbarManuallyToggled && !idleUi.moreOnly,
-                isCalculationPresent = calculation != null, isToolbarShut = isToolbarShut,
-            )
-        )
-        if (newState == idleUi.currentState) return
-        idleUi.updateState(newState, fromUser)
+        idle.decide(idleUi.moreOnly)?.let { idleUi.updateState(it, fromUser) }
     }
 
     private val hideKeyboardCallback = View.OnClickListener {
@@ -256,59 +226,22 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     }
 
     private val swipeDownExpandCallback = CustomGestureView.OnGestureListener { _, e ->
-        if (e.type == KeyGesture.GestureType.Up && !e.cancelled && e.totalY > 0) {
-            service.requestHideSelf(0)
-            true
-        } else false
+        RustBarRules.hides(e).also { if (it) service.requestHideSelf(0) }
     }
 
-    // Where the number row is allowed, the angle from the button's centre decides: within 45° of down
-    // hides the keyboard, any other shows the number row. Elsewhere a swipe mostly down hides it.
     private val swipeHideKeyboardCallback = CustomGestureView.OnGestureListener { v, e ->
         require(v is ToolButton)
-        if (IdleUiPolicy.offersNumberRow(isCapabilityFlagsPassword, isKeyboardLayoutNumber)) {
-            val dir = if (context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_LTR) 1 else -1
-            // `e.x` and `e.y` are relative to the view's top-left corner
-            val centerX = e.x - v.width / 2f
-            val centerY = e.y - v.height / 2f
-
-            val distance = hypot(centerX, centerY)
-            // the button is ↓, so apply -90 degrees offset
-            var angle = atan2(-centerX, centerY) * (180f / PI.toFloat())
-
-            when (e.type) {
-                KeyGesture.GestureType.Move -> {
-                    angle = if (angle in -45f..45f) {
-                        angle.coerceIn(-10f, 10f)
-                    } else abs(angle).coerceIn(90f - 10f, 90f + 10f) * dir
-                    // a theme's icon is no arrow to turn
-                    if (!v.themed) v.iconRotation = angle
-                }
-                KeyGesture.GestureType.Up -> {
-                    val handled = !e.cancelled && when (angle) {
-                        in -45f..45f if distance > v.swipeThresholdY -> {
-                            service.requestHideSelf(0)
-                            true
-                        }
-                        !in -45f..45f if distance > v.swipeThresholdX -> {
-                            if (!v.themed) v.iconRotation = 90f * dir
-                            askNumberRow(true)
-                            true
-                        }
-                        else -> false
-                    }
-                    v.iconRotation = 0f
-                    return@OnGestureListener handled
-                }
-                else -> {}
-            }
+        val rtl = context.resources.configuration.layoutDirection != View.LAYOUT_DIRECTION_LTR
+        val button = HideSwipe.Button(v.width, v.height, v.swipeThresholdX, v.swipeThresholdY)
+        val answer = RustBarRules.hideSwipe(e, button, idle.offersNumberRow, rtl)
+        // a theme's icon is no arrow to turn
+        if (!v.themed) answer.turn?.let { v.iconRotation = it }
+        when (answer.does) {
+            HideSwipe.Does.Hide -> service.requestHideSelf(0)
+            HideSwipe.Does.NumberRow -> askNumberRow(true)
+            null -> {}
         }
-
-        val swipedDown = abs(e.totalY) > abs(e.totalX) && e.totalY > 0
-        if (e.type == KeyGesture.GestureType.Up && !e.cancelled && swipedDown) {
-            service.requestHideSelf(0)
-            true
-        } else false
+        answer.does != null
     }
 
     private val addressStrip by lazy { AddressStrip(context, theme, service) }
@@ -321,36 +254,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 panelActions.dismiss()
                 // ⋯ itself, over a clipboard suggestion too
                 if (idleUi.moreOnly) return@setOnClickListener windowManager.attachWindow(StatusAreaWindow())
-                when (idleUi.currentState) {
-                    IdleUiPolicy.Display.Empty -> {
-                        isToolbarManuallyToggled = true
-                        evalIdleUiState(fromUser = true)
-                    }
-                    IdleUiPolicy.Display.Toolbar -> {
-                        // the first fold only: a later one would take the user's expand in this field for one elsewhere
-                        if (isCapabilityFlagsPassword && !isKeyboardLayoutNumber && !isToolbarShut) {
-                            isToolbarOpenPastShut = isToolbarManuallyToggled
-                        }
-                        isToolbarManuallyToggled = false
-                        isToolbarShut = true
-                        evalIdleUiState(fromUser = true)
-                    }
-                    else -> {
-                        isToolbarManuallyToggled = true
-                        // let go, or the next evaluation would take the toolbar back to it; one under a calculation or the
-                        // number row, not yet seen, kept
-                        if (idleUi.currentState == IdleUiPolicy.Display.Clipboard) {
-                            isClipboardFresh = false
-                            clipboardTimeoutJob?.cancel()
-                            clipboardTimeoutJob = null
-                        }
-                        idleUi.updateState(IdleUiPolicy.Display.Toolbar, fromUser = true)
-                    }
-                }
-                // reset timeout timer (if present) when user switch layout
-                if (clipboardTimeoutJob != null) {
-                    launchClipboardTimeoutJob()
-                }
+                idle.menuTapped(SystemClock.uptimeMillis())?.let { idleUi.updateState(it, fromUser = true) }
+                timeClipboard()
             }
             onButtonMade = { button, made ->
                 val action: ((View) -> Unit)? = when (button) {
@@ -372,29 +277,24 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 showToggle(button, made)
             }
             clipboardUi.suggestionView.apply {
-                fun dropSuggestion() {
-                    clipboardTimeoutJob?.cancel()
-                    clipboardTimeoutJob = null
-                    isClipboardFresh = false
-                    evalIdleUiState()
-                }
                 setOnClickListener {
                     shownEntry?.let {
                         service.commitOverEngine(it.text)
                         if (clipboardMoveUsedFirst) service.lifecycleScope.launch { ClipboardManager.used(listOf(it.id)) }
                     }
-                    dropSuggestion()
+                    dropClip()
                 }
                 setOnLongClickListener {
                     shownEntry?.let { windowManager.attachWindow(ClipboardChunksWindow(it.text, it.id, page = null)) }
-                    dropSuggestion()
+                    dropClip()
                     true
                 }
             }
             calculationUi.suggestionView.setOnClickListener {
-                calculation?.takeIf {
-                    it.stillThere(service.currentInputConnection?.getTextBeforeCursor(it.worked.sum.length, 0))
-                }?.worked?.let {
+                // the `=` deleted before its report, or a move no report told apart from a late one: the result would land wrongly
+                idle.calculation?.takeIf {
+                    service.currentInputConnection?.getTextBeforeCursor(it.sum.length, 0)?.toString() == it.sum
+                }?.let {
                     // replacing what is still there before the cursor: the editor may have moved on
                     if (calculationReplacesSum) service.commitOverEngine(it.result, replacing = it.sum)
                     else service.commitOverEngine(it.result)
@@ -429,11 +329,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         TitleUi(context, theme)
     }
 
-    private val barStateMachine = KawaiiBarStateMachine.new {
-        switchUiByState(it)
-    }
+    private val face = RustBarState(::switchUiByState)
 
-    val expandButtonStateMachine = ExpandButtonStateMachine.new {
+    val expandButton = RustExpandButton {
         when (it) {
             ClickToAttachWindow -> {
                 setExpandButtonToAttach()
@@ -537,7 +435,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         imeScope.launch { EngineState.englishSuggests.drop(1).collect { showToggles() } }
         ClipboardManager.lastEntry?.let {
             val now = System.currentTimeMillis()
-            if (now - it.timestamp < CLIPBOARD_ITEM_TIMEOUT_MS) {
+            if (RustBarRules.clipRecent(it.timestamp, now)) {
                 onClipboardUpdateListener.onUpdate(it)
             }
         }
@@ -557,20 +455,14 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     fun keyboardsRemade() {
         idleUi.remakeNumberRow()
         panelActions.dismiss()
-        isToolbarManuallyToggled = false
+        idle.keyboardsRemade()
         evalIdleUiState()
     }
 
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
         panelActions.dismiss()
-        isCapabilityFlagsPassword = capFlags.has(CapabilityFlag.Password)
+        idle.fieldStarted(capFlags.has(CapabilityFlag.Password))
         capabilities = capFlags.toLong()
-        isInlineSuggestionPresent = false
-        calculation = null
-        isNumberRowAsked = false
-        if (isToolbarShut && isToolbarOpenPastShut) isToolbarManuallyToggled = true
-        isToolbarShut = false
-        isToolbarOpenPastShut = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             inlineSuggestionsJob?.cancel()
             idleUi.inlineSuggestionsBar.clear()
@@ -616,7 +508,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     }
 
     private fun askNumberRow(asked: Boolean) {
-        isNumberRowAsked = asked
+        idle.askNumberRow(asked)
         evalIdleUiState(fromUser = true)
     }
 
@@ -645,9 +537,6 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     /** A key's shortcut (KeyShortcutRunner). */
     fun chooseKeyboard() = panelActions.chooseKeyboard(view)
 
-    // arranged on every start and input method
-    private var parsed: Pair<String, ToolbarConfig>? = null
-
     /** Not again as the 双拼 scheme changes: that changes which keyboards are offered, never whether any are. */
     private fun arrangeButtons() {
         val situation = ToolbarConfig.Situation(
@@ -657,16 +546,13 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             oneHanded = panelActions.oneHandedOffered,
             keyboards = panelActions.keyboardsOffered,
             handwriting = handwritingOffered(),
-            wordHint = WordHint.offered(im(), capabilities),
+            wordHint = RustBarRules.wordHintOffered(im(), capabilities),
             fullWidth = statusEntry(ToolbarButton.FullWidth) != null,
             punctuation = statusEntry(ToolbarButton.Punctuation) != null,
-            numberRow = IdleUiPolicy.offersNumberRow(isCapabilityFlagsPassword, isKeyboardLayoutNumber),
+            numberRow = idle.offersNumberRow,
         )
-        val stored = toolbarButtons.getValue()
-        val config = parsed?.takeIf { it.first == stored }?.second
-            ?: ToolbarConfig.parse(stored).also { parsed = stored to it }
         val moreOnly = idleUi.moreOnly
-        idleUi.arrange(config.layout(situation))
+        idleUi.arrange(RustBarRules.toolbar(toolbarButtons.getValue(), situation))
         if (idleUi.moreOnly != moreOnly) evalIdleUiState()
         showToggles()
         showCandidateHandwriting()
@@ -725,31 +611,28 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         arrangeButtons()
     }
 
-    /** Offered till the cursor leaves [at], the end of the sum's `=`. */
     fun offerCalculation(worked: Calculation.Worked, at: Int) {
-        calculation = CalculationOffer(worked, at)
+        idle.offer(worked, at)
         idleUi.calculationUi.text.text = "= ${worked.result}"
         evalIdleUiState()
     }
 
     private fun dropCalculation() {
-        if (calculation == null) return
-        calculation = null
-        evalIdleUiState()
+        if (idle.dropCalculation()) evalIdleUiState()
     }
 
     override fun onSelectionUpdate(start: Int, end: Int) {
-        if (calculation?.keeps(start, end) == false) dropCalculation()
+        if (idle.cursorMoved(start, end)) evalIdleUiState()
         addressStrip.refresh(start, end)
     }
 
     override fun onPreeditEmptyStateUpdate(empty: Boolean) {
-        barStateMachine.push(PreeditUpdated, PreeditEmpty to empty)
+        face.preedit(empty)
     }
 
     override fun onCandidateUpdate(data: HostEvent.Candidates) {
         candidateUi.dropPredictionsButton.visibility = if (data.predicting && data.candidates.isNotEmpty()) View.VISIBLE else View.GONE
-        barStateMachine.push(CandidatesUpdated, CandidateEmpty to data.candidates.isEmpty())
+        face.candidates(data.candidates.isEmpty())
     }
 
     override fun onWindowAttached(window: InputWindow) {
@@ -763,14 +646,14 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                     val back = window.returnTo
                     if (back != null) windowManager.attachWindow(back()) else windowManager.attachWindow(KeyboardWindow)
                 }
-                barStateMachine.push(ExtendedWindowAttached)
+                face.panelOpened()
             }
             else -> {}
         }
     }
 
     override fun onWindowDetached(window: InputWindow) {
-        barStateMachine.push(WindowDetached)
+        face.windowClosed()
     }
 
     private val suggestionSize by lazy {
@@ -787,7 +670,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         inlineSuggestionsJob?.cancel()
         val suggestions = response.inlineSuggestions
         if (suggestions.isEmpty()) {
-            isInlineSuggestionPresent = false
+            idle.inlineSuggestions(present = false)
             evalIdleUiState()
             idleUi.inlineSuggestionsBar.clear()
             return true
@@ -819,7 +702,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             }.awaitAll()
             idleUi.inlineSuggestionsBar.setScrollableViews(views)
         }
-        isInlineSuggestionPresent = true
+        idle.inlineSuggestions(present = true)
         evalIdleUiState()
         return true
     }
@@ -837,9 +720,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     companion object {
         /** 候选字号 is a preference read, so read once a view; the input view is remade when either changes. */
         fun heightDp(context: Context = appContext, percent: Double = SceneBar.heightPercent(context)): Int =
-            CandidateBarHeight.dp(ThemeManager.prefs.candidateTextSize.getValue(), EngineState.candidateReading.value, percent)
+            RustBar.heightDp(ThemeManager.prefs.candidateTextSize.getValue(), EngineState.candidateReading.value, percent)
 
-        fun candidatePaddingDp(): Int = CandidateSpacing.paddingDp(ThemeManager.prefs.candidateTextSize.getValue())
+        fun candidatePaddingDp(): Int = RustBar.paddingDp(ThemeManager.prefs.candidateTextSize.getValue())
 
         fun buttonWidthDp(context: Context = appContext): Int = maxOf(heightDp(context), MIN_TOUCH_DP)
 
@@ -848,11 +731,11 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
          * typed, so the keyboard keeps its height. Tall where [im] shows the syllable strip, thin elsewhere.
          * None when the row floats ([codeRowFloats]).
          */
-        fun preeditHeight(im: String?): Int = CodeRowHeight.keyboardDp(codeLayout(im), codeRowFloats())
+        fun preeditHeight(im: String?): Int = RustCodeRowHeight.keyboardDp(codeLayout(im), codeRowFloats())
 
-        fun stripHeight(im: String?): Int = CodeRowHeight.stripDp(codeLayout(im))
+        fun stripHeight(im: String?): Int = RustCodeRowHeight.stripDp(codeLayout(im))
 
-        fun showsStrip(im: String?): Boolean = CodeRowHeight.showsStrip(codeLayout(im))
+        fun showsStrip(im: String?): Boolean = RustCodeRowHeight.showsStrip(codeLayout(im))
 
         /** Also 输入框里, whose strip holds what stays out of the field. A preference read: the view is remade as it changes. */
         fun codeRowFloats(): Boolean = ThemeManager.prefs.codeRow.getValue() != CodeRowStyle.Embedded
@@ -861,26 +744,20 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             RustImKeyboards.layoutOf(im.orEmpty(), AppPrefs.getInstance().keyboard.imKeyboards(), EngineState.shuangpinScheme)
 
         fun preeditHeight(im: String?, chosen: ImKeyboards.Chosen, scheme: ShuangpinScheme): Int =
-            CodeRowHeight.dp(RustImKeyboards.layoutOf(im.orEmpty(), chosen, scheme))
+            RustCodeRowHeight.keyboardDp(RustImKeyboards.layoutOf(im.orEmpty(), chosen, scheme), floats = false)
 
         /** However short 候选字号 makes the bar. */
         const val MIN_TOUCH_DP = 40
 
         /** Fixed: in the button's 10 dp padding an icon shrank with the bar, to about 8 dp at 候选字号 14. */
         const val ICON_DP = 20
-
-        private const val CLIPBOARD_ITEM_TIMEOUT_MS = 30_000L
     }
 
     fun onKeyboardLayoutSwitched(isNumber: Boolean) {
-        isKeyboardLayoutNumber = isNumber
+        idle.layoutSwitched(isNumber)
         // 数字行 only where the keyboard has no digits
         arrangeButtons()
         evalIdleUiState()
     }
 
 }
-
-/** An emoji never cut in two. */
-internal fun clipboardPreview(text: String): String =
-    text.substring(0, text.offsetByCodePoints(0, min(42, text.codePointCount(0, text.length))))

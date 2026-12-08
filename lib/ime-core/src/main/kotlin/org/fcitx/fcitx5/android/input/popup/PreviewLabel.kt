@@ -48,7 +48,8 @@ object PreviewLabel {
         return Fit(ELLIPSIS, minSize)
     }
 
-    private val SPACES = Regex("\\s+")
+    // \p{Z}: in \s on Android, not on the JVM
+    private val SPACES = Regex("[\\s\\p{Z}]+")
 
     // [cut] when more than spaces went, to be told by the ellipsis
     private class Line(val body: String, val cut: Boolean) {

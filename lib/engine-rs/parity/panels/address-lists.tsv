@@ -1,0 +1,1000 @@
+163.com qq.com	.x-y.org .163.com	false
+例子.中国 163.com	.163.com	false
+x-y.org		false
+ασ.gr	.x.y .k.com .com	false
+x-y.org		false
+ασ.gr	.com.cn	false
+x.y com.cn	.ασ.gr	false
+k.com	.qq.com .x-y.org	false
+com.cn x-y.org qq.com 例子.中国	.x.y .x-y.org .com.cn	false
+	.例子.中国	false
+163.com ασ.gr		false
+163.com com.cn x.y	.x.y	false
+例子.中国	.x.y .k.com .com .x-y.org	false
+qq.com 例子.中国 ασ.gr		false
+a.b x.y	.x.y	false
+	.com .163.com	false
+		false
+x.y k.com	.k.com .qq.com	false
+		false
+		false
+	.x.y .ασ.gr .com.cn	false
+k.com qq.com	.com .x-y.org	false
+	.163.com .x-y.org	false
+例子.中国	.qq.com .ασ.gr	false
+x.y	.k.com .com	false
+a.b		false
+x-y.org com.cn	.qq.com	false
+k.com	.x.y	false
+	.k.com	false
+	.x-y.org	false
+x.y ασ.gr	.x.y	false
+ασ.gr	.com	false
+ασ.gr 例子.中国 qq.com	.x.y	false
+x-y.org qq.com x.y		false
+		false
+		false
+	.例子.中国	false
+		false
+例子.中国	.ασ.gr	false
+com.cn	.163.com .com .qq.com	false
+k.com qq.com	.qq.com	false
+a.b com.cn	.x.y .163.com	false
+		false
+x.y a.b	.163.com	false
+例子.中国	.qq.com	false
+x-y.org com.cn qq.com	.com.cn	false
+a.b		false
+163.com a.b com.cn	.163.com .x-y.org	false
+k.com a.b	.com .com.cn .163.com	false
+com.cn 例子.中国 k.com		false
+a.b	.x.y	false
+	.qq.com .163.com	false
+a.b qq.com	.ασ.gr .k.com .例子.中国	false
+x-y.org 例子.中国	.163.com	false
+a.b		false
+qq.com		false
+x-y.org	.x.y	false
+163.com	.k.com .com.cn	false
+ασ.gr	.qq.com	false
+qq.com ασ.gr		false
+x-y.org	.k.com	false
+com.cn		false
+qq.com	.163.com .ασ.gr .x-y.org .com.cn	false
+163.com	.qq.com	false
+	.com.cn .com .x-y.org	false
+x-y.org 163.com a.b	.163.com .例子.中国 .com	false
+	.x-y.org .com	false
+例子.中国 k.com qq.com		false
+k.com	.com	false
+		false
+	.com .x-y.org	false
+	.163.com .qq.com	false
+例子.中国 qq.com k.com	.x-y.org .com.cn .qq.com .ασ.gr	false
+	.163.com .com.cn	false
+com.cn x.y	.com.cn	false
+x-y.org ασ.gr	.com	false
+x.y qq.com		false
+qq.com com.cn a.b	.com.cn	false
+		false
+x.y	.ασ.gr .k.com .x.y	false
+	.qq.com .com .k.com	false
+	.com.cn .x.y	false
+		false
+x-y.org	.x-y.org	false
+x-y.org	.x.y	false
+x-y.org a.b	.x.y .ασ.gr	false
+qq.com	.x.y .com	false
+	.qq.com	false
+163.com x-y.org	.com	false
+com.cn	.k.com	false
+	.x-y.org	false
+	.com.cn .com	false
+x.y k.com	.ασ.gr	false
+	.163.com	false
+	.x.y	false
+com.cn		false
+a.b k.com	.ασ.gr .qq.com	false
+	.x.y .com.cn	false
+k.com	.com .k.com	false
+qq.com a.b 163.com		false
+k.com		false
+com.cn		false
+例子.中国		false
+qq.com x-y.org	.163.com .com	false
+ασ.gr a.b		false
+		false
+k.com 163.com	.com .qq.com	false
+163.com qq.com k.com	.x.y	false
+qq.com x.y	.com	false
+k.com qq.com x-y.org 例子.中国	.com	false
+		false
+163.com ασ.gr	.x-y.org	false
+a.b	.k.com .163.com .com.cn	false
+163.com	.x-y.org .com.cn	false
+qq.com		false
+163.com	.163.com .x-y.org	false
+x-y.org	.x-y.org .k.com	false
+a.b		false
+x-y.org com.cn	.ασ.gr .com	false
+com.cn a.b	.x-y.org	false
+163.com x.y com.cn	.com .qq.com .k.com	false
+		false
+	.com.cn	false
+	.x.y	false
+x.y	.com	false
+163.com com.cn qq.com		false
+x-y.org	.ασ.gr .k.com .com	false
+		false
+k.com		false
+x-y.org k.com		false
+ασ.gr 例子.中国 qq.com		false
+163.com		false
+ασ.gr	.x-y.org	false
+qq.com		false
+	.com.cn	false
+qq.com ασ.gr	.163.com	false
+a.b		false
+a.b	.x-y.org .qq.com	false
+qq.com	.com	false
+例子.中国	.x.y .例子.中国 .com.cn	false
+		false
+	.ασ.gr .com.cn	false
+k.com	.com .qq.com .x.y	false
+	.com .k.com	false
+k.com com.cn x-y.org 163.com		false
+163.com	.com .x.y	false
+qq.com x.y x-y.org a.b	.k.com	false
+163.com 例子.中国		false
+qq.com x.y	.x.y .例子.中国 .com	false
+qq.com		false
+x.y 例子.中国	.com	false
+ασ.gr	.例子.中国	false
+163.com		false
+163.com com.cn		false
+	.x-y.org .163.com .ασ.gr .com	false
+ασ.gr	.ασ.gr .com	false
+a.b	.163.com .k.com	false
+例子.中国 qq.com	.qq.com	false
+com.cn	.例子.中国 .163.com	false
+x-y.org		false
+x-y.org 163.com	.com	false
+		false
+	.com.cn .k.com	false
+163.com qq.com x-y.org		false
+		false
+	.例子.中国 .com .ασ.gr	false
+k.com x-y.org		false
+x-y.org	.x.y .qq.com .x-y.org	false
+x-y.org		false
+	.ασ.gr	false
+qq.com	.k.com	false
+例子.中国 x.y ασ.gr		false
+	.qq.com	false
+		false
+com.cn a.b	.x-y.org	false
+163.com	.com .163.com	false
+qq.com		false
+	.com	false
+x.y		false
+163.com		false
+	.com	true
+	.x-y.org	false
+qq.com		false
+	.例子.中国 .com	false
+	.com	false
+x-y.org	.ασ.gr	false
+	.qq.com .k.com	false
+k.com 例子.中国 163.com		false
+x-y.org k.com x.y	.qq.com	false
+	.x-y.org	false
+		false
+qq.com	.x.y .例子.中国	false
+qq.com		false
+例子.中国	.qq.com	false
+a.b		false
+a.b x-y.org	.x-y.org	false
+	.k.com .163.com	false
+com.cn k.com	.163.com	false
+x-y.org k.com	.com	false
+qq.com	.x-y.org .k.com	false
+		false
+qq.com	.com.cn .com	false
+		false
+a.b com.cn		false
+	.ασ.gr .x-y.org .com	false
+ασ.gr k.com	.k.com	false
+qq.com com.cn	.ασ.gr	false
+		true
+x.y		false
+x-y.org com.cn	.com.cn .ασ.gr .例子.中国	false
+com.cn x-y.org k.com	.ασ.gr .例子.中国	false
+		false
+	.com	false
+		false
+com.cn qq.com	.x-y.org .qq.com	false
+	.x-y.org .qq.com	false
+	.com.cn .例子.中国	false
+	.163.com	false
+ασ.gr x.y	.com.cn	false
+		false
+163.com a.b	.com.cn	false
+	.x.y .com.cn	false
+com.cn	.k.com .qq.com	false
+	.ασ.gr .163.com	false
+	.com.cn .x.y	false
+x-y.org qq.com	.163.com .x.y .k.com .qq.com	false
+qq.com		false
+ασ.gr	.x.y .com .qq.com	false
+	.k.com .x-y.org	false
+ασ.gr	.com	false
+163.com x-y.org qq.com		false
+例子.中国	.x-y.org	false
+x.y qq.com		false
+163.com		false
+k.com		false
+k.com x-y.org ασ.gr	.163.com .com	false
+x-y.org		false
+a.b qq.com	.qq.com .k.com .ασ.gr	false
+	.com	false
+a.b	.com	false
+	.com.cn	false
+qq.com	.x.y	false
+	.k.com .com	false
+k.com	.ασ.gr .qq.com	false
+	.x-y.org .qq.com	false
+com.cn ασ.gr qq.com		false
+	.163.com	false
+x-y.org x.y 163.com	.ασ.gr	false
+ασ.gr x.y	.例子.中国 .com.cn .com	false
+qq.com		false
+	.com.cn .x-y.org .k.com	false
+k.com	.com	false
+qq.com	.x-y.org .ασ.gr .x.y	false
+	.例子.中国	false
+x.y	.com.cn	false
+	.例子.中国	false
+qq.com x.y	.x-y.org .ασ.gr	false
+	.com.cn	false
+	.com	false
+		false
+qq.com	.com	false
+ασ.gr		false
+qq.com x.y	.com .k.com	false
+	.x.y	false
+com.cn qq.com	.例子.中国	false
+qq.com	.x-y.org	false
+	.com	false
+		false
+qq.com x-y.org	.x-y.org	false
+x.y a.b		false
+ασ.gr	.com	false
+	.com	false
+163.com com.cn k.com	.qq.com	false
+x.y	.com .x-y.org .163.com	false
+163.com	.com .ασ.gr	false
+qq.com x.y	.例子.中国 .com	false
+qq.com 163.com	.例子.中国 .qq.com .com	false
+	.x-y.org .163.com .com.cn	false
+com.cn		false
+com.cn a.b		false
+		false
+x.y x-y.org	.k.com .ασ.gr .例子.中国	false
+	.com	false
+例子.中国	.com .163.com	false
+ασ.gr a.b	.x-y.org	false
+	.ασ.gr .com .com.cn	false
+k.com x-y.org	.com .x.y .例子.中国	false
+	.163.com	true
+例子.中国 k.com		false
+x-y.org 163.com	.ασ.gr .k.com .com.cn	false
+		false
+x-y.org k.com		false
+	.com .例子.中国 .k.com	false
+	.com .x.y	false
+com.cn x-y.org	.x-y.org	false
+163.com ασ.gr	.com	false
+ασ.gr	.ασ.gr	false
+例子.中国 ασ.gr		false
+163.com		false
+		false
+a.b	.com.cn .k.com .com	false
+	.例子.中国 .ασ.gr	false
+x.y com.cn	.163.com .x.y	false
+		false
+a.b qq.com		false
+例子.中国 163.com	.k.com	false
+163.com qq.com	.x-y.org .x.y	false
+	.ασ.gr	false
+qq.com com.cn		false
+	.例子.中国 .x.y	false
+com.cn qq.com	.com.cn	false
+	.163.com .com.cn	false
+		false
+	.com .x.y	false
+	.k.com .x-y.org .163.com	false
+x.y		false
+x.y	.k.com	false
+	.k.com	false
+x.y x-y.org	.com	false
+163.com a.b qq.com		false
+qq.com		false
+x.y	.ασ.gr	false
+163.com		false
+	.163.com .qq.com .ασ.gr .com	false
+qq.com	.com .163.com	false
+		false
+		false
+com.cn	.x.y .qq.com .com.cn	false
+x-y.org 163.com		false
+x-y.org a.b com.cn	.x.y .qq.com	false
+163.com		false
+ασ.gr qq.com		false
+	.x-y.org .ασ.gr .qq.com .com.cn	false
+com.cn qq.com	.qq.com	false
+k.com		false
+	.com .163.com	false
+a.b	.qq.com .例子.中国	false
+163.com x.y	.例子.中国	false
+qq.com	.k.com	false
+x.y		false
+x-y.org k.com qq.com a.b com.cn		false
+x.y		false
+k.com	.例子.中国	false
+x-y.org	.com	false
+qq.com ασ.gr	.x.y .x-y.org	false
+qq.com	.x.y .qq.com	false
+	.x-y.org	false
+		false
+k.com qq.com	.k.com .ασ.gr	false
+x.y qq.com x-y.org 例子.中国	.com .k.com	false
+k.com x.y	.ασ.gr	false
+a.b	.com.cn	false
+a.b k.com 例子.中国		false
+	.qq.com	false
+	.x.y	false
+x.y qq.com ασ.gr		false
+		false
+		false
+ασ.gr	.com	false
+	.x-y.org .k.com .例子.中国	true
+x.y qq.com	.qq.com .163.com	false
+ασ.gr x-y.org k.com	.qq.com .com.cn	false
+a.b		false
+例子.中国		false
+	.ασ.gr	false
+qq.com	.qq.com .com.cn	false
+	.x-y.org .k.com	false
+ασ.gr qq.com 例子.中国	.com	false
+	.com	false
+x.y x-y.org		false
+		false
+x-y.org k.com a.b	.x.y	false
+	.例子.中国 .k.com	false
+		false
+k.com x.y x-y.org	.qq.com .163.com .ασ.gr	false
+例子.中国		false
+	.com .ασ.gr	false
+qq.com		false
+k.com x.y	.ασ.gr .例子.中国	false
+例子.中国		false
+a.b		false
+x-y.org qq.com	.com	false
+	.com .x-y.org	false
+a.b 163.com	.ασ.gr	false
+qq.com	.com.cn	false
+x.y qq.com	.x.y	false
+qq.com	.163.com .ασ.gr .com	false
+x.y a.b	.com.cn	false
+例子.中国 qq.com		false
+例子.中国 x.y 163.com a.b		false
+qq.com ασ.gr	.com.cn	false
+a.b com.cn x-y.org	.x.y	false
+com.cn x-y.org k.com	.ασ.gr	false
+com.cn	.qq.com .x-y.org	false
+com.cn 例子.中国	.ασ.gr	false
+qq.com 例子.中国	.x-y.org .com	false
+		false
+x.y a.b qq.com	.x-y.org .com	false
+a.b	.k.com	false
+163.com 例子.中国	.例子.中国	false
+ασ.gr k.com		false
+163.com k.com ασ.gr	.x.y .例子.中国 .163.com	false
+	.例子.中国 .com	false
+	.x.y .例子.中国	false
+	.com.cn	false
+		false
+		false
+	.com .x-y.org	false
+	.qq.com	false
+ασ.gr	.k.com .com.cn .例子.中国	false
+		false
+	.163.com .com.cn	false
+com.cn ασ.gr		false
+com.cn k.com	.qq.com .com .例子.中国	false
+qq.com k.com	.com	false
+qq.com 例子.中国	.com.cn .com	false
+		false
+k.com	.com.cn .com	false
+x-y.org		false
+k.com 例子.中国		false
+qq.com	.qq.com .com	false
+x.y k.com	.com	false
+		false
+	.ασ.gr .163.com	false
+	.x.y	false
+x-y.org x.y com.cn	.x-y.org .com	false
+例子.中国 k.com		false
+qq.com		false
+例子.中国 ασ.gr a.b	.ασ.gr	false
+		false
+x.y		false
+x-y.org		false
+	.com	false
+x.y 163.com	.com	false
+163.com x.y com.cn		false
+x.y	.com .163.com	false
+qq.com	.com	false
+a.b	.ασ.gr .com	false
+例子.中国	.x-y.org .com	false
+qq.com ασ.gr		false
+163.com	.qq.com .x-y.org .com.cn	false
+a.b qq.com x-y.org	.k.com .ασ.gr .com.cn	false
+163.com qq.com 例子.中国	.com.cn	false
+qq.com	.qq.com	false
+163.com 例子.中国	.com .k.com	false
+a.b	.ασ.gr .x-y.org	false
+例子.中国 com.cn	.163.com	false
+x.y	.com.cn	false
+qq.com		false
+qq.com 例子.中国	.com	false
+例子.中国	.com.cn .例子.中国	false
+	.com.cn .163.com	false
+com.cn x.y a.b	.例子.中国	false
+		false
+ασ.gr	.x.y	false
+x.y	.qq.com	false
+		false
+x.y a.b	.163.com	false
+	.x.y .ασ.gr	false
+		false
+qq.com a.b		false
+	.com	false
+com.cn qq.com	.com.cn	false
+163.com x-y.org	.ασ.gr	false
+k.com x-y.org com.cn	.ασ.gr .com.cn	false
+x.y qq.com	.qq.com	false
+		false
+163.com	.ασ.gr .x.y	false
+x.y ασ.gr	.com.cn	false
+qq.com com.cn	.例子.中国 .x.y	false
+x.y		false
+com.cn		false
+x-y.org x.y qq.com	.com.cn .例子.中国	false
+k.com qq.com		false
+163.com com.cn x.y x-y.org		false
+x.y	.例子.中国	false
+qq.com	.qq.com	false
+例子.中国	.163.com	false
+	.com.cn	false
+	.com.cn	false
+qq.com k.com	.com.cn	false
+ασ.gr	.x.y	false
+x-y.org		false
+a.b x-y.org	.ασ.gr	false
+x-y.org 例子.中国	.com.cn	false
+a.b x-y.org	.x-y.org .x.y .com.cn	false
+qq.com 例子.中国	.x.y	false
+163.com	.com	false
+a.b	.com.cn	false
+qq.com x-y.org		false
+qq.com x.y com.cn		false
+x-y.org qq.com		false
+ασ.gr	.k.com .ασ.gr	false
+		false
+		false
+com.cn	.com .163.com	false
+	.com	false
+qq.com	.com.cn	false
+	.com	false
+a.b		false
+k.com	.ασ.gr	false
+		false
+a.b	.例子.中国	false
+	.k.com .qq.com	false
+例子.中国 qq.com a.b	.k.com .com	false
+qq.com	.x.y	false
+ασ.gr	.ασ.gr	false
+a.b k.com		false
+163.com x.y	.com	false
+	.163.com	false
+a.b x.y x-y.org	.com	false
+ασ.gr com.cn	.ασ.gr .163.com	false
+x-y.org	.ασ.gr .例子.中国	false
+k.com	.x.y .qq.com .com.cn	false
+x-y.org a.b qq.com	.com	false
+x.y 例子.中国 qq.com	.k.com .qq.com	false
+x-y.org		false
+qq.com	.com	false
+k.com qq.com	.com.cn	false
+		false
+ασ.gr qq.com		false
+		false
+ασ.gr		false
+	.x.y .qq.com	false
+		false
+	.com.cn	false
+		false
+qq.com	.ασ.gr .com	false
+		false
+例子.中国	.com	false
+		false
+ασ.gr x-y.org qq.com	.x.y	false
+k.com x.y		false
+		false
+	.qq.com	false
+x.y qq.com		false
+	.ασ.gr .qq.com .k.com	false
+ασ.gr	.qq.com	false
+		false
+x.y x-y.org a.b		false
+a.b	.例子.中国 .163.com	false
+		false
+x-y.org	.ασ.gr	false
+163.com ασ.gr	.ασ.gr .163.com	false
+x-y.org a.b	.ασ.gr	false
+	.x.y .例子.中国	false
+qq.com	.k.com	false
+	.例子.中国	false
+	.com .x.y .k.com	false
+		false
+x.y		false
+	.x.y	false
+a.b x-y.org ασ.gr	.com	false
+		false
+163.com x-y.org		false
+	.x.y	false
+x.y a.b	.163.com .x.y	false
+qq.com		false
+com.cn		false
+	.例子.中国 .x-y.org	false
+163.com		false
+		false
+com.cn ασ.gr		false
+qq.com		false
+a.b k.com x-y.org		false
+ασ.gr		false
+ασ.gr		false
+	.x.y	false
+	.com	false
+	.com.cn	false
+k.com	.例子.中国	false
+qq.com a.b	.x-y.org .例子.中国	false
+		false
+com.cn		false
+x.y x-y.org ασ.gr		false
+k.com	.com .ασ.gr	false
+	.com	false
+		false
+	.com	false
+例子.中国	.x-y.org	false
+	.com .qq.com .com.cn	false
+		false
+qq.com a.b		false
+	.com .qq.com .x-y.org	false
+qq.com	.x.y .ασ.gr	false
+		false
+	.k.com .com	false
+例子.中国 k.com	.qq.com .com .例子.中国	false
+例子.中国	.ασ.gr	false
+163.com qq.com com.cn		false
+	.163.com .x-y.org	false
+		false
+ασ.gr	.k.com .例子.中国 .x-y.org	false
+163.com		false
+x.y 163.com qq.com com.cn	.qq.com .x.y	false
+com.cn x.y		false
+	.ασ.gr .x-y.org .x.y	false
+163.com a.b	.com .k.com .com.cn	false
+qq.com	.com	false
+qq.com	.163.com	false
+qq.com	.x-y.org	false
+例子.中国 qq.com		false
+	.com	false
+x-y.org qq.com		false
+a.b qq.com	.com .例子.中国 .x.y	false
+qq.com com.cn x-y.org		false
+x.y		false
+qq.com		false
+		false
+qq.com		false
+qq.com		false
+x-y.org ασ.gr com.cn	.ασ.gr	false
+		false
+	.com	false
+163.com	.k.com .qq.com	false
+163.com com.cn x-y.org qq.com	.例子.中国	false
+	.163.com	false
+x-y.org com.cn	.163.com .例子.中国	false
+x-y.org		false
+qq.com 163.com		false
+	.x-y.org .com.cn	false
+a.b k.com	.com	false
+	.com .x.y .x-y.org .com.cn	false
+163.com 例子.中国		false
+	.163.com	false
+ασ.gr x-y.org	.com .例子.中国	false
+x.y		false
+		false
+例子.中国 163.com	.com .ασ.gr	false
+例子.中国 qq.com		false
+	.ασ.gr .x.y	false
+		false
+例子.中国		false
+qq.com	.x-y.org	false
+		false
+ασ.gr 163.com		false
+ασ.gr	.x-y.org .qq.com .com.cn	false
+例子.中国	.com	false
+k.com ασ.gr x-y.org		false
+x-y.org	.com.cn	false
+x.y 例子.中国	.qq.com	false
+com.cn	.qq.com	false
+	.qq.com	false
+ασ.gr 例子.中国 x-y.org k.com		false
+	.com.cn .例子.中国	false
+ασ.gr qq.com		false
+		false
+k.com		false
+a.b		false
+qq.com		false
+		false
+ασ.gr	.com	false
+qq.com		false
+	.ασ.gr .com	false
+163.com 例子.中国 qq.com	.x-y.org .ασ.gr .com.cn	false
+qq.com	.com .例子.中国	false
+x-y.org	.k.com	false
+	.com.cn	false
+	.x-y.org .k.com .com	false
+163.com	.163.com	false
+	.com.cn .ασ.gr	false
+	.com	false
+	.k.com	false
+	.x.y	false
+a.b qq.com		false
+	.x.y	false
+k.com x-y.org		false
+k.com	.com.cn .ασ.gr	false
+163.com		false
+com.cn	.k.com	false
+	.com.cn .k.com	false
+	.ασ.gr .com	false
+com.cn qq.com ασ.gr k.com	.qq.com	false
+qq.com x.y	.com .ασ.gr	false
+qq.com x.y 163.com	.ασ.gr	false
+qq.com	.x.y	false
+163.com 例子.中国	.ασ.gr .x.y	false
+k.com qq.com ασ.gr	.k.com .com	false
+k.com	.qq.com	false
+x-y.org		false
+		false
+	.com .例子.中国	false
+		false
+	.qq.com	false
+例子.中国 qq.com		false
+163.com a.b		false
+	.qq.com .com	false
+		false
+例子.中国		false
+x-y.org	.com	false
+		false
+com.cn		false
+	.com .com.cn	false
+		false
+	.x-y.org	false
+	.例子.中国 .com	true
+		false
+x-y.org 163.com	.com.cn	false
+	.例子.中国	false
+com.cn	.com .x.y	false
+com.cn ασ.gr k.com	.x.y .qq.com	false
+a.b k.com	.k.com	false
+x-y.org a.b		false
+		false
+x-y.org ασ.gr		false
+	.com	false
+163.com qq.com	.x-y.org	false
+例子.中国 qq.com	.com .k.com	false
+	.x.y	false
+	.例子.中国 .ασ.gr	false
+qq.com 163.com		false
+ασ.gr	.com .qq.com	false
+x-y.org	.com	false
+	.ασ.gr .com.cn .k.com .163.com	false
+163.com		false
+x-y.org k.com 例子.中国		false
+x-y.org	.qq.com	false
+qq.com	.例子.中国	false
+k.com	.k.com .com.cn	false
+	.例子.中国 .com	false
+qq.com	.x.y .qq.com	false
+qq.com	.x-y.org	false
+		false
+ασ.gr		false
+	.ασ.gr	false
+	.163.com .k.com	false
+		false
+	.com	false
+		true
+x.y com.cn		false
+	.k.com .163.com	false
+com.cn	.qq.com	false
+x.y com.cn k.com	.163.com	false
+com.cn	.com.cn	false
+		false
+k.com x.y ασ.gr		false
+com.cn qq.com		false
+例子.中国	.com.cn	false
+	.k.com .com	false
+ασ.gr 163.com		false
+k.com	.qq.com .com	false
+		false
+x.y k.com		false
+k.com 163.com	.x.y	false
+ασ.gr		false
+例子.中国 qq.com		false
+	.x.y .com .例子.中国	false
+例子.中国		false
+qq.com	.x.y	false
+例子.中国		false
+		false
+163.com qq.com	.x-y.org	false
+x.y	.com .k.com	false
+x-y.org	.com	false
+a.b 例子.中国 ασ.gr k.com		false
+qq.com 例子.中国	.163.com .com	false
+x.y 163.com	.k.com .qq.com	false
+ασ.gr 例子.中国	.qq.com	false
+	.k.com .x.y .x-y.org	false
+qq.com com.cn	.com .x.y	false
+x-y.org	.k.com .qq.com .163.com	false
+163.com		false
+qq.com x-y.org	.com.cn .com	false
+x.y 例子.中国	.x-y.org	false
+	.com	false
+163.com qq.com	.com .ασ.gr	false
+例子.中国		false
+		false
+例子.中国	.com.cn .qq.com	false
+	.x.y	false
+	.com	false
+	.x.y	false
+例子.中国 ασ.gr	.x.y	false
+a.b	.x-y.org .com .163.com	false
+x.y		false
+		true
+	.com .x-y.org	false
+com.cn qq.com	.com	false
+		false
+	.com.cn .x.y	false
+	.x-y.org	false
+x.y k.com	.ασ.gr	false
+qq.com k.com		false
+	.k.com .x-y.org .ασ.gr	false
+x-y.org	.例子.中国	false
+	.x-y.org	false
+qq.com 例子.中国	.qq.com	false
+com.cn x-y.org qq.com	.qq.com .x-y.org	false
+	.x.y	false
+		false
+		false
+	.x.y .com .k.com .ασ.gr	false
+	.com.cn .k.com .x-y.org	false
+		false
+x.y	.163.com	false
+ασ.gr x.y	.com.cn	false
+a.b	.com	false
+		false
+ασ.gr x-y.org		false
+x.y ασ.gr k.com		false
+	.x-y.org .163.com	false
+a.b com.cn		false
+		false
+	.x.y .com .com.cn	false
+com.cn 163.com qq.com	.x.y	false
+qq.com	.163.com .com	false
+qq.com	.k.com	false
+ασ.gr	.x.y	false
+ασ.gr x-y.org	.com	false
+qq.com	.ασ.gr .x-y.org	false
+	.com.cn	false
+	.com.cn .k.com .qq.com	false
+163.com ασ.gr qq.com	.k.com	false
+		false
+163.com com.cn	.例子.中国	false
+例子.中国	.x-y.org .x.y	false
+x-y.org	.x.y .x-y.org	false
+	.com.cn .com	false
+qq.com ασ.gr 例子.中国		false
+qq.com	.com	false
+a.b	.例子.中国	false
+x-y.org qq.com		false
+x.y qq.com ασ.gr	.例子.中国 .x.y	false
+x.y	.x-y.org .例子.中国	false
+com.cn	.com .k.com	false
+	.x.y .例子.中国 .qq.com	false
+ασ.gr a.b	.qq.com	false
+	.例子.中国 .x-y.org	false
+x.y	.ασ.gr .com.cn	false
+a.b	.x-y.org .例子.中国	false
+qq.com	.x-y.org .k.com .x.y	false
+ασ.gr	.com .qq.com .k.com	false
+	.com .qq.com	false
+k.com 163.com	.k.com	false
+	.com.cn .com .k.com	false
+x-y.org	.k.com	false
+k.com a.b	.x.y	false
+ασ.gr a.b	.com	false
+例子.中国		false
+		false
+例子.中国		false
+	.com.cn	false
+163.com	.163.com	false
+x.y ασ.gr	.例子.中国	false
+k.com qq.com	.x.y	false
+a.b qq.com		false
+x.y com.cn		false
+qq.com	.例子.中国 .qq.com	false
+k.com	.x.y	false
+ασ.gr k.com		false
+		false
+	.163.com	false
+ασ.gr		false
+ασ.gr	.com	false
+qq.com	.例子.中国	false
+	.k.com .例子.中国	false
+	.com .x.y .ασ.gr .com.cn	false
+com.cn qq.com		false
+	.com	false
+	.例子.中国 .x.y .qq.com	false
+x.y	.k.com .例子.中国	false
+	.ασ.gr .x-y.org	false
+k.com		false
+qq.com		false
+x.y	.例子.中国	false
+k.com	.ασ.gr .k.com	false
+例子.中国	.ασ.gr .例子.中国	false
+	.x.y .k.com	false
+	.k.com .com	false
+例子.中国 k.com	.x-y.org .com	false
+	.163.com .例子.中国	false
+	.例子.中国	false
+a.b		false
+	.qq.com	false
+qq.com	.x-y.org .163.com .com.cn	false
+qq.com k.com	.k.com	false
+qq.com	.k.com .qq.com	false
+k.com com.cn	.ασ.gr	false
+a.b ασ.gr	.k.com .com	false
+		false
+x-y.org a.b qq.com	.例子.中国	false
+例子.中国		false
+	.com	false
+qq.com		false
+		false
+a.b k.com 163.com		false
+		false
+	.k.com .例子.中国	false
+ασ.gr com.cn qq.com	.x-y.org	false
+qq.com	.k.com	false
+163.com	.com.cn .163.com	false
+ασ.gr	.com .163.com .com.cn	false
+x.y 163.com		false
+例子.中国	.163.com	false
+		false
+	.例子.中国 .ασ.gr	false
+k.com	.com .x.y	false
+k.com	.com	false
+163.com a.b	.com.cn .x.y	false
+	.k.com .com.cn .com	false
+x.y	.ασ.gr .x-y.org	false
+163.com x-y.org com.cn	.com .k.com	false
+k.com qq.com 例子.中国	.例子.中国	false
+qq.com		false
+ασ.gr	.163.com	false
+		false
+163.com ασ.gr qq.com	.com .ασ.gr .x.y	false
+x-y.org	.x-y.org	false
+qq.com	.例子.中国	false
+	.163.com .x.y	false
+		false
+a.b com.cn qq.com		false
+qq.com		false
+x-y.org 163.com		false
+x-y.org 163.com a.b		false
+	.com .163.com	false
+x.y x-y.org k.com		false
+qq.com	.k.com .x.y	false
+163.com	.com .x.y	false
+	.com .ασ.gr .例子.中国	false
+x.y	.例子.中国	false
+com.cn		false
+x-y.org 163.com		false
+	.x.y	false
+		false
+x.y	.ασ.gr .163.com	false
+com.cn a.b	.例子.中国 .com	false
+例子.中国		false
+	.x.y .qq.com	false
+	.x-y.org .com .com.cn	false
+	.x-y.org	false
+com.cn		false
+qq.com	.x-y.org .com .qq.com	false
+	.com .163.com	false
+	.qq.com .com	false
+		false
+k.com	.com	false
+ασ.gr	.ασ.gr .com	false
+ασ.gr x.y	.例子.中国 .x.y	false
+com.cn	.ασ.gr	false
+	.qq.com .com	false
+ασ.gr k.com		false
+k.com	.x.y	false
+163.com k.com qq.com		false
+qq.com 163.com	.x.y .163.com	false
+	.qq.com	false
+例子.中国		false
+qq.com		false
+例子.中国	.com.cn .com	false
+com.cn qq.com		false
+a.b	.例子.中国 .x-y.org	false
+x.y	.com .k.com .x-y.org	false
+	.x.y	false
+qq.com	.com	false
+163.com	.例子.中国	false
+a.b		false
+	.x.y .com.cn	false
+		false
+例子.中国 com.cn	.qq.com	false
+163.com x-y.org	.com.cn	false
+qq.com 例子.中国 x-y.org	.k.com	false
+163.com qq.com com.cn	.ασ.gr .qq.com	false
+a.b	.k.com	false
+k.com	.例子.中国	false
+k.com		false
+		false
+	.ασ.gr .x.y	false
+	.x-y.org	false
+		false
+x.y x-y.org		false
+qq.com x-y.org		false
+com.cn x-y.org 163.com		false
+	.com	false
+qq.com	.k.com	false
+163.com ασ.gr	.com .k.com	false
+	.com	false
+ασ.gr	.qq.com	false
+	.qq.com .x-y.org .com	false
+		false
+x.y	.com .k.com	false
+a.b	.com .ασ.gr .com.cn	false
+ασ.gr	.x-y.org	false
+		false
+a.b k.com	.x.y	false
+x.y		false
+ασ.gr	.com	false
+com.cn		false
+	.com	false
+例子.中国 a.b qq.com	.com .com.cn	false
+163.com	.x.y	false
+qq.com x-y.org k.com		false
+x-y.org	.com	false
+例子.中国 x-y.org qq.com		false
+a.b	.x.y	false
+a.b	.com .k.com	false
+ασ.gr		false
+x-y.org	.ασ.gr	false
+x.y		false
+ασ.gr		false
+例子.中国	.com.cn	false

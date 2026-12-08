@@ -502,7 +502,7 @@ class BackupUatTest {
                 internal.rememberedAddresses.setValue("")
                 assertTrue((engines.learning(null, BackupOp.Restore(copy)) as BackupResult).ok)
                 assertEquals(AddressBook.MAX_ADDRESSES, AddressStore.book().addresses.size)
-                assertEquals(AddressBook.MAX_COUNTS, AddressStore.book().counts.size)
+                assertEquals(AddressBook.MAX_COUNTS, AddressStore.book().countsText.lines().size)
                 assertEquals(5_000, AddressStore.book().count("@${long}5000.com"))
             }
         } finally {

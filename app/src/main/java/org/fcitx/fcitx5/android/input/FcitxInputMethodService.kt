@@ -75,7 +75,9 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceProvider
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustAddressLearning
 import org.fcitx.fcitx5.android.engine.rs.RustBackspaceHold
+import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.engine.rs.RustClearedText
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
@@ -90,10 +92,8 @@ import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.KeyCodes
 import org.fcitx.fcitx5.android.host.SwitchReason
-import org.fcitx.fcitx5.android.input.address.AddressLearning
 import org.fcitx.fcitx5.android.input.address.AddressStore
 import org.fcitx.fcitx5.android.input.bar.Calculation
-import org.fcitx.fcitx5.android.input.bar.CalculationOffer
 import org.fcitx.fcitx5.android.input.cursor.CursorRange
 import org.fcitx.fcitx5.android.input.editing.CodePoints
 import org.fcitx.fcitx5.android.input.editing.ContextMemory
@@ -899,7 +899,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     /** Kept here because the bar is remade with the view. */
-    val addressLearning = AddressLearning()
+    val addressLearning = RustAddressLearning()
 
     fun putAround(before: Int, after: Int, text: String, cursor: Int) {
         if (editingSession.composing.isNotEmpty()) return
@@ -920,7 +920,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     /** Read off the field, however its digits got there; the editor has the commit by then, its commands in order. */
     private fun offerCalculation() {
-        val worked = CalculationOffer.read(
+        val worked = RustBarRules.calculation(
             fieldPolicy.sensitive,
             currentInputEditorInfo.isTypeNull(),
             CALCULATION_CHARS,

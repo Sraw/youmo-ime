@@ -1278,7 +1278,18 @@ class Device(Driver):
             if c and (want is None or any(want in x for x in c)):
                 return c
             time.sleep(0.3)
+        if want is not None:
+            self.evidence(f"要 {want}，候选是 {c}")
         return c
+
+    def evidence(self, note):
+        """what tells a tap the keyboard never got from one it got and did not type, into the run's directory"""
+        # the dispatcher keeps its last few events only: read first
+        queue = self.sh("dumpsys input | grep -A60 RecentQueue")
+        log = self.sh(f"logcat -d -v threadtime -t 8000 | grep -E \"InputDispatcher|InputMethod' publisher| $(pidof {PKG}) \"")
+        where = self.run.dir if self.run else OUT
+        name = f"{self.case.id if self.case else 'typed'}-{datetime.datetime.now():%H%M%S}.txt"
+        write_atomic(os.path.join(where, name), f"{note}\npreedit: {self.preedit()}\n\n{queue}\n{log}")
 
     def all_cands(self, pages=1):
         """the bar and the expanded list's first pages, the list closed again"""
@@ -2712,6 +2723,11 @@ def choose(d, title, option):
 
     def dialog(s):
         return s.find(rid="select_dialog_listview") or s.find(rid="alertTitle")
+
+    before = d._tapped_on
+    # as goto: a tap right after the page opened can be lost
+    if d.wait_changed(before) == before:
+        d.tap_text(title, after=0.2 if not SLOW else 1.0, owe=None)
 
     def opt(s):
         # the options in the dialog only: the row behind it shows the current value as its summary

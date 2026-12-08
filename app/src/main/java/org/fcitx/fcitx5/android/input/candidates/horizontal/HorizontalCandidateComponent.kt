@@ -16,10 +16,8 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.daemon.launchOnReady
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.host.HostEvent
-import org.fcitx.fcitx5.android.input.bar.ExpandButtonStateMachine.BooleanKey.ExpandedCandidatesEmpty
-import org.fcitx.fcitx5.android.input.bar.ExpandButtonStateMachine.TransitionEvent.ExpandedCandidatesUpdated
-import org.fcitx.fcitx5.android.input.bar.CandidateSpacing
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.candidates.CandidateViewHolder
@@ -64,10 +62,7 @@ class HorizontalCandidateComponent :
 
     private fun refreshExpanded(childCount: Int) {
         _expandedCandidateOffset.tryEmit(childCount)
-        bar.expandButtonStateMachine.push(
-            ExpandedCandidatesUpdated,
-            ExpandedCandidatesEmpty to (adapter.total == childCount)
-        )
+        bar.expandButton.updated(empty = adapter.total == childCount)
     }
 
     val adapter: HorizontalCandidateViewAdapter by lazy {
@@ -122,15 +117,9 @@ class HorizontalCandidateComponent :
     override fun onCandidateUpdate(data: HostEvent.Candidates) {
         val candidates = data.candidates
         val total = data.total
-        if (english) {
-            layoutManager.minWidth = view.width / ENGLISH_SLOTS - dividerDrawable.intrinsicWidth - gap
-            val grows = candidates.size >= ENGLISH_SLOTS
-            layoutManager.grows = { grows }
-        } else {
-            layoutManager.minWidth = 0
-            // stretched over the small leftover beside ⌄ only when more wait behind it: a short list that fits whole stays packed
-            layoutManager.grows = { shown -> CandidateSpacing.stretches(shown, total) }
-        }
+        layoutManager.english = english
+        layoutManager.minWidth = if (english) RustBar.englishSlot(view.width, dividerDrawable.intrinsicWidth + gap) else 0
+        layoutManager.total = total
         view.removeCallbacks(leadLater)
         if (data.leadIn > 0) {
             adapter.updateCandidates(candidates, total, -1)
@@ -144,9 +133,5 @@ class HorizontalCandidateComponent :
         if (candidates.isEmpty()) {
             refreshExpanded(0)
         }
-    }
-
-    companion object {
-        private const val ENGLISH_SLOTS = 3
     }
 }

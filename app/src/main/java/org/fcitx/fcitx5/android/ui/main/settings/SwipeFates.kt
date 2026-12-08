@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustCodeRowHeight
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.rs.RustScenes
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
@@ -185,7 +186,7 @@ object SwipeFates {
             return Size(s.dp(floating.widthDp.toDouble()), floating.keysHeightPx, floating.textScale.toDouble(), false, floating.resize.toDouble())
         }
         val handle = if (prefs.alwaysShowHandle.getValue()) s.dp(FloatingHandle.HEIGHT_DP.toDouble()) else 0
-        val height = KeyboardArea.keysHeight(s, CodeRowHeight.keyboardDp(codeRow, KawaiiBarComponent.codeRowFloats()), handle, rows = rows)
+        val height = KeyboardArea.keysHeight(s, RustCodeRowHeight.keyboardDp(codeRow, KawaiiBarComponent.codeRowFloats()), handle, rows = rows)
         val letters = board == KeyNames.QWERTY
         val splitting = style.splits
         val widthDp = KeyboardArea.widthDp(s, floating = false)

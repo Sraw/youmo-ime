@@ -1,0 +1,1500 @@
+0 字 b 2 9 42 57 false false true¦2 a  83 23 123 71 false true false	-1	2
+0 字 b 8 10 48 58 false false false¦1 字 b 49 11 89 59 false true false¦2 a  89 8 129 56 false false false	2	3
+0 a  2 18 42 66 true false true¦1 字  42 17 82 65 true true false	-1	-1
+1 字  42 14 82 62 true false true¦2 字 b 82 10 122 58 true true false¦3 字 b 122 23 162 71 true true false¦4 a b 162 10 202 58 false true false	-1	-1
+	-1	-1
+0 字 b 4 21 44 69 true false false¦2 字 b 85 13 125 61 true true false¦3 a  124 19 164 67 true true false¦4 字  165 8 205 56 false true false	0	0
+	-1	0
+0 字 b 6 19 46 67 false true false¦2 字  84 2 124 50 true false false	0	0
+0 a b 2 17 42 65 true true true¦3 字 b 122 18 162 66 true true false¦4 a  161 14 201 62 false true false	-1	-1
+0 字 b 4 13 44 61 false false true¦1 a b 44 14 84 62 true true false	-1	-1
+3 a b 125 24 165 72 false true true	-1	3
+1 a  44 16 84 64 false false false¦3 字  126 16 166 64 true false true	-1	-1
+0 a  6 15 46 63 true false false¦1 字 b 44 6 84 54 true false false¦2 a  84 14 124 62 false true false¦3 a b 125 5 165 53 false false true	-1	-1
+0 字  1 10 41 58 true false false¦1 字  41 9 81 57 false false true	-1	-1
+2 字 b 84 9 124 57 false true false	-1	1
+0 a b 6 3 46 51 true false true¦1 字  46 3 86 51 true false false¦2 字  87 13 127 61 false true true	-1	3
+0 a b 9 5 49 53 true true true¦1 字 b 49 11 89 59 false false false¦2 字 b 89 22 129 70 false true false	-1	2
+0 字 b 10 16 50 64 false true false	-1	-1
+0 字 b 10 13 50 61 true true false¦1 a  48 27 88 75 true true false¦2 字  88 21 128 69 false true false¦3 字 b 129 7 169 55 true false true	3	3
+0 字 b 4 9 44 57 false true false¦1 字 b 44 18 84 66 true false false¦2 a b 85 25 125 73 true true false¦3 字 b 125 20 165 68 true false false¦4 a  163 15 203 63 false false false	-1	-1
+	-1	-1
+	-1	-1
+0 a  5 8 45 56 false true false	-1	-1
+0 字  9 22 49 70 false false true¦1 a b 48 17 88 65 true true false	-1	2
+1 字  46 23 86 71 true false false	-1	-1
+0 a  2 14 42 62 false true true	-1	-1
+1 字 b 49 18 89 66 false false true	-1	0
+0 a  1 10 41 58 false true false¦3 字 b 120 7 160 55 false true false	-1	-1
+1 字 b 49 7 89 55 true true true	-1	1
+0 字  2 10 42 58 false true false¦1 字 b 41 20 81 68 true true false	-1	1
+0 字 b 10 16 50 64 true false false¦1 a  49 8 89 56 false true true¦2 字  89 20 129 68 false true true	-1	-1
+0 字 b 3 25 43 73 false true false	-1	-1
+	-1	-1
+0 a  3 13 43 61 false false true¦1 字  42 4 82 52 false true true	-1	2
+0 a  7 6 47 54 true false true¦1 字  47 11 87 59 false false true¦2 a  88 13 128 61 false true false	-1	3
+1 字  46 23 86 71 true true true¦2 字  88 14 128 62 false false true¦3 a  127 19 167 67 true true true	-1	-1
+0 a b 8 14 48 62 true true true¦1 a b 47 20 87 68 true false true	-1	-1
+0 a b 9 18 49 66 false false false¦1 a  48 21 88 69 true true true¦2 a b 89 18 129 66 false false false¦3 a b 129 20 169 68 false true true¦4 字 b 169 10 209 58 true true false	-1	0
+0 a b 7 16 47 64 false false false	-1	3
+0 字  6 23 46 71 true false false¦1 a  47 9 87 57 true false false¦2 a  86 15 126 63 true false true	-1	-1
+0 字  11 4 51 52 true false false	-1	-1
+0 字  2 13 42 61 true false true	-1	-1
+1 字  48 11 88 59 false true false¦2 a  88 14 128 62 false false true	-1	-1
+0 字 b 1 5 41 53 true true true	-1	-1
+0 a b 5 14 45 62 false true true¦3 a  127 25 167 73 true true false	-1	-1
+0 a  1 11 41 59 false false true¦1 字 b 42 13 82 61 false true true¦2 字 b 81 18 121 66 false true false	-1	-1
+2 a b 82 5 122 53 true true true¦4 字 b 162 13 202 61 false true false	2	2
+0 a b 5 6 45 54 false false false	-1	-1
+	-1	-1
+0 a  6 7 46 55 false true false¦1 a  47 5 87 53 false false true	1	-1
+0 a  5 12 45 60 false true true¦1 字 b 43 22 83 70 false false false	-1	-1
+0 a b 8 11 48 59 false true false¦2 字  89 14 129 62 true true true	0	0
+0 a  5 8 45 56 true true true	0	0
+1 a  45 21 85 69 false true true	-1	-1
+0 a b 5 10 45 58 false false false	-1	-1
+0 a  1 18 41 66 true false false	-1	-1
+1 字 b 50 21 90 69 true false true	-1	-1
+1 字 b 44 23 84 71 false false true	-1	-1
+0 字 b 7 6 47 54 true false true¦1 字  47 21 87 69 true false true	-1	-1
+0 a b 4 19 44 67 false true true¦2 a  84 21 124 69 true true false	0	0
+	-1	-1
+	-1	-1
+0 a  7 7 47 55 true false true¦1 a  48 12 88 60 true false false¦2 字  88 16 128 64 true true false	-1	-1
+0 字 b 2 19 42 67 true false false¦1 字 b 42 10 82 58 false true false	-1	-1
+0 字  6 16 46 64 true false true¦2 字  87 11 127 59 false true false	2	-1
+0 a  5 9 45 57 true false true	-1	-1
+1 字  50 15 90 63 true true true	-1	0
+1 字 b 44 18 84 66 false false true¦2 a b 82 20 122 68 true true true¦3 a  123 15 163 63 false false true¦4 a  163 20 203 68 false true true	-1	-1
+0 a b 3 15 43 63 false true true	0	0
+0 a b 9 13 49 61 false true true¦1 字 b 49 8 89 56 true false false	1	-1
+	-1	-1
+0 a  3 25 43 73 true false true¦1 字 b 45 8 85 56 false true true¦2 a  84 16 124 64 true true false¦4 a b 165 10 205 58 true true false	-1	-1
+0 a  6 26 46 74 true true false¦1 字 b 47 12 87 60 false true true	-1	-1
+2 a  86 13 126 61 false false true	-1	-1
+0 a  4 16 44 64 false true true¦1 a  44 18 84 66 true false true	-1	-1
+1 a b 45 23 85 71 false false false¦3 字 b 126 12 166 60 true true true	3	3
+0 字  6 19 46 67 false false true	-1	-1
+0 字 b 10 10 50 58 false false false¦2 字  91 16 131 64 true true true¦3 字  130 3 170 51 false false true¦4 a b 170 19 210 67 false true false	-1	4
+0 a b 9 6 49 54 true false true	-1	-1
+0 a b 9 3 49 51 false true true¦1 a  49 7 89 55 true true false¦2 a  91 21 131 69 true true true¦3 a b 131 15 171 63 false false true	1	1
+2 a  88 8 128 56 false true false¦3 a  128 15 168 63 true true false	-1	-1
+0 字  4 10 44 58 false false true¦1 字  44 1 84 49 true false false	-1	-1
+3 a b 124 9 164 57 false true false	-1	-1
+0 字 b 0 26 40 74 true true false	-1	-1
+0 字 b 4 18 44 66 false false false¦2 a  83 15 123 63 true true false¦3 a b 125 7 165 55 false false false	2	2
+0 字  4 24 44 72 false true true¦1 字  43 10 83 58 false true false¦2 a b 84 9 124 57 true false true	-1	-1
+0 字 b 5 25 45 73 true true false¦2 a b 85 18 125 66 false false true	-1	-1
+0 字 b 4 25 44 73 false true false	-1	-1
+0 a  11 22 51 70 true true false¦1 字  50 16 90 64 false true true¦2 a  90 21 130 69 false true false¦3 a b 130 5 170 53 true true false	-1	1
+1 a  46 1 86 49 true true true	-1	-1
+0 字 b 7 15 47 63 true false false	-1	-1
+1 a  47 3 87 51 true true true	-1	-1
+0 a  5 14 45 62 true true false¦1 字  45 4 85 52 false false true¦3 字  124 18 164 66 true true false	-1	-1
+0 a b 3 4 43 52 true true true¦1 a b 43 10 83 58 true true false	-1	2
+1 字  47 5 87 53 true true false¦3 字  127 7 167 55 true false false	-1	-1
+3 字 b 124 19 164 67 true false true	-1	2
+	-1	-1
+0 a b 6 5 46 53 true false true¦1 字 b 46 9 86 57 true true true¦2 a  86 6 126 54 true true true¦3 a b 126 24 166 72 true false true	1	-1
+0 a  2 24 42 72 false false false	-1	-1
+0 字 b 8 13 48 61 false false false¦3 字 b 128 23 168 71 true false false	-1	4
+0 a  2 24 42 72 true false true¦1 a b 43 10 83 58 true true false¦2 a b 83 22 123 70 false true false¦3 a b 122 22 162 70 true false true¦4 字 b 162 20 202 68 false false true	-1	-1
+0 a b 8 26 48 74 false false true¦3 a  128 10 168 58 false false false	-1	-1
+0 a  2 4 42 52 false false true¦1 字 b 42 12 82 60 true true false	1	1
+1 字 b 41 13 81 61 false false true¦2 a  80 23 120 71 true true false¦3 字  120 18 160 66 false false true	-1	4
+0 字  7 19 47 67 false true true	-1	-1
+0 字  5 8 45 56 false true true¦1 字 b 46 8 86 56 true true false	-1	-1
+1 a  43 21 83 69 true true true¦4 字 b 162 20 202 68 true true true	-1	3
+1 a b 44 10 84 58 true true false¦2 a b 83 6 123 54 false false true	-1	0
+0 字  4 14 44 62 false false true¦1 a  45 6 85 54 true false true¦4 a b 166 13 206 61 false true false	-1	-1
+0 字 b 3 17 43 65 false false false¦2 a  81 24 121 72 true false false¦3 字 b 123 8 163 56 true true true	-1	-1
+0 a  10 1 50 49 true false true	-1	-1
+0 字  5 3 45 51 false true false¦1 a b 46 8 86 56 true false false	-1	-1
+0 字  2 17 42 65 false true true¦1 字 b 42 16 82 64 false false false	-1	-1
+1 a  47 9 87 57 true false false¦3 字 b 126 8 166 56 false false true	-1	-1
+1 a b 50 12 90 60 false false false¦2 字  90 18 130 66 true false true	-1	-1
+0 a b 1 17 41 65 false true false¦2 字  82 21 122 69 true false true¦4 字  161 14 201 62 false false true	-1	1
+0 a b 4 22 44 70 true true false¦1 字 b 44 18 84 66 false true true¦2 字  84 13 124 61 true true true¦4 a b 163 13 203 61 false false false	-1	3
+1 字 b 44 6 84 54 true false true	-1	-1
+0 a  4 17 44 65 false false true¦1 字  44 19 84 67 true true true¦2 字 b 84 11 124 59 true true true	-1	-1
+0 a b 2 21 42 69 true true true¦1 a  42 9 82 57 false false false¦2 a  83 21 123 69 false true false	-1	3
+0 字  6 22 46 70 false true false¦1 a b 46 9 86 57 true false false	-1	-1
+	-1	-1
+0 字 b 1 21 41 69 false true true¦2 a  82 8 122 56 true false true¦3 a  120 5 160 53 false true false	-1	-1
+1 字 b 43 17 83 65 true false true¦2 a b 84 9 124 57 true true false	1	1
+0 字 b 3 10 43 58 false false false	-1	-1
+0 字  3 9 43 57 true true true¦1 a  43 25 83 73 true true false¦2 a b 82 9 122 57 false false true	-1	-1
+1 字  45 8 85 56 true false true¦2 字 b 86 20 126 68 true false false	-1	-1
+0 字  6 8 46 56 false false false¦2 字  87 22 127 70 false true true¦3 字  126 10 166 58 false false true¦4 a  167 20 207 68 true false true	-1	-1
+	-1	-1
+0 字  3 5 43 53 false true true	-1	-1
+0 a  10 16 50 64 true false true	-1	-1
+0 a b 3 17 43 65 false false false¦2 字  83 11 123 59 true false false¦3 字  123 13 163 61 false true true	2	2
+0 a b 9 24 49 72 true false false¦1 字  48 18 88 66 true false true¦2 a b 90 12 130 60 true true true¦4 a  169 15 209 63 true false false	-1	-1
+0 字  8 8 48 56 false false true¦2 字 b 90 7 130 55 true true false¦3 a  130 18 170 66 true false true¦4 字  169 12 209 60 false false false	3	3
+1 a b 45 22 85 70 true false false¦2 a  85 5 125 53 false false true¦3 字 b 125 21 165 69 false false true	1	2
+0 字 b 3 22 43 70 true false true¦2 字 b 83 11 123 59 true true false	-1	-1
+1 字 b 49 24 89 72 true false false¦2 字 b 90 24 130 72 false false true	-1	-1
+0 a  7 7 47 55 true true true	0	0
+0 a b 10 13 50 61 false false true¦2 a  91 26 131 74 true false true	-1	-1
+1 字 b 44 20 84 68 false false true¦2 字  82 21 122 69 false false true¦3 字  124 21 164 69 false true true	2	2
+0 a b 3 9 43 57 false false false	-1	-1
+0 a  8 19 48 67 true true false¦1 a  47 21 87 69 false true false¦2 字  87 16 127 64 true true false	2	-1
+0 字 b 5 23 45 71 false false false	-1	0
+0 字 b 5 21 45 69 false true true¦3 字  125 10 165 58 false true false¦4 字  165 14 205 62 false false false	-1	2
+0 字 b 7 10 47 58 false true true	-1	-1
+0 a  5 2 45 50 false false false	-1	-1
+0 a  6 20 46 68 false true true¦2 a  87 12 127 60 true true true¦3 a  126 19 166 67 true true true¦4 a  165 23 205 71 true true false	-1	-1
+0 字  7 3 47 51 false false true¦1 a  47 5 87 53 true false false¦2 a  87 17 127 65 false true false	-1	2
+0 a b 8 7 48 55 false true true	-1	-1
+1 a b 49 15 89 63 false false false¦3 a b 127 20 167 68 false true false¦4 字  167 8 207 56 true false false	3	3
+0 a b 1 6 41 54 true false true¦1 字 b 42 14 82 62 false true true¦2 字 b 81 12 121 60 false true false¦4 a  162 11 202 59 true false false	-1	-1
+1 字 b 51 25 91 73 true false false¦2 a  90 27 130 75 true false true¦3 a  129 12 169 60 true false false	-1	-1
+1 a b 44 11 84 59 true true true¦2 字  84 13 124 61 true true true¦3 a  123 11 163 59 true false false	-1	-1
+0 字  2 22 42 70 true true false	0	0
+0 a  7 27 47 75 true true true	-1	-1
+0 a  8 16 48 64 false false true¦1 字  47 8 87 56 false false false	-1	-1
+0 a b 1 8 41 56 false false false¦1 a b 40 20 80 68 false false false	-1	-1
+0 字  8 22 48 70 false false false¦1 a b 50 12 90 60 false true true¦2 a b 90 11 130 59 true false false	-1	-1
+	-1	-1
+1 字 b 43 7 83 55 false false true¦2 a b 83 20 123 68 false true false¦4 a  162 20 202 68 true false false	2	2
+0 a  3 2 43 50 true false true	-1	-1
+	-1	-1
+0 a b 7 19 47 67 true false true¦1 字  48 21 88 69 false true true	-1	-1
+1 a  48 4 88 52 true false true¦3 字  128 2 168 50 true false false	-1	2
+0 字 b 6 20 46 68 true true true¦1 a  45 20 85 68 true true true	-1	-1
+0 a b 1 2 41 50 false false true¦1 a b 41 3 81 51 false true false	-1	-1
+0 a b 2 13 42 61 false true false¦2 a b 83 6 123 54 true false false	-1	-1
+1 a  46 22 86 70 false true true¦2 字 b 88 7 128 55 true true false¦4 a  168 9 208 57 false true true	2	2
+1 a b 44 16 84 64 false false true¦2 字  85 8 125 56 false true false¦3 a b 125 24 165 72 true true false	-1	-1
+0 a  3 5 43 53 false true false¦1 字 b 42 5 82 53 false false false	-1	-1
+1 字 b 49 14 89 62 true true false	-1	-1
+0 a  9 12 49 60 true false true	-1	-1
+0 字  9 20 49 68 false true false¦1 a b 48 8 88 56 true true false¦2 字 b 88 17 128 65 true true true¦3 a  129 15 169 63 true true true	-1	-1
+0 a  5 5 45 53 false true true¦1 a  44 2 84 50 false true false¦3 a  125 10 165 58 false true true	-1	-1
+0 a b 10 15 50 63 true true false¦1 a b 50 16 90 64 true false false¦2 a b 91 19 131 67 true false false¦3 字 b 129 2 169 50 true false true¦4 字 b 169 9 209 57 false true true	-1	-1
+0 字 b 3 22 43 70 false true false¦3 字  123 22 163 70 true true false	-1	-1
+0 a b 9 12 49 60 false true true¦1 字  49 24 89 72 false false true¦2 a b 89 26 129 74 true true false¦4 字  169 17 209 65 true false false	4	4
+0 字 b 5 21 45 69 true true false¦1 字  45 10 85 58 true false true¦2 a b 84 21 124 69 false true true	-1	-1
+	-1	0
+1 a b 41 22 81 70 false false true	-1	-1
+0 a  7 22 47 70 false true true	-1	-1
+	-1	-1
+1 a  43 21 83 69 false false false¦2 a  82 14 122 62 true true true	-1	-1
+1 a  42 8 82 56 false true true¦2 字 b 83 20 123 68 false true true¦3 a b 124 15 164 63 false false false¦4 a b 163 23 203 71 false true true	-1	-1
+0 字 b 3 11 43 59 true false false¦1 字  44 17 84 65 true true true	-1	-1
+0 字  6 19 46 67 false false true¦2 a  87 8 127 56 true true true¦3 a  126 7 166 55 true true true	-1	0
+1 字  49 16 89 64 true false true	-1	-1
+1 字 b 43 15 83 63 true true true	-1	-1
+1 字 b 41 23 81 71 true false true¦2 字  81 9 121 57 false true false¦3 字 b 121 23 161 71 false true true¦4 a b 160 21 200 69 true true false	-1	-1
+0 a  10 15 50 63 false true true¦2 字 b 90 16 130 64 false true false	-1	1
+0 a  8 21 48 69 true false false¦1 a b 48 15 88 63 true false false¦3 a b 129 22 169 70 true false false¦4 字  167 7 207 55 true false true	-1	-1
+1 a  43 13 83 61 false true true¦3 a b 122 9 162 57 true false true	-1	-1
+0 字  5 11 45 59 true false true	-1	-1
+0 a b 6 11 46 59 true false false¦2 a  86 6 126 54 false false false	-1	3
+1 字 b 42 10 82 58 true true false¦2 字 b 81 17 121 65 true true false¦3 a  122 0 162 48 true false true	1	1
+0 字 b 3 20 43 68 true false false¦1 a  41 28 81 76 false true true¦2 a  82 24 122 72 true true true¦3 a b 123 27 163 75 false false true	-1	3
+0 a  1 26 41 74 true false false¦1 字 b 40 19 80 67 false false true	-1	-1
+1 字  48 5 88 53 false true true¦3 字 b 128 13 168 61 false true false	-1	4
+0 a b 6 9 46 57 false false true¦2 字 b 87 10 127 58 true true false¦3 字 b 126 24 166 72 true false true	3	3
+0 a b 6 10 46 58 true false false	0	0
+2 字  86 17 126 65 true false true¦4 字  167 22 207 70 true false false	2	2
+0 a  7 9 47 57 true true true	-1	-1
+	-1	-1
+	-1	0
+1 a  48 10 88 58 false false true¦2 字 b 88 6 128 54 true true true	-1	2
+0 a  6 12 46 60 true false false	-1	-1
+0 字  9 22 49 70 false false false¦1 字 b 50 4 90 52 true true false	-1	-1
+2 a b 80 9 120 57 true true true¦4 a  162 6 202 54 false false false	-1	4
+1 字 b 46 13 86 61 true true false¦2 a b 86 14 126 62 true false false¦3 字  125 25 165 73 false true false¦4 a  166 11 206 59 true false false	4	-1
+	-1	-1
+2 字  86 22 126 70 false false false	-1	-1
+0 字  1 14 41 62 false true false¦1 a  42 14 82 62 true false false¦2 字 b 81 27 121 75 true false true¦3 a  121 27 161 75 true false true¦4 a b 161 13 201 61 false true false	-1	-1
+1 字  46 22 86 70 true true true	-1	-1
+0 a  3 6 43 54 true true false	-1	-1
+2 a  88 22 128 70 true true false	-1	-1
+0 字 b 4 14 44 62 false false true¦2 字 b 83 22 123 70 false false true	-1	-1
+0 字 b 3 26 43 74 true false false	-1	-1
+	-1	-1
+0 a  7 13 47 61 false true false¦1 a b 48 8 88 56 true false true	-1	0
+0 字  8 14 48 62 true false true¦2 字  89 19 129 67 false false false¦3 a  130 17 170 65 false false true¦4 a  170 15 210 63 true false true	3	-1
+2 a b 84 6 124 54 false true false¦3 字 b 123 12 163 60 false false false	3	3
+	-1	-1
+0 字 b 9 9 49 57 false false true¦2 字 b 88 17 128 65 false false false¦3 a b 128 7 168 55 false false false	-1	-1
+0 字  10 11 50 59 true false true¦3 a b 129 13 169 61 true true true	-1	2
+0 a  3 22 43 70 true false false¦2 a b 83 23 123 71 true true true¦3 a  122 23 162 71 false true true	2	2
+0 字 b 3 20 43 68 false true false¦1 a b 42 15 82 63 true true false	0	0
+	-1	-1
+1 字 b 46 17 86 65 false true true	-1	0
+2 a  88 22 128 70 false true false¦3 a  129 13 169 61 false true true	-1	-1
+0 a  7 20 47 68 false false false¦1 a  46 13 86 61 true false true	1	1
+0 字 b 6 12 46 60 false false false¦1 字  45 21 85 69 true false true¦3 字  125 10 165 58 false false false	-1	-1
+0 字 b 4 22 44 70 false true true	-1	-1
+0 a  6 12 46 60 false false true¦1 字  45 18 85 66 true true true¦3 a  126 18 166 66 true true true	-1	-1
+0 字 b 4 22 44 70 true false false¦1 字 b 44 6 84 54 true false false	-1	-1
+0 字 b 7 15 47 63 true true false¦2 字  87 16 127 64 true true true	-1	-1
+1 a  47 16 87 64 false false true¦2 a b 86 21 126 69 false true false	-1	-1
+0 字 b 2 16 42 64 false true false	-1	-1
+1 a  45 15 85 63 false false false	-1	-1
+0 a b 6 17 46 65 true false true	-1	-1
+0 字  9 17 49 65 false false false¦1 a  48 19 88 67 true true false¦2 字  90 8 130 56 true true true¦3 字  128 23 168 71 false true true	1	1
+1 a b 49 8 89 56 false false true	-1	-1
+1 a b 41 15 81 63 false false false	-1	-1
+2 字  88 19 128 67 false false true¦3 字 b 129 19 169 67 true false false¦4 字 b 168 12 208 60 false false false	-1	0
+0 字 b 9 11 49 59 true false false	-1	-1
+0 字  6 6 46 54 true true true¦1 字  45 19 85 67 false false true	-1	-1
+0 a b 6 16 46 64 false false false	-1	-1
+1 字 b 49 16 89 64 true false true¦2 a b 88 14 128 62 true true false¦3 a b 128 26 168 74 false false false	-1	-1
+0 a b 5 22 45 70 true false false¦3 字  126 15 166 63 true false false	3	-1
+1 字  44 4 84 52 false true true	-1	-1
+0 字 b 10 15 50 63 true false true	-1	0
+0 a  3 24 43 72 false true true¦1 字 b 43 12 83 60 false false true	1	1
+1 a b 48 22 88 70 false true true	-1	-1
+	-1	-1
+0 字 b 6 16 46 64 true true false¦3 a  126 10 166 58 false true false	0	0
+1 字  41 24 81 72 true true true¦2 字  82 23 122 71 false false false¦3 字  121 18 161 66 false false true¦4 a  160 23 200 71 false false false	3	3
+0 a  8 20 48 68 true true true	0	0
+2 字  86 11 126 59 false false true¦3 a  124 7 164 55 false true true	-1	1
+1 字  43 6 83 54 false true true¦2 a  84 2 124 50 false true true¦3 a b 122 9 162 57 true false true	-1	-1
+0 a  3 25 43 73 false false true¦1 字  43 21 83 69 false true true	-1	-1
+0 字  1 26 41 74 false false false	-1	-1
+0 a b 6 6 46 54 false false false¦1 a b 46 19 86 67 false false true¦2 a  85 7 125 55 false false false¦3 字  126 8 166 56 true true false	-1	1
+2 a b 84 25 124 73 false false false	-1	-1
+1 字 b 47 25 87 73 false false true¦3 a b 127 21 167 69 false true false	1	1
+0 a  1 25 41 73 false false true	-1	-1
+0 字 b 4 7 44 55 true true false¦1 a b 44 13 84 61 true true false¦2 a b 85 4 125 52 true false false¦3 字  125 9 165 57 false false true	-1	-1
+0 字 b 7 25 47 73 true true true¦4 a  167 9 207 57 true true true	-1	1
+0 字 b 10 9 50 57 true true true¦1 a b 49 0 89 48 true false false	-1	-1
+0 字  8 8 48 56 true true false¦3 字 b 129 3 169 51 false true true¦4 a b 169 19 209 67 false false false	-1	-1
+1 字 b 50 23 90 71 false false true¦2 a b 91 11 131 59 false true true¦3 字 b 129 10 169 58 true false true¦4 字 b 171 25 211 73 true false true	-1	4
+0 a  1 21 41 69 true true false¦3 a b 121 6 161 54 true true false	3	3
+0 a  8 15 48 63 false false false	-1	3
+	-1	1
+0 a  9 14 49 62 true true false¦1 a b 50 5 90 53 true true true¦3 字 b 129 6 169 54 false false false¦4 a b 170 6 210 54 true true true	0	0
+1 a  48 18 88 66 false true true¦2 a  90 3 130 51 false true false¦3 a  130 13 170 61 false true true¦4 a  169 5 209 53 false false true	-1	-1
+1 字  46 7 86 55 false false false¦2 a  86 15 126 63 false false true¦3 字 b 126 5 166 53 false true false¦4 字  166 2 206 50 false true true	-1	-1
+0 字  5 18 45 66 false true true¦1 字  45 22 85 70 true true false¦2 a  85 13 125 61 false true false	-1	-1
+0 a b 7 16 47 64 false false true¦1 字  46 11 86 59 false true true¦3 字 b 127 9 167 57 true true false	3	3
+0 字 b 6 18 46 66 true false true¦1 字 b 46 11 86 59 false true false¦2 a b 87 26 127 74 true false false¦4 a  165 28 205 76 true false false	1	1
+	-1	-1
+0 a b 8 15 48 63 true true false¦1 字  48 16 88 64 false true false¦3 字  127 13 167 61 true true false	-1	2
+2 a b 85 6 125 54 true true false	-1	-1
+0 字  1 11 41 59 false true true	-1	-1
+0 字 b 4 8 44 56 true true true¦1 字 b 45 16 85 64 false false true	0	0
+0 字 b 7 18 47 66 true false false¦2 a b 86 9 126 57 false false false	0	1
+	-1	-1
+	-1	-1
+0 字 b 11 14 51 62 false true true¦1 字  49 19 89 67 true true true¦2 a b 90 11 130 59 true false false¦3 字 b 130 6 170 54 true true true	-1	-1
+	-1	-1
+3 a  125 9 165 57 false true false	-1	-1
+0 a b 3 17 43 65 false false false	-1	1
+0 字 b 1 17 41 65 true false true¦1 字 b 40 12 80 60 false false false¦3 a  120 20 160 68 true false true	-1	-1
+2 a b 81 0 121 48 true false false¦3 字  122 19 162 67 true false true	-1	1
+0 a  6 22 46 70 false false false¦1 a b 45 20 85 68 false false false	-1	-1
+0 a  9 7 49 55 false false false¦1 字  50 5 90 53 false false false¦2 字  91 18 131 66 true false false	1	1
+0 a b 2 22 42 70 false false true¦1 a b 42 21 82 69 false true false	-1	-1
+0 a b 8 27 48 75 true false true¦1 a b 50 10 90 58 false false false¦2 字 b 89 17 129 65 true false true	-1	-1
+0 字  6 13 46 61 false true false¦1 a b 48 19 88 67 true true false¦2 a  88 6 128 54 true false true	-1	-1
+0 a b 10 4 50 52 false true false¦1 字 b 50 17 90 65 true false false¦2 字  90 10 130 58 true true true¦3 a b 131 20 171 68 true false true¦4 a b 169 20 209 68 true true false	-1	1
+1 a b 45 2 85 50 false false true	-1	-1
+0 字  6 6 46 54 false false false	-1	-1
+0 字  3 6 43 54 false true true¦1 a b 43 16 83 64 false false false	-1	-1
+0 字 b 9 27 49 75 false false true¦1 a  49 12 89 60 true true false¦2 a b 89 23 129 71 true false true	-1	-1
+0 a  2 9 42 57 true true false¦2 a b 82 19 122 67 false false true¦3 字  123 20 163 68 false true true	0	0
+0 a  8 21 48 69 false false true¦1 字 b 48 24 88 72 true true true	-1	-1
+0 a b 6 19 46 67 false false true¦1 a  45 22 85 70 false false false	-1	-1
+1 a b 49 5 89 53 false true true	-1	-1
+0 a  2 19 42 67 false false false¦1 字  42 8 82 56 false true false¦2 字  82 5 122 53 false true true	-1	-1
+	-1	-1
+2 字 b 87 2 127 50 true false true	-1	-1
+0 a b 1 20 41 68 false true false	-1	-1
+1 a  44 14 84 62 false true false¦2 字  85 6 125 54 false true false	1	1
+0 字  4 21 44 69 true false false	0	0
+	-1	-1
+0 字  7 27 47 75 false false false¦1 字 b 49 28 89 76 false false true¦2 a b 88 25 128 73 true true false¦3 字 b 128 8 168 56 true true false¦4 字  168 19 208 67 false false true	-1	-1
+	-1	-1
+0 a  2 11 42 59 true true true¦1 a b 43 6 83 54 true false true¦2 a b 83 22 123 70 false false true	-1	-1
+0 a b 10 15 50 63 true false false	-1	-1
+0 字 b 4 16 44 64 true true true¦1 a  43 15 83 63 false true false¦2 字 b 83 17 123 65 true false false¦3 字  123 17 163 65 false false false	0	0
+	-1	-1
+1 a  46 24 86 72 true false true¦2 字  85 26 125 74 false false false¦3 字  126 20 166 68 false false true	-1	-1
+0 a  5 18 45 66 false false true¦1 a  45 9 85 57 true false true¦2 字  85 16 125 64 false false true	-1	3
+0 a b 10 5 50 53 true true false	-1	-1
+2 a b 82 18 122 66 false true true¦3 字  122 5 162 53 false true false¦4 a b 162 9 202 57 true false false	-1	-1
+0 a  10 23 50 71 false true true	-1	-1
+0 a b 6 10 46 58 true true true¦1 字 b 45 22 85 70 true false true¦2 a b 87 9 127 57 true true true	-1	-1
+0 a  8 13 48 61 false false false¦1 字  50 1 90 49 true false false	-1	1
+1 字  49 5 89 53 true true true¦2 字  89 11 129 59 true true true¦3 a b 129 14 169 62 true false false	-1	0
+0 字  7 11 47 59 true true false¦1 a b 48 15 88 63 false false false¦2 a b 87 15 127 63 false false true¦3 a b 128 12 168 60 true true false	1	1
+0 字 b 3 24 43 72 false true false¦1 字  42 14 82 62 true true true	1	-1
+0 a  2 8 42 56 false false false¦3 a  121 9 161 57 true false true¦4 a  162 10 202 58 false false true	-1	-1
+0 a  8 12 48 60 false false false¦2 字  89 18 129 66 true true true	-1	0
+0 a b 4 25 44 73 false true true¦2 字 b 85 8 125 56 true false false¦3 字 b 124 19 164 67 true false false	-1	-1
+0 a  7 4 47 52 true true true	-1	-1
+2 a  87 10 127 58 true true false¦3 a b 127 13 167 61 true false false¦4 a b 167 16 207 64 false false true	-1	0
+0 字 b 7 14 47 62 true false false¦2 字 b 88 14 128 62 true true true	2	2
+0 a b 11 20 51 68 false false true¦2 a b 90 18 130 66 false false false¦3 a  130 26 170 74 true false false	-1	0
+0 a  4 7 44 55 false false false¦1 字  44 23 84 71 false true true¦2 a  84 24 124 72 false true true¦3 a  125 7 165 55 false true false	-1	-1
+0 a  2 16 42 64 true false false	-1	-1
+	-1	1
+0 字 b 7 3 47 51 true false false¦1 字  48 11 88 59 true true false	-1	-1
+1 字  48 22 88 70 true false true	-1	-1
+0 字 b 7 14 47 62 true false true	-1	-1
+0 字  6 16 46 64 true false false¦1 a b 47 25 87 73 false false false¦2 字  87 18 127 66 true true false¦3 字 b 127 17 167 65 true false true	0	0
+1 字 b 44 9 84 57 false true true¦2 字 b 85 5 125 53 true true false	-1	-1
+0 a  9 14 49 62 false true false¦1 字 b 49 8 89 56 true true true	-1	-1
+0 字 b 1 2 41 50 false false false¦1 a  42 2 82 50 false false false	-1	-1
+0 字  5 14 45 62 false false false¦2 a  84 10 124 58 false true true	-1	2
+0 a  8 13 48 61 true true false	-1	-1
+0 a b 3 20 43 68 true true true	-1	-1
+0 字 b 7 12 47 60 false true true¦1 字  48 10 88 58 true true false¦2 a  89 17 129 65 true false true	-1	-1
+0 字  6 14 46 62 false false false	-1	-1
+0 a b 1 1 41 49 false false false¦1 字  41 14 81 62 true true true	0	0
+	-1	-1
+0 a b 9 10 49 58 false true false¦2 a b 88 3 128 51 true true false	-1	-1
+0 字  4 8 44 56 false false false¦1 a  44 20 84 68 false true true¦2 字 b 83 4 123 52 true false false¦3 字 b 124 1 164 49 false true true	0	0
+0 a  3 12 43 60 false true false	-1	-1
+1 a b 41 14 81 62 false false true	-1	-1
+2 a  83 22 123 70 true false true	-1	2
+1 a b 42 25 82 73 false false true	-1	3
+0 字 b 6 14 46 62 false true false¦1 字 b 46 21 86 69 false true false	-1	-1
+0 a  9 17 49 65 true false false¦1 a b 50 21 90 69 false true true	0	1
+0 字 b 9 10 49 58 false false false¦1 字  47 15 87 63 true true true	-1	-1
+0 字  3 11 43 59 false false false¦2 a  84 11 124 59 true true false	-1	-1
+0 a b 1 13 41 61 true true true¦2 a  80 24 120 72 false true true¦3 a b 121 19 161 67 false false false	2	2
+0 字  1 10 41 58 false false false¦1 字  42 4 82 52 true true true	-1	-1
+1 字 b 42 9 82 57 false true false	-1	-1
+	-1	-1
+2 a b 82 26 122 74 true false false¦3 字  123 18 163 66 false false true	-1	1
+0 字  8 25 48 73 false true true¦1 a b 47 11 87 59 false false false	-1	-1
+0 a b 11 13 51 61 true true false	-1	-1
+0 a  2 11 42 59 true false false¦2 a  82 10 122 58 true true false	-1	-1
+0 字 b 8 6 48 54 true false false	-1	-1
+1 字 b 42 4 82 52 true true false	-1	-1
+0 字 b 7 11 47 59 false true false¦1 a b 46 10 86 58 false false true¦2 字  87 9 127 57 true true true	-1	-1
+0 a b 5 23 45 71 false false false	-1	-1
+2 a  89 8 129 56 false true true¦3 字  128 6 168 54 true true false¦4 字  169 15 209 63 true false false	-1	-1
+0 a b 0 17 40 65 true true true¦1 a b 40 18 80 66 false false true¦3 字 b 121 5 161 53 false false false¦4 字 b 161 21 201 69 false false false	3	3
+0 字 b 7 8 47 56 false true false¦1 字  47 10 87 58 true true true¦2 字  89 18 129 66 true false true¦3 a b 128 22 168 70 true true true	-1	-1
+2 a b 83 20 123 68 false false false¦3 字 b 123 12 163 60 false true true	2	2
+0 字  5 15 45 63 true false false	-1	-1
+1 字 b 44 5 84 53 true true false¦3 字  125 10 165 58 true true false	-1	-1
+0 a b 5 14 45 62 true true false¦1 a  45 8 85 56 false true false	0	0
+1 a b 42 7 82 55 true false false	-1	-1
+0 a  3 21 43 69 true true true	-1	-1
+1 a b 51 14 91 62 false false true	-1	-1
+0 字  2 13 42 61 false true true¦1 a b 42 14 82 62 true false false¦2 a b 82 8 122 56 true true true¦3 a b 121 17 161 65 true true false	1	1
+2 a b 85 12 125 60 false false false	-1	-1
+2 字  82 6 122 54 false false true¦3 a  123 19 163 67 false true false	-1	0
+0 a b 6 10 46 58 false false true¦1 字  48 25 88 73 true false true	-1	-1
+0 a b 9 14 49 62 true true false¦1 字  50 3 90 51 true false false	0	0
+1 a  41 17 81 65 true false false	-1	-1
+	-1	-1
+0 字  9 0 49 48 true true true¦1 a  49 9 89 57 false false true	-1	-1
+0 字  6 21 46 69 true false false¦1 a  46 8 86 56 false true true	1	-1
+0 a b 2 16 42 64 false true false	-1	-1
+0 字  7 19 47 67 false true true¦1 字  49 11 89 59 true false true	-1	0
+0 a b 4 18 44 66 true false true	-1	-1
+1 字  51 20 91 68 false false false	-1	0
+0 a b 7 12 47 60 true true false	-1	2
+0 a b 1 5 41 53 true false false	-1	-1
+0 a  6 13 46 61 false true true¦1 a  47 18 87 66 true true true¦4 字  168 4 208 52 true true true	1	1
+0 a b 2 16 42 64 true true false	-1	0
+	-1	-1
+1 字  49 23 89 71 false false true	-1	-1
+0 a b 2 3 42 51 false true false	-1	-1
+0 a  6 18 46 66 true false false¦1 字 b 46 18 86 66 false false true¦2 字  87 18 127 66 true true false	-1	-1
+0 a b 5 16 45 64 true false false¦1 a b 45 13 85 61 true false false	-1	-1
+0 字 b 8 19 48 67 false true true¦1 a  47 17 87 65 false true false	-1	2
+0 a b 4 4 44 52 true true false	-1	-1
+1 a b 51 10 91 58 true false true	-1	-1
+0 a b 3 15 43 63 true true false¦1 字  43 9 83 57 true false true	-1	-1
+0 字  3 21 43 69 false true true¦1 a b 42 11 82 59 true true false	-1	2
+0 a  8 7 48 55 true false true¦2 字 b 87 3 127 51 true true false	-1	-1
+0 字  10 5 50 53 true true true	-1	-1
+0 字 b 2 28 42 76 true false false¦2 a  83 9 123 57 true true true¦3 字  123 11 163 59 false false true	-1	-1
+1 a  43 1 83 49 true true true¦2 字 b 85 20 125 68 true false false¦3 字  123 9 163 57 false true false	-1	-1
+0 字 b 3 20 43 68 true true true¦1 字  44 14 84 62 false true true	-1	-1
+0 a b 2 18 42 66 false true false¦2 字 b 82 17 122 65 false false true	-1	-1
+1 a b 41 7 81 55 false true false¦2 字  81 14 121 62 false false true¦3 字 b 121 4 161 52 false true false	-1	-1
+1 a b 42 18 82 66 false true false¦2 字  82 11 122 59 true false false	-1	-1
+0 字 b 8 6 48 54 true true true	-1	2
+0 a b 5 26 45 74 false false true¦1 a b 46 22 86 70 true false true	-1	-1
+3 a b 124 20 164 68 false false true¦4 a  164 25 204 73 true false true	-1	-1
+0 字 b 3 18 43 66 false false true¦1 字  42 18 82 66 false false true	0	-1
+0 a b 2 27 42 75 false false false¦3 a b 121 27 161 75 true true true¦4 字  162 24 202 72 true false false	-1	1
+	-1	-1
+	-1	-1
+0 字  9 4 49 52 true false true	0	0
+0 字 b 7 8 47 56 true false true	-1	-1
+0 字 b 8 19 48 67 true false false¦1 a  48 19 88 67 true true true¦2 a  88 21 128 69 false true false	-1	-1
+2 a  83 16 123 64 true false false	-1	-1
+0 字 b 9 23 49 71 false false false	-1	-1
+0 a  4 21 44 69 false false true¦1 a b 44 6 84 54 true false false¦2 a  84 21 124 69 true false false	-1	-1
+0 a b 7 15 47 63 true true false¦2 字 b 85 20 125 68 true false false¦3 a b 126 9 166 57 false false true¦4 a b 167 13 207 61 false true false	-1	1
+	-1	-1
+0 字 b 10 10 50 58 false false false¦1 a b 49 12 89 60 false true false¦2 a  89 20 129 68 false false true	-1	-1
+0 a b 7 15 47 63 true false true¦1 a b 49 21 89 69 false true true¦2 字 b 89 16 129 64 true true false¦3 a b 128 23 168 71 false true true	-1	-1
+0 字  7 14 47 62 false true false¦1 a  49 10 89 58 false true true¦2 a  89 6 129 54 true false true¦3 字 b 128 13 168 61 false true true	1	1
+0 字  1 8 41 56 false false true¦1 字 b 42 14 82 62 true true true¦2 字  82 10 122 58 false true true¦4 a b 161 17 201 65 true true true	-1	-1
+0 a b 1 8 41 56 false false false¦1 a  40 11 80 59 true false true¦2 字 b 81 20 121 68 true true true	-1	2
+1 字 b 43 8 83 56 false false true¦2 字 b 83 11 123 59 false false true	-1	0
+0 字  7 12 47 60 true false true¦1 a b 46 10 86 58 true true true¦2 字 b 85 19 125 67 true false false¦3 字 b 125 8 165 56 true false true	-1	0
+0 a b 5 18 45 66 true false true¦1 字 b 46 17 86 65 false true true	-1	-1
+0 字 b 3 3 43 51 true true false¦1 a  44 20 84 68 true true false	0	0
+1 字 b 47 9 87 57 false true true¦2 字  86 10 126 58 true false false¦3 字  125 18 165 66 true true false¦4 字 b 166 12 206 60 true false false	-1	-1
+0 a b 2 1 42 49 true false false¦3 字 b 120 2 160 50 true false false	-1	-1
+0 字 b 2 1 42 49 true true true¦1 a b 42 11 82 59 false false false	-1	-1
+0 字 b 4 20 44 68 false false false¦1 a b 45 24 85 72 true true false¦3 字 b 124 11 164 59 false false true¦4 字  165 10 205 58 false false true	-1	2
+0 a b 7 11 47 59 true false false	-1	-1
+0 字 b 1 23 41 71 true true false¦1 字 b 42 4 82 52 false false false¦2 字 b 82 18 122 66 true true true¦4 字 b 161 6 201 54 false true false	-1	3
+0 字 b 9 11 49 59 true true true¦1 字 b 51 23 91 71 true true true	1	1
+0 a  10 18 50 66 false true false¦1 字 b 49 14 89 62 true false false	-1	-1
+0 字  7 6 47 54 true true true¦1 a  45 11 85 59 true true false¦2 字  87 2 127 50 false true true¦3 a  126 13 166 61 false true true	-1	-1
+	-1	-1
+0 字 b 5 3 45 51 true true true¦2 a  86 6 126 54 false false true	0	0
+1 字  43 17 83 65 false true false¦2 字  83 17 123 65 true false false¦3 字  123 8 163 56 true true true¦4 字 b 162 10 202 58 false true true	3	3
+0 a  6 10 46 58 false false true¦1 字 b 47 19 87 67 true true true	-1	-1
+0 a  6 15 46 63 true false false¦1 字  45 25 85 73 true false false¦3 字  126 16 166 64 true true true	-1	-1
+1 字  46 19 86 67 true false true¦4 a  167 2 207 50 false false true	-1	-1
+1 a b 41 14 81 62 true false false	-1	-1
+0 字 b 4 27 44 75 true false true	-1	2
+0 a  7 24 47 72 false false false¦2 字  88 11 128 59 false true true¦3 a b 127 19 167 67 true false true	-1	2
+0 a b 3 6 43 54 false false true¦1 字 b 42 12 82 60 true true true	1	1
+2 字 b 88 27 128 75 false true false¦3 a  127 9 167 57 false false true	3	-1
+0 a b 3 12 43 60 false true false¦1 a b 42 17 82 65 false true true¦2 a b 82 18 122 66 true true false¦3 字 b 121 12 161 60 false false true	-1	-1
+0 a  3 4 43 52 false false false¦1 字 b 41 15 81 63 true true true¦2 字  83 2 123 50 true true false	-1	-1
+0 字 b 3 5 43 53 false true true¦3 a b 124 7 164 55 true false true	-1	-1
+2 字 b 89 19 129 67 false false true¦4 字 b 170 0 210 48 false false true	-1	-1
+2 字 b 82 17 122 65 true true true¦3 字  121 8 161 56 false true false¦4 字 b 161 23 201 71 true false true	-1	0
+0 a b 6 22 46 70 false false true¦1 字  47 17 87 65 true true true	-1	-1
+0 a b 8 19 48 67 false false false	-1	-1
+0 字 b 4 15 44 63 false true false¦2 字  85 18 125 66 true false true	-1	0
+1 a  41 17 81 65 true false false	-1	-1
+0 a  2 15 42 63 false false true	-1	-1
+0 a b 8 5 48 53 true true true¦1 a b 47 6 87 54 true true true¦2 字  88 18 128 66 false true false¦3 字 b 128 5 168 53 true false false¦4 a b 167 13 207 61 false true false	3	3
+1 a b 49 4 89 52 true true true¦2 a  89 12 129 60 true false true¦3 字  130 7 170 55 true true false	-1	0
+0 字 b 4 9 44 57 false false false¦1 a  42 16 82 64 true false false	-1	-1
+3 字  124 14 164 62 true true true¦4 a  165 4 205 52 false true false	3	3
+0 a b 11 19 51 67 true false true¦1 a  50 17 90 65 false true true	-1	1
+0 字 b 5 17 45 65 false true true¦1 字 b 45 25 85 73 true true false¦3 a b 125 27 165 75 true false true	-1	-1
+0 字 b 6 16 46 64 true true false¦2 a b 86 27 126 75 false false true	-1	-1
+2 a b 90 22 130 70 true true false¦3 a b 129 23 169 71 true true false	-1	0
+0 a b 3 22 43 70 false true false	-1	0
+1 a  49 27 89 75 false false true¦2 字 b 88 16 128 64 false true true	-1	-1
+	-1	-1
+	-1	0
+1 a b 48 6 88 54 false true true¦2 a b 89 20 129 68 false false false¦4 a  167 12 207 60 true false false	-1	-1
+0 a b 11 13 51 61 true false false	-1	-1
+0 字  3 18 43 66 true true false¦2 a b 84 14 124 62 true true false¦3 a b 123 24 163 72 true false true¦4 字  164 25 204 73 false false true	-1	1
+0 a b 8 22 48 70 false true true	-1	0
+0 a b 9 21 49 69 false true false¦1 字  47 19 87 67 true false true¦2 字  87 19 127 67 false false true¦3 a  127 15 167 63 true false false	-1	-1
+0 字 b 3 4 43 52 true true true¦1 a  43 17 83 65 false false false¦2 a  83 15 123 63 true false false¦4 字 b 163 13 203 61 false false true	-1	3
+1 a b 42 17 82 65 true false false¦2 字  82 9 122 57 false false false	-1	-1
+0 a  1 22 41 70 true true true¦1 字  41 11 81 59 false false true¦3 a b 123 19 163 67 true true true¦4 a  162 14 202 62 true false true	3	3
+2 a  81 15 121 63 true false true	-1	-1
+2 字  88 19 128 67 true true false¦3 字  128 11 168 59 true true true	-1	-1
+0 a  5 14 45 62 false true true	-1	-1
+0 字 b 6 8 46 56 false true true¦1 a b 46 11 86 59 true false false	-1	-1
+0 字  3 19 43 67 true false false¦1 字  43 17 83 65 true false true	1	-1
+0 字  9 13 49 61 true false false	-1	-1
+0 a  2 14 42 62 true false true¦1 a b 41 13 81 61 false true true¦3 字 b 122 16 162 64 true true true¦4 a b 162 10 202 58 false false true	-1	-1
+0 字  8 18 48 66 true true false¦1 字  48 9 88 57 true true true¦2 a b 87 11 127 59 false true false¦3 a  126 20 166 68 false true false	2	-1
+1 a  40 16 80 64 false true true	1	1
+	-1	-1
+0 a b 5 20 45 68 true false false	-1	-1
+1 a b 41 23 81 71 true true true¦2 字  80 23 120 71 false true false¦3 a  121 6 161 54 false true false¦4 a  161 21 201 69 false false false	-1	-1
+1 字 b 47 13 87 61 true false true¦2 字 b 88 16 128 64 false true true¦3 字 b 127 7 167 55 false false false¦4 a  168 2 208 50 true true false	-1	0
+0 字  6 12 46 60 true false false¦1 a  46 21 86 69 false false false¦2 字 b 85 14 125 62 true true false	-1	-1
+0 a  9 25 49 73 true true true¦1 字 b 48 24 88 72 false true true¦2 a b 89 24 129 72 true false true¦3 字  128 7 168 55 false true false	-1	-1
+0 字 b 3 13 43 61 true true true¦1 字  43 25 83 73 true true false¦2 字  83 18 123 66 true false false	-1	-1
+0 字 b 3 16 43 64 true true false¦2 a  83 7 123 55 false false false¦3 a b 123 22 163 70 true false false	2	2
+0 a  10 11 50 59 true false false	-1	-1
+0 字 b 5 15 45 63 false false false¦3 a b 126 16 166 64 true true true¦4 a b 164 4 204 52 false true false	-1	2
+0 字  2 16 42 64 false false false	-1	-1
+0 a b 1 9 41 57 true true false¦1 字  42 10 82 58 true false true¦2 字  83 20 123 68 false true false¦3 a  122 8 162 56 false false false	-1	-1
+1 字  46 20 86 68 true false true	-1	-1
+0 a b 4 24 44 72 true true true¦1 字 b 43 16 83 64 false true true	-1	-1
+0 字  11 10 51 58 true true true¦1 字  51 5 91 53 false false false¦2 字 b 89 6 129 54 false true true¦3 a  130 11 170 59 false true true	-1	-1
+2 a b 85 13 125 61 true false false	-1	1
+0 a  7 14 47 62 true false true¦1 字 b 46 23 86 71 false true true¦2 字 b 85 18 125 66 false true false¦3 a b 126 21 166 69 false true true	-1	-1
+1 字  47 9 87 57 false true false¦2 字 b 87 12 127 60 true true true¦3 a b 126 19 166 67 true false true	3	3
+0 字  8 7 48 55 true true true	-1	-1
+1 a b 48 21 88 69 true false false	-1	-1
+0 字 b 7 10 47 58 false true true¦1 字 b 45 15 85 63 true true true¦3 a b 126 16 166 64 false true true	1	1
+0 字 b 4 9 44 57 true true false¦1 字 b 44 13 84 61 true true true¦2 字  83 16 123 64 true false false	-1	3
+0 字  3 16 43 64 true false false¦1 a  42 9 82 57 false false true¦2 a b 81 20 121 68 false true false	-1	-1
+0 字 b 8 16 48 64 true true true¦2 字 b 87 1 127 49 true false false	-1	-1
+1 字  42 22 82 70 false false false	-1	0
+	-1	-1
+0 字  6 3 46 51 true false false¦1 a b 47 7 87 55 false false false¦3 字 b 127 13 167 61 false true true	1	-1
+1 a b 48 8 88 56 false false true¦4 a  168 11 208 59 true false false	-1	-1
+0 a b 5 21 45 69 true false true¦1 字  45 25 85 73 true true true	0	1
+0 字 b 6 9 46 57 false false false¦1 字 b 46 9 86 57 false false true¦2 字  87 14 127 62 true false true¦3 a b 126 12 166 60 false true false	-1	-1
+0 字  5 25 45 73 true false false¦1 a  45 14 85 62 false false true¦2 a  84 12 124 60 false true false	-1	-1
+0 a  2 4 42 52 true true true	-1	-1
+0 字  0 23 40 71 false true true¦2 a  80 22 120 70 true false false¦3 字 b 120 16 160 64 false false false	-1	-1
+0 a b 0 22 40 70 true false false¦1 字  41 10 81 58 true true false	1	1
+2 a  89 11 129 59 false false false¦3 字  128 9 168 57 false false false	-1	-1
+0 a  9 22 49 70 true false true¦1 a b 49 19 89 67 true true true¦3 a  129 10 169 58 false false true¦4 字  168 16 208 64 true false true	3	3
+0 a b 10 9 50 57 false false false¦2 字  90 18 130 66 false true true¦3 a b 129 14 169 62 false true true	-1	-1
+1 a  49 10 89 58 true true false¦2 字  91 12 131 60 false false true¦4 a b 170 6 210 54 false true true	-1	-1
+0 字  9 16 49 64 true false false¦2 a b 89 25 129 73 false false true	-1	-1
+0 a b 6 21 46 69 false true true¦1 字  45 4 85 52 false true false¦2 a b 85 5 125 53 true false true¦3 字  125 10 165 58 false true false	-1	-1
+1 a b 43 4 83 52 true true true	-1	-1
+0 a b 8 10 48 58 false false false¦1 字  49 20 89 68 true false true¦2 a  88 9 128 57 true true true¦3 a b 128 18 168 66 false true false	-1	-1
+0 字 b 2 14 42 62 true false false¦1 a  41 25 81 73 true false true¦2 a  83 22 123 70 true false false	-1	-1
+0 a  5 23 45 71 false false true	-1	-1
+0 a  5 9 45 57 true false true¦1 字  45 13 85 61 false true true	-1	-1
+0 字 b 3 2 43 50 true true false	-1	-1
+0 字 b 9 0 49 48 true false true¦2 a  89 19 129 67 true true true	2	2
+1 a b 47 24 87 72 true false true¦2 a b 87 12 127 60 true false true¦3 字  127 12 167 60 false true false	-1	-1
+0 a b 2 11 42 59 false false false¦1 a b 41 15 81 63 false true true¦2 字 b 80 9 120 57 true true false	-1	1
+0 字  2 17 42 65 true true true¦1 a  43 25 83 73 true true true	-1	-1
+0 字  4 19 44 67 true true true¦1 字 b 43 20 83 68 true false false	-1	-1
+0 字 b 7 14 47 62 true false false	-1	-1
+0 字  1 13 41 61 false false true	-1	-1
+2 字  80 25 120 73 false false true¦3 a b 121 26 161 74 true true true¦4 a  161 23 201 71 false false false	-1	-1
+0 字  6 20 46 68 true false false¦1 a b 45 18 85 66 false false false¦2 a b 86 11 126 59 false false true	1	1
+0 a b 5 14 45 62 false false false¦2 字  85 6 125 54 false false true	-1	-1
+0 a  11 5 51 53 false false false¦1 a  51 6 91 54 false false true¦2 字 b 89 13 129 61 false false true¦4 a b 171 11 211 59 true true true	1	2
+1 a  40 17 80 65 true true true¦3 字  121 6 161 54 false true true¦4 字  160 20 200 68 false true true	-1	-1
+0 字 b 7 8 47 56 false false true¦1 字  48 12 88 60 false false true¦3 a  127 8 167 56 false true true¦4 a b 168 18 208 66 false true true	-1	-1
+0 a b 8 5 48 53 true true false	-1	-1
+	-1	-1
+0 字  4 27 44 75 true true true¦1 a b 44 24 84 72 true true true¦2 a b 84 14 124 62 false true true	-1	-1
+0 a b 7 9 47 57 true true false¦3 a b 128 15 168 63 false false false	-1	-1
+1 字  49 15 89 63 true false true¦3 字  128 17 168 65 false false true	-1	-1
+	-1	-1
+0 字 b 10 20 50 68 true true true	-1	-1
+	-1	-1
+0 字 b 10 9 50 57 true false false¦1 a b 51 14 91 62 false false false	-1	-1
+0 字  10 4 50 52 true false false¦1 字 b 50 17 90 65 false true false	-1	-1
+0 a  7 2 47 50 false true true¦1 a  47 1 87 49 true true true	-1	-1
+1 a  47 2 87 50 false true true¦2 a  88 0 128 48 true false false¦3 a  128 19 168 67 false true false	-1	1
+	-1	-1
+0 a  7 15 47 63 true true true	-1	-1
+0 字  2 14 42 62 false false false¦2 a b 82 12 122 60 false false true¦4 a  162 22 202 70 true false true	4	4
+1 a b 45 18 85 66 true true false¦2 a b 84 21 124 69 false false false¦3 字 b 124 26 164 74 false true false¦4 字 b 166 16 206 64 true true true	3	3
+0 字 b 7 22 47 70 false false false	0	0
+0 字 b 7 10 47 58 true true true¦1 a  47 12 87 60 false true false¦4 a  167 23 207 71 true true false	4	4
+0 a b 6 4 46 52 false false false¦2 字 b 85 7 125 55 false true false¦3 a b 124 13 164 61 true false false¦4 字  166 2 206 50 true false true	-1	-1
+1 a  48 11 88 59 false true false¦2 字  89 12 129 60 false true false	-1	0
+	-1	-1
+0 a  9 10 49 58 false true true¦1 字 b 48 10 88 58 true false true¦2 a  89 18 129 66 false false true¦3 字  128 18 168 66 true true true	-1	-1
+0 字  7 5 47 53 true false true¦2 a b 86 12 126 60 false false true	-1	3
+0 字  10 9 50 57 false false true¦2 字  91 16 131 64 false false true	-1	-1
+0 字  10 22 50 70 true true false	-1	-1
+2 a b 82 9 122 57 false false false	2	2
+0 字 b 5 25 45 73 false false true¦1 字 b 45 16 85 64 true true false¦3 a b 124 15 164 63 false true false	-1	-1
+	-1	-1
+0 字 b 4 18 44 66 true true false¦2 a b 85 8 125 56 true false false	0	0
+0 a b 10 7 50 55 true false true¦1 a b 50 10 90 58 false false false	-1	-1
+0 字  4 26 44 74 false false true¦2 字 b 82 9 122 57 false false false	0	0
+0 a b 4 19 44 67 false false true¦1 字 b 43 17 83 65 false false false¦2 a b 83 2 123 50 true true true¦3 字 b 122 16 162 64 false true false	-1	-1
+	-1	-1
+0 a b 1 23 41 71 true true true¦3 字 b 121 16 161 64 true true false¦4 a b 162 18 202 66 true true true	4	4
+0 字  10 13 50 61 false false false¦2 a b 91 17 131 65 false false false	-1	1
+0 a  6 5 46 53 false true true¦1 字  47 20 87 68 false true false¦3 a b 126 14 166 62 false false true	-1	-1
+0 a  5 12 45 60 true false false¦1 a b 44 7 84 55 false true false¦2 a  84 12 124 60 false true false¦4 字  165 23 205 71 true false true	4	4
+1 字  41 14 81 62 true true true¦2 字  81 21 121 69 true false true	-1	0
+0 字 b 6 11 46 59 true false true	-1	1
+1 字 b 43 24 83 72 true true true¦2 a  83 22 123 70 false true false¦3 字 b 122 9 162 57 false false true¦4 a b 163 24 203 72 true true false	-1	-1
+0 a b 3 7 43 55 true false true	-1	-1
+0 a  4 20 44 68 false false false¦1 a b 44 14 84 62 false true true¦2 a  84 23 124 71 true false false	1	1
+1 a b 47 24 87 72 true false false¦2 字 b 88 8 128 56 false true true	-1	2
+	-1	-1
+1 a b 47 25 87 73 false false true¦2 字 b 86 9 126 57 false false true¦3 字 b 126 25 166 73 false false false	-1	-1
+0 a b 8 26 48 74 false false false¦1 a b 49 11 89 59 false false false¦2 字 b 89 23 129 71 false true true	-1	-1
+0 a b 2 26 42 74 true true true	-1	-1
+0 字 b 6 27 46 75 false false false¦1 a  46 28 86 76 true false false¦3 字  126 12 166 60 false true true	-1	4
+0 字 b 8 9 48 57 false false true¦1 a  49 1 89 49 true false true¦3 字  129 4 169 52 true true false¦4 字 b 167 4 207 52 false true true	1	1
+1 字  41 12 81 60 true false false¦2 a  82 9 122 57 false false false	-1	-1
+1 a  45 17 85 65 false true false	-1	-1
+0 a b 7 22 47 70 false true true¦1 字 b 45 18 85 66 false false true¦2 a  85 10 125 58 false true true¦3 a b 125 15 165 63 false true true	2	2
+2 a  80 22 120 70 true false true	-1	1
+0 a b 6 27 46 75 true true false¦1 a  46 19 86 67 true true true¦2 a  86 13 126 61 true true false¦3 a b 125 24 165 72 true false true¦4 字 b 166 27 206 75 false true true	1	-1
+0 字  7 12 47 60 false true true¦4 字  166 15 206 63 true true false	-1	-1
+0 字 b 9 20 49 68 false true true¦1 字  51 21 91 69 true false true¦3 字  129 25 169 73 true false false¦4 字  170 26 210 74 true false false	-1	-1
+0 a  10 9 50 57 false true true¦1 a  51 6 91 54 false false true¦2 字  89 13 129 61 true false true	-1	0
+0 a b 5 8 45 56 true true true¦1 字 b 45 8 85 56 true false true¦3 字 b 126 23 166 71 false true true	-1	2
+0 字 b 4 2 44 50 false false true¦1 字  44 0 84 48 true true false¦2 字  83 2 123 50 true true true	2	2
+0 a b 8 0 48 48 false true true¦1 字  47 12 87 60 false false false¦3 字 b 127 3 167 51 false false false	-1	-1
+2 字  84 16 124 64 false false false	-1	-1
+0 a  5 2 45 50 false false true	-1	-1
+0 字 b 9 10 49 58 true false true¦2 字  88 18 128 66 false false false	-1	0
+0 a b 6 18 46 66 true false false¦2 字  87 18 127 66 false true false	-1	-1
+0 字 b 9 19 49 67 false false true	-1	-1
+0 字  9 4 49 52 false false true	-1	-1
+	-1	-1
+0 a  3 4 43 52 false true false	-1	-1
+1 字  44 16 84 64 true false false¦2 字  85 9 125 57 false true false	2	-1
+0 a b 6 13 46 61 true true true¦1 a  46 18 86 66 true false true	-1	-1
+0 a  2 20 42 68 true true false	-1	-1
+0 a b 3 13 43 61 false false false¦1 a b 43 20 83 68 false true true¦2 字 b 83 17 123 65 false true false	-1	-1
+0 a b 4 13 44 61 false false true¦2 a  84 6 124 54 false false false¦3 a  124 21 164 69 true true false	-1	-1
+1 字 b 49 12 89 60 false true true	-1	-1
+0 字  3 19 43 67 false true false¦2 字 b 82 17 122 65 true true false¦3 字 b 122 22 162 70 true true true	-1	-1
+0 字  6 8 46 56 false true false¦1 a  45 2 85 50 false true false¦2 字  84 20 124 68 true true false¦3 字  125 11 165 59 true false false	1	1
+1 字 b 49 13 89 61 true true false	-1	-1
+0 a b 4 18 44 66 false true false¦1 字  44 12 84 60 true true true¦2 a b 84 12 124 60 false true true	-1	-1
+0 字 b 10 22 50 70 false true false¦1 a  50 23 90 71 true true false¦3 a b 130 15 170 63 true true true	-1	-1
+1 a b 44 22 84 70 false true true¦2 a  84 19 124 67 false false false¦3 字 b 123 8 163 56 true true true	-1	-1
+0 字 b 6 16 46 64 false false true¦1 a  47 14 87 62 false false false¦2 a b 85 12 125 60 true true false¦4 a b 166 15 206 63 false true false	1	2
+0 a  1 6 41 54 false true false	-1	-1
+0 a  7 16 47 64 false true false	-1	-1
+0 字  5 15 45 63 true false false¦1 a  45 16 85 64 false false false	-1	-1
+1 a b 40 17 80 65 true false false	-1	0
+0 a b 8 15 48 63 false false true	-1	-1
+0 a b 3 25 43 73 true true true¦1 字  43 16 83 64 false true true	-1	2
+0 a  2 19 42 67 true true false¦1 a b 41 18 81 66 true true false	-1	-1
+0 a b 10 20 50 68 true true false	-1	-1
+1 a b 46 21 86 69 false false true¦3 字 b 127 12 167 60 true false true¦4 字 b 167 11 207 59 true false true	-1	-1
+0 a  9 23 49 71 false false false¦1 a  48 7 88 55 false false true¦3 字 b 130 8 170 56 true false true	-1	-1
+0 a  6 25 46 73 false true true¦1 字  47 25 87 73 false false false¦2 a b 86 7 126 55 false false false	-1	-1
+0 字  6 12 46 60 true false true¦1 字  46 14 86 62 false false true¦3 a  127 11 167 59 false false true	-1	-1
+0 字  1 21 41 69 true true false	-1	-1
+0 字 b 4 28 44 76 true true true¦1 a  43 12 83 60 true true true¦3 字 b 125 27 165 75 false true false	-1	-1
+0 a  9 14 49 62 true true true	-1	-1
+0 a b 11 11 51 59 true false false¦1 a  50 21 90 69 true true false¦2 a  90 7 130 55 false true false¦3 a  131 15 171 63 true true true¦4 a  171 8 211 56 false false true	-1	-1
+0 a b 5 19 45 67 false false false¦1 字  44 18 84 66 false false false¦2 字 b 84 18 124 66 false false false¦3 字  125 19 165 67 true false true	-1	-1
+0 字  1 5 41 53 false false false¦1 a b 41 11 81 59 true true false¦2 a  82 8 122 56 true false true¦3 字  122 14 162 62 true true false¦4 字  160 5 200 53 false false false	4	4
+0 a  7 16 47 64 true false true¦1 字 b 46 15 86 63 false true false	-1	-1
+1 a b 43 1 83 49 false true true	-1	-1
+0 字  11 12 51 60 false true true¦2 a b 89 10 129 58 false false false¦4 a  170 21 210 69 true true false	2	-1
+0 字  7 7 47 55 false false true¦1 字 b 47 20 87 68 true true true	1	1
+2 字  90 21 130 69 false false true¦3 a  130 25 170 73 false true true	-1	2
+0 字  10 12 50 60 false true true¦2 a b 89 17 129 65 false false false¦3 a  128 9 168 57 true false true¦4 字  169 13 209 61 false false false	4	4
+0 字  5 12 45 60 false true false¦2 字  85 9 125 57 false true true	-1	-1
+0 a  4 22 44 70 true false true¦1 a b 46 24 86 72 false false false	-1	-1
+1 a b 46 26 86 74 true false false	-1	-1
+0 字 b 4 22 44 70 true false true¦1 字 b 44 10 84 58 true false true	-1	-1
+0 字 b 7 13 47 61 false true true¦1 字 b 47 6 87 54 false false true¦2 字  86 6 126 54 false true true¦3 a b 126 2 166 50 false true false	-1	0
+1 字 b 49 19 89 67 true true true	-1	0
+1 字  46 20 86 68 true true false¦2 a  85 26 125 74 false true false¦3 a b 125 24 165 72 false false false¦4 a  166 13 206 61 false true false	3	3
+	-1	-1
+1 字  43 21 83 69 false true true¦2 a  81 9 121 57 false false false	-1	-1
+0 字  8 20 48 68 false true true¦1 字 b 47 5 87 53 false true false¦2 字  88 16 128 64 false false false¦3 a b 129 10 169 58 false true false¦4 a b 168 21 208 69 true false false	-1	0
+0 字  3 13 43 61 false false true¦1 字  42 12 82 60 false true false	-1	2
+0 字  5 8 45 56 true false true¦1 a b 46 10 86 58 false false true¦2 字 b 85 9 125 57 false true true¦3 a b 127 15 167 63 true true false	1	1
+1 a  42 4 82 52 false true true	-1	-1
+0 a  2 16 42 64 false false false¦1 字 b 43 12 83 60 false true true¦2 a b 83 7 123 55 false true true¦3 字  124 13 164 61 true false false	-1	-1
+	-1	-1
+0 字  8 11 48 59 false true false	0	0
+0 字  9 25 49 73 true false true¦1 字  48 25 88 73 true false false¦2 字  89 21 129 69 true false false¦3 字 b 129 23 169 71 false false false	-1	-1
+0 字  7 17 47 65 true false true¦1 a  45 4 85 52 false true false¦3 字 b 126 19 166 67 false true true	-1	-1
+1 字  43 24 83 72 false false false¦2 a  84 27 124 75 false true false¦3 a  123 21 163 69 false true false	1	1
+0 a b 4 11 44 59 true false false	-1	-1
+0 字  8 4 48 52 true false false	-1	-1
+0 字  10 1 50 49 true false true¦1 字 b 50 1 90 49 true false true¦2 字  89 17 129 65 false true true	-1	-1
+1 字 b 45 2 85 50 true true false¦2 a b 87 3 127 51 true true false	-1	-1
+0 字 b 3 19 43 67 true true false¦2 字  82 25 122 73 false true true	-1	-1
+0 字  6 24 46 72 false true false	-1	-1
+0 a  2 16 42 64 false false true	-1	-1
+2 a  83 12 123 60 false true true	2	2
+0 a b 5 13 45 61 true false false	-1	-1
+0 字  7 23 47 71 false false false	-1	-1
+2 字  90 12 130 60 true true true	-1	-1
+0 字 b 9 19 49 67 true true false¦1 字  50 4 90 52 false false false	-1	-1
+0 a  9 9 49 57 true true true¦1 a b 48 11 88 59 true true false¦2 字  88 18 128 66 true true false¦3 字 b 129 16 169 64 false true true¦4 a  169 10 209 58 true false true	-1	2
+0 a  3 7 43 55 false true true	-1	-1
+0 a  4 19 44 67 true true false	-1	-1
+0 字  10 21 50 69 false false true¦1 字 b 48 19 88 67 true false true¦2 a b 89 25 129 73 true false true¦4 a  169 27 209 75 true true true	0	0
+	-1	-1
+0 a b 4 14 44 62 true true true	0	-1
+	-1	-1
+0 a b 2 14 42 62 false false false¦2 字  82 22 122 70 true true false	-1	1
+1 字 b 45 4 85 52 true true true	-1	-1
+0 字  6 13 46 61 true true false	-1	-1
+0 字  1 22 41 70 true true false¦1 a  41 14 81 62 false false true	-1	-1
+0 a  7 8 47 56 false false false¦3 字  127 21 167 69 false true false¦4 字 b 167 7 207 55 false false true	-1	-1
+0 字  2 17 42 65 false false false¦1 a  42 19 82 67 true true true¦2 a b 80 6 120 54 false true false¦3 a  120 13 160 61 false true true	-1	4
+1 a  44 26 84 74 false true false¦2 a b 83 20 123 68 false false false¦3 a  123 25 163 73 true false true¦4 字  165 19 205 67 true false true	1	1
+0 a b 7 7 47 55 false false true¦1 字 b 46 13 86 61 true true true¦2 字 b 87 20 127 68 false false false¦3 a  128 10 168 58 false true true	3	3
+0 a  2 25 42 73 false false false	-1	-1
+0 字 b 5 8 45 56 false false true	-1	-1
+	-1	-1
+0 a  9 19 49 67 false true true	-1	0
+0 a b 3 11 43 59 false false true	-1	-1
+0 a b 1 10 41 58 true true false¦2 a b 81 23 121 71 true true true¦3 a b 121 15 161 63 false false true	-1	0
+0 a b 3 18 43 66 true false false¦1 a  42 21 82 69 true true false¦2 字 b 83 14 123 62 false true false¦3 a  122 7 162 55 true true false	1	1
+0 字  6 25 46 73 false true true	-1	-1
+0 字  2 9 42 57 false true true¦1 字 b 42 14 82 62 true false false	-1	-1
+2 a b 87 19 127 67 false true false	-1	-1
+0 a  1 12 41 60 true true true¦1 a b 40 6 80 54 false true false¦2 a  80 18 120 66 true true true	-1	2
+0 a b 9 16 49 64 true false false¦1 字  50 19 90 67 false false true¦3 a  129 25 169 73 false false true	-1	2
+0 a b 6 18 46 66 false true true¦1 字  46 16 86 64 true false false¦2 a  88 16 128 64 true false true	2	2
+0 a  11 9 51 57 true false false¦2 a b 91 19 131 67 true false true¦3 字  129 27 169 75 true false true	-1	-1
+0 字  7 12 47 60 true false false	-1	-1
+0 a  7 6 47 54 true false true	-1	-1
+0 字 b 3 24 43 72 true true true¦1 字 b 43 20 83 68 false true true¦2 字 b 83 16 123 64 true true true¦3 字  123 22 163 70 false false false	-1	-1
+	-1	-1
+0 a  4 9 44 57 true false false¦1 字  44 19 84 67 false true false	-1	-1
+3 a  129 16 169 64 true false false	-1	-1
+0 字  2 18 42 66 true false true	-1	-1
+0 a  9 24 49 72 true false true¦1 a  49 17 89 65 true false false¦2 a  89 19 129 67 true false true¦3 a  130 6 170 54 true true true	-1	-1
+0 a b 2 18 42 66 true false false¦1 字 b 42 9 82 57 true true true¦3 a b 121 1 161 49 true false false	-1	-1
+1 a b 45 9 85 57 true false false¦3 a  125 12 165 60 true false false	-1	-1
+0 a b 2 17 42 65 false false true¦1 a b 43 20 83 68 true true false¦2 a b 83 15 123 63 true false false¦3 a  121 8 161 56 true true false¦4 字 b 162 19 202 67 true false false	-1	-1
+1 a b 44 12 84 60 true true false¦3 a  123 8 163 56 false false false	-1	-1
+0 字 b 9 17 49 65 true false false	-1	-1
+0 字  7 11 47 59 false true true¦1 a b 47 18 87 66 true true false	-1	-1
+0 字  1 22 41 70 false false false	-1	-1
+0 字  8 15 48 63 true true false¦1 字  47 19 87 67 false true true	-1	-1
+0 a b 10 17 50 65 true true true¦2 字  89 9 129 57 false true false¦3 字  130 9 170 57 false false false	-1	-1
+0 字  8 8 48 56 true true true¦1 a b 48 6 88 54 true true false¦2 a b 88 9 128 57 true true false¦3 字 b 127 23 167 71 true false false¦4 a  169 8 209 56 false true false	1	1
+	-1	-1
+0 a b 8 5 48 53 false true false¦1 a b 46 23 86 71 true false true¦2 a  87 4 127 52 true true false	2	-1
+0 a  6 17 46 65 false true true¦1 字 b 46 12 86 60 true false true	-1	-1
+0 字 b 5 11 45 59 false true true¦1 字  46 18 86 66 true true false	-1	-1
+0 字  10 9 50 57 false false true¦1 字  49 25 89 73 true true true¦2 a  89 25 129 73 false true false	-1	3
+0 字  10 15 50 63 false true false	-1	2
+0 字 b 10 18 50 66 false false true¦1 字 b 51 25 91 73 false false true¦4 a  169 21 209 69 false true true	-1	-1
+0 a  10 7 50 55 true true true¦2 字 b 90 23 130 71 false true false¦3 字  129 16 169 64 false false false	-1	-1
+0 字  6 26 46 74 true false true	0	0
+0 a b 4 15 44 63 false true false¦1 a b 44 20 84 68 true false false	-1	-1
+1 a  48 22 88 70 true false false¦2 字 b 88 18 128 66 true false false¦4 a  168 19 208 67 true false false	1	1
+0 字  1 24 41 72 false false true	-1	-1
+2 字  89 22 129 70 false true false	-1	0
+0 字 b 5 18 45 66 true true false	-1	-1
+1 字 b 50 5 90 53 true true true¦3 a b 129 7 169 55 false true false¦4 字 b 171 20 211 68 false true true	-1	-1
+0 字  1 12 41 60 false false true¦1 a b 42 1 82 49 true false false	-1	-1
+1 字  41 5 81 53 true true true	-1	-1
+0 a b 3 7 43 55 true true false¦1 字 b 44 8 84 56 false false true¦3 字 b 123 21 163 69 false true false	-1	-1
+1 a  43 12 83 60 true false true¦2 a b 82 11 122 59 false true false	-1	-1
+0 a b 8 18 48 66 false false true¦1 a b 48 11 88 59 false false true¦3 a  128 16 168 64 false false false	3	3
+	-1	-1
+0 a b 2 15 42 63 true false false¦2 a  82 18 122 66 true true true¦3 a b 123 13 163 61 true true false	-1	-1
+	-1	-1
+0 a  6 17 46 65 true true false	0	0
+0 字 b 5 14 45 62 true false true	-1	-1
+1 a  40 9 80 57 true false false¦2 a b 82 6 122 54 true true true¦3 字  121 8 161 56 true true true	-1	-1
+0 a b 7 10 47 58 true true true¦1 a b 46 9 86 57 false false false¦2 字 b 86 19 126 67 false false true¦3 字  125 17 165 65 true false true	-1	-1
+0 字  6 13 46 61 false false false¦1 a b 46 20 86 68 true false true¦2 a  85 12 125 60 false true false¦3 a  126 10 166 58 false true false	3	3
+0 a b 1 24 41 72 false true true¦1 a  41 25 81 73 false false false	-1	-1
+1 字  42 9 82 57 true true true¦2 字 b 82 11 122 59 true true false¦3 a  123 13 163 61 false true false	-1	-1
+0 字 b 6 17 46 65 false true false¦1 a b 47 8 87 56 false false true¦3 字  125 15 165 63 false true false¦4 字 b 167 13 207 61 true true false	-1	-1
+1 字 b 41 11 81 59 false false true¦2 a b 82 12 122 60 true false false¦3 字  122 11 162 59 true true true	1	1
+0 a b 3 7 43 55 true false false¦1 字 b 44 7 84 55 true true true	-1	-1
+0 a b 8 14 48 62 true false false¦1 a b 47 9 87 57 true false true¦2 a  88 16 128 64 false true true¦3 字 b 129 6 169 54 false true false	3	-1
+0 a b 5 19 45 67 true false false¦1 a  45 11 85 59 true false true¦3 字  125 17 165 65 true false false	-1	-1
+0 字 b 1 10 41 58 false true true¦1 字 b 41 8 81 56 true true false	-1	-1
+0 a b 8 11 48 59 false false false¦1 字  48 15 88 63 false false false¦2 字 b 89 10 129 58 false false false¦3 a  128 28 168 76 false false true	-1	0
+0 字  7 23 47 71 false true true	-1	1
+0 a  9 22 49 70 true true false	-1	-1
+0 a  4 11 44 59 false true false¦2 a  83 26 123 74 false false false¦3 字 b 123 14 163 62 true true true	-1	-1
+0 a  2 10 42 58 true false false¦1 字  44 15 84 63 false false false¦2 字 b 83 7 123 55 true false true¦3 字  124 18 164 66 true true true¦4 a  163 11 203 59 false false true	3	3
+0 a  6 18 46 66 false true true¦1 a  46 10 86 58 true true false¦4 a b 166 17 206 65 true false true	-1	-1
+0 字  5 14 45 62 true false false¦1 字 b 45 10 85 58 true true true	-1	-1
+0 字 b 3 6 43 54 false false false¦1 字  44 14 84 62 false false false¦2 a  85 18 125 66 false false false¦3 字  124 14 164 62 false true false¦4 字  165 17 205 65 true false false	-1	-1
+	-1	0
+0 字  8 11 48 59 true false true¦1 a b 48 19 88 67 false false true¦2 a b 88 11 128 59 true false false	-1	-1
+	-1	-1
+0 字  9 21 49 69 false true false¦1 字  48 11 88 59 false false true	0	0
+1 a b 46 18 86 66 true false true¦2 字 b 86 25 126 73 false true false¦3 a b 126 26 166 74 false true true	-1	3
+0 字 b 3 21 43 69 false false false¦2 a  84 12 124 60 true false false	2	-1
+1 字 b 50 9 90 57 true true false¦2 a  89 17 129 65 true true false¦3 a b 130 12 170 60 true false true	-1	-1
+0 字 b 6 14 46 62 false true false	-1	-1
+1 a b 45 9 85 57 false true false	-1	0
+0 字 b 7 23 47 71 true false false¦1 a  48 19 88 67 false false false¦2 字 b 88 23 128 71 false true true	2	2
+1 a b 44 23 84 71 true false false	-1	2
+	-1	-1
+0 字 b 3 11 43 59 false true true¦1 字  43 6 83 54 true false false	0	0
+2 a  82 19 122 67 true false false	-1	-1
+0 a b 11 14 51 62 true false true¦1 a b 50 10 90 58 false true true¦2 a b 90 13 130 61 false false false	-1	-1
+0 字 b 3 11 43 59 true true true¦1 a b 41 13 81 61 true true false¦2 字 b 83 16 123 64 false true false¦3 字 b 122 16 162 64 false false false	-1	1
+1 a b 45 25 85 73 true true false¦2 字  87 27 127 75 false true false	-1	-1
+0 字  5 6 45 54 true false false	-1	-1
+1 a  40 15 80 63 true false true	-1	0
+1 a b 48 20 88 68 false true false	-1	-1
+0 字 b 4 3 44 51 false false true	-1	-1
+0 a  6 26 46 74 true false true¦2 字  87 12 127 60 false false true¦3 字 b 127 15 167 63 false true false¦4 a  166 17 206 65 true true true	-1	1
+2 a b 88 9 128 57 false true true	2	2
+0 字 b 6 14 46 62 true false true	-1	-1
+3 字 b 127 19 167 67 true false true	-1	-1
+0 a b 9 19 49 67 true false false¦1 a b 48 19 88 67 true true true¦2 a b 87 21 127 69 false false true¦3 字  128 3 168 51 false true true	3	3
+0 字  6 27 46 75 true true false	-1	-1
+	-1	0
+1 字  43 26 83 74 true true true¦2 a  81 9 121 57 false false true	-1	-1
+0 a  3 15 43 63 true true true	-1	-1
+0 字  3 7 43 55 false true false¦1 a b 42 14 82 62 true false false¦2 字  83 6 123 54 false true false¦3 a b 124 10 164 58 false false false¦4 a  164 2 204 50 true false true	1	1
+1 a  47 15 87 63 true false false¦2 a  88 8 128 56 false false true¦3 字  127 15 167 63 false true false¦4 a b 167 15 207 63 false true true	1	1
+	-1	-1
+0 a b 6 15 46 63 false false true¦1 字  46 23 86 71 false false true	0	0
+2 字 b 83 15 123 63 true true false	-1	-1
+1 字 b 51 5 91 53 true false false¦3 a  130 10 170 58 false false true	-1	3
+0 a  8 17 48 65 true true false¦1 a  49 5 89 53 true false true	-1	-1
+	-1	-1
+	-1	-1
+0 字 b 7 22 47 70 false false true¦1 a  46 26 86 74 true true true	-1	-1
+0 a  3 9 43 57 true true true¦1 字  44 13 84 61 false false true¦2 字 b 84 10 124 58 false true false¦4 字 b 164 7 204 55 false false false	-1	-1
+0 字  5 20 45 68 false false true¦1 a  46 15 86 63 false false false¦4 字  165 20 205 68 true false false	-1	-1
+0 a b 9 2 49 50 true false true¦2 a b 88 1 128 49 false false false¦3 字  128 15 168 63 false false false	-1	-1
+0 字 b 1 24 41 72 false true false	0	0
+0 字 b 1 11 41 59 false false false	-1	-1
+0 字 b 6 7 46 55 false true false	-1	-1
+0 a b 2 14 42 62 false true true¦2 a  82 12 122 60 true true false	-1	-1
+	-1	-1
+0 a b 9 12 49 60 true false true	-1	-1
+0 字  2 14 42 62 false true true	-1	-1
+0 a  9 26 49 74 false true true¦2 a  89 28 129 76 false false false¦3 a b 129 9 169 57 false false true	2	2
+0 字 b 5 6 45 54 true false false	-1	-1
+	-1	0
+0 字  5 12 45 60 false false true¦1 字  46 16 86 64 false true true¦3 字  125 29 165 77 false false false¦4 a b 165 23 205 71 true true false	-1	-1
+0 字  8 10 48 58 false false false¦1 a  48 19 88 67 false true true¦3 字 b 127 14 167 62 false true true¦4 a b 167 10 207 58 false true false	4	-1
+1 a  49 18 89 66 false false false¦2 字 b 90 16 130 64 false false true¦3 字 b 130 7 170 55 true false false	-1	-1
+0 a b 9 20 49 68 false true false	-1	-1
+0 a  5 2 45 50 false true true¦2 字  84 8 124 56 false true false¦4 a  164 3 204 51 true true true	-1	3
+	-1	-1
+0 字  9 26 49 74 false false false¦1 字 b 50 18 90 66 false true false	-1	-1
+0 字 b 4 5 44 53 true true false¦1 a  44 8 84 56 true true false	-1	-1
+1 a  44 17 84 65 false true false¦3 字  125 2 165 50 false false false	-1	1
+	-1	0
+0 字 b 3 9 43 57 false false true	0	0
+0 a  3 23 43 71 false false true¦1 a b 45 10 85 58 true true true¦2 字 b 85 16 125 64 true true true¦3 a  124 28 164 76 false false false	2	2
+0 a b 0 22 40 70 false true true¦1 a b 40 8 80 56 true false true¦2 a b 81 21 121 69 true false false	2	2
+0 字 b 6 1 46 49 true false false¦1 字 b 47 9 87 57 false false false¦2 字  87 13 127 61 false true false¦3 字  127 21 167 69 true false true	-1	-1
+0 字  2 10 42 58 false true true¦1 a b 41 18 81 66 false true true¦2 a b 81 23 121 71 false false false	-1	2
+0 字 b 4 14 44 62 false false false	-1	-1
+0 a b 4 12 44 60 true true true	-1	-1
+0 字 b 2 9 42 57 true false false¦1 a  41 18 81 66 true true true¦2 a b 83 19 123 67 true true true¦3 a b 122 18 162 66 false true false	-1	-1
+0 字 b 5 16 45 64 true false true¦1 字 b 45 27 85 75 true true false¦2 a b 84 10 124 58 true true false	2	2
+0 a b 7 6 47 54 true true true¦1 a b 47 14 87 62 false true true¦2 a  86 4 126 52 true true false¦3 字 b 127 6 167 54 false true false	3	3
+0 a  9 8 49 56 false false false¦2 字  91 5 131 53 false true false¦4 a b 170 13 210 61 true false true	2	3
+0 字  9 6 49 54 false false true	-1	-1
+0 a  10 4 50 52 false false false¦1 字  51 18 91 66 false false false	-1	-1
+0 字  4 5 44 53 true false false¦2 字 b 84 16 124 64 false false false¦3 字 b 124 11 164 59 true true true¦4 a  165 15 205 63 false true true	-1	-1
+0 a b 11 18 51 66 false true true	-1	-1
+	-1	-1
+1 字 b 49 15 89 63 false false true¦2 字 b 90 12 130 60 false true true	-1	-1
+2 a b 85 8 125 56 false true false¦3 a b 126 2 166 50 false false true	-1	0
+0 a b 5 15 45 63 true false false	-1	-1
+1 字 b 47 24 87 72 true false false¦2 a  88 6 128 54 false false true¦3 字 b 127 15 167 63 false true false	-1	-1
+	-1	-1
+1 字  43 17 83 65 true false true	1	1
+0 字  1 10 41 58 false false false¦1 字 b 41 8 81 56 true true false	-1	2
+0 a  9 20 49 68 true false false	-1	-1
+1 字 b 43 23 83 71 false false false	-1	-1
+1 字 b 46 20 86 68 true false true	-1	-1
+3 字 b 127 17 167 65 false true false	-1	-1
+0 字 b 9 8 49 56 true true false¦1 a b 51 10 91 58 true true true	1	1
+	-1	0
+0 a  8 20 48 68 true true false	-1	-1
+1 字  47 16 87 64 false true false	-1	-1
+0 字 b 3 21 43 69 false true false¦2 a  82 26 122 74 true false true	-1	-1
+0 a b 10 20 50 68 false false false	-1	-1
+2 a  90 11 130 59 false true true	2	2
+1 a b 40 11 80 59 false true true	-1	-1
+0 a  8 25 48 73 false false true¦1 字 b 48 7 88 55 true true true	-1	-1
+0 a  5 26 45 74 false true false¦1 字 b 45 14 85 62 false true true	0	0
+0 a b 5 10 45 58 true false true¦1 字  45 5 85 53 true false false¦2 a b 86 9 126 57 false false true	1	1
+0 字  5 24 45 72 false true true	-1	-1
+	-1	-1
+0 a b 0 3 40 51 false true true¦1 a b 42 9 82 57 true true true¦2 a  80 11 120 59 false false false¦3 a b 121 11 161 59 false true true¦4 a  162 10 202 58 false true false	-1	-1
+	-1	-1
+0 字  3 8 43 56 false false true¦1 a b 44 18 84 66 false true false	-1	-1
+1 a b 41 19 81 67 true false false¦2 字 b 81 13 121 61 false true true	1	-1
+0 字  5 16 45 64 false false true¦1 字 b 46 24 86 72 false false false¦2 字  86 17 126 65 true false false	-1	-1
+0 a b 9 16 49 64 true false true	-1	-1
+0 字  10 23 50 71 true false true¦1 a b 50 9 90 57 false false true	-1	-1
+	-1	-1
+0 a b 7 21 47 69 true true false¦1 字  46 4 86 52 true false false¦2 a  86 19 126 67 true true false¦3 a b 126 8 166 56 false true true¦4 a b 166 20 206 68 true true false	-1	-1
+	-1	0
+0 字 b 8 22 48 70 false false true¦1 字 b 50 13 90 61 false true true	-1	-1
+0 a b 2 7 42 55 true true false¦1 a b 42 5 82 53 false false true	-1	2
+0 a b 9 16 49 64 false false false¦2 a  90 13 130 61 true true false	-1	-1
+	-1	-1
+0 字  8 14 48 62 false true false¦1 字 b 49 19 89 67 true false true	-1	-1
+0 a  2 16 42 64 true true false¦1 字 b 41 10 81 58 false false false	-1	-1
+0 a b 3 9 43 57 false true true¦1 a  43 18 83 66 true true false¦2 a  83 12 123 60 true true false¦3 字  122 8 162 56 false false false	-1	-1
+0 字 b 2 2 42 50 true false false¦1 a  40 20 80 68 true false false¦2 字  81 14 121 62 false true false¦3 a  121 14 161 62 false false false¦4 字  160 6 200 54 true true false	-1	-1
+0 字  3 11 43 59 false false true¦1 字  43 26 83 74 true true true¦2 a  83 25 123 73 false false true¦4 a b 163 12 203 60 false true false	-1	-1
+0 a  2 22 42 70 true false true	-1	-1
+1 字  49 16 89 64 false true false¦2 字 b 88 14 128 62 true false false¦3 a  128 15 168 63 true true true	-1	2
+0 a b 8 5 48 53 true false false	-1	-1
+0 a b 8 24 48 72 true true true	-1	-1
+0 a  11 14 51 62 true false true¦2 字 b 90 13 130 61 false false true¦4 字  170 10 210 58 false true true	-1	-1
+0 字 b 4 18 44 66 true true false¦1 字  43 20 83 68 true false false	-1	-1
+1 a  45 8 85 56 true true false	-1	-1
+0 a b 0 18 40 66 true false true¦1 字 b 40 15 80 63 false false true¦4 字 b 161 14 201 62 false true false	1	1
+0 a  11 14 51 62 true false false¦2 a b 90 9 130 57 true false true¦4 a  169 14 209 62 true true true	-1	-1
+0 a b 10 18 50 66 true false false	-1	-1
+0 字  3 16 43 64 true false true¦1 字  44 17 84 65 true true false¦2 字  83 15 123 63 true false true¦3 a b 125 18 165 66 false true true	-1	-1
+0 字  3 24 43 72 true false true¦1 字  42 11 82 59 false false true	-1	-1
+1 字 b 43 26 83 74 false true true¦2 字 b 84 19 124 67 false false false	-1	-1
+0 字 b 2 19 42 67 true false true¦1 字 b 43 16 83 64 true false true¦2 a b 82 13 122 61 true false true	0	0
+0 字 b 8 9 48 57 false true true¦1 字 b 48 10 88 58 true false false¦2 a  89 21 129 69 true true false¦3 a  129 15 169 63 true true false¦4 字 b 169 17 209 65 true false true	-1	0
+0 a b 6 9 46 57 true true false¦1 a b 46 7 86 55 true false false¦2 a  86 16 126 64 false true false¦3 a b 126 8 166 56 true false true	0	0
+0 字 b 9 7 49 55 true false true¦1 a b 49 22 89 70 true true false¦3 a  130 15 170 63 false false false	-1	-1
+0 a  7 21 47 69 true true true	-1	-1
+0 a b 6 19 46 67 false true false	-1	-1
+1 a b 46 6 86 54 true true true	-1	-1
+0 字  5 6 45 54 false true false	-1	-1
+1 a b 43 6 83 54 false true true	-1	0
+0 字  7 13 47 61 true false false¦1 a  47 16 87 64 true false true¦2 字 b 88 17 128 65 true true false¦3 a  127 15 167 63 false false false¦4 a b 167 10 207 58 true false true	2	3
+0 字 b 6 26 46 74 true false true¦1 a  45 9 85 57 true false false¦2 a  86 17 126 65 false false false	-1	-1
+0 字  2 13 42 61 false true true¦1 字 b 43 18 83 66 true true false¦2 a b 82 8 122 56 false false false¦3 a  122 21 162 69 true false true	-1	-1
+0 字  6 13 46 61 true false true¦1 a b 46 13 86 61 true false true	-1	-1
+0 a  2 6 42 54 true true true¦1 a  42 15 82 63 false false true	-1	-1
+0 字 b 10 17 50 65 true true true¦1 字 b 50 11 90 59 false false true¦2 字 b 89 12 129 60 true true false¦3 a b 129 27 169 75 true false true	-1	-1
+0 字  6 2 46 50 true true true	-1	-1
+0 a  5 23 45 71 false true true¦1 a  45 17 85 65 true false true¦3 a b 125 8 165 56 true false false¦4 字  166 12 206 60 true false false	-1	-1
+0 a  5 13 45 61 true true true¦1 a b 44 10 84 58 true false true	-1	-1
+0 字  9 7 49 55 true false true	-1	1
+0 字  4 23 44 71 false false false¦2 字  82 23 122 71 false true true¦3 a b 122 7 162 55 false true true¦4 字 b 163 8 203 56 false true true	-1	-1
+1 a b 46 19 86 67 true false false¦2 字  87 11 127 59 false true true¦3 a b 128 23 168 71 false false false	-1	-1
+0 字 b 5 10 45 58 true false false	0	0
+0 字 b 2 14 42 62 false true true¦1 字  42 18 82 66 true true false	-1	-1
+	-1	0
+0 字 b 9 9 49 57 true false false¦1 a b 51 22 91 70 false false true¦3 a  129 21 169 69 true true false¦4 a b 170 17 210 65 true true true	0	1
+0 a b 9 10 49 58 false false false¦2 a b 89 5 129 53 true true false	-1	-1
+0 字  2 3 42 51 false true true¦2 字  81 9 121 57 false true false¦3 字 b 122 21 162 69 false false false	-1	1
+2 a b 87 8 127 56 true false true	-1	-1
+0 字 b 5 22 45 70 false true false¦1 a b 44 15 84 63 false true true	1	1
+0 a b 1 20 41 68 false false true¦1 字  41 18 81 66 false true false	-1	-1
+3 a b 125 6 165 54 true true false	-1	-1
+1 a b 42 20 82 68 true false true	-1	-1
+	-1	-1
+1 字 b 50 11 90 59 false true false	-1	-1
+0 a b 10 5 50 53 true true true¦2 a b 89 7 129 55 true true true¦3 字 b 129 21 169 69 false false false¦4 字 b 170 17 210 65 false false true	4	4
+0 a b 6 19 46 67 false false false	-1	-1
+1 字  41 11 81 59 false true false¦2 a  81 10 121 58 false false false¦3 字  121 5 161 53 false false true¦4 a  160 18 200 66 false false false	4	4
+0 字  5 22 45 70 true false true¦1 a  46 9 86 57 false false true	-1	-1
+	-1	-1
+0 a b 7 6 47 54 true false true¦4 a b 167 13 207 61 true false true	4	4
+1 a b 47 12 87 60 false false false¦2 a b 87 19 127 67 true false true	-1	-1
+1 a  42 7 82 55 true false false	-1	-1
+1 a b 42 8 82 56 false false true	-1	-1
+1 字 b 46 16 86 64 false true true¦3 字  126 16 166 64 true true true	-1	-1
+0 字 b 9 18 49 66 false false true	-1	-1
+2 a  83 23 123 71 false false true¦3 a  123 19 163 67 true true true	-1	0
+1 a b 42 21 82 69 false true true	-1	-1
+0 a b 3 16 43 64 false false true	-1	-1
+1 a  45 15 85 63 false false false¦3 a b 126 6 166 54 false true true¦4 a b 167 4 207 52 false false false	1	1
+0 字 b 3 10 43 58 false false true	-1	-1
+	-1	-1
+1 a  40 5 80 53 false true false¦3 a b 121 6 161 54 false true false	-1	-1
+0 a b 4 18 44 66 true false true	-1	-1
+1 a  41 20 81 68 false false true	1	1
+0 字  1 23 41 71 true true false	-1	-1
+	-1	2
+1 字  49 2 89 50 true true true¦2 字  89 11 129 59 true false false	-1	-1
+0 字 b 6 7 46 55 false false true¦1 字  47 8 87 56 true true false¦2 a b 86 5 126 53 false false true	-1	3
+0 a b 10 14 50 62 true false true¦2 a b 90 9 130 57 true true true¦3 字  130 13 170 61 false false false¦4 字 b 170 12 210 60 true true true	-1	1
+0 a  9 11 49 59 true false false	-1	-1
+0 字 b 1 12 41 60 true false true¦1 a b 42 21 82 69 false true false	1	1
+0 a b 6 21 46 69 false false false¦1 字  45 21 85 69 false true false¦2 a  85 24 125 72 false true true¦3 字  126 17 166 65 false false false	2	2
+0 字  6 9 46 57 true false true¦1 字  46 8 86 56 false false true	-1	-1
+0 a  6 20 46 68 false false true¦1 字 b 46 5 86 53 false false true¦3 字  127 20 167 68 false false false	-1	-1
+0 a b 4 14 44 62 true false true	-1	-1
+1 a b 42 25 82 73 true false true¦2 字  82 8 122 56 false false false	-1	-1
+0 a b 5 24 45 72 false true false¦1 a b 44 12 84 60 false true true	-1	-1
+	-1	-1
+1 a b 50 18 90 66 true false true	-1	-1
+0 a  3 26 43 74 true false true¦1 a  42 25 82 73 true false true	-1	-1
+0 a b 4 20 44 68 true false false	-1	-1
+0 字 b 7 13 47 61 false true false¦1 a  47 20 87 68 false false true¦2 字  86 12 126 60 true false false	1	2
+0 a b 5 17 45 65 false true false¦2 a  86 13 126 61 false true true	-1	-1
+0 a  7 3 47 51 true false false¦1 a  45 12 85 60 false true false	-1	-1
+0 字 b 8 13 48 61 true false true	-1	-1
+0 字  8 25 48 73 false true true	-1	-1
+	-1	-1
+0 a b 6 10 46 58 true false false¦3 a  125 5 165 53 true true true	-1	-1
+0 字 b 2 22 42 70 false false true	0	0
+0 字 b 8 19 48 67 false true false	-1	-1
+0 a b 3 10 43 58 true true true	-1	-1
+0 字  8 2 48 50 true false true¦1 字  48 17 88 65 true false true¦2 a b 87 8 127 56 true false true	-1	-1
+0 a b 7 19 47 67 false false false¦1 字 b 47 15 87 63 false true true¦3 a b 126 24 166 72 true false true	-1	-1
+0 a b 8 24 48 72 true false true¦2 字  89 7 129 55 true false false¦3 字  130 20 170 68 true false true	-1	1
+1 a  45 20 85 68 true true false	-1	-1
+0 a b 5 23 45 71 true true true¦1 a  46 13 86 61 false false false	-1	-1
+0 字  10 8 50 56 true true false¦1 字 b 48 8 88 56 true true true	-1	-1
+0 a  6 21 46 69 true false false¦1 a  47 13 87 61 true false false¦2 字  86 11 126 59 false false true	-1	-1
+0 字  1 20 41 68 false false true¦1 字  40 10 80 58 true false false¦2 字  80 27 120 75 false true false¦3 a  122 23 162 71 false false true¦4 字  161 23 201 71 false true true	3	3
+0 字  2 8 42 56 true false true¦1 a  41 21 81 69 true false true¦2 a b 82 23 122 71 true true true¦3 a  123 21 163 69 false true false	-1	-1
+0 a b 4 12 44 60 false true false¦1 字  44 15 84 63 false false true	0	0
+1 a  43 0 83 48 true false false	-1	-1
+	-1	-1
+0 字  4 8 44 56 true true true¦1 字  45 22 85 70 true false true¦2 a b 85 22 125 70 false false false	-1	-1
+0 a  8 24 48 72 false false false	-1	-1
+0 字 b 6 14 46 62 false true true¦1 a  47 13 87 61 true true true	-1	-1
+0 字 b 6 5 46 53 true true false	-1	-1
+	-1	-1
+2 字 b 88 22 128 70 true true true	-1	-1
+0 a  11 22 51 70 true true false¦1 a  50 15 90 63 true false true¦2 a  91 9 131 57 true false true	-1	-1
+0 a b 1 11 41 59 true true true¦2 字  82 11 122 59 false true false	-1	-1
+0 字 b 1 20 41 68 false false false	-1	-1
+0 a b 9 4 49 52 true false false¦1 字 b 49 8 89 56 true false true	-1	-1
+	-1	-1
+1 字  47 14 87 62 true true true	-1	-1
+0 字 b 9 20 49 68 false true true¦1 字  51 27 91 75 false false true¦2 字  90 9 130 57 true true true	0	1
+0 字  1 14 41 62 true false true¦1 a  42 17 82 65 false false false	-1	0
+0 字  4 19 44 67 true false true	-1	-1
+0 字  8 19 48 67 false true true¦2 a  88 15 128 63 false true true	-1	1
+0 a b 3 11 43 59 true false false¦1 a  43 17 83 65 true true true¦2 字 b 82 27 122 75 true false true¦3 a  124 25 164 73 true true false¦4 字 b 162 22 202 70 true true false	-1	-1
+1 a  45 17 85 65 true false false	-1	-1
+0 字 b 2 14 42 62 false true true	-1	-1
+0 字 b 7 10 47 58 true false true	-1	-1
+	-1	-1
+1 a b 46 14 86 62 true false true¦2 a  86 10 126 58 true true false¦3 字 b 125 8 165 56 true false true	1	1
+0 字 b 3 8 43 56 true true false	-1	-1
+0 a  4 15 44 63 true false true	-1	1
+0 a b 10 16 50 64 false false false	-1	-1
+0 a  3 15 43 63 true true false¦3 字  125 13 165 61 false true false¦4 字  164 6 204 54 true true false	3	3
+0 a b 7 25 47 73 true true false¦1 字 b 48 16 88 64 true true true¦2 字 b 89 19 129 67 true false true	-1	-1
+1 a b 47 7 87 55 false false false¦2 a  87 7 127 55 false false true	-1	-1
+0 a b 2 10 42 58 false false false	0	0
+0 字  4 21 44 69 false true true¦4 a  165 9 205 57 true false false	4	4
+0 a b 8 9 48 57 true false true¦1 a b 46 22 86 70 true true true¦2 字 b 87 21 127 69 true false false	-1	-1
+0 字  2 17 42 65 false false false¦2 字  83 10 123 58 true true true	2	-1
+0 字 b 2 12 42 60 false true true	-1	-1
+0 字 b 10 14 50 62 true true false¦1 a  50 14 90 62 false true false	0	0
+0 字  11 10 51 58 false true false	-1	-1
+1 字  44 9 84 57 true true false¦2 a  85 17 125 65 false false true¦3 a b 124 17 164 65 true true true¦4 a  165 4 205 52 true true false	3	3
+0 a  4 21 44 69 true true false¦1 字 b 44 9 84 57 true false false¦3 字  124 22 164 70 true false true	-1	-1
+1 a  43 12 83 60 true false true	-1	2
+0 a b 3 8 43 56 false false false¦1 字  42 16 82 64 false false false	-1	-1
+0 a b 5 8 45 56 false false true¦1 字 b 45 18 85 66 true false true¦2 字 b 84 11 124 59 false true false	-1	-1
+0 字  7 6 47 54 false true true¦2 字 b 88 17 128 65 true false true¦4 a  168 6 208 54 true false true	-1	-1
+0 字 b 6 24 46 72 false false false¦1 字 b 45 11 85 59 true false true¦3 字 b 125 6 165 54 false true false	-1	-1
+1 a  42 9 82 57 false false true¦2 字  82 6 122 54 false false true	-1	-1
+0 a b 10 7 50 55 false false false	-1	-1
+0 a  6 15 46 63 true false true	-1	-1
+	-1	-1
+2 字  88 14 128 62 true true true	-1	-1
+0 a b 6 7 46 55 false true false	-1	-1
+0 a  5 13 45 61 false false false	-1	-1
+0 字 b 9 11 49 59 true false false¦1 字 b 50 20 90 68 true true true¦2 a  91 16 131 64 false false false¦3 a b 131 24 171 72 false true false	-1	-1
+0 字 b 3 12 43 60 true false true¦2 字 b 83 13 123 61 false true true¦3 a  123 14 163 62 false true false¦4 字 b 163 15 203 63 true false false	2	-1
+0 字 b 6 21 46 69 true true true¦1 字  46 18 86 66 false true true¦2 a b 84 16 124 64 false true false¦3 a  124 22 164 70 false false false	3	3
+0 字  7 11 47 59 true true false¦1 字  46 11 86 59 false true false	0	-1
+0 字 b 7 11 47 59 false false false¦1 字 b 48 11 88 59 true false true	-1	-1
+1 a b 42 15 82 63 true false false	-1	-1
+0 a b 6 10 46 58 false false true¦2 a  87 23 127 71 false false true¦3 字  127 17 167 65 false true false	-1	-1
+0 字  8 28 48 76 true false true¦1 a b 47 13 87 61 true false false¦3 字  127 15 167 63 false true true	-1	-1
+0 字 b 5 18 45 66 true false false¦3 a  125 13 165 61 false true true¦4 a b 165 27 205 75 true true false	-1	2
+2 a b 91 15 131 63 false true false¦3 a  131 28 171 76 false false false	-1	-1
+0 字 b 1 13 41 61 false false false	-1	1
+	-1	-1
+0 a b 6 2 46 50 false false true¦2 a  86 12 126 60 false false true	-1	-1
+1 a  41 6 81 54 true false false¦3 a b 122 16 162 64 true true false	-1	-1
+0 字 b 9 10 49 58 false true true¦1 a  48 10 88 58 false true false¦2 a b 88 19 128 67 true false false	2	-1
+0 字  2 17 42 65 true true false	-1	-1
+0 字 b 3 18 43 66 false true true¦1 字  42 13 82 61 true false true¦2 a  83 5 123 53 true false false	0	0
+0 a b 7 12 47 60 false false false¦2 a b 87 11 127 59 false false true¦4 字  166 21 206 69 true false false	0	0
+0 字  9 3 49 51 true false false	-1	-1
+0 a  10 15 50 63 true false true	-1	-1
+0 字  3 19 43 67 false false true¦1 a  43 3 83 51 false true false	-1	-1
+0 字 b 10 15 50 63 false false true¦1 字 b 50 24 90 72 false true true¦2 a  90 28 130 76 true true false¦3 字  130 28 170 76 true true true	-1	-1
+0 字  9 7 49 55 false true false	-1	-1
+0 a b 8 25 48 73 false false true¦1 a b 49 10 89 58 true true true¦2 a  89 15 129 63 false false false¦3 字 b 129 12 169 60 false false false¦4 字  168 22 208 70 true false true	0	-1
+0 字 b 8 15 48 63 true true false¦1 字  49 14 89 62 false false false¦2 字 b 89 18 129 66 true false true¦3 字 b 128 20 168 68 false false false	-1	1
+1 a  41 14 81 62 false false false¦3 a b 123 6 163 54 false false true	-1	-1
+0 字 b 5 20 45 68 true false false¦1 字  46 24 86 72 false true true¦2 a b 86 22 126 70 false true true¦3 a b 126 9 166 57 false true false¦4 a b 164 12 204 60 true false false	3	3
+	-1	-1
+0 a  3 6 43 54 true true false¦1 a b 43 5 83 53 false true true	1	1
+0 a b 5 8 45 56 true false false¦1 字 b 46 7 86 55 true false true¦2 字 b 84 10 124 58 true false false	-1	-1
+0 a b 0 22 40 70 false true false	-1	-1
+0 字 b 8 20 48 68 false true true	-1	-1
+0 字 b 7 11 47 59 true true false	0	0
+2 字 b 81 21 121 69 true false true¦3 a  122 15 162 63 false false true	3	3
+	-1	-1
+0 a  5 24 45 72 true false true¦1 字  46 23 86 71 false true false¦2 a  85 8 125 56 false true false¦4 字  166 22 206 70 false false false	2	2
+1 a b 50 11 90 59 true true false	1	1
+1 a  49 14 89 62 true false true¦2 a b 89 15 129 63 true false false	-1	0
+0 a  11 8 51 56 false false true¦1 字 b 50 6 90 54 false true true¦2 a  91 4 131 52 true true true	-1	-1
+2 a  90 23 130 71 true false false¦3 字  131 16 171 64 false false true¦4 字  170 12 210 60 true true false	4	-1
+0 a  1 19 41 67 false false true¦1 字  42 24 82 72 true true false¦2 字 b 82 16 122 64 false true false	-1	2
+	-1	-1
+0 a  3 18 43 66 true false true	-1	-1
+1 a  41 10 81 58 true true false	-1	-1
+0 字 b 6 22 46 70 true true true¦1 a b 46 22 86 70 true true true¦2 字 b 85 25 125 73 false true false	-1	-1
+0 a  9 14 49 62 false true true¦3 a b 130 10 170 58 true true false	-1	-1
+0 字 b 2 14 42 62 false false false¦1 字  41 14 81 62 true true true	-1	-1
+0 a b 3 22 43 70 true true true	-1	-1
+0 a  1 11 41 59 true true false¦1 字 b 41 5 81 53 false false true	-1	-1
+0 a b 3 21 43 69 true true true¦2 a  84 11 124 59 true false true¦3 字  123 10 163 58 true true false	0	0
+0 a b 8 9 48 57 false false false¦1 字 b 48 6 88 54 false true false¦2 字 b 88 7 128 55 true false true	-1	-1
+1 字  44 11 84 59 false false true¦2 a  86 3 126 51 true true true	-1	1
+0 a  3 21 43 69 false true true¦1 字  43 10 83 58 false true true¦2 a b 84 10 124 58 true true false¦4 字  163 22 203 70 false true true	0	0
+3 a  127 19 167 67 false false true	-1	-1
+1 字 b 47 23 87 71 false true true¦2 a b 88 22 128 70 false false true	-1	1
+0 字 b 8 9 48 57 false false true¦1 a  50 19 90 67 false true true¦2 a b 89 4 129 52 false true false	-1	0
+0 字  3 7 43 55 false false true	-1	1
+0 字 b 9 24 49 72 true true false¦2 a b 87 15 127 63 false true false¦4 a  168 20 208 68 true false true	4	4
+0 a  4 20 44 68 false true false	-1	-1
+0 字  5 13 45 61 false true true	-1	-1
+0 字  2 15 42 63 true false true¦2 字  81 21 121 69 true true false	-1	-1
+0 a b 7 29 47 77 true true true¦1 字  48 15 88 63 true false false¦2 a b 88 28 128 76 true false false¦3 a  127 25 167 73 false true true¦4 a b 167 10 207 58 false true false	3	3
+0 字 b 11 15 51 63 false false true¦1 字  50 19 90 67 false true false¦2 字  91 12 131 60 false true false	-1	-1
+0 字  4 19 44 67 false true true¦1 a b 44 8 84 56 true true false¦2 字 b 83 9 123 57 true false true¦3 a  123 15 163 63 true true false	0	0
+0 a  2 13 42 61 true true false¦1 字  41 16 81 64 false false false¦2 a b 82 20 122 68 false true true¦4 a b 163 7 203 55 true false false	-1	2
+0 a  9 23 49 71 true false true¦1 a b 50 20 90 68 true false false	-1	0
+0 a b 5 12 45 60 false true true	-1	1
+0 a  8 25 48 73 false false false¦1 a b 49 22 89 70 true false false¦3 a  128 13 168 61 true true true¦4 字  168 18 208 66 false false true	3	3
+1 字  46 13 86 61 true true true¦4 a  167 6 207 54 true false true	-1	-1
+0 a  6 10 46 58 true true true	-1	-1
+0 字  5 10 45 58 true true true¦1 a  44 18 84 66 true false true¦3 字  124 21 164 69 true false true	-1	-1
+0 a b 1 13 41 61 false true false¦1 字 b 41 15 81 63 false false false	-1	-1
+1 字 b 43 9 83 57 false true false¦2 字  82 16 122 64 true true false	-1	-1
+2 a b 82 13 122 61 false false true¦3 a  122 8 162 56 false true true	-1	-1
+1 a  47 21 87 69 true true true	1	1
+0 字  4 14 44 62 true true true¦2 a  85 10 125 58 true false true	-1	-1
+2 字  88 10 128 58 true false false¦3 字  128 4 168 52 true true true	3	3
+2 字 b 89 12 129 60 false false true¦4 字  171 1 211 49 true false true	-1	1
+0 字  10 12 50 60 true true true¦1 a b 49 5 89 53 false false false	-1	-1
+0 字 b 7 19 47 67 false true true¦1 a b 46 24 86 72 true true false	-1	-1
+1 a  44 9 84 57 false false true¦2 a b 85 6 125 54 false false false¦3 a  125 9 165 57 false false true	-1	-1
+0 字  6 18 46 66 true true true	-1	-1
+0 字 b 11 22 51 70 true true true¦2 a b 90 14 130 62 false true false¦3 字 b 131 21 171 69 true true true¦4 字  170 11 210 59 false false false	2	3
+0 字  8 5 48 53 true false true¦1 字  49 10 89 58 true false false¦2 字  88 13 128 61 true true true	-1	-1
+	-1	2
+	-1	-1
+0 字  5 21 45 69 true true true¦1 字  44 7 84 55 false false false	-1	-1
+0 字 b 0 19 40 67 true true false¦1 字  40 13 80 61 true true true	1	1
+0 a  7 3 47 51 true false true	-1	-1
+1 a  46 18 86 66 false false true¦2 a  85 7 125 55 true true false	-1	-1
+	-1	1
+0 字 b 4 9 44 57 true true true	-1	-1
+0 a  1 6 41 54 false true true	-1	-1
+2 字 b 80 18 120 66 true false true	2	2
+	-1	-1
+0 字  8 20 48 68 true true false	-1	0
+0 字 b 1 23 41 71 false false false	-1	-1
+0 字 b 10 12 50 60 true false true¦1 字 b 48 11 88 59 false true false¦2 字 b 89 15 129 63 false true true	-1	-1
+1 字  51 19 91 67 false false false	-1	0
+0 字  6 5 46 53 false true true¦1 a b 45 4 85 52 false true true¦2 a b 86 4 126 52 false false false	1	1
+0 a b 7 7 47 55 true false true¦1 字 b 46 7 86 55 false false true¦2 字  87 2 127 50 false true true¦3 a b 128 4 168 52 true true false¦4 a  167 14 207 62 true true false	2	3
+0 a  10 13 50 61 false true true¦1 a  49 22 89 70 false true false¦2 字  90 22 130 70 true false false¦4 a b 170 28 210 76 true true false	-1	-1
+1 a  49 12 89 60 false true true	-1	-1
+0 a b 10 19 50 67 true true true	-1	0
+0 字 b 5 12 45 60 false false true	-1	-1
+0 a b 3 17 43 65 true true false¦3 a  123 9 163 57 true true true¦4 a b 162 18 202 66 true false false	-1	-1
+2 a b 87 18 127 66 true false false¦3 字  126 10 166 58 true false true¦4 字 b 168 10 208 58 true true false	3	3
+0 字 b 3 20 43 68 true true false	0	0
+0 a b 10 1 50 49 false true true¦1 字 b 50 8 90 56 false true false¦2 字  89 9 129 57 false true false¦3 a b 129 15 169 63 true false true¦4 字 b 170 2 210 50 true false true	4	4
+0 a  1 29 41 77 false true false¦3 a  121 16 161 64 false false true¦4 字  160 19 200 67 true true true	-1	-1
+0 字 b 10 7 50 55 false false true	-1	-1
+1 a b 45 15 85 63 true true false¦2 字 b 86 6 126 54 true true false¦3 字 b 127 20 167 68 false true false	-1	0
+0 字 b 1 19 41 67 false false true¦1 字  41 24 81 72 true false true¦2 字 b 82 24 122 72 true false false¦3 字 b 121 13 161 61 false true false	2	2
+0 字 b 8 6 48 54 false true false¦2 字  90 2 130 50 false false false	-1	-1
+0 字 b 1 14 41 62 false true false¦1 字 b 41 9 81 57 false true false	-1	-1
+2 a b 83 9 123 57 true true true¦3 字 b 123 5 163 53 false false false¦4 字  164 22 204 70 true false false	-1	-1
+2 字 b 85 20 125 68 true false true¦4 字  167 20 207 68 true false false	-1	-1
+0 字  10 9 50 57 true true true	0	0
+0 a  4 11 44 59 true true true¦1 字 b 45 10 85 58 false true true¦2 a  85 16 125 64 true true true	1	1
+1 字 b 45 16 85 64 true true true¦2 字 b 85 6 125 54 true false false¦3 a  125 21 165 69 false true true	3	3
+3 字  125 28 165 76 true false false	-1	0
+0 字  5 16 45 64 true false false	-1	-1
+	-1	-1
+0 a b 5 9 45 57 false true false¦1 a  44 8 84 56 true false true	-1	-1
+0 字 b 6 25 46 73 false true false¦3 a  127 28 167 76 false false true	-1	-1
+0 a  8 11 48 59 false false true¦1 字  48 9 88 57 true false true	-1	1
+2 a  84 21 124 69 true true true¦3 字  124 23 164 71 true true true	-1	-1
+0 a b 5 22 45 70 false false false	-1	-1
+0 字  2 11 42 59 false false true	-1	-1
+0 字 b 7 19 47 67 false false false¦1 a b 49 15 89 63 true false true¦2 a  88 6 128 54 true true true	-1	-1
+1 a  43 20 83 68 false false true¦2 字 b 84 8 124 56 true true false	-1	3
+0 字 b 7 12 47 60 false false false¦1 a  48 1 88 49 true false false	0	0
+0 字 b 10 24 50 72 false true true¦1 字  51 25 91 73 true true true¦2 a  90 20 130 68 true true true	-1	-1
+1 a  41 12 81 60 false false false¦2 字  81 9 121 57 true true false¦3 a  122 11 162 59 false true true	-1	-1
+	-1	0
+0 a  5 7 45 55 false false false¦1 字  45 21 85 69 true true true	-1	-1
+1 字  45 22 85 70 true false false¦4 字  165 8 205 56 true false false	-1	-1
+0 a b 3 23 43 71 false false true¦1 字  42 3 82 51 false true true¦2 a b 82 12 122 60 false true false	2	2
+0 字 b 6 8 46 56 false false false	-1	-1
+0 a b 3 10 43 58 true true true	-1	-1
+	-1	-1
+1 a b 41 18 81 66 false false true	-1	-1
+0 字  5 9 45 57 false true true¦1 a b 44 11 84 59 false true false¦2 a  86 13 126 61 false true true	-1	-1
+0 字  4 12 44 60 false true true	-1	-1
+0 字  3 23 43 71 true true true¦1 字 b 42 8 82 56 false true true¦2 字  84 11 124 59 true false false	-1	-1
+0 字 b 4 18 44 66 false false true	-1	1
+0 a  7 6 47 54 false true true¦1 字 b 46 10 86 58 true true false¦3 a  128 21 168 69 true false true¦4 a  168 13 208 61 true true false	-1	-1
+0 a b 9 22 49 70 true false true	0	-1
+1 字  51 8 91 56 false true true	-1	0
+0 a b 11 24 51 72 true false false¦1 a  50 14 90 62 true false true¦3 a b 131 17 171 65 false true false¦4 字  170 24 210 72 false true false	3	4
+2 a b 82 20 122 68 true false false	-1	-1
+0 字 b 11 9 51 57 true false true¦2 字  90 24 130 72 false false true¦3 a b 129 18 169 66 true true true	0	1
+0 字 b 9 10 49 58 false false true¦1 字  48 22 88 70 true true false	-1	-1
+0 字 b 10 5 50 53 true false false	-1	-1
+	-1	-1
+0 字 b 9 10 49 58 false true false¦1 字  48 16 88 64 false true true¦2 字 b 89 13 129 61 true true true	-1	0
+	-1	-1
+0 a  3 5 43 53 false false false¦3 a  124 11 164 59 true false true	0	0
+2 a  81 4 121 52 true true true¦3 a b 121 4 161 52 false true false	-1	-1
+0 字  6 22 46 70 false false true¦1 字  46 12 86 60 false false false¦2 a  85 18 125 66 true true false¦3 a  124 13 164 61 false false false	1	1
+0 字 b 9 14 49 62 false false true¦1 字 b 50 21 90 69 false true true	-1	-1
+	-1	-1
+0 字  10 3 50 51 true false true¦1 a  50 7 90 55 false true false	-1	-1
+0 字  5 28 45 76 true true false¦2 a b 85 16 125 64 false true false	-1	-1
+1 字 b 49 8 89 56 false true false¦3 a  130 11 170 59 false true false	-1	-1
+0 字  6 10 46 58 true true false¦1 a b 47 15 87 63 true true true¦2 字  87 21 127 69 true true true	0	-1
+0 字  10 22 50 70 true true false¦1 a  49 25 89 73 false false true¦2 字  91 20 131 68 false true false	1	2
+0 a b 5 7 45 55 true true false	-1	-1
+0 字  10 3 50 51 false true false¦1 字 b 50 7 90 55 true false true¦2 a  90 8 130 56 true true true¦4 字 b 170 11 210 59 true false false	-1	0
+0 字  10 4 50 52 false false false	-1	-1
+1 a  47 18 87 66 false false false	-1	3
+0 a  4 21 44 69 true false true¦2 字  83 20 123 68 false false false	-1	-1
+1 字  41 18 81 66 true false false¦2 字  80 5 120 53 true true true	-1	-1
+0 a  3 16 43 64 false false false¦1 a  44 14 84 62 false true false¦2 a b 84 10 124 58 true false false	-1	-1
+0 a  9 10 49 58 false true false	-1	-1
+0 a b 3 18 43 66 false false true¦1 字 b 43 10 83 58 true true false	-1	-1
+1 a b 49 20 89 68 false false true	-1	-1
+1 字  43 19 83 67 false true false¦2 a b 82 18 122 66 false false false¦3 a b 123 17 163 65 false false false	-1	-1
+0 a  10 10 50 58 true true false¦1 字 b 50 15 90 63 true true false	-1	-1
+0 a b 9 6 49 54 false true false	-1	-1
+	-1	1
+1 a  43 11 83 59 false false true¦2 a  83 28 123 76 false true false	-1	-1
+0 a  1 15 41 63 false false true	-1	-1
+1 字  49 12 89 60 false true true¦2 字 b 88 27 128 75 true true true¦4 a  170 21 210 69 false false false	-1	-1
+0 字 b 10 10 50 58 false true false¦1 a b 48 19 88 67 false true false¦2 a b 90 11 130 59 true true true¦4 字 b 169 8 209 56 false false false	4	-1
+1 a b 49 25 89 73 true false false	-1	-1
+0 字 b 4 9 44 57 false true true¦3 字  123 8 163 56 false false false	-1	1
+0 a b 1 11 41 59 true false false¦1 a  41 5 81 53 true false false¦3 a  120 12 160 60 false false true¦4 字 b 160 9 200 57 false true true	1	1
+0 a  3 18 43 66 true true false¦3 字  122 10 162 58 false false true	0	0
+0 字  4 15 44 63 true true true¦2 a b 84 12 124 60 false false true¦3 a  123 10 163 58 true false false	-1	-1
+0 字  10 19 50 67 true false true¦1 字  48 10 88 58 false true false¦3 a  130 1 170 49 true false false	-1	-1
+0 a  2 2 42 50 false true false¦1 a  41 6 81 54 true false false	-1	-1
+0 字 b 2 17 42 65 true true true	-1	-1
+0 字  10 13 50 61 false true false¦1 字  50 7 90 55 true true true	-1	-1
+0 a  7 4 47 52 true false true¦3 字  127 11 167 59 true false true	-1	4
+0 a b 8 17 48 65 false false true	-1	-1
+	-1	-1
+2 字 b 82 7 122 55 false true true	-1	-1
+	-1	-1
+	-1	-1
+0 a  8 24 48 72 true true false¦1 字 b 48 17 88 65 true false false¦2 字  89 20 129 68 true false false	-1	3
+0 a b 5 17 45 65 true false true¦2 a  87 1 127 49 false false true¦3 a b 127 20 167 68 false true true	2	2
+	-1	-1
+1 a b 41 20 81 68 false true false¦2 字  82 9 122 57 false true true¦3 字 b 120 15 160 63 false true true	1	1
+0 a b 11 8 51 56 false true true	-1	0
+2 字 b 81 19 121 67 true false false¦4 字  160 5 200 53 false false false	-1	3
+0 a  9 17 49 65 true false true¦3 字 b 129 17 169 65 false true false	-1	4
+	-1	-1
+0 字  3 21 43 69 false true false	-1	-1
+0 a b 7 5 47 53 false false false¦1 a b 47 2 87 50 true false false¦3 字  125 15 165 63 true true true¦4 字 b 167 20 207 68 false true true	-1	-1
+	-1	-1
+0 a b 10 2 50 50 false false false¦1 字 b 49 0 89 48 false false true¦2 字  90 20 130 68 false true false	0	1
+0 a b 9 5 49 53 true false true	-1	-1
+0 a b 3 19 43 67 true true false¦1 a b 43 16 83 64 false true true¦2 a b 83 21 123 69 true true true	-1	2
+0 字  5 15 45 63 true false true¦1 字 b 44 19 84 67 true true true	-1	-1
+	-1	-1
+0 字 b 9 2 49 50 false false true¦2 字  87 4 127 52 false false false¦3 字 b 129 10 169 58 true false true	2	2
+0 字  6 2 46 50 false true true	-1	-1
+1 a  48 8 88 56 false false true	-1	-1
+0 a b 7 14 47 62 false true true¦1 a b 47 5 87 53 false false true¦3 字 b 128 4 168 52 false false false	3	3
+1 a b 43 8 83 56 false true false¦2 字 b 83 13 123 61 false true false¦4 a  162 21 202 69 false false true	1	1
+0 a b 8 12 48 60 false true false¦1 字 b 49 8 89 56 false false true¦2 字 b 90 10 130 58 false false true¦3 a  129 17 169 65 true false false¦4 a b 168 14 208 62 false true true	4	-1
+0 a  8 17 48 65 true false false¦2 字 b 87 25 127 73 false true true¦3 字 b 129 22 169 70 true true true	2	2
+0 a b 11 18 51 66 true false false	0	0
+0 a  5 24 45 72 false true true¦1 字  46 18 86 66 true false true¦2 a b 85 20 125 68 true false true	2	2
+0 a b 10 16 50 64 true true false¦1 a  49 16 89 64 true true false	-1	-1
+1 字  48 19 88 67 false true true¦2 a  89 10 129 58 true true false	-1	-1
+	-1	-1
+0 a b 6 15 46 63 false true true	-1	-1
+0 字  8 12 48 60 true true true¦1 a  46 5 86 53 false false true	0	1
+3 字 b 122 17 162 65 true true true¦4 a  161 23 201 71 true false false	-1	1
+0 a  7 3 47 51 true false true	-1	-1
+0 字  10 9 50 57 true true true¦1 字  51 20 91 68 false true false¦2 字  89 26 129 74 true true true¦3 a b 131 13 171 61 true true false	1	1
+1 a b 42 6 82 54 true false false	-1	-1
+0 字 b 10 22 50 70 true true false¦1 字  51 16 91 64 true true true¦3 字  131 27 171 75 true false false¦4 a  171 25 211 73 false false false	3	3
+0 a  4 7 44 55 false false true¦1 a b 43 17 83 65 false true true¦2 a  84 11 124 59 true true true¦3 字 b 124 6 164 54 true true true	1	1
+0 字  5 15 45 63 true false false¦1 a  46 9 86 57 false false true¦2 字  85 18 125 66 true false false¦3 字 b 126 26 166 74 true true true	3	3
+1 字  50 26 90 74 true true true	-1	-1
+	-1	-1
+0 字 b 8 18 48 66 true true true¦1 字  48 14 88 62 true true false	-1	-1
+1 字  49 6 89 54 true true true¦2 字  89 13 129 61 true false false¦3 a b 129 14 169 62 true true true	-1	-1
+0 a  7 14 47 62 false false false	-1	-1
+	-1	-1
+0 a b 8 22 48 70 true false false¦1 a  49 15 89 63 true true true¦2 a  88 20 128 68 false false true¦3 a  130 10 170 58 true false false	-1	-1
+	-1	-1
+2 字  87 15 127 63 false false false	-1	-1
+0 字 b 6 9 46 57 true true true¦1 a  47 18 87 66 true false true¦2 a  88 16 128 64 true true false¦3 字  127 10 167 58 true true true	-1	-1
+0 字  3 19 43 67 false false false¦1 字 b 44 12 84 60 true true false	-1	-1
+0 a b 10 17 50 65 true true true¦1 字 b 50 12 90 60 true false true¦2 字  89 24 129 72 true false false¦3 a  130 9 170 57 true false false	-1	0
+0 字  9 21 49 69 true true true	-1	-1
+0 字  8 25 48 73 true false false¦1 a b 47 22 87 70 false true false¦2 a b 88 15 128 63 false false false	-1	2
+	-1	-1
+0 a  9 15 49 63 true true false¦1 字  48 14 88 62 false true false¦2 a b 90 18 130 66 false true true¦3 字  130 26 170 74 true true true	-1	-1
+0 字  1 6 41 54 false false false¦1 a  41 10 81 58 false false false¦2 字  83 22 123 70 true true true¦3 字 b 122 9 162 57 false true false	-1	-1
+0 字  2 16 42 64 false true true¦1 a b 43 10 83 58 false false false	-1	-1
+1 a b 42 23 82 71 true false true	-1	-1
+0 a  7 15 47 63 false false true	-1	-1
+0 字 b 2 2 42 50 false false false	-1	-1
+0 a b 8 20 48 68 true true true¦1 字  48 19 88 67 true false true¦3 字 b 129 18 169 66 false false true¦4 a b 168 19 208 67 false false false	4	4
+1 字 b 47 11 87 59 true true false¦2 a b 86 9 126 57 true false false	-1	-1
+0 字 b 7 14 47 62 false true true¦1 a b 48 17 88 65 false false true¦2 字  89 9 129 57 true false true	-1	-1
+2 a b 80 11 120 59 true true false	-1	1
+0 a b 11 22 51 70 false true true¦2 a b 90 22 130 70 true false false¦3 a  130 25 170 73 false true true	2	2
+0 a  9 18 49 66 true false true	0	1
+0 字 b 6 17 46 65 true true true	-1	-1
+0 a b 11 17 51 65 true true false	-1	-1
+0 a b 6 21 46 69 false false true¦3 a  126 27 166 75 true true true¦4 字 b 167 10 207 58 true false false	-1	-1
+	-1	-1
+0 字  7 9 47 57 false true true¦1 字  49 25 89 73 true true false¦2 字  89 8 129 56 false false true¦3 a  128 6 168 54 true true true	-1	-1
+1 a  47 22 87 70 false true false	-1	-1
+	-1	-1
+0 字  8 9 48 57 true false false¦1 a b 47 9 87 57 false true false	-1	-1
+1 a  49 21 89 69 true true true¦3 字 b 130 21 170 69 false true false	-1	-1
+0 a  1 19 41 67 false false true¦1 字  41 15 81 63 false false false¦2 a b 81 10 121 58 false false false¦3 字  120 9 160 57 false true false	-1	-1
+1 字  43 14 83 62 false false false¦3 a b 123 5 163 53 false false true¦4 字  162 7 202 55 true false false	4	4
+0 字 b 2 16 42 64 false true true¦1 字  41 20 81 68 true false true¦2 字 b 80 16 120 64 true true false¦3 字 b 122 13 162 61 true true false	-1	-1
+	-1	-1
+1 字 b 44 12 84 60 false true true	-1	-1
+	-1	-1
+3 字  122 13 162 61 true false true	-1	-1
+0 a  9 25 49 73 true true true¦2 字 b 89 16 129 64 true false false	-1	1
+0 a  8 21 48 69 true true false	0	1
+0 字 b 2 15 42 63 true true false¦1 字 b 43 16 83 64 false true true¦2 a b 84 21 124 69 false true true	-1	2
+	-1	-1
+0 a  2 4 42 52 true true true¦2 字 b 81 11 121 59 false false false¦3 a b 122 14 162 62 true true true	-1	3
+0 a b 5 1 45 49 false true true¦1 字 b 44 20 84 68 true false true¦2 a  84 10 124 58 true false false¦4 a b 164 2 204 50 true true true	2	2
+0 a b 6 15 46 63 true false false¦1 a  46 14 86 62 false true true	1	1
+0 a b 2 14 42 62 true true false¦1 a b 43 12 83 60 true true true¦2 a b 84 20 124 68 true false true	2	2
+0 a  10 9 50 57 false false false¦1 字 b 50 8 90 56 false false true¦4 字  170 14 210 62 false false false	0	0
+1 字 b 41 26 81 74 false false false¦2 字 b 80 27 120 75 false false false	-1	1
+0 字  5 10 45 58 true false true	-1	-1
+1 a b 48 17 88 65 true true true	-1	1
+0 字  1 8 41 56 true true true¦1 a  41 10 81 58 false false false¦3 a b 121 23 161 71 true true true¦4 字 b 160 13 200 61 true false true	-1	-1
+0 a b 8 15 48 63 false false false¦1 a b 49 23 89 71 true true false¦2 a b 89 16 129 64 true true false	2	2
+1 a b 51 9 91 57 true true true¦2 字 b 89 13 129 61 false true false¦3 a b 129 4 169 52 true false true	1	1
+0 字  3 14 43 62 false false false¦2 字 b 84 19 124 67 false true true	-1	-1
+0 字 b 3 17 43 65 true false false	-1	-1
+0 字 b 4 16 44 64 false false false¦2 a b 86 10 126 58 false false true	-1	-1
+0 a b 6 18 46 66 false true true¦1 字 b 46 12 86 60 true true true	-1	-1
+0 字  4 15 44 63 true true false¦1 字 b 44 23 84 71 false false true¦2 a b 85 23 125 71 true true false¦3 a b 124 23 164 71 false true true	2	2
+0 a  7 6 47 54 true false true	-1	-1
+0 字 b 5 14 45 62 true false true¦1 字  45 27 85 75 true true true	1	1
+	-1	1
+0 字  1 27 41 75 false true true	0	0
+0 字 b 8 7 48 55 true false false¦1 a b 48 7 88 55 false false true	1	1
+0 a b 3 18 43 66 true false false¦2 字 b 84 14 124 62 false false false¦3 字  124 18 164 66 false true true¦4 字  163 22 203 70 true false true	-1	-1
+0 a b 4 14 44 62 false true false¦3 a  125 18 165 66 true true false	-1	4
+2 a b 82 17 122 65 true false true¦4 字 b 163 10 203 58 true false true	-1	2
+0 a  1 21 41 69 true true false¦1 a b 42 2 82 50 false false true¦4 字  163 14 203 62 true false false	-1	-1
+0 字  2 2 42 50 true false true	-1	-1
+0 a  10 9 50 57 false true true¦1 a b 51 24 91 72 true true true¦2 字 b 90 7 130 55 false true true	-1	-1
+0 字 b 7 6 47 54 true false true	0	0
+	-1	-1
+1 a b 46 13 86 61 true true false¦2 字  86 18 126 66 false true false	-1	-1
+	-1	0
+0 字 b 3 24 43 72 true true false¦1 a  41 12 81 60 true true false¦2 字 b 81 4 121 52 false false false¦3 a  121 7 161 55 true false true	-1	-1
+	-1	0
+2 a b 86 25 126 73 true true true¦3 a  126 15 166 63 true true false	-1	1
+1 字 b 47 8 87 56 false false false	1	1
+0 字 b 1 15 41 63 true false false¦1 a b 41 20 81 68 false true false¦3 字 b 121 14 161 62 true true false	-1	-1
+1 a  43 16 83 64 true false true¦2 a  82 15 122 63 true false false¦4 字  163 15 203 63 true true true	4	4
+0 字  7 9 47 57 true true true¦1 字 b 47 9 87 57 true false true	-1	-1
+0 字 b 6 19 46 67 false false true	-1	-1
+	-1	-1
+0 a  2 15 42 63 true false true	-1	-1
+1 a b 47 14 87 62 false true false¦2 字  86 19 126 67 true false false	2	-1
+0 a b 4 22 44 70 false false false¦1 a b 44 24 84 72 false false true¦2 a b 84 27 124 75 false true true	-1	-1
+0 字 b 3 11 43 59 false true false¦1 a b 44 24 84 72 false false false	-1	0
+0 字  4 23 44 71 false false false¦2 字  83 22 123 70 false false true¦3 字  123 18 163 66 false false true	3	3
+0 a b 9 22 49 70 true false true¦1 a b 47 21 87 69 true true false	-1	-1
+0 a b 5 27 45 75 true true true¦1 字  44 9 84 57 false true true¦2 a  86 28 126 76 false true false¦3 字 b 126 29 166 77 false false false	-1	-1
+0 字 b 6 17 46 65 true true true	0	0
+0 字  10 17 50 65 true true true¦1 a b 50 17 90 65 false true true¦3 字 b 129 13 169 61 false false true¦4 字  170 23 210 71 true false true	-1	-1
+0 a b 7 10 47 58 true false false¦1 a b 48 20 88 68 true true true¦2 字  88 20 128 68 false true false¦3 a b 128 9 168 57 true false true¦4 a b 169 12 209 60 false false false	3	3
+0 a  8 14 48 62 true true false	-1	-1
+	-1	-1
+0 字 b 3 19 43 67 false false true¦1 字  43 23 83 71 true true false¦2 a b 83 24 123 72 false false false	-1	-1
+0 a b 5 12 45 60 false false false¦1 a b 44 8 84 56 true false false	-1	-1
+0 a  8 26 48 74 true false true¦1 a  49 21 89 69 false true true¦3 字  129 14 169 62 false false true¦4 a  169 22 209 70 false false true	-1	2
+0 字  3 18 43 66 false false false¦1 字  45 14 85 62 false true false¦2 字  83 22 123 70 false false true	-1	-1
+	-1	-1
+0 a b 7 22 47 70 false false false¦1 字 b 46 20 86 68 false true true¦2 a b 87 20 127 68 false true false¦3 字 b 126 14 166 62 true true true¦4 字 b 168 24 208 72 false false true	2	2
+1 a b 49 13 89 61 false false true¦3 字  128 12 168 60 true true false	-1	-1
+	-1	-1
+0 a  9 17 49 65 false false false¦1 字 b 50 13 90 61 false false false¦2 a b 90 11 130 59 true false false¦4 a  171 12 211 60 false true false	2	2
+0 a  2 5 42 53 true false true¦1 a b 42 8 82 56 true false true	-1	-1
+0 a  5 6 45 54 true false true¦2 a b 85 18 125 66 false true false¦3 a  125 10 165 58 true true false	-1	-1
+0 字 b 4 15 44 63 false true true¦1 字 b 43 17 83 65 false true true	-1	-1
+0 a  6 11 46 59 false true false¦1 a  45 9 85 57 true false true¦2 字 b 85 19 125 67 true false true¦3 a b 124 13 164 61 false false false	1	2
+0 字 b 4 9 44 57 true false false¦1 字 b 44 20 84 68 false false false	0	0
+0 a b 5 10 45 58 true false true¦1 字  46 24 86 72 false true false	-1	-1
+	-1	-1
+1 字  44 19 84 67 false false true	-1	0
+0 字 b 8 10 48 58 true true true¦1 字  46 18 86 66 false false true¦4 字  167 13 207 61 true true false	-1	4
+0 a  9 8 49 56 false false true¦2 字  89 11 129 59 true true false	-1	-1
+0 a  2 5 42 53 false true false¦1 a b 43 22 83 70 true true false	-1	-1
+1 a b 49 12 89 60 false true true	1	1
+0 a  5 3 45 51 true false false¦2 字  85 13 125 61 false false true	-1	-1
+2 a  87 8 127 56 true true true	-1	-1
+0 字 b 7 24 47 72 false false true	-1	-1
+1 a b 45 5 85 53 false false false	1	1
+0 a  8 15 48 63 true false true¦1 字  47 15 87 63 false true true¦2 字  88 14 128 62 true false false¦3 字 b 127 9 167 57 true true true	-1	-1
+0 字  4 24 44 72 false false true	-1	-1
+0 字 b 7 2 47 50 true false true¦1 字 b 46 4 86 52 true true true¦3 字 b 126 14 166 62 false true false	3	3
+0 字 b 9 18 49 66 false false false	0	0
+1 字 b 43 18 83 66 false false true¦2 a b 84 17 124 65 false false false	1	1
+0 字  2 13 42 61 false true true¦1 a b 42 16 82 64 true true true¦2 a  80 18 120 66 true false true¦3 字  121 28 161 76 false false true¦4 字 b 162 12 202 60 false false false	4	-1
+1 字  47 15 87 63 true false false	-1	-1
+2 a  82 22 122 70 true true false¦3 字 b 120 10 160 58 false false false¦4 字 b 162 18 202 66 true false true	3	3
+0 a  4 21 44 69 true true false¦1 字  44 13 84 61 false false false¦2 a b 84 10 124 58 false false false¦3 a b 124 12 164 60 false false true¦4 字  163 16 203 64 false false true	-1	-1
+1 字  42 18 82 66 false true true	-1	-1
+0 a  7 10 47 58 false true true	-1	-1
+1 字  46 22 86 70 true true false	1	1
+0 字 b 3 12 43 60 true true false¦1 a  42 20 82 68 true true true	0	0
+0 a  2 26 42 74 false false false¦4 a b 164 20 204 68 true false false	4	4
+1 字 b 45 20 85 68 true false true¦2 a  87 17 127 65 false true true	2	2
+1 a  48 25 88 73 false true false	-1	-1
+1 字 b 44 3 84 51 true false false¦2 a  85 16 125 64 false true false	2	2
+0 a b 3 22 43 70 true false false¦3 a  122 17 162 65 false true true¦4 a  163 19 203 67 true true true	-1	-1
+0 字 b 3 12 43 60 false false true¦2 a b 82 22 122 70 false false true¦3 a  121 20 161 68 false true true	3	3
+0 字 b 7 11 47 59 true true true	-1	-1
+	-1	-1
+0 字  5 8 45 56 false false true¦1 a b 44 15 84 63 false true false¦2 字 b 83 13 123 61 false false true¦4 a  164 11 204 59 false false true	-1	-1
+2 a b 83 19 123 67 true true true¦3 a  124 11 164 59 false true true¦4 a b 164 20 204 68 false true false	-1	-1
+0 字 b 2 13 42 61 false true true¦2 a  80 26 120 74 false false false	-1	-1
+0 字 b 7 8 47 56 true false true¦2 a  89 9 129 57 true true true¦3 a  129 14 169 62 false true true¦4 a b 168 19 208 67 false false false	4	-1
+0 a  6 17 46 65 false false false¦1 a  47 25 87 73 false true true	-1	1
+	-1	-1
+0 字 b 1 9 41 57 false false false¦1 字  42 12 82 60 true true true¦2 字 b 81 10 121 58 false false true¦3 a  121 19 161 67 true true true	-1	-1
+	-1	-1
+1 a  46 9 86 57 true true true¦3 a b 126 13 166 61 false true true¦4 字 b 165 21 205 69 false true true	-1	0
+	-1	-1
+0 a  1 19 41 67 false false false¦1 a b 42 6 82 54 true true false	-1	-1
+1 字 b 42 19 82 67 false false false¦2 字 b 83 12 123 60 true true false	-1	-1
+0 a b 6 15 46 63 true true false	-1	-1
+0 字  3 10 43 58 false true false¦2 字 b 84 20 124 68 false true false	-1	1
+0 a  3 17 43 65 false true false	-1	-1
+0 a b 3 12 43 60 false false true¦1 a b 42 19 82 67 false true false	-1	-1
+0 字 b 6 21 46 69 true true false¦1 字  46 6 86 54 true true true¦3 字 b 126 17 166 65 true false true	-1	-1
+	-1	0
+0 字  6 21 46 69 false true false¦1 a b 46 7 86 55 true true false¦2 a b 87 6 127 54 true true false¦3 a  127 16 167 64 false true false	1	1
+0 a b 5 18 45 66 true false true¦1 字  44 18 84 66 false false false	-1	-1
+0 字 b 1 10 41 58 false false true¦1 字  41 19 81 67 true false true¦2 字  82 4 122 52 true true false¦4 字 b 161 6 201 54 false true false	-1	-1
+0 a  8 20 48 68 true false true	-1	-1
+	-1	-1
+1 a b 47 6 87 54 false true false	-1	-1
+0 字 b 1 24 41 72 false false true	-1	-1
+0 a b 1 19 41 67 true true false	-1	-1
+0 字 b 7 28 47 76 true true true¦1 字  49 17 89 65 true true false¦3 a  128 20 168 68 true false false	0	0
+0 a b 1 17 41 65 false false false¦1 字  42 22 82 70 false false false¦2 字 b 81 15 121 63 true false false¦3 字  121 15 161 63 false false true¦4 a b 161 20 201 68 true true false	-1	4
+0 字 b 3 18 43 66 true true false¦2 a b 82 10 122 58 false true true¦4 字 b 163 10 203 58 true true true	-1	1
+	-1	0
+0 a  10 1 50 49 true true false	0	0
+0 a  1 9 41 57 true true false¦2 字 b 82 15 122 63 true true false	-1	-1
+0 a b 1 14 41 62 false true true¦1 字 b 40 19 80 67 false true false¦2 a b 81 19 121 67 false false true¦3 字  121 18 161 66 true true true¦4 a b 160 22 200 70 true false false	0	0
+0 字  4 7 44 55 false true false¦1 字 b 46 4 86 52 false true false¦2 字 b 84 4 124 52 true false true¦3 字  125 15 165 63 false false false¦4 字 b 166 6 206 54 false false false	0	0
+0 a  3 3 43 51 false false false¦2 a b 83 18 123 66 true true false¦3 字 b 122 19 162 67 true true false¦4 a  163 17 203 65 false false true	4	4
+0 字  6 23 46 71 true true false¦1 字 b 47 19 87 67 true false true¦3 字  128 27 168 75 false true true	-1	-1
+0 a b 7 18 47 66 false true false	-1	-1
+0 a b 6 10 46 58 false true false¦2 a  85 5 125 53 true false false¦4 字  164 20 204 68 true false true	-1	-1
+0 a b 3 5 43 53 false false true¦1 字 b 43 11 83 59 false false false¦2 字  82 20 122 68 true true true¦3 a  121 13 161 61 true true false¦4 字  162 12 202 60 true true true	-1	-1
+0 字 b 7 14 47 62 true false false¦1 a  48 13 88 61 true true false¦2 字  88 10 128 58 false true true	-1	3
+0 a  0 8 40 56 true false true	-1	-1
+1 a b 48 16 88 64 false false true¦3 字  127 11 167 59 true true false	1	1
+0 字 b 9 14 49 62 true true true	-1	-1
+0 a  8 4 48 52 false false false¦1 字  49 2 89 50 true true true¦3 a b 128 12 168 60 true true true	-1	1
+0 a b 1 10 41 58 false false false	-1	-1
+0 字 b 5 24 45 72 false true false¦1 a b 45 14 85 62 false false false¦3 a b 126 19 166 67 false false false¦4 a  165 10 205 58 false false true	-1	-1
+0 a b 4 15 44 63 false true true¦1 a  45 20 85 68 false false false¦3 字  123 18 163 66 true true false¦4 a b 164 20 204 68 false false true	3	-1
+1 a b 42 5 82 53 true true false¦2 字 b 83 15 123 63 false true true	-1	-1
+0 字 b 2 20 42 68 true false false¦1 字 b 41 17 81 65 true false false¦3 字  121 11 161 59 true true true¦4 a  161 19 201 67 true false true	4	-1
+0 字  3 8 43 56 true false true	-1	-1
+0 字 b 5 21 45 69 true false false¦1 a  45 25 85 73 true true true¦2 字  86 24 126 72 false true true	-1	-1
+0 字  8 18 48 66 false false false¦1 字  46 9 86 57 true true true	-1	0

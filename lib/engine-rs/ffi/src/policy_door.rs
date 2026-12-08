@@ -2,7 +2,7 @@
 //! `sticky_numbers`, `multi_tap`, `auto_caps`, `field_track`, `pending_input`, `letter_keys`) for Android, through plain JNI
 //! on Kotlin's `KeyPolicyDoor`. Values cross packed in one String each way ([In], [Out]); nothing calls back.
 
-use jni_sys::{JNIEnv, jclass, jint, jlong, jobject, jstring};
+use jni_sys::{JNIEnv, jclass, jdoubleArray, jint, jlong, jobject, jstring};
 use std::cell::RefCell;
 use std::ffi::c_void;
 use youmo_board::auto_caps::{AutoCaps, Caps, NineKeyShift};
@@ -17,10 +17,16 @@ use youmo_board::pending_input::{self, Resolution};
 use youmo_board::space_cursor::LineRush;
 use youmo_board::sticky_numbers::StickyNumbers;
 
+use crate::bar_door;
 use crate::board_door::{string, units};
 use crate::board_touch_door::{boxed, release};
+use crate::floating_door;
 use crate::jni_door::method;
 use crate::keys_door;
+use crate::notice_door;
+use crate::panel_door;
+use crate::popup_door;
+use crate::scene_door;
 use crate::touch_door::{bind, guarded};
 
 /// Kotlin's `Packed`: each value its length (two units, -1 for none) and its text.
@@ -55,7 +61,7 @@ impl In<'_> {
         (0..self.number()).map(|_| read(self)).collect()
     }
 
-    fn texts(&mut self) -> Vec<String> {
+    pub(crate) fn texts(&mut self) -> Vec<String> {
         self.many(Self::text)
     }
 
@@ -222,7 +228,13 @@ fn answer(op: jint, i: &mut In) -> Out {
                 AddressKeys::Email => 2,
             })
         }
-        _ => keys_door::answer(op, i),
+        20..40 => keys_door::answer(op, i),
+        40..60 => bar_door::answer(op, i),
+        60..80 => notice_door::answer(op, i),
+        80..100 => popup_door::answer(op, i),
+        100..120 => floating_door::answer(op, i),
+        120..140 => scene_door::answer(op, i),
+        _ => panel_door::answer(op, i),
     }
 }
 
@@ -237,6 +249,11 @@ enum Kept {
     Caps(AutoCaps),
     Keys(Box<keys_door::Resolver>),
     Rush(LineRush),
+    Bar(bar_door::Kept),
+    Notice(notice_door::Kept),
+    Popup(popup_door::Kept),
+    Floating(floating_door::Kept),
+    Panel(panel_door::Kept),
 }
 
 impl Kept {
@@ -254,7 +271,12 @@ impl Kept {
             5 => Self::Shift(NineKeyShift::default()),
             6 => Self::Caps(AutoCaps::default()),
             7 => Self::Keys(Box::new(keys_door::Resolver::new(i))),
-            _ => Self::Rush(LineRush::default()),
+            8 => Self::Rush(LineRush::default()),
+            9..30 => Self::Bar(bar_door::Kept::new(kind)),
+            30..40 => Self::Notice(notice_door::Kept::new(kind, i)),
+            40..50 => Self::Popup(popup_door::Kept::new(kind, i)),
+            50..60 => Self::Floating(floating_door::Kept::new(kind, i)),
+            _ => Self::Panel(panel_door::Kept::new(kind, i)),
         }
     }
 
@@ -326,6 +348,11 @@ impl Kept {
             }
             Self::Keys(k) => k.call(op, i),
             Self::Rush(r) => keys_door::rushed(r, op, i),
+            Self::Bar(_) => o,
+            Self::Notice(n) => n.call(op, i),
+            Self::Popup(p) => p.call(op, i),
+            Self::Floating(f) => f.call(),
+            Self::Panel(p) => p.call(op, i),
         }
     }
 }
@@ -361,15 +388,61 @@ unsafe extern "system" fn call(env: *mut JNIEnv, _: jobject, handle: jlong, op: 
     }
 }
 
+/// What crosses in numbers alone.
+///
+/// # Safety
+/// As [call].
+unsafe extern "system" fn tell(
+    env: *mut JNIEnv,
+    _: jobject,
+    handle: jlong,
+    op: jint,
+    a: jlong,
+    b: jlong,
+    c: jlong,
+) -> jlong {
+    // SAFETY: as above
+    unsafe {
+        let kept = &*(handle as usize as *const RefCell<Kept>);
+        guarded(env, 0, || match &mut *kept.borrow_mut() {
+            Kept::Bar(bar) => bar.tell(op, a, b),
+            Kept::Notice(notice) => notice.tell(op, a, b),
+            Kept::Popup(popup) => popup.tell(op, a),
+            Kept::Floating(floating) => floating.tell(op, a, b, c),
+            _ => 0,
+        })
+    }
+}
+
+/// [notice_door::figure] of a policy kept.
+///
+/// # Safety
+/// As [call] and [notice_door::figured].
+unsafe extern "system" fn work(env: *mut JNIEnv, _: jobject, handle: jlong, op: jint, values: jdoubleArray) {
+    // SAFETY: as above
+    unsafe {
+        let kept = &*(handle as usize as *const RefCell<Kept>);
+        notice_door::figured(env, values, |f| match &mut *kept.borrow_mut() {
+            Kept::Floating(floating) => floating.work(op, f),
+            _ => [0.0; 6],
+        })
+    }
+}
+
 /// # Safety
 /// As [crate::touch_door::register].
 pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
     let door = [
         method(b"ask\0", b"(ILjava/lang/String;)Ljava/lang/String;\0", ask as *mut c_void),
         method(b"make\0", b"(ILjava/lang/String;)J\0", make as *mut c_void),
+        method(b"figure\0", b"(I[D)V\0", notice_door::figure as *mut c_void),
         method(b"release\0", b"(J)V\0", release::<RefCell<Kept>> as *mut c_void),
     ];
-    let kept = [method(b"call\0", b"(JILjava/lang/String;)Ljava/lang/String;\0", call as *mut c_void)];
+    let kept = [
+        method(b"call\0", b"(JILjava/lang/String;)Ljava/lang/String;\0", call as *mut c_void),
+        method(b"tell\0", b"(JIJJJ)J\0", tell as *mut c_void),
+        method(b"work\0", b"(JI[D)V\0", work as *mut c_void),
+    ];
     // SAFETY: as above
     unsafe {
         bind(env, c"org/fcitx/fcitx5/android/engine/rs/KeyPolicyDoor", &door).is_some()

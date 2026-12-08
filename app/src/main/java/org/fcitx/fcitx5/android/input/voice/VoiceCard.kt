@@ -16,6 +16,7 @@ import android.widget.TextView
 import androidx.annotation.StringRes
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.utils.motionSettings
 import splitties.dimensions.dp
 
@@ -65,7 +66,7 @@ internal object VoiceCard {
     fun wave(ctx: Context, color: Int) = VoiceWaveView(ctx).apply {
         this.color = color
         active = true
-        still = !motionSettings().animates
+        still = !RustMotion.animates(motionSettings())
     }
 
     /** The status line as [shown] says, the wave pulsing while the models load. */

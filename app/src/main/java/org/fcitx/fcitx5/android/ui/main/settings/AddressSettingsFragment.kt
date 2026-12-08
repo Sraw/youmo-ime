@@ -21,6 +21,7 @@ import androidx.preference.PreferenceCategory
 import androidx.preference.SwitchPreferenceCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.rs.RustAddressLists
 import org.fcitx.fcitx5.android.input.address.AddressLists
 import org.fcitx.fcitx5.android.input.address.AddressStore
 import org.fcitx.fcitx5.android.ui.common.BaseDynamicListUi
@@ -175,7 +176,7 @@ class AddressSuffixesFragment : Fragment(), OnItemChangedListener<String> {
     override fun onCreateView(inflater: android.view.LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val ctx = requireContext()
         val lists = AddressStore.lists()
-        val entry: (String) -> String? = if (isEmail) AddressLists::emailEntry else AddressLists::urlEntry
+        val entry: (String) -> String? = if (isEmail) RustAddressLists::emailEntry else RustAddressLists::urlEntry
         ui = ctx.DynamicListUi(
             mode = BaseDynamicListUi.Mode.FreeAdd(
                 hint = getString(if (isEmail) R.string.email_suffix_hint else R.string.url_suffix_hint),

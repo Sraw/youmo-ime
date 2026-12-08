@@ -55,6 +55,15 @@ internal class Packed {
     }
 }
 
+/** Two floats' bits in a long, as popup_door.rs's `floats` reads them. */
+internal fun floats(a: Float, b: Float): Long = (a.toRawBits().toLong() shl Int.SIZE_BITS) or (b.toRawBits().toLong() and 0xFFFFFFFFL)
+
+/** Of two ints in a long, the first. */
+internal val Long.first: Int get() = (this shr Int.SIZE_BITS).toInt()
+
+/** And the second. */
+internal val Long.second: Int get() = toInt()
+
 /** The board crate's policies through plain JNI (the ffi crate's `policy_door.rs`); nothing calls back. */
 internal object KeyPolicyDoor {
     /** [op]: policy_door.rs's; null where the library did not load. */
@@ -62,6 +71,11 @@ internal object KeyPolicyDoor {
         if (TouchLibrary.loaded) ask(op, Packed().apply(values).toString())?.let(Packed::Reader) else null
 
     @JvmStatic external fun ask(op: Int, values: String): String?
+
+    /** A place or a size of notice_door.rs's [op] out of [values], three at least, its answer their first six; null where the library did not load. */
+    fun figures(op: Int, vararg values: Double): DoubleArray? = if (TouchLibrary.loaded) values.also { figure(op, it) } else null
+
+    @JvmStatic external fun figure(op: Int, values: DoubleArray)
 
     /** A policy kept from call to call, made by [make]'s op; main thread only. */
     class Kept(make: Int, values: Packed.() -> Unit = {}) {
@@ -76,6 +90,34 @@ internal object KeyPolicyDoor {
             TouchLibrary.checkThread()
             return call(handle, op, Packed().apply(values).toString())?.let(Packed::Reader)
         }
+
+        /** [call] in numbers alone, told at every key; null where the library did not load. */
+        fun tell(op: Int, a: Long = 0, b: Long = 0): Long? {
+            if (handle == 0L) return null
+            TouchLibrary.checkThread()
+            return tell(handle, op, a, b, 0)
+        }
+
+        /** [tell], [none] where the library did not load: no box, for what a finger's every move asks. */
+        fun told(op: Int, a: Long, b: Long, none: Long, c: Long = 0): Long {
+            if (handle == 0L) return none
+            TouchLibrary.checkThread()
+            return tell(handle, op, a, b, c)
+        }
+
+        /** [figure] of what is kept: [values], the caller's to keep, left with the answer; false where the library did not load. */
+        fun work(op: Int, values: DoubleArray): Boolean {
+            if (handle == 0L) return false
+            TouchLibrary.checkThread()
+            work(handle, op, values)
+            return true
+        }
+
+        fun tell(op: Int, on: Boolean, b: Long = 0): Long? = tell(op, if (on) 1 else 0, b)
+
+        private external fun tell(handle: Long, op: Int, a: Long, b: Long, c: Long): Long
+
+        private external fun work(handle: Long, op: Int, values: DoubleArray)
 
         // on the object, which it keeps reachable while it runs
         private external fun call(handle: Long, op: Int, values: String): String?

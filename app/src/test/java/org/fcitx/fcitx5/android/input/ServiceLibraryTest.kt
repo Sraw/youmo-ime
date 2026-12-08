@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input
 
+import org.fcitx.fcitx5.android.engine.rs.RustAddressLearning
 import org.fcitx.fcitx5.android.engine.rs.RustClearedText
 import org.fcitx.fcitx5.android.engine.rs.RustLineRush
 import org.fcitx.fcitx5.android.engine.rs.RustStickyNumbers
@@ -24,6 +25,7 @@ class ServiceLibraryTest {
             RustClearedText()
             RustLineRush()
             RustTakenKey()
+            RustAddressLearning()
             HardwareKeyboard({}, { true }, { true })
         }
     }

@@ -20,6 +20,10 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustInputMethodMenu
+import org.fcitx.fcitx5.android.engine.rs.RustNoticePlace
+import org.fcitx.fcitx5.android.engine.rs.RustPopupItems
+import org.fcitx.fcitx5.android.engine.rs.RustPreview
 import org.fcitx.fcitx5.android.input.UndoChipPlacement
 import org.fcitx.fcitx5.android.input.broadcast.PunctuationComponent
 import org.fcitx.fcitx5.android.input.dependency.TypedComponent
@@ -83,8 +87,6 @@ class PopupComponent :
         val gap = ThemeManager.shownLook(theme).keys.gap
         context.dp(if (KeyboardArea.landscape(context)) gap.vLand else gap.v)
     }
-    private val hideThreshold = 100L
-
     // in the theme the popups draw in now: remade where that changed (the shown keyboard's keys fell back
     // or no longer), the pooled popups let go with them
     private var scenesMade: Pair<String, PopupScenes>? = null
@@ -197,7 +199,7 @@ class PopupComponent :
         val since = now - lastPreviewAt
         lastPreviewAt = now
         val m = motionOf("preview") ?: return
-        if (since < maxOf(m.appear?.ms ?: 0, m.going?.ms ?: 0)) return
+        if (!RustPreview.moves(since, m.appear?.ms, m.going?.ms)) return
         m.going?.let { goings[popup.root] = it }
         val a = m.appear ?: return
         val lp = popup.root.layoutParams as FrameLayout.LayoutParams
@@ -250,7 +252,7 @@ class PopupComponent :
         // a long press's keys shown: a letter's preview still sends this on every move, not to show it over them
         if (key in showingContainerUi) return
         showingEntryUi[key]?.apply {
-            val fit = if (words && PreviewLabel.isWords(content)) wordsFit(content, this) else null
+            val fit = if (words && RustPreview.isWords(content)) wordsFit(content, this) else null
             val text = fit?.text ?: content
             if (sceneText == text && sceneSize == fit?.size?.toDouble()) return
             if (!show(this, text, fit, trigger.width())) {
@@ -276,9 +278,8 @@ class PopupComponent :
         val b = scenes.builder() ?: return null
         val (size, least) = scenes.made("words' size", b.previewWordsSize()) ?: return null
         val padding = scenes.made("bubble's padding", b.previewPadding()) ?: return null
-        val room = PreviewLabel.room(width.toFloat(), size.toFloat(), padding.toFloat())
         var measured = true
-        val fit = PreviewLabel.fit(label, size.toFloat(), least.toFloat(), room) { s, px ->
+        val fit = RustPreview.fit(label, size.toFloat(), least.toFloat(), width.toFloat(), padding.toFloat()) { s, px ->
             scenes.made("words' width", b.previewWidth(s, px.toDouble()))?.toFloat() ?: 0f.also { measured = false }
         }
         return fit.takeIf { measured }
@@ -288,29 +289,21 @@ class PopupComponent :
 
     private var lastFit: FitFor? = null
 
-    /**
-     * [width] by default as the engine sizes it ([Popups]). [left] by default centred and kept inside the
-     * keyboard: a table's roots over A were wider than the half of it left of A.
-     */
-    private fun place(
-        popup: PopupEntryUi,
-        bounds: Rect,
-        width: Int = popup.sceneView.sceneWidth,
-        left: Int = ((bounds.left + bounds.right - width) / 2).let { if (root.width > width) it.coerceIn(0, root.width - width) else it },
-    ) {
+    private fun place(popup: PopupEntryUi, bounds: Rect) {
         popup.trigger.set(bounds)
-        // room round it for its shadow ([PopupSceneView.outset])
+        val width = popup.sceneView.sceneWidth
         val height = popup.sceneView.sceneHeight
+        // room round it for its shadow ([PopupSceneView.outset])
         val out = popup.sceneView.outset
-        // align popup bottom with key border bottom [^1]
-        val top = bounds.bottom - height - keyBottomMargin - out.top
+        val at = RustPreview.at(bounds.left, bounds.right, bounds.bottom, width, height, keyBottomMargin, root.width)
         val w = width + out.left + out.right
         val h = height + out.top + out.bottom
-        val l = left - out.left
+        val l = RustPreview.left(at) - out.left
+        val t = RustPreview.top(at) - out.top
         // new params lay the whole input view out again: not for a move that changes nothing
-        if ((popup.root.layoutParams as? FrameLayout.LayoutParams)?.isAt(w, h, l, top) == true) return
+        if ((popup.root.layoutParams as? FrameLayout.LayoutParams)?.isAt(w, h, l, t) == true) return
         popup.root.layoutParams = FrameLayout.LayoutParams(w, h).apply {
-            topMargin = top
+            topMargin = t
             leftMargin = l
         }
     }
@@ -422,17 +415,11 @@ class PopupComponent :
         val width = floor(scenes.px(Popups.MENU_CELL_DP) * Popups.MENU_WORDS_WIDTH).toInt().coerceAtLeast(1)
         val (enabled, current) = fcitx.runImmediately { enabledImeCached to inputMethodEntryCached.uniqueName }
         val byName = enabled.associateBy { it.uniqueName }
-        val menu = InputMethodMenu.of(enabled.map { it.uniqueName }, current, keyboardWidth() / width)
-        val items = menu.cells.map { cell ->
-            when (cell) {
-                // the names the space shows
-                is InputMethodMenu.Cell.Method -> KeyDef.Popup.Menu.Item(
-                    InputMethodNames.of(context, byName.getValue(cell.uniqueName)), 0, KeyAction.SwitchInputMethodAction(cell.uniqueName),
-                )
-                InputMethodMenu.Cell.More -> KeyDef.Popup.Menu.Item(context.getString(R.string.input_method_menu_more), 0, KeyAction.ShowInputMethodPickerAction)
-            }
-        }
-        return showFixedMenu(key, bounds, scenes, items, PopupMenuUi.Fixed(menu.start, down = down), menu.disabled, width)
+        val menu = RustInputMethodMenu.of(enabled.map { it.uniqueName }, current, keyboardWidth() / width)
+        // the names the space shows
+        val methods = menu.methods.map { KeyDef.Popup.Menu.Item(InputMethodNames.of(context, byName.getValue(it)), 0, KeyAction.SwitchInputMethodAction(it)) }
+        val items = methods + KeyDef.Popup.Menu.Item(context.getString(R.string.input_method_menu_more), 0, KeyAction.ShowInputMethodPickerAction)
+        return showFixedMenu(key, bounds, scenes, items, PopupMenuUi.Fixed(menu.start, down = down), setOfNotNull(menu.current), width)
     }
 
     /** A row picked by the finger's travel, [fixed]'s start over the key, where notices go ([EditMenuLayout.place]). */
@@ -442,7 +429,7 @@ class PopupComponent :
         val cell = scenes.px(Popups.MENU_CELL_DP)
         // out from under the finger; a notice there put away
         val at = menuRoom?.invoke(cellWidth * items.size, cell)?.let { room ->
-            EditMenuLayout.place(room.notice, bounds.centerX(), cellWidth, rootBounds.left, rootBounds.right, rootBounds.top, room.barMiddle, items.size, fixed.start)
+            RustNoticePlace.fingerMenu(room.notice, bounds.centerX(), cellWidth, rootBounds.left, rootBounds.right, rootBounds.top, room.barMiddle, items.size, fixed.start)
         }
         val menuUi = PopupMenuUi(
             context,
@@ -506,7 +493,7 @@ class PopupComponent :
     private fun dismissPopup(key: KeyRef) {
         dismissPopupContainer(key)
         showingEntryUi[key]?.also {
-            val timeLeft = it.lastShowTime + hideThreshold - SystemClock.uptimeMillis()
+            val timeLeft = RustPreview.stays(SystemClock.uptimeMillis() - it.lastShowTime)
             // dismissed again before it went (on the key's lift too): one go, else it is pooled twice
             dismissJobs.remove(key)?.cancel()
             if (timeLeft <= 0L) {
@@ -585,16 +572,8 @@ class PopupComponent :
     }
 
     companion object {
-        /**
-         * Those set apart are [mapped], shown as the engine will type them, as a Preset's are; so is a mark in
-         * the row before them (the 14 keys' corner). Letters and digits are as they are.
-         */
         internal fun explicitLabels(keyboard: KeyDef.Popup.Keyboard.Explicit, mapped: (String) -> String): Array<String> =
-            Array(keyboard.items.size) {
-                val item = keyboard.items[it]
-                val maps = !keyboard.asIs && (it >= keyboard.symbolsFrom || item.none(Char::isLetterOrDigit))
-                if (maps) mapped(item) else item
-            }
+            RustPopupItems.labels(keyboard.items, keyboard.symbolsFrom, keyboard.asIs, mapped)
 
         private val NO_OUTSET = Rect()
     }

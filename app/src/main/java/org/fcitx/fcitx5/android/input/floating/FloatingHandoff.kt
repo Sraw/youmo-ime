@@ -9,6 +9,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewParent
+import org.fcitx.fcitx5.android.engine.rs.RustHandoffTouch
 import java.lang.ref.WeakReference
 
 /**
@@ -19,7 +20,7 @@ import java.lang.ref.WeakReference
  */
 class FloatingHandoff(
     private val frame: ViewGroup,
-    private val touch: HandoffTouch,
+    private val touch: RustHandoffTouch,
     private var lastX: Float,
     private var lastY: Float,
     private val receiver: () -> Receiver?,

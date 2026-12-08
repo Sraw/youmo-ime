@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.keyboard
 
 import android.view.View
+import org.fcitx.fcitx5.android.engine.rs.RustSceneBehavior
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKey
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
@@ -27,7 +28,7 @@ internal class SceneKeys(
     // a node that does the same in a scene made anew keeps its key (a finger on it, its timers)
     private val byNode = HashMap<KeyRef, Kept>()
 
-    private class Kept(val does: SceneBehavior, val read: Any?, val key: SceneKey)
+    private class Kept(val behavior: RustSceneBehavior, val does: SceneBehavior, val read: Any?, val key: SceneKey)
 
     private var madeFor: SceneLayout? = null
 
@@ -54,19 +55,20 @@ internal class SceneKeys(
         }
         val ref = KeyRef.scene(node.id, node.copy)
         // the number pad's no preview, no long press's keys
-        val b = SceneKeyDef.onBoard(SceneBehavior.of(node), view.scene)
+        val behavior = byNode[ref]?.behavior?.takeIf { it.of(node) } ?: RustSceneBehavior.read(node)
+        val b = SceneKeyDef.onBoard(behavior.does, view.scene)
         val read = table.reads(node)
         // differing in its bubble alone (Shift's case) keeps its key; not one whose table read something of the node that changed
         byNode[ref]?.takeIf { it.does.sansBubble() == b.sansBubble() && it.read == read }?.let { kept ->
             kept.key.bubble = SceneKeyDef.bubbleOf(b, node, table)
-            byNode[ref] = Kept(b, read, kept.key)
+            byNode[ref] = Kept(behavior, b, read, kept.key)
             return kept.key
         }
         byNode[ref]?.let { gone(it.key, replaced) }
-        val def = SceneKeyDef.of(b, node, table)
+        val def = SceneKeyDef.of(b, behavior.swiped, node, table)
         return SceneKey(ref, def, view, keyboard).also {
             wire(it, def)
-            byNode[ref] = Kept(b, read, it)
+            byNode[ref] = Kept(behavior, b, read, it)
         }
     }
 

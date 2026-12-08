@@ -13,6 +13,7 @@ import android.view.ViewGroup
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.engine.rs.RustHandoffTouch
 import org.fcitx.fcitx5.android.ui.main.settings.PlaceholderStrings
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -29,7 +30,7 @@ import java.util.concurrent.TimeUnit
 class FloatingHandleTest {
 
     private val detached = ArrayList<Pair<Float, Float>>()
-    private val touches = ArrayList<HandoffTouch?>()
+    private val touches = ArrayList<RustHandoffTouch?>()
     private val activities = ArrayList<ActivityController<Activity>>()
 
     @After
@@ -270,6 +271,6 @@ class FloatingHandleTest {
         val handle = docked()
         handle.performLongClick()
         assertEquals(1, detached.size)
-        assertEquals(listOf<HandoffTouch?>(null), touches)
+        assertEquals(listOf<RustHandoffTouch?>(null), touches)
     }
 }

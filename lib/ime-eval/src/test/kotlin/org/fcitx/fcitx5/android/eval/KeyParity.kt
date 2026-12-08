@@ -9,18 +9,18 @@ import java.io.File
 import kotlin.random.Random
 
 /**
- * The golden files of lib/engine-rs/parity/keys/: made-up cases and what Kotlin's code says of each. A line's fields are
+ * The golden files of lib/engine-rs/parity/[folder]: made-up cases and what Kotlin's code says of each. A line's fields are
  * apart by tabs, a tab, line break or backslash in one escaped. `-Pparity.record=true` writes them anew.
  * contract: read by lib/engine-rs/board/tests/keys/mod.rs.
  */
-abstract class KeyParity(seed: Int) {
+abstract class KeyParity(seed: Int, private val folder: String = "keys") {
     @get:Rule
     val golden = SameLines()
 
     protected val random = Random(seed)
 
     protected fun check(name: String, case: () -> List<String>, run: (List<String>) -> List<Any?>, cases: Int = CASES) {
-        val dir = File(System.getProperty("parity.dir") ?: "../engine-rs/parity", "keys")
+        val dir = File(System.getProperty("parity.dir") ?: "../engine-rs/parity", folder)
         val input = File(dir, "$name-in.txt")
         val output = File(dir, "$name.tsv")
         val made = List(cases) { case().joinToString("\t", transform = ::escape) }
@@ -35,6 +35,14 @@ abstract class KeyParity(seed: Int) {
     }
 
     protected fun <T> pick(from: List<T>): T = from[random.nextInt(from.size)]
+
+    protected fun ints(vararg from: IntRange) = from.map { "${it.random(random)}" }
+
+    /** One [line] a step, `new` now and then and first: the script runs twice while recorded. */
+    protected fun script(line: () -> String): () -> List<String> {
+        var started = false
+        return { listOf(if (started && random.nextInt(60) > 0) line() else "new".also { started = true }) }
+    }
 
     private fun escape(s: String) = s.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n").replace("\r", "\\r")
 

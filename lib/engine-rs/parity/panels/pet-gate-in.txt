@@ -1,0 +1,8000 @@
+new
+299 move 6.0 0.0
+1 up 0.0 0.0 1
+299 down 5.0 8.0 300 0
+300 down 5.0 0.0 299 0
+300 up 6.0 6.0 1
+300 move 6.0 6.0
+300 held 0
+299 held 0
+0 down 8.0 4.0 301 1
+0 held 0
+0 down 5.0 0.0 301 0
+299 up 0.0 8.0 0
+50 up 0.0 5.0 1
+1 held 0
+0 timeout
+50 down 8.0 6.0 - 0
+0 down 0.0 0.0 299 1
+0 move 0.0 8.0
+300 cancel
+new
+299 up 5.0 6.0 1
+299 down 5.0 0.0 300 0
+299 down 8.0 6.0 - 0
+400 held 0
+0 down 8.0 5.0 300 0
+300 move 0.0 4.0
+400 down 5.0 8.0 299 0
+301 held 1
+50 held 0
+0 held 0
+1 up 8.0 0.0 1
+300 up 0.0 6.0 0
+0 held 0
+50 down 8.0 5.0 - 0
+0 timeout
+300 timeout
+300 move 6.0 5.0
+50 up 3.0 4.0 1
+300 up 0.0 8.0 0
+301 up 0.0 6.0 0
+0 up 0.0 5.0 0
+301 held 0
+0 down 0.0 4.0 300 0
+300 move 8.0 4.0
+0 up 0.0 4.0 0
+0 move 0.0 5.0
+0 down 0.0 0.0 301 0
+50 up 0.0 6.0 1
+300 down 3.0 6.0 300 0
+0 timeout
+0 cancel
+0 up 3.0 8.0 1
+1 up 8.0 0.0 0
+300 down 0.0 0.0 299 0
+301 move 5.0 4.0
+300 held 0
+0 down 0.0 6.0 301 0
+400 down 3.0 8.0 299 0
+300 up 0.0 4.0 0
+0 timeout
+50 move 6.0 4.0
+50 held 0
+301 up 3.0 0.0 0
+0 held 1
+0 up 0.0 8.0 0
+0 up 0.0 8.0 1
+300 down 5.0 8.0 301 1
+400 held 0
+0 held 0
+0 down 6.0 5.0 299 1
+1 up 8.0 4.0 0
+300 down 3.0 8.0 - 0
+299 up 5.0 0.0 1
+0 up 3.0 4.0 1
+300 move 0.0 0.0
+301 held 1
+300 up 6.0 5.0 0
+300 timeout
+300 timeout
+301 down 0.0 4.0 300 0
+300 down 6.0 4.0 300 0
+299 down 5.0 0.0 299 0
+301 held 0
+300 held 1
+301 up 3.0 0.0 0
+300 move 0.0 4.0
+1 down 8.0 6.0 300 0
+300 down 5.0 6.0 - 1
+300 held 1
+0 move 0.0 4.0
+50 down 0.0 8.0 301 0
+400 move 0.0 4.0
+new
+0 up 8.0 0.0 0
+50 down 3.0 0.0 300 0
+0 up 5.0 0.0 0
+0 down 8.0 5.0 299 0
+299 up 8.0 4.0 0
+300 held 1
+301 timeout
+0 up 0.0 4.0 1
+0 down 8.0 5.0 300 0
+0 down 8.0 0.0 300 0
+400 up 8.0 4.0 1
+300 down 5.0 0.0 299 0
+400 down 6.0 6.0 300 0
+1 held 0
+0 down 5.0 5.0 - 0
+300 down 0.0 8.0 299 0
+50 down 3.0 8.0 301 0
+new
+301 up 0.0 4.0 1
+299 move 0.0 4.0
+299 up 3.0 0.0 1
+50 down 6.0 8.0 - 0
+300 up 0.0 6.0 1
+1 down 8.0 4.0 299 0
+300 timeout
+300 up 0.0 4.0 1
+50 down 0.0 0.0 300 1
+50 up 0.0 8.0 1
+0 up 5.0 6.0 0
+400 up 8.0 6.0 0
+0 timeout
+300 timeout
+0 down 6.0 4.0 300 0
+300 up 8.0 6.0 0
+301 held 1
+299 held 0
+400 held 1
+0 held 1
+300 up 3.0 6.0 0
+301 up 0.0 5.0 0
+1 up 0.0 6.0 1
+50 up 0.0 0.0 0
+1 down 0.0 0.0 300 1
+300 down 3.0 5.0 301 0
+50 held 1
+50 down 0.0 0.0 299 0
+0 move 3.0 8.0
+1 timeout
+300 down 3.0 6.0 299 0
+301 up 6.0 5.0 1
+50 down 8.0 0.0 - 1
+300 timeout
+50 held 0
+299 move 3.0 0.0
+1 held 1
+0 down 5.0 0.0 301 0
+400 up 8.0 6.0 0
+0 down 6.0 0.0 301 1
+1 move 0.0 5.0
+301 cancel
+1 up 0.0 0.0 1
+400 down 5.0 5.0 299 0
+299 held 0
+1 down 3.0 5.0 299 0
+300 cancel
+400 move 0.0 0.0
+300 up 5.0 5.0 0
+0 down 0.0 6.0 300 0
+0 down 8.0 4.0 301 0
+50 up 8.0 5.0 0
+301 timeout
+1 timeout
+300 held 1
+400 down 8.0 6.0 301 0
+299 down 6.0 5.0 300 0
+400 move 6.0 6.0
+0 down 3.0 4.0 300 0
+1 move 0.0 6.0
+299 held 1
+400 up 8.0 4.0 0
+0 down 6.0 0.0 301 1
+301 timeout
+300 down 0.0 0.0 301 0
+301 held 1
+400 down 6.0 4.0 - 0
+300 down 6.0 0.0 - 1
+1 up 3.0 0.0 1
+0 move 6.0 8.0
+299 down 0.0 8.0 301 0
+1 cancel
+0 down 3.0 4.0 300 0
+299 down 3.0 0.0 301 0
+50 up 5.0 0.0 0
+0 up 0.0 0.0 1
+300 down 0.0 5.0 301 0
+300 held 1
+1 down 8.0 0.0 300 0
+299 up 5.0 6.0 1
+300 timeout
+299 timeout
+400 up 5.0 8.0 1
+400 held 1
+301 down 3.0 5.0 - 0
+0 cancel
+301 down 5.0 4.0 300 1
+0 down 0.0 8.0 299 0
+0 up 6.0 4.0 0
+new
+299 move 6.0 5.0
+400 up 8.0 6.0 0
+300 down 8.0 6.0 299 0
+300 down 3.0 0.0 - 0
+300 timeout
+301 timeout
+0 timeout
+0 timeout
+50 timeout
+299 down 0.0 4.0 - 0
+300 held 0
+0 down 6.0 0.0 - 1
+300 held 1
+1 up 0.0 0.0 1
+300 up 8.0 4.0 0
+50 down 0.0 5.0 300 0
+new
+400 held 1
+300 held 1
+301 held 0
+0 up 3.0 8.0 0
+300 down 3.0 0.0 300 0
+300 held 1
+0 down 5.0 5.0 - 1
+301 up 6.0 5.0 0
+0 timeout
+299 held 1
+299 timeout
+0 down 0.0 8.0 301 0
+300 down 3.0 0.0 301 0
+299 down 3.0 0.0 300 0
+300 held 1
+50 down 6.0 0.0 300 1
+299 up 0.0 4.0 1
+0 up 8.0 0.0 1
+0 up 6.0 8.0 1
+0 down 8.0 0.0 299 0
+400 held 1
+1 timeout
+0 up 0.0 8.0 0
+300 down 0.0 0.0 300 0
+0 down 0.0 0.0 301 0
+300 timeout
+1 move 8.0 0.0
+0 up 0.0 4.0 0
+50 down 0.0 0.0 301 0
+300 up 0.0 5.0 0
+300 timeout
+300 held 0
+1 down 5.0 0.0 - 0
+1 down 8.0 4.0 301 0
+300 up 8.0 0.0 0
+0 move 5.0 0.0
+299 down 8.0 4.0 - 0
+300 down 8.0 0.0 299 1
+50 held 1
+301 down 0.0 6.0 299 0
+0 down 0.0 0.0 301 0
+0 down 3.0 6.0 301 0
+299 down 5.0 0.0 300 0
+300 up 6.0 4.0 1
+300 held 1
+50 move 3.0 5.0
+0 down 0.0 6.0 - 0
+301 down 0.0 4.0 301 0
+0 timeout
+300 timeout
+400 held 0
+300 down 6.0 5.0 300 0
+0 held 0
+0 up 8.0 0.0 0
+0 down 8.0 4.0 - 0
+0 down 6.0 6.0 301 0
+50 down 0.0 0.0 299 0
+300 down 3.0 0.0 301 0
+50 held 0
+0 timeout
+50 timeout
+0 held 1
+50 up 5.0 4.0 1
+300 up 0.0 0.0 1
+0 down 6.0 0.0 300 0
+1 timeout
+300 down 0.0 0.0 300 0
+0 down 6.0 4.0 - 0
+300 up 0.0 4.0 0
+1 down 0.0 0.0 301 0
+300 timeout
+300 down 0.0 6.0 - 1
+300 timeout
+1 down 6.0 0.0 299 0
+1 up 0.0 6.0 0
+299 down 6.0 4.0 300 0
+new
+301 down 0.0 4.0 299 0
+50 down 6.0 4.0 299 0
+1 timeout
+300 down 8.0 5.0 301 1
+0 down 8.0 6.0 299 1
+299 down 6.0 5.0 301 0
+299 down 6.0 0.0 - 0
+400 down 8.0 0.0 300 0
+new
+300 down 3.0 0.0 299 1
+0 held 1
+0 down 5.0 8.0 299 0
+300 up 8.0 0.0 1
+1 up 0.0 6.0 0
+0 down 0.0 0.0 300 1
+0 down 3.0 8.0 299 0
+1 move 3.0 8.0
+50 up 8.0 0.0 0
+300 down 0.0 5.0 300 0
+300 down 6.0 0.0 301 0
+400 timeout
+0 down 0.0 0.0 - 0
+301 down 3.0 6.0 - 0
+400 down 6.0 5.0 - 0
+0 down 0.0 4.0 300 0
+300 cancel
+400 down 6.0 0.0 300 0
+300 held 1
+301 up 0.0 8.0 0
+50 up 5.0 4.0 1
+299 up 6.0 6.0 1
+50 up 5.0 0.0 1
+50 timeout
+301 timeout
+300 down 0.0 0.0 - 0
+1 down 5.0 0.0 299 1
+301 up 0.0 0.0 1
+400 down 0.0 0.0 - 1
+300 down 5.0 8.0 301 0
+new
+50 move 6.0 5.0
+0 timeout
+299 held 0
+299 down 0.0 8.0 - 0
+0 up 0.0 8.0 1
+400 held 0
+300 down 0.0 4.0 300 0
+400 up 8.0 5.0 0
+0 up 6.0 6.0 1
+299 held 1
+300 down 5.0 6.0 301 0
+1 timeout
+301 up 5.0 0.0 1
+400 up 3.0 5.0 1
+301 up 8.0 5.0 1
+300 up 6.0 8.0 0
+301 held 1
+301 timeout
+299 down 3.0 4.0 300 0
+299 up 0.0 0.0 0
+0 up 0.0 4.0 0
+0 down 8.0 5.0 301 0
+50 down 5.0 0.0 - 0
+0 move 0.0 6.0
+300 timeout
+0 down 0.0 6.0 - 0
+301 up 5.0 5.0 0
+0 up 8.0 0.0 1
+0 up 0.0 8.0 1
+0 up 8.0 5.0 0
+0 up 3.0 0.0 0
+400 up 6.0 0.0 1
+50 timeout
+400 down 6.0 5.0 - 0
+0 down 3.0 0.0 301 0
+400 held 1
+0 up 0.0 4.0 1
+50 move 3.0 5.0
+0 up 5.0 6.0 1
+1 held 0
+50 held 1
+50 up 0.0 8.0 0
+1 held 1
+1 down 5.0 0.0 300 0
+0 held 1
+1 held 1
+0 down 8.0 5.0 299 0
+299 down 8.0 0.0 301 0
+0 down 8.0 0.0 299 0
+0 timeout
+400 down 8.0 0.0 299 0
+301 held 1
+300 held 1
+0 held 1
+0 up 5.0 0.0 1
+1 timeout
+300 down 0.0 5.0 301 0
+0 held 0
+299 move 3.0 5.0
+0 move 0.0 5.0
+300 move 0.0 5.0
+0 held 0
+50 up 0.0 0.0 1
+1 up 0.0 5.0 0
+300 down 3.0 0.0 299 0
+1 up 0.0 4.0 1
+299 down 3.0 4.0 - 0
+1 held 0
+300 down 5.0 4.0 - 0
+1 up 0.0 8.0 0
+300 up 8.0 0.0 1
+0 down 0.0 8.0 - 0
+301 held 0
+0 up 0.0 8.0 1
+301 up 6.0 6.0 1
+300 timeout
+299 held 0
+0 timeout
+0 up 0.0 0.0 1
+0 move 8.0 4.0
+0 down 6.0 5.0 300 0
+0 up 8.0 0.0 0
+300 up 6.0 4.0 0
+0 down 0.0 5.0 - 0
+0 down 3.0 8.0 299 0
+50 cancel
+299 timeout
+299 down 8.0 4.0 300 0
+0 down 0.0 5.0 300 0
+0 down 0.0 4.0 301 0
+50 up 0.0 6.0 1
+299 down 0.0 5.0 - 0
+300 timeout
+0 timeout
+0 up 5.0 0.0 1
+0 down 5.0 5.0 301 0
+new
+1 down 6.0 4.0 - 0
+300 up 0.0 0.0 0
+400 cancel
+50 timeout
+0 down 3.0 8.0 - 0
+301 held 1
+301 up 0.0 0.0 0
+300 up 0.0 5.0 1
+0 move 5.0 0.0
+0 up 3.0 4.0 0
+300 move 3.0 8.0
+50 up 8.0 0.0 0
+0 up 6.0 5.0 0
+0 held 1
+1 move 0.0 6.0
+0 up 6.0 6.0 1
+50 up 0.0 8.0 0
+300 timeout
+50 held 0
+1 up 8.0 5.0 1
+300 down 0.0 0.0 300 0
+0 timeout
+300 up 3.0 0.0 0
+0 down 8.0 0.0 - 0
+300 down 0.0 0.0 299 0
+1 up 8.0 0.0 0
+0 down 8.0 0.0 299 0
+301 held 1
+0 down 0.0 4.0 299 0
+50 timeout
+0 timeout
+299 up 0.0 4.0 0
+0 down 5.0 8.0 - 0
+300 timeout
+1 held 0
+0 held 0
+1 move 8.0 5.0
+301 down 0.0 4.0 299 1
+301 held 1
+1 up 8.0 6.0 1
+300 held 1
+50 down 0.0 8.0 301 0
+0 held 0
+301 move 3.0 4.0
+0 held 1
+0 down 0.0 0.0 300 0
+50 up 6.0 0.0 1
+300 down 5.0 0.0 300 0
+1 down 0.0 5.0 299 0
+0 move 0.0 6.0
+0 down 0.0 4.0 299 0
+299 down 6.0 6.0 - 0
+1 move 3.0 0.0
+299 up 5.0 4.0 1
+299 held 0
+0 timeout
+1 down 5.0 4.0 301 0
+0 held 0
+1 held 0
+300 down 0.0 8.0 300 0
+400 down 8.0 5.0 299 0
+299 move 0.0 0.0
+1 up 0.0 4.0 1
+0 up 3.0 4.0 1
+0 move 6.0 6.0
+1 up 8.0 6.0 1
+0 down 6.0 0.0 301 0
+0 down 0.0 4.0 301 0
+299 down 0.0 8.0 300 0
+300 down 0.0 5.0 300 1
+300 timeout
+50 held 0
+301 up 0.0 6.0 0
+1 timeout
+0 timeout
+0 up 8.0 0.0 1
+0 held 1
+400 held 0
+50 down 5.0 4.0 299 1
+299 timeout
+0 down 6.0 0.0 - 0
+1 up 6.0 8.0 0
+1 down 0.0 6.0 301 1
+0 held 1
+400 move 6.0 0.0
+0 held 0
+0 down 8.0 5.0 300 1
+301 down 3.0 0.0 - 0
+400 up 0.0 6.0 0
+0 down 8.0 0.0 299 0
+0 timeout
+301 timeout
+0 down 6.0 5.0 - 0
+0 down 6.0 0.0 301 0
+0 up 6.0 8.0 1
+301 down 6.0 0.0 299 0
+0 down 6.0 8.0 - 0
+300 up 6.0 0.0 0
+400 up 0.0 0.0 1
+300 up 6.0 8.0 0
+50 down 0.0 8.0 300 0
+300 timeout
+300 move 5.0 8.0
+300 down 8.0 6.0 - 0
+400 move 6.0 5.0
+0 move 8.0 4.0
+0 down 8.0 8.0 300 0
+400 up 6.0 0.0 1
+300 held 0
+299 up 6.0 6.0 1
+50 held 0
+0 up 0.0 5.0 1
+299 held 1
+0 down 3.0 6.0 300 0
+0 timeout
+50 move 3.0 8.0
+400 move 3.0 5.0
+0 down 8.0 4.0 301 0
+300 down 0.0 5.0 - 0
+0 timeout
+400 held 1
+300 down 8.0 6.0 301 0
+0 down 0.0 0.0 301 0
+400 up 0.0 0.0 0
+300 down 3.0 4.0 300 0
+301 held 1
+300 up 0.0 0.0 0
+0 down 5.0 4.0 - 0
+0 held 1
+0 timeout
+0 up 6.0 0.0 0
+0 held 0
+301 down 3.0 0.0 - 0
+301 move 0.0 0.0
+300 down 8.0 4.0 300 0
+0 move 3.0 8.0
+400 down 8.0 0.0 300 0
+1 up 3.0 4.0 0
+50 timeout
+0 up 5.0 8.0 0
+301 held 0
+300 down 0.0 5.0 - 0
+301 up 8.0 0.0 0
+300 timeout
+400 held 1
+400 up 0.0 6.0 0
+400 down 5.0 5.0 300 0
+0 down 8.0 0.0 301 0
+301 down 0.0 6.0 299 0
+300 down 6.0 4.0 - 0
+300 down 5.0 0.0 300 0
+300 timeout
+301 up 8.0 0.0 1
+299 down 3.0 5.0 - 0
+0 down 5.0 0.0 301 0
+0 down 5.0 6.0 301 0
+0 down 6.0 8.0 - 0
+300 held 0
+0 down 3.0 0.0 300 0
+400 down 0.0 6.0 - 0
+0 move 0.0 8.0
+0 down 0.0 4.0 - 1
+0 down 6.0 4.0 - 1
+0 timeout
+300 up 0.0 5.0 0
+299 up 0.0 0.0 1
+0 down 6.0 6.0 299 0
+301 held 0
+300 held 1
+0 down 0.0 0.0 300 0
+50 down 5.0 8.0 300 1
+50 down 8.0 5.0 299 1
+0 timeout
+50 up 0.0 6.0 0
+400 up 6.0 5.0 0
+50 timeout
+301 down 0.0 5.0 301 0
+300 cancel
+0 timeout
+301 down 3.0 5.0 300 0
+1 held 1
+50 up 0.0 0.0 1
+0 move 3.0 8.0
+400 timeout
+299 held 0
+400 down 5.0 0.0 - 1
+0 timeout
+0 timeout
+new
+300 held 0
+new
+0 move 5.0 5.0
+1 down 5.0 4.0 - 0
+400 held 1
+400 down 0.0 0.0 300 0
+50 down 8.0 0.0 299 0
+299 down 0.0 5.0 299 1
+0 held 0
+301 move 3.0 0.0
+0 down 8.0 0.0 300 0
+0 down 0.0 5.0 299 0
+300 move 6.0 8.0
+0 down 3.0 4.0 300 0
+0 held 1
+0 held 0
+0 down 8.0 0.0 - 0
+301 down 0.0 5.0 299 0
+299 up 5.0 5.0 1
+299 up 6.0 4.0 1
+400 down 3.0 0.0 299 0
+301 held 0
+0 timeout
+0 up 8.0 0.0 0
+299 down 6.0 8.0 299 0
+0 down 0.0 8.0 300 0
+300 down 0.0 0.0 - 0
+301 up 0.0 0.0 0
+0 move 8.0 5.0
+50 held 0
+50 move 3.0 4.0
+50 timeout
+0 held 1
+300 up 6.0 0.0 1
+50 down 6.0 5.0 300 0
+0 down 5.0 6.0 299 0
+301 down 6.0 5.0 - 0
+50 down 3.0 5.0 300 0
+400 move 0.0 0.0
+1 down 6.0 8.0 300 0
+301 cancel
+299 down 6.0 8.0 299 1
+0 timeout
+50 up 6.0 6.0 0
+301 held 0
+301 up 8.0 8.0 0
+0 up 6.0 8.0 1
+0 down 5.0 0.0 301 0
+new
+300 up 6.0 4.0 1
+299 timeout
+400 down 5.0 4.0 301 0
+1 timeout
+50 down 8.0 0.0 300 0
+300 down 3.0 4.0 300 0
+300 move 8.0 8.0
+300 down 3.0 6.0 - 0
+new
+50 up 6.0 6.0 1
+0 timeout
+0 up 0.0 4.0 0
+0 down 8.0 5.0 299 0
+0 down 5.0 6.0 - 0
+0 up 5.0 0.0 1
+0 down 5.0 0.0 301 1
+300 down 5.0 0.0 - 0
+0 up 3.0 5.0 0
+50 held 1
+400 up 0.0 6.0 1
+0 up 8.0 8.0 1
+1 move 0.0 0.0
+400 move 0.0 4.0
+0 move 0.0 0.0
+1 move 5.0 5.0
+0 held 1
+299 up 0.0 0.0 0
+400 down 5.0 0.0 - 0
+300 down 3.0 0.0 300 0
+300 move 6.0 5.0
+400 timeout
+299 up 0.0 6.0 0
+0 down 5.0 6.0 300 1
+50 held 0
+300 held 1
+0 down 8.0 4.0 - 0
+0 down 0.0 0.0 299 0
+299 move 0.0 5.0
+1 timeout
+0 down 8.0 0.0 301 0
+0 held 0
+299 up 0.0 0.0 0
+301 up 5.0 4.0 1
+0 down 3.0 6.0 - 0
+50 down 0.0 0.0 300 1
+1 up 6.0 8.0 0
+1 down 8.0 0.0 301 0
+299 timeout
+50 down 0.0 0.0 300 0
+1 up 5.0 0.0 0
+50 down 3.0 5.0 - 0
+50 down 5.0 8.0 300 0
+1 up 6.0 6.0 0
+400 cancel
+50 move 0.0 4.0
+0 down 3.0 0.0 301 0
+0 timeout
+1 down 6.0 8.0 301 0
+301 held 1
+400 down 6.0 0.0 300 0
+50 timeout
+300 up 3.0 0.0 0
+300 timeout
+299 up 6.0 0.0 1
+0 up 8.0 0.0 0
+301 held 1
+1 down 3.0 6.0 - 0
+50 up 8.0 5.0 0
+0 up 3.0 0.0 0
+50 up 3.0 6.0 1
+1 down 8.0 4.0 300 0
+1 down 0.0 0.0 300 1
+0 down 6.0 0.0 - 0
+400 down 5.0 0.0 - 0
+0 up 3.0 4.0 0
+0 move 6.0 0.0
+1 up 0.0 6.0 1
+new
+300 up 0.0 6.0 0
+300 down 6.0 0.0 301 0
+0 down 3.0 4.0 300 0
+0 up 5.0 4.0 1
+299 held 0
+300 up 3.0 0.0 1
+0 up 6.0 4.0 0
+1 held 0
+400 up 3.0 8.0 0
+1 held 0
+299 timeout
+400 held 0
+300 up 5.0 4.0 1
+0 held 1
+300 move 0.0 8.0
+300 down 5.0 0.0 301 1
+0 timeout
+300 down 3.0 0.0 299 1
+299 up 0.0 0.0 1
+300 held 0
+299 down 3.0 4.0 299 0
+300 held 1
+1 down 0.0 0.0 300 0
+0 held 0
+0 timeout
+300 timeout
+300 move 6.0 0.0
+0 timeout
+300 down 3.0 0.0 299 0
+50 down 5.0 0.0 299 0
+301 timeout
+0 down 0.0 8.0 299 0
+new
+300 timeout
+299 down 6.0 0.0 - 1
+299 up 0.0 4.0 0
+1 up 3.0 6.0 0
+0 held 0
+299 down 3.0 0.0 299 0
+50 move 5.0 6.0
+0 down 8.0 4.0 - 0
+300 down 5.0 8.0 300 1
+301 up 3.0 4.0 0
+300 down 0.0 5.0 300 0
+0 up 8.0 0.0 0
+400 move 8.0 5.0
+299 down 0.0 8.0 299 0
+300 held 0
+0 held 0
+400 timeout
+400 down 6.0 0.0 301 0
+1 down 6.0 0.0 299 0
+0 down 0.0 4.0 300 0
+50 held 0
+0 held 0
+299 down 0.0 8.0 301 1
+300 up 5.0 0.0 0
+300 up 3.0 5.0 0
+300 up 6.0 6.0 0
+400 down 6.0 6.0 299 0
+50 up 0.0 0.0 1
+0 up 5.0 6.0 0
+50 up 0.0 0.0 0
+50 move 8.0 0.0
+299 timeout
+400 move 8.0 0.0
+300 up 6.0 5.0 0
+300 up 8.0 0.0 1
+299 up 6.0 6.0 0
+0 timeout
+new
+new
+0 up 0.0 8.0 1
+new
+0 down 0.0 5.0 301 0
+50 move 8.0 0.0
+1 down 5.0 0.0 301 0
+50 down 3.0 4.0 301 1
+50 up 6.0 8.0 1
+50 up 5.0 0.0 0
+301 up 8.0 5.0 0
+0 timeout
+301 timeout
+0 timeout
+50 held 1
+400 up 5.0 0.0 0
+50 down 0.0 5.0 299 0
+0 up 0.0 0.0 0
+0 move 3.0 6.0
+300 held 1
+400 held 1
+301 down 8.0 4.0 - 1
+50 up 5.0 0.0 0
+400 up 6.0 4.0 0
+300 down 0.0 8.0 299 0
+299 up 6.0 5.0 0
+0 held 0
+0 timeout
+0 up 5.0 6.0 1
+300 held 1
+299 down 8.0 5.0 - 0
+299 up 3.0 8.0 0
+1 held 1
+299 up 0.0 6.0 1
+0 down 0.0 5.0 299 0
+0 held 1
+1 down 3.0 0.0 299 1
+new
+0 down 8.0 0.0 300 0
+300 timeout
+0 down 0.0 0.0 301 0
+0 up 0.0 0.0 1
+300 move 6.0 0.0
+0 held 1
+0 up 6.0 4.0 1
+300 held 1
+new
+0 move 0.0 6.0
+1 move 6.0 8.0
+299 up 0.0 5.0 1
+300 down 8.0 0.0 - 0
+50 down 8.0 4.0 300 0
+0 up 8.0 4.0 0
+300 held 0
+0 up 8.0 0.0 0
+299 down 5.0 5.0 301 0
+400 timeout
+300 timeout
+400 down 0.0 0.0 301 0
+300 timeout
+300 up 3.0 4.0 1
+50 down 5.0 8.0 301 0
+0 up 3.0 6.0 1
+0 held 0
+400 timeout
+0 timeout
+301 cancel
+301 timeout
+0 down 6.0 4.0 299 0
+50 timeout
+301 timeout
+0 down 6.0 6.0 300 0
+300 up 6.0 4.0 0
+300 held 1
+299 down 8.0 4.0 301 0
+1 down 6.0 0.0 300 0
+300 up 8.0 4.0 0
+301 cancel
+300 move 3.0 6.0
+50 down 6.0 5.0 300 0
+301 up 0.0 0.0 0
+1 down 0.0 8.0 - 0
+400 timeout
+0 up 0.0 4.0 1
+1 up 6.0 8.0 0
+new
+0 up 3.0 6.0 1
+50 down 0.0 5.0 300 0
+300 held 0
+1 up 6.0 6.0 0
+0 move 3.0 0.0
+299 up 0.0 0.0 1
+300 down 0.0 8.0 301 1
+300 up 6.0 6.0 1
+0 timeout
+299 up 8.0 4.0 0
+0 up 0.0 8.0 0
+0 down 3.0 6.0 - 0
+400 up 6.0 5.0 0
+0 down 0.0 8.0 300 0
+300 held 0
+0 down 0.0 0.0 - 0
+1 held 0
+1 held 1
+1 down 8.0 6.0 300 0
+0 timeout
+400 held 1
+400 up 0.0 8.0 0
+0 down 6.0 6.0 300 1
+300 cancel
+0 held 1
+1 down 5.0 0.0 301 0
+400 timeout
+301 held 0
+400 timeout
+50 move 0.0 5.0
+0 move 5.0 5.0
+0 down 0.0 4.0 - 0
+0 down 8.0 0.0 300 1
+300 up 3.0 4.0 1
+299 timeout
+400 held 0
+0 move 5.0 6.0
+0 down 0.0 8.0 300 0
+1 held 1
+301 timeout
+0 down 5.0 5.0 - 0
+0 up 8.0 8.0 0
+300 up 3.0 6.0 1
+300 up 0.0 6.0 1
+1 cancel
+0 timeout
+300 up 3.0 0.0 1
+300 timeout
+300 held 0
+0 down 8.0 5.0 - 0
+1 held 1
+0 held 1
+0 up 3.0 8.0 0
+0 down 5.0 0.0 299 0
+301 down 6.0 5.0 299 0
+301 down 5.0 8.0 301 0
+1 down 8.0 6.0 299 0
+0 held 1
+0 up 0.0 8.0 1
+301 down 0.0 4.0 299 0
+0 down 3.0 8.0 301 0
+1 held 1
+0 timeout
+50 down 0.0 8.0 - 0
+0 move 3.0 6.0
+301 down 0.0 6.0 - 0
+1 move 6.0 4.0
+300 up 8.0 0.0 0
+1 up 8.0 0.0 0
+300 down 0.0 4.0 299 0
+300 cancel
+300 held 0
+300 held 0
+400 up 3.0 5.0 1
+400 up 3.0 4.0 0
+50 up 0.0 5.0 0
+299 cancel
+300 held 1
+0 down 0.0 0.0 300 0
+0 move 3.0 6.0
+1 up 0.0 4.0 1
+300 down 3.0 0.0 - 0
+0 up 0.0 0.0 0
+50 held 0
+300 held 0
+0 move 8.0 4.0
+0 up 6.0 6.0 1
+300 up 5.0 6.0 1
+400 up 0.0 0.0 0
+299 down 5.0 6.0 - 0
+0 held 1
+1 held 0
+0 up 3.0 6.0 1
+0 timeout
+0 timeout
+400 held 0
+0 up 0.0 0.0 0
+50 held 0
+0 held 1
+300 held 0
+0 down 5.0 8.0 301 0
+301 up 8.0 5.0 1
+new
+300 down 3.0 4.0 301 0
+0 move 3.0 0.0
+0 held 1
+0 timeout
+0 timeout
+300 down 6.0 0.0 299 0
+0 down 0.0 0.0 300 1
+300 timeout
+300 down 3.0 0.0 301 0
+1 up 0.0 5.0 0
+0 cancel
+300 held 1
+0 move 5.0 0.0
+0 timeout
+0 up 5.0 6.0 1
+0 down 5.0 4.0 - 0
+0 down 3.0 4.0 299 0
+299 timeout
+0 down 5.0 0.0 299 0
+1 up 0.0 0.0 0
+0 down 3.0 4.0 300 0
+50 down 3.0 6.0 299 1
+50 held 1
+300 cancel
+300 up 8.0 6.0 1
+300 move 0.0 8.0
+400 move 5.0 0.0
+299 up 0.0 6.0 1
+300 held 1
+0 down 8.0 6.0 299 0
+400 up 3.0 8.0 0
+301 up 8.0 6.0 0
+0 held 1
+400 up 3.0 0.0 1
+299 down 5.0 4.0 300 0
+300 held 1
+299 held 1
+301 down 0.0 0.0 301 0
+400 timeout
+299 down 5.0 5.0 300 0
+300 timeout
+0 up 6.0 8.0 0
+301 up 8.0 5.0 1
+300 cancel
+0 move 6.0 0.0
+0 down 8.0 6.0 300 0
+300 move 3.0 4.0
+400 timeout
+400 held 0
+299 down 3.0 0.0 301 0
+0 down 5.0 4.0 301 0
+300 down 6.0 0.0 301 0
+1 held 1
+299 down 0.0 8.0 301 0
+0 down 8.0 8.0 299 1
+0 down 3.0 0.0 299 0
+50 down 3.0 5.0 300 0
+300 up 3.0 0.0 1
+0 held 0
+0 down 5.0 5.0 300 0
+0 up 0.0 0.0 1
+1 held 1
+0 down 8.0 8.0 299 0
+1 down 5.0 0.0 - 0
+0 up 0.0 6.0 0
+299 move 0.0 5.0
+0 down 8.0 4.0 300 0
+1 up 5.0 8.0 1
+0 up 6.0 8.0 1
+300 down 6.0 4.0 - 0
+0 move 6.0 5.0
+0 move 5.0 8.0
+1 down 5.0 8.0 301 0
+299 held 1
+50 up 8.0 0.0 1
+1 down 3.0 0.0 301 0
+301 held 1
+400 up 0.0 0.0 0
+400 down 5.0 8.0 299 1
+0 timeout
+0 down 8.0 4.0 300 1
+1 down 0.0 4.0 300 0
+50 down 5.0 6.0 300 0
+300 timeout
+400 down 3.0 8.0 - 0
+300 down 0.0 0.0 300 0
+300 up 0.0 0.0 1
+400 up 6.0 0.0 1
+301 timeout
+299 up 0.0 6.0 1
+50 timeout
+300 move 0.0 0.0
+0 down 0.0 8.0 301 0
+0 up 3.0 8.0 1
+299 timeout
+300 down 0.0 8.0 299 0
+50 move 0.0 8.0
+0 down 0.0 5.0 299 0
+0 up 5.0 0.0 1
+400 up 0.0 6.0 0
+0 down 0.0 0.0 300 0
+300 up 8.0 4.0 0
+50 down 0.0 6.0 300 0
+299 held 0
+400 down 0.0 8.0 299 0
+0 held 0
+299 up 6.0 6.0 0
+299 held 1
+50 held 1
+299 down 6.0 6.0 300 0
+0 down 5.0 5.0 300 0
+0 held 0
+300 down 6.0 0.0 301 0
+0 up 6.0 4.0 0
+300 up 5.0 0.0 1
+301 down 0.0 4.0 300 0
+301 down 8.0 8.0 300 0
+299 held 1
+50 move 0.0 0.0
+299 up 6.0 0.0 0
+0 cancel
+0 down 5.0 0.0 300 0
+300 timeout
+1 move 6.0 6.0
+0 down 6.0 8.0 299 0
+0 cancel
+301 down 0.0 6.0 300 0
+1 held 1
+0 up 5.0 5.0 0
+50 held 1
+400 timeout
+299 up 0.0 4.0 1
+300 up 5.0 8.0 0
+300 down 6.0 0.0 300 0
+0 cancel
+301 up 0.0 8.0 1
+300 timeout
+300 down 0.0 8.0 299 0
+300 cancel
+301 down 8.0 5.0 301 0
+1 move 6.0 6.0
+300 down 0.0 8.0 - 0
+50 up 6.0 0.0 0
+300 held 1
+50 move 3.0 4.0
+50 timeout
+0 move 3.0 5.0
+300 move 0.0 4.0
+300 down 5.0 8.0 300 0
+0 up 6.0 8.0 0
+300 held 0
+0 held 0
+50 down 0.0 8.0 300 0
+50 held 0
+0 down 3.0 4.0 300 0
+299 up 0.0 0.0 1
+1 up 8.0 4.0 1
+0 up 8.0 8.0 1
+0 down 0.0 6.0 301 0
+0 move 5.0 0.0
+50 down 5.0 6.0 - 0
+300 held 0
+50 down 8.0 6.0 299 0
+301 cancel
+0 timeout
+0 down 8.0 8.0 300 0
+400 move 0.0 0.0
+50 down 6.0 0.0 301 1
+299 up 3.0 6.0 1
+0 move 6.0 4.0
+301 held 0
+0 up 6.0 6.0 1
+300 move 0.0 5.0
+300 held 1
+new
+0 timeout
+0 timeout
+1 move 5.0 8.0
+400 up 8.0 4.0 1
+0 up 0.0 0.0 1
+0 held 1
+400 down 8.0 0.0 - 0
+0 down 5.0 8.0 300 0
+0 down 5.0 0.0 300 0
+301 down 5.0 5.0 - 0
+300 down 6.0 4.0 - 0
+301 down 0.0 0.0 301 1
+301 down 0.0 6.0 299 0
+0 down 5.0 0.0 299 0
+0 down 6.0 4.0 299 0
+300 down 0.0 0.0 - 0
+0 down 6.0 5.0 300 0
+0 down 6.0 0.0 - 0
+300 down 0.0 5.0 299 0
+301 down 3.0 5.0 301 0
+0 timeout
+300 down 3.0 4.0 - 0
+0 timeout
+299 held 0
+301 up 8.0 0.0 0
+300 held 1
+300 held 0
+0 down 0.0 8.0 - 0
+new
+300 move 0.0 6.0
+0 cancel
+0 up 8.0 8.0 1
+299 down 8.0 5.0 - 0
+299 down 3.0 6.0 - 0
+0 timeout
+0 up 0.0 0.0 0
+1 up 3.0 0.0 0
+1 down 0.0 8.0 299 0
+400 timeout
+1 down 6.0 4.0 300 0
+300 up 5.0 0.0 1
+0 up 6.0 5.0 1
+300 up 3.0 6.0 1
+0 down 8.0 0.0 301 0
+0 down 6.0 4.0 300 0
+50 held 1
+301 down 0.0 8.0 - 0
+0 held 0
+300 timeout
+1 timeout
+300 down 3.0 0.0 - 0
+50 timeout
+400 up 3.0 0.0 0
+301 timeout
+299 up 0.0 0.0 0
+new
+301 held 0
+299 down 0.0 4.0 300 0
+0 up 8.0 8.0 0
+400 up 0.0 4.0 1
+0 held 1
+301 up 6.0 4.0 1
+301 down 5.0 4.0 300 0
+0 down 6.0 6.0 299 0
+0 held 1
+400 timeout
+0 up 8.0 5.0 0
+400 down 5.0 0.0 - 0
+300 down 5.0 4.0 299 0
+1 up 5.0 0.0 0
+50 held 0
+300 held 0
+300 down 3.0 6.0 - 0
+400 up 6.0 0.0 1
+0 timeout
+300 down 0.0 4.0 300 0
+50 held 0
+50 cancel
+50 down 6.0 0.0 299 0
+0 timeout
+299 held 1
+1 up 3.0 8.0 1
+301 up 8.0 5.0 1
+300 down 6.0 0.0 300 0
+0 move 8.0 6.0
+1 timeout
+300 held 1
+0 down 5.0 0.0 299 0
+0 held 1
+0 down 0.0 6.0 299 0
+0 timeout
+299 held 1
+301 held 1
+299 down 0.0 5.0 299 0
+50 timeout
+299 down 3.0 0.0 301 0
+0 held 0
+300 timeout
+50 up 0.0 4.0 0
+0 move 3.0 8.0
+300 held 0
+300 down 6.0 5.0 300 0
+400 down 3.0 8.0 300 0
+0 down 3.0 0.0 299 0
+299 move 6.0 8.0
+0 held 0
+300 held 0
+300 down 3.0 0.0 299 0
+299 timeout
+0 down 8.0 6.0 300 0
+299 timeout
+0 down 5.0 6.0 300 0
+299 up 8.0 6.0 1
+0 up 6.0 5.0 1
+301 down 5.0 5.0 300 0
+0 down 5.0 0.0 - 0
+1 up 0.0 0.0 1
+300 held 0
+299 up 8.0 5.0 0
+0 held 0
+0 timeout
+0 timeout
+400 down 5.0 6.0 301 0
+299 down 0.0 6.0 300 0
+0 down 0.0 0.0 - 0
+0 up 0.0 0.0 0
+0 down 8.0 0.0 300 0
+400 down 0.0 8.0 299 0
+301 held 0
+0 up 8.0 0.0 0
+0 down 3.0 0.0 - 0
+1 move 0.0 0.0
+299 down 0.0 8.0 300 0
+300 up 0.0 0.0 1
+301 up 0.0 0.0 1
+0 up 3.0 6.0 0
+1 held 1
+0 held 0
+0 down 0.0 8.0 - 1
+400 held 1
+300 up 8.0 6.0 0
+300 up 3.0 0.0 0
+0 timeout
+299 up 0.0 5.0 1
+300 down 3.0 8.0 301 0
+0 held 0
+300 up 6.0 0.0 1
+299 down 0.0 5.0 - 0
+300 timeout
+50 down 0.0 8.0 301 0
+0 down 0.0 8.0 - 0
+0 down 6.0 5.0 301 0
+0 timeout
+0 held 1
+1 up 0.0 6.0 0
+0 move 5.0 4.0
+0 down 5.0 6.0 301 1
+299 timeout
+0 up 0.0 0.0 0
+new
+50 up 3.0 6.0 1
+50 down 6.0 5.0 300 0
+400 held 1
+0 timeout
+400 move 3.0 0.0
+300 timeout
+50 down 3.0 5.0 299 1
+0 down 0.0 0.0 301 0
+299 move 5.0 8.0
+299 down 5.0 8.0 - 0
+400 held 0
+400 down 8.0 5.0 - 1
+299 timeout
+300 down 8.0 6.0 299 1
+300 timeout
+1 up 8.0 6.0 1
+301 held 1
+1 down 0.0 5.0 299 0
+1 down 5.0 8.0 301 1
+0 down 6.0 4.0 301 0
+0 held 0
+0 timeout
+50 down 0.0 8.0 - 0
+1 down 6.0 0.0 301 0
+0 up 8.0 6.0 0
+0 up 6.0 0.0 0
+50 down 5.0 0.0 299 0
+1 down 8.0 8.0 299 0
+1 held 1
+new
+400 up 0.0 5.0 1
+299 cancel
+1 up 0.0 8.0 0
+50 held 1
+50 timeout
+1 held 1
+1 down 5.0 0.0 299 0
+0 down 5.0 6.0 299 0
+300 move 0.0 6.0
+50 up 0.0 4.0 1
+0 held 0
+400 up 5.0 5.0 0
+300 up 8.0 4.0 1
+299 timeout
+0 held 1
+1 up 0.0 8.0 0
+400 up 3.0 8.0 0
+1 move 5.0 0.0
+300 up 6.0 0.0 1
+299 up 8.0 4.0 0
+50 held 1
+0 down 3.0 4.0 300 0
+300 down 8.0 5.0 300 0
+299 up 0.0 8.0 0
+50 down 0.0 5.0 300 1
+301 up 5.0 0.0 0
+300 held 0
+0 timeout
+0 move 8.0 5.0
+400 up 5.0 0.0 1
+400 cancel
+1 down 5.0 8.0 299 0
+300 move 6.0 5.0
+400 held 0
+300 move 6.0 5.0
+300 down 5.0 4.0 - 1
+301 down 0.0 6.0 301 0
+0 up 0.0 6.0 0
+1 up 0.0 6.0 0
+299 up 0.0 0.0 1
+1 down 5.0 0.0 300 0
+0 timeout
+301 held 1
+299 timeout
+400 held 1
+299 down 8.0 0.0 - 0
+1 timeout
+300 down 8.0 5.0 300 1
+0 up 6.0 0.0 1
+300 held 1
+299 down 5.0 6.0 301 0
+300 held 1
+299 held 1
+1 timeout
+300 down 6.0 0.0 300 0
+301 up 3.0 4.0 0
+0 down 0.0 6.0 301 0
+0 up 0.0 0.0 1
+1 up 0.0 4.0 0
+400 down 6.0 0.0 - 0
+301 down 8.0 4.0 301 0
+50 timeout
+0 down 6.0 4.0 301 0
+1 held 0
+400 up 0.0 0.0 0
+new
+1 down 8.0 4.0 301 0
+400 up 0.0 0.0 1
+0 down 8.0 5.0 300 1
+400 down 6.0 0.0 301 0
+0 down 6.0 0.0 - 0
+299 up 3.0 0.0 1
+299 down 0.0 6.0 300 1
+300 down 6.0 8.0 300 0
+50 down 5.0 5.0 299 0
+0 timeout
+0 held 1
+50 held 1
+300 held 1
+0 up 6.0 6.0 1
+301 up 8.0 4.0 1
+300 down 0.0 0.0 - 1
+400 down 6.0 5.0 - 0
+301 down 8.0 0.0 - 0
+299 up 3.0 8.0 0
+0 timeout
+0 move 5.0 4.0
+50 timeout
+299 up 5.0 8.0 1
+300 timeout
+new
+300 down 6.0 0.0 301 0
+299 up 6.0 0.0 0
+300 held 0
+0 timeout
+299 down 0.0 0.0 - 0
+0 up 8.0 0.0 1
+301 up 0.0 0.0 1
+300 down 6.0 6.0 300 0
+300 timeout
+50 up 5.0 6.0 1
+0 up 0.0 0.0 0
+300 move 5.0 0.0
+300 down 5.0 0.0 300 0
+300 held 1
+301 up 5.0 5.0 0
+0 up 8.0 6.0 0
+301 down 3.0 4.0 301 0
+0 up 0.0 4.0 0
+0 up 3.0 4.0 0
+0 held 0
+300 up 8.0 6.0 0
+0 up 3.0 6.0 1
+300 up 0.0 8.0 1
+400 down 0.0 0.0 299 0
+300 down 3.0 0.0 300 0
+0 held 0
+0 down 0.0 6.0 299 0
+300 move 5.0 4.0
+400 held 1
+1 held 0
+300 down 6.0 0.0 - 0
+300 down 0.0 4.0 300 0
+1 timeout
+299 down 8.0 8.0 301 0
+299 held 1
+0 move 0.0 6.0
+0 held 0
+1 down 0.0 4.0 299 0
+299 down 0.0 5.0 300 0
+400 up 8.0 5.0 1
+300 up 0.0 5.0 1
+0 down 6.0 5.0 299 0
+301 down 0.0 8.0 - 0
+50 held 0
+300 down 0.0 0.0 - 0
+0 up 5.0 0.0 0
+301 down 0.0 0.0 301 0
+0 move 0.0 0.0
+300 down 0.0 8.0 - 0
+50 down 6.0 8.0 - 0
+0 down 0.0 0.0 - 0
+0 up 0.0 0.0 0
+400 held 0
+0 timeout
+1 down 6.0 5.0 299 1
+299 up 5.0 0.0 1
+301 down 0.0 8.0 299 0
+0 move 0.0 0.0
+301 down 3.0 0.0 - 0
+0 move 8.0 0.0
+0 down 6.0 0.0 301 0
+300 up 8.0 0.0 0
+300 down 8.0 0.0 301 0
+300 move 5.0 0.0
+299 down 5.0 0.0 300 0
+0 up 0.0 4.0 1
+new
+0 timeout
+0 held 0
+0 down 6.0 0.0 299 0
+301 move 0.0 8.0
+0 up 6.0 8.0 1
+400 up 8.0 8.0 0
+0 move 3.0 8.0
+0 held 0
+0 timeout
+400 down 0.0 5.0 299 0
+300 timeout
+301 down 0.0 0.0 299 0
+1 down 0.0 5.0 301 0
+50 timeout
+50 up 0.0 8.0 0
+400 down 0.0 0.0 300 0
+0 up 0.0 4.0 0
+300 timeout
+0 down 0.0 6.0 301 0
+400 down 0.0 5.0 - 0
+299 up 6.0 5.0 1
+0 down 8.0 4.0 299 1
+1 held 1
+0 down 3.0 0.0 300 0
+400 held 0
+300 timeout
+300 down 0.0 0.0 300 0
+299 held 1
+299 up 0.0 4.0 1
+299 down 5.0 5.0 - 0
+300 timeout
+301 held 0
+50 down 8.0 0.0 - 0
+300 timeout
+300 down 3.0 4.0 301 0
+300 move 6.0 0.0
+299 down 0.0 4.0 301 0
+50 up 3.0 0.0 1
+301 down 8.0 0.0 - 0
+301 down 3.0 4.0 300 0
+1 up 5.0 4.0 0
+301 down 3.0 0.0 300 0
+300 up 8.0 5.0 1
+0 down 0.0 0.0 300 0
+50 down 6.0 8.0 301 0
+0 down 6.0 4.0 301 1
+0 timeout
+50 timeout
+0 held 1
+400 down 8.0 0.0 - 0
+300 up 0.0 0.0 1
+299 move 3.0 0.0
+300 move 0.0 8.0
+0 down 0.0 5.0 300 0
+300 up 5.0 8.0 1
+0 down 0.0 6.0 299 0
+0 down 5.0 0.0 300 0
+400 move 0.0 0.0
+50 held 1
+0 down 6.0 0.0 - 0
+50 down 0.0 8.0 300 0
+0 held 0
+400 down 0.0 0.0 299 0
+0 down 6.0 6.0 301 0
+0 up 5.0 0.0 0
+50 held 1
+299 up 6.0 0.0 0
+0 down 0.0 0.0 301 0
+0 up 3.0 6.0 0
+0 up 8.0 8.0 1
+new
+1 up 6.0 0.0 0
+300 down 5.0 0.0 299 0
+0 down 0.0 6.0 - 0
+new
+299 down 5.0 5.0 - 0
+300 up 3.0 8.0 1
+50 timeout
+1 down 6.0 0.0 - 0
+0 timeout
+0 up 8.0 8.0 1
+301 move 6.0 8.0
+1 held 0
+300 timeout
+301 move 3.0 5.0
+300 up 8.0 8.0 0
+0 up 5.0 6.0 1
+0 up 3.0 0.0 0
+400 held 0
+0 down 6.0 6.0 301 0
+400 down 0.0 0.0 - 0
+301 held 0
+301 down 0.0 6.0 299 0
+50 down 3.0 6.0 301 1
+0 timeout
+0 up 8.0 5.0 1
+0 down 6.0 5.0 - 0
+300 up 6.0 5.0 0
+0 held 0
+1 up 0.0 4.0 1
+0 down 0.0 0.0 300 0
+301 down 0.0 0.0 301 1
+1 up 0.0 4.0 0
+0 up 3.0 6.0 0
+0 down 6.0 5.0 300 0
+301 up 8.0 8.0 0
+0 down 6.0 0.0 299 0
+0 held 0
+400 down 0.0 0.0 - 0
+50 timeout
+299 held 1
+0 down 6.0 0.0 301 0
+300 move 8.0 0.0
+300 timeout
+300 down 5.0 8.0 299 0
+300 down 0.0 4.0 301 0
+0 up 0.0 4.0 0
+0 timeout
+0 held 1
+0 down 6.0 0.0 300 0
+299 held 0
+301 cancel
+300 timeout
+0 timeout
+400 up 6.0 0.0 1
+300 held 0
+301 timeout
+0 timeout
+1 down 6.0 5.0 299 0
+0 held 0
+301 up 0.0 0.0 0
+400 up 0.0 5.0 1
+301 timeout
+1 up 0.0 6.0 0
+0 down 0.0 8.0 - 0
+0 timeout
+400 down 3.0 4.0 300 0
+1 down 3.0 0.0 - 0
+299 up 8.0 4.0 0
+301 down 0.0 5.0 301 0
+301 move 6.0 0.0
+300 held 1
+400 down 5.0 6.0 - 0
+300 timeout
+299 held 0
+0 held 0
+400 down 0.0 8.0 301 0
+1 down 0.0 4.0 301 0
+301 down 0.0 8.0 299 0
+300 down 5.0 0.0 301 0
+0 up 5.0 6.0 0
+1 up 6.0 4.0 1
+299 down 5.0 6.0 300 1
+299 down 5.0 6.0 301 1
+0 up 0.0 5.0 0
+300 timeout
+301 up 6.0 6.0 0
+1 down 8.0 0.0 300 0
+300 timeout
+300 up 0.0 8.0 1
+0 down 5.0 6.0 - 0
+1 down 5.0 4.0 - 0
+300 move 0.0 4.0
+301 held 1
+299 held 0
+301 down 0.0 0.0 299 0
+299 timeout
+50 held 1
+301 down 5.0 4.0 301 0
+0 move 0.0 5.0
+300 timeout
+0 up 8.0 8.0 1
+new
+0 up 8.0 6.0 0
+0 move 0.0 5.0
+0 cancel
+300 up 5.0 6.0 1
+301 timeout
+1 timeout
+0 up 8.0 6.0 1
+300 up 0.0 0.0 1
+300 timeout
+300 held 0
+301 up 0.0 6.0 0
+1 down 3.0 0.0 301 1
+0 down 5.0 0.0 300 0
+0 timeout
+1 up 6.0 5.0 1
+299 held 1
+299 down 0.0 0.0 301 0
+300 timeout
+0 move 0.0 0.0
+0 cancel
+50 down 3.0 4.0 - 0
+0 down 3.0 0.0 300 0
+1 held 1
+301 held 0
+400 held 0
+300 cancel
+0 up 5.0 0.0 1
+0 down 8.0 8.0 - 0
+50 timeout
+0 down 3.0 0.0 - 0
+301 up 8.0 6.0 1
+1 timeout
+0 down 0.0 0.0 300 0
+300 timeout
+300 down 0.0 4.0 - 0
+300 down 8.0 4.0 301 0
+0 cancel
+50 up 0.0 0.0 0
+0 down 8.0 4.0 - 0
+0 down 0.0 6.0 300 0
+299 up 6.0 8.0 1
+0 up 0.0 6.0 1
+300 up 0.0 4.0 1
+50 down 6.0 4.0 301 0
+0 down 0.0 5.0 - 0
+0 move 6.0 0.0
+0 down 5.0 8.0 299 0
+new
+0 timeout
+300 held 1
+0 held 0
+400 held 1
+0 timeout
+0 held 1
+0 cancel
+301 up 5.0 0.0 1
+300 timeout
+299 held 0
+0 up 0.0 4.0 0
+0 up 0.0 6.0 0
+0 move 6.0 0.0
+50 timeout
+0 move 5.0 5.0
+300 up 3.0 8.0 1
+300 up 0.0 5.0 1
+300 up 5.0 8.0 1
+0 down 0.0 5.0 - 0
+0 held 0
+1 timeout
+0 down 8.0 5.0 301 0
+50 move 3.0 8.0
+299 down 3.0 6.0 299 0
+300 held 0
+0 down 5.0 4.0 - 0
+0 up 3.0 0.0 1
+50 up 0.0 0.0 1
+400 down 0.0 0.0 299 0
+50 down 8.0 5.0 299 1
+0 up 8.0 4.0 0
+0 down 0.0 0.0 300 0
+0 held 1
+300 up 3.0 6.0 1
+301 timeout
+299 down 0.0 5.0 301 0
+301 timeout
+50 held 0
+300 timeout
+300 timeout
+0 timeout
+300 up 0.0 0.0 0
+400 held 1
+0 up 3.0 8.0 0
+0 timeout
+300 down 5.0 8.0 - 1
+301 up 0.0 5.0 0
+0 down 6.0 6.0 - 0
+300 held 0
+0 held 0
+301 timeout
+50 timeout
+400 down 8.0 8.0 299 1
+50 timeout
+400 down 5.0 4.0 - 0
+new
+50 down 3.0 0.0 299 0
+0 cancel
+400 up 0.0 0.0 1
+0 up 8.0 6.0 1
+0 move 0.0 6.0
+50 down 6.0 8.0 301 0
+1 up 3.0 0.0 1
+400 timeout
+0 down 0.0 4.0 301 0
+299 up 0.0 0.0 0
+299 up 8.0 8.0 1
+299 up 3.0 6.0 0
+50 held 0
+299 held 1
+300 down 0.0 4.0 301 1
+0 down 0.0 5.0 - 0
+299 move 6.0 5.0
+299 up 0.0 4.0 0
+300 cancel
+0 held 0
+1 held 0
+1 held 1
+300 held 1
+50 held 1
+300 up 3.0 0.0 0
+0 down 5.0 6.0 - 0
+0 timeout
+0 down 3.0 8.0 300 1
+300 move 3.0 6.0
+0 move 0.0 8.0
+1 move 0.0 5.0
+0 down 5.0 0.0 - 0
+301 held 1
+299 down 0.0 5.0 300 0
+0 timeout
+300 down 0.0 0.0 - 0
+0 up 3.0 0.0 1
+0 down 8.0 8.0 301 1
+400 held 1
+0 timeout
+50 down 3.0 4.0 301 1
+1 held 1
+300 held 1
+0 held 0
+300 down 6.0 8.0 300 0
+0 down 0.0 4.0 301 0
+300 up 3.0 6.0 1
+300 down 0.0 0.0 - 0
+300 up 8.0 5.0 0
+301 down 0.0 4.0 301 0
+300 down 0.0 8.0 300 0
+50 down 6.0 0.0 300 0
+400 held 0
+300 down 0.0 5.0 299 0
+1 up 8.0 0.0 0
+0 up 8.0 4.0 0
+0 held 0
+0 up 0.0 0.0 0
+50 cancel
+1 up 6.0 0.0 0
+0 down 8.0 5.0 301 1
+299 timeout
+50 down 5.0 6.0 - 0
+0 timeout
+1 down 3.0 5.0 - 0
+299 down 6.0 0.0 300 0
+0 down 0.0 6.0 300 0
+0 down 0.0 5.0 299 0
+300 held 0
+300 timeout
+0 down 5.0 8.0 301 0
+0 down 5.0 0.0 - 0
+300 timeout
+50 down 0.0 6.0 300 0
+1 held 0
+300 down 3.0 5.0 299 0
+299 timeout
+0 up 0.0 5.0 1
+0 timeout
+0 down 6.0 5.0 - 0
+299 up 3.0 5.0 1
+300 down 5.0 0.0 299 0
+50 move 5.0 5.0
+300 down 5.0 5.0 301 0
+0 held 1
+301 down 0.0 5.0 299 0
+0 up 0.0 0.0 1
+0 up 5.0 0.0 0
+299 down 6.0 6.0 299 0
+0 up 8.0 0.0 1
+400 held 0
+0 cancel
+0 up 5.0 5.0 0
+400 up 8.0 8.0 1
+50 up 3.0 0.0 0
+0 down 3.0 6.0 301 1
+400 up 6.0 0.0 0
+0 held 0
+300 down 8.0 5.0 - 0
+300 timeout
+301 down 8.0 0.0 299 0
+1 down 0.0 8.0 - 0
+299 held 0
+0 down 5.0 5.0 300 0
+300 held 0
+400 move 5.0 8.0
+0 up 3.0 8.0 0
+0 down 0.0 8.0 - 0
+299 up 6.0 4.0 1
+400 up 8.0 0.0 0
+299 up 0.0 0.0 1
+0 timeout
+301 down 0.0 0.0 301 0
+0 down 6.0 0.0 300 0
+0 down 3.0 0.0 299 0
+50 timeout
+1 held 1
+0 timeout
+0 up 8.0 5.0 1
+0 up 5.0 5.0 0
+301 timeout
+299 timeout
+0 down 0.0 6.0 299 0
+0 move 6.0 8.0
+0 up 8.0 8.0 0
+400 up 3.0 5.0 1
+300 up 8.0 0.0 0
+300 move 5.0 0.0
+299 timeout
+300 timeout
+1 up 3.0 6.0 0
+400 held 1
+300 move 6.0 8.0
+new
+299 down 3.0 8.0 299 0
+0 timeout
+0 cancel
+400 timeout
+300 up 8.0 0.0 0
+50 up 8.0 6.0 1
+1 up 6.0 0.0 0
+0 up 6.0 4.0 0
+0 move 8.0 6.0
+300 timeout
+0 up 0.0 8.0 1
+300 held 1
+299 down 5.0 0.0 - 0
+300 down 0.0 0.0 300 0
+299 down 8.0 0.0 299 0
+1 held 0
+50 cancel
+1 timeout
+301 held 1
+301 move 3.0 6.0
+0 down 0.0 6.0 301 0
+0 up 5.0 4.0 0
+0 down 5.0 5.0 299 0
+0 up 8.0 0.0 0
+299 timeout
+300 down 0.0 0.0 - 0
+400 up 8.0 0.0 1
+300 timeout
+0 up 8.0 0.0 1
+301 down 0.0 4.0 300 0
+1 held 1
+301 up 5.0 4.0 0
+0 up 6.0 8.0 1
+300 held 1
+301 down 3.0 0.0 300 0
+400 up 0.0 6.0 1
+1 up 3.0 8.0 0
+300 down 0.0 5.0 299 0
+0 down 6.0 8.0 299 0
+0 timeout
+50 down 3.0 8.0 - 0
+300 timeout
+1 down 0.0 8.0 300 0
+300 down 3.0 6.0 299 0
+50 down 6.0 0.0 301 0
+299 timeout
+0 down 8.0 0.0 299 0
+1 down 8.0 8.0 - 0
+50 timeout
+50 up 0.0 0.0 0
+300 timeout
+300 down 8.0 0.0 300 0
+50 up 3.0 4.0 0
+300 up 5.0 0.0 1
+300 down 0.0 4.0 301 0
+50 held 0
+1 up 6.0 0.0 1
+1 down 6.0 5.0 300 0
+400 held 1
+1 up 0.0 8.0 0
+0 held 1
+0 down 3.0 5.0 - 0
+400 cancel
+400 down 3.0 0.0 - 0
+301 held 0
+50 down 6.0 6.0 301 0
+301 held 0
+0 timeout
+50 up 0.0 0.0 1
+1 up 6.0 6.0 1
+300 held 1
+50 timeout
+400 down 3.0 4.0 300 0
+0 up 3.0 0.0 0
+0 down 0.0 8.0 299 0
+1 move 0.0 0.0
+301 held 0
+0 down 0.0 6.0 300 0
+400 cancel
+1 down 8.0 5.0 299 0
+0 down 5.0 4.0 299 0
+400 held 0
+300 held 0
+1 timeout
+50 down 8.0 8.0 - 0
+0 up 3.0 4.0 1
+1 up 6.0 6.0 1
+1 held 1
+50 down 3.0 8.0 300 1
+300 down 0.0 4.0 300 0
+0 held 0
+0 up 6.0 5.0 0
+400 up 0.0 0.0 0
+300 move 0.0 4.0
+0 up 0.0 8.0 1
+50 down 6.0 6.0 - 0
+300 up 6.0 4.0 0
+299 timeout
+1 move 0.0 6.0
+0 held 0
+0 down 5.0 5.0 300 0
+50 up 6.0 0.0 0
+0 up 0.0 0.0 0
+0 held 1
+400 held 0
+400 held 0
+new
+301 down 0.0 4.0 - 1
+1 held 1
+0 move 6.0 6.0
+300 down 8.0 4.0 301 0
+50 timeout
+0 down 0.0 0.0 301 0
+0 held 0
+0 down 8.0 4.0 300 1
+300 down 0.0 0.0 301 0
+1 timeout
+400 held 0
+301 up 0.0 6.0 0
+0 cancel
+299 down 0.0 0.0 299 0
+50 down 0.0 0.0 300 0
+0 down 6.0 5.0 301 0
+300 down 8.0 6.0 299 0
+301 held 1
+400 timeout
+299 timeout
+1 down 0.0 0.0 300 0
+50 down 6.0 6.0 299 1
+301 up 3.0 4.0 0
+1 up 6.0 6.0 0
+301 down 0.0 6.0 300 0
+0 held 0
+1 down 5.0 0.0 300 0
+0 up 8.0 0.0 0
+0 up 8.0 5.0 0
+400 held 0
+0 down 6.0 5.0 299 0
+new
+0 up 5.0 8.0 0
+0 timeout
+50 up 8.0 5.0 1
+0 timeout
+299 held 0
+400 down 6.0 8.0 301 0
+300 up 0.0 0.0 1
+300 up 8.0 8.0 1
+300 move 0.0 6.0
+301 timeout
+301 down 3.0 0.0 299 0
+1 down 0.0 4.0 301 1
+299 up 8.0 0.0 1
+300 held 0
+0 timeout
+0 down 3.0 8.0 299 0
+50 timeout
+new
+50 up 8.0 0.0 0
+300 up 6.0 5.0 1
+300 down 0.0 5.0 300 1
+50 up 0.0 0.0 0
+0 down 5.0 6.0 299 0
+299 down 8.0 5.0 300 1
+50 down 6.0 8.0 300 0
+300 timeout
+300 down 0.0 0.0 300 0
+50 down 6.0 8.0 299 0
+50 up 0.0 5.0 0
+300 timeout
+299 down 8.0 0.0 - 0
+400 down 5.0 8.0 299 0
+400 move 0.0 8.0
+301 move 0.0 0.0
+1 held 1
+0 held 1
+50 held 1
+400 move 0.0 4.0
+0 up 0.0 6.0 0
+301 up 8.0 8.0 1
+400 held 0
+300 up 5.0 4.0 0
+0 up 0.0 0.0 1
+300 down 6.0 0.0 300 0
+400 held 0
+299 held 0
+1 up 3.0 4.0 0
+400 down 0.0 5.0 299 0
+299 cancel
+0 cancel
+new
+300 timeout
+1 down 0.0 6.0 300 0
+400 move 3.0 5.0
+0 held 0
+300 timeout
+300 timeout
+400 up 0.0 0.0 0
+0 down 0.0 0.0 300 0
+1 down 0.0 6.0 301 0
+0 down 5.0 8.0 299 1
+300 timeout
+300 up 8.0 8.0 1
+50 down 0.0 0.0 - 0
+50 down 8.0 8.0 301 1
+0 down 0.0 0.0 - 0
+0 move 6.0 0.0
+299 timeout
+400 up 5.0 0.0 1
+1 up 3.0 0.0 0
+300 held 0
+301 timeout
+0 held 0
+300 down 8.0 5.0 300 0
+0 down 8.0 0.0 - 0
+50 up 8.0 6.0 1
+0 held 0
+50 down 5.0 5.0 - 0
+300 timeout
+0 down 5.0 6.0 299 0
+0 up 8.0 5.0 1
+400 down 0.0 8.0 299 0
+0 down 0.0 6.0 - 0
+0 up 0.0 0.0 0
+1 held 1
+0 held 0
+400 up 6.0 4.0 0
+50 down 3.0 0.0 - 1
+299 down 5.0 0.0 300 0
+0 up 0.0 5.0 1
+50 down 5.0 0.0 301 0
+0 held 1
+300 down 0.0 5.0 300 0
+1 up 6.0 5.0 1
+50 down 5.0 0.0 299 0
+400 move 3.0 6.0
+50 down 0.0 0.0 - 0
+301 up 0.0 4.0 1
+300 held 1
+301 held 0
+0 held 0
+299 up 5.0 5.0 1
+0 up 6.0 6.0 0
+300 down 6.0 4.0 300 0
+301 timeout
+0 down 0.0 8.0 301 0
+299 up 3.0 4.0 0
+50 up 6.0 6.0 0
+300 down 5.0 0.0 299 0
+400 held 0
+400 down 0.0 5.0 - 0
+299 down 3.0 8.0 299 0
+301 down 6.0 5.0 299 0
+299 down 8.0 0.0 300 0
+50 up 0.0 5.0 0
+0 down 0.0 0.0 300 0
+0 down 0.0 8.0 300 0
+301 held 0
+50 move 8.0 6.0
+301 cancel
+0 timeout
+299 timeout
+400 held 0
+301 down 6.0 0.0 299 1
+0 held 0
+300 down 0.0 6.0 300 0
+1 down 8.0 4.0 299 0
+new
+299 up 6.0 8.0 0
+1 down 5.0 0.0 - 0
+0 down 6.0 5.0 301 0
+1 down 8.0 0.0 301 0
+400 timeout
+1 down 5.0 0.0 300 0
+1 move 6.0 0.0
+1 down 5.0 0.0 - 0
+0 timeout
+1 move 0.0 5.0
+50 down 6.0 5.0 300 0
+400 up 0.0 6.0 1
+50 up 0.0 5.0 0
+400 move 0.0 4.0
+400 down 8.0 5.0 299 0
+301 up 5.0 0.0 1
+299 down 0.0 5.0 299 0
+400 timeout
+0 held 0
+0 held 0
+0 up 3.0 0.0 0
+0 up 8.0 5.0 0
+301 up 6.0 0.0 1
+300 up 0.0 0.0 0
+0 up 5.0 5.0 1
+400 up 0.0 8.0 0
+400 down 8.0 5.0 301 0
+0 cancel
+0 cancel
+0 up 8.0 4.0 1
+0 held 1
+300 up 0.0 0.0 1
+0 up 8.0 5.0 0
+301 held 0
+1 timeout
+0 down 3.0 0.0 - 0
+50 held 0
+0 down 0.0 6.0 299 1
+50 down 0.0 5.0 300 0
+1 held 0
+new
+0 move 3.0 5.0
+50 up 6.0 6.0 0
+new
+0 down 0.0 5.0 300 1
+0 up 0.0 4.0 0
+50 down 0.0 0.0 301 0
+0 down 6.0 0.0 300 0
+301 up 6.0 5.0 1
+0 move 8.0 0.0
+0 up 8.0 8.0 1
+300 down 3.0 4.0 - 0
+299 timeout
+400 up 0.0 5.0 1
+301 up 0.0 6.0 0
+0 up 6.0 6.0 0
+299 down 0.0 5.0 300 0
+300 up 5.0 0.0 0
+0 timeout
+301 up 6.0 0.0 0
+300 move 8.0 6.0
+300 timeout
+299 down 6.0 4.0 299 0
+0 held 1
+300 down 5.0 8.0 300 0
+400 up 3.0 8.0 1
+50 held 0
+50 up 0.0 6.0 0
+300 held 0
+400 down 0.0 0.0 300 0
+0 move 8.0 6.0
+0 timeout
+0 held 1
+300 up 3.0 6.0 1
+400 move 0.0 4.0
+0 timeout
+300 timeout
+300 held 0
+300 move 3.0 8.0
+299 timeout
+400 down 6.0 5.0 300 1
+50 down 5.0 4.0 300 0
+1 move 5.0 0.0
+300 up 3.0 5.0 0
+1 down 3.0 4.0 301 1
+299 up 5.0 4.0 0
+0 held 1
+0 held 1
+299 up 8.0 8.0 1
+0 timeout
+299 down 3.0 4.0 300 1
+300 up 6.0 5.0 1
+400 move 0.0 6.0
+301 down 3.0 0.0 300 0
+299 held 0
+300 timeout
+301 down 8.0 4.0 - 0
+301 up 3.0 5.0 0
+301 up 6.0 0.0 1
+400 held 0
+300 down 3.0 5.0 - 0
+300 held 1
+1 timeout
+1 held 1
+400 down 0.0 8.0 300 0
+50 timeout
+0 down 0.0 0.0 301 0
+300 timeout
+0 down 8.0 0.0 299 0
+299 timeout
+50 held 0
+0 cancel
+new
+301 down 0.0 0.0 - 0
+0 down 0.0 5.0 - 0
+1 move 0.0 0.0
+0 move 0.0 5.0
+400 down 5.0 5.0 300 0
+50 down 5.0 0.0 - 0
+1 move 3.0 5.0
+300 held 0
+0 down 0.0 5.0 - 0
+400 down 3.0 0.0 - 0
+0 move 6.0 0.0
+0 up 0.0 6.0 1
+301 timeout
+299 held 1
+300 up 0.0 4.0 1
+300 timeout
+0 held 1
+1 down 0.0 0.0 300 0
+50 held 0
+50 up 5.0 6.0 1
+0 held 1
+400 held 0
+299 down 3.0 8.0 301 0
+300 down 8.0 0.0 299 1
+new
+400 up 3.0 0.0 1
+0 held 0
+300 up 6.0 0.0 0
+301 up 5.0 5.0 0
+50 move 3.0 6.0
+50 down 8.0 8.0 299 0
+301 held 0
+299 up 0.0 6.0 1
+400 up 0.0 6.0 1
+0 up 0.0 4.0 0
+0 down 0.0 4.0 301 0
+300 down 5.0 6.0 301 0
+400 down 0.0 0.0 - 0
+50 down 0.0 5.0 301 0
+0 up 0.0 4.0 1
+300 held 1
+301 down 6.0 6.0 300 0
+0 up 5.0 4.0 1
+300 down 3.0 5.0 - 0
+1 down 0.0 0.0 301 0
+50 up 0.0 0.0 1
+299 up 8.0 0.0 1
+301 down 0.0 0.0 301 1
+300 down 0.0 0.0 300 0
+new
+300 timeout
+0 timeout
+300 up 0.0 5.0 0
+1 held 1
+0 held 0
+0 down 3.0 0.0 - 0
+1 timeout
+50 down 8.0 8.0 301 0
+299 down 0.0 0.0 300 0
+300 up 0.0 0.0 0
+299 down 5.0 8.0 300 0
+50 timeout
+400 held 1
+300 down 5.0 4.0 - 0
+299 up 6.0 5.0 0
+0 up 6.0 5.0 0
+0 up 0.0 6.0 1
+50 down 5.0 0.0 300 0
+50 timeout
+1 up 0.0 0.0 1
+0 down 3.0 4.0 301 0
+0 up 6.0 5.0 0
+300 down 6.0 6.0 301 0
+0 move 0.0 5.0
+50 timeout
+299 down 6.0 8.0 300 0
+0 up 6.0 0.0 1
+0 up 8.0 5.0 0
+300 move 8.0 8.0
+0 up 5.0 0.0 0
+300 timeout
+301 held 1
+300 up 0.0 8.0 1
+300 up 5.0 8.0 1
+0 up 0.0 4.0 1
+299 timeout
+300 up 5.0 4.0 0
+0 down 3.0 4.0 299 0
+50 timeout
+50 up 0.0 6.0 1
+0 up 0.0 0.0 0
+300 up 8.0 0.0 1
+400 up 0.0 0.0 0
+400 up 8.0 8.0 1
+400 down 6.0 0.0 300 0
+300 down 0.0 0.0 - 0
+0 cancel
+300 held 0
+299 down 0.0 8.0 301 0
+300 down 5.0 6.0 - 1
+0 down 3.0 8.0 299 0
+299 held 0
+300 up 3.0 6.0 0
+1 down 5.0 6.0 300 0
+1 timeout
+0 up 3.0 5.0 1
+1 move 0.0 4.0
+301 down 6.0 0.0 299 0
+300 timeout
+299 timeout
+300 down 8.0 8.0 - 0
+400 up 0.0 4.0 1
+0 down 3.0 4.0 301 0
+299 down 5.0 0.0 - 0
+300 move 0.0 5.0
+300 cancel
+50 down 8.0 0.0 - 0
+300 timeout
+299 held 0
+1 up 8.0 8.0 1
+300 held 1
+400 up 0.0 4.0 1
+400 held 0
+300 up 0.0 5.0 0
+300 up 3.0 0.0 1
+0 timeout
+300 timeout
+299 down 5.0 0.0 - 0
+300 down 6.0 8.0 299 0
+1 held 1
+50 up 5.0 4.0 1
+0 timeout
+50 held 0
+0 held 1
+0 held 1
+300 held 1
+0 held 0
+301 up 6.0 5.0 1
+300 up 0.0 4.0 1
+300 held 0
+1 down 8.0 8.0 - 0
+0 down 8.0 8.0 301 0
+0 down 5.0 8.0 300 0
+0 timeout
+300 down 0.0 6.0 299 0
+1 down 0.0 6.0 - 0
+299 down 6.0 5.0 299 0
+301 down 0.0 8.0 - 0
+301 held 1
+0 held 1
+400 up 6.0 4.0 1
+299 down 3.0 8.0 - 0
+0 up 8.0 5.0 0
+new
+new
+301 up 0.0 0.0 1
+301 timeout
+300 cancel
+0 held 1
+400 down 0.0 0.0 301 0
+0 up 5.0 8.0 1
+299 down 3.0 8.0 301 0
+0 down 6.0 6.0 301 0
+400 held 0
+0 move 3.0 4.0
+1 down 0.0 8.0 300 0
+0 down 5.0 5.0 299 0
+301 up 5.0 4.0 0
+300 timeout
+0 up 0.0 4.0 0
+400 held 0
+400 held 1
+0 move 0.0 6.0
+50 timeout
+299 down 0.0 0.0 299 0
+0 down 8.0 0.0 - 0
+1 down 0.0 4.0 300 0
+299 timeout
+301 held 0
+0 up 6.0 4.0 0
+400 held 1
+50 down 0.0 6.0 - 0
+301 held 1
+299 up 6.0 5.0 0
+1 down 0.0 6.0 300 1
+50 up 0.0 6.0 1
+new
+299 held 0
+300 held 1
+299 down 6.0 0.0 299 1
+0 down 0.0 4.0 301 0
+301 down 5.0 6.0 - 0
+new
+0 up 8.0 4.0 1
+300 held 1
+301 up 0.0 6.0 0
+400 move 0.0 0.0
+300 timeout
+50 down 0.0 0.0 - 0
+50 up 8.0 6.0 1
+301 timeout
+400 move 3.0 6.0
+0 down 5.0 0.0 301 0
+300 up 6.0 5.0 0
+300 up 6.0 0.0 0
+0 held 0
+0 down 5.0 5.0 300 0
+300 timeout
+50 up 0.0 5.0 0
+0 down 0.0 4.0 300 0
+301 up 0.0 0.0 1
+301 held 0
+new
+400 held 0
+1 held 0
+0 down 3.0 6.0 - 1
+300 up 0.0 5.0 1
+301 up 0.0 0.0 0
+301 up 6.0 6.0 0
+0 up 6.0 5.0 0
+300 held 1
+299 down 5.0 0.0 299 1
+0 held 1
+299 up 6.0 5.0 1
+300 up 0.0 5.0 1
+1 up 3.0 0.0 0
+0 up 5.0 8.0 0
+301 move 5.0 8.0
+299 up 0.0 5.0 1
+50 up 8.0 5.0 1
+300 move 3.0 6.0
+300 down 3.0 6.0 301 0
+1 held 1
+1 held 1
+1 timeout
+400 cancel
+1 down 0.0 6.0 - 0
+300 down 8.0 6.0 - 0
+300 move 0.0 6.0
+300 up 5.0 0.0 1
+300 timeout
+400 up 0.0 6.0 0
+300 held 0
+300 down 3.0 4.0 301 0
+300 down 0.0 8.0 - 0
+0 up 5.0 8.0 0
+301 timeout
+300 cancel
+1 up 8.0 5.0 1
+0 down 5.0 5.0 299 0
+1 up 6.0 4.0 0
+new
+0 down 0.0 0.0 - 0
+300 move 3.0 0.0
+299 timeout
+300 held 0
+300 down 0.0 4.0 300 0
+300 timeout
+400 down 3.0 5.0 - 0
+50 timeout
+0 down 5.0 5.0 299 0
+300 move 6.0 4.0
+0 down 3.0 0.0 299 0
+300 down 0.0 0.0 300 1
+400 down 3.0 0.0 - 1
+0 timeout
+50 up 0.0 6.0 1
+300 up 6.0 6.0 0
+0 timeout
+400 move 5.0 8.0
+400 down 8.0 0.0 301 0
+301 up 8.0 4.0 1
+0 up 0.0 6.0 0
+50 up 8.0 0.0 0
+50 down 6.0 4.0 301 0
+1 up 0.0 8.0 1
+299 up 0.0 6.0 1
+300 down 6.0 5.0 299 0
+301 up 5.0 6.0 0
+301 held 1
+50 up 0.0 4.0 0
+300 down 0.0 5.0 299 1
+50 held 1
+299 down 5.0 0.0 301 0
+299 down 0.0 0.0 301 0
+400 cancel
+300 move 0.0 6.0
+0 held 1
+0 timeout
+0 up 5.0 0.0 0
+0 down 3.0 0.0 - 0
+300 up 6.0 6.0 0
+0 up 0.0 4.0 0
+0 held 0
+new
+0 up 0.0 5.0 0
+400 move 8.0 0.0
+50 up 0.0 5.0 0
+0 down 0.0 6.0 299 0
+0 held 1
+300 held 1
+299 down 3.0 8.0 301 0
+0 up 8.0 0.0 0
+0 up 5.0 5.0 1
+300 down 3.0 4.0 299 1
+301 held 0
+new
+300 down 0.0 0.0 - 0
+0 down 0.0 0.0 301 0
+1 timeout
+1 up 6.0 4.0 1
+400 up 0.0 0.0 0
+50 up 6.0 0.0 1
+1 timeout
+400 held 1
+50 timeout
+1 held 1
+0 down 0.0 0.0 - 0
+0 move 0.0 5.0
+0 held 1
+1 up 6.0 6.0 1
+1 timeout
+300 down 8.0 6.0 299 0
+299 down 6.0 0.0 299 0
+300 timeout
+1 down 0.0 5.0 - 1
+1 timeout
+0 timeout
+1 move 6.0 5.0
+1 down 6.0 4.0 301 1
+301 down 6.0 4.0 299 0
+300 timeout
+1 up 0.0 5.0 1
+50 timeout
+1 down 8.0 4.0 301 0
+301 move 3.0 0.0
+400 held 0
+299 down 6.0 8.0 299 0
+300 up 8.0 5.0 0
+50 down 3.0 4.0 300 0
+400 up 3.0 0.0 1
+0 move 0.0 5.0
+301 held 0
+400 up 0.0 6.0 0
+50 down 0.0 5.0 299 1
+0 up 6.0 6.0 1
+299 cancel
+0 up 3.0 0.0 0
+400 down 0.0 4.0 - 0
+299 down 6.0 6.0 301 0
+1 up 3.0 8.0 0
+0 down 8.0 5.0 300 1
+400 down 0.0 6.0 301 1
+0 down 0.0 6.0 300 0
+50 down 5.0 4.0 301 0
+0 held 1
+50 down 0.0 8.0 300 1
+300 up 6.0 0.0 0
+300 held 1
+300 timeout
+299 up 0.0 6.0 0
+0 up 0.0 5.0 1
+299 held 1
+50 held 1
+0 down 6.0 4.0 - 0
+1 up 6.0 5.0 0
+301 move 5.0 0.0
+400 down 8.0 0.0 299 0
+0 up 5.0 0.0 1
+1 down 0.0 6.0 301 0
+301 down 3.0 4.0 301 0
+0 up 0.0 0.0 1
+50 down 0.0 5.0 - 0
+400 down 8.0 0.0 300 0
+300 down 5.0 0.0 - 0
+0 up 8.0 0.0 0
+300 down 8.0 0.0 301 1
+299 up 6.0 0.0 0
+1 cancel
+50 held 0
+50 timeout
+299 held 0
+301 timeout
+301 down 5.0 4.0 301 0
+299 down 8.0 0.0 299 0
+301 down 0.0 0.0 299 0
+0 up 3.0 0.0 1
+301 move 6.0 4.0
+299 up 8.0 6.0 1
+300 held 1
+0 down 8.0 0.0 - 0
+0 down 0.0 5.0 299 0
+400 down 3.0 0.0 300 0
+50 timeout
+0 up 5.0 5.0 1
+0 up 0.0 6.0 1
+400 up 8.0 8.0 1
+50 held 0
+400 timeout
+50 held 1
+400 up 0.0 4.0 0
+1 up 3.0 0.0 0
+400 timeout
+50 timeout
+0 timeout
+0 held 0
+0 timeout
+400 down 0.0 5.0 299 0
+0 timeout
+400 up 3.0 5.0 1
+400 move 8.0 0.0
+400 up 0.0 0.0 0
+300 down 5.0 5.0 300 0
+0 down 5.0 6.0 301 0
+301 down 0.0 0.0 - 1
+300 held 0
+300 up 6.0 4.0 1
+0 down 6.0 6.0 - 0
+0 timeout
+300 down 6.0 4.0 300 0
+299 down 3.0 0.0 - 0
+299 move 0.0 0.0
+300 down 3.0 0.0 - 0
+300 timeout
+300 down 6.0 0.0 299 0
+299 down 8.0 4.0 301 0
+299 held 0
+new
+300 down 0.0 8.0 - 0
+300 timeout
+301 down 5.0 8.0 299 0
+0 down 8.0 4.0 299 0
+299 up 6.0 0.0 0
+0 down 6.0 4.0 301 1
+300 down 3.0 0.0 300 0
+400 down 6.0 4.0 299 0
+1 move 3.0 5.0
+0 down 6.0 0.0 301 0
+300 up 5.0 8.0 1
+50 up 3.0 4.0 1
+1 down 3.0 0.0 301 0
+50 down 6.0 5.0 300 0
+301 up 0.0 5.0 1
+300 up 6.0 6.0 1
+0 held 1
+0 up 0.0 5.0 0
+0 up 0.0 6.0 1
+300 up 6.0 0.0 0
+299 up 0.0 8.0 0
+300 held 0
+0 down 6.0 6.0 299 0
+300 down 5.0 6.0 300 0
+1 timeout
+1 held 1
+0 down 6.0 5.0 300 0
+300 down 0.0 0.0 299 0
+1 up 5.0 0.0 1
+1 held 0
+300 timeout
+299 up 0.0 5.0 1
+0 timeout
+300 timeout
+400 up 0.0 6.0 1
+0 down 3.0 0.0 299 0
+1 up 3.0 5.0 0
+400 up 0.0 8.0 0
+0 timeout
+0 move 0.0 0.0
+1 up 5.0 8.0 1
+400 timeout
+0 held 0
+299 down 3.0 6.0 - 0
+300 up 6.0 8.0 0
+1 up 0.0 6.0 1
+0 up 8.0 0.0 1
+301 held 0
+400 timeout
+50 down 6.0 8.0 299 1
+1 down 5.0 0.0 300 0
+1 down 6.0 0.0 299 0
+400 timeout
+1 held 0
+301 up 0.0 6.0 1
+400 up 5.0 0.0 1
+301 down 3.0 5.0 301 0
+0 held 1
+300 held 1
+0 timeout
+299 timeout
+300 down 0.0 4.0 301 0
+299 down 3.0 0.0 300 0
+0 move 6.0 0.0
+301 move 6.0 8.0
+0 up 3.0 5.0 1
+400 held 1
+299 up 6.0 0.0 0
+299 timeout
+400 down 0.0 4.0 299 0
+0 up 6.0 0.0 1
+0 up 0.0 0.0 1
+301 down 8.0 0.0 300 0
+400 down 8.0 5.0 299 1
+0 up 8.0 0.0 0
+0 up 0.0 6.0 1
+0 up 5.0 8.0 0
+300 up 0.0 0.0 1
+1 down 3.0 8.0 - 1
+50 move 5.0 0.0
+1 timeout
+400 held 0
+0 down 6.0 5.0 301 0
+0 timeout
+1 down 0.0 5.0 301 0
+0 held 1
+300 down 0.0 0.0 299 0
+1 timeout
+400 down 3.0 4.0 301 0
+400 held 1
+301 down 5.0 4.0 301 0
+50 down 8.0 4.0 300 0
+300 held 1
+1 held 0
+0 down 0.0 8.0 301 0
+300 down 5.0 8.0 - 0
+0 timeout
+0 held 1
+1 held 0
+1 down 6.0 4.0 - 0
+300 up 8.0 0.0 1
+400 held 1
+301 down 0.0 8.0 299 0
+new
+299 held 0
+299 down 8.0 0.0 300 0
+1 timeout
+0 held 1
+300 down 3.0 0.0 - 0
+50 up 0.0 4.0 1
+300 held 0
+301 timeout
+300 cancel
+1 down 6.0 0.0 299 0
+50 held 1
+299 down 0.0 0.0 299 0
+299 cancel
+0 up 8.0 4.0 0
+300 up 5.0 8.0 1
+301 up 3.0 4.0 0
+0 move 3.0 8.0
+new
+300 held 0
+1 down 0.0 8.0 299 1
+0 up 5.0 5.0 0
+300 down 8.0 8.0 299 0
+299 timeout
+301 up 8.0 6.0 1
+50 up 6.0 5.0 1
+1 down 0.0 0.0 300 0
+300 down 8.0 8.0 300 0
+1 held 0
+0 up 0.0 0.0 0
+50 timeout
+300 cancel
+299 down 8.0 8.0 299 0
+0 down 5.0 0.0 - 0
+50 down 0.0 8.0 301 0
+1 move 6.0 6.0
+0 down 6.0 0.0 - 0
+300 up 0.0 4.0 0
+0 timeout
+0 down 3.0 0.0 299 0
+1 up 6.0 5.0 0
+400 move 6.0 4.0
+50 down 0.0 0.0 - 1
+50 down 8.0 5.0 - 0
+1 down 6.0 6.0 - 1
+300 held 1
+299 up 3.0 8.0 0
+0 held 1
+50 up 6.0 0.0 0
+300 up 0.0 4.0 1
+300 down 5.0 6.0 - 0
+400 down 3.0 6.0 - 0
+299 down 0.0 8.0 299 0
+301 down 8.0 0.0 299 0
+0 down 5.0 6.0 301 1
+50 down 6.0 6.0 301 0
+299 held 0
+1 down 0.0 0.0 - 0
+1 down 8.0 8.0 - 1
+400 up 0.0 4.0 1
+0 up 0.0 0.0 1
+300 move 5.0 0.0
+301 held 0
+300 down 0.0 0.0 300 0
+0 timeout
+0 held 0
+50 timeout
+1 held 0
+400 timeout
+299 move 5.0 0.0
+0 down 0.0 8.0 - 0
+300 held 1
+301 down 6.0 4.0 300 0
+1 up 0.0 5.0 0
+1 up 5.0 6.0 0
+400 move 0.0 0.0
+1 timeout
+301 timeout
+300 down 3.0 4.0 299 0
+0 down 8.0 8.0 301 0
+301 down 0.0 0.0 299 1
+300 timeout
+400 timeout
+300 up 6.0 0.0 0
+1 held 1
+301 down 0.0 6.0 - 0
+301 up 5.0 8.0 0
+301 up 0.0 6.0 0
+400 up 5.0 0.0 0
+0 up 6.0 0.0 0
+299 up 0.0 0.0 0
+400 down 8.0 4.0 299 0
+300 up 6.0 0.0 0
+400 down 5.0 8.0 299 0
+0 held 1
+301 up 6.0 4.0 1
+299 down 0.0 0.0 301 0
+0 down 5.0 5.0 - 0
+50 held 0
+300 down 5.0 4.0 299 0
+300 up 8.0 8.0 1
+301 up 6.0 5.0 1
+1 down 8.0 8.0 301 0
+0 down 3.0 6.0 - 0
+0 up 3.0 5.0 0
+50 move 0.0 0.0
+400 up 0.0 5.0 0
+300 timeout
+0 move 0.0 5.0
+50 down 8.0 5.0 301 0
+299 down 8.0 4.0 300 0
+400 up 6.0 8.0 0
+300 down 5.0 0.0 299 0
+0 up 8.0 5.0 0
+0 up 3.0 5.0 1
+50 down 0.0 8.0 300 0
+300 cancel
+50 up 6.0 8.0 1
+0 down 0.0 5.0 299 0
+301 move 0.0 0.0
+0 down 6.0 4.0 299 0
+400 up 6.0 5.0 1
+0 down 3.0 6.0 300 0
+50 timeout
+50 down 6.0 5.0 299 1
+1 timeout
+300 held 1
+299 held 1
+0 down 0.0 4.0 301 0
+50 move 3.0 0.0
+0 down 5.0 0.0 299 0
+50 up 6.0 5.0 1
+0 down 0.0 4.0 300 0
+0 timeout
+300 down 6.0 4.0 301 0
+0 up 3.0 4.0 1
+0 held 1
+300 held 1
+50 up 8.0 0.0 0
+0 timeout
+0 up 8.0 0.0 1
+400 held 1
+50 up 3.0 4.0 0
+301 down 3.0 4.0 300 0
+299 down 5.0 0.0 299 1
+0 up 8.0 8.0 0
+50 down 0.0 0.0 - 0
+299 timeout
+0 up 8.0 6.0 1
+301 cancel
+50 held 0
+50 up 0.0 0.0 0
+1 timeout
+300 up 5.0 8.0 0
+300 down 5.0 6.0 301 0
+300 held 1
+1 timeout
+0 held 0
+301 up 8.0 4.0 1
+0 held 1
+0 held 1
+400 timeout
+400 down 5.0 0.0 301 0
+301 move 8.0 4.0
+300 held 1
+299 down 8.0 8.0 301 0
+0 down 8.0 5.0 301 0
+301 timeout
+0 down 8.0 4.0 - 1
+50 up 0.0 0.0 0
+0 held 1
+0 down 5.0 8.0 301 0
+1 held 1
+1 down 3.0 4.0 299 0
+300 down 8.0 6.0 300 0
+300 timeout
+0 down 6.0 0.0 300 0
+299 up 0.0 6.0 1
+0 up 3.0 5.0 0
+299 down 6.0 0.0 300 0
+300 down 0.0 0.0 300 0
+400 held 1
+299 up 3.0 8.0 0
+400 down 8.0 8.0 301 0
+301 move 0.0 4.0
+0 down 0.0 8.0 - 0
+300 down 5.0 5.0 301 0
+0 timeout
+0 down 8.0 6.0 300 1
+0 up 6.0 5.0 1
+301 down 5.0 4.0 - 0
+50 down 5.0 6.0 300 0
+1 up 8.0 0.0 0
+new
+0 down 6.0 4.0 301 0
+300 down 0.0 0.0 300 1
+400 down 6.0 8.0 301 0
+0 down 5.0 4.0 - 0
+400 move 6.0 4.0
+0 down 3.0 6.0 - 0
+0 down 8.0 8.0 301 0
+0 cancel
+0 up 0.0 4.0 1
+0 down 8.0 5.0 - 0
+300 up 8.0 8.0 1
+0 down 0.0 6.0 299 0
+300 up 5.0 8.0 1
+1 down 0.0 4.0 299 0
+0 held 1
+400 up 8.0 5.0 1
+1 down 3.0 5.0 300 0
+400 timeout
+299 down 0.0 5.0 300 0
+400 up 3.0 6.0 0
+0 held 1
+400 held 0
+1 held 0
+50 held 0
+0 move 3.0 0.0
+301 held 0
+301 down 5.0 0.0 301 0
+400 held 0
+400 held 0
+1 down 3.0 0.0 300 1
+50 move 6.0 0.0
+300 down 0.0 4.0 301 0
+400 down 0.0 6.0 299 0
+0 up 3.0 4.0 1
+50 up 0.0 0.0 1
+0 down 5.0 8.0 - 0
+1 down 5.0 8.0 299 0
+50 down 6.0 6.0 - 0
+299 down 5.0 8.0 301 0
+0 up 5.0 6.0 1
+300 down 5.0 5.0 299 1
+400 held 1
+0 down 0.0 0.0 301 0
+0 timeout
+299 down 6.0 8.0 - 0
+299 down 0.0 5.0 - 0
+300 down 6.0 6.0 299 0
+0 up 6.0 5.0 0
+0 held 0
+0 up 0.0 8.0 0
+400 timeout
+400 up 0.0 4.0 0
+300 down 5.0 8.0 301 0
+0 down 0.0 6.0 300 0
+0 down 0.0 5.0 300 0
+299 up 5.0 8.0 1
+0 held 0
+0 down 5.0 5.0 - 0
+299 down 3.0 5.0 300 0
+300 down 8.0 0.0 - 0
+0 down 3.0 4.0 - 0
+0 up 8.0 0.0 0
+300 down 0.0 8.0 300 0
+0 held 1
+300 down 5.0 5.0 300 0
+300 timeout
+300 timeout
+1 down 0.0 6.0 299 0
+400 move 3.0 8.0
+0 timeout
+1 up 5.0 8.0 1
+300 down 3.0 5.0 - 0
+0 held 1
+300 held 1
+0 held 0
+0 up 3.0 6.0 0
+300 down 8.0 4.0 299 0
+300 held 1
+50 cancel
+301 up 5.0 0.0 1
+400 down 3.0 0.0 301 0
+400 down 6.0 5.0 - 0
+50 move 6.0 5.0
+299 timeout
+300 down 8.0 4.0 299 0
+1 up 0.0 4.0 1
+0 down 6.0 4.0 300 0
+0 down 8.0 8.0 299 0
+300 timeout
+300 timeout
+0 down 5.0 8.0 - 1
+400 move 3.0 0.0
+300 timeout
+400 down 0.0 4.0 - 0
+400 move 6.0 0.0
+50 held 0
+0 up 8.0 4.0 0
+299 held 0
+0 up 0.0 0.0 1
+300 up 0.0 6.0 1
+50 up 5.0 0.0 0
+0 held 0
+1 held 0
+301 held 1
+50 move 0.0 8.0
+0 timeout
+300 timeout
+299 down 3.0 8.0 - 0
+300 down 0.0 0.0 299 0
+0 held 0
+300 up 8.0 0.0 1
+400 timeout
+0 up 0.0 0.0 1
+400 held 0
+0 down 8.0 0.0 300 0
+0 down 6.0 4.0 - 0
+300 move 5.0 0.0
+50 down 3.0 0.0 301 0
+300 held 0
+301 held 0
+301 down 8.0 5.0 - 0
+300 up 3.0 8.0 1
+0 down 3.0 4.0 - 0
+1 down 5.0 5.0 300 0
+0 down 0.0 8.0 299 1
+1 timeout
+300 timeout
+50 down 6.0 4.0 300 0
+400 up 6.0 6.0 1
+400 held 0
+299 up 0.0 4.0 0
+1 down 0.0 4.0 299 0
+400 up 3.0 0.0 1
+0 down 3.0 5.0 301 0
+1 up 3.0 6.0 1
+0 down 8.0 8.0 301 0
+300 up 8.0 0.0 1
+299 cancel
+301 up 3.0 5.0 1
+50 down 5.0 4.0 301 1
+300 held 1
+300 up 6.0 6.0 0
+400 up 0.0 6.0 1
+301 down 3.0 0.0 299 0
+new
+0 up 0.0 4.0 1
+0 down 8.0 6.0 300 0
+299 down 8.0 0.0 - 0
+301 up 8.0 8.0 0
+300 up 3.0 4.0 0
+0 down 3.0 0.0 301 0
+0 move 5.0 6.0
+0 held 1
+300 held 0
+300 held 0
+299 timeout
+0 down 6.0 8.0 - 0
+new
+300 held 1
+1 down 3.0 0.0 301 0
+0 down 3.0 8.0 - 0
+0 up 0.0 0.0 0
+301 down 6.0 6.0 301 0
+50 held 0
+new
+0 timeout
+1 cancel
+50 down 0.0 8.0 301 0
+299 up 8.0 6.0 0
+301 down 6.0 6.0 299 0
+299 up 8.0 5.0 1
+300 up 0.0 0.0 0
+300 timeout
+300 up 3.0 6.0 0
+300 down 0.0 6.0 - 0
+301 move 0.0 5.0
+50 timeout
+400 held 0
+0 up 3.0 5.0 1
+300 down 3.0 0.0 299 0
+1 up 0.0 8.0 1
+0 timeout
+50 move 5.0 8.0
+0 down 3.0 8.0 300 0
+300 down 5.0 8.0 300 0
+300 up 3.0 6.0 1
+300 move 0.0 0.0
+301 down 3.0 4.0 301 0
+0 held 1
+0 down 8.0 6.0 301 0
+299 up 0.0 5.0 1
+0 down 8.0 0.0 299 0
+300 held 1
+0 timeout
+0 down 3.0 8.0 299 0
+1 held 0
+400 down 5.0 0.0 - 0
+301 down 8.0 6.0 299 1
+300 up 8.0 0.0 0
+300 down 0.0 0.0 - 0
+1 down 0.0 5.0 299 1
+400 up 8.0 0.0 1
+1 down 8.0 8.0 301 0
+1 up 8.0 4.0 1
+300 up 3.0 8.0 1
+300 down 6.0 5.0 301 0
+0 down 0.0 0.0 299 0
+0 cancel
+0 held 0
+0 timeout
+300 timeout
+299 down 3.0 0.0 - 1
+400 up 0.0 0.0 0
+0 up 5.0 5.0 0
+300 down 0.0 4.0 299 0
+50 down 0.0 0.0 301 0
+new
+400 move 8.0 8.0
+50 up 6.0 0.0 0
+50 timeout
+299 move 5.0 0.0
+299 up 0.0 0.0 0
+0 up 0.0 6.0 1
+300 up 3.0 0.0 1
+0 up 8.0 6.0 1
+50 up 5.0 0.0 0
+1 held 1
+300 timeout
+400 held 1
+0 down 0.0 5.0 299 0
+300 down 8.0 0.0 - 0
+299 move 0.0 5.0
+300 timeout
+1 move 0.0 4.0
+0 timeout
+299 down 0.0 8.0 300 0
+0 down 3.0 0.0 301 0
+299 down 8.0 5.0 300 0
+300 held 1
+301 down 3.0 6.0 299 0
+0 timeout
+0 move 3.0 8.0
+300 down 5.0 0.0 - 1
+301 down 6.0 8.0 300 0
+400 move 6.0 6.0
+300 held 0
+299 move 8.0 8.0
+0 up 5.0 5.0 0
+299 up 5.0 0.0 1
+300 timeout
+1 down 0.0 5.0 299 0
+0 held 0
+300 move 0.0 4.0
+1 held 1
+300 cancel
+1 held 0
+0 held 0
+0 down 5.0 6.0 300 0
+301 held 1
+299 timeout
+299 timeout
+301 timeout
+0 down 8.0 8.0 300 0
+0 held 0
+299 down 0.0 8.0 301 0
+1 up 5.0 8.0 1
+0 up 8.0 0.0 0
+0 down 8.0 0.0 301 0
+1 held 1
+0 timeout
+1 timeout
+1 cancel
+300 move 0.0 4.0
+300 up 8.0 8.0 0
+299 down 0.0 4.0 300 0
+300 timeout
+1 down 0.0 8.0 - 0
+300 held 0
+300 up 3.0 0.0 0
+0 down 8.0 6.0 301 0
+0 held 1
+300 held 0
+299 timeout
+1 up 8.0 8.0 0
+300 up 8.0 5.0 0
+0 held 1
+0 held 0
+0 down 0.0 0.0 299 0
+301 down 5.0 0.0 299 0
+400 down 8.0 6.0 299 0
+400 down 3.0 5.0 299 0
+300 timeout
+1 down 3.0 0.0 - 0
+0 timeout
+0 move 0.0 8.0
+new
+0 down 0.0 6.0 299 1
+1 up 5.0 4.0 0
+50 timeout
+300 move 8.0 0.0
+300 held 0
+50 up 0.0 0.0 0
+50 move 3.0 0.0
+299 up 8.0 6.0 1
+0 up 3.0 8.0 0
+299 down 5.0 4.0 301 0
+0 down 0.0 0.0 300 1
+300 down 5.0 0.0 300 0
+50 held 0
+300 up 8.0 0.0 0
+1 up 3.0 0.0 1
+1 down 8.0 4.0 300 0
+50 move 0.0 6.0
+1 up 0.0 6.0 1
+301 up 0.0 4.0 0
+300 move 8.0 0.0
+300 held 0
+301 up 0.0 6.0 1
+299 timeout
+0 held 0
+300 down 5.0 6.0 299 1
+300 held 1
+300 held 1
+new
+400 up 6.0 8.0 0
+400 held 1
+0 up 8.0 8.0 1
+1 timeout
+0 down 8.0 4.0 - 0
+0 down 0.0 8.0 301 0
+400 down 3.0 5.0 - 0
+400 down 0.0 0.0 299 0
+299 down 0.0 4.0 301 0
+1 timeout
+1 up 0.0 5.0 1
+300 down 0.0 5.0 299 1
+299 down 3.0 4.0 301 0
+300 down 5.0 5.0 299 0
+0 up 5.0 0.0 1
+301 up 0.0 5.0 0
+300 down 6.0 6.0 - 0
+400 timeout
+0 down 0.0 4.0 300 0
+0 held 1
+300 move 5.0 8.0
+299 down 0.0 0.0 - 0
+1 move 8.0 0.0
+300 up 3.0 0.0 1
+0 timeout
+50 timeout
+50 timeout
+400 down 3.0 6.0 301 0
+301 up 6.0 4.0 0
+0 down 0.0 6.0 300 0
+299 down 0.0 8.0 300 0
+0 cancel
+0 up 0.0 6.0 0
+299 down 6.0 5.0 - 1
+0 held 0
+299 up 5.0 4.0 0
+50 up 5.0 0.0 0
+300 held 1
+300 move 5.0 0.0
+299 move 8.0 0.0
+0 up 0.0 4.0 0
+0 down 5.0 8.0 299 1
+0 up 0.0 0.0 0
+301 down 0.0 4.0 299 0
+299 up 5.0 6.0 0
+300 down 5.0 5.0 301 0
+400 timeout
+0 up 5.0 5.0 1
+0 down 0.0 4.0 - 0
+300 down 6.0 0.0 301 0
+50 timeout
+300 held 1
+299 held 1
+400 down 0.0 0.0 - 0
+50 timeout
+400 down 5.0 4.0 300 0
+0 held 1
+50 down 0.0 8.0 299 0
+1 up 5.0 5.0 0
+1 up 6.0 4.0 0
+0 up 0.0 0.0 0
+299 move 5.0 4.0
+1 timeout
+0 down 0.0 5.0 - 0
+1 timeout
+300 timeout
+300 move 3.0 0.0
+299 up 0.0 0.0 1
+301 up 8.0 0.0 1
+299 up 0.0 6.0 1
+400 move 3.0 5.0
+0 move 8.0 8.0
+0 held 0
+1 timeout
+0 held 0
+301 down 5.0 0.0 301 0
+0 held 0
+300 down 3.0 8.0 299 0
+400 up 3.0 5.0 0
+300 down 5.0 8.0 300 0
+0 timeout
+0 held 0
+0 down 0.0 0.0 299 1
+1 held 0
+0 move 0.0 6.0
+300 down 0.0 4.0 299 1
+300 down 0.0 0.0 - 0
+0 timeout
+0 timeout
+50 down 3.0 6.0 300 1
+50 timeout
+1 up 0.0 5.0 1
+300 down 5.0 6.0 299 1
+0 down 8.0 0.0 301 0
+1 move 3.0 0.0
+300 move 0.0 5.0
+0 held 0
+400 timeout
+300 timeout
+0 down 8.0 0.0 - 0
+0 down 6.0 0.0 - 0
+50 timeout
+301 timeout
+300 timeout
+50 held 0
+50 down 8.0 4.0 300 0
+400 down 6.0 6.0 299 0
+0 held 1
+299 up 8.0 0.0 1
+300 up 6.0 6.0 1
+400 down 0.0 6.0 300 0
+301 down 0.0 0.0 300 0
+0 down 3.0 6.0 301 0
+300 up 6.0 0.0 0
+300 timeout
+0 down 3.0 5.0 - 0
+300 down 6.0 0.0 300 0
+50 move 6.0 4.0
+301 timeout
+50 down 6.0 5.0 - 0
+50 held 1
+300 up 6.0 0.0 0
+300 timeout
+50 held 1
+1 down 6.0 6.0 300 0
+301 up 3.0 6.0 0
+400 timeout
+400 down 5.0 0.0 299 0
+299 down 8.0 0.0 301 1
+1 down 8.0 5.0 300 0
+0 move 6.0 8.0
+300 timeout
+50 up 0.0 0.0 0
+301 move 0.0 4.0
+400 timeout
+0 down 5.0 0.0 300 1
+50 down 8.0 8.0 299 0
+0 held 0
+299 up 5.0 8.0 0
+300 up 0.0 8.0 1
+301 down 8.0 0.0 301 0
+300 move 0.0 0.0
+299 up 8.0 8.0 0
+50 down 8.0 4.0 301 0
+300 up 5.0 0.0 1
+new
+0 up 0.0 0.0 1
+50 up 5.0 5.0 1
+50 held 0
+1 up 8.0 4.0 1
+1 held 0
+0 down 0.0 5.0 - 0
+300 up 5.0 8.0 1
+301 down 0.0 0.0 300 0
+301 down 0.0 4.0 301 0
+300 up 8.0 4.0 0
+400 down 0.0 6.0 - 0
+50 cancel
+0 held 0
+0 down 3.0 0.0 301 0
+301 up 8.0 0.0 1
+300 down 8.0 0.0 299 0
+0 held 1
+0 up 3.0 5.0 1
+400 up 0.0 0.0 0
+0 down 0.0 8.0 - 0
+0 move 3.0 0.0
+0 up 3.0 8.0 0
+400 down 6.0 0.0 - 0
+1 down 3.0 8.0 301 0
+50 up 0.0 8.0 0
+50 down 8.0 4.0 301 0
+0 up 3.0 0.0 0
+301 up 0.0 0.0 1
+0 down 3.0 5.0 300 0
+300 held 1
+301 cancel
+50 down 8.0 0.0 300 0
+0 timeout
+0 down 3.0 6.0 - 0
+0 down 6.0 0.0 300 1
+0 cancel
+1 timeout
+299 down 5.0 0.0 301 0
+300 held 0
+301 down 5.0 0.0 301 0
+50 timeout
+1 move 8.0 0.0
+1 move 0.0 5.0
+300 timeout
+1 down 0.0 0.0 299 0
+300 up 6.0 4.0 1
+1 up 8.0 0.0 1
+0 move 3.0 0.0
+400 move 6.0 0.0
+0 up 0.0 0.0 1
+299 up 0.0 0.0 0
+0 held 1
+1 down 0.0 8.0 - 0
+301 down 0.0 8.0 301 0
+301 move 5.0 8.0
+299 timeout
+300 timeout
+300 timeout
+300 up 3.0 4.0 0
+300 timeout
+299 timeout
+300 down 0.0 5.0 300 0
+400 timeout
+299 up 8.0 5.0 1
+400 held 0
+50 held 1
+0 down 8.0 6.0 - 0
+50 up 0.0 6.0 1
+1 up 8.0 0.0 0
+300 down 8.0 5.0 300 0
+301 down 8.0 8.0 301 0
+299 down 8.0 0.0 299 0
+299 timeout
+0 up 5.0 6.0 1
+299 held 1
+300 up 6.0 6.0 1
+50 held 0
+50 up 8.0 8.0 0
+301 up 6.0 0.0 0
+300 timeout
+300 up 5.0 8.0 0
+50 down 3.0 0.0 - 0
+0 cancel
+300 down 3.0 0.0 300 1
+1 up 5.0 0.0 1
+300 held 1
+400 down 8.0 0.0 299 0
+301 timeout
+0 down 0.0 5.0 299 0
+new
+1 down 3.0 8.0 301 0
+0 up 0.0 0.0 0
+300 held 0
+0 down 6.0 4.0 300 0
+300 down 0.0 8.0 299 0
+0 timeout
+299 up 8.0 4.0 1
+400 timeout
+400 down 0.0 8.0 301 0
+50 timeout
+50 down 8.0 0.0 299 0
+400 up 5.0 0.0 0
+0 move 5.0 0.0
+0 down 3.0 6.0 300 0
+300 timeout
+0 timeout
+50 down 3.0 6.0 - 0
+301 down 5.0 8.0 - 0
+0 down 0.0 0.0 301 0
+0 up 6.0 8.0 0
+300 held 0
+new
+400 down 0.0 6.0 301 0
+0 down 3.0 0.0 299 0
+300 down 8.0 8.0 301 0
+0 down 8.0 0.0 300 0
+301 held 0
+50 timeout
+299 up 6.0 0.0 0
+299 move 0.0 0.0
+299 down 5.0 6.0 - 0
+300 down 8.0 5.0 301 0
+0 down 0.0 0.0 300 0
+299 up 0.0 0.0 1
+50 held 0
+400 timeout
+50 held 1
+1 up 0.0 6.0 0
+0 held 1
+50 timeout
+0 cancel
+1 up 8.0 8.0 0
+301 up 0.0 0.0 1
+0 up 5.0 4.0 0
+400 cancel
+0 move 3.0 8.0
+1 cancel
+400 move 0.0 6.0
+400 up 0.0 8.0 1
+0 up 0.0 4.0 0
+301 up 0.0 0.0 1
+0 up 3.0 6.0 1
+299 held 1
+400 move 0.0 8.0
+0 up 3.0 6.0 1
+1 move 0.0 8.0
+300 down 5.0 0.0 - 0
+1 move 3.0 0.0
+300 timeout
+301 move 0.0 5.0
+0 timeout
+new
+0 down 8.0 6.0 301 0
+300 timeout
+300 up 6.0 6.0 1
+299 up 8.0 5.0 0
+300 down 3.0 0.0 301 0
+50 move 0.0 4.0
+299 down 8.0 8.0 299 0
+0 held 1
+0 up 8.0 0.0 0
+299 down 0.0 8.0 299 0
+400 held 1
+299 down 6.0 0.0 301 0
+300 held 0
+299 timeout
+new
+0 cancel
+301 down 0.0 8.0 - 0
+0 move 5.0 8.0
+50 down 5.0 0.0 - 1
+0 up 8.0 4.0 0
+0 down 0.0 4.0 - 1
+1 cancel
+1 held 0
+300 up 8.0 5.0 0
+0 up 8.0 0.0 0
+400 held 1
+299 down 3.0 5.0 301 0
+400 timeout
+50 timeout
+400 move 8.0 5.0
+50 held 0
+50 down 6.0 8.0 301 0
+0 down 8.0 8.0 299 0
+400 timeout
+299 up 0.0 0.0 0
+299 up 6.0 8.0 1
+300 up 0.0 4.0 0
+299 move 0.0 4.0
+1 down 3.0 0.0 299 0
+0 down 0.0 0.0 300 0
+300 held 1
+1 timeout
+301 held 0
+300 up 6.0 0.0 0
+299 move 0.0 0.0
+0 timeout
+299 cancel
+1 up 5.0 0.0 0
+400 down 3.0 8.0 299 0
+0 timeout
+301 up 0.0 0.0 0
+299 down 0.0 5.0 299 0
+50 up 3.0 0.0 0
+299 down 8.0 0.0 299 0
+299 move 5.0 4.0
+0 down 0.0 6.0 301 0
+0 down 3.0 0.0 301 1
+1 held 1
+299 down 0.0 4.0 301 0
+0 down 6.0 5.0 - 0
+299 down 0.0 8.0 300 0
+50 held 0
+299 down 8.0 8.0 300 0
+0 down 0.0 8.0 300 0
+300 held 1
+300 held 1
+300 up 0.0 0.0 0
+0 held 1
+301 down 0.0 5.0 301 0
+1 up 8.0 4.0 1
+0 held 0
+299 up 3.0 6.0 1
+300 up 0.0 6.0 0
+0 move 8.0 8.0
+299 up 5.0 5.0 1
+400 down 3.0 5.0 300 0
+0 timeout
+301 up 5.0 0.0 0
+1 down 0.0 0.0 300 0
+300 move 5.0 6.0
+0 cancel
+1 down 3.0 0.0 301 0
+1 move 0.0 0.0
+300 held 0
+300 held 1
+300 timeout
+300 up 0.0 5.0 1
+0 timeout
+300 up 3.0 4.0 0
+299 down 5.0 6.0 - 0
+0 up 0.0 5.0 0
+0 down 5.0 5.0 300 0
+300 down 5.0 0.0 299 0
+50 down 0.0 4.0 300 0
+0 up 0.0 0.0 1
+50 held 1
+300 up 6.0 8.0 0
+50 held 0
+50 down 0.0 0.0 299 0
+1 up 0.0 0.0 1
+300 up 0.0 0.0 1
+299 down 0.0 6.0 300 0
+300 down 6.0 6.0 301 0
+0 timeout
+300 up 0.0 6.0 1
+0 down 6.0 8.0 - 0
+0 down 8.0 0.0 301 0
+400 down 0.0 6.0 300 0
+299 down 6.0 0.0 300 0
+301 up 0.0 6.0 0
+299 held 0
+0 move 0.0 4.0
+0 down 0.0 5.0 301 0
+301 down 0.0 4.0 301 0
+301 up 0.0 0.0 1
+400 held 1
+0 held 0
+new
+1 down 0.0 6.0 299 0
+0 down 5.0 5.0 301 1
+400 move 0.0 0.0
+300 up 3.0 4.0 0
+299 up 6.0 6.0 1
+300 up 0.0 0.0 0
+50 held 1
+50 move 3.0 0.0
+300 held 1
+0 down 3.0 0.0 301 0
+50 timeout
+1 up 0.0 4.0 0
+0 up 0.0 0.0 1
+299 up 8.0 4.0 1
+0 down 6.0 8.0 300 0
+1 down 6.0 6.0 301 0
+50 held 0
+50 down 8.0 4.0 299 0
+0 timeout
+301 held 0
+0 down 8.0 5.0 299 0
+300 down 8.0 8.0 - 0
+0 timeout
+400 up 0.0 6.0 0
+1 held 0
+299 held 1
+0 up 3.0 8.0 1
+300 up 0.0 5.0 0
+0 held 1
+300 up 6.0 0.0 1
+0 held 0
+300 down 5.0 4.0 - 0
+0 up 0.0 0.0 0
+1 held 1
+299 down 3.0 5.0 - 0
+300 down 8.0 8.0 299 0
+300 down 8.0 5.0 300 0
+0 up 0.0 5.0 1
+0 down 0.0 0.0 - 0
+300 down 5.0 0.0 299 0
+300 down 0.0 0.0 300 0
+300 held 0
+300 timeout
+0 held 1
+1 down 5.0 6.0 301 0
+300 down 0.0 5.0 299 1
+400 move 6.0 0.0
+400 timeout
+400 timeout
+300 up 3.0 0.0 1
+300 timeout
+50 up 0.0 0.0 0
+300 held 1
+0 move 0.0 6.0
+300 down 8.0 4.0 301 0
+400 down 3.0 8.0 300 0
+0 down 0.0 0.0 299 0
+300 down 8.0 5.0 301 0
+300 down 6.0 0.0 299 0
+50 held 0
+0 timeout
+1 down 0.0 5.0 299 0
+300 down 8.0 0.0 301 0
+300 up 0.0 4.0 1
+299 timeout
+0 held 0
+400 move 8.0 4.0
+301 timeout
+0 held 0
+0 up 8.0 8.0 0
+50 up 0.0 0.0 0
+50 cancel
+1 timeout
+400 timeout
+299 up 0.0 5.0 0
+1 up 0.0 4.0 0
+0 up 3.0 6.0 0
+50 down 3.0 6.0 299 1
+0 timeout
+0 down 0.0 6.0 299 0
+400 down 8.0 4.0 300 0
+1 held 0
+50 move 3.0 8.0
+0 down 6.0 4.0 301 0
+1 down 8.0 8.0 - 1
+1 held 0
+301 up 3.0 4.0 1
+0 down 0.0 6.0 300 0
+1 timeout
+300 down 5.0 5.0 - 0
+1 held 0
+300 up 6.0 5.0 1
+0 down 0.0 0.0 299 0
+301 move 8.0 5.0
+1 down 0.0 0.0 300 0
+301 move 8.0 4.0
+300 up 0.0 0.0 0
+300 timeout
+0 held 1
+301 down 6.0 5.0 299 1
+300 up 5.0 0.0 1
+300 up 6.0 0.0 1
+0 timeout
+301 down 3.0 8.0 - 0
+0 down 6.0 8.0 299 0
+300 held 1
+400 held 1
+1 held 1
+299 cancel
+300 timeout
+0 down 3.0 0.0 - 0
+new
+299 move 3.0 0.0
+300 held 1
+301 up 5.0 4.0 0
+300 up 0.0 8.0 0
+0 move 0.0 6.0
+299 timeout
+0 up 5.0 0.0 1
+300 move 0.0 0.0
+1 held 1
+50 down 8.0 4.0 301 0
+300 down 5.0 6.0 301 0
+0 up 8.0 0.0 0
+299 down 5.0 0.0 300 0
+301 down 8.0 0.0 299 0
+0 down 8.0 8.0 300 1
+301 down 0.0 8.0 300 0
+50 held 1
+300 down 8.0 0.0 - 1
+0 held 1
+299 timeout
+new
+299 up 5.0 5.0 0
+301 down 0.0 4.0 - 0
+299 down 8.0 0.0 300 0
+300 down 6.0 0.0 300 0
+0 up 6.0 8.0 1
+301 held 1
+301 held 1
+0 held 0
+300 held 1
+0 down 6.0 4.0 299 0
+300 move 0.0 5.0
+300 timeout
+0 up 0.0 0.0 0
+0 held 1
+300 held 0
+0 up 6.0 8.0 0
+1 down 0.0 0.0 301 0
+0 down 6.0 5.0 300 1
+300 down 5.0 0.0 299 0
+300 down 0.0 6.0 299 0
+301 up 5.0 5.0 1
+1 held 1
+400 held 1
+300 up 6.0 8.0 1
+1 up 0.0 6.0 0
+0 held 0
+50 down 5.0 5.0 301 0
+0 timeout
+300 down 3.0 4.0 300 0
+299 cancel
+300 move 0.0 4.0
+0 up 6.0 0.0 1
+299 down 8.0 0.0 301 1
+new
+1 up 5.0 8.0 0
+301 held 1
+301 down 8.0 0.0 301 0
+299 up 6.0 8.0 0
+400 held 0
+0 down 5.0 6.0 - 0
+301 timeout
+299 down 3.0 0.0 300 0
+300 move 8.0 0.0
+300 move 0.0 8.0
+299 up 8.0 8.0 0
+300 up 6.0 6.0 1
+50 down 3.0 6.0 301 0
+0 down 5.0 6.0 - 0
+50 move 6.0 8.0
+0 down 0.0 0.0 300 0
+0 held 0
+0 down 0.0 6.0 300 1
+0 up 6.0 0.0 1
+301 up 5.0 5.0 0
+1 up 3.0 0.0 0
+301 down 0.0 5.0 - 0
+0 down 3.0 0.0 299 0
+0 up 0.0 0.0 0
+50 down 0.0 0.0 300 0
+50 down 0.0 5.0 - 0
+0 down 5.0 4.0 - 1
+50 down 3.0 5.0 - 0
+300 held 0
+0 down 0.0 0.0 301 0
+0 timeout
+50 up 5.0 0.0 0
+299 held 0
+400 up 5.0 0.0 0
+0 timeout
+50 up 5.0 4.0 1
+0 move 0.0 8.0
+0 down 0.0 0.0 300 1
+300 held 1
+400 down 0.0 8.0 300 0
+300 down 8.0 8.0 - 0
+0 down 6.0 4.0 301 0
+300 up 0.0 0.0 0
+1 down 0.0 6.0 301 0
+400 held 1
+299 down 5.0 5.0 300 0
+299 down 8.0 4.0 - 0
+300 down 0.0 8.0 300 0
+50 held 1
+0 down 5.0 5.0 300 0
+400 down 0.0 0.0 301 0
+50 up 0.0 4.0 1
+300 timeout
+0 timeout
+50 down 6.0 8.0 300 0
+0 timeout
+1 up 5.0 8.0 1
+400 down 0.0 4.0 299 0
+301 down 6.0 5.0 301 0
+301 timeout
+0 up 0.0 5.0 0
+0 down 5.0 0.0 301 0
+50 up 8.0 8.0 1
+299 down 0.0 0.0 - 1
+300 down 6.0 5.0 299 0
+0 up 0.0 5.0 1
+301 up 0.0 0.0 1
+0 held 1
+1 timeout
+299 held 0
+301 down 0.0 8.0 299 0
+400 timeout
+301 up 0.0 5.0 1
+299 held 0
+0 held 0
+300 held 1
+400 cancel
+300 down 0.0 4.0 299 0
+new
+50 down 6.0 6.0 - 0
+0 up 8.0 0.0 0
+299 move 8.0 6.0
+300 down 0.0 4.0 - 0
+0 up 0.0 6.0 1
+301 up 6.0 0.0 1
+400 held 1
+300 held 0
+300 timeout
+301 held 1
+300 down 8.0 8.0 - 0
+0 held 1
+50 timeout
+0 held 1
+1 held 1
+300 cancel
+300 up 3.0 6.0 1
+new
+299 held 1
+300 down 6.0 0.0 301 1
+299 up 3.0 6.0 0
+301 cancel
+0 down 3.0 0.0 301 0
+0 down 5.0 0.0 299 0
+0 up 8.0 0.0 0
+400 held 0
+50 move 8.0 6.0
+1 up 3.0 5.0 1
+0 down 8.0 0.0 299 0
+50 down 5.0 0.0 299 0
+0 held 0
+0 up 0.0 0.0 1
+0 move 6.0 6.0
+50 up 5.0 6.0 1
+0 down 6.0 0.0 - 0
+0 cancel
+0 move 0.0 8.0
+0 up 6.0 4.0 0
+300 down 8.0 8.0 299 1
+0 down 8.0 6.0 299 1
+1 move 3.0 0.0
+300 down 5.0 0.0 299 0
+300 timeout
+300 up 6.0 4.0 0
+1 up 6.0 5.0 0
+301 up 0.0 6.0 1
+50 down 8.0 5.0 - 0
+300 held 1
+0 timeout
+0 timeout
+1 timeout
+300 up 5.0 8.0 1
+400 down 3.0 8.0 301 0
+1 down 8.0 0.0 301 0
+300 down 8.0 5.0 301 0
+300 move 3.0 0.0
+301 down 0.0 8.0 300 0
+300 move 3.0 0.0
+0 up 0.0 4.0 1
+1 timeout
+400 down 6.0 4.0 299 0
+0 down 3.0 8.0 300 0
+300 held 1
+1 move 0.0 6.0
+0 held 0
+300 up 3.0 0.0 1
+299 move 5.0 0.0
+301 down 0.0 5.0 299 0
+301 up 6.0 4.0 1
+400 down 6.0 4.0 301 0
+0 down 0.0 0.0 - 0
+300 down 5.0 8.0 299 0
+0 down 5.0 0.0 - 0
+new
+0 down 5.0 5.0 299 0
+299 held 1
+new
+300 down 5.0 5.0 300 0
+400 held 1
+0 down 6.0 4.0 299 0
+301 up 6.0 6.0 1
+300 down 0.0 4.0 300 0
+301 down 8.0 0.0 299 0
+0 held 1
+301 held 1
+300 down 5.0 8.0 300 0
+0 down 3.0 0.0 301 0
+0 down 0.0 5.0 299 0
+300 down 0.0 8.0 - 0
+299 up 6.0 5.0 0
+301 down 0.0 0.0 300 0
+300 down 3.0 0.0 - 0
+300 held 0
+299 cancel
+0 down 8.0 0.0 - 0
+0 held 1
+50 held 1
+50 held 0
+299 down 8.0 6.0 301 0
+299 down 5.0 0.0 301 0
+400 held 1
+0 timeout
+300 down 0.0 0.0 300 0
+1 down 6.0 0.0 - 0
+400 held 1
+50 move 0.0 6.0
+0 down 0.0 5.0 300 0
+300 down 3.0 0.0 299 0
+301 timeout
+301 up 6.0 8.0 0
+300 down 8.0 4.0 301 0
+400 down 3.0 4.0 300 1
+0 timeout
+400 move 8.0 6.0
+50 timeout
+301 held 1
+300 down 0.0 0.0 299 0
+0 down 0.0 0.0 300 0
+299 down 0.0 4.0 299 0
+0 down 0.0 8.0 300 0
+300 up 0.0 4.0 1
+299 cancel
+301 down 0.0 0.0 301 0
+299 timeout
+301 down 6.0 6.0 301 0
+50 move 5.0 0.0
+1 down 8.0 6.0 - 1
+50 down 5.0 6.0 - 0
+400 up 8.0 0.0 1
+301 held 1
+0 down 6.0 8.0 299 0
+0 timeout
+300 up 0.0 0.0 1
+300 move 0.0 0.0
+0 held 0
+0 timeout
+300 timeout
+300 held 1
+400 down 5.0 0.0 300 0
+0 down 0.0 8.0 301 0
+50 up 6.0 4.0 1
+300 up 5.0 0.0 1
+0 held 0
+300 up 5.0 0.0 0
+300 up 3.0 0.0 0
+300 held 0
+400 up 5.0 0.0 1
+0 down 5.0 0.0 301 0
+301 held 1
+301 up 0.0 0.0 0
+1 up 5.0 4.0 0
+1 timeout
+50 timeout
+300 timeout
+300 held 1
+400 timeout
+300 down 3.0 8.0 - 0
+0 held 1
+300 up 0.0 6.0 1
+0 down 8.0 5.0 300 0
+0 held 0
+299 held 0
+400 down 6.0 8.0 301 0
+0 up 8.0 0.0 0
+0 held 0
+50 up 5.0 5.0 1
+0 down 5.0 6.0 300 0
+0 up 0.0 0.0 0
+400 held 0
+301 timeout
+400 down 5.0 5.0 300 1
+1 down 5.0 5.0 299 0
+0 held 1
+300 held 1
+50 down 0.0 8.0 299 0
+1 timeout
+301 down 3.0 6.0 - 0
+300 held 1
+299 move 5.0 6.0
+50 up 0.0 0.0 0
+301 up 6.0 4.0 0
+0 up 0.0 0.0 0
+301 held 0
+1 held 0
+400 up 6.0 0.0 1
+300 down 0.0 4.0 299 0
+50 cancel
+1 down 8.0 0.0 300 0
+new
+300 down 3.0 4.0 299 0
+300 down 3.0 0.0 301 0
+0 down 6.0 0.0 299 0
+301 held 0
+400 held 0
+0 up 5.0 5.0 0
+1 timeout
+300 down 5.0 0.0 301 0
+0 timeout
+0 timeout
+0 timeout
+0 timeout
+0 down 5.0 4.0 300 0
+301 timeout
+301 down 0.0 0.0 301 0
+new
+299 down 0.0 5.0 301 1
+50 timeout
+300 held 1
+1 up 8.0 8.0 1
+299 down 5.0 0.0 301 0
+300 down 5.0 0.0 301 0
+400 down 5.0 6.0 300 1
+400 held 1
+300 timeout
+300 down 8.0 4.0 301 0
+400 down 0.0 6.0 300 0
+299 down 6.0 4.0 300 0
+300 down 3.0 5.0 - 0
+50 held 1
+301 up 3.0 8.0 1
+300 up 3.0 6.0 0
+1 move 3.0 5.0
+300 held 0
+301 held 1
+400 down 8.0 6.0 - 0
+0 down 3.0 0.0 299 1
+299 up 3.0 6.0 1
+400 up 0.0 0.0 1
+300 down 0.0 8.0 - 0
+300 held 1
+301 down 0.0 0.0 299 0
+301 down 6.0 6.0 301 0
+301 down 0.0 0.0 299 0
+0 up 3.0 0.0 0
+300 down 6.0 0.0 299 1
+50 up 0.0 6.0 0
+0 up 6.0 8.0 0
+50 up 0.0 4.0 0
+300 held 1
+0 down 0.0 5.0 299 0
+400 up 5.0 5.0 0
+300 down 5.0 4.0 - 1
+0 down 8.0 0.0 299 0
+0 held 1
+0 cancel
+300 down 5.0 5.0 301 0
+300 down 0.0 5.0 301 0
+1 up 5.0 0.0 1
+0 down 0.0 0.0 301 0
+301 down 0.0 8.0 301 1
+299 down 8.0 4.0 - 0
+300 up 0.0 0.0 1
+0 down 3.0 6.0 - 0
+400 down 0.0 5.0 299 0
+300 down 6.0 0.0 - 0
+0 up 6.0 8.0 0
+301 down 5.0 6.0 299 0
+299 held 0
+0 up 0.0 0.0 1
+1 held 1
+0 up 6.0 5.0 1
+1 down 0.0 0.0 301 0
+1 held 1
+300 timeout
+301 move 8.0 4.0
+300 down 0.0 5.0 - 0
+301 down 3.0 4.0 300 0
+0 down 0.0 8.0 300 0
+0 held 0
+400 move 6.0 0.0
+400 down 6.0 8.0 300 0
+50 timeout
+0 timeout
+299 up 0.0 8.0 1
+300 timeout
+300 held 0
+50 up 8.0 5.0 0
+0 up 8.0 6.0 0
+1 down 0.0 4.0 - 1
+50 held 0
+300 down 5.0 0.0 301 0
+400 timeout
+0 move 3.0 4.0
+301 held 0
+300 down 0.0 0.0 - 1
+0 up 0.0 0.0 0
+0 down 5.0 8.0 299 1
+50 cancel
+299 cancel
+0 up 8.0 0.0 1
+400 timeout
+300 up 6.0 0.0 0
+400 held 1
+299 held 1
+0 down 3.0 8.0 299 0
+1 cancel
+300 down 5.0 8.0 301 0
+300 move 0.0 8.0
+0 down 5.0 8.0 299 0
+50 up 5.0 8.0 1
+300 up 0.0 4.0 1
+301 held 0
+301 down 5.0 0.0 - 0
+299 cancel
+300 up 3.0 0.0 0
+0 held 0
+400 down 8.0 0.0 299 0
+0 timeout
+400 up 6.0 5.0 1
+50 down 5.0 6.0 299 0
+300 down 3.0 0.0 300 0
+0 down 8.0 8.0 300 0
+400 held 1
+300 held 1
+50 up 5.0 6.0 0
+1 timeout
+301 down 0.0 6.0 299 1
+1 timeout
+0 move 6.0 4.0
+400 move 0.0 8.0
+300 held 1
+300 down 0.0 6.0 301 0
+300 timeout
+0 up 0.0 8.0 1
+300 up 0.0 0.0 1
+299 down 0.0 8.0 299 0
+1 down 6.0 4.0 299 0
+50 timeout
+0 timeout
+50 timeout
+1 up 8.0 4.0 1
+400 timeout
+400 timeout
+new
+400 down 3.0 0.0 299 0
+300 up 5.0 4.0 0
+299 down 8.0 4.0 301 0
+0 held 1
+0 held 1
+1 down 6.0 5.0 - 1
+0 timeout
+300 up 8.0 4.0 1
+1 timeout
+300 held 0
+50 up 8.0 0.0 1
+300 held 0
+0 up 0.0 6.0 1
+50 timeout
+300 down 6.0 5.0 300 0
+50 down 3.0 0.0 - 0
+0 up 0.0 0.0 1
+0 down 0.0 6.0 301 1
+new
+300 up 8.0 4.0 1
+400 down 6.0 8.0 301 0
+299 held 1
+50 held 0
+301 up 0.0 0.0 0
+0 down 5.0 0.0 - 0
+301 cancel
+0 down 6.0 4.0 - 0
+300 down 8.0 8.0 301 0
+50 timeout
+new
+50 down 0.0 0.0 301 1
+0 up 0.0 0.0 0
+50 held 1
+300 held 0
+300 up 0.0 6.0 1
+0 up 0.0 4.0 1
+300 held 0
+0 down 0.0 5.0 301 0
+0 down 0.0 5.0 301 0
+300 down 3.0 4.0 - 1
+1 down 8.0 4.0 - 0
+300 up 0.0 8.0 0
+299 move 0.0 8.0
+50 cancel
+0 timeout
+300 timeout
+400 up 0.0 4.0 0
+0 timeout
+1 up 3.0 0.0 1
+0 down 5.0 5.0 301 0
+400 held 0
+400 timeout
+300 down 6.0 6.0 300 0
+1 move 8.0 0.0
+1 down 6.0 6.0 301 0
+301 timeout
+301 down 5.0 6.0 - 0
+300 timeout
+300 held 1
+0 down 6.0 0.0 300 0
+300 down 8.0 0.0 - 1
+301 move 5.0 5.0
+300 down 5.0 6.0 299 0
+0 down 0.0 0.0 300 0
+0 timeout
+new
+50 down 0.0 0.0 301 0
+301 up 3.0 8.0 1
+300 held 1
+300 down 8.0 0.0 299 0
+0 held 0
+300 timeout
+299 held 1
+0 up 5.0 5.0 0
+0 up 8.0 0.0 1
+0 timeout
+300 up 0.0 8.0 1
+50 up 5.0 0.0 0
+300 up 8.0 8.0 1
+400 up 8.0 4.0 1
+0 down 0.0 0.0 299 0
+0 timeout
+400 timeout
+300 down 6.0 5.0 300 1
+300 timeout
+300 up 3.0 6.0 1
+400 down 3.0 8.0 - 0
+301 down 0.0 0.0 300 0
+0 down 0.0 0.0 300 0
+300 down 5.0 0.0 301 0
+299 down 0.0 5.0 299 0
+299 held 0
+0 up 3.0 0.0 1
+300 down 5.0 0.0 - 0
+0 up 0.0 4.0 1
+0 up 5.0 8.0 0
+0 move 0.0 8.0
+1 held 0
+0 down 0.0 8.0 - 0
+301 down 3.0 4.0 301 0
+50 down 6.0 0.0 - 0
+0 held 1
+400 up 0.0 4.0 0
+299 held 0
+0 timeout
+300 down 6.0 0.0 300 0
+300 down 6.0 6.0 301 0
+1 down 0.0 0.0 300 0
+301 move 0.0 4.0
+301 up 3.0 5.0 0
+400 timeout
+1 down 5.0 4.0 299 0
+299 move 0.0 6.0
+1 up 8.0 0.0 0
+50 down 3.0 0.0 301 0
+300 down 0.0 4.0 301 0
+1 up 5.0 0.0 0
+0 up 8.0 5.0 0
+1 down 5.0 5.0 299 0
+400 down 0.0 8.0 299 0
+299 down 0.0 6.0 301 0
+1 up 3.0 8.0 1
+50 down 0.0 5.0 301 1
+0 held 1
+0 down 0.0 5.0 - 1
+0 down 3.0 0.0 300 0
+300 move 3.0 6.0
+50 down 6.0 4.0 300 0
+0 down 8.0 5.0 300 1
+1 down 8.0 0.0 301 0
+299 down 3.0 8.0 301 0
+400 up 0.0 0.0 1
+300 up 3.0 0.0 1
+0 held 1
+400 timeout
+299 held 1
+300 down 3.0 8.0 299 0
+299 down 0.0 0.0 300 0
+300 down 8.0 0.0 301 0
+301 down 0.0 0.0 301 0
+0 timeout
+299 timeout
+300 up 0.0 8.0 1
+0 down 8.0 4.0 299 0
+299 held 1
+300 down 3.0 5.0 300 1
+0 down 8.0 4.0 301 0
+301 timeout
+0 down 0.0 4.0 301 0
+1 down 5.0 6.0 301 0
+301 up 5.0 5.0 1
+0 move 5.0 6.0
+0 held 0
+300 held 1
+400 timeout
+299 held 1
+300 up 0.0 4.0 1
+301 timeout
+299 down 5.0 6.0 - 0
+400 held 0
+new
+50 held 0
+301 timeout
+301 down 5.0 5.0 299 0
+301 up 0.0 6.0 0
+400 up 0.0 0.0 1
+0 held 0
+299 down 3.0 5.0 - 0
+0 up 5.0 6.0 0
+300 timeout
+300 held 1
+50 down 0.0 4.0 300 0
+400 move 0.0 4.0
+1 down 5.0 4.0 301 0
+400 down 5.0 0.0 - 0
+400 held 1
+0 move 8.0 5.0
+0 held 1
+0 held 0
+300 up 6.0 5.0 1
+300 up 5.0 0.0 0
+300 up 6.0 0.0 0
+0 up 0.0 5.0 1
+400 held 1
+1 down 0.0 6.0 299 0
+400 held 1
+0 up 0.0 5.0 0
+0 up 8.0 4.0 0
+400 held 1
+300 move 6.0 4.0
+400 timeout
+50 down 3.0 0.0 299 0
+50 move 6.0 0.0
+1 up 5.0 8.0 0
+0 down 3.0 6.0 301 0
+300 timeout
+0 down 8.0 6.0 - 0
+1 timeout
+300 cancel
+1 down 8.0 8.0 - 0
+300 down 0.0 5.0 301 0
+301 up 5.0 0.0 1
+50 timeout
+0 up 5.0 0.0 1
+400 down 0.0 4.0 - 0
+1 held 1
+300 down 6.0 0.0 300 0
+0 up 3.0 0.0 1
+299 up 3.0 5.0 1
+50 up 5.0 6.0 0
+0 held 0
+299 move 0.0 8.0
+299 up 5.0 5.0 1
+300 down 8.0 4.0 299 0
+0 down 8.0 8.0 300 0
+50 down 3.0 8.0 - 0
+50 down 6.0 8.0 301 0
+0 down 6.0 4.0 300 1
+0 down 3.0 5.0 299 0
+300 held 0
+299 timeout
+0 held 1
+300 up 8.0 0.0 1
+400 down 3.0 4.0 - 0
+50 up 3.0 6.0 0
+300 held 0
+0 up 0.0 8.0 0
+0 down 0.0 4.0 301 0
+0 up 5.0 4.0 1
+300 up 6.0 4.0 0
+301 timeout
+299 held 0
+300 up 6.0 0.0 1
+300 down 0.0 6.0 301 0
+300 held 0
+0 timeout
+400 up 0.0 5.0 1
+0 down 5.0 5.0 300 0
+0 down 6.0 0.0 301 1
+0 up 5.0 0.0 0
+400 down 0.0 6.0 - 0
+1 down 0.0 4.0 299 0
+1 down 0.0 0.0 300 0
+300 timeout
+0 up 0.0 6.0 1
+0 down 3.0 8.0 - 0
+0 move 0.0 0.0
+0 down 0.0 5.0 299 0
+300 timeout
+301 down 5.0 0.0 - 0
+0 held 1
+300 timeout
+50 up 0.0 0.0 1
+400 down 0.0 4.0 299 1
+0 timeout
+0 held 1
+50 down 8.0 8.0 300 1
+0 held 0
+301 move 6.0 8.0
+301 down 0.0 6.0 300 0
+0 down 6.0 6.0 300 1
+1 up 3.0 5.0 1
+301 held 0
+50 down 0.0 0.0 - 0
+299 down 3.0 5.0 299 0
+50 held 0
+400 up 5.0 6.0 1
+300 held 0
+50 up 3.0 0.0 1
+1 up 0.0 0.0 0
+0 timeout
+0 up 8.0 6.0 0
+0 move 8.0 0.0
+0 up 5.0 0.0 1
+300 down 0.0 5.0 300 0
+299 down 6.0 0.0 - 0
+400 down 5.0 6.0 301 0
+0 held 0
+1 down 6.0 6.0 300 0
+50 held 0
+301 up 0.0 4.0 0
+1 held 0
+1 up 8.0 6.0 1
+0 down 5.0 4.0 - 0
+299 up 0.0 6.0 0
+50 held 1
+300 held 0
+300 down 3.0 4.0 299 0
+299 down 5.0 8.0 299 0
+0 timeout
+301 timeout
+0 down 0.0 0.0 301 0
+299 down 6.0 5.0 300 0
+1 down 0.0 0.0 301 0
+301 held 1
+0 up 0.0 5.0 0
+50 down 5.0 0.0 299 0
+300 move 5.0 5.0
+300 up 0.0 4.0 0
+300 timeout
+301 up 8.0 0.0 0
+50 held 1
+299 held 0
+400 held 0
+0 timeout
+300 held 1
+1 down 3.0 0.0 - 0
+301 up 0.0 5.0 0
+0 down 6.0 8.0 300 0
+300 up 8.0 0.0 1
+300 held 0
+0 up 5.0 0.0 1
+0 down 6.0 5.0 301 0
+0 down 3.0 4.0 301 1
+0 down 0.0 6.0 - 0
+0 down 6.0 8.0 301 0
+0 up 8.0 8.0 0
+400 down 5.0 8.0 301 0
+0 down 5.0 4.0 301 0
+299 cancel
+1 held 0
+0 down 8.0 4.0 300 0
+299 timeout
+400 up 3.0 6.0 1
+0 up 0.0 8.0 1
+0 down 3.0 6.0 300 0
+0 timeout
+1 cancel
+300 up 3.0 6.0 0
+50 down 6.0 8.0 301 0
+299 up 3.0 4.0 0
+50 down 0.0 4.0 300 0
+0 up 5.0 0.0 1
+1 timeout
+300 up 0.0 5.0 0
+1 held 0
+0 up 0.0 0.0 0
+400 down 0.0 0.0 - 0
+0 move 5.0 8.0
+new
+0 timeout
+400 up 0.0 6.0 0
+301 timeout
+50 down 6.0 5.0 301 0
+0 down 0.0 5.0 - 0
+1 down 0.0 6.0 - 0
+400 up 0.0 6.0 1
+301 down 0.0 6.0 299 1
+300 held 0
+400 down 0.0 0.0 301 1
+300 up 6.0 6.0 1
+300 timeout
+400 timeout
+301 down 6.0 8.0 301 0
+0 held 1
+1 down 3.0 8.0 301 0
+50 held 1
+0 up 6.0 5.0 0
+300 down 0.0 8.0 - 0
+300 timeout
+300 up 3.0 0.0 1
+301 move 5.0 6.0
+1 down 6.0 0.0 300 0
+0 down 0.0 4.0 300 1
+1 up 3.0 8.0 0
+301 held 1
+0 down 5.0 6.0 299 0
+new
+1 held 1
+50 held 1
+400 down 6.0 6.0 300 1
+300 up 8.0 0.0 0
+300 timeout
+300 down 0.0 0.0 300 1
+301 held 1
+0 held 1
+1 held 0
+301 up 6.0 8.0 1
+50 down 8.0 0.0 301 0
+299 up 8.0 6.0 0
+0 down 5.0 0.0 - 0
+300 timeout
+0 up 8.0 0.0 0
+301 up 6.0 5.0 0
+50 held 0
+299 cancel
+0 move 8.0 8.0
+300 up 0.0 0.0 1
+299 down 6.0 5.0 301 0
+1 up 0.0 8.0 0
+0 down 8.0 0.0 301 0
+1 down 8.0 4.0 301 0
+0 timeout
+0 timeout
+0 move 5.0 0.0
+0 down 0.0 4.0 300 1
+0 down 0.0 0.0 300 0
+0 down 0.0 5.0 300 1
+50 up 3.0 0.0 0
+400 up 8.0 6.0 0
+0 held 0
+300 down 8.0 0.0 300 0
+400 move 0.0 6.0
+400 timeout
+400 timeout
+50 down 0.0 8.0 300 0
+300 down 3.0 0.0 - 0
+0 timeout
+0 timeout
+50 down 3.0 0.0 - 0
+400 down 5.0 5.0 300 1
+300 down 6.0 8.0 300 0
+0 held 1
+0 down 0.0 0.0 - 0
+300 timeout
+400 timeout
+1 down 3.0 4.0 - 0
+50 held 1
+0 down 0.0 5.0 300 0
+400 timeout
+400 down 3.0 4.0 - 0
+300 down 0.0 8.0 300 1
+400 move 0.0 0.0
+50 up 8.0 8.0 0
+50 down 0.0 6.0 300 0
+400 up 3.0 5.0 1
+0 up 5.0 0.0 0
+300 held 1
+400 down 5.0 0.0 300 1
+0 held 1
+300 held 0
+300 timeout
+300 held 0
+300 held 0
+0 down 3.0 8.0 301 0
+0 down 3.0 0.0 - 0
+300 held 0
+299 up 0.0 4.0 0
+299 down 6.0 6.0 301 0
+300 timeout
+300 held 0
+400 up 8.0 4.0 0
+0 timeout
+300 down 6.0 8.0 300 0
+1 held 0
+50 cancel
+50 down 0.0 0.0 300 0
+299 down 0.0 8.0 301 0
+301 timeout
+300 down 8.0 8.0 299 0
+0 held 0
+50 up 0.0 4.0 0
+301 held 1
+300 held 0
+1 down 0.0 0.0 301 0
+0 up 0.0 5.0 0
+301 up 5.0 5.0 1
+0 timeout
+300 down 5.0 5.0 300 0
+299 up 0.0 0.0 1
+300 cancel
+300 down 6.0 4.0 300 0
+0 up 6.0 4.0 1
+0 timeout
+0 down 8.0 0.0 300 0
+1 up 6.0 5.0 0
+0 down 8.0 0.0 299 0
+1 down 6.0 8.0 300 1
+400 up 5.0 0.0 1
+300 timeout
+299 down 5.0 6.0 301 0
+299 move 6.0 5.0
+0 held 0
+0 move 0.0 6.0
+301 down 0.0 0.0 300 0
+301 held 1
+50 move 0.0 0.0
+0 down 0.0 4.0 300 1
+300 up 8.0 0.0 0
+0 down 0.0 5.0 300 0
+299 timeout
+0 down 6.0 0.0 299 0
+0 down 5.0 0.0 301 0
+0 held 0
+400 down 0.0 0.0 - 0
+0 up 0.0 5.0 1
+1 held 0
+400 move 0.0 0.0
+400 held 0
+0 timeout
+301 down 5.0 0.0 299 0
+0 up 3.0 4.0 0
+0 held 0
+300 held 1
+1 held 1
+0 down 5.0 0.0 - 1
+0 down 6.0 8.0 301 0
+50 down 3.0 8.0 300 0
+400 down 0.0 4.0 - 0
+50 down 3.0 6.0 300 0
+301 held 1
+0 held 1
+0 up 6.0 4.0 1
+300 up 0.0 8.0 0
+1 timeout
+299 up 0.0 8.0 0
+0 down 0.0 8.0 300 0
+0 held 1
+299 held 0
+300 up 0.0 4.0 0
+50 up 0.0 4.0 1
+0 up 3.0 6.0 1
+50 down 0.0 5.0 299 0
+0 held 1
+400 up 0.0 0.0 1
+301 cancel
+0 up 5.0 5.0 0
+0 held 0
+0 down 6.0 5.0 301 0
+400 held 1
+300 down 6.0 0.0 299 1
+301 timeout
+50 held 1
+0 timeout
+50 down 6.0 5.0 - 0
+0 down 8.0 6.0 300 0
+400 timeout
+300 down 0.0 6.0 301 0
+1 down 6.0 0.0 301 0
+300 down 5.0 0.0 - 0
+300 down 5.0 0.0 299 0
+0 up 5.0 4.0 0
+301 timeout
+50 held 1
+400 up 6.0 0.0 0
+299 held 0
+301 down 0.0 5.0 300 0
+0 up 5.0 5.0 0
+0 down 0.0 8.0 - 0
+0 up 3.0 8.0 1
+299 up 0.0 0.0 1
+300 timeout
+0 timeout
+299 timeout
+0 down 3.0 8.0 - 0
+0 up 0.0 4.0 1
+300 held 1
+50 held 0
+50 up 0.0 4.0 1
+400 down 5.0 5.0 300 1
+400 down 8.0 0.0 - 0
+0 up 8.0 6.0 0
+299 held 0
+0 down 0.0 5.0 300 0
+0 move 5.0 0.0
+400 down 5.0 5.0 - 1
+50 held 1
+new
+299 down 3.0 0.0 - 0
+50 down 6.0 0.0 299 0
+299 down 6.0 6.0 299 0
+0 held 1
+0 up 0.0 4.0 1
+1 down 3.0 0.0 301 0
+400 timeout
+301 held 1
+1 up 0.0 8.0 1
+400 down 8.0 0.0 300 0
+299 up 3.0 8.0 0
+301 up 5.0 8.0 0
+301 down 0.0 4.0 - 0
+1 down 3.0 6.0 300 0
+300 move 0.0 0.0
+0 up 0.0 4.0 0
+300 up 8.0 8.0 0
+0 timeout
+1 held 1
+301 held 1
+400 held 0
+300 timeout
+400 down 6.0 0.0 - 1
+1 down 0.0 6.0 - 0
+300 down 8.0 0.0 - 0
+0 timeout
+300 down 0.0 5.0 - 0
+50 held 1
+400 down 6.0 8.0 301 0
+0 cancel
+0 down 6.0 6.0 - 0
+0 up 3.0 4.0 0
+50 move 0.0 0.0
+0 move 0.0 8.0
+400 timeout
+301 timeout
+50 timeout
+0 up 3.0 5.0 0
+300 down 0.0 0.0 300 0
+0 up 6.0 0.0 0
+300 move 6.0 4.0
+400 down 5.0 8.0 301 0
+0 down 6.0 6.0 299 0
+400 timeout
+299 up 0.0 5.0 1
+301 up 0.0 0.0 0
+0 held 1
+0 held 0
+0 timeout
+0 move 8.0 0.0
+400 timeout
+301 up 0.0 8.0 1
+1 down 0.0 0.0 300 1
+0 timeout
+301 down 0.0 4.0 301 0
+400 timeout
+1 down 8.0 8.0 300 1
+0 held 0
+300 held 1
+300 down 5.0 0.0 301 0
+301 timeout
+300 held 1
+1 timeout
+0 down 0.0 0.0 301 0
+300 down 8.0 8.0 300 0
+0 timeout
+1 held 0
+400 down 3.0 6.0 300 0
+300 down 5.0 8.0 299 1
+50 down 8.0 8.0 300 0
+300 up 5.0 6.0 0
+301 held 1
+299 up 3.0 4.0 0
+400 timeout
+300 up 0.0 8.0 0
+300 down 8.0 6.0 300 0
+1 held 0
+0 down 0.0 0.0 301 0
+299 held 0
+400 up 6.0 0.0 0
+300 up 3.0 6.0 0
+0 timeout
+299 held 0
+1 up 3.0 4.0 0
+300 down 5.0 6.0 299 0
+1 up 0.0 0.0 0
+400 held 0
+0 down 5.0 6.0 300 0
+300 held 0
+50 up 8.0 5.0 1
+299 move 0.0 6.0
+50 down 5.0 4.0 - 0
+300 timeout
+0 timeout
+0 move 0.0 0.0
+299 cancel
+0 down 0.0 4.0 301 0
+300 held 1
+50 held 0
+0 down 6.0 4.0 - 0
+0 down 6.0 4.0 301 0
+300 down 8.0 4.0 301 0
+1 down 3.0 5.0 299 0
+0 held 0
+new
+300 move 5.0 8.0
+300 down 0.0 8.0 - 0
+300 timeout
+300 up 3.0 5.0 1
+0 held 1
+301 down 5.0 0.0 300 0
+0 timeout
+300 timeout
+299 down 8.0 5.0 - 0
+1 timeout
+50 up 3.0 8.0 1
+300 timeout
+1 down 0.0 6.0 301 0
+300 up 6.0 0.0 0
+50 timeout
+1 up 0.0 0.0 1
+300 down 8.0 0.0 299 1
+300 up 5.0 0.0 1
+300 move 6.0 8.0
+400 move 0.0 5.0
+1 down 0.0 5.0 299 0
+50 held 0
+0 down 6.0 0.0 300 0
+0 up 3.0 8.0 0
+0 down 3.0 4.0 301 0
+1 down 3.0 6.0 299 0
+1 down 8.0 6.0 - 0
+50 timeout
+300 down 0.0 0.0 - 0
+50 timeout
+1 timeout
+300 down 3.0 0.0 299 0
+400 down 8.0 4.0 300 0
+299 up 0.0 0.0 1
+300 timeout
+400 down 0.0 5.0 - 0
+0 move 3.0 0.0
+300 held 1
+300 down 6.0 4.0 299 0
+0 up 5.0 0.0 1
+300 timeout
+1 up 8.0 5.0 0
+301 down 0.0 0.0 300 0
+301 down 8.0 4.0 301 0
+301 up 0.0 4.0 0
+300 down 0.0 0.0 301 0
+299 up 0.0 6.0 0
+50 down 0.0 5.0 299 0
+301 down 5.0 5.0 299 0
+0 up 6.0 0.0 1
+300 up 0.0 5.0 1
+400 held 0
+400 up 3.0 4.0 1
+0 held 1
+299 up 0.0 8.0 1
+299 down 0.0 8.0 301 0
+1 down 6.0 8.0 300 0
+0 down 5.0 0.0 300 0
+0 held 0
+301 held 0
+400 down 5.0 0.0 301 0
+1 held 0
+1 held 0
+400 timeout
+new
+301 move 5.0 6.0
+400 up 0.0 0.0 1
+1 down 0.0 5.0 299 0
+300 up 5.0 8.0 0
+300 up 5.0 0.0 1
+50 down 6.0 4.0 - 0
+300 down 0.0 4.0 301 0
+50 up 0.0 6.0 0
+299 down 5.0 4.0 299 0
+50 held 1
+400 up 6.0 8.0 0
+0 down 3.0 8.0 301 0
+299 up 0.0 6.0 0
+1 down 8.0 5.0 299 0
+0 held 0
+300 up 0.0 6.0 1
+300 down 5.0 6.0 300 0
+300 move 0.0 8.0
+300 down 6.0 5.0 300 0
+301 down 6.0 4.0 301 1
+300 timeout
+400 timeout
+0 held 1
+301 timeout
+301 up 8.0 4.0 0
+300 up 5.0 0.0 0
+50 down 8.0 5.0 301 1
+299 down 6.0 0.0 299 0
+50 up 5.0 0.0 1
+300 down 6.0 6.0 300 0
+50 up 3.0 4.0 1
+0 down 8.0 4.0 - 0
+0 timeout
+1 up 8.0 4.0 0
+0 held 0
+400 held 1
+300 held 0
+0 timeout
+0 held 0
+301 held 0
+300 down 0.0 0.0 301 0
+0 down 0.0 6.0 300 0
+300 up 6.0 4.0 1
+50 up 5.0 8.0 0
+0 timeout
+0 timeout
+0 cancel
+0 timeout
+301 down 0.0 8.0 301 0
+0 up 3.0 0.0 1
+50 timeout
+300 timeout
+301 down 5.0 6.0 299 1
+301 move 0.0 4.0
+300 up 0.0 6.0 0
+400 up 3.0 6.0 1
+0 down 8.0 0.0 301 0
+50 move 8.0 8.0
+400 down 0.0 8.0 301 1
+300 down 0.0 4.0 300 0
+299 timeout
+50 down 6.0 0.0 - 1
+0 down 8.0 6.0 300 0
+0 up 3.0 4.0 0
+299 down 6.0 6.0 300 0
+300 up 0.0 8.0 1
+300 up 6.0 4.0 1
+0 down 3.0 4.0 299 0
+0 held 1
+1 cancel
+0 held 1
+50 timeout
+400 down 0.0 4.0 300 0
+1 up 0.0 4.0 1
+300 move 8.0 4.0
+301 down 0.0 4.0 301 0
+299 down 6.0 4.0 300 1
+0 down 0.0 8.0 300 0
+300 timeout
+300 held 0
+300 up 8.0 0.0 1
+299 down 6.0 0.0 - 0
+0 up 0.0 5.0 1
+0 down 0.0 4.0 300 0
+299 held 1
+300 move 0.0 8.0
+299 up 0.0 0.0 0
+300 up 0.0 8.0 0
+1 held 1
+0 move 6.0 0.0
+0 up 0.0 6.0 0
+299 held 0
+1 up 0.0 5.0 1
+300 held 0
+300 held 1
+400 timeout
+299 up 6.0 4.0 1
+0 held 0
+1 move 5.0 5.0
+301 timeout
+300 cancel
+0 down 3.0 6.0 300 0
+299 up 0.0 6.0 0
+0 down 0.0 6.0 301 0
+0 timeout
+0 down 5.0 0.0 301 0
+400 cancel
+300 timeout
+0 up 0.0 0.0 1
+300 timeout
+0 down 5.0 4.0 - 0
+1 up 0.0 0.0 0
+50 timeout
+0 held 0
+0 timeout
+301 held 0
+300 up 0.0 6.0 1
+0 up 8.0 5.0 1
+0 held 0
+1 timeout
+1 held 1
+0 held 0
+300 held 1
+300 down 0.0 5.0 301 0
+1 down 8.0 0.0 - 0
+0 down 6.0 0.0 300 1
+0 up 3.0 0.0 0
+400 up 8.0 8.0 0
+300 up 0.0 4.0 1
+0 timeout
+0 timeout
+1 held 1
+300 up 8.0 5.0 1
+1 up 0.0 0.0 1
+299 timeout
+400 up 0.0 0.0 1
+0 down 0.0 6.0 300 1
+0 cancel
+0 timeout
+301 down 5.0 5.0 301 0
+0 held 0
+300 move 8.0 5.0
+50 up 8.0 5.0 0
+50 held 0
+300 timeout
+301 up 0.0 6.0 1
+50 down 0.0 0.0 299 1
+0 up 0.0 8.0 1
+0 down 6.0 8.0 299 0
+0 held 1
+new
+0 down 0.0 8.0 300 0
+1 up 5.0 0.0 1
+0 down 0.0 5.0 300 0
+50 timeout
+300 up 6.0 8.0 0
+300 held 0
+1 timeout
+300 held 0
+301 up 0.0 8.0 0
+400 down 8.0 4.0 300 0
+1 down 0.0 0.0 300 0
+301 held 1
+0 move 0.0 5.0
+1 move 0.0 6.0
+50 held 1
+50 up 3.0 0.0 0
+1 down 0.0 5.0 300 0
+0 timeout
+50 down 0.0 5.0 299 0
+50 up 6.0 4.0 1
+300 move 0.0 5.0
+0 up 3.0 8.0 1
+0 up 8.0 8.0 0
+0 down 0.0 0.0 299 0
+300 move 0.0 0.0
+1 down 3.0 4.0 299 0
+0 up 3.0 4.0 0
+0 up 0.0 5.0 1
+300 held 1
+301 timeout
+300 move 6.0 0.0
+300 down 6.0 0.0 300 0
+0 down 5.0 0.0 - 0
+299 down 3.0 6.0 301 0
+0 up 0.0 4.0 1
+50 up 3.0 6.0 0
+299 up 3.0 4.0 1
+50 down 5.0 5.0 299 0
+400 down 8.0 0.0 301 0
+400 down 6.0 4.0 301 0
+300 down 6.0 4.0 301 0
+300 move 8.0 5.0
+0 timeout
+299 down 0.0 4.0 300 0
+0 down 5.0 6.0 300 0
+300 up 5.0 6.0 1
+50 held 0
+0 up 3.0 5.0 1
+50 up 0.0 8.0 0
+400 up 6.0 6.0 0
+299 held 0
+0 down 5.0 0.0 299 0
+1 move 0.0 0.0
+299 down 3.0 8.0 301 1
+1 held 1
+0 down 3.0 0.0 300 0
+0 held 1
+301 move 8.0 4.0
+1 down 8.0 8.0 301 0
+1 timeout
+0 up 0.0 8.0 1
+0 up 5.0 0.0 0
+300 up 8.0 8.0 1
+400 up 0.0 5.0 1
+0 move 6.0 0.0
+0 timeout
+0 up 0.0 0.0 0
+0 down 6.0 0.0 301 0
+0 down 6.0 0.0 299 1
+299 up 0.0 5.0 0
+50 timeout
+0 up 5.0 5.0 1
+0 down 0.0 4.0 301 0
+0 held 0
+0 up 0.0 8.0 1
+300 up 3.0 0.0 0
+0 cancel
+50 down 0.0 6.0 300 1
+299 down 0.0 0.0 299 0
+0 held 1
+400 down 3.0 4.0 299 0
+300 down 6.0 4.0 - 0
+300 move 6.0 4.0
+299 down 0.0 5.0 - 0
+299 down 8.0 8.0 - 0
+300 down 0.0 6.0 301 0
+1 up 6.0 4.0 0
+300 down 6.0 5.0 - 0
+299 up 8.0 4.0 1
+0 down 0.0 0.0 300 0
+0 up 8.0 8.0 1
+300 up 6.0 5.0 1
+301 up 0.0 8.0 1
+1 down 6.0 0.0 301 1
+0 timeout
+0 down 0.0 6.0 299 1
+0 held 1
+0 down 8.0 6.0 299 0
+50 up 0.0 6.0 0
+1 move 0.0 6.0
+0 timeout
+0 move 3.0 0.0
+1 timeout
+0 up 0.0 5.0 1
+50 up 0.0 8.0 1
+1 timeout
+new
+0 down 5.0 5.0 - 0
+300 move 0.0 6.0
+1 move 0.0 8.0
+0 timeout
+50 held 0
+299 timeout
+300 move 5.0 8.0
+301 timeout
+300 up 5.0 8.0 0
+300 cancel
+1 up 8.0 5.0 0
+1 down 0.0 4.0 300 0
+301 up 8.0 0.0 1
+0 down 0.0 4.0 300 0
+299 up 5.0 5.0 0
+400 held 1
+0 down 8.0 6.0 299 0
+0 down 6.0 0.0 301 0
+299 down 0.0 4.0 - 0
+400 timeout
+301 down 5.0 0.0 - 1
+300 held 1
+299 up 0.0 5.0 0
+0 down 0.0 5.0 - 0
+299 down 6.0 0.0 301 0
+300 up 3.0 4.0 0
+300 move 3.0 5.0
+1 down 6.0 4.0 301 0
+299 up 0.0 0.0 0
+0 held 0
+0 up 8.0 0.0 1
+400 up 5.0 6.0 1
+300 held 1
+300 down 3.0 4.0 300 1
+300 up 3.0 8.0 1
+0 move 8.0 6.0
+1 down 8.0 6.0 300 0
+299 move 5.0 6.0
+1 down 8.0 6.0 - 0
+300 down 0.0 5.0 299 0
+400 timeout
+1 move 5.0 0.0
+299 up 8.0 8.0 1
+50 down 3.0 8.0 300 0
+300 held 1
+301 down 8.0 6.0 - 1
+301 move 8.0 4.0
+400 held 1
+301 down 8.0 6.0 300 0
+299 down 5.0 4.0 - 0
+400 move 0.0 0.0
+0 held 0
+50 up 0.0 8.0 1
+0 down 6.0 4.0 301 0
+400 move 5.0 6.0
+301 down 3.0 5.0 300 0
+300 down 0.0 0.0 - 0
+299 down 5.0 6.0 301 0
+50 up 0.0 0.0 1
+301 timeout
+0 down 0.0 8.0 301 0
+50 timeout
+0 up 8.0 4.0 1
+299 move 0.0 0.0
+400 up 8.0 8.0 0
+301 timeout
+50 down 8.0 0.0 301 0
+400 up 0.0 8.0 0
+1 up 0.0 5.0 0
+0 down 5.0 0.0 - 0
+new
+0 up 5.0 0.0 1
+400 down 6.0 4.0 - 0
+300 down 0.0 8.0 299 0
+0 up 6.0 6.0 0
+0 up 0.0 0.0 1
+300 held 1
+50 held 1
+300 down 5.0 4.0 - 0
+400 held 0
+301 down 8.0 4.0 299 0
+50 down 8.0 5.0 301 0
+0 up 0.0 8.0 1
+0 down 0.0 4.0 299 0
+0 move 5.0 5.0
+301 down 0.0 5.0 301 1
+0 held 0
+0 move 5.0 8.0
+400 down 3.0 6.0 299 0
+0 up 0.0 5.0 0
+50 up 3.0 8.0 0
+0 held 0
+299 held 0
+301 up 0.0 0.0 1
+299 up 3.0 0.0 1
+301 up 0.0 4.0 0
+0 up 0.0 8.0 0
+0 move 5.0 6.0
+300 move 3.0 0.0
+50 held 0
+299 down 6.0 6.0 300 0
+0 down 0.0 0.0 - 0
+1 down 6.0 5.0 299 0
+0 timeout
+50 timeout
+400 down 0.0 6.0 301 0
+300 up 0.0 6.0 0
+50 held 0
+0 timeout
+0 down 0.0 8.0 300 0
+300 timeout
+300 down 0.0 0.0 301 0
+0 down 8.0 4.0 300 0
+0 held 1
+0 timeout
+50 held 1
+50 up 8.0 0.0 1
+299 timeout
+new
+50 down 5.0 0.0 300 0
+0 held 0
+300 held 1
+50 held 0
+0 up 5.0 5.0 0
+0 timeout
+400 up 8.0 0.0 0
+300 up 8.0 5.0 1
+0 timeout
+new
+300 up 0.0 8.0 0
+50 down 5.0 8.0 299 0
+0 move 6.0 6.0
+0 down 3.0 6.0 301 1
+299 up 6.0 4.0 0
+0 up 0.0 8.0 1
+300 down 6.0 5.0 - 0
+50 held 0
+400 held 1
+301 up 8.0 5.0 1
+300 held 0
+301 timeout
+300 down 6.0 8.0 301 0
+50 held 0
+50 up 3.0 4.0 0
+300 timeout
+0 down 5.0 0.0 299 0
+301 down 5.0 5.0 300 0
+299 timeout
+0 down 0.0 6.0 300 0
+300 down 6.0 0.0 - 0
+0 up 5.0 0.0 1
+299 down 8.0 8.0 301 0
+400 down 3.0 0.0 301 0
+301 down 0.0 6.0 301 0
+50 held 0
+50 move 6.0 6.0
+300 down 0.0 5.0 299 0
+400 up 3.0 4.0 1
+0 move 5.0 0.0
+300 down 6.0 6.0 - 0
+50 up 0.0 0.0 1
+0 down 0.0 0.0 301 0
+50 down 3.0 0.0 - 0
+299 down 5.0 0.0 301 0
+0 held 0
+50 down 0.0 0.0 300 0
+300 held 0
+299 move 5.0 6.0
+300 down 0.0 4.0 - 0
+300 down 8.0 8.0 300 0
+300 up 0.0 0.0 1
+299 held 0
+300 up 0.0 0.0 1
+1 timeout
+0 up 0.0 4.0 1
+0 down 8.0 4.0 299 0
+0 up 5.0 0.0 0
+50 timeout
+0 down 0.0 5.0 299 1
+0 down 3.0 4.0 - 0
+0 timeout
+0 held 1
+300 up 0.0 5.0 1
+400 down 5.0 0.0 301 0
+299 down 6.0 0.0 301 0
+0 down 0.0 0.0 300 0
+300 down 0.0 0.0 299 0
+0 up 0.0 8.0 1
+50 up 0.0 4.0 1
+50 up 8.0 4.0 1
+0 held 1
+0 timeout
+50 up 3.0 0.0 0
+300 move 0.0 0.0
+400 down 8.0 0.0 301 1
+0 held 1
+50 timeout
+1 move 3.0 0.0
+0 down 8.0 6.0 299 0
+1 timeout
+299 down 5.0 5.0 - 0
+50 up 8.0 6.0 0
+0 up 5.0 4.0 0
+301 up 0.0 6.0 0
+50 held 0
+0 down 8.0 5.0 299 0
+0 down 8.0 8.0 299 1
+301 up 6.0 4.0 0
+0 down 0.0 0.0 - 0
+1 timeout
+299 up 0.0 0.0 1
+1 up 6.0 6.0 1
+0 move 0.0 5.0
+50 down 8.0 0.0 300 0
+301 down 8.0 6.0 301 0
+400 down 5.0 0.0 300 0
+50 down 3.0 6.0 301 0
+300 down 5.0 0.0 299 0
+0 held 1
+1 up 6.0 4.0 0
+301 up 0.0 6.0 0
+299 move 0.0 0.0
+301 up 8.0 8.0 0
+50 timeout
+1 up 5.0 8.0 0
+300 up 6.0 0.0 1
+400 up 0.0 6.0 0
+300 held 1
+300 up 3.0 0.0 0
+400 move 0.0 0.0
+299 down 8.0 0.0 299 1
+0 down 0.0 6.0 301 0
+400 held 0
+0 up 5.0 4.0 0
+299 move 0.0 6.0
+301 move 6.0 5.0
+0 up 6.0 4.0 1
+299 move 0.0 5.0
+301 down 0.0 0.0 301 0
+299 down 5.0 0.0 - 0
+0 down 5.0 6.0 299 0
+0 timeout
+400 move 0.0 8.0
+0 held 0
+301 held 1
+0 timeout
+0 move 5.0 0.0
+50 cancel
+300 held 0
+300 timeout
+1 move 0.0 0.0
+299 up 6.0 0.0 1
+301 down 6.0 0.0 300 0
+0 down 8.0 6.0 300 0
+301 up 0.0 4.0 0
+0 timeout
+new
+299 up 3.0 6.0 0
+299 held 1
+1 up 0.0 6.0 0
+0 up 0.0 4.0 0
+0 move 8.0 4.0
+0 up 3.0 0.0 0
+1 up 0.0 6.0 0
+300 timeout
+0 move 3.0 5.0
+0 down 0.0 8.0 299 0
+301 up 0.0 4.0 1
+400 held 0
+1 down 5.0 5.0 301 0
+0 held 1
+400 up 8.0 4.0 1
+299 down 8.0 6.0 300 1
+0 down 3.0 0.0 300 0
+50 move 5.0 0.0
+300 up 3.0 6.0 1
+50 move 6.0 0.0
+400 down 0.0 4.0 299 0
+0 held 1
+300 held 0
+0 down 8.0 5.0 300 0
+0 held 1
+300 timeout
+300 timeout
+400 move 5.0 0.0
+0 down 3.0 6.0 300 0
+50 up 6.0 8.0 1
+301 down 3.0 4.0 - 0
+0 held 1
+299 up 3.0 8.0 1
+0 up 3.0 5.0 1
+300 timeout
+0 up 0.0 5.0 0
+0 cancel
+0 move 5.0 0.0
+0 down 5.0 6.0 - 0
+0 timeout
+299 held 1
+400 timeout
+1 up 8.0 6.0 0
+0 down 5.0 0.0 300 0
+300 timeout
+300 down 0.0 5.0 301 0
+0 held 1
+1 held 0
+0 move 3.0 5.0
+0 up 5.0 5.0 0
+0 down 3.0 0.0 299 0
+0 down 0.0 6.0 301 0
+300 up 8.0 0.0 1
+0 up 3.0 4.0 1
+new
+299 down 0.0 0.0 300 0
+301 move 8.0 0.0
+299 timeout
+299 down 5.0 4.0 - 1
+1 timeout
+400 down 6.0 0.0 - 0
+50 cancel
+1 held 1
+299 timeout
+1 timeout
+300 up 6.0 5.0 1
+0 down 8.0 6.0 299 0
+0 timeout
+0 up 0.0 0.0 1
+299 held 1
+400 up 6.0 5.0 0
+301 up 8.0 4.0 0
+299 held 1
+0 timeout
+0 down 6.0 4.0 299 0
+301 timeout
+1 timeout
+0 up 0.0 0.0 1
+300 timeout
+1 up 0.0 0.0 0
+1 timeout
+299 held 0
+300 up 8.0 5.0 0
+300 up 0.0 4.0 1
+0 timeout
+0 up 6.0 4.0 0
+400 move 5.0 0.0
+0 move 3.0 0.0
+300 timeout
+1 down 3.0 0.0 300 0
+299 up 0.0 6.0 0
+0 down 0.0 4.0 300 0
+300 up 6.0 5.0 0
+300 held 0
+50 up 0.0 0.0 0
+400 up 5.0 6.0 1
+400 down 5.0 8.0 301 0
+300 down 0.0 8.0 - 0
+300 timeout
+1 down 8.0 0.0 300 0
+0 held 1
+301 down 5.0 5.0 300 0
+400 timeout
+1 timeout
+300 up 6.0 6.0 1
+0 down 0.0 0.0 - 0
+400 down 3.0 8.0 299 0
+0 up 5.0 0.0 0
+300 timeout
+1 down 5.0 4.0 299 0
+0 timeout
+1 up 5.0 5.0 1
+50 down 6.0 4.0 - 0
+300 down 3.0 5.0 - 0
+0 up 0.0 4.0 0
+0 up 3.0 8.0 0
+300 cancel
+0 timeout
+0 held 1
+0 down 8.0 8.0 - 0
+0 cancel
+0 down 5.0 6.0 301 0
+300 up 0.0 5.0 0
+301 up 8.0 0.0 1
+1 down 0.0 0.0 - 0
+400 up 6.0 0.0 1
+0 down 0.0 8.0 300 1
+299 up 6.0 8.0 0
+301 down 8.0 0.0 300 0
+301 down 5.0 8.0 - 0
+299 up 3.0 0.0 0
+301 down 8.0 8.0 299 0
+301 down 5.0 4.0 301 0
+0 held 1
+0 up 3.0 0.0 1
+0 move 3.0 5.0
+1 down 0.0 4.0 301 1
+299 held 0
+0 down 3.0 8.0 301 1
+299 move 3.0 0.0
+0 up 6.0 4.0 0
+299 up 6.0 0.0 1
+301 move 8.0 4.0
+300 down 0.0 8.0 301 0
+50 down 3.0 5.0 300 0
+1 down 6.0 4.0 300 0
+0 down 6.0 8.0 299 0
+1 held 1
+1 down 0.0 0.0 300 0
+1 down 5.0 5.0 299 0
+301 up 0.0 5.0 0
+0 down 0.0 0.0 - 0
+1 timeout
+300 down 5.0 0.0 299 0
+300 timeout
+300 timeout
+300 timeout
+300 down 0.0 0.0 300 0
+0 held 1
+0 held 0
+400 down 5.0 6.0 300 0
+0 down 5.0 4.0 - 0
+300 up 0.0 0.0 0
+0 up 5.0 6.0 1
+0 timeout
+400 timeout
+299 move 3.0 0.0
+300 down 0.0 4.0 300 0
+0 down 0.0 0.0 300 0
+50 timeout
+400 down 6.0 0.0 300 0
+0 down 0.0 5.0 299 0
+400 held 1
+50 timeout
+0 move 5.0 0.0
+300 timeout
+400 down 0.0 4.0 300 1
+301 down 3.0 5.0 300 1
+301 down 5.0 8.0 301 0
+0 up 0.0 0.0 0
+301 up 5.0 8.0 0
+400 held 1
+0 up 5.0 6.0 1
+300 up 5.0 8.0 1
+0 up 6.0 4.0 0
+300 move 8.0 5.0
+400 up 3.0 8.0 1
+300 up 0.0 5.0 0
+1 timeout
+300 down 8.0 5.0 299 0
+301 up 0.0 4.0 1
+0 up 0.0 5.0 0
+50 timeout
+300 down 5.0 6.0 301 0
+50 down 5.0 4.0 301 0
+400 down 6.0 0.0 - 0
+50 timeout
+400 up 5.0 0.0 0
+299 held 1
+0 held 1
+400 down 5.0 6.0 299 0
+300 up 5.0 0.0 1
+301 up 6.0 4.0 1
+50 up 3.0 4.0 0
+0 timeout
+1 timeout
+1 timeout
+301 down 5.0 4.0 299 0
+300 held 1
+0 down 3.0 8.0 301 0
+0 up 0.0 0.0 1
+300 down 5.0 5.0 301 0
+0 down 0.0 0.0 300 0
+301 held 1
+300 down 8.0 6.0 301 0
+1 move 0.0 5.0
+0 timeout
+301 timeout
+0 timeout
+0 held 1
+301 down 8.0 4.0 300 0
+50 down 3.0 0.0 - 0
+0 up 0.0 6.0 1
+400 move 0.0 8.0
+301 down 6.0 8.0 - 0
+1 held 0
+301 up 3.0 0.0 1
+0 down 6.0 5.0 - 0
+0 timeout
+300 held 1
+0 down 6.0 5.0 299 0
+300 down 5.0 0.0 299 1
+new
+300 held 0
+0 timeout
+0 up 8.0 0.0 0
+1 timeout
+299 up 0.0 0.0 0
+400 down 5.0 0.0 301 1
+0 timeout
+301 up 0.0 5.0 0
+0 held 0
+300 cancel
+50 held 0
+0 down 6.0 5.0 299 0
+50 up 8.0 0.0 0
+300 down 0.0 4.0 299 0
+50 held 1
+1 down 5.0 6.0 300 0
+1 up 3.0 0.0 0
+0 up 6.0 0.0 0
+400 up 0.0 8.0 1
+50 timeout
+300 move 0.0 0.0
+0 up 5.0 4.0 0
+300 down 3.0 5.0 - 0
+301 move 0.0 0.0
+400 up 5.0 0.0 0
+0 timeout
+301 down 8.0 5.0 300 0
+0 held 0
+400 cancel
+0 down 3.0 5.0 - 0
+301 down 6.0 8.0 299 0
+400 timeout
+301 move 6.0 5.0
+300 down 0.0 4.0 - 0
+299 held 1
+1 down 0.0 4.0 301 0
+300 down 8.0 8.0 299 0
+300 timeout
+new
+new
+0 down 0.0 6.0 301 0
+300 down 8.0 4.0 - 0
+1 timeout
+50 down 8.0 4.0 300 0
+1 down 6.0 0.0 300 0
+0 up 0.0 6.0 1
+0 timeout
+301 up 3.0 0.0 1
+300 down 6.0 0.0 301 0
+new
+301 up 6.0 4.0 0
+50 up 5.0 5.0 0
+1 move 6.0 8.0
+301 down 5.0 5.0 - 0
+301 down 0.0 5.0 - 0
+0 move 0.0 0.0
+301 up 0.0 0.0 0
+300 timeout
+0 timeout
+0 up 0.0 6.0 1
+0 down 5.0 4.0 300 0
+300 down 0.0 0.0 301 1
+400 timeout
+300 move 0.0 0.0
+400 up 0.0 0.0 0
+300 timeout
+300 held 0
+300 up 3.0 0.0 1
+1 up 6.0 0.0 0
+50 held 0
+301 held 0
+0 up 3.0 8.0 0
+50 move 3.0 5.0
+301 timeout
+0 down 0.0 8.0 - 0
+301 down 8.0 4.0 - 0
+new
+0 held 0
+1 up 8.0 8.0 1
+300 held 0
+0 down 0.0 0.0 301 0
+new
+new
+0 up 6.0 0.0 1
+1 timeout
+301 down 0.0 5.0 300 0
+0 move 0.0 8.0
+0 timeout
+50 down 5.0 4.0 299 0
+new
+0 timeout
+300 timeout
+299 up 3.0 0.0 0
+400 timeout
+301 up 0.0 4.0 1
+400 held 0
+0 move 6.0 5.0
+0 move 5.0 0.0
+300 up 0.0 5.0 1
+300 held 1
+400 down 0.0 8.0 300 0
+301 down 5.0 6.0 - 0
+300 down 0.0 5.0 301 0
+50 up 3.0 0.0 1
+50 move 6.0 6.0
+50 down 0.0 0.0 299 0
+299 up 6.0 4.0 1
+301 up 0.0 4.0 1
+0 held 1
+1 up 3.0 8.0 1
+0 down 6.0 6.0 299 0
+400 down 0.0 6.0 299 1
+300 up 0.0 4.0 1
+300 down 0.0 6.0 299 0
+300 up 0.0 0.0 1
+400 up 5.0 0.0 0
+300 timeout
+301 held 0
+0 move 3.0 6.0
+1 timeout
+300 move 5.0 4.0
+299 timeout
+50 timeout
+1 up 5.0 8.0 1
+299 held 1
+0 down 8.0 0.0 - 0
+300 up 8.0 4.0 1
+0 down 8.0 5.0 - 0
+1 move 8.0 0.0
+301 cancel
+0 down 3.0 0.0 301 0
+0 up 8.0 0.0 1
+50 up 0.0 0.0 1
+0 held 0
+299 down 0.0 5.0 301 0
+0 held 0
+0 up 0.0 0.0 0
+50 held 0
+301 timeout
+0 timeout
+301 held 0
+1 down 8.0 5.0 299 1
+50 up 3.0 5.0 1
+300 held 1
+50 up 3.0 0.0 1
+0 down 0.0 4.0 - 0
+300 up 5.0 4.0 1
+1 down 0.0 8.0 - 0
+0 held 0
+299 held 1
+301 up 3.0 0.0 1
+0 up 0.0 5.0 1
+299 move 0.0 6.0
+299 down 3.0 8.0 301 0
+300 down 3.0 6.0 301 0
+0 held 1
+301 cancel
+0 up 0.0 8.0 1
+0 up 0.0 0.0 0
+301 timeout
+300 timeout
+0 down 6.0 8.0 299 1
+300 timeout
+300 move 8.0 0.0
+0 down 0.0 5.0 - 0
+301 held 0
+0 down 3.0 8.0 300 0
+0 down 3.0 0.0 301 0
+400 timeout
+0 down 0.0 5.0 300 0
+299 held 0
+0 held 0
+400 down 0.0 5.0 - 0
+300 held 1
+1 move 3.0 8.0
+50 up 8.0 4.0 1
+300 held 0
+0 move 3.0 5.0
+299 timeout
+0 down 5.0 8.0 299 0
+0 cancel
+299 move 5.0 8.0
+0 timeout
+0 up 6.0 0.0 1
+400 down 0.0 8.0 299 0
+300 held 1
+50 up 8.0 4.0 1
+301 held 1
+0 down 6.0 6.0 301 0
+301 held 0
+301 down 0.0 8.0 299 0
+400 held 1
+1 held 1
+300 held 1
+299 down 0.0 6.0 301 0
+0 timeout
+299 up 3.0 5.0 0
+300 down 0.0 4.0 - 0
+300 up 5.0 4.0 1
+50 timeout
+0 down 5.0 0.0 300 0
+299 held 0
+50 up 3.0 5.0 0
+300 up 0.0 4.0 1
+0 down 3.0 0.0 - 0
+1 up 0.0 4.0 0
+300 down 8.0 6.0 300 0
+300 up 8.0 8.0 0
+0 down 5.0 0.0 301 0
+0 held 0
+300 up 0.0 4.0 1
+0 up 5.0 6.0 0
+400 move 3.0 6.0
+50 held 0
+301 held 1
+301 up 5.0 0.0 1
+50 timeout
+1 down 0.0 5.0 - 0
+400 up 6.0 0.0 0
+400 held 1
+1 held 0
+0 held 0
+300 timeout
+300 move 5.0 5.0
+50 down 8.0 8.0 299 1
+300 held 1
+0 up 8.0 0.0 0
+300 cancel
+50 held 1
+300 held 1
+0 up 0.0 6.0 0
+301 up 6.0 8.0 0
+1 move 5.0 8.0
+300 up 6.0 0.0 0
+299 timeout
+299 held 0
+0 down 6.0 4.0 299 0
+50 move 6.0 4.0
+50 up 3.0 0.0 1
+0 down 5.0 0.0 300 0
+299 move 8.0 0.0
+1 move 5.0 0.0
+0 down 0.0 8.0 299 0
+301 timeout
+299 down 8.0 4.0 301 0
+300 up 0.0 0.0 1
+0 held 1
+50 down 6.0 8.0 - 1
+0 down 0.0 4.0 - 0
+0 down 6.0 4.0 299 0
+50 move 5.0 6.0
+0 down 0.0 0.0 301 0
+299 down 3.0 8.0 300 0
+0 timeout
+301 timeout
+299 timeout
+50 down 3.0 5.0 300 0
+300 down 5.0 4.0 299 0
+1 timeout
+299 move 5.0 6.0
+400 down 3.0 5.0 - 0
+0 held 1
+50 down 3.0 0.0 300 0
+400 up 6.0 0.0 0
+400 held 0
+0 down 3.0 4.0 - 1
+300 move 0.0 4.0
+301 up 0.0 0.0 1
+0 down 5.0 0.0 300 0
+0 down 5.0 8.0 - 0
+0 down 6.0 4.0 301 0
+0 timeout
+0 held 0
+0 down 5.0 4.0 300 0
+299 down 0.0 8.0 299 0
+0 timeout
+50 up 0.0 8.0 1
+0 cancel
+50 move 0.0 0.0
+299 up 5.0 0.0 1
+0 down 3.0 4.0 299 0
+301 down 3.0 5.0 299 0
+1 timeout
+300 timeout
+299 held 1
+0 move 0.0 5.0
+1 up 3.0 5.0 1
+299 timeout
+400 timeout
+300 held 0
+300 timeout
+1 timeout
+0 down 0.0 0.0 299 1
+300 held 1
+301 up 3.0 0.0 1
+299 held 0
+0 timeout
+0 move 5.0 0.0
+300 up 5.0 6.0 0
+0 up 5.0 8.0 1
+301 move 8.0 5.0
+300 down 0.0 0.0 301 0
+299 down 0.0 6.0 - 1
+0 up 0.0 0.0 0
+1 timeout
+50 timeout
+1 move 0.0 0.0
+300 timeout
+301 held 0
+400 down 3.0 5.0 301 0
+300 held 1
+300 down 8.0 6.0 - 0
+300 timeout
+1 held 0
+0 down 0.0 6.0 299 0
+0 timeout
+50 timeout
+400 held 1
+1 up 8.0 6.0 1
+300 down 0.0 4.0 301 0
+300 up 8.0 4.0 0
+0 move 6.0 4.0
+1 timeout
+299 up 6.0 4.0 0
+0 up 0.0 8.0 1
+50 held 1
+0 timeout
+400 held 0
+300 down 3.0 6.0 299 0
+0 down 0.0 5.0 299 0
+400 timeout
+0 down 8.0 8.0 - 0
+300 timeout
+301 held 0
+0 up 6.0 6.0 0
+300 cancel
+300 down 3.0 0.0 299 0
+300 timeout
+50 held 1
+400 timeout
+1 down 5.0 0.0 300 0
+301 down 8.0 4.0 300 0
+299 down 3.0 0.0 301 1
+0 timeout
+400 timeout
+300 timeout
+0 cancel
+300 timeout
+0 up 3.0 6.0 0
+300 down 0.0 6.0 300 0
+0 up 3.0 4.0 0
+400 down 0.0 4.0 300 0
+1 down 6.0 5.0 300 0
+50 up 0.0 8.0 0
+400 down 3.0 8.0 - 0
+50 move 5.0 5.0
+299 held 1
+1 up 5.0 4.0 0
+0 down 6.0 5.0 - 1
+0 down 3.0 0.0 - 0
+50 down 5.0 4.0 301 0
+0 held 0
+0 down 6.0 5.0 299 0
+301 down 0.0 8.0 - 0
+300 move 3.0 8.0
+1 down 0.0 5.0 300 0
+301 timeout
+0 move 5.0 5.0
+0 up 5.0 0.0 1
+50 held 1
+0 down 5.0 0.0 300 0
+50 held 0
+0 move 0.0 0.0
+0 move 3.0 8.0
+0 up 3.0 5.0 0
+300 up 6.0 6.0 0
+0 down 5.0 0.0 299 0
+300 up 8.0 0.0 1
+301 up 0.0 0.0 1
+50 down 8.0 8.0 301 0
+1 held 1
+300 up 8.0 8.0 1
+301 down 0.0 8.0 300 1
+300 up 0.0 5.0 0
+0 down 3.0 0.0 - 0
+new
+400 down 8.0 8.0 301 0
+300 timeout
+300 held 0
+0 timeout
+299 move 6.0 0.0
+0 up 0.0 6.0 0
+301 down 6.0 5.0 299 0
+50 down 8.0 8.0 299 0
+299 held 0
+0 down 0.0 6.0 300 0
+0 up 8.0 6.0 1
+301 up 5.0 4.0 1
+0 down 5.0 0.0 301 0
+301 down 8.0 0.0 300 1
+300 held 0
+300 down 5.0 0.0 300 0
+400 down 0.0 4.0 299 0
+0 held 1
+299 up 3.0 0.0 0
+0 move 8.0 8.0
+1 held 1
+0 held 1
+0 up 5.0 6.0 0
+50 held 1
+0 held 0
+1 held 0
+0 timeout
+400 up 8.0 0.0 0
+300 up 0.0 6.0 1
+50 held 0
+400 down 6.0 6.0 301 0
+0 down 3.0 0.0 300 0
+299 down 5.0 0.0 299 0
+300 timeout
+300 timeout
+299 timeout
+0 timeout
+0 up 0.0 0.0 0
+400 held 0
+300 timeout
+300 held 1
+1 up 0.0 0.0 0
+300 held 1
+50 held 0
+300 down 3.0 0.0 300 0
+0 up 5.0 0.0 1
+50 cancel
+301 down 8.0 5.0 301 0
+0 down 0.0 6.0 301 0
+0 down 5.0 4.0 299 0
+new
+1 timeout
+299 held 1
+299 down 5.0 5.0 301 0
+0 down 6.0 0.0 300 0
+300 move 5.0 4.0
+0 up 6.0 0.0 0
+301 timeout
+300 down 3.0 0.0 299 0
+300 down 5.0 8.0 301 0
+0 down 8.0 4.0 300 0
+0 down 8.0 8.0 300 0
+0 down 0.0 8.0 299 0
+0 held 1
+50 move 0.0 5.0
+300 up 5.0 4.0 1
+1 down 8.0 8.0 301 0
+300 down 8.0 8.0 300 0
+300 up 0.0 6.0 1
+300 move 0.0 5.0
+0 timeout
+400 down 6.0 5.0 - 0
+299 timeout
+new
+299 up 8.0 8.0 1
+400 up 3.0 0.0 1
+299 down 0.0 4.0 299 0
+300 held 1
+0 timeout
+0 down 0.0 5.0 300 0
+300 held 0
+50 move 6.0 8.0
+1 up 5.0 8.0 0
+299 held 1
+299 down 0.0 0.0 - 0
+299 held 0
+300 timeout
+0 up 0.0 8.0 0
+301 cancel
+0 timeout
+301 down 3.0 5.0 299 1
+0 held 0
+50 timeout
+299 up 0.0 0.0 0
+0 up 8.0 6.0 1
+301 timeout
+0 down 5.0 5.0 - 0
+0 down 8.0 0.0 300 0
+0 down 0.0 6.0 299 1
+50 down 8.0 6.0 - 0
+300 up 0.0 6.0 0
+0 down 8.0 0.0 300 0
+50 timeout
+0 cancel
+300 move 0.0 4.0
+1 move 3.0 4.0
+1 down 0.0 0.0 299 1
+300 down 0.0 5.0 299 0
+299 move 0.0 5.0
+0 down 0.0 5.0 301 0
+0 down 8.0 8.0 - 0
+0 up 6.0 0.0 1
+300 timeout
+299 down 5.0 4.0 299 0
+300 move 0.0 8.0
+50 up 8.0 0.0 1
+400 down 0.0 0.0 301 1
+0 up 8.0 6.0 0
+299 down 8.0 0.0 301 0
+1 down 8.0 0.0 301 0
+0 down 0.0 4.0 - 0
+400 timeout
+1 down 8.0 5.0 300 0
+299 held 1
+1 up 5.0 5.0 1
+0 down 3.0 0.0 - 0
+1 up 6.0 0.0 0
+300 up 8.0 0.0 0
+50 move 6.0 6.0
+301 held 0
+0 down 8.0 0.0 299 0
+1 up 5.0 0.0 1
+50 up 3.0 0.0 0
+0 move 5.0 0.0
+0 down 0.0 8.0 301 0
+299 timeout
+400 up 0.0 6.0 0
+299 up 0.0 5.0 0
+300 timeout
+50 up 3.0 5.0 0
+300 down 6.0 4.0 300 1
+301 move 6.0 6.0
+400 held 1
+301 down 0.0 8.0 301 0
+301 move 6.0 6.0
+300 down 0.0 6.0 301 0
+299 move 6.0 0.0
+300 move 5.0 5.0
+1 down 6.0 0.0 301 0
+50 down 0.0 0.0 299 0
+301 down 3.0 6.0 301 0
+400 up 0.0 5.0 1
+299 down 3.0 4.0 301 0
+301 move 8.0 0.0
+1 down 3.0 5.0 301 0
+301 down 0.0 4.0 299 0
+50 up 6.0 0.0 1
+300 up 0.0 8.0 1
+299 down 6.0 4.0 300 0
+50 held 1
+300 up 3.0 0.0 1
+300 timeout
+299 up 5.0 0.0 0
+0 held 0
+299 up 5.0 0.0 0
+50 up 8.0 8.0 0
+0 down 8.0 5.0 - 0
+1 up 5.0 0.0 0
+300 held 0
+50 up 6.0 0.0 0
+301 down 6.0 8.0 300 0
+0 timeout
+299 held 0
+300 down 3.0 0.0 300 0
+301 timeout
+299 up 3.0 8.0 1
+301 held 0
+300 down 8.0 5.0 - 0
+301 held 0
+new
+0 held 0
+301 up 8.0 0.0 1
+300 down 0.0 0.0 - 0
+299 held 1
+1 move 0.0 4.0
+0 up 5.0 8.0 1
+300 timeout
+1 down 0.0 0.0 300 0
+299 timeout
+400 down 0.0 0.0 300 0
+0 held 0
+0 up 8.0 5.0 1
+301 move 5.0 6.0
+0 held 0
+300 down 6.0 4.0 300 0
+0 down 0.0 0.0 299 0
+0 down 5.0 6.0 - 0
+0 up 6.0 5.0 1
+400 up 0.0 5.0 1
+50 timeout
+1 timeout
+0 up 5.0 5.0 1
+299 up 0.0 4.0 0
+400 cancel
+400 up 8.0 0.0 1
+300 move 0.0 6.0
+0 timeout
+299 move 3.0 8.0
+0 timeout
+0 held 1
+400 up 0.0 0.0 1
+1 held 0
+0 timeout
+400 down 6.0 6.0 299 0
+50 up 0.0 5.0 0
+400 down 0.0 6.0 299 0
+300 up 3.0 0.0 0
+299 down 3.0 0.0 300 0
+1 move 0.0 8.0
+1 down 6.0 4.0 299 0
+300 move 5.0 0.0
+300 held 0
+0 timeout
+299 move 0.0 0.0
+299 up 6.0 0.0 1
+1 held 1
+0 up 6.0 8.0 0
+1 timeout
+0 timeout
+50 down 6.0 0.0 - 0
+0 down 0.0 8.0 301 0
+1 down 0.0 4.0 301 0
+300 up 0.0 0.0 0
+0 down 5.0 0.0 299 0
+0 down 3.0 5.0 301 0
+50 down 5.0 0.0 300 0
+0 held 0
+299 up 3.0 4.0 1
+301 timeout
+0 up 0.0 0.0 0
+0 down 0.0 6.0 299 0
+new
+299 held 1
+50 down 5.0 8.0 300 0
+299 up 0.0 8.0 1
+50 move 0.0 5.0
+300 timeout
+0 up 0.0 0.0 0
+300 cancel
+1 timeout
+300 up 5.0 5.0 1
+301 down 0.0 6.0 - 0
+0 down 6.0 8.0 299 1
+0 held 0
+0 move 8.0 5.0
+0 down 8.0 6.0 - 0
+400 up 6.0 4.0 1
+0 down 5.0 0.0 - 0
+301 up 0.0 0.0 1
+400 held 1
+0 up 0.0 4.0 0
+300 up 6.0 0.0 0
+400 up 6.0 6.0 0
+301 timeout
+1 move 0.0 4.0
+300 timeout
+0 down 0.0 6.0 300 0
+50 held 1
+300 down 6.0 0.0 - 0
+0 timeout
+400 move 6.0 0.0
+300 down 6.0 0.0 - 0
+0 timeout
+50 timeout
+0 down 0.0 5.0 299 0
+0 down 0.0 0.0 300 0
+301 timeout
+1 down 0.0 0.0 299 0
+0 down 8.0 5.0 - 0
+0 down 5.0 4.0 301 0
+0 held 0
+300 timeout
+300 down 8.0 4.0 301 0
+300 timeout
+0 held 0
+300 move 6.0 8.0
+0 timeout
+400 move 0.0 0.0
+299 down 5.0 8.0 301 0
+400 up 6.0 6.0 0
+299 held 0
+299 down 8.0 0.0 - 1
+299 held 1
+0 down 5.0 4.0 300 0
+300 held 0
+300 timeout
+0 down 8.0 0.0 - 1
+299 held 1
+301 down 5.0 4.0 301 0
+299 down 0.0 5.0 299 0
+301 held 1
+1 held 1
+400 move 8.0 8.0
+300 move 5.0 5.0
+0 move 3.0 8.0
+0 down 0.0 8.0 300 0
+0 timeout
+50 held 0
+400 down 0.0 0.0 301 0
+0 cancel
+299 move 5.0 6.0
+299 up 0.0 6.0 0
+50 down 0.0 8.0 299 0
+301 down 8.0 0.0 - 0
+1 down 0.0 5.0 299 0
+400 down 6.0 6.0 300 0
+1 timeout
+301 down 0.0 0.0 301 1
+300 up 8.0 0.0 1
+0 held 0
+0 down 5.0 5.0 299 0
+1 up 6.0 5.0 1
+0 held 0
+1 down 5.0 0.0 301 0
+0 up 8.0 5.0 0
+400 up 0.0 8.0 1
+0 move 3.0 5.0
+300 up 8.0 8.0 0
+400 down 0.0 8.0 299 0
+0 down 6.0 5.0 301 0
+new
+0 up 6.0 5.0 0
+0 down 0.0 8.0 301 1
+301 held 0
+0 up 8.0 4.0 0
+0 down 0.0 5.0 300 0
+0 timeout
+0 held 0
+0 down 8.0 5.0 301 0
+1 timeout
+301 move 0.0 0.0
+301 timeout
+300 up 3.0 5.0 0
+50 down 8.0 8.0 301 0
+0 down 6.0 4.0 299 0
+301 held 1
+0 up 3.0 4.0 1
+400 timeout
+new
+0 up 0.0 6.0 1
+299 held 1
+50 down 6.0 4.0 300 1
+0 move 8.0 8.0
+299 held 1
+301 up 0.0 8.0 1
+50 up 0.0 4.0 0
+301 down 5.0 6.0 301 0
+1 move 3.0 0.0
+300 down 6.0 0.0 301 1
+299 up 0.0 4.0 0
+0 held 1
+0 timeout
+0 down 3.0 8.0 301 0
+300 down 6.0 5.0 - 0
+400 move 6.0 6.0
+0 up 6.0 0.0 1
+0 timeout
+50 held 1
+0 held 0
+300 move 5.0 0.0
+300 move 0.0 8.0
+400 down 0.0 0.0 299 1
+301 move 0.0 0.0
+1 down 0.0 0.0 - 0
+300 move 0.0 4.0
+0 timeout
+50 move 3.0 0.0
+0 down 5.0 0.0 300 0
+0 held 1
+300 held 1
+300 down 0.0 4.0 301 0
+0 held 0
+0 down 5.0 5.0 300 0
+300 up 3.0 5.0 1
+300 held 1
+299 up 6.0 0.0 0
+300 down 3.0 0.0 301 0
+0 timeout
+0 down 0.0 4.0 299 0
+0 down 6.0 5.0 300 1
+50 down 5.0 0.0 - 0
+0 up 8.0 0.0 1
+1 timeout
+299 up 5.0 6.0 1
+400 up 6.0 0.0 0
+0 timeout
+0 held 0
+300 timeout
+299 move 3.0 8.0
+0 held 0
+300 up 8.0 6.0 1
+400 up 5.0 0.0 0
+300 held 0
+300 down 5.0 4.0 301 0
+300 up 0.0 8.0 0
+300 cancel
+0 up 0.0 4.0 0
+400 move 0.0 8.0
+1 held 0
+new
+50 down 8.0 5.0 - 1
+301 up 0.0 0.0 1
+300 timeout
+300 timeout
+0 move 5.0 6.0
+0 timeout
+300 down 0.0 0.0 301 0
+0 held 0
+301 down 6.0 6.0 300 1
+300 up 3.0 6.0 0
+1 timeout
+300 timeout
+0 up 6.0 4.0 0
+0 timeout
+new
+301 down 6.0 6.0 - 0
+50 held 1
+300 move 5.0 8.0
+300 up 6.0 4.0 1
+0 down 0.0 5.0 299 0
+300 up 5.0 4.0 0
+301 up 3.0 4.0 0
+1 down 6.0 6.0 - 1
+299 move 0.0 5.0
+300 down 8.0 8.0 300 0
+300 up 5.0 0.0 1
+50 down 6.0 6.0 300 0
+299 held 1
+0 down 5.0 4.0 299 0
+300 held 0
+300 up 0.0 5.0 1
+0 down 8.0 8.0 301 0
+0 move 5.0 0.0
+0 down 3.0 8.0 301 1
+400 down 3.0 5.0 301 0
+400 move 8.0 6.0
+400 held 0
+300 timeout
+300 held 1
+299 held 0
+1 move 0.0 0.0
+50 move 0.0 4.0
+50 up 0.0 6.0 0
+0 held 1
+0 held 0
+0 up 0.0 4.0 0
+299 timeout
+0 up 5.0 0.0 0
+300 timeout
+0 held 1
+300 held 0
+300 down 3.0 5.0 - 0
+0 down 3.0 0.0 300 0
+300 down 5.0 8.0 300 0
+0 held 1
+0 up 0.0 0.0 1
+300 held 0
+0 held 1
+0 down 5.0 5.0 300 0
+301 down 0.0 5.0 301 1
+300 up 0.0 0.0 0
+301 up 6.0 0.0 0
+300 up 6.0 8.0 1
+300 timeout
+50 up 0.0 5.0 0
+300 down 6.0 8.0 - 1
+300 down 8.0 0.0 299 0
+1 held 1
+300 down 8.0 0.0 - 0
+400 up 5.0 8.0 0
+300 down 0.0 5.0 301 0
+400 held 1
+299 held 0
+400 down 5.0 8.0 301 0
+300 move 3.0 4.0
+300 up 5.0 5.0 0
+300 move 5.0 5.0
+0 up 3.0 0.0 1
+299 down 8.0 5.0 300 0
+1 timeout
+1 move 0.0 5.0
+50 up 8.0 6.0 0
+300 move 6.0 0.0
+301 down 0.0 0.0 299 0
+300 timeout
+301 down 0.0 4.0 - 0
+50 down 5.0 5.0 300 0
+0 down 8.0 5.0 299 0
+300 timeout
+400 up 0.0 0.0 1
+301 up 8.0 5.0 0
+1 down 6.0 6.0 300 0
+299 timeout
+400 down 8.0 0.0 299 1
+0 held 0
+301 timeout
+50 timeout
+0 held 0
+299 down 8.0 0.0 299 0
+300 held 1
+299 down 8.0 5.0 299 0
+301 timeout
+300 down 0.0 6.0 - 0
+301 up 6.0 0.0 1
+299 down 8.0 0.0 300 0
+301 timeout
+300 up 5.0 0.0 1
+0 down 6.0 5.0 300 0
+301 up 0.0 8.0 1
+300 up 5.0 4.0 0
+0 move 3.0 4.0
+0 cancel
+50 down 0.0 0.0 - 0
+0 down 6.0 0.0 - 0
+0 up 0.0 8.0 0
+0 up 0.0 8.0 0
+400 cancel
+0 timeout
+1 down 6.0 5.0 300 0
+0 timeout
+0 down 0.0 0.0 301 0
+0 up 0.0 6.0 0
+299 up 3.0 4.0 1
+300 up 0.0 6.0 1
+300 down 5.0 0.0 301 0
+50 held 0
+300 timeout
+0 held 0
+299 down 0.0 5.0 - 0
+300 held 1
+299 up 8.0 4.0 0
+50 held 0
+50 move 0.0 5.0
+0 up 0.0 6.0 0
+299 timeout
+400 down 6.0 0.0 - 0
+400 down 0.0 6.0 300 0
+300 timeout
+299 down 3.0 0.0 300 0
+300 held 1
+300 up 3.0 5.0 0
+301 up 6.0 4.0 1
+300 move 8.0 8.0
+50 held 0
+0 down 6.0 5.0 - 0
+1 down 0.0 0.0 - 0
+300 down 8.0 0.0 299 0
+50 down 3.0 8.0 299 0
+50 timeout
+50 down 5.0 4.0 299 0
+50 up 8.0 8.0 0
+300 down 0.0 4.0 299 0
+0 held 0
+new
+299 down 6.0 8.0 - 0
+300 up 5.0 8.0 0
+0 timeout
+300 up 6.0 6.0 1
+50 held 0
+299 down 5.0 6.0 301 0
+50 up 3.0 5.0 0
+301 up 0.0 4.0 0
+0 timeout
+50 held 0
+0 timeout
+1 move 0.0 5.0
+301 move 8.0 0.0
+50 held 0
+0 move 3.0 0.0
+0 down 5.0 8.0 - 0
+301 timeout
+0 cancel
+299 up 0.0 8.0 1
+300 held 1
+1 timeout
+50 timeout
+299 timeout
+300 up 0.0 6.0 0
+1 move 0.0 8.0
+0 down 3.0 8.0 301 0
+1 move 0.0 8.0
+300 held 0
+299 move 0.0 0.0
+0 held 0
+0 cancel
+300 up 5.0 8.0 1
+0 held 0
+1 down 0.0 6.0 300 0
+300 down 0.0 5.0 299 0
+0 up 3.0 0.0 1
+0 held 0
+0 held 1
+1 up 0.0 8.0 1
+0 down 3.0 0.0 - 0
+300 move 5.0 6.0
+300 move 8.0 6.0
+300 up 8.0 4.0 1
+0 move 6.0 5.0
+400 timeout
+400 up 0.0 0.0 1
+301 timeout
+0 down 5.0 5.0 - 0
+0 move 3.0 0.0
+301 down 6.0 0.0 301 0
+0 up 0.0 0.0 1
+0 timeout
+300 held 1
+400 held 1
+50 down 0.0 4.0 - 0
+300 held 0
+299 timeout
+50 down 6.0 8.0 301 1
+301 held 0
+299 down 8.0 0.0 - 0
+301 up 0.0 4.0 0
+299 down 0.0 8.0 301 0
+0 up 0.0 4.0 1
+301 down 6.0 6.0 300 0
+300 up 3.0 6.0 1
+0 up 5.0 6.0 0
+50 up 0.0 5.0 0
+0 down 0.0 5.0 301 0
+299 up 0.0 8.0 1
+301 down 8.0 8.0 299 1
+400 up 6.0 6.0 0
+0 down 6.0 5.0 299 0
+1 held 0
+300 move 6.0 6.0
+0 up 0.0 8.0 0
+0 up 6.0 5.0 0
+50 down 5.0 0.0 301 0
+0 down 6.0 5.0 300 0
+0 move 6.0 8.0
+301 up 6.0 8.0 0
+300 move 0.0 0.0
+50 down 3.0 5.0 300 0
+0 timeout
+0 held 0
+400 down 3.0 5.0 301 0
+50 up 8.0 8.0 0
+1 down 5.0 4.0 301 0
+0 up 0.0 0.0 1
+299 held 0
+0 timeout
+0 down 0.0 0.0 - 0
+0 up 0.0 8.0 0
+50 up 8.0 0.0 0
+50 up 0.0 6.0 1
+300 held 0
+300 move 8.0 6.0
+0 down 0.0 4.0 299 0
+1 up 0.0 4.0 1
+1 down 6.0 5.0 300 0
+0 down 8.0 5.0 301 0
+0 down 0.0 0.0 - 0
+300 up 0.0 8.0 0
+0 held 1
+50 up 0.0 0.0 0
+0 down 8.0 4.0 300 0
+0 up 8.0 8.0 0
+0 cancel
+0 up 6.0 8.0 0
+400 down 8.0 5.0 299 0
+0 down 6.0 4.0 - 0
+400 move 8.0 0.0
+301 held 0
+300 up 0.0 5.0 1
+0 timeout
+0 down 5.0 4.0 300 0
+300 held 1
+400 down 8.0 4.0 301 1
+1 down 0.0 4.0 - 0
+0 cancel
+1 down 0.0 0.0 299 0
+301 down 0.0 4.0 - 0
+0 down 5.0 0.0 300 0
+50 up 8.0 5.0 0
+400 down 0.0 5.0 299 0
+50 up 3.0 6.0 0
+300 down 5.0 4.0 299 0
+50 up 0.0 8.0 1
+301 down 0.0 8.0 301 0
+50 held 1
+301 down 3.0 0.0 299 0
+50 move 6.0 5.0
+1 cancel
+50 up 3.0 6.0 0
+300 down 8.0 8.0 301 0
+400 move 5.0 8.0
+50 held 0
+299 held 1
+0 down 3.0 0.0 300 0
+0 up 3.0 0.0 0
+0 move 3.0 6.0
+1 down 0.0 4.0 299 0
+301 timeout
+1 down 6.0 8.0 300 0
+50 up 0.0 0.0 0
+0 held 0
+0 held 1
+0 held 1
+0 down 3.0 0.0 301 0
+0 held 0
+301 down 3.0 0.0 - 1
+50 down 0.0 6.0 300 0
+301 up 0.0 4.0 1
+new
+50 up 3.0 0.0 0
+400 held 0
+300 held 1
+300 move 5.0 6.0
+300 held 1
+300 down 8.0 5.0 300 1
+0 up 5.0 6.0 0
+301 held 1
+0 down 8.0 0.0 299 0
+1 timeout
+301 timeout
+0 up 8.0 4.0 1
+299 held 1
+301 down 0.0 6.0 - 0
+0 down 5.0 6.0 301 0
+0 down 0.0 4.0 299 0
+0 down 5.0 4.0 - 1
+1 timeout
+1 down 3.0 4.0 299 0
+300 timeout
+1 down 8.0 6.0 - 0
+301 up 8.0 4.0 0
+50 down 8.0 5.0 299 1
+0 move 3.0 4.0
+0 down 3.0 5.0 301 0
+0 down 3.0 6.0 301 0
+0 held 1
+0 down 6.0 0.0 300 1
+301 held 0
+1 down 0.0 6.0 299 0
+1 up 0.0 4.0 0
+50 cancel
+50 up 3.0 0.0 1
+299 held 0
+0 held 1
+0 down 0.0 0.0 - 0
+0 timeout
+299 down 0.0 4.0 299 0
+299 timeout
+300 down 8.0 4.0 301 0
+0 down 5.0 6.0 299 0
+1 up 3.0 0.0 0
+50 up 3.0 0.0 0
+50 move 8.0 0.0
+0 move 0.0 8.0
+0 up 0.0 4.0 1
+1 down 0.0 5.0 300 0
+1 move 3.0 4.0
+301 cancel
+400 up 3.0 0.0 1
+300 held 1
+0 timeout
+0 held 0
+0 held 0
+400 down 8.0 5.0 301 0
+300 down 8.0 5.0 300 0
+0 up 3.0 4.0 1
+300 down 0.0 0.0 301 0
+0 down 5.0 0.0 301 0
+1 down 5.0 6.0 301 1
+300 down 0.0 5.0 299 1
+0 up 0.0 4.0 1
+300 up 3.0 8.0 0
+0 held 0
+301 up 0.0 8.0 1
+299 move 0.0 0.0
+301 up 0.0 8.0 0
+1 down 3.0 0.0 - 0
+0 timeout
+0 up 8.0 5.0 0
+1 down 0.0 5.0 301 0
+299 up 3.0 5.0 0
+299 up 0.0 6.0 0
+300 held 0
+0 held 0
+400 move 0.0 8.0
+400 up 5.0 0.0 0
+50 down 3.0 0.0 300 0
+50 held 0
+0 held 1
+50 up 6.0 5.0 0
+300 up 3.0 8.0 0
+50 timeout
+1 down 6.0 4.0 300 1
+300 move 6.0 8.0
+50 move 5.0 5.0
+301 up 0.0 0.0 0
+0 timeout
+300 down 8.0 4.0 - 0
+300 held 0
+1 held 0
+299 down 3.0 0.0 300 0
+0 down 0.0 6.0 - 0
+50 held 0
+400 down 8.0 8.0 299 0
+0 move 6.0 8.0
+301 held 0
+299 down 0.0 8.0 - 1
+0 up 0.0 4.0 1
+301 up 6.0 6.0 0
+301 down 8.0 6.0 299 0
+1 held 1
+400 timeout
+299 up 0.0 5.0 1
+50 timeout
+299 move 8.0 0.0
+299 up 5.0 6.0 1
+301 held 1
+0 timeout
+300 up 3.0 6.0 1
+301 held 0
+0 down 0.0 4.0 300 0
+400 timeout
+1 held 1
+400 down 0.0 4.0 299 0
+301 down 5.0 8.0 299 0
+1 down 3.0 6.0 301 0
+299 timeout
+0 down 0.0 5.0 299 0
+0 held 1
+0 down 3.0 0.0 301 0
+300 up 0.0 0.0 0
+300 down 0.0 5.0 301 0
+299 held 0
+299 timeout
+0 down 0.0 4.0 - 1
+0 timeout
+1 timeout
+400 held 0
+300 down 6.0 5.0 - 0
+1 up 0.0 5.0 0
+0 timeout
+1 down 3.0 4.0 300 0
+300 up 0.0 8.0 1
+400 down 3.0 0.0 300 0
+0 down 5.0 4.0 301 0
+300 up 0.0 0.0 0
+300 up 0.0 6.0 1
+50 up 0.0 4.0 1
+new
+301 held 0
+0 held 1
+0 up 5.0 0.0 0
+300 held 0
+400 down 3.0 5.0 - 0
+301 down 5.0 4.0 299 0
+300 down 3.0 8.0 299 0
+400 up 0.0 8.0 1
+0 down 0.0 5.0 - 0
+1 down 6.0 0.0 299 0
+300 up 0.0 6.0 1
+0 down 0.0 8.0 301 0
+0 down 6.0 4.0 300 0
+300 down 5.0 0.0 301 0
+0 move 0.0 4.0
+301 move 5.0 8.0
+1 move 0.0 0.0
+400 up 0.0 0.0 0
+299 up 5.0 4.0 0
+0 held 1
+0 move 8.0 6.0
+0 up 0.0 5.0 0
+50 move 0.0 0.0
+1 down 6.0 6.0 300 0
+0 up 8.0 6.0 1
+300 move 6.0 0.0
+299 up 8.0 0.0 1
+400 timeout
+0 up 0.0 5.0 0
+300 up 5.0 4.0 1
+1 held 1
+0 down 5.0 6.0 - 0
+300 move 8.0 4.0
+301 move 0.0 6.0
+301 down 0.0 4.0 300 0
+0 down 6.0 0.0 300 0
+301 up 0.0 0.0 0
+300 down 0.0 5.0 300 0
+300 held 0
+400 held 0
+300 down 3.0 0.0 301 1
+301 down 8.0 0.0 - 0
+0 down 6.0 0.0 300 1
+300 down 8.0 4.0 300 0
+301 down 6.0 5.0 301 0
+301 down 5.0 0.0 - 0
+300 timeout
+400 down 0.0 6.0 301 0
+300 timeout
+50 move 8.0 4.0
+1 move 8.0 4.0
+299 up 6.0 6.0 1
+301 held 1
+0 held 1
+400 up 5.0 5.0 0
+0 down 6.0 0.0 299 0
+1 up 5.0 0.0 0
+0 move 5.0 8.0
+400 timeout
+300 down 0.0 4.0 299 0
+50 down 3.0 6.0 - 0
+0 move 5.0 4.0
+0 timeout
+0 down 0.0 5.0 299 0
+299 down 8.0 6.0 301 0
+50 move 3.0 0.0
+300 down 0.0 5.0 299 0
+400 down 0.0 0.0 301 0
+301 up 3.0 6.0 1
+301 down 8.0 6.0 - 1
+0 down 5.0 5.0 300 0
+299 up 8.0 4.0 0
+0 up 6.0 8.0 1
+50 down 8.0 4.0 300 0
+300 down 3.0 0.0 301 0
+0 held 0
+300 up 3.0 0.0 1
+0 down 6.0 0.0 300 0
+50 held 1
+50 down 0.0 0.0 299 0
+299 down 0.0 6.0 299 0
+1 down 5.0 4.0 301 0
+299 timeout
+50 held 1
+400 held 1
+300 down 6.0 0.0 300 0
+300 timeout
+0 down 0.0 0.0 299 0
+300 timeout
+50 down 5.0 4.0 299 0
+1 down 0.0 8.0 299 0
+0 up 3.0 0.0 0
+400 down 8.0 8.0 - 0
+301 down 0.0 0.0 301 0
+1 timeout
+300 down 5.0 6.0 - 1
+300 held 0
+0 timeout
+0 timeout
+new
+0 up 3.0 4.0 1
+1 down 0.0 0.0 301 0
+300 down 0.0 0.0 301 0
+0 down 8.0 8.0 300 0
+300 up 0.0 6.0 1
+301 down 5.0 0.0 - 0
+1 up 5.0 8.0 0
+300 up 8.0 4.0 1
+300 up 5.0 4.0 1
+0 held 0
+0 down 0.0 0.0 - 0
+400 down 3.0 4.0 - 0
+301 up 0.0 4.0 1
+301 down 6.0 6.0 299 1
+299 down 8.0 0.0 299 0
+0 timeout
+300 down 6.0 4.0 300 0
+0 up 0.0 5.0 0
+1 held 0
+300 up 6.0 0.0 0
+1 up 5.0 8.0 0
+0 up 3.0 8.0 1
+new
+0 timeout
+400 down 8.0 5.0 300 1
+0 held 1
+300 timeout
+400 held 1
+1 down 5.0 5.0 - 0
+301 timeout
+0 down 0.0 4.0 299 0
+300 timeout
+0 move 0.0 0.0
+300 down 3.0 4.0 300 0
+300 down 5.0 4.0 - 0
+0 timeout
+300 move 3.0 0.0
+0 held 1
+50 down 8.0 0.0 301 0
+0 down 3.0 8.0 301 1
+0 up 8.0 0.0 1
+400 timeout
+301 move 0.0 6.0
+299 held 1
+0 down 8.0 8.0 299 0
+50 down 0.0 8.0 299 0
+1 held 0
+300 down 5.0 5.0 - 0
+300 timeout
+1 up 8.0 4.0 1
+300 down 3.0 5.0 301 0
+301 held 0
+300 held 1
+1 up 8.0 8.0 0
+50 timeout
+301 up 6.0 8.0 0
+0 down 0.0 0.0 - 0
+400 up 6.0 0.0 0
+0 timeout
+301 up 8.0 0.0 0
+299 up 3.0 0.0 0
+50 down 8.0 4.0 301 0
+0 held 1
+400 down 8.0 0.0 300 1
+0 move 8.0 6.0
+300 timeout
+50 move 8.0 0.0
+301 down 6.0 8.0 300 0
+299 move 0.0 8.0
+299 down 8.0 5.0 299 0
+0 down 5.0 0.0 300 0
+1 timeout
+299 up 8.0 0.0 1
+0 up 8.0 5.0 0
+0 down 8.0 0.0 - 0
+0 up 5.0 4.0 0
+1 held 1
+50 timeout
+299 down 8.0 0.0 - 0
+0 down 5.0 0.0 300 0
+300 down 0.0 4.0 - 0
+0 up 0.0 5.0 0
+301 up 0.0 6.0 1
+0 move 6.0 0.0
+300 down 8.0 0.0 299 0
+0 up 0.0 0.0 1
+0 timeout
+300 cancel
+0 timeout
+1 down 5.0 5.0 301 0
+299 timeout
+0 down 5.0 5.0 299 1
+new
+400 down 8.0 6.0 301 0
+0 held 1
+0 held 0
+1 down 6.0 4.0 300 0
+299 held 1
+50 up 5.0 6.0 0
+1 timeout
+400 timeout
+301 held 1
+50 move 3.0 0.0
+0 timeout
+300 down 0.0 4.0 - 0
+299 up 6.0 5.0 1
+1 up 6.0 0.0 1
+299 held 1
+50 timeout
+new
+0 timeout
+0 held 0
+50 down 6.0 5.0 300 0
+300 up 3.0 0.0 1
+299 timeout
+300 held 1
+400 up 0.0 0.0 1
+0 up 0.0 0.0 1
+50 held 1
+50 held 0
+300 down 0.0 6.0 - 0
+0 up 0.0 0.0 0
+0 down 0.0 5.0 299 0
+300 down 0.0 4.0 300 0
+300 down 8.0 8.0 300 0
+0 down 3.0 0.0 - 0
+0 move 5.0 8.0
+0 held 1
+50 held 0
+0 up 8.0 6.0 1
+299 held 0
+50 down 8.0 8.0 299 0
+1 up 5.0 4.0 1
+new
+301 held 1
+0 cancel
+299 held 1
+300 up 6.0 0.0 1
+300 down 6.0 6.0 299 0
+301 timeout
+0 down 6.0 5.0 299 0
+301 down 6.0 8.0 299 0
+1 down 0.0 5.0 299 0
+301 held 0
+0 timeout
+300 down 5.0 8.0 299 0
+0 down 0.0 8.0 - 0
+0 up 6.0 8.0 1
+1 up 5.0 8.0 1
+1 down 3.0 5.0 - 0
+301 up 0.0 8.0 1
+0 up 0.0 0.0 1
+299 up 5.0 0.0 0
+299 timeout
+50 up 0.0 6.0 0
+50 timeout
+0 up 8.0 5.0 0
+0 up 3.0 6.0 1
+1 timeout
+50 down 8.0 0.0 299 0
+1 down 3.0 4.0 301 0
+299 move 6.0 5.0
+0 timeout
+0 up 8.0 4.0 0
+301 up 0.0 6.0 1
+0 move 8.0 5.0
+300 down 3.0 0.0 - 0
+0 move 0.0 0.0
+0 up 8.0 5.0 1
+300 up 6.0 4.0 1
+300 down 5.0 6.0 299 0
+0 held 0
+50 down 3.0 6.0 299 0
+50 timeout
+0 up 8.0 6.0 1
+299 held 1
+400 down 0.0 5.0 300 0
+0 up 6.0 5.0 0
+0 down 8.0 0.0 299 0
+50 timeout
+0 up 3.0 4.0 0
+0 up 3.0 0.0 0
+299 down 5.0 8.0 300 0
+300 held 1
+301 down 5.0 5.0 301 0
+299 held 0
+299 down 0.0 5.0 - 0
+299 down 6.0 6.0 301 0
+400 timeout
+299 up 6.0 8.0 0
+50 cancel
+0 up 0.0 6.0 1
+300 timeout
+0 up 0.0 8.0 0
+400 held 0
+299 up 0.0 4.0 1
+300 down 6.0 0.0 - 0
+301 timeout
+301 down 3.0 6.0 299 0
+50 move 3.0 0.0
+0 move 3.0 8.0
+0 up 6.0 0.0 0
+0 down 3.0 6.0 299 0
+50 held 0
+0 down 8.0 0.0 301 0
+300 move 8.0 5.0
+1 move 0.0 6.0
+0 down 6.0 0.0 - 0
+300 down 0.0 8.0 299 0
+299 down 0.0 8.0 301 0
+301 held 1
+0 down 0.0 8.0 - 0
+0 move 3.0 8.0
+301 held 0
+300 timeout
+50 down 6.0 0.0 301 0
+50 held 0
+0 down 5.0 5.0 299 0
+0 up 0.0 4.0 1
+50 move 0.0 0.0
+300 held 1
+300 move 8.0 5.0
+400 move 6.0 4.0
+300 down 6.0 0.0 300 0
+0 move 8.0 5.0
+1 timeout
+301 up 0.0 5.0 1
+1 move 8.0 5.0
+0 down 0.0 0.0 300 0
+0 timeout
+0 timeout
+0 cancel
+300 up 0.0 6.0 1
+0 move 0.0 8.0
+0 down 6.0 4.0 - 0
+0 down 8.0 6.0 299 0
+400 held 0
+0 timeout
+300 timeout
+50 down 3.0 6.0 299 0
+301 held 0
+300 down 3.0 8.0 301 0
+50 down 6.0 0.0 299 0
+299 timeout
+400 down 3.0 8.0 301 0
+0 up 0.0 5.0 1
+0 down 8.0 4.0 301 0
+300 held 1
+50 down 0.0 0.0 301 0
+299 up 6.0 0.0 1
+299 up 3.0 6.0 1
+0 up 8.0 6.0 1
+1 down 0.0 6.0 299 0
+300 held 0
+0 move 3.0 8.0
+299 held 0
+50 down 8.0 0.0 300 0
+300 down 6.0 5.0 299 0
+301 down 0.0 6.0 - 1
+50 up 0.0 6.0 1
+new
+0 down 3.0 0.0 - 1
+0 down 3.0 6.0 301 0
+50 down 8.0 6.0 299 0
+50 move 0.0 5.0
+0 up 8.0 0.0 0
+299 down 5.0 8.0 301 0
+50 down 3.0 5.0 300 0
+1 down 0.0 0.0 301 0
+300 up 6.0 0.0 0
+301 timeout
+1 timeout
+50 down 8.0 0.0 299 0
+300 down 0.0 4.0 301 0
+1 down 0.0 4.0 300 0
+300 down 6.0 5.0 301 0
+new
+1 held 1
+299 move 0.0 0.0
+50 up 6.0 4.0 1
+0 timeout
+400 timeout
+50 held 0
+400 up 5.0 4.0 1
+0 down 0.0 0.0 - 0
+50 down 3.0 0.0 - 1
+300 held 1
+301 down 0.0 4.0 299 1
+299 up 5.0 5.0 0
+299 timeout
+1 down 0.0 0.0 - 0
+0 move 5.0 0.0
+300 down 0.0 0.0 301 0
+299 move 5.0 5.0
+0 up 6.0 6.0 1
+300 down 8.0 0.0 - 0
+0 move 0.0 4.0
+300 move 6.0 0.0
+0 down 0.0 4.0 300 0
+0 up 0.0 5.0 1
+0 held 0
+301 down 0.0 8.0 299 0
+0 down 3.0 5.0 300 0
+0 timeout
+0 held 0
+400 held 1
+300 down 8.0 0.0 299 0
+0 up 0.0 8.0 1
+0 up 8.0 8.0 0
+299 up 6.0 0.0 1
+301 down 0.0 8.0 300 0
+50 up 6.0 8.0 1
+299 cancel
+50 down 8.0 8.0 300 1
+300 timeout
+400 down 0.0 0.0 301 0
+0 up 5.0 0.0 1
+50 down 8.0 0.0 - 0
+300 down 5.0 0.0 - 0
+300 down 0.0 6.0 - 1
+400 down 5.0 4.0 - 0
+299 held 0
+300 timeout
+301 up 8.0 5.0 0
+400 down 5.0 8.0 299 0
+301 held 0
+400 up 0.0 0.0 1
+0 held 0
+1 down 0.0 4.0 300 0
+1 down 5.0 5.0 299 0
+1 up 5.0 8.0 0
+299 timeout
+1 down 6.0 8.0 301 0
+1 timeout
+301 down 6.0 5.0 - 1
+0 held 1
+300 up 0.0 0.0 0
+300 held 0
+301 held 0
+299 down 0.0 0.0 299 0
+0 down 0.0 0.0 300 0
+0 timeout
+0 down 0.0 0.0 - 0
+300 down 8.0 4.0 - 0
+300 up 8.0 0.0 1
+1 up 0.0 0.0 0
+0 down 8.0 4.0 299 0
+1 down 5.0 0.0 300 0
+0 down 0.0 8.0 301 1
+50 cancel
+301 up 3.0 6.0 1
+50 held 1
+1 down 8.0 0.0 - 0
+0 up 0.0 6.0 1
+0 up 6.0 5.0 0
+50 down 8.0 8.0 300 0
+400 timeout
+50 held 0
+301 move 3.0 6.0
+50 down 6.0 0.0 299 0
+50 timeout
+50 down 0.0 6.0 - 0
+299 up 0.0 0.0 0
+400 down 3.0 6.0 299 1
+1 held 1
+0 up 5.0 4.0 1
+400 timeout
+0 up 8.0 0.0 1
+301 down 0.0 8.0 301 0
+0 down 8.0 8.0 - 0
+0 down 3.0 8.0 - 0
+301 held 0
+300 down 0.0 5.0 301 1
+50 held 1
+50 down 8.0 4.0 300 0
+300 up 3.0 4.0 1
+0 move 0.0 5.0
+0 up 0.0 0.0 1
+301 up 0.0 0.0 1
+300 cancel
+301 move 3.0 8.0
+50 up 5.0 0.0 1
+0 held 0
+299 down 6.0 8.0 - 0
+300 move 0.0 8.0
+299 down 8.0 5.0 299 0
+301 move 0.0 6.0
+400 down 6.0 8.0 - 0
+300 move 6.0 5.0
+400 down 8.0 0.0 301 1
+0 up 6.0 5.0 1
+0 down 6.0 0.0 301 0
+0 down 8.0 5.0 300 0
+299 up 0.0 0.0 1
+299 up 5.0 0.0 1
+300 down 0.0 6.0 299 0
+0 held 1
+300 move 3.0 0.0
+50 up 0.0 4.0 1
+301 held 0
+400 down 0.0 5.0 - 0
+0 down 0.0 8.0 - 0
+0 down 6.0 6.0 301 0
+50 down 8.0 8.0 300 0
+0 move 8.0 8.0
+0 up 8.0 4.0 1
+0 move 6.0 6.0
+300 down 8.0 5.0 299 0
+0 up 6.0 6.0 0
+400 down 5.0 0.0 300 0
+0 held 0
+1 up 0.0 4.0 1
+300 up 5.0 0.0 1
+301 move 0.0 8.0
+300 down 6.0 0.0 - 0
+0 up 3.0 8.0 0
+299 timeout
+0 up 6.0 8.0 0
+new
+1 held 0
+1 down 8.0 4.0 300 0
+400 timeout
+300 held 0
+1 up 0.0 4.0 0
+0 up 0.0 6.0 1
+301 up 6.0 0.0 0
+300 up 3.0 8.0 0
+400 down 0.0 0.0 300 0
+0 timeout
+299 timeout
+300 timeout
+0 up 0.0 6.0 1
+300 down 0.0 6.0 300 0
+0 up 0.0 4.0 1
+1 down 5.0 0.0 299 0
+0 down 0.0 4.0 - 0
+50 down 8.0 0.0 - 0
+301 down 6.0 0.0 299 0
+400 up 0.0 0.0 1
+400 up 5.0 5.0 0
+50 up 5.0 8.0 1
+300 up 3.0 8.0 0
+300 down 6.0 0.0 - 0
+299 timeout
+0 up 0.0 0.0 0
+0 down 0.0 4.0 - 0
+299 down 5.0 0.0 301 0
+50 down 8.0 5.0 299 0
+301 held 0
+1 held 0
+0 down 3.0 4.0 300 0
+300 timeout
+300 down 0.0 0.0 300 0
+300 move 3.0 6.0
+50 held 1
+0 down 3.0 0.0 - 0
+301 down 3.0 0.0 301 0
+300 timeout
+0 up 3.0 8.0 0
+1 down 8.0 6.0 300 0
+301 move 6.0 5.0
+299 down 3.0 5.0 300 0
+299 up 0.0 4.0 0
+0 up 0.0 5.0 1
+300 timeout
+0 cancel
+300 held 0
+50 timeout
+0 held 0
+50 down 5.0 8.0 301 0
+0 timeout
+0 held 1
+1 up 3.0 0.0 1
+1 up 5.0 8.0 0
+50 up 8.0 6.0 1
+301 up 0.0 0.0 0
+0 down 3.0 6.0 301 0
+1 down 0.0 4.0 301 0
+300 held 1
+50 timeout
+300 up 3.0 6.0 0
+300 timeout
+400 down 0.0 4.0 300 0
+300 down 8.0 4.0 301 0
+50 up 5.0 0.0 0
+50 down 0.0 5.0 301 0
+299 down 0.0 0.0 - 0
+50 up 8.0 5.0 0
+300 down 8.0 5.0 301 0
+new
+301 down 5.0 5.0 299 0
+50 down 0.0 0.0 301 0
+1 up 5.0 6.0 1
+300 held 0
+400 held 1
+299 move 0.0 8.0
+0 up 6.0 0.0 0
+299 down 6.0 0.0 299 0
+0 move 5.0 4.0
+0 held 0
+300 down 8.0 8.0 - 0
+new
+300 down 8.0 6.0 - 0
+1 down 8.0 6.0 301 0
+1 up 0.0 0.0 0
+301 down 6.0 0.0 - 0
+0 move 8.0 5.0
+0 up 6.0 6.0 1
+400 down 0.0 0.0 - 0
+299 move 5.0 5.0
+0 timeout
+300 up 0.0 0.0 1
+50 held 1
+50 up 8.0 5.0 0
+0 down 6.0 0.0 - 0
+400 held 0
+0 timeout
+299 down 8.0 0.0 - 0
+0 up 5.0 0.0 0
+300 timeout
+0 held 0
+300 down 3.0 0.0 - 0
+0 up 6.0 6.0 0
+299 down 0.0 4.0 301 0
+0 held 0
+299 up 0.0 4.0 0
+50 down 6.0 4.0 299 0
+300 held 1
+1 down 8.0 0.0 300 0
+300 down 0.0 8.0 300 0
+400 down 6.0 0.0 300 0
+400 down 3.0 6.0 301 0
+400 up 8.0 8.0 1
+300 up 8.0 4.0 0
+0 held 1
+50 up 0.0 5.0 0
+301 held 0
+0 up 0.0 5.0 0
+0 held 0
+0 up 5.0 6.0 0
+0 down 3.0 4.0 301 0
+50 held 0
+299 up 3.0 5.0 1
+0 down 8.0 4.0 299 0
+400 timeout
+301 held 0
+300 held 1
+299 down 0.0 5.0 - 0
+299 up 5.0 0.0 1
+400 up 8.0 5.0 0
+301 held 1
+300 timeout
+1 held 1
+50 down 3.0 6.0 - 0
+1 held 0
+400 down 3.0 0.0 - 0
+0 held 1
+300 down 6.0 8.0 - 0
+0 down 6.0 4.0 - 0
+301 held 1
+0 up 6.0 4.0 0
+0 up 0.0 8.0 1
+400 down 0.0 8.0 300 0
+301 up 8.0 0.0 0
+400 up 8.0 8.0 0
+1 up 5.0 5.0 0
+301 up 0.0 8.0 0
+1 down 0.0 8.0 - 0
+300 held 1
+0 up 0.0 0.0 0
+400 up 0.0 8.0 1
+300 up 0.0 8.0 0
+301 move 0.0 6.0
+301 up 6.0 6.0 0
+0 up 0.0 4.0 0
+301 up 0.0 6.0 0
+300 held 0
+0 down 8.0 0.0 - 0
+50 held 1
+50 down 8.0 4.0 301 0
+50 down 6.0 0.0 299 0
+0 up 5.0 5.0 0
+50 up 0.0 8.0 1
+0 held 0
+0 down 8.0 5.0 - 0
+0 move 3.0 0.0
+300 up 5.0 4.0 1
+301 timeout
+300 held 1
+0 down 0.0 0.0 301 0
+300 down 5.0 6.0 299 0
+300 timeout
+50 up 8.0 0.0 1
+301 up 0.0 4.0 0
+0 down 0.0 5.0 301 0
+299 up 8.0 4.0 0
+50 timeout
+1 held 1
+0 up 5.0 0.0 1
+1 down 5.0 5.0 300 0
+50 down 0.0 0.0 - 0
+0 down 6.0 8.0 299 0
+301 timeout
+0 down 3.0 0.0 300 0
+300 up 8.0 0.0 1
+1 move 8.0 0.0
+400 move 0.0 8.0
+400 up 8.0 4.0 0
+1 up 3.0 0.0 1
+0 held 0
+0 up 3.0 0.0 1
+0 timeout
+300 down 3.0 6.0 - 0
+0 timeout
+300 timeout
+300 move 5.0 0.0
+299 down 6.0 8.0 - 0
+400 down 0.0 0.0 301 0
+301 down 5.0 6.0 301 0
+50 timeout
+300 timeout
+0 held 1
+0 held 1
+301 move 0.0 4.0
+0 down 6.0 6.0 299 1
+1 up 3.0 4.0 0
+300 down 0.0 6.0 - 0
+300 move 6.0 6.0
+50 down 5.0 6.0 299 0
+400 down 0.0 0.0 299 0
+0 down 0.0 6.0 301 0
+1 move 3.0 0.0
+300 up 6.0 0.0 0
+0 move 8.0 6.0
+0 timeout
+301 timeout
+50 down 8.0 0.0 - 0
+1 held 1
+0 down 0.0 0.0 - 0
+50 move 0.0 0.0
+301 timeout
+50 up 0.0 0.0 1
+299 down 5.0 8.0 300 0
+299 down 3.0 0.0 299 0
+0 up 8.0 8.0 1
+299 up 0.0 5.0 1
+300 up 8.0 0.0 0
+0 down 6.0 4.0 299 0
+400 down 0.0 8.0 301 0
+0 held 1
+400 down 3.0 0.0 - 0
+300 down 0.0 8.0 - 1
+299 timeout
+400 down 5.0 8.0 299 0
+0 held 1
+299 timeout
+400 down 3.0 0.0 - 0
+301 down 5.0 4.0 299 1
+0 down 0.0 0.0 301 0
+0 up 0.0 5.0 1
+0 down 3.0 4.0 300 0
+400 timeout
+299 down 3.0 8.0 300 1
+300 up 8.0 4.0 0
+299 down 8.0 5.0 299 0
+301 down 0.0 6.0 299 0
+50 down 0.0 5.0 301 0
+300 move 0.0 0.0
+1 timeout
+0 held 0
+1 up 5.0 5.0 0
+299 up 5.0 8.0 1
+300 up 8.0 4.0 1
+0 down 3.0 8.0 300 0
+301 up 8.0 5.0 1
+0 up 8.0 4.0 0
+0 up 5.0 4.0 1
+0 down 0.0 0.0 301 1
+0 up 6.0 5.0 0
+0 down 5.0 8.0 - 0
+300 held 1
+new
+300 timeout
+0 move 5.0 8.0
+50 timeout
+300 held 0
+299 down 3.0 0.0 - 0
+300 up 0.0 4.0 0
+299 down 5.0 8.0 301 1
+50 timeout
+50 held 0
+299 up 5.0 4.0 1
+300 timeout
+300 held 1
+299 timeout
+0 up 3.0 4.0 1
+0 down 3.0 5.0 301 0
+0 down 0.0 8.0 - 0
+300 up 0.0 8.0 0
+0 up 0.0 6.0 1
+301 up 6.0 0.0 0
+300 timeout
+50 move 0.0 6.0
+50 held 1
+0 up 3.0 4.0 1
+0 timeout
+0 down 5.0 0.0 301 1
+0 up 0.0 4.0 0
+50 held 0
+0 down 6.0 5.0 - 1
+299 move 6.0 6.0
+300 down 3.0 4.0 300 0
+301 down 3.0 4.0 300 0
+300 move 8.0 0.0
+301 down 3.0 0.0 299 0
+301 move 5.0 4.0
+400 held 1
+0 move 5.0 0.0
+299 up 0.0 8.0 0
+50 timeout
+400 held 1
+0 timeout
+0 timeout
+299 up 0.0 0.0 1
+1 down 5.0 0.0 299 0
+400 up 5.0 0.0 1
+301 down 0.0 4.0 301 1
+0 down 0.0 8.0 - 1
+50 up 8.0 0.0 0
+301 held 0
+300 timeout
+50 down 8.0 8.0 299 0
+301 down 3.0 0.0 299 0
+300 down 5.0 8.0 300 0
+300 held 0
+0 up 3.0 0.0 1
+0 down 3.0 5.0 300 0
+300 timeout
+300 timeout
+0 up 0.0 5.0 0
+0 up 8.0 6.0 0
+299 up 8.0 0.0 1
+0 timeout
+400 up 6.0 8.0 0
+0 timeout
+50 timeout
+1 up 5.0 0.0 0
+299 down 5.0 0.0 301 0
+300 down 8.0 0.0 300 0
+1 timeout
+50 down 0.0 8.0 - 0
+299 up 0.0 4.0 1
+0 timeout
+0 held 0
+301 down 8.0 4.0 299 0
+0 down 3.0 6.0 - 0
+0 held 1
+299 down 0.0 4.0 301 0
+50 timeout
+400 held 1
+400 up 0.0 4.0 0
+0 down 6.0 0.0 300 0
+0 down 8.0 4.0 300 0
+0 held 0
+301 timeout
+301 down 3.0 8.0 300 0
+1 down 0.0 0.0 300 1
+1 up 5.0 0.0 1
+0 move 0.0 0.0
+301 held 0
+0 move 8.0 0.0
+0 down 6.0 8.0 301 0
+new
+1 down 8.0 0.0 301 0
+300 held 0
+0 cancel
+301 down 8.0 5.0 299 1
+1 up 0.0 5.0 1
+50 held 1
+400 down 3.0 8.0 301 1
+300 held 1
+300 down 6.0 5.0 - 0
+0 up 0.0 0.0 0
+0 timeout
+0 timeout
+0 move 5.0 5.0
+0 up 6.0 6.0 1
+1 move 3.0 5.0
+300 up 0.0 8.0 1
+301 up 6.0 6.0 1
+400 down 6.0 0.0 - 0
+300 up 3.0 0.0 1
+300 up 6.0 4.0 0
+1 up 0.0 0.0 0
+1 held 1
+50 down 6.0 4.0 299 0
+0 held 1
+0 held 0
+1 up 8.0 8.0 1
+300 held 1
+299 held 0
+0 down 8.0 6.0 - 0
+301 up 3.0 8.0 1
+50 held 1
+400 down 6.0 5.0 300 1
+50 up 6.0 5.0 0
+0 held 1
+300 held 1
+0 down 5.0 0.0 - 0
+300 cancel
+0 up 6.0 0.0 1
+0 move 8.0 0.0
+0 move 6.0 5.0
+300 down 6.0 0.0 300 0

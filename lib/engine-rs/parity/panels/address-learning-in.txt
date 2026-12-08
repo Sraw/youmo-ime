@@ -1,0 +1,6000 @@
+new
+start f URL 0 a
+seen 
+start f URL 0 a@qq.com
+end 0
+seen a@qq.com
+seen a@qq.com
+seen long
+seen a
+start f URL 1 a
+start f URL 0 long
+end 0
+seen 
+end 0
+seen b
+seen a
+seen 
+seen b
+start f EMAIL 0 unread
+start f EMAIL 0 unread
+seen a@qq.com
+start g null 0 　
+seen long
+start f EMAIL 0 a@qq.com
+start f EMAIL 1 a@qq.com
+start f EMAIL 0 a
+start f EMAIL 0 a
+end 0
+end 1
+start f EMAIL 0 
+start f EMAIL 0 a@qq.com
+seen 　
+start f EMAIL 0 long
+start g EMAIL 0 a
+seen a@qq.com
+start f URL 1 a
+seen a
+seen a
+start f EMAIL 0 
+seen a
+start f EMAIL 0 　
+seen 
+end 0
+start g null 0 
+start f EMAIL 0 a
+seen a
+start g null 0 a
+seen 　
+start f EMAIL 0 　
+new
+new
+start f null 0 b
+seen 
+start f EMAIL 1 b
+start f EMAIL 1 　
+seen 　
+start g EMAIL 0 a
+new
+start f EMAIL 1 b
+start f null 0 unread
+start f EMAIL 0 
+start f EMAIL 0 a
+end 0
+start f EMAIL 0 a
+start f URL 0 unread
+start g EMAIL 0 a
+start f EMAIL 0 　
+seen 
+start f null 0 b
+end 0
+start f EMAIL 0 unread
+seen long
+start f URL 1 a
+new
+seen a
+seen b
+new
+start g URL 0 unread
+seen 　
+seen 　
+seen a
+seen a@qq.com
+seen a@qq.com
+start f null 0 unread
+seen 
+start f EMAIL 0 b
+seen 　
+start f EMAIL 1 a
+start f EMAIL 0 long
+start f EMAIL 0 　
+seen a
+start g EMAIL 0 a
+seen unread
+start f null 0 　
+seen 　
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 a@qq.com
+start f EMAIL 1 a@qq.com
+seen unread
+seen b
+start g EMAIL 0 unread
+start f EMAIL 1 　
+seen a
+start f URL 1 a@qq.com
+seen unread
+start g null 0 unread
+seen a
+seen b
+seen a
+seen a@qq.com
+start f null 1 unread
+new
+seen b
+start f EMAIL 0 b
+start f EMAIL 0 　
+new
+start f EMAIL 0 a
+start f URL 0 
+start g EMAIL 0 a
+start f null 0 b
+start f URL 0 long
+start f EMAIL 0 
+seen a
+start f null 0 unread
+end 0
+start f null 0 unread
+start g URL 0 b
+seen unread
+start g EMAIL 0 a@qq.com
+end 0
+seen long
+seen a@qq.com
+start g EMAIL 1 unread
+start f null 0 a
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 long
+start g EMAIL 0 a
+seen 　
+seen long
+start g EMAIL 1 a@qq.com
+new
+start f null 1 a@qq.com
+start f null 0 　
+seen long
+end 0
+new
+start f URL 0 long
+seen b
+start g EMAIL 0 b
+start f null 1 unread
+seen 　
+end 1
+seen 　
+start f URL 0 a@qq.com
+seen a
+seen 
+start f EMAIL 0 a
+seen b
+start f URL 0 　
+seen long
+seen a
+seen a
+seen a
+seen a@qq.com
+seen a
+end 0
+seen b
+start f EMAIL 0 a
+start f EMAIL 0 
+start g EMAIL 0 a
+new
+seen b
+seen long
+start f URL 0 a
+start g EMAIL 0 a
+seen a
+seen 
+seen a
+start g URL 0 a@qq.com
+start f EMAIL 0 long
+seen long
+start f null 0 a@qq.com
+start f EMAIL 0 
+start g URL 1 b
+seen long
+seen long
+seen unread
+seen unread
+seen 　
+seen a
+start f null 0 long
+start f URL 0 long
+start f EMAIL 0 
+seen a@qq.com
+start g URL 0 a
+start g EMAIL 0 a
+start g EMAIL 1 
+start f EMAIL 0 a
+seen a
+seen a
+start f EMAIL 0 
+seen long
+start g URL 1 b
+new
+end 0
+start f EMAIL 0 unread
+start f URL 0 
+start f null 0 unread
+start f EMAIL 0 unread
+start f URL 0 
+start f EMAIL 0 
+start f EMAIL 1 b
+new
+start f null 0 
+start f EMAIL 0 a@qq.com
+start g EMAIL 0 
+start g EMAIL 0 　
+start f EMAIL 0 a
+start f EMAIL 1 a
+start f EMAIL 1 b
+start f null 0 a
+seen long
+start f EMAIL 0 a
+seen unread
+start f EMAIL 0 long
+start f null 0 
+seen a
+start f EMAIL 0 
+seen a
+seen b
+seen b
+start g EMAIL 0 a@qq.com
+start f EMAIL 0 a@qq.com
+seen a
+seen a@qq.com
+seen a
+start f EMAIL 0 a
+new
+seen a
+seen 　
+seen a@qq.com
+seen a
+start f null 1 a
+seen a
+start f null 1 a@qq.com
+end 0
+start f EMAIL 1 unread
+start f URL 0 
+new
+seen unread
+seen 　
+seen long
+end 0
+seen 　
+start f null 0 a
+new
+start f null 0 
+start f EMAIL 1 b
+start f null 0 
+start g EMAIL 0 a
+end 0
+start f null 0 
+start f EMAIL 0 long
+start f URL 0 a@qq.com
+start f EMAIL 1 
+end 0
+start f EMAIL 0 a
+start g EMAIL 1 long
+start f URL 0 a
+seen a
+start f URL 0 unread
+new
+seen 
+seen a
+end 0
+start f EMAIL 0 
+start g EMAIL 0 b
+seen 
+seen a@qq.com
+end 0
+seen a
+seen 　
+start g EMAIL 1 　
+seen 　
+start g URL 0 a
+start g null 0 a@qq.com
+start g EMAIL 0 long
+start f URL 0 　
+new
+start f EMAIL 0 long
+start f EMAIL 0 a
+seen a
+seen long
+start f EMAIL 0 
+seen a@qq.com
+seen 　
+start f EMAIL 0 long
+start g EMAIL 0 b
+seen 
+start g EMAIL 0 a
+end 0
+seen b
+start f null 1 a
+start f null 0 a
+seen 
+start f null 0 a@qq.com
+seen 　
+seen b
+seen a@qq.com
+seen 
+seen a
+seen a
+new
+seen b
+start f EMAIL 0 　
+start f EMAIL 0 　
+new
+start f URL 0 a@qq.com
+seen a@qq.com
+start f EMAIL 0 b
+start g EMAIL 0 a
+start f EMAIL 0 a@qq.com
+start g EMAIL 0 　
+end 0
+new
+seen a@qq.com
+start g EMAIL 0 　
+start f EMAIL 0 b
+seen 　
+end 0
+start f EMAIL 1 long
+seen a@qq.com
+seen a
+seen a
+start f EMAIL 1 unread
+start f EMAIL 0 a
+seen a@qq.com
+start f EMAIL 0 long
+start g URL 0 a@qq.com
+end 0
+seen long
+seen a
+start f URL 0 　
+seen long
+seen long
+seen b
+end 0
+start g URL 1 a
+seen 
+seen a
+start f URL 0 long
+seen a
+end 0
+seen unread
+new
+seen 
+end 0
+seen 
+start f EMAIL 0 unread
+end 0
+seen unread
+seen a
+seen long
+end 1
+start g EMAIL 0 unread
+start f null 0 b
+start f EMAIL 0 unread
+start g EMAIL 0 b
+start f URL 0 a@qq.com
+start f EMAIL 1 a
+seen 
+seen b
+seen long
+start f EMAIL 0 long
+seen long
+new
+seen a@qq.com
+seen 
+start g URL 0 long
+start f null 1 　
+seen 
+start f EMAIL 0 a@qq.com
+end 0
+start f null 1 unread
+end 0
+end 0
+end 0
+seen long
+new
+seen a
+start f EMAIL 0 long
+start f EMAIL 0 a
+seen unread
+start g EMAIL 0 unread
+start f EMAIL 1 　
+start f EMAIL 0 unread
+start f EMAIL 0 
+start f EMAIL 1 a@qq.com
+start f null 1 unread
+start f URL 0 a
+end 0
+end 0
+end 0
+start g URL 1 a
+seen 　
+start f URL 0 　
+seen 　
+start g null 0 long
+seen a
+start f EMAIL 0 b
+start f null 0 long
+new
+start f URL 0 b
+seen unread
+seen a@qq.com
+start g URL 0 　
+seen a
+start g EMAIL 0 long
+seen b
+seen 
+start g URL 0 
+start f EMAIL 0 b
+start f EMAIL 0 
+seen 　
+seen a@qq.com
+start f EMAIL 0 a
+end 0
+start g EMAIL 0 a@qq.com
+seen 
+start f EMAIL 1 
+seen b
+start f EMAIL 0 unread
+start f null 0 b
+start g EMAIL 0 unread
+end 1
+new
+start f EMAIL 0 b
+seen a
+start f EMAIL 0 　
+start f EMAIL 1 a@qq.com
+seen a@qq.com
+seen a
+seen a@qq.com
+start f null 0 
+end 0
+seen unread
+start f EMAIL 0 long
+start f EMAIL 0 b
+seen 
+seen unread
+start g EMAIL 1 　
+start f EMAIL 0 a
+start g URL 1 a
+start f EMAIL 0 a@qq.com
+seen 　
+end 0
+start g null 0 long
+start f EMAIL 0 　
+new
+start f EMAIL 0 　
+seen 
+start f null 0 unread
+seen 　
+seen a
+start g null 1 　
+start f EMAIL 1 　
+seen unread
+new
+seen long
+end 0
+seen a@qq.com
+start f EMAIL 0 　
+start g EMAIL 1 long
+new
+start g null 0 long
+start f null 0 b
+start g EMAIL 0 
+start g EMAIL 0 a
+start f URL 0 b
+start f null 0 b
+seen a
+start g EMAIL 0 long
+start f EMAIL 0 a@qq.com
+seen b
+new
+start g URL 0 a
+seen unread
+new
+end 1
+seen a
+seen b
+start f EMAIL 0 a@qq.com
+start f null 0 　
+end 0
+seen a
+start f EMAIL 1 a
+end 0
+start g EMAIL 0 b
+start f EMAIL 0 
+start f null 0 long
+seen b
+start f EMAIL 0 
+start f URL 0 
+seen b
+seen unread
+seen b
+seen 
+end 0
+seen long
+end 0
+seen 　
+seen a
+end 0
+new
+start f null 1 
+start f EMAIL 0 a
+end 0
+seen a
+seen 
+seen a
+end 0
+seen long
+start f EMAIL 0 　
+seen b
+seen unread
+start f URL 0 b
+start f EMAIL 0 a
+seen b
+new
+end 0
+new
+start f EMAIL 0 
+start g EMAIL 0 　
+seen a@qq.com
+seen unread
+seen a
+start f URL 0 long
+new
+new
+seen 
+end 0
+start f EMAIL 1 
+seen unread
+start f URL 0 b
+seen a@qq.com
+seen b
+start f null 0 unread
+seen b
+start g URL 0 long
+end 0
+start g EMAIL 1 a
+seen 
+start f EMAIL 0 a@qq.com
+start f EMAIL 1 
+end 0
+start f EMAIL 0 　
+start f EMAIL 0 b
+seen long
+seen long
+start f EMAIL 0 unread
+seen a@qq.com
+start f EMAIL 0 a
+new
+start f URL 0 a@qq.com
+seen long
+seen b
+seen b
+seen a
+seen a
+seen unread
+seen a
+start g EMAIL 0 long
+seen a@qq.com
+seen a
+seen long
+start g EMAIL 0 a@qq.com
+seen unread
+start g URL 0 a@qq.com
+start g EMAIL 0 unread
+start g URL 0 a@qq.com
+start g EMAIL 1 a
+seen unread
+seen unread
+start f EMAIL 1 b
+new
+start f EMAIL 0 b
+start f EMAIL 0 long
+seen unread
+seen a
+start f EMAIL 0 
+seen a
+seen 
+start f URL 0 a
+start f null 1 a
+start g EMAIL 0 a
+start f EMAIL 0 unread
+end 0
+new
+start g EMAIL 0 a@qq.com
+start f EMAIL 0 
+seen long
+start f null 1 a@qq.com
+seen b
+seen 　
+new
+end 0
+start f EMAIL 1 a
+seen unread
+end 0
+start f EMAIL 0 long
+seen unread
+start f URL 0 unread
+end 0
+start f EMAIL 0 a
+seen unread
+start f EMAIL 0 b
+seen b
+new
+start f URL 0 a
+seen 
+seen 
+seen a@qq.com
+seen b
+start g null 0 　
+end 0
+seen a
+seen 
+seen 
+end 0
+start g EMAIL 1 a@qq.com
+start f null 0 a
+start f EMAIL 0 　
+start f URL 1 a@qq.com
+start f null 0 long
+seen a
+end 1
+seen long
+seen a@qq.com
+seen a@qq.com
+new
+end 0
+end 0
+new
+seen a
+end 0
+start g EMAIL 0 　
+start f null 1 　
+end 0
+start f EMAIL 0 b
+end 0
+start f EMAIL 1 　
+seen a
+seen long
+seen a
+start f EMAIL 0 a
+end 0
+start f null 0 b
+end 1
+start g null 0 long
+start f null 0 　
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 long
+end 0
+seen b
+start f EMAIL 0 long
+start g null 1 b
+start f URL 0 b
+new
+start g null 0 long
+start f null 0 a@qq.com
+start f null 1 
+seen long
+seen b
+seen b
+end 1
+start f EMAIL 0 a@qq.com
+seen a
+seen 　
+new
+seen a@qq.com
+start f EMAIL 0 a
+start f null 0 　
+start f URL 1 long
+start g null 1 unread
+start f EMAIL 0 　
+start f EMAIL 0 a
+start f URL 0 long
+seen a@qq.com
+seen a@qq.com
+start f null 0 　
+start f null 0 a
+seen 
+start f URL 0 unread
+start f EMAIL 0 a
+seen a@qq.com
+start f URL 0 a@qq.com
+start f null 0 
+seen a
+end 0
+start f EMAIL 0 unread
+seen unread
+start f EMAIL 1 
+new
+start f EMAIL 1 
+end 0
+start f null 1 　
+start f EMAIL 0 
+start f EMAIL 0 
+seen 　
+start g EMAIL 0 
+start g EMAIL 1 b
+start g null 0 
+seen long
+start f EMAIL 1 long
+seen a@qq.com
+start f URL 0 unread
+start f URL 0 a
+new
+start f URL 0 a
+new
+seen a
+seen b
+start f EMAIL 0 　
+new
+seen a@qq.com
+start f EMAIL 0 a
+seen a@qq.com
+seen long
+start f URL 0 a
+end 0
+start f EMAIL 0 a@qq.com
+seen a@qq.com
+seen a
+seen 
+seen 
+seen b
+end 0
+start f EMAIL 0 a
+start f EMAIL 0 a
+start f null 0 b
+seen 
+start f EMAIL 1 unread
+seen a
+seen unread
+start f EMAIL 0 long
+start f null 0 b
+seen a
+start f EMAIL 0 long
+end 0
+seen a
+start f URL 0 　
+seen unread
+seen unread
+seen 
+seen 　
+seen 
+start g EMAIL 0 a@qq.com
+start f null 0 unread
+start f EMAIL 1 　
+start f null 0 
+end 0
+start g EMAIL 0 
+seen a
+start g EMAIL 0 
+start f EMAIL 1 
+seen 
+start f null 0 b
+seen 　
+seen unread
+seen long
+start f null 0 a
+end 1
+seen a
+start f EMAIL 0 
+seen unread
+start f EMAIL 0 
+start g EMAIL 0 a
+new
+seen a
+seen a
+start f EMAIL 0 b
+seen 　
+start f EMAIL 0 unread
+seen long
+new
+seen long
+start g EMAIL 1 　
+end 0
+seen b
+seen 
+start g EMAIL 0 a
+start f URL 0 unread
+new
+seen a@qq.com
+start f null 0 unread
+start f null 0 
+seen 
+start f EMAIL 0 a
+seen unread
+seen a
+end 0
+seen a
+start g EMAIL 0 a
+new
+start g URL 0 
+seen long
+start f EMAIL 0 a
+start f EMAIL 0 a
+seen 　
+seen a@qq.com
+seen a@qq.com
+seen a
+start g URL 0 b
+seen unread
+start f EMAIL 0 
+start g EMAIL 0 a@qq.com
+seen 
+seen a
+seen a@qq.com
+start f EMAIL 0 　
+seen 
+seen a
+seen a
+start g EMAIL 0 a@qq.com
+end 0
+seen unread
+start g EMAIL 1 a
+start f URL 0 a
+start g EMAIL 0 a@qq.com
+start f URL 0 
+new
+new
+seen a@qq.com
+seen 
+start f EMAIL 0 a
+end 0
+seen 　
+seen a
+seen long
+seen 　
+seen unread
+seen long
+seen b
+start f EMAIL 0 a
+seen a
+new
+start f EMAIL 1 a
+start f null 0 a
+seen 　
+start f EMAIL 0 long
+start f null 0 b
+start g EMAIL 0 a
+new
+seen a
+seen b
+seen a
+start f URL 1 　
+start g URL 0 unread
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 
+start f EMAIL 0 　
+new
+seen b
+seen 　
+start f EMAIL 0 a
+seen 　
+start f EMAIL 1 unread
+seen a
+seen 　
+start f EMAIL 1 b
+seen b
+seen a@qq.com
+seen 
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 unread
+start g EMAIL 0 a
+start f EMAIL 0 a
+new
+start f EMAIL 0 b
+start f URL 0 a
+start g EMAIL 0 a@qq.com
+start g EMAIL 0 unread
+new
+start g null 1 a
+new
+start f EMAIL 1 
+end 0
+seen 　
+new
+new
+seen b
+start f EMAIL 1 a@qq.com
+seen a@qq.com
+start f EMAIL 0 b
+end 0
+new
+seen a
+seen a
+seen a
+end 0
+end 0
+start f null 0 b
+start f URL 0 　
+start f EMAIL 0 　
+end 1
+start g EMAIL 1 a@qq.com
+seen 
+end 0
+start f EMAIL 1 a
+start f URL 0 
+seen a
+start f EMAIL 1 b
+seen unread
+seen 
+seen a@qq.com
+start g URL 0 a
+end 0
+seen a
+seen a@qq.com
+end 0
+start f URL 0 a@qq.com
+end 0
+start f EMAIL 1 a@qq.com
+start f EMAIL 0 b
+new
+new
+end 0
+start f EMAIL 0 b
+start f EMAIL 0 a
+start f EMAIL 0 b
+seen a@qq.com
+start f URL 0 a@qq.com
+start f EMAIL 0 a@qq.com
+seen b
+new
+seen a
+start f EMAIL 0 a
+start f EMAIL 1 
+start f null 0 a
+seen a@qq.com
+start f EMAIL 1 b
+seen long
+start g EMAIL 0 long
+start f EMAIL 0 
+seen long
+seen a@qq.com
+new
+end 0
+seen 　
+seen 　
+new
+start f EMAIL 0 a
+end 1
+seen b
+seen unread
+start f EMAIL 0 
+seen a
+seen a@qq.com
+start f EMAIL 0 a@qq.com
+seen 　
+start f EMAIL 0 b
+start f EMAIL 0 a
+seen 
+start f EMAIL 0 　
+seen a@qq.com
+seen 　
+start f null 1 a
+end 1
+seen a
+new
+seen unread
+start f EMAIL 1 
+seen 
+seen long
+seen a
+seen long
+seen a@qq.com
+seen unread
+seen b
+start f EMAIL 0 unread
+end 0
+start f EMAIL 0 
+seen unread
+start f EMAIL 0 　
+end 0
+start f EMAIL 0 long
+seen long
+start f URL 1 b
+seen a
+start f EMAIL 0 
+end 0
+seen b
+start f URL 1 b
+seen unread
+seen b
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 a
+start f null 0 a
+seen 　
+seen b
+start g EMAIL 0 
+seen a
+start g EMAIL 1 　
+seen a
+seen b
+seen unread
+start g EMAIL 0 　
+seen b
+start f EMAIL 0 b
+seen unread
+seen unread
+start f EMAIL 0 a
+start g EMAIL 0 　
+seen long
+seen a
+seen long
+start f URL 0 　
+seen unread
+start g URL 1 　
+end 0
+start f null 1 b
+seen a
+seen long
+start f null 0 long
+start g null 0 unread
+end 1
+seen b
+start f URL 0 long
+seen a
+end 0
+start f URL 0 b
+end 0
+end 1
+seen b
+seen a
+start g EMAIL 0 a
+new
+seen a
+seen 　
+seen a@qq.com
+start f EMAIL 0 long
+start f EMAIL 1 a
+seen b
+seen 
+start g EMAIL 0 a
+start g URL 1 unread
+start f null 0 a
+seen a
+end 0
+end 0
+seen a@qq.com
+start f EMAIL 0 a
+start g null 0 unread
+start f null 0 a
+seen 　
+end 0
+start g null 0 b
+start f URL 0 a@qq.com
+seen 　
+start f null 0 
+seen unread
+seen 
+seen 　
+new
+start g EMAIL 0 long
+start f EMAIL 0 a
+start f URL 0 b
+end 0
+start f URL 0 a@qq.com
+end 0
+seen long
+seen a
+start g EMAIL 1 a
+new
+seen a
+new
+start g null 0 a
+seen a
+seen a@qq.com
+new
+seen a
+start f EMAIL 0 unread
+start g EMAIL 0 a
+seen unread
+new
+seen b
+new
+new
+new
+seen a
+new
+start f EMAIL 0 　
+seen 
+end 0
+start f EMAIL 0 long
+new
+seen a
+start g EMAIL 1 unread
+end 0
+start f URL 0 a
+seen a@qq.com
+seen unread
+start g null 0 a@qq.com
+start f EMAIL 0 long
+start f URL 0 unread
+end 0
+new
+start f null 1 　
+end 0
+seen b
+seen unread
+new
+seen a
+seen 　
+seen unread
+seen 
+start f URL 1 
+seen 　
+seen 　
+start f null 0 a
+start f EMAIL 0 unread
+seen a@qq.com
+seen b
+start f EMAIL 0 　
+start f EMAIL 0 a
+seen 　
+seen 　
+start f URL 1 a
+seen long
+seen 　
+start f EMAIL 0 long
+end 0
+seen long
+seen a@qq.com
+seen 　
+end 1
+seen a
+end 0
+seen 
+seen a
+start f EMAIL 1 
+start f EMAIL 0 
+seen a
+end 0
+start f EMAIL 0 　
+seen a
+seen long
+new
+start g null 1 b
+seen long
+seen long
+seen a
+start f EMAIL 0 unread
+start f null 1 　
+start f EMAIL 0 unread
+new
+start f null 0 unread
+seen a
+end 0
+start f null 0 long
+end 0
+start f null 0 unread
+end 0
+end 0
+start f EMAIL 0 　
+seen a
+end 0
+start f null 1 　
+seen 
+start f EMAIL 0 unread
+start f URL 0 a@qq.com
+seen a
+end 0
+start f null 0 b
+new
+start g URL 0 long
+seen 　
+end 0
+seen unread
+seen long
+seen a
+seen a
+seen 
+start f URL 0 a@qq.com
+start f EMAIL 0 
+new
+start g EMAIL 1 
+seen 
+start f EMAIL 1 　
+start f null 0 a@qq.com
+seen unread
+start f EMAIL 0 a
+start f URL 0 a
+end 0
+start f EMAIL 0 　
+seen a
+seen 
+end 0
+start f EMAIL 0 a
+start f URL 0 
+start f null 1 long
+start g URL 1 a
+new
+end 0
+start g null 0 a@qq.com
+start f EMAIL 1 long
+start f EMAIL 0 unread
+end 0
+end 0
+start g EMAIL 0 long
+start f URL 0 unread
+start f null 0 unread
+seen a@qq.com
+new
+end 0
+seen unread
+seen unread
+start g EMAIL 0 a
+seen a@qq.com
+start f URL 0 
+seen 　
+end 0
+seen b
+seen 
+seen 　
+seen 
+seen a
+start f null 0 
+new
+end 1
+start g EMAIL 0 a
+seen a
+seen a
+new
+seen 
+start g EMAIL 0 　
+seen a
+seen 　
+new
+seen long
+start f EMAIL 0 b
+seen 
+end 0
+seen 　
+start f EMAIL 0 
+seen b
+start f URL 0 long
+start f EMAIL 1 　
+seen long
+start f EMAIL 0 long
+new
+seen 
+start g URL 0 a
+new
+seen long
+start f EMAIL 0 b
+end 1
+start f URL 0 a
+seen b
+start f URL 0 b
+seen a
+seen a
+seen 
+start g EMAIL 1 b
+start f EMAIL 0 a
+seen b
+start f URL 0 a@qq.com
+start f URL 0 
+seen a
+seen long
+end 0
+end 0
+seen a
+end 0
+start g EMAIL 0 a
+new
+seen unread
+start f null 0 unread
+start f EMAIL 1 b
+start g EMAIL 0 a
+seen long
+seen a
+seen long
+seen a
+seen a
+seen a
+start g null 1 a@qq.com
+seen 
+start g EMAIL 0 unread
+start f URL 1 
+start g EMAIL 1 a@qq.com
+start f EMAIL 1 a
+start f EMAIL 0 unread
+start f EMAIL 1 unread
+start f EMAIL 0 　
+seen a
+start f null 0 
+start f URL 0 
+start f null 0 
+seen a@qq.com
+end 0
+seen b
+new
+start f EMAIL 1 b
+new
+start f EMAIL 0 a@qq.com
+seen a
+seen a
+seen 
+seen b
+start f EMAIL 0 　
+seen a
+start g EMAIL 0 a
+start f EMAIL 0 
+end 0
+start f null 0 a
+start g EMAIL 0 b
+seen b
+start f EMAIL 0 long
+seen a@qq.com
+seen unread
+seen unread
+seen 
+start f EMAIL 0 b
+seen 
+seen unread
+seen b
+seen a
+seen b
+start g URL 0 b
+seen a@qq.com
+start f EMAIL 0 unread
+new
+start f EMAIL 0 long
+seen a@qq.com
+seen a
+start f URL 0 a@qq.com
+seen b
+start g EMAIL 0 b
+start f EMAIL 1 a@qq.com
+start f EMAIL 1 a
+seen a
+seen 　
+seen 
+start f EMAIL 0 long
+seen a
+end 0
+new
+start g EMAIL 0 　
+start f EMAIL 0 　
+start g EMAIL 1 unread
+start f EMAIL 0 b
+start f EMAIL 0 b
+start g EMAIL 0 a
+seen a
+seen a@qq.com
+seen long
+seen b
+seen unread
+start f null 0 a
+end 1
+start g EMAIL 0 a
+new
+start f EMAIL 1 
+start f null 0 
+end 0
+seen b
+seen a
+start f EMAIL 0 a
+new
+start f EMAIL 1 
+start f EMAIL 0 a
+end 0
+seen long
+end 0
+new
+start f EMAIL 0 b
+new
+start f EMAIL 0 b
+start g EMAIL 0 a
+seen b
+seen long
+seen long
+seen unread
+start g EMAIL 0 a
+seen 
+seen b
+seen a
+seen a
+new
+start f EMAIL 0 a@qq.com
+start g null 0 
+new
+start g URL 0 　
+start f EMAIL 0 
+start f EMAIL 1 long
+seen 　
+start f URL 0 unread
+start f EMAIL 1 a
+seen unread
+end 0
+seen 
+seen unread
+start f EMAIL 0 unread
+end 0
+seen 　
+seen a
+seen 
+seen b
+seen b
+seen b
+start f EMAIL 0 b
+seen unread
+start f URL 0 a
+seen b
+start f EMAIL 0 　
+seen a
+start g null 0 b
+seen a@qq.com
+end 0
+new
+seen a
+seen 
+start f null 0 a
+start g null 0 b
+start f EMAIL 0 a
+start f EMAIL 0 long
+start f EMAIL 0 long
+end 0
+seen 
+start f URL 1 a
+seen b
+start f null 0 a
+seen unread
+new
+start g EMAIL 0 b
+start f EMAIL 1 b
+seen long
+start g EMAIL 0 long
+seen long
+seen long
+end 1
+start f URL 0 a
+seen 
+seen a
+end 0
+start f null 0 a
+start f EMAIL 0 a
+seen long
+start f URL 0 unread
+start f EMAIL 0 
+seen unread
+seen a
+start g null 0 long
+end 0
+end 0
+start f null 0 unread
+start g EMAIL 0 
+new
+start f EMAIL 0 b
+start f EMAIL 0 long
+new
+seen 
+seen 　
+start f null 0 a
+end 0
+start f EMAIL 0 
+start f EMAIL 0 long
+seen a
+seen long
+seen a@qq.com
+seen a
+start f null 0 long
+end 0
+start f EMAIL 0 a
+end 0
+new
+seen 　
+start g EMAIL 0 　
+seen 　
+start f URL 0 unread
+seen b
+seen long
+seen a
+seen a@qq.com
+seen a
+start f EMAIL 0 long
+start f EMAIL 1 　
+seen a
+seen unread
+start f URL 0 b
+seen long
+seen a@qq.com
+seen long
+seen 
+new
+seen a@qq.com
+end 0
+seen 
+new
+new
+new
+start f EMAIL 0 
+seen 　
+seen 
+start g EMAIL 0 long
+seen a
+start f URL 0 　
+start g URL 0 a
+new
+new
+seen a
+new
+start f EMAIL 0 b
+seen a@qq.com
+seen unread
+start g EMAIL 1 long
+new
+seen a
+start g EMAIL 0 unread
+seen 
+new
+seen 　
+start f EMAIL 0 long
+seen unread
+seen long
+new
+start f EMAIL 1 　
+start f EMAIL 0 　
+start f EMAIL 1 long
+seen 　
+seen long
+start g null 0 　
+new
+seen long
+seen a
+seen b
+seen a
+seen unread
+end 0
+seen a
+start f URL 0 a
+start g EMAIL 1 b
+start f EMAIL 1 a
+new
+new
+start f EMAIL 0 long
+start f EMAIL 0 　
+start f EMAIL 1 b
+end 0
+seen b
+seen unread
+start f EMAIL 0 　
+seen long
+new
+new
+seen 　
+seen 　
+seen 　
+seen long
+end 0
+seen 　
+start g EMAIL 0 unread
+seen a@qq.com
+seen 
+seen a@qq.com
+seen unread
+start f EMAIL 1 long
+end 1
+seen unread
+seen a@qq.com
+start f EMAIL 0 
+start f EMAIL 0 a@qq.com
+seen 　
+start f EMAIL 0 a
+start f URL 0 long
+start g EMAIL 0 a@qq.com
+start f EMAIL 0 a@qq.com
+end 0
+seen 
+start f EMAIL 0 long
+end 1
+seen a
+start f EMAIL 1 a@qq.com
+seen a
+start f URL 0 a@qq.com
+seen b
+start f EMAIL 1 b
+seen a
+seen unread
+new
+seen b
+start f EMAIL 0 
+seen a
+new
+start g EMAIL 0 
+seen a
+start f URL 1 
+start g EMAIL 1 a
+seen a
+start f EMAIL 0 　
+new
+seen a
+start g URL 0 b
+end 0
+start f EMAIL 0 a
+start f EMAIL 0 　
+seen long
+seen b
+end 0
+seen a@qq.com
+seen a@qq.com
+seen a@qq.com
+start f URL 0 　
+seen 　
+seen 
+start f URL 0 a@qq.com
+seen b
+seen a
+new
+start f EMAIL 0 a@qq.com
+start g URL 0 　
+end 1
+end 1
+end 1
+seen a
+new
+start f URL 1 　
+seen 　
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 　
+end 0
+seen a
+start f EMAIL 0 a
+seen a@qq.com
+start g null 0 a@qq.com
+end 0
+start f EMAIL 0 b
+start f URL 0 
+start f null 0 　
+seen 
+seen 
+seen a
+start g URL 1 a
+new
+start f EMAIL 0 a@qq.com
+start f URL 0 a
+seen 　
+start g EMAIL 0 
+end 1
+seen unread
+seen a
+seen a
+seen a
+start g EMAIL 1 a
+seen b
+seen b
+start f URL 0 a
+start f URL 0 long
+start f URL 0 unread
+start f EMAIL 0 long
+start f EMAIL 0 a
+seen long
+seen a@qq.com
+seen long
+start f URL 0 a
+seen 
+start g EMAIL 0 long
+seen 
+seen unread
+start g EMAIL 0 a@qq.com
+start f EMAIL 0 unread
+start f null 0 b
+new
+seen long
+seen long
+start f EMAIL 0 b
+new
+seen a@qq.com
+seen a@qq.com
+new
+start f EMAIL 0 a
+new
+seen a@qq.com
+seen a
+start f URL 0 　
+seen a
+seen long
+seen long
+start f URL 0 　
+seen a@qq.com
+seen a
+new
+seen a
+start f null 0 a
+start f URL 1 
+new
+seen a
+seen a
+seen unread
+new
+start f EMAIL 0 long
+seen unread
+seen b
+start g EMAIL 0 a
+seen a
+start f URL 0 unread
+seen long
+start f EMAIL 0 b
+seen a@qq.com
+start f URL 0 
+seen unread
+seen 
+new
+seen a@qq.com
+seen a
+seen a@qq.com
+start g EMAIL 0 b
+new
+start g EMAIL 1 　
+seen unread
+seen unread
+start f null 0 　
+start g EMAIL 0 a@qq.com
+start f null 0 a
+seen 
+start f URL 0 long
+seen b
+start f EMAIL 0 a
+seen a@qq.com
+start g URL 0 
+start f EMAIL 1 unread
+seen long
+seen 　
+seen 
+start f EMAIL 0 unread
+start g URL 0 a
+start f null 0 long
+start f null 1 long
+seen a
+seen b
+start f EMAIL 0 a
+start f EMAIL 0 unread
+new
+new
+seen 　
+seen 　
+seen 　
+seen b
+new
+end 0
+seen unread
+seen b
+start f EMAIL 0 a
+end 0
+end 0
+seen 　
+start f EMAIL 0 a
+end 0
+start f URL 0 a
+start f URL 0 a
+end 0
+seen a@qq.com
+start f EMAIL 0 a@qq.com
+start g EMAIL 0 long
+start f URL 1 　
+seen a
+end 0
+start f EMAIL 0 a@qq.com
+start g URL 0 a@qq.com
+seen 　
+start g EMAIL 0 a@qq.com
+start f EMAIL 0 a@qq.com
+seen a
+seen a@qq.com
+start f null 1 a
+seen b
+start f EMAIL 0 　
+seen b
+start f EMAIL 0 b
+end 0
+seen long
+start f null 0 a@qq.com
+seen 　
+start f null 0 
+end 0
+seen a@qq.com
+start f EMAIL 0 long
+start g null 0 
+end 1
+seen a
+seen a@qq.com
+seen 　
+seen a
+seen 　
+start f URL 1 a
+start g null 0 b
+start f URL 0 b
+new
+new
+seen 　
+start f URL 1 unread
+start g EMAIL 0 　
+start f URL 0 unread
+new
+start f EMAIL 0 　
+new
+start f URL 0 a
+new
+start g URL 0 a@qq.com
+end 0
+seen a
+seen b
+seen unread
+seen b
+start f EMAIL 0 a
+seen a@qq.com
+new
+start f EMAIL 0 　
+seen unread
+new
+seen 
+seen unread
+seen a
+seen 
+end 0
+start g URL 0 a
+seen a
+seen 
+seen 
+new
+start f null 1 long
+start f null 0 a
+start g EMAIL 0 a@qq.com
+start f EMAIL 1 unread
+end 1
+seen 　
+start f EMAIL 0 a
+seen a
+start f EMAIL 0 a
+seen a@qq.com
+end 1
+new
+start f EMAIL 0 
+start f null 0 b
+seen a
+start f EMAIL 0 a@qq.com
+seen 
+seen a
+start f EMAIL 1 b
+start f EMAIL 0 　
+start f EMAIL 0 
+seen 　
+start g EMAIL 0 
+start g EMAIL 1 unread
+start f URL 1 unread
+start g EMAIL 0 unread
+seen a
+start g EMAIL 0 　
+start g EMAIL 0 a
+seen a
+seen 
+seen unread
+seen 　
+start f EMAIL 1 
+start f EMAIL 0 
+seen a@qq.com
+seen a
+start g EMAIL 0 　
+new
+start f EMAIL 0 b
+start f EMAIL 0 　
+end 1
+start f URL 0 　
+start f null 0 　
+seen a
+seen a
+start g EMAIL 0 unread
+seen unread
+seen a@qq.com
+start f EMAIL 1 unread
+seen 　
+seen long
+new
+start f null 1 　
+new
+start f EMAIL 0 long
+seen long
+new
+seen long
+seen long
+start f EMAIL 1 
+new
+start g URL 0 a@qq.com
+start f EMAIL 0 a
+seen long
+seen 
+seen long
+end 1
+seen 　
+seen long
+seen long
+start f EMAIL 0 a
+seen long
+seen 　
+end 1
+start f null 0 　
+end 0
+start f URL 0 long
+seen a
+start g EMAIL 0 　
+start f null 0 a
+start f EMAIL 0 　
+start f URL 0 unread
+start f EMAIL 0 a
+end 0
+start f URL 1 
+seen unread
+start f URL 1 b
+seen a
+seen long
+start g URL 1 b
+start g URL 0 a@qq.com
+new
+seen long
+start g EMAIL 0 a@qq.com
+new
+seen long
+start g EMAIL 0 　
+seen b
+start f null 0 a
+seen a
+start f URL 0 unread
+start f EMAIL 0 
+new
+seen a@qq.com
+start g URL 1 b
+start g URL 0 
+end 0
+start f EMAIL 1 b
+start f URL 0 b
+seen a
+start f URL 0 
+seen long
+start f EMAIL 0 unread
+start g null 0 long
+end 0
+new
+start f EMAIL 0 long
+start g URL 1 a
+seen a
+start f EMAIL 0 
+seen 　
+start f null 0 long
+seen unread
+start f EMAIL 1 a
+start f null 0 a@qq.com
+start g EMAIL 0 a
+seen long
+start g null 0 unread
+start g EMAIL 0 unread
+start f EMAIL 0 a
+start f EMAIL 0 a
+start f EMAIL 0 a
+seen b
+seen unread
+start f null 0 b
+start g EMAIL 0 unread
+seen 　
+start g null 0 long
+start g null 0 a
+seen 　
+seen a
+end 0
+start f EMAIL 0 unread
+start f null 1 a
+start f EMAIL 0 a@qq.com
+start f EMAIL 1 a@qq.com
+start f EMAIL 0 a@qq.com
+start g EMAIL 1 a
+seen 
+start f EMAIL 0 a
+start g EMAIL 0 　
+seen unread
+start f EMAIL 1 
+new
+seen a
+seen b
+new
+start f EMAIL 0 unread
+seen b
+start f null 0 a@qq.com
+seen a@qq.com
+end 0
+start g URL 1 　
+seen a@qq.com
+start f EMAIL 0 long
+start g null 0 　
+start f EMAIL 0 a@qq.com
+start f null 0 long
+seen a
+seen b
+seen 
+new
+end 0
+seen 　
+new
+seen a@qq.com
+seen a
+end 0
+start f EMAIL 0 
+seen 　
+start f EMAIL 0 a@qq.com
+start f null 0 a@qq.com
+end 0
+new
+seen 
+seen b
+start f null 0 a
+seen a
+seen 
+start f URL 0 a
+start f EMAIL 0 a
+seen a
+start f EMAIL 0 long
+seen a
+start f URL 0 
+start g URL 0 
+new
+start g EMAIL 0 long
+seen long
+start f EMAIL 1 a@qq.com
+start f null 0 a@qq.com
+start f null 0 long
+new
+seen a
+seen 　
+seen a@qq.com
+seen long
+start f EMAIL 0 
+seen 　
+start f URL 1 long
+seen unread
+start f EMAIL 0 a
+seen a
+start f null 0 a
+end 0
+seen long
+start f EMAIL 1 
+seen a
+seen long
+start g null 0 a
+seen long
+seen long
+seen long
+start g URL 0 a
+new
+seen unread
+seen a@qq.com
+end 0
+start f EMAIL 0 a@qq.com
+end 0
+start f URL 0 long
+seen long
+seen unread
+end 0
+seen 　
+seen long
+seen 
+start f URL 0 a
+start f EMAIL 0 a
+start g EMAIL 1 　
+start f EMAIL 1 a
+seen a
+seen long
+seen 　
+start f null 0 
+seen a
+seen 　
+new
+new
+seen 　
+end 0
+start f null 0 a
+new
+new
+start f EMAIL 0 long
+seen a@qq.com
+seen b
+start f EMAIL 1 
+new
+seen unread
+start f URL 0 　
+end 1
+start g null 0 long
+seen a@qq.com
+start f null 0 　
+seen 
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 
+seen a@qq.com
+seen a
+seen b
+seen long
+start f EMAIL 0 
+end 0
+seen unread
+start f EMAIL 0 　
+start f EMAIL 0 a
+seen b
+seen 
+start f URL 0 
+start f EMAIL 0 long
+start f null 0 a
+seen unread
+new
+seen a@qq.com
+new
+start f EMAIL 0 long
+seen long
+start f URL 0 unread
+start f null 0 unread
+new
+seen a
+seen long
+end 0
+new
+start f null 0 　
+start f EMAIL 0 unread
+seen a@qq.com
+start f EMAIL 1 　
+start f EMAIL 0 long
+new
+start f EMAIL 0 b
+end 0
+seen a
+seen 
+seen a
+start f URL 0 　
+start f EMAIL 0 
+seen a
+seen unread
+start f URL 0 b
+end 0
+end 0
+seen 
+start f URL 0 a
+start f null 0 　
+seen a
+start f EMAIL 1 
+new
+seen 
+start f null 0 long
+start f EMAIL 0 b
+seen unread
+start f EMAIL 0 　
+end 0
+start f EMAIL 0 　
+seen 
+start f null 0 unread
+seen 　
+seen b
+seen a
+start f null 1 a
+start f null 1 a
+start f EMAIL 0 　
+seen a
+seen a@qq.com
+seen long
+start g URL 0 a@qq.com
+seen a@qq.com
+seen b
+seen a
+seen b
+start f EMAIL 0 　
+start g EMAIL 0 a@qq.com
+seen 　
+seen unread
+start f EMAIL 1 a@qq.com
+end 0
+seen a@qq.com
+seen a
+start f EMAIL 0 a
+seen a@qq.com
+start g EMAIL 0 long
+start f null 0 a
+seen a
+seen unread
+start f URL 0 　
+start g EMAIL 0 b
+seen 　
+seen a
+seen long
+seen a@qq.com
+seen long
+seen a@qq.com
+end 0
+start g EMAIL 0 unread
+seen 　
+end 0
+seen a@qq.com
+seen a@qq.com
+seen 
+seen 
+end 1
+start g null 0 long
+seen b
+start f EMAIL 0 long
+seen 
+seen 
+start f EMAIL 0 a@qq.com
+new
+start g EMAIL 1 
+seen a
+seen a
+start f null 1 long
+end 0
+seen a
+start g EMAIL 0 unread
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 unread
+start f null 0 long
+start f URL 0 a@qq.com
+seen 
+seen a
+start g null 1 unread
+end 0
+seen 　
+seen 　
+start f EMAIL 0 a@qq.com
+start g null 0 a
+seen 
+seen unread
+seen a@qq.com
+start g null 1 b
+start g EMAIL 0 a
+start f null 1 a@qq.com
+seen unread
+seen 　
+start f null 0 a
+start f null 1 a
+start f EMAIL 0 
+start f EMAIL 0 long
+seen 
+end 0
+end 0
+seen unread
+start f EMAIL 1 a
+start g EMAIL 0 long
+seen a
+end 0
+new
+seen 　
+start f EMAIL 0 a@qq.com
+seen a@qq.com
+end 0
+start f URL 0 a
+start g URL 0 
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 long
+start f null 0 b
+end 0
+start f EMAIL 0 unread
+seen a@qq.com
+seen b
+seen a@qq.com
+start f EMAIL 1 a
+seen b
+seen a@qq.com
+end 0
+start f EMAIL 1 long
+start f EMAIL 0 　
+seen a@qq.com
+seen 　
+seen a@qq.com
+start f EMAIL 0 long
+start f EMAIL 0 b
+start g null 1 　
+seen unread
+seen long
+start f EMAIL 0 unread
+start f EMAIL 0 a
+seen unread
+seen a
+start f EMAIL 0 long
+seen a@qq.com
+start f URL 0 
+seen unread
+seen a
+start f URL 0 b
+start f EMAIL 0 
+new
+start g EMAIL 1 a
+seen 
+new
+seen 
+seen unread
+seen a@qq.com
+seen 　
+seen b
+start f EMAIL 0 a@qq.com
+seen 　
+start f EMAIL 1 b
+seen 　
+start f EMAIL 0 
+seen long
+new
+seen unread
+end 0
+start f null 0 a
+start f EMAIL 0 long
+start f null 0 a
+seen a
+seen b
+start f null 0 　
+start f EMAIL 0 a
+start f EMAIL 0 　
+end 0
+start f EMAIL 0 a
+seen long
+start f URL 0 a
+start f EMAIL 0 a
+seen 
+end 1
+start f URL 0 b
+start f EMAIL 0 a
+start f EMAIL 1 a
+start f URL 0 a@qq.com
+seen a
+seen a@qq.com
+seen a
+start f null 0 unread
+new
+start g null 0 unread
+seen unread
+start f URL 0 a
+seen long
+end 1
+new
+new
+start f EMAIL 0 a@qq.com
+end 0
+start f EMAIL 0 long
+seen a@qq.com
+start f null 0 a
+new
+new
+start f EMAIL 1 　
+seen a
+start f URL 0 b
+seen a
+seen 
+start f EMAIL 0 b
+start g URL 1 
+seen 
+seen a
+start g EMAIL 1 a
+start f EMAIL 0 a@qq.com
+start g null 0 　
+start f EMAIL 0 
+seen b
+start g EMAIL 0 b
+seen 　
+start g EMAIL 0 a@qq.com
+seen 　
+start f URL 0 　
+seen b
+seen b
+seen unread
+seen long
+seen 　
+seen a
+seen b
+new
+end 0
+seen 
+seen 
+end 0
+new
+start f EMAIL 0 long
+seen a
+seen unread
+end 0
+end 0
+seen a@qq.com
+seen 
+seen a
+start g EMAIL 0 unread
+start g null 0 　
+seen 
+seen 
+start f EMAIL 0 long
+start f null 0 a
+seen 　
+start f EMAIL 1 a
+start g EMAIL 0 b
+start g EMAIL 0 　
+seen unread
+start f EMAIL 0 a
+seen 
+seen a
+seen b
+seen 
+seen long
+seen a
+seen 
+start f null 0 a
+start g null 1 a
+start f null 0 b
+end 0
+seen 
+seen a
+start f EMAIL 0 
+seen 
+start f URL 1 a@qq.com
+seen 
+start f URL 0 a@qq.com
+start f EMAIL 0 a
+start f EMAIL 0 b
+seen unread
+seen a@qq.com
+seen 　
+seen long
+new
+seen a@qq.com
+seen b
+start g null 1 b
+end 0
+seen b
+start f URL 0 a
+end 1
+seen unread
+seen long
+start f EMAIL 0 　
+start f EMAIL 1 a@qq.com
+start f null 0 
+start f EMAIL 0 　
+seen 　
+start f EMAIL 0 a
+start g EMAIL 0 
+seen a@qq.com
+seen 　
+seen 
+seen b
+end 0
+seen b
+seen 　
+start f URL 0 a
+start g EMAIL 0 b
+end 0
+start f URL 0 　
+start g EMAIL 0 unread
+seen 　
+seen b
+seen b
+start f EMAIL 0 
+new
+start f EMAIL 0 b
+seen a@qq.com
+start f null 0 
+start f URL 1 b
+start f EMAIL 0 long
+end 0
+new
+seen a
+start f EMAIL 0 b
+new
+start g EMAIL 0 a
+seen 
+start f EMAIL 0 　
+start f EMAIL 0 a@qq.com
+seen a@qq.com
+start f URL 0 a
+start f URL 0 a@qq.com
+seen unread
+start g EMAIL 0 a
+seen 　
+start f null 0 a@qq.com
+start f EMAIL 1 　
+new
+start f EMAIL 0 unread
+start g URL 0 　
+seen b
+seen 
+seen a
+seen a
+start g null 0 a@qq.com
+seen a
+seen 
+seen a
+start g EMAIL 0 
+start f EMAIL 0 b
+seen a
+start f EMAIL 1 　
+seen a
+start g URL 1 
+start f null 1 unread
+end 0
+seen a
+new
+start f EMAIL 0 b
+start f URL 1 
+seen b
+seen 
+start g URL 0 long
+start f URL 0 b
+seen 
+seen a
+seen 　
+seen unread
+start f EMAIL 0 　
+start f EMAIL 0 unread
+seen b
+seen a
+seen b
+start f EMAIL 0 unread
+seen 　
+start g URL 1 a
+seen 
+start f EMAIL 1 long
+seen 
+start g EMAIL 0 a@qq.com
+seen unread
+seen 　
+seen 　
+start f EMAIL 0 a
+start f EMAIL 0 long
+seen unread
+start g URL 0 long
+start g EMAIL 1 　
+seen unread
+new
+start g EMAIL 1 long
+seen unread
+seen 
+seen a@qq.com
+seen a
+seen 　
+seen a@qq.com
+start f EMAIL 0 a@qq.com
+seen b
+start f EMAIL 0 long
+seen a
+seen a@qq.com
+seen a
+start g EMAIL 1 a
+start f EMAIL 1 unread
+start g EMAIL 0 unread
+seen unread
+start f EMAIL 1 unread
+seen 　
+seen a@qq.com
+start g null 0 　
+start f URL 1 b
+start f URL 1 
+start g EMAIL 1 long
+seen a
+start f null 0 　
+start f EMAIL 0 
+start f EMAIL 0 a@qq.com
+seen a@qq.com
+seen a
+seen a
+start g EMAIL 0 a
+end 0
+start f EMAIL 0 a
+seen unread
+start f EMAIL 1 
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 
+seen a
+start f URL 0 a
+start f EMAIL 0 long
+end 0
+seen 　
+start f null 0 　
+seen 　
+start f EMAIL 0 b
+seen 　
+start g EMAIL 0 a
+end 0
+seen b
+start f URL 0 b
+new
+new
+start g null 1 a
+start f null 0 unread
+seen 
+end 1
+seen 
+start f EMAIL 0 b
+start f EMAIL 0 a
+seen long
+seen b
+start f URL 0 long
+start f URL 0 a
+seen long
+start f EMAIL 1 a
+start f EMAIL 0 a
+seen a@qq.com
+end 0
+start g EMAIL 0 a@qq.com
+end 0
+seen a
+start f URL 0 a
+seen a
+start f EMAIL 1 unread
+seen unread
+start f null 0 a
+start f EMAIL 0 unread
+start f URL 0 unread
+start f EMAIL 0 a@qq.com
+seen b
+start f EMAIL 1 unread
+start f null 0 long
+start f URL 0 unread
+start f null 0 　
+start f null 0 unread
+end 0
+end 1
+start f null 0 　
+end 0
+start f EMAIL 1 long
+seen 
+new
+start f EMAIL 0 unread
+end 0
+seen 　
+start f EMAIL 0 unread
+seen a
+end 0
+start g null 1 a
+start f EMAIL 0 a
+seen unread
+start f URL 0 
+seen a@qq.com
+seen unread
+new
+new
+start f EMAIL 0 b
+seen a@qq.com
+start f EMAIL 0 a@qq.com
+seen a
+seen a
+new
+new
+seen unread
+seen 
+start f EMAIL 0 a@qq.com
+start f null 0 　
+start f null 0 a
+start f EMAIL 1 a
+end 1
+start f URL 0 
+seen 
+end 0
+start g EMAIL 0 b
+seen 
+start f EMAIL 0 unread
+end 0
+start f EMAIL 0 long
+seen a
+start g URL 0 a
+seen 　
+start f URL 0 unread
+start f null 1 a@qq.com
+seen a
+start f URL 0 long
+start f null 0 long
+seen unread
+start g null 0 unread
+seen b
+new
+seen b
+start f null 0 a
+seen a@qq.com
+new
+start g null 0 unread
+seen a
+new
+end 0
+seen long
+seen 
+seen 
+start f EMAIL 1 　
+end 1
+start f EMAIL 0 a
+seen b
+seen unread
+seen long
+seen unread
+end 1
+seen 
+start g URL 0 b
+seen 　
+start f EMAIL 0 a
+seen 
+seen long
+start f URL 0 long
+start f URL 0 a@qq.com
+start g EMAIL 0 unread
+start f URL 0 
+end 1
+seen a@qq.com
+start g EMAIL 0 　
+start f EMAIL 0 b
+seen a
+seen a@qq.com
+seen 　
+seen 
+start f EMAIL 0 b
+start f URL 0 a
+new
+new
+start f EMAIL 0 long
+seen 
+end 0
+start g URL 0 
+seen a@qq.com
+seen b
+seen a
+start f URL 0 b
+start f null 1 a@qq.com
+start f EMAIL 0 
+start f null 0 　
+new
+start f URL 0 　
+start f null 1 a@qq.com
+start f EMAIL 0 long
+seen 　
+seen 
+new
+seen 
+new
+seen b
+end 0
+start g EMAIL 0 　
+end 1
+seen a
+start g null 0 a@qq.com
+start f URL 0 　
+new
+start f null 0 
+start f null 0 a
+start f EMAIL 0 a
+start g URL 0 b
+start g null 0 a
+start f EMAIL 0 long
+end 0
+end 0
+seen a
+new
+start f URL 1 unread
+start f EMAIL 0 　
+seen a@qq.com
+start g EMAIL 0 long
+seen long
+seen unread
+start f EMAIL 1 b
+start f EMAIL 0 unread
+seen b
+start f EMAIL 0 
+seen long
+start f EMAIL 0 
+start f EMAIL 0 a
+start f EMAIL 0 　
+start f null 0 a
+start f EMAIL 0 a
+seen a
+start g EMAIL 0 　
+start f URL 0 a
+new
+seen a
+start f EMAIL 0 
+start g URL 0 　
+start f EMAIL 1 　
+new
+start g null 0 
+seen unread
+start f EMAIL 0 
+start f EMAIL 0 a@qq.com
+start f EMAIL 1 a
+seen a
+seen b
+seen unread
+new
+start f URL 0 unread
+start f EMAIL 0 a
+new
+start g EMAIL 0 long
+start g EMAIL 0 a
+new
+new
+seen a
+start f EMAIL 0 a
+seen a@qq.com
+start f EMAIL 0 a
+start f null 0 long
+seen long
+seen a
+seen a
+end 0
+start g EMAIL 0 a
+start f null 0 long
+seen 　
+seen long
+start g URL 0 unread
+start f EMAIL 0 a
+start f EMAIL 0 a
+seen unread
+new
+seen 
+seen unread
+end 0
+seen a
+seen a
+seen a
+seen a
+start f null 0 unread
+seen a@qq.com
+start f EMAIL 0 b
+end 1
+seen a@qq.com
+start g null 1 b
+new
+start f EMAIL 0 long
+start f null 0 a
+start f EMAIL 0 
+start g URL 0 a@qq.com
+new
+seen 　
+seen 　
+start f null 1 b
+start f EMAIL 1 
+new
+start g EMAIL 0 　
+start f EMAIL 1 a@qq.com
+seen long
+end 0
+seen 
+seen b
+start f null 0 b
+start f EMAIL 0 a@qq.com
+end 1
+new
+seen a
+start f EMAIL 0 
+seen 
+start f EMAIL 0 a@qq.com
+seen 　
+end 0
+start f EMAIL 0 b
+seen a
+new
+start g null 1 long
+seen 　
+end 0
+seen long
+start g null 1 a
+seen unread
+start f EMAIL 0 　
+seen a
+start f EMAIL 0 b
+start f URL 0 b
+seen 　
+start f EMAIL 0 long
+start f EMAIL 1 b
+start f EMAIL 0 
+seen long
+start f URL 0 long
+start f null 0 a
+start g EMAIL 0 a@qq.com
+start f EMAIL 0 long
+end 0
+new
+seen a@qq.com
+start g EMAIL 0 
+seen long
+start f EMAIL 0 　
+start g EMAIL 0 b
+start f null 0 a
+end 1
+start f null 0 a
+seen a
+start f URL 0 unread
+seen a
+end 0
+start f EMAIL 0 b
+new
+seen long
+seen a
+seen long
+start f EMAIL 0 b
+seen a
+new
+seen long
+start f URL 0 long
+seen a
+seen 
+seen unread
+start f EMAIL 0 a
+seen unread
+start f EMAIL 0 a@qq.com
+seen a
+start f null 1 a
+seen 
+start f null 1 unread
+start g URL 0 　
+start g EMAIL 1 long
+seen 　
+start f null 0 
+seen 
+start g null 0 a
+new
+seen 　
+seen long
+seen a
+start f URL 0 long
+seen 
+start f null 0 
+seen a
+start f EMAIL 0 a@qq.com
+end 0
+seen 　
+seen a
+start f EMAIL 0 a
+start f EMAIL 0 unread
+seen 　
+seen 
+start f EMAIL 0 　
+start f EMAIL 1 b
+start f null 1 a@qq.com
+start g null 0 a@qq.com
+seen a
+start f EMAIL 0 unread
+seen a
+start f EMAIL 0 b
+start f EMAIL 0 a
+new
+start f null 0 a@qq.com
+seen a@qq.com
+new
+seen long
+start f URL 0 b
+end 0
+seen a@qq.com
+start f EMAIL 1 a
+end 0
+start f URL 1 b
+new
+seen b
+start f EMAIL 0 a
+seen unread
+seen a
+seen a
+seen a
+start f URL 0 a
+start f EMAIL 0 b
+start f EMAIL 0 long
+seen a
+end 1
+seen 　
+seen unread
+start g EMAIL 0 
+start f EMAIL 1 
+seen b
+seen unread
+end 1
+seen a
+start g EMAIL 0 a@qq.com
+new
+seen a
+seen a
+new
+end 0
+start f EMAIL 0 long
+start f URL 0 b
+seen long
+start g EMAIL 0 b
+seen 　
+seen unread
+start f EMAIL 0 a
+start f EMAIL 0 a
+start f null 1 long
+end 0
+seen long
+seen a@qq.com
+start f URL 0 　
+new
+start f null 1 a@qq.com
+start f null 0 　
+start f null 0 unread
+seen long
+seen a
+new
+start f EMAIL 0 
+start g EMAIL 0 unread
+start g EMAIL 0 b
+seen a
+seen 
+seen long
+seen a
+start f EMAIL 0 a
+seen b
+start f null 0 a@qq.com
+end 0
+start f null 0 a@qq.com
+start f URL 1 long
+end 1
+seen long
+new
+seen b
+seen 　
+new
+seen unread
+start f EMAIL 0 long
+end 0
+seen a
+seen 　
+seen unread
+start f URL 0 
+start f null 0 unread
+seen 　
+seen a
+seen unread
+start f null 1 a@qq.com
+start f EMAIL 0 　
+start f URL 1 
+start f URL 0 a
+seen a@qq.com
+seen long
+start g URL 1 　
+seen unread
+start f URL 1 a
+seen long
+start f EMAIL 0 long
+start f EMAIL 0 
+seen 
+start g EMAIL 0 
+seen 　
+seen a
+start f URL 0 a
+start g null 0 unread
+start f EMAIL 0 a
+start f null 0 
+start f EMAIL 1 a@qq.com
+seen long
+seen b
+seen a
+start f null 0 a
+start f EMAIL 0 a
+start g EMAIL 0 　
+seen a
+start f EMAIL 0 a@qq.com
+seen a
+new
+start f EMAIL 0 long
+seen b
+seen a@qq.com
+seen a@qq.com
+start f EMAIL 0 
+seen 　
+seen unread
+start f null 0 a@qq.com
+start f EMAIL 0 a
+start f EMAIL 1 b
+start f EMAIL 0 
+start f EMAIL 0 unread
+start f null 0 a
+new
+start f null 0 a
+start f EMAIL 0 long
+new
+seen b
+seen a
+start f URL 0 a
+seen a
+seen a
+start g EMAIL 0 unread
+start f null 1 long
+end 0
+seen a
+new
+start f EMAIL 0 　
+start f EMAIL 1 long
+seen 　
+seen long
+start f EMAIL 0 a
+seen a
+seen a@qq.com
+start f EMAIL 1 a
+seen a
+seen a
+start f null 0 b
+start f URL 1 b
+end 0
+start f URL 1 a@qq.com
+start f EMAIL 0 a@qq.com
+end 0
+start f EMAIL 0 b
+seen long
+start f EMAIL 1 unread
+seen a
+seen unread
+seen a
+seen a
+seen unread
+seen 
+start f EMAIL 1 unread
+end 0
+start g EMAIL 0 long
+seen 　
+seen 　
+seen 
+seen 　
+seen long
+seen long
+seen a
+start g EMAIL 1 　
+start f URL 0 unread
+start f null 1 a
+new
+new
+start f EMAIL 1 a
+start f URL 0 　
+start f EMAIL 0 　
+seen 
+start f EMAIL 1 unread
+new
+start f EMAIL 0 
+start f EMAIL 0 long
+start g EMAIL 1 a
+seen unread
+seen 　
+seen a
+start f EMAIL 0 　
+start f EMAIL 1 b
+start f EMAIL 0 
+start f null 0 
+new
+seen 　
+start f EMAIL 0 　
+new
+seen 　
+start f URL 0 
+seen 
+seen b
+start f EMAIL 0 
+seen unread
+start f URL 0 
+seen b
+start f URL 0 a
+end 0
+start g EMAIL 0 unread
+start f EMAIL 0 unread
+start f EMAIL 0 unread
+seen long
+seen a
+seen b
+start g EMAIL 0 long
+seen a
+seen long
+start f EMAIL 1 
+seen b
+seen 　
+seen a@qq.com
+start f EMAIL 0 long
+start f null 0 long
+start f null 1 
+start f URL 1 unread
+seen long
+start f URL 0 a
+end 0
+start f EMAIL 0 long
+seen 
+start f EMAIL 0 b
+new
+seen long
+seen a
+seen unread
+seen 
+start g EMAIL 0 a
+start f EMAIL 1 long
+seen unread
+new
+start f EMAIL 0 unread
+seen b
+start g EMAIL 0 long
+end 0
+start f URL 1 　
+seen b
+start g URL 0 　
+start f EMAIL 0 
+start f EMAIL 1 
+start f EMAIL 0 
+seen long
+seen unread
+seen b
+new
+seen a@qq.com
+start g EMAIL 0 a
+seen a@qq.com
+new
+start f null 0 long
+start g null 0 a@qq.com
+seen a
+seen b
+seen b
+start f EMAIL 0 a
+seen long
+seen 
+start f EMAIL 0 unread
+seen 
+seen a
+seen 
+start f EMAIL 0 long
+seen 　
+seen a
+start g EMAIL 1 　
+seen b
+seen long
+seen a
+start f EMAIL 1 a
+seen 
+start f EMAIL 0 a@qq.com
+seen unread
+seen unread
+start f null 0 
+new
+seen a
+start f URL 0 　
+seen long
+start f EMAIL 0 long
+start f EMAIL 0 long
+start f null 0 unread
+start f null 1 
+start g null 0 b
+seen a
+seen 　
+end 0
+seen a
+start f null 1 　
+new
+seen a@qq.com
+start f URL 0 unread
+seen long
+start f EMAIL 0 a
+seen 　
+start g EMAIL 0 a
+seen a@qq.com
+start f EMAIL 0 
+start f EMAIL 0 　
+start f EMAIL 0 a@qq.com
+start f URL 0 unread
+seen 
+seen a
+start f EMAIL 0 a
+seen 
+start f URL 0 　
+start f null 0 long
+start f EMAIL 0 unread
+start f EMAIL 0 a
+new
+start g EMAIL 0 
+seen 　
+start f EMAIL 0 a@qq.com
+seen long
+seen a
+seen unread
+seen b
+seen long
+seen 
+start f EMAIL 0 　
+start f URL 0 a@qq.com
+new
+seen a
+start f URL 0 　
+seen a
+start f EMAIL 1 a@qq.com
+start f null 0 long
+new
+new
+seen unread
+seen 　
+seen b
+new
+start f EMAIL 0 a@qq.com
+seen long
+start f EMAIL 0 a
+seen 　
+seen a
+start g URL 0 a
+start f EMAIL 0 unread
+seen long
+start g EMAIL 0 unread
+seen a
+seen a@qq.com
+new
+start f EMAIL 0 a
+seen 　
+new
+seen a
+seen long
+start g null 1 
+start f EMAIL 0 b
+start f EMAIL 0 long
+start f EMAIL 0 b
+new
+seen 
+new
+start f EMAIL 0 a
+new
+seen a
+new
+seen b
+start f EMAIL 0 long
+seen a
+end 0
+start f EMAIL 0 long
+start f null 0 a
+new
+start f EMAIL 0 a
+end 0
+seen long
+seen long
+new
+start g EMAIL 0 b
+start g URL 0 unread
+seen a@qq.com
+seen a
+new
+new
+seen long
+start f URL 0 　
+start g EMAIL 1 
+new
+seen a@qq.com
+new
+start g EMAIL 0 　
+seen 
+start f URL 0 　
+new
+start g EMAIL 0 a
+start g EMAIL 0 　
+seen 
+start f URL 0 a
+start f EMAIL 0 　
+seen b
+start f EMAIL 0 a@qq.com
+start f null 1 a@qq.com
+start f EMAIL 0 long
+start f EMAIL 1 
+seen a@qq.com
+seen long
+seen long
+seen 
+seen a@qq.com
+end 0
+seen a
+seen 　
+start g EMAIL 0 　
+end 0
+start f null 0 a
+start f URL 1 a@qq.com
+start f EMAIL 0 a
+start f null 0 a
+start f EMAIL 0 a
+start f EMAIL 0 unread
+seen b
+new
+end 0
+seen 
+start f EMAIL 0 a
+seen a@qq.com
+seen a
+start f URL 0 b
+end 0
+new
+seen unread
+start g URL 0 a@qq.com
+seen 　
+start f URL 0 long
+start f EMAIL 0 a
+seen long
+start g EMAIL 0 　
+seen unread
+end 0
+start g EMAIL 1 long
+start f EMAIL 0 　
+new
+start f EMAIL 1 a@qq.com
+start g EMAIL 0 a
+seen 
+start f null 0 b
+start f EMAIL 0 a
+start f null 0 a
+start f URL 0 b
+seen a@qq.com
+end 0
+start g EMAIL 1 a
+seen a
+seen long
+seen b
+start f EMAIL 0 
+seen long
+start f null 0 b
+seen unread
+new
+start g EMAIL 1 a
+seen 　
+start f EMAIL 1 　
+new
+start g EMAIL 0 
+start g EMAIL 0 　
+start f URL 0 a
+start f EMAIL 1 long
+start f EMAIL 0 　
+new
+start f EMAIL 0 a@qq.com
+seen a
+start g URL 1 b
+seen a
+start f null 0 unread
+start f EMAIL 0 unread
+start f EMAIL 0 long
+seen a
+start f EMAIL 1 unread
+seen b
+new
+seen a
+start g URL 0 　
+start f EMAIL 0 unread
+seen 　
+start f URL 0 a
+seen a
+start g null 0 a
+start f EMAIL 0 
+seen 　
+start f URL 1 
+start f EMAIL 1 　
+seen a
+start f null 1 long
+seen b
+start f null 1 a
+seen long
+seen 
+seen 
+start f null 0 a
+seen unread
+start f EMAIL 0 
+seen long
+seen 　
+seen 
+start f EMAIL 0 long
+start g EMAIL 1 unread
+start g EMAIL 0 b
+start g URL 1 unread
+end 0
+seen unread
+seen b
+start f EMAIL 0 
+seen a
+seen unread
+start f null 0 long
+start f URL 0 long
+start f null 1 a
+start g EMAIL 0 a
+seen long
+start f EMAIL 0 long
+start f EMAIL 1 long
+new
+start f EMAIL 0 　
+new
+end 0
+start g EMAIL 0 
+seen a@qq.com
+seen a@qq.com
+seen long
+start f URL 0 b
+end 0
+start f EMAIL 0 　
+seen 　
+start f EMAIL 0 unread
+seen 　
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 a@qq.com
+start f EMAIL 1 a
+start g EMAIL 0 unread
+start f URL 0 unread
+start g null 0 a@qq.com
+new
+start f EMAIL 0 long
+seen unread
+start f EMAIL 0 b
+end 1
+start f EMAIL 0 unread
+seen a@qq.com
+seen unread
+seen b
+start f EMAIL 1 a
+start g EMAIL 1 a
+seen long
+start g EMAIL 0 
+start f EMAIL 0 a@qq.com
+start g EMAIL 1 
+seen b
+start g EMAIL 0 　
+seen a
+seen long
+start f EMAIL 1 a
+start g EMAIL 0 a
+seen 
+seen long
+seen a
+seen 　
+start f URL 0 
+new
+start f URL 0 　
+new
+seen a
+start f EMAIL 1 a
+seen long
+seen a
+seen a
+seen unread
+new
+seen b
+start f EMAIL 0 a
+seen a@qq.com
+start g EMAIL 1 a@qq.com
+seen 
+seen long
+seen 
+start f EMAIL 0 unread
+seen long
+start f URL 0 a
+seen 　
+seen long
+start f URL 0 unread
+seen b
+seen unread
+seen a
+seen unread
+end 0
+seen 
+seen long
+start f null 1 a
+seen 
+seen a@qq.com
+new
+start f URL 1 a
+start g EMAIL 0 a
+end 0
+new
+seen a
+start f URL 0 b
+seen long
+seen a
+start f EMAIL 0 unread
+start g EMAIL 0 b
+start g EMAIL 0 
+start g null 0 a
+start f null 1 a
+seen b
+start f EMAIL 0 a@qq.com
+seen 　
+start f EMAIL 0 b
+seen a
+start f URL 0 a
+seen b
+end 1
+seen a
+seen a@qq.com
+start f URL 0 
+start g EMAIL 0 a@qq.com
+start f EMAIL 0 a@qq.com
+new
+new
+start f EMAIL 0 unread
+seen b
+start f EMAIL 0 b
+seen b
+start f EMAIL 0 a@qq.com
+seen 
+seen b
+seen a
+start g null 0 a@qq.com
+start f EMAIL 0 　
+seen a
+start g EMAIL 0 　
+end 0
+start f EMAIL 1 b
+seen b
+seen b
+start f URL 0 　
+seen 　
+start f EMAIL 0 unread
+start f EMAIL 0 a
+start f EMAIL 0 a
+start f EMAIL 0 a
+seen 　
+seen unread
+new
+start g EMAIL 0 a@qq.com
+seen long
+start g null 0 unread
+start f EMAIL 0 b
+end 0
+start g URL 1 a
+seen 　
+seen a
+seen a
+seen a
+start f EMAIL 0 
+seen 　
+start f EMAIL 1 a
+start g URL 0 long
+seen long
+start f EMAIL 0 unread
+seen 　
+seen 
+seen a@qq.com
+seen a
+seen b
+start f null 0 unread
+seen unread
+start f null 0 a@qq.com
+seen b
+start f null 0 b
+start f URL 0 a@qq.com
+seen a@qq.com
+seen a
+seen a
+seen a
+start f EMAIL 0 b
+seen a
+seen a
+start f EMAIL 0 a
+seen b
+seen a@qq.com
+start f EMAIL 1 unread
+seen a
+seen a
+seen 
+seen 
+seen unread
+start f URL 0 
+start f EMAIL 0 a@qq.com
+seen a@qq.com
+start g EMAIL 0 a
+seen unread
+start f EMAIL 0 unread
+start f EMAIL 0 　
+seen a@qq.com
+start f EMAIL 0 a
+end 0
+seen unread
+start f EMAIL 0 a
+start f URL 0 a
+new
+seen a@qq.com
+start f null 0 　
+seen unread
+start g EMAIL 1 
+end 0
+seen a@qq.com
+seen 　
+start g URL 0 long
+seen a
+seen long
+seen 　
+start f EMAIL 0 a@qq.com
+start g EMAIL 0 　
+end 1
+seen long
+seen a
+start f EMAIL 1 a@qq.com
+seen a@qq.com
+end 0
+start f URL 0 a@qq.com
+start f EMAIL 1 　
+start f EMAIL 0 a
+seen a
+seen 
+seen unread
+start f EMAIL 0 b
+start f URL 0 
+start f null 0 b
+start g EMAIL 0 unread
+start f EMAIL 0 　
+seen a@qq.com
+seen a
+seen unread
+seen b
+seen b
+seen long
+seen 
+start g EMAIL 0 a@qq.com
+start g null 0 b
+new
+start g URL 0 unread
+end 0
+seen a@qq.com
+new
+seen 
+start f EMAIL 0 b
+seen 　
+end 0
+new
+seen b
+start f EMAIL 0 b
+new
+seen a
+seen a
+seen long
+new
+seen a@qq.com
+seen b
+start f EMAIL 0 long
+end 0
+seen b
+start f URL 0 a@qq.com
+seen a
+seen long
+seen a
+seen unread
+start f EMAIL 0 b
+new
+seen a
+start f null 0 a@qq.com
+seen a
+seen long
+seen a@qq.com
+new
+seen a
+seen long
+start f EMAIL 0 　
+seen b
+seen b
+start f null 0 　
+start g EMAIL 1 unread
+start f EMAIL 1 a
+start g URL 0 a
+seen a@qq.com
+seen 
+seen a
+seen a@qq.com
+start f EMAIL 0 b
+new
+start f EMAIL 0 long
+start f EMAIL 0 a@qq.com
+seen a
+seen b
+start g EMAIL 1 a
+start f URL 0 
+seen b
+seen b
+start g null 0 a@qq.com
+seen unread
+start g EMAIL 0 long
+start g EMAIL 0 a@qq.com
+seen 
+start f null 0 b
+seen a
+start f null 0 long
+seen 　
+start f URL 0 unread
+seen a
+start g EMAIL 0 a@qq.com
+seen long
+seen a
+seen 　
+start f EMAIL 0 unread
+start g EMAIL 0 
+end 0
+start g EMAIL 0 unread
+start g EMAIL 1 
+start f EMAIL 0 　
+seen unread
+start f EMAIL 0 b
+seen 　
+start f URL 0 a@qq.com
+new
+end 0
+start f EMAIL 0 　
+end 0
+seen long
+seen long
+start f URL 0 a
+start f EMAIL 0 　
+seen a
+seen a@qq.com
+start f EMAIL 0 unread
+seen a@qq.com
+seen a@qq.com
+new
+start f EMAIL 0 a
+seen b
+start f EMAIL 0 
+start f EMAIL 0 a
+start f EMAIL 0 a
+end 1
+start g URL 1 long
+seen unread
+seen 　
+start f EMAIL 0 a@qq.com
+start f URL 0 　
+seen a
+seen unread
+start f EMAIL 1 a
+start f EMAIL 0 　
+start f EMAIL 0 a@qq.com
+seen 
+start f URL 0 a
+start f null 0 b
+start f EMAIL 0 unread
+end 0
+seen long
+start f null 0 a@qq.com
+start g EMAIL 0 a
+seen b
+start f URL 0 a
+start f EMAIL 0 a
+start f EMAIL 0 b
+new
+start f null 0 
+start f EMAIL 0 a@qq.com
+seen long
+seen b
+seen a@qq.com
+start f EMAIL 0 a
+start f URL 0 b
+new
+seen long
+seen a
+seen a
+start f null 0 b
+start f EMAIL 0 a@qq.com
+start f URL 0 
+start f EMAIL 0 　
+seen long
+start f EMAIL 0 a
+new
+start f EMAIL 0 a
+seen unread
+seen b
+new
+seen b
+seen long
+start f EMAIL 1 a
+seen a
+new
+start f URL 0 long
+start f EMAIL 0 a@qq.com
+seen a
+seen long
+start g EMAIL 1 a
+start f EMAIL 0 unread
+start g EMAIL 1 a
+start f null 0 　
+seen b
+end 0
+start g URL 1 a
+start f EMAIL 0 unread
+seen a
+seen b
+seen unread
+start f EMAIL 0 b
+new
+seen a
+seen a
+seen a
+new
+seen unread
+start g EMAIL 0 a
+start g URL 0 a@qq.com
+start f URL 1 unread
+start f EMAIL 0 　
+start f EMAIL 1 
+start f EMAIL 0 a
+start f EMAIL 0 a@qq.com
+start f EMAIL 1 a
+new
+start f EMAIL 0 b
+seen 　
+seen unread
+start g URL 0 
+end 0
+seen a
+seen a
+seen 
+seen 
+seen a
+seen long
+seen b
+seen 
+start f EMAIL 0 long
+seen 
+start f null 0 long
+seen unread
+start f EMAIL 0 
+seen a@qq.com
+seen a
+seen b
+seen 
+seen a
+start g null 0 b
+start f EMAIL 1 　
+end 1
+start f null 0 a
+new
+end 0
+start f URL 1 a@qq.com
+seen 　
+seen long
+start f URL 1 
+start g EMAIL 1 a@qq.com
+start f URL 1 a
+seen long
+seen b
+end 0
+new
+seen 　
+seen a
+start g EMAIL 0 long
+end 0
+seen a
+new
+end 0
+start f URL 0 a
+start f EMAIL 1 
+start f null 0 a@qq.com
+seen a@qq.com
+new
+seen unread
+seen a
+end 0
+seen 　
+seen 
+start f EMAIL 0 
+seen 　
+seen 　
+seen a@qq.com
+seen unread
+end 0
+start f URL 1 　
+start g null 0 a
+seen 
+start g URL 0 　
+seen long
+new
+start f EMAIL 0 b
+start f EMAIL 0 long
+start f EMAIL 0 a
+end 0
+start f EMAIL 0 a
+start g EMAIL 0 a
+start f null 0 unread
+seen long
+seen a@qq.com
+start g EMAIL 0 b
+new
+start f EMAIL 0 unread
+seen b
+start f null 0 a
+end 1
+start f URL 0 unread
+start f URL 0 a@qq.com
+start f EMAIL 0 b
+new
+end 0
+seen 　
+seen a@qq.com
+start f EMAIL 1 unread
+end 0
+start f URL 0 long
+new
+start f EMAIL 0 a
+start g EMAIL 0 a
+start f EMAIL 1 a@qq.com
+start f null 1 long
+start f EMAIL 0 long
+seen a
+seen a
+seen 　
+seen long
+seen a@qq.com
+start f EMAIL 0 　
+seen 　
+start f null 0 long
+seen long
+seen a
+seen b
+end 0
+start f EMAIL 0 unread
+start f EMAIL 0 b
+start g EMAIL 0 b
+start f URL 1 b
+end 0
+start f EMAIL 0 b
+start f EMAIL 0 a
+seen a@qq.com
+start f EMAIL 0 
+seen 
+start f EMAIL 0 a
+start f null 0 
+seen a
+start f null 0 a
+start f EMAIL 1 
+start f EMAIL 1 a
+seen a@qq.com
+start f null 0 
+start g URL 0 b
+seen long
+seen 
+seen 
+start f EMAIL 0 
+seen 
+start g null 0 long
+seen a@qq.com
+start f URL 1 b
+start g URL 0 a
+seen a
+start f EMAIL 0 long
+new
+start g EMAIL 0 a@qq.com
+start f URL 0 a
+seen 　
+seen a
+seen 　
+start f EMAIL 0 b
+start f EMAIL 0 long
+seen a@qq.com
+new
+seen long
+start f EMAIL 0 a
+start f EMAIL 0 
+new
+end 1
+start g EMAIL 0 long
+start f URL 0 　
+seen a
+start f EMAIL 0 unread
+start g URL 0 b
+seen long
+seen unread
+seen unread
+start f null 0 a@qq.com
+start f EMAIL 1 a@qq.com
+new
+start f EMAIL 0 a
+seen b
+seen a
+start f EMAIL 0 a
+start f null 0 b
+seen unread
+start f EMAIL 0 a
+end 0
+start g URL 0 long
+new
+start g EMAIL 0 b
+new
+seen b
+start f EMAIL 0 b
+start g EMAIL 0 
+start g URL 1 　
+seen a@qq.com
+seen long
+start g EMAIL 0 　
+start g EMAIL 0 　
+seen unread
+start f null 0 long
+seen 
+seen 
+start f EMAIL 1 a
+seen a
+seen 
+new
+start f EMAIL 0 long
+end 0
+end 0
+start f EMAIL 0 b
+start f EMAIL 0 
+end 0
+start f EMAIL 0 a
+start f EMAIL 0 long
+start f EMAIL 0 a
+start f EMAIL 0 a@qq.com
+seen 
+seen 　
+new
+start f EMAIL 0 long
+start f EMAIL 1 a
+start g URL 0 
+seen a
+start g URL 0 a
+new
+end 0
+new
+seen a
+seen long
+seen unread
+start g URL 0 long
+start g EMAIL 0 a@qq.com
+seen long
+seen b
+start g EMAIL 1 
+start f EMAIL 0 b
+new
+start f EMAIL 0 unread
+seen a
+seen 　
+start f EMAIL 0 　
+seen a@qq.com
+start g URL 1 long
+start f EMAIL 0 a
+seen 
+seen 　
+new
+seen b
+seen 　
+start g EMAIL 0 b
+start f EMAIL 0 b
+start f null 0 long
+seen 
+start f EMAIL 0 a
+seen 
+seen a@qq.com
+seen a
+start f null 0 b
+seen a@qq.com
+seen a
+new
+start f EMAIL 0 　
+seen a
+seen unread
+start f null 0 unread
+new
+start g EMAIL 0 a@qq.com
+start f null 0 　
+end 1
+seen a
+seen 
+seen a
+new
+new
+start f URL 1 a
+end 0
+start f null 0 b
+seen unread
+seen a
+seen long
+start f null 1 a
+start f URL 0 
+seen 　
+start f null 1 a@qq.com
+start f null 0 
+end 0
+start f null 0 
+start g EMAIL 0 
+start f URL 0 long
+start g URL 1 a
+new
+start f EMAIL 0 
+new
+start f EMAIL 0 b
+start f URL 0 　
+new
+start g EMAIL 1 long
+seen b
+start f EMAIL 0 unread
+end 0
+new
+start f URL 1 b
+start f null 0 b
+start g EMAIL 0 long
+seen b
+end 0
+start f null 0 
+seen unread
+end 0
+start f EMAIL 0 a
+end 1
+start f EMAIL 0 
+start f URL 0 a
+start f EMAIL 0 long
+new
+new
+seen a
+seen a@qq.com
+seen 　
+new
+seen 
+seen long
+start f EMAIL 0 long
+end 0
+seen 
+seen long
+start f EMAIL 0 
+start g EMAIL 0 a
+seen b
+seen a
+start f EMAIL 0 a
+start f null 0 
+seen long
+start f null 0 　
+start f URL 0 　
+seen unread
+seen unread
+new
+start f EMAIL 1 long
+seen long
+start f EMAIL 0 a
+start f EMAIL 1 long
+new
+start f EMAIL 0 　
+start g EMAIL 0 a
+seen a
+start g EMAIL 0 a@qq.com
+start f null 0 　
+seen 
+start g EMAIL 0 long
+end 0
+start f EMAIL 0 　
+start f EMAIL 0 　
+start f EMAIL 0 long
+start f URL 0 unread
+start f EMAIL 0 long
+seen b
+seen b
+seen a
+start f null 0 a
+end 0
+start f URL 0 a
+new
+new
+seen 　
+start f null 0 
+seen b
+start f EMAIL 1 a
+start f URL 0 b
+start f null 0 a@qq.com
+start g EMAIL 0 a
+seen a@qq.com
+seen a
+new
+start g EMAIL 0 a
+start f EMAIL 0 long
+seen a
+seen a@qq.com
+seen 　
+start g null 0 long
+seen b
+end 1
+new
+seen 
+end 0
+start f EMAIL 0 　
+start f EMAIL 0 a
+start f EMAIL 0 　
+start f EMAIL 0 a
+start f EMAIL 0 a
+seen 　
+start f null 0 a@qq.com
+start g EMAIL 0 b
+seen 
+start f EMAIL 1 a@qq.com
+seen 
+seen long
+new
+seen a
+new
+start g URL 0 a@qq.com
+start f EMAIL 1 
+seen b
+start f EMAIL 0 b
+start g EMAIL 0 
+start f EMAIL 0 b
+start f EMAIL 0 a
+seen a
+start g EMAIL 1 　
+start g null 0 unread
+seen 
+start g EMAIL 0 
+start f EMAIL 0 a
+start f EMAIL 0 b
+start g EMAIL 0 unread
+start f null 0 a@qq.com
+start f URL 0 a
+start g EMAIL 0 　
+end 1
+start f EMAIL 0 a
+seen 　
+start f null 1 b
+start f null 0 a@qq.com
+start f EMAIL 1 a@qq.com
+start f URL 0 a@qq.com
+start g URL 0 unread
+start g EMAIL 0 a@qq.com
+start f URL 1 a@qq.com
+seen unread
+seen a
+seen a@qq.com
+seen a@qq.com
+start f EMAIL 0 unread
+seen a
+start f null 0 
+new
+start g EMAIL 1 b
+start f EMAIL 1 a
+end 0
+start f EMAIL 0 
+start f EMAIL 0 a
+start f EMAIL 0 a
+start f EMAIL 0 a
+new
+seen a
+start f EMAIL 0 b
+seen a
+start g EMAIL 0 a@qq.com
+end 1
+new
+start f EMAIL 0 unread
+start f URL 0 
+seen 　
+new
+start f EMAIL 1 unread
+end 1
+seen long
+seen long
+new
+start f EMAIL 1 　
+seen unread
+start f EMAIL 0 a
+seen unread
+start f URL 0 long
+seen 
+seen b
+end 1
+seen long
+seen a
+seen b
+end 0
+seen a
+start f EMAIL 0 a
+seen 
+start f EMAIL 0 　
+seen long
+end 1
+start g EMAIL 0 b
+seen 　
+end 1
+start f EMAIL 0 b
+seen 　
+seen a@qq.com
+seen a
+seen 
+seen a@qq.com
+seen b
+start g EMAIL 0 　
+start f EMAIL 0 　
+seen long
+seen a@qq.com
+start f EMAIL 0 a
+seen a@qq.com
+seen 　
+end 0
+seen a@qq.com
+seen a@qq.com
+seen a
+seen 　
+start f EMAIL 1 unread
+seen a
+end 0
+end 0
+start g EMAIL 0 b
+new
+end 0
+start f EMAIL 0 unread
+seen b
+start f EMAIL 1 long
+start f URL 0 a@qq.com
+start f EMAIL 0 a
+seen b
+seen a
+start f URL 0 
+seen 
+end 1
+end 0
+seen 
+seen 　
+start f URL 0 
+new
+start g URL 1 
+start f null 0 a
+seen 　
+start f EMAIL 0 
+seen unread
+start f EMAIL 0 
+seen long
+start f EMAIL 0 　
+start f EMAIL 0 long
+start g EMAIL 0 a
+start f EMAIL 1 b
+seen b
+seen a
+seen 　
+seen a
+end 0
+seen long
+start f null 0 b
+start f URL 0 　
+seen a
+seen long
+start f null 0 
+start g EMAIL 0 
+start f EMAIL 1 unread
+start g null 0 unread
+new
+seen a@qq.com
+start f EMAIL 0 unread
+start f URL 1 long
+new
+start g EMAIL 0 a
+start g EMAIL 0 　
+start f URL 0 unread
+seen 
+end 0
+start f EMAIL 0 unread
+new
+seen long
+start f EMAIL 0 long
+start f null 0 b
+start f EMAIL 0 　
+seen a
+start f URL 1 long
+new
+seen long
+start f EMAIL 1 long
+start g EMAIL 0 a
+start f null 0 　
+seen a
+start f EMAIL 0 a
+start f EMAIL 0 a@qq.com
+seen unread
+seen a
+start f URL 0 long
+seen 
+new
+end 1
+seen a@qq.com
+start f EMAIL 0 a
+start f EMAIL 1 b
+seen 　
+start f EMAIL 0 a
+end 0
+start f URL 0 　
+seen 　
+seen 　
+seen 
+seen a
+seen long
+seen a
+seen b
+new
+start g EMAIL 1 unread
+start f null 1 a
+seen long
+seen a@qq.com
+seen b
+start f null 0 　
+seen a
+end 0
+seen a
+start f EMAIL 0 b
+start g EMAIL 0 unread
+start g EMAIL 0 a
+end 0
+new
+seen a@qq.com
+start f EMAIL 1 unread
+end 0
+seen long
+seen b
+start g EMAIL 0 unread
+seen 　
+start f EMAIL 1 
+start f URL 0 
+seen 　
+seen unread
+seen long
+seen long
+start g null 0 
+start g URL 1 unread
+start f EMAIL 0 
+seen a@qq.com
+start f null 0 a
+start f EMAIL 0 long
+seen a
+end 1
+start f EMAIL 0 a@qq.com
+start g EMAIL 0 a@qq.com
+seen b
+start f null 0 a@qq.com
+seen 　
+seen a@qq.com
+end 0
+seen a@qq.com
+start g EMAIL 0 a
+seen 　
+start f EMAIL 0 unread
+new
+start f URL 1 unread
+seen a@qq.com
+seen a@qq.com
+new
+new
+seen unread
+start f EMAIL 0 unread
+seen long
+new
+seen b
+start f EMAIL 0 　
+seen b
+start f EMAIL 1 a@qq.com
+start f EMAIL 0 
+seen unread
+seen a
+seen a
+start g null 1 a
+start f null 0 　
+seen a
+seen 
+end 1
+start g EMAIL 0 long
+start g EMAIL 0 unread
+start f URL 1 a
+seen a
+seen a
+seen a
+start f EMAIL 0 
+seen 　
+seen long
+seen a@qq.com
+seen long
+start f EMAIL 0 unread
+seen 
+seen long
+seen b
+seen 　
+start f EMAIL 0 a
+start f null 0 long
+seen a
+seen 
+start f URL 0 unread
+seen 　
+start g EMAIL 1 a@qq.com
+start f URL 0 b
+seen long
+new
+start g null 0 a
+new
+end 0
+start g EMAIL 1 a@qq.com
+start f EMAIL 0 long
+seen a
+seen a
+seen 　
+start f EMAIL 0 unread
+new
+seen a@qq.com
+new
+seen 
+seen 
+start f EMAIL 0 
+new
+seen 
+start g EMAIL 0 unread
+seen unread
+start f EMAIL 1 long
+new
+start f null 0 a@qq.com
+start f EMAIL 0 unread
+start f EMAIL 0 　
+end 0
+start g null 0 
+start f EMAIL 0 a@qq.com
+seen 
+start f URL 0 　
+seen unread
+seen unread
+seen 　
+new
+seen a
+seen a@qq.com
+start f EMAIL 0 a
+new
+start g null 1 
+start g EMAIL 1 a
+seen b
+start g EMAIL 0 a@qq.com
+seen 
+seen 　
+seen a
+end 0
+seen a@qq.com
+seen 
+start f EMAIL 0 b
+seen unread
+seen 　
+start g EMAIL 0 a
+start f EMAIL 0 b
+seen a
+start f null 0 long
+start f EMAIL 0 
+new
+seen a
+end 1
+seen 
+seen a
+end 0
+end 0
+seen unread
+end 0
+end 0
+start f EMAIL 0 　
+seen 
+seen a
+seen a
+end 0
+start f EMAIL 0 
+end 1
+seen a
+seen a@qq.com
+seen long
+start f EMAIL 0 
+seen a
+seen a@qq.com
+seen a@qq.com
+seen 
+start f EMAIL 0 a
+seen a
+start f null 0 a@qq.com
+new
+seen 
+seen a@qq.com
+start f EMAIL 0 a
+start f null 0 b
+new
+seen b
+seen a
+seen 　
+seen 
+end 0
+start f EMAIL 0 　
+start f URL 0 a
+new
+seen a
+seen a
+seen 　
+seen 
+seen a
+start g URL 0 a
+start f EMAIL 0 
+start f EMAIL 0 a@qq.com
+seen a@qq.com
+start f EMAIL 0 long
+start f URL 0 a
+start f EMAIL 0 unread
+new
+seen long
+start g EMAIL 0 　
+start f URL 0 b
+start g null 0 long
+start f EMAIL 0 a@qq.com
+start f null 0 unread
+start g EMAIL 0 　
+seen unread
+end 0
+end 1
+seen 　
+start f EMAIL 1 long
+start f URL 0 unread
+seen a
+seen 
+seen long
+seen 　
+seen 
+seen 
+start f null 0 b
+end 0
+start f URL 1 unread
+seen a
+start g URL 0 
+start g EMAIL 0 a
+start g URL 0 b
+start g EMAIL 0 　
+seen long
+seen a@qq.com
+start f null 0 
+end 0
+start f EMAIL 0 a@qq.com
+seen a
+start f URL 0 unread
+start g EMAIL 0 long
+start f EMAIL 0 　
+seen 　
+start f URL 0 a
+seen long
+seen 　
+start f null 0 a
+end 1
+seen 　
+new
+seen long
+start f null 0 a
+seen unread
+start f EMAIL 0 a@qq.com
+end 0
+start g URL 1 b
+seen a
+seen b
+seen 
+seen a
+start g null 1 b
+start g null 0 b
+start f EMAIL 0 long
+start f EMAIL 0 　
+seen 　
+seen 　
+seen 
+start f URL 0 long
+seen 
+start g URL 0 a@qq.com
+end 0
+start f EMAIL 0 　
+start f URL 1 b
+start f EMAIL 0 　
+seen 
+start g EMAIL 1 a
+new
+seen unread
+seen 
+start f EMAIL 0 unread
+new
+start g URL 0 a@qq.com
+seen 　
+start f EMAIL 1 b
+seen a
+seen long
+seen b
+end 0
+start f EMAIL 0 a
+end 0
+start f URL 0 a@qq.com
+seen a
+seen long
+start f URL 0 
+seen 　
+seen long
+seen a
+seen 　
+seen b
+seen 
+start f null 0 a@qq.com
+end 0
+seen b
+start f EMAIL 0 
+start f EMAIL 0 long
+seen a@qq.com
+seen b
+start f URL 0 　
+start f URL 0 a
+start f EMAIL 0 unread
+seen b
+seen long
+seen unread
+seen a@qq.com
+start f EMAIL 0 long
+seen a@qq.com
+start f EMAIL 0 long
+start g EMAIL 0 　
+start f null 0 
+seen b
+seen 
+end 0
+seen a
+end 1
+end 0
+start f EMAIL 0 　
+seen a@qq.com
+new
+seen a@qq.com
+end 0
+end 0
+seen a
+start f EMAIL 0 
+seen a
+seen unread
+end 0
+new
+start f EMAIL 1 
+new
+new
+seen 　
+end 0
+start f EMAIL 1 a
+new
+end 0
+seen unread
+start f EMAIL 0 　
+start f URL 0 　
+start f null 0 unread
+start f EMAIL 0 a@qq.com
+seen unread
+start f URL 1 　
+seen a@qq.com
+seen unread
+seen unread
+start f EMAIL 0 a
+seen a@qq.com
+seen long
+seen b
+seen a
+end 1
+start f EMAIL 0 long
+seen b
+seen a
+start g null 0 a
+start f EMAIL 0 long
+start g null 1 a@qq.com
+seen a
+start g URL 0 a
+seen 　
+start f EMAIL 0 a
+end 0
+start f null 0 
+seen 　
+seen a@qq.com
+start f EMAIL 0 unread
+seen a
+seen unread
+start f EMAIL 0 long
+start g null 0 　
+start g URL 0 unread
+seen long
+seen 　
+seen a
+start f EMAIL 0 b
+seen a
+seen 
+seen long
+seen a
+start f EMAIL 0 a
+seen 
+start f URL 0 unread
+start f null 0 unread
+start g EMAIL 1 a
+seen 　
+seen unread
+end 0
+seen b
+seen a
+start f URL 0 
+end 1
+new
+start f EMAIL 0 
+seen 
+start f null 0 a@qq.com
+start f EMAIL 0 　
+seen b
+start g null 0 unread
+seen a
+seen unread
+start f EMAIL 0 a
+seen a
+seen a@qq.com
+new
+end 1
+start f EMAIL 0 b
+seen long
+seen a
+start f EMAIL 0 a@qq.com
+seen a@qq.com
+end 1
+start g URL 0 a
+start f EMAIL 0 b
+seen a
+start g null 0 a@qq.com
+seen b
+start f EMAIL 0 
+start f EMAIL 0 　
+start f EMAIL 0 　
+seen long
+seen b
+seen a@qq.com
+seen unread
+seen b
+end 0
+start f EMAIL 1 long
+new
+start f EMAIL 0 
+start f null 0 a
+seen long
+seen a
+end 0
+seen 　
+start g EMAIL 0 a
+seen 　
+seen a
+seen b
+seen a
+start f EMAIL 0 b
+start g EMAIL 1 unread
+seen long
+end 0
+seen 
+seen unread
+seen unread
+start f EMAIL 0 a
+seen 　
+start f null 0 b
+start f null 0 a
+start f EMAIL 0 
+seen a
+seen 　
+seen 
+start f null 0 b
+start f EMAIL 0 b
+start f EMAIL 1 a
+start f EMAIL 0 a
+seen 
+seen unread
+seen long
+end 0
+seen a
+new
+start g EMAIL 0 a
+seen 　
+start f EMAIL 0 unread
+seen b
+start f EMAIL 0 b
+start f EMAIL 0 unread
+seen a
+new
+start g EMAIL 1 long
+seen a
+seen b
+seen 
+new
+start g null 1 b
+new
+seen a
+start f EMAIL 0 unread
+seen a@qq.com
+start f null 0 　
+seen b
+seen 
+seen long
+seen a
+start f URL 0 　
+new
+seen unread
+seen b
+seen long
+seen b
+seen unread
+seen 
+end 0
+seen 　
+start f EMAIL 0 unread
+start g null 1 　
+seen a
+seen 
+seen a@qq.com
+start f EMAIL 0 b
+end 0
+seen 　
+start f null 0 　
+start g null 0 　
+start f EMAIL 0 a@qq.com
+seen a
+start f EMAIL 0 unread
+seen unread
+start f EMAIL 1 long
+start f EMAIL 0 long
+start f EMAIL 0 
+start f EMAIL 0 long
+start f EMAIL 0 a
+seen 
+start f EMAIL 0 long
+seen b
+seen a@qq.com
+start f EMAIL 0 a
+start f EMAIL 0 a
+end 0
+end 0
+seen a
+end 0
+seen 　
+start f URL 0 b
+start g EMAIL 1 a@qq.com
+start g URL 0 a
+start g URL 0 a
+seen a
+seen long
+seen long
+seen a
+start g EMAIL 0 b
+start f URL 1 a@qq.com
+seen unread
+new
+start f EMAIL 0 long
+end 0
+seen 　
+start f EMAIL 0 long
+seen a
+new
+start f EMAIL 0 b
+seen 　
+start f EMAIL 0 unread
+start f EMAIL 1 b
+start g EMAIL 0 a
+start f EMAIL 1 b
+seen 
+new
+start f EMAIL 0 a
+seen a
+seen a
+start f EMAIL 0 　
+start f null 0 
+start g URL 1 
+start f EMAIL 0 
+start f EMAIL 0 a@qq.com
+start g EMAIL 1 
+seen long
+start f null 0 a@qq.com
+start f EMAIL 0 a
+seen a@qq.com
+seen long
+seen 　
+start f URL 1 a@qq.com
+start f EMAIL 0 
+new
+seen a@qq.com
+seen a@qq.com
+seen 
+end 0
+start f EMAIL 1 b
+start f null 0 
+new
+start f EMAIL 0 long
+start g EMAIL 0 　
+start g null 0 b
+start f null 0 long
+seen 　
+new
+seen long
+start f EMAIL 0 long
+end 1
+seen a@qq.com
+start g EMAIL 1 　
+seen long
+seen a
+start f EMAIL 1 long
+seen b
+start f null 1 long
+seen a
+seen unread
+seen 　
+start f EMAIL 0 long
+start f EMAIL 0 　
+start g URL 1 a@qq.com
+start f null 1 
+seen long
+start f URL 0 
+start g null 0 a@qq.com
+start f EMAIL 1 b
+start f EMAIL 0 a
+new
+start f EMAIL 0 　
+seen b
+end 0
+start f EMAIL 0 unread
+start f EMAIL 0 
+end 1
+seen 
+seen a@qq.com
+start g URL 0 a
+start f EMAIL 0 unread
+seen a@qq.com
+start f EMAIL 1 long
+start f null 0 a@qq.com
+start g EMAIL 1 a
+start f EMAIL 0 a
+end 0
+end 0
+start f EMAIL 0 long
+start g EMAIL 0 a
+seen a
+start f EMAIL 0 a
+seen a@qq.com
+new
+seen a@qq.com
+start f EMAIL 0 　
+start g URL 0 unread
+end 0
+start f EMAIL 1 　
+new
+seen 
+start f EMAIL 0 a@qq.com
+seen a
+start g EMAIL 1 a@qq.com
+start f EMAIL 0 
+seen a
+seen a
+start g URL 0 unread
+seen unread
+seen b
+seen 　
+seen 　
+seen 
+start g EMAIL 1 unread
+start f EMAIL 0 b
+start f EMAIL 0 b
+start g EMAIL 0 a@qq.com
+end 0
+start f EMAIL 0 a
+new
+seen unread
+start g URL 1 a@qq.com
+start f EMAIL 1 unread
+seen long
+new
+start g EMAIL 0 
+seen a
+new
+seen 　
+end 0
+seen 　
+seen unread
+seen b
+seen long
+seen a
+seen 　
+seen 　
+seen a
+start f EMAIL 0 b
+start f null 1 　
+start g EMAIL 1 a
+start f EMAIL 0 unread
+seen long
+seen long
+seen a
+seen a@qq.com
+seen 　
+start f EMAIL 1 　
+new
+start f EMAIL 0 unread
+seen long
+start f EMAIL 0 a
+seen 
+start f EMAIL 1 a@qq.com
+start f EMAIL 1 unread
+start f URL 0 a@qq.com
+seen long
+seen 
+start f EMAIL 0 a
+start f EMAIL 1 
+seen 　
+start g EMAIL 1 long
+start g EMAIL 0 long
+start g EMAIL 0 b
+start g EMAIL 1 long
+start g EMAIL 0 unread
+seen a
+seen a
+seen b
+start g EMAIL 0 a@qq.com
+start f EMAIL 1 long
+seen b
+seen a@qq.com
+start g EMAIL 0 a
+seen a@qq.com
+seen b
+end 0
+start f EMAIL 0 long
+start f EMAIL 0 unread
+start g EMAIL 0 a@qq.com
+seen a
+start f URL 0 　
+new
+start g EMAIL 1 a@qq.com
+seen b
+seen a@qq.com
+seen a
+new
+start g EMAIL 0 b
+seen long
+start g EMAIL 0 b
+start f null 1 a
+start f EMAIL 0 a
+seen 
+seen 
+start f null 1 
+end 1
+start g null 0 unread
+seen unread
+start f null 1 　
+seen 　
+end 0
+start f EMAIL 0 　
+seen unread
+start g EMAIL 0 a@qq.com
+start g null 0 b
+seen a@qq.com
+new
+seen unread
+start g null 0 b
+seen a
+end 0
+seen 
+end 0
+end 0
+seen a@qq.com
+start f EMAIL 1 a
+start g EMAIL 0 　
+seen 　
+new
+seen unread
+seen a
+start f null 0 
+seen a
+new
+end 0
+new
+seen a@qq.com
+start f URL 1 a
+seen a@qq.com
+start f EMAIL 0 b
+end 0
+seen 
+seen a
+new
+start g URL 0 unread
+seen a@qq.com
+end 0
+seen unread
+start f EMAIL 0 　
+start g EMAIL 1 a
+start f null 1 a
+start g EMAIL 1 　
+seen 　
+start g EMAIL 0 a
+seen b
+start f EMAIL 1 unread
+seen b
+seen a
+seen b
+start f EMAIL 1 unread
+seen b
+start g null 1 
+seen a
+seen a@qq.com
+start f null 0 long
+seen a
+start f EMAIL 1 
+new
+seen a@qq.com
+seen b
+seen a@qq.com
+start f null 0 unread
+start f URL 0 　
+seen a@qq.com
+start g EMAIL 0 a@qq.com
+new
+start f EMAIL 0 a@qq.com
+seen a
+new
+seen 
+start g URL 1 
+seen unread
+seen 　
+seen a@qq.com
+end 0
+seen a
+start f URL 0 long
+seen a@qq.com
+start f null 1 a
+start f null 0 　
+seen 
+start f URL 1 　
+new
+seen 　
+seen b
+seen 　
+end 0
+seen 
+new
+start g URL 0 a
+seen unread
+start f EMAIL 0 　
+start f EMAIL 0 b
+start f EMAIL 0 a@qq.com
+seen a
+new
+seen unread
+start g EMAIL 0 a@qq.com
+end 0
+start f EMAIL 0 long
+start f EMAIL 1 unread
+seen unread
+seen 　
+seen b
+start f null 0 a@qq.com
+seen a
+seen 
+seen 　
+seen 　
+end 0
+start f EMAIL 0 　
+start g EMAIL 0 a@qq.com
+end 1
+start f null 0 long
+start g URL 0 a
+seen a@qq.com
+start f URL 0 
+seen long
+start f EMAIL 0 a
+start f EMAIL 0 　
+start f null 0 long
+seen a
+start g null 0 a
+start f null 0 a
+start f URL 1 a@qq.com
+seen long
+seen 　
+start f URL 1 a
+start g EMAIL 0 　
+new
+seen 
+start f URL 0 unread
+seen a
+start f URL 0 a
+seen 　
+seen 　
+seen 
+seen 　
+seen 
+seen unread
+seen long
+seen 　
+new
+seen 
+seen b
+seen a@qq.com
+end 1
+seen a
+seen b
+seen 　
+end 0
+seen 
+start f EMAIL 0 　
+start f EMAIL 0 b
+seen unread
+new
+seen 
+seen a
+seen long
+seen a
+seen 　
+start f EMAIL 0 a@qq.com
+seen unread
+start f EMAIL 0 a
+seen a
+seen a@qq.com
+start g URL 0 a
+seen long
+end 0
+new
+start f null 1 b
+start g EMAIL 0 long
+end 0
+start f EMAIL 0 b
+start f EMAIL 0 a@qq.com
+new
+start f EMAIL 0 a
+seen long
+start f EMAIL 0 a
+start g EMAIL 0 　
+end 0
+seen unread
+seen 
+start g URL 0 a
+new
+seen 　
+start f EMAIL 0 a@qq.com
+seen long
+seen a@qq.com
+seen 
+seen unread
+end 1
+start f EMAIL 1 unread
+new
+end 0
+seen long
+seen unread
+start f URL 0 
+seen 　
+seen b
+seen a
+start f EMAIL 0 b
+seen 　
+end 0
+end 0
+new
+seen a
+end 0
+seen a@qq.com
+seen unread
+start g URL 0 a
+start f EMAIL 0 
+start f URL 0 a
+seen unread
+end 0
+end 0
+start f URL 1 
+seen 　
+seen unread
+end 0
+start f EMAIL 0 a
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 a
+start g EMAIL 0 b
+start g EMAIL 0 
+start f EMAIL 0 long
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 
+start f URL 0 　
+seen a@qq.com
+new
+new
+start f null 0 a
+seen unread
+seen a
+start g URL 0 a
+start g null 0 a@qq.com
+start g EMAIL 0 a@qq.com
+start g URL 1 a
+end 0
+new
+seen a
+end 1
+start f EMAIL 0 
+start f null 0 a
+start f null 0 a
+start f null 0 a@qq.com
+end 0
+start f URL 0 a
+seen long
+new
+start f EMAIL 1 long
+start f null 0 b
+start f null 0 b
+start f EMAIL 0 a@qq.com
+end 1
+seen long
+seen long
+seen b
+new
+seen 
+end 0
+start g URL 1 a
+new
+seen a
+start f EMAIL 0 a
+start g EMAIL 0 a@qq.com
+start f URL 0 a
+seen long
+start f EMAIL 0 
+seen b
+seen b
+new
+end 0
+end 0
+seen unread
+end 0
+start g EMAIL 1 unread
+seen 　
+end 1
+new
+start g EMAIL 0 a
+start f URL 0 unread
+seen a
+seen 　
+seen 
+start f EMAIL 0 long
+seen unread
+seen a
+start f URL 0 b
+start f EMAIL 0 long
+seen long
+seen a@qq.com
+start f EMAIL 0 b
+new
+seen a@qq.com
+start f URL 1 　
+seen a
+start f EMAIL 0 a
+seen a
+end 0
+seen 　
+seen 　
+end 0
+end 0
+seen long
+start f URL 0 a
+seen a@qq.com
+start f EMAIL 0 
+start f EMAIL 1 　
+start f null 0 long
+new
+start f EMAIL 1 　
+seen a
+end 1
+start f null 0 long
+seen a
+start f EMAIL 0 　
+start f EMAIL 0 a
+seen unread
+start f EMAIL 0 a
+start f EMAIL 0 b
+new
+start f null 0 b
+seen a
+seen a@qq.com
+start f EMAIL 0 a
+seen 
+seen a
+end 0
+start f URL 0 a
+seen b
+seen long
+seen unread
+start f null 0 a@qq.com
+seen a
+start g EMAIL 1 unread
+start g URL 0 a
+start f EMAIL 1 unread
+seen a
+start f EMAIL 0 b
+seen 　
+new
+seen a@qq.com
+start f null 0 unread
+start f URL 0 long
+start g URL 0 unread
+seen a@qq.com
+seen a
+seen b
+seen b
+seen 　
+seen b
+start g EMAIL 0 　
+start f null 0 a
+start f EMAIL 0 a
+seen a@qq.com
+seen a
+start g EMAIL 1 a
+seen 
+seen unread
+seen b
+seen a
+start f EMAIL 0 b
+seen 　
+start f null 1 a@qq.com
+start g URL 0 long
+start f URL 0 long
+start f EMAIL 1 unread
+seen a@qq.com
+start g EMAIL 1 unread
+seen a
+seen 
+end 0
+start g URL 0 
+seen a
+start f URL 0 unread
+start f EMAIL 0 a
+start f EMAIL 0 a
+new
+seen 
+start f EMAIL 0 long
+seen a
+start f null 0 a
+start f EMAIL 0 a@qq.com
+seen long
+seen a
+seen long
+seen b
+end 0
+end 0
+seen a@qq.com
+seen long
+end 0
+start f null 0 b
+seen b
+seen b
+seen a
+start f EMAIL 0 b
+seen a
+seen 　
+start f EMAIL 0 unread
+seen a
+seen unread
+seen b
+seen a
+start f EMAIL 1 unread
+start f EMAIL 0 unread
+start f null 0 
+start f URL 0 b
+seen long
+start f URL 0 b
+seen 
+start f EMAIL 0 　
+start g null 0 
+start f EMAIL 0 long
+seen 
+end 0
+seen b
+start f EMAIL 0 long
+end 1
+start f EMAIL 0 a
+start f null 0 a
+seen a@qq.com
+seen a
+start f EMAIL 0 b
+seen a
+seen a
+seen a
+seen 
+start f URL 0 a
+new
+start f EMAIL 0 　
+start f EMAIL 0 
+new
+seen a@qq.com
+start f null 0 unread
+start f EMAIL 0 a@qq.com
+seen 　
+start f EMAIL 0 unread
+seen a@qq.com
+new
+seen long
+start f EMAIL 0 long
+end 0
+seen a@qq.com
+start f EMAIL 1 a@qq.com
+start f EMAIL 0 　
+seen b
+seen a
+seen a
+start f EMAIL 1 　
+seen long
+seen a
+start f null 0 a@qq.com
+seen a@qq.com
+start g EMAIL 1 a
+end 0
+start f EMAIL 0 a
+start g EMAIL 0 a
+start f EMAIL 0 
+start g EMAIL 0 　
+start f EMAIL 0 a
+start g EMAIL 0 a
+start g URL 0 a
+seen b
+new
+start f EMAIL 0 b
+seen a
+end 0
+seen 　
+new
+start f EMAIL 0 
+seen 　
+start g null 0 a
+start f EMAIL 0 long
+seen long
+start f URL 0 a
+end 0
+start f EMAIL 0 a
+seen long
+start g URL 0 
+start f null 0 unread
+start f EMAIL 0 b
+start f EMAIL 1 a
+start f null 0 a@qq.com
+seen unread
+new
+start f EMAIL 1 unread
+start f EMAIL 1 b
+new
+start f URL 0 a@qq.com
+seen 　
+seen unread
+end 0
+seen b
+seen long
+seen a
+seen b
+start f EMAIL 0 a@qq.com
+seen a
+seen 
+start g EMAIL 0 
+start f null 0 unread
+start g URL 0 a
+new
+seen a@qq.com
+seen 　
+new
+end 0
+start f EMAIL 0 b
+seen b
+seen unread
+start g EMAIL 1 　
+start f URL 0 
+seen a
+start f URL 0 
+seen a@qq.com
+start f EMAIL 0 a
+start f EMAIL 0 a@qq.com
+start g EMAIL 1 long
+seen b
+start g null 0 long
+end 1
+new
+start g EMAIL 0 long
+seen 
+start g EMAIL 0 a
+seen a
+seen 
+seen b
+seen unread
+start f EMAIL 1 b
+seen a
+start f EMAIL 1 a@qq.com
+start g EMAIL 0 　
+start f null 1 long
+start g EMAIL 0 unread
+start f null 0 a@qq.com
+start f EMAIL 1 a
+start f EMAIL 0 a@qq.com
+seen long
+seen 
+start g URL 0 a
+seen a
+seen b
+seen 　
+end 1
+start f EMAIL 1 a
+seen long
+start f EMAIL 0 b
+start f EMAIL 0 a
+start f EMAIL 0 a
+start f URL 0 long
+start f EMAIL 0 unread
+new
+new
+seen unread
+start f EMAIL 0 a@qq.com
+seen 
+end 0
+start f URL 0 long
+seen long
+start g URL 0 a@qq.com
+seen 
+new
+seen long
+seen a
+seen 
+start f EMAIL 1 a@qq.com
+seen a
+start f EMAIL 1 long
+start f null 0 a
+start f EMAIL 1 　
+seen long
+start g EMAIL 0 a
+seen a@qq.com
+start f EMAIL 0 unread
+seen 　
+start f EMAIL 0 a
+seen long
+start f URL 0 long
+seen a@qq.com
+end 0
+start f EMAIL 0 a
+seen a
+seen b
+seen a@qq.com
+start f EMAIL 0 a@qq.com
+start g null 0 unread
+seen unread
+start f null 1 a@qq.com
+start f EMAIL 0 
+start f EMAIL 0 
+new
+start f URL 0 a
+start f EMAIL 0 unread
+seen long
+start f null 1 a
+seen a
+start f EMAIL 0 long
+seen long
+start f EMAIL 0 a
+end 1
+seen a
+start f EMAIL 0 unread
+end 0
+seen 　
+seen a
+seen unread
+seen a@qq.com
+seen unread
+seen unread
+seen long
+seen a@qq.com
+new
+start f URL 0 b
+start f EMAIL 0 a
+seen b
+seen unread
+end 0
+seen a
+seen b
+seen a
+start f EMAIL 0 long
+seen b
+seen 　
+start f EMAIL 0 long
+seen a
+seen 
+end 0
+start f EMAIL 0 a
+seen unread
+start f EMAIL 0 　
+start g EMAIL 0 a
+start f EMAIL 0 long
+seen a@qq.com
+seen unread
+seen b
+start f EMAIL 1 a
+seen unread
+start f EMAIL 1 b
+seen 
+seen a@qq.com
+end 0
+seen 　
+end 0
+seen 
+seen unread
+seen long
+new
+seen 　
+start f URL 0 long
+seen 　
+start f EMAIL 0 long
+end 0
+start g EMAIL 0 b
+start f EMAIL 0 long
+new
+start g EMAIL 1 
+seen a@qq.com
+start g URL 0 unread
+seen unread
+end 0
+end 0
+start f URL 0 a
+seen unread
+seen 
+seen b
+start g EMAIL 1 a
+start f EMAIL 0 unread
+seen a
+start f EMAIL 0 long
+seen 
+seen a@qq.com
+seen b
+start f EMAIL 0 long
+start g null 0 a
+start f URL 0 
+seen 　
+new
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 unread
+start f null 0 unread
+start f EMAIL 0 
+start g EMAIL 0 b
+start f EMAIL 0 　
+start f null 1 long
+start g null 0 
+start f EMAIL 0 b
+start g EMAIL 0 long
+start f URL 0 
+start f EMAIL 0 b
+seen 
+seen 
+seen a
+end 1
+seen a@qq.com
+seen long
+start g EMAIL 1 unread
+seen unread
+end 0
+start f URL 0 a
+seen a
+seen long
+seen long
+start g EMAIL 0 b
+seen a@qq.com
+seen b
+start f EMAIL 0 b
+start f null 0 a@qq.com
+start g URL 0 a
+start g EMAIL 0 a@qq.com
+seen long
+seen a
+seen 
+seen long
+start f URL 1 
+end 1
+start f URL 0 a
+seen a@qq.com
+new
+end 0
+seen 
+start f EMAIL 0 a@qq.com
+start f EMAIL 0 unread
+start f URL 0 b
+start f null 0 　
+end 0
+new
+end 0
+new
+start f EMAIL 0 　
+seen 
+new
+seen b
+start g EMAIL 0 a@qq.com
+end 0
+start f null 1 a
+seen unread
+start f EMAIL 0 b
+start g EMAIL 0 unread
+start f null 0 a
+new
+seen b
+start f EMAIL 0 a@qq.com
+seen long
+start f EMAIL 0 　
+end 0
+seen 　
+seen long
+seen b
+end 0
+end 0
+new
+new
+end 0
+start f null 1 a
+start f EMAIL 0 a
+start f null 0 b
+seen 　
+start f EMAIL 0 long
+seen 　
+start f null 0 a
+start f null 1 a@qq.com
+new
+start f EMAIL 0 a
+start f EMAIL 0 　
+new
+seen a@qq.com
+start f EMAIL 0 a
+seen 
+start f URL 0 　
+seen b
+seen a
+seen a
+seen 
+seen a
+seen 
+start f EMAIL 0 
+end 0
+start f EMAIL 0 a
+start f URL 0 　
+seen 
+seen a
+seen 　
+end 0
+seen a
+seen unread
+seen a

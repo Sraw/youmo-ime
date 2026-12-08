@@ -10,7 +10,7 @@
 
 mod autocorrect;
 pub mod blocks;
-pub(crate) mod chars;
+pub mod chars;
 mod corrections;
 mod data;
 mod decoder;
