@@ -12,9 +12,9 @@ import org.fcitx.fcitx5.android.host.VirtualHostClock
 import java.io.File
 
 /**
- * [HostDump]'s scripts through the host door: the Rust `HostCore` behind UniFFI's [RustHost], typing into the
- * [RustEngine] beside it, each entry's events as it returns them. The same lines as [HostDump] writes for the
- * Kotlin core, so the golden files hold a third implementation: the one the app is to call.
+ * [HostDump]'s scripts through the host door: the Rust `HostCore` behind [RustHostDoor], typing into the
+ * [RustEngine] beside it, each entry's events as the door decodes them, written by [HostDump]'s own writer. The same
+ * lines as for the Kotlin core, so the golden files hold a third implementation: the one the app is to call.
  */
 class RustHostDump(private val parity: File, private val repo: File) {
 
@@ -48,17 +48,14 @@ class RustHostDump(private val parity: File, private val repo: File) {
         val modules = RsModuleInputs(
             files = files(halfWidth, chttrans, mine = true),
             background = false,
-            converter = HostData.converter(repo),
-            charSelectData = File(pkg, "unicode/charselectdata").readBytes(),
+            data = HostData.data(HostData.converter(repo), File(pkg, "unicode/charselectdata").readBytes()),
             clipboard = "",
         )
-        val made = openHost(engines.rust as RustEngine, time(clock), RsHostSetup(null, firstRun, info, "HIGH"), modules)
         // the Kotlin core's making is told to no one
-        val host = made.host
-        events(host.configure(time(clock), options), out)
-        for (l in lines.drop(setupLines.size)) line(host, engines, clock, l, out)
-        host.closeHost()
-        host.destroy()
+        val (door, _) = RustHostDoor.open(engines, RsHostSetup(null, firstRun, info, "HIGH", null), modules)
+        events(door.configure(options), out)
+        for (l in lines.drop(setupLines.size)) line(door, engines, clock, l, out)
+        door.close()
         engines.close()
         return out.toString()
     }
@@ -78,22 +75,29 @@ class RustHostDump(private val parity: File, private val repo: File) {
         )
     }
 
-    private fun line(host: RustHost, engines: RustEngines, clock: VirtualHostClock, line: String, out: StringBuilder) {
+    private fun line(door: RustHostDoor, engines: RustEngines, clock: VirtualHostClock, line: String, out: StringBuilder) {
         if (line.startsWith("#")) return
         out.append(line).append('\n')
         when {
             line.startsWith("tick ") -> {
                 clock.advance(line.removePrefix("tick ").toLong())
-                events(host.tick(time(clock)), out)
+                events(door.tick(), out)
             }
-            line.startsWith("> ") -> call(host, engines, time(clock), line.removePrefix("> "), out)
-            line.startsWith("? ") -> ask(host, time(clock), line.removePrefix("? "), out)
+            line.startsWith("> ") -> call(door, engines, line.removePrefix("> "), out)
+            line.startsWith("? ") -> door.ask { ask(this, it, line.removePrefix("? "), out) }
             else -> error("unknown line $line")
         }
     }
 
+    private fun call(door: RustHostDoor, engines: RustEngines, entry: String, out: StringBuilder) {
+        var answers = true
+        val o = door.enter { t -> rsCall(this, engines, t, entry) { answers = false } }
+        events(o, out)
+        if (answers) out.append("= ${b(o.answer)}\n")
+    }
+
     @Suppress("CyclomaticComplexMethod", "LongMethod")
-    private fun call(host: RustHost, engines: RustEngines, t: Time, entry: String, out: StringBuilder) {
+    private fun rsCall(host: RustHost, engines: RustEngines, t: Time, entry: String, noAnswer: () -> Unit): RsHostOut {
         val verb = entry.substringBefore(' ')
         val a = entry.substringAfter(' ', "").split(' ')
         fun int(i: Int) = a[i].toInt()
@@ -114,12 +118,14 @@ class RustHostDump(private val parity: File, private val repo: File) {
             "type" -> {
                 var took = true
                 val events = ArrayList<RsHostEvent>()
+                var settings: RsSettings? = null
                 for (c in rest(0)) {
                     val r = host.sendKey(t, c.code, 0, false, true, -1, null)
                     events += r.events
                     took = took && r.answer
+                    settings = r.settings ?: settings
                 }
-                RsHostOut(took, events)
+                RsHostOut(took, events, null, settings, null)
             }
             "select" -> host.select(t, int(0), if (a.size > 1) rest(1) else "")
             "quick" -> host.triggerQuickPhrase(t).also { answers = false }
@@ -148,15 +154,15 @@ class RustHostDump(private val parity: File, private val repo: File) {
                     host.currentInputMethod(), rest(1), flag('l'), cleared = flag('c'), started = flag('s'),
                     after = null, selected = flag('x'), said = flag('S'),
                 )
-                RsHostOut(offers, emptyList())
+                RsHostOut(offers, emptyList(), null, null, null)
             }
             "remember" -> remember(RsAction.Remember(int(0), int(1), rest(2)))
             "unremember" -> remember(RsAction.Unremember(HostDump.unesc(a[0]), HostDump.unesc(a[1])))
             "offershown" -> remember(RsAction.OfferShown(int(0)))
             else -> error("unknown entry $entry")
         }
-        events(o, out)
-        if (answers) out.append("= ${b(o.answer)}\n")
+        if (!answers) noAnswer()
+        return o
     }
 
     private fun ask(host: RustHost, t: Time, question: String, out: StringBuilder) {
@@ -182,54 +188,21 @@ class RustHostDump(private val parity: File, private val repo: File) {
         }
     }
 
-    private fun events(o: RsHostOut, out: StringBuilder) = o.events.forEach { event(it, out) }
-
-    @Suppress("CyclomaticComplexMethod")
-    private fun event(e: RsHostEvent, out: StringBuilder) {
-        val line = when (e) {
-            is RsHostEvent.Commit -> "commit\t${esc(e.text)}\t${e.cursor}"
-            is RsHostEvent.ClientPreedit -> "clientpreedit\t${ft(e.text)}"
-            is RsHostEvent.InputPanel -> "panel\t${ft(e.preedit)}\t${ft(e.auxUp)}\t${ft(e.auxDown)}\t${b(e.quickPhrase)}\t${b(e.code)}"
-            is RsHostEvent.Candidates -> {
-                out.append("e\tcandidates\t${e.total}\t${b(e.predicting)}\t${e.lead}\t${e.leadIn}\n")
-                candidates(e.candidates, out)
-                return
-            }
-            is RsHostEvent.Paged -> {
-                out.append("e\tpaged\t${e.cursorIndex}\t${b(e.hasPrev)}\t${b(e.hasNext)}\t${hint(e.layoutHint)}\n")
-                candidates(e.candidates, out)
-                return
-            }
-            is RsHostEvent.Key -> "key\t${e.sym}\t${e.states}\t${e.unicode}\t${b(e.up)}\t${e.timestamp}"
-            is RsHostEvent.DeleteSurrounding -> "delete\t${e.before}\t${e.after}"
-            is RsHostEvent.InputMethodChanged -> "imchanged\t${e.im}"
-            is RsHostEvent.SwitchInputMethod -> "switch\t${reason(e.reason)}\t${e.oldInputMethod}"
-            is RsHostEvent.StatusArea -> {
-                out.append("e\tstatus\t${e.im}\t${b(e.fullWidth)}\t${pairs(e.punctuation)}\n")
-                statuses(e.entries, out)
-                return
-            }
-            is RsHostEvent.PunctuationAsTyped -> "astyped\t${e.marks.map(HostDump::esc).sorted().joinToString(" ")}"
-            is RsHostEvent.WordOffer -> e.offer?.let { o -> "offer\t${o.id}\t${o.words.joinToString(" ") { "${esc(it.text)}:${esc(it.code)}" }}" }
-                ?: "offer\t-"
-            is RsHostEvent.WordRemembered -> "remembered\t${esc(e.word.text)}\t${esc(e.word.code)}"
-            is RsHostEvent.Tip -> "tip\t${esc(e.text)}"
-            is RsHostEvent.QuickPhraseUsed -> e.entry.let { "quickused\t${esc(it.key)}\t${esc(it.content)}\t${esc(it.note)}\t${esc(it.folder)}\t${e.at}" }
-            is RsHostEvent.QuickPhraseAdd -> "quickadd"
-            is RsHostEvent.ProfileChanged -> "persist\tprofile\t${esc(e.text)}"
-            is RsHostEvent.ConfChanged -> "persist\tconf\t${esc(e.path)}"
+    private fun events(o: HostOut, out: StringBuilder) = o.told.forEach { t ->
+        val line = when (t) {
+            is HostTold.Event -> return@forEach files.event(t.event, out)
+            is HostTold.QuickPhraseUsed -> t.entry.let { "quickused\t${esc(it.key)}\t${esc(it.content)}\t${esc(it.note)}\t${esc(it.folder)}\t${t.at}" }
+            is HostTold.QuickPhraseAdd -> "quickadd"
+            is HostTold.ProfileChanged -> "persist\tprofile\t${esc(t.text)}"
+            is HostTold.ConfChanged -> "persist\tconf\t${esc(t.path)}"
         }
         out.append("e\t").append(line).append('\n')
     }
 
     private companion object {
-        fun time(clock: VirtualHostClock) = Time(clock.now(), clock.uptimeMillis(), 0)
-
         fun esc(s: String) = HostDump.esc(s)
 
         fun b(v: Boolean) = if (v) "1" else "0"
-
-        fun ft(f: RsFormattedText) = f.strings.indices.joinToString(";") { "${esc(f.strings[it])}:${f.flags[it]}" } + "@${f.cursor}"
 
         fun pairs(p: List<RsTextPair>) = p.map { "${esc(it.key)}=${esc(it.value)}" }.sorted().joinToString(" ")
 
@@ -240,23 +213,6 @@ class RustHostDump(private val parity: File, private val repo: File) {
         fun statuses(entries: List<RsStatusEntry>, out: StringBuilder) = entries.forEach { s ->
             out.append("s\t${s.id}\t${esc(s.name)}\t${esc(s.icon)}\t${esc(s.shortText)}\t${b(s.active)}\n")
         }
-
-        fun hint(h: RsLayoutHint) = when (h) {
-            RsLayoutHint.NOT_SET -> "NotSet"
-            RsLayoutHint.VERTICAL -> "Vertical"
-            RsLayoutHint.HORIZONTAL -> "Horizontal"
-        }
-
-        fun reason(r: RsSwitchReason) = when (r) {
-            RsSwitchReason.TRIGGER -> "Trigger"
-            RsSwitchReason.DEACTIVATE -> "Deactivate"
-            RsSwitchReason.ALT_TRIGGER -> "AltTrigger"
-            RsSwitchReason.ACTIVATE -> "Activate"
-            RsSwitchReason.ENUMERATE -> "Enumerate"
-            RsSwitchReason.GROUP_CHANGE -> "GroupChange"
-            RsSwitchReason.CAPABILITY_CHANGED -> "CapabilityChanged"
-            RsSwitchReason.OTHER -> "Other"
-        }
     }
 }
 
@@ -265,6 +221,12 @@ internal object HostData {
     /** [dir]'s files by their path in it. */
     fun dir(dir: File): Map<String, ByteArray> =
         dir.walkTopDown().filter { it.isFile }.associate { it.relativeTo(dir).invariantSeparatorsPath to it.readBytes() }
+
+    /** The app's module data, read already. */
+    fun data(converter: ByteArray?, charSelect: ByteArray?) = object : RsModuleData {
+        override fun converter() = converter
+        override fun charSelectData() = charSelect
+    }
 
     fun converter(repo: File): ByteArray {
         val opencc = File(repo, "lib/ime-dict-tool/opencc")

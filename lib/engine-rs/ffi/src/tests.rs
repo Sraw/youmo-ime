@@ -44,6 +44,11 @@ pub(crate) struct Files {
 }
 
 impl Files {
+    /// Pinyin's data not data at all.
+    pub(crate) fn garbled() -> Self {
+        Files { garbled: true, ..Files::default() }
+    }
+
     pub(crate) fn logged(&self) -> Vec<String> {
         self.logs.lock().unwrap().clone()
     }

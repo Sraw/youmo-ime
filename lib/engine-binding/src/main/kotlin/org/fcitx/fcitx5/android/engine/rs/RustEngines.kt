@@ -138,7 +138,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         ),
     )
 
-    private val jniDoor: JniDoor? = if (parts.jni) closedIfThrows { JniDoor(rust as RustEngine) } else null
+    internal val jniDoor: JniDoor? = if (parts.jni) closedIfThrows { JniDoor(rust as RustEngine) } else null
 
     // no one holds an engine not made: closed here, else its writes would go on beside the next one's
     private inline fun <T> closedIfThrows(make: () -> T): T = try {
@@ -154,7 +154,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
      */
     val doorStats: RsDoorStats get() = rust.doorStats()
 
-    private fun time(): Time {
+    internal fun time(): Time {
         val now = parts.clock.now()
         return Time(now, parts.clock.uptimeMillis(), parts.clock.offset(now))
     }
@@ -228,7 +228,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     }
 
     // what the binding threw, as Kotlin's engine throws it; with this engine broken, what the host drops the key on
-    private fun thrown(e: EngineException): Exception = if (brokenBy(e)) EngineRemaking(e) else thrown(e, parts) { panics }
+    internal fun thrown(e: EngineException): Exception = if (brokenBy(e)) EngineRemaking(e) else thrown(e, parts) { panics }
 
     // the handle let go ([awaitWrites]): what is read on other threads after it is what was read last
     @Volatile
@@ -244,8 +244,17 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     val mapped: List<String> get() = door { rust.mapped() }
 
     /** [mapped] asked from another thread: answered on the engine's ([Parts.between]); null with none, or past [timeoutMillis]. */
-    fun mappedFrom(timeoutMillis: Long): List<String>? {
-        val task = FutureTask { mapped }
+    fun mappedFrom(timeoutMillis: Long): List<String>? = onItsThread(timeoutMillis) { mapped }
+
+    /** The engine calls the open host's keys failed, by call and input method, asked as [mappedFrom]; null with no host. */
+    fun hostFailuresFrom(timeoutMillis: Long): Map<String, Long>? = host?.let { h -> onItsThread(timeoutMillis) { h.failures() } }
+
+    /** The host typing into this engine ([RustHostDoor.open] till its close). */
+    @Volatile
+    internal var host: RustHostDoor? = null
+
+    private fun <T> onItsThread(timeoutMillis: Long, ask: () -> T): T? {
+        val task = FutureTask(ask)
         try {
             (parts.between ?: return null).execute(task)
         } catch (_: RejectedExecutionException) {
@@ -359,19 +368,34 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     override fun offers(im: String, index: Int): Set<Offer> = offersOf(door { jniDoor?.offers(im, index) ?: rust.offers(im, index) })
 
     // the caller's own object, kept as Engines keeps it: equal settings leave the one held (LastTableKeyboard's ===)
-    override var settings: EngineSettings = EngineSettings()
+    private var kept = EngineSettings()
+
+    override var settings: EngineSettings
+        get() = kept
         set(value) {
-            if (value == field) return
+            if (value == kept) return
             configure { rust.setSettings(rsSettings(value)) }
-            val hadOwnKeys = field.ownKeyboard != null
-            field = value
-            // the app reads a layout's own codes through these, as Engines' settings tell them
-            if (value.ownKeyboard?.also(NineKeyLetters::inUse) == null && hadOwnKeys) NineKeyLetters.clearInUse()
-            heldOf = null
-            holdsNone = null
-            // a model or keyboard of other settings has its own to warm
-            warmed.clear()
+            took(value)
         }
+
+    /**
+     * The settings the Rust host sent the engine itself, kept as if set here but not sent again: a later
+     * `settings.copy(…)` then starts from them, not from the ones they replaced.
+     */
+    internal fun adopt(sent: RsSettings) {
+        settingsOf(sent).takeIf { it != kept }?.let(::took)
+    }
+
+    private fun took(value: EngineSettings) {
+        val hadOwnKeys = kept.ownKeyboard != null
+        kept = value
+        // the app reads a layout's own codes through these, as Engines' settings tell them
+        if (value.ownKeyboard?.also(NineKeyLetters::inUse) == null && hadOwnKeys) NineKeyLetters.clearInUse()
+        heldOf = null
+        holdsNone = null
+        // a model or keyboard of other settings has its own to warm
+        warmed.clear()
+    }
 
     init {
         try {

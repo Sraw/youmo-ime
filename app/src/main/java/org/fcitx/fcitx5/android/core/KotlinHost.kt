@@ -28,14 +28,27 @@ import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.rs.HostOut
+import org.fcitx.fcitx5.android.engine.rs.HostTold
+import org.fcitx.fcitx5.android.engine.rs.RsHostSetup
+import org.fcitx.fcitx5.android.engine.rs.RsModuleFiles
+import org.fcitx.fcitx5.android.engine.rs.RsModuleData
+import org.fcitx.fcitx5.android.engine.rs.RsModuleInputs
+import org.fcitx.fcitx5.android.engine.rs.RsQuickPhraseEntry
+import org.fcitx.fcitx5.android.engine.rs.RsQuickPhraseUsed
+import org.fcitx.fcitx5.android.engine.rs.RustEngines
+import org.fcitx.fcitx5.android.engine.rs.RustHostDoor
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.reading.CardReading
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
+import org.fcitx.fcitx5.android.engine.runtime.EngineUnavailable
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.OwnKeysTurn
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.Action
+import org.fcitx.fcitx5.android.host.Cancellable
 import org.fcitx.fcitx5.android.host.ChineseConverter
 import org.fcitx.fcitx5.android.host.ChineseModules
 import org.fcitx.fcitx5.android.host.ConfigHome
@@ -49,19 +62,21 @@ import org.fcitx.fcitx5.android.host.HostCore
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.HostEvents
 import org.fcitx.fcitx5.android.host.InputMethodEntries
-import org.fcitx.fcitx5.android.host.Key
 import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.host.ModuleConfigs
 import org.fcitx.fcitx5.android.host.ModuleInputs
 import org.fcitx.fcitx5.android.host.OpenCCData
 import org.fcitx.fcitx5.android.host.Persist
+import org.fcitx.fcitx5.android.host.PkgDataDir
 import org.fcitx.fcitx5.android.host.Profile
 import org.fcitx.fcitx5.android.host.Punctuation
 import org.fcitx.fcitx5.android.host.PunctuationConfig
 import org.fcitx.fcitx5.android.host.PunctuationEntry
 import org.fcitx.fcitx5.android.host.PunctuationProfile
+import org.fcitx.fcitx5.android.host.PunctuationTable
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
+import org.fcitx.fcitx5.android.host.QuickPhraseFiles
 import org.fcitx.fcitx5.android.host.QuickPhraseHooks
 import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.voice.VoiceEdits
@@ -80,9 +95,9 @@ import kotlin.coroutines.EmptyCoroutineContext
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 
 /**
- * The Kotlin host behind [HostApi]: [HostCore] on one thread ([HostDispatcher]), the engines through its
- * [EngineBridge], fcitx's files at the same paths and INI semantics ([ConfigWriter]). Its event flow keeps every
- * event (no 15-event buffer dropping the oldest).
+ * The host behind [HostApi], on one thread ([HostDispatcher]): the Rust host ([RustHostDoor]) over its [EngineBridge]'s
+ * engines; Kotlin's [HostCore] only over a test's scripted engine ([EngineSide.doors] null). fcitx's files at the same
+ * paths and INI semantics ([ConfigWriter]). Its event flow keeps every event (no 15-event buffer dropping the oldest).
  */
 @Suppress("TooManyFunctions", "LargeClass")
 class KotlinHost(
@@ -110,6 +125,9 @@ class KotlinHost(
         /** [waits] false: the caller is the main thread, which must not wait for the engine's writes. */
         fun close(waits: Boolean)
 
+        /** After [start]: Rust's engines the Rust host types into; another kind, none loaded; null, Kotlin's host over [host] (a scripted engine's tests). */
+        fun doors(): EngineDoors? = null
+
         /** An event for [im], not the one shown, at any time: nothing it answers is shown. */
         fun aside(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?) {
             host.event(im, event, arg, learning, payload)
@@ -127,6 +145,7 @@ class KotlinHost(
 
             override fun start() {
                 try {
+                    // sent before the host opens: the settings the host sends after win, a cold start's one remade session more
                     bridge.reload()
                 } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                     Timber.w(e, "cannot reload the engine")
@@ -134,6 +153,8 @@ class KotlinHost(
             }
 
             override fun close(waits: Boolean) = bridge.close(waits)
+
+            override fun doors(): EngineDoors = bridge.engines
         }
     }
 
@@ -172,7 +193,7 @@ class KotlinHost(
         private set
 
     // kept for the next start, the keyboard's before this host is up
-    private fun HostCore.keepStartKeys() = PunctuationStartKeys.write(context, startPunctuationKeys())
+    private fun HostSeam.keepStartKeys() = PunctuationStartKeys.write(context, startPunctuationKeys())
 
     @Volatile
     override var clientPreeditCached = FormattedText.Empty
@@ -192,7 +213,9 @@ class KotlinHost(
 
     private val dispatcher = HostDispatcher().also { d -> bridge.between = Executor { d.dispatch(EmptyCoroutineContext, it) } }
 
-    private var core: HostCore? = null
+    // the clipboard's listener reads it on its own thread
+    @Volatile
+    private var core: HostSeam? = null
     private var modules: ChineseModules? = null
     private val options = EngineOptions()
     private var writer: ConfigWriter? = null
@@ -227,18 +250,26 @@ class KotlinHost(
     private val onClipboardUpdate = ClipboardManager.OnClipboardUpdateListener {
         // fcitx's clipboard kept passwords out of what it offered
         clipboardText = if (it.sensitive) "" else it.text
+        // the listener's own thread: the Rust host takes it from any, a closed one ignores it
+        (core as? HostSeam.Rust)?.door?.let { door -> runCatching { door.setClipboard(clipboardText) } }
     }
 
     private var firstRun by AppPrefs.getInstance().internal.firstRun
 
-    private val host: HostCore get() = core ?: throw IllegalStateException("the Kotlin host did not start")
+    private val host: HostSeam get() = core ?: throw IllegalStateException("the host did not start")
 
-    private suspend inline fun <T> onHost(crossinline block: HostCore.() -> T): T = withContext(dispatcher) { block(host) }
+    private suspend inline fun <T> onHost(crossinline block: HostSeam.() -> T): T = withContext(dispatcher) { block(host) }
 
     override suspend fun save() = withContext(dispatcher) { writer?.flush() ?: Unit }
 
     override suspend fun reloadConfig() = onHost { readModuleFiles() }
-    override suspend fun reloadEngine() = withContext(dispatcher) { bridge.reload() }
+    override suspend fun reloadEngine() = withContext(dispatcher) {
+        when (val rust = core as? HostSeam.Rust) {
+            null -> bridge.reload()
+            // refused, logged: HostApi's callers run on the life-cycle scope, nothing there catches
+            else -> bridge.reload { nineKeys, hasWubi98 -> rust.guard(Unit) { told(rust.door.setPlatformFacts(nineKeys, hasWubi98)) } }
+        }
+    }
 
     /** What the engine types with now: EngineEvalRunner's run compares with ime-eval's only where they agree. */
     internal suspend fun engineSettings() = withContext(dispatcher) { bridge.engines.settings }
@@ -327,7 +358,7 @@ class KotlinHost(
     override suspend fun offerShown(id: Int) = onHost { sendVirtual(Keyboard.REMEMBER, Action.OfferShown(id)) }
 
     // the Ink key carries what the keys' ink told, so they cannot come apart
-    private fun HostCore.inkKey(piece: Action.Ink) =
+    private fun HostSeam.inkKey(piece: Action.Ink) =
         bridge.sendInk(piece, inputMethodEntryCached.uniqueName) { sendVirtual(Keyboard.INK, piece) }
 
     override suspend fun learning(op: LearningOp) = onHost {
@@ -342,8 +373,8 @@ class KotlinHost(
         read != null
     }
 
-    private fun HostCore.sendVirtual(char: Int, payload: Action? = null) {
-        sendKey(Key(UNICODE + char, HostKeyStates.VIRTUAL), virtual = true, payload = payload)
+    private fun HostSeam.sendVirtual(char: Int, payload: Action? = null) {
+        sendKey(UNICODE + char, HostKeyStates.VIRTUAL, up = false, virtual = true, timestamp = -1, payload = payload)
     }
 
     override suspend fun sendKey(key: String, states: UInt, code: Int, up: Boolean, timestamp: Int, touch: Touch?) =
@@ -360,17 +391,18 @@ class KotlinHost(
         onHost { key(sym.sym, states.toInt(), up, timestamp, touch) }
 
     // virtual is the state's bit, as fcitx's KeyEvent::isVirtual reads it; [touch] rides as the payload
-    private fun HostCore.key(sym: Int, states: Int, up: Boolean, timestamp: Int, touch: Touch? = null) {
+    private fun HostSeam.key(sym: Int, states: Int, up: Boolean, timestamp: Int, touch: Touch? = null) {
         // a key on other own groups than the ones typed on commits the code first, as Return does, rather than losing it
         // with the remade session; a key before it (Backspace, space, a syllable) still belongs to the old groups
         val own = EngineState.ownKeys
+        if (this is HostSeam.Rust) tellQuickPhraseHooks()
         val unicode = KeySyms.toUnicode(sym)
         val turn = bridge.turnAt(own, unicode)
         if (turn == OwnKeysTurn.Step.COMMIT_AND_TURN) commitCode()
-        if (turn != OwnKeysTurn.Step.WAIT) bridge.syncOwnKeys(own)
+        if (turn != OwnKeysTurn.Step.WAIT) syncOwnKeys(bridge, own)
         // the payload carries only the tap's place (Keyboard.char reads only .touch): its char is no key's for a code past the BMP
         val payload = touch?.takeUnless { up }?.let { Action.Key(unicode.toChar(), touch = it) }
-        sendKey(Key(sym, states), release = up, virtual = states and HostKeyStates.VIRTUAL != 0, timestamp = timestamp, payload = payload)
+        sendKey(sym, states, up, virtual = states and HostKeyStates.VIRTUAL != 0, timestamp = timestamp, payload = payload)
     }
 
     override suspend fun select(idx: Int, text: String?): Boolean = onHost { select(idx, text) }
@@ -383,7 +415,7 @@ class KotlinHost(
 
     override suspend fun availableIme() = withContext(dispatcher) { InputMethodCatalog.LISTED.map { InputMethodEntries.of(it.name) }.toTypedArray() }
 
-    override suspend fun enabledIme() = onHost { contexts.group.inputMethods.map(InputMethodEntries::of).toTypedArray() }
+    override suspend fun enabledIme() = onHost { enabled().map(InputMethodEntries::of).toTypedArray() }
 
     override suspend fun setEnabledIme(array: Array<String>) = onHost { setInputMethods(array.toList()) }
     override suspend fun toggleIme() = onHost { toggle() }
@@ -405,7 +437,12 @@ class KotlinHost(
         if (lang != ZH_CN) emptyList() else punctuationMaps.load(ZH_CN)
     }
 
-    override suspend fun triggerQuickPhrase() = onHost { triggerQuickPhrase(); Unit }
+    override suspend fun triggerQuickPhrase() = onHost {
+        // opened from the toolbar with no key since the settings changed: the hooks as they are now
+        if (this is HostSeam.Rust) tellQuickPhraseHooks()
+        triggerQuickPhrase()
+        Unit
+    }
     override suspend fun quickPhraseAt(index: Int) = onHost { quickPhraseAt(index) }
     override suspend fun triggerUnicode() = onHost { triggerUnicode(); Unit }
     override suspend fun focus(focus: Boolean) = onHost { focus(focus) }
@@ -420,7 +457,7 @@ class KotlinHost(
         onHost { candidates(offset, limit).map { CandidateWord(it.label, it.text, it.comment, readings = it.readings) }.toTypedArray() }
 
     override suspend fun getCandidateActions(idx: Int): Array<CandidateAction> =
-        onHost { candidateActions(idx).map { CandidateAction(it.id, it.text, isSeparator = false, icon = "", isCheckable = false, isChecked = false) }.toTypedArray() }
+        onHost { candidateActions(idx).map { CandidateAction(it.first, it.second, isSeparator = false, icon = "", isCheckable = false, isChecked = false) }.toTypedArray() }
 
     override suspend fun triggerCandidateAction(idx: Int, actionIdx: Int, text: String) = onHost { triggerCandidateAction(idx, actionIdx, text) }
     override suspend fun setCandidatePagingMode(mode: Int) = onHost { setCandidatePagingMode(mode) }
@@ -464,6 +501,12 @@ class KotlinHost(
             dispatcher.stop {
                 // not before unlock: the writer is not writable then
                 writer?.flush()
+                tick?.cancel()
+                tick = null
+                tickAt = null
+                quickPhraseHooksTold = null
+                // the host holds the engine: let go first; its close throwing (the Rust host's door refusing) closes the engine all the same
+                runCatching { core?.close() }.onFailure { Timber.e(it, "the host did not close") }
                 core = null
                 modules = null
                 engine.close(waits)
@@ -540,24 +583,18 @@ class KotlinHost(
         retireTraditionalHandwriting(retired, directBoot)
         if (!directBoot) tellUnseen()
         step("strings, profile, confs")
-        val punctuationProfile = punctuationProfile()
-        step("punctuation table")
-        val quickPhraseTable = quickPhrasesLater()
-        val chinese = ChineseModules(moduleInputs(punctuationProfile, quickPhraseTable), strings)
-        modules = chinese
-        step("ChineseModules")
         val wasFirstRun = firstRun
-        // no profile: the engine's library did not load (or the decision failed), so nothing ranks and the level is a stand-in
-        val made = HostCore(
-            engine.host, dispatcher, retired.profile, available, strings, firstRun = wasFirstRun,
-            autoLevel = ThisDevice.profile?.autoLevel ?: ModelLevel.MEDIUM, showInputMethodInformation = showInputMethodInformation, persist = ::persist, modules = chinese::build,
-        )
-        made.events += HostEvents(::forward)
-        made.configure(options)
+        val made = when (val doors = engine.doors()) {
+            null -> kotlinCore(strings, retired.profile, wasFirstRun).also { step("ChineseModules, HostCore") }
+            is RustEngines -> rustHost(doors, strings, retired.profile, wasFirstRun)?.also { step("Rust host") } ?: noHost(tell = true)
+            // being remade (a restart queued): said only if that fails too
+            else -> noHost(tell = doors is EngineUnavailable)
+        }
         core = made.also(::keepEnabledIme)
-        // HostCore's constructor builds the modules: 简繁's list exists only now
+        made.configure(options)
+        // the modules are built with the host: 简繁's list exists only now
         publishTraditional()
-        step("HostCore")
+        step("configure")
         if (wasFirstRun) firstRun = false
         Timber.i("Kotlin host ready in %d ms", (System.nanoTime() - started) / NANOS_PER_MILLI)
         lifecycleRegistry.postEvent(HostLifecycle.Event.ON_READY)
@@ -567,28 +604,191 @@ class KotlinHost(
         emit(HostEvent.Ready)
     }
 
-    // fcitx's reloadConfig, as one event: the status sent once at the end
-    private fun HostCore.readModuleFiles() = batch { readModuleFilesNow() }
+    /** Kotlin's host, over a scripted engine in tests. */
+    private fun kotlinCore(strings: AppHostStrings, profile: Profile, firstRun: Boolean): HostSeam {
+        val chinese = ChineseModules(moduleInputs(punctuationProfile(), quickPhrasesLater()), strings)
+        modules = chinese
+        // no profile: the engine's library did not load (or the decision failed), so nothing ranks and the level is a stand-in
+        val made = HostCore(
+            engine.host, dispatcher, profile, available, strings, firstRun = firstRun,
+            autoLevel = ThisDevice.profile?.autoLevel ?: ModelLevel.MEDIUM, showInputMethodInformation = showInputMethodInformation, persist = ::persist, modules = chinese::build,
+        )
+        made.events += HostEvents(::forward)
+        return HostSeam.Core(made, chinese)
+    }
 
-    private fun HostCore.readModuleFilesNow() {
+    /**
+     * The app's host; null if it did not open (the keyboard told, as for a library that did not load). Opened, it stays
+     * the host: what is told after is told again at the next key (the hooks), the next reloadEngine (the platform's facts)
+     * or the next change, a failure there logged.
+     */
+    private fun rustHost(engines: RustEngines, strings: AppHostStrings, profile: Profile, firstRun: Boolean): HostSeam? {
+        val (door, made) = try {
+            val setup = RsHostSetup(profile.text(), firstRun, showInputMethodInformation, (ThisDevice.profile?.autoLevel ?: ModelLevel.MEDIUM).name, RustHostDoor.strings(strings))
+            val inputs = RsModuleInputs(moduleFiles(), moduleData, clipboardText, background = true)
+            RustHostDoor.open(engines, setup, inputs)
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            // the binding's EngineException is no RuntimeException
+            Timber.e(e, "the Rust host did not open")
+            return null
+        }
+        val seam = HostSeam.Rust(door, strings.defaultGroup, ::told)
+        core = seam
+        fun step(what: String, f: () -> Unit) = try {
+            f()
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            Timber.e(e, "the Rust host opened, %s not told", what)
+        }
+        step("its making") { told(HostOut(false, made, null)) }
+        step("the platform's facts") { told(door.setPlatformFacts(bridge.nineKeys(), bridge.hasWubi98())) }
+        step("the own keys") { told(door.setOwnKeys(EngineState.ownKeys)) }
+        step("quick input's hooks") { seam.tellQuickPhraseHooks() }
+        return seam
+    }
+
+    private fun noHost(tell: Boolean): HostSeam {
+        if (tell) EngineNotices.failedUntilSeen(R.string.engine_failed_to_load)
+        return HostSeam.Empty(::emit)
+    }
+
+    // fcitx's reloadConfig, as one event: the status sent once at the end
+    private fun HostSeam.readModuleFiles() = when (this) {
+        is HostSeam.Core -> core.batch { readModuleFilesNow(core) }
+        is HostSeam.Rust -> readModuleFilesNow(this)
+        else -> Unit
+    }
+
+    // the Rust host makes its modules again from what is read; what the app shows of them is asked again after
+    private fun readModuleFilesNow(rust: HostSeam.Rust) {
+        for (path in CONF_FILES) readConfig(path).onSuccess { confTexts[path] = it }
+        // refused, the modules made before stay; the rest is asked as after any reload
+        rust.guard(Unit) { told(rust.door.reload(moduleFiles())) }
+        punctuationCached = rust.punctuationKeys()
+        rust.keepStartKeys()
+        publishTraditional()
+        readConfig(EngineOptions.PATH).onSuccess { loadOptions(it, directBoot) }
+        if (!directBoot) tellUnseen()
+        rust.configure(options)
+    }
+
+    private fun readModuleFilesNow(core: HostCore) {
+        val seam = host
         // one that cannot be read now keeps what was read before
         for (path in CONF_FILES) readConfig(path).onSuccess { confTexts[path] = it }
         modules?.punctuation?.let {
             it.setProfile(punctuationProfile())
             // read, not changed: not written back
             it.setConfigQuietly(ModuleConfigs.punctuation(confTexts[ModuleConfigs.PUNCTUATION]))
-            punctuationCached = punctuationKeys()
-            keepStartKeys()
+            punctuationCached = core.punctuationKeys()
+            seam.keepStartKeys()
         }
         modules?.chttrans?.reload(ModuleConfigs.chttrans(confTexts[ModuleConfigs.CHTTRANS]))
         publishTraditional()
-        contexts.active?.let(::updateStatusArea)
+        core.contexts.active?.let(core::updateStatusArea)
         modules?.quickPhrase?.reload(quickPhrasesLater())
         // open now (an entry deleted from its card): its list from the files as they are
-        refreshQuickPhrase()
+        core.refreshQuickPhrase()
         readConfig(EngineOptions.PATH).onSuccess { loadOptions(it, directBoot) }
         if (!directBoot) tellUnseen()
-        configure(options)
+        core.configure(options)
+    }
+
+    /** What the module files say, for the Rust host: quick input's directories as bytes, the user's (only what hides a built-in table) first. */
+    private fun moduleFiles(): RsModuleFiles {
+        val punctuation = ModuleConfigs.punctuation(confTexts[ModuleConfigs.PUNCTUATION])
+        val table = punctuationMaps.load(ZH_CN).map { PunctuationTable.Entry(it.key, it.mapping, it.altMapping) }
+        val builtIn = AssetPkgDataDir(context.assets, BUILT_IN)
+        val user = dataHome?.let(::FilePkgDataDir)
+        val mine = try {
+            user?.read("${QuickPhraseBook.DIR}/${QuickPhraseBook.MINE}")?.let(QuickPhraseFiles::parseMine).orEmpty()
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            Timber.e(e, "quick phrases: none of the user's")
+            dataUnreadable()
+            emptyList()
+        }
+        val used = try {
+            user?.read("${QuickPhraseBook.DIR}/${QuickPhraseBook.USED}")?.let { QuickPhraseFiles.parseUsed(String(it, Charsets.UTF_8)) }.orEmpty()
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            Timber.w(e, "quick phrases' use")
+            emptyMap()
+        }
+        val rs = { e: QuickPhraseEntry -> RsQuickPhraseEntry(e.key, e.content, e.note, e.folder) }
+        return RsModuleFiles(
+            punctuation = PunctuationTable.write(table).decodeToString(),
+            punctuationEnabled = punctuation.enabled,
+            halfWidthAfterLatinOrNumber = punctuation.halfWidthAfterLatinOrNumber,
+            typePairedTogether = punctuation.typePairedTogether,
+            chttransEnabled = ModuleConfigs.chttrans(confTexts[ModuleConfigs.CHTTRANS]).toList(),
+            quickPhraseDirs = listOfNotNull(user?.let { quickPhraseFiles(it, disablesOnly = true) }, quickPhraseFiles(builtIn, disablesOnly = false)),
+            mine = mine.map(rs),
+            used = used.map { (e, at) -> RsQuickPhraseUsed(rs(e), at) },
+        )
+    }
+
+    private fun quickPhraseFiles(dir: PkgDataDir, disablesOnly: Boolean): Map<String, ByteArray> = buildMap {
+        try {
+            if (!disablesOnly) dir.read(QUICK_PHRASE_MAIN)?.let { put(QUICK_PHRASE_MAIN, it) }
+            for (name in dir.list(QuickPhraseBook.DIR).orEmpty()) {
+                val path = "${QuickPhraseBook.DIR}/$name"
+                if (disablesOnly) {
+                    if (name.endsWith(".disable")) put(path, ByteArray(0))
+                } else {
+                    dir.read(path)?.let { put(path, it) }
+                }
+            }
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            Timber.e(e, "quick phrases unread")
+            dataUnreadable()
+        }
+    }
+
+    // the settings quick input reads at its keys, told where they changed
+    private var quickPhraseHooksTold: Triple<String, List<String>?, Boolean>? = null
+
+    private fun HostSeam.Rust.tellQuickPhraseHooks() {
+        val now = Triple(AppPrefs.getInstance().keyboard.t9Letters.getValue(), EngineState.ownKeys, AppPrefs.getInstance().internal.useHabits.getValue())
+        if (now == quickPhraseHooksTold) return
+        // refused, told again at the next key
+        val taken = guard(false) {
+            door.setQuickPhraseHooks(now.first.split(',').takeIf { it.size == NINE_KEYS }.orEmpty(), now.second, now.third)
+            true
+        }
+        if (taken) quickPhraseHooksTold = now
+    }
+
+    // the Rust host's timer, the earliest only
+    private var tickAt: Long? = null
+    private var tick: Cancellable? = null
+
+    /** What a Rust host entry told, handled in order; its answer. */
+    private fun told(out: HostOut): Boolean {
+        out.answered?.let(bridge::followed)
+        out.settings?.let(bridge::published)
+        for (t in out.told) {
+            when (t) {
+                is HostTold.Event -> forward(t.event)
+                is HostTold.QuickPhraseUsed -> quickPhraseHooks.used(t.entry, t.at)
+                HostTold.QuickPhraseAdd -> quickPhraseHooks.add()
+                is HostTold.ProfileChanged -> persistProfile(t.text)
+                is HostTold.ConfChanged -> persistConf(t.path)
+            }
+        }
+        (core as? HostSeam.Rust)?.door?.let { timeTick(it, out.nextDue) }
+        return out.answer
+    }
+
+    private fun timeTick(door: RustHostDoor, due: Long?) {
+        if (due == tickAt) return
+        tick?.cancel()
+        tickAt = due
+        tick = due?.let {
+            dispatcher.schedule((it - dispatcher.uptimeMillis()).coerceAtLeast(0)) {
+                tickAt = null
+                tick = null
+                // a host closed since is no longer the seam
+                (core as? HostSeam.Rust)?.takeIf { s -> s.door === door }?.let { s -> s.guard(Unit) { told(door.tick()) } }
+            }
+        }
     }
 
     /** Null if absent (fcitx writes only what is set). One there but unreadable is a failure, never its defaults: held for this run and the user told. */
@@ -718,6 +918,20 @@ class KotlinHost(
         null
     }
 
+    // read where the Rust host first needs them, on its thread, as the Kotlin host's are: not while it opens
+    private val moduleData = object : RsModuleData {
+        override fun converter(): ByteArray? = converterBytes()
+        override fun charSelectData(): ByteArray? = this@KotlinHost.charSelectData()
+    }
+
+    // the Rust host's converter, in the layout OpenCCData reads
+    private fun converterBytes(): ByteArray? = try {
+        bridge.asset(OPENCC).let { b -> ByteArray(b.remaining()).also { b.duplicate().get(it) } }
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        Timber.w(e, "no OpenCC data: text stays simplified")
+        null
+    }
+
     // 4.5 MB, read on the host thread at Unicode's first trigger, as fcitx does
     private fun charSelectData(): ByteArray? = try {
         val t0 = System.nanoTime()
@@ -816,11 +1030,27 @@ class KotlinHost(
     }
 
     private fun publishTraditional() {
-        EngineState.traditionalIms = modules?.chttrans?.enabledIm.orEmpty()
+        EngineState.traditionalIms = when (core) {
+            is HostSeam.Rust -> ModuleConfigs.chttrans(confTexts[ModuleConfigs.CHTTRANS])
+            else -> modules?.chttrans?.enabledIm.orEmpty()
+        }
     }
 
-    private fun keepEnabledIme(core: HostCore) {
-        enabledImeCached = core.contexts.group?.inputMethods.orEmpty().map(InputMethodEntries::of)
+    private fun keepEnabledIme(core: HostSeam) {
+        enabledImeCached = core.enabled().map(InputMethodEntries::of)
+    }
+
+    private fun persistProfile(text: String) {
+        core?.let(::keepEnabledIme)
+        writer?.write(PROFILE) { text }
+    }
+
+    private fun persistConf(path: String) {
+        val text = core?.conf(path, confTexts[path]) ?: return
+        confTexts[path] = text
+        writer?.write(path) { text }
+        // the keyboard reads 简繁's list from here (EngineState.traditionalIms)
+        if (path == ModuleConfigs.CHTTRANS) publishTraditional()
     }
 
     private fun persist(change: Persist) {
@@ -900,6 +1130,10 @@ class KotlinHost(
         private const val OPENCC = "engine/opencc-s2tw.data"
         private const val NANOS_PER_MILLI = 1_000_000L
         private const val IDLE_SECONDS = 30L
+        private const val NINE_KEYS = 8
+        private const val QUICK_PHRASE_MAIN = "data/QuickPhrase.mb"
+
+        val available: Set<String> get() = InputMethodCatalog.LISTED.mapTo(HashSet()) { it.name }
     }
 }
 

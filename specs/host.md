@@ -366,7 +366,7 @@ v0.3.0–0.3.2 devices' `androidengine.conf` from
 every call on `HostDispatcher`, the single "fcitx-main" thread ([architecture.md](architecture.md#processes-and-threads)).
 `startup` settles the host's config and data directories (`ConfigHome.settle`), starts the engine, reads the profile, `androidengine.conf`,
 `punctuation.conf` and `chttrans.conf`, starts the quick phrase tables loading on a thread of their own,
-builds `ChineseModules` and `HostCore`, then posts Ready. What each punctuation key types (`HostCore.punctuationKeys`; before a context, `startPunctuationKeys`: under the group's first input method, full width off) is written for the next start (`KotlinHost.keepStartKeys` → the app's `PunctuationStartKeys`, `filesDir/punctuation-start-keys`, only when changed), so the keyboard draws the punctuation keys before the host is up ([app.md](app.md)). Built-in data comes from the APK's `pkgdata/`
+opens the Rust host on the engine (Kotlin's `ChineseModules` and `HostCore` for a scripted engine), then posts Ready. What each punctuation key types (`HostCore.punctuationKeys`; before a context, `startPunctuationKeys`: under the group's first input method, full width off) is written for the next start (`KotlinHost.keepStartKeys` → the app's `PunctuationStartKeys`, `filesDir/punctuation-start-keys`, only when changed), so the keyboard draws the punctuation keys before the host is up ([app.md](app.md)). Built-in data comes from the APK's `pkgdata/`
 assets (`BUILT_IN`), OpenCC's from `engine/opencc-s2tw.data`, mapped at the first traditional text;
 the gettext translations are gone, the host's own texts are app resources (`AppHostStrings`).
 
@@ -382,6 +382,20 @@ the gettext translations are gone, the host's own texts are app resources (`AppH
   test sources), so they need no JNI. What the keyboards watch of the engine (the syllables
   offered, English's word, the handwriting piece ended, the 双拼 scheme) is
   `EngineState`'s, one per process as the keyboards are.
+- **The host seam (`HostSeam`).** What `KotlinHost` asks of the host, on its thread. In the app it is the Rust
+  host (`HostSeam.Rust` over engine-binding's `RustHostDoor`, opened on `EngineSide.doors()`'s `RustEngines` after
+  `start`): each entry's `HostOut` is handled in order (`KotlinHost.told`): `answered` follows the engine's answer
+  into `EngineState` (`EngineBridge.followed`; its failure, the engine's error as its door throws it, latches in
+  `Unloadable` as a call of Kotlin's own: a missing or damaged text pack said once), the settings the engine took are published (`EngineBridge.published`),
+  core events go out as Kotlin's did, the platform's (`ProfileChanged`, `ConfChanged`, quick input's use and ＋添加)
+  are written or done here; the host's next timer is put on the dispatcher (`nextDue`, then `tick`). The app lays its
+  own facts over the settings (`setPlatformFacts`: the nine keys' letters, 98's tables there; again at
+  `reloadEngine`), tells the own groups through `setOwnKeys`, quick input's settings before a key where they changed,
+  the clipboard as it changes. After `reloadConfig` it asks the punctuation keys again, publishes 简繁's list from
+  `chttrans.conf` and configures. It closes the host before the engine. A library that does not load (no
+  `RustEngines`), or a host that does not open, leaves `HostSeam.Empty`: every key handed back as it came, no input
+  method, the keyboard told (`engine_failed_to_load`). Kotlin's `HostCore` (`HostSeam.Core`) runs only where
+  `doors()` is null: a test's scripted engine, or a `tinyEngineSide` whose engine host a test wraps.
 - **Settings pages.** `imOptions(im)` is the page's options by path (`Fuzzy/L_N`) to value, the
   leaves of `EngineOptions.page`, null for an input method with no page. `setImOptions` takes those
   a page shows (`InputMethodSettings.only`) into `EngineOptions.setPage`, a partial load that keeps

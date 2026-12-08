@@ -660,6 +660,29 @@ class EngineBridgeTest {
             }
         }
 
+        /** The Rust host calls the engine itself: what its answer says failed latches and is said as Kotlin's host's own call. */
+        @Test
+        fun theRustHostsInputMethodThatCannotLoadIsSaidOnceAndOneThatAnsweredBeforeIsNot() {
+            val said = ArrayList<String>()
+            bridge.unloadable.clear()
+            try {
+                EngineNotices.sayer = EngineNotices.Sayer { message, _ -> said += message; true }
+                fun answered(im: String, failure: Exception?) =
+                    org.fcitx.fcitx5.android.engine.rs.HostAnswered(im, failure != null, false, false, emptyList(), 0, emptyList(), failure)
+                val missing = org.fcitx.fcitx5.android.data.pack.PackUnavailableException(PackKind.TEXT, PackStatus.Missing)
+                bridge.followed(answered("mine", null))
+                bridge.followed(answered("mine", missing))
+                repeat(2) { bridge.followed(answered(InputMethodCatalog.PINYIN, missing)) }
+                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+                assertEquals(listOf(appContext.getString(org.fcitx.fcitx5.android.R.string.pack_text_needed_short)), said)
+                assertEquals(listOf(true, false), listOf(InputMethodCatalog.PINYIN in bridge.unloadable, "mine" in bridge.unloadable))
+            } finally {
+                EngineNotices.sayer = null
+                bridge.unloadable.clear()
+                EngineState.syllablesState.value = EngineState.SyllableState()
+            }
+        }
+
         /** A pack damaged since it was read through (same size): the engine's failure reads it through, says 已损坏 rather than 引擎无法加载, and marks it. */
         @Test
         fun anEngineThatCannotLoadADamagedTextPackSaysItIsDamaged() {

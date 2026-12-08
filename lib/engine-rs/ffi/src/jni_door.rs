@@ -4,6 +4,7 @@
 //! bytes UniFFI writes into a RustBuffer, which the generated Kotlin converters read. The answer's first byte says
 //! which: 0 the value, 1 an [EngineError].
 
+use crate::host::RustHost;
 use crate::{EngineError, RsAction, RsGlidePath, RustEngine, Time, UniFfiTag, Utf16};
 use jni_sys::{
     JNI_ERR, JNI_FALSE, JNI_OK, JNI_VERSION_1_6, JNIEnv, JNINativeMethod, JavaVM, jboolean, jbyteArray, jclass, jint,
@@ -94,6 +95,12 @@ fn guarded(engine: &RustEngine, f: impl FnOnce() -> Vec<u8>) -> Vec<u8> {
         engine.panicked_outside(&trace);
         answer::<bool>(Err(EngineError::Panic { reason }))
     })
+}
+
+// the host's own panic answered as JNA's crossing answers it, not counted as the engine's: the engine counts its own
+fn uncounted<T>(f: impl FnOnce() -> Result<T, EngineError>) -> Result<T, EngineError> {
+    catch_unwind(AssertUnwindSafe(f))
+        .unwrap_or_else(|payload| Err(EngineError::Panic { reason: crate::error::caught(&*payload).0 }))
 }
 
 /// [f]'s answer on the engine [handle] names, as a byte[]: see [guarded].
@@ -317,6 +324,44 @@ unsafe extern "system" fn withheld_of(env: *mut JNIEnv, _: jclass, handle: jlong
     }
 }
 
+/// A key into the host [host] names (`RustHost.uniffiCloneHandle()`'s, held till [release_host]) through the engine
+/// [handle]'s door: JNA's crossing at each key cost its time and two buffers' calls more. [flags]: release, virtual.
+#[allow(clippy::too_many_arguments)]
+unsafe extern "system" fn host_send_key(
+    env: *mut JNIEnv,
+    _: jclass,
+    handle: jlong,
+    host: jlong,
+    now: jlong,
+    uptime: jlong,
+    offset: jint,
+    sym: jint,
+    states: jint,
+    flags: jint,
+    timestamp: jint,
+    payload: jbyteArray,
+) -> jbyteArray {
+    // SAFETY: JNI's arguments on JNI's thread; the handles JniDoor's and RustHostDoor's
+    unsafe {
+        door(env, handle, |e| {
+            let payload = match bytes_in(env, payload).map(|b| lifted::<Option<RsAction>>(e, &b)).transpose() {
+                Ok(p) => p.flatten(),
+                Err(e) => return answer::<bool>(Err(e)),
+            };
+            let host = &*(host as u64 as usize as *const RustHost);
+            let time = Time { now, uptime, offset };
+            answer(uncounted(|| host.send_key(time, sym, states, flags & 1 != 0, flags & 2 != 0, timestamp, payload)))
+        })
+    }
+}
+
+// on the host's thread after its close_host: what it still holds is let go there
+unsafe extern "system" fn release_host(_: *mut JNIEnv, _: jclass, host: jlong) {
+    // SAFETY: the count RustHostDoor held, given back once
+    let h = unsafe { Arc::from_raw(host as u64 as usize as *const RustHost) };
+    let _ = catch_unwind(AssertUnwindSafe(|| drop(h)));
+}
+
 unsafe extern "system" fn release(_: *mut JNIEnv, _: jclass, handle: jlong) {
     // SAFETY: the count JniDoor held, given back once
     let e = unsafe { Arc::from_raw(handle as u64 as usize as *const RustEngine) };
@@ -361,6 +406,8 @@ pub unsafe extern "system" fn JNI_OnLoad(vm: *mut JavaVM, _: *mut c_void) -> jin
         method(b"inkSent\0", b"(JJJI[BLjava/lang/String;)[B\0", ink_sent as *mut c_void),
         method(b"tableKeys\0", b"(JLjava/lang/String;)[B\0", table_keys as *mut c_void),
         method(b"withheldOf\0", b"(J[Ljava/lang/String;)[B\0", withheld_of as *mut c_void),
+        method(b"hostSendKey\0", b"(JJJJIIIII[B)[B\0", host_send_key as *mut c_void),
+        method(b"releaseHost\0", b"(J)V\0", release_host as *mut c_void),
         method(b"release\0", b"(J)V\0", release as *mut c_void),
     ];
     // SAFETY: the VM's own table; FindClass by the loading class's loader, as JNI_OnLoad's is
@@ -424,5 +471,14 @@ mod tests {
         assert!(matches!(&back, EngineError::Panic { reason } if reason.contains("reading an argument")), "{back:?}");
         assert_eq!(e.panics(), 3);
         assert!(files.logged().iter().any(|l| l.contains("reading an argument")));
+    }
+
+    #[test]
+    fn the_hosts_own_panic_at_the_door_answers_a_panic_not_counted_as_the_engines() {
+        let e = RustEngine::open(Arc::new(crate::tests::Files::default()), crate::tests::start(None));
+        let answered = guarded(&e, || answer::<bool>(uncounted(|| panic!("inside the host"))));
+        let back = <EngineError as Lift<UniFfiTag>>::try_read(&mut &answered[1..]).unwrap();
+        assert!(matches!(&back, EngineError::Panic { reason } if reason.contains("inside the host")), "{back:?}");
+        assert_eq!(e.panics(), 0, "JNA's crossing counts none either");
     }
 }

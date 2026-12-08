@@ -390,6 +390,10 @@ impl<'e> HostCore<'e> {
         self.s.modules.as_ref()
     }
 
+    pub fn modules_mut(&mut self) -> Option<&mut ChineseModules> {
+        self.s.modules.as_mut()
+    }
+
     /// `f` on the modules (a profile or a file read anew), as one event; what they tell goes out as from a key.
     pub fn with_modules<T>(
         &mut self,
@@ -721,6 +725,13 @@ impl<'e> HostCore<'e> {
                 let g: Vec<&str> = g.iter().map(String::as_str).collect();
                 own_of(&g)
             });
+        }
+    }
+
+    /// The settings sent last, sent again: what the platform adds to them (its nine keys, its packs) changed.
+    pub fn resend_settings(&mut self) {
+        if let Some(settings) = self.settings.clone() {
+            self.send_settings(settings);
         }
     }
 

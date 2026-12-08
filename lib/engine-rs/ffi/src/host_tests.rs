@@ -4,6 +4,7 @@
 use super::*;
 use crate::tests::{Files, start};
 use std::path::PathBuf;
+use youmo_engine::runtime::assets::files;
 
 fn repo() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..")
@@ -38,10 +39,48 @@ fn given(dir: &std::path::Path) -> HashMap<String, Vec<u8>> {
 fn modules(background: bool) -> RsModuleInputs {
     RsModuleInputs {
         files: module_files(Vec::new()),
-        converter: None,
-        char_select_data: std::fs::read(pkg().join("unicode/charselectdata")).ok(),
+        data: Some(Arc::new(Asked::new(None))),
         clipboard: Utf16(Vec::new()),
         background,
+    }
+}
+
+// the app's module data, counting what the host asked of it
+struct Asked {
+    converter: Option<Vec<u8>>,
+    char_select: Option<Vec<u8>>,
+    panics: bool,
+    converters: std::sync::atomic::AtomicUsize,
+    char_selects: std::sync::atomic::AtomicUsize,
+}
+
+impl Asked {
+    fn new(converter: Option<Vec<u8>>) -> Self {
+        Asked {
+            converter,
+            char_select: std::fs::read(pkg().join("unicode/charselectdata")).ok(),
+            panics: false,
+            converters: 0.into(),
+            char_selects: 0.into(),
+        }
+    }
+
+    fn counts(&self) -> (usize, usize) {
+        (self.converters.load(Ordering::SeqCst), self.char_selects.load(Ordering::SeqCst))
+    }
+}
+
+impl RsModuleData for Asked {
+    fn converter(&self) -> Option<Vec<u8>> {
+        self.converters.fetch_add(1, Ordering::SeqCst);
+        assert!(!self.panics, "read failed");
+        self.converter.clone()
+    }
+
+    fn char_select_data(&self) -> Option<Vec<u8>> {
+        self.char_selects.fetch_add(1, Ordering::SeqCst);
+        assert!(!self.panics, "read failed");
+        self.char_select.clone()
     }
 }
 
@@ -62,7 +101,13 @@ fn module_files(mine: Vec<RsQuickPhraseEntry>) -> RsModuleFiles {
 }
 
 fn setup() -> RsHostSetup {
-    RsHostSetup { profile: None, first_run: true, show_input_method_information: false, auto_level: "HIGH".into() }
+    RsHostSetup {
+        profile: None,
+        first_run: true,
+        show_input_method_information: false,
+        auto_level: "HIGH".into(),
+        strings: None,
+    }
 }
 
 fn open(engine: &Arc<RustEngine>, background: bool) -> Arc<RustHost> {
@@ -173,4 +218,248 @@ fn a_making_that_panicked_is_none_at_every_asking_not_a_panic() {
         assert_eq!((None, None), (later.get(), later.get()));
     }
     assert_eq!(Some(7), Later::new(true, || 7u8).get());
+}
+
+#[test]
+fn the_apps_strings_name_the_default_group_and_quick_inputs_texts() {
+    let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+    let mut s = setup();
+    s.strings = Some(RsHostStrings {
+        default_group: "默认".into(),
+        half: "（半角）".into(),
+        offers: vec!["忘掉".into()],
+        tips: Vec::new(),
+        quick_phrase_aux: "快速输入".into(),
+        quick_phrase_add: "＋添加".into(),
+        quick_phrase_hint: "打字找".into(),
+        unicode_aux: "Unicode".into(),
+        unicode_hint: "码位".into(),
+        char_names: vec!["汉字 {}".into()],
+    });
+    let host = open_host(engine.clone(), time(0), s, Some(modules(false))).unwrap().host;
+    assert!(host.profile().unwrap().contains("Name=默认"), "{}", host.profile().unwrap());
+    host.activate(time(1), 1).unwrap();
+    host.focus(time(1), true).unwrap();
+    let out = host.trigger_quick_phrase(time(2)).unwrap();
+    let aux = out.events.iter().find_map(|e| match e {
+        RsHostEvent::InputPanel { aux_up, .. } => {
+            Some(aux_up.strings.iter().map(|s| String::from_utf16_lossy(&s.0)).collect::<String>())
+        }
+        _ => None,
+    });
+    assert_eq!(Some("快速输入打字找".to_string()), aux, "the aux and the empty list's hint, both the app's");
+    host.close_host().unwrap();
+}
+
+#[test]
+fn a_keys_answer_says_what_the_engine_typed_and_a_refused_door_says_failed() {
+    let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+    let host = open(&engine, false);
+    let out = host.send_key(time(2), 'n' as i32, 0, false, false, -1, None).unwrap();
+    let a = out.answered.expect("the engine answered");
+    assert!(a.typing && a.failure.is_none(), "{a:?}");
+    assert_eq!(host.current_input_method().unwrap(), a.im);
+    let none = host.status_area().map(|_| ()).and_then(|()| host.tick(time(3))).unwrap();
+    assert_eq!(None, none.answered, "no engine call, no answer");
+    engine.close_engine().unwrap();
+    let out = host.send_key(time(4), 'i' as i32, 0, false, false, -1, None).unwrap();
+    assert_eq!(Some(EngineError::Closed), out.answered.expect("told").failure);
+}
+
+#[test]
+fn an_input_method_whose_data_does_not_open_says_why_in_every_keys_answer() {
+    let engine = RustEngine::open(Arc::new(Files::garbled()), start(None));
+    let host = open(&engine, false);
+    for (at, key) in [(2, 'n'), (3, 'i')] {
+        let a = host.send_key(time(at), key as i32, 0, false, false, -1, None).unwrap().answered.expect("answered");
+        assert!(
+            matches!(&a.failure, Some(EngineError::Data { file, .. }) if file == files::PINYIN_DATA) && !a.typing,
+            "{a:?}"
+        );
+    }
+}
+
+#[test]
+fn quick_inputs_entry_at_an_index_and_the_users_own_hidden_with_the_habits_off() {
+    let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+    let mut m = modules(false);
+    let mine =
+        RsQuickPhraseEntry { key: "wz".into(), content: "幽默".into(), note: "n".into(), folder: String::new() };
+    m.files = module_files(vec![mine]);
+    let host = open_with(&engine, m);
+    host.trigger_quick_phrase(time(2)).unwrap();
+    typed(&host, 3, "wz");
+    let at = shown(&host, 3).iter().position(|t| t == "幽默").expect("listed");
+    let found = host.quick_phrase_at(at as i32).unwrap().expect("an entry");
+    assert_eq!(
+        ("wz", "幽默", true, "n"),
+        (found.key.as_str(), found.content.as_str(), found.mine, found.note.as_str())
+    );
+    assert_eq!(None, host.quick_phrase_at(-1).unwrap());
+    host.reset(time(4), true).unwrap();
+    let nine: Vec<String> = ["abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"].map(String::from).to_vec();
+    host.set_quick_phrase_hooks(nine, None, false).unwrap();
+    host.trigger_quick_phrase(time(5)).unwrap();
+    typed(&host, 6, "wz");
+    assert!(!shown(&host, 6).contains(&"幽默".to_string()));
+    host.close_host().unwrap();
+}
+
+#[test]
+fn what_is_cleared_is_typed_again_only_on_the_keyboard_it_was_typed_on() {
+    let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+    let host = open(&engine, false);
+    assert_eq!(None, host.clear_typed(time(2), Some("26".into())).unwrap().typing, "nothing typed");
+    typed(&host, 3, "ni");
+    let cleared = host.clear_typed(time(4), Some("26".into())).unwrap();
+    let typing = cleared.typing.expect("typed");
+    assert_eq!(Some(2), typing.keys.as_ref().map(Vec::len));
+    assert!(host.is_empty().unwrap());
+    assert!(!host.retype(time(5), typing.clone(), Some("9".into())).unwrap().answer);
+    assert!(host.is_empty().unwrap());
+    assert!(host.retype(time(6), typing, Some("26".into())).unwrap().answer);
+    assert!(!host.is_empty().unwrap());
+    host.close_host().unwrap();
+}
+
+#[test]
+fn the_platforms_facts_lie_over_the_settings_and_the_ones_the_engine_took_come_back() {
+    let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+    let host = open(&engine, false);
+    let nine = RsNineKeys::Nine {
+        groups: ["ab", "cd", "efg", "hij", "klm", "nopq", "rstu", "vwxyz"].map(String::from).to_vec(),
+    };
+    let told = RsPlatformFacts { nine_keys: nine.clone(), has_wubi98: false };
+    assert_eq!(
+        None,
+        host.set_platform_facts(time(2), told.clone()).unwrap().settings,
+        "nothing sent before the host's own"
+    );
+    let s = host
+        .configure(time(3), "ShuangpinProfile=Xiaohe\nWubiVersion=98\nPageSize=7\n".into())
+        .unwrap()
+        .settings
+        .unwrap();
+    assert_eq!(("Xiaohe", 7, false, &nine), (s.shuangpin.as_str(), s.page_size, s.wubi98, &s.nine_keys));
+    // the own keys and the facts changing keep what the host chose, not a copy the platform held
+    let own = Some(vec!["qw".to_string(), "er".to_string()]);
+    let s = host.set_own_keys(time(4), own.clone()).unwrap().settings.unwrap();
+    assert_eq!(
+        ("Xiaohe", 7, false, &nine, &own),
+        (s.shuangpin.as_str(), s.page_size, s.wubi98, &s.nine_keys, &s.own_keys)
+    );
+    let packed = RsPlatformFacts { nine_keys: RsNineKeys::Named { name: "standard".into() }, has_wubi98: true };
+    let s = host.set_platform_facts(time(5), packed.clone()).unwrap().settings.unwrap();
+    assert_eq!(("Xiaohe", 7, true, &own), (s.shuangpin.as_str(), s.page_size, s.wubi98, &s.own_keys));
+    assert_eq!(packed.nine_keys, s.nine_keys);
+    assert_eq!(None, host.set_platform_facts(time(6), packed).unwrap().settings, "the same facts send nothing");
+    assert_eq!(None, host.send_key(time(7), 'n' as i32, 0, false, false, -1, None).unwrap().settings);
+    // what came back is what the engine types with: read back, the same settings
+    let back = EngineSettings::from(&s);
+    assert_eq!(s, rs_settings(&back, s.nine_keys.clone()));
+}
+
+#[test]
+fn an_entry_tells_when_the_next_timer_is_due_so_the_platform_asks_no_more() {
+    let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+    let shown = RsHostSetup { show_input_method_information: true, ..setup() };
+    let host = open_host(engine, time(0), shown, Some(modules(false))).unwrap().host;
+    host.activate(time(1), 1).unwrap();
+    host.set_capabilities(time(1), 34).unwrap();
+    host.focus(time(1), true).unwrap();
+    // the name shown a while after the switch: its timer is the entry's to tell
+    let out = host.toggle(time(5)).unwrap();
+    assert!(out.next_due.is_some_and(|d| d > 5), "{:?}", out.next_due);
+    assert_eq!(host.next_due().unwrap(), out.next_due);
+    let after = host.tick(time(out.next_due.unwrap())).unwrap();
+    assert_eq!(host.next_due().unwrap(), after.next_due);
+}
+
+// 买 → 買: a conversion the test engine's candidates show
+fn s2tw() -> Vec<u8> {
+    let d = |m: &[(&str, &str)]| {
+        m.iter().map(|(k, v)| (k.encode_utf16().collect(), v.encode_utf16().collect())).collect::<Vec<_>>()
+    };
+    OpenCcData::write(&[d(&[]), d(&[("买", "買")]), d(&[])]).unwrap()
+}
+
+fn traditional(asked: &Arc<Asked>, background: bool) -> RsModuleInputs {
+    let mut m = modules(background);
+    m.files.chttrans_enabled = vec!["engine-pinyin".into()];
+    m.data = Some(asked.clone());
+    m
+}
+
+#[test]
+fn the_module_data_is_not_read_at_the_making_and_read_once_at_its_first_use() {
+    for background in [false, true] {
+        let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+        let asked = Arc::new(Asked::new(Some(s2tw())));
+        let host = open_host(engine.clone(), time(0), setup(), Some(traditional(&asked, background))).unwrap().host;
+        assert_eq!((0, 0), asked.counts(), "background {background}");
+        host.activate(time(1), 1).unwrap();
+        host.set_capabilities(time(1), 34).unwrap();
+        host.focus(time(1), true).unwrap();
+        assert_eq!((0, 0), asked.counts(), "background {background}: nothing to convert yet");
+        typed(&host, 2, "ni");
+        assert_eq!((1, 0), asked.counts(), "background {background}");
+        assert!(shown(&host, 2).iter().any(|c| c.contains('買')), "{:?}", shown(&host, 2));
+        host.reset(time(3), false).unwrap();
+        typed(&host, 4, "ni");
+        for at in [5, 7] {
+            host.trigger_unicode(time(at)).unwrap();
+            host.reset(time(at + 1), false).unwrap();
+        }
+        assert_eq!((1, 1), asked.counts(), "background {background}");
+        host.close_host().unwrap();
+    }
+}
+
+#[test]
+fn first_uses_from_many_threads_at_once_read_the_data_once_on_the_hosts_thread() {
+    let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+    let asked = Arc::new(Asked::new(Some(s2tw())));
+    let host = open_with(&engine, traditional(&asked, true));
+    let gate = Arc::new(std::sync::Barrier::new(5));
+    let others: Vec<_> = (0..4)
+        .map(|i| {
+            let (host, gate) = (host.clone(), gate.clone());
+            std::thread::spawn(move || {
+                gate.wait();
+                let unicode = host.trigger_unicode(time(2)).err();
+                let key = host.send_key(time(2), 'n' as i32, 0, false, false, -1, None).err();
+                (i, unicode, key)
+            })
+        })
+        .collect();
+    gate.wait();
+    host.trigger_unicode(time(2)).unwrap();
+    host.reset(time(3), false).unwrap();
+    typed(&host, 4, "ni");
+    for t in others {
+        let (i, unicode, key) = t.join().unwrap();
+        assert_eq!((Some(EngineError::OffThread), Some(EngineError::OffThread)), (unicode, key), "thread {i}");
+    }
+    assert_eq!((1, 1), asked.counts());
+    host.close_host().unwrap();
+}
+
+#[test]
+fn data_that_fails_to_read_leaves_unicode_off_and_text_simplified_and_the_host_answering() {
+    for panics in [false, true] {
+        let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+        let asked = Arc::new(Asked { char_select: None, panics, ..Asked::new(None) });
+        let mut m = traditional(&asked, false);
+        m.clipboard = Utf16("亚".encode_utf16().collect());
+        let host = open_with(&engine, m);
+        typed(&host, 2, "ni");
+        assert!(shown(&host, 2).iter().any(|c| c.contains('买')), "panics {panics}: {:?}", shown(&host, 2));
+        host.reset(time(3), false).unwrap();
+        host.trigger_unicode(time(4)).unwrap();
+        assert!(shown(&host, 4).is_empty(), "panics {panics}: Unicode stays off, not listing the clipboard");
+        host.reset(time(4), false).unwrap();
+        typed(&host, 5, "ni");
+        assert_eq!((1, 1), asked.counts(), "panics {panics}: asked once, not again at each use");
+        host.close_host().unwrap();
+    }
 }

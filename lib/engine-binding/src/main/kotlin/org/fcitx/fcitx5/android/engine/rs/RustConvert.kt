@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.ListedItem
 import org.fcitx.fcitx5.android.engine.learn.control.MenuItem
 import org.fcitx.fcitx5.android.engine.learn.control.Why
 import org.fcitx.fcitx5.android.engine.learn.control.WordKind
+import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.pinyin.Near
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
@@ -27,10 +28,13 @@ import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.CardReading
 import org.fcitx.fcitx5.android.engine.reading.CharCard
+import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.reading.WordCard
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
+import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
+import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Choice
@@ -62,7 +66,7 @@ internal fun snapshotOf(s: RsSnapshot) = Snapshot(
     remembered = s.remembered?.let(::offeredOf), preeditMarks = s.preeditMarks.map { it.first..it.last },
 )
 
-private fun offeredOf(w: RsOfferedWord) = OfferedWord(w.text, w.code)
+internal fun offeredOf(w: RsOfferedWord) = OfferedWord(w.text, w.code)
 
 internal fun choiceOf(c: RsChoice) = Choice(c.text, c.hint, c.readings)
 
@@ -154,6 +158,32 @@ internal fun rsSettings(s: EngineSettings) = RsSettings(
     tables = s.tables.mapValues { (_, t) -> RsTableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.key, t.offerWords) },
     nineKeys = rsNineKeys(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest,
     candidateReading = s.candidateReading.name, strokeSingles = s.strokeSingles, wubi98 = s.wubi98,
+)
+
+internal fun nineKeysOf(k: RsNineKeys): NineKeyLetters = when (k) {
+    is RsNineKeys.Named -> when (k.name) {
+        G14 -> NineKeyLetters.G14
+        G18 -> NineKeyLetters.G18
+        NINE_SP -> NineKeyLetters.NINE_SP
+        ZHUYIN -> ZhuyinKeys.NINE
+        DACHEN -> ZhuyinKeys.DACHEN
+        else -> NineKeyLetters.STANDARD
+    }
+    is RsNineKeys.Nine -> NineKeyLetters.of(k.groups)
+    is RsNineKeys.Custom -> NineKeyLetters.custom(k.groups)
+}
+
+/** The settings the Rust host sent the engine, as the app keeps them. */
+internal fun settingsOf(s: RsSettings) = EngineSettings(
+    shuangpin = s.shuangpin, shuangpinKeysShown = s.shuangpinKeysShown, shuangpinUnpairedSlips = s.shuangpinUnpairedSlips,
+    fuzzy = s.fuzzy.map(Fuzzy::valueOf).toSet(), typos = s.typos, prediction = s.prediction,
+    spacePicksPrediction = s.spacePicksPrediction, emoji = s.emoji, chaizi = s.chaizi, builtInPhrases = s.builtInPhrases,
+    pageSize = s.pageSize, modelLevel = ModelLevel.valueOf(s.modelLevel), latinWords = s.latinWords, abbreviations = s.abbreviations,
+    tables = s.tables.mapValues { (_, t) ->
+        TableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.let { k -> KeyLabels.entries.first { it.key == k } }, t.offerWords)
+    },
+    nineKeys = nineKeysOf(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest,
+    candidateReading = ReadingStyle.valueOf(s.candidateReading), strokeSingles = s.strokeSingles, wubi98 = s.wubi98,
 )
 
 // ---- learning

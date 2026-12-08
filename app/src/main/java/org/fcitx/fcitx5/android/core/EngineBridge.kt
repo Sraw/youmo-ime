@@ -33,6 +33,7 @@ import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineRemaking
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.EngineSlot
+import org.fcitx.fcitx5.android.engine.rs.HostAnswered
 import org.fcitx.fcitx5.android.engine.runtime.EngineUnavailable
 import org.fcitx.fcitx5.android.engine.runtime.EngineUnavailableException
 import org.fcitx.fcitx5.android.engine.runtime.Engines
@@ -303,11 +304,16 @@ class EngineBridge {
             val result = try {
                 block()
             } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-                if (im !in answered && cannotLoad(e) && failed.add(im)) latched(im, e)
+                told(im, e)
                 throw e
             }
-            answered += im
+            told(im, null)
             return result
+        }
+
+        /** A call made elsewhere (the Rust host's engine), [e] what it failed with: kept as [call] keeps its own. */
+        fun told(im: String, e: Throwable?) {
+            if (e == null) answered += im else if (im !in answered && cannotLoad(e) && failed.add(im)) latched(im, e)
         }
 
         fun clear() {
@@ -497,6 +503,15 @@ class EngineBridge {
         made?.let { e -> followed(im) { e } }
     }
 
+    /** The Rust host's engine answered ([HostAnswered]), as [answer] follows Kotlin's host's. */
+    internal fun followed(a: HostAnswered) {
+        unloadable.told(a.im, a.failure)
+        if (a.failed) return failedEvent(a.im)
+        EngineState.syllablesState.value = EngineState.SyllableState(a.im, a.typing, a.syllables, a.syllablesId, a.syllablesSaid)
+        if (a.im == InputMethodCatalog.ENGLISH) EngineState.englishTypingState.value = a.typing && !a.predicting
+        made?.let { e -> followed(a.im) { e } }
+    }
+
     private fun failedEvent(im: String) {
         // no word is being spelled: 1 left an apostrophe with nothing typed
         if (im == InputMethodCatalog.ENGLISH) EngineState.englishTypingState.value = false
@@ -511,15 +526,20 @@ class EngineBridge {
     fun configure(settings: EngineSettings) {
         // 98 chosen with a text pack without its tables (restored from another phone): 五笔 types 86's
         engines.settings = settings.copy(nineKeys = nineKeys(), ownKeys = inUseOf ?: EngineState.ownKeys, wubi98 = settings.wubi98 && hasWubi98())
-        EngineState.shuangpinScheme = engines.settings.scheme
-        EngineState.englishSuggestsState.value = engines.settings.englishSuggest
-        EngineState.candidateReadingState.value = engines.settings.candidateReading
+        published(engines.settings)
+    }
+
+    /** What the keyboards read of the settings the engine took: [configure]'s, or the Rust host's ([RustHostDoor]). */
+    internal fun published(settings: EngineSettings) {
+        EngineState.shuangpinScheme = settings.scheme
+        EngineState.englishSuggestsState.value = settings.englishSuggest
+        EngineState.candidateReadingState.value = settings.candidateReading
         // 双拼's 14 keys cannot type 微软: stored as the 18 keys. Written on the fcitx thread, but SharedPreferences still
         // runs its listeners (the service's, which remakes the input view) on main; a change told another way must post.
         val keyboards = AppPrefs.getInstance().keyboard
         // a user's layout of the 14 keys' groups alike; one not drawn is left chosen
         val chosen = keyboards.imKeyboards()
-        ImKeyboards.fallback(InputMethodCatalog.SHUANGPIN, chosen.shuangpin, engines.settings.scheme, chosen.customOf(InputMethodCatalog.SHUANGPIN))
+        ImKeyboards.fallback(InputMethodCatalog.SHUANGPIN, chosen.shuangpin, settings.scheme, chosen.customOf(InputMethodCatalog.SHUANGPIN))
             ?.let { keyboards.setImKeyboard(InputMethodCatalog.SHUANGPIN, it) }
     }
 
@@ -549,7 +569,7 @@ class EngineBridge {
         BackupOp.Kept, is BackupOp.Delete, is BackupOp.Peek, BackupOp.Copy, is BackupOp.SetAuto -> false
     }
 
-    private fun nineKeys() = NineKeyLetters.parse(AppPrefs.getInstance().keyboard.t9Letters.getValue())
+    internal fun nineKeys() = NineKeyLetters.parse(AppPrefs.getInstance().keyboard.t9Letters.getValue())
 
     private var inUseOf: List<String>? = null
 
@@ -560,18 +580,18 @@ class EngineBridge {
      * Tells the keyboard's own-layout groups where they changed: [NineKeyLetters.inUse] and the engine's settings,
      * remaking its sessions. Before each key, on the fcitx thread; the same list does nothing.
      */
-    fun syncOwnKeys(own: List<String>? = EngineState.ownKeys) {
+    fun syncOwnKeys(own: List<String>? = EngineState.ownKeys, tell: ((List<String>?) -> Unit)? = null) {
         if (own != inUseOf) {
             inUseOf = own
             own?.let(NineKeyLetters::ownOf)?.let(NineKeyLetters::inUse) ?: NineKeyLetters.clearInUse()
         }
-        made?.let { if (it.settings.ownKeys != own) it.settings = it.settings.copy(ownKeys = own) }
+        made?.let { if (it.settings.ownKeys != own) tell?.invoke(own) ?: run { it.settings = it.settings.copy(ownKeys = own) } }
     }
 
-    /** An input method that could not load is tried again. */
-    fun reload() {
+    /** An input method that could not load is tried again. [tell]: the Rust host's, which lays the nine keys over what it sends. */
+    fun reload(tell: ((nineKeys: NineKeyLetters, hasWubi98: Boolean) -> Unit)? = null) {
         unloadable.clear()
-        made?.let { it.settings = it.settings.copy(nineKeys = nineKeys()) }
+        made?.let { if (tell != null) tell(nineKeys(), hasWubi98()) else it.settings = it.settings.copy(nineKeys = nineKeys()) }
         made?.reload()
     }
 

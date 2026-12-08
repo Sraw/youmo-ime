@@ -165,6 +165,25 @@ class RustEngineConversionsTest {
     }
 
     @Test
+    fun settingsTheRustHostSentComeBackAsTheAppSetsThem() {
+        val base = EngineSettings(
+            shuangpin = EngineSettings.XIAOHE, fuzzy = setOf(Fuzzy.Z_ZH, Fuzzy.IN_ING), modelLevel = ModelLevel.LOW, pageSize = 7,
+            tables = mapOf("wubi" to TableSettings(autoSelect = true, keyLabels = KeyLabels.ROOTS), "zhengma" to TableSettings(hint = false)),
+            ownKeys = listOf("qw", "er"), candidateReading = ReadingStyle.PINYIN, strokeSingles = 2, wubi98 = true, typos = false,
+        )
+        val nines = listOf(
+            NineKeyLetters.STANDARD, NineKeyLetters.G14, NineKeyLetters.G18, NineKeyLetters.NINE_SP, ZhuyinKeys.NINE, ZhuyinKeys.DACHEN,
+            NineKeyLetters.of(listOf("ab", "cdef")), NineKeyLetters.custom(listOf("qwe", "rt yu", "iop", "asd", "fgh", "jkl", "zxc", "vbnm")),
+        )
+        for (nine in nines) {
+            val s = base.copy(nineKeys = nine)
+            assertEquals(s, settingsOf(rsSettings(s)))
+            assertEquals(rsSettings(s), rsSettings(settingsOf(rsSettings(s))))
+        }
+        assertEquals(EngineSettings(), settingsOf(rsSettings(EngineSettings())))
+    }
+
+    @Test
     fun offersAreBits() {
         assertEquals(emptySet<Offer>(), offersOf(0u))
         assertEquals(setOf(Offer.FORGET, Offer.BLOCK, Offer.UNDEMOTE), offersOf((1 or 8 or 128).toUInt()))

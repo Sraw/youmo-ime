@@ -252,7 +252,7 @@ class HostDump(private val parity: File, private val repo: File) {
         }
     }
 
-    private fun event(e: HostEvent, out: StringBuilder) {
+    internal fun event(e: HostEvent, out: StringBuilder) {
         val line = when {
             e is HostEvent.Commit -> "commit\t${esc(e.text)}\t${e.cursor}"
             e is HostEvent.ClientPreedit -> "clientpreedit\t${ft(e.text)}"

@@ -102,6 +102,8 @@ class RustEngineSetupTest {
         assertEquals("none", told.getString("failed"))
         assertEquals(RustEngineSetup.remakes, told.getInt("remakes"))
         assertTrue("$told", told.containsKey("kernel") && told.containsKey("busy") && told.containsKey("enginePanics") && told.containsKey("scenePanics"))
+        assertEquals("no host typing into it", "?", told.getString("hostFailures"))
+        assertEquals(listOf("none", "event:pinyin=2,learning:-=1"), listOf(emptyMap(), mapOf("learning:-" to 1L, "event:pinyin" to 2L)).map(RustEngineProbe::failures))
         bridge.close()
         EngineBridge.engineMaker = { throw UnsatisfiedLinkError("no libyoumo_engine_ffi.so") }
         bridge.engines

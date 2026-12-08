@@ -415,7 +415,7 @@ pub enum RsNineKeys {
     Custom { groups: Vec<String> },
 }
 
-fn nine_keys(k: &RsNineKeys) -> NineKeyLetters {
+pub(crate) fn nine_keys(k: &RsNineKeys) -> NineKeyLetters {
     fn strs(g: &[String]) -> Vec<&str> {
         g.iter().map(String::as_str).collect()
     }
@@ -513,6 +513,51 @@ impl From<&RsSettings> for EngineSettings {
             stroke_singles: s.stroke_singles,
             wubi98: s.wubi98,
         }
+    }
+}
+
+/// [s] as the platform reads it back; its nine keys the ones the platform told ([nine_keys]'s are not named back).
+pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettings {
+    RsSettings {
+        shuangpin: s.shuangpin.clone(),
+        shuangpin_keys_shown: s.shuangpin_keys_shown,
+        shuangpin_unpaired_slips: s.shuangpin_unpaired_slips,
+        fuzzy: s.fuzzy.iter().map(|f| f.name().to_string()).collect(),
+        typos: s.typos,
+        prediction: s.prediction,
+        space_picks_prediction: s.space_picks_prediction,
+        emoji: s.emoji,
+        chaizi: s.chaizi,
+        built_in_phrases: s.built_in_phrases,
+        page_size: s.page_size,
+        model_level: s.model_level.key().to_uppercase(),
+        latin_words: s.latin_words,
+        abbreviations: s.abbreviations,
+        tables: s
+            .tables
+            .iter()
+            .map(|(k, t)| {
+                let t = RsTableSettings {
+                    auto_select: t.auto_select,
+                    hint: t.hint,
+                    order_by_use: t.order_by_use,
+                    key_labels: t.key_labels.clone(),
+                    offer_words: t.offer_words,
+                };
+                (k.clone(), t)
+            })
+            .collect(),
+        nine_keys,
+        own_keys: s.own_keys.clone(),
+        english_suggest: s.english_suggest,
+        candidate_reading: match s.candidate_reading {
+            ReadingStyle::Pinyin => "PINYIN",
+            ReadingStyle::Zhuyin => "ZHUYIN",
+            ReadingStyle::Off => "OFF",
+        }
+        .into(),
+        stroke_singles: s.stroke_singles,
+        wubi98: s.wubi98,
     }
 }
 

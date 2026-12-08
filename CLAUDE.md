@@ -14,7 +14,7 @@ any change to behaviour or settings.
   Written so it is testable in milliseconds. Guarded by animal-sniffer (Android API 29 surface)
   and Kover floors (90% overall, 60% per package).
 - `app` — Android glue: Views, the `InputMethodService`, preferences, file-backed managers,
-  `core/` (`KotlinHost`, which runs ime-core's `host/` — the fcitx host ported to Kotlin — on one thread). Keep it thin: read prefs / Android state, pass *values* into ime-core
+  `core/` (`KotlinHost`, which runs the Rust host (`lib/engine-rs/host`, through `HostSeam`/`RustHostDoor`) on one thread; ime-core's `host/`, the fcitx host ported to Kotlin, stays as its oracle in tests). Keep it thin: read prefs / Android state, pass *values* into ime-core
   classes, apply the returned decision.
 - One APK, no dictionaries or models in it (only the silero VAD both voices use): they are the two **resource packs** the user imports
   (`dev/design/060-asset-packs.md`; specs/data-and-build.md). The 文字包 (pinyin, English, 形码,

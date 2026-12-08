@@ -36,7 +36,8 @@ class TestRustDoors : (Blobs) -> EngineDoors {
         }
         // made at the first door, on the host's thread: the binding answers on the thread that made it alone
         val made by lazy(LazyThreadSafetyMode.NONE) { RustEngines(RustEngines.Parts(open = open, background = false)) }
-        return Proxy.newProxyInstance(EngineDoors::class.java.classLoader, arrayOf(EngineDoors::class.java)) { _, method, args ->
+        return Proxy.newProxyInstance(EngineDoors::class.java.classLoader, arrayOf(EngineDoors::class.java, Made::class.java)) { _, method, args ->
+            if (method.name == "made" && method.declaringClass == Made::class.java) return@newProxyInstance made
             try {
                 method.invoke(made, *(args ?: emptyArray()))
             } catch (e: InvocationTargetException) {
@@ -45,7 +46,15 @@ class TestRustDoors : (Blobs) -> EngineDoors {
         } as EngineDoors
     }
 
+    // what the Rust host is opened on, made on its thread at the first ask
+    fun interface Made {
+        fun made(): RustEngines
+    }
+
     companion object {
+        /** The Rust engines behind [doors] if they are this class's. */
+        fun made(doors: EngineDoors): RustEngines? = (doors as? Made)?.made()
+
         /**
          * The Rust engine of [parts], every door on a thread of its own, as the host's: for callers on several threads
          * (a settings page's coroutines), as the binding answers on the thread that made it alone.
