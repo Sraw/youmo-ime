@@ -1,0 +1,12000 @@
+afresh
+take 1 0 0
+run
+release 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+up OTHER 10
+up OTHER 300
+down OTHER 1 1 1 1 10
+down CTRL 0 1 1 0 10
+up SHIFT 10
+up SHIFT 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+applies 1 1
+run
+enabled engine-pinyin keyboard-us
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+applies 0 1
+up SPACE 10
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+im keyboard-us
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+up SHIFT 300
+down SHIFT 0 0 1 0 10
+up OTHER 10
+down SPACE 1 0 0 1 10
+down OTHER 0 0 0 1 10
+down SHIFT 1 1 0 1 10
+im keyboard-us
+field
+take 0 1 1
+up SPACE 10
+down OTHER 1 1 1 1 10
+down SPACE 0 0 1 0 10
+down CTRL 0 1 0 1 10
+down CTRL 0 0 0 0 10
+down CTRL 1 1 1 0 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+up SPACE 10
+up CTRL 10
+up CTRL 10
+up SPACE 10
+up CTRL 10
+down SHIFT 0 0 0 1 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+enabled engine-t9 engine-pinyin engine-wubi
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down CTRL 0 0 0 1 5
+run
+down SPACE 0 1 0 0 10
+applies 0 1
+up SPACE 10
+up CTRL 10
+down CTRL 0 1 0 1 10
+down CTRL 1 1 1 1 10
+up CTRL 10
+applies 1 1
+down CTRL 0 0 0 0 10
+up CTRL 125
+down SPACE 0 0 0 0 10
+down CTRL 0 0 0 0 5
+up SHIFT 10
+down OTHER 1 0 0 0 10
+down SHIFT 1 0 0 0 10
+down OTHER 0 1 0 0 10
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+release 2
+run
+im engine-wubi
+run
+applies 0 1
+applies 1 1
+run
+enabled engine-pinyin keyboard-us
+afresh
+run
+down SPACE 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+up SPACE 10
+up SHIFT 300
+up SHIFT 10
+up SPACE 300
+down SPACE 1 1 1 0 10
+up SPACE 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 251
+applies 1 1
+run
+take 1 0 0
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+applies 0 1
+up SPACE 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+up CTRL 251
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+applies 0 1
+down SPACE 0 0 0 1 5
+up SHIFT 40
+up CTRL 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+current engine-t9
+down SPACE 1 1 0 0 10
+down CTRL 0 0 1 0 10
+up SPACE 10
+down OTHER 0 0 0 1 10
+down CTRL 1 0 0 0 10
+down SPACE 0 0 0 0 10
+down CTRL 0 0 0 1 5
+current engine-stroke
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+enabled engine-pinyin keyboard-us
+run
+enabled engine-pinyin keyboard-us
+run
+down CTRL 0 0 0 0 10
+up CTRL 40
+applies 0 1
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+im keyboard-us
+field
+applies 0 1
+applies 1 1
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+applies 0 1
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SPACE 1 0 0 0 10
+down OTHER 0 0 0 0 5
+down SPACE 1 0 0 1 50
+up SPACE 10
+release 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+run
+enabled keyboard-us engine-stroke engine-t9 engine-wubi
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 125
+up SHIFT 10
+applies 0 1
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+field
+run
+im keyboard-us
+applies 0 1
+applies 1 1
+run
+enabled engine-erbi engine-shuangpin engine-pinyin
+run
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+applies 1 1
+run
+applies 0 1
+take 2 0 0
+applies 1 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 0 1
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+applies 1 1
+run
+up CTRL 300
+down SPACE 1 0 0 1 10
+up SHIFT 300
+down CTRL 0 1 0 0 10
+up SPACE 10
+up SPACE 300
+down CTRL 0 0 0 1 5
+im keyboard-us
+field
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+im keyboard-us
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+down SHIFT 0 0 0 1 5
+enabled engine-t9
+run
+applies 0 1
+enabled engine-pinyin keyboard-us
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+down CTRL 0 0 0 0 5
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SPACE 0 0 0 1 5
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+applies 0 1
+release 0
+applies 1 1
+run
+release 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+applies 0 1
+up SHIFT 10
+applies 1 1
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+applies 1 1
+run
+release 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down OTHER 0 0 0 0 5
+up CTRL 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+down SPACE 0 0 0 1 5
+up CTRL 40
+up SHIFT 10
+run
+up OTHER 10
+down SHIFT 1 0 0 1 10
+down OTHER 0 0 0 0 10
+up OTHER 300
+up CTRL 10
+down CTRL 0 0 1 1 10
+run
+down OTHER 0 1 1 0 10
+up CTRL 300
+down OTHER 1 1 0 0 10
+down OTHER 0 0 0 0 10
+up SPACE 300
+down CTRL 0 1 0 1 10
+down CTRL 0 0 0 0 10
+up CTRL 249
+run
+release 0
+applies 0 1
+enabled engine-pinyin keyboard-us
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+down SHIFT 0 0 0 1 5
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+release 0
+run
+down CTRL 0 0 0 0 10
+up CTRL 251
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down SPACE 0 0 0 0 5
+take 0 1 0
+run
+take 1 1 0
+down SPACE 0 0 0 1 5
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+down CTRL 0 0 0 1 5
+up SHIFT 9
+run
+down SHIFT 0 0 0 0 10
+down OTHER 0 0 0 1 5
+up SHIFT 250
+up SPACE 10
+up CTRL 10
+up SHIFT 300
+up SHIFT 10
+down SPACE 0 1 1 1 10
+down CTRL 0 1 0 0 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+take 2 0 1
+down SPACE 0 0 0 0 5
+applies 0 1
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+run
+enabled engine-pinyin keyboard-us
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 0 1
+down SHIFT 0 0 0 0 5
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+take 0 1 0
+field
+take 2 0 0
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 125
+up SHIFT 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+down SHIFT 0 0 0 0 5
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+applies 0 1
+release 2
+applies 1 1
+run
+run
+down SPACE 0 0 0 0 5
+down CTRL 0 0 0 0 10
+applies 0 1
+up CTRL 250
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+enabled engine-pinyin keyboard-us
+down SPACE 0 0 0 1 5
+run
+afresh
+im keyboard-us
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+applies 0 1
+run
+enabled engine-pinyin keyboard-us
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 125
+down CTRL 0 1 0 0 10
+up CTRL 125
+up SHIFT 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 40
+applies 0 1
+applies 1 1
+afresh
+run
+take 0 1 0
+down OTHER 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+run
+applies 0 1
+down SHIFT 0 0 0 1 5
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+applies 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+down SPACE 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 251
+applies 1 1
+current engine-pinyin
+enabled engine-erbi engine-shuangpin engine-pinyin keyboard-us
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 1 0 0 10
+applies 0 1
+down SPACE 1 0 0 0 10
+down SHIFT 1 1 0 0 10
+up OTHER 10
+up CTRL 300
+up SHIFT 10
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+release 1
+applies 0 1
+applies 1 1
+applies 1 1
+run
+applies 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+enabled keyboard-us engine-erbi engine-wubi engine-shuangpin
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+down SHIFT 0 0 0 0 5
+up SHIFT 125
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down SPACE 1 0 1 0 10
+down SHIFT 0 1 0 0 10
+up SHIFT 10
+up SPACE 300
+up CTRL 10
+down OTHER 0 1 0 0 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 0 0 0 0 5
+up CTRL 250
+applies 0 1
+applies 1 1
+run
+up SHIFT 10
+down SPACE 0 0 1 1 10
+up OTHER 300
+down SHIFT 1 1 0 0 10
+down OTHER 1 0 1 0 10
+up SPACE 10
+run
+down SPACE 0 0 0 0 5
+field
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 40
+down SHIFT 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+down CTRL 0 0 0 1 5
+up SHIFT 249
+down SPACE 1 0 0 0 10
+down OTHER 0 0 0 1 5
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+enabled engine-shuangpin engine-stroke engine-wubi engine-erbi engine-pinyin
+applies 0 1
+applies 1 1
+release 0
+applies 0 1
+applies 1 1
+applies 0 1
+down SHIFT 0 1 0 1 10
+up SPACE 300
+up CTRL 300
+up CTRL 10
+up SHIFT 10
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+enabled engine-pinyin keyboard-us
+down OTHER 0 0 0 1 5
+enabled engine-erbi engine-stroke keyboard-us engine-t9
+run
+down CTRL 0 0 0 0 5
+current engine-t9
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+up OTHER 300
+down SHIFT 0 0 1 0 10
+down OTHER 1 0 1 0 10
+down OTHER 1 0 0 0 10
+up OTHER 10
+applies 0 1
+down CTRL 1 1 0 0 10
+applies 1 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down SPACE 0 0 0 0 5
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+enabled engine-pinyin keyboard-us
+release 2
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 249
+enabled engine-pinyin keyboard-us
+im keyboard-us
+applies 0 1
+field
+applies 1 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+take 1 0 1
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+run
+enabled engine-pinyin engine-wubi
+applies 0 1
+release 0
+applies 1 1
+take 2 0 0
+run
+applies 0 1
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down OTHER 0 0 0 1 5
+up CTRL 10
+up OTHER 10
+down SPACE 0 1 1 0 10
+up CTRL 10
+up SPACE 300
+down CTRL 0 0 0 0 5
+down SPACE 1 0 1 0 10
+down CTRL 1 1 0 0 10
+applies 0 1
+applies 1 1
+take 0 0 0
+down OTHER 0 1 1 1 10
+down SPACE 0 0 0 1 10
+up CTRL 300
+down CTRL 1 0 0 0 10
+up SPACE 300
+up SPACE 10
+enabled engine-pinyin engine-stroke keyboard-us engine-wubi engine-t9
+release 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+up SHIFT 10
+down CTRL 0 1 1 0 10
+up SHIFT 10
+down SHIFT 1 0 0 0 10
+down SPACE 0 1 1 0 10
+down OTHER 1 0 0 1 10
+applies 0 1
+down SPACE 0 0 0 0 5
+im engine-shuangpin
+field
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 0 0 0 0 5
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+im engine-stroke
+run
+run
+enabled engine-pinyin keyboard-us
+down OTHER 0 0 0 0 5
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+applies 1 1
+run
+enabled engine-t9 engine-shuangpin engine-pinyin
+applies 0 1
+applies 1 1
+applies 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+current engine-t9
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+up OTHER 300
+up OTHER 10
+up SPACE 10
+up OTHER 300
+up SHIFT 10
+up OTHER 300
+down SHIFT 0 0 0 1 5
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+im engine-stroke
+run
+applies 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+im engine-t9
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+run
+down SPACE 0 0 0 1 10
+up SHIFT 300
+up SPACE 10
+down SPACE 0 0 0 1 10
+up SHIFT 10
+down SPACE 0 1 0 0 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+enabled engine-t9 engine-wubi
+applies 0 1
+applies 1 1
+down SHIFT 0 1 0 1 10
+down SHIFT 1 1 0 0 10
+applies 0 1
+down CTRL 1 1 1 1 10
+down SPACE 0 1 0 0 10
+down CTRL 0 1 0 0 10
+up SHIFT 10
+applies 1 1
+run
+release 0
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down OTHER 0 0 0 1 5
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+up SHIFT 10
+down SPACE 0 0 1 0 10
+down OTHER 1 1 0 0 10
+down OTHER 0 1 0 0 10
+up SHIFT 10
+up SHIFT 300
+run
+release 2
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+run
+afresh
+run
+enabled engine-shuangpin engine-t9 engine-pinyin keyboard-us engine-erbi
+down OTHER 0 0 0 0 5
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+up CTRL 300
+down SHIFT 0 0 0 1 10
+down SPACE 0 1 0 1 10
+applies 0 1
+down SPACE 1 0 1 1 10
+down SPACE 0 0 0 1 5
+up OTHER 300
+down SPACE 1 1 0 0 10
+applies 1 1
+run
+im engine-stroke
+run
+run
+field
+run
+down SHIFT 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+take 1 1 0
+run
+enabled engine-wubi engine-pinyin
+run
+run
+applies 0 1
+take 1 0 0
+applies 1 1
+up SPACE 10
+up SHIFT 10
+up OTHER 300
+up SPACE 300
+down OTHER 1 1 0 1 10
+down CTRL 0 0 0 1 10
+run
+afresh
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+applies 0 1
+up CTRL 10
+applies 1 1
+run
+down SPACE 0 0 0 0 5
+applies 0 1
+run
+im keyboard-us
+applies 0 1
+down OTHER 0 0 0 0 5
+applies 1 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down OTHER 0 0 0 1 5
+up SHIFT 10
+down OTHER 1 0 0 0 10
+up SHIFT 300
+up SHIFT 10
+up OTHER 300
+down SPACE 0 0 0 0 10
+up CTRL 300
+down OTHER 1 1 0 1 10
+up CTRL 10
+down OTHER 1 1 1 1 10
+up SPACE 10
+down SHIFT 1 1 0 0 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+enabled engine-stroke engine-erbi engine-pinyin
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+take 2 0 1
+enabled engine-stroke engine-wubi engine-pinyin keyboard-us engine-shuangpin engine-erbi
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down OTHER 0 0 0 1 5
+enabled engine-wubi engine-t9 engine-erbi
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+run
+applies 0 1
+run
+applies 1 1
+run
+down OTHER 0 0 0 0 5
+applies 0 1
+enabled engine-t9 engine-pinyin
+applies 1 1
+current engine-wubi
+run
+release 1
+take 1 0 1
+applies 1 1
+applies 0 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+run
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+run
+take 1 1 0
+im keyboard-us
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+applies 0 1
+up CTRL 10
+applies 1 1
+run
+enabled keyboard-us engine-shuangpin engine-wubi engine-erbi
+run
+down OTHER 1 1 0 0 10
+down SPACE 1 1 0 0 10
+up OTHER 10
+up OTHER 10
+down OTHER 0 1 0 0 10
+up SPACE 10
+run
+down CTRL 1 0 1 0 10
+up CTRL 10
+up SPACE 10
+down OTHER 1 1 0 0 10
+down OTHER 1 0 0 1 10
+up SPACE 300
+im engine-erbi
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+down OTHER 0 0 0 0 5
+field
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+down SHIFT 0 0 0 0 5
+up SPACE 10
+run
+release 0
+run
+down SHIFT 1 1 0 1 10
+applies 0 1
+up OTHER 10
+down SHIFT 0 0 0 0 10
+down SHIFT 0 0 0 1 10
+up CTRL 10
+down OTHER 0 0 0 0 10
+applies 1 1
+down SPACE 1 0 1 0 10
+down SPACE 0 1 0 1 10
+down OTHER 0 0 1 0 10
+down SPACE 1 1 0 0 10
+down SHIFT 1 1 0 0 10
+up CTRL 10
+release 2
+im engine-shuangpin
+field
+current engine-erbi
+enabled engine-wubi engine-pinyin keyboard-us engine-stroke
+run
+enabled engine-shuangpin engine-pinyin engine-wubi engine-t9
+applies 0 1
+applies 1 1
+run
+down CTRL 1 1 1 1 10
+down SHIFT 1 0 0 0 10
+down OTHER 1 0 0 0 10
+down SHIFT 0 0 1 1 10
+up CTRL 10
+down SHIFT 0 0 0 0 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 1 1 0 1 10
+up SPACE 10
+up CTRL 10
+down CTRL 0 1 1 1 10
+down SPACE 1 1 0 0 10
+up SPACE 10
+applies 1 1
+run
+enabled engine-stroke engine-wubi engine-erbi engine-t9 engine-pinyin
+run
+up SHIFT 10
+down SPACE 1 1 0 1 10
+up SHIFT 10
+down CTRL 0 1 0 0 10
+down CTRL 1 1 0 1 10
+down CTRL 0 0 0 0 10
+run
+run
+afresh
+run
+applies 1 1
+run
+applies 0 1
+take 2 1 1
+applies 1 1
+down OTHER 1 0 0 0 10
+up SHIFT 10
+down SPACE 0 1 1 0 10
+down CTRL 1 0 0 1 10
+down SHIFT 1 1 0 0 10
+down CTRL 0 1 0 0 10
+im keyboard-us
+run
+down SPACE 0 0 0 0 10
+up OTHER 300
+down OTHER 1 0 0 0 10
+down SHIFT 0 1 0 1 10
+down CTRL 0 0 0 1 10
+up OTHER 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+run
+run
+run
+afresh
+take 2 0 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+release 2
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down CTRL 0 0 0 0 5
+run
+down OTHER 0 0 0 0 5
+im engine-wubi
+field
+run
+down CTRL 0 1 1 0 10
+down OTHER 0 0 0 0 10
+down SPACE 0 0 0 1 5
+down OTHER 0 0 1 1 10
+up CTRL 10
+down SHIFT 0 1 0 0 10
+up SPACE 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+down SHIFT 0 0 0 1 5
+up SPACE 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+take 2 0 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+down CTRL 0 0 0 0 10
+up CTRL 40
+run
+applies 0 1
+im keyboard-us
+applies 1 1
+take 2 1 1
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+down CTRL 0 0 0 0 5
+up CTRL 125
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+up SHIFT 10
+up CTRL 10
+up SPACE 10
+up SPACE 300
+down CTRL 1 1 0 0 10
+up CTRL 10
+down SPACE 0 0 0 1 5
+run
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+enabled engine-shuangpin engine-pinyin engine-erbi
+run
+enabled keyboard-us engine-shuangpin engine-pinyin engine-erbi
+down CTRL 0 0 0 0 10
+up CTRL 249
+run
+up OTHER 10
+up SHIFT 300
+down SPACE 1 0 0 0 10
+up OTHER 10
+down OTHER 1 0 0 1 10
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+release 0
+up SPACE 300
+down SHIFT 0 1 0 0 10
+up OTHER 300
+down SHIFT 1 1 0 0 10
+down SHIFT 0 0 0 0 10
+down OTHER 1 1 0 1 10
+run
+up SPACE 10
+down SHIFT 1 0 0 0 10
+down SPACE 1 1 0 0 10
+down SPACE 0 1 0 0 10
+down SPACE 1 1 0 1 10
+up SPACE 10
+down SPACE 0 0 0 1 5
+release 2
+run
+afresh
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+im keyboard-us
+field
+run
+im engine-stroke
+run
+run
+run
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down SHIFT 0 0 0 0 5
+run
+applies 0 1
+field
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+down SPACE 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+release 2
+run
+applies 1 1
+down SHIFT 0 0 0 0 9
+down SHIFT 0 0 0 0 5
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+afresh
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+down CTRL 0 0 0 0 5
+up SPACE 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+im keyboard-us
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down OTHER 0 0 0 1 5
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+run
+release 0
+release 0
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+down CTRL 1 0 0 0 10
+down SHIFT 0 0 0 1 10
+up SHIFT 10
+up CTRL 10
+applies 0 1
+down CTRL 1 1 0 0 10
+down SPACE 0 0 0 1 10
+applies 1 1
+im keyboard-us
+im keyboard-us
+down SPACE 1 0 0 0 10
+down SPACE 0 0 0 1 5
+down SPACE 1 0 0 1 50
+up SPACE 10
+enabled engine-shuangpin engine-erbi engine-pinyin
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 0 1
+afresh
+applies 1 1
+enabled engine-stroke engine-wubi keyboard-us engine-pinyin engine-t9
+run
+im keyboard-us
+run
+down CTRL 0 0 0 0 10
+applies 0 1
+up CTRL 40
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+enabled engine-shuangpin engine-t9 engine-erbi engine-stroke keyboard-us
+down OTHER 0 0 1 0 10
+up SHIFT 300
+down OTHER 0 0 1 0 10
+down OTHER 1 1 0 0 10
+up CTRL 300
+down SHIFT 0 0 0 0 10
+run
+down SHIFT 0 0 0 1 5
+applies 1 0
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+applies 0 1
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+applies 0 1
+down CTRL 0 0 0 1 5
+up CTRL 249
+applies 1 1
+enabled engine-wubi engine-shuangpin
+down CTRL 0 0 0 0 10
+up CTRL 125
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+run
+down SHIFT 0 0 1 1 10
+down SPACE 1 1 0 0 10
+up CTRL 10
+up SHIFT 300
+up SHIFT 10
+up CTRL 300
+im keyboard-us
+field
+afresh
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 0 1
+applies 0 1
+down SHIFT 0 0 0 0 10
+up OTHER 10
+up SPACE 300
+down SHIFT 1 0 0 1 10
+up CTRL 300
+down OTHER 0 1 1 0 10
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+release 1
+down SHIFT 0 0 0 1 5
+im keyboard-us
+down CTRL 0 0 0 0 10
+up CTRL 251
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+run
+down CTRL 0 0 0 1 5
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+applies 1 1
+down CTRL 0 0 0 0 10
+up CTRL 250
+down SPACE 0 0 0 0 10
+up CTRL 300
+down CTRL 1 0 1 0 10
+down SPACE 1 1 0 0 10
+down OTHER 0 0 0 1 10
+down SHIFT 0 1 0 0 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+im engine-stroke
+run
+run
+current engine-erbi
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 0 0 0 0 5
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+enabled engine-shuangpin engine-pinyin engine-t9 engine-wubi keyboard-us
+down CTRL 0 0 0 0 5
+take 0 0 0
+enabled engine-pinyin keyboard-us
+run
+up SHIFT 10
+down SPACE 0 1 0 1 10
+down CTRL 1 0 0 0 10
+up CTRL 10
+up SPACE 10
+down SHIFT 0 0 0 1 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+run
+down CTRL 0 0 0 1 5
+enabled keyboard-us engine-stroke engine-pinyin
+down OTHER 1 0 1 0 10
+up OTHER 300
+up SHIFT 300
+down OTHER 0 0 0 1 10
+down SPACE 1 1 0 1 10
+down SPACE 1 0 0 0 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 125
+down SHIFT 0 0 0 0 5
+up SHIFT 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+down CTRL 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+field
+run
+take 2 0 0
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+run
+current engine-shuangpin
+run
+run
+down CTRL 0 0 0 1 5
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+im engine-t9
+down SHIFT 0 0 0 0 5
+run
+run
+applies 0 1
+run
+run
+run
+down CTRL 0 0 0 0 10
+down CTRL 0 0 1 1 10
+down CTRL 0 0 0 0 10
+up SPACE 300
+down SHIFT 0 1 0 0 10
+down CTRL 0 1 0 0 10
+down SPACE 0 0 0 0 5
+applies 0 1
+current engine-stroke
+applies 1 1
+enabled engine-wubi engine-stroke
+run
+take 2 0 0
+down SPACE 0 0 0 1 5
+take 2 1 0
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+down SPACE 1 1 0 1 10
+up OTHER 300
+up SPACE 300
+up CTRL 10
+down OTHER 0 0 0 0 10
+down CTRL 0 1 0 0 10
+down SHIFT 0 0 0 1 5
+run
+applies 1 1
+applies 0 1
+applies 1 1
+down SPACE 1 0 0 0 10
+down CTRL 0 0 0 0 5
+up SPACE 10
+up SHIFT 300
+down SPACE 0 0 0 0 10
+up SHIFT 300
+up SPACE 300
+take 1 0 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 10
+up CTRL 250
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 0 1
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+down OTHER 0 1 1 0 10
+up OTHER 10
+up OTHER 10
+up OTHER 10
+up SPACE 10
+down SPACE 0 0 0 0 10
+run
+enabled engine-wubi engine-erbi
+down SPACE 1 0 0 0 10
+down SPACE 0 0 0 1 5
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+enabled engine-shuangpin engine-stroke engine-t9 engine-wubi
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+down SHIFT 0 0 0 0 10
+down SHIFT 0 0 0 0 5
+up SHIFT 125
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 251
+down SHIFT 0 0 0 1 5
+applies 1 1
+run
+run
+field
+applies 0 1
+applies 1 1
+release 0
+down SHIFT 0 0 0 0 5
+take 2 0 1
+applies 0 1
+applies 1 1
+down OTHER 1 0 1 0 10
+down OTHER 1 0 0 0 10
+down SHIFT 0 0 1 0 10
+up SHIFT 10
+down SPACE 0 0 0 1 10
+down CTRL 1 1 1 1 10
+run
+down CTRL 0 0 0 1 5
+take 1 0 0
+applies 0 1
+applies 1 1
+run
+down SPACE 0 0 0 0 5
+im keyboard-us
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+up CTRL 10
+up SPACE 10
+down CTRL 0 1 0 0 10
+up SHIFT 10
+down SHIFT 1 1 0 0 10
+up SPACE 10
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down OTHER 1 0 0 1 10
+up CTRL 10
+up SPACE 10
+down CTRL 1 1 0 0 10
+up CTRL 10
+up OTHER 300
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+run
+down OTHER 0 0 0 0 5
+up OTHER 300
+down SHIFT 0 1 1 0 10
+up CTRL 300
+up CTRL 10
+down OTHER 0 0 0 0 10
+down SHIFT 0 1 0 0 10
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down CTRL 0 0 0 0 5
+take 0 1 0
+run
+applies 1 1
+applies 0 1
+down OTHER 0 0 0 1 5
+applies 1 1
+applies 1 1
+applies 0 1
+applies 1 1
+down SHIFT 0 1 0 0 10
+up SPACE 10
+down CTRL 1 1 0 0 10
+up OTHER 10
+down SHIFT 1 0 1 0 10
+up SHIFT 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SPACE 0 0 0 0 5
+applies 0 1
+take 2 0 0
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down CTRL 1 0 1 1 10
+down OTHER 0 0 0 1 10
+down OTHER 0 1 0 1 10
+up CTRL 10
+down CTRL 0 1 1 0 10
+down CTRL 0 1 0 0 10
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 249
+current engine-pinyin
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 0 1
+applies 1 0
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+down SHIFT 0 0 0 1 5
+up SHIFT 40
+up CTRL 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+down SPACE 0 0 0 0 5
+up SPACE 10
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+run
+im keyboard-us
+field
+applies 0 1
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+release 2
+run
+up OTHER 10
+applies 0 1
+down OTHER 0 1 0 0 10
+down OTHER 1 1 0 1 10
+down CTRL 1 1 0 0 10
+down SPACE 1 0 0 1 10
+down CTRL 1 1 0 1 10
+applies 1 1
+run
+applies 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+take 2 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+release 2
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+release 2
+down SPACE 0 0 0 0 5
+run
+release 1
+field
+run
+down CTRL 0 0 0 0 10
+up CTRL 251
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+current engine-wubi
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+down OTHER 0 0 0 1 5
+applies 0 1
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+applies 1 1
+down CTRL 0 0 0 0 10
+up CTRL 251
+afresh
+applies 0 1
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+im engine-stroke
+run
+down CTRL 0 0 0 0 5
+run
+run
+up SHIFT 300
+up OTHER 10
+up SPACE 10
+down CTRL 1 0 0 0 10
+down CTRL 0 0 0 0 10
+up SHIFT 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+field
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+enabled engine-pinyin keyboard-us
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+enabled engine-stroke engine-t9 engine-pinyin keyboard-us
+down OTHER 0 0 0 1 5
+current engine-stroke
+applies 0 1
+applies 1 1
+run
+enabled engine-erbi engine-stroke engine-pinyin engine-t9
+applies 0 1
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+im engine-shuangpin
+field
+up OTHER 10
+up SPACE 10
+down OTHER 0 1 0 0 10
+down SPACE 0 0 0 0 10
+up CTRL 300
+up SHIFT 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+release 0
+down SPACE 0 0 0 1 5
+down SHIFT 1 0 0 0 10
+down OTHER 0 1 0 0 10
+down SHIFT 1 1 0 0 10
+up SPACE 300
+down SHIFT 0 1 0 0 10
+down OTHER 0 0 0 1 5
+up SHIFT 10
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+release 1
+run
+applies 1 0
+applies 0 1
+run
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+applies 0 1
+enabled keyboard-us engine-t9
+applies 1 1
+applies 1 1
+run
+afresh
+down SHIFT 0 0 0 1 5
+enabled engine-wubi keyboard-us engine-shuangpin engine-t9 engine-erbi
+current engine-wubi
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down SPACE 0 0 0 0 5
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+down SPACE 0 0 0 1 5
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+applies 1 0
+take 1 0 1
+down SPACE 0 0 1 0 10
+up SHIFT 10
+down SPACE 0 1 0 1 10
+down SHIFT 0 1 0 1 10
+down CTRL 1 1 0 1 10
+up SPACE 300
+run
+release 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+applies 0 1
+down OTHER 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+run
+enabled engine-shuangpin keyboard-us engine-pinyin engine-stroke
+down SPACE 0 0 0 1 5
+enabled engine-wubi engine-shuangpin engine-t9 engine-stroke
+release 0
+run
+down OTHER 0 1 1 0 10
+applies 0 1
+up SPACE 300
+up OTHER 10
+down CTRL 1 1 0 1 10
+down CTRL 0 1 0 0 10
+up SPACE 10
+applies 1 1
+down CTRL 0 0 0 0 5
+down CTRL 0 0 0 0 10
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+applies 1 1
+enabled engine-shuangpin engine-pinyin engine-stroke
+run
+release 2
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down OTHER 0 0 0 0 5
+enabled engine-pinyin keyboard-us
+run
+applies 1 1
+down SPACE 0 0 0 0 5
+run
+im engine-stroke
+field
+take 0 1 0
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down CTRL 0 0 0 0 9
+down OTHER 0 0 0 1 5
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down SPACE 0 1 0 1 10
+down SPACE 0 0 0 0 10
+up SPACE 300
+up OTHER 10
+up CTRL 10
+down SPACE 1 1 0 0 10
+field
+run
+down SHIFT 0 0 0 1 5
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+applies 0 1
+release 1
+applies 1 1
+up OTHER 10
+up SPACE 10
+up SPACE 300
+down CTRL 1 1 0 0 10
+up SHIFT 10
+down CTRL 0 0 0 0 10
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+take 2 1 0
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+release 2
+release 0
+run
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+enabled engine-pinyin keyboard-us
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+applies 0 1
+down SPACE 1 0 0 1 10
+up SPACE 10
+up OTHER 300
+up SHIFT 10
+down OTHER 0 0 0 0 10
+down OTHER 0 0 0 0 5
+up OTHER 10
+run
+enabled engine-erbi engine-pinyin keyboard-us
+down OTHER 0 0 0 0 5
+run
+run
+applies 0 1
+take 1 0 1
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+field
+down OTHER 0 0 0 1 5
+run
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+release 0
+run
+down CTRL 0 0 0 0 10
+up CTRL 125
+run
+current engine-shuangpin
+applies 0 1
+im keyboard-us
+applies 1 1
+run
+up SHIFT 300
+down SPACE 1 1 1 0 10
+up SHIFT 10
+down OTHER 0 1 0 0 10
+down CTRL 1 1 0 0 10
+up CTRL 10
+down CTRL 0 0 0 1 5
+im engine-stroke
+run
+down SHIFT 1 0 0 0 10
+down CTRL 0 0 0 1 10
+down SPACE 0 1 0 0 10
+up CTRL 10
+up SHIFT 300
+down SHIFT 1 1 0 0 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+im engine-shuangpin
+run
+run
+applies 0 1
+enabled engine-pinyin keyboard-us
+applies 1 1
+enabled keyboard-us engine-shuangpin
+applies 0 1
+applies 1 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+enabled engine-pinyin keyboard-us
+run
+down CTRL 0 0 0 0 10
+up CTRL 40
+applies 0 1
+applies 1 1
+run
+enabled engine-t9 engine-pinyin engine-wubi engine-stroke keyboard-us
+run
+applies 0 1
+down CTRL 1 1 0 0 10
+down CTRL 1 1 0 1 10
+down CTRL 0 0 0 0 10
+down SHIFT 0 1 0 0 10
+down CTRL 0 0 1 0 10
+down SPACE 1 0 0 0 10
+applies 1 1
+run
+down OTHER 0 0 0 0 5
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+field
+down OTHER 0 0 0 0 5
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+run
+down SPACE 0 0 0 0 5
+afresh
+applies 0 1
+take 2 0 0
+applies 1 1
+run
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+run
+release 0
+applies 0 1
+applies 1 1
+run
+applies 1 0
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+enabled
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+enabled engine-wubi engine-t9
+run
+im engine-wubi
+field
+run
+release 1
+down SHIFT 0 0 0 0 5
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+applies 0 1
+applies 1 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down CTRL 0 0 0 0 10
+down SPACE 0 0 0 1 5
+up CTRL 40
+run
+im engine-pinyin
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+down SPACE 0 0 0 0 5
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+field
+down SPACE 0 0 0 1 5
+run
+up OTHER 10
+up CTRL 10
+down OTHER 1 1 0 0 10
+up CTRL 300
+down SPACE 0 0 0 0 10
+up SHIFT 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+up CTRL 10
+up CTRL 300
+up SPACE 10
+down OTHER 0 0 0 0 10
+down SHIFT 0 0 0 0 10
+up OTHER 10
+im keyboard-us
+run
+enabled engine-wubi engine-stroke engine-t9 engine-erbi
+down OTHER 0 0 0 0 5
+run
+down SPACE 0 0 1 0 10
+down CTRL 1 1 1 0 10
+down SPACE 0 1 0 1 10
+up CTRL 10
+up SHIFT 300
+up SHIFT 10
+down SPACE 0 0 1 1 10
+down SHIFT 0 0 0 0 10
+up SPACE 300
+down SPACE 0 1 0 1 10
+down OTHER 0 0 0 0 10
+down SHIFT 1 0 0 1 10
+run
+up OTHER 300
+down SPACE 0 1 0 1 10
+up OTHER 10
+up OTHER 10
+up OTHER 300
+up SPACE 300
+down CTRL 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+down SPACE 0 0 0 1 5
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 249
+down SHIFT 0 1 0 0 10
+down CTRL 0 1 0 1 10
+up CTRL 10
+down SPACE 0 0 1 0 10
+up SPACE 300
+down CTRL 0 1 0 0 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 125
+applies 0 1
+down CTRL 0 1 0 0 10
+up CTRL 125
+up SHIFT 10
+applies 1 1
+run
+im engine-pinyin
+field
+run
+applies 0 1
+release 2
+applies 1 1
+run
+take 1 1 1
+up OTHER 10
+up SPACE 10
+down CTRL 0 0 0 0 10
+down SPACE 0 1 0 0 10
+down OTHER 0 1 0 0 10
+down SPACE 1 1 0 0 10
+run
+im engine-wubi
+field
+release 1
+run
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 250
+applies 1 1
+run
+take 1 1 1
+down SHIFT 0 0 0 1 5
+applies 0 1
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+applies 1 1
+down CTRL 0 0 0 0 10
+up CTRL 251
+down CTRL 0 0 0 0 5
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+release 0
+applies 0 1
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+applies 0 1
+up SHIFT 40
+up CTRL 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+applies 0 1
+applies 1 1
+run
+release 2
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down CTRL 0 0 0 0 10
+up CTRL 125
+applies 0 1
+release 0
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+down OTHER 0 0 0 0 5
+applies 0 1
+up SHIFT 250
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+applies 0 1
+down SPACE 0 0 0 0 5
+up SPACE 10
+applies 1 1
+enabled engine-pinyin keyboard-us
+enabled engine-pinyin keyboard-us
+afresh
+run
+applies 0 1
+enabled keyboard-us engine-pinyin engine-t9 engine-erbi engine-shuangpin
+applies 1 1
+field
+run
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 125
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+down CTRL 0 0 0 0 10
+up CTRL 251
+run
+enabled engine-shuangpin
+run
+afresh
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+field
+applies 0 1
+applies 1 1
+run
+down OTHER 0 0 0 1 5
+im keyboard-us
+run
+down SHIFT 0 0 0 0 10
+down SHIFT 0 0 0 0 5
+up SHIFT 250
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+applies 0 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down OTHER 0 0 0 1 5
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+release 0
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down SPACE 0 0 0 0 5
+up SHIFT 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+im engine-shuangpin
+run
+down SHIFT 0 0 0 1 5
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+im engine-stroke
+field
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+applies 0 1
+applies 1 1
+im engine-t9
+run
+im engine-t9
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 5
+down SHIFT 0 0 0 0 10
+down SHIFT 0 0 0 1 5
+up SHIFT 249
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+run
+run
+run
+release 0
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+release 2
+run
+release 0
+applies 0 1
+applies 1 1
+im engine-t9
+field
+run
+down CTRL 0 0 0 0 10
+up CTRL 249
+run
+up CTRL 10
+down CTRL 0 0 0 0 5
+down SPACE 1 0 0 0 10
+up OTHER 10
+up SPACE 10
+up CTRL 10
+up SHIFT 300
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+enabled engine-stroke engine-shuangpin engine-t9 engine-erbi keyboard-us
+applies 0 1
+im engine-erbi
+run
+applies 1 1
+down SHIFT 0 1 0 0 10
+up OTHER 300
+down SHIFT 1 1 0 0 10
+applies 0 1
+down OTHER 0 1 1 1 10
+down SHIFT 0 1 1 1 10
+up OTHER 300
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 1 0 0 0 10
+down CTRL 0 0 0 1 5
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 0 1
+im keyboard-us
+applies 1 1
+run
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+enabled keyboard-us engine-pinyin engine-t9
+take 2 0 1
+down SHIFT 0 0 0 0 5
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+enabled engine-erbi engine-wubi engine-t9
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+down SPACE 0 0 0 1 5
+run
+release 2
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+im engine-wubi
+down SPACE 0 0 0 1 5
+field
+run
+up SHIFT 10
+up SHIFT 300
+up SPACE 300
+down SPACE 1 0 0 0 10
+up CTRL 10
+down OTHER 0 0 0 0 10
+run
+enabled engine-t9 engine-shuangpin engine-stroke engine-erbi engine-wubi keyboard-us
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+down SHIFT 0 0 0 0 10
+applies 0 1
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+release 1
+run
+take 0 0 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+applies 0 1
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+run
+enabled engine-stroke engine-pinyin engine-shuangpin keyboard-us engine-wubi
+run
+take 1 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+im keyboard-us
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+enabled engine-t9 engine-wubi
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down CTRL 0 0 0 1 5
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+im keyboard-us
+field
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+release 1
+enabled engine-t9 engine-pinyin engine-shuangpin keyboard-us
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+enabled engine-t9 engine-shuangpin engine-stroke
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+applies 0 1
+up SHIFT 40
+down OTHER 0 0 0 1 5
+up CTRL 10
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+applies 0 1
+up SPACE 10
+applies 1 1
+run
+up SHIFT 300
+down SPACE 0 1 0 0 10
+down OTHER 0 0 1 0 10
+up CTRL 10
+up SHIFT 300
+down SPACE 0 0 1 1 10
+run
+im engine-pinyin
+field
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+down SHIFT 0 0 0 0 5
+down CTRL 0 0 0 0 5
+down OTHER 0 0 0 0 10
+up CTRL 10
+down CTRL 1 1 0 0 10
+down SHIFT 0 1 1 0 10
+down SPACE 1 1 0 0 10
+down SHIFT 1 0 1 0 10
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+run
+up SHIFT 300
+down OTHER 0 1 1 0 10
+down SHIFT 0 0 0 1 10
+applies 0 1
+down SPACE 1 0 1 0 10
+up SHIFT 10
+down CTRL 1 1 1 0 10
+applies 1 1
+applies 1 1
+run
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+run
+down SPACE 0 0 0 0 5
+release 2
+field
+applies 0 1
+applies 1 1
+enabled keyboard-us engine-t9 engine-pinyin engine-erbi
+run
+up SPACE 300
+up SPACE 10
+up OTHER 10
+up CTRL 300
+down CTRL 1 1 1 0 10
+down SPACE 0 1 0 0 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+down SHIFT 1 0 1 0 10
+up SHIFT 10
+down OTHER 0 1 0 1 10
+up SPACE 300
+up CTRL 10
+down SHIFT 0 0 0 1 5
+down SPACE 1 0 0 1 10
+run
+release 2
+up SHIFT 10
+up OTHER 10
+up CTRL 10
+down SHIFT 0 0 0 1 5
+down OTHER 0 1 0 0 10
+down SPACE 1 0 1 1 10
+up SHIFT 300
+run
+down CTRL 0 0 0 0 10
+applies 0 1
+up CTRL 40
+applies 1 1
+down CTRL 0 0 0 0 10
+applies 0 1
+up CTRL 250
+applies 1 1
+run
+im engine-stroke
+run
+down OTHER 0 0 0 0 5
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+applies 0 1
+up SPACE 10
+applies 1 1
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+run
+enabled engine-shuangpin engine-erbi engine-t9 engine-wubi
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down SHIFT 1 1 0 1 10
+up SPACE 10
+up SPACE 10
+up CTRL 10
+up SPACE 10
+up SHIFT 300
+run
+im engine-erbi
+field
+down SPACE 0 0 0 0 5
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SHIFT 0 0 0 0 5
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+down SPACE 0 0 0 1 5
+down CTRL 0 0 0 0 10
+up CTRL 249
+run
+up OTHER 10
+down SPACE 0 0 1 1 10
+down OTHER 1 1 0 0 10
+down CTRL 0 0 0 0 5
+up SHIFT 300
+down SPACE 1 1 0 0 10
+down CTRL 1 0 0 0 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+applies 0 1
+up SPACE 10
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 0 0 0 1 5
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down CTRL 0 0 0 1 5
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+applies 0 1
+up SPACE 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SHIFT 0 0 0 0 5
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+down SHIFT 0 0 0 0 5
+up SHIFT 9
+run
+field
+down CTRL 0 0 0 1 5
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 0 1
+release 1
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+run
+down CTRL 0 0 0 1 5
+applies 1 1
+run
+take 1 1 0
+run
+im engine-stroke
+applies 0 1
+field
+applies 1 1
+run
+applies 0 1
+down CTRL 0 0 0 0 10
+up CTRL 250
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 1 1 0 0 10
+down SPACE 0 1 0 0 10
+down SPACE 1 0 0 1 10
+down SPACE 0 0 0 0 10
+up OTHER 10
+up OTHER 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down OTHER 0 0 0 0 5
+up CTRL 10
+run
+enabled engine-t9 engine-erbi engine-stroke
+run
+run
+run
+down CTRL 0 0 0 0 10
+up OTHER 10
+up OTHER 10
+down SHIFT 1 1 0 1 10
+up OTHER 10
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+enabled engine-erbi engine-shuangpin keyboard-us
+down SPACE 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+up OTHER 10
+up SPACE 10
+up OTHER 10
+up CTRL 10
+down CTRL 0 0 1 0 10
+up SHIFT 10
+down OTHER 0 0 0 1 5
+release 0
+up OTHER 10
+down CTRL 1 0 0 0 10
+down OTHER 0 0 0 1 10
+up SPACE 10
+down SPACE 0 1 0 1 10
+up SPACE 10
+run
+up OTHER 10
+up CTRL 10
+down SHIFT 1 0 0 1 10
+up OTHER 300
+down CTRL 0 1 1 0 10
+up CTRL 10
+run
+field
+applies 0 1
+applies 1 1
+im keyboard-us
+run
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 249
+applies 1 1
+run
+take 1 0 0
+run
+enabled keyboard-us engine-stroke engine-shuangpin engine-pinyin
+run
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 40
+applies 1 1
+enabled engine-t9 engine-erbi engine-wubi engine-stroke
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+down CTRL 0 0 0 1 5
+down SPACE 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+down CTRL 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 40
+applies 1 1
+run
+enabled engine-pinyin keyboard-us
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down SPACE 1 0 0 0 10
+down CTRL 0 0 0 0 5
+down SPACE 1 0 0 1 50
+up SPACE 10
+im keyboard-us
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 0 1
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+up SHIFT 10
+down SPACE 1 1 0 0 10
+down OTHER 1 1 1 1 10
+down CTRL 1 0 1 0 10
+up SPACE 300
+down CTRL 1 1 0 1 10
+down CTRL 0 0 0 1 5
+take 0 0 1
+up SHIFT 300
+up SHIFT 10
+down SHIFT 0 0 0 0 5
+up SPACE 10
+up SPACE 10
+down SHIFT 0 1 0 1 10
+up SHIFT 10
+up OTHER 10
+down SHIFT 0 0 0 0 10
+down OTHER 0 1 0 1 10
+down CTRL 0 1 0 1 10
+down CTRL 0 1 0 0 10
+down OTHER 0 1 0 0 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+release 2
+run
+release 1
+enabled engine-pinyin keyboard-us
+applies 0 1
+applies 1 1
+run
+applies 1 0
+applies 0 1
+take 2 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+enabled engine-stroke engine-wubi engine-t9 keyboard-us
+run
+release 0
+down CTRL 0 0 0 0 10
+up CTRL 250
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+im engine-pinyin
+field
+down SHIFT 1 0 0 0 10
+up CTRL 10
+up CTRL 300
+up SHIFT 10
+down SHIFT 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 0 10
+applies 1 1
+applies 0 1
+field
+applies 1 1
+applies 1 1
+run
+im engine-erbi
+run
+run
+applies 0 1
+down SPACE 0 0 0 0 5
+release 2
+applies 1 1
+run
+up OTHER 10
+down CTRL 1 1 0 1 10
+down SHIFT 1 1 0 1 10
+down CTRL 1 1 0 0 10
+down SPACE 0 0 0 0 10
+up OTHER 300
+run
+take 1 0 0
+applies 0 1
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 249
+run
+im keyboard-us
+down SHIFT 0 0 0 0 5
+down SHIFT 0 0 0 0 5
+down CTRL 0 0 0 0 10
+up CTRL 250
+run
+afresh
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+release 1
+release 0
+run
+run
+down SPACE 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+down CTRL 0 0 0 0 10
+up CTRL 125
+applies 0 1
+enabled keyboard-us engine-erbi
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down SHIFT 0 0 0 0 10
+applies 0 1
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+field
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+applies 0 1
+enabled engine-t9 keyboard-us engine-pinyin engine-shuangpin engine-erbi engine-stroke
+applies 1 1
+run
+take 1 1 0
+enabled engine-pinyin keyboard-us
+down SPACE 0 0 0 1 5
+up CTRL 10
+down CTRL 0 1 0 1 10
+down OTHER 0 1 0 1 10
+down SHIFT 1 1 0 0 10
+down OTHER 0 1 0 0 10
+down CTRL 1 1 1 0 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 251
+run
+enabled keyboard-us engine-t9 engine-shuangpin
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+release 1
+down SPACE 0 0 0 1 5
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down CTRL 0 0 0 0 10
+up CTRL 249
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+release 2
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SPACE 0 1 0 1 10
+up SPACE 10
+up OTHER 10
+up SHIFT 10
+up SPACE 10
+down SHIFT 1 1 1 1 10
+run
+release 2
+run
+down CTRL 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 0 0 0 1 5
+up CTRL 10
+run
+applies 1 0
+run
+enabled engine-shuangpin engine-erbi keyboard-us engine-t9 engine-wubi
+run
+im engine-wubi
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+run
+applies 1 1
+take 2 1 0
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+down CTRL 0 0 0 0 10
+up CTRL 251
+run
+down CTRL 0 0 0 0 10
+up CTRL 125
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+down CTRL 0 0 0 0 10
+up CTRL 249
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+up SHIFT 300
+down OTHER 0 0 0 0 10
+up SPACE 10
+down OTHER 1 0 0 0 10
+up SHIFT 10
+down CTRL 0 0 0 1 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+release 0
+run
+down OTHER 1 0 1 0 10
+up SHIFT 300
+down SHIFT 0 1 1 0 10
+down SHIFT 1 0 0 0 10
+up OTHER 300
+down CTRL 0 0 0 0 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+applies 0 1
+applies 1 1
+up SHIFT 10
+down OTHER 0 0 0 1 10
+up CTRL 10
+up OTHER 300
+down SHIFT 0 0 0 0 10
+down SPACE 0 1 0 0 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+im engine-wubi
+applies 0 1
+field
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+up CTRL 251
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down SPACE 0 0 0 0 5
+im engine-wubi
+field
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+im engine-pinyin
+run
+run
+down CTRL 0 0 0 0 10
+up CTRL 125
+run
+applies 1 0
+enabled engine-shuangpin engine-erbi engine-t9
+down SHIFT 0 0 0 1 5
+up OTHER 10
+applies 0 1
+up SPACE 300
+down SHIFT 0 0 0 0 5
+down SPACE 1 0 0 0 10
+down SHIFT 0 1 1 0 10
+up CTRL 10
+down SHIFT 0 1 0 0 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+up OTHER 10
+down OTHER 0 0 0 1 5
+down SPACE 1 0 0 0 10
+down SPACE 0 1 0 1 10
+down CTRL 1 0 0 1 10
+up CTRL 300
+up SHIFT 300
+run
+enabled engine-shuangpin keyboard-us engine-pinyin engine-erbi
+run
+enabled keyboard-us engine-pinyin engine-t9 engine-erbi engine-wubi engine-stroke
+applies 0 1
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+up CTRL 10
+up OTHER 10
+up CTRL 10
+up OTHER 10
+down OTHER 1 0 1 1 10
+up OTHER 10
+applies 1 1
+run
+up SHIFT 10
+up SHIFT 300
+down CTRL 0 0 0 0 10
+applies 0 1
+down SHIFT 1 0 0 0 10
+down SHIFT 0 0 0 0 10
+up OTHER 300
+applies 1 1
+enabled keyboard-us engine-wubi engine-erbi engine-stroke
+applies 0 1
+applies 1 1
+enabled engine-pinyin keyboard-us
+run
+run
+applies 0 1
+applies 1 1
+run
+release 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+down OTHER 0 0 0 0 5
+up SPACE 10
+run
+afresh
+applies 0 1
+run
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+enabled engine-pinyin keyboard-us
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down CTRL 0 0 0 1 5
+im engine-stroke
+run
+applies 0 1
+applies 1 1
+run
+enabled engine-shuangpin
+run
+take 0 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+up CTRL 10
+up SHIFT 10
+up SHIFT 10
+up OTHER 300
+up SPACE 300
+down CTRL 1 0 0 0 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+im keyboard-us
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+applies 0 1
+up SHIFT 40
+up CTRL 10
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down SPACE 0 0 0 0 5
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+up OTHER 10
+down SHIFT 1 0 0 0 10
+down CTRL 0 0 0 0 10
+down SHIFT 0 0 0 1 5
+up CTRL 10
+down SPACE 0 1 0 0 10
+down OTHER 0 1 0 0 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 0 0 0 1 5
+up CTRL 10
+run
+take 0 0 1
+applies 1 1
+run
+applies 0 1
+release 1
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+applies 0 1
+up CTRL 10
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+current engine-pinyin
+down SHIFT 1 1 0 1 10
+down SPACE 0 1 0 1 10
+up SHIFT 300
+down SHIFT 0 0 0 1 10
+down SHIFT 0 1 1 1 10
+up SHIFT 300
+run
+down SHIFT 1 1 0 0 10
+up CTRL 300
+up CTRL 10
+down OTHER 0 0 0 1 10
+down OTHER 1 0 1 0 10
+down SHIFT 0 0 1 0 10
+im engine-t9
+field
+run
+take 1 0 0
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+down CTRL 0 0 0 0 5
+up CTRL 40
+up SHIFT 10
+run
+down CTRL 1 0 0 0 10
+down SPACE 1 1 0 0 10
+down SHIFT 0 1 0 0 10
+down CTRL 1 0 1 0 10
+down SHIFT 1 1 0 0 10
+down OTHER 0 1 1 1 10
+run
+down CTRL 1 0 1 0 10
+down SPACE 1 1 0 0 10
+down SHIFT 0 0 0 0 10
+down CTRL 1 0 0 0 10
+down CTRL 0 1 0 0 10
+down SPACE 0 0 0 0 10
+applies 0 1
+run
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 0 0 0 10
+down CTRL 1 1 0 1 10
+down CTRL 1 0 0 0 10
+down SHIFT 0 0 0 0 10
+up OTHER 300
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+run
+down CTRL 0 0 0 0 10
+up CTRL 249
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+field
+run
+down SPACE 1 1 0 1 10
+up OTHER 10
+down CTRL 1 1 0 1 10
+down SHIFT 1 1 0 1 10
+down CTRL 1 1 0 0 10
+down CTRL 1 1 0 0 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+release 1
+run
+down SHIFT 0 0 0 0 10
+down SHIFT 0 0 0 0 5
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+applies 1 1
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 40
+applies 1 1
+down CTRL 0 0 0 0 5
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+up SPACE 300
+up SHIFT 300
+up SPACE 10
+up SPACE 10
+down OTHER 0 0 0 0 10
+up SHIFT 10
+down CTRL 0 0 0 1 5
+run
+release 2
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down OTHER 0 0 0 1 5
+applies 1 1
+take 0 1 0
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+enabled keyboard-us engine-shuangpin
+applies 0 1
+im engine-t9
+field
+applies 1 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 0
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 40
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+down CTRL 0 0 0 0 5
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 1 0 0 0 10
+up SHIFT 300
+up CTRL 10
+down SPACE 0 1 0 1 10
+down CTRL 0 0 0 0 10
+up SHIFT 10
+run
+down CTRL 0 0 0 0 10
+applies 0 1
+up CTRL 251
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+im keyboard-us
+run
+run
+down SPACE 0 0 0 0 5
+take 2 0 1
+run
+im engine-erbi
+field
+run
+take 2 0 0
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+down SPACE 0 0 0 1 5
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SHIFT 0 0 0 1 10
+down OTHER 1 0 0 0 10
+up OTHER 10
+up SPACE 300
+down SPACE 1 1 1 0 10
+down SHIFT 1 0 1 0 10
+run
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SPACE 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+applies 0 1
+up CTRL 251
+applies 1 1
+down CTRL 0 0 0 0 10
+up CTRL 251
+run
+take 2 1 1
+run
+up SPACE 300
+down OTHER 0 0 1 0 10
+down CTRL 0 0 1 0 10
+down SHIFT 0 1 1 1 10
+up SPACE 300
+up CTRL 10
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+run
+applies 0 1
+release 2
+applies 1 1
+im engine-stroke
+field
+down CTRL 0 0 0 0 10
+up CTRL 250
+run
+down CTRL 0 0 0 0 5
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 0 1
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+applies 1 1
+run
+down SPACE 1 0 0 1 10
+up CTRL 10
+down SHIFT 0 1 0 0 10
+up OTHER 300
+down SPACE 0 1 0 0 10
+up SHIFT 300
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+down SPACE 0 0 0 1 5
+up SHIFT 250
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+im keyboard-us
+down CTRL 0 0 0 0 10
+down SPACE 0 0 0 1 5
+up CTRL 251
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+run
+im keyboard-us
+run
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+enabled engine-t9 engine-pinyin engine-shuangpin keyboard-us
+run
+applies 0 1
+enabled engine-pinyin keyboard-us
+applies 1 1
+take 0 0 0
+im keyboard-us
+run
+take 0 0 0
+applies 0 1
+take 2 0 0
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down SHIFT 0 0 0 0 5
+run
+down CTRL 1 1 1 0 10
+up SHIFT 10
+up SPACE 300
+up SPACE 10
+down SHIFT 1 0 1 0 10
+up OTHER 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+up OTHER 300
+up SHIFT 10
+up OTHER 10
+down SPACE 1 1 0 0 10
+up SPACE 300
+up OTHER 10
+applies 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+applies 0 1
+take 1 0 0
+applies 1 1
+run
+afresh
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+applies 1 0
+down SHIFT 0 0 0 1 5
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+applies 0 1
+up CTRL 125
+up SHIFT 10
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down OTHER 0 0 0 0 5
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+enabled engine-stroke engine-erbi keyboard-us engine-wubi
+run
+applies 1 1
+down CTRL 0 0 0 0 10
+up CTRL 125
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down SPACE 1 0 0 0 10
+up OTHER 10
+up SHIFT 10
+up SPACE 10
+down SHIFT 0 0 0 1 10
+applies 0 1
+down CTRL 0 0 0 1 5
+up CTRL 300
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+release 0
+run
+im engine-t9
+field
+applies 0 1
+take 1 0 1
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down CTRL 0 0 0 0 10
+up CTRL 251
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+applies 1 1
+run
+down OTHER 0 0 0 1 5
+im keyboard-us
+run
+applies 1 0
+applies 0 1
+applies 1 1
+current engine-erbi
+down CTRL 0 0 1 0 10
+down CTRL 0 0 0 1 10
+down SPACE 0 1 0 1 10
+up CTRL 10
+down SPACE 0 1 1 0 10
+up SPACE 10
+applies 0 1
+applies 1 1
+run
+applies 0 1
+field
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+down SPACE 0 0 0 0 5
+up SHIFT 251
+up CTRL 10
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 0 1
+down CTRL 0 0 0 0 10
+up CTRL 250
+applies 1 1
+run
+up OTHER 10
+down SPACE 0 0 0 1 10
+up OTHER 300
+down OTHER 0 0 0 0 10
+down SHIFT 1 1 0 0 10
+down CTRL 0 0 0 1 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+down CTRL 0 0 0 0 10
+up CTRL 250
+applies 1 1
+run
+im keyboard-us
+take 0 1 1
+down CTRL 0 0 0 0 10
+up CTRL 250
+im keyboard-us
+run
+run
+take 2 0 1
+down OTHER 0 0 0 0 5
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+release 2
+run
+applies 1 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 0 0 0 0 5
+up CTRL 10
+run
+im engine-pinyin
+applies 0 1
+run
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 0 1
+applies 1 1
+run
+take 1 0 0
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+release 1
+down CTRL 0 0 0 0 5
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+im keyboard-us
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+up SHIFT 10
+down SPACE 1 1 0 0 10
+up OTHER 10
+up SPACE 10
+up OTHER 10
+up SPACE 10
+release 2
+enabled engine-shuangpin engine-erbi engine-pinyin engine-stroke
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 1 5
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+down SPACE 0 0 0 1 5
+applies 1 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+down SPACE 1 0 0 0 10
+down OTHER 0 0 0 0 5
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+release 0
+down SPACE 0 0 0 0 5
+applies 0 1
+im keyboard-us
+applies 1 1
+run
+applies 0 1
+afresh
+applies 1 1
+run
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+run
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 0 0 0 1 5
+run
+release 2
+applies 0 1
+applies 1 1
+applies 1 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+applies 0 1
+applies 1 1
+applies 1 1
+down OTHER 0 0 0 0 5
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down CTRL 0 0 0 1 5
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+run
+im keyboard-us
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+afresh
+down SPACE 0 0 0 0 5
+up CTRL 10
+down SPACE 0 0 0 0 10
+up CTRL 300
+down SPACE 1 0 1 0 10
+down SHIFT 0 0 0 0 10
+up OTHER 300
+down CTRL 0 0 0 0 10
+down SHIFT 0 0 0 0 5
+up CTRL 40
+im keyboard-us
+down SHIFT 0 0 0 0 10
+applies 0 1
+down SHIFT 0 0 0 1 5
+up SHIFT 125
+applies 1 1
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+afresh
+applies 1 1
+down SHIFT 0 0 0 1 5
+field
+down CTRL 0 0 0 0 10
+up CTRL 10
+down SPACE 1 1 1 1 10
+up SHIFT 10
+down SPACE 0 0 0 0 10
+down SPACE 1 1 0 1 10
+im engine-wubi
+run
+applies 0 1
+down SPACE 0 0 0 1 5
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 0 1
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+applies 1 1
+run
+take 0 0 0
+run
+applies 0 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+up CTRL 10
+down SPACE 0 0 0 1 5
+applies 0 1
+up CTRL 300
+up SHIFT 300
+up CTRL 10
+down OTHER 1 1 0 1 10
+down SPACE 0 1 1 0 10
+applies 1 1
+run
+up SHIFT 10
+down OTHER 1 0 0 0 10
+up SPACE 300
+down SHIFT 1 0 0 0 10
+up SHIFT 10
+up SHIFT 300
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+take 1 0 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+applies 0 1
+up SPACE 10
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+applies 0 1
+applies 0 1
+applies 1 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+im engine-stroke
+field
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 0 0 0 1 5
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down OTHER 0 0 0 1 5
+enabled engine-pinyin keyboard-us
+up OTHER 300
+up OTHER 10
+down SHIFT 0 1 0 0 10
+up CTRL 10
+down SPACE 1 0 0 1 10
+up CTRL 10
+run
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 1 10
+down SHIFT 0 0 0 0 10
+up OTHER 10
+down SHIFT 0 1 0 1 10
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+applies 1 1
+enabled engine-pinyin keyboard-us
+run
+enabled engine-t9 engine-wubi engine-shuangpin
+run
+applies 0 1
+enabled engine-wubi engine-erbi keyboard-us
+applies 1 1
+applies 0 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+applies 1 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+down OTHER 1 1 0 0 10
+down CTRL 0 0 0 0 10
+up OTHER 300
+up SHIFT 10
+up SHIFT 300
+down SHIFT 1 0 0 0 10
+down CTRL 1 1 0 1 10
+applies 0 1
+down SPACE 1 0 0 1 10
+down CTRL 0 1 1 0 10
+up SHIFT 10
+up OTHER 10
+up SPACE 300
+applies 1 1
+run
+enabled engine-pinyin keyboard-us
+run
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+down SPACE 0 0 0 1 5
+applies 0 1
+down CTRL 0 0 0 0 10
+up CTRL 250
+applies 1 1
+run
+take 1 0 1
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 125
+up SHIFT 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+applies 0 1
+release 0
+applies 1 1
+down CTRL 0 0 0 0 10
+up CTRL 250
+applies 0 1
+release 0
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+release 2
+applies 0 1
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 10
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+run
+down SHIFT 0 0 0 1 5
+enabled engine-pinyin keyboard-us
+run
+im engine-pinyin
+field
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+run
+down SPACE 1 1 0 0 10
+down OTHER 1 1 0 1 10
+down OTHER 1 1 0 0 10
+down CTRL 0 1 0 0 10
+up SPACE 10
+down SPACE 1 1 1 1 10
+run
+im engine-erbi
+run
+im engine-shuangpin
+field
+applies 0 1
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+enabled engine-shuangpin keyboard-us engine-t9 engine-erbi
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+down CTRL 0 0 0 1 5
+up SPACE 10
+applies 0 1
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down CTRL 0 0 0 0 10
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+run
+take 1 0 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+enabled engine-shuangpin engine-wubi keyboard-us engine-pinyin
+down SHIFT 0 0 0 0 10
+applies 0 1
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down OTHER 0 0 0 1 5
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+up CTRL 10
+up SPACE 10
+up SHIFT 300
+down OTHER 0 0 0 1 10
+up OTHER 10
+up SPACE 300
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+applies 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down CTRL 0 0 0 0 10
+up CTRL 125
+run
+down CTRL 0 0 0 0 5
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down SHIFT 0 1 0 1 10
+down SPACE 0 0 0 1 10
+up SHIFT 10
+down OTHER 1 0 0 0 10
+down SPACE 0 1 1 1 10
+up SPACE 300
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+release 0
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+applies 0 1
+up SPACE 10
+down SHIFT 0 0 0 0 5
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+down SPACE 0 0 0 0 5
+up CTRL 249
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+applies 0 1
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+applies 1 1
+release 1
+up SHIFT 300
+up SPACE 10
+down SHIFT 0 0 1 0 10
+down SPACE 0 1 0 0 10
+up SHIFT 10
+down CTRL 0 0 0 1 10
+im engine-shuangpin
+field
+run
+down OTHER 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+im engine-erbi
+field
+run
+take 0 1 0
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+run
+run
+down SHIFT 0 0 0 0 10
+down SPACE 1 0 0 0 10
+up SPACE 10
+up SHIFT 10
+up CTRL 10
+applies 0 1
+down CTRL 0 0 0 0 10
+applies 1 1
+run
+take 2 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 40
+down OTHER 0 0 0 1 5
+run
+release 1
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+down OTHER 0 0 0 1 5
+take 1 1 1
+release 0
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+up OTHER 10
+up SHIFT 300
+down CTRL 0 0 0 1 10
+up OTHER 10
+down CTRL 0 0 0 1 5
+down SPACE 0 0 1 1 10
+down SHIFT 1 0 0 0 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+release 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+im engine-t9
+down CTRL 0 0 0 1 5
+run
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+down SHIFT 0 0 0 0 5
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down CTRL 0 0 0 0 10
+up CTRL 250
+down CTRL 0 0 0 0 5
+applies 0 1
+applies 1 1
+up OTHER 10
+up OTHER 300
+down SHIFT 0 0 0 0 10
+down CTRL 1 1 0 0 10
+down SHIFT 1 1 0 0 10
+up OTHER 300
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down CTRL 0 0 0 0 10
+up CTRL 250
+down SPACE 1 0 0 0 10
+down CTRL 1 0 1 1 10
+up OTHER 10
+down OTHER 1 1 0 0 10
+down SPACE 1 1 1 0 10
+up CTRL 300
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+down SPACE 0 0 0 0 5
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+field
+up SHIFT 10
+up OTHER 10
+down OTHER 1 1 0 0 10
+down CTRL 0 1 0 1 10
+down CTRL 0 0 0 0 10
+up OTHER 300
+run
+enabled engine-stroke engine-shuangpin engine-t9
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+enabled engine-pinyin engine-shuangpin keyboard-us engine-erbi engine-stroke
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+run
+run
+im engine-stroke
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+applies 1 1
+run
+im engine-t9
+applies 0 1
+field
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 0 1
+down OTHER 0 0 0 1 5
+release 2
+applies 1 1
+down OTHER 0 0 0 0 5
+release 0
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+applies 0 1
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+down SHIFT 0 0 0 0 5
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+current keyboard-us
+field
+run
+applies 1 0
+down OTHER 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+afresh
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+enabled engine-shuangpin engine-wubi keyboard-us engine-pinyin
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+applies 1 1
+down OTHER 0 0 0 0 5
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+up CTRL 10
+up SHIFT 10
+up CTRL 10
+down SHIFT 1 1 1 1 10
+up SHIFT 10
+up SHIFT 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+up CTRL 10
+down CTRL 1 1 0 0 10
+up OTHER 10
+down SHIFT 1 0 0 1 10
+up OTHER 10
+up SHIFT 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+enabled engine-wubi
+run
+down OTHER 1 1 0 0 10
+down CTRL 1 1 0 0 10
+down OTHER 0 0 0 0 10
+down OTHER 0 1 1 0 10
+up SHIFT 300
+down SHIFT 1 0 0 1 10
+run
+applies 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+applies 1 1
+im keyboard-us
+down SPACE 0 0 0 0 5
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+applies 0 1
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+up SPACE 300
+down CTRL 1 1 1 0 10
+down SHIFT 0 0 0 1 10
+down CTRL 0 1 1 0 10
+down CTRL 1 0 0 1 10
+down SPACE 0 1 0 0 10
+run
+applies 1 1
+im keyboard-us
+down SHIFT 0 0 0 1 5
+applies 0 1
+applies 1 1
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+im engine-pinyin
+field
+run
+enabled engine-pinyin keyboard-us engine-erbi engine-stroke engine-shuangpin engine-t9
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+up SHIFT 10
+up SHIFT 10
+down OTHER 0 0 0 1 10
+down SPACE 0 1 1 0 10
+up SHIFT 300
+applies 0 1
+down SHIFT 0 1 0 0 10
+applies 1 1
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+take 0 1 0
+down SPACE 1 0 0 0 10
+down SHIFT 0 0 0 1 5
+down SPACE 1 0 0 1 50
+up SPACE 10
+down OTHER 0 0 0 1 5
+afresh
+applies 0 1
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+applies 1 1
+run
+afresh
+im engine-stroke
+field
+run
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 250
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down OTHER 0 0 0 1 5
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+enabled engine-pinyin keyboard-us
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 1 1
+down OTHER 0 0 0 1 5
+down CTRL 0 0 0 0 5
+release 2
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SPACE 0 1 1 0 10
+down SPACE 0 0 0 0 10
+up SPACE 10
+down SHIFT 0 1 1 0 10
+up CTRL 300
+down CTRL 0 0 0 0 10
+applies 0 1
+applies 1 1
+run
+up SPACE 300
+down OTHER 1 1 0 1 10
+down SHIFT 1 0 1 1 10
+down SPACE 0 0 0 0 5
+up OTHER 300
+up SPACE 300
+up SHIFT 300
+run
+up SPACE 10
+up SHIFT 10
+applies 0 1
+down SHIFT 0 0 0 0 10
+up OTHER 10
+up OTHER 10
+down SPACE 0 1 0 0 10
+applies 1 1
+run
+im keyboard-us
+im keyboard-us
+run
+afresh
+applies 0 1
+im keyboard-us
+applies 1 1
+take 0 1 1
+run
+down OTHER 0 0 0 0 5
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 0 1
+down CTRL 0 0 0 0 10
+up CTRL 250
+applies 1 1
+take 0 0 1
+applies 0 1
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+down CTRL 0 0 0 1 5
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 5
+run
+down SPACE 1 0 0 1 10
+up SPACE 300
+up OTHER 300
+down SHIFT 1 1 1 0 10
+down OTHER 1 0 1 0 10
+up SPACE 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+afresh
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+im engine-stroke
+run
+im engine-t9
+run
+run
+release 2
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+run
+field
+run
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+im engine-t9
+field
+up OTHER 10
+up CTRL 10
+down SPACE 1 0 0 0 10
+down OTHER 0 1 0 1 10
+up SPACE 10
+down CTRL 0 0 0 0 5
+down OTHER 1 1 0 0 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down OTHER 0 0 0 1 5
+enabled engine-stroke engine-shuangpin
+down CTRL 0 0 0 0 10
+up CTRL 249
+down CTRL 0 0 0 0 10
+applies 0 1
+up CTRL 250
+applies 1 1
+im engine-stroke
+applies 0 1
+run
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 0 1
+applies 1 0
+applies 1 1
+applies 1 1
+release 2
+applies 0 1
+applies 1 1
+im engine-shuangpin
+field
+run
+im engine-wubi
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+down CTRL 0 0 0 0 10
+up CTRL 251
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+down SHIFT 0 0 0 0 5
+down SHIFT 1 1 1 0 10
+up SHIFT 10
+down SHIFT 1 1 0 0 10
+up SPACE 10
+down OTHER 0 0 0 0 10
+up SPACE 300
+enabled engine-pinyin engine-shuangpin engine-erbi engine-wubi
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+applies 1 1
+applies 0 1
+enabled engine-pinyin keyboard-us
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+current engine-wubi
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+applies 1 1
+run
+applies 1 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+im keyboard-us
+run
+down CTRL 0 0 0 0 10
+up CTRL 40
+applies 0 1
+applies 1 1
+enabled keyboard-us engine-wubi engine-stroke
+down SHIFT 0 0 0 1 5
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SPACE 1 1 0 0 10
+down CTRL 1 1 0 0 10
+up OTHER 10
+up SPACE 10
+up CTRL 300
+up SHIFT 10
+im engine-pinyin
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+take 0 0 1
+run
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 40
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+afresh
+down SPACE 0 0 0 0 5
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+take 0 0 0
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+current engine-pinyin
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 251
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+down CTRL 0 0 0 1 5
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+applies 0 1
+applies 1 1
+down SHIFT 0 0 0 0 5
+enabled engine-pinyin engine-wubi engine-shuangpin engine-t9 keyboard-us engine-erbi
+applies 0 1
+applies 1 1
+run
+afresh
+down SPACE 0 0 0 1 5
+enabled engine-wubi engine-stroke
+up SHIFT 300
+up OTHER 10
+down CTRL 1 0 1 1 10
+up SHIFT 10
+applies 0 1
+down SHIFT 0 0 1 0 10
+down SHIFT 0 1 0 0 10
+applies 1 1
+run
+field
+run
+down CTRL 0 0 0 0 10
+up CTRL 125
+run
+release 1
+down CTRL 0 0 0 0 10
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+take 2 1 1
+applies 0 1
+applies 1 1
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+current engine-stroke
+down OTHER 1 1 0 0 10
+down OTHER 1 0 0 1 10
+down CTRL 0 1 0 0 10
+up CTRL 10
+up CTRL 300
+up SHIFT 300
+enabled engine-pinyin keyboard-us
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 249
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SPACE 0 0 0 1 5
+down SHIFT 1 1 0 0 10
+up SPACE 300
+down OTHER 1 1 0 0 10
+up CTRL 10
+run
+down CTRL 0 0 0 1 5
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+up SHIFT 10
+up SPACE 300
+up SHIFT 300
+up OTHER 300
+up SHIFT 10
+up SPACE 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+release 2
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+down SHIFT 0 0 0 0 5
+up SPACE 10
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+down SPACE 0 0 0 1 5
+up SPACE 10
+up SHIFT 10
+up SPACE 10
+down SHIFT 1 0 0 0 10
+up OTHER 10
+applies 0 1
+down CTRL 0 1 0 0 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 125
+up SHIFT 10
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+down CTRL 0 0 0 0 5
+up SHIFT 249
+up CTRL 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+down SPACE 0 0 0 1 5
+up SPACE 10
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+release 1
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+run
+down SPACE 0 1 1 0 10
+down OTHER 0 1 0 1 10
+down OTHER 1 1 0 0 10
+down CTRL 1 0 0 0 10
+up CTRL 300
+up SPACE 300
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+down SHIFT 0 0 0 0 10
+applies 0 1
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+afresh
+down SHIFT 0 0 0 0 5
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+run
+up CTRL 10
+up CTRL 10
+down SPACE 1 0 1 0 10
+up SPACE 10
+up OTHER 10
+down SHIFT 0 0 0 1 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+im engine-pinyin
+run
+down SPACE 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+take 0 1 1
+run
+down CTRL 0 0 0 0 10
+down OTHER 0 0 0 1 5
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+im engine-t9
+applies 0 1
+run
+applies 1 1
+down CTRL 0 0 0 0 10
+up CTRL 40
+take 1 0 1
+enabled engine-erbi keyboard-us engine-stroke
+down CTRL 0 0 0 0 5
+release 2
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+run
+applies 0 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 1 1
+release 2
+run
+down CTRL 0 0 0 0 10
+down SPACE 0 0 0 1 5
+up CTRL 250
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+take 0 0 1
+applies 0 1
+applies 1 1
+run
+release 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+up SHIFT 300
+up SPACE 10
+down SPACE 1 0 0 0 10
+down OTHER 0 1 0 1 10
+up SHIFT 10
+up SHIFT 10
+run
+down CTRL 0 0 0 1 5
+run
+im engine-pinyin
+applies 0 1
+run
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+enabled engine-stroke keyboard-us engine-wubi engine-erbi engine-pinyin
+run
+enabled engine-wubi engine-t9 engine-shuangpin
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+run
+applies 0 1
+down SPACE 0 0 0 0 5
+down CTRL 0 0 0 0 10
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+field
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 5
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+im keyboard-us
+field
+take 2 0 0
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 0 1
+run
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 125
+down CTRL 0 1 0 0 10
+up CTRL 125
+down CTRL 0 1 0 0 10
+up CTRL 125
+up SHIFT 10
+im keyboard-us
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+applies 1 1
+run
+up SHIFT 10
+down OTHER 0 0 0 0 5
+up CTRL 10
+up OTHER 10
+down OTHER 1 0 0 0 10
+down OTHER 1 1 0 1 10
+up OTHER 300
+run
+afresh
+run
+down SPACE 1 0 1 0 10
+down OTHER 1 0 0 0 10
+down SHIFT 0 1 0 0 10
+down SPACE 0 0 0 0 10
+up CTRL 10
+down SHIFT 0 0 1 0 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 125
+up SHIFT 10
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+applies 0 1
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+applies 0 1
+enabled engine-stroke engine-t9 keyboard-us engine-erbi engine-shuangpin
+applies 1 1
+run
+up OTHER 10
+down CTRL 0 0 0 0 10
+up OTHER 300
+down CTRL 0 0 1 1 10
+down SPACE 0 1 1 1 10
+down OTHER 0 1 1 1 10
+down SHIFT 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+applies 0 1
+take 2 1 0
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+applies 1 0
+applies 0 1
+applies 1 1
+applies 1 1
+down CTRL 0 0 0 1 5
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down SHIFT 0 0 0 0 5
+down SHIFT 0 1 1 0 10
+up SPACE 10
+down OTHER 0 0 0 1 10
+down OTHER 0 0 0 0 10
+down CTRL 1 1 0 0 10
+down OTHER 1 0 1 0 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+down SHIFT 0 1 1 0 10
+up CTRL 10
+up SHIFT 10
+down SPACE 0 1 1 0 10
+up OTHER 300
+up OTHER 300
+down SPACE 0 0 0 1 5
+run
+up SPACE 10
+down SPACE 0 0 0 0 5
+up SHIFT 300
+up CTRL 10
+up SPACE 10
+up SHIFT 10
+up OTHER 10
+run
+down SPACE 1 0 0 1 10
+down SPACE 0 1 1 0 10
+down CTRL 1 0 0 0 10
+down SHIFT 1 1 0 1 10
+down SHIFT 1 1 0 1 10
+down SPACE 0 1 1 0 10
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down OTHER 0 0 0 1 5
+release 0
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+applies 1 1
+run
+down OTHER 0 0 0 1 5
+down CTRL 0 0 0 0 10
+up CTRL 251
+run
+im keyboard-us
+release 2
+release 0
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+down SPACE 0 0 0 1 5
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+up SPACE 300
+down OTHER 1 0 0 1 10
+down OTHER 1 1 1 0 10
+down SPACE 0 0 0 0 10
+down OTHER 0 0 0 1 10
+down SHIFT 1 1 0 0 10
+run
+down SHIFT 0 0 0 0 5
+applies 1 1
+run
+run
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down SHIFT 0 0 0 1 5
+up SPACE 10
+down SPACE 1 1 1 0 10
+down SHIFT 1 0 1 0 10
+down CTRL 1 1 0 0 10
+up CTRL 300
+up SHIFT 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 0 0 0 1 5
+applies 0 1
+applies 1 1
+run
+enabled keyboard-us engine-shuangpin engine-wubi engine-erbi engine-pinyin
+run
+up CTRL 10
+down CTRL 1 1 0 1 10
+up OTHER 10
+down SHIFT 0 1 1 0 10
+up SPACE 10
+down SHIFT 0 1 0 1 10
+run
+up CTRL 10
+down SPACE 1 0 1 0 10
+up SHIFT 10
+up SPACE 10
+up CTRL 10
+up CTRL 300
+enabled engine-t9 engine-erbi engine-wubi engine-stroke
+applies 0 1
+applies 1 1
+applies 1 1
+run
+enabled engine-shuangpin engine-wubi keyboard-us
+up SHIFT 10
+down SPACE 0 0 0 0 10
+up SPACE 10
+up SHIFT 300
+down OTHER 0 0 0 0 5
+up SPACE 300
+down CTRL 0 0 0 0 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+applies 0 1
+release 1
+applies 1 1
+enabled engine-wubi engine-pinyin engine-erbi engine-shuangpin engine-stroke
+applies 0 1
+down SPACE 0 0 0 0 5
+applies 1 1
+run
+run
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+take 1 0 1
+take 2 0 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+take 0 0 0
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+down SHIFT 0 0 0 1 5
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down CTRL 0 0 0 0 10
+up CTRL 251
+applies 0 1
+applies 1 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+release 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+afresh
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+applies 0 1
+down CTRL 0 0 0 0 10
+up CTRL 251
+applies 1 1
+take 2 1 1
+field
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+take 0 1 0
+enabled keyboard-us engine-pinyin engine-erbi engine-wubi
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+applies 0 1
+down SHIFT 1 0 0 0 10
+down OTHER 0 0 0 0 5
+up SHIFT 40
+up CTRL 10
+applies 1 1
+afresh
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+applies 0 1
+up SPACE 10
+applies 1 1
+applies 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+applies 0 1
+up SPACE 10
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 1 0 0 0 10
+up OTHER 10
+up SPACE 300
+down OTHER 0 0 0 0 10
+down SPACE 0 0 0 1 10
+up SHIFT 300
+run
+im engine-stroke
+field
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+take 1 0 0
+run
+run
+afresh
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 1 1 0 1 10
+down CTRL 1 0 0 1 10
+up SHIFT 300
+down SHIFT 1 1 0 0 10
+down OTHER 1 1 0 1 10
+up SHIFT 10
+run
+release 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down OTHER 0 0 0 1 5
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+run
+applies 0 1
+applies 1 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+enabled engine-pinyin keyboard-us
+applies 0 1
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+down SPACE 0 0 0 0 5
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+im engine-pinyin
+field
+run
+applies 1 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+down CTRL 0 0 0 0 10
+up CTRL 250
+applies 0 1
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+release 2
+applies 1 1
+down CTRL 0 0 0 0 10
+up CTRL 251
+up SHIFT 300
+up CTRL 300
+down SHIFT 0 1 1 0 10
+up SHIFT 10
+down CTRL 0 1 1 0 10
+up OTHER 300
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+up CTRL 10
+down OTHER 0 0 1 1 10
+up CTRL 300
+down CTRL 1 0 0 0 10
+down CTRL 1 0 1 0 10
+down OTHER 0 0 1 0 10
+down CTRL 1 0 0 0 10
+up OTHER 10
+up CTRL 10
+up OTHER 10
+down OTHER 1 0 0 0 10
+down SPACE 1 1 1 0 10
+applies 0 1
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 1 5
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+enabled engine-stroke engine-pinyin
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+down CTRL 1 1 0 0 10
+down SHIFT 0 1 0 0 10
+down OTHER 1 1 1 0 10
+up OTHER 10
+down SPACE 0 1 1 1 10
+down OTHER 1 0 0 0 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+run
+down SPACE 0 0 0 0 5
+down CTRL 0 0 0 0 10
+up CTRL 250
+applies 0 1
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 1 1 0 1 10
+down OTHER 1 1 0 0 10
+up OTHER 300
+up SHIFT 300
+up OTHER 300
+down SPACE 1 1 0 1 10
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+release 2
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+up SHIFT 300
+up SHIFT 300
+up OTHER 10
+up OTHER 10
+down SPACE 1 1 0 1 10
+down CTRL 0 1 0 1 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+up SPACE 300
+down OTHER 0 1 0 0 10
+down SHIFT 0 0 0 1 10
+down SHIFT 0 0 0 0 10
+down SPACE 0 0 0 1 10
+down SHIFT 0 1 0 1 10
+run
+applies 1 1
+run
+enabled engine-pinyin engine-wubi keyboard-us engine-erbi engine-shuangpin engine-t9
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 125
+up SHIFT 10
+run
+applies 1 0
+down CTRL 0 0 0 0 5
+run
+im engine-wubi
+run
+field
+up CTRL 10
+down OTHER 1 1 0 1 10
+up OTHER 10
+down CTRL 1 1 1 0 10
+down OTHER 0 1 1 0 10
+up OTHER 10
+run
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+run
+up SPACE 300
+up CTRL 10
+up CTRL 10
+up CTRL 10
+down CTRL 1 0 0 0 10
+up SPACE 300
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+enabled keyboard-us engine-t9 engine-erbi engine-pinyin
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+up CTRL 10
+down SHIFT 0 0 0 0 10
+down CTRL 1 1 0 0 10
+up SHIFT 10
+up SHIFT 10
+up CTRL 10
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+applies 0 1
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+take 0 0 1
+run
+down OTHER 0 0 0 0 5
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+im keyboard-us
+run
+release 0
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+applies 0 1
+up SHIFT 251
+up CTRL 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+applies 0 1
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+applies 1 1
+run
+applies 0 1
+take 1 0 0
+applies 1 1
+up SHIFT 300
+down SHIFT 1 1 0 0 10
+down CTRL 1 0 0 0 10
+up SHIFT 10
+applies 0 1
+down SPACE 0 1 0 0 10
+down OTHER 1 0 1 0 10
+applies 1 1
+run
+up OTHER 300
+up OTHER 10
+down SPACE 0 1 1 0 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 0 1 0 10
+down SHIFT 0 1 1 0 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SPACE 0 0 0 1 5
+run
+applies 1 0
+run
+im engine-wubi
+down OTHER 0 0 0 1 5
+run
+field
+im engine-t9
+field
+run
+im keyboard-us
+field
+enabled engine-wubi engine-stroke engine-t9
+run
+release 2
+down SHIFT 0 1 0 0 10
+down OTHER 0 1 0 0 10
+down SHIFT 0 1 0 0 10
+down SHIFT 0 1 0 1 10
+up SHIFT 10
+down SHIFT 1 0 0 1 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+up OTHER 10
+down CTRL 1 1 0 0 10
+down OTHER 1 0 0 1 10
+up SHIFT 10
+down CTRL 1 1 0 0 10
+up SHIFT 300
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+im engine-erbi
+field
+down SHIFT 0 0 0 0 5
+applies 0 1
+run
+down CTRL 1 0 0 1 10
+up SHIFT 10
+up SPACE 300
+down OTHER 0 1 0 0 10
+down CTRL 0 0 1 0 10
+down SPACE 0 1 0 0 10
+down OTHER 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+up CTRL 10
+down SHIFT 0 1 0 0 10
+down SPACE 1 1 1 0 10
+up OTHER 300
+down OTHER 0 0 0 0 10
+up SHIFT 10
+run
+up SHIFT 300
+up SHIFT 10
+down CTRL 1 1 0 0 10
+down SHIFT 0 1 1 1 10
+up CTRL 300
+down CTRL 0 0 0 0 5
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+applies 0 1
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+run
+field
+down SPACE 0 0 0 1 5
+release 1
+down CTRL 0 0 0 0 10
+up CTRL 251
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+enabled keyboard-us engine-shuangpin engine-t9 engine-pinyin
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+applies 0 1
+applies 1 1
+take 0 0 0
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+up SPACE 300
+up OTHER 300
+down SPACE 0 1 1 1 10
+down OTHER 1 0 0 0 10
+up OTHER 10
+down SPACE 1 0 0 1 10
+enabled engine-pinyin keyboard-us
+run
+down SPACE 1 0 1 0 10
+down CTRL 1 1 0 0 10
+down SPACE 1 1 0 1 10
+down CTRL 0 1 0 0 10
+down SHIFT 0 0 0 1 10
+up CTRL 10
+run
+enabled engine-erbi engine-shuangpin
+run
+down OTHER 0 0 0 0 5
+release 1
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down CTRL 0 0 0 1 5
+im engine-erbi
+field
+run
+enabled engine-pinyin keyboard-us
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+field
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+run
+down SPACE 1 0 0 0 10
+up CTRL 10
+down SHIFT 1 1 0 1 10
+down CTRL 0 1 0 0 10
+down OTHER 1 1 0 0 10
+up CTRL 10
+run
+applies 1 0
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+applies 1 1
+take 0 0 1
+take 1 0 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+take 1 0 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SPACE 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down OTHER 0 0 1 1 10
+up SHIFT 300
+down SHIFT 0 0 0 1 10
+up CTRL 300
+up SPACE 10
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+im engine-t9
+field
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+applies 0 1
+afresh
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+applies 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+field
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+applies 0 1
+up SHIFT 251
+up CTRL 10
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+up SPACE 10
+down OTHER 1 0 0 1 10
+up CTRL 10
+down SPACE 1 0 0 0 10
+down OTHER 1 1 1 0 10
+down SHIFT 0 1 1 1 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down OTHER 0 0 0 1 10
+down CTRL 0 0 0 1 10
+down CTRL 0 1 0 0 10
+down SHIFT 1 0 0 1 10
+up SHIFT 300
+down SHIFT 0 1 0 0 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down CTRL 0 0 0 0 10
+up CTRL 249
+run
+applies 0 1
+applies 1 1
+applies 1 1
+run
+applies 0 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+run
+applies 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+take 2 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+enabled engine-pinyin keyboard-us
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+enabled engine-wubi engine-shuangpin engine-stroke engine-pinyin engine-erbi
+run
+im engine-pinyin
+applies 0 1
+field
+applies 1 1
+run
+im keyboard-us
+field
+run
+down SPACE 0 0 0 0 5
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down OTHER 0 0 0 1 5
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+release 1
+run
+enabled engine-pinyin keyboard-us
+run
+field
+run
+down OTHER 1 1 1 1 10
+down OTHER 1 0 0 1 10
+up OTHER 300
+down SHIFT 0 0 0 1 10
+down CTRL 1 1 0 0 10
+down OTHER 0 1 0 0 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+down SPACE 0 0 0 1 5
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+enabled engine-erbi keyboard-us engine-pinyin engine-shuangpin engine-stroke engine-wubi engine-t9
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SPACE 0 0 0 0 5
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+down OTHER 1 1 0 0 10
+applies 0 1
+up SHIFT 10
+up SPACE 10
+up OTHER 10
+down OTHER 0 0 1 1 10
+up CTRL 300
+applies 1 1
+im engine-wubi
+applies 0 1
+down CTRL 0 0 0 1 5
+run
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+run
+run
+applies 1 0
+applies 0 1
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 0 1
+applies 1 1
+run
+down SPACE 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+applies 0 1
+applies 1 1
+release 2
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+enabled engine-stroke engine-shuangpin
+run
+release 1
+run
+down CTRL 0 0 0 0 10
+up CTRL 249
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+enabled engine-erbi engine-t9 keyboard-us engine-pinyin engine-stroke
+run
+up OTHER 10
+down CTRL 0 0 1 0 10
+up SPACE 300
+down SPACE 0 0 0 0 10
+up OTHER 10
+up SHIFT 10
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+take 1 0 1
+applies 1 1
+release 2
+up SHIFT 300
+down SHIFT 0 0 0 0 10
+up OTHER 10
+up CTRL 300
+up CTRL 300
+down SPACE 1 1 0 0 10
+run
+up SHIFT 10
+down SHIFT 1 1 0 0 10
+down OTHER 0 0 0 1 10
+down SPACE 1 0 0 0 10
+up SHIFT 300
+up SHIFT 10
+down OTHER 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+enabled engine-pinyin keyboard-us
+run
+release 0
+run
+applies 1 1
+run
+release 2
+run
+take 2 0 1
+run
+down SHIFT 0 1 0 0 10
+down SPACE 1 1 0 0 10
+up OTHER 10
+down SPACE 0 1 0 1 10
+up OTHER 300
+down SHIFT 1 1 0 0 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+up SPACE 10
+up CTRL 300
+up SHIFT 10
+down OTHER 0 1 0 0 10
+up OTHER 300
+up CTRL 300
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+im engine-erbi
+applies 0 1
+field
+applies 1 1
+im engine-erbi
+run
+enabled engine-pinyin keyboard-us
+down CTRL 0 0 0 0 5
+run
+down CTRL 0 0 0 0 10
+up CTRL 40
+down SHIFT 0 0 0 0 5
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+im engine-stroke
+run
+run
+up CTRL 300
+up CTRL 10
+applies 0 1
+up SHIFT 10
+up SHIFT 300
+up OTHER 300
+down SPACE 0 0 0 1 5
+down SPACE 0 0 0 0 10
+applies 1 1
+enabled engine-stroke keyboard-us engine-shuangpin engine-pinyin
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+down OTHER 0 0 0 1 5
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+down OTHER 0 1 0 1 10
+applies 0 1
+down SPACE 1 0 0 0 10
+down CTRL 0 1 0 1 10
+up SHIFT 300
+up SHIFT 10
+down SHIFT 0 0 1 0 10
+applies 1 1
+run
+enabled engine-shuangpin keyboard-us engine-erbi engine-t9
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+current engine-wubi
+run
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+up SPACE 300
+up SPACE 10
+down OTHER 0 1 1 0 10
+down CTRL 0 1 1 1 10
+down SPACE 1 0 0 0 10
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 251
+down CTRL 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down CTRL 1 0 0 1 10
+down SPACE 1 0 0 0 10
+up SPACE 10
+down OTHER 1 1 1 0 10
+up OTHER 10
+down SPACE 0 0 0 0 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+im engine-wubi
+run
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+take 0 0 0
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+release 2
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down OTHER 0 0 0 1 5
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+enabled engine-wubi keyboard-us engine-shuangpin engine-t9
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+down OTHER 1 0 0 0 10
+up SHIFT 300
+up SHIFT 10
+down CTRL 0 0 0 0 5
+down SHIFT 1 0 0 0 10
+up SPACE 10
+down CTRL 1 1 0 1 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 0 0 0 1 5
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+applies 0 1
+up CTRL 40
+down OTHER 0 0 0 0 5
+up SHIFT 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+applies 1 1
+run
+enabled engine-pinyin keyboard-us
+down OTHER 0 0 0 0 5
+run
+enabled engine-pinyin keyboard-us
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+applies 0 1
+down CTRL 0 0 0 0 10
+up CTRL 249
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+im keyboard-us
+down CTRL 1 0 1 0 10
+down SPACE 1 0 0 0 10
+up SHIFT 10
+down SHIFT 0 1 0 0 10
+down SHIFT 0 0 0 0 5
+up CTRL 10
+up SPACE 300
+run
+applies 1 1
+run
+down CTRL 0 0 0 1 5
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+current engine-stroke
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+down SHIFT 0 0 0 1 5
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SPACE 0 0 0 0 5
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+run
+down OTHER 1 1 0 0 10
+down SPACE 1 0 0 1 10
+up CTRL 10
+up SPACE 10
+up SHIFT 300
+down SHIFT 1 0 0 1 10
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+applies 1 1
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+applies 0 1
+im engine-shuangpin
+run
+applies 1 1
+run
+down SPACE 0 0 0 0 10
+down SHIFT 0 0 0 0 10
+down SPACE 0 1 0 1 10
+up CTRL 10
+up OTHER 10
+down SHIFT 1 0 0 0 10
+run
+im engine-pinyin
+down SHIFT 0 0 0 1 5
+run
+run
+up SHIFT 10
+up OTHER 300
+down SHIFT 1 0 0 1 10
+up OTHER 10
+up SPACE 10
+down OTHER 0 1 0 1 10
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+enabled engine-pinyin keyboard-us
+run
+release 1
+run
+up OTHER 10
+down OTHER 0 0 0 1 5
+down OTHER 1 1 0 0 10
+down SHIFT 0 1 0 0 10
+up SPACE 10
+up CTRL 10
+down CTRL 0 1 0 0 10
+run
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 1 5
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+run
+applies 0 1
+take 0 1 0
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+down CTRL 0 0 0 0 10
+up CTRL 251
+applies 1 1
+down CTRL 1 1 0 1 10
+down SHIFT 1 0 0 1 10
+up SPACE 300
+down SPACE 0 1 0 1 10
+up OTHER 300
+up SPACE 300
+down CTRL 0 0 0 0 5
+up CTRL 300
+down SPACE 1 1 1 0 10
+up OTHER 10
+up SPACE 10
+down SPACE 0 0 0 1 10
+down SHIFT 1 1 0 1 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+release 0
+run
+down CTRL 0 0 0 0 10
+up CTRL 125
+run
+enabled engine-t9 engine-wubi engine-stroke
+run
+down OTHER 0 1 0 1 10
+up CTRL 10
+down CTRL 0 1 0 0 10
+applies 0 1
+up SHIFT 10
+down SPACE 0 0 0 1 10
+up SPACE 300
+applies 1 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 125
+down CTRL 0 1 0 0 10
+up CTRL 125
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+release 0
+up OTHER 300
+down OTHER 1 0 1 0 10
+down CTRL 1 1 0 0 10
+down CTRL 1 1 0 0 10
+down SHIFT 0 0 0 1 5
+up SHIFT 10
+up SPACE 10
+enabled engine-pinyin engine-wubi
+run
+up CTRL 10
+down OTHER 0 1 0 1 10
+up CTRL 10
+down CTRL 0 0 0 1 5
+up CTRL 10
+up SHIFT 10
+down CTRL 1 0 0 1 10
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 0 0 1 5
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+down CTRL 1 1 0 0 10
+down OTHER 0 1 0 0 10
+down SHIFT 0 0 1 0 10
+up OTHER 10
+applies 0 1
+down SPACE 1 0 1 1 10
+up SPACE 10
+applies 1 1
+enabled engine-erbi engine-shuangpin
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down CTRL 0 0 0 1 5
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+im keyboard-us
+run
+current engine-wubi
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down CTRL 0 0 0 1 5
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+down CTRL 0 0 0 0 10
+applies 0 1
+up CTRL 250
+applies 1 1
+run
+enabled engine-stroke engine-shuangpin
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+afresh
+down CTRL 0 0 0 0 10
+up CTRL 249
+run
+down CTRL 0 0 0 0 10
+down SPACE 0 1 1 0 10
+down OTHER 0 1 0 0 10
+down SPACE 1 0 1 1 10
+down CTRL 0 1 0 0 10
+down SHIFT 1 1 0 0 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down SPACE 0 0 0 1 5
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SPACE 0 0 0 0 5
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+run
+down SHIFT 0 0 1 0 10
+up SPACE 10
+up SHIFT 300
+up OTHER 10
+up SPACE 300
+down CTRL 1 0 0 0 10
+down CTRL 1 0 1 0 10
+down SHIFT 1 1 1 0 10
+down OTHER 1 0 1 0 10
+up CTRL 10
+down SPACE 0 1 0 1 10
+up SHIFT 10
+up SHIFT 300
+down OTHER 0 1 0 1 10
+up CTRL 10
+up CTRL 10
+up OTHER 10
+down SHIFT 1 1 0 1 10
+run
+im keyboard-us
+field
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down SHIFT 0 0 0 0 5
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+enabled engine-wubi keyboard-us engine-pinyin
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+take 0 0 1
+up OTHER 10
+up SPACE 300
+up SHIFT 10
+down SHIFT 0 1 0 1 10
+down SHIFT 1 0 0 1 10
+down SPACE 1 1 1 0 10
+current keyboard-us
+run
+down CTRL 0 0 0 0 5
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 5
+down SHIFT 0 0 0 0 10
+applies 0 1
+down CTRL 0 1 0 0 10
+up CTRL 125
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 1 1
+run
+up OTHER 10
+up SPACE 10
+down CTRL 1 0 0 1 10
+up SPACE 10
+down OTHER 1 1 0 0 10
+down SHIFT 0 1 0 0 10
+run
+release 2
+down SHIFT 0 0 0 0 5
+run
+down OTHER 1 1 0 0 10
+down SHIFT 1 0 0 1 10
+down CTRL 0 1 0 0 10
+up OTHER 10
+down SPACE 0 1 1 0 10
+up CTRL 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 249
+applies 0 1
+run
+applies 1 1
+enabled keyboard-us engine-erbi
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 0 1
+applies 0 1
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 0 1
+im keyboard-us
+applies 1 1
+run
+down OTHER 1 0 0 0 10
+up SHIFT 10
+up SPACE 10
+up SPACE 10
+up SPACE 300
+down SHIFT 0 1 0 1 10
+run
+im engine-shuangpin
+field
+run
+run
+run
+down OTHER 1 0 0 0 10
+up SPACE 300
+up CTRL 10
+down OTHER 0 0 1 1 10
+down CTRL 1 0 0 0 10
+up SHIFT 10
+im keyboard-us
+down CTRL 1 1 0 0 10
+up SHIFT 10
+up CTRL 10
+up CTRL 10
+up CTRL 10
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+run
+down SPACE 1 1 0 1 10
+down CTRL 1 1 0 0 10
+down SPACE 1 0 0 1 10
+up CTRL 300
+up OTHER 300
+down SHIFT 0 1 0 0 10
+im engine-t9
+run
+run
+release 1
+down OTHER 0 0 0 0 5
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+down SHIFT 0 0 0 1 5
+down CTRL 1 0 1 0 10
+down SHIFT 0 0 0 1 5
+up CTRL 300
+down CTRL 0 1 0 1 10
+up OTHER 300
+up SHIFT 10
+up SHIFT 300
+applies 0 1
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 0 1
+applies 1 1
+run
+im engine-wubi
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+applies 1 0
+run
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 125
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 1 1 0 0 10
+down OTHER 0 0 0 1 10
+up CTRL 300
+down CTRL 1 1 0 0 10
+up OTHER 300
+up OTHER 300
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 125
+down CTRL 0 1 0 0 10
+up CTRL 125
+up SHIFT 10
+enabled engine-t9 engine-stroke engine-erbi engine-pinyin
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+applies 1 1
+up CTRL 10
+down OTHER 0 1 1 1 10
+down OTHER 0 1 0 0 10
+up OTHER 10
+up CTRL 10
+down SHIFT 1 0 1 0 10
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+up SPACE 10
+up CTRL 10
+up CTRL 10
+up OTHER 10
+up SPACE 10
+down SPACE 0 1 0 0 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+current engine-t9
+down CTRL 0 0 0 0 5
+run
+take 0 1 0
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+enabled engine-pinyin engine-wubi keyboard-us
+run
+run
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+enabled engine-t9 engine-pinyin
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+afresh
+applies 0 1
+applies 1 1
+run
+take 2 0 0
+take 0 1 0
+run
+enabled engine-pinyin engine-erbi engine-t9 engine-wubi engine-shuangpin keyboard-us
+run
+down SPACE 1 0 0 0 10
+down CTRL 0 0 0 1 5
+down SPACE 1 0 0 1 50
+up SPACE 10
+im keyboard-us
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+applies 1 1
+run
+run
+enabled engine-pinyin keyboard-us
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+run
+applies 0 1
+enabled engine-pinyin keyboard-us
+down CTRL 0 0 0 1 5
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+enabled engine-pinyin keyboard-us engine-erbi
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+up SPACE 10
+up SPACE 10
+up SPACE 10
+down OTHER 1 1 0 0 10
+down SHIFT 1 0 1 1 10
+up OTHER 300
+im keyboard-us
+run
+applies 0 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+run
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+down SPACE 0 0 0 1 5
+up CTRL 40
+up SHIFT 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+applies 0 1
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+release 1
+run
+release 2
+down CTRL 0 0 0 0 10
+applies 0 1
+up CTRL 249
+applies 1 1
+im engine-erbi
+run
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+applies 0 1
+up SPACE 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+run
+down SPACE 1 1 0 0 10
+up CTRL 10
+up SPACE 10
+applies 0 1
+down SHIFT 1 1 0 0 10
+down SHIFT 0 1 1 1 10
+down OTHER 1 0 0 0 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+im keyboard-us
+field
+take 0 1 1
+run
+afresh
+im engine-stroke
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 1 0 0 0 10
+down CTRL 0 1 1 0 10
+up SHIFT 300
+up CTRL 10
+up SHIFT 300
+down SPACE 0 1 0 1 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+run
+down CTRL 0 0 0 0 5
+run
+take 0 0 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down CTRL 0 0 0 0 10
+up CTRL 125
+applies 0 1
+applies 1 1
+im engine-t9
+field
+applies 0 1
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 125
+up SHIFT 10
+im engine-stroke
+run
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+up SHIFT 10
+up CTRL 300
+up OTHER 10
+down SPACE 1 1 1 1 10
+down CTRL 0 1 0 0 10
+down SPACE 1 1 1 0 10
+run
+applies 0 1
+applies 0 1
+applies 1 1
+release 0
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+take 2 0 0
+applies 1 0
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+im engine-stroke
+field
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+im engine-wubi
+run
+im keyboard-us
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+applies 0 1
+down CTRL 0 0 0 0 10
+up CTRL 249
+applies 1 1
+run
+enabled engine-stroke engine-t9 engine-erbi engine-wubi keyboard-us engine-pinyin
+down CTRL 0 0 0 1 5
+applies 0 1
+applies 1 1
+run
+take 0 0 1
+down OTHER 1 1 0 1 10
+down OTHER 1 1 0 0 10
+down OTHER 1 1 1 1 10
+down CTRL 0 1 0 0 10
+up SHIFT 10
+up SHIFT 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+run
+release 2
+applies 0 1
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+applies 0 1
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 1 1
+up SPACE 10
+up CTRL 300
+down CTRL 1 1 0 1 10
+down SHIFT 0 0 1 1 10
+up SHIFT 10
+down CTRL 0 0 0 0 10
+run
+applies 0 1
+enabled engine-pinyin engine-t9 keyboard-us engine-wubi engine-shuangpin engine-stroke
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+run
+take 0 1 1
+down CTRL 0 0 0 0 10
+up CTRL 249
+run
+up SHIFT 10
+down SPACE 1 0 1 0 10
+up SHIFT 10
+up SPACE 10
+up SPACE 10
+down OTHER 0 1 0 0 10
+down CTRL 0 0 0 0 10
+up CTRL 125
+release 2
+release 0
+run
+applies 0 1
+down OTHER 0 0 0 1 5
+take 2 0 1
+run
+take 2 0 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+down SPACE 0 0 0 1 5
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 0 10
+up SHIFT 10
+down SHIFT 1 1 0 0 10
+down SHIFT 0 0 0 0 10
+up OTHER 300
+up CTRL 300
+run
+enabled engine-pinyin keyboard-us engine-shuangpin
+applies 0 1
+applies 1 1
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 1 1
+im engine-erbi
+field
+run
+applies 0 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+applies 1 1
+applies 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+up CTRL 300
+up SPACE 10
+up CTRL 10
+down SPACE 1 0 0 1 10
+down CTRL 0 1 0 0 10
+up OTHER 10
+down SHIFT 1 0 1 0 10
+up SHIFT 10
+down OTHER 0 1 1 0 10
+up CTRL 10
+down SPACE 0 0 0 1 10
+down SPACE 0 1 1 1 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 0 1
+applies 1 1
+down CTRL 0 0 0 0 10
+up CTRL 249
+release 0
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+im keyboard-us
+up OTHER 300
+up SHIFT 300
+down CTRL 1 1 0 1 10
+down SPACE 0 0 0 0 10
+applies 0 1
+down CTRL 0 1 0 0 10
+down OTHER 1 0 1 0 10
+applies 1 1
+run
+afresh
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+down SHIFT 0 0 0 1 5
+down CTRL 0 0 0 0 10
+up CTRL 40
+release 0
+run
+run
+down CTRL 0 0 0 1 5
+run
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 250
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+up CTRL 249
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down OTHER 0 0 0 1 5
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 1 1 1 10
+down SPACE 1 0 0 0 10
+up OTHER 10
+up SPACE 10
+up OTHER 300
+up CTRL 10
+down CTRL 0 0 0 1 5
+take 1 1 1
+run
+run
+applies 0 1
+down OTHER 0 0 0 0 10
+up CTRL 10
+down CTRL 0 1 0 0 10
+up SPACE 10
+up OTHER 10
+down SHIFT 1 0 0 0 10
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 0 1
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 40
+down SPACE 0 0 0 0 10
+down SHIFT 1 1 0 0 10
+down SPACE 0 0 1 0 10
+up SPACE 10
+down CTRL 1 1 1 1 10
+down SPACE 1 0 0 1 10
+run
+run
+up SPACE 10
+down SHIFT 1 0 0 0 10
+down CTRL 0 0 0 1 10
+down SHIFT 0 1 0 0 10
+up CTRL 10
+down OTHER 1 0 0 0 10
+run
+applies 0 1
+release 0
+applies 1 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+release 1
+run
+release 0
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+enabled engine-wubi engine-t9 engine-erbi engine-shuangpin
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+im keyboard-us
+down SHIFT 0 0 0 0 5
+up CTRL 300
+up CTRL 300
+up OTHER 10
+down OTHER 1 1 1 0 10
+up CTRL 10
+down SHIFT 0 1 1 0 10
+run
+down OTHER 0 0 0 0 5
+enabled engine-pinyin engine-erbi engine-stroke
+im engine-stroke
+run
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+down OTHER 0 0 0 1 5
+up SHIFT 40
+applies 1 1
+run
+enabled engine-shuangpin engine-t9 engine-pinyin engine-erbi
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+im engine-wubi
+run
+run
+down CTRL 0 0 0 0 10
+up CTRL 125
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+im engine-stroke
+field
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+release 1
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 5
+release 1
+run
+down CTRL 0 0 0 1 5
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+run
+take 1 0 0
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+im engine-shuangpin
+run
+down CTRL 0 0 0 0 10
+down OTHER 0 0 0 0 5
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+enabled engine-pinyin keyboard-us
+im engine-pinyin
+field
+run
+take 1 0 1
+run
+up OTHER 10
+applies 0 1
+up SPACE 300
+up CTRL 10
+up SHIFT 10
+up CTRL 300
+down OTHER 0 0 0 0 10
+applies 1 1
+down SHIFT 0 0 0 0 10
+down SHIFT 0 0 0 1 5
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+run
+im engine-stroke
+field
+applies 1 1
+down SHIFT 0 0 0 0 5
+down SPACE 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+down OTHER 0 1 1 0 10
+down SPACE 0 0 0 0 5
+up CTRL 300
+up SPACE 300
+up CTRL 10
+down SHIFT 1 1 0 0 10
+down CTRL 1 1 0 0 10
+run
+im engine-erbi
+field
+down OTHER 0 0 0 1 5
+take 0 0 0
+run
+enabled engine-erbi engine-shuangpin engine-stroke
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+applies 1 1
+run
+applies 1 1
+down SHIFT 0 0 0 0 5
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+enabled engine-shuangpin
+run
+release 1
+enabled engine-erbi engine-pinyin engine-t9 keyboard-us engine-shuangpin
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 1 0 0 0 10
+down CTRL 0 0 0 1 5
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+down SHIFT 0 0 0 1 5
+up SPACE 10
+take 0 0 1
+down SHIFT 0 0 0 0 5
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+down CTRL 1 0 0 0 10
+down CTRL 1 0 0 1 10
+down CTRL 1 0 0 0 10
+up SPACE 10
+up SPACE 10
+up OTHER 10
+take 1 1 0
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+down OTHER 0 0 0 1 5
+up SPACE 10
+run
+down CTRL 0 0 0 0 5
+enabled engine-wubi engine-erbi
+run
+im engine-t9
+run
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 125
+up SHIFT 10
+applies 1 1
+down SPACE 1 0 0 0 10
+down CTRL 0 0 0 0 5
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 1 0 10
+applies 0 1
+down OTHER 0 0 1 0 10
+down SPACE 0 1 1 0 10
+down SPACE 0 1 0 0 10
+up CTRL 10
+down SPACE 0 0 0 0 10
+applies 1 1
+down CTRL 1 1 0 1 10
+down CTRL 0 1 0 0 10
+up SPACE 10
+up OTHER 10
+down SPACE 1 1 0 1 10
+down OTHER 0 1 1 0 10
+run
+take 2 1 1
+applies 0 1
+release 0
+applies 1 1
+down SPACE 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+take 0 0 0
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+down OTHER 0 0 0 1 5
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+applies 0 1
+run
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+im engine-erbi
+run
+release 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+enabled engine-erbi engine-wubi engine-t9 keyboard-us engine-pinyin engine-stroke
+enabled engine-pinyin keyboard-us
+run
+down SHIFT 0 0 0 0 10
+down SHIFT 1 1 0 0 10
+down SPACE 1 0 0 0 10
+down SHIFT 0 0 0 0 5
+down OTHER 0 1 0 0 10
+down OTHER 0 1 0 1 10
+up CTRL 300
+run
+applies 0 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 0 0 0 0 5
+up CTRL 10
+applies 1 1
+current engine-wubi
+run
+down CTRL 0 0 0 0 10
+up CTRL 125
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+up SHIFT 300
+down OTHER 0 1 0 0 10
+down CTRL 1 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SPACE 10
+down CTRL 0 0 0 1 5
+up OTHER 10
+run
+applies 0 1
+applies 0 1
+applies 1 1
+field
+applies 0 1
+applies 1 1
+run
+applies 1 1
+run
+down CTRL 1 1 0 1 10
+down CTRL 1 0 1 0 10
+up SHIFT 10
+up CTRL 10
+up SPACE 10
+up CTRL 300
+down SPACE 1 0 0 0 10
+up SHIFT 300
+up SPACE 10
+down OTHER 0 1 1 0 10
+up SPACE 10
+down SPACE 1 0 0 0 10
+run
+enabled keyboard-us engine-erbi
+down CTRL 0 0 0 0 5
+run
+run
+im engine-stroke
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+release 2
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+im engine-wubi
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+afresh
+applies 1 0
+down SHIFT 0 0 0 0 10
+applies 0 1
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 0 0 0 1 5
+run
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down OTHER 0 1 0 1 10
+up SPACE 10
+down SHIFT 1 1 0 1 10
+down SPACE 0 1 0 0 10
+up SHIFT 10
+down CTRL 1 1 0 1 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+down SPACE 0 0 0 0 5
+up SHIFT 251
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+release 0
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+enabled engine-pinyin keyboard-us
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+im keyboard-us
+run
+release 2
+applies 0 1
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+up OTHER 10
+up SHIFT 300
+up SHIFT 10
+up CTRL 10
+down SPACE 1 0 1 0 10
+down SPACE 1 1 0 0 10
+down SPACE 0 0 0 0 5
+enabled engine-wubi engine-stroke keyboard-us engine-pinyin
+up SHIFT 10
+down OTHER 0 1 0 0 10
+up SHIFT 10
+down SPACE 1 0 0 0 10
+up SHIFT 10
+up OTHER 300
+run
+run
+afresh
+down OTHER 1 1 0 0 10
+up SHIFT 10
+down SPACE 0 1 1 1 10
+down CTRL 0 1 0 0 10
+up CTRL 10
+down OTHER 1 1 0 0 10
+down CTRL 0 0 0 0 10
+up CTRL 125
+run
+release 2
+down CTRL 0 0 0 0 5
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 10
+up CTRL 249
+im keyboard-us
+applies 0 1
+run
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+release 2
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+run
+run
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+im engine-t9
+run
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+release 2
+down CTRL 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+applies 0 1
+afresh
+applies 1 1
+run
+run
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 0 0 0 1 5
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+applies 1 0
+field
+applies 0 1
+run
+down SHIFT 0 0 0 0 10
+down OTHER 0 0 0 0 5
+up SHIFT 40
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down CTRL 0 0 0 0 10
+up CTRL 125
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+im engine-t9
+field
+applies 0 1
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+applies 0 1
+up CTRL 40
+up SHIFT 10
+down SPACE 0 0 0 1 5
+applies 1 1
+run
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+applies 1 1
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+take 1 0 0
+run
+applies 0 1
+release 2
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+enabled engine-shuangpin engine-t9 keyboard-us
+down CTRL 0 0 0 0 10
+up CTRL 40
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+enabled engine-t9 keyboard-us
+run
+down CTRL 0 0 0 0 5
+enabled engine-shuangpin engine-pinyin keyboard-us
+run
+applies 1 1
+applies 0 1
+applies 1 1
+run
+applies 0 1
+applies 1 0
+applies 1 1
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+down OTHER 0 0 0 1 5
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+applies 0 1
+up SPACE 10
+applies 1 1
+run
+run
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+current engine-stroke
+applies 0 1
+applies 1 1
+take 2 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SHIFT 0 0 0 1 5
+down SHIFT 0 0 0 0 5
+applies 1 0
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+up SHIFT 10
+up CTRL 300
+down OTHER 0 0 0 0 10
+up OTHER 10
+up SPACE 300
+up OTHER 300
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+run
+release 0
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SPACE 0 0 0 1 5
+up CTRL 10
+down SPACE 1 0 0 0 10
+up SHIFT 10
+up OTHER 10
+down SPACE 0 0 0 0 10
+down SPACE 1 1 0 0 10
+down CTRL 0 1 0 0 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+take 1 1 0
+applies 0 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 0 1
+enabled engine-pinyin keyboard-us
+applies 1 1
+run
+up OTHER 10
+up SHIFT 10
+up OTHER 10
+up SPACE 10
+up OTHER 300
+up CTRL 10
+down SPACE 0 0 0 0 5
+up SHIFT 10
+up OTHER 300
+down CTRL 0 1 0 0 10
+down SHIFT 1 0 0 1 10
+up CTRL 10
+up SPACE 300
+applies 0 1
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down OTHER 1 0 0 0 10
+down SPACE 1 0 0 1 10
+down SHIFT 1 1 0 1 10
+up SHIFT 10
+down CTRL 0 0 0 0 10
+up OTHER 10
+run
+down SHIFT 0 0 0 1 5
+field
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+applies 0 1
+up CTRL 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+applies 1 1
+applies 0 1
+applies 1 1
+down SHIFT 1 0 0 0 10
+up OTHER 300
+up SHIFT 300
+down OTHER 0 1 0 0 10
+down SHIFT 1 1 0 1 10
+up OTHER 10
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+up SHIFT 10
+down SHIFT 1 0 0 0 10
+down SHIFT 1 1 0 0 10
+up SPACE 10
+up SHIFT 10
+up SHIFT 300
+down SHIFT 0 0 0 1 5
+run
+field
+run
+release 0
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+down OTHER 1 1 0 1 10
+down OTHER 1 0 1 0 10
+down CTRL 0 1 0 0 10
+down OTHER 0 0 0 0 10
+up SPACE 10
+down OTHER 0 0 0 1 5
+applies 0 1
+down CTRL 0 0 0 0 10
+applies 1 1
+run
+take 0 1 1
+run
+take 0 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 125
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+up OTHER 10
+down SHIFT 0 0 0 1 10
+up SHIFT 10
+down SHIFT 1 0 0 0 10
+down CTRL 0 0 0 0 10
+down SPACE 0 1 0 1 10
+enabled engine-pinyin keyboard-us
+run
+down CTRL 0 0 0 0 10
+up CTRL 251
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down OTHER 0 0 0 1 5
+run
+up SHIFT 300
+down SPACE 1 1 0 0 10
+down SHIFT 0 0 0 1 10
+up OTHER 300
+down SPACE 0 1 1 1 10
+applies 0 1
+up CTRL 300
+applies 1 1
+run
+applies 0 1
+applies 1 1
+applies 1 1
+down OTHER 0 0 0 0 5
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 0 1
+take 2 1 1
+applies 1 1
+applies 0 1
+down CTRL 0 0 0 0 10
+up CTRL 40
+applies 1 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+run
+applies 1 1
+down CTRL 0 0 0 1 10
+down SHIFT 1 0 0 0 10
+down OTHER 1 1 0 0 10
+up SPACE 10
+up CTRL 10
+up OTHER 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 251
+take 1 0 0
+run
+im engine-wubi
+field
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+release 0
+down SHIFT 0 0 0 0 5
+run
+applies 0 1
+down CTRL 0 0 0 1 5
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+im engine-erbi
+field
+run
+applies 0 1
+down SPACE 0 0 0 1 5
+down SPACE 1 0 0 0 10
+down SHIFT 0 1 1 1 10
+up OTHER 300
+down OTHER 1 1 0 0 10
+up OTHER 10
+up CTRL 10
+applies 1 1
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+up CTRL 10
+up SPACE 300
+down SHIFT 1 0 0 1 10
+down SPACE 0 0 0 0 5
+up SHIFT 10
+down CTRL 0 0 0 0 10
+down SHIFT 0 1 0 0 10
+down CTRL 0 0 0 0 10
+up CTRL 125
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down OTHER 0 0 0 1 5
+applies 1 1
+release 2
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+up OTHER 300
+down SHIFT 1 0 0 0 10
+down SHIFT 0 0 0 0 10
+down OTHER 0 0 0 1 10
+up SPACE 300
+up SHIFT 10
+down CTRL 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+run
+applies 0 1
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+up CTRL 125
+run
+down CTRL 0 0 0 0 10
+down SHIFT 0 0 0 1 5
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SHIFT 0 0 0 0 10
+applies 0 1
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 1 1
+run
+run
+run
+down CTRL 0 0 0 0 10
+up CTRL 251
+take 1 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+down CTRL 1 1 0 0 10
+up OTHER 10
+up SPACE 10
+up OTHER 300
+down OTHER 0 1 0 1 10
+down SHIFT 0 1 1 0 10
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 1 1
+im keyboard-us
+down SPACE 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+up SPACE 10
+up SPACE 300
+up CTRL 10
+up OTHER 300
+up CTRL 10
+down SHIFT 0 0 0 0 5
+down SHIFT 0 0 0 1 10
+applies 0 1
+take 0 1 1
+applies 1 1
+down CTRL 0 0 0 0 10
+applies 0 1
+up CTRL 251
+applies 1 1
+run
+down SHIFT 0 0 0 1 5
+down CTRL 0 0 0 0 10
+up CTRL 40
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down SPACE 0 0 0 1 10
+up SPACE 10
+down SPACE 0 0 0 1 5
+up OTHER 10
+up SPACE 300
+down OTHER 0 1 0 0 10
+up CTRL 10
+run
+im keyboard-us
+run
+down SPACE 1 0 0 0 10
+down SPACE 0 0 0 0 5
+down SPACE 1 0 0 1 50
+up SPACE 10
+up SPACE 10
+down OTHER 0 1 0 0 10
+applies 0 1
+down OTHER 1 0 0 1 10
+up SPACE 10
+up CTRL 300
+down SHIFT 1 1 1 1 10
+applies 1 1
+down SPACE 0 0 0 0 5
+applies 1 1
+applies 0 1
+im engine-t9
+run
+applies 1 1
+run
+take 2 0 1
+afresh
+up SPACE 10
+applies 0 1
+up OTHER 10
+down SPACE 1 0 0 0 10
+down SPACE 1 1 0 0 10
+down SPACE 0 0 1 1 10
+up CTRL 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+applies 0 1
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 1 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+enabled engine-wubi engine-shuangpin engine-erbi keyboard-us engine-stroke
+run
+take 1 0 0
+down SHIFT 0 0 0 0 5
+applies 0 1
+field
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+enabled engine-pinyin engine-stroke
+im keyboard-us
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+down SHIFT 0 0 0 0 5
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 0 1
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+down OTHER 0 0 0 1 5
+run
+release 0
+run
+enabled engine-wubi keyboard-us
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+applies 0 1
+up SPACE 10
+applies 1 1
+applies 1 1
+down OTHER 0 0 0 0 5
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+up SHIFT 10
+up SPACE 10
+up OTHER 10
+down SPACE 1 1 1 0 10
+down OTHER 1 1 1 1 10
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+up OTHER 300
+down SPACE 0 0 0 0 10
+up SPACE 10
+down SHIFT 1 0 0 0 10
+down SPACE 1 0 0 0 10
+down OTHER 0 1 0 1 10
+take 0 0 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+im engine-erbi
+run
+run
+down CTRL 0 0 0 0 10
+up CTRL 40
+run
+applies 0 1
+applies 0 1
+applies 1 1
+run
+run
+im keyboard-us
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+run
+release 0
+down CTRL 0 0 0 0 10
+up CTRL 40
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+down OTHER 0 0 0 0 5
+take 1 0 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+applies 0 1
+down SHIFT 0 0 0 0 5
+im engine-shuangpin
+run
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+release 2
+run
+up CTRL 10
+down SPACE 1 0 0 1 10
+down SHIFT 0 0 0 0 5
+up CTRL 300
+down CTRL 1 1 0 0 10
+applies 0 1
+up SHIFT 300
+down CTRL 0 1 1 0 10
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down SHIFT 0 0 0 1 5
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 0 1
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 40
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+release 0
+run
+enabled engine-erbi engine-shuangpin engine-wubi engine-stroke
+down SPACE 0 0 0 1 5
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down OTHER 0 0 0 1 5
+up CTRL 10
+run
+take 1 0 1
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down SHIFT 0 0 1 0 10
+down SPACE 1 0 1 0 10
+down CTRL 1 1 0 1 10
+down SPACE 0 0 0 0 10
+down CTRL 1 1 0 1 10
+up SHIFT 300
+up SPACE 300
+down CTRL 1 0 0 0 10
+up CTRL 300
+up CTRL 300
+down OTHER 0 0 0 1 10
+down OTHER 0 0 0 0 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 249
+down SPACE 0 0 0 1 5
+applies 0 1
+enabled engine-pinyin engine-t9 engine-shuangpin keyboard-us engine-erbi
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+up SPACE 10
+up SPACE 300
+up OTHER 10
+down OTHER 1 1 0 0 10
+down SPACE 0 0 0 0 10
+down OTHER 0 1 0 0 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 251
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SPACE 1 0 0 1 10
+down CTRL 0 1 1 0 10
+down SHIFT 1 1 0 0 10
+down SHIFT 1 0 0 1 10
+up OTHER 10
+up SHIFT 10
+applies 0 1
+applies 1 1
+run
+applies 0 1
+down CTRL 0 0 0 1 5
+enabled engine-pinyin keyboard-us
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 0 0 0 1 5
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down CTRL 0 0 0 1 5
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+run
+take 1 0 0
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 1 1
+run
+up SPACE 10
+up OTHER 10
+up OTHER 10
+up SHIFT 10
+down CTRL 0 1 0 1 10
+up SPACE 300
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down CTRL 0 0 0 0 10
+down SHIFT 0 0 0 0 5
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down CTRL 0 0 0 0 5
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 40
+down SPACE 0 0 0 0 5
+applies 1 1
+run
+down SPACE 0 0 0 0 10
+up SHIFT 300
+down SHIFT 0 1 0 1 10
+up SHIFT 10
+down OTHER 1 1 0 1 10
+up SPACE 10
+applies 0 1
+enabled engine-pinyin engine-wubi engine-stroke keyboard-us engine-t9
+applies 1 1
+run
+up SHIFT 300
+up OTHER 300
+up SHIFT 10
+down CTRL 0 0 0 0 10
+up SHIFT 300
+down OTHER 0 0 0 0 10
+take 1 1 0
+run
+im engine-erbi
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+run
+current keyboard-us
+run
+enabled engine-pinyin engine-stroke engine-erbi engine-t9
+run
+applies 1 1
+im engine-shuangpin
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+take 0 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+enabled engine-wubi engine-erbi keyboard-us
+run
+down CTRL 0 0 0 0 10
+down SPACE 0 0 0 1 5
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 1 5
+applies 0 1
+run
+enabled engine-pinyin keyboard-us
+run
+up OTHER 10
+down CTRL 1 0 0 1 10
+down SHIFT 0 0 0 0 10
+up SHIFT 10
+down OTHER 0 0 1 1 10
+up OTHER 10
+run
+applies 1 1
+down OTHER 0 0 0 0 5
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+down CTRL 0 0 0 0 5
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+down CTRL 0 0 0 0 5
+applies 0 1
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+down SHIFT 0 0 0 0 10
+applies 0 1
+down CTRL 0 0 0 0 5
+up SHIFT 250
+applies 1 1
+run
+run
+run
+up SHIFT 10
+down OTHER 0 0 0 1 10
+down SPACE 1 0 1 1 10
+up SHIFT 10
+up CTRL 10
+down OTHER 0 1 1 1 10
+run
+down CTRL 0 0 0 0 10
+down SPACE 0 0 0 1 5
+up CTRL 40
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+release 2
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 125
+up SHIFT 10
+take 1 0 1
+run
+down SPACE 0 0 0 0 5
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+im keyboard-us
+run
+run
+take 2 0 0
+down CTRL 0 0 0 0 10
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+release 2
+run
+down CTRL 0 0 0 0 10
+up CTRL 40
+down SPACE 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+up OTHER 300
+down SPACE 1 1 1 0 10
+up SHIFT 10
+up SHIFT 300
+down SPACE 0 1 0 0 10
+up SPACE 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+run
+run
+up OTHER 10
+down SPACE 0 1 0 1 10
+up SPACE 300
+down CTRL 0 1 0 1 10
+up CTRL 300
+up OTHER 10
+run
+release 1
+down SPACE 0 0 0 1 10
+down SPACE 1 1 0 1 10
+down OTHER 1 1 0 1 10
+up OTHER 300
+down OTHER 1 1 1 0 10
+up SPACE 10
+release 2
+applies 1 0
+run
+release 2
+applies 0 1
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+im keyboard-us
+applies 0 1
+applies 1 1
+run
+applies 0 1
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+applies 0 1
+field
+applies 1 1
+down CTRL 0 0 0 0 10
+up CTRL 250
+applies 0 1
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+applies 0 1
+up CTRL 10
+applies 1 1
+run
+release 1
+applies 0 1
+applies 1 1
+applies 0 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+applies 1 1
+down SPACE 0 0 0 0 5
+current engine-wubi
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+applies 0 1
+up CTRL 10
+applies 1 1
+run
+applies 0 1
+take 2 1 0
+applies 1 1
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 125
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 249
+down CTRL 0 1 0 0 10
+up CTRL 249
+up SHIFT 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+field
+applies 0 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+down CTRL 0 0 0 1 5
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down CTRL 1 0 1 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 10
+down OTHER 0 1 0 1 10
+up OTHER 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+enabled engine-wubi engine-stroke engine-pinyin
+take 2 1 0
+down CTRL 0 0 0 0 10
+down OTHER 0 0 0 0 5
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 125
+applies 0 1
+afresh
+applies 1 1
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down OTHER 0 1 0 0 10
+down OTHER 1 1 1 1 10
+down SPACE 0 0 0 1 5
+up OTHER 10
+down CTRL 0 1 0 1 10
+up SPACE 300
+down SHIFT 1 1 0 0 10
+take 2 1 1
+down CTRL 0 0 0 1 5
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+im engine-pinyin
+field
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 125
+applies 1 1
+run
+down SPACE 0 0 0 0 10
+down OTHER 1 1 0 0 10
+up SPACE 300
+up CTRL 10
+up OTHER 300
+down CTRL 0 1 0 0 10
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+release 1
+down OTHER 0 0 0 0 5
+run
+im keyboard-us
+down OTHER 0 0 0 0 5
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+take 1 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+take 0 0 1
+down CTRL 1 0 0 0 10
+up OTHER 10
+down SPACE 1 0 1 0 10
+applies 0 1
+down SPACE 0 1 0 0 10
+down SPACE 0 1 0 0 10
+up SHIFT 10
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down OTHER 0 0 0 0 5
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+take 2 0 1
+applies 1 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 125
+down CTRL 0 1 0 0 10
+up CTRL 125
+up SHIFT 10
+down OTHER 0 0 0 0 5
+run
+down SHIFT 0 0 0 1 5
+enabled engine-pinyin engine-wubi engine-t9 engine-shuangpin
+applies 1 1
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 125
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 125
+down CTRL 0 1 0 0 10
+up CTRL 125
+down CTRL 0 1 0 0 10
+applies 0 1
+up CTRL 40
+up SHIFT 10
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+applies 0 1
+applies 1 1
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+run
+applies 0 1
+down CTRL 0 0 0 0 10
+up CTRL 125
+applies 1 1
+run
+up OTHER 300
+down SHIFT 0 0 0 1 10
+up SHIFT 300
+down SHIFT 1 0 0 1 10
+down CTRL 1 1 0 0 10
+down SPACE 1 0 1 0 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 40
+run
+enabled engine-erbi engine-shuangpin engine-pinyin
+run
+down OTHER 0 0 0 0 5
+im engine-t9
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 1 1 0 0 10
+up CTRL 300
+up OTHER 10
+up OTHER 10
+down SPACE 0 0 0 0 10
+down SHIFT 1 0 1 0 10
+down SPACE 0 0 0 0 5
+down CTRL 0 0 0 0 10
+up CTRL 251
+applies 0 1
+run
+enabled engine-pinyin keyboard-us
+down CTRL 0 0 0 0 10
+down SPACE 0 0 0 1 5
+up CTRL 125
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+down SPACE 0 0 0 0 5
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+im engine-stroke
+run
+run
+down CTRL 1 0 1 0 10
+up SPACE 10
+down SPACE 0 1 0 0 10
+down SPACE 1 1 0 1 10
+down SPACE 1 0 0 0 10
+down SPACE 1 1 0 1 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 251
+down CTRL 0 1 0 0 10
+up CTRL 251
+up SHIFT 10
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+im keyboard-us
+down CTRL 0 0 0 1 5
+run
+enabled
+run
+applies 1 1
+applies 1 1
+down CTRL 0 0 0 0 9
+down OTHER 0 0 0 1 5
+down SHIFT 1 0 0 0 9
+up SHIFT 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+applies 1 0
+release 2
+applies 0 1
+applies 1 1
+applies 1 1
+run
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+field
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 40
+current engine-shuangpin
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 250
+up OTHER 10
+down OTHER 0 0 0 0 10
+down OTHER 0 1 0 1 10
+down CTRL 0 1 0 0 10
+up CTRL 10
+down OTHER 1 1 0 0 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+take 2 0 0
+run
+current engine-t9
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+applies 0 1
+up SHIFT 10
+applies 1 1
+run
+take 2 0 0
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+down OTHER 0 0 0 0 5
+applies 1 1
+up SHIFT 9
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down CTRL 0 0 0 0 5
+run
+enabled engine-pinyin keyboard-us
+enabled engine-erbi
+enabled engine-shuangpin engine-stroke engine-erbi
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+enabled engine-wubi engine-stroke engine-erbi engine-t9
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+im keyboard-us
+down SPACE 0 0 0 1 5
+enabled engine-shuangpin keyboard-us
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+release 2
+run
+enabled engine-pinyin engine-stroke engine-t9 engine-shuangpin
+down SHIFT 0 0 0 1 5
+run
+down SPACE 0 0 0 1 5
+afresh
+down SPACE 1 0 0 0 9
+applies 0 1
+down SPACE 0 0 0 0 9
+applies 1 1
+up SPACE 9
+run
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+take 1 1 1
+applies 0 1
+applies 1 1
+run
+take 1 1 0
+im engine-stroke
+field
+down SPACE 0 0 0 1 5
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+im engine-erbi
+field
+run
+take 0 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 249
+applies 1 1
+release 2
+im engine-wubi
+field
+run
+run
+down SHIFT 1 1 0 1 10
+applies 0 1
+down SHIFT 1 0 0 0 10
+up OTHER 10
+down CTRL 0 1 1 1 10
+down OTHER 1 0 1 0 10
+down OTHER 0 1 0 0 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+applies 0 1
+up SHIFT 249
+up CTRL 10
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 0 0 1 5
+up SHIFT 40
+applies 0 1
+applies 1 1
+take 1 0 0
+release 0
+run
+applies 1 0
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+applies 0 1
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+up CTRL 10
+applies 0 1
+afresh
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+down CTRL 0 0 0 0 5
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+applies 0 1
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+applies 1 1
+run
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up OTHER 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+applies 0 1
+up CTRL 10
+down OTHER 0 0 0 0 5
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+applies 1 1
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+afresh
+down SPACE 0 0 0 0 5
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 40
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+release 0
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+run
+down SPACE 1 0 0 0 10
+applies 0 1
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+enabled engine-pinyin keyboard-us
+down SHIFT 0 0 0 1 5
+run
+run
+down CTRL 1 1 1 1 10
+up OTHER 10
+down CTRL 1 1 0 1 10
+up CTRL 10
+up SHIFT 10
+up OTHER 10
+current engine-wubi
+applies 0 1
+applies 1 1
+run
+release 0
+run
+take 1 0 0
+applies 1 1
+down SPACE 0 0 0 0 5
+run
+down SHIFT 0 0 0 0 10
+up SHIFT 125
+run
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+applies 0 1
+down CTRL 0 1 0 0 10
+up CTRL 250
+down CTRL 0 1 0 0 10
+up CTRL 250
+up SHIFT 10
+applies 1 1
+run
+applies 0 1
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 1 1
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+down SHIFT 0 0 0 1 5
+up SPACE 10
+down SHIFT 0 0 0 0 10
+up SHIFT 249
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+applies 0 1
+enabled engine-erbi engine-wubi
+applies 1 1
+down CTRL 0 0 0 0 10
+up CTRL 40
+down SHIFT 0 0 0 0 10
+down CTRL 0 0 0 1 5
+up SHIFT 125
+up SPACE 10
+applies 0 1
+down SPACE 1 0 0 1 10
+up SHIFT 300
+down SHIFT 1 1 1 1 10
+up SHIFT 300
+down CTRL 1 0 1 0 10
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+up CTRL 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+down OTHER 0 0 0 1 5
+up SHIFT 249
+up CTRL 10
+up OTHER 10
+down SHIFT 1 1 0 0 10
+up SHIFT 10
+down SHIFT 1 1 0 0 10
+down CTRL 1 1 1 0 10
+down OTHER 1 0 1 1 10
+im engine-pinyin
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down SHIFT 0 0 0 1 5
+applies 1 1
+down SHIFT 0 0 0 0 9
+applies 1 0
+down OTHER 0 1 0 0 9
+applies 1 1
+up SHIFT 9
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 249
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+down CTRL 0 0 0 0 5
+up SHIFT 40
+up CTRL 10
+run
+down SHIFT 0 0 0 0 10
+down SHIFT 1 0 1 0 10
+down OTHER 0 0 0 0 5
+down CTRL 1 1 0 1 10
+up OTHER 300
+up CTRL 300
+down SHIFT 1 1 1 0 10
+up SHIFT 10
+down SPACE 1 1 0 1 10
+down SPACE 1 0 0 1 10
+down SHIFT 0 0 0 1 5
+down OTHER 0 0 0 0 10
+up SHIFT 10
+down OTHER 0 1 1 1 10
+down SHIFT 0 0 0 0 10
+down OTHER 0 0 0 0 5
+up SHIFT 250
+down SHIFT 0 0 0 0 10
+down CTRL 0 1 0 0 10
+up CTRL 40
+up SHIFT 10
+run
+release 1
+run
+down CTRL 1 0 1 1 10
+down SHIFT 0 0 0 0 10
+down OTHER 1 1 0 0 10
+down SPACE 0 0 1 0 10
+down SHIFT 1 1 1 1 10
+up SPACE 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 250
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+applies 0 1
+up SHIFT 40
+up CTRL 10
+applies 1 1
+run
+up CTRL 300
+down SPACE 0 1 0 0 10
+down SPACE 1 1 0 0 10
+down CTRL 1 1 0 1 10
+down SHIFT 0 0 0 0 10
+up SHIFT 300
+down SPACE 0 0 0 1 5
+release 0
+release 0
+applies 0 1
+applies 1 1
+run
+down SPACE 0 1 1 0 10
+down OTHER 0 0 0 1 10
+down SHIFT 0 0 0 0 10
+up CTRL 10
+down SPACE 0 0 0 0 10
+down SPACE 1 0 0 1 10
+applies 0 1
+applies 1 1
+run
+applies 0 1
+enabled engine-stroke engine-wubi engine-t9 keyboard-us engine-shuangpin
+applies 1 1
+down SHIFT 0 0 0 0 10
+up SHIFT 251
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+down SHIFT 1 0 1 0 10
+up CTRL 300
+up SHIFT 10
+down OTHER 1 0 0 1 10
+down OTHER 1 1 1 0 10
+down OTHER 1 1 0 0 10
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+applies 0 1
+up SHIFT 40
+up CTRL 10
+applies 1 1
+applies 1 1
+down CTRL 0 0 0 0 9
+down SHIFT 1 0 0 0 9
+up SPACE 300
+up SHIFT 300
+down SHIFT 1 0 0 0 9
+up SHIFT 9
+run
+applies 0 1
+run
+down CTRL 0 0 0 0 10
+up CTRL 250
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 125
+applies 1 1
+down CTRL 1 1 0 1 10
+down CTRL 1 1 1 0 10
+up SPACE 300
+up SPACE 10
+down SHIFT 0 0 0 0 10
+down SHIFT 0 0 1 1 10
+run
+enabled engine-stroke engine-pinyin engine-erbi
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down SHIFT 1 0 0 0 10
+up SPACE 10
+up OTHER 10
+down SHIFT 1 1 1 0 10
+down OTHER 0 0 0 0 10
+up SHIFT 10
+run
+im keyboard-us
+field
+applies 0 1
+applies 1 1
+enabled engine-erbi engine-wubi
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down CTRL 1 0 0 0 10
+down OTHER 1 1 0 0 10
+down SPACE 1 1 0 0 10
+up SHIFT 10
+down OTHER 1 0 0 1 10
+down SPACE 1 1 0 0 10
+run
+down SPACE 1 1 0 0 10
+down CTRL 1 1 0 0 10
+up SPACE 10
+down SPACE 1 1 0 0 10
+up SHIFT 10
+down CTRL 1 0 0 0 10
+down SPACE 0 0 0 0 5
+down CTRL 0 0 0 0 10
+up CTRL 125
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+down OTHER 0 0 0 0 5
+up SPACE 10
+down SHIFT 0 0 0 0 10
+applies 0 1
+up SHIFT 251
+applies 1 1
+take 1 0 1
+run
+down CTRL 0 1 0 0 10
+down SHIFT 1 0 0 0 10
+up OTHER 300
+down CTRL 1 1 0 0 10
+down SHIFT 0 0 0 0 10
+down SPACE 0 0 1 0 10
+run
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+down SHIFT 1 0 0 0 10
+up SHIFT 251
+up CTRL 10
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 125
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+take 2 1 1
+run
+down SPACE 1 0 0 0 10
+down SPACE 1 0 0 1 50
+up SPACE 10
+run
+applies 0 1
+down CTRL 0 0 0 0 10
+up CTRL 249
+applies 1 1
+run
+down CTRL 0 0 0 0 10
+up CTRL 125
+run
+enabled keyboard-us
+run
+down SHIFT 0 1 0 0 10
+down SPACE 0 1 0 1 10
+down SPACE 0 0 1 0 10
+down SHIFT 1 1 0 1 10
+up SHIFT 300
+down OTHER 1 1 1 0 10
+run
+down CTRL 0 0 0 0 10
+down SHIFT 1 0 0 0 10
+applies 0 1
+up SHIFT 249
+down SHIFT 1 0 0 0 10
+up SHIFT 40
+up CTRL 10
+applies 1 1
+down CTRL 0 0 0 0 10
+up CTRL 249
+run

@@ -8,12 +8,13 @@ import android.view.View
 import androidx.annotation.Keep
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
+import org.fcitx.fcitx5.android.engine.rs.RustKeySwipes
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 
-/** Apart from [BaseKeyboard], which makes the keys and has the rest of their touch; the decisions are [KeySwipeTouch]'s. */
+/** Apart from [BaseKeyboard], which makes the keys and has the rest of their touch; the decisions are [RustKeySwipes]'. */
 internal class KeySwipes(
     private val board: View,
     threshold: Float,
@@ -42,7 +43,7 @@ internal class KeySwipes(
 
     private val prefs = AppPrefs.getInstance()
 
-    private val touch = KeySwipeTouch<BaseKeyboard.SwipeChoice>(threshold, disabledThreshold, selectThreshold, lineStep, KeyClock::calendar, object : KeySwipeTouch.Port {
+    private val touch = RustKeySwipes<BaseKeyboard.SwipeChoice>(threshold, disabledThreshold, selectThreshold, lineStep, KeyClock::calendar, prefs.internal.keySwipes::getValue, object : KeySwipeTouch.Port {
         override val inPasswordField get() = keyboard.inPasswordField
         override val slots get() = SwipeSlotsCache.current
         override val ways get() = swipeWays()
@@ -123,7 +124,7 @@ internal class KeySwipes(
     /** None after its long press showed a popup ([longPopup]). */
     fun attach(key: KeyHandle, def: KeyDef, longPopup: LongPopup) {
         if (!touch.attach(key.keyGesture, def.swipeKey)) return
-        val held = KeySwipeTouch.Held()
+        val held = touch.Held()
         val old = key.gestureListener
         key.gestureListener = { v, event ->
             touch.touched(Target(v, def), event, held, longPopup) || old?.invoke(v, event) ?: false

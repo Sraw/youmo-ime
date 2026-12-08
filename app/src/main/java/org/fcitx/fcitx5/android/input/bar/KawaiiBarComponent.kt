@@ -102,6 +102,7 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.min
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 
 class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(),
     InputBroadcastReceiver {
@@ -857,10 +858,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         fun codeRowFloats(): Boolean = ThemeManager.prefs.codeRow.getValue() != CodeRowStyle.Embedded
 
         private fun codeLayout(im: String?) =
-            ImKeyboards.layoutOf(im.orEmpty(), AppPrefs.getInstance().keyboard.imKeyboards(), EngineState.shuangpinScheme)
+            RustImKeyboards.layoutOf(im.orEmpty(), AppPrefs.getInstance().keyboard.imKeyboards(), EngineState.shuangpinScheme)
 
         fun preeditHeight(im: String?, chosen: ImKeyboards.Chosen, scheme: ShuangpinScheme): Int =
-            CodeRowHeight.dp(ImKeyboards.layoutOf(im.orEmpty(), chosen, scheme))
+            CodeRowHeight.dp(RustImKeyboards.layoutOf(im.orEmpty(), chosen, scheme))
 
         /** However short 候选字号 makes the bar. */
         const val MIN_TOUCH_DP = 40

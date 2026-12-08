@@ -1,0 +1,365 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! A key's swipes and its bubble while a finger is on it (ime-core's `KeySwipeTouch`); what the swipes run and show goes
+//! to [Port] and the key's [Target].
+
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+
+use youmo_engine::phrase::Now;
+use youmo_scene::keys::KeyId;
+
+use crate::glide::Ways;
+use crate::key_gesture::{Event, GestureType};
+use crate::key_swipe::{self, Lift, Outcome, Preview, SwipedKey};
+use crate::recognizer::Settings;
+use crate::shortcut::{KeyCommand, KeyShortcut};
+use crate::space_cursor::Line;
+use crate::steps::{CrossSteps, SwipeSteps};
+use crate::swipe_slots::{SwipeSlot, SwipeSlots, types_a_char};
+
+/// A key of the scene drawn, across its remakes, by the number the platform gave it (a split row's second G has its own).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct KeyRef(pub u32);
+
+/// A key made, whose swipe state is kept across its touches: a key remade has another.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct HeldKey(pub u32);
+
+/// What a key's swipes read of it, as the scene's key gives it. One per key: a touch's reach is kept while its key is
+/// this same one.
+#[derive(Debug)]
+pub struct SwipeKey {
+    pub shortcut: Option<String>,
+    /// It has a `swipe` action of its own.
+    pub own_swipe: bool,
+    pub both_ways: bool,
+}
+
+/// What a swipe toward a long press's first types; the platform keeps the rest of it ([Target::first]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FirstKind {
+    /// The key's own swipe.
+    BuiltIn,
+    None,
+    Output,
+}
+
+/// What a move does to the bubble over its key.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Bubble {
+    /// Gone already, and stays so.
+    StaysGone,
+    Dismiss,
+    /// The lift's: the key's own, its long press's first or a shortcut.
+    Shows(Preview),
+}
+
+/// The keyboard's side. Its settings are each read when a decision needs it, never kept. One that runs something has
+/// `touch`, which may be told another touch from inside it.
+pub trait Port {
+    fn now(&self) -> Now;
+    fn in_password_field(&self) -> bool;
+    fn slots(&self) -> Arc<SwipeSlots>;
+    fn ways(&self) -> Ways;
+
+    fn lines(&self, steps: i32) -> Vec<Line>;
+    fn swipe_select(&mut self, touch: &mut KeySwipeTouch, steps: i32, lines: &[Line]);
+    fn begin_swipe_select(&mut self, touch: &mut KeySwipeTouch);
+    fn end_swipe_select(&mut self, touch: &mut KeySwipeTouch);
+
+    /// `up`: the way it was swiped.
+    fn run_shortcut(&mut self, touch: &mut KeySwipeTouch, shortcut: &KeyShortcut, up: bool);
+
+    fn dismiss(&mut self, key: KeyRef);
+    fn popup_change_focus(&mut self, key: KeyRef, x: f32, y: f32);
+    fn popup_trigger(&mut self, touch: &mut KeySwipeTouch, key: KeyRef, cancelled: bool) -> bool;
+}
+
+/// The key's side; `touch` as [Port]'s.
+pub trait Target {
+    fn key_ref(&self) -> KeyRef;
+    fn held(&self) -> HeldKey;
+    fn key(&self) -> Arc<SwipeKey>;
+
+    /// What its long press's first makes of a swipe, asked once a touch: the platform keeps it, by [Target::key_ref], for
+    /// the bubble and [Target::type_first].
+    fn first(&mut self) -> FirstKind;
+    fn buzz(&mut self);
+    fn click(&mut self, touch: &mut KeySwipeTouch);
+
+    /// Its bubble shown again over it; nothing where it is nowhere.
+    fn show_bubble(&mut self);
+
+    /// Whether the menu opened: false with no room, or a key the scene drawn last has not.
+    fn show_edit_menu(&mut self, touch: &mut KeySwipeTouch, password: bool, down: bool) -> bool;
+    fn show_input_method_menu(&mut self, touch: &mut KeySwipeTouch, down: bool) -> bool;
+
+    /// A key the scene drawn last has not has no place for a menu.
+    fn placed(&self) -> bool;
+
+    /// Its long press's first typed, or the key's own swipe where it is [FirstKind::BuiltIn].
+    fn type_first(&mut self, touch: &mut KeySwipeTouch);
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Thresholds {
+    pub swipe: f32,
+    /// Sideways, for a key that swipes only up and down.
+    pub disabled: f32,
+    /// 滑选's: a character there as far as one it deletes.
+    pub select: f32,
+    pub line: f32,
+}
+
+/// What a swipe holds from its first step to the lift.
+enum Held {
+    Menu,
+    Select(SwipeSteps, CrossSteps),
+}
+
+// worked out once a touch: its preview is asked on every move. Shift can change under it from another finger: the swipe
+// types the case its touch began in, as its preview showed it
+struct Reach {
+    def: Arc<SwipeKey>,
+    key: SwipedKey,
+}
+
+pub struct KeySwipeTouch {
+    thresholds: Thresholds,
+    /// Its bubble names 滑选 till the lift, wherever the finger drifts up or down.
+    selecting: Option<KeyRef>,
+    reaches: HashMap<KeyRef, Reach>,
+    /// The keys whose bubble went with their tap ([Event::tap_gone]): a finger on each.
+    bubble_gone: HashSet<KeyRef>,
+    held: HashMap<HeldKey, Held>,
+}
+
+// a key away: taps rolled toward the next key were logged at 0.72 at most
+const TAP_REACH_KEYS: f32 = 1.0;
+
+impl KeySwipeTouch {
+    pub fn new(thresholds: Thresholds) -> Self {
+        Self { thresholds, selecting: None, reaches: HashMap::new(), bubble_gone: HashSet::new(), held: HashMap::new() }
+    }
+
+    pub fn began(&mut self, key: KeyRef) {
+        self.reaches.remove(&key);
+        self.bubble_gone.remove(&key);
+    }
+
+    /// A move's, for the bubble over `key`: gone while its lift would type nothing, back with a swipe step reached after.
+    /// Not under a long press's popup (`long_popup`), which the finger roams and the dismiss would take too. Dismissed
+    /// at the lift of the last finger on the key ([Event::last_finger]): another still down types from it.
+    pub fn bubble(
+        &mut self,
+        port: &dyn Port,
+        key: &mut dyn Target,
+        total_y: i32,
+        tap_gone: bool,
+        long_popup: bool,
+    ) -> Bubble {
+        let key_ref = key.key_ref();
+        let gone = self.bubble_gone.contains(&key_ref);
+        if gone && (long_popup || tap_gone) {
+            return Bubble::StaysGone;
+        }
+        if tap_gone && !long_popup {
+            self.bubble_gone.insert(key_ref);
+            return Bubble::Dismiss;
+        }
+        if gone {
+            self.bubble_gone.remove(&key_ref);
+            key.show_bubble();
+        }
+        Bubble::Shows(if self.selecting == Some(key_ref) {
+            Preview::Shortcut(KeyShortcut::Command(KeyCommand::SwipeSelect))
+        } else {
+            self.reached(port, key, total_y)
+        })
+    }
+
+    /// `key`'s swipe up or down as this touch has it; none before anything asked what it reaches.
+    pub fn slot(&self, key: KeyRef, up: bool) -> Option<&SwipeSlot> {
+        self.reaches.get(&key).map(|r| if up { &r.key.up } else { &r.key.down })
+    }
+
+    fn reached(&mut self, port: &dyn Port, key: &mut dyn Target, total_y: i32) -> Preview {
+        let swiped = &self.reach(port, key).key;
+        key_swipe::preview(swiped, port.ways(), total_y, port.in_password_field(), &|| port.now())
+    }
+
+    fn reach(&mut self, port: &dyn Port, key: &mut dyn Target) -> &Reach {
+        let (key_ref, def) = (key.key_ref(), key.key());
+        if !self.reaches.get(&key_ref).is_some_and(|r| Arc::ptr_eq(&r.def, &def)) {
+            let first = key.first();
+            self.reaches.insert(key_ref, Reach { key: swiped_key(&port.slots(), &def, first), def });
+        }
+        &self.reaches[&key_ref]
+    }
+
+    /// Sets `settings`, a key's gesture's, up for `def`'s swipes; whether it has any to take its touch
+    /// ([KeySwipeTouch::touched]). Its [swipes_off](crate::key_gesture::Key::swipes_off) is [Port::ways]' all off, with
+    /// or without them.
+    pub fn attach(&self, settings: &mut Settings, def: &SwipeKey) -> bool {
+        // with or without its swipes: a tap rolled off toward the next key still types
+        let types = def.shortcut.as_ref().is_some_and(|name| types_a_char(KeyId::of(name).name()));
+        settings.cancel_distance_keys = if types { TAP_REACH_KEYS } else { 0.0 };
+        if !def.own_swipe && def.shortcut.is_none() {
+            return false;
+        }
+        settings.swipe = true;
+        settings.swipe_threshold_y = self.thresholds.swipe;
+        if !def.both_ways {
+            settings.swipe_threshold_x = self.thresholds.disabled;
+        }
+        settings.axis_lock = def.both_ways;
+        true
+    }
+
+    /// An attached key's gesture; true where the swipe took it. None after its long press showed a popup (`long_popup`,
+    /// set by the popup's listener).
+    pub fn touched(&mut self, port: &mut dyn Port, key: &mut dyn Target, event: &Event, long_popup: &mut bool) -> bool {
+        let (key_ref, held) = (key.key_ref(), key.held());
+        match (event.kind, self.held.get_mut(&held)) {
+            (GestureType::Down, _) => {
+                self.began(key_ref);
+                // a touch taken without an Up (the keyboard's cancel) may have left 滑选 on
+                self.select_lifted(port, key_ref, held);
+                *long_popup = false;
+                false
+            }
+            // no cursor moved under the menu either
+            (GestureType::Move, Some(Held::Menu)) => {
+                port.popup_change_focus(key_ref, event.x, event.y);
+                true
+            }
+            (GestureType::Move, Some(Held::Select(steps, cross))) => {
+                let n = steps.step(event.x, self.thresholds.select);
+                // once a sideways step was taken, so the swipe that reached 滑选 moves no line
+                let lines = port.lines(cross.step(event.y, n, self.thresholds.line));
+                if n != 0 || !lines.is_empty() {
+                    port.swipe_select(self, n, &lines);
+                }
+                true
+            }
+            (GestureType::Move, None) => {
+                let first_step = event.count_y != 0 && event.total_y == event.count_y;
+                !*long_popup && first_step && self.swipe_reached(port, key, event)
+            }
+            (GestureType::Up, Some(Held::Menu)) => {
+                // let go over nothing (a greyed cell, back down on the key): the menu gone, no tap
+                self.held.remove(&held);
+                if !port.popup_trigger(self, key_ref, event.cancelled) {
+                    port.dismiss(key_ref);
+                }
+                true
+            }
+            (GestureType::Up, Some(Held::Select(..))) => {
+                self.select_lifted(port, key_ref, held);
+                true
+            }
+            (GestureType::Up, None) => self.lifted(port, key, event, *long_popup),
+        }
+    }
+
+    // cancelled or not: nothing run, no tap
+    fn select_lifted(&mut self, port: &mut dyn Port, key: KeyRef, held: HeldKey) {
+        if matches!(self.held.get(&held), Some(Held::Select(..))) {
+            port.end_swipe_select(self);
+        }
+        self.held.remove(&held);
+        if self.selecting == Some(key) {
+            self.selecting = None;
+        }
+    }
+
+    // a buzz where it reaches anything
+    fn swipe_reached(&mut self, port: &mut dyn Port, key: &mut dyn Target, event: &Event) -> bool {
+        let preview = self.reached(port, key, event.total_y);
+        if preview == Preview::Own {
+            return false;
+        }
+        let edit = preview.is(KeyCommand::EditMenu);
+        if !edit && !preview.is(KeyCommand::ChooseInputMethod) {
+            key.buzz();
+            if !preview.is(KeyCommand::SwipeSelect) {
+                return false;
+            }
+            let mut steps = SwipeSteps::default();
+            steps.start(event.x);
+            self.held.insert(key.held(), Held::Select(steps, CrossSteps::default()));
+            self.selecting = Some(key.key_ref());
+            port.begin_swipe_select(self);
+            return true;
+        }
+        // a key the scene drawn last has not: nothing opens, so nothing felt
+        if !key.placed() {
+            return false;
+        }
+        let down = event.total_y > 0;
+        let shown = if edit {
+            key.show_edit_menu(self, port.in_password_field(), down)
+        } else {
+            key.show_input_method_menu(self, down)
+        };
+        // no room nor scene for it: as with no bounds, the lift runs the swipe's command (the input methods' picker)
+        if !shown {
+            return false;
+        }
+        // a menu's once it opened
+        key.buzz();
+        // where it opened is where back up is measured from: a flick back onto the key is the first move after
+        if down {
+            port.popup_change_focus(key.key_ref(), event.x, event.y);
+        }
+        self.held.insert(key.held(), Held::Menu);
+        true
+    }
+
+    fn lifted(&mut self, port: &mut dyn Port, key: &mut dyn Target, event: &Event, long_popup: bool) -> bool {
+        let lift = Lift {
+            total_y: event.total_y,
+            swiped: event.swiped_y,
+            consumed: event.consumed || long_popup,
+            cancelled: event.cancelled,
+        };
+        let reach = self.reach(port, key);
+        match key_swipe::decide(&reach.key, port.ways(), lift, port.in_password_field(), &|| port.now()) {
+            // consumed when it types nothing too, or a swipe that stayed on the key would type it as a tap
+            Outcome::Symbol => key.type_first(self),
+            // one that left the key is no click to its touch; consumed, so one on it clicks once
+            Outcome::Tap => key.click(self),
+            Outcome::Cancel => {}
+            Outcome::Shortcut(shortcut) => port.run_shortcut(self, &shortcut, event.total_y < 0),
+            Outcome::None => return false,
+        }
+        true
+    }
+}
+
+/// [key_swipe::own_ways] of `def`'s key: the ways a stroke drawn on it gives way to.
+pub fn own_ways(port: &dyn Port, def: Option<&SwipeKey>) -> Ways {
+    let name = def.and_then(|d| d.shortcut.as_deref());
+    name.map_or_else(Ways::default, |name| key_swipe::own_ways(&port.slots(), KeyId::of(name).name(), port.ways()))
+}
+
+/// A key of no name (注音九键's ˉ): its built-in swipe the way the slots' orientation puts a long press's first.
+fn swiped_key(slots: &SwipeSlots, def: &SwipeKey, first: FirstKind) -> SwipedKey {
+    let has_first = match first {
+        FirstKind::BuiltIn => def.own_swipe,
+        FirstKind::None => false,
+        FirstKind::Output => true,
+    };
+    let Some(name) = &def.shortcut else { return SwipedKey::unnamed(slots.orientation(), has_first) };
+    let id = KeyId::of(name);
+    let key = id.name();
+    SwipedKey {
+        // one that types a character, ，。 too, on every keyboard
+        char: types_a_char(key),
+        up: slots.resolve(key, true),
+        down: slots.resolve(key, false),
+        has_first,
+    }
+}

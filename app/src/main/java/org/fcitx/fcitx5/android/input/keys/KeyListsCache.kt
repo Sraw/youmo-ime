@@ -6,6 +6,8 @@ package org.fcitx.fcitx5.android.input.keys
 
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
+import timber.log.Timber
 
 /**
  * `key_lists` of no version ([KeyLists.needsMigration]: before the first unlock after an upgrade the
@@ -42,10 +44,9 @@ class KeyListsCache(private val stored: () -> Stored) {
             return lists
         }
 
-    private fun upgraded(u: Upgraded): String {
-        val v1 = KeyListsMigration.migrate(u.old.popupOverrides, u.old.t9Symbols).text
-        return KeyListsMigration.upgrade(v1, nineLettersOf(u.nineLetters))
-    }
+    private fun upgraded(u: Upgraded): String? =
+        migrated(u.old, u.nineLetters)?.text
+
     /** Without a read for nothing. */
     val versionNow: Int
         get() {
@@ -64,6 +65,11 @@ class KeyListsCache(private val stored: () -> Stored) {
     companion object {
         // one copy for every keyboard, so a long press and the swipe and corner of its first cannot drift apart
         val user = KeyListsCache { of(AppPrefs.getInstance()) }
+
+        /** Null where the library did not load or its code panicked, which would else stop every start and every drawing. */
+        fun migrated(old: Old, nineLetters: String?): RustKeySettings.Lists? =
+            runCatching { RustKeySettings.lists(old.popupOverrides, old.t9Symbols, nineLettersOf(nineLetters)) }
+                .onFailure { Timber.e(it, "the old long presses not migrated") }.getOrNull()
 
         fun nineLettersOf(stored: String?): Map<Char, String> = NineKeyLetters.parse(stored.orEmpty())
             .let { l -> ('2'..'9').associateWith { l.letters(it).lowercase() } }

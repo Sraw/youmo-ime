@@ -449,7 +449,8 @@ per line.
 `lib/engine-rs` is a Cargo workspace, outside Gradle:
 
 - `settings` (`youmo-settings`): no dependencies. Every setting the three platforms share (key, where it is stored,
-  type, default, range, the conditions that grey out or show its row, its platforms), exported as
+  type, default, range, the conditions that grey out or show its row, its platforms, the keys it was renamed from; a
+  float's min/max, a text's rule: free up to 4 KB, checked, or local and never in a backup), exported as
   `export/settings/schema.json` with `conditions.tsv` (every condition over every mix of values, which Android's
   evaluator is held to); settings search, the device's level (`DeviceProfile`, `DeviceProfiles`) and what opening the
   app shows (`GuidePolicy`, `GuideOpening`), each held to Kotlin by golden files in `parity/settings/` (ime-eval's and
@@ -582,11 +583,53 @@ per line.
   Kotlin generator, a crate apart so Android builds never compile it; it writes the iOS binding's Swift too.
 - `pack` (`youmo-pack`): the resource packs. `DataSource` finds the engine's files in a `.youmopack` read in place
   (its STORED entries, by the central directory, read with `pread`; also a pack lying inside a larger file, as a HAP's
-  rawfile) or a directory. `manifest`, `ed25519`, `zipstream` and `shelf` are ime-core's `PackManifest`, `Ed25519` and
-  `PackShelf` ported (a stream's zip read as `ZipInputStream` reads it: STORED and DEFLATED entries, data descriptors, sizes and CRCs checked); the app runs
+  rawfile) or a directory. `manifest`, `ed25519` and `shelf` are ime-core's `PackManifest`, `Ed25519` and
+  `PackShelf` ported (a stream's zip read by `youmo-zip`'s `ZipStream` as `ZipInputStream` reads it: STORED and DEFLATED entries, data descriptors, sizes and CRCs checked); the app runs
   `Shelf` through `ffi`'s `RsPackShelf` (engine-binding's `RustPackShelf`), the clock, free space and which engines this
   phone runs answered by `PackPorts`. `Checker::check_into` reads a pack file through as an import does and writes it
   STORED, to be mapped in place, whatever zip it came as (iOS's and HarmonyOS's `checkPack`). `built` has the keys and formats of `app/pack-keys` and `app/packs.properties` (build.rs).
+- `zip` (`youmo-zip`): no dependencies past `miniz_oxide`. Zips without seeking: `ZipStream` reads one front to back as
+  `ZipInputStream` does (a pack's import); `Strict` reads a backup the same way and also checks the central directory
+  against the entries streamed, one to one, counts its `Limits` on the bytes actually read and inflated, and never reads
+  file modes; `ZipWriter` writes STORED entries and DEFLATED ones with data descriptors, no zip64, fixed times, the same
+  bytes for the same files.
+- `backup` (`youmo-backup`): the portable backup every platform writes and reads, files and bytes only (no engine,
+  no platform storage). A zip, `youmo-backup.json` first: the writer's platform and version, the replaced items it has
+  an editor for (`owns`), each item with a digest over its entries' paths, lengths and sha256. Names are `/`-separated
+  NFC (a writer normalizes, a reader refuses), never climbing out, at most 16 segments and 512 bytes, unique once case
+  is folded in full and characters nobody sees are dropped (Android's external storage does both); theme and layout ids
+  `[a-z0-9_-]{1,64}`. `write` puts the entries in a fixed order, the same files giving the same bytes; `read` hands
+  each entry to a `Sink` and refuses the whole file (`Refusal`) for any name, entry or digest not as the manifest says
+  and past its limits (2 GB, 50 000 files and directories, 4 MB of names, 1 GB an entry, 4 MB a JSON file, ratio 200 for
+  each entry and the whole, looked at as bytes come), counted on the bytes inflated; `write` stores what deflates past
+  the ratio. `tests/hostile.rs` measures the memory a hostile file takes.
+  `items` is each kind's path in the zip, data root, and replaced or merged. `inspect` reads a backup into
+  `.youmo-restore/<token>/staging/` on the volume each item's root is on (the platform says which, not `st_dev`), checks
+  the room left (volumes on one partition together, 4 KB for each file and directory besides its bytes), and gives a
+  `Preview`: what is restored, cleared (the writer owns it and left it out) and skipped. An item whole by its digest is
+  skipped alone, the rest restored: not on this platform, a newer one, one an import would not take (`checks`: themes
+  and layouts by `scene` and the import's limits, the learning file's header, text files past 16 MB), a theme or layout
+  past the phone's 100. What a skipped item would have replaced is listed (`kept`), and `prepare` drops any step that
+  takes it away: the staging lacks it as it lacks an emptied one. On Android a theme's directory is its own name, its id
+  elsewhere; an Android backup without an `android/` this app reads is restored by kind. A failure of the phone's is `Refusal::Io`, never a damaged backup. Refused, the phone's data and
+  volumes are as they were; a symlink on an item's way in a data root refuses it.
+  `export` writes the phone's own: its files read in place, with the settings, input methods, learning and favorites the
+  platform hands in. Every carried setting is written, one not stored at its default; a theme setting as
+  `pixel#dark`, a built-in pack's id, or `user:<id>`, with `#light`/`#dark` only for a theme of two versions, turned to
+  and from the phone's own names by `Caps.themes`. A favorite marked sensitive, any other of its text, the clipboard's
+  database and what a theme has no use for are in no backup. What a restore would lack (a name no backup may have, a
+  file past its limit, a setting's bad value) is in the `Summary`; with a volume out or a restore half done it refuses.
+  The binary `youmo-backup` compares platforms: `dump` prints a backup's settings, learned words with their counts and
+  each file's sha256, sorted; `again` restores one on an empty phone of a platform and exports it anew.
+  `prepare` lists a restore's steps in a journal, `commit` renames it `COMMITTED.json`, and from there any start's
+  `recover` goes on, forward or, given up (`abandon`), back: all new or all old. Each step is renames within its volume
+  with a mark (`steps/<i>`, renamed too, so a full disk still notes it): a staged file lost is a failure, never a step
+  done. The learning's stash goes to the engine after everything else; an undo reverts the learning last, and cannot be
+  given up from there. Given up with a volume out, what is on it waits in `LEFT.json`, in no other restore's way, and is
+  taken back by the first `recover` that sees the volume. One given up with its journal and the copy of it unreadable
+  leaves the phone as it is and moves what it took the place of to `.youmo-kept/`, which only the user deletes
+  (`drop_kept`). What a restore took the place of is the undo's snapshot
+  (`.youmo-undo/`), one, seven days. A dictionary is one under any of its file names (`.txt`, `.txt.gz`, `.disable`).
 - `typist` (`youmo-typist`): a keyboard's typing for the platforms past Android, shared by HarmonyOS and iOS. `Typist`
   is full pinyin over `ffi`'s `RustEngine` (keys in; what to delete, commit and show out; the Chinese marks for keys
   the engine leaves, as the host's punctuation's default table, after a digit too), over a `DataSource`. Its user
@@ -602,6 +645,12 @@ per line.
 - `ffi-ohos` (`youmo-engine-ohos`, `libyoumo_ohos.so`): the same for HarmonyOS through N-API (`Opener`, `Engine`),
   conversions and the hilog `Sink` only, compiled for the ohos target alone. `harmony/tools/build-so.sh` builds it into
   the ArkTS project `harmony/` (its README).
+- The backup in all three bindings is one source, `backup/door/`: `door.rs` (the types and `Door`, conversions only)
+  compiled into each, `uniffi.rs` (`Backups` for Kotlin and Swift) into `ffi` and `ffi-ios`; `ffi-ohos/src/backups.rs` is
+  ArkTS's. Each runs the same turn (a restore killed before the platform's steps, done at the next start, written
+  again, undone) and writes byte for byte what `youmo-backup again` does: `RustBackupsTest`,
+  `ios/tools/backup-test.sh` (on a Mac, no simulator), `ffi-ohos/tests/backup.rs` (the conversions, without N-API).
+
   Gradle always builds them (cargo and cargo-ndk needed; `-Pyoumo.rustEngine` is refused):
   `:lib:engine-binding` (the generated Kotlin, `cargoHostFfi`, `uniffiBindings`), the app's
   `cargoNdkDebug`/`cargoNdkBenchmark`/`cargoNdkRelease` (cargo profiles `android-dev`, `android-bench`, `release`; the
@@ -620,6 +669,8 @@ per line.
   it reads, for a device without a checkout). Where it runs: `cargo test` (CI's x86_64 core job and the arm64 one), the
   JVM's `RustReplayTest` (`verifyCore`), Swift's `ios/tools/replay.sh` (CI's `swift_replay.yml` on a hosted Mac, when what
   the replay reads changes); HarmonyOS's N-API has no host build, so its replay is checked on an emulator or phone, not in CI.
+- `ffi-web` (`youmo-engine-web`): the Scene for the theme maker's page as a wasm module (specs/testing.md, the engine in
+  the page); `skin/`, which must unwind, is left out of a wasm build.
 - `scene` (`youmo-scene`): the keyboard's drawing engine, `lib/keyboard-scene` ported item for item
   (dev/design/xplat.md §3); `SceneText` byte for byte as Kotlin's on the snapshots.
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `engine-dump` over a directory of scripts too (the

@@ -35,6 +35,17 @@ val hostLib = engineRs.file(
     "target/android-dev/" + System.mapLibraryName("youmo_engine_ffi"),
 )
 
+val cargoSources = files(
+    fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "host/src/**", "board/src/**", "scene/src/**", "settings/src/**",
+        "backup/src/**", "backup/door/**", "zip/src/**", "pack/src/**", "pack/build.rs") },
+    // what core reads with include_str!
+    fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") },
+    // what youmo-pack's build.rs reads: the trusted keys and the formats
+    fileTree(rootProject.layout.projectDirectory.dir("app")) { include("pack-keys/*.pub", "pack-keys/*.pem", "packs.properties") },
+    // the built-in layouts and themes scene reads with include_str!
+    fileTree(rootProject.layout.projectDirectory.dir("lib/keyboard-scene/src/commonMain")) { include("layouts/*.xml", "themes/*.xml") },
+)
+
 // the binding built for this machine: the JVM tests load it, and UniFFI reads the API from it
 val cargoHostFfi = tasks.register<Exec>("cargoHostFfi") {
     description = "The Rust engine's binding (youmo-engine-ffi) built for this machine, for the JVM tests and uniffiBindings."
@@ -43,18 +54,23 @@ val cargoHostFfi = tasks.register<Exec>("cargoHostFfi") {
     commandLine(cargo, "build", "--locked", "--profile", "android-dev", "--lib", "-p", "youmo-engine-ffi", "--features", "debug-seams")
     // a toolchain's cargo given by path finds its rustc beside it
     File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
-    inputs.files(
-        fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "board/src/**", "host/src/**", "settings/src/**", "scene/src/**", "pack/src/**", "pack/build.rs") },
-        // what core reads with include_str!
-        fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") },
-        // what youmo-pack's build.rs reads: the trusted keys and the formats
-        fileTree(rootProject.layout.projectDirectory.dir("app")) { include("pack-keys/*.pub", "pack-keys/*.pem", "packs.properties") },
-        // the built-in layouts and themes scene reads with include_str!
-        fileTree(rootProject.layout.projectDirectory.dir("lib/keyboard-scene/src/commonMain")) { include("layouts/*.xml", "themes/*.xml") },
-    )
-        .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")
+    inputs.files(cargoSources).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")
     inputs.property("rustc", rustcVersion(cargo, engineRs.asFile))
     outputs.file(hostLib)
+}
+
+// RustBackupsTest holds the binding to its `again`
+val backupCli = engineRs.file("target/android-dev/youmo-backup")
+val cargoBackupCli = tasks.register<Exec>("cargoBackupCli") {
+    description = "The backup crate's command line (youmo-backup) built for this machine, for the JVM tests."
+    // cargo's one target directory
+    mustRunAfter(cargoHostFfi)
+    workingDir = engineRs.asFile
+    commandLine(cargo, "build", "--locked", "--profile", "android-dev", "--bin", "youmo-backup", "-p", "youmo-backup")
+    File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
+    inputs.files(cargoSources).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")
+    inputs.property("rustc", rustcVersion(cargo, engineRs.asFile))
+    outputs.file(backupCli)
 }
 
 val bindings = layout.buildDirectory.dir("generated/uniffi")
@@ -111,7 +127,11 @@ val hostSandboxes = tasks.register<Test>("hostSandboxes") {
 }
 
 tasks.test {
-    dependsOn(cargoHostFfi)
+    dependsOn(cargoHostFfi, cargoBackupCli)
+    val handedRound = engineRs.file("backup/tests/handed-round.zip")
+    systemProperty("backup.cli", backupCli.asFile.path)
+    systemProperty("backup.sample", handedRound.asFile.path)
+    inputs.files(backupCli, handedRound).withPathSensitivity(PathSensitivity.NONE).withPropertyName("backup")
     systemProperty("jna.library.path", hostLib.asFile.parentFile.path)
     // the made-up data the Rust engine's own tests type on
     val parity = engineRs.dir("parity").asFile

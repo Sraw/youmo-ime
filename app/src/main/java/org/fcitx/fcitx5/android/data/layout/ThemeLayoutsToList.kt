@@ -23,12 +23,12 @@ import org.fcitx.fcitx5.android.data.theme.ThemeFilesManager
 import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
 import org.fcitx.fcitx5.android.data.theme.ThemePackLayouts
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.PanelLayouts
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.input.layout.LayoutImport
-import org.fcitx.fcitx5.android.input.layout.RenamedKeys
 import org.fcitx.fcitx5.android.input.layout.ThemeLayoutSwitch
 import org.fcitx.fcitx5.android.input.theme.ThemeAssetLimits
 import org.fcitx.fcitx5.android.scene.layout.KeyData
@@ -166,21 +166,28 @@ object ThemeLayoutsToList {
         CustomLayouts.recordConverted(listOf("${pack.file}@${pack.stamp}"), dir)
     }
 
+    /** A pack just imported, as [run]; null, listed at the next start, where [copySettings] can copy nothing at this one. */
+    @Throws(IOException::class)
+    fun imported(pack: Theme.Pack): List<Listed>? {
+        if (RustKeySettings.loaded) return run(pack)
+        restored(listOf(pack.file), switch = false)
+        return null
+    }
+
     /** On the main thread, where the settings pages change them too, so no write races. */
     fun copySettings(renames: Map<String, String>) {
         if (renames.isEmpty()) return
         val prefs = AppPrefs.getInstance()
-        RenamedKeys.keyLists(prefs.storedKeyLists(), renames)?.let(prefs::setStoredKeyLists)
-        RenamedKeys.keySwipes(prefs.internal.keySwipes.getValue(), renames)?.let { prefs.internal.keySwipes.setValue(it) }
+        RustKeySettings.renamedLists(prefs.storedKeyLists(), renames)?.let(prefs::setStoredKeyLists)
+        RustKeySettings.renamedSwipes(prefs.internal.keySwipes.getValue(), renames)?.let { prefs.internal.keySwipes.setValue(it) }
     }
 
-    /** Listed at the next start; two restores without a start between are switched where either is. */
+    /** Listed at the next start; two restores without a start between are switched where either is. [file]: where a restore has it written, to be put in place with the rest. */
     @Synchronized
-    fun restored(names: Collection<String>, switch: Boolean) {
+    fun restored(names: Collection<String>, switch: Boolean, file: File = restoredFile()) {
         if (names.isEmpty()) return
         val before = readRestored()
         val all = (before?.second.orEmpty() + names).distinct()
-        val file = restoredFile()
         file.parentFile?.mkdirs()
         val temp = File(file.parentFile, file.name + ".new")
         val text = (listOf(if (switch || before?.first == true) SWITCH else LIST) + all).joinToString("\n", postfix = "\n")
@@ -300,6 +307,8 @@ object ThemeLayoutsToList {
             val all = !start.listed.exists()
             val restored = readRestored(start.restored)
             if (!all && restored == null) return null
+            // the user's settings of the keys renamed could not be copied: left, no try counted, for a start that can
+            if (!RustKeySettings.loaded) return null
             val names = restored?.second.orEmpty()
             val tries = tries(start.trying)
             if (tries >= MAX_TRIES) {

@@ -523,7 +523,7 @@
 - **前提**：一个 SVG 图标，`viewBox="0 -960 960 960"`（Material Symbols 的写法）。
 - **操作**：电脑浏览器打开 `web/theme-maker/build/index.html`（`./gradlew :lib:keyboard-scene:youmoEngine` 后跑 `node web/theme-maker/tools/assemble.mjs --engine` 组装出来，或用 Pages 站点上的制作页），给一个按键用这个图标，看预览；保存 `.theme` 导入 App 并选用，看同一个键。
 - **预期**：预览里图标画在键的中间，不偏上一整个键；和导入 App 后看到的一样。
-- **JVM**：没有；画法由 lib/keyboard-scene 的 `CanvasPainterTest.anIconsViewBoxOriginIsMovedToTheCorner`（jsTest）查，这一条在电脑浏览器上手工跑。
+- **JVM**：没有；画法由 node 测试 `web/theme-maker/test/painter.test.mjs`（图标 viewBox 的起点挪到键角）查，这一条在电脑浏览器上手工跑。
 
 ### ST-81 [P2] 主题制作网页：关掉再打开恢复草稿；两个标签页交替改，重开恢复最后改的那个（图不串）
 - **不在 0.5.x 跑**：只在电脑浏览器上手工跑。
@@ -560,7 +560,7 @@
 - **前提**：B0-设置；**跟随系统深色模式** 关掉；"下载"里有 `uat-sounds-icons.theme`，同 ST-89 但不带 `<sounds>` 和声音文件（脚本的 `push_icons_pack(d)`）。
 - **操作**：**主题 → 新增主题** 导入并选用它；在测试页 `#text` 看退格、Shift 和空格；在 `#long`（多行框，回车是换行）看回车；回 `#text` 依次按住退格、回车、Shift 看按下的样子和气泡（有气泡时）；脚本按住 Shift 片刻、松开后是单次，隔一秒再点一次回到未按，再隔一秒点一次又是单次，最后点回未按（两次点在长按时间内是双击，锁定）；脚本跑完后手工快速点两下 Shift 看锁定；长按回车打开键盘里画的菜单（只有 Emoji 一项）；在 `#search` 看回车和工具栏；`adb shell cmd uimode night yes` 把系统切到深色（**跟随系统深色模式** 仍关着：两版的主题包自己跟着系统换），在 `#long` 再看一遍，再 `cmd uimode night no`；最后长按这个主题 **删除**，回 `#text` 再看。
 - **预期**：退格是主题的 Material 风格退格（`viewBox="0 -960 960 960"`，画在键中间）；换行时的回车是主题的宽箭头，等比缩小居中（不被拉扁）；Shift 未按时是主题的箭头，下面一横是橙色、不跟 `icon-color` 变；Shift 单次、锁定和搜索框里的回车（主题没换这三个）是自带图标；空格上画着星，星中间半透明的红圆不跟 `icon-color` 变，按下时也不变色。按住退格、回车、Shift 时键上仍是主题的图标（有气泡时气泡上也是）；回车的菜单用主题的颜色画，里面的 Emoji 是自带图标（主题没换 `emoji`；内置布局的长按弹出和菜单里没有退格、回车、Shift，它们换不换由 JVM 查）；工具栏仍是自带图标。深色版同样（是这个主题的深色版，不是内置深色主题）。删掉主题后换回内置主题，四个键都是自带图标，空格上没有红色。
-- **JVM**：`PackIconsTest`（app）、`CanvasPainterTest`（jsTest：写死颜色的半透明路径、等比居中）、`SvgSubsetTest`、`IconPathTest`；模拟器上脚本只断言空格上星的红色（选用后有、删掉后没有），其余按上面的顺序截图给人看：未按、多行框的回车、按住三个键、松开 Shift 后的单次、再点的未按和单次、回车菜单、搜索框和工具栏、深色版、删掉后。
+- **JVM**：`PackIconsTest`（app）、`web/theme-maker/test/painter.test.mjs`（node：写死颜色的半透明路径、等比居中）、`SvgSubsetTest`、`IconPathTest`；模拟器上脚本只断言空格上星的红色（选用后有、删掉后没有），其余按上面的顺序截图给人看：未按、多行框的回车、按住三个键、松开 Shift 后的单次、再点的未按和单次、回车菜单、搜索框和工具栏、深色版、删掉后。
 
 ### ST-91 [P2] 坏的图标和声音导入被拒，各说出原因
 - **前提**：B0-设置；按 ST-89 的包改出几个包，每个只坏一处，坏的文件在 `uat/fixtures/theme-sounds-icons/bad/`：`big.wav`（超过 100 KB，约 113 KB）、`deep.wav`（24 位 PCM）、`junk-tail.mp3`（帧后面有不认识的数据）当某一类的声音；`no-fill.svg`（全部 `fill="none"`）、`zero-opacity.svg`（全部在 `opacity="0"` 的组里）当退格图标。（Opus、2 秒长、扩展名和内容不符的声音见 ST-88。）
@@ -1012,7 +1012,7 @@
 - **前提**：B0-设置；网页布局编辑器从 26 键新建，把字母键合并成 18 键那样的分组，保存（文件里写 `based-on="qwerty"`、`family="grouped"`），导入手机，用在拼音上；主题里全键盘和 18 键的键样式不同。
 - **操作**：在网页上看预览的键样式、角标；导入时看确认框；到测试页用拼音看键、长按一个字母分组键；看 **外观 → 布局** 这张卡片的预览。
 - **预期**：手机上的键样式、角标、长按候选是全键盘（`qwerty`）的，和网页预览一致，不是 18 键的；只有跟键形有关的默认（分组键的键角、18 键 L 键的 `:`）按 18 键（它自己那一族）；确认框和网页检查里「… 是…的键，这里写的长按、角标、滑动不起作用」写的是全键盘；卡片预览和键盘画的一样。手机画不出它时退回 18 键（它自己那一族的底稿），不画带死分组键的全键盘。
-- **JVM**：`CustomKeyboardTest.oneBasedOnABoardOfAnotherFamilyFallsBackToItsOwnFamilys`（样式和角标取 qwerty 的，键形默认（键角、18 键 L 的 `:`）取 k18 的，画不出时退回 k18）、`LayoutListFragmentTest.aCardBasedOnAnotherFamilysBoardIsPreviewedAsTheKeyboardDrawsIt`（卡片预览）、keyboard-scene `LayoutCheckTest.aGroupedLayoutOnTheTwentySixKeysIsHeldToTheEighteenButToldOfItsOwnBase`（「是全键盘的键」）；网页那半是 keyboard-scene jsTest `YoumoEngineLayoutTest.aGroupedLayoutOnTheTwentySixKeysIsDrawnAsItsOwnBasedOns`（不在 `uat.py jvm` 读的结果里）；设备上不跑。
+- **JVM**：`CustomKeyboardTest.oneBasedOnABoardOfAnotherFamilyFallsBackToItsOwnFamilys`（样式和角标取 qwerty 的，键形默认（键角、18 键 L 的 `:`）取 k18 的，画不出时退回 k18）、`LayoutListFragmentTest.aCardBasedOnAnotherFamilysBoardIsPreviewedAsTheKeyboardDrawsIt`（卡片预览）、keyboard-scene `LayoutCheckTest.aGroupedLayoutOnTheTwentySixKeysIsHeldToTheEighteenButToldOfItsOwnBase`（「是全键盘的键」）；网页那半是 node 测试 `web/theme-maker/test/engine.test.mjs`（a grouped layout on the 26 keys…；不在 `uat.py jvm` 读的结果里）；设备上不跑。
 
 ### ST-170 [P1] 导入数字键盘布局并用上：各种数字框都用它
 - **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-number-1.0.layout`（1 键上写「壹」，打出的仍是 1；`pads="full phone"`，0.7.0 的写法，`phone` 算作 `full`）。
@@ -1368,12 +1368,12 @@
 - **预期**：升级后卡片列五类（九键、九键英文、数字键盘、网址、邮箱），没有电话、日期时间，写改过 1 类，数字键盘那一类还有 **复制**；电话框的左边一列是数字键盘那一类（有 **复制**，没有 `;`）；没有报错提示。从 0.7.0 的备份恢复后一样，恢复成功。
 - **JVM**：ime-core `ScrollListStoreTest.theListsMergedAwayAreDropped`（读到电话、日期时间两行时去掉，别的照读）；0.7.0 写的设置和备份在设备上手动，发版时跑。
 
-### ST-222 [P2] 备份、恢复后改过的滑动列还在；在 0.6.2 上恢复，键盘照旧
+### ST-222 [P2] 备份、恢复后改过的滑动列还在
 <!-- dev/design/063-number-pad-t9 -->
 - **前提**：B0-设置，**滑动列** 里改过「数字键盘」那一类（加了 **复制**）；**备份全部**。
-- **操作**：把数字键盘那一类恢复默认，再从这份备份恢复；看 **滑动列** 和键盘。卸载，装 0.6.2，从同一份备份恢复，打开数字键盘。
-- **预期**：恢复后数字键盘那一类又有 **复制**，卡片写改过 1 类；0.6.2 上恢复成功，数字键盘是 0.6.2 的样子，没有报错。
-- **JVM**：`BackupUatTest.aBackupBringsTheScrollListsChanged`（`scroll_lists` 跟着设置进备份、恢复回来）；0.6.2 那一半设备上手动，发版时跑。
+- **操作**：把数字键盘那一类恢复默认，再从这份备份恢复；看 **滑动列** 和键盘。
+- **预期**：恢复后数字键盘那一类又有 **复制**，卡片写改过 1 类。
+- **JVM**：`BackupUatTest.aBackupBringsTheScrollListsChanged`（`scroll_lists` 跟着设置进备份、恢复回来）；设备上不跑。
 
 ### ST-223 [P2] 搜「网址」：打开滑动列，网址那一行闪一下
 - **前提**：B0-设置。

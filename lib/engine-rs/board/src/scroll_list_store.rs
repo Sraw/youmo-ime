@@ -1,0 +1,184 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! The scroll lists the user set, by category (ime-core's `ScrollListStore`): [HEADER] then `category<TAB>kind|text…`
+//! lines, kind `t` a text, `r` one typed as it is (不转中文标点), `c` a command's key, escaped as the swipes' are. Apart
+//! from `key_lists`, whose items are plain texts cut to its 16 by any older version's save.
+
+use std::collections::HashSet;
+
+use youmo_scene::keys::scroll_defaults::{self, MERGED, ScrollItem};
+use youmo_scene::kt::{OBuild, OMap, oget, oput};
+use youmo_scene::skin::text::lines;
+
+use crate::key_lists::{clip, is_blank, rejects, trim_end, trimmed};
+use crate::shortcut::{Group, KeyCommand, escape, unescape};
+
+pub const HEADER: &str = "@1";
+
+/// More than a long press's 16: the list scrolls, and the address one has 13 already.
+pub const MAX_ITEMS: usize = 24;
+
+const TEXT: &str = "t|";
+const AS_IS: &str = "r|";
+const COMMAND: &str = "c|";
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ScrollListStore {
+    lists: OMap<String, Vec<ScrollItem>>,
+    // a later version's text: shown as the defaults and never written over
+    newer: Option<String>,
+}
+
+impl ScrollListStore {
+    pub fn newer(&self) -> bool {
+        self.newer.is_some()
+    }
+
+    /// As stored, a command this version does not offer included; the default where nothing is stored.
+    pub fn stored(&self, id: &str) -> Vec<ScrollItem> {
+        oget(&self.lists, id).cloned().or_else(|| scroll_defaults::of(id)).unwrap_or_default()
+    }
+
+    /// What the keyboard shows and the editor edits: the default where none stored is offered.
+    pub fn get(&self, id: &str) -> Vec<ScrollItem> {
+        let mut items = self.stored(id);
+        items.retain(offered);
+        if items.is_empty() { scroll_defaults::of(id).unwrap_or_default() } else { items }
+    }
+
+    pub fn is_set(&self, id: &str) -> bool {
+        oget(&self.lists, id).is_some()
+    }
+
+    /// `items` as `id`'s shown ones, the commands not offered kept after them; none, or the default's, is no setting
+    /// unless those are kept.
+    pub fn set(&mut self, id: &str, items: Vec<ScrollItem>) {
+        let mut all = cleaned(items);
+        all.extend(self.stored(id).into_iter().filter(|i| !offered(i)));
+        self.restore(id, cleaned(all));
+    }
+
+    /// `all` as `id`'s stored items, hidden commands where they stand: an undo's; the default's is no setting.
+    pub fn restore(&mut self, id: &str, all: Vec<ScrollItem>) {
+        if self.newer() {
+            return;
+        }
+        if all.is_empty() || scroll_defaults::of(id).as_ref() == Some(&all) {
+            self.lists.retain(|(i, _)| i != id);
+        } else {
+            oput(&mut self.lists, id.to_string(), all);
+        }
+    }
+
+    /// 恢复默认.
+    pub fn reset(&mut self, ids: &[&str]) {
+        self.lists.retain(|(id, _)| !ids.contains(&id.as_str()));
+    }
+
+    /// The long press menu's: `i` of the shown ones.
+    pub fn remove(&mut self, id: &str, i: usize) {
+        let mut items = self.get(id);
+        if i < items.len() {
+            items.remove(i);
+        }
+        self.set(id, items);
+    }
+
+    pub fn to_front(&mut self, id: &str, i: usize) {
+        let mut items = self.get(id);
+        if i < items.len() {
+            items[..=i].rotate_right(1);
+        }
+        self.set(id, items);
+    }
+
+    pub fn serialize(&self) -> String {
+        if let Some(text) = &self.newer {
+            return text.clone();
+        }
+        let mut out = String::from(HEADER);
+        for (id, items) in &self.lists {
+            out += &format!("\n{}", escape(id));
+            for item in items {
+                let (kind, text) = match item {
+                    ScrollItem::Text { text, as_is } => (if *as_is { AS_IS } else { TEXT }, text),
+                    ScrollItem::Command(key) => (COMMAND, key),
+                };
+                out += &format!("\t{kind}{}", escape(text));
+            }
+        }
+        out
+    }
+
+    /// Not this format, or nothing: none set.
+    pub fn parse(text: &str) -> Self {
+        let mut lines = lines(trimmed(text));
+        let version = lines.next().and_then(|l| trim_end(l).strip_prefix('@')).unwrap_or("");
+        if version.is_empty() || !version.bytes().all(|b| b.is_ascii_digit()) {
+            return Self::default();
+        }
+        // past a number is still a later version's, never one to write over
+        if version.parse::<i32>().unwrap_or(i32::MAX) > 1 {
+            return Self { newer: Some(text.into()), ..Default::default() };
+        }
+        let mut lists = OBuild::new();
+        for line in lines {
+            let mut parts = line.split('\t');
+            let id = unescape(parts.next().unwrap_or(""));
+            let items = cleaned(parts.filter_map(item_of).collect());
+            // a later line of the same category wins, as key_lists' does; a category merged away is dropped
+            if !id.is_empty() && !items.is_empty() && !MERGED.contains(&id.as_str()) {
+                lists.put(id, items);
+            }
+        }
+        Self { lists: lists.done(), newer: None }
+    }
+}
+
+/// Only the commands of a swipe's list a tap can run: no 划动选择, no strokes.
+pub fn offered(item: &ScrollItem) -> bool {
+    match item {
+        ScrollItem::Text { .. } => true,
+        ScrollItem::Command(key) => {
+            KeyCommand::of_key(key).is_some_and(|c| c.group() != Group::Stroke && c != KeyCommand::SwipeSelect)
+        }
+    }
+}
+
+fn item_of(stored: &str) -> Option<ScrollItem> {
+    let text = |t, as_is| ScrollItem::Text { text: unescape(t), as_is };
+    if let Some(t) = stored.strip_prefix(TEXT) {
+        Some(text(t, false))
+    } else if let Some(t) = stored.strip_prefix(AS_IS) {
+        Some(text(t, true))
+    } else {
+        stored.strip_prefix(COMMAND).map(|key| ScrollItem::Command(unescape(key)))
+    }
+}
+
+// a text clipped as a long press's item; a command's key never, a later version's kept whole to write back
+fn cleaned(items: Vec<ScrollItem>) -> Vec<ScrollItem> {
+    let mut seen = HashSet::new();
+    let mut shown = 0;
+    let clipped = items.into_iter().map(|item| match item {
+        ScrollItem::Text { text, as_is } => ScrollItem::Text { text: clip(&text, None).into(), as_is },
+        command => command,
+    });
+    clipped
+        .filter(|item| {
+            // a text `copy` and the command copy are two
+            let (good, key) = match item {
+                ScrollItem::Text { text, .. } => (!is_blank(text) && !rejects(text), (false, text.clone())),
+                ScrollItem::Command(key) => (!is_blank(key), (true, key.clone())),
+            };
+            if !good || !seen.insert(key) {
+                return false;
+            }
+            // only what this version shows counts: a later version's commands are written back past the limit
+            let counts = offered(item);
+            shown += usize::from(counts);
+            !counts || shown <= MAX_ITEMS
+        })
+        .collect()
+}

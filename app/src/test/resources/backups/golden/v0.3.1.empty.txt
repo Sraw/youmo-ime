@@ -1,0 +1,30 @@
+restored io.github.sraw.youmo.debug 2132 0.3.1-release
+marker true
+databases/clbdb f6201b042846d37fce3ba3261ccf7127d6d7ee98d4f4c952e82e68382f98514e
+databases/clbdb.imported e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+engine/learn.restore/<new>/learning.fxlb 6e985f824413fa48a764699ea0df16614d0257f41d0152d32c256a4bffacc74a
+engine/tables.order-kept e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+external/data/pinyin/customphrase 4b4084b27fb02d10cd44c9444358ce4a5c250abe9da24410dbd16d698aeb2d5d
+files/host-config/conf/androidengine.conf 54de475996b2fb5dd089ce31ca88084c317fa51ff717fcf573af2f9ce3338343
+files/host-config/conf/androidnotification.conf 87eac6bda9431bf8458564083a93aa4c026f88743ff8f2078375b927b73c965e
+files/host-config/conf/chttrans.conf 99a146d608cf658cdfe477daaec26541cdc1a203b6b8f64b7b3ca4c38bd322d7
+files/host-config/conf/punctuation.conf 1774fe2133d2e1b964f6feb213dc47ed17b3cf9ce84f3181820245017eefec03
+files/host-config/config 22a15f853474b5d8fc9e85c12097d0c7d4cb2d840c3761ee6a83b4416ed0fd81
+files/host-config/profile eacb730da838073fd7cb0efba1985ac3cdf97ac4e99839bc0b943be131192d72
+shared_prefs/io.github.sraw.youmo.debug_preferences.xml
+  boolean auto_pairs=false
+  boolean disable_animation=false
+  boolean first_run=false
+  boolean floating_keyboard=false
+  boolean follow_system_dark_mode=true
+  boolean hidden_settings_reset=true
+  boolean key_border=true
+  boolean notification_channels_deleted=true
+  int keyboard_height_percent=34
+  int keyboard_height_percent_landscape=55
+  int pid=3869
+  string floating_handle=Bottom
+  string one_handed=Off
+  string punctuation_position=TopRight
+  string split_dock=Right
+  string split_keyboard=Auto

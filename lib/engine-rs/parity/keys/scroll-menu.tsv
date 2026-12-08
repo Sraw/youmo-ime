@@ -1,0 +1,700 @@
+null	@1\nnine\tt|a	false	null
+ToFront true Edit true Remove true	@1	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|copy\tt|b\tc|copy\tc|unheard_of	false	null
+null	@9\nnine\tr|c\tt|b\tr|c\tt|b	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|a\tt|b	false	null
+null	@1\nnine\tc|copy	false	null
+Edit true Remove true	@1\nnine\tr|c\tc|copy	false	null
+null	@1\nnine\tc|copy\tr|c	false	null
+null	@1	false	null
+ToFront false Edit false Remove false	@1	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|copy\tc|unheard_of\tt|a\tt|b	false	null
+ToFront true Edit true Remove true	@1\nnine\tr|c\tc|copy\tc|unheard_of	false	null
+Edit true Remove true	@9\nnine\tt|b\tt|b	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@1	false	null
+Edit true	@1\nnine\tt|b	false	null
+null	@1\nnine\tt|a\tc|copy	false	null
+Edit true Remove true	@9\nnine\tc|copy\tc|copy\tc|unheard_of	false	null
+null	@1\nnine\tc|unheard_of\tt|a	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|unheard_of\tc|copy\tc|unheard_of\tr|c	false	null
+null	@1\nnine\tt|b\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|b\tc|unheard_of	false	null
+null	@1\nnine\tt|b	false	null
+Edit true	@1\nnine\tc|unheard_of\tt|b	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|copy\tc|unheard_of\tc|unheard_of	false	null
+null	@9\nnine\tr|c\tc|unheard_of	false	null
+Edit true Remove true	@1	false	null
+null	@9\nnine\tt|a\tc|unheard_of\tc|unheard_of	false	null
+null	@1\nnine\tc|unheard_of\tt|b	false	null
+null	@1\nnine\tc|unheard_of\tc|copy	false	null
+Edit true Remove true	@1	false	null
+null	@1\nnine\tt|b	false	null
+null	@1\nnine\tc|unheard_of\tt|a	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@9\nnine\tr|c\tt|b\tt|b	false	null
+null	@1	false	null
+null	@1\nnine\tc|unheard_of\tt|b\tc|copy\tr|c	false	null
+null	@9\nnine\tc|copy\tt|a\tc|copy\tt|b	false	null
+ToFront false Edit false Remove false	@1\nnine\tr|c	false	null
+null	@1\nnine\tt|a\tt|b	false	null
+null	@1\nnine\tt|b	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy	false	null
+null	@1\nnine\tc|unheard_of\tt|b	false	null
+null	@9\nnine	false	null
+null	@1\nnine\tt|b\tc|copy	false	null
+null	@1\nnine\tt|b\tc|unheard_of\tr|c\tc|copy	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@1\nnine\tt|a	false	null
+null	@1\nnine\tt|a\tr|c\tc|copy	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|a	false	null
+ToFront true Edit true Remove true	@1\nnine\tr|c\tc|unheard_of	false	null
+ToFront false Edit false Remove false	@9\nnine\tt|a	false	null
+ToFront true Edit true Remove true	@1\nnine\tr|c	true	@1\nnine\tr|c\tt|a
+null	@1\nnine\tc|unheard_of	false	null
+null	@1\nnine\tt|b	false	null
+null	@1\nnine\tr|c	false	null
+null	@1\nnine\tt|b\tc|unheard_of	false	null
+ToFront false Edit false Remove false	@1\nnine\tt|b\tr|c	false	null
+null	@1\nnine\tt|a\tt|b	false	null
+null	@9\nnine	false	null
+null	@9\nnine\tt|a\tc|copy\tc|unheard_of\tt|b	false	null
+Edit true Remove true	@9\nnine\tr|c	false	null
+ToFront true Edit true Remove true	@1	false	null
+ToFront true Edit true Remove true	@1\nnine\tr|c\nnumber\tt|+\tt|-\tt|/\tt|%\tt|,\tt|:\tt|(\tt|)\tt|#	true	null
+ToFront true Edit true Remove true	@9\nnine	false	null
+null	@1\nnine\tc|copy	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|,\tt|.\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@	true	null
+null	@1\nnine\tc|copy\tt|b\tc|unheard_of	false	null
+null	@1\nnine\tr|c	false	null
+null	@1\nnine\tc|unheard_of	false	null
+null	@1\nnine\tc|unheard_of\tc|copy\tr|c	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|b\tr|c\tt|a	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|unheard_of\tt|b\tt|a\tt|b	false	null
+Edit true Remove true	@9\nnine\tc|unheard_of\tc|copy	false	null
+null	@1\nnine\tt|a	false	null
+ToFront false Edit false Remove false	@1\nnine\tt|a\tt|b\tc|copy	false	null
+null	@1	false	null
+null	@1\nnine\tc|unheard_of\tt|b	false	null
+null	@1\nnine\tt|a	false	null
+null	@1\nnine\tt|a	false	null
+null	@1\nnine\tr|c\tc|unheard_of\tc|copy\tt|b	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|b\tc|copy	false	null
+null	@1\nnine\tc|unheard_of\tc|copy\tt|b	false	null
+null	@1	false	null
+null	@9\nnine\tr|c\tt|b	false	null
+null	@1\nnine\tt|b\tr|c\tc|copy	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|unheard_of\tc|unheard_of\tt|b\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|copy\tc|copy	false	null
+ToFront false Edit false Remove false	@1	false	null
+null	@1\nnine\tt|a\tt|b\tc|copy	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|copy\tt|a\tc|unheard_of	false	null
+null	@1\nnine\tt|a\tr|c	false	null
+ToFront true Edit true Remove true	@9\nnine\tr|c\tt|b	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|unheard_of\tr|c	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|unheard_of	false	null
+null	@1\nnine\tr|c	false	null
+null	@1\nnine\tt|b	false	null
+null	@1\nnine\tr|c\tc|copy	false	null
+null	@1\nnine\tc|unheard_of\tc|copy\tt|a	false	null
+ToFront true Edit true Remove true	@9\nnine\tr|c\tc|copy\tt|a	false	null
+null	@9\nnine	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|b\tc|copy\tt|b\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|a	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@1\nnine\tt|a\tc|copy	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy\tt|a\tt|b	false	null
+Edit true Remove true	@1\nnine\tt|b\tt|a\tc|unheard_of	false	null
+null	@1\nnine\tt|a\tc|copy\tc|unheard_of\tt|b	false	null
+null	@9\nnine\tc|unheard_of\tr|c\tc|unheard_of	false	null
+null	@1	false	null
+ToFront false Edit false Remove false	@1	false	null
+null	@1\nnine\tc|copy\tt|a	false	null
+Edit true Remove true	@1\nnine\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|b\tt|a	false	null
+null	@1	false	null
+null	@1\nnine\tc|unheard_of\tc|copy\tr|c	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy\tr|c\tt|b	true	@1\nnine\tc|copy\tt|a\tr|c\tt|b
+null	@1	false	null
+null	@1\nnine\tt|b\tc|copy	false	null
+Edit true Remove true	@9\nnine\tc|copy\tr|c\tt|b\tc|copy	false	null
+null	@9\nnine\tt|a\tt|a\tr|c\tr|c	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy\tc|unheard_of\tt|a	false	null
+null	@1	false	null
+ToFront false Edit false Remove false	@9\nnine\tt|b\tt|b\tr|c	false	null
+null	@1\nnine\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|?\tt|,\tt|.\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@\tc|unheard_of	true	null
+ToFront true Edit true Remove true	@9\nnine\tt|a\tc|unheard_of	false	null
+null	@9\nnine\tc|unheard_of\tr|c\tc|copy	false	null
+null	@9\nnine\tc|copy\tt|a\tr|c	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|copy\tc|unheard_of	false	null
+ToFront false Edit false Remove false	@1\nnine\tc|copy\tr|c\tt|a	false	null
+null	@1\nnine\tc|unheard_of	false	null
+null	@1\nnine\tr|c\tc|unheard_of	false	null
+null	@1\nnine\tt|a\tc|copy	false	null
+null	@1\nnine\tc|copy\tt|b\tc|unheard_of	false	null
+null	@9\nnine\tc|copy\tt|a\tt|b\tc|unheard_of	false	null
+null	@9\nnine\tc|copy\tc|copy\tt|b	false	null
+ToFront true Edit true Remove true	@9\nnine\tr|c	false	null
+null	@1\nnine\tt|a	false	null
+null	@1\nnine\tc|unheard_of\tt|b	false	null
+null	@1\nnine\tt|b\tt|a\tc|copy	false	null
+null	@1\nnine\tc|copy\tt|a	false	null
+null	@1	false	null
+null	@1\nnine\tt|a\tt|b	false	null
+null	@1\nnine\tr|c	false	null
+null	@1\nnine\tr|c\tt|a	false	null
+null	@1\nnine\tr|c\tc|unheard_of	false	null
+null	@1\nnine\tc|copy	false	null
+null	@1\nnine\tr|c\tc|copy\tc|unheard_of	false	null
+Edit true	@1\nnine\tc|copy	false	null
+ToFront true Edit true Remove true	@1\nnine\tr|c	false	null
+ToFront true Edit true Remove true	@9\nnine\tr|c\tc|copy	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|copy	false	null
+ToFront false Edit false Remove false	@9\nnine	false	null
+null	@1\nnine\tt|a	false	null
+null	@1	false	null
+null	@1\nnine\tr|c\tt|a	false	null
+null	@9\nnine\tt|b\tc|unheard_of\tt|a\tt|a	false	null
+null	@1\nnine\tr|c	false	null
+ToFront false Edit false Remove false	@1	false	null
+Edit true Remove true	@9\nnine\tc|copy\tt|a\tt|a	false	null
+Edit true Remove true	@1\nnine\tr|c\tt|a\tc|copy	false	null
+null	@1\nnine\tc|unheard_of\tr|c	false	null
+Edit true Remove true	@1\nnine\tc|copy\tt|a\tt|b	false	null
+ToFront true Edit true Remove true	@9\nnine\tr|c	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|.\tt|,\tt|?\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@	true	null
+null	@1	false	null
+null	@9\nnine\tr|c\tt|b\tt|a\tt|b	false	null
+null	@1\nnine\tc|copy	false	null
+Edit true Remove true	@1\nnine\tr|c\tt|a\nnumber\tt|-\tt|*\tt|/\tt|%\tt|,\tt|:\tt|(\tt|)\tt|#	true	null
+null	@1\nnine\tt|a	false	null
+null	@9\nnine\tr|c	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|unheard_of\tt|b\tr|c	false	null
+ToFront false Edit false Remove false	@1\nnine\tc|unheard_of	false	null
+null	@9\nnine\tc|copy	false	null
+null	@1\nnine\tt|a	false	null
+null	@1\nnine\tr|c	false	null
+Edit true Remove true	@1\nnine\tt|b\tc|copy\tt|a	false	null
+null	@9\nnine	false	null
+ToFront true Edit true Remove true	@9\nnine	false	null
+ToFront true Edit true Remove true	@9\nnine	false	null
+null	@1\nnine\tc|copy\tt|b	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|unheard_of\tt|a\tt|b\nnumber\tt|*\tt|+\tt|-\tt|/\tt|%\tt|,\tt|:\tt|(\tt|)\tt|#	true	@1\nnine\tc|unheard_of\tt|a\tt|b
+null	@1\nnine\tc|unheard_of\tc|copy	false	null
+null	@1\nnine\tt|a\tt|b\tr|c\tc|copy	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@1	false	null
+null	@1\nnine\tc|copy	false	null
+null	@1\nnine\tt|b	false	null
+ToFront true Edit true Remove true	@1	false	null
+ToFront false Edit false Remove false	@1	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|unheard_of	false	null
+Edit true Remove true	@9\nnine	false	null
+null	@1\nnine\tr|c\tc|copy	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|b\tc|unheard_of	true	@1\nnine\tt|b\tc|copy\tc|unheard_of
+null	@1\nnine\tt|b\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|b\tt|b	false	null
+null	@9\nnine\tc|copy	false	null
+ToFront true Edit true Remove true	@9\nnine	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|,\tt|.\tt|?\tt|…\tt|、\tt|:\tt|~\tt|@	true	@1
+null	@9\nnine\tr|c\tt|a\tc|unheard_of	false	null
+null	@1\nnine\tc|copy\tt|b\tr|c	false	null
+null	@9\nnine\tc|copy\tc|copy\tc|copy\tt|a	false	null
+null	@1\nnine\tc|unheard_of\tt|b\tt|a	false	null
+ToFront false Edit false Remove false	@1\nnine\tt|a\tr|c	false	null
+null	@1\nnine\tt|a\tr|c\tc|copy	false	null
+null	@1\nnine\tr|c\tc|copy	false	null
+null	@1\nnine\tc|copy\tt|b	false	null
+ToFront false Edit false Remove false	@1	false	null
+null	@1\nnine\tt|b\tc|unheard_of\tt|a	false	null
+null	@1\nnine\tt|a	false	null
+null	@1\nnine\tc|copy\tc|unheard_of	false	null
+null	@1\nnine\tc|unheard_of\tt|b\tc|copy	false	null
+null	@1\nnine\tt|b	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|b\tr|c	false	null
+Edit true	@1\nnine\tt|b	false	null
+ToFront false Edit false Remove false	@1	false	null
+null	@1\nnine\tr|c\tc|copy	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|b\tt|b	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy\tt|a\tr|c	false	null
+ToFront false Edit false Remove false	@9\nnine	false	null
+null	@1\nnine\tr|c	false	null
+null	@9\nnine\tc|unheard_of\tr|c\tt|b\tc|unheard_of	false	null
+null	@9\nnine\tt|b\tt|b\tt|a	false	null
+Edit true Remove true	@9\nnine\tt|b\tr|c\tt|a	false	null
+null	@1\nnine\tr|c	false	null
+null	@1\nnine\tr|c\tt|b	false	null
+ToFront false Edit false Remove false	@9\nnine\tc|copy	false	null
+null	@1\nnine\tr|c	false	null
+ToFront true Edit true Remove true	@9\nnine\tr|c\tr|c\tc|copy	false	null
+null	@9\nnine\tc|copy\tc|unheard_of\tr|c\tt|a	false	null
+null	@9\nnine\tt|a\tt|b	false	null
+null	@1\nnine\tt|b\tc|unheard_of	false	null
+null	@1\nnine\tc|copy\tc|unheard_of	false	null
+null	@1\nnine\tc|unheard_of\tt|b\tc|copy	false	null
+null	@1\nnine\tt|b\tc|unheard_of	false	null
+Edit true Remove true	@1\nnine\tr|c	false	null
+null	@1\nnine\tt|a	false	null
+ToFront false Edit false Remove false	@1\nnine\tc|unheard_of\tt|a	false	null
+null	@1	false	null
+null	@1\nnine\tc|unheard_of\tt|a\tc|copy\tt|b	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|unheard_of\tt|a\tc|unheard_of	false	null
+null	@1\nnine\tr|c\tt|b\tc|copy\tc|unheard_of	false	null
+null	@1\nnine\tc|copy\tt|b	false	null
+null	@1\nnine\tt|b\tr|c	false	null
+null	@1\nnine\tr|c	false	null
+null	@1\nnine\tc|copy\tt|b\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@9\nnine	false	null
+null	@1\nnine\tc|unheard_of\tr|c	false	null
+ToFront false Edit false Remove false	@1	false	null
+null	@1\nnine\tt|a	false	null
+null	@9\nnine\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|a\tt|b	false	null
+null	@9\nnine\tt|b\tr|c	false	null
+null	@1\nnine\tc|unheard_of	false	null
+null	@1\nnine\tc|copy\tr|c\tc|unheard_of\tt|a	false	null
+Edit true Remove true	@9\nnine\tt|b\tc|copy	false	null
+ToFront false Edit false Remove false	@9\nnine\tt|b\tt|b\tc|unheard_of	false	null
+Edit true	@1\nnine\tc|copy\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|a\tr|c\tc|unheard_of	false	null
+null	@1\nnine\tt|a\tt|b	false	null
+null	@1	false	null
+null	@9\nnine\tc|copy\tc|unheard_of\tr|c	false	null
+ToFront true Edit true Remove true	@1\nnumber\tt|*\tt|+\tt|-\tt|/\tt|%\tt|,\tt|:\tt|(\tt|)\tt|#	true	null
+ToFront true Edit true Remove true	@9\nnine\tc|unheard_of\tr|c	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy\tc|unheard_of	false	null
+ToFront false Edit false Remove false	@1\nnine\tt|b\tt|a\tc|unheard_of	false	null
+null	@1\nnine\tt|b\tt|a\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|copy	false	null
+null	@1\nnine\tt|b	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|b\tt|a\nnumber\tt|*\tt|+\tt|-\tt|/\tt|%\tt|,\tt|:\tt|(\tt|)\tt|#	true	null
+ToFront true Edit true Remove true	@1	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|?\tt|,\tt|.\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@	true	@1
+ToFront true Edit true Remove true	@1\nnine\tc|copy	false	null
+ToFront false Edit false Remove false	@1\nnine\tc|copy\tc|unheard_of	false	null
+null	@1\nnine\tt|a\tc|copy	false	null
+null	@9\nnine\tc|copy\tc|copy	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|a\tr|c\tc|copy	true	@1\nnine\tr|c\tt|a\tc|copy
+ToFront true Edit true Remove true	@9\nnine\tr|c\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|.\tt|,\tt|?\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@	true	null
+Edit true Remove true	@1\nnine\tt|a\tr|c	false	null
+null	@9\nnine	false	null
+ToFront false Edit false Remove false	@1\nnine\tt|b\tr|c\tc|copy	false	null
+null	@9\nnine\tr|c\tt|b	false	null
+null	@1\nnine\tr|c\tt|a\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|a\tt|a\tc|copy\tc|unheard_of	false	null
+ToFront false Edit false Remove false	@1\nnine\tc|unheard_of	false	null
+null	@1\nnine\tc|unheard_of\tt|a	false	null
+ToFront false Edit false Remove false	@9\nnine\tc|unheard_of\tt|a\tt|b	false	null
+null	@9\nnine\tt|a\tc|unheard_of\tt|a	false	null
+null	@1\nnine\tc|unheard_of\tt|a	false	null
+ToFront true Edit true Remove true	@9\nnine	false	null
+null	@1\nnine\tt|a	false	null
+ToFront true Edit true Remove true	@1\nnine\tr|c\tt|a	false	null
+ToFront true Edit true Remove true	@1	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|b\tt|b	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|copy\tr|c	false	null
+Edit true Remove true	@1\nnine\tc|copy\tc|unheard_of\tr|c\tt|a	false	null
+null	@1	false	null
+Edit true	@1\nnine\tc|unheard_of\tc|copy	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@1\nnine\tr|c\tt|b	false	null
+null	@1\nnine\tt|a	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy\tt|b	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy\tc|unheard_of	false	null
+null	@1\nnine\tt|a	false	null
+null	@9\nnine	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@9\nnine\tt|b\tt|a\tt|b	false	null
+null	@1\nnine\tc|copy\tt|a\tc|unheard_of	false	null
+null	@9\nnine\tc|copy\tt|b	false	null
+null	@1\nnine\tc|copy	false	null
+null	@1\nnine\tt|a\tc|copy\tt|b	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy\tt|b	false	null
+ToFront false Edit false Remove false	@1\nnine\tr|c\tc|unheard_of\tc|copy	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@1\nnine\tt|b\tc|unheard_of\tr|c	false	null
+null	@1\nnine\tr|c	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|copy\tr|c	false	null
+null	@1\nnine\tc|copy	false	null
+null	@1\nnine\tt|a	false	null
+Edit true Remove true	@1\nnine\tt|b\tr|c	false	null
+null	@1	false	null
+ToFront false Edit false Remove false	@1\nnine\tt|a\tt|b\tc|unheard_of	false	null
+null	@9\nnine\tr|c\tc|unheard_of\tr|c\tt|b	false	null
+ToFront true Edit true Remove true	@9\nnine\tr|c\tc|copy\tt|b\tt|a	false	null
+null	@1\nnine\tc|unheard_of\tt|b	false	null
+ToFront false Edit false Remove false	@1\nnine\tc|copy\tt|a	false	null
+null	@1\nnine\tc|unheard_of\tt|b\tt|a\tc|copy	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|a	false	null
+null	@1\nnine\tc|unheard_of\tt|a\tc|copy	false	null
+ToFront true Edit true Remove true	@1\nnine\tr|c\tc|unheard_of\tt|b	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@1\nnine\tt|a	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|a\tt|b\tc|unheard_of	false	null
+null	@1\nnine\tr|c\tc|unheard_of	false	null
+Edit true Remove true	@1	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|unheard_of\tt|a\tt|b\nnumber\tt|+\tt|-\tt|/\tt|%\tt|,\tt|:\tt|(\tt|)\tt|#	true	null
+Edit true Remove true	@9\nnine\tt|b\tc|copy\tt|a	false	null
+ToFront false Edit false Remove false	@9\nnine\tt|a	false	null
+null	@1\nnine\tc|unheard_of\tt|a	false	null
+null	@1\nnine\tc|copy\tc|unheard_of	false	null
+ToFront false Edit false Remove false	@9\nnine\tc|unheard_of\tt|a\tr|c\tr|c	false	null
+ToFront false Edit false Remove false	@1\nnine\tc|unheard_of\tr|c\tc|copy	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|b\tc|copy	false	null
+null	@1\nnine\tc|unheard_of\tt|a	false	null
+Edit true Remove true	@1\nnine\tr|c\tc|copy\tt|b	false	null
+null	@1\nnine\tc|copy	false	null
+ToFront false Edit false Remove false	@1\nnine\tt|a\tc|copy	false	null
+null	@1\nnine\tc|unheard_of\tr|c	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|b\tt|a\nnumber\tt|*\tt|+\tt|-\tt|/\tt|%\tt|,\tt|:\tt|(\tt|)\tt|#	true	@1\nnine\tt|b\tt|a
+null	@9\nnine\tc|unheard_of\tc|unheard_of\tt|b\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@1\nnine\tr|c\tt|a	true	@1\nnine\tr|c\tt|b\tt|a
+ToFront true Edit true Remove true	@9\nnine\tt|a\tr|c\tt|a\tt|a	false	null
+null	@1\nnine\tt|a\tc|unheard_of\tc|copy	false	null
+null	@9\nnine\tc|unheard_of\tc|copy\tc|unheard_of	false	null
+null	@1\nnine\tt|b	false	null
+null	@1\nnine\tc|unheard_of\tc|copy	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|b\tc|copy	false	null
+null	@9\nnine	false	null
+null	@9\nnine\tt|a\tt|a\tr|c\tc|copy	false	null
+null	@1\nnine\tr|c	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|,\tt|.\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@	true	null
+null	@1\nnine\tt|b\tc|unheard_of\tc|copy	false	null
+Edit true Remove true	@1\nnine\tc|unheard_of\tt|a\tt|b	false	null
+ToFront false Edit false Remove false	@1	false	null
+null	@1	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@1\nnine\tr|c	false	null
+null	@1	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|unheard_of	false	null
+null	@9\nnine\tc|copy\tc|unheard_of\tt|a	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|,\tt|?\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@	true	null
+ToFront true Edit true Remove true	@1\nnine\tt|,\tt|?\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@	true	null
+null	@1	false	null
+null	@9\nnine\tt|a\tt|b\tr|c	false	null
+null	@1\nnine\tc|unheard_of\tt|a	false	null
+null	@9\nnine\tr|c\tt|a\tt|b\tc|unheard_of	false	null
+null	@1\nnine\tr|c\tt|b	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|unheard_of	false	null
+Edit true Remove true	@1\nnine\tt|a\tt|b\tc|copy	false	null
+null	@1\nnine\tt|a	false	null
+null	@1\nnine\tc|unheard_of\tc|copy	false	null
+null	@1	false	null
+ToFront true Edit true Remove true	@1	false	null
+ToFront false Edit false Remove false	@9\nnine\tr|c	false	null
+Edit true Remove true	@9\nnine\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@1\nnine\tr|c\nnumber\tt|+\tt|*\tt|/\tt|%\tt|,\tt|:\tt|(\tt|)\tt|#	true	null
+null	@1\nnine\tr|c\tc|unheard_of\tt|b	false	null
+null	@1\nnine\tc|unheard_of\tr|c\tt|b	false	null
+null	@1\nnine\tc|copy\tt|a\tc|unheard_of	false	null
+Edit true Remove true	@1\nnine\tt|b\tc|unheard_of	true	null
+null	@9\nnine\tc|copy\tr|c	false	null
+null	@1\nnine\tr|c\tt|a	false	null
+null	@1\nnine\tc|copy\tc|unheard_of	false	null
+null	@9\nnine	false	null
+null	@1	false	null
+Edit true Remove true	@1\nnine\tt|.\tt|?\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@	true	@1
+Edit true Remove true	@1\nnine\tc|unheard_of	false	null
+null	@9\nnine\tr|c\tt|b\tt|b	false	null
+null	@1\nnine\tr|c\tc|copy	false	null
+null	@1\nnine\tt|b	false	null
+null	@1\nnine\tr|c\tt|a\tt|b	false	null
+null	@1\nnine\tc|copy\tc|unheard_of	false	null
+Edit true Remove true	@1\nnine\tt|a	true	@1\nnine\tt|b\tt|a
+null	@1	false	null
+null	@9\nnine\tc|copy	false	null
+null	@1	false	null
+null	@1\nnine\tt|b	false	null
+null	@1\nnine\tc|copy	false	null
+null	@9\nnine\tr|c\tt|b\tt|a	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@1	false	null
+null	@9\nnine\tc|copy\tt|b\tc|unheard_of\tc|unheard_of	false	null
+null	@1\nnine\tt|a\tc|unheard_of\tt|b\tr|c	false	null
+null	@1\nnine\tc|copy	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|b\tc|copy\tt|b\tc|copy	false	null
+null	@1\nnine\tc|copy\tt|b	false	null
+Edit true Remove true	@1\nnine\tt|a\tt|b\tc|unheard_of\tr|c\nnumber\tt|-\tt|*\tt|/\tt|%\tt|,\tt|:\tt|(\tt|)\tt|#	true	@1\nnine\tt|a\tt|b\tc|unheard_of\tr|c
+ToFront true Edit true Remove true	@9\nnine\tc|copy\tc|copy	false	null
+ToFront false Edit false Remove false	@9\nnine\tc|copy\tc|unheard_of	false	null
+null	@1\nnine\tr|c	false	null
+null	@1\nnine\tc|copy\tt|b\tc|unheard_of\tt|a	false	null
+null	@1\nnine\tt|b	false	null
+null	@1\nnine\tt|b\tc|copy	false	null
+null	@1	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|a\tc|copy\tt|b\tc|unheard_of	false	null
+null	@1\nnine\tc|copy	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|a\tr|c\tc|copy\tt|b	false	null
+null	@1\nnine\tt|a	false	null
+null	@1\nnine\tr|c	false	null
+null	@1	false	null
+null	@1\nnine\tt|b\tt|a	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|,\tt|.\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@	true	null
+null	@9\nnine\tc|unheard_of\tt|b\tt|a	false	null
+null	@1\nnine\tr|c	false	null
+null	@1	false	null
+Edit true Remove true	@9\nnine\tc|copy\tt|a\tt|b\tc|copy	false	null
+ToFront false Edit false Remove false	@1	false	null
+null	@1\nnine\tc|copy	false	null
+null	@9\nnine\tt|a	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|unheard_of\tt|a\tr|c	false	null
+null	@1\nnine\tt|b\tc|copy\tc|unheard_of	false	null
+Edit true Remove true	@1\nnine\tt|a\tc|unheard_of	false	null
+null	@1\nnine\tt|a	false	null
+null	@1\nnine\tr|c\tc|unheard_of	false	null
+Edit true Remove true	@1\nnine\tc|unheard_of\tt|b\tr|c	false	null
+null	@1\nnine\tt|a	false	null
+null	@1\nnine\tc|copy\tr|c	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|copy\tc|unheard_of\tc|copy	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|b\tr|c	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|a\tr|c	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|copy\tt|a\tr|c\tt|b	false	null
+null	@9\nnine\tc|unheard_of\tt|a\tt|a\tr|c	false	null
+null	@1\nnine\tc|unheard_of\tt|a	false	null
+Edit true Remove true	@9\nnine\tc|unheard_of	false	null
+Edit true Remove true	@9\nnine\tc|unheard_of	false	null
+null	@1\nnine\tt|b\tc|unheard_of	false	null
+Edit true Remove true	@9\nnine\tc|unheard_of	false	null
+null	@1\nnine\tc|unheard_of\tt|a\tt|b	false	null
+null	@1\nnine\tt|b	false	null
+Edit true Remove true	@1\nnine\tt|a\tr|c\tc|unheard_of\tt|b	false	null
+null	@1	false	null
+null	@1\nnine\tt|b\tc|unheard_of\tt|a	false	null
+null	@1\nnine\tc|copy\tt|a	false	null
+null	@1\nnine\tc|copy\tr|c	false	null
+null	@1\nnine\tr|c	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|b	false	null
+null	@1\nnine\tr|c	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|a\nnumber\tt|+\tt|*\tt|/\tt|%\tt|,\tt|:\tt|(\tt|)\tt|#	true	@1\nnine\tt|a
+ToFront true Edit true Remove true	@1\nnine\tt|.\tt|,\tt|?\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@	true	null
+null	@1\nnine\tc|copy\tt|a	false	null
+Edit true Remove true	@1\nnine\tr|c	true	null
+null	@1	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|,\tt|?\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@	true	@1
+null	@9\nnine\tt|b\tc|unheard_of	false	null
+null	@1\nnine\tc|unheard_of\tr|c	false	null
+null	@1\nnine\tt|a\tc|copy\tc|unheard_of	false	null
+null	@9\nnine\tc|unheard_of\tc|copy\tt|a	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy\tr|c	false	null
+null	@9\nnine	false	null
+null	@1\nnine\tr|c\tc|copy\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@9\nnine\tr|c\tr|c	false	null
+null	@9\nnine\tc|unheard_of\tt|b\tt|b	false	null
+null	@9\nnine\tc|unheard_of\tt|b\tt|a	false	null
+ToFront false Edit false Remove false	@1\nnine\tc|unheard_of\tr|c	false	null
+ToFront false Edit false Remove false	@1\nnine\tt|a\tc|copy\tt|b\tr|c	false	null
+Edit true Remove true	@9\nnine\tc|copy\tc|unheard_of\tt|a\tr|c	false	null
+ToFront false Edit false Remove false	@1\nnine\tt|a\tc|unheard_of\tc|copy	false	null
+null	@1\nnine\tc|copy	false	null
+null	@1\nnine\tt|a\tc|unheard_of\tc|copy	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@1\nnine\tt|a	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@1	false	null
+null	@9\nnine\tr|c	false	null
+null	@1\nnine\tc|copy\tt|a	false	null
+null	@1\nnine\tc|unheard_of\tt|b\tc|copy	false	null
+null	@1\nnine\tc|unheard_of\tt|b	false	null
+null	@1\nnine\tr|c\tt|b\tt|a	false	null
+ToFront false Edit false Remove false	@1\nnine\tt|a\tr|c\tt|b	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|a\tr|c\tt|a	false	null
+Edit true Remove true	@9\nnine\tc|copy\tt|a	false	null
+Edit true Remove true	@9\nnine\tt|b	false	null
+null	@1\nnine\tr|c\tt|b	false	null
+null	@1\nnine\tc|unheard_of\tt|a	false	null
+null	@1\nnine\tc|copy	false	null
+ToFront true Edit true Remove true	@9\nnine\tr|c\tt|b\tr|c	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@1	false	null
+Edit true Remove true	@1\nnine\tc|unheard_of	false	null
+null	@1\nnine\tc|unheard_of\tt|b\tr|c	false	null
+null	@1\nnine\tt|a\tc|copy	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy\tr|c\tc|unheard_of	false	null
+null	@1\nnine\tt|b\tc|copy\tr|c\tt|a	false	null
+null	@1\nnine\tr|c\tc|copy\tt|a	false	null
+Edit true Remove true	@9\nnine\tt|b\tt|b\tc|unheard_of\tt|b	false	null
+Edit true Remove true	@1\nnine\tr|c	false	null
+ToFront false Edit false Remove false	@1\nnine\tc|copy\tt|a	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@9\nnine\tc|unheard_of\tc|unheard_of\tc|unheard_of\tc|unheard_of	false	null
+Edit true	@1\nnine\tt|b	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|copy	false	null
+Edit true Remove true	@9\nnine	false	null
+null	@1\nnine\tc|copy\tc|unheard_of	false	null
+null	@1\nnine\tt|a\tr|c	false	null
+null	@1	false	null
+Edit true	@1\nnine\tr|c	false	null
+null	@1\nnine\tc|copy\tt|a	false	null
+Edit true Remove true	@1\nnine\tt|a	false	null
+null	@9\nnine\tc|unheard_of\tt|b\tr|c\tc|copy	false	null
+Edit true	@1\nnine\tc|unheard_of\tc|copy	false	null
+Edit true Remove true	@1\nnine\tr|c\tt|a	false	null
+null	@1\nnine\tt|b\tt|a\tc|unheard_of	false	null
+Edit true Remove true	@1\nnine\tc|unheard_of\nnumber\tt|-\tt|*\tt|/\tt|%\tt|,\tt|:\tt|(\tt|)\tt|#	true	null
+null	@1	false	null
+null	@1\nnine\tt|a\tc|unheard_of\tr|c	false	null
+null	@1\nnine\tr|c	false	null
+null	@1	false	null
+null	@1\nnine\tr|c\tt|b	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|unheard_of\tt|b	false	null
+null	@1\nnine\tt|b\tc|unheard_of\tt|a	false	null
+null	@9\nnine	false	null
+null	@1\nnine\tr|c\tt|a	false	null
+ToFront true Edit true Remove true	@1\nnine\tr|c\tt|b\tc|copy	false	null
+null	@9\nnine\tc|unheard_of\tc|copy\tc|copy\tc|copy	false	null
+ToFront true Edit true Remove true	@9\nnine	false	null
+null	@1\nnine\tc|unheard_of\tr|c	false	null
+null	@1\nnine\tt|b\tc|unheard_of	false	null
+null	@1\nnine\tr|c\tc|unheard_of	false	null
+null	@1\nnine\tr|c\tc|unheard_of\tc|copy\tt|b	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|b\tc|copy\tc|unheard_of	false	null
+null	@9\nnine	false	null
+null	@1\nnine\tt|b\tt|a	false	null
+ToFront true Edit true Remove true	@9\nnine	false	null
+null	@1\nnine\tt|b	false	null
+null	@1\nnine\tc|unheard_of\tt|a	false	null
+ToFront false Edit false Remove false	@1	false	null
+null	@1\nnine\tc|unheard_of	false	null
+Edit true Remove true	@1	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy\nnumber\tt|-\tt|+\tt|*\tt|/\tt|%\tt|,\tt|:\tt|(\tt|)\tt|#	true	null
+ToFront false Edit false Remove false	@9\nnine\tt|b	false	null
+Edit true Remove true	@1\nnine\tc|unheard_of\tc|copy\tt|b	false	null
+null	@1\nnine\tt|a	false	null
+null	@1\nnine\tc|unheard_of\tt|b\tr|c	false	null
+null	@1\nnine\tt|a	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|a\tt|b	true	null
+ToFront true Edit true Remove true	@1	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|a\tt|b\tr|c\nnumber\tt|+\tt|*\tt|/\tt|%\tt|,\tt|:\tt|(\tt|)\tt|#	true	@1\nnine\tt|a\tt|b\tr|c
+null	@1\nnine\tt|b\tc|copy	false	null
+ToFront true Edit true Remove true	@9\nnine\tr|c\tc|copy\tr|c	false	null
+ToFront false Edit false Remove false	@1	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@9\nnine\tr|c\tc|copy	false	null
+null	@9\nnine\tc|unheard_of\tc|unheard_of\tt|a\tc|unheard_of	false	null
+Edit true Remove true	@9\nnine\tr|c\tc|copy\tt|a	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@9\nnine\tc|unheard_of\tr|c\tc|copy	false	null
+ToFront true Edit true Remove true	@1	false	null
+Edit true Remove true	@1	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|unheard_of\tc|copy\tr|c	false	null
+null	@1\nnine\tc|unheard_of\tc|copy\tt|b	false	null
+null	@1\nnine\tc|unheard_of\tt|b\tr|c	false	null
+null	@1\nnine\tc|unheard_of\tt|a\tr|c	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy\tt|a	false	null
+null	@1\nnine\tt|a\tr|c\tc|unheard_of	false	null
+Edit true Remove true	@1\nnine\tt|a\tt|b	false	null
+null	@1\nnine\tc|unheard_of\tr|c	false	null
+null	@1\nnine\tc|unheard_of\tt|b\tr|c\tt|a	false	null
+ToFront false Edit false Remove false	@1	false	null
+ToFront true Edit true Remove true	@9\nnine\tr|c	false	null
+null	@1\nnine\tc|unheard_of\tt|b	false	null
+null	@1\nnine\tc|unheard_of\tt|b\tc|copy	false	null
+null	@1\nnine\tt|a\tt|b	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|unheard_of	false	null
+ToFront false Edit false Remove false	@1\nnine\tt|a\tt|b	false	null
+null	@1\nnine\tt|a	false	null
+null	@1\nnine\tc|copy\tt|b	false	null
+null	@1	false	null
+null	@1\nnine\tc|unheard_of	false	null
+null	@1	false	null
+Edit true Remove true	@9\nnine\tt|b\tc|copy	false	null
+null	@1\nnine\tc|copy\tc|unheard_of\tt|a	false	null
+null	@1\nnine\tt|a\tt|b	false	null
+Edit true Remove true	@1\nnine\tt|b	true	@1\nnine\tr|c\tt|b
+ToFront true Edit true Remove true	@1\nnine\tt|b	false	null
+Edit true Remove true	@1	false	null
+Edit true	@1\nnine\tc|copy	false	null
+null	@1\nnine\tt|b	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|.\tt|,\tt|?\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@	true	null
+ToFront true Edit true Remove true	@1\nnine\tt|b\tr|c\tt|a	false	null
+null	@9\nnine	false	null
+null	@9\nnine\tc|copy\tt|a\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@1	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@1\nnine\tt|b\tc|unheard_of\tr|c	false	null
+Edit true Remove true	@1\nnine\tc|copy	false	null
+null	@1\nnine\tr|c\tc|unheard_of	false	null
+null	@9\nnine\tr|c\tt|a\tt|b\tr|c	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|b\tc|copy\tt|a	false	null
+null	@1\nnine\tr|c\tc|unheard_of	false	null
+null	@1	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|,\tt|.\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@	true	null
+null	@1\nnine\tc|unheard_of\tt|a	false	null
+null	@1\nnine\tt|b	false	null
+ToFront false Edit false Remove false	@1	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|b\tr|c\tc|copy	false	null
+Edit true Remove true	@9\nnine\tc|copy	false	null
+null	@1\nnine\tr|c	false	null
+Edit true Remove true	@1\nnine\tt|b\tr|c	false	null
+null	@1\nnine\tc|unheard_of\tt|b\tt|a	false	null
+null	@1\nnine\tc|copy\tt|b	false	null
+ToFront true Edit true Remove true	@1	false	null
+null	@1\nnine\tt|a	false	null
+ToFront false Edit false Remove false	@1\nnine\tc|copy	false	null
+null	@1\nnine\tr|c\tc|unheard_of	false	null
+null	@1\nnine\tt|b	false	null
+ToFront true Edit true Remove true	@1\nnine\tr|c\tt|b\nnumber\tt|+\tt|-\tt|/\tt|%\tt|,\tt|:\tt|(\tt|)\tt|#	true	@1\nnine\tr|c\tt|b
+null	@1\nnine\tc|copy\tc|unheard_of\tt|b	false	null
+null	@1\nnine\tr|c	false	null
+ToFront true Edit true Remove true	@1	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|b\tt|b\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|unheard_of\tr|c\tt|a	false	null
+ToFront false Edit false Remove false	@9\nnine\tt|a\tt|b	false	null
+null	@1\nnine\tc|unheard_of\tr|c\tt|b	false	null
+Edit true Remove true	@9\nnine\tc|copy\tc|copy\tc|copy\tt|a	false	null
+null	@1\nnine\tc|copy	false	null
+null	@1\nnine\tc|unheard_of\tc|copy\tt|a\tt|b	false	null
+Edit true Remove true	@1\nnine\tt|a\tc|copy	false	null
+null	@1\nnine\tr|c\tc|copy\tt|b	false	null
+null	@1\nnine\tc|copy	false	null
+null	@1\nnine\tc|copy\tc|unheard_of\tr|c	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|a\tc|unheard_of	false	null
+Edit true Remove true	@1\nnine\tr|c\tc|copy	false	null
+null	@1\nnine\tr|c\tc|unheard_of	false	null
+null	@1\nnine\tt|b\tr|c\tc|copy	false	null
+null	@9\nnine\tt|b\tr|c	false	null
+null	@1\nnine\tc|unheard_of\tr|c	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy\tr|c\tc|unheard_of	false	null
+null	@9\nnine\tt|b\tc|copy\tc|unheard_of\tt|b	false	null
+null	@1\nnine\tc|copy\tt|b	false	null
+null	@1\nnine\tr|c	false	null
+null	@1\nnine\tc|copy\tr|c	false	null
+ToFront false Edit false Remove false	@9\nnine\tt|a\tc|copy\tt|a\tc|unheard_of	false	null
+ToFront false Edit false Remove false	@1	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|b\tc|unheard_of	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|copy\tr|c\tt|a	false	null
+null	@1\nnine\tr|c	false	null
+null	@1	false	null
+null	@9\nnine\tt|a\tr|c	false	null
+null	@1\nnine\tt|b	false	null
+ToFront true Edit true Remove true	@9\nnine\tc|copy\tt|b	false	null
+null	@1\nnine\tt|b\tr|c	false	null
+ToFront false Edit false Remove false	@9\nnine\tr|c\tr|c\tt|b	false	null
+ToFront true Edit true Remove true	@1	false	null
+ToFront true Edit true Remove true	@9\nnine	false	null
+Edit true Remove true	@1\nnine\tt|b	false	null
+Edit true Remove true	@9\nnine\tr|c\tc|copy\tr|c	false	null
+Edit true	@1\nnine\tc|unheard_of\tt|b	false	null
+null	@1\nnine\tr|c\tt|b	false	null
+ToFront true Edit true Remove true	@9\nnine	false	null
+null	@1\nnine\tt|a\tr|c	false	null
+ToFront true Edit true Remove true	@1\nnine\tc|unheard_of	false	null
+ToFront false Edit false Remove false	@1\nnine\tr|c\tc|copy	false	null
+ToFront true Edit true Remove true	@9\nnine\tt|a	false	null
+null	@1\nnine\tr|c\tc|unheard_of\tt|b	false	null
+null	@1\nnine\tt|a	false	null
+null	@1\nnine\tc|unheard_of\tt|a\tc|copy	false	null
+null	@1	false	null
+null	@1	false	null
+ToFront false Edit false Remove false	@9\nnine\tc|unheard_of\tc|copy	false	null
+null	@1\nnine\tt|a\tr|c\tc|copy	false	null
+ToFront false Edit false Remove false	@1\nnine\tt|b\tc|unheard_of	false	null
+null	@1	false	null
+null	@1	false	null
+ToFront false Edit false Remove false	@1	false	null
+null	@9\nnine\tc|copy\tt|b\tc|copy	false	null
+null	@9\nnine\tr|c	false	null
+null	@1\nnine\tt|a\tc|unheard_of\tc|copy	false	null
+ToFront true Edit true Remove true	@1\nnine\tt|?\tt|,\tt|.\tt|!\tt|…\tt|、\tt|:\tt|~\tt|@	true	@1

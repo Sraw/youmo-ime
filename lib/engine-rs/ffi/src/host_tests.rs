@@ -221,14 +221,14 @@ fn a_making_that_panicked_is_none_at_every_asking_not_a_panic() {
 }
 
 #[test]
-fn the_apps_strings_name_the_default_group_and_quick_inputs_texts() {
+fn the_apps_strings_name_the_default_group_quick_inputs_texts_and_the_tips() {
     let engine = RustEngine::open(Arc::new(Files::default()), start(None));
     let mut s = setup();
     s.strings = Some(RsHostStrings {
         default_group: "默认".into(),
         half: "（半角）".into(),
         offers: vec!["忘掉".into()],
-        tips: Vec::new(),
+        tips: vec!["全角开".into(), "全角关".into()],
         quick_phrase_aux: "快速输入".into(),
         quick_phrase_add: "＋添加".into(),
         quick_phrase_hint: "打字找".into(),
@@ -248,6 +248,13 @@ fn the_apps_strings_name_the_default_group_and_quick_inputs_texts() {
         _ => None,
     });
     assert_eq!(Some("快速输入打字找".to_string()), aux, "the aux and the empty list's hint, both the app's");
+    host.reset(time(3), true).unwrap();
+    let toggled = |at| {
+        let out = host.send_key(time(at), '.' as i32, 1 << 2, false, false, -1, None).unwrap();
+        out.events.into_iter().find_map(|e| if let RsHostEvent::Tip { text } = e { Some(text) } else { None })
+    };
+    assert_eq!(Some("全角关".to_string()), toggled(4), "Ctrl+.'s tip in the app's words");
+    assert_eq!(Some("全角开".to_string()), toggled(5));
     host.close_host().unwrap();
 }
 

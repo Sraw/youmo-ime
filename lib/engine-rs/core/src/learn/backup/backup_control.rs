@@ -225,6 +225,7 @@ impl<'a> BackupControl<'a> {
             return self.restore(learn_backup::read(bytes)?, None);
         }
         let previous = self.backups.before_restore()?;
+        let stashes = self.backups.before_restore_stashes();
         self.backups.save_before_restore(&self.bytes(BackupHead::BEFORE_RESTORE)?)?;
         let lists = (self.lists)();
         // the log too: an import writes learning lines after its words
@@ -233,7 +234,10 @@ impl<'a> BackupControl<'a> {
         // nothing restored: keep the old 退回恢复前 target, unless a partial import must stay undoable
         if imported.is_err() && (self.lists)() == lists && self.with_state(|s| (s.id, s.version)) == learned {
             match previous {
-                Some(p) => self.backups.save_before_restore(&p)?,
+                Some(p) => {
+                    self.backups.save_before_restore(&p)?;
+                    self.backups.set_before_restore_stashes(&stashes);
+                }
                 None => self.backups.drop_before_restore(),
             }
         }
@@ -245,9 +249,15 @@ impl<'a> BackupControl<'a> {
     /// earlier try of this restore, and kept (`restore`).
     pub fn restore(&self, backup: Backup, since: Option<i64>) -> io::Result<Option<BackupHead>> {
         let previous = self.backups.before_restore()?;
+        let stashes = self.backups.before_restore_stashes();
         let copy = !self.keeps_copy(since);
         if copy {
             self.backups.save_before_restore(&self.bytes(BackupHead::BEFORE_RESTORE)?)?;
+        }
+        // [since] is the stash's name; a copy kept that lists none may be from before another restore too
+        if let Some(stash) = since.filter(|s| copy || !(stashes.is_empty() || stashes.contains(s))) {
+            let others = if copy { &[][..] } else { &stashes };
+            self.backups.set_before_restore_stashes(&[others, &[stash]].concat());
         }
         let same = self.is_own(backup.head.as_ref());
         let minute = self.minute();
@@ -274,7 +284,10 @@ impl<'a> BackupControl<'a> {
         // nothing restored: keep the old 退回恢复前 target
         if !written && copy {
             match previous {
-                Some(p) => self.backups.save_before_restore(&p)?,
+                Some(p) => {
+                    self.backups.save_before_restore(&p)?;
+                    self.backups.set_before_restore_stashes(&stashes);
+                }
                 None => self.backups.drop_before_restore(),
             }
         }

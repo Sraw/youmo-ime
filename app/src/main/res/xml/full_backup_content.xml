@@ -3,7 +3,7 @@
      left on an install upgraded from 0.3.x and read by nothing;
      the resource packs (device_file packs/), far over the backup's 25 MB; the copy of the engine's data a P5 build
      made before the Rust engine (engine-before-rust), left till the next start deletes it, read by nothing, and keeping
-     words since deleted or blocked. Read on Android 11 and earlier
+     words since deleted or blocked; what a restore keeps to be undone (.youmo-*), the old clipboard among it. Read on Android 11 and earlier
      only, where allowBackup="false" turns backup and phone-to-phone transfer off anyway: from such a phone
      the packs never move, the new phone imports them again -->
 <full-backup-content>
@@ -34,4 +34,34 @@
     <exclude
         domain="file"
         path="engine-before-rust.old" />
+    <exclude
+        domain="file"
+        path=".youmo-restore" />
+    <exclude
+        domain="file"
+        path=".youmo-undo" />
+    <exclude
+        domain="file"
+        path=".youmo-kept" />
+    <exclude
+        domain="file"
+        path=".youmo-restore-trash" />
+    <exclude
+        domain="file"
+        path=".youmo-restore.lock" />
+    <exclude
+        domain="external"
+        path=".youmo-restore" />
+    <exclude
+        domain="external"
+        path=".youmo-undo" />
+    <exclude
+        domain="external"
+        path=".youmo-kept" />
+    <exclude
+        domain="external"
+        path=".youmo-restore-trash" />
+    <exclude
+        domain="external"
+        path=".youmo-restore.lock" />
 </full-backup-content>

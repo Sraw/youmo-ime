@@ -47,7 +47,6 @@ import org.fcitx.fcitx5.android.engine.store.Unsaved
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.host.EngineHost
 import org.fcitx.fcitx5.android.input.handwriting.handwritingCannotLoad
-import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.causes
@@ -60,6 +59,7 @@ import java.util.concurrent.Executor
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 
 /**
  * ime-core's input methods for one [KotlinHost]. Called only on `fcitx-main`, so nothing here locks; only the
@@ -539,7 +539,7 @@ class EngineBridge {
         val keyboards = AppPrefs.getInstance().keyboard
         // a user's layout of the 14 keys' groups alike; one not drawn is left chosen
         val chosen = keyboards.imKeyboards()
-        ImKeyboards.fallback(InputMethodCatalog.SHUANGPIN, chosen.shuangpin, settings.scheme, chosen.customOf(InputMethodCatalog.SHUANGPIN))
+        RustImKeyboards.fallback(InputMethodCatalog.SHUANGPIN, chosen.shuangpin, settings.scheme, chosen.customOf(InputMethodCatalog.SHUANGPIN))
             ?.let { keyboards.setImKeyboard(InputMethodCatalog.SHUANGPIN, it) }
     }
 

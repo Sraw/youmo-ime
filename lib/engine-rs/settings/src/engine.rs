@@ -15,6 +15,8 @@ fn option(key: &'static str, kind: Kind, default: Value) -> SettingDef {
         disabled_note: "",
         shown_when: None,
         via: "",
+        renamed_from: &[],
+        local: false,
         platforms: EVERY,
     }
 }

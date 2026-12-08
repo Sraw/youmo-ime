@@ -34,7 +34,6 @@ import org.fcitx.fcitx5.android.input.keyboard.swipeSpots
 import org.fcitx.fcitx5.android.input.keyboard.swipeWays
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
-import org.fcitx.fcitx5.android.input.keys.KeyResolver
 import org.fcitx.fcitx5.android.input.scene.SceneMarks
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPreset
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
@@ -54,6 +53,7 @@ import splitties.views.dsl.core.lParams
 import splitties.views.dsl.core.matchParent
 import splitties.views.dsl.core.wrapContent
 import com.google.android.material.R as MaterialR
+import org.fcitx.fcitx5.android.engine.rs.RustKeyResolver
 import org.fcitx.fcitx5.android.input.keys.KeyState as KeysState
 import org.fcitx.fcitx5.android.scene.layout.Text as SceneText
 
@@ -125,7 +125,7 @@ object KeyCaps {
     private fun keysState(ctx: Context) = KeysState(ways = swipeWays(), spots = swipeSpots(), commandTexts = KeyShortcutLooks.markTexts(ctx))
 
     /** With the user's 按键字母 and 18 键's L with its `:` (the item every other keyboard skips). */
-    fun resolver(ctx: Context, layout: String): KeyResolver? = SceneLayouts.board(ctx, layout)?.let {
+    fun resolver(ctx: Context, layout: String): RustKeyResolver? = SceneLayouts.board(ctx, layout)?.let {
         SceneBoard.resolver(it, KeyboardVariant(DefaultMarks.variantOf(it.layout, it.fallback).form, nineLetters(), semicolon = true))
     }
 

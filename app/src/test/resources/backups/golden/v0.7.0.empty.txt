@@ -1,0 +1,34 @@
+restored io.github.sraw.youmo.debug 6122 0.7.0-release
+marker true
+databases/clbdb bc6e33960420835a587577ee2d44bc1131d4dd0134285eaf0d8181fa37f5b19e
+databases/clbdb.imported e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+engine/learn.restore/<new>/learning.fxlb c48325dc83a89a4ad8f622f5c82be77183b257fc38509e5b3382b4850b492a5f
+files/host-config/profile a75412039109956d1d1c268a73dff8a84b0bc53d0c7a844de05ecacacd16ed49
+files/layouts/.converted 26a5bb48d96457b0875ad6ff4ebbc53b73f25370ff1f3276238a0bd276c97e84
+shared_prefs/io.github.sraw.youmo.debug_preferences.xml
+  boolean first_run=false
+  boolean guide_pending=false
+  boolean keyboard_bottom_padding_follow_theme=true
+  boolean keyboard_height_follow_theme=true
+  boolean keyboard_side_padding_follow_theme=true
+  boolean keyboard_sizes_follow_migrated=true
+  boolean keyboard_style_migrated=true
+  boolean popup_on_key_press=true
+  boolean punctuation_reset_061=true
+  boolean show_lang_switch_key=true
+  boolean shuangpin_scheme_settled=true
+  boolean space_swipe_move_cursor=true
+  boolean swipe_down=true
+  boolean swipe_up=true
+  boolean toolbar_handwriting_looked=true
+  int pid=4030
+  string guide_step=welcome
+  string intro_seen=0.7.0
+  string key_lists=@2\n#copied	luan17\n#copied	stroke\n#copied	stroke0
+  string key_swipes=@1	first-up\n#copied	luan17\n#copied	stroke\n#copied	stroke0
+  string keyboard_layouts_offered=@1
+  string letter_case=Shift
+  string scroll_lists=@1\nphone	t|+	t|*	t|#	t|-	t|(	t|)	t|,	t|；\nnumber	t|+	t|-	t|*	t|/	t|%	t|,	t|:	t|(	t|)	t|#	c|copy
+  string space_long_press_behavior=Voice
+  string swipe_down_position=TopLeft
+  string swipe_up_position=TopRight

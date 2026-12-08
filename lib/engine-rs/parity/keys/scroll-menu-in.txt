@@ -1,0 +1,700 @@
+@1\nnine\tt|a	nine	3	same	nine	Remove	false	1
+@1\nnine	nine	3	same	number	Edit	false	0
+@9\nnine\tc|copy\tt|b\tc|copy\tc|unheard_of	nine	3	same	nine	Remove	false	1
+@9\nnine\tr|c\tt|b\tr|c\tt|b	number	1	other	nine	Edit	false	2
+@9\nnine\tt|a\tt|b	nine	2	same	nine	Edit	false	2
+@1\nnine\tc|copy	nine	2	same	nine	Remove	false	2
+@1\nnine\tr|c\tc|copy	number	0	same	nine	Edit	false	0
+@1\nnine\tc|copy\tc|copy\tc|copy\tr|c	none	2	same		Edit	false	2
+@1\nnine	nine	1	other	nine	Remove	false	1
+@1\nnine	nine	0	same	number	ToFront	true	2
+@9\nnine\tc|copy\tc|unheard_of\tt|a\tt|b	number	3	same	nine	ToFront	false	0
+@1\nnine\tr|c\tc|copy\tc|unheard_of	nine	1	same		ToFront	false	2
+@9\nnine\tt|b\tt|b	nine	0	same		Remove	false	2
+@1\nnine	nine	2	same	nine	Edit	false	1
+@1\nnine	none	0	same	nine	Remove	false	1
+@1\nnine\tt|b	nine	0	same	number	ToFront	false	1
+@1\nnine\tt|a\tc|copy	nine	2	same	nine	Remove	false	2
+@9\nnine\tc|copy\tc|copy\tc|unheard_of	nine	0	same	number	ToFront	false	1
+@1\nnine\tc|unheard_of\tt|a	none	0	same	nine	Remove	false	1
+@9\nnine\tc|unheard_of\tc|copy\tc|unheard_of\tr|c	nine	1	same		Remove	false	1
+@1\nnine\tt|b\tc|unheard_of	nine	3	same		Remove	false	0
+@1\nnine\tt|b\tc|unheard_of	number	3	same	nine	ToFront	false	2
+@1\nnine\tt|b	number	0	other	nine	Remove	false	2
+@1\nnine\tc|unheard_of\tt|b	nine	0	same	number	Remove	false	1
+@9\nnine\tc|copy\tc|unheard_of\tc|unheard_of	number	1	same	nine	Remove	false	2
+@9\nnine\tr|c\tc|unheard_of	none	0	other	number	Remove	false	2
+@1\nnine	nine	0	same		ToFront	false	1
+@9\nnine\tt|a\tc|unheard_of\tc|unheard_of	none	0	same	nine	ToFront	true	1
+@1\nnine\tc|unheard_of\tc|unheard_of\tt|b	number	1	other	nine	ToFront	true	0
+@1\nnine\tc|unheard_of\tc|copy\tc|copy	nine	1	same	nine	ToFront	true	2
+@1\nnine	nine	0	same		Edit	false	1
+@1\nnine\tt|b	nine	1	same	nine	Edit	false	0
+@1\nnine\tc|unheard_of\tt|a	nine	1	same	number	Remove	false	0
+@1\nnine	nine	2	same	number	Remove	false	2
+@9\nnine\tr|c\tt|b\tt|b	nine	2	other		Remove	false	2
+@1\nnine	nine	3	other		ToFront	false	0
+@1\nnine\tc|unheard_of\tt|b\tc|copy\tr|c	nine	3	same	nine	ToFront	true	2
+@9\nnine\tc|copy\tt|a\tc|copy\tt|b	none	2	same	nine	Edit	false	1
+@1\nnine\tr|c\tr|c	nine	0	same	nine	ToFront	true	2
+@1\nnine\tt|a\tt|b\tt|b	nine	1	other	nine	Remove	false	2
+@1\nnine\tt|b	nine	2	other	nine	Remove	false	2
+@1\nnine\tc|copy\tc|copy	number	1	same	number	Edit	false	0
+@1\nnine\tc|unheard_of\tt|b\tt|b	nine	2	same	nine	Remove	false	2
+@9\nnine	none	1	same	nine	Remove	true	1
+@1\nnine\tt|b\tc|copy	nine	2	same	number	Remove	false	1
+@1\nnine\tt|b\tc|unheard_of\tr|c\tc|copy	nine	0	other		ToFront	false	0
+@1\nnine	nine	2	same	nine	Edit	false	2
+@1\nnine\tt|a	none	3	same	number	Remove	false	1
+@1\nnine\tt|a\tt|a\tr|c\tc|copy	nine	2	other	number	Edit	false	1
+@1\nnine\tt|a	number	1	same	nine	ToFront	false	0
+@1\nnine\tr|c\tc|unheard_of\tr|c	number	1	same		Edit	false	0
+@9\nnine\tt|a	number	0	same		ToFront	true	0
+@1\nnine\tr|c\tt|a	nine	1	same	nine	Remove	false	2
+@1\nnine\tc|unheard_of	none	2	same	number	Remove	false	1
+@1\nnine\tt|b	none	2	same	nine	Edit	false	0
+@1\nnine\tr|c	number	0	other		Edit	false	2
+@1\nnine\tt|b\tc|unheard_of	nine	2	same	number	Remove	false	0
+@1\nnine\tt|b\tr|c\tt|b\tr|c	number	3	same	number	Edit	true	2
+@1\nnine\tt|a\tt|b\tt|a	number	3	other		Remove	false	0
+@9\nnine	none	2	same	nine	Remove	false	2
+@9\nnine\tt|a\tc|copy\tc|unheard_of\tt|b	none	3	same	nine	Remove	false	2
+@9\nnine\tr|c	nine	0	same	number	ToFront	false	0
+@1\nnine	nine	1	same		Edit	false	1
+@1\nnine\tr|c\tr|c	number	2	same	number	Remove	false	2
+@9\nnine	nine	3	same	number	Edit	false	1
+@1\nnine\tc|copy	nine	0	other	nine	Remove	true	1
+@1\nnine	nine	2	same	nine	Remove	false	2
+@1\nnine\tc|copy\tt|b\tc|unheard_of\tc|unheard_of	nine	2	same	nine	Remove	false	2
+@1\nnine\tr|c\tr|c\tr|c	none	2	same		Edit	false	0
+@1\nnine\tc|unheard_of	number	2	other	nine	ToFront	false	2
+@1\nnine\tc|unheard_of\tc|copy\tr|c	nine	3	other	nine	Remove	false	0
+@1\nnine\tt|b\tr|c\tt|a\tt|a	number	3	same	nine	ToFront	false	0
+@9\nnine\tc|unheard_of\tt|b\tt|a\tt|b	nine	3	same	nine	ToFront	false	1
+@9\nnine\tc|unheard_of\tc|copy	number	0	same	number	Edit	false	1
+@1\nnine\tt|a\tt|a	nine	1	same	nine	Edit	true	0
+@1\nnine\tt|a\tt|b\tc|copy\tc|copy	nine	2	same	nine	ToFront	true	0
+@1\nnine	nine	0	other	nine	Edit	true	2
+@1\nnine\tc|unheard_of\tt|b	nine	1	other	nine	Remove	false	1
+@1\nnine\tt|a	nine	2	same	number	Edit	true	0
+@1\nnine\tt|a	nine	0	other		Remove	false	0
+@1\nnine\tr|c\tc|unheard_of\tc|copy\tt|b	nine	1	other		Edit	false	1
+@1\nnine\tt|b\tc|copy	number	3	same	nine	Edit	false	0
+@1\nnine\tc|unheard_of\tc|copy\tt|b\tc|copy	nine	2	same	nine	Edit	true	0
+@1\nnine	none	2	same	nine	ToFront	false	0
+@9\nnine\tr|c\tt|b	nine	0	other	number	Edit	false	0
+@1\nnine\tt|b\tr|c\tc|copy	none	1	same	nine	Remove	false	2
+@9\nnine\tc|unheard_of\tc|unheard_of\tt|b\tc|unheard_of	nine	3	same	nine	Remove	false	0
+@9\nnine\tc|copy\tc|copy	nine	2	same	nine	Edit	false	1
+@1\nnine	number	1	same		Edit	true	1
+@1\nnine\tt|a\tt|b\tt|a\tc|copy	none	1	same		ToFront	false	2
+@9\nnine\tc|copy\tt|a\tc|unheard_of	nine	3	same	nine	ToFront	false	1
+@1\nnine\tt|a\tt|a\tr|c	nine	3	same	number	Remove	false	2
+@9\nnine\tr|c\tt|b	nine	2	same		ToFront	false	1
+@1\nnine\tc|unheard_of\tr|c	number	2	same		Remove	false	0
+@9\nnine\tc|unheard_of	nine	2	same	nine	ToFront	false	0
+@1\nnine\tr|c	nine	2	same	nine	ToFront	false	0
+@1\nnine\tt|b	nine	1	other		Edit	true	1
+@1\nnine\tr|c\tc|copy\tr|c	nine	3	same	nine	ToFront	false	1
+@1\nnine\tc|unheard_of\tc|unheard_of\tc|copy\tt|a	none	1	same	nine	Remove	false	2
+@9\nnine\tr|c\tc|copy\tt|a	nine	3	same	number	Remove	false	2
+@9\nnine	none	0	same	nine	Edit	true	1
+@9\nnine\tt|b\tc|copy\tt|b\tc|unheard_of	nine	3	same	nine	Edit	false	1
+@9\nnine\tt|a	nine	2	same	nine	Remove	false	0
+@1\nnine	nine	3	same	number	Edit	false	0
+@1\nnine\tt|a\tc|copy\tt|a\tt|a	nine	2	same		Edit	false	1
+@1\nnine\tc|copy\tc|copy\tt|a\tt|b	nine	1	same	nine	Edit	false	1
+@1\nnine\tt|b\tt|b\tt|a\tc|unheard_of	nine	0	same	nine	ToFront	false	2
+@1\nnine\tt|a\tc|copy\tc|unheard_of\tt|b	none	1	same	nine	Remove	true	0
+@9\nnine\tc|unheard_of\tr|c\tc|unheard_of	none	1	same	nine	Edit	false	0
+@1\nnine	none	2	same		ToFront	false	1
+@1\nnine	nine	1	same		Edit	true	0
+@1\nnine\tc|copy\tt|a	nine	3	same	nine	ToFront	false	1
+@1\nnine\tc|unheard_of	number	0	same		Remove	false	2
+@1\nnine\tt|b\tt|a	number	2	same	nine	Edit	false	0
+@1\nnine	none	0	same		Remove	true	0
+@1\nnine\tc|unheard_of\tc|copy\tr|c	nine	3	same	number	ToFront	false	2
+@1\nnine\tc|copy\tt|a\tr|c\tt|b	nine	1	same	nine	Remove	false	0
+@1\nnine	none	0	same	number	ToFront	false	1
+@1\nnine\tt|b\tc|copy	nine	2	other	nine	ToFront	false	1
+@9\nnine\tc|copy\tr|c\tt|b\tc|copy	nine	0	same		Edit	false	2
+@9\nnine\tt|a\tt|a\tr|c\tr|c	number	3	other	nine	Remove	false	0
+@1\nnine\tc|copy\tc|copy\tc|unheard_of\tt|a	number	2	same	number	Edit	false	2
+@1\nnine	none	0	same	nine	Edit	true	1
+@9\nnine\tt|b\tt|b\tr|c	nine	2	same	nine	Edit	true	2
+@1\nnine\tc|unheard_of	none	2	same	number	Edit	false	0
+@1\nnine\tc|unheard_of\tc|unheard_of	nine	2	same	nine	ToFront	false	1
+@9\nnine\tt|a\tc|unheard_of	nine	3	same	nine	Remove	false	1
+@9\nnine\tc|unheard_of\tr|c\tc|copy	none	2	other		Remove	false	0
+@9\nnine\tc|copy\tt|a\tr|c	nine	0	other		ToFront	false	1
+@9\nnine\tc|copy\tc|unheard_of	nine	2	same	nine	Edit	false	0
+@1\nnine\tc|copy\tr|c\tt|a	nine	1	same	number	ToFront	true	0
+@1\nnine\tc|unheard_of	none	1	other	number	Edit	false	0
+@1\nnine\tr|c\tc|unheard_of\tc|unheard_of	none	3	other	number	ToFront	false	2
+@1\nnine\tt|a\tc|copy	nine	2	same		Remove	false	2
+@1\nnine\tc|copy\tt|b\tc|unheard_of	nine	2	same	number	ToFront	false	1
+@9\nnine\tc|copy\tt|a\tt|b\tc|unheard_of	none	3	other	nine	Remove	false	0
+@9\nnine\tc|copy\tc|copy\tt|b	nine	3	other		Remove	false	0
+@9\nnine\tr|c	nine	3	same	nine	Edit	false	1
+@1\nnine\tt|a	nine	3	other		Remove	false	0
+@1\nnine\tc|unheard_of\tc|unheard_of\tt|b	none	2	same	nine	Edit	false	0
+@1\nnine\tt|b\tt|a\tc|copy\tt|b	none	1	other	nine	Edit	true	0
+@1\nnine\tc|copy\tt|a	nine	3	same	nine	ToFront	false	2
+@1\nnine	nine	2	other	nine	Edit	false	1
+@1\nnine\tt|a\tt|a\tt|b	none	0	other	number	Remove	false	0
+@1\nnine\tr|c	nine	3	other		Edit	false	0
+@1\nnine\tr|c\tt|a	nine	1	other		ToFront	false	2
+@1\nnine\tr|c\tc|unheard_of\tr|c	nine	2	same	nine	Remove	false	1
+@1\nnine\tc|copy	none	1	same	number	ToFront	true	0
+@1\nnine\tr|c\tc|copy\tr|c\tc|unheard_of	number	3	other	nine	Remove	false	1
+@1\nnine\tc|copy	nine	0	same	number	ToFront	false	2
+@1\nnine\tr|c	number	3	same		Remove	false	0
+@9\nnine\tr|c\tc|copy	nine	1	same		Edit	false	1
+@9\nnine\tc|copy	nine	3	same	nine	Edit	false	1
+@9\nnine	nine	0	same	nine	Remove	true	2
+@1\nnine\tt|a	nine	2	same		ToFront	false	1
+@1\nnine	nine	3	other	nine	Remove	true	0
+@1\nnine\tr|c\tt|a	nine	0	other		Edit	true	0
+@9\nnine\tt|b\tc|unheard_of\tt|a\tt|a	nine	3	other		ToFront	true	2
+@1\nnine\tr|c\tr|c	none	2	same	nine	ToFront	false	0
+@1\nnine	nine	1	same	number	Edit	true	0
+@9\nnine\tc|copy\tt|a\tt|a	number	0	same		Edit	false	0
+@1\nnine\tr|c\tt|a\tc|copy	nine	0	same		Remove	false	0
+@1\nnine\tc|unheard_of\tr|c\tr|c\tr|c	none	0	other	number	ToFront	true	0
+@1\nnine\tc|copy\tt|a\tt|b	nine	0	same	number	ToFront	false	2
+@9\nnine\tr|c	number	2	same	nine	ToFront	false	1
+@1\nnine	nine	1	same	nine	ToFront	false	2
+@1\nnine	none	0	same		Edit	true	2
+@9\nnine\tr|c\tt|b\tt|a\tt|b	none	0	same	number	Remove	false	2
+@1\nnine\tc|copy	nine	3	same		Edit	false	1
+@1\nnine\tr|c\tt|a\tt|a	number	0	same	number	Remove	false	2
+@1\nnine\tt|a	nine	1	same	number	ToFront	false	1
+@9\nnine\tr|c	nine	3	other	nine	Remove	true	2
+@1\nnine\tc|unheard_of\tt|b\tr|c	nine	1	same	number	Remove	false	1
+@1\nnine\tc|unheard_of	nine	1	same	nine	Remove	true	0
+@9\nnine\tc|copy	none	3	other		ToFront	false	1
+@1\nnine\tt|a	nine	3	other	nine	ToFront	true	2
+@1\nnine\tr|c	none	3	same	number	ToFront	false	0
+@1\nnine\tt|b\tt|b\tc|copy\tt|a	nine	0	same		Edit	false	2
+@9\nnine	nine	3	other	number	Edit	false	1
+@9\nnine	nine	3	same	nine	ToFront	false	2
+@9\nnine	number	3	same	nine	Edit	false	1
+@1\nnine\tc|copy\tt|b	none	3	same		Edit	false	2
+@1\nnine\tc|unheard_of\tt|a\tt|b	number	2	same	number	ToFront	false	0
+@1\nnine\tc|unheard_of\tc|unheard_of\tc|copy	nine	1	same		ToFront	true	0
+@1\nnine\tt|a\tt|b\tr|c\tc|copy	nine	0	other	nine	ToFront	false	0
+@1\nnine	nine	3	same	number	ToFront	false	0
+@1\nnine	none	1	same	nine	Edit	false	2
+@1\nnine\tc|copy	nine	3	other	number	Remove	false	2
+@1\nnine\tt|b	none	3	same		ToFront	false	0
+@1\nnine	number	3	same	number	Edit	false	1
+@1\nnine	number	1	same	nine	Edit	true	2
+@1\nnine\tc|unheard_of\tc|unheard_of	nine	1	same		Remove	false	2
+@9\nnine	nine	0	same	number	Remove	false	0
+@1\nnine\tr|c\tc|copy	none	2	same		Edit	false	0
+@1\nnine\tt|b\tc|copy\tc|unheard_of	nine	1	same	nine	Remove	false	2
+@1\nnine\tt|b\tc|unheard_of	nine	2	same	number	ToFront	false	2
+@9\nnine\tt|b\tt|b	nine	1	same		Edit	false	2
+@9\nnine\tc|copy	nine	3	other		Remove	false	1
+@9\nnine	nine	1	same		ToFront	false	1
+@1\nnine	nine	3	same	nine	Remove	false	0
+@9\nnine\tr|c\tt|a\tc|unheard_of	nine	0	other		Remove	true	0
+@1\nnine\tc|copy\tt|b\tr|c	number	0	other	nine	Remove	false	1
+@9\nnine\tc|copy\tc|copy\tc|copy\tt|a	none	3	same	nine	Edit	false	2
+@1\nnine\tc|unheard_of\tt|b\tt|a	nine	2	same		Remove	false	1
+@1\nnine\tt|a\tt|a\tr|c	nine	0	same	number	ToFront	true	2
+@1\nnine\tt|a\tr|c\tt|a\tc|copy	none	2	same	number	ToFront	true	0
+@1\nnine\tr|c\tc|copy\tc|copy	nine	3	same	nine	ToFront	false	1
+@1\nnine\tc|copy\tc|copy\tt|b	nine	3	other	nine	Remove	true	2
+@1\nnine	nine	1	same	nine	Remove	true	1
+@1\nnine\tt|b\tt|b\tc|unheard_of\tt|a	none	3	same	nine	Edit	false	0
+@1\nnine\tt|a	none	3	same	nine	Edit	true	0
+@1\nnine\tc|copy\tc|unheard_of	nine	3	same	nine	Edit	false	0
+@1\nnine\tc|unheard_of\tc|unheard_of\tt|b\tc|copy	nine	3	other		Remove	false	2
+@1\nnine\tt|b	nine	1	same		Remove	false	1
+@9\nnine\tt|b\tr|c	number	3	same	nine	Remove	false	0
+@1\nnine\tt|b	nine	0	same		Edit	false	2
+@1\nnine	nine	1	same		Remove	true	2
+@1\nnine\tr|c\tc|copy	nine	3	same		ToFront	false	0
+@9\nnine\tt|b\tt|b	nine	1	same	nine	Edit	false	0
+@1\nnine\tc|copy\tt|a\tr|c\tr|c	number	1	same	nine	ToFront	false	2
+@9\nnine	nine	2	same		Remove	true	0
+@1\nnine\tr|c	nine	3	same	number	Remove	false	0
+@9\nnine\tc|unheard_of\tr|c\tt|b\tc|unheard_of	nine	2	other	nine	Remove	true	1
+@9\nnine\tt|b\tt|b\tt|a	none	0	same		ToFront	false	0
+@9\nnine\tt|b\tr|c\tt|a	nine	0	same		Edit	false	1
+@1\nnine\tr|c	none	3	same	nine	Edit	false	2
+@1\nnine\tr|c\tr|c\tr|c\tt|b	none	1	same		Edit	false	0
+@9\nnine\tc|copy	number	1	same		Edit	true	2
+@1\nnine\tr|c	nine	2	same	nine	Edit	false	2
+@9\nnine\tr|c\tr|c\tc|copy	nine	1	same		Edit	false	0
+@9\nnine\tc|copy\tc|unheard_of\tr|c\tt|a	none	1	same	number	Edit	false	1
+@9\nnine\tt|a\tt|b	none	3	other		Remove	false	1
+@1\nnine\tt|b\tc|unheard_of\tc|unheard_of	nine	3	same		Remove	false	2
+@1\nnine\tc|copy\tc|unheard_of\tc|unheard_of	none	3	same	number	ToFront	false	1
+@1\nnine\tc|unheard_of\tc|unheard_of\tt|b\tc|copy	nine	3	other	number	ToFront	false	0
+@1\nnine\tt|b\tc|unheard_of	nine	2	other	nine	Remove	true	2
+@1\nnine\tr|c	number	0	same	nine	Remove	false	1
+@1\nnine\tt|a	none	1	same		ToFront	false	1
+@1\nnine\tc|unheard_of\tt|a	nine	0	same	nine	ToFront	true	0
+@1\nnine	none	2	same	number	ToFront	false	1
+@1\nnine\tc|unheard_of\tt|a\tc|copy\tt|b	nine	3	same	nine	ToFront	false	2
+@9\nnine\tc|unheard_of\tt|a\tc|unheard_of	number	1	same		ToFront	false	1
+@1\nnine\tr|c\tt|b\tc|copy\tc|unheard_of	none	0	same	number	Remove	false	1
+@1\nnine\tc|copy\tt|b	nine	3	same	nine	Remove	false	0
+@1\nnine\tt|b\tr|c\tr|c	nine	3	other	nine	ToFront	false	0
+@1\nnine\tr|c\tr|c	nine	3	same	number	Remove	false	2
+@1\nnine\tc|copy\tt|b\tc|unheard_of\tt|b	nine	2	other	nine	ToFront	true	2
+@9\nnine	nine	2	same		Edit	false	2
+@1\nnine\tc|unheard_of\tr|c	nine	3	same		ToFront	false	0
+@1\nnine	nine	2	same	number	Remove	true	0
+@1\nnine\tt|a	nine	0	other	number	ToFront	false	1
+@9\nnine\tc|unheard_of	none	3	same	nine	Remove	false	1
+@1\nnine\tt|a\tt|b\tt|b	nine	1	same	nine	Edit	false	1
+@9\nnine\tt|b\tr|c	number	1	other		Edit	false	1
+@1\nnine\tc|unheard_of\tc|unheard_of	none	2	other		ToFront	false	1
+@1\nnine\tc|copy\tr|c\tc|unheard_of\tt|a	number	1	other	nine	Edit	false	2
+@9\nnine\tt|b\tc|copy	nine	0	same		Edit	false	2
+@9\nnine\tt|b\tt|b\tc|unheard_of	number	0	same	nine	Remove	true	1
+@1\nnine\tc|copy\tc|unheard_of	nine	0	same	nine	Edit	false	2
+@1\nnine\tt|a\tr|c\tc|unheard_of\tt|a	nine	1	same		Edit	false	0
+@1\nnine\tt|a\tt|b	nine	1	other	nine	Remove	false	1
+@1\nnine	number	2	other	number	ToFront	true	0
+@9\nnine\tc|copy\tc|unheard_of\tr|c	none	2	same		Edit	false	0
+@1\nnine	number	2	same	number	ToFront	false	1
+@9\nnine\tc|unheard_of\tr|c	nine	2	same	nine	Edit	false	1
+@1\nnine\tc|copy\tc|unheard_of	number	1	same	nine	Edit	false	2
+@1\nnine\tt|b\tt|a\tc|unheard_of	number	2	same		Edit	true	1
+@1\nnine\tt|b\tt|a\tc|unheard_of	nine	1	other	number	Edit	false	1
+@9\nnine\tc|copy	number	3	same	number	ToFront	false	1
+@1\nnine\tt|b	nine	2	same	number	ToFront	false	2
+@1\nnine\tt|b\tt|a	number	2	same	number	ToFront	false	1
+@1\nnine	nine	1	same		Edit	false	0
+@1\nnine	nine	2	same	nine	ToFront	false	0
+@1\nnine\tc|copy\tc|copy\tc|copy	number	1	same	nine	ToFront	false	1
+@1\nnine\tc|copy\tc|unheard_of	number	0	same	nine	ToFront	true	2
+@1\nnine\tt|a\tc|copy	nine	3	same	nine	Remove	false	0
+@9\nnine\tc|copy\tc|copy	nine	2	other	number	Remove	false	0
+@1\nnine\tr|c\tr|c\tt|a\tc|copy	nine	1	same	nine	ToFront	false	0
+@9\nnine\tr|c\tc|unheard_of	nine	3	same	nine	Remove	false	1
+@1\nnine	nine	1	same	nine	ToFront	false	1
+@1\nnine\tt|a\tr|c	nine	0	same	number	Edit	false	0
+@9\nnine	nine	1	other	nine	Edit	false	1
+@1\nnine\tt|b\tr|c\tc|copy	nine	2	same	nine	Edit	true	2
+@9\nnine\tr|c\tt|b	none	2	other	nine	Remove	false	0
+@1\nnine\tr|c\tt|a\tc|unheard_of\tr|c	nine	2	same	number	ToFront	false	0
+@9\nnine\tt|a\tt|a\tc|copy\tc|unheard_of	nine	1	same	number	Edit	false	2
+@1\nnine\tc|unheard_of	nine	0	same		Remove	true	0
+@1\nnine\tc|unheard_of\tt|a\tt|a\tt|a	none	1	other	nine	Edit	false	0
+@9\nnine\tc|unheard_of\tt|a\tt|b	nine	3	same		Remove	true	2
+@9\nnine\tt|a\tc|unheard_of\tt|a	nine	2	other		ToFront	false	0
+@1\nnine\tc|unheard_of\tt|a	nine	2	same	nine	Remove	true	1
+@9\nnine	number	2	same	nine	ToFront	false	0
+@1\nnine\tt|a	nine	0	other		ToFront	false	0
+@1\nnine\tr|c\tr|c\tr|c\tt|a	nine	1	same	number	ToFront	false	0
+@1\nnine	nine	3	same		ToFront	false	2
+@9\nnine\tt|b\tt|b	nine	1	same	nine	Remove	false	1
+@9\nnine\tc|copy\tr|c	nine	1	same	nine	Remove	false	1
+@1\nnine\tc|copy\tc|unheard_of\tr|c\tt|a	nine	0	same	nine	Edit	false	1
+@1\nnine	none	2	other		Edit	false	1
+@1\nnine\tc|unheard_of\tc|copy	nine	0	same	nine	Remove	false	0
+@1\nnine	nine	1	same	number	Remove	false	0
+@1\nnine\tr|c\tt|b	number	3	other	nine	Edit	false	2
+@1\nnine\tt|a	nine	2	same	nine	Remove	false	0
+@1\nnine\tc|copy\tt|b\tc|copy	number	2	same	nine	Remove	false	1
+@1\nnine\tc|copy\tc|unheard_of	number	3	same	nine	Remove	false	2
+@1\nnine\tt|a\tt|a\tt|a	nine	1	same	nine	Remove	false	1
+@9\nnine	none	2	same	number	ToFront	false	0
+@1\nnine	nine	2	same		Edit	false	0
+@9\nnine\tt|b\tt|a\tt|b	none	1	same		ToFront	false	2
+@1\nnine\tc|copy\tt|a\tc|copy\tc|unheard_of	none	3	other	nine	Edit	false	2
+@9\nnine\tc|copy\tt|b	nine	2	other	number	ToFront	false	0
+@1\nnine\tc|copy	none	3	same	number	Edit	false	2
+@1\nnine\tt|a\tc|copy\tc|copy\tt|b	nine	3	same	number	ToFront	true	0
+@1\nnine\tc|copy\tt|b	nine	1	same		ToFront	false	2
+@1\nnine\tr|c\tc|unheard_of\tr|c\tc|copy	nine	1	same		Edit	true	1
+@1\nnine	nine	3	same	nine	Edit	false	0
+@1\nnine\tt|b\tc|unheard_of\tr|c	nine	3	other		Remove	true	0
+@1\nnine\tr|c	nine	3	other	nine	ToFront	false	0
+@9\nnine\tc|copy\tr|c	number	3	same	number	Remove	false	1
+@1\nnine\tc|copy	nine	3	other	number	Edit	true	1
+@1\nnine\tt|a	none	1	same		Edit	true	2
+@1\nnine\tt|b\tr|c	nine	0	same	number	Edit	false	0
+@1\nnine	nine	3	other	nine	Remove	false	2
+@1\nnine\tt|a\tt|b\tc|unheard_of	nine	1	same	number	Edit	true	1
+@9\nnine\tr|c\tc|unheard_of\tr|c\tt|b	nine	1	other	number	ToFront	true	0
+@9\nnine\tr|c\tc|copy\tt|b\tt|a	number	2	same		ToFront	false	1
+@1\nnine\tc|unheard_of\tt|b\tc|unheard_of	nine	2	same	number	Remove	false	1
+@1\nnine\tc|copy\tt|a	nine	1	same	nine	ToFront	true	2
+@1\nnine\tc|unheard_of\tt|b\tt|a\tc|copy	nine	3	other	number	ToFront	false	2
+@9\nnine\tt|a	nine	1	same	number	Edit	false	0
+@1\nnine\tc|unheard_of\tt|a\tc|copy\tc|copy	nine	0	other		Edit	false	1
+@1\nnine\tr|c\tc|unheard_of\tt|b	number	2	same		Edit	false	0
+@1\nnine	number	2	same	number	Edit	false	2
+@1\nnine\tt|a	nine	2	other		Remove	false	0
+@9\nnine\tt|a\tt|b\tc|unheard_of	nine	2	same	nine	Edit	false	0
+@1\nnine\tr|c\tr|c\tc|unheard_of	nine	2	same	nine	ToFront	false	1
+@1\nnine	nine	0	same		Remove	false	1
+@1\nnine\tc|unheard_of\tt|a\tt|b\tc|unheard_of	number	2	same	number	Remove	false	1
+@9\nnine\tt|b\tc|copy\tt|a	number	0	same		Remove	false	1
+@9\nnine\tt|a	nine	2	same	nine	ToFront	true	1
+@1\nnine\tc|unheard_of\tt|a\tc|unheard_of	nine	3	same	nine	ToFront	false	1
+@1\nnine\tc|copy\tc|copy\tc|copy\tc|unheard_of	number	0	other	nine	ToFront	false	1
+@9\nnine\tc|unheard_of\tt|a\tr|c\tr|c	nine	0	same	nine	Remove	true	2
+@1\nnine\tc|unheard_of\tr|c\tc|copy	nine	0	same	nine	Edit	true	1
+@1\nnine\tt|b\tc|copy	nine	1	same	number	Remove	false	0
+@1\nnine\tc|unheard_of\tt|a\tt|a	nine	3	other	number	Remove	false	0
+@1\nnine\tr|c\tc|copy\tt|b	number	0	same		Edit	false	1
+@1\nnine\tc|copy	nine	2	other		Edit	false	1
+@1\nnine\tt|a\tc|copy	nine	0	same	nine	Edit	true	2
+@1\nnine\tc|unheard_of\tr|c	none	0	same	nine	ToFront	false	2
+@1\nnine\tt|b\tt|a\tt|a\tt|a	number	2	same	number	ToFront	false	0
+@9\nnine\tc|unheard_of\tc|unheard_of\tt|b\tc|unheard_of	none	2	same		ToFront	false	0
+@1\nnine\tr|c\tt|b\tr|c\tt|a	nine	1	same	nine	Remove	false	0
+@9\nnine\tt|a\tr|c\tt|a\tt|a	nine	3	same		Edit	false	0
+@1\nnine\tt|a\tc|unheard_of\tt|a\tc|copy	number	1	other		ToFront	false	0
+@9\nnine\tc|unheard_of\tc|copy\tc|unheard_of	nine	0	other	number	Remove	false	1
+@1\nnine\tt|b	none	0	other	nine	ToFront	false	1
+@1\nnine\tc|unheard_of\tc|copy\tc|copy\tc|copy	nine	2	other	number	Edit	true	1
+@1\nnine\tt|b\tc|copy	number	1	same	nine	ToFront	false	2
+@9\nnine	nine	3	other	number	ToFront	true	1
+@9\nnine\tt|a\tt|a\tr|c\tc|copy	none	0	same	number	ToFront	false	1
+@1\nnine\tr|c	nine	3	same	nine	Remove	true	0
+@1\nnine	nine	2	same	nine	Remove	false	2
+@1\nnine\tt|b\tc|unheard_of\tc|copy	nine	2	other		Edit	false	0
+@1\nnine\tc|unheard_of\tt|a\tt|a\tt|b	nine	0	same	nine	ToFront	false	2
+@1\nnine	nine	0	same		Remove	true	0
+@1\nnine	nine	2	other	number	Remove	false	0
+@1\nnine	number	2	same	nine	Edit	false	0
+@1\nnine\tr|c	nine	2	same	nine	ToFront	false	1
+@1\nnine	nine	1	other	number	Remove	true	1
+@9\nnine\tc|unheard_of	number	3	same	number	Edit	false	1
+@9\nnine\tc|copy\tc|unheard_of\tt|a	none	2	same	nine	ToFront	false	1
+@1\nnine	nine	1	same	nine	Remove	false	2
+@1\nnine	nine	1	same	nine	Remove	false	1
+@1\nnine	none	2	other	number	Remove	false	1
+@9\nnine\tt|a\tt|b\tr|c	none	3	same	nine	Remove	false	0
+@1\nnine\tc|unheard_of\tt|a\tt|a	none	1	other	nine	Remove	false	2
+@9\nnine\tr|c\tt|a\tt|b\tc|unheard_of	nine	0	other	nine	Remove	false	0
+@1\nnine\tr|c\tt|b\tt|b\tt|b	nine	1	other	nine	Edit	false	2
+@1\nnine\tc|unheard_of	nine	3	same	nine	Edit	false	1
+@1\nnine\tt|a\tt|b\tt|b\tc|copy	number	0	same		Edit	false	1
+@1\nnine\tt|a	none	3	other		Remove	false	0
+@1\nnine\tc|unheard_of\tc|copy	none	2	other	number	ToFront	false	1
+@1\nnine	nine	1	other	nine	Edit	true	2
+@1\nnine	number	3	same	nine	Edit	false	0
+@9\nnine\tr|c	nine	0	same	number	Edit	true	2
+@9\nnine\tc|unheard_of	number	0	same	number	ToFront	false	0
+@1\nnine\tr|c\tr|c	number	1	same	number	Remove	false	1
+@1\nnine\tr|c\tc|unheard_of\tt|b\tr|c	none	0	same		ToFront	true	0
+@1\nnine\tc|unheard_of\tr|c\tt|b	number	0	other	number	Remove	true	0
+@1\nnine\tc|copy\tt|a\tc|unheard_of\tc|unheard_of	number	2	other	nine	Edit	true	2
+@1\nnine\tt|a\tt|b\tc|unheard_of	nine	0	same	nine	Remove	false	1
+@9\nnine\tc|copy\tr|c	number	3	other	number	Remove	false	0
+@1\nnine\tr|c\tt|a	nine	2	same	number	Edit	false	0
+@1\nnine\tc|copy\tc|unheard_of	none	1	same	nine	Remove	false	1
+@9\nnine	none	0	same		ToFront	false	2
+@1\nnine	nine	1	other	nine	Remove	false	2
+@1\nnine	nine	0	same	nine	Remove	false	0
+@1\nnine\tc|unheard_of	nine	0	same	nine	Edit	false	2
+@9\nnine\tr|c\tt|b\tt|b	none	0	other	number	Remove	false	0
+@1\nnine\tr|c\tc|copy\tr|c\tc|copy	nine	2	other	nine	ToFront	false	1
+@1\nnine\tt|b	nine	3	same	nine	Remove	false	0
+@1\nnine\tr|c\tt|a\tt|b\tt|a	nine	3	same	nine	Remove	false	0
+@1\nnine\tc|copy\tc|copy\tc|unheard_of\tc|unheard_of	none	2	same	nine	Edit	false	1
+@1\nnine\tt|b\tt|a	nine	0	same	nine	Remove	false	2
+@1\nnine	none	0	same		Edit	false	0
+@9\nnine\tc|copy	nine	0	other	number	ToFront	false	0
+@1\nnine	none	0	other		Edit	false	0
+@1\nnine\tt|b	none	3	same		Edit	true	1
+@1\nnine\tc|copy	nine	1	other	nine	ToFront	true	1
+@9\nnine\tr|c\tt|b\tt|a	none	1	same	nine	ToFront	false	0
+@1\nnine	nine	3	same	nine	Edit	false	0
+@1\nnine	none	1	other	nine	ToFront	true	0
+@9\nnine\tc|copy\tt|b\tc|unheard_of\tc|unheard_of	number	3	other	nine	Remove	false	1
+@1\nnine\tt|a\tc|unheard_of\tt|b\tr|c	nine	1	other	number	Remove	false	0
+@1\nnine\tc|copy\tc|copy	none	2	same	nine	Remove	true	2
+@9\nnine\tt|b\tc|copy\tt|b\tc|copy	nine	3	same	nine	ToFront	false	2
+@1\nnine\tc|copy\tt|b\tt|b	none	2	other	number	Remove	false	0
+@1\nnine\tt|a\tt|b\tc|unheard_of\tr|c	number	0	same	number	Remove	false	0
+@9\nnine\tc|copy\tc|copy	number	1	same	nine	Edit	false	1
+@9\nnine\tc|copy\tc|unheard_of	nine	3	same		ToFront	true	2
+@1\nnine\tr|c\tr|c	number	2	other	number	Remove	false	1
+@1\nnine\tc|copy\tt|b\tc|unheard_of\tt|a	nine	3	same		Remove	false	1
+@1\nnine\tt|b\tt|b	none	1	other	nine	Remove	false	1
+@1\nnine\tt|b\tc|copy\tt|b	nine	0	other		Remove	false	2
+@1\nnine	none	0	same	nine	ToFront	false	2
+@1\nnine\tt|a\tc|copy\tt|b\tc|unheard_of	number	1	same	nine	Remove	false	2
+@1\nnine\tc|copy	nine	3	same	nine	Remove	true	1
+@9\nnine\tt|a\tr|c\tc|copy\tt|b	number	3	same	nine	Edit	false	1
+@1\nnine\tt|a	nine	3	other	nine	Remove	false	2
+@1\nnine\tr|c	nine	1	same	nine	Edit	false	2
+@1\nnine	number	1	other		Edit	false	1
+@1\nnine\tt|b\tt|a	none	1	same		Remove	false	0
+@1\nnine	nine	2	same	nine	Remove	false	2
+@9\nnine\tc|unheard_of\tt|b\tt|a	nine	0	other	nine	ToFront	true	1
+@1\nnine\tr|c\tr|c	number	2	other	number	ToFront	false	0
+@1\nnine	nine	1	other	nine	Remove	false	1
+@9\nnine\tc|copy\tt|a\tt|b\tc|copy	number	0	same		ToFront	false	2
+@1\nnine	nine	0	same		Remove	true	0
+@1\nnine\tc|copy\tc|copy	none	3	same	nine	Edit	false	1
+@9\nnine\tt|a	nine	2	other	number	ToFront	false	1
+@1\nnine\tc|unheard_of\tt|a\tr|c	nine	1	same		Edit	false	0
+@1\nnine\tt|b\tc|copy\tc|copy\tc|unheard_of	nine	1	other	nine	Edit	false	0
+@1\nnine\tt|a\tc|unheard_of	number	0	same	nine	Edit	false	0
+@1\nnine\tt|a\tt|a\tt|a	nine	1	same	nine	ToFront	true	1
+@1\nnine\tr|c\tc|unheard_of	nine	2	same	nine	Remove	true	2
+@1\nnine\tc|unheard_of\tt|b\tr|c	nine	0	same	number	Edit	false	0
+@1\nnine\tt|a	nine	1	same	nine	Edit	false	1
+@1\nnine\tc|copy\tc|copy\tr|c\tc|copy	nine	3	same		Edit	true	0
+@9\nnine\tc|copy\tc|unheard_of\tc|copy	nine	1	same		Remove	false	2
+@9\nnine\tt|b\tr|c	nine	1	same	nine	Edit	false	0
+@9\nnine\tt|a\tr|c	number	1	same		Edit	false	1
+@9\nnine\tc|copy\tt|a\tr|c\tt|b	nine	1	same		Remove	false	2
+@9\nnine\tc|unheard_of\tt|a\tt|a\tr|c	nine	0	other	nine	ToFront	false	2
+@1\nnine\tc|unheard_of\tt|a\tc|unheard_of	none	1	same	nine	Edit	false	0
+@9\nnine\tc|unheard_of	nine	0	same	nine	Edit	false	0
+@9\nnine\tc|unheard_of	nine	0	same	number	Edit	false	0
+@1\nnine\tt|b\tc|unheard_of	none	2	same	nine	Edit	false	0
+@9\nnine\tc|unheard_of	number	0	same	number	Edit	false	1
+@1\nnine\tc|unheard_of\tt|a\tt|b\tc|unheard_of	nine	3	same	number	Edit	false	1
+@1\nnine\tt|b	nine	1	same	nine	Edit	false	0
+@1\nnine\tt|a\tr|c\tc|unheard_of\tt|b	nine	0	same		Remove	false	2
+@1\nnine	number	2	other	number	Edit	false	2
+@1\nnine\tt|b\tc|unheard_of\tt|a	nine	2	same	nine	Edit	false	2
+@1\nnine\tc|copy\tt|a\tt|a	nine	3	same	number	ToFront	false	2
+@1\nnine\tc|copy\tr|c	nine	3	other	nine	ToFront	true	2
+@1\nnine\tr|c	nine	3	same	nine	Remove	false	0
+@1\nnine\tt|b	number	3	same	number	Edit	false	2
+@1\nnine\tr|c	nine	2	other		ToFront	false	2
+@1\nnine\tt|a	number	1	same	number	Remove	false	0
+@1\nnine	nine	1	same	nine	ToFront	false	2
+@1\nnine\tc|copy\tt|a\tt|a	nine	2	other		ToFront	true	2
+@1\nnine\tt|a\tr|c	nine	0	same	nine	Remove	false	1
+@1\nnine	nine	3	other	number	Remove	true	0
+@1\nnine	nine	1	same	nine	Remove	false	0
+@9\nnine\tt|b\tc|unheard_of	none	0	other		Edit	false	2
+@1\nnine\tc|unheard_of\tr|c	nine	1	same	nine	ToFront	false	0
+@1\nnine\tt|a\tc|copy\tc|unheard_of\tc|copy	none	0	other	nine	Edit	false	1
+@9\nnine\tc|unheard_of\tc|copy\tt|a	none	2	same	nine	ToFront	true	2
+@1\nnine\tc|copy\tc|copy\tr|c	number	2	same	number	Edit	false	1
+@9\nnine	none	2	same	nine	ToFront	false	0
+@1\nnine\tr|c\tc|copy\tc|unheard_of	nine	1	other	nine	Edit	false	1
+@9\nnine\tr|c\tr|c	number	1	same	nine	ToFront	false	1
+@9\nnine\tc|unheard_of\tt|b\tt|b	nine	0	other	number	Edit	false	0
+@9\nnine\tc|unheard_of\tt|b\tt|a	number	3	other		Edit	true	1
+@1\nnine\tc|unheard_of\tc|unheard_of\tc|unheard_of\tr|c	number	1	same	number	ToFront	true	2
+@1\nnine\tt|a\tc|copy\tt|b\tr|c	nine	2	same	nine	ToFront	true	1
+@9\nnine\tc|copy\tc|unheard_of\tt|a\tr|c	nine	0	same	number	ToFront	false	2
+@1\nnine\tt|a\tc|unheard_of\tc|copy\tc|copy	nine	1	same		Edit	true	0
+@1\nnine\tc|copy\tc|copy	nine	2	other		ToFront	false	0
+@1\nnine\tt|a\tc|unheard_of\tc|copy	nine	2	other	nine	ToFront	false	2
+@1\nnine	nine	3	same	nine	Edit	false	0
+@1\nnine\tt|a	nine	1	other		ToFront	false	2
+@1\nnine	number	2	same	nine	Edit	false	0
+@1\nnine	none	2	same	nine	Remove	false	0
+@9\nnine\tr|c	nine	0	other	nine	ToFront	false	1
+@1\nnine\tc|copy\tt|a	nine	1	other		Remove	false	1
+@1\nnine\tc|unheard_of\tt|b\tc|copy\tc|unheard_of	number	1	other	nine	Edit	true	0
+@1\nnine\tc|unheard_of\tt|b\tc|unheard_of	nine	2	other		Edit	false	1
+@1\nnine\tr|c\tt|b\tt|a\tt|b	none	0	same	number	Edit	false	0
+@1\nnine\tt|a\tr|c\tt|b\tt|a	nine	1	same	nine	ToFront	true	2
+@9\nnine\tt|a\tr|c\tt|a	nine	3	same	nine	Remove	false	2
+@9\nnine\tc|copy\tt|a	nine	0	same	nine	ToFront	false	1
+@9\nnine\tt|b	nine	0	same		ToFront	false	0
+@1\nnine\tr|c\tt|b	none	1	other	number	Edit	false	2
+@1\nnine\tc|unheard_of\tt|a	number	1	other	nine	Remove	false	1
+@1\nnine\tc|copy	nine	1	other	nine	Remove	false	2
+@9\nnine\tr|c\tt|b\tr|c	number	2	same		Remove	false	0
+@1\nnine	nine	2	same		Edit	false	1
+@1\nnine	nine	2	other	number	Edit	false	2
+@1\nnine\tc|unheard_of	nine	0	same	number	Remove	false	2
+@1\nnine\tc|unheard_of\tc|unheard_of\tt|b\tr|c	nine	2	same	nine	ToFront	false	1
+@1\nnine\tt|a\tc|copy	nine	3	same		Edit	false	2
+@1\nnine\tc|copy\tr|c\tc|unheard_of\tc|unheard_of	number	3	same		Remove	false	2
+@1\nnine\tt|b\tc|copy\tr|c\tt|a	none	1	same	number	Remove	false	1
+@1\nnine\tr|c\tc|copy\tt|a	none	3	same		ToFront	false	1
+@9\nnine\tt|b\tt|b\tc|unheard_of\tt|b	number	0	same	number	Edit	false	0
+@1\nnine\tr|c	number	0	same		Remove	false	1
+@1\nnine\tc|copy\tt|a	number	0	same	nine	Remove	true	1
+@1\nnine	number	2	same		Remove	false	1
+@9\nnine\tc|unheard_of\tc|unheard_of\tc|unheard_of\tc|unheard_of	none	0	same	nine	Edit	false	1
+@1\nnine\tt|b	nine	0	same	nine	ToFront	false	2
+@9\nnine\tc|copy	nine	2	same	number	Remove	false	2
+@9\nnine	nine	0	same	nine	ToFront	false	1
+@1\nnine\tc|copy\tc|unheard_of\tc|copy	nine	3	same	nine	Remove	false	1
+@1\nnine\tt|a\tr|c	nine	3	other		Remove	false	1
+@1\nnine	none	0	same		Edit	false	0
+@1\nnine\tr|c\tr|c	nine	0	same		Edit	false	2
+@1\nnine\tc|copy\tt|a	nine	1	other	nine	Edit	false	0
+@1\nnine\tt|a	number	0	same	nine	Edit	false	0
+@9\nnine\tc|unheard_of\tt|b\tr|c\tc|copy	none	1	same	nine	Edit	false	2
+@1\nnine\tc|unheard_of\tc|copy\tc|unheard_of	nine	0	same	nine	ToFront	false	0
+@1\nnine\tr|c\tr|c\tt|a\tr|c	number	0	same	nine	Edit	false	1
+@1\nnine\tt|b\tt|a\tc|unheard_of	none	2	other	nine	Edit	false	1
+@1\nnine\tc|unheard_of\tc|unheard_of	number	0	same	number	Remove	false	2
+@1\nnine	nine	1	other		Edit	false	2
+@1\nnine\tt|a\tc|unheard_of\tr|c\tc|unheard_of	nine	0	other		Remove	false	0
+@1\nnine\tr|c\tr|c\tr|c	none	1	other	nine	ToFront	false	1
+@1\nnine	nine	0	other	nine	Edit	false	2
+@1\nnine\tr|c\tt|b	nine	3	other	nine	Edit	false	2
+@1\nnine\tc|unheard_of\tc|unheard_of\tt|b\tc|unheard_of	number	1	same	nine	Edit	false	1
+@1\nnine\tt|b\tc|unheard_of\tt|a\tt|b	nine	1	other	nine	ToFront	false	0
+@9\nnine	none	3	other		Remove	false	2
+@1\nnine\tr|c\tt|a	none	3	same	nine	ToFront	false	1
+@1\nnine\tr|c\tt|b\tc|copy\tt|b	number	3	same	number	Edit	false	2
+@9\nnine\tc|unheard_of\tc|copy\tc|copy\tc|copy	none	3	same	nine	Edit	false	1
+@9\nnine	nine	2	same	nine	Edit	false	2
+@1\nnine\tc|unheard_of\tr|c	nine	3	same	nine	Edit	true	2
+@1\nnine\tt|b\tc|unheard_of	nine	2	same	number	Remove	false	2
+@1\nnine\tr|c\tc|unheard_of	none	0	other	nine	Remove	true	1
+@1\nnine\tr|c\tc|unheard_of\tc|copy\tt|b	none	3	same	nine	ToFront	false	0
+@9\nnine\tt|b\tc|copy\tc|unheard_of	nine	1	same		ToFront	false	0
+@9\nnine	none	3	same	nine	Edit	false	2
+@1\nnine\tt|b\tt|a	none	3	same		Edit	false	0
+@9\nnine	nine	3	same	number	ToFront	false	2
+@1\nnine\tt|b\tt|b	number	1	other	nine	Edit	false	0
+@1\nnine\tc|unheard_of\tt|a	none	3	same	nine	ToFront	true	0
+@1\nnine	nine	2	same	number	Remove	true	2
+@1\nnine\tc|unheard_of	none	3	same		Edit	false	2
+@1\nnine	number	0	same	number	ToFront	false	0
+@1\nnine\tc|copy\tc|copy	number	1	same	number	ToFront	false	2
+@9\nnine\tt|b	nine	1	same	nine	Edit	true	0
+@1\nnine\tc|unheard_of\tc|copy\tt|b\tc|copy	nine	0	same		ToFront	false	1
+@1\nnine\tt|a\tt|a	nine	3	other	nine	Edit	false	2
+@1\nnine\tc|unheard_of\tt|b\tr|c	nine	0	other	number	Edit	false	2
+@1\nnine\tt|a	none	0	same	nine	Remove	false	0
+@1\nnine\tt|a\tt|b\tr|c	nine	2	same	nine	Remove	false	1
+@1\nnine	nine	2	same	number	Remove	false	0
+@1\nnine\tt|a\tt|b\tt|b\tr|c	number	1	same	number	Remove	false	0
+@1\nnine\tt|b\tc|copy\tc|copy	none	2	same	number	ToFront	false	2
+@9\nnine\tr|c\tc|copy\tr|c	nine	1	same	number	Edit	false	1
+@1\nnine	number	1	same	nine	ToFront	true	1
+@1\nnine	nine	2	same		ToFront	false	0
+@9\nnine\tr|c\tc|copy	nine	3	other	nine	Remove	false	1
+@9\nnine\tc|unheard_of\tc|unheard_of\tt|a\tc|unheard_of	nine	0	other	number	Edit	true	0
+@9\nnine\tr|c\tc|copy\tt|a	number	0	same	number	Remove	false	1
+@1\nnine	nine	1	same		ToFront	false	0
+@9\nnine\tc|unheard_of\tr|c\tc|copy	none	2	same		Remove	false	1
+@1\nnine	nine	3	same	number	ToFront	false	0
+@1\nnine	nine	0	same		Edit	false	1
+@1\nnine\tc|unheard_of\tc|copy\tr|c\tc|unheard_of	nine	1	same	nine	Edit	false	2
+@1\nnine\tc|unheard_of\tc|copy\tt|b\tc|copy	nine	2	same		Edit	false	0
+@1\nnine\tc|unheard_of\tt|b\tr|c	number	1	other		ToFront	true	0
+@1\nnine\tc|unheard_of\tt|a\tc|unheard_of\tr|c	nine	1	other	nine	ToFront	true	2
+@1\nnine\tc|copy\tt|a	nine	1	same	number	Remove	false	0
+@1\nnine\tt|a\tr|c\tc|unheard_of	nine	3	same	nine	ToFront	false	0
+@1\nnine\tt|a\tt|b\tt|b\tt|a	nine	0	same	number	Remove	false	0
+@1\nnine\tc|unheard_of\tr|c	nine	3	same	nine	Edit	false	1
+@1\nnine\tc|unheard_of\tt|b\tr|c\tt|a	none	2	same		Edit	false	1
+@1\nnine	nine	2	same	nine	Remove	true	2
+@9\nnine\tr|c	nine	3	same	nine	ToFront	false	0
+@1\nnine\tc|unheard_of\tt|b	nine	1	other	number	Remove	false	2
+@1\nnine\tc|unheard_of\tt|b\tc|copy\tc|copy	number	2	other		Edit	false	2
+@1\nnine\tt|a\tt|b\tt|a	number	3	other		Edit	false	1
+@1\nnine\tc|unheard_of	number	1	same	nine	ToFront	false	0
+@1\nnine\tt|a\tt|b	number	0	same	number	Remove	true	2
+@1\nnine\tt|a	none	0	same		Remove	false	0
+@1\nnine\tc|copy\tt|b	nine	2	same	nine	Edit	false	1
+@1\nnine	none	2	same	nine	Remove	false	0
+@1\nnine\tc|unheard_of	nine	1	other	number	Edit	false	2
+@1\nnine	nine	0	other		ToFront	false	1
+@9\nnine\tt|b\tc|copy	nine	0	same	number	ToFront	false	1
+@1\nnine\tc|copy\tc|unheard_of\tt|a\tc|copy	nine	2	same	number	Edit	false	1
+@1\nnine\tt|a\tt|b\tt|b\tt|a	nine	3	same	number	ToFront	false	2
+@1\nnine\tr|c\tt|b	nine	0	same	nine	Remove	false	2
+@1\nnine\tt|b	number	3	same		Edit	false	1
+@1\nnine	nine	0	same	nine	Edit	false	0
+@1\nnine\tc|copy	nine	0	same	nine	Edit	false	2
+@1\nnine\tt|b\tt|b	nine	3	same	nine	ToFront	true	2
+@1\nnine	nine	1	same	nine	ToFront	false	1
+@1\nnine\tt|b\tr|c\tt|b\tt|a	number	3	same		Edit	false	1
+@9\nnine	nine	0	other	nine	Edit	true	2
+@9\nnine\tc|copy\tt|a\tc|unheard_of	number	1	other		Remove	false	0
+@1\nnine	nine	3	same		Remove	false	2
+@1\nnine	nine	1	same		Edit	false	1
+@1\nnine\tt|b\tc|unheard_of\tr|c\tc|unheard_of	none	0	same	nine	Edit	false	1
+@1\nnine\tc|copy\tc|copy	number	0	same	number	Edit	false	0
+@1\nnine\tr|c\tc|unheard_of	nine	0	other	nine	Edit	false	0
+@9\nnine\tr|c\tt|a\tt|b\tr|c	nine	2	other	number	Remove	true	1
+@9\nnine\tt|b\tc|copy\tt|a	number	2	same	number	ToFront	false	2
+@1\nnine\tr|c\tc|unheard_of	none	3	same		Remove	false	0
+@1\nnine	number	1	other	nine	Edit	false	0
+@1\nnine	nine	2	same	nine	Remove	false	2
+@1\nnine\tc|unheard_of\tt|a	nine	3	same		Edit	true	1
+@1\nnine\tt|b	nine	2	same	number	Remove	false	0
+@1\nnine	nine	1	same		Edit	true	1
+@9\nnine\tt|b\tr|c\tc|copy	nine	1	same	nine	ToFront	false	2
+@9\nnine\tc|copy	nine	0	same	nine	Remove	false	2
+@1\nnine\tr|c	nine	1	same	number	ToFront	false	2
+@1\nnine\tt|b\tr|c\tr|c\tr|c	number	0	same	nine	Edit	false	1
+@1\nnine\tc|unheard_of\tt|b\tt|a	number	0	other	nine	ToFront	false	1
+@1\nnine\tc|copy\tc|copy\tt|b	nine	3	same		Edit	true	2
+@1\nnine	nine	2	same		Remove	false	2
+@1\nnine\tt|a	nine	1	other	nine	Edit	false	0
+@1\nnine\tc|copy	number	1	same		Edit	true	0
+@1\nnine\tr|c\tc|unheard_of\tc|unheard_of	none	2	same	nine	Remove	false	2
+@1\nnine\tt|b	nine	1	same	nine	ToFront	false	1
+@1\nnine\tr|c\tt|b	number	2	same	number	Remove	false	0
+@1\nnine\tc|copy\tc|copy\tc|unheard_of\tt|b	none	1	other	nine	ToFront	true	0
+@1\nnine\tr|c	number	1	other		ToFront	false	0
+@1\nnine	nine	1	same	number	Remove	false	0
+@9\nnine\tt|b\tt|b\tc|unheard_of	nine	1	same	nine	ToFront	false	0
+@9\nnine\tc|unheard_of\tr|c\tt|a	number	3	same	nine	ToFront	false	2
+@9\nnine\tt|a\tt|b	nine	3	same	number	Remove	true	2
+@1\nnine\tc|unheard_of\tr|c\tt|b	none	2	same		Edit	true	2
+@9\nnine\tc|copy\tc|copy\tc|copy\tt|a	nine	0	same	number	Edit	false	2
+@1\nnine\tc|copy	none	2	same		Remove	false	2
+@1\nnine\tc|unheard_of\tc|copy\tt|a\tt|b	none	3	other	nine	ToFront	true	0
+@1\nnine\tt|a\tc|copy\tt|a\tc|copy	nine	0	same	nine	Edit	false	0
+@1\nnine\tr|c\tc|copy\tt|b\tr|c	number	1	other	nine	ToFront	false	0
+@1\nnine\tc|copy	nine	2	same	nine	Remove	false	0
+@1\nnine\tc|copy\tc|unheard_of\tr|c	none	3	same	nine	Remove	false	0
+@9\nnine\tt|a\tc|unheard_of	nine	1	same		Edit	false	2
+@1\nnine\tr|c\tr|c\tc|copy	nine	0	same		Remove	false	2
+@1\nnine\tr|c\tc|unheard_of\tc|unheard_of	none	0	other	number	Edit	true	2
+@1\nnine\tt|b\tr|c\tc|copy	nine	1	other	nine	ToFront	false	0
+@9\nnine\tt|b\tr|c	none	1	same		ToFront	false	1
+@1\nnine\tc|unheard_of\tc|unheard_of\tr|c	none	2	other	nine	Edit	false	1
+@1\nnine\tc|copy\tc|copy\tr|c\tc|unheard_of	number	3	same	nine	ToFront	false	1
+@9\nnine\tt|b\tc|copy\tc|unheard_of\tt|b	none	0	same	number	ToFront	true	0
+@1\nnine\tc|copy\tt|b\tt|b\tt|b	number	0	other	number	ToFront	false	0
+@1\nnine\tr|c	nine	0	other	nine	Edit	false	2
+@1\nnine\tc|copy\tr|c	number	0	other	number	Edit	true	1
+@9\nnine\tt|a\tc|copy\tt|a\tc|unheard_of	nine	2	same	nine	Edit	true	2
+@1\nnine	number	0	same		Edit	true	1
+@9\nnine\tt|b\tc|unheard_of	nine	3	same	nine	Remove	false	1
+@1\nnine\tc|copy\tr|c\tt|a	number	3	same	number	Edit	false	2
+@1\nnine\tr|c	nine	2	other	nine	Remove	false	2
+@1\nnine	none	2	same	nine	ToFront	false	2
+@9\nnine\tt|a\tr|c	none	0	same	nine	ToFront	true	1
+@1\nnine\tt|b\tt|b	none	0	same	number	Edit	false	0
+@9\nnine\tc|copy\tt|b	nine	1	same	number	ToFront	false	2
+@1\nnine\tt|b\tr|c	nine	3	same		Edit	false	2
+@9\nnine\tr|c\tr|c\tt|b	nine	1	same	nine	Remove	true	0
+@1\nnine	number	3	same		ToFront	false	2
+@9\nnine	nine	3	same	nine	Edit	false	0
+@1\nnine\tt|b	number	0	same	nine	Edit	false	1
+@9\nnine\tr|c\tc|copy\tr|c	nine	0	same		Remove	false	1
+@1\nnine\tc|unheard_of\tt|b	nine	0	same	nine	Remove	false	2
+@1\nnine\tr|c\tt|b	nine	3	same	nine	ToFront	false	0
+@9\nnine	number	1	same	nine	Edit	false	2
+@1\nnine\tt|a\tt|a\tr|c	none	3	same	number	Remove	false	2
+@1\nnine\tc|unheard_of	nine	2	same		Remove	false	1
+@1\nnine\tr|c\tc|copy	number	1	same		ToFront	true	0
+@9\nnine\tt|a	nine	1	same	nine	Remove	false	1
+@1\nnine\tr|c\tc|unheard_of\tt|b\tt|b	none	2	same		ToFront	false	1
+@1\nnine\tt|a	none	3	same	nine	Edit	false	1
+@1\nnine\tc|unheard_of\tt|a\tc|copy\tc|copy	nine	3	other	nine	Edit	false	1
+@1\nnine	none	2	same	nine	Remove	true	0
+@1\nnine	nine	1	other	nine	ToFront	false	1
+@9\nnine\tc|unheard_of\tc|copy	number	1	same		Edit	true	2
+@1\nnine\tt|a\tr|c\tc|copy	none	0	other		ToFront	false	0
+@1\nnine\tt|b\tc|unheard_of	number	2	same	nine	Edit	true	1
+@1\nnine	none	2	same	number	Remove	false	1
+@1\nnine	none	1	same		Edit	false	1
+@1\nnine	number	3	same	nine	Remove	true	1
+@9\nnine\tc|copy\tt|b\tc|copy	number	1	other	number	ToFront	false	1
+@9\nnine\tr|c	none	1	same	nine	Edit	false	1
+@1\nnine\tt|a\tc|unheard_of\tc|copy\tc|unheard_of	nine	2	same	nine	ToFront	false	1
+@1\nnine	nine	2	same	nine	ToFront	false	0

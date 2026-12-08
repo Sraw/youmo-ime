@@ -44,6 +44,9 @@ class PunctuationMaps(
     companion object {
         const val DIR = "punctuation"
 
+        /** How an edited table's path under the data directory begins. */
+        const val EDITED = "$DIR/punc.mb."
+
         /** Whether none is left; unknown when the directory cannot be listed. */
         fun dropEdited(dataDir: File): Boolean {
             val dir = File(dataDir, DIR)

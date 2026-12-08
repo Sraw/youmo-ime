@@ -97,11 +97,11 @@ object ThemeSeparators {
         }
     }
 
-    /** Each replacing the phone's of its name; a 0.6.1+ backup brings its packs as they were. */
+    /** Each replacing the phone's of its name; a 0.6.1+ backup brings its packs as they were. [to]: where a restore has it written, to be put in place with the rest. */
     @Synchronized
-    fun restoredBeforeSeparator(names: Collection<String>) {
+    fun restoredBeforeSeparator(names: Collection<String>, to: File = restoredFile()) {
         // added to: two old backups restored without a start between
-        if (names.isNotEmpty()) writeRestored(readRestored() + names)
+        if (names.isNotEmpty()) writeRestored(readRestored() + names, to)
     }
 
     /** Imported (placed): no longer an old backup's, as written. */
@@ -113,8 +113,7 @@ object ThemeSeparators {
 
     private fun readRestored() = restoredFile().takeIf { it.exists() }?.readLines()?.filter { it.isNotEmpty() }.orEmpty()
 
-    private fun writeRestored(names: List<String>) {
-        val file = restoredFile()
+    private fun writeRestored(names: List<String>, file: File = restoredFile()) {
         if (names.isEmpty()) {
             file.delete()
             return

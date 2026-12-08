@@ -10,12 +10,17 @@ class WatchedEditor(private val inner: InputEditor, private val changed: () -> U
     private var quiet = 0
 
     fun <T> quietly(block: () -> T): T {
-        quiet++
+        quiet(true)
         try {
             return block()
         } finally {
-            quiet--
+            quiet(false)
         }
+    }
+
+    /** [quietly] as a pair: every true is followed by its false. */
+    fun quiet(on: Boolean) {
+        quiet += if (on) 1 else -1
     }
 
     /** A change made past it (a menu action, a key event). */

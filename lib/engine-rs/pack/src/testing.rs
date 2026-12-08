@@ -10,7 +10,7 @@ pub fn stored_zip(files: &[(&str, &[u8])]) -> Vec<u8> {
     for (name, data) in files {
         let local_at = out.len() as u32;
         let extra = [0u8; 5];
-        let crc = crate::zipstream::crc32_update(0, data);
+        let crc = youmo_zip::crc32_update(0, data);
         let header = |sig: u32, out: &mut Vec<u8>, central: bool| {
             out.extend_from_slice(&sig.to_le_bytes());
             if central {
@@ -81,7 +81,7 @@ pub fn b64(s: &str) -> Vec<u8> {
 pub fn any_zip(files: &[(&str, &[u8])], deflate: bool, descriptor: bool) -> Vec<u8> {
     let mut out = Vec::new();
     for (name, data) in files {
-        let crc = crate::zipstream::crc32_update(0, data);
+        let crc = youmo_zip::crc32_update(0, data);
         let body = if deflate { miniz_oxide::deflate::compress_to_vec(data, 6) } else { data.to_vec() };
         let (flags, method): (u16, u16) = (if descriptor { 8 } else { 0 }, if deflate { 8 } else { 0 });
         out.extend_from_slice(&0x0403_4b50u32.to_le_bytes());

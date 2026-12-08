@@ -6,12 +6,13 @@ package org.fcitx.fcitx5.android.input
 
 import android.view.KeyEvent
 import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.engine.rs.RustHardwareKeys
 import org.fcitx.fcitx5.android.input.hardware.HardwareKeys
 import org.fcitx.fcitx5.android.input.hardware.HardwareShortcuts
 import timber.log.Timber
 
 /**
- * The decisions are [HardwareKeys]'; what it does to fcitx is [post]ed. [inTextField]: not one of raw keys
+ * The decisions are [RustHardwareKeys]'; what it does to fcitx is [post]ed. [inTextField]: not one of raw keys
  * (`EditorInfo.isTypeNull`).
  */
 class HardwareKeyboard(
@@ -20,7 +21,7 @@ class HardwareKeyboard(
     private val shortcutsOn: () -> Boolean,
 ) {
 
-    private val keys = HardwareKeys(object : HardwareKeys.Port {
+    private val keys = RustHardwareKeys(object : HardwareKeys.Port {
         override val shortcutsOn get() = this@HardwareKeyboard.shortcutsOn()
         override val inTextField get() = this@HardwareKeyboard.inTextField()
         override fun post(job: suspend HardwareKeys.Host.() -> Unit) = this@HardwareKeyboard.post { Host(this).job() }

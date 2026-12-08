@@ -24,6 +24,7 @@ import org.fcitx.fcitx5.android.input.candidates.floating.FloatingCandidatesOrie
 import org.fcitx.fcitx5.android.input.floating.FloatingKeyboard
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingPause
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
+import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
@@ -49,12 +50,28 @@ import org.fcitx.fcitx5.android.input.keys.ScrollListStore
 import org.fcitx.fcitx5.android.input.layout.RenamedKeys
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.popup.EmojiModifier
-import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.input.shortcut.SwipeMigration
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.utils.appContext
 import timber.log.Timber
 
 class AppPrefs(private val sharedPreferences: SharedPreferences) {
+
+    /** For a restore, which writes it by the keys alone. */
+    internal fun store() = (sharedPreferences as? HeldStore)?.store ?: sharedPreferences
+
+    /** [block], which may replace the settings' file, with every write before it on disk and none after it; where it throws, or [goesOn], the settings are written again. */
+    internal fun <T> held(goesOn: (T) -> Boolean = { false }, block: () -> T): T {
+        val store = sharedPreferences as? HeldStore
+        store?.hold(true)
+        var released = true
+        try {
+            awaitWritten()
+            return block().also { released = goesOn(it) }
+        } finally {
+            if (released) store?.hold(false)
+        }
+    }
 
     inner class Internal : ManagedPreferenceInternal(sharedPreferences) {
         val firstRun = bool("first_run", true)
@@ -774,7 +791,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
      * over (a restore) after a write of another thread (R26 F8423).
      */
     fun awaitWritten() {
-        sharedPreferences.edit(commit = true) {}
+        store().edit(commit = true) {}
     }
 
     fun <T : ManagedPreferenceProvider> registerProvider(
@@ -925,9 +942,10 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         // stored as another type (a bad backup): read as unset, never a crash at every start
         fun storedString(key: String) = runCatching { sp.getString(key, null) }.getOrNull()
         if (!KeyLists.needsMigration(storedKeyLists())) return
-        val moved = KeyListsMigration.migrate(storedString(POPUP_OVERRIDES), storedString(T9_SYMBOLS))
+        // not migrated: as they are till a start that can
+        val moved = KeyListsCache.migrated(KeyListsCache.Old(storedString(POPUP_OVERRIDES), storedString(T9_SYMBOLS)), storedString(T9_LETTERS)) ?: return
         moved.lost.forEach { Timber.i("long press not kept: %s", it) }
-        sp.edit { putString(KEY_LISTS, KeyListsMigration.upgrade(moved.text, KeyListsCache.nineLettersOf(storedString(T9_LETTERS)))) }
+        sp.edit { putString(KEY_LISTS, moved.text) }
     }
 
     private fun copyOnce(copy: (String?, String?) -> Pair<String?, String?>) {
@@ -936,7 +954,8 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         if (lists == null && slots == null) return
         sharedPreferences.edit {
             lists?.let { putString(KEY_LISTS, it) }
-            slots?.let { putString(KEY_SWIPES, it) }
+            // none stored: 0.5's swipes wait for a start that can migrate them, and one stored would drop them there
+            slots?.takeIf { sharedPreferences.contains(KEY_SWIPES) }?.let { putString(KEY_SWIPES, it) }
         }
     }
 
@@ -957,32 +976,41 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
      * 0.6's slots, 上滑 and 下滑 and their places ([SwipeMigration]): what a swipe did on every key it
      * does after. Run while any of the old ones is stored (a 0.5 backup restored too) or the slots never
      * were; the old ones removed. 滑动 never set: 0.5's default on an upgrade ([PID] stored: a start ran
-     * before), the new one on a new install.
+     * before), the new one on a new install, stored without the library: at the next start it would pass for an upgrade.
      */
     private fun migrateSwipeSlots() {
         val sp = sharedPreferences
-        if (OLD_SWIPE.none(sp::contains) && sp.contains(KEY_SWIPES)) return
+        val old = OLD_SWIPE.any(sp::contains)
+        if (!old && sp.contains(KEY_SWIPES)) return
+        if (!old && !sp.contains(PID)) {
+            sp.edit { putString(KEY_SWIPES, SwipeSlots.Default.serialize()) }
+            return
+        }
         // each read as unset where it is stored as another type (a bad backup): never a crash at every start
         fun storedString(key: String) = runCatching { sp.getString(key, null) }.getOrNull()
         fun storedPosition(key: String, default: KeyMarkPosition) =
             storedString(key)?.let { v -> KeyMarkPosition.entries.firstOrNull { it.name == v } }?.at ?: default.at
         val layers = storedString(SWIPE_LAYERS)?.let { v -> SwipeLayersChoice.entries.firstOrNull { it.name == v } }?.layers
-        val moved = SwipeMigration.of(
-            layers,
-            upgraded = sp.contains(PID),
-            shortcuts = KeyShortcuts.parse(storedString(KEY_SHORTCUTS).orEmpty()),
-            symbolAt = storedPosition(PUNCTUATION_POSITION, KeyMarkPosition.TopRight),
-            shortcutAt = storedPosition(SHORTCUT_MARK_POSITION, KeyMarkPosition.TopLeft),
-        )
+        // the library not loaded, or its code panicked: the old ones wait for a start that can
+        val moved = runCatching {
+            RustKeySettings.swipes(
+                layers,
+                upgraded = sp.contains(PID),
+                shortcuts = storedString(KEY_SHORTCUTS).orEmpty(),
+                symbolAt = storedPosition(PUNCTUATION_POSITION, KeyMarkPosition.TopRight),
+                shortcutAt = storedPosition(SHORTCUT_MARK_POSITION, KeyMarkPosition.TopLeft),
+            )
+        }.onFailure { Timber.e(it, "the old swipes not migrated") }.getOrNull() ?: return
         // a 0.6 setting already there (set, then a 0.5 backup's old ones merged in by hand) is the user's newer
         val keep = sp.contains(KEY_SWIPES)
         sp.edit {
             if (!keep) {
-                putString(KEY_SWIPES, moved.slots.serialize())
-                if (!moved.up) putBoolean(SWIPE_UP, false)
-                if (!moved.down) putBoolean(SWIPE_DOWN, false)
-                if (moved.upAt != KeyMarks.At.TopRight) putString(SWIPE_UP_POSITION, KeyMarkPosition.of(moved.upAt).name)
-                if (moved.downAt != KeyMarks.At.TopLeft) putString(SWIPE_DOWN_POSITION, KeyMarkPosition.of(moved.downAt).name)
+                putString(KEY_SWIPES, moved.slots)
+                // one stored was set while the old ones waited: the user's newer
+                if (!moved.up && !sp.contains(SWIPE_UP)) putBoolean(SWIPE_UP, false)
+                if (!moved.down && !sp.contains(SWIPE_DOWN)) putBoolean(SWIPE_DOWN, false)
+                if (moved.upAt != KeyMarks.At.TopRight && !sp.contains(SWIPE_UP_POSITION)) putString(SWIPE_UP_POSITION, KeyMarkPosition.of(moved.upAt).name)
+                if (moved.downAt != KeyMarks.At.TopLeft && !sp.contains(SWIPE_DOWN_POSITION)) putString(SWIPE_DOWN_POSITION, KeyMarkPosition.of(moved.downAt).name)
             }
             OLD_SWIPE.forEach(::remove)
         }

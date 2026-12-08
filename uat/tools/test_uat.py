@@ -224,6 +224,23 @@ class ScreenTest(unittest.TestCase):
             uat.to_downloads(d, screen(None))
         self.assertEqual([], tapped)
 
+    def test_choose_taps_its_row_once_the_undo_bar_is_gone(self):
+        def screen(rid, text):
+            return uat.Screen(f'<hierarchy><window type="1"><node package="{uat.PKG}" resource-id="{uat.PKG}:id/{rid}" '
+                              f'text="{text}" bounds="[0,0][10,10]"/></window></hierarchy>')
+        bar, page, dialog = screen("snackbar_text", "已修改"), screen("title", "上滑"), screen("alertTitle", "左下")
+        d = uat.Device("5556")
+        shown, tapped_on = [bar, bar, page], []
+        d.screen = lambda: shown.pop(0) if len(shown) > 1 else shown[0]
+        d.tap = lambda xy, after=None: shown.__setitem__(slice(None), [page])
+
+        def tap_text(title, **kw):
+            tapped_on.append(list(shown))
+            shown[:] = [dialog]
+        d.tap_text = tap_text
+        uat.choose(d, "上滑图标位置", "左下")
+        self.assertEqual([[page]], tapped_on)
+
     def test_the_prefs_file_keeps_the_other_settings_and_escapes_what_it_writes(self):
         old = ("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n"
                '    <string name="note">a &amp; b\n\nc &lt;d&gt;</string>\n'

@@ -1,4 +1,4 @@
-// A scene's ops drawn on an ArkUI canvas as the app's ScenePainter draws them: the port of keyboard-scene's web
+// A scene's ops drawn on an ArkUI canvas as the app's ScenePainter draws them: the port of web/theme-maker's
 // CanvasPainter. A blur is the shadow of the shape put far off, as there. What the web lays on a layer (a fill less a
 // hole, an inner shadow's ring) is one even-odd path here; a translucent text outline laid over its fill and the theme's
 // picture without its file are not drawn: their stand-ins, logged once. A theme's images and fonts come from its PaintAssets.
@@ -158,7 +158,7 @@ function hasSize(b: Box): boolean {
   return b.right > b.left && b.bottom > b.top;
 }
 
-// web NineSliceCut.of
+// web/theme-maker's nineSliceCut (canvas.js)
 function nineSliceCut(srcW: number, srcH: number, insets: number[], pxPerDp: number, target: Box,
   density: number): Piece[] {
   const left = insets[0];

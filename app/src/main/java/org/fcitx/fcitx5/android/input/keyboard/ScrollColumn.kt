@@ -31,7 +31,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import kotlin.math.abs
 import kotlin.math.max
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -41,6 +40,8 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustScrollMenu
+import org.fcitx.fcitx5.android.engine.rs.RustScrollTouch
 import org.fcitx.fcitx5.android.input.AutoScaleTextView
 import org.fcitx.fcitx5.android.input.bar.BarIconDrawables
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
@@ -139,15 +140,12 @@ internal class ScrollColumn(
 
     private var shown: List<Label> = emptyList()
 
-    /**
-     * The labels read again, a press on a changed list cancelled. [anew]: another list, from its start; [typing]: the
-     * syllables, from their start when they change. A list edited in place keeps its place, the layout pass clamping it.
-     * [sameItems]: only how they read changed (the marks), so a press keeps its item.
-     */
-    fun refresh(anew: Boolean = false, typing: Boolean = false, sameItems: Boolean = false) {
+    /** The labels read again, a press on a changed list cancelled; the layout pass clamps the place of one edited. */
+    fun refresh(list: ScrollRefresh) {
+        val anew = list.anew
         val now = labels()
         val changed = now != shown
-        if (anew || changed && !sameItems) cancelPress()
+        if (list.cancelsPress(changed)) cancelPress()
         val was = shown
         shown = now
         while (items.childCount < now.size) items.addView(item(items.childCount))
@@ -156,7 +154,7 @@ internal class ScrollColumn(
             v.isVisible = i < now.size
             if (v.isVisible) label(v, i, now[i], anew || now[i] != was.getOrNull(i), anew)
         }
-        if (anew || typing && changed) toStart()
+        if (list.toStart(changed)) toStart()
     }
 
     fun toStart() = view.scrollTo(0, 0)
@@ -176,8 +174,7 @@ internal class ScrollColumn(
     /** Of the item under ([x], [y]) in the view; -1 for none. */
     fun itemAt(x: Float, y: Float): Int {
         val at = if (vertical) y - view.paddingTop + view.scrollY else x - view.paddingLeft + view.scrollX
-        if (itemSize <= 0 || at < 0) return -1
-        return (at / itemSize).toInt().takeIf { it < shown.size } ?: -1
+        return RustScrollTouch.itemAt(at, itemSize, shown.size)
     }
 
     /** Item [i]'s view: each item is one child, in order. */
@@ -436,9 +433,9 @@ internal class ScrollColumns(
                 composing = columnInput.composing,
             )
             c.items = (c.shown as? ScrollLists.Shown.Category)?.let { store[it.id] }.orEmpty()
-            if (menuOn === c && (c.shown != was || c.items != itemsWere)) dismissMenu()
-            val sameItems = c.shown is ScrollLists.Shown.Category && c.shown == was && c.items == itemsWere
-            c.view.refresh(anew = c.shown != was, typing = c.shown == ScrollLists.Shown.Syllables, sameItems = sameItems)
+            val list = ScrollRefresh.of(was, itemsWere, c.shown, c.items)
+            if (menuOn === c && list.closesMenu) dismissMenu()
+            c.view.refresh(list)
         }
     }
 
@@ -476,7 +473,7 @@ internal class ScrollColumns(
 
     // the item at [i] when run, as the view it is on shows it now
     private fun actions(c: Column, i: Int): List<Pair<String, () -> Unit>> {
-        val entries = menuFor(c, i)?.entries(store, readOnly) ?: return emptyList()
+        val entries = menuFor(c, i)?.let { RustScrollMenu.entries(it, store, readOnly) } ?: return emptyList()
         return entries.filter { it.enabled }.map { e -> opNames.getValue(e.op) to { menuFor(c, i)?.let { run(c, it, e.op) } ?: Unit } }
     }
 
@@ -489,13 +486,13 @@ internal class ScrollColumns(
             if (!readOnly) AppUtil.launchMainToScrollList(context, menu.list)
             return
         }
-        val change = menu.change(store, (c.shown as? ScrollLists.Shown.Category)?.id, op, readOnly) ?: return
+        val change = RustScrollMenu.change(menu, store, (c.shown as? ScrollLists.Shown.Category)?.id, op, readOnly) ?: return
         val said = when (op) {
             ScrollListMenu.Op.Remove -> context.getString(R.string.scroll_list_removed, named(menu))
             else -> context.getString(R.string.scroll_list_moved_to_front)
         }
-        pref.setValue(change.store.serialize())
-        say(said, UndoChip.Undo({ change.undo.undone(store, readOnly)?.let { pref.setValue(it.serialize()) } }))
+        pref.setValue(change.text)
+        say(said, UndoChip.Undo({ RustScrollMenu.undone(change.undo, store, readOnly)?.let(pref::setValue) }))
     }
 
     private var popupMenu: ListPopupWindow? = null
@@ -602,61 +599,39 @@ internal class ScrollColumns(
         override val enabled = true
 
         private var downTime = 0L
-        private var downX = 0f
-        private var downY = 0f
-        private var scrolled = 0
-        private var item = -1
-        private var pressed: ScrollItem? = null
-        // the menu stays after the finger lifts, picked by a tap: its moves and lift until then do nothing
-        private var menuShown = false
-        private val slop = ViewConfiguration.get(context).scaledTouchSlop
-        private val hold = KeyHoldClock()
-        private val longPress = Runnable { if (hold.tick(SystemClock.uptimeMillis()) and KeyHoldClock.LONG_PRESS != 0) showMenu() }
-        private var gone = false
+        private val touch = RustScrollTouch<ScrollItem>(ViewConfiguration.get(context).scaledTouchSlop)
+        private val longPress = Runnable {
+            val item = touch.wake(SystemClock.uptimeMillis()) { column.items.getOrNull(it) }
+            if (item >= 0) showMenu(item)
+        }
+
+        private val scrolled: Int get() = column.view.view.let { it.scrollX + it.scrollY }
 
         /** Another finger landed on the column. */
         fun crowded() {
-            // a column moved has taken the press from its item: the drag goes on, no tap to void
-            if (menuShown || column.view.view.let { it.scrollX + it.scrollY } != scrolled) return
-            cancel()
-            gone = true
+            if (touch.crowded(scrolled)) cancel()
         }
 
         override fun send(event: MotionEvent, action: Int, pointerIndex: Int) {
-            if (gone || menuShown) return
+            if (!touch.live) return
             val v = column.view.view
             val x = event.getX(pointerIndex)
             val y = event.getY(pointerIndex)
             when (action) {
                 MotionEvent.ACTION_DOWN -> {
                     downTime = event.eventTime
-                    downX = x
-                    downY = y
-                    scrolled = v.scrollX + v.scrollY
-                    item = column.view.itemAt(x - v.left, y - v.top)
-                    pressed = column.items.getOrNull(item)
-                    if (menuFor(column, item) != null) {
-                        val delay = AppPrefs.getInstance().keyboard.longPressDelay.getValue().toLong()
-                        val now = SystemClock.uptimeMillis()
-                        hold.down(now, delay, longPress = true, repeat = false)
-                        keyboard.postDelayed(longPress, hold.wakeAt - now)
-                    }
+                    val item = column.view.itemAt(x - v.left, y - v.top)
+                    val delay = AppPrefs.getInstance().keyboard.longPressDelay.getValue().toLong()
+                    val now = SystemClock.uptimeMillis()
+                    touch.down(now, x, y, scrolled, item, column.items.getOrNull(item), delay)
+                    if (touch.wakeAt != KeyHoldClock.NEVER) keyboard.postDelayed(longPress, touch.wakeAt - now)
                 }
-                MotionEvent.ACTION_UP -> unhold()
+                MotionEvent.ACTION_UP -> touch.up()
             }
             forward(event.eventTime, action, x - v.left, y - v.top)
-            // held still: a drag stopped would pick the item it started on
-            if (action == MotionEvent.ACTION_MOVE && (beyondSlop(x, y) || v.scrollX + v.scrollY != scrolled)) {
-                unhold()
-            }
+            if (action == MotionEvent.ACTION_MOVE) touch.moved(x, y, scrolled)
+            if (touch.wakeAt == KeyHoldClock.NEVER) keyboard.removeCallbacks(longPress)
         }
-
-        private fun unhold() {
-            hold.cancelLongPress()
-            keyboard.removeCallbacks(longPress)
-        }
-
-        private fun beyondSlop(x: Float, y: Float) = abs(x - downX) > slop || abs(y - downY) > slop
 
         private fun forward(time: Long, action: Int, x: Float, y: Float) {
             val e = MotionEvent.obtain(downTime, time, action, x, y, 0)
@@ -664,22 +639,20 @@ internal class ScrollColumns(
             e.recycle()
         }
 
-        private fun showMenu() {
-            // the list changed under the finger: the place held now has another item
-            val held = pressed ?: return
-            if (column.items.getOrNull(item) != held) return
+        private fun showMenu(item: Int) {
             val menu = menuFor(column, item) ?: return
-            val entries = menu.entries(store, readOnly) ?: return
+            val entries = RustScrollMenu.entries(menu, store, readOnly) ?: return
             val anchor = column.view.itemView(item) ?: return
             forward(SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, 0f, 0f)
             InputFeedbacks.hapticFeedback(keyboard, longPress = true)
-            menuShown = true
+            touch.menuOpened()
             open(column, menu, entries, anchor)
         }
 
         override fun cancel() {
-            unhold()
-            if (!menuShown) forward(SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, 0f, 0f)
+            val told = touch.cancel()
+            keyboard.removeCallbacks(longPress)
+            if (told) forward(SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, 0f, 0f)
         }
     }
 

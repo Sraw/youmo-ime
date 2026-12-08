@@ -10,7 +10,6 @@ pub mod shelf;
 pub mod source;
 #[doc(hidden)]
 pub mod testing;
-pub mod zipstream;
 
 pub use source::{DataSource, Region};
 

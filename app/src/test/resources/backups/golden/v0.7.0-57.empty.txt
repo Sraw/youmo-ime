@@ -1,0 +1,27 @@
+restored io.github.sraw.youmo.debug 6132 0.7.0-57-g25e4f453c-release
+marker true
+databases/clbdb 7d441c4925e4b0f8f6abb49a288410b0e07d0ebabdfd3c35d2d0473bf09cec35
+databases/clbdb.imported e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+engine/learn.restore/<new>/learning.fxlb d515ed62e4d285feaca89a59bed5ca9248ecbcb262918ae872a6ae95ec489788
+files/host-config/profile a75412039109956d1d1c268a73dff8a84b0bc53d0c7a844de05ecacacd16ed49
+files/layouts/.converted 26a5bb48d96457b0875ad6ff4ebbc53b73f25370ff1f3276238a0bd276c97e84
+shared_prefs/io.github.sraw.youmo.debug_preferences.xml
+  boolean clipboard_pins_moved_told=true
+  boolean first_run=false
+  boolean guide_pending=false
+  boolean hidden_settings_reset=true
+  boolean keyboard_bottom_padding_follow_theme=true
+  boolean keyboard_height_follow_theme=true
+  boolean keyboard_side_padding_follow_theme=true
+  boolean keyboard_sizes_follow_migrated=true
+  boolean keyboard_style_migrated=true
+  boolean notification_channels_deleted=true
+  boolean punctuation_reset_061=true
+  boolean shuangpin_scheme_settled=true
+  boolean toolbar_handwriting_looked=true
+  int pid=19087
+  string clipboard_page=Favorites
+  string intro_seen=0.7.0
+  string key_lists=@2\n#copied	luan17\n#copied	stroke\n#copied	stroke0
+  string key_swipes=@1	first-up\n#copied	luan17\n#copied	stroke\n#copied	stroke0
+  string keyboard_layouts_offered=@1

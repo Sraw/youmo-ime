@@ -56,6 +56,24 @@ class BackupRulesTest {
         }
     }
 
+    // a restore keeps what it took the place of for a week, the whole old clipboard among it
+    @Test
+    fun noBackupNorTransferCarriesWhatARestoreKeeps() {
+        val names = File("../lib/engine-rs/backup/src").listFiles { f -> f.extension == "rs" }!!
+            .flatMap { file -> Regex("const \\w+: &str = \"(\\.youmo-[^\"]*)\"").findAll(file.readText()).map { it.groupValues[1] } }
+            // an empty file beside the user's own for a moment
+            .filter { it != ".youmo-probe-" }
+        assertTrue("$names", names.containsAll(listOf(".youmo-restore", ".youmo-undo", ".youmo-kept", ".youmo-restore-trash")))
+        // no wildcard in a rule: each a whole name
+        assertTrue("$names", names.none { it.endsWith("-") })
+        val rules = parse("src/main/res/xml/data_extraction_rules.xml")
+        val sections = listOf("cloud-backup", "device-transfer").map { rules.getElementsByTagName(it).item(0) as Element } +
+            parse("src/main/res/xml/full_backup_content.xml")
+        for (section in sections) for (domain in listOf("file", "external")) for (name in names) {
+            assertTrue("${section.tagName}: $domain/$name", (domain to name) in excludes(section))
+        }
+    }
+
     @Test
     fun fullBackupLeavesOutTheSyncedAssets() {
         val excluded = excludes(parse("src/main/res/xml/full_backup_content.xml"))

@@ -49,15 +49,15 @@
 
 ## 备份与恢复
 
-### PR-10 [P0] 备份全部，从备份恢复；恢复时设置、短语和剪贴板的最近条目照备份覆盖
+### PR-10 [P0] 备份全部，从备份恢复；恢复时设置、短语照备份覆盖，剪贴板的最近条目不动
 <!-- learning: U-100 -->
 - **前提**：B0-设置，在 **词库与短语 → 自定义短语** 里加 `dz` → 北京市海淀区，手动加一个词「澜境花园」（拼音 lan jing hua yuan；没加时这个拼音第一个是整句拼出的「蓝鲸花园」），按 WD-11 把 `dict-words.txt` 并入基础词库。
 - **操作**：**备份与恢复 → 备份全部**，存到"下载"；重置应用（README「重置」）；**备份与恢复 → 从备份恢复**，选那个文件并确认；等应用重启；回测试页打 d z，再打 lanjinghuayuan，看词库页，打 k e m i a o t a n g p u。接着加一个短语 `yx` → test@example.com，把 **实体键盘 → 每页候选数** 改成 5，在「长文本」框里选中「公园」复制；从同一个备份再恢复一次；看 **实体键盘 → 每页候选数**；回测试页点底排的 **，**，打 y x，打开剪贴板面板。
-- **预期**：备份得到 `youmo_<时间>.zip`，提示备份成功；选文件前的确认框写着"导入用户数据会覆盖设置、自定义短语、常用词、快速输入和剪贴板的最近条目（剪贴板收藏和手机上的合并，手机上的收藏都留着），标点用自带的（备份里没有的，手机上的也删掉：0.5.1 以前的备份没有快速输入，自己加的条目会没了，关掉的自带表会重新打开；0.6.0 以前的备份没有常用词，手机上的会没了；备份里没有生僻字屏蔽的（0.6.1 以前的，或做备份时没开过它），恢复后它是关的），学到的和词库与手机上现有的合并；重启应用后生效。继续吗？"（字符串 `confirm_import_user_data`）；应用自动重启；`dz` 出「北京市海淀区」，「澜境花园」排第一；词库页"基础词库"一节列出 dict-words 和它的词数；合好以后（备份不带合成的 `merged.ymd`，恢复后重新合，小词库几秒）kemiaotangpu 候选里有「氪喵糖铺」；备份里的词库是 `external/data/pinyin/dictionaries/dict-words.txt.gz`，没有 `merged.ymd` 和 `.tmp` 文件（`unzip -l` 看）；第二次恢复后每页候选数回到 7（设置被备份覆盖），`yx` 那条短语没有了（自定义短语照备份覆盖），点 **，** 打出「，」（自带的标点表：0.6.1 起备份里的标点表不恢复，PR-62），剪贴板最近页里没有备份之后复制的「公园」（最近条目照备份覆盖，不和手机上的合并；收藏合并，见 PR-70）。
+- **预期**：备份得到 `youmo_<时间>.youmobackup`，提示「已备份到 …」；选好文件后的确认框写着「这是幽默输入法 … 做的备份。恢复会覆盖设置、自定义短语、常用词、生僻字屏蔽、语音写法和快速输入，标点用自带的…剪贴板最近记录不动…恢复前的样子留 7 天…」（字符串 `confirm_import_android_backup`）；应用自动重启；`dz` 出「北京市海淀区」，「澜境花园」排第一；词库页"基础词库"一节列出 dict-words 和它的词数；合好以后（备份不带合成的 `merged.ymd`，恢复后重新合，小词库几秒）kemiaotangpu 候选里有「氪喵糖铺」；备份里的词库是 `data/pinyin/dictionaries/dict-words.txt.gz`，没有 `merged.ymd` 和 `.tmp` 文件（`unzip -l` 看）；第二次恢复后每页候选数回到 7（设置被备份覆盖），`yx` 那条短语没有了（自定义短语照备份覆盖），点 **，** 打出「，」（自带的标点表：0.6.1 起备份里的标点表不恢复，PR-62），剪贴板最近页里备份之后复制的「公园」还在（备份不带最近条目，恢复不动手机上的；收藏合并，见 PR-70）。
 - **JVM**：`BackupUatTest.aBackupRestoredReplacesSettingsAndPhrasesItsPunctuationTableDropped`（备份里是 dict-words.txt.gz、没有 merged.ymd 和 .tmp；恢复后设置、短语照备份覆盖，标点表没有了，启动后有氪喵糖铺）；设备上留作冒烟（从选文件、确认、重启到打字看整条）。
 
 ### PR-10a [P1] 在已有导入词库的手机上恢复 0.3.2 的备份
-- **前提**：B0-设置，按 WD-11 把 `dict-words.txt` 并入基础词库；**备份与恢复 → 备份全部** 存到"下载"，按 WD-14u 的做法把它改成 0.3.2 的样子（`dict-words.txt.gz` 换成解压后的 `dict-words.txt`），存成 `youmo_032.zip` 放回"下载"；然后在词库页把 dict-words **关闭**。
+- **前提**：B0-设置，按 WD-11 把 `dict-words.txt` 并入基础词库；在 0.7.1 上 **备份与恢复 → 备份全部** 存到"下载"，按 WD-14u 的做法把它改成 0.3.2 的样子（`dict-words.txt.gz` 换成解压后的 `dict-words.txt`），存成 `youmo_032.zip` 放回"下载"；然后在词库页把 dict-words **关闭**。
 - **操作**：不重置，**备份与恢复 → 从备份恢复** 选 `youmo_032.zip` 并确认；等应用重启；回测试页打 k e m i a o t a n g p u（没有就过几秒再打，最多一分钟）；看词库页和词库目录（以 root 看 `/data/data/<包名>/files/host-data/pinyin/dictionaries`，模拟器上 `adb root` 后直接 `adb shell`）。
 - **预期**：一分钟内 kemiaotangpu 的候选里有「氪喵糖铺」（照备份是开着的）；词库页"基础词库"一节 dict-words 只有一行，已开启；词库目录里只有 `dict-words.txt.gz`（和 `merged.ymd`），没有 `dict-words.txt`、`dict-words.txt.gz.disable`。
 - **JVM**：`BackupUatTest.a032BackupOverAnImportOfTheNameOff`（手机上关着的同名词库被 0.3.2 的备份换成开着的一行，有氪喵糖铺）；设备上不跑。
@@ -74,11 +74,11 @@
 - **操作**：**备份与恢复 → 备份全部**；保存界面开着时把屏幕转成横屏，再点 **保存**；转回竖屏。按 PR-10 重置应用，从这个文件恢复；回测试页点 w a n g x i a o m i n g。
 - **预期**：「汪小明」排第一（转屏后页面重建，导出的仍是带学习的那份）。
 
-### PR-12 [P1] 标为敏感的剪贴板条目不进备份
+### PR-12 [P1] 剪贴板的最近条目不进备份，标为敏感的更不进；0.7.1 的备份里敏感的也不在
 - **前提**：B0，按 PR-08 的前提把敏感的「mima1234」放上剪贴板，再在「长文本」框里复制「公园」；剪贴板面板里两条都在；然后 **备份全部**。
 - **操作**：重置应用，从这个备份恢复；回测试页打开剪贴板面板。
-- **预期**：「公园」在；敏感的那条（圆点那条）不在。
-- **JVM**：`BackupUatTest.aSensitiveClipboardEntryIsNotBackedUp`（恢复后剪贴板只有公园）；设备上不跑。
+- **预期**：两条都不在（0.7.2 起的备份只带没标敏感的收藏）。换成 0.7.1 做的备份：「公园」在，敏感的那条（圆点那条）不在。
+- **JVM**：`LegacyBackupGoldenTest.theNewBackupHasEveryFileTheOldHadButTheClipboard`（没有剪贴板库，敏感的收藏的字哪个文件里都没有）、`BackupUatTest.aSensitiveClipboardEntryIsNotBackedUp`（0.7.1 的格式：恢复后剪贴板只有公园）；设备上不跑。
 
 ### PR-13 [P1] 覆盖安装保留数据和资源包
 - **前提**：装着正式版，导入了文字包（没有语音包），加了词「澜境花园」（拼音 lan jing hua yuan）。
@@ -205,23 +205,18 @@
 
 ### PR-35 [P1] 0.3.0 做的备份被拒绝，什么都不变
 - **前提**：要测的这一版正式版，重置过（README「重置」）；`uat/fixtures/upgrade/v0.3.0/backup.zip` 放到"下载"。
-- **操作**：**备份与恢复 → 从备份恢复** 选它并确认；读弹出的提示；回设置看 **输入法**、**通用输入**、自定义短语，回测试页打 d z。发版时用 gate 3（`python3 uat/gates/gates.py backups <new.apk> --old <dir>`，uat/gates/README.md）跑：它对 v0.3.0 的 `backup.zip` 期望被拒绝、设置不变，过了就算这一条过，不用再手工做一遍。gates.py 只能起 redroid（Linux 上的 Docker），在 Mac 的模拟器上跑不了：模拟器上照上面的操作手工做（`adb push` 把 zip 放到 /sdcard/Download）。
+- **操作**：**备份与恢复 → 从备份恢复** 选它并确认；读弹出的提示；回设置看 **输入法**、**通用输入**、自定义短语，回测试页打 d z。发版时用 gate 3（`python3 uat/gates/gates.py backups <new.apk> --old <dir>`，uat/gates/README.md）跑：它对 v0.3.0 的 `backup.zip` 期望被拒绝、设置不变，过了就算这一条过，不用再手工做一遍。
 - **预期**：恢复被拒绝，提示写着这个备份来自 0.3.0 或更早的版本，要先在 0.4.x 里恢复、打几个字、停一下、重新备份；应用不重启，设置和词都没变（输入法还是默认的，自定义短语里没有 dz，dz 打不出「北京市海淀区」）。这一条在发版时用正式版跑。
 
 ### PR-36 [P1] 恢复 0.3.1 做的备份
 - **前提**：同 PR-35，换成 `uat/fixtures/upgrade/v0.3.1/backup.zip`。
-- **操作**：同 PR-35（发版时同样由 gate 3 跑，模拟器上手工做），照 `v0.3.1/README.md` 核对。
+- **操作**：同 PR-35（发版时同样由 gate 3 跑），照 `v0.3.1/README.md` 核对。
 - **预期**：README 列的设置和学到的词都在；没有报错。这一条在发版时用正式版跑。
 
 ### PR-37 [P1] 恢复 0.3.2 做的备份
 - **前提**：同 PR-35，换成 `uat/fixtures/upgrade/v0.3.2/backup.zip`。
-- **操作**：同 PR-35（发版时同样由 gate 3 跑，模拟器上手工做），照 `v0.3.2/README.md` 核对：看输入法（拼音、英文、双拼）、性能档位、括号成对、键盘高度；打 g u o j i a、d z、j i n g m i a o y u。
+- **操作**：同 PR-35（发版时同样由 gate 3 跑），照 `v0.3.2/README.md` 核对：看输入法（拼音、英文、双拼）、性能档位、括号成对、键盘高度；打 g u o j i a、d z、j i n g m i a o y u。
 - **预期**：双拼在列表里、顺序照旧；性能档位中档、括号成对关、键盘高度高；guojia 出「國家」；dz 第一候选是「北京市海淀区」；「鲸喵屿」排第一；`,` 是自带的「，」（0.6.1 起备份里的标点表不恢复）。这一条在发版时用正式版跑。
-
-### PR-38 [P1] 装回旧版本：本版的备份在 0.3.2 里恢复
-- **前提**：要测的这一版正式版，照 PR-14 的前提改好设置和自定义短语（没有改中文标点那一步：0.6.1 没有这一页），以 root 在 `/data/data/<包名>/files/host-data/data/quickphrase.d/` 里放一个 `mine.mb`（`chown` 成应用的用户）（一行 `yx someone@example.com`），学一个词「鲸喵屿」（j i n g m i a o y u 选两次），在基础词库并入 `uat/fixtures/dict-words.txt`。
-- **操作**：**备份全部**，把文件拷到电脑；卸载；装 v0.3.2 正式版，走完向导；把备份推回"下载"，**从备份恢复** 选它；看设置，回测试页打 g u o j i a、d z、j i n g m i a o y u，长按 **符** 打 y x；打开词库页。
-- **预期**：设置、输入法和顺序、繁体、快速输入、自定义短语都回来（同 PR-14 的预期里 0.3.2 也有的那些：每页候选数等；自定义主题、按键圆角和间距、上滑下滑及图标位置是 0.3.2 以后才有的设置或主题格式（0.3.2 只认 2.1 及以前的主题文件），装回 0.3.2 不回来，docs/faq.md 也不承诺）；`,` 是自带的「，」（0.6.1 的备份里没有改过的标点表）；「鲸喵屿」排第一；词库页里看不到并入基础词库的 dict-words，它的词也打不出（docs/faq.md「想装回旧版本」）。这一条在发版时用正式版跑。
 
 ### PR-39 [P1] 系统「文件」应用里没有幽默输入法
 - **前提**：设备上装了要测的版本。
@@ -372,11 +367,46 @@
 ### PR-70 [P1] 恢复时收藏和手机上的合并
 - **前提**：B0，复制「公园」并收藏，放上标为敏感的「mima1234」并收藏；**备份全部**；再复制「散步」并收藏。
 - **操作**：**不重置**，从这份备份恢复，看确认框；恢复后看收藏页和最近页；再恢复一次。再拿一份 0.6.2 的备份（置顶了「钉」）恢复。
-- **预期**：确认框写着「剪贴板收藏和手机上的合并，手机上的收藏都留着」；收藏页「公园」「散步」「mima1234」都在，「公园」只一条，再恢复一次不多；最近页照备份；0.6.2 备份里置顶的「钉」也在收藏里。手机上的剪贴板库一时打不开（读写出错、被占用、空间满了、没有权限）时恢复失败、什么都不改；库文件坏了的照样恢复（只在 JVM 上断言）。
-- **JVM**：`BackupFavoritesTest.aRestoreReplaces最近AndMergesTheFavouritesThePhonesSensitiveOnesKept`、`BackupFavoritesTest.theFavouritesNotKeptFailTheRestoreBeforeAnythingIsReplaced`、`BackupFavoritesTest.aLibraryUnopenableForNowFailsTheRestoreBeforeAnythingIsReplaced`（手机上的库一时打不开：恢复失败，什么都不改）、`BackupFavoritesTest.aCorruptLibraryIsRestoredOver`（库文件坏了：照样恢复）、`BackupFavoritesTest.anOlderBackupsPinIsAFavouriteBesideThePhones`（按 0.6.2 的表写入置顶的一行当夹具）、`BackupFavoritesTest.aRestoreNotYetOpenedKeepsItsPhonesFavouritesThroughTheNext`、`BackupFavoritesTest.theFavouritesKeptAtARestoreNeverGoInABackupNorComeFromOne`、`ClipboardFavoritesTest.theFavouritesKeptAtARestoreAreMergedAtTheNextOpen`、`ClipboardFavoritesTest.aKeptFileNeverReadableIsDroppedNotTriedAtEveryStart`；设备上手动，发版时跑。
+- **预期**：确认框写着「学到的词、导入的词库和剪贴板收藏与手机上现有的合并，剪贴板最近记录不动」；收藏页「公园」「散步」「mima1234」都在，「公园」只一条，再恢复一次不多；最近页不变；0.6.2 备份里置顶的「钉」也在收藏里。手机上的剪贴板库一时打不开（读写出错、被占用、空间满了、没有权限）时恢复失败、什么都不改；库文件坏了的照样恢复（只在 JVM 上断言）。
+- **JVM**：`BackupFavoritesTest.aRestoreReplaces最近AndMergesTheFavouritesThePhonesSensitiveOnesKept`、`BackupFavoritesTest.aDirectoryWhereTheFavouritesAreKeptIsMovedOutOfTheWay`、`BackupFavoritesTest.aLibraryUnopenableForNowFailsTheRestoreBeforeAnythingIsReplaced`（手机上的库一时打不开：恢复失败，什么都不改）、`BackupFavoritesTest.aCorruptLibraryIsRestoredOver`（库文件坏了：照样恢复）、`BackupFavoritesTest.anOlderBackupsPinIsAFavouriteBesideThePhones`（按 0.6.2 的表写入置顶的一行当夹具）、`BackupFavoritesTest.aRestoreNotYetOpenedKeepsItsPhonesFavouritesThroughTheNext`、`BackupFavoritesTest.theFavouritesKeptAtARestoreNeverGoInABackupNorComeFromOne`、`ClipboardFavoritesTest.theFavouritesKeptAtARestoreAreMergedAtTheNextOpen`、`ClipboardFavoritesTest.aKeptFileNeverReadableIsDroppedNotTriedAtEveryStart`；设备上手动，发版时跑。
 
-### PR-71 [P2] 0.6.3 的备份恢复到 0.6.2
-- **前提**：这一版里收藏两条，最近有几条；**备份全部**。
-- **操作**：卸载，装 0.6.2，从这份备份恢复；打开剪贴板面板；复制一段和某条收藏同样的字。
-- **预期**：收藏的两条显示成置顶，最近的都在；最近里也有的那条收藏出现两次（置顶一条、下面一条）；复制同样的字后置顶的先后可能变，不丢东西。
-- **JVM**：没有（要 0.6.2 的包）；库的版本和列名不变见 `ClipboardDatabaseMigrationTest`；设备上手动，发版时跑。
+### PR-77 [P0] 备份全部再在同一台恢复：都和备份时一样，剪贴板最近不动
+- **前提**：B0-设置，按 PR-10 加好短语、词和词库；每页候选数 5；收藏「公园」。
+- **操作**：**备份全部**；删掉那条短语、每页候选数改回 7、取消收藏；复制「散步」；从这份备份恢复。
+- **预期**：确认框是新的（PR-10）；重启后短语、词、词库、每页候选数 5、收藏「公园」都回来；最近页里「散步」还在。Android 10 和 11 以上各跑一次（数据在两个存储上，备份里要有 `external/` 下的文件）。
+- **JVM**：`LegacyBackupGoldenTest.theNewBackupRestoresAsTheOldOneWithoutItsClipboard`（空的和用着的手机上，恢复结果和 0.7.1 的备份去掉剪贴板一样）、`PortableRestoreTest.androidsOwnGoesByTheOldRulesOnBothVolumesTheClipboardKeptAndIsUndone`。
+
+### PR-79 [P1] 一个入口认两种备份
+- **操作**：**从备份恢复** 先选 0.7.1 正式版做的 `.zip`，再选这一版做的 `.youmobackup`。
+- **预期**：`.zip` 的确认框和恢复结果同 0.7.1（剪贴板最近条目照备份覆盖）；`.youmobackup` 的是新确认框。两种都能撤销。
+
+### PR-81 [P1] 更新的版本做的备份
+- **操作**：恢复一份 `format` 是 2 的；恢复一份自定义短语那一项 `v` 是 2 的。
+- **预期**：第一份提示「这个备份来自更新的版本，请先升级应用」，什么都不变；第二份其余的恢复，短语留手机上的，详情里说「自定义短语：要更新的版本才能恢复」。
+- **JVM**：`PortableRestoreTest.aSkippedItemLeavesThePhonesOwn`；格式和各项的版本由 youmo-backup 的测试查；设备上手工。
+
+### PR-82 [P1] 坏的 .youmobackup 被拒，什么都不变；备份写到一半失败时说清楚
+- **操作**：恢复截断的、中间改了一个字节的、空的（0 字节）。再 **备份全部**，选一个旧备份替换，写到一半让它失败（只在 JVM 上）。
+- **预期**：提示「备份不完整：什么都没有恢复」或「这个文件不是本应用的备份」，应用不重启，设置和短语不变，`files/.youmo-restore` 里没有留下东西。空的不出确认框，直接提示「这个文件不是本应用的备份」。备份失败时旧文件不删，弹出对话框说失败原因和「选的那个文件可能已经不完整，别当备份用」；已经离开这一页时用短提示，这句在最前。
+- **JVM**：`BackupPageUatTest.anEmptyFileIsRefusedBeforeTheConfirmation`（空文件：只有提示，没有确认框）、`BackupPageUatTest.aPickedFileMaybeDamagedIsToldInADialog`、`BackupPageUatTest.withThePageAwayItIsFirstInTheToast`、`PortableRestoreTest.whatHasNoFirstEntryIsNoBackupOfEitherKind`；其余在设备上。
+
+### PR-83 [P1] 撤销上次恢复
+- **操作**：恢复后改一项设置、加一个短语，点 **撤销上次恢复** 并确认；另一遍恢复后不弹键盘直接撤销；再恢复一次，**清空学到的**（或清空剪贴板），看这一行。
+- **预期**：两遍都回到恢复前：设置、短语、主题、学到的词；第二遍的确认框不说「这次不退」；清空后这一行灰掉。说明里有到期日。
+
+### PR-85 [P1] 这一版的备份拿到 0.7.1：被拒，什么都不变
+- **操作**：这一版 **备份全部**；在 0.7.1 正式版里 **从备份恢复** 选它。再在这一版的用户词库里另存一份学习备份，在 0.7.1 的用户词库里恢复。
+- **预期**：提示「找不到用户数据的元数据」，设置和词不变；学习备份恢复成功，词和次数都在。这一条在发版时手工跑。
+
+### PR-86 [P1] 恢复中途杀掉应用
+- **操作**：恢复一份大的备份，确认后在不同时刻 `kill -9` 应用；重开。
+- **预期**：数据是恢复前或恢复后的完整一份，没有半份；恢复后的那种「撤销上次恢复」可用；马上再选另一份备份，结果里没有两份混在一起。
+
+### PR-87 [P1] 0.7.1 的备份和这一版的备份恢复出来一样，只差剪贴板最近
+- **操作**：0.7.1 正式版上放满数据，**备份全部** 得 A；升级到这一版，**备份全部** 得 B；新装这一版，分别恢复 A、B。
+- **预期**：设置、收藏、主题、布局、学到的词逐项相同；最近记录只有 A 带回。这一条在发版时手工跑。
+
+### PR-89 [P1] 恢复做不完：说原因，3 次后能放弃
+- **前提**：模拟器 debug 包，`adb root`。
+- **操作**：(1) 让恢复提交后一步一直失败（对手机上要换掉的 `files/host-data/pinyin/customphrase` 做 `chattr +i`，目录不行：会在恢复前就被拒），点 **接着做上次恢复** 3 次，点 **放弃这次恢复，退回恢复前**。(2) 恢复一份 iOS 的备份，设置文件 `chattr +i` 让它写不进；停掉应用，`chattr -i`，把 `/data` 填满后重开；再腾出来重开。(3) `touch files/debug-one-volume` 后恢复一份带 `external/` 文件的备份。
+- **预期**：(1) 「从备份恢复」变成「接着做上次恢复」，下面说「上次恢复还没做完…」，「撤销上次恢复」灰着；每点一次应用重启再试；3 次后出现放弃那一行，点了之后数据回到恢复前，「撤销上次恢复」仍指上一次；放弃后清空剪贴板，最近和收藏都空。(2) 说「存储空间不够」，腾出来重开后做完。(3) 马上提示「「…」所在的存储没法和应用数据一起安全地换，什么都没有恢复…」，什么都不变。

@@ -24,10 +24,13 @@ import kotlinx.coroutines.plus
 import org.fcitx.fcitx5.android.core.HostConfigDir
 import org.fcitx.fcitx5.android.core.RustEngineSetup
 import org.fcitx.fcitx5.android.daemon.HostDaemon
+import org.fcitx.fcitx5.android.data.RestoreAtStart
+import org.fcitx.fcitx5.android.data.Restores
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.importedUserDataMarker
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.prefs.HeldStore
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.rs.RustGuide
 import org.fcitx.fcitx5.android.guide.GuideState
@@ -123,7 +126,7 @@ class FcitxApplication : Application() {
                 val lastCrashTimePrefKey = "last_crash_time"
                 val lastCrashTime = sharedPreferences.getLong(lastCrashTimePrefKey, -1L)
                 // make sure it was written to persistent storage
-                sharedPreferences.edit(commit = true) {
+                if (!HeldStore.held) sharedPreferences.edit(commit = true) {
                     putLong(lastCrashTimePrefKey, crashTime)
                 }
                 if (crashTime - lastCrashTime <= 10_000L) {
@@ -147,13 +150,16 @@ class FcitxApplication : Application() {
         }
 
         instance = this
+        // before anything reads the settings it may replace
+        if (!isDirectBootMode) RestoreAtStart.run(this)
         // we don't have AppPrefs available yet
         val sharedPrefs = PreferenceManager.getDefaultSharedPreferences(ctx)
         Timber.setupForest(verbose = sharedPrefs.getBoolean("verbose_log", false))
 
         Timber.d("isDirectBootMode=$isDirectBootMode")
 
-        AppPrefs.init(sharedPrefs)
+        RestoreAtStart.log()
+        AppPrefs.init(HeldStore(sharedPrefs))
         // before any host starts, which makes the engine
         RustEngineSetup.install()
         afterImport(AppPrefs.getInstance(), isDirectBootMode) { importedUserDataMarker(this) }
@@ -177,6 +183,7 @@ class FcitxApplication : Application() {
             PackStore.verifyInBackground()
         }
         if (!isDirectBootMode) {
+            Restores.afterStart(this)
             AppPrefs.getInstance().syncToDeviceEncryptedStorage()
             AppPrefs.getInstance().followKeyboardEditsInDeviceEncryptedStorage()
             ThemeManager.syncToDeviceEncryptedStorage()

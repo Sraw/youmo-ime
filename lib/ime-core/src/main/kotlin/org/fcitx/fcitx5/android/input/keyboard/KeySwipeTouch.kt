@@ -43,6 +43,22 @@ class KeySwipeTouch<F : SwipeFirst>(
     private val calendar: () -> Calendar,
     private val port: Port,
 ) {
+    /** What a key's swipes set of its gesture ([attach]). */
+    interface Gesture {
+        var swipeEnabled: Boolean
+        var swipeThresholdX: Float
+        var swipeThresholdY: Float
+
+        /** A key swiped sideways and up. */
+        var axisLock: Boolean
+
+        /** [KeyGestureRecognizer.cancelDistanceKeys]. */
+        var cancelDistanceKeys: Float
+
+        /** [KeyGestureRecognizer.swipesOff], asked at each down: the setting is live. */
+        var swipesOff: () -> Boolean
+    }
+
     /** The keyboard's side. Its settings are each read when a decision needs it, never kept. */
     interface Port {
         val inPasswordField: Boolean
@@ -170,7 +186,7 @@ class KeySwipeTouch<F : SwipeFirst>(
     }
 
     /** Sets [gesture] up for [def]'s swipes; whether it has any to take its touch ([touched]). */
-    fun attach(gesture: KeyGesture, def: SwipeKey): Boolean {
+    fun attach(gesture: Gesture, def: SwipeKey): Boolean {
         // with or without its swipes: a tap rolled off toward the next key still types
         gesture.cancelDistanceKeys = if (def.shortcut?.let { tapsOnNothing(KeyId.of(it).name) } == true) TAP_REACH_KEYS else 0f
         gesture.swipesOff = { port.ways.allOff }

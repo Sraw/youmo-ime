@@ -10,7 +10,7 @@ import org.fcitx.fcitx5.android.scene.theme.SoundKey
  * A key's touch, apart from whatever draws it: decodes the finger's steps and asks the platform to [wake] it when
  * [clock] says; what a gesture *means* is the recognizer's ([KeyGestureRecognizer]), when a hold fires the clock's ([KeyHoldClock]).
  */
-class KeyGesture(private val key: Key, private val platform: Platform, touchSlop: Float) {
+class KeyGesture(private val key: Key, private val platform: Platform, touchSlop: Float) : KeySwipeTouch.Gesture {
 
     /** A key's platform services, all called on the touch's thread. */
     interface Platform {
@@ -142,7 +142,7 @@ class KeyGesture(private val key: Key, private val platform: Platform, touchSlop
 
     var holdBegan: ((BackspaceHold) -> Unit)? = null
 
-    var swipeEnabled
+    override var swipeEnabled
         get() = recognizer.swipeEnabled
         set(value) {
             recognizer.swipeEnabled = value
@@ -152,12 +152,12 @@ class KeyGesture(private val key: Key, private val platform: Platform, touchSlop
         set(value) {
             recognizer.swipeRepeatEnabled = value
         }
-    var swipeThresholdX
+    override var swipeThresholdX
         get() = recognizer.swipeThresholdX
         set(value) {
             recognizer.swipeThresholdX = value
         }
-    var swipeThresholdY
+    override var swipeThresholdY
         get() = recognizer.swipeThresholdY
         set(value) {
             recognizer.swipeThresholdY = value
@@ -170,22 +170,19 @@ class KeyGesture(private val key: Key, private val platform: Platform, touchSlop
             recognizer.crossStepY = value
         }
 
-    /** A key swiped sideways and up. */
-    var axisLock
+    override var axisLock
         get() = recognizer.axisLock
         set(value) {
             recognizer.axisLock = value
         }
 
-    /** [KeyGestureRecognizer.cancelDistanceKeys]. */
-    var cancelDistanceKeys
+    override var cancelDistanceKeys
         get() = recognizer.cancelDistanceKeys
         set(value) {
             recognizer.cancelDistanceKeys = value
         }
 
-    /** [KeyGestureRecognizer.swipesOff], asked at each down: the setting is live. */
-    var swipesOff: () -> Boolean = { false }
+    override var swipesOff: () -> Boolean = { false }
 
     var doubleTapEnabled
         get() = recognizer.doubleTapEnabled

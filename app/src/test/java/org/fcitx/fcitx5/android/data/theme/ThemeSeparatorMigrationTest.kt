@@ -47,6 +47,7 @@ class ThemeSeparatorMigrationTest : ThemePackFixture() {
 
     private val realMarker = ThemeSeparators.separatorsFile
     private val realRestored = ThemeSeparators.restoredFile
+    private val realLayoutsRestored = ThemeLayoutsToList.restoredFile
     private val realTrying = ThemeSeparators.tryingFile
     private val marker get() = File(folder.root, "no_backup/theme-separator-added")
     private val restored get() = File(folder.root, "no_backup/theme-separator-restored")
@@ -56,6 +57,8 @@ class ThemeSeparatorMigrationTest : ThemePackFixture() {
     fun noBackup() {
         ThemeSeparators.separatorsFile = { marker }
         ThemeSeparators.restoredFile = { restored }
+        // one directory for both, as on a phone
+        ThemeLayoutsToList.restoredFile = { File(restored.parentFile, "theme-layouts-restored") }
         ThemeSeparators.tryingFile = { trying }
     }
 
@@ -63,6 +66,7 @@ class ThemeSeparatorMigrationTest : ThemePackFixture() {
     fun realNoBackup() {
         ThemeSeparators.separatorsFile = realMarker
         ThemeSeparators.restoredFile = realRestored
+        ThemeLayoutsToList.restoredFile = realLayoutsRestored
         ThemeSeparators.tryingFile = realTrying
     }
 

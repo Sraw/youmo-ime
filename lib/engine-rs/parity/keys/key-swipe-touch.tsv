@@ -1,0 +1,8000 @@
+
+
+false
+
+first	false	preview k0 false own false false
+first	false	preview k5 false own false false
+false	preview k0 false own false false
+false
+false
+
+first	false	preview k0 false own false false
+false	dismiss k0
+false	preview k5 false own false false
+false	preview k0 false own false false
+first	false	preview k4 false own false false
+false
+false	preview k0 false own false false
+first	false	preview k4 false own false false
+
+false
+false	dismiss k0
+false
+
+false	bubble own	preview k0 false own false false
+
+true
+
+first	false	dismiss k1
+false
+
+first	buzz	false	dismiss k0
+false	bubble own	preview k0 false <switch_input_method> true false
+false	preview k0 false <switch_input_method> true false
+false
+first	false	preview k0 false own false false
+false	dismiss k5
+false	preview k0 false own false false
+false
+first	false	preview k0 false own false false
+false
+first	false
+false	dismiss k0
+false	dismiss k0
+false
+false	bubble own	preview k0 false own false false
+false
+first	false	preview k4 false own false false
+
+false	dismiss k0
+false
+
+click	true	dismiss k0
+false
+first	buzz	begin	true	preview k0 false <swipe_select> true false
+
+
+
+true	preview k0 false <swipe_select> true false
+false	first	preview k2 false own false false
+end	false
+first	false	preview k0 false own false false
+
+
+false
+false
+
+
+
+
+false
+
+
+
+
+false	first	preview k0 false own false false
+buzz	false	preview k0 false <select_all> true false
+false	preview k0 false <select_all> true false
+
+
+
+
+first	buzz	false	dismiss k1
+false
+
+
+first	false	preview k1 true own false false
+false	preview k1 true own false false
+
+
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+first	false	dismiss k1
+first	false	dismiss k0
+false	dismiss k1
+false	first	preview k2 false own false false
+false	first	preview k4 false own false false
+
+false
+first	false	dismiss k1
+false
+
+
+false
+false	first	preview k5 false own false false
+first	false	preview k1 true own false false
+false	dismiss k1
+false
+false	dismiss k1
+false	dismiss k4
+
+false
+false
+
+false	dismiss k1
+first	false	dismiss k1
+false
+
+false	first	preview k1 true own false false
+false	preview k0 false own false false
+true 0 true 24 24 true false
+
+false	dismiss k1
+buzz	false	dismiss k1
+false	bubble own	preview k1 true own false false
+true	dismiss k1
+false	first	preview k3 false own false false
+
+false
+false
+false
+false	preview k3 false own false false
+
+false
+false	preview k0 false own false false
+Ways(up=true, down=false) Ways(up=false, down=false)
+first	buzz	false	preview k3 false first2 alt false true
+false
+false	preview k0 false own false false
+false	dismiss k5
+false	bubble own	first	preview k5 false own false false
+first	buzz	begin	true	preview k1 true <swipe_select> true false
+true	preview k1 true <swipe_select> true false
+false	dismiss k2
+Ways(up=true, down=false) Ways(up=false, down=false)
+false	bubble own	first	preview k4 false first2 alt false true
+true	preview k1 true <swipe_select> true false
+false	dismiss k5
+true	preview k1 true <swipe_select> true false
+true	preview k1 true <swipe_select> true false
+true	preview k1 true <swipe_select> true false
+end	true	dismiss k1
+
+false	preview k5 false own false false
+run swipe_select	true	dismiss k1
+false	preview k0 false own false false
+run swipe_select	true	dismiss k1
+run swipe_select	true	dismiss k1
+false	preview k1 true <swipe_select> true false
+
+false
+
+false
+first	false	preview k2 false own false false
+false	first	preview k4 false own false false
+false
+first	false	dismiss k1
+false	dismiss k2
+
+false
+false
+false
+
+false
+
+false
+
+false
+
+
+false	first	preview k3 false first1 alt false true
+false	dismiss k2
+false
+false
+Ways(up=true, down=false) Ways(up=false, down=false)
+
+
+false
+false	preview k4 false first1 alt false true
+
+first	edit menu false false	false	preview k2 false <edit_menu> true false
+first	buzz	false	preview k5 false <select_all> true false
+false	preview k2 false <edit_menu> true false
+
+false	first	preview k2 false <edit_menu> true false
+false
+false
+
+
+first	false	preview k2 false own false false
+false
+first	false
+false	preview k2 false own false false
+
+false	preview k2 false own false false
+false
+false	dismiss k3
+first	false	preview k2 false own false false
+
+
+
+click	true	dismiss k4
+false	preview k2 false own false false
+false	preview k2 false own false false
+false
+false	preview k5 false own false false
+
+false	preview k5 false own false false
+Ways(up=false, down=true) Ways(up=false, down=false)
+false	first	preview k2 false own false false
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	dismiss k5
+click	true	dismiss k2
+false	dismiss k5
+false	preview k2 false own false false
+click	true
+false	dismiss k2
+false
+
+false	dismiss k2
+first	false
+false
+
+false	dismiss k2
+
+click	true	dismiss k2
+false
+false	dismiss k2
+false	bubble own	preview k2 false own false false
+type first1 Output	true
+
+first	false	dismiss k3
+false	first	preview k0 false own false false
+
+false	preview k3 false own false false
+false
+
+false
+false	dismiss k3
+false	first	preview k4 false own false false
+false
+first	click	true	dismiss k2
+false
+false	bubble own	preview k3 false own false false
+false
+false
+false
+true	dismiss k0
+
+first	false	dismiss k3
+
+false	dismiss k0
+false
+false
+click	true	dismiss k3
+click	true	dismiss k3
+click	true	dismiss k3
+false
+false	bubble own	preview k3 false own false false
+
+false	dismiss k3
+true 0 true 24 24 true false
+false	bubble own	preview k3 false own false false
+first	edit menu false true	buzz	focus k0 -25 -13	true	preview k0 false <edit_menu> true false
+false	preview k2 false own false false
+
+false	dismiss k3
+false
+first	false	dismiss k1
+false
+false	dismiss k3
+first	false
+false
+first	false	preview k3 false own false false
+true	dismiss k4
+click	true	dismiss k3
+
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+
+false	preview k3 false own false false
+false	dismiss k3
+false	bubble own	preview k3 false own false false
+false	preview k3 false own false false
+click	true
+false
+
+false
+trigger k0 false	true
+first	false	dismiss k5
+false	dismiss k3
+first	false	dismiss k3
+false
+
+false	dismiss k3
+false	bubble own	preview k3 false own false false
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+false
+first	false	dismiss k3
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+
+false	bubble own	preview k3 false own false false
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+false	dismiss k3
+
+false	first	preview k4 false own false false
+false	preview k4 false own false false
+
+click	true	dismiss k4
+false
+first	edit menu false true	buzz	focus k2 0 28	true	dismiss k2
+false	first	preview k0 false <swipe_select> true false
+
+
+false	first	preview k4 false own false false
+false
+first	false	dismiss k4
+run swipe_select	true
+
+false	first	preview k3 false first1 alt false true
+false	dismiss k0
+false	dismiss k4
+false
+
+false	first	preview k4 false own false false
+false	bubble own	preview k0 false <swipe_select> true false
+
+false	preview k4 false own false false
+false	preview k4 false own false false
+false	preview k3 false first1 alt false true
+false	preview k4 false own false false
+false	preview k4 false own false false
+
+false	dismiss k4
+false
+false
+
+first	false	preview k1 true own false false
+
+first	false	dismiss k4
+false
+false
+false	dismiss k3
+false
+false	first	preview k4 false own false false
+
+false
+false	dismiss k1
+false	preview k4 false own false false
+false	dismiss k0
+false	dismiss k4
+false	bubble own	preview k4 false own false false
+false 0 false 24 24 false false
+false
+first	false	preview k1 true own false false
+
+false	bubble own	preview k3 false first1 alt false true
+trigger k2 true	true	dismiss k2
+false	preview k4 false own false false
+false
+false	first	preview k4 false own false false
+false	preview k4 false own false false
+false
+
+false	dismiss k4
+false
+first	false	dismiss k0
+false	dismiss k4
+false
+false
+false	first	preview k4 false own false false
+false
+false	dismiss k4
+false	dismiss k4
+false
+false
+false
+
+
+
+first	false	dismiss k4
+
+false	dismiss k4
+false
+
+
+first	false	dismiss k5
+false	preview k5 false own false false
+
+first	click	true	dismiss k3
+
+
+false
+false
+
+first	false
+false	preview k5 false own false false
+false
+first	false
+
+first	buzz	false	preview k5 false <restore> true false
+false	preview k5 false <restore> true false
+
+
+
+false
+false	dismiss k5
+false	preview k5 false own false false
+false	preview k5 false own false false
+false	preview k5 false own false false
+first	false	dismiss k0
+
+
+
+
+false
+
+false	first	preview k5 false own false false
+false
+first	false	dismiss k5
+
+buzz	false	dismiss k5
+false	bubble own	preview k5 false <restore> true false
+false
+
+first	false	preview k5 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+first	click	true	dismiss k4
+false	preview k5 false own false false
+false	dismiss k5
+
+buzz	false	dismiss k0
+
+false	bubble own	preview k0 false <select_all> true false
+
+false	preview k5 false <restore> true false
+false	dismiss k5
+false	bubble own	preview k5 false <clear> true false
+
+click	true	dismiss k4
+false	dismiss k1
+false	preview k5 false <clear> true false
+false	dismiss k0
+false
+false	preview k5 false <clear> true false
+false
+false
+false	first	preview k5 false own false false
+
+false
+buzz	false	preview k5 false <restore> true false
+false	dismiss k5
+
+first	false	dismiss k1
+first	false	dismiss k4
+
+first	false	dismiss k3
+false	preview k3 false own false false
+false	dismiss k5
+false	preview k5 false own false false
+first	false	dismiss k2
+
+false
+false	bubble own	preview k0 false <select_all> true false
+
+false
+false	first	preview k0 false own false false
+false	preview k0 false own false false
+false	dismiss k0
+false	dismiss k3
+false
+false
+first	buzz	begin	true	preview k0 false <swipe_select> true false
+false
+false	first	preview k2 false own false false
+select -1 []	true	preview k0 false <swipe_select> true false
+end	false
+
+false	first	preview k0 false own false false
+false	dismiss k0
+false	preview k0 false own false false
+false	dismiss k0
+false
+false	first	preview k1 true own false false
+first	buzz	begin	true	preview k0 false <swipe_select> true false
+
+false	first	preview k4 false own false false
+false
+end	true	dismiss k0
+false	preview k0 false own false false
+false	preview k2 false own false false
+buzz	begin	true	preview k0 false <swipe_select> true false
+true 1 true 800 24 false false
+
+
+select -2 []	true	preview k0 false <swipe_select> true false
+select -3 [Up, Up]	true	preview k0 false <swipe_select> true false
+false	dismiss k2
+end	true	dismiss k0
+false	first	preview k0 false <swipe_select> true false
+false
+false	dismiss k0
+false	bubble own	preview k0 false <swipe_select> true false
+
+false
+false	preview k0 false <swipe_select> true false
+first	false	dismiss k5
+false	dismiss k2
+
+
+
+
+
+false	preview k0 false <swipe_select> true false
+first	false	dismiss k1
+false	preview k0 false <swipe_select> true false
+false	preview k0 false <swipe_select> true false
+false	dismiss k0
+
+false	preview k0 false own false false
+false	preview k0 false own false false
+false	dismiss k0
+false	preview k0 false own false false
+false	preview k0 false own false false
+
+false	preview k0 false own false false
+
+false	preview k0 false own false false
+false
+false
+false
+
+first	false	dismiss k1
+
+first	false
+
+false	dismiss k0
+false	preview k0 false own false false
+false	preview k0 false own false false
+
+false	dismiss k0
+false	bubble own	preview k0 false own false false
+click	true	dismiss k0
+true 0 true 24 24 true false
+
+false
+false	first	preview k1 true own false false
+Ways(up=true, down=false) Ways(up=false, down=false)
+false
+true 0 true 24 24 true false
+false	first	preview k2 false own false false
+false
+false	first	preview k1 true own false false
+false	dismiss k1
+false	preview k1 true own false false
+false	preview k1 true own false false
+false	preview k1 true own false false
+first	false	dismiss k5
+
+false	preview k1 true own false false
+
+false
+false	dismiss k1
+
+false	first	preview k0 false own false false
+false	bubble own	preview k1 true own false false
+first	false	preview k3 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	preview k1 true own false false
+false	preview k1 true own false false
+false
+click	true	dismiss k0
+
+false	dismiss k2
+false
+click	true	dismiss k3
+false
+false	preview k0 false own false false
+first	false
+first	false	dismiss k4
+false	dismiss k1
+false	preview k3 false own false false
+false	preview k1 true own false false
+false	preview k1 true own false false
+false
+false
+false
+false	first	preview k1 true own false false
+false	preview k1 true own false false
+false
+first	false	preview k1 true own false false
+
+false	dismiss k1
+false	dismiss k4
+false	dismiss k1
+false	dismiss k1
+false	bubble own	preview k2 false own false false
+false
+first	false	dismiss k1
+
+false	preview k1 true own false false
+false	dismiss k1
+false
+false	bubble own	preview k1 true own false false
+false	preview k1 true own false false
+false	dismiss k1
+
+false
+false	preview k2 false own false false
+first	false	preview k1 true own false false
+
+false
+
+Ways(up=true, down=false) Ways(up=false, down=false)
+first	false	dismiss k1
+buzz	false	preview k5 false <restore> true false
+false
+false	dismiss k1
+edit menu false true	false	dismiss k0
+false	preview k3 false own false false
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+false	preview k2 false own false false
+
+false
+first	false
+false
+first	false	dismiss k2
+
+
+false	first	preview k5 false own false false
+first	false	dismiss k1
+false	preview k2 false own false false
+false	preview k2 false own false false
+false
+true 1 true 800 24 false false
+
+true	dismiss k2
+false	preview k2 false own false false
+true 1 true 800 24 false false
+
+
+
+false	dismiss k2
+false
+first	false	dismiss k2
+false	dismiss k2
+false	preview k2 false own false false
+
+false	first	preview k2 false own false false
+click	true	dismiss k2
+first	false	dismiss k4
+false	first	preview k0 false 😀 true false
+true 1 true 800 24 false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	dismiss k2
+false
+first	false	preview k2 false own false false
+
+false	preview k2 false own false false
+false
+false
+
+first	false	dismiss k2
+false
+
+false	dismiss k2
+false
+false
+
+first	false	preview k4 false own false false
+false	first	preview k2 false own false false
+run text false 😀	true	dismiss k0
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	dismiss k2
+false	dismiss k2
+false	preview k0 false 😀 true false
+false	dismiss k2
+
+first	false
+false	preview k3 false own false false
+false	bubble own	preview k2 false own false false
+click	true
+
+false	preview k2 false own false false
+false
+first	false	dismiss k2
+false
+false	preview k4 false own false false
+false	dismiss k2
+false	preview k2 false own false false
+
+false
+
+false
+false	preview k3 false own false false
+first	false	preview k2 false own false false
+
+false	preview k2 false own false false
+false	dismiss k2
+false	dismiss k2
+
+false	preview k3 false own false false
+
+first	type first1 Output	true	dismiss k3
+false	dismiss k3
+false
+false	bubble own	preview k3 false first1 alt false true
+false	dismiss k3
+
+false	first	preview k2 false own false false
+false
+first	false	dismiss k3
+
+false	dismiss k0
+
+false	preview k3 false own false false
+false	preview k2 false own false false
+
+false
+
+
+
+false	first	preview k3 false own false false
+false	dismiss k3
+false	bubble own	preview k3 false own false false
+false
+first	false	preview k3 false own false false
+true 0 true 800 24 false false
+false	first	preview k5 false own false false
+false	first	preview k1 true own false false
+false	dismiss k1
+false
+
+false	dismiss k3
+false	first	preview k2 false own false false
+false	bubble own	first	preview k0 false <select_all> true false
+
+edit menu false false	buzz	true	bubble own	preview k1 true <edit_menu> true false
+false	bubble own	preview k3 false first4 alt false false
+
+true 1 true 800 24 false false
+false	dismiss k3
+
+
+trigger k1 false	true	dismiss k1
+false	first	preview k5 false own false false
+false	preview k3 false first4 alt false false
+false	dismiss k3
+type first4 BuiltIn	true	dismiss k3
+false
+
+type first4 BuiltIn	true	dismiss k3
+
+
+false	bubble own	preview k3 false own false false
+false
+false	preview k3 false own false false
+false	dismiss k3
+false
+
+first	false	dismiss k3
+
+false	bubble own	preview k3 false own false false
+
+false	preview k3 false own false false
+false	dismiss k2
+
+
+false	bubble own	preview k2 false own false false
+
+false	preview k3 false own false false
+
+true	dismiss k3
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+false
+click	true	dismiss k3
+false
+false
+false
+
+
+first	false	dismiss k4
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+first	false	dismiss k5
+first	false	dismiss k4
+false	preview k4 false own false false
+false
+false	preview k4 false own false false
+false	preview k4 false own false false
+
+false	preview k4 false own false false
+click	true	dismiss k4
+false	preview k4 false own false false
+first	false	preview k2 false own false false
+click	true	dismiss k4
+false	dismiss k4
+false	dismiss k4
+false	first	preview k1 true <edit_menu> true false
+false
+false
+false
+click	true	dismiss k2
+false	dismiss k0
+
+false
+false
+false	preview k5 false own false false
+first	edit menu false false	buzz	true	preview k1 true <edit_menu> true false
+false	first	preview k4 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+first	buzz	false	preview k4 false first4 alt false true
+trigger k1 false	true	dismiss k1
+false	dismiss k5
+false	dismiss k4
+
+false
+false	dismiss k4
+false
+first	false	bubble own	preview k4 false own false false
+false
+false	first	preview k4 false own false false
+
+
+false	preview k4 false own false false
+
+false
+false
+false	first	preview k3 false own false false
+
+
+
+
+first	false	dismiss k4
+false	dismiss k4
+false	dismiss k4
+first	buzz	false	preview k2 false <stroke_z> true false
+false
+false
+first	false	dismiss k4
+false
+false
+false 0 false 24 24 false false
+false
+false	dismiss k4
+false 0 false 24 24 false false
+false
+first	false	bubble own	preview k4 false own false false
+false	preview k4 false own false false
+false	preview k4 false own false false
+
+false	dismiss k4
+false	preview k5 false own false false
+false	dismiss k3
+false	bubble own	preview k4 false own false false
+
+false	dismiss k4
+
+
+
+first	false
+false	preview k5 false own false false
+false	preview k5 false own false false
+first	false	preview k3 false own false false
+false	first	preview k1 true own false false
+false	preview k5 false own false false
+false	dismiss k5
+false	preview k5 false own false false
+
+first	false	preview k0 false own false false
+
+false	dismiss k5
+false
+false
+false	first	preview k5 false own false false
+
+false
+false	preview k5 false own false false
+
+false	first	preview k4 false own false false
+false	preview k5 false own false false
+
+false	preview k1 true <copy> true false
+run clear	true	dismiss k5
+run clear	true	dismiss k5
+false	dismiss k1
+false	preview k5 false <clear> true false
+false	dismiss k5
+false
+false	preview k0 false $second true false
+false	dismiss k5
+false	preview k0 false $second true false
+first	false	dismiss k5
+false	bubble own	preview k5 false own false false
+false	dismiss k5
+false	preview k0 false $second true false
+buzz	false	preview k5 false b true false
+false
+false
+run text false b	true	dismiss k5
+
+
+false
+false	dismiss k5
+first	buzz	false	bubble own	preview k5 false <restore> true false
+
+false
+first	false	dismiss k5
+buzz	false	preview k5 false b true false
+run text false b	true
+
+false	preview k5 false b true false
+false	preview k5 false b true false
+false	preview k5 false b true false
+false	preview k5 false b true false
+
+false	preview k3 false own false false
+false
+false 0 false 24 24 false false
+first	click	true	dismiss k2
+false	first	preview k5 false own false false
+false	dismiss k5
+
+false	preview k0 false $second true false
+false
+
+false	first	preview k4 false own false false
+
+
+buzz	false	preview k5 false <restore> true false
+false	dismiss k5
+false	bubble own	preview k5 false own false false
+false	preview k4 false own false false
+false	preview k5 false own false false
+false	dismiss k3
+run copy	true	dismiss k1
+false
+buzz	false	preview k5 false b true false
+type first1 Output	true	dismiss k3
+
+false
+first	false	dismiss k5
+false	first	preview k0 false own false false
+false	preview k0 false own false false
+false
+
+
+
+buzz	false	preview k0 false first1 alt false true
+true 1 true 800 24 false false
+
+false	first	preview k2 false own false false
+
+type first1 Output	true	dismiss k0
+type first1 Output	true	dismiss k0
+false	dismiss k0
+false	preview k0 false first1 alt false true
+first	false	dismiss k3
+false
+first	false	preview k1 true own false false
+false	dismiss k1
+false
+
+false
+false	dismiss k2
+false
+
+false
+first	false	preview k0 false own false false
+false
+
+false
+false
+first	false	dismiss k0
+false	bubble own	preview k0 false own false false
+
+false
+false	preview k0 false own false false
+
+false
+
+false	dismiss k0
+
+
+false	dismiss k5
+false
+false	preview k3 false own false false
+false
+
+false	preview k2 false own false false
+false
+false	preview k2 false own false false
+
+first	false
+false	dismiss k0
+false	preview k0 false own false false
+false	first	preview k4 false own false false
+
+
+click	true
+false	preview k0 false own false false
+
+false	dismiss k0
+click	true	dismiss k0
+
+false	dismiss k4
+false	preview k4 false own false false
+
+false
+false	first	preview k1 true own false false
+false	preview k4 false own false false
+false	dismiss k5
+false	first	preview k0 false own false false
+
+false	preview k2 false own false false
+false
+first	false
+
+false	dismiss k1
+
+false	first	preview k1 true own false false
+false	preview k1 true own false false
+false	dismiss k1
+false
+false	bubble own	preview k1 true own false false
+false	first	preview k3 false own false false
+
+false	preview k1 true <edit_menu> true false
+false	dismiss k5
+false	dismiss k1
+false
+first	false	dismiss k4
+false
+
+false
+false
+
+true	dismiss k3
+first	buzz	false	preview k0 false first1 alt false true
+first	edit menu false false	buzz	true	preview k1 true <edit_menu> true false
+false
+first	false	dismiss k1
+first	false	dismiss k5
+false	preview k1 true own false false
+false	preview k1 true own false false
+false	preview k1 true own false false
+false
+false	preview k0 false own false false
+false	dismiss k0
+
+
+false
+
+false
+false	first	preview k1 true own false false
+
+buzz	false	dismiss k0
+
+false	preview k4 false own false false
+
+false	preview k5 false own false false
+false
+false	first	preview k1 true own false false
+edit menu false false	false	preview k1 true <edit_menu> true false
+false
+first	edit menu false false	false	dismiss k1
+run edit_menu	true	dismiss k1
+false	first	preview k3 false own false false
+false
+false	bubble own	preview k1 true own false false
+false	dismiss k1
+false	bubble own	preview k1 true own false false
+false	preview k1 true own false false
+false	preview k1 true own false false
+false
+first	false	dismiss k1
+false	dismiss k1
+false	dismiss k1
+false
+false
+false
+false	dismiss k3
+false
+first	false	preview k1 true own false false
+
+false
+false	dismiss k5
+false	dismiss k1
+
+false	bubble own	first	preview k1 true own false false
+false
+false	preview k3 false own false false
+false	preview k1 true own false false
+
+
+false
+
+first	false
+true 1 true 800 24 false false
+
+
+false
+false	first	preview k2 false own false false
+
+
+false
+first	false	preview k2 false own false false
+false
+false
+first	false	dismiss k2
+
+false
+
+false
+
+first	false	dismiss k2
+false	dismiss k2
+false	preview k2 false own false false
+false	dismiss k2
+first	buzz	false	preview k0 false <select_all> true false
+
+
+first	false	dismiss k1
+false	dismiss k5
+false
+first	false	dismiss k2
+false
+false
+true 1 true 800 24 false false
+false
+first	edit menu true false	buzz	true	preview k2 false <edit_menu> true false
+false	first	preview k4 false own false false
+false	preview k0 false <select_all> true false
+focus k2 0 -48	true	preview k2 false <edit_menu> true false
+focus k2 0 -60	true	dismiss k2
+focus k2 25 -49	true
+focus k2 0 -5	true	bubble own	preview k2 false own false false
+focus k2 7 -17	true	preview k2 false own false false
+trigger k2 true	true	dismiss k2
+
+false	dismiss k2
+
+
+
+true	dismiss k2
+false
+true	dismiss k2
+false	dismiss k2
+false	dismiss k2
+
+false
+false	dismiss k2
+edit menu false false	buzz	true	bubble own	preview k2 false <edit_menu> true false
+focus k2 0 -24	true	preview k2 false <edit_menu> true false
+focus k2 25 35	true	dismiss k2
+focus k2 0 -45	true
+
+focus k2 0 -28	true	bubble own	preview k2 false <edit_menu> true false
+trigger k2 false	true	dismiss k2
+false	preview k2 false <edit_menu> true false
+false	dismiss k2
+false	dismiss k2
+
+false	dismiss k1
+first	false	bubble own	preview k5 false own false false
+false	bubble own	preview k2 false <edit_menu> true false
+run edit_menu	true	dismiss k2
+false	preview k2 false <edit_menu> true false
+false	preview k2 false <edit_menu> true false
+true 1 true 800 24 false false
+true 1 true 800 24 false false
+false	preview k2 false <edit_menu> true false
+run edit_menu	true	dismiss k2
+false	preview k2 false <edit_menu> true false
+run edit_menu	true	dismiss k2
+false
+false	dismiss k2
+false	dismiss k4
+first	false	dismiss k3
+
+
+true 0 true 800 24 false false
+
+false
+first	false	dismiss k3
+false	preview k3 false own false false
+false
+
+false	first	preview k2 false own false false
+false	preview k3 false own false false
+
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+
+
+false
+
+
+first	false	dismiss k3
+first	false	dismiss k0
+false	preview k3 false own false false
+
+
+
+false
+
+false
+false	first	preview k3 false own false false
+false	preview k3 false own false false
+first	false
+false
+
+false
+false	dismiss k3
+false	dismiss k5
+
+false
+first	false	bubble own	preview k5 false own false false
+first	false	preview k3 false own false false
+false
+first	false	dismiss k0
+first	false	dismiss k2
+false	first	preview k3 false own false false
+false
+
+false
+true 1 true 800 24 false false
+first	false	dismiss k3
+false	preview k3 false own false false
+
+false	dismiss k3
+
+false
+false	preview k5 false own false false
+first	false	dismiss k3
+false
+
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+first	false
+
+
+
+
+
+
+false	dismiss k3
+
+
+false
+first	false	dismiss k3
+
+false
+false	preview k3 false own false false
+click	true	dismiss k3
+
+false
+first	false	preview k3 false own false false
+
+
+
+first	false
+
+
+
+false
+false
+false
+first	false	dismiss k4
+false	preview k4 false own false false
+false	preview k4 false own false false
+
+false	preview k4 false own false false
+false	preview k4 false own false false
+
+click	true	dismiss k4
+false	preview k4 false own false false
+
+false	dismiss k4
+
+false	dismiss k4
+false	dismiss k4
+false	preview k4 false first2 alt false true
+false
+first	false	dismiss k4
+true 0 true 24 24 true false
+false	dismiss k4
+false
+false	first	preview k5 false <restore> true false
+false	first	preview k2 false own false false
+
+first	false	dismiss k4
+false	preview k4 false own false false
+false	dismiss k4
+false	bubble own	preview k4 false own false false
+
+false	first	preview k0 false own false false
+
+false	preview k4 false own false false
+first	type first1 Output	true	dismiss k3
+false
+first	false	preview k4 false own false false
+false	preview k2 false own false false
+false	dismiss k4
+false	preview k5 false own false false
+click	true	dismiss k4
+
+false
+false	first	preview k4 false own false false
+false	preview k4 false own false false
+
+false
+false	dismiss k4
+true	dismiss k2
+false
+
+first	false	dismiss k5
+first	false
+false	preview k4 false own false false
+false
+first	false
+false
+first	false	preview k4 false own false false
+type first1 Output	true	dismiss k3
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	dismiss k4
+false
+false	bubble own	preview k4 false own false false
+false	dismiss k4
+false	dismiss k4
+click	true	dismiss k4
+false
+
+false
+false	bubble own	preview k4 false own false false
+
+false	preview k4 false own false false
+false	dismiss k5
+
+false	first	preview k5 false own false false
+false
+first	false	dismiss k5
+buzz	false	preview k5 false <restore> true false
+false
+
+
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	first	preview k3 false own false false
+
+false
+first	false	dismiss k5
+false	preview k5 false own false false
+false	preview k5 false own false false
+false	preview k3 false own false false
+false	dismiss k5
+false
+false
+false
+first	false	preview k0 false own false false
+
+first	false	dismiss k5
+true 0 true 24 24 true true
+
+false	first	preview k4 false own false false
+false	preview k5 false own false false
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	preview k3 false own false false
+false	dismiss k5
+false	preview k5 false own false false
+false
+false	dismiss k5
+false	bubble own	preview k5 false own false false
+false	first	preview k2 false own false false
+false	dismiss k2
+
+
+false
+false
+false	dismiss k5
+false
+false
+first	false	preview k5 false own false false
+false
+
+false
+false
+false	first	preview k5 false own false false
+false
+false	preview k3 false own false false
+false
+
+false	dismiss k5
+
+
+first	false	dismiss k5
+false	bubble own	preview k5 false own false false
+false	dismiss k5
+
+buzz	false	bubble own	preview k5 false : true false
+false	preview k5 false own false false
+first	false	dismiss k1
+false	dismiss k1
+
+false
+false
+
+
+first	false	dismiss k5
+
+
+
+false	preview k5 false own false false
+false	dismiss k5
+
+false
+buzz	false	preview k5 false <clear> true false
+false	dismiss k0
+
+false	first	preview k0 false first1 alt false true
+
+
+
+false
+first	buzz	false	preview k0 false <stroke_z> true false
+false	dismiss k0
+run stroke_z	true	dismiss k0
+
+false
+
+
+false
+
+
+false
+first	buzz	false	dismiss k0
+false
+run stroke_z	true	dismiss k0
+run stroke_z	true
+false
+false
+Ways(up=false, down=true) Ways(up=false, down=false)
+false	first	preview k1 true own false false
+
+run stroke_z	true	dismiss k0
+
+false	bubble own	first	preview k0 false <stroke_z> true false
+run stroke_z	true
+false
+false	dismiss k0
+first	buzz	false
+false
+false	bubble own	preview k0 false <stroke_z> true false
+false	preview k0 false <stroke_z> true false
+false	preview k0 false <stroke_z> true false
+false	dismiss k0
+first	buzz	begin	true	preview k5 false <swipe_select> true false
+
+false
+first	false	dismiss k0
+false
+first	false	dismiss k0
+false
+first	buzz	false	preview k0 false first8 alt false true
+false	preview k1 true own false false
+
+false	preview k0 false first8 alt false true
+false	preview k0 false first8 alt false true
+false
+
+false	first	preview k0 false own false false
+end	true
+false	preview k0 false own false false
+
+false
+false	dismiss k0
+false
+first	false	dismiss k0
+
+false	dismiss k0
+buzz	false	preview k0 false first10 alt false true
+
+click	true
+
+
+false	dismiss k0
+
+false	dismiss k1
+false
+
+first	click	true
+false	bubble own	preview k0 false own false false
+false	dismiss k0
+first	false	dismiss k4
+false	bubble own	preview k0 false own false false
+
+false	dismiss k0
+
+
+first	false
+
+false
+
+false	first	preview k1 true own false false
+false	dismiss k1
+false
+false
+false
+
+false	first	preview k1 true own false false
+false	preview k1 true own false false
+false	preview k1 true own false false
+first	false
+false	dismiss k1
+false
+
+
+Ways(up=false, down=true) Ways(up=false, down=false)
+first	false	dismiss k1
+false
+false
+
+first	false
+false	first	preview k0 false own false false
+
+
+
+
+false	dismiss k1
+false	preview k1 true own false false
+false	dismiss k4
+false
+false
+first	false
+false	dismiss k5
+false	preview k2 false own false false
+false
+
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+false	dismiss k1
+
+
+
+false	preview k1 true <swipe_select> true false
+false
+false	first	preview k1 true own false false
+false	preview k1 true own false false
+
+false	preview k1 true <edit_menu> true false
+false	preview k1 true own false false
+false
+false
+first	false	dismiss k1
+
+false	preview k1 true own false false
+false	preview k1 true own false false
+false	dismiss k1
+false	dismiss k1
+first	false	dismiss k5
+
+buzz	begin	true	dismiss k0
+false	dismiss k1
+false	dismiss k1
+false
+false	bubble own	preview k1 true own false false
+false
+first	false	dismiss k1
+false
+
+false	first	preview k1 true own false false
+false	bubble own	first	preview k4 false own false false
+false
+false	dismiss k1
+false	dismiss k1
+false	bubble own	preview k1 true <edit_menu> true false
+false	preview k1 true <edit_menu> true false
+false	preview k2 false own false false
+
+false	first	preview k2 false own false false
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	preview k2 false own false false
+false
+false	dismiss k2
+false
+false
+false
+first	false	dismiss k2
+first	type first1 Output	true
+false	bubble own	preview k2 false own false false
+false	preview k2 false own false false
+click	true	dismiss k2
+false	dismiss k2
+false	dismiss k2
+click	true	dismiss k2
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	bubble own	preview k2 false own false false
+false	preview k2 false own false false
+false	first	preview k3 false own false false
+click	true	dismiss k2
+false	preview k2 false own false false
+
+first	click	true	dismiss k2
+first	false	dismiss k5
+false	first	preview k4 false own false false
+
+
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+
+false	first	preview k2 false own false false
+false	dismiss k0
+false	preview k2 false own false false
+false
+false
+false
+false	preview k3 false own false false
+false	preview k5 false own false false
+
+false	dismiss k2
+
+false
+first	false
+false	bubble own	preview k2 false own false false
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	preview k3 false own false false
+false
+false	dismiss k2
+false
+first	false	bubble own	preview k2 false own false false
+
+
+
+first	click	true	dismiss k2
+
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	dismiss k2
+false	bubble own	preview k2 false own false false
+
+false
+false
+false	first	preview k2 false own false false
+false	preview k2 false own false false
+false
+buzz	false	preview k2 false <stroke_z> true false
+false
+first	buzz	false	dismiss k4
+first	false
+false
+false	first	preview k3 false own false false
+first	false	dismiss k2
+
+
+true 0 true 800 24 false false
+
+
+
+false	first	preview k3 false own false false
+false
+
+false	dismiss k3
+
+
+first	type first1 Output	true	dismiss k4
+false
+first	false	dismiss k3
+false
+first	false	dismiss k3
+false
+
+false	dismiss k3
+
+false	preview k4 false first1 alt false true
+
+first	false	dismiss k2
+false
+false
+false
+false	first	preview k3 false own false false
+false	dismiss k3
+false
+false	preview k3 false own false false
+false	dismiss k3
+
+true 0 true 800 24 false false
+
+false	preview k3 false own false false
+false
+
+false	dismiss k3
+false
+first	false	dismiss k3
+false	first	preview k1 true own false false
+
+
+
+
+
+false
+
+false
+false	dismiss k3
+false	preview k1 true own false false
+first	false	bubble own	preview k3 false own false false
+false	dismiss k3
+false	bubble own	preview k3 false own false false
+
+
+
+false
+false	first	preview k0 false own false false
+
+first	false	preview k3 false own false false
+false	first	preview k4 false own false false
+false
+false	first	preview k3 false own false false
+false	dismiss k3
+
+buzz	false	preview k3 false first8 alt false true
+first	buzz	begin	true	dismiss k5
+false
+false	preview k3 false first8 alt false true
+
+false	preview k3 false first8 alt false true
+true 0 true 800 24 false false
+true 0 true 800 24 false false
+true 0 true 800 24 false false
+false
+false	preview k3 false first8 alt false true
+false	preview k3 false first8 alt false true
+
+
+false
+buzz	false	dismiss k4
+
+false	first	preview k5 false own false false
+false	first	preview k4 false own false false
+
+false
+first	false	preview k0 false own false false
+false	dismiss k0
+false	preview k4 false own false false
+false	preview k4 false own false false
+false	preview k4 false own false false
+
+false 0 false 24 24 false true
+false	preview k4 false own false false
+false	first	preview k1 true own false false
+false	first	preview k3 false own false false
+false	preview k4 false own false false
+false	preview k4 false own false false
+
+false	preview k5 false <clear> true false
+false	preview k3 false own false false
+false	preview k4 false own false false
+false	dismiss k0
+false	preview k4 false own false false
+
+
+
+false	preview k4 false own false false
+
+false	dismiss k4
+false
+first	false	preview k2 false own false false
+false	dismiss k3
+false	preview k4 false first1 alt false true
+false 0 false 24 24 false false
+
+
+false
+click	true
+
+
+false
+first	false	dismiss k4
+false	bubble own	preview k3 false own false false
+false	preview k1 true own false false
+false	dismiss k4
+false	preview k4 false own false false
+run clear	true	dismiss k5
+
+false	dismiss k4
+false
+false	preview k3 false own false false
+false
+first	false	dismiss k4
+
+false
+false	first	preview k0 false own false false
+false
+false	dismiss k4
+first	false	dismiss k4
+false
+false	first	preview k4 false own false false
+
+false
+false
+false
+first	false	dismiss k4
+
+
+false
+buzz	false	preview k0 false <select_all> true false
+first	false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	dismiss k4
+false	preview k4 false own false false
+false	preview k4 false own false false
+click	true
+false	preview k2 false <copy> true false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	first	preview k1 true own false false
+false
+
+
+first	false	dismiss k5
+false	first	preview k4 false own false false
+false
+
+buzz	false	dismiss k5
+false	first	preview k4 false own false false
+run restore	true	dismiss k5
+
+false	bubble own	preview k5 false own false false
+false
+
+false	first	preview k1 true own false false
+false
+first	false	dismiss k5
+
+false	preview k5 false own false false
+false	first	preview k0 false own false false
+false	dismiss k5
+false	bubble own	preview k5 false own false false
+false	dismiss k5
+
+false
+false	preview k0 false own false false
+
+first	false	preview k5 false own false false
+false
+false
+false	preview k5 false own false false
+
+
+false
+
+first	false	dismiss k5
+false
+
+false	dismiss k5
+false	first	preview k3 false own false false
+false	bubble own	first	preview k5 false own false false
+false
+first	buzz	false	preview k5 false <clear> true false
+
+
+false
+
+first	false	preview k5 false own false false
+false
+false
+false	preview k4 false own false false
+
+false	first	preview k5 false own false false
+
+first	false	dismiss k0
+false
+buzz	false	preview k5 false <restore> true false
+false
+false	preview k5 false <restore> true false
+false	dismiss k5
+false
+false
+first	buzz	false	preview k5 false <clear> true false
+false	preview k5 false <clear> true false
+false	dismiss k5
+first	false	dismiss k2
+
+false
+
+false	first	preview k5 false own false false
+false	preview k5 false own false false
+first	buzz	false	dismiss k0
+
+true 0 true 24 24 true false
+false	dismiss k5
+false	dismiss k5
+
+first	false	preview k3 false own false false
+false	preview k5 false own false false
+first	false	preview k4 false own false false
+click	true	dismiss k0
+
+false
+first	false	dismiss k4
+first	false	dismiss k0
+false	preview k0 false own false false
+false	preview k0 false own false false
+first	run restore	true	dismiss k5
+
+false	dismiss k0
+false
+
+
+
+false	first	preview k0 false own false false
+
+
+
+false	preview k5 false own false false
+
+
+
+false
+false	first	preview k0 false own false false
+true 1 true 800 24 false false
+false
+
+true	dismiss k5
+first	false
+
+
+false
+false	first	preview k0 false own false false
+
+false	first	preview k2 false own false false
+first	false	dismiss k1
+
+
+buzz	false	preview k0 false <select_all> true false
+false	preview k0 false <select_all> true false
+false	dismiss k0
+false
+
+false	bubble own	preview k0 false <select_all> true false
+
+
+false	dismiss k3
+false	preview k0 false <select_all> true false
+
+false
+false	dismiss k0
+first	false	dismiss k3
+false	bubble own	first	preview k0 false own false false
+false
+true
+false
+first	false
+false
+
+true 1 true 800 24 false false
+false
+
+first	false	preview k0 false <choose_input_method> true false
+buzz	begin	true	preview k1 true <swipe_select> true false
+
+first	buzz	false	preview k3 false first2 alt false true
+run choose_input_method	true	dismiss k0
+false
+
+false	dismiss k0
+first	false	dismiss k0
+false	dismiss k0
+end	false
+
+false	bubble own	preview k0 false own false false
+
+
+false	preview k0 false own false false
+false	dismiss k0
+false	dismiss k2
+first	type first2 Output	true	dismiss k4
+
+
+
+first	false	dismiss k1
+
+false	preview k1 true own false false
+false	preview k1 true own false false
+
+false
+false	first	preview k0 false own false false
+first	false	preview k1 true own false false
+false
+false
+false	dismiss k1
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+false	bubble own	first	preview k1 true own false false
+false	first	preview k4 false own false false
+false
+first	edit menu false false	buzz	true	dismiss k1
+true 0 true 24 24 true false
+
+false
+first	edit menu false false	buzz	true	dismiss k1
+false
+focus k1 0 -38	true	bubble own	preview k1 true <edit_menu> true false
+false
+
+first	false	dismiss k1
+false	dismiss k1
+
+false
+false	dismiss k1
+false
+
+
+false	first	preview k1 true own false false
+false
+false	first	preview k1 true own false false
+
+false
+false
+false
+false
+first	false	dismiss k1
+first	true	dismiss k5
+
+false	dismiss k1
+
+first	false	dismiss k2
+false	bubble own	preview k1 true <edit_menu> true false
+false	preview k1 true <edit_menu> true false
+
+true	dismiss k5
+false
+
+false	dismiss k4
+true	dismiss k5
+false	dismiss k1
+false	bubble own	first	preview k1 true <edit_menu> true false
+false	first	preview k3 false own false false
+false	preview k2 false <edit_menu> true false
+
+false	dismiss k1
+
+false	bubble own	preview k1 true <edit_menu> true false
+false	dismiss k1
+run edit_menu	true	dismiss k1
+false
+Ways(up=false, down=true) Ways(up=false, down=false)
+false	preview k5 false own false false
+false	bubble own	preview k1 true <edit_menu> true false
+
+false	dismiss k1
+
+Ways(up=false, down=true) Ways(up=false, down=false)
+
+false
+
+run edit_menu	true	dismiss k2
+
+first	false	dismiss k3
+false
+false
+
+first	false	preview k1 true own false false
+first	false	dismiss k2
+false	dismiss k2
+buzz	false	preview k2 false 1 true false
+first	false	preview k4 false own false false
+false	first	preview k5 false own false false
+false
+first	false
+false	preview k2 false own false false
+false	dismiss k5
+false	preview k3 false own false false
+false	dismiss k3
+false	preview k4 false own false false
+
+buzz	false	preview k2 false 1 true false
+
+false
+
+
+false
+
+first	buzz	false	preview k3 false first2 alt false true
+false	dismiss k2
+
+false
+false	preview k2 false 1 true false
+false
+first	false	dismiss k2
+false	preview k5 false own false false
+
+false	preview k1 true own false false
+buzz	false	dismiss k2
+false	dismiss k0
+false
+false
+first	buzz	false	dismiss k4
+false	bubble own	preview k4 false first2 alt false true
+false
+false
+
+false	dismiss k2
+false
+first	false	dismiss k2
+false	preview k3 false own false false
+
+false	bubble own	preview k2 false own false false
+buzz	false	preview k2 false 1 true false
+
+
+false	dismiss k2
+false
+false
+first	false	dismiss k2
+buzz	false	preview k2 false 1 true false
+false	dismiss k2
+run text true 1	true	dismiss k2
+false	bubble own	preview k2 false 1 true false
+false
+false	preview k5 false own false false
+false	first	preview k2 false own false false
+
+false
+
+first	false	dismiss k2
+false	dismiss k2
+false
+first	false	preview k4 false own false false
+first	false	dismiss k2
+click	true	dismiss k2
+click	true	dismiss k2
+true	dismiss k3
+false	bubble own	preview k2 false own false false
+false
+false	preview k2 false own false false
+false
+
+false
+first	false	dismiss k3
+false	first	preview k4 false first1 alt false true
+false
+false
+false	dismiss k3
+
+false
+false	bubble own	first	preview k3 false own false false
+buzz	false	dismiss k3
+false	bubble own	preview k3 false first2 alt false true
+false	preview k3 false first2 alt false true
+false	preview k3 false first2 alt false true
+false	dismiss k5
+false	dismiss k1
+
+
+
+
+false
+first	false	dismiss k5
+false
+
+false
+false	first	preview k3 false own false false
+false	preview k3 false own false false
+false
+false	first	preview k0 false own false false
+
+
+
+
+false
+false
+
+
+first	false	preview k3 false own false false
+
+
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+false	preview k3 false own false false
+first	false	dismiss k0
+
+false	preview k3 false own false false
+false	preview k3 false own false false
+false
+false
+false
+false	preview k3 false own false false
+false	bubble own	first	preview k1 true own false false
+false
+
+false	first	preview k3 false own false false
+false	preview k3 false own false false
+false	preview k3 false own false false
+false
+
+false	preview k3 false own false false
+false	dismiss k0
+false	dismiss k3
+false
+false	preview k3 false own false false
+
+false	preview k3 false own false false
+false	preview k3 false own false false
+false
+false	first	preview k3 false own false false
+false
+first	false	preview k3 false own false false
+false	dismiss k4
+false
+
+false
+
+false	first	preview k4 false own false false
+false	dismiss k4
+false
+first	false
+false	preview k4 false own false false
+false	dismiss k4
+
+Ways(up=false, down=false) Ways(up=false, down=false)
+first	false
+false	dismiss k4
+
+false
+false	first	preview k0 false own false false
+first	false	dismiss k5
+false	dismiss k4
+false
+false	first	preview k4 false own false false
+false	preview k5 false own false false
+false
+first	false	dismiss k4
+first	false	dismiss k1
+false
+false	dismiss k4
+false	preview k4 false own false false
+false	preview k4 false own false false
+false	dismiss k3
+
+first	false	bubble own	preview k3 false own false false
+false	dismiss k4
+
+
+
+false	dismiss k4
+false	dismiss k3
+
+false
+
+click	true	dismiss k4
+false
+
+
+first	false	dismiss k4
+
+false
+first	false	dismiss k4
+false	dismiss k4
+
+false
+false	preview k3 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	dismiss k1
+
+first	false
+
+
+
+false	preview k0 false own false false
+false	dismiss k4
+
+false	preview k4 false own false false
+false	dismiss k4
+false	bubble own	preview k4 false own false false
+false
+false	dismiss k3
+false	first	preview k5 false own false false
+first	buzz	false	preview k4 false first8 alt false true
+false	dismiss k4
+false	bubble own	preview k4 false first8 alt false true
+
+buzz	begin	true	dismiss k5
+false	preview k4 false first8 alt false true
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+
+false
+
+first	false	dismiss k2
+end	true
+
+false
+first	false	dismiss k3
+false	first	preview k0 false own false false
+
+
+first	false	dismiss k5
+buzz	false	preview k5 false <restore> true false
+false	dismiss k5
+
+buzz	false	preview k0 false <restore> true false
+buzz	false
+false
+false	bubble own	preview k5 false <restore> true false
+
+false
+
+Ways(up=false, down=true) Ways(up=false, down=false)
+first	false	dismiss k5
+
+false
+first	buzz	false	preview k4 false first1 alt false true
+false	preview k5 false own false false
+false
+false	preview k5 false own false false
+false
+first	false	dismiss k1
+first	false	dismiss k5
+
+false	dismiss k5
+
+
+false	dismiss k5
+buzz	false	bubble own	preview k5 false <clear> true false
+false	preview k3 false own false false
+false	preview k1 true own false false
+buzz	false	preview k3 false first1 alt false true
+false	preview k1 true own false false
+run clear	true	dismiss k5
+
+false
+false
+
+
+false	preview k0 false first1 alt false true
+false	preview k0 false first1 alt false true
+false	preview k0 false own false false
+
+false	dismiss k5
+first	false	preview k2 false own false false
+false	dismiss k5
+false	preview k5 false <clear> true false
+false	preview k5 false <clear> true false
+false
+
+
+false
+first	buzz	false	dismiss k5
+false
+run clear	true	dismiss k5
+run clear	true	dismiss k5
+false
+first	false
+false	preview k5 false own false false
+false	preview k5 false own false false
+
+false
+first	false	dismiss k5
+false
+
+
+
+first	false	dismiss k5
+false	dismiss k5
+false
+false	preview k3 false first1 alt false true
+false
+false	dismiss k3
+false
+
+
+false
+first	buzz	begin	true	preview k1 true <swipe_select> true false
+
+false	dismiss k0
+first	buzz	false	bubble own	preview k0 false <stroke_z> true false
+
+
+false	first	preview k2 false <stroke_z> true false
+false
+false	dismiss k0
+false
+false	preview k0 false <stroke_z> true false
+
+
+
+false
+false	first	preview k3 false first1 alt false true
+false
+first	run restore	true	dismiss k5
+false	preview k3 false first1 alt false true
+false	dismiss k0
+first	false	bubble own	preview k0 false own false false
+
+false	dismiss k0
+false
+first	false	preview k0 false own false false
+false	preview k5 false <restore> true false
+
+
+
+
+false
+false	preview k5 false <restore> true false
+first	false	dismiss k0
+buzz	false	preview k0 false <stroke_z> true false
+false
+false
+first	false	dismiss k0
+false	dismiss k0
+false	preview k3 false first1 alt false true
+select 2 []	true	preview k1 true <swipe_select> true false
+
+false	dismiss k0
+false	bubble own	preview k0 false own false false
+
+false	dismiss k5
+
+false	preview k0 false own false false
+false
+false	first	preview k0 false own false false
+false	dismiss k0
+
+false	bubble own	preview k0 false own false false
+false	preview k0 false own false false
+false
+
+false
+
+false
+false	dismiss k0
+false
+
+false	dismiss k0
+first	false	bubble own	preview k0 false own false false
+click	true
+
+click	true	dismiss k0
+false	preview k0 false own false false
+
+
+false	preview k0 false own false false
+click	true
+
+false	preview k0 false own false false
+first	false	preview k4 false own false false
+click	true	dismiss k0
+
+
+end	false
+
+false	first	preview k1 true own false false
+false	dismiss k3
+false	first	preview k5 false <restore> true false
+false
+false
+false
+false
+
+false
+false	first	preview k4 false first1 alt false true
+
+false	preview k4 false own false false
+false	first	preview k1 true own false false
+false	dismiss k1
+false	preview k4 false own false false
+false
+false	first	preview k1 true own false false
+false
+false	preview k1 true own false false
+false
+first	false	dismiss k1
+false
+false
+first	false	preview k1 true own false false
+false
+first	false	dismiss k1
+false	preview k4 false own false false
+
+first	click	true	dismiss k2
+method menu false	buzz	true	dismiss k1
+false
+first	false
+false
+first	false	dismiss k1
+method menu false	buzz	true	preview k1 true <choose_input_method> true false
+focus k1 -25 -38	true	preview k1 true own false false
+
+false
+false	bubble own	first	preview k3 false own false false
+click	true	dismiss k3
+first	method menu false	buzz	true	preview k1 true <choose_input_method> true false
+false	dismiss k0
+focus k1 25 -22	true	preview k1 true <choose_input_method> true false
+focus k1 -25 -58	true	preview k1 true <choose_input_method> true false
+focus k1 -25 27	true	preview k1 true <choose_input_method> true false
+click	true	dismiss k2
+focus k1 0 35	true	preview k1 true <choose_input_method> true false
+trigger k1 false	true	dismiss k1
+false	dismiss k1
+
+false
+false
+false
+false
+false	first	preview k1 true own false false
+false	preview k1 true own false false
+false
+first	false	dismiss k1
+false	dismiss k1
+false	bubble own	preview k1 true own false false
+false	dismiss k1
+false
+false
+first	false	preview k3 false own false false
+
+
+false	dismiss k1
+false
+first	false	dismiss k0
+false	bubble own	preview k1 true own false false
+false	preview k1 true own false false
+
+false	dismiss k1
+
+false
+false	dismiss k3
+first	false	dismiss k1
+false	bubble own	preview k1 true own false false
+false	dismiss k4
+
+first	false	preview k2 false own false false
+first	false
+false
+first	false	dismiss k0
+false	preview k2 false own false false
+false	dismiss k2
+false
+
+false	bubble own	preview k2 false own false false
+
+false	dismiss k2
+false
+
+false	bubble own	preview k2 false own false false
+false	preview k2 false own false false
+click	true
+false
+
+run select_all	true	dismiss k0
+false
+false	first	preview k4 false own false false
+first	false	preview k2 false own false false
+false
+false	preview k2 false own false false
+false	preview k1 true own false false
+false
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	dismiss k2
+
+
+false
+false
+first	false	dismiss k2
+false
+false
+first	false	dismiss k2
+false	dismiss k2
+false
+false	preview k1 true own false false
+first	buzz	begin	true	dismiss k2
+true	bubble own	preview k2 false <swipe_select> true false
+select -5 []	true	preview k2 false <swipe_select> true false
+select 3 [Down]	true	preview k2 false <swipe_select> true false
+
+false	first	preview k3 false own false false
+true 1 true 800 24 false false
+end	true	dismiss k2
+false	preview k2 false <swipe_select> true false
+
+false
+
+false
+true 1 true 800 24 false false
+
+
+false	dismiss k2
+false	dismiss k3
+first	false	dismiss k2
+false	preview k1 true <swipe_select> true false
+first	false	dismiss k4
+false
+false	dismiss k2
+false
+false
+
+first	false	dismiss k2
+true 0 true 24 24 true false
+
+false	preview k2 false own false false
+false	dismiss k2
+
+false
+false
+
+false
+false
+false
+false	preview k3 false first1 alt false true
+
+false	first	preview k3 false first1 alt false true
+
+
+false
+
+
+false
+first	false
+false	first	preview k3 false own false false
+false	dismiss k3
+
+false	dismiss k3
+false
+
+false	dismiss k5
+first	buzz	false	dismiss k0
+first	false	preview k3 false own false false
+
+false
+false	first	preview k3 false own false false
+false	preview k3 false own false false
+
+false	preview k3 false own false false
+first	false	dismiss k5
+
+false	preview k3 false own false false
+false
+false	dismiss k3
+false	dismiss k2
+false
+false	first	preview k3 false own false false
+false	preview k2 false own false false
+false	dismiss k5
+buzz	false	dismiss k3
+false
+false	bubble own	preview k3 false first5 alt false false
+false	preview k3 false first5 alt false false
+false	preview k3 false first5 alt false false
+first	false	dismiss k4
+true 0 true 800 24 false false
+false	dismiss k3
+false	dismiss k1
+false	bubble own	preview k3 false first5 alt false false
+false
+false	first	preview k3 false own false false
+
+false	preview k3 false own false false
+false	preview k2 false <edit_menu> true false
+false	dismiss k3
+false
+
+
+false
+false	first	preview k3 false own false false
+
+false	dismiss k3
+false	bubble own	preview k3 false own false false
+false	preview k3 false own false false
+false	preview k3 false own false false
+false	dismiss k3
+false
+false	bubble own	preview k3 false own false false
+false	preview k2 false <edit_menu> true false
+
+false
+
+
+first	false	dismiss k0
+
+false	preview k4 false own false false
+first	run edit_menu	true	dismiss k1
+
+false	bubble own	preview k1 true <edit_menu> true false
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+first	false	preview k3 false own false false
+false	dismiss k3
+false	dismiss k5
+false
+
+false	first	preview k4 false own false false
+false	first	preview k3 false own false false
+
+
+false	preview k4 false own false false
+false	first	preview k2 false own false false
+false	first	preview k1 true own false false
+false	dismiss k4
+false	bubble own	preview k4 false own false false
+false	dismiss k4
+false	dismiss k0
+false	bubble own	preview k4 false own false false
+
+type first1 Output	true	dismiss k4
+type first1 Output	true
+false	dismiss k5
+type first1 Output	true	dismiss k4
+
+false
+false	dismiss k4
+first	false	dismiss k4
+false	dismiss k4
+false	dismiss k4
+false	bubble own	preview k4 false own false false
+false	preview k4 false own false false
+false
+false
+false	preview k3 false own false false
+false
+false	dismiss k3
+false
+first	false	dismiss k4
+false	dismiss k4
+
+false	dismiss k1
+false
+
+false
+first	false
+buzz	false	dismiss k4
+false	bubble own	preview k4 false first4 alt false true
+false	dismiss k4
+type first4 Output	true
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+false	bubble own	preview k4 false first4 alt false true
+
+false
+
+false	first	preview k4 false own false false
+buzz	false	preview k4 false first5 alt false true
+false	bubble own	preview k3 false own false false
+false	dismiss k3
+false
+false	first	preview k4 false own false false
+
+false	dismiss k4
+false
+
+first	false	dismiss k4
+false	preview k2 false own false false
+
+
+false	bubble own	first	preview k5 false own false false
+
+false	bubble own	preview k4 false own false false
+false	dismiss k4
+false
+false	bubble own	preview k3 false own false false
+false
+first	false	preview k4 false own false false
+false	preview k4 false own false false
+click	true	dismiss k4
+false	preview k4 false own false false
+false	dismiss k3
+false	preview k4 false own false false
+false	dismiss k2
+true	dismiss k4
+
+
+false
+
+false
+false	first	preview k5 false own false false
+false	preview k5 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+first	run select_all	true	dismiss k0
+first	run edit_menu	true	dismiss k1
+buzz	false	preview k5 false <clear> true false
+run clear	true	dismiss k5
+false
+false	preview k5 false <clear> true false
+
+
+false	first	preview k5 false own false false
+false	dismiss k5
+
+
+
+false	preview k5 false <clear> true false
+
+false	dismiss k5
+false
+false	dismiss k4
+false
+
+false
+first	true	dismiss k4
+first	false	preview k5 false own false false
+false	preview k5 false own false false
+true	dismiss k5
+
+false	bubble own	preview k4 false own false false
+first	false	preview k3 false own false false
+true	dismiss k5
+false	preview k5 false own false false
+
+false	dismiss k2
+false	dismiss k5
+
+false	bubble own	preview k5 false own false false
+false
+
+false	dismiss k5
+false
+false
+first	false	preview k5 false own false false
+false	preview k5 false own false false
+
+
+false
+first	buzz	false	dismiss k5
+false	bubble own	first	preview k2 false <swipe_select> true false
+false	preview k2 false <swipe_select> true false
+
+false	bubble own	preview k5 false <clear> true false
+
+false	dismiss k5
+false
+
+first	buzz	false	preview k0 false first2 alt false true
+false	dismiss k5
+
+true 0 true 24 24 true false
+
+false	preview k4 false own false false
+
+false	preview k3 false own false false
+
+click	true	dismiss k2
+false
+
+false
+first	buzz	false	preview k5 false <restore> true false
+false
+
+first	false	dismiss k3
+false	preview k5 false <restore> true false
+false	dismiss k2
+
+
+false
+first	buzz	false	preview k0 false first1 alt false true
+type first1 Output	true	dismiss k0
+first	buzz	false	preview k4 false first1 alt false true
+
+
+
+false
+false	first	preview k3 false first1 alt false true
+first	buzz	false	dismiss k0
+run select_all	true	dismiss k0
+false
+false	bubble own	preview k0 false <select_all> true false
+false	dismiss k0
+
+run select_all	true	dismiss k0
+run select_all	true	dismiss k0
+false
+false	bubble own	preview k0 false <select_all> true false
+
+
+false
+first	false	dismiss k0
+false	first	preview k1 true <edit_menu> true false
+buzz	false	preview k0 false <copy> true false
+false
+
+false
+first	buzz	false	preview k0 false <select_all> true false
+run select_all	true
+false	dismiss k0
+false	dismiss k4
+false	dismiss k3
+run select_all	true	dismiss k0
+false	preview k0 false <select_all> true false
+false	bubble own	first	preview k4 false own false false
+false	dismiss k0
+false	preview k0 false <select_all> true false
+false	dismiss k0
+false
+false	first	preview k0 false own false false
+Ways(up=true, down=false) Ways(up=false, down=false)
+false	dismiss k0
+
+
+
+
+false
+false	bubble own	first	preview k0 false own false false
+
+false
+first	run restore	true
+false
+true 1 true 800 24 false false
+false	preview k0 false own false false
+buzz	false	dismiss k0
+false
+
+
+first	false	dismiss k0
+false	dismiss k1
+
+
+false	dismiss k0
+false	preview k0 false own false false
+buzz	false	preview k0 false $minute true false
+false	preview k0 false $minute true false
+false	dismiss k0
+false	bubble own	preview k0 false $minute true false
+
+run edit_menu	true	dismiss k1
+false
+false	preview k0 false $minute true false
+false	preview k0 false $minute true false
+false
+false
+
+false	dismiss k1
+
+
+false
+false	first	preview k3 false own false false
+false
+false
+false	first	preview k1 true own false false
+edit menu true false	buzz	true	preview k1 true <edit_menu> true false
+false	dismiss k0
+false
+false	first	preview k1 true own false false
+
+false	preview k1 true own false false
+edit menu false false	false	preview k1 true <edit_menu> true false
+false	preview k1 true <edit_menu> true false
+false	preview k1 true <edit_menu> true false
+false	preview k1 true <edit_menu> true false
+true 1 true 800 24 false false
+false	preview k1 true own false false
+false
+false	dismiss k1
+false
+false
+false	bubble own	preview k1 true own false false
+false	preview k1 true own false false
+
+false	preview k1 true own false false
+false	dismiss k1
+false
+false	first	preview k4 false own false false
+
+first	buzz	false	preview k5 false first1 alt false true
+false	first	preview k3 false own false false
+false	preview k4 false own false false
+
+
+
+false	dismiss k1
+false	bubble own	preview k1 true own false false
+false	dismiss k1
+false	dismiss k5
+false	preview k1 true own false false
+false	preview k1 true own false false
+false
+false	dismiss k1
+false	preview k1 true own false false
+false	dismiss k1
+Ways(up=true, down=false) Ways(up=false, down=false)
+
+false	bubble own	preview k1 true own false false
+
+false	dismiss k1
+
+false
+false	dismiss k4
+false
+
+first	edit menu false false	buzz	true	preview k1 true <edit_menu> true false
+focus k1 25 -2	true	preview k1 true <edit_menu> true false
+false
+false
+false
+first	false	dismiss k1
+false
+edit menu false false	buzz	true	preview k1 true <edit_menu> true false
+focus k1 7 -23	true	preview k1 true <edit_menu> true false
+focus k1 25 -21	true	preview k1 true <edit_menu> true false
+false
+
+
+false	dismiss k5
+trigger k1 false	true	dismiss k1
+
+false
+false	first	preview k1 true own false false
+false	preview k1 true own false false
+
+first	false	preview k3 false own false false
+
+first	false
+
+
+false	first	preview k2 false own false false
+first	edit menu true false	buzz	true	preview k0 false <edit_menu> true false
+
+false	preview k2 false own false false
+false
+false	first	preview k2 false own false false
+false
+false	first	preview k5 false 1 true false
+false	preview k5 false <restore> true false
+false	dismiss k5
+false
+false	first	preview k3 false own false false
+
+
+first	false	dismiss k2
+false
+
+
+focus k0 7 23	true	dismiss k0
+false	first	preview k4 false own false false
+false
+first	false	dismiss k2
+false
+
+first	buzz	false	preview k2 false <stroke_s> true false
+false	dismiss k2
+false
+false	bubble own	preview k2 false <stroke_s> true false
+false	dismiss k2
+false
+false	dismiss k4
+false	bubble own	preview k2 false <stroke_s> true false
+first	buzz	false	preview k0 false first2 alt false true
+
+false	preview k2 false <stroke_s> true false
+
+false	dismiss k2
+first	false	preview k1 true <choose_input_method> true false
+run choose_input_method	true	dismiss k1
+false	preview k2 false <stroke_s> true false
+false
+first	buzz	false	dismiss k2
+
+false	preview k1 true <choose_input_method> true false
+false	bubble own	preview k2 false <stroke_s> true false
+false
+
+first	false	dismiss k2
+false
+
+first	false	dismiss k2
+false
+false	bubble own	preview k2 false own false false
+false	preview k2 false own false false
+
+false	dismiss k2
+click	true	dismiss k2
+click	true	dismiss k2
+false
+
+false	dismiss k0
+first	buzz	begin	true	preview k2 false <swipe_select> true false
+
+end	true	dismiss k2
+false	bubble own	preview k5 false <restore> true false
+false	preview k2 false <swipe_select> true false
+false	dismiss k2
+false
+false
+false	preview k3 false own false false
+false	dismiss k4
+false	first	preview k2 false own false false
+
+false	preview k2 false own false false
+false	dismiss k2
+type first2 Output	true	dismiss k0
+
+click	true
+
+first	false
+false	first	preview k4 false own false false
+false
+
+first	buzz	false	preview k3 false first2 alt false true
+false
+
+false	dismiss k3
+false	preview k3 false own false false
+false	dismiss k3
+
+
+false
+first	false
+false
+
+false	dismiss k5
+false	first	preview k3 false own false false
+false
+false
+first	false	preview k3 false own false false
+false	dismiss k3
+first	false	dismiss k1
+
+first	false
+false	preview k3 false own false false
+false	dismiss k3
+false	bubble own	preview k3 false own false false
+false	preview k3 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+true 0 true 800 24 false true
+false	bubble own	preview k1 true own false false
+
+
+
+
+
+false	bubble own	first	preview k5 false own false false
+false	first	preview k3 false own false false
+false	dismiss k3
+false
+false	preview k3 false own false false
+false	dismiss k5
+false
+first	false	dismiss k3
+false	preview k3 false own false false
+false	dismiss k3
+false	preview k3 false own false false
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+false	dismiss k3
+
+false
+first	false	preview k3 false own false false
+false
+false	preview k0 false <trad_simp> true false
+false	preview k3 false own false false
+false	dismiss k0
+click	true	dismiss k3
+click	true	dismiss k3
+false	preview k3 false own false false
+
+
+click	true	dismiss k3
+false	first	preview k5 false own false false
+false	preview k3 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+false
+first	false	dismiss k3
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+
+false	dismiss k3
+false
+first	buzz	false	dismiss k2
+false	preview k4 false own false false
+
+false	first	preview k4 false first1 alt false true
+false
+false	first	preview k1 true own false false
+
+false
+false	first	preview k4 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	preview k4 false own false false
+false	preview k4 false own false false
+false	preview k4 false own false false
+false
+first	false	preview k4 false own false false
+false	preview k4 false own false false
+false
+
+first	false	dismiss k4
+false
+false	dismiss k4
+Ways(up=true, down=false) Ways(up=false, down=false)
+buzz	begin	true	preview k1 true <swipe_select> true false
+first	buzz	false	bubble own	preview k4 false first5 alt false true
+type first5 Output	true	dismiss k4
+false	preview k4 false own false false
+false	dismiss k3
+false	preview k4 false own false false
+false	preview k4 false own false false
+
+false	dismiss k4
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+false	dismiss k4
+
+
+false
+first	false	preview k4 false own false false
+false	preview k4 false own false false
+false	preview k4 false own false false
+
+first	edit menu true false	false	preview k5 false <edit_menu> true false
+false	preview k4 false own false false
+
+
+false
+
+first	false	dismiss k4
+
+false
+Ways(up=true, down=false) Ways(up=false, down=false)
+false
+first	false	preview k4 false own false false
+false	dismiss k4
+click	true	dismiss k4
+
+false	preview k4 false own false false
+false	preview k4 false own false false
+false
+
+false
+first	false	preview k4 false own false false
+false
+false
+first	false	dismiss k4
+false	preview k4 false own false false
+false	preview k4 false own false false
+false
+click	true	dismiss k4
+click	true
+false	preview k4 false own false false
+first	buzz	begin	true	dismiss k2
+false	preview k4 false own false false
+click	true
+select 2 []	true	preview k1 true <swipe_select> true false
+false 0 false 24 24 false false
+false	dismiss k4
+
+click	true
+
+false	bubble own	preview k4 false own false false
+
+
+
+
+false	first	preview k5 false own false false
+first	false	dismiss k3
+
+false	preview k5 false own false false
+false	preview k5 false own false false
+false
+false	first	preview k5 false own false false
+
+false	dismiss k0
+false	dismiss k5
+false	dismiss k5
+false	dismiss k1
+
+false	dismiss k3
+
+false
+
+
+false	bubble own	preview k3 false own false false
+false
+
+false
+false	dismiss k5
+false	bubble own	preview k5 false own false false
+false	preview k5 false own false false
+false	preview k5 false own false false
+
+false	dismiss k5
+false	bubble own	preview k5 false own false false
+false	preview k5 false own false false
+false	preview k3 false own false false
+false	preview k5 false own false false
+false
+first	false	dismiss k5
+
+false
+false	bubble own	preview k5 false own false false
+
+false	preview k5 false <clear> true false
+false
+false
+false	first	preview k5 false own false false
+buzz	false	preview k5 false <clear> true false
+false
+first	false	dismiss k5
+buzz	false	preview k5 false <clear> true false
+run clear	true	dismiss k5
+run clear	true	dismiss k5
+
+first	false
+true 0 true 24 24 true false
+false	preview k5 false <swipe_select> true false
+false	first	preview k3 false own false false
+
+false	preview k5 false <swipe_select> true false
+false	preview k5 false <swipe_select> true false
+
+false	bubble own	first	preview k1 true <edit_menu> true false
+false
+false	preview k1 true <edit_menu> true false
+false	preview k5 false <swipe_select> true false
+false	preview k5 false <swipe_select> true false
+false	preview k5 false <swipe_select> true false
+false	dismiss k5
+false	preview k5 false <swipe_select> true false
+false	preview k5 false <swipe_select> true false
+false	preview k5 false <swipe_select> true false
+false	preview k5 false <swipe_select> true false
+false
+false
+first	false
+
+false
+true 1 true 800 24 false false
+first	false	dismiss k5
+false	preview k5 false own false false
+first	buzz	false	bubble own	preview k0 false first1 alt false true
+
+false	first	preview k0 false own false false
+false	preview k0 false own false false
+false	first	preview k5 false own false false
+false	preview k0 false own false false
+false	dismiss k0
+false	preview k5 false own false false
+false	dismiss k5
+false	dismiss k0
+false	first	preview k1 true own false false
+first	false	dismiss k3
+false
+false	first	preview k2 false own false false
+false	preview k0 false own false false
+false
+false	preview k0 false own false false
+false	dismiss k0
+false	preview k0 false own false false
+
+false	preview k0 false own false false
+false
+
+
+
+false	dismiss k5
+false
+false	first	preview k0 false own false false
+
+false
+
+false
+false
+
+
+false
+false
+
+
+false
+true 1 true 800 24 false false
+
+
+false	dismiss k0
+false
+false	bubble own	first	preview k0 false own false false
+false	dismiss k0
+first	false	dismiss k4
+buzz	false	preview k0 false <select_all> true false
+false	preview k0 false <select_all> true false
+false	dismiss k0
+false
+
+false
+false
+
+false
+
+false
+false
+false	first	preview k0 false own false false
+
+buzz	false	dismiss k0
+false	bubble own	preview k0 false <select_all> true false
+false
+false	preview k4 false own false false
+
+false
+first	false	dismiss k2
+false
+first	buzz	false	preview k0 false <select_all> true false
+false	preview k0 false <select_all> true false
+false	dismiss k0
+false
+first	false
+buzz	false	bubble own	preview k0 false <select_all> true false
+false
+
+
+false
+false	preview k2 false own false false
+
+first	method menu false	buzz	true	preview k1 true <choose_input_method> true false
+false
+focus k1 0 51	true	dismiss k1
+first	false	dismiss k3
+
+false	dismiss k0
+focus k1 25 -16	true	bubble own	preview k1 true own false false
+trigger k1 false	true	dismiss k1
+
+true	dismiss k1
+
+
+first	buzz	false	bubble own	preview k0 false first1 alt false true
+first	click	true	dismiss k4
+false
+false
+false	first	preview k1 true own false false
+false	dismiss k5
+false	dismiss k1
+false	preview k1 true own false false
+false
+type first1 Output	true
+type first1 Output	true	dismiss k0
+first	method menu false	buzz	true	preview k1 true <choose_input_method> true false
+false	preview k4 false own false false
+focus k1 0 -50	true	preview k1 true <choose_input_method> true false
+focus k1 0 39	true	preview k1 true <choose_input_method> true false
+false	preview k0 false first1 alt false true
+false
+first	false	preview k1 true own false false
+
+false
+false
+first	method menu false	buzz	true	preview k1 true <choose_input_method> true false
+
+trigger k1 false	dismiss k1	true	dismiss k1
+first	method menu false	buzz	true
+run choose_input_method	true
+false	dismiss k1
+false	bubble own	preview k1 true <choose_input_method> true false
+false	dismiss k1
+false	preview k1 true <choose_input_method> true false
+
+false
+first	false	dismiss k1
+
+
+false
+
+first	false	dismiss k1
+first	false	dismiss k2
+false
+
+first	false	dismiss k1
+false
+false
+false
+false	dismiss k3
+true 0 true 24 24 true false
+false
+trigger k5 true	dismiss k5	true	dismiss k5
+
+
+false	dismiss k1
+
+first	false
+false	preview k2 false own false false
+
+false
+
+first	false	preview k4 false own false false
+first	false	dismiss k1
+false	dismiss k0
+false
+first	false	dismiss k1
+false	dismiss k1
+
+
+click	true	dismiss k2
+
+first	false	dismiss k0
+false
+false	dismiss k2
+
+false	first	preview k1 true own false false
+false	dismiss k0
+false	bubble own	first	preview k2 false own false false
+false	preview k2 false own false false
+false
+false	bubble own	preview k0 false own false false
+false	dismiss k5
+
+false	first	preview k2 false own false false
+false	first	preview k4 false own false false
+false	bubble own	first	preview k5 false own false false
+false	preview k2 false own false false
+
+false	dismiss k2
+false	preview k0 false own false false
+false
+false	dismiss k2
+false	preview k2 false own false false
+
+false	preview k2 false own false false
+click	true	dismiss k2
+edit menu false true	buzz	focus k1 0 -33	true	dismiss k1
+
+
+false	dismiss k5
+
+false	preview k4 false own false false
+false
+false	preview k2 false own false false
+
+first	click	true
+click	true	dismiss k2
+false	preview k2 false own false false
+false
+first	false	preview k2 false own false false
+false
+
+first	false	preview k1 true own false false
+
+
+false	bubble own	preview k5 false own false false
+buzz	false	preview k0 false <stroke_z> true false
+false	preview k0 false <stroke_z> true false
+first	false	dismiss k2
+false	preview k2 false own false false
+first	false
+false	preview k2 false own false false
+false	preview k2 false own false false
+
+false
+first	false	preview k2 false own false false
+click	true
+buzz	false	dismiss k5
+
+false	first	preview k2 false own false false
+false	dismiss k2
+
+false	dismiss k1
+click	true	dismiss k2
+false
+false	dismiss k2
+false	bubble own	preview k2 false own false false
+
+false	dismiss k2
+false
+first	false
+false	dismiss k2
+false	dismiss k3
+false	bubble own	preview k5 false own false false
+false	dismiss k2
+false
+false	preview k0 false own false false
+
+false	bubble own	preview k2 false own false false
+false	preview k2 false own false false
+
+first	false	dismiss k3
+false
+first	false	preview k3 false own false false
+false	preview k3 false own false false
+true	dismiss k3
+
+false
+true
+false	first	preview k1 true . true false
+false
+false	dismiss k3
+
+first	false	dismiss k3
+false
+
+
+false	dismiss k3
+false	dismiss k4
+false	bubble own	preview k3 false own false false
+buzz	false	preview k3 false first3 alt false true
+false	preview k3 false first3 alt false true
+false
+
+true 0 true 800 24 false false
+first	run choose_input_method	true	dismiss k5
+
+false	first	preview k3 false first4 alt false false
+false
+false	dismiss k1
+false	dismiss k0
+false	preview k3 false first4 alt false false
+false	preview k3 false first4 alt false false
+false	preview k3 false first4 alt false false
+false	dismiss k3
+
+false	preview k3 false first4 alt false false
+false
+false	bubble own	first	preview k4 false own false false
+false
+first	buzz	false	preview k3 false first5 alt false false
+false
+false
+false	bubble own	preview k1 true . true false
+first	buzz	false	dismiss k3
+
+false
+first	buzz	false	dismiss k2
+false
+false	bubble own	preview k3 false first6 alt false false
+false	dismiss k4
+false
+
+false	bubble own	first	preview k0 false $minute true false
+
+false
+false
+false	preview k3 false first6 alt false false
+false	dismiss k4
+
+run choose_input_method	true	dismiss k5
+first	false	dismiss k3
+false	preview k3 false own false false
+false
+false	dismiss k2
+
+false
+false	dismiss k3
+false	preview k3 false own false false
+false
+
+false
+first	false	dismiss k3
+run text false .	true
+
+false	preview k3 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	preview k0 false $minute true false
+false	dismiss k3
+
+
+false	first	preview k0 false first1 alt false true
+first	false	dismiss k4
+
+
+false	preview k0 false first1 alt false true
+false	preview k4 false own false false
+false	dismiss k1
+
+false	preview k4 false own false false
+
+false
+first	false	preview k4 false own false false
+
+
+false
+first	false	preview k4 false own false false
+false	preview k0 false <select_all> true false
+
+false	first	preview k5 false own false false
+click	true	dismiss k4
+click	true	dismiss k4
+
+
+false
+false	preview k5 false own false false
+first	false	dismiss k4
+false	preview k4 false own false false
+false	preview k4 false own false false
+
+false	preview k4 false own false false
+false	dismiss k4
+false	preview k4 false own false false
+
+false
+false	dismiss k4
+false
+first	false	preview k4 false own false false
+
+false	dismiss k4
+false
+false
+first	false	bubble own	preview k1 true own false false
+false	dismiss k4
+false
+false	dismiss k0
+false 0 false 24 24 false true
+first	false	dismiss k2
+
+true	dismiss k4
+buzz	false	bubble own	preview k4 false first5 alt false true
+false	preview k4 false first5 alt false true
+
+false	preview k4 false first5 alt false true
+false	preview k1 true <choose_input_method> true false
+false	dismiss k4
+false
+false
+false	first	preview k4 false own false false
+false	dismiss k4
+buzz	false	bubble own	preview k4 false first6 alt false true
+false
+false	dismiss k2
+
+false	first	preview k4 false own false false
+false
+first	false	dismiss k4
+false
+false	preview k4 false own false false
+false
+
+first	false	preview k4 false own false false
+
+false	preview k4 false own false false
+false
+false	first	preview k2 false own false false
+edit menu false false	buzz	true	dismiss k2
+first	false	dismiss k4
+first	false	dismiss k3
+false	preview k5 false <clear> true false
+
+false	first	preview k5 false <swipe_select> true false
+
+false
+false
+false
+
+first	false	dismiss k5
+buzz	false	preview k5 false <restore> true false
+
+false	first	preview k1 true own false false
+
+first	false	dismiss k3
+false	dismiss k5
+
+false	first	preview k5 false own false false
+false
+first	false	dismiss k5
+
+
+false	bubble own	first	preview k5 false own false false
+false	first	preview k4 false own false false
+true 0 true 24 24 true true
+false
+false	dismiss k5
+false
+
+first	buzz	false	preview k5 false <restore> true false
+false	preview k5 false own false false
+false	dismiss k5
+false
+false
+
+
+false	dismiss k5
+first	buzz	false	bubble own	preview k5 false <restore> true false
+false
+false
+first	false	preview k5 false own false false
+
+
+false
+first	false	preview k5 false own false false
+false	dismiss k5
+
+first	false	preview k0 false own false false
+false	bubble own	preview k5 false own false false
+false	preview k5 false own false false
+false	preview k5 false own false false
+false
+first	false	preview k5 false own false false
+
+
+run clear	true	dismiss k5
+
+false	preview k5 false <clear> true false
+run clear	true	dismiss k5
+false
+false
+false
+first	false	dismiss k5
+false
+
+false	bubble own	first	preview k5 false own false false
+false	dismiss k5
+
+false
+first	false	dismiss k5
+false
+first	false
+false	preview k5 false own false false
+buzz	false	preview k5 false <clear> true false
+false	dismiss k5
+false
+false	preview k0 false <swipe_select> true false
+
+false	preview k0 false <swipe_select> true false
+
+true 0 true 24 24 true false
+false
+
+false	first	preview k0 false own false false
+
+false
+false
+false	first	preview k4 false own false false
+false	first	preview k0 false own false false
+first	false	preview k2 false own false false
+
+false	dismiss k0
+false
+first	false	dismiss k0
+
+false	preview k0 false own false false
+false	preview k0 false own false false
+false	preview k0 false own false false
+false
+false	preview k0 false own false false
+false	dismiss k0
+false	bubble own	preview k0 false own false false
+false	preview k2 false own false false
+false	first	preview k5 false own false false
+false	dismiss k0
+
+false	preview k0 false own false false
+false	preview k4 false own false false
+false	preview k0 false own false false
+false
+first	false	preview k0 false own false false
+false	dismiss k1
+false
+false
+first	false	preview k0 false own false false
+
+
+false	first	preview k0 false own false false
+
+false	preview k0 false own false false
+false	preview k0 false own false false
+first	false	bubble own	preview k1 true own false false
+
+false	preview k2 false own false false
+false	preview k0 false own false false
+false	preview k0 false first6 alt false true
+true 0 true 24 24 true false
+false	dismiss k4
+true 0 true 24 24 true false
+false	preview k0 false first6 alt false true
+false	preview k0 false first6 alt false true
+false	dismiss k0
+first	false	dismiss k3
+false	preview k0 false first6 alt false true
+run edit_menu	true	dismiss k1
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+false
+first	false	dismiss k0
+false	preview k5 false <clear> true false
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+
+
+
+
+false	first	preview k0 false own false false
+
+
+false	preview k0 false own false false
+
+false
+false	first	preview k0 false own false false
+
+buzz	false	preview k0 false first9 alt false true
+
+false	preview k3 false own false false
+false	preview k0 false own false false
+
+false
+
+
+
+false	first	preview k1 true <edit_menu> true false
+false
+false
+first	false	dismiss k1
+false	first	preview k4 false own false false
+false	preview k1 true own false false
+false
+buzz	false	preview k1 true <copy> true false
+false	preview k1 true <copy> true false
+false	preview k1 true <copy> true false
+false
+false	dismiss k1
+false
+first	false	dismiss k1
+false	dismiss k1
+false	dismiss k1
+
+false
+false	dismiss k1
+first	edit menu false false	buzz	true
+
+focus k1 25 4	true
+trigger k1 false	dismiss k1	true	dismiss k1
+false
+false	bubble own	preview k1 true <edit_menu> true false
+
+
+false	dismiss k5
+false	preview k4 false own false false
+false	preview k1 true <edit_menu> true false
+false	bubble own	first	preview k5 false first1 alt false true
+false	dismiss k1
+false	dismiss k1
+false
+false	first	preview k0 false own false false
+first	edit menu false false	buzz	true	dismiss k1
+trigger k1 false	dismiss k1	true
+false	first	preview k3 false own false false
+false
+false	bubble own	preview k1 true <edit_menu> true false
+
+false	dismiss k1
+false
+false
+false	dismiss k1
+first	edit menu false false	buzz	true	bubble own	preview k1 true <edit_menu> true false
+focus k1 0 18	true	dismiss k1
+false
+first	false	dismiss k0
+
+first	edit menu false false	buzz	true	dismiss k1
+focus k1 0 54	true	bubble own	preview k1 true <edit_menu> true false
+
+focus k1 0 -33	true	preview k1 true <edit_menu> true false
+false	preview k0 false own false false
+focus k1 25 -16	true	dismiss k1
+false
+focus k1 -25 59	true	bubble own	preview k1 true <copy> true false
+focus k1 25 48	true	preview k1 true <edit_menu> true false
+focus k1 -25 -46	true	preview k1 true own false false
+
+focus k1 7 36	true	preview k1 true <copy> true false
+trigger k1 false	dismiss k1	true
+false
+false	preview k1 true <copy> true false
+buzz	false	dismiss k3
+false	preview k1 true <copy> true false
+false	preview k1 true own false false
+type first1 Output	true	dismiss k3
+
+
+
+false	preview k0 false own false false
+false
+false	dismiss k1
+false
+Ways(up=true, down=false) Ways(up=false, down=false)
+
+
+first	false	dismiss k0
+false
+false
+first	false	dismiss k2
+buzz	begin	true	preview k2 false <swipe_select> true false
+
+end	true	dismiss k2
+false	preview k2 false own false false
+buzz	begin	true	dismiss k2
+
+select 2 []	true
+select -1 [Up, Up]	true
+
+false
+select 1 [Down, Down, Down]	true	bubble own	preview k2 false <swipe_select> true false
+end	false
+first	false
+false	dismiss k2
+buzz	begin	true	bubble own	preview k2 false <swipe_select> true false
+select -2 []	true	preview k2 false <swipe_select> true false
+false	dismiss k4
+
+end	true	dismiss k2
+
+false
+first	false
+false
+false	dismiss k2
+false
+
+first	buzz	false	dismiss k5
+buzz	begin	true	preview k2 false <swipe_select> true false
+end	false
+false	first	preview k2 false own false false
+false
+false	dismiss k2
+false	preview k2 false own false false
+false	preview k2 false own false false
+
+false	dismiss k2
+first	false	dismiss k5
+false
+false
+first	buzz	begin	true	preview k2 false <swipe_select> true false
+
+method menu true	buzz	focus k0 25 45	true	preview k0 false <choose_input_method> true false
+true	preview k2 false <swipe_select> true false
+end	true	dismiss k2
+false	preview k2 false <swipe_select> true false
+
+false	preview k2 false <swipe_select> true false
+false
+false	bubble own	first	preview k4 false own false false
+false
+false
+false	first	preview k2 false own false false
+false	bubble own	preview k5 false ， true false
+
+false	dismiss k2
+
+buzz	begin	true	bubble own	preview k2 false <swipe_select> true false
+end	false
+
+
+false
+
+false	first	preview k0 false own false false
+false
+
+false
+false
+first	buzz	begin	true	preview k2 false <swipe_select> true false
+false	dismiss k1
+select 1 []	true	preview k2 false <swipe_select> true false
+end	false
+
+
+false	bubble own	first	preview k1 true own false false
+
+
+first	false	dismiss k0
+false
+first	buzz	false	preview k3 false first1 alt false true
+false	dismiss k3
+
+false
+
+
+false	dismiss k3
+first	false	bubble own	preview k3 false own false false
+
+false
+false	dismiss k3
+first	buzz	false
+
+type first3 Output	true	dismiss k3
+false
+false	dismiss k1
+false	bubble own	preview k3 false first3 alt false true
+false	preview k0 false own false false
+false	preview k3 false own false false
+buzz	false	preview k3 false first3 alt false true
+false	preview k3 false first3 alt false true
+false	preview k3 false first3 alt false true
+buzz	false	dismiss k0
+false
+false
+
+
+first	false	dismiss k3
+first	false	dismiss k4
+
+false	dismiss k3
+false	bubble own	preview k3 false own false false
+false
+false	first	preview k3 false own false false
+false
+false	bubble own	preview k0 false own false false
+false	first	preview k5 false own false false
+first	false	dismiss k3
+false
+false
+
+first	false	dismiss k3
+buzz	false	preview k3 false first7 alt false false
+
+
+click	true
+click	true	dismiss k3
+false	preview k3 false own false false
+
+false	dismiss k3
+false	bubble own	preview k3 false first7 alt false false
+false	preview k3 false first7 alt false false
+false	preview k3 false first7 alt false false
+
+
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+
+false
+false
+false	first	preview k3 false own false false
+false
+
+first	false	preview k3 false own false false
+
+first	false	preview k2 false own false false
+false	bubble own	first	preview k1 true own false false
+false
+click	true	dismiss k0
+false
+
+false
+true 0 true 800 24 false false
+buzz	begin	true	preview k5 false <swipe_select> true false
+false	first	preview k3 false own false false
+end	true
+false	dismiss k4
+
+false
+false	first	preview k4 false own false false
+
+false
+first	buzz	false	preview k2 false first1 alt false true
+first	false	preview k4 false own false false
+false	preview k4 false own false false
+false	preview k4 false own false false
+click	true	dismiss k4
+
+false	dismiss k4
+false
+false
+
+false	first	preview k5 false <restore> true false
+
+false
+false	first	preview k4 false own false false
+
+
+false 0 false 24 24 false false
+
+
+false	preview k4 false own false false
+false	dismiss k4
+false	bubble own	preview k4 false own false false
+false
+false	first	preview k4 false own false false
+false	dismiss k4
+false
+false 0 false 24 24 false false
+first	false	dismiss k4
+false	preview k4 false own false false
+
+false	preview k4 false own false false
+false	preview k4 false own false false
+false
+false	first	preview k4 false own false false
+
+false
+first	run restore	true	dismiss k5
+run restore	true	dismiss k5
+false
+
+false
+true 0 true 24 24 true false
+false	first	preview k4 false own false false
+
+false	preview k5 false <restore> true false
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+false	preview k4 false own false false
+
+
+run restore	true	dismiss k5
+
+
+false	dismiss k4
+false	preview k4 false own false false
+false	preview k2 false first1 alt false true
+
+
+false	dismiss k1
+false	preview k4 false own false false
+false	preview k4 false own false false
+false	preview k4 false own false false
+false	dismiss k3
+false 0 false 24 24 false false
+false	dismiss k4
+false
+first	false	dismiss k4
+false	dismiss k4
+false	bubble own	preview k4 false own false false
+
+
+
+first	false	dismiss k1
+click	true
+false	preview k2 false first1 alt false true
+
+
+first	false	dismiss k5
+
+run restore	true
+first	false	dismiss k3
+first	buzz	false	preview k1 true a true false
+true 0 true 24 24 true false
+false
+run restore	true
+
+false	preview k5 false <restore> true false
+false	dismiss k5
+false
+
+false	bubble own	preview k5 false <restore> true false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	dismiss k5
+false
+false	dismiss k5
+
+false	bubble own	first	preview k5 false own false false
+
+buzz	false	dismiss k5
+false	first	preview k2 false own false false
+false
+false
+false
+
+false
+
+
+false	bubble own	preview k5 false own false false
+true	dismiss k5
+buzz	false	dismiss k5
+run clear	true	dismiss k5
+false	bubble own	preview k5 false <restore> true false
+false
+false
+false	dismiss k2
+false	preview k1 true a true false
+false
+false	preview k1 true a true false
+first	false
+false	first	preview k5 false own false false
+buzz	begin	true	dismiss k2
+select -2 []	true
+
+
+buzz	false	preview k5 false <restore> true false
+false	preview k5 false <clear> true false
+false	preview k5 false <clear> true false
+run clear	true	dismiss k5
+first	type first1 Output	true	dismiss k4
+true 0 true 24 24 true false
+
+false	dismiss k5
+select 2 [Up]	true	bubble own	preview k2 false <swipe_select> true false
+false	dismiss k0
+
+
+false	dismiss k4
+select 0 [Down, Down, Down]	true	preview k2 false <swipe_select> true false
+run text true a	true	dismiss k1
+false
+false
+false	bubble own	preview k5 false <clear> true false
+
+false	dismiss k5
+select -2 [Up, Up]	true	dismiss k2
+first	method menu false	buzz	true	preview k0 false <choose_input_method> true false
+false
+false
+first	buzz	false	dismiss k5
+false	bubble own	preview k5 false ， true false
+false	preview k5 false ， true false
+
+
+
+true 1 true 800 24 false false
+
+first	false	dismiss k0
+false
+first	buzz	false	dismiss k0
+Ways(up=false, down=true) Ways(up=false, down=false)
+Ways(up=true, down=false) Ways(up=false, down=false)
+
+false
+first	false	dismiss k0
+false
+false
+false	first	preview k2 false own false false
+first	buzz	false	preview k0 false <copy> true false
+first	false	dismiss k5
+false	dismiss k0
+true	dismiss k2
+false
+false
+false	bubble own	preview k0 false <copy> true false
+false
+false	preview k5 false <restore> true false
+false	preview k0 false <copy> true false
+first	false
+false	preview k5 false <restore> true false
+
+first	buzz	false	preview k2 false <copy> true false
+run copy	true	dismiss k0
+
+false	dismiss k0
+false	dismiss k0
+false	dismiss k0
+false	first	preview k3 false own false false
+false
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+first	false	dismiss k0
+false	dismiss k0
+false	bubble own	preview k0 false own false false
+
+false	dismiss k0
+false
+false
+
+false
+false	bubble own	first	preview k0 false own false false
+true 1 true 800 24 false true
+false	preview k0 false own false false
+false	dismiss k0
+false	preview k5 false own false false
+false	dismiss k0
+
+false	preview k2 false own false false
+false
+false	preview k3 false own false false
+false
+false	preview k3 false own false false
+false
+first	false
+false	dismiss k2
+
+false	preview k0 false own false false
+false	preview k0 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	preview k0 false own false false
+false	bubble own	preview k2 false own false false
+false	dismiss k5
+
+false	preview k3 false own false false
+
+
+false	dismiss k0
+false	preview k0 false own false false
+false	preview k0 false own false false
+false
+false	dismiss k0
+
+
+false	bubble own	first	preview k0 false own false false
+false	dismiss k1
+
+false	first	preview k1 true own false false
+false	dismiss k1
+buzz	false	preview k1 true <stroke_z> true false
+first	false	dismiss k0
+run stroke_z	true	dismiss k1
+false
+first	buzz	false	dismiss k1
+
+false	bubble own	preview k1 true own false false
+
+buzz	false	preview k1 true <stroke_z> true false
+
+
+false	dismiss k1
+
+first	false
+
+false	dismiss k4
+false	dismiss k0
+false	dismiss k1
+true	dismiss k1
+
+true	dismiss k1
+false	dismiss k2
+false	bubble own	preview k1 true own false false
+
+
+false	dismiss k1
+
+false
+false	dismiss k1
+first	false	dismiss k1
+false
+false	bubble own	preview k1 true own false false
+false	bubble own	preview k4 false own false false
+false	dismiss k1
+false
+false	first	preview k1 true own false false
+false
+first	false
+false	preview k1 true own false false
+first	false	dismiss k2
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+
+false	first	preview k1 true own false false
+false	dismiss k1
+false	dismiss k1
+true 0 true 24 24 true true
+false
+false
+false	first	preview k1 true own false false
+
+
+click	true	dismiss k2
+false	preview k1 true <edit_menu> true false
+false
+false
+false	dismiss k1
+false	dismiss k3
+first	false	bubble own	preview k1 true <edit_menu> true false
+false
+
+false	dismiss k0
+false	preview k0 false own false false
+false	dismiss k1
+false
+first	false	dismiss k1
+false	preview k1 true <edit_menu> true false
+false	dismiss k4
+false
+
+false	dismiss k1
+false
+false	bubble own	preview k4 false own false false
+false
+
+
+
+first	false	dismiss k0
+first	false	preview k2 false own false false
+false	dismiss k2
+false	preview k2 false own false false
+first	false	dismiss k4
+first	click	true	dismiss k3
+false	preview k2 false own false false
+false
+
+
+first	false	dismiss k1
+false
+false	preview k1 true own false false
+first	false	preview k3 false own false false
+first	false	preview k2 false own false false
+buzz	begin	true	dismiss k1
+false
+false
+true 0 true 24 24 true false
+
+end	false
+false	first	preview k2 false own false false
+false	preview k2 false own false false
+
+false	preview k2 false own false false
+false	preview k2 false first3 alt false true
+false	preview k2 false first3 alt false true
+false	preview k2 false first3 alt false true
+false	dismiss k3
+false	first	preview k5 false <restore> true false
+false
+false
+
+true 1 true 800 24 false false
+false	dismiss k4
+first	false	dismiss k1
+first	false	preview k2 false own false false
+
+
+false	first	preview k2 false own false false
+false	dismiss k2
+false	bubble own	preview k2 false own false false
+click	true
+click	true	dismiss k2
+false	preview k2 false own false false
+
+
+false	first	preview k2 false own false false
+click	true	dismiss k2
+
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	dismiss k1
+false	preview k5 false <restore> true false
+false
+false	dismiss k1
+first	false	preview k2 false own false false
+
+false	preview k2 false own false false
+false	preview k2 false own false false
+
+false	preview k2 false own false false
+false	preview k2 false own false false
+
+click	true	dismiss k4
+false	preview k2 false own false false
+
+true 0 true 800 24 false false
+false	dismiss k2
+
+
+false	bubble own	preview k2 false own false false
+false	dismiss k2
+
+false	bubble own	preview k2 false own false false
+
+
+false	preview k2 false own false false
+false	bubble own	preview k3 false first2 alt false false
+
+false	first	preview k5 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+
+false	dismiss k3
+false	bubble own	first	preview k3 false own false false
+first	false	dismiss k0
+false
+false	first	preview k2 false own false false
+first	false	preview k3 false own false false
+
+
+false	first	preview k3 false own false false
+false
+false
+first	buzz	false	preview k3 false first4 alt false true
+
+false
+false	dismiss k0
+false 0 false 24 24 false false
+
+false
+false
+false
+first	false	dismiss k2
+first	false	preview k1 true own false false
+first	false	dismiss k3
+
+false	preview k2 false own false false
+false
+
+false
+
+first	false	preview k3 false own false false
+click	true
+false	dismiss k3
+false	dismiss k2
+false
+false	dismiss k0
+first	false	preview k3 false own false false
+
+
+false	dismiss k2
+
+false	preview k2 false own false false
+false	dismiss k3
+
+type first7 Output	true	dismiss k3
+
+false	bubble own	preview k3 false first7 alt false true
+type first7 Output	true
+
+
+
+false	preview k1 true <edit_menu> true false
+false	preview k3 false own false false
+false	preview k5 false <restore> true false
+true	dismiss k3
+true	dismiss k3
+false	preview k2 false own false false
+false
+false
+first	false	dismiss k3
+false	bubble own	preview k3 false own false false
+false	dismiss k2
+buzz	false
+false	preview k3 false own false false
+false	preview k3 false own false false
+false	preview k3 false own false false
+false	preview k5 false own false false
+click	true
+
+false	dismiss k3
+true	dismiss k5
+first	false	dismiss k3
+false
+
+false	dismiss k3
+false 0 false 24 24 false false
+
+
+
+first	false	dismiss k1
+first	buzz	false	preview k4 false first1 alt false true
+false	first	preview k5 false own false false
+
+false	dismiss k4
+false
+false
+first	false	preview k3 false own false false
+
+first	false	dismiss k4
+
+false
+false 0 false 24 24 false false
+first	false	dismiss k4
+
+false	dismiss k4
+false	dismiss k1
+false	first	preview k0 false first1 alt false true
+false	dismiss k4
+false
+first	false	preview k4 false own false false
+
+first	false	dismiss k3
+false
+first	false
+false	dismiss k4
+false	bubble own	preview k4 false own false false
+click	true	dismiss k4
+
+false	preview k4 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	preview k4 false own false false
+false	preview k4 false own false false
+
+false	dismiss k0
+
+false	dismiss k3
+false	bubble own	preview k1 true own false false
+false	preview k3 false own false false
+false
+first	false	preview k4 false own false false
+click	true	dismiss k4
+false	dismiss k4
+false	dismiss k0
+
+false	bubble own	preview k4 false own false false
+
+false
+first	false	preview k4 false own false false
+false
+false
+first	false	preview k4 false own false false
+false	preview k3 false own false false
+false	preview k4 false own false false
+false	dismiss k4
+false
+false	first	preview k2 false <edit_menu> true false
+false	first	preview k4 false own false false
+Ways(up=true, down=false) Ways(up=false, down=false)
+false	preview k4 false own false false
+false	preview k4 false own false false
+
+false
+
+false
+first	false	dismiss k4
+false
+
+false	first	preview k4 false own false false
+
+false	preview k4 false own false false
+click	true	dismiss k4
+
+false	preview k3 false own false false
+
+
+false
+
+
+first	false	dismiss k5
+false	bubble own	preview k5 false own false false
+false	preview k5 false own false false
+
+false	dismiss k5
+false	first	preview k3 false own false false
+false
+first	false	dismiss k5
+buzz	false	preview k5 false <clear> true false
+
+false
+false
+
+false	first	preview k0 false own false false
+first	false
+first	false	preview k5 false own false false
+first	true	dismiss k1
+false	preview k5 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+false	first	preview k2 false <swipe_select> true false
+false	dismiss k5
+false
+false	first	preview k5 false own false false
+buzz	false	preview k5 false <restore> true false
+false	first	preview k4 false first1 alt false true
+false	preview k4 false first1 alt false true
+false	preview k5 false own false false
+false	preview k5 false own false false
+false	preview k5 false own false false
+
+false	dismiss k5
+false	preview k5 false own false false
+false
+false	dismiss k5
+false	dismiss k5
+false	bubble own	preview k5 false own false false
+true	dismiss k1
+false	preview k5 false own false false
+
+false	dismiss k5
+
+
+false	dismiss k4
+
+false	bubble own	preview k4 false first1 alt false true
+false	preview k1 true own false false
+false
+
+false
+false	preview k0 false own false false
+
+false	bubble own	first	preview k5 false own false false
+
+false	dismiss k5
+false	bubble own	preview k5 false own false false
+false	preview k5 false own false false
+false	preview k5 false own false false
+false
+false	dismiss k5
+
+false	bubble own	first	preview k5 false own false false
+false	dismiss k1
+false	bubble own	preview k1 true own false false
+first	false	preview k2 false own false false
+false	preview k5 false own false false
+false	dismiss k5
+false
+
+false
+false	first	preview k2 false own false false
+first	false	dismiss k5
+buzz	false	preview k5 false <restore> true false
+false	dismiss k5
+false
+first	false	preview k5 false own false false
+
+false
+
+false
+first	false	dismiss k0
+
+false
+false	first	preview k0 false own false false
+false
+false	dismiss k0
+
+false	dismiss k0
+false
+
+first	false	preview k0 false own false false
+first	false	dismiss k1
+false	preview k0 false own false false
+false
+
+false	preview k1 true own false false
+
+false	first	preview k2 false own false false
+false
+false	dismiss k5
+false
+first	false	preview k0 false own false false
+false	dismiss k0
+false	preview k0 false own false false
+
+false	dismiss k0
+false	dismiss k0
+
+false	dismiss k0
+false
+first	false	preview k0 false own false false
+false	dismiss k0
+
+false	first	preview k4 false own false false
+false
+
+false	preview k2 false own false false
+first	buzz	false	preview k0 false 😀 true false
+false
+false
+false	first	preview k0 false own false false
+false
+
+false	dismiss k0
+false
+first	false	dismiss k0
+false	preview k4 false own false false
+false	dismiss k0
+false	preview k0 false own false false
+false	preview k0 false own false false
+
+
+false
+false	preview k0 false 😀 true false
+
+
+false	preview k0 false own false false
+false
+false	preview k0 false 😀 true false
+false	preview k1 true own false false
+true 1 true 800 24 false false
+
+false	first	preview k3 false own false false
+
+false	preview k0 false 😀 true false
+
+false	preview k0 false 😀 true false
+false	preview k0 false 😀 true false
+false
+false
+false	dismiss k0
+false
+false	first	preview k0 false own false false
+
+false	dismiss k2
+false	preview k0 false own false false
+false
+false
+
+first	false	dismiss k1
+false	dismiss k1
+first	type first1 Output	true	dismiss k4
+false
+false	bubble own	preview k1 true own false false
+
+false
+first	false	preview k3 false own false false
+first	false	preview k2 false own false false
+
+false	preview k3 false own false false
+first	false	preview k1 true own false false
+false	preview k1 true own false false
+
+true 0 true 24 24 true false
+false	preview k1 true own false false
+false
+false	preview k1 true own false false
+false	dismiss k1
+false
+false
+false	first	preview k1 true own false false
+false
+first	false	preview k1 true own false false
+false
+first	false	preview k1 true own false false
+
+
+false	preview k1 true own false false
+
+
+false
+click	true
+false
+first	false	dismiss k1
+
+false	preview k2 false <stroke_z> true false
+false	dismiss k1
+false	bubble own	preview k1 true own false false
+false	dismiss k1
+true
+false
+first	buzz	false	preview k0 false <select_all> true false
+first	false	preview k1 true own false false
+false	preview k1 true own false false
+false	preview k1 true own false false
+
+false
+false
+false	first	preview k1 true own false false
+
+false	preview k1 true own false false
+false	preview k1 true own false false
+
+false	preview k1 true own false false
+false
+false	dismiss k1
+
+false	dismiss k5
+false
+
+false
+false	dismiss k1
+false
+
+
+first	false	dismiss k1
+false	bubble own	first	preview k5 false own false false
+false	dismiss k1
+false	dismiss k1
+true 0 true 800 24 false false
+false
+
+false	first	preview k4 false own false false
+true 0 true 24 24 true false
+false
+
+false	bubble own	preview k1 true own false false
+first	false	dismiss k2
+
+false
+false
+
+false
+
+first	false
+false	dismiss k2
+false	dismiss k2
+false
+first	false	dismiss k2
+
+Ways(up=true, down=false) Ways(up=false, down=false)
+false	dismiss k2
+false
+false	dismiss k2
+
+
+false
+false
+
+false
+false	first	preview k2 false own false false
+false	preview k2 false own false false
+false	dismiss k2
+false
+false
+false	bubble own	preview k2 false own false false
+false	preview k2 false own false false
+buzz	begin	true	dismiss k2
+select -5 []	true	bubble own	preview k2 false <swipe_select> true false
+
+false	dismiss k5
+
+
+end	true	dismiss k2
+false	preview k2 false own false false
+false	dismiss k2
+false	dismiss k2
+Ways(up=false, down=false) Ways(up=false, down=false)
+first	false	preview k3 false own false false
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	first	preview k4 false own false false
+
+false	preview k2 false own false false
+
+false
+false	preview k4 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+false
+
+first	false	preview k2 false own false false
+false	preview k2 false own false false
+false	preview k2 false own false false
+
+click	true	dismiss k2
+false	first	preview k3 false own false false
+false
+first	false	preview k2 false own false false
+false
+false	first	preview k2 false own false false
+false	preview k2 false own false false
+
+
+false	dismiss k2
+false	dismiss k2
+false
+first	false	preview k2 false own false false
+false	preview k2 false own false false
+click	true	dismiss k2
+false	preview k4 false own false false
+
+
+false	preview k4 false own false false
+false	preview k3 false own false false
+
+first	buzz	false	preview k3 false first1 alt false true
+type first1 Output	true
+first	buzz	false	preview k5 false <clear> true false
+
+false
+first	false	preview k3 false own false false
+false
+first	false	preview k3 false own false false
+click	true	dismiss k3
+false	dismiss k3
+false	preview k3 false own false false
+
+
+false
+true 0 true 800 24 false false
+
+
+first	false	preview k3 false own false false
+
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+first	false	dismiss k3
+false	bubble own	preview k3 false own false false
+false	preview k3 false own false false
+false
+first	false	preview k3 false own false false
+false
+false	first	preview k1 true own false false
+false
+false
+false	dismiss k1
+false	first	preview k3 false own false false
+
+false	dismiss k3
+
+false	bubble own	preview k3 false own false false
+false	preview k3 false own false false
+false	bubble own	preview k1 true own false false
+click	true	dismiss k3
+false	preview k3 false own false false
+first	type first1 Output	true	dismiss k4
+false	dismiss k3
+false	bubble own	preview k3 false own false false
+false	dismiss k3
+
+
+false
+
+first	buzz	false	dismiss k3
+false
+false
+false
+first	false
+false	dismiss k1
+false
+first	buzz	false	dismiss k3
+
+type first9 Output	true	dismiss k3
+
+false
+
+false
+false	first	preview k2 false own false false
+
+false	first	preview k3 false own false false
+
+false
+false	dismiss k3
+first	buzz	false	bubble own	preview k3 false first11 alt false true
+
+false
+
+false	preview k3 false own false false
+false	preview k3 false own false false
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+false	dismiss k4
+
+first	false
+false
+false	preview k1 true own false false
+
+first	buzz	false	preview k5 false <restore> true false
+first	true	dismiss k4
+
+false	preview k4 false own false false
+true	dismiss k4
+
+false	first	preview k0 false own false false
+
+false	dismiss k5
+false
+first	false	preview k4 false own false false
+false	preview k4 false own false false
+false	preview k4 false own false false
+false	preview k4 false own false false
+false	first	preview k3 false own false false
+false
+false	preview k1 true own false false
+first	false	dismiss k2
+first	false	dismiss k4
+false
+false	first	preview k4 false own false false
+
+
+
+first	false	dismiss k4
+false	preview k4 false own false false
+false
+false
+
+
+false
+
+false	first	preview k4 false own false false
+click	true
+false	preview k4 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	dismiss k4
+false
+false	bubble own	preview k4 false own false false
+click	true
+false	dismiss k4
+false
+
+false	preview k0 false own false false
+
+click	true	dismiss k4
+false	bubble own	preview k4 false own false false
+false
+
+first	false	dismiss k4
+false	dismiss k3
+false	dismiss k4
+false
+false
+false	bubble own	preview k4 false own false false
+false	preview k4 false own false false
+true	dismiss k3
+false	preview k4 false own false false
+click	true
+click	true	dismiss k4
+click	true
+
+
+
+first	buzz	begin	true	preview k5 false <swipe_select> true false
+false	preview k4 false own false false
+
+false
+false
+
+false	dismiss k4
+
+first	false
+
+true	preview k5 false <swipe_select> true false
+
+false
+
+false	first	preview k0 false first1 alt false true
+first	type first1 Output	true	dismiss k4
+false	first	preview k5 false own false false
+
+
+false	preview k0 false first1 alt false true
+
+false	preview k5 false own false false
+false	dismiss k2
+false	dismiss k5
+first	edit menu false false	false
+
+false
+false	first	preview k5 false own false false
+false	dismiss k5
+
+false	dismiss k5
+false	dismiss k5
+false	bubble own	preview k5 false own false false
+false
+false	preview k5 false own false false
+false
+first	false	preview k3 false own false false
+
+
+
+first	false	dismiss k5
+
+
+false	preview k5 false own false false
+false	preview k5 false own false false
+false	preview k4 false own false false
+false	dismiss k1
+false	preview k5 false own false false
+
+false	preview k5 false own false false
+false	dismiss k5
+false	preview k5 false own false false
+false
+run edit_menu	true	dismiss k2
+first	buzz	false	preview k5 false <clear> true false
+false
+false	preview k5 false <clear> true false
+
+false	preview k5 false <clear> true false
+false	preview k5 false <clear> true false
+false	dismiss k0
+false	dismiss k5
+false	bubble own	preview k5 false <clear> true false
+true 0 true 24 24 true false
+true 0 true 24 24 true false
+
+run clear	true	dismiss k5
+false	dismiss k5
+false
+first	false	dismiss k5
+false	dismiss k5
+false
+false
+false	dismiss k4
+first	false	dismiss k5
+false	dismiss k5
+false	dismiss k5
+
+false	preview k5 false own false false
+false	dismiss k5
+false
+false	dismiss k5
+false	preview k5 false own false false
+false	dismiss k3
+false	dismiss k5
+false	bubble own	first	preview k1 true own false false
+false
+false
+false
+
+false
+
+false	first	preview k0 false <select_all> true false
+true 1 true 800 24 false false
+false	dismiss k0
+first	false	preview k2 false own false false
+false	bubble own	preview k0 false <select_all> true false
+
+
+run select_all	true	dismiss k0
+false	preview k0 false own false false
+false	first	preview k4 false first1 alt false true
+false	preview k0 false own false false
+false
+false
+false
+first	false	dismiss k0
+false	preview k2 false own false false
+false
+
+
+first	buzz	false	dismiss k3
+first	false	dismiss k0
+
+buzz	false	dismiss k0
+type first1 Output	true	dismiss k4
+
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	bubble own	preview k0 false first3 alt false true
+false	preview k2 false own false false
+false	preview k0 false first3 alt false true
+
+false	dismiss k3
+
+false	preview k0 false first3 alt false true
+
+false	preview k0 false first3 alt false true
+false	preview k0 false first3 alt false true
+
+false	preview k4 false own false false
+
+false
+first	false
+false	dismiss k0
+
+false	dismiss k2
+
+
+false	preview k4 false first1 alt false true
+false
+false	first	preview k0 false own false false
+false	preview k0 false own false false
+false	dismiss k0
+first	false
+false
+false	dismiss k5
+false	dismiss k0
+false	preview k4 false first1 alt false true
+first	false	bubble own	preview k0 false own false false
+false
+false	dismiss k4
+false	first	preview k1 true own false false
+
+
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+false
+first	false
+false
+false	preview k0 false own false false
+false
+false	preview k0 false own false false
+
+run select_all	true	dismiss k0
+false
+first	false	dismiss k0
+
+buzz	false	preview k0 false <select_all> true false
+false
+false
+false	preview k1 true own false false
+
+false	first	preview k3 false own false false
+
+false	dismiss k0
+false	first	preview k2 false own false false
+
+Ways(up=true, down=false) Ways(up=false, down=false)
+false
+first	false	preview k1 true <edit_menu> true false
+false	preview k2 false own false false
+run edit_menu	true	dismiss k1
+false
+false
+false	first	preview k1 true own false false
+false	preview k1 true own false false
+false	preview k1 true own false false
+
+false
+false
+first	false	preview k1 true <edit_menu> true false
+false
+first	false	preview k1 true <edit_menu> true false
+
+run edit_menu	true	dismiss k1
+
+false
+
+false
+
+
+
+
+first	false	preview k1 true <edit_menu> true false
+false	preview k1 true <edit_menu> true false
+false	dismiss k1
+
+false
+false	dismiss k1
+false	preview k1 true <edit_menu> true false
+
+false
+
+first	buzz	false	dismiss k1
+false	bubble own	preview k1 true B true false
+false
+false	dismiss k4
+false	bubble own	first	preview k4 false own false false
+click	true	dismiss k4
+first	false	dismiss k5
+true 0 true 24 24 true false
+first	false	dismiss k1
+
+false	preview k1 true own false false
+false
+
+false	first	preview k1 true own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+
+false	dismiss k1
+
+false	dismiss k3
+
+
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+false	preview k1 true own false false
+false	dismiss k1
+false	dismiss k5
+false	dismiss k1
+false	dismiss k1
+false	bubble own	preview k1 true own false false
+false	preview k1 true own false false
+false
+false	preview k5 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	dismiss k3
+false	dismiss k1
+false	preview k1 true own false false
+
+
+first	false	dismiss k1
+
+false	first	preview k2 false own false false
+
+false	preview k2 false own false false
+false	preview k2 false own false false
+first	false	preview k3 false own false false
+false
+
+
+
+false
+false	first	preview k2 false own false false
+false	preview k2 false own false false
+
+false
+
+first	false	preview k2 false own false false
+false	preview k2 false own false false
+
+false	dismiss k2
+false	dismiss k1
+
+
+false
+false
+false
+false
+false	first	preview k2 false own false false
+true 1 true 800 24 false false
+
+first	false	dismiss k5
+
+
+
+false	preview k2 false own false false
+false
+first	false	preview k2 false own false false
+first	click	true
+true 1 true 800 24 false false
+
+
+false
+first	false	preview k2 false own false false
+false	dismiss k2
+false
+false	dismiss k2
+
+false	bubble own	first	preview k2 false own false false
+false	preview k2 false own false false
+buzz	false	preview k5 false <stroke_z> true false
+false	preview k4 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	preview k2 false own false false
+false
+first	false	dismiss k2
+click	true	dismiss k2
+false	dismiss k4
+click	true	dismiss k2
+click	true	dismiss k2
+
+false	bubble own	preview k2 false own false false
+
+false
+
+first	false	dismiss k2
+false	preview k2 false own false false
+
+click	true	dismiss k2
+false
+false	first	preview k2 false own false false
+false
+first	false	dismiss k2
+click	true	dismiss k2
+false
+false
+first	false	preview k2 false own false false
+
+false	preview k1 true own false false
+
+false	first	preview k3 false own false false
+false	first	preview k2 false own false false
+false	dismiss k3
+false	preview k3 false own false false
+first	buzz	false	preview k0 false <stroke_z> true false
+false	dismiss k4
+
+false
+first	click	true	dismiss k4
+false	first	preview k3 false own false false
+false	preview k3 false own false false
+false	preview k3 false own false false
+false	dismiss k4
+false	dismiss k3
+false
+false
+false
+false
+first	false	dismiss k3
+false
+false	bubble own	preview k4 false own false false
+false	preview k0 false own false false
+false	dismiss k3
+false
+first	false	dismiss k3
+false
+first	false	dismiss k1
+first	false	dismiss k3
+
+false	dismiss k3
+false	bubble own	preview k3 false own false false
+true	dismiss k4
+
+false	preview k3 false own false false
+
+
+
+
+false
+false	first	preview k5 false own false false
+false	first	preview k3 false own false false
+false	dismiss k3
+false	bubble own	preview k3 false own false false
+false
+first	false
+false	preview k3 false own false false
+false	preview k3 false own false false
+buzz	false	dismiss k0
+false	preview k3 false own false false
+false	preview k4 false own false false
+first	false	preview k2 false own false false
+false
+false	dismiss k4
+
+first	false	preview k3 false own false false
+false	dismiss k3
+
+false
+click	true	dismiss k2
+false	preview k1 true own false false
+false
+true 0 true 24 24 true false
+true 0 true 800 24 false false
+false
+false
+false
+false
+first	false	dismiss k0
+false	dismiss k1
+false	dismiss k3
+first	false	bubble own	preview k3 false own false false
+false	preview k3 false own false false
+false	dismiss k3
+
+false
+
+false
+first	false	dismiss k3
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+false	first	preview k4 false first1 alt false true
+
+false	dismiss k4
+false
+false
+
+Ways(up=false, down=false) Ways(up=false, down=false)
+first	false	preview k4 false own false false
+
+
+first	false	dismiss k5
+false	preview k4 false own false false
+false
+first	false	preview k4 false own false false
+
+false	preview k4 false own false false
+
+false
+
+first	false	dismiss k4
+false	preview k4 false own false false
+false	dismiss k5
+false	dismiss k2
+
+false
+false	preview k4 false own false false
+false	dismiss k4
+false
+false	dismiss k4
+first	buzz	false	preview k1 true 你好 true false
+false	bubble own	first	preview k4 false own false false
+false	first	preview k3 false own false false
+false	dismiss k4
+false
+false	dismiss k4
+click	true
+false
+first	false	dismiss k4
+
+false	preview k4 false own false false
+
+false
+click	true	dismiss k4
+false	preview k4 false own false false
+false	preview k4 false own false false
+false
+false	first	preview k4 false own false false
+false	dismiss k5
+
+false	preview k4 false own false false
+
+false	preview k4 false own false false
+false	dismiss k4
+false	bubble own	preview k4 false own false false
+
+false
+false
+first	false	preview k4 false own false false
+first	false
+false
+false	preview k1 true 你好 true false
+
+
+false
+
+false	dismiss k2
+first	false	preview k4 false own false false
+true 0 true 800 24 false false
+false	dismiss k4
+
+first	false	dismiss k5
+false	dismiss k4
+false	dismiss k0
+
+false	dismiss k4
+false
+false 0 false 24 24 false false
+false	dismiss k2
+
+
+false
+false	dismiss k3
+first	true	dismiss k4
+
+false
+first	false	preview k5 false own false false
+first	buzz	false	preview k1 true a$no true false
+false	dismiss k5
+false
+first	buzz	false	preview k3 false first1 alt false true
+false
+
+
+
+false
+false	dismiss k1
+first	false	preview k5 false own false false
+
+false
+
+
+false	dismiss k1
+first	buzz	false	preview k5 false <restore> true false
+false	preview k5 false <restore> true false
+false	preview k3 false first1 alt false true
+false	dismiss k3
+
+false	preview k5 false own false false
+
+false	preview k5 false own false false
+true	dismiss k5
+false
+false	preview k4 false own false false
+false	dismiss k2
+first	buzz	false	preview k5 false <restore> true false
+first	false	dismiss k2
+false	preview k5 false <clear> true false
+false	preview k4 false own false false
+false	preview k5 false <clear> true false
+
+false	preview k5 false <clear> true false
+false	preview k5 false <clear> true false
+false
+
+first	buzz	false	dismiss k5
+
+false	bubble own	preview k5 false <clear> true false
+false	preview k4 false own false false
+
+false
+first	buzz	false	preview k5 false 05 true false
+
+false
+false	preview k5 false 05 true false
+false	preview k5 false 05 true false
+false	preview k5 false own false false
+
+false	preview k5 false own false false
+false	preview k5 false own false false
+
+false	dismiss k5
+false
+false
+
+false	dismiss k1
+false	preview k5 false <restore> true false
+false
+false	bubble own	preview k2 false own false false
+false	dismiss k5
+
+false
+
+false
+false	bubble own	preview k1 true own false false
+false	first	preview k5 false own false false
+
+true 0 true 24 24 true false
+false	preview k2 false own false false
+false
+
+first	buzz	false	preview k0 false <select_all> true false
+false	dismiss k0
+
+
+false	dismiss k0
+
+false	bubble own	preview k0 false own false false
+click	true	dismiss k0
+click	true	dismiss k0
+false	dismiss k0
+false	preview k0 false <select_all> true false
+true 0 true 24 24 true false
+false
+false
+false	dismiss k0
+false	bubble own	first	preview k0 false own false false
+false
+first	false	dismiss k0
+false	preview k0 false own false false
+buzz	false	dismiss k0
+
+run select_all	true	dismiss k0
+
+first	false	dismiss k5
+false	bubble own	preview k0 false own false false
+false	preview k0 false own false false
+
+false	first	preview k3 false own false false
+false
+first	false	dismiss k0
+false	preview k0 false own false false
+false	preview k0 false own false false
+true 1 true 800 24 false false
+
+false	dismiss k0
+false	first	preview k3 false own false false
+false	bubble own	preview k0 false own false false
+false
+false	preview k0 false own false false
+false	preview k0 false own false false
+false	dismiss k0
+
+false	bubble own	preview k0 false own false false
+first	false	dismiss k4
+
+false	preview k0 false own false false
+false	preview k0 false own false false
+false	dismiss k0
+false
+
+first	false	dismiss k0
+false	dismiss k0
+false	dismiss k0
+false
+false
+false	first	preview k0 false own false false
+first	false	dismiss k5
+
+
+
+false
+false	first	preview k0 false own false false
+
+false	preview k0 false own false false
+false	preview k0 false own false false
+true	dismiss k0
+false	preview k4 false own false false
+false	dismiss k0
+false
+first	true	dismiss k1
+first	false	preview k0 false own false false
+click	true	dismiss k0
+
+false
+false	preview k0 false own false false
+false
+
+
+false	preview k1 true own false false
+
+first	true	dismiss k1
+false	first	preview k5 false own false false
+false	first	preview k0 false own false false
+false	preview k1 true own false false
+false	dismiss k1
+false	dismiss k1
+
+false
+false	first	preview k1 true own false false
+false	preview k1 true own false false
+false
+true 0 true 24 24 true false
+
+
+false	first	preview k1 true own false false
+false	dismiss k1
+false	dismiss k1
+false	bubble own	preview k1 true own false false
+false	dismiss k1
+
+first	buzz	false	preview k3 false first1 alt false true
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+false
+false	first	preview k1 true own false false
+false	dismiss k1
+
+false
+
+run edit_menu	true	dismiss k1
+false	bubble own	preview k1 true <edit_menu> true false
+false	dismiss k1
+false	dismiss k5
+false	bubble own	preview k5 false own false false
+false
+
+
+false	bubble own	preview k1 true own false false
+first	false	preview k4 false own false false
+false
+true
+false	preview k5 false own false false
+
+false	preview k1 true own false false
+
+
+false	dismiss k1
+
+false	preview k1 true own false false
+
+false	preview k1 true own false false
+false	preview k1 true own false false
+false	dismiss k1
+
+false	dismiss k1
+false
+false	bubble own	preview k1 true own false false
+false	preview k1 true own false false
+false	preview k1 true own false false
+false
+false	preview k5 false own false false
+first	false	dismiss k1
+false	preview k1 true own false false
+false	dismiss k1
+false
+false	first	preview k4 false own false false
+false	first	preview k2 false own false false
+false	dismiss k4
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+first	false	dismiss k1
+false	dismiss k1
+false
+false	bubble own	preview k1 true own false false
+false	preview k1 true own false false
+false	dismiss k1
+false	bubble own	preview k1 true own false false
+false
+
+
+false
+first	method menu false	buzz	true	preview k2 false <choose_input_method> true false
+first	edit menu true false	buzz	true	preview k1 true <edit_menu> true false
+
+
+trigger k2 false	true	dismiss k2
+false
+trigger k1 false	true	dismiss k1
+first	method menu false	buzz	true	preview k2 false <choose_input_method> true false
+
+focus k2 25 -4	true	preview k2 false own false false
+
+
+false	dismiss k5
+
+trigger k2 true	true	dismiss k2
+first	false	preview k2 false <choose_input_method> true false
+false	dismiss k2
+run choose_input_method	true
+
+false
+false
+false
+first	false	preview k2 false own false false
+false
+first	type first1 Output	true	dismiss k3
+first	false	preview k2 false own false false
+false	preview k2 false own false false
+false
+
+
+click	true	dismiss k2
+false	preview k2 false own false false
+false	preview k2 false own false false
+click	true
+false
+first	false	dismiss k1
+
+false	first	preview k4 false own false false
+false	dismiss k1
+false
+false
+first	buzz	false	bubble own	preview k5 false <restore> true false
+first	false	dismiss k2
+
+false
+false	first	preview k2 false own false false
+false	dismiss k2
+false
+first	buzz	false	dismiss k3
+false	preview k5 false <restore> true false
+false
+false	preview k2 false own false false
+false
+false	preview k2 false own false false
+
+false
+false
+first	false	dismiss k2
+false
+first	false	dismiss k2
+false	bubble own	preview k2 false own false false
+false
+false
+false	first	preview k2 false own false false
+false	preview k2 false own false false
+false
+false	first	preview k1 true own false false
+
+
+true 1 true 800 24 false false
+false	dismiss k1
+
+false
+false
+false	first	preview k2 false own false false
+false	dismiss k0
+false	bubble own	first	preview k0 false own false false
+
+false	first	preview k3 false own false false
+false	preview k3 false own false false
+false	dismiss k1
+false	dismiss k3
+first	false	dismiss k0
+false
+
+first	buzz	false	preview k3 false first2 alt false false
+buzz	false	preview k0 false <select_all> true false
+false	preview k3 false first2 alt false false
+false	preview k3 false own false false
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	first	preview k3 false own false false
+false
+buzz	false	preview k3 false first3 alt false false
+false	preview k3 false own false false
+buzz	false	preview k3 false first3 alt false false
+
+false	preview k3 false first3 alt false false
+
+false	first	preview k3 false first4 alt false false
+false	preview k3 false first4 alt false false
+false	dismiss k3
+
+false	bubble own	first	preview k1 true own false false
+type first4 BuiltIn	true	dismiss k3
+false
+false	first	preview k3 false own false false
+false
+
+false	preview k3 false own false false
+false
+
+false
+true 0 true 800 24 false false
+first	false	dismiss k3
+false	preview k3 false own false false
+first	false
+
+false
+false
+first	false	dismiss k3
+
+false	bubble own	preview k3 false own false false
+false	first	preview k1 true own false false
+first	true	dismiss k5
+click	true	dismiss k3
+false	dismiss k3
+false
+false
+false	preview k3 false own false false
+false	preview k3 false own false false
+click	true	dismiss k3
+false	dismiss k3
+
+
+false
+false	first	preview k3 false own false false
+
+false	preview k3 false own false false
+first	false	dismiss k4
+false	preview k3 false own false false
+
+
+false
+
+false	first	preview k3 false own false false
+false
+false
+false	preview k2 false <swipe_select> true false
+first	false
+false	preview k3 false own false false
+true 0 true 800 24 false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+false
+
+false
+
+first	false	preview k4 false own false false
+
+click	true	dismiss k4
+
+first	edit menu false false	buzz	true	preview k1 true <edit_menu> true false
+false
+first	false	dismiss k4
+first	buzz	false	preview k5 false <clear> true false
+false	preview k4 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	preview k4 false own false false
+false	preview k4 false own false false
+false
+false	preview k4 false own false false
+false
+first	false	dismiss k4
+false	dismiss k4
+false
+false 0 false 24 24 false false
+false
+focus k1 0 -14	true	dismiss k1
+
+false 0 false 24 24 false false
+first	false	preview k4 false own false false
+
+false	dismiss k4
+false	bubble own	preview k4 false own false false
+false	dismiss k4
+
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+trigger k1 false	true
+
+false
+false
+first	false	dismiss k4
+false	dismiss k4
+
+first	false	dismiss k3
+false	preview k4 false own false false
+false 0 false 24 24 false true
+false
+false	dismiss k4
+first	false	dismiss k4
+false	bubble own	preview k4 false own false false
+false	preview k4 false own false false
+first	false	dismiss k2
+
+
+false	preview k4 false own false false
+
+false
+false	dismiss k4
+false
+first	false	dismiss k4
+
+false	first	preview k0 false own false false
+false
+false	preview k4 false own false false
+
+false	dismiss k2
+false
+false
+
+false	first	preview k4 false first8 alt false true
+false	preview k4 false first8 alt false true
+false	preview k4 false first8 alt false true
+false	dismiss k4
+false	preview k4 false first8 alt false true
+false	preview k0 false own false false
+false
+false	preview k4 false first8 alt false true
+false	preview k3 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+false
+false	first	preview k4 false own false false
+false	dismiss k4
+first	false	dismiss k5
+
+false	first	preview k5 false <edit_menu> true false
+false
+
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+false	dismiss k5
+first	false	dismiss k2
+false	bubble own	first	preview k5 false own false false
+false
+first	false	dismiss k5
+buzz	false	preview k5 false <clear> true false
+false	preview k5 false <clear> true false
+false	preview k5 false <clear> true false
+false	preview k5 false <clear> true false
+false	preview k5 false <clear> true false
+false	dismiss k5
+
+false
+false	first	preview k3 false own false false
+false
+false	dismiss k2
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+false	first	preview k0 false <edit_menu> true false
+false
+false
+false
+false
+
+
+first	false	preview k4 false own false false
+false
+false
+false	first	preview k5 false own false false
+false	preview k5 false own false false
+false
+first	false	dismiss k5
+false
+
+false
+
+false	first	preview k5 false own false false
+false
+false
+
+
+first	buzz	false	dismiss k5
+run clear	true	dismiss k5
+false
+
+false
+first	false	dismiss k5
+false	preview k5 false own false false
+false
+false
+buzz	false	dismiss k5
+
+first	false	dismiss k1
+click	true
+first	false	preview k3 false own false false
+false
+false	dismiss k5
+false	bubble own	first	preview k5 false own false false
+false
+
+
+first	false	dismiss k5
+
+false
+first	false	dismiss k5
+false	dismiss k5
+false	bubble own	preview k5 false <edit_menu> true false
+click	true
+false	dismiss k5
+false
+run edit_menu	true
+run edit_menu	true	dismiss k5
+false
+
+
+first	buzz	false	preview k0 false <select_all> true false
+false	preview k0 false <select_all> true false
+false	preview k0 false <select_all> true false
+first	false	preview k4 false own false false
+
+false	dismiss k0
+false	preview k4 false own false false
+false	bubble own	preview k0 false own false false
+false 0 false 24 24 false true
+false
+false	preview k0 false own false false
+
+false	preview k0 false own false false
+false
+false	first	preview k5 false own false false
+false
+first	false	dismiss k0
+false
+
+false
+
+false
+
+false
+true	dismiss k5
+
+first	false	dismiss k0
+
+false	dismiss k0
+false	dismiss k0
+true 0 true 24 24 true false
+Ways(up=true, down=false) Ways(up=false, down=false)
+false	dismiss k0
+false
+
+false	dismiss k0
+buzz	false	bubble own	preview k0 false <select_all> true false
+
+false
+
+false	first	preview k2 false own false false
+false	dismiss k0
+
+false
+true 1 true 800 24 false false
+true 1 true 800 24 false false
+false	preview k2 false own false false
+false
+false
+false
+
+false	first	preview k2 false own false false
+
+false	first	preview k1 true own false false
+
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+first	false	dismiss k0
+
+false	preview k0 false own false false
+false	preview k0 false own false false
+false	preview k0 false own false false
+false
+false	dismiss k0
+false	bubble own	preview k0 false own false false
+false	dismiss k0
+false
+false	dismiss k2
+first	false	dismiss k3
+click	true
+false	preview k3 false own false false
+
+false
+
+false	dismiss k0
+
+false	bubble own	preview k0 false first4 alt false true
+false
+
+first	false	dismiss k1
+run edit_menu	true	dismiss k1
+
+Ways(up=true, down=false) Ways(up=false, down=false)
+
+
+false
+false
+
+false	dismiss k1
+false
+first	buzz	false	preview k3 false first1 alt false true
+first	false	preview k2 false <edit_menu> true false
+
+false
+false
+false	dismiss k1
+false
+run edit_menu	true	dismiss k2
+false
+
+true 0 true 24 24 true false
+
+false	dismiss k1
+
+false
+first	edit menu false false	buzz	true	preview k5 false <edit_menu> true false
+trigger k5 true	true	dismiss k5
+
+false
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+first	false	dismiss k1
+false	dismiss k2
+false
+
+false	preview k1 true own false false
+false	preview k1 true own false false
+false
+false	preview k1 true own false false
+false	preview k1 true <copy> true false
+false	preview k1 true own false false
+false	preview k1 true own false false
+false	dismiss k1
+false	bubble own	preview k2 false own false false
+false	preview k2 false own false false
+false	dismiss k1
+false	preview k1 true own false false
+false
+false	preview k1 true own false false
+
+
+false	preview k1 true own false false
+false	preview k2 false own false false
+
+false
+false
+
+first	false	preview k1 true <edit_menu> true false
+first	false	preview k3 false own false false
+false	preview k1 true <edit_menu> true false
+run edit_menu	true
+false	preview k1 true <edit_menu> true false
+false
+first	false	preview k1 true <edit_menu> true false
+false	preview k1 true <edit_menu> true false
+
+false
+false	dismiss k1
+click	true	dismiss k2
+false	bubble own	preview k1 true <edit_menu> true false
+false
+first	false	preview k1 true own false false
+first	click	true	dismiss k0
+false	preview k1 true own false false
+false	dismiss k1
+false
+click	true	dismiss k2
+
+
+
+first	false	dismiss k4
+false
+false	first	preview k2 false own false false
+false	dismiss k2
+false	dismiss k2
+false	dismiss k2
+false	preview k4 false own false false
+
+false
+first	false	dismiss k2
+false	preview k2 false own false false
+false	preview k2 false own false false
+false
+
+false	first	preview k2 false own false false
+first	buzz	false	dismiss k3
+
+
+false
+false
+false
+false	first	preview k2 false own false false
+
+false
+first	false
+false
+false	first	preview k2 false own false false
+
+buzz	false	preview k2 false a true false
+false
+
+false
+false	first	preview k2 false own false false
+false	dismiss k2
+
+false	preview k2 false own false false
+
+false	first	preview k4 false own false false
+false	preview k2 false own false false
+click	true
+false	preview k2 false own false false
+false
+first	false
+
+
+
+false	preview k2 false own false false
+false
+
+
+
+false	bubble own	preview k3 false own false false
+
+true 1 true 800 24 false false
+first	false	dismiss k2
+false
+false
+false	dismiss k2
+false
+
+false
+false
+first	buzz	false	preview k2 false <stroke_z> true false
+false
+first	false	dismiss k2
+false	dismiss k2
+false	bubble own	preview k2 false own false false
+false	preview k2 false own false false
+false	dismiss k2
+false
+false	dismiss k3
+false	dismiss k5
+false	preview k2 false own false false
+false	dismiss k4
+false
+false	first	preview k2 false own false false
+false
+
+
+false	first	preview k3 false own false false
+
+
+false	dismiss k3
+buzz	false	preview k3 false first1 alt false false
+
+first	false	dismiss k3
+false	preview k3 false own false false
+click	true	dismiss k3
+false
+
+first	buzz	false	preview k3 false first3 alt false false
+false
+first	false	dismiss k4
+
+first	false	preview k3 false own false false
+
+
+false	preview k3 false own false false
+false
+click	true	dismiss k3
+false
+click	true
+false
+first	buzz	false	preview k0 false <select_all> true false
+false	dismiss k3
+
+false
+first	false	bubble own	preview k3 false own false false
+false	dismiss k3
+true 0 true 24 24 true true
+false
+first	false	dismiss k3
+first	false	preview k1 true own false false
+false
+false	dismiss k3
+
+false
+false	dismiss k3
+false	preview k3 false own false false
+false
+
+false	dismiss k4
+
+false	preview k3 false own false false
+false	preview k3 false own false false
+false
+first	false	preview k3 false own false false
+false	dismiss k1
+false	dismiss k3
+false	bubble own	preview k3 false own false false
+false	preview k3 false own false false
+
+false
+false	dismiss k5
+
+false	dismiss k3
+false	preview k3 false own false false
+false	dismiss k3
+false	preview k3 false own false false
+
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	first	preview k1 true own false false
+false	preview k3 false own false false
+false
+
+false
+false	preview k0 false own false false
+
+false	preview k3 false own false false
+false
+
+first	false	preview k5 false own false false
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+run select_all	true	dismiss k0
+buzz	false	preview k4 false first1 alt false true
+
+
+false
+
+
+false	first	preview k4 false own false false
+false
+false
+first	buzz	false	preview k4 false first2 alt false true
+false	dismiss k4
+false	bubble own	preview k4 false first2 alt false true
+false
+false 0 false 24 24 false false
+
+first	false	dismiss k0
+
+false
+first	false	dismiss k4
+false	preview k4 false own false false
+click	true	dismiss k4
+false	preview k4 false own false false
+
+false	preview k4 false own false false
+first	run clear	true	dismiss k5
+false
+false
+false 0 false 24 24 false false
+false 0 false 24 24 false false
+first	false	dismiss k4
+false	dismiss k4
+false	dismiss k2
+false
+false
+first	false	preview k4 false own false false
+false	dismiss k4
+false	preview k4 false own false false
+false	dismiss k0
+false	first	preview k5 false own false false
+false	dismiss k5
+false
+false	first	preview k4 false own false false
+first	false	bubble own	preview k2 false own false false
+false	dismiss k4
+false	bubble own	preview k4 false own false false
+false
+first	false
+
+false	preview k4 false own false false
+
+
+false	preview k4 false own false false
+false	preview k4 false own false false
+false	dismiss k4
+first	false	dismiss k3
+
+false	bubble own	preview k3 false own false false
+
+false	preview k4 false own false false
+
+false
+first	false	dismiss k4
+false	preview k4 false own false false
+click	true
+false	preview k2 false own false false
+false	preview k4 false own false false
+false	dismiss k4
+click	true
+
+false	preview k2 false own false false
+false
+click	true
+false
+false
+first	false
+
+false	dismiss k4
+false	dismiss k4
+false	dismiss k4
+false	bubble own	preview k4 false own false false
+false	preview k5 false <clear> true false
+
+false	first	preview k0 false <edit_menu> true false
+first	run swipe_select	true	dismiss k5
+false	dismiss k3
+
+false	preview k5 false own false false
+buzz	false	preview k5 false <restore> true false
+first	buzz	false	bubble own	preview k3 false first1 alt false true
+run restore	true	dismiss k5
+
+false
+
+false	preview k5 false <restore> true false
+true 0 true 24 24 true false
+
+
+false	preview k5 false <restore> true false
+
+false	preview k5 false <restore> true false
+Ways(up=false, down=false) Ways(up=false, down=false)
+
+false
+false	preview k5 false <restore> true false
+false
+Ways(up=false, down=false) Ways(up=false, down=false)
+first	buzz	false	dismiss k5
+false
+
+false	bubble own	preview k5 false <restore> true false
+false	first	preview k2 false <choose_input_method> true false
+false	first	preview k1 true own false false
+false	preview k5 false first2 alt false true
+
+false	dismiss k5
+false	dismiss k0
+false	bubble own	preview k5 false own false false
+true
+false
+
+first	click	true	dismiss k4
+first	false	preview k5 false own false false
+false
+first	buzz	false	preview k5 false <restore> true false
+false
+false
+
+false
+false	first	preview k5 false own false false
+
+false
+false
+false
+first	false	preview k5 false own false false
+
+
+buzz	false	dismiss k1
+false
+false	dismiss k5
+first	false	bubble own	preview k5 false own false false
+
+
+false
+false
+first	false	dismiss k5
+
+
+false	dismiss k5
+
+false	bubble own	preview k0 false own false false
+false	bubble own	preview k5 false own false false
+false
+
+
+Ways(up=true, down=false) Ways(up=false, down=false)
+
+false	first	preview k5 false own false false
+
+
+false
+false
+
+false	first	preview k1 true a true false
+false
+false
+false
+false	dismiss k0
+false
+false
+false
+
+run text true a$no	true	dismiss k1
+first	buzz	false	preview k0 false first1 alt false true
+first	buzz	false	preview k5 false <restore> true false
+false	first	preview k4 false own false false
+type first1 Output	true
+false	preview k0 false own false false
+
+buzz	begin	true	preview k0 false <swipe_select> true false
+
+
+end	false
+first	false	dismiss k3
+false	preview k4 false own false false
+first	false	preview k0 false own false false
+false	dismiss k3
+false
+false	dismiss k3
+false	dismiss k0
+false	first	preview k5 false own false false
+false
+false
+false	bubble own	preview k0 false own false false
+click	true	dismiss k0
+
+
+false	dismiss k1
+false	dismiss k4
+false	preview k0 false own false false
+false
+false
+first	false	dismiss k0
+false	bubble own	preview k1 true a true false
+Ways(up=true, down=false) Ways(up=false, down=false)
+
+first	false	dismiss k5
+false	bubble own	preview k3 false own false false
+false
+false
+
+
+
+false	first	preview k0 false own false false
+
+buzz	false	preview k0 false first4 alt false true
+
+false	preview k0 false own false false
+false	preview k1 true own false false
+false	preview k0 false own false false
+
+false	preview k0 false own false false
+
+false	preview k0 false own false false
+false	dismiss k5
+
+
+false	preview k0 false first4 alt false true
+false	preview k0 false own false false
+first	false	dismiss k2
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	dismiss k0
+
+false	bubble own	preview k0 false own false false
+false	preview k0 false own false false
+buzz	begin	true	preview k0 false <swipe_select> true false
+true	preview k0 false <swipe_select> true false
+end	false
+
+first	buzz	false	dismiss k0
+
+false	dismiss k1
+
+first	false
+false
+false
+first	false
+false
+false	first	preview k1 true own false false
+buzz	false	preview k1 true <stroke_z> true false
+false	preview k1 true <stroke_z> true false
+false	dismiss k1
+false	bubble own	preview k1 true <stroke_z> true false
+false
+
+first	false
+false
+false	first	preview k1 true own false false
+false	preview k2 false own false false
+first	false	dismiss k3
+
+false
+first	edit menu false false	buzz	true	preview k1 true <edit_menu> true false
+focus k1 0 24	true	dismiss k1
+false
+false	dismiss k1
+
+false	preview k2 false own false false
+false	bubble own	first	preview k1 true own false false
+false	preview k1 true own false false
+
+first	false	preview k4 false own false false
+buzz	false	preview k3 false first1 alt false true
+false	dismiss k3
+false	dismiss k1
+false	dismiss k1
+
+
+false
+false
+first	false	dismiss k1
+false	dismiss k1
+false	bubble own	preview k1 true <edit_menu> true false
+
+
+false
+false	first	preview k0 false own false false
+true 0 true 24 24 true false
+first	false	dismiss k1
+run edit_menu	true	dismiss k1
+false
+false	dismiss k4
+false	bubble own	preview k1 true <edit_menu> true false
+false	bubble own	preview k3 false first1 alt false true
+false	preview k2 false own false false
+false	dismiss k1
+run edit_menu	true	dismiss k1
+false	dismiss k2
+first	buzz	false	preview k5 false <restore> true false
+
+
+
+false	preview k1 true <edit_menu> true false
+
+false	preview k1 true <edit_menu> true false
+
+false
+false
+first	false	preview k1 true own false false
+
+false	preview k5 false own false false
+false
+false
+false
+false
+false	first	preview k1 true own false false
+
+first	false	dismiss k1
+false	dismiss k1
+false	dismiss k3
+false	dismiss k1
+false	bubble own	preview k1 true own false false
+
+false
+
+false	dismiss k2
+false	bubble own	first	preview k2 false own false false
+false
+first	false	dismiss k3
+false	dismiss k2
+false	bubble own	preview k2 false own false false
+false	dismiss k2
+false	dismiss k2
+false
+false	preview k3 false own false false
+first	false	dismiss k2
+
+false	preview k2 false own false false
+
+
+false
+first	false	dismiss k5
+false	dismiss k5
+
+first	false	preview k2 false own false false
+false
+first	false	preview k2 false own false false
+
+false
+false	first	preview k2 false own false false
+first	false	preview k4 false own false false
+
+false	dismiss k2
+false
+first	false	preview k2 false own false false
+false	preview k2 false own false false
+false	preview k2 false own false false
+
+first	true	dismiss k0
+false
+false	first	preview k1 true own false false
+false	preview k2 false own false false
+false	dismiss k2
+false	bubble own	preview k2 false own false false
+
+false	preview k2 false own false false
+click	true	dismiss k2
+
+false	preview k2 false own false false
+
+click	true	dismiss k2
+false	preview k4 false own false false
+edit menu false false	false	dismiss k1
+first	false	preview k3 false own false false
+
+false
+false	dismiss k2
+
+first	false
+false
+first	false
+
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	dismiss k2
+
+true	dismiss k2
+false	bubble own	preview k2 false own false false
+false
+first	false	dismiss k2
+
+
+false
+
+first	false	dismiss k2
+false
+false
+false
+false	dismiss k2
+first	false	dismiss k2
+
+first	type first1 Output	true	dismiss k3
+false	dismiss k3
+
+false	bubble own	preview k3 false own false false
+false
+
+
+first	buzz	false	preview k5 false . true false
+first	buzz	false	preview k0 false first1 alt false true
+
+first	false	dismiss k2
+
+
+false	dismiss k3
+
+false	dismiss k5
+false
+
+false	first	preview k3 false own false false
+false	dismiss k3
+false	bubble own	preview k3 false own false false
+false
+false	dismiss k5
+false
+false
+first	false	dismiss k3
+false
+first	buzz	false	preview k5 false <restore> true false
+false	preview k3 false own false false
+
+false	preview k3 false own false false
+false	bubble own	preview k2 false own false false
+buzz	false	preview k3 false first3 alt false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	preview k2 false own false false
+
+false	preview k3 false first3 alt false false
+false	preview k3 false own false false
+click	true	dismiss k3
+
+false
+false	preview k5 false <restore> true false
+
+false	first	preview k3 false own false false
+false	preview k3 false own false false
+
+click	true	dismiss k3
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+false
+false	dismiss k5
+false
+
+
+false
+first	false	dismiss k4
+false
+first	false	preview k3 false own false false
+
+false	preview k3 false own false false
+false
+first	false	dismiss k1
+first	false	preview k3 false own false false
+
+
+
+
+
+false	first	preview k3 false own false false
+false	preview k3 false own false false
+false
+first	false	dismiss k3
+false
+false
+false	bubble own	preview k3 false own false false
+
+
+false	bubble own	preview k4 false first1 alt false true
+
+false	first	preview k3 false own false false
+false	dismiss k4
+false
+first	false	dismiss k4
+
+false	dismiss k4
+
+false	dismiss k4
+
+false
+false	dismiss k4
+first	false
+
+false	bubble own	preview k4 false own false false
+
+false
+false	preview k4 false own false false
+false	preview k3 false own false false
+false	preview k4 false own false false
+false
+click	true	dismiss k4
+
+false	preview k4 false own false false
+false	preview k4 false own false false
+
+false	dismiss k4
+false
+
+false
+
+first	false	dismiss k2
+
+false	first	preview k4 false own false false
+false
+first	false	preview k4 false own false false
+false	preview k4 false own false false
+false	preview k4 false own false false
+
+
+false	preview k4 false own false false
+
+false
+false	first	preview k4 false own false false
+false	dismiss k4
+false
+false	first	preview k1 true own false false
+
+click	true	dismiss k4
+false	dismiss k4
+first	false	dismiss k0
+false
+false	first	preview k4 false own false false
+first	false	dismiss k5
+false	dismiss k4
+false	preview k4 false own false false
+false	preview k3 false own false false
+buzz	false	preview k4 false first6 alt false true
+false	dismiss k4
+false
+false	preview k1 true own false false
+false
+false	first	preview k0 false own false false
+first	false	dismiss k4
+false
+false	dismiss k4
+false	dismiss k1
+
+first	false	preview k4 false own false false
+
+false	bubble own	preview k1 true own false false
+buzz	begin	true	preview k1 true <swipe_select> true false
+click	true	dismiss k4
+false	dismiss k0
+
+false
+false	preview k2 false own false false
+first	false	preview k4 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	preview k5 false own false false
+
+first	false	dismiss k5
+false
+false
+false	dismiss k5
+false	first	preview k4 false first1 alt false true
+false
+type first1 Output	true	dismiss k4
+false	bubble own	preview k5 false own false false
+false
+
+false	dismiss k5
+false
+
+false	preview k5 false own false false
+false
+first	buzz	false	preview k5 false <restore> true false
+
+false
+false	first	preview k5 false own false false
+false	preview k5 false own false false
+false
+false
+
+
+false
+first	buzz	begin	true	preview k5 false <swipe_select> true false
+first	false	preview k2 false own false false
+false
+
+first	false	dismiss k1
+
+end	true	dismiss k5
+first	false	dismiss k4
+
+false	preview k2 false own false false
+first	run swipe_select	true	dismiss k5
+true 0 true 800 24 false false
+
+first	false	dismiss k0
+
+false	preview k5 false <swipe_select> true false
+
+false	preview k0 false own false false
+false	preview k5 false <swipe_select> true false
+
+false	dismiss k5
+
+
+
+false	bubble own	first	preview k5 false own false false
+false	dismiss k5
+buzz	false	dismiss k0
+false	preview k1 true own false false
+true	dismiss k5
+false
+false	first	preview k5 false own false false
+false	dismiss k5
+
+false
+first	false	dismiss k3
+first	buzz	false	preview k5 false <clear> true false
+run clear	true	dismiss k5
+run clear	true	dismiss k5
+false
+false
+false
+false
+false	bubble own	preview k0 false <select_all> true false
+first	false	dismiss k5
+false	dismiss k5
+false	dismiss k5
+buzz	begin	true	bubble own	preview k5 false <swipe_select> true false
+select 2 []	true	preview k5 false <swipe_select> true false
+end	true	dismiss k5
+
+false	dismiss k5
+false	preview k5 false <clear> true false
+
+
+
+
+false
+false	dismiss k3
+first	buzz	false	dismiss k0
+false	bubble own	preview k0 false first1 alt false true
+false
+first	false
+
+false
+false	preview k0 false own false false
+
+false	dismiss k0
+
+true 1 true 800 24 false false
+
+false
+first	false	dismiss k3
+false	first	preview k0 false own false false
+buzz	false	preview k0 false first3 alt false true
+false
+first	buzz	false	dismiss k0
+false
+false	first	preview k5 false own false false
+false
+first	false	dismiss k0
+buzz	false	preview k0 false first5 alt false true
+false	first	preview k1 true own false false
+false	bubble own	preview k3 false first1 alt false true
+false	preview k1 true own false false
+false
+first	false	dismiss k4
+
+false
+first	false	preview k0 false own false false
+false	preview k3 false first1 alt false true
+false	preview k0 false own false false
+
+false	preview k0 false own false false
+false	dismiss k0
+
+false	bubble own	preview k0 false own false false
+
+false	dismiss k0
+false	bubble own	preview k0 false own false false
+true	dismiss k5
+
+false	preview k0 false own false false
+false
+false
+false	first	preview k1 true own false false
+
+first	false
+
+false
+false
+buzz	false	preview k4 false first1 alt false true
+
+false	first	preview k0 false own false false
+false	preview k0 false own false false
+false	first	preview k2 false own false false
+false	dismiss k0
+false
+false	preview k5 false own false false
+false	preview k5 false own false false
+false	preview k2 false own false false
+false
+false	dismiss k5
+first	buzz	false	dismiss k0
+run select_all	true	dismiss k0
+false	preview k3 false first1 alt false true
+false	bubble own	preview k0 false <select_all> true false
+false	preview k0 false <select_all> true false
+false	dismiss k0
+
+true 1 true 800 24 false false
+false	bubble own	first	preview k0 false own false false
+false	preview k3 false first1 alt false true
+false	dismiss k0
+false	preview k2 false own false false
+
+false	dismiss k1
+
+false
+
+
+false	first	preview k0 false own false false
+first	false	bubble own	preview k1 true own false false
+false	dismiss k1
+true 0 true 24 24 true false
+false
+first	false	preview k5 false own false false
+
+
+
+false	first	preview k1 true own false false
+false
+first	false	dismiss k1
+false
+false	preview k1 true own false false
+false	dismiss k1
+
+false	dismiss k1
+false	dismiss k0
+false
+first	false	dismiss k1
+false
+false
+false	dismiss k1
+false
+
+
+
+true 0 true 24 24 true false
+false
+false	dismiss k5
+first	false	dismiss k0
+
+
+first	false
+false
+
+first	false	dismiss k1
+
+false	dismiss k1
+false	preview k1 true own false false
+false	dismiss k1
+
+false
+false	bubble own	first	preview k1 true own false false
+
+false
+
+false
+false	first	preview k2 false own false false
+first	false	dismiss k1
+false	preview k1 true own false false
+false	dismiss k1
+
+false	bubble own	preview k1 true own false false
+
+false
+
+false	first	preview k1 true own false false
+false	preview k1 true own false false
+
+false	dismiss k1
+false
+false
+false	first	preview k4 false own false false
+first	false	dismiss k1
+
+false
+first	false	dismiss k1
+false	preview k1 true own false false
+false
+first	false	preview k1 true own false false
+false	preview k1 true own false false
+false
+false	dismiss k2
+
+false
+first	false	dismiss k2
+
+
+
+false	first	preview k1 true own false false
+false
+false
+Ways(up=true, down=false) Ways(up=false, down=false)
+false
+false
+false	first	preview k2 false own false false
+method menu false	buzz	true	preview k2 false <choose_input_method> true false
+trigger k2 false	true	dismiss k2
+first	false	dismiss k4
+false
+false	preview k4 false own false false
+false	preview k2 false own false false
+false
+false	first	preview k2 false own false false
+false	preview k2 false own false false
+false	dismiss k2
+false	bubble own	preview k2 false own false false
+
+false	preview k2 false own false false
+false	preview k2 false own false false
+false
+false	first	preview k2 false own false false
+false	preview k2 false own false false
+false
+false	dismiss k0
+first	false	preview k2 false own false false
+
+click	true	dismiss k2
+false
+first	false	dismiss k2
+
+false	dismiss k1
+false	preview k2 false own false false
+
+false	dismiss k2
+
+
+false	dismiss k2
+false
+false
+false
+
+first	false	dismiss k5
+
+first	method menu false	buzz	true	preview k2 false <choose_input_method> true false
+false	first	preview k3 false own false false
+false
+first	false	dismiss k2
+false	preview k2 false own false false
+false
+
+false	bubble own	first	preview k0 false own false false
+false	dismiss k2
+false
+
+run text false a$no	true	dismiss k5
+false
+false	first	preview k2 false own false false
+run text false a$no	true	dismiss k5
+false
+
+false
+first	false
+false
+
+false	preview k2 false own false false
+false	preview k2 false <choose_input_method> true false
+false	preview k2 false <choose_input_method> true false
+
+false	preview k2 false <choose_input_method> true false
+false	dismiss k2
+run text false a$no	true
+false	preview k2 false <choose_input_method> true false
+
+
+false
+
+first	false	dismiss k3
+
+false
+first	false	dismiss k3
+false
+false
+false
+first	false	preview k4 false own false false
+false
+false	dismiss k3
+
+true 1 true 800 24 false true
+false
+false	first	preview k2 false own false false
+first	false	dismiss k4
+false
+first	false	dismiss k3
+
+false	dismiss k3
+false	bubble own	preview k3 false own false false
+false	preview k3 false own false false
+false	dismiss k3
+
+
+false
+first	false	dismiss k3
+
+
+false	dismiss k3
+false
+
+false
+false
+first	false	dismiss k1
+false	bubble own	preview k3 false own false false
+
+click	true	dismiss k3
+false
+
+
+first	false	dismiss k3
+false
+false	dismiss k3
+false
+first	false
+false
+first	buzz	false	preview k0 false <select_all> true false
+first	edit menu true false	false	preview k1 true <edit_menu> true false
+false	preview k3 false own false false
+false	dismiss k3
+click	true	dismiss k2
+false	preview k3 false own false false
+false 0 false 24 24 false false
+
+false	dismiss k3
+false
+first	false
+first	false	preview k3 false own false false
+false	preview k3 false own false false
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+click	true	dismiss k3
+false	preview k3 false own false false
+false	preview k3 false own false false
+false	preview k3 false own false false
+
+false
+
+false	first	preview k3 false own false false
+buzz	false	preview k3 false first8 alt false false
+false	preview k3 false first8 alt false false
+false
+
+false	first	preview k3 false own false false
+false	bubble own	preview k4 false own false false
+
+false
+
+first	false	dismiss k4
+false	preview k4 false own false false
+false	dismiss k4
+false	bubble own	preview k4 false own false false
+
+false
+
+false	first	preview k4 false own false false
+false
+
+first	false	dismiss k4
+
+
+first	false
+false	dismiss k4
+false
+first	buzz	begin	true	preview k2 false <swipe_select> true false
+end	false
+buzz	false	preview k4 false first3 alt false true
+false	preview k4 false first3 alt false true
+false	dismiss k4
+false
+
+
+
+
+
+false	first	preview k4 false first4 alt false true
+false
+false
+first	false
+false	dismiss k4
+Ways(up=false, down=false) Ways(up=false, down=false)
+false
+false	dismiss k4
+false
+
+
+first	false
+
+first	false	preview k2 false own false false
+
+
+
+false
+
+first	false	dismiss k4
+false	preview k4 false own false false
+
+
+false
+false	preview k4 false own false false
+
+false
+
+false
+false	first	preview k4 false own false false
+first	run edit_menu	true	dismiss k0
+false
+
+first	false	dismiss k4
+
+false	dismiss k4
+false	bubble own	preview k4 false own false false
+false	dismiss k4
+click	true	dismiss k4
+
+false
+first	false	dismiss k4
+false
+
+
+
+
+false	first	preview k4 false own false false
+false	preview k4 false own false false
+first	false	dismiss k1
+
+false	first	preview k4 false own false false
+
+first	false
+
+false	preview k5 false own false false
+false	dismiss k0
+false	preview k5 false own false false
+first	false	dismiss k3
+buzz	false	preview k5 false first1 alt false true
+false	preview k5 false first1 alt false true
+false
+false	first	preview k5 false own false false
+
+false	preview k5 false own false false
+false
+false
+false	preview k5 false own false false
+
+false	preview k5 false own false false
+false	bubble own	first	preview k0 false own false false
+false	preview k5 false own false false
+
+false	dismiss k5
+false
+false
+false	bubble own	preview k5 false own false false
+
+
+first	false	dismiss k1
+false
+first	false	dismiss k5
+
+
+
+false	preview k4 false own false false
+false	preview k5 false own false false
+false	preview k5 false own false false
+false
+false
+first	false	preview k5 false own false false
+false
+false
+false	first	preview k5 false own false false
+false	dismiss k5
+
+false	first	preview k5 false own false false
+false	preview k5 false own false false
+false	dismiss k5
+false	preview k1 true own false false
+false	dismiss k5
+false	dismiss k5
+false
+false
+
+
+first	run text false 你好	true
+false
+first	buzz	false	preview k5 false <restore> true false
+false
+false
+
+false
+first	false	preview k4 false own false false
+false
+first	false	preview k5 false own false false
+
+false	dismiss k5
+
+false
+
+false
+false
+false	first	preview k5 false own false false
+false	preview k5 false own false false
+
+false	preview k0 false own false false
+
+false	first	preview k5 false own false false
+
+
+first	buzz	false	preview k0 false first1 alt false true
+first	false	preview k4 false own false false
+false	preview k0 false first1 alt false true
+
+false
+
+false	dismiss k0
+false	bubble own	preview k0 false own false false
+
+
+
+false	first	preview k1 true B true false
+buzz	false	preview k0 false <select_all> true false
+
+first	false	dismiss k2
+false
+false	first	preview k0 false own false false
+false	dismiss k4
+false	preview k0 false own false false
+
+
+false
+false
+first	false	preview k0 false own false false
+
+false
+false	preview k0 false own false false
+false	first	preview k5 false <restore> true false
+false	preview k0 false own false false
+
+
+false
+
+false
+false	dismiss k0
+
+first	false
+false	first	preview k1 true own false false
+
+false
+false
+false	bubble own	preview k0 false own false false
+false	preview k0 false own false false
+false	preview k0 false own false false
+
+
+false	bubble own	preview k4 false own false false
+false
+false	preview k4 false own false false
+false
+false
+
+first	false
+
+
+false	dismiss k0
+false	bubble own	preview k0 false own false false
+false	preview k0 false own false false
+false	preview k0 false own false false
+
+false	dismiss k0
+false	dismiss k0
+false	dismiss k0
+false
+false	bubble own	preview k0 false own false false
+false	preview k0 false own false false
+false	first	preview k1 true own false false
+false
+false	dismiss k4
+first	false	preview k0 false own false false
+false	preview k0 false own false false
+false	dismiss k0
+
+false
+false	preview k0 false own false false
+false	preview k0 false own false false
+false	preview k0 false own false false
+false	preview k0 false own false false
+
+
+
+first	false	dismiss k4
+first	false	dismiss k1
+false	bubble own	preview k1 true own false false
+first	false	dismiss k5
+false	preview k1 true own false false
+false
+false	first	preview k1 true own false false
+
+false	dismiss k1
+false	bubble own	preview k1 true own false false
+false 0 false 24 24 false true
+
+false	dismiss k1
+false	bubble own	preview k1 true own false false
+false
+
+false	dismiss k5
+
+false	preview k1 true own false false
+false	dismiss k1
+false
+false	preview k4 false own false false
+first	false	dismiss k1
+false	bubble own	preview k1 true own false false
+false	preview k1 true own false false
+false
+false	first	preview k2 false own false false
+false	preview k5 false own false false
+first	false	preview k3 false own false false
+
+false	preview k1 true <swipe_select> true false
+false
+first	edit menu false false	buzz	true	preview k1 true <edit_menu> true false
+
+false
+trigger k1 false	true	dismiss k1
+
+
+run edit_menu	true
+false	dismiss k1
+
+false
+false	preview k1 true own false false
+
+false
+false
+false	preview k5 false own false false
+
+first	false	dismiss k1
+false	dismiss k1
+buzz	false	bubble own	preview k1 true 你好 true false
+false
+false	first	preview k1 true own false false
+buzz	false	dismiss k1
+false	bubble own	preview k1 true 你好 true false
+
+true	dismiss k5
+first	buzz	false	preview k3 false first2 alt false true
+
+false	preview k1 true 你好 true false
+false
+false
+true
+false	first	preview k1 true own false false
+false
+first	false	dismiss k1
+first	false	dismiss k4
+false	dismiss k1
+false	dismiss k1
+false
+first	buzz	false	dismiss k1
+run text true 你好	true	dismiss k1
+false	bubble own	preview k1 true 你好 true false
+
+false	preview k1 true 你好 true false
+run text true 你好	true	dismiss k1
+
+false	preview k5 false own false false
+
+
+false	first	preview k1 true <edit_menu> true false
+false	first	preview k2 false own false false
+false	first	preview k4 false own false false
+click	true	dismiss k2
+
+false	dismiss k2
+false
+first	false	dismiss k2
+
+false
+
+
+false
+first	false	dismiss k2
+
+false	first	preview k3 false first1 alt false true
+
+
+
+false	preview k2 false own false false
+false	preview k1 true <edit_menu> true false
+click	true	dismiss k2
+first	true	dismiss k5
+
+
+false	preview k2 false own false false
+false
+first	false	dismiss k2
+type first1 Output	true	dismiss k3
+false	preview k2 false own false false
+false
+false
+first	false	preview k2 false own false false
+false	dismiss k2
+false
+
+first	false	dismiss k2
+false	preview k4 false own false false
+false	dismiss k2
+false	dismiss k2
+false
+buzz	false	dismiss k5
+first	false	dismiss k2
+false	preview k2 false own false false
+false
+false	bubble own	preview k5 false <clear> true false
+false
+
+
+false
+first	false	preview k2 false own false false
+false	dismiss k2
+false	dismiss k1
+click	true	dismiss k2
+false
+false	bubble own	preview k2 false own false false
+
+false
+
+false	first	preview k2 false own false false
+
+
+
+false	preview k3 false first1 alt false true
+false	dismiss k2
+false	preview k2 false own false false
+false	dismiss k3
+false
+false	preview k2 false own false false
+run clear	true	dismiss k5
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	preview k2 false own false false
+false	dismiss k2
+false	bubble own	preview k2 false <copy> true false
+
+
+
+first	click	true	dismiss k3
+false
+false	dismiss k0
+first	false
+
+
+false	dismiss k3
+first	false	dismiss k3
+
+
+false	bubble own	preview k3 false own false false
+false	dismiss k3
+false	bubble own	preview k3 false own false false
+false
+
+
+
+
+false
+false	first	preview k3 false own false false
+
+false
+first	false	dismiss k3
+
+first	false	dismiss k4
+
+false	bubble own	preview k3 false own false false
+false
+false	first	preview k5 false own false false
+false	dismiss k2
+false	preview k5 false own false false
+
+first	false	preview k3 false own false false
+click	true	dismiss k3
+false
+
+false
+false	preview k4 false own false false
+first	buzz	false	preview k0 false first1 alt false true
+first	false	preview k3 false own false false
+false	preview k3 false own false false
+Ways(up=false, down=true) Ways(up=false, down=false)
+false	dismiss k3
+false
+
+false	bubble own	preview k3 false own false false
+Ways(up=false, down=false) Ways(up=false, down=false)
+false	preview k3 false own false false
+false	preview k3 false own false false
+false
+false	preview k2 false own false false
+first	false	preview k3 false own false false
+false	preview k3 false own false false
+false	dismiss k3
+
+false	preview k0 false own false false
+false	preview k3 false own false false
+false
+first	false
+false	preview k3 false own false false
+false	preview k2 false own false false
+false
+false	first	preview k3 false own false false
+false
+
+false	preview k5 false own false false
+false	preview k3 false own false false
+false	dismiss k5
+
+false	preview k0 false own false false
+false	first	preview k1 true own false false
+
+
+false	dismiss k3
+
+false	dismiss k1
+
+
+false

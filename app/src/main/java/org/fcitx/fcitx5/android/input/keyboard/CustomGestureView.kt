@@ -12,6 +12,7 @@ import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import org.fcitx.fcitx5.android.engine.rs.RustKeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture.Event
 
 open class CustomGestureView(ctx: Context) : FrameLayout(ctx), KeyGesture.Key {
@@ -26,7 +27,7 @@ open class CustomGestureView(ctx: Context) : FrameLayout(ctx), KeyGesture.Key {
 
     private val timer = KeyWakeTimer({ this }, { findViewTreeLifecycleOwner()!!.lifecycleScope }) { keyGesture.wake(it) }
 
-    val keyGesture: KeyGesture = KeyGesture(this, timer, ViewConfiguration.get(ctx).scaledTouchSlop.toFloat())
+    val keyGesture: RustKeyGesture = RustKeyGesture(this, timer, ViewConfiguration.get(ctx).scaledTouchSlop.toFloat())
 
     val touchPointer get() = keyGesture.touchPointer
 

@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.core.ScancodeMapping
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
+import org.fcitx.fcitx5.android.engine.rs.RustBackspaceHold
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
@@ -28,12 +29,12 @@ sealed class KeyAction {
         override fun toString() = "HostKeyAction(act=$act, code=$code, states=$states${touch?.let { ", touch=$it" }.orEmpty()})"
     }
 
-    /** [hold]: a held ⌫'s repeat's, which stops it ([BackspaceHold]). */
+    /** [hold]: a held ⌫'s repeat's, which stops it ([RustBackspaceHold]). */
     data class SymAction(
         val sym: KeySym,
         val states: KeyStates = KeyStates.Virtual,
         val touch: Touch? = null,
-        val hold: BackspaceHold? = null,
+        val hold: RustBackspaceHold? = null,
     ) : KeyAction() {
         override fun toString() = "SymAction(sym=$sym, states=$states${touch?.let { ", touch=$it" }.orEmpty()})"
 
@@ -44,7 +45,7 @@ sealed class KeyAction {
     }
 
     /** What is typed as it does, told [hold] in its turn on the host's thread. */
-    class BackspaceDownAction(val hold: BackspaceHold) : KeyAction()
+    class BackspaceDownAction(val hold: RustBackspaceHold) : KeyAction()
 
     /**
      * In place of [replacing] if that is what is before the cursor. [punctuation]: held back as the punctuation

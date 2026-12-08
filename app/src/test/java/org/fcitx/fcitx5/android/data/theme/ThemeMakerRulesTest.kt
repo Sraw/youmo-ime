@@ -42,7 +42,7 @@ import java.util.zip.ZipOutputStream
 /**
  * contract: fixtures the page's node test reads: a 2.1 theme brought to 3.0 (migration.json, redone in JavaScript),
  * theme.json, and what this app and a pre-3.0 one export. Change them here and the page's test fails till it follows.
- * The app's nine-slice edges are held to the ones CanvasPainterTest pins for the page's NineSliceCut.
+ * The app's nine-slice edges are held to the ones the page's painter.test.mjs pins for its nineSliceCut.
  */
 @RunWith(RobolectricTestRunner::class)
 // the real application: the export goes through appContext
@@ -187,7 +187,7 @@ class ThemeMakerRulesTest {
         ThemeMakerTestdata.check("from-app-2.1.theme", old)
     }
 
-    // CanvasPainterTest's cases, box for box: no inset on a side keeps the target's edge, the others whole pixels, ties to even
+    // painter.test.mjs's cases, box for box: no inset on a side keeps the target's edge, the others whole pixels, ties to even
     @Test
     fun nineSliceEdgesAreThePages() {
         val cut = NineSliceLayout.of(40, 40, NineSlice("f", Insets(0, 8, 12, 0), 2), Area(3.5f, 7.25f, 96.5f, 60.75f), 2.6f)

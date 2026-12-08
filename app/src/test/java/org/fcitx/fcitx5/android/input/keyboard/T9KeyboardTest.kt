@@ -49,6 +49,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
+import org.fcitx.fcitx5.android.engine.rs.RustMultiTap
 
 /**
  * The column reads what it shows when one is picked: a syllable goes with its list's id, for the engine to drop if
@@ -72,7 +73,7 @@ class T9KeyboardTest {
 
     @Test
     fun aDigitPressedAgainSoonIsItsNextLetterInPlaceOfTheLast() {
-        val tap = MultiTap(600)
+        val tap = RustMultiTap(600)
         val keys = KeyActionListener.Source.Keyboard
         val four = KeyAction.HostKeyAction("4")
         assertEquals(four, T9Keyboard.resolve(four, keys, tap, 0))
@@ -80,7 +81,7 @@ class T9KeyboardTest {
         val back = KeyAction.SymAction(KeySym(0xff08))
         assertEquals(back, T9Keyboard.resolve(back, keys, tap, 150))
         assertEquals(four, T9Keyboard.resolve(four, keys, tap, 200))
-        val off = MultiTap(0)
+        val off = RustMultiTap(0)
         assertEquals(four, T9Keyboard.resolve(four, keys, off, 0))
         assertEquals(four, T9Keyboard.resolve(four, keys, off, 1))
     }
@@ -88,7 +89,7 @@ class T9KeyboardTest {
     @Test
     @Config(application = FcitxApplication::class)
     fun aDigitPressedAgainGoesThroughTheLettersTheUserPutOnIt() {
-        val tap = MultiTap(600)
+        val tap = RustMultiTap(600)
         val keys = KeyActionListener.Source.Keyboard
         val letters = NineKeyLetters.of(listOf("abc", "def", "gi", "jkl", "mnoh"))
         val six = KeyAction.HostKeyAction("6")
@@ -102,7 +103,7 @@ class T9KeyboardTest {
 
     @Test
     fun theLongPressCommitsTheLetterOrDigitChosenAsItIs() {
-        val tap = MultiTap(600)
+        val tap = RustMultiTap(600)
         val popup = KeyActionListener.Source.Popup
         assertEquals(KeyAction.CommitAction("g"), T9Keyboard.resolve(KeyAction.HostKeyAction("g"), popup, tap, 0))
         assertEquals(KeyAction.CommitAction("G"), T9Keyboard.resolve(KeyAction.HostKeyAction("G"), popup, tap, 5, composing = true))
@@ -116,7 +117,7 @@ class T9KeyboardTest {
     // with its first tap's map and takes back what the last tap committed
     @Test
     fun oneAgainTypesWithTheRunsFirstMarksThoughTheyChanged() {
-        val tap = MultiTap(600)
+        val tap = RustMultiTap(600)
         val keys = KeyActionListener.Source.Keyboard
         val one = KeyAction.HostKeyAction("1")
         assertEquals(KeyAction.CommitAction(",", punctuation = true), T9Keyboard.resolve(one, keys, tap, 0, composing = false, marks = emptyMap()))
@@ -128,7 +129,7 @@ class T9KeyboardTest {
 
     @Test
     fun oneWithNothingTypedIsPunctuationTheNextInPlaceOfTheLastIfPressedAgainSoon() {
-        val tap = MultiTap(600)
+        val tap = RustMultiTap(600)
         val keys = KeyActionListener.Source.Keyboard
         val one = KeyAction.HostKeyAction("1")
         assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Keyboard.resolve(one, keys, tap, 0, composing = false, marks = ZH))
@@ -145,7 +146,7 @@ class T9KeyboardTest {
     // typed through the punctuation, which the popup's own action carries
     @Test
     fun aLongPressedSymbolGoesOnAsThePopupGivesIt() {
-        val tap = MultiTap(600)
+        val tap = RustMultiTap(600)
         val popup = KeyActionListener.Source.Popup
         for (symbol in listOf("@", "!", "\"", "+", "#", "(", "\\", "*", "?", ":", "😀", "^_^")) {
             val picked = PopupKeyboardUi.keyAction(symbol)
@@ -166,7 +167,7 @@ class T9KeyboardTest {
     @Test
     @Uat("T9-86")
     fun theLongPressedUIsChaiziOfTheNineKeysSession() {
-        val tap = MultiTap(600)
+        val tap = RustMultiTap(600)
         val popup = KeyActionListener.Source.Popup
         fun sent(session: String) = KeyAction.SymAction(KeySym(0x01000000 + Keyboard.chaiziU(session)), KeyStates.Virtual)
         assertEquals(sent(InputMethodCatalog.T9), T9Keyboard.resolve(KeyAction.HostKeyAction("U"), popup, tap, 0))
@@ -423,7 +424,7 @@ class T9KeyboardTest {
     @Test
     @Config(application = FcitxApplication::class)
     fun englishSpellsWithTheKeysTheLongPressPinsItsLetterInTheWord() {
-        val tap = MultiTap(600)
+        val tap = RustMultiTap(600)
         val keys = KeyActionListener.Source.Keyboard
         val popup = KeyActionListener.Source.Popup
         val four = KeyAction.HostKeyAction("4")
@@ -448,7 +449,7 @@ class T9KeyboardTest {
     @Test
     @Config(application = FcitxApplication::class)
     fun englishOneWithNothingTypedIsPinyinsMarksInTurn() {
-        val tap = MultiTap(600)
+        val tap = RustMultiTap(600)
         val one = KeyAction.HostKeyAction("1")
         fun press(time: Long, marks: Map<String, String> = emptyMap()) =
             T9Keyboard.resolveEnglish(one, KeyActionListener.Source.Keyboard, tap, time, composing = false, spells = true, upper = false, marks = marks)
@@ -464,7 +465,7 @@ class T9KeyboardTest {
     @Test
     @Config(application = FcitxApplication::class)
     fun englishALetterAtATimeTheCaseTheRunStartedIn() {
-        val tap = MultiTap(600)
+        val tap = RustMultiTap(600)
         val four = KeyAction.HostKeyAction("4")
         fun press(time: Long, upper: Boolean, runUpper: Boolean = upper) =
             T9Keyboard.resolveEnglish(four, KeyActionListener.Source.Keyboard, tap, time, composing = false, spells = false, upper = upper, runUpper = runUpper)

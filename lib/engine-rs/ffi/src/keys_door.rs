@@ -1,0 +1,259 @@
+//! What a key's long press and swipes type and show, the users' settings of them moved from older versions, a scroll
+//! column's menu and the lines a slide sends (the board crate's `key_resolver`, `key_lists_migration`, `renamed_keys`,
+//! `swipe_slots`, `scroll_list_menu`, `space_cursor`) for Android, over [crate::policy_door].
+
+use jni_sys::jint;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
+use youmo_board::glide::Ways;
+use youmo_board::key_lists::KeyLists;
+use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
+use youmo_board::scroll_list_menu::{Op, ScrollListMenu, Undo};
+use youmo_board::scroll_list_store::ScrollListStore;
+use youmo_board::shortcut::{KeyCommand, KeyShortcuts};
+use youmo_board::space_cursor::{self, Line, LineRush};
+use youmo_board::swipe_slots::{Layer, Migrated, SwipeLayers, SwipeSlots};
+use youmo_board::{key_lists_migration, renamed_keys};
+use youmo_scene::engine::mark_content::MarkContent;
+use youmo_scene::keys::key_defaults::NodeFacts;
+use youmo_scene::keys::scroll_defaults::ScrollItem;
+use youmo_scene::keys::{Commit, Form, Item, KeyId, KeyboardVariant};
+use youmo_scene::layout::model::Popup;
+use youmo_scene::rules::key_marks::{At, Spots};
+
+use crate::policy_door::{In, Out};
+use crate::swipe_door::now_of;
+
+const AT: [At; 7] = [At::TopRight, At::BottomRight, At::TopLeft, At::BottomLeft, At::Top, At::Bottom, At::None];
+
+impl In<'_> {
+    fn at(&mut self) -> At {
+        AT[self.number() as usize]
+    }
+
+    fn letters(&mut self) -> Vec<(char, String)> {
+        self.many(|i| (i.text().chars().next().expect("a key"), i.text()))
+    }
+
+    fn facts(&mut self) -> NodeFacts {
+        NodeFacts {
+            text: self.maybe(),
+            label: self.maybe(),
+            typing: self.flag(),
+            popup: self.maybe().map(|from| Popup {
+                from,
+                preset: self.maybe(),
+                items: self.many(|i| (i.text(), i.maybe())),
+                options: self.many(|i| (i.text(), i.text())),
+            }),
+            letters: self.maybe(),
+            layout_first: self.maybe(),
+            place: self.number() as i32,
+            function: self.flag(),
+            mark_off: self.flag(),
+        }
+    }
+
+    fn state(&mut self) -> KeyState {
+        KeyState {
+            caps: self.flag(),
+            roots: self.flag().then(|| Arc::new(self.letters())),
+            punctuation: Arc::new(self.many(|i| (i.text(), i.text()))),
+            letter_corners: self.flag(),
+            ways: Ways { up: self.flag(), down: self.flag() },
+            spots: Spots { symbol: self.at(), shortcut: self.at() },
+            minute: self.number(),
+            command_texts: Arc::new(self.many(|i| (KeyCommand::of_key(&i.text()).expect("a command"), i.text()))),
+        }
+    }
+
+    fn scroll_item(&mut self) -> ScrollItem {
+        match self.number() {
+            2 => ScrollItem::Command(self.text()),
+            as_is => ScrollItem::Text { text: self.text(), as_is: as_is == 1 },
+        }
+    }
+
+    fn line(&mut self) -> Line {
+        if self.flag() { Line::Down } else { Line::Up }
+    }
+}
+
+impl Out {
+    fn item(self, item: &Item) -> Self {
+        let o = self.text(&item.text);
+        match &item.commit {
+            Commit::AsKey => o.number(0),
+            Commit::AsIs => o.number(1),
+            Commit::Keypad(digit) => o.number(2).text(&digit.to_string()),
+            Commit::Action(send) => o.number(3).text(send),
+        }
+    }
+
+    fn items(self, items: &[Item]) -> Self {
+        self.number(items.len() as i32).all(items, Self::item)
+    }
+
+    fn maybe_item(self, item: Option<&Item>) -> Self {
+        match item {
+            Some(item) => self.flag(true).item(item),
+            None => self.flag(false),
+        }
+    }
+
+    fn mark(self, mark: &MarkContent) -> Self {
+        match mark {
+            MarkContent::Empty => self.number(0),
+            MarkContent::Symbol(text) => self.number(1).text(text),
+            MarkContent::Icon(name) => self.number(2).text(name),
+            MarkContent::Text { text, shorter, sign, named } => {
+                self.number(3).text(text).maybe(shorter.as_deref()).text(sign).flag(*named)
+            }
+        }
+    }
+
+    fn scroll_item(self, item: &ScrollItem) -> Self {
+        match item {
+            ScrollItem::Text { text, as_is } => self.number(*as_is as i32).text(text),
+            ScrollItem::Command(key) => self.number(2).text(key),
+        }
+    }
+
+    fn scroll_items(self, items: &[ScrollItem]) -> Self {
+        self.number(items.len() as i32).all(items, Self::scroll_item)
+    }
+}
+
+fn op_of(op: i64) -> Op {
+    [Op::ToFront, Op::Edit, Op::Remove][op as usize]
+}
+
+// RustKeySettings', RustScrollMenu's and RustLineRush's ops, after KeyPolicyDoor's own
+pub(crate) fn answer(op: jint, i: &mut In) -> Out {
+    let o = Out::default();
+    match op {
+        20 => {
+            let moved = key_lists_migration::migrate(&i.text(), &i.text());
+            o.text(&key_lists_migration::upgrade(&moved.text, &i.letters())).all(moved.lost, |o, l| o.text(&l))
+        }
+        21 => o.maybe(renamed_keys::key_lists(&i.text(), &i.many(|i| (i.text(), i.text()))).as_deref()),
+        22 => o.maybe(renamed_keys::key_swipes(&i.text(), &i.many(|i| (i.text(), i.text()))).as_deref()),
+        23 => {
+            let layer = |i: &mut In| [Layer::Symbol, Layer::Shortcut, Layer::Off][i.number() as usize];
+            let layers = i.flag().then(|| SwipeLayers { up: layer(i), down: layer(i) });
+            let m = Migrated::of(layers, i.flag(), &KeyShortcuts::parse(&i.text()), i.at(), i.at());
+            o.text(&m.slots.serialize()).flag(m.up).flag(m.down).number(m.up_at as i32).number(m.down_at as i32)
+        }
+        24 | 25 => {
+            let menu = ScrollListMenu { list: i.text(), index: i.number() as usize, item: i.scroll_item() };
+            let (mut store, read_only) = (ScrollListStore::parse(&i.text()), i.flag());
+            if op == 24 {
+                return match menu.entries(&store, read_only) {
+                    Some(entries) => o.flag(true).all(entries, |o, e| o.number(e.op as i32).flag(e.enabled)),
+                    None => o.flag(false),
+                };
+            }
+            match menu.change(&mut store, i.maybe().as_deref(), op_of(i.number()), read_only) {
+                Some(undo) => {
+                    let o = o.flag(true).text(&store.serialize()).text(&undo.list);
+                    o.scroll_items(&undo.before).scroll_items(&undo.after)
+                }
+                None => o.flag(false),
+            }
+        }
+        26 => {
+            let (mut store, read_only) = (ScrollListStore::parse(&i.text()), i.flag());
+            let undo = Undo { list: i.text(), before: i.many(In::scroll_item), after: i.many(In::scroll_item) };
+            let undone = undo.undo(&mut store, read_only);
+            o.maybe(undone.then(|| store.serialize()).as_deref())
+        }
+        27 => o.flag(space_cursor::sendable(i.line(), i.units().as_deref(), i.units().as_deref(), i.number() as i32)),
+        28 => {
+            let (line, before, after) = (i.line(), i.units(), i.units());
+            o.flag(space_cursor::to_edge(line, before.as_deref(), after.as_deref(), i.number() as i32, i.flag()))
+        }
+        _ => unreachable!("KeyPolicyDoor's op {op}"),
+    }
+}
+
+/// A [KeyResolver], the state its keys were last asked for and the time of the call, which its clock tells.
+pub(crate) struct Resolver {
+    keys: KeyResolver,
+    state: KeyState,
+    now: Arc<AtomicI64>,
+}
+
+impl Resolver {
+    pub(crate) fn new(i: &mut In) -> Self {
+        use Form::*;
+        let form = [Full, Nine, Grouped14, Grouped18, ZhuyinFull, ZhuyinNine, Number, Panel][i.number() as usize];
+        let variant = KeyboardVariant { form, nine_letters: i.letters(), semicolon: i.flag() };
+        let (lists, slots) = (KeyLists::parse(&i.text(), true).unwrap_or_default(), SwipeSlots::parse(&i.text()));
+        let nodes = i.many(|i| (i.text(), i.facts()));
+        let now = Arc::new(AtomicI64::new(0));
+        let told = now.clone();
+        let clock = Box::new(move || now_of(told.load(Ordering::Relaxed)));
+        Self { keys: KeyResolver::new(variant, lists, slots, nodes, clock), state: KeyState::default(), now }
+    }
+
+    // RustKeyResolver's ops, each with the time first
+    pub(crate) fn call(&mut self, op: jint, i: &mut In) -> Out {
+        self.now.store(i.number(), Ordering::Relaxed);
+        let o = Out::default();
+        match op {
+            0 => {
+                self.state = i.state();
+                o
+            }
+            1 => self.resolve(&KeyId::of(&i.text())),
+            2 => {
+                let marks = self.keys.marks(&self.state);
+                let o = o.flag(marks.first_up).number(marks.user.len() as i32).all(&marks.user, |o, u| o.text(u));
+                o.all(&marks.shortcuts, |o, (name, mark)| o.text(name).mark(mark))
+            }
+            3 => o.all(&*self.keys.readings(&self.state), |o, (name, corner)| o.text(name).text(corner)),
+            4 => {
+                let edit = self.keys.edit(&KeyId::of(&i.text()));
+                o.maybe(edit.first.as_deref()).all(&edit.items, |o, t| o.text(t))
+            }
+            5 => match self.keys.default_of(&KeyId::of(&i.text()), i.flag()) {
+                Some(d) => o.flag(true).items(&d.row).items(&d.symbols).maybe_item(d.first.as_ref()).number(d.focus),
+                None => o.flag(false),
+            },
+            6 => o.text(&self.keys.output(&Item::new(String::new()), Some(&i.text()))),
+            _ => o.flag(self.keys.fills_in()),
+        }
+    }
+
+    fn resolve(&mut self, id: &KeyId) -> Out {
+        let k = self.keys.resolve(id, &self.state);
+        let o = match &k.popup {
+            None => Out::default().number(0),
+            Some(KeyPopup::Roots(text)) => Out::default().number(1).text(text),
+            Some(KeyPopup::Items { items, labels, in_row, focus, own, templates }) => Out::default()
+                .number(2)
+                .items(items)
+                .all(labels, |o, l| o.text(l))
+                .number(*in_row)
+                .number(*focus as i32)
+                .number(*own)
+                .number(templates.len() as i32)
+                .all(templates, |o, t| o.maybe(t.as_deref())),
+        };
+        let o = o.maybe_item(k.first.as_ref()).maybe(k.first_shown.as_deref()).mark(&k.up_mark).mark(&k.down_mark);
+        o.maybe(k.corner.as_deref()).maybe(k.first_template.as_deref()).flag(k.swipe.char)
+    }
+}
+
+// RustLineRush's
+pub(crate) fn rushed(rush: &mut LineRush, op: jint, i: &mut In) -> Out {
+    let (line, now, o) = (i.line(), i.number(), Out::default());
+    match op {
+        0 => o.number(rush.unlanded(line, now, i.units().as_deref())),
+        1 => o.flag(rush.unmoved(line, now, i.number() as i32)),
+        _ => {
+            rush.sent(line, now, i.number() as i32, i.number() as i32);
+            o
+        }
+    }
+}

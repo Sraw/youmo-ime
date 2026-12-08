@@ -1,0 +1,6000 @@
+new 8  40
+down 0 40 0 300
+move 0 0.5 0
+move -8.1 0 0
+crowded 5
+new 0 abb 40
+down 2 0 79.9 100
+wake 300
+wake 300
+wake 300
+wake 300
+move 8.1 0 5
+move 0.5 8 0
+move 0.5 0.5 0
+new 8 abb 40
+down 10 80 119 300
+wake 300
+move -8.1 8 0
+up
+cancel
+new 0 abb 0
+down 0 -1 -1 100
+wake 99
+cancel
+move -8.1 0 0
+list ab
+wake 0
+move 0 0.5 0
+up
+new 0  0
+down 1 79.9 0 100
+wake 300
+wake 300
+move 0.5 -8 0
+move 8 8 5
+wake 99
+wake 100
+new 8  0
+down 1 0 -1 100
+new 0 ab 40
+down 2 -1 0 300
+new 8  40
+down 1 0 119 100
+move -8 0 -5
+move 0 -8.1 0
+new 8 abb 0
+down 1 39.5 40 300
+cancel
+up
+wake 300
+wake 0
+move 8 0 0
+wake 300
+crowded 0
+wake 99
+new 0 ab 0
+down 1 0 0 300
+cancel
+move -8.1 -8.1 0
+list a
+wake 300
+new 8 ab 0
+down 0 40 0 100
+wake 99
+move -8.1 -8.1 0
+new 8  40
+down 1 0 40 300
+crowded 0
+crowded 5
+cancel
+move 0 -8 0
+cancel
+list ba
+list abb
+new 0  40
+down 10 40 119 300
+wake 0
+move 0 -8 0
+wake 300
+wake 300
+move 8 0.5 -5
+wake 0
+list abb
+move 0.5 0.5 5
+new 0 abb 0
+down 1 39.5 -1 300
+wake 99
+wake 100
+wake 300
+move -8 0.5 0
+move 8 0.5 0
+move -8 0 0
+move 8.1 0 0
+new 0 abb 40
+down 2 0 40 100
+move 8.1 8 0
+cancel
+up
+wake 300
+move 8.1 0.5 0
+new 8 abb 0
+down 2 79.9 -1 100
+wake 100
+up
+wake 300
+move -8 0 0
+cancel
+wake 300
+new 0 abb 40
+down 1 39.5 -1 100
+move 8 0 0
+wake 300
+wake 99
+move 8.1 0.5 0
+list ab
+move 0 0 0
+wake 99
+new 8  0
+down 10 80 119 100
+new 8 abb 0
+down 10 0 -1 100
+wake 300
+wake 0
+move 8.1 -8 0
+list abb
+cancel
+move 0 -8.1 0
+new 0 abb 40
+down 1 119 119 100
+new 8 ab 40
+down 0 0 40 300
+wake 300
+wake 300
+crowded 0
+wake 300
+wake 300
+move 0 0 0
+move 8.1 -8 0
+up
+new 0  40
+down 2 -1 0 100
+crowded 5
+cancel
+cancel
+wake 300
+new 8 ab 40
+down 2 39.5 119 300
+move -8.1 0 0
+list a
+list ba
+list ab
+move 8.1 -8 0
+wake 0
+crowded 5
+new 8 abb 0
+down 0 -1 -1 300
+wake 0
+list ab
+wake 100
+wake 100
+wake 300
+wake 300
+move 0 -8.1 0
+wake 0
+new 0  40
+down 10 119 40 100
+cancel
+wake 100
+list ab
+new 0  40
+down 2 79.9 80 100
+wake 99
+wake 0
+move -8.1 0.5 0
+wake 0
+new 8  40
+down 2 80 80 300
+wake 100
+move 8.1 -8.1 -5
+cancel
+new 0 abb 40
+down 1 -1 119 300
+up
+up
+wake 100
+wake 300
+up
+up
+cancel
+new 0 ab 40
+down 2 79.9 0 300
+wake 300
+new 0 abb 40
+down 2 80 39.5 300
+wake 300
+move 0.5 0 0
+cancel
+wake 300
+move 0 -8 0
+list abb
+new 8 ab 40
+down 2 119 39.5 300
+new 0 ab 40
+down 2 79.9 119 300
+new 0 abb 0
+down 10 79.9 79.9 100
+move -8 -8.1 0
+move 8.1 0 5
+list a
+move -8 0.5 -5
+new 8  40
+down 2 79.9 79.9 100
+move 0 8 0
+new 0  40
+down 0 119 80 100
+move 8 0.5 5
+wake 300
+wake 0
+move -8.1 -8 0
+move 0 -8.1 0
+cancel
+move -8 8 5
+new 8  40
+down 0 119 -1 100
+move 8 0.5 0
+move -8.1 0 0
+wake 100
+wake 99
+move -8.1 0 0
+wake 100
+move -8.1 -8 5
+new 0  40
+down 10 0 40 300
+new 0 abb 40
+down 10 79.9 0 300
+up
+wake 300
+up
+crowded 0
+list ab
+wake 0
+move 8.1 0 0
+new 8 abb 0
+down 10 40 0 300
+move -8 -8 0
+crowded 0
+move 0.5 0 0
+crowded 5
+move 8 -8 0
+wake 99
+move -8.1 0 5
+crowded 0
+new 0  40
+down 0 79.9 40 300
+new 8 abb 40
+down 2 -1 80 300
+wake 300
+crowded 0
+move 8 -8 0
+wake 100
+wake 300
+new 8  40
+down 2 80 79.9 100
+move 0 0 0
+new 0  40
+down 2 40 39.5 300
+wake 0
+move 0 0.5 5
+move 8.1 8.1 0
+move -8 8.1 0
+cancel
+wake 99
+move -8 8 0
+up
+new 0 ab 40
+down 2 40 79.9 300
+up
+wake 100
+move 0.5 -8 0
+move 8.1 0 -5
+new 0 ab 40
+down 2 119 79.9 100
+cancel
+up
+move -8 8.1 0
+wake 300
+wake 99
+wake 300
+wake 100
+new 8 abb 40
+down 2 0 0 100
+move 0.5 0 0
+wake 0
+list ab
+move 8 8.1 0
+wake 100
+up
+move -8.1 0 0
+new 8  40
+down 0 80 39.5 300
+list abb
+wake 0
+wake 300
+new 8 abb 0
+down 0 119 40 300
+wake 300
+move 8 8.1 0
+wake 300
+new 0 ab 40
+down 1 -1 119 100
+new 8 ab 0
+down 2 80 119 100
+cancel
+wake 300
+new 0  40
+down 2 0 40 300
+wake 0
+new 0 ab 40
+down 1 -1 79.9 300
+wake 300
+wake 99
+new 8 abb 0
+down 10 -1 40 300
+crowded 5
+wake 300
+wake 300
+wake 99
+wake 300
+crowded 5
+move 0 0 5
+new 8 abb 40
+down 0 119 39.5 100
+crowded 5
+move 0 -8 5
+list ba
+wake 100
+crowded 0
+crowded 0
+new 0 ab 40
+down 1 79.9 119 300
+move -8.1 -8.1 0
+crowded 5
+move -8.1 0.5 0
+wake 300
+crowded 5
+move -8.1 8 0
+move -8.1 0 -5
+wake 100
+new 8 ab 40
+down 10 39.5 0 300
+cancel
+crowded 0
+wake 0
+crowded 5
+new 0 ab 0
+down 0 119 79.9 300
+new 0  40
+down 2 79.9 40 100
+up
+wake 99
+crowded 5
+move 8 0 0
+new 8 abb 40
+down 1 79.9 -1 100
+move -8.1 -8 5
+new 0 ab 40
+down 1 80 40 100
+move 0.5 -8 -5
+move 0 -8.1 0
+move -8 0 0
+wake 0
+wake 300
+list ab
+crowded 0
+new 8 abb 40
+down 10 -1 119 300
+wake 100
+up
+crowded 5
+up
+wake 100
+move 8.1 8 0
+new 8  40
+down 10 80 40 100
+new 8 ab 40
+down 1 40 0 300
+move 8 -8.1 0
+wake 300
+wake 99
+wake 99
+up
+crowded 5
+new 8  40
+down 1 0 0 100
+up
+cancel
+wake 300
+cancel
+cancel
+move 8 0.5 -5
+new 8 ab 40
+down 1 40 -1 100
+new 0 ab 40
+down 1 79.9 79.9 300
+new 8 abb 40
+down 2 119 80 300
+wake 100
+wake 300
+move 0 -8.1 0
+move 0.5 -8.1 -5
+list a
+wake 99
+wake 300
+up
+new 0 abb 40
+down 0 40 0 100
+list abb
+list a
+wake 300
+wake 300
+wake 100
+new 8 abb 0
+down 1 0 79.9 300
+new 8  40
+down 10 119 80 100
+new 0 ab 40
+down 0 119 80 300
+wake 300
+crowded 5
+new 0 ab 40
+down 0 119 79.9 100
+crowded 0
+list a
+wake 99
+move 0 0 0
+new 8  40
+down 2 119 -1 300
+new 8 abb 40
+down 0 79.9 119 300
+move -8 8.1 0
+move 8.1 0.5 0
+wake 100
+new 8  40
+down 10 0 79.9 300
+new 8  40
+down 1 119 -1 300
+move 8.1 -8.1 0
+wake 300
+wake 300
+wake 300
+crowded 5
+move -8.1 8 -5
+wake 300
+move 0 8 -5
+new 8  40
+down 1 -1 -1 300
+move 8 8 5
+move 0 0 5
+wake 99
+move 0 -8 -5
+wake 0
+crowded 5
+move 8 0.5 0
+new 0 ab 40
+down 10 79.9 -1 100
+wake 100
+new 0 ab 40
+down 1 79.9 79.9 300
+wake 300
+up
+up
+wake 0
+new 0 abb 40
+down 10 40 80 300
+wake 0
+list ab
+move -8 0 5
+new 0  40
+down 0 0 79.9 100
+new 0 ab 0
+down 0 39.5 40 300
+crowded 0
+wake 0
+list a
+wake 99
+move -8 0.5 -5
+wake 0
+new 8 abb 40
+down 0 -1 0 300
+wake 99
+wake 100
+wake 0
+up
+wake 300
+move 0.5 8.1 0
+wake 300
+new 0 abb 40
+down 0 79.9 39.5 100
+wake 100
+wake 300
+up
+move 8.1 0 0
+move -8 0.5 0
+wake 300
+new 0 ab 40
+down 10 39.5 -1 100
+move 0.5 -8.1 0
+up
+cancel
+cancel
+move -8 0.5 -5
+move 0.5 -8 5
+cancel
+wake 300
+new 8 ab 40
+down 2 80 80 100
+move 0.5 0 5
+wake 300
+crowded 5
+new 8 abb 40
+down 10 79.9 39.5 100
+move -8 -8.1 -5
+wake 99
+wake 300
+move 8.1 0.5 -5
+new 8 abb 40
+down 10 80 80 100
+new 0 abb 0
+down 1 79.9 -1 100
+move -8 8.1 0
+wake 300
+cancel
+new 0 abb 40
+down 1 39.5 119 300
+crowded 0
+crowded 0
+move 0 8 0
+crowded 5
+wake 99
+up
+wake 300
+new 8 abb 40
+down 10 119 119 100
+wake 0
+crowded 5
+wake 0
+wake 300
+wake 0
+new 8  40
+down 1 -1 0 300
+cancel
+move 8.1 0 -5
+wake 300
+new 8  40
+down 10 80 0 100
+cancel
+cancel
+up
+crowded 5
+wake 300
+move 0 0 5
+new 0  40
+down 0 39.5 39.5 100
+move 0 0 5
+cancel
+wake 300
+new 0  40
+down 2 80 79.9 100
+wake 300
+wake 100
+list ab
+new 0  40
+down 1 -1 80 300
+wake 0
+up
+crowded 5
+wake 0
+wake 0
+new 8  40
+down 0 -1 -1 100
+move 0 0.5 -5
+new 0 ab 0
+down 1 40 0 100
+wake 300
+new 0 ab 40
+down 10 -1 39.5 100
+crowded 0
+up
+move -8.1 0 0
+up
+move 0.5 0 5
+new 8 ab 0
+down 2 80 0 300
+wake 300
+wake 300
+move 0.5 0.5 0
+new 0 ab 0
+down 1 0 119 300
+move 8 8.1 -5
+wake 100
+new 0  40
+down 0 40 119 300
+wake 300
+crowded 5
+wake 300
+wake 0
+list ab
+new 8 abb 40
+down 2 119 79.9 300
+move 0 8.1 0
+move 8 0 -5
+wake 99
+cancel
+wake 300
+move -8 0 0
+wake 300
+new 0 abb 40
+down 0 39.5 0 100
+cancel
+up
+list abb
+cancel
+move 8.1 -8 0
+move 8.1 0 0
+wake 0
+new 8  40
+down 2 0 39.5 300
+crowded 5
+wake 99
+new 8 ab 40
+down 10 119 0 100
+crowded 0
+wake 99
+new 0 ab 0
+down 10 39.5 -1 300
+crowded 0
+move 0.5 -8 0
+move 8.1 0 0
+move 0 -8 -5
+new 8  40
+down 0 39.5 40 300
+move 0.5 8.1 -5
+crowded 5
+move -8.1 0.5 0
+move 0.5 8 0
+new 0 ab 40
+down 10 119 79.9 100
+cancel
+wake 0
+new 8  40
+down 2 80 119 100
+crowded 0
+move -8.1 -8.1 0
+move -8 0.5 0
+crowded 5
+wake 300
+cancel
+new 0 ab 40
+down 10 80 40 300
+crowded 0
+crowded 5
+cancel
+wake 0
+list ba
+move 0.5 8.1 -5
+move -8 0 5
+new 8 ab 40
+down 0 79.9 39.5 100
+up
+list ba
+move 0 8 -5
+wake 300
+list a
+cancel
+list ab
+list abb
+new 0 ab 40
+down 0 119 119 100
+crowded 0
+wake 300
+move 0 0 0
+up
+wake 100
+up
+wake 300
+list ab
+new 8 ab 40
+down 0 40 39.5 100
+cancel
+wake 300
+new 8 ab 40
+down 2 80 39.5 100
+new 8 abb 40
+down 1 39.5 -1 300
+list abb
+list a
+new 0 abb 40
+down 10 119 119 300
+wake 300
+wake 100
+up
+wake 99
+new 8 ab 0
+down 0 80 -1 300
+move 8 8.1 0
+up
+wake 100
+wake 300
+move 8 8.1 0
+up
+cancel
+wake 99
+new 0 abb 40
+down 1 0 39.5 300
+up
+wake 100
+wake 300
+wake 300
+new 0  0
+down 0 -1 119 100
+list abb
+move -8.1 0.5 0
+list ab
+move -8 8.1 0
+new 8 abb 0
+down 2 0 -1 300
+cancel
+new 0 ab 40
+down 1 -1 39.5 300
+crowded 5
+crowded 0
+wake 100
+wake 100
+wake 300
+list ba
+move -8 -8 0
+new 0 ab 40
+down 2 -1 0 300
+list ba
+wake 99
+new 0  40
+down 0 80 39.5 300
+move -8 0.5 5
+wake 100
+new 8  40
+down 2 -1 119 100
+move 8 -8 0
+up
+up
+cancel
+list a
+up
+wake 300
+new 8  0
+down 1 119 39.5 300
+move 8 0 0
+up
+up
+wake 300
+move -8 8.1 0
+new 0  0
+down 0 40 39.5 100
+new 8 abb 40
+down 10 119 119 100
+new 8 abb 0
+down 10 40 119 100
+crowded 5
+wake 100
+wake 300
+new 8 ab 0
+down 1 -1 79.9 100
+move 0.5 -8.1 5
+up
+list ab
+wake 300
+move 8 -8.1 5
+wake 300
+new 0 abb 40
+down 1 -1 -1 100
+up
+list ab
+move 0.5 -8 0
+new 8 ab 40
+down 0 40 39.5 300
+new 8  40
+down 2 -1 80 300
+up
+move 0 -8.1 0
+up
+new 0 abb 40
+down 1 40 -1 100
+wake 300
+move 0.5 8 5
+wake 100
+cancel
+wake 300
+up
+new 0 ab 40
+down 0 119 79.9 100
+move -8.1 0 0
+move 8.1 8.1 0
+move 0 0.5 0
+crowded 0
+wake 300
+new 8  40
+down 10 39.5 0 300
+list ab
+new 0  0
+down 1 40 40 300
+wake 0
+wake 300
+move 8 -8.1 5
+crowded 0
+up
+wake 100
+new 0  40
+down 2 -1 39.5 300
+move 0 0 0
+crowded 0
+move -8 0.5 0
+wake 300
+wake 300
+wake 300
+wake 99
+move 0.5 -8.1 0
+new 0 abb 40
+down 2 79.9 79.9 100
+move 8.1 8 0
+wake 99
+crowded 5
+wake 100
+move 0 8.1 -5
+wake 300
+wake 300
+new 0 abb 40
+down 0 -1 119 300
+wake 100
+move -8 0 0
+up
+wake 100
+up
+wake 99
+new 8 ab 40
+down 0 39.5 -1 300
+up
+up
+wake 300
+new 0 ab 40
+down 0 -1 79.9 300
+cancel
+move -8.1 8.1 0
+crowded 5
+up
+wake 100
+list ab
+move -8 8.1 0
+new 8 ab 0
+down 0 119 -1 100
+wake 0
+wake 100
+move 0 -8 -5
+move 0 0 0
+cancel
+new 8  0
+down 2 39.5 -1 100
+wake 0
+list a
+move 0 -8.1 0
+wake 300
+move 8.1 0.5 -5
+crowded 5
+wake 0
+new 8 ab 0
+down 10 119 79.9 100
+wake 0
+cancel
+cancel
+crowded 5
+move -8.1 0 0
+wake 0
+move 0 0 5
+list ba
+new 8 abb 40
+down 10 39.5 80 300
+move 0.5 8 -5
+list a
+move 8.1 0.5 0
+new 0 ab 40
+down 1 -1 79.9 300
+move -8 0.5 -5
+crowded 5
+move 0 8 -5
+up
+crowded 0
+move 0 0.5 0
+wake 100
+wake 300
+new 8  40
+down 10 39.5 119 300
+crowded 5
+wake 99
+wake 300
+wake 300
+wake 99
+move 0.5 0 0
+new 0 abb 40
+down 2 79.9 79.9 100
+new 8 abb 0
+down 2 40 0 100
+wake 300
+crowded 5
+new 8  40
+down 1 80 -1 100
+move 8.1 0.5 0
+wake 300
+wake 99
+move 0.5 0 0
+wake 99
+new 8 abb 40
+down 0 119 80 300
+move 8 8 0
+wake 300
+move -8.1 0.5 0
+wake 300
+wake 300
+new 8 abb 40
+down 10 0 119 300
+new 8  40
+down 10 79.9 79.9 100
+wake 0
+move 0 0 -5
+new 0 abb 40
+down 1 -1 0 100
+new 0 ab 40
+down 1 40 -1 100
+list ba
+move -8 0 0
+cancel
+wake 0
+new 8 abb 0
+down 1 119 40 100
+wake 300
+cancel
+move 8.1 8.1 0
+up
+move 0 -8 0
+move 8.1 0.5 -5
+wake 300
+new 0 ab 40
+down 0 -1 40 300
+wake 100
+move 8.1 0 0
+new 8  40
+down 0 0 0 100
+cancel
+new 0 ab 40
+down 2 79.9 39.5 300
+wake 0
+move 8 -8.1 5
+wake 99
+move 0.5 -8.1 5
+move 0.5 -8.1 0
+list ab
+up
+new 8 abb 40
+down 0 119 40 100
+wake 100
+move -8.1 -8.1 0
+crowded 5
+wake 99
+move 8.1 0.5 5
+list ab
+list ba
+new 8 ab 40
+down 10 79.9 80 300
+cancel
+move -8 8.1 5
+wake 300
+move -8 0 5
+move 8 0 0
+move 8.1 8 5
+wake 0
+new 0 abb 40
+down 0 40 80 100
+move 0 -8.1 0
+new 0  0
+down 1 39.5 40 100
+wake 99
+move -8.1 0.5 -5
+move 0 8.1 0
+wake 99
+new 8 abb 0
+down 2 0 80 100
+wake 300
+list a
+new 8 ab 0
+down 1 119 80 100
+move 0 0.5 -5
+move -8.1 8.1 -5
+cancel
+move 0 8 0
+wake 300
+wake 99
+crowded 0
+move 8.1 0.5 0
+new 8 abb 0
+down 1 79.9 39.5 100
+wake 0
+move 0 -8.1 0
+move -8 8.1 5
+move 0.5 0 0
+new 8 abb 40
+down 10 39.5 -1 100
+up
+move 8.1 0 -5
+wake 100
+wake 100
+up
+new 8  40
+down 1 40 39.5 100
+wake 300
+list abb
+wake 0
+cancel
+cancel
+move 0 8.1 0
+new 8  40
+down 10 40 79.9 300
+new 8  40
+down 2 -1 0 100
+move 0 0 0
+move -8 0 5
+new 0 abb 0
+down 2 -1 119 300
+up
+cancel
+new 0  0
+down 10 80 40 300
+up
+wake 300
+new 0  40
+down 2 0 119 100
+wake 99
+wake 300
+new 0 ab 40
+down 1 79.9 40 300
+list ba
+crowded 5
+move 0 0 0
+new 8 abb 40
+down 1 119 80 300
+move -8 -8 0
+move 8 -8 5
+cancel
+cancel
+move 8.1 0 -5
+list ba
+wake 300
+new 0  40
+down 0 40 80 300
+wake 300
+move 8 0 -5
+wake 99
+wake 0
+wake 300
+move 8 0.5 0
+move 8 0 -5
+move 0 -8 0
+new 0 ab 40
+down 10 40 80 100
+move -8 -8 0
+move 0 8 5
+cancel
+move 0.5 8.1 0
+move 8.1 8.1 0
+wake 300
+wake 100
+new 8  40
+down 1 119 39.5 100
+move 0 0.5 0
+move 8 0 0
+move 8.1 8 0
+new 8 abb 0
+down 10 79.9 79.9 100
+wake 300
+crowded 5
+new 8 ab 0
+down 0 -1 80 300
+wake 100
+move -8.1 -8 0
+new 0  40
+down 10 80 79.9 100
+wake 300
+move -8.1 8.1 0
+crowded 0
+wake 300
+wake 300
+new 8 ab 0
+down 1 39.5 79.9 100
+list ab
+cancel
+move 0 -8.1 5
+wake 99
+move -8.1 0.5 0
+cancel
+up
+new 0 abb 40
+down 10 79.9 40 100
+wake 300
+wake 300
+new 0  40
+down 2 -1 40 300
+move 8 0 -5
+wake 300
+new 8 abb 40
+down 1 40 40 100
+new 0  40
+down 2 40 80 300
+wake 0
+move 0 8 0
+move -8 0 5
+wake 99
+wake 300
+new 0 ab 40
+down 0 39.5 79.9 300
+move -8 0 0
+list abb
+move 0 -8 0
+new 8 abb 40
+down 10 80 39.5 100
+wake 300
+move 0 8 0
+list a
+wake 99
+move 0 0 5
+up
+new 8  40
+down 10 0 80 300
+up
+wake 300
+wake 300
+wake 0
+wake 99
+new 0  0
+down 2 0 0 300
+move 0.5 -8 5
+wake 0
+up
+new 0 abb 40
+down 10 119 79.9 100
+cancel
+new 0 abb 40
+down 0 -1 40 300
+new 0  40
+down 10 39.5 119 100
+new 8 abb 40
+down 1 39.5 80 100
+move 8 0 0
+new 0 abb 40
+down 0 80 119 100
+wake 300
+wake 99
+wake 100
+move 8.1 -8 0
+move -8 0.5 5
+move -8.1 -8.1 0
+move -8.1 0 0
+wake 300
+new 8 abb 40
+down 10 -1 79.9 100
+move 0 -8 5
+up
+move 8.1 8 0
+cancel
+move 0.5 8.1 0
+move 0.5 -8.1 0
+wake 300
+new 8 ab 40
+down 10 80 80 100
+wake 300
+new 8 ab 40
+down 0 0 80 300
+move 8.1 8 0
+wake 300
+crowded 5
+wake 99
+cancel
+new 0 abb 0
+down 1 80 79.9 100
+wake 300
+wake 0
+up
+up
+wake 300
+move 8.1 -8 0
+move 0 0 0
+move 8.1 -8 0
+new 0  0
+down 10 0 39.5 300
+up
+cancel
+up
+wake 300
+up
+new 0 ab 40
+down 10 -1 80 300
+list abb
+list ab
+up
+new 0 abb 0
+down 10 0 40 300
+move 8 -8.1 0
+move -8.1 8.1 0
+up
+move 0.5 -8 0
+new 8 ab 0
+down 1 39.5 40 100
+up
+wake 100
+wake 300
+wake 0
+move 0 8.1 0
+move 0.5 0.5 -5
+cancel
+new 8  40
+down 2 80 119 300
+wake 0
+up
+list a
+list abb
+wake 100
+wake 99
+list ba
+list ba
+new 8 ab 40
+down 1 79.9 39.5 100
+move 8.1 8.1 0
+wake 300
+up
+move -8.1 0 0
+cancel
+new 8 abb 40
+down 0 119 -1 100
+list abb
+move 0 0.5 5
+crowded 5
+wake 300
+move -8 8 0
+up
+new 8  0
+down 2 39.5 -1 300
+wake 300
+move 0 0.5 -5
+list ba
+wake 99
+crowded 5
+move 8 0.5 0
+up
+move 0.5 0 -5
+new 8 abb 40
+down 1 0 80 100
+crowded 5
+move 0 -8 0
+move 0 8.1 5
+new 8  40
+down 1 79.9 39.5 100
+new 0 abb 0
+down 1 39.5 119 300
+list a
+wake 100
+wake 100
+new 0 abb 40
+down 0 -1 -1 100
+wake 99
+wake 300
+wake 100
+move 0.5 -8 0
+move 0 8.1 0
+wake 100
+new 0 ab 0
+down 0 -1 79.9 300
+wake 300
+new 0 ab 40
+down 1 79.9 -1 100
+move 8.1 -8 0
+move 8.1 -8.1 5
+up
+new 0 ab 0
+down 2 119 119 100
+cancel
+up
+move 0 8.1 0
+crowded 0
+move -8 0 0
+new 0 abb 40
+down 0 39.5 39.5 300
+new 8 abb 40
+down 1 79.9 0 300
+list a
+move -8 8.1 0
+wake 300
+list abb
+move 8 0 5
+move -8.1 0.5 0
+move 8 -8.1 0
+new 0  40
+down 1 0 119 100
+move 0 8.1 -5
+new 0 abb 40
+down 1 0 119 300
+new 8 abb 40
+down 1 -1 40 300
+wake 99
+new 0  40
+down 2 119 79.9 100
+crowded 5
+wake 0
+move -8 0 0
+wake 0
+move -8.1 -8.1 -5
+new 8 ab 0
+down 10 80 79.9 100
+wake 300
+move 0 0 0
+new 8  40
+down 10 80 39.5 100
+move -8.1 0 5
+wake 0
+move 0 8.1 -5
+new 8 abb 0
+down 0 119 40 300
+wake 300
+move -8 0 0
+wake 300
+wake 0
+new 0 ab 0
+down 2 40 119 100
+up
+new 0 ab 0
+down 0 119 79.9 100
+move 0 8.1 0
+wake 99
+new 8  0
+down 0 80 39.5 100
+crowded 0
+cancel
+wake 0
+cancel
+move 8 0 0
+move 0.5 -8 0
+move 0 0 0
+wake 100
+new 0  40
+down 2 -1 -1 100
+move 0.5 0 0
+move 8 8 0
+new 8 abb 40
+down 2 119 80 300
+wake 300
+new 0 ab 0
+down 1 79.9 79.9 100
+move -8 -8.1 0
+wake 300
+crowded 0
+wake 300
+new 0 ab 40
+down 10 0 40 300
+up
+new 0  40
+down 10 40 -1 300
+list a
+list ab
+new 0 ab 40
+down 10 39.5 80 100
+cancel
+cancel
+up
+crowded 5
+move 8.1 8 5
+wake 100
+new 0 abb 40
+down 10 0 -1 300
+wake 300
+wake 100
+up
+wake 100
+crowded 0
+cancel
+cancel
+new 0 ab 0
+down 10 80 -1 300
+crowded 5
+move -8 0.5 0
+move 0 0 -5
+wake 99
+move -8.1 0.5 0
+move -8.1 0 5
+up
+cancel
+new 8 abb 0
+down 2 119 -1 300
+list abb
+move 0 8 0
+wake 300
+up
+move 0 0 -5
+wake 99
+new 8  40
+down 2 80 119 100
+cancel
+wake 0
+move 0.5 0 0
+move 0.5 0 -5
+new 8 abb 40
+down 10 79.9 40 100
+new 8  40
+down 0 79.9 40 300
+up
+move 8 -8 0
+cancel
+crowded 0
+wake 0
+crowded 5
+new 8  40
+down 0 80 39.5 300
+new 8 abb 0
+down 1 40 39.5 300
+wake 0
+up
+wake 99
+list ab
+new 8  40
+down 2 119 -1 300
+move 8.1 8 0
+wake 300
+cancel
+move 8.1 0.5 0
+move -8.1 8.1 0
+wake 0
+new 0 ab 0
+down 0 119 0 100
+up
+new 8 ab 40
+down 2 39.5 -1 100
+move 8.1 -8 0
+crowded 5
+list abb
+list abb
+move 8.1 0 0
+move -8 0 0
+crowded 5
+new 0 ab 40
+down 1 79.9 80 100
+up
+wake 100
+new 8  0
+down 2 40 -1 100
+move -8 0 0
+new 0 abb 40
+down 1 39.5 0 300
+new 0 ab 40
+down 0 39.5 40 300
+up
+wake 99
+move 0 0 0
+list abb
+up
+wake 100
+move 8.1 0 0
+new 8 abb 40
+down 2 -1 79.9 100
+list ab
+list ba
+move 0.5 0 5
+new 0  0
+down 2 40 80 300
+move 0 8 -5
+new 8  40
+down 0 39.5 79.9 100
+cancel
+list ba
+move 8 -8.1 -5
+list ab
+new 8  0
+down 1 119 80 300
+wake 300
+list ab
+list ab
+wake 100
+new 8  40
+down 0 -1 40 100
+crowded 5
+list ab
+wake 0
+crowded 0
+wake 99
+move 0 8 0
+wake 99
+new 8 abb 40
+down 10 39.5 79.9 300
+wake 100
+wake 100
+wake 300
+up
+wake 300
+move -8 8 -5
+move 0 0.5 5
+new 8 abb 40
+down 1 39.5 119 100
+up
+new 0 ab 40
+down 10 119 0 300
+cancel
+move -8.1 8 -5
+list ba
+cancel
+list a
+wake 0
+move 8 8 0
+cancel
+new 0 abb 40
+down 10 40 40 300
+wake 100
+wake 300
+move 0.5 0 -5
+move 0 0 -5
+move 8 0.5 0
+move 0 -8 0
+move -8.1 0 -5
+new 8 abb 40
+down 0 40 40 100
+list a
+move 0 8 5
+new 8 ab 0
+down 0 0 40 100
+move -8.1 8.1 0
+cancel
+move -8.1 0.5 5
+new 0 abb 40
+down 1 80 0 300
+up
+new 0  40
+down 0 39.5 79.9 300
+cancel
+new 0 ab 40
+down 2 39.5 40 300
+crowded 0
+new 8 ab 40
+down 0 40 0 300
+move 8.1 8 5
+wake 100
+list a
+list abb
+crowded 0
+cancel
+wake 300
+move 0.5 -8 -5
+new 8 abb 40
+down 10 80 -1 300
+wake 0
+up
+move 8.1 0.5 0
+wake 100
+list ba
+cancel
+move 8 8.1 -5
+up
+new 8 abb 40
+down 2 119 119 300
+cancel
+move -8 0.5 0
+wake 300
+move 0.5 0 0
+wake 300
+new 8 abb 40
+down 2 -1 -1 100
+up
+move 0.5 0 0
+new 0 ab 40
+down 10 0 -1 100
+crowded 0
+move 8.1 8 0
+crowded 0
+move 8 8.1 0
+wake 300
+new 0  40
+down 2 39.5 79.9 100
+move 0 -8.1 0
+wake 99
+list a
+move -8.1 0 0
+move 8 -8.1 0
+move 0 -8.1 -5
+move 0.5 0 0
+new 0 abb 40
+down 2 40 0 300
+move -8.1 0 0
+crowded 0
+cancel
+new 0 ab 40
+down 0 40 79.9 100
+wake 0
+move 0 8 5
+up
+move -8 -8 -5
+cancel
+up
+list a
+new 8  40
+down 2 119 0 300
+wake 99
+crowded 0
+move 8 -8.1 0
+move 0 -8.1 0
+move -8 0 0
+new 8 abb 40
+down 10 80 80 100
+move 0 0.5 0
+move -8.1 0 0
+list ab
+move 0 -8.1 -5
+new 8  40
+down 0 119 39.5 300
+move 0.5 8.1 0
+wake 300
+wake 300
+move 0 8 0
+wake 100
+new 8 ab 40
+down 2 -1 119 100
+wake 0
+new 0 ab 40
+down 0 0 39.5 300
+wake 100
+crowded 0
+up
+cancel
+up
+crowded 0
+move 0 8 0
+move 0 8 5
+new 8 abb 40
+down 1 0 119 300
+crowded 5
+new 0  40
+down 1 119 40 300
+move -8.1 0 0
+crowded 5
+wake 300
+wake 300
+list a
+cancel
+cancel
+new 8  40
+down 0 0 -1 100
+move 8.1 8 -5
+new 0  40
+down 2 80 -1 100
+new 8 ab 40
+down 2 79.9 0 100
+move 0 -8 0
+cancel
+move 0 0.5 0
+wake 100
+new 0 ab 40
+down 2 -1 80 100
+cancel
+new 8 ab 40
+down 2 -1 40 100
+move 0 8 0
+wake 100
+new 0  0
+down 1 39.5 0 100
+list ba
+move -8 8 -5
+new 0  40
+down 2 -1 0 300
+move 0.5 -8.1 0
+wake 99
+new 0  0
+down 1 79.9 80 100
+new 0  40
+down 1 -1 119 300
+crowded 5
+wake 300
+wake 300
+wake 99
+crowded 5
+move 8 -8.1 5
+move 0 8.1 0
+new 0 abb 40
+down 1 79.9 119 300
+move 0 0.5 0
+list ba
+list abb
+wake 300
+new 0 ab 40
+down 10 0 80 100
+wake 100
+new 8 abb 40
+down 1 40 39.5 300
+crowded 0
+new 8 abb 0
+down 1 0 80 300
+wake 300
+new 0 abb 40
+down 1 79.9 39.5 300
+wake 300
+list ba
+new 0  40
+down 1 40 -1 100
+wake 300
+up
+up
+wake 300
+move 0.5 0 0
+up
+wake 100
+new 0 abb 40
+down 2 79.9 40 300
+wake 0
+crowded 0
+crowded 0
+up
+move 0.5 0.5 5
+new 0  40
+down 0 79.9 -1 100
+move 8.1 0 0
+up
+move -8 8 0
+new 0 ab 40
+down 10 119 0 300
+move 0.5 8.1 5
+move 8.1 -8 -5
+wake 300
+move 0 -8.1 0
+new 8 abb 40
+down 10 119 119 100
+move -8 0 -5
+new 8 abb 0
+down 1 80 39.5 100
+wake 300
+list a
+crowded 5
+wake 300
+cancel
+wake 99
+move 0 -8.1 0
+move 8.1 0 0
+new 8  0
+down 0 0 40 100
+move 0 0 0
+new 0 ab 40
+down 10 40 -1 300
+list a
+crowded 0
+move -8.1 0.5 0
+new 0  40
+down 2 39.5 80 300
+crowded 0
+move -8 -8.1 5
+wake 99
+new 8 ab 0
+down 10 0 119 100
+up
+wake 300
+cancel
+new 0  40
+down 2 39.5 79.9 100
+move 0 -8 0
+crowded 5
+new 8  40
+down 10 40 40 100
+wake 300
+move 0.5 0 0
+list a
+crowded 5
+crowded 0
+wake 300
+up
+new 0 ab 40
+down 1 0 0 100
+wake 99
+move 0.5 -8.1 0
+wake 0
+list a
+up
+new 8 abb 40
+down 10 80 80 100
+move 8 0.5 5
+move -8.1 0.5 0
+move 0 8 0
+cancel
+wake 100
+cancel
+crowded 5
+new 8 ab 40
+down 2 39.5 40 100
+list ba
+wake 300
+new 0 ab 40
+down 2 80 40 300
+move -8 -8 0
+wake 99
+crowded 0
+move 0.5 0.5 0
+move 0 0 0
+new 0 abb 40
+down 1 40 0 100
+wake 300
+move 8 -8 0
+list abb
+wake 100
+move 0.5 8 -5
+cancel
+up
+move 8 0.5 5
+new 0 abb 40
+down 2 0 0 300
+up
+wake 99
+up
+move 8.1 0 0
+up
+move 8 0 0
+new 8 abb 0
+down 1 0 79.9 300
+move 0.5 0.5 0
+move 8 8 0
+move 0 -8.1 0
+up
+cancel
+wake 0
+wake 99
+new 8  0
+down 1 40 80 100
+move 0.5 -8.1 0
+crowded 5
+move 8 0 0
+cancel
+cancel
+move 0.5 0 0
+wake 300
+move 8.1 0 0
+new 0  0
+down 1 80 -1 100
+list abb
+move -8 8 -5
+move -8.1 8 0
+wake 100
+move -8 8.1 0
+move 8 0 0
+new 0  40
+down 10 119 0 100
+wake 300
+wake 100
+new 8 abb 40
+down 10 119 40 300
+move 8 0 0
+up
+move 0 0.5 -5
+move -8.1 0 0
+wake 100
+wake 100
+list a
+new 0 abb 40
+down 1 80 39.5 100
+crowded 0
+new 8  40
+down 1 0 79.9 300
+new 8 abb 40
+down 2 39.5 -1 300
+wake 100
+new 8 ab 40
+down 10 39.5 79.9 100
+cancel
+wake 100
+move -8 -8 5
+move 0.5 -8.1 -5
+new 0 abb 0
+down 10 -1 40 300
+wake 0
+cancel
+crowded 0
+new 0 ab 40
+down 0 0 -1 100
+crowded 0
+wake 300
+up
+new 0 abb 40
+down 10 80 39.5 300
+move -8 8 5
+wake 300
+up
+wake 99
+list a
+move 8 -8 0
+new 0  40
+down 2 0 79.9 100
+new 8 ab 0
+down 0 39.5 0 300
+cancel
+wake 99
+wake 300
+move 0 8 0
+list abb
+wake 0
+new 0 ab 40
+down 0 40 40 300
+move -8 8.1 0
+move 0 8.1 -5
+wake 0
+move 0 0 0
+wake 0
+wake 0
+crowded 0
+new 8  40
+down 1 119 80 300
+up
+up
+cancel
+move 0 8.1 0
+cancel
+wake 99
+new 8 ab 40
+down 0 39.5 79.9 300
+move 0.5 8.1 0
+wake 300
+wake 100
+new 8 abb 0
+down 0 119 79.9 100
+wake 100
+crowded 0
+wake 300
+wake 300
+wake 300
+up
+new 0 ab 40
+down 1 39.5 39.5 300
+new 8  40
+down 1 -1 0 300
+wake 0
+cancel
+list a
+new 8  0
+down 10 80 -1 100
+up
+move 0.5 0.5 0
+move 0 -8.1 0
+move 0 0.5 0
+wake 0
+cancel
+new 0 ab 0
+down 2 -1 39.5 100
+move -8 -8 0
+list a
+wake 300
+crowded 5
+new 0 abb 40
+down 1 -1 39.5 100
+move -8.1 8 -5
+move -8.1 0 0
+crowded 0
+new 0 abb 40
+down 2 -1 -1 300
+up
+wake 300
+wake 100
+move -8.1 8.1 5
+list ab
+new 0 ab 40
+down 1 79.9 119 100
+move 0 8.1 0
+list ab
+cancel
+new 0 abb 40
+down 2 80 40 300
+move 8 -8 0
+cancel
+up
+cancel
+wake 300
+new 8 abb 40
+down 0 119 80 300
+move 8 8.1 0
+move 0.5 0 0
+wake 300
+move 0.5 -8 0
+wake 300
+wake 99
+cancel
+new 0  40
+down 1 39.5 80 100
+up
+move -8.1 0.5 5
+cancel
+move -8.1 -8 0
+wake 100
+wake 300
+cancel
+new 8  40
+down 0 119 40 300
+move 0 0 0
+move 8.1 0 0
+wake 300
+move 0 -8.1 0
+new 8  0
+down 0 -1 39.5 100
+move 0 0.5 5
+move 0 -8.1 0
+wake 100
+up
+crowded 5
+new 0 ab 40
+down 0 119 0 100
+move -8 0 0
+list ab
+wake 99
+new 0 abb 0
+down 1 0 79.9 300
+wake 99
+list ab
+new 0 abb 40
+down 10 39.5 119 300
+wake 300
+move -8.1 8.1 0
+new 0  40
+down 2 0 80 300
+crowded 5
+crowded 0
+wake 0
+up
+wake 300
+list ab
+move -8.1 8.1 0
+new 0 abb 0
+down 2 79.9 40 300
+wake 0
+cancel
+move -8.1 0 0
+list abb
+move 8 -8 -5
+wake 300
+crowded 0
+move 0.5 8 0
+new 8 ab 40
+down 1 0 40 100
+move 8 0 0
+crowded 0
+wake 99
+wake 100
+wake 300
+wake 100
+new 8 ab 40
+down 10 39.5 40 100
+move -8.1 0.5 0
+up
+wake 99
+list ab
+list abb
+new 8 abb 0
+down 2 119 80 300
+wake 300
+wake 300
+wake 300
+wake 0
+up
+wake 100
+move -8.1 0.5 0
+wake 300
+new 8  40
+down 10 79.9 80 100
+list ab
+cancel
+crowded 5
+wake 300
+new 8  40
+down 0 39.5 119 300
+move 8 -8.1 -5
+move -8.1 -8 0
+move -8 0 0
+move 0 -8.1 0
+new 0 abb 40
+down 2 40 39.5 100
+move -8.1 0 5
+wake 300
+list ab
+new 8  40
+down 0 39.5 80 300
+crowded 0
+up
+list abb
+up
+list ba
+list ab
+new 0 ab 40
+down 0 40 119 100
+wake 0
+move 0 8 5
+wake 300
+crowded 0
+wake 300
+new 8 ab 40
+down 1 -1 119 300
+new 0 abb 40
+down 1 -1 119 300
+move 0 0.5 0
+up
+wake 300
+wake 99
+crowded 0
+wake 100
+wake 100
+crowded 0
+new 0 ab 40
+down 1 119 79.9 300
+up
+move 0 8 0
+wake 99
+move -8 8 5
+move -8 8.1 -5
+move 0 8 0
+list a
+new 0 abb 40
+down 2 0 -1 100
+new 0  40
+down 10 80 79.9 300
+wake 99
+new 0 ab 40
+down 1 -1 0 100
+move 0 8 0
+new 8  0
+down 1 0 79.9 100
+move 0 8 0
+move -8.1 -8.1 5
+wake 300
+wake 99
+wake 99
+wake 99
+move 8 0 5
+new 0  40
+down 0 40 39.5 300
+up
+new 8  0
+down 1 40 80 100
+list a
+move -8.1 0 0
+new 8 abb 40
+down 0 79.9 119 300
+wake 100
+move -8 0 5
+move 0.5 -8.1 0
+new 0 ab 40
+down 10 0 80 100
+wake 100
+up
+new 8 abb 40
+down 10 0 39.5 300
+wake 0
+crowded 0
+cancel
+list ab
+new 8 ab 40
+down 10 119 119 100
+move 0 0 0
+wake 100
+wake 100
+move -8 8 5
+move 0.5 0.5 0
+move 8.1 -8 5
+list ab
+new 0  0
+down 10 0 79.9 100
+wake 300
+move -8 0 0
+move 8.1 8.1 0
+wake 300
+crowded 0
+wake 100
+new 8 ab 40
+down 10 -1 0 100
+wake 100
+move 8 8.1 0
+wake 300
+list ba
+up
+move 0 -8 0
+move 0.5 0 5
+wake 300
+new 0 ab 0
+down 2 79.9 -1 100
+wake 100
+cancel
+wake 0
+move 0 -8 0
+move 8 8.1 0
+new 0 ab 0
+down 2 40 0 300
+list a
+wake 0
+new 0 ab 40
+down 1 40 -1 100
+move -8 -8 -5
+wake 300
+new 8 ab 40
+down 2 119 39.5 300
+wake 100
+wake 0
+new 0 ab 0
+down 2 -1 39.5 100
+move 0 -8 5
+move 8 -8 0
+new 8 ab 40
+down 2 119 80 100
+move -8.1 -8 0
+up
+list abb
+wake 300
+new 8  40
+down 2 79.9 119 100
+crowded 0
+wake 0
+list ba
+new 0 abb 0
+down 0 40 40 100
+list ab
+new 8 ab 40
+down 1 -1 119 100
+wake 100
+wake 100
+crowded 0
+list abb
+wake 99
+wake 99
+cancel
+new 0 abb 40
+down 2 40 -1 300
+move -8.1 8.1 5
+wake 100
+crowded 0
+new 0 ab 40
+down 2 40 39.5 300
+crowded 0
+wake 300
+move 8.1 0.5 0
+wake 300
+move -8 -8 0
+wake 300
+wake 300
+wake 99
+new 8 ab 0
+down 0 79.9 79.9 300
+move 8.1 8.1 0
+wake 300
+new 0 abb 40
+down 1 119 -1 100
+up
+move 0 8.1 5
+list ba
+move 0 0.5 0
+wake 100
+wake 100
+new 8  40
+down 10 119 119 100
+wake 99
+wake 0
+wake 300
+list abb
+new 8 abb 40
+down 1 79.9 80 100
+wake 300
+move -8.1 0 5
+crowded 5
+move -8.1 0.5 0
+new 8 abb 40
+down 2 -1 39.5 300
+move 8 8 5
+new 8 abb 40
+down 1 119 -1 100
+move -8.1 -8 0
+list a
+wake 0
+move 0.5 -8.1 5
+move -8 0.5 0
+crowded 0
+move -8.1 0.5 0
+new 8  0
+down 10 -1 80 100
+up
+move 0 0 0
+move 8 8.1 0
+wake 100
+wake 99
+up
+move -8 -8.1 0
+crowded 0
+new 8 ab 0
+down 1 80 0 300
+new 0  40
+down 2 39.5 0 100
+wake 300
+list a
+cancel
+cancel
+move 0.5 8.1 0
+wake 300
+new 8 ab 40
+down 2 119 39.5 300
+wake 0
+move -8 -8.1 0
+move 0 -8.1 0
+new 0  40
+down 10 80 119 300
+wake 100
+move 0 -8.1 0
+wake 0
+wake 300
+move 0.5 8.1 0
+new 8 ab 0
+down 1 -1 0 300
+move -8 0.5 0
+new 0  40
+down 10 119 0 100
+move 8 -8.1 0
+move 0.5 8.1 -5
+wake 100
+new 8  0
+down 10 40 40 300
+wake 99
+move 0 8.1 -5
+wake 99
+wake 0
+move 8.1 -8 0
+up
+wake 300
+new 8  40
+down 0 119 79.9 300
+move -8.1 0 0
+wake 99
+move 0 8.1 0
+wake 99
+wake 100
+move -8.1 8.1 0
+new 8  0
+down 0 79.9 119 100
+move -8.1 -8 5
+move 8 -8.1 0
+crowded 0
+move 0.5 -8 0
+list ab
+move 8.1 0 0
+move 0.5 -8 0
+crowded 0
+new 0 ab 40
+down 1 0 79.9 300
+wake 300
+wake 99
+up
+new 8 abb 0
+down 0 -1 80 100
+wake 99
+move 0.5 -8.1 0
+wake 300
+up
+crowded 0
+move -8.1 0.5 -5
+wake 300
+crowded 0
+new 0 ab 40
+down 1 119 40 300
+new 8  40
+down 10 40 80 300
+move -8.1 0 0
+new 0  40
+down 10 80 39.5 100
+wake 300
+new 8 ab 40
+down 10 39.5 40 100
+move 8 0 0
+new 0 ab 40
+down 2 0 39.5 300
+up
+wake 100
+wake 99
+wake 99
+wake 300
+cancel
+wake 100
+new 0 abb 40
+down 2 80 -1 100
+wake 300
+wake 99
+new 8  40
+down 2 80 39.5 100
+list abb
+wake 300
+new 0 ab 40
+down 10 79.9 39.5 300
+cancel
+move -8 0 0
+move 8.1 0.5 0
+up
+new 8 ab 40
+down 0 -1 0 300
+move 0.5 8 0
+wake 100
+new 8 abb 40
+down 1 39.5 40 300
+wake 100
+new 0  40
+down 10 79.9 39.5 100
+wake 0
+move -8 -8.1 0
+move 8 0.5 -5
+new 0 abb 40
+down 1 79.9 119 100
+new 0 ab 0
+down 10 40 40 300
+move 8.1 0 0
+move -8.1 8.1 5
+move 0 0 0
+wake 300
+wake 300
+new 0  40
+down 0 40 79.9 100
+move 0 0.5 -5
+up
+move 0.5 8.1 0
+move 0.5 0.5 0
+move 0 -8.1 0
+cancel
+new 8 abb 40
+down 1 -1 79.9 300
+move -8 -8.1 0
+move 0 0.5 -5
+move 8.1 0 0
+move 0 -8 0
+new 0 ab 40
+down 0 79.9 80 300
+wake 100
+wake 300
+wake 100
+list a
+move -8.1 8.1 0
+move -8 0 0
+new 8 abb 40
+down 2 80 -1 100
+list abb
+cancel
+new 8 ab 40
+down 1 80 40 100
+move 8.1 -8 0
+new 0  40
+down 10 -1 80 300
+new 0 ab 40
+down 0 39.5 39.5 300
+wake 300
+list ba
+move 0.5 0 -5
+move -8 8 0
+crowded 0
+wake 100
+move 0.5 8 0
+move 8.1 -8.1 5
+new 0 ab 40
+down 1 40 40 100
+wake 99
+crowded 0
+move 0.5 0 0
+move 0 8.1 5
+move 0.5 -8.1 0
+move 8.1 0.5 -5
+move -8 0.5 0
+cancel
+new 8 ab 40
+down 10 0 -1 300
+list abb
+cancel
+move 8 8.1 0
+move -8.1 0 0
+list abb
+new 0 ab 40
+down 10 80 0 300
+wake 0
+wake 99
+wake 300
+new 8 ab 40
+down 1 -1 0 100
+new 8 abb 40
+down 1 40 39.5 100
+move 8 0 0
+new 8  40
+down 10 40 40 300
+wake 99
+wake 0
+move -8 0.5 -5
+new 8  0
+down 0 0 39.5 100
+new 8 ab 40
+down 2 -1 79.9 100
+list ba
+move -8.1 0.5 0
+wake 300
+new 8 ab 40
+down 10 119 79.9 300
+up
+wake 100
+new 0  40
+down 10 79.9 80 300
+wake 99
+up
+up
+crowded 5
+wake 99
+wake 300
+wake 100
+new 8 abb 40
+down 2 40 0 100
+up
+move 8 8.1 -5
+new 0 ab 40
+down 0 80 40 300
+wake 100
+move 8.1 8 5
+wake 300
+list ba
+wake 0
+up
+move 8 -8.1 0
+new 8 abb 40
+down 1 80 39.5 100
+new 8 ab 40
+down 0 119 -1 100
+wake 100
+wake 300
+cancel
+up
+move -8 0.5 -5
+move -8 8 0
+wake 100
+crowded 0
+new 8  0
+down 10 79.9 39.5 300
+wake 100
+wake 0
+move 8 -8 0
+wake 300
+wake 0
+new 8 ab 0
+down 1 -1 79.9 300
+wake 99
+move 0 0 0
+new 0  0
+down 1 0 79.9 100
+crowded 0
+move 0 0 0
+wake 300
+new 8 abb 40
+down 10 40 79.9 300
+list ba
+move -8.1 8.1 -5
+up
+move 8 0 0
+move 0 8 0
+new 8 ab 0
+down 1 79.9 40 100
+up
+list a
+new 0 ab 40
+down 1 39.5 80 100
+wake 300
+wake 300
+wake 300
+move 8 8 0
+crowded 0
+wake 100
+new 8  40
+down 1 80 39.5 300
+up
+move 8.1 0 0
+wake 0
+move 0 0.5 5
+wake 100
+move 0 0 0
+new 8 ab 40
+down 2 119 0 300
+wake 300
+cancel
+wake 300
+move 0.5 0.5 0
+new 0  0
+down 1 79.9 39.5 300
+wake 300
+crowded 5
+wake 300
+move 8.1 0 -5
+move -8.1 0 5
+move 0.5 8 0
+wake 300
+new 0 ab 40
+down 10 80 79.9 300
+wake 0
+new 0 ab 40
+down 1 80 119 100
+wake 300
+move -8.1 0 0
+wake 99
+wake 100
+wake 300
+crowded 0
+wake 300
+new 8 ab 40
+down 1 0 -1 300
+crowded 0
+crowded 5
+list a
+wake 0
+wake 100
+wake 0
+list ba
+new 8 abb 40
+down 0 80 80 100
+wake 0
+up
+up
+crowded 0
+move 0.5 0 0
+new 0  40
+down 10 79.9 39.5 300
+wake 0
+wake 300
+new 0 abb 40
+down 2 80 39.5 100
+cancel
+list ba
+move 8.1 -8 5
+new 0 ab 40
+down 1 0 79.9 100
+list ab
+move 8.1 0 -5
+cancel
+crowded 5
+wake 300
+move -8.1 0 0
+move 0 -8 0
+wake 99
+new 8  40
+down 2 -1 80 100
+move 0 8.1 5
+crowded 0
+new 8 ab 40
+down 2 -1 40 300
+wake 100
+new 0  40
+down 10 79.9 -1 100
+wake 0
+move -8.1 -8 0
+up
+cancel
+move -8 0 -5
+cancel
+move 0 0 0
+new 0  40
+down 1 0 0 100
+crowded 5
+new 8 abb 40
+down 0 -1 80 300
+new 0  40
+down 10 79.9 79.9 100
+wake 0
+new 8 abb 40
+down 1 0 39.5 300
+move 8 0 0
+cancel
+list a
+wake 99
+move 0.5 -8 0
+new 8 ab 40
+down 2 79.9 79.9 100
+move -8 -8.1 5
+move -8 8.1 0
+move 0.5 0.5 0
+new 0  40
+down 2 119 39.5 100
+wake 100
+up
+list abb
+move -8.1 8 0
+list abb
+move -8 8 0
+list a
+new 8  40
+down 2 39.5 39.5 300
+wake 99
+move 0.5 8.1 0
+new 0 abb 0
+down 1 39.5 119 300
+move -8.1 8.1 5
+list a
+wake 100
+list a
+cancel
+move -8.1 8.1 5
+cancel
+new 0 ab 40
+down 10 119 -1 300
+cancel
+crowded 5
+wake 0
+move 0 0 5
+wake 99
+new 0 abb 0
+down 10 80 40 300
+move 8.1 -8 0
+up
+move 8.1 -8 0
+wake 99
+up
+wake 100
+move 8.1 0 0
+new 8  0
+down 1 80 39.5 100
+wake 0
+wake 0
+move -8.1 -8 0
+cancel
+wake 100
+new 8 abb 40
+down 0 40 80 100
+up
+move -8.1 -8.1 0
+wake 100
+move 0 -8 0
+move 8.1 -8.1 0
+move 8 8 0
+new 8 abb 40
+down 0 40 80 300
+wake 100
+move -8.1 0 0
+wake 0
+list ba
+move 8 -8 -5
+up
+new 0 abb 40
+down 1 40 119 300
+up
+move 0 8.1 0
+move 8.1 8 -5
+up
+move 8 -8 0
+new 0 ab 0
+down 0 0 -1 300
+move -8 0 0
+wake 99
+wake 300
+crowded 0
+move 8 0.5 5
+new 8  0
+down 10 40 80 300
+crowded 5
+move 8 0.5 5
+cancel
+list ba
+wake 100
+move 0 8.1 0
+new 8  40
+down 2 39.5 80 100
+move -8.1 -8.1 0
+move 0.5 8.1 0
+up
+crowded 0
+crowded 0
+new 8 ab 40
+down 1 0 119 100
+move 0 -8.1 5
+move 0 8.1 0
+move -8.1 -8 5
+cancel
+move 8 -8 -5
+move 0.5 0.5 -5
+new 0 ab 40
+down 2 40 39.5 100
+move 8 -8.1 0
+move 0.5 0 5
+crowded 0
+wake 300
+wake 99
+new 8  40
+down 2 79.9 119 100
+wake 300
+up
+cancel
+wake 300
+move 0 8.1 0
+move 0 0 0
+new 8 abb 40
+down 1 39.5 0 300
+new 8  40
+down 10 39.5 119 300
+move 0 0.5 5
+move -8 8.1 0
+move 8.1 0.5 0
+up
+wake 300
+move 8.1 0.5 0
+up
+new 0 abb 40
+down 10 40 80 100
+move 0 -8.1 0
+cancel
+up
+wake 99
+new 8  0
+down 0 119 -1 300
+cancel
+wake 300
+move 8.1 8.1 5
+move -8.1 8 -5
+list abb
+crowded 0
+wake 300
+up
+new 8  40
+down 2 0 79.9 300
+wake 0
+new 8  40
+down 2 0 40 300
+cancel
+list ba
+crowded 0
+up
+new 8 abb 40
+down 10 119 119 100
+move 0 8.1 5
+move 8 0 0
+move 0 0 0
+up
+wake 300
+cancel
+new 0  40
+down 1 80 40 100
+new 0  40
+down 1 39.5 39.5 100
+up
+cancel
+new 0  40
+down 10 79.9 40 100
+wake 300
+move 8 8.1 -5
+move 0.5 0 0
+wake 99
+move -8 8 0
+new 0 ab 40
+down 2 40 0 300
+move 0.5 -8 5
+move 0 0.5 0
+new 8 abb 0
+down 1 79.9 0 100
+up
+wake 100
+up
+wake 99
+list ab
+wake 100
+new 8 abb 40
+down 1 119 119 300
+up
+move 0 -8 5
+list ba
+new 8  0
+down 0 39.5 0 300
+cancel
+new 8  40
+down 0 79.9 119 100
+move 8.1 0 0
+list ab
+cancel
+wake 99
+wake 300
+move -8.1 0 0
+new 8 abb 40
+down 0 -1 0 100
+wake 300
+wake 0
+new 8  0
+down 1 79.9 -1 100
+up
+new 8 abb 40
+down 10 40 -1 300
+wake 100
+wake 300
+move 8 -8.1 0
+list ba
+wake 300
+move 8 -8.1 0
+new 0  0
+down 2 119 0 300
+wake 99
+move 0.5 0.5 5
+wake 99
+up
+up
+new 8 abb 40
+down 2 -1 39.5 100
+move 0 -8 -5
+wake 300
+new 0  40
+down 0 39.5 40 300
+move 0 -8.1 -5
+wake 300
+wake 100
+cancel
+wake 100
+move -8 0 -5
+new 0 ab 0
+down 10 119 80 300
+crowded 5
+new 8 abb 0
+down 10 -1 39.5 300
+cancel
+new 0 abb 40
+down 0 80 119 300
+crowded 5
+wake 99
+wake 300
+wake 0
+wake 0
+wake 300
+new 8 abb 0
+down 2 40 79.9 100
+new 8 ab 40
+down 0 0 40 100
+list a
+move -8 0 0
+move -8 8.1 0
+move 8 0 5
+wake 300
+new 0  40
+down 10 79.9 40 300
+move 0 0.5 5
+move -8.1 -8.1 0
+cancel
+crowded 0
+move 0 0.5 0
+list ab
+up
+new 8 abb 0
+down 10 0 39.5 100
+move 8.1 8 0
+list abb
+move 8 -8.1 5
+new 0 abb 40
+down 0 0 40 300
+move 0 0 0
+new 0  0
+down 10 0 40 300
+move -8 0 -5
+crowded 0
+move -8.1 8.1 0
+move 0 -8 0
+move 0 0 0
+move 0 -8 -5
+move 0.5 -8.1 0
+new 8 abb 40
+down 10 40 80 100
+move 0 -8 0
+move 0.5 0 5
+list abb
+new 0  40
+down 0 80 80 300
+list abb
+up
+move 8 0.5 -5
+move -8.1 8.1 0
+up
+wake 99
+move 0.5 0.5 -5
+new 0 abb 40
+down 10 39.5 79.9 300
+new 8  0
+down 1 -1 40 100
+wake 100
+new 8 abb 40
+down 10 39.5 39.5 300
+move -8 0 0
+wake 99
+wake 100
+wake 300
+wake 99
+wake 100
+wake 100
+cancel
+new 0 ab 40
+down 1 80 119 300
+wake 300
+new 0 ab 40
+down 10 80 -1 300
+list abb
+wake 300
+list ba
+cancel
+cancel
+wake 300
+move -8.1 -8 5
+new 0  40
+down 10 40 119 100
+up
+crowded 5
+up
+move 8.1 -8.1 0
+move -8.1 -8 0
+wake 0
+wake 100
+new 0 ab 40
+down 0 79.9 79.9 100
+wake 0
+crowded 0
+up
+move 0 0.5 0
+new 0 ab 40
+down 2 39.5 80 300
+crowded 0
+move -8.1 -8 0
+new 8 ab 0
+down 10 -1 -1 100
+move -8.1 0 5
+list abb
+move 8 0.5 0
+new 8 ab 0
+down 2 40 -1 100
+new 0  40
+down 2 79.9 40 300
+wake 100
+cancel
+wake 300
+new 0 abb 40
+down 2 119 119 300
+wake 99
+crowded 0
+wake 300
+wake 99
+cancel
+move 0 8 -5
+move 0 -8 -5
+wake 0
+new 8  0
+down 0 40 119 300
+list a
+cancel
+move 8 -8.1 0
+wake 300
+new 8 ab 40
+down 10 40 -1 100
+move 0 -8.1 -5
+wake 100
+move 8 0.5 0
+wake 300
+crowded 0
+move 8.1 0 -5
+wake 0
+new 8 ab 40
+down 10 79.9 0 100
+list abb
+wake 99
+move -8.1 8.1 0
+wake 300
+wake 100
+new 8 abb 40
+down 2 119 80 100
+wake 100
+crowded 0
+wake 100
+new 0  40
+down 1 80 119 300
+new 0 ab 0
+down 10 79.9 40 300
+wake 99
+move -8.1 0.5 0
+wake 99
+wake 0
+crowded 0
+wake 0
+wake 300
+move 0 0 0
+new 8 ab 40
+down 1 0 -1 300
+move 0 0 0
+new 8 abb 40
+down 0 40 80 300
+move -8.1 -8.1 0
+up
+new 8 ab 0
+down 0 79.9 79.9 300
+wake 100
+move 0 -8.1 0
+move 0.5 -8 0
+wake 0
+wake 100
+list ab
+move -8 8 -5
+move -8.1 0 0
+new 0 ab 40
+down 2 79.9 119 100
+wake 100
+wake 99
+new 0 ab 40
+down 10 80 -1 100
+new 0 abb 40
+down 1 119 0 100
+wake 300
+list abb
+wake 0
+wake 99
+wake 99
+crowded 5
+move 0.5 8.1 0
+cancel
+new 8 abb 0
+down 1 79.9 39.5 300
+new 0  40
+down 1 -1 39.5 100
+new 0 abb 40
+down 10 80 80 100
+cancel
+wake 99
+move 0 0 5
+wake 100
+new 0 ab 40
+down 0 0 39.5 100
+cancel
+move 8 0 -5
+move 8 0 5
+wake 300
+wake 0
+list a
+wake 300
+wake 300
+new 8  40
+down 0 39.5 0 300
+cancel
+new 8 abb 40
+down 2 0 40 300
+wake 99
+new 0  40
+down 0 -1 39.5 300
+crowded 0
+wake 100
+wake 100
+move 0.5 8 0
+list a
+new 0 ab 40
+down 0 -1 80 100
+list abb
+new 0 abb 40
+down 1 40 -1 300
+move 8.1 8.1 0
+new 0  40
+down 2 0 -1 100
+move -8.1 -8 -5
+wake 100
+new 0  40
+down 0 0 39.5 100
+up
+new 8  40
+down 1 0 40 300
+wake 300
+crowded 0
+wake 100
+wake 300
+wake 100
+list ab
+move 0 0 0
+new 8 ab 40
+down 10 79.9 39.5 300
+new 8  0
+down 0 0 -1 100
+move 0 8.1 5
+cancel
+wake 300
+cancel
+wake 99
+cancel
+wake 99
+wake 0
+new 8 abb 40
+down 0 39.5 80 100
+move 0 8 0
+wake 300
+cancel
+move 0.5 0 -5
+up
+new 0 abb 40
+down 2 -1 -1 300
+wake 0
+new 0 ab 0
+down 10 -1 -1 100
+move 0 0.5 0
+wake 99
+list ba
+new 0 ab 40
+down 2 -1 80 300
+move -8.1 0 0
+move 0 8.1 0
+move -8 -8.1 5
+crowded 0
+list ab
+new 0 abb 40
+down 2 119 39.5 100
+cancel
+wake 100
+wake 0
+new 8  40
+down 1 119 119 300
+wake 300
+move -8 8 0
+wake 300
+new 0 abb 40
+down 0 39.5 39.5 100
+wake 300
+wake 300
+move -8.1 8.1 0
+move -8 -8 0
+list a
+wake 0
+new 0  40
+down 1 80 119 300
+move 0 -8 0
+move 0 8.1 0
+crowded 0
+new 0  40
+down 10 79.9 0 300
+move -8 -8.1 -5
+list abb
+list ba
+new 8 ab 0
+down 10 80 79.9 100
+move 8.1 8.1 0
+wake 0
+move 0 -8 0
+cancel
+crowded 0
+up
+move -8 -8 0
+wake 300
+new 8  40
+down 2 80 119 100
+move 8 8 5
+move 0.5 0 0
+cancel
+wake 100
+new 0  40
+down 2 119 39.5 100
+wake 99
+new 8 abb 40
+down 2 80 39.5 100
+wake 99
+move 0 8.1 -5
+crowded 5
+new 8  40
+down 2 -1 0 100
+new 0  0
+down 10 119 39.5 300
+move -8.1 8 -5
+move -8.1 -8 5
+move -8.1 -8.1 -5
+move -8 -8 0
+up
+new 0  0
+down 1 79.9 80 300
+move 0 -8 0
+list ab
+move 0.5 0.5 0
+move -8.1 8.1 5
+up
+wake 99
+move -8.1 -8 0
+new 0 ab 40
+down 2 119 80 100
+up
+new 0  0
+down 2 80 80 100
+wake 100
+new 8 abb 0
+down 10 80 40 300
+move 0.5 8 0
+cancel
+crowded 0
+wake 100
+new 8  40
+down 2 79.9 80 100
+wake 300
+up
+wake 0
+wake 0
+new 0  0
+down 10 79.9 119 100
+cancel
+wake 300
+cancel
+wake 0
+wake 300
+wake 300
+wake 99
+wake 99
+new 8 ab 0
+down 10 39.5 40 100
+move 8.1 8 -5
+wake 0
+list ba
+up
+up
+new 8  0
+down 1 79.9 -1 300
+up
+wake 300
+crowded 0
+move 8.1 -8.1 0
+wake 100
+list a
+wake 99
+crowded 5
+new 0  0
+down 2 79.9 0 100
+move 0 -8.1 0
+wake 99
+wake 300
+wake 0
+wake 300
+up
+wake 100
+wake 100
+new 8  40
+down 1 39.5 40 300
+wake 300
+wake 99
+move -8.1 0 0
+crowded 0
+new 8 abb 40
+down 2 39.5 80 100
+crowded 0
+wake 300
+wake 300
+new 0 abb 40
+down 1 119 80 300
+wake 99
+crowded 0
+cancel
+wake 99
+crowded 0
+cancel
+up
+list ba
+new 0 abb 40
+down 1 40 0 100
+wake 100
+new 8  40
+down 1 39.5 80 100
+wake 300
+wake 0
+move 8 0 -5
+move -8 0 0
+crowded 0
+new 8 abb 40
+down 0 40 80 300
+crowded 5
+wake 100
+wake 99
+move 8 -8.1 0
+cancel
+new 0  40
+down 1 80 40 300
+move 0 8.1 0
+wake 100
+move 8.1 -8 0
+wake 300
+new 8 abb 40
+down 2 -1 39.5 300
+cancel
+move 8 0 0
+new 0  40
+down 2 119 0 300
+list ba
+new 8 ab 40
+down 1 40 40 300
+new 8  40
+down 10 39.5 119 100
+wake 99
+wake 0
+wake 300
+move 0.5 8.1 0
+wake 300
+move -8.1 0 0
+new 0 abb 0
+down 2 79.9 40 100
+new 0 ab 40
+down 2 39.5 119 100
+wake 99
+crowded 5
+move 0.5 8.1 5
+cancel
+new 0 ab 40
+down 2 39.5 119 100
+new 0  0
+down 10 39.5 119 100
+crowded 0
+new 0 ab 40
+down 2 79.9 -1 300
+move 0.5 -8.1 0
+crowded 0
+move 0.5 0 5
+new 0 ab 0
+down 0 40 39.5 100
+move 0 8.1 0
+move -8.1 0 0
+move -8 8.1 0
+wake 300
+wake 100
+move 0 0 0
+crowded 0
+cancel
+new 0 abb 0
+down 0 79.9 39.5 300
+move 0 0 -5
+cancel
+move 0 8.1 0
+new 0 ab 40
+down 2 119 80 100
+list ab
+move -8.1 8 0
+wake 99
+wake 0
+cancel
+new 8 ab 0
+down 1 0 79.9 300
+new 0 ab 40
+down 10 80 0 300
+move 8 -8.1 5
+new 0 abb 40
+down 0 40 119 300
+wake 300
+cancel
+wake 300
+up
+move 0 8.1 5
+new 0 ab 40
+down 10 40 79.9 100
+wake 300
+move 0 8 0
+move 8 0.5 0
+move -8 -8.1 0
+wake 0
+wake 300
+move -8.1 -8.1 -5
+new 0  40
+down 0 79.9 80 300
+wake 0
+wake 99
+cancel
+wake 0
+move 0.5 -8.1 0
+new 8  40
+down 10 0 -1 100
+cancel
+move -8.1 -8.1 5
+wake 300
+move 0 8.1 5
+new 8 ab 40
+down 1 39.5 40 100
+list a
+wake 300
+up
+move 0.5 0 0
+new 0 abb 40
+down 0 -1 0 300
+wake 300
+wake 0
+wake 100
+move 8.1 8 0
+move 8.1 0 0
+wake 300
+wake 100
+new 0 abb 0
+down 2 -1 -1 100
+new 0 abb 40
+down 2 80 80 300
+wake 100
+move -8 0 0
+wake 300
+move -8 8.1 5
+move 0 8.1 5
+wake 99
+cancel
+wake 300
+new 8 abb 40
+down 10 -1 0 100
+move 8 8 0
+crowded 0
+wake 300
+move 0 8 0
+move 8 8 0
+wake 0
+list ba
+new 8 ab 40
+down 10 39.5 -1 100
+wake 300
+cancel
+wake 300
+wake 300
+new 0 abb 40
+down 10 79.9 39.5 300
+wake 300
+up
+move 8.1 8.1 0
+new 8  40
+down 1 80 -1 100
+move 0 8.1 5
+wake 300
+up
+move 0.5 8.1 -5
+new 8 abb 40
+down 10 0 0 100
+move 0 0 0
+new 0 ab 40
+down 10 80 119 300
+new 8  40
+down 0 -1 0 100
+move -8 0 5
+wake 300
+wake 0
+move 8 0 0
+wake 0
+new 8 abb 40
+down 1 39.5 -1 100
+move 8 0.5 -5
+cancel
+new 0 abb 40
+down 2 40 80 100
+cancel
+list ab
+wake 300
+move 0 -8.1 0
+move 8.1 -8 0
+wake 99
+up
+move 0.5 -8.1 0
+new 0  40
+down 1 119 119 300
+wake 300
+wake 100
+move 8.1 0 0
+new 8 abb 40
+down 2 39.5 79.9 300
+list ba
+new 8 abb 40
+down 2 80 79.9 300
+up
+wake 300
+move -8.1 -8 0
+move -8 -8.1 0
+new 8 abb 40
+down 10 40 -1 100
+up
+cancel
+wake 300
+crowded 0
+cancel
+wake 99
+wake 300
+wake 99
+new 8  40
+down 0 80 0 100
+new 8  40
+down 1 119 -1 100
+move 8.1 -8.1 0
+move 8 8.1 -5
+move -8 8.1 0
+wake 300
+move 8 0.5 -5
+crowded 0
+move 0 -8 0
+new 8  40
+down 2 -1 40 100
+move 8 8.1 0
+new 8 abb 40
+down 1 0 79.9 100
+wake 0
+cancel
+cancel
+wake 0
+wake 99
+new 0  40
+down 1 119 0 300
+cancel
+move -8.1 8 0
+crowded 5
+cancel
+cancel
+wake 100
+wake 0
+cancel
+new 8 abb 0
+down 1 119 80 100
+wake 100
+wake 300
+wake 300
+wake 99
+move 0.5 8.1 5
+move 0.5 0 0
+wake 100
+new 8 ab 40
+down 10 39.5 40 300
+move -8.1 8.1 0
+move 0.5 0 0
+cancel
+move 8.1 0.5 0
+wake 100
+wake 99
+crowded 5
+move 0.5 0.5 0
+new 8  40
+down 2 40 40 300
+crowded 0
+move 8.1 8.1 0
+wake 300
+wake 300
+up
+new 0 ab 0
+down 1 40 119 100
+wake 99
+wake 99
+wake 300
+list ab
+new 8 ab 40
+down 0 79.9 0 100
+new 8  40
+down 10 39.5 79.9 100
+move 0 0 0
+new 0 ab 0
+down 2 0 80 100
+wake 300
+wake 300
+new 8 abb 40
+down 0 79.9 -1 300
+move -8 -8 5
+wake 300
+wake 0
+wake 300
+wake 100
+move 0 8 0
+new 0  40
+down 2 -1 -1 100
+wake 300
+wake 300
+new 0  40
+down 1 -1 119 100
+wake 0
+move -8.1 -8 0
+new 8 abb 0
+down 10 80 79.9 300
+move 0.5 0 5
+move -8 8.1 0
+move 8 8 0
+move 0.5 8 -5
+up
+cancel
+move 8 0 0
+new 0 abb 0
+down 10 119 39.5 300
+crowded 5
+wake 300
+crowded 0
+wake 100
+new 0  40
+down 1 39.5 0 300
+new 8 abb 40
+down 2 -1 39.5 300
+wake 100
+new 0 ab 40
+down 2 0 40 100
+wake 300
+wake 100
+cancel
+wake 100
+new 0  0
+down 1 40 -1 100
+wake 300
+crowded 0
+wake 300
+wake 0
+move 0 8 0
+wake 300
+wake 99
+new 0 abb 40
+down 0 40 79.9 300
+wake 0
+move 0 -8.1 -5
+new 8 abb 0
+down 2 80 39.5 100
+move 0.5 -8.1 0
+cancel
+new 0 ab 40
+down 2 119 40 100
+move 0 -8 -5
+wake 300
+wake 99
+wake 99
+move 0 -8 0
+cancel
+wake 300
+new 8 abb 40
+down 1 -1 79.9 100
+move -8 0 0
+move 0.5 0 0
+crowded 0
+crowded 0
+move 8 -8.1 0
+crowded 0
+new 0 ab 40
+down 0 -1 0 100
+new 0 ab 40
+down 10 40 79.9 300
+wake 0
+move -8 0.5 0
+new 0  40
+down 10 0 0 300
+up
+wake 100
+wake 100
+move 8.1 0 0
+new 8  40
+down 10 40 79.9 100
+move 0.5 8 0
+cancel
+move 0 0 -5
+wake 300
+wake 300
+list a
+wake 0
+new 0  0
+down 0 79.9 119 100
+up
+move 0 -8 -5
+wake 99
+wake 300
+move 8.1 0 0
+wake 300
+wake 99
+new 8  40
+down 2 79.9 119 300
+move 0 8.1 0
+wake 300
+move 0 0 0
+wake 300
+move -8 0 0
+wake 300
+new 8 ab 40
+down 2 79.9 -1 300
+list ba
+wake 300
+wake 0
+wake 300
+move -8.1 8.1 -5
+cancel
+wake 0
+new 0 ab 0
+down 0 40 40 100
+wake 0
+list a
+wake 99
+move 0.5 0.5 0
+cancel
+move 0 8 0
+move -8 0 -5
+new 0  40
+down 10 119 79.9 300
+new 0 abb 40
+down 10 -1 -1 100
+move -8.1 0 -5
+move 8.1 0 0
+wake 300
+up
+wake 300
+wake 0
+wake 300
+crowded 5
+new 8 ab 40
+down 0 40 79.9 100
+wake 300
+crowded 5
+wake 300
+new 8  40
+down 1 119 80 100
+crowded 0
+move 0 -8.1 0
+new 0 ab 40
+down 0 0 80 100
+list abb
+wake 100
+move 8 0 -5
+up
+move 8 -8.1 0
+wake 300
+new 8 ab 40
+down 1 0 40 300
+wake 300
+wake 100
+new 0  40
+down 1 80 -1 100
+up
+wake 99
+cancel
+move 0 0 5
+wake 300
+wake 100
+move 0.5 0 0
+new 0  40
+down 1 119 119 300
+wake 300
+up
+wake 300
+new 8 ab 40
+down 1 79.9 0 300
+wake 300
+move 0.5 8 5
+cancel
+new 0 abb 40
+down 0 -1 79.9 300
+move 8 0 0
+wake 300
+list abb
+wake 99
+move -8.1 0 -5
+new 8 abb 40
+down 2 -1 80 100
+move -8.1 8 0
+wake 99
+wake 100
+move 0 -8.1 0
+list a
+wake 300
+wake 99
+new 8  40
+down 0 119 -1 100
+move 8 -8.1 5
+cancel
+move 0 0.5 0
+new 8  0
+down 2 80 119 100
+wake 99
+wake 100
+new 0 abb 40
+down 2 79.9 79.9 300
+move 0 -8 0
+wake 300
+cancel
+move -8.1 0 -5
+list a
+cancel
+move -8.1 0 -5
+new 0  0
+down 2 40 -1 100
+list ab
+move 0 8 0
+crowded 5
+new 0  40
+down 1 80 80 300
+wake 300
+list a
+up
+move 8.1 0 5
+crowded 5
+move -8.1 8.1 5
+new 0 abb 40
+down 0 79.9 39.5 300
+wake 300
+wake 300
+wake 300
+wake 0
+wake 300
+new 0  40
+down 10 119 80 100
+list a
+move 8 0 0
+move 8 -8.1 0
+wake 300
+new 0 ab 40
+down 1 39.5 39.5 100
+move -8 0 0
+move 0 8.1 0
+crowded 5
+list ab
+move 8 8 0
+new 0  40
+down 0 40 0 300
+wake 300
+list ab
+wake 100
+wake 0
+new 8  0
+down 10 119 40 300
+move -8 0.5 0
+move 0 0 5
+move -8 8.1 0
+move 0 8 0
+new 0 abb 40
+down 2 79.9 -1 300
+wake 300
+move -8.1 0 -5
+move 8.1 0 0
+wake 300
+wake 300
+up
+new 8  40
+down 1 79.9 0 300
+wake 99
+move 8 0.5 0
+wake 100
+move 8 0 0
+crowded 5
+crowded 0
+new 0 abb 40
+down 0 0 -1 100
+new 0  40
+down 10 40 0 300
+wake 0
+wake 300
+crowded 0
+wake 100
+move 0 8.1 0
+move 0 0 0
+wake 0
+wake 300
+new 0 abb 0
+down 0 119 79.9 100
+up
+list a
+list ab
+move 8 -8.1 0
+wake 300
+wake 100
+move -8.1 8.1 0
+new 8 ab 40
+down 1 119 0 100
+cancel
+wake 300
+new 8 ab 40
+down 2 39.5 80 100
+move 8 -8.1 0
+wake 300
+move 8 8 -5
+move 8.1 8 0
+move 0.5 -8 -5
+wake 99
+move 8 -8 5
+new 0 abb 40
+down 10 119 79.9 300
+list a
+move -8 0 0
+move -8.1 0 0
+new 0 abb 40
+down 2 40 0 100
+move 8.1 8 0
+cancel
+move 0 0.5 0
+move -8 8 5
+wake 300
+wake 99
+new 8  40
+down 10 40 40 100
+list abb
+move 0 0 5
+move -8 8.1 0
+wake 100
+wake 99
+move -8 0.5 0
+new 0 ab 40
+down 10 119 80 100
+move 8.1 -8.1 0
+wake 0
+move 8.1 8.1 0
+move -8 8 5
+new 0 ab 40
+down 0 80 119 100
+cancel
+wake 300
+crowded 5
+new 8  40
+down 2 80 -1 300
+move -8 0 0
+move 0 0 0
+cancel
+move 0.5 -8 5
+list ab
+new 8 ab 40
+down 10 40 40 300
+wake 300
+up
+wake 300
+list abb
+cancel
+cancel
+new 0 ab 40
+down 0 -1 40 300
+up
+move -8.1 0 0
+move -8 8.1 0
+wake 0
+wake 0
+new 8 abb 0
+down 0 40 39.5 100
+move 8.1 0.5 0
+crowded 0
+move 0 8.1 0
+move -8.1 -8.1 5
+move -8 8.1 0
+wake 300
+move 0.5 -8.1 0
+new 8 ab 40
+down 1 80 80 100
+wake 0
+crowded 0
+wake 100
+list ba
+move 0 0 0
+wake 0
+wake 300
+new 0  40
+down 2 80 119 300
+new 8 abb 0
+down 10 79.9 0 100
+wake 0
+wake 99
+move 0 8.1 0
+wake 0
+move -8.1 0.5 0
+wake 0
+move 0 -8 0
+move 0 0 0
+new 8 ab 0
+down 0 79.9 -1 300
+wake 99
+move 0.5 -8.1 -5
+up
+list ba
+wake 300
+new 0  40
+down 0 39.5 0 300
+wake 300
+move 0 0 0
+wake 0
+cancel
+up
+wake 100
+up
+new 8 abb 40
+down 10 -1 0 300
+wake 300
+wake 300
+wake 100
+wake 0
+cancel
+crowded 0
+move -8.1 -8 0
+new 8 abb 0
+down 1 80 119 300
+move 0 0 0
+wake 100
+wake 99
+move 8 0 0
+new 8 abb 0
+down 0 119 119 100
+new 0  40
+down 1 40 -1 300
+new 8 abb 0
+down 0 119 119 100
+list ba
+wake 0
+new 0 ab 40
+down 2 0 80 100
+new 0 abb 0
+down 1 79.9 39.5 300
+move 0 0.5 0
+crowded 0
+move 8 0 0
+move 8 0.5 5
+new 8 abb 40
+down 2 -1 0 100
+move -8 8.1 -5
+cancel
+crowded 5
+cancel
+wake 300
+new 0  40
+down 2 40 119 100
+move -8.1 0.5 0
+move -8.1 0 0
+move 0 8 -5
+new 0 abb 40
+down 1 79.9 0 100
+wake 300
+wake 300
+move -8.1 -8.1 0
+wake 300
+move 0 -8 0
+wake 300
+move 0 8.1 5
+up
+new 0  40
+down 10 79.9 40 300
+wake 100
+move 8.1 8 0
+wake 300
+wake 0
+new 8 ab 40
+down 10 80 0 300
+wake 99
+list ab
+move -8 0 5
+wake 0
+cancel
+wake 300
+list a
+list a
+new 8  40
+down 0 39.5 79.9 100
+move 0.5 8 5
+wake 99
+move -8 0.5 0
+new 8 abb 40
+down 1 80 119 300
+list a
+new 8 abb 40
+down 0 119 119 300
+wake 99
+wake 300
+move 8.1 0 0
+wake 100
+crowded 0
+wake 300
+new 8  40
+down 10 -1 -1 100
+move 8.1 0.5 0
+wake 300
+move 0.5 0 0
+wake 300
+new 0 abb 40
+down 0 80 -1 300
+list abb
+new 8 ab 40
+down 10 0 0 100
+wake 0
+wake 300
+move 0.5 0.5 5
+move 8.1 8.1 0
+new 0  40
+down 10 39.5 79.9 100
+new 8  40
+down 1 79.9 39.5 300
+cancel
+move -8 8 0
+move -8.1 0 0
+list abb
+crowded 0
+move -8.1 -8 0
+move 0 0.5 0
+new 0  40
+down 0 79.9 80 300
+wake 0
+crowded 0
+new 8 ab 40
+down 10 0 39.5 100
+up
+cancel
+move 0.5 -8.1 0
+move 0.5 -8 -5
+move 0 8 0
+move 8.1 0 0
+new 0 ab 40
+down 1 80 80 300
+move -8 0.5 0
+new 0  0
+down 2 40 80 100
+move 8 8 -5
+crowded 0
+wake 100
+up
+wake 300
+move 0 0.5 0
+new 8 abb 40
+down 1 119 40 300
+cancel
+up
+wake 100
+new 0  40
+down 2 119 119 100
+wake 300
+move -8 -8.1 5
+new 0 abb 40
+down 0 -1 0 300
+new 8 ab 40
+down 10 40 119 100
+wake 300
+new 0  0
+down 10 -1 40 300
+up
+crowded 0
+cancel
+move 0 0.5 0
+wake 99
+new 0  40
+down 0 80 80 300
+wake 100
+wake 300
+new 8  40
+down 2 0 79.9 300
+move 0 0 0
+wake 0
+crowded 5
+new 8 ab 40
+down 1 119 80 100
+wake 0
+up
+wake 300
+new 0 abb 40
+down 0 39.5 0 300
+wake 300
+move 0.5 -8 5
+new 8 abb 0
+down 0 39.5 119 100
+wake 99
+new 8 abb 0
+down 0 80 40 100
+wake 0
+list ba
+move -8 0 5
+move 0 8 -5
+wake 100
+crowded 5
+new 8 abb 40
+down 1 119 40 300
+wake 300
+move 0.5 8.1 5
+crowded 0
+new 8  40
+down 2 80 0 100
+new 8 abb 0
+down 0 79.9 79.9 300
+wake 99
+move 8.1 -8 0
+move -8.1 0.5 5
+wake 300
+up
+new 0 ab 0
+down 0 40 0 100
+wake 100
+wake 100
+move 8 8.1 5
+new 8 abb 40
+down 0 -1 80 300
+wake 100
+list ba
+crowded 0
+list abb
+move -8 8 0
+new 8 ab 0
+down 2 0 0 100
+new 8  40
+down 10 0 -1 100
+cancel
+list ba
+wake 300
+wake 0
+move 0 0 0
+up
+move 0.5 -8.1 0
+move -8 0.5 0
+new 0  40
+down 2 80 -1 100
+up
+move 0 8.1 0
+move -8 8.1 0
+wake 0
+cancel
+new 8 abb 40
+down 10 119 40 100
+wake 300
+wake 300
+crowded 0
+list abb
+move -8.1 0.5 0
+new 8  0
+down 0 80 0 300
+move 8 0.5 -5
+wake 300
+crowded 0
+wake 100
+crowded 5
+up
+list ba
+new 8 abb 40
+down 0 40 -1 300
+move -8.1 -8 5
+move -8.1 0.5 0
+move -8.1 -8 -5
+new 0  40
+down 1 79.9 80 300
+list a
+wake 0
+wake 300
+wake 99
+move 8.1 8 -5
+move -8.1 0 0
+wake 100
+new 8 abb 40
+down 0 0 119 300
+move 0 0.5 0
+crowded 0
+move 8 -8.1 0
+new 8 ab 40
+down 0 0 119 100
+wake 100
+crowded 0
+wake 99
+move -8.1 8 0
+wake 300
+move -8.1 -8 0
+new 8 ab 40
+down 2 79.9 79.9 100
+crowded 0
+list a
+wake 100
+list a
+crowded 0
+cancel
+list a
+wake 100
+new 0 abb 40
+down 0 40 79.9 100
+wake 0
+wake 0
+wake 0
+move 8 -8.1 0
+new 0 ab 40
+down 1 -1 80 300
+cancel
+move 0 -8.1 0
+wake 0
+wake 99
+crowded 0
+move 8 -8 -5
+move 0.5 0 0
+new 8 abb 0
+down 10 79.9 80 100
+wake 0
+wake 99
+move -8.1 8 -5
+new 0 abb 40
+down 2 40 -1 100
+wake 300
+move -8 -8 0
+list abb
+wake 300
+move -8.1 -8.1 0
+wake 0
+new 8 ab 40
+down 2 40 0 100
+wake 300
+wake 99
+wake 99
+wake 100
+up
+wake 300
+wake 300
+list a
+new 0 abb 40
+down 10 119 0 100
+list ba
+move -8 0.5 5
+wake 0
+move 0.5 0 -5
+wake 300
+move 0 -8.1 0
+move 0.5 -8.1 5
+new 0 abb 40
+down 10 119 40 300
+move 0 -8.1 0
+up
+crowded 0
+wake 99
+cancel
+new 0 ab 40
+down 1 79.9 119 100
+wake 300
+up
+wake 300
+new 0 abb 40
+down 2 -1 39.5 300
+move -8.1 -8 0
+wake 300
+new 8 abb 40
+down 1 39.5 80 300
+list a
+move -8 -8 0
+move 8.1 0 0
+wake 99
+cancel
+cancel
+crowded 0
+wake 300
+new 0  0
+down 2 119 -1 100
+move 0 0.5 0
+crowded 0
+list abb
+wake 0
+wake 100
+wake 300
+move -8.1 -8.1 0
+cancel
+new 0 ab 0
+down 0 40 39.5 300
+up
+wake 100
+move 0.5 0 5
+move -8 8.1 0
+new 8 ab 0
+down 10 79.9 39.5 300
+wake 300
+wake 99
+move 0 0.5 0
+list a
+cancel
+up
+wake 0
+wake 100
+new 8 abb 0
+down 10 -1 0 100
+list a
+move 8.1 0.5 0
+wake 100
+crowded 0
+move -8.1 0 -5
+list a
+move -8.1 -8 -5
+new 8 abb 40
+down 10 80 40 100
+list abb
+move 8 -8 -5
+crowded 0
+up
+move -8 -8.1 0
+wake 300
+wake 300
+wake 0
+new 0 abb 40
+down 1 -1 80 100
+cancel
+cancel
+new 0 abb 40
+down 2 39.5 40 300
+wake 300
+up
+wake 100
+list ab
+crowded 0
+new 0 ab 40
+down 2 119 -1 100
+move -8.1 0 5
+up
+move 8 0.5 0
+up
+wake 300
+new 8 ab 40
+down 1 0 119 100
+move -8.1 -8.1 5
+move -8 8 0
+move -8 -8 5
+new 0 abb 40
+down 0 80 80 300
+wake 300
+new 8 abb 40
+down 2 39.5 119 100
+move 8.1 8 0
+new 0 ab 40
+down 2 40 -1 300
+wake 0
+wake 0
+wake 99
+list a
+wake 300
+new 8 abb 40
+down 10 -1 0 100
+move 8 8 -5
+wake 99
+move 0 8 -5
+move 0 8.1 0
+new 8 abb 40
+down 10 -1 80 300
+move 0.5 8 -5
+new 0 abb 0
+down 2 119 119 300
+wake 300
+list ab
+wake 99
+new 8 abb 40
+down 1 119 0 300
+move 0 -8.1 0
+new 8 abb 40
+down 2 80 0 100
+move -8.1 -8.1 0
+wake 300
+wake 0
+move 0.5 0.5 0
+wake 300
+wake 300
+new 0 ab 40
+down 10 119 80 300
+list ba
+up
+crowded 0
+wake 300
+wake 300
+new 0 abb 40
+down 1 0 -1 100
+move -8 0.5 0
+cancel
+new 0 ab 40
+down 0 0 40 300
+move 0 -8.1 0
+move 8.1 8.1 -5
+move 0 -8.1 -5
+move 0 -8.1 0
+list ab
+wake 100
+crowded 0
+new 8 ab 40
+down 1 80 40 100
+move -8 0 0
+crowded 0
+wake 100
+move -8.1 0.5 0
+wake 99
+wake 300
+new 8 ab 40
+down 2 -1 40 100
+list abb
+crowded 5
+move -8 -8 0
+new 8 ab 40
+down 10 79.9 80 100
+crowded 0
+crowded 0
+new 0 ab 40
+down 1 79.9 -1 100
+up
+list ba
+list abb
+move 0 0 -5
+move 0.5 8 -5
+list abb
+new 8 abb 40
+down 0 -1 0 100
+cancel
+wake 300
+wake 99
+new 0  0
+down 1 39.5 80 100
+list abb
+cancel
+up
+move 0.5 8 0
+move 0.5 0 -5
+wake 0
+up
+move 0 8.1 0
+new 8 ab 40
+down 1 119 0 100
+wake 0
+crowded 0
+crowded 0
+list a
+move 8.1 0.5 0
+wake 0
+move 8 -8.1 0
+wake 100
+new 0  40
+down 1 0 119 300
+cancel
+cancel
+up
+wake 300
+new 8 abb 40
+down 2 79.9 79.9 300
+move -8 -8 5
+up
+move 0 0.5 0
+move -8.1 0.5 0
+wake 99
+wake 99
+move 0 -8 0
+new 0 ab 40
+down 10 80 80 100
+move 8.1 -8 5
+move 0 -8.1 5
+move 0.5 0 -5
+move -8 -8.1 0
+wake 0
+up
+wake 100
+new 0 abb 40
+down 1 0 -1 300
+up
+new 8  40
+down 1 -1 119 100
+new 8 ab 0
+down 1 119 119 300
+move 8 0 0
+move -8 -8 0
+wake 0
+cancel
+move -8 0 0
+list a
+new 0 ab 40
+down 0 -1 39.5 300
+new 0 abb 0
+down 2 39.5 0 300
+up
+new 8 abb 0
+down 2 79.9 -1 100
+wake 300
+list abb
+crowded 0
+list a
+cancel
+move -8 -8.1 0
+move 0.5 8 0
+wake 300
+new 0 abb 40
+down 0 39.5 40 300
+wake 0
+move 8.1 -8.1 0
+list abb
+wake 300
+wake 99
+new 0 abb 40
+down 0 119 40 300
+wake 300
+wake 100
+cancel
+new 8 ab 40
+down 2 119 39.5 300
+move 0 8.1 0
+crowded 5
+move 8.1 8.1 0
+new 0 abb 40
+down 0 39.5 0 300
+list ba
+move 0.5 0 5
+up
+new 0 ab 0
+down 1 40 119 100
+move 0.5 0 5
+up
+move 0.5 8 0
+move 0 8.1 0
+move 0 8.1 0
+up
+wake 100
+move 0.5 8.1 0
+new 0 ab 40
+down 1 79.9 -1 100
+wake 100
+wake 99
+wake 300
+wake 300
+move -8.1 -8.1 -5
+new 8  40
+down 1 39.5 80 100
+wake 300
+move -8 0 0
+move -8 0 0
+new 0 ab 0
+down 0 0 79.9 100
+list abb
+wake 300
+new 0 abb 40
+down 0 40 39.5 100
+wake 99
+new 8 abb 40
+down 2 0 39.5 300
+new 0  40
+down 2 39.5 80 300
+wake 100
+move -8.1 -8 5
+move 8 -8 -5
+crowded 5
+new 0  40
+down 0 0 119 100
+wake 100
+move 8 -8 0
+crowded 0
+wake 99
+move 0 -8.1 0
+wake 0
+crowded 0
+wake 0
+new 8 abb 0
+down 2 -1 -1 100
+move 8 -8.1 0
+up
+wake 300
+wake 100
+list a
+wake 100
+new 8 ab 40
+down 0 79.9 79.9 100
+move 0 0 0
+move -8.1 0 0
+wake 99
+move 0 0.5 0
+move 0 8 0
+list a
+wake 300
+move -8.1 -8 0
+new 8  0
+down 0 0 39.5 300
+move 0 8 0
+new 0  40
+down 1 79.9 -1 300
+up
+up
+move 0.5 8 5
+list ba
+move -8 -8 0
+list abb
+crowded 5
+wake 99
+new 8 abb 40
+down 2 -1 -1 100
+wake 300
+move 8.1 0.5 0
+up
+wake 99
+up
+move 0 0 -5
+wake 300
+move -8.1 -8.1 0
+new 0 ab 40
+down 10 39.5 -1 100
+new 8 abb 40
+down 10 80 39.5 100
+new 0  40
+down 0 119 79.9 300
+move 8.1 8.1 -5
+wake 300
+move -8 -8 5
+new 0 abb 40
+down 0 80 119 300
+move 0 8 0
+list ba
+move -8 -8.1 0
+wake 0
+wake 100
+move 8 0 -5
+cancel
+new 0  40
+down 10 39.5 119 300
+wake 300
+new 0 abb 40
+down 10 40 40 100
+cancel
+move 8 0 0
+wake 300
+move 8 0 0
+new 0 abb 40
+down 2 80 79.9 300
+wake 99
+move -8 0 0
+move 0.5 8.1 0
+move -8 -8.1 0
+move -8.1 0 0
+wake 0
+wake 99
+cancel
+new 0 ab 40
+down 10 -1 119 100
+new 0  40
+down 1 80 39.5 100
+crowded 5
+move -8.1 -8 0
+move 0 -8 0
+new 0  40
+down 10 80 79.9 100
+new 8  0
+down 10 79.9 0 100
+move 8.1 -8.1 -5
+list ab
+wake 300
+wake 0
+cancel
+move 0 8 5
+list abb
+move 8 0 0
+new 8 ab 40
+down 10 80 0 100
+wake 100
+move 8.1 0.5 5
+cancel
+move -8.1 0 -5
+wake 99
+wake 300
+wake 99
+wake 300
+new 0 abb 40
+down 10 80 0 300
+up
+new 0 abb 40
+down 1 40 80 300
+move 8.1 -8.1 0
+crowded 0
+new 8 ab 40
+down 1 -1 0 300
+wake 300
+move 8 -8.1 5
+cancel
+crowded 0
+wake 0
+new 8 abb 0
+down 10 79.9 39.5 100
+list ab
+up
+up
+new 0 ab 0
+down 10 39.5 119 100
+cancel
+move 8.1 8 0
+wake 300
+wake 100
+wake 100
+new 0 abb 0
+down 1 40 -1 300
+wake 300
+cancel
+new 0  40
+down 2 80 119 100
+new 8 abb 40
+down 0 80 80 300
+list a
+up
+move 0 0 0
+wake 99
+move -8 0.5 0
+wake 300
+move 0.5 0 0
+wake 99
+new 8  40
+down 10 79.9 119 300
+up
+wake 300
+wake 100
+wake 0
+new 0 ab 0
+down 1 -1 79.9 100
+wake 100
+move -8.1 -8.1 0
+list a
+wake 300
+crowded 5
+move 8.1 8 0
+cancel
+new 0  40
+down 2 0 40 300
+move 0 8 -5
+move 0 0 -5
+move -8.1 0.5 -5
+move 8 -8.1 -5
+crowded 0
+new 0 abb 40
+down 0 79.9 79.9 100
+wake 300
+cancel
+move 0.5 8.1 0
+wake 300
+new 0 ab 0
+down 10 40 -1 100
+move 0.5 -8 -5
+cancel
+move -8 0 0
+wake 0
+wake 99
+wake 0
+up
+cancel
+new 8 abb 40
+down 2 79.9 39.5 300
+move 0 0.5 5
+list ba
+wake 300
+move 0 0.5 -5
+wake 100
+cancel
+wake 0
+wake 300
+new 0 abb 40
+down 1 0 79.9 300
+move -8 -8 5
+wake 300
+wake 300
+new 0 abb 0
+down 1 0 0 100
+up
+move 8.1 0 0
+move 0 0.5 5
+new 8 ab 40
+down 0 40 0 300
+wake 300
+list ba
+move 0.5 8.1 0
+move 0 0 0
+up
+new 0  0
+down 10 0 119 300
+list ab
+crowded 5
+new 8  40
+down 0 79.9 119 300
+new 8 abb 40
+down 2 119 80 100
+wake 300
+move 8 0 5
+wake 99
+up
+wake 300
+wake 300
+new 0 ab 40
+down 10 0 0 300
+wake 0
+move 0 -8.1 -5
+cancel
+wake 100
+new 0 ab 40
+down 0 80 0 100
+crowded 0
+move -8 -8.1 0
+wake 300
+wake 0
+wake 0
+wake 300
+wake 0
+move 0 8 0
+new 8  0
+down 0 39.5 79.9 100
+up
+move 8.1 8 0
+move 0.5 0 5
+wake 0
+move -8.1 8 0
+new 8 abb 40
+down 0 39.5 79.9 300
+cancel
+wake 100
+new 0 abb 40
+down 0 39.5 40 300
+crowded 0
+new 0 abb 40
+down 1 79.9 119 100
+cancel
+list abb
+move 0 0 0
+move -8.1 0.5 0
+new 8  0
+down 10 40 -1 300
+move 0.5 -8 0
+new 8 ab 0
+down 2 -1 40 100
+up
+new 0 ab 40
+down 2 40 80 300
+move 8 0.5 -5
+up
+move -8.1 -8 0
+move 0 0 0
+list ba
+wake 0
+cancel
+cancel
+new 0 ab 40
+down 0 0 -1 300
+up
+move 0.5 0 0
+move 0 8 0
+new 8 ab 40
+down 0 79.9 79.9 300
+move 8 -8.1 0
+new 0 abb 40
+down 2 79.9 -1 100
+move 8.1 -8 0
+wake 100
+move 0 -8.1 -5
+new 0 ab 40
+down 2 79.9 119 300
+move 0.5 8.1 0
+move 0.5 -8 5
+move 8.1 8 -5
+wake 300
+cancel
+up
+new 0 abb 40
+down 1 119 0 100
+wake 100
+crowded 5
+up
+wake 300
+up
+wake 100
+move 0.5 0 0
+new 0 ab 40
+down 10 40 -1 100
+wake 0
+new 8 ab 0
+down 10 79.9 0 300
+wake 0
+wake 100
+move 8.1 8.1 0
+wake 100
+crowded 5
+crowded 5
+new 0 abb 0
+down 1 79.9 79.9 100
+wake 100
+new 0  0
+down 2 79.9 0 300
+list a
+up
+move 8.1 8.1 -5
+new 8 abb 0
+down 1 119 39.5 100
+wake 300
+cancel
+wake 300
+move 8 8.1 0
+list abb
+move 0 8.1 -5
+new 8  40
+down 2 79.9 0 300
+move 8 -8.1 0
+wake 300
+wake 99
+wake 0
+move 0.5 0 0
+new 0 abb 40
+down 2 40 79.9 300
+wake 99
+wake 100
+move 0.5 0 0
+move 0.5 0 5
+wake 100
+up
+new 0 ab 0
+down 10 39.5 79.9 300
+move 8.1 -8.1 -5
+new 8  40
+down 1 119 80 100
+move 0 -8 0
+move -8 -8.1 0
+cancel
+list abb
+move 8 0 0
+list abb
+new 8 abb 40
+down 1 39.5 0 100
+wake 0
+new 0  40
+down 10 40 80 300
+move 0 8 -5
+wake 0
+crowded 0
+up
+wake 300
+crowded 5
+new 0 abb 40
+down 10 0 -1 100
+crowded 0
+wake 100
+wake 300
+up
+new 8 abb 0
+down 2 0 119 100
+new 8 ab 40
+down 2 40 39.5 100
+wake 99
+up
+move 8 -8.1 0
+wake 300
+crowded 0
+move 8.1 0.5 5
+cancel
+new 0 abb 0
+down 1 -1 0 300
+wake 100
+move 0 0 5
+up
+wake 100
+list abb
+cancel
+move -8.1 -8 5
+wake 300
+new 8  40
+down 2 0 119 300
+move 8 0 0
+move 8.1 0 -5
+move 0.5 0.5 0
+new 8 ab 40
+down 2 39.5 0 300
+wake 99
+move 8.1 0.5 0
+list ab
+move -8.1 0 0
+new 8 ab 40
+down 0 -1 0 300
+wake 99
+wake 300
+crowded 0
+new 0 ab 0
+down 0 80 40 100
+move -8 -8 0
+move -8.1 -8 5
+new 8 abb 40
+down 0 -1 39.5 300
+wake 300
+wake 99
+up
+move -8 8 0
+move 0.5 -8.1 0
+new 8 abb 40
+down 1 39.5 80 300
+up
+move 0 0.5 0
+wake 300
+wake 0
+up
+move 8.1 8.1 0
+wake 99
+move -8.1 -8.1 0
+new 0 abb 40
+down 1 119 40 100
+crowded 5
+wake 300
+move 8 8.1 5
+wake 300
+up
+move 8 -8.1 0
+wake 0
+new 8 ab 40
+down 1 0 40 100
+crowded 5
+crowded 0
+move 0.5 8 -5
+new 8  0
+down 10 40 40 100
+up
+move -8.1 0 0
+wake 300
+move 0.5 8.1 5
+move 8 0 0
+new 8  40
+down 1 39.5 79.9 300
+cancel
+move -8.1 8.1 5
+wake 300
+wake 0
+crowded 0
+up
+new 0 abb 40
+down 2 79.9 -1 100
+cancel
+list ab
+wake 0
+new 0  40
+down 1 40 40 300
+wake 0
+wake 100
+wake 300
+move 0 0 0
+move 0 -8.1 0
+move 0 -8.1 0
+wake 300
+new 8 ab 40
+down 2 79.9 80 100
+list abb
+wake 300
+new 0 abb 40
+down 10 79.9 -1 300
+move 0 8.1 0
+move -8.1 -8 5
+new 0 ab 40
+down 2 80 40 300
+move 0 8.1 5
+crowded 0
+up
+cancel
+wake 0
+move -8.1 8 0
+move 0.5 0.5 5
+new 8 ab 40
+down 2 0 80 100
+wake 100
+wake 100
+up
+new 0 abb 40
+down 0 0 79.9 300
+wake 300
+crowded 0
+move -8.1 -8.1 0
+wake 300
+move 0.5 8.1 -5
+new 0 ab 0
+down 1 79.9 80 300
+list a
+up
+new 0 ab 40
+down 10 39.5 0 300
+up
+new 8  40
+down 1 40 79.9 300
+move 8.1 0 0
+wake 300
+crowded 5
+wake 99
+move 8.1 0.5 0
+crowded 0
+wake 0
+new 8 abb 40
+down 0 119 40 100
+move -8 0 5
+cancel
+move 0.5 0.5 -5
+crowded 5
+crowded 0
+wake 300
+new 0 abb 40
+down 0 79.9 80 100
+new 0  40
+down 1 119 -1 100
+up
+wake 0
+wake 100
+wake 300
+wake 0
+move -8.1 8.1 0
+move 8.1 -8 0
+move 0.5 -8 0
+new 8 abb 40
+down 0 39.5 0 100
+move -8.1 8 5
+wake 100
+up
+move 0 -8.1 0
+move -8 0 0
+list ba
+new 8 ab 0
+down 2 79.9 119 300
+new 0  40
+down 1 80 -1 300
+wake 100
+list a
+new 8 abb 40
+down 1 79.9 119 300
+move 8.1 0.5 0
+up
+wake 99
+wake 0
+up
+new 0  40
+down 0 119 80 100
+new 8 ab 0
+down 0 -1 -1 300
+move -8.1 8.1 5
+move 0 -8.1 0
+new 8 ab 0
+down 0 40 40 300
+move -8 8 5
+move 0 8 0
+list ab
+new 0  0
+down 10 -1 79.9 300
+move 0.5 8.1 0
+move 0 8.1 0
+wake 300
+wake 300
+new 0  40
+down 1 119 80 100
+move 0 8 0
+wake 0
+move 0 -8.1 -5
+list abb
+new 0 ab 40
+down 1 40 40 100
+new 0 ab 40
+down 0 39.5 79.9 300
+wake 300
+wake 0
+crowded 0
+new 0 ab 0
+down 1 79.9 80 300
+wake 300
+up
+cancel
+move -8.1 8 5
+wake 0
+new 0 ab 40
+down 2 79.9 79.9 100
+move 0 8 0
+move -8 8.1 0
+new 0 abb 40
+down 10 79.9 119 300
+wake 300
+new 0 abb 40
+down 0 0 79.9 300
+move 8.1 0 -5
+list a
+new 0  40
+down 1 40 80 300
+move 0 -8 5
+wake 100
+new 0  40
+down 0 40 -1 100
+wake 300
+wake 100
+crowded 5
+wake 0
+new 8  40
+down 1 79.9 119 100
+move -8 -8 5
+wake 100
+cancel
+up
+wake 0
+crowded 0
+move 0 -8 0
+new 8 ab 0
+down 2 -1 40 100
+move 8.1 0 0
+new 8 ab 40
+down 0 39.5 79.9 100
+move 0 0 0
+list a
+crowded 5
+move 0 8 0
+cancel
+move 0.5 8 0
+new 0 ab 0
+down 1 0 79.9 100
+move -8 -8.1 0
+up
+up
+crowded 5
+new 0 abb 0
+down 2 80 119 100
+wake 100
+move 0 -8.1 0
+up
+move 0 0.5 -5
+new 8 ab 40
+down 2 0 80 300
+move 0 -8 0
+new 0 abb 0
+down 2 39.5 0 300
+up
+move 8.1 0.5 0
+move 0 8 0
+up
+move 0.5 -8 0
+new 0 ab 0
+down 1 -1 79.9 100
+move -8.1 -8 0
+wake 0
+wake 300
+wake 300
+move 0 -8 0
+cancel
+up
+move 8.1 0 0
+new 0  40
+down 10 -1 79.9 100
+new 8  0
+down 10 -1 79.9 300
+cancel
+wake 300
+wake 100
+wake 99
+wake 300
+wake 300
+move 8.1 0 0
+wake 300
+new 0 ab 0
+down 10 -1 0 300
+wake 300
+list ab
+new 0 abb 40
+down 2 40 40 100
+wake 99
+list a
+wake 300
+wake 300
+move 8.1 -8.1 -5
+new 0 ab 40
+down 0 79.9 40 100
+crowded 5
+wake 99
+move 0.5 -8.1 0
+up
+wake 100
+move 0 8 0
+move 0.5 0 0
+list ab
+new 8  40
+down 10 40 119 300
+wake 99
+wake 300
+wake 300
+crowded 5
+list abb
+cancel
+move 8.1 0 0
+wake 0
+new 0 ab 40
+down 10 80 80 300
+wake 99
+up
+wake 99
+move -8.1 8.1 5
+new 8  0
+down 2 0 -1 100
+wake 99
+new 0 ab 40
+down 2 -1 119 300
+up
+move -8 8.1 5
+wake 300
+wake 100
+new 8 ab 40
+down 2 39.5 0 300
+move -8 -8.1 0
+wake 300
+wake 300
+move -8 8 0
+new 8 abb 40
+down 2 40 0 300
+wake 0
+move -8.1 0 -5
+move -8.1 -8.1 0
+list abb
+move 8.1 -8.1 0
+new 0 abb 40
+down 0 40 0 300
+cancel
+move -8 0.5 -5
+wake 300
+move 0 8 0
+move 0 0.5 0
+new 8 ab 0
+down 0 40 -1 300
+move 8 0 0
+move 0.5 0.5 0
+move 0 0.5 -5
+wake 300
+new 0  40
+down 1 39.5 40 300
+wake 300
+wake 100
+wake 99
+wake 300
+wake 99
+wake 300
+move 0 0.5 0
+new 0 abb 40
+down 10 119 119 300
+wake 99
+new 0 abb 40
+down 10 39.5 -1 300
+list ab
+list a
+new 0 ab 40
+down 1 0 80 300
+cancel
+wake 0
+move 8.1 0.5 -5
+wake 300
+new 8 abb 40
+down 1 40 80 100
+up
+wake 99
+move -8.1 8.1 0
+move 0 -8.1 0
+wake 0
+new 0  40
+down 10 79.9 40 300
+list ba
+wake 0
+move 8 8.1 5
+move 8 0 0
+wake 300
+up
+cancel
+new 0 abb 40
+down 1 0 40 300
+move 0.5 -8.1 -5
+up
+wake 99
+move 0 -8 0
+list ab
+move 8 8 -5
+new 8  40
+down 1 39.5 0 100
+move 8 -8.1 5
+new 8 abb 0
+down 2 79.9 39.5 100
+new 0 abb 40
+down 2 40 119 100
+move 0 8 0
+new 8 ab 0
+down 2 -1 0 100
+move 8.1 0 0
+wake 99
+move 0 0 5
+move 0.5 8 -5
+new 0 ab 40
+down 1 80 119 300
+wake 0
+wake 99
+list abb
+wake 0
+list a
+wake 0
+wake 99
+up
+new 0 ab 40
+down 0 0 80 100
+move 0 0 0
+wake 0
+move 0 -8.1 0
+move -8.1 0.5 0
+move -8.1 0.5 5
+move 0.5 0 5
+new 0 abb 40
+down 2 119 39.5 300
+list ab
+wake 300
+crowded 0
+new 0 ab 40
+down 10 79.9 79.9 300
+move 0 0 5
+move -8.1 8.1 0
+new 0 abb 40
+down 0 0 39.5 300
+wake 300
+wake 300
+wake 99
+new 0 ab 0
+down 1 39.5 39.5 100
+crowded 0
+wake 99
+up
+move 0 -8 -5
+move 0.5 0 0
+move 8 -8 0
+wake 300
+new 0  40
+down 1 80 0 300
+wake 300
+crowded 5
+list a
+move 8.1 8.1 0
+wake 100
+wake 0
+crowded 5
+move 8.1 8 0
+new 8 ab 40
+down 0 0 79.9 100
+move 8.1 -8 0
+wake 99
+move -8.1 0 -5
+wake 99
+wake 300
+list a
+wake 99
+move 0 -8 0
+new 0 ab 40
+down 0 79.9 79.9 100
+list ba
+up
+crowded 0
+wake 100
+wake 300
+move 8 0 0
+up
+new 0 ab 0
+down 10 119 39.5 300
+wake 300
+cancel
+wake 0
+move 8.1 8 0
+list a
+move 0.5 -8.1 0
+wake 300
+wake 300
+new 8 ab 0
+down 2 79.9 39.5 300
+wake 300
+cancel
+new 8 ab 0
+down 1 119 40 300
+up
+cancel
+list a
+move 8 8 5
+new 0  40
+down 0 39.5 -1 100
+crowded 0
+move 0 0.5 5
+wake 300
+list abb
+move 8 -8.1 -5
+new 0 ab 0
+down 10 40 -1 300
+move -8 -8.1 0
+move 0 8.1 -5
+move 0 0 0
+crowded 0
+move 0 -8 0
+wake 0
+new 8 abb 40
+down 0 0 0 300
+wake 300
+move -8 0 -5
+move 0 0 5
+new 0  40
+down 1 40 119 100
+list abb
+new 0 ab 0
+down 10 -1 79.9 100
+move 0 -8.1 0
+new 0 ab 40
+down 2 0 39.5 100
+move 0 8.1 0
+new 8 ab 40
+down 2 80 39.5 100
+cancel
+wake 100
+move -8 0 0
+move 0 8.1 0
+wake 300
+move 0 -8.1 0
+move 0 -8 0
+wake 0
+new 8 ab 40
+down 2 -1 40 100
+crowded 5
+move 8.1 8.1 0
+wake 99
+wake 0
+up
+wake 100
+new 8  0
+down 10 40 39.5 300
+new 0  0
+down 0 80 0 300
+wake 0
+crowded 0
+crowded 0
+list ba
+new 8 ab 40
+down 1 40 -1 100
+wake 300
+cancel
+crowded 5
+cancel
+wake 0
+wake 300
+new 8 abb 0
+down 2 -1 119 300
+wake 0
+wake 300
+move 0 0.5 -5
+wake 300
+new 8 abb 40
+down 0 0 40 100
+wake 300
+move 8.1 -8.1 0
+move 0.5 -8.1 -5
+wake 100
+move 0 0 -5
+wake 0
+crowded 0
+move -8 -8 0
+new 0 abb 40
+down 0 119 40 300
+up
+move 8.1 8.1 0
+up
+wake 100
+cancel
+up
+crowded 5
+wake 0
+new 8 abb 40
+down 10 79.9 79.9 100
+move -8.1 0 0
+move 8 8.1 -5
+move -8 0 5
+crowded 0
+move -8.1 0 0
+wake 99
+move 0 -8 -5
+move 8 0.5 0
+new 0  40
+down 2 39.5 79.9 100
+wake 99
+up
+move -8 -8 0
+wake 100
+cancel
+wake 99
+new 0 abb 40
+down 10 119 39.5 300
+crowded 0
+wake 0
+crowded 0
+move 8.1 0 0
+up
+move -8.1 0.5 0
+move 0 -8 0
+cancel
+new 0 abb 40
+down 1 80 39.5 300
+wake 0
+up
+move 0 8 0
+wake 300
+wake 100
+new 8  40
+down 1 80 79.9 100
+cancel
+up
+wake 300
+move 0 0 0
+move 0 0 5
+new 0 abb 40
+down 0 119 -1 300
+wake 100
+wake 300
+list abb
+cancel
+cancel
+wake 0
+new 8  40
+down 1 40 -1 100
+wake 99
+wake 100
+crowded 0
+list ba
+new 8 ab 40
+down 0 79.9 119 300
+cancel
+list abb
+crowded 0
+wake 300
+move 0.5 -8 0
+new 0  40
+down 2 79.9 80 100
+wake 0
+move -8 -8 0
+wake 0
+new 8 ab 40
+down 10 40 39.5 300
+cancel
+wake 0
+cancel
+up
+new 0 abb 40
+down 2 79.9 -1 100
+wake 0
+cancel
+move 0.5 -8 0
+wake 300
+wake 100
+new 0  40
+down 1 -1 119 100
+wake 99
+wake 99
+new 8 abb 40
+down 1 80 0 300
+wake 300
+wake 0
+move 8.1 0.5 -5
+move 0.5 8 -5
+wake 99
+list ab
+wake 300
+move -8 8.1 0
+new 8  40
+down 10 119 39.5 300
+list abb
+crowded 0
+up
+move 0 8.1 0
+move -8 0.5 0
+new 8 ab 40
+down 0 119 39.5 100
+wake 300
+move -8.1 0 0
+wake 300
+move 0 0 -5
+wake 0
+new 0 abb 40
+down 0 79.9 40 300
+cancel
+move 0 -8.1 0
+move 8.1 0 0
+move 0 0 0
+new 0 abb 40
+down 1 119 80 100
+cancel
+wake 0
+up
+new 0  0
+down 0 80 0 100
+new 8 abb 40
+down 0 40 -1 100
+move 0 -8.1 5
+new 0  40
+down 10 0 -1 300
+wake 100
+crowded 5
+wake 300
+move 0 8 0
+new 0 abb 0
+down 2 -1 0 100
+new 0 abb 40
+down 10 0 80 300
+move 0 8.1 0
+list a
+new 0 abb 40
+down 10 -1 -1 100
+move 8 0 0
+new 0 abb 40
+down 10 40 -1 100
+wake 300
+new 8 abb 0
+down 0 79.9 79.9 300
+move 8.1 0 0
+wake 0
+wake 300
+new 0 ab 40
+down 1 40 79.9 300
+cancel
+up
+cancel
+move 8.1 8.1 0
+move 0 -8 0
+new 8  0
+down 10 80 119 100
+wake 99
+list abb
+move 0 8 0
+new 8 ab 40
+down 2 0 -1 300
+move 0 8.1 0
+wake 300
+new 0 ab 40
+down 1 80 80 100
+wake 300
+list ab
+move 8 8.1 0
+move -8.1 0.5 0
+new 0 ab 40
+down 1 79.9 0 300
+wake 0
+move 8 -8 0
+up
+wake 0
+wake 100
+new 0 abb 40
+down 1 39.5 79.9 100
+wake 100
+list abb
+move -8 0.5 0
+new 0 ab 40
+down 0 79.9 40 300
+wake 300
+move 0.5 0 0
+move -8.1 0.5 0
+up
+wake 99
+move 8.1 8 5
+new 8 ab 40
+down 1 39.5 119 300
+wake 0
+up
+wake 0
+move 0 8 -5
+wake 300
+wake 300
+wake 100
+move 8 -8 0
+new 0 abb 40
+down 0 79.9 40 300
+list a
+up
+move 8.1 -8 -5
+wake 99
+cancel
+wake 0
+new 0 abb 40
+down 0 40 40 100
+new 8 ab 40
+down 0 80 79.9 300
+new 0 ab 40
+down 2 119 -1 100
+wake 300
+wake 300
+wake 100
+wake 99
+wake 99
+move 0.5 8 0
+new 8  40
+down 2 79.9 80 100
+up
+wake 300
+wake 0
+move 0 -8 5
+new 0  40
+down 2 0 -1 300
+up
+up
+move 8 0 -5
+wake 100
+up
+wake 0
+move -8.1 -8.1 0
+list a
+new 8 abb 40
+down 1 119 -1 300
+cancel
+wake 300
+wake 100
+cancel
+crowded 0
+wake 300
+up
+new 0 abb 40
+down 1 39.5 0 300
+new 8 abb 40
+down 0 -1 0 300
+crowded 0
+wake 99
+crowded 5
+move 0 0.5 0
+list a
+list ab
+new 0  40
+down 2 39.5 39.5 100
+list a
+wake 300
+wake 0
+new 8 ab 40
+down 1 0 -1 300
+wake 100
+wake 300
+crowded 5
+wake 0
+wake 100
+new 0  40
+down 0 119 119 100
+new 8 ab 0
+down 2 80 119 300
+new 0  40
+down 0 119 119 300
+list a
+cancel
+list ba
+move 0.5 0 0
+wake 0
+new 0 ab 0
+down 0 119 119 300
+wake 300
+move 0.5 -8.1 0
+move 0.5 -8 5
+new 8 ab 40
+down 0 79.9 119 300
+move -8 8.1 -5
+cancel
+move 8.1 8.1 5
+wake 99
+wake 0
+new 8 ab 40
+down 0 80 80 100
+crowded 0
+cancel

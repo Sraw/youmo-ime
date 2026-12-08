@@ -39,6 +39,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
@@ -332,11 +333,11 @@ object InputMethodSettings {
                 AppChoice(
                     AppPrefs.SHUANGPIN_KEYBOARD, R.string.shuangpin_keyboard, R.string.shuangpin_keyboard_summary, ShuangpinKeyboard.entries,
                     offered = { options ->
-                        val offered = ImKeyboards.choices(InputMethodCatalog.SHUANGPIN, schemeOf(options))
+                        val offered = RustImKeyboards.choices(InputMethodCatalog.SHUANGPIN, schemeOf(options))
                         ShuangpinKeyboard.entries.filter { it.keyboard in offered }
                     },
                     // 14 keys under 微软 show as 18, as the keyboard types and stores them
-                    instead = { chosen, options -> ShuangpinKeyboard.of(ImKeyboards.effective(InputMethodCatalog.SHUANGPIN, chosen.keyboard, schemeOf(options))) },
+                    instead = { chosen, options -> ShuangpinKeyboard.of(RustImKeyboards.effective(InputMethodCatalog.SHUANGPIN, chosen.keyboard, schemeOf(options))) },
                     customIm = InputMethodCatalog.SHUANGPIN,
                 ) {
                     AppPrefs.getInstance().keyboard.shuangpinKeyboard
@@ -442,7 +443,7 @@ object InputMethodSettings {
     private fun englishOnNineKeys() = drawn(InputMethodCatalog.ENGLISH) == ImKeyboards.Layout.ENGLISH_NINE
 
     // a user layout of the nine-key family reads the nine keys' settings too
-    private fun drawn(im: String) = ImKeyboards.layoutOf(im, AppPrefs.getInstance().keyboard.imKeyboards(), EngineState.shuangpinScheme)
+    private fun drawn(im: String) = RustImKeyboards.layoutOf(im, AppPrefs.getInstance().keyboard.imKeyboards(), EngineState.shuangpinScheme)
 
     private val english = listOf(
         sharedLink,
@@ -798,12 +799,12 @@ object InputMethodSettings {
     private fun customEntries(context: Context, im: String, scheme: ShuangpinScheme): CustomEntries {
         val prefs = AppPrefs.getInstance().keyboard
         val chosen = prefs.imKeyboards()
-        val usable = ImKeyboards.customs(im, scheme, prefs.offeredLayouts(chosen).listed(im, chosen, CustomKeyboards.all()))
+        val usable = RustImKeyboards.customs(im, scheme, prefs.offeredLayouts(chosen).listed(im, chosen, CustomKeyboards.all()))
         val entries = usable.map { CUSTOM_VALUE + it.id to KeyboardLabels.custom(context, it) }.toMutableList()
         val id = chosen.layoutOf(im) ?: return CustomEntries(entries, null)
         if (usable.none { it.id == id }) {
             val layout = chosen.customOf(im)
-            val base = ImKeyboards.effective(im, ImKeyboard.CUSTOM, scheme, layout)
+            val base = RustImKeyboards.effective(im, ImKeyboard.CUSTOM, scheme, layout)
             val name = layout ?: CustomChoice(id, id, "", null, drawn = false)
             val instead = KeyboardLabels.builtInName(context, im, base)
             // not of this input method now (its file replaced by another of the same id): said so, not unreadable

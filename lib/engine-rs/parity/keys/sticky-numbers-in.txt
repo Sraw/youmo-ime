@@ -1,0 +1,6000 @@
+afresh
+lock
+start 1 1 a 7 1 null null 0 1
+lock
+start 1 0 a 0 1 n null 0 0
+shown 0 0
+start 1 0 a -1 1 null null 0 0
+lock
+start 0 1 null -1 1 n null 0 0
+shown 0 1
+lock
+start 1 0 a 7 1 n null 0 1
+start 1 0 b 7 1 null null 0 0
+lock
+lock
+shown 1 1
+start 1 1 a 7 2 null null 0 1
+start 0 0 a 0 1 null h 0 0
+start 0 1 null 0 1 null h 0 1
+start 1 0 a 8 1 n h 0 1
+start 1 0 a 8 1 null null 0 1
+start 0 0 a -1 1 null null 1 1
+shown 1 1
+start 1 1 a 7 1 null null 1 0
+start 1 0 null 8 2 null null 0 0
+shown 1 0
+start 1 0 a 7 1 null null 0 0
+hidden
+hidden
+start 1 1 a 7 1 null null 0 0
+hidden
+start 0 1 a 7 1 n h 1 0
+start 0 0 a 7 2 null null 0 0
+shown 0 1
+start 1 0 a -1 1 null null 0 0
+shown 1 0
+start 1 0 a 8 2 null null 0 1
+lock
+hidden
+start 1 0 a 8 1 null h 0 0
+start 1 1 b 7 1 n null 1 1
+start 1 0 a 7 1 null h 0 0
+start 1 0 b -1 1 n null 0 0
+start 1 0 a 8 2 n null 0 1
+shown 0 0
+start 0 1 a -1 1 null null 1 0
+shown 0 0
+lock
+shown 0 0
+shown 0 0
+start 1 0 a 7 1 null h 0 0
+lock
+shown 0 0
+start 1 0 null 0 1 null h 0 0
+lock
+start 1 0 a 7 1 n h 1 0
+start 0 0 b -1 1 n null 1 1
+hidden
+lock
+shown 0 0
+shown 1 1
+shown 1 0
+shown 0 0
+start 1 0 null -1 1 null null 0 1
+start 0 0 a 7 1 n null 1 1
+start 0 1 a 0 2 null null 1 0
+hidden
+start 1 0 a -1 2 null null 1 1
+start 1 0 null -1 1 null h 0 0
+hidden
+lock
+start 1 0 a 7 2 n null 1 0
+shown 1 1
+start 1 0 a -1 1 n h 0 0
+lock
+start 1 0 b 7 1 null h 0 0
+start 0 1 a 7 1 null null 0 0
+shown 1 1
+lock
+start 1 0 a 7 1 null null 0 1
+start 1 1 a 7 1 null null 0 1
+start 1 1 b 8 1 null null 0 1
+start 1 0 b 7 2 null null 0 0
+shown 1 0
+start 1 0 a 8 1 null h 0 0
+start 1 0 a 7 1 null h 0 0
+start 1 0 a -1 1 null null 1 0
+lock
+shown 0 0
+start 0 0 a 8 2 null null 1 0
+shown 1 0
+start 0 0 a 7 2 n h 0 1
+shown 0 1
+shown 0 0
+start 1 0 a -1 2 n h 0 0
+start 0 0 a 0 1 n h 0 0
+start 0 0 a 8 1 null h 1 0
+start 0 0 a -1 2 null null 0 0
+start 1 0 null 7 1 null null 1 1
+shown 0 1
+lock
+start 0 0 a 0 1 n h 0 1
+start 1 1 a 0 2 null null 0 1
+start 1 0 a 0 1 n null 1 0
+start 1 1 a -1 1 null null 0 1
+start 1 0 a 7 1 null null 1 0
+start 1 0 a 7 1 n null 0 1
+shown 1 0
+shown 1 1
+start 1 0 a -1 1 null null 1 1
+start 1 0 a 7 1 null h 1 0
+start 1 0 a 8 1 null h 0 0
+start 0 1 b 7 2 null null 0 1
+start 1 0 b -1 1 n null 0 0
+lock
+lock
+shown 1 1
+start 1 1 a 7 1 null null 1 0
+lock
+shown 0 1
+start 0 0 null 0 1 null null 0 1
+shown 1 0
+shown 0 1
+start 1 0 a -1 1 null h 1 1
+start 0 1 a 7 1 null null 0 1
+start 1 1 b -1 2 n null 0 1
+start 1 0 b 8 1 null null 0 0
+shown 1 0
+start 1 0 null 7 1 n null 0 0
+start 1 0 null -1 1 null null 0 1
+start 1 0 a 8 1 null h 0 0
+shown 0 0
+start 0 0 a -1 1 null null 0 1
+start 1 0 a -1 2 null h 0 0
+shown 1 1
+start 1 0 a 7 1 null h 0 0
+hidden
+start 0 0 a 7 1 n null 0 0
+start 1 1 null 7 1 n h 0 0
+start 0 1 null 7 1 null null 0 1
+start 1 1 a 8 1 null null 0 0
+start 0 0 a -1 1 null null 0 0
+start 0 0 a 7 1 n h 0 0
+start 1 0 null 7 1 null null 0 1
+start 1 0 a 8 1 null null 0 1
+start 1 0 a 0 1 null null 1 1
+start 0 0 b 7 2 null null 0 1
+shown 1 1
+lock
+start 0 0 a 0 1 null null 0 0
+start 1 0 a -1 2 n null 1 1
+shown 0 0
+start 0 1 a 7 1 null h 0 0
+start 0 0 a 7 1 n null 0 0
+shown 0 0
+start 1 1 b 8 1 null null 0 0
+shown 0 1
+start 0 1 a 7 1 n h 0 1
+start 0 0 a 7 2 null null 1 1
+shown 0 0
+shown 1 1
+start 1 0 a 0 2 n h 0 1
+start 0 0 null 7 1 null null 0 1
+start 1 0 a 7 1 n h 1 0
+lock
+lock
+start 1 0 null 7 1 null h 0 0
+shown 0 0
+start 0 0 null -1 1 null null 0 1
+lock
+start 1 0 a -1 1 null null 0 1
+lock
+hidden
+shown 1 1
+start 1 0 a 7 2 null null 0 0
+hidden
+start 1 1 a 7 1 null null 0 0
+start 1 0 a 7 1 n null 0 1
+start 1 1 a 0 1 null null 1 0
+start 0 0 a 7 1 null h 0 0
+start 1 1 a 7 1 n h 1 1
+start 1 0 a 7 1 null null 0 0
+shown 1 1
+shown 0 0
+start 1 0 a 7 1 n h 0 0
+start 0 0 a 7 2 null null 1 0
+start 0 0 a -1 2 null h 0 0
+lock
+shown 1 1
+start 0 0 a 7 2 n h 0 1
+start 1 1 null 8 1 n null 0 0
+start 1 1 a 7 1 null null 0 1
+lock
+hidden
+start 1 0 a 0 1 null null 0 0
+shown 0 0
+start 1 1 a 7 1 n h 0 1
+start 1 1 a 7 1 n null 1 1
+start 0 0 a 8 1 null null 1 1
+start 0 0 null 0 1 n null 1 1
+start 1 1 a 7 1 null null 0 0
+start 1 0 a 8 1 null null 1 0
+hidden
+start 0 0 a 8 1 n h 0 0
+start 0 0 a 0 1 null null 1 0
+start 0 1 a 8 2 null null 0 0
+start 1 0 a 8 1 n null 0 0
+start 0 0 a 7 1 null null 1 1
+shown 0 0
+start 1 0 a 0 1 n null 0 1
+lock
+hidden
+start 1 0 null -1 1 n h 0 0
+lock
+shown 1 0
+lock
+start 0 0 a 7 2 n null 0 1
+start 0 0 a -1 1 null h 0 0
+start 0 0 null 0 1 null null 1 1
+start 1 0 a 8 1 null null 1 0
+start 0 1 a 8 1 null null 0 1
+start 1 0 null -1 2 null null 1 1
+start 1 0 a 7 1 null h 0 0
+hidden
+shown 0 0
+start 1 0 null 7 1 null null 0 0
+shown 0 0
+shown 1 1
+lock
+lock
+shown 1 1
+start 1 1 a -1 1 null null 1 0
+start 0 0 a 0 2 n null 1 0
+shown 1 1
+hidden
+start 0 0 a 7 1 n null 0 0
+hidden
+lock
+start 1 0 a 7 2 null null 0 0
+start 1 0 a 7 2 null null 0 1
+lock
+lock
+start 0 0 a 8 1 null null 0 0
+lock
+shown 0 0
+shown 0 1
+start 0 1 a 7 1 n null 1 1
+start 1 0 a 7 1 n null 1 1
+start 1 0 a 0 1 null null 0 0
+start 1 0 a -1 1 n h 0 1
+start 1 1 b 7 1 null null 0 1
+shown 0 1
+lock
+shown 1 0
+start 1 0 a 8 1 null null 0 0
+start 0 0 a 0 1 null h 0 0
+start 1 1 a 7 1 n h 0 1
+start 1 0 a 8 1 null null 0 0
+shown 0 1
+hidden
+start 1 0 null 0 1 null null 1 0
+start 1 1 a 0 1 null null 0 0
+shown 0 0
+lock
+hidden
+shown 1 1
+start 0 0 a 7 2 n null 0 0
+hidden
+start 0 0 a 7 1 n null 0 0
+shown 0 0
+start 1 0 b 8 2 null h 0 1
+start 0 0 a 0 1 n null 1 0
+start 0 0 a 0 1 null null 0 1
+start 1 0 b 8 1 null null 1 0
+start 1 0 a 0 1 null null 0 1
+lock
+start 1 0 a 7 1 null null 1 0
+start 1 0 a -1 2 n null 0 0
+shown 0 0
+shown 1 1
+shown 1 1
+hidden
+lock
+shown 1 0
+shown 1 0
+lock
+start 0 0 null 0 1 null null 0 1
+start 0 0 a 7 1 null null 1 1
+lock
+start 0 0 a 7 1 null h 0 1
+start 1 0 b 7 1 null null 0 1
+shown 0 0
+start 1 0 a 0 2 n null 0 1
+shown 1 1
+start 1 1 a 7 1 null null 0 0
+start 1 0 a 0 2 n h 1 1
+start 0 1 a 8 1 null h 0 1
+start 0 0 a 7 1 null null 0 1
+shown 1 1
+start 0 0 a 7 1 n null 0 0
+start 1 0 a 8 2 n null 1 0
+start 1 0 a 8 1 null h 0 1
+start 0 1 a -1 1 null null 0 1
+shown 1 1
+start 0 1 a 7 2 n null 1 1
+lock
+shown 1 1
+start 1 0 a -1 1 n null 0 0
+start 0 0 a 7 2 null null 0 1
+start 1 0 a 7 1 n null 1 1
+hidden
+start 1 0 a 7 1 null null 1 0
+start 0 0 a 8 2 n null 0 0
+start 1 1 a 0 1 null h 1 0
+start 1 0 a 7 2 null h 0 0
+shown 1 1
+start 1 1 a 8 1 null null 0 1
+start 1 1 a 7 1 n null 0 0
+start 1 0 b 7 1 null null 0 1
+start 1 0 null 8 1 null h 0 1
+start 1 1 a 0 2 n h 0 0
+shown 0 0
+start 0 0 b 7 1 null h 0 0
+start 1 1 null -1 1 n null 0 1
+lock
+start 0 1 a 7 1 null null 0 1
+hidden
+start 1 0 a 8 2 null null 0 1
+start 1 1 a 7 1 null null 0 1
+start 1 0 a 0 2 null h 0 0
+start 0 1 a -1 1 n null 0 1
+start 1 0 b 7 1 n null 0 0
+start 1 0 a -1 1 null h 1 1
+start 1 0 a 7 2 null null 1 0
+hidden
+start 1 0 null -1 1 null h 1 0
+shown 0 1
+shown 0 1
+hidden
+lock
+shown 0 1
+start 0 0 a -1 1 n null 1 1
+start 1 0 null -1 1 null h 1 0
+lock
+start 1 0 a -1 2 n null 0 0
+hidden
+start 1 1 a 8 1 n null 0 0
+start 1 0 a -1 1 null null 0 1
+start 1 1 null -1 1 null h 0 1
+shown 0 1
+shown 1 0
+start 0 0 a 0 2 n null 1 0
+shown 1 0
+shown 0 1
+start 1 1 b 7 2 n h 0 1
+shown 1 0
+start 0 0 a 0 1 n null 0 0
+start 1 0 a 0 1 n null 1 0
+start 0 0 b 7 1 null h 0 1
+shown 0 1
+start 0 1 a 0 1 null null 0 0
+start 1 1 a -1 2 n null 0 1
+shown 1 0
+shown 0 1
+start 1 0 a -1 1 null h 0 0
+start 0 1 a 8 1 null null 0 0
+lock
+shown 1 1
+start 1 0 a 7 1 n null 0 0
+start 1 1 null 8 1 n null 0 0
+start 1 1 b 7 1 null null 0 0
+shown 0 0
+start 1 0 a 0 1 null h 0 0
+shown 0 0
+start 0 1 a 7 1 null h 0 0
+lock
+lock
+start 0 0 null 0 1 n h 0 1
+hidden
+shown 0 0
+lock
+start 1 0 a 0 1 null null 0 1
+hidden
+hidden
+lock
+start 1 1 b -1 2 null h 1 0
+start 1 0 null -1 1 n null 0 1
+start 0 1 a 7 1 null null 0 0
+start 1 0 a 0 1 n null 0 1
+hidden
+shown 0 1
+shown 1 0
+start 1 1 a 7 1 null null 0 0
+hidden
+start 1 0 a 0 1 null null 0 1
+start 0 0 null 0 1 null null 0 1
+shown 1 1
+shown 1 1
+start 1 0 a -1 2 null null 0 1
+start 1 0 a -1 1 n h 0 1
+start 1 1 a 8 1 null h 1 1
+lock
+hidden
+start 1 0 null 0 1 null null 0 1
+shown 0 0
+shown 0 1
+start 0 0 b 7 2 null null 0 0
+shown 1 0
+start 0 1 a 8 1 null null 0 0
+start 0 0 a 7 1 null null 0 1
+lock
+lock
+shown 0 1
+shown 1 0
+shown 0 1
+lock
+lock
+shown 0 1
+start 1 1 b 0 1 null null 0 0
+lock
+lock
+shown 1 1
+shown 1 0
+lock
+start 0 0 a 7 2 null null 0 1
+lock
+lock
+lock
+shown 1 1
+start 0 0 a 8 1 null h 0 1
+hidden
+start 1 0 a 7 1 null null 1 0
+shown 0 1
+start 1 0 a 7 2 null null 0 1
+shown 1 0
+lock
+start 0 1 null 7 1 n h 1 1
+start 1 1 a 0 2 null null 0 1
+shown 0 0
+hidden
+lock
+shown 1 0
+start 1 0 a 7 1 n h 0 1
+lock
+lock
+shown 1 1
+lock
+start 1 1 b 7 1 null null 0 0
+lock
+lock
+start 1 0 a 8 1 n h 0 1
+start 1 1 a -1 1 null null 0 0
+start 1 0 a -1 1 n null 0 0
+lock
+start 1 0 a 8 2 null h 0 1
+start 1 0 null 8 1 null h 1 1
+shown 1 0
+start 1 1 a 7 2 null null 0 1
+start 1 0 a 8 1 null null 0 1
+start 1 0 null 7 1 n null 0 1
+lock
+start 1 1 a 7 1 null null 0 1
+lock
+start 0 0 a 7 1 null null 0 0
+start 0 0 a 8 2 n h 0 0
+start 0 0 a -1 1 null null 0 0
+shown 0 1
+start 1 0 a 7 1 n null 1 1
+start 0 0 a 7 1 null null 0 1
+start 1 0 b 7 1 null h 0 1
+start 0 0 null 7 2 n null 0 0
+shown 1 0
+shown 1 0
+start 0 1 a -1 2 null null 0 1
+shown 0 0
+start 0 1 a 7 1 n h 0 1
+lock
+start 0 0 null 0 1 n null 1 1
+start 0 1 b 0 1 null null 1 1
+start 1 0 b 7 1 n h 0 0
+start 1 0 a 8 1 n null 0 1
+start 1 0 null 7 1 null null 0 0
+start 1 0 a -1 1 null null 1 1
+start 1 1 a 8 1 n null 0 1
+start 1 0 a 7 1 n null 0 0
+lock
+shown 1 1
+lock
+lock
+start 0 0 a 7 1 n null 0 1
+start 1 0 a -1 1 null h 0 0
+shown 0 1
+lock
+lock
+start 0 0 null 8 1 n h 0 0
+start 0 0 a 0 1 null h 1 0
+start 1 0 a 0 2 null h 0 0
+start 1 0 a 8 1 n h 0 1
+shown 1 0
+shown 1 1
+lock
+shown 1 0
+shown 0 0
+start 1 0 null 7 1 null h 1 0
+start 0 0 a 8 1 n h 0 1
+start 0 0 a 0 2 null null 0 0
+hidden
+start 1 0 a 7 2 null h 0 0
+lock
+shown 1 1
+start 1 0 null 8 1 null null 0 1
+hidden
+shown 0 0
+shown 0 0
+lock
+start 1 1 a -1 1 null null 0 1
+lock
+hidden
+hidden
+start 0 1 b -1 2 null h 1 1
+shown 1 0
+shown 0 1
+lock
+start 1 0 a 0 2 null null 1 1
+shown 0 0
+start 1 0 a 8 1 n h 0 0
+start 1 0 a 7 2 null null 1 1
+hidden
+lock
+start 1 0 a 7 2 null null 0 0
+start 1 0 a -1 1 null h 0 1
+lock
+start 1 0 a 0 1 null null 0 0
+lock
+start 1 0 a 0 1 n h 1 1
+start 1 0 a 0 2 null null 0 1
+shown 0 0
+shown 0 0
+start 1 0 a 0 1 null h 0 0
+start 1 0 a 8 1 null null 0 0
+lock
+shown 0 1
+start 0 0 a 0 1 n null 0 0
+lock
+shown 0 0
+start 1 0 a 7 2 n null 1 0
+lock
+start 1 0 a -1 1 n h 0 0
+start 1 0 a 8 1 n null 1 1
+lock
+start 1 0 a 7 1 n h 0 0
+shown 0 0
+start 0 0 a 7 2 n null 1 1
+lock
+start 1 0 a 0 1 n null 0 0
+start 1 0 null 0 1 n h 0 1
+shown 0 1
+lock
+lock
+shown 0 1
+start 1 0 a 7 2 null null 0 1
+start 1 0 b 0 1 n null 0 1
+start 1 1 b -1 2 null null 0 0
+lock
+start 0 1 a 7 1 n h 0 1
+shown 0 0
+hidden
+start 1 0 a 7 2 n h 0 1
+start 1 0 a -1 1 null h 0 0
+start 1 0 a 8 1 null h 1 0
+start 1 1 a 0 1 null null 0 0
+hidden
+start 1 1 a 0 2 null null 1 1
+shown 0 1
+lock
+hidden
+shown 1 0
+shown 1 0
+lock
+start 0 1 b 7 1 n null 0 1
+lock
+start 1 1 a 0 1 null null 0 1
+hidden
+start 0 0 null 8 1 n null 0 1
+hidden
+hidden
+shown 1 1
+shown 1 0
+start 0 0 a 7 1 null h 0 0
+start 0 0 a 7 1 null h 1 0
+shown 1 1
+start 1 0 null 0 1 null h 1 0
+start 1 1 a 7 1 null null 0 0
+hidden
+start 1 0 a -1 1 n null 1 1
+start 1 0 a 8 1 null null 0 1
+lock
+shown 1 1
+start 1 0 a 7 1 n null 1 1
+lock
+start 0 0 a 7 1 n h 0 1
+shown 1 0
+start 0 0 a 8 1 n null 0 0
+shown 0 1
+shown 0 0
+shown 0 1
+hidden
+start 0 0 a 8 1 null null 1 0
+start 1 1 b 0 1 n null 0 0
+start 0 0 a 7 1 n null 0 1
+start 1 0 a 8 1 null h 0 0
+hidden
+start 0 1 a 7 1 null h 0 0
+start 1 1 a 7 2 n null 1 0
+start 1 1 a 7 1 null h 0 1
+shown 1 0
+shown 1 0
+start 1 0 b 7 1 n null 0 1
+shown 1 1
+start 1 0 a 0 1 null null 0 0
+hidden
+start 1 0 a 0 1 n null 0 1
+start 1 0 a -1 1 n null 1 1
+shown 0 1
+lock
+start 0 0 b 7 1 null h 0 0
+start 0 1 null 8 2 null h 0 1
+lock
+start 0 0 a 7 1 null h 0 1
+shown 1 1
+hidden
+start 0 0 b 7 1 n h 0 0
+start 1 0 b 0 2 n null 0 1
+start 1 1 null 8 1 n h 0 1
+shown 0 1
+start 1 1 null 0 1 null null 1 1
+start 0 0 a -1 2 null null 0 1
+start 1 1 b 0 1 null null 0 0
+hidden
+lock
+lock
+start 0 0 a 0 1 null null 0 1
+start 1 1 b 8 1 null h 0 1
+start 1 0 null 0 2 null h 0 1
+lock
+start 1 0 a 8 1 null null 1 1
+start 0 1 a 7 1 n null 0 1
+lock
+start 0 0 a 7 2 null null 0 1
+lock
+start 0 0 a 0 1 n h 0 0
+shown 0 0
+start 0 1 a 8 1 null null 1 1
+lock
+start 1 0 a 7 1 n null 0 0
+lock
+start 0 0 a -1 1 n null 0 0
+start 0 0 a 8 2 n h 1 0
+hidden
+start 1 0 a 7 2 null null 0 1
+start 1 0 null 8 1 n null 0 1
+lock
+lock
+start 0 0 b 8 2 n h 0 0
+hidden
+shown 1 1
+shown 0 0
+start 1 0 a -1 1 null null 1 0
+start 0 0 a 8 2 null null 0 1
+shown 1 1
+shown 1 0
+hidden
+shown 1 1
+shown 1 0
+start 1 0 a -1 1 null null 0 0
+start 1 0 a 7 2 null null 0 1
+hidden
+start 0 0 null 7 1 null null 0 0
+shown 1 1
+lock
+lock
+shown 0 0
+hidden
+start 0 1 a 7 1 null h 0 0
+lock
+lock
+shown 1 0
+start 1 0 a 7 1 n h 0 0
+start 1 0 a 7 1 null h 1 0
+shown 1 0
+start 0 1 a 7 1 null h 0 1
+start 0 0 a 7 1 null h 1 1
+lock
+start 1 0 a 7 1 null h 0 1
+shown 0 0
+shown 1 1
+start 0 1 null 7 2 null null 0 1
+start 0 0 a 7 1 n null 0 1
+lock
+start 1 0 a 7 1 n h 0 1
+shown 1 0
+hidden
+start 1 1 a 7 1 null h 0 0
+hidden
+start 1 0 a 8 1 null h 0 0
+start 1 0 null 7 1 n null 0 1
+shown 0 1
+start 1 1 a 7 2 n null 0 1
+shown 0 1
+start 1 0 a 7 1 null null 0 1
+start 0 1 null 7 2 null null 0 0
+lock
+start 0 0 b 7 1 null null 0 1
+start 1 0 a 7 2 n null 1 1
+start 0 0 a 7 1 null h 0 1
+shown 1 0
+shown 1 1
+start 0 0 a 0 1 n null 0 1
+shown 1 1
+start 1 1 a -1 2 n h 0 1
+start 1 0 a 7 2 null h 0 1
+lock
+lock
+start 1 0 a 8 1 n null 1 0
+lock
+start 1 0 a -1 1 null h 0 1
+start 1 0 b 7 2 n null 1 0
+shown 0 1
+shown 1 1
+start 1 0 a 0 2 n h 1 0
+lock
+lock
+shown 0 0
+start 1 1 b 7 1 null null 0 1
+start 1 0 a 8 1 n h 0 1
+hidden
+start 1 1 null 8 1 null null 1 0
+start 0 0 a 7 1 null h 0 1
+start 1 0 b 7 2 n null 0 1
+shown 0 1
+start 1 0 a 7 1 null null 0 1
+hidden
+hidden
+lock
+lock
+start 0 1 a 8 1 null null 1 1
+start 1 1 a 0 1 n h 0 0
+shown 0 1
+shown 1 1
+start 1 1 b 7 2 n null 0 1
+start 1 0 null 7 1 null null 0 1
+start 0 0 a -1 1 null h 1 1
+start 1 0 a 7 1 null h 1 0
+start 1 0 null 7 2 null null 0 0
+start 1 0 a 8 2 n null 1 0
+start 1 1 a 8 2 n null 1 0
+shown 0 0
+lock
+lock
+start 0 0 a 7 1 null null 0 1
+start 1 1 a 7 1 n h 0 0
+hidden
+start 1 0 null 7 1 n null 0 0
+start 1 0 b -1 1 null null 1 0
+start 1 0 null 0 2 null null 1 1
+lock
+shown 0 1
+lock
+lock
+start 0 1 a 7 1 null null 0 0
+lock
+shown 0 0
+hidden
+shown 0 0
+start 0 0 a -1 1 n null 1 0
+start 1 1 a 8 1 n null 0 1
+lock
+shown 0 1
+shown 0 1
+start 1 1 a 0 2 null null 1 1
+lock
+start 1 0 a 7 1 null h 0 1
+shown 1 1
+lock
+lock
+shown 0 0
+start 1 1 a 7 1 n null 0 1
+start 0 1 a 7 2 null h 0 1
+start 0 1 a 0 1 null h 0 0
+lock
+start 1 0 b 7 1 null null 0 1
+start 1 1 a 7 1 n null 0 1
+shown 1 0
+start 0 0 a 0 1 n null 0 1
+shown 0 0
+start 0 0 null 8 2 null null 0 0
+start 1 0 null 7 2 null null 0 1
+start 0 0 null 0 2 n null 0 1
+hidden
+start 0 0 null -1 1 n null 1 1
+start 0 1 null -1 1 n null 0 1
+shown 1 1
+shown 0 0
+hidden
+start 1 0 a 0 1 null null 0 1
+start 1 0 null 0 1 null null 0 0
+start 0 0 a 0 1 n null 1 0
+hidden
+lock
+shown 0 1
+lock
+lock
+start 1 0 a 8 1 n h 0 1
+start 0 0 b 0 1 null h 0 1
+shown 1 1
+lock
+start 1 0 a 7 1 null null 0 1
+start 1 0 b 8 1 null h 0 0
+start 1 0 a 0 2 null h 0 0
+lock
+shown 0 1
+start 0 0 b 7 1 null null 0 1
+lock
+lock
+lock
+start 0 1 a -1 1 n null 1 1
+start 0 0 a 7 1 null null 0 1
+shown 1 1
+start 0 1 a 7 2 null h 1 0
+shown 0 1
+start 1 0 a 7 1 n h 0 1
+shown 0 0
+shown 0 1
+start 1 0 a 7 2 null null 1 0
+lock
+lock
+start 1 1 a 0 1 null h 0 0
+start 1 0 b -1 1 n null 0 0
+start 0 0 a 7 1 null null 0 1
+lock
+start 0 0 null 7 2 null null 0 0
+lock
+start 1 0 null -1 2 n h 1 1
+start 0 0 a -1 2 n null 0 0
+shown 0 1
+shown 0 0
+start 1 0 a 8 1 n h 0 1
+lock
+hidden
+hidden
+lock
+lock
+start 1 0 a 8 1 null h 0 0
+start 1 1 null 7 1 null null 0 0
+start 1 1 a 7 2 null null 1 0
+start 1 0 a 7 2 null h 0 0
+shown 1 1
+shown 0 0
+lock
+shown 1 0
+hidden
+start 1 0 a 0 2 null null 0 1
+start 1 0 a -1 1 n null 0 0
+start 1 0 a 8 1 null null 0 1
+shown 0 1
+shown 1 1
+start 1 0 a 8 1 null null 0 0
+start 1 0 a 0 1 n h 0 1
+shown 1 1
+start 1 0 a 7 1 null null 1 0
+start 1 1 a 8 1 null null 0 1
+start 1 0 a 8 2 n null 0 0
+shown 1 1
+shown 1 0
+start 1 0 a -1 1 null null 0 1
+start 1 1 a -1 2 null null 0 1
+start 1 0 b 7 1 null null 1 0
+shown 0 0
+start 0 1 a 8 1 n h 0 0
+start 1 1 b 7 2 n null 0 1
+start 0 0 null 7 1 null h 0 1
+lock
+shown 1 1
+hidden
+start 1 0 null -1 1 null null 0 0
+shown 1 0
+hidden
+lock
+lock
+start 1 0 a -1 1 null h 1 0
+shown 0 0
+start 0 0 a 0 1 null null 0 0
+start 0 0 a 0 1 null null 0 0
+start 1 0 null 0 1 null h 0 0
+start 0 0 a 7 2 null h 0 0
+start 1 1 b 8 1 null null 1 1
+shown 1 1
+start 1 0 a 7 1 null h 0 1
+shown 1 1
+start 0 0 a 7 2 null null 0 0
+shown 1 0
+start 1 0 a -1 2 n h 0 1
+shown 1 0
+start 1 1 a -1 1 n null 1 1
+start 0 1 a 7 2 null h 0 1
+start 1 0 null 0 2 null null 1 1
+lock
+start 0 0 a 0 1 n h 0 0
+shown 0 1
+start 1 1 null 7 1 n null 0 1
+start 1 0 a 0 1 n null 1 0
+lock
+start 1 0 a 7 2 null null 0 1
+shown 0 0
+shown 0 1
+lock
+lock
+start 1 0 a -1 2 null null 0 0
+start 0 1 b 0 1 null null 0 0
+start 0 0 a 0 1 n null 0 0
+start 1 0 b 8 2 null null 1 0
+shown 0 1
+start 1 0 a 7 1 n null 0 0
+lock
+lock
+start 1 0 a 7 1 n null 1 1
+start 1 0 a 0 1 n null 0 1
+start 1 1 a 0 2 null null 0 1
+start 1 0 a -1 1 null h 1 1
+start 1 0 a 7 1 null h 0 1
+shown 0 0
+lock
+hidden
+start 1 0 a -1 1 n null 0 1
+start 1 1 b -1 2 null null 1 0
+start 1 0 a -1 1 null null 0 0
+start 1 1 a 0 1 null null 0 0
+lock
+lock
+start 0 0 null 8 1 null h 0 1
+hidden
+start 1 0 b 7 2 null null 1 0
+shown 1 0
+start 1 1 null 8 1 null null 0 0
+shown 1 1
+start 1 1 a 8 1 null null 0 0
+start 1 1 null 7 1 null h 0 0
+lock
+start 1 0 a -1 1 null h 0 0
+hidden
+start 1 0 a 7 1 null null 0 1
+start 1 1 a 7 1 n null 0 1
+hidden
+start 1 1 a -1 2 null h 0 1
+start 1 0 a -1 1 n h 0 1
+hidden
+shown 0 1
+lock
+shown 1 0
+shown 0 0
+shown 0 0
+shown 1 1
+start 0 1 null -1 1 n null 0 1
+shown 1 0
+lock
+shown 1 0
+lock
+start 1 0 b 8 1 n h 0 1
+start 1 0 a -1 2 null null 0 1
+hidden
+shown 0 0
+start 0 0 a 8 2 null null 0 1
+hidden
+start 1 0 b 0 1 null h 1 1
+hidden
+lock
+start 1 0 null 8 1 null h 0 1
+shown 0 1
+start 1 0 a 7 2 null null 0 1
+lock
+lock
+start 1 0 a 8 1 null null 0 1
+start 0 1 a 0 1 n null 0 0
+hidden
+start 1 0 a 8 2 n null 0 0
+start 1 0 a 7 1 null h 0 1
+lock
+start 0 1 a 7 1 n h 0 0
+start 1 0 a 0 1 n null 0 1
+start 0 1 a 8 1 null h 0 0
+start 0 0 null -1 2 n null 0 1
+shown 0 0
+start 1 0 a 7 1 null null 0 0
+start 1 0 a 7 2 null null 0 0
+start 1 0 a 7 2 null null 0 0
+start 1 1 b 0 1 null null 1 0
+start 1 0 b 7 2 null null 0 1
+start 1 0 a 7 2 null h 0 0
+start 1 0 a 7 1 null null 0 0
+lock
+start 1 0 a 7 1 null null 0 0
+start 1 0 a -1 1 null null 0 0
+shown 0 0
+start 1 0 a 0 1 n null 1 1
+start 0 0 null -1 2 null null 0 0
+start 1 0 a 0 1 n null 0 1
+shown 0 0
+start 1 1 a 7 1 n h 0 1
+lock
+shown 1 0
+start 0 0 a -1 1 null null 0 1
+start 1 0 a 7 1 null null 0 1
+start 1 0 a 7 1 null null 0 0
+lock
+start 1 0 a 7 2 null h 0 1
+shown 1 0
+lock
+start 1 0 a -1 2 null null 0 1
+shown 0 0
+shown 1 1
+shown 0 0
+lock
+start 0 0 b 0 1 null null 0 0
+start 0 0 a 7 1 null null 1 1
+shown 0 0
+start 1 0 b 0 2 n null 0 1
+hidden
+start 0 1 a 7 1 n null 0 0
+start 1 1 a 7 1 n null 1 0
+shown 1 1
+lock
+start 0 0 a -1 1 null h 0 1
+start 1 0 a 7 1 null h 0 0
+start 1 0 a 8 2 null null 0 1
+shown 0 0
+start 1 0 a 7 1 n null 0 1
+start 1 0 a 7 2 null null 0 0
+hidden
+start 1 0 null 7 1 null h 1 1
+hidden
+hidden
+lock
+start 1 0 a 7 1 n null 0 1
+start 0 0 null 7 1 n null 0 1
+start 1 0 b 7 1 null null 1 0
+shown 1 0
+start 1 0 a 0 1 null h 0 1
+shown 1 0
+start 1 0 a 7 1 n h 0 1
+lock
+start 1 0 a 8 2 n h 0 1
+shown 0 0
+lock
+start 0 0 a 7 2 n null 0 0
+start 1 0 a 8 1 null null 0 0
+start 1 0 b 7 1 null h 0 1
+lock
+start 1 0 a 7 2 null null 1 1
+lock
+start 1 0 a 0 1 n null 0 0
+lock
+lock
+shown 1 0
+start 1 0 a 7 1 null null 0 1
+start 1 0 null -1 2 null h 0 1
+start 0 0 a 0 1 null null 1 1
+start 1 0 null 8 1 null null 0 1
+start 0 1 a -1 1 n null 0 1
+start 1 0 b 0 1 null null 0 0
+hidden
+start 1 0 null 8 1 null h 1 1
+start 1 0 a 0 1 null null 0 0
+shown 0 0
+start 1 0 a 7 2 n null 1 1
+shown 1 0
+shown 0 0
+shown 1 0
+hidden
+lock
+lock
+start 1 0 a 8 2 n null 0 0
+shown 0 0
+shown 1 0
+start 0 0 a 7 1 n h 1 0
+hidden
+start 0 1 a 8 1 null h 1 1
+start 1 1 a 8 1 null null 1 0
+start 0 0 a -1 2 n null 0 1
+start 0 0 null 0 1 null null 1 1
+start 1 0 a 7 1 null null 0 0
+start 1 0 a -1 1 n null 0 0
+start 0 0 null 7 1 n null 0 0
+start 0 0 a 0 1 null null 0 1
+shown 0 1
+lock
+lock
+start 1 0 a 7 2 null null 0 1
+shown 0 1
+hidden
+lock
+lock
+shown 0 1
+shown 1 0
+start 1 0 a 8 2 n h 1 1
+shown 0 0
+shown 0 1
+start 0 0 a 8 1 null h 1 0
+start 1 0 a -1 1 n null 0 1
+hidden
+start 1 0 a 0 1 null null 0 0
+lock
+shown 1 0
+shown 0 1
+hidden
+shown 1 0
+start 0 1 b 0 1 null null 0 0
+start 0 0 a 0 2 null null 0 1
+start 1 0 b 0 1 null null 0 1
+start 1 1 a 0 1 n null 0 0
+shown 1 0
+hidden
+hidden
+hidden
+shown 1 0
+shown 1 0
+start 0 1 a -1 1 null h 0 1
+shown 1 1
+start 1 1 a 0 2 null null 0 0
+start 1 0 a 0 2 n null 1 1
+start 1 1 a -1 1 n null 0 0
+start 1 0 a 8 1 n null 0 0
+lock
+lock
+start 1 0 a 8 1 n h 0 1
+start 1 1 a 7 2 null null 0 1
+shown 1 0
+start 1 0 null 8 1 n null 0 0
+start 1 1 a 8 2 null null 0 0
+shown 1 0
+start 0 1 b 0 1 null null 0 0
+start 1 0 a 7 1 null null 1 0
+start 1 1 a 8 2 null null 1 1
+start 0 1 a 7 2 null null 0 1
+start 1 0 a 7 1 n null 0 1
+shown 0 1
+shown 0 1
+start 1 0 a 7 1 null h 0 0
+lock
+lock
+hidden
+start 1 0 a 0 1 null h 0 1
+start 0 1 b 7 1 null h 0 0
+lock
+shown 0 0
+start 1 0 a 8 2 n null 0 0
+shown 1 1
+shown 0 0
+start 0 0 a -1 1 null h 0 1
+shown 0 0
+lock
+start 0 1 null 7 1 n null 0 1
+start 1 1 null 0 1 null h 0 1
+start 1 0 a 0 1 null null 0 0
+lock
+shown 0 0
+shown 0 1
+shown 1 0
+hidden
+lock
+hidden
+shown 0 0
+hidden
+shown 1 0
+shown 1 0
+shown 0 1
+shown 0 0
+start 1 1 a 8 2 null h 0 0
+shown 0 1
+lock
+start 1 0 a 7 1 n h 0 1
+shown 0 0
+shown 1 0
+shown 1 1
+lock
+hidden
+shown 1 0
+hidden
+lock
+start 1 0 a 7 1 n h 0 1
+hidden
+start 1 1 b 8 1 n h 0 1
+shown 0 0
+shown 1 1
+start 1 0 a 8 1 null null 0 1
+lock
+hidden
+shown 0 1
+start 0 0 a 0 1 null h 0 0
+start 1 0 a 0 2 n null 0 1
+shown 0 1
+start 1 0 a -1 2 n h 0 0
+hidden
+shown 0 0
+lock
+start 1 0 a 7 2 n h 0 0
+start 0 0 a 0 2 null null 0 1
+lock
+hidden
+hidden
+start 1 0 a -1 1 n null 0 0
+lock
+start 1 1 a 0 1 null null 0 0
+lock
+start 1 1 a 7 1 null null 1 0
+start 1 0 a -1 1 null null 1 1
+shown 0 1
+hidden
+shown 1 1
+hidden
+start 1 0 null 7 1 null null 0 0
+shown 0 1
+shown 0 1
+shown 0 1
+hidden
+shown 1 0
+shown 0 0
+start 1 0 a 7 1 null null 0 0
+lock
+start 1 0 a 7 1 null null 1 0
+hidden
+shown 0 0
+shown 1 0
+start 0 0 a 8 1 n null 0 1
+lock
+start 1 0 a 7 1 null h 0 0
+start 0 0 a -1 1 n null 0 1
+shown 1 1
+start 1 0 a 7 1 null null 0 1
+start 1 0 a 0 1 n null 0 0
+start 0 0 a 7 2 null h 1 0
+start 0 0 a -1 1 null null 0 0
+lock
+start 1 0 null -1 1 null null 0 1
+start 0 0 a 0 2 null h 0 1
+lock
+start 1 0 a -1 2 null h 0 0
+shown 1 1
+start 1 0 b 8 1 null null 0 0
+shown 0 1
+start 1 0 b 7 1 n null 0 0
+shown 0 0
+start 1 0 a -1 1 n h 0 1
+shown 1 0
+hidden
+shown 0 0
+shown 0 0
+shown 0 0
+shown 1 1
+start 0 0 b -1 1 n h 0 1
+hidden
+start 1 1 a 7 2 null null 0 1
+hidden
+start 0 0 a 7 1 null null 0 1
+start 1 0 a 7 1 null null 0 0
+start 1 1 b 7 1 null null 0 0
+start 1 0 a -1 2 null h 0 1
+start 1 1 b 7 1 null null 0 0
+lock
+shown 1 1
+shown 0 0
+start 1 0 null 0 1 n null 0 0
+lock
+start 1 0 null 0 1 null null 0 0
+shown 0 0
+lock
+shown 0 1
+start 1 1 a 7 1 null h 0 1
+start 1 0 null 8 2 n null 0 1
+start 1 0 a 7 2 n null 1 0
+start 0 1 a 7 1 null null 0 0
+start 1 0 a 7 1 n null 0 0
+start 1 0 b 7 1 null h 0 0
+start 1 0 a 8 1 null null 0 1
+shown 0 0
+shown 0 0
+start 1 1 a 0 2 n null 0 1
+start 0 0 a -1 1 null h 0 1
+start 1 0 null 7 1 null h 0 1
+start 1 0 a 0 1 null h 0 0
+shown 1 0
+shown 0 0
+shown 1 0
+start 1 1 null -1 2 null null 1 0
+start 1 0 a -1 1 null null 0 1
+start 1 1 a 7 1 n null 1 0
+start 1 0 a 7 1 null h 0 1
+shown 1 1
+lock
+shown 1 1
+shown 1 1
+shown 0 1
+shown 1 0
+start 1 0 a 7 1 null h 1 1
+start 0 0 null -1 1 null null 0 0
+shown 0 0
+shown 0 0
+start 1 1 a -1 1 null null 0 0
+shown 1 0
+lock
+start 1 0 null 7 1 null null 1 1
+shown 1 0
+start 1 0 null 0 1 null null 0 1
+start 1 0 a 7 1 null null 0 0
+lock
+lock
+start 1 0 a 0 2 n null 0 0
+start 1 0 null 8 1 null h 0 1
+start 1 0 a -1 2 null h 0 0
+shown 0 0
+shown 0 1
+start 1 1 a 8 1 n null 0 0
+start 0 1 b 7 1 n null 0 0
+lock
+shown 0 0
+start 0 1 a 0 2 null null 1 0
+lock
+start 1 0 a 8 2 null h 0 1
+shown 0 1
+start 1 1 a 7 1 null null 0 0
+lock
+start 0 0 a 8 1 null null 0 1
+lock
+shown 0 0
+lock
+lock
+start 0 0 b 8 2 null null 1 0
+hidden
+start 0 1 null 7 2 null null 0 0
+start 1 0 a 7 1 n h 0 1
+start 1 0 a 8 1 null null 0 1
+shown 0 1
+start 1 0 a 7 1 null null 1 0
+start 1 0 a -1 2 null null 0 0
+start 0 0 a 7 1 null null 0 1
+shown 0 0
+start 1 0 a 0 1 null h 0 0
+shown 1 0
+start 1 0 a 8 1 null null 1 1
+lock
+shown 0 0
+start 0 0 a -1 1 null null 0 1
+lock
+start 0 0 a -1 1 null null 0 1
+start 1 0 a 7 1 n null 0 1
+start 0 1 b -1 2 null h 0 1
+hidden
+start 1 1 a 0 1 null h 1 1
+start 1 1 a 7 1 n null 0 1
+start 0 1 a 7 1 null null 0 0
+start 0 0 a 0 2 null h 1 1
+start 1 0 b 7 2 n h 0 0
+hidden
+lock
+start 1 0 null 7 2 null null 0 1
+start 1 0 a 8 1 null null 0 0
+shown 1 0
+start 0 0 a 7 1 n null 1 1
+start 1 0 a 7 1 null h 0 0
+shown 0 1
+shown 1 1
+shown 0 1
+start 1 0 a 0 2 null null 0 0
+hidden
+shown 1 1
+hidden
+start 1 0 a 0 2 null null 0 0
+shown 0 1
+shown 0 1
+start 1 0 a 7 1 null h 0 1
+shown 1 0
+start 0 0 b -1 1 null null 0 0
+shown 1 1
+start 0 0 a 7 2 n null 0 0
+shown 1 1
+shown 0 0
+start 0 0 a 7 1 null h 1 0
+start 1 1 b 7 1 null h 0 1
+lock
+shown 1 0
+start 0 1 a 7 1 null null 0 0
+shown 0 0
+hidden
+shown 1 1
+start 0 0 a 7 1 null null 1 1
+start 1 0 b 7 1 null h 1 0
+lock
+shown 1 0
+lock
+start 1 0 a -1 1 n null 0 0
+start 1 1 a -1 2 null null 0 0
+shown 1 1
+shown 0 0
+start 0 1 b 8 1 null null 0 1
+shown 0 1
+start 1 0 a 0 1 null null 0 1
+start 0 0 a 7 1 null null 0 1
+lock
+start 1 1 a 8 2 null h 0 0
+start 0 1 a 7 1 null h 0 0
+lock
+start 1 0 a 0 1 n null 0 1
+shown 1 1
+hidden
+start 0 0 a 7 1 null h 1 1
+start 1 0 a 0 2 n h 0 1
+start 1 0 null 7 1 n h 0 0
+hidden
+lock
+start 1 0 b 8 2 null null 0 0
+start 0 0 a 8 1 n null 0 1
+start 0 0 a -1 2 n null 1 0
+start 1 0 a -1 1 null h 0 0
+start 1 0 a 7 1 null null 0 1
+shown 1 1
+shown 1 0
+start 1 0 a 7 1 null null 0 0
+shown 0 1
+start 1 0 a 8 1 n null 0 1
+start 0 0 a 8 1 null null 0 1
+shown 0 0
+start 1 1 a -1 1 n null 0 1
+hidden
+start 1 0 a 7 1 null h 0 1
+hidden
+start 0 0 a 7 2 null null 0 1
+shown 0 1
+hidden
+start 1 0 a 8 2 null h 1 1
+start 1 0 a -1 1 null null 0 1
+start 1 0 a 0 1 null null 0 1
+start 1 0 a 8 1 null null 0 1
+lock
+start 1 1 a 0 1 null null 1 0
+lock
+hidden
+start 1 0 a 8 2 null h 0 0
+start 1 0 a 0 2 null h 0 0
+lock
+hidden
+start 1 0 a 0 1 n null 0 0
+start 1 0 a 7 2 n null 0 0
+start 1 1 a -1 1 null null 0 1
+start 0 0 a 7 1 null null 0 0
+shown 1 1
+start 0 0 a 7 1 null null 0 0
+lock
+start 1 0 b 8 1 n h 0 1
+shown 0 0
+shown 0 1
+start 0 0 a 7 1 null null 0 0
+start 1 1 a 7 1 null null 0 1
+start 0 0 a -1 1 n null 0 1
+start 0 0 a 8 1 null null 0 1
+start 0 0 a 7 1 null null 0 1
+shown 1 1
+start 0 0 null 8 1 null null 1 0
+shown 0 0
+start 1 0 a 7 1 null null 1 0
+shown 0 0
+lock
+shown 0 0
+hidden
+lock
+start 1 1 b 7 1 null null 0 0
+start 0 0 a -1 1 null null 1 1
+start 1 0 b 0 1 null null 0 1
+start 0 0 null 0 2 null h 1 1
+start 1 1 a 7 1 null null 0 1
+lock
+hidden
+start 1 0 a 7 1 null null 0 1
+start 0 1 a 7 2 null null 0 1
+shown 1 0
+start 1 0 a 0 1 null null 1 0
+start 1 0 a -1 2 n null 0 1
+lock
+start 1 0 b -1 2 n null 0 1
+start 0 0 a -1 1 null null 0 0
+shown 0 0
+lock
+start 1 1 a 0 2 null null 0 1
+shown 1 0
+lock
+hidden
+lock
+lock
+lock
+start 0 0 a 8 2 null h 0 1
+lock
+lock
+start 1 0 null 7 1 null h 1 1
+shown 0 1
+lock
+start 1 1 a 7 1 n null 1 0
+hidden
+start 0 1 a 7 1 null null 0 1
+shown 1 0
+lock
+start 1 0 a 8 1 null h 0 1
+shown 0 1
+lock
+shown 0 0
+start 1 1 a 8 1 null null 1 1
+lock
+start 1 0 null 7 1 n null 0 1
+hidden
+shown 1 0
+start 1 0 a -1 1 null null 0 0
+start 1 0 a 7 1 null null 0 0
+start 1 1 a 0 1 n null 0 0
+start 1 0 a 7 1 null null 0 0
+hidden
+lock
+start 1 0 null 7 1 null null 0 0
+shown 0 0
+hidden
+lock
+hidden
+start 1 1 a -1 1 null null 0 0
+start 1 0 a 7 1 null null 0 0
+start 0 1 a 8 2 null null 1 1
+lock
+start 1 1 a 8 1 null null 0 1
+start 1 0 a -1 1 null null 0 1
+lock
+start 1 0 null 7 2 null null 0 0
+start 0 0 a 0 1 null h 0 1
+start 1 1 a 7 1 null h 0 1
+start 1 1 a 7 1 null null 0 1
+lock
+start 0 0 b 8 1 null null 1 0
+start 1 0 a 8 2 n null 0 1
+start 1 0 a 8 1 null null 0 1
+shown 1 1
+start 1 0 null 0 1 null null 1 0
+shown 0 0
+start 0 0 a 8 1 null h 1 1
+hidden
+start 1 0 a 7 2 n null 0 0
+lock
+start 1 1 a 0 1 null null 0 1
+start 0 0 a 0 1 null null 1 1
+start 1 0 null 0 2 null null 0 0
+lock
+hidden
+start 1 1 null 7 1 n null 1 0
+start 0 0 a 8 1 null null 0 1
+start 0 1 a -1 1 null null 1 1
+lock
+start 1 0 b 0 2 null h 1 0
+start 0 0 a 8 2 null null 1 0
+start 1 0 a -1 2 n null 0 0
+start 1 1 a 8 1 null null 0 1
+hidden
+start 1 0 a 7 1 n null 0 1
+shown 1 0
+shown 1 0
+hidden
+start 1 0 a 7 1 null null 1 0
+lock
+shown 0 0
+start 1 0 a 7 1 null null 1 0
+start 1 0 a 8 1 n h 0 1
+start 1 0 a -1 2 null null 0 0
+shown 0 1
+start 0 1 a 7 1 n h 0 1
+lock
+start 0 0 null 8 1 null null 1 0
+shown 1 0
+hidden
+start 1 0 a 7 1 null h 0 1
+start 0 0 a 0 1 null null 0 1
+lock
+start 1 0 a -1 1 n h 0 1
+shown 0 0
+start 1 0 a 7 1 null null 1 0
+start 1 0 null 7 1 null h 0 0
+shown 1 0
+start 1 0 a 7 1 null h 0 0
+start 0 0 b 7 1 null null 0 1
+start 0 0 a 8 2 null h 1 1
+shown 1 0
+start 1 0 a 7 2 null null 0 1
+shown 0 1
+shown 0 0
+start 1 0 a 8 1 null null 0 1
+shown 1 1
+shown 0 0
+start 1 1 null 7 1 n null 0 1
+start 1 0 null 7 1 null null 1 1
+start 0 1 a 8 1 null null 0 0
+lock
+start 1 0 b -1 2 null null 1 0
+start 0 1 a -1 1 n null 1 1
+start 1 0 a 0 1 null null 0 0
+start 1 1 b 0 1 null null 1 0
+start 1 1 a 7 1 null h 0 1
+start 1 0 a 8 1 null null 0 1
+shown 0 1
+hidden
+start 1 0 a -1 2 null null 0 1
+shown 0 0
+lock
+shown 1 1
+lock
+start 0 1 b -1 1 null h 0 0
+shown 0 0
+lock
+start 0 0 a 7 1 null h 0 0
+start 1 0 a -1 1 null h 0 1
+shown 0 0
+start 1 0 a 7 2 null null 0 0
+start 1 0 a 0 1 null null 1 0
+lock
+start 1 0 a 7 1 null h 0 0
+lock
+shown 0 1
+start 0 0 a 7 1 n null 1 1
+shown 0 1
+start 1 0 null 7 1 null null 0 1
+lock
+start 0 0 a 7 1 null h 0 0
+lock
+start 0 0 null 0 1 null null 0 0
+shown 0 0
+start 1 0 a 8 1 n null 0 1
+start 0 0 null 0 1 null null 0 1
+start 0 1 a -1 1 null null 0 0
+shown 0 1
+start 1 1 b 8 1 null null 0 0
+start 1 0 a 7 1 n null 1 0
+shown 1 1
+start 1 0 null 7 1 n null 0 1
+shown 1 0
+shown 1 0
+shown 1 0
+start 0 1 a -1 1 n null 0 0
+shown 1 0
+shown 1 0
+shown 1 0
+shown 1 0
+shown 1 0
+start 1 1 a 0 1 null h 0 1
+shown 0 1
+start 1 0 a 0 1 null h 0 1
+lock
+start 0 0 null 7 1 null h 0 0
+lock
+shown 0 0
+start 0 0 a 7 1 null null 0 0
+start 1 0 a 7 2 null null 0 0
+start 1 0 a 8 1 null null 0 0
+start 1 1 b 8 1 null h 0 1
+start 0 0 b 8 1 null null 0 1
+start 0 0 b 7 1 null null 0 1
+start 1 0 null -1 1 null null 0 1
+start 0 1 b 8 1 null null 0 1
+lock
+start 1 0 a 0 1 null h 1 1
+lock
+shown 1 0
+shown 0 0
+shown 0 0
+start 0 0 a -1 1 null null 0 0
+hidden
+start 1 0 null -1 1 null null 0 1
+shown 0 1
+lock
+shown 0 0
+start 0 0 a 0 1 null null 1 0
+start 0 0 a 7 2 null null 0 1
+start 1 1 a 8 1 null null 1 1
+shown 0 0
+hidden
+shown 1 0
+shown 0 0
+start 0 0 a 7 1 n h 0 1
+shown 1 0
+start 0 0 a 0 2 null null 0 1
+shown 1 1
+start 1 1 a 8 1 null null 0 1
+lock
+shown 0 1
+shown 0 0
+lock
+lock
+shown 1 0
+start 1 0 b 7 1 null null 0 0
+hidden
+start 1 1 null 8 2 null null 0 0
+start 1 0 a 7 2 n h 0 0
+lock
+start 1 0 a 7 1 n h 1 1
+start 1 0 a 7 2 null null 1 0
+start 1 0 a 7 1 null h 1 0
+start 1 0 a 7 1 n null 0 1
+start 0 0 a 0 1 null null 1 1
+lock
+lock
+shown 0 1
+start 0 0 a -1 1 null null 0 1
+hidden
+lock
+shown 1 1
+start 1 0 b -1 1 n h 0 1
+shown 1 0
+hidden
+lock
+shown 1 1
+start 1 0 null -1 1 null h 0 1
+start 0 1 a 7 2 n null 0 0
+hidden
+start 0 0 null 7 2 null h 1 0
+start 0 0 a 0 2 null null 0 1
+hidden
+shown 0 1
+start 1 0 a 8 2 n h 0 1
+lock
+start 1 0 a 7 2 n null 1 0
+start 0 0 a -1 1 null h 0 0
+shown 1 0
+lock
+shown 0 1
+lock
+start 1 0 a -1 2 null null 0 1
+start 1 0 a 7 2 n null 1 0
+start 0 0 a 7 1 null h 0 1
+lock
+start 0 1 a 0 1 null null 0 1
+start 1 0 a 7 2 null null 0 1
+start 1 1 a 0 1 null h 0 1
+start 1 1 a 7 2 n null 1 0
+shown 1 1
+lock
+shown 0 0
+lock
+lock
+lock
+shown 0 1
+start 1 0 a -1 2 null h 1 0
+hidden
+lock
+lock
+start 1 1 a -1 2 null null 0 1
+shown 1 1
+shown 1 1
+shown 1 0
+start 0 0 a 8 1 null null 1 0
+lock
+shown 1 0
+start 1 0 a 0 1 null h 0 1
+shown 1 1
+shown 0 0
+hidden
+lock
+start 1 0 a 7 1 null null 0 0
+shown 0 0
+start 1 0 a 7 1 n null 0 0
+shown 0 1
+start 1 0 a 8 2 null h 0 0
+lock
+shown 1 1
+start 1 0 b 7 2 null null 0 1
+shown 1 0
+hidden
+hidden
+start 1 0 a 7 1 n h 0 0
+start 0 0 null 8 1 null null 0 1
+shown 0 0
+shown 1 1
+start 1 0 a -1 2 null h 0 1
+start 0 0 a 7 1 n h 0 1
+start 1 1 a 0 1 n null 1 0
+start 0 1 null 7 1 null null 0 1
+start 1 0 a 8 1 null null 0 0
+start 1 0 b 0 1 null h 0 0
+shown 1 0
+start 0 0 a -1 1 null null 0 1
+start 0 0 a -1 2 n null 0 1
+shown 1 1
+start 0 0 null 8 1 n h 0 0
+start 1 1 a 7 2 n h 0 1
+start 1 0 a 7 1 n null 0 1
+lock
+start 1 0 a 7 2 null null 1 0
+start 1 1 a 7 2 n null 0 0
+start 1 0 a 8 1 null null 1 0
+start 0 1 b -1 1 null null 0 1
+start 1 1 a 7 1 n null 1 0
+hidden
+start 1 1 a -1 2 n null 1 1
+start 1 0 a 7 1 null h 0 0
+start 0 0 null 8 2 n null 0 0
+start 1 1 a 8 1 null null 0 0
+hidden
+hidden
+lock
+start 0 0 a 8 1 null null 1 1
+start 0 1 a 0 1 null h 0 1
+start 1 1 a 7 2 null h 1 0
+shown 0 1
+start 1 1 a -1 1 null h 0 0
+shown 1 0
+start 1 0 a 7 1 n null 0 0
+start 1 0 a 0 1 n null 0 0
+shown 0 1
+shown 1 0
+start 0 0 b 8 2 null null 1 0
+start 1 1 a 8 1 null null 0 1
+start 1 0 a 7 1 null null 0 1
+start 0 0 a 0 1 n null 0 1
+shown 1 1
+start 0 0 a 0 1 null null 0 0
+hidden
+shown 1 0
+lock
+lock
+start 1 0 a 8 1 null null 0 0
+lock
+start 0 1 a 8 1 null null 0 0
+start 0 0 a -1 1 null null 0 0
+lock
+start 1 0 a 7 1 null h 1 1
+lock
+lock
+shown 1 0
+start 1 0 a 7 1 null h 1 1
+lock
+hidden
+start 1 1 a 7 2 null null 1 0
+shown 0 0
+start 0 0 b -1 1 null null 0 0
+shown 0 0
+shown 1 1
+start 1 0 null 0 1 null null 0 0
+hidden
+start 1 0 a 0 1 n null 0 1
+start 1 0 b 0 2 n null 0 1
+start 1 0 a -1 1 null null 1 1
+start 0 0 a 7 1 null null 0 0
+start 1 0 a 8 1 n null 1 0
+start 0 0 a 8 2 null null 0 0
+shown 0 0
+start 1 0 a 7 1 null null 0 1
+hidden
+hidden
+lock
+start 1 0 a -1 2 null null 0 1
+start 1 1 a -1 1 null h 0 1
+start 1 0 a 0 1 n null 0 0
+start 1 0 a 7 1 null null 0 1
+start 1 1 null -1 1 n null 0 1
+shown 0 1
+start 1 0 null 8 1 null null 1 1
+shown 1 1
+start 0 0 null 0 1 null h 0 1
+start 1 0 a 7 1 null null 0 1
+start 1 0 b 8 1 null h 0 1
+lock
+start 0 0 b 8 1 n h 0 1
+start 0 0 a 7 1 null null 1 0
+start 1 0 b 7 2 n null 0 1
+start 0 0 a -1 1 null null 1 0
+start 0 0 b 7 2 null null 1 1
+start 1 0 a -1 2 null null 0 0
+lock
+shown 1 0
+shown 1 0
+start 1 1 null 7 2 null h 0 1
+lock
+start 1 1 null -1 1 null h 0 0
+shown 1 1
+start 1 1 a 0 2 n null 1 1
+start 1 1 a 8 1 n h 1 1
+start 0 1 a -1 2 null null 0 0
+shown 0 1
+shown 0 1
+lock
+start 1 0 a 7 1 null null 0 1
+lock
+start 1 1 null 7 2 null null 1 0
+lock
+lock
+shown 0 0
+shown 0 0
+start 0 0 null 0 1 null h 0 0
+start 1 0 null 7 1 n h 0 1
+shown 1 1
+start 1 0 a 0 1 null null 1 1
+start 1 0 a 8 1 null null 0 1
+start 1 0 a 0 1 n null 0 1
+lock
+start 1 1 null 0 1 null null 1 0
+start 1 0 a 7 1 null null 0 0
+lock
+start 0 1 null 8 1 null null 0 0
+start 0 0 a 7 1 null null 0 1
+start 1 0 a 8 1 null null 0 0
+shown 1 0
+start 1 1 null 7 1 n null 0 1
+shown 1 0
+start 1 0 a 8 2 null null 0 0
+start 1 1 a -1 1 n null 0 0
+lock
+start 0 0 a 8 1 n h 0 1
+start 1 0 a 0 2 null null 0 1
+start 1 1 b 7 2 null null 1 1
+lock
+lock
+shown 1 0
+start 1 0 b 0 2 n null 0 0
+start 1 1 a 8 1 null null 0 0
+hidden
+lock
+start 1 0 null 8 1 null null 0 0
+shown 0 0
+lock
+hidden
+lock
+start 1 0 b 8 2 n null 0 1
+start 1 0 b 8 2 null h 0 0
+lock
+lock
+hidden
+lock
+shown 1 0
+shown 0 0
+start 1 1 a 0 1 null h 0 0
+lock
+shown 1 1
+lock
+start 1 0 a 7 1 null null 1 1
+lock
+shown 1 1
+lock
+start 0 0 a -1 2 null null 0 0
+start 1 1 a 7 1 null null 0 1
+shown 0 0
+start 1 0 a -1 2 null h 0 1
+lock
+start 1 1 a -1 1 null null 0 0
+start 0 0 a -1 1 null null 1 1
+start 1 0 a 7 1 null h 1 0
+lock
+shown 1 1
+shown 0 1
+start 1 0 a 7 1 n null 0 0
+start 1 0 a 7 1 null null 0 1
+start 1 0 a 0 1 null null 0 0
+lock
+lock
+start 0 1 null 7 2 null null 0 1
+lock
+lock
+shown 1 1
+start 1 0 a 0 1 null null 0 0
+hidden
+start 0 0 null 0 2 n h 0 1
+start 1 1 b 7 1 n null 0 0
+start 1 0 a 7 1 null null 1 0
+start 1 0 a 7 1 null null 1 1
+start 0 0 a 8 1 n h 0 0
+start 0 0 a 8 1 null null 1 1
+start 1 0 a 7 1 null h 0 1
+start 1 0 b 7 1 n null 0 1
+shown 0 0
+shown 0 1
+start 0 1 a -1 1 null h 1 0
+shown 0 0
+start 1 1 null 7 1 n h 0 1
+lock
+shown 0 1
+start 0 1 null 7 1 n h 1 0
+shown 0 1
+lock
+lock
+lock
+shown 1 1
+lock
+start 1 0 a 0 2 null null 1 1
+start 1 1 a 7 2 null null 0 1
+lock
+shown 1 1
+shown 1 1
+start 1 0 a 7 1 null h 0 1
+start 1 1 a -1 1 null null 1 0
+shown 0 0
+hidden
+start 0 0 a 8 2 null null 0 1
+shown 1 1
+start 1 0 a 7 2 null h 0 0
+start 1 0 a 8 1 null null 0 1
+shown 0 1
+shown 0 1
+start 1 0 a 0 2 n null 1 0
+start 1 0 null 8 1 n h 1 1
+shown 1 1
+lock
+lock
+start 0 0 null 0 1 n null 0 1
+lock
+start 1 0 b 7 1 n null 0 1
+start 1 1 a 7 1 n null 1 0
+shown 0 1
+start 0 0 a 7 1 null h 1 1
+shown 1 1
+shown 0 1
+hidden
+start 0 0 a -1 1 null h 0 1
+start 1 0 a 0 1 null null 0 1
+start 1 0 a 7 1 null null 0 1
+start 0 0 b 8 1 null null 0 0
+lock
+start 1 0 null 0 1 n null 0 0
+lock
+start 0 0 a 8 2 null null 0 1
+start 1 0 a -1 1 null h 0 1
+lock
+start 1 0 null 8 1 null h 0 0
+start 0 0 a -1 1 n null 0 0
+shown 0 1
+start 1 0 a 0 1 null h 0 1
+shown 0 1
+start 0 0 a 7 1 n null 1 0
+start 0 0 b 0 1 null null 0 0
+start 1 1 a 7 1 null null 0 1
+start 0 0 a 7 1 n null 1 1
+start 1 1 a 7 1 null null 0 1
+shown 1 1
+shown 1 1
+start 0 0 a -1 1 null null 0 1
+lock
+start 1 0 a -1 1 null null 0 1
+shown 0 1
+shown 0 1
+start 1 0 a 7 1 null h 1 1
+hidden
+lock
+start 1 0 a -1 1 null h 0 1
+start 1 0 a -1 1 null null 1 0
+start 0 0 a 0 2 null null 1 1
+start 1 1 a -1 1 n null 0 1
+start 0 1 b 0 1 null null 0 1
+start 0 0 a 0 2 null null 0 1
+start 1 0 a 7 2 null h 0 0
+start 0 0 a -1 2 null h 1 1
+shown 1 0
+start 1 0 a 7 1 null null 1 0
+shown 1 1
+hidden
+shown 1 1
+shown 1 0
+shown 0 0
+start 1 0 a 7 1 null h 1 0
+start 1 0 null 0 1 n h 1 1
+shown 1 1
+start 0 1 a 0 2 null null 1 0
+start 1 1 b 0 1 null null 1 0
+start 1 0 a 8 1 null h 0 0
+lock
+hidden
+hidden
+start 0 0 b -1 2 null null 0 1
+start 1 0 a 7 1 n null 0 0
+shown 1 0
+start 1 0 a 7 1 null null 1 1
+start 0 1 a 8 1 null null 1 0
+start 1 0 a 7 1 null null 0 1
+lock
+start 1 0 a 0 1 null h 0 0
+shown 0 1
+start 0 0 a 7 1 n h 0 0
+lock
+shown 1 0
+hidden
+lock
+start 0 0 a 0 1 null null 0 1
+start 0 0 a 8 2 null null 0 1
+start 1 0 a -1 2 null h 0 1
+shown 1 0
+shown 1 0
+shown 0 0
+start 0 0 a 0 1 null h 1 0
+shown 0 1
+hidden
+shown 0 1
+start 1 1 a 0 1 null h 0 0
+start 1 0 a -1 1 null null 0 1
+start 1 0 a 8 1 null null 0 0
+start 1 0 a 8 1 n null 0 0
+start 1 0 a 0 1 null null 0 1
+start 1 0 b 8 1 null null 0 0
+shown 1 1
+start 1 1 a 7 1 null null 0 1
+lock
+shown 0 0
+lock
+shown 1 1
+lock
+start 1 0 b 7 1 null h 0 0
+hidden
+lock
+shown 1 0
+start 1 0 a -1 1 null null 0 1
+lock
+start 1 0 null 7 1 null null 0 1
+start 0 1 a -1 1 null h 0 1
+start 1 1 null 8 1 n null 0 0
+shown 0 1
+start 1 0 a 7 2 null h 0 1
+start 0 1 b 0 1 null h 0 0
+shown 0 1
+shown 0 0
+shown 1 1
+lock
+lock
+shown 1 1
+hidden
+start 0 0 b -1 1 n h 0 0
+start 0 0 null 8 1 null null 0 1
+start 1 1 a 0 2 null null 1 1
+hidden
+start 1 0 a 7 1 null null 0 1
+start 1 0 a -1 1 null null 0 1
+start 0 1 b 0 1 null null 1 1
+start 1 0 a 7 1 null null 0 1
+start 0 0 b 8 1 null h 0 1
+shown 0 1
+start 1 0 a 0 1 null null 0 1
+lock
+shown 0 0
+shown 0 1
+shown 0 1
+start 1 0 a 8 1 n null 0 1
+shown 0 0
+start 0 0 null -1 1 null h 1 1
+start 1 1 null 7 1 null null 1 0
+start 0 1 a -1 1 null null 0 1
+start 1 0 a 8 1 null null 0 0
+shown 0 1
+lock
+start 0 0 b 7 2 n null 0 0
+lock
+start 1 0 b 0 1 null h 0 0
+start 0 0 a 7 2 null null 1 1
+start 1 0 null 8 2 n null 0 1
+lock
+start 1 0 a 0 2 null null 0 1
+start 0 0 a 7 1 null null 0 0
+start 1 0 a -1 1 null null 0 0
+lock
+shown 1 0
+lock
+start 1 0 b 0 1 null null 0 0
+hidden
+lock
+start 1 0 a 7 1 null h 0 1
+start 0 0 a 7 1 null null 0 1
+shown 1 0
+start 1 1 null 7 1 null null 0 0
+lock
+start 1 0 a 0 1 n null 0 0
+lock
+shown 1 0
+hidden
+start 1 1 a -1 2 n null 0 1
+start 1 1 a -1 1 null h 0 1
+lock
+shown 1 1
+lock
+lock
+shown 0 1
+start 1 0 a 0 1 n null 0 1
+start 1 0 b 7 1 n null 0 1
+start 1 1 a 0 1 null null 1 0
+start 1 0 b 7 1 n h 0 1
+hidden
+hidden
+lock
+start 1 0 b 8 2 null h 0 0
+shown 0 1
+shown 1 1
+start 0 1 a 7 1 n null 0 0
+shown 0 1
+start 0 1 a 0 1 null h 0 1
+start 1 1 a -1 2 null null 0 0
+shown 0 1
+start 1 0 a 8 2 null null 1 0
+shown 1 0
+shown 1 1
+hidden
+start 1 1 a 0 1 null null 0 1
+start 0 0 a -1 1 null null 0 0
+lock
+hidden
+shown 0 1
+start 0 0 b 8 1 null null 0 0
+shown 0 0
+start 1 1 a -1 2 null h 0 0
+start 1 0 a 7 2 null null 0 1
+start 0 0 a 0 1 null h 1 1
+shown 1 0
+lock
+start 1 0 b -1 1 null null 0 0
+start 0 0 null 7 2 n h 0 1
+lock
+start 1 0 a 7 1 n null 0 0
+start 1 1 a 7 2 null null 1 1
+start 0 1 null 0 1 null null 0 1
+hidden
+lock
+start 1 0 a 8 1 n null 1 0
+start 1 0 null 0 1 n null 0 1
+shown 0 0
+shown 0 0
+start 1 1 a 8 1 n null 0 0
+start 0 1 a -1 1 n null 0 0
+hidden
+lock
+start 0 0 a 8 1 n null 1 0
+start 1 0 b 7 2 null null 0 0
+start 0 0 a 7 1 null h 0 1
+lock
+start 0 0 a 7 2 null null 0 0
+start 0 0 b 8 1 null null 0 1
+start 1 0 a -1 1 null h 0 0
+start 1 1 a 7 2 n h 0 1
+lock
+start 1 0 a 7 1 n null 1 0
+shown 0 0
+lock
+shown 1 1
+shown 0 0
+shown 0 0
+start 1 1 a 0 2 null h 1 1
+start 1 1 a -1 1 null null 0 1
+lock
+start 1 1 a -1 1 null null 0 1
+lock
+start 0 0 a -1 2 null h 0 1
+start 1 0 a -1 1 n null 0 0
+start 0 0 a -1 1 n null 0 1
+hidden
+start 0 0 a 0 1 null null 0 0
+start 1 0 b 7 1 null h 0 0
+start 1 0 a 8 2 n h 0 1
+start 0 0 a 7 1 null null 0 0
+start 1 1 b 7 1 n null 0 1
+start 1 1 null 7 1 null null 0 1
+shown 0 0
+lock
+start 1 0 a 8 1 null h 1 0
+start 1 1 a 7 1 null h 0 1
+start 1 0 a 7 1 null h 0 1
+start 0 0 a 7 2 null h 1 0
+start 1 1 a 8 1 n null 0 0
+lock
+start 1 0 a 7 1 n null 1 1
+start 1 1 a -1 1 n null 1 1
+shown 0 1
+lock
+start 1 0 a 7 2 null h 0 1
+lock
+start 0 0 a 7 1 null h 0 0
+start 1 0 b 0 1 null h 1 0
+shown 0 1
+shown 0 0
+start 1 0 null 7 1 null null 1 0
+start 0 0 a 7 1 null h 1 1
+start 1 0 a 8 1 n null 1 0
+start 1 1 b 7 2 null null 0 1
+start 1 0 a 7 2 n null 1 0
+start 1 0 a 7 1 null null 1 0
+hidden
+start 1 0 b 7 2 n null 1 0
+start 1 0 a 8 2 null null 0 0
+start 1 1 a -1 2 null null 0 1
+shown 1 0
+start 1 1 a 7 1 null h 0 1
+lock
+hidden
+lock
+start 0 0 null -1 2 null h 0 1
+hidden
+start 1 0 a 8 1 null h 0 0
+lock
+lock
+start 1 1 a 0 1 null null 1 0
+start 1 1 a 7 1 n h 0 0
+shown 1 0
+shown 1 0
+start 0 0 a 0 1 null h 0 1
+start 1 0 a -1 1 null null 0 1
+shown 0 0
+hidden
+start 0 0 b 8 1 n h 1 0
+start 1 0 a 8 1 null null 0 1
+start 1 0 a 7 1 null null 0 1
+shown 1 0
+start 1 0 a 7 1 n null 0 0
+start 0 1 a 7 1 null null 0 1
+lock
+shown 0 1
+shown 0 1
+start 1 0 a -1 1 null h 0 0
+start 1 0 a 7 1 null h 0 1
+hidden
+start 1 1 null 8 1 null h 0 1
+shown 1 1
+start 1 0 a 0 2 null null 0 1
+start 0 1 b 8 1 n h 0 1
+start 0 1 null 8 2 null h 1 0
+hidden
+lock
+shown 0 0
+start 0 0 a 0 1 null null 0 0
+shown 1 0
+lock
+start 1 1 a 7 2 null h 0 0
+start 1 0 a 0 1 null h 1 1
+start 1 1 a 7 1 null null 0 0
+start 1 1 b 7 2 null null 1 0
+start 0 0 b -1 1 null h 0 0
+start 1 1 b 8 1 null null 1 1
+hidden
+shown 0 1
+lock
+start 1 0 null 8 1 null null 0 0
+shown 1 0
+start 1 0 null 8 1 null h 1 1
+start 1 1 a -1 1 null null 0 0
+start 1 0 a 8 2 n h 0 1
+start 1 1 b 0 1 null null 0 0
+shown 1 0
+hidden
+start 0 0 b 7 1 null h 0 1
+start 1 1 a 0 1 n null 0 0
+hidden
+start 1 1 b 7 1 n h 0 0
+shown 0 1
+start 0 0 a 7 1 null null 1 0
+start 1 0 a 0 1 n null 0 0
+hidden
+start 1 1 null 0 1 null null 0 0
+shown 1 0
+hidden
+start 1 0 a 0 1 null null 0 1
+shown 1 1
+start 0 0 a -1 1 null null 0 0
+shown 1 0
+start 0 0 a 7 1 null null 1 0
+shown 1 0
+start 0 0 a 7 1 null null 0 0
+shown 1 1
+start 1 0 null 7 2 null null 0 1
+lock
+start 0 0 b 0 1 null null 0 0
+start 1 0 null 7 1 null h 0 0
+shown 0 0
+shown 1 0
+start 1 0 a 8 1 null h 0 0
+start 1 1 b 8 1 n null 0 1
+start 1 1 a -1 1 null null 0 1
+lock
+hidden
+start 1 1 a 7 2 null null 0 0
+shown 1 1
+start 0 0 a -1 2 null h 0 0
+start 1 1 b 8 1 null null 1 0
+start 1 1 a 8 1 null null 0 0
+shown 1 0
+shown 0 1
+shown 1 1
+start 1 0 a -1 1 n h 0 0
+lock
+shown 0 0
+start 0 0 a -1 1 null null 1 0
+lock
+start 1 1 a -1 2 null h 0 0
+start 1 1 a 0 1 null h 1 0
+start 1 0 a 7 1 null null 0 0
+shown 1 0
+start 0 1 a 8 1 null null 0 0
+lock
+start 0 1 a 7 1 n null 0 1
+start 0 1 null 7 1 n null 1 0
+start 1 0 a 0 2 n null 0 0
+start 1 0 a 0 1 null null 0 1
+start 1 0 a 7 1 null null 0 0
+shown 1 0
+start 1 0 b 7 2 n null 0 1
+start 1 1 null 7 1 null h 0 1
+shown 0 0
+hidden
+shown 0 0
+lock
+start 1 0 null 7 1 null h 1 0
+shown 0 1
+start 1 0 a 0 2 null null 0 0
+shown 1 0
+start 1 0 null 7 1 null h 0 1
+start 1 0 b 8 1 null null 0 1
+start 1 0 null -1 1 null h 0 0
+hidden
+start 0 0 a 7 1 n null 1 1
+hidden
+shown 0 1
+shown 0 0
+shown 0 1
+start 1 0 a 8 1 n null 0 1
+shown 1 0
+start 0 1 a -1 1 null null 0 0
+start 1 0 a 7 1 n h 0 1
+shown 0 1
+shown 1 0
+hidden
+lock
+shown 0 0
+hidden
+hidden
+start 1 0 a 0 1 null null 0 0
+lock
+start 1 0 a -1 1 null null 1 0
+start 1 1 a -1 1 n h 0 1
+shown 1 0
+shown 0 1
+lock
+start 1 0 a 7 1 n h 0 0
+lock
+start 1 1 a 0 1 null null 0 1
+lock
+shown 0 0
+shown 0 0
+shown 1 0
+start 1 1 a 0 1 null null 1 0
+start 1 0 a -1 2 n null 0 0
+start 0 1 b 7 1 n null 1 1
+start 1 0 b 8 1 n null 0 0
+lock
+shown 1 0
+start 1 0 a -1 1 null null 0 0
+lock
+start 1 1 a 8 2 null null 0 1
+shown 1 0
+start 1 0 b 8 1 n null 0 0
+shown 1 0
+start 1 1 b 8 1 null null 1 1
+start 0 0 a 8 1 n null 1 1
+start 1 0 a 7 1 n null 0 1
+start 1 0 a 0 2 null null 0 0
+lock
+shown 0 1
+start 1 0 a 7 1 null null 0 1
+lock
+hidden
+start 0 1 a -1 1 n null 0 0
+start 1 0 a 8 1 null h 0 0
+hidden
+lock
+start 1 0 a 7 1 null null 1 0
+shown 0 0
+start 1 0 a 7 2 null null 1 0
+shown 1 0
+start 0 0 a 8 1 null h 0 1
+shown 0 0
+lock
+start 1 1 a 0 1 null h 1 0
+hidden
+shown 1 1
+start 1 1 a 0 1 n null 0 0
+shown 0 0
+shown 0 0
+start 1 0 a -1 1 n null 0 0
+start 1 0 a 7 1 n null 0 1
+start 1 0 a 8 1 n null 1 0
+lock
+start 1 0 a -1 2 null null 0 1
+hidden
+start 0 0 b -1 1 null h 0 1
+shown 0 0
+shown 0 1
+start 1 0 a -1 1 null h 1 1
+shown 1 0
+lock
+hidden
+start 0 0 a 0 2 null h 1 0
+start 0 1 b 7 1 null null 0 0
+hidden
+hidden
+shown 0 1
+start 1 0 null 7 2 null h 0 0
+shown 1 0
+lock
+start 0 0 a 8 1 n null 0 1
+lock
+start 1 0 a 0 1 null h 0 0
+start 1 0 a 8 1 n h 1 0
+start 1 0 a 0 1 null null 1 0
+shown 1 1
+shown 1 0
+start 1 0 a 7 1 null h 0 1
+shown 0 1
+shown 1 1
+shown 0 1
+start 1 0 a 7 1 n h 0 1
+start 1 0 a 7 1 null null 0 0
+start 0 0 a 7 1 n null 0 1
+shown 1 1
+start 1 0 a 0 1 n null 0 0
+start 0 0 b 7 2 null h 0 0
+lock
+start 0 0 null -1 1 n null 0 0
+hidden
+shown 0 0
+start 1 1 a -1 1 null null 0 0
+start 1 0 a -1 1 null null 0 0
+lock
+lock
+lock
+start 1 0 a 0 1 null null 1 1
+start 1 0 b 7 2 null h 1 1
+start 0 0 a 0 1 null h 1 1
+hidden
+start 1 1 a 7 1 null null 1 0
+shown 0 1
+start 0 0 b 8 1 n null 1 0
+start 1 0 b -1 2 null h 0 1
+start 0 0 a 0 2 null h 0 1
+start 0 0 a 7 1 n null 0 0
+shown 0 1
+hidden
+start 1 0 a 7 1 n h 0 1
+hidden
+shown 0 1
+shown 1 0
+shown 0 1
+shown 0 0
+shown 0 0
+shown 0 0
+start 1 0 b -1 1 null null 0 0
+shown 1 1
+start 1 1 a 0 1 n null 1 1
+start 0 0 a 7 1 null null 0 1
+lock
+shown 1 0
+start 1 1 a 7 1 null null 0 1
+start 0 0 a 7 1 null null 0 1
+lock
+start 1 0 a 7 1 n null 0 0
+start 1 1 a -1 2 null h 1 1
+start 1 0 b -1 1 null null 0 0
+start 0 0 a 7 1 null h 0 0
+start 1 0 b 8 1 null null 1 0
+start 1 0 a 8 1 null h 1 1
+lock
+lock
+shown 0 0
+hidden
+shown 1 1
+hidden
+shown 1 1
+start 0 0 a -1 1 null null 0 0
+start 1 0 b 7 1 null null 0 0
+shown 0 0
+start 0 0 null 0 2 n null 0 0
+start 1 1 null 8 1 n null 1 1
+start 1 0 a 0 2 n h 0 1
+lock
+lock
+shown 0 1
+hidden
+start 1 0 b -1 2 null null 0 1
+start 1 0 a -1 1 null null 0 0
+start 0 1 b 0 1 n h 0 1
+start 0 0 a 7 1 n null 1 1
+start 1 1 a 0 1 null null 0 0
+shown 1 0
+lock
+start 1 0 a -1 1 null null 0 1
+start 1 0 a -1 1 null h 0 0
+shown 1 0
+start 1 0 null 0 1 null h 0 0
+start 0 1 a -1 1 n null 1 0
+hidden
+shown 1 0
+lock
+shown 1 0
+shown 1 1
+start 1 0 a 7 1 null h 0 1
+start 0 0 a -1 1 n null 0 0
+start 1 0 a 7 1 n h 1 1
+start 1 0 a 7 1 null h 0 1
+start 1 0 a -1 1 null null 0 1
+start 0 1 null 0 1 null null 0 0
+start 1 0 a 7 1 n null 0 1
+shown 1 0
+shown 0 1
+start 1 0 a 0 1 n h 0 0
+hidden
+start 1 0 b -1 1 null null 0 0
+start 1 1 b 0 2 null null 0 0
+start 0 1 a 7 1 n h 0 1
+start 1 0 b -1 1 null h 1 0
+shown 0 1
+start 1 0 a 7 1 n null 1 1
+lock
+start 1 0 a -1 2 n h 0 1
+start 1 0 a 8 1 null null 0 1
+start 0 0 a 0 1 null null 1 1
+shown 0 1
+hidden
+lock
+shown 0 1
+start 0 1 a -1 2 null h 0 1
+hidden
+start 0 0 a 7 1 null null 0 0
+start 1 0 a 0 1 null null 0 0
+hidden
+lock
+hidden
+start 1 0 b 0 2 null null 0 0
+start 1 0 a 7 2 n null 0 1
+start 1 1 a 0 2 null null 0 0
+lock
+hidden
+start 1 0 a 7 1 n null 0 1
+lock
+start 1 0 a 7 1 n null 0 0
+start 0 0 a 0 2 n h 0 1
+start 0 0 a -1 1 null null 1 0
+start 1 1 b -1 1 null null 0 0
+shown 0 0
+start 0 0 a -1 1 n null 1 0
+hidden
+start 0 0 null 7 1 null h 1 1
+start 1 0 b 8 1 null null 0 0
+start 1 0 a 0 1 n null 0 0
+shown 1 1
+shown 0 0
+shown 0 0
+start 1 0 a 0 1 n null 0 0
+lock
+lock
+shown 1 1
+start 0 0 a -1 1 null null 0 0
+lock
+start 0 0 a 8 1 n h 0 1
+start 0 0 a 8 1 null null 0 1
+start 1 1 a 7 1 null null 0 0
+shown 1 1
+shown 1 0
+start 1 0 a 8 1 null null 1 1
+lock
+shown 1 0
+start 1 1 a -1 1 n h 0 0
+start 1 0 a 0 1 null null 0 1
+start 1 0 null 7 1 n null 0 1
+hidden
+start 1 0 a 7 1 null null 0 1
+hidden
+start 0 0 a 7 1 null null 0 1
+hidden
+hidden
+start 0 1 a 8 1 n null 0 1
+lock
+shown 1 0
+start 1 0 a 7 1 n null 0 0
+lock
+shown 1 1
+start 0 1 a -1 1 null null 0 0
+start 0 1 a 8 1 n null 1 0
+lock
+start 1 1 null 7 2 n h 1 1
+lock
+start 0 0 a 0 2 n h 1 0
+shown 0 1
+start 0 0 a 8 2 n null 1 0
+start 0 0 a 7 1 null null 0 1
+shown 1 0
+start 0 0 a 7 1 n null 0 1
+lock
+start 1 1 a 7 2 n h 0 0
+shown 0 0
+start 1 0 b 0 2 null null 0 1
+hidden
+start 1 0 a 0 1 null null 0 1
+shown 0 0
+start 0 0 null 7 1 null h 0 0
+shown 0 1
+start 1 0 a 7 1 null h 0 1
+start 1 1 a 0 1 n null 0 1
+start 1 0 a 0 1 null h 1 1
+lock
+lock
+start 0 1 a -1 1 n null 0 0
+start 1 0 a 7 2 n null 0 0
+start 1 0 null 7 1 n h 0 0
+lock
+start 1 0 a 7 2 null h 0 0
+shown 1 0
+start 1 0 a 7 1 n null 0 1
+start 1 1 a 7 1 n h 0 0
+start 1 0 b 0 2 null null 0 1
+shown 0 0
+hidden
+lock
+start 1 0 a 0 2 n null 0 0
+lock
+start 1 1 a 8 1 null null 0 1
+hidden
+start 1 1 a 7 1 null null 0 0
+lock
+start 0 1 a 8 2 null null 0 0
+start 1 1 a -1 1 null null 0 1
+start 1 0 a 0 1 null null 0 0
+hidden
+start 1 1 a 0 1 null null 0 1
+lock
+start 1 0 null -1 1 null null 0 1
+start 0 0 a 8 2 n null 0 1
+lock
+lock
+start 0 0 b 7 2 n null 0 1
+start 1 0 a 0 1 null null 0 1
+lock
+hidden
+shown 0 0
+hidden
+shown 0 1
+hidden
+start 1 0 a 7 1 null h 0 0
+hidden
+shown 0 1
+lock
+shown 0 1
+start 1 0 a 8 1 null null 0 1
+shown 0 1
+start 0 0 a 8 1 n h 0 0
+start 1 0 a -1 1 n h 1 1
+start 1 1 null -1 1 null null 0 1
+start 1 0 a -1 1 null null 0 1
+shown 0 0
+start 1 0 b 7 1 null null 0 0
+shown 0 0
+start 1 0 b 8 1 null null 0 1
+start 0 0 null -1 1 null null 0 1
+start 0 1 a 0 1 null null 0 0
+shown 1 1
+lock
+shown 1 1
+shown 1 1
+start 1 0 b 0 1 null null 1 0
+start 1 1 b 7 1 n null 0 0
+hidden
+shown 1 1
+start 1 0 a -1 1 null null 0 1
+start 1 0 null 0 1 null null 1 1
+hidden
+shown 0 0
+start 1 0 a -1 1 n null 1 1
+start 0 0 a -1 1 null null 0 0
+start 1 0 b -1 2 null null 0 0
+lock
+start 0 0 b 7 1 null h 0 0
+start 1 1 a -1 1 n h 0 0
+start 1 0 a 7 1 n h 0 1
+shown 0 0
+start 1 0 a 0 2 n null 0 1
+start 0 0 a 0 1 null h 0 0
+start 1 0 a 7 2 null h 0 1
+start 1 0 a 7 1 null h 0 0
+start 1 0 a 7 1 null null 0 1
+shown 1 0
+lock
+lock
+lock
+start 0 0 a -1 1 null null 0 0
+start 0 1 a 8 1 null null 0 1
+start 0 0 a 7 1 n null 0 1
+shown 1 1
+hidden
+start 1 0 a 7 1 n null 0 1
+shown 0 0
+start 0 1 null 0 1 null null 0 1
+start 0 0 a 7 1 null null 0 0
+shown 1 1
+hidden
+lock
+start 1 0 b 8 1 null h 0 0
+start 1 1 null 7 1 n null 0 0
+hidden
+shown 0 1
+hidden
+start 1 0 a 0 1 null null 0 0
+start 1 1 null 8 2 null null 0 0
+start 0 0 a 7 1 null h 0 0
+start 1 0 b -1 1 null null 0 0
+hidden
+start 1 0 a 0 1 null h 0 0
+shown 0 1
+shown 0 0
+shown 1 0
+hidden
+lock
+start 0 0 b 8 2 null null 1 1
+start 1 1 a 7 1 n null 1 1
+start 0 0 a 7 1 n null 0 1
+start 0 0 a -1 1 null null 1 0
+start 1 0 a 8 1 null null 0 1
+start 1 0 a 7 2 n null 0 0
+start 0 1 a 0 1 null null 0 1
+start 0 0 null 0 1 null null 0 1
+shown 0 0
+start 0 0 a 7 1 null null 1 0
+lock
+lock
+start 1 0 null -1 2 null null 0 1
+start 0 1 null 0 2 null h 1 1
+hidden
+shown 0 0
+start 1 0 a 8 2 null null 1 0
+shown 0 1
+shown 1 1
+start 1 1 null 7 1 null null 1 1
+start 1 0 a 7 2 null null 0 1
+start 1 0 a 0 1 null null 0 1
+lock
+hidden
+lock
+lock
+start 1 1 null 0 2 null h 0 1
+lock
+start 0 0 b -1 1 null null 0 1
+start 1 0 a 7 2 n null 0 1
+start 0 0 b -1 1 null h 0 0
+start 1 1 a -1 1 null h 0 0
+start 1 0 null 8 1 null null 0 0
+shown 0 1
+start 0 0 b 7 1 n null 0 1
+shown 1 1
+start 1 0 a 8 1 n h 0 0
+start 1 0 a -1 2 null null 1 0
+shown 1 0
+shown 0 1
+start 0 0 a 8 1 null null 0 0
+start 1 0 b -1 1 null h 0 0
+start 1 0 b 0 2 null h 0 0
+start 0 0 a -1 1 null null 0 0
+start 1 0 a -1 1 null null 0 1
+start 1 1 a 7 1 null null 1 1
+start 0 0 a 7 1 n null 1 1
+hidden
+hidden
+shown 0 1
+hidden
+start 0 0 a -1 1 null h 1 1
+start 1 0 b 8 1 null null 1 0
+hidden
+lock
+shown 1 0
+start 1 1 b -1 2 null null 0 1
+start 1 0 a -1 1 null null 0 0
+start 1 1 a 7 1 null null 0 1
+start 1 1 a -1 2 n null 0 0
+shown 1 1
+start 0 0 a 8 1 n null 1 1
+lock
+start 0 0 b -1 1 null h 0 1
+hidden
+start 1 0 a 8 1 null null 1 1
+start 1 0 b 7 2 n null 0 1
+start 0 0 a 7 1 null null 1 0
+shown 1 1
+hidden
+start 0 0 a 0 1 n null 1 0
+start 1 0 a 7 1 n null 0 0
+hidden
+hidden
+shown 1 1
+shown 1 0
+shown 1 0
+start 1 0 b 8 1 null null 1 1
+hidden
+start 1 0 null 7 1 null h 0 0
+start 1 0 a 7 1 n null 0 1
+start 1 0 a 8 1 null null 1 1
+start 1 1 a 0 2 n null 0 0
+hidden
+shown 1 0
+shown 0 1
+shown 0 0
+start 0 0 a 7 1 null null 0 1
+lock
+shown 0 1
+shown 0 0
+shown 0 0
+start 1 1 b 7 2 n null 0 0
+start 0 1 a 7 1 null null 0 0
+lock
+start 1 0 a 7 1 n null 0 0
+shown 1 1
+shown 1 1
+lock
+hidden
+shown 0 0
+start 0 1 a 0 1 n null 1 0
+lock
+lock
+hidden
+start 1 0 a 7 1 null h 0 0
+lock
+shown 0 0
+start 0 1 a -1 1 n h 0 0
+lock
+start 0 1 a -1 1 null null 0 1
+start 1 0 a 8 1 n null 0 1
+hidden
+shown 0 0
+shown 0 0
+lock
+start 1 0 b 8 1 null null 0 1
+shown 0 1
+hidden
+start 1 0 a 8 1 null null 0 0
+hidden
+start 1 0 a -1 1 null h 1 1
+start 1 0 a 7 1 null null 0 1
+start 1 0 a 7 1 n null 0 1
+lock
+start 0 0 null 7 1 null null 0 1
+shown 0 1
+start 1 1 null 8 1 null null 0 1
+start 0 0 b 7 1 null null 0 0
+start 1 1 a 7 2 null h 0 0
+start 1 1 a 0 1 null h 0 0
+hidden
+shown 0 0
+start 1 0 a -1 1 null null 0 1
+start 1 1 a 7 1 null null 0 0
+start 1 0 b 0 2 null null 0 0
+lock
+hidden
+start 1 0 b -1 1 null null 0 1
+start 1 1 a 8 1 null null 1 1
+shown 1 0
+start 0 0 a 8 1 n null 0 1
+shown 0 1
+hidden
+shown 1 1
+start 0 0 null 8 1 null h 0 0
+lock
+start 0 0 b 8 1 n null 0 0
+hidden
+shown 0 0
+start 1 0 a 7 2 n null 0 1
+start 1 0 a -1 1 n null 0 0
+start 0 0 a 7 1 n h 0 0
+shown 0 1
+start 0 0 a 0 1 n null 0 0
+shown 1 0
+start 0 1 a 8 2 null null 0 0
+shown 0 1
+shown 1 0
+shown 0 1
+shown 0 0
+shown 0 1
+start 0 0 a 8 1 n null 1 0
+start 1 0 a -1 1 n h 1 1
+start 1 0 null -1 1 null null 0 0
+lock
+lock
+start 1 0 a 0 1 n null 1 0
+lock
+start 1 0 b 7 1 null null 0 1
+start 0 0 a 8 1 null null 0 0
+start 1 0 a -1 1 null h 1 0
+start 1 0 a 0 1 null h 0 0
+lock
+shown 1 0
+start 0 0 a 0 1 n null 0 0
+shown 1 0
+start 1 1 a 8 2 null h 0 0
+start 0 0 a 7 1 null h 1 1
+shown 0 1
+hidden
+lock
+start 1 0 null 7 1 null null 0 1
+start 1 0 a 7 2 null null 0 0
+start 1 0 a 0 2 n null 0 1
+start 1 0 b 8 1 n null 0 0
+shown 0 1
+start 1 1 b 0 2 n null 1 0
+lock
+start 1 0 a 0 2 n null 0 1
+start 1 1 a 0 2 n null 1 0
+start 1 1 a -1 1 n h 0 0
+lock
+start 0 1 a -1 1 n null 0 1
+start 1 0 a 0 1 null null 1 1
+shown 0 1
+start 1 0 a -1 1 null h 0 0
+start 1 0 a 7 2 n null 1 0
+start 1 0 null 8 1 null null 1 0
+hidden
+start 0 0 a 0 1 null null 0 1
+shown 0 1
+shown 0 1
+lock
+start 1 1 a 8 2 null null 0 0
+hidden
+start 0 0 a 7 1 n h 1 0
+start 1 0 null 7 2 null null 0 0
+start 0 0 a 0 1 n null 1 1
+lock
+shown 1 0
+start 1 1 b 0 2 null null 0 1
+start 0 1 a 7 1 null null 0 0
+start 1 0 a -1 1 null null 0 0
+lock
+start 1 0 a 8 1 n null 0 0
+lock
+lock
+start 1 0 a 8 1 null null 1 0
+shown 1 0
+shown 0 0
+start 0 0 a 7 1 null null 0 1
+lock
+start 1 0 a 0 1 null h 0 0
+hidden
+start 1 1 a 8 1 n h 0 1
+shown 0 1
+shown 1 0
+hidden
+start 1 1 null 8 1 null null 1 1
+lock
+start 1 1 null 7 1 null null 0 0
+lock
+start 0 0 a 7 1 null h 0 1
+start 0 0 a 7 1 null null 0 0
+shown 1 0
+hidden
+start 0 0 null -1 1 n null 0 1
+start 1 0 a 7 1 null h 0 0
+start 0 0 null 7 1 null null 1 1
+shown 0 0
+shown 1 0
+shown 0 0
+lock
+start 0 0 a 0 1 null null 0 1
+lock
+hidden
+start 1 0 a 7 1 null null 0 0
+start 1 1 a 7 2 null null 1 0
+start 1 0 a 0 1 null null 0 1
+start 1 1 b 7 2 n null 0 1
+hidden
+start 0 0 a 0 1 null null 0 1
+lock
+start 1 1 b -1 1 null h 1 0
+shown 1 0
+lock
+hidden
+lock
+start 1 0 a 7 1 null null 1 1
+lock
+start 1 0 a 7 1 n null 1 0
+start 0 0 null 7 1 n null 0 1
+lock
+start 1 0 a 0 2 n null 0 0
+shown 1 1
+start 0 0 a 8 1 n null 0 0
+shown 1 1
+start 1 0 a 0 1 n null 0 1
+start 0 0 a 0 1 n h 0 0
+start 0 1 a 0 1 null null 0 0
+hidden
+hidden
+start 0 1 a 7 1 null null 0 0
+lock
+start 1 0 a 8 2 null null 0 0
+start 0 0 a 7 1 null null 0 1
+shown 1 0
+hidden
+lock
+start 1 1 a -1 2 n null 0 0
+lock
+start 1 1 a 8 1 n null 1 1
+start 0 1 b 0 2 null h 1 0
+start 1 0 a 8 1 null h 0 0
+shown 1 0
+start 1 0 a -1 1 null null 1 0
+lock
+start 0 0 a 0 1 null h 0 1
+hidden
+start 0 0 a 8 1 null h 0 1
+lock
+start 1 1 null 7 1 n h 0 1
+start 1 0 a 7 1 n null 0 0
+start 0 0 a 8 2 null h 0 0
+hidden
+shown 1 0
+shown 1 0
+start 1 0 a 8 1 null null 0 1
+start 1 1 b 7 1 null null 0 1
+shown 0 0
+start 1 0 b 8 1 null null 0 0
+shown 1 0
+shown 1 0
+start 1 0 a 8 1 null null 0 0
+start 1 0 b -1 2 null null 1 0
+start 1 0 null 8 1 n null 0 0
+start 1 0 a 0 1 null h 0 0
+start 0 0 b 0 1 null null 0 1
+shown 1 1
+hidden
+shown 1 0
+start 1 0 b 7 1 null null 1 0
+shown 0 0
+start 1 0 a -1 1 n null 0 0
+start 1 0 b 7 1 null h 0 1
+shown 0 0
+shown 1 1
+shown 1 0
+lock
+start 1 0 a -1 1 null null 0 0
+start 1 0 a 7 2 null null 0 0
+shown 0 1
+start 1 0 b 7 2 null null 0 1
+lock
+start 0 0 a 0 1 null null 0 1
+start 1 0 a 8 1 null null 0 1
+start 0 0 a 0 1 n h 0 1
+shown 1 1
+hidden
+start 1 0 a 7 1 null null 1 1
+start 1 0 a -1 1 null h 0 1
+start 0 0 a -1 1 null h 0 1
+start 0 0 b 0 2 null null 0 1
+start 1 0 a 0 1 null null 0 0
+start 1 0 a -1 2 n null 1 1
+start 1 1 a 7 1 n null 1 0
+shown 1 0
+start 0 0 null 0 1 n h 0 0
+start 0 0 a 0 1 null null 0 1
+hidden
+start 1 1 a -1 1 null h 0 1
+start 1 0 null -1 1 n null 0 0
+start 0 0 a 0 2 null null 0 0
+shown 0 1
+shown 1 0
+hidden
+start 1 0 a 0 1 null null 0 0
+lock
+start 1 0 a 0 1 null h 0 0
+start 1 0 a 7 1 null h 1 0
+lock
+start 0 0 a 7 1 null null 0 0
+shown 1 1
+lock
+start 1 1 a 7 1 null null 1 0
+start 1 0 a 7 1 null h 1 1
+hidden
+start 1 0 a -1 1 n null 1 1
+start 0 1 a 0 1 null null 0 1
+start 1 0 a 7 1 n null 1 0
+start 0 0 a -1 1 null null 0 1
+start 1 0 a 7 1 null null 0 1
+start 0 0 a 7 1 null null 0 1
+start 1 1 null 8 2 null null 0 0
+start 1 0 a 7 1 n null 0 0
+shown 1 1
+lock
+shown 0 1
+shown 1 1
+hidden
+start 1 0 a 8 1 n null 1 0
+shown 1 0
+lock
+start 0 0 a 0 2 null null 1 0
+start 0 0 b 0 1 null null 0 1
+start 0 0 null -1 1 null h 0 0
+start 0 0 a 7 2 n null 1 0
+start 1 0 null -1 1 n null 0 0
+shown 1 0
+start 1 1 b 7 2 null null 0 0
+lock
+shown 0 1
+start 1 0 null 8 1 n null 0 1
+hidden
+start 1 0 b 7 2 null h 0 1
+hidden
+shown 1 0
+lock
+start 0 0 null -1 1 null null 0 0
+start 1 0 a -1 1 null h 0 1
+start 1 0 a 7 2 null h 0 1
+start 1 0 a 7 2 n null 1 1
+hidden
+start 1 0 a 0 1 n null 0 0
+hidden
+hidden
+start 1 0 a 7 1 null null 0 1
+start 1 0 a 8 1 null h 0 0
+lock
+start 1 0 a 7 1 null null 0 1
+start 1 0 b 7 1 null null 0 0
+start 1 0 b 7 1 null null 0 0
+lock
+lock
+start 0 0 a 0 1 null h 0 0
+hidden
+start 0 0 a 7 1 n null 0 1
+start 1 0 a -1 1 n null 1 1
+start 1 0 a -1 2 null h 0 0
+start 1 1 b 8 2 null null 0 0
+start 1 0 a -1 2 null null 0 1
+shown 0 1
+lock
+start 0 1 a 0 1 n h 0 1
+start 0 0 null 8 1 null null 0 0
+start 1 1 a 7 2 n null 0 0
+start 1 0 b -1 2 null h 0 0
+start 0 0 a 8 2 null h 0 0
+hidden
+shown 1 1
+shown 0 0
+start 0 0 a 7 1 null null 0 0
+start 1 1 a 8 1 n null 0 0
+lock
+shown 1 1
+shown 1 0
+lock
+start 0 0 a 7 1 null null 0 0
+shown 1 1
+lock
+lock
+start 0 0 a -1 1 null h 0 1
+start 1 0 b -1 1 n h 0 1
+shown 1 1
+shown 0 0
+shown 1 1
+lock
+start 0 0 a 7 1 null null 1 0
+shown 1 1
+start 1 1 a 7 1 null null 0 0
+shown 0 0
+start 1 0 null 0 1 n h 0 0
+start 1 1 null -1 1 null null 0 1
+start 1 1 a 8 2 null null 0 1
+shown 0 0
+lock
+start 0 0 a 7 1 n null 0 0
+start 0 0 a 7 1 n h 0 0
+shown 1 1
+start 1 0 a 8 1 null h 0 0
+shown 0 0
+start 1 1 null 0 1 n h 1 0
+lock
+shown 1 0
+start 0 1 null -1 1 null h 1 0
+shown 0 1
+hidden
+shown 0 0
+lock
+start 1 0 b 7 1 null null 0 0
+lock
+shown 1 1
+hidden
+shown 0 0
+start 1 0 a 0 1 n null 1 0
+lock
+shown 0 0
+start 1 0 a -1 2 n null 0 0
+lock
+start 1 0 a 0 1 null null 0 0
+hidden
+shown 1 0
+lock
+hidden
+start 1 0 a 0 1 n null 0 1
+start 1 1 a 8 2 null h 0 0
+start 0 0 b 8 1 null null 0 1
+lock
+start 1 0 a 8 2 null null 0 1
+start 1 0 a -1 2 null h 0 0
+shown 0 1
+hidden
+start 1 1 a 8 2 n h 0 1
+start 1 0 b 0 2 n null 0 0
+lock
+shown 0 0
+start 1 0 a 0 1 null null 0 0
+start 1 0 null 7 1 null h 0 0
+lock
+start 1 0 a -1 1 null h 0 1
+start 1 0 b 7 1 null null 0 1
+start 1 1 a 7 2 null null 0 0
+start 1 0 a 7 1 null null 1 1
+start 1 0 null 7 1 null h 0 1
+lock
+lock
+lock
+shown 0 1
+start 1 1 a -1 1 null h 0 0
+shown 1 1
+shown 0 1
+start 0 0 a 0 2 n null 1 1
+lock
+shown 0 0
+start 1 0 a 0 1 n h 0 0
+hidden
+start 1 0 a 7 2 null h 1 0
+shown 0 1
+start 1 0 a 8 1 null null 1 1
+start 0 0 a 7 2 null null 1 1
+shown 1 0
+lock
+start 0 0 a 0 2 null h 0 1
+lock
+shown 0 0
+lock
+shown 1 1
+lock
+start 1 1 a 7 1 null h 1 1
+shown 0 1
+shown 0 0
+lock
+start 0 0 null 8 1 null h 1 0
+hidden
+shown 0 0
+start 1 0 a -1 2 null null 0 1
+start 1 1 a 7 1 n h 0 0
+hidden
+start 1 1 a 7 1 n null 0 1
+start 1 0 b 0 1 n null 0 0
+hidden
+start 0 0 a -1 1 null null 1 1
+shown 1 0
+start 1 1 a 7 1 n null 0 1
+lock
+shown 0 1
+start 1 0 null 8 1 n h 1 1
+shown 1 1
+hidden
+start 1 0 a 7 2 null h 0 1
+start 0 0 a 7 1 null null 0 0
+hidden
+shown 0 0
+start 1 0 null 7 2 n h 0 0
+lock
+hidden
+lock
+start 1 0 a -1 1 n null 0 1
+start 1 0 a 7 1 n null 0 1
+shown 0 0
+lock
+start 1 1 a 0 1 null null 0 0
+shown 1 1
+start 0 0 a -1 1 null null 0 0
+start 1 0 a -1 1 null null 0 0
+start 1 1 a 0 1 null h 0 1
+hidden
+shown 1 0
+start 0 0 b 8 1 null h 0 0
+lock
+start 1 0 a 7 1 n h 1 1
+start 1 0 a -1 1 null null 1 0
+shown 0 1
+shown 0 0
+shown 0 0
+start 1 0 a 7 2 n null 1 1
+shown 1 0
+lock
+start 0 0 null 0 1 n null 0 1
+hidden
+shown 0 0
+shown 1 1
+lock
+start 1 0 a -1 1 n null 1 1
+shown 0 0
+start 0 0 a 7 1 null null 0 0
+start 1 0 a 8 2 null null 0 0
+shown 0 0
+lock
+start 0 0 a 8 1 null h 0 1
+start 1 0 a 0 2 n null 0 0
+shown 0 0
+lock
+shown 1 0
+start 1 0 a -1 1 null null 1 0
+start 0 0 a -1 2 n null 0 0
+start 0 0 a -1 1 null h 0 0
+start 0 0 a 0 1 n h 0 1
+lock
+lock
+start 1 0 null -1 1 null null 0 0
+start 1 0 a 8 2 null null 0 1
+start 1 0 a -1 1 n null 0 1
+start 1 0 a 7 2 n null 0 0
+start 1 0 a 7 1 null null 0 0
+start 0 0 a 7 1 null null 0 1
+start 1 0 a 7 2 null null 0 1
+lock
+start 1 0 null 8 1 null h 0 0
+start 1 0 a 7 1 null null 0 0
+shown 1 1
+start 0 0 a 7 1 null null 1 1
+start 1 0 a -1 1 null null 1 0
+start 1 0 a 7 1 n null 0 1
+shown 1 0
+start 0 0 b 8 1 null h 0 1
+shown 1 1
+lock
+lock
+start 0 1 null 7 1 null h 1 0
+start 1 0 a 7 2 n null 0 0
+hidden
+start 1 0 a 0 2 n h 0 1
+hidden
+shown 0 1
+shown 1 0
+shown 1 1
+start 0 0 a 0 2 null null 0 1
+start 0 0 a 7 1 null h 0 0
+shown 0 1
+hidden
+shown 1 0
+shown 0 0
+shown 0 0
+shown 1 0
+shown 1 0
+shown 0 1
+start 1 1 a 8 1 null null 1 0
+start 1 0 a -1 1 n null 0 1
+start 1 0 a -1 1 null h 1 1
+hidden
+start 1 0 b -1 1 null h 0 1
+shown 1 1
+start 1 1 b 7 1 null h 0 0
+start 1 1 null 8 2 null h 1 0
+hidden
+lock
+start 1 0 b 0 1 null h 1 0
+start 0 0 b 7 2 null null 0 0
+start 1 0 a 8 1 null h 0 0
+start 0 1 a 8 1 null null 0 0
+shown 1 0
+start 1 0 a 0 1 null null 0 0
+start 0 0 a 8 1 null h 1 1
+start 1 0 a 0 1 null h 0 1
+shown 1 1
+start 1 1 a 8 1 null null 0 0
+shown 1 1
+start 0 0 a 7 2 n null 1 0
+lock
+lock
+start 0 0 a 7 1 null null 0 0
+start 1 1 a 8 1 n h 1 1
+hidden
+shown 0 1
+shown 0 0
+start 0 0 b 0 2 null h 1 1
+start 1 0 a 0 1 null h 1 0
+shown 0 1
+start 1 1 a 8 1 n null 1 1
+lock
+lock
+lock
+start 1 0 a 7 1 n null 0 0
+start 1 1 a 7 2 null null 1 1
+start 1 0 a 7 1 null null 0 1
+start 1 0 a 0 1 null null 0 1
+start 1 1 a 7 1 n null 0 1
+start 1 0 null 7 2 null h 0 1
+start 1 0 null 7 1 null null 0 0
+start 1 0 a 7 1 null h 0 0
+start 1 0 b 8 1 null null 0 1
+lock
+start 1 0 a 8 1 null null 0 0
+shown 1 0
+hidden
+shown 0 0
+start 1 1 a 8 1 null null 0 0
+start 0 0 a 0 2 n null 0 1
+hidden
+start 1 1 a 0 1 n null 1 1
+lock
+lock
+start 1 0 a -1 2 null null 0 0
+hidden
+lock
+hidden
+start 1 0 a 0 1 n h 0 1
+start 1 0 a 7 1 n h 0 0
+hidden
+hidden
+hidden
+lock
+hidden
+shown 0 0
+start 1 0 a 8 1 n null 0 0
+lock
+shown 1 1
+shown 0 1
+hidden
+start 1 0 null 7 2 null null 0 1
+shown 0 1
+lock
+start 1 1 a -1 1 null null 1 1
+start 0 0 a 7 1 n null 0 0
+shown 1 0
+shown 0 0
+shown 0 1
+lock
+start 1 1 a 7 2 null null 0 1
+start 1 0 a 8 1 n h 0 0
+start 1 0 a -1 1 null null 0 0
+start 1 0 a -1 1 null null 0 1
+shown 0 1
+start 0 0 a 8 1 null null 0 1
+shown 0 1
+start 0 0 a 7 1 n h 0 0
+start 1 0 a 7 1 null null 0 1
+start 1 0 b 0 1 null null 1 1
+shown 1 0
+shown 1 1
+start 0 1 null -1 1 n null 0 1
+lock
+start 1 1 a -1 1 null null 1 0
+start 0 0 b 0 1 null null 0 0
+start 0 0 a 7 1 n null 0 0
+start 0 0 a 7 2 null null 0 0
+start 1 0 a -1 1 null null 0 0
+start 0 0 a 7 2 n h 0 0
+shown 0 1
+lock
+start 1 0 b 7 1 null h 0 1
+lock
+lock
+shown 1 1
+start 1 1 a 0 2 null null 0 0
+lock
+lock
+lock
+start 1 0 a 7 2 null null 0 1
+start 1 0 a 7 1 n null 0 0
+shown 1 0
+hidden
+start 0 1 a 0 1 n null 0 1
+lock
+shown 0 1
+start 0 0 a 0 1 null h 1 0
+lock
+hidden
+lock
+lock
+start 1 0 a 7 1 n null 0 1
+shown 1 0
+shown 1 0
+hidden
+lock
+shown 1 0
+start 1 0 null 8 1 n h 0 0
+start 1 0 a 8 2 n null 0 1
+start 0 0 a 7 1 n null 1 1
+start 1 0 null -1 1 null null 0 1
+start 1 0 a 8 1 null null 1 0
+hidden
+lock
+start 1 0 a 7 1 null h 0 0
+start 1 0 b 0 1 null null 0 1
+lock
+shown 1 0
+lock
+shown 1 1
+shown 0 1
+lock
+lock
+lock
+lock
+lock
+start 0 1 a 8 2 null null 1 1
+start 1 0 a 0 1 null null 0 1
+lock
+shown 0 1
+start 1 0 a 7 1 null h 1 1
+lock
+start 0 0 a 0 2 null null 0 1
+start 0 0 a -1 1 null null 0 1
+shown 0 1
+start 0 1 a 8 1 null null 0 0
+lock
+start 1 0 null 8 2 null h 0 0
+start 1 0 b -1 2 null h 0 1
+start 0 0 null 8 1 null h 1 1
+start 0 0 a 0 1 null null 1 1
+shown 1 1
+start 1 1 a -1 1 n null 1 1
+shown 1 0
+hidden
+start 1 1 b 7 1 null null 1 1
+start 1 1 a 0 2 null null 0 1
+shown 0 0
+start 0 1 a 7 1 null h 1 0
+hidden
+start 1 0 null -1 1 null null 0 1
+lock
+start 1 0 b 7 1 null h 1 0
+lock
+shown 1 1
+start 0 0 a 8 1 null h 1 1
+start 1 0 null 7 1 null null 0 0
+start 1 0 b 7 2 n null 0 1
+start 1 0 a 0 1 null h 0 0
+start 1 0 b 7 1 null null 0 1
+shown 1 0
+lock
+hidden
+start 1 0 a 0 2 null h 0 0
+shown 1 1
+start 1 0 null 0 2 null h 0 1
+shown 1 0
+shown 1 0
+shown 1 1
+start 1 0 a 0 2 null null 1 0
+lock
+hidden
+start 1 0 a -1 1 null null 1 1
+hidden
+hidden
+lock
+shown 1 1
+start 0 0 a -1 2 n null 0 1
+start 1 1 b 7 1 null h 1 1
+shown 1 0
+shown 1 1
+start 1 0 a 7 2 null h 0 0
+start 1 0 a 7 2 null h 0 0
+shown 1 1
+start 0 0 a 7 1 null null 0 1
+start 1 0 a 7 2 null h 0 1
+shown 0 0
+start 0 0 a 0 1 null h 0 1
+lock
+hidden
+shown 1 1
+start 0 0 a 7 1 null h 1 1
+hidden
+start 1 0 null 0 2 null h 0 1
+shown 1 0
+start 1 0 a 0 1 null null 1 0
+shown 1 1
+lock
+start 1 1 a -1 1 null null 0 1
+start 1 0 a -1 1 null null 1 1
+start 0 0 b 8 2 n null 0 0
+start 1 0 b 7 2 null h 1 0
+shown 0 0
+shown 1 0
+shown 1 1
+lock
+hidden
+lock
+lock
+shown 1 0
+lock
+lock
+start 1 0 a 7 1 null h 0 0
+start 1 0 a -1 2 n h 0 0
+start 1 1 a 7 1 n null 0 0
+start 0 1 a 7 2 null h 1 1
+start 1 0 a 0 1 null null 0 1
+shown 0 0
+lock
+start 1 0 a 7 2 n h 0 0
+start 0 1 a 7 1 null h 0 1
+shown 0 1
+shown 1 0
+shown 1 1
+lock
+start 1 1 a 7 1 null null 1 0
+shown 0 0
+start 0 0 a 8 1 null null 0 0
+shown 0 0
+shown 1 0
+start 1 0 a 8 2 null null 0 1
+shown 0 0
+start 0 1 b 0 1 null h 0 0
+start 1 1 a -1 2 null h 0 0
+shown 1 1
+start 0 1 null 7 2 n h 1 1
+shown 1 0
+start 1 0 null -1 2 null null 0 1
+lock
+lock
+start 1 0 b 0 1 n null 0 0
+start 1 1 null 7 1 n null 0 1
+hidden
+lock
+start 1 0 a 7 2 null null 0 1
+lock
+lock
+lock
+lock
+start 1 0 b 7 2 null null 0 0
+hidden
+hidden
+hidden
+shown 0 0
+start 0 1 null 8 1 n null 0 1
+start 0 0 a 7 1 null null 0 1
+start 1 0 a -1 1 null null 0 1
+shown 0 1
+lock
+start 1 0 a -1 1 n null 0 0
+shown 1 0
+start 1 0 a 8 1 n null 0 0
+start 0 1 a 0 1 null h 1 1
+start 0 0 a 8 1 null null 0 1
+lock
+start 1 0 b 8 1 n null 0 1
+start 0 0 a 8 1 null h 0 0
+hidden
+shown 1 1
+start 1 0 a 0 1 n h 1 1
+start 1 0 a 7 1 n h 0 0
+start 1 0 b 8 1 n null 0 1
+start 1 0 b 7 1 n null 0 0
+start 0 1 b 0 1 null null 0 1
+hidden
+lock
+start 0 0 a -1 1 null null 0 1
+lock
+start 1 0 b 8 2 n h 0 0
+start 0 0 a 7 1 null null 0 0
+shown 0 0
+start 1 0 a -1 1 n null 0 1
+start 1 0 a 0 1 n null 0 0
+hidden
+shown 1 1
+start 1 1 a -1 1 n h 0 0
+start 1 0 b 7 1 null null 0 1
+start 1 0 a 8 1 null h 0 1
+shown 0 1
+start 1 0 a -1 1 null h 0 1
+start 1 1 a 7 1 null null 1 1
+shown 1 0
+start 0 0 b 8 2 null h 0 1
+lock
+start 1 0 a 7 1 null null 0 0
+start 0 1 a 8 1 null null 0 0
+lock
+start 1 0 b 7 1 null null 0 1
+lock
+start 0 0 a 7 1 n h 0 0
+start 1 0 a 0 2 n null 0 1
+lock
+start 0 0 a 0 1 n null 1 1
+lock
+start 1 0 a 0 1 null null 0 0
+start 1 0 a 7 2 null null 0 1
+shown 0 1
+start 0 0 a 7 1 n h 0 0
+shown 0 1
+start 1 0 a 7 1 n null 0 1
+start 0 1 a 8 1 n h 0 0
+start 1 0 a 7 1 null null 0 1
+lock
+start 0 0 a 7 1 null null 0 1
+start 0 0 a 7 1 n h 0 0
+start 1 0 a 7 2 null null 0 0
+shown 1 1
+shown 0 1
+lock
+start 1 0 a -1 1 null h 0 0
+start 0 0 null 7 2 n null 1 1
+hidden
+start 0 1 a 8 1 null h 0 0
+start 1 0 a 7 2 n null 0 0
+hidden
+start 1 1 a 8 2 n null 0 1
+start 1 0 a 7 1 n null 0 1
+shown 1 1
+hidden
+start 1 0 a -1 1 n null 1 1
+lock
+start 1 1 a 7 1 n h 1 0
+lock
+hidden
+start 1 0 a 0 1 n null 1 1
+start 1 0 a 8 1 null null 0 1
+start 1 1 null 7 2 n null 1 0
+start 1 0 a 7 2 null null 1 1
+shown 1 1
+start 1 0 a 7 2 null null 1 1
+start 1 0 a 7 1 null h 0 1
+lock
+hidden
+lock
+start 1 0 a 0 1 n null 0 1
+lock
+shown 1 1
+start 1 0 a 0 1 n h 0 1
+shown 1 1
+shown 0 0
+start 0 0 a 7 1 null null 0 0
+shown 0 0
+start 1 1 a 7 1 null null 0 1
+hidden
+start 0 1 null 0 1 null null 0 0
+shown 0 1
+shown 1 0
+shown 1 0
+start 1 0 null 8 2 null null 0 1
+shown 1 1
+shown 0 1
+start 1 1 b 8 1 null null 0 0
+start 0 1 null 7 1 n null 0 1
+lock
+shown 0 0
+shown 0 0
+lock
+start 1 0 a 8 1 n h 1 0
+start 0 0 a 7 1 null null 0 0
+hidden
+hidden
+start 1 0 a -1 2 null null 0 0
+shown 1 1
+shown 0 1
+start 0 1 a 7 2 null null 0 0
+shown 0 0
+shown 0 0
+start 1 0 a 7 2 n null 0 0
+start 0 0 a 8 1 n null 0 0
+start 0 1 a 7 2 null h 0 1
+start 1 1 a 0 1 n null 0 0
+start 1 0 null 7 2 n h 0 0
+lock
+hidden
+start 1 0 a 8 2 null null 0 1
+shown 1 1
+shown 0 0
+shown 1 0
+start 0 0 a 0 1 null null 1 1
+lock
+start 1 0 a 8 1 null null 0 1
+start 0 0 a 8 1 n h 0 1
+start 1 0 a 7 2 null null 0 1
+start 1 1 a -1 1 null null 1 0
+start 0 0 b 0 1 null null 1 1
+shown 0 1
+start 1 0 a 7 1 null null 1 1
+shown 0 1
+shown 0 1
+start 0 0 a -1 1 null h 0 1
+shown 0 1
+shown 1 1
+start 1 1 b -1 1 n h 1 1
+shown 1 1
+start 0 0 null 0 1 n h 0 1
+start 0 0 b 7 1 null null 0 1
+start 0 0 a 0 1 n h 0 0
+shown 1 1
+shown 0 1
+shown 1 0
+start 0 0 a 7 1 null null 0 1
+start 0 0 null 7 1 n null 0 1
+lock
+start 1 0 b 0 1 n null 0 1
+start 0 0 a 8 1 null null 0 0
+shown 0 1
+start 1 1 b 7 1 null h 1 0
+start 1 0 a 7 1 n h 0 1
+shown 0 0
+lock
+hidden
+shown 0 0
+lock
+start 1 0 a 8 1 n h 1 0
+lock
+shown 0 0
+start 0 0 a 8 1 n h 0 1
+lock
+start 1 0 a -1 1 null h 0 0
+start 1 0 a 0 1 n null 0 1
+start 1 0 b 7 1 null null 0 0
+lock
+start 1 0 a 0 1 null h 1 0
+shown 1 1
+shown 0 1
+start 0 0 null 0 1 null null 0 1
+hidden
+shown 1 1
+start 1 0 null -1 2 null h 0 0
+lock
+start 1 1 a -1 1 n null 0 1
+lock
+shown 0 1
+start 1 0 a 0 1 null h 0 0
+start 1 0 b 7 1 n h 0 0
+shown 0 0
+start 0 0 a -1 1 null null 0 1
+start 1 0 a 8 1 null h 0 0
+start 1 0 a 7 2 null null 0 0
+start 0 0 a 7 1 n null 0 1
+start 1 0 a 7 1 null h 1 0
+lock
+lock
+start 0 0 b -1 1 null null 0 1
+shown 1 0
+shown 0 1
+start 1 0 a 8 1 null h 0 1
+start 1 0 a 0 1 null h 0 1
+start 1 0 a 7 1 null null 0 0
+start 0 1 b 7 1 null h 0 0
+start 1 1 a 7 1 n null 0 0
+start 1 0 a 7 1 null h 1 0
+lock
+shown 1 0
+lock
+start 1 0 a 0 1 null null 0 1
+lock
+shown 0 0
+start 1 0 a 8 1 n null 0 1
+hidden
+start 0 0 a 7 1 null null 1 1
+shown 0 1
+start 1 0 a 7 1 null h 0 0
+start 1 1 a 7 2 n h 0 0
+start 1 0 a -1 1 n null 0 1
+lock
+lock
+shown 1 0
+lock
+hidden
+start 0 0 null -1 1 n null 0 0
+start 1 1 b -1 2 n h 0 0
+hidden
+lock
+start 0 0 a 7 2 null h 0 0
+shown 0 1
+start 1 0 a 7 1 null h 0 1
+start 1 0 a 7 1 null null 0 1
+start 1 0 a 7 1 null null 1 1
+lock
+start 1 1 null 0 2 null null 0 1
+start 1 1 a 7 1 n null 1 0
+start 1 0 a 7 1 n null 0 1
+shown 0 1
+hidden
+start 1 1 a 0 1 null null 0 0
+start 1 1 a -1 1 null null 0 1
+shown 0 0
+start 0 0 a 8 1 n null 0 1
+start 1 1 a 0 1 n null 0 1
+shown 0 0
+start 1 0 a 8 1 n null 0 0
+shown 0 0
+start 1 0 b 7 1 null h 0 1
+start 1 0 a -1 1 n null 1 1
+start 1 1 a 8 2 n null 1 1
+start 1 0 a 8 1 null null 0 1
+start 1 0 null 7 1 null h 0 0
+start 1 0 b 7 1 n h 0 1
+lock
+shown 1 0
+shown 0 0
+start 0 1 a 7 1 null h 1 1
+shown 0 0
+shown 1 1
+start 0 1 a 8 1 null h 0 1
+start 1 1 b -1 1 n null 0 1
+lock
+start 0 0 b 7 1 null null 0 0
+shown 0 0
+start 1 0 a 7 1 null h 0 0
+start 0 1 a 7 2 n h 1 1
+start 0 0 a 7 1 n h 0 0
+hidden
+shown 0 0
+start 0 0 b 7 1 n null 0 0
+start 0 0 a 7 1 null null 0 0
+start 1 0 a 0 1 n null 0 0
+lock
+start 1 0 a -1 1 null null 0 1
+lock
+shown 0 0
+start 1 0 null 7 1 null null 0 0
+start 1 0 a 7 1 n null 0 0
+lock
+start 1 1 a 0 2 null null 1 1
+hidden
+lock
+shown 0 0
+shown 0 0
+shown 1 0
+shown 0 1
+start 1 0 a 7 1 n null 0 1
+shown 0 0
+shown 1 0
+start 1 0 null 7 1 n null 0 0
+start 0 1 a 8 2 null h 1 1
+start 1 0 a 7 2 null h 0 0
+start 1 0 a 7 1 null null 0 0
+shown 0 1
+start 0 0 null 8 2 null null 1 0
+shown 1 1
+lock
+start 0 1 null 0 1 n h 0 1
+shown 1 1
+start 1 0 a -1 1 null null 0 0
+lock
+lock
+start 1 0 a 8 1 null h 0 1
+start 1 0 a 7 1 n null 1 1
+start 1 0 a 7 2 null null 0 0
+start 1 0 a 8 1 null null 0 0
+start 0 0 a 0 2 n h 0 0
+lock
+start 1 1 a 0 1 null null 0 1
+start 0 0 a -1 1 null h 1 1
+lock
+hidden
+start 1 0 a 8 1 null h 0 0
+start 0 1 a -1 2 null null 1 0
+shown 1 0
+start 1 0 a 0 1 n null 0 1
+start 1 0 null 8 1 null null 0 0
+start 1 1 a 7 1 null null 0 1
+lock
+start 1 0 a 7 1 n h 0 1
+shown 0 1
+hidden
+start 0 0 a 8 1 null h 0 1
+start 1 0 a -1 1 null h 0 1
+start 1 0 null 8 1 n h 0 0
+shown 1 0
+start 1 0 a 7 1 n h 0 0
+shown 0 0
+start 1 0 a 7 1 n null 0 0
+start 0 0 a 7 1 null null 0 1
+start 1 0 a 7 1 null null 0 0
+shown 0 1
+shown 0 1
+shown 1 1
+start 0 0 b 0 1 null h 0 0
+start 1 0 a 8 2 null null 1 1
+lock
+start 1 1 a 8 1 null h 0 0
+start 1 1 a 8 1 null h 0 1
+lock
+start 1 0 a 8 1 n null 0 0
+start 0 1 b 7 2 null h 1 1
+start 1 0 a -1 2 null null 0 1
+shown 1 0
+start 0 0 a 0 1 n h 0 1
+hidden
+start 1 0 a 8 2 null h 0 1
+shown 0 0
+shown 0 1
+start 0 1 null 8 1 null null 0 0
+shown 0 0
+start 0 1 a 0 1 null h 0 1
+start 1 0 null 7 2 null null 0 1
+start 1 1 a 7 1 null null 0 0
+start 0 0 a 7 1 null null 0 1
+start 0 0 a 8 1 null null 1 0
+hidden
+start 1 0 a 7 1 null null 0 1
+start 1 0 b -1 2 n null 1 0
+shown 1 1
+start 1 0 a 8 2 n h 0 0
+start 1 1 a 0 1 null null 0 1
+start 1 0 a 7 1 null null 0 1
+shown 1 0
+start 1 0 a 7 1 null h 0 0
+lock
+start 1 1 null 7 1 n h 0 1
+start 1 0 a 7 1 null h 0 1
+start 1 0 null 7 1 null null 0 1
+shown 0 0
+start 0 0 null 7 1 null null 0 0
+lock
+start 1 0 a 7 1 null h 0 1
+shown 1 1
+start 1 0 a 7 1 null null 0 0
+start 1 1 a -1 1 null h 1 1
+start 1 0 null 0 1 n h 0 1
+shown 0 1
+start 1 0 a -1 2 null null 0 1
+lock
+shown 1 1
+start 1 0 b -1 2 null h 0 1
+shown 0 0
+start 1 0 null -1 2 null null 1 0
+start 0 0 a 8 1 null null 1 0
+start 1 1 a 7 1 null null 0 1
+start 1 0 a 0 2 null h 0 0
+shown 0 0
+shown 1 1
+start 0 1 null 7 2 null null 0 1
+shown 0 1
+hidden
+lock
+shown 1 0
+shown 1 0
+shown 0 0
+shown 0 0
+shown 0 0
+start 0 0 a 7 2 null h 0 0
+hidden
+start 1 0 a -1 1 n null 0 0
+start 1 1 a 7 2 n null 0 0
+start 1 0 null 8 1 n null 0 1
+start 1 0 a 0 1 n null 0 1
+shown 0 1
+hidden
+start 0 1 a 7 2 null null 0 1
+shown 0 0
+start 1 0 null 7 1 n null 0 1
+start 1 0 null 8 1 null h 0 0
+start 1 1 a 8 1 n h 0 1
+start 1 1 b 7 2 null null 0 0
+start 1 0 a 7 1 null h 1 1
+start 0 1 b 7 1 null null 0 0
+shown 0 1
+shown 0 0
+lock
+shown 0 1
+start 1 1 a 8 2 null null 1 1
+start 1 0 a 8 2 n null 0 1
+lock
+start 1 1 a 0 1 n null 0 1
+hidden
+start 1 0 a 8 1 n null 0 1
+shown 1 1
+start 0 0 a -1 1 null null 1 1
+start 1 0 a 0 2 n null 0 0
+start 1 0 b 7 1 null null 0 0
+lock
+start 0 0 a 7 1 null null 0 1
+lock
+start 1 0 a 0 1 null null 0 1
+lock
+start 1 0 null 0 1 n null 0 1
+start 1 0 a -1 1 null null 1 1
+start 1 0 a -1 1 null h 0 0
+start 1 0 null 8 1 null null 0 0
+shown 1 0
+start 1 1 b 7 1 null null 0 0
+lock
+start 0 1 a 7 1 n null 0 0
+start 1 0 b 7 1 null null 0 0
+start 1 0 a 0 1 null h 0 1
+start 1 0 a 0 2 n null 0 1
+shown 0 1
+start 1 1 a 8 1 null h 0 1
+start 1 0 null 0 2 null null 0 1
+start 1 0 a 8 2 null null 0 0
+shown 1 0
+lock
+hidden
+hidden
+shown 0 0
+lock
+lock
+start 0 0 null 7 1 null null 0 0
+start 1 0 a 8 2 n null 0 1
+lock
+start 1 0 a 0 1 null null 1 0
+start 1 0 a 7 1 n null 1 0
+start 1 0 a -1 1 n null 0 0
+shown 0 1
+shown 0 1
+start 0 1 b -1 1 null null 0 1
+lock
+lock
+start 1 0 b 7 1 null null 0 1
+start 1 1 null -1 2 null null 0 0
+lock
+start 0 0 a 8 2 n h 1 1
+shown 0 1
+start 1 0 a 7 1 null h 0 1
+lock
+start 0 0 a 0 1 n null 0 0
+start 1 0 a 0 1 null h 0 0
+shown 0 1
+lock
+start 1 0 b 7 1 null h 0 1
+shown 1 1
+start 0 0 a 7 1 n h 0 0
+start 1 0 a 7 1 n h 0 0
+lock
+start 0 0 b -1 1 null null 0 0
+lock
+shown 0 0
+start 0 1 b 7 1 null null 0 0
+hidden
+hidden
+shown 0 1
+lock
+shown 0 1
+shown 1 1
+hidden
+start 0 0 a 8 1 null null 0 0
+start 1 0 a 8 1 null null 0 1
+start 1 0 a 7 2 null null 0 1
+start 1 0 null 7 1 null null 0 0
+lock
+shown 0 0
+hidden
+lock
+start 1 0 a 7 1 null null 0 1
+start 1 0 a 8 1 n null 0 0
+shown 1 1
+start 0 0 null 0 2 null null 0 0
+shown 0 0
+lock
+start 1 0 a 7 1 n null 1 0
+lock
+start 1 0 null 7 1 null null 0 1
+start 1 0 a 8 1 null null 0 1
+start 1 0 b 7 1 null null 0 1
+hidden
+lock
+start 0 0 a 0 2 n null 1 0
+shown 1 1
+start 1 1 a 0 2 null null 0 0
+hidden
+shown 1 1
+hidden
+shown 1 1
+lock
+start 1 0 a 7 1 null null 0 0
+hidden
+lock
+shown 1 1
+lock
+start 1 1 b 7 1 null h 1 0
+shown 0 1
+start 1 0 a 7 1 null null 0 0
+lock
+start 1 0 a 8 2 n h 0 1
+shown 1 0
+start 1 0 a 0 1 n null 0 1
+hidden
+shown 1 1
+start 1 0 null 0 1 null null 0 1
+hidden
+shown 0 0
+start 1 0 a 8 2 null null 0 0
+lock
+start 1 0 a 0 1 null h 0 1
+start 1 0 a -1 1 n h 0 1
+shown 0 1
+start 1 0 a -1 1 null null 1 0
+start 0 0 a 7 1 null h 0 1
+start 1 0 a 0 1 n null 0 1
+start 1 0 a 7 2 n null 0 0
+start 0 1 a 7 1 null null 0 1
+shown 1 1
+shown 0 1
+start 1 0 null -1 1 null null 0 0
+shown 1 0
+start 0 0 null -1 2 n null 0 1
+hidden
+shown 1 1
+hidden
+shown 1 0
+shown 1 0
+lock
+lock
+start 1 0 a 0 1 null null 0 0
+shown 1 1
+hidden
+hidden
+shown 0 0
+shown 0 1
+lock
+hidden
+shown 0 1
+start 1 0 a 7 1 n null 0 0
+start 1 0 a 0 2 null h 0 1
+start 1 0 null 7 1 null h 0 1
+start 1 0 a 0 1 null null 0 1
+hidden
+lock
+lock
+start 0 0 a 7 1 null h 1 1
+lock
+start 0 0 b 7 2 null h 0 0
+start 1 0 null 7 2 null h 0 0
+lock
+lock
+start 1 0 a 8 1 null null 1 1
+shown 0 0
+start 1 0 b -1 2 null h 0 1
+start 1 0 a -1 2 null null 0 1
+lock
+shown 1 0
+start 0 1 a 7 2 null h 1 1
+shown 0 1
+hidden
+lock
+lock
+start 0 0 a -1 2 null h 1 1
+start 0 0 a 7 1 n null 0 0
+start 0 0 a 0 1 null null 0 1
+start 0 0 a 7 1 null null 0 0
+shown 1 1
+start 1 0 a 7 1 n null 1 1
+start 0 0 a -1 1 null h 0 0
+lock
+start 0 0 null 0 1 n null 0 0
+start 1 1 a 0 1 null null 0 1
+lock
+lock
+shown 1 1
+start 1 0 a 7 1 null null 0 1
+hidden
+hidden
+lock
+start 1 0 null 8 1 null null 0 1
+start 0 0 a -1 1 n null 0 0
+lock
+shown 1 0
+shown 0 0
+start 1 0 a 7 1 n h 0 0
+shown 0 0
+start 1 0 a 7 1 null h 0 1
+start 0 0 b 7 2 null null 0 1
+shown 0 1
+lock
+start 1 0 b -1 1 n null 0 0
+lock
+start 1 1 b 8 1 n null 0 0
+shown 0 0
+start 1 0 a 7 1 null null 1 1
+lock
+start 1 0 a 7 1 n h 0 0
+lock
+shown 1 0
+start 0 1 a -1 1 n null 1 0
+lock
+start 1 0 a 7 1 null null 0 1
+start 1 1 a 0 1 null null 1 1
+start 1 0 b 0 1 null null 0 1
+start 1 0 null 7 1 null null 0 0
+shown 0 0
+lock
+shown 1 0
+hidden
+start 1 1 b 7 1 n null 0 1
+lock
+start 1 0 a 0 2 null null 0 0
+start 0 0 a 7 1 n null 0 1
+start 0 0 a 0 2 n null 0 1
+shown 1 1
+lock
+shown 0 1
+start 1 0 a 7 1 null null 0 0
+shown 1 1
+shown 1 0
+start 0 0 null 0 1 null null 0 0
+start 1 0 a 7 1 null null 1 0
+lock
+start 0 1 a 7 2 null h 0 1
+start 0 0 a 0 1 null null 0 1
+shown 1 0
+lock
+shown 0 1
+start 1 1 a 8 1 null h 0 0
+start 0 1 a 8 2 n null 0 1
+shown 1 0
+start 1 1 a -1 1 null h 0 0
+start 0 0 null 8 1 n null 0 1
+start 0 0 a 7 2 null null 0 1
+start 0 1 a 7 1 n null 0 0
+lock
+shown 1 1
+lock
+shown 1 1
+start 0 0 b 0 1 null null 0 0
+hidden
+shown 0 1
+start 1 0 a -1 1 null null 0 0
+start 0 0 a 7 2 n null 0 1
+shown 0 0
+start 0 0 a 7 1 null null 0 0
+start 0 0 a 8 1 null null 0 1
+shown 0 0
+start 0 1 null 0 1 n null 0 1
+hidden
+start 1 1 a 7 1 null null 1 0
+lock
+lock
+lock
+start 0 0 a 7 2 n null 1 0
+shown 1 1
+shown 1 0
+start 1 0 b 7 2 n null 0 1
+shown 1 1
+lock
+lock
+shown 0 1
+shown 0 1
+hidden
+start 1 1 a -1 2 n null 0 0
+shown 1 0
+shown 0 1
+start 1 0 a 0 1 null null 0 0
+start 1 0 a -1 1 null null 0 1
+start 0 0 a 8 2 null h 0 0
+start 0 0 a 7 1 n null 0 1
+lock
+start 1 1 a 7 1 null null 0 1
+start 1 1 a -1 1 null h 1 0
+shown 0 0
+shown 0 0
+start 0 0 b -1 1 n null 1 0
+shown 0 1
+lock
+shown 0 0
+start 0 0 a 8 1 n h 0 1
+start 0 1 null 8 2 n h 0 1
+hidden
+start 0 0 a 7 1 null null 0 1
+shown 1 0
+start 1 1 b 7 2 null null 0 1
+lock
+start 1 0 a 8 1 n h 0 1
+start 1 0 a -1 1 null null 0 1
+start 0 0 a 7 1 n null 0 1
+shown 0 0
+start 1 0 a -1 1 null null 1 0
+start 1 0 a 7 1 null null 0 1
+shown 1 0
+shown 0 0
+lock
+start 1 1 b 0 2 null h 0 1
+start 1 0 a 7 1 null null 0 0
+start 1 0 a -1 1 null null 0 0
+hidden
+start 1 0 a 0 1 n null 0 1
+start 1 1 a 0 1 null null 1 0
+hidden
+start 1 1 null -1 2 null h 1 1
+start 0 0 a 8 1 null h 0 1
+lock
+start 1 1 a 7 1 n null 1 1
+start 0 1 a 7 1 null h 0 1
+start 0 0 a 7 1 n null 0 0
+start 1 0 a 0 1 null null 1 1
+shown 1 0
+shown 1 1
+start 0 0 a 7 1 null null 0 0
+start 0 1 b 0 1 n null 0 0
+lock
+start 1 0 a -1 1 null h 0 1
+start 0 0 a 7 2 n h 0 0
+start 0 0 b 8 1 null h 0 0
+start 1 0 a 8 1 null null 0 0
+shown 0 0
+shown 1 1
+start 0 0 a -1 1 n null 1 0
+shown 1 1
+lock
+shown 1 0
+start 1 0 a -1 1 null h 0 0
+shown 0 0
+lock
+lock
+start 0 1 a 8 1 n h 0 0
+shown 0 1
+start 1 0 a 0 1 null null 0 0
+start 0 0 a 7 1 null null 0 1
+lock
+start 0 0 a 7 1 null h 0 1
+lock
+start 0 1 a 8 1 n null 0 0
+start 1 0 a 7 1 n h 0 1
+start 1 0 b 8 1 null h 1 1
+shown 1 1
+hidden
+start 1 0 a -1 1 null null 0 0
+hidden
+start 1 0 a -1 1 n null 0 0
+shown 0 0
+lock
+lock
+start 1 0 b 8 1 n h 0 1
+lock
+start 1 0 a 7 2 n h 0 1
+shown 0 1
+lock
+start 0 1 a 0 2 null null 0 0
+lock
+start 0 0 a 8 1 null h 0 0
+start 1 1 null 7 1 null null 1 1
+start 0 0 b 0 2 n h 1 0
+hidden
+lock
+shown 0 0
+start 1 0 a 0 1 n null 0 0
+start 1 0 a 0 1 n h 0 1
+shown 1 1
+lock
+shown 1 1
+start 1 0 a 8 1 n h 0 0
+lock
+start 1 0 a 7 1 n null 0 0
+start 0 1 b -1 2 n null 0 1
+shown 1 0
+start 1 1 b 0 1 null null 0 0
+start 1 1 a 7 1 null null 0 0
+start 0 0 b 7 2 null null 0 0
+start 0 0 a 0 1 null null 0 0
+start 1 0 null 8 2 null null 1 1
+start 0 0 b 7 1 null null 0 1
+lock
+lock
+start 1 0 a 7 1 null null 0 0
+start 1 1 a 8 1 null null 0 1
+hidden
+shown 0 0
+start 1 0 a 7 1 n null 1 0
+lock
+lock
+start 1 1 a 7 1 n null 0 1
+shown 1 1
+shown 1 0
+start 1 1 a 8 1 n null 0 1
+shown 0 0
+shown 0 0
+lock
+start 1 1 a 7 1 null null 0 0
+shown 1 1
+shown 0 1
+start 1 1 a 7 1 n h 0 1
+hidden
+start 0 0 a 7 1 n null 0 0
+shown 1 0
+lock
+shown 1 1
+start 1 0 a 7 1 n null 0 1
+start 1 0 a 7 1 n null 0 0
+lock
+lock
+start 1 0 a -1 1 n null 0 0
+lock
+start 1 0 a 8 1 null null 0 0
+start 0 0 a 7 1 n h 0 0
+start 1 0 b 7 2 null null 0 1
+shown 0 1
+shown 0 1
+start 1 0 a 7 1 null null 0 0
+start 0 0 null 8 2 null null 1 1
+shown 0 1
+shown 0 0
+hidden
+start 1 0 a 0 1 n null 0 0
+start 0 0 null 7 1 null null 0 0
+start 0 1 a 7 1 null null 0 1
+lock
+start 1 1 b 7 2 null h 0 0
+start 1 0 a 0 1 n null 0 1
+start 1 0 a -1 1 n h 1 1
+start 0 0 b 8 1 n null 1 1
+lock
+start 1 0 a 0 1 null null 1 0
+shown 1 0
+lock
+start 1 0 a 0 1 n null 0 1
+start 0 0 a 7 1 n null 0 1
+start 1 0 a 7 1 null null 0 0
+shown 0 0
+lock
+hidden
+shown 1 1
+start 1 0 a 7 1 null null 1 0
+shown 1 0
+hidden
+hidden
+start 0 0 a 7 1 n null 0 0
+start 0 1 a 0 2 null h 0 0
+start 1 0 a 8 2 n h 0 1
+shown 1 0
+lock
+start 0 0 a 0 1 null null 0 1
+start 0 0 a 0 1 null h 0 1
+start 1 0 a -1 2 null h 0 1
+start 1 0 a 7 2 n null 0 1
+hidden
+start 1 0 a 8 1 null h 1 0
+start 0 0 a 8 1 n null 1 1
+lock
+start 1 0 null 0 1 null h 0 0
+start 1 0 a 7 2 null null 0 0
+start 1 1 a 0 1 n h 0 1
+hidden
+shown 0 1
+shown 1 1
+shown 0 1
+hidden
+start 1 0 a 0 1 n null 0 1
+start 0 1 b 0 2 null h 0 0
+start 0 0 a 7 1 null h 0 1
+start 1 0 a 7 1 null null 1 0
+start 0 0 null 0 1 null null 0 1
+hidden
+start 1 0 a 0 1 null null 0 0
+lock
+start 0 1 a -1 1 null null 0 1
+start 0 1 a 7 1 null null 0 1
+start 0 0 b 0 1 n null 1 1
+lock
+hidden
+lock
+lock
+shown 1 1
+lock
+shown 0 0
+start 0 1 a 8 2 null h 1 1
+start 1 1 a 0 1 n null 1 1
+start 1 0 a -1 1 null null 0 0
+lock
+lock
+start 1 0 null 7 1 n null 0 0
+lock
+start 1 0 a 7 1 n h 0 0
+start 1 1 a 8 2 null null 0 0
+shown 1 1
+start 1 0 a 0 2 n null 0 1
+start 1 1 a 7 1 null null 0 1
+shown 0 1
+lock
+start 1 0 null 7 1 null h 1 0
+hidden
+start 1 1 null -1 1 n null 0 0
+start 1 0 a 0 2 null null 0 0
+hidden
+start 1 1 b 7 1 null h 0 0
+lock
+start 0 1 a 0 1 n h 1 1
+start 1 1 null 7 1 null null 0 0
+shown 1 1
+start 1 0 b 7 1 null null 1 1
+start 0 0 b 8 1 n null 0 1
+start 1 0 b 8 1 null null 0 0
+start 1 1 b 8 2 null null 1 0
+lock
+lock
+lock
+start 1 0 a 7 1 null null 0 0
+shown 0 1
+start 0 0 null 0 1 null null 0 1
+start 1 1 a -1 1 null h 0 1
+start 0 0 null 8 1 null null 0 0
+start 0 0 a 8 2 n null 0 1
+start 1 0 a 7 1 null null 0 0
+lock
+lock
+shown 1 1
+lock
+lock
+shown 0 0
+hidden
+shown 1 0
+start 1 0 a -1 1 null null 0 1
+start 1 0 a -1 1 null h 0 0
+shown 1 1
+shown 1 0
+lock
+start 0 1 a 8 1 n h 0 0
+hidden
+start 1 1 a 7 1 n null 0 1
+lock
+shown 1 1
+lock
+start 1 0 b 0 2 n h 0 1
+start 1 1 b 0 1 null h 0 0
+shown 0 1
+lock
+start 1 0 null 7 1 null null 0 0
+start 1 0 a 0 1 null h 0 0
+shown 1 0
+start 0 1 a 7 1 n null 0 1
+start 0 0 a 7 1 null h 0 1
+start 1 0 a 8 1 null null 0 0
+shown 1 0
+start 1 1 b 8 1 null null 0 1
+start 0 0 a 8 1 null h 0 0
+start 1 1 a 8 2 null h 1 0
+shown 0 1
+shown 0 0
+lock
+hidden
+lock
+lock
+start 1 0 a 7 1 null h 0 1
+shown 1 0
+shown 1 0
+start 1 0 a 7 1 null null 0 1
+start 1 0 null -1 1 n null 0 1
+start 1 1 a 0 1 null null 0 0
+start 1 0 b 8 2 null null 1 0
+start 1 1 a -1 1 null null 0 0
+start 1 0 a -1 1 null h 0 0
+start 1 0 a -1 2 null null 0 0
+start 1 0 a 8 1 null null 0 0
+shown 0 0
+lock
+start 1 1 a 8 2 null null 1 1
+lock
+start 0 0 null -1 1 n null 0 0
+start 0 0 a 7 2 null h 0 1
+start 1 0 a 0 1 null null 0 0
+start 1 0 a 7 1 n null 0 1
+start 0 0 a -1 1 null null 0 1
+start 0 0 a 7 1 n h 0 1
+start 1 0 a 7 2 n null 0 1
+shown 0 0
+start 0 0 a 8 1 null null 0 1
+start 0 0 b 8 2 n h 1 1
+start 0 0 a 8 2 null h 0 0
+start 0 0 a -1 1 null null 0 0
+start 0 0 a -1 1 n null 0 1
+start 1 0 a 8 2 null null 0 1
+shown 0 0
+start 0 0 b 7 1 null h 1 0
+start 0 0 a 7 2 n h 0 1
+start 1 1 b 7 2 n null 0 1
+start 1 1 null 8 1 n h 0 1
+start 1 0 a 0 2 n null 0 0
+lock
+start 1 0 null -1 1 null h 0 1
+start 1 1 null -1 2 null null 0 1
+start 0 0 b 7 1 null h 1 1
+hidden
+lock
+start 1 0 a 7 1 null null 0 1
+shown 0 0
+shown 1 0
+start 1 0 b -1 1 null null 0 1
+hidden
+start 1 0 a 7 2 n null 1 1
+start 1 0 b -1 1 null null 0 0
+start 1 0 a 0 1 null null 0 1
+start 1 1 b 7 2 null null 0 1
+shown 0 1
+shown 1 0
+shown 1 0
+start 1 0 null 7 2 null null 0 0
+start 1 0 a 0 1 n h 0 0
+start 0 1 a 0 1 null null 0 0
+lock
+lock
+shown 1 1
+start 1 0 a 7 2 null null 0 1
+start 1 0 null 0 2 null null 0 1
+lock
+shown 0 1
+start 1 0 a 8 1 null null 0 1
+start 1 1 a 0 1 null null 0 0
+shown 0 0
+shown 0 0
+lock
+start 1 0 null -1 1 null null 1 1
+start 1 0 a 0 1 n null 0 0
+start 1 1 a 0 2 n h 1 0
+shown 0 0
+start 0 0 a 8 1 null null 1 1
+start 0 0 null -1 1 null h 1 1
+start 0 0 a 0 1 n h 0 0
+start 0 0 a 7 1 null null 1 0
+start 1 0 b -1 1 null null 1 0
+start 1 0 a 0 1 null null 1 0
+lock
+lock
+start 0 1 a 7 1 null null 1 1
+start 1 0 a 0 1 null null 1 1
+start 0 0 a 7 2 null null 0 1
+lock
+start 1 1 null 0 1 n h 0 0
+start 1 0 b -1 1 null null 0 0
+start 1 0 a 0 2 null h 1 1
+start 1 0 b 7 1 n h 1 0
+shown 0 1
+lock
+start 0 0 a 0 2 null null 0 1
+shown 1 1
+start 1 0 a 7 1 n null 0 0
+start 1 1 b 7 2 null null 0 1
+start 1 0 b 8 2 null null 0 0
+hidden
+start 1 0 b 8 2 null h 0 1
+start 0 0 a 0 1 n h 1 0
+lock
+start 1 0 null 7 1 null null 1 0
+shown 0 0
+shown 1 0
+shown 1 0
+start 1 0 a 8 1 null h 0 0
+start 1 1 a 8 2 n h 0 0
+start 0 0 a 8 2 n h 0 0
+shown 0 1
+start 0 0 a 7 2 null null 1 0
+start 1 1 a 7 1 null null 0 0
+start 1 1 a -1 1 n h 0 0
+start 1 1 a 8 1 null null 1 1
+start 1 0 a -1 1 n null 1 0
+shown 1 1
+start 0 0 a 0 2 null h 1 1
+lock
+shown 0 0
+lock
+hidden
+start 1 0 a 7 1 n null 0 1
+start 0 0 a 0 1 null h 1 1
+start 1 1 a 7 1 null null 0 0
+hidden
+start 1 0 a 7 1 n h 0 1
+hidden
+start 0 0 a 7 1 null h 0 1
+shown 1 0
+start 1 0 a 8 1 null null 0 1
+start 0 0 a 0 1 null null 0 0
+lock
+hidden
+shown 0 1
+start 1 0 b 8 1 null null 0 0
+hidden
+start 1 1 a 8 1 null h 1 0
+start 1 0 a 8 1 null null 0 0
+start 1 0 a 7 1 null null 0 1
+start 1 0 null 7 1 null h 0 1
+start 1 0 a -1 1 n null 0 1
+start 0 0 a 8 1 null null 1 0
+start 1 0 null 8 1 n h 0 0
+shown 0 1
+start 0 0 a 7 1 n null 0 0
+lock
+lock
+start 1 0 null 7 1 null null 1 0
+shown 1 1
+shown 1 1
+start 1 1 a 0 1 null h 0 1
+shown 0 0
+start 0 0 a -1 1 null h 0 0
+start 1 0 null -1 1 n null 0 1
+start 1 0 null 7 1 null null 0 0
+start 1 0 a 7 1 n null 0 0
+start 0 0 a 7 1 null null 1 0
+shown 0 0
+start 1 0 a 8 2 null null 0 0
+hidden
+lock
+start 1 1 a 7 2 null null 0 0
+lock
+shown 1 0
+shown 1 1
+start 1 0 a 0 1 null null 1 1
+start 1 0 null -1 1 null null 0 0
+hidden
+start 1 0 a -1 1 null null 0 0
+shown 1 0
+shown 0 1
+hidden
+start 1 1 null -1 1 n null 0 1
+start 1 1 a 8 1 null h 0 1
+shown 1 1
+hidden
+shown 0 1
+start 1 0 a 7 2 null null 0 1
+shown 0 1
+start 0 1 b -1 1 null h 0 0
+start 1 1 a 7 1 null h 0 1
+hidden
+lock
+start 1 0 a 7 1 n h 0 0
+shown 0 0
+lock
+hidden
+shown 1 0
+shown 1 1
+lock
+shown 0 0
+start 0 0 b 7 1 null null 1 1
+lock
+lock
+start 0 0 a 0 1 null h 0 0
+lock
+start 0 0 a 7 1 null null 0 0
+shown 1 0
+start 1 0 a 7 1 n h 0 1
+start 1 1 a 7 1 null h 0 1
+start 0 0 null 7 1 null h 0 1
+lock
+lock
+lock
+start 0 1 a -1 1 null null 1 0
+start 1 0 a 7 1 null h 1 0
+shown 0 0
+shown 1 0
+lock
+shown 1 0
+start 0 1 a 8 1 n null 0 0
+shown 0 0
+start 1 0 null 7 1 n null 1 0
+shown 0 0
+lock
+hidden
+hidden
+start 0 0 a 0 1 n null 0 0
+lock
+start 1 0 a 0 1 n null 0 0
+start 1 1 a 0 1 n h 0 1
+shown 0 1
+hidden
+start 1 0 a 0 1 n h 1 0
+lock
+shown 0 0
+start 1 1 a 0 1 null h 1 1
+lock
+shown 1 0
+lock
+lock
+start 0 1 a 8 1 null null 0 1
+lock
+start 0 1 a 7 1 n null 0 0
+start 0 0 b 8 2 null null 0 0
+shown 0 0
+start 1 0 a 7 1 n h 0 0
+lock
+hidden
+start 0 0 b -1 1 null null 0 0
+start 1 0 a 7 2 null null 0 0
+hidden
+shown 0 1
+shown 1 0
+shown 1 1
+start 1 0 a 7 2 null null 0 1
+shown 0 0
+shown 1 1
+start 0 0 a 7 1 n null 0 0
+lock
+start 0 0 a 8 1 null h 0 1
+lock
+start 1 0 a -1 2 null h 1 0
+shown 0 1
+start 1 0 a 7 1 null h 1 0
+start 0 0 a 7 1 n null 0 1
+start 1 1 b 0 2 null h 0 1
+hidden
+start 0 0 b 7 1 null h 0 1
+start 1 1 a 7 1 null null 0 0
+start 1 0 a 8 1 n null 0 0
+start 1 0 a -1 1 null h 0 0
+start 0 0 a 7 1 null null 0 0
+hidden
+start 1 0 a 0 1 null null 0 1
+lock
+start 0 0 a -1 1 n null 1 1
+lock
+hidden
+shown 1 1
+start 1 0 b 7 1 null h 0 0
+start 1 0 b 7 1 null null 0 0
+start 0 0 null 8 1 null null 0 1
+lock
+start 1 1 null 7 1 n null 1 1
+shown 1 1
+lock
+start 0 0 b 0 2 n null 0 1
+start 0 0 a 7 1 null null 0 0
+shown 0 1
+start 0 1 b 0 2 null h 0 0
+shown 0 0
+hidden
+shown 1 1
+start 1 0 null 7 1 null null 1 0
+shown 1 0
+shown 1 1
+shown 1 1
+shown 0 0
+shown 0 0
+start 0 0 a -1 1 null null 0 0
+shown 1 1
+start 0 0 a 0 2 null null 0 0
+shown 1 0
+start 0 0 null -1 1 n null 0 1
+hidden
+shown 1 0
+lock
+start 1 0 a 7 1 null null 1 0
+shown 0 1
+hidden
+start 1 0 a 7 2 n null 0 1
+hidden
+lock
+start 0 1 null 0 1 null null 0 1
+shown 1 0
+shown 0 1
+hidden
+start 0 0 b 0 1 null h 0 0
+start 1 1 a 7 1 null null 1 0
+shown 0 0
+start 1 1 a 7 2 null null 0 0
+start 1 0 a 8 1 null null 0 1
+shown 1 0
+hidden
+start 0 0 a 0 2 null null 1 0
+start 0 0 b 0 1 null null 0 0
+shown 1 0
+start 0 0 null 8 2 null h 0 1
+lock
+start 0 0 a 7 1 n null 1 0
+start 0 0 null 7 2 null null 0 0
+start 1 0 null 0 1 null null 0 0
+start 1 0 null 0 1 null null 0 0
+start 1 0 a 7 1 null null 0 0
+shown 0 1
+start 1 0 b 8 1 n null 0 1
+shown 1 1
+lock
+shown 0 0
+shown 0 0
+start 1 0 null -1 1 n null 0 1
+lock
+shown 0 0
+shown 0 0
+shown 1 0
+start 0 0 a 7 1 null null 0 0
+shown 1 0
+start 0 1 null 8 2 null h 1 1
+shown 1 0
+shown 0 1
+start 1 0 a 7 2 null null 0 0
+start 1 0 a 0 2 null null 0 1
+start 1 0 a 0 1 null null 1 0
+hidden
+lock
+hidden
+start 0 0 a 0 1 null h 0 1
+shown 1 1
+lock
+start 1 0 a 7 1 n null 1 0
+start 0 0 null 7 1 n null 0 0
+lock
+start 1 1 a -1 1 n null 1 1
+lock
+start 1 0 a 0 1 null null 0 0
+lock
+start 0 1 a 8 2 n null 0 1
+start 0 0 a 7 1 null h 1 1
+start 0 0 a 7 1 n null 0 0
+start 1 0 a 0 1 null null 0 0
+shown 0 1
+hidden
+start 1 1 null 7 1 n h 1 0
+start 0 0 null -1 2 n h 0 1
+lock
+hidden
+shown 1 0
+start 1 0 b 8 2 null null 0 1
+start 0 0 a 7 1 null null 0 0
+shown 0 1
+start 1 0 a 8 2 null null 1 0
+shown 1 0
+shown 0 0
+shown 0 1
+start 1 0 a 7 1 n null 1 1
+start 1 0 a -1 1 null null 0 0
+start 0 0 a -1 2 n null 0 1
+lock
+start 0 0 null 8 2 n null 0 0
+lock
+start 0 0 a 0 1 null null 1 0
+start 1 0 a -1 1 null null 1 0
+start 0 0 a 7 1 null null 0 0
+shown 1 0
+lock
+shown 0 0
+start 0 0 a 7 2 null null 0 1
+lock
+start 1 1 a 7 2 n null 1 0
+shown 1 1
+start 1 1 a 0 1 n null 0 0
+start 0 0 a 7 1 null null 0 0
+shown 1 0
+start 1 1 null 0 1 n null 1 1
+lock
+start 0 0 a 7 2 null null 0 0
+start 1 0 a 8 1 n null 1 1
+start 1 0 a 7 1 n null 0 1
+start 1 0 b 7 1 null h 0 1
+lock
+start 0 1 a 0 1 null null 0 1
+start 1 0 b 7 1 null null 0 1
+start 0 0 a 7 2 null null 1 1
+start 0 1 a 8 1 null h 0 0
+start 0 0 null 7 2 null h 1 0
+start 1 0 a 7 1 null h 0 1
+shown 0 1
+start 0 0 a 8 2 n null 0 1
+lock
+start 1 1 null 0 1 n null 1 0
+start 0 1 a 8 2 null h 1 0
+shown 0 0
+lock
+start 1 1 b 7 2 null h 0 1
+start 0 1 a 0 2 null null 0 1
+shown 0 0
+start 1 0 a 8 1 null null 0 1
+start 0 1 a 0 1 n null 0 1
+start 1 0 a 0 1 null h 0 0
+hidden
+lock
+shown 1 1
+start 1 0 a 7 1 null h 0 0
+lock
+lock
+start 1 0 null 7 1 null null 0 1
+hidden
+start 1 0 a 7 1 null null 0 0
+start 1 0 a -1 2 null h 1 1
+start 1 0 a 7 1 null null 0 1
+shown 1 0
+shown 0 0
+start 0 0 a 0 1 null null 1 0
+lock
+start 1 1 a 7 1 null null 0 0
+start 0 1 a 7 1 n null 0 0
+start 1 0 a 7 1 null h 1 1
+start 0 0 a 8 1 n null 0 1
+shown 0 0
+lock
+shown 1 1
+start 1 0 a 7 1 n null 0 0
+start 0 0 a 0 1 null null 0 1
+shown 1 1
+lock
+start 0 0 a 8 1 null h 0 0
+shown 1 0
+hidden
+shown 1 1
+shown 0 1
+lock
+lock
+start 1 1 b 8 1 null null 0 1
+start 0 1 a 7 1 null null 1 0
+shown 1 1
+start 0 0 a 0 1 null null 1 1
+lock
+shown 0 0
+start 1 0 null 7 1 null null 0 0
+start 1 0 b -1 1 n h 0 0
+start 1 0 a -1 1 null h 1 1
+shown 1 0
+shown 0 0
+shown 1 0
+start 0 0 null 7 1 null h 0 1
+lock
+start 1 0 a 7 2 null null 0 0
+shown 1 1
+hidden
+shown 1 1
+start 1 0 a -1 1 n null 0 0
+shown 0 0
+start 1 0 a 0 2 n null 1 0
+start 1 0 a 8 1 null null 1 1
+lock
+start 0 1 a 7 1 n h 1 0
+start 1 0 a 7 1 null h 0 0
+shown 0 0
+lock
+lock
+start 0 0 null 7 1 null null 0 0
+start 1 0 a 0 2 n null 0 0
+shown 0 0
+start 1 0 a -1 1 null h 0 0
+lock
+start 0 1 null 0 1 n null 0 1
+start 0 0 a 8 1 n null 0 0
+start 1 0 a 7 1 null null 0 1
+start 1 0 b 7 2 n null 0 0
+shown 0 1
+start 1 0 a 7 1 null h 0 1
+shown 0 1
+start 1 0 b -1 2 n null 0 0
+start 0 1 a 7 2 n h 0 1
+shown 1 0
+start 0 0 a 7 1 null null 0 1
+lock
+start 1 1 a 8 1 null h 0 0
+start 0 0 null 0 1 n null 1 0
+shown 0 1
+start 1 0 a 7 1 n null 0 1
+start 0 1 a 0 1 n h 1 0
+start 1 0 a 8 1 null null 0 0
+start 1 0 a 7 1 null null 1 0
+start 1 1 a 0 1 null null 0 0
+hidden
+hidden
+hidden
+start 0 1 a -1 1 null null 1 1
+lock
+start 1 0 b 7 2 null null 1 1
+start 0 0 a 0 1 n null 0 1
+shown 1 0
+start 1 0 null 7 2 null h 0 1
+shown 1 0
+shown 0 0
+start 1 0 a 0 2 null h 0 0
+shown 1 0
+start 0 0 a 0 1 n null 0 1
+start 1 1 a -1 1 null null 0 0
+lock
+shown 1 1
+start 1 0 a 7 1 n null 1 0
+shown 1 0
+shown 0 1
+start 0 0 a 0 1 n null 0 1
+lock
+start 0 0 a 8 1 null h 1 1
+shown 1 1
+start 1 0 b -1 1 n null 0 0
+start 1 0 a -1 2 n null 0 0
+start 1 1 null -1 1 null null 0 0
+start 1 0 a 0 1 null null 1 0
+hidden
+start 1 0 null -1 1 null null 0 0
+lock
+start 0 0 a 0 1 n null 0 0
+start 1 0 a 7 1 null h 1 1
+start 1 0 a 8 1 null null 0 0
+start 0 0 a -1 1 null null 1 0
+start 1 0 a -1 2 null h 0 1
+shown 1 1
+start 0 1 null 7 1 null null 0 0
+shown 0 1
+start 0 0 a -1 2 null null 0 1
+shown 0 0
+shown 0 1
+start 1 0 a 0 1 n null 0 1
+start 1 0 a -1 1 null null 0 0
+start 1 0 a 0 1 n h 0 0
+start 1 0 a 8 1 null null 0 1
+hidden
+start 1 0 a -1 2 null null 0 0
+start 0 0 a 0 2 null null 0 1
+lock
+lock
+start 1 0 null 7 1 null h 0 0
+start 0 0 b 0 1 n null 1 1
+start 1 0 a 7 1 null null 0 1
+hidden
+lock
+shown 1 0
+start 1 0 a 7 2 null h 0 0
+shown 0 1
+start 1 0 a 8 2 n h 1 0
+start 0 0 null 8 1 null null 0 1
+lock
+start 1 0 a 7 2 null null 1 1
+shown 0 0
+hidden
+shown 0 0
+shown 1 0
+lock
+start 0 0 a 0 1 n null 0 1
+start 1 0 a 7 1 n h 0 0
+hidden
+start 0 0 b 7 2 null null 1 1
+shown 0 1
+start 1 0 a 7 1 n null 0 1
+start 0 1 b 7 1 null h 0 1
+start 1 0 b 7 1 null h 0 0
+lock
+start 0 0 b -1 1 null null 1 0
+shown 1 0
+shown 0 0
+shown 1 1
+hidden
+lock
+start 1 0 null 7 1 null h 0 0
+start 0 0 a 8 1 null h 0 0
+hidden
+start 1 0 a 7 2 n null 1 0
+start 1 0 a -1 1 null h 0 0
+shown 1 1
+start 1 1 a 7 1 n h 0 0
+start 0 1 b 7 1 null h 1 1
+shown 1 0
+start 0 1 a 0 2 null null 0 1
+start 1 0 b 7 2 null null 1 0
+start 1 0 a 0 2 n h 0 0
+start 0 0 a 7 1 n h 0 1
+hidden
+start 0 0 b -1 2 n h 1 1
+shown 0 1
+lock
+start 1 0 a -1 1 null h 0 1
+start 1 0 a 0 1 null h 0 0
+start 1 0 b 0 2 null h 1 0
+shown 0 0
+start 0 0 a 8 1 null h 0 1
+start 1 0 b 7 1 null h 0 1
+start 0 0 a 0 2 null null 0 1
+shown 1 1
+start 1 0 a 7 1 null null 0 0
+start 1 0 a -1 1 n null 0 0
+shown 1 0
+start 1 0 a -1 1 null h 0 1
+start 1 0 a 7 1 null h 0 0
+shown 1 1
+lock
+lock
+start 0 0 a -1 2 null h 0 0
+hidden
+hidden
+shown 1 0
+start 1 0 a 8 2 null null 0 0
+start 1 1 a 7 1 n null 1 0
+shown 1 0
+shown 0 1
+start 0 0 a 0 2 null h 1 0
+start 0 0 a 7 1 null null 0 0
+start 1 0 null 8 1 null h 0 0
+start 1 1 b 7 1 null null 0 0
+lock
+shown 1 1
+start 1 0 a 7 1 null null 0 0
+lock
+shown 1 0
+shown 1 1
+shown 1 0
+start 0 1 a 8 2 null null 0 1
+hidden
+lock
+shown 0 0
+start 1 0 a 7 2 null h 0 1
+start 1 1 a 7 1 null null 0 0
+start 1 1 a -1 1 null h 0 0
+shown 1 0
+start 1 0 a 8 2 n h 0 0
+shown 1 0
+start 1 0 b 7 2 null null 1 0
+start 0 0 a 8 2 null null 0 1
+start 1 0 a 7 2 null h 0 1
+start 1 0 null 7 1 null null 1 0
+start 1 0 a 7 1 n h 0 0
+start 1 1 a 8 2 null null 0 0
+shown 1 1
+lock
+start 0 0 b -1 1 null null 0 0
+start 0 0 b -1 1 null h 0 1
+hidden
+start 1 0 a 7 2 null null 0 0
+lock
+start 1 0 a 7 2 null h 0 1
+start 0 1 a -1 1 null null 1 0
+lock
+start 1 0 null 7 2 null null 0 1
+start 1 1 a 7 1 n null 1 1
+shown 1 0
+shown 0 0
+hidden
+shown 1 0
+shown 0 0
+start 0 0 a 7 2 null null 0 0
+shown 0 0
+shown 0 0
+shown 1 0
+shown 1 0
+shown 1 1
+shown 0 1
+start 1 1 a 8 1 null null 1 1
+lock
+start 1 0 b 0 2 null null 0 0
+start 0 0 a 7 1 null null 0 0
+start 0 1 a 0 1 null null 0 0
+start 0 1 a 8 1 n null 0 1
+start 0 0 a 7 1 n h 1 1
+start 1 0 a -1 2 null null 0 1
+lock
+shown 1 0
+start 1 0 null 0 1 null h 1 0
+start 1 0 a 7 1 null h 1 1
+shown 0 1
+shown 1 1
+hidden
+start 1 0 a 0 1 null null 0 1
+start 0 1 a 8 1 null null 1 1
+hidden
+start 1 0 b -1 1 null null 1 0
+shown 0 1
+shown 1 0
+start 0 0 a 8 1 n null 1 0
+hidden
+start 1 1 a -1 1 n null 0 0
+start 1 1 a -1 1 null h 0 1
+start 1 0 a 8 1 n null 0 0
+hidden
+start 1 0 a 7 1 n h 0 1
+shown 1 0
+start 0 0 b 0 2 null h 0 0
+shown 1 0
+shown 1 0
+hidden
+shown 0 1
+start 0 0 b -1 1 null null 0 0
+start 0 1 a 7 2 n null 0 1
+shown 1 1
+start 1 0 a 0 1 null null 1 1
+shown 0 1
+lock
+start 1 0 a 7 1 null null 0 1
+start 1 0 a 8 1 null null 0 0
+start 0 0 a -1 1 null null 0 0
+start 1 0 a 8 1 null null 0 1
+start 1 0 a -1 1 n h 0 0
+shown 0 1
+start 1 1 a -1 1 n h 0 1
+start 1 1 a 0 1 n null 0 0
+shown 1 0
+start 1 0 a 7 1 null null 0 1
+start 1 0 a 0 1 null h 0 1
+hidden
+start 1 0 a 8 1 n h 0 0
+start 1 0 b 8 1 null h 0 0
+hidden
+shown 0 0
+start 1 1 null 7 1 null h 0 1
+shown 0 0
+lock
+shown 0 0
+start 1 1 a -1 2 n null 0 1
+shown 0 0
+start 0 1 a 0 1 null null 1 0
+start 0 0 b -1 1 null null 0 0
+start 0 1 a 7 1 n null 0 1
+lock
+shown 0 0
+start 1 1 a -1 1 n h 0 0
+start 1 1 a 7 1 n null 0 0
+hidden
+shown 0 1
+start 1 0 a -1 2 null null 0 0
+shown 0 1
+start 1 0 a 7 1 null null 0 0
+shown 1 1
+hidden
+start 1 0 null -1 1 null h 0 0
+hidden
+lock
+start 1 0 a 7 2 n null 0 0
+hidden
+start 1 0 null 0 1 null null 1 1
+shown 1 1
+shown 1 0
+start 1 0 a 7 2 n h 1 1
+shown 0 1
+start 0 0 a 8 2 n h 0 1
+hidden
+start 0 0 a 7 1 n null 0 1
+shown 1 0
+hidden
+start 0 0 a 8 1 n null 0 0
+hidden
+start 1 1 null 0 2 n null 0 0
+start 1 0 a 0 1 null h 0 1
+start 1 0 a -1 2 null null 1 0
+lock
+hidden
+start 0 0 a 8 1 null h 0 0
+start 1 1 a -1 2 null null 0 0
+shown 1 0
+shown 1 0
+lock
+start 1 0 a 0 2 n null 0 0
+start 1 0 b 8 2 null null 0 1
+hidden
+start 1 0 a 8 1 n null 0 1
+start 1 1 a 7 1 null null 0 0
+start 1 0 b -1 1 n h 0 1
+start 0 0 a 8 1 null null 0 1
+start 0 0 null 8 2 null h 1 0
+shown 1 1
+start 1 0 a 0 2 null null 1 1
+start 1 0 a 0 1 n null 0 1
+shown 0 1
+start 1 0 null 8 1 null h 0 0
+start 1 0 a 7 2 n h 0 0
+start 1 1 a 7 1 null h 0 1
+lock
+start 1 0 a 8 2 null h 0 1
+start 0 1 a 8 1 null null 0 1
+hidden
+start 1 1 a 7 1 n h 0 1
+start 1 0 a 0 1 null null 0 0
+start 1 0 a 7 1 null h 1 1
+shown 0 1
+start 1 0 a -1 1 null h 0 0
+shown 1 0
+lock
+start 1 0 b 7 2 null null 0 0
+shown 0 1
+lock
+shown 0 0
+shown 1 1
+start 1 0 null 7 1 null null 0 1
+lock
+start 0 0 a -1 1 n null 0 1
+shown 1 1
+start 1 0 a -1 1 n null 0 1
+shown 0 0
+hidden
+shown 0 0
+lock
+lock
+shown 1 1
+start 0 0 a 0 1 null h 0 1
+start 1 0 b 8 1 n null 0 0
+start 1 0 b -1 1 n null 0 1
+start 0 0 a 0 1 null null 0 0
+start 0 0 a 7 1 n null 1 0
+shown 0 0
+start 1 0 a 0 1 null null 0 0
+start 1 0 a 7 1 null h 0 1
+shown 1 1
+start 0 0 null 7 2 null null 0 1
+start 1 1 a -1 1 null h 0 0
+start 1 0 a 8 1 n null 0 1
+shown 1 1
+hidden
+shown 0 1
+shown 1 1
+hidden
+shown 0 1
+shown 1 0
+start 1 0 a 7 1 null h 0 1
+lock
+start 1 0 a 0 1 null h 0 1
+start 1 0 b 7 2 n h 1 0
+shown 0 0
+start 0 1 null 8 1 null null 1 0
+hidden
+start 1 0 a 7 1 null h 0 0
+shown 1 0
+start 0 0 b 0 1 null null 0 0
+shown 0 0
+shown 0 0
+shown 1 1
+hidden
+hidden
+shown 0 1
+hidden
+start 1 0 a -1 2 null null 0 0
+shown 0 1
+start 0 0 b 8 1 null null 0 0
+start 1 0 a 0 1 n h 0 0
+lock
+start 0 0 a 7 1 null null 0 0
+lock
+start 0 1 a 8 1 null h 0 0
+hidden
+lock
+shown 0 0
+start 0 0 a 7 1 n null 0 0
+start 0 0 null 8 1 n null 1 1
+shown 0 1
+shown 1 0
+shown 0 0
+start 0 1 a -1 1 null null 0 1
+start 1 0 a -1 1 n h 0 1
+start 1 1 null 8 1 n h 0 1
+shown 0 0
+shown 1 1
+start 0 1 a 8 1 n null 0 1
+start 1 1 a -1 1 null null 1 1
+shown 1 1
+shown 1 0
+shown 1 1
+lock
+start 0 0 null 7 1 n null 0 0
+start 1 0 a 8 1 null h 1 0
+start 1 0 a 0 2 null null 0 1
+lock
+shown 1 0
+lock
+start 0 0 a 7 1 n null 1 0
+start 1 0 a -1 1 null null 1 0
+shown 0 0
+shown 1 1
+start 1 0 a 7 1 null null 0 1
+start 0 0 a 7 1 n h 1 0
+hidden
+shown 0 0
+shown 0 0
+start 1 1 a 7 1 null h 0 0
+start 1 0 a 8 1 null null 0 0
+lock
+shown 0 0
+shown 1 1
+lock
+lock
+lock
+lock
+start 1 0 a 7 2 null null 0 1
+start 1 1 a 7 1 null null 0 1
+lock
+start 1 0 null -1 1 null h 0 0
+hidden
+lock
+start 1 0 a 0 1 n null 1 1
+shown 0 1
+hidden
+start 0 0 a -1 1 null null 0 0
+start 0 0 a 0 1 null null 0 0
+shown 0 1
+lock
+start 0 1 a 7 1 null h 0 1
+shown 1 1
+start 1 1 b 7 1 null h 0 0
+lock
+shown 1 1
+start 0 0 a -1 1 null null 0 0
+shown 0 1
+start 0 0 a 7 1 null null 0 0
+lock
+start 1 0 a 8 2 null null 0 0
+start 0 0 a 7 1 null null 0 1
+start 1 0 a 0 1 n h 0 0
+shown 0 0
+start 1 1 a 0 2 n h 0 0
+hidden
+shown 1 0
+start 1 0 a 0 1 null h 0 1
+shown 0 0
+start 1 1 a 7 2 null h 0 1
+shown 1 0
+start 1 0 b 0 1 null h 1 0
+start 1 0 a 0 1 null null 0 0
+shown 1 0
+shown 0 1
+shown 1 0
+start 1 0 a 8 1 null h 1 1
+shown 1 1
+start 1 0 a 0 2 null null 1 0
+start 1 0 a 7 1 n null 0 0
+lock
+start 0 0 a 7 2 null h 1 0
+start 0 0 a 8 1 n null 0 0
+lock
+start 1 1 a 0 2 null null 1 0
+lock
+start 1 0 b 7 2 n null 0 1
+shown 0 1
+start 0 0 a 7 1 null null 0 0
+start 1 0 a 7 1 null null 1 1
+shown 1 0
+start 0 0 a 7 1 null null 1 0
+shown 1 1
+lock
+shown 1 0
+start 0 0 null 0 1 n null 0 0
+lock
+start 0 0 a 7 1 null h 0 1
+lock
+start 1 0 b 7 1 n null 0 0
+shown 1 1
+start 0 0 a 8 2 null h 0 0
+start 0 1 null -1 1 null null 0 1
+shown 1 0
+hidden
+start 1 0 a 0 1 null null 0 0
+start 1 0 a 7 1 n null 0 0
+shown 0 0
+shown 1 1
+start 1 0 null 7 2 null null 0 1
+hidden
+start 1 0 a 7 1 null h 0 0
+hidden
+start 0 0 a -1 2 null null 1 1
+start 0 0 b 8 1 null h 0 1
+lock
+lock
+start 1 0 b 8 1 null null 1 1
+start 0 0 a -1 2 null h 0 1
+start 0 0 a 0 2 null null 0 0
+hidden
+start 1 1 null 0 1 null null 0 0
+shown 1 1
+start 0 0 a 0 2 null null 0 0
+start 1 0 a 7 1 null h 1 0
+start 1 0 a 8 1 null h 0 1
+lock
+start 0 0 a 7 1 null h 0 0
+start 1 0 a -1 1 null null 0 1
+start 1 1 null 8 1 null null 0 1
+shown 1 0
+start 0 0 a 7 1 n null 0 0
+start 0 0 a 8 2 n null 1 1
+start 1 1 a 7 1 n null 1 1
+start 1 0 a -1 1 null null 1 1
+shown 0 1
+start 0 1 a 0 1 n h 0 0
+start 1 0 a 8 1 null null 1 1
+lock
+hidden
+lock
+hidden
+lock
+start 1 1 a 0 1 n null 0 1
+hidden
+start 1 0 b 7 1 n null 1 0
+hidden
+start 1 0 a 7 1 n null 1 1
+start 1 0 a 8 1 n null 1 0
+hidden
+lock
+start 1 0 null 0 1 null null 1 1
+shown 1 1
+hidden
+shown 1 0
+lock
+lock
+shown 1 0
+start 1 0 a 0 1 n h 0 1
+start 1 0 a 7 1 null null 0 1
+hidden
+lock
+lock
+hidden
+start 1 0 a 8 2 null null 1 1
+lock
+start 1 0 a 0 1 null h 0 1
+shown 0 1
+start 0 1 a 0 1 n null 0 0
+shown 0 0
+shown 0 1
+shown 1 1
+lock
+hidden
+start 1 1 a 7 1 null h 0 1
+shown 0 0
+shown 0 0
+shown 1 1
+lock
+start 1 1 a 7 1 null null 0 1
+start 0 1 a 0 1 null null 0 0
+start 1 0 a 8 2 n null 0 1
+lock
+start 1 1 null 7 1 n null 0 0
+start 0 0 null 7 1 null null 0 1
+start 1 0 a -1 2 null h 0 0
+start 0 0 a 7 1 null null 0 0
+lock
+lock
+start 1 0 a 7 1 n null 0 1
+start 1 0 a 0 2 n null 0 1
+shown 1 0
+start 1 0 a 8 1 null h 1 1
+lock
+start 0 0 b 0 1 null null 0 0
+start 1 1 a 8 1 n null 0 1
+shown 0 1
+hidden
+start 0 0 b 8 1 null h 0 1
+shown 1 1
+hidden
+hidden
+start 0 0 b 8 1 null h 0 0
+start 1 0 a 8 1 n null 1 0
+start 0 0 a 0 1 null null 0 1
+start 1 1 b -1 1 null null 0 1
+hidden
+lock
+start 1 0 a 7 1 n h 0 0
+start 0 0 a 8 1 n null 0 0
+start 1 0 a 7 1 null null 0 1
+start 1 1 a -1 1 null null 0 0
+start 0 0 a 7 1 null null 0 1
+shown 0 0
+start 1 0 a 0 2 null null 0 0
+start 0 0 a -1 1 n null 0 0
+hidden
+lock
+lock
+shown 1 0
+lock
+start 1 1 a -1 1 n null 0 1
+start 1 0 a 7 2 null h 0 1
+start 1 0 a 0 1 n null 0 0
+start 1 0 b 7 1 n h 1 0
+hidden
+start 1 0 a -1 1 null null 1 0
+shown 1 1
+start 1 0 a -1 1 null h 0 0
+hidden
+shown 0 0
+shown 0 0
+start 1 1 a 7 2 null null 0 1
+hidden
+start 1 0 a 0 1 null h 0 0
+start 1 1 b 7 2 null null 0 0
+start 1 0 a 0 1 n h 1 1
+start 1 0 b -1 2 null null 0 0
+lock
+shown 1 1
+lock
+start 0 0 a 7 1 null h 1 0
+shown 0 1
+start 1 1 b -1 1 null h 0 1
+shown 1 1
+shown 0 0
+shown 1 1
+start 1 0 a 0 1 null null 0 1
+lock
+start 0 0 null 0 1 n null 0 1
+start 1 0 a 0 1 null h 0 0
+lock
+shown 0 0
+start 1 1 a 0 1 n null 1 0
+start 1 1 b -1 2 null h 0 1
+hidden
+shown 1 0
+start 1 0 a 0 1 null h 0 0
+shown 0 1
+shown 0 0
+lock
+start 1 0 a 7 1 n null 0 0
+lock
+lock
+start 1 1 a -1 1 null null 0 0
+shown 1 1
+start 1 1 a 7 1 n h 0 1
+lock
+start 0 0 a 8 1 null null 0 1
+start 1 0 a 8 1 null null 0 1
+start 1 0 b 7 2 null h 0 0
+shown 1 1
+shown 1 1
+hidden
+hidden
+shown 1 0
+start 1 0 a 7 1 null null 0 0
+start 0 0 a 0 1 null null 0 1
+start 1 0 a 8 2 n h 0 1
+shown 1 1
+start 0 1 a 0 1 n h 1 0
+start 1 0 a 7 1 null h 0 0
+start 1 0 a 7 1 null h 0 0
+start 1 0 a 7 1 n h 0 0
+start 1 0 a 7 2 null null 0 1
+shown 1 1
+start 1 1 a 7 1 null null 0 0
+start 1 0 a 7 1 null null 1 1
+start 1 1 a 8 2 null h 0 0
+start 1 0 a 7 2 null null 0 1
+start 1 0 b -1 1 n null 0 1
+start 0 0 a 8 2 null null 0 0
+hidden
+shown 1 1
+start 0 0 a 7 1 null null 0 0
+start 1 0 a -1 2 null h 0 0
+hidden
+shown 0 0
+shown 0 1
+shown 0 1
+shown 0 0
+lock
+start 1 0 a 7 1 n null 0 1
+lock
+start 0 0 a 7 1 null null 0 1
+shown 0 1
+shown 1 0
+start 0 1 null -1 2 null null 0 0
+shown 1 0
+lock
+start 0 1 a -1 1 null h 0 1
+start 1 0 a 7 1 n null 1 0
+shown 0 1
+start 1 1 a 0 1 n h 0 0
+start 1 1 a 7 1 null null 0 1
+start 1 0 a 7 1 null null 0 0
+lock
+start 1 0 a -1 2 null null 0 1
+start 1 1 a 8 2 null null 0 1
+start 1 0 a 8 1 n h 0 1
+shown 1 0
+shown 0 1
+start 1 0 a 7 1 null null 1 0
+lock
+start 1 0 b 7 1 n null 0 1
+shown 1 1
+hidden
+shown 1 0
+start 0 0 b 7 1 null null 1 1
+shown 1 0
+lock
+start 0 0 null 8 1 null h 1 0
+start 1 0 a 7 1 null h 0 1
+start 1 0 a 0 1 null null 0 1
+shown 0 0
+start 1 0 a -1 2 n null 0 0
+shown 0 0
+start 1 1 b 8 1 null h 0 0
+start 1 0 a 8 1 n h 0 0
+start 1 0 a -1 2 n h 0 1
+hidden
+shown 0 1
+lock
+lock
+lock
+start 1 0 a 7 1 n null 0 1
+lock
+shown 1 1
+hidden
+shown 0 0
+hidden
+start 0 0 null 0 1 n null 0 0
+shown 0 1
+start 0 0 a 7 2 n h 0 0
+shown 0 1
+shown 0 1
+shown 1 0
+start 1 1 a 0 1 null null 1 1
+shown 1 0
+shown 1 1
+lock
+start 0 1 a -1 2 n h 0 1
+start 1 1 a 7 2 null h 1 0
+start 1 0 a 8 1 null h 0 0
+lock
+lock
+start 1 0 a 8 1 null h 0 1
+start 1 0 b 8 2 null null 0 1
+shown 0 0
+hidden
+hidden
+start 1 0 a 7 1 n null 0 0
+start 1 1 a 7 1 null h 0 1
+shown 1 1
+start 0 0 a 7 2 null null 0 0
+start 0 1 a 0 2 null h 0 1
+start 1 1 b 8 1 null null 1 0
+shown 0 0
+lock
+shown 0 1
+start 1 0 a 0 2 null h 1 0
+shown 0 1
+shown 0 0
+lock
+lock
+start 1 0 a 7 2 null null 1 1
+shown 0 0
+start 1 0 a 8 1 n null 0 0
+start 1 0 null 8 1 null h 0 0
+hidden
+shown 1 0
+start 0 0 a -1 2 n h 0 1
+shown 0 0
+start 0 0 a -1 1 n h 0 0
+hidden
+shown 0 1
+start 0 0 a 0 1 null h 0 0
+start 1 0 a 7 1 null h 0 1
+start 0 1 a 7 2 null null 0 1
+start 1 0 a 8 1 null null 1 1
+shown 1 1
+hidden
+lock
+hidden
+shown 1 1
+start 0 1 null 8 2 n null 0 0
+start 0 0 a 7 1 null null 1 1
+shown 0 0
+shown 1 1
+shown 0 0
+shown 0 1
+lock
+start 1 0 a 7 1 null null 0 0
+start 1 1 a 7 1 null null 0 1
+shown 1 0
+lock
+start 1 0 a 8 1 n null 0 0
+shown 0 1
+start 1 0 a 8 1 null null 0 0

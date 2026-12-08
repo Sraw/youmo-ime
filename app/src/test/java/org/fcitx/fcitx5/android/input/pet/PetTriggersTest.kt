@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.input.pet
 
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.KeySym
-import org.fcitx.fcitx5.android.input.keyboard.BackspaceHold
+import org.fcitx.fcitx5.android.engine.rs.RustBackspaceHold
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.scene.pet.PetTrigger
 import org.junit.Assert.assertEquals
@@ -26,7 +26,7 @@ class PetTriggersTest {
         assertEquals(PetTrigger.TYPING, PetTriggers.of(sym(FcitxKeyMapping.FcitxKey_Tab)))
         assertEquals(PetTrigger.DELETE, PetTriggers.of(sym(FcitxKeyMapping.FcitxKey_BackSpace)))
         // the press only begins the hold: the tap's own backspace follows, and two would play the state twice
-        assertNull(PetTriggers.of(KeyAction.BackspaceDownAction(BackspaceHold())))
+        assertNull(PetTriggers.of(KeyAction.BackspaceDownAction(RustBackspaceHold())))
         assertEquals(PetTrigger.ENTER, PetTriggers.of(sym(FcitxKeyMapping.FcitxKey_Return)))
         assertEquals(PetTrigger.ENTER, PetTriggers.of(sym(FcitxKeyMapping.FcitxKey_KP_Enter)))
         assertEquals(PetTrigger.SPACE, PetTriggers.of(sym(FcitxKeyMapping.FcitxKey_space)))

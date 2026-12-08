@@ -18,6 +18,8 @@ pub mod rules;
 pub mod scene;
 pub mod scene_text;
 pub mod shape;
+// its catch of a hostile skin's panics needs an unwind, which wasm has none of; the page converts skins in Kotlin/JS
+#[cfg(not(target_arch = "wasm32"))]
 pub mod skin;
 pub mod theme;
 pub mod wire;

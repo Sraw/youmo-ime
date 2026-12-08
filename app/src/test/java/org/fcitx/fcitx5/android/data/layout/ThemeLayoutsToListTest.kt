@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.backupZip
 import org.fcitx.fcitx5.android.core.dirsUnder
 import org.fcitx.fcitx5.android.core.rawPrefs
+import org.fcitx.fcitx5.android.core.startedAgain
 import org.fcitx.fcitx5.android.data.UserDataManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
@@ -29,6 +30,7 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.keyboard.forgetTheTestsLayouts
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.scene.layout.PackLayouts
+import org.fcitx.fcitx5.android.uat.withoutLibrary
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeListFragment
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
@@ -96,6 +98,7 @@ class ThemeLayoutsToListTest : ThemePackFixture() {
 
     @After
     fun asItWas() {
+        startedAgain()
         forgetTheTestsLayouts(dirWas)
         EngineState.shuangpinScheme = schemeWas
         ThemeLayoutsToList.listedFile = realListed
@@ -264,6 +267,7 @@ class ThemeLayoutsToListTest : ThemePackFixture() {
         // two restores before a start: switched where either is
         UserDataManager.import(backupZip(theme, versionCode = V060), install("v060b")).getOrThrow()
         assertEquals(listOf("switch", "mint"), restored.readLines())
+        startedAgain()
         marker.writeText("")
         val mint = pack("mint", "k18.xml" to k17)
         val untouched = pack("kept", "k18.xml" to k18("留着"))
@@ -298,6 +302,34 @@ class ThemeLayoutsToListTest : ThemePackFixture() {
         val lists = prefs.storedKeyLists()!!
         assertTrue(lists, "fn/mine\t" in lists)
         assertTrue(lists, "$id/r1c1\t" in lists)
+    }
+
+    // a start without the library copies none of them: the packs wait, however many such starts
+    @Test
+    fun aRenamedKeysSettingsWaitForAStartThatCanCopyThem() {
+        val mint = pack("mint", "k18.xml" to k17.replace("shortcut=\"g18/q\"", "shortcut=\"mine\""))
+        prefs.setStoredKeyLists("@2\nfn/mine\tset\t:Y\tY\tZ")
+        withoutLibrary { repeat(ThemeLayoutsToList.MAX_TRIES + 1) { start(listOf(mint), mint, null) } }
+        assertEquals(ImKeyboard.KEYS18 to null, chosen(PINYIN))
+        assertFalse(marker.exists())
+        start(listOf(mint), mint, null)
+        val id = listed().getValue("mint · 17 键")
+        assertEquals(ImKeyboard.CUSTOM to id, chosen(PINYIN))
+        assertTrue("$id/r1c1\t" in prefs.storedKeyLists()!!)
+    }
+
+    @Test
+    fun aPackImportedWithoutTheLibraryIsListedAtTheNextStart() {
+        marker.parentFile!!.mkdirs()
+        marker.writeText("")
+        val mint = pack("mint", "k18.xml" to k17.replace("shortcut=\"g18/q\"", "shortcut=\"mine\""))
+        prefs.setStoredKeyLists("@2\nfn/mine\tset\t:Y\tY\tZ")
+        assertNull(withoutLibrary { ThemeLayoutsToList.imported(mint) })
+        assertEquals(emptyMap<String, String>(), listed())
+        start(listOf(mint), mint, null)
+        val id = listed().getValue("mint · 17 键")
+        assertEquals(ImKeyboard.KEYS18 to null, chosen(PINYIN))
+        assertTrue("$id/r1c1\t" in prefs.storedKeyLists()!!)
     }
 
     @Test
@@ -540,6 +572,7 @@ class ThemeLayoutsToListTest : ThemePackFixture() {
                 assertEquals(listOf("list", "mint"), restored.readLines())
             },
             "refused at its checks (too old a backup): the switch made" to {
+                startedAgain()
                 assertTrue(restoredAsItStarts("fern", TOO_OLD).isFailure)
                 assertEquals(ImKeyboard.CUSTOM to listed().getValue("fern · 17 键"), chosen(PINYIN))
                 assertTrue(prefs.internal.themeLayoutsUnseen.getValue().isNotEmpty())

@@ -6,12 +6,12 @@ package org.fcitx.fcitx5.android.input.keyboard
 
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.rs.RustKeyResolver
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.keys.KeyOutput
 import org.fcitx.fcitx5.android.input.keys.KeyPopup
-import org.fcitx.fcitx5.android.input.keys.KeyResolver
 import org.fcitx.fcitx5.android.input.keys.KeyState
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.keys.Item
@@ -47,10 +47,10 @@ internal class KeyResolving(private val board: Board) {
     )
 
     private var madeOf: MadeOf? = null
-    private var made: KeyResolver? = null
+    private var made: RustKeyResolver? = null
 
     /** Null before a scene's made. */
-    fun resolver(layout: SceneLayout? = board.layout): KeyResolver? {
+    fun resolver(layout: SceneLayout? = board.layout): RustKeyResolver? {
         layout ?: return null
         val now = MadeOf(layout, board.im, board.nineLetters, KeyListsCache.user.versionNow, SwipeSlotsCache.current, EngineState.shuangpinScheme)
         if (now != madeOf) {
@@ -124,7 +124,7 @@ internal class KeyResolving(private val board: Board) {
         val kept = items.items.indices.mapNotNull { i ->
             KeyOutput.of(items.items[i])?.toKeyAction(placeholder)?.let { Triple(i, it, items.labels[i]) }
         }
-        // the list's values are each once (KeyResolver), so each action is its item's alone
+        // the list's values are each once (RustKeyResolver), so each action is its item's alone
         val templates = kept.mapNotNull { (i, action, _) -> items.templates.getOrNull(i)?.let { action to (items.items[i] to it) } }
         if (templates.isNotEmpty()) filledIn[ref] = templates.toMap()
         if (kept.isEmpty()) return null

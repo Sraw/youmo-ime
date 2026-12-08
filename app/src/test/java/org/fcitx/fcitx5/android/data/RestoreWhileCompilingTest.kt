@@ -26,15 +26,13 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
-/** A restore beside the compile thread, which may convert old texts as the copy writes them: the copy holds the sources lock. */
+/** A restore beside the compile thread, which may convert old texts as they are put in place: the commit holds the sources lock. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
 class RestoreWhileCompilingTest {
 
     @get:Rule
     val folder = TemporaryFolder()
-
-    private val copy = UserDataManager.copyMoved
 
     @Before
     fun quiet() {
@@ -45,13 +43,13 @@ class RestoreWhileCompilingTest {
 
     @After
     fun putBack() {
-        UserDataManager.copyMoved = copy
+        UserDataManager.committing = {}
         MergedDictionary.reset()
     }
 
     // its metadata named as the app's (Robolectric's package may differ)
     private fun exported(dirs: UserDataManager.Dirs) = ByteArrayOutputStream().also { bytes ->
-        val export = ByteArrayOutputStream().also { UserDataManager.export(it, 0L, dirs).getOrThrow() }
+        val export = ByteArrayOutputStream().also { oldBackup(it, dirs) }
         ZipInputStream(export.toByteArray().inputStream()).use { from ->
             ZipOutputStream(bytes).use { zip ->
                 generateSequence { from.nextEntry }.forEach {
@@ -79,27 +77,17 @@ class RestoreWhileCompilingTest {
         }
     }
 
-    // a text the copy made but has not written yet: the conversion waits for the lock (unlocked, it committed it empty).
-    // A conversion already reading is covered by ImportedDictionariesTest's length and time check
+    // the phone's old text read and the backup's put in its place, the conversion would pair the two
     @Test
-    fun aRestoredTextIsNotConvertedHalfWritten() {
+    fun aTextIsNotConvertedWhileARestoreReplacesIt() {
         val old = dirsUnder(File(folder.root, "old"))
         File(old.data, "pinyin/dictionaries/big.txt").apply { parentFile!!.mkdirs() }.writeText("搭子 da'zi 0.0\n妮 ni 0.0\n你 ni 0.0\n")
         val fresh = dirsUnder(File(folder.root, "fresh"))
-        val dictionaries = File(fresh.data, "pinyin/dictionaries")
-        UserDataManager.copyMoved = { source, target ->
-            val text = File(source, "pinyin/dictionaries/big.txt")
-            val bytes = text.takeIf { it.isFile }?.readBytes()?.also { text.delete() }
-            copy(source, target)
-            if (bytes != null) {
-                File(target, "pinyin/dictionaries/big.txt").outputStream().use { out ->
-                    val compile = checkNotNull(MergedDictionary.refresh(dictionaries))
-                    until("the compile done or waiting on the sources lock", { "done ${compile.isDone}, waits on ${compileWaitsOn()}" }) {
-                        compile.isDone || compileWaitsOnTheSourcesLock()
-                    }
-                    out.write(bytes)
-                }
-            }
+        val dictionaries = File(fresh.data, "pinyin/dictionaries").apply { mkdirs() }
+        File(dictionaries, "big.txt").writeText("搭子 da'zi 0.0\n")
+        UserDataManager.committing = {
+            val compile = checkNotNull(MergedDictionary.refresh(dictionaries))
+            until("the compile waiting on the sources lock", { "done ${compile.isDone}, waits on ${compileWaitsOn()}" }) { compileWaitsOnTheSourcesLock() }
         }
         UserDataManager.import(exported(old), fresh).getOrThrow()
         MergedDictionary.refreshNow(dictionaries)

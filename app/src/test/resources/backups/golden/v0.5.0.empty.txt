@@ -1,0 +1,12 @@
+restored io.github.sraw.youmo.debug 4122 0.5.0-release
+marker true
+databases/clbdb bc6e33960420835a587577ee2d44bc1131d4dd0134285eaf0d8181fa37f5b19e
+databases/clbdb.imported e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+engine/learn.restore/<new>/learning.fxlb 7e24fe0d0cdf701acdbbb0f2451bd02a2b6b296d061421a58f9cd91b26172706
+files/host-config/profile a75412039109956d1d1c268a73dff8a84b0bc53d0c7a844de05ecacacd16ed49
+shared_prefs/io.github.sraw.youmo.debug_preferences.xml
+  boolean first_run=false
+  boolean hidden_settings_reset=true
+  boolean notification_channels_deleted=true
+  boolean shuangpin_scheme_settled=true
+  int pid=22182

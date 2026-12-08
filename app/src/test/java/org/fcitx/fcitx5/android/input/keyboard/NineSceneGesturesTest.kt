@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ScrollView
@@ -14,6 +16,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
@@ -169,6 +172,32 @@ class NineSceneGesturesTest {
     fun aDigitIsReadWithTheAppsSeparator() = harness(Variant(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS)).use { h ->
         assertEquals("ABC，2", h.keys().single { it.id == "2" }.description)
     }
+
+    // the keyboard's first touches, nothing run on the looper since it was shown
+    private fun firstSwipes(moves: Int): List<Int> = harness(Variant(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS)).use { h ->
+        val places = "234".map { h.nineKey("$it").bounds }
+        for (b in places) {
+            val down = SystemClock.uptimeMillis()
+            fun send(action: Int, up: Float) = MotionEvent.obtain(down, down + 100, action, b.exactCenterX(), b.exactCenterY() - b.height() * up, 0)
+                .also { h.inputView.dispatchTouchEvent(it); it.recycle() }
+            send(MotionEvent.ACTION_DOWN, 0f)
+            for (i in 1..moves) send(MotionEvent.ACTION_MOVE, 1.2f * i / moves)
+            send(MotionEvent.ACTION_UP, 1.2f)
+        }
+        h.idle()
+        // the engine types the keypad's digits
+        h.api.calls.filter { it.startsWith("sendKey") }.map { it.substringAfter("sym=").substringBefore(",").toInt() - FcitxKeyMapping.FcitxKey_KP_0 }
+    }
+
+    @Test
+    fun theFirstTouchesSwipedUpTypeTheirDigits() {
+        assertEquals(listOf(2, 3, 4), firstSwipes(moves = 4))
+        assertEquals(listOf(2, 3, 4), firstSwipes(moves = 1))
+    }
+
+    // a lift adds no step: what `input swipe` sends where the press alone took its whole time
+    @Test
+    fun aLiftFarOffWithNoMoveTypesNothing() = assertEquals(emptyList<Int>(), firstSwipes(moves = 0))
 
     // 连按 on: 5 pressed again soon previews its next letter
     @Test

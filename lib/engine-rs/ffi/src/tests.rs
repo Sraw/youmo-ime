@@ -1169,6 +1169,37 @@ fn a_stash_that_does_not_read_is_set_aside_and_told_apart() {
     assert!(!stash.exists());
 }
 
+// what undoing a whole restore asks: the 退回恢复前 copy is its own only where its stash alone was merged since
+#[test]
+fn the_copy_before_a_restore_lists_the_stashes_merged_since() {
+    use youmo_engine::learn::backup::{backups, restore_stash};
+    let dir = tempdir("stashes");
+    let listed = |stashes: &[&str], then: Option<RsBackupOp>| {
+        for s in stashes {
+            let stash = dir.join(restore_stash::DIR).join(s);
+            std::fs::create_dir_all(&stash).unwrap();
+            std::fs::write(stash.join("learn.log"), youmo_engine::learn::records::FORMAT.header()).unwrap();
+        }
+        let e = RustEngine::open(Arc::new(Files::default()), start(Some(dir.to_string_lossy().into())));
+        e.set_settings(rs_settings(&dump_settings())).unwrap();
+        key(&e, 'n');
+        if let Some(op) = then {
+            e.learning(time(), None, RsLearningOp::Backup { op }, None, None).unwrap();
+        }
+        e.close_engine().unwrap();
+        assert!(e.await_writes(5000));
+        assert!(!dir.join(restore_stash::DIR).exists(), "merged");
+        let kept = dir.join(backups::DIR);
+        assert_eq!(kept.join(backups::BEFORE_RESTORE).exists(), kept.join(backups::BEFORE_RESTORE_STASHES).exists());
+        std::fs::read(kept.join(backups::BEFORE_RESTORE_STASHES)).map(|b| backups::parse_stashes(&b)).ok()
+    };
+    assert_eq!(listed(&["1000"], None), Some(vec![1000]));
+    assert_eq!(listed(&[], None), Some(vec![1000]));
+    assert_eq!(listed(&["2000", "3000"], None), Some(vec![1000, 2000, 3000]), "one copy, from before all three");
+    assert_eq!(listed(&[], Some(RsBackupOp::Revert)), None);
+    assert_eq!(backups::parse_stashes(b"1000\nx\n"), Vec::<i64>::new());
+}
+
 #[test]
 fn a_panic_opening_is_broken() {
     let at_start = Arc::new(Files { panic_opening: true, ..Files::default() });

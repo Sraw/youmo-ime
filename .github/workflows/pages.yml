@@ -3,7 +3,7 @@ name: Pages
 # The theme maker (web/theme-maker/index.html, one file that needs nothing else) on GitHub Pages:
 # web/ without the tests, at https://<owner>.github.io/<repo>/theme-maker/, its index.html and
 # layout/index.html assembled here from src/ and generated/ with the engine put in (lib/keyboard-scene's
-# build: tools/assemble.mjs --engine; the assembled pages are not in git, R25 B12).
+# youmoEngine: tools/assemble.mjs --engine; the assembled pages are not in git, R25 B12).
 # Published only when its own test passes, so a page that reads or writes theme files unlike the app
 # never goes up.
 # Needs the repository's Pages source set to "GitHub Actions" (Settings › Pages).
@@ -15,6 +15,11 @@ on:
     paths:
       - "web/**"
       - "lib/keyboard-scene/**"
+      - "lib/engine-rs/scene/**"
+      - "lib/engine-rs/ffi-web/**"
+      - "lib/engine-rs/Cargo.*"
+      - "lib/engine-rs/rust-toolchain.toml"
+      - ".github/actions/setup-build/**"
       # what the engine is built with: the Kotlin version, the build's own plugins
       - "gradle/libs.versions.toml"
       - "gradle/wrapper/**"
@@ -44,9 +49,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      # the page's engine is lib/keyboard-scene's build (060-render-p3 W1), put in the page when it is packed
+      # the page's engine is lib/keyboard-scene's youmoEngine (060-render-p3 W1), put in the page when it is packed
       - name: Set up the build
         uses: ./.github/actions/setup-build
+        with:
+          # the engine is lib/engine-rs/ffi-web's wasm module
+          rust: host
+          wasm: "true"
 
       - name: Build the page's engine
         run: ./gradlew --build-cache :lib:keyboard-scene:youmoEngine
@@ -57,7 +66,7 @@ jobs:
           node-version: "24"
 
       - name: Run theme maker tests
-        run: node --test web/theme-maker/test/format.test.mjs web/theme-maker/test/engine.test.mjs web/theme-maker/test/maker.test.mjs web/theme-maker/test/skin-import.test.mjs web/theme-maker/test/pet.test.mjs web/theme-maker/test/form.test.mjs web/theme-maker/test/names-and-files.test.mjs web/theme-maker/test/layout-maker.test.mjs
+        run: node --test web/theme-maker/test/format.test.mjs web/theme-maker/test/engine.test.mjs web/theme-maker/test/painter.test.mjs web/theme-maker/test/maker.test.mjs web/theme-maker/test/skin-import.test.mjs web/theme-maker/test/pet.test.mjs web/theme-maker/test/form.test.mjs web/theme-maker/test/names-and-files.test.mjs web/theme-maker/test/layout-maker.test.mjs
 
       # the site: web/ as it is, the page's tests, sources, tools, fonts, examples and generated blocks (all in
       # index.html), dev pages and build left out (index.html is all it needs), its index.html the page with its
@@ -68,7 +77,7 @@ jobs:
           mkdir _site
           tar -C web --exclude='./*/test' --exclude='./*/src' --exclude='./*/tools' --exclude='./*/fonts' --exclude='./*/examples' --exclude='./*/dev' --exclude='./*/build' --exclude='./*/generated' -cf - . | tar -C _site -xf -
           node web/theme-maker/tools/assemble.mjs --engine _site/theme-maker/index.html
-          grep -q "globalThis\['youmo-engine'\] = factory(" _site/theme-maker/index.html
+          grep -q "globalThis\['youmo-engine'\] = engine;" _site/theme-maker/index.html
           test ! -e _site/theme-maker/build
           test ! -e _site/theme-maker/test
           test ! -e _site/theme-maker/src
@@ -80,7 +89,7 @@ jobs:
           grep -q 'id="youmo-examples"' _site/theme-maker/index.html
           grep -q 'id="youmo-layout-maker"' _site/theme-maker/layout/index.html
           grep -q 'id="youmo-layout-examples"' _site/theme-maker/layout/index.html
-          grep -q "globalThis\['youmo-engine'\] = factory(" _site/theme-maker/layout/index.html
+          grep -q "globalThis\['youmo-engine'\] = engine;" _site/theme-maker/layout/index.html
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@v4

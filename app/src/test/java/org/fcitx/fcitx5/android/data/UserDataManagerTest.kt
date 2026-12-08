@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.data
 
 import androidx.room.Room
-import kotlinx.coroutines.test.runTest
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -14,8 +13,6 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.backupZip
 import org.fcitx.fcitx5.android.core.dirsUnder
 import org.fcitx.fcitx5.android.core.phoneStorage
-import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
-import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.clipboard.importedClipboardMarker
 import org.fcitx.fcitx5.android.data.quickphrase.QuickPhraseManager
 import org.fcitx.fcitx5.android.engine.english.EnglishBlocks
@@ -65,7 +62,7 @@ class UserDataManagerTest {
 
     // the package Robolectric runs as need not be the one the import checks for
     private fun exported(dirs: UserDataManager.Dirs) = ByteArrayOutputStream().also { bytes ->
-        val export = ByteArrayOutputStream().also { UserDataManager.export(it, 0L, dirs).getOrThrow() }
+        val export = ByteArrayOutputStream().also { oldBackup(it, dirs) }
         ZipInputStream(export.toByteArray().inputStream()).use { from ->
             ZipOutputStream(bytes).use { zip ->
                 generateSequence { from.nextEntry }.forEach {
@@ -125,42 +122,6 @@ class UserDataManagerTest {
     }
 
     @Test
-    fun whatAnAppMarkedSensitiveOnTheClipboardIsLeftOutOfTheBackup() = runTest {
-        val old = install("old").apply { dataBases.mkdirs() }
-        Room.databaseBuilder(appContext, ClipboardDatabase::class.java, File(old.dataBases, "clbdb").path).build().run {
-            clipboardDao().insert(ClipboardEntry(text = "kept"))
-            clipboardDao().insert(ClipboardEntry(text = "hunter2", sensitive = true))
-            close()
-        }
-        val fresh = install("fresh")
-        // the backup brings none
-        File(fresh.dataBases.apply { mkdirs() }, "clbdb-wal").writeText("stale")
-        UserDataManager.import(exported(old), fresh).getOrThrow()
-        assertFalse(File(fresh.dataBases, "clbdb-wal").exists())
-        // out of the file, not only out of the table
-        assertTrue(fresh.dataBases.walkTopDown().filter { it.isFile }.none { "hunter2" in it.readText(Charsets.ISO_8859_1) })
-        val db = Room.databaseBuilder(appContext, ClipboardDatabase::class.java, File(fresh.dataBases, "clbdb").path).build()
-        val texts = mutableListOf<String>()
-        db.openHelper.readableDatabase.query("SELECT text FROM ${ClipboardEntry.TABLE_NAME}").use {
-            while (it.moveToNext()) texts += it.getString(0)
-        }
-        db.close()
-        assertEquals(listOf("kept"), texts)
-    }
-
-    @Test
-    fun aClipboardCopyThatCannotBeCleanedIsLeftOutOfTheBackupAlone() {
-        val old = install("old").apply { dataBases.mkdirs() }
-        File(old.sharedPrefs.apply { mkdirs() }, prefs).writeText("<map />")
-        // a copy torn by the clipboard writing: SQLite cannot clean it
-        File(old.dataBases, "clbdb").writeText("not a database")
-        val backup = ByteArrayOutputStream().also { UserDataManager.export(it, 0L, old).getOrThrow() }
-        val names = ZipInputStream(backup.toByteArray().inputStream()).use { from -> generateSequence { from.nextEntry }.map { it.name }.toList() }
-        assertTrue(names.toString(), "shared_prefs/$prefs" in names)
-        assertTrue(names.toString(), names.none { it.startsWith("databases/clbdb") })
-    }
-
-    @Test
     fun anImportDropsTheJournalsOfWhatItReplacesButKeepsTheOnesTheBackupBrings() {
         val phone = install("phone").apply { dataBases.mkdirs() }
         File(phone.dataBases, "clbdb-wal").writeText("stale")
@@ -172,23 +133,23 @@ class UserDataManagerTest {
     }
 
     @Test
-    fun anImportThatFailsCopyingInTheDatabasesLeavesTheirJournals() {
+    fun anImportThatCannotPutTheDatabasesInPlaceLeavesThePhoneAsItWas() {
         val phone = install("phone").apply { dataBases.mkdirs() }
         File(phone.dataBases, "clbdb-wal").writeText("open")
-        // a directory the copy cannot delete where the backup's clbdb goes
-        val stuck = File(phone.dataBases, "clbdb/stuck").apply { mkdirs() }
-        File(stuck, "x").writeText("")
-        stuck.setWritable(false)
+        File(phone.engine.apply { mkdirs() }, "notes").writeText("the phone's")
+        phone.dataBases.setWritable(false)
         try {
             // as root, nothing fails
-            assumeFalse(File(stuck, "x").delete())
-            assertTrue(UserDataManager.import(zip(BuildConfig.APPLICATION_ID, "databases/clbdb" to "db"), phone).isFailure)
+            assumeFalse(File(phone.dataBases, "x").runCatching { createNewFile() }.getOrDefault(false))
+            assertTrue(UserDataManager.import(zip(BuildConfig.APPLICATION_ID, "databases/clbdb" to "db", "engine/notes" to "the backup's"), phone).isFailure)
+            assertEquals("the phone's", File(phone.engine, "notes").readText())
             assertEquals("open", File(phone.dataBases, "clbdb-wal").readText())
             // what is at clbdb may still be the user's: not marked as the backup's
             assertFalse(importedClipboardMarker(phone.dataBases).exists())
+            assertFalse(File(folder.root, "phone/.youmo-restore").exists())
         } finally {
             // else the folder cannot be cleaned up
-            stuck.setWritable(true)
+            phone.dataBases.setWritable(true)
         }
     }
 
@@ -487,7 +448,7 @@ class UserDataManagerTest {
             dirsUnder(it, data = File(it, "cache/host-data.unsettled"), theme = File(it, "files/host-theme"), settled = false)
         }
         val notSettled = appContext.getString(R.string.user_data_not_settled)
-        assertEquals(notSettled, UserDataManager.export(ByteArrayOutputStream(), 0L, away).exceptionOrNull()?.message)
+        assertEquals(notSettled, runCatching { PortableBackup.export({ ByteArrayOutputStream() }, 0L, null, emptyList(), away) }.exceptionOrNull()?.message)
         assertEquals(notSettled, UserDataManager.import(zip.inputStream(), away).exceptionOrNull()?.message)
         assertFalse(File(folder.root, "away").exists())
     }
@@ -623,7 +584,7 @@ class UserDataManagerTest {
         File(phone.engine, "${Backups.DIR}/auto-1.fxlb").writeText("backup")
         File(phone.engine, "${LearnLog.FILE}.unreadable").writeText("kept aside")
         File(phone.engine, "${LearnLog.FILE}.unreadable.2").writeText("kept aside")
-        val names = ByteArrayOutputStream().also { UserDataManager.export(it, 0L, phone, "learning".toByteArray()).getOrThrow() }.let { bytes ->
+        val names = ByteArrayOutputStream().also { oldBackup(it, phone, "learning".toByteArray()) }.let { bytes ->
             ZipInputStream(bytes.toByteArray().inputStream()).use { zip -> generateSequence { zip.nextEntry }.map { it.name }.toList() }
         }
         assertTrue(RestoreStash.BACKUP in names)
@@ -644,11 +605,11 @@ class UserDataManagerTest {
         File(phone.engine, LearnLog.FILE).writeText("record")
         File(phone.engine, OLD_TABLE).writeText("old log")
         File(phone.engine, "$OLD_TABLE.told").writeText("")
-        val unread = ByteArrayOutputStream().also { UserDataManager.export(it, 0L, phone).getOrThrow() }.names()
+        val unread = ByteArrayOutputStream().also { oldBackup(it, phone) }.names()
         assertTrue("engine/$OLD_TABLE" in unread)
         File(phone.engine, Engines.TABLE_LOGS_READ).writeText("")
         val bytes = exported(phone)
-        val read = ByteArrayOutputStream().also { UserDataManager.export(it, 0L, phone).getOrThrow() }.names()
+        val read = ByteArrayOutputStream().also { oldBackup(it, phone) }.names()
         for (name in listOf(OLD_TABLE, "$OLD_TABLE.told")) assertFalse(name, "engine/$name" in read)
         assertTrue("engine/${LearnLog.FILE}" in read && "engine/${Engines.TABLE_LOGS_READ}" in read)
         val fresh = install("fresh")

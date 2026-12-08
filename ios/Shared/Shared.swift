@@ -19,22 +19,38 @@ enum Shared {
 
     static var pack: URL? { container?.appendingPathComponent("text.youmopack") }
 
-    static var settings: UserDefaults? { UserDefaults(suiteName: group) }
+    /// The settings, each under the shared schema's key with its value (lib/engine-rs/settings), as on Android.
+    static let settings: UserDefaults? = {
+        let settings = UserDefaults(suiteName: group)
+        settings.map(SettingsMigration.run)
+        return settings
+    }()
 
-    /// `LOW`, `MEDIUM` or `HIGH`: which sentence models the keyboard runs.
-    static let modelLevelKey = "modelLevel"
-    // the user's choice (12-06); ~5 MB more of a keyboard's footprint than MEDIUM, the limit not known (port-ios.md)
-    static let defaultModelLevel = "HIGH"
+    /// `Auto`, `Low`, `Medium` or `High`: which sentence models the keyboard runs.
+    static let modelLevelKey = "ModelLevel"
 
-    static var modelLevel: String {
-        settings?.string(forKey: modelLevelKey) ?? defaultModelLevel
+    /// The engine's name of the level set.
+    static var modelLevel: String { engineLevel(settings?.string(forKey: modelLevelKey)) }
+
+    static func engineLevel(_ set: String?) -> String {
+        switch set {
+        case "Low": return "LOW"
+        case "Medium": return "MEDIUM"
+        // Auto, or none set, too: the user's choice (12-06); ~5 MB more of a keyboard's footprint than MEDIUM, the
+        // limit not known (port-ios.md)
+        default: return "HIGH"
+        }
+    }
+
+    static func setModelLevel(engine level: String) {
+        settings?.set(level.capitalized, forKey: modelLevelKey)
     }
 
     /// A Debug build's theme from the App Group's test-themes, picked by the UI tests (`-testTheme picture`).
     static let testThemeKey = "testTheme"
 
-    /// Android's `pinyin_keyboard`: `Full` (the 26 keys) or `NineKeys`.
-    static let pinyinKeyboardKey = "pinyinKeyboard"
+    /// `Full` (the 26 keys) or `NineKeys`.
+    static let pinyinKeyboardKey = "pinyin_keyboard"
 
     static var nineKeys: Bool {
         settings?.string(forKey: pinyinKeyboardKey) == "NineKeys"

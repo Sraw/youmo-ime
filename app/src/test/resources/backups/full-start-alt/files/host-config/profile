@@ -1,0 +1,20 @@
+[Groups/0]
+Name=默认
+Default Layout=us
+DefaultIM=keyboard-us
+
+[Groups/0/Items/0]
+Name=engine-pinyin
+# Layout=
+
+[Groups/0/Items/1]
+Name=engine-shuangpin
+# Layout=
+
+[Groups/0/Items/2]
+Name=keyboard-us
+# Layout=
+
+[GroupOrder]
+0=默认
+

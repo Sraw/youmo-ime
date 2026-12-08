@@ -46,9 +46,8 @@ class KeyShortcutCommandsTest {
         override fun commit(text: String) {
             did += "commit $text"
         }
-        override fun quietly(block: () -> Unit) {
-            did += "quietly"
-            block()
+        override fun quiet(on: Boolean) {
+            if (on) did += "quietly"
         }
         override fun changedPastSession() {
             did += "moved"

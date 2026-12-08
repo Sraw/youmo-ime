@@ -22,13 +22,15 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.Glide
+import org.fcitx.fcitx5.android.engine.rs.RustAutoCaps
+import org.fcitx.fcitx5.android.engine.rs.RustKeyResolver
+import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneEnvs
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
-import org.fcitx.fcitx5.android.input.keys.KeyResolver
 import org.fcitx.fcitx5.android.input.keys.KeyState as KeysState
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.scene.KeyRef
@@ -134,7 +136,7 @@ class TextKeyboard(
     override fun sceneEnv(look: ThemeLook, layout: SceneLayout, width: Int, height: Int): Env {
         val marks = keyMarks(layout)
         val state = TextBoardState(
-            semicolonScheme = semicolonKey(imeName, EngineState.shuangpinScheme),
+            semicolonScheme = RustKeyRules.semicolonKey(imeName, EngineState.shuangpinScheme),
             table = imeName in InputMethodCatalog.TABLES,
             // the first frame comes before the engine tells the table: its 拼 is the method's own, not a ⇧ flashing
             tableLookUp = table?.lookUpKey ?: InputMethodCatalog.TABLES[imeName]?.options?.lookUpKey ?: false,
@@ -191,7 +193,7 @@ class TextKeyboard(
         super.onAttachedToWindow()
         scope = CoroutineScope(Dispatchers.Main.immediate + Job()).also { s ->
             s.launch { EngineState.tableKeyboard.collect(::showTable) }
-            s.launch { EngineState.syllables.collect { showSeparator(ShiftSeparator.on(imeName, it.im, it.composing)) } }
+            s.launch { EngineState.syllables.collect { showSeparator(RustKeyRules.shiftSeparates(imeName, it.im, it.composing)) } }
         }
     }
 
@@ -242,7 +244,7 @@ class TextKeyboard(
         return keys
     }
 
-    private class Corners(val resolver: KeyResolver, val state: KeysState, val keys: Set<Char>)
+    private class Corners(val resolver: RustKeyResolver, val state: KeysState, val keys: Set<Char>)
 
     private var corners: Corners? = null
 
@@ -259,7 +261,7 @@ class TextKeyboard(
 
     // both copies of a split row's, and 微软 双拼's `;`
     override fun typingKeys(): List<Pair<Char, KeyRef>> {
-        val semicolon = semicolonKey(imeName, EngineState.shuangpinScheme)
+        val semicolon = RustKeyRules.semicolonKey(imeName, EngineState.shuangpinScheme)
         return canvas?.shownKeys.orEmpty().mapNotNull { node ->
             val typed = letterSent(node) ?: node.actions["send"]?.singleOrNull()?.takeIf { semicolon && it == ';' }
             typed?.let { it to KeyRef(node.id, node.copy == 1) }
@@ -272,7 +274,7 @@ class TextKeyboard(
         if (capsState == CapsState.Once) switchCapsState()
     }
 
-    private val autoCaps = AutoCaps()
+    private val autoCaps = RustAutoCaps()
 
     override val capsLocked: Boolean get() = capsState == CapsState.Lock
 
@@ -373,7 +375,7 @@ class TextKeyboard(
         showInputMethodName(ime)
         super.onInputMethodUpdate(ime)
         // another input method's typing is none of this one's
-        EngineState.syllables.value.let { separating = ShiftSeparator.on(imeName, it.im, it.composing) }
+        EngineState.syllables.value.let { separating = RustKeyRules.shiftSeparates(imeName, it.im, it.composing) }
         canvas?.invalidateScene()
         // a table's state comes with its first answer
         showTable(EngineState.tableKeyboard.value)

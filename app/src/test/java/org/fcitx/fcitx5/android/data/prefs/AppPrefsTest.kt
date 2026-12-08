@@ -30,6 +30,8 @@ import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
 import org.fcitx.fcitx5.android.scene.keys.ScrollItem
+import org.fcitx.fcitx5.android.uat.withLibraryThrowing
+import org.fcitx.fcitx5.android.uat.withoutLibrary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -326,6 +328,62 @@ class AppPrefsTest {
         val stored = sp.all
         AppPrefs(sp).dropRetired()
         assertEquals(stored, sp.all)
+    }
+
+    // 0.5's, then the start as it stores pid; every setting after the second start as a first that could migrate leaves it
+    @Test
+    fun theOldSettingsWaitForAStartThatCanMigrateThem() {
+        fun v05(set: SharedPreferences.Editor.() -> Unit) = sp.edit { clear(); putInt("pid", 1); set() }
+        val stores = mapOf<String, SharedPreferences.Editor.() -> Unit>(
+            "set" to {
+                putString("swipe_layers", SwipeLayersChoice.SymbolDownOnly.name)
+                putString("key_shortcuts", "full/q\ttext:你好\nt9/2\tcopy")
+                putString("punctuation_position", KeyMarkPosition.BottomRight.name)
+                putString(AppPrefs.POPUP_OVERRIDES, "q ! 1 Q")
+            },
+            "0.4's" to { putString("swipe_symbol_behavior", "Up") },
+            "滑动 never set" to {},
+        )
+        for ((name, set) in stores) {
+            v05(set)
+            AppPrefs(sp).dropRetired()
+            val migrated = sp.all
+            for (failing in listOf<(() -> Unit) -> Unit>({ withoutLibrary(it) }, { withLibraryThrowing(it) })) {
+                v05(set)
+                failing { AppPrefs(sp).dropRetired() }
+                assertFalse(name, sp.contains("key_swipes"))
+                assertFalse(name, sp.contains("key_lists"))
+                AppPrefs(sp).dropRetired()
+                assertEquals(name, migrated, sp.all)
+            }
+        }
+    }
+
+    @Test
+    fun whatIsSetWhileTheOldSettingsWaitIsKept() {
+        sp.edit { putInt("pid", 1); putString("swipe_layers", "Off") }
+        val prefs = AppPrefs(sp)
+        withoutLibrary { prefs.dropRetired() }
+        prefs.keyboard.swipeUp.setValue(true)
+        prefs.keyboard.swipeUpPosition.setValue(KeyMarkPosition.Bottom)
+        prefs.keyboard.swipeDownPosition.setValue(KeyMarkPosition.BottomRight)
+        prefs.dropRetired()
+        assertTrue(prefs.keyboard.swipeUp.getValue())
+        assertEquals(KeyMarkPosition.Bottom, prefs.keyboard.swipeUpPosition.getValue())
+        assertEquals(KeyMarkPosition.BottomRight, prefs.keyboard.swipeDownPosition.getValue())
+        assertFalse("not set: 0.5's", prefs.keyboard.swipeDown.getValue())
+    }
+
+    // pid is stored by the end of the first start, so the next would take it for an upgrade
+    @Test
+    fun aNewInstallStartedWithoutTheLibraryKeepsTheNewDefaults() {
+        AppPrefs(sp).dropRetired()
+        val fresh = sp.all
+        sp.edit { clear() }
+        withoutLibrary { AppPrefs(sp).dropRetired() }
+        sp.edit { putInt("pid", 1) }
+        AppPrefs(sp).dropRetired()
+        assertEquals(fresh, sp.all - "pid")
     }
 
     // a newer version's slots (its backup restored here, a downgrade): read as the presets, never written over

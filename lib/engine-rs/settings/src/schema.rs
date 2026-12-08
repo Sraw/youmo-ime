@@ -13,7 +13,7 @@ pub enum Store {
     Row,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Kind {
     Bool,
     /// Inclusive; `step` is the slider's.
@@ -22,11 +22,63 @@ pub enum Kind {
         max: i64,
         step: i64,
     },
-    Float,
-    Text,
+    /// Inclusive; held as an f32, as Android keeps it.
+    Float {
+        min: f64,
+        max: f64,
+    },
+    Text(TextRule),
     /// Stored by name, in the order offered.
     Choice(Vec<&'static str>),
 }
+
+/// What a text setting may hold, for what a backup carries of it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TextRule {
+    /// Any text up to [TEXT_MAX] bytes.
+    Free,
+    /// Only what the check takes.
+    Checked(Check),
+}
+
+/// A [TextRule::Checked] setting's check, by name (a function pointer would not compare).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Check {
+    /// A built-in theme's schema name (`amoled-black`) or `user:<id>`, then `#light` or `#dark` for one of a theme's
+    /// two versions: a theme setting's value as a backup writes it.
+    ThemeRef,
+}
+
+impl Check {
+    pub fn takes(self, s: &str) -> bool {
+        match self {
+            Check::ThemeRef => {
+                let (name, _) = theme_version(s);
+                let (id, user) = name.strip_prefix("user:").map_or((name, false), |id| (id, true));
+                let fits = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || (user && c == '_');
+                !id.is_empty() && id.len() <= 64 && id.chars().all(fits)
+            }
+        }
+    }
+}
+
+/// A theme setting's value as the theme and its version (`#light`, `#dark` or "").
+pub fn theme_version(s: &str) -> (&str, &str) {
+    let name = s.strip_suffix("#light").or_else(|| s.strip_suffix("#dark")).unwrap_or(s);
+    (name, &s[name.len()..])
+}
+
+/// The longest [TextRule::Free] value a backup carries, in bytes.
+pub const TEXT_MAX: usize = 4096;
+
+/// The version of a backup's settings.json: up by one when a setting's written form changes, with a step in [MIGRATIONS].
+pub const SETTINGS_V: u32 = 1;
+
+type Values = Vec<(String, Value)>;
+
+/// `MIGRATIONS[i]` takes settings.json's values from `v` i + 1 to i + 2.
+const MIGRATIONS: &[fn(Values) -> Values] = &[];
+const _: () = assert!(MIGRATIONS.len() + 1 == SETTINGS_V as usize);
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Value {
@@ -82,6 +134,76 @@ pub struct SettingDef {
     /// The row settings search opens while this one is hidden (`via`).
     pub via: &'static str,
     pub platforms: &'static [&'static str],
+    /// The keys it had before, newest first: a backup's value under one of them is this setting's.
+    pub renamed_from: &'static [&'static str],
+    /// This install's own record, not the user's choice: never in a backup's settings.json ([SettingDef::carried]).
+    pub local: bool,
+}
+
+impl SettingDef {
+    /// Whether a backup's settings.json has it.
+    pub fn carried(&self) -> bool {
+        !self.local && self.store != Store::Row
+    }
+}
+
+impl Kind {
+    /// A backup's value as this setting's, None for one it cannot hold. A JSON number comes as [Value::Int] when
+    /// written whole and [Value::Float] otherwise: an Int takes `3.0` (as 3) but not `3.5`, a Float rounds to f32.
+    pub fn accept(&self, v: &Value) -> Option<Value> {
+        let ok = match (self, v) {
+            (Kind::Bool, Value::Bool(_)) => true,
+            (Kind::Int { min, max, step }, _) => {
+                let n = match *v {
+                    Value::Int(n) => n,
+                    // i64::MAX as f64 rounds up to 2^63, out of i64
+                    Value::Float(f) if f.fract() == 0.0 && f >= i64::MIN as f64 && f < i64::MAX as f64 => f as i64,
+                    _ => return None,
+                };
+                return (*min <= n && n <= *max && on_step(n, *min, *step)).then_some(Value::Int(n));
+            }
+            (Kind::Float { min, max }, _) => {
+                let f = match *v {
+                    Value::Int(n) => n as f64,
+                    Value::Float(f) => f,
+                    _ => return None,
+                };
+                let f = f64::from(f as f32);
+                return (*min <= f && f <= *max).then_some(Value::Float(f));
+            }
+            (Kind::Text(rule), Value::Text(s)) => match rule {
+                TextRule::Free => s.len() <= TEXT_MAX,
+                TextRule::Checked(check) => check.takes(s),
+            },
+            (Kind::Choice(names), Value::Text(s)) => names.contains(&s.as_str()),
+            _ => false,
+        };
+        ok.then(|| v.clone())
+    }
+}
+
+/// A value as a backup's settings.json writes it: a float as the shortest text that reads back the same f32 (`0.3`,
+/// not `0.30000001192092896`), so a round trip keeps the bytes. For a value [Kind::accept] took.
+pub fn backup_json(v: &Value) -> String {
+    let mut out = String::new();
+    match v {
+        Value::Float(f) => {
+            let _ = write!(out, "{}", *f as f32);
+        }
+        v => value(&mut out, v),
+    }
+    out
+}
+
+/// A backup's settings.json values brought from its `v` to [SETTINGS_V]; None for a `v` this version does not know.
+pub fn migrate(v: u32, values: Values) -> Option<Values> {
+    let from = usize::try_from(v).ok().filter(|v| (1..=SETTINGS_V as usize).contains(v))?;
+    Some(MIGRATIONS[from - 1..].iter().fold(values, |values, step| step(values)))
+}
+
+/// The setting a backup's key names: its key now, or one it was [SettingDef::renamed_from].
+pub fn find<'a>(defs: &'a [SettingDef], key: &str) -> Option<&'a SettingDef> {
+    defs.iter().find(|d| d.key == key).or_else(|| defs.iter().find(|d| d.renamed_from.contains(&key)))
 }
 
 impl Cond {
@@ -167,17 +289,29 @@ pub fn check(defs: &[SettingDef]) -> Vec<String> {
         if !def.via.is_empty() && !seen.contains(def.via) {
             problems.push(format!("{}: via no setting {}", def.key, def.via));
         }
+        // an old key read as two settings, or as one that is still there
+        for old in def.renamed_from {
+            if seen.contains(old) || defs.iter().filter(|d| d.renamed_from.contains(old)).count() > 1 {
+                problems.push(format!("{}: renamed from {old}, a key taken", def.key));
+            }
+        }
     }
     problems
 }
 
 fn fits(kind: &Kind, value: &Value) -> bool {
     match (kind, value) {
-        (Kind::Bool, Value::Bool(_)) | (Kind::Float, Value::Float(_)) | (Kind::Text, Value::Text(_)) => true,
-        (Kind::Int { min, max, .. }, Value::Int(v)) => min <= v && v <= max,
+        // a default is in the platform's own form, which a backup's [TextRule::Checked] need not take
+        (Kind::Bool, Value::Bool(_)) | (Kind::Text(_), Value::Text(_)) => true,
+        (Kind::Float { min, max }, Value::Float(v)) => min <= v && v <= max,
+        (Kind::Int { min, max, step }, Value::Int(v)) => min <= v && v <= max && on_step(*v, *min, *step),
         (Kind::Choice(names), Value::Text(v)) => names.contains(&v.as_str()),
         _ => false,
     }
+}
+
+fn on_step(v: i64, min: i64, step: i64) -> bool {
+    step > 0 && (i128::from(v) - i128::from(min)) % i128::from(step) == 0
 }
 
 fn facts_of<'a>(cond: &'a Cond, out: &mut Vec<&'a str>) {
@@ -199,8 +333,16 @@ fn setting(out: &mut String, def: &SettingDef) {
         Kind::Int { min, max, step } => {
             let _ = write!(out, ",\"type\":\"int\",\"min\":{min},\"max\":{max},\"step\":{step}");
         }
-        Kind::Float => out.push_str(",\"type\":\"float\""),
-        Kind::Text => out.push_str(",\"type\":\"text\""),
+        Kind::Float { min, max } => {
+            let _ = write!(out, ",\"type\":\"float\",\"min\":{min:?},\"max\":{max:?}");
+        }
+        Kind::Text(rule) => {
+            let rule = match rule {
+                TextRule::Free => "free",
+                TextRule::Checked(_) => "checked",
+            };
+            let _ = write!(out, ",\"type\":\"text\",\"text\":\"{rule}\"");
+        }
         Kind::Choice(names) => {
             out.push_str(",\"type\":\"choice\",\"values\":[");
             for (i, name) in names.iter().enumerate() {
@@ -230,14 +372,22 @@ fn setting(out: &mut String, def: &SettingDef) {
             condition(out, c);
         }
     }
-    out.push_str(",\"platforms\":[");
-    for (i, p) in def.platforms.iter().enumerate() {
-        if i > 0 {
-            out.push(',');
+    for (name, keys) in [("platforms", def.platforms), ("renamedFrom", def.renamed_from)] {
+        if name == "platforms" || !keys.is_empty() {
+            let _ = write!(out, ",\"{name}\":[");
+            for (i, k) in keys.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                string(out, k);
+            }
+            out.push(']');
         }
-        string(out, p);
     }
-    out.push_str("]}");
+    if def.local {
+        out.push_str(",\"local\":true");
+    }
+    out.push('}');
 }
 
 fn store_name(store: Store) -> &'static str {
@@ -358,6 +508,138 @@ mod tests {
         ]));
         let problems = check(&defs);
         assert_eq!(problems.len(), 7, "{problems:?}");
+    }
+
+    #[test]
+    fn a_backup_value_is_checked_against_its_kind() {
+        let int = Kind::Int { min: 0, max: 100, step: 5 };
+        assert_eq!(int.accept(&Value::Int(15)), Some(Value::Int(15)));
+        assert_eq!(int.accept(&Value::Float(15.0)), Some(Value::Int(15)));
+        for bad in
+            [Value::Float(15.5), Value::Int(16), Value::Int(105), Value::Int(-5), Value::Float(f64::NAN), text("15")]
+        {
+            assert_eq!(int.accept(&bad), None, "{bad:?}");
+        }
+        let wide = Kind::Int { min: i64::MIN, max: i64::MAX, step: 1 };
+        assert_eq!(wide.accept(&Value::Float(9.3e18)), None);
+        assert_eq!(wide.accept(&Value::Int(i64::MAX)), Some(Value::Int(i64::MAX)));
+        let float = Kind::Float { min: -1.0, max: 1.0 };
+        assert_eq!(float.accept(&Value::Int(1)), Some(Value::Float(1.0)));
+        assert_eq!(float.accept(&Value::Float(0.3)), Some(Value::Float(f64::from(0.3f32))));
+        for bad in
+            [Value::Float(1.5), Value::Int(-2), Value::Float(f64::NAN), Value::Float(f64::INFINITY), Value::Bool(true)]
+        {
+            assert_eq!(float.accept(&bad), None, "{bad:?}");
+        }
+        let free = Kind::Text(TextRule::Free);
+        assert_eq!(free.accept(&text(&"字".repeat(1365))), Some(text(&"字".repeat(1365))));
+        assert_eq!(free.accept(&text(&"字".repeat(1366))), None, "over 4 KB");
+        let theme = Kind::Text(TextRule::Checked(Check::ThemeRef));
+        for good in ["pixel", "amoled-black", "pixel#dark", "user:mine_2", "user:mine_2#light"] {
+            assert!(theme.accept(&text(good)).is_some(), "{good}");
+        }
+        for bad in [
+            "",
+            "#dark",
+            "pixel#",
+            "pixel#dark#dark",
+            "Pixel",
+            "user:",
+            "user:#dark",
+            "user:../x",
+            "user:a/b",
+            "user:Mine",
+        ] {
+            assert_eq!(theme.accept(&text(bad)), None, "{bad}");
+        }
+        let choice = Kind::Choice(vec!["Lower", "Upper"]);
+        assert_eq!(choice.accept(&text("Upper")), Some(text("Upper")));
+        assert_eq!(choice.accept(&text("upper")), None);
+        assert_eq!(Kind::Bool.accept(&Value::Int(1)), None);
+    }
+
+    #[test]
+    fn a_float_is_written_as_the_f32_it_is_and_reads_back_to_the_same_bytes() {
+        assert_eq!(backup_json(&Value::Float(f64::from(0.3f32))), "0.3");
+        assert_eq!(backup_json(&Value::Float(-1.0)), "-1");
+        let kind = Kind::Float { min: -1.0, max: 4096.0 };
+        for x in [0.3f32, 0.1, 1.0 / 3.0, -0.999_999_9, 4095.9, 1e-7, f32::MIN_POSITIVE, 123.456] {
+            let written = backup_json(&Value::Float(f64::from(x)));
+            let read: f64 = written.parse().unwrap();
+            let read = if read.fract() == 0.0 { Value::Int(read as i64) } else { Value::Float(read) };
+            let back = kind.accept(&read).unwrap();
+            assert_eq!(back, Value::Float(f64::from(x)), "{x} as {written}");
+            assert_eq!(backup_json(&back), written);
+        }
+    }
+
+    #[test]
+    fn every_float_and_text_setting_says_what_a_backup_may_hold() {
+        for def in schema().iter().filter(|d| d.store != Store::Row) {
+            match (&def.kind, &def.default) {
+                (Kind::Float { min, max }, Some(Value::Float(d))) => {
+                    assert!(min < max && min <= d && d <= max, "{}", def.key)
+                }
+                (Kind::Float { .. }, d) => panic!("{}: default {d:?}", def.key),
+                _ => {}
+            }
+        }
+        let json = schema_json();
+        assert!(
+            json.matches("\"type\":\"float\"").count() == json.matches("\"type\":\"float\",\"min\":").count(),
+            "a float without min/max"
+        );
+        assert!(json.contains(
+            "\"key\":\"floating_portrait_width_dp\",\"store\":\"app\",\"type\":\"float\",\"min\":-1.0,\"max\":4096.0"
+        ));
+        assert!(
+            json.contains("\"key\":\"dark_mode_theme\",\"store\":\"theme\",\"type\":\"text\",\"text\":\"checked\"")
+        );
+    }
+
+    #[test]
+    fn an_installs_own_record_is_in_no_backup() {
+        let defs = schema();
+        for key in crate::plain::LOCAL {
+            let def = defs.iter().find(|d| d.key == *key).unwrap_or_else(|| panic!("no setting {key}"));
+            assert!(def.local && !def.carried(), "{key}");
+        }
+        assert_eq!(defs.iter().filter(|d| d.local).count(), crate::plain::LOCAL.len());
+        // handwriting stays open until the user closes it: a choice
+        assert!(defs.iter().any(|d| d.key == "handwriting_open" && d.carried()));
+        // one that says an upgrade ran is named so: a backup of another platform's would have it run again
+        for d in defs.iter().filter(|d| d.carried()) {
+            let state = ["_told", "_unseen", "_shown", "_seen", "_settled", "_looked", "_retired", "_061"];
+            assert!(!state.iter().any(|s| d.key.ends_with(s)), "{}", d.key);
+        }
+        let mut out = String::new();
+        setting(&mut out, find(&defs, "pid").unwrap());
+        assert!(out.ends_with(",\"local\":true}"), "{out}");
+    }
+
+    #[test]
+    fn a_renamed_key_finds_its_setting_and_check_finds_one_taken() {
+        let mut defs = schema();
+        defs[0].renamed_from = &["old_first"];
+        assert_eq!(find(&defs, "old_first").map(|d| d.key), Some(defs[0].key));
+        assert_eq!(find(&defs, defs[1].key).map(|d| d.key), Some(defs[1].key));
+        assert_eq!(find(&defs, "nothing"), None);
+        assert_eq!(check(&defs), Vec::<String>::new());
+        defs[1].renamed_from = &["old_first"];
+        defs[2].renamed_from = &["first_run"];
+        let problems = check(&defs);
+        assert_eq!(problems.len(), 3, "{problems:?}");
+        let mut out = String::new();
+        setting(&mut out, &defs[0]);
+        assert!(out.ends_with(",\"renamedFrom\":[\"old_first\"]}"), "{out}");
+    }
+
+    #[test]
+    fn a_settings_v_this_version_knows_is_migrated_and_a_newer_one_refused() {
+        let values = vec![("first_run".to_string(), Value::Bool(false))];
+        assert_eq!(migrate(SETTINGS_V, values.clone()), Some(values.clone()));
+        assert_eq!(migrate(SETTINGS_V + 1, values.clone()), None);
+        assert_eq!(migrate(0, values), None);
     }
 
     #[test]

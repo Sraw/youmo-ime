@@ -734,5 +734,5 @@ def lc38_steps(d):
     return "；".join(seen)
 
 
-case("LC-39", needs="release:两个方向都手工跑：0.7.1 的「备份全部」恢复到这一版，这一版的「备份全部」恢复到 0.7.1；发版时手动跑")(lambda d: None)
+case("LC-39", needs="release:0.7.1 的「备份全部」恢复到这一版；发版时手动跑")(lambda d: None)
 case("LC-40", needs="manual:要去掉 libyoumo_engine_ffi.so 后用 debug 密钥重签的 APK（check<Variant>EngineLibs 不让 Gradle 打出），手工装上照 .md 跑")(lambda d: None)

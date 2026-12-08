@@ -2,9 +2,10 @@
 """Release gates 2 and 3 of dev/design/fcitx-replacement.md §8 on an emulator of their own (uat.py's AVD).
 
   gates.py upgrade <new.apk> [--old DIR]        gate 2: v0.3.0/0.3.1/0.3.2/0.4.0 upgraded in place (paused: README)
-  gates.py backups <new.apk> --old DIR          gate 3: new backup → each old build; old backups → new
+  gates.py backups <new.apk> [--old DIR]        gate 3: the new build's backup round the other platforms and back;
+                                                old backups → new
 
-DIR holds the released text APKs (`gh release download v0.3.x -p '*text-arm64*'`; those versions had
+DIR, for a release APK alone (the one it is installed over), holds the released text APKs (`gh release download v0.3.x -p '*text-arm64*'`; those versions had
 one). Options: --port (5560: emulator-5560, clear of a UAT run's 5554/5556; `uat.py --devices auto`
 can reach it, and a gate does not take an emulator it did not start), --keep (leave it up, still the
 gates': the next gate starts it again, unless a uat.py run took it since).
@@ -13,7 +14,7 @@ Gate 5 (start, key latency, memory) is gone: uat/tools/perf.py measures that (DE
 The new build is the release tree's release APK at the release; before that, a .debug APK:
 it cannot be installed over a released one (other id and key), so gate 2
 installs it and puts each fixture's files into its own dirs before its first start, as an upgrade
-would leave them, and gate 3 retargets the backups between the two ids (metadata.json's packageName
+would leave them, and gate 3 retargets the old backups to its id (metadata.json's packageName
 and the preferences file's name, which the import checks). Everything else is as at the release.
 
 Results: uat/runs/<date>-gate-<name>-<new apk's file name>.md, items in uat/runs/gates/<stamp>/.
@@ -40,15 +41,12 @@ VERSIONS = ("v0.3.0", "v0.3.1", "v0.3.2", "v0.4.0")
 GATE_MARK = uat.GATE_MARK
 
 
-def released_before_pack_page(version):
-    """a released build before 0.6.0: no 资源包 page (no pack imported before its first start) and its data where
-    0.3/0.4 kept it: phase.py's --old, for gate 3's imports into it and its checks alike"""
-    return tuple(int(n) for n in version.lstrip("v").split(".")) < (0, 6, 0)
-
-
 # old builds whose backups this build refuses (exception_user_data_too_old: 0.3.0's learning is not read)
 REFUSED = ("v0.3.0",)
 FIXTURES = os.path.join(UAT_DIR, "fixtures", "upgrade")
+ENGINE_RS = os.path.join(os.path.dirname(UAT_DIR), "lib", "engine-rs")
+# what iOS and HarmonyOS have no use for: the rest of a backup comes back from them as it went
+ANDROID_ONLY = re.compile(r"file\t(android/|clipboard/favorites\.json\t)")
 
 
 def aapt():
@@ -117,11 +115,10 @@ class Gate:
                 f.write(f"--- {pkg} {args}\n" + "\n".join(out[-40:]) + "\n")
         return r.returncode == 0, last
 
-    def checked(self, scenario, pkg, version=None, old=False):
-        """version: gate 2's fixture;
-        old: a released v0.3.x build is installed, its files still on the external storage"""
+    def checked(self, scenario, pkg, version=None):
+        """version: gate 2's fixture"""
         out = os.path.join(self.dir, f"{scenario}.json")
-        ok, last = self.phase(pkg, "check", out, *([version] if version else []), *(["--old"] if old else []))
+        ok, last = self.phase(pkg, "check", out, *([version] if version else []))
         items = json.load(open(out)) if os.path.exists(out) else []
         self.rows.append((scenario, ok and items and all(i["ok"] is not False for i in items), last, items))
 
@@ -207,37 +204,101 @@ def cmd_upgrade(a):
     return g.report("Gate 2: in-place upgrade", f"Upgrade: {mode}.")
 
 
+def youmo_backup(*args):
+    """lib/engine-rs/backup's command line; its lines"""
+    r = subprocess.run(["cargo", "run", "-q", "--locked", "-p", "youmo-backup", "--", *args], cwd=ENGINE_RS,
+                       capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(f"youmo-backup {args[0]}: {r.stderr.strip()[-300:]}")
+    return r.stdout.splitlines()
+
+
+def compared(sent, back, lost=lambda line: False, gained=lambda line: False):
+    """check's items: what is not in [back] of the dump [sent] ([lost] may be), and what is in [back] alone ([gained]
+    may be)"""
+    sent, back = set(sent), set(back)
+    gone = sorted(line for line in sent - back if not lost(line))
+    new = sorted(line for line in back - sent if not gained(line))
+    return [{"item": "nothing lost", "ok": not gone, "got": f"{len(gone)} lost {gone[:5]}"},
+            {"item": "nothing added", "ok": not new, "got": f"{len(new)} added {new[:5]}"}]
+
+
+def phone_lines(lines):
+    """a dump without Android's own files, which each start writes to (phase.py check reads what they hold)"""
+    return [line for line in lines if not line.startswith("file\tandroid/")]
+
+
+def empty_backup(src, dst, platform="ios"):
+    """the backup of a phone with nothing on it, by the manifest of src"""
+    with zipfile.ZipFile(src) as z:
+        m = json.loads(z.read("youmo-backup.json"))
+    m["app"]["platform"], m["items"], m["owns"] = platform, [], []
+    with zipfile.ZipFile(dst, "w") as z:
+        z.writestr("youmo-backup.json", json.dumps(m, separators=(",", ":"), sort_keys=True))
+    return dst
+
+
+def round_trip(g):
+    """the new build's 备份全部 handed round the other platforms, both ways, and restored where it came from and on a
+    clean install. iOS's and HarmonyOS's turns are youmo-backup's (`again`): their apps have no backup page yet"""
+    def path(name):
+        return os.path.join(g.dir, f"{name}.youmobackup")
+
+    def back(scenario, restored, want, clean=False):
+        """restored on the phone as it is, then the phone's own backup against want; clean: what a new install has
+        of its own may be in it too"""
+        out = path(f"{len(g.rows)}-phone")
+        for step in (("import", restored), ("backup", out)):
+            ok, last = g.phase(g.new_pkg, *step)
+            if not ok:
+                return g.blocked(scenario, last)
+        items = compared(want, phone_lines(youmo_backup("dump", out)))[:1 if clean else None]
+        g.rows.append((scenario, all(i["ok"] for i in items), last, items))
+
+    print("new build's backup", flush=True)
+    first = path("first")
+    err = upgrade_into(g, "v0.3.2")
+    for step in ((g.new_pkg, "rewrite"), (g.new_pkg, "backup", first)):
+        if err:
+            break
+        ok, last = g.phase(*step)
+        err = None if ok else last
+    if err:
+        return g.blocked("new build's backup", err)
+    sent = youmo_backup("dump", first)
+    rounds = []
+    for order in (("ios", "ohos"), ("ohos", "ios")):
+        at, held = first, sent
+        for platform in order:
+            name = f"{'-'.join(order)}-{platform}"
+            out = path(name)
+            youmo_backup("again", platform, at, os.path.join(g.dir, name), out)
+            lines = youmo_backup("dump", out)
+            had = {line.split("=")[0] for line in held}
+            # a setting the platform has not is lost, one the last had not comes in as it is there
+            items = compared(held, lines, lambda line: ANDROID_ONLY.match(line) or line.startswith("setting\t"),
+                             lambda line: line.startswith("setting\t") and line.split("=")[0] not in had)
+            g.rows.append((f"android → {' → '.join(order[:order.index(platform) + 1])}", all(i["ok"] for i in items), "", items))
+            at, held = out, lines
+        rounds.append((f"android → {' → '.join(order)} → android", at, held))
+    for scenario, at, _ in rounds:
+        back(scenario, at, phone_lines(sent))
+    back("a new iPhone's → android", empty_backup(first, path("empty")), phone_lines(sent))
+    # last: what it types is learned
+    g.checked("after them all, typed", g.new_pkg)
+    g.uninstall(g.new_pkg)
+    ok, last = g.phase(g.new_pkg, "install", g.new)
+    if not ok:
+        return g.blocked("a clean install", last)
+    scenario, at, held = rounds[0]
+    back(f"{scenario}, a clean install", at, held, clean=True)
+
+
 def cmd_backups(a):
     g = Gate(a, "backups", a.new)
     try:
         g.up()
-        # new build → old builds: the new build's own backup, after it wrote the host's files itself
-        print("new build's backup", flush=True)
-        new_zip = os.path.join(g.dir, "new-backup.zip")
-        err = upgrade_into(g, "v0.3.2")
-        for step in ((g.new_pkg, "rewrite"), (g.new_pkg, "backup", new_zip)):
-            if err:
-                break
-            ok, last = g.phase(*step)
-            err = None if ok else last
-        if not err:
-            g.checked("new build itself (after its backup)", g.new_pkg)
-        for v in VERSIONS:
-            print(f"new → {v}", flush=True)
-            if err:
-                g.blocked(f"new → {v}", f"no backup: {err}")
-                continue
-            g.uninstall(RELEASED)
-            z = retarget(new_zip, os.path.join(g.dir, f"new-for-{v}.zip"), RELEASED)
-            ok, last = g.phase(RELEASED, "install", old_apk(a, v))
-            old = released_before_pack_page(v)
-            if ok:
-                ok, last = g.phase(RELEASED, "import", z, *(["--old"] if old else []))
-            if ok:
-                g.checked(f"new → {v}", RELEASED, old=old)
-            else:
-                g.blocked(f"new → {v}", last)
-        g.uninstall(RELEASED)
+        round_trip(g)
         # old backups → new build
         for v in VERSIONS:
             print(f"{v} → new", flush=True)
@@ -256,12 +317,13 @@ def cmd_backups(a):
                 g.blocked(f"{v} backup → new", last)
     finally:
         g.down()
-    return g.report("Gate 3: backups both ways",
-                    "New → old: the new build upgraded from the v0.3.2 fixture, 繁体 and 性能档位 changed and "
-                    "changed back from its keyboard and settings (so it wrote those files), 备份全部; that zip "
-                    "restored into each released build on a clean install. Old → new: each fixture's backup.zip "
-                    "restored into a clean new build; v0.3.0's refused (its learning no longer read), nothing of it restored." + ("" if g.new_pkg == RELEASED else
-                                                          " Debug build: zips retargeted between the two ids."))
+    return g.report("Gate 3: backups",
+                    "Round the platforms: the new build upgraded from the v0.3.2 fixture, 繁体 and 性能档位 changed and "
+                    "changed back from its keyboard and settings (so it wrote those files), 备份全部; iOS's and "
+                    "HarmonyOS's turns by `youmo-backup again`, compared by `youmo-backup dump`. Old → new: each "
+                    "fixture's backup.zip restored into a clean new build; v0.3.0's refused (its learning no longer "
+                    "read), nothing of it restored." + ("" if g.new_pkg == RELEASED else
+                                                        " Debug build: the fixtures' zips retargeted to its id."))
 
 
 def main():
@@ -275,7 +337,7 @@ def main():
     s.add_argument("--old")
     s = sub.add_parser("backups")
     s.add_argument("new")
-    s.add_argument("--old", required=True)
+    s.add_argument("--old")
     a = p.parse_args()
     ok = {"upgrade": cmd_upgrade, "backups": cmd_backups}[a.cmd](a)
     sys.exit(0 if ok else 1)

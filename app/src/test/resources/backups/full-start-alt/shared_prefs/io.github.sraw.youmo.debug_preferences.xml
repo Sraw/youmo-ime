@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?><map>
+    <boolean name="notification_channels_deleted" value="true"/>
+    <string name="key_v_spacing_choice">Loose</string>
+    <string name="normal_mode_theme">from-app</string>
+    <string name="code_row_style">Floating</string>
+    <int name="pid" value="6314"/>
+    <boolean name="first_run" value="false"/>
+    <string name="split_dock">Right</string>
+    <boolean name="keyboard_height_follow_theme" value="true"/>
+    <string name="voice_end_mark">Auto</string>
+    <string name="floating_handle">Bottom</string>
+    <string name="key_swipes">@1	first-up</string>
+    <boolean name="hardware_switch_shortcuts" value="true"/>
+    <string name="space_long_press_behavior">Voice</string>
+    <boolean name="keyboard_bottom_padding_follow_theme" value="true"/>
+    <boolean name="hidden_settings_reset" value="true"/>
+    <boolean name="space_swipe_move_cursor" value="true"/>
+    <boolean name="show_lang_switch_key" value="true"/>
+    <boolean name="follow_system_dark_mode" value="true"/>
+    <boolean name="keyboard_side_padding_follow_theme" value="true"/>
+    <boolean name="keyboard_motion" value="true"/>
+    <string name="key_h_spacing_choice">Loose</string>
+    <boolean name="shuangpin_scheme_settled" value="true"/>
+    <boolean name="toolbar_handwriting_looked" value="true"/>
+    <boolean name="punctuation_reset_061" value="true"/>
+    <boolean name="swipe_down" value="false"/>
+    <string name="swipe_down_position">TopLeft</string>
+    <boolean name="always_show_floating_handle" value="false"/>
+    <boolean name="disable_animation" value="false"/>
+    <string name="key_radius_choice">Square</string>
+    <string name="swipe_up_position">Bottom</string>
+    <string name="candidates_window_orientation">Automatic</string>
+    <boolean name="keyboard_sizes_follow_migrated" value="true"/>
+    <string name="key_border_choice">FollowTheme</string>
+    <string name="letter_case">Shift</string>
+    <string name="show_candidates_window">InputDevice</string>
+    <boolean name="popup_on_key_press" value="true"/>
+    <boolean name="swipe_up" value="false"/>
+    <string name="dark_mode_theme">from-app</string>
+    <string name="key_lists">@2</string>
+    <boolean name="keyboard_style_migrated" value="true"/>
+    <string name="light_mode_theme">from-app</string>
+    <string name="address.counts">3	北京市海淀区澜境花园</string>
+    <string name="address.remembered">北京市海淀区澜境花园</string>
+</map>

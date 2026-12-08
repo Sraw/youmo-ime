@@ -1,0 +1,45 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ */
+package org.fcitx.fcitx5.android.ui.main.settings.behavior
+
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.engine.rs.BackupHow
+import org.fcitx.fcitx5.android.engine.rs.BackupKind
+import org.fcitx.fcitx5.android.engine.rs.BackupPreview
+import org.fcitx.fcitx5.android.engine.rs.BackupRestore
+import org.fcitx.fcitx5.android.engine.rs.BackupSkip
+import org.fcitx.fcitx5.android.engine.rs.BackupSkipReason
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(application = FcitxApplication::class, qualifiers = "zh-rCN")
+class RestoreTextsTest {
+
+    private val ctx get() = FcitxApplication.getInstance()
+
+    // an iPhone's just installed: no phrases told of
+    @Test
+    fun anotherPlatformsConfirmationNamesOnlyWhatItHas() {
+        val restore = listOf(BackupRestore(BackupKind.SETTINGS, 100, BackupHow.MERGE), BackupRestore(BackupKind.INPUT_METHODS, 1, BackupHow.MERGE))
+        val text = RestoreTexts.confirm(ctx, BackupPreview("ios", "0.7.2", 0, false, restore, emptyList()))
+        assertTrue(text, text.startsWith("这是iPhone上的幽默输入法 0.7.2 在") && "做的备份。会换成备份里的：设置。与手机上现有的合并：输入法列表。恢复前的样子留 7 天" in text)
+    }
+
+    @Test
+    fun whatIsSkippedIsToldByNameNeverByContent() = assertEquals(
+        "自定义短语：读不出来或不完整，没有恢复\n2 项设置：要更新的版本才认识 (a_key, b_key)",
+        RestoreTexts.skipped(
+            ctx,
+            listOf(
+                BackupSkip(BackupKind.CUSTOM_PHRASE, BackupSkipReason.BAD_ITEM, 1, emptyList()),
+                BackupSkip(BackupKind.SETTINGS, BackupSkipReason.UNKNOWN_SETTING, 2, listOf("a_key", "b_key")),
+            ),
+        ),
+    )
+}

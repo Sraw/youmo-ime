@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.core.backupZip
 import org.fcitx.fcitx5.android.core.dirsUnder
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
+import org.fcitx.fcitx5.android.data.clipboard.favoritesOf
 import org.fcitx.fcitx5.android.data.clipboard.favoritesToMerge
 import org.fcitx.fcitx5.android.data.clipboard.keepFavoritesToMerge
 import org.fcitx.fcitx5.android.data.clipboard.mergeKeptFavorites
@@ -56,7 +57,7 @@ class BackupFavoritesTest {
 
     // the package Robolectric runs as need not be the one the import checks for
     private fun exported(dirs: UserDataManager.Dirs) = ByteArrayOutputStream().also { bytes ->
-        val export = ByteArrayOutputStream().also { UserDataManager.export(it, 0L, dirs).getOrThrow() }
+        val export = ByteArrayOutputStream().also { oldBackup(it, dirs) }
         ZipInputStream(export.toByteArray().inputStream()).use { from ->
             ZipOutputStream(bytes).use { zip ->
                 generateSequence { from.nextEntry }.forEach {
@@ -100,6 +101,19 @@ class BackupFavoritesTest {
         val fresh = install("fresh")
         UserDataManager.import(exported(old), fresh).getOrThrow()
         assertEquals(listOf("公园") to emptyList<String>(), opened(fresh))
+    }
+
+    // the clipboard runs in memory since its file did not open: the file's, not none
+    @Test
+    fun theFilesFavouritesAreReadThoughTheClipboardIsNotOnIt() = runTest {
+        val phone = install("phone")
+        val db = File(phone.dataBases, "clbdb")
+        assertEquals(emptyList<ClipboardEntry>(), favoritesOf(db))
+        clips(phone, ClipboardEntry(text = "公园", favorite = true, timestamp = 200L), ClipboardEntry(text = "最近", timestamp = 300L))
+        keepFavoritesToMerge(phone.dataBases, listOf("等着并的" to 100L), phone.dataBases)
+        assertEquals(listOf("公园" to 200L, "等着并的" to 100L), favoritesOf(db).map { it.text to it.timestamp })
+        db.writeText("not a database, and long enough to be taken for one".repeat(20))
+        assertTrue(runCatching { favoritesOf(db) }.isFailure)
     }
 
     @Test
@@ -160,26 +174,14 @@ class BackupFavoritesTest {
     // the phone's sensitive ones are in no backup: not kept, they would be gone with its database
     @Test
     @Uat("PR-70")
-    fun theFavouritesNotKeptFailTheRestoreBeforeAnythingIsReplaced() = runTest {
+    fun aDirectoryWhereTheFavouritesAreKeptIsMovedOutOfTheWay() = runTest {
         val backup = install("backup")
         clips(backup, ClipboardEntry(text = "备份的", favorite = true, timestamp = 100L))
-        File(backup.sharedPrefs.apply { mkdirs() }, "mine.xml").writeText("backup's")
         val phone = install("phone")
         clips(phone, ClipboardEntry(text = "mima1234", favorite = true, sensitive = true, timestamp = 4000L))
-        val prefs = File(phone.sharedPrefs.apply { mkdirs() }, "mine.xml").apply { writeText("phone's") }
-        // its write fails: a directory where it goes
         File(favoritesToMerge(phone.dataBases), "in-the-way").apply { parentFile!!.mkdirs() }.writeText("")
-        val result = UserDataManager.import(exported(backup), phone)
-        val favorites = Room.databaseBuilder(appContext, ClipboardDatabase::class.java, File(phone.dataBases, "clbdb").path).build()
-            .run { try { pageOf(clipboardDao().favoriteEntries()) } finally { close() } }
-        assertRows(
-            "the restore fails" to { assertTrue(result.isFailure) },
-            "the phone's clipboard as it was" to { assertEquals(listOf("mima1234"), favorites) },
-            "its settings too" to { assertEquals("phone's", prefs.readText()) },
-            "no half-written file left" to {
-                assertFalse(File(phone.dataBases, "${favoritesToMerge(phone.dataBases).name}.tmp").exists())
-            },
-        )
+        UserDataManager.import(exported(backup), phone).getOrThrow()
+        assertEquals(setOf("mima1234", "备份的"), opened(phone).first.toSet())
     }
 
     // a library that opens again later holds the phone's favourites, the sensitive ones in no backup
@@ -232,7 +234,7 @@ class BackupFavoritesTest {
         val old = install("old")
         File(old.dataBases.apply { mkdirs() }, "favorites-to-merge.json").writeText("[]")
         File(old.dataBases, "favorites-to-merge.json.tmp").writeText("[]")
-        val names = ZipInputStream(ByteArrayOutputStream().also { UserDataManager.export(it, 0L, old).getOrThrow() }.toByteArray().inputStream())
+        val names = ZipInputStream(ByteArrayOutputStream().also { oldBackup(it, old) }.toByteArray().inputStream())
             .use { zip -> generateSequence { zip.nextEntry }.map { it.name }.toList() }
         val phone = install("phone")
         UserDataManager.import(

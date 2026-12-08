@@ -128,12 +128,10 @@ def ini_values(text):
     return out
 
 
-def file_checks(d, version=None, old=False):
+def file_checks(d, version=None):
     """version: gate 2's fixture, restored before the new build's first start; None for gate 3's
-    restores, where user_de is whatever the installed build left (a 0.3.x one syncs its data there).
-    old: a v0.3.x build is installed (gate 3's new → v0.3.x), which keeps config/ and data/ on EXTERNAL"""
+    restores"""
     res = []
-    config, data = (f"{EXTERNAL}/config", f"{EXTERNAL}/data") if old else (HOST_CONFIG, HOST_DATA)
 
     def item(name, ok, got):
         res.append({"item": name, "ok": bool(ok), "got": got})
@@ -143,19 +141,19 @@ def file_checks(d, version=None, old=False):
     item("括号成对 关 (prefs auto_pairs)", m and m.group(1) == "false", m and m.group(1))
     m = re.search(r'name="keyboard_height_percent" value="(\d+)"', prefs)
     item("键盘高度 高 (prefs keyboard_height_percent 34)", m and m.group(1) == "34", m and m.group(1))
-    engine = ini_values(cat(d, f"{config}/conf/androidengine.conf"))
+    engine = ini_values(cat(d, f"{HOST_CONFIG}/conf/androidengine.conf"))
     item("性能档位 中档 (androidengine.conf)", engine.get("ModelLevel") == "Medium", engine.get("ModelLevel"))
-    profile = ini_values(cat(d, f"{config}/profile"))
+    profile = ini_values(cat(d, f"{HOST_CONFIG}/profile"))
     ims = [profile[k] for k in sorted(profile) if re.fullmatch(r"Groups/0/Items/\d+/Name", k)]
     item("输入法 拼音、英文、双拼 (profile)", ims == ["engine-pinyin", "keyboard-us", "engine-shuangpin"], ims)
-    trad = ini_values(cat(d, f"{config}/conf/chttrans.conf"))
+    trad = ini_values(cat(d, f"{HOST_CONFIG}/conf/chttrans.conf"))
     item("繁体 (chttrans.conf EnabledIM)", "engine-pinyin" in [v for k, v in trad.items() if k.startswith("EnabledIM/")],
          trad)
     # the new build has no 中文标点 page: an upgrade deletes an edited table and a restore does not bring one back
-    punc = cat(d, f"{data}/punctuation/punc.mb.zh_CN")
+    punc = cat(d, f"{HOST_DATA}/punctuation/punc.mb.zh_CN")
     item("中文标点 改过的表不在 (punc.mb.zh_CN 没有 , 、)", ", 、" not in punc.splitlines(),
          [l for l in punc.splitlines() if l.startswith(",")])
-    phrase = cat(d, f"{data}/pinyin/customphrase")
+    phrase = cat(d, f"{HOST_DATA}/pinyin/customphrase")
     item("自定义短语 dz (customphrase)", "dz,1=北京市海淀区" in phrase.splitlines(), phrase.strip())
     if version:
         # the old copies deleted once the move is read back: one left there is a cleaner's or another app's to read
@@ -222,24 +220,22 @@ def to_pinyin(d):
     return label
 
 
-def first_start(d, packs=True):
-    """packs: the text pack imported first, as a user of 0.6.0 on must (no dictionaries in the APK). Only after
-    restore-files: the import starts the app, whose first start moves the fixture's files. A released v0.3.x/0.4.0
-    build (check --old, import --old) has its data inside and no 资源包 page to import on"""
-    if packs:
-        uat.import_packs(d, voice=False)
+def first_start(d):
+    """the text pack imported first, as a user of 0.6.0 on must (no dictionaries in the APK). Only after restore-files:
+    the import starts the app, whose first start moves the fixture's files"""
+    uat.import_packs(d, voice=False)
     ensure_ime(d)
     d.open_settings()
 
 
-def check(d, out, version=None, old=False):
+def check(d, out, version=None):
     def run():
-        first_start(d, packs=not old)
+        first_start(d)
         typed = typed_checks(d, version)
         # the settings page closed before the files are read (the host writes each change at once)
         d.sh("input keyevent KEYCODE_HOME")
         time.sleep(2)
-        return typed + file_checks(d, version, old)
+        return typed + file_checks(d, version)
     res = with_page(d, run)
     with open(out, "w") as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
@@ -298,11 +294,10 @@ def pushed(d, zip_path):
     return name
 
 
-def import_(d, zip_path, old=False):
-    """old: a released v0.3.x/0.4.0 build is installed (gate 3's new → vX), which has no pack to import"""
+def import_(d, zip_path):
     s15 = script("15-privacy-backup")
     name = pushed(d, zip_path)
-    first_start(d, packs=not old)
+    first_start(d)
     warn, restarted = s15.restore(d, name)
     # uat.check, not check: this file's own check shadows the import
     uat.check(restarted, "恢复后应用没有重启")
@@ -327,17 +322,16 @@ def main():
     port, step, *args = sys.argv[1:]
     if step == "install":
         d = Device(port)
-        r = d.adb("install", *(["-r"] if "-r" in args[1:] else []), args[0], timeout=900)
+        r = d.adb("install", *(["-r"] if "-r" in args[1:] else []), args[0], timeout=900, check=True)
         if "Success" not in r:
             raise Blocked(f"install: {r.strip()[-200:]}")
         print(f"installed {os.path.basename(args[0])} as {PKG}")
         return
     d = device(port)
     try:
-        r = {"restore-files": lambda: restore_files(d, args[0]), "check": lambda: check(d, args[0], next((a for a in args[1:] if a != "--old"), None),
-                                                                      "--old" in args),
+        r = {"restore-files": lambda: restore_files(d, args[0]), "check": lambda: check(d, *args),
              "rewrite": lambda: rewrite(d), "backup": lambda: backup(d, args[0]),
-             "import": lambda: import_(d, args[0], "--old" in args[1:]), "import-refused": lambda: import_refused(d, args[0])}[step]()
+             "import": lambda: import_(d, args[0]), "import-refused": lambda: import_refused(d, args[0])}[step]()
         print(f"{step}: {r}")
     finally:
         d.stop_dumper()

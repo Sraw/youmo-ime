@@ -13,6 +13,7 @@ name = "youmo_ios"
 crate-type = ["staticlib", "cdylib", "lib"]
 
 [dependencies]
+youmo-backup = { path = "../backup" }
 youmo-typist = { path = "../typist" }
 youmo-pack = { path = "../pack" }
 youmo-scene = { path = "../scene" }

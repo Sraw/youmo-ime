@@ -32,6 +32,9 @@ inputs:
       own checks (lib/engine-rs/rust-toolchain.toml's Rust), "android" also cargo-ndk and the Android targets for an
       APK's .so; either with cargo's cache. Empty: none
     default: ""
+  wasm:
+    description: "With `rust`, the target of the theme maker's engine too (:lib:keyboard-scene:youmoEngine, which verifyCore runs)"
+    default: "false"
 
 outputs:
   downloads-hit:
@@ -143,6 +146,9 @@ runs:
         rustup toolchain install "${rust:?no channel in lib/engine-rs/rust-toolchain.toml}" --profile minimal --component rustfmt,clippy
         rustup default "$rust"
         echo CARGO_INCREMENTAL=0 >> "$GITHUB_ENV"
+        if [ "${{ inputs.wasm }}" = true ]; then
+          rustup target add --toolchain "$rust" wasm32-unknown-unknown
+        fi
         if [ "${{ inputs.rust }}" = android ]; then
           rustup target add --toolchain "$rust" aarch64-linux-android x86_64-linux-android
           command -v cargo-ndk || cargo install cargo-ndk --locked --version 4.1.2

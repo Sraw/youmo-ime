@@ -1,0 +1,458 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! Every key from its defaults and the user's lists and slots, one rule for all (ime-core's `KeyResolver`): its long
+//! press, its first, its swipes and what is drawn of them.
+
+use std::cell::LazyCell;
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+
+use youmo_engine::phrase::{Now, TextVariables};
+use youmo_scene::categories::is_letter;
+use youmo_scene::engine::env::MarkSettings;
+use youmo_scene::engine::mark_content::MarkContent;
+use youmo_scene::keys::key_defaults::{self, NodeFacts};
+use youmo_scene::keys::{Commit, DefaultList, Form, Item, KeyId, KeyboardVariant, default_marks};
+use youmo_scene::kt::{OMap, len16, oget};
+use youmo_scene::rules::key_marks::{At, Spots};
+
+use crate::glide::Ways;
+use crate::key_lists::{First, ItemMark, KeyLists, UserList};
+use crate::key_output::KeyOutput;
+use crate::key_swipe::SwipedKey;
+use crate::shortcut::KeyCommand;
+use crate::slot_marks;
+use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, types_a_char};
+
+/// What a key's long press, swipes and marks depend on that changes while a keyboard shows. Compared at each call: its
+/// maps are kept and shared, so the same one is equal at once.
+#[derive(Clone, Debug, PartialEq)]
+pub struct KeyState {
+    pub caps: bool,
+    /// A table's roots by letter, shown in a long press's place.
+    pub roots: Option<Arc<OMap<char, String>>>,
+    /// The punctuation the engine types now (`.` 。): an item typed as a key is shown as it would be typed.
+    pub punctuation: Arc<OMap<String, String>>,
+    /// A table's keys labelled with its roots: a letter's corner the letter.
+    pub letter_corners: bool,
+    pub ways: Ways,
+    pub spots: Spots,
+    /// The minute where the user's lists or slots fill in variables ([KeyResolver::fills_in]), else 0: a new minute is a
+    /// new state.
+    pub minute: i64,
+    /// A command's short name by the app's language, for a slot drawn as text.
+    pub command_texts: Arc<OMap<KeyCommand, String>>,
+}
+
+impl Default for KeyState {
+    fn default() -> Self {
+        Self {
+            caps: false,
+            roots: None,
+            punctuation: Arc::default(),
+            letter_corners: false,
+            ways: Ways::BOTH,
+            spots: Spots { symbol: At::SYMBOL_DEFAULT, shortcut: At::SHORTCUT_DEFAULT },
+            minute: 0,
+            command_texts: Arc::default(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum KeyPopup {
+    Items {
+        items: Vec<Item>,
+        labels: Vec<String>,
+        /// -1 with no row.
+        in_row: i32,
+        /// The first item, under the finger.
+        focus: usize,
+        /// The row's middle (-1 with no row), where the row centres when the first is not in it.
+        own: i32,
+        /// By item, the variables text it was filled in from (None: none; empty: no item has any).
+        templates: Vec<Option<String>>,
+    },
+    Roots(String),
+}
+
+/// As the settings' editor starts it: `first` None for none, `user` None when unset.
+#[derive(Clone, Debug, PartialEq)]
+pub struct KeyEdit {
+    pub items: Vec<String>,
+    pub first: Option<String>,
+    pub user: Option<UserList>,
+}
+
+/// `first`: what 长按首选 types, the corner shows and the long press opens on; `corner` as a screen reader says it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ResolvedKey {
+    pub popup: Option<KeyPopup>,
+    pub first: Option<Item>,
+    pub first_shown: Option<String>,
+    pub swipe: SwipedKey,
+    pub up_mark: MarkContent,
+    pub down_mark: MarkContent,
+    pub corner: Option<String>,
+    pub first_template: Option<String>,
+}
+
+type Clock = Box<dyn Fn() -> Now + Send>;
+
+/// [KeyState] laid on per call.
+pub struct KeyResolver {
+    variant: KeyboardVariant,
+    lists: KeyLists,
+    slots: SwipeSlots,
+    nodes: Arc<[(String, KeyId)]>,
+    facts: HashMap<KeyId, NodeFacts>,
+    clock: Clock,
+    fills_in: bool,
+    made_minute: i64,
+    // by the key, then Shift: fixed while the keyboard shows
+    made: HashMap<(KeyId, bool), Option<Arc<Made>>>,
+    // what follows is each made again only for another state
+    resolved_for: Option<KeyState>,
+    resolved: HashMap<KeyId, Arc<ResolvedKey>>,
+    marks: Option<(KeyState, Arc<MarkSettings>)>,
+    readings: Option<(KeyState, Arc<OMap<String, String>>)>,
+}
+
+impl KeyResolver {
+    pub fn new(
+        variant: KeyboardVariant,
+        lists: KeyLists,
+        slots: SwipeSlots,
+        nodes: Vec<(String, NodeFacts)>,
+        clock: Clock,
+    ) -> Self {
+        Self {
+            fills_in: lists.lists().iter().any(|(_, l)| of_variables(l)) || slots.fills_in(),
+            nodes: nodes.iter().map(|(name, _)| (name.clone(), KeyId::of(name))).collect(),
+            facts: nodes.into_iter().map(|(name, facts)| (KeyId::of(&name), facts)).collect(),
+            variant,
+            lists,
+            slots,
+            clock,
+            made_minute: 0,
+            made: HashMap::new(),
+            resolved_for: None,
+            resolved: HashMap::new(),
+            marks: None,
+            readings: None,
+        }
+    }
+
+    /// Then [KeyState::minute] is asked for, each minute's values made anew.
+    pub fn fills_in(&self) -> bool {
+        self.fills_in
+    }
+
+    /// With no user setting (the editor's start, [KeyLists::set]'s).
+    pub fn default_of(&self, id: &KeyId, caps: bool) -> Option<DefaultList> {
+        let none = NodeFacts { place: -1, ..Default::default() };
+        key_defaults::of(Some(id), &self.variant, self.facts.get(id).unwrap_or(&none), caps && id.form() == FULL)
+    }
+
+    /// As the key pops up with no Shift, the user's own where set, items of variables as their text.
+    pub fn edit(&mut self, id: &KeyId) -> KeyEdit {
+        let user = self.lists.get(id).cloned();
+        if let Some(user) = user.as_ref().filter(|u| !u.off) {
+            let items = self.texts(id, user);
+            return KeyEdit { first: user.first.of(&items).map(String::from), items, user: Some(user.clone()) };
+        }
+        let (items, first) = match self.made(id, false) {
+            Some(m) => (m.items.iter().map(|i| i.text.clone()).collect(), m.first.as_ref().map(|f| f.text.clone())),
+            None => (Vec::new(), None),
+        };
+        KeyEdit { items, first, user }
+    }
+
+    /// Filled in again now from `template`, so a value drawn before midnight types the date after.
+    pub fn output(&self, item: &Item, template: Option<&str>) -> String {
+        template.map_or_else(|| item.text.clone(), |t| TextVariables::expand(t, &(self.clock)()))
+    }
+
+    pub fn resolve(&mut self, id: &KeyId, state: &KeyState) -> Arc<ResolvedKey> {
+        if self.resolved_for.as_ref() != Some(state) {
+            self.resolved.clear();
+            self.resolved_for = Some(state.clone());
+        }
+        if let Some(r) = self.resolved.get(id) {
+            return r.clone();
+        }
+        let r = Arc::new(self.resolved(id, state));
+        self.resolved.insert(id.clone(), r.clone());
+        r
+    }
+
+    fn resolved(&mut self, id: &KeyId, state: &KeyState) -> ResolvedKey {
+        if state.minute != self.made_minute {
+            let lists = &self.lists;
+            self.made.retain(|(key, _), _| !lists.get(key).is_some_and(of_variables));
+            self.made_minute = state.minute;
+        }
+        let m = self.made(id, state.caps && id.form() == FULL);
+        let letter = single(id.key());
+        let roots = (state.roots.as_ref().filter(|_| id.form() == FULL))
+            .and_then(|r| oget(r, &letter?))
+            .filter(|roots| !roots.is_empty());
+        let items = m.as_ref().map_or_else(Vec::new, |m| m.items(&state.punctuation));
+        let shown = |item: &Item| default_marks::shown(item, &state.punctuation);
+        // a first KeyOutput cannot make is none for the corner and swipes; one the app cannot map still shows a corner,
+        // its swipe typing nothing
+        let first = (m.as_ref())
+            .and_then(|m| items.get(position(&m.items, m.first.as_ref()?)?))
+            .filter(|f| KeyOutput::of(f).is_some())
+            .cloned();
+        let first_template = first.as_ref().and_then(|f| m.as_ref()?.templates.get(position(&items, f)?)?.clone());
+        let first_shown = first.as_ref().map(shown).filter(|s| !s.is_empty());
+        let popup = match (roots, &m) {
+            (Some(roots), _) => Some(KeyPopup::Roots(roots.clone())),
+            (None, None) => None,
+            (None, Some(m)) => Some(KeyPopup::Items {
+                labels: items.iter().map(shown).collect(),
+                items,
+                in_row: m.in_row,
+                focus: m.focus,
+                own: m.own,
+                templates: m.templates.clone(),
+            }),
+        };
+        let swipe = SwipedKey {
+            char: types_a_char(id.name()),
+            up: self.slots.resolve(id.name(), true),
+            down: self.slots.resolve(id.name(), false),
+            has_first: first.is_some(),
+        };
+        // looking up roots, the corner is the letter the roots are of
+        let letter_corner = roots.is_some()
+            || state.letter_corners && [FULL, LUAN17].contains(&id.form()) && letter.is_some_and(is_letter);
+        let corner = if letter_corner {
+            Some(id.key().to_string())
+        } else {
+            first_shown.clone().filter(|_| !self.first_hidden(id))
+        };
+        let mark = |slot: &SwipeSlot| match (slot, &corner) {
+            (SwipeSlot::First, Some(corner)) => slot_marks::symbol(corner),
+            _ => slot_marks::of(slot, &state.command_texts, &*self.clock),
+        };
+        let (up_mark, down_mark) = (mark(&swipe.up), mark(&swipe.down));
+        ResolvedKey { popup, first, first_shown, swipe, up_mark, down_mark, corner, first_template }
+    }
+
+    /// Every drawn corner by key name, as the scene's texts read them for a screen reader.
+    pub fn readings(&mut self, state: &KeyState) -> Arc<OMap<String, String>> {
+        if let Some((_, readings)) = self.readings.as_ref().filter(|(of, _)| of == state) {
+            return readings.clone();
+        }
+        let up = state.ways.up && state.spots.symbol != At::None;
+        let down = state.ways.down && state.spots.shortcut != At::None;
+        let mut readings = OMap::new();
+        for (name, id) in self.nodes.clone().iter() {
+            let r = self.resolve(id, state);
+            if let Some(corner) = &r.corner
+                && (up && r.swipe.up == SwipeSlot::First || down && r.swipe.down == SwipeSlot::First)
+            {
+                readings.push((name.clone(), corner.clone()));
+            }
+        }
+        self.readings.insert((state.clone(), Arc::new(readings))).1.clone()
+    }
+
+    /// [MarkSettings::char_shortcuts] is only "no roots shown": the keyboard's rule is laid over it.
+    pub fn marks(&mut self, state: &KeyState) -> Arc<MarkSettings> {
+        if let Some((_, marks)) = self.marks.as_ref().filter(|(of, _)| of == state) {
+            return marks.clone();
+        }
+        let mut shortcuts = OMap::new();
+        // the ways the user set: their marks kept over a built-in one they meet, and told on the settings page
+        let mut user = Vec::new();
+        for (name, id) in self.nodes.clone().iter() {
+            let r = self.resolve(id, state);
+            for (up, way, mark) in [(true, "up", &r.up_mark), (false, "down", &r.down_mark)] {
+                let way = format!("{name}:{way}");
+                if self.slots.is_set(name, up) {
+                    user.push(way.clone());
+                }
+                shortcuts.push((way, mark.clone()));
+            }
+        }
+        let marks = MarkSettings {
+            up_at: state.spots.symbol,
+            down_at: state.spots.shortcut,
+            // a table's roots take a letter's room: its shortcut not drawn there
+            char_shortcuts: state.roots.is_none(),
+            up_on: state.ways.up,
+            down_on: state.ways.down,
+            first_up: self.slots.orientation() == SwipeOrientation::FirstUp,
+            shortcuts,
+            user,
+            ..Default::default()
+        };
+        self.marks.insert((state.clone(), Arc::new(marks))).1.clone()
+    }
+
+    // a character key of `mark="false"` (注音's) draws and says no default first; a user list's still shows
+    fn first_hidden(&self, id: &KeyId) -> bool {
+        self.facts.get(id).is_some_and(|f| f.mark_off) && !id.is_function() && self.lists.get(id).is_none()
+    }
+
+    fn made(&mut self, id: &KeyId, caps: bool) -> Option<Arc<Made>> {
+        let key = (id.clone(), caps);
+        if let Some(made) = self.made.get(&key) {
+            return made.clone();
+        }
+        let made = self.make(id, caps).map(Arc::new);
+        self.made.insert(key, made.clone());
+        made
+    }
+
+    fn make(&self, id: &KeyId, caps: bool) -> Option<Made> {
+        let d = self.default_of(id, caps);
+        let Some(user) = self.lists.get(id) else {
+            return d.map(Made::default_list).filter(|m| !m.items.is_empty());
+        };
+        if user.off {
+            return None;
+        }
+        let (row, symbols) = d.map_or_else(Default::default, |d| (d.row, d.symbols));
+        let commit =
+            if symbols.first().is_some_and(|i| i.commit == Commit::AsIs) { Commit::AsIs } else { Commit::AsKey };
+        // committed as the default's item of its text, else as its symbols are
+        let plain = |text: String| {
+            let default = row.iter().chain(&symbols).find(|i| i.text == text).cloned();
+            default.unwrap_or_else(|| Item { text, commit: commit.clone() })
+        };
+        let texts = self.texts(id, user);
+        let marks: HashMap<&str, ItemMark> = user.marks.iter().map(|(t, m)| (t.as_str(), *m)).collect();
+        let now = LazyCell::new(|| (self.clock)());
+        let as_is = |text| Item { text, commit: Commit::AsIs };
+        // stored lower case: Shift's list has its capitals, one of variables as written
+        let shown = |t: &str| if caps { upper(t) } else { t.into() };
+        let all: Vec<Option<Item>> = (texts.iter())
+            .map(|t| match marks.get(t.as_str()) {
+                Some(ItemMark::Variables) => {
+                    Some(TextVariables::expand(t, &now)).filter(|value| !value.is_empty()).map(as_is)
+                }
+                Some(ItemMark::AsIs) => Some(as_is(shown(t))),
+                None => Some(plain(shown(t))),
+            })
+            .collect();
+        let first_text = match &user.first {
+            First::Default => None,
+            first => first.of(&texts).and_then(|f| all[texts.iter().position(|t| t == f)?].as_ref()),
+        };
+        // one text once (Shift's capitals of two, a value of variables the same as another item's): the first kept
+        let mut seen = HashSet::new();
+        let (mut items, mut templates, mut unmarked) = (Vec::new(), Vec::new(), Vec::new());
+        for (t, item) in texts.iter().zip(&all) {
+            let Some(item) = item.as_ref().filter(|i| seen.insert(i.text.as_str())) else { continue };
+            let mark = marks.get(t.as_str());
+            templates.push((mark == Some(&ItemMark::Variables)).then(|| t.clone()));
+            if mark == Some(&ItemMark::AsIs) {
+                unmarked.push((items.len(), plain(item.text.clone())));
+            }
+            items.push(item.clone());
+        }
+        if templates.iter().all(Option::is_none) {
+            templates.clear();
+        }
+        let first = match user.first {
+            First::Default => Some(items.first()?.clone()),
+            _ => first_text.and_then(|f| items.iter().find(|i| i.text == f.text)).cloned(),
+        };
+        let focus = first.as_ref().and_then(|f| position(&items, f)).unwrap_or(0);
+        // the row: the default row's leading items, or a single ASCII letter or digit; none (-1), all as symbols
+        let in_the_row = |i: &&Item| row.iter().any(|r| r.text == i.text) || is_own(&i.text);
+        let in_row = if row.is_empty() { 0 } else { items.iter().take_while(in_the_row).count() };
+        let own = match in_row {
+            0 => -1,
+            _ if first.is_some() && focus < in_row => focus as i32,
+            _ => in_row as i32 / 2,
+        };
+        let in_row = if in_row == 0 { -1 } else { in_row as i32 };
+        (!items.is_empty()).then_some(Made { items, in_row, first, focus, own, templates, unmarked })
+    }
+
+    // the one left out: the 18 keys' L group types `;` only where the scheme does, and shows `:` only there
+    fn texts(&self, id: &KeyId, user: &UserList) -> Vec<String> {
+        let no_colon = self.variant.form == Form::Grouped18
+            && !self.variant.semicolon
+            && self.facts.get(id).and_then(|f| f.letters.as_ref()).is_some_and(|l| l.contains(';'));
+        user.items.iter().filter(|t| !no_colon || *t != ":").cloned().collect()
+    }
+}
+
+/// A key's long press with no state laid on.
+struct Made {
+    items: Vec<Item>,
+    in_row: i32,
+    first: Option<Item>,
+    focus: usize,
+    own: i32,
+    templates: Vec<Option<String>>,
+    /// What an as-is item is where the engine would not convert it anyway (English, punctuation off).
+    unmarked: Vec<(usize, Item)>,
+}
+
+impl Made {
+    fn default_list(d: DefaultList) -> Self {
+        let (row, items, focus) = (d.row.len(), d.items(), d.focus as usize);
+        Self {
+            in_row: if row == 0 { -1 } else { row as i32 },
+            own: match row {
+                0 => -1,
+                _ if focus < row => focus as i32,
+                _ => row as i32 / 2,
+            },
+            focus: (d.first.as_ref().and_then(|f| position(&items, f))).unwrap_or(if focus < items.len() {
+                focus
+            } else {
+                0
+            }),
+            first: d.first,
+            items,
+            templates: Vec::new(),
+            unmarked: Vec::new(),
+        }
+    }
+
+    /// One marked as it is stays itself only where its text is converted.
+    fn items(&self, punctuation: &OMap<String, String>) -> Vec<Item> {
+        let mut items = self.items.clone();
+        for (i, plain) in &self.unmarked {
+            if oget(punctuation, items[*i].text.as_str()).is_none() {
+                items[*i] = plain.clone();
+            }
+        }
+        items
+    }
+}
+
+const FULL: &str = "full";
+const LUAN17: &str = "luan17";
+
+fn of_variables(list: &UserList) -> bool {
+    list.marks.iter().any(|(_, m)| *m == ItemMark::Variables)
+}
+
+fn position(items: &[Item], item: &Item) -> Option<usize> {
+    items.iter().position(|i| i == item)
+}
+
+/// The text's only character, of one UTF-16 unit.
+fn single(text: &str) -> Option<char> {
+    let mut chars = text.chars();
+    chars.next().filter(|c| c.len_utf16() == 1 && chars.next().is_none())
+}
+
+fn is_own(text: &str) -> bool {
+    text.len() == 1 && text.as_bytes()[0].is_ascii_alphanumeric()
+}
+
+// Shift shows a lower case list in capitals; "ß" in capitals is "SS": such an item kept as typed
+fn upper(item: &str) -> String {
+    Some(item.to_uppercase()).filter(|u| len16(u) == len16(item)).unwrap_or_else(|| item.into())
+}

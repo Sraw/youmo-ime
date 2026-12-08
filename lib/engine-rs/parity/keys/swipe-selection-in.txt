@@ -1,0 +1,9000 @@
+new 1 0 2	a
+reach	
+move -3	
+begin stale	
+move 1	
+move -1	
+line 1 true	
+timeout 300	
+move 1	
+report	
+line -1 true	
+report	
+move -2	
+move -1	
+report	
+cancel	
+report	
+report	
+reach	
+move 1	
+begin now	
+report	
+move 0	
+move 0	
+move -2	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+timeout 299	
+move 0	
+move 4	
+tap 3	
+move -3	
+line -1 true	
+move -2	
+wait false	
+move 1	
+move 2	
+move 1	
+cancel	
+report	
+report	
+report	
+reach	
+report	
+begin late	
+move -2	
+new 8 2 1	a你👨‍👩‍👧a🇨🇳́
+reach	
+move 2	
+begin now	
+move 0	
+report	
+report	
+move 1	
+move -1	
+move 1	
+line -1 true	
+report	
+unknown	
+timeout 300	
+end	
+report	
+reach	
+move 1	
+begin late	
+report	
+move -2	
+line 1 false	
+line -1 false	
+move 0	
+report	
+move -3	
+move 4	
+report	
+move 1	
+report	
+move 4	
+report	
+cancel	
+line 1 true	
+report	
+report	
+reach	
+move -1	
+move -1	
+begin now	
+report	
+move 0	
+done	
+report	
+report	
+move 1	
+report	
+end	
+reach	
+begin now	
+new 3 500 1	👨‍👩‍👧á😀🇨🇳
+reach	
+line 1 true	
+begin now	
+move -3	
+wait false	
+timeout 299	
+move 1	
+report	
+move -3	
+report	
+done	
+forget	
+end	
+report	
+report	
+report	
+move 1	
+reach	
+move 1	
+report	
+begin stale	
+cancel	
+report	
+reach	
+begin late	
+report	
+move 1	
+report	
+move 1	
+report	
+move 4	
+report	
+line 1 true	
+move 1	
+end	
+report	
+reach	
+begin now	
+wait false	
+timeout 299	
+move -1	
+line -1 true	
+move 2	
+line 1 true	
+cancel	
+report	
+reach	
+begin stale	
+move 1	
+new 0 0 1	á\nb
+reach	
+move -3	
+begin now	
+move -2	
+move -1	
+report	
+report	
+move -3	
+line -1 true	
+move 1	
+timeout 300	
+timeout 299	
+move -1	
+move 1	
+move 1	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+report	
+move -2	
+move 0	
+move -3	
+move 2	
+report	
+move 1	
+move 1	
+report	
+move 1	
+end	
+report	
+report	
+reach	
+move -2	
+begin now	
+forget	
+timeout 299	
+move -3	
+end	
+report	
+report	
+report	
+reach	
+move 0	
+begin late	
+forget	
+end	
+new 4 5 2	😀é
+reach	
+begin stale	
+move 0	
+move 1	
+report	
+report	
+move -2	
+report	
+move -1	
+line -1 true	
+move 4	
+move 4	
+end	
+report	
+reach	
+begin now	
+report	
+cancel	
+reach	
+begin now	
+move -2	
+end	
+report	
+reach	
+begin stale	
+report	
+line -1 true	
+wait false	
+report	
+forget	
+wait true	
+tap 8	
+unknown	
+move 1	
+report	
+end	
+report	
+move 1	
+reach	
+move 4	
+begin now	
+timeout 299	
+report	
+move -1	
+done	
+done	
+report	
+line 1 true	
+report	
+new 7 2 1	b👨‍👩‍👧éb你\r\na🇨🇳
+reach	
+begin now	
+line -1 false	
+move 0	
+report	
+move -1	
+move 1	
+report	
+move 1	
+move -1	
+move 0	
+move -3	
+cancel	
+reach	
+move -1	
+begin now	
+move 4	
+report	
+line 1 true	
+report	
+move -2	
+report	
+line -1 false	
+move -1	
+cancel	
+reach	
+move 0	
+begin now	
+report	
+wait true	
+line 1 true	
+move -1	
+report	
+wait true	
+move 1	
+move 1	
+line 1 true	
+move 1	
+move 1	
+move -1	
+end	
+move 0	
+report	
+report	
+reach	
+begin now	
+line -1 true	
+timeout 299	
+move -1	
+new 7 2 2	éa🇨🇳🇨🇳\n👨‍👩‍👧
+reach	
+move 2	
+begin now	
+move 1	
+end	
+report	
+reach	
+move 1	
+begin now	
+move 1	
+report	
+move -3	
+unknown	
+line 1 true	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+move 1	
+move 4	
+line -1 false	
+cancel	
+report	
+reach	
+move -1	
+begin now	
+line -1 true	
+move -1	
+line 1 true	
+report	
+move -1	
+report	
+move -2	
+move -1	
+timeout 299	
+forget	
+move -3	
+report	
+end	
+line 1 true	
+report	
+report	
+report	
+reach	
+begin stale	
+done	
+end	
+new 4 5 2	aé
+reach	
+timeout 300	
+begin now	
+move -2	
+report	
+report	
+move 1	
+report	
+end	
+reach	
+begin now	
+move -3	
+timeout 299	
+move 2	
+move -1	
+move -3	
+end	
+report	
+reach	
+move -2	
+begin now	
+move -1	
+move 2	
+move 2	
+done	
+unknown	
+end	
+report	
+reach	
+move -3	
+begin now	
+line 1 true	
+move 2	
+move 0	
+end	
+report	
+reach	
+begin now	
+report	
+line 1 false	
+end	
+report	
+move 2	
+report	
+reach	
+move -3	
+begin now	
+move 1	
+move 1	
+new 5 0 1	a\n😀b
+reach	
+move -2	
+begin now	
+report	
+report	
+move 1	
+move -1	
+report	
+line 1 true	
+move -1	
+timeout 299	
+report	
+move 1	
+report	
+end	
+report	
+report	
+reach	
+move 1	
+begin now	
+report	
+move 2	
+move -3	
+report	
+line 1 true	
+move -2	
+line 1 true	
+report	
+timeout 299	
+cancel	
+report	
+report	
+report	
+reach	
+begin now	
+end	
+reach	
+move -1	
+begin now	
+report	
+move 1	
+end	
+report	
+reach	
+move 2	
+begin now	
+line -1 true	
+timeout 299	
+move 1	
+new 4 0 2	a‍‍a\n\nab
+reach	
+begin now	
+timeout 300	
+move 0	
+report	
+move -1	
+move 2	
+cancel	
+report	
+report	
+reach	
+begin late	
+report	
+report	
+timeout 299	
+end	
+report	
+report	
+reach	
+begin now	
+move 4	
+timeout 299	
+end	
+report	
+report	
+reach	
+begin late	
+move 1	
+line 1 true	
+forget	
+report	
+report	
+end	
+report	
+report	
+report	
+reach	
+begin stale	
+move -1	
+timeout 300	
+move -3	
+line -1 true	
+line 1 false	
+end	
+report	
+reach	
+move 2	
+line -1 true	
+move -1	
+new 6 500 1	\r\n‍́ba
+reach	
+begin late	
+move 4	
+end	
+unknown	
+report	
+reach	
+move 0	
+begin now	
+tap 7	
+move 4	
+report	
+report	
+timeout 300	
+line -1 true	
+timeout 299	
+move 2	
+report	
+report	
+end	
+report	
+report	
+report	
+move 1	
+reach	
+begin stale	
+move 0	
+move 1	
+report	
+end	
+reach	
+move -3	
+begin now	
+line -1 true	
+line 1 true	
+timeout 299	
+wait false	
+report	
+cancel	
+report	
+timeout 299	
+report	
+reach	
+move 1	
+begin now	
+unknown	
+timeout 299	
+report	
+move -3	
+new 5 5 1	bé🇨🇳👨‍👩‍👧
+reach	
+begin stale	
+move -1	
+end	
+report	
+move -3	
+reach	
+move -1	
+begin now	
+report	
+report	
+forget	
+report	
+move 1	
+move -1	
+move -1	
+move -2	
+end	
+report	
+reach	
+move 2	
+begin late	
+move -2	
+report	
+move 1	
+report	
+tap 5	
+move -1	
+wait true	
+report	
+line 1 true	
+report	
+tap 8	
+wait false	
+timeout 299	
+end	
+report	
+report	
+reach	
+move 2	
+begin now	
+move -3	
+move -2	
+end	
+reach	
+move 0	
+begin now	
+move 1	
+line 1 true	
+new 5 5 2	\naaaé😀́b
+reach	
+begin now	
+line 1 true	
+move 1	
+report	
+report	
+end	
+reach	
+begin now	
+wait true	
+end	
+report	
+report	
+report	
+reach	
+begin stale	
+timeout 299	
+wait false	
+move -2	
+timeout 299	
+report	
+move 1	
+move -1	
+report	
+move -1	
+end	
+report	
+reach	
+move 0	
+begin late	
+line -1 true	
+move 4	
+move -3	
+report	
+timeout 299	
+report	
+report	
+move 0	
+report	
+report	
+cancel	
+report	
+reach	
+begin now	
+move 1	
+report	
+move -2	
+move 1	
+move -3	
+new 0 2 1	é́b😀\r\n你a
+reach	
+move 0	
+line -1 false	
+move -3	
+timeout 299	
+begin late	
+report	
+move 1	
+unknown	
+timeout 299	
+timeout 300	
+move -3	
+move 1	
+move 1	
+tap 1	
+report	
+move -2	
+move 1	
+timeout 300	
+cancel	
+wait false	
+report	
+report	
+move -1	
+reach	
+move 1	
+begin now	
+report	
+report	
+move 4	
+end	
+report	
+report	
+report	
+reach	
+begin stale	
+move -2	
+report	
+report	
+report	
+done	
+end	
+report	
+reach	
+move 1	
+begin stale	
+wait false	
+move 1	
+move -2	
+new 0 0 0	
+reach	
+move 2	
+begin late	
+cancel	
+move 1	
+report	
+report	
+line 1 false	
+report	
+reach	
+begin now	
+move -1	
+line 1 true	
+move 1	
+report	
+end	
+report	
+report	
+report	
+reach	
+begin late	
+move 1	
+report	
+move 1	
+report	
+cancel	
+reach	
+move -3	
+begin now	
+move -1	
+move 4	
+unknown	
+report	
+forget	
+wait true	
+line 1 true	
+end	
+reach	
+begin stale	
+move 1	
+move 1	
+report	
+report	
+wait false	
+move -3	
+tap 6	
+move 1	
+move -3	
+report	
+new 3 0 1	你😀你éé👨‍👩‍👧
+move -1	
+reach	
+move 0	
+move 1	
+begin now	
+report	
+report	
+report	
+move 1	
+line -1 true	
+forget	
+move -2	
+report	
+report	
+report	
+move 0	
+report	
+end	
+report	
+report	
+reach	
+begin now	
+move 4	
+move -1	
+line 1 true	
+report	
+report	
+move 2	
+move 1	
+move 2	
+report	
+end	
+report	
+report	
+report	
+reach	
+begin stale	
+move -3	
+move -2	
+end	
+reach	
+move 2	
+begin late	
+move 1	
+report	
+move -1	
+report	
+report	
+cancel	
+new 5 5 0	aa😀éé́‍
+reach	
+move 1	
+line -1 true	
+begin late	
+report	
+end	
+report	
+report	
+reach	
+move 1	
+begin stale	
+move -3	
+move 1	
+move 0	
+done	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+line 1 true	
+move -2	
+move 1	
+report	
+move 2	
+report	
+forget	
+report	
+report	
+end	
+report	
+report	
+reach	
+begin late	
+report	
+timeout 300	
+report	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+report	
+line 1 true	
+move -1	
+line 1 true	
+done	
+new 2 2 0	‍a\r\n👨‍👩‍👧😀
+reach	
+move 1	
+begin stale	
+report	
+end	
+report	
+report	
+reach	
+move 0	
+begin now	
+move 2	
+end	
+report	
+move -1	
+reach	
+begin stale	
+report	
+move -1	
+move 1	
+move 1	
+end	
+report	
+report	
+reach	
+begin now	
+line 1 true	
+move 0	
+line 1 false	
+move -3	
+move -1	
+move -1	
+move 1	
+report	
+end	
+report	
+reach	
+move -1	
+begin now	
+move -1	
+timeout 299	
+report	
+report	
+move 1	
+move 1	
+cancel	
+reach	
+begin now	
+line -1 true	
+report	
+new 7 500 0	🇨🇳‍́á你
+reach	
+move 4	
+begin stale	
+report	
+move 0	
+end	
+report	
+report	
+reach	
+move 2	
+begin now	
+report	
+move -1	
+report	
+move 1	
+move -2	
+move 1	
+report	
+move 0	
+move 4	
+end	
+wait false	
+report	
+report	
+report	
+reach	
+move 2	
+begin late	
+line 1 true	
+unknown	
+cancel	
+report	
+report	
+report	
+reach	
+begin now	
+move -2	
+move -1	
+move 2	
+move 2	
+report	
+line -1 true	
+cancel	
+reach	
+timeout 299	
+begin now	
+report	
+line -1 true	
+line 1 true	
+new 2 0 2	́a\na
+reach	
+begin late	
+report	
+report	
+cancel	
+report	
+report	
+reach	
+move 1	
+begin now	
+move -1	
+report	
+report	
+move 1	
+report	
+forget	
+report	
+report	
+move 1	
+move 2	
+line 1 true	
+cancel	
+report	
+report	
+report	
+move -2	
+reach	
+begin stale	
+move -1	
+move 1	
+move 1	
+report	
+line 1 true	
+move 2	
+report	
+report	
+report	
+wait false	
+report	
+wait true	
+report	
+end	
+report	
+report	
+reach	
+begin now	
+end	
+report	
+report	
+new 6 2 0	a🇨🇳a😀b
+reach	
+move -3	
+begin now	
+move -1	
+move 4	
+tap 0	
+end	
+report	
+report	
+reach	
+begin now	
+report	
+line -1 false	
+wait false	
+timeout 300	
+move -1	
+move 2	
+move 4	
+done	
+line -1 true	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+end	
+report	
+report	
+reach	
+move 0	
+begin now	
+report	
+timeout 300	
+move 1	
+line 1 true	
+move 4	
+move 2	
+move 0	
+report	
+move -1	
+cancel	
+report	
+report	
+move 0	
+report	
+move 1	
+reach	
+move 1	
+new 3 500 1	🇨🇳béaé
+reach	
+move 1	
+begin stale	
+move 0	
+report	
+report	
+report	
+move 1	
+end	
+report	
+report	
+report	
+reach	
+begin late	
+forget	
+move -1	
+report	
+done	
+unknown	
+end	
+report	
+reach	
+move 1	
+move 0	
+begin now	
+move 2	
+report	
+move 2	
+move 1	
+move -3	
+end	
+reach	
+begin now	
+report	
+move 4	
+report	
+report	
+cancel	
+report	
+report	
+report	
+reach	
+report	
+move -1	
+begin now	
+report	
+move -1	
+move -3	
+move 1	
+new 3 500 2	é👨‍👩‍👧a‍
+reach	
+begin late	
+line -1 false	
+move -1	
+timeout 299	
+report	
+line -1 true	
+line -1 true	
+move 2	
+move 4	
+move 0	
+move 0	
+move -3	
+move 1	
+report	
+end	
+report	
+report	
+report	
+reach	
+move -2	
+begin now	
+wait true	
+report	
+report	
+report	
+line 1 false	
+forget	
+cancel	
+reach	
+begin late	
+move 1	
+cancel	
+report	
+report	
+reach	
+move 1	
+begin now	
+report	
+report	
+move -1	
+end	
+move 1	
+report	
+report	
+report	
+reach	
+move 1	
+begin now	
+new 8 0 1	\r\ńa👨‍👩‍👧\r\ná
+reach	
+move 4	
+begin stale	
+report	
+line 1 true	
+report	
+report	
+report	
+move -3	
+move -1	
+move 4	
+end	
+report	
+reach	
+move 4	
+begin now	
+tap 4	
+timeout 299	
+end	
+report	
+reach	
+begin now	
+move 2	
+cancel	
+reach	
+move -1	
+move 1	
+begin late	
+report	
+wait false	
+timeout 300	
+report	
+move 1	
+line -1 true	
+line 1 true	
+report	
+end	
+report	
+report	
+move 0	
+reach	
+begin now	
+move -1	
+report	
+report	
+move 1	
+report	
+move -1	
+move 1	
+new 0 5 0	b😀‍́\na🇨🇳́
+reach	
+begin now	
+timeout 299	
+cancel	
+report	
+report	
+reach	
+begin stale	
+line -1 true	
+move -1	
+wait false	
+report	
+line 1 true	
+done	
+move 2	
+move -3	
+move 2	
+move 2	
+report	
+line -1 false	
+line -1 false	
+end	
+report	
+report	
+reach	
+line -1 true	
+begin now	
+line 1 true	
+wait false	
+done	
+move 1	
+move -1	
+move 0	
+line -1 true	
+move 1	
+end	
+report	
+report	
+report	
+reach	
+move 1	
+begin late	
+report	
+line 1 false	
+end	
+report	
+report	
+reach	
+move -3	
+new 4 0 2	a\r\n🇨🇳\r\n‍\r\n\nb
+reach	
+begin now	
+move -2	
+report	
+done	
+cancel	
+report	
+report	
+reach	
+begin now	
+move -2	
+move 1	
+line 1 true	
+report	
+move 0	
+move 4	
+move -1	
+wait true	
+move 1	
+line 1 false	
+report	
+move 2	
+end	
+report	
+report	
+report	
+reach	
+begin late	
+report	
+report	
+report	
+end	
+reach	
+move 0	
+begin stale	
+move 0	
+timeout 299	
+report	
+report	
+timeout 299	
+unknown	
+move 1	
+cancel	
+timeout 300	
+report	
+reach	
+move 0	
+begin now	
+line -1 true	
+new 3 5 1	
+reach	
+done	
+begin now	
+report	
+line -1 true	
+timeout 300	
+report	
+done	
+cancel	
+report	
+reach	
+begin stale	
+move 2	
+move 1	
+move -1	
+move -1	
+report	
+wait true	
+move -1	
+report	
+move 1	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+move 1	
+move 4	
+end	
+line 1 true	
+report	
+report	
+reach	
+move 0	
+begin stale	
+move 1	
+move 0	
+report	
+move 1	
+move 1	
+move -3	
+move 1	
+move 2	
+report	
+unknown	
+line 1 false	
+end	
+report	
+new 0 0 1	b
+reach	
+move 4	
+begin now	
+move -1	
+move -3	
+report	
+cancel	
+report	
+reach	
+move 1	
+begin stale	
+move 1	
+report	
+move 0	
+report	
+move -3	
+move 2	
+wait false	
+move -1	
+timeout 300	
+end	
+report	
+report	
+reach	
+begin now	
+line -1 true	
+timeout 299	
+move 1	
+move 1	
+move 1	
+line 1 true	
+move 1	
+move 0	
+line -1 false	
+report	
+end	
+report	
+report	
+report	
+reach	
+begin late	
+report	
+report	
+cancel	
+report	
+report	
+report	
+reach	
+move -1	
+new 5 0 1	
+reach	
+move -3	
+begin stale	
+report	
+report	
+unknown	
+line 1 false	
+line 1 true	
+report	
+report	
+move -2	
+line -1 true	
+move 1	
+cancel	
+report	
+reach	
+move -2	
+begin now	
+line -1 true	
+report	
+move 2	
+report	
+move 1	
+move -2	
+move -1	
+end	
+report	
+report	
+reach	
+move -1	
+begin now	
+wait true	
+tap 2	
+move 1	
+wait false	
+report	
+cancel	
+wait false	
+report	
+report	
+reach	
+move -1	
+begin now	
+move -3	
+report	
+line 1 false	
+wait false	
+move 0	
+end	
+new 6 500 0	aaa
+reach	
+begin now	
+move -2	
+move 1	
+move 0	
+move 2	
+report	
+move -1	
+line 1 true	
+move -3	
+report	
+end	
+report	
+report	
+move -3	
+report	
+reach	
+begin stale	
+line 1 true	
+end	
+report	
+report	
+reach	
+move 1	
+begin stale	
+wait true	
+move -2	
+report	
+line -1 true	
+move -3	
+move -1	
+move -1	
+line 1 true	
+line 1 false	
+report	
+end	
+reach	
+move -2	
+begin now	
+move 0	
+report	
+report	
+move 1	
+move 1	
+move 4	
+move -1	
+move 4	
+move 1	
+move -2	
+new 5 0 2	a\n😀b😀
+reach	
+move -1	
+begin late	
+report	
+wait false	
+end	
+report	
+reach	
+move -3	
+report	
+begin stale	
+move -2	
+end	
+report	
+reach	
+begin now	
+unknown	
+move -3	
+report	
+move -2	
+wait false	
+move -1	
+move 2	
+move -2	
+report	
+end	
+reach	
+begin now	
+report	
+end	
+report	
+report	
+report	
+forget	
+reach	
+move -1	
+begin stale	
+move -1	
+end	
+reach	
+move -3	
+report	
+begin now	
+move -1	
+cancel	
+report	
+report	
+reach	
+begin late	
+new 5 2 0	\r\n🇨🇳🇨🇳\r\n‍
+reach	
+begin now	
+report	
+line 1 true	
+move 1	
+end	
+report	
+report	
+reach	
+move 0	
+move 1	
+begin now	
+move 1	
+move 1	
+move -1	
+timeout 300	
+move 2	
+report	
+report	
+wait false	
+end	
+report	
+report	
+reach	
+move 0	
+begin late	
+report	
+move 4	
+wait false	
+move -2	
+timeout 300	
+wait true	
+move -1	
+move -1	
+timeout 300	
+timeout 299	
+line 1 true	
+end	
+reach	
+begin late	
+line -1 true	
+wait false	
+move 1	
+line -1 true	
+move -2	
+report	
+move 1	
+unknown	
+move -2	
+new 8 500 1	a\nb́😀‍👨‍👩‍👧
+reach	
+begin now	
+report	
+report	
+timeout 300	
+move 2	
+cancel	
+report	
+move 4	
+reach	
+move 1	
+line -1 false	
+begin now	
+move 4	
+move 4	
+tap 6	
+end	
+report	
+report	
+reach	
+move -1	
+begin now	
+move -2	
+line -1 false	
+report	
+report	
+report	
+move -1	
+cancel	
+report	
+reach	
+begin now	
+report	
+report	
+report	
+move 0	
+line 1 true	
+report	
+line -1 true	
+cancel	
+reach	
+begin late	
+report	
+report	
+move 1	
+report	
+line -1 true	
+move -1	
+move 2	
+new 3 5 1	
+reach	
+move -3	
+begin now	
+move 1	
+line 1 true	
+timeout 300	
+report	
+move 1	
+timeout 300	
+report	
+timeout 300	
+move -1	
+move -1	
+move 4	
+forget	
+end	
+report	
+timeout 299	
+report	
+reach	
+move 1	
+move 0	
+begin now	
+end	
+report	
+reach	
+move -2	
+begin now	
+move 1	
+report	
+timeout 300	
+wait true	
+cancel	
+reach	
+move -2	
+move 1	
+begin stale	
+report	
+report	
+end	
+report	
+reach	
+begin late	
+tap 3	
+move 4	
+line 1 true	
+move 2	
+line 1 true	
+timeout 300	
+new 2 5 1	
+reach	
+move 1	
+begin now	
+report	
+move -1	
+line -1 true	
+report	
+move -1	
+end	
+reach	
+move 0	
+move -1	
+begin now	
+move 2	
+unknown	
+move 1	
+report	
+move -2	
+move 1	
+report	
+move -2	
+move -3	
+move 2	
+move -1	
+move -3	
+line -1 true	
+end	
+report	
+report	
+reach	
+move 1	
+begin late	
+move 1	
+cancel	
+report	
+report	
+reach	
+begin stale	
+end	
+reach	
+move -1	
+begin now	
+wait false	
+line 1 true	
+move 1	
+move 1	
+cancel	
+report	
+report	
+new 8 500 1	éa
+reach	
+begin now	
+report	
+forget	
+move -1	
+move 2	
+report	
+line -1 true	
+forget	
+move -3	
+forget	
+report	
+end	
+move 1	
+reach	
+begin late	
+move 1	
+report	
+move 4	
+move -2	
+end	
+report	
+reach	
+begin now	
+report	
+end	
+report	
+report	
+reach	
+line 1 true	
+begin late	
+line 1 true	
+move 1	
+move 4	
+end	
+report	
+report	
+reach	
+begin stale	
+report	
+move 1	
+move -2	
+move -2	
+report	
+move 2	
+cancel	
+report	
+report	
+reach	
+new 0 0 0	a
+reach	
+move 0	
+begin now	
+move 4	
+report	
+move 4	
+line -1 false	
+line 1 true	
+line 1 true	
+report	
+report	
+move 1	
+move 0	
+forget	
+end	
+reach	
+begin now	
+line -1 true	
+wait false	
+move -1	
+line 1 true	
+move 1	
+move 4	
+report	
+report	
+end	
+report	
+reach	
+move 2	
+begin now	
+move 1	
+line -1 true	
+timeout 299	
+move 1	
+report	
+move 1	
+move -1	
+report	
+move -3	
+report	
+unknown	
+unknown	
+report	
+move -3	
+end	
+reach	
+begin stale	
+line 1 true	
+report	
+new 3 2 2	\néaab🇨🇳
+reach	
+move 1	
+begin now	
+report	
+wait false	
+move -1	
+move 1	
+line 1 true	
+move -1	
+move -1	
+line -1 true	
+report	
+unknown	
+line 1 true	
+cancel	
+reach	
+move 0	
+begin now	
+report	
+timeout 299	
+move 4	
+move -1	
+move -3	
+move 2	
+move -2	
+move -3	
+report	
+move -3	
+forget	
+cancel	
+report	
+reach	
+move -3	
+begin now	
+move -2	
+timeout 300	
+wait true	
+move 1	
+move -3	
+end	
+report	
+report	
+report	
+reach	
+move 2	
+begin now	
+tap 4	
+move 1	
+report	
+new 7 500 0	́😀😀😀́\r\na😀
+reach	
+begin late	
+report	
+timeout 300	
+report	
+move 1	
+move -1	
+move 1	
+move 4	
+move -1	
+move -2	
+timeout 300	
+move 1	
+report	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+line 1 true	
+move -2	
+tap 1	
+move 1	
+timeout 300	
+timeout 300	
+report	
+end	
+report	
+report	
+reach	
+begin now	
+report	
+done	
+report	
+report	
+move -1	
+move 1	
+move -2	
+report	
+move 4	
+line 1 true	
+move 1	
+cancel	
+reach	
+begin stale	
+move -1	
+line -1 true	
+move 1	
+new 7 5 2	́
+reach	
+begin late	
+line -1 true	
+timeout 299	
+report	
+move -1	
+report	
+report	
+move 0	
+end	
+report	
+reach	
+move -3	
+begin now	
+move -1	
+move -1	
+report	
+move 1	
+move -3	
+unknown	
+report	
+move 1	
+move 1	
+end	
+report	
+report	
+report	
+move 2	
+reach	
+move 1	
+begin now	
+end	
+report	
+report	
+report	
+reach	
+move -2	
+move 1	
+begin late	
+move -3	
+move -1	
+move 4	
+end	
+reach	
+begin stale	
+line -1 true	
+report	
+move 1	
+wait true	
+new 1 2 0	́😀éa
+reach	
+begin late	
+line 1 true	
+report	
+move 1	
+line -1 true	
+move -1	
+report	
+line -1 true	
+end	
+report	
+reach	
+begin now	
+forget	
+move 1	
+wait false	
+move 0	
+line 1 true	
+report	
+report	
+move 1	
+move -3	
+move 0	
+move 1	
+move 1	
+end	
+reach	
+move 1	
+begin late	
+report	
+move 2	
+report	
+move -2	
+report	
+forget	
+move -1	
+report	
+end	
+report	
+report	
+reach	
+begin now	
+move -1	
+report	
+report	
+report	
+done	
+report	
+move -2	
+new 5 0 0	a
+reach	
+begin now	
+unknown	
+move -3	
+report	
+move 0	
+report	
+unknown	
+move -2	
+move 2	
+move -1	
+move -2	
+line -1 true	
+timeout 299	
+timeout 299	
+cancel	
+report	
+report	
+reach	
+begin late	
+move -1	
+end	
+report	
+tap 5	
+report	
+report	
+report	
+reach	
+begin late	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+move -2	
+wait false	
+move 4	
+move 1	
+report	
+end	
+reach	
+begin late	
+move 0	
+move -2	
+cancel	
+reach	
+begin now	
+report	
+new 5 0 1	
+reach	
+move 0	
+begin stale	
+move 1	
+timeout 300	
+move -1	
+move 1	
+move -3	
+report	
+report	
+move 1	
+move 1	
+end	
+report	
+report	
+report	
+reach	
+move 1	
+begin now	
+move 1	
+report	
+move 1	
+move 1	
+move -2	
+line 1 true	
+end	
+report	
+report	
+report	
+move -1	
+reach	
+move 2	
+begin late	
+end	
+report	
+report	
+report	
+reach	
+move -3	
+begin late	
+line 1 false	
+line -1 true	
+move 0	
+unknown	
+end	
+report	
+report	
+report	
+reach	
+new 0 5 1	\n😀a👨‍👩‍👧\náa
+reach	
+begin late	
+report	
+move 0	
+move 1	
+line -1 true	
+move -3	
+move -1	
+report	
+timeout 299	
+move -3	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+move 0	
+move 1	
+end	
+report	
+report	
+report	
+reach	
+begin late	
+move -2	
+move 1	
+move 1	
+move -1	
+end	
+report	
+reach	
+begin late	
+report	
+report	
+report	
+report	
+line 1 true	
+move 4	
+move -1	
+report	
+report	
+report	
+end	
+reach	
+move 1	
+begin now	
+line -1 true	
+move 2	
+new 0 500 2	
+reach	
+begin now	
+move -1	
+move -2	
+move 2	
+move 1	
+done	
+line -1 false	
+report	
+move -1	
+move -1	
+done	
+cancel	
+forget	
+report	
+report	
+report	
+report	
+reach	
+move -1	
+begin now	
+move -3	
+report	
+move 0	
+move 1	
+move -1	
+report	
+report	
+report	
+line -1 false	
+line 1 false	
+report	
+cancel	
+report	
+reach	
+move 2	
+begin now	
+move 1	
+report	
+end	
+report	
+report	
+reach	
+move -3	
+begin now	
+end	
+report	
+reach	
+begin now	
+new 4 5 1	á
+reach	
+begin now	
+wait false	
+report	
+timeout 300	
+report	
+line -1 true	
+move -1	
+end	
+report	
+reach	
+move -1	
+begin stale	
+end	
+reach	
+begin now	
+move -2	
+forget	
+move -1	
+move 4	
+move 4	
+move -3	
+report	
+timeout 300	
+move 4	
+report	
+move -1	
+end	
+report	
+reach	
+begin now	
+report	
+report	
+timeout 300	
+report	
+report	
+wait false	
+cancel	
+reach	
+begin stale	
+move -1	
+move 1	
+move -3	
+report	
+report	
+report	
+report	
+move 4	
+move -1	
+new 0 2 0	é́\na
+reach	
+move 1	
+report	
+begin late	
+wait true	
+move 0	
+move -2	
+report	
+end	
+report	
+done	
+report	
+report	
+report	
+reach	
+begin now	
+report	
+timeout 299	
+timeout 299	
+report	
+unknown	
+report	
+move 1	
+cancel	
+report	
+report	
+report	
+reach	
+move 2	
+begin now	
+timeout 299	
+line -1 true	
+report	
+cancel	
+reach	
+begin now	
+report	
+line -1 false	
+timeout 300	
+move 1	
+move -1	
+move -2	
+move -1	
+move -1	
+report	
+move -1	
+move 1	
+report	
+cancel	
+new 0 5 0	🇨🇳é😀‍
+report	
+reach	
+begin now	
+timeout 299	
+report	
+cancel	
+report	
+reach	
+begin now	
+move 1	
+move 0	
+timeout 300	
+report	
+line -1 true	
+move 0	
+cancel	
+report	
+report	
+reach	
+begin stale	
+line -1 true	
+report	
+move 1	
+line -1 true	
+move -1	
+move 1	
+report	
+report	
+report	
+end	
+report	
+report	
+reach	
+move 1	
+begin now	
+move 1	
+move -1	
+report	
+report	
+cancel	
+report	
+reach	
+begin late	
+report	
+move 2	
+report	
+report	
+move 1	
+move 4	
+new 7 2 2	
+reach	
+begin now	
+report	
+move 1	
+move 1	
+line 1 false	
+report	
+timeout 299	
+report	
+move -1	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+move -3	
+report	
+unknown	
+cancel	
+report	
+reach	
+begin stale	
+move 2	
+report	
+timeout 299	
+report	
+move -2	
+end	
+report	
+report	
+move -3	
+report	
+reach	
+begin late	
+move 1	
+cancel	
+report	
+move 1	
+line -1 true	
+reach	
+begin late	
+unknown	
+report	
+wait false	
+move -1	
+move 0	
+line 1 true	
+report	
+new 2 5 0	\n👨‍👩‍👧
+reach	
+begin now	
+move -3	
+move -1	
+report	
+move -2	
+timeout 300	
+move -1	
+report	
+report	
+move 4	
+move 1	
+wait false	
+unknown	
+end	
+report	
+report	
+reach	
+begin now	
+unknown	
+move 2	
+move 1	
+cancel	
+wait true	
+report	
+report	
+timeout 300	
+reach	
+begin now	
+move 0	
+report	
+end	
+report	
+report	
+reach	
+move -3	
+begin now	
+move 0	
+move -2	
+move 0	
+report	
+move -1	
+move 1	
+move 4	
+cancel	
+report	
+report	
+report	
+reach	
+new 0 500 1	你👨‍👩‍👧\r\n\ń
+reach	
+begin now	
+report	
+report	
+move 2	
+timeout 299	
+report	
+report	
+end	
+report	
+report	
+reach	
+begin stale	
+move 4	
+move 1	
+end	
+reach	
+move 2	
+move 1	
+begin now	
+report	
+report	
+report	
+line 1 true	
+line -1 true	
+move 2	
+report	
+report	
+done	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+line 1 true	
+move 0	
+move 2	
+report	
+done	
+report	
+report	
+line 1 true	
+wait false	
+line -1 true	
+cancel	
+report	
+reach	
+move 1	
+new 7 0 2	báab
+reach	
+begin now	
+cancel	
+report	
+report	
+reach	
+begin late	
+line 1 true	
+move -3	
+report	
+report	
+line 1 true	
+move 2	
+move 1	
+line 1 true	
+timeout 299	
+report	
+line 1 false	
+report	
+end	
+report	
+report	
+report	
+reach	
+move -1	
+begin late	
+cancel	
+report	
+report	
+report	
+reach	
+move -3	
+begin stale	
+report	
+timeout 299	
+line -1 true	
+move -1	
+wait false	
+report	
+move 1	
+move -2	
+end	
+report	
+report	
+timeout 299	
+reach	
+begin late	
+move -1	
+move -1	
+new 5 5 1	a\n👨‍👩‍👧\nb
+reach	
+move 1	
+begin stale	
+move 1	
+move -2	
+report	
+report	
+timeout 299	
+report	
+move -2	
+move -1	
+end	
+reach	
+begin now	
+timeout 300	
+line 1 true	
+move -1	
+move -1	
+move -1	
+end	
+reach	
+move 0	
+begin now	
+move -1	
+report	
+move 4	
+timeout 300	
+cancel	
+move -1	
+report	
+report	
+report	
+reach	
+move -1	
+begin late	
+end	
+reach	
+move 0	
+begin now	
+line -1 true	
+move 2	
+report	
+move 4	
+move 1	
+move -2	
+end	
+reach	
+move 2	
+begin stale	
+new 4 0 2	á🇨🇳‍
+reach	
+begin stale	
+report	
+move 1	
+report	
+report	
+end	
+report	
+report	
+report	
+report	
+reach	
+begin now	
+line -1 true	
+report	
+move -1	
+move 1	
+line -1 true	
+forget	
+move 4	
+move 0	
+move 1	
+report	
+end	
+report	
+report	
+reach	
+move 0	
+begin now	
+move -1	
+move 4	
+report	
+report	
+wait true	
+move 2	
+move 1	
+report	
+report	
+forget	
+report	
+end	
+reach	
+move 1	
+begin now	
+timeout 299	
+timeout 299	
+unknown	
+unknown	
+move 4	
+new 5 500 1	a\né👨‍👩‍👧\na\n
+reach	
+move -1	
+begin stale	
+wait true	
+report	
+move 0	
+timeout 299	
+report	
+move 1	
+report	
+end	
+report	
+report	
+reach	
+begin now	
+move -2	
+move 1	
+move 1	
+move -1	
+move -3	
+move 2	
+move 0	
+line -1 false	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+cancel	
+report	
+report	
+reach	
+move 0	
+begin stale	
+line 1 true	
+timeout 300	
+move 1	
+move 1	
+end	
+report	
+reach	
+move 1	
+begin now	
+line -1 true	
+timeout 299	
+move 0	
+move -3	
+report	
+new 4 5 1	a😀
+reach	
+begin now	
+move -1	
+move 1	
+report	
+line -1 true	
+move 2	
+move 4	
+move 1	
+end	
+report	
+report	
+report	
+reach	
+begin stale	
+cancel	
+report	
+report	
+reach	
+line -1 false	
+move 4	
+begin now	
+report	
+move -1	
+line -1 true	
+move 1	
+move 0	
+report	
+move -1	
+move -1	
+report	
+report	
+end	
+report	
+reach	
+move -1	
+move 1	
+begin stale	
+move 1	
+line 1 true	
+report	
+report	
+move 1	
+move 1	
+move 4	
+report	
+move -1	
+move -1	
+report	
+new 6 2 1	👨‍👩‍👧你aa\n你
+reach	
+move -2	
+begin now	
+move 0	
+move -2	
+report	
+timeout 299	
+end	
+report	
+reach	
+move 1	
+begin now	
+forget	
+move 0	
+unknown	
+move -3	
+move -3	
+move 0	
+report	
+timeout 299	
+end	
+report	
+report	
+reach	
+begin now	
+move -1	
+move 2	
+move -1	
+line -1 false	
+move 4	
+move 2	
+line 1 true	
+timeout 299	
+move 4	
+report	
+unknown	
+move 2	
+end	
+report	
+reach	
+move -2	
+begin late	
+line 1 true	
+cancel	
+reach	
+move 0	
+begin now	
+report	
+report	
+new 8 0 0	́
+move -1	
+reach	
+begin now	
+move 1	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+tap 0	
+report	
+report	
+report	
+move 1	
+report	
+wait false	
+report	
+line -1 true	
+line 1 true	
+report	
+move -2	
+report	
+cancel	
+report	
+reach	
+begin late	
+line 1 true	
+line -1 false	
+move -2	
+move 4	
+wait false	
+cancel	
+report	
+report	
+reach	
+begin now	
+report	
+move 1	
+move -2	
+line 1 false	
+report	
+move -3	
+move 1	
+timeout 299	
+move 1	
+move 1	
+report	
+end	
+new 3 500 2	👨‍👩‍👧́
+reach	
+begin now	
+line 1 true	
+move 0	
+report	
+line 1 true	
+end	
+reach	
+begin now	
+move 1	
+timeout 300	
+end	
+report	
+report	
+report	
+reach	
+move -1	
+begin now	
+report	
+report	
+move 1	
+report	
+timeout 300	
+report	
+wait false	
+report	
+cancel	
+report	
+reach	
+move 1	
+begin late	
+report	
+wait false	
+move -1	
+end	
+report	
+report	
+reach	
+move -1	
+move 2	
+begin now	
+report	
+end	
+reach	
+begin now	
+wait true	
+report	
+move 2	
+move -1	
+new 1 2 0	👨‍👩‍👧́👨‍👩‍👧😀
+reach	
+begin late	
+line 1 true	
+cancel	
+reach	
+move 1	
+begin stale	
+end	
+timeout 299	
+report	
+report	
+reach	
+move -1	
+begin late	
+report	
+move -1	
+timeout 300	
+tap 8	
+move 0	
+move 2	
+line 1 true	
+move -1	
+line 1 true	
+move -2	
+line 1 true	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+move 4	
+move -1	
+move -2	
+move -2	
+end	
+report	
+line -1 true	
+report	
+report	
+reach	
+move 1	
+begin now	
+move -1	
+end	
+report	
+reach	
+begin now	
+move -2	
+new 8 2 0	é\na\n👨‍👩‍👧aa你
+reach	
+move 2	
+begin stale	
+report	
+wait false	
+line 1 true	
+tap 6	
+line 1 true	
+report	
+report	
+end	
+report	
+reach	
+move -2	
+begin now	
+report	
+wait false	
+move 1	
+cancel	
+report	
+report	
+report	
+reach	
+begin now	
+report	
+line -1 true	
+timeout 300	
+move -1	
+move 4	
+move -1	
+report	
+report	
+end	
+reach	
+move 1	
+begin now	
+done	
+report	
+wait true	
+report	
+report	
+move 1	
+end	
+report	
+reach	
+move 4	
+begin stale	
+move 1	
+report	
+new 5 5 1	́\r\n👨‍👩‍👧é👨‍👩‍👧
+reach	
+begin stale	
+line 1 true	
+report	
+move 1	
+report	
+move 1	
+move -3	
+timeout 300	
+move 1	
+timeout 300	
+move 1	
+move 1	
+end	
+reach	
+move 1	
+begin now	
+move -1	
+move -2	
+move 1	
+end	
+reach	
+begin now	
+move 0	
+report	
+timeout 299	
+report	
+timeout 300	
+move -3	
+move 1	
+move 1	
+move 1	
+report	
+timeout 299	
+cancel	
+report	
+report	
+reach	
+move -1	
+begin now	
+report	
+move 1	
+move -2	
+line 1 true	
+timeout 300	
+timeout 299	
+report	
+move 0	
+cancel	
+new 7 2 2	\r\n👨‍👩‍👧你👨‍👩‍👧é😀
+reach	
+begin now	
+report	
+report	
+move -2	
+move 0	
+forget	
+timeout 300	
+move -1	
+line -1 true	
+move 2	
+cancel	
+report	
+report	
+move -1	
+report	
+reach	
+move 2	
+begin now	
+report	
+move 4	
+line 1 false	
+end	
+report	
+report	
+report	
+report	
+reach	
+move 1	
+timeout 299	
+begin now	
+line -1 false	
+move 1	
+report	
+move 4	
+line 1 false	
+line -1 true	
+cancel	
+reach	
+move 1	
+begin late	
+move 1	
+move -3	
+line -1 true	
+move 0	
+report	
+move 1	
+move 1	
+move -2	
+new 1 2 2	\r\nb你b👨‍👩‍👧́
+reach	
+begin stale	
+report	
+cancel	
+reach	
+move 1	
+begin now	
+line -1 true	
+move 4	
+end	
+move 1	
+report	
+report	
+report	
+reach	
+move 0	
+move -3	
+begin now	
+done	
+line -1 true	
+report	
+move 4	
+unknown	
+wait false	
+move 0	
+move -2	
+move 1	
+move -1	
+report	
+move 1	
+move 1	
+end	
+reach	
+move -2	
+unknown	
+tap 3	
+begin now	
+report	
+move -3	
+report	
+report	
+move -2	
+move -1	
+report	
+line 1 true	
+report	
+forget	
+move 1	
+report	
+new 8 500 1	aaa你\r\n你́́
+reach	
+move -1	
+begin now	
+move 1	
+move -3	
+end	
+report	
+report	
+report	
+reach	
+move -1	
+begin late	
+move 4	
+move -3	
+move -2	
+move 2	
+report	
+timeout 300	
+wait false	
+move 4	
+end	
+report	
+report	
+report	
+move -1	
+reach	
+move -1	
+begin stale	
+move 1	
+report	
+move 1	
+timeout 299	
+move 1	
+report	
+line 1 true	
+move -1	
+report	
+report	
+cancel	
+reach	
+move 2	
+move -1	
+begin now	
+report	
+forget	
+move 1	
+line 1 true	
+move 0	
+move 1	
+new 7 2 2	\r\n\n‍
+reach	
+move 1	
+begin stale	
+move -2	
+report	
+move -1	
+report	
+report	
+end	
+done	
+reach	
+begin now	
+wait true	
+report	
+line -1 false	
+move 1	
+move 1	
+move 1	
+report	
+move 0	
+move 1	
+move 1	
+timeout 299	
+line 1 false	
+move 4	
+end	
+report	
+report	
+reach	
+move 1	
+begin stale	
+move -1	
+line 1 true	
+report	
+report	
+cancel	
+report	
+move 0	
+report	
+report	
+report	
+reach	
+move 4	
+begin now	
+report	
+forget	
+report	
+timeout 299	
+move -3	
+new 5 5 2	😀aa\r\n🇨🇳
+reach	
+move 2	
+begin now	
+move 4	
+report	
+move 1	
+report	
+move 0	
+move -3	
+timeout 300	
+move -1	
+move 1	
+line 1 true	
+end	
+report	
+reach	
+begin now	
+report	
+move -3	
+report	
+move -3	
+report	
+move -3	
+line -1 false	
+move 1	
+report	
+move 1	
+line 1 true	
+cancel	
+report	
+move 1	
+report	
+report	
+reach	
+move 2	
+unknown	
+begin stale	
+move 2	
+forget	
+report	
+forget	
+report	
+move 2	
+line 1 true	
+line -1 true	
+end	
+reach	
+begin late	
+report	
+new 6 0 1	aa\r\na\na\r\n
+reach	
+begin now	
+report	
+move -2	
+timeout 299	
+unknown	
+tap 8	
+line -1 false	
+move -1	
+move 2	
+line -1 true	
+move -3	
+move 1	
+move -1	
+cancel	
+report	
+report	
+reach	
+move 0	
+begin stale	
+report	
+report	
+move 1	
+cancel	
+report	
+reach	
+move 1	
+begin now	
+timeout 299	
+report	
+move 1	
+line 1 true	
+tap 2	
+line -1 true	
+end	
+move 1	
+report	
+report	
+move -3	
+report	
+reach	
+begin stale	
+move -2	
+report	
+report	
+report	
+report	
+move -1	
+wait false	
+new 3 500 2	é🇨🇳é\r\n
+reach	
+begin now	
+line -1 true	
+move -3	
+move -1	
+report	
+move -1	
+move -1	
+line -1 true	
+timeout 300	
+move -1	
+report	
+move 0	
+move 2	
+end	
+report	
+report	
+report	
+reach	
+move 1	
+begin now	
+move 4	
+move -2	
+move 1	
+timeout 299	
+line -1 true	
+move 1	
+move 1	
+cancel	
+report	
+reach	
+begin now	
+move 4	
+move 1	
+move 2	
+report	
+move 1	
+move 1	
+report	
+forget	
+move 4	
+move -3	
+cancel	
+report	
+reach	
+move -1	
+report	
+begin now	
+report	
+new 7 5 1	
+reach	
+begin now	
+move 1	
+cancel	
+reach	
+begin now	
+move -1	
+unknown	
+timeout 300	
+move 1	
+report	
+report	
+move 1	
+report	
+wait true	
+forget	
+move -1	
+report	
+cancel	
+report	
+report	
+report	
+line -1 true	
+reach	
+begin now	
+move 1	
+move 4	
+cancel	
+report	
+reach	
+move 2	
+begin now	
+move -3	
+move -3	
+move -1	
+tap 8	
+end	
+report	
+report	
+report	
+reach	
+move -2	
+begin now	
+report	
+timeout 300	
+move -2	
+forget	
+wait true	
+move -1	
+new 1 500 1	\n
+report	
+reach	
+begin late	
+move -1	
+report	
+line -1 false	
+forget	
+forget	
+cancel	
+reach	
+begin now	
+cancel	
+report	
+reach	
+move 2	
+begin late	
+timeout 299	
+move 4	
+report	
+move 4	
+move -2	
+move 1	
+wait false	
+report	
+move -2	
+report	
+timeout 300	
+move 1	
+cancel	
+report	
+reach	
+begin late	
+move 2	
+move 1	
+line 1 true	
+cancel	
+report	
+report	
+report	
+reach	
+timeout 300	
+move 2	
+begin stale	
+report	
+report	
+cancel	
+report	
+reach	
+begin now	
+new 7 5 0	
+reach	
+move 1	
+begin late	
+move 0	
+move 2	
+line -1 true	
+move 1	
+move -1	
+move 2	
+report	
+move 1	
+end	
+report	
+report	
+reach	
+begin now	
+report	
+timeout 300	
+report	
+timeout 299	
+line -1 true	
+move -1	
+line 1 false	
+move 0	
+report	
+report	
+wait false	
+report	
+cancel	
+report	
+move 1	
+report	
+report	
+reach	
+begin now	
+report	
+report	
+move 1	
+move -1	
+done	
+end	
+report	
+report	
+report	
+reach	
+move -3	
+begin now	
+move 1	
+tap 1	
+new 4 0 0	babbab😀b
+reach	
+move -2	
+begin now	
+move 4	
+report	
+end	
+reach	
+begin now	
+report	
+report	
+move 1	
+move 1	
+move -1	
+unknown	
+move -2	
+end	
+report	
+report	
+reach	
+report	
+move -1	
+begin now	
+end	
+report	
+report	
+report	
+reach	
+move -1	
+begin now	
+cancel	
+report	
+report	
+report	
+reach	
+move -2	
+begin now	
+timeout 299	
+line -1 true	
+report	
+line -1 true	
+cancel	
+reach	
+move -1	
+begin late	
+move -1	
+move -1	
+timeout 299	
+end	
+report	
+new 5 5 1	
+reach	
+begin now	
+report	
+move 2	
+line -1 true	
+report	
+move -2	
+tap 1	
+move 4	
+move 4	
+line -1 true	
+wait true	
+cancel	
+report	
+move -2	
+reach	
+move 1	
+begin late	
+move 4	
+move -3	
+report	
+move 2	
+move 0	
+line 1 true	
+move 1	
+move 1	
+move 0	
+line 1 true	
+end	
+reach	
+move -1	
+begin late	
+report	
+move 1	
+wait true	
+move 2	
+move 2	
+line -1 true	
+end	
+report	
+report	
+reach	
+begin now	
+report	
+line -1 true	
+end	
+report	
+report	
+report	
+new 8 500 1	\n\r\né\r\n‍a\r\n
+reach	
+move 1	
+begin stale	
+move -1	
+move 1	
+report	
+report	
+report	
+move -1	
+cancel	
+report	
+report	
+reach	
+begin now	
+forget	
+report	
+move -1	
+move 4	
+timeout 299	
+line -1 true	
+cancel	
+reach	
+move -1	
+begin now	
+forget	
+report	
+move 1	
+timeout 300	
+report	
+line 1 true	
+report	
+line -1 true	
+move 0	
+cancel	
+report	
+reach	
+begin now	
+move 4	
+report	
+timeout 299	
+forget	
+move -2	
+move -1	
+line -1 false	
+end	
+report	
+report	
+report	
+reach	
+new 5 5 2	a😀😀你
+line -1 true	
+report	
+move 0	
+reach	
+begin now	
+report	
+report	
+report	
+report	
+end	
+reach	
+begin now	
+line 1 false	
+timeout 300	
+line -1 true	
+line 1 true	
+move 0	
+report	
+move -2	
+end	
+report	
+report	
+reach	
+move -1	
+move 1	
+begin now	
+report	
+timeout 300	
+report	
+report	
+move -1	
+cancel	
+report	
+report	
+report	
+line 1 true	
+reach	
+move 4	
+report	
+begin now	
+move 1	
+move -1	
+report	
+cancel	
+reach	
+begin late	
+report	
+report	
+move 1	
+new 6 0 1	́a你\n🇨🇳\nb\r\n
+reach	
+report	
+move 2	
+begin now	
+move -2	
+wait false	
+report	
+cancel	
+report	
+reach	
+move -2	
+begin now	
+timeout 299	
+timeout 300	
+move 1	
+move 1	
+move 4	
+move 1	
+move 2	
+done	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+end	
+report	
+report	
+report	
+reach	
+move 1	
+report	
+begin now	
+move -1	
+move -1	
+move -2	
+move 1	
+forget	
+move -1	
+report	
+end	
+reach	
+move 1	
+begin now	
+timeout 299	
+move -1	
+end	
+report	
+new 5 2 1	\r\nab你‍‍\na
+reach	
+begin late	
+end	
+report	
+report	
+reach	
+move 1	
+begin now	
+move 4	
+end	
+report	
+reach	
+begin stale	
+report	
+report	
+move 2	
+report	
+line 1 false	
+report	
+move 2	
+move 1	
+move -1	
+timeout 299	
+move -3	
+move -1	
+end	
+report	
+move 4	
+reach	
+begin late	
+timeout 299	
+report	
+tap 5	
+move 2	
+move -1	
+report	
+move -1	
+line -1 true	
+timeout 299	
+report	
+cancel	
+report	
+tap 8	
+report	
+reach	
+move 1	
+begin late	
+move -1	
+move 0	
+new 6 5 2	‍‍\r\n\na
+reach	
+move 1	
+begin now	
+line 1 true	
+move 4	
+report	
+report	
+timeout 299	
+move -3	
+wait false	
+move 1	
+report	
+report	
+cancel	
+report	
+report	
+report	
+reach	
+move 2	
+begin now	
+move 1	
+line -1 true	
+forget	
+move 4	
+report	
+line 1 true	
+move -3	
+line 1 false	
+report	
+line 1 true	
+tap 2	
+move 2	
+move 0	
+move 2	
+cancel	
+report	
+report	
+report	
+reach	
+begin late	
+end	
+report	
+reach	
+move 1	
+begin now	
+end	
+reach	
+begin stale	
+move 0	
+new 5 500 0	
+reach	
+begin late	
+move 4	
+move -1	
+cancel	
+report	
+move -2	
+reach	
+begin stale	
+tap 6	
+report	
+move -2	
+wait true	
+move -1	
+report	
+report	
+move -2	
+cancel	
+report	
+reach	
+begin stale	
+report	
+move 0	
+line 1 true	
+move 1	
+move 0	
+move 0	
+move 1	
+report	
+report	
+line -1 false	
+move 1	
+end	
+report	
+report	
+reach	
+begin stale	
+report	
+move 1	
+cancel	
+reach	
+move -1	
+begin late	
+tap 6	
+line 1 true	
+cancel	
+reach	
+begin now	
+line 1 true	
+new 3 2 1	👨‍👩‍👧b́́
+reach	
+begin now	
+report	
+report	
+line 1 false	
+move 4	
+move 2	
+move 1	
+move 1	
+move -2	
+report	
+done	
+move -3	
+move 4	
+end	
+report	
+report	
+report	
+move 0	
+report	
+reach	
+begin now	
+move -3	
+move -1	
+move -1	
+line -1 true	
+move 1	
+end	
+report	
+report	
+reach	
+move 1	
+report	
+begin now	
+line -1 true	
+end	
+report	
+reach	
+move 0	
+begin now	
+move 2	
+move 1	
+report	
+report	
+move 0	
+move -1	
+report	
+end	
+report	
+new 0 0 2	aa😀́
+reach	
+move -2	
+begin stale	
+move 0	
+move -1	
+unknown	
+wait true	
+timeout 299	
+timeout 300	
+move 1	
+move 1	
+forget	
+move 1	
+cancel	
+report	
+reach	
+move 0	
+report	
+begin now	
+line 1 true	
+report	
+timeout 299	
+move 1	
+line 1 true	
+done	
+timeout 299	
+report	
+cancel	
+reach	
+move -1	
+begin now	
+report	
+report	
+report	
+report	
+move 1	
+timeout 300	
+move 1	
+move 1	
+end	
+move -2	
+report	
+report	
+report	
+reach	
+move 4	
+begin stale	
+move 1	
+report	
+new 3 5 1	a你a\n😀
+reach	
+begin now	
+report	
+move -1	
+end	
+report	
+reach	
+move -2	
+begin stale	
+end	
+report	
+report	
+reach	
+begin now	
+move -2	
+move 1	
+report	
+report	
+report	
+move 1	
+wait true	
+report	
+line -1 false	
+cancel	
+reach	
+begin now	
+report	
+end	
+reach	
+move -2	
+begin now	
+report	
+move -1	
+move 1	
+line 1 true	
+move -1	
+report	
+tap 7	
+end	
+report	
+reach	
+begin late	
+report	
+move 2	
+move -1	
+wait false	
+wait false	
+report	
+report	
+new 0 5 2	á\r\n👨‍👩‍👧áb
+reach	
+move -3	
+begin now	
+wait true	
+report	
+move 1	
+done	
+move -2	
+done	
+line 1 true	
+move -1	
+move 1	
+move -3	
+move 1	
+end	
+reach	
+move 2	
+report	
+begin stale	
+report	
+line -1 true	
+line 1 true	
+move 1	
+move -1	
+report	
+done	
+tap 2	
+forget	
+move 2	
+report	
+cancel	
+report	
+report	
+reach	
+begin now	
+move -1	
+report	
+report	
+line 1 true	
+move 4	
+move -1	
+move -2	
+move -1	
+report	
+line -1 true	
+report	
+move -1	
+line 1 true	
+cancel	
+new 7 5 2	\r\na\n\n你á\r\n
+reach	
+begin late	
+cancel	
+report	
+reach	
+move 4	
+timeout 299	
+begin late	
+move 0	
+wait false	
+report	
+report	
+report	
+end	
+report	
+reach	
+move 1	
+begin now	
+report	
+move -1	
+done	
+move 1	
+move -3	
+report	
+report	
+report	
+move 0	
+move 1	
+move 0	
+report	
+end	
+report	
+report	
+report	
+reach	
+move -1	
+begin now	
+move 1	
+report	
+report	
+move -2	
+report	
+line -1 true	
+report	
+done	
+wait false	
+move 1	
+wait true	
+end	
+new 7 500 2	́👨‍👩‍👧́
+reach	
+move -1	
+done	
+begin now	
+report	
+move 1	
+move 2	
+move -1	
+report	
+tap 2	
+report	
+report	
+move -2	
+end	
+reach	
+move 4	
+begin now	
+timeout 299	
+line -1 true	
+report	
+line 1 false	
+unknown	
+move 2	
+timeout 300	
+line 1 true	
+report	
+report	
+report	
+end	
+line -1 true	
+reach	
+begin now	
+move -2	
+move -1	
+timeout 300	
+move 2	
+move -1	
+report	
+move -1	
+move 1	
+end	
+report	
+reach	
+begin late	
+report	
+move 1	
+report	
+move -2	
+report	
+new 4 5 2	a
+reach	
+move 1	
+begin now	
+timeout 300	
+line 1 false	
+report	
+forget	
+end	
+reach	
+move -3	
+begin late	
+end	
+reach	
+begin now	
+move -2	
+report	
+report	
+timeout 299	
+tap 2	
+wait true	
+move -1	
+report	
+move 1	
+end	
+reach	
+move 0	
+begin stale	
+report	
+move -2	
+report	
+move 1	
+report	
+line 1 true	
+line -1 true	
+move -1	
+cancel	
+reach	
+forget	
+begin stale	
+report	
+move 1	
+line -1 true	
+report	
+move 2	
+report	
+end	
+report	
+report	
+report	
+new 1 0 1	
+reach	
+begin now	
+cancel	
+report	
+report	
+report	
+reach	
+move 4	
+line 1 true	
+line -1 true	
+begin now	
+cancel	
+report	
+report	
+move -2	
+reach	
+begin stale	
+report	
+move 1	
+done	
+report	
+move -1	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+line -1 true	
+report	
+move 1	
+report	
+move 1	
+report	
+line 1 true	
+move -1	
+report	
+cancel	
+report	
+report	
+reach	
+move -1	
+begin stale	
+move 1	
+move -1	
+move -3	
+timeout 299	
+line -1 true	
+report	
+new 0 5 1	\n👨‍👩‍👧\r\na\r\n
+reach	
+begin now	
+report	
+move 2	
+move 2	
+wait false	
+report	
+report	
+move -3	
+timeout 299	
+move 1	
+move 0	
+move 1	
+end	
+reach	
+begin now	
+report	
+unknown	
+report	
+move -1	
+move -1	
+move -1	
+report	
+line 1 true	
+timeout 299	
+end	
+report	
+reach	
+move 1	
+begin now	
+timeout 300	
+report	
+move -1	
+move -1	
+tap 7	
+line -1 true	
+move 1	
+cancel	
+report	
+reach	
+move -1	
+begin late	
+report	
+move 4	
+report	
+report	
+move 1	
+move -3	
+move 2	
+new 1 0 1	é‍baéa
+reach	
+begin now	
+report	
+move 1	
+report	
+done	
+line -1 true	
+line -1 true	
+report	
+end	
+reach	
+move -3	
+begin now	
+report	
+done	
+report	
+move -3	
+line 1 false	
+cancel	
+report	
+report	
+reach	
+move 1	
+begin now	
+timeout 300	
+move -1	
+move -2	
+report	
+line 1 true	
+line -1 true	
+report	
+report	
+end	
+report	
+report	
+report	
+reach	
+move -2	
+begin stale	
+move 4	
+move 0	
+report	
+timeout 300	
+line 1 true	
+line -1 true	
+line 1 true	
+move 1	
+unknown	
+report	
+new 0 2 2	a😀a
+reach	
+move -1	
+begin now	
+line 1 true	
+move 2	
+move 1	
+move 1	
+move -3	
+end	
+report	
+report	
+reach	
+move 4	
+move -1	
+begin now	
+move 1	
+end	
+move 4	
+report	
+reach	
+begin stale	
+move -2	
+move -1	
+line -1 true	
+move 1	
+end	
+reach	
+begin late	
+wait true	
+move -2	
+move 1	
+unknown	
+report	
+end	
+report	
+report	
+reach	
+move 1	
+begin now	
+report	
+line 1 false	
+move -2	
+line 1 true	
+timeout 299	
+move 1	
+line -1 true	
+timeout 300	
+move 2	
+move -1	
+new 5 5 1	😀😀a👨‍👩‍👧你\n
+reach	
+move 1	
+begin now	
+move -1	
+report	
+move 0	
+line 1 true	
+line 1 true	
+move 1	
+end	
+reach	
+begin late	
+unknown	
+report	
+move 2	
+end	
+report	
+report	
+reach	
+begin now	
+timeout 299	
+move -1	
+end	
+report	
+report	
+reach	
+move -1	
+begin late	
+report	
+report	
+move 1	
+line -1 true	
+line 1 true	
+move 2	
+report	
+end	
+reach	
+move 4	
+begin now	
+move -1	
+timeout 300	
+move 0	
+cancel	
+report	
+reach	
+move -2	
+begin now	
+timeout 300	
+move 1	
+new 2 5 0	á
+reach	
+move 1	
+begin stale	
+line 1 true	
+move -2	
+move 0	
+report	
+report	
+line -1 false	
+timeout 299	
+report	
+report	
+report	
+cancel	
+report	
+report	
+report	
+reach	
+move 1	
+begin late	
+line -1 true	
+line -1 true	
+move 1	
+move 1	
+move -1	
+wait false	
+end	
+report	
+reach	
+begin now	
+move -3	
+move 2	
+wait false	
+timeout 300	
+line -1 true	
+line 1 true	
+wait false	
+done	
+move 1	
+cancel	
+report	
+report	
+reach	
+begin now	
+move -1	
+report	
+move 1	
+move 0	
+report	
+new 1 500 0	a👨‍👩‍👧🇨🇳😀́\n
+reach	
+begin late	
+report	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+move -1	
+move 4	
+move 0	
+move 1	
+move -2	
+move 1	
+move 1	
+move -1	
+move 1	
+end	
+report	
+report	
+reach	
+report	
+move 1	
+begin now	
+line -1 true	
+move -1	
+unknown	
+line 1 true	
+move -2	
+report	
+move -3	
+move 1	
+report	
+cancel	
+reach	
+begin stale	
+line -1 true	
+end	
+reach	
+move -2	
+move -1	
+begin stale	
+report	
+report	
+move -2	
+report	
+move 4	
+report	
+new 4 500 2	
+reach	
+begin now	
+move 4	
+move 4	
+move 0	
+move 1	
+line -1 true	
+move 1	
+timeout 299	
+report	
+move 4	
+report	
+end	
+report	
+move 2	
+report	
+reach	
+move 1	
+begin now	
+move -3	
+line 1 false	
+forget	
+move 0	
+report	
+move 1	
+report	
+report	
+end	
+report	
+reach	
+begin now	
+move -1	
+move 1	
+line -1 true	
+line -1 false	
+unknown	
+move 1	
+end	
+report	
+report	
+reach	
+move 4	
+begin now	
+line -1 true	
+move 0	
+report	
+move 0	
+cancel	
+report	
+new 4 5 2	b👨‍👩‍👧‍🇨🇳á你‍
+reach	
+begin now	
+line -1 true	
+report	
+cancel	
+move -1	
+report	
+report	
+reach	
+move 2	
+move -1	
+begin now	
+move 1	
+move -3	
+report	
+move 0	
+move 0	
+move 4	
+move 1	
+move 4	
+line -1 true	
+report	
+line -1 false	
+report	
+move 0	
+move 0	
+cancel	
+report	
+report	
+reach	
+move 2	
+begin now	
+line 1 true	
+move 4	
+move 4	
+report	
+move -3	
+report	
+move 1	
+end	
+report	
+reach	
+move 1	
+begin late	
+move -1	
+report	
+move 1	
+timeout 300	
+report	
+new 7 0 1	éa你ba你aa
+reach	
+move 1	
+begin now	
+cancel	
+line 1 true	
+report	
+report	
+report	
+reach	
+move 1	
+begin stale	
+report	
+report	
+timeout 299	
+tap 7	
+report	
+move 0	
+forget	
+move -3	
+move -1	
+move 1	
+move 1	
+move 1	
+end	
+reach	
+move -2	
+report	
+begin now	
+report	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+move -1	
+move 4	
+end	
+report	
+report	
+report	
+reach	
+begin stale	
+line -1 true	
+tap 1	
+timeout 299	
+move 1	
+move 1	
+line 1 true	
+new 4 500 2	é🇨🇳
+reach	
+move 1	
+begin now	
+forget	
+report	
+tap 0	
+report	
+report	
+report	
+report	
+report	
+move 1	
+move 1	
+end	
+reach	
+move 0	
+begin stale	
+move -1	
+move 1	
+move 1	
+report	
+end	
+report	
+reach	
+move 1	
+begin late	
+report	
+line -1 true	
+report	
+timeout 300	
+report	
+move 1	
+line 1 false	
+end	
+report	
+report	
+reach	
+begin stale	
+move 1	
+report	
+move 0	
+line 1 true	
+move -1	
+line -1 true	
+report	
+end	
+reach	
+begin now	
+move -3	
+new 2 2 2	\ń́a👨‍👩‍👧́
+reach	
+begin now	
+move 2	
+move 1	
+report	
+move 1	
+report	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+move 4	
+move 4	
+end	
+reach	
+move 1	
+begin now	
+move 1	
+report	
+move 0	
+report	
+report	
+move 1	
+line -1 true	
+report	
+report	
+cancel	
+report	
+reach	
+move 0	
+begin stale	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+cancel	
+reach	
+report	
+begin now	
+move -2	
+report	
+report	
+report	
+timeout 300	
+move -1	
+new 5 500 1	a\r\na👨‍👩‍👧😀a
+reach	
+move -1	
+begin now	
+move 0	
+move -2	
+report	
+move -2	
+move 1	
+end	
+reach	
+begin now	
+report	
+move 2	
+move -1	
+end	
+reach	
+begin now	
+move 1	
+line 1 true	
+line -1 true	
+timeout 300	
+report	
+report	
+report	
+report	
+cancel	
+report	
+report	
+report	
+reach	
+begin late	
+move 1	
+move 1	
+move -1	
+move 4	
+move 2	
+move 4	
+move 2	
+timeout 299	
+move 1	
+move 2	
+move 1	
+end	
+report	
+report	
+reach	
+move -2	
+begin now	
+move -3	
+new 7 0 2	
+reach	
+begin now	
+report	
+move -1	
+line -1 false	
+move -1	
+move 1	
+move -2	
+move 1	
+end	
+report	
+reach	
+begin now	
+forget	
+move -1	
+report	
+report	
+report	
+move 2	
+timeout 299	
+end	
+reach	
+begin late	
+timeout 299	
+move 1	
+move 4	
+report	
+move 2	
+report	
+report	
+move 1	
+move -1	
+move -2	
+timeout 300	
+unknown	
+end	
+report	
+report	
+reach	
+begin stale	
+wait true	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+line 1 true	
+move -1	
+new 2 2 2	‍abé你
+reach	
+move 1	
+begin now	
+move 0	
+report	
+report	
+move 1	
+line 1 true	
+move 2	
+report	
+report	
+move -1	
+report	
+end	
+reach	
+move 1	
+begin now	
+timeout 300	
+line 1 true	
+end	
+reach	
+move 1	
+begin late	
+line 1 true	
+move 1	
+line 1 true	
+move -3	
+move 0	
+line -1 false	
+line -1 true	
+end	
+reach	
+begin now	
+report	
+tap 0	
+move 0	
+move 1	
+report	
+move 4	
+cancel	
+reach	
+move 2	
+begin now	
+line -1 true	
+report	
+line 1 true	
+end	
+report	
+report	
+new 2 2 0	😀你éé́́😀👨‍👩‍👧
+reach	
+move 1	
+move 4	
+begin stale	
+end	
+report	
+report	
+report	
+report	
+reach	
+move 4	
+timeout 300	
+begin now	
+tap 1	
+move 2	
+report	
+move 1	
+line 1 true	
+move 1	
+end	
+reach	
+begin late	
+cancel	
+report	
+move 4	
+report	
+move 0	
+report	
+reach	
+begin late	
+move 4	
+line 1 true	
+report	
+end	
+report	
+report	
+reach	
+begin stale	
+timeout 299	
+forget	
+line 1 true	
+line 1 true	
+move -1	
+move 1	
+move 0	
+end	
+report	
+report	
+report	
+new 3 500 2	🇨🇳🇨🇳
+reach	
+report	
+move 0	
+begin stale	
+line -1 true	
+report	
+move -3	
+report	
+report	
+move 0	
+move 4	
+move 4	
+report	
+end	
+report	
+report	
+reach	
+move -3	
+begin late	
+move -1	
+report	
+move 1	
+move 0	
+move 1	
+wait true	
+cancel	
+report	
+report	
+reach	
+move 1	
+begin now	
+cancel	
+report	
+report	
+report	
+reach	
+begin late	
+move -1	
+move -1	
+wait true	
+report	
+timeout 300	
+move -1	
+tap 5	
+move -3	
+move -2	
+unknown	
+report	
+timeout 299	
+new 6 5 2	a
+reach	
+move -2	
+begin stale	
+move 1	
+line 1 true	
+cancel	
+report	
+reach	
+begin now	
+end	
+reach	
+begin now	
+report	
+report	
+move 1	
+line -1 false	
+line -1 true	
+line 1 true	
+report	
+report	
+cancel	
+report	
+report	
+reach	
+move -1	
+move 1	
+begin stale	
+report	
+line -1 true	
+report	
+report	
+end	
+report	
+reach	
+move -1	
+move -1	
+begin now	
+move -3	
+timeout 299	
+move 1	
+timeout 300	
+end	
+reach	
+begin now	
+report	
+cancel	
+report	
+reach	
+move -2	
+new 7 0 2	éa‍你
+reach	
+begin late	
+report	
+wait true	
+report	
+report	
+move -1	
+move 2	
+move -1	
+move 0	
+end	
+report	
+report	
+report	
+reach	
+move -2	
+begin stale	
+move -3	
+move 1	
+wait true	
+report	
+move 1	
+report	
+timeout 299	
+move -1	
+end	
+move -2	
+move 1	
+report	
+report	
+report	
+reach	
+move 4	
+move -1	
+begin now	
+move 1	
+report	
+move 1	
+move 1	
+move 4	
+move -1	
+end	
+report	
+reach	
+move -1	
+begin now	
+report	
+report	
+move -1	
+new 4 5 1	\na😀́🇨🇳
+reach	
+move 1	
+begin now	
+move -1	
+report	
+report	
+move -2	
+move 1	
+done	
+end	
+report	
+report	
+report	
+unknown	
+line 1 false	
+reach	
+begin now	
+move -1	
+move 1	
+line -1 true	
+move 1	
+report	
+report	
+report	
+move 1	
+move 1	
+move 1	
+move -3	
+cancel	
+report	
+reach	
+begin now	
+wait false	
+move 4	
+move -1	
+report	
+move -1	
+move 1	
+end	
+report	
+report	
+report	
+report	
+reach	
+begin late	
+move 1	
+move 1	
+line 1 true	
+move 2	
+new 5 5 1	👨‍👩‍👧a\n\n
+reach	
+begin now	
+move 0	
+forget	
+move 2	
+move -3	
+report	
+report	
+move -3	
+move -1	
+move -1	
+end	
+reach	
+move 1	
+begin now	
+timeout 299	
+move -1	
+move -1	
+report	
+cancel	
+reach	
+move 1	
+begin late	
+wait false	
+cancel	
+report	
+report	
+report	
+reach	
+move 1	
+begin stale	
+move -3	
+move -2	
+tap 6	
+forget	
+move 4	
+forget	
+report	
+line -1 true	
+move 1	
+report	
+done	
+end	
+reach	
+move 1	
+begin now	
+move 2	
+move -1	
+report	
+new 0 0 1	你
+reach	
+move -2	
+begin now	
+report	
+report	
+report	
+report	
+done	
+line 1 true	
+move 4	
+line -1 false	
+move -1	
+move 1	
+move -1	
+report	
+report	
+end	
+report	
+report	
+reach	
+begin now	
+cancel	
+report	
+report	
+reach	
+move 1	
+begin now	
+line 1 true	
+end	
+report	
+reach	
+begin now	
+move 1	
+report	
+line -1 true	
+move 1	
+move 2	
+move -3	
+move -1	
+end	
+report	
+report	
+reach	
+begin now	
+cancel	
+report	
+report	
+report	
+reach	
+new 2 2 0	‍éb́你b你你
+reach	
+move 2	
+begin now	
+report	
+tap 8	
+move -2	
+line 1 false	
+move 1	
+end	
+report	
+report	
+reach	
+begin late	
+report	
+done	
+move -2	
+move 1	
+report	
+move -3	
+line 1 true	
+move 1	
+timeout 299	
+report	
+move -1	
+end	
+report	
+reach	
+move 2	
+begin stale	
+report	
+move -1	
+report	
+move -1	
+report	
+report	
+report	
+move 1	
+report	
+move 1	
+end	
+report	
+reach	
+begin late	
+report	
+report	
+report	
+move 1	
+report	
+report	
+new 1 0 2	👨‍👩‍👧\r\ńé🇨🇳\nb
+reach	
+move 1	
+begin stale	
+timeout 300	
+line 1 false	
+line 1 true	
+report	
+line 1 true	
+move -2	
+move -3	
+move 1	
+move 1	
+move 4	
+timeout 299	
+report	
+end	
+report	
+report	
+reach	
+move 1	
+begin now	
+line 1 true	
+move -2	
+cancel	
+reach	
+move 1	
+begin now	
+move -1	
+move 1	
+line -1 true	
+line -1 false	
+move 4	
+report	
+move 0	
+move 2	
+move 4	
+line -1 true	
+report	
+cancel	
+reach	
+begin stale	
+line 1 true	
+move 2	
+move -2	
+move -1	
+move 1	
+move 1	
+move 0	
+move 1	
+new 4 5 1	\r\n😀‍é你😀aa
+reach	
+begin stale	
+cancel	
+report	
+report	
+report	
+reach	
+begin now	
+report	
+move 1	
+report	
+timeout 299	
+report	
+move 1	
+end	
+report	
+report	
+reach	
+begin now	
+line -1 true	
+move 2	
+report	
+move 1	
+move 1	
+move 1	
+report	
+move 1	
+unknown	
+cancel	
+reach	
+begin stale	
+unknown	
+move -3	
+report	
+move 1	
+report	
+forget	
+line 1 true	
+move 0	
+end	
+report	
+reach	
+move 4	
+begin stale	
+move -1	
+report	
+move 2	
+move 1	
+move -1	
+new 5 0 1	
+reach	
+begin now	
+report	
+move 1	
+report	
+move 0	
+report	
+move 0	
+move 1	
+wait false	
+move 1	
+forget	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+report	
+move -2	
+report	
+report	
+move -1	
+move 2	
+report	
+move -3	
+end	
+reach	
+line -1 false	
+move -2	
+report	
+begin stale	
+move -2	
+move -3	
+move 1	
+report	
+move 1	
+end	
+report	
+reach	
+begin late	
+move 4	
+move -2	
+report	
+move 0	
+move 4	
+line 1 true	
+report	
+move 2	
+new 2 0 1	
+reach	
+begin stale	
+report	
+move 1	
+line -1 true	
+move 0	
+move 4	
+move 1	
+move -2	
+move 2	
+end	
+report	
+report	
+reach	
+begin now	
+line -1 true	
+unknown	
+line -1 true	
+move 1	
+move 1	
+report	
+timeout 300	
+move 1	
+cancel	
+report	
+move 1	
+report	
+report	
+reach	
+begin now	
+report	
+report	
+line 1 true	
+unknown	
+line -1 true	
+move 1	
+cancel	
+report	
+reach	
+begin now	
+report	
+report	
+end	
+report	
+reach	
+begin now	
+move -3	
+move -1	
+move 2	
+new 3 2 2	a你a🇨🇳é́
+reach	
+begin late	
+end	
+report	
+report	
+report	
+reach	
+begin stale	
+move -3	
+move -1	
+report	
+timeout 299	
+line 1 true	
+move -1	
+report	
+cancel	
+reach	
+move -3	
+begin now	
+report	
+timeout 300	
+move 1	
+end	
+report	
+report	
+report	
+report	
+reach	
+begin now	
+line -1 false	
+line -1 false	
+report	
+move -3	
+end	
+report	
+move -1	
+report	
+report	
+line -1 true	
+reach	
+move -1	
+move -1	
+begin late	
+line -1 true	
+wait false	
+report	
+move -1	
+move -1	
+move -1	
+new 0 5 0	\naéaa🇨🇳‍
+reach	
+begin now	
+cancel	
+report	
+report	
+reach	
+move 1	
+begin now	
+move -2	
+done	
+move -2	
+unknown	
+report	
+timeout 299	
+move 2	
+cancel	
+report	
+report	
+report	
+reach	
+begin stale	
+move 4	
+line -1 true	
+report	
+move -3	
+report	
+move 1	
+move 2	
+move 0	
+report	
+move 0	
+report	
+cancel	
+report	
+report	
+report	
+reach	
+begin now	
+line 1 true	
+report	
+move 2	
+end	
+report	
+report	
+reach	
+begin now	
+move -2	
+move -2	
+report	
+new 3 500 0	a‍
+reach	
+move 1	
+begin stale	
+report	
+cancel	
+report	
+reach	
+move 1	
+begin late	
+report	
+move -2	
+report	
+move -1	
+end	
+report	
+line -1 false	
+report	
+report	
+reach	
+begin late	
+move 2	
+report	
+end	
+report	
+report	
+reach	
+report	
+move 2	
+begin now	
+report	
+report	
+move 1	
+line -1 true	
+move 1	
+move 4	
+forget	
+report	
+report	
+wait false	
+move 0	
+report	
+cancel	
+report	
+reach	
+report	
+move -1	
+begin now	
+line 1 true	
+report	
+new 2 500 0	éaáb
+reach	
+move 1	
+begin now	
+move -1	
+move -2	
+timeout 299	
+report	
+report	
+move 1	
+line 1 true	
+forget	
+move 1	
+move -3	
+move -1	
+cancel	
+report	
+report	
+report	
+reach	
+move -3	
+begin late	
+move -3	
+move 1	
+end	
+report	
+report	
+reach	
+move 1	
+begin now	
+end	
+report	
+reach	
+wait false	
+begin now	
+move -3	
+move 4	
+move -2	
+cancel	
+report	
+report	
+report	
+reach	
+move 0	
+begin now	
+report	
+move -2	
+move -3	
+move -2	
+wait true	
+new 7 5 2	a🇨🇳
+reach	
+begin late	
+move 1	
+line -1 true	
+move 4	
+move 1	
+end	
+reach	
+move -3	
+begin now	
+line 1 false	
+line 1 true	
+report	
+move 1	
+move 1	
+report	
+report	
+line 1 true	
+end	
+report	
+reach	
+begin now	
+move 1	
+report	
+report	
+line 1 true	
+report	
+move -2	
+move 1	
+timeout 299	
+unknown	
+report	
+end	
+report	
+report	
+report	
+report	
+reach	
+move -1	
+begin now	
+move -1	
+done	
+report	
+move 1	
+move -2	
+line 1 true	
+end	
+reach	
+begin late	
+new 2 5 2	😀b́\r\n🇨🇳\r\n‍
+reach	
+move 2	
+begin now	
+report	
+timeout 299	
+report	
+move 1	
+wait true	
+line 1 true	
+report	
+move 1	
+move -1	
+report	
+end	
+reach	
+begin now	
+timeout 300	
+line -1 true	
+move 1	
+end	
+report	
+reach	
+begin stale	
+move -3	
+forget	
+move 1	
+wait false	
+report	
+report	
+wait true	
+line 1 true	
+move 0	
+move 0	
+line -1 true	
+cancel	
+report	
+unknown	
+reach	
+move 2	
+begin late	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+report	
+line 1 true	
+line 1 true	
+new 8 500 0	abb́
+reach	
+begin now	
+report	
+move -3	
+report	
+timeout 300	
+line 1 true	
+report	
+report	
+move 1	
+timeout 299	
+timeout 299	
+report	
+cancel	
+report	
+report	
+report	
+reach	
+begin stale	
+report	
+line 1 true	
+end	
+report	
+reach	
+begin stale	
+report	
+report	
+report	
+report	
+line -1 true	
+line -1 true	
+move 0	
+report	
+line -1 true	
+move -1	
+cancel	
+report	
+reach	
+move 1	
+begin now	
+report	
+timeout 300	
+line -1 true	
+report	
+report	
+move 0	
+end	
+report	
+report	
+new 1 500 2	
+reach	
+move -1	
+begin stale	
+report	
+end	
+report	
+report	
+report	
+reach	
+begin late	
+move -1	
+end	
+report	
+report	
+report	
+reach	
+move -1	
+move 1	
+begin now	
+line -1 true	
+line 1 false	
+move -1	
+move 4	
+move -2	
+report	
+report	
+tap 5	
+report	
+end	
+report	
+reach	
+move 1	
+begin now	
+report	
+move 4	
+move -1	
+timeout 299	
+report	
+line -1 true	
+cancel	
+report	
+report	
+report	
+reach	
+move 1	
+begin now	
+unknown	
+report	
+move 1	
+new 3 500 1	‍👨‍👩‍👧🇨🇳b‍
+move -2	
+reach	
+move 1	
+begin now	
+timeout 300	
+unknown	
+move -3	
+report	
+move -1	
+report	
+report	
+move -1	
+timeout 299	
+tap 2	
+move 1	
+done	
+end	
+report	
+report	
+report	
+reach	
+move 1	
+begin late	
+line 1 true	
+line 1 true	
+report	
+move -3	
+report	
+cancel	
+report	
+reach	
+move 1	
+begin now	
+line 1 false	
+move 2	
+cancel	
+reach	
+move 2	
+begin stale	
+move -2	
+report	
+report	
+move 1	
+line -1 true	
+move -1	
+end	
+reach	
+move 1	
+begin stale	
+new 7 2 0	
+reach	
+move -1	
+begin late	
+report	
+line -1 true	
+move 1	
+line 1 true	
+line 1 false	
+move -1	
+cancel	
+report	
+report	
+move 2	
+reach	
+report	
+begin now	
+timeout 299	
+report	
+end	
+report	
+reach	
+move 1	
+move -1	
+line -1 true	
+begin late	
+move 1	
+line 1 true	
+cancel	
+report	
+report	
+reach	
+begin stale	
+unknown	
+report	
+move 1	
+move -1	
+report	
+cancel	
+reach	
+begin now	
+line -1 true	
+move 4	
+move -3	
+end	
+report	
+report	
+reach	
+begin late	
+timeout 299	
+new 3 0 2	
+reach	
+begin now	
+line 1 false	
+report	
+report	
+unknown	
+timeout 299	
+move 1	
+move -1	
+wait true	
+line 1 true	
+report	
+move 2	
+cancel	
+report	
+report	
+reach	
+begin now	
+line 1 true	
+move 2	
+line 1 true	
+wait true	
+move -3	
+cancel	
+report	
+report	
+report	
+reach	
+report	
+begin now	
+move 1	
+move -2	
+line 1 true	
+move 1	
+move 1	
+timeout 299	
+move 4	
+unknown	
+move 1	
+report	
+line -1 true	
+end	
+report	
+report	
+timeout 299	
+report	
+reach	
+begin now	
+move 0	
+new 6 2 2	a
+reach	
+report	
+begin now	
+move -2	
+move 1	
+line -1 true	
+report	
+move 4	
+move 0	
+move -2	
+move 1	
+forget	
+end	
+report	
+report	
+report	
+reach	
+move 2	
+begin late	
+move 0	
+move -3	
+unknown	
+end	
+reach	
+begin now	
+move -1	
+line -1 true	
+line 1 true	
+report	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+report	
+unknown	
+move 1	
+move 1	
+line -1 true	
+move -2	
+line -1 true	
+report	
+end	
+report	
+reach	
+move 0	
+begin now	
+move 2	
+new 0 5 2	aéa‍🇨🇳😀你‍
+reach	
+move -1	
+tap 8	
+begin now	
+move -1	
+report	
+move -1	
+timeout 299	
+line 1 true	
+move -2	
+move -2	
+move 4	
+move 4	
+end	
+move 1	
+report	
+report	
+reach	
+begin stale	
+line -1 true	
+line -1 false	
+move -1	
+move 1	
+report	
+end	
+reach	
+move 2	
+begin now	
+report	
+report	
+cancel	
+report	
+report	
+report	
+reach	
+move 0	
+begin now	
+move -3	
+move 1	
+move 0	
+report	
+report	
+move 1	
+move 1	
+line 1 false	
+report	
+move 1	
+move 1	
+cancel	
+new 2 5 2	b你\n‍‍́a
+reach	
+move -1	
+timeout 299	
+begin now	
+line -1 true	
+move 1	
+report	
+unknown	
+report	
+timeout 300	
+report	
+timeout 300	
+report	
+report	
+move -1	
+cancel	
+reach	
+begin now	
+move 4	
+report	
+move -2	
+move 1	
+line -1 true	
+move 1	
+move -1	
+end	
+report	
+reach	
+begin now	
+report	
+line -1 true	
+unknown	
+move 1	
+report	
+unknown	
+move -2	
+report	
+report	
+move 1	
+report	
+end	
+report	
+reach	
+begin late	
+move -1	
+report	
+report	
+move 1	
+line 1 true	
+new 4 2 1	
+reach	
+begin now	
+move 2	
+line -1 true	
+cancel	
+report	
+reach	
+move -1	
+begin stale	
+end	
+reach	
+timeout 299	
+begin now	
+unknown	
+timeout 300	
+line -1 true	
+move -1	
+timeout 300	
+move 1	
+line 1 true	
+move 2	
+move 4	
+cancel	
+report	
+report	
+reach	
+begin now	
+report	
+report	
+report	
+report	
+report	
+move 2	
+move 2	
+move 2	
+cancel	
+report	
+report	
+reach	
+move 1	
+begin stale	
+report	
+cancel	
+report	
+report	
+report	
+reach	
+move 4	
+begin now	
+new 3 0 0	aa‍́
+reach	
+move 0	
+report	
+begin now	
+line -1 false	
+report	
+forget	
+move 1	
+line 1 true	
+end	
+report	
+report	
+reach	
+move 4	
+begin now	
+cancel	
+report	
+report	
+report	
+reach	
+begin now	
+move -1	
+done	
+line -1 true	
+report	
+end	
+report	
+report	
+reach	
+begin now	
+report	
+move 1	
+report	
+report	
+line -1 true	
+end	
+report	
+reach	
+begin now	
+move 4	
+report	
+report	
+move -1	
+move -3	
+move 2	
+wait true	
+report	
+report	
+move 2	
+new 4 0 0	🇨🇳😀👨‍👩‍👧\r\n🇨🇳a😀\n
+reach	
+begin now	
+report	
+report	
+unknown	
+move 0	
+move 1	
+report	
+line 1 true	
+line -1 true	
+report	
+move -2	
+tap 4	
+line 1 true	
+line 1 false	
+end	
+report	
+forget	
+report	
+report	
+reach	
+begin now	
+wait true	
+line -1 false	
+report	
+move 0	
+move -2	
+end	
+report	
+report	
+report	
+reach	
+move 2	
+begin now	
+move 2	
+report	
+report	
+timeout 299	
+forget	
+move -1	
+move -2	
+move 1	
+report	
+report	
+end	
+report	
+report	
+report	
+reach	
+new 0 2 0	aa
+reach	
+begin now	
+move 1	
+line -1 false	
+move -3	
+report	
+report	
+move -1	
+cancel	
+report	
+report	
+report	
+reach	
+move 2	
+begin stale	
+report	
+report	
+report	
+report	
+done	
+report	
+end	
+report	
+reach	
+report	
+move -1	
+begin stale	
+end	
+report	
+report	
+report	
+reach	
+begin late	
+move 1	
+timeout 300	
+move 4	
+move -1	
+report	
+report	
+report	
+report	
+forget	
+move -3	
+end	
+reach	
+begin now	
+move -1	
+move 4	
+line 1 true	
+new 8 5 2	a👨‍👩‍👧👨‍👩‍👧éa‍á
+reach	
+begin late	
+move 2	
+line -1 true	
+move 0	
+report	
+report	
+end	
+report	
+report	
+report	
+reach	
+begin late	
+cancel	
+reach	
+move -3	
+begin late	
+cancel	
+report	
+move -2	
+reach	
+begin now	
+move -1	
+line -1 true	
+report	
+move 1	
+report	
+report	
+report	
+report	
+move 0	
+report	
+move -2	
+cancel	
+reach	
+move -3	
+begin now	
+report	
+move -2	
+line 1 true	
+report	
+tap 2	
+report	
+line 1 false	
+report	
+report	
+timeout 300	
+done	
+end	
+new 0 0 2	béa
+reach	
+move 1	
+begin now	
+report	
+timeout 299	
+report	
+move 1	
+end	
+reach	
+move 1	
+begin late	
+line -1 false	
+move 1	
+tap 4	
+move -1	
+move 1	
+done	
+forget	
+timeout 299	
+move 0	
+timeout 299	
+move 1	
+end	
+report	
+report	
+reach	
+begin now	
+line -1 true	
+line 1 true	
+move 1	
+wait false	
+line -1 true	
+line 1 false	
+move 1	
+move 1	
+report	
+move 0	
+forget	
+cancel	
+report	
+reach	
+move -1	
+begin stale	
+move -2	
+move 4	
+move 1	
+line 1 true	
+move -1	
+move 1	
+new 3 5 2	aá你
+reach	
+move -3	
+begin stale	
+timeout 299	
+move 1	
+move -3	
+report	
+report	
+wait true	
+move -1	
+end	
+report	
+report	
+reach	
+move -3	
+begin late	
+move 4	
+report	
+report	
+move -1	
+move -1	
+timeout 299	
+end	
+move 4	
+reach	
+move 0	
+begin stale	
+move 4	
+move 4	
+report	
+report	
+forget	
+report	
+move 1	
+report	
+report	
+report	
+line -1 false	
+move -3	
+line 1 true	
+cancel	
+report	
+report	
+reach	
+begin stale	
+move -2	
+line -1 true	
+move 1	
+line 1 true	
+new 6 500 2	你😀éé‍
+reach	
+report	
+begin stale	
+move 1	
+report	
+end	
+report	
+report	
+report	
+reach	
+begin late	
+line -1 true	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+move 0	
+report	
+move 1	
+move 4	
+report	
+done	
+timeout 299	
+report	
+line -1 false	
+move -3	
+end	
+report	
+report	
+move -2	
+report	
+reach	
+move -2	
+begin now	
+forget	
+report	
+move -2	
+move 1	
+line 1 true	
+end	
+wait true	
+report	
+report	
+reach	
+move 4	
+begin late	
+move 2	
+new 2 2 0	a\naa
+reach	
+move 4	
+line -1 true	
+begin now	
+line -1 false	
+move 4	
+line -1 true	
+move 4	
+unknown	
+move 1	
+report	
+line -1 false	
+move -1	
+move -2	
+move 4	
+cancel	
+report	
+report	
+report	
+reach	
+begin now	
+report	
+end	
+report	
+reach	
+move -3	
+begin late	
+report	
+timeout 299	
+move 2	
+move -1	
+move -2	
+tap 6	
+report	
+line 1 true	
+move 1	
+report	
+cancel	
+report	
+reach	
+begin stale	
+move -2	
+wait true	
+report	
+report	
+line -1 false	
+line 1 false	
+move -3	
+move 4	
+new 2 5 1	\r\n
+reach	
+begin now	
+move 1	
+report	
+move 2	
+move -1	
+line 1 false	
+line 1 true	
+move 1	
+line 1 true	
+move 0	
+cancel	
+move 4	
+reach	
+begin late	
+unknown	
+cancel	
+report	
+report	
+report	
+reach	
+move 1	
+begin stale	
+report	
+line -1 true	
+line -1 false	
+report	
+timeout 299	
+move -1	
+line 1 false	
+move 1	
+move 4	
+cancel	
+report	
+reach	
+begin now	
+report	
+move -3	
+report	
+cancel	
+reach	
+begin late	
+move 1	
+move -3	
+move 1	
+move 2	
+move -3	
+end	
+report	
+new 7 5 0	
+reach	
+begin now	
+line -1 false	
+report	
+move -1	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+move -1	
+move 0	
+move 4	
+report	
+unknown	
+move 1	
+move 4	
+cancel	
+report	
+report	
+line -1 true	
+timeout 300	
+reach	
+move -3	
+begin now	
+move 4	
+move 2	
+line 1 true	
+report	
+report	
+move 0	
+move -3	
+timeout 300	
+report	
+move -1	
+move 1	
+wait true	
+line -1 true	
+end	
+reach	
+move -1	
+begin now	
+report	
+report	
+report	
+wait false	
+line 1 true	
+move 4	
+new 5 500 2	aa🇨🇳
+reach	
+line -1 true	
+move 1	
+begin stale	
+move -1	
+timeout 300	
+move -1	
+move -2	
+move 0	
+move -3	
+report	
+report	
+done	
+move 1	
+cancel	
+report	
+report	
+report	
+reach	
+begin stale	
+line -1 true	
+timeout 299	
+report	
+report	
+report	
+wait false	
+timeout 300	
+line 1 false	
+report	
+report	
+report	
+report	
+move 0	
+end	
+report	
+move 4	
+reach	
+move -1	
+begin stale	
+end	
+reach	
+begin now	
+move 0	
+report	
+move 4	
+move 1	
+move 1	
+move -1	
+report	
+new 6 5 0	🇨🇳🇨🇳\r\n
+reach	
+move 2	
+begin stale	
+report	
+report	
+cancel	
+report	
+report	
+reach	
+begin now	
+line -1 true	
+report	
+wait true	
+report	
+tap 0	
+report	
+move -1	
+move 4	
+move 0	
+end	
+report	
+report	
+report	
+reach	
+move 2	
+move 0	
+begin now	
+report	
+report	
+move 2	
+report	
+line -1 true	
+move -1	
+report	
+report	
+end	
+move 1	
+report	
+report	
+report	
+reach	
+move 0	
+begin now	
+move 2	
+move -3	
+timeout 300	
+report	
+wait true	
+report	
+new 7 0 2	🇨🇳b😀😀‍a👨‍👩‍👧
+reach	
+report	
+move 1	
+begin late	
+report	
+move -2	
+report	
+move -1	
+report	
+move -2	
+cancel	
+report	
+reach	
+begin stale	
+line 1 true	
+report	
+move -1	
+wait true	
+report	
+report	
+move -2	
+move 1	
+move 1	
+end	
+report	
+reach	
+tap 3	
+begin now	
+line -1 true	
+move -2	
+done	
+move 2	
+move 1	
+cancel	
+report	
+report	
+report	
+reach	
+begin now	
+wait true	
+report	
+move 0	
+move 1	
+line -1 false	
+line 1 true	
+move -2	
+move 1	
+move -2	
+end	
+new 2 0 2	👨‍👩‍👧b
+reach	
+move 1	
+begin stale	
+move 4	
+forget	
+line 1 true	
+line -1 true	
+line -1 true	
+line 1 true	
+move 0	
+line 1 true	
+wait true	
+cancel	
+report	
+report	
+report	
+reach	
+begin now	
+line -1 true	
+report	
+unknown	
+move 1	
+move 1	
+report	
+report	
+cancel	
+reach	
+move -1	
+begin now	
+move 0	
+line -1 true	
+report	
+report	
+timeout 299	
+move 0	
+move 4	
+line -1 false	
+move 0	
+move 2	
+cancel	
+report	
+report	
+reach	
+begin late	
+timeout 300	
+wait false	
+move 1	
+move -2	
+move 0	
+new 6 500 0	\r\n
+reach	
+begin late	
+move 1	
+report	
+end	
+report	
+report	
+report	
+reach	
+move -1	
+begin now	
+forget	
+report	
+move -1	
+move -1	
+end	
+reach	
+begin now	
+report	
+end	
+report	
+report	
+reach	
+line 1 true	
+move 1	
+begin late	
+move 1	
+line -1 true	
+report	
+report	
+timeout 299	
+report	
+done	
+line 1 false	
+done	
+tap 8	
+move 0	
+report	
+report	
+end	
+reach	
+begin stale	
+line -1 true	
+line 1 true	
+report	
+report	
+move -3	
+move -1	
+move 1	
+new 3 2 1	é\n\r\ńab
+reach	
+begin late	
+move -3	
+move 2	
+line 1 true	
+report	
+line 1 true	
+end	
+report	
+report	
+report	
+reach	
+begin late	
+move 2	
+move 2	
+move -1	
+move 1	
+report	
+line -1 true	
+forget	
+move 1	
+report	
+cancel	
+report	
+report	
+reach	
+move -1	
+begin now	
+move 1	
+end	
+report	
+report	
+move -2	
+reach	
+move -1	
+begin stale	
+report	
+report	
+move -3	
+end	
+reach	
+move -3	
+begin now	
+line -1 true	
+move 0	
+report	
+move -3	
+move 1	
+report	
+new 1 0 0	🇨🇳👨‍👩‍👧b😀́‍́
+reach	
+begin now	
+move 2	
+tap 5	
+move 1	
+line 1 true	
+line -1 true	
+cancel	
+report	
+reach	
+move -2	
+move -1	
+begin late	
+report	
+cancel	
+report	
+reach	
+begin now	
+move 0	
+move -1	
+move -1	
+move 2	
+report	
+move 4	
+report	
+report	
+end	
+report	
+report	
+report	
+reach	
+begin late	
+report	
+move -2	
+wait false	
+move 4	
+cancel	
+report	
+reach	
+move 1	
+begin now	
+report	
+move -1	
+move 1	
+report	
+move 1	
+move 2	
+line 1 false	
+move -1	
+new 5 0 2	‍
+reach	
+move -1	
+begin late	
+report	
+move 1	
+done	
+end	
+line -1 true	
+forget	
+report	
+report	
+reach	
+begin now	
+line -1 true	
+wait false	
+report	
+report	
+report	
+cancel	
+reach	
+begin now	
+move 2	
+report	
+move -2	
+report	
+move -1	
+timeout 299	
+report	
+end	
+report	
+reach	
+move 1	
+begin now	
+line 1 true	
+tap 1	
+move 1	
+line 1 true	
+move 1	
+end	
+report	
+report	
+reach	
+move 1	
+begin stale	
+report	
+report	
+report	
+line 1 true	
+end	
+new 8 2 2	‍\r\naéa
+reach	
+move -3	
+begin late	
+timeout 300	
+report	
+move 1	
+report	
+report	
+report	
+line 1 true	
+move 1	
+timeout 299	
+end	
+report	
+report	
+report	
+reach	
+begin stale	
+end	
+report	
+report	
+move 4	
+report	
+reach	
+begin now	
+report	
+report	
+move -1	
+line 1 true	
+end	
+report	
+report	
+report	
+reach	
+begin late	
+report	
+report	
+move -2	
+report	
+move -3	
+move 0	
+move 0	
+end	
+report	
+reach	
+move 0	
+begin now	
+report	
+move -1	
+new 5 5 0	\n
+reach	
+move 1	
+begin stale	
+report	
+timeout 300	
+forget	
+cancel	
+report	
+report	
+report	
+reach	
+begin late	
+move 1	
+report	
+timeout 299	
+report	
+move 1	
+timeout 299	
+report	
+move 1	
+end	
+report	
+report	
+report	
+reach	
+move 2	
+begin now	
+move -3	
+report	
+move -1	
+move 1	
+move 4	
+line 1 false	
+report	
+move 0	
+end	
+report	
+report	
+report	
+reach	
+begin late	
+timeout 299	
+cancel	
+report	
+reach	
+move 1	
+begin stale	
+move 4	
+move -1	
+new 6 500 1	́🇨🇳👨‍👩‍👧
+reach	
+begin stale	
+move 1	
+report	
+line -1 false	
+cancel	
+report	
+report	
+report	
+reach	
+move 1	
+begin now	
+move -2	
+line -1 false	
+report	
+move 1	
+done	
+report	
+report	
+report	
+report	
+report	
+report	
+move -1	
+end	
+report	
+report	
+reach	
+begin now	
+move -1	
+report	
+done	
+unknown	
+report	
+line 1 true	
+move 1	
+move 1	
+report	
+report	
+tap 1	
+report	
+cancel	
+report	
+report	
+reach	
+begin late	
+report	
+end	
+report	
+new 2 2 2	
+reach	
+move 1	
+begin stale	
+timeout 300	
+line 1 true	
+move 0	
+report	
+line -1 true	
+move 1	
+report	
+move -1	
+move 1	
+end	
+move 0	
+report	
+reach	
+begin now	
+timeout 300	
+move 2	
+wait true	
+report	
+end	
+report	
+report	
+report	
+reach	
+move 2	
+begin stale	
+move 4	
+move -1	
+report	
+move 2	
+move 2	
+move -3	
+move -1	
+report	
+forget	
+move 4	
+end	
+report	
+report	
+reach	
+begin now	
+report	
+tap 5	
+wait false	
+timeout 299	
+line 1 true	
+report	
+new 3 2 0	你a👨‍👩‍👧́́a你👨‍👩‍👧
+move 1	
+move -2	
+reach	
+begin stale	
+line -1 true	
+report	
+report	
+report	
+move 1	
+move -2	
+move -2	
+line 1 true	
+report	
+end	
+report	
+report	
+timeout 300	
+report	
+reach	
+begin now	
+move -1	
+report	
+timeout 299	
+move 1	
+move 1	
+wait false	
+report	
+move 1	
+end	
+report	
+report	
+report	
+reach	
+report	
+move 2	
+begin stale	
+line -1 true	
+move 1	
+report	
+move -3	
+timeout 299	
+move 2	
+line 1 true	
+move -1	
+end	
+report	
+reach	
+move -3	
+begin now	
+new 2 500 0	\ńa\r\n👨‍👩‍👧́́́
+reach	
+report	
+move -1	
+begin late	
+wait false	
+report	
+timeout 299	
+move 1	
+move -3	
+report	
+move -3	
+line 1 true	
+report	
+done	
+move 4	
+end	
+report	
+report	
+reach	
+begin stale	
+wait false	
+report	
+move 2	
+move 1	
+report	
+timeout 300	
+report	
+cancel	
+report	
+report	
+report	
+reach	
+begin now	
+report	
+move 0	
+report	
+report	
+line -1 true	
+report	
+report	
+end	
+reach	
+begin late	
+move -3	
+report	
+report	
+report	
+unknown	
+move 4	
+new 1 2 0	👨‍👩‍👧́\r\n
+report	
+reach	
+begin stale	
+move -3	
+move 0	
+report	
+report	
+report	
+move 2	
+line 1 true	
+report	
+report	
+line -1 true	
+cancel	
+report	
+reach	
+begin stale	
+tap 1	
+move 2	
+move 2	
+line -1 true	
+timeout 300	
+move -2	
+move 0	
+line 1 true	
+end	
+report	
+report	
+report	
+reach	
+move 1	
+begin now	
+line -1 true	
+line 1 false	
+report	
+cancel	
+reach	
+move -1	
+begin stale	
+move 2	
+timeout 300	
+cancel	
+report	
+move 1	
+reach	
+begin now	
+move 1	
+line -1 true	
+move -3	
+new 0 500 0	a🇨🇳á你你b😀
+reach	
+move 0	
+begin stale	
+line 1 true	
+done	
+report	
+move -1	
+report	
+cancel	
+report	
+report	
+report	
+reach	
+move 4	
+begin now	
+move -2	
+end	
+report	
+reach	
+begin now	
+move -1	
+timeout 300	
+end	
+report	
+reach	
+begin stale	
+move -1	
+move -1	
+report	
+move 1	
+move -1	
+move -1	
+move 0	
+move 0	
+end	
+timeout 300	
+reach	
+move -1	
+begin stale	
+move 0	
+move 0	
+move 0	
+move 0	
+move 1	
+report	
+timeout 299	
+move -1	
+cancel	
+report	
+new 0 5 2	́😀‍é\n😀
+reach	
+begin stale	
+line -1 true	
+move -1	
+report	
+line -1 true	
+move 0	
+line -1 true	
+move 0	
+report	
+move -2	
+cancel	
+report	
+report	
+report	
+reach	
+move 0	
+begin now	
+move -1	
+move 1	
+line -1 true	
+report	
+report	
+report	
+move -2	
+move -1	
+line 1 true	
+line -1 true	
+timeout 299	
+cancel	
+reach	
+begin now	
+report	
+move -3	
+report	
+line -1 false	
+report	
+move -1	
+line 1 true	
+move 4	
+move -2	
+report	
+end	
+report	
+report	
+reach	
+begin stale	
+move -1	
+move 4	
+new 2 0 0	́b
+reach	
+begin now	
+move 1	
+timeout 300	
+end	
+report	
+report	
+report	
+reach	
+begin stale	
+report	
+report	
+timeout 299	
+report	
+done	
+move -1	
+line 1 true	
+line -1 true	
+report	
+timeout 299	
+cancel	
+report	
+report	
+report	
+move 2	
+reach	
+move 2	
+begin late	
+move 1	
+report	
+tap 4	
+move 1	
+move 1	
+report	
+cancel	
+report	
+report	
+reach	
+begin now	
+end	
+report	
+line -1 true	
+reach	
+report	
+begin stale	
+report	
+report	
+move 4	
+move -1	
+new 0 5 0	\r\n😀‍a你a
+reach	
+begin now	
+report	
+move 1	
+move 1	
+done	
+move 1	
+timeout 299	
+tap 0	
+move 1	
+report	
+move -3	
+move 1	
+end	
+report	
+report	
+report	
+reach	
+move 1	
+begin stale	
+line -1 false	
+move -2	
+move 1	
+move 4	
+move 2	
+move 1	
+move 2	
+report	
+move 2	
+move 1	
+cancel	
+report	
+report	
+report	
+reach	
+move -3	
+begin now	
+timeout 299	
+report	
+move -1	
+end	
+reach	
+move 1	
+begin now	
+move 1	
+move -3	
+line -1 true	
+move -3	
+report	
+new 5 500 1	a👨‍👩‍👧a😀a
+reach	
+move -1	
+begin stale	
+done	
+move -1	
+line -1 false	
+tap 0	
+done	
+report	
+line 1 true	
+move 1	
+move 1	
+report	
+report	
+end	
+reach	
+begin late	
+forget	
+report	
+move 1	
+move 1	
+wait false	
+move -2	
+move 1	
+move 1	
+move -1	
+move -1	
+move 0	
+move 4	
+line -1 true	
+move 0	
+cancel	
+report	
+report	
+report	
+move -1	
+reach	
+report	
+move 0	
+report	
+begin stale	
+timeout 300	
+move 1	
+move -1	
+report	
+timeout 299	
+report	
+move -2	
+end	
+new 2 500 2	\r\n👨‍👩‍👧😀
+reach	
+begin stale	
+report	
+move 1	
+move 1	
+move -1	
+move 0	
+unknown	
+move 1	
+timeout 300	
+report	
+report	
+line 1 true	
+move -2	
+move -2	
+cancel	
+report	
+report	
+reach	
+begin now	
+move 2	
+move 1	
+end	
+reach	
+move 1	
+begin now	
+move -2	
+line 1 true	
+report	
+cancel	
+report	
+reach	
+move 1	
+begin now	
+report	
+move 1	
+timeout 299	
+move -1	
+forget	
+move 0	
+report	
+move 1	
+report	
+move -1	
+line -1 true	
+timeout 300	
+end	
+reach	
+begin now	
+new 0 0 1	́é‍a🇨🇳́‍\r\n
+reach	
+move 1	
+begin now	
+move -3	
+move -3	
+report	
+cancel	
+report	
+report	
+report	
+reach	
+move -1	
+move -1	
+begin now	
+end	
+report	
+report	
+report	
+reach	
+report	
+report	
+begin now	
+timeout 300	
+move 0	
+report	
+move -1	
+move 1	
+line 1 true	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+move 1	
+end	
+reach	
+begin now	
+move 4	
+move -1	
+report	
+move -2	
+report	
+report	
+report	
+cancel	
+reach	
+move 1	
+begin now	
+new 8 500 2	‍👨‍👩‍👧你你́b
+reach	
+begin stale	
+line 1 true	
+line 1 true	
+move -1	
+report	
+wait false	
+report	
+tap 3	
+move -1	
+done	
+end	
+report	
+report	
+report	
+reach	
+begin now	
+wait true	
+report	
+move -1	
+report	
+move 1	
+line 1 true	
+move -2	
+move 1	
+move 0	
+report	
+move 4	
+move -1	
+end	
+report	
+report	
+wait false	
+report	
+reach	
+move -3	
+begin late	
+line -1 true	
+timeout 300	
+move 1	
+move 4	
+move -3	
+report	
+report	
+line 1 true	
+report	
+move -3	
+end	
+line 1 false	
+new 4 0 1	é👨‍👩‍👧🇨🇳
+reach	
+begin stale	
+report	
+report	
+timeout 299	
+move -2	
+report	
+timeout 299	
+move -1	
+move 1	
+move 2	
+report	
+move -3	
+end	
+reach	
+begin now	
+line -1 true	
+timeout 299	
+timeout 300	
+report	
+report	
+report	
+tap 7	
+move 0	
+report	
+end	
+report	
+report	
+reach	
+begin now	
+report	
+report	
+move 0	
+move 1	
+move 0	
+timeout 300	
+report	
+move 1	
+timeout 299	
+move 1	
+move -3	
+report	
+end	
+report	
+report	
+line 1 true	
+report	
+reach	
+move 1	
+new 0 2 0	🇨🇳\r\n\r\n
+reach	
+move -3	
+begin stale	
+report	
+move 0	
+forget	
+report	
+move -1	
+report	
+move 1	
+move -2	
+report	
+move 1	
+end	
+report	
+reach	
+move -1	
+begin late	
+move -1	
+tap 3	
+report	
+move -1	
+move -3	
+line -1 true	
+report	
+report	
+end	
+report	
+report	
+report	
+reach	
+move -1	
+begin now	
+timeout 299	
+move 1	
+move 1	
+move 2	
+move 1	
+end	
+move 2	
+reach	
+move 1	
+begin now	
+line 1 true	
+move 1	
+move -1	
+move -2	
+wait false	
+end	
+new 5 2 2	a\n
+reach	
+begin stale	
+move 1	
+report	
+move -3	
+forget	
+move -2	
+move 1	
+move 4	
+report	
+move -1	
+report	
+report	
+cancel	
+reach	
+move 4	
+begin now	
+report	
+move -1	
+move 1	
+report	
+report	
+line -1 false	
+move 1	
+timeout 300	
+report	
+move 1	
+move -3	
+move 1	
+cancel	
+report	
+report	
+reach	
+begin now	
+wait false	
+line 1 false	
+report	
+move -3	
+cancel	
+report	
+reach	
+move 4	
+unknown	
+begin stale	
+move 2	
+move 1	
+move -1	
+tap 4	
+timeout 299	
+new 0 2 2	́
+reach	
+move -1	
+begin now	
+wait false	
+report	
+move 1	
+wait true	
+wait false	
+move 1	
+timeout 300	
+end	
+reach	
+begin now	
+cancel	
+reach	
+begin late	
+cancel	
+report	
+report	
+reach	
+begin stale	
+move -1	
+move -1	
+report	
+move 0	
+move 4	
+report	
+end	
+report	
+report	
+reach	
+move 2	
+move 0	
+begin late	
+report	
+move 4	
+move 0	
+tap 5	
+wait false	
+line 1 true	
+move 1	
+end	
+report	
+report	
+report	
+reach	
+move -1	
+begin now	
+move -1	
+new 5 2 2	\r\n👨‍👩‍👧áa😀éa
+reach	
+move 0	
+begin now	
+done	
+wait false	
+move 1	
+report	
+move -1	
+end	
+report	
+report	
+report	
+line 1 true	
+report	
+reach	
+begin now	
+report	
+report	
+report	
+unknown	
+report	
+report	
+report	
+report	
+cancel	
+reach	
+begin now	
+timeout 300	
+move 0	
+report	
+report	
+report	
+line -1 true	
+move 1	
+wait false	
+report	
+move 0	
+move -1	
+end	
+reach	
+begin now	
+report	
+line 1 true	
+move -1	
+line 1 true	
+move 1	
+move 1	
+move -1	
+move 1	
+new 4 500 0	\r\n
+reach	
+move -1	
+begin now	
+move -3	
+line -1 true	
+forget	
+move 0	
+end	
+report	
+report	
+report	
+reach	
+begin stale	
+timeout 299	
+report	
+forget	
+move 1	
+move 1	
+move 4	
+line 1 true	
+cancel	
+report	
+reach	
+move 2	
+begin now	
+report	
+line -1 false	
+move 1	
+line 1 false	
+line 1 true	
+line 1 true	
+report	
+line 1 true	
+move 4	
+cancel	
+report	
+report	
+report	
+reach	
+begin stale	
+move 1	
+cancel	
+report	
+report	
+reach	
+begin late	
+move 1	
+report	
+line 1 true	
+new 6 0 1	👨‍👩‍👧\n
+reach	
+begin stale	
+cancel	
+report	
+report	
+timeout 299	
+reach	
+begin now	
+forget	
+end	
+report	
+report	
+unknown	
+reach	
+begin now	
+done	
+move -3	
+move 1	
+move -1	
+wait true	
+cancel	
+report	
+report	
+report	
+move 1	
+reach	
+move -1	
+begin late	
+timeout 299	
+move -1	
+tap 4	
+move 1	
+report	
+move 4	
+report	
+move 0	
+end	
+report	
+reach	
+move 4	
+begin stale	
+line -1 true	
+move 4	
+report	
+line 1 false	
+move 1	
+report	
+line -1 true	
+report	
+new 2 5 0	‍áa
+reach	
+begin now	
+move 1	
+report	
+move -1	
+move 4	
+move -1	
+line -1 true	
+move 0	
+report	
+cancel	
+report	
+report	
+reach	
+begin now	
+wait true	
+move 1	
+timeout 299	
+end	
+report	
+report	
+report	
+reach	
+move -2	
+begin now	
+move -3	
+move 1	
+move 2	
+report	
+cancel	
+move -3	
+report	
+report	
+report	
+reach	
+move 1	
+begin late	
+wait true	
+move -1	
+move 4	
+move 0	
+move 1	
+move 1	
+move 1	
+end	
+report	
+reach	
+move 1	
+move 0	
+new 7 500 0	‍‍👨‍👩‍👧🇨🇳é🇨🇳
+reach	
+move 4	
+begin now	
+move 4	
+end	
+report	
+report	
+reach	
+begin now	
+move -2	
+report	
+timeout 300	
+timeout 299	
+report	
+end	
+report	
+report	
+report	
+reach	
+move 1	
+begin now	
+timeout 300	
+move 1	
+report	
+report	
+line -1 true	
+line -1 true	
+line -1 true	
+move -1	
+report	
+end	
+reach	
+begin now	
+cancel	
+move -1	
+reach	
+begin now	
+move 1	
+move 1	
+forget	
+report	
+move -1	
+timeout 299	
+report	
+report	
+move -3	
+line 1 false	
+move 1	
+report	
+new 2 5 1	aéa
+reach	
+begin now	
+line -1 false	
+move 1	
+move -3	
+move 1	
+move 4	
+line 1 false	
+report	
+done	
+end	
+reach	
+begin now	
+timeout 299	
+move 1	
+end	
+report	
+reach	
+begin stale	
+tap 0	
+cancel	
+reach	
+begin now	
+unknown	
+line 1 true	
+timeout 299	
+report	
+report	
+move 0	
+report	
+report	
+end	
+report	
+report	
+reach	
+begin now	
+move 2	
+wait true	
+move -3	
+line 1 true	
+tap 5	
+tap 4	
+move -3	
+end	
+reach	
+move -1	
+begin now	
+timeout 299	
+report	
+new 8 5 0	b\r\n
+reach	
+move -3	
+begin now	
+move 0	
+move 4	
+move 1	
+forget	
+report	
+report	
+move 2	
+end	
+report	
+report	
+reach	
+begin now	
+move -2	
+move 0	
+move -1	
+line 1 false	
+move 1	
+line -1 true	
+tap 5	
+cancel	
+reach	
+move 4	
+begin stale	
+move -1	
+report	
+end	
+reach	
+move 0	
+begin late	
+move 2	
+move 2	
+forget	
+line -1 false	
+move -2	
+report	
+end	
+report	
+reach	
+begin late	
+move 0	
+move 4	
+line -1 false	
+move 1	
+report	
+timeout 300	
+move 4	
+new 3 500 2	🇨🇳aaaaa
+reach	
+move 1	
+begin now	
+report	
+move -1	
+report	
+move 0	
+line 1 true	
+move 1	
+report	
+line 1 true	
+move 1	
+timeout 300	
+report	
+report	
+move 1	
+end	
+report	
+report	
+line 1 true	
+reach	
+move 1	
+begin now	
+move -1	
+report	
+move 1	
+move -3	
+line 1 true	
+report	
+report	
+move -1	
+end	
+reach	
+move -2	
+begin now	
+report	
+timeout 300	
+move -3	
+line 1 false	
+move 4	
+move 1	
+wait true	
+move 1	
+move -2	
+move 1	
+move 1	
+line -1 true	
+end	
+report	
+new 5 500 1	aaaaé‍🇨🇳a
+reach	
+move -1	
+begin now	
+move 1	
+report	
+line -1 true	
+forget	
+report	
+move -3	
+report	
+timeout 299	
+move 4	
+timeout 299	
+end	
+report	
+reach	
+begin now	
+report	
+end	
+report	
+forget	
+report	
+reach	
+begin stale	
+move 1	
+line -1 true	
+move 1	
+timeout 299	
+report	
+end	
+report	
+reach	
+move 0	
+begin late	
+timeout 299	
+timeout 300	
+move -1	
+wait true	
+move 1	
+move 4	
+end	
+report	
+report	
+reach	
+move 1	
+move -1	
+begin now	
+wait true	
+move 0	
+new 6 2 2	\r\né
+reach	
+begin now	
+line 1 true	
+done	
+report	
+timeout 299	
+move -1	
+end	
+report	
+reach	
+move -1	
+move -3	
+begin stale	
+line -1 true	
+move 4	
+move -1	
+cancel	
+report	
+report	
+report	
+reach	
+tap 0	
+move 4	
+begin now	
+line 1 false	
+end	
+report	
+report	
+report	
+report	
+reach	
+move 1	
+begin stale	
+move 2	
+report	
+cancel	
+report	
+reach	
+begin stale	
+report	
+move 1	
+report	
+move 2	
+move 1	
+cancel	
+report	
+report	
+reach	
+begin now	
+new 6 5 0	😀你\r\ń🇨🇳👨‍👩‍👧b
+tap 6	
+reach	
+move 4	
+begin now	
+report	
+move 0	
+timeout 300	
+report	
+line 1 true	
+line 1 true	
+move -1	
+move 0	
+move -1	
+move 0	
+move 2	
+move 1	
+cancel	
+report	
+report	
+report	
+reach	
+begin now	
+move -1	
+report	
+line -1 true	
+move 0	
+move -3	
+report	
+line -1 true	
+move 1	
+move 1	
+cancel	
+report	
+reach	
+move -2	
+begin now	
+done	
+timeout 300	
+line 1 true	
+report	
+wait true	
+report	
+end	
+report	
+reach	
+begin late	
+move 2	
+timeout 299	
+move 1	
+new 7 5 2	‍\néa‍
+reach	
+begin stale	
+move 0	
+report	
+move 1	
+timeout 300	
+move 1	
+line -1 true	
+move 4	
+report	
+move -2	
+line 1 true	
+report	
+timeout 300	
+end	
+report	
+reach	
+move 4	
+begin late	
+move 1	
+report	
+move -2	
+move 0	
+move 4	
+report	
+report	
+line 1 true	
+cancel	
+reach	
+begin late	
+move 1	
+line -1 true	
+move 0	
+move -1	
+move -3	
+timeout 300	
+move -1	
+move 2	
+cancel	
+reach	
+move 1	
+begin now	
+move -3	
+report	
+line 1 false	
+report	
+end	
+reach	
+move 1	
+new 0 0 2	a👨‍👩‍👧́́😀é
+reach	
+begin late	
+tap 8	
+move -1	
+move 1	
+timeout 300	
+report	
+move 4	
+report	
+timeout 300	
+timeout 299	
+timeout 299	
+cancel	
+report	
+reach	
+begin now	
+line -1 true	
+timeout 300	
+timeout 299	
+timeout 299	
+report	
+move -2	
+report	
+report	
+line 1 true	
+timeout 300	
+move 4	
+report	
+line -1 true	
+cancel	
+report	
+report	
+reach	
+move -1	
+begin now	
+move -1	
+move 2	
+move 1	
+line -1 true	
+report	
+report	
+timeout 299	
+move 1	
+move -1	
+end	
+report	
+report	
+reach	
+move 4	
+new 6 2 2	你ba👨‍👩‍👧‍你a
+reach	
+begin now	
+report	
+wait true	
+line 1 true	
+move 1	
+end	
+report	
+reach	
+move 1	
+move 4	
+begin now	
+move 2	
+move 0	
+move 2	
+report	
+timeout 300	
+line 1 true	
+report	
+move 4	
+report	
+cancel	
+report	
+report	
+reach	
+move -1	
+begin stale	
+report	
+move 1	
+line 1 true	
+report	
+timeout 299	
+line 1 true	
+move -3	
+report	
+move 1	
+move -2	
+end	
+report	
+report	
+reach	
+begin late	
+report	
+move 1	
+report	
+unknown	
+line -1 false	
+move -1	
+cancel	

@@ -1,0 +1,60 @@
+qwerty	0	id="qwerty"	id="my-qwerty" based-on="qwerty"	name="	name="‮
+qwerty	0	id="qwerty"	id="my-qwerty" based-on="qwerty"	name="26 键"	name="　"
+qwerty	100 my-qwerty	id="qwerty"	id="my-qwerty" based-on="qwerty"	name="26 键"	name="&#x200B;"
+qwerty	100 my-qwerty	id="qwerty"	id="my-qwerty" based-on="qwerty"	<row	<row><key id="x1" label="x" send="commit:&#x202E;" shortcut="my/x1"/></row><row
+qwerty	0	id="qwerty"	id="my-qwerty" based-on="qwerty"	<row	<row><key id="x1" label="x" send="commit:hello" shortcut="my/x1"/></row><row
+qwerty	100 my-qwerty	id="qwerty"	id="my-qwerty" based-on="qwerty"	<row	<row><key id="x0" label="x" send="commit:hey0" shortcut="my/x0"/><key id="x1" label="x" send="commit:hey1" shortcut="my/x1"/><key id="x2" label="x" send="commit:hey2" shortcut="my/x2"/><key id="x3" label="x" send="commit:hey3" shortcut="my/x3"/><key id="x4" label="x" send="commit:hey4" shortcut="my/x4"/><key id="x5" label="x" send="commit:hey5" shortcut="my/x5"/><key id="x6" label="x" send="commit:hey6" shortcut="my/x6"/></row><row
+qwerty	0 my-qwerty	id="qwerty"	id="my-qwerty" based-on="qwerty"	<row	<row><key id="x0" label="x" send="commit:&#x202E;0" shortcut="my/x0"/><key id="x1" label="x" send="commit:&#x202E;1" shortcut="my/x1"/><key id="x2" label="x" send="commit:&#x202E;2" shortcut="my/x2"/><key id="x3" label="x" send="commit:&#x202E;3" shortcut="my/x3"/><key id="x4" label="x" send="commit:&#x202E;4" shortcut="my/x4"/><key id="x5" label="x" send="commit:&#x202E;5" shortcut="my/x5"/><key id="x6" label="x" send="commit:&#x202E;6" shortcut="my/x6"/></row><row
+qwerty	0 my-qwerty	id="qwerty"	id="my-qwerty" based-on="qwerty"	<row	<rows
+qwerty	0 my-qwerty	id="qwerty"	id="my-qwerty" based-on="qwerty"	on-split="split">	on-split="split"><meta version="3" min-app="0.7.0"/>
+qwerty	100	id="qwerty"	id="my-qwerty" based-on="qwerty"	on-split="split">	on-split="split"><meta version="3" min-app="9.0.0"/>
+qwerty	0	id="qwerty"	id="my-qwerty" based-on="qwerty"	table-extra=star	!table-extra=star
+qwerty	0	id="qwerty"	id="my-qwerty" based-on="qwerty"	table-extra=star	table-extra
+qwerty	0 my-qwerty	id="qwerty"	id="my-qwerty" based-on="qwerty"	table-extra=star	table-extra=semicolon|star
+qwerty	0	id="qwerty"	id="my-qwerty" based-on="qwerty"	table-extra=semicolon	!table-extra=semicolon
+qwerty	100	id="qwerty"	id="my-qwerty" based-on="qwerty"	<	﻿<
+qwerty	0	id="qwerty"	id="my-qwerty" based-on="qwerty"
+qwerty	0 my-qwerty	id="qwerty"	id="my-qwerty" based-on="qwerty"
+qwerty	100	id="qwerty"	id="my-qwerty" based-on="qwerty"
+qwerty	100 my-qwerty	id="qwerty"	id="my-qwerty" based-on="qwerty"
+qwerty	0
+qwerty	0	id="qwerty"	id="mine"
+qwerty	0	id="qwerty"	id="mine" based-on="k14"
+k14	100 my-k14	id="k14"	id="my-k14" based-on="k14"	letters="qw"	letters="q w"
+k14	0	id="k14"	id="my-k14" based-on="k14"	letters="qw"	letters="wq"
+k14	0	id="k14"	id="my-k14" based-on="k14"
+k14	0 my-k14	id="k14"	id="my-k14" based-on="k14"
+k14	100	id="k14"	id="my-k14" based-on="k14"
+k14	100 my-k14	id="k14"	id="my-k14" based-on="k14"
+k14	0
+k14	0	id="k14"	id="mine"
+k14	0	id="k14"	id="mine" based-on="k14"
+k18	0	id="k18"	id="my-k18" based-on="k18"
+k18	0 my-k18	id="k18"	id="my-k18" based-on="k18"
+k18	100	id="k18"	id="my-k18" based-on="k18"
+k18	100 my-k18	id="k18"	id="my-k18" based-on="k18"
+k18	0
+k18	0	id="k18"	id="mine"
+k18	0	id="k18"	id="mine" based-on="k14"
+nine	0	id="nine"	id="my-nine" based-on="nine"
+nine	0 my-nine	id="nine"	id="my-nine" based-on="nine"
+nine	100	id="nine"	id="my-nine" based-on="nine"
+nine	100 my-nine	id="nine"	id="my-nine" based-on="nine"
+nine	0
+nine	0	id="nine"	id="mine"
+nine	0	id="nine"	id="mine" based-on="k14"
+number	0 my-number	id="number"	id="my-number" based-on="number"	family="number"	family="number" pads="full"
+number	0	id="number"	id="my-number" based-on="number"
+number	0 my-number	id="number"	id="my-number" based-on="number"
+number	100	id="number"	id="my-number" based-on="number"
+number	100 my-number	id="number"	id="my-number" based-on="number"
+number	0
+number	0	id="number"	id="mine"
+number	0	id="number"	id="mine" based-on="k14"
+symbols	0	id="symbols"	id="my-symbols" based-on="symbols"
+symbols	0 my-symbols	id="symbols"	id="my-symbols" based-on="symbols"
+symbols	100	id="symbols"	id="my-symbols" based-on="symbols"
+symbols	100 my-symbols	id="symbols"	id="my-symbols" based-on="symbols"
+symbols	0
+symbols	0	id="symbols"	id="mine"
+symbols	0	id="symbols"	id="mine" based-on="k14"

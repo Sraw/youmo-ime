@@ -47,6 +47,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
@@ -286,7 +287,7 @@ class LayoutListFragment : Fragment() {
                         }
                         // input methods on the one it replaces that cannot type on it: said here, sent back once saved
                         val back = if (v.replaces == null) emptyMap() else withContext(Dispatchers.IO) {
-                            ImKeyboards.afterReplace(AppPrefs.getInstance().keyboard.imKeyboards(), layout.id, CustomKeyboards.choiceOf(layout), EngineState.shuangpinScheme)
+                            RustImKeyboards.afterReplace(AppPrefs.getInstance().keyboard.imKeyboards(), layout.id, CustomKeyboards.choiceOf(layout), EngineState.shuangpinScheme)
                         }
                         confirm(ctx, opened.text, v, preview, back)
                     }
@@ -327,15 +328,15 @@ class LayoutListFragment : Fragment() {
     // asked again once saved: a keyboard chosen meanwhile kept, as a delete does
     internal fun sendBack(read: CustomChoice) {
         val prefs = AppPrefs.getInstance().keyboard
-        ImKeyboards.afterReplace(prefs.imKeyboards(), read.id, read, EngineState.shuangpinScheme).forEach { (slot, k) ->
+        RustImKeyboards.afterReplace(prefs.imKeyboards(), read.id, read, EngineState.shuangpinScheme).forEach { (slot, k) ->
             prefs.setImKeyboard(ImKeyboards.imOf(slot), k)
         }
     }
 
     // only those still on it after [sendBack]: one sent back stays turned on, yet uses it no more
     private fun updated(ctx: Context, read: CustomChoice, name: String): String {
-        val users = ImKeyboards.usedBy(AppPrefs.getInstance().keyboard.imKeyboards(), read.id)
-            .filter { ImKeyboards.usable(ImKeyboards.imOf(it), read, EngineState.shuangpinScheme) }
+        val users = RustImKeyboards.usedBy(AppPrefs.getInstance().keyboard.imKeyboards(), read.id)
+            .filter { RustImKeyboards.usable(ImKeyboards.imOf(it), read, EngineState.shuangpinScheme) }
         if (users.isEmpty()) return ctx.getString(R.string.layout_updated, name)
         return ctx.getString(R.string.layout_updated_in_use, name, users.joinToString(ctx.getString(R.string.layout_list_separator)) { imName(ctx, it) })
     }
@@ -420,7 +421,7 @@ class LayoutListFragment : Fragment() {
         val scheme = EngineState.shuangpinScheme
         val prefs = AppPrefs.getInstance().keyboard
         val on = prefs.imKeyboards().let { prefs.offeredLayouts(it).usedBy(it, layout.id, layout, scheme) }
-        val usable = ImKeyboards.usableBy(layout, scheme)
+        val usable = RustImKeyboards.usableBy(layout, scheme)
         val slots = if (ask) usable - on.toSet() else usable
         if (slots.isEmpty()) {
             if (usable.isEmpty() && !ask) ctx.toast(ctx.getString(R.string.layout_use_none, layout.name))
@@ -498,7 +499,7 @@ class LayoutListFragment : Fragment() {
         val scheme = EngineState.shuangpinScheme
         // input methods using it go back to its base where they have it, else the full keyboard, said first
         val (chosen, read) = withContext(Dispatchers.IO) { prefs.imKeyboards() to CustomKeyboards.choice(entry.id) }
-        val after = ImKeyboards.afterDelete(chosen, entry.id, read, scheme)
+        val after = RustImKeyboards.afterDelete(chosen, entry.id, read, scheme)
         val panels = PanelLayouts.usedBy(prefs.panelLayouts(), entry.id)
         val separator = ctx.getString(R.string.layout_list_separator)
         val message = if (panels.isNotEmpty()) {
@@ -522,7 +523,7 @@ class LayoutListFragment : Fragment() {
                     // preferences re-asked once it is gone (a keyboard chosen meanwhile kept): the input view remade
                     if (gone) {
                         CustomKeyboards.forget(entry.id)
-                        ImKeyboards.afterDelete(prefs.imKeyboards(), entry.id, null, scheme).keys.forEach { slot ->
+                        RustImKeyboards.afterDelete(prefs.imKeyboards(), entry.id, null, scheme).keys.forEach { slot ->
                             after[slot]?.let { prefs.setImKeyboard(ImKeyboards.imOf(slot), it) }
                         }
                         PanelLayouts.usedBy(prefs.panelLayouts(), entry.id).forEach { prefs.panelLayout(it).setValue("") }

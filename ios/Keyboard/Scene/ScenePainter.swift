@@ -3,7 +3,7 @@ import CoreText
 import UIKit
 
 // The scene's ops as Core Animation layers (shapes, shadows, gradients; text as glyph outlines), as the web's
-// CanvasPainter.kt draws them: the render server rasterizes them, so the keyboard's process holds no bitmap of its
+// CanvasPainter draws them: the render server rasterizes them, so the keyboard's process holds no bitmap of its
 // own. A theme's images are CGImages made once (ThemeFiles) and laid in layers' contents.
 
 /// An app icon's view box and SVG paths (youmo-engine-icons.json), stretched to the op's box as Android's are.
@@ -124,7 +124,7 @@ final class ScenePainter {
         return CGRect(x: cx - w * k / 2, y: cy - h * k / 2, width: w * k, height: h * k)
     }
 
-    // web NineSliceCut.of: the image's nine pieces, each a layer showing its part, clipped to the shape
+    // web/theme-maker's nineSliceCut: the image's nine pieces, each a layer showing its part, clipped to the shape
     private func nineSlice(_ image: CGImage, _ clip: CGPath, _ target: Box, _ insets: [Int32], _ pxPerDp: Int32,
                            to parent: CALayer, _ t: CGAffineTransform, _ scale: Double) {
         let box = CALayer()

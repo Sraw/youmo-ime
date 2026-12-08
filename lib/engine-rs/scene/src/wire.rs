@@ -300,6 +300,13 @@ pub fn build(theme: &ThemeText, layout: &LayoutText, env: &str, sizes: &Sizes, p
     })
 }
 
+/// [scene] alone as [build] writes one: for the page, whose measurer answers at once.
+pub fn scene_bytes(scene: &Scene) -> Vec<u8> {
+    let mut out = Bytes(Vec::with_capacity(16 * 1024));
+    out.scene(scene);
+    out.0
+}
+
 /// What Kotlin `SceneBuilder`'s popup methods are asked, each answered as its own value (see [Bytes::popup]).
 pub enum PopupAsk {
     Preview { text: String, key_width: f64, size: Option<f64> },

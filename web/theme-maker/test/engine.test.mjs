@@ -203,6 +203,98 @@ test("the app's layouts are the library's, a layout of a page's reads with its o
   assert.equal(E.buildPopup(light, env, { kind: 'nothing' }, fixed).ok, false);
 });
 
+test("a grouped layout on the 26 keys is drawn as its own based-on's, its key shape its family's", () => {
+  const xml = read(scene, 'commonMain', 'layouts', 'k18.xml').replace('id="k18"', 'id="my-k18" based-on="qwerty"');
+  const own = E.readOwnLayout(xml);
+  assert.ok(own.ok, JSON.stringify(own.problems));
+  assert.equal(own.layout.family, 'grouped');
+  // the 18 keys' 11th group's corner (, not the 14 keys' ~
+  assert.equal(E.defaultMarks(own.layout, null).shortcuts['g18/h:up'].symbol, '(');
+  // the 26 keys' name is the one a style's keyboard= finds
+  const styled = read(data, 'material-light.xml').replace('</theme>', '<style select="@keyboard=qwerty key" fill="#ff123456"/>\n</theme>');
+  const t = E.readTheme(styled, null, null);
+  assert.ok(t.ok, JSON.stringify(t.problems));
+  const env = { width: 1080, height: 702, density: 2.625 };
+  assert.match(E.buildScene(own.layout, t.theme, env, fixed).scene.text(), /#ff123456/);
+  assert.doesNotMatch(E.buildScene('k18', t.theme, env, fixed).scene.text(), /#ff123456/);
+});
+
+test("a layout is written as it was read, not with the app's long presses and swipes laid on it to draw it", () => {
+  const swiped = read(scene, 'commonMain', 'layouts', 'qwerty.xml').replace('send="q" shortcut="full/q"', 'send="q" shortcut="full/q" swipe-down="x"');
+  const q = (layout) => E.buildScene(layout, theme({ file: 'material-light.xml' }), { width: 1080, height: 702, density: 2.625 }, fixed).scene.json().keys.find((k) => k.id === 'q').actions;
+  for (const [what, xml, held] of [
+    ['own', swiped.replace('id="qwerty"', 'id="my-qwerty" based-on="qwerty"'), (x) => E.readOwnLayout(x)],
+    ["a pack's", swiped, (x) => E.readLayout(x, null, 'qwerty')],
+  ]) {
+    const asWritten = E.readLayout(xml, null).layout;
+    const layout = held(xml).layout;
+    assert.equal(q(asWritten)['swipe-down'], 'x', what);
+    assert.notEqual(q(layout)['swipe-down'], 'x', what + ': drawn with the app\'s');
+    assert.equal(E.writeLayout(layout), E.writeLayout(asWritten), what);
+  }
+});
+
+test("a fragment the page gives is drawn before the app's; one nobody has is a problem on its line", () => {
+  const ns = 'xmlns="https://youmo-ime/layout/1"';
+  const board = '<keyboard ' + ns + ' id="b" name="b" family="symbols" columns="100">\n<row><key id="a" label="a" send="commit:a"/></row>\n<include src="grouped-bottom"/>\n</keyboard>';
+  const bottom = '<fragment ' + ns + ' id="grouped-bottom"><row><key id="mine" label="z" send="commit:z"/></row></fragment>';
+  const env = { width: 1080, height: 702, density: 2.625 };
+  const keys = (r) => E.buildScene(r.layout, theme({ file: 'material-light.xml' }), env, fixed).scene.json().keys.map((k) => k.id);
+  assert.deepEqual(keys(E.readLayout(board, { 'grouped-bottom': bottom })), ['a', 'mine']);
+  assert.ok(keys(E.readLayout(board, null)).includes('space'));
+  assert.deepEqual(E.readLayout(board.replace('grouped-bottom', 'bottom'), null).problems, [{ line: 3, message: 'no fragment "bottom" to include' }]);
+});
+
+test("a fault inside the engine is that question's problem, and the next is answered by a new instance", () => {
+  const light = theme({ file: 'material-light.xml' });
+  const env = { width: 1080, height: 702, density: 2.625 };
+  const before = E.buildScene('qwerty', light, env, fixed).scene;
+  const { measurer } = E.canvasMeasurer({ measureText() { throw new Error('no fonts today'); } }, null);
+  const r = E.buildScene('qwerty', light, env, measurer);
+  assert.equal(r.ok, false);
+  assert.match(r.problems[0].message, /no fonts today/);
+  const after = E.buildScene('qwerty', light, env, fixed).scene;
+  assert.equal(after.text(), before.text());
+  assert.equal(before.keyAt(50, 80), after.keyAt(50, 80));
+});
+
+test('in a page that may not make an instance at once, a panic is said and the engine is back once a spare is made', async () => {
+  let broken = false;
+  let made = 0;
+  // a question the module does not know, its own panic
+  const breaking = (e) => {
+    let at = 0;
+    return {
+      memory: e.memory, answer_len: e.answer_len,
+      request: (n) => (at = e.request(n)),
+      answer: () => { if (broken) new Uint8Array(e.memory.buffer)[at + 4] = 33; return e.answer(); },
+    };
+  };
+  const wasm = {
+    compile: WebAssembly.compile,
+    instantiate: async (m, i) => { made++; return { exports: breaking((await WebAssembly.instantiate(m, i)).exports) }; },
+    Instance: class { constructor() { throw new Error('not on the main thread'); } },
+  };
+  const logged = [];
+  const module = { exports: {} };
+  new Function('document', 'WebAssembly', 'console', 'module', readFileSync(ENGINE, 'utf8'))({}, wasm, { error: (t) => logged.push(String(t)) }, module);
+  const page = await module.exports.ready;
+  const ask = () => page.readTheme(read(data, 'material-light.xml'), null, null);
+  const settled = () => new Promise((r) => setTimeout(r, 200));
+  await settled();
+  assert.ok(ask().ok);
+  broken = true;
+  const said = [1, 2, 3, 4].map(() => ask().problems[0].message);
+  assert.deepEqual(said, [...Array(2).fill('the engine failed: no question "!eadTheme"'), ...Array(2).fill('the engine failed: not on the main thread')]);
+  assert.equal(logged.length, 2);
+  assert.match(logged[0], /^panicked at .*web\.rs/);
+  broken = false;
+  await settled();
+  assert.ok(ask().ok);
+  await settled();
+  assert.equal(made, 4, 'the first, its spare, and one for each spare taken');
+});
+
 
 // Kotlin's roundToLong: halves up
 const fixedN = (v, places) => {

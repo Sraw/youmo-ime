@@ -1,0 +1,29 @@
+restored io.github.sraw.youmo.debug 3122 0.4.0-release
+marker true
+databases/clbdb f6201b042846d37fce3ba3261ccf7127d6d7ee98d4f4c952e82e68382f98514e
+databases/clbdb.imported e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+engine/learn.restore/<new>/learning.fxlb ccd7319a15f577067607370bab7888f41243ac53438f891269a06dbb68e09097
+engine/tables.order-kept e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+external/data/pinyin/customphrase 4b4084b27fb02d10cd44c9444358ce4a5c250abe9da24410dbd16d698aeb2d5d
+files/host-config/conf/androidengine.conf a6ba80ba34da075cbecfb6f3f1358fdab90b3bdfd55a742231cc2fe1030e692d
+files/host-config/conf/chttrans.conf cbb97748a2a7cf78d01026ee3eb2411d158202a6f04e087065177c9bd85fae83
+files/host-config/conf/punctuation.conf ae1dcefcbbebc109d47c7d0c30dcf6550fe5785eaae717f50d8aacc646927952
+files/host-config/profile f1c31a7de43d8c9a6137b81d7122b9313bf4b7988fb9a333198f2877a8e9d0c6
+shared_prefs/io.github.sraw.youmo.debug_preferences.xml
+  boolean always_show_floating_handle=false
+  boolean auto_pairs=false
+  boolean disable_animation=false
+  boolean first_run=false
+  boolean floating_keyboard=false
+  boolean follow_system_dark_mode=true
+  boolean hidden_settings_reset=true
+  boolean key_border=true
+  boolean notification_channels_deleted=true
+  int keyboard_height_percent=34
+  int keyboard_height_percent_landscape=55
+  int pid=3765
+  string floating_handle=Bottom
+  string one_handed=Off
+  string punctuation_position=TopRight
+  string split_dock=Right
+  string split_keyboard=Auto

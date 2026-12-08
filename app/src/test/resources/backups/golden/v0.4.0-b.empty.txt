@@ -1,0 +1,17 @@
+restored io.github.sraw.youmo.debug 3122 0.4.0-release
+marker true
+databases/clbdb bc6e33960420835a587577ee2d44bc1131d4dd0134285eaf0d8181fa37f5b19e
+databases/clbdb.imported e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+engine/learn.restore/<new>/learning.fxlb ef65406b8e6363e1ce02d0dc3a6f98e6e8fcb1b40caa496136ea550642ac7938
+engine/learn.restore/<new>/wubi.user 9ee7513817177e561651390f66ca6a83629d5b05c373e6ee861dc56db5599549
+engine/learn.restore/<new>/wubi.user.told e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+engine/tables.order-kept e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+files/host-config/conf/androidengine.conf 1699f123ce5dd395292ccb191c6148b1165ecf856161fbade91c84a15935d3f9
+files/host-config/conf/punctuation.conf ae1dcefcbbebc109d47c7d0c30dcf6550fe5785eaae717f50d8aacc646927952
+files/host-config/profile ee0c6d7325ede4043f0667dbcb295c984243327e9fa83e24c00d3d9219704a22
+shared_prefs/io.github.sraw.youmo.debug_preferences.xml
+  boolean english_on_nine_keys=false
+  boolean first_run=false
+  boolean hidden_settings_reset=true
+  boolean notification_channels_deleted=true
+  int pid=13394

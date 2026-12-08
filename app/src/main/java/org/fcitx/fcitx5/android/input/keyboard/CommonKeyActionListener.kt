@@ -19,6 +19,9 @@ import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.rs.RustBackspaceSwipe
+import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
+import org.fcitx.fcitx5.android.engine.rs.RustSwipeSelection
 import org.fcitx.fcitx5.android.input.BoardLog
 import org.fcitx.fcitx5.android.input.MainWake
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
@@ -88,9 +91,9 @@ class CommonKeyActionListener :
 
     private val spaceKeyLongPressBehavior by kbdPrefs.spaceKeyLongPressBehavior
 
-    private val backspaceSwipe = BackspaceSwipeBehavior()
+    private val backspaceSwipe = RustBackspaceSwipe()
 
-    private val swipeSelection = SwipeSelection()
+    private val swipeSelection = RustSwipeSelection()
 
     // each on its own keyboard, the nine keys' English one of English's
     private suspend fun HostApi.nextInputMethod() = enumerateIme()
@@ -153,7 +156,7 @@ class CommonKeyActionListener :
     private fun awaitLines() {
         service.unpredictedSelection = { reported ->
             if (inSwipeSelectField()) {
-                val range = swipeSelection.lineLanded(reported) { service.readForSwipeSelect()?.let { it.field to it.at } }
+                val range = swipeSelection.lineLanded(reported, service::readForSwipeSelect)
                 if (range != null) select(range) else lineReversed = swipeSelection.headAt < swipeSelection.anchorAt
             }
             if (!swipeSelection.awaitingLines) linesDone()
@@ -185,8 +188,7 @@ class CommonKeyActionListener :
     // Not reported a while on, begun by UTF-16 units
     private fun beginSwipeSelect(touch: Int) = service.whenSelectionSettled(SETTLE_MS) {
         if (inSwipeSelectField()) {
-            val read = service.readForSwipeSelect()
-            swipeSelection.begin(touch, service.currentInputSelection, read?.field, read?.at ?: -1)?.let(::select)
+            swipeSelection.begin(touch, service.currentInputSelection, service.readForSwipeSelect())?.let(::select)
         }
     }
 
@@ -423,7 +425,7 @@ internal fun typeAsIsOrSend(
 }
 
 private fun takenAsIs(key: String, address: Boolean, reads: (Int) -> Boolean): String? =
-    key.takeIf { PendingInputPolicy.typesAsIs(it, address, reads) }
+    key.takeIf { RustKeyRules.typesAsIs(it, address, reads) }
 
 // at most, for the editor's report of what was committed first
 private const val SETTLE_MS = 200L

@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.data.theme
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.phoneStorage
+import org.fcitx.fcitx5.android.core.startedAgain
 import org.fcitx.fcitx5.android.core.zipOf
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
@@ -60,6 +61,7 @@ abstract class ThemePackFixture {
 
     @After
     fun realProbe() {
+        startedAgain()
         ThemeFilesManager.probe = real
         ThemeFilesManager.versionName = BuildConfig.VERSION_NAME
         ThemePackFiles.beforeInPlace = null

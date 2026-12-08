@@ -17,7 +17,10 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.RustEngineFiles
 import org.fcitx.fcitx5.android.core.dirsUnder
 import org.fcitx.fcitx5.android.core.phoneStorage
+import org.fcitx.fcitx5.android.core.startedAgain
+import org.fcitx.fcitx5.android.data.PortableBackup
 import org.fcitx.fcitx5.android.data.UserDataManager
+import org.fcitx.fcitx5.android.data.oldBackup
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.pack.TestShelves
@@ -82,7 +85,7 @@ class BackupUatTest {
 
     // the package Robolectric runs as need not be the one the import checks for
     private fun backup(dirs: UserDataManager.Dirs, learning: ByteArray? = null, entries: (String) -> String? = { it }): ByteArray {
-        val export = ByteArrayOutputStream().also { UserDataManager.export(it, 0L, dirs, learning).getOrThrow() }
+        val export = ByteArrayOutputStream().also { oldBackup(it, dirs, learning) }
         return ByteArrayOutputStream().also { bytes ->
             ZipInputStream(export.toByteArray().inputStream()).use { from ->
                 ZipOutputStream(bytes).use { zip ->
@@ -99,6 +102,18 @@ class BackupUatTest {
                 }
             }
         }.toByteArray()
+    }
+
+    private fun portable(dirs: UserDataManager.Dirs, learning: ByteArray? = null) = ByteArrayOutputStream().also { out ->
+        assertTrue(PortableBackup.export({ out }, 0, learning, emptyList(), dirs, emptyList()).lacks.isEmpty())
+    }.toByteArray()
+
+    /** [old]'s 备份全部 restored on a phone each: this version's, then 0.7.1's. */
+    private fun eachBackup(old: UserDataManager.Dirs, learning: ByteArray? = null, check: (phone: UserDataManager.Dirs, restore: () -> Unit) -> Unit) {
+        val new = portable(old, learning)
+        val zip = backup(old, learning)
+        install("phone").let { check(it) { assertFalse(UserDataManager.read(new.inputStream(), it).restore().stillPending) } }
+        install("phone-zip").let { check(it) { UserDataManager.import(zip.inputStream(), it).getOrThrow() } }
     }
 
     private fun gunzip(bytes: ByteArray) = GZIPInputStream(bytes.inputStream()).readBytes()
@@ -181,13 +196,13 @@ class BackupUatTest {
         }
         val old = install("old")
         prefs(old, PinyinKeyboard.Keys14.name, ShuangpinKeyboard.Keys18.name)
-        val zip = backup(old)
-        val phone = install("phone")
-        val file = prefs(phone, PinyinKeyboard.Full.name, ShuangpinKeyboard.Full.name)
-        UserDataManager.import(zip.inputStream(), phone).getOrThrow()
-        val read = Regex("""<string name="([a-z_]+)">([A-Za-z0-9]+)</string>""").findAll(file.readText()).associate { it.groupValues[1] to it.groupValues[2] }
-        assertEquals(PinyinKeyboard.Keys14, PinyinKeyboard.valueOf(read.getValue(AppPrefs.PINYIN_KEYBOARD)))
-        assertEquals(ShuangpinKeyboard.Keys18, ShuangpinKeyboard.valueOf(read.getValue(AppPrefs.SHUANGPIN_KEYBOARD)))
+        eachBackup(old) { phone, restore ->
+            val file = prefs(phone, PinyinKeyboard.Full.name, ShuangpinKeyboard.Full.name)
+            restore()
+            val read = Regex("""<string name="([a-z_]+)">([A-Za-z0-9]+)</string>""").findAll(file.readText()).associate { it.groupValues[1] to it.groupValues[2] }
+            assertEquals(PinyinKeyboard.Keys14, PinyinKeyboard.valueOf(read.getValue(AppPrefs.PINYIN_KEYBOARD)))
+            assertEquals(ShuangpinKeyboard.Keys18, ShuangpinKeyboard.valueOf(read.getValue(AppPrefs.SHUANGPIN_KEYBOARD)))
+        }
     }
 
     @Test
@@ -200,12 +215,12 @@ class BackupUatTest {
         }
         val old = install("old")
         prefs(old, lists)
-        val zip = backup(old)
-        val phone = install("phone")
-        val file = prefs(phone, "")
-        UserDataManager.import(zip.inputStream(), phone).getOrThrow()
-        val read = Regex("""<string name="${AppPrefs.SCROLL_LISTS}">([^<]*)</string>""").find(file.readText())!!.groupValues[1]
-        assertEquals(ScrollListStore.parse(lists), ScrollListStore.parse(read))
+        eachBackup(old) { phone, restore ->
+            val file = prefs(phone, "")
+            restore()
+            val read = Regex("""<string name="${AppPrefs.SCROLL_LISTS}">([^<]*)</string>""").find(file.readText())!!.groupValues[1]
+            assertEquals(ScrollListStore.parse(lists), ScrollListStore.parse(read))
+        }
     }
 
     @Test
@@ -222,27 +237,27 @@ class BackupUatTest {
         SourceNames.writeGzip(File(dir, "dict-words.txt.gz")) { it.write(dictWords.toByteArray()) }
         MergedDictionary.refreshNow(dir)
         File(dir, "dict-words.txt.gz.tmp").writeText("half")
-        val zip = backup(old)
         // the dictionary as it is kept, never the file made of it nor a half-written one
-        val entries = names(zip)
-        assertTrue("$entries", "external/data/pinyin/dictionaries/dict-words.txt.gz" in entries)
+        val entries = names(portable(old))
+        assertTrue("$entries", "data/pinyin/dictionaries/dict-words.txt.gz" in entries)
         assertTrue("$entries", entries.none { it.endsWith(MergedDictionary.FILE) || it.endsWith(".tmp") })
-        val phone = install("phone")
-        File(phone.config, "conf").mkdirs()
-        File(phone.config, "conf/androidengine.conf").writeText("PageSize=5\n")
-        File(phone.external, "data/pinyin").mkdirs()
-        File(phone.external, "data/pinyin/customphrase").writeText("yx,1=test@example.com\n")
-        File(phone.external, "data/punctuation").mkdirs()
-        File(phone.external, "data/punctuation/punc.mb.zh_CN").writeText(", 、\n")
-        UserDataManager.import(zip.inputStream(), phone).getOrThrow()
-        assertEquals("PageSize=7\n", File(phone.config, "conf/androidengine.conf").readText())
-        assertEquals("dz,1=北京市海淀区\n", File(phone.external, "data/pinyin/customphrase").readText())
-        // no table, the backup's nor the phone's: the built-in one (no page edits it)
-        assertFalse(File(phone.external, "data/punctuation/punc.mb.zh_CN").exists())
-        val restored = dictionaries(phone)
-        started(restored)
-        assertEquals(listOf("dict-words.txt.gz"), files(restored))
-        assertTrue(typed(restored, "氪喵糖铺"))
+        eachBackup(old) { phone, restore ->
+            File(phone.config, "conf").mkdirs()
+            File(phone.config, "conf/androidengine.conf").writeText("PageSize=5\n")
+            File(phone.external, "data/pinyin").mkdirs()
+            File(phone.external, "data/pinyin/customphrase").writeText("yx,1=test@example.com\n")
+            File(phone.external, "data/punctuation").mkdirs()
+            File(phone.external, "data/punctuation/punc.mb.zh_CN").writeText(", 、\n")
+            restore()
+            assertEquals("PageSize=7\n", File(phone.config, "conf/androidengine.conf").readText())
+            assertEquals("dz,1=北京市海淀区\n", File(phone.external, "data/pinyin/customphrase").readText())
+            // no table, the backup's nor the phone's: the built-in one (no page edits it)
+            assertFalse(File(phone.external, "data/punctuation/punc.mb.zh_CN").exists())
+            val restored = dictionaries(phone)
+            started(restored)
+            assertEquals(listOf("dict-words.txt.gz"), files(restored))
+            assertTrue(typed(restored, "氪喵糖铺"))
+        }
     }
 
     @Test
@@ -306,15 +321,15 @@ class BackupUatTest {
         val old = install("old")
         val kept = dictionaries(old)
         SourceNames.writeGzip(File(kept, "dict-words.txt.gz")) { it.write(dictWords.toByteArray()) }
-        val zip = backup(old)
-        val phone = install("phone")
-        val dir = dictionaries(phone)
-        SourceNames.writeGzip(File(dir, "dict-words.txt.gz.disable")) { it.write(dictWords.toByteArray()) }
-        File(dir, "dict-words.txt.gz.disable").setLastModified(System.currentTimeMillis() - 3_600_000)
-        UserDataManager.import(zip.inputStream(), phone).getOrThrow()
-        started(dir)
-        assertEquals(listOf("dict-words.txt.gz"), files(dir))
-        assertTrue(typed(dir, "氪喵糖铺"))
+        eachBackup(old) { phone, restore ->
+            val dir = dictionaries(phone)
+            SourceNames.writeGzip(File(dir, "dict-words.txt.gz.disable")) { it.write(dictWords.toByteArray()) }
+            File(dir, "dict-words.txt.gz.disable").setLastModified(System.currentTimeMillis() - 3_600_000)
+            restore()
+            started(dir)
+            assertEquals(listOf("dict-words.txt.gz"), files(dir))
+            assertTrue(typed(dir, "氪喵糖铺"))
+        }
     }
 
     @Test
@@ -337,18 +352,18 @@ class BackupUatTest {
         }
         val old = install("old")
         prefs(old, learned, remember = false)
-        val zip = backup(old)
-        val phone = install("phone")
-        val file = prefs(phone, emptyMap(), remember = true)
-        UserDataManager.import(zip.inputStream(), phone).getOrThrow()
-        val text = file.readText()
-        val read = strings(text)
-        assertEquals(learned, read.filterKeys { it in learned })
-        assertTrue(text, """<boolean name="${keyboard.rememberAddresses.key}" value="false" />""" in text)
-        val book = AddressBook.parse(read.getValue(internal.addressCounts.key), read.getValue(internal.rememberedAddresses.key))
-        assertEquals(3, book.count("@gmail.com"))
-        assertEquals(listOf("zhang@gmail.com"), book.addresses.map { it.address })
-        assertEquals(listOf("work.cn", "qq.com"), AddressLists.parse(read.getValue(keyboard.emailSuffixes.key), AddressLists::emailEntry))
+        eachBackup(old) { phone, restore ->
+            val file = prefs(phone, emptyMap(), remember = true)
+            restore()
+            val text = file.readText()
+            val read = strings(text)
+            assertEquals(learned, read.filterKeys { it in learned })
+            assertTrue(text, """<boolean name="${keyboard.rememberAddresses.key}" value="false" />""" in text)
+            val book = AddressBook.parse(read.getValue(internal.addressCounts.key), read.getValue(internal.rememberedAddresses.key))
+            assertEquals(3, book.count("@gmail.com"))
+            assertEquals(listOf("zhang@gmail.com"), book.addresses.map { it.address })
+            assertEquals(listOf("work.cn", "qq.com"), AddressLists.parse(read.getValue(keyboard.emailSuffixes.key), AddressLists::emailEntry))
+        }
     }
 
     private fun book(counts: String, addresses: String) {
@@ -410,27 +425,28 @@ class BackupUatTest {
             }
             val old = install("old")
             prefs(old, "3\t@gmail.com", "2\tzhang@gmail.com")
-            val zip = backup(old, learning)
-            val phone = install("phone")
-            val file = prefs(phone, "1\t@qq.com", "1\tli@qq.com")
-            // the import reads the phone's book from AppPrefs, not from its file
-            book("1\t@qq.com", "1\tli@qq.com")
-            UserDataManager.import(zip.inputStream(), phone).getOrThrow()
-            val text = file.readText()
-            val read = strings(text)
-            assertEquals("1\t@qq.com", read[internal.addressCounts.key])
-            assertEquals("1\tli@qq.com", read[internal.rememberedAddresses.key])
-            assertTrue(text, Regex("""<boolean name="${AppPrefs.getInstance().keyboard.rememberAddresses.key}" value="false" ?/>""") in text)
-            book(read.getValue(internal.addressCounts.key), read.getValue(internal.rememberedAddresses.key))
-            addressEngines(phone.engine).use { engines ->
-                // the imported learning is taken in as the engine opens, at its first door that reads the user's data
-                engines.userWordCounts()
-                assertEquals(listOf("li@qq.com", "zhang@gmail.com"), AddressStore.book().addresses.map { it.address })
-                assertEquals(3, AddressStore.book().count("@gmail.com"))
-                assertEquals(1, AddressStore.book().count("@qq.com"))
-                assertTrue((engines.learning(null, BackupOp.Revert) as BackupResult).ok)
-                assertEquals(listOf("li@qq.com"), AddressStore.book().addresses.map { it.address })
-                assertEquals(0, AddressStore.book().count("@gmail.com"))
+            eachBackup(old, learning) { phone, restore ->
+                val file = prefs(phone, "1\t@qq.com", "1\tli@qq.com")
+                // the import reads the phone's book from AppPrefs, not from its file
+                book("1\t@qq.com", "1\tli@qq.com")
+                restore()
+                startedAgain()
+                val text = file.readText()
+                val read = strings(text)
+                assertEquals("1\t@qq.com", read[internal.addressCounts.key])
+                assertEquals("1\tli@qq.com", read[internal.rememberedAddresses.key])
+                assertTrue(text, Regex("""<boolean name="${AppPrefs.getInstance().keyboard.rememberAddresses.key}" value="false" ?/>""") in text)
+                book(read.getValue(internal.addressCounts.key), read.getValue(internal.rememberedAddresses.key))
+                addressEngines(phone.engine).use { engines ->
+                    // the imported learning is taken in as the engine opens, at its first door that reads the user's data
+                    engines.userWordCounts()
+                    assertEquals(listOf("li@qq.com", "zhang@gmail.com"), AddressStore.book().addresses.map { it.address })
+                    assertEquals(3, AddressStore.book().count("@gmail.com"))
+                    assertEquals(1, AddressStore.book().count("@qq.com"))
+                    assertTrue((engines.learning(null, BackupOp.Revert) as BackupResult).ok)
+                    assertEquals(listOf("li@qq.com"), AddressStore.book().addresses.map { it.address })
+                    assertEquals(0, AddressStore.book().count("@gmail.com"))
+                }
             }
         } finally {
             book("", "")

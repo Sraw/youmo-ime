@@ -1,8 +1,9 @@
 // The layout maker's page; what a change does is youmo-layout-maker's and youmo-layout-edit's, the drawing the engine's.
-(function () {
+(async function () {
   'use strict';
 
-  const E = globalThis['youmo-engine'] && globalThis['youmo-engine'].YoumoEngine;
+  // compiled off the page's thread: nothing here is wired until it is in
+  const E = globalThis['youmo-engine'] && await globalThis['youmo-engine'].ready;
   const M = window.YoumoMaker;
   const L = window.YoumoLib;
   const LM = window.YoumoLayoutMaker;
@@ -1186,7 +1187,9 @@
 
   async function start() {
     if (!E) {
-      document.body.textContent = '这个页面没有带绘制引擎：./gradlew :lib:keyboard-scene:youmoEngine，再 node web/theme-maker/tools/assemble.mjs --engine';
+      document.body.textContent = globalThis['youmo-engine']
+        ? '这个浏览器运行不了绘制引擎（WebAssembly）：请换新版的 Chrome、Edge、Firefox 或 Safari 打开，关掉会禁用它的模式（如 iPhone 的锁定模式）'
+        : '这个页面没有带绘制引擎：./gradlew :lib:keyboard-scene:youmoEngine，再 node web/theme-maker/tools/assemble.mjs --engine';
       return;
     }
     FORMAT = E.layoutFormat();

@@ -5,58 +5,61 @@
 package org.fcitx.fcitx5.android.data
 
 import android.content.Context
-import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteException
+import android.os.Environment
 import androidx.annotation.VisibleForTesting
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.encodeToStream
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.backup.RestorePlan
 import org.fcitx.fcitx5.android.core.HostConfigDir
+import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.data.clipboard.CLIPBOARD_DATABASE
-import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
-import org.fcitx.fcitx5.android.data.clipboard.favoritesToMerge
-import org.fcitx.fcitx5.android.data.clipboard.importedClipboardMarker
 import org.fcitx.fcitx5.android.data.clipboard.keepFavoritesToMerge
 import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
 import org.fcitx.fcitx5.android.data.pinyin.CommonWordsManager
 import org.fcitx.fcitx5.android.data.pinyin.ImportedDictionaries
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
-import org.fcitx.fcitx5.android.data.pinyin.MergedDictionary
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMaps
+import org.fcitx.fcitx5.android.data.theme.BuiltinPacks
+import org.fcitx.fcitx5.android.data.theme.BuiltinThemeFiles
+import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
 import org.fcitx.fcitx5.android.data.theme.ThemeSeparators
 import org.fcitx.fcitx5.android.data.voice.VoiceWritingManager
-import org.fcitx.fcitx5.android.engine.english.EnglishBlocks
 import org.fcitx.fcitx5.android.engine.learn.LearnLog
-import org.fcitx.fcitx5.android.engine.learn.backup.Backups
 import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
-import org.fcitx.fcitx5.android.engine.runtime.Engines
-import org.fcitx.fcitx5.android.engine.store.RecordStore
-import org.fcitx.fcitx5.android.engine.user.WordLists
+import org.fcitx.fcitx5.android.engine.rs.BackupBuiltIn
+import org.fcitx.fcitx5.android.engine.rs.BackupCaps
+import org.fcitx.fcitx5.android.engine.rs.BackupKind
+import org.fcitx.fcitx5.android.engine.rs.BackupPending
+import org.fcitx.fcitx5.android.engine.rs.BackupPlatform
+import org.fcitx.fcitx5.android.engine.rs.BackupPreview
+import org.fcitx.fcitx5.android.engine.rs.BackupRoom
 import org.fcitx.fcitx5.android.host.ConfigHome
-import org.fcitx.fcitx5.android.utils.Const
 import org.fcitx.fcitx5.android.utils.ZipEnd
+import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.errorRuntime
 import org.fcitx.fcitx5.android.utils.extract
-import org.fcitx.fcitx5.android.utils.versionCodeCompat
 import org.fcitx.fcitx5.android.utils.withTempDir
 import org.w3c.dom.Element
 import timber.log.Timber
+import java.io.EOFException
 import java.io.File
 import java.io.FileFilter
-import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-import java.util.zip.ZipEntry
+import java.util.zip.ZipException
 import java.util.zip.ZipInputStream
-import java.util.zip.ZipOutputStream
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
@@ -74,37 +77,6 @@ object UserDataManager {
         val exportTime: Long
     )
 
-    // fcitx and the clipboard keep writing: a file gone since listing is left out
-    private fun File.openIfThere() = try {
-        inputStream()
-    } catch (e: FileNotFoundException) {
-        if (exists()) throw e
-        null
-    }
-
-    private fun writeFileTree(
-        srcDir: File,
-        destPrefix: String,
-        dest: ZipOutputStream,
-        skipDir: (File) -> Boolean = { false },
-        skip: (File) -> Boolean = { false },
-    ) {
-        dest.putNextEntry(ZipEntry("$destPrefix/"))
-        srcDir.walkTopDown().onEnter { it == srcDir || !skipDir(it) }.forEach { f ->
-            val related = f.relativeTo(srcDir)
-            if (related.path != "") {
-                if (f.isDirectory) {
-                    dest.putNextEntry(ZipEntry("$destPrefix/${related.path}/"))
-                } else if (f.isFile && !skip(f)) {
-                    f.openIfThere()?.use {
-                        dest.putNextEntry(ZipEntry("$destPrefix/${related.path}"))
-                        it.copyTo(dest)
-                    }
-                }
-            }
-        }
-    }
-
     internal class Dirs(
         val sharedPrefs: File,
         val dataBases: File,
@@ -118,6 +90,8 @@ object UserDataManager {
         // unsettled, an export would take a stand-in and a restore write where the next start does not read: both refuse
         val settled: Boolean = true,
         val layouts: File = File(engine.parentFile, CustomLayouts.DIR),
+        // what renames within one mount: the App's files, then the external storage, null while it is away
+        val volumes: List<File?> = listOf(engine.parentFile),
     ) {
         val moved get() = listOf(ConfigHome.CONFIG.old to config, ConfigHome.DATA.old to data, ConfigHome.THEME.old to theme)
     }
@@ -137,168 +111,9 @@ object UserDataManager {
                 theme.dir,
                 settled = config.writable && data.writable && theme.writable,
                 layouts = CustomLayouts.dir(appContext),
+                volumes = listOf(appContext.filesDir, appContext.getExternalFilesDir(null)),
             )
         }
-
-    private val journals = listOf("-journal", "-wal", "-shm")
-
-    /** Without what an app marked sensitive (a password manager's): the backup is a plain zip. */
-    private fun clipboardWithoutSensitive(databases: File, dir: File): File? {
-        // with its journals: what is not yet written into it is there
-        for (suffix in listOf("") + journals) {
-            val file = File(databases, CLIPBOARD_DATABASE + suffix)
-            file.openIfThere()?.use { input -> File(dir, file.name).outputStream().use { input.copyTo(it) } }
-        }
-        val copy = File(dir, CLIPBOARD_DATABASE).takeIf { it.isFile } ?: return null
-        try {
-            SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
-                // a write-ahead log would keep the entries in a file beside the copy
-                db.disableWriteAheadLogging()
-                // a throwaway copy: no journal or fsync (each made VACUUM take 90 s at 100 000 entries)
-                db.rawQuery("PRAGMA journal_mode=OFF", null).use { it.moveToFirst() }
-                db.execSQL("PRAGMA synchronous=OFF")
-                db.execSQL("DELETE FROM ${ClipboardEntry.TABLE_NAME} WHERE sensitive=1")
-                // else their text stays in the freed pages
-                db.execSQL("VACUUM")
-            }
-        } catch (e: SQLiteException) {
-            // torn while the clipboard wrote: the backup goes without it, not without everything
-            Timber.w(e, "Clipboard history left out of the backup: its copy cannot be cleaned")
-            return null
-        }
-        return copy
-    }
-
-    /** [learning] (BackupOp.Copy) replaces the engine's own files; null: the files go as they are. */
-    fun export(dest: OutputStream, timestamp: Long = System.currentTimeMillis(), learning: ByteArray? = null) =
-        export(dest, timestamp, appDirs, learning)
-
-    @OptIn(ExperimentalSerializationApi::class)
-    internal fun export(dest: OutputStream, timestamp: Long, dirs: Dirs, learning: ByteArray? = null) = runCatching {
-        if (!dirs.settled) errorRuntime(R.string.user_data_not_settled)
-        ZipOutputStream(dest.buffered()).use { zipStream ->
-            writeFileTree(dirs.sharedPrefs, "shared_prefs", zipStream)
-            writeFileTree(dirs.dataBases, "databases", zipStream) {
-                it.name.startsWith(CLIPBOARD_DATABASE) || it.name.startsWith(favoritesToMerge(dirs.dataBases).name)
-            }
-            withTempDir { dir ->
-                clipboardWithoutSensitive(dirs.dataBases, dir)?.let { db ->
-                    zipStream.putNextEntry(ZipEntry("databases/${db.name}"))
-                    db.inputStream().use { it.copyTo(zipStream) }
-                }
-            }
-            // rebuilt after a restore, and as large as the dictionaries
-            val compiled = MergedDictionary::isCompiled
-            val old = dirs.moved.map { (name, _) -> File(dirs.external, name) }.toSet()
-            writeFileTree(dirs.external, "external", zipStream, skipDir = { it in old }, skip = compiled)
-            // where every backup has had them, so builds restore each other's; the move's mark left out
-            for ((name, dir) in dirs.moved) {
-                if (dir.isDirectory) writeFileTree(dir, "external/$name", zipStream) { compiled(it) || it.name == ConfigHome.MOVED }
-            }
-            // left out: a compacting log, the phone's own backups, and with [learning] its source files and old logs
-            if (dirs.engine.isDirectory) {
-                // else a restore of the bare record would reread what was forgotten since
-                val oldLogsRead = File(dirs.engine, Engines.TABLE_LOGS_READ).exists()
-                writeFileTree(dirs.engine, "engine", zipStream) { f ->
-                    val path = f.relativeTo(dirs.engine).path
-                    f.name.endsWith(".compacting") || path.substringBefore(File.separatorChar) in OWN_DIRS ||
-                        (learning != null && (path in LEARNED_FROM || isKeptAside(path))) || ((learning != null || oldLogsRead) && isOldLog(path))
-                }
-            }
-            // not a half-written one; 0.6.0 restores what it knows and leaves this
-            if (dirs.layouts.isDirectory) writeFileTree(dirs.layouts, CustomLayouts.DIR, zipStream, skipDir = { true }) { !CustomLayouts.backedUp(it) }
-            learning?.let {
-                zipStream.putNextEntry(ZipEntry(RestoreStash.BACKUP))
-                zipStream.write(it)
-            }
-            // recently_used moved to SharedPreference and shoud not be exported
-            zipStream.putNextEntry(ZipEntry("metadata.json"))
-            val pkgInfo = appContext.packageManager.getPackageInfo(appContext.packageName, 0)
-            val metadata = Metadata(
-                pkgInfo.packageName,
-                pkgInfo.versionCodeCompat,
-                Const.versionName,
-                timestamp
-            )
-            json.encodeToStream(metadata, zipStream)
-            zipStream.closeEntry()
-        }
-    }
-
-    // a pack is whole: the backup's replaces the phone's of its name, never merged
-    private fun dropRestoredPacks(from: File, themes: File) {
-        val packs = ThemePackFiles.folder(themes)
-        ThemePackFiles.folder(from).listFiles(FileFilter { it.isDirectory && !it.name.startsWith(".") })
-            ?.forEach { File(packs, it.name).deleteRecursively() }
-        // a backup's stamps are no check of this app's: every pack rechecked at the next listing
-        ThemePackFiles.dropStamps(from)
-        ThemePackFiles.dropStamps(themes)
-    }
-
-    // this app's pre-0.6.1 backups get 分词 for their packs at the next start
-    private fun restoredPacks(name: String, from: File, own: Boolean, versionCode: Long): List<String> {
-        if (name != ConfigHome.THEME.old) return emptyList()
-        val packs = ThemePackFiles.folder(from).listFiles(FileFilter { it.isDirectory && !it.name.startsWith(".") })
-            ?.map { it.name }.orEmpty()
-        if (own && versionCode < FIRST_WITH_SEPARATOR) {
-            runCatching { ThemeSeparators.restoredBeforeSeparator(packs) }
-                .onFailure { Timber.w(it, "Theme packs restored not recorded to be given 分词") }
-        }
-        return packs
-    }
-
-    // listed in 外观 → 布局 at the next start; choices switched where the record has no CURRENT line
-    private fun restoredPackLayouts(layouts: File, names: List<String>, own: Boolean) {
-        if (!own || names.isEmpty()) return
-        val record = CustomLayouts.record(layouts)
-        ThemeLayoutsToList.restored(names.filter { it !in record.packNames }, switch = !record.current)
-    }
-
-    private fun layOver(name: String, from: File, dir: File) {
-        dir.mkdirs()
-        if (name == ConfigHome.THEME.old) dropRestoredPacks(from, dir)
-        // under the sources lock as every writer, else a conversion could commit a half-copied text
-        if (name == ConfigHome.DATA.old) synchronized(ImportedDictionaries) { copyMoved(from, dir) } else copyMoved(from, dir)
-    }
-
-    @VisibleForTesting
-    internal var copyMoved: (source: File, target: File) -> Unit = { source, target -> copyDir(source, target) }
-
-    private fun copyDir(source: File, target: File) {
-        val exists = source.exists()
-        val isDir = source.isDirectory
-        if (exists && isDir) {
-            source.copyRecursively(target, overwrite = true)
-        } else {
-            Timber.w("Cannot import user data: path='${source.path}', exists=$exists, isDir=$isDir")
-        }
-    }
-
-    /**
-     * Settings and user-edited text files ([FOLLOWED]) follow the backup, so what it lacks is deleted; collections merge.
-     * Run after the copy, so a failing import leaves the settings whole.
-     */
-    private fun pruneAbsent(backupConfig: File, backupData: File, dirs: Dirs) {
-        if (!backupConfig.isDirectory) return
-        prune(backupConfig, dirs.config)
-        for (path in FOLLOWED) prune(File(backupData, path), File(dirs.data, path))
-    }
-
-    private fun prune(backup: File, target: File) {
-        target.walkBottomUp().filter { it.isFile }.forEach { file ->
-            val relative = file.relativeTo(target).path
-            val there = if (relative.isEmpty()) backup else File(backup, relative)
-            if (relative.split(File.separatorChar).none { it.startsWith(".") } && !there.exists()) file.delete()
-        }
-    }
-
-    // the clipboard's history is the backup's, its favourites both; one not kept fails the import before anything is replaced
-    private fun keepPhonesFavorites(backup: File, dirs: Dirs) {
-        // only this import's file is merged, never one the backup brings
-        favoritesToMerge(backup).deleteRecursively()
-        File(backup, "${favoritesToMerge(backup).name}.tmp").deleteRecursively()
-        if (File(backup, CLIPBOARD_DATABASE).exists()) keepFavoritesToMerge(dirs.dataBases)
-    }
 
     fun import(src: InputStream) = import(src, appDirs)
 
@@ -401,64 +216,13 @@ object UserDataManager {
                     throw IOException("cannot rename ${legacy.name}")
                 }
             }
-            val databases = File(tempDir, "databases")
-            keepPhonesFavorites(databases, dirs)
-            // reset at the next start, not here, where AppPrefs would write its copy over the imported one
-            importedUserDataMarker(appContext).createNewFile()
-            // merged at the next start; the phone's kept for 退回恢复前
-            keepAddressBook(tempDir)
-            // made after the copy it would write the phone's over the backup's; dropped only after the checks
-            ThemeLayoutsToList.dropStart()
-            copyDir(File(tempDir, "shared_prefs"), dirs.sharedPrefs)
-            // only this import's copy marks the clipboard file the backup's, not a marker the backup brings
-            importedClipboardMarker(databases).deleteRecursively()
-            copyDir(databases, dirs.dataBases)
-            // a replaced database's journal would be played over the new one
-            databases.list()?.forEach { name ->
-                journals.map { name + it }.filterNot { File(databases, it).exists() }.forEach { File(dirs.dataBases, it).delete() }
-            }
-            // the next open may start over what will not pass; without the marker the file is kept as the user's
-            if (File(databases, CLIPBOARD_DATABASE).exists()) {
-                runCatching { importedClipboardMarker(dirs.dataBases).createNewFile() }
-                    .onFailure { Timber.w(it, "Clipboard database import not marked: its next open keeps it as the user's") }
-            }
-            // settled by appDirs first so a restore never bypasses the move
-            val external = File(tempDir, "external")
-            var packs = emptyList<String>()
-            for ((name, dir) in dirs.moved) {
-                val from = File(tempDir, "external-$name")
-                if (File(external, name).renameTo(from)) {
-                    layOver(name, from, dir)
-                    packs += restoredPacks(name, from, origin == UserDataOrigin.Own, metadata.versionCode)
-                }
-            }
-            if (external.isDirectory) copyDir(external, dirs.external)
-            // fcitx writes only what is set, so a config the backup lacks was at defaults: the phone's is dropped
-            pruneAbsent(File(tempDir, "external-${ConfigHome.CONFIG.old}"), File(tempDir, "external-${ConfigHome.DATA.old}"), dirs)
-            // a restored punctuation table is unused; AppPrefs clears its mark next start, as writing here would be overwritten
-            if (!PunctuationMaps.dropEdited(dirs.data)) Timber.w("a restored punctuation table not deleted: tried again at the next start")
-            // keep importing recently_used for backwards compatibility: an upstream Fcitx5 backup's recent symbols are still taken
-            copyDir(File(tempDir, "recently_used"), dirs.recentlyUsed)
-            // best effort: failing here would leave settings and themes the backup's and the engine's not
-            runCatching { CustomLayouts.restore(File(tempDir, CustomLayouts.DIR), dirs.layouts, ThemePackFiles.minAppVersion(BuildConfig.VERSION_NAME)) }
-                .onFailure { Timber.w(it, "layouts not restored") }
-            runCatching { restoredPackLayouts(File(tempDir, CustomLayouts.DIR), packs, origin == UserDataOrigin.Own) }
-                .onFailure { Timber.w(it, "theme packs restored not recorded to have their layouts listed") }
-            // last: an import failing after it would restart fcitx on the logs it replaced
-            val learning = File(tempDir, RestoreStash.BACKUP).takeIf { it.isFile }
-            if (File(tempDir, "engine").exists() || learning != null) {
-                val source = File(tempDir, "engine")
-                source.mkdirs()
-                importEngine(source, dirs.engine, learning)
-            }
+            restore(tempDir, origin == UserDataOrigin.Own, metadata.versionCode, dirs)
             metadata
         }
     }
 
-    // the phone's address entries are merged into the zip's learning; an unparseable file is left as is
-    private fun keepAddressBook(tempDir: File) {
-        val staged = File(tempDir, "shared_prefs/${UserDataOrigin.preferencesFile(appContext.packageName)}")
-        if (!File(tempDir, RestoreStash.BACKUP).isFile || !staged.isFile) return
+    /** [staged], a backup's settings, with the phone's address entries, for the backup's learning to be merged into; null: left as they are. */
+    private fun withPhonesAddressBook(staged: File, made: File): File? {
         val internal = AppPrefs.getInstance().internal
         val phone = listOf(internal.addressCounts, internal.rememberedAddresses).associate { it.key to it.getValue() }
         val doc = runCatching {
@@ -469,7 +233,7 @@ object UserDataManager {
             }.newDocumentBuilder().parse(staged)
         }.getOrElse {
             Timber.w(it, "Imported settings unreadable: the address book left the backup's")
-            return
+            return null
         }
         val root = doc.documentElement
         root.childNodes.let { nodes -> (0 until nodes.length).map(nodes::item) }
@@ -482,53 +246,214 @@ object UserDataManager {
                 textContent = value
             })
         }
-        TransformerFactory.newInstance().newTransformer().transform(DOMSource(doc), StreamResult(staged))
+        TransformerFactory.newInstance().newTransformer().transform(DOMSource(doc), StreamResult(made.apply { parentFile!!.mkdirs() }))
+        return made
     }
 
-    /**
-     * One rename, so a failure leaves the engine's directory whole. The learning is merged, not laid over: the backup's
-     * goes to [RestoreStash.DIR] for the engine to merge at its next start.
-     */
-    private fun importEngine(source: File, engine: File, learning: File?) {
-        if (!source.isDirectory) {
-            Timber.w("Cannot import user data: path='${source.path}' is not a directory")
-            return
+    private val plan by lazy { RestorePlan(CLIPBOARD_DATABASE, FOLLOWED, PunctuationMaps.EDITED) }
+
+    // run with the commit's locks held
+    @VisibleForTesting
+    internal var committing: () -> Unit = {}
+
+    /** The unpacked old backup at [unpacked] put in place: all of it, now or at a later start, or where this throws nothing. */
+    private fun restore(unpacked: File, own: Boolean, versionCode: Long, dirs: Dirs) = PhoneBackup(dirs).restoring({ begin(it) }) {
+        val old = File(home(), OLD)
+        if (!unpacked.renameTo(old)) {
+            // the cache may be apart from the files: once more the room
+            if (unpacked.walkTopDown().sumOf { it.length() } > home().usableSpace) errorRuntime(R.string.exception_user_data_no_room)
+            if (!unpacked.copyRecursively(old)) throw IOException("cannot stage the backup")
         }
-        replaceDirectory(engine, File(engine.path + ".import")) { staged ->
-            // moved, only missing files copied: a full phone may have no room for two copies
-            if (!source.renameTo(staged)) source.copyRecursively(staged)
-            stash(staged, learning, engine)
-            engine.walkTopDown()
-                .onEnter { !File(staged, it.toRelativeString(engine)).isFile }
-                // half-written by a compaction stopped with fcitx
-                .filterNot { it.name.endsWith(".compacting") }
-                .forEach {
-                    val path = it.toRelativeString(engine)
-                    val target = File(staged, path)
-                    val phonesOwn = path in PHONES || isKeptAside(path) || path.substringBefore(File.separatorChar) in OWN_DIRS || isOldLog(path)
-                    if (it.isDirectory) target.mkdirs() else if (phonesOwn || !target.exists()) it.copyTo(target, overwrite = true)
-                }
+        val themes = File(old, RestorePlan.THEME)
+        // a backup's stamps are no check of this app's
+        ThemePackFiles.dropStamps(themes)
+        val packs = ThemePackFiles.folder(themes).listFiles(FileFilter { it.isDirectory && !it.name.startsWith(".") }).orEmpty()
+        val all = old.walkTopDown().onEnter { it.parentFile != ThemePackFiles.folder(themes) || it.name.startsWith(".") }.filter { it != old }.toList()
+        val path = { f: File -> f.toRelativeString(old) }
+        val backup = RestorePlan.Contents(
+            all.filter { it.isFile }.associate { path(it) to "$OLD/${path(it)}" },
+            all.filter { it.isDirectory }.map(path).toSet(),
+            packs.associate { it.name to "$OLD/${path(it)}" },
+        )
+        commit(byTheOldRules(backup, listOf(File(old, CustomLayouts.DIR)), own, versionCode, dirs), dirs)
+    }
+
+    /** Read and checked, not yet restored; [discard]ed or left for an hour it is gone. */
+    internal class Read(val preview: BackupPreview, private val phone: PhoneBackup, private val restoring: PhoneBackup.Restoring, private val dirs: Dirs) {
+
+        /** Each minute, while the user is asked. */
+        fun heartbeat() = phone.backups.heartbeat(restoring.owner)
+
+        fun discard() = phone.backups.discard(restoring.owner)
+
+        /** All of it, now or at a later start, or where this throws nothing. */
+        fun restore(): BackupPending = phone.orDiscard(restoring) { UserDataManager.run { restoreRead(preview.androidSame, dirs) } }
+    }
+
+    /** Whether [src] is 0.7.2's kind of backup, any platform's, not an old one, [import]'s; with no first entry to read it is refused as neither. */
+    fun isPortable(src: InputStream): Boolean = ZipInputStream(src).use { zip ->
+        val first = runCatching { zip.nextEntry }.getOrElse {
+            // a provider's failure says nothing of the file
+            if (it is IOException && it !is ZipException && it !is EOFException) throw it
+            null
+        }
+        (first ?: errorRuntime(R.string.exception_user_data_not_a_backup)).name == "youmo-backup.json"
+    }
+
+    /** A new backup checked, nothing of the phone's touched. */
+    internal fun read(src: InputStream, dirs: Dirs = appDirs): Read = withTempDir { dir ->
+        if (!dirs.settled) errorRuntime(R.string.user_data_not_settled)
+        val file = File(dir, "backup")
+        src.use { input -> file.outputStream().use { copyWithin(input, it, 0, MAX_BACKUP_BYTES, dir.usableSpace / 2) } }
+        val phone = PhoneBackup(dirs)
+        phone.restoring({ inspect(file.path, phoneCaps(dirs), it) }) { Read(it, phone, this, dirs) }
+    }
+
+    private fun PhoneBackup.Restoring.restoreRead(androidSame: Boolean, dirs: Dirs): BackupPending {
+        ThemeLayoutsToList.awaitStart(restoring = true)
+        val made = mutableListOf<RestorePlan.Step>()
+        make(made, RestorePlan.DATABASES, RestorePlan.FAVORITES) { file -> backupsFavorites()?.let { keepFavoritesToMerge(dirs.dataBases, it, file.parentFile!!) } }
+        val staged = staged()
+        val packs = staged.filter { (path, file) -> path.startsWith(THEMES) && '/' !in path.removePrefix(THEMES) && file.isDirectory }
+            .associate { (path, dir) -> ThemePackFiles.read(File(dir, ThemePackFiles.THEME_XML).readText()).name to path }
+        if (!androidSame) {
+            // its settings name their layouts already: listed, not switched
+            recordLayouts(made, packs.keys, switch = false)
+            return commit(made, dirs, prefsReplaced = false)
+        }
+        val own = UserDataOrigin.preferencesFile(appContext.packageName)
+        val entries = staged.mapNotNull { (path, file) -> oldPath(path.removePrefix("${PhoneBackup.STAGING}/"))?.let { Triple(it, path, file) } }
+        val files = entries.filter { it.third.isFile }.associate { it.first to it.second }.toMutableMap()
+        // a build of another package's (a debug one's): under its own name this one does not read it
+        if ("${RestorePlan.PREFS}/$own" !in files) {
+            files.keys.firstOrNull { it.startsWith("${RestorePlan.PREFS}/${BuildConfig.APPLICATION_ID_ROOT}") && it.endsWith(UserDataOrigin.preferencesFile("")) }
+                ?.let { files["${RestorePlan.PREFS}/$own"] = files.remove(it)!! }
+        }
+        val backup = RestorePlan.Contents(files, entries.filter { it.third.isDirectory }.map { it.first }.toSet(), packs)
+        val layouts = listOf("", "android/").map { File(home(), "${PhoneBackup.STAGING}/$it${CustomLayouts.DIR}") }
+        return commit(made + byTheOldRules(backup, layouts, own = true, FIRST_WITH_SEPARATOR, dirs), dirs)
+    }
+
+    // where a 0.7.1 backup had it; null: none of its files (the settings again, the learning already stashed, a pack's)
+    private fun oldPath(path: String): String? = when {
+        path.startsWith("android/") -> path.removePrefix("android/")
+        path.startsWith("data/quickphrase.d") -> "${RestorePlan.DATA}/$path"
+        path.startsWith("data/") || path == "config" || path.startsWith("config/") -> "${RestorePlan.EXTERNAL}/$path"
+        path.startsWith("${CustomLayouts.DIR}/") -> path
+        else -> null
+    }
+
+    private fun PhoneBackup.Restoring.backupsFavorites(): List<Pair<String, Long>>? {
+        val file = File(home(), "${PhoneBackup.STAGING}/clipboard/favorites.json").takeIf { it.isFile } ?: return null
+        return Json.parseToJsonElement(file.readText()).jsonObject.getValue("items").jsonArray.map { it.jsonObject }
+            .map { it.getValue("text").jsonPrimitive.content to it.getValue("time").jsonPrimitive.long }
+    }
+
+    /** What Android restores: all of it, each of its editors' files cleared where the writer had cleared it. */
+    internal fun phoneCaps(dirs: Dirs): BackupCaps {
+        fun builtIn(id: String, here: String, versions: List<Theme>) = BackupBuiltIn(id, here, versions.any { !it.isDark }, versions.any { it.isDark })
+        val themes = BuiltinThemeFiles.FILES.map { (id) -> builtIn(id, id, ThemeManager.BuiltinThemes.filter { it.file == id }) }
+        // in FILES' order, by the names their files give them
+        val packs = BuiltinPacks.list(BuiltinPacks.dir(appContext), ThemeManager.BuiltinThemes).groupBy { it.file }
+        val builtinPacks = if (packs.size == BuiltinPacks.FILES.size) BuiltinPacks.FILES.zip(packs.entries) { (id), (name, versions) -> builtIn(id, name, versions) } else emptyList()
+        val shared = runCatching { Environment.isExternalStorageEmulated(dirs.external) }.getOrDefault(true)
+        return BackupCaps(
+            BackupPlatform.ANDROID, BuildConfig.VERSION_NAME.substringBefore('-'), BackupKind.entries,
+            listOf(BackupKind.CUSTOM_PHRASE, BackupKind.COMMON_WORDS, BackupKind.RARE_CHARS, BackupKind.VOICE_WRITING, BackupKind.QUICK_PHRASE, BackupKind.FCITX_CONFIG),
+            themes + builtinPacks, KotlinHost.available.toList(),
+            dirs.volumes.mapIndexedNotNull { i, v -> v?.let { BackupRoom(it.path, it.usableSpace, if (shared) 0u else i.toUInt()) } },
+        )
+    }
+
+    private fun PhoneBackup.Restoring.commit(steps: List<RestorePlan.Step>, dirs: Dirs, prefsReplaced: Boolean = true): BackupPending {
+        // every pack rechecked at the next listing
+        ThemePackFiles.dropStamps(dirs.theme)
+        prepare(steps + layoutsListedOver(steps, dirs))
+        RestoreAtStart.remember(appContext, dirs)
+        // reset at the next start, not here, where AppPrefs would write its copy over the imported one
+        if (prefsReplaced) importedUserDataMarker(appContext).createNewFile()
+        // made after the copy it would write the phone's over the backup's; dropped only after the checks
+        ThemeLayoutsToList.dropStart()
+        // as every writer of the sources, else a conversion could take a text of one side and a gzip of the other
+        return AppPrefs.getInstance().held {
+            synchronized(ImportedDictionaries) {
+                committing()
+                commit()
+            }
         }
     }
 
-    private fun stash(staged: File, learning: File?, engine: File) {
-        OWN_DIRS.forEach { File(staged, it).deleteRecursively() }
-        val waiting = File(engine, RestoreStash.DIR).list().orEmpty().mapNotNull { it.toLongOrNull() }.maxOrNull() ?: 0L
-        val stash = File(staged, RestoreStash.DIR + File.separator + maxOf(System.currentTimeMillis(), waiting + 1))
-        stash.mkdirs()
-        learning?.copyTo(File(stash, RestoreStash.BACKUP))
-        val stashed = STASHED + staged.list().orEmpty().filter(::isOldLog)
-        for (name in stashed) File(staged, name).takeIf { it.isFile }?.let { it.copyTo(File(stash, name)); it.delete() }
-        PHONES.forEach { File(staged, it).deleteRecursively() }
-        staged.list().orEmpty().filter(::isKeptAside).forEach { File(staged, it).deleteRecursively() }
-        if (stash.list().isNullOrEmpty()) stash.parentFile?.let { if (stash.delete()) it.delete() }
+    // the start after lists the packs' boards over the phone's layouts of packs so named: put in place as they are, for an undo to have them
+    private fun PhoneBackup.Restoring.layoutsListedOver(steps: List<RestorePlan.Step>, dirs: Dirs): List<RestorePlan.Step> {
+        val packs = File(home(), "$MADE/${PhoneBackup.RECORDS}/${Restores.packs(appContext).name}").takeIf { it.isFile }?.readLines() ?: return emptyList()
+        val placed = steps.filter { it.root == RestorePlan.LAYOUTS }.map { it.rel } + File(home(), "${PhoneBackup.STAGING}/${CustomLayouts.DIR}").list().orEmpty()
+        val names = CustomLayouts.record(dirs.layouts).made.filter { it.file in packs }.map { CustomLayoutFiles.fileName(it.id) } + CustomLayoutFiles.CONVERTED
+        return buildList {
+            names.distinct().filter { it !in placed && File(dirs.layouts, it).isFile }.forEach { name ->
+                make(this, RestorePlan.LAYOUTS, name) { File(dirs.layouts, name).copyTo(it) }
+            }
+        }
     }
+
+    private fun PhoneBackup.Restoring.byTheOldRules(backup: RestorePlan.Contents, layouts: List<File>, own: Boolean, versionCode: Long, dirs: Dirs): List<RestorePlan.Step> {
+        val made = mutableListOf<RestorePlan.Step>()
+        stash(plan.stash(backup))
+        // the clipboard's history is the backup's, its favourites both; one not kept fails the restore
+        if (CLIPBOARD_DATABASE in backup.under(RestorePlan.DATABASES)) {
+            make(made, RestorePlan.DATABASES, RestorePlan.FAVORITES) { keepFavoritesToMerge(dirs.dataBases, it.parentFile!!) }
+            // the next open may start over what will not pass; without the marker the file is kept as the user's
+            make(made, RestorePlan.DATABASES, CLIPBOARD_DATABASE + RestorePlan.IMPORTED) { it.createNewFile() }
+        }
+        // merged at the next start; the phone's kept for 退回恢复前
+        val prefs = UserDataOrigin.preferencesFile(appContext.packageName)
+        val staged = backup.files["${RestorePlan.PREFS}/$prefs"]
+        if (staged != null && stashed(RestoreStash.BACKUP).isFile) {
+            make(made, RestorePlan.PREFS, prefs) { withPhonesAddressBook(File(home(), staged), it) }
+        }
+        // choices switched where the record has no CURRENT line
+        if (own && backup.packs.isNotEmpty()) {
+            val record = CustomLayouts.record(layouts.last())
+            recordLayouts(made, backup.packs.keys.filter { it !in record.packNames }, switch = !record.current)
+            // this app's pre-0.6.1 backups get 分词 for their packs at the next start
+            if (versionCode < FIRST_WITH_SEPARATOR) record(made, ThemeSeparators.restoredFile().name) { ThemeSeparators.restoredBeforeSeparator(backup.packs.keys, it) }
+        }
+        val laidOut = File(home(), "$MADE/${CustomLayouts.DIR}")
+        runCatching { layouts.forEach { CustomLayouts.restore(it, dirs.layouts, ThemePackFiles.minAppVersion(BuildConfig.VERSION_NAME), laidOut) } }
+            .onFailure { Timber.w(it, "layouts not restored") }
+        laidOut.list().orEmpty().forEach { made += RestorePlan.Step("$MADE/${CustomLayouts.DIR}/$it", RestorePlan.LAYOUTS, it) }
+        val places = made.map { it.root to it.rel }.toSet()
+        return made + plan.steps(backup, ::phone).filter { it.root to it.rel !in places }
+    }
+
+    // what [write] writes, if anything, put at [rel]
+    private fun PhoneBackup.Restoring.make(made: MutableList<RestorePlan.Step>, root: String, rel: String, write: (File) -> Unit) {
+        val file = File(home(), "$MADE/$root/$rel")
+        file.parentFile!!.mkdirs()
+        write(file)
+        if (file.exists()) made += RestorePlan.Step("$MADE/$root/$rel", root, rel)
+    }
+
+    // in 外观 → 布局 at the next start
+    private fun PhoneBackup.Restoring.recordLayouts(made: MutableList<RestorePlan.Step>, packs: Collection<String>, switch: Boolean) {
+        if (packs.isEmpty()) return
+        record(made, ThemeLayoutsToList.restoredFile().name) { ThemeLayoutsToList.restored(packs, switch, it) }
+        record(made, Restores.packs(appContext).name) { it.writeText(packs.joinToString("\n")) }
+    }
+
+    // best effort: a pack without its layouts listed is no reason to restore nothing
+    private fun PhoneBackup.Restoring.record(made: MutableList<RestorePlan.Step>, name: String, write: (File) -> Unit) {
+        runCatching { make(made, PhoneBackup.RECORDS, name, write) }.onFailure { Timber.w(it, "theme packs restored not recorded in %s", name) }
+    }
+
+    private const val THEMES = "${PhoneBackup.STAGING}/themes/"
+    private const val OLD = "old"
+    private const val MADE = "made"
 
     // 0.3.0 or before: learning in old logs alone, which only 0.4 converted
     private fun isBeforeTheRecord(zip: File): Boolean {
         val engine = File(zip, "engine")
         if (File(zip, RestoreStash.BACKUP).isFile || File(engine, LearnLog.FILE).isFile) return false
-        return engine.list().orEmpty().any(::isOldLog)
+        return engine.list().orEmpty().any(RestorePlan::isOldLog)
     }
 
     // 0.3.1's lowest-ABI code (Versions.calculateVersionCode: release × 10 + ABI)
@@ -538,32 +463,8 @@ object UserDataManager {
     @VisibleForTesting
     internal const val FIRST_WITH_SEPARATOR = 5130L
 
-    // includes 0.4's mark beside a table's
-    private fun isOldLog(path: String) = File.separatorChar !in path && (path.endsWith(".user") || path.endsWith(".user.told"))
-
-    private const val OLD_MARKER = "learn.converted"
-    private const val OLD_PINS_MOVED = "learn.pins-moved"
-    private const val OLD_PINYIN = "pinyin.user"
-
-    // .unreadable, .unreadable.1... (the engine's rule)
-    private fun isKeptAside(path: String) = File.separatorChar !in path && RecordStore.isAside(LearnLog.FILE, path)
-
-    // kept over a backup's, which is merged into them
-    private val PHONES = setOf(
-        LearnLog.FILE, OLD_MARKER, "$OLD_MARKER.new",
-        OLD_PINS_MOVED, WordLists.ADDED, WordLists.BLOCKED, WordLists.ALWAYS, EnglishBlocks.FILE, OLD_PINYIN, Engines.TABLE_LOGS_READ,
-    )
-
-    // merged by the engine at its next start, with the mark that its old logs are read
-    private val STASHED = listOf(LearnLog.FILE, WordLists.ADDED, WordLists.BLOCKED, WordLists.ALWAYS, EnglishBlocks.FILE, Engines.TABLE_LOGS_READ)
-
     // custom phrases, 常用词, 生僻字屏蔽, 语音写法, quick phrases; punctuation maps are dropped whole
     private val FOLLOWED = listOf("pinyin/customphrase", CommonWordsManager.FILE, RareCharsManager.FILE, VoiceWritingManager.FILE, "data/quickphrase.d")
-
-    // the phone's alone, neither exported nor imported
-    private val OWN_DIRS = setOf(Backups.DIR, RestoreStash.DIR, RestoreStash.UNREADABLE)
-
-    private val LEARNED_FROM = setOf(LearnLog.FILE, OLD_MARKER, OLD_PINS_MOVED, Engines.TABLE_LOGS_READ)
 }
 
 /** Outside the object, which the app's start must not make. */

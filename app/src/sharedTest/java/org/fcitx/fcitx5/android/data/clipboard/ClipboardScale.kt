@@ -9,12 +9,10 @@ import androidx.paging.PagingSource
 import androidx.room.Room
 import androidx.room.withTransaction
 import kotlinx.coroutines.runBlocking
-import org.fcitx.fcitx5.android.data.UserDataManager
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardSearch
 import java.io.File
-import java.io.OutputStream
 import kotlin.random.Random
 
 /**
@@ -23,7 +21,7 @@ import kotlin.random.Random
  * ClipboardWindow loads them), a page deep down the list, the list again after a copy, the check on
  * each copy, the search's opening (both pages read whole, as ClipboardWindow.search reads them; what
  * they hold in memory while it is open, [Times.searchKiB]) and a key of it matching nothing (every
- * entry walked), 清空最近 and its undo, and the backup (UserDataManager.export). Each the median of
+ * entry walked), 清空最近 and its undo. Each the median of
  * [RUNS] after one run to warm up.
  */
 object ClipboardScale {
@@ -143,22 +141,6 @@ object ClipboardScale {
         ms["clear all"] = middle(clear)
         ms["undo"] = middle(undo)
         db.close()
-
-        val dirs = UserDataManager.Dirs(
-            sharedPrefs = File(root, "shared_prefs"),
-            dataBases = databases,
-            external = File(root, "external"),
-            recentlyUsed = File(root, "recently_used"),
-            engine = File(root, "engine"),
-            config = File(root, "files/host-config"),
-            data = File(root, "external/data"),
-            theme = File(root, "external/theme"),
-        )
-        val nothing = object : OutputStream() {
-            override fun write(b: Int) = Unit
-            override fun write(b: ByteArray, off: Int, len: Int) = Unit
-        }
-        ms["backup"] = median { UserDataManager.export(nothing, 0L, dirs).getOrThrow() }
         return Times(size, file.length() / 1024, ms, searchKiB)
     }
 }
