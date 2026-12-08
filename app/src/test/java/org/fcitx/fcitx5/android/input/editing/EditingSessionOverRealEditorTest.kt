@@ -10,6 +10,7 @@ import android.text.SpannableStringBuilder
 import android.view.View
 import android.view.inputmethod.BaseInputConnection
 import org.fcitx.fcitx5.android.core.FormattedText
+import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -34,13 +35,16 @@ open class EditingSessionOverRealEditorTest {
             object : BaseInputConnection(View(RuntimeEnvironment.getApplication()), true) {
                 override fun getEditable() = this@Setup.editable
             }
-        val session = EditingSession(InputConnectionEditor { connection }).apply {
-            selection.resetTo(cursor)
+        val session = RustEditing(InputConnectionEditor { connection }).apply {
             if (composing != null) {
-                connection.setComposingRegion(composing.first, composing.second)
-                this.composing.update(composing.first, composing.second)
-                setComposingText(FormattedText(arrayOf(text.substring(composing.first, composing.second)), intArrayOf(0), -1))
+                val (start, end) = composing
+                editable.delete(start, end)
+                Selection.setSelection(editable, start)
+                selection.resetTo(start)
+                updateComposingText(FormattedText(arrayOf(text.substring(start, end)), intArrayOf(0), -1))
+                Selection.setSelection(editable, cursor)
             }
+            selection.resetTo(cursor)
         }
 
         var expectedText: String? = null
@@ -61,6 +65,23 @@ open class EditingSessionOverRealEditorTest {
     private fun check(vararg cases: Pair<String, () -> Setup>) {
         val failures = cases.mapNotNull { (name, run) -> run().mismatch(name) }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
+    }
+
+    // a batch inside one on another connection, whose app throws as it begins
+    @Test
+    fun aBatchThatDidNotBeginIsNotEnded() {
+        val ended = mutableListOf<String>()
+        fun connection(name: String, begins: Boolean) = object : BaseInputConnection(View(RuntimeEnvironment.getApplication()), true) {
+            override fun beginBatchEdit() = begins || error(name)
+            override fun endBatchEdit() = ended.add(name)
+        }
+        var current = connection("outer", begins = true)
+        val editor = InputConnectionEditor { current }
+        editor.beginBatch()
+        current = connection("inner", begins = false)
+        assertTrue(runCatching { editor.beginBatch() }.isFailure)
+        editor.endBatch()
+        assertEquals(listOf("outer"), ended)
     }
 
     @Test
@@ -178,14 +199,14 @@ open class EditingSessionOverRealEditorTest {
             val initial = text(6)
             val setup = Setup(initial, initial.length)
             val fake = FakeEditor(initial, initial.length, reselectsZeroAfterInsert = android.os.Build.VERSION.SDK_INT > 29)
-            val twin = EditingSession(fake).apply { selection.resetTo(initial.length) }
+            val twin = RustEditing(fake).apply { selection.resetTo(initial.length) }
             val log = mutableListOf<String>()
             for (step in 0 until random.nextInt(1, 10)) {
                 val t = text(3)
                 val k = random.nextInt(0, 4)
                 val at = random.nextInt(0, 12)
                 // the second argument sends Backspace when the session declines
-                val op: Pair<String, EditingSession.(sendKey: () -> Unit) -> Unit> = when (random.nextInt(10)) {
+                val op: Pair<String, RustEditing.(sendKey: () -> Unit) -> Unit> = when (random.nextInt(10)) {
                     0 -> "commitText($t)" to { commitText(t) }
                     1 -> "commitText($t, cursor $k)" to { commitText(t, k.coerceAtMost(t.length)) }
                     2 -> "preedit($t, $k)" to { updateComposingText(preedit(t, k.coerceAtMost(t.length))) }

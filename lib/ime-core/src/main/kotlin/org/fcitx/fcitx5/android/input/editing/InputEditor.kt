@@ -36,6 +36,11 @@ interface InputEditor {
     /** One atomic change for the editor. */
     fun batchEdit(block: () -> Unit)
 
+    /** [batchEdit]'s two ends apart, for the Rust session's port, which cannot pass a block; each begin is ended. */
+    fun beginBatch()
+
+    fun endBatch()
+
     /** Read at once (Android 13's `takeSnapshot`), not the last report; -1 ends for none; null when it cannot tell. */
     fun composingRegion(): CursorRange? = null
 }

@@ -1,0 +1,7500 @@
+new =\uDE00\uD83D\uDE00\uD83Dbx\uDE00 2 0
+code 2,8=文x文
+fails 5
+appSelect 4 4
+code 3,8=\uD83D\uD83D中
+put = 0
+put =\uDE00文\uD83D\uDE00。。a。x 1
+fails 0
+code 0,8=
+del 0 1 0
+fails -
+fails 3
+fails 5
+fails -
+fails 3
+report
+report
+pback
+fails 3
+fails 0
+del 0 0 0
+put =a中\uDE00b\uDE00文。。 0
+fails 3
+voice 0,0=
+put =文\uD83D\uDE00中 2
+new =ax。b 2 0
+code 0,0=
+restart 1
+cancel
+leave 1
+type =(
+late
+voice 4,0=\uD83Dx文,0=。
+report
+late
+pre -1,0=\uD83Dx文,0=。
+restart 0
+code 2,8=bx
+stash
+pcommitted =　) 0 2
+pback
+from 9 6
+drops 0
+changing
+pre 1,0=\uD83Dx文,0=。
+late
+pforget
+report
+appSets =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00。a
+pre 0,0=\uD83Dx文,0=。
+new =\uD83D\uDE00x。 1 1
+delsel
+put = 3
+del 0 0 1
+around 2 2 = -1
+report
+code -1
+report
+type =‘
+report
+voice 1,0=\uDE00,0=\uD83D
+report
+jump 1 4 2 3
+finishC
+pre 2,8=bb
+put =xa 2
+code 1,8=a\uD83D,8=
+leave 1
+quiet del 1 0 1
+from 7 2
+late
+bcode =x文
+stash
+voice 1,0=中
+report
+new =。。中文b文 3 1
+avail 1
+code 1,0=bb\uD83D\uDE00
+report
+code 3,0=。\uD83D\uD83D
+appSelect 3 8
+stash
+inline 0
+pre -1
+pre 3,8=文b,0=\uD83D\uDE00
+back 1 0
+drops 0
+offset -1 2
+back 1 0
+code 1,8=文\uD83D。,0=x\uDE00
+finishC
+offset -2 1
+pre -1,8=,0=a\uD83D
+around 0 2 =b中 -1
+stash
+put =xa 1
+put =。。中 2
+report
+pre -1,8=,0=a
+stash
+new =\uDE00x\uD83D\uDE00 2 0
+sel 0 -1
+pre 2,0=。文
+leave 0
+fails 3
+report
+put =\uD83D\uDE00 0
+report
+put =xb。\uD83D\uDE00x -1
+fails 3
+report
+appReplace 7 11 =\uD83D\uDE00x
+drops 0
+pback
+put =xbx\uD83D\uDE00 2
+appSelect 8 12
+report
+report
+report
+leave 0
+put =\uD83D\uDE00x 3
+code 2,8=\uD83D\uDE00,8=
+fails 0
+fails 3
+quiet del 1 0 1
+new =\uD83D\uDE00文 1 1
+appSelect 3 1
+judge
+type =。
+code -1
+code 1,0=中
+appSelect 2 1
+code 1,0=中
+report
+report
+late
+delsel
+code 3,0=中中a
+appSelect 0 4
+appSelect 3 1
+late
+report
+code -1
+late
+stash
+code 1,0=\uD83D\uD83D,8=。x。
+voice 2,8=文。
+jump 0 0 5 2
+drops 1
+appSelect 1 4
+new =x。 2 1
+put =。 3
+appReplace 0 2 =b。中
+type =‘
+pback
+pback
+type =”
+pback
+type =”
+leave 1
+voice 1,8=\uDE00
+type =)
+voice 1,8=\uDE00
+type =”
+pback
+appSelect 6 7
+pre 1,8=\uDE00
+pback
+type =(
+type =”
+report
+pback
+appSets =中a文
+report
+back 1 0
+new =a\uD83D中xb 2 1
+quiet sel 3 1
+code 0,0=
+code 1,0=\uD83D
+back 0 0
+report
+avail 1
+delsel
+type =。
+code 2,8=中x
+record 2,8=中x
+code 2,8=中x
+type =‘
+appSelect 5 6
+offset 1 -2
+pre 0,8=中x
+put =\uDE00\uD83Dx 3
+pre 1,0=a\uDE00文
+stash
+drops 1
+drops 0
+cancel
+offset 1 0
+code 4,0=\uD83D,0=\uDE00\uD83D\uDE00
+from 5 3
+new =\uDE00\uD83D\uDE00 1 1
+appSelect 0 0
+put =文\uD83D\uDE00a 2
+put =文xa\uDE00中。b 1
+around 2 2 = 1
+fails -
+report
+code -1
+report
+fails -
+put =\uD83Dx。ax 0
+put =\uD83D\uDE00\uD83D\uD83D 2
+put =xa -1
+put =b中。文文 -1
+avail 0
+fails -
+fails 0
+appSelect 18 6
+fails 5
+record 2,8=\uD83D\uDE00,0=
+report
+report
+pre 2,8=\uD83D\uDE00,0=
+report
+leave 1
+new = 0 1
+appSelect 0 0
+report
+resetC
+pback
+bcode =
+restart 0
+avail 1
+type =’
+jump 1 1 -1 -1
+del 0 0 1
+del 1 0 0
+sel 1 0
+appSelect 0 0
+appSets =a
+report
+appSelect 1 0
+leave 0
+vrestart 0 -1 -1
+avail 0
+late
+report
+avail 1
+snap 0
+quiet del 1 0 1
+new =中中\uDE00中 4 1
+report
+inline 0
+appSelect 0 2
+code 6,0=\uDE00,0=\uD83D\uDE00\uD83D\uDE00b
+code 6,0=\uDE00,0=\uD83D\uDE00\uD83D\uDE00b
+code -1
+sel 1 3
+report
+code 3,0=a,8=\uDE00中
+appReplace 3 5 =x中\uD83D\uDE00
+report
+del 2 0 1
+late
+appSelect 5 6
+del 2 0 0
+code 3,0=。中\uDE00,0=
+stash
+jump 0 7 4 7
+code 2,8=。\uDE00
+pre 0,8=。
+report
+code -1,0=。a中
+stash
+code -1
+new =\uD83D\uDE00a\uD83D\uD83D 3 1
+quiet del 1 0 1
+report
+put =\uD83D\uDE00b\uD83D\uD83D\uD83D\uDE00 0
+report
+pre 3,8=xx。
+report
+reveal null
+put =x\uD83Da文文中。b 3
+pre 3,0=文。b
+put =\uD83D\uDE00\uD83D\uDE00中中文文x\uD83D 1
+back 1 0
+report
+stash
+put =aa。\uDE00 2
+appSelect 19 8
+fails -
+report
+voice 5,0=x\uDE00x,8=\uDE00。
+sel 1 18
+report
+fails -
+fails -
+pre -1
+code -1
+new =中x 0 1
+on 1
+code 0,0=b中
+cancel
+delsel
+report
+back 1 0
+pre 3,0=ab,8=。
+report
+code 2,0=ab,8=。
+pre 3,0=ab,8=。
+report
+report
+appSets =中\uDE00aaa
+report
+restart 0
+code 5,8=\uDE00,0=a\uD83D\uDE00b
+appSelect 7 2
+around 0 2 =aa文 0
+late
+code 0,8=
+pre -1
+stash
+voice 4,8=\uD83D\uDE00,0=文x
+code 4,8=\uD83D\uDE00,0=文x
+new =\uD83D\uDE00 1 1
+pre 2,8=\uD83D\uDE00。x,8=
+back 1 1
+late
+report
+appSelect 1 1
+code -1
+bcode =a文\uD83D
+late
+appSelect 5 3
+appDrop
+stash
+type =”。
+code -1,8=a文
+code 4,8=a\uD83D\uDE00a
+code 1,8=,0=\uDE00x
+del 0 2 0
+avail 1
+restart 0
+code 0,8=,8=
+put =\uD83D中 1
+delsel
+appSelect 7 5
+cancel
+code -1,8=文b,8=中ax
+new = 0 1
+pback
+record -1
+back 1 0
+code 5,8=aa,8=a。b
+pback
+around 2 1 =\uDE00。文 2
+late
+leave 0
+pback
+report
+pback
+del 2 1 1
+code -1
+type =“
+put = 1
+offset 0 0
+appSets =中中文。\uD83D\uDE00
+appSelect 1 5
+around 2 0 = -1
+back 1 0
+code 3,8=bx。
+type =(
+back 1 0
+report
+new =\uD83D\uDE00 0 1
+around 1 0 = 1
+pre 3,0=,8=\uD83D文a
+voice 1,0=b
+delsel
+put =b。a 2
+bcode =x
+restart 0
+voice 6,0=bb\uD83D\uDE00,8=\uD83D\uDE00
+leave 0
+quiet put =文\uD83D\uDE00 -1
+jump 9 9 1 3
+late
+voice -1,8=ab
+type =‘
+pre 2,8=ab文
+restart 1
+appSelect 1 1
+voice 4,8=ab文。
+pre 4,8=ab文。
+type =)a
+appSelect 10 4
+appSets =b\uD83D\uDE00xbb
+put =\uDE00\uDE00 0
+type =(
+new =ba 2 1
+pback
+delsel
+type =‘
+back 0 0
+report
+back 1 0
+type =「
+del 1 2 1
+jump 1 0 1 2
+back 1 0
+report
+type ="
+pback
+around 2 0 = -1
+type =)
+pback
+put = 1
+type =’
+type =(
+report
+pback
+back 1 0
+pback
+appDrop
+new =中\uD83D\uDE00\uD83D中中 0 1
+record 0,0=。\uD83D中
+tick 504
+acode null
+delsel
+appSelect 5 5
+leave 1
+put =中a 3
+report
+appSelect 2 7
+restart 1
+appReplace 4 6 =\uD83D\uDE00
+put =文\uD83D\uDE00 1
+from 2 0
+del 0 1 1
+del 2 0 1
+leave 1
+appSelect 3 1
+back 1 0
+report
+put = 1
+from 2 0
+report
+back 1 1
+voice -1
+new =xabx\uDE00 4 0
+pback
+appSets =文ax。a。
+type =(
+pre 0,8=文\uD83D\uDE00中
+back 1 0
+type =‘
+pback
+voice 0,0=aa。
+code 5,0=aa。\uD83D\uDE00
+type =‘
+report
+report
+report
+report
+type =(
+type =”
+back 1 0
+finishC
+put =\uD83D\uDE00 2
+type =”
+pback
+type =‘
+appSelect 14 13
+pback
+new =文b 2 1
+cancel
+appDrop
+restart 0
+leave 1
+put =a 3
+offset 1 -2
+pre 1,0=xb
+appSelect 4 1
+report
+pre 2,0=xb
+report
+stash
+quiet sel 4 1
+changing
+finishC
+late
+voice -1
+report
+report
+stash
+type =《
+voice 1,0=,8=a
+code 1,0=,8=a
+quiet put =a -1
+new =文 1 1
+appSelect 1 0
+jump -1 -1 1 2
+late
+stash
+sel 2 1
+code 0,0=,8=
+stash
+code 0,8=x。
+record 2,8=文。
+appSelect 0 1
+vrestart 0 2 3
+code 4,0=a中b,0=文
+jump 0 0 -1 -1
+voice 0,8=中
+voice -1
+appSelect 0 1
+code 2,8=中ax
+appSelect 2 0
+delsel
+late
+report
+stash
+back 0 1
+code 4,8=\uD83D\uDE00b\uD83D
+new =\uD83Da。中\uD83D\uDE00 1 1
+fails -
+finishC
+report
+fails 5
+fails 0
+put =a中 -1
+bcode =文
+fails 0
+finishC
+restart 0
+cancel
+report
+report
+record 2,8=xa
+bcode =中b\uDE00
+fails 0
+pback
+put =\uDE00\uDE00中\uDE00中 0
+pre 0,0=\uD83D,0=文
+late
+fails 0
+report
+put =中 2
+pre 1,0=。\uD83D
+new =\uDE00a 1 1
+code -1
+put =中\uD83D\uDE00 1
+pre 2,0=文中x
+del 0 0 1
+appSets =
+pre -1,0=文中x
+appDrop
+cancel
+back 1 0
+report
+quiet del 1 0 1
+late
+report
+put =x。\uDE00 3
+stash
+report
+put =。 -1
+voice 2,8=b\uDE00
+put =中 2
+restart 0
+appDrop
+pre 2,8=。a
+leave 1
+code 2,0=\uDE00,0=\uD83D文
+new =\uD83D\uDE00。 2 0
+report
+report
+voice -1,8=中中\uD83D\uDE00,0=a
+report
+pforget
+report
+put =x中\uDE00 0
+fails -
+report
+sel 4 5
+put =\uD83D\uDE00 1
+put =文中bbx文 0
+put =文\uDE00 -1
+report
+put =\uDE00\uD83D。文\uD83D\uDE00 1
+code 2,0=。文
+report
+voice -1,8=,0=中中文
+report
+put =\uD83D\uDE00\uDE00。x -1
+quiet del 1 0 1
+acode =x
+fails -
+fails 0
+new =\uD83D 0 1
+sel -1 1
+voice 3,8=,0=文xx
+pcommitted =”" 1 2
+vrestart 0 -1 2
+type =”
+stash
+restart 0
+from 0 3
+type =”。
+back 0 0
+around 0 0 = 0
+late
+appDrop
+appReplace 0 0 =
+put =\uD83Dbx 0
+code 1,8=b,0=
+back 1 1
+pre 1,8=,8=。
+code -1
+reveal null
+leave 1
+drops 0
+report
+avail 1
+new =\uDE00xxax 2 1
+stash
+back 1 1
+late
+appSelect 2 4
+from 3 4
+code 1,8=中
+acode =。。a
+report
+code 3,0=b中b,8=
+delsel
+voice 3,8=\uDE00\uD83D,8=\uD83D\uDE00。
+reveal 0
+type =(
+code 0,8=\uDE00\uD83D,8=\uD83D\uDE00。
+late
+code 5,0=\uD83D。中,0=b\uDE00
+appSelect 6 9
+late
+pre 3,8=\uD83D\uDE00中
+type =)
+put =。\uD83D\uDE00 0
+code 1,8=。
+stash
+appSelect 4 7
+new =aa\uDE00\uD83D\uD83D\uDE00 6 1
+late
+late
+put = 0
+put =xbab\uD83D\uDE00。 0
+put =\uDE00文文 1
+report
+stash
+code 5,0=文文,8=\uDE00文文
+report
+appSelect 21 7
+pre 1,0=文文,8=\uDE00文文
+fails 3
+report
+acode =xa。
+report
+report
+put =b\uDE00 2
+put =。。文b\uDE00b中 2
+type =)
+fails 0
+report
+back 1 1
+report
+pforget
+new =文a 2 0
+voice 0,0=
+report
+type =“
+appSelect 4 3
+back 1 0
+put =x -1
+type =)
+back 1 0
+quiet sel 0 1
+avail 1
+quiet back 1 0
+pre 0,8=
+type =‘
+type =)
+back 1 0
+report
+bcode =x\uD83D中
+type =“
+report
+report
+pback
+appSelect 1 0
+back 0 0
+drops 1
+new = 0 1
+type =”
+voice 2,0=xa
+report
+stash
+pback
+report
+offset 2 1
+type =“
+report
+cancel
+pback
+type =‘
+report
+quiet sel 0 0
+finishC
+appReplace 0 1 =
+type ="
+type =”
+type =“
+report
+back 1 0
+type =’
+pback
+code 4,8=。\uDE00,8=bx
+new =\uD83D中x\uD83D 2 1
+appReplace 3 3 =。aa
+pre 0,0=,0=文中a
+put =baa文\uD83D\uDE00。 2
+fails 0
+snap 1
+put =\uD83D\uDE00 2
+fails 0
+report
+leave 1
+back 1 1
+pre 1,8=a
+report
+fails 5
+fails 5
+put =a 2
+put = 1
+stash
+code -1,0=中中,0=bb
+put =中。a文\uD83D\uD83D\uDE00\uD83D\uD83D 2
+fails 5
+sel 26 2
+report
+delsel
+back 1 1
+new =。ab 2 0
+appReplace 3 3 =文xx
+code 0,0=
+type =　
+appSelect 6 6
+report
+stash
+code 0,8=
+appSelect 3 6
+leave 1
+del 1 0 1
+appSelect 4 5
+late
+sel 6 6
+code -1
+jump 2 5 4 3
+appSelect 2 0
+report
+report
+pback
+around 0 0 =b。\uDE00 -1
+late
+pcommitted ="" 1 0
+stash
+code -1
+new =文中\uD83D\uDE00a 3 1
+stash
+code 4,0=中\uD83D\uDE00\uDE00
+pre 3,0=中\uD83D\uDE00\uDE00
+stash
+stash
+appDrop
+offset -2 0
+code 4,0=。a,8=x中
+back 1 0
+report
+code 2,8=,8=axa
+pre 4,8=,8=axa。
+quiet sel 11 9
+code 5,8=,8=axa。x
+report
+code 3,8=中\uDE00中
+late
+code 4,8=,8=axa。
+report
+code 0,0=\uDE00b,0=\uD83D
+appSelect 14 14
+late
+code 6,8=\uD83Db文,0=b\uD83Da
+late
+new =b中 2 1
+late
+from 2 0
+put = 3
+cancel
+pre 4,0=\uD83D,8=b中中
+code 4,0=\uD83D,8=b中中
+judge
+vrestart 1 0 5
+report
+appSelect 0 4
+put =\uDE00\uD83D文 1
+back 1 0
+stash
+code -1
+code 0,8=b,8=
+pre 1,8=b,8=
+pre 2,8=b,8=\uD83D
+back 1 0
+appSelect 0 0
+stash
+vrestart 1 1 4
+back 1 0
+drops 0
+appSelect 4 4
+new =中\uD83D\uDE00x中x 0 1
+del 2 2 0
+back 1 1
+pre 2,0=,8=\uD83D。
+voice 0,0=,8=\uD83D。b
+appReplace 7 7 =文。
+pcommitted =＂＂ 0 5
+vrestart 0 0 -1
+appSelect 2 5
+appSelect 6 0
+pre 0,0=
+del 2 1 0
+del 0 0 1
+appSelect 0 1
+appReplace 1 2 =b。
+restart 0
+quiet sel 0 1
+appSelect 1 2
+sel -1 4
+type =)
+appSets =
+del 0 1 0
+voice 1,8=\uD83D\uDE00\uDE00
+quiet put =文 -1
+around 0 1 =文 2
+new =。\uD83D。。 1 1
+appDrop
+back 0 0
+finishC
+record 6,8=b中a,8=\uDE00\uD83D\uD83D
+quiet del 1 0 1
+code 3,8=\uDE00\uDE00x
+report
+code 0,8=中\uDE00x
+pre 3,8=中\uDE00x
+avail 0
+appDrop
+appDrop
+vrestart 1 7 0
+sel 7 -1
+finishC
+appReplace 6 6 =文。x
+offset 2 2
+appReplace 2 8 =\uDE00\uD83D\uDE00
+pre 2,8=中\uDE00xa
+from 3 3
+code -1
+appSelect 1 2
+pcommitted =”“ 1 2
+code 4,8=中\uDE00x\uD83D
+new =\uDE00x。\uD83D\uDE00 0 1
+offset -2 2
+report
+report
+put =文a中\uDE00\uD83D 2
+fails -
+report
+put =中ax 3
+put =\uD83D。aba\uDE00 2
+put =bxxa 3
+put = -1
+report
+report
+back 1 0
+vrestart 1 16 7
+del 2 1 0
+type =　
+fails -
+report
+fails -
+fails -
+vrestart 0 9 6
+report
+drops 0
+report
+new =bx 2 1
+type =)a
+from 0 2
+late
+pback
+back 1 0
+type =(
+report
+put =b 1
+type =‘
+back 1 0
+bcode =\uDE00\uDE00
+pback
+type =)
+put =文 0
+pcommitted =「”。 0 2
+vrestart 1 0 0
+type =‘
+report
+put =b中。 1
+put =中文中 1
+type =(
+put =ba\uD83D\uDE00 0
+back 1 0
+back 1 0
+new =\uD83D\uDE00 1 1
+appSelect 2 1
+stash
+code 1,0=a
+pre 1,0=a
+pre 2,0=a\uDE00
+leave 0
+vrestart 1 -1 4
+report
+snap 1
+late
+around 1 1 = 1
+stash
+code 5,8=x\uD83D\uDE00,0=a中
+delsel
+code 4,8=x\uD83D\uDE00,0=a中
+stash
+appSelect 4 3
+appSelect 2 3
+late
+report
+type =’
+appReplace 0 4 =
+stash
+stash
+new =b文中\uD83D\uDE00 1 1
+report
+leave 0
+cancel
+code 0,0=\uDE00
+code 2,0=\uDE00a
+avail 0
+fails 3
+jump 4 -1 4 6
+appSelect 5 3
+cancel
+record -1
+report
+put = 2
+record 0,0=
+stash
+cancel
+leave 1
+code 3,8=。,8=\uDE00\uD83D\uDE00
+report
+record 0,0=
+fails 3
+appSelect 2 1
+late
+quiet put =\uDE00a\uD83D -1
+new =b\uDE00\uDE00。\uD83D\uDE00中 0 1
+fails -
+pback
+avail 0
+back 1 0
+pre 4,0=\uD83D\uDE00\uDE00x
+leave 1
+put =文b -1
+put =b文中 1
+fails 5
+fails 3
+report
+fails 3
+late
+fails -
+code 3,0=\uD83D文,8=\uD83D
+report
+type =’
+voice -1
+drops 1
+type ="
+report
+report
+report
+put =文 1
+new =中bx\uD83D\uDE00ax 6 1
+fails 5
+put = 3
+fails 3
+put =中中。\uDE00xx 3
+pback
+fails 0
+put =文\uD83Dx -1
+put =\uD83D\uDE00中 2
+put =bb。文。 -1
+put =x\uDE00x。xx\uD83D 2
+put =文\uD83Db。 3
+report
+restart 0
+restart 0
+code 0,0=
+del 1 2 1
+report
+fails 5
+around 0 0 =文 0
+voice 5,0=a。b,8=\uD83D\uDE00
+report
+fails 5
+quiet put =b中文 -1
+record 1,0=文,8=中文
+new =文a\uDE00中 1 1
+fails -
+jump 5 4 5 1
+report
+restart 0
+code 1,8=。
+report
+back 1 0
+put = 1
+put =\uD83D\uDE00a\uD83D\uDE00 -1
+cancel
+report
+leave 1
+report
+late
+report
+pre 0,0=,8=a\uD83D
+appSelect 8 5
+put =ab中中 0
+sel 9 9
+put =中文ab。a 0
+stash
+report
+code 4,8=x\uD83D\uDE00中,8=
+leave 0
+new =ab。a 1 1
+report
+vrestart 0 5 3
+sel 1 4
+type =　
+type =”
+record 0,8=a,0=中a\uD83D
+pre 4,8=a,0=中a\uD83D
+type =”
+report
+type =(
+pback
+report
+pre 8,8=\uD83D\uDE00b中,0=\uDE00\uD83D\uDE00。
+type =(
+report
+report
+pback
+type =(
+type =＂
+report
+inline 1
+pback
+sel 14 12
+offset 2 -1
+new =\uDE00。b\uD83D 4 1
+put = 3
+appDrop
+report
+put =\uDE00bbx文\uD83D 2
+pre 1,0=。
+cancel
+appSelect 6 7
+fails 3
+appSelect 9 7
+pre 1,0=。
+sel 5 11
+bcode null
+sel 4 10
+fails 3
+report
+voice 1,8=中
+put =文。\uDE00b。\uD83D 0
+fails 0
+back 1 1
+fails -
+delsel
+bcode null
+fails 5
+from 6 2
+new =b中。x 4 1
+acode =中a\uD83D\uDE00
+code 0,8=,8=
+snap 1
+del 2 1 0
+report
+bcode null
+leave 0
+put =\uDE00b中 -1
+appSelect 3 5
+report
+pre 5,0=。文\uDE00,0=b。
+leave 1
+on 0
+fails 0
+put =。 0
+stash
+voice 3,8=ax。
+record 1,8=\uDE00
+pre 2,8=\uDE00\uDE00
+type =　
+report
+voice 3,8=\uDE00\uDE00b
+back 1 0
+type =“
+new =b\uD83Da 2 0
+report
+report
+avail 0
+del 2 2 1
+late
+appSelect 1 1
+code 5,0=。\uDE00文,8=中x
+record 0,0=,8=
+stash
+pre 5,8=\uD83D\uDE00x。,0=a
+report
+appSelect 0 3
+quiet sel 2 3
+code 4,0=文\uD83D\uD83D\uDE00
+appDrop
+from 0 0
+voice 0,8=,0=
+voice 4,8=xb\uDE00,0=b
+code 3,0=中\uD83D\uDE00,8=
+report
+code 4,8=\uDE00x中,0=x
+appSelect 1 3
+voice -1,8=\uD83D\uDE00
+appSelect 0 0
+new =文。\uD83D\uDE00\uDE00a 1 1
+back 1 0
+type =)
+type =’
+del 0 2 1
+report
+avail 0
+report
+fails 0
+vrestart 0 4 1
+reveal 0
+back 1 0
+back 1 0
+type =)
+finishC
+put =b。 2
+cancel
+type ="
+del 0 2 0
+back 0 0
+pback
+pforget
+pback
+appSelect 3 2
+around 0 1 =x 1
+new =a\uD83D文a。\uDE00 0 0
+report
+pback
+leave 0
+record 4,8=\uD83D\uDE00ax
+type =“
+back 1 0
+report
+jump 6 0 5 4
+back 1 0
+back 1 0
+back 1 0
+report
+back 1 0
+pre 4,8=\uD83D\uDE00ax
+late
+voice -1,0=。文文
+drops 1
+report
+type ="
+report
+avail 1
+report
+pback
+back 1 0
+new =中\uD83D\uDE00b中\uD83D\uDE00 1 1
+code 0,8=
+report
+vrestart 1 7 6
+put =a -1
+from 5 1
+report
+voice -1,8=b。,0=
+avail 1
+vrestart 1 3 -1
+bcode =\uDE00a
+appReplace 4 4 =。\uDE00文
+tick 728
+around 1 2 =a。 0
+code -1,0=,8=
+delsel
+around 1 1 =b\uD83D 0
+avail 1
+pback
+jump 0 8 4 8
+appSelect 2 1
+voice 0,0=
+delsel
+late
+avail 1
+new =。x 1 0
+report
+delsel
+delsel
+appDrop
+appDrop
+pforget
+vrestart 1 0 -1
+late
+type =(
+type =“
+type =(
+cancel
+type =”
+pre 0,8=
+finishC
+report
+appSelect 2 1
+type =a
+tick 627
+type =’
+back 1 0
+report
+back 1 0
+code 2,0=中。
+new =a。中。\uD83D\uDE00a 3 1
+pre 3,0=,0=x。\uDE00
+reveal 2
+code -1
+type =‘
+back 1 0
+stash
+record 1,8=中
+appSelect 8 6
+report
+report
+finishC
+type =‘
+code 0,0=中中,8=
+bcode =a文。
+delsel
+pcommitted =＂( 0 5
+jump 1 -1 5 0
+pback
+pback
+del 2 2 1
+appReplace 7 7 =文
+back 1 0
+put =x -1
+stash
+new =b文x\uD83D\uDE00文b 1 1
+appSets =ax中文
+type =。
+late
+pre 3,0=\uDE00\uD83D\uDE00
+report
+put = 3
+del 0 1 1
+back 0 0
+appSelect 3 4
+code 4,8=\uD83D。x,8=a
+snap 1
+from 7 6
+quiet back 1 0
+vrestart 1 3 3
+back 1 0
+back 0 0
+cancel
+back 1 0
+sel 8 1
+appSets =。axx\uD83D\uDE00
+late
+from 2 5
+pre 1,8=文,0=
+restart 1
+new =。文\uDE00\uD83D\uDE00。\uD83D\uDE00 6 1
+report
+sel 5 2
+report
+report
+fails -
+vrestart 0 4 8
+put =中中\uD83D\uDE00中b\uD83D中 -1
+report
+fails 3
+put =。 -1
+report
+report
+put =\uD83D\uDE00\uD83D\uDE00\uD83D\uD83D 2
+report
+put =文x。 3
+offset 0 0
+put =\uD83Dx。\uD83D\uDE00x 1
+around 1 1 = 2
+code 2,8=文文
+voice 2,8=文文
+back 1 1
+code 3,0=\uD83Dab
+delsel
+pback
+new =b 0 0
+appSelect 0 0
+appReplace 1 1 =b
+late
+appSelect 1 0
+code -1,8=。x
+appReplace 2 2 =
+code 1,8=\uD83D\uDE00,0=\uD83Db
+report
+back 1 0
+pcommitted =)’ 1 0
+put = -1
+pback
+put =文 -1
+put =。 3
+code 4,8=文x,0=中a
+type =」
+late
+code 5,8=文x,0=中a文
+late
+around 2 0 =a -1
+around 0 1 = -1
+cancel
+late
+cancel
+new =a。a。 0 0
+jump -1 1 4 0
+fails 0
+pre 0,0=。\uD83D\uDE00\uD83D,0=文\uDE00b
+report
+around 1 0 =\uD83D -1
+report
+fails 3
+report
+appSets =
+put =文\uD83D。。\uD83Db 3
+record -1
+fails 0
+report
+fails -
+put =。\uDE00aa中文 2
+put =b -1
+put =。b\uD83D\uDE00中\uDE00b\uDE00 -1
+pre 1,8=\uD83D,8=x文
+put = 0
+snap 1
+voice 5,8=\uD83D\uD83D\uDE00,0=\uD83D\uD83D
+pre 3,8=\uD83D\uD83D\uDE00,0=\uD83D\uD83Db
+report
+fails 3
+new =x 0 1
+appSelect 1 1
+leave 0
+pcommitted =　’ 0 0
+back 1 0
+report
+type =‘
+pre 3,0=x文。
+report
+type =「
+type =)
+back 1 0
+pback
+cancel
+type =(
+back 1 0
+jump 5 7 5 7
+pre -1,0=\uD83D文,8=a
+judge
+put =。b 1
+put = 2
+report
+type =’
+code 1,0=中b\uD83D\uDE00
+appSelect 11 5
+new =文中babx 0 1
+pback
+report
+back 1 0
+report
+code -1,0=文b,0=中bx
+delsel
+record 5,0=文b,0=中bx
+delsel
+type =‘
+delsel
+del 1 1 1
+del 2 0 0
+report
+leave 1
+vrestart 1 6 6
+report
+pback
+code 0,8=
+type =(
+jump 1 5 -1 2
+cancel
+put =中b中 -1
+back 1 0
+offset -1 0
+new =\uD83D中文 2 0
+late
+code 2,0=文x,8=
+late
+appSelect 5 2
+appSelect 2 0
+report
+appSelect 4 4
+stash
+code -1
+report
+code 3,8=\uDE00文b
+code 0,0=文b\uDE00,8=\uD83D
+back 1 0
+voice 2,8=,0=xa文
+pre 3,8=,0=xa文
+pre 4,8=,0=xa文b
+code 4,8=,0=xa文b
+report
+appSelect 3 8
+put =\uD83D\uDE00\uD83D -1
+code -1
+appSelect 5 1
+late
+sel 0 3
+new =b中中\uDE00。 2 0
+stash
+report
+sel 6 1
+offset -1 -2
+voice 0,8=中,0=a中
+appSelect 2 6
+stash
+code -1
+appReplace 5 8 =abx
+report
+appSelect 3 7
+code 0,0=
+code 3,8=xb。
+report
+pback
+pre 3,8=中,0=a中
+code 3,8=中,0=a中
+pre -1
+leave 1
+appSelect 1 1
+report
+leave 0
+vrestart 1 5 -1
+record 0,0=\uD83Dab
+new =bx文文文a 0 0
+fails 5
+back 1 1
+resetC
+put =\uD83D\uDE00。a -1
+report
+sel 6 9
+put =\uD83D\uD83D\uDE00\uD83D\uDE00 3
+finishC
+finishC
+fails 3
+report
+finishC
+pre -1,8=x\uDE00\uD83D
+report
+voice 3,8=x\uDE00\uD83D
+fails 3
+put =中\uD83D\uD83D\uDE00 2
+appDrop
+type =‘
+put =b。x -1
+sel 11 10
+report
+back 1 0
+report
+new =a文\uD83D\uDE00ax。 4 1
+type =”
+report
+back 1 0
+type =(
+quiet back 1 0
+del 1 2 0
+report
+back 1 0
+pback
+report
+pre 3,0=\uDE00。中
+type =‘
+report
+pback
+offset -2 -2
+report
+pback
+pre -1
+type =’
+pre 1,8=\uDE00b。
+around 0 2 =文 -1
+back 1 0
+type =’
+report
+new =xa 2 1
+report
+finishC
+put =\uD83D\uDE00\uD83D 2
+pre 0,0=中,8=b
+code 2,0=中,8=b
+voice 4,0=中,8=b\uD83D\uDE00
+bcode =
+delsel
+avail 1
+changing
+back 1 1
+back 0 0
+put =a\uD83D。 -1
+appDrop
+finishC
+record 3,8=\uD83D。a
+pre -1,8=\uD83D。aa
+del 2 1 0
+record 1,8=b\uDE00a,8=
+put = 1
+offset 2 2
+avail 1
+report
+report
+new =\uD83Db。 2 1
+late
+stash
+delsel
+put = -1
+pre 0,0=b
+late
+type =＂
+late
+pcommitted =　a 1 4
+around 0 2 =文 1
+code 1,0=\uD83D
+appDrop
+pre 0,8=
+report
+appSelect 0 4
+appSelect 1 0
+jump -1 3 4 -1
+jump 4 2 -1 3
+report
+late
+code -1
+put =b 0
+code -1
+late
+new = 0 1
+stash
+delsel
+late
+leave 0
+pre 1,0=。,8=\uDE00\uD83D\uDE00
+report
+appSelect 2 4
+finishC
+restart 0
+from 3 0
+appSets =a文\uD83D\uDE00\uD83D\uD83D
+late
+code -1,0=
+back 1 1
+stash
+back 0 0
+appSelect 3 1
+appSelect 1 5
+vrestart 1 -1 5
+code 4,8=文文,0=\uDE00\uDE00
+code 2,8=x,8=。
+delsel
+appSelect 3 2
+code -1,8=x,8=。
+new =xaa 3 0
+back 1 0
+type =)
+type =“
+report
+type =”
+report
+del 1 0 0
+around 1 1 =b中文 2
+report
+put =中 -1
+put =\uD83D -1
+voice 2,8=a中
+quiet del 1 0 1
+report
+type =“
+finishC
+type =”
+del 0 2 0
+record -1,8=文b,0=\uD83D
+pback
+code 3,8=文b,0=\uD83D
+type =“
+report
+vrestart 1 1 6
+new =\uDE00\uD83D\uD83D中\uD83D\uDE00b 2 1
+stash
+pre 0,8=\uDE00
+code 1,8=\uDE00
+code 5,8=x,0=\uD83D\uDE00bb
+from 8 1
+code -1
+sel -1 0
+code 1,8=\uDE00
+code -1,8=文b
+late
+appSelect 7 0
+code -1
+report
+restart 1
+stash
+put =\uD83D -1
+code 0,8=
+report
+code 4,8=文xa,0=\uD83D
+vrestart 1 -1 0
+put =中。 -1
+appSelect 2 1
+code 2,0=,8=\uD83Dxb
+type =「
+new =a文x 2 0
+vrestart 0 -1 2
+fails 5
+report
+fails 5
+delsel
+back 1 1
+code 0,0=\uD83D\uDE00b,0=中
+report
+jump -1 7 6 1
+put =\uD83Da 1
+report
+appDrop
+put =\uD83D\uDE00\uD83D。 2
+del 2 2 1
+delsel
+fails 5
+record 3,0=a,0=\uD83D\uDE00
+del 0 1 0
+put = 1
+stash
+fails 0
+fails 3
+put =\uD83D中\uDE00\uDE00 0
+code 3,8=。。中
+new =x\uDE00 1 1
+appSelect 0 0
+put = -1
+offset -1 2
+code 0,0=
+appSelect 1 1
+report
+voice -1
+around 2 1 =\uD83D\uDE00 -1
+code 4,8=\uD83D\uDE00。x
+code 1,8=\uD83D\uDE00。x\uD83D\uDE00
+type =)a
+code 0,8=
+stash
+report
+bcode =。\uD83D\uDE00b
+cancel
+voice -1
+stash
+appSelect 0 0
+appSelect 0 0
+appSelect 2 2
+sel 1 1
+report
+record 2,8=文b
+new =文文x 1 0
+put =ab 1
+offset 2 1
+appReplace 2 5 =a\uDE00文
+cancel
+restart 0
+fails 3
+finishC
+fails 3
+put =。b 3
+put =。。xb\uDE00 2
+report
+code 3,8=文,0=b。
+put =\uD83D\uD83D\uDE00。 2
+put =\uD83D。\uD83D\uDE00\uD83D\uDE00x中a中 2
+report
+fails -
+put =b 0
+report
+fails 0
+report
+put =中 0
+appSets =\uD83D中
+report
+report
+new = 0 1
+type =‘
+pre 4,0=a\uD83D\uDE00b
+jump 1 0 6 1
+acode null
+restart 0
+code 4,0=a\uD83D\uDE00b
+put = -1
+jump 1 1 0 2
+vrestart 1 1 2
+voice 0,8=。ba
+pback
+put = -1
+appSets =中
+type =」
+pre 4,8=x中,0=\uD83D\uDE00
+report
+appDrop
+finishC
+vrestart 0 -1 5
+cancel
+avail 0
+pre 7,8=x。\uD83D\uDE00,8=b\uD83D。
+appDrop
+code 7,8=a\uD83Da,0=\uD83D\uDE00。。
+new =\uD83D。\uD83D中 0 0
+put =中aa 2
+report
+put =x\uD83D文\uD83D\uDE00x文x 2
+around 0 0 = 1
+put = 2
+put =。文\uD83D 1
+report
+put =x 1
+put = -1
+on 0
+fails 0
+report
+del 1 2 1
+report
+put =ba 3
+report
+report
+put =\uD83D。a\uDE00。 -1
+voice 4,0=\uD83D\uDE00\uDE00,0=x
+report
+code 2,8=文b
+appDrop
+avail 1
+appSelect 10 12
+new =ab。中文b 1 1
+put =b\uD83D\uDE00 2
+put =中中。 -1
+report
+report
+put = 0
+report
+put =x\uD83D\uDE00 3
+fails 5
+report
+fails -
+fails 5
+put =中a文 2
+fails -
+fails 5
+fails -
+offset 2 2
+stash
+report
+report
+fails 0
+report
+vrestart 1 9 13
+offset 0 1
+fails 0
+new =文x 2 1
+acode =\uDE00
+type =(
+report
+jump 4 4 2 1
+leave 1
+pre -1
+report
+acode null
+appDrop
+put =xba 0
+pre 3,0=,8=文b文
+appSets =\uD83Da\uD83D\uDE00
+tick 798
+resetC
+finishC
+finishC
+put = 3
+code 0,0=
+report
+sel 1 5
+from 1 3
+fails -
+put =中 2
+back 0 0
+new =中。\uD83D\uDE00ba 4 1
+appDrop
+late
+leave 0
+acode null
+put =ab\uD83D -1
+code -1
+type =”。
+from 1 1
+code -1,8=\uDE00中\uD83D
+stash
+code 1,8=\uDE00中\uD83Db
+code 1,8=\uDE00中\uD83Db
+inline 0
+del 1 1 1
+code 6,8=\uDE00中\uD83Db\uD83D\uDE00
+late
+report
+code 6,8=\uDE00中\uD83Db\uD83D\uDE00
+appDrop
+appSelect 9 5
+late
+stash
+code 2,8=\uDE00中\uD83Db\uD83D\uDE00
+appDrop
+new =文x 0 0
+back 1 0
+quiet back 1 0
+around 1 1 =a。\uD83D\uDE00 -1
+around 1 1 =b 2
+put =文 -1
+del 1 0 0
+report
+from 4 4
+around 0 0 =b\uD83D\uDE00 -1
+leave 0
+vrestart 0 3 4
+appSets =
+report
+drops 0
+late
+put =中 -1
+sel 0 0
+code 0,8=中\uDE00
+quiet del 1 0 1
+record -1
+put =\uD83D 0
+pre -1,8=中
+leave 1
+pre 2,8=\uDE00x文
+new =。\uD83D\uDE00 1 0
+fails 5
+put = -1
+fails 0
+fails -
+sel -1 0
+report
+report
+put =\uDE00文\uD83D文 0
+fails 5
+type =　
+report
+report
+appReplace 0 3 =\uD83D\uDE00b\uD83D
+code 1,8=b
+pforget
+jump 5 7 9 2
+fails 0
+put =\uDE00中b中\uD83Db。中 0
+fails 3
+put =\uDE00文x\uD83D\uDE00\uDE00文 0
+report
+report
+drops 0
+report
+new =\uDE00\uDE00 1 1
+code 2,8=a中
+around 0 1 =\uD83Dx 1
+acode null
+code 3,8=\uD83D\uDE00x
+late
+code -1
+report
+code 3,8=\uD83Dax
+code -1,8=\uD83Dax
+reveal 0
+code -1,8=,8=
+appSelect 1 6
+code -1
+appSelect 4 0
+code 0,8=a
+code 1,8=a
+appSelect 1 3
+around 0 0 =文\uD83Dx 1
+appSelect 3 0
+code 0,0=,0=
+from 3 4
+stash
+delsel
+restart 1
+new = 0 1
+from 0 0
+bcode =
+put = -1
+report
+code 2,0=\uD83D文
+back 0 0
+code -1,8=\uDE00
+appDrop
+put =\uD83D\uDE00\uD83D\uDE00 2
+appSelect 0 5
+late
+appSelect 5 1
+leave 1
+code 6,0=\uD83D中b,8=中ba
+code 6,0=\uD83D中b,8=中ba
+put =a -1
+code 0,0=
+pre -1,0=,0=a中
+report
+stash
+report
+appSets =x\uDE00
+code -1
+appReplace 0 2 =ba\uDE00
+new =b中\uD83Da\uDE00 5 0
+appSelect 4 4
+put =x文x文\uD83D\uDE00中文 1
+finishC
+fails 5
+fails 3
+report
+fails 0
+fails 5
+put =a\uD83D\uDE00 2
+report
+pcommitted =‘。 1 3
+jump 17 17 9 12
+delsel
+appSelect 0 15
+put =中文。。\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00 2
+report
+cancel
+fails 0
+acode =x\uD83D\uDE00
+report
+report
+from 6 7
+put =\uD83D\uDE00 3
+fails 0
+new =。 1 1
+pforget
+record 3,8=\uD83D\uDE00\uDE00,0=
+jump 0 1 -1 0
+report
+appSets =\uD83D\uDE00b\uD83D\uDE00文\uDE00
+code 3,8=\uD83D\uDE00\uDE00,0=
+voice 3,8=\uD83D\uDE00\uDE00,0=
+put = 3
+around 0 2 = 1
+put = 3
+appSelect 0 0
+leave 1
+pcommitted =　a 0 4
+jump 0 4 3 0
+type =)a
+appSelect 1 6
+cancel
+type =(
+appSelect 0 5
+report
+finishC
+sel 1 1
+appSelect 5 5
+type =’
+new =\uD83D\uDE00 2 0
+pre 0,0=,0=
+voice 5,8=文\uDE00,8=中bx
+pre 6,8=文\uDE00,8=中bxx
+sel 7 0
+quiet del 1 0 1
+report
+avail 1
+pre -1
+appReplace 0 0 =\uD83D中
+appDrop
+code 2,0=文中
+type =＂
+changing
+delsel
+pre 3,0=a\uDE00文,8=
+put =xa 3
+voice 5,8=\uDE00\uDE00,0=b中。
+report
+pre 3,8=\uDE00x,8=\uDE00
+back 0 0
+pre 4,0=x,0=\uD83D\uDE00x
+put =文bb 3
+back 1 0
+quiet sel 3 6
+new =。文\uDE00 3 0
+pcommitted =《」 0 1
+appReplace 0 0 =\uD83D\uDE00\uD83Db
+type ="
+pback
+report
+leave 1
+back 1 0
+vrestart 0 10 6
+appSets =xb。中文
+report
+pback
+vrestart 1 4 2
+back 1 0
+bcode =ab中
+jump 1 2 -1 0
+pback
+type ="
+type =’
+type ="
+put =。文 3
+type =”
+report
+type =“
+restart 1
+new =\uDE00\uDE00a文b 2 1
+vrestart 1 3 0
+pre 0,0=
+type =”
+stash
+finishC
+pre 0,8=x。中,0=中
+late
+report
+voice -1
+appSets =xa。
+appSelect 2 2
+inline 1
+from 1 0
+acode =x
+voice 1,8=。
+pre 1,8=。
+stash
+report
+pback
+fails 3
+vrestart 0 -1 4
+type =「
+from 3 2
+late
+new =中\uDE00中 0 1
+report
+sel 3 2
+jump 4 1 1 0
+sel 1 3
+voice 1,0=,8=。
+quiet put = -1
+pre 2,8=文x,0=
+code 5,0=,0=\uD83D\uDE00\uD83D\uDE00a
+quiet sel 2 0
+sel -1 2
+appSelect 1 2
+pre 3,8=文x,0=文
+delsel
+put =\uD83D。 1
+pre 3,0=\uD83D\uDE00\uD83D
+leave 0
+quiet sel 2 6
+type =＂
+pback
+sel 0 6
+around 1 1 =\uD83D\uDE00\uDE00文 1
+code 2,0=。\uD83D,0=
+put =中 -1
+report
+new =。 1 0
+fails 3
+put =\uD83D文\uD83D\uD83D\uDE00文\uD83D文a -1
+report
+report
+put =中 3
+report
+fails 3
+pre 2,8=中b,8=\uD83Dxb
+fails 3
+type =a
+restart 0
+fails 3
+put =。。 -1
+fails 5
+put =\uD83D 1
+report
+report
+judge
+put = 2
+pre 5,8=\uD83D\uDE00中中,8=文\uD83D\uDE00文
+code 9,8=\uD83D\uDE00中中,8=文\uD83D\uDE00文x
+fails 0
+put =a\uDE00\uDE00 -1
+on 0
+new =中b 1 0
+finishC
+finishC
+type ="
+back 1 0
+type =‘
+back 1 0
+code -1,8=文,0=
+cancel
+pback
+put =a 0
+back 1 0
+type =“
+type =‘
+pback
+type =‘
+back 1 0
+voice -1
+delsel
+stash
+avail 1
+del 0 1 1
+report
+type =(
+type =”
+new =bba\uD83D 4 0
+leave 1
+report
+voice 3,8=b\uD83Da
+put =a\uD83D\uDE00 3
+appDrop
+code 0,0=b,8=
+code 1,0=b,8=
+jump 6 0 6 5
+voice 1,0=a
+finishC
+around 2 0 = 0
+report
+code 3,0=\uDE00中。
+pre 3,0=xx文
+appSelect 10 1
+del 1 0 0
+code 2,0=xx文
+vrestart 0 7 0
+fails -
+pforget
+type =」
+vrestart 1 9 1
+appReplace 10 10 =
+type =a
+new =文文\uDE00\uDE00 4 1
+type =’
+report
+type =’
+type =(
+type =“
+report
+report
+report
+back 1 0
+type =“
+pre -1
+type =’
+from 5 1
+voice 1,8=,0=文
+voice 1,8=,0=文
+pback
+report
+late
+report
+del 1 0 0
+appSets =a\uD83D
+type =“
+code -1,0=
+back 1 0
+new =中\uD83D 1 1
+pback
+report
+appReplace 1 1 =中
+changing
+report
+back 1 0
+back 1 0
+pback
+pback
+type =“
+back 1 0
+pcommitted =a＂ 1 0
+type =’
+type =“
+appSets =b。\uD83D
+back 1 0
+back 1 0
+report
+voice 0,0=\uDE00x,8=
+report
+put = 0
+from 2 0
+type =‘
+avail 1
+new =\uD83D\uDE00 0 0
+code 4,8=\uD83D\uDE00\uD83D\uDE00\uDE00
+report
+report
+report
+stash
+code 5,8=\uD83D\uDE00\uD83D\uDE00\uDE00
+pback
+late
+appSelect 6 7
+fails 3
+record 0,0=\uD83D\uDE00\uD83D\uDE00
+voice 3,0=x,8=。\uDE00x
+code 0,0=
+cancel
+code 1,8=。
+code 0,0=x,8=。\uDE00x文
+code 0,0=x,8=。\uDE00x
+offset 1 0
+pre 3,0=文b,8=中
+appSelect 3 1
+code -1
+type =a
+late
+code 3,0=文b,8=中
+new =\uD83D\uDE00。\uD83D\uDE00aa 2 1
+avail 1
+type ="
+restart 0
+appReplace 4 6 =x\uDE00\uD83D
+type =‘
+back 1 0
+code -1
+finishC
+back 1 0
+cancel
+type =“
+type ="
+pcommitted =“。 0 5
+quiet del 1 0 1
+from 2 9
+from 7 0
+pback
+pre 2,0=,8=\uD83D\uDE00
+back 1 0
+put =\uD83D\uDE00a 3
+report
+type =“
+stash
+del 2 0 1
+new =\uDE00 0 0
+del 1 1 0
+pre 0,0=
+back 1 0
+code 2,8=中,8=文
+late
+code 2,8=中,8=文
+del 0 1 1
+type =＂
+voice 0,8=中,8=文
+code -1,8=中,8=文
+appSelect 2 0
+code 3,8=中,8=文。
+code -1,8=中,8=文
+late
+late
+del 1 1 0
+delsel
+code -1,8=中,8=文
+appSelect 1 2
+quiet back 1 0
+stash
+back 1 0
+late
+code 0,0=文文,8=xx文
+new =\uDE00x\uDE00文ab 0 1
+leave 1
+restart 0
+back 0 1
+code 2,0=bb\uD83D,8=
+appSelect 9 6
+put =a\uDE00\uD83D 1
+leave 1
+finishC
+type =a
+leave 0
+del 0 1 1
+put =\uD83D\uDE00。文 -1
+pre 3,0=,0=a中x
+offset -1 0
+appSelect 11 10
+report
+back 0 0
+pforget
+finishC
+late
+acode =
+late
+voice 1,0=x
+around 0 0 =中b 0
+new =\uD83D\uDE00文文a 2 0
+type =“
+type =(
+pback
+appSelect 5 4
+back 1 1
+report
+report
+pback
+del 0 2 0
+report
+pback
+from 1 3
+delsel
+report
+type =”
+back 1 0
+appReplace 1 2 =。
+voice 0,8=bax,0=中
+delsel
+jump 4 3 5 -1
+pback
+type =)
+appSelect 4 0
+pback
+new =bx 1 1
+del 2 1 0
+pcommitted =(　 0 0
+back 1 0
+stash
+report
+cancel
+report
+stash
+pback
+pre -1
+code -1
+back 1 0
+back 1 0
+around 0 2 =文文 2
+type =“
+back 1 0
+jump 1 0 -1 3
+report
+back 1 0
+report
+offset -1 0
+record 4,0=\uD83Db文,8=\uDE00x
+del 0 2 1
+sel 2 2
+new =。 1 1
+report
+vrestart 1 -1 1
+report
+jump 0 0 0 2
+appSets =ba文x\uDE00
+quiet back 1 0
+report
+put = 2
+stash
+code 6,8=b\uD83D\uDE00a,0=文b
+back 1 1
+cancel
+appReplace 5 5 =x。
+leave 0
+type =＂
+record -1,0=
+pre 3,8=,8=\uD83D中\uD83D
+type =「
+finishC
+del 0 1 1
+quiet put =x -1
+pback
+appSelect 8 7
+code 0,8=中xa
+new =a中x\uD83D\uD83D 1 1
+appReplace 1 4 =xb
+put =文\uD83D\uDE00 -1
+appDrop
+restart 1
+report
+on 0
+back 1 0
+late
+judge
+appDrop
+drops 0
+appSets =\uD83Dxx。
+put =\uDE00 3
+voice 2,8=。x,0=a
+appSelect 2 5
+code 2,0=\uD83D。\uDE00
+appSelect 8 6
+back 0 0
+finishC
+type =」
+voice -1
+appReplace 1 7 =中bx
+around 1 0 =\uDE00中文 1
+judge
+new =。\uDE00\uD83D\uD83D 3 0
+appSelect 4 3
+back 1 0
+late
+code -1,8=
+del 2 2 0
+stash
+appSelect 1 1
+appSets =文\uD83D\uDE00b
+type =)a
+code 2,0=\uD83D\uDE00中
+code 2,0=b中
+code 1,8=b,0=x。\uD83D\uDE00
+pre 6,8=b,0=x。\uD83D\uDE00。
+code 3,8=b,0=x。\uD83D\uDE00。
+code 6,8=b,0=x。\uD83D\uDE00。
+code 6,8=b,0=x。\uD83D\uDE00。
+appSelect 6 1
+voice 1,8=b,0=x。\uD83D\uDE00。
+pre 6,8=b,0=x。\uD83D\uDE00。
+appSelect 8 1
+report
+delsel
+put =。b。 -1
+around 2 1 =\uD83D\uDE00 1
+new =\uDE00b\uD83Da 3 1
+jump 4 5 0 3
+avail 0
+appSets =文。ab。
+delsel
+quiet put =。\uD83D\uD83D\uDE00 -1
+voice -1,0=
+appSelect 0 5
+code 3,8=ax。
+from 3 5
+type =＂
+back 1 0
+pre 0,0=。。b,8=
+appDrop
+type =《
+appDrop
+finishC
+bcode =b\uDE00
+bcode null
+code 2,0=x\uD83D\uDE00
+vrestart 0 -1 1
+cancel
+appDrop
+appDrop
+jump 6 4 -1 -1
+new =xb\uD83D\uDE00 4 1
+del 0 0 1
+pre 1,0=a
+quiet put =文 -1
+pre 2,0=中aa,0=文x
+finishC
+code 1,8=。,8=
+vrestart 0 4 0
+report
+delsel
+vrestart 0 1 5
+quiet put =中 -1
+record 0,8=,0=
+code -1
+vrestart 0 6 0
+leave 0
+report
+jump 9 2 0 7
+put = 0
+pre -1
+put =\uD83D 3
+appSelect 1 9
+report
+avail 1
+appSelect 5 11
+new =bb。\uD83D 2 0
+del 0 0 0
+fails 3
+fails 0
+report
+report
+jump 4 5 -1 -1
+report
+tick 623
+appDrop
+fails -
+code -1
+cancel
+sel 3 3
+put =ax中。 -1
+offset -2 -1
+fails 0
+put =b 2
+record 1,8=a。。
+report
+pre 3,8=a。。
+fails 5
+report
+restart 1
+fails 0
+new =b中 1 0
+finishC
+record 1,0=,0=x\uD83Db
+stash
+code 4,0=,0=x\uD83Dbx
+report
+late
+pre 0,0=
+vrestart 0 2 7
+late
+code -1,0=\uD83D\uDE00
+back 1 0
+code 2,0=\uD83D,0=\uD83D
+drops 1
+appDrop
+code 2,0=\uD83D,0=\uD83D
+report
+restart 1
+code 1,8=中
+code 2,8=中a
+report
+type =‘
+pre 3,0=\uD83D,8=\uD83D\uDE00
+put =\uD83D\uDE00。中 -1
+code -1,8=。,8=
+new =x\uD83D\uDE00\uD83D中。 3 0
+leave 1
+code -1
+put =。x中\uD83D 1
+report
+put =中 -1
+pcommitted =‘”。 1 3
+pre 3,0=\uD83D\uDE00。
+put =a 3
+report
+record 4,0=。中,8=文\uDE00
+fails 5
+put =\uD83D\uD83D\uDE00ax\uDE00\uD83D 3
+report
+code 0,8=\uDE00x,0=\uD83D
+report
+put =中x 3
+report
+put =\uD83D\uDE00b\uD83D 1
+judge
+from 11 5
+fails 3
+fails 0
+report
+del 0 0 0
+new =\uD83D\uDE00ba\uDE00文b 0 1
+quiet sel 3 7
+report
+bcode =b
+code 0,8=\uD83Dx,0=b。a
+report
+put =。b 0
+put =。\uDE00\uD83D 0
+code 0,8=,8=
+pre 0,0=
+restart 1
+drops 0
+jump 2 9 6 3
+code 3,8=x。。
+quiet put =文 -1
+finishC
+stash
+appReplace 6 7 =文x
+report
+report
+quiet put =\uD83D\uDE00\uD83D\uDE00b -1
+sel 15 -1
+pcommitted =(’ 1 0
+del 2 0 0
+leave 0
+new =文\uD83D\uD83D\uDE00 1 1
+type =’
+pre 2,8=\uDE00xb,0=\uD83D
+report
+code 4,8=\uDE00xb,0=\uD83D
+type ="
+report
+type =(
+type =“
+back 1 0
+back 1 0
+type =“
+delsel
+back 1 0
+pback
+put =中x。 -1
+pre -1
+back 1 0
+back 1 0
+back 1 0
+report
+acode =x\uDE00\uD83D\uDE00
+pback
+stash
+pre 4,0=\uD83D\uDE00b,0=\uDE00a
+new = 0 0
+sel 0 0
+put =x\uDE00\uD83D\uDE00中。\uD83D\uDE00 0
+fails 0
+fails 0
+report
+report
+bcode null
+put =\uD83D 0
+put =中a。\uD83D\uDE00\uDE00文 2
+fails 5
+pre 3,8=中x文,8=
+pre 0,8=中x文,8=
+fails 3
+fails 5
+finishC
+report
+put =中xx\uD83Dax\uD83D 1
+put =中中x\uD83D\uDE00文。文\uD83D\uDE00 2
+record -1,0=中\uD83D\uDE00x,8=
+put =\uDE00中 -1
+put =中 2
+put =b文文aa 3
+appDrop
+fails 3
+new =。 0 0
+sel 0 -1
+around 1 2 =中b 1
+report
+report
+vrestart 0 -1 3
+restart 1
+code 5,0=a\uD83D\uDE00,8=\uD83D\uDE00
+pre 3,0=a\uD83D\uDE00,8=\uD83D\uDE00\uD83D
+appSelect 2 1
+report
+code 3,8=\uD83D\uD83D\uDE00a
+on 1
+report
+quiet back 1 0
+appReplace 4 6 =bb
+code 2,8=,8=b\uDE00
+late
+bcode =a
+code -1
+report
+put =\uD83D\uDE00 3
+fails -
+report
+late
+new =中 0 0
+cancel
+appSelect 0 1
+offset 2 -1
+type =。
+jump 1 1 2 -1
+appDrop
+put = -1
+offset -1 -1
+delsel
+put = -1
+pre 0,0=\uD83D,0=\uD83D
+appSelect 0 1
+stash
+pre 3,0=\uD83D,0=\uD83Dx
+stash
+pre 2,8=。文\uD83D,0=\uD83D\uD83D
+late
+code 1,0=文,8=文
+offset 1 -2
+put =x。\uDE00 -1
+vrestart 0 4 -1
+code -1
+late
+report
+new =b\uDE00a\uD83Da 1 1
+around 2 0 =a文\uD83D -1
+late
+appDrop
+code -1
+code 3,8=ba\uD83D
+appSelect 6 9
+code 3,8=ba\uD83D
+pre 3,8=ba\uD83Db
+code 0,8=ba\uD83Db\uD83D
+voice 1,0=中x
+code 2,0=中x
+cancel
+appSelect 7 5
+put =x文 2
+appSelect 3 9
+appSelect 6 4
+finishC
+appSelect 5 9
+jump 2 10 -1 5
+code 1,8=文
+back 1 0
+stash
+code 2,8=x,8=a\uDE00
+stash
+new = 0 1
+put =中 -1
+appReplace 1 1 =
+fails 3
+pre -1,8=文
+cancel
+fails 0
+report
+on 0
+from 2 0
+code 1,8=文x
+vrestart 0 2 2
+pforget
+put =a。中ab 2
+voice 3,8=。,0=\uD83Da。
+report
+put =\uDE00\uDE00\uD83D\uDE00 1
+report
+type =)a
+appReplace 3 4 =文
+fails 3
+back 1 0
+delsel
+jump 2 4 3 0
+fails 5
+new =中\uD83D\uD83D\uDE00。x 4 1
+put =中文\uDE00 1
+stash
+stash
+stash
+late
+report
+back 1 0
+report
+report
+appReplace 1 7 =中b
+stash
+report
+offset 0 2
+code 0,8=文\uD83D\uD83D\uDE00,0=
+report
+code -1
+code 3,0=,0=ax中
+late
+stash
+appDrop
+code 3,8=,0=文文b
+stash
+code 3,8=,0=文文b
+quiet sel 0 3
+new =\uD83D\uDE00\uD83D。 3 1
+vrestart 0 -1 -1
+appSelect 1 3
+acode =
+back 0 1
+vrestart 0 1 2
+quiet del 1 0 1
+type =＂
+pre 4,8=文\uDE00文,0=文
+put = 0
+pre 0,8=ax,0=xa。
+record 0,8=,0=
+voice 3,8=文xa
+del 1 0 0
+pre 4,8=文xa\uDE00
+pre 0,0=x\uD83D,8=
+sel -1 3
+voice 2,0=x\uD83D,8=
+quiet put =\uD83Dbb -1
+pre 0,0=,8=x
+voice 1,0=,8=x
+delsel
+record 1,0=,8=x
+code 2,8=x\uDE00
+restart 0
+new =b\uDE00ax 1 1
+code 1,8=中
+report
+record 2,0=,0=中xx
+stash
+delsel
+pre -1
+late
+record 1,8=\uD83D,8=
+code 5,8=文\uDE00,8=aa\uD83D
+appSelect 7 4
+del 0 0 1
+code -1
+late
+code 1,0=\uDE00
+stash
+stash
+report
+pre 0,0=\uD83D\uDE00x,0=。\uD83Da
+code 6,0=\uD83D\uDE00x,0=。\uD83Da
+appSelect 6 4
+report
+report
+report
+leave 0
+new =\uDE00。文。 1 0
+report
+put =x 0
+cancel
+quiet back 1 0
+type =’
+appSelect 1 5
+late
+from 5 5
+late
+stash
+code 3,8=\uDE00中,0=b
+report
+code -1
+stash
+put = 0
+appSelect 3 0
+code 0,0=,8=
+late
+delsel
+code 0,8=
+sel 1 1
+put =。b\uDE00 1
+put = 2
+around 1 2 = 2
+new =\uDE00b 2 1
+report
+appSelect 2 1
+pback
+back 1 0
+restart 1
+pback
+type =”
+type =a
+report
+voice 1,0=\uDE00
+offset 0 -2
+voice 0,8=b,0=
+report
+report
+appSets =a。
+back 1 0
+snap 1
+type =(
+pback
+back 1 0
+report
+pback
+back 1 0
+type =(
+new =。\uD83D\uDE00 0 0
+pre -1,8=\uD83D\uDE00中中
+appSelect 5 0
+acode =
+type =“
+back 1 0
+report
+appSelect 0 7
+cancel
+voice -1
+type =‘
+cancel
+resetC
+type =‘
+type =’
+appSelect 1 5
+appSelect 7 1
+code -1,0=\uD83D\uDE00。文,0=
+type =‘
+type =”
+pback
+pre -1,0=\uD83D\uDE00。文,0=\uD83D
+back 1 0
+del 1 2 0
+type =)
+new =a中b文x 4 0
+code 4,0=中文,0=文文
+code 2,0=中文,0=文文
+late
+code 2,0=中文,0=文文
+from 9 0
+late
+put =文\uD83D\uDE00\uDE00 -1
+code 5,8=x中,0=。\uD83D\uDE00
+bcode =\uD83D\uDE00bb
+report
+appReplace 1 7 =\uDE00a文
+late
+report
+code 4,0=\uD83D\uDE00\uDE00中
+code 1,0=\uD83D\uDE00\uDE00中
+code 4,0=\uD83D\uDE00\uDE00中
+pre 2,0=\uD83D\uDE00\uDE00中
+stash
+code 5,0=\uD83D\uDE00\uDE00中\uDE00
+appSelect 3 9
+type =’
+code 4,0=\uD83D\uDE00\uDE00中
+report
+appReplace 7 8 =
+new =a\uDE00b。 0 0
+appReplace 4 4 =b中\uDE00
+appReplace 3 4 =文
+appSets =
+voice 0,8=
+type =”
+put =x 2
+vrestart 0 0 2
+report
+around 2 1 = 2
+appSelect 0 0
+pre -1
+code -1
+voice 3,8=\uD83Db文
+pre 3,8=\uD83Db文
+from 3 3
+quiet del 1 0 1
+delsel
+delsel
+report
+voice 3,8=\uD83Db文
+pre 3,8=\uD83Db文
+appSelect 2 2
+around 0 2 =ba\uD83D 2
+pre 1,8=\uD83D\uDE00x\uD83D\uDE00
+new =中\uDE00\uD83D\uDE00x中 0 1
+report
+stash
+code 0,8=\uD83D,8=
+report
+finishC
+appSelect 6 3
+late
+report
+record 1,0=b
+pre 2,0=b文
+stash
+sel 7 6
+bcode null
+put =\uD83D\uDE00\uDE00 0
+leave 0
+appSelect 3 3
+stash
+report
+code -1
+report
+stash
+cancel
+pcommitted =＂＂ 0 4
+appDrop
+new =a\uD83D 2 0
+appSelect 0 1
+delsel
+appSets =文\uDE00\uDE00中\uDE00\uD83D
+from 5 4
+pre 0,8=文,0=
+appSelect 0 4
+voice 1,8=文,0=
+type ="
+from 2 4
+voice -1
+quiet del 1 0 1
+finishC
+report
+report
+report
+put =\uDE00a 0
+tick 12
+type ="
+pcommitted =＂”。 0 5
+vrestart 1 7 1
+stash
+type =”。
+quiet put =\uDE00 -1
+quiet sel 7 4
+new =\uD83Dx文文\uD83D 5 0
+type =＂
+appSelect 1 5
+pback
+put =\uDE00 -1
+pback
+pback
+code 3,0=b中,0=文
+type =)
+record 2,0=b中,0=文
+pcommitted =」” 0 5
+code -1,0=b,8=b\uDE00\uDE00
+put =x。中 0
+pback
+bcode =\uDE00
+quiet back 1 0
+voice 0,0=
+back 1 0
+pback
+finishC
+from 1 3
+bcode =
+late
+sel 6 6
+back 1 0
+new =x\uDE00。ba 2 1
+quiet del 1 0 1
+fails -
+report
+type =a
+cancel
+quiet put =。 -1
+back 0 0
+type =＂
+quiet del 1 0 1
+appSelect 5 3
+appDrop
+around 2 0 = -1
+put =\uDE00 3
+code -1
+report
+late
+voice 2,0=a\uDE00\uD83D
+restart 0
+report
+late
+from 1 2
+code 3,0=a\uDE00\uD83D
+appSets =。中xbb。
+report
+new =中 1 1
+back 1 0
+type =《
+type =‘
+type =’
+jump 5 0 2 0
+back 1 0
+appReplace 1 1 =
+back 1 0
+back 1 0
+type ="
+back 1 0
+type =(
+cancel
+type =(
+report
+pback
+type =)
+appReplace 8 8 =
+report
+type =)
+report
+report
+pback
+finishC
+new =。中 2 0
+report
+type =‘
+back 1 0
+type =”
+back 1 0
+pre 3,8=b,8=\uD83D中
+back 1 0
+type ="
+around 0 2 =x\uD83D\uDE00 2
+back 1 0
+report
+avail 1
+back 1 0
+del 2 2 0
+pback
+back 1 0
+report
+vrestart 0 2 -1
+judge
+report
+appDrop
+appSets =
+type =)
+back 1 0
+new =中\uDE00文文 2 1
+appSelect 1 1
+appSelect 4 3
+late
+voice 2,0=\uD83D,0=\uDE00
+appSelect 2 4
+code 2,0=\uD83D,0=\uDE00
+restart 0
+pforget
+report
+code 2,0=\uD83D,0=\uDE00
+code 2,0=\uD83D,0=\uDE00
+code 0,8=b
+put = 0
+appSelect 0 1
+avail 0
+late
+sel -1 0
+quiet sel 0 0
+back 1 0
+voice -1,0=
+late
+pre 1,8=x
+back 0 0
+around 2 1 = 2
+new =。中 2 1
+put =b\uD83D\uDE00中 2
+appReplace 0 2 =。
+pre 1,8=,0=b
+appSelect 3 6
+appSelect 4 5
+del 0 0 0
+offset -1 -2
+del 1 0 1
+delsel
+changing
+put =中中\uD83D\uDE00 -1
+pre 2,8=ax。,0=bb
+code 3,8=b\uDE00文
+type =”。
+pre 0,8=
+voice 0,8=。
+jump 5 3 10 10
+vrestart 1 6 8
+code -1,8=
+around 2 2 =bbx 2
+report
+cancel
+code 0,8=,0=。文
+code 2,8=bb
+new =x文\uD83Daa\uD83D\uDE00 0 0
+report
+report
+code 0,0=,8=
+pcommitted =”。“ 1 4
+stash
+vrestart 0 1 3
+put =xbb文 -1
+put =\uD83D\uDE00\uD83D\uDE00b中 -1
+fails 0
+code 1,8=\uD83D\uD83D\uDE00a,8=文b中
+appSelect 6 4
+fails 3
+report
+report
+fails -
+delsel
+put =\uD83D\uDE00文\uDE00 -1
+put = 3
+around 0 2 = -1
+report
+jump 16 12 22 13
+fails -
+report
+voice 5,0=。x,8=a\uD83D\uDE00
+new =。a\uD83D\uDE00b\uDE00中 3 0
+type =“
+back 1 0
+offset 0 2
+back 1 0
+back 1 0
+report
+report
+jump 4 2 5 4
+type =(
+back 1 0
+sel 4 1
+type =＂
+type =)a
+leave 1
+appSelect 0 5
+report
+cancel
+back 1 0
+pre 3,8=\uD83D\uDE00。
+type =’
+put = 1
+report
+report
+report
+new =ba。。\uD83D 5 1
+late
+report
+pre 3,8=x。,0=x
+code 4,8=x。,0=xa
+pre 4,8=x。,0=x。
+changing
+appSelect 9 5
+code -1
+report
+code -1
+appSelect 0 8
+code 0,8=
+around 2 2 = 0
+from 1 1
+code 5,8=文\uD83Da,8=。\uDE00
+code 4,8=文\uD83Da,8=。\uDE00中
+appSelect 2 7
+stash
+appSelect 6 3
+type =(
+back 1 1
+late
+snap 1
+late
+new =x中a\uD83Db 4 0
+restart 0
+pcommitted =")a 0 4
+cancel
+report
+put =a\uD83D\uD83D 3
+put =\uD83D\uDE00\uD83Da\uD83D。\uD83D\uDE00\uD83D 0
+put =。b 3
+voice -1,0=\uDE00
+put =\uD83D\uDE00xbb中\uDE00b\uDE00 0
+report
+fails 5
+del 2 0 0
+put =中\uD83D\uD83D\uDE00 3
+put =\uDE00x中 -1
+report
+fails -
+report
+restart 0
+fails 0
+report
+pre 1,0=x
+fails -
+appReplace 32 34 =xb
+pre 0,0=x
+new =中文\uD83D。x 1 1
+restart 1
+appDrop
+around 0 0 =\uD83D\uDE00 2
+voice 1,0=x
+record -1,0=x
+vrestart 0 7 7
+report
+appSelect 7 4
+pre 2,8=\uD83D。
+record 2,8=\uD83D。
+pre 5,0=\uDE00\uD83D\uDE00\uD83D\uDE00
+pre 4,0=\uDE00\uD83D\uDE00\uD83D\uDE00
+delsel
+pforget
+sel 10 9
+offset 1 2
+type =”
+vrestart 0 -1 4
+pre 2,0=\uDE00\uD83D\uDE00\uD83D\uDE00
+leave 1
+from 10 9
+vrestart 0 10 5
+restart 0
+appSelect 1 1
+new =b。\uDE00xx 1 0
+report
+appSets =a中\uD83D
+late
+appDrop
+back 1 0
+code 3,0=\uD83D\uDE00,0=\uD83D
+back 1 0
+report
+type ="
+report
+back 0 0
+pback
+delsel
+sel 4 6
+stash
+leave 1
+report
+back 1 0
+appSets =aa
+pre 2,8=中,8=b
+report
+around 2 2 =x\uDE00。 2
+report
+back 1 0
+new =文x 1 1
+code -1,0=xa,0=\uDE00
+restart 0
+late
+put =\uD83Dx 0
+drops 0
+inline 0
+around 2 0 = -1
+put = 2
+cancel
+from 3 5
+type =＂
+appSelect 1 3
+record 1,8=。x
+voice -1,8=文a,0=a中
+pre 0,0=中,8=b
+quiet put =\uD83Da -1
+bcode =x
+report
+code 0,0=b
+quiet sel 0 6
+put =a\uDE00 3
+voice -1,8=b\uD83D
+vrestart 0 9 5
+code 0,0=文
+new =a中 2 0
+code 3,0=x中,8=\uDE00
+pre -1,0=x中,8=\uDE00
+voice 4,0=x中,8=\uDE00a
+quiet sel 6 5
+put = 1
+back 1 0
+appDrop
+appSelect 0 1
+quiet back 1 0
+report
+pback
+put =b 2
+vrestart 0 2 1
+cancel
+jump 1 1 2 1
+sel 1 -1
+from 0 0
+report
+pre 1,0=b
+report
+restart 0
+back 0 1
+pre 3,8=x中中,8=
+pre 0,0=
+new =b\uD83D中\uD83D 1 0
+quiet del 1 0 1
+offset 1 -2
+around 1 2 =\uDE00xa 2
+stash
+changing
+acode =\uDE00。
+restart 1
+around 1 1 =。中 0
+report
+stash
+sel 3 2
+offset 1 -1
+appSelect 0 2
+type =”。
+finishC
+pre 5,0=\uD83D\uD83D\uDE00,0=x\uD83D
+voice 3,0=文a\uD83D,8=
+pre -1,0=文a\uD83D,8=a
+voice 1,0=,0=中
+appDrop
+put =bx 3
+around 0 2 = 0
+sel -1 0
+late
+new =文\uD83D文\uD83D\uDE00bb 5 1
+type ="
+report
+voice 4,8=\uD83D\uDE00b。,8=
+pre 3,0=\uD83Db,8=\uD83D
+pback
+around 2 1 =\uDE00a 1
+type =＂
+voice 3,8=x\uD83D\uDE00
+put =b 1
+around 1 1 =\uD83D\uDE00b 0
+back 1 0
+appSelect 0 3
+voice 0,8=中,0=
+appSelect 1 5
+report
+pre 1,8=中,0=
+report
+back 1 0
+sel 2 3
+pre 7,0=文\uD83D\uDE00\uD83D,0=\uD83D\uDE00\uD83D
+type =‘
+restart 0
+voice 7,0=文\uD83D\uDE00\uD83D,0=\uD83D\uDE00\uD83D
+back 1 0
+new =a\uDE00中 0 1
+put =中xxb文a -1
+put = 2
+report
+from 5 1
+put =\uD83Da。。\uD83D\uDE00a -1
+leave 0
+put =文\uD83D 0
+put =\uD83Da。xa 2
+appSelect 12 2
+from 8 13
+fails -
+del 1 0 0
+restart 1
+late
+put =\uD83Da文。\uDE00b\uD83D 1
+fails 0
+report
+put =\uD83D中\uDE00\uD83D\uD83D\uDE00中。 -1
+fails 5
+fails 0
+put =中 1
+fails 0
+put =x\uD83D\uDE00\uD83D中abb\uD83D 1
+fails 3
+new =文文 1 1
+put =\uD83D\uDE00x\uD83D\uDE00。\uD83D\uDE00\uDE00\uDE00 2
+put =x\uD83D。\uD83D\uDE00\uD83D\uDE00 1
+fails 5
+appSelect 5 16
+reveal null
+fails 5
+jump 5 10 19 2
+fails 0
+fails 0
+put =x 1
+put = 3
+fails 3
+finishC
+report
+put =\uD83D\uDE00b中a\uDE00bx 0
+appSets =文xx。
+fails -
+put =中\uD83D文 -1
+fails 0
+vrestart 1 4 5
+offset 1 2
+jump 5 8 8 -1
+pre 1,8=文
+fails -
+new =文。。文 4 1
+restart 0
+del 1 2 1
+avail 1
+report
+from 2 0
+appSelect 3 0
+appReplace 0 0 =
+stash
+type =“
+appSelect 2 3
+type =＂
+back 1 0
+report
+report
+voice 2,0=b,8=x
+type =。
+leave 0
+type =”
+appReplace 1 1 =x\uDE00
+del 0 1 0
+report
+voice 0,0=b
+code 1,0=b
+record -1
+new =b中\uDE00 3 0
+stash
+appSets =xb\uD83D\uDE00\uDE00文\uDE00
+del 2 0 0
+stash
+report
+pcommitted =)a。 1 1
+pre 0,8=,8=
+stash
+stash
+stash
+report
+code 6,8=。a,8=\uDE00\uD83D\uDE00\uDE00
+late
+code 2,8=\uD83D,0=x
+type =」
+report
+appSelect 6 12
+pre 1,0=\uD83D\uDE00。\uD83D
+appSelect 5 1
+pre 0,8=
+appSelect 1 1
+voice 0,8=
+late
+late
+new =xx 1 1
+drops 0
+avail 1
+put =a -1
+avail 1
+appSets =a中中
+put =。\uD83D。 3
+record 2,8=。\uD83D\uDE00
+leave 0
+appSets =。
+restart 1
+around 0 2 =b\uD83D -1
+vrestart 1 0 1
+code 2,0=文中
+type =　
+stash
+report
+report
+voice 0,8=\uD83D\uDE00
+pre 3,8=\uD83D\uDE00中
+pre 3,8=\uD83D\uDE00中
+delsel
+avail 1
+pcommitted =。「 0 4
+voice 3,8=\uD83D\uDE00中
+new =文\uD83D\uDE00 2 1
+fails 5
+fails 3
+code 1,8=ba中,0=。\uD83Dx
+put = -1
+appReplace 0 0 =b\uD83D\uDE00a
+reveal 0
+fails 5
+put =中。文 3
+report
+around 2 0 =\uDE00\uDE00 0
+put = 2
+avail 0
+fails 5
+put =\uD83D 1
+restart 0
+put =。a 3
+appSelect 7 0
+report
+report
+vrestart 0 2 2
+fails -
+fails 5
+put =x中\uD83D\uDE00b 1
+report
+new =ax。 1 1
+report
+leave 1
+type =a
+report
+code 3,0=,0=x\uD83D\uDE00
+report
+code -1
+cancel
+report
+report
+put =\uD83D\uDE00文\uD83D\uD83D\uD83D\uDE00xa 0
+fails 0
+put = 3
+offset 1 2
+report
+fails 0
+report
+report
+fails 3
+appReplace 8 8 =
+put =bx\uD83D\uDE00中 3
+fails -
+put =\uDE00\uD83Dax 3
+type =(
+new =aa\uD83Da 1 1
+del 2 2 0
+report
+stash
+code 0,0=
+record 2,0=\uDE00,0=a
+pre -1
+code 1,8=文x
+code 3,8=x中\uD83D
+cancel
+pre 5,8=x中\uD83D\uD83D\uDE00
+voice 5,8=x中\uD83D\uD83D\uDE00
+pre 5,8=x中\uD83D\uD83D\uDE00
+appSelect 3 6
+stash
+from 6 2
+on 0
+vrestart 0 5 4
+report
+report
+type =」
+snap 1
+sel 1 2
+finishC
+late
+new =b\uDE00b 1 1
+del 2 1 0
+report
+appSelect 0 1
+pback
+from 1 1
+appDrop
+offset 1 2
+report
+report
+del 2 0 1
+voice 2,8=a\uD83D
+restart 0
+back 1 0
+appSelect 0 0
+put = 3
+late
+vrestart 0 1 2
+record 1,0=a,0=
+appDrop
+around 0 2 =\uD83Db。 -1
+restart 1
+report
+resetC
+appReplace 1 3 =
+new =\uDE00 1 0
+report
+appSelect 1 1
+offset 0 2
+report
+code 0,0=\uD83D\uDE00\uD83D
+appSets =中。
+appSelect 0 0
+around 0 2 =中x 1
+stash
+stash
+code -1
+pre -1,0=,0=文
+report
+code 1,0=,0=文
+put =\uD83D\uDE00 0
+appReplace 2 4 =。\uD83D\uDE00
+code 2,0=,8=ax
+put =\uD83D -1
+code 3,8=中,8=\uD83D\uDE00
+quiet back 1 0
+report
+pre 2,8=\uD83D,8=\uD83D\uDE00
+jump 7 3 2 9
+code 2,8=\uD83D,8=\uD83D\uDE00\uD83D
+new =b\uDE00。\uD83D\uDE00a 2 1
+pback
+report
+report
+back 1 0
+appReplace 5 5 =b\uD83Dx
+type =(
+pre 1,8=x
+back 1 0
+del 1 1 1
+pback
+avail 1
+appReplace 6 11 =\uDE00x
+offset -2 0
+type =(
+report
+type =(
+pback
+report
+back 1 0
+type =“
+report
+type =‘
+pback
+pre 2,8=\uD83D\uDE00bb,8=。b
+new =中\uD83D\uDE00中\uDE00a 6 0
+report
+put =文 0
+pre -1,8=中,8=
+acode null
+vrestart 0 8 4
+back 0 0
+around 1 0 =x 2
+around 0 1 =\uDE00 0
+put =b\uD83D\uDE00 0
+resetC
+finishC
+vrestart 1 10 7
+appReplace 1 4 =\uDE00x
+appReplace 2 2 =\uDE00文
+appSelect 2 5
+report
+quiet sel 8 9
+back 0 0
+appSelect 6 9
+restart 1
+jump 7 8 6 3
+sel 8 6
+drops 0
+record 2,0=\uDE00b
+new =文\uD83D\uDE00。bxx 6 0
+report
+report
+type =”
+pback
+pback
+back 1 1
+type =)
+sel 2 7
+pback
+type =)
+record 0,0=,8=
+stash
+from 2 2
+vrestart 0 0 0
+voice 2,8=\uD83D\uDE00
+type =“
+report
+back 0 0
+appSelect 3 9
+type =)
+pback
+appSets =\uDE00b\uDE00\uD83Dx
+code 6,0=ab,0=\uD83D\uDE00。x
+report
+new =x 0 0
+back 1 1
+code 4,0=a\uD83D\uDE00\uD83D
+appSelect 4 1
+vrestart 0 5 4
+appDrop
+code 5,0=a\uD83D\uDE00\uD83D文
+pback
+code -1,8=中
+appSelect 3 3
+appSelect 3 0
+code 2,0=\uD83D\uDE00,8=
+type ="
+appSelect 2 2
+code 1,0=,8=\uDE00
+code 1,0=,8=\uDE00\uDE00
+stash
+code -1,8=a
+appSelect 3 0
+sel 2 5
+pback
+code 2,0=中,0=文
+acode null
+code -1
+code 4,8=ab中,8=\uD83D\uDE00\uDE00
+new =x。b\uDE00 0 1
+put =\uD83D\uD83Dxxb 0
+sel 7 8
+leave 1
+report
+cancel
+put =x 1
+fails 0
+code 3,0=\uD83D,8=\uD83Dx
+leave 1
+fails 3
+put = -1
+fails -
+restart 1
+report
+report
+put =x中\uDE00。\uDE00 -1
+fails 0
+jump 14 11 4 0
+fails -
+report
+report
+put =文 1
+report
+type =　
+new = 0 0
+stash
+report
+stash
+stash
+stash
+late
+appSelect 0 0
+code 4,8=\uDE00x,0=\uD83D\uDE00
+back 1 0
+report
+code 0,0=。中
+pcommitted =)a”。 1 0
+back 1 0
+pre 3,8=\uD83D中,8=文
+code 4,8=\uD83D中,8=文文
+report
+bcode =
+stash
+del 1 0 0
+code 1,0=a\uD83D\uDE00a,0=
+report
+put =b。 0
+jump 3 3 3 -1
+report
+new =a中 1 1
+finishC
+put =ab -1
+voice 5,8=\uDE00\uDE00,0=b\uDE00b
+report
+from 4 0
+type =”。
+vrestart 1 4 0
+type =　
+appSelect 0 4
+pre 0,8=
+del 1 1 1
+voice 1,0=\uDE00
+offset 2 1
+appDrop
+back 0 0
+appSelect 0 1
+appSelect 1 0
+snap 0
+acode =a
+drops 0
+type =’
+drops 0
+report
+back 1 0
+new =bxx\uD83D\uDE00\uDE00 5 1
+offset 1 0
+avail 1
+appSelect 6 6
+put =\uD83D中 3
+delsel
+sel 5 7
+del 0 2 1
+quiet sel 4 2
+report
+fails -
+back 1 0
+put =x\uD83D 2
+changing
+del 1 1 1
+appSelect 5 2
+from 5 6
+appDrop
+fails 0
+put =\uD83D\uDE00b\uDE00\uDE00。 1
+fails 5
+sel 5 5
+around 2 2 =文中 -1
+report
+put =\uD83D文 3
+new =\uDE00\uD83D。 1 1
+leave 1
+report
+type =‘
+report
+around 1 2 =a 0
+jump 0 0 2 2
+report
+code 3,8=a,0=\uDE00a
+pcommitted =’‘ 1 0
+type =’
+type =‘
+type =“
+type =”
+type =‘
+pre -1
+type =’
+restart 0
+back 1 0
+cancel
+sel -1 0
+late
+report
+finishC
+type =)
+new = 0 1
+type =)
+put =a\uDE00文 3
+cancel
+type =)
+report
+back 1 0
+stash
+pback
+back 1 0
+type =”
+voice 2,0=中。
+delsel
+type =“
+pre 2,0=中。
+leave 1
+back 1 0
+type =”
+appReplace 0 3 =文b\uDE00
+type =’
+pback
+report
+pback
+appSets =b
+pre 1,8=a
+new =\uDE00\uDE00\uDE00\uD83D 3 0
+appSelect 0 4
+code -1
+code -1
+vrestart 1 4 0
+code 3,0=文中x
+code -1
+stash
+restart 1
+code -1,0=
+code 0,0=\uDE00。,0=
+appSelect 2 2
+appSets =\uD83D\uDE00a
+quiet sel 3 0
+report
+code -1
+report
+report
+code -1
+type =＂
+restart 1
+code 0,0=b\uD83D,0=。\uD83D\uDE00中
+back 1 0
+offset -1 -2
+around 2 1 =\uD83D\uD83D\uD83D\uDE00 0
+new =。。\uD83D\uD83D\uDE00\uDE00 5 1
+voice 1,0=\uD83D
+delsel
+jump 0 -1 1 4
+restart 1
+stash
+code 1,0=。
+appSets =\uD83D\uDE00a。\uDE00x
+pcommitted =＂a 1 4
+finishC
+put = -1
+type =a
+offset 1 2
+put = 0
+appSets =\uD83Da
+jump 1 0 -1 3
+appSelect 2 0
+delsel
+voice 1,0=b
+code 1,0=b
+back 0 1
+drops 0
+put = 2
+around 2 1 =文x 0
+bcode null
+new =。中 2 1
+report
+record 5,8=中a,0=xba
+code 1,8=中a,0=xba
+finishC
+del 2 1 1
+appSelect 0 0
+around 1 2 =文 -1
+cancel
+snap 1
+report
+appSelect 1 1
+appSelect 1 0
+report
+around 2 0 =b中\uDE00 1
+acode null
+pre 0,0=x
+pre -1,0=x
+appSets =a中
+stash
+from 0 0
+pre -1
+late
+appSelect 2 1
+vrestart 0 2 -1
+new = 0 1
+fails -
+pre 0,8=
+judge
+fails -
+put =。\uD83D\uDE00a文x 0
+report
+put =b 1
+report
+put =x文\uDE00\uD83D中。x -1
+fails 5
+report
+pforget
+fails -
+record 2,0=\uD83D\uDE00。
+put =\uDE00\uDE00中b -1
+put =\uDE00b中 0
+inline 1
+fails 5
+fails 0
+fails 0
+offset 0 -1
+fails 5
+vrestart 0 19 -1
+report
+new =\uDE00x中 1 0
+report
+report
+put =\uD83Dx\uDE00 3
+pback
+report
+delsel
+voice 1,8=。
+type =‘
+type =“
+late
+pback
+pre 4,0=\uD83D,0=\uD83D中文
+stash
+report
+report
+report
+report
+pre -1
+report
+type =”
+appDrop
+put = 1
+report
+report
+new = 0 1
+code 1,8=a
+pre 1,8=aa
+appSelect 2 1
+late
+stash
+report
+report
+report
+pcommitted =)　 0 2
+appSelect 1 2
+code 2,8=aa
+late
+code 0,0=,8=
+code 3,8=aa\uDE00
+report
+code 0,0=
+code 1,8=aab
+back 0 0
+report
+code 4,8=a,0=\uD83D\uDE00文
+appSelect 1 2
+voice -1
+jump 1 2 1 2
+vrestart 1 -1 2
+new =。中 2 1
+fails -
+put =\uD83D\uDE00b文xx -1
+put =a 2
+code 1,8=文,0=
+finishC
+cancel
+vrestart 0 10 9
+appSelect 7 10
+report
+type =＂
+report
+put =中\uD83D\uDE00。b 1
+put =x 1
+delsel
+pre 3,0=aab,8=
+delsel
+put =x\uDE00 0
+jump 13 15 10 7
+snap 0
+put =文文x 1
+changing
+cancel
+put =文a\uDE00x中 3
+put =ba\uDE00xx。 -1
+new = 0 0
+report
+del 0 2 1
+report
+type =)
+pback
+late
+put = 3
+type =)
+voice 0,8=,8=
+back 1 0
+type =」
+type =‘
+avail 1
+back 1 0
+report
+delsel
+type =”
+back 1 0
+stash
+type =“
+back 1 0
+appSets =。。
+pback
+pback
+new =xxa 3 1
+report
+code 2,8=,0=中a
+late
+quiet back 1 0
+finishC
+code -1,0=文
+bcode null
+code 1,0=文
+back 1 0
+report
+late
+jump -1 1 2 2
+code 0,8=。,8=
+appReplace 0 1 =中\uD83D
+code 2,0=bx
+report
+code 4,8=b,0=xa中
+code -1
+around 0 0 =。 -1
+report
+leave 1
+back 1 0
+back 0 0
+voice -1
+new =\uDE00xa 0 0
+report
+pback
+back 1 1
+pback
+type =’
+type =《
+pback
+code 2,0=b。
+sel 1 0
+pback
+avail 0
+quiet back 1 0
+code 2,0=。a
+report
+back 1 0
+back 1 1
+pforget
+appDrop
+pre 4,8=bx,0=文b
+type =”
+type =(
+type =《
+put = 1
+type =”
+new =\uD83D\uDE00\uDE00。中 2 0
+type =’
+back 1 0
+put =\uD83Da 3
+around 1 2 =中\uDE00\uD83D\uDE00 -1
+back 1 0
+type =‘
+pback
+type =”
+back 1 0
+code 3,0=中文\uD83D
+restart 1
+type =’
+type =(
+pback
+code 3,8=\uDE00\uDE00文
+restart 0
+pback
+stash
+type =‘
+report
+pre 4,8=\uD83D\uDE00b\uD83D
+pre 1,0=\uDE00
+type =(
+late
+new = 0 1
+appSelect 0 0
+vrestart 0 1 1
+fails 0
+put =中。中 1
+snap 0
+put = 0
+put =bb\uD83D\uDE00\uD83Da\uDE00文b -1
+type =　
+report
+put =ab。a\uDE00文文 2
+report
+appSelect 0 0
+offset -2 2
+restart 0
+put = 3
+report
+del 2 0 0
+fails 5
+report
+put =中 -1
+jump 2 2 -1 0
+type =)
+cancel
+put =\uD83D\uDE00bxabb\uD83D 3
+new =\uD83Db。\uDE00 4 1
+code -1,0=,8=文\uD83D
+fails 3
+back 1 0
+type ="
+offset 1 2
+type ="
+back 1 0
+record -1,0=,8=
+voice 6,0=a\uD83D,8=。文\uD83D\uDE00
+appSets =b\uD83D
+code 4,0=a\uD83D,8=。文\uD83D\uDE00
+back 1 0
+report
+pback
+stash
+late
+back 1 0
+avail 1
+quiet put =b。 -1
+from 2 4
+acode =x
+offset 0 2
+delsel
+appSets =
+new =\uD83Da\uDE00b\uDE00b 0 1
+avail 1
+pback
+back 1 0
+pback
+type =’
+leave 1
+voice 1,8=中bx
+back 1 0
+voice 0,8=
+report
+type =’
+pback
+pback
+code 5,0=文\uDE00文,0=a中
+type =‘
+appDrop
+restart 0
+code -1,0=,0=
+type =(
+type =(
+back 1 0
+back 1 0
+appSets =中\uDE00bb中中
+pre 1,8=x
+new =a 1 1
+report
+vrestart 1 -1 1
+put =\uDE00b 3
+type =「
+put =中\uD83D\uD83D\uDE00 3
+report
+from 4 2
+code 4,8=。\uD83D\uDE00文
+bcode =。文
+late
+appSelect 2 6
+put = 1
+report
+report
+report
+code 1,0=\uDE00。\uDE00
+restart 1
+appDrop
+from 4 2
+stash
+code 1,8=\uD83D
+code -1,0=中。
+report
+tick 810
+new =x 1 0
+vrestart 1 2 -1
+appSets =\uD83D\uDE00\uD83D\uDE00a\uD83D\uDE00
+appSets =\uD83D\uDE00\uD83D\uDE00
+put = 2
+code 3,8=,8=文xx
+del 1 0 1
+back 0 0
+put = 2
+back 1 0
+quiet put =\uDE00 -1
+late
+type =a
+on 0
+appSelect 0 1
+type =a
+offset -2 0
+report
+code 1,0=,0=。b
+report
+type =。
+vrestart 0 2 -1
+appSelect 0 1
+sel 1 2
+pre 1,0=\uD83D,0=x\uDE00
+new =\uDE00ba\uDE00x 1 0
+report
+appDrop
+pback
+type =‘
+report
+code 0,8=x\uD83D\uD83D
+jump 1 2 1 6
+type =)
+quiet sel 1 0
+avail 0
+type =)
+type =”
+type =”
+type ="
+pre 4,0=\uDE00\uD83D\uDE00b
+restart 1
+type =“
+type =)
+pre -1
+code 0,8=
+sel 6 5
+pforget
+report
+sel 4 0
+new =b\uDE00\uD83D文 4 0
+around 1 0 =。\uD83D\uDE00 -1
+appReplace 0 6 =\uD83Dx
+report
+report
+appSets =文
+code -1
+bcode =中\uDE00
+put = -1
+report
+appReplace 1 1 =x
+code 4,8=a文中,0=b
+code 4,8=a文中,0=b
+code -1
+code -1
+late
+code 2,0=中b
+code 1,0=a
+code 1,0=a
+code 1,0=a
+stash
+put = 2
+appSelect 1 0
+vrestart 1 -1 1
+appSelect 1 2
+new =a\uD83D 2 1
+back 1 0
+cancel
+avail 1
+late
+report
+appReplace 0 2 =\uDE00\uD83D\uDE00\uD83D
+late
+code 2,8=文。
+appSelect 1 5
+report
+code 2,0=中文
+code -1,8=b\uD83D\uDE00a,0=x中中
+report
+code -1,8=\uDE00\uD83D
+report
+around 1 1 = 0
+code 0,0=a\uDE00\uDE00,8=
+jump 2 3 0 1
+appSelect 0 0
+put =x文\uD83D -1
+appSelect 6 2
+code 2,8=文b文,8=x
+appSelect 1 0
+stash
+new =文a。a\uD83D 0 0
+report
+pre 5,8=。\uD83D中,0=\uDE00\uD83D
+fails 3
+report
+fails 0
+report
+fails 5
+cancel
+cancel
+put =\uD83D中 -1
+put =。。\uD83D\uDE00\uD83D。 -1
+put =a\uDE00\uD83D\uDE00 1
+leave 0
+fails 0
+report
+report
+report
+leave 1
+code 5,8=中\uD83D,0=。文\uDE00
+avail 1
+quiet sel 21 6
+offset 0 1
+report
+quiet del 1 0 1
+new =b 1 1
+sel -1 0
+put =\uD83D中文\uD83Dx\uD83Dx 1
+appSelect 4 2
+voice 5,8=x\uDE00,8=x\uD83D\uDE00
+fails 0
+fails 0
+fails 0
+voice 5,8=x\uDE00,8=x\uD83D\uDE00x
+record 1,8=x\uDE00,8=x\uD83D\uDE00x
+restart 0
+put = 1
+put =\uDE00中bb中 3
+fails -
+offset -2 -1
+appReplace 3 6 =\uD83D\uDE00文b
+del 0 1 0
+put =中。\uD83D\uDE00。bax 0
+report
+fails 0
+fails 3
+back 1 0
+appReplace 12 13 =文
+put =中\uD83Db中xb 1
+put = 2
+new =\uD83D\uDE00 0 1
+around 0 1 =。x 1
+pre 1,0=。
+vrestart 1 3 3
+fails -
+put =中\uD83D\uDE00文a\uD83D。文\uD83D\uDE00 3
+put =中\uD83D文x。 0
+restart 0
+put = 2
+fails 0
+voice 2,0=x,0=x
+report
+offset -2 0
+report
+report
+put =。 0
+put =文文中 1
+appReplace 19 19 =
+report
+report
+fails 3
+voice 0,8=中\uD83D\uDE00
+leave 1
+pre 3,0=\uD83D\uDE00\uD83D
+report
+new = 0 1
+late
+bcode =\uD83D\uDE00x
+appSets =文bb。。
+put =\uDE00 0
+changing
+appSelect 6 1
+appSets =中b\uDE00b
+report
+appSelect 3 0
+pcommitted =「”。 1 2
+put = -1
+report
+appSelect 1 0
+report
+vrestart 0 -1 2
+appSelect 0 1
+around 0 1 =a中 1
+code 3,0=\uD83D\uDE00a
+late
+appDrop
+stash
+record 1,0=\uD83D\uDE00a
+code 1,0=\uD83D\uDE00。,0=
+code -1,0=\uD83D\uDE00。,0=
+new =文b中b\uDE00\uD83D 5 0
+report
+stash
+stash
+report
+pre 1,8=a
+pre -1,8=a
+back 1 0
+code -1,0=
+code 2,0=x文,0=
+finishC
+finishC
+stash
+late
+code -1,8=bx\uDE00
+put =x\uDE00 2
+report
+late
+late
+report
+report
+late
+appSelect 8 9
+back 1 0
+code 3,0=,8=bb文
+new =xx\uD83D\uDE00\uD83D\uD83D\uDE00 7 1
+report
+around 0 1 =\uD83D\uDE00。 2
+record 0,0=
+report
+finishC
+report
+pback
+report
+type =”
+type =)
+report
+back 1 0
+put =文 0
+report
+pre 2,0=中b文,8=
+quiet sel 5 10
+type =‘
+bcode =中x
+del 0 2 1
+offset -1 2
+leave 1
+back 1 0
+pback
+report
+new =b。 1 0
+stash
+code 3,8=xax
+report
+around 0 0 =\uD83D\uDE00 2
+put =。 0
+put =文 1
+report
+appSelect 3 4
+finishC
+code 5,0=b,0=x\uD83D\uDE00\uDE00
+type =)
+from 4 2
+report
+late
+back 0 0
+snap 1
+late
+code 2,8=\uD83Db
+resetC
+late
+appReplace 10 11 =\uDE00\uDE00
+code 1,8=x\uD83D\uDE00
+code -1
+code 6,8=。a中,8=\uD83D\uDE00\uDE00
+new =x中b中\uD83D 5 1
+sel 0 2
+report
+pre -1
+report
+report
+put =\uD83Da文a -1
+fails -
+record -1
+fails 5
+report
+report
+fails 0
+put =。文\uD83D\uD83D\uD83D\uDE00 -1
+fails -
+pre 1,0=,8=。文
+late
+report
+fails 3
+back 1 1
+report
+pre -1,8=中\uDE00,8=中
+back 0 0
+vrestart 0 12 -1
+put =\uDE00ba\uDE00a\uD83D\uDE00a 1
+new =xaxaa\uD83D 6 1
+report
+late
+pre 2,8=\uD83D\uDE00
+type =　
+cancel
+report
+appDrop
+delsel
+appReplace 8 8 =b。。
+vrestart 0 8 0
+fails -
+code 2,8=\uD83D\uDE00
+late
+report
+voice -1,0=,0=
+pre 2,0=文\uDE00
+voice 2,0=文\uDE00
+pre 1,0=文\uDE00
+voice 3,0=。\uD83D\uDE00,8=
+pre 4,0=。\uD83D\uDE00,8=中
+put =\uD83D\uD83D\uDE00b 2
+report
+code 3,0=\uD83D\uD83D。
+report
+new =文\uD83D\uDE00bx 4 0
+avail 0
+appSelect 4 3
+back 1 0
+back 1 0
+type =“
+back 1 0
+back 1 0
+back 1 0
+vrestart 0 0 -1
+pre 0,8=\uDE00b
+quiet put =\uD83D\uDE00\uD83D。 -1
+code 0,8=,8=
+finishC
+code 5,8=中。,0=\uD83D。b
+type =”
+appDrop
+type =‘
+pback
+voice 0,0=。
+report
+record 3,8=。x。
+report
+back 1 0
+back 1 0
+new =中 0 1
+report
+appDrop
+back 1 0
+pback
+put = -1
+pback
+pre -1
+snap 0
+report
+pback
+vrestart 1 -1 0
+leave 1
+restart 0
+report
+jump 2 1 2 -1
+stash
+stash
+sel 0 1
+pback
+report
+back 1 0
+report
+offset 0 -1
+pre 1,0=x中
+new =中文文\uDE00 3 1
+type =‘
+type =　
+type =”
+restart 0
+around 0 2 =\uDE00文x 1
+appSelect 6 0
+type =”
+del 0 0 0
+type =’
+appDrop
+pback
+delsel
+avail 1
+put =\uDE00 0
+appSelect 1 1
+type =(
+back 1 0
+put =xx文 -1
+pre 0,8=
+type =‘
+report
+jump 3 1 4 -1
+report
+code -1,0=,0=
+new =\uD83D。文\uD83D 1 0
+sel -1 3
+put =\uD83Dx 3
+report
+pforget
+leave 1
+type =(
+voice -1,8=,8=中\uD83D\uDE00
+report
+resetC
+cancel
+back 1 0
+code 3,0=,0=\uD83Daa
+type =(
+report
+pback
+cancel
+appSets =\uD83D\uDE00
+pre 0,0=。,8=文中
+avail 0
+back 1 0
+voice 3,0=。,8=文中
+finishC
+back 1 0
+type ="
+new =\uD83D\uDE00中 1 1
+back 1 0
+leave 1
+pback
+pre 2,0=\uDE00b
+back 1 0
+cancel
+sel 2 4
+voice 0,8=
+code 1,0=x,8=
+pre 0,8=,8=
+type =“
+back 1 0
+report
+appSelect 2 0
+report
+report
+pback
+pback
+avail 0
+quiet del 1 0 1
+pre 2,8=\uD83D\uD83D,8=
+put =b 1
+type =“
+stash
+new =bbbaa 4 1
+put =\uD83D\uD83D\uD83D中文\uDE00 -1
+restart 0
+put =中\uD83D\uDE00\uD83D\uDE00\uD83D\uD83D\uDE00 1
+report
+report
+report
+fails -
+leave 1
+put =\uD83D\uDE00\uDE00 2
+appSelect 2 19
+report
+report
+finishC
+pre 1,8=x,8=文
+fails -
+put =中\uDE00\uD83D\uDE00ab\uD83D\uDE00 0
+report
+report
+report
+fails -
+fails 5
+late
+report
+put =\uD83D\uDE00中中 -1
+new =。x中a 0 1
+put = 1
+stash
+late
+pre -1
+code 3,0=aa\uD83D,0=\uDE00
+stash
+avail 0
+late
+pre 3,8=。中中
+appSelect 7 0
+appSets =
+drops 0
+record 3,0=,0=文\uDE00x
+code 3,0=,0=文\uDE00x中
+code 3,0=,0=文\uDE00x
+late
+pre 3,0=,0=文\uDE00x
+leave 0
+code 4,0=,0=文\uDE00x。
+put = -1
+code 1,0=,0=文\uDE00x
+report
+jump -1 -1 -1 0
+code 3,0=,0=\uDE00中\uD83D
+new =b 0 1
+cancel
+leave 0
+stash
+back 0 0
+record 2,8=x文,8=
+put =。文 0
+appSelect 3 1
+record 5,0=\uD83D\uDE00\uD83D,8=x\uD83D\uDE00
+appSelect 0 0
+put =文\uDE00\uDE00 3
+pback
+late
+restart 0
+appSets =xxxa\uD83Dx
+type =‘
+back 1 0
+report
+record 0,8=\uDE00\uD83D
+offset 0 2
+jump 6 8 0 -1
+acode =中中中
+vrestart 0 5 2
+back 1 0
+put =xx\uD83D\uDE00 3
+new =\uD83D\uDE00b。 0 1
+put = 3
+fails 3
+report
+report
+report
+report
+fails -
+put =a 1
+late
+del 1 1 0
+fails 5
+put =\uD83D\uDE00\uDE00bbba。中 1
+put = 1
+appSets =。
+put =\uD83D\uDE00b 3
+fails 0
+pback
+code 2,8=。文\uD83D\uDE00
+fails 5
+report
+appSelect 7 2
+type =)
+stash
+report
+new =xaa 3 0
+jump 1 2 1 1
+put =xa -1
+quiet sel 2 5
+record 0,8=
+report
+put =文a文 2
+pre 0,8=\uDE00,8=\uD83D\uDE00
+back 1 0
+pback
+back 1 0
+around 0 0 =文中 -1
+type =“
+back 1 0
+type =‘
+report
+sel 8 8
+around 1 2 =\uD83D 2
+bcode =中\uD83D
+restart 0
+type =“
+type =(
+type =‘
+pback
+pback
+new =ax文 2 1
+delsel
+stash
+quiet sel 2 3
+type =)
+voice 3,0=文\uDE00,8=b
+leave 1
+report
+appReplace 2 2 =
+quiet del 1 0 1
+appSelect 0 1
+resetC
+report
+pre 0,8=中
+del 1 2 0
+back 0 0
+put =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00 0
+put = 1
+type =(
+avail 1
+appSelect 1 5
+pre 0,8=
+report
+pre 3,0=,8=b。x
+finishC
+new =xx\uDE00 2 0
+back 0 0
+report
+code 0,0=,8=x文
+from 1 4
+pforget
+appDrop
+appSets =
+put =aba 0
+report
+report
+put =xxb\uD83D\uDE00 -1
+fails -
+code 3,0=\uDE00文\uD83D
+put =\uD83D\uDE00bb\uD83D\uDE00。x中。 -1
+report
+back 1 1
+offset 1 -2
+jump 0 19 11 8
+put =文\uD83D中文\uDE00\uD83D\uDE00\uD83D 0
+report
+appReplace 9 15 =\uD83D\uDE00a
+report
+voice 4,0=\uDE00,0=文\uD83D\uDE00\uD83D
+record -1
+new =\uDE00a中bbx 1 0
+quiet sel 1 0
+appSelect 5 4
+appSelect 6 3
+code 3,8=文文。
+voice 3,8=文文。
+appSelect 4 6
+report
+code -1,8=文文。b
+late
+appSelect 4 3
+late
+offset -1 0
+code 5,0=文\uD83D\uD83D,8=\uDE00xx
+report
+pcommitted =“‘ 0 1
+appSelect 3 1
+appSelect 6 2
+code 1,8=,0=。
+appSelect 3 6
+late
+put =b 3
+code -1,0=a
+code 0,0=a
+appReplace 4 5 =\uD83D\uDE00
+new =\uD83Dx\uD83D 0 1
+del 0 0 1
+bcode null
+acode null
+late
+voice 3,8=a,8=bb
+put =a文中文 1
+report
+put =中b\uD83D -1
+appReplace 9 10 =
+put =xx\uD83D。文\uD83D\uDE00 0
+changing
+put =b 1
+jump -1 7 12 2
+voice 1,8=x中,8=
+put = 1
+report
+put =\uD83D 2
+offset 1 1
+fails -
+quiet sel 4 15
+fails 3
+put =a 0
+put =\uDE00。 -1
+back 1 1
+new =文 0 1
+type =「
+appSelect 1 1
+code 0,0=bx
+record 4,0=bx\uD83D\uDE00
+del 2 2 0
+late
+back 1 0
+cancel
+snap 1
+del 2 1 1
+code -1,8=x
+put =中。\uD83D 1
+code 4,0=\uD83D\uDE00\uDE00,0=。
+stash
+quiet del 1 0 1
+report
+cancel
+code 4,0=\uD83D\uDE00\uDE00,0=。
+report
+code 4,0=\uD83D\uDE00\uDE00,0=。
+code 4,0=\uD83D\uDE00\uDE00,0=。
+back 1 1
+code 3,0=文中a
+jump 5 8 -1 5
+new =x 0 1
+leave 1
+appSelect 1 0
+record 2,0=,0=x\uDE00
+appReplace 0 1 =\uD83D
+report
+leave 0
+quiet sel 1 0
+put =ab中 1
+late
+back 1 0
+restart 0
+code -1,0=
+report
+voice 1,8=xa
+jump 2 1 1 6
+back 0 1
+appReplace 1 1 =b\uD83D\uDE00
+code 1,0=x,8=
+appSelect 8 1
+pre 1,0=x,8=
+pcommitted =」＂ 1 8
+type =　
+appSelect 9 3
+back 1 0
+new =\uD83D\uD83D\uDE00中 2 1
+report
+put =\uD83Dab 0
+sel 1 7
+put =a 1
+report
+voice 0,8=
+cancel
+report
+put =中 2
+avail 1
+leave 0
+leave 0
+back 1 0
+type =(
+pre 0,8=
+put = 1
+back 1 1
+cancel
+report
+late
+sel 1 -1
+voice 3,8=ba\uD83D
+put =中中\uDE00 1
+back 1 0
+new =\uD83D\uDE00a 2 1
+appSelect 1 2
+stash
+put = 0
+pre 3,8=a,0=b中
+appSelect 2 2
+stash
+late
+pre 3,8=a,0=b中
+pforget
+appSelect 1 3
+appSelect 3 3
+report
+stash
+report
+fails -
+code 0,8=a,0=b中
+code 3,8=a,0=b中
+stash
+code -1,8=a,0=b中
+report
+report
+code 1,8=a\uD83Db
+stash
+appSelect 0 4
+new =\uD83D\uD83D\uD83D\uD83D\uD83D\uDE00 6 0
+type =”
+fails -
+sel 3 2
+put =。x 1
+pre 4,8=文b,0=。\uD83D\uDE00
+put = 0
+put =b文中 2
+pre 3,0=\uD83D\uDE00,8=\uDE00
+put =x -1
+put =文\uD83D\uDE00x 0
+code 0,8=a
+cancel
+report
+put =x\uDE00 2
+report
+late
+record 2,8=\uDE00a。
+report
+stash
+record 3,8=中\uDE00中
+appSelect 18 2
+finishC
+put =\uDE00a。 1
+delsel
+new =文。\uD83D 1 1
+fails 0
+put =a。\uDE00\uD83D\uDE00文 -1
+pre 3,0=b\uD83D\uD83D
+pre 0,8=
+avail 1
+appReplace 3 3 =\uDE00x
+put =文\uD83D 2
+put =a\uD83D\uD83D\uDE00xxx 3
+report
+appSelect 5 4
+report
+drops 0
+fails 3
+put =中文b。b 2
+put =。 -1
+around 2 1 =\uDE00b 1
+fails 0
+fails 3
+voice -1
+back 1 0
+fails 3
+pre -1
+report
+fails 5
+new =\uD83Dx\uD83D文\uD83Db 6 0
+code 2,8=。\uD83D
+delsel
+pre -1
+stash
+report
+appSelect 5 4
+vrestart 1 1 3
+report
+report
+appSelect 2 4
+pre -1
+back 1 0
+leave 0
+code 1,0=中\uDE00\uD83D\uDE00,8=。
+appSelect 4 3
+code 2,0=,8=中文
+record -1
+put =\uD83D\uDE00中文 3
+late
+offset 0 2
+appSelect 8 2
+code 6,8=中中,0=文中\uD83D\uDE00
+appSelect 1 1
+from 2 5
+new = 0 0
+back 0 0
+appSelect 0 0
+appSets =\uD83D\uDE00文中
+late
+sel 5 0
+code 3,0=x,8=\uD83D\uDE00
+report
+pcommitted =‘’ 0 7
+late
+offset 2 1
+jump 2 -1 2 4
+code 2,8=\uDE00x
+appSets =文x
+code -1,8=x中\uDE00
+avail 0
+back 1 0
+record -1,8=,0=
+late
+vrestart 0 2 3
+code -1
+report
+code 1,8=x文,8=
+del 1 2 1
+around 2 0 =b 2
+new = 0 1
+jump 1 -1 1 -1
+voice 0,8=
+type =“
+sel 2 -1
+delsel
+type =(
+cancel
+pre 0,8=\uDE00a,8=文
+type =“
+type =’
+pre 3,8=\uDE00a,8=文
+type =“
+pback
+type =‘
+back 1 0
+back 1 0
+report
+delsel
+pback
+pback
+type =’
+appReplace 5 5 =\uD83D
+back 1 0
+appDrop
+new =。xxx 4 1
+fails 5
+pre -1,8=
+jump 5 2 4 2
+type =)
+fails 0
+fails 5
+put =文axb 0
+report
+put =b\uD83D\uDE00 3
+type =“
+delsel
+put =。。\uD83D\uDE00\uD83D\uDE00x。\uD83D\uDE00 2
+leave 1
+avail 0
+fails 3
+vrestart 1 4 6
+report
+report
+fails 5
+fails 0
+report
+stash
+offset 1 0
+put =文x 2
+new =xb\uD83D\uDE00a 0 1
+late
+fails -
+fails 5
+fails 0
+late
+record 3,8=x。\uDE00,8=x
+report
+type =’
+quiet sel 1 3
+put =\uDE00 1
+pre 5,8=文。\uD83D,0=\uD83D\uDE00。
+fails 5
+put =x\uDE00\uD83Dx\uD83D\uD83D 0
+delsel
+put =a 2
+pre -1,8=
+put = 2
+pre -1,0=\uD83D\uD83D\uDE00
+code 0,0=\uD83D\uD83D\uDE00
+put =\uD83D\uDE00文。\uD83Dxb文 -1
+put =。a。中\uD83Db。 -1
+sel 9 17
+report
+put =。中\uD83D 0
+new =\uD83D\uDE00\uD83D 0 1
+stash
+quiet put = -1
+code 3,8=中aa,0=
+appSelect 1 3
+report
+code 0,8=
+appSelect 4 6
+voice 0,0=\uDE00
+report
+back 1 1
+put =中 0
+cancel
+report
+late
+code -1
+code 1,0=。,0=
+code -1
+appSelect 6 5
+report
+stash
+stash
+pback
+stash
+code 8,0=中x中,8=\uD83D\uDE00\uDE00\uD83D\uDE00
+new =中ab。 2 1
+type =」
+type ="
+back 1 0
+appSets =\uD83D\uD83Da文中
+put =中\uD83D -1
+type ="
+type =。
+record -1
+pback
+cancel
+pback
+cancel
+back 1 0
+type =)
+sel -1 1
+report
+report
+voice -1,8=\uD83D\uDE00,8=
+report
+offset -2 0
+report
+type =)
+back 1 0
+restart 1
+new =文\uD83D\uDE00\uDE00\uD83D 3 0
+appSets =\uD83Db\uDE00。\uDE00中
+judge
+report
+leave 1
+pre -1,0=\uDE00中
+back 1 0
+back 0 0
+type =‘
+type =’
+back 1 0
+code 0,8=
+report
+appSelect 4 5
+report
+back 1 0
+pback
+report
+type =‘
+type =”
+type =‘
+acode =
+back 1 0
+appSelect 3 4
+put = 3
+new =x 0 1
+report
+code 0,0=
+stash
+pback
+from 1 0
+back 1 0
+sel -1 0
+type ="
+pre 0,8=
+appReplace 0 2 =\uD83D\uDE00a中
+type =’
+back 1 0
+quiet sel 2 2
+back 1 0
+code -1
+pback
+pre 4,0=\uD83D\uDE00,0=\uD83D。
+pback
+back 1 0
+jump 4 3 -1 2
+from 2 2
+pforget
+pre 1,0=\uDE00,0=b中b
+pre 0,0=x,0=
+new =xbb。x 1 1
+pre 4,0=\uD83D\uDE00,0=\uD83Db
+report
+appSelect 6 7
+pre -1
+jump 2 2 2 7
+code -1
+pre 3,0=中a,8=a
+pre -1,8=文
+changing
+pre 1,8=文
+code 1,8=文
+voice -1
+from 5 6
+put =x 0
+report
+from 5 0
+avail 0
+quiet put =xbb -1
+voice 0,8=\uD83D\uDE00
+code 1,8=文
+report
+late
+pre 0,0=
+sel 1 2
+new =\uD83D\uDE00ba\uD83D\uDE00\uD83Dx 1 0
+back 1 0
+report
+tick 267
+pre -1
+resetC
+type =(
+pre 0,0=
+voice 2,8=\uD83D\uDE00
+cancel
+cancel
+type ="
+appSelect 9 4
+vrestart 0 -1 2
+leave 0
+vrestart 1 2 8
+leave 0
+record -1
+finishC
+put = 2
+from 4 3
+quiet back 1 0
+pre 0,0=
+vrestart 0 2 1
+from 4 2
+new =\uDE00\uD83Dx。 3 0
+finishC
+back 1 0
+put = 3
+code -1
+sel 4 2
+pre 3,0=\uD83D\uDE00a
+pre -1
+pre 1,8=b
+type =‘
+appSelect 5 3
+appSets =b\uD83D\uDE00\uD83D\uDE00x
+report
+type =　
+back 0 0
+appSelect 3 3
+code 2,8=x,0=。。文
+finishC
+type =。
+leave 0
+code 3,8=,8=xax
+appSelect 5 12
+restart 1
+back 1 0
+appSelect 12 9
+new =。\uD83D\uDE00 2 0
+late
+report
+type =a
+report
+appSelect 2 2
+voice 2,8=。b
+pforget
+pre -1
+late
+code 1,0=中\uD83D
+stash
+around 0 1 =\uDE00中。 -1
+report
+code -1
+put = 1
+restart 0
+appSelect 5 0
+put =bb\uD83D 3
+report
+code -1,0=
+put =。a 2
+appSelect 4 0
+code 7,0=。中\uD83D\uDE00,0=。\uD83Db
+pre 2,8=\uD83D。,8=
+new =a。\uDE00中 0 1
+report
+report
+back 1 0
+back 1 1
+appSets =中a文x中中
+fails 3
+report
+report
+resetC
+put =xa中xxa中x 1
+late
+put = 2
+sel -1 0
+report
+put =中 1
+report
+report
+put =\uD83D\uD83D\uDE00x\uD83D 0
+report
+report
+fails -
+appDrop
+quiet del 1 0 1
+report
+new =中a。中x 1 0
+code -1
+put =。a文b文中 0
+put =中中\uD83D\uDE00x\uDE00 3
+on 1
+fails -
+reveal 0
+put =文\uD83D\uDE00 0
+fails 0
+put =\uD83D 1
+code -1,0=
+restart 0
+report
+back 1 0
+fails 5
+put =\uD83D\uDE00x -1
+report
+fails -
+vrestart 1 19 17
+fails -
+pre 1,8=。
+late
+code 2,8=,0=\uD83D\uDE00
+report
+on 0
+new =。ab文。 0 1
+finishC
+put =b 1
+fails 5
+pre 0,0=中,8=
+put =\uDE00\uD83D\uDE00\uD83D\uDE00x文a\uD83D -1
+pre 2,0=。b
+acode =\uD83D\uDE00
+report
+pre -1
+fails -
+sel 1 16
+record -1
+put =\uDE00\uDE00b\uD83D\uD83D文b 0
+code 1,0=\uDE00,8=
+report
+fails 3
+voice 0,0=\uDE00,8=
+report
+restart 0
+appSelect 17 8
+appReplace 0 19 =
+appSelect 4 3
+fails -
+pback
+new =\uDE00x文 1 0
+sel 1 3
+report
+code 0,8=\uD83D。
+code 0,8=b,0=a文
+pre 3,8=,0=a\uDE00文
+stash
+code 2,8=。。中
+pre 3,8=,0=a\uDE00文
+quiet sel 4 3
+code 2,8=,0=a\uDE00文\uDE00
+finishC
+pre 5,0=\uD83D,8=\uD83D\uDE00中x
+code 5,0=\uD83D,8=\uD83D\uDE00中x
+code 2,8=文a\uD83D\uDE00
+appDrop
+report
+late
+report
+code 5,0=\uD83D,8=\uD83D\uDE00中xa
+stash
+pre 5,0=\uD83D,8=\uD83D\uDE00中x
+code 2,8=\uDE00\uDE00
+sel 4 8
+back 1 0
+new =文 1 0
+type =‘
+appSets =。\uD83D\uDE00\uD83D\uDE00x中\uD83D
+pre -1
+type =)
+report
+pback
+appReplace 7 8 =\uDE00\uDE00
+del 0 2 0
+pback
+report
+type =’
+pback
+type =’
+type =(
+report
+from 2 9
+report
+put =文 1
+back 1 0
+snap 0
+appDrop
+pback
+type =’
+type =’
+new =a。中。a中 0 0
+report
+vrestart 0 1 0
+appSelect 0 5
+vrestart 1 3 -1
+report
+voice 0,0=文a,0=\uD83D文
+delsel
+fails -
+fails 0
+put =文中 3
+appDrop
+appSelect 0 2
+fails 0
+put =。x文\uD83D\uDE00b 2
+put =xx。文a。 -1
+fails 5
+put = -1
+voice -1,0=,0=
+put = 0
+put =\uDE00文\uDE00a 1
+report
+fails 0
+code -1
+fails 3
+new =\uDE00中\uD83D\uDE00\uDE00a文 2 1
+code 0,0=
+code 4,8=\uD83D\uDE00\uD83D中
+code 4,8=\uD83D\uDE00\uD83D中
+stash
+appDrop
+pre -1
+report
+del 0 0 0
+appSets =\uD83D\uDE00b中。\uD83D
+appSelect 0 1
+report
+appSelect 3 0
+code -1,8=
+report
+stash
+pre 2,0=x\uDE00
+appSelect 4 3
+appReplace 2 5 =b中。
+type =’
+type =)a
+bcode =\uDE00\uDE00b
+stash
+acode null
+acode =\uDE00文
+new =a 1 0
+restart 1
+appSelect 1 1
+vrestart 1 -1 2
+type =”
+put = -1
+appReplace 1 1 =b\uDE00
+report
+put =\uD83D 1
+type =’
+voice 5,8=中,0=中\uD83D\uDE00b
+voice 5,8=中,0=中\uD83D\uDE00b
+vrestart 0 6 -1
+type =”
+from 7 0
+code -1,8=
+voice 3,8=\uDE00。,0=\uDE00文
+around 1 2 = -1
+appDrop
+quiet sel 0 0
+jump 1 0 -1 1
+delsel
+type =)
+pback
+report
+new =\uD83Dx。。bb 3 0
+from 3 3
+avail 0
+type =“
+pback
+type =’
+type =‘
+pback
+late
+jump -1 0 5 6
+type =(
+back 1 0
+quiet back 1 0
+report
+type =‘
+code -1,8=\uD83D\uDE00。中
+back 1 0
+put =\uD83D\uDE00 0
+report
+pre 2,8=,8=\uD83D\uDE00
+report
+pre 2,8=\uD83D。
+vrestart 0 7 7
+code 2,8=文文
+type =(
+new =\uD83Da\uD83D\uDE00\uD83D\uDE00b 6 1
+stash
+fails 3
+put =\uDE00a 0
+pback
+fails 3
+from 6 6
+report
+report
+put =bb\uD83D\uDE00x 3
+fails -
+report
+del 0 2 1
+fails 5
+fails 0
+avail 1
+report
+pre -1
+put =。\uD83D\uDE00 0
+report
+restart 0
+record 3,0=\uD83D\uDE00a
+put =xa。 0
+appSets =。bx中
+report
+new =b\uD83D 2 1
+put =\uDE00b。 1
+report
+from 0 5
+report
+put =\uD83D\uDE00\uD83D文中文x 0
+report
+back 1 0
+put =x中b\uD83Dx\uDE00文 1
+fails 5
+acode =。aa
+put =x\uDE00\uDE00 2
+put =中中 0
+record 2,0=文中文
+leave 1
+voice 3,0=文中文
+around 2 2 =\uD83D\uDE00\uD83D\uDE00 0
+fails 3
+appDrop
+fails 3
+avail 0
+appReplace 16 18 =\uDE00。a
+report
+pre 2,8=b。
+quiet sel 4 0
+new =文。\uD83D\uDE00\uD83D\uDE00 4 1
+fails 3
+fails 3
+put =b 0
+report
+leave 1
+cancel
+pre 5,8=\uD83D\uDE00,0=中中\uDE00
+from 2 9
+put =。b 3
+report
+del 0 0 1
+put =。a中\uDE00b文b -1
+avail 0
+report
+put =bba\uDE00文文。 1
+report
+put = 1
+put = 0
+put =文\uDE00\uDE00 2
+back 1 0
+appSets =中\uD83Dxa中。
+voice 0,8=\uDE00,0=a
+type =。
+del 1 0 1
+new =\uD83D 1 1
+put = 1
+appSelect 0 0
+stash
+back 0 0
+appSelect 1 1
+code 1,8=,8=x
+finishC
+from 2 0
+appDrop
+around 2 0 =文b\uD83D\uDE00 2
+report
+voice -1,0=\uD83D
+cancel
+stash
+stash
+delsel
+late
+late
+quiet sel 4 5
+stash
+fails 3
+jump 1 4 3 0
+code 2,0=中\uDE00
+from 4 4
+new =x 0 1
+report
+type =　
+avail 0
+offset -2 2
+back 1 0
+report
+report
+put =。\uDE00\uDE00 1
+offset 1 0
+around 2 0 =\uD83D\uDE00\uDE00a 0
+pback
+report
+type ="
+appSelect 1 1
+pback
+around 1 2 = 0
+back 1 0
+pback
+back 1 0
+back 1 0
+type =“
+report
+restart 1
+type ="
+new =b\uDE00文中。a 0 0
+delsel
+voice -1
+avail 1
+stash
+acode null
+pre -1,0=,8=\uDE00\uDE00
+from 8 4
+type =“
+type =‘
+changing
+put =\uD83D\uDE00 2
+appSets =中\uD83D\uD83Dx\uD83D\uDE00
+jump 2 3 2 5
+pforget
+put = -1
+del 0 1 1
+code 0,8=\uD83Dbb
+voice 1,8=\uD83D\uDE00。中,0=
+pre 3,0=\uD83D\uD83D\uDE00\uD83D,0=中\uD83D
+appSets =。
+snap 1
+from 0 0
+offset 2 -1
+cancel
+new =a\uD83D\uD83D\uDE00中\uD83D 5 1
+type =”
+type =(
+report
+back 1 0
+appSelect 4 5
+snap 0
+back 0 0
+pback
+back 1 0
+record 3,8=文文文
+cancel
+cancel
+report
+del 1 0 0
+fails 3
+report
+back 1 0
+offset -1 -1
+appSets =\uD83D。
+pback
+voice 4,8=文文文\uDE00
+report
+report
+pback
+new =x 1 1
+put =a。。\uD83D\uDE00x 0
+fails -
+put =。\uDE00中b文 -1
+from 10 1
+fails 0
+around 2 1 =文 2
+cancel
+report
+quiet back 1 0
+fails 3
+put =b 1
+voice -1,0=,8=文b
+voice 2,0=,8=文b
+fails 0
+jump 12 7 6 5
+late
+fails 3
+fails 0
+fails 5
+code 3,0=,8=文b\uDE00
+put = 0
+report
+put =b 2
+put =。文。 3
+new = 0 1
+fails 0
+appSets =\uD83D中
+offset -2 -1
+fails 3
+voice -1
+fails 5
+fails 0
+put =bx\uDE00\uD83D\uDE00\uDE00。 2
+put =文\uD83D\uDE00\uD83D\uDE00\uD83D 3
+code 0,0=中文,0=中
+leave 0
+put =b\uD83D\uDE00xx\uDE00。ab 1
+report
+jump 0 1 2 3
+report
+from 0 0
+put =a\uD83D\uDE00\uD83Da 0
+fails -
+put =\uDE00 3
+fails 3
+fails 3
+offset 1 0
+put =a\uD83D\uDE00。ba\uD83D 0
+report
+new =\uD83D\uDE00文\uD83D\uDE00中文 3 1
+late
+record 1,8=\uDE00
+put =\uD83D\uDE00\uDE00 -1
+late
+jump 0 11 11 7
+delsel
+offset -2 2
+code 5,0=x文,0=中中。
+code -1
+voice 2,0=b,0=中
+appReplace 10 10 =\uDE00文
+late
+type =　
+back 1 0
+code 4,0=\uD83D\uDE00a\uD83D
+back 1 0
+appReplace 2 9 =\uD83D\uDE00
+voice 3,0=x。,8=中中文
+appSelect 1 1
+type =「
+report
+appReplace 9 9 =\uD83D
+delsel
+delsel
+new =中\uDE00 1 0
+put = 0
+code 1,0=文
+from 3 1
+appSelect 3 1
+report
+appDrop
+appReplace 0 2 =ab\uD83D\uDE00
+pre 2,0=\uD83D,0=ab
+restart 1
+leave 0
+type =‘
+pre 1,8=。,0=
+voice -1,8=。,0=
+type =《
+jump 3 0 6 6
+from 1 2
+pre 0,8=\uD83D\uDE00文\uDE00
+drops 0
+cancel
+resetC
+back 1 0
+type =　
+pre 4,0=。,8=ax\uDE00
+from 2 7
+new =\uD83D\uDE00 1 1
+finishC
+stash
+code -1
+stash
+late
+late
+code 5,0=\uDE00。b,8=a。\uDE00
+code -1
+voice -1
+stash
+report
+voice 2,0=中b
+late
+report
+code 2,0=中b
+code 1,8=中a文
+stash
+appSelect 0 0
+report
+appSelect 0 2
+appSelect 0 0
+code 0,8=
+code 2,8=x\uD83D,8=。
+code 1,8=。
+new =x 0 0
+back 0 0
+pre 2,0=,0=中x
+appDrop
+finishC
+del 2 1 0
+around 0 2 =文\uD83D\uDE00中 1
+offset 2 2
+stash
+pcommitted =“＂ 0 2
+quiet del 1 0 1
+type =。
+pre 0,0=
+delsel
+appReplace 2 2 =bx
+appDrop
+offset 0 0
+pback
+report
+type =《
+appSelect 2 2
+from 1 3
+from 1 4
+put =文\uD83D\uDE00文 -1
+code 0,8=,8=
+new =ba。x中\uD83D 6 1
+back 1 0
+vrestart 0 5 7
+type ="
+offset 1 2
+report
+back 1 0
+back 1 0
+bcode null
+type ="
+pback
+back 1 0
+pback
+back 1 0
+type =)
+back 1 0
+sel 2 0
+type =‘
+avail 1
+type =’
+back 1 0
+back 1 0
+report
+stash
+type =“
+new =\uD83D\uDE00b\uD83D\uD83D\uDE00 3 1
+back 1 0
+put =中\uDE00x 0
+pre 7,8=b\uD83D\uDE00文,8=文x中
+avail 0
+code 9,8=b\uD83D\uDE00文,8=文x中\uD83D\uDE00
+leave 0
+code 6,0=\uD83D\uDE00\uD83D,8=aa文
+from 5 5
+voice -1,8=。\uDE00,8=
+leave 1
+appDrop
+put = 1
+bcode null
+quiet back 1 0
+sel 12 14
+pre 8,8=b\uD83D\uDE00文,8=文x中\uD83D
+pre 8,8=b\uD83D\uDE00文,8=文x中中
+pre -1,8=b\uD83D\uDE00文,8=文x中x
+offset 0 0
+voice 7,8=b\uD83D\uDE00文,8=文x中
+jump -1 4 10 11
+record 7,8=b\uD83D\uDE00文,8=文x中
+vrestart 0 5 10
+appSelect 14 3
+new =文。。。 1 1
+report
+code 0,8=
+report
+stash
+pre 2,0=\uD83D\uDE00
+late
+put = 3
+stash
+stash
+stash
+back 1 0
+back 0 0
+around 0 0 =\uD83D\uDE00。 -1
+late
+stash
+code 0,8=bx
+report
+code 2,8=。。,8=
+late
+late
+voice 2,8=中文,8=
+code 1,8=\uDE00,0=x文。
+late
+appSelect 3 0
+new =ab中文x 4 0
+report
+code 3,0=文,8=中。
+jump 3 2 7 3
+record 1,0=,8=b
+appSets =。\uD83Db
+put = -1
+quiet back 1 0
+stash
+report
+around 2 2 =中文\uD83D 0
+pre 4,0=a\uD83D\uDE00a,0=
+put =\uD83D。 2
+pre 1,0=\uD83D
+appDrop
+sel 1 1
+back 1 0
+put = 2
+stash
+put = 3
+stash
+put =xa 2
+put =\uDE00中x 1
+delsel
+appSelect 11 7
+new =\uD83D 1 1
+code 4,8=\uDE00中\uD83D\uDE00
+restart 0
+code 2,0=\uD83D,8=\uD83D\uDE00
+code 3,0=\uD83D,8=\uD83D\uDE00
+stash
+finishC
+report
+late
+del 1 0 0
+stash
+vrestart 0 2 -1
+type =“
+code -1
+code 1,8=\uD83D\uDE00b
+code 4,8=\uD83D\uDE00中\uDE00
+code -1,8=\uD83D\uDE00中\uDE00。
+code 1,0=中
+report
+late
+code 2,0=x\uD83D\uD83D\uDE00
+late
+pforget
+report
+report
+new = 0 1
+sel 1 -1
+stash
+code -1,8=文a\uD83D
+code 5,8=bb,0=。\uDE00文
+code 5,8=bb,0=。\uDE00文x
+code -1,8=bb,0=。\uDE00文x
+report
+late
+appSelect 4 3
+code 3,0=ba中
+pre 1,0=ba中
+record 3,0=ba中
+back 1 0
+snap 1
+code 3,0=\uD83D,0=\uD83D\uDE00
+put =\uDE00\uDE00 2
+appSelect 6 4
+code 2,8=\uD83D\uDE00
+del 2 0 0
+appReplace 6 6 =
+stash
+report
+appReplace 3 6 =a中
+jump 5 5 0 7
+new =文a\uD83Dx 2 1
+voice -1,8=
+report
+pback
+type ="
+from 4 3
+appSets =x\uD83Dx\uDE00
+around 1 0 =x 1
+sel -1 1
+pback
+type =)
+put = 2
+back 1 0
+appSelect 2 1
+quiet back 1 0
+pback
+pback
+type =”
+back 1 0
+back 1 0
+report
+pback
+type =”
+jump -1 -1 1 -1
+report
+new =文b 2 0
+from 2 0
+voice 0,0=
+late
+late
+voice 2,0=\uD83D中
+put = 1
+appSets =
+restart 1
+pre 1,0=,8=文
+reveal null
+code 1,0=\uD83Db,8=
+reveal 2
+pcommitted =《」 0 1
+pre 1,0=,8=文
+voice 1,0=,8=文
+type =「
+pre 0,8=,0=
+stash
+from 0 0
+code 1,8=,0=x
+offset 0 2
+restart 0
+report
+pre 4,8=\uD83D\uDE00。b
+new = 0 1
+report
+stash
+pback
+type =’
+type =)
+tick 824
+appSelect 0 0
+pback
+report
+sel 0 1
+type =‘
+report
+type =‘
+report
+type =)
+delsel
+report
+back 1 0
+cancel
+back 0 0
+type =’
+type =a
+acode null
+type =(
+new =x文\uD83D\uDE00\uDE00\uD83D\uDE00\uD83D 2 0
+appSelect 0 2
+code 0,8=\uDE00
+appSelect 1 1
+jump 6 0 1 6
+around 0 1 =。\uD83D\uDE00 0
+pre 1,8=b\uDE00
+code -1,8=b\uDE00
+appDrop
+tick 499
+late
+report
+appSelect 11 7
+jump 10 6 11 4
+from 4 11
+avail 1
+appSelect 3 11
+appSelect 9 7
+sel 0 9
+code 2,8=b\uDE00
+code 2,8=b\uDE00
+avail 1
+vrestart 1 9 12
+voice -1,8=b\uDE00
+report
+new =。中\uD83D\uDE00\uDE00文 6 1
+record 0,8=x。,8=
+del 1 0 1
+type =“
+voice -1,0=
+quiet sel 7 7
+pback
+type =(
+voice 2,0=,0=\uD83Da
+type =“
+report
+pback
+drops 0
+report
+type =“
+type =)
+delsel
+type =“
+appSets =\uDE00x文\uD83D\uDE00\uDE00a
+vrestart 1 -1 6
+put =。 0
+type =’
+pback
+pback
+cancel
+new =x文\uDE00\uDE00\uDE00 3 1
+code 2,0=xx
+appReplace 7 7 =文
+offset -1 2
+pre 3,8=ax,8=\uD83D
+put = 3
+appSets =x\uDE00
+pre 2,0=\uDE00\uDE00,0=b\uDE00
+from 2 0
+type =《
+from 4 0
+report
+pre 1,0=\uDE00\uDE00,0=b\uDE00
+code 4,0=\uDE00\uDE00,0=b\uDE00
+stash
+changing
+late
+report
+code 6,0=\uDE00\uDE00,0=b\uDE00\uD83D\uDE00
+code -1
+appDrop
+stash
+vrestart 0 -1 1
+appSelect 5 2
+code 3,0=\uDE00\uDE00,0=b\uDE00
+new =\uD83D\uDE00bax 3 1
+put =\uDE00 2
+appDrop
+put =b\uD83D\uDE00 0
+voice 4,8=a\uDE00,0=。\uDE00
+code 4,8=a\uDE00,0=。\uDE00
+code 5,8=a\uDE00,0=。\uDE00b
+back 1 0
+appSets =\uD83D\uDE00xa中b
+pre 4,8=a,0=a\uDE00x
+report
+code -1,0=,8=b
+report
+finishC
+pre 1,8=文中b,8=
+leave 0
+delsel
+code 0,0=
+finishC
+finishC
+appReplace 10 10 =
+cancel
+record 7,8=b\uD83D\uDE00中,0=b文a
+pre -1,8=b\uD83D\uDE00中,0=b文a
+pre 7,8=b\uD83D\uDE00中,0=b文a
+new =。axb\uD83D 4 1
+appSets =b
+type =)a
+pcommitted =‘”。 1 1
+pre 3,0=中,0=\uDE00x\uD83D
+judge
+voice 3,0=b。\uD83D
+leave 0
+cancel
+leave 1
+voice -1,8=a文
+put =文中。 3
+jump 4 2 0 1
+back 1 0
+report
+quiet del 1 0 1
+voice 0,8=
+around 1 1 =x 0
+sel 3 2
+back 1 0
+code 4,8=\uD83D\uD83D\uD83D\uDE00
+quiet back 1 0
+vrestart 0 0 0
+type =‘
+code 0,0=
+new =中x\uD83D\uDE00x 5 1
+bcode =\uDE00
+report
+fails 3
+put =x 2
+voice -1
+report
+fails 3
+report
+snap 0
+around 1 2 =\uDE00中。 -1
+report
+offset -1 -2
+voice 0,8=\uDE00
+code 0,8=,0=
+type =’
+report
+fails 3
+avail 0
+report
+put = 2
+report
+restart 0
+fails 0
+put =a中。 0
+new = 0 1
+back 0 0
+type =’
+pre -1,8=a
+report
+stash
+type =”
+report
+report
+type =‘
+delsel
+report
+report
+type =)
+pback
+del 0 0 0
+type =(
+back 1 0
+pback
+pback
+put =b\uDE00 -1
+cancel
+report
+back 1 0
+back 1 1
+new =b\uD83D中b中a 1 0
+put =\uD83Dab\uDE00b 0
+restart 0
+report
+appSets =\uD83D\uDE00\uD83D\uDE00xb\uD83D\uDE00
+fails 0
+report
+fails 5
+put =\uDE00\uD83D。b 2
+put =a\uD83D\uD83Dxa\uD83D\uDE00\uD83D 2
+restart 1
+pre 2,0=中中
+avail 1
+code 0,0=中中b
+put =b文\uD83D\uDE00x\uD83D\uD83D\uDE00a\uD83D\uDE00 -1
+type =。
+code 2,0=,8=\uDE00x
+pre 1,0=,8=a
+appDrop
+fails 5
+report
+leave 1
+pre 7,8=中文文,0=a文\uD83D\uDE00
+code 7,8=中文文,0=a文\uD83D\uDE00
+put =b\uDE00。\uD83D\uDE00\uD83D\uDE00文 3
+new =aa文\uDE00\uD83D\uD83D\uDE00 0 1
+bcode =
+back 1 0
+back 1 0
+put =\uD83D\uDE00 -1
+jump 5 2 5 -1
+vrestart 0 6 10
+leave 0
+code 1,8=\uD83D\uDE00中文,0=a\uD83D
+stash
+del 0 0 0
+pre -1
+pre 0,8=
+del 1 0 0
+from 1 2
+record -1,8=
+type =＂
+pre 1,8=\uD83D\uDE00aa,8=xab
+delsel
+report
+code 7,8=\uD83D\uDE00aa,8=xab
+jump 1 2 8 3
+appDrop
+from 13 12
+stash
+new =中文\uD83D\uDE00。x中 1 1
+code 0,0=,0=文x
+from 8 1
+appSelect 1 3
+late
+code 7,8=\uD83D\uDE00文文,8=x文\uD83D
+code 2,0=,0=\uD83D\uD83D
+stash
+sel 8 0
+appSelect 4 8
+appSelect 8 9
+reveal 2
+cancel
+late
+acode null
+put =a -1
+late
+code 2,0=文文
+pre 0,0=文文
+code 2,0=文文
+report
+put = 3
+type =“
+leave 1
+code 3,0=\uD83D\uDE00\uD83D,8=
+new =\uD83D\uDE00 1 0
+late
+appReplace 0 1 =
+from 1 0
+appSelect 1 1
+delsel
+around 0 1 = 0
+pre 1,0=b
+finishC
+around 0 0 =\uD83D\uDE00b\uD83D 0
+jump 0 0 4 1
+voice 4,8=\uD83D\uDE00中a,0=
+code 0,8=\uD83D\uDE00中a,0=
+voice 0,8=\uD83D\uDE00中a,0=
+code 4,8=\uD83D\uDE00中a,0=
+from 4 4
+appSets =\uD83D\uDE00
+code 6,8=\uD83D\uDE00中a,0=\uD83D\uDE00
+appReplace 2 2 =\uD83D\uDE00b\uD83D
+voice 5,8=\uD83D\uDE00中a,0=。
+pre 5,8=\uD83D\uDE00中a,0=。
+around 0 1 =a\uD83D。 1
+around 0 0 = 1
+finishC
+vrestart 0 8 6
+new =b\uD83D\uDE00a。x文 0 1
+report
+report
+voice 0,8=。
+record 1,8=。
+restart 0
+report
+voice 1,8=。
+pre 0,0=,8=
+report
+report
+fails 3
+put =\uD83D\uDE00\uD83D\uDE00\uDE00中 0
+fails -
+fails 0
+appSelect 1 5
+del 0 1 0
+fails -
+delsel
+type =」
+type =」
+report
+appDrop
+put =文x。\uD83Dx 2
+appReplace 2 3 =\uD83D\uDE00
+new =。\uDE00文 0 1
+appSelect 2 3
+code -1
+report
+appSelect 0 0
+sel 1 4
+code 3,0=\uD83D\uDE00,8=\uD83Db\uDE00
+code 1,8=a
+late
+report
+stash
+report
+avail 0
+stash
+appSelect 0 2
+stash
+around 2 1 =a中 2
+code 0,0=bax,8=x
+leave 1
+stash
+code 0,0=b。,8=x
+code -1,8=\uD83D\uDE00x中
+code -1
+appSelect 3 2
+code 5,8=。b\uDE00,8=\uD83D\uDE00
+new =b 1 1
+type =(
+report
+report
+appSelect 1 1
+pre -1,0=x文b
+report
+type =”
+del 0 1 1
+voice 2,0=x文b
+from 4 0
+record 2,8=中x
+type ="
+jump 4 5 -1 5
+pback
+back 1 0
+report
+pback
+pre -1,8=
+report
+del 2 0 0
+code 2,0=b\uD83D,0=
+put =\uD83D\uDE00中 -1
+report
+type ="
+new =\uD83D\uD83D中。 4 0
+code 0,8=x。\uD83D\uDE00
+type ="
+appSets =b
+quiet del 1 0 1
+changing
+pback
+back 1 0
+delsel
+pre 1,0=x
+voice 6,8=x\uDE00文,8=x\uD83D中
+back 1 0
+sel -1 2
+leave 1
+type =’
+type ="
+record 1,0=a,0=
+back 1 1
+code 5,0=,8=\uDE00\uD83D\uDE00\uD83D\uDE00
+del 0 1 1
+appSelect 4 6
+pback
+leave 0
+put =b中\uDE00 0
+report
+new =\uD83D。\uD83D\uDE00。ba 0 1
+back 1 0
+cancel
+type ="
+code 0,0=\uD83D
+type =」
+type =《
+back 1 0
+report
+report
+pback
+report
+type =’
+put =x文 0
+sel 3 5
+put =文中。 -1
+pback
+back 1 1
+appSets =中
+restart 1
+report
+jump -1 -1 1 1
+report
+back 1 0
+restart 0
+new =。b 1 1
+quiet back 1 0
+appDrop
+vrestart 1 0 3
+report
+code 0,8=
+report
+type =)
+type =“
+pre -1
+back 1 0
+type =)
+put = -1
+pback
+back 1 0
+type =“
+tick 314
+back 1 0
+type =“
+type =‘
+type =(
+type =)
+back 1 0
+code 0,8=
+avail 1
+new =\uD83D\uDE00x\uDE00ax 2 1
+stash
+code 1,8=文a文
+appSelect 9 6
+report
+appSelect 8 0
+late
+appSelect 6 1
+record 2,8=。\uD83D,8=
+back 1 0
+voice -1,8=。\uD83D,8=
+appSets =xax\uD83D\uDE00x\uD83D\uDE00
+code 2,8=。\uD83D,8=
+stash
+late
+put =文。 3
+sel 6 11
+report
+quiet del 1 0 1
+code 1,0=a
+finishC
+code 3,8=b,8=中\uDE00
+code 4,0=\uD83D中\uD83D\uDE00,8=
+stash
+delsel
+new =\uDE00x 1 0
+cancel
+back 1 0
+report
+code 0,0=
+cancel
+put = 0
+pre 4,8=a\uD83D\uDE00x
+report
+delsel
+around 1 1 =x。a 2
+type =《
+leave 0
+type =”。
+back 1 0
+cancel
+appSelect 2 0
+report
+pre 2,8=\uD83D\uDE00
+cancel
+put = 0
+reveal 0
+cancel
+snap 0
+from 0 0
+new =\uD83D 0 1
+appReplace 1 1 =\uD83D
+code 2,0=\uD83Db
+pback
+report
+pback
+report
+back 1 0
+back 1 0
+finishC
+report
+type =)
+around 2 2 =。 1
+back 1 0
+pback
+leave 1
+type ="
+type =‘
+back 1 0
+appSets =\uD83Da\uDE00
+stash
+reveal 0
+report
+code 2,0=x,8=b
+vrestart 1 -1 1
+new =\uD83D\uDE00a 2 1
+report
+appSelect 2 3
+put = 0
+fails -
+put =中\uD83D\uDE00xb\uD83D\uDE00 1
+finishC
+avail 0
+code 2,8=a,8=a
+type =)
+code -1
+type =”
+appSelect 7 6
+code 4,0=\uD83D\uDE00\uD83D\uDE00,8=
+fails 5
+put =ax\uDE00a -1
+from 8 9
+report
+on 1
+leave 0
+back 1 0
+type =’
+report
+put =\uDE00 3
+code -1
+new =\uD83D\uDE00 0 1
+back 1 0
+report
+pback
+sel 3 3
+back 1 0
+put = 2
+type =“
+record 1,0=,8=a
+report
+type =‘
+pback
+type =“
+report
+report
+back 1 0
+pback
+pback
+stash
+report
+report
+put =b。\uD83D\uDE00 -1
+type =’
+type =’
+around 2 1 =文 2
+new =x\uDE00 0 1
+late
+back 1 0
+pback
+code 1,0=文。
+code -1,0=文。
+vrestart 0 0 -1
+code 5,8=\uD83D\uDE00\uDE00,0=x\uDE00
+report
+appSelect 3 5
+pre 3,8=。x中
+late
+offset 1 0
+stash
+offset -2 1
+put =\uD83D\uDE00 2
+appSelect 4 1
+code 2,0=a,0=。
+report
+late
+code 1,0=a,0=。
+code 3,0=a,0=。\uDE00
+stash
+late
+code 4,8=x,0=中。x
+new =文 0 0
+appSelect 1 1
+report
+report
+quiet put = -1
+delsel
+put =\uD83D\uDE00aaxa中。中 -1
+delsel
+report
+report
+report
+put = 2
+type =”。
+voice 1,0=x
+report
+report
+jump 3 -1 8 -1
+report
+fails 5
+voice 2,0=\uD83D\uDE00\uDE00
+cancel
+code 3,0=\uD83D\uDE00\uDE00
+quiet del 1 0 1
+report
+pback
+new =a 1 0
+appDrop
+late
+vrestart 0 2 2
+type ="
+pre 3,0=文xx,0=
+finishC
+report
+delsel
+stash
+voice 3,8=,8=xx\uDE00
+pre 0,0=
+pcommitted =。《 0 4
+appDrop
+pback
+offset 2 2
+stash
+back 0 0
+bcode =
+jump 1 0 -1 4
+put = 1
+pre 3,8=\uD83D\uDE00。,8=
+cancel
+type =。
+avail 1
+new = 0 1
+type =a
+code 1,8=中a,0=\uD83Db
+code 1,8=中a,0=\uD83Db
+back 0 0
+appSelect 0 0
+report
+back 1 0
+pre -1
+from 0 0
+restart 1
+appDrop
+type =。
+offset -2 0
+finishC
+acode =\uD83D\uDE00\uD83D
+appSets =文\uD83D
+type =(
+around 0 1 =\uD83D\uDE00a文 -1
+restart 0
+pre 3,0=\uDE00a\uDE00,0=
+record 3,0=\uDE00a\uDE00,0=
+finishC
+type =《
+jump 4 1 12 1
+new =a 1 0
+appDrop
+report
+late
+quiet del 1 0 1
+restart 1
+finishC
+sel 0 -1
+restart 1
+back 1 0
+record 7,8=\uD83D。\uD83D\uDE00,0=文\uD83D中
+stash
+delsel
+report
+sel 1 0
+bcode =
+code 7,8=\uD83D。\uD83D\uDE00,0=文\uD83D中
+judge
+finishC
+on 0
+finishC
+sel 1 1
+restart 1
+report
+report
+new =x 1 1
+back 1 1
+report
+report
+late
+report
+late
+stash
+late
+voice 0,0=。,0=
+appSelect 0 1
+appSelect 1 1
+report
+sel 2 0
+jump 0 3 1 0
+late
+pcommitted =」’ 0 0
+code -1,0=。,0=
+code -1,8=\uDE00\uD83D\uDE00
+code 1,0=。,0=
+code -1
+from 1 1
+pback
+code -1,8=xax,8=
+voice -1,0=。,0=
+new =x。 1 0
+back 1 0
+back 1 0
+pback
+pre 1,8=,8=\uD83D。
+type =)
+back 1 0
+appSelect 0 1
+back 1 0
+pre 4,8=\uDE00中,8=\uD83Dx
+appSelect 3 2
+type =”
+code 2,0=\uD83Db
+del 0 2 1
+back 1 0
+type =“
+del 0 1 0
+back 1 0
+record 3,8=a\uDE00b
+jump 3 3 2 2
+pback
+type =‘
+back 1 0
+type =(
+around 0 1 =x\uD83D\uDE00x 0
+new =。\uD83D 2 0
+report
+appReplace 0 0 =
+type =‘
+back 1 0
+vrestart 1 3 4
+type =(
+back 1 0
+report
+pback
+report
+report
+code 5,8=\uDE00ax,8=\uD83D。
+sel 7 3
+back 1 0
+pback
+from 4 2
+delsel
+type =(
+type =’
+record 3,8=\uD83Dxb
+type =’
+back 1 0
+report
+report
+new = 0 0
+drops 0
+jump 0 0 0 1
+voice -1,8=x,0=
+cancel
+finishC
+cancel
+appSets =中文xx
+report
+voice 5,0=a中\uD83D\uDE00,8=\uD83D
+restart 0
+bcode =bx
+appSelect 0 1
+pre 4,8=文中\uD83D\uDE00,0=
+pre 3,8=文中\uD83D\uDE00,0=
+appReplace 1 5 =
+appDrop
+sel 1 0
+late
+pre 4,8=文中\uD83D\uDE00,0=
+report
+appDrop
+appReplace 2 4 =\uD83D
+report
+report
+new = 0 1
+type =。
+code -1
+appSelect 0 0
+stash
+late
+late
+report
+voice 1,0=,0=b
+code 1,0=,0=b
+appDrop
+appSelect 1 0
+stash
+back 1 0
+code 3,0=x文x
+code 3,0=中文,8=\uD83D
+code 4,8=a\uDE00文,8=中
+offset -2 0
+put =中 -1
+code 1,0=\uDE00
+appReplace 2 2 =\uD83D\uDE00x
+pre 2,8=,0=x\uD83D\uDE00\uD83D
+jump 4 8 2 4
+report
+jump 9 4 5 5
+new = 0 0
+vrestart 0 0 0
+acode =。\uD83D文
+from 0 0
+back 1 0
+on 1
+put = 1
+avail 1
+put =b\uDE00b 2
+back 0 0
+voice 1,0=a
+restart 0
+del 0 1 0
+pre 4,8=\uD83D\uDE00\uD83D\uDE00
+sel -1 3
+bcode =
+pre 1,8=\uD83D\uDE00\uD83D\uDE00
+jump 2 -1 1 4
+voice -1
+drops 0
+del 2 0 1
+around 0 0 = 2
+restart 1
+type =《
+type =《
+new =中\uD83Dx。 2 1
+put =ab 3
+pback
+report
+type =‘
+stash
+pforget
+offset -2 -1
+pback
+around 1 0 =文b 2
+pre 3,0=a。x
+back 1 0
+report
+type =“
+back 1 0
+pback
+pback
+back 1 0
+avail 1
+avail 1
+vrestart 1 6 3
+code 2,8=。中
+jump 2 9 0 7
+pre 2,8=b。b
+type =‘
+new =\uD83D\uDE00文。x\uD83D 1 1
+offset 2 0
+code 0,0=。x
+report
+type =’
+back 1 0
+jump 4 -1 -1 3
+from 7 8
+back 1 0
+pcommitted =。《 0 5
+report
+cancel
+pback
+type =)
+voice 3,0=\uD83D\uDE00。
+code -1,8=文
+report
+inline 1
+report
+code 2,0=\uD83D\uDE00。
+pback
+type =。
+report
+report
+back 1 0
+new =中 1 1
+type =)a
+back 1 0
+report
+stash
+appDrop
+pback
+pback
+jump 0 -1 2 2
+pre 4,8=,0=中\uD83D\uD83D\uDE00
+stash
+type =(
+type =“
+pre 4,8=,0=中\uD83D\uD83D\uDE00
+type =)
+voice 3,8=,0=中\uD83D\uD83D\uDE00
+back 1 0
+pback
+delsel
+back 1 0
+voice -1,8=\uD83D\uDE00,8=a中
+appReplace 4 7 =
+appSelect 0 1
+pback
+report
+new =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D 4 1
+pback
+back 1 0
+report
+code 3,0=x,0=\uDE00a
+type =”
+report
+back 1 0
+put =中a\uDE00 0
+type =“
+appSelect 1 6
+sel 3 4
+type ="
+type =’
+pre 0,8=
+quiet del 1 0 1
+resetC
+report
+jump 6 4 2 0
+pback
+bcode null
+type =(
+code 1,0=。
+finishC
+pback
+new =ax中文文\uD83D\uDE00 3 1
+type =’
+back 1 0
+appSets =\uD83D\uDE00
+put =\uD83D\uDE00a 1
+pre 2,8=bx
+pback
+report
+type =”
+restart 1
+report
+put =\uDE00 -1
+pback
+report
+from 0 3
+cancel
+pback
+pback
+late
+type ="
+type =’
+type =‘
+report
+reveal null
+pback
+new =\uD83D\uDE00x。文\uDE00b 4 0
+appSelect 3 5
+pcommitted =“( 1 4
+appSelect 0 3
+appSelect 2 6
+report
+appSelect 1 5
+code -1
+late
+code 1,8=,8=中b。
+pre 6,8=a文,8=a中\uD83D\uDE00
+report
+report
+type =。
+code 6,8=a文,8=a中\uD83D\uDE00
+voice 0,0=
+appSelect 2 2
+appSets =\uD83D文x\uD83D\uDE00。x
+late
+around 1 1 = 1
+code 3,8=,0=。ba
+pre 0,8=,0=。ba
+stash
+finishC
+late
+new =xaa 2 1
+cancel
+back 1 0
+restart 0
+back 1 0
+pback
+del 0 1 1
+type =(
+voice -1
+back 1 0
+report
+type =)
+type =“
+report
+around 1 0 =\uD83D中 2
+type =”
+pback
+type =“
+code 3,0=文,8=b。\uD83D\uDE00
+cancel
+report
+report
+type =‘
+appSelect 10 6
+late
+new = 0 1
+pback
+type =”
+pback
+pre 5,8=x\uD83D\uDE00\uD83D\uDE00
+type =(
+code 4,8=x\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00
+around 1 2 =\uD83D\uDE00ax 2
+pback
+pback
+type =(
+pcommitted =’‘ 0 3
+acode =\uD83D\uDE00x\uDE00
+type =)
+code 0,0=,0=
+back 1 0
+report
+avail 0
+pback
+back 1 0
+back 1 0
+back 1 0
+appSelect 2 2
+type =’
+report
+new =\uD83D\uD83D\uDE00。 2 0
+code 3,0=\uD83D\uDE00b
+code 3,0=\uD83D\uDE00b
+stash
+report
+pre 0,0=
+bcode =\uDE00\uD83D\uDE00
+leave 0
+report
+code -1
+appSelect 4 2
+appSelect 4 0
+report
+code -1
+offset -1 -1
+pre 0,0=
+around 2 0 =\uD83D\uD83D 1
+appSelect 0 3
+pre 3,8=\uD83D\uDE00\uDE00,0=
+reveal null
+code 1,0=,8=a
+code 2,8=\uD83D\uDE00\uDE00,0=
+record 3,8=\uD83D\uDE00\uDE00,0=
+appSelect 0 2
+pback
+new =文\uD83Dx\uD83D\uDE00。b 5 1
+offset 0 -1
+late
+leave 0
+acode =
+report
+judge
+appSelect 1 1
+restart 1
+type =(
+report
+around 1 2 = 1
+finishC
+put =。中 -1
+late
+pre -1,8=\uDE00\uDE00,0=
+delsel
+report
+put =\uD83D\uDE00文 2
+del 2 0 1
+code -1,0=\uD83D,8=\uDE00x\uD83D
+put =a。 2
+put =中x。 1
+appDrop
+voice 2,8=\uD83D\uDE00
+new =。 0 0
+snap 1
+type =’
+appSelect 1 0
+appDrop
+type =‘
+pre 2,0=文\uDE00
+back 1 0
+type =)
+report
+back 1 0
+type =‘
+back 1 0
+type =’
+type =(
+back 1 0
+reveal 2
+voice 1,0=\uDE00
+type =’
+type ="
+type =’
+report
+delsel
+type =”
+snap 0
+new =\uDE00bb文文 3 1
+voice 3,8=文\uD83D\uD83D
+put =\uDE00\uD83D\uDE00 3
+put =\uD83D。 1
+fails 5
+put =文a 0
+report
+stash
+put = 3
+report
+put =x文b\uDE00a\uD83D -1
+fails 0
+report
+report
+fails 0
+jump 12 5 11 19
+put =。。\uDE00 3
+vrestart 0 14 8
+report
+report
+fails 5
+type =)
+report
+fails 5
+appSets =aaxa文
+new =中。a中x中 1 1
+report
+fails 3
+fails -
+leave 1
+code 2,8=a,0=\uDE00中a
+stash
+put =\uD83D\uDE00xxa\uD83Dx\uD83D文 1
+code -1,8=文
+delsel
+fails 5
+avail 1
+put =b\uD83D\uDE00文aa中\uD83D -1
+pre 0,8=
+report
+fails 3
+report
+record 5,0=bx,0=\uD83D\uDE00a
+put = 1
+leave 1
+fails 0
+fails 0
+report
+fails 0
+record 2,8=\uD83D\uDE00
+new =\uDE00a 1 1
+cancel
+appSelect 2 2
+offset -2 -1
+jump 3 0 2 0
+appSelect 1 2
+pcommitted ="‘ 0 0
+report
+avail 1
+pre 5,8=中\uD83D\uDE00\uD83D\uDE00
+late
+late
+appSelect 0 3
+code 5,8=中\uD83D\uDE00\uD83D\uDE00
+stash
+back 0 0
+put =bxx 0
+report
+report
+report
+report
+code 1,0=\uD83Da,0=
+late
+code 2,8=。a,8=b
+appSelect 4 0
+new = 0 1
+leave 1
+sel -1 0
+voice 1,0=ab\uDE00,8=
+appSelect 1 3
+report
+record 0,0=ab\uDE00,8=
+sel 0 4
+type =)
+from 1 1
+report
+code 3,0=ab\uDE00,8=
+late
+pforget
+type =)a
+appDrop
+appReplace 1 2 =。xx
+report
+sel 6 1
+back 1 0
+report
+report
+put =\uD83D 3
+avail 1
+bcode =\uDE00
+new =\uD83D 0 1
+report
+offset 1 -1
+fails 0
+voice 3,8=\uD83Db\uD83D\uDE00
+report
+around 1 2 =\uDE00\uD83D 1
+report
+fails -
+cancel
+report
+voice 2,0=\uDE00。
+fails 0
+put =a\uD83D\uDE00文。。x\uD83D 2
+back 1 0
+jump 1 -1 2 0
+vrestart 0 -1 1
+cancel
+report
+pre 2,8=b\uD83D
+put =\uDE00\uDE00 1
+report
+report
+appSets =。a
+put =\uD83Dxxa\uD83D\uDE00\uD83D。 -1
+new =中 1 1
+cancel
+report
+quiet back 1 0
+del 1 0 0
+leave 0
+report
+appSelect 0 0
+pre -1,0=。\uDE00a,0=
+appReplace 3 3 =a。
+pre 3,0=。\uDE00a,0=
+vrestart 0 4 0
+back 1 1
+del 1 2 1
+pre -1,0=。\uD83D\uDE00中,0=中中
+put =中 -1
+put =中bx 2
+report
+appDrop
+appSelect 1 4
+fails -
+avail 1
+around 0 2 = 0
+jump 1 1 0 3
+del 1 2 0
+new =\uDE00 1 0
+voice 1,0=\uD83D
+pre 1,0=\uD83D
+offset -2 -2
+put =。。 -1
+sel 0 1
+type =‘
+appSelect 3 2
+resetC
+appSets =b
+vrestart 0 -1 1
+from 1 1
+put =\uDE00\uD83D\uDE00 2
+report
+del 2 2 1
+put =中 -1
+appSets =文xbx\uD83D\uDE00
+put =xb 2
+leave 0
+back 1 0
+report
+pback
+appReplace 4 4 =a
+leave 1
+delsel
+new =文\uDE00 0 0
+fails 3
+acode =
+put =\uDE00 3
+pre -1
+put =。ab 1
+report
+fails 0
+restart 1
+pre -1
+put =a\uDE00\uD83D\uDE00中 0
+put =bb\uDE00中xab 0
+put =中\uDE00\uDE00 0
+around 1 0 =b中 1
+fails 3
+fails -
+report
+put =ax文 2
+sel 6 5
+code 0,8=a
+report
+from 4 5
+code -1
+put =。\uD83D\uDE00aabb -1
+put =中文 -1

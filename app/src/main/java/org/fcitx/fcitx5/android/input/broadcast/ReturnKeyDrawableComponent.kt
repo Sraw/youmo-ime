@@ -9,6 +9,7 @@ import android.view.inputmethod.EditorInfo
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.input.dependency.TypedComponent
 import org.fcitx.fcitx5.android.input.editing.EditorKeyPolicy
 import org.fcitx.fcitx5.android.input.editing.toEditorTraits
@@ -17,7 +18,7 @@ import org.mechdancer.dependency.manager.ManagedHandler
 import org.mechdancer.dependency.manager.managedHandler
 import org.mechdancer.dependency.manager.must
 
-/** From the same decision as what the key does ([EditorKeyPolicy.onReturn]), so the icon and label cannot name another action. */
+/** From the same decision as what the key does ([RustEditing.onReturn]), so the icon and label cannot name another action. */
 data class ReturnKeyAppearance(
     @DrawableRes val icon: Int,
     @StringRes val labelRes: Int,
@@ -55,7 +56,7 @@ class ReturnKeyDrawableComponent :
 
         fun appearanceFromEditorInfo(info: EditorInfo): ReturnKeyAppearance {
             val traits = info.toEditorTraits()
-            return when (val action = EditorKeyPolicy.onReturn(traits)) {
+            return when (val action = RustEditing.onReturn(traits)) {
                 EditorKeyPolicy.ReturnAction.SendEnter -> ReturnKeyAppearance.Enter
                 is EditorKeyPolicy.ReturnAction.PerformEditorAction ->
                     if (traits.customActionId != null) {

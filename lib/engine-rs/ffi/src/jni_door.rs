@@ -378,7 +378,7 @@ fn released(e: Arc<RustEngine>) {
     }
 }
 
-fn method(name: &'static [u8], signature: &'static [u8], f: *mut c_void) -> JNINativeMethod {
+pub(crate) fn method(name: &'static [u8], signature: &'static [u8], f: *mut c_void) -> JNINativeMethod {
     JNINativeMethod { name: name.as_ptr() as *mut c_char, signature: signature.as_ptr() as *mut c_char, fnPtr: f }
 }
 
@@ -424,6 +424,11 @@ pub unsafe extern "system" fn JNI_OnLoad(vm: *mut JavaVM, _: *mut c_void) -> jin
             return JNI_ERR;
         }
         if (f.RegisterNatives.unwrap())(env, class, methods.as_ptr(), methods.len() as jint) != JNI_OK {
+            return JNI_ERR;
+        }
+        let board = crate::board_door::methods();
+        let class = (f.FindClass.unwrap())(env, crate::board_door::CLASS.as_ptr().cast());
+        if class.is_null() || (f.RegisterNatives.unwrap())(env, class, board.as_ptr(), board.len() as jint) != JNI_OK {
             return JNI_ERR;
         }
     }

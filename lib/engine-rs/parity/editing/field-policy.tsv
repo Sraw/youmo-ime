@@ -1,0 +1,800 @@
+null	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+false	-	false false
+-	-	false false
+null	-	false false
+true	-	false false
+true	-	false false
+false	-	false false
+true	-	false true
+-	-	false true
+= false true false null true false	-	false true
+true	-	false true
+false	-	false true
+true	-	false false
+=x中x文	b	false false
+true	-	false false
+-	-	false false
+=	ba	false false
+=。	b	false false
+-	-	false false
+null	-	false false
+false	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+true	-	false false
+=a中\uD83D\uDE00x	b	false false
+=a中\uD83D\uDE00x	ba	false false
+=。 false true false null false true	ba	false false
+false	-	false false
+true	-	false false
+false	-	false false
+-	-	false false
+= false true true = false false	ba	false false
+false	-	false false
+true	-	false true
+true	-	true true
+=	-	true true
+-	-	true true
+= false true false null false false	-	true true
+-	-	true true
+=	-	true true
+=	-	true true
+= false true true null false false	-	true true
+=	-	true true
+=	-	true true
+-	-	true true
+=	-	true true
+= false true false null true false	-	true true
+=	-	true true
+=	-	true true
+true	-	false false
+= false true true null true true	ba	false false
+=\uD83D文。\uDE00 false true true = false true	ba	false false
+false	-	false false
+-	-	false false
+=文a	b	false false
+= false true false = false false	ba	false false
+-	-	false false
+true	-	false true
+-	-	false true
+=	-	false true
+-	-	false true
+= false true false null true false	-	false true
+=	-	false true
+=	-	false true
+-	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+-	-	false false
+-	-	false false
+true	-	false false
+null	-	false false
+null	-	false false
+true	-	true true
+= false true false null true false	-	true true
+= false true false null true false	-	true true
+-	-	true true
+= false true false null false false	-	true true
+=	-	true true
+= false true true null false false	-	true true
+=	-	true true
+=	-	true true
+-	-	true true
+=	-	true true
+= false true false null false false	-	true true
+=	-	true true
+true	-	true true
+=	-	true true
+= false true false null true false	-	true true
+-	-	false false
+null	-	false false
+false	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+true	-	true true
+=	-	true true
+= false true true null true false	-	true true
+= false true false null false false	-	true true
+= false true true null false false	-	true true
+-	-	false false
+-	-	false false
+false	-	false false
+false	-	true true
+= false true false null false false	-	true true
+= false true false null false false	-	true true
+-	-	false false
+null	-	false false
+false	-	false false
+false	-	false false
+false	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+true	-	false false
+-	-	false false
+true	-	false false
+false	-	false false
+=b\uDE00 false true false =a\uDE00中 false true	ba	false false
+-	-	false false
+true	-	false false
+= false true true = true false	ba	false false
+=b中\uD83D\uDE00 false true false null true true	ba	false false
+-	-	false false
+=	b	false false
+true	-	true true
+false	-	true true
+=	-	true true
+-	-	true true
+=	-	true true
+-	-	true true
+false	-	true true
+= false true false null false false	-	true true
+-	-	true true
+=	-	true true
+= false true true null false false	-	true true
+= false true true null true false	-	true true
+false	-	true true
+false	-	true true
+= false true false null true false	-	true true
+false	-	true true
+-	-	true true
+-	-	true true
+= false true false null true false	-	true true
+= false true true null true false	-	true true
+-	-	true true
+= false true false null false false	-	true true
+-	-	false false
+true	-	false false
+=	b	false false
+=x false true true = false true	ba	false false
+=x	b	false false
+=x\uD83D false true false = false true	ba	false false
+false	-	false false
+=\uD83D\uDE00b false true false null true true	ba	false false
+-	-	false false
+false	-	false false
+=\uD83D。	b	false false
+=x文	b	false false
+=x文 true true true = false true	ba	false false
+false	-	true true
+-	-	true true
+=	-	true true
+=	-	true true
+=	-	true true
+false	-	true true
+false	-	true true
+-	-	true true
+false	-	true true
+false	-	false false
+-	-	false false
+-	-	false false
+false	-	false false
+=	ba	false false
+-	-	false false
+null	-	false false
+null	-	false false
+false	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+false	-	false false
+null	-	false false
+true	-	false false
+true	-	false false
+=	b	false false
+false	-	false false
+-	-	false false
+=\uD83D\uDE00。\uDE00x	ba	false false
+-	-	false false
+true	-	false false
+true	-	false false
+=。中a false true false =中 false true	ba	false false
+=	b	false false
+= false true true =\uD83D false false	ba	false false
+= false true false =\uDE00\uDE00a true true	ba	false false
+= false true false = true true	ba	false false
+= false true true = true false	ba	false false
+=	b	false false
+=\uDE00\uD83D\uDE00\uDE00 false true false =中\uD83D\uDE00 true true	ba	false false
+true	-	false false
+-	-	false false
+false	-	false false
+-	-	false false
+false	-	false false
+true	-	true true
+-	-	true true
+= false true false null false false	-	true true
+-	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+-	-	false false
+-	-	false false
+null	-	false false
+true	-	false false
+= false true true =\uD83D。 true true	ba	false false
+= false true true null false true	ba	false false
+-	-	false false
+=中x中\uD83D false true false =文中b false true	ba	false false
+false	-	false false
+-	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+true	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+true	-	false false
+true	-	false true
+true	-	false true
+-	-	false true
+-	-	false true
+-	-	false true
+=	-	false true
+true	-	false true
+=	-	false true
+= false true true null false false	-	false true
+false	-	false true
+true	-	false true
+=	-	false true
+= false true true null false false	-	false true
+-	-	false true
+true	-	false false
+true	-	false false
+-	-	false false
+-	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+false	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+true	-	false false
+=	b	false false
+true	-	false false
+false	-	false false
+= false true true null true false	ba	false false
+= false true true = true true	ba	false false
+false	-	false false
+false	-	false false
+=\uD83D false true true = true true	ba	false false
+true	-	false false
+-	-	false false
+true	-	false false
+-	-	false false
+= false true false =ax。 true false	ba	false false
+=	ba	false false
+true	-	false false
+=。x\uDE00x	b	false false
+-	-	false false
+=\uD83D false true false = true true	ba	false false
+=\uD83D\uDE00 false true false =xb。。 false true	ba	false false
+= false true false =\uD83D\uDE00\uDE00\uDE00\uD83D\uDE00 false true	ba	false false
+-	-	false false
+=中中文 false true false null false true	ba	false false
+=中中文 true true true = true true	ba	false false
+= false true true =\uD83Dx\uD83D\uDE00 false false	ba	false false
+false	-	false false
+=x false true true = true true	ba	false false
+=ab false true true = false true	ba	false false
+= false true true null true true	ba	false false
+= false true true = false false	ba	false false
+=	b	false false
+-	-	false false
+=\uD83D\uDE00中x false true true =中。\uDE00 true true	ba	false false
+=\uD83D\uDE00中x	ba	false false
+=	ba	false false
+=\uD83D\uDE00\uD83Dx	b	false false
+=x文中	b	false false
+-	-	false false
+-	-	false false
+false	-	false false
+true	-	false true
+-	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+true	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+true	-	false false
+true	-	false false
+true	-	false false
+= false true true null true true	ba	false false
+=。\uD83D\uD83Da	b	false false
+true	-	false false
+false	-	false false
+=\uD83Db\uDE00 false true true = false true	ba	false false
+=	b	false false
+false	-	true true
+=	-	true true
+true	-	false false
+=ax\uD83D false true false = false true	ba	false false
+=	b	false false
+-	-	false false
+true	-	false false
+true	-	true true
+=	-	true true
+= false true true null true false	-	true true
+-	-	true true
+= false true false null true false	-	true true
+= false true false null false false	-	true true
+-	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+false	-	false false
+true	-	false false
+-	-	false false
+=	b	false false
+-	-	false false
+=\uDE00a true true true = true true	ba	false false
+= false true false null false true	ba	false false
+false	-	false false
+= false true true = false true	ba	false false
+true	-	false false
+=	b	false false
+-	-	false false
+-	-	false false
+false	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+false	-	false false
+false	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+false	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+true	-	false false
+false	-	false false
+-	-	false false
+null	-	false false
+-	-	false false
+false	-	false false
+null	-	false false
+true	-	false true
+true	-	false true
+=	-	false true
+= false true true null false false	-	false true
+=	-	false true
+=	-	false true
+-	-	false true
+false	-	false true
+-	-	false true
+-	-	false true
+true	-	false false
+-	-	false false
+true	-	false false
+=	b	false false
+= false true true =bax false false	ba	false false
+-	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+true	-	false false
+=	b	false false
+=\uD83D\uDE00	b	false false
+true	-	false false
+false	-	false false
+false	-	false false
+= false true true = false false	ba	false false
+false	-	false false
+=	ba	false false
+-	-	false false
+false	-	false false
+=	b	false false
+-	-	false false
+-	-	false false
+=\uD83D\uDE00ab\uD83D\uDE00 false true false null true true	ba	false false
+true	-	false false
+=文。	b	false false
+true	-	false false
+-	-	false false
+=。	b	false false
+false	-	false false
+=。 true true false = false true	ba	false false
+=文 false true true = true true	ba	false false
+= false true true null true false	ba	false false
+=	ba	false false
+-	-	false false
+= false true true = true false	ba	false false
+=	ba	false false
+=	b	false false
+=\uD83D\uDE00	b	false false
+= false true true =文 false false	ba	false false
+-	-	false false
+=文。\uD83D文 false true true = true true	ba	false false
+=bb	b	false false
+true	-	true true
+true	-	false false
+true	-	false false
+true	-	true true
+true	-	false true
+=	-	false true
+= false true false null true false	-	false true
+= false true true null true false	-	false true
+=	-	false true
+false	-	false true
+= false true true null false false	-	false true
+= false true true null true false	-	false true
+true	-	false false
+false	-	false false
+= false true false null true false	ba	false false
+=a文b中	b	false false
+=文bb	b	false false
+false	-	false false
+true	-	false false
+true	-	false false
+= false true false =\uD83D\uDE00 false true	ba	false false
+=\uDE00\uD83D\uDE00中\uD83D\uDE00	b	false false
+-	-	false false
+null	-	false false
+-	-	false false
+-	-	false false
+null	-	false false
+false	-	false false
+= false true false =文 true true	ba	false false
+= false true true =a\uD83D\uDE00。 true false	ba	false false
+-	-	false false
+= false true false =\uD83D false false	ba	false false
+= false true false =。\uDE00文 false true	ba	false false
+=	b	false false
+=	b	false false
+true	-	true true
+false	-	false false
+= false true false null true false	ba	false false
+=\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00 false true false = true true	ba	false false
+-	-	false false
+true	-	true true
+false	-	true true
+false	-	true true
+-	-	true true
+=	-	true true
+= false true false null false false	-	true true
+=	-	true true
+-	-	false false
+true	-	false false
+false	-	false false
+true	-	false false
+false	-	false false
+true	-	false false
+-	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+false	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+true	-	true true
+= false true false null false false	-	true true
+false	-	true true
+= false true true null true false	-	true true
+-	-	false false
+-	-	false false
+null	-	false false
+false	-	false false
+true	-	false false
+true	-	false false
+-	-	false false
+null	-	false false
+false	-	false false
+null	-	false false
+null	-	false false
+true	-	false true
+= false true false null true false	-	false true
+= false true false null false false	-	false true
+= false true false null false false	-	false true
+= false true false null true false	-	false true
+=	-	false true
+=	-	false true
+false	-	false true
+-	-	false true
+=	-	false true
+= false true false null true false	-	false true
+true	-	true true
+false	-	true true
+-	-	true true
+-	-	true true
+=	-	true true
+=	-	true true
+-	-	true true
+= false true true null false false	-	true true
+-	-	true true
+=	-	true true
+-	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+true	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+true	-	false false
+= false true false = false true	ba	false false
+= false true false null false false	ba	false false
+true	-	false false
+= false true false = true true	ba	false false
+false	-	false false
+= false true true =中 false false	ba	false false
+-	-	false false
+-	-	false false
+null	-	false false
+false	-	false false
+null	-	false false
+-	-	false false
+-	-	false false
+false	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+true	-	false false
+=。文中文	b	false false
+true	-	false false
+false	-	false false
+=	b	false false
+=a\uD83Dx\uD83D\uDE00 false true false null true true	ba	false false
+true	-	false false
+=	b	false false
+-	-	false false
+= false true false =\uD83Dx true false	ba	false false
+-	-	false false
+true	-	true true
+= false true false null false false	-	true true
+true	-	false false
+= false true false = false true	ba	false false
+=。\uD83D文文 false true true =文 false true	ba	false false
+=。\uD83D文文	ba	false false
+=a\uD83D\uDE00	b	false false
+true	-	false false
+=	b	false false
+=aa文文	b	false false
+false	-	false false
+-	-	false false
+= false true true =ab false true	ba	false false
+-	-	false false
+=	ba	false false
+true	-	false false
+true	-	false false
+-	-	false false
+=	b	false false
+-	-	false false
+-	-	false false
+-	-	false false
+false	-	false false
+true	-	false false
+=	b	false false
+=。b\uD83D	b	false false
+=	b	false false
+= false true false =文文 true false	ba	false false
+=\uDE00中 false true false null false true	ba	false false
+=\uD83D\uDE00 false true false =\uD83D文a false true	ba	false false
+true	-	false false
+=x\uD83D\uDE00	b	false false
+-	-	false false
+false	-	false false
+=\uD83D\uDE00中	b	false false
+true	-	true true
+= false true false null true false	-	true true
+= false true false null false false	-	true true
+false	-	true true
+= false true true null true false	-	true true
+=	-	true true
+= false true false null false false	-	true true
+= false true true null false false	-	true true
+=	-	true true
+=	-	true true
+= false true true null false false	-	true true
+-	-	false false
+false	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+null	-	false false
+false	-	false false
+true	-	false false
+false	-	false false
+=	b	false false
+=\uD83D\uDE00中	b	false false
+-	-	false false
+false	-	false false
+true	-	false false
+=\uDE00	b	false false
+= false true true =\uD83D\uDE00中\uD83D\uDE00 false true	ba	false false
+=中文x\uDE00	b	false false
+false	-	false false
+false	-	false false
+false	-	false false
+=	ba	false false
+-	-	false false
+=\uD83D\uD83D\uDE00\uDE00	b	false false
+=文 false true true null true true	ba	false false
+-	-	false false
+=中x false true true =\uD83Dx中 true true	ba	false false
+=	b	false false
+true	-	false false
+=。文 false true false = true true	ba	false false
+-	-	false false
+=\uD83D false true false =文a中 true true	ba	false false
+false	-	false false
+=\uD83D	ba	false false
+true	-	false false
+=	b	false false
+true	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+false	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+false	-	false false
+null	-	false false
+false	-	false false
+=\uDE00\uD83D\uD83D\uDE00。	b	false false
+=\uDE00\uD83D\uD83D\uDE00。 true true false = true true	ba	false false
+=文\uDE00b false true true = true true	ba	false false
+=x	b	false false
+false	-	false false
+=x	ba	false false
+-	-	false false
+false	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+null	-	false false
+false	-	false false
+true	-	true true
+false	-	true true
+false	-	true true
+=	-	true true
+false	-	true true
+= false true true null false false	-	true true
+= false true true null false false	-	true true
+false	-	true true
+-	-	true true
+-	-	true true
+= false true true null true false	-	true true
+true	-	true true
+false	-	true true
+= false true true null true false	-	true true
+= false true true null true false	-	true true
+true	-	true true
+= false true false null false false	-	true true
+true	-	false true
+false	-	false true
+=	-	false true
+= false true true null true false	-	false true
+false	-	false true
+false	-	false true
+=	-	false true
+= false true true null true false	-	false true
+-	-	false true
+= false true true null true false	-	false true
+true	-	false false
+=	b	false false
+true	-	false false
+=	b	false false
+= false true true =b中\uD83D false true	ba	false false
+true	-	false true
+= false true true null false false	-	false true
+false	-	false true
+= false true false null false false	-	false true
+-	-	false true
+=	-	false true
+= false true false null true false	-	false true
+-	-	false true
+-	-	false true
+=	-	false true
+=	-	false true
+= false true false null true false	-	false true
+=	-	false true
+false	-	false true
+true	-	false false
+true	-	true true
+=	-	true true
+true	-	true true
+true	-	true true
+=	-	true true
+= false true false null true false	-	true true
+false	-	true true
+=	-	true true
+=	-	true true
+-	-	false false
+-	-	false false
+null	-	false false
+null	-	false false
+-	-	false false
+-	-	false false
+null	-	false false
+true	-	false true
+= false true true null false false	-	false true
+false	-	false true
+=	-	false true
+false	-	true true
+=	-	true true
+= false true true null false false	-	true true
+-	-	true true
+-	-	true true
+= false true true null false false	-	true true
+= false true true null true false	-	true true
+=	-	true true
+=	-	true true
+=	-	true true
+=	-	true true

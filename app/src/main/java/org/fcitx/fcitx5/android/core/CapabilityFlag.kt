@@ -8,7 +8,6 @@ import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.host.Capability
-import org.fcitx.fcitx5.android.input.FieldPolicy
 import splitties.bitflags.hasFlag
 
 /**
@@ -59,7 +58,7 @@ value class CapabilityFlags constructor(val flags: ULong) {
 
         /** A field of this app's own package is Sensitive: it learns nothing, as a 无痕 field. */
         fun forField(info: EditorInfo, ownPackage: String): CapabilityFlags = fromEditorInfo(info).let {
-            val own = FieldPolicy.ownApp(info.packageName, ownPackage) &&
+            val own = info.packageName == ownPackage &&
                 !(BuildConfig.DEBUG && info.privateImeOptions == TEST_HOST_FIELD)
             if (own) CapabilityFlags(it.flags + CapabilityFlag.Sensitive) else it
         }

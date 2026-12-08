@@ -6,6 +6,7 @@
 compile_error!("the doors catch panics with catch_unwind: build with panic = \"unwind\"");
 
 mod background;
+mod board_door;
 mod bound;
 mod convert;
 mod error;

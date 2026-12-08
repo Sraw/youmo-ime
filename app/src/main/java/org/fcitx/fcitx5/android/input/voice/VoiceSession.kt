@@ -16,8 +16,8 @@ import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.voice.VoiceWritingManager
+import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
-import org.fcitx.fcitx5.android.input.editing.EditingSession
 import org.fcitx.fcitx5.android.input.editing.toEditorTraits
 import org.fcitx.fcitx5.android.input.voice.funasr.FunNotice
 import org.fcitx.fcitx5.android.utils.audioManager
@@ -185,13 +185,13 @@ class VoiceSession(
 
     // the app took it (sent, cleared): what is said next is a new utterance, nothing joined or typed again;
     // left as text, counted as typed. Else taken away, composed anew on the next heard
-    private fun taken(how: EditingSession.Taken) {
+    private fun taken(how: RustEditing.Taken) {
         if (over) return
         composing = false
         when (how) {
-            EditingSession.Taken.AWAY -> Unit
-            EditingSession.Taken.LEFT -> talk.kept()
-            EditingSession.Taken.GONE -> {
+            RustEditing.Taken.AWAY -> Unit
+            RustEditing.Taken.LEFT -> talk.kept()
+            RustEditing.Taken.GONE -> {
                 talk.consumed()
                 listener?.restart(++utterance, shownUpTo)
                 shownUpTo = null

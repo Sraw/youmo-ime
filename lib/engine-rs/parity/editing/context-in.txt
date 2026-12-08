@@ -1,0 +1,7500 @@
+new 1
+after 1
+compose =\uD83D 0
+before 5
+compose =\uD83D\uD83D\uDE00文 1
+compose =a。文。 0
+commit = -2
+seen = = =
+seen = = =
+seen =中 = =a。
+select 3 2
+after 4
+commit =x中\uDE00 1
+seen =中ax中\uDE00 = =。
+commit =b\uD83D\uDE00中 0
+compose = 3
+commit =\uD83D\uD83D\uDE00a\uD83D\uDE00 -1
+seen =中ax中\uDE00b = =\uD83D\uD83D\uD83D\uDE00a\uD83D\uDE00\uDE00中。
+batch =bx =中a
+commit =ab。文 1
+commit =文\uD83D\uDE00 -2
+compose =中a文 3
+seen =中ax中\uDE00b =bxab中a文。文 =文\uD83D\uDE00\uD83D\uD83D\uD83D\uDE00a\uD83D\uDE00\uDE00中。
+seen =\uD83D = =
+compose =文 -2
+new 1
+commit =。 1
+finish
+region 1 0
+compose =b。aa -1
+before 0
+seen =\uD83D\uDE00\uD83D。 = =bbax
+delete 3 2 0
+compose = 1
+seen = =\uD83D =ax
+before 2
+commit =\uD83D\uDE00\uD83D -1
+after 2
+after 0
+compose =b -1
+seen =b = =\uD83D\uDE00\uD83Dax
+delete 0 0 0
+batch = =\uDE00
+commit =。x文 1
+after 0
+before 5
+compose =文\uD83D 1
+compose = 1
+seen =。x文 = =\uD83D\uDE00\uD83Dax
+seen =文 = =\uD83D\uDE00\uD83Da
+new 0
+commit =\uD83D 0
+compose =中 0
+seen =中 =\uD83D =
+compose =\uD83D\uD83D 3
+region 2 -1
+compose =a\uD83Db\uD83D\uDE00 0
+compose =中 1
+compose =中a\uDE00\uDE00 3
+seen =\uDE00\uD83D = =
+before 5
+commit =b中xb -1
+commit =x\uD83D\uDE00 1
+commit =b。 3
+after 3
+after 3
+commit =文 1
+seen =文 = =中xb
+seen = = =a
+commit =\uD83D中 -1
+compose =aa文b -2
+select 2 -1
+commit = 1
+region 1 4
+commit =bb -2
+new 0
+seen = = =
+seen = = =
+before 4
+commit = 1
+compose =文\uDE00b -2
+seen =b = =
+region 1 0
+select -1 2
+commit =aa\uD83D\uDE00\uDE00 0
+seen = = =aa
+compose =中中bx -2
+commit =a\uD83D\uD83D 2
+after 1
+seen =a\uD83D\uD83D =aa =
+compose =\uDE00 1
+seen =x文x = =\uD83D\uDE00xb
+region 2 0
+seen =x = =\uD83D\uDE00
+seen =xx = =baa\uD83D\uDE00
+compose =\uD83D\uDE00\uDE00 2
+seen =xx\uD83D\uDE00\uDE00b = =aa\uD83D\uDE00
+compose =文a文 2
+after 1
+seen =x文a文b = =aa\uD83D\uDE00
+new 1
+select 1 0
+compose =aa\uD83D\uDE00\uD83D 3
+seen =aa\uD83D\uDE00\uD83D = =
+compose =b中\uDE00 3
+compose =xa中 1
+seen = =xa中 =
+delete 2 2 0
+select 4 1
+delete 2 0 1
+delete 3 2 1
+select -1 3
+commit =。a 2
+finish
+select 0 1
+commit =\uD83D中 3
+commit =\uD83D\uDE00a 3
+seen =。\uD83D = =中a\uD83D\uDE00a
+before 3
+select -1 0
+finish
+select 6 7
+seen =。\uD83D中a\uD83D\uDE00a = =
+finish
+commit =文\uD83D\uDE00。a 0
+new 1
+compose =中文ax 2
+commit =x。\uD83D 1
+compose =x\uD83D -2
+seen = = =。\uD83Dx\uD83D
+commit = -1
+seen =。\uD83Dx = =\uD83D
+before 4
+seen =。 = =x
+seen =文a = =中xa
+finish
+delete 2 3 0
+commit =。。 0
+delete 0 0 0
+delete 0 2 1
+seen = = =
+seen = = =b\uD83D\uDE00xx
+seen = =b\uD83D\uDE00x =x
+commit = 0
+compose =\uD83D\uDE00b。 -2
+compose =文a -2
+batch =中\uDE00 =bx
+finish
+seen = =中\uDE00b =xx
+seen =\uD83D\uD83D = =xxa
+new 1
+select 1 1
+finish
+batch =a\uD83D\uDE00 =\uDE00
+select 2 2
+commit = -1
+commit = -1
+seen = =a\uD83D =\uDE00
+delete 1 0 0
+commit =\uDE00b。\uD83D\uDE00 3
+compose =。ba 0
+after 1
+commit =中a文b 1
+after 5
+batch =x中\uD83D\uDE00 =文\uD83D\uDE00b。
+select 17 0
+batch =a。中 =aba\uD83D
+compose =。x -1
+compose = 2
+before 2
+compose =b。\uD83D\uDE00 -2
+seen =a = =。中b。
+finish
+compose = 3
+seen =x\uDE00中 = =。a中
+new 1
+commit =\uD83D\uDE00 1
+finish
+commit =axab -2
+select 0 5
+before 2
+after 0
+batch =中 =\uD83D\uDE00b文
+batch =\uD83D =。
+seen =xa中\uD83D。 = =b
+seen =\uDE00b = =\uD83D\uDE00b
+compose =x\uDE00 3
+commit =\uDE00a\uD83D\uDE00x 3
+batch =\uDE00。 =\uD83D\uDE00xb
+seen =。。 = =中\uDE00
+region 5 2
+compose =中中中 3
+select 5 6
+commit =中 1
+before 3
+region 4 3
+compose = 3
+seen =ab。 =x =中。a
+before 4
+batch = =b文\uDE00。
+new 1
+before 1
+select 0 1
+compose = 3
+seen = = =
+commit = 2
+batch =aa中 =中\uD83D\uDE00\uD83D\uDE00
+before 5
+batch =。b文 =\uD83D
+delete 0 2 0
+commit =a\uD83D\uDE00aa 0
+commit =\uD83D 3
+batch =\uDE00 =中a
+finish
+finish
+finish
+commit =\uDE00\uD83D\uDE00 0
+region 6 5
+finish
+before 0
+region 6 5
+compose =\uD83D 1
+region 10 8
+region 2 5
+commit =b文\uD83D\uD83D\uDE00 2
+new 1
+compose =\uDE00文\uDE00 3
+region 0 3
+seen =\uDE00文\uDE00 = =
+after 5
+seen =\uDE00文\uDE00 = =
+region 2 -1
+compose =a\uD83D 3
+finish
+seen =\uD83D\uDE00 = =
+region 4 3
+compose =\uDE00\uD83D\uDE00xb 0
+region 9 2
+seen =\uD83D\uDE00 = =\uDE00\uD83D
+compose =中x\uD83D -1
+finish
+commit =。中。 2
+batch =\uD83D\uD83D =中\uD83D文
+region 9 5
+compose =\uD83Daa中 1
+commit =x\uDE00a -1
+region 9 4
+region 8 10
+seen =。x = =b中
+select -1 3
+new 0
+region 1 1
+compose =\uD83Dx\uD83Dx -1
+compose =aaa\uDE00 1
+compose =中\uD83D\uDE00中 3
+compose =ab 2
+after 5
+before 1
+commit =。b -1
+compose =中\uD83D\uDE00\uD83Dx 0
+finish
+delete 3 0 0
+region 5 6
+compose =a 3
+delete 2 2 0
+commit =。。 -1
+seen =xxb。 = =aba文
+seen =b。 = =
+seen = =b =。
+compose =中\uDE00x\uDE00 -1
+seen = = =b。\uD83D\uDE00\uD83D
+seen = =b。 =\uD83D\uDE00\uD83D
+compose = -1
+compose =\uDE00中 -1
+batch =\uD83D =\uDE00b中
+new 1
+seen = = =
+select -1 -1
+delete 2 2 0
+compose =文x\uD83D 1
+select 3 -1
+batch =\uD83D。中x =中
+batch =\uDE00。中中 =a。\uD83D\uDE00文
+select 4 10
+after 0
+batch =。 =
+compose = 3
+finish
+commit =\uD83D文文a -2
+seen =\uD83D。中x\uDE00。中 = =中。\uD83D文文a
+seen =\uD83D。中x =\uDE00 =。中中。\uD83D文文a
+commit =中\uDE00\uDE00 3
+after 3
+compose = -1
+delete 1 0 1
+after 2
+seen =\uD83D。中x中\uDE00\uDE00 = =中中。\uD83D文文a
+commit =文 1
+seen =\uDE00\uDE00文 = =中中。\uD83D文
+batch = =\uD83D\uDE00\uD83D中
+new 1
+seen = = =\uDE00\uD83D
+before 4
+compose = -1
+finish
+after 0
+region 1 1
+select 2 0
+finish
+select 2 0
+commit =文\uDE00\uD83D\uDE00b 2
+after 3
+region 1 -1
+finish
+commit =文 2
+delete 0 0 1
+commit =xxba 2
+compose =中a文\uD83D\uDE00 0
+commit =中中 3
+commit =b 3
+select 5 11
+select 11 0
+select 14 4
+seen = = =文\uDE00\uD83D\uDE00b文
+commit =中a。 2
+new 1
+commit =\uD83D\uDE00b中 1
+commit =文中中\uD83D 3
+seen = =\uD83D\uDE00b =中文中中\uD83D
+commit =x -1
+commit =\uDE00\uD83D\uDE00 0
+commit =a 0
+delete 1 3 0
+batch =aa =a中x
+seen =x = =\uDE00x中文中中
+after 1
+select 6 10
+select 10 4
+batch =文a中文 =\uDE00
+after 4
+seen = = =\uDE00x中文
+seen = = =\uDE00x
+commit =x\uDE00 1
+before 4
+seen =x\uDE00 = =\uDE00x中文
+commit =a中文 3
+seen =文\uDE00x = =中
+commit = -2
+compose =bx\uD83D。 0
+finish
+new 1
+select 1 -1
+compose =。\uDE00\uD83D\uDE00b 0
+seen =\uDE00 = =文a。x
+batch =\uD83D\uDE00。 =。\uD83D
+finish
+compose =\uDE00b 2
+seen =\uDE00\uD83D\uDE00。。\uD83D\uDE00b文a = =。x
+seen =\uDE00\uD83D\uDE00。。\uD83D\uDE00b文a = =。x
+delete 1 2 1
+seen =。\uD83D\uDE00b文 = =
+delete 1 1 1
+after 2
+finish
+delete 2 0 0
+seen =\uDE00\uD83D\uDE00。。\uD83D = =
+select 2 1
+after 4
+finish
+compose =xxa -2
+seen =b = =。\uD83D
+batch =\uD83D\uDE00a =
+after 4
+commit =b。ab 2
+before 3
+new 0
+compose =文\uDE00x\uD83D\uDE00 -1
+seen =文\uDE00x\uD83D\uDE00 = =
+seen =文 =\uDE00 =x\uD83D\uDE00
+commit =\uDE00\uDE00\uDE00x 0
+seen =文\uDE00\uDE00 =\uDE00x =x\uD83D\uDE00
+compose =。\uD83Dxa 2
+commit =文 2
+finish
+commit =bxx -1
+seen = = =\uD83D\uDE00
+batch =\uD83Dx文 =中a\uD83D\uDE00\uD83D
+before 0
+seen =\uDE00\uD83D = =\uD83D\uDE00
+compose =\uD83D\uDE00\uD83D\uD83D\uDE00 1
+delete 3 2 1
+region 3 10
+compose =\uDE00a -2
+commit =xxxx -2
+compose = -2
+compose =\uDE00\uD83D 3
+seen =b中a = =。\uD83Da
+after 3
+compose =中。 3
+seen =a中。。\uD83D = =
+new 0
+seen = = =
+select 1 -1
+select 1 -1
+after 4
+seen = = =
+before 1
+compose =。文中\uD83D 1
+compose = -1
+region -1 1
+commit =bb\uD83D\uDE00 2
+seen = =bb\uD83D =\uDE00
+seen =a = =\uD83Da。
+after 2
+region 3 -1
+commit = 0
+before 1
+before 2
+commit =。\uD83D\uDE00x中 0
+seen =。\uD83D =\uDE00x =中。
+after 4
+region 5 3
+seen = =\uDE00x =
+delete 1 0 1
+after 0
+new 0
+compose =文\uD83D\uDE00\uD83D\uDE00 -1
+after 2
+compose =\uD83D\uDE00\uDE00 2
+delete 1 0 0
+delete 0 1 1
+commit =\uD83D\uDE00 0
+region 0 2
+seen = =\uD83D\uDE00 =
+delete 2 0 0
+compose =中b\uD83D\uD83D 0
+commit =b文中\uD83D 2
+seen =b =文 =中\uD83D
+seen = =b文 =中\uD83D
+seen =x文 = =
+commit = -1
+compose = 0
+commit =a\uDE00 -2
+select 1 4
+seen =xa\uDE00文 = =
+select 5 4
+seen =xa =\uDE00 =文
+region 1 1
+commit = -1
+before 0
+new 0
+after 2
+seen = = =
+commit = 3
+seen =。aa。 = =\uDE00\uDE00\uD83D
+seen =。aa。 = =\uDE00\uDE00\uD83D
+seen =aa。 = =
+commit = -1
+commit =\uD83D\uDE00b。 -1
+seen =aa\uD83D =\uDE00b。 =。
+seen =aa\uD83D =\uDE00 =b。。
+commit =文文\uD83D\uDE00b 2
+compose = 3
+region 9 11
+compose =b 3
+seen =aa\uD83D文文\uD83D\uDE00bbb = =
+seen =\uD83Db\uD83D\uDE00文 = =。\uD83D\uDE00。
+seen =文\uD83D\uDE00\uDE00a = =b\uD83D\uD83D
+batch = =
+commit =\uDE00\uDE00b -1
+commit =b文b中 3
+delete 3 3 0
+compose =\uDE00。a\uD83D\uDE00 0
+commit = 0
+seen =文\uD83D\uDE00\uDE00b文b = =\uD83D\uD83D
+new 1
+finish
+commit = 0
+commit =\uDE00a\uDE00 3
+seen =\uDE00bx = =b\uD83D\uDE00\uD83D
+compose =b\uD83D\uDE00b。 -1
+seen =b = =xb\uD83D
+compose = -1
+compose = 0
+batch =x\uDE00\uDE00 =。\uD83D中x
+seen =\uDE00bx\uDE00\uDE00。\uD83D中x = =xb\uD83D\uDE00\uD83D
+batch =\uDE00 =a\uDE00b中
+before 5
+before 1
+region 5 6
+compose =\uD83D\uDE00 1
+compose = 2
+before 3
+select 8 10
+batch =b中\uD83D =b\uDE00xa
+seen =\uDE00bx =\uDE00\uDE00a\uDE00b中xb中\uD83Db\uDE00xab =\uD83D\uDE00\uD83D
+compose =中x 3
+compose =。bx文 -1
+seen =\uDE00b = =x。bx文\uD83D\uDE00\uD83D
+commit =\uDE00x -1
+new 1
+compose =中\uD83D 0
+seen = = =中
+compose =文中\uDE00x 3
+seen = = =
+compose = 1
+compose =\uD83Dbxa 0
+finish
+before 2
+compose =。x 1
+seen = =。x\uD83Db =xa
+before 4
+finish
+seen =中\uD83D\uDE00 = =文\uD83D\uDE00。\uD83D\uDE00
+seen =\uD83D\uDE00 = =文
+finish
+delete 1 0 1
+before 0
+commit =文\uDE00\uD83D 2
+commit =中文 1
+seen = =中文\uDE00\uD83D文中文\uD83D\uDE00。\uD83D =\uDE00
+seen = =中文\uDE00\uD83D文中文\uD83D\uDE00。\uD83D =\uDE00
+compose =中x -1
+seen =中x =\uDE00 =
+seen =中x = =\uDE00
+new 0
+select -1 1
+commit = -1
+compose =\uD83D\uDE00\uDE00 -2
+commit =\uD83Db -2
+seen =x = =\uD83D\uDE00
+compose =\uD83D\uDE00文b -2
+commit =x中中\uD83D\uDE00 0
+seen =x = =x中中\uD83D\uDE00\uD83D\uDE00
+commit = 0
+batch = =b
+seen = = =\uD83D\uDE00
+commit =\uD83Dba中 3
+seen =\uDE00 = =
+region -1 0
+commit =x\uDE00a\uD83D\uDE00 -2
+before 1
+seen = = =\uDE00x\uDE00a\uD83D\uDE00
+seen = =\uDE00x\uDE00a\uD83D\uDE00 =
+select 5 3
+delete 3 0 0
+select 0 1
+seen = = =。中
+seen =xaba = =\uD83D\uDE00。\uD83D\uDE00\uD83D
+region 1 0
+new 1
+seen = = =
+region -1 1
+region 1 0
+after 0
+seen = = =
+finish
+after 3
+seen = = =
+commit =文a\uDE00。 0
+compose = -2
+after 2
+commit = 1
+commit =xx。 1
+batch =。\uD83D\uDE00文 =\uDE00\uDE00
+compose =\uD83Db中b 2
+seen = =xx。。\uD83D\uDE00文\uD83D =b中b文a\uDE00。
+delete 0 2 0
+after 4
+batch = =。。\uDE00x
+compose =\uD83D\uDE00\uD83D 2
+batch =\uDE00。中b =文
+after 2
+commit =a文中 3
+compose =x\uD83D\uDE00 -1
+new 0
+compose =x 2
+seen =x = =
+compose =。\uD83D -2
+after 0
+compose =\uDE00\uD83D\uDE00 1
+compose = 0
+compose = 3
+batch =文 =。\uD83D\uDE00a
+compose =a\uDE00\uD83D\uDE00 0
+batch = =中
+seen = = =文中
+seen = = =
+delete 2 2 1
+finish
+commit = -2
+compose = -2
+finish
+commit =a\uD83D\uDE00 3
+commit =b 2
+after 2
+compose = 0
+seen =b = =
+commit =\uD83Daa\uD83D -2
+seen = =b\uD83Daa =\uD83D
+new 1
+before 0
+batch =文\uDE00 =中
+select 0 1
+delete 3 2 0
+before 4
+seen = = =\uDE00中
+compose =中中x\uD83D -1
+commit =中 3
+commit =xa\uD83D\uD83D -2
+region 1 3
+seen = = =\uDE00中x
+finish
+delete 0 1 1
+compose = 0
+region 7 7
+seen =xa文 =\uD83D =a。
+seen =xa文 =\uD83D =a
+batch =a中 =aa\uD83Db
+before 3
+seen =xa文a =中aa\uD83Db =a。
+seen =\uD83D\uDE00\uD83D\uDE00\uD83D = =
+commit =b\uD83D\uDE00\uDE00x 2
+commit =xx 3
+after 3
+new 0
+seen = = =
+commit =\uDE00 -1
+region 0 1
+seen =\uDE00 = =
+compose =中文\uDE00x 3
+seen =中文\uDE00x = =
+region 5 -1
+compose =\uD83D\uDE00 0
+commit =。。文 0
+seen =。\uD83D\uDE00\uDE00 = =。a文
+commit =ba -1
+commit =\uD83D\uDE00。文 -2
+compose =\uD83Dbb 2
+compose =a中a\uD83D\uDE00 1
+before 0
+batch =中x\uDE00 =\uD83Dbb\uDE00
+select -1 11
+compose =。\uD83Db文 2
+select 18 20
+seen =。中x\uDE00。 =\uD83Db文\uD83D\uDE00\uD83D\uDE00。 =文\uDE00ba。a文
+after 1
+select 15 13
+commit =\uDE00中。 3
+commit = 1
+new 0
+delete 1 2 0
+compose =中x文 3
+commit =\uD83D\uD83Da -2
+compose =\uDE00。\uDE00\uD83D -2
+delete 3 2 1
+seen =\uD83D = =
+commit =\uD83D\uD83D\uDE00\uDE00 -1
+delete 1 2 0
+region 2 2
+commit =\uD83D\uDE00\uDE00\uD83Da 2
+seen =a\uD83D = =\uDE00
+seen = = =
+compose =a -1
+region -1 -1
+compose =\uD83D 3
+region 1 2
+batch =ba =\uD83D\uDE00x文b
+before 1
+seen =\uD83D。。 = =ab
+delete 0 1 0
+after 0
+batch =a =\uDE00\uDE00
+commit =\uDE00 2
+seen =中 = =
+new 1
+after 5
+seen =x = =aab
+region 4 5
+compose = 2
+commit =\uD83Da -1
+commit =b。文\uD83D\uDE00 -2
+seen = = =xb。文\uD83D\uDE00a\uD83Daab
+before 1
+commit = 1
+seen =x =b。文\uD83D\uDE00 =a\uD83Daab
+region 2 11
+select 7 4
+compose =文中x 3
+commit =a中x中 3
+seen =xba中x中 = =
+before 1
+commit =\uD83Dx 0
+commit =\uD83D中\uD83D\uDE00。 -1
+commit =\uD83D\uDE00\uDE00x -1
+before 2
+seen =xba中 = =x\uD83D\uDE00\uDE00x中\uD83D中\uD83D\uDE00。\uD83Dx
+commit = 1
+select 7 11
+compose =a 3
+new 0
+commit = -2
+commit =\uD83Db\uDE00 1
+delete 2 3 1
+compose = 0
+compose =\uD83D\uDE00中\uD83D\uDE00中 -2
+commit =中\uD83Dx中 3
+seen =\uD83D =b\uDE00中 =\uD83Dx中
+batch =a\uDE00 =。
+after 2
+batch = =文中
+commit = -2
+seen =\uD83D\uDE00a\uD83D。 = =
+after 3
+seen =\uD83D\uDE00a\uD83D。 = =
+commit = 1
+before 1
+compose =。 1
+after 0
+before 5
+finish
+compose =\uDE00b -1
+before 5
+select 2 0
+seen = = =xa
+new 0
+seen = = =
+commit = -2
+before 5
+finish
+seen = = =
+seen = =xb =b\uD83D文\uDE00
+commit =。\uDE00x -1
+compose =b\uD83D\uDE00b 2
+before 0
+commit = -1
+seen = = =。\uDE00xb\uD83D文\uDE00
+before 1
+seen = = =。\uDE00xb\uD83D文\uDE00
+compose =aab 1
+commit =\uDE00 -1
+before 5
+before 5
+delete 2 2 1
+select 2 1
+seen =\uDE00文\uD83D = =中
+select 2 2
+seen =\uDE00文\uD83D =中 =
+seen =文\uD83D =中 =
+before 5
+new 0
+delete 1 2 1
+delete 0 2 1
+seen = = =
+compose =\uD83Db 2
+seen =b = =
+commit =中 2
+commit = 0
+region 3 -1
+delete 3 2 0
+delete 2 3 1
+compose =\uD83D 3
+region 2 0
+batch =。\uD83D文b =文x
+delete 1 1 1
+compose =\uDE00 2
+seen =。\uD83D文\uDE00 = =
+after 5
+batch =\uD83D\uDE00 =x。\uD83D\uDE00
+delete 2 0 1
+commit =b中 -2
+commit =。中a -2
+region 4 3
+seen =。中a。 =\uD83Db =中
+commit =b文b 1
+new 1
+after 5
+delete 2 3 1
+before 5
+batch =xb文\uD83D\uDE00 =xax
+compose =xxb 0
+seen =文b。a = =
+select 5 4
+before 2
+finish
+before 5
+commit =a文。 1
+commit =\uDE00 -2
+select 8 8
+region 8 8
+after 1
+after 5
+seen =。a\uD83D\uDE00 = =
+seen = =。 =a\uD83D\uDE00
+commit =\uDE00 2
+after 0
+seen =b = =a文x\uD83D\uDE00
+after 4
+before 0
+seen =b =a文x\uD83D\uDE00 =
+new 0
+delete 2 0 0
+commit =\uD83D\uD83D\uDE00 2
+seen =\uD83D =\uD83D =\uDE00
+seen =\uD83D =\uD83D =\uDE00
+commit =a。 0
+delete 1 0 0
+batch =b\uD83D\uDE00\uDE00 =ax。
+select 4 3
+compose = 0
+compose =。\uD83D\uD83D\uD83D\uDE00 3
+before 3
+delete 0 3 0
+after 3
+delete 3 0 1
+after 5
+before 1
+seen =b\uD83D\uDE00\uDE00。\uD83D\uD83D\uD83D\uDE00a。 = =
+seen =\uD83D\uDE00a\uD83D\uDE00b = =b\uD83D
+delete 1 1 1
+compose =中 2
+delete 0 2 1
+after 4
+commit =文 2
+compose =文 -2
+new 1
+commit =中 1
+after 3
+seen =中 = =
+select 1 2
+compose =\uD83D\uDE00\uD83Db\uD83D 0
+seen =文b\uD83D = =文
+seen = = =文
+before 0
+after 2
+after 5
+compose =\uDE00。a -1
+seen =a = =文
+seen = = =\uDE00中x
+seen = = =
+before 2
+commit =中\uD83D。 1
+seen =。 = =
+seen =中\uD83D。 = =
+delete 2 0 0
+before 1
+finish
+select 0 1
+after 3
+compose =。a文。 0
+new 0
+after 4
+commit =x 3
+compose =文a文a 0
+batch =中\uDE00 =\uDE00\uD83D\uDE00
+seen =x中\uDE00\uDE00\uD83D\uDE00 = =
+compose =。 2
+after 2
+commit =。 1
+seen =x =中\uDE00。 =
+batch = =
+seen = =b\uD83D\uDE00 =\uD83D。
+commit =中。\uD83D\uD83D\uDE00 3
+commit =\uD83D中\uDE00 3
+seen =中。\uD83D\uD83D\uDE00\uD83D。\uD83D中\uDE00 = =
+compose =文bb 1
+compose = 0
+region 9 0
+select 10 2
+commit =\uD83Dx文文 0
+seen =\uD83D\uDE00\uD83D\uDE00\uDE00\uD83D = =
+batch =。。\uDE00\uD83D =xx
+compose =\uD83D -2
+before 2
+region 12 0
+new 0
+batch =\uD83Dx中。 =文x
+seen = = =\uDE00a
+select 3 2
+region 1 -1
+seen = = =\uDE00a
+finish
+region 2 2
+delete 0 0 1
+finish
+seen =文。b。 = =\uDE00\uDE00\uDE00
+seen =文。b。 = =\uDE00\uDE00\uDE00
+seen = = =\uDE00\uDE00\uDE00
+seen = = =\uDE00\uDE00\uDE00
+compose =\uD83D 1
+commit =中xbb 0
+before 2
+seen = = =中xbb\uDE00\uDE00\uDE00
+compose =文 2
+before 1
+finish
+select 7 5
+compose =。中 0
+seen =b = =
+region 2 2
+new 1
+before 4
+after 2
+seen = = =
+commit =xa文b -1
+before 0
+region 0 -1
+select 1 -1
+seen =xa文b = =
+before 0
+seen =xa文b = =
+compose =文\uD83D文 1
+seen = = =中b
+seen = = =中
+delete 2 1 1
+compose =a\uD83D中 2
+commit =\uDE00。 0
+batch =\uD83D\uDE00b =x\uD83Dx\uD83D
+region 6 9
+seen =\uD83D\uDE00bx\uD83Dx\uD83D = =\uDE00。b
+seen =\uD83D\uDE00bx\uD83Dx\uD83D = =\uDE00。b
+seen =\uD83D\uDE00bx\uD83Dx\uD83D = =\uDE00。b
+commit = 3
+select 3 7
+batch =。a中文 =\uD83D\uDE00。\uDE00
+new 0
+select 0 -1
+finish
+finish
+seen = = =
+delete 3 3 0
+compose =。文 3
+seen =。文 = =
+seen =。文 = =
+finish
+batch =中x =
+batch =\uDE00\uD83D =。
+commit =\uD83D\uDE00中ab 1
+seen =文b = =x\uD83D\uDE00\uDE00
+region 3 7
+batch =\uD83D =
+batch = =\uD83D\uDE00b\uD83D
+seen =bx = =。\uD83Dx\uD83D\uDE00
+seen =bx = =。\uD83Dx\uD83D\uDE00
+after 3
+delete 3 3 1
+commit =中 1
+seen =x中 = =。\uD83D
+batch =\uD83D =x
+before 2
+new 1
+commit =。 1
+commit =。文 -2
+compose =。x 3
+finish
+compose =aa\uDE00 0
+after 4
+select -1 0
+seen =x。。 = =a
+delete 3 3 0
+select -1 0
+commit =x。 1
+region 1 2
+seen =\uD83D\uDE00。 = =b\uD83D文。
+finish
+compose =\uD83D 1
+commit =。文a -2
+compose = -2
+before 5
+commit =ba\uD83D\uDE00b 3
+commit =\uDE00 -2
+seen =ba\uD83D\uDE00b = =\uD83D\uDE00\uDE00。。文ab\uD83D文。
+compose =文\uD83D。文 -1
+compose =。x\uD83D -2
+delete 2 0 1
+new 1
+commit =。 0
+commit =\uDE00xx 1
+compose =文\uDE00a 3
+commit =xa -2
+compose =\uD83D\uDE00b中 2
+finish
+commit =\uDE00\uD83Db\uD83D\uDE00 1
+before 5
+finish
+seen =x。中 = =
+before 4
+select 1 -1
+compose =\uD83D\uD83D\uDE00文 0
+compose = -1
+select 4 3
+seen =x。 = =中
+compose =文 -2
+batch = =中
+delete 1 0 1
+seen =x中 = =中
+commit =bx 2
+seen =xbx中 = =
+finish
+seen = = =
+new 1
+batch =\uD83D\uDE00\uD83D\uDE00\uDE00 =
+batch =\uDE00b文文 =x\uD83Db
+seen =\uD83D\uDE00\uD83D\uDE00\uDE00\uDE00b文文x\uD83Db = =
+batch =\uD83D\uDE00。。 =。文\uD83D
+batch =b文a =文
+finish
+commit = 2
+seen =b文a文 = =
+before 0
+seen = = =x
+seen =\uDE00a文 = =中a
+finish
+finish
+seen = = =xa\uD83D文
+compose = -2
+compose =\uDE00a。中 -1
+seen =。\uD83D\uDE00。 = =\uDE00。
+finish
+seen = = =
+finish
+before 1
+batch =b\uD83Db =b\uD83D\uDE00
+after 3
+seen =b\uD83D\uDE00 = =
+new 0
+before 4
+before 0
+seen = = =
+select -1 0
+select 0 1
+compose =。bb 1
+commit =文文\uDE00\uD83D -1
+seen = = =文文\uDE00\uD83D
+seen = = =文文
+finish
+select -1 1
+seen = =文 =文
+after 0
+commit =\uD83D\uDE00。。文 3
+compose =b 0
+after 3
+finish
+region 8 4
+before 5
+seen =\uD83D\uDE00。。文文 = =b
+seen =。。文文 = =b
+commit =。 1
+seen =。。文文。 = =b
+seen =文。 = =b
+new 1
+compose =a -2
+seen =a = =
+commit =中 1
+commit = -2
+compose = 0
+seen =中 = =
+select 1 0
+seen =a中 = =\uDE00
+commit = 0
+after 5
+seen = = =
+seen =xbb = =
+commit =。中 3
+commit =。\uD83D\uDE00x\uD83D 1
+before 4
+seen =xbb =。中。 =\uD83D\uDE00x\uD83D
+compose =。\uD83D\uDE00中 -2
+compose =\uDE00。\uD83D\uDE00a 2
+finish
+region 13 3
+region 0 6
+seen =\uD83D = =。
+commit = 3
+seen =\uD83D。 = =
+new 0
+commit =b中文 3
+batch = =\uD83D\uD83D\uDE00。\uD83D\uDE00
+commit =\uD83D -2
+compose = -1
+before 1
+after 4
+seen =b =中文\uD83D =
+commit =\uD83Da\uDE00 1
+select 2 3
+batch = =\uD83D\uDE00
+select 4 5
+after 0
+finish
+delete 0 3 1
+delete 3 0 0
+seen =\uDE00 = =
+before 3
+seen =\uDE00 = =
+seen =\uDE00 = =
+region -1 1
+after 0
+compose = 2
+select -1 -1
+seen = = =
+new 0
+after 1
+compose =x -2
+seen =a\uD83D\uD83D\uD83D\uDE00 = =文
+select 6 2
+compose = 1
+compose =b。 3
+seen =。\uD83D\uD83D = =\uDE00文
+seen =。\uD83D\uD83D = =\uDE00文
+seen =。\uD83D\uD83D\uDE00 =文 =
+seen =xab =中 =ba中x
+seen =x =ab中ba =中x
+seen =xab =中 =ba中x
+select 7 -1
+seen =xab =中 =ba中x
+compose =中 0
+after 4
+finish
+delete 2 3 1
+compose =a。 -2
+finish
+seen = = =xa。中x
+finish
+seen = = =xa。中x
+region 1 0
+new 1
+commit =x -2
+seen = =。 =。。
+seen = = =文x
+seen =a = =。b
+commit = 2
+seen =a。 = =b
+commit =文文\uD83D\uDE00\uD83D\uDE00 3
+commit =\uD83D\uDE00xx 1
+before 3
+compose = 0
+commit =。 -1
+delete 3 1 1
+seen =a。文文\uD83D\uDE00\uD83D\uDE00 = =。
+seen =文文\uD83D\uDE00\uD83D\uDE00 = =
+seen =文文\uD83D\uDE00\uD83D\uDE00 = =
+select 3 7
+after 3
+compose =b\uD83D\uDE00\uD83D\uDE00 3
+region 3 5
+before 4
+select 4 6
+compose =a。 0
+commit =\uD83D\uDE00文 2
+delete 2 1 0
+new 0
+compose = -2
+after 1
+compose =\uD83Db\uDE00 1
+commit =中中\uDE00 0
+seen =文\uD83D\uDE00\uD83D\uDE00 = =
+seen =b。。。 = =\uD83D
+commit =。bb 1
+batch =bx =\uD83D\uDE00a中中
+seen =b。。。。bbbx\uD83D\uDE00a中中 = =\uD83D
+before 3
+commit =a中b 1
+after 3
+commit =\uD83Db\uD83D\uDE00\uD83D\uDE00 -2
+commit =中\uD83D\uDE00\uDE00x 1
+seen = = =
+compose =x 1
+compose =bbx 2
+after 0
+compose =文a -1
+compose = 1
+delete 0 2 0
+commit =文a\uD83D\uDE00\uD83D\uDE00 3
+compose =xb中b -1
+seen =文a\uD83D\uDE00 =\uD83D\uDE00xb =中b
+new 0
+before 1
+commit =\uDE00 -2
+compose =x -2
+commit = -2
+compose =\uDE00\uDE00 1
+compose =。。\uD83D\uDE00 -1
+region 5 3
+commit =b\uD83D\uDE00x 3
+compose =\uDE00 1
+after 0
+commit =。b\uDE00a -1
+seen =。\uD83Db\uD83D\uDE00 = =x。
+batch =a文中 =\uD83D\uDE00文文
+compose =中\uDE00\uD83D 0
+seen =。\uD83Db\uD83D\uDE00a文中 = =中\uDE00\uD83Dx
+seen =。\uD83Db\uD83D\uDE00a文中 = =中\uDE00\uD83Dx
+delete 3 3 1
+commit =文\uD83D\uDE00 1
+after 4
+delete 3 1 1
+seen =。\uD83Db\uD83D\uDE00a文 = =\uDE00\uD83Dx
+seen =。\uD83Db\uD83D\uDE00a文 = =\uDE00\uD83Dx
+commit =bba -2
+after 2
+new 1
+delete 1 1 0
+compose =aa 3
+batch =x中 =中\uD83D\uDE00\uD83D\uDE00b
+commit =。\uD83Dab 1
+seen =x中。 =\uD83D =ab
+seen =x中 =。\uD83Da =b
+seen = = =
+batch =文 =b
+commit =\uDE00x -2
+batch =\uD83D文 =x
+compose =a\uD83D。b -1
+delete 3 1 1
+seen =\uD83D =文a\uD83D。b文\uDE00x =
+seen = =。 =
+commit =a\uDE00b 3
+region 1 0
+finish
+compose = -1
+seen =a\uDE00 = =b
+seen = = =中b中
+delete 1 1 0
+commit =中x。a 2
+finish
+after 0
+new 1
+commit =\uD83D -2
+finish
+compose =\uD83D\uDE00b\uD83D\uDE00b 2
+compose = -2
+commit =x。a\uD83D\uDE00 -2
+before 5
+compose = 3
+batch =中 =
+finish
+compose =中 -2
+after 4
+batch =文x\uD83D =中b\uD83Da
+seen =x。a\uD83D\uDE00\uD83D中文x\uD83D中b\uD83Da = =
+before 0
+batch =。 =文\uD83Da
+region 11 4
+seen =\uD83D = =文\uD83D
+finish
+compose = 1
+commit =ax\uD83D\uDE00 2
+batch =\uDE00 =\uDE00xxx
+compose =\uDE00\uD83Dx 0
+seen =\uD83Dax\uD83D\uDE00文\uDE00 = =\uDE00\uD83Dx\uD83D
+after 5
+new 0
+commit =x\uD83D\uDE00 3
+seen = = =
+commit =b\uDE00。x -1
+seen =b =\uDE00 =。x
+compose =x 3
+delete 0 3 1
+seen =b = =。
+seen = =b =。
+batch =\uD83D =\uDE00\uD83Dx
+compose =\uD83D\uDE00中xx 1
+compose =。a 2
+compose = 0
+before 2
+delete 1 3 1
+commit =\uD83D\uDE00。中 3
+region 2 -1
+compose =\uDE00 1
+commit =aa 2
+commit = 0
+seen =aa\uDE00 = =。中。
+commit =\uD83D\uD83Dx\uDE00 1
+compose =b。 1
+batch =a中 =文
+commit = -1
+new 0
+batch = =a。
+seen =a。 = =
+after 1
+commit = -1
+delete 1 2 0
+region 1 -1
+seen = = =
+compose =\uDE00\uDE00x -1
+seen = =\uDE00 =\uDE00x
+seen =b\uD83Da\uD83D =文。 =x\uDE00
+seen =b\uD83Da\uD83D文。 =x\uDE00 =
+commit =。b -1
+seen =b =\uD83Da\uD83D文。 =。b
+seen =b\uD83Da\uD83D文。。 =b =
+commit = 0
+commit = -1
+delete 1 3 1
+finish
+delete 1 3 0
+delete 3 0 1
+after 2
+seen =b\uD83D\uDE00文\uD83D =文。 =
+compose =axx 2
+batch =x\uDE00 =。文x
+new 1
+region -1 1
+select -1 1
+seen = = =
+seen = = =
+select 0 0
+before 1
+commit = -1
+finish
+seen = = =
+seen = = =
+seen =\uDE00\uDE00x =b =\uD83D。b中
+seen =ba文 = =\uD83D\uD83D
+before 5
+seen =ba文 = =\uD83D\uD83D
+commit =\uDE00。a 3
+commit =\uD83D 0
+compose =\uD83D\uDE00\uD83D。 0
+delete 3 2 1
+compose =\uD83D\uDE00 0
+select 3 3
+compose =\uD83Dx 3
+seen =ba文\uDE00。a\uD83D\uD83D\uD83Dx\uD83D = =
+commit =\uDE00x中文 0
+region 1 1
+new 1
+seen = = =
+seen = = =
+after 0
+seen =文\uD83D\uDE00文\uD83D = =\uDE00中。
+compose =\uD83D 1
+compose = 1
+seen =文\uD83D\uDE00 =文 =\uD83D\uDE00中。
+finish
+delete 3 2 1
+commit =a -1
+compose =\uD83D\uD83D\uDE00\uD83D\uDE00 3
+seen = = =文文中
+commit =\uD83D中文 -2
+commit = 2
+finish
+seen =\uD83D中文文 = =文中
+commit =xx\uD83D中 2
+commit =\uD83D\uDE00中\uDE00a 1
+region 12 2
+commit =bb\uDE00x 0
+seen = =\uD83D中bb\uDE00x\uDE00a =中
+seen = =\uD83D中bb\uDE00x\uDE00a =中
+delete 1 0 1
+seen = =\uD83D中bb\uDE00x\uDE00a =
+new 1
+commit = 3
+region -1 -1
+after 5
+select -1 1
+seen = =。中 =a
+commit =\uDE00\uDE00\uD83D\uDE00中 0
+seen =\uDE00\uDE00\uD83D\uDE00 =中 =a
+batch = =文
+compose = -2
+seen =\uDE00\uDE00 = =\uD83D\uDE00a
+seen = = =\uD83D\uDE00
+before 3
+batch =。 =x
+seen =。x =\uD83D =\uDE00
+select -1 5
+compose =a\uD83D\uDE00中中 1
+finish
+delete 0 3 0
+commit =。x\uD83D\uDE00 3
+finish
+compose =x\uD83D\uDE00\uDE00 1
+region 3 2
+commit =\uD83D中x 0
+finish
+new 1
+compose = 1
+before 4
+finish
+region -1 1
+delete 1 2 0
+before 4
+seen =。 = =b\uD83D\uDE00
+seen = =。 =b\uD83D\uDE00
+seen = =。b\uD83D =\uDE00
+region 2 5
+before 3
+batch =中x文 =\uDE00\uD83D。
+seen =。 = =
+commit =\uD83D\uDE00中。\uDE00 0
+seen =。b中x文 = =\uD83D\uDE00中。\uDE00
+seen =。 =b =中x文\uD83D\uDE00中。\uDE00
+seen =。 =b =中x文\uD83D\uDE00中。\uDE00
+region 1 10
+finish
+compose =。\uDE00\uD83D\uDE00中 1
+commit =中\uD83D 0
+commit =\uD83Db\uD83D\uDE00文 -2
+seen =。\uD83Db =\uD83D\uDE00文中\uD83D中x文\uD83D\uDE00中。 =\uDE00
+compose =。 3
+new 1
+batch =\uDE00。 =。
+after 4
+seen =x\uD83Da\uD83D\uDE00 = =。
+region 4 5
+seen =\uDE00xb = =文a\uD83D中
+compose = 1
+after 0
+commit =中中 0
+batch =\uD83D\uDE00中xa =\uD83Db文
+seen =\uDE00xb\uD83D\uDE00中xa\uD83Db文 = =中中
+after 0
+commit = -2
+seen =\uDE00xb\uD83D\uDE00中 = =xa中中文a\uD83D中
+seen =\uD83D\uDE00a\uD83D\uDE00 = =\uD83D\uDE00。\uD83D\uDE00
+seen =。 = =\uDE00文b
+compose =\uD83D\uD83D\uDE00b 1
+delete 2 2 0
+compose =\uD83D\uDE00文\uD83D\uDE00\uD83D\uDE00 -1
+seen =\uD83D\uDE00文\uD83D\uDE00\uD83D =\uDE00b =
+commit =。\uD83D 0
+select 4 9
+commit = 1
+seen =\uD83D\uDE00文\uD83D\uDE00\uD83D = =。\uD83D
+seen =\uD83D\uDE00文\uD83D\uDE00\uD83D = =。\uD83D
+new 0
+before 5
+select 0 1
+seen = = =
+compose =\uD83D\uDE00x。 3
+compose =\uD83D 0
+seen = = =\uD83D
+region 2 0
+select 2 0
+region 1 -1
+before 4
+seen = = =\uD83D
+after 0
+seen = = =\uD83D
+seen =\uD83D = =
+batch =\uDE00文a。 =。a
+seen =x\uD83D\uDE00\uD83D。 = =\uD83D\uDE00中\uD83D\uDE00
+compose =中文b\uDE00 -1
+compose =a。bx -1
+finish
+select 9 5
+compose =a文 0
+seen =x\uD83D\uDE00 =\uD83D。a文 =a。bx\uD83D\uDE00中\uD83D\uDE00
+compose =中 -1
+region 12 12
+new 1
+seen = = =
+seen = = =
+select -1 1
+compose =\uD83D\uDE00\uD83D -1
+batch =\uD83D\uDE00 =a。\uD83D\uDE00
+delete 2 2 1
+seen =\uDE00a。 = =文x中
+commit = 1
+seen =a。 = =文x中
+before 5
+compose =\uD83D\uDE00x\uD83D\uD83D -1
+seen =\uDE00a = =。\uD83D\uDE00x\uD83D\uD83D文x中
+finish
+commit =文bb -1
+commit =文 0
+seen =\uDE00 = =文a文bb。\uD83D\uDE00x\uD83D\uD83D文x中
+seen =\uDE00 =文a文b =b。\uD83D\uDE00x\uD83D\uD83D文x中
+commit =b\uD83D\uD83D\uDE00文 -2
+before 0
+after 3
+delete 3 0 1
+seen = = =\uDE00b\uD83D\uD83D\uDE00文b。\uD83D\uDE00x\uD83D\uD83D文x中
+compose =\uD83D\uDE00aax -1
+seen =\uD83D\uDE00aax = =\uDE00b\uD83D\uD83D\uDE00文b。\uD83D\uDE00x\uD83D\uD83D文x中
+new 1
+batch =xx\uDE00x =b\uD83Da
+delete 2 2 1
+region 7 1
+before 5
+seen =b\uD83Da = =
+commit =文。 -2
+compose = 2
+seen =x = =文。
+region 0 3
+commit =x。文 0
+commit =x\uDE00 3
+seen =。\uD83D\uD83D\uDE00中 = =文
+delete 0 0 1
+compose =中x\uD83D -2
+commit =文x\uD83Dx -2
+compose =中。\uDE00 3
+commit =\uD83D\uDE00文 2
+commit = -1
+finish
+seen =。\uD83D\uD83D\uD83D\uDE00文 = =\uDE00中文x\uD83Dx文
+region 8 1
+commit =\uDE00b 1
+batch =文b中 =a\uDE00\uD83Dx
+seen =。\uDE00b文b中a\uDE00\uD83D =x文 =x\uD83Dx文
+new 0
+before 3
+commit =\uD83D。xa 3
+compose =x 2
+seen = = =
+after 4
+batch =x中\uD83D\uDE00 =\uD83D
+commit =\uD83D 0
+commit =\uD83D\uDE00 2
+seen =x =中\uD83D\uDE00 =\uD83D\uDE00\uD83D
+batch =中a。b =x\uD83D\uDE00文
+commit =\uD83D\uDE00 1
+commit =\uDE00 3
+commit =中a\uDE00 2
+before 4
+commit =b文 -2
+batch =\uD83D =\uDE00b文文
+compose =。 -2
+before 0
+batch =。 =ab\uD83D\uDE00\uD83D\uDE00
+seen =\uDE00\uD83D\uDE00中a\uD83D。ab\uD83D\uDE00\uD83D\uDE00 = =\uDE00
+select 8 11
+compose = 3
+commit =a\uD83D\uDE00b -2
+commit =。中 -2
+new 0
+region 0 1
+commit = 3
+compose =文\uDE00文。 2
+commit =a文 -2
+seen = = =a文
+seen = = =a
+commit =b 1
+seen =b\uD83D = =文。
+finish
+commit =\uD83D\uDE00文a -2
+compose =\uD83D\uDE00文x 2
+seen =文 = =b中文
+region 5 -1
+after 0
+compose =\uDE00\uD83Da\uD83D\uDE00 0
+seen =\uDE00 =\uD83D =a\uD83D\uDE00
+seen =\uD83Dx =\uD83D\uDE00 =
+commit =\uD83D。 0
+compose =文\uD83D\uDE00文\uD83D 1
+after 3
+seen =\uD83Dx文\uD83D\uDE00文\uD83D =\uD83D。 =
+delete 2 2 1
+compose = 3
+commit = 3
+new 0
+region 0 -1
+compose =\uD83D\uDE00\uD83Dx\uD83D 0
+region -1 2
+commit = -1
+seen =aa文\uDE00 = =\uD83D文
+before 1
+batch =x中 =\uDE00ax中
+commit =b文文 -1
+finish
+seen =aa文\uDE00x中b文文\uD83D =文 =
+compose = 2
+after 1
+after 2
+before 0
+after 0
+compose =中\uD83D\uDE00 2
+commit =文x\uD83D\uDE00 2
+seen =b = =aba
+after 3
+delete 3 1 0
+seen =文x中x = =文\uD83D中文
+batch =b\uD83D\uDE00文 =
+seen =文x中xb\uD83D\uDE00文 = =文\uD83D中文
+compose =\uDE00。中 1
+new 0
+after 3
+region 0 1
+commit = -1
+compose =bax\uDE00 3
+batch =x。bx =。中\uD83Da
+commit =文\uD83D\uDE00x 3
+after 3
+region 7 2
+commit =\uDE00 3
+delete 3 0 1
+commit = 1
+before 4
+compose =x -2
+compose =\uD83D\uDE00。b\uDE00 -2
+compose =中 2
+region 6 1
+select 3 1
+seen = =x。\uDE00 =x中
+delete 0 3 0
+commit =\uD83D 1
+commit =\uD83D\uDE00\uDE00中\uD83D 1
+region 7 6
+compose = -1
+select 7 5
+new 0
+seen =文b。 = =文\uD83D。\uDE00
+select 8 2
+compose =\uD83D中中\uD83D 1
+seen =a\uDE00文\uD83D\uDE00 = =
+batch =中文\uD83D\uDE00 =ba。
+seen =。 = =。。。
+commit =文 0
+region 1 6
+before 5
+seen =文文 = =\uD83D中文中
+seen =文文 = =\uD83D中文
+finish
+seen =文文 = =\uD83D中文
+commit =\uD83D 3
+commit =b -1
+seen =文文\uD83D\uD83D = =中b文
+batch =文\uDE00 =
+region 0 0
+seen = = =a
+compose =\uDE00 2
+commit = 2
+compose = -2
+compose = -1
+compose =\uD83D\uDE00 0
+new 0
+region 0 1
+seen = = =
+before 5
+seen = = =\uD83D
+compose =\uD83D。\uDE00 0
+finish
+compose =。x\uD83D。 2
+commit =xb 0
+compose =文 -2
+seen = = =xb
+seen = = =xb
+seen =b = =\uD83D\uDE00\uD83D\uDE00。
+delete 3 0 1
+commit = 0
+after 5
+after 3
+commit = -1
+seen =\uD83D\uDE00\uD83D\uDE00 = =。
+seen =\uD83D\uDE00\uD83D =\uDE00 =。
+commit =\uDE00文 -1
+delete 2 1 1
+seen =文 = =。
+compose =x\uD83D\uDE00 -1
+region 6 -1
+new 1
+region -1 -1
+after 0
+compose =x文 -1
+compose = 1
+region -1 -1
+seen = = =
+seen = = =
+seen = = =
+delete 1 2 0
+commit = 2
+select 0 0
+commit =\uD83D\uDE00 -1
+compose =。。\uD83D\uDE00 -1
+batch =\uD83D =\uDE00
+commit =x\uD83D\uDE00b\uDE00 -1
+commit =a 1
+seen =\uD83D\uDE00a = =\uD83Dx\uD83D\uDE00b\uDE00
+before 4
+compose = -1
+delete 3 3 1
+select 0 9
+compose =。x文 3
+select 8 8
+batch =\uD83D\uDE00\uD83D\uDE00bx =x
+new 1
+select 0 1
+seen = = =
+region 0 -1
+compose = 0
+batch =bx中x =文
+finish
+commit = 3
+after 4
+compose =x\uD83D文 0
+seen =bx中x文 = =x\uD83D文
+finish
+delete 1 2 0
+compose =。\uD83D\uDE00 0
+select 8 3
+finish
+compose =\uD83D\uDE00 -2
+compose =a\uD83D\uDE00ab 0
+commit =\uD83D -2
+seen =bx中 =\uD83Dx。\uD83D =\uDE00文
+seen =bx中 =\uD83Dx。\uD83D =\uDE00文
+seen =bx中\uD83Dx =。\uD83D\uDE00文 =
+commit = 3
+after 0
+commit =a文 3
+new 1
+commit = 1
+seen = = =
+commit =\uD83D\uD83D\uDE00\uD83D -2
+compose = -1
+commit =\uDE00中x -1
+commit =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uDE00 2
+batch = =
+compose =x。x\uD83D\uDE00 1
+commit =\uDE00a\uD83D文 -2
+seen =\uD83D\uD83D\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00 = =\uDE00\uDE00\uDE00a\uD83D文\uDE00中x\uD83D
+seen =b = =中a
+finish
+after 5
+commit =\uD83D中 3
+seen =b = =\uD83D中中a
+region 3 5
+compose =b\uD83Da 1
+seen =b\uD83D中b\uD83Da = =
+finish
+commit =\uDE00。文中 0
+seen =\uD83D\uDE00文\uDE00 = =中
+finish
+batch = =文\uD83Da文
+region 7 6
+new 1
+seen = = =
+seen =。 =\uD83D\uDE00 =\uDE00\uDE00
+compose =\uDE00文 -1
+commit = 3
+region 1 0
+commit = 3
+seen =。\uDE00\uD83D\uDE00 =x =\uDE00
+seen =。\uDE00\uD83D\uDE00 =x =\uDE00
+compose =。 -1
+commit =\uD83Dx\uDE00中 -2
+commit =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00 0
+select 13 1
+delete 3 0 1
+commit =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00中 -1
+commit =\uD83D\uDE00 -2
+seen =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00中\uD83D\uDE00\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D =\uDE00 =\uD83Dx\uDE00中\uDE00
+seen = =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00中\uD83D\uDE00\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D =\uDE00\uD83D\uDE00\uD83Dx\uDE00中\uDE00
+compose = -2
+after 4
+seen = = =\uDE00\uD83D\uDE00\uD83Dx
+commit =文a 1
+seen =文a\uDE00\uD83D =\uDE00\uD83D =x\uDE00中\uDE00
+compose =a文 3
+commit =\uDE00。\uD83D\uDE00 -1
+new 0
+compose = 1
+seen = = =
+commit =\uD83Dx\uDE00\uD83D\uDE00 1
+seen =\uD83Dx =\uDE00 =\uD83D\uDE00
+seen =\uD83Dx =\uDE00 =\uD83D\uDE00
+before 0
+seen =\uD83Dx =\uDE00 =\uD83D\uDE00
+seen =x =\uDE00 =
+delete 3 0 0
+batch =中文中 =文\uD83D\uDE00\uDE00a
+compose =\uDE00文\uD83D\uDE00\uD83D -1
+commit = 0
+delete 2 2 0
+compose =\uDE00xx 3
+seen =\uDE00中\uDE00xx = =
+commit = -2
+commit =。\uD83D\uDE00 3
+after 3
+delete 0 1 1
+finish
+delete 1 2 0
+compose = -1
+commit =。 0
+select 3 6
+new 1
+select -1 -1
+seen =中。 = =x文b
+commit =\uD83D。x -1
+commit =。b\uDE00 2
+delete 1 3 1
+commit = 1
+finish
+commit =。a 0
+seen =中。b\uDE00。 = =。a\uD83D。xx文b
+commit =中。xx 0
+compose =\uD83D文\uD83Dx -1
+after 1
+commit = -2
+commit =ba\uD83D\uDE00\uD83D\uDE00 3
+finish
+batch =\uD83D\uDE00b\uD83D\uDE00\uD83D =\uD83D
+commit =\uD83D中a 2
+seen =中。bba\uD83D\uDE00\uD83D\uDE00\uDE00。\uD83D\uDE00b\uD83D\uDE00\uD83D\uD83D中a中。xx。a =\uD83D。x =x文b
+compose =xx 0
+seen =。\uD83D\uDE00 = =
+seen =。 = =\uD83D\uDE00
+seen =。 = =\uD83D\uDE00
+compose = 3
+region 4 4
+new 1
+finish
+seen = = =
+region 0 0
+seen = = =
+select -1 -1
+batch =文 =\uDE00\uD83D\uD83D
+compose =b\uDE00\uD83D\uDE00\uDE00 0
+after 2
+batch =文\uD83D\uDE00中 =
+region 1 1
+commit =x -2
+finish
+commit =\uD83D\uDE00\uDE00 -1
+commit =中a 2
+commit =。中 3
+commit =\uD83D\uDE00\uD83D\uDE00。b 2
+finish
+before 5
+select 6 4
+commit =x 2
+region 0 8
+seen =文文中ax\uD83D = =。中\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00。b\uDE00\uDE00中x
+seen =中\uDE00 = =\uD83D\uD83D文\uDE00
+batch = =x\uD83D\uDE00\uD83D
+new 0
+finish
+after 5
+seen =\uDE00x =\uD83D =。\uD83D\uDE00
+compose =\uDE00 3
+seen =\uDE00x\uDE00。\uD83D = =\uDE00
+seen =\uD83D = =
+delete 1 3 0
+compose =\uD83D\uDE00 0
+commit =中文 3
+finish
+compose =\uD83D\uDE00a 3
+after 3
+finish
+commit =\uDE00\uD83Da -1
+compose =。\uD83Db -2
+batch =ba =\uD83Da\uDE00
+seen =中文\uD83D =\uDE00ba\uD83D =a\uDE00a\uDE00\uD83Da
+batch =。 =
+finish
+commit =中x 1
+finish
+before 3
+before 4
+seen = = =a\uDE00
+new 0
+seen = = =
+compose =。 1
+region 0 2
+commit =文\uD83Dab 2
+finish
+commit = 0
+delete 3 2 1
+before 1
+compose =文文 3
+commit = 1
+select 0 1
+compose =\uDE00a -1
+finish
+commit =\uDE00 -2
+batch =x文a =\uD83D\uDE00
+commit =中 -2
+commit =a 1
+commit = 2
+select -1 6
+commit = 2
+compose =\uD83D 0
+before 4
+seen =b中 = =中
+compose =a -2
+new 0
+commit =\uD83D 1
+select -1 1
+seen =\uD83D\uDE00\uDE00 = =\uD83D\uDE00a文
+before 5
+commit =ba\uD83D\uD83D\uDE00 0
+seen = =\uD83D\uDE00 =\uDE00ba\uD83D\uD83D\uDE00\uD83D\uDE00a文
+compose =\uDE00\uDE00 0
+commit = 1
+seen = = =\uDE00ba\uD83D\uD83D\uDE00\uD83D\uDE00a文
+compose =a -2
+compose =。a 2
+before 1
+seen =\uDE00 = =b
+seen =ax = =
+before 3
+before 0
+compose =\uDE00 -2
+region -1 3
+seen =ax\uDE00 = =
+select 1 0
+seen =。\uDE00中 =b\uD83D\uDE00 =x中b\uD83D\uDE00
+delete 2 0 1
+batch = =\uDE00\uDE00文
+compose =中中。 1
+new 1
+compose =中。。 0
+compose = 1
+batch =文b\uDE00中 =b
+compose =\uDE00x 1
+finish
+seen =文b\uDE00中 = =\uDE00x
+seen =文b\uDE00中 = =\uDE00x
+seen =文b\uDE00中 = =\uDE00x
+seen =文b\uDE00中 = =\uDE00x
+batch = =。a
+compose =a中文 -1
+delete 2 0 0
+seen =文 =中a中文\uDE00x =
+seen =\uD83D\uDE00文\uDE00b =中 =a\uD83D\uDE00。
+after 0
+commit =a 1
+seen =\uD83D\uDE00文\uDE00ba = =a\uD83D\uDE00。
+seen = = =
+select -1 -1
+finish
+commit =xx文 3
+seen =a\uD83D\uDE00\uD83Db = =中b文x
+batch =。\uDE00a =a
+before 3
+new 0
+batch =\uD83D中中。 =ab
+seen =\uD83D中中。ab = =
+compose = 1
+delete 2 1 0
+seen =ba = =\uD83D
+commit =文文文文 0
+batch =bb文 =文a\uD83D\uDE00\uD83D
+compose =文文b 3
+delete 2 3 1
+finish
+delete 2 2 0
+compose =\uD83D\uD83D\uDE00 -1
+finish
+after 3
+compose = 0
+compose =\uD83D\uD83Db -2
+commit =文。 -2
+seen =babb文 = =文文文。b\uD83D\uD83D\uDE00\uD83D
+compose =\uD83D\uDE00 2
+delete 0 2 1
+after 2
+compose =\uD83D\uDE00 2
+seen =bb文\uD83D\uDE00文 = =
+commit =a中\uD83D -2
+new 0
+delete 2 3 0
+delete 1 2 1
+after 2
+commit = -2
+seen = = =
+seen =\uDE00 = =。。
+delete 2 3 1
+seen = = =b文
+finish
+region 0 1
+region 2 3
+finish
+after 1
+batch =a =\uD83D
+batch =中\uD83D\uDE00\uDE00 =
+select 7 -1
+region -1 0
+delete 0 2 0
+commit =\uD83D\uD83D\uDE00a 2
+compose =ab\uD83D\uDE00x 2
+compose =\uDE00 0
+finish
+commit =\uDE00文 3
+region 11 3
+new 1
+commit =\uDE00a 2
+seen =\uDE00a = =
+seen = = =\uDE00a
+compose =xb 3
+compose =文 -2
+compose =。文x 0
+seen = =。文x\uDE00 =a
+select 5 0
+select 1 5
+region 2 4
+region -1 3
+compose =文文 -1
+compose =\uD83Db 2
+seen =a\uDE00 = =\uD83D\uD83Dx
+commit =\uD83D\uDE00。 -1
+compose =b。 3
+region 2 6
+after 4
+commit =b 1
+commit =b文 -2
+compose = 3
+seen =abb =b文。\uD83D\uD83D =x
+compose =文\uD83D\uDE00ab 1
+select 2 0
+new 0
+commit =b\uD83D中文 -2
+after 2
+commit = 1
+batch =中 =中文\uDE00
+select 6 6
+commit =x -2
+commit =\uDE00中\uD83D\uD83D\uDE00 1
+after 1
+commit =\uD83Dx 2
+delete 1 2 1
+delete 3 0 0
+delete 3 3 1
+region 1 6
+compose = 0
+delete 1 0 0
+compose =\uD83D\uD83D\uDE00 -2
+seen = = =\uD83D\uD83D\uDE00\uD83D
+region 1 2
+commit =。a -1
+after 1
+batch =xb文 =\uD83D\uD83D\uDE00
+batch =a\uD83Dbx =\uD83D\uD83D\uDE00
+seen =中文b = =\uD83D\uDE00x。
+commit =文 0
+new 0
+seen =bx = =。\uD83D\uDE00
+after 5
+commit =。。 -2
+commit = 1
+seen =\uD83D\uDE00\uD83D = =
+finish
+seen =\uD83D\uDE00\uD83D = =
+finish
+before 0
+seen = =\uD83D\uDE00\uD83D =
+seen = = =\uD83D\uDE00\uD83D
+commit = -1
+delete 1 1 1
+compose = 3
+delete 0 3 1
+finish
+batch =\uDE00x文中 =ab中文
+before 3
+finish
+commit =\uDE00 -2
+after 5
+select -1 9
+seen =b = =中文
+commit =\uD83D\uDE00\uD83D\uDE00a -1
+new 0
+delete 3 3 1
+seen = = =
+commit =中 3
+after 2
+commit =\uD83D\uDE00\uDE00\uD83D -1
+compose =ax -2
+seen =。 =x中 =aa
+compose =中文文 3
+commit = 1
+seen =。 = =
+compose =中xx -2
+compose =\uDE00 -2
+select 0 2
+commit =\uDE00 0
+compose = 0
+finish
+batch =x =\uDE00x
+after 3
+finish
+compose =aa -2
+compose =\uD83D。\uD83D 3
+finish
+delete 2 0 1
+finish
+new 0
+commit =。 0
+finish
+seen =\uD83Dbb = =
+seen =bb = =
+compose =。。 0
+delete 0 1 1
+commit =a中b -1
+compose =文\uDE00 1
+seen =b =文 =\uDE00ba中b
+batch =a。\uD83D\uDE00 =文\uDE00\uDE00\uDE00
+compose =\uDE00ax 1
+compose =ax 1
+before 2
+region 10 9
+region 11 7
+select 11 13
+compose =ab 0
+select 4 8
+region -1 8
+region 9 0
+commit = 0
+seen =\uD83D\uDE00中 = =\uDE00中\uD83D\uDE00\uD83D
+seen = = =\uDE00中\uD83D
+compose =x。 1
+new 1
+compose =\uDE00 0
+seen = = =\uDE00
+compose =\uDE00x文 3
+finish
+batch =\uD83D\uD83D\uDE00\uDE00 =ax\uD83D
+seen =\uDE00 = =\uD83D\uDE00\uDE00
+commit =\uDE00 -1
+seen =\uDE00\uDE00 =\uD83D =\uDE00\uDE00
+finish
+select 6 1
+before 3
+select 6 1
+delete 0 1 0
+commit =b文 -1
+compose =中xaa -2
+batch = =
+seen =\uDE00 = =\uDE00b文\uDE00
+commit =b\uD83D中中 1
+compose =b。a -2
+compose = 0
+seen =\uDE00b\uD83D =中中\uDE00b文 =\uDE00
+select 8 10
+seen = =中中\uDE00b文 =
+after 0
+new 1
+region -1 0
+delete 1 2 1
+seen = = =
+batch =。 =a文
+select 1 -1
+before 4
+seen =。a =文 =
+seen =b\uD83D\uDE00b。 =x\uDE00 =\uD83D\uDE00
+region 1 7
+before 1
+commit =。 1
+finish
+compose = 3
+compose =\uD83Dx\uDE00 3
+commit =中\uD83Da 2
+batch =\uD83D\uDE00。 =。。\uDE00a
+commit =x\uDE00。 -1
+seen = = =。
+commit =x 3
+seen = =x =。
+after 0
+seen =\uDE00 = =a
+seen = = =\uD83D\uDE00
+commit =x\uDE00 2
+new 0
+commit = 2
+seen = = =
+seen = = =
+compose =文\uD83D -1
+commit =\uD83D\uDE00a\uD83D\uDE00b 0
+seen = = =\uD83D\uDE00b
+seen = = =\uD83D\uDE00b
+before 3
+before 5
+compose =a\uDE00\uD83D中 3
+compose =\uD83D\uD83D\uD83D\uD83D\uDE00 3
+batch =中 =。\uDE00。\uD83D
+seen =。\uDE00。\uD83D = =
+delete 1 0 0
+select 2 4
+seen = = =
+commit = 3
+seen = = =
+seen = = =
+finish
+before 0
+after 4
+commit =\uDE00\uD83D\uDE00文 -1
+select 0 5
+new 1
+seen = = =
+compose =中中\uD83D\uD83D 3
+commit =\uD83D\uDE00axa 2
+region -1 1
+seen = = =\uD83D\uDE00axa
+delete 2 2 1
+commit =中 -2
+commit =x。bb -1
+compose =中a 2
+after 1
+region -1 -1
+seen =a中 = =x。bbx
+seen =。ax = =中\uDE00a\uD83D
+before 0
+batch =\uD83D =\uD83D
+before 4
+region 4 7
+finish
+batch = =
+seen =。a =x\uD83D\uD83D中\uDE00 =a\uD83D
+compose =b\uDE00 0
+region 7 7
+compose = 1
+seen = =。ab\uDE00a =\uD83D
+new 1
+commit = 0
+select 1 0
+finish
+seen = = =
+seen = = =
+delete 0 2 0
+after 1
+delete 0 0 1
+finish
+before 0
+batch =\uD83D\uDE00文。。 =a
+before 2
+delete 0 0 0
+region 0 6
+compose =x 0
+select 2 0
+batch =\uD83D\uDE00\uD83D\uDE00 =
+commit =x -1
+select 5 3
+before 2
+after 5
+batch =abx\uD83D =\uD83D\uDE00
+compose =xx\uDE00 -2
+seen =\uD83D\uDE00\uD83Dab =x\uD83Dxx\uDE00 =
+new 1
+after 2
+commit = 2
+before 1
+commit =a。 -1
+commit =文 3
+commit = -2
+compose =文b中\uDE00 1
+after 2
+select 7 7
+select 0 7
+seen =。文 = =
+select 0 1
+compose =b 3
+compose = 1
+commit = 1
+commit =文a文b 1
+seen =a文a文b = =。文
+compose =\uD83D中文 1
+compose =\uDE00。 0
+region -1 4
+compose =a\uD83D\uDE00 1
+commit =aa\uD83D\uDE00a 0
+compose =b\uD83D\uDE00。 0
+select 5 4
+new 1
+after 0
+seen =。b\uDE00文 = =
+seen =。b\uDE00文 = =
+seen = =。b\uDE00 =文
+region 1 1
+seen = =。b\uDE00 =文
+region -1 5
+commit =\uD83D\uDE00 -2
+compose =。\uD83Dx中 -2
+before 0
+delete 1 2 0
+finish
+seen = = =
+commit =\uD83Daa -1
+seen =\uD83D =a =a
+after 3
+commit = -1
+batch =b =xbx
+batch = =
+compose = -2
+before 2
+select 1 1
+seen = =b\uD83D =a
+seen =x中中a = =\uD83D
+new 1
+select -1 1
+commit =。 1
+seen =b = =\uD83D\uDE00
+region 2 3
+batch =中\uDE00\uD83D\uDE00 =。bxx
+commit =\uD83D\uDE00 -1
+compose =\uD83D\uDE00文 -2
+commit =文\uD83D\uDE00\uDE00 -1
+commit =x -1
+commit = 1
+compose =x中中\uD83D\uDE00 1
+commit = 2
+commit =。x 2
+commit =\uD83D\uDE00文\uD83D\uDE00 3
+before 2
+finish
+commit =。\uD83D文 -2
+delete 2 2 1
+after 1
+seen =a\uD83D\uDE00中\uD83D = =文中x
+commit =文文\uD83D 2
+compose =ab 2
+batch = =a\uD83D。文
+after 0
+new 1
+batch =文文 =文x文\uD83D\uDE00
+commit =a\uD83D 1
+seen =文文a\uD83D = =
+after 1
+compose =b 2
+compose = 0
+batch =\uD83D\uDE00\uD83D\uD83D\uDE00 =\uDE00\uD83D\uDE00b
+seen =文文a\uD83D\uD83D\uDE00\uD83D\uD83D\uDE00\uDE00\uD83D\uDE00b = =
+commit = 3
+commit =a\uDE00文x -1
+region 8 3
+compose =。\uD83Dx -1
+batch =文文中。 =ba\uD83D文
+seen =文文a文文中。ba\uD83D文 = =\uDE00a\uDE00文x
+compose =中\uD83D\uDE00 -2
+delete 3 0 1
+commit = 2
+region 10 2
+region 10 8
+seen = =文文中。\uDE00 =a\uDE00文x
+select 5 10
+before 0
+before 3
+commit = 2
+new 1
+delete 0 2 1
+seen = = =
+finish
+seen = = =
+before 1
+select 0 0
+before 0
+commit = -2
+commit =。a\uDE00b 1
+seen =。 =a =\uDE00b
+seen = = =中
+finish
+commit = 1
+delete 1 2 0
+before 4
+compose = 0
+seen = = =
+select 0 0
+commit =中\uD83D\uDE00 0
+seen = = =中\uD83D\uDE00
+compose =。文 -1
+compose =\uD83D\uDE00\uD83D\uDE00\uD83D -2
+compose =\uD83D 3
+region 4 5
+new 0
+finish
+batch = =b\uD83D\uDE00a
+compose =x文中 3
+commit =中\uD83D\uDE00 0
+commit =a。\uDE00 3
+finish
+compose =。\uD83D\uDE00中 -2
+seen =a中b = =
+commit =x\uD83D\uDE00ab -1
+region 3 2
+region 8 0
+seen =a中 = =bx\uD83D\uDE00ab
+seen =a中b =x =\uD83D\uDE00ab
+seen =a中b =x =\uD83D\uDE00ab
+compose = -2
+batch =。a文\uDE00 =\uDE00b文文
+seen =。x\uD83D =文 =
+compose =x\uD83D\uD83Da 2
+compose =x中。 -2
+finish
+batch = =中\uD83D\uDE00\uD83D\uDE00文
+seen =。 =中\uD83D\uDE00\uD83D\uDE00文x\uD83Dx中 =。
+select 6 11
+seen =。中\uD83D\uDE00\uD83D\uDE00文x\uD83Dx中 = =。
+new 1
+finish
+compose =\uDE00\uD83D\uDE00 3
+seen =\uDE00\uD83D\uDE00 = =
+region 3 4
+before 3
+compose =中 2
+commit =a -2
+seen =文\uD83D\uDE00 = =\uD83Da
+commit =\uD83D\uDE00a\uD83D\uD83D\uDE00 -2
+after 0
+before 5
+after 4
+compose =。中中 -1
+seen =\uDE00 =a =a
+compose = -2
+before 1
+seen = =\uDE00a =
+after 5
+finish
+commit =文 2
+select 1 1
+seen = = =
+delete 2 2 0
+seen = = =
+new 0
+commit =\uDE00中\uD83Db 2
+compose =x文bx 3
+commit =\uD83D\uDE00文\uDE00\uDE00 1
+select 8 3
+after 1
+seen =\uDE00中\uD83D = =b\uD83D\uDE00文
+compose =\uD83D\uDE00中 3
+compose =x\uD83D文 -2
+finish
+select 7 11
+after 4
+commit =中\uD83D\uDE00 3
+region 9 -1
+compose =\uDE00\uDE00中x 2
+region 8 -1
+commit =x\uD83D\uDE00 3
+before 0
+region -1 3
+seen =。中。 = =文文。
+seen =bb = =
+compose =\uDE00ab\uDE00 0
+commit =\uD83D\uDE00b。中 3
+commit =文\uDE00文\uD83D -1
+region 8 2
+new 0
+batch =文b =中
+seen =\uD83D\uD83Dab = =x\uD83D\uDE00\uD83Dx
+commit = 0
+after 0
+seen =\uD83D =\uD83Dabx\uD83D\uDE00\uD83D =x
+after 4
+seen = =文 =x文\uD83D\uDE00文
+compose =\uD83D\uDE00 1
+compose =\uD83D\uDE00ba 1
+finish
+commit =\uD83D\uDE00文 3
+commit =a 1
+region 5 9
+seen =\uD83D\uDE00文x文a = =\uD83D\uDE00
+seen =\uD83D\uDE00文x文a = =\uD83D\uDE00
+commit =x\uD83D\uDE00中 2
+after 2
+compose =\uD83D\uDE00中\uD83D -2
+compose =a 3
+after 0
+seen =x文ax\uD83D\uDE00中\uD83Da\uDE00 = =
+seen =\uD83D中x\uD83D\uDE00 = =a
+batch =\uDE00ax =
+batch =\uD83D\uDE00b =\uD83D
+new 1
+delete 3 1 1
+seen = = =
+commit =。。 -1
+after 0
+finish
+compose =文\uD83D\uDE00 2
+commit =a中文。 -1
+compose =\uD83D\uD83D中。 -2
+commit =。文。 0
+compose =\uDE00\uD83Dx -2
+seen = = =。\uDE00\uD83Dx。文。
+select 12 7
+seen =。\uDE00\uD83Dx。文。 = =。a中文。
+region 5 1
+after 1
+select 0 9
+compose =文\uD83D -2
+finish
+compose =b。 3
+seen =\uDE00 = =\uD83D\uDE00
+select 0 0
+commit =x\uD83D\uD83D 1
+select 0 6
+commit =x 1
+new 0
+commit =x 0
+seen = = =
+finish
+finish
+region -1 -1
+seen = = =
+compose = -1
+delete 2 3 1
+after 2
+finish
+select 0 0
+before 0
+select 1 1
+seen = = =
+before 4
+seen = = =
+batch =ba\uD83D\uDE00 =
+finish
+select 2 0
+before 0
+compose = 3
+region 0 5
+seen =b =a\uD83D =\uDE00
+compose = 0
+new 1
+batch =中 =\uDE00中\uD83D\uDE00
+seen =中 =\uDE00中 =\uD83D\uDE00
+delete 3 1 1
+seen =\uDE00中 = =
+commit =b 3
+commit =\uDE00 0
+commit = 0
+compose =\uD83D。文 2
+region -1 6
+batch =\uDE00bxa =中。b
+commit =文中中 1
+before 5
+compose =a -1
+select -1 5
+commit =文 3
+compose =\uD83D 1
+compose =x文中。 -2
+commit =\uDE00b\uDE00 1
+seen =。\uD83D文。 = =\uD83D\uDE00
+after 0
+region 6 3
+select 6 5
+before 2
+compose = 2
+new 1
+select -1 -1
+before 0
+select -1 -1
+select 1 0
+compose =中 0
+seen = = =中
+select 1 1
+seen =中 = =
+before 5
+finish
+delete 2 0 1
+commit =中文 2
+compose =文文\uD83D 2
+batch =中\uD83D\uDE00 =。\uD83D
+compose =\uD83D。ba 2
+compose =x\uD83D\uDE00\uDE00b 3
+compose =\uD83D\uDE00a 0
+seen = = =\uD83D
+compose =。 -1
+compose =\uD83Da\uDE00\uD83D 3
+compose =\uD83D 2
+region 1 -1
+commit = -2
+commit =中\uD83D\uDE00中 -1
+new 1
+select 1 -1
+commit =x。 0
+batch = =\uD83D\uDE00b。
+commit =\uDE00 -1
+commit =\uDE00b 3
+region 0 4
+delete 3 3 0
+batch = =文xx
+delete 1 1 1
+commit =bx 1
+select 2 3
+seen =b =x =
+seen =b = =x
+commit =\uD83D\uDE00\uDE00 0
+compose =\uD83D\uDE00。\uD83D\uDE00 -2
+commit =中文\uD83D\uDE00\uDE00 3
+seen =x\uDE00b = =\uDE00x
+commit =中x 3
+compose =。\uDE00x。 0
+finish
+delete 2 1 0
+after 1
+before 1
+seen =\uDE00b中x = =\uDE00x。
+new 0
+delete 0 1 0
+batch =b =。b\uD83D
+compose =文a\uD83D\uDE00\uDE00 2
+compose =x -1
+compose =。x 1
+before 3
+compose =b\uD83D 1
+delete 3 3 1
+seen = =b =\uD83D
+compose =文中\uD83D\uDE00a 1
+batch =文中a文 =bx
+commit =\uD83D\uDE00文 0
+compose =x 1
+before 2
+seen =中中\uDE00x = =x。
+compose = -2
+select 3 -1
+after 3
+compose =中a\uD83D 3
+region 4 5
+after 5
+delete 1 1 1
+seen = = =
+compose =中。 -1
+new 1
+after 0
+compose =。。\uD83D 0
+batch =x\uDE00\uDE00 =\uD83D\uDE00
+finish
+compose =aaa 3
+commit =x\uD83D -2
+compose =x 1
+commit =x。 1
+commit =bbx -1
+finish
+compose =a\uD83D\uDE00 3
+seen = = =。文\uD83D\uDE00a
+seen = = =。文\uD83D
+before 4
+finish
+seen =。文\uD83D =\uDE00a =
+delete 2 2 1
+compose = -2
+select 4 4
+finish
+batch = =\uD83D\uDE00xb。
+compose =文文\uD83D\uDE00 1
+before 4
+region 7 1
+new 0
+seen = = =
+compose =b\uD83D -1
+compose =x 0
+select -1 2
+before 1
+seen = =x =
+compose =。b\uD83D 0
+select 3 -1
+select 0 3
+seen =。 =b\uD83D =
+after 3
+batch = =
+seen =。 = =
+after 3
+batch = =b
+after 2
+seen = =。b =
+seen = =。 =b
+commit =文x -1
+seen = =ba =文文\uDE00b
+seen = =ba =
+seen = =ba =
+seen =a\uD83D文a = =
+region 2 5
+new 0
+seen = = =
+seen = = =
+compose =x。 3
+commit =a 3
+commit =\uD83D\uDE00文中 -2
+compose =中\uD83D\uDE00文文 -2
+compose =\uD83Db文中 -2
+commit =文中中a 0
+commit =文x 2
+compose =\uD83D\uD83D中中 0
+region -1 -1
+commit =中。xx -1
+seen =文x = =文中。xx\uD83D\uD83D中中中中aa\uD83D\uDE00文中
+compose =中 3
+compose =\uD83D 0
+seen =文x\uD83D文中。xx\uD83D\uD83D =中中中中aa\uD83D\uDE00文中 =
+after 4
+batch =中中xx =
+finish
+seen =文x\uD83D文中 =。xx\uD83D\uD83D中中 =xx
+compose = 0
+finish
+commit = 2
+before 4
+new 1
+batch =文b =b中\uD83D\uDE00x
+region 7 0
+compose =a文 1
+commit =\uDE00\uDE00中 1
+commit =x\uD83D\uDE00文\uD83D 2
+compose =\uDE00 -2
+seen =。 = =中
+seen =a\uD83D\uDE00 = =中。中\uD83D\uDE00
+commit =a -1
+compose =文b。x 0
+compose =\uD83D 2
+select 10 3
+delete 0 1 0
+commit =b。x 1
+commit =\uDE00xx 3
+commit =b\uDE00 0
+select 11 -1
+compose =文文\uDE00 0
+batch =b中\uD83D\uD83D\uDE00 =x\uD83D\uDE00
+finish
+batch =。b\uD83D\uDE00 =文
+compose = 1
+batch =\uDE00。 =\uD83D
+region 17 31
+new 0
+after 3
+after 3
+compose =\uD83D\uDE00\uD83D\uDE00中b 0
+finish
+batch = =。\uDE00a\uDE00
+compose = 3
+commit =文 1
+seen =\uD83D\uDE00文 = =\uD83D\uDE00中b
+compose = -2
+seen =\uD83D = =\uDE00文
+compose =a 1
+compose =中 3
+delete 3 2 0
+delete 0 3 1
+commit = 3
+batch =a\uD83D\uDE00 =
+seen = = =。\uD83D
+after 5
+after 4
+select 0 3
+region 3 1
+finish
+seen =\uD83D = =。x\uD83Dx
+before 3
+new 0
+region 0 0
+select 1 1
+seen = = =
+finish
+commit =文\uD83D\uDE00\uD83D\uDE00 2
+compose = 2
+after 1
+after 4
+compose =中。 3
+finish
+select 3 8
+delete 1 1 0
+seen =\uD83D\uDE00\uD83D\uDE00中 = =
+seen =\uD83D\uDE00\uD83D\uDE00 =中 =
+seen =。 =b =文\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00
+delete 2 0 0
+seen =中。。b = =a。
+compose =x。\uD83D\uD83D\uDE00 -2
+seen =\uDE00b\uD83Db = =b\uD83D\uD83D\uDE00
+delete 1 3 0
+compose = 2
+batch =\uDE00\uD83D\uDE00\uDE00a =。\uDE00
+seen =\uDE00b\uD83D\uDE00\uDE00\uD83D\uDE00\uDE00a。\uDE00 = =
+seen =\uDE00\uDE00。 = =\uD83D\uDE00。。
+new 0
+finish
+after 2
+commit =b。\uD83D\uDE00中 0
+seen = = =\uDE00\uD83D
+seen = = =\uDE00\uD83D
+commit = 0
+seen = = =\uDE00\uD83D
+seen = = =\uDE00\uD83D
+batch =文中\uDE00\uDE00 =\uD83D\uDE00
+region 0 0
+seen =文中\uDE00\uDE00\uD83D\uDE00 = =\uDE00\uD83D
+compose =a 2
+after 2
+region 4 0
+compose =。a 3
+compose =文b。 0
+seen = = =文
+select -1 0
+compose =\uDE00bax 1
+seen =bax = =
+commit =\uD83Db中 1
+seen =b\uD83D\uD83D。 = =\uDE00\uD83Da\uD83D
+region -1 7
+compose =\uDE00x -2
+new 1
+compose = 2
+finish
+before 2
+seen = = =
+after 3
+batch =\uDE00ba =中文\uDE00a
+compose =中\uD83D\uD83D\uDE00a 0
+before 4
+compose =\uD83Db -2
+commit = 1
+seen = = =\uDE00
+commit =\uD83D\uDE00a 2
+compose =\uD83D 2
+compose =b。\uD83D\uDE00b 1
+commit =。b 1
+compose =\uD83D\uDE00aba 3
+batch =a\uD83D\uDE00b =文中中中
+before 4
+after 2
+compose = -1
+compose = -2
+select -1 1
+after 1
+after 4
+new 1
+region -1 -1
+seen = = =
+seen = = =
+compose =b文\uD83Db -1
+compose =文 -2
+compose =中。中\uD83D 1
+region 3 4
+delete 1 1 0
+commit =\uD83D\uDE00x\uD83D\uDE00 3
+delete 2 3 1
+compose =b文\uD83D\uDE00\uD83D\uDE00 1
+delete 3 0 0
+seen = =中b文\uD83D\uDE00\uD83D\uDE00 =
+commit = -2
+commit = 2
+select 0 -1
+seen =\uD83D\uDE00bb中 = =xxa\uD83D\uDE00
+seen =\uD83D\uDE00bb中 = =xxa\uD83D\uDE00
+finish
+commit =aa\uD83D\uDE00 0
+commit =x文x文 1
+seen =\uD83D\uDE00bb中x文x文 = =aa\uD83D\uDE00xxa\uD83D\uDE00
+seen =\uD83D\uD83D\uD83D = =a
+commit =\uD83D\uD83D\uDE00a 3
+new 0
+batch =\uD83D\uDE00\uDE00。 =b中
+after 4
+select 6 7
+select 7 7
+select 1 0
+finish
+commit =\uD83Da 2
+commit =b\uDE00 -2
+commit =。 -1
+compose =文b\uDE00 0
+delete 1 0 1
+delete 1 1 1
+compose = 1
+batch =中bb =x。
+select 7 3
+region 13 16
+seen =中bb = =x。\uD83D。a\uD83Db\uDE00\uDE00\uDE00。b中
+commit =b中。 2
+commit =\uDE00中x\uD83D\uDE00 1
+commit =\uD83D 1
+compose = 0
+batch =文 =x中中
+commit = 1
+seen =中bbx。\uD83D。a\uD83Db\uDE00\uDE00\uDE00b中。\uDE00中x\uD83D\uDE00\uD83D文 = =
+new 1
+before 4
+region 1 1
+before 1
+seen = = =
+seen = = =
+seen = = =
+compose =\uDE00x -2
+seen =。b = =x文
+finish
+after 3
+seen =。b = =
+compose = -2
+region 1 0
+seen = = =
+compose = 0
+seen = = =
+batch =中中 =中
+commit = 2
+finish
+commit =\uD83D\uDE00b\uDE00b 0
+compose =文ax 3
+batch =\uD83D\uDE00中 =
+after 2
+compose =\uDE00b -2
+new 1
+delete 0 3 1
+compose = 1
+select 1 -1
+finish
+seen =\uD83D\uDE00 =\uD83D\uDE00。 =
+seen =\uD83D\uDE00 =\uD83D\uDE00。 =
+select 6 1
+commit =b\uD83D\uDE00 2
+seen =\uD83D\uDE00b\uD83D\uDE00 = =
+commit =aa\uDE00 1
+batch =x\uD83D\uDE00a\uD83D\uDE00 =。\uD83D\uDE00。
+compose =b文 0
+seen =\uD83D\uDE00b\uD83D\uDE00aa\uDE00x\uD83D\uDE00a\uD83D\uDE00 = =b文
+select 9 5
+finish
+batch =x =x
+compose =a 1
+finish
+commit =\uD83D\uD83D\uDE00。 3
+finish
+after 4
+finish
+batch =\uD83D\uD83D\uDE00文 =a
+commit = 2
+new 1
+seen = =\uD83D =\uDE00x
+before 1
+commit =\uD83D\uDE00\uD83D\uD83D 2
+batch =文中b =
+seen =\uD83D\uD83D\uDE00文中b = =
+compose = 0
+commit =\uD83D\uDE00文文中 -2
+seen =文 = =\uD83D\uD83D\uDE00\uD83D
+seen =文 = =\uD83D\uD83D\uDE00\uD83D
+commit =\uD83Da\uDE00 2
+seen =\uD83D = =\uD83D\uDE00\uD83D
+before 5
+seen =文\uD83Da\uDE00 =\uD83D\uD83D\uDE00 =\uD83D
+commit =中 -1
+seen =文 =\uD83Da\uDE00 =中\uD83D
+region 3 5
+select 2 3
+region 1 6
+seen =文 =\uD83D =a\uDE00中\uD83D
+commit =xa 0
+batch =ba。\uD83D =\uD83D。。
+batch =\uDE00\uD83D\uDE00中 =文
+before 5
+batch = =。\uD83D
+new 1
+delete 3 1 1
+select 1 1
+compose = -1
+delete 1 2 0
+commit =文 0
+compose =\uD83D\uDE00中 1
+commit =文中x\uDE00 2
+before 2
+after 3
+seen =文中x\uDE00文 = =
+batch =\uD83D\uDE00。 =中
+after 5
+before 5
+seen =文中x\uDE00文\uD83D\uDE00。中 = =
+before 4
+compose =x -2
+seen =文中x\uDE00文\uD83D = =\uDE00。x
+seen =文中x =\uDE00文\uD83D\uDE00 =。x
+seen =文中 =x =\uDE00文\uD83D\uDE00。x
+commit =\uD83D\uDE00。 2
+seen =\uDE00 = =a
+commit = -1
+commit =\uD83Da 3
+compose =中 3
+new 1
+select 1 1
+batch =\uD83D\uD83D\uDE00\uD83D\uD83D =\uDE00中。\uDE00
+batch = =bbb\uDE00
+compose =文文\uD83D\uDE00 0
+compose =x\uDE00b中 0
+after 2
+batch =中 =中\uD83D。
+seen =bb\uD83D\uDE00 = =x。。
+select 1 3
+region 1 1
+compose = 1
+commit =x 0
+seen = =bb\uD83Dx\uDE00x =。。
+delete 0 0 1
+seen = =bb\uD83Dx\uDE00x =
+seen = =bb\uD83Dx\uDE00x =
+seen = =bb\uD83Dx\uDE00x =
+seen =bb\uD83Dx\uDE00 = =x
+region 1 3
+select 5 0
+seen = = =bb\uD83Dx\uDE00x
+finish
+finish
+compose =中 3
+new 1
+compose = 0
+seen = = =\uD83D
+commit =\uD83Dx中 0
+seen = =\uD83Dx中 =\uD83D
+compose =\uD83D\uDE00。\uD83D\uDE00 0
+before 2
+region 1 7
+compose = 3
+commit = -1
+seen = = =
+after 4
+region -1 0
+commit = -2
+batch =。文 =
+seen =文。 = =
+select 3 -1
+seen =文。 = =
+before 0
+seen =文。 = =
+compose = -1
+batch =x =文\uDE00中
+region 5 1
+compose =中x。中 2
+commit =a中a文 -2
+new 1
+before 3
+seen =中 = =文xa
+compose =\uD83D。b 0
+commit =中 2
+compose = 0
+commit =文文 2
+seen =中 =中文文文xa =
+compose =。。\uD83D\uDE00\uD83D\uDE00 0
+batch =\uD83D\uDE00 =\uDE00\uDE00b
+region 6 0
+seen =\uDE00\uDE00b = =
+region 3 0
+seen = = =\uDE00b文
+commit =b。\uD83D\uDE00 1
+batch =aa中文 =
+delete 1 3 0
+seen =b。\uD83D =\uDE00aa =中
+finish
+batch = =中文\uD83D文
+seen =\uD83D中文\uD83D文 = =
+compose =xa 1
+seen =文\uD83D文xa = =
+batch =xax =。
+commit = -2
+new 1
+compose =\uDE00文\uD83D\uD83D 3
+seen =\uDE00文\uD83D\uD83D = =
+seen =\uD83D\uD83D = =
+commit =文\uDE00\uD83D\uDE00 -2
+before 5
+compose =文。文 3
+region 4 -1
+compose =\uD83Dx 3
+finish
+batch = =a\uD83Db
+commit = 3
+seen = =\uD83Dx\uDE00\uD83D =\uDE00
+region 1 3
+select 2 6
+seen =\uD83Dx =\uDE00 =\uD83D\uDE00
+compose =a -2
+seen = = =a\uDE00
+commit =中\uD83D\uD83D -2
+seen =中\uD83D\uD83Da =\uDE00 =
+seen =中\uD83D\uD83Da =\uDE00 =
+commit =\uD83D\uDE00\uD83D\uDE00 1
+commit =\uD83Dx文a 3
+seen =\uD83D\uD83Da\uD83D\uDE00\uD83D\uDE00\uD83Dx文a = =
+compose =。中a 1
+new 1
+seen = = =
+before 1
+compose =\uDE00。 1
+compose =中a 3
+seen =中 =a =
+region -1 0
+seen = =a =
+commit =\uD83D\uDE00\uDE00\uD83D\uDE00 1
+after 5
+select 0 5
+seen =\uD83D\uDE00\uDE00\uD83D\uDE00 = =
+seen =\uD83D\uDE00\uDE00\uD83D\uDE00 = =
+batch =b文a =
+before 0
+seen = =\uD83D\uD83D =b中
+compose =a。。 0
+region 5 4
+seen = = =a。
+seen = = =a。。b中
+after 0
+finish
+batch =a\uD83D\uDE00中 =\uD83Da
+compose =文 2
+commit =中 3
+new 0
+seen = = =
+batch =\uDE00 =\uD83D
+finish
+seen = =。a =\uDE00。
+commit =文\uD83Dx\uD83D\uDE00 0
+after 3
+commit = 2
+seen =文 =\uD83Dx\uD83D =\uDE00\uDE00。
+commit =x文。 -2
+select 0 3
+commit =中\uDE00 0
+seen =中 = =a\uDE00
+finish
+finish
+compose =x中\uDE00 3
+batch =b =
+after 5
+commit = -1
+after 4
+after 4
+after 4
+commit =。中文 1
+seen = =中。中文ba\uDE00 =
+seen = =中。中文ba\uDE00 =
+new 1
+seen = = =
+finish
+commit =中 1
+after 1
+commit =文文文 2
+compose =\uDE00\uD83D文\uD83D\uDE00 1
+compose =。a 0
+compose =x\uDE00文 0
+seen =中文文文 = =x\uDE00文
+delete 1 2 1
+commit =\uD83Da文 0
+commit =\uD83D\uDE00a中x 0
+commit =a\uD83Da 0
+seen =中文文a\uD83Da\uD83D\uDE00a中x\uD83D = =a文
+commit =b\uD83D\uDE00中 -1
+commit =文a文a 3
+region 18 15
+seen =中文文a\uD83Da\uD83D\uDE00a中x文a文a\uD83Db = =\uD83D\uDE00中a文
+batch =\uD83D\uDE00。xa =\uDE00文
+commit =ab -2
+after 2
+select 18 18
+seen =文a\uD83Da\uD83D\uDE00a中x文a文a\uD83D\uDE00。 = =xaab\uDE00中a
+commit = 3
+new 1
+batch = =文。
+commit =\uD83D\uDE00 3
+seen =\uD83D\uDE00 = =
+after 0
+select -1 -1
+commit =a\uD83D\uDE00\uDE00 2
+seen =\uD83D\uDE00a\uD83D\uDE00 = =\uDE00
+compose = -2
+commit = -2
+seen =\uD83D =\uDE00a\uD83D\uDE00 =\uDE00
+batch = =
+delete 2 3 0
+batch =中\uDE00\uD83D。 =
+compose =中\uDE00x。 -2
+compose =b\uD83D 2
+compose =\uD83D。文\uDE00 3
+seen =中\uDE00\uD83D。\uD83D。文\uDE00 = =
+after 4
+compose =a中 1
+finish
+commit =ab 1
+commit =\uDE00\uD83D -1
+select 4 11
+compose =。\uD83D中 3
+new 0
+commit =a\uDE00\uD83D\uD83D\uDE00 -2
+seen =文 = =b文\uDE00a
+compose =\uD83D\uD83Dx 3
+seen =xb文 = =\uDE00a
+batch =。。 =x中
+region 6 3
+seen =xb文。。x中 = =\uDE00a
+compose =a中 0
+seen =中\uDE00a\uD83D =\uD83D\uDE00中 =文\uDE00
+finish
+select 10 8
+compose = 3
+commit =。\uD83D\uDE00。\uD83D\uDE00 1
+region 7 8
+batch =\uD83D =\uD83D\uDE00x文
+region 4 17
+commit =中中 1
+commit =中 3
+region 0 7
+compose =\uD83Db 0
+after 5
+seen = = =\uD83Db
+after 5
+before 1
+new 1
+delete 2 1 0
+seen =。 = =中\uD83D
+seen = = =中
+compose =aa\uD83D\uDE00 -2
+after 5
+seen = =aa =\uD83D\uDE00中
+seen = =aa =\uD83D\uDE00中
+seen = = =x\uD83D
+commit =a文 0
+compose =b 2
+after 5
+seen =ba = =文x\uD83D
+seen =\uD83D\uDE00 = =a文\uDE00\uD83D\uDE00
+after 0
+region 5 6
+commit =文文\uD83D。 0
+before 3
+seen =\uD83D\uDE00a文\uDE00文文\uD83D。 =\uDE00 =
+delete 0 3 0
+delete 0 1 1
+commit =\uDE00文 -2
+finish
+compose =x\uD83D\uDE00 -2
+after 4
+new 0
+compose =\uD83D\uD83D\uDE00 -1
+region -1 -1
+commit =中中\uD83D\uDE00 -2
+delete 2 0 1
+select 4 6
+seen =\uD83D\uD83D\uDE00中中\uD83D = =\uDE00
+select 8 1
+before 4
+compose =\uD83D\uDE00文b -2
+commit =\uDE00xx 2
+seen = = =
+delete 0 2 1
+seen = = =
+select 0 1
+region 1 -1
+select 0 -1
+finish
+seen = = =
+batch =\uD83D中a =x
+commit =x文 0
+region 3 5
+region 1 3
+batch =\uDE00\uD83D\uDE00 =x\uDE00
+delete 0 0 0
+new 0
+delete 0 1 0
+compose =a 1
+delete 3 3 1
+compose =中文b -1
+after 3
+region 3 1
+delete 3 2 0
+finish
+delete 2 3 1
+after 1
+batch =。\uDE00\uD83D\uD83D =
+seen =\uDE00\uD83D\uD83D = =
+seen =\uDE00\uD83D =\uD83D =
+seen =\uDE00\uD83D =\uD83D =
+region 1 3
+batch =\uD83Dx。 =\uD83D\uDE00\uD83D\uDE00
+delete 1 2 1
+seen =\uDE00\uD83Dx\uD83D\uDE00\uD83D\uDE00 = =
+finish
+finish
+commit =b\uDE00 -1
+commit =b。 2
+compose =b。 -2
+before 0
+new 1
+region -1 -1
+region 0 -1
+commit =\uDE00a中a -2
+region 3 2
+after 1
+seen =b = =\uD83D
+seen =中b\uDE00 = =x\uDE00
+commit =a中 2
+seen =文a文 = =中
+seen =bb = =。\uD83D\uDE00
+finish
+before 5
+select 6 -1
+select 4 4
+compose =中中ax -1
+compose = 3
+compose =\uDE00 0
+commit =a -1
+select 3 5
+before 0
+select 7 -1
+after 0
+seen =bb。\uD83D\uDE00 = =a
+compose =b中xx 0
+new 1
+commit =\uDE00a中 2
+seen =b = =\uD83D\uD83D\uDE00。中
+compose =\uD83D\uD83D\uDE00\uD83D\uDE00 0
+select 1 7
+compose =x文 -1
+compose =\uDE00\uDE00 3
+batch = =\uD83D\uD83D\uDE00\uD83D中
+before 0
+seen = = =\uD83D
+seen =ax = =文a文中
+compose =x\uD83D\uDE00b 1
+select 2 1
+seen =a = =xx\uD83D\uDE00b文a文
+region 9 3
+batch =\uD83D\uDE00\uD83D\uDE00x中 =中
+commit =\uDE00 0
+commit = 2
+region 5 2
+commit =\uD83D\uDE00 1
+select 4 11
+seen =a =x\uD83D\uDE00 =\uD83D\uDE00x中\uDE00中
+compose = -1
+seen =\uD83D\uDE00\uD83D\uDE00 =文中 =。x
+commit =\uD83Db 3
+new 1
+compose =bbb 2
+compose =。x -1
+seen = = =
+seen = = =
+compose =\uD83D\uDE00。 2
+commit =。\uD83D\uD83D\uDE00 3
+compose =ab\uD83D\uDE00中 -2
+select 10 7
+before 1
+commit =b中 -2
+before 0
+select 0 3
+seen =。\uD83D\uD83D = =\uDE00b中
+select -1 5
+compose =中\uD83D\uDE00x -1
+seen =。\uD83D = =\uD83D中\uD83D\uDE00x\uDE00b中
+seen =。\uD83D\uD83D中\uD83D\uDE00x\uDE00b = =中
+region 1 10
+after 3
+region 9 9
+commit =x 0
+commit =\uD83Dxa 1
+commit =。\uD83D\uDE00\uDE00中 1
+finish
+new 1
+finish
+region 1 1
+commit = 2
+seen = = =
+compose = -1
+commit =\uD83D\uDE00 0
+commit =b。 2
+compose =b中中 3
+delete 3 1 0
+seen =b =中 =中\uDE00
+after 4
+after 2
+before 3
+compose =\uD83D\uDE00b 0
+compose =b 2
+select 4 0
+commit =中xxb 3
+commit = -2
+commit =b 0
+region 6 7
+finish
+seen =b中 =xxbb =中\uDE00
+commit =aax 0
+seen =b中 = =aax中\uDE00
+new 1
+batch = =\uDE00中\uDE00中
+select 5 4
+delete 3 2 0
+compose =a中\uD83D。 1
+after 1
+seen =\uD83D。 = =
+seen =a中\uD83D =。 =
+select 1 4
+compose = -1
+seen =\uD83D\uDE00\uD83Dx =aa =
+commit =b。 -1
+seen =\uD83D\uDE00\uD83D = =xb。
+seen =\uDE00\uD83D = =
+batch =中a =中xx
+region 3 8
+compose =中\uD83D -1
+compose = 3
+commit =\uD83D\uDE00 3
+finish
+compose =\uD83D\uDE00中中b -1
+seen =xbx = =aaa
+seen =\uD83D。b = =xx
+select 1 2
+batch =\uD83D =文
+new 0
+delete 2 1 0
+region 0 1
+seen = = =
+batch = =文中\uD83D\uDE00
+delete 0 0 1
+compose =。 -1
+seen = = =。
+compose =\uD83D\uDE00 3
+batch = =aa文b
+finish
+delete 3 1 1
+seen =a = =
+compose =。 2
+seen = = =
+after 5
+region 1 -1
+batch = =a
+batch = =
+commit =b\uD83D\uDE00b -1
+seen =a文x\uD83D\uDE00 = =\uD83D\uDE00。\uD83D
+seen =a文x =\uD83D =\uDE00\uD83D\uDE00。\uD83D
+compose =\uDE00 3
+after 1
+commit =文 2
+new 0
+seen = = =
+compose =\uD83D 0
+after 0
+seen = = =\uD83D
+seen = = =\uD83D
+delete 0 2 1
+compose =\uD83D 2
+seen = = =\uD83D
+seen =文xb = =文\uD83D\uD83D
+seen =中文\uD83D\uDE00 = =。
+commit = -2
+region 3 5
+seen =文 = =\uD83D
+batch =x =\uD83D\uD83D。x
+select 7 6
+seen =文x\uD83D\uD83D。x = =
+commit =。中a 3
+delete 0 0 0
+seen =文x\uD83D =\uD83D =。x。中a
+seen =文x\uD83D =\uD83D =。x。中a
+delete 0 3 1
+after 1
+seen = =。中 =
+seen = =。中 =
+new 0
+seen = = =
+compose =\uD83D\uDE00中\uDE00 1
+seen = =\uD83D\uDE00中\uDE00 =
+select 0 1
+batch =x。。 =中\uD83D\uDE00\uDE00
+compose =\uDE00 -2
+compose =\uDE00a -2
+after 5
+seen =\uD83Dx = =。。\uDE00a\uDE00中\uDE00
+commit =a 0
+commit =\uD83D\uDE00\uD83D\uDE00\uD83D -2
+region 13 7
+compose =bb。 -1
+finish
+delete 1 0 0
+select 5 8
+batch =文 =x\uD83D\uDE00
+compose =中 2
+seen =文中。 = =
+seen =文中。 = =
+compose =\uD83D -2
+commit =b\uD83D\uD83D\uDE00 -2
+before 2
+seen = =文中 =。b\uD83D\uD83D\uDE00
+new 1
+after 3
+delete 3 0 1
+seen = = =
+before 0
+delete 1 1 0
+commit = 1
+finish
+seen = =a =文x
+seen = =a =文
+before 3
+seen =a文 =x =
+compose = 1
+seen =文 = =
+commit =。\uD83D -2
+delete 2 1 1
+commit =。文 2
+finish
+batch =a。b =\uD83D
+compose =\uD83Db\uDE00\uD83D 3
+seen =。 =文文a。 =b\uD83Db\uDE00\uD83D。\uD83D
+select 5 9
+commit =xa\uDE00\uDE00 -1
+compose =\uDE00\uDE00 -2
+commit =\uDE00 2
+new 1
+select 1 -1
+delete 0 1 1
+batch = =文
+seen = =文 =
+finish
+seen = =文 =
+delete 2 0 1
+after 5
+commit =文\uD83D 2
+before 5
+commit =。b。中 -1
+before 3
+commit = -1
+commit =\uD83D -2
+seen =\uD83D =文\uD83D。b =。中
+commit =文a\uD83D\uDE00 1
+commit =b\uD83Dx -2
+compose = 1
+seen =\uD83D文a = =\uD83D\uDE00b\uD83Dx。中
+seen =\uD83D\uD83D\uDE00 = =\uD83D\uDE00
+batch =文\uD83D\uDE00\uDE00\uDE00 =文
+compose =a 2
+commit = 0
+seen =\uD83D\uD83D\uDE00文\uD83D\uDE00\uDE00\uDE00 = =\uD83D
+new 0
+select -1 0
+seen = = =
+finish
+select 1 1
+compose =\uD83D文 3
+compose =\uDE00\uDE00\uD83D\uDE00 -1
+compose =文。 1
+compose =中文 0
+seen = = =中
+compose =x -2
+seen = = =
+commit = 1
+commit =。\uDE00 3
+seen =b = =\uD83D\uDE00
+compose =文a\uD83D -2
+batch =\uDE00。文b =
+seen =\uD83D\uDE00文\uDE00中 = =\uD83D\uD83D
+finish
+batch = =xx
+batch = =\uD83D
+commit =a\uDE00。中 -1
+before 5
+delete 3 0 1
+batch =x =b中。中
+new 1
+compose = -1
+before 4
+region -1 1
+commit = 1
+commit =\uD83Db\uD83D\uDE00 -1
+batch =中文\uD83D文 =\uD83D。\uDE00
+seen =\uD83Db\uD83D\uDE00中文\uD83D文\uD83D。\uDE00 = =
+commit =b。中 2
+commit =\uDE00文b 1
+seen =\uD83Db\uD83D\uDE00中文\uD83D =文b。 =中\uDE00文b
+compose =\uD83Db\uDE00 2
+compose =文。\uD83D中 3
+commit =中\uD83D\uDE00文。 2
+commit =\uD83D。。 -2
+seen =b\uD83D\uDE00\uD83D\uDE00 = =\uDE00中\uDE00文
+compose =b。 1
+delete 2 2 0
+before 1
+seen =b\uD83D = =\uDE00b。\uDE00文
+batch =a\uD83Da =bx\uD83D\uDE00
+finish
+batch =。ax中 =
+compose =x\uD83D\uDE00 3
+compose =\uDE00\uDE00 2
+new 0
+select 1 1
+select 1 -1
+finish
+seen = = =
+batch = =中\uDE00
+batch = =。中
+compose =xa\uD83D\uDE00\uDE00 -1
+seen =\uDE00中 = =x
+commit = 3
+commit =\uDE00\uD83D\uDE00文 1
+commit = 1
+commit = -1
+seen =\uDE00中x\uDE00\uD83D\uDE00 = =文
+commit =a\uD83D 0
+seen =\uDE00中 =x\uDE00\uD83D\uDE00a\uD83D =文
+compose =\uD83D 0
+region 3 -1
+seen = =\uDE00 =b\uD83D
+seen = =\uDE00 =b\uD83D
+before 5
+seen =\uDE00 =b\uD83D =
+compose = 3
+compose = 3
+commit =中 3
+new 0
+compose = 2
+seen = = =
+select 1 -1
+batch =中\uD83D\uDE00 =
+compose =中 -2
+batch =。\uD83D\uDE00 =。b\uD83D\uDE00
+compose =a。bx 2
+seen =中\uD83D\uDE00。\uD83D\uDE00a。bx = =
+delete 2 0 0
+batch =\uDE00b\uD83D =。
+finish
+seen =中\uD83D\uDE00。\uDE00b\uD83D。 = =
+select 5 4
+seen =中\uD83D\uDE00。 = =\uDE00b\uD83D。
+compose =\uD83D。 0
+commit =x文 0
+commit =。\uD83Dbb -2
+seen =中\uD83D\uDE00。。\uD83Dbbx文\uDE00 =b =\uD83D。
+seen =中文中 =\uDE00b =\uD83D
+delete 2 0 0
+compose = 0
+seen =中\uDE00b = =\uD83D
+seen =中\uDE00b = =\uD83D
+before 0
+new 0
+seen =。\uD83Db中 = =中
+delete 3 2 1
+region 5 3
+commit = -2
+batch =ax =
+delete 1 2 1
+compose = 2
+region -1 5
+commit =b。 3
+seen = =b =。
+batch = =\uD83D\uDE00。
+batch =\uD83D =a
+region 3 -1
+compose =b。 2
+select -1 2
+finish
+region 2 0
+after 1
+batch =文 =b
+commit = 3
+after 2
+delete 0 1 0
+region 1 2
+batch = =\uD83D\uDE00ax
+new 1
+select 1 0
+before 5
+compose =。xa 0
+seen = = =。x
+batch = =xb
+region -1 1
+region 2 0
+compose =x。\uD83D 1
+commit =中a文 2
+batch =中中\uD83D =ab
+seen =中a文中中\uD83Dab = =
+compose =\uD83D文 0
+seen = =中 =a文中中\uD83D\uD83D文
+after 5
+batch =x。中 =\uDE00b\uD83D\uDE00\uDE00
+batch =aa\uDE00\uD83D =b
+seen =aa\uDE00\uD83Db = =a文中中\uD83D\uD83D
+delete 0 1 0
+seen =x。中aa\uDE00\uD83Db = =文中中\uD83D\uD83D文
+select 12 3
+seen =x。中a =a\uDE00\uD83Db文中中 =\uD83D\uD83D文
+batch =\uDE00x =中
+seen = =x。中a =\uDE00x中\uD83D\uD83D文
+commit =\uD83D -2
+new 0
+compose = 2
+region -1 -1
+commit =x -1
+before 0
+batch =中bax =\uD83D\uDE00xxa
+commit =。b 2
+seen =x中bax。b = =
+commit =\uDE00 0
+compose =中 1
+seen =x中bax。b中 = =\uDE00
+compose =\uDE00 3
+compose =ab。 3
+select 12 4
+region 2 3
+seen =x =中bax。bab。 =\uDE00
+commit =文文x 2
+compose =文 0
+before 5
+select -1 -1
+commit =x\uD83Db 3
+commit =。\uD83D\uDE00a\uDE00 -2
+batch =文文 =。\uD83D\uD83D\uDE00\uDE00
+after 2
+delete 1 2 0
+new 0
+batch = =x中b
+after 4
+seen =b = =
+seen =\uD83D\uDE00 = =\uD83Db
+before 2
+after 4
+commit =。。 3
+select 1 2
+region 2 5
+finish
+seen =\uD83D\uDE00 = =。。\uD83Db
+region -1 -1
+select 0 6
+compose =\uDE00a文 2
+compose =\uDE00\uD83D\uD83D。 1
+commit =b 3
+select 1 7
+compose =b。a 0
+seen =\uD83D = =b。a
+delete 1 3 1
+before 5
+before 2
+commit =中 3
+finish
+new 1
+seen = = =
+seen = = =
+region -1 0
+seen = = =
+commit =x\uDE00 3
+finish
+before 0
+before 0
+delete 2 0 1
+commit =\uD83D\uDE00\uD83D中 -1
+compose = 2
+compose =bx\uD83D\uDE00 0
+seen =x\uDE00b =x\uD83D\uDE00\uD83D\uDE00 =\uD83D中
+commit =。中 -1
+compose =。ax中 1
+finish
+seen =。 = =\uD83D中\uD83D\uDE00b
+seen =\uDE00文。\uDE00 = =a。。文
+delete 1 3 1
+region 4 9
+finish
+seen =\uDE00文。\uDE00 = =a。。文
+delete 3 1 0
+seen =a\uD83D = =\uD83D\uD83D\uDE00文
+new 0
+commit = 2
+after 1
+seen = = =
+commit =。 -2
+before 4
+region 0 -1
+commit =文 -1
+compose =文文x中 1
+before 1
+compose =\uD83D\uDE00 0
+commit =。 1
+select 1 1
+region 1 -1
+compose = 2
+commit =a 2
+compose = 2
+seen =。xa = =\uDE00中\uD83D。
+batch = =a\uDE00
+batch =b文。 =\uD83D\uDE00\uD83D
+seen =。xab文。\uD83D\uDE00\uD83D = =\uDE00中\uD83D。
+select 11 13
+seen =。xab文。\uD83D\uDE00\uD83D\uDE00中\uD83D。 = =
+compose = 1
+compose =文 2
+new 0
+commit =x文b文 1
+region 1 0
+seen =x文b文 = =
+after 1
+commit =\uD83D\uDE00a\uDE00 1
+seen =\uD83D\uDE00a\uDE00 = =文b文
+finish
+select 6 7
+compose = -2
+seen =\uD83D\uDE00a\uDE00文 = =b文
+delete 2 2 0
+commit =。文。\uD83D\uDE00 3
+commit =\uD83D\uDE00。\uD83D\uDE00 1
+after 4
+finish
+commit =中 1
+batch =。a文中 =。。中
+compose =x文中 -2
+finish
+seen =\uDE00x\uDE00中 = =
+seen =\uDE00x\uDE00中 = =
+before 3
+before 2
+compose =\uDE00。 3
+new 0
+seen = = =
+seen = = =
+compose =\uD83D\uDE00 2
+compose =b 1
+seen =\uD83Da\uDE00\uDE00 = =\uDE00文
+compose =x。 -2
+seen = = =
+region 0 1
+region 1 0
+after 1
+finish
+compose = -1
+before 2
+compose =x\uDE00 -1
+after 2
+delete 1 0 0
+seen =。x = =文。。中
+region 1 6
+compose =a文 2
+seen =。a文 = =
+seen =文 = =
+compose =\uDE00文\uD83D\uDE00b 1
+seen =\uDE00\uDE00。 =。 =中\uD83D\uDE00中文
+commit =\uD83D。\uDE00\uD83D\uDE00 2
+new 1
+batch =\uD83D\uDE00 =。a\uD83D\uDE00x
+batch =。b\uD83D\uDE00b =x
+region 7 4
+commit =a 2
+after 2
+batch = =
+compose = 2
+region 0 7
+delete 3 0 1
+after 1
+seen =\uD83Dx\uDE00 = =
+seen =\uD83D =x =\uDE00
+compose =\uDE00x\uD83D\uD83D\uDE00 -1
+commit =\uD83D\uD83D 2
+delete 3 2 0
+commit =文 0
+batch = =x\uD83D\uDE00\uD83D\uDE00中
+commit =\uD83D\uDE00b\uD83D\uDE00 0
+seen =\uD83D = =\uD83D\uDE00b\uD83D\uDE00文
+seen =\uD83D = =\uD83D
+finish
+region 6 6
+after 4
+before 0
+new 0
+compose =\uDE00中a文 -2
+compose = -1
+seen = = =
+compose =\uD83D\uDE00 0
+compose =中 1
+before 1
+batch =。 =xx\uD83D\uDE00a
+finish
+compose =xx\uD83D\uDE00 2
+after 0
+region 8 5
+region 10 4
+commit =b。 3
+seen =。xx\uD83Db。 = =
+commit =。 -2
+finish
+seen =。 =xx\uD83D =b。。
+select 4 4
+after 1
+compose =中\uDE00\uD83D 0
+commit =文\uD83D\uDE00文 -2
+seen =。x = =x\uD83D文\uD83D\uDE00文b。。
+commit =x中\uDE00 3
+commit =b。。a 0
+new 0
+compose =文\uD83D\uDE00a -1
+commit =\uD83D\uD83D\uDE00 0
+compose = 1
+commit = -1
+compose =\uD83D\uDE00\uD83D文 2
+compose =b文aa 0
+finish
+before 0
+before 2
+seen =ba\uD83D\uDE00 =b\uDE00 =\uD83D
+seen =a\uD83D\uDE00 =b\uDE00 =
+commit =b\uD83D\uDE00文\uDE00 -2
+seen =a = =\uD83D\uDE00b\uD83D\uDE00文\uDE00
+seen =\uD83D\uD83D\uDE00x = =\uD83D中
+seen = = =\uD83D中
+batch =文a\uDE00中 =\uDE00。
+commit = 2
+finish
+commit =\uD83D 2
+commit =文 3
+region 5 4
+compose =ba 2
+delete 2 1 1
+commit =文x\uDE00\uDE00 0
+new 0
+finish
+seen = = =
+seen =x\uDE00 = =\uDE00。a\uD83D\uDE00
+finish
+seen =x\uDE00 = =\uDE00。a\uD83D\uDE00
+commit =\uD83D 2
+seen = = =。a\uD83D\uDE00
+seen = = =。a
+batch =aaa。 =
+seen =文\uDE00\uDE00 = =
+compose =中文\uD83D\uDE00 -1
+before 0
+compose =。a\uDE00 3
+compose =中\uD83D\uDE00 3
+commit = 0
+seen =\uDE00\uDE00 = =
+compose =\uD83D\uDE00 -1
+select 0 2
+region 4 2
+compose =\uD83D\uDE00 -1
+after 2
+seen =\uDE00 = =
+after 2
+compose =中a中 3
+new 1
+before 4
+seen = = =
+compose =b\uD83D\uDE00。 3
+before 0
+select 3 0
+seen = = =b\uD83D\uDE00。
+after 4
+seen = = =b
+before 2
+seen =b =\uD83D\uDE00 =。
+batch =\uD83D =\uD83D\uDE00文中
+commit =abb。 -1
+seen =b = =\uD83Dabb。。
+compose = -1
+compose =中abx 0
+before 3
+select 11 10
+region 4 1
+after 4
+commit =\uD83D 2
+select 4 9
+after 2
+commit =\uD83D 1
+seen =中\uD83Db\uD83Dabb。。\uD83D = =
+new 1
+compose =b\uD83D\uDE00 1
+batch = =\uDE00
+seen =。x\uD83D\uDE00 =\uD83D =x\uDE00\uDE00
+before 2
+seen = =。x\uD83D\uDE00\uD83Dx =\uDE00\uDE00
+finish
+seen = =。x\uD83D\uDE00\uD83Dx =
+compose =ba 3
+compose =。 0
+compose =。文 -1
+batch =\uD83D\uD83D\uDE00\uDE00 =\uD83D\uDE00。中
+batch =\uD83D\uD83D\uDE00\uDE00 =a
+seen =\uD83D\uD83D文 =\uD83D\uDE00 =\uD83D\uDE00
+before 0
+region 7 0
+finish
+commit =。文文 1
+commit =中 0
+seen = =\uD83D\uD83D文。 =文文中\uD83D\uDE00
+compose =。文 -2
+commit =\uD83D。 -1
+batch =b。\uD83Dx =bb。文
+commit =\uD83Dx\uDE00x 3
+batch =b。中a =\uDE00文a
+new 1
+finish
+compose = 0
+batch =中\uDE00 =
+seen = =中 =\uDE00
+batch =。\uDE00 =中文
+commit =中 3
+after 0
+compose = -2
+before 1
+region 4 -1
+finish
+compose =\uD83Dx\uD83D\uDE00\uDE00 -1
+after 3
+seen =。\uDE00\uD83D =x\uD83D\uDE00\uDE00中\uDE00 =
+commit =\uDE00\uD83Dx 2
+seen =。\uDE00\uD83D\uDE00\uD83Dx = =
+select 5 0
+seen = = =。\uDE00\uD83D\uDE00\uD83Dx
+compose =文\uDE00 1
+seen =文\uDE00。\uDE00 =\uD83D\uDE00\uD83Dx =
+delete 2 2 0
+seen =文\uDE00\uD83D\uDE00\uD83Dx = =
+compose =x文a 3
+batch =\uD83D\uDE00中 =文中x\uD83D\uDE00
+new 0
+compose =b。\uDE00 -2
+compose =xb。\uD83D\uDE00 2
+seen =xb。\uD83D\uDE00 = =
+after 1
+compose =bx\uD83D\uDE00 -2
+commit =\uD83D\uDE00xx 3
+select 5 1
+seen =xx = =
+finish
+select 3 1
+compose =文中中 -2
+batch = =x
+compose =a 2
+commit =aa -1
+batch =a文 =\uDE00。\uDE00a
+seen =\uD83Dba = =。文\uDE00\uDE00
+compose = 3
+commit =。b\uD83Da 1
+batch =。 =\uD83D\uDE00x
+compose =b文。 1
+delete 0 3 1
+select 6 16
+region 16 14
+delete 0 2 1
+new 0
+finish
+after 4
+delete 0 3 0
+finish
+region 0 0
+select 1 -1
+seen =x\uD83D\uDE00文a = =中a\uD83D\uDE00
+compose =\uDE00。 3
+batch =x。 =。\uD83D文
+region 3 11
+region 10 9
+commit =\uDE00\uD83Db 0
+seen =x\uD83D\uDE00文ax。。\uD83D = =\uDE00\uD83Db中
+compose =\uD83D\uDE00文\uDE00 -2
+seen =x\uD83D\uDE00文ax。。 =\uD83D\uD83D\uDE00文 =\uDE00\uDE00\uD83Db中
+commit =a文 3
+select 0 10
+commit =。 -2
+before 1
+commit =a\uD83D\uDE00 2
+compose =\uDE00文a。 3
+before 0
+commit =文。 0
+before 5
+new 0
+seen =文\uD83D = =bx\uDE00b
+batch =a =文。中
+seen =\uD83Da文。中 = =
+commit = 2
+commit = -2
+batch =。\uD83D\uDE00\uDE00中 =\uD83D\uDE00
+commit = 0
+compose =xxx\uD83D\uDE00 0
+commit =b。。 -1
+seen =\uD83Da文。\uD83D\uDE00\uDE00 = =中b。。。中
+commit =\uD83D\uDE00\uD83D\uDE00bb -2
+before 5
+seen =文。\uD83D = =
+commit =中\uD83D\uDE00。\uD83D 3
+commit =\uDE00b\uDE00\uD83D -1
+after 4
+region 1 -1
+before 0
+seen =\uD83D\uD83D\uDE00\uD83D\uDE00x = =
+before 4
+region 4 7
+seen = = =
+commit =xx。 3
+compose =b文x -1
+new 1
+select 1 0
+compose =\uD83D\uD83D\uDE00\uD83D\uDE00 2
+delete 3 0 1
+select -1 2
+batch =x\uD83D =\uD83D\uDE00b
+seen =\uDE00b = =
+delete 1 3 1
+seen =\uD83D\uDE00b = =
+region -1 6
+seen = =x\uD83D\uD83D\uDE00b =
+seen =x\uD83D\uD83D\uDE00 =b =
+commit =b 3
+seen =中文 = =
+compose = -1
+commit =ax\uDE00 3
+seen = = =\uD83Dxx。
+delete 3 3 0
+delete 3 1 0
+compose =。\uDE00。。 3
+compose =中b 0
+seen = = =中b
+commit = 0
+compose =文 -1
+batch =\uD83D\uDE00b文 =
+new 0
+delete 0 0 1
+compose =\uD83Db中 3
+delete 3 2 0
+commit =\uDE00 0
+commit =\uD83D\uDE00 3
+select 4 -1
+compose = 3
+seen = = =
+seen = = =
+compose = -1
+seen = = =
+finish
+compose =\uDE00。文 0
+seen =\uDE00b = =中b\uD83D\uDE00中
+commit = -2
+commit =文 -2
+select 2 0
+before 5
+compose =\uDE00 2
+finish
+seen =\uDE00文 = =\uDE00b中b\uD83D\uDE00中
+delete 0 2 1
+select -1 10
+delete 2 0 0
+new 1
+batch = =
+finish
+commit =中。aa -2
+commit =。中 -2
+seen = =中 =。aa。中
+finish
+region -1 5
+commit =中b\uDE00 2
+commit =ax 3
+compose =x\uD83D\uDE00b -2
+commit = 0
+commit = 2
+commit =\uD83D 3
+before 3
+compose =b\uD83D\uDE00 0
+compose =aa 3
+compose =。x中 -2
+commit = 1
+compose =x 3
+seen = =中b\uDE00中 =ax\uD83Dx
+seen = =中b\uDE00中 =ax
+seen =中b =\uDE00中a =x\uD83Dx
+seen =中b =\uDE00中a =x\uD83Dx
+finish
+new 1
+after 4
+commit = 3
+seen =中 =x =文
+compose =\uD83D\uDE00\uDE00 0
+compose =中。 2
+batch =b =文
+compose =文a\uDE00 -1
+compose =\uDE00中 3
+delete 0 0 0
+delete 3 1 0
+commit = -2
+select 2 1
+seen =a\uD83D\uDE00中 = =\uDE00文文
+commit =。\uD83D\uD83D\uDE00 1
+compose =。文 -1
+seen = = =\uDE00。文\uDE00
+commit =。。 -1
+commit =\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D -1
+seen =文文。 = =。
+compose =aaxb 2
+compose =。。。 1
+select -1 4
+seen =\uD83D文\uDE00b = =\uDE00x
+finish
+new 1
+commit =\uD83D\uDE00文\uDE00。 -2
+select 1 2
+commit =中x 3
+seen =\uD83D\uDE00中x文\uDE00 = =。
+compose =文\uD83Da 2
+region 0 -1
+batch =\uD83D =ab
+compose =\uD83Da。 1
+region 15 2
+select 15 14
+compose = 3
+commit =文b文x 2
+seen =\uDE00文b文x = =
+compose = 0
+delete 3 2 0
+region 0 4
+seen =\uDE00文 = =
+seen =\uD83D\uDE00文 = =
+seen =b\uD83D\uDE00 = =a
+compose = 1
+before 1
+seen =b = =\uD83D\uDE00a
+batch = =文
+batch =。b\uD83D\uDE00 =中
+new 0
+compose =\uD83Dax 1
+seen =文\uDE00a中 = =b
+seen =\uDE00a中 = =b
+commit =\uDE00\uD83D\uDE00\uDE00\uD83D\uDE00 -1
+seen =\uDE00a = =中\uDE00\uD83D\uDE00\uDE00\uD83D\uDE00b
+compose =b 1
+commit =\uDE00\uDE00b 3
+region 10 5
+compose =\uDE00。\uDE00 0
+region 7 1
+seen =\uDE00a\uDE00\uDE00b = =\uDE00。\uDE00\uD83D\uDE00b
+finish
+commit =a中中 -2
+before 3
+seen = = =中
+region 2 1
+before 3
+seen =x\uDE00文 =\uD83D\uDE00 =x
+region -1 4
+after 0
+compose =\uDE00x 0
+commit = 0
+commit =文 0
+delete 2 1 1
+new 1
+commit =b。 0
+before 5
+compose =\uD83D\uDE00中中x 2
+seen =xb = =
+compose = 0
+commit =b\uD83D。 0
+delete 0 0 0
+commit =。b中a 3
+finish
+seen =xb。b中ab\uD83D = =。
+commit =中\uDE00 -1
+select 10 9
+seen =xb。b = =中ab\uD83D中\uDE00。
+commit =\uDE00中a中 2
+batch =\uD83D\uDE00 =
+seen =xb。b\uDE00中a中中\uD83D =\uDE00ab =\uD83D中\uDE00。
+batch =\uD83D =x
+commit = 1
+compose =\uD83D\uDE00b文 0
+select 15 2
+region 9 6
+delete 1 1 1
+commit =x文 -2
+compose =x\uD83D\uDE00 -1
+new 1
+commit =中\uD83D\uDE00。 1
+finish
+select 0 2
+seen =中\uD83D =\uDE00。 =
+seen = =\uDE00。 =
+commit =文中 -1
+finish
+select 3 2
+seen = = =文中
+commit =文\uD83D\uDE00\uD83D -2
+seen =a。\uDE00\uD83D = =文文\uD83D\uDE00a
+finish
+compose =x中b -2
+seen =a。 = =\uDE00\uD83Dx中b文文\uD83D\uDE00a
+commit =\uD83D\uDE00a\uD83D\uDE00。 2
+commit =。x 3
+commit =xx文 2
+commit =b文文。 2
+seen =x文a = =中x文x
+after 4
+commit =x。 3
+seen =中x = =文x
+finish
+after 5
+new 1
+seen = = =
+before 2
+batch =x =a
+delete 3 1 0
+compose = 3
+seen = = =
+compose =\uD83D\uDE00\uD83Dx 1
+commit =\uDE00。。 -1
+after 1
+finish
+commit =文\uD83D 0
+seen = = =文
+seen = = =文\uD83D\uDE00。
+before 4
+before 4
+commit =\uD83D中b 1
+seen =\uD83D中b = =文\uD83D\uDE00。。
+delete 3 1 0
+commit =\uD83D\uDE00b 2
+commit =中 -1
+seen =\uD83D\uDE00b = =\uD83D中\uDE00。。
+commit =中\uD83D\uDE00 1
+compose =b 3
+before 1
+new 0
+delete 3 1 1
+seen = = =
+before 0
+commit =b -2
+region -1 1
+compose =。\uDE00b 3
+before 2
+compose =x\uD83D\uDE00文x -1
+commit =\uD83D\uDE00\uD83D\uDE00 -2
+commit =x\uDE00a\uDE00 -2
+compose =\uD83D文\uD83D\uDE00 1
+commit =文 1
+region 5 2
+compose =文 1
+commit =文a 1
+after 2
+delete 2 2 0
+compose =。\uDE00x\uD83D\uDE00 -2
+delete 2 0 1
+seen =x\uDE00。\uDE00x =\uD83D\uDE00\uD83D\uDE00 =
+delete 1 2 1
+batch = =
+commit =中 -2
+seen =x\uDE00。\uDE00\uD83D\uDE00\uD83D =\uDE00中 =
+new 0
+seen = = =
+compose = 3
+before 4
+compose =a 1
+before 2
+select 0 1
+region -1 2
+commit =\uDE00 -2
+commit =\uDE00a文\uDE00 1
+batch = =\uD83D\uDE00\uD83D\uDE00文
+seen =\uDE00a文\uDE00\uD83D\uDE00\uD83D\uDE00文 = =\uDE00
+after 5
+after 1
+seen =x = =\uD83D\uDE00\uDE00a
+commit =。x\uD83D\uDE00 2
+seen =b。xx =\uD83D\uDE00。 =\uDE00。。\uD83D
+commit = -2
+commit =b中b 3
+seen =中bxx = =\uDE00。。\uD83D
+before 3
+seen =b。\uD83Da = =\uD83D。中
+region 3 -1
+delete 3 0 1
+after 1
+new 0
+seen = = =
+compose =\uD83D\uD83D\uD83D\uDE00\uD83D\uDE00 -1
+seen =\uD83D\uD83D =\uD83D\uDE00\uD83D =\uDE00
+seen =\uD83D\uD83D =\uD83D\uDE00\uD83D =\uDE00
+commit =\uD83D\uD83D\uD83D -1
+compose =aa\uD83D\uDE00 1
+delete 3 0 1
+region 1 7
+region -1 9
+commit =。x 2
+after 5
+seen = =。x\uDE00 =
+commit =ax -2
+commit =a中 0
+seen = = =a中ax
+delete 1 2 1
+commit =\uDE00 0
+after 5
+after 2
+commit =a 3
+seen =\uDE00a = =x
+seen =\uDE00a = =x
+commit =中\uDE00x 0
+select 5 7
+new 1
+after 5
+select 1 -1
+seen = = =
+commit = 3
+commit =。中 3
+after 1
+compose =。中\uD83D 1
+compose =\uD83D\uDE00。 -1
+seen = = =
+commit = -1
+select -1 1
+compose = -2
+before 0
+after 0
+commit = -2
+seen = = =
+delete 3 3 1
+commit =中\uD83D\uDE00xb 0
+commit =b 1
+seen =b中 =\uD83D\uDE00 =xb
+seen = = =b中\uD83D\uDE00xb
+compose =中\uD83D\uDE00中。 3
+region 3 1
+compose =中x 2
+new 1
+commit =\uD83D\uDE00b\uD83D\uDE00a 0
+seen = = =\uD83D\uDE00b\uD83D\uDE00a
+commit =\uDE00 3
+seen = = =b\uD83D\uDE00
+commit =。中xx 3
+commit = 0
+compose =。b\uDE00\uDE00 2
+compose = 1
+before 2
+seen =。中xxb =\uD83D\uDE00 =
+seen =中\uD83Dx =中 =
+commit =。x -2
+finish
+compose =x\uD83D\uDE00b\uD83D 1
+compose =b -2
+delete 2 1 0
+region 4 5
+batch =文b。 =文
+delete 0 1 1
+seen =中bx。文b。文 = =
+commit =。\uD83D\uDE00 -1
+delete 3 3 0
+select 5 1
+batch = =x
+new 1
+region 0 -1
+seen =\uDE00\uD83D文\uD83D\uDE00 = =b\uDE00\uDE00
+seen = =\uDE00 =\uD83D文\uD83D\uDE00b\uDE00\uDE00
+compose =\uDE00。a 1
+commit =\uD83D\uDE00\uDE00 -1
+seen = = =\uD83D\uDE00\uDE00\uD83D文\uD83D\uDE00b\uDE00\uDE00
+compose =ba 3
+compose =x -2
+commit =\uD83D\uDE00。\uD83D 3
+seen =\uD83D\uDE00。\uD83D\uD83D\uDE00 = =\uDE00\uD83D文\uD83D\uDE00b\uDE00\uDE00
+after 4
+commit = 3
+compose =。x 3
+select 7 14
+select 2 14
+select 15 14
+before 5
+commit =。\uD83D中 -1
+seen =\uDE00\uDE00 = =\uD83D。
+seen =\uD83D\uDE00。\uD83D\uD83D\uDE00\uDE00 = =\uD83D。\uD83D中文\uD83D\uDE00b\uDE00\uDE00
+seen = = =。文文a
+after 0
+seen = =。文 =文a
+finish
+new 1
+seen =\uD83Db\uDE00x =x\uD83D\uDE00 =\uDE00\uD83D
+after 4
+select 4 1
+compose = -1
+seen = = =\uD83Db\uDE00xx\uD83D\uDE00\uDE00\uD83D
+select 1 6
+before 1
+compose =a文b 1
+select 5 1
+region 5 10
+region 2 0
+compose =\uD83D\uDE00xb 0
+delete 3 0 0
+seen =\uD83D\uDE00 = =x\uDE00
+region 2 1
+compose =中 1
+compose =b -2
+region 2 4
+compose =中b\uD83D\uDE00\uDE00 1
+compose =x\uD83D\uDE00b 3
+commit =aab 1
+finish
+seen = =\uD83D =baab
+seen = =\uD83D =baa
+new 1
+select 1 -1
+seen =xx文中 =x =\uD83D\uDE00
+seen =x =x文中 =x\uD83D\uDE00
+select 0 4
+compose =aa 2
+commit =\uD83D 0
+seen = = =文xb中
+before 3
+compose =文中\uD83D\uDE00 0
+before 2
+seen = = =文中\uD83D\uDE00文xb中
+batch =b\uD83D =
+seen = = =文
+after 1
+before 2
+after 1
+batch =x\uD83D。 =中
+compose =文中 1
+batch =中 =a\uD83D\uDE00b
+compose =a 3
+seen =\uD83D。中a文 = =
+delete 0 2 0
+compose =中\uD83D\uDE00x\uD83D\uDE00 -2
+before 3
+new 0
+compose =ab\uD83D\uDE00 -1
+finish
+region 4 4
+compose =。b\uDE00 0
+seen = =ab\uD83D\uDE00 =。b\uDE00
+before 4
+compose = 0
+commit =文a 1
+finish
+before 5
+select 6 5
+select 2 5
+seen =文 =a =。b\uDE00
+before 5
+commit =。\uD83D\uDE00中文 1
+delete 2 2 1
+compose =x\uD83Db 1
+seen =文。 =\uD83D\uDE00 =x\uD83Db\uDE00
+commit =x中 0
+commit =。 -1
+before 3
+seen = = =。。x中
+commit =文中 -1
+after 3
+new 1
+region 1 1
+compose =\uD83D\uD83D\uDE00。\uD83D -1
+seen =\uD83D\uD83D\uDE00。\uD83D = =
+seen =\uDE00。\uD83D = =
+delete 3 0 1
+after 5
+seen =。\uD83D = =
+delete 3 2 0
+seen =\uD83D\uD83D\uDE00。\uD83D = =
+commit =x -2
+compose =\uD83D\uDE00文文b 0
+region 3 2
+commit =\uD83D 2
+before 4
+seen =\uD83D文 = =b
+commit =b中a -2
+finish
+commit =\uD83D 3
+compose = -2
+before 5
+select 2 5
+seen =\uD83D\uDE00\uD83D\uD83D文 = =b中abx
+batch =\uD83D\uDE00中\uD83D =\uDE00中a
+compose = -2
+new 1
+commit =。中文。 2
+compose =ax\uD83D\uDE00\uD83D\uDE00 1
+finish
+before 3
+seen =。中文 =。a =x\uD83D\uDE00\uD83D\uDE00
+seen = =。a =x\uD83D\uDE00
+seen = =。a =x\uD83D
+finish
+seen = =。a =x\uD83D\uDE00
+after 3
+commit =。a。\uDE00 -2
+commit = 2
+region 5 5
+seen =\uDE00\uD83D\uDE00 = =\uD83D中\uDE00a
+before 2
+commit =aa 0
+batch =\uD83D\uDE00a =中
+select 5 11
+delete 3 1 0
+compose =中。中 -2
+seen =\uDE00\uD83D\uDE00中。中 =aa =\uD83D中a
+compose = -2
+compose =x -2
+region 2 9
+new 0
+after 3
+region 1 1
+seen =\uD83D\uD83D\uDE00a = =b
+before 0
+commit =中\uDE00 3
+compose =文x 3
+commit =aaxa -2
+seen =a中 = =\uDE00baaxa
+compose =。\uDE00 0
+seen =。b。 = =\uD83D\uDE00\uD83D\uDE00。
+select -1 4
+compose = 0
+finish
+finish
+after 4
+commit =中 1
+commit =文 -1
+after 0
+commit = -2
+batch =中。 =中\uDE00
+delete 3 1 0
+seen =中\uDE00 = =。中文\uD83D\uDE00\uD83D\uDE00。
+finish
+before 4
+new 1
+commit = 3
+delete 2 1 1
+select -1 0
+compose =。x\uD83D\uD83D 3
+finish
+commit =x\uDE00 3
+after 3
+seen = = =
+seen = = =\uD83D
+commit = 1
+commit =\uDE00x 2
+seen = = =\uDE00
+commit = -2
+before 3
+region -1 0
+seen = = =\uDE00
+seen = = =\uDE00
+commit =\uDE00\uDE00x\uDE00 -1
+compose =\uDE00x -2
+seen =\uDE00 =\uDE00x\uDE00\uDE00x =\uDE00
+finish
+before 5
+commit =中 -2
+region 2 4
+new 0
+seen = = =
+commit = -1
+seen = = =
+batch = =\uD83D\uD83D\uDE00aa
+region 4 1
+finish
+delete 2 0 0
+compose =\uDE00中x\uD83D\uDE00 -2
+before 0
+seen = = =\uD83D\uDE00\uDE00中x
+finish
+batch =文a。 =
+finish
+commit =中x 3
+compose =。文bb -2
+seen =\uDE00\uDE00 = =
+after 1
+delete 1 1 0
+before 1
+batch =\uD83D\uD83D =
+compose = -2
+compose =\uD83D\uDE00 0
+seen =\uDE00 = =\uD83D\uDE00
+after 4
+new 1
+compose = 2
+seen =文\uDE00 = =\uD83D
+commit =\uD83D\uDE00x中 3
+batch =。x =b。
+compose =ba -2
+batch =\uD83D\uD83D\uDE00a\uD83D =\uDE00\uD83D\uDE00
+delete 1 1 0
+seen = = =
+seen = = =
+compose =\uD83D\uDE00 2
+commit =文 0
+commit =中 0
+batch =文b =中x。中
+delete 0 2 0
+seen = = =xaa\uD83D\uDE00
+compose =\uD83D\uDE00中 2
+finish
+delete 2 2 1
+commit =\uD83D\uDE00。 2
+compose =\uDE00 0
+seen =\uD83D =\uDE00\uD83D\uDE00。\uD83D\uDE00\uDE00 =
+region -1 1
+commit =文中 2
+seen =文中\uDE00\uD83D =\uDE00。\uD83D\uDE00 =\uDE00
+new 0
+finish
+commit =。 -2
+before 2
+compose =a\uD83D\uDE00b 1
+select 6 4
+seen = =。a\uD83D\uDE00 =b
+commit =中b\uD83D\uDE00文 3
+region 5 7
+finish
+seen =中b\uD83D\uDE00文b = =
+compose =a -2
+seen =中b\uD83D\uDE00 = =文ba
+select 5 5
+finish
+commit = 3
+seen =中b\uD83D\uDE00文ba = =
+commit =\uD83D\uDE00\uD83D 3
+batch = =
+compose = 1
+before 1
+commit =a 0
+commit =文 -2
+commit =中文x -2
+compose =\uDE00 -2
+new 0
+commit =\uD83D中 3
+seen = = =
+commit =\uDE00。 3
+before 5
+commit =b\uD83D\uDE00x 1
+after 1
+delete 1 2 1
+delete 0 0 0
+after 2
+commit =\uDE00 1
+after 4
+commit =中 2
+select 3 6
+before 3
+seen = = =\uD83Dbbb
+commit = 2
+seen =\uD83Db =b =b
+commit =\uD83Db -2
+before 0
+commit = 0
+seen =\uD83Db\uD83D = =bb
+select 4 3
+commit =x中。 -2
+region 6 5
+new 0
+seen =。a\uDE00x = =
+compose =中\uDE00文x 2
+seen =。a\uDE00x中 =\uDE00文x =
+batch =bx\uDE00\uD83D\uDE00 =\uD83Da文
+compose =a\uDE00 -1
+select 13 4
+select 4 3
+batch = =\uD83D
+delete 0 0 0
+region 3 12
+delete 3 0 1
+finish
+delete 1 1 0
+seen =。 = =
+delete 2 2 0
+seen = = =
+delete 0 0 0
+finish
+batch =\uDE00中\uDE00 =ab\uD83D
+after 4
+before 2
+compose =\uD83D\uDE00中b -2
+commit =。中 -2
+region 4 2
+new 0
+seen = = =
+after 4
+seen = = =\uD83D\uDE00x\uD83D\uDE00
+finish
+compose =a 0
+compose =文。 3
+before 5
+compose =a\uD83D\uDE00。a -2
+seen = = =a\uD83D\uDE00。a\uD83D
+seen =\uD83D\uDE00\uD83D = =b
+compose =babx 1
+seen =b =b =bb。b
+before 1
+region -1 3
+compose =a中\uD83D\uDE00 -2
+finish
+compose =xx\uDE00b 1
+compose =中 2
+compose =文\uD83D\uDE00 0
+seen = = =文\uD83D\uDE00a中\uD83D\uDE00b。b
+region 3 6
+batch =文 =文。\uD83D文
+delete 1 0 0
+seen =文\uD83D\uDE00文。\uD83D文 = =\uDE00b。b
+new 0
+seen = = =
+seen = = =
+batch =a\uD83D中 =\uD83D\uDE00x
+compose =a\uDE00xa 3
+delete 2 3 1
+commit =xa中文 1
+batch =b\uDE00x =文文
+seen =文b\uDE00x文文 = =
+seen =b文\uDE00 =a\uD83D\uDE00 =中b
+seen =b文\uDE00 =a\uD83D\uDE00 =中b
+seen =文。b\uDE00 = =\uD83D\uDE00。
+delete 3 3 1
+seen =文。b\uDE00 = =\uD83D\uDE00。
+compose =中中\uD83D 1
+region 9 8
+commit =\uD83Db -2
+seen =文。b\uDE00 =中中\uD83D\uD83D\uD83Db。 =
+batch = =
+seen =。b\uDE00 = =
+commit =x\uD83D 0
+after 2
+finish
+compose =。\uD83D\uDE00文\uD83D\uDE00 -1
+seen =。b = =\uDE00。\uD83D\uDE00文\uD83D\uDE00x\uD83D
+new 1
+seen = = =
+commit =b 3
+batch =。文中 =\uD83D中x\uD83D\uDE00
+compose = 3
+compose =b -2
+seen =b。文中 =b =
+seen =b。 = =文中b
+compose =\uDE00 2
+compose = 0
+batch =a =aa
+region 0 3
+after 0
+seen =b。aaa = =文中b
+seen =aa = =文中b
+commit =b中\uD83D\uDE00 -2
+select 10 7
+region 2 -1
+before 5
+compose =\uD83D 1
+commit =\uDE00 -1
+seen = = =\uDE00\uD83D\uDE00aa文中b
+delete 1 1 0
+before 0
+batch =中中\uDE00 =
+new 0
+after 4
+batch =。 =中
+compose =\uD83D\uDE00\uD83D\uDE00 2
+commit =\uDE00。\uD83D 3
+delete 2 3 1
+finish
+commit =中\uD83D\uDE00 0
+before 0
+batch = =b\uDE00
+seen =。\uDE00。\uD83Db\uDE00 = =中\uD83D\uDE00
+commit =\uD83D\uDE00x -1
+region 5 6
+after 5
+finish
+seen =a = =
+seen =a = =
+after 4
+seen =a = =
+seen = =a =
+delete 3 0 0
+seen = =a =
+after 3
+after 2
+after 1
+new 0
+delete 3 3 0
+finish
+commit =a\uD83D\uDE00\uDE00x -2
+region 2 1
+seen =a\uD83D\uDE00\uDE00x = =
+compose =x\uD83Dx 1
+compose =。a 3
+after 5
+region 7 7
+compose =b中。 0
+region -1 3
+compose =文\uD83D\uDE00a中 -1
+compose =x 2
+seen =x\uDE00 = =\uDE00b中。x
+select 8 8
+delete 3 2 1
+before 3
+compose =中x文 -1
+after 0
+select 7 3
+commit =。\uD83Dx。 -1
+compose =axb 2
+compose =。 0
+seen = =。。\uD83Dx。\uDE00\uDE00b中。x =
+new 1
+seen = = =
+after 4
+before 3
+region -1 0
+region 0 1
+before 0
+seen = = =
+finish
+batch =文b。a =\uD83D
+compose =ba 1
+commit =xxa。 1
+compose =。。中 -2
+compose =文 -2
+seen = =文b。axx =a。文
+seen =文 =b。axxa。 =文
+seen =文 =b。a =xxa。文
+after 2
+compose =bba 2
+batch =\uDE00文。b =。\uD83D文
+delete 3 2 0
+finish
+seen =\uD83D文 = =a。文
+commit =文。 2
+select 5 7
+new 1
+compose =。\uDE00\uDE00 2
+commit =\uDE00。文 3
+commit =\uD83D\uD83Dx 0
+after 0
+before 5
+before 1
+seen = =\uDE00。文\uD83D\uD83D =x
+select 1 3
+compose =\uD83Da\uD83D\uDE00 3
+seen =\uDE00 =。文 =\uD83Da\uD83D\uDE00\uD83D\uD83Dx
+delete 3 0 0
+delete 3 0 0
+commit =\uDE00文b\uDE00 3
+seen =a\uDE00\uD83D\uDE00中 = =ba文
+seen = = =\uD83D\uDE00文x
+seen = =\uD83D\uDE00文 =x
+after 3
+seen = =\uD83D\uDE00文 =x
+finish
+after 0
+region 4 1
+region 0 1
+delete 3 1 0
+compose = -1
+new 0
+seen = = =
+commit =。中x 1
+region 4 0
+finish
+select 4 0
+before 2
+after 0
+seen =。中x = =
+seen =\uDE00 = =\uD83D\uDE00
+compose = -1
+compose =\uDE00\uD83D 0
+compose =\uD83D\uDE00b文 -2
+delete 1 3 0
+seen = =\uD83D =\uDE00b文
+region 2 5
+batch =x文 =中
+select 4 0
+compose =a文\uD83D。 1
+seen =x文a文\uD83D。 = =
+seen =b文。中 = =\uDE00\uDE00文
+commit =\uDE00文 1
+finish
+delete 2 0 0
+batch =文 =bb\uD83D\uDE00
+new 0
+batch = =。。中x
+commit = -1
+commit = -1
+seen = = =
+commit =x中 3
+region 0 0
+after 2
+compose = 0
+finish
+seen =x =中 =
+compose =\uDE00 -1
+seen = = =x
+commit =\uD83D\uDE00 1
+finish
+after 0
+select 4 1
+delete 0 1 1
+seen =\uD83D\uDE00 = =
+compose = 3
+compose =\uD83Db\uD83D\uDE00中 -1
+seen =\uD83D = =\uDE00\uD83Db\uD83D\uDE00中
+seen =\uD83D = =\uDE00\uD83Db\uD83D\uDE00中
+seen =\uD83D\uDE00\uD83Db =\uD83D =\uDE00中
+region 2 6
+new 0
+seen = = =
+batch =\uD83D =\uD83Dxxa
+delete 0 1 1
+commit =a\uDE00 0
+seen =\uD83D = =a\uDE00
+after 5
+compose =。中 -1
+delete 2 1 0
+region 1 2
+after 1
+compose =xx文 3
+compose = 0
+commit =a 0
+finish
+seen = = =\uD83Da中\uDE00
+seen = = =\uD83Da中\uDE00
+after 3
+region 3 2
+commit =a -2
+commit =中。文 0
+seen = = =中。文\uD83Daa\uDE00
+commit =\uDE00 3
+compose = -2
+seen =\uDE00中 =。文\uD83Daa =\uDE00
+new 1
+batch =中\uD83D =\uD83D中\uD83Da
+compose =\uD83D\uDE00 0
+batch = =\uD83D\uDE00a\uD83D\uDE00。
+region 1 0
+after 5
+seen =\uD83Dab\uD83D\uDE00 = =\uD83D\uD83Dx
+commit =。 -1
+finish
+compose =文\uDE00\uDE00 3
+before 3
+seen = =\uD83Da =b\uD83D文\uDE00\uDE00\uDE00。\uD83D\uD83Dx
+compose = 3
+commit =\uD83Dx 2
+seen =b\uD83D\uD83Dx文 = =\uDE00\uDE00
+commit =b\uD83D 2
+commit =。 1
+after 3
+compose =xa\uDE00 3
+seen =\uD83D\uDE00 = =
+seen = =\uD83D\uDE00 =
+after 0
+commit =文\uD83D 2
+compose =文a -2
+after 5
+new 0
+seen = = =\uDE00\uD83D\uDE00中
+compose =\uD83Dxbb 2
+delete 2 3 1
+region 0 3
+seen =\uDE00\uD83Dx\uD83D =a =x\uD83D\uDE00\uD83D\uDE00b
+finish
+finish
+compose =中中x 3
+batch = =\uDE00b。文
+compose = 3
+commit =xx -2
+after 4
+after 3
+batch = =\uDE00\uDE00
+commit =中 0
+seen =中\uD83D\uDE00a = =文文a文
+region 7 2
+region 1 4
+delete 2 2 0
+finish
+finish
+delete 1 0 1
+delete 1 0 1
+compose =\uD83Da\uDE00 1
+new 0
+finish
+commit =\uD83D -2
+seen =\uD83D = =
+seen = = =
+compose =\uD83D\uDE00文 2
+delete 1 2 0
+finish
+compose =bx中。 2
+commit =。\uDE00x。 0
+finish
+batch =x\uDE00文\uD83D =
+seen =\uD83D\uDE00文x\uDE00文\uD83D = =。\uDE00x。
+seen = =x\uDE00 =中b\uD83D\uDE00
+compose =\uDE00 -1
+seen = = =\uDE00中b\uD83D\uDE00
+before 4
+commit =\uD83D\uDE00\uD83D 2
+batch =。。x =
+seen =\uD83D\uDE00\uD83D中。。x = =b\uD83D\uDE00
+commit =xbb -1
+after 1
+finish
+commit = -1
+delete 3 2 1
+new 1
+commit =\uD83D\uDE00 -1
+before 0
+finish
+after 0
+finish
+commit =\uD83D\uDE00 3
+seen = = =
+select -1 0
+seen = = =
+compose =\uD83Dx。x 1
+commit =。\uD83D\uDE00 -2
+seen =。 =\uD83D =\uDE00
+batch = =中文
+seen = = =a\uDE00a\uD83D\uDE00
+seen = = =a\uDE00a\uD83D\uDE00
+delete 0 2 0
+commit =\uDE00 -1
+seen = = =a
+finish
+commit = -1
+compose =。。文\uD83D 2
+commit = 2
+batch =b\uD83D\uDE00 =\uD83D\uDE00
+region 6 2
+new 0
+select -1 -1
+seen =\uD83D = =\uDE00a\uD83D
+compose =a 3
+after 3
+select 4 5
+after 0
+after 0
+seen = = =xa中中
+compose =a\uD83Dx。 -1
+delete 1 0 0
+seen =a\uD83Dx。 = =xa中中
+commit =中。 -2
+batch =文 =\uDE00。xx
+compose = 2
+seen =文 =中 =。xa中中
+commit =文\uD83D中\uD83D\uDE00 1
+region 6 5
+select 1 2
+seen =x中\uD83D = =b
+commit =。\uD83D\uDE00\uDE00\uDE00 1
+seen =x中\uD83D。\uD83D =\uDE00\uDE00 =\uDE00b
+finish
+seen =。 = =\uD83D\uD83D\uDE00
+commit =\uD83D\uDE00文 2
+new 1
+commit =\uDE00 2
+seen = = =\uD83D文x\uD83D\uDE00
+region -1 -1
+compose =xbb\uDE00 -1
+seen =。。\uD83D =\uDE00 =\uD83Dx\uDE00b
+compose =x 2
+compose =文\uD83Da\uD83D -1
+before 3
+batch =\uD83D\uDE00\uD83Da。 =
+select -1 2
+seen =\uD83D\uDE00\uD83Da。 = =\uD83Dx
+seen =。。\uD83D\uD83D\uDE00\uD83Da。 = =\uD83Dx\uDE00b
+finish
+after 5
+commit = -1
+seen =。。\uD83D\uD83D\uDE00\uD83D =a =。\uD83Dx\uDE00b
+commit =\uDE00文x 0
+before 4
+seen =\uD83D\uDE00\uD83D = =\uDE00文x。\uD83Dx\uDE00b
+commit = 2
+compose =。 3
+seen =\uDE00\uD83D\uDE00。文x = =。\uD83D
+seen =\uD83D\uD83D\uDE00\uD83D\uDE00。文x = =。\uD83Dx\uDE00
+compose =b文b 1
+new 0
+seen = = =
+batch = =\uD83D\uDE00a\uD83D\uDE00
+select 3 5
+seen =\uD83D\uDE00a\uD83D\uDE00 = =
+commit =\uD83Da。b -1
+seen = = =\uD83Da。
+finish
+commit =b\uD83D -1
+finish
+commit =ba 2
+batch =文\uD83D\uDE00 =x。文\uDE00
+after 2
+select 9 15
+seen =\uD83D文\uD83D\uDE00x。文\uDE00 = =a
+compose =bxx。 2
+compose =文b 0
+batch = =\uD83D\uDE00
+region 3 11
+finish
+compose =。\uDE00中 2
+after 2
+compose =\uD83D\uDE00 3
+before 5
+seen =\uD83D文\uD83D\uDE00x。文\uDE00\uD83D\uDE00\uD83D\uDE00a = =
+new 1
+select 1 -1
+commit =a。 2
+commit =b文\uDE00a 2
+batch =a中 =xx中\uDE00
+select 8 5
+compose =\uDE00aa中 3
+commit =b\uDE00\uD83D\uDE00 0
+compose = 3
+commit =文b -1
+select -1 7
+seen =a。b文 =\uDE00 =aa中b\uDE00文b\uD83D\uDE00
+commit =b文aa 0
+seen =\uD83D。\uD83D = =\uD83D\uDE00b文
+commit =\uD83D\uDE00\uD83D -2
+seen =\uD83D = =。\uD83D\uD83D\uDE00\uD83D\uD83D
+seen =b = =
+compose = -2
+seen = = =b
+batch = =x中xb
+delete 3 2 0
+compose =ba 0
+delete 0 3 1
+compose =\uDE00。\uDE00 2
+region 2 3
+new 0
+after 5
+commit =文 3
+compose =axxb 0
+seen = =文axxb =
+before 4
+seen =文 =ax =xb
+batch =文中\uDE00 =\uD83D文\uDE00
+commit =ax\uD83D\uDE00 0
+after 2
+compose =\uDE00中。\uD83D\uDE00 0
+seen = = =a文
+compose =中x\uDE00 -1
+region 1 4
+commit =\uD83Da文 3
+compose =ab -2
+compose =中\uD83D\uDE00文。 2
+batch =a =中b文
+delete 0 1 1
+seen = = =。
+select 1 1
+commit =x\uD83D文 -2
+compose =b -1
+after 0
+before 0
+new 0
+commit =。文 0
+commit =\uDE00\uD83D\uDE00 0
+seen = = =\uD83D\uDE00中
+compose =bx 1
+compose =\uDE00x文 -1
+after 4
+before 3
+commit = -2
+commit =\uD83D\uD83D\uD83D\uDE00 3
+compose =文中 1
+seen =\uD83D\uD83D\uDE00\uD83D\uDE00文中 = =中
+commit =a 3
+seen =\uD83D\uD83D\uDE00\uD83D\uDE00文中a中 = =
+after 0
+region 8 1
+seen =中 = =
+seen = = =
+delete 3 1 1
+before 3
+commit = 1
+seen = = =
+seen = = =
+seen =\uDE00。 = =b
+seen = =\uDE00。 =b
+new 1
+region -1 -1
+finish
+compose =\uDE00中 0
+batch =文 =\uD83Db\uD83D。
+before 4
+seen =文 =\uD83Db =\uD83D。
+delete 2 1 1
+seen =\uDE00\uD83D\uDE00文 = =。bx。
+delete 0 3 0
+delete 2 1 0
+commit = -1
+compose =bb -1
+select 2 0
+finish
+compose =文 -1
+select 3 2
+batch = =文x中。
+seen =文x中。 = =b\uD83D
+delete 3 2 0
+seen =文x中。 = =
+seen =bx = =文文
+batch =x中x =中\uDE00。a
+after 4
+seen =\uDE00中\uDE00\uDE00 = =
+new 1
+compose =\uD83Db -2
+commit =中x\uD83D\uDE00文 -1
+commit = 0
+seen = = =中x
+after 5
+seen =中 =x\uD83D\uDE00文 =
+before 5
+batch =x中 =xbb
+finish
+compose = 2
+commit =。\uD83D文 -1
+seen =中x中xbb =。\uD83D文 =
+commit = -1
+commit =中文 3
+after 5
+finish
+seen =中x中xb中文b = =
+seen =中x中xb中文b = =
+delete 0 1 1
+after 1
+seen =中x =中xb中文b =
+select 0 4
+compose =\uD83D\uDE00中文 -2
+before 4
+new 0
+compose = -2
+compose = 0
+commit = 3
+compose =\uDE00 0
+batch = =xa
+region 3 3
+seen =中 = =
+compose =\uD83D\uDE00 1
+compose =\uD83D\uDE00 -2
+delete 0 0 1
+finish
+commit =a\uDE00 2
+finish
+compose =文文b文 -2
+region 10 6
+commit =文\uDE00a 0
+seen =a\uDE00中文文b =文\uDE00 =a
+compose =。\uD83D -2
+region 3 10
+seen =a\uDE00中文 = =文b。
+finish
+commit =b 2
+delete 2 2 0
+after 0
+new 1
+finish
+compose =文x中 -1
+compose =\uDE00\uD83D\uDE00b -1
+seen =。文 = =a文文。
+delete 2 2 0
+region 0 0
+commit =\uD83Dx\uD83D文 1
+commit =\uD83D\uDE00 0
+seen =\uD83D\uDE00文\uD83D\uDE00。 = =
+compose = 2
+finish
+seen =bb。\uD83D\uDE00 = =
+after 2
+seen =\uD83D\uDE00文文中 = =文\uD83D\uDE00文
+finish
+select 7 0
+commit =\uD83D -2
+before 3
+batch =文ba =
+commit = 2
+commit = 1
+compose =a中\uD83D\uDE00x 2
+seen =\uD83D文ba\uD83Da中\uD83D =\uDE00x\uDE00文文中文 =\uD83D\uDE00文
+after 2
+new 1
+region -1 1
+finish
+commit =xa 1
+commit = -2
+compose =a -1
+select 2 4
+commit =x\uD83D文a 2
+finish
+select 1 6
+seen =x\uD83D文axa = =
+seen =x\uD83D =文a =xa
+seen =x\uD83D =文a =xa
+seen =\uD83D =文a =
+seen =\uD83D =文a =
+compose = 3
+commit =。a 2
+seen =\uD83D。 = =a
+region 3 2
+batch =aa =中
+compose =a\uDE00\uD83D。 -1
+batch =x。x =中\uDE00中a
+before 4
+before 4
+compose =x -1
+new 1
+compose =中ba -1
+finish
+region 3 -1
+compose =b 0
+seen = = =\uD83Dx\uD83D\uDE00
+select 5 0
+before 2
+select 0 1
+region 3 4
+commit =\uD83D\uD83Db\uD83D\uDE00 0
+compose =\uDE00\uD83D\uDE00a 2
+before 1
+select 3 4
+compose = 3
+after 0
+batch =xa =\uD83D中中
+delete 1 0 1
+compose = 2
+compose = 3
+seen =\uD83Dx\uD83D\uD83D\uD83Dxb\uD83D\uDE00 = =
+seen =b\uD83D\uDE00 = =
+seen =\uD83Dx\uD83D\uD83D\uD83Dx =b\uD83D\uDE00 =
+compose =中xa -2
+compose =。 0
+new 1
+region 1 -1
+compose =a\uD83D -2
+seen = = =
+delete 2 3 0
+commit =a\uD83D\uDE00。 0
+commit =b\uD83D\uDE00\uD83Da 2
+region 5 2
+commit = 3
+after 4
+finish
+batch =a\uD83D中 =bbb
+batch =bxb\uD83D =ba
+select 0 15
+select 10 7
+delete 1 2 0
+seen =\uD83D = =bxb
+compose =\uD83D\uDE00 1
+seen =b =\uD83Da\uD83Da\uD83Dbxb\uD83D\uD83D =\uDE00
+seen = =b\uD83Da\uD83Da =\uD83Dbxb\uD83D\uD83D\uDE00
+seen = =b\uD83Da\uD83Da =\uD83Dbxb\uD83D\uD83D\uDE00
+select 8 8
+before 0
+seen =b\uD83Da\uD83Da\uD83Dbx = =b\uD83D\uD83D\uDE00
+finish
+new 1
+commit =\uD83D\uDE00ax\uD83D\uDE00 3
+seen =\uD83D\uDE00ax\uD83D\uDE00 = =
+seen = = =
+delete 3 0 1
+seen = = =
+batch =bxab =b。a
+finish
+seen =abb。a = =
+delete 2 1 0
+seen =bxabb = =
+delete 0 3 1
+delete 3 3 1
+commit =文 -2
+commit = 3
+delete 3 1 1
+seen = = =
+select 0 -1
+select 0 0
+finish
+finish
+commit =a 0
+compose =\uDE00\uD83D。 0
+compose =\uDE00 2
+batch =a文x =a
+new 1
+compose =中 -2
+commit =\uDE00x中 0
+delete 0 1 0
+before 4
+region -1 0
+compose =文。 1
+seen =文。 = =x
+seen =。 = =x中
+commit =\uDE00。 -1
+before 4
+seen = = =\uDE00
+seen = = =\uDE00。x中
+finish
+seen =\uD83D。 =x =。\uD83D
+seen =\uD83D。x =。 =\uD83D
+before 3
+delete 3 2 0
+compose = -1
+select 1 1
+seen = = =
+compose =a 1
+compose =b\uDE00。 3
+seen =b\uDE00。 = =
+finish
+new 0
+commit =文\uD83D\uDE00 1
+finish
+after 4
+after 2
+seen =文\uD83D =\uDE00 =
+compose = 1
+finish
+seen =文\uD83D = =
+select -1 1
+select 2 2
+seen =文\uD83D = =
+compose =文\uD83D -1
+compose =\uD83D\uDE00a 0
+commit = 0
+compose =\uD83D文文 -1
+commit = 1
+compose =\uD83D\uDE00中\uD83D\uD83D\uDE00 0
+before 2
+seen =文\uD83D = =\uD83D\uDE00中\uD83D\uD83D\uDE00
+commit =文\uD83Da -2
+batch = =b\uDE00
+commit =a。 3
+compose =a -2
+compose =\uDE00\uD83D\uDE00bx -1
+new 1
+commit =x\uD83D文 -2
+commit =x 1
+seen =\uDE00\uD83D。 = =
+batch =\uDE00b =bx\uDE00\uDE00
+region -1 4
+delete 0 1 0
+before 0
+batch =\uD83D\uDE00 =a
+compose =。abx -1
+compose =\uDE00a 2
+compose =文 -1
+batch =x\uD83D\uDE00\uD83D\uDE00 =\uD83D。x
+seen =\uDE00\uD83D\uDE00\uD83D。x = =b
+select 9 9
+commit =\uD83Da 1
+finish
+batch =ax =b\uD83D文
+region 19 14
+commit = -2
+delete 3 3 1
+compose =中ab 2
+after 2
+compose =b 0
+commit =文 -1
+new 1
+commit = 0
+batch =。 =\uD83D\uDE00中中\uDE00
+compose =a\uDE00\uD83Db 2
+select 1 -1
+finish
+seen =。a\uDE00 =\uD83D =b
+seen =。a\uDE00 =\uD83D =b
+batch =xx =ax中
+compose =中bb 2
+region 1 5
+after 0
+batch =\uDE00\uDE00ab =\uD83D中
+seen =。\uDE00\uDE00ab\uD83D中 =中bbb =
+commit = -2
+compose = -1
+select 2 7
+commit = 1
+seen =ab\uD83D中 = =
+seen = =。 =\uDE00\uDE00ab\uD83D中
+delete 1 3 0
+seen = =。b =\uD83D中
+region 1 4
+commit =\uD83D\uDE00 0
+commit =\uD83D 0
+new 1
+compose =\uD83D\uDE00 -2
+compose =\uDE00 1
+finish
+compose =文xa中 -1
+commit =中xb\uD83D -2
+seen = = =\uDE00中x
+compose =\uD83D\uDE00。 1
+finish
+compose = 2
+delete 3 0 1
+batch =\uD83D\uDE00\uD83D\uDE00 =\uD83Dbb
+seen =\uD83Dbb = =
+commit = 0
+commit = -1
+commit =b文 -1
+seen =\uD83D = =bb文
+seen =\uD83D = =bb文b
+compose = 0
+commit =中b\uD83D\uDE00\uD83D 2
+seen =\uD83D =中b\uD83D =\uDE00\uD83Dbb文b
+finish
+after 1
+compose = 0
+compose =\uD83D\uD83D\uDE00。a 0
+new 0
+commit =\uD83D\uDE00\uD83D\uDE00文 0
+compose =文bb\uD83D\uDE00 0
+commit =a 2
+seen =\uD83D = =\uDE00
+after 1
+commit =\uD83D\uD83D\uDE00文x 3
+compose =\uD83D 2
+batch =xaaa =文\uD83D\uDE00\uD83D\uDE00b
+compose =x 3
+commit = -1
+delete 0 0 1
+seen =\uDE00文x\uDE00xaa = =a
+seen =\uDE00文x =\uDE00 =xaaa
+compose =\uD83Da\uD83D -1
+before 2
+region 4 0
+commit =\uDE00 3
+before 1
+seen =\uDE00a\uD83D = =xaaa
+finish
+before 1
+batch =x\uDE00a =
+commit =b\uDE00xa -1
+select 7 5
+new 1
+commit =文b\uDE00\uD83D\uDE00 -1
+compose = 2
+seen =文b\uDE00\uD83D\uDE00 = =
+seen =\uDE00 = =
+seen =\uDE00a文 = =文。xb
+region 2 2
+commit = 0
+delete 2 1 1
+compose =。\uD83D\uDE00中 3
+seen =\uDE00。\uD83D =\uDE00 =中。xb
+finish
+seen =。\uD83D =\uDE00 =
+compose =x 3
+compose =b中x 2
+seen =\uD83D中中 = =中b。
+compose =文 1
+compose =bx\uDE00 1
+seen =x\uDE00 = =中b。
+compose =\uD83D\uDE00\uD83D\uDE00\uDE00 0
+select 3 11
+batch =b =
+seen = = =中
+before 3
+compose =。b 2
+new 0
+seen =x = =中\uD83D。a
+commit =\uDE00中x 0
+commit =x。 -2
+after 4
+seen = = =xx。\uDE00中x中\uD83D。a
+finish
+compose =。 -1
+region 2 -1
+seen =。xx。\uDE00中 =x中\uD83D。a =
+seen =。xx。\uDE00中 =x中\uD83D。a =
+before 5
+seen =。xx。\uDE00中 =x中\uD83D。a =
+batch = =\uD83D\uDE00
+after 0
+delete 2 2 1
+delete 2 3 1
+seen =。xx。\uDE00中\uD83D\uDE00 = =
+seen =。xx。 =\uDE00中\uD83D\uDE00 =
+seen =中\uD83D\uDE00\uDE00\uD83D\uDE00 =\uD83D中 =。文\uD83D\uD83D\uDE00
+region -1 5
+before 0
+delete 2 2 0
+delete 1 3 1
+compose =\uD83D\uDE00 -2
+new 1
+compose =b 0
+seen = = =a。。\uD83D
+seen =aa中a = =b\uDE00。\uD83D
+batch =中\uD83D\uDE00文中 =中\uDE00
+select 10 3
+commit = 1
+after 1
+finish
+after 5
+after 2
+commit =bx\uD83D\uDE00文 1
+seen =x\uD83D\uDE00文 = =b\uDE00。
+select 18 19
+compose =中x 2
+seen =\uD83D\uDE00文中xb = =\uDE00
+seen = = =
+batch =。b =
+delete 3 3 0
+before 1
+finish
+region 0 1
+commit =\uD83D\uDE00 -2
+commit =文中\uD83D\uDE00x 1
+compose = 1
+new 0
+seen = = =
+compose =b\uD83D\uDE00b 1
+commit =b\uD83Dx\uD83D 1
+compose =x\uDE00b -1
+region 7 3
+compose = 2
+seen = =b =\uD83Dx
+commit =a中 1
+seen =a中 = =\uD83Dx
+commit =中中 -2
+region 6 7
+compose =\uDE00 0
+compose =。 2
+region 3 5
+select 3 1
+seen =a。中中 = =\uDE00
+delete 2 1 1
+compose =a\uDE00文 1
+compose =中中x\uDE00 3
+after 4
+seen =\uDE00 = =
+select 0 0
+compose =x。。 -2
+compose = 0
+new 1
+before 3
+after 0
+before 3
+compose =中 3
+seen =中 = =
+seen =中 = =
+batch =。\uD83D =\uD83D\uDE00\uDE00。
+delete 0 2 1
+before 4
+seen =中文\uDE00 = =aa
+seen =中文\uDE00 = =
+commit =\uDE00中 0
+after 0
+after 0
+seen =中文\uDE00 = =\uDE00中
+seen =\uDE00 = =
+seen =\uDE00 = =
+batch =文。\uDE00 =
+commit =。 0
+compose =\uDE00中x 0
+select 1 -1
+seen =\uDE00文。\uDE00 = =\uDE00中x。
+compose =b文 0
+seen =\uDE00文。\uDE00 = =b
+new 0
+compose =abx -1
+compose =中文\uDE00 1
+seen =\uDE00 = =\uD83D\uDE00文a\uD83D\uDE00
+region 7 4
+compose =\uD83D\uDE00\uDE00xa 1
+compose =b中 2
+delete 0 0 0
+seen =xa文文 =\uD83D =axx\uD83D\uDE00
+commit = 2
+seen =xa文文a = =xx\uD83D\uDE00
+after 4
+seen = =xa文文ax =x\uD83D\uDE00
+batch =bxb\uDE00 =文\uDE00\uD83D\uDE00
+compose =bx 3
+seen =bx =b\uDE00bx =x\uD83D\uDE00
+compose =。a。 0
+compose =\uD83D\uD83D 1
+select 3 2
+select -1 5
+seen = =bx\uD83D\uD83Dx =\uD83D\uDE00
+delete 0 0 1
+region 5 6
+batch =aa中 =x\uDE00\uDE00
+seen =bx =\uD83D\uD83Dxaa中x\uDE00 =\uDE00\uDE00
+new 1
+batch =\uDE00a中x =\uD83D\uDE00
+commit = 1
+finish
+after 5
+seen =\uDE00a中x = =
+select 1 1
+before 4
+commit =x。x\uD83D\uDE00 -1
+finish
+seen =b文aa = =\uDE00。a\uD83D
+after 0
+delete 1 0 1
+seen =b文a = =\uDE00。a\uD83D
+commit =xb\uD83D\uDE00\uD83D 2
+delete 1 0 1
+select 9 8
+compose =axb 2
+batch =b =\uDE00bx。
+seen =axb\uD83D\uDE00。b\uDE00bx。 = =a
+compose = 1
+batch =\uD83D\uD83D\uDE00\uD83D\uDE00 =
+compose =\uDE00中中a -1
+before 4
+compose = -1
+new 0
+compose =。\uD83D\uDE00x中 1
+select 1 4
+compose =x\uD83D\uD83D\uDE00 0
+commit = 3
+seen = = =
+seen =文文x =\uD83D =\uDE00xa
+compose =\uD83D\uDE00中\uDE00文 -1
+seen = = =。\uD83D\uDE00文b
+after 4
+finish
+before 2
+after 5
+commit =\uDE00\uD83D中 -1
+commit =中文 3
+commit =中 -1
+finish
+seen =。bb文 = =
+select 5 -1
+before 5
+seen = =。b =b文
+commit =。x 2
+delete 3 0 1
+seen = = =文
+commit = 0
+new 0
+batch =\uDE00x\uD83D\uDE00 =b
+seen =b = =
+compose =x\uDE00。文 -1
+compose =bxx 1
+finish
+batch =\uD83D\uDE00\uD83D\uDE00中 =x\uD83D\uD83D
+after 1
+seen =\uD83D\uD83D = =
+commit =中\uD83D\uDE00\uD83D。 0
+compose =b\uDE00x\uDE00 0
+compose =\uDE00。 -1
+commit =\uDE00。。 0
+delete 2 0 0
+seen = = =\uDE00。。中\uD83D\uDE00\uD83D。
+batch = =xx。
+seen =xx。 = =\uDE00。。中\uD83D\uDE00\uD83D。
+compose =x 2
+before 0
+before 5
+finish
+delete 1 2 0
+region 7 1
+finish
+seen =中a = =。x文\uD83D\uDE00
+new 0
+region 1 1
+seen = = =
+before 3
+after 1
+seen = = =
+compose =\uDE00b\uDE00b 0
+commit =\uD83Dax 3
+delete 3 0 1
+compose =\uDE00\uD83D -2
+commit =\uD83D\uDE00\uD83D -1
+after 3
+seen =\uD83Da = =x\uD83D\uDE00\uD83D
+compose =\uD83D\uDE00b\uD83D\uDE00\uDE00 -1
+commit = 3
+commit =\uD83D\uDE00。b文 -2
+before 5
+after 0
+commit =中。。 -2
+commit =\uDE00a\uDE00x 1
+region 9 16
+seen =\uDE00a\uDE00x\uD83Da中。。x\uD83D\uD83D =\uDE00。b文\uDE00\uD83D =
+seen =中文b = =x\uD83D
+commit =中。\uDE00 0
+finish
+new 1
+compose =x中\uD83Dx -2
+seen =\uD83D中 =ax =
+seen =\uD83D中 =a =x
+seen = =\uD83D中a =x
+compose =bb 1
+batch =\uD83D\uDE00文。 =中a文
+commit =\uD83D\uD83D\uDE00\uDE00 -2
+commit = -2
+commit =\uD83Da 0
+commit =\uD83D 0
+commit =。b 3
+before 2
+after 1
+commit =\uDE00\uD83D 1
+compose =文。a 2
+select 13 11
+seen =\uD83D\uDE00\uD83D文。aa\uD83D = =\uDE00文。\uD83D
+seen =。 = =\uD83D
+select 2 -1
+commit =\uD83D\uDE00中a\uD83D -2
+finish
+compose = 1
+delete 1 1 1
+commit =x\uD83D\uDE00 3
+new 0
+delete 2 2 0
+compose =。。。 0
+compose =a\uD83D 2
+before 1
+commit =a\uD83D\uDE00。 3
+finish
+seen =a\uD83D\uDE00。 = =
+compose = 3
+after 2
+before 4
+batch =\uDE00 =\uDE00文x
+commit =\uD83D文b。 -1
+commit =文文 -2
+commit =bx\uD83D中 3
+commit = -1
+after 0
+commit =文b。 1
+seen =x中\uD83D =。 =
+batch =。文\uD83Da =\uD83D\uDE00\uDE00b\uDE00
+compose =\uD83D\uDE00a 2
+seen =\uDE00a = =
+commit =x中 -2
+compose =x\uD83D -2
+before 4
+new 0
+finish
+region -1 -1
+select -1 0
+compose =文\uD83D\uDE00 0
+compose =b\uD83D 2
+after 2
+compose = 0
+compose =\uDE00\uD83D\uDE00文\uD83D\uDE00 0
+seen = = =\uDE00\uD83D\uDE00文\uD83D
+select 6 1
+region 0 1
+commit =文 2
+seen =文\uD83D = =\uDE00文\uD83D
+commit =\uD83D\uDE00\uD83D\uD83D\uDE00 -2
+commit = 1
+region 11 5
+region 3 9
+compose =。\uD83D\uDE00\uD83D\uDE00 1
+seen =文\uD83D\uD83D。\uD83D\uDE00\uD83D\uDE00 = =\uD83D
+select 3 4
+before 2
+seen =\uD83D\uD83D。 = =\uD83D\uDE00\uD83D\uDE00\uD83D
+batch =\uD83D =
+seen =文。\uDE00x = =。aa
+new 0
+finish
+batch =文 =
+select 1 2
+region 2 0
+commit =。文bx 2
+compose =。 3
+compose =\uDE00。\uD83D文 -2
+seen = = =a。\uD83D\uDE00中
+compose =中。x 0
+seen = = =ax中x
+select 0 1
+seen =\uD83D\uDE00。 = =b\uD83D\uD83D\uDE00中
+compose =\uDE00b -1
+finish
+delete 3 2 1
+select 9 5
+seen =\uD83D\uDE00。\uDE00b = =b\uD83D\uD83D\uDE00中
+seen =\uDE00 = =\uD83D文
+batch =\uD83Da中 =
+commit =xxa 3
+seen =文。中 =\uD83D =\uD83D\uDE00b
+region 4 5
+commit = -1
+before 0
+new 1
+region 0 1
+commit =。\uD83D\uDE00\uD83D 0
+seen = =文 =x。
+region 3 2
+after 4
+compose = 1
+region 1 -1
+seen =文x = =
+batch =\uD83D\uDE00a中\uDE00 =中b
+finish
+after 3
+region 1 5
+commit =\uD83D\uDE00中\uD83D\uDE00 -2
+seen = = =\uD83D\uD83D\uDE00中
+compose = 0
+commit =\uD83D。\uD83D\uDE00 -2
+seen =\uD83D。\uD83D\uDE00 = =\uD83D\uD83D\uDE00
+after 4
+compose = -1
+select 7 1
+compose =文 3
+batch =中\uD83D\uDE00 =
+compose =文bx 1
+commit =文。 -2
+new 1
+seen = = =
+seen = = =
+compose =。。x中 1
+select 3 0
+seen =。 = =。x中
+after 4
+compose =\uD83D\uDE00文x -2
+seen =。\uD83D\uDE00 = =文x。x中
+compose = 1
+compose = -2
+compose =文\uDE00中 2
+seen =中a\uD83D\uDE00 = =。
+seen =\uDE00 = =
+select 2 1
+select 0 -1
+commit =x -2
+region 2 3
+batch =\uD83D\uDE00xx =中中b
+seen =\uD83D\uDE00xx中中b = =\uDE00x
+seen = = =\uD83D\uDE00文\uDE00\uD83D
+finish
+select 3 0
+region 5 1
+commit =。 -1
+new 1
+commit =\uD83Da\uD83D\uDE00文 0
+compose = -1
+seen =\uD83Da = =\uD83D\uDE00文
+compose =\uDE00x\uDE00b 0
+select 4 10
+seen = =\uD83Da\uDE00x\uDE00b\uD83D =\uDE00文
+select 10 5
+compose =bbb -1
+batch =\uDE00b =b\uDE00
+before 0
+commit = 2
+select -1 3
+seen =\uDE00b =\uDE00 =文
+compose =a文 1
+commit =\uDE00xbx -2
+region 4 7
+region -1 1
+seen =\uDE00b\uDE00x =bx文 =
+finish
+seen =。b\uD83D文 = =
+select 4 3
+seen =。 =b\uD83D文 =
+compose =文 1
+select 0 0
+new 0
+select -1 0
+compose =\uD83D -1
+compose = 2
+commit =x 0
+region 0 2
+commit = -1
+after 0
+compose = -1
+select 0 0
+batch = =\uD83D\uDE00文\uDE00
+commit =\uDE00 2
+seen =\uDE00 = =
+finish
+compose = 3
+region 2 1
+seen = =\uDE00 =
+batch =中文。\uD83D\uDE00 =ax
+select 7 4
+after 5
+seen =中文。\uD83D = =\uDE00ax
+compose =\uD83D\uDE00\uD83D\uDE00。 1
+before 1
+delete 2 3 1
+after 1
+new 1
+region 1 0
+select 0 1
+select 0 -1
+seen =\uD83D = =文文中\uD83D\uDE00
+region 2 -1
+commit =。 0
+seen = = =。文中\uD83D\uDE00
+region 0 4
+batch =ba\uDE00 =文文a\uD83D\uDE00
+finish
+commit = 0
+seen =b = =中中\uD83D\uDE00
+delete 1 3 0
+after 2
+commit = 0
+region -1 1
+compose =x\uD83D 2
+delete 0 1 0
+select -1 3
+compose =中 0
+seen = = =中
+batch =\uD83D\uDE00\uD83D。 =
+before 4
+seen = = =
+new 0
+seen = = =
+batch =xa\uD83Dx =\uDE00a
+compose =a 2
+region 2 -1
+region 2 6
+region 1 5
+commit =。 -1
+region 2 -1
+after 1
+after 0
+seen = = =
+compose = -1
+seen = = =
+commit =a 3
+seen = =a =
+seen = =a =
+select 0 1
+commit =文。a 2
+seen =x。文 = =中文ab
+seen =x。文 = =中文ab
+seen =。文 = =
+seen = =。文 =
+commit =\uD83Db -1
+compose =\uD83D。\uD83D\uDE00a 1
+new 0
+batch =文中 =中\uDE00b中
+before 3
+region 7 0
+select 5 4
+compose =\uD83D\uDE00中\uDE00\uDE00 1
+after 0
+seen =\uD83D\uDE00中 =\uDE00 =\uDE00
+commit =\uD83D\uD83D\uDE00。\uDE00 -2
+compose =\uD83D中 -1
+before 3
+seen =\uD83D\uD83D中\uDE00 =中\uD83D =\uD83D\uDE00。\uDE00\uDE00
+commit = -2
+seen =\uD83D\uD83D = =中\uDE00\uD83D\uDE00。\uDE00\uDE00
+compose =。\uDE00中\uD83D\uDE00 1
+commit = 2
+before 3
+region -1 5
+seen =\uD83D中 = =\uDE00\uD83D\uDE00。\uDE00
+before 2
+after 3
+seen =\uD83D中 = =\uDE00\uD83D\uDE00。\uDE00
+seen =\uD83D =中\uDE00\uD83D\uDE00。 =\uDE00
+after 3
+commit =b 2
+new 1
+seen = = =
+seen =\uDE00 = =b\uD83D\uDE00中
+select 0 5
+before 2
+compose =b\uD83D文 0
+compose =xx -2
+commit =x。 2
+region 0 -1
+commit =\uDE00中 1
+compose =x\uD83D\uDE00a\uD83D\uDE00 -1
+region -1 10
+compose =\uDE00b\uD83D\uDE00 3
+seen = =\uDE00b\uD83D\uDE00 =\uD83D\uDE00a\uD83D\uDE00
+seen = =\uDE00b\uD83D\uDE00 =\uD83D\uDE00a\uD83D\uDE00
+commit =\uD83D\uD83D。\uD83D 3
+commit = 3
+before 5
+batch =b\uD83D\uDE00。。 =中\uDE00\uDE00
+seen =\uD83D\uD83D。\uD83D\uD83D\uDE00 =a\uD83D =b\uD83D\uDE00。。中\uDE00\uDE00\uDE00
+commit =\uD83D\uDE00 1
+delete 0 1 0
+seen =\uD83D\uD83D。\uD83D\uD83D\uDE00\uD83D\uDE00 = =\uD83D\uDE00。。中\uDE00
+commit =x 2
+delete 0 1 1
+new 0
+commit = 1
+delete 2 0 0
+delete 2 1 1
+seen =\uD83D =\uDE00中 =文\uD83D\uDE00文
+commit =\uDE00xx。 0
+delete 1 0 0
+seen =\uDE00xx。文 =\uD83D =\uDE00文
+seen =\uDE00xx。文 =\uD83D =\uDE00文
+commit = 1
+seen =\uDE00xx。文 = =\uDE00文
+region 6 0
+seen =x\uD83D = =
+before 1
+after 3
+commit =\uD83D\uDE00 -2
+commit =。\uDE00 1
+before 0
+finish
+seen =。\uDE00 = =x\uD83D\uD83D\uDE00
+select 2 3
+commit =中\uD83D中 3
+seen = =。\uDE00x中\uD83D =中\uD83D\uD83D\uDE00
+seen = =。\uDE00x中\uD83D =中
+commit =\uD83D\uD83D\uDE00中x -1
+new 1
+seen =x。。 = =a
+before 3
+delete 1 3 0
+seen =x。 = =
+compose =\uD83D\uDE00 -2
+region -1 -1
+delete 0 0 0
+commit =。文bx -1
+seen = =。 =文bxx。\uD83D\uDE00
+finish
+compose =。\uD83D\uDE00x -2
+before 0
+commit =文b文 -2
+after 3
+region 0 7
+seen =中中文 = =\uDE00\uD83D
+batch =文 =x
+select 4 4
+compose = 0
+delete 0 1 1
+compose =b 0
+seen =中中文文 = =b\uDE00\uD83D
+commit = 0
+compose =中 3
+new 0
+commit =ba 2
+seen =a = =\uD83D\uDE00\uD83D\uDE00
+finish
+after 4
+commit = 2
+select 6 1
+compose =文ba -2
+after 1
+commit = 3
+compose =\uDE00\uD83D\uD83D\uDE00\uDE00 0
+batch =\uDE00x文 =文
+finish
+batch =\uDE00\uD83D\uDE00x =文aa\uD83D\uDE00
+commit =a -2
+finish
+batch = =\uDE00\uD83D中
+select 17 2
+after 4
+seen =。中文\uDE00 = =\uD83D
+seen = = =
+compose =。b\uD83D\uDE00 3
+seen =。b\uD83D\uDE00 = =
+finish
+seen =。b\uD83D\uDE00 = =
+new 0
+seen = = =
+compose =b -1
+commit =\uD83D\uDE00x\uD83D\uDE00 1
+batch = =\uD83Db
+commit =。 0
+commit =文中\uD83D\uD83D\uDE00 1
+commit =中中x 3
+seen =。 = =\uDE00\uD83D\uDE00
+region 2 3
+after 3
+finish
+commit = 1
+seen =。 = =\uDE00\uD83D
+seen = = =。\uDE00\uD83D
+seen =中\uD83D\uDE00\uD83Da =\uD83D\uDE00中 =。
+select 7 5
+seen =中\uD83D\uDE00\uD83Da = =\uD83D\uDE00中。
+finish
+compose =\uDE00bx 1
+compose =x 1
+region 3 9
+compose =中文 1
+compose =b文a。 0
+compose = 1
+new 0
+delete 2 0 1
+commit = -2
+compose = -1
+compose =x\uDE00文 0
+finish
+select 1 4
+seen = = =x\uDE00文
+delete 2 3 1
+seen = =x\uDE00 =文
+compose =文\uDE00\uD83D\uDE00a 2
+seen =\uD83Dx\uD83D\uDE00 = =ab\uDE00
+delete 3 0 1
+batch = =中
+batch =\uDE00文。\uDE00 =b文
+commit =x文a 2
+commit =x\uD83D\uDE00 -2
+before 1
+commit = -1
+compose =x 1
+compose =中中\uD83D 2
+commit = 0
+compose =a中 0
+select 18 12
+seen =\uD83Dx\uD83D\uDE00\uDE00文。\uDE00xa中文 = =aax\uD83D\uDE00b\uDE00
+new 0
+delete 0 0 0
+after 2
+compose =\uD83D\uDE00。 -1
+after 2
+commit =ba。 3
+commit =。 2
+region 0 4
+compose =b中。b 3
+seen =b =中。b =
+seen =\uDE00 = =。\uD83D\uDE00\uD83D。
+seen =\uDE00 = =。\uD83D\uDE00\uD83D。
+seen =\uDE00 = =。\uD83D\uDE00\uD83D。
+seen = =\uDE00。\uD83D\uDE00 =\uD83D。
+select 7 4
+compose = -2
+commit =x\uD83Dxx 1
+seen =x\uD83Dxx = =\uD83D。
+region 1 5
+seen =文\uDE00文 = =\uDE00
+seen =\uD83Da中 = =xxx
+compose =文中 0
+seen =中 = =文中xx
+delete 0 3 1
+delete 0 3 0
+new 0
+select 0 1
+commit =b 3
+compose = 0
+after 4
+compose =\uD83D\uD83D\uDE00x 1
+before 1
+seen =\uDE00x = =
+delete 1 1 0
+compose =x文 1
+finish
+after 0
+after 3
+seen =\uDE00x文 = =
+seen =\uDE00x文 = =
+commit =xxxb -1
+compose = 0
+batch =b。 =文文x中
+seen =\uDE00xb。文文x中 = =文xxxb
+compose = 0
+batch =。。\uD83D\uDE00 =中\uD83D\uDE00中文
+compose =b\uDE00 1
+compose =x\uD83Da 2
+seen =\uD83D\uDE00x\uD83Da文 = =x
+compose = -2
+new 1
+commit =xb\uDE00b 0
+delete 1 2 1
+region 3 3
+batch =\uD83D文中 =文b\uDE00
+seen =\uD83D文中文b\uDE00 = =\uDE00b
+seen = = =a文文。
+select 4 1
+seen =b\uD83D中 = =文文\uDE00中
+finish
+compose =a。a\uD83D -2
+commit =文 0
+region 3 4
+compose = 1
+seen = = =中
+compose = -1
+before 4
+delete 2 3 1
+compose =文b中 0
+seen = = =文b中
+seen = =文b =中
+after 0
+delete 3 3 1
+select 3 2
+delete 2 3 0
+new 0
+seen =ba = =aa
+commit =bx中 3
+finish
+finish
+seen =\uD83D\uDE00 = =
+before 4
+finish
+compose =中b 2
+seen =\uD83D\uDE00中b = =
+compose =。\uD83D\uDE00ba 1
+seen =\uDE00。\uDE00。 = =\uD83D
+commit =。\uD83D -2
+delete 3 0 0
+region 2 4
+commit =ab中\uDE00 2
+seen =a文 = =文\uD83D\uDE00
+compose =a -1
+compose = 2
+batch =\uD83D =\uD83Db\uD83D\uDE00
+commit =文ax -2
+commit = 2
+seen = = =a文a
+finish
+seen = =a文 =a
+new 1
+batch =\uD83D =\uD83D\uDE00
+select 1 -1
+commit =\uD83D\uDE00\uD83D\uDE00 0
+seen =x\uDE00。\uDE00 = =b\uD83D\uDE00文a
+select -1 5
+seen =x\uDE00 =。\uDE00 =b\uD83D\uDE00文a
+region 7 3
+finish
+region 7 2
+finish
+seen =。x = =文\uD83D
+delete 1 1 0
+seen =。 = =\uD83D
+batch =中。 =
+seen = = =。中。\uD83D
+commit =中x -1
+seen =中x。 =中。\uD83D =
+seen =\uD83Db中\uD83D = =a\uDE00
+compose = 0
+after 4
+batch =文 =
+before 1
+compose =b文 2
+seen =\uD83Db中\uD83D文b文a = =
+new 0
+finish
+after 5
+before 4
+commit =\uDE00 3
+region 1 -1
+select 1 1
+region -1 0
+before 4
+compose = 2
+finish
+compose =ax 3
+commit = 2
+commit =\uD83D -1
+commit =ab文 3
+commit =x 0
+compose =中 2
+commit =中文ax -2
+commit =ax 2
+select 12 13
+delete 0 2 0
+after 2
+commit =。。\uD83D\uDE00 3
+finish
+seen =ab文ax\uDE00。。\uD83D\uDE00文a = =xx
+new 0
+commit =\uD83D 0
+seen = = =\uD83D
+delete 1 0 0
+seen = = =\uD83D
+commit =b\uD83D 2
+after 2
+seen =b = =\uD83D\uD83D
+commit =x文x\uD83D 1
+region 4 -1
+seen =bx文x\uD83D = =\uD83D\uD83D
+commit =b\uDE00文 1
+seen =b\uDE00文 = =\uD83D\uD83D\uD83D
+delete 1 2 1
+after 4
+compose =\uD83D -2
+after 4
+commit =。文\uD83D 1
+compose =\uD83D -2
+region 11 10
+seen =\uD83D\uDE00a中 = =\uD83D中\uD83D\uDE00
+seen =中 = =\uD83D
+commit =\uD83D中中 3
+before 1
+compose = 1
+new 1
+after 1
+delete 0 2 1
+delete 3 3 0
+seen =\uD83D\uDE00b中 = =文x
+seen =\uD83D\uDE00 =b中 =文x
+after 1
+delete 0 3 0
+region 4 3
+region 1 5
+commit =x\uD83D\uDE00\uD83Dx 1
+before 2
+commit =b。b 1
+select 3 8
+compose =a。 1
+finish
+seen =b。a。 = =
+select 1 0
+select 3 5
+commit =\uDE00中\uD83D\uDE00a -1
+commit = 0
+before 3
+after 3
+compose =\uD83D\uDE00\uD83D中 2
+compose =文中 -2
+new 0
+commit =文xb\uD83D\uDE00 3
+seen = = =文xb\uD83D\uDE00
+before 3
+delete 3 0 1
+seen = = =文xb
+select 2 1
+seen =文x =b =
+commit =b中\uD83D\uDE00\uDE00 0
+seen = = =b中
+batch =中 =\uDE00
+commit = -2
+after 2
+compose = 0
+after 3
+select 2 3
+seen =中b中 = =
+batch =文x =b\uD83D\uDE00b\uDE00
+seen =中b中文xb\uD83D\uDE00b\uDE00 = =
+seen =\uD83D\uDE00 = =。
+batch =中a\uD83D\uDE00 =\uDE00\uD83D\uD83Db
+compose = -1
+seen =\uD83D\uDE00 = =中a\uD83D\uDE00。
+region 7 0
+finish
+new 1
+region 0 1
+compose =\uDE00 -1
+seen =\uD83D中文\uD83D = =\uD83D
+seen =文\uD83D = =
+seen =文\uD83D = =
+commit =。 3
+commit = -1
+batch =x\uDE00 =
+compose =\uD83D\uDE00x\uD83D 3
+finish
+seen =文\uD83Dx =\uDE00\uD83D\uDE00x\uD83D。 =
+finish
+commit =ab 0
+compose = 3
+delete 3 1 1
+seen =\uDE00 = =文。
+commit =文\uDE00\uDE00 2
+batch =x中 =\uD83D\uDE00文。
+compose =\uD83D\uDE00文。 2
+seen =xa = =\uD83D\uDE00
+before 0
+batch = =x\uD83D
+seen =\uD83D = =\uD83D\uDE00
+select 2 3
+new 0
+commit =\uDE00\uD83D\uDE00中 -1
+seen =文 = =\uD83D\uDE00
+compose =文a中 3
+select -1 5
+finish
+region 6 -1
+commit =bb。 -2
+seen = = =b
+commit =\uD83D\uDE00 0
+delete 3 3 1
+finish
+seen = = =
+before 5
+seen = = =
+finish
+seen = = =
+seen = = =
+region 1 -1
+delete 0 1 0
+finish
+seen = = =
+compose = -2
+delete 3 1 1
+finish
+new 1
+seen = = =
+batch = =
+region 1 0
+finish
+commit = -1
+compose =文 2
+select 0 1
+compose =文\uD83D\uD83D\uDE00\uDE00 -2
+region 2 1
+commit = 1
+seen = = =
+seen =\uDE00 = =b中
+compose =\uD83D\uDE00a -2
+commit =中x\uDE00 -2
+compose =\uD83D\uDE00x 3
+before 4
+seen =xaa。 = =
+finish
+commit =\uD83D 2
+before 4
+finish
+batch =\uD83Db =
+seen =xa = =a。\uD83D\uD83Db
+before 3
+new 1
+seen = = =
+select -1 -1
+after 2
+after 0
+seen = =aa =\uD83D\uDE00xx
+seen = =aa =\uD83D\uDE00xx
+seen =\uD83D\uDE00 = =
+seen =\uD83D\uDE00 = =
+seen = = =
+after 0
+seen = = =
+commit = -2
+compose = 3
+select 1 -1
+compose =a中 0
+batch =\uDE00 =x
+commit =b\uD83D\uDE00中\uD83D\uDE00 0
+compose =。x。 0
+seen =\uDE00 = =。x。b\uD83D
+before 4
+batch =ba\uD83D\uDE00 =a。b
+commit =文 3
+commit =\uD83D\uDE00 2
+seen =\uDE00ba\uD83D\uDE00文b\uD83D\uD83D\uDE00\uDE00 = =
+new 1
+batch =x。x\uD83D =中
+seen =x。x\uD83D中 = =
+commit =bx\uDE00文 -1
+after 5
+compose =。\uD83D\uDE00\uD83D\uDE00中 1
+commit =文b中 3
+delete 1 1 1
+batch =文x\uD83D\uDE00 =。
+commit =\uD83D 3
+seen =中。 = =axx中
+seen =\uD83D\uDE00\uD83D。\uD83D\uDE00 =\uDE00 =。x\uD83D\uD83D
+batch =x\uD83D。\uD83D\uDE00 =文b\uDE00
+batch =文\uD83D\uDE00中\uDE00 =\uD83D
+before 2
+region 12 22
+compose = -2
+select 7 2
+select 0 -1
+compose =\uD83D\uDE00\uDE00 2
+seen =x中xx =a\uD83D\uDE00 =中\uD83D文
+compose =\uDE00xx 1
+compose = 1
+before 5
+seen =x中xx = =中\uD83D文
+new 0
+after 4
+seen = = =
+before 4
+batch =\uDE00文 =中\uD83D\uDE00中
+after 4
+commit =。 0
+delete 1 2 0
+seen =\uD83D\uDE00a。 =。\uD83D =x\uD83D\uDE00b
+delete 1 3 0
+finish
+commit =\uD83D\uDE00a\uDE00b -1
+region -1 8
+after 2
+compose =b 2
+seen =中 =b =b\uD83D\uDE00a
+select 6 2
+after 0
+commit =\uD83D\uD83Da\uD83D\uDE00 1
+commit =中a -2
+select 9 6
+compose =\uD83D。a中 1
+before 0
+region 3 7
+batch =b文\uDE00 =中
+new 0
+seen = = =
+seen = = =
+commit =文xa文 3
+after 3
+region 4 1
+seen = =文xa =文
+commit =bba -2
+select 0 3
+delete 2 2 1
+delete 2 0 0
+after 3
+commit =\uDE00bx 0
+seen =\uDE00bx = =
+commit =\uD83D\uDE00a\uD83D\uDE00\uD83D 0
+compose =x\uDE00 0
+seen = = =x\uDE00\uD83D\uDE00a
+before 2
+batch = =文文
+region 1 3
+seen =中\uD83D中x = =b中\uDE00中
+seen =中\uD83D中x = =b中\uDE00中
+after 0
+seen =中 =\uD83D中xb中\uDE00 =中
+compose =\uDE00\uD83D。文 1
+new 1
+commit =b\uD83D\uDE00\uD83D\uDE00中 1
+compose =。 2
+seen =b\uD83D =\uDE00\uD83D\uDE00中。 =
+before 3
+seen =b\uD83D =\uDE00\uD83D\uDE00中。 =
+seen = =\uDE00\uD83D\uDE00中。 =
+seen =\uDE00\uD83D\uDE00。b = =中文
+after 4
+delete 3 2 0
+before 2
+seen =\uD83D = =
+select 2 -1
+commit =。 -1
+after 5
+select 1 2
+after 0
+after 3
+compose =。b\uD83D\uDE00 -1
+compose = -1
+commit =。文 -2
+seen =。a = =\uDE00。b
+compose =文xa 0
+batch =\uDE00\uD83D\uDE00\uDE00 =
+seen =xa\uD83D\uDE00x = =\uDE00b\uDE00
+new 1
+before 4
+compose =文 -2
+compose =文\uD83D。\uD83D 1
+commit =b 1
+compose =中\uD83D\uDE00\uD83D。 1
+seen =b中\uD83D\uDE00\uD83D。 = =
+seen =b中\uD83D\uDE00\uD83D。 = =
+seen =b中\uD83D\uDE00\uD83D。 = =
+commit =b中 3
+region 4 -1
+delete 2 3 0
+seen =b中 = =
+after 2
+compose =\uD83D 0
+compose =b中中 -2
+seen =b = =中中
+commit = 1
+commit =a -2
+commit =。x 2
+commit = 1
+delete 2 3 1
+before 2
+seen =。 = =
+seen =。 = =
+new 1
+before 0
+seen = = =
+seen = = =
+seen = = =\uD83D\uD83D
+compose = 2
+after 4
+commit = 2
+compose =文文 1
+after 1
+compose =\uD83D\uDE00文bb 0
+before 0
+commit = 2
+select 3 3
+seen =\uD83D = =
+commit =。\uD83D\uD83D\uDE00文 2
+compose =文文bx 0
+seen =\uD83D\uD83D。\uD83D\uD83D\uDE00文 = =文文bx
+commit =b。 3
+after 1
+delete 0 3 1
+commit =\uD83D 3
+seen =\uD83D\uD83D。\uD83D\uD83D\uDE00文b。\uD83D = =
+compose =中中a\uD83D 3
+commit =文 0
+new 0
+compose =b。 -2
+delete 0 2 0
+delete 2 3 0
+commit =\uD83D\uDE00\uD83D 1
+seen = = =。中。x
+after 2
+delete 2 1 0
+commit =\uD83D\uDE00\uD83D\uDE00\uDE00 -1
+delete 1 1 0
+region 7 0
+batch =。x =x文\uD83D\uD83D\uDE00
+compose =a。。 1
+commit = -2
+compose =。\uDE00\uD83D\uDE00 3
+seen =。x = =
+seen =。x = =
+before 1
+compose =文 -1
+commit =b。。 -1
+seen =\uDE00x\uDE00 = =\uD83D\uDE00
+compose =x\uD83Db 1
+compose =a。x 0
+commit =a -1
+seen =\uDE00x = =\uDE00a\uD83D\uDE00
+new 1
+compose =\uDE00中xa 3
+seen =xa = =
+compose =x 0
+seen =文b =\uD83D =
+delete 1 2 0
+commit =ax 2
+compose = 1
+commit = 2
+seen =ax = =
+finish
+seen =文\uD83D =a =x
+region 2 -1
+commit =aaa 1
+seen =\uDE00。b = =文\uDE00。
+compose =\uD83D\uD83D\uDE00 2
+batch =文\uD83Dx\uD83D\uDE00 =
+compose =\uD83D\uDE00文x\uD83D 0
+commit =b\uD83D\uDE00文 0
+commit =\uD83D\uD83D\uDE00b 0
+before 2
+after 1
+compose =\uD83D中 3
+after 5
+compose = -2
+new 0
+compose = 0
+seen = = =
+region 0 -1
+commit = 0
+compose =\uD83D文中 0
+compose =。x 2
+delete 3 2 0
+after 1
+select -1 1
+compose =xb 0
+seen = = =xb
+compose =中中\uD83D 2
+region -1 1
+seen = =中中\uD83D =
+commit =。\uD83D文 3
+commit =\uDE00中b 0
+compose =\uDE00 3
+compose =\uD83D\uDE00b 2
+compose =\uD83D\uD83D\uDE00b -2
+commit =x文 0
+commit =x。 1
+delete 1 1 0
+delete 1 2 1
+compose =\uD83D\uDE00 -2
+new 1
+compose =\uD83Dab\uD83D 3
+region -1 4
+compose = -1
+commit =\uD83D\uDE00 2
+batch =\uDE00a =ax
+batch =。 =
+finish
+after 4
+region 3 5
+commit =bba\uD83D -1
+commit =中 0
+after 3
+seen =\uD83D\uDE00 = =中\uDE00bba\uD83D
+seen =\uDE00中b\uDE00 = =文a\uD83D\uDE00中
+region 0 9
+seen =\uDE00 =中b\uDE00 =文a\uD83D\uDE00中
+compose =\uD83D\uDE00中 2
+before 2
+seen =\uDE00 =\uD83D\uDE00中文a\uD83D =\uDE00中
+batch =b =\uD83D\uD83D\uDE00\uDE00\uDE00
+compose = 0
+commit =文中 0
+compose =x中b -2
+before 5
+new 1
+seen =\uD83Dx = =
+seen =\uD83Dx = =
+seen = =\uD83D =x
+select 2 1
+seen =\uD83D = =x
+delete 2 3 1
+commit =\uD83D\uD83Da。 2
+seen =\uD83D\uD83D\uD83Da。 =x =
+commit =中\uD83D\uDE00。 3
+delete 0 2 1
+seen =\uDE00\uD83D\uDE00xb = =中\uD83Da
+seen =\uD83D\uDE00 = =中\uD83D\uDE00
+compose =a\uDE00 3
+batch = =b。\uD83Dx
+compose =文文x\uDE00 -2
+after 1
+batch =\uD83Dx中 =\uD83D\uDE00文
+compose =。 2
+seen = = =\uD83D
+batch =\uD83Db。 =b\uDE00\uDE00
+finish
+compose =x\uD83D\uDE00 3
+after 5
+compose =中a 3
+new 1
+region 0 1
+compose =。\uDE00文 2
+compose =x -2
+before 5
+after 5
+before 4
+finish
+region 1 1
+region 2 -1
+seen = = =x
+select -1 1
+compose = -2
+commit =\uD83D\uD83D 1
+commit =\uD83D\uDE00\uD83D\uDE00\uD83D -1
+seen =\uD83D = =\uD83D\uD83D\uDE00\uD83D\uDE00\uD83D
+seen =\uD83D = =\uD83D\uD83D\uDE00\uD83D\uDE00\uD83D
+commit =\uDE00中b\uD83D 0
+compose =中中 -1
+finish
+delete 3 1 1
+select 9 2
+seen =\uD83D中中\uDE00中b\uD83D\uD83D\uD83D\uDE00\uD83D\uDE00 = =\uD83D
+compose = -2
+commit = -1
+new 0
+seen = = =
+after 4
+seen = = =
+select 1 0
+before 1
+finish
+seen = = =
+compose =b 3
+finish
+compose =b\uD83D\uDE00 -2
+compose =\uD83D\uDE00\uDE00 3
+seen =\uDE00 = =
+after 1
+commit =。文 3
+region 4 1
+batch =\uD83Db文\uDE00 =
+select 1 0
+delete 2 3 0
+compose = 0
+finish
+delete 1 1 1
+before 5
+commit =。 3
+compose =xxxa 1
+new 1
+commit =文中 0
+commit =b\uD83D\uDE00\uD83D\uDE00中 3
+commit = 0
+compose =b\uDE00\uD83D中 -2
+compose =\uD83D -2
+delete 3 2 1
+commit = 0
+compose =文文。 -2
+compose =文\uD83D 0
+commit =文\uD83D\uD83Dx 1
+commit =。a。文 -2
+seen =b文中文\uD83D = =\uD83Dx。a。文
+compose = 1
+region 3 5
+seen =\uD83D = =\uD83Dx。a
+seen =\uD83D = =\uD83Dx
+compose =\uD83D\uDE00 1
+compose =bx\uD83Dx 1
+delete 3 2 1
+after 4
+before 2
+commit =文\uDE00x 2
+compose =\uD83D\uDE00 3
+compose =。 3
+new 1
+batch =b =
+compose =b -1
+seen = = =
+select -1 -1
+compose =。文b 1
+before 3
+seen =。文b = =
+seen =。 = =文b
+commit =x\uDE00xb 3
+seen =\uDE00 = =\uD83D
+commit =a\uD83D\uDE00x。 -1
+seen = = =\uDE00a\uD83D\uDE00x。
+seen =\uDE00a\uD83D\uDE00 =x =。\uD83D
+after 5
+compose =中\uD83D 0
+compose =\uD83D\uDE00a\uD83D 0
+before 2
+commit = 2
+select 4 -1
+compose =中\uD83D\uDE00b -1
+compose =\uD83D\uDE00a -2
+batch =x =x\uD83Dxb
+compose =\uD83D\uDE00b 0
+commit =文 2
+new 0
+commit =\uD83D\uDE00中xa 1
+commit =\uDE00中 -1
+compose =ba\uDE00 0
+seen =\uD83D\uDE00中x = =ba\uDE00a\uDE00中
+batch =b\uD83D\uDE00文 =x
+after 1
+commit =中x文 -1
+region 8 5
+seen =\uD83D\uDE00中xb =\uD83D\uDE00文 =中x文a\uDE00中
+seen = =\uD83D\uDE00中 =xb\uD83D\uDE00文中x文a\uDE00中
+select 2 4
+compose =xx。\uD83D 1
+compose =\uD83D\uDE00 3
+select 16 11
+seen =\uD83D\uDE00中x\uD83D\uDE00b\uD83D\uDE00文中 = =x文a\uDE00中
+commit =\uDE00ax -2
+delete 0 3 1
+commit =b 3
+finish
+delete 0 0 1
+compose =a\uD83D。 0
+compose =ax -2
+seen =b = =
+commit =文\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00 2
+new 1
+seen = = =
+seen = = =
+commit =\uD83D\uDE00b\uDE00 0
+seen = =\uD83D\uDE00b\uDE00 =
+commit = -1
+seen =a = =b
+batch =x =\uDE00\uD83D\uDE00\uDE00
+select 2 6
+region -1 6
+compose =x\uDE00 1
+compose = 0
+region -1 1
+seen = = =
+commit =\uD83D\uDE00x -1
+commit =aa文 1
+seen =\uD83D\uDE00 =\uDE00\uDE00 =b。a
+delete 3 0 0
+commit =\uD83D\uDE00\uD83D\uDE00bb 0
+before 3
+after 2
+seen =\uDE00\uDE00\uD83D =\uDE00\uD83D\uDE00 =bbb。a
+delete 1 3 1
+compose =。 -1
+commit = 3
+new 0
+commit = 3
+seen = = =
+commit =\uD83D\uDE00x 1
+seen =\uDE00 = =\uD83D
+seen = =\uDE00\uD83D =
+delete 3 2 1
+finish
+after 5
+seen =\uDE00\uD83D = =
+commit =\uD83Da -2
+before 5
+compose =x\uD83Dx 3
+before 5
+region 8 6
+commit =\uD83D\uDE00ab\uDE00 -1
+seen =x\uD83Dx\uDE00\uD83D = =\uD83D\uD83D\uDE00ab\uDE00
+seen =\uDE00\uD83D = =\uD83D\uD83D
+compose =中 3
+commit = 2
+seen =\uD83D\uD83D = =
+finish
+seen = =\uD83D =\uD83D
+compose =a 1
+commit =。\uD83D。b 1
+new 0
+select 1 0
+select -1 0
+after 1
+seen = = =
+seen =。文 = =。\uD83D\uD83D\uDE00b
+compose =\uDE00文\uD83D。 -2
+commit = -1
+seen = = =
+delete 0 2 0
+finish
+compose = -1
+compose =\uD83D\uDE00 1
+seen =。xb = =\uDE00\uD83D\uDE00a
+after 5
+compose =\uD83D\uDE00b\uDE00 -1
+seen =。x = =b\uD83D\uDE00b\uDE00\uDE00\uD83D\uDE00a
+delete 1 0 0
+select 4 0
+commit =文x。 0
+select 6 4
+before 4
+after 2
+seen =。b文x = =。\uDE00\uD83D\uDE00a
+seen =。b文x = =。\uDE00\uD83D\uDE00a
+new 0
+finish
+seen = = =
+delete 3 1 1
+seen = = =
+seen =\uD83D\uDE00\uD83D\uDE00中中 = =
+commit =中中。b 0
+commit =\uDE00 0
+seen =\uD83D\uDE00\uD83D\uDE00 =中 =中\uDE00中中。b
+seen = =\uD83D\uDE00\uD83D\uDE00中中\uDE00中中。b =
+region 8 11
+compose =\uDE00\uD83Da -1
+commit =。x -2
+commit =x\uD83D\uDE00。b 2
+select 4 8
+after 1
+select 8 14
+commit = 3
+after 4
+after 0
+seen =\uD83D\uDE00\uD83D\uDE00中中 =x\uD83D\uDE00。b =\uDE00中。x
+finish
+before 2
+compose =。a\uD83D\uDE00 -2
+commit =x中 -2
+new 0
+compose =x。\uD83D\uDE00\uD83D\uDE00 2
+compose = -2
+batch =b\uD83D\uDE00bx =\uD83D\uDE00文
+finish
+seen =\uD83D\uDE00bx\uD83D\uDE00文 = =
+select -1 3
+seen =\uD83D =\uDE00bx\uD83D\uDE00 =文
+compose =\uD83D\uDE00a\uD83D\uDE00x 1
+seen =\uD83D\uD83D\uDE00a\uD83D\uDE00x = =文
+commit =\uD83Da文 1
+seen = =\uD83D\uD83D =a文文
+commit =\uDE00\uD83Da -2
+after 3
+seen =\uD83D\uDE00 = =。\uD83D\uDE00
+compose = 0
+compose = 0
+seen =\uD83D\uDE00 = =。\uD83D\uDE00
+before 2
+seen =\uD83D\uDE00。 =\uD83D\uDE00 =
+compose =b。 2
+select 5 5
+batch =中a。 =
+select 7 4
+after 2
+new 1
+batch =文b\uD83D\uDE00x =\uD83D\uDE00a。\uD83D\uDE00
+compose = 1
+seen =文b\uD83D\uDE00x = =
+seen =\uD83D\uDE00\uD83D\uDE00 = =中a
+compose =\uDE00文\uDE00。 -1
+compose = -1
+region -1 6
+seen =\uD83D\uDE00\uD83D = =\uDE00中a
+seen =\uD83D\uDE00\uD83D = =\uDE00中a
+finish
+batch =\uD83D\uDE00b =
+compose =b\uD83D\uDE00\uD83D\uDE00 0
+compose =x 3
+select 10 1
+commit =中\uDE00a 3
+commit =。b 2
+seen =\uD83D\uDE00\uD83D\uD83D\uDE00b中\uDE00a\uDE00中。ba = =
+seen =。 = =。文x
+seen =。 =。文 =x
+compose =a 2
+seen =。ax = =
+region 3 4
+compose =\uD83D\uDE00\uD83D\uDE00 1
+seen =\uDE00\uD83D\uDE00 = =
+new 1
+region -1 -1
+seen = = =
+finish
+select -1 1
+seen = = =
+seen = = =
+batch =文b。\uD83D\uDE00 =
+before 5
+after 3
+seen = = =\uD83Da\uD83D\uD83D
+seen =\uD83D\uDE00\uDE00。 = =\uD83Da\uD83Dx
+seen =\uD83D\uDE00 = =\uDE00。\uD83Da\uD83Dx
+batch =文。 =文中b
+compose =\uD83D\uDE00b 1
+compose =中。\uD83D\uD83D\uDE00 1
+seen = = =
+seen = = =
+seen = = =
+commit =\uD83D\uDE00中中 2
+delete 0 3 0
+batch = =。\uD83D\uDE00中x
+commit =\uD83Dx\uDE00中 3
+seen =\uD83D\uDE00中中\uD83D = =x\uDE00中
+commit =。 1
+new 1
+region 0 -1
+commit = -1
+region -1 0
+commit =x中 2
+batch =\uD83D\uDE00\uD83D\uDE00。 =中b
+region 7 9
+region 5 2
+before 0
+seen =x中\uD83D\uDE00\uD83D\uDE00。中b = =
+commit =x\uD83D\uD83D 0
+before 0
+compose =\uD83D 1
+seen =x中\uD83D = =x
+before 5
+select 4 8
+commit =文a\uD83D\uDE00 1
+region 11 2
+before 1
+delete 2 0 1
+delete 1 0 1
+seen =文a\uD83D\uDE00 = =x\uD83D\uD83D\uDE00。中b
+delete 0 1 0
+after 5
+commit =xb中。 -2
+new 1
+compose =\uD83D\uD83D\uDE00 3
+finish
+compose =\uD83Db中中 -2
+batch =\uDE00\uD83D\uDE00 =a
+select 4 8
+seen = = =\uD83D\uD83D\uDE00\uDE00\uD83D\uDE00a
+compose =文b中a 0
+delete 3 3 1
+commit =\uD83D文 -2
+commit =\uDE00 3
+compose =\uD83D中 -1
+commit =中 -2
+commit =中 0
+commit = 0
+batch =x =
+select 0 1
+commit =文 3
+delete 1 3 0
+before 5
+seen =\uDE00文x = =\uD83D\uD83D\uDE00\uDE00\uD83D\uDE00a
+seen =\uDE00文x = =\uD83D\uD83D\uDE00\uDE00\uD83D\uDE00a
+delete 2 3 0
+commit = 2
+after 3
+new 1
+seen = = =
+commit = 0
+seen = = =
+commit =中\uD83D\uDE00文\uD83D\uDE00 2
+finish
+before 1
+before 0
+commit = 2
+after 2
+seen =中\uD83D\uDE00文\uD83D\uDE00 = =
+seen =中\uD83D\uDE00文\uD83D\uDE00 = =
+seen =\uD83D\uDE00 = =
+commit =\uD83D\uDE00\uD83D\uDE00xa 0
+region 8 7
+before 0
+commit =中a 1
+compose =\uD83D\uDE00 3
+batch = =文\uD83D文
+compose = 2
+compose =\uD83D\uDE00ba\uD83D 3
+batch = =b
+compose =。。b\uD83D\uDE00 -2
+finish
+seen =\uD83D中 = =a\uD83D。。b\uD83D
+new 0
+compose =\uD83D\uDE00文a -1
+commit =ab中\uD83D\uDE00 0
+commit =b\uD83D\uDE00\uD83Dx 2
+commit = 1
+delete 0 0 0
+compose =\uDE00\uD83D 1
+commit =x中 -2
+commit =a\uD83D\uDE00中x 0
+finish
+compose =\uD83D\uDE00 2
+finish
+commit =中中\uD83D\uDE00 1
+seen =b\uD83D\uDE00\uD83D\uD83D\uDE00a中中\uD83D\uDE00 = =\uD83D\uDE00中xxax中b中\uD83D\uDE00
+select 0 3
+seen =b\uD83D\uDE00 = =\uD83D\uD83D\uDE00a中中\uD83D\uDE00\uD83D\uDE00中xxax中b中\uD83D\uDE00
+seen =\uDE00 = =\uD83D\uD83D\uDE00
+commit =aaa 1
+region 1 8
+seen =\uDE00aaa = =\uD83D\uD83D\uDE00
+region 8 -1
+seen =\uDE00aa =a\uD83D\uD83D =\uDE00
+commit =\uD83D\uDE00 0
+compose =文中文 -1
+select -1 2
+new 0
+region -1 -1
+compose =\uD83D\uDE00 0
+commit =\uD83D文。x 1
+seen =\uD83D文。 =x =
+before 3
+seen =\uD83D文。 =x =
+seen =\uD83D文。 =x =
+finish
+select 3 3
+seen =。 = =
+region -1 0
+commit = 3
+finish
+seen =\uD83Da =x。 =x。中
+finish
+commit = 3
+region 0 2
+compose =\uD83D\uDE00b -1
+compose =\uDE00。 1
+commit =bb -1
+commit =b。 3
+seen =中 = =a文\uDE00文
+seen =中a =文 =\uDE00文
+region 2 6
+new 0
+delete 0 3 0
+batch =\uD83D\uDE00\uD83D\uDE00 =。\uD83D\uD83D\uD83D\uDE00
+delete 0 3 0
+seen = = =b\uDE00
+compose =\uD83D\uDE00 2
+region 4 0
+region 0 -1
+compose = 2
+region 5 0
+select 1 4
+region 1 5
+compose =x\uDE00文 -1
+compose =\uD83D\uDE00。 3
+seen =\uD83D\uD83D\uDE00。 = =
+seen = = =中
+finish
+seen = = =
+delete 3 2 1
+finish
+compose =文\uD83D\uDE00 1
+finish
+after 4
+after 2
+compose =xa -2
+new 0
+seen = = =
+region 1 1
+before 4
+compose =b 3
+after 2
+compose =\uDE00\uD83D 3
+commit =。文 2
+seen = =。 =文
+seen =a = =b
+seen =x文\uD83D\uDE00 = =文a
+compose = -1
+batch =中\uD83D\uDE00 =bax文
+before 2
+commit =\uD83D\uDE00\uD83D\uDE00x -2
+seen =x文\uD83D中 = =\uD83D\uDE00
+commit = 1
+compose =。bxb -2
+commit =。文。文 3
+commit =a文\uD83D\uDE00 1
+commit =x\uD83D\uD83D。 -2
+seen = =x文\uD83D中 =。文。文\uD83D\uDE00a文\uD83D\uDE00x\uD83D\uD83D。
+compose = 2
+before 2
+commit =\uDE00文 -1
+new 1
+delete 1 3 0
+seen = = =
+seen = = =
+region 0 0
+seen =b\uD83D\uDE00 = =中
+commit =a文 3
+batch =。a文\uD83D\uDE00 =\uDE00xa
+compose =文中文x -1
+delete 3 1 0
+commit =。 3
+compose =\uD83D\uDE00x\uD83D -2
+compose =b\uD83D\uDE00\uD83D文 -2
+region 8 1
+finish
+after 0
+select 15 -1
+seen =。\uDE00\uDE00x = =bb\uD83D
+batch = =
+finish
+commit = 2
+seen =。\uDE00\uDE00xb = =b\uD83D
+compose = -1
+commit = 3
+before 5
+new 0
+finish
+batch =。bb中 =b文\uD83D文
+finish
+compose =文\uD83D中\uD83D\uDE00 1
+seen =。bb =中b文\uD83D文 =文\uD83D中\uD83D\uDE00
+finish
+seen =bb =中b文\uD83D文 =文\uD83D
+batch =文b =中\uD83D文a
+compose = -1
+compose = 2
+region 5 -1
+region 0 6
+finish
+seen =bb文b = =文\uD83D
+finish
+commit =。\uD83D\uDE00 -2
+commit =\uDE00a\uD83D\uDE00。 1
+region 8 1
+commit =中 3
+after 5
+commit =。ab -2
+after 5
+compose =中x\uD83Db 2
+commit =中中 -2
+new 1
+seen = = =
+seen = = =
+compose =b\uD83D\uD83D\uDE00 -1
+compose = 3
+seen = = =
+commit = -2
+commit =\uD83D\uDE00 -1
+batch =b =中
+seen =\uD83D\uDE00b中 = =
+seen =\uD83D\uDE00b中 = =
+compose =文x文 1
+seen =\uD83D\uDE00x = =
+after 4
+compose =文x中 3
+commit =中文 1
+commit =\uD83D\uDE00 0
+region 4 8
+batch = =b中中
+seen =中 = =
+commit = 2
+finish
+after 4
+seen =\uDE00x中 = =
+seen =\uD83D\uDE00x中 = =
+new 1
+before 3
+region 0 1
+commit =。。b 0
+delete 3 2 0
+commit =\uD83D\uDE00 -1
+commit = -1
+seen =\uD83D =\uDE00b =
+region -1 0
+compose =。。\uDE00\uDE00 0
+commit =x\uDE00 -2
+compose = 2
+compose = 0
+delete 2 2 1
+compose =文a 2
+batch =x\uD83D\uD83D\uDE00文 =
+select 1 5
+region 0 7
+before 3
+select 0 6
+delete 3 1 1
+region 1 4
+compose =中\uDE00 -1
+batch =\uDE00\uD83D。 =\uD83D中b
+seen =\uD83D =\uDE00\uD83D。\uD83D中b =\uDE00文x\uDE00
+new 0
+compose =\uD83D。 2
+compose =\uD83D -1
+seen = =\uD83D =
+before 3
+delete 3 3 0
+batch = =。\uDE00中
+region 3 3
+seen = = =
+seen = = =
+seen = = =
+seen =a\uDE00x = =中
+commit =中a文x 2
+commit = -2
+delete 1 1 0
+before 1
+finish
+compose =x\uD83D -2
+compose =a\uDE00 3
+before 1
+commit =a。文 3
+compose =中文 2
+delete 0 2 1
+select -1 0
+compose =\uD83D\uDE00a 1
+new 0
+compose =\uD83D\uDE00 0
+region 2 2
+compose =\uDE00\uD83D 1
+compose =\uDE00 -2
+seen =\uD83D =文 =b。。
+region 6 5
+before 4
+compose = 1
+select 4 3
+region -1 -1
+compose =中 -1
+compose =abx\uD83D\uDE00 0
+seen =b。 = =abx\uD83D\uDE00
+seen =b。 = =abx\uD83D\uDE00
+commit = 3
+seen =ab = =x
+compose =中\uD83D -2
+commit =中 -1
+compose =\uD83D文 1
+region 1 1
+select 1 2
+select 5 -1
+finish
+commit = 2
+new 0
+seen = = =\uDE00。\uD83D\uDE00。
+after 1
+seen = = =\uDE00。\uD83D\uDE00。
+commit = -2
+compose =\uDE00 0
+commit =\uD83D\uDE00 3
+commit =\uDE00b\uD83D\uDE00 1
+compose =\uDE00\uD83D中 2
+seen =\uD83D\uDE00\uDE00。\uDE00b\uD83D\uDE00\uDE00\uD83D中\uD83D = =\uDE00。
+compose =文\uD83D\uDE00 -1
+compose =bb文x 2
+compose =。。\uD83D。 3
+region 13 9
+seen =b = =\uDE00x
+commit =文 3
+compose =\uD83Db -2
+finish
+region 4 -1
+compose =\uD83D\uDE00x\uDE00文 2
+commit =中中\uDE00文 3
+seen =中中\uDE00文\uD83Db = =
+seen = = =ax。。
+select 1 5
+compose =\uD83D\uDE00文文 3

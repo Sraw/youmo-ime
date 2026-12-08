@@ -107,7 +107,23 @@ class JniDoor internal constructor(private val handle: Long, private val free: (
             // the JVM tests' build lies where JNA is told to look; Android's in the APK's libraries
             val dir = System.getProperty("jna.library.path")
             val lib = dir?.let { File(it, System.mapLibraryName(LIB)) }
-            if (lib != null && lib.isFile) System.load(lib.path) else System.loadLibrary(LIB)
+            if (lib != null && lib.isFile) loadHost(lib) else System.loadLibrary(LIB)
+        }
+
+        // a JVM binds a file's natives in one class loader, and Robolectric has one a sandbox: the next loads a copy
+        // (RustEditing's doors alone there; an engine's handle is of JNA's library)
+        private fun loadHost(lib: File) = try {
+            System.load(lib.path)
+        } catch (e: UnsatisfiedLinkError) {
+            val copy = File.createTempFile(LIB, lib.name)
+            try {
+                lib.copyTo(copy, overwrite = true)
+                System.load(copy.path)
+            } catch (again: UnsatisfiedLinkError) {
+                throw again.apply { addSuppressed(e) }
+            } finally {
+                copy.delete()
+            }
         }
 
         private const val LIB = "youmo_engine_ffi"

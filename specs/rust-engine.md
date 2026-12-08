@@ -457,6 +457,12 @@ per line.
   (engine-binding's `RustSettingsSearch`), decides the device's level with it (`RustDeviceProfiles`) and what opening the
   app shows (`RustGuide`, `RustGuideOpening`; the 导入文字包 page's lines through `youmo-pack`'s `guide_page`). The guide's
   door takes values only (who a page is for comes in as the features available), so Robolectric runs it too.
+- `board` (`youmo-board`): no dependencies. The keyboard half's editing, ported from ime-core's `input/` (xplat X4b),
+  text in UTF-16 code units: `text` (code points over code units), `cursor` (`CursorRange`, `CursorTracker`), the
+  `Editor` trait (`InputEditor`) and `fake::FakeEditor`, a port of ime-core's testFixtures one; `field`
+  (`EditorTraits`, `EditorKeyPolicy`'s return and arrows, `ContextReads`), `forwarded` (`ForwardedKeys`,
+  `StickyMetaState`), `code_route` (`CodeInField`); each held to Kotlin by
+  golden files in `parity/editing/` (ime-eval's `EditingParityTest` writes them). Nothing calls it yet.
 - `core` (`youmo-engine`): no dependencies. `data` (the container, bit-packed and Elias-Fano arrays,
   `PinyinData` with its `WordLayers` and `ToneTable`, `NgramModel`, `CodeTable`, `WordIndex`, `CharInfo`, `CharLevels`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
   the segmenters `PinyinSegmenter`, `ShuangpinSegmenter`, `T9Segmenter` for the grouped keyboards and 注音,
@@ -558,7 +564,12 @@ per line.
   withheld, context, make, glide, ink, inkSent, tableKeys, withheldOf, and the Rust host's sendKey through the engine's
   door), registered when Kotlin's `JniDoor` loads the
   library, answering UniFFI's bytes; the rest go through JNA (`RustEngines.Parts.jni`, on in the app;
-  `EngineDoorBenchmark` measures both). A panic or a payload that does not read there answers `Panic`, counted; `doorStats` counts the doors and the time inside them.
+  `EngineDoorBenchmark` measures both). `board_door` is the board crate's editing session for the service (engine-binding's
+  `RustEditing`), over the same plain JNI: the field reached back through `RustEditing.Port` inside each call, what the
+  session tells queued and told after it, a call from inside another refused, a cursor report that comes inside one
+  (Android 10 to 13 in the app's own fields, on the stack of the edit) queued by `RustEditing.reported` and answered as
+  it ends; a panic there is thrown with its trace and counted with the engine's, and the session's log lines go to
+  `CoreLog`. A panic or a payload that does not read in `jni_door` answers `Panic`, counted; `doorStats` counts the doors and the time inside them.
   `scene` binds `scene` (below) for the app's keyboard, key cells and swipe-fates page, the only builder of their
   scenes (engine-binding's `RustScenes`; Kotlin's `SceneBuilder` stays for the popups and as the tests' oracle,
   `RustScenesTest`): a theme and a layout handed over once each as `ThemeWriter`'s/`LayoutWriter`'s text and read on
@@ -599,8 +610,8 @@ per line.
   assemble whose APK lacks `libyoumo_engine_ffi.so` or `libjnidispatch.so` for an ABI or has a `PT_LOAD` aligned
   below 16 KB (the ELF headers read: legacy packaging compresses the .so, which `zipalign -P 16` skips). The app's
   JVM tests type on it (`-Pyoumo.engine=kotlin` for Kotlin's in `tinyEngineSide`); `EngineBridge` makes it through
-  `RustEngineSetup` under Robolectric too, with JNA's doors alone (`jni` off: the JNI door's natives bind in one class
-  loader a JVM, and Robolectric has one a sandbox).
+  `RustEngineSetup` under Robolectric too, with JNA's doors alone (`jni` off: a library file's JNI natives bind in one class
+  loader a JVM, and Robolectric has one a sandbox; `RustEditing`, which holds no engine, runs there on a copy of the file).
 - `replay` (`youmo-replay`): the dump scripts of three layers replayed from a library — `engine` (EngineDump), `host`
   (HostDump, the app's module files around a `HostCore`), `scene` (`> shot <facade/shots.json shot>` → SceneText) — so
   every binding's test build runs the same ones. `check(root)` runs every case against its golden file (`parity/engine`,

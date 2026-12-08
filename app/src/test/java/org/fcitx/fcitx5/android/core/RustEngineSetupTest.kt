@@ -92,6 +92,15 @@ class RustEngineSetupTest {
         assertEquals("the second's, once: not again at the makes that threw", before + 2, pref.getValue())
     }
 
+    // thrown on by RustEditing, which ends the process: counted before
+    @Test
+    fun aPanicInTheFieldsCodeIsCountedWithTheEngines() {
+        val pref = AppPrefs.getInstance().internal.rustEnginePanics
+        val before = pref.getValue()
+        RustEngineSetup.countPanic()
+        assertEquals(before + 1, pref.getValue())
+    }
+
     // the probe's get: the counts, the engine made last's own, and why there is none
     @Test
     fun theProbeTellsTheEnginesCountsAndALoadFailure() {

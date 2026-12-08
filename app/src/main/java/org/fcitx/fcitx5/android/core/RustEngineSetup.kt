@@ -31,7 +31,7 @@ object RustEngineSetup {
 
     /** Loads the library off the main thread while the host starts, after a P5 build's leftovers are deleted. */
     fun install() {
-        // JVM tests: the library's JNI half loads in one sandbox's class loader a JVM, so none is loaded ahead ([jni])
+        // JVM tests: an engine's JNI doors are the library's JNA loads, whose natives bind in one sandbox alone ([jni])
         if (Build.FINGERPRINT == ROBOLECTRIC) return
         thread(name = "engine-preload") {
             EngineLeftovers.drop(appContext.filesDir)
@@ -56,7 +56,12 @@ object RustEngineSetup {
     var current: RustEngines? = null
         private set
 
-    private fun newPanics() = RustPanics { n -> AppPrefs.getInstance().internal.rustEnginePanics.let { it.setValue(it.getValue() + n) } }
+    private fun newPanics() = RustPanics(::count)
+
+    private fun count(n: Int) = AppPrefs.getInstance().internal.rustEnginePanics.let { it.setValue(it.getValue() + n) }
+
+    /** A panic in the field's code (`RustEditing`), which no engine counts. */
+    fun countPanic() = count(1)
 
     @Volatile
     private var panics = newPanics()

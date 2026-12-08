@@ -9,15 +9,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
-import org.fcitx.fcitx5.android.input.editing.EditingSession
 import org.fcitx.fcitx5.android.input.learning.UndoChip
 
 /** What the engine asks is shown above the keyboard where the field may be read ([sensitive] not, input [started]). */
 class VoiceAsking(
     private val service: FcitxInputMethodService,
     private val voiceAsk: VoiceAsk,
-    private val session: EditingSession,
+    private val session: RustEditing,
     private val sensitive: () -> Boolean,
     private val started: () -> Boolean,
 ) {
