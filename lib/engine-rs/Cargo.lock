@@ -1235,6 +1235,7 @@ dependencies = [
  "youmo-engine-kernel",
  "youmo-host",
  "youmo-pack",
+ "youmo-replay",
  "youmo-scene",
  "youmo-settings",
 ]
@@ -1245,6 +1246,7 @@ version = "0.1.0"
 dependencies = [
  "uniffi",
  "youmo-pack",
+ "youmo-replay",
  "youmo-typist",
 ]
 
@@ -1263,6 +1265,7 @@ dependencies = [
  "napi-derive-ohos",
  "napi-ohos",
  "youmo-pack",
+ "youmo-replay",
  "youmo-scene",
  "youmo-typist",
 ]
@@ -1283,6 +1286,15 @@ dependencies = [
  "miniz_oxide",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "youmo-replay"
+version = "0.1.0"
+dependencies = [
+ "youmo-engine",
+ "youmo-host",
+ "youmo-scene",
 ]
 
 [[package]]

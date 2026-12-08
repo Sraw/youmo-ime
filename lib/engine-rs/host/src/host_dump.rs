@@ -3,7 +3,7 @@
 
 //! HostDump: a script of the app's calls into a [HostCore], each line echoed and followed by what the core
 //! answered and told, one line each. The Kotlin `HostDump` (lib/engine-binding's tests) writes the same lines for
-//! the Kotlin `HostCore`; the two are held line for line (tests/host_dump.rs).
+//! the Kotlin `HostCore`; the two are held line for line (youmo-replay, which also runs them through every binding).
 //!
 //! Before the first other line, `@` lines set the core up (`@halfwidth 0|1`, `@chttrans a,b`, `@info 0|1`,
 //! `@firstrun 0|1`, `@options <ini, escaped>`). Then `> <entry> <args>` calls an entry point, `? <question>` asks,

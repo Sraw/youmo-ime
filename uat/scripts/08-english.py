@@ -15,7 +15,7 @@ def sym_comma(d):
     d.press(",")
 
 
-@case("EN-02", base="B0-英文", mutates="learn")
+@case("EN-02", base="B0-英文", mutates="learn", platforms="android,ios,harmony")
 def en02(d):
     d.type("teh")
     c = d.cands()

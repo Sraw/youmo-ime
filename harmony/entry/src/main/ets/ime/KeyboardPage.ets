@@ -6,6 +6,7 @@ import { systemDateTime } from '@kit.BasicServicesKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import BuildProfile from 'BuildProfile';
 import { KeyList, SceneBarBase, SceneLayout, SceneMeasurer, SceneSize, SceneTheme, scenePopup, scenePopupKeys,
   scenePreview, nineKey, syllableKey } from 'libyoumo_ohos.so';
 import { KeyFeedback } from './KeyFeedback';
@@ -385,6 +386,7 @@ struct KeyboardPage {
   private painter: ScenePainter | undefined = undefined;
   private themeAssets: ThemeFiles | undefined = undefined;
   private scene: Scene | undefined = undefined;
+  private loggedKeys: string = '';
   private pressed: KeyNode | undefined = undefined;
   // over the bar and the keys: the pressed key's bubble or its long press's keys, drawn by their own painter
   private readonly popCtx: CanvasRenderingContext2D =
@@ -565,6 +567,10 @@ struct KeyboardPage {
       return;
     }
     this.scene = built.scene;
+    // a debug build's alone: a release says nothing in the system log of when a layout (a password's, numbers) shows
+    if (BuildProfile.DEBUG) {
+      this.logKeys(built.scene);
+    }
     // only once built: a scene that failed leaves the old one, and the next preedit change must try again
     this.builtComposing = composing;
     const vp = (b: Box): Box => {
@@ -652,6 +658,20 @@ struct KeyboardPage {
       c.fillRect(0, 0, this.pxWidth, this.barPxHeight);
     }
     return true;
+  }
+
+  // the keys' places for the UAT driver (uat.py's HarmonyDriver): the canvas has no node a key apart
+  private logKeys(scene: Scene): void {
+    const line = scene.keys.map((k) => {
+      const b = k.hit.bounds;
+      return `${k.id}=${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}`;
+    }).join(' ');
+    if (line !== this.loggedKeys) {
+      this.loggedKeys = line;
+      // a line apiece: hilog drops a long one
+      hilog.info(DOMAIN, TAG, 'keys: %{public}d', scene.keys.length);
+      line.split(' ').forEach((k) => hilog.info(DOMAIN, TAG, 'key %{public}s', k));
+    }
   }
 
   private keyAt(x: number, y: number): KeyNode | undefined {
@@ -1173,6 +1193,7 @@ struct KeyboardPage {
         })
       Column() {
         Text(this.shown.status.length > 0 ? this.shown.status : this.shown.preedit)
+          .id('preedit')
           .fontSize(13)
           .fontColor(this.color('candidateComment'))
           .height('35%')
@@ -1190,6 +1211,7 @@ struct KeyboardPage {
             Row() {
               ForEach(this.shown.candidates, (c: string, i: number) => {
                 Text(c)
+                  .id(`cand-${i}`)
                   .fontSize(20)
                   .fontColor(i === 0 && !this.shown.predicting ? this.color('accentKey') : this.color('candidateText'))
                   .padding({ left: 12, right: 12 })
@@ -1405,6 +1427,7 @@ struct KeyboardPage {
   @Builder
   keys() {
     Canvas(this.ctx)
+      .id('keyboard')
       .width('100%')
       .height('100%')
       .onReady(() => {

@@ -12,8 +12,8 @@ name = "youmo_engine_ffi"
 crate-type = ["cdylib", "lib"]
 
 [features]
-# test seams for debug and benchmark builds (the slowed writes): not in a release binding
-debug-seams = []
+# test seams for debug and benchmark builds (the slowed writes, the replay): not in a release binding
+debug-seams = ["dep:youmo-replay"]
 
 [dependencies]
 youmo-engine = { path = "../core" }
@@ -22,6 +22,7 @@ youmo-host = { path = "../host" }
 youmo-pack = { path = "../pack" }
 youmo-scene = { path = "../scene" }
 youmo-settings = { path = "../settings" }
+youmo-replay = { path = "../replay", optional = true }
 uniffi = "0.33"
 memmap2 = "0.9"
 self_cell = "1.3"

@@ -19,7 +19,7 @@ def on_page(d, label):
     d.switch_im(label)
 
 
-@case("TBL-01", base="B0-五笔", mutates="learn")
+@case("TBL-01", base="B0-五笔", mutates="learn", platforms="android,ios,harmony")
 def tbl01(d):
     d.type("q")
     d.cands()

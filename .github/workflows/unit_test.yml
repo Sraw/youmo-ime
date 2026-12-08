@@ -122,6 +122,8 @@ jobs:
         run: |
           rustup target add aarch64-unknown-linux-ohos
           cargo clippy --locked --target aarch64-unknown-linux-ohos -p youmo-engine-ohos -- -D warnings
+          # the test library's replay and replay_check (tools/replay.sh's), which only that build compiles
+          cargo clippy --locked --target aarch64-unknown-linux-ohos -p youmo-engine-ohos --features replay -- -D warnings
 
       # uat.py's record keeping (attempts, flakes, the JVM cases' run file), no device
       - name: Run UAT tool tests
@@ -285,8 +287,9 @@ jobs:
           # SDOT's tests are skipped on a CPU without it: a runner without it fails here rather than passing them unrun
           grep -qw asimddp /proc/cpuinfo
           cargo clippy --locked --all-targets --all-features -- -D warnings
-          # the dispatch held to the CPU too: SDOT among the kernels tested (bits.rs)
-          YOUMO_EXPECT_SDOT=1 cargo test --locked --all-features -p youmo-engine-kernel -p youmo-engine-ffi
+          # the dispatch held to the CPU too: SDOT among the kernels tested (bits.rs); youmo-replay's cases, the ones every
+          # binding answers, on the kernels phones run
+          YOUMO_EXPECT_SDOT=1 cargo test --locked --all-features -p youmo-engine-kernel -p youmo-engine-ffi -p youmo-replay
 
   # Android 10 (minSdk 29) must keep working: every app Robolectric test again at SDK 29, a task of
   # its own (robolectric.properties, app/build.gradle.kts); 0.5.1 shipped two crashes only it shows.

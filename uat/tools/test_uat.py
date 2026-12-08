@@ -672,7 +672,8 @@ class JvmTest(unittest.TestCase):
         out = io.StringIO()
         with mock.patch.object(uat, "UAT", os.path.join(self.tmp.name, "uat")), mock.patch.object(uat, "REPO", self.tmp.name), \
                 mock.patch.object(uat, "load_scripts", lambda *a, **k: None), \
-                mock.patch.dict(uat.CASES, {"XX-01": SimpleNamespace(id="XX-01", needs="jvm:KeysTest.address")}, clear=True), \
+                mock.patch.dict(uat.CASES, {"XX-01": SimpleNamespace(id="XX-01", needs="jvm:KeysTest.address",
+                                                                     platforms=("android",))}, clear=True), \
                 contextlib.redirect_stdout(out):
             uat.cmd_counts(SimpleNamespace())
         self.assertIn("problem: XX-01: its **JVM** line names gone, which is no test", out.getvalue())
@@ -1531,6 +1532,542 @@ class BoardRecordTest(unittest.TestCase):
         with mock.patch.object(uat, "BUILD", "release"):
             self.assertIsNone(uat.board_record(d, "start", out="/nowhere"))
         d.sh.assert_not_called()
+
+
+# case bodies for PlatformsTest's scan: only their source is read
+def _neutral_body(d):
+    d.type("nihao")
+    if "你好" not in d.cands():
+        raise uat.Fail("没有你好")
+    d.space()
+    d.expect_field("你好")
+
+
+def _shell_body(d):
+    d.sh("settings put system user_rotation 1")
+    d.type("nihao")
+
+
+def _helper_body(d):
+    uat.switch_im_helper(d)
+
+
+def _alias_body(d):
+    dev = d
+    dev.type("a")
+
+
+def _android_args_body(d):
+    d.type("nihao")
+    d.pick(1, 0.3)
+
+
+class PlatformsTest(unittest.TestCase):
+    """one driver interface for the three platforms; a case runs on iOS and HarmonyOS only when tagged, and a
+    tagged case uses that interface alone"""
+
+    def plat_case(self, fn, platforms="android,ios,harmony", needs=None, base="B0"):
+        with mock.patch.dict(uat.CASES, clear=True):
+            uat.case("XP-01", base=base, needs=needs, platforms=platforms)(fn)
+            return uat.CASES["XP-01"]
+
+    def test_a_case_runs_on_android_alone_unless_tagged(self):
+        with mock.patch.dict(uat.CASES, clear=True):
+            uat.case("XP-01")(_neutral_body)
+            self.assertEqual(("android",), uat.CASES["XP-01"].platforms)
+
+    def test_a_tag_names_the_platforms_it_runs_on(self):
+        self.assertEqual(("android", "ios", "harmony"), self.plat_case(_neutral_body).platforms)
+
+    def test_an_unknown_platform_is_refused(self):
+        with self.assertRaises(ValueError):
+            self.plat_case(_neutral_body, platforms="android,windows")
+
+    def test_the_android_device_is_a_driver_for_android(self):
+        self.assertTrue(issubclass(uat.Device, uat.Driver))
+        self.assertEqual("android", uat.Device.platform)
+        # not one step left to the base, which would block every case on Android
+        self.assertEqual([], [s for s in uat.DRIVER_STEPS if s not in vars(uat.Device)])
+
+    def test_the_android_device_opens_a_field_on_the_test_page(self):
+        d = uat.Device("5556")
+        with mock.patch.object(d, "open_page") as page:
+            d.open_field("chat")
+        page.assert_called_once_with("chat")
+
+    def test_ios_and_harmony_drivers_block_every_step_saying_which_platform(self):
+        for cls, name in ((uat.IosDriver, "iOS"), (uat.HarmonyDriver, "鸿蒙")):
+            d = cls("x")
+            for step in (lambda: d.type("a"), lambda: d.press("space"), lambda: d.cands(), lambda: d.pick(1),
+                         lambda: d.preedit(), lambda: d.field_text(), lambda: d.clear(), lambda: d.shot(),
+                         lambda: d.open_field("text")):
+                with self.subTest(cls.__name__), self.assertRaises(uat.Blocked) as e:
+                    step()
+                self.assertIn(name, str(e.exception))
+
+    def test_a_case_not_tagged_for_the_platform_runs_elsewhere(self):
+        c = self.plat_case(_neutral_body, platforms=None)
+        unmet = c.unmet(uat.IosDriver("x"))
+        self.assertIs(uat.Elsewhere, unmet[0])
+        self.assertIn("android", unmet[1])
+
+    def test_a_tagged_case_runs_on_each_platform_it_names(self):
+        c = self.plat_case(_neutral_body)
+        self.assertIsNone(c.unmet(uat.IosDriver("x")))
+        self.assertIsNone(c.unmet(SimpleNamespace(platform="android", voice=True)))
+
+    def test_a_case_using_the_interface_alone_is_neutral(self):
+        self.assertEqual([], uat.not_neutral(self.plat_case(_neutral_body)))
+
+    def test_an_android_call_makes_a_case_not_neutral(self):
+        self.assertEqual(["d.sh"], uat.not_neutral(self.plat_case(_shell_body)))
+
+    def test_handing_the_driver_on_makes_a_case_not_neutral(self):
+        for fn in (_helper_body, _alias_body):
+            with self.subTest(fn.__name__):
+                self.assertEqual(["d handed on"], uat.not_neutral(self.plat_case(fn)))
+
+    def test_a_step_called_with_arguments_drivers_does_not_take_is_not_neutral(self):
+        # Device.pick's second is s=, the other drivers' after=: 0.3 would be a Screen on Android
+        self.assertEqual(["d.pick's arguments"], uat.not_neutral(self.plat_case(_android_args_body)))
+        with self.assertRaises(TypeError):
+            uat.IosDriver("x").pick(1, 0.3)
+
+    def test_a_settings_baseline_or_a_needs_is_not_neutral(self):
+        self.assertEqual(["base B0-设置"], uat.not_neutral(self.plat_case(_neutral_body, base="B0-设置")))
+        self.assertEqual(["needs jvm:x"], uat.not_neutral(self.plat_case(_neutral_body, needs="jvm:x")))
+
+    def test_a_tagged_case_that_is_not_neutral_is_a_problem(self):
+        cases = [self.plat_case(_shell_body), self.plat_case(_neutral_body), self.plat_case(_shell_body, platforms=None)]
+        self.assertEqual(["XP-01: tagged platforms=android,ios,harmony but not platform-neutral: d.sh"],
+                         uat.platform_problems(cases))
+
+    def test_counts_say_how_many_device_cases_run_on_every_platform(self):
+        n, _ = uat.tally({"PY-01": None, "PY-02": None, "PY-03": "jvm:X"}, {"PY-01": "P0", "PY-02": "P0", "PY-03": "P1"},
+                         {"PY-03"}, everywhere={"PY-01"})
+        self.assertEqual(1, n["everywhere"])
+        self.assertIn("1 条标了三个平台都跑", uat.counts_line(n))
+
+    def test_untagged_neutral_device_cases_are_offered_to_tag_p0_first(self):
+        cases = [uat.Case(_neutral_body, "PY-02", "B0", "text", False, False, False, None),
+                 uat.Case(_neutral_body, "EN-01", "B0-英文", "text", False, False, False, None),
+                 uat.Case(_shell_body, "PY-03", "B0", "text", False, False, False, None),
+                 uat.Case(_neutral_body, "PY-04", "B0", "text", False, False, False, None,
+                          platforms=("android", "ios", "harmony"))]
+        self.assertEqual([("P0", "PY-02"), ("P1", "EN-01")],
+                         uat.neutral_candidates(cases, {"PY-02": "P0", "EN-01": "P1", "PY-03": "P0", "PY-04": "P0"}))
+
+
+class FakeLoop:
+    """the XCUITest command loop's stand-in: records each command; answers from [answers] by op (a list: one
+    answer per call, the last repeated; a callable: called with the command's arguments)"""
+
+    def __init__(self, **answers):
+        self.calls, self.answers = [], answers
+
+    def call(self, op, **args):
+        self.calls.append((op, args))
+        a = self.answers.get(op)
+        if callable(a):
+            return a(**args)
+        if isinstance(a, list):
+            return a.pop(0) if len(a) > 1 else a[0]
+        return a
+
+    def taps(self):
+        return [args["id"] for op, args in self.calls if op == "tap"]
+
+
+class IosDriverTest(unittest.TestCase):
+    """the iOS driver's steps as commands to the XCUITest loop, keys and candidates by their accessibility ids"""
+
+    def driver(self, **answers):
+        d = uat.IosDriver("UDID-1", loop=FakeLoop(**answers))
+        return d, d.loop
+
+    def test_typing_taps_each_keys_id_space_comma_and_period_by_name(self):
+        d, loop = self.driver()
+        d.type("ni h,.")
+        self.assertEqual(["key-n", "key-i", "key-space", "key-h", "key-comma", "key-period"], loop.taps())
+
+    def test_backspace_and_enter_tap_their_keys(self):
+        d, loop = self.driver()
+        d.bksp(2)
+        d.enter()
+        self.assertEqual(["key-backspace", "key-backspace", "key-enter"], loop.taps())
+
+    def test_candidates_are_read_in_the_bars_order(self):
+        d, _ = self.driver(list=[[["cand-10", "x"], ["cand-2", "b"], ["cand-0", "a"], ["cand-1", "c"]]])
+        self.assertEqual(["a", "c", "b", "x"], d.cands())
+
+    def test_reading_candidates_waits_for_the_bar_to_show(self):
+        d, _ = self.driver(list=[[], [], [["cand-0", "你好"]]])
+        with mock.patch.object(uat.time, "sleep"):
+            self.assertEqual(["你好"], d.cands(timeout=5))
+
+    def test_picking_by_position_counts_from_one(self):
+        d, loop = self.driver(list=[[["cand-0", "你好"], ["cand-1", "拟好"]]])
+        self.assertEqual("拟好", d.pick(2, after=0))
+        self.assertEqual(["cand-1"], loop.taps())
+
+    def test_picking_by_text_taps_the_candidate_showing_it(self):
+        d, loop = self.driver(list=[[["cand-0", "你好"], ["cand-1", "拟好"]]])
+        d.pick("拟好", after=0)
+        self.assertEqual(["cand-1"], loop.taps())
+
+    def test_picking_a_candidate_not_shown_fails(self):
+        d, _ = self.driver(list=[[["cand-0", "你好"]]])
+        with self.assertRaises(uat.Fail):
+            d.pick("泥号", after=0)
+
+    def test_the_field_text_is_the_fields_value(self):
+        d, loop = self.driver(value="你好")
+        self.assertEqual("你好", d.field_text())
+        self.assertEqual(("value", {"id": "field"}), loop.calls[-1])
+
+    def test_clearing_taps_backspace_until_the_field_and_the_bar_are_empty(self):
+        d, loop = self.driver(value=["ab", "ab", "a", ""], list=[[["cand-0", "啊"]], []])
+        d.clear()
+        self.assertEqual(["key-backspace"] * 3, loop.taps())
+
+    def test_a_baseline_the_keyboard_has_not_got_blocks_naming_ios(self):
+        d, loop = self.driver()
+        with self.assertRaises(uat.Blocked) as e:
+            d.reach("B0-英文", None)
+        self.assertIn("iOS", str(e.exception))
+        self.assertEqual([], loop.calls)
+
+    def test_reaching_the_baseline_relaunches_the_app_with_nothing_learned(self):
+        d, loop = self.driver()
+        with mock.patch.object(d, "forget_learned") as forget:
+            d.reach("B0", None)
+        forget.assert_called_once()
+        self.assertEqual(["terminate", "launch"], [op for op, _ in loop.calls])
+
+    def test_the_apps_one_field_is_the_only_field_there(self):
+        d, loop = self.driver()
+        d.open_field("text")
+        with self.assertRaises(uat.Blocked):
+            d.open_field("chat")
+
+    def test_a_board_recording_is_not_asked_of_ios(self):
+        d, loop = self.driver()
+        with mock.patch.object(uat, "BUILD", "debug"):
+            self.assertIsNone(uat.board_record(d, "start", out="/nowhere"))
+        self.assertEqual([], loop.calls)
+
+
+class IosLoopTest(unittest.TestCase):
+    """the files between uat.py and the XCUITest loop: <n>.cmd written, <n>.out read and both removed"""
+
+    def answer(self, tmp, out):
+        def swift():
+            cmd = os.path.join(tmp, "1.cmd")
+            while not os.path.exists(cmd):
+                time.sleep(0.01)
+            with open(cmd) as f:
+                self.seen = json.load(f)
+            with open(os.path.join(tmp, "1.out.tmp"), "w") as f:
+                json.dump(out, f)
+            os.rename(os.path.join(tmp, "1.out.tmp"), os.path.join(tmp, "1.out"))
+        t = threading.Thread(target=swift, daemon=True)
+        t.start()
+        return t
+
+    def test_a_command_is_answered_through_the_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = self.answer(tmp, {"value": [["cand-0", "你好"]]})
+            got = uat.IosLoop(tmp, timeout=5).call("list", prefix="cand-")
+            t.join()
+            self.assertEqual([["cand-0", "你好"]], got)
+            self.assertEqual({"op": "list", "prefix": "cand-"}, self.seen)
+            self.assertEqual([], os.listdir(tmp))
+
+    def test_an_error_answer_blocks_naming_ios(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = self.answer(tmp, {"error": "no element key-q"})
+            with self.assertRaises(uat.Blocked) as e:
+                uat.IosLoop(tmp, timeout=5).call("tap", id="key-q")
+            t.join()
+            self.assertIn("iOS", str(e.exception))
+            self.assertIn("key-q", str(e.exception))
+
+    def test_no_answer_in_time_blocks(self):
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaises(uat.Blocked):
+            uat.IosLoop(tmp, timeout=0.2).call("tap", id="key-n")
+
+
+def _pass_body(d):
+    return "ok"
+
+
+class IosRunTest(unittest.TestCase):
+    """an iOS run: one case after another on one simulator, each from its baseline afresh"""
+
+    def run_cases(self, cases, reach=None):
+        d = uat.IosDriver("UDID-1", loop=FakeLoop())
+        run = mock.Mock()
+        run.results = {}
+        run.record.side_effect = lambda c, state, *a: run.results.__setitem__(c.id, (state,))
+        with mock.patch.object(d, "reach", side_effect=reach) as r:
+            uat.run_cases_on(d, cases, run)
+        return run, r
+
+    def test_each_case_tagged_for_ios_starts_from_its_baseline(self):
+        cases = [uat.Case(_pass_body, "PY-01", "B0", None, "learn", False, False, None, platforms=uat.PLATFORMS),
+                 uat.Case(_pass_body, "PY-02", "B0", None, False, False, False, None, platforms=uat.PLATFORMS)]
+        run, reach = self.run_cases(cases)
+        self.assertEqual(2, reach.call_count)
+        self.assertEqual({"PY-01": ("通过",), "PY-02": ("通过",)}, run.results)
+
+    def test_a_case_for_android_alone_is_recorded_elsewhere_untouched(self):
+        cases = [uat.Case(_pass_body, "PY-03", "B0", None, False, False, False, None)]
+        run, reach = self.run_cases(cases)
+        reach.assert_not_called()
+        self.assertEqual({"PY-03": ("在别处跑",)}, run.results)
+
+    def test_a_baseline_not_reached_blocks_that_case_and_the_run_goes_on(self):
+        cases = [uat.Case(_pass_body, "EN-02", "B0-英文", None, False, False, False, None, platforms=uat.PLATFORMS),
+                 uat.Case(_pass_body, "PY-01", "B0", None, False, False, False, None, platforms=uat.PLATFORMS)]
+        run, _ = self.run_cases(cases, reach=lambda base, page: base == "B0" or uat.IosDriver("x").reach(base, page))
+        self.assertEqual("阻塞", run.results["EN-02"][0])
+        self.assertEqual("通过", run.results["PY-01"][0])
+
+
+class FakeHdc:
+    """hdc's shell for the HarmonyOS driver: a layout (or several, one a read), the keys' log; records what it ran"""
+
+    def __init__(self, layouts=None, log=""):
+        self.layouts, self.log, self.ran = list(layouts or [{}]), log, []
+
+    def sh(self, cmd):
+        self.ran.append(cmd)
+        return self.log if cmd.startswith("hilog") else ""
+
+    def layout(self):
+        return self.layouts.pop(0) if len(self.layouts) > 1 else self.layouts[0]
+
+    def clicks(self):
+        return [tuple(int(v) for v in c.split()[-2:]) for c in self.ran if c.startswith("uitest uiInput click")]
+
+
+def _node(id, bounds, text=None, children=()):
+    a = {"id": id, "bounds": bounds}
+    if text is not None:
+        a["text"] = text
+    return {"attributes": a, "children": list(children)}
+
+
+def _harmony_layout(cands=(), field="", preedit=""):
+    bar = [_node(f"cand-{i}", f"[{i * 100},1743][{i * 100 + 100},1877]", c) for i, c in enumerate(cands)]
+    return _node("", "[0,0][1320,2856]", children=[
+        _node("try-lines", "[84,1067][1236,1403]", field), _node("preedit", "[0,1671][1320,1743]", preedit),
+        *bar, _node("keyboard", "[0,1877][1320,2699]")])
+
+
+_HARMONY_KEYS_LOG = """12-08 13:56:19.875 1 1 I A05970/youmo: keys: 4
+12-08 13:56:19.875 1 1 I A05970/youmo: key n=858,411,990,617
+12-08 13:56:19.875 1 1 I A05970/youmo: key i=924,0,1056,206
+12-08 13:56:19.875 1 1 I A05970/youmo: key space=449,617,858,822
+12-08 13:56:19.875 1 1 I A05970/youmo: key backspace=1122,411,1320,617
+"""
+
+
+class HarmonyDriverTest(unittest.TestCase):
+    """the HarmonyOS driver: keys tapped at the places the keyboard logs, the bar and the field read by their ids"""
+
+    def driver(self, layouts=None, log=_HARMONY_KEYS_LOG):
+        hdc = FakeHdc(layouts or [_harmony_layout()], log)
+        return uat.HarmonyDriver("127.0.0.1:5557", hdc=hdc), hdc
+
+    def test_typing_taps_each_keys_middle_where_the_keyboard_canvas_is(self):
+        d, hdc = self.driver()
+        d.type("ni ")
+        self.assertEqual([(924, 1877 + 514), (990, 1877 + 103), (653, 1877 + 719)], hdc.clicks())
+
+    def test_backspace_taps_its_key(self):
+        d, hdc = self.driver()
+        d.bksp()
+        self.assertEqual([(1221, 1877 + 514)], hdc.clicks())
+
+    def test_a_key_the_keyboard_never_logged_blocks_naming_it_and_the_platform(self):
+        d, _ = self.driver()
+        with self.assertRaises(uat.Blocked) as e:
+            d.type("q")
+        self.assertIn("鸿蒙", str(e.exception))
+        self.assertIn("q", str(e.exception))
+
+    def test_key_lines_without_their_head_are_no_keys_yet(self):
+        # the ring buffer dropped "keys:": the lines left may be several layouts' mixed
+        log = "".join(ln + "\n" for ln in _HARMONY_KEYS_LOG.splitlines() if "keys:" not in ln)
+        d, _ = self.driver(log=log)
+        self.assertEqual({}, d._key_places())
+
+    def test_a_run_on_a_device_not_an_emulator_is_refused_unless_asked(self):
+        a = SimpleNamespace(hdc="FMR0223A01000123", real_device=False)
+        with mock.patch.object(uat, "Run") as run, self.assertRaises(SystemExit) as e:
+            uat.run_harmony(a, [])
+        run.assert_not_called()
+        self.assertIn("--real-device", str(e.exception))
+
+    def test_the_latest_logged_keys_count(self):
+        log = _HARMONY_KEYS_LOG + "x I A05970/youmo: keys: 1\nx I A05970/youmo: key n=0,0,100,100\n"
+        d, hdc = self.driver(log=log)
+        d.type("n")
+        self.assertEqual([(50, 1877 + 50)], hdc.clicks())
+
+    def test_candidates_are_read_in_the_bars_order(self):
+        d, _ = self.driver([_harmony_layout(cands=("你", "拟", "尼"))])
+        self.assertEqual(["你", "拟", "尼"], d.cands())
+
+    def test_reading_candidates_waits_for_the_bar_to_show(self):
+        d, _ = self.driver([_harmony_layout(), _harmony_layout(cands=("你好",))])
+        with mock.patch.object(uat.time, "sleep"):
+            self.assertEqual(["你好"], d.cands(timeout=5))
+
+    def test_picking_by_text_taps_that_candidates_middle(self):
+        d, hdc = self.driver([_harmony_layout(cands=("你", "拟"))])
+        self.assertEqual("拟", d.pick("拟", after=0))
+        self.assertEqual([(150, 1810)], hdc.clicks())
+
+    def test_picking_what_the_bar_lacks_fails(self):
+        d, _ = self.driver([_harmony_layout(cands=("你",))])
+        with self.assertRaises(uat.Fail):
+            d.pick("好", after=0)
+
+    def test_the_field_and_the_preedit_are_read_from_their_nodes(self):
+        d, _ = self.driver([_harmony_layout(field="你好", preedit="ni")])
+        self.assertEqual("你好", d.field_text())
+        self.assertEqual("ni", d.preedit())
+
+    def test_a_baseline_the_keyboard_lacks_blocks(self):
+        d, _ = self.driver()
+        with self.assertRaises(uat.Blocked) as e:
+            d.reach("B0-英文", None)
+        self.assertIn("B0-英文", str(e.exception))
+
+    def test_reaching_the_baseline_waits_for_the_keyboard_to_show(self):
+        no_keyboard = _node("", "[0,0][1320,2856]", children=[_node("try-lines", "[84,1067][1236,1403]", "")])
+        d, hdc = self.driver([_harmony_layout(), no_keyboard, no_keyboard, _harmony_layout()])
+        with mock.patch.object(uat.time, "sleep"):
+            d.reach("B0", None)
+        d.type("n")
+        self.assertEqual((924, 1877 + 514), hdc.clicks()[-1])
+
+    def test_a_keyboard_that_never_shows_blocks_the_baseline(self):
+        no_keyboard = _node("", "[0,0][1320,2856]", children=[_node("try-lines", "[84,1067][1236,1403]", "")])
+        d, _ = self.driver([no_keyboard])
+        with mock.patch.object(uat.time, "sleep"), mock.patch.object(uat.time, "time", side_effect=range(0, 1000, 5)):
+            with self.assertRaises(uat.Blocked):
+                d.reach("B0", None)
+
+    def test_reaching_the_baseline_restarts_the_app_without_its_learned_words_and_switches_to_ours(self):
+        d, hdc = self.driver()
+        with mock.patch.object(uat.time, "sleep"):
+            d.reach("B0", None)
+        ran = " | ".join(hdc.ran)
+        for want in ("aa force-stop io.github.sraw.youmo", "bm clean -n io.github.sraw.youmo -d", "aa start", "ime -s io.github.sraw.youmo"):
+            self.assertIn(want, ran)
+        self.assertLess(ran.index("bm clean"), ran.index("aa start"))
+        self.assertIn((660, 1235), hdc.clicks())
+
+
+class MatrixTest(unittest.TestCase):
+    """case × platform from each platform's run results: one table, a cell per platform with the state and why"""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.dir, "runs"))
+        for p in (mock.patch.object(uat, "OUT", self.dir), mock.patch.object(uat, "UAT", self.dir)):
+            p.start()
+            self.addCleanup(p.stop)
+        self.cases = [uat.Case(_pass_body, "PY-01", "B0", None, False, False, False, None, platforms=tuple(uat.PLATFORMS)),
+                      uat.Case(_pass_body, "EN-02", "B0-英文", None, False, False, False, None,
+                               platforms=tuple(uat.PLATFORMS)),
+                      uat.Case(_pass_body, "KB-01", "B0", None, False, False, False, None)]
+
+    def run_dir(self, name, results):
+        d = os.path.join(self.dir, name)
+        os.makedirs(d)
+        with open(os.path.join(d, "results.json"), "w", encoding="utf-8") as f:
+            json.dump({k: list(v) for k, v in results.items()}, f, ensure_ascii=False)
+        return d
+
+    def rows(self, runs):
+        md, _ = uat.matrix(self.cases, runs, "m")
+        with open(md, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        return {ln.split("|")[1].strip(): [x.strip() for x in ln.split("|")[2:-1]]
+                for ln in lines if re.match(r"\| [A-Z]+-\d+ \|", ln)}
+
+    def test_the_platform_of_a_run_is_what_run_wrote(self):
+        run = uat.Run("2026-12-07-emulator-fix-ios-input", [], "android")
+        self.assertEqual("android", uat.run_platform(run.dir))
+        self.assertEqual("ios", uat.run_platform(uat.Run("2026-12-07-x", [], "ios").dir))
+
+    def test_the_platform_of_a_run_from_before_is_read_from_its_name(self):
+        self.assertEqual("ios", uat.run_platform("2026-12-07-ios-1.0"))
+        self.assertEqual("harmony", uat.run_platform("2026-12-08-harmony-1.0.0"))
+        self.assertEqual("android", uat.run_platform("2026-12-06-emulator-0.7.1-137-gb977792ec"))
+
+    def test_a_case_tagged_for_three_platforms_has_each_platforms_state(self):
+        rows = self.rows([self.run_dir("2026-12-06-emulator-v", {"PY-01": ("通过", "", "5554", 3)}),
+                          self.run_dir("2026-12-07-ios-1.0", {"PY-01": ("通过", "", "ios-A", 28)})])
+        self.assertEqual(["通过", "通过"], rows["PY-01"][:2])
+
+    def test_a_case_for_android_alone_has_no_row(self):
+        rows = self.rows([self.run_dir("2026-12-06-emulator-v", {"KB-01": ("通过", "", "5554", 3)})])
+        self.assertNotIn("KB-01", rows)
+
+    def test_a_blocked_cell_says_why(self):
+        rows = self.rows([self.run_dir("2026-12-07-ios-1.0",
+                                       {"EN-02": ("阻塞", "基线没到：iOS 的键盘还没有基线 B0-英文", "ios-A", 0)})])
+        self.assertEqual("阻塞：基线没到：iOS 的键盘还没有基线 B0-英文", rows["EN-02"][1])
+
+    def test_a_platform_without_a_run_is_not_run_there(self):
+        rows = self.rows([self.run_dir("2026-12-07-ios-1.0", {"PY-01": ("通过", "", "ios-A", 28)})])
+        self.assertEqual("没跑：没有鸿蒙的 run", rows["PY-01"][2])
+
+    def test_a_case_missing_from_its_platforms_run_is_not_run_there(self):
+        rows = self.rows([self.run_dir("2026-12-06-emulator-v", {"PY-01": ("通过", "", "5554", 3)})])
+        self.assertEqual("没跑：这次 run 里没有", rows["EN-02"][0])
+
+    def test_a_case_not_tagged_for_a_platform_is_a_dash_there(self):
+        self.cases[0] = uat.Case(_pass_body, "PY-01", "B0", None, False, False, False, None, platforms=("android", "ios"))
+        rows = self.rows([self.run_dir("2026-12-07-ios-1.0", {"PY-01": ("通过", "", "ios-A", 28)})])
+        self.assertEqual("—", rows["PY-01"][2])
+
+    def test_two_runs_of_one_platform_are_refused(self):
+        with self.assertRaises(SystemExit):
+            uat.matrix(self.cases, [self.run_dir("2026-12-06-emulator-a", {}), self.run_dir("2026-12-07-emulator-b", {})], "m")
+
+    def test_the_tsv_has_a_line_per_case_and_platform(self):
+        _, tsv = uat.matrix(self.cases, [self.run_dir("2026-12-07-ios-1.0", {"PY-01": ("通过", "", "ios-A", 28)})], "m")
+        with open(tsv, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        self.assertEqual("id\tplatform\tstate\tseen", lines[0])
+        self.assertIn("PY-01\tios\t通过\t", lines)
+        self.assertEqual(1 + 2 * 3, len(lines))
+
+    def test_a_rerun_case_is_its_last_state_in_the_tsv_and_its_attempts_in_the_table(self):
+        att = [{"at": "", "dev": "ios-A", "state": "失败", "seen": "框里是「你」", "secs": 9, "beside": []},
+               {"at": "", "dev": "ios-A", "state": "通过", "seen": "", "secs": 9, "beside": []}]
+        run = self.run_dir("2026-12-07-ios-1.0", {"PY-01": ("通过", "", "ios-A", 9, att)})
+        md, tsv = uat.matrix(self.cases, [run], "m")
+        with open(tsv, encoding="utf-8") as f:
+            self.assertIn("PY-01\tios\t通过\t", f.read().splitlines())
+        self.assertTrue(self.rows([run])["PY-01"][1].startswith("通过（第 2 次；第 1 次 失败"))
+
+    def test_without_runs_named_the_newest_run_of_each_platform_is_read(self):
+        old = self.run_dir("2026-12-05-emulator-a", {})
+        new = self.run_dir("2026-12-06-emulator-b", {})
+        ios = self.run_dir("2026-12-07-ios-1.0", {})
+        os.utime(os.path.join(old, "results.json"), (1, 1))
+        self.assertEqual(sorted([new, ios]), sorted(uat.latest_runs()))
+
+    def test_the_record_is_written_under_runs(self):
+        md, _ = uat.matrix(self.cases, [], "2026-12-07-matrix-v")
+        self.assertEqual(os.path.join(self.dir, "runs", "2026-12-07-matrix-v.md"), md)
 
 
 if __name__ == "__main__":

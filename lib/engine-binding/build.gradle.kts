@@ -124,6 +124,9 @@ tasks.test {
         rootProject.layout.projectDirectory.dir("lib/ime-dict-tool/opencc"),
         rootProject.layout.projectDirectory.dir("lib/ime-core/src/test/resources/host/quickphrase-fixture/user"),
     ).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("hostDumpData")
+    // RustReplayTest: the scene layer's shots and snapshots
+    inputs.dir(rootProject.layout.projectDirectory.dir("lib/keyboard-scene/src/commonTest/data"))
+        .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("replaySceneData")
     inputs.file(hostLib).withPathSensitivity(PathSensitivity.NONE).withPropertyName("library")
     // JniDoorTest's timed run (build/door-boundary.tsv): -Pdoor.bench=true
     systemProperty("door.bench", providers.gradleProperty("door.bench").orNull ?: "false")

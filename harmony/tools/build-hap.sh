@@ -4,8 +4,13 @@
 # DEVECO: DevEco Studio's Contents (default /Applications/DevEco-Studio.app/Contents); BUILD_MODE: debug or release;
 # TEXT_PACK: the text pack put into the HAP (default the repo's app/build/packs/youmo-text-v1.youmopack).
 # THEME_DIR: a theme directory to draw instead of the built-in pixel theme (a test build; no import yet).
+# YOUMO_OHOS_FEATURES as for build-so.sh: a test build's, never a release's.
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
+if [ "${BUILD_MODE:-debug}" = release ] && [ -n "${YOUMO_OHOS_FEATURES:-}" ]; then
+  echo "YOUMO_OHOS_FEATURES=$YOUMO_OHOS_FEATURES is a test library's: not in a release (unset it)" >&2
+  exit 1
+fi
 deveco="${DEVECO:-/Applications/DevEco-Studio.app/Contents}"
 export DEVECO_SDK_HOME="$deveco/sdk"
 export PATH="$deveco/tools/node/bin:$deveco/tools/ohpm/bin:$PATH"

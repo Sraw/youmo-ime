@@ -10,6 +10,8 @@ use youmo_typist::typist::{Key, LearnedWord, OpenError, Reply, StoreLock, Typist
 
 uniffi::setup_scaffolding!();
 
+mod replay_door;
+
 /// What one key or pick does to the field and the bar: delete [delete_before] characters before the cursor, insert
 /// [commit], show [preedit] and [candidates]; [handed_back]: then do the key's own work in the field (Enter, or a
 /// Backspace the engine left).

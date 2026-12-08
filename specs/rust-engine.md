@@ -586,7 +586,8 @@ per line.
   engine on memory alone (`keeps` false). Messages go to the platform's `Sink` as they come and are kept for `take_logs`.
 - `ffi-ios` (`youmo-engine-ios`, `libyoumo_ios.a`): `Typist` and `Opener` exported to Swift by UniFFI (`Keyboard`,
   `Opener`), conversions only. `ios/tools/build.sh` builds the XCFramework, the Swift and the Xcode project (xcodegen,
-  `ios/project.yml`).
+  `ios/project.yml`). Its `replay` feature (never in the app's libraries) carries youmo-replay: `ios/tools/replay.sh` runs
+  `replayCheck` from Swift on this Mac.
 - `ffi-ohos` (`youmo-engine-ohos`, `libyoumo_ohos.so`): the same for HarmonyOS through N-API (`Opener`, `Engine`),
   conversions and the hilog `Sink` only, compiled for the ohos target alone. `harmony/tools/build-so.sh` builds it into
   the ArkTS project `harmony/` (its README).
@@ -600,6 +601,14 @@ per line.
   JVM tests type on it (`-Pyoumo.engine=kotlin` for Kotlin's in `tinyEngineSide`); `EngineBridge` makes it through
   `RustEngineSetup` under Robolectric too, with JNA's doors alone (`jni` off: the JNI door's natives bind in one class
   loader a JVM, and Robolectric has one a sandbox).
+- `replay` (`youmo-replay`): the dump scripts of three layers replayed from a library — `engine` (EngineDump), `host`
+  (HostDump, the app's module files around a `HostCore`), `scene` (`> shot <facade/shots.json shot>` → SceneText) — so
+  every binding's test build runs the same ones. `check(root)` runs every case against its golden file (`parity/engine`,
+  `parity/host`, keyboard-scene's snapshots) and reports a line a case with its FNV-64 and a last line
+  `replay <n> cases, <m> failed`; a platform's test asserts 0. `root` is laid out as the repository (`FILES` lists what
+  it reads, for a device without a checkout). Where it runs: `cargo test` (CI's x86_64 core job and the arm64 one), the
+  JVM's `RustReplayTest` (`verifyCore`), Swift's `ios/tools/replay.sh` (CI's `swift_replay.yml` on a hosted Mac, when what
+  the replay reads changes); HarmonyOS's N-API has no host build, so its replay is checked on an emulator or phone, not in CI.
 - `scene` (`youmo-scene`): the keyboard's drawing engine, `lib/keyboard-scene` ported item for item
   (dev/design/xplat.md §3); `SceneText` byte for byte as Kotlin's on the snapshots.
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `engine-dump` over a directory of scripts too (the

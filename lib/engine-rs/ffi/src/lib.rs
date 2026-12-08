@@ -16,6 +16,7 @@ mod listener;
 mod mapped;
 mod owner;
 mod pack_door;
+mod replay_door;
 mod scene;
 mod settings_door;
 mod text;

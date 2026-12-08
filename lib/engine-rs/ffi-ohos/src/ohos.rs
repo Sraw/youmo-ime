@@ -451,6 +451,34 @@ pub fn scene_panics() -> u32 {
     scene::panics()
 }
 
+// the app's library carries this text, the test library not: harmony/hvigorfile.ts refuses a HAP without it
+#[cfg(not(feature = "replay"))]
+const NO_REPLAY: &str = "! replay needs the replay feature\n";
+
+/// youmo-replay's [layer] [script] over the files under [root]: its transcript.
+#[napi(catch_unwind)]
+pub fn replay(layer: String, script: String, root: String) -> String {
+    #[cfg(feature = "replay")]
+    return youmo_replay::replay(&layer, &script, Path::new(&root));
+    #[cfg(not(feature = "replay"))]
+    {
+        let _ = (layer, script, root);
+        NO_REPLAY.into()
+    }
+}
+
+/// Every replay case against its golden file under [root]; the report's last line counts those that failed.
+#[napi(catch_unwind)]
+pub fn replay_check(root: String) -> String {
+    #[cfg(feature = "replay")]
+    return youmo_replay::check(Path::new(&root));
+    #[cfg(not(feature = "replay"))]
+    {
+        let _ = root;
+        NO_REPLAY.into()
+    }
+}
+
 /// Reads the pack at [path] through as Android's import does (signature, manifest, every file's hash) and writes it to
 /// [out] STORED, to be mapped in place, whatever zip it came as: its version, for the app's import before it renames
 /// the pack into place. Trusts the release key alone.

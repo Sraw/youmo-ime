@@ -16,11 +16,16 @@ crate-type = ["cdylib", "lib"]
 youmo-typist = { path = "../typist" }
 youmo-pack = { path = "../pack" }
 youmo-scene = { path = "../scene" }
+youmo-replay = { path = "../replay", optional = true }
 
 # N-API is HarmonyOS's alone: the host's build and tests have none of it
 [target.'cfg(target_env = "ohos")'.dependencies]
 napi-ohos = { version = "1.2", default-features = false, features = ["napi8"] }
 napi-derive-ohos = "1.2"
+
+[features]
+# the consistency tests' replay, for a test HAP: never in the app's library
+replay = ["dep:youmo-replay"]
 
 [build-dependencies]
 # its link flags are added only when building for HarmonyOS (build.rs)
