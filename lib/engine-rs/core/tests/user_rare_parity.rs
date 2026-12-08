@@ -3,7 +3,7 @@
 
 //! 生僻字屏蔽 as the Kotlin engine holds it (`parity/user/rare.tsv`, recorded by ime-eval's UserRareParityTest from
 //! `rare-in.txt` over `rare-pinyin.data` and `rare-levels.data`): levels, grids, choices parsed, changed and
-//! written, and their gates, held to the Rust ones byte for byte.
+//! written, their gates, and the page's edits and searches, held to the Rust ones byte for byte.
 
 use std::fmt::Write;
 use std::path::PathBuf;
@@ -11,7 +11,8 @@ use youmo_engine::PinyinData;
 use youmo_engine::data::{CharLevels, Level};
 use youmo_engine::pinyin::syllables;
 use youmo_engine::user::rare_choice::Change;
-use youmo_engine::user::{RareChoice, RareGrid};
+use youmo_engine::user::rare_edits::{Found, Undo};
+use youmo_engine::user::{RareChoice, RareEdits, RareGrid};
 
 fn parity(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity/user").join(name)
@@ -99,6 +100,81 @@ fn choice(levels: &CharLevels, text: &str, changes: &str, probes: &[i32], out: &
     }
 }
 
+fn numbers(s: &str) -> Vec<usize> {
+    s.split(' ').filter(|n| !n.is_empty()).map(|n| n.parse().unwrap()).collect()
+}
+
+fn changed(c: &Change) -> String {
+    let sign = |held: bool| if held { "+" } else { "-" };
+    match *c {
+        Change::On(on) => format!("on{}", u8::from(on)),
+        Change::Group(level, held) => format!("g{}{}", level.name(), sign(held)),
+        Change::One(cp, held) => format!("o{cp:x}{}", sign(held)),
+        Change::Reset => "reset".into(),
+    }
+}
+
+fn found(f: Found) -> String {
+    match f {
+        Found::Cells(cells) => format!("cells {}", joined(cells, " ")),
+        Found::Common(cp) => format!("common {cp:x}"),
+        Found::NotOurs(cp) => format!("notOurs {cp:x}"),
+        Found::NoCell(cp, level) => format!("noCell {cp:x} {}", level.name()),
+    }
+}
+
+fn edits(data: &PinyinData, levels: &CharLevels, f: &[&str], out: &mut String) {
+    let m: i32 = f[1].parse().unwrap();
+    let grid = RareGrid::copy(levels, &data.char_readings, [], |cp| cp % m != 0);
+    let unshown = |s: &str| s.replace('¶', "\n").replace('→', "\t");
+    let mut e = RareEdits::new(RareChoice::parse(&unshown(f[2])));
+    let mut undos: Vec<Undo> = Vec::new();
+    for step in f[3].split(',') {
+        let mut did = "-".to_string();
+        let made = match step.as_bytes()[0] {
+            b'u' => {
+                if !undos.is_empty() {
+                    let k = step[1..].parse::<usize>().unwrap() % undos.len();
+                    did = e.undo(undos[k].clone()).to_string();
+                }
+                None
+            }
+            b'v' => {
+                let (sent, text) = step[1..].split_once(':').unwrap();
+                let sent = sent.parse::<usize>().unwrap().min(e.changes().len());
+                e.saved(&RareChoice::parse(&unshown(text)), sent, levels).unwrap();
+                None
+            }
+            b't' => {
+                let i = step[1..].parse::<usize>().unwrap() % grid.size();
+                Some(vec![Change::One(grid.chars[i], !e.held(&grid, i))])
+            }
+            b's' => {
+                let held = step.ends_with('+');
+                let cells = numbers(&step[1..step.len() - 1]);
+                Some(cells.iter().map(|i| Change::One(grid.chars[i % grid.size()], held)).collect())
+            }
+            _ => Some(vec![change(step)]),
+        };
+        if let Some(changes) = made {
+            match e.apply(changes, levels) {
+                // the switch is no step of its own
+                Ok(_) if step.starts_with("on") => {}
+                Ok(undo) => undos.push(undo),
+                Err(_) => did = "!".into(),
+            }
+        }
+        let held = e.held_in(&grid);
+        let file = if e.choice().newer { "newer".into() } else { shown(&e.choice().format()) };
+        let changes = joined(e.changes().iter().map(changed), ",");
+        writeln!(out, "e\t{step}\t{did}\t{file}\t{changes}\t{}\t{}", joined(held, " "), e.held_count(&grid)).unwrap();
+    }
+    let sorted = grid.sorted();
+    for q in &f[4..] {
+        writeln!(out, "q\t{q}\t{}", found(RareEdits::search(q, &grid, levels, &sorted))).unwrap();
+    }
+}
+
 #[test]
 fn rust_holds_rare_characters_as_kotlin_does() {
     let pinyin = std::fs::read(parity("rare-pinyin.data")).expect("parity/user/rare-pinyin.data");
@@ -118,6 +194,7 @@ fn rust_holds_rare_characters_as_kotlin_does() {
             }
             "G" => grid(&data, &levels, f[1].parse().unwrap(), &cps(f[2]), &f[3..], &mut actual),
             "C" => choice(&levels, &f[1].replace('¶', "\n").replace('→', "\t"), f[2], &cps(f[3]), &mut actual),
+            "E" => edits(&data, &levels, &f, &mut actual),
             _ => {}
         }
     }

@@ -4,7 +4,12 @@
     "pages/Settings",
     "pages/About",
     "pages/CustomPhrases",
+    "pages/CommonWords",
+    "pages/Layouts",
+    "pages/RareChars",
     "pages/WordList",
+    "pages/LearnedItems",
+    "pages/WordFiles",
     "ime/KeyboardPage"
   ]
 }

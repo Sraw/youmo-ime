@@ -180,6 +180,9 @@ export class SymbolStore {
   private readonly recentStore: SymbolPrefs | undefined;
   private readonly internal: SymbolPrefs | undefined;
   readonly recent: RecentItems = new RecentItems(RECENT_LIMIT);
+  // how many times what was learned was cleared, and how many this store knows of
+  private static clears: number = 0;
+  private known: number = SymbolStore.clears;
   private pickedId: string = '';
 
   /**
@@ -195,6 +198,7 @@ export class SymbolStore {
       store = new SymbolStore(undefined, undefined);
     }
     if (before !== undefined && !before.onDisk()) {
+      before.dropCleared();
       before.recent.storedWithTimes().forEach((t: [string, number]) => store.useAt(t[0], t[1], true));
       if (before.pickedId.length > 0) {
         store.pick(before.pickedId);
@@ -216,6 +220,26 @@ export class SymbolStore {
     return this.recentStore !== undefined;
   }
 
+  /** The recently used emptied on disk and, as each is next used, in every store open. */
+  static clear(files: (name: string) => SymbolPrefs): void {
+    SymbolStore.open(files).clearRecent();
+    SymbolStore.clears++;
+  }
+
+  // a clear emptied the disk's: this copy, which the next pick would write back, emptied too
+  private dropCleared(): void {
+    if (this.known !== SymbolStore.clears) {
+      this.known = SymbolStore.clears;
+      this.clearRecent();
+    }
+  }
+
+  // newest first
+  shown(habits: boolean): string[] {
+    this.dropCleared();
+    return this.recent.shown(habits);
+  }
+
   // RecentlyUsed.insert after PickerGridAdapter.insertRecent: a digit is not kept
   use(text: string, habits: boolean): void {
     this.useAt(text, Date.now(), habits);
@@ -225,10 +249,21 @@ export class SymbolStore {
     if (Array.from(text).length === 1 && /^[0-9０-９]$/.test(text)) {
       return;
     }
+    this.dropCleared();
     if (this.recent.use(text, at, habits)) {
-      this.recentStore?.save([[RECENT_TYPE, JSON.stringify(this.recent.stored())],
-        [RECENT_TYPE + TIMES, JSON.stringify(this.recent.storedTimes())]]);
+      this.saveRecent();
     }
+  }
+
+  // RecentlyUsed.clear: with what was learned
+  clearRecent(): void {
+    this.recent.load([], []);
+    this.saveRecent();
+  }
+
+  private saveRecent(): void {
+    this.recentStore?.save([[RECENT_TYPE, JSON.stringify(this.recent.stored())],
+      [RECENT_TYPE + TIMES, JSON.stringify(this.recent.storedTimes())]]);
   }
 
   picked(): string {

@@ -1313,7 +1313,7 @@ fn env(s: &Screen, compact: bool, split: bool, input: Input, height_dp: i32) -> 
     e
 }
 
-fn plain_theme() -> Rc<Theme> {
+pub(crate) fn plain_theme() -> Rc<Theme> {
     Rc::new(Theme {
         name: "check".into(),
         dark: false,

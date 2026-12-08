@@ -70,8 +70,9 @@ export class Engine {
    *  (back to as installed). False if there is nothing to clear yet (the learning not there before the first
    *  unlock); throws if the record could not be written. */
   clearLearned(all: boolean): boolean;
-  /** The user's custom phrases as formatPhrases wrote them (empty: none, the built-in ones alone). */
-  setPhrases(text: string): void;
+  /** The user's custom phrases as formatPhrases wrote them (empty: none, the built-in ones alone), 常用词 as
+   *  formatCommonWords did, and 生僻字屏蔽 as RareChars.updated did (empty: off). */
+  setAdditions(phrases: string, commonWords: string, rareChars: string): void;
   /** The user's words of kind ('added', 'learned', 'blocked') as the word page lists them. */
   userWords(kind: string): UserWord[];
   /** The reading the dictionary gives text, null when it has none (Android's pinyinOf). */
@@ -80,6 +81,21 @@ export class Engine {
   putWord(text: string, pinyin: string, block: boolean): WordPutting;
   /** Deletes words as listed of kind: added ones untypeable, learned forgotten, blocked shown again. How many were there. */
   removeWords(kind: string, words: UserWord[]): number;
+  /** What the user set on words, of list ('pins', 'no_predict', 'demoted', 'table_blocks'), as Android lists it. */
+  listItems(list: string): LearnedItem[];
+  /** Takes items as listed off list. How many were there. */
+  removeItems(list: string, items: LearnedItem[]): number;
+  /** Android's 导出: the whole user library as a learning backup into the file to. */
+  exportWords(to: string): Exported;
+  /** Imports from, which prepareImport wrote of the file named name and said holds words (undefined: a backup). One
+   *  that throws may have done part of it; importing it again does the rest. */
+  importPrepared(from: string, name: string, words: number | undefined): ImportDone;
+  /** 导入的词: the lists imported, the newest first, those with nothing left to undo left out. */
+  importBatches(): ImportBatch[];
+  /** 撤掉这批: batch as listed, the user's own words staying. How many went. */
+  dropImport(batch: ImportBatch): number;
+  /** 「用我的输入习惯」: off, nothing is learned and nothing learned is used, the blocks apart. An engine opens with it on. */
+  setUseHabits(on: boolean): void;
   /** True once the learning directory this engine opened without (not writable yet: el2 before the first unlock)
    *  can be written: close it and open another, which reads the learning there. */
   userDirReady(): boolean;
@@ -99,7 +115,52 @@ export interface CustomPhrase {
 /** The user's phrase file read as the engine reads it, turned-off ones too. */
 export function customPhrases(text: string): CustomPhrase[];
 
-/** phrases as the phrase file, for customPhrases and Engine.setPhrases. */
+/** A 常用词 as its page lists it: keys what it is typed by, the last on full pinyin's 26 keys alone with fullOnly. */
+export interface CommonWord {
+  text: string;
+  pinyin: string;
+  replacements: string[];
+  keys: string[];
+  fullOnly: boolean;
+}
+
+/** A line not imported, by number from 1, with its CommonWords.Problem. */
+export interface SkippedLine {
+  line: number;
+  text: string;
+  problem: string;
+}
+
+/** The list as it would be, and what came of the file; full the words without room. */
+export interface CommonImport {
+  list: CommonWord[];
+  added: number;
+  updated: number;
+  skipped: SkippedLine[];
+  full: string[];
+  /** How many lines and words in all; skipped and full have the first few. */
+  passed: number;
+}
+
+/** The user's common words file (8 MB, 20,000 lines at most) laid over list off the calling thread, its words' pinyin from
+ *  the pack in fd, as openRareChars takes it. Every fd is the caller's to close once this returns. */
+export function importCommonWords(fd: number, offset: number, length: number, list: CommonWord[], file: number): Promise<CommonImport>;
+
+/** A dialog's fields read: the word, or the CommonWords.Problem with them. */
+export interface CommonChecked {
+  word?: CommonWord | null;
+  problem: string;
+}
+
+/** The common words file's words; null for a later version's, which is not to be shown, nor saved over. */
+export function commonWords(text: string): CommonWord[] | null;
+
+export function checkCommonWord(text: string, pinyin: string, replacements: string[]): CommonChecked;
+
+/** list as the common words file, the lines file has that are not words kept. Throws for a later version's. */
+export function formatCommonWords(list: CommonWord[], file: string): string;
+
+/** phrases as the phrase file, for customPhrases and Engine.setAdditions. */
 export function formatPhrases(phrases: CustomPhrase[]): string;
 
 /** Whether key may be a phrase's key: letters alone. */
@@ -117,6 +178,21 @@ export interface UserWord {
   table: string;
 }
 
+/** A word the user pinned, put back (往后排) or blocked under keys, or a prediction off after prev (empty: a whole phrase,
+ *  off everywhere); form and scheme name the keyboard the keys (shown as the user reads them) are typed on, old one no
+ *  longer read. */
+export interface LearnedItem {
+  text: string;
+  reading: string;
+  prev: string;
+  kind: string;
+  keys: string;
+  shown: string;
+  form: string;
+  scheme: string;
+  old: boolean;
+}
+
 /** What Engine.putWord did: outcome 'put' (pinyin the one used), 'unknown' (no reading found) or 'invalid'. */
 export interface WordPutting {
   outcome: string;
@@ -125,6 +201,61 @@ export interface WordPutting {
 
 /** Whether pinyin reads text, a syllable a character. */
 export function wordReads(text: string, pinyin: string): boolean;
+
+/** A list imported: day days since the epoch, left words not the user's yet. */
+export interface ImportBatch {
+  id: number;
+  file: string;
+  day: number;
+  left: number;
+}
+
+/** An export made: install this install's id, as prepareImport gives a backup's; empty when the library had nothing in
+ *  it. */
+export interface Exported {
+  install: string;
+  empty: boolean;
+}
+
+/** What Engine.importPrepared did: outcome 'words' with the counts, 'restored' (a backup merged in), 'unsaved' (some
+ *  of it in memory alone: open another engine before importing it again), 'full' (no room with those imported before)
+ *  or 'gone' (no such file). */
+export interface ImportDone {
+  outcome: string;
+  imported: number;
+  added: number;
+  blocked: number;
+  unread: number;
+}
+
+/** A word list's layout by DictionaryFormat.Detected's names; charset empty for UTF-8. */
+export interface PickedList {
+  rime: boolean;
+  charset: string;
+  pinyinFirst: boolean;
+  reading: string;
+  weight: string;
+  words: number;
+  textOnly: number;
+  unread: number;
+}
+
+/** What prepareImport found: outcome 'backup' (made then by that install, 0 and '' for an older build's), 'words' with
+ *  how many, or 'refused' with the reason: a DictionaryFormat.Reason's name, 'BACKUP' (not a whole backup), 'WORDS' (too
+ *  many) or 'IO' with the message. */
+export interface PickedFile {
+  outcome: string;
+  reason: string;
+  message: string;
+  made: number;
+  install: string;
+  words: number;
+  list?: PickedList | null;
+}
+
+/** Reads the picked file in fd, named name, through off this thread and writes out for Engine.importPrepared; refused,
+ *  there is nothing at out. fd stays open until it settles, the caller's to close. */
+export function prepareImport(fd: number, name: string, out: string): Promise<PickedFile>;
 
 /** Reads the pack at path through as Android's import does (signature, manifest, every file's hash), writes it to out
  *  STORED (to be mapped in place) whatever zip it came as, and returns its version; throws saying why not, nothing
@@ -194,6 +325,8 @@ export class SceneLayout {
   keyLists(caps: boolean): KeyList[];
   /** Its keys' corners with no setting of the user's, as the env's `marks`; null for a layout not read. */
   marks(punctuation: Record<string, string>): string | null;
+  /** A layout of the user's, its file's text, what it includes the app's. */
+  static user(text: string): SceneLayout;
 }
 
 /** A named key's built-in long-press list: each item's text and how it types (`key`, `as-is`, `keypad:<digit>`,
@@ -249,8 +382,125 @@ export function scenePopup(theme: SceneTheme, envJson: string, measurer: SceneMe
 
 /** The scene calls that panicked so far, caught and answered as refusals; each went to hilog with its place and trace. */
 export function scenePanics(): number;
+
+export interface RareGroup {
+  level: string;
+  total: number;
+  held: number;
+  /** Characters with no reading, so no cell. */
+  unread: number;
+  undrawn: number;
+}
+
+export interface RareState {
+  on: boolean;
+  newer: boolean;
+  held: number;
+  canUndo: boolean;
+  changes: number;
+  groups: RareGroup[];
+}
+
+/** cell -1 on a letter's row (title the letter) and a group's (level and how many, title empty). */
+export interface RareRow {
+  cell: number;
+  title: string;
+  level: string;
+  count: number;
+}
+
+/** kind 'rows', or what the character pasted (text) is: 'common', 'notOurs', 'noCell' (held with level). */
+export interface RareFound {
+  kind: string;
+  text: string;
+  level: string;
+  rows: RareRow[];
+}
+
+export interface RareCell {
+  text: string;
+  readings: string[];
+}
+
+/** 生僻字屏蔽's page; every change throws for a later version's file. */
+export class RareChars {
+  state(): RareState;
+  /** Every cell's character, by its number, then samples that are no cell. */
+  chars(): string[];
+  /** Those of chars the phone has no glyph for, left out from here on. */
+  setUndrawn(cells: number[]): void;
+  samples(level: string): string[];
+  rows(level: string): RareRow[];
+  search(query: string): RareFound;
+  cell(i: number): RareCell | null;
+  held(i: number): boolean;
+  /** The characters of text held, each once. */
+  heldIn(text: string): string[];
+  /** Not a step undo takes back. */
+  setOn(on: boolean): void;
+  set(cells: number[], held: boolean): void;
+  /** A group's box pressed: all held, or none where all were. */
+  checkGroup(level: string): void;
+  reset(): void;
+  /** The last step taken back; false where there is none. */
+  undo(): boolean;
+  /** The changes not saved laid over file, the file as it is now; no undo past it. Throws for a later version's. */
+  updated(file: string): string;
+  /** file was written with the first sent changes; no undo past it. */
+  saved(file: string, sent: number): void;
+}
+
+/** 生僻字屏蔽's page over its file's text and the pack, as Opener.within takes them, off the calling thread; null where
+ *  the levels do not read. Every fd is the caller's to close once this returns. */
+export function openRareChars(fd: number, offset: number, length: number, lent: LentFile[], text: string): Promise<RareChars | null>;
+
 /** youmo-replay's script of a layer (engine, host, scene) over files laid out as the repository under root; a
  *  library built without the `replay` feature answers a `!` line. */
 export function replay(layer: string, script: string, root: string): string;
 /** Every replay case against its golden file; the last line reads `replay <n> cases, <m> failed`. */
 export function replayCheck(root: string): string;
+
+export interface LayoutFinding {
+  line: number;
+  key: string;
+  args: string[];
+}
+
+/** A thumbnail's key: its sides as shares of the board; kind letter, space, enter or function. */
+export interface LayoutCell {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  kind: string;
+}
+
+/** problems empty: drawn; basedOn the app's board drawn in its place where not. */
+export interface UserLayout {
+  id: string;
+  name: string;
+  family: string;
+  basedOn?: string | null;
+  problems: LayoutFinding[];
+  author?: string | null;
+  version?: string | null;
+  license?: string | null;
+  description?: string | null;
+  cells: LayoutCell[];
+}
+
+export interface LayoutReport {
+  errors: LayoutFinding[];
+  warnings: LayoutFinding[];
+  family?: string | null;
+  ims: string[];
+  commits: string[];
+}
+
+/** The app's board id as its file's text, null for none. */
+export function builtInLayout(id: string): string | null;
+/** The layout of the user's file's text; null where it does not read. */
+export function readLayout(text: string): UserLayout | null;
+/** text checked off the calling thread, every scene of it built: as an import (strict), or as one already taken. theme a
+ *  theme's text, told of the keys it leaves blank (dark: in its dark colours). */
+export function checkLayout(text: string, theme: string, dark: boolean, strict: boolean): Promise<LayoutReport>;

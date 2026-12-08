@@ -553,7 +553,7 @@ impl<'d> Engines<'d> {
 }
 
 /// `Kinds.shownKeys`: a grouped keyboard's keys as its letters, zhuyin's as symbols and tone marks, others as stored.
-fn shown_keys(code: &Code) -> String {
+pub fn shown_keys(code: &Code) -> String {
     if code.kind == u16s(kinds::ZHUYIN_NINE) {
         return zhuyin_shown(&code.keys, " ");
     }

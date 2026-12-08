@@ -117,7 +117,7 @@ pub struct Lexicon<'d> {
 }
 
 impl<'d> Lexicon<'d> {
-    /// [on_error]: told an edit the additions' save refused.
+    /// [on_error]: told an edit the additions' save refused, and a list not read or written.
     pub fn new(
         assets: Rc<EngineAssets<'d>>,
         files: Option<Arc<dyn UserFiles>>,
@@ -125,11 +125,11 @@ impl<'d> Lexicon<'d> {
         on_error: super::learner::OnError,
     ) -> Self {
         Lexicon {
-            on_error,
+            on_error: on_error.clone(),
             assets,
             files: files.clone(),
             english_blocks: None,
-            lists: WordLists::new(files, Arc::new(|_| {})),
+            lists: WordLists::new(files, on_error),
             additions,
             main: Rc::default(),
             main_made: false,
@@ -226,10 +226,8 @@ impl<'d> Lexicon<'d> {
 
     /// `englishBlocks`: English's blocked words, read at first need.
     pub fn english_blocks(&mut self) -> Rc<RefCell<EnglishBlocks>> {
-        let files = self.files.clone();
-        self.english_blocks
-            .get_or_insert_with(|| Rc::new(RefCell::new(EnglishBlocks::new(files, Arc::new(|_| {})))))
-            .clone()
+        let (files, on_error) = (self.files.clone(), self.on_error.clone());
+        self.english_blocks.get_or_insert_with(|| Rc::new(RefCell::new(EnglishBlocks::new(files, on_error)))).clone()
     }
 
     fn model(&mut self) -> UserModel<'d> {
@@ -443,12 +441,8 @@ impl<'d> Lexicon<'d> {
         let new = self.list_blocked(entries);
         self.user(learner);
         self.block_homes(entries);
-        let mut texts: Vec<Text> = Vec::new();
-        for e in entries {
-            if !texts.contains(&e.text) {
-                texts.push(e.text.clone());
-            }
-        }
+        let mut seen: HashSet<&Text> = HashSet::new();
+        let texts: Vec<Text> = entries.iter().filter(|e| seen.insert(&e.text)).map(|e| e.text.clone()).collect();
         learner.unpin_everywhere(&texts);
         new
     }

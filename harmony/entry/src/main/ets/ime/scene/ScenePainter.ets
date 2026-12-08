@@ -5,8 +5,9 @@
 import { LengthMetricsUnit } from '@kit.ArkUI';
 import { image } from '@kit.ImageKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { SceneSize } from 'libyoumo_ohos.so';
 import {
-  Box, FillOp, GradientOp, IconOp, InnerShadowOp, NineSliceOp, Op, PathStep, PictureOp, RippleOp, ShadowOp, Shape,
+  Box, FillOp, GradientOp, IconOp, InnerShadowOp, Lacking, NineSliceOp, Op, PathStep, PictureOp, RippleOp, ShadowOp, Shape,
   StickerOp, StrokeOp, TextOp
 } from './SceneBytes';
 
@@ -52,6 +53,28 @@ export function font(weight: number, size: number, family: string): string {
 }
 
 /** A theme's image decoded, with its size in px. */
+// a text the engine asks the size of, as [c] draws it
+export function measured(c: CanvasRenderingContext2D, t: Lacking, family: string): SceneSize {
+  c.font = font(t.weight, t.size, family);
+  c.letterSpacing = `${t.letterSpacing * t.size}px`;
+  const m = c.measureText(t.text);
+  const size: SceneSize = {
+    text: t.text,
+    font: t.font,
+    weight: t.weight,
+    size: t.size,
+    letterSpacing: t.letterSpacing,
+    advance: m.width,
+    inkLeft: -m.actualBoundingBoxLeft,
+    inkTop: -m.actualBoundingBoxAscent,
+    inkRight: m.actualBoundingBoxRight,
+    inkBottom: m.actualBoundingBoxDescent,
+    top: -m.fontBoundingBoxAscent,
+    bottom: m.fontBoundingBoxDescent
+  };
+  return size;
+}
+
 export interface Picture {
   image: image.PixelMap;
   width: number;

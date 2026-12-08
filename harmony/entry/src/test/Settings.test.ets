@@ -1,13 +1,15 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
+import { FULL, NINE_KEYS, PINYIN_KEYBOARD } from '../main/ets/common/Layouts';
 import {
-  CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, clearLearnedFor, clearRequest, clearStatus, clearToDo, DARK_THEME, DISABLED, ENABLED,
-  FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HAPTIC, LIGHT_THEME, NORMAL_THEME, FULL, NINE_KEYS,
-  PINYIN_KEYBOARD, PHRASES_GEN, NO_FILE, PrefsFiles, DataFiles, Settings, SettingsStore, SOUND, ThemeChoice, fuzzyOf, themeChoices, Writer
+  CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, clearAsk, clearLearnedFor, clearMessage, clearRequest, clearsAll, clearStatus,
+  clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HAPTIC, LIGHT_THEME,
+  NORMAL_THEME, PHRASES_GEN, NO_FILE, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, SOUND, ThemeChoice, fuzzyOf,
+  themeChoices, USE_HABITS, Writer
 } from '../main/ets/common/Settings';
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
 import { PHRASES } from '../main/ets/common/Phrases';
-import { WORDS } from '../main/ets/common/Words';
+import { WORD_OPS, WORDS, WORDS_ANSWERED, WORDS_ASKED } from '../main/ets/common/Words';
 
 function settingsOf(values: Map<string, preferences.ValueType>): Settings {
   const get: Getter = (key: string, fallback: preferences.ValueType) => values.get(key) ?? fallback;
@@ -15,13 +17,13 @@ function settingsOf(values: Map<string, preferences.ValueType>): Settings {
 }
 
 // what is on disk, each file's keys by its group and name
-class Disk {
+export class Disk {
   readonly files: Map<string, Map<string, preferences.ValueType>> = new Map();
   // the data directory's files
   readonly folder: Map<string, string> = new Map();
 }
 
-class CodedError extends Error {
+export class CodedError extends Error {
   code: number | string;
 
   constructor(code: number | string) {
@@ -32,7 +34,7 @@ class CodedError extends Error {
 
 // one process as @kit.ArkData's preferences have it: a cached copy of each file it opened, a put into that copy at
 // once, and a flush (here when the test says) writing the whole copy back
-class Process implements PrefsFiles, DataFiles {
+export class Process implements PrefsFiles, DataFiles {
   private readonly disk: Disk;
   private readonly copies: Map<string, Map<string, preferences.ValueType>> = new Map();
   private pending: (() => void)[] = [];
@@ -48,6 +50,8 @@ class Process implements PrefsFiles, DataFiles {
   dataFound: boolean = true;
   // a flush at once, not when the test says
   instant: boolean = false;
+  // keys read of the app's file before it loads
+  lateKeys: number = 0;
 
   constructor(disk: Disk) {
     this.disk = disk;
@@ -74,7 +78,13 @@ class Process implements PrefsFiles, DataFiles {
       this.copies.delete(`${group ?? ''}/${file}`);
     }
     const copy = this.copyOf(file, group);
-    return (key: string, fallback: preferences.ValueType) => copy.get(key) ?? fallback;
+    return (key: string, fallback: preferences.ValueType) => {
+      if (fresh && file === 'settings' && this.lateKeys > 0) {
+        this.lateKeys--;
+        return fallback;
+      }
+      return copy.get(key) ?? fallback;
+    };
   }
 
   put(file: string, group: string | undefined, key: string, value: preferences.ValueType): Promise<void> {
@@ -115,6 +125,18 @@ class Process implements PrefsFiles, DataFiles {
     this.disk.folder.set(name, text);
   }
 
+  path(name: string): string {
+    return name;
+  }
+
+  remove(name: string): void {
+    this.disk.folder.delete(name);
+  }
+
+  list(): string[] {
+    return Array.from(this.disk.folder.keys());
+  }
+
   ready(): boolean {
     return this.dataFound;
   }
@@ -124,6 +146,11 @@ class Process implements PrefsFiles, DataFiles {
     this.pending = [];
     pending.forEach((f: () => void) => f());
   }
+}
+
+// a process that has read nothing yet
+function unseen(): SeenFiles {
+  return new SeenFiles(new Process(new Disk()));
 }
 
 export default function settingsTest() {
@@ -137,6 +164,8 @@ export default function settingsTest() {
       expect(s.darkTheme.value()).assertEqual('pixel#dark');
       expect(s.normalTheme.value()).assertEqual('pixel#dark');
       expect(s.fuzzy.length).assertEqual(0);
+      expect(s.useHabits).assertTrue();
+      expect(settingsOf(new Map([[USE_HABITS, false]])).useHabits).assertFalse();
     });
 
     it('the_theme_follows_the_system_or_is_the_one_chosen', 0, () => {
@@ -238,8 +267,8 @@ export default function settingsTest() {
       const disk = new Disk();
       const appSide = new Process(disk);
       const imeSide = new Process(disk);
-      const app = new SettingsStore(appSide, Writer.APP, appSide);
-      const ime = new SettingsStore(imeSide, Writer.KEYBOARD, imeSide);
+      const app = new SettingsStore(appSide, Writer.APP, appSide, unseen());
+      const ime = new SettingsStore(imeSide, Writer.KEYBOARD, imeSide, unseen());
       app.read();
       app.put(CLEAR_ASKED, 'r1');
       appSide.flush();
@@ -262,12 +291,12 @@ export default function settingsTest() {
     it('a_file_that_does_not_read_is_told_from_an_empty_one', 0, () => {
       const disk = new Disk();
       const appSide = new Process(disk);
-      const app = new SettingsStore(appSide, Writer.APP, appSide);
+      const app = new SettingsStore(appSide, Writer.APP, appSide, unseen());
       app.read();
       app.put(PHRASES, 'dz,1=北京');
       appSide.flush();
       const reader = new Process(disk);
-      const page = new SettingsStore(reader, Writer.APP, reader);
+      const page = new SettingsStore(reader, Writer.APP, reader, unseen());
       // the keyboard's file being flushed: the app's own keys still read, the keyboard's are not known
       reader.unreadable = ['settings-ime'];
       const half = page.read();
@@ -277,7 +306,7 @@ export default function settingsTest() {
       // the app's: nothing known, which a page must not save over
       const kb = new Process(disk);
       kb.unreadable = ['settings'];
-      const none = new SettingsStore(kb, Writer.KEYBOARD, kb).read();
+      const none = new SettingsStore(kb, Writer.KEYBOARD, kb, unseen()).read();
       expect(none.appOk).assertFalse();
       expect(none.phrases).assertEqual('');
       reader.unreadable = [];
@@ -290,17 +319,17 @@ export default function settingsTest() {
       disk.files.set('group.youmo/settings', new Map<string, preferences.ValueType>([[PHRASES, 'dz,1=北京']]));
       const kbSide = new Process(disk);
       // not moved yet: the old key reads
-      expect(new SettingsStore(kbSide, Writer.KEYBOARD, kbSide).read().phrases).assertEqual('dz,1=北京');
+      expect(new SettingsStore(kbSide, Writer.KEYBOARD, kbSide, unseen()).read().phrases).assertEqual('dz,1=北京');
       const appSide = new Process(disk);
       appSide.instant = true;
-      const app = new SettingsStore(appSide, Writer.APP, appSide);
+      const app = new SettingsStore(appSide, Writer.APP, appSide, unseen());
       await app.migrate();
       expect(disk.folder.get('custom_phrases.txt')).assertEqual('dz,1=北京');
       const moved = disk.files.get('group.youmo/settings');
       expect(moved?.get(PHRASES)).assertEqual('');
       expect((moved?.get(PHRASES_GEN) as number) > 0).assertTrue();
-      const after = new SettingsStore(kbSide, Writer.KEYBOARD, kbSide).read();
-      expect(after.appOk).assertTrue();
+      const after = new SettingsStore(kbSide, Writer.KEYBOARD, kbSide, unseen()).read();
+      expect(after.phrasesOk).assertTrue();
       expect(after.phrases).assertEqual('dz,1=北京');
       // moved once: nothing written again
       const puts = appSide.puts;
@@ -312,12 +341,12 @@ export default function settingsTest() {
     it('an_unchanged_generation_is_not_read_again', 0, () => {
       const disk = new Disk();
       const appSide = new Process(disk);
-      const app = new SettingsStore(appSide, Writer.APP, appSide);
+      const app = new SettingsStore(appSide, Writer.APP, appSide, unseen());
       app.read();
       app.put(PHRASES, 'a,1=甲');
       appSide.flush();
       const kbSide = new Process(disk);
-      const kb = new SettingsStore(kbSide, Writer.KEYBOARD, kbSide);
+      const kb = new SettingsStore(kbSide, Writer.KEYBOARD, kbSide, unseen());
       kb.read();
       expect(kb.read().phrases).assertEqual('a,1=甲');
       expect(kbSide.reads).assertEqual(1);
@@ -334,25 +363,27 @@ export default function settingsTest() {
     it('a_text_file_that_does_not_read_is_its_preferences_not_read_and_is_tried_again', 0, () => {
       const disk = new Disk();
       const appSide = new Process(disk);
-      const app = new SettingsStore(appSide, Writer.APP, appSide);
+      const app = new SettingsStore(appSide, Writer.APP, appSide, unseen());
       app.read();
       app.put(PHRASES, 'a,1=甲');
       appSide.flush();
       const kbSide = new Process(disk);
-      const kb = new SettingsStore(kbSide, Writer.KEYBOARD, kbSide);
+      const kb = new SettingsStore(kbSide, Writer.KEYBOARD, kbSide, unseen());
       kbSide.unreadableData = ['custom_phrases.txt'];
       const bad = kb.read();
-      expect(bad.appOk).assertFalse();
+      expect(bad.phrasesOk).assertFalse();
+      // the preferences did read
+      expect(bad.appOk).assertTrue();
       expect(bad.phrases).assertEqual('');
       kbSide.unreadableData = [];
       const good = kb.read();
-      expect(good.appOk).assertTrue();
+      expect(good.phrasesOk).assertTrue();
       expect(good.phrases).assertEqual('a,1=甲');
       // the lists are the keyboard's
       kb.put(WORDS, '{"at":1}');
       kbSide.flush();
       const pageSide = new Process(disk);
-      const page = new SettingsStore(pageSide, Writer.APP, pageSide);
+      const page = new SettingsStore(pageSide, Writer.APP, pageSide, unseen());
       pageSide.unreadableData = ['words.json'];
       const half = page.read();
       expect(half.appOk).assertTrue();
@@ -365,19 +396,19 @@ export default function settingsTest() {
       const disk = new Disk();
       const appSide = new Process(disk);
       appSide.instant = true;
-      const app = new SettingsStore(appSide, Writer.APP, appSide);
+      const app = new SettingsStore(appSide, Writer.APP, appSide, unseen());
       app.read();
       await app.put(PHRASES, 'a,1=甲');
       // there but not readable for now: never started over
       const otherSide = new Process(disk);
       otherSide.instant = true;
-      const other = new SettingsStore(otherSide, Writer.APP, otherSide);
+      const other = new SettingsStore(otherSide, Writer.APP, otherSide, unseen());
       otherSide.unreadableData = ['custom_phrases.txt'];
       const unread = other.read();
-      expect(unread.appOk).assertFalse();
+      expect(unread.phrasesOk).assertFalse();
       expect(unread.phrasesGone).assertFalse();
       let refused = false;
-      await other.restartPhrases().catch(() => {
+      await other.restartText(PHRASES).catch(() => {
         refused = true;
       });
       expect(refused).assertTrue();
@@ -387,20 +418,20 @@ export default function settingsTest() {
       disk.folder.delete('custom_phrases.txt');
       const afterSide = new Process(disk);
       afterSide.instant = true;
-      const after = new SettingsStore(afterSide, Writer.APP, afterSide);
+      const after = new SettingsStore(afterSide, Writer.APP, afterSide, unseen());
       const lost = after.read();
-      expect(lost.appOk).assertFalse();
+      expect(lost.phrasesOk).assertFalse();
       expect(lost.phrasesGone).assertTrue();
-      expect(after.read().appOk).assertFalse();
-      await after.restartPhrases();
+      expect(after.read().phrasesOk).assertFalse();
+      await after.restartText(PHRASES);
       const anew = after.read();
-      expect(anew.appOk).assertTrue();
+      expect(anew.phrasesOk).assertTrue();
       expect(anew.phrasesGone).assertFalse();
       expect(anew.phrases).assertEqual('');
       // a second start over finds the file there and leaves it
       await after.put(PHRASES, 'b,1=乙');
       refused = false;
-      await after.restartPhrases().catch(() => {
+      await after.restartText(PHRASES).catch(() => {
         refused = true;
       });
       expect(refused).assertTrue();
@@ -412,7 +443,7 @@ export default function settingsTest() {
       const disk = new Disk();
       const kbSide = new Process(disk);
       kbSide.dataFound = false;
-      const kb = new SettingsStore(kbSide, Writer.KEYBOARD, kbSide);
+      const kb = new SettingsStore(kbSide, Writer.KEYBOARD, kbSide, unseen());
       kb.read();
       expect(kb.dataReady).assertFalse();
       let refused = false;
@@ -427,8 +458,8 @@ export default function settingsTest() {
 
     it('a_process_writes_only_its_own_keys', 0, async (done: Function) => {
       const disk = new Disk();
-      const app = new SettingsStore(new Process(disk), Writer.APP, new Process(disk));
-      const ime = new SettingsStore(new Process(disk), Writer.KEYBOARD, new Process(disk));
+      const app = new SettingsStore(new Process(disk), Writer.APP, new Process(disk), unseen());
+      const ime = new SettingsStore(new Process(disk), Writer.KEYBOARD, new Process(disk), unseen());
       let refused = 0;
       await app.put(CLEAR_DONE, 'r1').catch(() => refused++);
       await ime.put(FUZZY, '[]').catch(() => refused++);
@@ -439,29 +470,29 @@ export default function settingsTest() {
     it('a_change_made_before_the_last_is_flushed_builds_on_it', 0, () => {
       const disk = new Disk();
       const appSide = new Process(disk);
-      const app = new SettingsStore(appSide, Writer.APP, appSide);
+      const app = new SettingsStore(appSide, Writer.APP, appSide, unseen());
       app.put(FUZZY, JSON.stringify(fuzzyToggled(app.read().fuzzy, 'L_N', true)));
       app.put(FUZZY, JSON.stringify(fuzzyToggled(app.read().fuzzy, 'Z_ZH', true)));
       appSide.flush();
-      expect(new SettingsStore(new Process(disk), Writer.KEYBOARD, new Process(disk)).read().fuzzy.join(',')).assertEqual('L_N,Z_ZH');
+      expect(new SettingsStore(new Process(disk), Writer.KEYBOARD, new Process(disk), unseen()).read().fuzzy.join(',')).assertEqual('L_N,Z_ZH');
     });
 
     it('a_group_not_open_yet_is_tried_again_and_a_profile_without_it_is_final', 0, () => {
       const disk = new Disk();
       const appSide = new Process(disk);
-      new SettingsStore(appSide, Writer.APP, appSide).put(FUZZY, '["L_N"]');
+      new SettingsStore(appSide, Writer.APP, appSide, unseen()).put(FUZZY, '["L_N"]');
       appSide.flush();
       const imeSide = new Process(disk);
       // before the first unlock
       imeSide.groupFails = 13900001;
-      const ime = new SettingsStore(imeSide, Writer.KEYBOARD, imeSide);
+      const ime = new SettingsStore(imeSide, Writer.KEYBOARD, imeSide, unseen());
       expect(ime.read().fuzzy.length).assertEqual(0);
       imeSide.groupFails = 0;
       expect(ime.read().fuzzy.join(',')).assertEqual('L_N');
       expect(ime.shared).assertTrue();
       const lone = new Process(disk);
       lone.groupFails = 15501002;
-      const none = new SettingsStore(lone, Writer.APP, lone);
+      const none = new SettingsStore(lone, Writer.APP, lone, unseen());
       expect(none.shared).assertFalse();
       lone.groupFails = 0;
       expect(none.shared).assertFalse();
@@ -469,7 +500,7 @@ export default function settingsTest() {
       // as the emulator throws it
       const spelt = new Process(disk);
       spelt.groupFails = '15501002';
-      expect(new SettingsStore(spelt, Writer.APP, spelt).shared).assertFalse();
+      expect(new SettingsStore(spelt, Writer.APP, spelt, unseen()).shared).assertFalse();
     });
 
     it('a_clear_is_written_done_only_where_the_engine_cleared', 0, () => {
@@ -488,7 +519,7 @@ export default function settingsTest() {
       expect(s.clearDone).assertEqual('');
       expect(clearStatus(s, true)).assertEqual('没清掉：学到的词现在打不开，下次打开键盘时再试');
       const writes = clearLearnedFor(s, () => true, () => { clears++; return true; }, 7);
-      expect(JSON.stringify(writes)).assertEqual(JSON.stringify([[CLEARED_AT, 7], [CLEAR_DONE, 'r1']]));
+      expect(JSON.stringify(writes)).assertEqual(JSON.stringify([[CLEARED_AT, 7], [CLEAR_DONE, 'r1'], [WORDS_ANSWERED, '']]));
       expect(s.clearDone).assertEqual('r1');
       expect(clearLearnedFor(s, () => true, () => { clears++; return true; }, 9).length).assertEqual(0);
       expect(clears).assertEqual(2);
@@ -519,15 +550,103 @@ export default function settingsTest() {
       const s = new Settings();
       expect(clearToDo(s)).assertEqual('');
       // done while the clock ran ahead, asked again after it was set back
-      s.clearDone = clearRequest(5000, 0.5);
-      s.clearAsked = clearRequest(1000, 0.25);
+      s.clearDone = clearRequest(5000, 0.5, 0, false);
+      s.clearAsked = clearRequest(1000, 0.25, 0, false);
       expect(clearToDo(s)).assertEqual(s.clearAsked);
       expect(clearStatus(s, true)).assertEqual('下次打开键盘时清空');
       s.clearDone = s.clearAsked;
       expect(clearToDo(s)).assertEqual('');
-      expect(clearRequest(1000, 0.25) === clearRequest(1000, 0.75)).assertFalse();
+      expect(clearRequest(1000, 0.25, 0, false) === clearRequest(1000, 0.75, 0, false)).assertFalse();
       expect(clearStatus(s, false).length > 0).assertTrue();
       expect(clearStatus(s, false) === clearStatus(s, true)).assertFalse();
+    });
+
+    it('clearing_all_is_asked_only_of_files_read_and_words_listed_and_drops_what_is_queued', 0, () => {
+      const s = new Settings();
+      s.wordsGen = 7;
+      // neither file, then one of them, read
+      expect(clearAsk(s, true, 5, 0.5, false, false).length).assertEqual(0);
+      s.appOk = true;
+      expect(clearAsk(s, true, 5, 0.5, false, false).length).assertEqual(0);
+      expect(clearAsk(s, false, 5, 0.5, false, false).length).assertEqual(0);
+      s.imeOk = true;
+      const keys = (w: [string, preferences.ValueType]) => w[0];
+      const all = clearAsk(s, true, 5, 0.5, false, false);
+      expect(all.map(keys).join(',')).assertEqual(`${WORD_OPS},${WORDS_ASKED},${CLEAR_ASKED}`);
+      expect(all[0][1] as string).assertEqual('');
+      expect(clearsAll(all[2][1] as string)).assertTrue();
+      // the plain one leaves the user's words, so the queued adds too
+      const plain = clearAsk(s, false, 5, 0.5, false, false);
+      expect(plain.map(keys).join(',')).assertEqual(`${WORDS_ASKED},${CLEAR_ASKED}`);
+      expect(clearsAll(plain[1][1] as string)).assertFalse();
+      // never listed: what it takes cannot be said
+      s.wordsGen = 0;
+      expect(clearAsk(s, true, 5, 0.5, false, false).length).assertEqual(0);
+      expect(clearAsk(s, false, 5, 0.5, false, false).length).assertEqual(2);
+      expect(clearMessage(true).startsWith('回到刚装好')).assertTrue();
+      expect(clearMessage(true).includes('手动加的词、导入的词\n· 固定、往后排、屏蔽、不再联想\n\n留下：\n· 自定义短语')).assertTrue();
+      expect(clearMessage(false).includes('留下：\n· 手动加的词')).assertTrue();
+    });
+
+    it('the_keyboard_clears_all_only_where_asked_and_the_request_stays_till_it_did', 0, () => {
+      const s = new Settings();
+      s.wordsGen = 7;
+      const how: boolean[] = [];
+      const clear = (all: boolean) => {
+        how.push(all);
+        return true;
+      };
+      s.clearAsked = clearRequest(5, 0.5, 7, false);
+      clearLearnedFor(s, () => true, clear, 9);
+      s.clearAsked = clearRequest(6, 0.5, 7, true);
+      expect(clearStatus(s, true)).assertEqual('下次打开键盘时全部清空');
+      clearLearnedFor(s, () => false, clear, 9);
+      // not cleared: still to do, so the words asked after it wait (Typing.settle)
+      expect(clearsAll(clearToDo(s))).assertTrue();
+      clearLearnedFor(s, () => true, clear, 9);
+      expect(clearsAll(clearToDo(s))).assertFalse();
+      expect(how.join(',')).assertEqual('false,true');
+    });
+
+    it('a_file_is_not_called_seen_before_its_mark_is_on_the_disk', 0, async () => {
+      const disk = new Disk();
+      const own = new Process(new Disk());
+      const side = new Process(disk);
+      const app = new SettingsStore(side, Writer.APP, side, new SeenFiles(own));
+      app.put(FUZZY, '["L_N"]');
+      expect(app.read().fuzzy.join()).assertEqual('L_N');
+      // killed before the flush
+      const again = new Process(disk);
+      expect(new SettingsStore(again, Writer.APP, again, new SeenFiles(own)).read().appOk).assertTrue();
+      side.flush();
+      await Promise.resolve();
+      await Promise.resolve();
+      // once it is, one that reads empty did not load
+      const empty = new Process(new Disk());
+      expect(new SettingsStore(empty, Writer.APP, empty, new SeenFiles(own)).read().appOk).assertFalse();
+    });
+
+    it('a_request_whose_done_mark_was_lost_with_the_keyboards_file_clears_nothing', 0, () => {
+      // asked and done long ago; the keyboard's file then reads empty
+      const s = new Settings();
+      s.clearAsked = clearRequest(5, 0.5, 7, true);
+      let clears = 0;
+      const clear = () => {
+        clears++;
+        return true;
+      };
+      const writes = clearLearnedFor(s, () => true, clear, 9);
+      expect(JSON.stringify(writes)).assertEqual(JSON.stringify([[CLEAR_NOT, `${s.clearAsked}|lost`], [CLEAR_DONE, s.clearAsked]]));
+      expect(clearStatus(s, true)).assertEqual('没清掉：键盘的记录丢了，要清就再点一次');
+      // the lists made anew since: it stays given up
+      s.wordsGen = 100;
+      expect(clearLearnedFor(s, () => true, clear, 10).length).assertEqual(0);
+      expect(clears).assertEqual(0);
+      // asked again: done
+      s.clearAsked = clearRequest(11, 0.5, 100, true);
+      clearLearnedFor(s, () => true, clear, 12);
+      expect(clears).assertEqual(1);
+      expect(clearStatus(s, true).startsWith('已清空')).assertTrue();
     });
   });
 }

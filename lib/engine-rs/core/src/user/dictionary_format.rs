@@ -26,7 +26,8 @@ pub const GUESS_BATCH: usize = 4096;
 const AGREE: f64 = 0.9;
 const PROGRESS_BYTES: u64 = 1 << 20;
 const SEED: i64 = 20261022;
-const MAX_LINE: usize = 4096;
+/// `MAX_LINE`: UTF-16 units of a line.
+pub const MAX_LINE: usize = 4096;
 const INITIALS: &str = "bpmfdtnlgkhjqxzcsryw";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

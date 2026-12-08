@@ -15,7 +15,7 @@ use crate::learn::{LearnRecord, Row};
 use crate::text::{Text, any_han, lossy, u16s};
 use crate::user::source_text::{is_whitespace, java_float};
 use crate::user::{Entry, habit_counts, import_files, word_list_files, word_lists};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 /// `Engines.Imported`: what an import did.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -78,7 +78,7 @@ impl<'d> Engines<'d> {
         let log = learner.log();
         let l = locked(&log);
         let imports = &l.state().imports;
-        let mut left: std::collections::HashMap<i32, i32> = std::collections::HashMap::new();
+        let mut left: HashMap<i32, i32> = HashMap::new();
         for p in places {
             *left.entry(imports.batch(p)).or_default() += 1;
         }
@@ -153,6 +153,8 @@ pub fn import(lexicon: &mut Lexicon, learner: &mut Learner, lines: &[String], fi
     }
     let guessed = pinyins_of(lexicon.assets(), &unknown, true);
     let (mut add, mut block): (Vec<Entry>, Vec<Entry>) = (Vec::new(), Vec::new());
+    // a list may hold as many words as a dictionary: each looked up, never searched for
+    let (mut adding, mut blocking): (HashSet<Entry>, HashSet<Entry>) = (HashSet::new(), HashSet::new());
     let mut incoming: Vec<(Entry, Option<f64>)> = Vec::new();
     for (i, line) in list.read.iter().enumerate() {
         let pinyin =
@@ -163,15 +165,15 @@ pub fn import(lexicon: &mut Lexicon, learner: &mut Learner, lines: &[String], fi
         });
         match entry {
             None => unread += 1,
-            Some(e) if line.blocked => push_new(&mut block, e),
-            Some(e) if list.own => push_new(&mut add, e),
+            Some(e) if line.blocked => push_new(&mut block, &mut blocking, e),
+            Some(e) if list.own => push_new(&mut add, &mut adding, e),
             // another list's line without Chinese is not imported
             Some(_) if !any_han(&u16s(&line.text)) => unread += 1,
             Some(e) => incoming.push((e, list.counts[i])),
         }
     }
     // a word the file has both ways: blocked, the safer of the two
-    add.retain(|e| !block.contains(e));
+    add.retain(|e| !blocking.contains(e));
     let mut drop = false;
     let added = if add.is_empty() { 0 } else { lexicon.add(&add) };
     drop |= !add.is_empty();
@@ -186,7 +188,7 @@ pub fn import(lexicon: &mut Lexicon, learner: &mut Learner, lines: &[String], fi
     }
     let batch: Vec<Incoming> = incoming
         .iter()
-        .filter(|(e, _)| !block.contains(e))
+        .filter(|(e, _)| !blocking.contains(e))
         .map(|(e, count)| Incoming { text: e.text.clone(), reading: e.spelled(), frequency: *count })
         .collect();
     let imported = if batch.is_empty() { 0 } else { import_batch(lexicon, learner, file, &batch) };
@@ -195,13 +197,13 @@ pub fn import(lexicon: &mut Lexicon, learner: &mut Learner, lines: &[String], fi
     (Imported { added, blocked, unread, learned, imported }, drop)
 }
 
-fn push_new(into: &mut Vec<Entry>, e: Entry) {
-    if !into.contains(&e) {
+fn push_new(into: &mut Vec<Entry>, seen: &mut HashSet<Entry>, e: Entry) {
+    if seen.insert(e.clone()) {
         into.push(e);
     }
 }
 
-// `readList`: `~` learned lines only in the user's own export (marked on its first line), elsewhere unread
+// `readList`: `~` learned lines only in the user's own export (marked on its first non-blank line), elsewhere unread
 fn read_list(lines: &[String]) -> ListRead {
     let mut out = ListRead {
         read: Vec::new(),
@@ -211,12 +213,13 @@ fn read_list(lines: &[String]) -> ListRead {
         own: false,
         english: Vec::new(),
     };
-    let mut export: Option<Option<bool>> = None;
+    let mut export: Option<bool> = None;
+    let mut learned: HashMap<Entry, usize> = HashMap::new();
     for raw in lines {
         let start = raw.trim_start_matches(is_whitespace);
         let line = start.strip_prefix('\u{FEFF}').unwrap_or(start);
         if export.is_none() {
-            export = Some(word_list_files::export_mark(raw, false));
+            export = word_list_files::export_mark(raw, false);
             out.own = word_list_files::export_mark(raw, true) == Some(true);
         }
         if let Some(word) = line.strip_prefix(word_list_files::ENGLISH_BLOCK_MARK) {
@@ -230,9 +233,10 @@ fn read_list(lines: &[String]) -> ListRead {
             let word = word_lists::line(rest);
             let entry = word.as_ref().and_then(|w| w.pinyin.as_ref().and_then(|p| word_lists::entry(&w.text, p)));
             match entry {
-                Some(e) if export == Some(Some(true)) && !word.is_some_and(|w| w.blocked) => {
+                Some(e) if export == Some(true) && !word.is_some_and(|w| w.blocked) => {
                     let count = learned_count(rest);
-                    match out.learn.iter_mut().find(|(k, _)| *k == e) {
+                    let at = *learned.entry(e.clone()).or_insert(out.learn.len());
+                    match out.learn.get_mut(at) {
                         Some(slot) => slot.1 = count,
                         None => out.learn.push((e, count)),
                     }
@@ -285,8 +289,8 @@ fn learn_all(lexicon: &mut Lexicon, learner: &mut Learner, words: &[(Entry, f32)
     if words.is_empty() {
         return 0;
     }
-    let added = lexicon.lists().added_words();
-    let blocked = lexicon.lists().blocked_words();
+    let added: HashSet<Entry> = lexicon.lists().added_words().into_iter().collect();
+    let blocked: HashSet<Entry> = lexicon.lists().blocked_words().into_iter().collect();
     let kept: Vec<(Entry, f32)> =
         words.iter().filter(|(e, _)| !added.contains(e) && !blocked.contains(e)).cloned().collect();
     learner.own(&kept)

@@ -9,17 +9,22 @@ use std::fs::{File, OpenOptions, TryLockError};
 use std::io::ErrorKind as IoKind;
 use std::os::fd::IntoRawFd;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use youmo_engine::learn::Code;
+use youmo_engine::learn::record::kinds;
 use youmo_engine::phrase::{CustomPhrases, Phrase};
-use youmo_engine::pinyin::Fuzzy;
+use youmo_engine::pinyin::{Fuzzy, NineKeyLetters, ZhuyinKeys};
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::event;
+use youmo_engine::runtime::learning_ops::shown_keys;
 use youmo_engine::runtime::settings::EngineSettings;
+use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
+use youmo_engine::text::{lossy, u16s};
 use youmo_engine_ffi::{
-    AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAdditions, RsLearningOp, RsLearningResult,
-    RsNineKeys, RsSettings, RsSnapshot, RsStart, RsUserWord, RsUserWordKind, RustEngine, Time, Utf16,
+    AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAdditions, RsLearningOp, RsLearningResult, RsListed,
+    RsListedItem, RsNineKeys, RsSettings, RsSnapshot, RsStart, RsUserWord, RsUserWordKind, RustEngine, Time, Utf16,
 };
 use youmo_host::PunctuationConfig;
 use youmo_host::punctuation::{Punctuation, PunctuationProfile};
@@ -62,9 +67,11 @@ pub fn to_sink(level: Level, class: &str, message: &str) {
 /// The engine's files from a pack or a directory; the rest of what it asks answered as a keyboard with no settings
 /// pages would: every glyph drawn, no custom phrases to save, its messages to the [Sink] and kept for a debug page.
 pub struct PackListener {
-    source: DataSource,
+    pub(crate) source: DataSource,
     offset_ms: AtomicI32,
     logs: Mutex<VecDeque<String>>,
+    // the user's lists not written ([ErrorKind::Unsaved]), so far
+    pub(crate) unsaved: AtomicUsize,
 }
 
 impl PackListener {
@@ -89,6 +96,9 @@ impl EngineListener for PackListener {
     }
 
     fn on_error(&self, kind: ErrorKind, message: String) {
+        if kind == ErrorKind::Unsaved {
+            self.unsaved.fetch_add(1, Ordering::Relaxed);
+        }
         self.keep(Level::Error, &format!("error {kind:?}"), &message);
     }
 
@@ -332,8 +342,8 @@ thread_local! {
 
 /// Full pinyin on one engine, on the thread that opened it (the binding refuses others).
 pub struct Typist {
-    engine: Arc<RustEngine>,
-    listener: Arc<PackListener>,
+    pub(crate) engine: Arc<RustEngine>,
+    pub(crate) listener: Arc<PackListener>,
     // held from before the engine's open to after its writes, when there is a user directory
     lock: StoreLock,
     closed: bool,
@@ -375,8 +385,12 @@ impl Typist {
         wait: Duration,
     ) -> Result<Typist, OpenError> {
         let failed = |m: String| OpenError::Failed(m);
-        let listener =
-            Arc::new(PackListener { source, offset_ms: AtomicI32::new(offset_ms), logs: Mutex::new(VecDeque::new()) });
+        let listener = Arc::new(PackListener {
+            source,
+            offset_ms: AtomicI32::new(offset_ms),
+            logs: Mutex::new(VecDeque::new()),
+            unsaved: AtomicUsize::new(0),
+        });
         let waiting = user_dir.filter(|d| !writable(d)).map(Path::to_path_buf);
         let user_dir = user_dir.filter(|_| waiting.is_none());
         if let Some(d) = &waiting {
@@ -425,7 +439,7 @@ impl Typist {
         Ok(typist)
     }
 
-    fn time(&self) -> Time {
+    pub(crate) fn time(&self) -> Time {
         Time {
             now: now_ms(),
             uptime: self.started.elapsed().as_millis() as i64,
@@ -660,6 +674,42 @@ impl Typist {
         Ok(n)
     }
 
+    /// What the learning keeps of one of Android's lists of [what] (`ListItems`), in its order.
+    pub fn list_items(&self, what: ItemList) -> Result<Vec<ItemRow>, String> {
+        Ok(self.listed(what)?.iter().map(ItemRow::of).collect())
+    }
+
+    /// Takes the [rows] as listed off [what] (`RemoveItems`): unpinned, predicted again, shown again, no longer put
+    /// back. How many were there.
+    pub fn remove_items(&self, what: ItemList, rows: &[ItemRow]) -> Result<usize, String> {
+        let mut items = self.listed(what)?;
+        items.retain(|i| rows.iter().any(|r| r.same(i)));
+        let n = items.len();
+        if n > 0 {
+            (self.engine.learning(self.time(), None, RsLearningOp::RemoveItems { items }, None, None))
+                .map_err(|e| describe(&e))?;
+        }
+        Ok(n)
+    }
+
+    fn listed(&self, what: ItemList) -> Result<Vec<RsListedItem>, String> {
+        let op = RsLearningOp::ListItems { list: what.rs() };
+        match self.engine.learning(self.time(), None, op, None, None).map_err(|e| describe(&e))? {
+            RsLearningResult::Listed { items } => Ok(items),
+            _ => Err("the learning is not there to list".to_string()),
+        }
+    }
+
+    /// 「用我的输入习惯」: off, nothing is learned and nothing learned is used, the blocks apart. An engine opens with
+    /// it on.
+    pub fn set_use_habits(&self, on: bool) -> Result<(), String> {
+        self.engine.set_use_habits(self.time(), on).map_err(|e| describe(&e))
+    }
+
+    pub fn use_habits(&self) -> Result<bool, String> {
+        self.engine.use_habits().map_err(|e| describe(&e))
+    }
+
     /// Clears what was learned, as Android's 清空学到的: the orders, picks and counts, the pairs and learned
     /// predictions, so the habits that put a word first go with it; the user's own words (their counts zeroed),
     /// pins and blocks stay unless [all] (back to as installed). False if the engine has no record to clear now
@@ -677,10 +727,17 @@ impl Typist {
         }
     }
 
-    /// The user's custom phrases ([phrases_text]'s text; empty for none, the built-in ones alone), as Android's
-    /// `reload` with the phrase file read again; the platform has no dictionaries, common words or rare characters yet.
-    pub fn set_phrases(&self, text: &str) -> Result<(), String> {
-        let additions = RsAdditions { phrases: text.to_string(), ..Default::default() };
+    /// The user's custom phrases ([phrases_text]'s text; empty for none, the built-in ones alone), 常用词
+    /// ([common_words_text](crate::common_words::common_words_text)'s; empty for none) and 生僻字屏蔽
+    /// ([RarePage::updated](crate::rare_chars::RarePage::updated)'s; empty for off), as Android's `reload` with the
+    /// files read again; the platform has no dictionaries yet.
+    pub fn set_additions(&self, phrases: &str, common_words: &str, rare_chars: &str) -> Result<(), String> {
+        let additions = RsAdditions {
+            phrases: phrases.to_string(),
+            common_words: common_words.to_string(),
+            rare_chars: rare_chars.to_string(),
+            ..Default::default()
+        };
         self.engine.reload(self.time(), Some(additions)).map_err(|e| describe(&e))
     }
 
@@ -730,7 +787,7 @@ impl Drop for Typist {
     }
 }
 
-fn describe(e: &EngineError) -> String {
+pub(crate) fn describe(e: &EngineError) -> String {
     format!("{e:?}")
 }
 
@@ -772,7 +829,7 @@ pub fn phrases_of(text: &str) -> Vec<PhraseLine> {
         .collect()
 }
 
-/// [lines] as the phrase file (`CustomPhrases.format`), for [phrases_of] and [Typist::set_phrases].
+/// [lines] as the phrase file (`CustomPhrases.format`), for [phrases_of] and [Typist::set_additions].
 pub fn phrases_text(lines: &[PhraseLine]) -> String {
     let phrases: Vec<Phrase> =
         lines.iter().map(|l| Phrase { key: l.key.clone(), order: l.order, value: l.value.clone() }).collect();
@@ -841,6 +898,128 @@ impl WordRow {
 
     fn same(&self, w: &RsUserWord) -> bool {
         self.text == w.text.lossy() && self.pinyin == w.pinyin.lossy() && self.table == w.table.lossy()
+    }
+}
+
+/// Which of the lists of what the user set on a word (`LearningOp.Listed`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ItemList {
+    Pins,
+    NoPredict,
+    Demoted,
+    TableBlocks,
+}
+
+impl ItemList {
+    /// By Android's names in lower case: `pins`, `no_predict`, `demoted`, `table_blocks`.
+    pub fn named(name: &str) -> Option<ItemList> {
+        match name {
+            "pins" => Some(ItemList::Pins),
+            "no_predict" => Some(ItemList::NoPredict),
+            "demoted" => Some(ItemList::Demoted),
+            "table_blocks" => Some(ItemList::TableBlocks),
+            _ => None,
+        }
+    }
+
+    fn rs(self) -> RsListed {
+        match self {
+            ItemList::Pins => RsListed::Pins,
+            ItemList::NoPredict => RsListed::NoPredict,
+            ItemList::Demoted => RsListed::Demoted,
+            ItemList::TableBlocks => RsListed::TableBlocks,
+        }
+    }
+}
+
+/// A row of an [ItemList]. A pin, a demoted or a table's blocked word is under [keys] typed as [kind] (both empty for
+/// a prediction off), which the page shows as [shown] and by [form] (the keyboard, by the end of Android's
+/// `learning_kind_` names) and [scheme] (双拼's, else empty); [old] one no longer read. A prediction is off after
+/// [prev], empty for a whole phrase.
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
+pub struct ItemRow {
+    pub text: String,
+    pub reading: String,
+    pub prev: String,
+    pub kind: String,
+    pub keys: String,
+    pub shown: String,
+    pub form: String,
+    pub scheme: String,
+    pub old: bool,
+}
+
+impl ItemRow {
+    pub(crate) fn of(i: &RsListedItem) -> ItemRow {
+        let row =
+            ItemRow { text: i.text.lossy(), reading: i.reading.lossy(), prev: i.prev.lossy(), ..Default::default() };
+        let Some(code) = &i.code else { return row };
+        let code = Code::new(code.kind.0.clone(), code.keys.0.clone());
+        ItemRow {
+            kind: lossy(&code.kind),
+            keys: lossy(&code.keys),
+            shown: item_keys(&code),
+            form: item_form(&code.kind).to_string(),
+            scheme: kinds::shuangpin_scheme(&code.kind).map(|s| lossy(&s)).unwrap_or_default(),
+            old: kinds::is_zhuyin(&code.kind) && code.keys.iter().any(|&c| ZhuyinKeys::tone_of(c) > 0),
+            ..row
+        }
+    }
+
+    fn same(&self, i: &RsListedItem) -> bool {
+        let r = ItemRow::of(i);
+        (&self.text, &self.reading, &self.prev, &self.kind, &self.keys)
+            == (&r.text, &r.reading, &r.prev, &r.kind, &r.keys)
+    }
+}
+
+// a character blocked under strokes typed (笔画查字) is filed as a table's block
+fn is_strokes(kind: &[u16]) -> bool {
+    kind == kinds::table(&u16s(BLOCK_TABLE))
+}
+
+/// `LearnedItemsFragment.keys`: 笔画's as strokes, a word's characters apart by '; others as [shown_keys].
+fn item_keys(code: &Code) -> String {
+    let sep = StrokeKeys::SEPARATOR;
+    if is_strokes(&code.kind) && code.keys.iter().all(|c| *c == sep || Strokes::KEYS.contains(c)) {
+        return code.keys.split(|&c| c == sep).map(Strokes::shown).collect::<Vec<_>>().join("'");
+    }
+    shown_keys(code)
+}
+
+/// `LearnedItemsFragment.kind`.
+fn item_form(kind: &[u16]) -> &'static str {
+    let tag = kinds::keys_tag(kind);
+    let on = |k: &NineKeyLetters| tag.as_deref() == Some(u16s(&k.tag()).as_slice());
+    if kinds::is(kind, kinds::FULL) {
+        "full"
+    } else if kinds::is(kind, kinds::HANDWRITING) {
+        "handwriting"
+    } else if kinds::is(kind, kinds::ZHUYIN_NINE) {
+        "zhuyin_nine"
+    } else if kinds::is(kind, kinds::ZHUYIN_DACHEN) {
+        "zhuyin_full"
+    } else if is_strokes(kind) {
+        "strokes"
+    } else if kinds::is_shuangpin(kind) {
+        match tag {
+            None => "shuangpin",
+            Some(_) if on(NineKeyLetters::nine_sp()) => "shuangpin_nine",
+            Some(_) if on(NineKeyLetters::g14()) => "shuangpin_keys14",
+            Some(_) => "shuangpin_keys18",
+        }
+    } else if kinds::is_nine_keys(&kinds::keyboard(kind)) {
+        "nine_keys"
+    } else if kinds::is_grouped(kind) {
+        if on(NineKeyLetters::g18()) {
+            "keys18"
+        } else if on(NineKeyLetters::g14()) {
+            "keys14"
+        } else {
+            "keys_own"
+        }
+    } else {
+        "table"
     }
 }
 

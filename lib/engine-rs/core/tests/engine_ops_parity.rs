@@ -36,5 +36,5 @@ fn engines_manage_as_kotlin() {
         assert_eq!(expected.lines().count(), actual.lines().count(), "ops-{n}: lines");
         cases += 1;
     }
-    assert_eq!(cases, 4, "the ops cases: an ops-n.tsv missing ends the run early");
+    assert_eq!(cases, 5, "the ops cases: an ops-n.tsv missing ends the run early");
 }

@@ -264,6 +264,28 @@ class EngineOpsParityTest {
                     ALL_WORDS.forEach { +it }
                 }
             },
+            // the user's own export under blank lines, with words twice, both added and blocked, and blocked in two
+            // readings while pinned
+            { s ->
+                s.apply {
+                    line("@settings")
+                    for (w in listOf("shangxia", "dajia")) {
+                        type(InputMethodCatalog.PINYIN, w, null)
+                        line("?cand", InputMethodCatalog.PINYIN, "0", "4")
+                        line("!pin", InputMethodCatalog.PINYIN, "0", "*")
+                        line("e", InputMethodCatalog.PINYIN, "${EngineEvent.PICK}", "0", "1")
+                    }
+                    line("!list", "PINS")
+                    wordList(
+                        "export.txt", "\uFEFF", "", "# youmo-words 1", "你们 ni men", "好的 hao de", "你们 ni'men",
+                        "中国 zhong guo", "!中国 zhong guo", "~ 好了 hao'le 3.0", "~ 我们 wo'men 2.0", "~ 好了 hao'le 5.0",
+                        "!丅亸 shang xia", "!一 yi", "!丅亸 shang xiang", "!丅亸 shang xia",
+                    )
+                    ALL_WORDS.forEach { +it }
+                    line("?export")
+                    line("!list", "PINS")
+                }
+            },
         )
     }
 }

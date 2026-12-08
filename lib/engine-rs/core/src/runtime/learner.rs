@@ -221,6 +221,7 @@ impl Learner {
 
     /// `unpinEverywhere`: blocked texts unpinned under every code, the block wins.
     pub fn unpin_everywhere(&mut self, texts: &[Text]) {
+        let texts: HashSet<&Text> = texts.iter().collect();
         let log = self.log();
         let pins: Vec<_> = {
             let l = locked(&log);
