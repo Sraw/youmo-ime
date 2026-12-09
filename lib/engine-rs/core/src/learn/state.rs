@@ -973,11 +973,19 @@ impl LearnState {
         }
     }
 
-    /// The state as snapshot rows cut at [cut], each kind in canonical order but the tables' saved phrases (save
-    /// order), then [kept], then the cut.
+    /// [each_row](Self::each_row)'s rows.
     pub fn snapshot(&self, cut: i32) -> Vec<LearnRecord> {
+        let mut out = Vec::new();
+        self.each_row(cut, &mut |r| out.push(r));
+        out
+    }
+
+    /// The state as snapshot rows cut at [cut], each kind in canonical order but the tables' saved phrases (save
+    /// order), then [kept], then the cut; each handed to [row] as made, as 100 000 imported words' rows at once were
+    /// 30 MB.
+    pub fn each_row(&self, cut: i32, row: &mut dyn FnMut(LearnRecord)) {
         use LearnRecord::*;
-        let mut out = vec![Head(super::record::Head {
+        row(Head(super::record::Head {
             cut,
             last_minute: self.last_minute,
             day: self.day,
@@ -986,9 +994,9 @@ impl LearnState {
             converted_day: -1,
             restored_minute: self.restored_minute,
             converted_tables: Text::new(),
-        })];
+        }));
         for (k, s) in sorted(&self.stat_map) {
-            out.push(StatRow {
+            row(StatRow {
                 code: k.code.clone(),
                 words: s.words.clone(),
                 uses: s.uses.clone(),
@@ -998,16 +1006,16 @@ impl LearnState {
             });
         }
         for (k, f) in sorted(self.firsts.iter()) {
-            out.push(FirstRow { code: k.code.clone(), prev: k.prev.clone(), value: f.clone() });
+            row(FirstRow { code: k.code.clone(), prev: k.prev.clone(), value: f.clone() });
         }
         for (t, p) in sorted(&self.pending) {
-            out.push(PendingRow { text: t.clone(), value: p.clone() });
+            row(PendingRow { text: t.clone(), value: p.clone() });
         }
         for (t, m) in sorted(&self.mine) {
-            out.push(MineRow { text: t.clone(), value: m.clone() });
+            row(MineRow { text: t.clone(), value: m.clone() });
         }
         for (k, c) in sorted(&self.pairs) {
-            out.push(PairRow {
+            row(PairRow {
                 prev: k.prev.clone(),
                 next: k.next.clone(),
                 next_reading: k.next_reading.clone(),
@@ -1016,54 +1024,53 @@ impl LearnState {
             });
         }
         for (t, c) in sorted(&self.phrases) {
-            out.push(PhraseRow { text: t.clone(), count: c.count, last_day: c.last_day });
+            row(PhraseRow { text: t.clone(), count: c.count, last_day: c.last_day });
         }
         for (code, w) in sorted(self.pins.iter()) {
-            out.push(PinRow { code: code.clone(), text: w.text.clone(), reading: w.reading.clone() });
+            row(PinRow { code: code.clone(), text: w.text.clone(), reading: w.reading.clone() });
         }
         for (code, set) in sorted(&self.demoted) {
             let mut set: Vec<&Words> = set.iter().collect();
             set.sort_by(|a, b| a.text.cmp(&b.text).then_with(|| a.reading.cmp(&b.reading)));
             for w in set {
-                out.push(DemoteRow { code: code.clone(), text: w.text.clone(), reading: w.reading.clone() });
+                row(DemoteRow { code: code.clone(), text: w.text.clone(), reading: w.reading.clone() });
             }
         }
         for (t, c) in sorted(&self.bars) {
-            out.push(BarRow { take: t.clone(), count: c.count, last_day: c.last_day });
+            row(BarRow { take: t.clone(), count: c.count, last_day: c.last_day });
         }
         for (word, w) in sorted(&self.en_words) {
-            out.push(EnWordRow { word: word.clone(), flags: w.flags, uses: w.uses.clone() });
+            row(EnWordRow { word: word.clone(), flags: w.flags, uses: w.uses.clone() });
         }
         for (k, c) in sorted(&self.en_pairs) {
-            out.push(EnPairRow { prev: k.0.clone(), word: k.1.clone(), count: c.count, last_day: c.last_day });
+            row(EnPairRow { prev: k.0.clone(), word: k.1.clone(), count: c.count, last_day: c.last_day });
         }
         for (k, &since) in self.table_words.iter() {
-            out.push(TableWordRow { im: k.0.clone(), code: k.1.clone(), text: k.2.clone(), since });
+            row(TableWordRow { im: k.0.clone(), code: k.1.clone(), text: k.2.clone(), since });
         }
         let mut no_predict: Vec<_> = self.no_predict.iter().collect();
         no_predict.sort();
         for (prev, text) in no_predict {
-            out.push(NoPredictRow { prev: prev.clone(), text: text.clone() });
+            row(NoPredictRow { prev: prev.clone(), text: text.clone() });
         }
         for (k, texts) in sorted(&self.table_blocks) {
             let mut texts: Vec<_> = texts.iter().collect();
             texts.sort();
             for text in texts {
-                out.push(TableBlockRow { im: k.0.clone(), code: k.1.clone(), text: text.clone() });
+                row(TableBlockRow { im: k.0.clone(), code: k.1.clone(), text: text.clone() });
             }
         }
         for (text, readings) in sorted(&self.word_uses) {
             for (reading, uses) in sorted(readings) {
-                out.push(WordUseRow { text: text.clone(), reading: reading.clone(), uses: uses.clone() });
+                row(WordUseRow { text: text.clone(), reading: reading.clone(), uses: uses.clone() });
             }
         }
         for (&d, &local) in sorted(&self.dates) {
-            out.push(DateRow { day: d, local_day: local });
+            row(DateRow { day: d, local_day: local });
         }
-        out.extend(self.imports.rows());
-        out.extend(self.kept.iter().cloned());
-        out.push(Cut);
-        out
+        self.imports.rows(row);
+        self.kept.iter().cloned().for_each(&mut *row);
+        row(Cut);
     }
 }
 

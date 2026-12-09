@@ -1,0 +1,151 @@
+//! A theme's images as a keyboard short of memory draws them: copies the app made of them, small enough, with what
+//! they were (`.drawn/`, beside the theme's own files, which an export and a backup take instead). A theme without
+//! them is not drawn: nothing the keyboard decodes is a stranger's file, or larger than the app found it may be.
+
+use std::collections::BTreeSet;
+use std::fs;
+use std::io;
+use std::path::Path;
+use youmo_backup::THEME_XML;
+use youmo_scene::theme::values::{Fill, Value};
+use youmo_scene::theme::{Theme, pack_check, raster_icon};
+
+pub const DRAWN: &str = ".drawn";
+const READY: &str = "ready";
+const TRIED: &str = ".tried";
+/// Another where the app makes them anew.
+const RULE: &str = "2";
+/// The times in a row the app may end making them before it gives up on a theme.
+const TRIES: u32 = 2;
+
+/// What the keyboard draws of a theme, by their names in it: nine-slice key images, stickers, icons not SVG, fonts.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ToDraw {
+    pub light: bool,
+    pub dark: bool,
+    pub images: Vec<String>,
+    /// of `images`, those the light and the dark version draw: only one's are in memory at a time
+    pub light_images: Vec<String>,
+    pub dark_images: Vec<String>,
+    pub stickers: Vec<String>,
+    pub icons: Vec<String>,
+    pub fonts: Vec<String>,
+}
+
+/// The copy of `file`, whose own size is `width` by `height`; its name by its place ([copy_name]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Copy {
+    pub file: String,
+    pub width: u32,
+    pub height: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Drawn {
+    pub light: bool,
+    pub dark: bool,
+    pub copies: Vec<Copy>,
+}
+
+pub fn copy_name(i: usize) -> String {
+    format!("{DRAWN}/{i}.png")
+}
+
+/// None for a theme that does not read.
+pub fn to_draw(dir: &Path) -> io::Result<Option<ToDraw>> {
+    let source = fs::read_to_string(dir.join(THEME_XML))?;
+    let Some(theme) = crate::store::parsed(&source) else { return Ok(None) };
+    let f = pack_check::files(&theme);
+    let (light, dark) = by_version(&theme);
+    Ok(Some(ToDraw {
+        light: theme.variants.0,
+        dark: theme.variants.1,
+        images: f.images.into_iter().collect(),
+        light_images: light.into_iter().collect(),
+        dark_images: dark.into_iter().collect(),
+        // one the theme lacks is drawn as what it hides
+        stickers: f.stickers.into_iter().filter(|s| dir.join(s).is_file()).collect(),
+        icons: f.icons.into_iter().filter(|i| raster_icon::named(i)).collect(),
+        fonts: f.fonts.into_iter().collect(),
+    }))
+}
+
+// a style for `@dark …` is the dark version's alone, and takes the place of the same one without it
+fn by_version(theme: &Theme) -> (BTreeSet<String>, BTreeSet<String>) {
+    const DARK: &str = "dark";
+    let all = || {
+        theme
+            .styles
+            .iter()
+            .flat_map(|s| s.values.iter().flat_map(move |(p, v)| s.selectors.iter().map(move |x| (x, p, v))))
+    };
+    let (mut light, mut dark) = (BTreeSet::new(), BTreeSet::new());
+    for (x, p, v) in all() {
+        let Value::OfFill(Fill::Image { file, .. }) = v else { continue };
+        if x.scenes.contains(DARK) {
+            dark.insert(file.clone());
+            continue;
+        }
+        light.insert(file.clone());
+        let replaced = all().any(|(y, q, _)| {
+            q == p && y.scenes.contains(DARK) && {
+                let mut y = y.clone();
+                y.scenes.remove(DARK);
+                y == *x
+            }
+        });
+        if !replaced {
+            dark.insert(file.clone());
+        }
+    }
+    if theme.variants.0 {
+        (light, if theme.variants.1 { dark } else { BTreeSet::new() })
+    } else {
+        (BTreeSet::new(), dark)
+    }
+}
+
+/// Whether the app may make the copies of a theme it did not import (a restored one's, or another rule's): no, once it
+/// ended doing so [TRIES] times in a row, as a crafted file would end it at every start. Then [tried], well or not.
+pub fn may_try(dir: &Path) -> io::Result<bool> {
+    let file = dir.join(TRIED);
+    let text = fs::read_to_string(&file).unwrap_or_default();
+    let ended = text.split_once(' ').filter(|(r, _)| *r == RULE).and_then(|(_, n)| n.parse().ok()).unwrap_or(0);
+    if ended >= TRIES {
+        return Ok(false);
+    }
+    fs::write(file, format!("{RULE} {}", ended + 1))?;
+    Ok(true)
+}
+
+pub fn tried(dir: &Path) -> io::Result<()> {
+    fs::remove_file(dir.join(TRIED))
+}
+
+/// The copies are all there: said last, so that a theme half done is not drawn.
+pub fn ready(dir: &Path, d: &Drawn) -> io::Result<()> {
+    let mut out = format!("{RULE} {} {}\n", u8::from(d.light), u8::from(d.dark));
+    for c in &d.copies {
+        out += &format!("{} {} {}\n", c.width, c.height, c.file);
+    }
+    let dir = dir.join(DRAWN);
+    fs::create_dir_all(&dir)?;
+    fs::write(dir.join("ready.new"), out)?;
+    fs::rename(dir.join("ready.new"), dir.join(READY))
+}
+
+/// None: no copies, or ones to be made anew.
+pub fn drawn(dir: &Path) -> Option<Drawn> {
+    let text = fs::read_to_string(dir.join(DRAWN).join(READY)).ok()?;
+    let mut lines = text.lines();
+    let mut head = lines.next()?.split(' ');
+    if head.next() != Some(RULE) {
+        return None;
+    }
+    let (light, dark) = (head.next()? == "1", head.next()? == "1");
+    let copy = |l: &str| {
+        let mut p = l.splitn(3, ' ');
+        Some(Copy { width: p.next()?.parse().ok()?, height: p.next()?.parse().ok()?, file: p.next()?.to_string() })
+    };
+    Some(Drawn { light, dark, copies: lines.map(copy).collect::<Option<_>>()? })
+}

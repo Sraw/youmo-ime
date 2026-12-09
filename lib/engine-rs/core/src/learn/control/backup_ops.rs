@@ -33,6 +33,11 @@ pub struct BackupResult {
     pub own: bool,
     pub bytes: Option<Vec<u8>>,
     pub error: Option<String>,
+    /// A restore or 退回恢复前 left some of it in memory alone: trying it again finishes it, going back as far as the
+    /// first try. The one answer every page says 没全存下 by.
+    pub pending: bool,
+    /// When the copy 退回恢复前 goes back to was made (ms; 0 where its head does not read); none without one.
+    pub revert_time: Option<i64>,
 }
 
 impl Default for BackupResult {
@@ -45,6 +50,8 @@ impl Default for BackupResult {
             own: false,
             bytes: None,
             error: None,
+            pending: false,
+            revert_time: None,
         }
     }
 }

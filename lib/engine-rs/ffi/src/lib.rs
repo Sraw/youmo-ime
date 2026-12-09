@@ -12,6 +12,7 @@ mod bar_door;
 mod board_door;
 mod board_touch_door;
 mod bound;
+mod cards;
 mod convert;
 mod edit_door;
 mod error;
@@ -45,6 +46,7 @@ pub use convert::*;
 pub use error::EngineError;
 pub use host::*;
 pub use listener::{AddressData, EngineListener, ErrorKind, Opened};
+pub use owner::large_models;
 pub use text::Utf16;
 
 use background::Background;
@@ -788,13 +790,7 @@ impl RustEngine {
         paged: bool,
         shown: Option<Arc<dyn TextShown>>,
     ) -> Result<Option<RsCandidateCard>, EngineError> {
-        self.call(None, |e, door| {
-            let shown = |engines: &mut Engines<'_>, t: &str| match &shown {
-                Some(s) => door.lend(engines, || s.shown(t.into()).lossy()),
-                None => t.to_string(),
-            };
-            e.card(&im, index, &text, paged, &shown).map(Into::into)
-        })
+        Ok(self.candidate_card(&im, index, &text, paged, shown)?.map(Into::into))
     }
 
     pub fn char_card_of(
@@ -802,7 +798,7 @@ impl RustEngine {
         char: String,
         reading: Option<RsCardReading>,
     ) -> Result<Option<RsCharCard>, EngineError> {
-        self.call(None, |e, _| e.char_card_of(&char, reading.map(Into::into)).map(Into::into))
+        Ok(self.character_card(&char, reading.map(Into::into))?.map(Into::into))
     }
 
     pub fn word_boundaries(&self, texts: Vec<Utf16>) -> Result<Vec<RsBoundaries>, EngineError> {
@@ -1072,6 +1068,11 @@ impl Drop for RustEngine {
 }
 
 impl RustEngine {
+    /// The core's `purge_import`, for the typist: Android offers [drop_import](Self::drop_import)'s 撤销 instead.
+    pub fn purge_import(&self, time: Time, batch: i32) -> Result<bool, EngineError> {
+        self.call(Some(&time), |e, _| e.purge_import(batch))
+    }
+
     /// [rare_grid](Self::rare_grid) as the core has it, for Rust over this crate (the typist).
     pub fn rare_cells(&self) -> Result<Option<youmo_engine::user::RareGrid>, EngineError> {
         self.call(None, |e, _| e.rare_grid())

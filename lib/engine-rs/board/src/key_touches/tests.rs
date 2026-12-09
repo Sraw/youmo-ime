@@ -1,0 +1,701 @@
+use super::{Act, KeySpec, Kind, Live, NO_KEY, Touches};
+use crate::board_touch::Pointer;
+use crate::posted::NEVER;
+use crate::shortcut::KeyCommand;
+
+// as a platform that undoes nothing
+const DONE: [KeyCommand; 10] = [
+    KeyCommand::SelectAll,
+    KeyCommand::Copy,
+    KeyCommand::Cut,
+    KeyCommand::Paste,
+    KeyCommand::Clear,
+    KeyCommand::Restore,
+    KeyCommand::EditMenu,
+    KeyCommand::SwipeSelect,
+    KeyCommand::ChooseInputMethod,
+    KeyCommand::StrokeHeng,
+];
+
+const W: f32 = 100.0;
+
+fn key(def: &str, at: usize) -> KeySpec {
+    let cell = [at as f32 * W, 0.0, (at + 1) as f32 * W, 150.0];
+    let letter = def.len() == 1;
+    KeySpec {
+        def: def.into(),
+        hit: cell,
+        cell,
+        kind: match def {
+            "space" => Kind::Space,
+            "backspace" => Kind::Backspace,
+            _ => Kind::Plain,
+        },
+        shortcut: Some(if letter { format!("full/{def}") } else { format!("fn/{def}") }),
+        first: letter,
+        long: letter,
+        picks: letter,
+        double_tap: def == "shift",
+        bubble: letter,
+        letters: if letter { def.into() } else { String::new() },
+        writes: letter,
+        stroked: false,
+        disabled: false,
+    }
+}
+
+struct Board {
+    touches: Touches,
+    keys: Vec<String>,
+    live: Live,
+    typed: Vec<String>,
+    trail: usize,
+}
+
+impl Board {
+    fn new(defs: &[&str]) -> Self {
+        let mut touches = Touches::new(2.5, &DONE);
+        let numbers = touches.keys(defs.iter().enumerate().map(|(i, d)| key(d, i)).collect());
+        assert_eq!(numbers, (1..=defs.len() as u32).collect::<Vec<_>>());
+        Self {
+            touches,
+            keys: defs.iter().map(|d| d.to_string()).collect(),
+            live: Live { now: 1000, ..Live::default() },
+            typed: Vec::new(),
+            trail: 0,
+        }
+    }
+
+    // the looks aside
+    fn told(&mut self, acts: Vec<(u32, Act)>) {
+        for (n, act) in acts {
+            if let Act::Glided { path, centres } = &act {
+                self.typed.push(format!("glided {} over {}", path.len() / 2, centres.len()));
+                continue;
+            }
+            if let Act::Stroke(stroke) = &act {
+                self.typed.push(format!("stroke {stroke}"));
+                continue;
+            }
+            if let Act::Trail(line) = &act {
+                self.trail = line.len() / 2;
+                continue;
+            }
+            let key = &self.keys[n as usize - 1];
+            match act {
+                Act::Click(..) => self.typed.push(key.clone()),
+                Act::Pressed(_) | Act::Feel { .. } | Act::Reached | Act::Bubble | Act::BubbleGone => {}
+                act => self.typed.push(format!("{key} {act:?}")),
+            }
+        }
+    }
+
+    fn pass(&mut self, ms: i64) {
+        let end = self.live.now + ms;
+        while self.touches.wake_at() <= end {
+            self.live.now = self.touches.wake_at();
+            let acts = self.touches.wake(&self.live);
+            self.told(acts);
+        }
+        self.live.now = end;
+    }
+
+    fn down(&mut self, id: i32, at: f32, down: &[i32]) {
+        let acts = self.touches.down(id, at * W, 75.0, self.live.now, down, &self.live);
+        self.told(acts);
+    }
+
+    fn moved(&mut self, id: i32, at: f32, y: f32) {
+        self.event(&[(id, at, y)], &[]);
+    }
+
+    fn event(&mut self, fingers: &[(i32, f32, f32)], past: &[(i32, f32, f32)]) {
+        let at = |points: &[(i32, f32, f32)]| -> Vec<Pointer> {
+            points.iter().map(|&(id, at, y)| Pointer { id, x: at * W, y }).collect()
+        };
+        let acts = self.touches.moved(&at(fingers), &at(past), self.live.now, &self.live);
+        self.told(acts);
+    }
+
+    fn up(&mut self, id: i32, at: f32, y: f32) {
+        self.up_at(id, at, y, self.live.now);
+    }
+
+    fn up_at(&mut self, id: i32, at: f32, y: f32, time: i64) {
+        let acts = self.touches.up(id, at * W, y, time, &self.live);
+        self.told(acts);
+    }
+
+    fn took(&mut self) -> String {
+        std::mem::take(&mut self.typed).join("; ")
+    }
+}
+
+#[test]
+fn each_thumb_types_its_key() {
+    two_thumbs(false);
+    two_thumbs(true);
+}
+
+fn two_thumbs(glide: bool) {
+    let mut b = Board::new(&["a", "b", "c", "d", "e", "f", "g", "h"]);
+    b.live.glide = glide;
+    let mut expected = Vec::new();
+    let mut seed = 7u64;
+    let mut next = |n: u64| {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (seed >> 33) % n
+    };
+    // two down at once, some on the same key, rolled a little before they lift, in either order: each types as it lifts
+    let mut held: Vec<(i32, usize, f32)> = Vec::new();
+    for i in 0..4000 {
+        if held.len() < 2 && (held.is_empty() || next(3) > 0) {
+            let k = next(8) as usize;
+            let at = k as f32 + 0.1 + next(80) as f32 / 100.0;
+            let id = if held.iter().any(|h| h.0 == 0) { 1 } else { 0 };
+            held.push((id, k, at));
+            b.down(id, at, &held.iter().map(|h| h.0).collect::<Vec<_>>());
+        } else {
+            let (id, k, at) = held.remove(next(held.len() as u64) as usize);
+            if i % 2 == 0 {
+                b.moved(id, at + 0.2, 80.0);
+            }
+            b.up(id, at + 0.2, 80.0);
+            expected.push(b.keys[k].clone());
+        }
+        b.pass(next(30) as i64);
+    }
+    while let Some((id, k, at)) = held.pop() {
+        b.up(id, at, 75.0);
+        expected.push(b.keys[k].clone());
+    }
+    assert_eq!(b.typed, expected);
+    assert_eq!(b.touches.wake_at(), NEVER);
+}
+
+#[test]
+fn a_key_redrawn_under_the_finger_still_types() {
+    let mut b = Board::new(&["a", "shift"]);
+    b.down(0, 1.5, &[0]);
+    // 分词 in Shift's place
+    b.keys.push("separator".into());
+    assert_eq!(b.touches.keys(vec![key("a", 0), key("separator", 1)]), [1, 3]);
+    b.up(0, 1.5, 75.0);
+    assert_eq!(b.took(), "shift");
+    b.down(0, 1.5, &[0]);
+    b.up(0, 1.5, 75.0);
+    assert_eq!(b.took(), "separator");
+}
+
+#[test]
+fn swipes_and_holds() {
+    let mut b = Board::new(&["a", "space", "backspace", "shift"]);
+    b.down(0, 0.5, &[0]);
+    b.moved(0, 0.5, -20.0);
+    b.up(0, 0.5, -20.0);
+    assert_eq!(b.took(), "a BubbleFirst; a First");
+    b.down(0, 0.5, &[0]);
+    b.moved(0, 0.5, 170.0);
+    b.up(0, 0.5, 170.0);
+    assert_eq!(b.took(), "a BubbleCommand(\"select_all\"); a Command(\"select_all\")");
+    b.down(0, 0.5, &[0]);
+    b.pass(299);
+    assert_eq!(b.took(), "");
+    b.pass(1);
+    b.moved(0, 0.8, 70.0);
+    b.up(0, 0.8, 70.0);
+    assert_eq!(b.took(), "a Long; a PopupMove(80.0, 70.0); a PopupUp { cancelled: false }");
+    // a cursor moved, then no space typed
+    b.down(0, 1.5, &[0]);
+    b.moved(0, 2.1, 75.0);
+    b.up(0, 2.1, 75.0);
+    assert_eq!(b.took(), "space Cursor(2)");
+    // up: the editing menu
+    b.down(0, 1.5, &[0]);
+    b.moved(0, 1.5, -20.0);
+    b.moved(0, 2.0, -20.0);
+    b.up(0, 2.0, -20.0);
+    assert_eq!(
+        b.took(),
+        "space Menu { command: \"edit_menu\", disabled: [], down: false }; space PopupMove(200.0, -20.0); space PopupUp { cancelled: false }"
+    );
+    for _ in 0..2 {
+        b.down(0, 3.5, &[0]);
+        b.up(0, 3.5, 75.0);
+        b.pass(100);
+    }
+    assert_eq!(b.took(), "shift; shift DoubleTap");
+}
+
+#[test]
+fn backspace() {
+    let mut b = Board::new(&["a", "space", "backspace"]);
+    b.down(0, 2.5, &[0]);
+    b.up(0, 2.5, 75.0);
+    assert_eq!(b.took(), "backspace");
+    b.down(0, 2.5, &[0]);
+    b.pass(400);
+    b.up(0, 2.5, 75.0);
+    assert_eq!(b.took(), ["backspace Repeat"; 3].join("; "));
+    // a hold begun while typing stops once that is gone
+    b.live.composing = true;
+    b.down(0, 2.5, &[0]);
+    b.pass(300);
+    b.live.composing = false;
+    b.pass(300);
+    b.up(0, 2.5, 75.0);
+    assert_eq!(b.took(), "backspace Repeat");
+    // one begun over strokes too
+    b.live.written = true;
+    b.down(0, 2.5, &[0]);
+    b.pass(300);
+    b.live.written = false;
+    b.pass(300);
+    b.up(0, 2.5, 75.0);
+    assert_eq!(b.took(), "backspace Repeat");
+    b.down(0, 2.5, &[0]);
+    b.moved(0, 2.0, 75.0);
+    b.up(0, 2.0, 75.0);
+    assert_eq!(b.took(), "backspace DeleteBegin; backspace DeleteMove(-2); backspace DeleteEnd");
+    b.live.composing = true;
+    b.down(0, 2.5, &[0]);
+    b.moved(0, 2.0, 75.0);
+    b.up(0, 2.0, 75.0);
+    assert_eq!(b.took(), "backspace Reset");
+    b.down(0, 2.5, &[0]);
+    b.moved(0, 2.5, -20.0);
+    b.up(0, 2.5, -20.0);
+    assert_eq!(b.took(), "backspace Command(\"clear\")");
+    b.down(0, 2.5, &[0]);
+    b.moved(0, 2.5, 170.0);
+    b.up(0, 2.5, 170.0);
+    assert_eq!(b.took(), "backspace Command(\"restore\")");
+}
+
+// an address field's .com: no shortcut, so no swipe of its own
+#[test]
+fn a_key_of_no_swipe_picks_from_its_popup() {
+    let mut b = Board::new(&["a", "com"]);
+    let com = KeySpec { shortcut: None, long: true, picks: true, ..key("com", 1) };
+    b.touches.keys(vec![key("a", 0), com]);
+    b.keys = vec!["a".into(), "com".into(), "com".into()];
+    b.down(0, 1.5, &[0]);
+    b.pass(400);
+    b.moved(0, 1.6, 40.0);
+    b.up(0, 1.6, 40.0);
+    let took = b.took();
+    assert!(took.contains("com Long; com PopupMove(") && took.ends_with("com PopupUp { cancelled: false }"), "{took}");
+    b.down(0, 1.5, &[0]);
+    b.moved(0, 1.6, 40.0);
+    b.up(0, 1.6, 40.0);
+    assert_eq!(b.took(), "com");
+}
+
+#[test]
+fn a_passwords_edit_menu_copies_and_cuts_nothing() {
+    for (password, greyed) in [(false, "[]"), (true, "[1, 2]")] {
+        let mut b = Board::new(&["a", "space"]);
+        b.live.password = password;
+        b.down(0, 1.5, &[0]);
+        b.moved(0, 1.5, -60.0);
+        b.up(0, 1.5, -60.0);
+        let took = b.took();
+        assert!(
+            took.contains(&format!("Menu {{ command: \"edit_menu\", disabled: {greyed}, down: false }}")),
+            "{took}"
+        );
+    }
+}
+
+#[test]
+fn the_users_own_swipes() {
+    let mut b = Board::new(&["a", "s", "d"]);
+    let own = "@1\tfirst-up\nfull/a.down\tswipe_select\nfull/s.down\tchoose_input_method\nfull/d.down\tvtext:$year";
+    b.touches.set_swipes(own);
+    b.live.multi_line = true;
+    b.live.clock = 20261208091500;
+    b.down(0, 0.5, &[0]);
+    b.moved(0, 0.5, 180.0);
+    b.moved(0, 1.2, 180.0);
+    b.moved(0, 1.2, 280.0);
+    b.up(0, 1.2, 280.0);
+    assert_eq!(
+        b.took(),
+        "a BubbleCommand(\"swipe_select\"); a SelectBegin; a Select(2); a SelectLines(1); a SelectEnd"
+    );
+    // the menu is there before the finger moves in it
+    b.down(0, 1.5, &[0]);
+    b.moved(0, 1.5, 180.0);
+    b.moved(0, 1.6, 180.0);
+    b.up(0, 1.6, 180.0);
+    let took = b.took();
+    let at = |act: &str| took.find(act).unwrap_or_else(|| panic!("{act}: {took}"));
+    assert!(at("Menu { command: \"choose_input_method\", disabled: [], down: true }") < at("PopupMove"), "{took}");
+    assert!(at("PopupMove") < at("PopupUp"), "{took}");
+    b.down(0, 2.5, &[0]);
+    b.moved(0, 2.5, 180.0);
+    b.up(0, 2.5, 180.0);
+    assert!(b.took().ends_with("d Text(\"2026\")"));
+}
+
+#[test]
+fn strokes_drawn_while_typing() {
+    let mut b = Board::new(&["a", "s", "d", "space"]);
+    b.touches.set_swipes("@1\tfirst-up\nfull/d.down\tselect_all");
+    b.live.strokes = true;
+    let mut draw = |from: f32, to: f32, y: f32| {
+        b.down(0, from, &[0]);
+        for i in 1..=8 {
+            b.live.now += 12;
+            let part = i as f32 / 8.0;
+            b.moved(0, from + (to - from) * part, 75.0 + (y - 75.0) * part);
+        }
+        b.up(0, to, y);
+        assert_eq!(b.trail, 0);
+        b.live.now += 500;
+        // the key let go as the stroke began
+        b.took().replace("a PopupUp { cancelled: true }; ", "").replace("s PopupUp { cancelled: true }; ", "")
+    };
+    assert_eq!(draw(0.3, 1.5, 75.0), "stroke h");
+    assert_eq!(draw(1.5, 1.5, 200.0), "stroke s");
+    // short of 24 dp it is the key's tap
+    assert_eq!(draw(1.2, 1.6, 75.0), "s");
+    // the user's own swipe goes first, the preset's does not
+    assert_eq!(draw(2.5, 2.5, 200.0), "d BubbleCommand(\"select_all\"); d Command(\"select_all\")");
+}
+
+#[test]
+fn over_lines_with_a_word_in_the_field() {
+    for (in_field, lines) in [(false, false), (true, true)] {
+        let mut b = Board::new(&["a", "space", "backspace"]);
+        b.live = Live { composing: true, multi_line: true, in_field, ..b.live };
+        b.down(0, 1.5, &[0]);
+        b.moved(0, 1.1, 75.0);
+        b.moved(0, 1.1, -75.0);
+        b.up(0, 1.1, -75.0);
+        assert_eq!(b.took().contains("Lines(-"), lines);
+    }
+}
+
+#[test]
+fn a_cancel_types_nothing() {
+    let mut b = Board::new(&["a", "b"]);
+    b.down(0, 0.5, &[0]);
+    b.down(1, 1.5, &[0, 1]);
+    b.pass(300);
+    let acts = b.touches.cancel(&b.live);
+    b.told(acts);
+    assert_eq!(b.took(), "a Long; a PopupUp { cancelled: true }; b PopupUp { cancelled: true }");
+    assert_eq!(b.touches.wake_at(), NEVER);
+    b.up(0, 0.5, 75.0);
+    // the lift of 0 was never seen: its key goes untyped, as at Android's next touch
+    b.down(0, 0.5, &[0]);
+    b.down(1, 1.5, &[1]);
+    b.up(1, 1.5, 75.0);
+    assert_eq!(b.took(), "a PopupUp { cancelled: true }; b");
+}
+
+#[test]
+fn a_glide_takes_the_touch_from_the_keys() {
+    let mut b = Board::new(&["a", "b", "c", "d", "e", "f"]);
+    for glide in [false, true] {
+        b.live.glide = glide;
+        b.down(0, 0.5, &[0]);
+        for i in 1..=40 {
+            b.pass(8);
+            b.moved(0, 0.5 + i as f32 / 10.0, 75.0);
+        }
+        assert_eq!(b.trail > 20, glide, "{}", b.trail);
+        b.up(0, 4.5, 75.0);
+        assert_eq!(b.trail, 0);
+    }
+    let took = b.took();
+    assert!(took.starts_with("a PopupUp { cancelled: true }; glided ") && took.ends_with(" over 6"), "{took}");
+    // and the next touch is the keys' again
+    b.down(0, 1.5, &[0]);
+    b.up(0, 1.5, 75.0);
+    assert_eq!(b.took(), "b");
+}
+
+#[test]
+fn a_glide_has_the_places_between_events() {
+    let mut b = Board::new(&["a", "b", "c", "d", "e", "f"]);
+    b.live.glide = true;
+    let glided = |b: &mut Board, between: bool| {
+        b.down(0, 0.5, &[0]);
+        for i in 0..10 {
+            b.pass(16);
+            let at = |step: f32| 0.5 + (i as f32 + step) * 0.4;
+            let past: Vec<_> = [0.25, 0.5, 0.75].iter().map(|&s| (0, at(s), 75.0)).collect();
+            b.event(&[(0, at(1.0), 75.0)], if between { &past } else { &[] });
+        }
+        let drawn = b.trail;
+        b.up(0, 4.5, 75.0);
+        drawn
+    };
+    let (few, all) = (glided(&mut b, false), glided(&mut b, true));
+    // the ones before the glide began too
+    assert!(all >= few + 28, "{few} {all}");
+}
+
+#[test]
+fn both_thumbs_move_in_one_event() {
+    let mut b = Board::new(&["a", "space", "backspace"]);
+    b.down(0, 1.5, &[0]);
+    b.down(1, 0.5, &[0, 1]);
+    b.event(&[(0, 2.1, 75.0), (1, 0.5, -20.0)], &[(1, 0.5, 20.0)]);
+    b.up(0, 2.1, 75.0);
+    b.up(1, 0.5, -20.0);
+    assert_eq!(b.took(), "space Cursor(2); a BubbleFirst; a First");
+}
+
+// parity/touch's touches recorded on Android, through the keys here: the same presses, buzzes, taps, holds and repeats,
+// up to a case's first swipe step, whose meaning the golden's bare key leaves out
+#[test]
+fn recorded_touches_as_android() {
+    const DENSITY: f32 = 2.75;
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/touch/key-gesture-recorded");
+    let input = std::fs::read_to_string(format!("{dir}-in.txt")).unwrap();
+    let golden = std::fs::read_to_string(format!("{dir}.tsv")).unwrap();
+    let (mut board, mut size, mut compared, mut clicks) = (None::<Board>, (0.0, 0.0), 0, 0);
+    for (line, expected) in input.lines().zip(golden.lines()) {
+        let f: Vec<&str> = line.split(' ').collect();
+        let number = |i: usize| f[i].parse::<f32>().unwrap();
+        match f[0] {
+            "new" => size = (number(2), number(3)),
+            "set" => {
+                let def = match line {
+                    "set 1 0 1 0 0 0 2200.0 99.0 0.0 1.0 1" => "a",
+                    "set 0 1 1 1 0 0 27.5 2200.0 0.0 0.0 1" => "backspace",
+                    "set 1 0 0 0 1 0 24.0 24.0 0.0 0.0 1" => "shift",
+                    // the space's, whose long press does nothing here, and a 14-key one's
+                    _ => "",
+                };
+                board = (!def.is_empty()).then(|| {
+                    let mut b = Board::new(&[]);
+                    b.touches = Touches::new(DENSITY, &DONE);
+                    b.keys.push(def.into());
+                    let cell = [0.0, 0.0, size.0, size.1];
+                    let shortcut = (def == "a").then(|| "full/a".into());
+                    b.touches.keys(vec![KeySpec {
+                        cell,
+                        hit: cell,
+                        shortcut,
+                        long: def != "backspace",
+                        ..key(def, 0)
+                    }]);
+                    b
+                });
+            }
+            word => {
+                let Some(b) = &mut board else { continue };
+                let wanted: Vec<&str> = expected
+                    .split("; ")
+                    .filter_map(|t| match t.split(' ').next().unwrap() {
+                        "pressed" | "buzz" => Some(t),
+                        w @ ("click" | "long" | "double" | "repeat") => Some(w),
+                        _ => None,
+                    })
+                    .collect();
+                let stepped = expected.split("; ").any(|t| {
+                    let e: Vec<&str> = t.split(' ').collect();
+                    ["Move", "Up"].contains(&e[0]) && (e[3] != "0,0,0" || e[4] != "0,0")
+                });
+                if stepped {
+                    board = None;
+                    continue;
+                }
+                let end = b.live.now + f[f.len() - 1].parse::<i64>().unwrap();
+                let mut acts = Vec::new();
+                while b.touches.wake_at() <= end {
+                    b.live.now = b.touches.wake_at();
+                    acts.extend(b.touches.wake(&b.live));
+                }
+                b.live.now = end;
+                if word != "wake" {
+                    let (x, y, id) = (number(1), number(2), f[3].parse().unwrap());
+                    acts.extend(match word {
+                        "down" => b.touches.down(id, x, y, end, &[0, 1], &b.live),
+                        "move" => b.touches.moved(&[Pointer { id, x, y }], &[], end, &b.live),
+                        _ => b.touches.up(id, x, y, end, &b.live),
+                    });
+                }
+                let got: Vec<&str> = acts
+                    .iter()
+                    .filter_map(|(_, act)| match act {
+                        Act::Pressed(true) => Some("pressed 1"),
+                        Act::Pressed(false) => Some("pressed 0"),
+                        Act::Feel { long_press: true } => Some("buzz 1"),
+                        Act::Feel { long_press: false } => Some("buzz 0"),
+                        Act::Click(..) => Some("click"),
+                        Act::Long => Some("long"),
+                        Act::DoubleTap => Some("double"),
+                        Act::Repeat => Some("repeat"),
+                        _ => None,
+                    })
+                    .collect();
+                assert_eq!(got, wanted, "{line}: {expected}");
+                compared += 1;
+                clicks += got.iter().filter(|g| **g == "click").count();
+            }
+        }
+    }
+    assert!(compared > 900 && clicks > 200, "{compared} {clicks}");
+}
+
+#[test]
+fn handwriting_takes_the_letters_touches_and_no_others() {
+    use crate::board_touch::Ink;
+    let at = Pointer { id: 1, x: 250.0, y: 30.0 };
+    let mut t = Touches::new(2.5, &DONE);
+    t.keys(["a", "b", "space"].iter().enumerate().map(|(i, d)| key(d, i)).collect());
+    let live = Live { now: 1000, writes: true, ..Live::default() };
+    let ink = |acts: Vec<(u32, Act)>| -> Vec<Ink> {
+        acts.into_iter().map(|(_, a)| if let Act::Ink(i) = a { i } else { panic!("{a:?}") }).collect()
+    };
+    assert_eq!(ink(t.down(1, 10.0, 20.0, 1000, &[1], &live)), [Ink::Down(10.0, 20.0)]);
+    assert_eq!(
+        ink(t.moved(&[at], &[Pointer { x: 100.0, ..at }], 1010, &live)),
+        [Ink::Move(100.0, 30.0), Ink::Move(250.0, 30.0)]
+    );
+    let up = ink(t.up(1, 250.0, 30.0, 1020, &live));
+    assert_eq!(up.last(), Some(&Ink::Up(1020)));
+    assert!(t.down(1, 250.0, 30.0, 1100, &[1], &live).iter().all(|(n, a)| *n == 3 && !matches!(a, Act::Ink(_))));
+    assert!(t.up(1, 250.0, 30.0, 1120, &live).contains(&(3, Act::Click(250.0, 30.0))));
+    // off: a letter again
+    let acts = t.down(1, 10.0, 20.0, 1200, &[1], &Live { writes: false, ..live });
+    assert!(acts.contains(&(1, Act::Pressed(true))), "{acts:?}");
+}
+
+// Shift is written on and no letter; a finger beside the pen presses nothing
+#[test]
+fn handwriting_starts_on_shift_and_hears_no_second_finger() {
+    use crate::board_touch::Ink;
+    let mut t = Touches::new(2.5, &DONE);
+    let shift = KeySpec { writes: true, ..key("shift", 0) };
+    t.keys(vec![shift, key("a", 1), key("space", 2)]);
+    let live = Live { now: 1000, writes: true, ..Live::default() };
+    let down = t.down(1, 10.0, 20.0, 1000, &[1], &live);
+    assert_eq!(down, [(NO_KEY, Act::Ink(Ink::Down(10.0, 20.0)))]);
+    for x in [150.0, 250.0] {
+        assert_eq!(t.down(2, x, 20.0, 1010, &[1, 2], &live), []);
+        assert_eq!(t.up(2, x, 20.0, 1020, &live), []);
+    }
+    assert_eq!(
+        t.moved(&[Pointer { id: 1, x: 150.0, y: 20.0 }], &[], 1030, &live),
+        [(NO_KEY, Act::Ink(Ink::Move(150.0, 20.0)))]
+    );
+    assert_eq!(t.up(1, 150.0, 20.0, 1040, &live).last(), Some(&(NO_KEY, Act::Ink(Ink::Up(1040)))));
+}
+
+#[test]
+fn a_tap_whose_lift_came_late_is_a_tap() {
+    let mut b = Board::new(&["a", "b"]);
+    // the main thread held up 160 ms: the long press's timer ran before the lift, which was 250 ms after the down
+    b.down(0, 0.5, &[0]);
+    let down = b.live.now;
+    b.pass(310);
+    b.up_at(0, 0.5, 75.0, down + 250);
+    assert_eq!(b.took(), "a Long; a PopupUp { cancelled: true }; a");
+    // a long press held as long is one
+    b.down(0, 0.5, &[0]);
+    let down = b.live.now;
+    b.pass(310);
+    b.up_at(0, 0.5, 75.0, down + 300);
+    assert_eq!(b.took(), "a Long; a PopupUp { cancelled: false }");
+    assert_eq!(b.touches.wake_at(), NEVER);
+}
+
+#[test]
+fn a_stroke_starts_12_dp_on_whatever_the_keys_width() {
+    let mut b = Board::new(&["a", "s"]);
+    // the nine keys' width: 120 dp
+    let wide =
+        |def, at: f32| KeySpec { hit: [at, 0.0, at + 300.0, 150.0], cell: [at, 0.0, at + 300.0, 150.0], ..key(def, 0) };
+    b.touches.keys(vec![wide("a", 0.0), wide("s", 300.0)]);
+    b.live = Live { strokes: true, stroke_lift: 20.0, ..b.live };
+    b.down(0, 1.0, &[0]);
+    for i in 1..=5 {
+        b.live.now += 10;
+        // 22 dp across
+        b.moved(0, 1.0 + 0.11 * i as f32, 75.0);
+    }
+    b.up(0, 1.55, 75.0);
+    assert_eq!(b.took().replace("a PopupUp { cancelled: true }; ", ""), "stroke h");
+}
+
+#[test]
+fn a_swipe_that_holds_the_touch_is_no_glide() {
+    let mut b = Board::new(&["a", "s", "d", "f", "g", "h"]);
+    b.touches.set_swipes("@1\tfirst-up\nfull/a.down\tswipe_select\nfull/s.down\tchoose_input_method");
+    b.live.glide = true;
+    // fast down to 滑选 or the menu, then across as far as a glide starts
+    for at in [0.5, 1.5] {
+        b.down(0, at, &[0]);
+        b.pass(10);
+        b.moved(0, at, 180.0);
+        for i in 1..=6 {
+            b.pass(10);
+            b.moved(0, at + i as f32 * 0.2, 180.0);
+        }
+        assert_eq!(b.trail, 0);
+        b.up(0, at + 1.2, 180.0);
+    }
+    let took = b.took();
+    assert!(
+        took.starts_with("a BubbleCommand(\"swipe_select\"); a SelectBegin; a Select(") && took.contains("a SelectEnd"),
+        "{took}"
+    );
+    assert!(took.contains("s Menu { command: \"choose_input_method\""), "{took}");
+    assert!(took.ends_with("s PopupUp { cancelled: false }") && !took.contains("glided"), "{took}");
+}
+
+#[test]
+fn two_keys_of_one_def_each_their_own_press() {
+    // a split row's G on both halves
+    let mut b = Board::new(&["g", "h", "g"]);
+    for second_first in [false, true] {
+        let mut acts = b.touches.down(0, 50.0, 75.0, b.live.now, &[0], &b.live);
+        acts.extend(b.touches.down(1, 250.0, 75.0, b.live.now, &[0, 1], &b.live));
+        let ups = if second_first { [(1, 250.0), (0, 50.0)] } else { [(0, 50.0), (1, 250.0)] };
+        let mut each = Vec::new();
+        for (id, x) in ups {
+            let lifted = b.touches.up(id, x, 75.0, b.live.now, &b.live);
+            each.push(lifted.iter().filter(|(_, a)| matches!(a, Act::Click(..))).map(|(n, _)| *n).collect::<Vec<_>>());
+            acts.extend(lifted);
+        }
+        // each lift types its own key once
+        let want: Vec<Vec<u32>> = if second_first { vec![vec![3], vec![1]] } else { vec![vec![1], vec![3]] };
+        assert_eq!(each, want, "{acts:?}");
+        let pressed = |n: u32, on: bool| acts.iter().filter(|(k, a)| *k == n && *a == Act::Pressed(on)).count();
+        assert_eq!(
+            (pressed(1, true), pressed(1, false), pressed(3, true), pressed(3, false)),
+            (1, 1, 1, 1),
+            "{acts:?}"
+        );
+        b.pass(500);
+    }
+}
+
+#[test]
+fn a_cancel_ends_the_hold_of_a_swipe() {
+    let mut b = Board::new(&["a", "s", "d", "f", "g", "h"]);
+    b.touches.set_swipes("@1\tfirst-up\nfull/a.down\tswipe_select");
+    b.live.glide = true;
+    b.down(0, 0.5, &[0]);
+    b.pass(10);
+    b.moved(0, 0.5, 180.0);
+    let acts = b.touches.cancel(&b.live);
+    b.told(acts);
+    assert_eq!(
+        b.took(),
+        "a BubbleCommand(\"swipe_select\"); a SelectBegin; a SelectEnd; a PopupUp { cancelled: true }"
+    );
+    // nothing holds the next touch: it glides
+    b.down(0, 1.5, &[0]);
+    for i in 1..=6 {
+        b.pass(10);
+        b.moved(0, 1.5 + i as f32 * 0.2, 75.0);
+    }
+    assert!(b.trail > 0);
+}

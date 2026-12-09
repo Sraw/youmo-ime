@@ -4,7 +4,10 @@
 use std::fs;
 use std::path::Path;
 use std::process::Command;
+use std::time::Duration;
 use youmo_ohos::backup::*;
+use youmo_pack::testing::stored_zip;
+use youmo_typist::typist::{Key, Typist};
 
 const IMS: &str = r#"{"v":1,"enabled":[],"offered":["pinyin","en"]}"#;
 const EMPTY: &str = r#"{"v":1,"values":{}}"#;
@@ -146,4 +149,175 @@ fn a_refusal_is_told_by_its_name() {
     assert_eq!(asked(&app), BackupFailure::NotABackup);
     assert_eq!(asked(&keyboard).to_string(), "Invalid:the App's alone");
     assert!(!keyboard.recover().still_pending && keyboard.undo_info().is_none() && keyboard.kept_aside().is_empty());
+}
+
+fn typist(pack: &Path, phone: &Path) -> Typist {
+    Typist::open(pack, Some(&phone.join("engine")), 0, Duration::ZERO).unwrap()
+}
+
+fn typed(t: &mut Typist, keys: &str) -> Vec<String> {
+    for c in keys.chars() {
+        t.key(Key::Char(c), true).unwrap();
+    }
+    t.candidates(0, 100).unwrap()
+}
+
+/// What each of `keys` gives once the keyboard is opened anew.
+fn lists(pack: &Path, phone: &Path, keys: &[&str]) -> Vec<Vec<String>> {
+    let mut t = typist(pack, phone);
+    let out = keys.iter().map(|k| {
+        let list = typed(&mut t, k);
+        t.reset().unwrap();
+        list
+    });
+    let out = out.collect();
+    assert!(t.close(5000).unwrap());
+    out
+}
+
+fn restore(file: &Path, platform: BackupPlatform, phone: &Path, owner: &str) -> BackupLocal {
+    let before = BackupLocal { settings_json: EMPTY.into(), input_methods_json: IMS.into() };
+    let door = Door::new(roots(phone), Some("launch".into())).unwrap();
+    door.inspect(&text(file), caps(platform, phone), owner).unwrap();
+    door.prepare(owner, before.clone(), vec![]).unwrap();
+    let pending = door.commit(owner).unwrap();
+    finish(&door, pending, before)
+}
+
+#[test]
+fn a_choice_learned_and_a_theme_come_back_once_on_every_platform() {
+    // a phrase put together and a word of its own
+    const KEYS: [&str; 2] = ["women", "a"];
+    let sample = Path::new(env!("CARGO_MANIFEST_DIR")).join("../backup/tests/handed-round.zip");
+    let platforms = [BackupPlatform::Android, BackupPlatform::Ios, BackupPlatform::Ohos];
+    let dir = tempfile::TempDir::new().unwrap();
+    let pack = dir.path().join("text.youmopack");
+    let data = fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data")).unwrap();
+    fs::write(&pack, stored_zip(&[("manifest.json", b"{}"), ("engine/pinyin.data", &data)])).unwrap();
+    for from in platforms {
+        let phone = dir.path().join(format!("{from:?}"));
+        let now = restore(&sample, from, &phone, "sample");
+        let mut t = typist(&pack, &phone);
+        // the engine puts a choice first wherever it is typed at the second time (HabitRanker's CORRECTIONS)
+        let chosen = KEYS.map(|k| {
+            let second = typed(&mut t, k)[1].clone();
+            for _ in 0..2 {
+                t.reset().unwrap();
+                let at = typed(&mut t, k).iter().position(|w| *w == second).unwrap();
+                t.pick_at(at as i32, &second, true).unwrap();
+            }
+            t.reset().unwrap();
+            second
+        });
+        assert!(t.close(5000).unwrap());
+        drop(t);
+        let learned = lists(&pack, &phone, &KEYS);
+        assert_eq!([&learned[0][0], &learned[1][0]], [&chosen[0], &chosen[1]]);
+
+        let (words, file) = (phone.join("words"), phone.join("own"));
+        let mut t = typist(&pack, &phone);
+        t.export_words(&words).unwrap();
+        assert!(t.close(5000).unwrap());
+        drop(t);
+        let own = BackupOwn {
+            build: 1,
+            package: None,
+            created: 8,
+            settings_json: now.settings_json,
+            input_methods_json: now.input_methods_json,
+            favorites: vec![],
+            custom_themes: vec![],
+            android: vec![],
+        };
+        let door = Door::new(roots(&phone), Some("launch".into())).unwrap();
+        door.export(caps(from, &phone), own, Some(fs::read(&words).unwrap()), &text(&file)).unwrap();
+
+        for to in platforms {
+            let next = dir.path().join(format!("{from:?}-{to:?}"));
+            let now = restore(&file, to, &next, "own");
+            assert_eq!(lists(&pack, &next, &KEYS), learned, "{from:?} to {to:?}");
+            // again, then the sample they are from: the learning as it was, the theme once and the setting its own
+            let theme = if to == BackupPlatform::Android { "薄荷" } else { "theme-ae506736" };
+            let set = if to == BackupPlatform::Android { "\"薄荷#light\"" } else { "\"user:theme-ae506736#light\"" };
+            assert!(now.settings_json.contains(set), "{from:?} to {to:?}: {}", now.settings_json);
+            for (file, owner) in [(&file, "again"), (&sample, "sample")] {
+                let now = restore(file, to, &next, owner);
+                assert!(now.settings_json.contains(set));
+                assert_eq!(lists(&pack, &next, &KEYS), learned, "{from:?} to {to:?}, {owner}");
+                let themes = fs::read_dir(next.join("themes")).unwrap().map(|d| d.unwrap().file_name());
+                assert_eq!(themes.collect::<Vec<_>>(), [theme], "{from:?} to {to:?}, {owner}");
+            }
+        }
+
+        // cleared on the phone itself, its own backup brings them back
+        let mut t = typist(&pack, &phone);
+        assert!(t.clear_learned(true).unwrap() && t.close(5000).unwrap());
+        drop(t);
+        let cleared = lists(&pack, &phone, &KEYS);
+        assert!(cleared[0][0] != chosen[0] && cleared[1][0] != chosen[1]);
+        restore(&file, from, &phone, "cleared");
+        assert_eq!(lists(&pack, &phone, &KEYS), learned, "{from:?} cleared");
+    }
+}
+
+// the keyboard may read the clipboard, and so take them in, before the restore is over
+#[test]
+fn the_restored_favourites_go_to_the_clipboard_whatever_becomes_of_the_restore() {
+    use youmo_ohos::clips::{Clips, TO_MERGE};
+    let backup = Path::new(env!("CARGO_MANIFEST_DIR")).join("../backup/tests/handed-round.zip");
+    let dir = tempfile::TempDir::new().unwrap();
+    let phone = dir.path().join("phone");
+    let clipboard = phone.join("clipboard");
+    let opened = |launch: &str| {
+        let root = BackupRoot { path: text(&clipboard), volume: 0 };
+        let extra = vec![BackupExtraRoot { prefix: "clipboard".into(), root }];
+        Door::new(BackupRoots { extra, ..roots(&phone) }, Some(launch.into())).unwrap()
+    };
+    let door = opened("one");
+    let clips = Clips::new(&text(&clipboard));
+    // as HarmonyOS reads them: its reads take the lock and a restore's favourites in (the host's reads do not)
+    let favorites = || {
+        clips.take_in().unwrap();
+        clips.list(true).unwrap().into_iter().map(|c| c.text).collect::<Vec<_>>()
+    };
+    let before = BackupLocal { settings_json: EMPTY.into(), input_methods_json: IMS.into() };
+    let mut can = caps(BackupPlatform::Ohos, &phone);
+    can.restores.push(BackupKind::Favorites);
+    let commit = |owner: &str| {
+        door.inspect(&text(&backup), can.clone(), owner).unwrap();
+        let step = BackupStep {
+            src: Some("staging/clipboard/favorites.json".into()),
+            root: "clipboard".into(),
+            rel: TO_MERGE.into(),
+        };
+        door.prepare(owner, before.clone(), vec![step]).unwrap();
+        door.commit(owner).unwrap()
+    };
+    let pending = commit("a");
+    assert_eq!(favorites(), ["收藏"]);
+    let now = finish(&door, pending, before.clone());
+    let undone = door.undo("undo", now.clone()).unwrap();
+    finish(&door, undone, now);
+    assert_eq!(favorites(), ["收藏"]);
+
+    clips.clear(1).unwrap();
+    let pending = commit("b");
+    assert_eq!(favorites(), ["收藏"]);
+    // its settings could not be written, time and again: given up at another start
+    door.platform_step_failed(&pending.turn, false);
+    let mut pending = opened("two").recover();
+    for launch in ["three", "four", "five", "six"] {
+        if pending.can_abandon {
+            break;
+        }
+        let door = opened(launch);
+        door.platform_step_failed(&pending.turn, false);
+        pending = door.recover();
+    }
+    assert!(pending.can_abandon, "{pending:?}");
+    let door = opened("last");
+    let back = door.abandon().unwrap();
+    assert!(back.not_back.is_empty(), "{back:?}");
+    finish(&door, back, before);
+    assert_eq!(favorites(), ["收藏"]);
 }

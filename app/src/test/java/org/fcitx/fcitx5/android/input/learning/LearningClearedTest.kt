@@ -75,7 +75,7 @@ class LearningClearedTest {
         )
     }
 
-    // a backup act tells the restart only if it rewrites the record; a copy is made in memory, so it says try again
+    // a backup act tells the restart only if it needs what a restart reads again; a deletion needs none of it
     @Test
     @Uat("WD-46")
     fun aBackupActThatFailedSaysToRestartOnlyIfItRewritesTheRecord() {
@@ -92,7 +92,13 @@ class LearningClearedTest {
             "restore, saving unknown: try again" to {
                 assertEquals(R.string.learning_try_again, failedTold(LearningResult.Unavailable, BackupOp.Restore(ByteArray(0))))
             },
-            "copy, record stopped: try again" to { assertEquals(R.string.learning_try_again, failedTold(stopped, BackupOp.Copy)) },
+            // made of what the record and the lists read, which only a restart reads again
+            "copy, record stopped" to { assertEquals(R.string.learning_try_again_not_saving, failedTold(stopped, BackupOp.Copy)) },
+            "copy, storage full: try again" to { assertEquals(R.string.learning_try_again, failedTold(full, BackupOp.Copy)) },
+            // Rust's rewrites false for a word list that did not read, the record saving
+            "restore, a list unread" to {
+                assertEquals(R.string.learning_try_again_not_saving, failedTold(LearningResult.Saving(true, rewrites = false), BackupOp.RestoreKept("a")))
+            },
             "delete, record stopped: try again" to { assertEquals(R.string.learning_try_again, failedTold(stopped, BackupOp.Delete("a"))) },
         )
     }

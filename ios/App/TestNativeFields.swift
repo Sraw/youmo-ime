@@ -1,0 +1,54 @@
+#if DEBUG
+import SwiftUI
+import UIKit
+
+/// The tests' UIKit fields, as native apps have them (`-nativeFields YES`): each clears itself a second after it holds
+/// `ok`, as a chat does on send, by setting its text.
+struct TestNativeFields: View {
+    var body: some View {
+        NativeTextField().frame(height: 36)
+        NativeTextView().frame(height: 60)
+    }
+}
+
+private func clearsAfterOk(_ text: String?, _ clear: @escaping () -> Void) {
+    guard text?.lowercased() == "ok" else { return }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1) { clear() }
+}
+
+private struct NativeTextField: UIViewRepresentable {
+    func makeUIView(context: Context) -> UITextField {
+        let f = UITextField()
+        f.accessibilityIdentifier = "nativeField"
+        f.borderStyle = .roundedRect
+        f.addTarget(context.coordinator, action: #selector(Watch.changed(_:)), for: .editingChanged)
+        return f
+    }
+
+    func updateUIView(_: UITextField, context: Context) {}
+
+    func makeCoordinator() -> Watch { Watch() }
+
+    final class Watch: NSObject {
+        @objc func changed(_ f: UITextField) { clearsAfterOk(f.text) { f.text = "" } }
+    }
+}
+
+private struct NativeTextView: UIViewRepresentable {
+    func makeUIView(context: Context) -> UITextView {
+        let v = UITextView()
+        v.accessibilityIdentifier = "nativeView"
+        v.font = .systemFont(ofSize: 17)
+        v.delegate = context.coordinator
+        return v
+    }
+
+    func updateUIView(_: UITextView, context: Context) {}
+
+    func makeCoordinator() -> Watch { Watch() }
+
+    final class Watch: NSObject, UITextViewDelegate {
+        func textViewDidChange(_ v: UITextView) { clearsAfterOk(v.text) { v.text = "" } }
+    }
+}
+#endif

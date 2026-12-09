@@ -20,8 +20,9 @@ use crate::learn::clock::LearnClock;
 use crate::learn::control::backup_ops::{BackupOp, BackupResult};
 use crate::learn::control::learning_control::Files;
 use crate::learn::log;
+use crate::learn::records::FORMAT;
 use crate::platform::{LogFile, UserFiles};
-use crate::store::Executor;
+use crate::store::{Executor, check_whole};
 use crate::text::lossy;
 use crate::user::backup_lists::BackupLists;
 use std::cell::{Cell, RefCell};
@@ -95,7 +96,15 @@ impl<'d> Engines<'d> {
                 errors(e);
             }
         }));
+        // before anything is typed here: a 退回 another engine left is finished from the disk
+        let reverted = control.finish_left_revert().unwrap_or_else(|e| {
+            on_error(e);
+            true
+        });
         self.upkeep.backups = Some(control);
+        if reverted {
+            self.dropped_if_asked();
+        }
         if let Some(dir) = files {
             self.take_stashes(&*dir, &on_error);
         }
@@ -180,7 +189,10 @@ impl<'d> Engines<'d> {
         };
         let Some(control) = &self.upkeep.backups else { return false };
         // a 退回恢复前 copy from an earlier killed try is kept: it is the phone's prior state
-        let merged = control.restore(backup, Some(time));
+        let merged = control.restore(backup, Some(time)).and_then(|_| match control.backups.unsaved_restore() {
+            Some(_) => Err(io::Error::other("not all of it on the disk")),
+            None => Ok(()),
+        });
         self.dropped_if_asked();
         if let Err(e) = merged {
             on_error(io::Error::new(e.kind(), format!("a restored backup's learning not merged yet: {e}")));
@@ -211,9 +223,10 @@ fn control<'d>(
     drop: Rc<Cell<bool>>,
 ) -> BackupControl<'d> {
     let (l1, l2, l3, l4, l5) = (learner.clone(), learner.clone(), learner.clone(), learner.clone(), learner.clone());
-    let l6 = learner;
+    let (l6, l7, l8) = (learner.clone(), learner.clone(), learner);
     let (x1, x2, x3, x4, x5, x6) =
-        (lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon);
+        (lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon.clone());
+    let (x7, x8) = (lexicon.clone(), lexicon);
     let (d1, d2, d3, d4) = (drop.clone(), drop.clone(), drop.clone(), drop);
     let record = files.clone();
     let mut control = BackupControl::new(
@@ -266,11 +279,28 @@ fn control<'d>(
             let texts: Vec<String> = texts.iter().map(|t| lossy(t)).collect();
             x6.borrow_mut().put_voice_always(&texts, merge);
         },
+    )
+    .on_disk(
+        move || {
+            let log = l7.borrow_mut().log();
+            let read = locked(&log).read_whole();
+            read && x7.borrow_mut().lists_read()
+        },
+        move || {
+            let log = l8.borrow_mut().log();
+            let lists = x8.borrow_mut().save_lists();
+            let log = locked(&log);
+            lists && log.saving() && log.unwritten() == 0
+        },
     );
     if let Some(dir) = files {
         control = control.log_bytes(move || {
             let file = dir.file(log::FILE);
-            if file.exists() { file.read().map(Some) } else { Ok(None) }
+            if !file.exists() {
+                return Ok(None);
+            }
+            let log = file.read()?;
+            check_whole(&*file, FORMAT, &log).map(|_| Some(log))
         });
     }
     control

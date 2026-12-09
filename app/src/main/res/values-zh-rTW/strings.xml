@@ -545,7 +545,7 @@
     <string name="learning_cleared">已清掉</string>
     <string name="learning_not_done">候選已經變了，沒做</string>
     <string name="learning_clear_failed">沒清掉，再試一次</string>
-    <string name="learning_clear_failed_not_saving">沒清掉：學到的詞現在存不下，重新啟動鍵盤後再清</string>
+    <string name="learning_clear_failed_not_saving">沒清掉：學習記錄現在改不了，重新啟動鍵盤後再清</string>
     <string name="learning_clear_recent_title">清掉%1$s學到的？</string>
     <string name="learning_no_predict_entry">不再聯想的搭配：%1$d 個 ›</string>
     <string name="my_words_table_blocked">碼表裡按碼封鎖的</string>
@@ -691,7 +691,11 @@
     <string name="learning_restore_confirm_undated">把這份備份（%1$s）和手機上學到的合併？次數取兩邊較大的；固定、封鎖、首選衝突時以手機上的為準。還原前會先另存一份現在的，後悔了可以退回。</string>
     <string name="learning_backup_delete_confirm">刪除 %1$s 的備份（%2$s）？刪了不能找回。</string>
     <string name="learning_try_again">沒做成，再試一次</string>
-    <string name="learning_try_again_not_saving">沒做成：學到的詞現在存不下，重新啟動鍵盤後再試</string>
+    <string name="learning_try_again_not_saving">沒做成：學習記錄現在改不了，重新啟動鍵盤後再試</string>
+    <string name="learning_change_refused">沒改成：現在存不下，清出一些儲存空間後再試</string>
+    <string name="learning_change_refused_not_saving">沒改成：學習記錄現在改不了，重新啟動鍵盤後再試</string>
+    <string name="learning_edit_refused">沒改成：現在存不下，新舊兩個詞都還在；清出一些儲存空間後刪掉不要的那個</string>
+    <string name="learning_not_all_saved">沒全存下：清出一些儲存空間後再試一次</string>
     <string name="learning_reverted">已退回還原前</string>
     <string name="learning_backup_this_install">這次安裝存的</string>
     <string name="learning_backup_elsewhere">別處來的</string>
@@ -700,6 +704,7 @@
     <string name="learning_revert">退回還原前</string>
     <string name="learning_revert_summary">整份換回上次還原前的樣子</string>
     <string name="learning_revert_confirm">最近一次還原以後學到的、加的、刪的、固定、封鎖都會回到那次還原前（更早的還原不退）。繼續嗎？</string>
+    <string name="learning_revert_confirm_dated">退回到 %1$s 那次還原之前：那以後學到的、加的、刪的、固定、封鎖都會回到當時的樣子（更早的還原不退）。繼續嗎？</string>
     <string name="learning_save_copy">另存一份到看得見的資料夾</string>
     <string name="learning_save_copy_summary">解除安裝輸入法後也還在</string>
     <string name="learning_save_copy_warning">另存的檔案，用這支手機的人都能拷走，裡面有你常打的字。繼續嗎？</string>

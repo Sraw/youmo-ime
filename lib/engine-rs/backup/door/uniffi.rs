@@ -76,6 +76,11 @@ impl Backups {
         self.0.discard(&owner)
     }
 
+    /// A theme of an inspect's the platform cannot open, left out with the settings that choose it: their keys.
+    pub fn leave_theme(&self, owner: String, id: String) -> Result<Vec<String>, BackupFailure> {
+        self.0.leave_theme(&owner, &id)
+    }
+
     pub fn prepare(&self, owner: String, local: BackupLocal, extra: Vec<BackupStep>) -> Result<(), BackupFailure> {
         self.0.prepare(&owner, local, extra)
     }

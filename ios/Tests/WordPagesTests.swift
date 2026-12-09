@@ -1,0 +1,157 @@
+import XCTest
+@testable import Youmo
+
+/// The word pages' own rules: what is written over what, a picked file, the search, what the engine is told.
+final class WordPagesTests: XCTestCase {
+    private var dir: URL!
+
+    override func setUpWithError() throws {
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("WordPagesTests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    }
+
+    override func tearDown() {
+        try? FileManager.default.removeItem(at: dir)
+    }
+
+    func testNoFileIsEmptyAndWrittenWhole() throws {
+        XCTAssertEqual(try WordText.phrases.read(in: dir), "")
+        try WordText.phrases.write("a,1=b\n", in: dir)
+        XCTAssertEqual(try WordText.phrases.read(in: dir), "a,1=b\n")
+        XCTAssertThrowsError(try WordText.phrases.read(in: nil))
+    }
+
+    func testOneNotReadIsNotWrittenOver() throws {
+        let file = dir.appendingPathComponent("host/pinyin/customphrase")
+        // not UTF-8: there, and not read
+        try WordText.phrases.write("", in: dir)
+        try Data([0xff, 0xfe, 0xff]).write(to: file)
+        var page = TextPage(.phrases, in: dir)
+        XCTAssertThrowsError(try page.read())
+        XCTAssertThrowsError(try page.write("a,1=b\n"))
+        // readable again by the time of the save: still not what the page shows
+        try Data("old,1=x\n".utf8).write(to: file)
+        XCTAssertThrowsError(try page.write("a,1=b\n"))
+        XCTAssertEqual(try WordText.phrases.read(in: dir), "old,1=x\n")
+        XCTAssertEqual(try page.read(), "old,1=x\n")
+        try page.write("a,1=b\n")
+        try page.write("c,1=d\n")
+        XCTAssertEqual(try WordText.phrases.read(in: dir), "c,1=d\n")
+    }
+
+    func testOneChangedSinceIsNotWrittenOver() throws {
+        var page = TextPage(.commonWords, in: dir)
+        _ = try page.read()
+        try WordText.commonWords.write("another's", in: dir)
+        XCTAssertThrowsError(try page.write("mine"))
+        XCTAssertEqual(try WordText.commonWords.read(in: dir), "another's")
+    }
+
+    /// A provider's file is there to read only once its presenter is asked for it.
+    private final class Provider: NSObject, NSFilePresenter {
+        let presentedItemURL: URL?
+        let presentedItemOperationQueue = OperationQueue()
+
+        init(_ url: URL) { presentedItemURL = url }
+
+        func relinquishPresentedItem(toReader reader: @escaping ((() -> Void)?) -> Void) {
+            try? Data("12345".utf8).write(to: presentedItemURL!)
+            reader(nil)
+        }
+    }
+
+    func testAPickedFileIsWaitedForAndBounded() throws {
+        let url = dir.appendingPathComponent("picked.txt")
+        FileManager.default.createFile(atPath: url.path, contents: nil)
+        let provider = Provider(url)
+        NSFileCoordinator.addFilePresenter(provider)
+        defer { NSFileCoordinator.removeFilePresenter(provider) }
+        let read = expectation(description: "read")
+        PickedFile.run({ (Thread.isMainThread, try PickedFile.data(url, max: 5)) }) { r in
+            XCTAssertEqual((try? r.get())?.0, false)
+            XCTAssertEqual((try? r.get())?.1, Data("12345".utf8))
+            read.fulfill()
+        }
+        wait(for: [read], timeout: 10)
+        let refused = expectation(description: "refused")
+        PickedFile.run({ try PickedFile.data(url, max: 4) }) { r in
+            XCTAssertNil(try? r.get())
+            refused.fulfill()
+        }
+        wait(for: [refused], timeout: 10)
+    }
+
+    private func word(_ text: String, _ pinyin: String, _ order: Int64) -> UserWord {
+        UserWord(text: text, pinyin: pinyin, count: 1, order: order, table: "")
+    }
+
+    func testSearchByTextAndPinyinThoseStartingFirst() {
+        let index = WordIndex([word("安好", "an hao", 1), word("你好", "ni hao", 3), word("好人", "hao ren", 2), word("Don't", "", 4)])
+        func found(_ q: String, _ recent: Bool = false) -> [String] { index.found(q, recentFirst: recent).map(\.text) }
+        XCTAssertEqual(found(""), ["安好", "你好", "好人", "Don't"])
+        XCTAssertEqual(found("", true), ["Don't", "你好", "好人", "安好"])
+        XCTAssertEqual(found("Hao"), ["好人", "安好", "你好"])
+        XCTAssertEqual(found("hao", true), ["好人", "你好", "安好"])
+        XCTAssertEqual(found("n'i h"), ["你好"])
+        XCTAssertEqual(found("dont"), ["Don't"])
+        XCTAssertEqual(found("坏"), [])
+    }
+
+    func testPagesLeftOnceNoneIsShown() {
+        var v = PageVisits()
+        v.came("home")
+        v.came("group")
+        v.went("home")
+        XCTAssertFalse(v.none, "a group's page over it is not leaving")
+        v.went("group")
+        XCTAssertTrue(v.none, "by the back button's menu, past the first page")
+        v.came("home")
+        v.came("home")
+        v.went("home")
+        XCTAssertTrue(v.none)
+    }
+
+    // made with no engine: a call not overridden here goes to Rust with none and ends the process
+    private final class Told: Keyboard, @unchecked Sendable {
+        var calls: [String] = []
+        var refusing = ""
+
+        private func call(_ what: String) throws {
+            calls.append(what)
+            if what == refusing { throw TypingError.Busy }
+        }
+
+        override func setUseHabits(on: Bool) throws { try call("habits") }
+        override func setAutoBackup(on: Bool) throws { try call("backups") }
+        override func setOptions(level: String, options: [String: String]) throws { try call("options") }
+        override func setAdditions(phrases: String, commonWords: String, rareChars: String) throws { try call("texts") }
+    }
+
+    private func told(_ s: KeyboardSettings, was: KeyboardSettings?, refusing: String = "") -> ([String], Bool) {
+        let k = Told(noHandle: .init())
+        k.refusing = refusing
+        let took = s.tell(k, was: was)
+        return (k.calls, took)
+    }
+
+    func testTheEngineIsToldWhatChangedTheHabitsFirst() {
+        let s = KeyboardSettings(level: "HIGH", habits: false, texts: [.phrases: "a,1=b"])
+        XCTAssertTrue(told(s, was: s) == ([], true))
+        XCTAssertTrue(told(s, was: nil) == (["habits", "backups", "options", "texts"], true), "not known: all of it")
+        XCTAssertTrue(told(s, was: .opened) == (["habits", "options", "texts"], true))
+        XCTAssertTrue(told(KeyboardSettings(level: "", autoBackup: false), was: .opened) == (["backups"], true))
+        XCTAssertTrue(told(KeyboardSettings(level: "LOW"), was: .opened) == (["options"], true))
+        XCTAssertTrue(told(s, was: .opened, refusing: "options") == (["habits", "options", "texts"], false))
+    }
+
+    func testLongPress() {
+        let suite = "WordPagesTests"
+        let settings = UserDefaults(suiteName: suite)!
+        defer { settings.removePersistentDomain(forName: suite) }
+        XCTAssertEqual(Shared.longPressAfter(in: settings), 0.3)
+        for (ms, s) in [(200, 0.2), (0, 0.1), (5000, 1)] {
+            settings.set(ms, forKey: "keyboard_long_press_delay")
+            XCTAssertEqual(Shared.longPressAfter(in: settings), s)
+        }
+    }
+}

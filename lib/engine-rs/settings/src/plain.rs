@@ -78,7 +78,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("last_symbol_layout", Store::App, Kind::Text(TextRule::Free), text("Symbol"), EVERY),
         plain("last_picker_type", Store::App, Kind::Text(TextRule::Free), text("Emoji"), EVERY),
         plain("symbol_panel_locked", Store::App, Kind::Bool, Value::Bool(false), EVERY),
-        plain("clipboard_page", Store::App, Kind::Text(TextRule::Free), text("Recent"), NOT_IOS),
+        plain("clipboard_page", Store::App, Kind::Text(TextRule::Free), text("Recent"), EVERY),
         plain("clipboard_pins_moved_told", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
         plain("symbol_panel_category", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
         plain("learning.use_habits", Store::App, Kind::Bool, Value::Bool(true), EVERY),
@@ -316,7 +316,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
             EVERY,
         ),
         plain("candidates_window_font_size", Store::App, Kind::Int { min: 4, max: 64, step: 1 }, Value::Int(20), EVERY),
-        plain("clipboard_return_after_paste", Store::App, Kind::Bool, Value::Bool(true), NOT_IOS),
+        plain("clipboard_return_after_paste", Store::App, Kind::Bool, Value::Bool(true), EVERY),
         plain("clipboard_mask_sensitive", Store::App, Kind::Bool, Value::Bool(true), NOT_IOS),
         plain(
             "default_emoji_skin_tone",

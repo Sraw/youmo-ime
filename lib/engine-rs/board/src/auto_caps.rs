@@ -3,6 +3,37 @@
 
 //! Shift at a sentence start (ime-core's `AutoCaps`) and the nine keys' English Shift (`NineKeyShift`).
 
+use unicode_properties::{GeneralCategory, GeneralCategoryGroup, UnicodeGeneralCategory};
+
+/// Where a field asks for capitals.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CapsMode {
+    Words,
+    Sentences,
+    Characters,
+}
+
+/// Android's `TextUtils.getCapsMode`, for a platform with none of its own: a field of `mode` wants a capital after
+/// `before`.
+pub fn wanted(mode: CapsMode, before: &str) -> bool {
+    if mode == CapsMode::Characters {
+        return true;
+    }
+    let quote = |c: char| c == '"' || c == '\'';
+    let word = before.trim_end_matches(|c: char| quote(c) || c.general_category() == GeneralCategory::OpenPunctuation);
+    let end = word.trim_end_matches([' ', '\t']);
+    if end.is_empty() || end.ends_with('\n') {
+        return true;
+    }
+    if mode == CapsMode::Words || word.len() == end.len() {
+        return word.len() != end.len();
+    }
+    let end = end.trim_end_matches(|c: char| quote(c) || c.general_category() == GeneralCategory::ClosePunctuation);
+    // not after an abbreviation's: a word with another period in it
+    let letter = |c: char| c.general_category_group() == GeneralCategoryGroup::Letter;
+    end.ends_with(['?', '!']) || end.strip_suffix('.').is_some_and(|s| !s.trim_end_matches(letter).ends_with('.'))
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Caps {
     #[default]
@@ -84,5 +115,23 @@ impl NineKeyShift {
     /// As the keys attach afresh.
     pub fn reset(&mut self) {
         *self = Self::default();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{CapsMode, wanted};
+
+    #[test]
+    fn a_sentences_start_wants_a_capital_where_the_field_asks_for_one() {
+        let at = |before: &str| wanted(CapsMode::Sentences, before);
+        for before in ["", "  ", "Hi.\n", "Hi. ", "Why? ", "\"Go!\" ", "Hi. (", "\""] {
+            assert!(at(before), "{before:?}");
+        }
+        for before in ["Hi", "Hi ", "Hi.", "e.g. ", "Hi, "] {
+            assert!(!at(before), "{before:?}");
+        }
+        assert!(wanted(CapsMode::Words, "Hi ") && !wanted(CapsMode::Words, "Hi"));
+        assert!(wanted(CapsMode::Characters, "Hi"));
     }
 }

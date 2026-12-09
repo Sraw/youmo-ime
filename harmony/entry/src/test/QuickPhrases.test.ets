@@ -1,0 +1,136 @@
+import { describe, expect, it } from '@ohos/hypium';
+import {
+  ALL, FOLDER, KEYLESS, PanelAsk, phrasesImportSaid, phrasesOn, phraseSaid, recentKeeps, shelfOf, takesPlace, UNFILED
+} from '../main/ets/common/QuickPhrases';
+import { notWhole } from '../main/ets/common/ClipTake';
+import { linesOf } from '../main/ets/common/Lines';
+import { CLIPBOARD_PAGE, HOME_PAGE, PHRASES_PAGE } from '../main/ets/common/InputMethods';
+import { keypadItem, keypadKey } from '../main/ets/ime/KeyRules';
+import { CLIPBOARD_LIMIT, CLIPBOARD_ON, CLIPBOARD_UNLIMITED, Getter, Settings, settingsAfter } from '../main/ets/common/Settings';
+import { preferences } from '@kit.ArkData';
+import type { ImportedPhrases, QuickPhrase, QuickPhraseList } from 'libyoumo_ohos.so';
+
+function p(key: string, content: string, note: string, folder: string): QuickPhrase {
+  return { key: key, content: content, note: note, folder: folder };
+}
+
+function imported(added: number, duplicates: number, tooLong: number, badKey: number, keyless: number,
+  overLimit: number): ImportedPhrases {
+  return { added: added, duplicates: duplicates, tooLong: tooLong, badKey: badKey, keyless: keyless, overLimit: overLimit };
+}
+
+export default function quickPhrasesTest() {
+  describe('quickPhrases', () => {
+    const list: QuickPhraseList = {
+      entries: [p('dz', '北京', '地址', '家'), p('', '百度', '网址', ''), p('Mail', 'me@x.com', '', '')],
+      folders: ['家'], off: []
+    };
+    const keys = (shelf: string, query: string): string =>
+      phrasesOn(list, shelf, query).map((e: QuickPhrase) => e.content).join('|');
+
+    it('wordsBreakIntoLinesNoWiderThanTheRoom', 0, () => {
+      expect(JSON.stringify(linesOf([40, 40, 30, 200, 50, 50, 1], 100))).assertEqual('[[0,1],[2],[3],[4,5],[6]]');
+      expect(linesOf([], 100).length).assertEqual(0);
+    });
+
+    it('aShelfListsItsPhrasesAndTheSearchReadsKeyNoteAndContent', 0, () => {
+      expect(keys(ALL, '')).assertEqual('北京|百度|me@x.com');
+      expect(keys(UNFILED, '')).assertEqual('百度|me@x.com');
+      expect(keys(KEYLESS, '')).assertEqual('百度');
+      expect(keys(`${FOLDER}家`, '')).assertEqual('北京');
+      expect(keys(ALL, ' mail ')).assertEqual('me@x.com');
+      expect(keys(ALL, '址')).assertEqual('北京|百度');
+    });
+
+    it('aShelfGoneIsAll', 0, () => {
+      expect(shelfOf(list, `${FOLDER}家`)).assertEqual(`${FOLDER}家`);
+      expect(shelfOf(list, `${FOLDER}无`)).assertEqual(ALL);
+      expect(shelfOf({ entries: [], folders: [], off: [] }, KEYLESS)).assertEqual(ALL);
+    });
+
+    it('whatIsSaidIsAndroids', 0, () => {
+      expect(phraseSaid('key', p('', 'x', '', ''))).assertEqual('关键词不能为空');
+      expect(phraseSaid('content', p('a', '', '', ''))).assertEqual('内容不能为空');
+      expect(phrasesImportSaid(imported(0, 0, 0, 0, 0, 0))).assertEqual('这个文件里没有快速输入：每行是关键词、空格、内容');
+      expect(phrasesImportSaid(imported(2, 1, 0, 0, 0, 0))).assertEqual('导入 2 条，跳过 1 条重复');
+      expect(phrasesImportSaid(imported(2, 1, 3, 0, 0, 0))).assertEqual('导入 2 条，跳过 1 条重复、3 条超过 5000 字');
+    });
+
+    it('anAskTakesANumberAndTrueAlone', 0, () => {
+      expect(new PanelAsk('1', 'true').clip).assertUndefined();
+      expect(new PanelAsk(undefined, 'true').add).assertFalse();
+      expect(new PanelAsk(3, true).clip).assertEqual(3);
+    });
+
+    it('aPageAskedForTakesThePlaceOfOneWithNothingToLose', 0, () => {
+      expect(takesPlace(CLIPBOARD_PAGE, false)).assertTrue();
+      expect(takesPlace(PHRASES_PAGE, false)).assertTrue();
+      expect(takesPlace(CLIPBOARD_PAGE, true)).assertFalse();
+      expect(takesPlace(HOME_PAGE, false)).assertFalse();
+    });
+
+    it('aNewClipIsAddedByTheLimitReadOrNotAtAll', 0, () => {
+      const s = new Settings();
+      s.clipboardOn = true;
+      s.clipboardLimit = 60;
+      expect(recentKeeps(s)).assertUndefined();
+      s.appOk = true;
+      expect(recentKeeps(s)).assertEqual(60);
+      s.clipboardLimit = 0;
+      expect(recentKeeps(s)).assertUndefined();
+      s.clipboardLimit = 60;
+      s.clipboardOn = false;
+      expect(recentKeeps(s)).assertUndefined();
+    });
+
+    it('theHistoryTurnedOffIsOffThoughTheKeyboardsFileDoesNotRead', 0, () => {
+      const last = new Settings();
+      last.appOk = true;
+      last.imeOk = true;
+      last.clipboardOn = true;
+      const read = new Settings();
+      read.appOk = true;
+      expect(settingsAfter(last, read).clipboardOn).assertFalse();
+    });
+
+    it('aNumberBoardsDigitIsAKeypadsInQuickInput', 0, () => {
+      expect(keypadKey('2')).assertEqual('keypad:2');
+      expect(keypadKey('.')).assertEqual('.');
+    });
+
+    it('theNumberBoardsColumnHasAKeypadsKeysAndMarksAsTheyAre', 0, () => {
+      expect(['+', '-', '*', '/', ',', '=', '.'].every((c: string) => keypadItem(c))).assertTrue();
+      expect(['%', ':', '(', ')', '#', '2'].some((c: string) => keypadItem(c))).assertFalse();
+    });
+
+    it('settingsNotReadRecordNothingButAFavouriteStillGoesBackToTheRecent', 0, () => {
+      const last = new Settings();
+      last.appOk = true;
+      last.clipboardOn = true;
+      const s = settingsAfter(last, new Settings());
+      expect(s.clipboardOn).assertFalse();
+      expect(s.clipboardSet).assertTrue();
+      const off: Getter = (k: string, d: preferences.ValueType): preferences.ValueType => k === CLIPBOARD_ON ? false : d;
+      expect(Settings.from(off, off).clipboardSet).assertFalse();
+    });
+
+    it('aTextHalfInIsNotSaidToBeOut', 0, () => {
+      expect(notWhole('some')).assertEqual('只上屏了前一部分');
+      expect(notWhole('none')).assertEqual('没能上屏');
+    });
+
+    it('theClipboardsSettingsAreOffUntilRead', 0, () => {
+      const of = (key: string, value: preferences.ValueType): Settings => {
+        const app: Getter = (k: string, d: preferences.ValueType): preferences.ValueType => k === key ? value : d;
+        return Settings.from(app, app);
+      };
+      expect(new Settings().clipboardOn).assertFalse();
+      expect(of('', 0).clipboardOn).assertTrue();
+      expect(of(CLIPBOARD_ON, false).clipboardOn).assertFalse();
+      expect(of('', 0).clipboardLimit).assertEqual(10);
+      expect(of(CLIPBOARD_LIMIT, 0).clipboardLimit).assertEqual(0);
+      expect(of(CLIPBOARD_LIMIT, -3).clipboardLimit).assertEqual(10);
+      expect(of(CLIPBOARD_LIMIT, 1e12).clipboardLimit).assertEqual(CLIPBOARD_UNLIMITED);
+    });
+  });
+}

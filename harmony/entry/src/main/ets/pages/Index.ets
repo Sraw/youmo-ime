@@ -4,8 +4,9 @@ import { fileIo, picker, statfs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { PackImport, PackImported, packState } from 'libyoumo_ohos.so';
 import { APP_IMPORTS, PackImports, PackRun } from '../common/PackImports';
+import { settleStopped, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { lookForPack, PACK_NAME, PackFound, PackGate, SystemPacks } from '../common/Packs';
-import { SettingsStore, Writer } from '../common/Settings';
+import { SettingsStore, ThemeChoice, Writer } from '../common/Settings';
 
 const GREY = '#57606A';
 const RED = '#CF222E';
@@ -41,7 +42,10 @@ struct Index {
     const store = SettingsStore.of(this.context(), Writer.APP);
     this.store = store;
     store.migrate().catch((e: Error) => hilog.warn(0x5970, 'youmo', 'data: %{public}s', e.message))
-      .finally(() => this.look());
+      .finally(() => {
+        this.look();
+        this.themeCrashed(store);
+      });
   }
 
   onPageShow(): void {
@@ -55,6 +59,16 @@ struct Index {
 
   private context(): common.UIAbilityContext {
     return this.getUIContext().getHostContext() as common.UIAbilityContext;
+  }
+
+  // ThemeManager.packCrashed: the settings on a theme the keyboard died drawing go back to the default
+  private themeCrashed(store: SettingsStore): void {
+    const disk = new SystemThemes(() => store);
+    const said = settleStopped(disk, store.read(), (c: ThemeChoice) => new ThemeShelf(disk, false).label(c),
+      (key: string, value: string) => store.put(key, value));
+    if (said.length > 0) {
+      this.getUIContext().showAlertDialog({ message: said, confirm: { value: '确定', action: () => {} } });
+    }
   }
 
   private look(): void {

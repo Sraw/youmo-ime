@@ -193,7 +193,7 @@ struct ChaiziParts(Chaizi);
 
 impl PartsLookup for ChaiziParts {
     fn of(&self, letters: &str) -> Vec<(String, String)> {
-        self.0.of(letters).iter().map(|c| (c.clone(), letters.to_string())).collect()
+        self.0.of(letters).into_iter().map(|c| (c, letters.to_string())).collect()
     }
 }
 

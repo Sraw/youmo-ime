@@ -63,6 +63,7 @@ class RustBoardTouchTest {
         override val longPressMillis = 300L
         override val strokeLift = 60f
         private val ways = KeySwipe.Ways(random.nextBoolean(), random.nextBoolean())
+        override val keyHolds = random.nextInt(4) == 0
         override fun letters() = List(20) { 'a' + it to it }
         override fun strokeKeys() = listOf(20)
         override fun place(key: Int, out: GlideInputTouch.Box) =

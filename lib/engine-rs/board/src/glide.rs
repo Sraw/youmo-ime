@@ -319,6 +319,11 @@ impl GlideTouch {
         Route::CancelKeys
     }
 
+    /// The touch the keys' to its lift: nothing more kept.
+    pub fn give_up(&mut self) {
+        self.reset();
+    }
+
     pub fn missing(&self) -> Route {
         if self.gliding() { Route::Glide } else { Route::Keys }
     }

@@ -24,6 +24,10 @@ pub const READ_AFTER: i32 = 64;
 /// A field's number, the platform's: each input it starts in has its own.
 pub type FieldId = u64;
 
+/// `at` of a document proxy's read (iOS): it shows what it likes of the text before the cursor, never where the field
+/// starts.
+pub const PROXY: i32 = i32::MAX;
+
 /// `at` None where unknown.
 #[derive(Clone, Debug)]
 pub struct Read {
@@ -195,6 +199,8 @@ fn settled(base: &Read, presses: i32, before: &[u16], after: &[u16]) -> Option<V
     let units = if selected.is_empty() { presses } else { presses - 1 } as usize;
     let took = if base.whole() {
         b.strip_prefix(before).filter(|took| fits(took, units, before.is_empty()))?
+    } else if base.at == Some(PROXY) {
+        cut_short(b, units, before).or_else(|| all_shown(b, units, before))?
     } else {
         cut_short(b, units, before)?
     };
@@ -223,6 +229,14 @@ fn cut_short<'a>(b: &'a [u16], units: usize, before: &[u16]) -> Option<&'a [u16]
         }
     }
     found
+}
+
+// a proxy's read all taken: it shows nothing before now, or another paragraph no start of `b` ends, and the presses
+// were no more than `b`'s characters (iOS's ⌫ takes a character; past it, what went before is unknown)
+fn all_shown<'a>(b: &'a [u16], units: usize, before: &[u16]) -> Option<&'a [u16]> {
+    let enough = !b.is_empty() && units >= characters(b);
+    let joined = (1..b.len()).any(|k| before.ends_with(&b[..k]));
+    (enough && (before.is_empty() || (!joined && units == characters(b)))).then_some(b)
 }
 
 // at the field's start the rest took nothing

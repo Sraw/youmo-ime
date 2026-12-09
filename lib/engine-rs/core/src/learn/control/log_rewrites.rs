@@ -5,6 +5,7 @@
 //! [LearnLog::rewrite](crate::learn::LearnLog::rewrite).
 
 use crate::learn::DayCounts;
+use crate::learn::log::replay;
 use crate::learn::record::{EnCommit, LearnRecord, en_word, kinds};
 use crate::learn::records::{FORMAT, Reader, encode};
 use crate::learn::state::LearnState;
@@ -68,6 +69,32 @@ fn remembered(r: Option<&LearnRecord>, cut: i32) -> bool {
 fn never_corrected(c: &EnCommit) -> Vec<u8> {
     let row = LearnRecord::EnWordRow { word: c.word.clone(), flags: en_word::NEVER_CORRECT, uses: DayCounts::new() };
     encode(&LearnRecord::Absorbed { minute: c.minute, added: vec![row], removed: Vec::new(), remembered: false })
+}
+
+/// [log] without the import [batch], taken back: its words, its undo, nothing else. False, nothing written, for none,
+/// and where the rest would not replay to the same: one still there, or a word of it that another batch has too.
+pub fn without_import(log: &[u8], batch: i32, to: &mut Vec<u8>) -> bool {
+    use LearnRecord::*;
+    let mut reader = Reader::new();
+    let mut kept = log[..RecordFormat::HEADER_SIZE].to_vec();
+    let mut any = false;
+    for span in spans(log) {
+        let of = match decode(log, span, &mut reader) {
+            Some(ImportBatch { id, .. } | BatchRow { id, .. }) => Some(id),
+            Some(Imported { batch, .. } | ImportedRow { batch, .. } | ImportUndo { batch }) => Some(batch),
+            _ => None,
+        };
+        if of == Some(batch) {
+            any = true;
+        } else {
+            kept.extend_from_slice(&log[span.0..span.1]);
+        }
+    }
+    if !any || replay(&kept).snapshot(0) != replay(log).snapshot(0) {
+        return false;
+    }
+    to.append(&mut kept);
+    true
 }
 
 /// [log] without its last records if they are [records] (the chip's 撤销); false, nothing written, otherwise.

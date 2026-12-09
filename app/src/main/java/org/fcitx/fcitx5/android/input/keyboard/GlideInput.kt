@@ -45,6 +45,8 @@ class GlideInput(
     private val strokeKeys: () -> List<KeyPlace> = { emptyList() },
     // the user's own swipe ways of the key at a stroke's down (KeySwipe.ownWays), which a stroke along gives way to
     private val ownWays: (x: Float, y: Float) -> KeySwipe.Ways = { _, _ -> KeySwipe.Ways.None },
+    // a key's own swipe holds its touch now (滑选, a menu it opened)
+    private val keyHolds: () -> Boolean = { false },
     private val ink: KeyInk? = null,
     private val writes: () -> Boolean = { false },
     // the letters' hit areas and Shift's
@@ -78,6 +80,7 @@ class GlideInput(
             override fun tapKey(x: Float, y: Float) = this@GlideInput.tapKey(x, y)
             override fun strokeKeys() = this@GlideInput.strokeKeys()
             override fun ownWays(x: Float, y: Float) = this@GlideInput.ownWays(x, y)
+            override val keyHolds get() = this@GlideInput.keyHolds()
             override val ink get() = this@GlideInput.ink
             override val writes get() = this@GlideInput.writes()
             override fun writingArea(x: Float, y: Float) = this@GlideInput.writingArea(x, y)

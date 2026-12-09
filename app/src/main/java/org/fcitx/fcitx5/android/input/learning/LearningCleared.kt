@@ -33,10 +33,13 @@ internal suspend fun HostApi.clearAndTell(op: LearningOp, @StringRes notNow: Int
 private suspend fun HostApi.failedMessage(): Int =
     if (rewritesOrUnknown()) R.string.learning_try_again else R.string.learning_try_again_not_saving
 
-/** The rest (a copy, made in memory) never fail on a record that stopped. Every op named: a new one must say. */
+/**
+ * A copy needs what a restore does but the rewrite: a record and lists that read, which only a restart reads again. The
+ * rest touch neither. Every op named: a new one must say.
+ */
 internal suspend fun HostApi.failedMessage(op: BackupOp): Int = when (op) {
-    is BackupOp.Restore, is BackupOp.RestoreKept, BackupOp.Revert -> failedMessage()
-    BackupOp.Copy, BackupOp.Kept, is BackupOp.Delete, is BackupOp.Peek, is BackupOp.SetAuto -> R.string.learning_try_again
+    is BackupOp.Restore, is BackupOp.RestoreKept, BackupOp.Revert, BackupOp.Copy -> failedMessage()
+    BackupOp.Kept, is BackupOp.Delete, is BackupOp.Peek, is BackupOp.SetAuto -> R.string.learning_try_again
 }
 
 // unknown (no engine to answer) claims no restart

@@ -7,6 +7,7 @@ use std::io::ErrorKind;
 use std::os::unix::fs::FileExt;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use youmo_engine::learn::backup::restore_stash;
 use youmo_pack::manifest::{Manifest, PackKind};
 use youmo_pack::shelf::{self, Checker, Refusal, Status};
 
@@ -138,6 +139,22 @@ pub fn learning_free(dir: &Path) -> bool {
         Ok(f) => f.try_lock().is_ok(),
         Err(e) => e.kind() == ErrorKind::NotFound,
     }
+}
+
+/// That lock taken and held by the file, none where an engine has it.
+pub fn hold_learning(dir: &Path) -> Option<File> {
+    let mut name = OsString::from(dir.as_os_str());
+    name.push(".lock");
+    let file = OpenOptions::new().read(true).write(true).create(true).truncate(false).open(name).ok()?;
+    file.try_lock().ok().map(|()| file)
+}
+
+/// Whether a restored backup's learning was set aside as it did not read, and no one told of it yet: true once. The mark
+/// goes with what was set aside, which the next takes the place of.
+pub fn restore_unread(dir: &Path) -> bool {
+    let aside = dir.join(restore_stash::UNREADABLE);
+    let any = std::fs::read_dir(&aside).is_ok_and(|mut d| d.next().is_some());
+    any && File::create_new(aside.join("told")).is_ok()
 }
 
 /// Why the keyboard cannot use a pack, as Android's gate (PackGateView) says it.
@@ -367,9 +384,27 @@ mod tests {
         on.close(5000).unwrap();
         drop(on);
         assert!(learning_free(&dir));
+        let held = hold_learning(&dir).unwrap();
+        assert!(!learning_free(&dir) && hold_learning(&dir).is_none());
+        drop(held);
+        assert!(learning_free(&dir));
         let lock = root.join("engine.lock");
         fs::remove_file(&lock).unwrap();
         fs::create_dir(&lock).unwrap();
         assert!(!learning_free(&dir), "one that does not open");
+    }
+
+    #[test]
+    fn a_restores_learning_set_aside_is_told_once() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let aside = dir.path().join(restore_stash::UNREADABLE);
+        assert!(!restore_unread(dir.path()));
+        for _ in 0..2 {
+            let _ = std::fs::remove_dir_all(&aside);
+            std::fs::create_dir(&aside).unwrap();
+            assert!(!restore_unread(dir.path()));
+            std::fs::write(aside.join(restore_stash::BACKUP), [1]).unwrap();
+            assert!(restore_unread(dir.path()) && !restore_unread(dir.path()));
+        }
     }
 }

@@ -5,8 +5,8 @@
 //! them: what the golden files and the real-data comparison hold the port to.
 
 use super::{
-    AsideCandidates, Chaizi, CommonWordBook, CommonWords, CustomPhrases, EmojiCandidates, EmojiData, KeyedParts,
-    PartsLookup, PhraseBook, ShuangpinParts, Spelling, TextVariables, kt_lines, kt_trim,
+    AsideCandidates, Chaizi, CharWeights, CommonWordBook, CommonWords, CustomPhrases, EmojiCandidates, EmojiData,
+    KeyedParts, PartsLookup, PhraseBook, ShuangpinParts, Spelling, TextVariables, kt_lines, kt_trim,
 };
 use crate::data::{CharInfo, PinyinData};
 use crate::dump::keyboard;
@@ -65,7 +65,7 @@ struct Base<'a> {
 // the 拆字 lookup of full pinyin, each character hinted by its letters
 impl PartsLookup for Base<'_> {
     fn of(&self, letters: &str) -> Vec<(String, String)> {
-        self.chaizi.of(letters).iter().map(|c| (c.clone(), letters.to_string())).collect()
+        self.chaizi.of(letters).into_iter().map(|c| (c, letters.to_string())).collect()
     }
 }
 
@@ -74,7 +74,7 @@ pub struct PhraseDump<'a> {
     data: &'a PhraseData,
     char_info: Option<&'a CharInfo<'a>>,
     // None: every character weighs the same
-    weights: Option<HashMap<String, f32>>,
+    weights: Option<CharWeights>,
     refuse: Rc<Cell<bool>>,
     book: PhraseBook,
     common: CommonWordBook,
@@ -207,7 +207,7 @@ impl<'a> PhraseDump<'a> {
             let f: Vec<&str> = line.split('\t').collect();
             match self.mode.as_str() {
                 "charinfo" => self.char_info(line, out),
-                "chaizi" => list(out, "C", self.data.chaizi.of(line)),
+                "chaizi" => list(out, "C", &self.data.chaizi.of(line)),
                 "sp" => self.sp(line, out),
                 "keyed" => self.keyed(line, out),
                 "phrases" => self.phrase(&f, out),
@@ -236,7 +236,7 @@ impl<'a> PhraseDump<'a> {
             "sp" => self.parts = Some(Box::new(ShuangpinParts::new(scheme(args[2]).1, base))),
             "keyed" => {
                 let weights = self.weights.as_ref();
-                let weight = |c: &str| weights.map_or(0.0, |w| w.get(c).copied().unwrap_or(f32::NEG_INFINITY));
+                let weight = |c: &str| weights.map_or(0.0, |w| w.of(c));
                 let sp = (args[3] != "-").then(|| scheme(args[3]).1);
                 let k = KeyedParts::of(&self.data.chaizi, &keyboard(args[2]), sp, &weight);
                 out.push_str(&format!("T\t{}\t{}\n", k.truncated, k.size()));
@@ -418,11 +418,11 @@ impl<'a> PhraseDump<'a> {
     fn emoji(&self, f: &[&str], out: &mut String) {
         let arg = |i: usize| f.get(i).copied().unwrap_or("");
         let data = self.data;
-        let emoji = |w: &str| data.emoji.of(w).to_vec();
+        let emoji = |w: &str| data.emoji.of(w);
         let phrases = |w: &str| self.built_ins(w);
         match f[0] {
             "S" => list(out, "S", &data.emoji.search(arg(1), EmojiData::SEARCH_LIMIT)),
-            "E" => list(out, "E", data.emoji.of(f[1])),
+            "E" => list(out, "E", &data.emoji.of(f[1])),
             "P" => {
                 let read = cands(arg(1));
                 let (list, added) = EmojiCandidates::placed(

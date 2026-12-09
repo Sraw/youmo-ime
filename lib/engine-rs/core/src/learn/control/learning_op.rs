@@ -217,10 +217,13 @@ pub enum LearningResult {
     Cleared(i32),
     Overview(Overview),
     /// [rewrites] false: no rewrite (clear, restore, undo) possible till restart, so a failure says to restart only
-    /// where that helps.
+    /// where that helps. [whole] false: the disk refused some of what was learned since, whatever it took after,
+    /// or a list of the user's did not read. [refused]: changes the disk did not take so far, the lists' too.
     Saving {
         saving: bool,
         rewrites: bool,
+        whole: bool,
+        refused: i32,
     },
     Listed(Vec<ListedItem>),
     /// A backup op's answer (`BackupResult`, a `LearningResult` in Kotlin).

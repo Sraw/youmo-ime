@@ -1,0 +1,26 @@
+[package]
+name = "youmo-kept"
+description = "The quick phrases and the clipboard where the app and the keyboard are two processes: iOS and HarmonyOS"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.98"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+youmo-board = { path = "../board" }
+youmo-host = { path = "../host" }
+youmo-typist = { path = "../typist" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# its records are ArkTS's objects as they are
+[target.'cfg(target_env = "ohos")'.dependencies]
+napi-ohos = { version = "1.2", default-features = false, features = ["napi8"] }
+napi-derive-ohos = "1.2"
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"

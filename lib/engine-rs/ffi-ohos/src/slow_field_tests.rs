@@ -569,3 +569,92 @@ fn whatever_is_typed_into_whatever_field_each_key_does_what_it_may() {
         }
     }
 }
+
+// the field's cursor told at [at], every write so far among them
+fn told_at(at: i32) -> (Editing, Rc<Cell<i64>>) {
+    let now = Rc::new(Cell::new(10_000));
+    let mut e = Editing::with_clock(now.clone());
+    e.moved(at, at);
+    e.place(at);
+    (e, now)
+}
+
+#[test]
+fn a_backspace_swipe_taken_back_deletes_nothing() {
+    let (mut e, _) = told_at(4);
+    e.begin_select(Some(4), Default::default());
+    assert_eq!(e.select(-2).len(), 1);
+    e.select(2);
+    assert_eq!(e.delete_selected(Default::default()), []);
+    e.begin_select(Some(4), Default::default());
+    e.select(1);
+    assert_eq!(e.delete_selected(Default::default()), []);
+    e.begin_select(Some(4), Default::default());
+    e.select(-2);
+    // told, each selection made
+    assert!(!e.moved(2, 4) && !e.moved(4, 4) && !e.moved(2, 4));
+    let gone = e.delete_selected(Default::default());
+    assert_eq!((gone.len(), gone[0].kind.as_str()), (1, "delete"));
+}
+
+#[test]
+fn a_backspace_swipe_goes_by_the_cursor_read_or_not_at_all() {
+    // a tap not told yet
+    let (mut e, _) = told_at(40);
+    e.begin_select(Some(5), Default::default());
+    let made = e.select(-2);
+    assert_eq!((made[0].count, made[0].to), (3, 5));
+    // a field that gives no cursor
+    for none in [None, Some(-1)] {
+        let (mut e, _) = told_at(40);
+        e.begin_select(none, Default::default());
+        assert!(e.select(-2).is_empty() && e.delete_selected(Default::default()).is_empty());
+    }
+    // a full field's refused write, told never
+    let (mut e, now) = told_at(40);
+    e.write("abc");
+    e.begin_select(Some(40), Default::default());
+    assert!(e.select(-2).is_empty() && e.delete_selected(Default::default()).is_empty());
+    now.set(now.get() + 7_000);
+    e.begin_select(Some(40), Default::default());
+    assert!(e.select(-2).is_empty() && e.delete_selected(Default::default()).is_empty());
+    // one only slow to tell
+    let (mut e, _) = told_at(40);
+    e.write("abc");
+    e.begin_select(Some(43), Default::default());
+    assert_eq!(e.select(-2)[0].to, 43);
+}
+
+#[test]
+fn the_spaces_slide_told_late_is_no_move_of_the_users() {
+    let (mut e, now) = told_at(10);
+    e.sliding(-3);
+    now.set(now.get() + 200);
+    assert!(!e.moved(7, 7) && e.slid());
+    // a tap the other way, one long after, a selection
+    assert!(e.moved(20, 20) && !e.slid());
+    let (mut e, now) = told_at(10);
+    e.sliding(-3);
+    now.set(now.get() + 2_000);
+    assert!(e.moved(7, 7));
+    let (mut e, _) = told_at(10);
+    e.sliding(-3);
+    assert!(e.moved(3, 7));
+    // written after it, at the cursor read again: the slide's places told late, then the write's
+    let (mut e, _) = told_at(10);
+    e.sliding(-3);
+    assert!(!e.placed());
+    e.place(7);
+    e.write("a");
+    assert!(!e.moved(9, 9) && !e.moved(7, 7) && !e.moved(8, 8));
+    assert!(e.settled());
+}
+
+#[test]
+fn english_dropped_takes_its_word_out_of_the_field() {
+    let (mut e, _) = told_at(3);
+    e.reply("", 0, "hello", "hello", Read::default());
+    e.moved(8, 8);
+    let made = e.reply("", 0, "", "", Read { before: Some("my hello"), cursor: Some(8) });
+    assert_eq!((made.len(), made[0].kind.as_str(), made[0].count), (1, "delete", 5));
+}

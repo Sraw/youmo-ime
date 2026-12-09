@@ -133,6 +133,42 @@ fn a_menu_whose_list_changed_does_nothing_and_says_so() {
     assert_eq!(t.menu(0, &marks[0], true, true).unwrap(), []);
 }
 
+// a menu left open with the word at the same place in another list: pinned, it would be under the other keys
+#[test]
+fn a_menu_is_of_the_list_it_was_asked_for_though_the_word_is_there_again() {
+    let dir = scratch("menu-again-user").join("user");
+    let mut t = open("menu-again", Some(&dir));
+    let shown = typed(&mut t, "n").candidates;
+    let lines = t.menu(1, &shown[1], true, true).unwrap();
+    t.reset().unwrap();
+    assert_eq!(typed(&mut t, "n").candidates, shown);
+    let done = t.menu_act(line(&lines, "固定首位").id).unwrap();
+    assert_eq!((done.said.as_str(), done.undo), ("候选已经变了，没做", 0));
+    // another candidate held before the tap: the line is not that one's
+    let first = t.menu(0, &shown[0], true, true).unwrap();
+    t.menu(1, &shown[1], true, true).unwrap();
+    assert_eq!(t.menu_act(line(&first, "固定首位").id).unwrap().said, "候选已经变了，没做");
+    assert_eq!(t.list_items(ItemList::Pins).unwrap().len(), 0);
+}
+
+#[test]
+fn the_list_is_told_anew_by_what_changes_it_alone() {
+    let mut t = open("lists", None);
+    let shown = typed(&mut t, "n").candidates;
+    let was = t.lists();
+    let lines = t.menu(1, &shown[1], true, true).unwrap();
+    let why = line(&lines, "为什么排在这");
+    t.menu_act(why.id).unwrap();
+    assert!(t.menu_act(why.then[1].id).unwrap().copy.is_some());
+    t.candidates(0, 20).unwrap();
+    assert_eq!(t.lists(), was);
+    t.menu_act(line(&lines, "往后排").id).unwrap();
+    let acted = t.lists();
+    assert_ne!(acted, was);
+    t.key(Key::Char('i'), true).unwrap();
+    assert_ne!(t.lists(), acted);
+}
+
 #[test]
 fn the_menus_texts_are_the_apps() {
     let xml = std::fs::read_to_string(repo("app/src/main/res/values-zh-rCN/strings.xml")).unwrap();

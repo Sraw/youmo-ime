@@ -2,6 +2,7 @@
 //! [scene_build] over youmo-scene, every call on the thread that made it (the extension's ArkTS thread). Conversions
 //! only; the logic is the typist's and the scene's.
 
+use crate::clears::{FieldCleared, FieldRestored, Sides};
 use crate::editing::{self, FieldEdit};
 use crate::ink;
 use crate::layouts;
@@ -77,16 +78,22 @@ pub struct KeyReply {
     pub commit: String,
     pub delete_before: i32,
     pub preedit: String,
+    /// Where the cursor is in [preedit], in UTF-16 units.
+    pub preedit_cursor: i32,
     pub candidates: Vec<String>,
     pub predicting: bool,
-    pub has_previous_page: bool,
-    pub has_next_page: bool,
+    pub total: i32,
+    pub lead: i32,
+    pub lead_in: i64,
     pub handed_back: bool,
     pub syllables: Vec<String>,
     pub syllables_id: i32,
     pub hints: Vec<String>,
     pub word_offer: Option<WordOffer>,
     pub remembered: Option<OfferedWord>,
+    pub aux: String,
+    pub quick_phrase: bool,
+    pub add_phrase: bool,
 }
 
 /// Where a finger pressed a typing key, in vp: [chars] what each of those keys types, [boxes] four numbers apiece
@@ -158,16 +165,25 @@ pub struct WordOffer {
     pub words: Vec<OfferedWord>,
 }
 
+#[napi(object)]
+pub struct TypedCleared {
+    pub reply: KeyReply,
+    /// [Engine::retype] types it again.
+    pub again: bool,
+}
+
 impl From<Reply> for KeyReply {
     fn from(r: Reply) -> Self {
         KeyReply {
             commit: r.commit,
             delete_before: r.delete_before,
             preedit: r.preedit,
+            preedit_cursor: r.preedit_cursor,
             candidates: r.candidates,
             predicting: r.predicting,
-            has_previous_page: r.has_previous_page,
-            has_next_page: r.has_next_page,
+            total: r.total,
+            lead: r.lead,
+            lead_in: r.lead_in,
             handed_back: r.handed_back,
             syllables: r.syllables,
             syllables_id: r.syllables_id,
@@ -176,11 +192,14 @@ impl From<Reply> for KeyReply {
                 .word_offer
                 .map(|o| WordOffer { id: o.id, words: o.words.into_iter().map(Into::into).collect() }),
             remembered: r.remembered.map(Into::into),
+            aux: r.aux,
+            quick_phrase: r.quick_phrase,
+            add_phrase: r.add_phrase,
         }
     }
 }
 
-fn failed(e: String) -> Error {
+pub(crate) fn failed(e: String) -> Error {
     Error::new(Status::GenericFailure, e)
 }
 
@@ -207,7 +226,9 @@ pub struct Opener {
 }
 
 fn engine(opened: std::result::Result<Option<Typist>, String>) -> Result<Option<Engine>> {
-    Ok(opened.map_err(failed)?.map(|typist| Engine { typist }))
+    let Some(mut typist) = opened.map_err(failed)? else { return Ok(None) };
+    typist.show_whole_list().map_err(failed)?;
+    Ok(Some(Engine { typist }))
 }
 
 #[napi]
@@ -269,7 +290,7 @@ fn regions(fd: i32, offset: i64, length: i64, lent: Vec<LentFile>) -> Result<(Fi
 
 #[napi]
 pub struct Engine {
-    typist: Typist,
+    pub(crate) typist: Typist,
 }
 
 #[napi]
@@ -321,13 +342,58 @@ impl Engine {
         self.typist.undo_act(token).map(Into::into).map_err(failed)
     }
 
-    /// The [index]th candidate of the page shown.
+    /// The [index]th candidate, as [candidates] counts; nothing where it no longer is [text].
     #[napi(catch_unwind)]
-    pub fn pick(&mut self, index: i32, learning: bool) -> Result<KeyReply> {
-        self.typist.pick(index, learning).map(Into::into).map_err(failed)
+    pub fn pick(&mut self, index: i32, text: String, learning: bool) -> Result<KeyReply> {
+        self.typist.pick(index, &text, learning).map(Into::into).map_err(failed)
+    }
+
+    /// 联想's words put away, what the engine knows of the text kept.
+    #[napi(catch_unwind)]
+    pub fn drop_predictions(&mut self) -> Result<KeyReply> {
+        self.typist.drop_predictions().map(Into::into).map_err(failed)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn filters_by_strokes(&self) -> bool {
+        self.typist.filters_by_strokes()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn glides(&self) -> bool {
+        self.typist.glides()
+    }
+
+    /// [path] and [centres] as `TouchAct`'s of a glide; none where it reads as nothing.
+    #[napi(catch_unwind)]
+    pub fn glide(
+        &mut self,
+        path: Vec<f64>,
+        centres: Vec<f64>,
+        shift: bool,
+        caps_lock: bool,
+        learning: bool,
+    ) -> Result<Option<KeyReply>> {
+        let path = path.into_iter().map(|v| v as f32).collect();
+        let centres: Vec<_> =
+            centres.as_chunks::<3>().0.iter().map(|c| (c[0] as u16, (c[1] as f32, c[2] as f32))).collect();
+        self.typist.glide(path, &centres, (shift, caps_lock), learning).map(|r| r.map(Into::into)).map_err(failed)
     }
 
     /// The whole list's first candidate committed and the rest of what is typed dropped.
+    /// 清除 of what is typed.
+    #[napi(catch_unwind)]
+    pub fn clear_typed(&mut self, learning: bool) -> Result<TypedCleared> {
+        let (reply, again) = self.typist.clear_typed(learning).map_err(failed)?;
+        Ok(TypedCleared { reply: reply.into(), again })
+    }
+
+    /// It typed again; null where it cannot be.
+    #[napi(catch_unwind)]
+    pub fn retype(&mut self, learning: bool) -> Result<Option<KeyReply>> {
+        Ok(self.typist.retype(learning).map_err(failed)?.map(Into::into))
+    }
+
     #[napi(catch_unwind)]
     pub fn commit_first(&mut self, learning: bool) -> Result<KeyReply> {
         self.typist.commit_first(learning).map(Into::into).map_err(failed)
@@ -407,15 +473,15 @@ impl Engine {
         self.typist.candidates(from, count).map_err(failed)
     }
 
-    /// The [index]th candidate of the whole list, as [candidates] counts.
-    #[napi(catch_unwind)]
-    pub fn pick_at(&mut self, index: i32, learning: bool) -> Result<KeyReply> {
-        self.typist.pick_at(index, learning).map(Into::into).map_err(failed)
-    }
-
     #[napi(catch_unwind)]
     pub fn reset(&mut self) -> Result<KeyReply> {
         self.typist.reset().map(Into::into).map_err(failed)
+    }
+
+    /// As [reset], but what is written on the keys goes in.
+    #[napi(catch_unwind)]
+    pub fn end_input(&mut self) -> Result<KeyReply> {
+        self.typist.end_input().map(Into::into).map_err(failed)
     }
 
     #[napi(catch_unwind)]
@@ -501,6 +567,12 @@ impl Engine {
         Ok(Exported { install: made.install.to_string(), empty: made.empty })
     }
 
+    /// Android's 退回恢复前: the learning as it was before the last restore was merged in.
+    #[napi(catch_unwind)]
+    pub fn revert_words(&self) -> Result<()> {
+        self.typist.revert_words().map_err(failed)
+    }
+
     /// Imports [from], which [prepareImport] wrote of the file named [name] and said holds [words] (null: a backup).
     /// One that throws may have done part of it; importing it again does the rest.
     #[napi(catch_unwind)]
@@ -516,7 +588,8 @@ impl Engine {
                 blocked: n(blocked),
                 unread: n(unread),
             },
-            word_files::ImportDone::Restored => none("restored"),
+            // Undropped: only import_within takes a restore's batches back, which this door does not
+            word_files::ImportDone::Restored | word_files::ImportDone::Undropped => none("restored"),
             word_files::ImportDone::Unsaved => none("unsaved"),
             word_files::ImportDone::Full => none("full"),
             word_files::ImportDone::Gone => none("gone"),
@@ -543,6 +616,12 @@ impl Engine {
     #[napi(catch_unwind)]
     pub fn set_use_habits(&self, on: bool) -> Result<()> {
         self.typist.set_use_habits(on).map_err(failed)
+    }
+
+    /// The letters' groups of pinyin's layout where they are its own, null for none. Not mid-word.
+    #[napi(catch_unwind)]
+    pub fn set_own_keys(&self, groups: Option<Vec<String>>) -> Result<()> {
+        self.typist.set_own_keys(groups).map_err(failed)
     }
 
     /// True once the learning directory this engine opened without (not writable yet: el2 before the first unlock)
@@ -575,6 +654,33 @@ pub struct InkTurn {
 // x and y in turn, as the canvas draws them
 fn points(strokes: Vec<Stroke>) -> Vec<Vec<f64>> {
     strokes.iter().map(|s| s.iter().map(|&v| f64::from(v)).collect()).collect()
+}
+
+/// The ink's colour as 0xAARRGGBB and width, and the alpha of the texts and icons of the keys written on.
+#[napi(object)]
+pub struct SceneWritten {
+    pub color: u32,
+    pub width_dp: f64,
+    pub faded: f64,
+}
+
+/// The toolbar's 手写 works with [method] and the field.
+#[napi(catch_unwind)]
+pub fn handwriting_offered(method: String, password: bool) -> bool {
+    youmo_board::handwriting::offered(&method, password)
+}
+
+/// The test library's alone: the reading turn gave, each `<text><score>` as ink/check's golden.tsv has it.
+#[cfg(feature = "replay")]
+#[napi]
+impl Handwriting {
+    #[napi(catch_unwind)]
+    pub fn given(&self) -> Vec<String> {
+        let told = |r: &youmo_engine::handwriting::InkReading| {
+            r.texts.iter().zip(&r.scores).map(|(t, s)| format!("{}{s:.4}", String::from_utf16_lossy(t))).collect()
+        };
+        self.inner.given().map(told).unwrap_or_default()
+    }
 }
 
 /// Handwriting on the keys ([ink::Handwriting]), every call on the thread that made it; times in ms of one clock.
@@ -666,6 +772,11 @@ impl Handwriting {
     }
 
     #[napi(catch_unwind)]
+    pub fn busy(&self) -> bool {
+        self.inner.busy()
+    }
+
+    #[napi(catch_unwind)]
     pub fn strokes(&self) -> Vec<Vec<f64>> {
         points(self.inner.strokes())
     }
@@ -723,7 +834,7 @@ impl Handwriting {
 }
 
 /// Text read before the cursor, which may begin inside a surrogate pair: a String argument is not checked.
-fn lossy(text: Option<Utf16String>) -> Option<String> {
+pub(crate) fn lossy(text: Option<Utf16String>) -> Option<String> {
     text.map(|t| String::from_utf16_lossy(&t))
 }
 
@@ -802,11 +913,6 @@ impl Editing {
     }
 
     #[napi(catch_unwind)]
-    pub fn write(&mut self, text: String) -> Vec<FieldEdit> {
-        self.inner.write(&text)
-    }
-
-    #[napi(catch_unwind)]
     pub fn deletes(&self, commit: String, delete: i32, word: String) -> i32 {
         self.inner.deletes(&commit, delete, &word)
     }
@@ -824,14 +930,250 @@ impl Editing {
         self.inner.reply(&commit, delete, &word, &typed, editing::Read { before: lossy(before).as_deref(), cursor })
     }
 
+    /// What the field is asked before answer, and erase.
+    #[napi(catch_unwind)]
+    pub fn answer_asks(&self, commit: String, delete: i32, word: String, key: String, pairing: bool) -> editing::Asks {
+        self.inner.answer_asks(&commit, delete, &word, &key, pairing)
+    }
+
+    /// A word waits for a slow field: step is to be asked again, though the field tells nothing more.
+    #[napi(catch_unwind)]
+    pub fn owes(&self) -> bool {
+        self.inner.owes()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn erase_asks(&self, pairing: bool) -> editing::Asks {
+        self.inner.erase_asks(pairing)
+    }
+
+    #[napi(catch_unwind)]
+    #[allow(clippy::too_many_arguments)]
+    pub fn answer(
+        &mut self,
+        commit: String,
+        delete: i32,
+        word: String,
+        key: String,
+        typed: String,
+        pairing: bool,
+        before: Option<Utf16String>,
+        cursor: Option<i32>,
+        after: Option<Utf16String>,
+    ) -> Vec<FieldEdit> {
+        let (before, after) = (lossy(before), lossy(after));
+        let read = editing::Read { before: before.as_deref(), cursor };
+        self.inner.answer(&commit, delete, &word, &key, &typed, pairing, read, after.as_deref())
+    }
+
+    #[napi(catch_unwind)]
+    pub fn replace(
+        &mut self,
+        text: String,
+        replacing: String,
+        before: Option<Utf16String>,
+        cursor: Option<i32>,
+    ) -> Vec<FieldEdit> {
+        self.inner.replace(&text, &replacing, editing::Read { before: lossy(before).as_deref(), cursor })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn erase(
+        &mut self,
+        pairing: bool,
+        before: Option<Utf16String>,
+        cursor: Option<i32>,
+        after: Option<Utf16String>,
+    ) -> Vec<FieldEdit> {
+        let (before, after) = (lossy(before), lossy(after));
+        self.inner.erase(pairing, editing::Read { before: before.as_deref(), cursor }, after.as_deref())
+    }
+
+    #[napi(catch_unwind)]
+    pub fn steps(&self) -> bool {
+        self.inner.steps()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn step(&mut self, before: Option<Utf16String>, cursor: Option<i32>, typing: bool) -> Vec<FieldEdit> {
+        self.inner.step(editing::Read { before: lossy(before).as_deref(), cursor }, typing)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn quote_open(&self) -> bool {
+        self.inner.quote_open()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn quote_left_open(&self) -> bool {
+        self.inner.quote_left_open()
+    }
+
     #[napi(catch_unwind)]
     pub fn sure(&mut self, before: Option<Utf16String>, cursor: Option<i32>) -> bool {
         self.inner.sure(editing::Read { before: lossy(before).as_deref(), cursor })
     }
 
     #[napi(catch_unwind)]
-    pub fn backspace(&mut self, before: Option<Utf16String>) -> Vec<FieldEdit> {
-        self.inner.backspace(lossy(before).as_deref())
+    pub fn begin_select(
+        &mut self,
+        at: Option<i32>,
+        before: Option<Utf16String>,
+        selected: Utf16String,
+        after: Option<Utf16String>,
+    ) {
+        let (before, selected, after) = (lossy(before), lossy(Some(selected)), lossy(after));
+        let selected = selected.as_deref().unwrap_or_default();
+        self.inner.begin_select(at, Sides { before: before.as_deref(), selected, after: after.as_deref() });
+    }
+
+    #[napi(catch_unwind)]
+    pub fn stop_swipes(&mut self) {
+        self.inner.stop_swipes();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn swipe_told(&self) -> bool {
+        self.inner.swipe_told()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn refused(&self) -> bool {
+        self.inner.refused()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn reach_swipe_select(&mut self) {
+        self.inner.reach_swipe_select();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn swipe_waits(&mut self) -> bool {
+        self.inner.swipe_waits()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn begin_swipe_select(
+        &mut self,
+        at: Option<i32>,
+        before: Option<Utf16String>,
+        selected: Utf16String,
+        after: Option<Utf16String>,
+    ) -> Vec<FieldEdit> {
+        let (before, selected, after) = (lossy(before), lossy(Some(selected)), lossy(after));
+        let selected = selected.as_deref().unwrap_or_default();
+        self.inner.begin_swipe_select(at, Sides { before: before.as_deref(), selected, after: after.as_deref() })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn wait_lines(&mut self, lines: i32) -> bool {
+        self.inner.wait_lines(lines)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn waited_lines(&mut self) -> i32 {
+        self.inner.waited_lines()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn swipe_select(&mut self, steps: i32) -> Vec<FieldEdit> {
+        self.inner.swipe_select(steps)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn line_from(&mut self) -> Option<Vec<FieldEdit>> {
+        self.inner.line_from()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn line_to(
+        &mut self,
+        at: Option<i32>,
+        before: Option<Utf16String>,
+        after: Option<Utf16String>,
+    ) -> Vec<FieldEdit> {
+        let (before, after) = (lossy(before), lossy(after));
+        self.inner.line_to(at, Sides { before: before.as_deref(), selected: "", after: after.as_deref() })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn end_swipe_select(&mut self, before: Option<Utf16String>, cursor: Option<i32>) {
+        self.inner.end_swipe_select(editing::Read { before: lossy(before).as_deref(), cursor });
+    }
+
+    #[napi(catch_unwind)]
+    pub fn delete_selected(&mut self, before: Option<Utf16String>, cursor: Option<i32>) -> Vec<FieldEdit> {
+        self.inner.delete_selected(editing::Read { before: lossy(before).as_deref(), cursor })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn swipe_unchecked(&mut self) -> i32 {
+        self.inner.swipe_unchecked()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn check_swipe(&mut self, before: Option<Utf16String>, cursor: Option<i32>) -> Vec<FieldEdit> {
+        self.inner.check_swipe(editing::Read { before: lossy(before).as_deref(), cursor })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn selected(&self) -> Option<Vec<i32>> {
+        self.inner.selected().map(|(start, end)| vec![start, end])
+    }
+
+    #[napi(catch_unwind)]
+    pub fn clear(
+        &mut self,
+        before: Option<Utf16String>,
+        selected: Utf16String,
+        after: Option<Utf16String>,
+    ) -> FieldCleared {
+        let (before, after) = (lossy(before), lossy(after));
+        let selected = lossy(Some(selected)).unwrap_or_default();
+        self.inner.clear(Sides { before: before.as_deref(), selected: &selected, after: after.as_deref() })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn clear_unread(&mut self) -> FieldCleared {
+        self.inner.clear_unread()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn typed_cleared(&mut self, before: Option<Utf16String>, after: Option<Utf16String>, again: bool) -> bool {
+        let (before, after) = (lossy(before), lossy(after));
+        self.inner.typed_cleared(Sides { before: before.as_deref(), selected: "", after: after.as_deref() }, again)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn restore(&mut self, before: Option<Utf16String>, after: Option<Utf16String>, typing: bool) -> FieldRestored {
+        let (before, after) = (lossy(before), lossy(after));
+        self.inner.restore(Sides { before: before.as_deref(), selected: "", after: after.as_deref() }, typing)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn deleting_reads(&self) -> bool {
+        self.inner.deleting_reads()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn deleting(&mut self, before: Option<Utf16String>, after: Option<Utf16String>) {
+        let (before, after) = (lossy(before), lossy(after));
+        self.inner.deleting(Sides { before: before.as_deref(), selected: "", after: after.as_deref() });
+    }
+
+    #[napi(catch_unwind)]
+    pub fn sliding(&mut self, way: i32) {
+        self.inner.sliding(way);
+    }
+
+    #[napi(catch_unwind)]
+    pub fn slid(&self) -> bool {
+        self.inner.slid()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn select(&mut self, steps: i32) -> Vec<FieldEdit> {
+        self.inner.select(steps)
     }
 
     #[napi(catch_unwind)]
@@ -1559,7 +1901,7 @@ pub fn replay(layer: String, script: String, root: String) -> String {
 #[napi(catch_unwind)]
 pub fn replay_check(root: String) -> String {
     #[cfg(feature = "replay")]
-    return youmo_replay::check(Path::new(&root));
+    return youmo_replay::check(Path::new(&root), Some(&crate::replay_doors::HarmonyDoors));
     #[cfg(not(feature = "replay"))]
     {
         let _ = root;
@@ -1679,6 +2021,12 @@ pub fn learning_free(dir: String) -> bool {
     packs::learning_free(Path::new(&dir))
 }
 
+/// Whether a restored backup's learning in [dir] did not read and is still to be told: true once.
+#[napi(catch_unwind)]
+pub fn restore_unread(dir: String) -> bool {
+    packs::restore_unread(Path::new(&dir))
+}
+
 /// A theme as its file's text, the version drawn and the system's colours (ARGB by name); [filesIn] a pack's directory.
 /// Read once, on the first scene built with it.
 #[napi]
@@ -1737,6 +2085,23 @@ impl SceneTheme {
         })
     }
 
+    /// Handwriting on the keys; null for a theme not read. [scenes] as barBase's.
+    #[napi(catch_unwind)]
+    pub fn written(&self, scenes: Vec<String>) -> Option<SceneWritten> {
+        scene::written(&self.0, scenes).map(|(color, width_dp, faded)| SceneWritten { color, width_dp, faded })
+    }
+
+    /// How the bar's candidates and buttons look; null where the theme does not read.
+    #[napi(catch_unwind)]
+    pub fn bar_look(&self, scenes: Option<Vec<String>>) -> Option<crate::bar::SceneBarLook> {
+        crate::bar::look(&self.0, scenes.unwrap_or_default())
+    }
+
+    #[napi(catch_unwind)]
+    pub fn picker_look(&self, side: bool, scenes: Option<Vec<String>>) -> Option<crate::bar::ScenePickerLook> {
+        crate::bar::picker_look(&self.0, side, scenes.unwrap_or_default())
+    }
+
     /// The theme's colours by name as 0xAARRGGBB, for this light or dark: the bar and panels drawn beside the scene.
     #[napi(catch_unwind)]
     pub fn colors(&self) -> HashMap<String, u32> {
@@ -1762,15 +2127,46 @@ impl SceneLayout {
     }
 
     /// Its named keys' built-in long-press lists, the letters' as [caps] has them; none for a layout not read.
+    /// [semicolon]: 双拼's scheme types `;`.
     #[napi(catch_unwind)]
-    pub fn key_lists(&self, caps: bool) -> Vec<scene::KeyList> {
-        scene::key_lists(&self.0, caps)
+    pub fn key_lists(&self, caps: bool, semicolon: bool) -> Vec<scene::KeyList> {
+        scene::key_lists(&self.0, caps, semicolon)
     }
 
-    /// Its keys' corners with no setting of the user's, as the env's `marks`; null for a layout not read.
+    /// Its keys' corners as the env's `marks`, with the user's `key_swipes` at `clock` (yyyyMMddHHmmss), none for a way
+    /// switched off (`up`, `down`, on where not given); null for a layout not read.
     #[napi(catch_unwind)]
-    pub fn marks(&self, punctuation: HashMap<String, String>) -> Option<String> {
-        scene::marks(&self.0, punctuation)
+    pub fn marks(
+        &self,
+        punctuation: HashMap<String, String>,
+        swipes: Option<String>,
+        clock: Option<f64>,
+        up: Option<bool>,
+        down: Option<bool>,
+    ) -> Option<String> {
+        let swipes = swipes.unwrap_or_default();
+        youmo_board::key_slots::marks(
+            &self.0,
+            punctuation,
+            &swipes,
+            clock.unwrap_or_default() as i64,
+            (up.unwrap_or(true), down.unwrap_or(true)),
+            &crate::scene::DONE,
+        )
+    }
+
+    /// What its keys are read with, as the env's `alts` (`speech::readings`).
+    #[napi(catch_unwind)]
+    pub fn readings(
+        &self,
+        punctuation: HashMap<String, String>,
+        swipes: String,
+        caps: bool,
+        letters: bool,
+        up: bool,
+        down: bool,
+    ) -> HashMap<String, String> {
+        crate::speech::readings(&self.0, punctuation, &swipes, caps, letters, youmo_board::glide::Ways { up, down })
     }
 }
 
@@ -1897,12 +2293,6 @@ pub fn scene_popup<'e>(
 ) -> Result<ArrayBuffer<'e>> {
     let ask = PopupAsk::Popup { labels, rows, width, height, size, selected };
     ArrayBuffer::from_data(env, scene::popup(&theme.0, &env_json, &measurer.0, ask))
-}
-
-/// The nine keys' [digit] as a key while typing pinyin by them; null for no digit.
-#[napi(catch_unwind)]
-pub fn nine_key(digit: u32) -> Option<String> {
-    typist::nine_key(digit).map(String::from)
 }
 
 /// 笔画's screen key by its layout's name, as a key; null for none.

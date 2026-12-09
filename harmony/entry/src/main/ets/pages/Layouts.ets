@@ -6,6 +6,7 @@ import { fileIo, picker } from '@kit.CoreFileKit';
 import { promptAction } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { builtInLayout, checkLayout, LayoutCell, LayoutReport, readLayout, SceneLayout, SceneTheme, UserLayout } from 'libyoumo_ohos.so';
+import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import {
   afterDelete, afterSave, afterTicks, builtInUsedSaid, deleteAsked, goingBack, LAYOUTS_GEN, LayoutEntry, layoutExportName, layoutFile,
   layoutOf, layoutsIn, LayoutWrite, listedUnder, MAX_LAYOUTS, panelDraws, panelLayout, panelName, panelPut, replacedSaid, slotNames,
@@ -24,7 +25,7 @@ const BLUE = '#0969DA';
 const MAKER = 'https://sraw.github.io/youmo-ime/theme-maker/layout/';
 const MAX_BYTES = 64 * 1024;
 // the app's boards this keyboard has, by family
-const BUILT_IN: string[] = ['qwerty', 'nine', 'number', 'symbols'];
+const BUILT_IN: string[] = ['qwerty', 'k18', 'k14', 'nine', 'number', 'symbols'];
 
 // a card: [entry] undefined for the app's, [scene] where it does not read
 class Card {
@@ -96,15 +97,18 @@ struct LayoutsPage {
     const context = this.context();
     this.store = SettingsStore.of(context, Writer.APP);
     this.s = this.store.read();
-    const choice = this.s.themeFor(context.config.colorMode === 0);
+    const store = this.store;
+    const systemDark = context.config.colorMode === 0;
+    const drawn = new ThemeShelf(new SystemThemes(() => store), false).of(this.s, systemDark);
     const text = (path: string): string =>
       util.TextDecoder.create('utf-8').decodeToString(context.resourceManager.getRawFileContentSync(`scene/${path}`));
     try {
       const raw = JSON.parse(text('youmo-engine-icons.json')) as Record<string, IconData>;
       Object.keys(raw).forEach((k: string) => this.icons.set(k, raw[k]));
-      this.themeText = text(`${choice.name}.xml`);
-      this.dark = choice.dark;
-      this.theme = new SceneTheme(this.themeText, choice.dark, {}, {}, undefined);
+      const own = drawn.dir.length > 0;
+      this.themeText = own ? fileIo.readTextSync(`${drawn.dir}/theme.xml`) : text(`${drawn.name}.xml`);
+      this.dark = drawn.dark;
+      this.theme = new SceneTheme(this.themeText, drawn.dark, {}, {}, own ? drawn.dir : undefined);
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
     }
@@ -167,7 +171,7 @@ struct LayoutsPage {
       const l = text === null ? null : readLayout(text);
       if (text !== null && l !== null) {
         const panel = id === 'number' || id === 'symbols' ? id : '';
-        out.push(new Card(id, l.name, panel, undefined, l, new SceneLayout(text, {}),
+        out.push(new Card(id, l.name, panel, undefined, l, l.family === 'grouped' ? SceneLayout.user(text) : new SceneLayout(text, {}),
           panel.length > 0 ? builtInUsedSaid(this.s, panel, this.all) : ''));
       }
     });
@@ -317,11 +321,11 @@ struct LayoutsPage {
       return;
     }
     const on = usedBy(this.s, l.id, l);
-    const can = SLOTS.filter((s: string) => usable(s, l));
+    const can = SLOTS.filter((s: string) => usable(this.s, s, l));
     const slots = can.filter((s: string) => !ask || !on.includes(s));
     if (slots.length === 0) {
       if (can.length === 0 && !ask) {
-        this.toast(`没有输入法能用「${l.name}」${l.family === 'grouped' ? '：鸿蒙版还没有 14 键、18 键' : ''}`);
+        this.toast(`没有输入法能用「${l.name}」`);
       }
       return;
     }

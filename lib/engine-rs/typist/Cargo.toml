@@ -11,6 +11,7 @@ publish.workspace = true
 name = "youmo_typist"
 
 [dependencies]
+youmo-board = { path = "../board" }
 youmo-engine = { path = "../core" }
 youmo-engine-ffi = { path = "../ffi" }
 youmo-host = { path = "../host" }

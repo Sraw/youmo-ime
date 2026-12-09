@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use youmo_engine::learn::backup::restore_stash;
 
 /// Under a `<token>/`: what the restore took the place of, each by its step's number.
 pub const UNDO: &str = "undo";
@@ -63,6 +64,11 @@ impl Roots {
     pub(crate) fn at(&self, p: &Place) -> Result<(&Root, PathBuf), BackupError> {
         let r = self.named(&p.root).ok_or_else(|| BackupError::Invalid(p.label()))?;
         Ok((r, if p.rel.is_empty() { r.path.clone() } else { r.path.join(&p.rel) }))
+    }
+
+    /// The directories whose own directories a step moves.
+    pub(crate) fn parents(&self) -> [PathBuf; 2] {
+        [self.root(RootId::Themes).path.clone(), self.root(RootId::Engine).path.join(restore_stash::DIR)]
     }
 
     /// The volumes there now, by their place in the list.
@@ -210,6 +216,7 @@ pub(crate) fn clean(roots: &Roots, by: &By, _: &Lock) -> io::Result<()> {
             let_go(roots, &t)?;
         }
     }
+    disk::no_move(roots);
     let kept = tokens(roots.primary())?;
     for (i, v) in roots.there() {
         // a card that cannot be read or written holds up no restore
@@ -286,6 +293,7 @@ fn set_aside(roots: &Roots, v: &Path, token: &Token) -> io::Result<()> {
     if there(&dir.join(STAGING))? {
         disk::toss(v, &dir.join(STAGING))?;
     }
+    disk::tidy(&dir)?;
     to_kept(v, &dir, token)?;
     let _ = fs::remove_dir(v.join(RESTORE_DIR));
     Ok(())
@@ -387,29 +395,40 @@ fn nearest(p: &Path) -> &Path {
     p.ancestors().find(|a| a.is_dir()).unwrap_or(p)
 }
 
-/// Renames a file from each place's volume's `<token>/` into its directory, and back: only a rename tells whether
-/// the two are on one mount. With the lock held.
-pub(crate) fn probe(roots: &Roots, token: &Token, dirs: &[Place], _: &Lock) -> Result<(), Refusal> {
-    let list = Value::from(dirs.iter().map(Place::json).collect::<Vec<_>>());
+/// Moves a file from each place's volume's `<token>/` into its directory, and back, and where told so a directory with
+/// a file in it, as the steps do: only that tells whether the two are on one mount and what may be moved between them.
+/// With the lock held.
+pub(crate) fn probe(roots: &Roots, token: &Token, places: &[(Place, bool)], _: &Lock) -> Result<(), Refusal> {
+    let list = Value::from(places.iter().map(|(p, _)| p.json()).collect::<Vec<_>>());
     let primary = token_dir(roots.primary(), token);
     disk::put(&primary.join(PROBES), list.to_string().as_bytes()).map_err(refusal)?;
-    for d in dirs {
-        let (root, at) = roots.at(d).map_err(|_| Refusal::BadPath)?;
+    disk::keep_room(&primary).map_err(refusal)?;
+    for (p, dirs) in places {
+        let (root, at) = roots.at(p).map_err(|_| Refusal::BadPath)?;
         let i = root.volume as usize;
         let Some(v) = roots.volumes()[i].as_deref().filter(|_| opened(roots, token, i)) else { continue };
-        let file = token_dir(v, token).join("probe");
         let there = nearest(&at).join(format!("{PROBE}{}", token.as_str()));
+        let (file, dir) = (token_dir(v, token).join("probe"), token_dir(v, token).join("probe-dir"));
         disk::put(&file, b"").map_err(refusal)?;
-        if let Err(e) = rename(&file, &there).and_then(|()| rename(&there, &file)) {
-            let _ = fs::remove_file(&there);
-            return Err(match e.kind() {
-                _ if disk::full(&e) => Refusal::NoRoom,
-                io::ErrorKind::CrossesDevices => Refusal::CrossVolume { item: d.label() },
-                _ => Refusal::Unwritable { item: d.label() },
-            });
+        if *dirs {
+            disk::mkdirs(&dir).and_then(|()| disk::put(&dir.join("probe"), b"")).map_err(refusal)?;
+        }
+        for from in [&file, &dir].into_iter().take(if *dirs { 2 } else { 1 }) {
+            if let Err(e) = rename(from, &there).and_then(|()| rename(&there, from)) {
+                take_probe(&there);
+                return Err(match e.kind() {
+                    _ if disk::full(&e) => Refusal::NoRoom,
+                    io::ErrorKind::CrossesDevices => Refusal::CrossVolume { item: p.label() },
+                    _ => Refusal::Unwritable { item: p.label() },
+                });
+            }
         }
     }
     Ok(())
+}
+
+fn take_probe(at: &Path) {
+    let _ = fs::remove_file(at).or_else(|_| fs::remove_dir_all(at));
 }
 
 /// What a kill between a probe's two renames left.
@@ -417,7 +436,7 @@ fn take_probes(roots: &Roots, token: &Token) {
     let list = disk::get(&token_dir(roots.primary(), token).join(PROBES)).ok().flatten();
     let list: Vec<Value> = list.and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
     for (_, at) in list.iter().filter_map(Place::parse).filter_map(|p| roots.at(&p).ok()) {
-        let _ = fs::remove_file(nearest(&at).join(format!("{PROBE}{}", token.as_str())));
+        take_probe(&nearest(&at).join(format!("{PROBE}{}", token.as_str())));
     }
 }
 

@@ -13,6 +13,7 @@ import android.view.accessibility.AccessibilityManager
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.InputMethodEntry
@@ -336,6 +337,34 @@ class KeyHandwritingUatTest {
         assertEquals(strokes + 1, board().keyInkForTest!!.pad.finished.size)
         assertEquals(case, h.describedKey("Shift").state)
         assertEquals(emptyList<String>(), keysSent())
+    }
+
+    // 土's last stroke starts at Shift, its first two read and shown as typed by then
+    @Uat("HW-43")
+    @Test
+    fun shiftIsWrittenOnWithACharacterHalfWritten() {
+        harness()
+        try {
+            draw(h.key("t"))
+            until("read") { inks().isNotEmpty() }
+            EngineState.syllablesState.value = EngineState.SyllableState(KeyboardHarness.PINYIN.uniqueName, composing = true)
+            h.idle()
+            h.api.calls.clear()
+            val b = h.box(h.describedKey("Shift"))
+            h.drag(h.describedKey("Shift"), b.exactCenterX() + 4 * b.width(), b.exactCenterY())
+            until("read") { inks().isNotEmpty() }
+            assertEquals(2, board().keyInkForTest!!.pad.finished.size)
+            assertEquals(emptyList<String>(), keysSent())
+            // what is written stays typed once 手写 is off: 分词 from then on, Shift again with 手写
+            prefs.set(AppPrefs.getInstance().internal.handwritingOpen, false)
+            h.idle()
+            h.keyNamed("apostrophe")
+            prefs.set(AppPrefs.getInstance().internal.handwritingOpen, true)
+            h.idle()
+            h.describedKey("Shift")
+        } finally {
+            EngineState.syllablesState.value = EngineState.SyllableState()
+        }
     }
 
     // a stroke that starts on the letters is a stroke wherever it goes: across space it types no space

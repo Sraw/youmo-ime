@@ -107,11 +107,14 @@ class LearnLog(
         val reader = LearnRecords.Reader()
         var inTail = true
         var oldestTail = Int.MAX_VALUE
+        val split = Split(LearnClock.cut(clock))
         val store = RecordStore(file, LearnRecords.FORMAT, compactAt, onError, openAppend, background, fold = { log, to -> fold(log, LearnClock.cut(clock), to) })
         try {
-            store.open(
+            store.openOnly(
                 replay = { type, input ->
+                    val fields = input.available()
                     val record = reader.decode(type, input)
+                    split.see(record, fields)
                     if (record != null) {
                         applyOrKeep(state, record) { onError(IOException("a record not applied", it)) }
                         if (record is Head) inTail = false
@@ -127,6 +130,8 @@ class LearnLog(
             state = LearnState()
             return null
         }
+        // with nothing to fold, as after a fold that found nothing: a day's import is not decoded again at each open
+        store.compactIfDue(if (split.folds) split.snapshot else null)
         this.store = store
         return oldestTail
     }
@@ -519,25 +524,55 @@ class LearnLog(
          */
         fun fold(log: ByteArray, cut: Int, to: OutputStream): Boolean {
             val walk = Walk(log)
-            val records = walk.records
-            // after the last tail record older than the cut; one with no minute goes with those before it, but an
-            // import's is as old as the record before it: a tail of imports alone (a 100 000-word list) folds with no
-            // commit after it
-            var last = -1
-            var before = Int.MIN_VALUE
-            for ((i, r) in records.withIndex()) {
-                val minute = r?.minute ?: if (r is LearnRecord.ImportBatch || r is LearnRecord.Imported || r is LearnRecord.ImportUndo) before else Int.MAX_VALUE
-                r?.minute?.let { before = it }
-                if (minute < cut) last = i
-            }
-            if (last < walk.tail) return false
-            val split = last + 1
+            val at = Split(cut)
+            walk.records.forEachIndexed { i, r -> at.see(r, walk.spans[i].let { it.toInt() - (it ushr 32).toInt() - 9 }) }
+            if (!at.folds) return false
+            val split = at.until
             val out = BufferedOutputStream(to)
             out.write(LearnRecords.FORMAT.header())
             writeSnapshot(walk.state(split), cut, out::write, walk.reader.kinds)
             walk.writeFrom(split, out)
             out.flush()
             return true
+        }
+
+        /**
+         * Where a log's records (all but emptied ones, in order) are folded at [cut]: after the last tail record
+         * older than it. One with no minute goes with those before it, but an import's is as old as the record
+         * before it: a tail of imports alone (a 100 000-word list) folds with no commit after it.
+         */
+        private class Split(private val cut: Int) {
+            private var before = Int.MIN_VALUE
+            private var seen = 0
+            private var at = RecordFormat.HEADER_SIZE.toLong()
+
+            // the first record after the snapshot's Cut
+            private var tail = 0
+
+            /** The bytes up to the snapshot's Cut and it, 0 for no snapshot. */
+            var snapshot = 0L
+                private set
+
+            /** How many records are folded, if any of the tail's are ([folds]). */
+            var until = 0
+                private set
+
+            val folds get() = until > tail
+
+            /** The next record, null for one that gives none, and its [fields]' length. */
+            fun see(record: LearnRecord?, fields: Int) {
+                seen++
+                // its length, type and CRC
+                at += 4 + 1 + fields + 4
+                val imports = record is LearnRecord.ImportBatch || record is LearnRecord.Imported || record is LearnRecord.ImportUndo
+                val minute = record?.minute ?: if (imports) before else Int.MAX_VALUE
+                record?.minute?.let { before = it }
+                if (minute < cut) until = seen
+                if (tail == 0 && record === Cut) {
+                    tail = seen
+                    snapshot = at
+                }
+            }
         }
 
         // a log's records except emptied ones: one walk for [fold] and [merged], which must agree where the tail starts

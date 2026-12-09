@@ -1,0 +1,267 @@
+import XCTest
+@testable import Youmo
+
+/// Themes in the app: what is checked, drawn and made before the keyboard draws one, and the page's work, one at a time.
+final class ThemesTests: XCTestCase {
+    private var dir: URL!
+    private var settings: UserDefaults!
+
+    override func setUpWithError() throws {
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("themes-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        settings = try XCTUnwrap(UserDefaults(suiteName: "themes-test"))
+        settings.removePersistentDomain(forName: "themes-test")
+    }
+
+    override func tearDown() {
+        settings.removePersistentDomain(forName: "themes-test")
+        try? FileManager.default.removeItem(at: dir)
+    }
+
+    private func image(_ w: Int, _ h: Int) throws -> Data {
+        let g = try XCTUnwrap(Bitmaps.canvas(w, h))
+        g.setFillColor(CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 0.5))
+        g.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        return try XCTUnwrap(g.makeImage().flatMap(ThemePrep.encoded))
+    }
+
+    /// The built-in pixel theme with more in it, as a theme's directory.
+    private func theme(_ more: String, font: String = "", files: [String: Data]) throws {
+        let pixel = try XCTUnwrap(builtInThemeText(id: "pixel"))
+        let first = try XCTUnwrap(pixel.range(of: "<style"))
+        let text = pixel.replacingCharacters(in: first, with: font + "<style").replacingOccurrences(of: "</theme>", with: more + "</theme>")
+        try text.write(to: dir.appendingPathComponent("theme.xml"), atomically: true, encoding: .utf8)
+        for (name, data) in files { try data.write(to: dir.appendingPathComponent(name)) }
+    }
+
+    func testImagesAreCopiedSmallerAndKeepTheirOwnSize() throws {
+        try theme("<style select=\"key.space\" fill=\"image(k.png, 10 10 10 10)\"/>", files: ["k.png": image(1000, 500)])
+        try ThemePrep.run(dir)
+        XCTAssertEqual(Bitmaps.size(dir.appendingPathComponent(themeCopyName(i: 0)).path), CGSize(width: 600, height: 300))
+        let id = "aaaaaaaaaaaaaaaa"
+        let themes = Themes(home: dir.path)
+        let at = dir.appendingPathComponent("themes/\(id)")
+        try FileManager.default.createDirectory(at: at, withIntermediateDirectories: true)
+        for f in ["theme.xml", "k.png", ".drawn"] {
+            try FileManager.default.copyItem(at: dir.appendingPathComponent(f), to: at.appendingPathComponent(f))
+        }
+        let shown = themes.shown(slots: ThemeSlots(follow: true, light: "user:\(id)", dark: nil, normal: nil), systemDark: false)
+        XCTAssertTrue(shown.user)
+        XCTAssertEqual(shown.copies["k.png"]?.width, 1000, "the insets are in the theme's own pixels")
+    }
+
+    func testATooHeavyThemeIsRefused() throws {
+        // a key's image of a skin
+        let image = 162.0 * 180 * 4
+        XCTAssertEqual(try ThemePrep.fit(Array(repeating: image, count: 35)), 1)
+        XCTAssertLessThan(try ThemePrep.fit(Array(repeating: image, count: 36)), 1)
+        XCTAssertGreaterThanOrEqual(try ThemePrep.fit(Array(repeating: image, count: 224)), ThemePrep.leastScale)
+        XCTAssertThrowsError(try ThemePrep.fit(Array(repeating: image, count: 225)))
+    }
+
+    func testAFontThatDoesNotOpenIsRefused() throws {
+        let style = "<style select=\"key.space\" font=\"f\"/>", font = "<font name=\"f\" src=\"f.ttf\"/>"
+        for bad in [Data("wOF2 and more".utf8), Data([0, 1, 0, 0, 0, 9, 1, 2, 3]), Data()] {
+            try theme(style, font: font, files: ["f.ttf": bad])
+            XCTAssertThrowsError(try ThemePrep.run(dir)) { XCTAssertEqual("\($0)", "字体文件读不了：f.ttf") }
+            XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent(".drawn/ready").path))
+        }
+    }
+
+    /// Of a theme's two versions only one's images are in memory: the larger set is held to the budget, not their sum.
+    func testALightAndADarkSetOfImagesAreNotAddedUp() throws {
+        let k = "fill=\"image(d.png, 10 10 10 10)\"", n = "fill=\"image(n.png, 10 10 10 10)\""
+        // 600 px square is 1.4 MB: three are over the budget, two are not
+        let more = "<style select=\"key.space\" \(k)/><style select=\"@dark key.space\" \(n)/>"
+            + "<style select=\"key.enter\" fill=\"image(b.png, 10 10 10 10)\"/>"
+        try theme(more, files: ["d.png": image(600, 600), "n.png": image(600, 600), "b.png": image(600, 600)])
+        try ThemePrep.run(dir)
+        for i in 0..<3 {
+            XCTAssertEqual(Bitmaps.size(dir.appendingPathComponent(themeCopyName(i: UInt32(i))).path), CGSize(width: 600, height: 600))
+        }
+    }
+
+    /// Drawn before it is ready: what the keyboard could not draw never is.
+    func testAThemeTheKeyboardCannotDrawIsRefused() throws {
+        try theme("", files: [:])
+        XCTAssertNoThrow(try ThemePrep.run(dir))
+        let source = try XCTUnwrap(ThemeSource.read(dir, dark: false))
+        XCTAssertThrowsError(try ThemeDrawing(source).draw("no board", to: CALayer()))
+        var bad = source
+        bad.text = "<theme"
+        XCTAssertThrowsError(try ThemeDrawing(bad).tryAll())
+        for board in ThemeDrawing.boards {
+            let layer = CALayer()
+            layer.frame = CGRect(origin: .zero, size: ThemeDrawing.size)
+            try ThemeDrawing(source).draw(board, to: layer)
+            XCTAssertGreaterThan(layer.sublayers?.count ?? 0, 10, board)
+        }
+    }
+
+    func testACardThatEndedTheAppIsNotDrawnAgain() throws {
+        try theme("", files: [:])
+        var source = try XCTUnwrap(ThemeSource.read(dir, dark: false))
+        source.key = "a@1"
+        let first = ThemeCardView(drawGuard: ThemeGuard.cards(home: dir.path))
+        first.show(source)
+        XCTAssertTrue(first.isDrawn)
+        // drawn, it left no mark; then the app ends in the middle of drawing
+        XCTAssertFalse(ThemeGuard.cards(home: dir.path).stopped(key: "a@1"))
+        _ = ThemeGuard.cards(home: dir.path).begin(key: "a@1", landscape: false)
+        let next = ThemeCardView(drawGuard: ThemeGuard.cards(home: dir.path))
+        next.show(source)
+        XCTAssertFalse(next.isDrawn)
+        source.key = "a@2"
+        next.show(source)
+        XCTAssertTrue(next.isDrawn, "imported anew")
+    }
+
+    /// One bitmap of a sticker whatever the size it is drawn; short of memory, only what a layer shows is kept.
+    func testImagesAreKeptOnceAndLetGoOfWhenMemoryIsShort() throws {
+        let k = "<style select=\"key.space\" fill=\"image(k.png, 1 1 1 1)\"/><style select=\"qwerty/q\" sticker=\"s.png\"/>"
+        try theme(k, files: ["k.png": image(30, 30), "s.png": image(150, 150)])
+        try ThemePrep.run(dir)
+        let source = try XCTUnwrap(ThemeSource.read(dir, dark: false))
+        let copies = ["k.png": ThemeDrawn(path: themeCopyName(i: 0), width: 30, height: 30),
+                      "s.png": ThemeDrawn(path: themeCopyName(i: 1), width: 150, height: 150)]
+        let files = ThemeFiles(SceneTheme(text: source.text, dark: false, systemLight: [:], systemDark: [:], filesIn: source.filesIn),
+                               copies: copies)
+        let at = try XCTUnwrap(source.filesIn)
+        let layer = CALayer()
+        try autoreleasepool {
+            let one = try XCTUnwrap(files.fitted(at + "s.png")).image
+            XCTAssertTrue(one === files.fitted(at + "s.png")?.image)
+            XCTAssertEqual(one.width, 150)
+            layer.contents = one
+            XCTAssertNotNil(files.image(at + "k.png"))
+        }
+        XCTAssertEqual(files.imagesDrawn, 2)
+        autoreleasepool { files.letGoOfUnshown() }
+        XCTAssertEqual(files.imagesDrawn, 1)
+        XCTAssertTrue(files.fitted(at + "s.png")?.image === layer.contents as AnyObject)
+    }
+
+    // MARK: the page's work
+
+    /// A `.theme` file of the pixel theme under [name].
+    private func file(_ name: String, named: String? = nil) throws -> URL {
+        let home = dir.appendingPathComponent("made")
+        let at = home.appendingPathComponent("themes/\(name)")
+        try FileManager.default.createDirectory(at: at, withIntermediateDirectories: true)
+        let text = try XCTUnwrap(builtInThemeText(id: "pixel")).replacingOccurrences(of: "name=\"pixel\"", with: "name=\"\(named ?? name)\"")
+        try text.write(to: at.appendingPathComponent("theme.xml"), atomically: true, encoding: .utf8)
+        let out = dir.appendingPathComponent("\(name).theme")
+        try Themes(home: home.path).export(id: name, out: out.path)
+        return out
+    }
+
+    private func wait(_ what: String, _ f: @escaping () -> Bool) {
+        let there = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in f() }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [there], timeout: 20), .completed, what)
+    }
+
+    private func model() -> (ThemeModel, Themes) {
+        let themes = Themes(home: dir.appendingPathComponent("home").path)
+        return (ThemeModel(themes: themes, settings: settings), themes)
+    }
+
+    func testTwoFilesAreAskedAboutOneAfterTheOther() throws {
+        let (m, themes) = model()
+        settings.set("suya#dark", forKey: ThemeStore.darkKey)
+        // before the page's own start, as a file opened from elsewhere may be
+        m.open(try file("one"))
+        m.open(try file("two"))
+        wait("the first") { m.opened?.name == "one" }
+        m.giveUp()
+        wait("the second") { m.opened?.name == "two" }
+        m.place()
+        wait("placed") { !m.reading }
+        XCTAssertEqual(try themes.list().map(\.name), ["two"])
+        XCTAssertEqual(settings.string(forKey: ThemeStore.darkKey), "suya#dark", "the user's choice stays")
+        XCTAssertNil(settings.string(forKey: ThemeStore.lightKey))
+        let left = try FileManager.default.contentsOfDirectory(atPath: dir.appendingPathComponent("home/themes").path)
+        XCTAssertEqual(left, ["two"], "what was given up is gone")
+    }
+
+    func testADeletionWhileAFileIsReadWaits() throws {
+        let (m, themes) = model()
+        m.open(try file("one"))
+        wait("the first") { m.opened != nil }
+        m.place()
+        wait("placed") { !m.reading && m.cards.contains { $0.id == "one" } }
+        m.open(try file("two"))
+        m.delete(try XCTUnwrap(m.cards.first { $0.id == "one" }))
+        m.open(try file("three"))
+        XCTAssertTrue(m.busy)
+        wait("the second") { m.opened?.name == "two" }
+        m.place()
+        wait("the third") { m.opened?.name == "three" }
+        m.place()
+        wait("placed") { !m.reading }
+        XCTAssertNil(m.message)
+        XCTAssertEqual(Set(try themes.list().map(\.name)), ["two", "three"])
+    }
+
+    /// The settings go back only once the user was told, and the theme can be picked again.
+    func testAThemeThatEndedTheKeyboardIsToldOfFirst() throws {
+        let (m, themes) = model()
+        m.open(try file("one", named: "夜 one"))
+        wait("read") { m.opened != nil }
+        m.place()
+        wait("placed") { m.cards.contains { $0.name == "夜 one" && $0.usable } }
+        m.pick(try XCTUnwrap(m.cards.first { $0.name == "夜 one" }), systemDark: false)
+        let key = try XCTUnwrap(m.shown(dark: false)).key
+        let id = themeKeyId(key: key)
+        XCTAssertNotEqual(id, "夜 one")
+        let home = dir.appendingPathComponent("home").path
+        for _ in 0..<2 {
+            XCTAssertEqual(m.shown(dark: false)?.id, id, "one end may be the system's doing")
+            _ = ThemeGuard.keyboard(home: home).begin(key: key, landscape: false)
+        }
+        _ = ThemeGuard.keyboard(home: home)
+        XCTAssertEqual(m.shown(dark: false)?.id, "pixel")
+        XCTAssertNotNil(settings.string(forKey: ThemeStore.lightKey))
+        // as the app starts, its list not read yet
+        let next = ThemeModel(themes: themes, settings: settings)
+        next.lookForEnded()
+        XCTAssertEqual(next.endedSaid, "主题 夜 one 上次显示时出错，已换回默认主题")
+        next.settleEnded()
+        XCTAssertNil(settings.string(forKey: ThemeStore.lightKey))
+        XCTAssertTrue(themes.ended().isEmpty)
+        m.pick(try XCTUnwrap(m.cards.first { $0.name == "夜 one" }), systemDark: false)
+        XCTAssertEqual(m.shown(dark: false)?.id, id)
+    }
+
+    /// `baidu_skin` of uat/scripts/14-settings.py: an orange key image on a blue panel.
+    func testASkinOfAnotherAppIsImported() throws {
+        let skin = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "uat-skin", withExtension: "bds"))
+        let themes = Themes(home: dir.path)
+        let o = try themes.open(path: skin.path, name: "uat-skin.bds", codec: SkinCodec())
+        XCTAssertEqual(o.name, "UAT 皮肤")
+        XCTAssertTrue(o.said.contains("作者：uat"), o.said)
+        XCTAssertTrue(o.said.contains("从别的输入法的皮肤转换而来。以下没有转过来：\n· 按键的位置和大小"), o.said)
+        try ThemePrep.run(URL(fileURLWithPath: o.dir))
+        try themes.place(dir: o.dir)
+        XCTAssertEqual(try themes.list().map(\.drawn), [true])
+        let shown = themes.shown(slots: ThemeSlots(follow: true, light: "user:\(o.id)", dark: nil, normal: nil), systemDark: false)
+        XCTAssertFalse(shown.copies.isEmpty, "the key's image")
+        XCTAssertThrowsError(try themes.open(path: skin.path, name: "uat-skin.txt", codec: SkinCodec()))
+    }
+
+    func testTheSkinCodec() throws {
+        let codec = SkinCodec()
+        // two pixels, the first half seen through
+        let png = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEUlEQVR4nGP4z8DQwPCf4T8ADn0Dfur2k8AAAAAASUVORK5CYII=")!
+        let back = try XCTUnwrap(codec.image(bytes: png, most: 2))
+        XCTAssertEqual([back.width, back.height], [2, 1])
+        XCTAssertEqual([UInt8](back.rgba), [255, 0, 0, 128, 0, 255, 0, 255])
+        XCTAssertNil(codec.image(bytes: png, most: 1))
+        XCTAssertNil(codec.image(bytes: Data("no image".utf8), most: 100))
+        // openssl enc -aes-256-cbc of "youmo", key 00…1f, iv 00…0f
+        let sealed = Data(base64Encoded: "erRbRz5lBf85Mzaig3xwMw==")!
+        let key = Data(0..<32), iv = Data(0..<16)
+        XCTAssertEqual(codec.unseal(sealed: sealed, key: key, iv: iv), Data("youmo".utf8))
+        XCTAssertNil(codec.unseal(sealed: sealed.prefix(15), key: key, iv: iv))
+        XCTAssertNil(codec.unseal(sealed: sealed, key: key, iv: Data(1..<17)), "a wrong padding")
+    }
+}

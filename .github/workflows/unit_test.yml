@@ -132,11 +132,17 @@ jobs:
         working-directory: lib/engine-rs
         run: cargo clippy --locked --target wasm32-unknown-unknown -p youmo-engine-web -- -D warnings
 
+      # the iOS and HarmonyOS apps' licences page: what they hold is credited, each licence with its text
+      - name: Run licences page tests
+        if: success() || failure()
+        working-directory: app/licenses
+        run: python3 -m unittest test_licenses
+
       # uat.py's record keeping (attempts, flakes, the JVM cases' run file), no device
       - name: Run UAT tool tests
         if: success() || failure()
         working-directory: uat/tools
-        run: python3 -m unittest test_uat
+        run: python3 -m unittest test_uat test_screens
 
       # the cases against their scripts and uat/README.md's count (uat.py counts): reads files only
       - name: Check the UAT cases' counts

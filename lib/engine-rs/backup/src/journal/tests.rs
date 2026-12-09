@@ -1,9 +1,10 @@
-use crate::disk::hook::{HOOK, NOW, Op};
+use crate::disk::hook::{HOOK, NOW, ONE_PARENT, Op};
 use crate::disk::{self, lock};
 use crate::inspect::tests::{
-    Phone, data, fxlb, it, launch, layout_xml, phone, roots_of, saved, theme_named, theme_xml, tree, written,
+    Phone, data, fxlb, it, launch, layout_xml, on_one_volume, phone, roots_of, saved, theme_named, theme_xml, tree,
+    written,
 };
-use crate::slot::JOURNAL_COPY;
+use crate::slot::{JOURNAL_COPY, token_dir};
 use crate::*;
 use std::collections::BTreeMap;
 use std::fs;
@@ -106,7 +107,10 @@ fn local(s: &str) -> LocalState {
 
 fn start() -> Phone {
     NOW.set(Some(T0));
-    let ph = phone();
+    let mut ph = phone();
+    if ONE_PARENT.get() {
+        on_one_volume(&mut ph);
+    }
     fs::write(ph.dir.path().join("ext/data/pinyin/commonwords.txt"), "old common").unwrap();
     ph
 }
@@ -139,7 +143,20 @@ fn restore(ph: &Phone, mark: &str) -> Option<String> {
 }
 
 fn next_start(ph: &Phone) -> Pending {
-    platform(&ph.roots, recover(&ph.roots, &Role::App { launch: tok("launch-2") })).0
+    let p = platform(&ph.roots, recover(&ph.roots, &Role::App { launch: tok("launch-2") })).0;
+    if ONE_PARENT.get() {
+        // what was let go of inside `.youmo-restore/` is deleted by now, and that can go
+        recover(&ph.roots, &Role::Keyboard);
+    }
+    p
+}
+
+/// As HarmonyOS's data group: one volume, a directory renamed and given no other parent.
+fn one_parent(run: impl FnOnce()) {
+    ONE_PARENT.set(true);
+    let r = catch_unwind(AssertUnwindSafe(run));
+    ONE_PARENT.set(false);
+    r.unwrap_or_else(|e| resume_unwind(e))
 }
 
 /// The phone's own files, by their paths on it.
@@ -319,6 +336,7 @@ fn an_undo_killed_anywhere() {
             not += 1;
         }
         assert!(own(&ph) == before, "{n}: undone");
+        next_start(&ph);
         assert!(left(&ph).is_empty(), "{n}: {:?}", left(&ph));
         if done.is_some() {
             break;
@@ -840,25 +858,63 @@ fn an_undo_given_up_for_a_file_lost_leaves_none() {
 // nothing can be made, only moved: the files go back, the settings wait for room
 #[test]
 fn given_up_on_a_full_disk() {
+    let given_up = || {
+        let ph = start();
+        let before = tree(ph.dir.path());
+        ready(&ph, "a").unwrap();
+        hooked(stuck(io::ErrorKind::StorageFull), || commit(&ph.roots, &tok("a")).unwrap());
+        // where a directory is moved by its files, what that makes has the room kept for it and no more
+        let room = token_dir(ph.roots.primary(), &tok("a")).join("room");
+        assert_eq!(room.exists(), ONE_PARENT.get());
+        let full = move |op: Op, a: &Path, _: &Path| {
+            let moves = a.to_string_lossy().contains(".youmo-in") || a.ends_with(".youmo-restore.move.tmp");
+            if op == Op::Make && (room.exists() || !moves) { Err(io::ErrorKind::StorageFull.into()) } else { Ok(()) }
+        };
+        hooked(full, || {
+            assert!(recover(&ph.roots, &app(1)).can_abandon, "the count not written");
+            let p = abandon(&ph.roots).unwrap();
+            assert_eq!(p.steps, [SETTINGS, INPUT_METHODS]);
+            platform_step_failed(&ph.roots, "a/back", true);
+            for p in [recover(&ph.roots, &app(2)), abandon(&ph.roots).unwrap()] {
+                assert!(p.still_pending && p.abandoning && !p.can_abandon, "{p:?}");
+                assert_eq!(p.reason, Some(Reason::NoRoom));
+            }
+            assert_eq!(own(&ph).get(Path::new("shared_prefs/p.xml")), Some(&Some(b"<map/>".to_vec())));
+            assert_eq!(fs::read(ph.dir.path().join("ext/theme/v4/mine/theme.xml")).unwrap(), b"<theme/>");
+        });
+        assert!(!next_start(&ph).still_pending);
+        assert_eq!(tree(ph.dir.path()), before);
+    };
+    given_up();
+    one_parent(given_up);
+}
+
+// Android's backup rules leave out none of the names such a move makes
+#[test]
+fn a_directory_is_moved_by_its_files_on_harmony_alone() {
     let ph = start();
-    let before = tree(ph.dir.path());
     ready(&ph, "a").unwrap();
-    hooked(stuck(io::ErrorKind::StorageFull), || commit(&ph.roots, &tok("a")).unwrap());
-    let full =
-        |op: Op, _: &Path, _: &Path| if op == Op::Make { Err(io::ErrorKind::StorageFull.into()) } else { Ok(()) };
-    hooked(full, || {
-        assert!(recover(&ph.roots, &app(1)).can_abandon, "the count not written");
-        let p = abandon(&ph.roots).unwrap();
-        assert_eq!(p.steps, [SETTINGS, INPUT_METHODS]);
-        platform_step_failed(&ph.roots, "a/back", true);
-        for p in [recover(&ph.roots, &app(2)), abandon(&ph.roots).unwrap()] {
-            assert!(p.still_pending && p.abandoning && !p.can_abandon, "{p:?}");
-            assert_eq!(p.reason, Some(Reason::NoRoom));
-        }
-        assert_eq!(own(&ph).get(Path::new("shared_prefs/p.xml")), Some(&Some(b"<map/>".to_vec())));
+    let none = |op: Op, a: &Path, b: &Path| match op == Op::Move && a.is_dir() && a.parent() != b.parent() {
+        true => Err(io::ErrorKind::PermissionDenied.into()),
+        false => Ok(()),
+    };
+    let refused = hooked(none, || commit(&ph.roots, &tok("a")).unwrap_err());
+    assert!(matches!(refused, Refusal::Unwritable { .. }), "{refused:?}");
+}
+
+// the other half let go of with a restore's directory: told of again at every lock, it would stop them all
+#[test]
+fn half_a_move_is_put_aside_not_deleted() {
+    one_parent(|| {
+        let ph = start();
+        let themes = ph.dir.path().join("ext/theme/v4");
+        fs::create_dir(themes.join(".youmo-in")).unwrap();
+        fs::write(themes.join(".youmo-in/a.png"), "a").unwrap();
+        fs::write(ph.roots.primary().join(".youmo-restore.move"), r#"["gone/a","ext/theme/v4/a"]"#).unwrap();
+        drop(lock(&ph.roots, None).unwrap());
+        assert_eq!(fs::read(themes.join(".youmo-stray-0/a.png")).unwrap(), b"a");
+        assert!(!themes.join(".youmo-in").exists() && !disk::carrying(&ph.roots));
     });
-    assert!(!next_start(&ph).still_pending);
-    assert_eq!(tree(ph.dir.path()), before);
 }
 
 // it read as JSON, and every start ended in a panic
@@ -1180,7 +1236,7 @@ fn a_journal_that_does_not_read() {
 /// Every file of `before` is on the phone, kept aside or in a snapshot to be undone.
 fn kept_whole(ph: &Phone, before: &Tree) {
     let (now, left) = (own(ph), tree(ph.dir.path()));
-    let undo = ph.dir.path().join("files/.youmo-undo/CURRENT").exists();
+    let undo = ph.roots.primary().join(UNDO_DIR).join("CURRENT").exists();
     let kept = |p: &Path| {
         let p = p.to_string_lossy();
         p.contains(".youmo-kept") || (undo && p.contains(".youmo-undo"))
@@ -1193,7 +1249,11 @@ fn kept_whole(ph: &Phone, before: &Tree) {
 
 #[test]
 fn given_up_unread_anywhere_the_phones_files_are_kept() {
-    for (undone, out) in [(false, false), (false, true), (true, false), (true, true)] {
+    given_up_unread(&[(false, false), (false, true), (true, false), (true, true)]);
+}
+
+fn given_up_unread(cases: &[(bool, bool)]) {
+    for &(undone, out) in cases {
         let t = if undone { "u" } else { "a" };
         for n in 0.. {
             let mut ph = start();
@@ -1208,7 +1268,7 @@ fn given_up_unread_anywhere_the_phones_files_are_kept() {
                 let p = if undone { undo(&roots, &tok(t), &launch(), &local("")) } else { commit(&roots, &tok(t)) };
                 platform(&roots, p.unwrap())
             });
-            let dir = ph.dir.path().join("files/.youmo-restore").join(t);
+            let dir = ph.roots.primary().join(RESTORE_DIR).join(t);
             let Some(stage) = ["COMMITTED.json", "DONE.json"].into_iter().find(|s| dir.join(s).exists()) else {
                 if done.is_some() {
                     break;
@@ -1905,4 +1965,168 @@ fn a_directory_that_cannot_be_written_is_told_as_that() {
     };
     let refused = hooked(refuses, || ready(&ph, "a"));
     assert_eq!(refused, Err(Refusal::Unwritable { item: "data/".into() }));
+}
+
+#[test]
+fn a_directory_given_no_other_parent_is_moved_by_its_files() {
+    one_parent(a_restore_and_back);
+}
+
+fn a_restore_and_back() {
+    let ph = start();
+    let p = ph.dir.path();
+    for f in ["mine/fonts/a.ttf", "mine/layouts/b.xml"] {
+        let f = p.join("ext/theme/v4").join(f);
+        fs::create_dir_all(f.parent().unwrap()).unwrap();
+        fs::write(f, "old").unwrap();
+    }
+    let before = tree(p);
+    restore(&ph, "a");
+    assert_eq!(fs::read(p.join("ext/theme/v4/mine/theme.xml")).unwrap(), theme_xml());
+    assert!(!p.join("ext/theme/v4/mine/fonts").exists(), "replaced whole");
+    assert_eq!(disk::names(&p.join("ext/theme/v4")).unwrap(), ["mine", "new-a"]);
+    assert_eq!(stashes(&ph), [T0.to_string()]);
+    platform(&ph.roots, undo(&ph.roots, &tok("u"), &launch(), &local("now")).unwrap());
+    recover(&ph.roots, &Role::Keyboard);
+    assert_eq!(tree(p), before, "byte for byte, no directory more");
+}
+
+#[test]
+fn such_a_restore_killed_anywhere() {
+    one_parent(a_restore_killed_anywhere);
+}
+
+#[test]
+fn such_a_recovery_killed_anywhere() {
+    one_parent(a_recovery_killed_anywhere);
+}
+
+#[test]
+fn such_an_undo_killed_anywhere() {
+    one_parent(an_undo_killed_anywhere);
+}
+
+#[test]
+fn such_a_giving_up_killed_anywhere() {
+    one_parent(a_giving_up_killed_anywhere);
+}
+
+#[test]
+fn such_an_undo_given_up_killed_anywhere() {
+    one_parent(an_undo_given_up_killed_anywhere);
+}
+
+#[test]
+fn such_a_one_given_up_unread_keeps_the_phones_files() {
+    one_parent(|| given_up_unread(&[(false, false), (true, false)]));
+}
+
+// the theme's files, or the directories made for them
+#[test]
+fn such_a_move_that_fails_leaves_both_as_they_were() {
+    one_parent(|| {
+        for op in [Op::Make, Op::Move] {
+            let ph = start();
+            let before = own(&ph);
+            ready(&ph, "a").unwrap();
+            let fails = move |o: Op, a: &Path, b: &Path| {
+                let staged = a.ends_with("staging/themes/.youmo-out/theme.xml");
+                let moving = staged && b.ends_with("v4/.youmo-in/theme.xml");
+                let making = a.ends_with("v4/.youmo-in");
+                // the probe's is made
+                let past = || a.ancestors().any(|d| d.join(".youmo-restore/a/COMMITTED.json").exists());
+                match o == op && (if op == Op::Make { making } else { moving }) && past() {
+                    true => Err(io::ErrorKind::StorageFull.into()),
+                    false => Ok(()),
+                }
+            };
+            hooked(fails, || {
+                let p = platform(&ph.roots, commit(&ph.roots, &tok("a")).unwrap()).0;
+                assert_eq!((p.still_pending, p.reason), (true, Some(Reason::NoRoom)), "{op:?}");
+                let mine = ph.dir.path().join("ext/theme/v4/mine/theme.xml");
+                // putting it back needs the same room where none can be made: it waits in `undo/`
+                assert_eq!(mine.exists(), op == Op::Move, "{op:?}");
+                assert!(!tree(ph.dir.path()).keys().any(|p| p.ends_with(".youmo-in") || p.ends_with(".youmo-out")));
+            });
+            assert!(!next_start(&ph).still_pending);
+            platform(&ph.roots, undo(&ph.roots, &tok("u"), &launch(), &local("")).unwrap());
+            assert_eq!(own(&ph), before, "{op:?}");
+        }
+    });
+}
+
+// between the kill and the next start the user imports a theme of the same name
+#[test]
+fn such_a_move_whose_place_is_taken_since_is_taken_back() {
+    one_parent(|| {
+        let ph = start();
+        ready(&ph, "a").unwrap();
+        let place = |_: Op, a: &Path, b: &Path| a.ends_with("v4/.youmo-in") && b.ends_with("new-a");
+        killed_when(place, || commit(&ph.roots, &tok("a")));
+        let new = ph.dir.path().join("ext/theme/v4/new-a");
+        fs::create_dir(&new).unwrap();
+        fs::write(new.join("theme.xml"), "imported").unwrap();
+        assert!(!next_start(&ph).still_pending);
+        assert_eq!(fs::read_to_string(new.join("theme.xml")).unwrap(), theme_named("new-a"));
+        platform(&ph.roots, undo(&ph.roots, &tok("u"), &launch(), &local("")).unwrap());
+        assert_eq!(fs::read_to_string(new.join("theme.xml")).unwrap(), "imported", "the user's, kept for the undo");
+    });
+}
+
+// a file moves there and a directory does not, by its files neither
+#[test]
+fn a_directory_that_takes_no_directory_is_found_before_the_commit() {
+    one_parent(|| {
+        let ph = start();
+        let before = own(&ph);
+        ready(&ph, "a").unwrap();
+        let none = |op: Op, a: &Path, _: &Path| match op == Op::Make && a.ends_with("v4/.youmo-in") {
+            true => Err(io::ErrorKind::PermissionDenied.into()),
+            false => Ok(()),
+        };
+        let refused = hooked(none, || commit(&ph.roots, &tok("a")).unwrap_err());
+        assert_eq!(refused, Refusal::Unwritable { item: "themes/".into() });
+        assert_eq!(own(&ph), before);
+    });
+}
+
+#[test]
+fn a_setting_goes_with_the_theme_left_out() {
+    let left = |name: &str| {
+        let mut ph = phone();
+        ph.caps.platform = Platform::Ohos;
+        let settings =
+            r#"{"v":1,"values":{"auto_pairs":false,"dark_mode_theme":"pixel#dark","light_mode_theme":"user:t"}}"#;
+        let theme = theme_named(name);
+        let items = vec![it("settings", "settings.json"), it("theme", "themes/t/")];
+        let zip = written(
+            "android",
+            &[],
+            items,
+            &[("settings.json", settings.as_bytes()), ("themes/t/theme.xml", theme.as_bytes())],
+        );
+        inspect(saved(&zip).path(), &ph.caps, &ph.roots, &tok("a"), &launch()).unwrap();
+        let keys = leave_theme(&ph.roots, &tok("a"), "t").unwrap();
+        prepare(&ph.roots, &tok("a"), &LocalState::default(), vec![]).unwrap();
+        (keys, commit(&ph.roots, &tok("a")).unwrap().settings_json.unwrap().replace('\n', ""))
+    };
+    let rest = r#"{"v":1,"values":{"auto_pairs":false,"dark_mode_theme":"pixel#dark"}}"#;
+    assert_eq!(left("薄荷"), (vec!["light_mode_theme".to_owned()], rest.to_owned()));
+    // the phone's own of that name stays, and can be chosen
+    let (keys, json) = left("mine");
+    assert!(keys.is_empty() && json.contains("user:mine"), "{json}");
+}
+
+#[test]
+fn a_theme_the_platform_cannot_open_is_left_out() {
+    let ph = start();
+    let (p, t) = (ph.dir.path(), tok("a"));
+    inspect(saved(&backup("a")).path(), &ph.caps, &ph.roots, &t, &launch()).unwrap();
+    leave_theme(&ph.roots, &t, "mine").unwrap();
+    assert!(leave_theme(&ph.roots, &t, "../mine").is_err() && leave_theme(&ph.roots, &tok("b"), "mine").is_err());
+    let before = fs::read(p.join("ext/theme/v4/mine/theme.xml")).ok();
+    prepare(&ph.roots, &t, &local("before"), Vec::new()).unwrap();
+    platform(&ph.roots, commit(&ph.roots, &t).unwrap());
+    assert_eq!(fs::read(p.join("ext/theme/v4/mine/theme.xml")).ok(), before);
+    assert!(undo_info(&ph.roots).is_some());
 }

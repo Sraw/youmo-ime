@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
-import type { LayoutReport, UserLayout } from 'libyoumo_ohos.so';
+import type { LayoutReport, LayoutUse, UserLayout } from 'libyoumo_ohos.so';
 import {
-  afterDelete, afterSave, afterTicks, builtInUsedSaid, ChosenLayouts, CUSTOM, deleteAsked, FULL, LAYOUTS_GEN, LayoutEntry, layoutExportName,
+  afterDelete, afterSave, afterScheme, afterTicks, builtInUsedSaid, ChosenLayouts, CUSTOM, deleteAsked, FULL, LAYOUTS_GEN, LayoutEntry, layoutExportName,
   layoutFile, LayoutFiles, layoutsIn, LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT, replacedSaid, unreadSaid, usedSaid
 } from '../main/ets/common/Layouts';
 import { confirmSaid, findingSaid, refusedSaid } from '../main/ets/common/LayoutTexts';
@@ -14,9 +14,21 @@ function read(id: string, text: string): UserLayout | null {
     return null;
   }
   const family = text.replace('!', '');
+  const drawn = !text.endsWith('!');
+  // as ffi-ohos's layouts.rs judges them: `grouped` the 14 keys, `own` groups of its own
+  const back = family === 'nine' ? NINE_KEYS : family === 'grouped' ? 'Keys14' : FULL;
+  const uses: LayoutUse[] = [];
+  ['', 'MS', 'Luan17'].forEach((scheme: string) => ['pinyin', 'shuangpin', 'english'].forEach((slot: string) => {
+    const grouped = slot === 'pinyin' || (slot === 'shuangpin' && scheme === '');
+    uses.push({
+      scheme: scheme, slot: slot, usable: drawn && !(slot === 'shuangpin' && scheme === 'Luan17') && (family !== 'grouped' || grouped),
+      back: family !== 'grouped' || grouped ? back : slot === 'shuangpin' && scheme === 'MS' ? 'Keys18' : FULL
+    });
+  }));
   return {
-    id: id, name: `名${id}`, family: family, basedOn: family === 'nine' ? 'nine' : family === 'grouped' ? 'k18' : 'qwerty',
-    problems: text.endsWith('!') ? [{ line: 3, key: 'newer', args: ['9.9'] }] : [], cells: [], version: '1.0'
+    id: id, name: `名${id}`, family: family, basedOn: family === 'nine' ? 'nine' : family === 'grouped' ? 'k14' : 'qwerty',
+    problems: text.endsWith('!') ? [{ line: 3, key: 'newer', args: ['9.9'] }] : [], cells: [], version: '1.0',
+    uses: uses, typedAs: back, ownKeys: family === 'grouped' ? ['ab', 'c'] : []
   };
 }
 
@@ -43,8 +55,8 @@ class Files implements LayoutFiles {
     this.files.delete(name);
   }
 
-  list(): string[] {
-    return Array.from(this.files.keys());
+  list(dir: string = ''): string[] {
+    return Array.from(this.files.keys()).filter((n: string) => n.startsWith(`${dir}/`)).map((n: string) => n.substring(dir.length + 1));
   }
 
   probe(): void {
@@ -65,7 +77,7 @@ function put(s: Settings, writes: LayoutWrite[]): void {
   writes.forEach((w: LayoutWrite) => {
     const keys: Record<string, string> = {
       'pinyin_keyboard': 'pinyinKeyboard', 'pinyin_keyboard_layout': 'pinyinLayout', 'english_keyboard': 'englishKeyboard',
-      'english_keyboard_layout': 'englishLayout', 'number_keyboard_layout': 'numberLayout', 'symbols_panel_layout': 'symbolsLayout',
+      'shuangpin_keyboard': 'shuangpinKeyboard', 'shuangpin_keyboard_layout': 'shuangpinLayout', 'english_keyboard_layout': 'englishLayout', 'number_keyboard_layout': 'numberLayout', 'symbols_panel_layout': 'symbolsLayout',
       'keyboard_layouts_offered': 'layoutsOffered'
     };
     Reflect.set(s, keys[w[0]], w[1]);
@@ -80,12 +92,12 @@ export default function layoutsTest() {
       f.write(layoutFile('a'), 'a:nine');
       // renamed by hand: not this layout
       f.write(layoutFile('c'), 'x:letters');
-      f.write('layout-a.xml.tmp', '');
-      f.write('layout-../b.xml', 'x');
+      f.write('layouts/a.xml.tmp', '');
+      f.write('layouts/../b.xml', 'x');
       f.write('words.json', '');
       const all = layoutsIn(f, reader);
       expect(all.map((e: LayoutEntry) => `${e.name} ${e.layout?.family}`).join()).assertEqual('c undefined,名a nine,名b-1 letters');
-      expect(f.files.has('layout-a.xml.tmp')).assertFalse();
+      expect(f.files.has('layouts/a.xml.tmp')).assertFalse();
       expect(f.files.has('words.json')).assertTrue();
       let refused = false;
       try {
@@ -115,8 +127,8 @@ export default function layoutsTest() {
       s.numberLayout = 'p';
       expect(k.choose(s, 1, f)).assertTrue();
       expect(k.nine).assertFalse();
-      expect([k.drawn('Text', false)?.id, k.drawn('Text', true)?.id, k.drawn('Nine', false)?.id, k.drawn('Number', true)?.id,
-        k.drawn('Symbol', false)?.id].join()).assertEqual('a,,,p,');
+      expect([k.drawn('Text', 'pinyin')?.id, k.drawn('Text', 'english')?.id, k.drawn('Nine', 'pinyin')?.id, k.drawn('Number', 'english')?.id,
+        k.drawn('Symbol', 'pinyin')?.id].join()).assertEqual('a,,,p,');
       const reads = f.reads;
       expect(k.choose(s, 1, f)).assertFalse();
       expect(f.reads).assertEqual(reads);
@@ -126,20 +138,20 @@ export default function layoutsTest() {
       // not readable for now: the last one; gone: the app's
       f.broken = 13900005;
       expect(k.choose(s, 3, f)).assertFalse();
-      expect(k.drawn('Text', false)?.id).assertEqual('a');
+      expect(k.drawn('Text', 'pinyin')?.id).assertEqual('a');
       f.broken = 0;
       f.remove(layoutFile('a'));
       expect(k.choose(s, 3, f)).assertTrue();
-      expect(k.drawn('Text', false)).assertUndefined();
+      expect(k.drawn('Text', 'pinyin')).assertUndefined();
       s.pinyinLayout = 'n';
       k.choose(s, 3, f);
       expect(k.nine).assertTrue();
-      expect(k.drawn('Nine', false)?.id).assertEqual('n');
+      expect(k.drawn('Nine', 'pinyin')?.id).assertEqual('n');
       // refused under this version's rules: its base, the app's nine keys
       f.write(layoutFile('n'), 'n:nine!');
       k.choose(s, 4, f);
       expect(k.nine).assertTrue();
-      expect(k.drawn('Nine', false)).assertUndefined();
+      expect(k.drawn('Nine', 'pinyin')).assertUndefined();
     });
 
     it('ticksTurnALayoutOnAndOffAndDeletingItGoesBackToItsBase', 0, () => {
@@ -181,10 +193,38 @@ export default function layoutsTest() {
       s.pinyinKeyboard = s.englishKeyboard = CUSTOM;
       s.pinyinLayout = s.englishLayout = 'a';
       const nine = entry('a', 'nine').layout as UserLayout;
-      expect(replacedSaid(s, nine)).assertEqual('这一版英文用不了，导入后英文换回 全键盘。');
-      put(s, afterSave(s, nine, false));
+      expect(replacedSaid(s, nine)).assertEqual('');
+      const grouped = entry('a', 'grouped').layout as UserLayout;
+      expect(replacedSaid(s, grouped)).assertEqual('这一版英文用不了，导入后英文换回 全键盘。');
+      put(s, afterSave(s, grouped, false));
       expect(`${s.pinyinKeyboard} ${s.englishKeyboard}`).assertEqual('Custom Full');
-      expect(replacedSaid(s, entry('a', 'grouped').layout as UserLayout)).assertEqual('这一版拼音用不了，导入后拼音换回 全键盘。');
+    });
+
+    it('aGroupedLayoutIsPinyinsAnd双拼sBySchemeAndItsGroupsGoToTheEngine', 0, () => {
+      const f = new Files();
+      f.write(layoutFile('g'), 'g:grouped');
+      const s = new Settings();
+      s.pinyinKeyboard = s.shuangpinKeyboard = CUSTOM;
+      s.pinyinLayout = s.shuangpinLayout = 'g';
+      const g = entry('g', 'grouped');
+      const k = new ChosenLayouts(reader);
+      k.choose(s, 1, f);
+      expect(`${k.pinyinKeyboard} ${k.shuangpinKeyboard} ${k.ownKeys.join()}`).assertEqual('Keys14 Keys14 ab,c');
+      expect([k.drawn('Pinyin14', 'pinyin')?.id, k.drawn('Shuangpin14', 'shuangpin')?.id, k.drawn('Text', 'english')?.id,
+        k.drawn('ZhuyinNine', 'pinyin')?.id, k.drawn('Text', '')?.id].join()).assertEqual('g,g,,,');
+      expect(afterScheme(s, [g]).length).assertEqual(0);
+      // 乱序17's own keys: the choice waits for another scheme
+      s.options = [['ShuangpinProfile', 'Luan17']];
+      k.choose(s, 1, f);
+      expect(k.shuangpin).assertUndefined();
+      expect(`${afterScheme(s, [g]).length} ${listedFor(s, 'shuangpin', [g]).length} ${usedSaid(s, g)}`).assertEqual('0 0 用在：拼音、双拼');
+      // 微软 types ; which no key of the 14 has
+      s.options = [['ShuangpinProfile', 'MS']];
+      k.choose(s, 1, f);
+      expect(k.shuangpinKeyboard).assertEqual('Keys18');
+      put(s, afterScheme(s, [g]));
+      expect(`${s.shuangpinKeyboard} ${s.pinyinKeyboard}`).assertEqual('Keys18 Custom');
+      expect(deleteAsked(s, g)).assertEqual('删除「名g」吗？拼音正在用它，删掉后拼音换回 14 键。');
     });
 
     it('thePanelsSayWhichIsDrawn', 0, () => {
@@ -212,8 +252,7 @@ export default function layoutsTest() {
       app[NUMBER_LAYOUT] = 'p';
       const s = Settings.from((key, fallback) => app[key] ?? fallback, (key, fallback) => fallback);
       expect(`${s.pinyinKeyboard} ${s.pinyinLayout} ${s.numberLayout} ${s.layoutsGen}`).assertEqual('Custom a p 5');
-      // English's nine keys are not here
-      expect(s.englishKeyboard).assertEqual(FULL);
+      expect(s.englishKeyboard).assertEqual(NINE_KEYS);
     });
 
     it('theTextsSaid', 0, () => {
@@ -225,7 +264,7 @@ export default function layoutsTest() {
         ims: ['pinyin', 'shuangpin', 'english'], commits: ['1', '2', '3', '4', '5', '6'],
         actions: [{ key: '粘贴', gesture: 'send', action: 'shortcut:paste' }, { key: 'x', gesture: 'swipe-up', action: '1' }] };
       const l = entry('a', 'letters').layout as UserLayout;
-      expect(confirmSaid(l, r, l, '')).assertEqual('替换已有的『名a』1.0 → 1.0\n版本：1.0\n能用在：拼音、英文的键盘\n' +
+      expect(confirmSaid(l, r, l, '')).assertEqual('替换已有的『名a』1.0 → 1.0\n版本：1.0\n能用在：拼音、双拼、英文的键盘\n' +
         '这个布局里有 6 个键会直接打出写好的文字：「1」、「2」、「3」、「4」、「5」，还有 1 个\n鸿蒙版还不支持这些键的动作：「粘贴」点按\n注意：\n· 键「q」很窄，可能不好按');
       for (let i = 0; i < 7; i++) {
         r.errors.push({ line: i, key: 'narrow', args: ['q'] });

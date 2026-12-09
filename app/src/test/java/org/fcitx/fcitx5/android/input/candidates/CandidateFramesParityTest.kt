@@ -47,7 +47,7 @@ import kotlin.random.Random
 /**
  * Where the keyboard's views put the candidates, for the Rust bar's layout: parity/bar/candidate-frames.txt. Each case
  * is what the platform measured (a line of `bar`, `list`, `word`, `grid`), then where the views are (a line starting
- * with =), all in px. `-Pparity.record=true` writes it anew. contract: read by lib/engine-rs/board/tests/bar_parity.rs.
+ * with =), all in px. `-Pparity.record=true` writes it anew. contract: read by lib/engine-rs/replay/src/bar_frames.rs.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

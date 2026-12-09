@@ -3,18 +3,23 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { Engine, RareChars, readLayout } from 'libyoumo_ohos.so';
+import { boardFallback, Engine, RareChars, readLayout } from 'libyoumo_ohos.so';
 import { rareCharsOf, withEngine } from '../common/AppEngine';
+import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { APP_IMPORTS } from '../common/PackImports';
-import { CUSTOM, drawnSaid, FULL, keyboardPuts, LayoutEntry, layoutOf, layoutsIn, LayoutWrite, listedFor } from '../common/Layouts';
+import { keyboardOf, keyboardsOf } from '../common/KeyboardChoices';
+import { afterScheme, CUSTOM, keyboardPuts, LayoutEntry, layoutsIn, LayoutWrite } from '../common/Layouts';
 import {
-  EngineOption, ENGLISH, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
-  storedAs, KEY_LABELS, STROKE, STROKE_OFFERS, STROKE_ORDER, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION
+  CLIPBOARD_PAGE, EngineOption, ENGLISH, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
+  PHRASES_PAGE, storedAs, KEY_LABELS, STROKE, STROKE_OFFERS, STROKE_ORDER, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
 } from '../common/InputMethods';
 import { rareHeld } from '../common/RareChars';
+import { Restores } from '../common/Restores';
 import {
-  clearAsk, clearMessage, clearNotes, clearStatus, DARK_THEME, ENGLISH_AUTO_CAPS, FEEDBACK_MODES, FOLLOW_DARK, FUZZY, FUZZY_PAIRS, fuzzyToggled,
-  HAPTIC, LIGHT_THEME, NORMAL_THEME, PINYIN_KEYBOARDS, Settings, SettingsStore, SOUND, ThemeChoice, themeChoices, USE_HABITS,
+  clearAsk, clearMessage, clearNotes, clearStatus, DRAWS_STROKES, EMOJI_TONE, EMOJI_TONES, ENGLISH_AUTO_CAPS, FEEDBACK_MODES, FOLLOW_DARK, FUZZY,
+  FUZZY_PAIRS, fuzzyToggled, HANDWRITING_PAUSE, HAPTIC, KEY_DRAWING, KEY_DRAWINGS, LONG_PRESS_DELAY, LONG_PRESS_LEVELS, PAUSES,
+  Settings, SettingsStore, ThemeChoice, SOUND, SPACE_MOVES, STROKE_LIFT, STROKE_LIFTS, SWIPE_DOWN, SWIPE_UP, USE_HABITS,
+  MULTI_TAPS, T9_ENGLISH, T9_ENGLISH_TYPINGS, T9_MULTI_TAP, AUTO_PAIRS,
   Writer
 } from '../common/Settings';
 import { exportFailed, exportReady, exportUnsaved, sweepFiles, working } from '../common/WordFiles';
@@ -186,17 +191,19 @@ struct SettingsPage {
     }
   }
 
-  // an input method's keyboards: the app's, then the user's layouts turned on for it, each its name and value, a layout's id after CUSTOM
   private keyboardsOf(slot: string): string[][] {
-    const own = listedFor(this.s, slot, this.layouts).map((e: LayoutEntry) => [`${CUSTOM} ${e.id}`, e.name + drawnSaid(this.s, [slot], e)]);
-    return (slot === 'pinyin' ? PINYIN_KEYBOARDS : [[FULL, '全键盘']]).concat(own);
+    return keyboardsOf(this.s, slot, this.layouts);
   }
 
   private keyboardOf(slot: string): string[] {
-    const id = layoutOf(this.s, slot);
-    const value = id.length > 0 ? `${CUSTOM} ${id}` : slot === 'pinyin' ? this.s.pinyinKeyboard : this.s.englishKeyboard;
-    // a layout whose file is gone
-    return this.keyboardsOf(slot).find((k: string[]) => k[0] === value) ?? [FULL, '全键盘'];
+    return keyboardOf(this.s, slot, this.layouts);
+  }
+
+  // what the scheme does not offer is stored as the keyboard drawn for it, as Android does
+  private schemeChosen(): void {
+    const back = this.s.shuangpinKeyboard === CUSTOM ? null : boardFallback(this.s.shuangpinKeyboard, this.s.scheme);
+    (back !== null ? keyboardPuts('shuangpin', back, '') : afterScheme(this.s, this.layouts))
+      .forEach((w: LayoutWrite) => this.put(w[0], w[1]));
   }
 
   private readLayouts(store: SettingsStore): void {
@@ -255,6 +262,10 @@ struct SettingsPage {
       return;
     }
     Promise.all(asks.map((w: [string, preferences.ValueType]) => this.put(w[0], w[1]))).then((done: boolean[]) => {
+      if (!done.includes(false) && store.shared) {
+        new Restores(this.getUIContext().getHostContext() as common.Context).dropUndo()
+          .catch((e: Error) => hilog.error(0x5970, 'youmo', 'undo not dropped: %{public}s', e.message));
+      }
       const s = store.read();
       if (!done.includes(false) && s.appOk && s.imeOk) {
         sweepFiles(store.mailFiles, s, working);
@@ -342,6 +353,21 @@ struct SettingsPage {
     .padding({ top: 8, bottom: 8 })
   }
 
+  // a choice of the app's, each of [choices] its value and text
+  @Builder
+  choiceRow(r: RowText, key: string, choices: string[][], value: string) {
+    Row() {
+      this.row({ title: r.title, summary: r.summary })
+      Select(choices.map((c: string[]) => { const s: SelectOption = { value: c[1] }; return s; }))
+        .selected(Math.max(0, choices.findIndex((c: string[]) => c[0] === value)))
+        .value(choices.find((c: string[]) => c[0] === value)?.[1] ?? '')
+        .onSelect((i: number) => this.put(key, choices[i][0]))
+        .id(`settings-${key}`)
+    }
+    .width('100%')
+    .padding({ top: 8, bottom: 8 })
+  }
+
   // an engine's flag, [value] as it is
   @Builder
   optionSwitch(title: string, summary: string, o: EngineOption, value: string) {
@@ -364,6 +390,9 @@ struct SettingsPage {
             return;
           }
           this.put(storedAs(o), choices[i][0]);
+          if (o === SHUANGPIN_SCHEME) {
+            this.schemeChosen();
+          }
         })
         .id(`settings-${storedAs(o)}`)
     }
@@ -418,18 +447,11 @@ struct SettingsPage {
     .padding({ top: 8, bottom: 8 })
   }
 
-  @Builder
-  themeRow(title: string, key: string, now: ThemeChoice, choices: ThemeChoice[], id: string) {
-    Row() {
-      this.row({ title: title, summary: '' })
-      Select(choices.map((c: ThemeChoice) => { const o: SelectOption = { value: c.label() }; return o; }))
-        .selected(Math.max(0, choices.findIndex((c: ThemeChoice) => c.value() === now.value())))
-        .value(now.label())
-        .onSelect((i: number) => this.put(key, choices[i].value()))
-        .id(id)
-    }
-    .width('100%')
-    .padding({ top: 8, bottom: 8 })
+  private themes(): string {
+    const store = this.store;
+    const shelf = new ThemeShelf(new SystemThemes(() => store), false);
+    const names = (this.s.followDark ? [this.s.lightTheme, this.s.darkTheme] : [this.s.normalTheme]).map((c: ThemeChoice) => shelf.label(c));
+    return names[0] === names[names.length - 1] ? names[0] : names.join('，');
   }
 
   build() {
@@ -488,13 +510,24 @@ struct SettingsPage {
           this.row({ title: '拼音键盘', summary: '' })
           this.keyboards('pinyin')
         }.width('100%').padding({ top: 8, bottom: 8 })
-        // Android's English nine keys are not here: a choice only with a layout of the user's
-        if (this.keyboardsOf('english').length > 1) {
+        // 乱序17 has its own keyboard alone
+        if (this.s.methods.includes(SHUANGPIN) && this.keyboardsOf('shuangpin').length > 1) {
           Row() {
-            this.row({ title: '英文键盘', summary: '' })
-            this.keyboards('english')
+            this.row({ title: '双拼键盘', summary: '屏幕上打双拼用的键盘。微软没有 14 键。九键上重码很多，要多选几次。实体键盘仍按全键盘打。' })
+            this.keyboards('shuangpin')
           }.width('100%').padding({ top: 8, bottom: 8 })
         }
+        Row() {
+          this.row({ title: '英文键盘', summary: '' })
+          this.keyboards('english')
+        }.width('100%').padding({ top: 8, bottom: 8 })
+        this.choiceRow({
+          title: '连按选字母', summary: '快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键'
+        }, T9_MULTI_TAP, MULTI_TAPS, this.s.multiTap)
+        this.choiceRow({
+          title: '九键英文打法', summary: '预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱和不要联想的输入框总是连按'
+        }, T9_ENGLISH, T9_ENGLISH_TYPINGS, this.s.ninePredicts ? 'Predictive' : 'MultiTap')
+        this.switchRow('括号和引号成对输入，光标停在中间', '', AUTO_PAIRS, this.s.autoPairs, true, false)
 
         this.section('拼音（全拼）')
         Row() {
@@ -544,7 +577,7 @@ struct SettingsPage {
 
         this.section('外观')
         Row() {
-          this.row({ title: '跟随系统深色模式', summary: '系统切换深色模式时自动换下面两个主题' })
+          this.row({ title: '跟随系统深色模式', summary: '系统切换深色模式时自动换浅色、深色两个主题' })
           Toggle({ type: ToggleType.Switch, isOn: this.s.followDark })
             .onChange((on: boolean) => {
               if (on !== this.s.followDark) {
@@ -555,20 +588,93 @@ struct SettingsPage {
         }
         .width('100%')
         .padding({ top: 8, bottom: 8 })
-        if (this.s.followDark) {
-          this.themeRow('浅色模式主题', LIGHT_THEME, this.s.lightTheme, themeChoices(true, false), 'settings-light-theme')
-          this.themeRow('深色模式主题', DARK_THEME, this.s.darkTheme, themeChoices(false, true), 'settings-dark-theme')
-        } else {
-          this.themeRow('主题', NORMAL_THEME, this.s.normalTheme, themeChoices(true, true), 'settings-theme')
+        Row() {
+          this.row({
+            title: '主题',
+            summary: this.themes()
+          })
         }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Themes' }))
+        .id('settings-themes')
 
         Row() {
-          this.row({ title: '布局', summary: '按键怎么排：导入在网页上做的布局，用在拼音、英文、数字键盘或符号面板上' })
+          this.row({ title: '布局', summary: '按键怎么排：导入在网页上做的布局，用在拼音、双拼、英文、数字键盘或符号面板上' })
         }
         .width('100%')
         .padding({ top: 8, bottom: 8 })
         .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Layouts' }))
         .id('settings-layouts')
+
+        Row() {
+          this.row({ title: '在键上划', summary: '' })
+          Select(KEY_DRAWINGS.map((d: [string, string]) => { const o: SelectOption = { value: d[1] }; return o; }))
+            .selected(KEY_DRAWINGS.findIndex((d: [string, string]) => d[0] === this.s.drawing))
+            .value(KEY_DRAWINGS.find((d: [string, string]) => d[0] === this.s.drawing)?.[1] ?? '')
+            .onSelect((i: number) => this.put(KEY_DRAWING, KEY_DRAWINGS[i][0]))
+            .id('settings-key-drawing')
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        if (this.s.drawing === DRAWS_STROKES) {
+          Row() {
+            this.row({ title: '笔画筛选灵敏度', summary: '手指划多远才算笔画、不算点按这个键。高：短笔画也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项' })
+            Select(STROKE_LIFTS.map((l: [string, string, number]) => { const o: SelectOption = { value: l[1] }; return o; }))
+              .selected(STROKE_LIFTS.findIndex((l: [string, string, number]) => l[0] === this.s.strokeLift))
+              .value(STROKE_LIFTS.find((l: [string, string, number]) => l[0] === this.s.strokeLift)?.[1] ?? '')
+              .onSelect((i: number) => this.put(STROKE_LIFT, STROKE_LIFTS[i][0]))
+              .id('settings-stroke-lift')
+          }
+          .width('100%')
+          .padding({ top: 8, bottom: 8 })
+        }
+
+        Row() {
+          this.row({ title: '长按延迟', summary: '' })
+          Select(LONG_PRESS_LEVELS.map((l: [number, string]) => { const o: SelectOption = { value: l[1] }; return o; }))
+            .selected(LONG_PRESS_LEVELS.findIndex((l: [number, string]) => l[0] === this.s.longPressMs))
+            .value(LONG_PRESS_LEVELS.find((l: [number, string]) => l[0] === this.s.longPressMs)?.[1] ?? `${this.s.longPressMs} ms`)
+            .onSelect((i: number) => this.put(LONG_PRESS_DELAY, LONG_PRESS_LEVELS[i][0]))
+            .id('settings-long-press')
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        this.switchRow('上滑', '', SWIPE_UP, this.s.swipeUp, true, false)
+        this.switchRow('下滑', '', SWIPE_DOWN, this.s.swipeDown, true, false)
+        this.switchRow('滑动空格移动光标', '', SPACE_MOVES, this.s.spaceMoves, true, false)
+
+        Row() {
+          this.row({ title: '工具栏按钮', summary: '键盘上方的按钮：排顺序、选显示哪些' })
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/ToolbarButtons' }))
+        .id('settings-toolbar')
+
+        this.section('手写')
+        Row() {
+          this.row({ title: '停笔多久算写完一个字', summary: '停笔超过这个时间，就算写完一个字、开始写下一个：写得快可以调短；写一个字中间常停顿的，调长' })
+          Select(PAUSES.map((p: string[]) => { const o: SelectOption = { value: p[1] }; return o; }))
+            .selected(this.s.pause)
+            .value(PAUSES[this.s.pause][1])
+            .onSelect((i: number) => this.put(HANDWRITING_PAUSE, PAUSES[i][0]))
+            .id('settings-pause')
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+
+        this.section('表情')
+        Row() {
+          this.row({ title: '默认表情肤色', summary: '' })
+          Select(EMOJI_TONES.map((t: string[]) => { const o: SelectOption = { value: t[1] }; return o; }))
+            .selected(this.s.emojiTone)
+            .value(EMOJI_TONES[this.s.emojiTone][1])
+            .onSelect((i: number) => this.put(EMOJI_TONE, EMOJI_TONES[i][0]))
+            .id('settings-emoji-tone')
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
 
         this.section('声音与振动')
         this.modeRow('按键时振动', HAPTIC, this.s.haptic, 'settings-haptic')
@@ -615,6 +721,13 @@ struct SettingsPage {
         .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/CustomPhrases' }))
         .id('settings-custom-phrases')
         Row() {
+          this.row({ title: '快速输入', summary: '点键盘栏上的「快速输入」，打关键词的开头挑一段存好的文字；什么都不打时列出全部' })
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: PHRASES_PAGE }))
+        .id('settings-quick-phrases')
+        Row() {
           this.row({ title: '常用词', summary: '打一个词的拼音或首字母，先出你定的替换项，比如 mzp 出「米」「糸」' })
         }
         .width('100%')
@@ -638,6 +751,13 @@ struct SettingsPage {
         .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/WordFiles' }))
         .id('settings-word-files')
         Row() {
+          this.row({ title: '备份与恢复', summary: '设置、学到和添加的词、短语、主题和布局，存成一个文件，或从它恢复' })
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Backup' }))
+        .id('settings-backup')
+        Row() {
           this.row({ title: '清空学到的', summary: clearStatus(this.s, this.store?.shared ?? true) })
         }
         .width('100%')
@@ -645,6 +765,15 @@ struct SettingsPage {
         .enabled(this.store?.shared ?? true)
         .onClick(() => this.openClear())
         .id('settings-clear-learned')
+
+        this.section('剪贴板')
+        Row() {
+          this.row({ title: '剪贴板', summary: '记录剪贴板历史、上限、粘贴后回到键盘' })
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: CLIPBOARD_PAGE }))
+        .id('settings-clipboard')
 
         this.section('其他')
         Row() {

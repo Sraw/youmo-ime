@@ -1,7 +1,8 @@
 """uat/02-keyboard.md. The .md is the source of truth; each function follows its case's 前提/操作/预期."""
+import os
 import time
 
-from uat import Blocked, case, check, choose, has, home, open_url, script
+from uat import REPO, Blocked, case, check, choose, has, home, open_url, script
 
 
 @case("KB-01")
@@ -1453,3 +1454,291 @@ def kb141(d):
             d.touch(("up", k[0], k[1] + 130))
     d.clear()
     return "键盘一张、两个气泡，看图"
+
+
+@case("KB-146", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
+def kb146(d):
+    d.type("nihao women ")
+    d.slide("space", -1.5)
+    d.type("zhong ")
+    t = d.field_text()
+    check(t.replace("中", "", 1) == "你好我们" and not t.endswith("中") and " " not in t, f"左滑后打「中」，框里是「{t}」")
+    d.slide("space", 4)
+    # slanted: the injection draws one straight line
+    d.slide("space", -4, -6)
+    d.type("hao ")
+    left = d.field_text()
+    check(left == "好", f"全选后打「好」，框里是「{left}」")
+    return f"「{t}」，全选后「{left}」"
+
+
+@case("KB-147", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
+def kb147(d):
+    d.type("nihao women ")
+    d.bksp()
+    one = d.field_text()
+    check(one == "你好我", f"点一下后「{one}」")
+    d.slide("backspace", -1)
+    some = d.field_text()
+    check(len(some) < 2 and one.startswith(some), f"左滑后「{some}」")
+    d.type("nihao")
+    d.slide("backspace", -1)
+    check(d.field_text() == some and not d.preedit(), f"打字时左滑后「{d.field_text()}」，拼音行「{d.preedit()}」")
+    d.type("nihao women ")
+    d.keep("backspace", 1200)
+    check(d.field_text() == "", f"按住后「{d.field_text()}」")
+    return f"「{one}」→「{some}」→ 空"
+
+
+@case("KB-148", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
+def kb148(d):
+    d.type("nihao")
+    d.slide("a", 0, 1.5)
+    check(d.field_text() == "你好" and not d.preedit(), f"打字时 a 下滑后「{d.field_text()}」")
+    d.keep("backspace", 600)
+    d.slide("e", 0, -1.5)
+    check(d.field_text() == "3", f"e 上滑后「{d.field_text()}」")
+    d.type("nihao ")
+    d.slide("a", 0, 1.5)
+    d.type("women ")
+    check(d.field_text() == "我们", f"a 下滑后打「我们」，框里是「{d.field_text()}」")
+    d.keep("q", 600)
+    check(d.field_text() == "我们1", f"q 长按后「{d.field_text()}」")
+    d.burst("nihaonihao")
+    p = d.preedit()
+    check(p.replace(" ", "").replace("'", "") == "nihaonihao", f"快按后拼音行「{p}」")
+    for _ in range(3):
+        d.both("n", "a")
+    q = d.preedit()
+    two = q.replace(" ", "").replace("'", "")[10:]
+    check(sorted(two) == sorted("nanana"), f"两指一起按三次后拼音行「{q}」")
+    return f"「{d.field_text()}」，拼音行「{p}」，两指后「{q}」"
+
+
+@case("KB-150", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
+def kb150(d):
+    d.type("nihao women ")
+    d.slide("backspace", 0, -1.5)
+    check(d.field_text() == "", f"上滑后「{d.field_text()}」")
+    d.slide("backspace", 0, 1.5)
+    check(d.field_text() == "你好我们", f"下滑后「{d.field_text()}」")
+    d.bksp()
+    d.bksp()
+    two = d.field_text()
+    d.slide("backspace", 0, 1.5)
+    check(two == "你好" and d.field_text() == "你好我们", f"删两个「{two}」，下滑后「{d.field_text()}」")
+    d.type("zhong")
+    d.slide("backspace", 0, -1.5)
+    check(not d.preedit() and d.field_text() == "你好我们", f"打字时上滑后「{d.field_text()}」，拼音行「{d.preedit()}」")
+    d.slide("backspace", 0, 1.5)
+    p = d.preedit()
+    check(p.replace(" ", "") == "zhong" and d.field_text() == "你好我们", f"再下滑后拼音行「{p}」，框里「{d.field_text()}」")
+    return f"「{two}」→「{d.field_text()}」，拼音行「{p}」"
+
+
+@case("KB-151", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
+def kb151(d):
+    d.type("niao")
+    d.slide("space", -0.8)
+    p = d.preedit()
+    check("|" in p and p.replace("|", "").replace(" ", "") == "niao", f"左滑后拼音行「{p}」")
+    d.slide("space", -4)
+    d.slide("space", 4)
+    check(d.preedit().replace(" ", "") == "niao" and d.field_text() == "", f"滑到头再滑回来「{d.preedit()}」「{d.field_text()}」")
+    return f"拼音行「{p}」"
+
+
+@case("KB-160", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
+def kb160(d):
+    d.settings(key_swipes="@1\tfirst-up\nfull/g.down\tswipe_select\nfull/s.down\tchoose_input_method\nfull/d.up\ttext:好的\nfull/h.up\tclipboard")
+    d.type("nihao women ")
+    d.slide("g", -4, 1.5)
+    kept = d.field_text()
+    d.bksp()
+    check(kept == "你好我们" and d.field_text() == "", f"滑选后「{kept}」，删后「{d.field_text()}」")
+    d.slide("d", 0, -1.5)
+    check(d.field_text() == "好的", f"d 上滑后「{d.field_text()}」")
+    d.slide("s", 0, 1.5)
+    d.type("ok")
+    check(d.field_text() == "好的ok", f"s 下滑换到英文后打 ok「{d.field_text()}」")
+    d.slide("h", 0, -1.5)
+    check(d._node("clipboard"), "h 上滑没打开剪贴板")
+    return f"「{d.field_text()}」"
+
+
+@case("KB-161", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
+def kb161(d):
+    d.settings(key_drawing="StrokeFilter")
+    d.type("shi")
+    was = d.cands()
+    d.slide("f", 2)
+    c = d.cands()
+    check("是" in was and "是" not in c and "十" in c, f"划横前 {was[:5]}，后 {c[:5]}")
+    d.bksp()
+    back = d.cands()
+    check("是" in back, f"⌫ 后 {back[:5]}")
+    d.slide("f", 0.4)
+    p = d.preedit()
+    check(p.replace(" ", "").replace("'", "") == "shif", f"短划后拼音行「{p}」")
+    return f"{was[:3]} → {c[:3]} → {back[:3]}，「{p}」"
+
+
+@case("KB-162", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
+def kb162(d):
+    d.settings(key_swipes="@1\tfirst-up\nfull/d.up\ttext:" + "好" * 100)
+    for _ in range(3):
+        d.slide("d", 0, -1.5)
+    x, y = d._keys["backspace"]
+    d.hdc.sh(f"uinput -T -d {x} {y}; sleep 1; uitest uiInput keyEvent Back")
+    time.sleep(0.5)
+    down = not d._node("keyboard")
+    one = d.field_text()
+    time.sleep(1.5)
+    two = d.field_text()
+    d.hdc.sh(f"uinput -T -u {x} {y}")
+    check(down, "键盘没收起")
+    check(0 < len(one) < 300 and one == two, f"按着 ⌫ 收起后 {len(one)} 字，1.5 秒后 {len(two)} 字")
+    return f"300 字，收起后 {len(one)}，再等 {len(two)}"
+
+
+@case("KB-163", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
+def kb163(d):
+    d.settings(key_swipes="@1\tfirst-up\nfull/g.up\tswipe_select")
+    d.type("nihao ")
+    d.press("enter")
+    d.type("women ")
+    was = d.field_text()
+    # the line steps count from the first sideways one (CrossSteps): left early enough, the rest of the way up moves lines
+    d.slide("g", -1.0, -3.0)
+    d.bksp()
+    check(was == "你好\n我们" and len(d.field_text()) < 3, f"「{was}」往上滑选后删，剩「{d.field_text()}」")
+    return f"「{was}」→「{d.field_text()}」"
+
+
+@case("KB-149", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
+def kb149(d):
+    d.slide("w", 7)
+    check(not d.preedit() and d.field_text() == "", f"关着时划出「{d.preedit()}」「{d.field_text()}」")
+    d.settings(key_drawing="Glide")
+    d.slide("w", 7)
+    c = d.cands()
+    check("我" in c, f"候选 {c[:5]}")
+    d.pick("我")
+    d.type("ni")
+    p = d.preedit()
+    check(p == "ni", f"点按后拼音行「{p}」")
+    return f"候选 {c[:3]}，拼音行「{p}」"
+
+@case("KB-169", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
+def kb169(d):
+    said = []
+    for name, slot_keys in (("14 键", "r3c3 r1c4 r2c3 r2c1 r1c5"), ("18 键", "r3c4 r1c6 r2c4 r2c1 r1c6"),
+                            ("注音九键", "r3c2 r2c4 r3c3 r3c3")):
+        d.choose_keyboard("pinyin", name)
+        for k in slot_keys.split():
+            d.press(k)
+        c = d.cands()
+        check("你好" in c[:5], f"{name}的候选 {c[:5]}")
+        d.pick("你好")
+        check(d.field_text() == "你好", f"{name}框里是「{d.field_text()}」")
+        d.keep("backspace", 800)
+        said.append(f"{name} {c[:2]}")
+    return "；".join(said)
+
+
+@case("KB-170", base="B0-英文", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
+def kb170(d):
+    d.choose_keyboard("english", "九键")
+    d.type("4663")
+    c = d.cands()
+    check({"good", "home"} <= {w.lower() for w in c[:4]}, f"候选 {c[:5]}")
+    d.type("7")
+    first = d.cands()[0]
+    check([next(i for i, l in enumerate(("abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"), 2) if ch in l)
+           for ch in first.lower()] == [4, 6, 6, 3, 7], f"46637 的首选「{first}」")
+    d.press("space")
+    t = d.field_text()
+    check(t.strip() == first, f"首选「{first}」，框里是「{t}」")
+    d.burst(["4", "6", "6", "3", "space"])
+    time.sleep(1)
+    fast = d.field_text()[len(t):].strip().lower()
+    check(fast in ("good", "home"), f"连着快按 4663 空格打出「{fast}」")
+    return f"候选 {c[:3]}，「{t}」"
+
+
+@case("KB-171", mutates=True, platforms="harmony", needs="harmony:画的键盘上滑动")
+def kb171(d):
+    d.slide("k", 0, -1.5)
+    check(d.field_text() == "（）", f"上滑（后「{d.field_text()}」")
+    d.type("nihao ")
+    check(d.field_text() == "（你好）", f"中间打字后「{d.field_text()}」")
+    d.slide("l", 0, -1.5)
+    d.type("women ")
+    check(d.field_text() == "（你好）我们", f"上滑）后「{d.field_text()}」")
+    d.slide("k", 0, -1.5)
+    d.press("bksp")
+    check(d.field_text() == "（你好）我们", f"退格后「{d.field_text()}」")
+    d.up_then("k", "backspace")
+    check(d.field_text() == "（你好）我们", f"马上退格后「{d.field_text()}」")
+    d.up_then("k", "n", "i", "h", "a", "o", "space")
+    check(d.field_text() == "（你好）我们（你好）", f"马上打字后「{d.field_text()}」")
+    return d.field_text()
+
+
+@case("KB-172", base="B0-双拼", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
+def kb172(d):
+    said = []
+    for name, keys in (("14 键", "r3c3 r1c4 r2c3 r3c2"), ("18 键", "r3c4 r1c6 r2c4 r3c2"), ("九键", "6 4 4 2")):
+        d.choose_keyboard("shuangpin", name)
+        # the keyboard's process ended while the settings were open: it starts with 拼音
+        if keys.split()[0] not in d._keys:
+            d.press("lang", 2, after=2)
+        for k in keys.split():
+            d.press(k)
+        c = d.cands()
+        check("你好" in c, f"{name}的候选 {c}")
+        d.pick("你好")
+        check(d.field_text() == "你好", f"{name}框里是「{d.field_text()}」")
+        d.keep("backspace", 800)
+        said.append(f"{name} {c[:2]}")
+    return "；".join(said)
+
+
+@case("KB-173", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
+def kb173(d):
+    d.choose_keyboard("pinyin", "注音全键盘")
+    d.type("su3cl3")
+    c = d.cands()
+    check("你好" in c[:3], f"注音的候选 {c[:5]}")
+    d.pick("你好")
+    check(d.field_text() == "你好", f"框里是「{d.field_text()}」")
+    d.keep("backspace", 800)
+    d.choose_keyboard("pinyin", "九键")
+    d.choose_option("t9_multi_tap", "慢（0.9 秒）")
+    d.burst("6644")
+    p = d.preedit().replace(" ", "").replace("'", "")
+    check(p == "nh", f"66 44 连按后拼音行「{p}」")
+    return f"注音 {c[:2]}，连按「{p}」"
+
+
+@case("KB-174", base="B0-英文", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
+def kb174(d):
+    d.choose_keyboard("english", "九键")
+    d.choose_option("t9_english_typing", "连按")
+    d.burst("4433")
+    t = d.field_text()
+    check(t.lower() == "he", f"44 33 连按后「{t}」")
+    return t
+
+
+@case("KB-175", mutates=True, platforms="harmony", needs="harmony:布局页")
+def kb175(d):
+    said = d.import_layout(os.path.join(REPO, "web/theme-maker/examples/layouts/k17.layout"))
+    check("能用在：拼音的键盘" in said, said)
+    for k in ("r3c4", "r1c6", "hjk", "r2c1", "r1c6"):
+        d.press(k)
+    c = d.cands()
+    check("你好" in c[:5], f"候选 {c[:5]}")
+    d.pick("你好")
+    check(d.field_text() == "你好", f"框里是「{d.field_text()}」")
+    return f"候选 {c[:3]}"

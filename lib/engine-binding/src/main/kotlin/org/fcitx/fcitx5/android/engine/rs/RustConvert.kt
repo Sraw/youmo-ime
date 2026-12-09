@@ -292,12 +292,12 @@ internal fun learningResultOf(r: RsLearningResult): LearningResult = when (r) {
     is RsLearningResult.Overview -> r.overview.let { o ->
         LearningResult.Overview(o.mine, o.added, o.pinned, o.blocked, o.noPredict, o.habits, o.saving, o.demoted)
     }
-    is RsLearningResult.Saving -> LearningResult.Saving(r.saving, r.rewrites)
+    is RsLearningResult.Saving -> LearningResult.Saving(r.saving, r.rewrites, r.whole, r.refused)
     is RsLearningResult.Listed -> LearningResult.Listed(r.items.map(::listedItemOf))
     is RsLearningResult.Backup -> r.result.let { b ->
         BackupResult(
             b.ok, b.backups.map { BackupInfo(it.name, headOf(it.head), it.own, it.size) }, b.canRevert, b.head?.let(::headOf),
-            b.own, b.bytes, b.error,
+            b.own, b.bytes, b.error, b.pending, b.revertTime,
         )
     }
 }

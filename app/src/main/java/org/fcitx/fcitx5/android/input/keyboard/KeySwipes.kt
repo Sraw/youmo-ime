@@ -112,6 +112,9 @@ internal class KeySwipes(
 
     fun began(ref: KeyRef) = touch.began(ref)
 
+    /** Some key's swipe holds its touch (滑选, a menu it opened) till the lift: no glide takes it. */
+    val holds: Boolean get() = touch.holds
+
     /** [KeySwipeTouch.bubble]. */
     fun bubble(key: KeyHandle, def: KeyDef, event: KeyGesture.Event, popup: KeyDef.Popup.AltPreview, content: String, longPopup: LongPopup) =
         touch.bubble(Target(key, def), event, popup.alternative, content, longPopup)

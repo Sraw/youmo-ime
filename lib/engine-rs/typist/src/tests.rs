@@ -30,6 +30,8 @@ use youmo_engine_ffi::{
 };
 use youmo_pack::testing::{scratch, stored_zip};
 
+mod saving;
+
 pub(crate) const ZONE: i32 = 8 * 3_600_000;
 pub(crate) const NOW: Duration = Duration::ZERO;
 
@@ -44,7 +46,20 @@ pub(crate) fn pack(name: &str) -> PathBuf {
     p
 }
 
-fn typed(t: &mut Typist, keys: &str) -> Reply {
+impl Typist {
+    /// [Typist::pick] of what is shown there now.
+    pub(crate) fn pick_nth(&mut self, index: i32, learning: bool) -> Result<Reply, String> {
+        let text = self.shown_now().candidates.get(index as usize).cloned().unwrap_or_default();
+        self.pick(index, &text, learning)
+    }
+
+    pub(crate) fn pick_nth_of_all(&mut self, index: i32, learning: bool) -> Result<Reply, String> {
+        let text = self.candidates(index, 1)?.pop().unwrap_or_default();
+        self.pick_at(index, &text, learning)
+    }
+}
+
+pub(crate) fn typed(t: &mut Typist, keys: &str) -> Reply {
     let mut last = Reply::default();
     for c in keys.chars() {
         last = t.key(Key::Char(c), true).unwrap();
@@ -89,7 +104,7 @@ fn a_tap_picks_on_the_page_shown_after_paging() {
     let next = t.key(Key::PageDown, true).unwrap();
     assert!(next.has_previous_page && !next.candidates.is_empty());
     assert_ne!(next.candidates, first_page.candidates);
-    assert_eq!(t.pick(0, true).unwrap().commit, next.candidates[0]);
+    assert_eq!(t.pick_nth(0, true).unwrap().commit, next.candidates[0]);
 }
 
 #[test]
@@ -102,7 +117,82 @@ fn the_whole_list_runs_on_past_the_page_and_picks_by_its_own_count() {
     assert_eq!(t.candidates(0, 100).unwrap(), whole, "the same list whatever page is shown");
     assert!(!next.candidates.is_empty());
     let at = page.len();
-    assert_eq!(t.pick_at(at as i32, true).unwrap().commit, whole[at]);
+    assert_eq!(t.pick_nth_of_all(at as i32, true).unwrap().commit, whole[at]);
+}
+
+// the finger was on its way to a word as the next key changed the list
+#[test]
+fn a_pick_of_a_word_no_longer_there_does_nothing() {
+    for whole in [false, true] {
+        let mut t = Typist::open(&pack("stale"), None, ZONE, NOW).unwrap();
+        if whole {
+            t.show_whole_list().unwrap();
+        }
+        let seen = typed(&mut t, "n").candidates;
+        let now = typed(&mut t, "i");
+        let at = (0..now.candidates.len()).find(|&i| seen[i] != now.candidates[i]).expect("a list that changes");
+        let stale = [(at, seen[at].as_str()), (at, ""), (500, seen[at].as_str())];
+        for (at, text) in stale {
+            assert_eq!(t.pick(at as i32, text, true).unwrap(), now, "{at} {text}");
+            assert_eq!(t.pick_at(at as i32, text, true).unwrap(), now, "{at} {text}");
+        }
+        assert_eq!(t.pick(at as i32, &now.candidates[at], true).unwrap().commit, now.candidates[at]);
+        assert_eq!(t.learned_words().unwrap(), []);
+    }
+}
+
+#[test]
+fn the_whole_lists_first_ones_come_with_how_many_there_are_and_what_space_takes() {
+    let mut t = Typist::open(&pack("bar"), None, ZONE, NOW).unwrap();
+    t.show_whole_list().unwrap();
+    assert_eq!(t.shown_now().total, 0);
+    let few = typed(&mut t, "ni");
+    assert_eq!(few.candidates, t.candidates(0, 1000).unwrap());
+    assert_eq!(few.total as usize, few.candidates.len());
+    assert!(few.candidates.len() > core_page("ni").len(), "past the engine's page");
+    assert_eq!((few.lead, few.lead_in, few.predicting), (0, 0, false));
+    assert_eq!(t.commit_first(true).unwrap().commit, few.candidates[0]);
+    t.quick_phrase(true).unwrap();
+    let many = typed(&mut t, "\\");
+    let all = t.candidates(0, 1000).unwrap();
+    assert!(all.len() > 16 && all[..16] == many.candidates, "{many:?}");
+    assert_eq!(many.total as usize, all.len());
+    assert_eq!(t.pick(20, &all[20], true).unwrap().commit, all[20]);
+}
+
+#[test]
+fn the_cross_puts_predictions_away_and_keeps_what_came_before() {
+    let pair = |away: fn(&mut Typist) -> Result<Reply, String>| {
+        let mut t = Typist::open(&pack("cross"), None, ZONE, NOW).unwrap();
+        t.show_whole_list().unwrap();
+        let mut word = |keys: &str| {
+            typed(&mut t, keys);
+            let r = t.key(Key::Space, true).unwrap();
+            let put_away = away(&mut t).unwrap();
+            assert!(put_away.candidates.is_empty() && !put_away.predicting, "{put_away:?}");
+            r
+        };
+        let first = word("ni").commit;
+        for _ in 0..5 {
+            word("hao");
+            word("ni");
+        }
+        let r = word("hao");
+        assert!(r.predicting && r.lead == -1 && r.total == r.candidates.len() as i32, "{r:?}");
+        r.candidates.contains(&first)
+    };
+    assert!(pair(Typist::drop_predictions), "the two words typed one after the other");
+    assert!(!pair(Typist::reset), "what a reset forgets");
+}
+
+#[test]
+fn where_space_takes_a_prediction_it_is_told_which_and_when() {
+    let mut t = Typist::open(&pack("space"), None, ZONE, NOW).unwrap();
+    t.show_whole_list().unwrap();
+    t.set_options("LOW", &[("SpacePicksPrediction".into(), "True".into())]).unwrap();
+    typed(&mut t, "hao");
+    let r = t.pick_nth(0, true).unwrap();
+    assert!(r.predicting && r.lead >= 0 && r.lead_in > 0, "{r:?}");
 }
 
 #[test]
@@ -194,7 +284,7 @@ fn a_pick_is_learned_into_the_user_directory_and_kept_across_opens() {
     // the fifth is a whole reading (乯i); the last two cover the n alone and leave the i to type on
     let was = 4;
     let word = typed(&mut t, "ni").candidates[was].clone();
-    assert_eq!(t.pick(was as i32, true).unwrap().commit, word);
+    assert_eq!(t.pick_nth(was as i32, true).unwrap().commit, word);
     assert!(t.close(5000).unwrap());
     assert!(dir.join("learn.log").exists(), "learn.log written");
     assert!(rank_after(&p, &dir, &word) < was);
@@ -202,7 +292,7 @@ fn a_pick_is_learned_into_the_user_directory_and_kept_across_opens() {
     let other = scratch("learn-off");
     let mut t = Typist::open(&p, Some(&other), ZONE, NOW).unwrap();
     typed(&mut t, "ni");
-    t.pick(was as i32, false).unwrap();
+    t.pick_nth(was as i32, false).unwrap();
     t.close(5000).unwrap();
     assert_eq!(rank_after(&p, &other, &word), was);
 }
@@ -214,8 +304,8 @@ fn make_a_word(t: &mut Typist) -> String {
         // 亭 for wo, then 乩 for men: 亭乩 is not on the first page as a word
         let at = |r: &Reply, c: &str| r.candidates.iter().position(|x| x == c).unwrap() as i32;
         let shown = typed(t, "women");
-        let rest = t.pick(at(&shown, "亭"), true).unwrap();
-        made = t.pick(at(&rest, "乩"), true).unwrap().commit;
+        let rest = t.pick_nth(at(&shown, "亭"), true).unwrap();
+        made = t.pick_nth(at(&rest, "乩"), true).unwrap().commit;
     }
     made
 }
@@ -313,7 +403,7 @@ fn an_open_engine_keeps_its_store_through_a_let_go() {
     let dir = scratch("open-letgo-user");
     let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     typed(&mut t, "ni");
-    t.pick(4, true).unwrap();
+    t.pick_nth(4, true).unwrap();
     let store = t.store();
     let t0 = Instant::now();
     assert!(!store.let_go(Duration::from_millis(30)), "not let go");
@@ -574,7 +664,10 @@ fn a_tables_words_are_offered_remembered_and_taken_back() {
     one(&mut t, 'a');
     let offer = one(&mut t, 'o').word_offer.expect("offered");
     assert_eq!(offer.words[0].text, word);
+    // the candidates told anew, as Android's host does: a platform hands the reply on, or a menu open stays and does nothing
+    let was = t.lists();
     t.offer_shown(offer.id).unwrap();
+    assert_ne!(t.lists(), was);
     let r = t.remember(offer.id, 0, &word).unwrap();
     assert_eq!(r.remembered.as_ref(), Some(&offer.words[0]));
     let listed = |t: &mut Typist| {
@@ -732,13 +825,34 @@ fn fuzzy_pairs_are_taken_by_their_names_and_read_as_the_core_reads_them() {
 }
 
 #[test]
+fn a_layouts_own_groups_type_pinyin() {
+    let mut t = Typist::open(&pack("own-keys"), None, ZONE, NOW).unwrap();
+    let groups = ["q", "we", "rt", "y", "u", "io", "p", "a", "sd", "fg", "hjk", "l", "z", "xc", "v", "bn", "m"];
+    let key = |c: char| {
+        let at = groups.iter().position(|g| g.contains(c)).unwrap() as i32;
+        char::from_u32((youmo_engine::runtime::keyboard::CUSTOM_BLOCK.0 + at) as u32).unwrap()
+    };
+    let keys: String = "ni".chars().map(key).collect();
+    t.set_own_keys(Some(groups.map(String::from).to_vec())).unwrap();
+    let first = typed(&mut t, &keys);
+    assert!(first.candidates.contains(&core_page("ni")[0]), "{first:?}");
+    t.reset().unwrap();
+    // the settings sent anew keep them
+    t.set_settings("HIGH", &[]).unwrap();
+    assert!(typed(&mut t, &keys).candidates.contains(&core_page("ni")[0]));
+    t.reset().unwrap();
+    t.set_own_keys(None).unwrap();
+    assert_eq!(typed(&mut t, "ni").candidates, core_page("ni"));
+}
+
+#[test]
 fn clearing_what_was_learned_puts_a_pick_back_where_it_was() {
     let p = pack("clear");
     let dir = scratch("clear-user");
     let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     let was = 4;
     let word = typed(&mut t, "ni").candidates[was].clone();
-    t.pick(was as i32, true).unwrap();
+    t.pick_nth(was as i32, true).unwrap();
     assert!(t.close(5000).unwrap());
     assert!(rank_after(&p, &dir, &word) < was, "learned");
     let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
@@ -778,7 +892,7 @@ fn a_clear_is_on_disk_before_any_close_and_one_in_memory_alone_is_not_kept() {
     let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     let was = 4;
     let word = typed(&mut t, "ni").candidates[was].clone();
-    t.pick(was as i32, true).unwrap();
+    t.pick_nth(was as i32, true).unwrap();
     assert!(t.close(5000).unwrap());
     let t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     assert!(t.clear_learned(false).unwrap());
@@ -820,7 +934,7 @@ fn a_user_directory_not_writable_at_the_open_is_never_written_by_that_engine() {
     let was = 4;
     let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     let word = typed(&mut t, "ni").candidates[was].clone();
-    t.pick(was as i32, true).unwrap();
+    t.pick_nth(was as i32, true).unwrap();
     assert!(t.close(5000).unwrap());
     let learned = rank_after(&p, &dir, &word);
     assert!(learned < was);
@@ -836,12 +950,12 @@ fn a_user_directory_not_writable_at_the_open_is_never_written_by_that_engine() {
     assert!(t.take_logs().iter().any(|l| l.starts_with("learning in memory")));
     assert!(!t.user_dir_ready());
     assert_eq!(typed(&mut t, "ni").candidates.iter().position(|c| *c == word), Some(was), "not read: in memory");
-    t.pick(0, true).unwrap();
+    t.pick_nth(0, true).unwrap();
     // unlocked while it is open: it says so, and its learning still stays in memory
     set_mode(&[&dir], 0o700);
     assert!(t.user_dir_ready());
     typed(&mut t, "ni");
-    t.pick(1, true).unwrap();
+    t.pick_nth(1, true).unwrap();
     assert!(t.close(5000).unwrap());
     assert_eq!(files_in(&dir), kept);
     // opened again, as the keyboard does then: the learning there is read
@@ -1078,13 +1192,13 @@ fn without_the_habits_nothing_learned_is_used_nor_learned_till_they_are_back() {
     let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
     assert!(t.use_habits().unwrap(), "on at the open");
     let was = typed(&mut t, "ni").candidates;
-    t.pick(4, true).unwrap();
+    t.pick_nth(4, true).unwrap();
     let learned = typed(&mut t, "ni").candidates;
     assert_ne!(learned, was);
     t.reset().unwrap();
     t.set_use_habits(false).unwrap();
     assert_eq!(typed(&mut t, "ni").candidates, was);
-    t.pick(3, true).unwrap();
+    t.pick_nth(3, true).unwrap();
     t.set_use_habits(true).unwrap();
     assert_eq!(typed(&mut t, "ni").candidates, learned, "what was learned before, and no more");
 }
@@ -1239,6 +1353,144 @@ fn an_import_not_on_the_disk_is_said_and_done_again_by_another_engine() {
 }
 
 #[test]
+fn the_imported_words_a_keyboard_holds_bound_a_list_and_a_restore_but_not_the_users_own() {
+    let (p, dir) = (pack("within"), scratch("within-files"));
+    let (one, two, own, backup) = (dir.join("1"), dir.join("2"), dir.join("own"), dir.join("backup"));
+    std::fs::write(&one, "泥泥 ni'ni 5\n").unwrap();
+    std::fs::write(&two, "你泥 ni'ni 5\n泥你 ni'ni 5\n").unwrap();
+    std::fs::write(&own, "# youmo-words 1\n你你 ni'ni\n").unwrap();
+    let files = |t: &Typist| t.import_batches().unwrap().into_iter().map(|b| b.file).collect::<Vec<_>>();
+    let done = |imported, added| Ok((ImportDone::Words { imported, added, blocked: 0, unread: 0 }, 0));
+
+    let a = Typist::open(&p, Some(&dir.join("a")), ZONE, NOW).unwrap();
+    assert_eq!(a.import_within(&two, "two", Some(2), 2), done(2, 0));
+    assert_eq!(a.import_within(&one, "one", Some(1), 2), Ok((ImportDone::Full, 0)));
+    assert_eq!(a.import_within(&own, "own", Some(0), 2), done(0, 1), "full, and still the user's own");
+    a.export_words(&backup).unwrap();
+
+    let b = Typist::open(&p, Some(&dir.join("b")), ZONE, NOW).unwrap();
+    b.import_within(&one, "one", Some(1), 2).unwrap();
+    assert_eq!(b.import_within(&backup, "", None, 2), Ok((ImportDone::Restored, 2)));
+    assert_eq!(files(&b), ["one"], "what was there stays");
+    assert_eq!(texts_of(&b, WordKind::Added)[0].0, "你你");
+}
+
+#[test]
+fn a_restore_waiting_is_merged_at_the_opening_trimmed_and_taken_back() {
+    let (p, dir) = (pack("waiting"), scratch("waiting-files"));
+    let (list, user) = (dir.join("in"), dir.join("user"));
+    let open = || Opener::new().open(&p, Some(&user), ZONE, Duration::ZERO).unwrap().unwrap();
+    let import = |t: &Typist, name: &str, lines: &str| {
+        std::fs::write(&list, lines).unwrap();
+        t.import_prepared(&list, name, Some(lines.lines().count())).unwrap();
+    };
+    let files = |t: &Typist| t.import_batches().unwrap().into_iter().map(|b| b.file).collect::<Vec<_>>();
+    let added = |t: &Typist| texts_of(t, WordKind::Added).into_iter().map(|w| w.0).collect::<Vec<_>>();
+
+    let other = Typist::open(&p, Some(&dir.join("other")), ZONE, NOW).unwrap();
+    import(&other, "theirs", "你泥 ni'ni 5\n泥你 ni'ni 5\n");
+    other.put_word("你你", "ni ni", false).unwrap();
+    other.export_words(&dir.join("copy")).unwrap();
+
+    let mut t = open();
+    import(&t, "mine", "泥泥 ni'ni 5\n");
+    t.close(5000).unwrap();
+    let stash = user.join("learn.restore/1");
+    std::fs::create_dir_all(&stash).unwrap();
+    std::fs::rename(dir.join("copy"), stash.join("learning.fxlb")).unwrap();
+
+    let mut t = open();
+    assert_eq!((files(&t).len(), added(&t)), (2, vec!["你你".to_string()]));
+    assert_eq!(t.trim_restored(&user, 3), Ok(0));
+    assert_eq!(t.trim_restored(&user, 2), Ok(2));
+    assert_eq!(files(&t), ["mine"]);
+    t.close(5000).unwrap();
+    assert!(!stash.exists());
+
+    let mut t = open();
+    t.revert_words().unwrap();
+    t.close(5000).unwrap();
+    let t = open();
+    assert_eq!((files(&t), added(&t)), (vec!["mine".to_string()], vec![]));
+}
+
+#[test]
+fn a_batch_taken_back_leaves_the_file_unless_another_holds_the_store() {
+    let (p, dir) = (pack("purged"), scratch("purged-files"));
+    let (list, user) = (dir.join("in"), dir.join("user"));
+    let open = || Opener::new().open(&p, Some(&user), ZONE, Duration::ZERO).unwrap().unwrap();
+    let learned = || std::fs::read(user.join("learn.log")).unwrap();
+    let has = |log: &[u8], name: &str| log.windows(name.len()).any(|w| w == name.as_bytes());
+    let import = |t: &Typist, name: &str, line: &str| {
+        std::fs::write(&list, line).unwrap();
+        t.import_prepared(&list, name, Some(1)).unwrap();
+    };
+    let mut keyboard = open();
+    import(&keyboard, "first", "你泥 ni'ni 5\n");
+    import(&keyboard, "second", "泥你 ni'ni 5\n");
+    let batches = keyboard.import_batches().unwrap();
+    let first = batches.iter().find(|b| b.file == "first").unwrap();
+
+    let was = learned();
+    assert!(has(&was, "first"));
+    let mut app = open();
+    assert!(!app.keeps());
+    assert_eq!(app.purge_import(first), Ok(0));
+    app.close(5000).unwrap();
+    assert!(learned() == was, "the keyboard's record as it was");
+    keyboard.close(5000).unwrap();
+
+    let mut app = open();
+    assert_eq!(app.purge_import(first), Ok(1));
+    assert!(app.record_saved().unwrap() && !has(&learned(), "first"));
+    // the engine goes on, and writes to the new file
+    import(&app, "third", "你泥 ni'ni 5\n");
+    app.close(5000).unwrap();
+    let files: Vec<String> = open().import_batches().unwrap().into_iter().map(|b| b.file).collect();
+    assert_eq!(files, ["third", "second"]);
+}
+
+#[test]
+fn a_kept_backup_is_restored_and_taken_back() {
+    let (p, dir) = (pack("kept-backups"), scratch("kept-backups-files"));
+    let (user, copy) = (dir.join("user"), dir.join("copy"));
+    let t = Typist::open(&p, Some(&user), ZONE, NOW).unwrap();
+    let added = || texts_of(&t, WordKind::Added).into_iter().map(|w| w.0).collect::<Vec<_>>();
+    t.set_auto_backup(false).unwrap();
+    assert_eq!(t.kept_backups(), Ok((vec![], None)));
+    t.put_word("你泥", "ni ni", false).unwrap();
+    t.export_words(&copy).unwrap();
+    t.remove_words(WordKind::Added, &t.user_words(WordKind::Added).unwrap()).unwrap();
+    let kept = user.join(youmo_engine::learn::backup::backups::DIR);
+    std::fs::create_dir_all(&kept).unwrap();
+    std::fs::rename(&copy, kept.join("learn-1.fxlb")).unwrap();
+    let (rows, revert) = t.kept_backups().unwrap();
+    assert_eq!((rows.len(), revert), (1, None), "{:?}", std::fs::read_dir(&kept).unwrap().collect::<Vec<_>>());
+    assert!(rows[0].own && added().is_empty());
+    assert_eq!(t.restore_kept(&rows[0].name, MAX_WORDS), Ok((ImportDone::Restored, 0)));
+    assert!(added() == ["你泥"] && t.kept_backups().unwrap().1.is_some());
+    assert_eq!(t.revert_restore(), Ok(ImportDone::Restored));
+    assert!(added().is_empty());
+    t.delete_backup(&rows[0].name).unwrap();
+    assert!(t.kept_backups().unwrap().0.is_empty() && t.restore_kept(&rows[0].name, MAX_WORDS).is_err());
+}
+
+#[test]
+fn a_change_in_memory_alone_is_told() {
+    let (p, dir) = (pack("told"), scratch("told-files"));
+    let open = |user: &str| Typist::open(&p, Some(&dir.join(user)), ZONE, NOW).unwrap();
+    let put = |t: &Typist| t.kept(|t| t.put_word("你泥", "ni ni", false)).unwrap().is_some();
+    assert!(put(&open("fine")));
+    std::fs::create_dir_all(dir.join("lists/words.added.new/x")).unwrap();
+    assert!(!put(&open("lists")));
+    // a record that does not open
+    std::fs::create_dir_all(dir.join("record/learn.log/x")).unwrap();
+    let t = open("record");
+    assert!(t.keeps() && !t.record_saved().unwrap());
+    assert!(!put(&t));
+}
+
+#[test]
 fn a_picked_file_of_no_words_or_past_the_limits_is_refused_and_nothing_written() {
     let out = scratch("refused").join("in");
     let format = |bytes: &[u8], name: &str| match prepared(bytes, name, &out) {
@@ -1384,4 +1636,79 @@ fn rare_characters_are_listed_changed_taken_back_and_held() {
     assert!(p.newer() && p.reset().is_err() && p.changes() == 0);
     // without the levels there is no page
     assert!(Typist::open(&pack("rare-none"), None, ZONE, NOW).unwrap().rare_page("").unwrap().is_none());
+}
+
+#[test]
+fn a_glide_reads_as_the_letters_it_goes_over() {
+    let mut t = Typist::open(&pack("glide"), None, ZONE, NOW).unwrap();
+    let centres: Vec<_> = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+        .iter()
+        .zip([0.5, 1.0, 2.0])
+        .enumerate()
+        .flat_map(|(row, (keys, left))| {
+            keys.encode_utf16().enumerate().map(move |(i, c)| (c, (left + i as f32, 1.5 * row as f32)))
+        })
+        .collect();
+    let line = |word: &str| -> Vec<f32> {
+        let at = |c: u16| centres.iter().find(|k| k.0 == c).unwrap().1;
+        let keys: Vec<_> = word.encode_utf16().map(at).collect();
+        keys.windows(2)
+            .flat_map(|w| (0..=10).map(move |i| (w[0], w[1], i as f32 / 10.0)))
+            .flat_map(|(a, b, s)| [a.0 + (b.0 - a.0) * s, a.1 + (b.1 - a.1) * s])
+            .collect()
+    };
+    assert!(t.glides());
+    // words the fixture has
+    for (word, read) in [("maguo", "ma'guo"), ("quren", "qu'ren"), ("leyi", "le'yi")] {
+        let shown = t.glide(line(word), &centres, (false, false), true).unwrap().unwrap();
+        assert_eq!(shown.preedit, read);
+        t.reset().unwrap();
+        assert_eq!(shown.candidates.first(), typed(&mut t, word).candidates.first(), "{word}");
+        t.reset().unwrap();
+    }
+}
+
+#[test]
+fn what_is_typed_cleared_is_typed_again() {
+    let mut t = Typist::open(&pack("cleared"), None, ZONE, NOW).unwrap();
+    let before = typed(&mut t, "nihao");
+    let (r, again) = t.clear_typed(true).unwrap();
+    assert_eq!((r.preedit.as_str(), r.candidates.len(), again), ("", 0, true));
+    let r = t.retype(true).unwrap().unwrap();
+    assert_eq!((r.preedit, r.candidates), (before.preedit, before.candidates));
+    assert_eq!(t.retype(true).unwrap(), None);
+    t.clear_typed(true).unwrap();
+    t.set_nine(true).unwrap();
+    assert_eq!(t.retype(true).unwrap(), None, "typed on other keys");
+}
+
+#[test]
+fn a_stroke_by_name() {
+    assert_eq!(Key::named("stroke:h"), Some(Key::Stroke('h')));
+    assert_eq!((Key::named("stroke:a"), Key::named("stroke:hs"), Key::named("stroke:")), (None, None, None));
+    let mut t = Typist::open(&pack("stroke-key"), None, ZONE, NOW).unwrap();
+    assert!(t.filters_by_strokes());
+    let idle = t.key(Key::Stroke('z'), true).unwrap();
+    assert!(idle.commit.is_empty() && idle.preedit.is_empty(), "{idle:?}");
+    let typing = typed(&mut t, "nihao");
+    let drawn = t.key(Key::Stroke('p'), true).unwrap();
+    assert!(drawn.commit.is_empty() && !drawn.handed_back && drawn.preedit.starts_with(&typing.preedit), "{drawn:?}");
+}
+
+#[test]
+fn the_cursor_moves_in_what_is_typed() {
+    let mut t = Typist::open(&pack("cursor"), None, ZONE, NOW).unwrap();
+    let r = typed(&mut t, "nihao");
+    assert_eq!(r.preedit_cursor as usize, r.preedit.len());
+    let left = t.key(Key::named("left").unwrap(), true).unwrap();
+    assert!(left.preedit_cursor < r.preedit_cursor && !left.handed_back && left.cursor_back == 0, "{left:?}");
+    let x = t.key(Key::Char('x'), true).unwrap();
+    assert!(x.preedit.contains('x') && !x.preedit.ends_with('x'), "{}", x.preedit);
+    let right = t.key(Key::named("right").unwrap(), true).unwrap();
+    assert!(right.preedit_cursor > x.preedit_cursor, "{right:?}");
+    // past the start the key stays in what is typed
+    for _ in 0..9 {
+        let r = t.key(Key::Left, true).unwrap();
+        assert_eq!((r.cursor_back, r.preedit.is_empty()), (0, false));
+    }
 }

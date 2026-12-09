@@ -1,0 +1,57 @@
+#if DEBUG
+import SwiftUI
+
+/// The panels' tests (`-testPanels YES`): a password shown as it is typed, only once asked for (the system keeps our
+/// keyboard out of the fields beside it too), and copies no test runner can make. `-fillClips <n>`: that many of 最近, `0` none;
+/// `zh`, `en`: as much of it as there is room for, in the longest texts.
+struct TestPanelFields: View {
+    @State private var password = ""
+    @State private var asked = false
+
+    init() { Self.filled }
+
+    // once: the view is made again at every letter typed in the page
+    private static let filled: Void = {
+        guard let fill = UserDefaults.standard.string(forKey: "fillClips") else { return }
+        let texts = Self.texts(fill), n = texts.count
+        for key in [ClipSettings.limitKey, ClipSettings.pageKey, ClipSettings.onKey] { Shared.settings?.removeObject(forKey: key) }
+        PasteMarks.seen = UIPasteboard.general.changeCount
+        guard let dir = Shared.container?.appendingPathComponent("clipboard") else { return }
+        let clips: [[String: Any]] = texts.enumerated().map { ["id": $0 + 1, "text": $1, "favorite": false, "time": $0 + 1] }
+        let all: [String: Any] = ["v": 1, "next": n + 1, "clips": clips]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try? JSONSerialization.data(withJSONObject: all).write(to: dir.appendingPathComponent("clips.json"), options: .atomic)
+        if n > 3 { Shared.settings?.set(ClipSettings.unlimited, forKey: ClipSettings.limitKey) }
+    }()
+
+    private static func texts(_ fill: String) -> [String] {
+        if let n = Int(fill) {
+            return (0..<n).map { "第 \($0) 条 " + String(repeating: "剪贴板里的一段文字 clip ", count: 1 + $0 % 12) }
+        }
+        // 2 MB: UTF-8's three bytes a 汉字, one a letter
+        let (piece, sizes) = fill == "zh" ? ("剪贴板里的一段文字。", Array(repeating: 100_000, count: 6) + [99_000])
+            : ("clipboard text ", Array(repeating: 100_000, count: 20) + [97_000])
+        return sizes.enumerated().map { i, size in
+            String("\(i) \(String(repeating: piece, count: size / piece.count + 1))".prefix(size - 10))
+        }
+    }
+
+    var body: some View {
+        if asked {
+            TextField("明文密码", text: $password)
+                .textContentType(.password)
+                .accessibilityIdentifier("passwordField")
+        } else {
+            Button("密码框") { asked = true }.accessibilityIdentifier("askPassword")
+        }
+        Button("复制保密的") {
+            UIPasteboard.general.items = [["public.utf8-plain-text": "hush", "org.nspasteboard.ConcealedType": Data()]]
+        }
+        .accessibilityIdentifier("copySecret")
+        Button("复制文件") {
+            UIPasteboard.general.items = [["public.file-url": URL(fileURLWithPath: "/tmp/a.png")]]
+        }
+        .accessibilityIdentifier("copyFile")
+    }
+}
+#endif

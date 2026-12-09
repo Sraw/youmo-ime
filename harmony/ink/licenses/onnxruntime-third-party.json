@@ -1,5 +1,5 @@
 {
-    "uniqueId": "onnxruntime-third-party",
+    "uniqueId": "onnxruntime third-party notices",
     "artifactVersion": "1.30.0",
     "description": "code of others within onnxruntime's own source",
     "name": "onnxruntime third-party notices",

@@ -52,22 +52,41 @@ export function font(weight: number, size: number, family: string): string {
   return `${weight} ${size}px ${family}`;
 }
 
-/** A theme's image decoded, with its size in px. */
+// Android's font closes up full-width marks in a row (chws), which a canvas has no setting for here
+const MARKS_TOGETHER = /^[，。、？！；：]{2,}$/;
+
+/** Where each of such marks goes, its ink in the middle of half an em; undefined for any other text. c has the font. */
+function together(c: CanvasRenderingContext2D, text: string, size: number): number[] | undefined {
+  return !MARKS_TOGETHER.test(text) ? undefined : Array.from(text).map((mark: string, i: number) => {
+    const m = c.measureText(mark);
+    return (i + 0.5) * size / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+  });
+}
+
+// an opening bracket's ink is measured as if closed up to the line's start, and drawn where it is: its closing one's, mirrored
+const OPENING = '（〔［｛《〈「『【';
+const CLOSING = '）〕］｝》〉」』】';
+
 // a text the engine asks the size of, as [c] draws it
 export function measured(c: CanvasRenderingContext2D, t: Lacking, family: string): SceneSize {
   c.font = font(t.weight, t.size, family);
   c.letterSpacing = `${t.letterSpacing * t.size}px`;
   const m = c.measureText(t.text);
+  const marks = together(c, t.text, t.size);
+  const n = marks === undefined ? 0 : marks.length;
+  const last = n === 0 ? undefined : c.measureText(t.text.substring(n - 1));
+  const closing = t.text.length === 1 ? CLOSING.charAt(OPENING.indexOf(t.text)) : '';
+  const shift = closing.length === 0 ? 0 : m.width + c.measureText(closing).actualBoundingBoxLeft - m.actualBoundingBoxRight;
   const size: SceneSize = {
     text: t.text,
     font: t.font,
     weight: t.weight,
     size: t.size,
     letterSpacing: t.letterSpacing,
-    advance: m.width,
-    inkLeft: -m.actualBoundingBoxLeft,
+    advance: n === 0 ? m.width : n * t.size / 2,
+    inkLeft: (marks?.[0] ?? shift) - m.actualBoundingBoxLeft,
     inkTop: -m.actualBoundingBoxAscent,
-    inkRight: m.actualBoundingBoxRight,
+    inkRight: last === undefined ? m.actualBoundingBoxRight + shift : marks![n - 1] + last.actualBoundingBoxRight,
     inkBottom: m.actualBoundingBoxDescent,
     top: -m.fontBoundingBoxAscent,
     bottom: m.fontBoundingBoxDescent
@@ -75,6 +94,7 @@ export function measured(c: CanvasRenderingContext2D, t: Lacking, family: string
   return size;
 }
 
+/** A theme's image decoded, with its size in px. */
 export interface Picture {
   image: image.PixelMap;
   width: number;
@@ -95,7 +115,7 @@ export interface PaintAssets {
     density: number): ImageBitmap | undefined;
 }
 
-class NoAssets implements PaintAssets {
+export class NoAssets implements PaintAssets {
   family(_font: string): string {
     return FAMILY;
   }
@@ -224,6 +244,9 @@ export class ScenePainter {
     this.icons = icons;
     this.density = density;
   }
+
+  // the alpha of texts, icons and stickers: less on the keys written on
+  faded: number = 1;
 
   drawAll(ops: Op[]): void {
     for (const op of ops) {
@@ -392,6 +415,7 @@ export class ScenePainter {
     const c = this.c;
     const spacing = op.letterSpacing * op.size;
     c.save();
+    c.globalAlpha = this.faded;
     c.font = font(op.weight, op.size, this.assets.family(op.font));
     c.letterSpacing = `${spacing}px`;
     c.textAlign = 'left';
@@ -401,12 +425,20 @@ export class ScenePainter {
     if (op.scaleX !== 1) {
       c.scale(op.scaleX, 1);
     }
-    if (stroke > 0) {
-      c.lineWidth = 2 * stroke;
-      c.lineJoin = 'round';
-      c.strokeText(op.text, 0, 0);
+    const marks = together(c, op.text, op.size);
+    const draw = (text: string, at: number): void => {
+      if (stroke > 0) {
+        c.lineWidth = 2 * stroke;
+        c.lineJoin = 'round';
+        c.strokeText(text, at, 0);
+      }
+      c.fillText(text, at, 0);
+    };
+    if (marks === undefined) {
+      draw(op.text, 0);
+    } else {
+      marks.forEach((at: number, i: number) => draw(op.text.charAt(i), at));
     }
-    c.fillText(op.text, 0, 0);
     c.restore();
   }
 
@@ -447,7 +479,7 @@ export class ScenePainter {
     const at = fitted(picture.width, picture.height, op.box);
     const c = this.c;
     c.save();
-    c.globalAlpha = Math.min(op.alpha, 1);
+    c.globalAlpha = Math.min(op.alpha * this.faded, 1);
     c.drawImage(picture.image, at.left, at.top, at.right - at.left, at.bottom - at.top);
     c.restore();
   }
@@ -466,7 +498,7 @@ export class ScenePainter {
       c.rotate(op.rotation * Math.PI / HALF_TURN);
       c.translate(-cx, -cy);
     }
-    c.globalAlpha = alphaOf(op.tint) / 255;
+    c.globalAlpha = alphaOf(op.tint) / 255 * this.faded;
     if (!op.tintMask) {
       c.drawImage(picture.image, at.left, at.top, w, h);
     } else {
@@ -510,6 +542,7 @@ export class ScenePainter {
     const w = Math.round(b.right) - left;
     const h = Math.round(b.bottom) - top;
     c.save();
+    c.globalAlpha = this.faded;
     c.translate(left, top);
     if (op.rotation !== 0) {
       c.translate(w / 2, h / 2);
@@ -532,7 +565,7 @@ export class ScenePainter {
         this.transform(p.transform);
       }
       if (p.alpha !== undefined) {
-        c.globalAlpha = p.alpha;
+        c.globalAlpha = p.alpha * this.faded;
       }
       const path = new Path2D(p.d);
       if (p.stroke !== undefined) {

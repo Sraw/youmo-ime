@@ -1,7 +1,7 @@
 //! The portable backup: one zip every platform writes and reads, its manifest first. Files and bytes only: no
 //! engine instance, no platform storage.
 
-mod checks;
+pub mod checks;
 mod data;
 mod disk;
 mod export;
@@ -18,6 +18,10 @@ mod zip;
 #[cfg(test)]
 mod tests;
 
+pub use checks::{
+    Checked, Checks, PACK_LAYOUTS, PACKS, THEME_BYTES, THEME_FILE_BYTES, THEME_FILES, THEME_XML, THEME_XML_BYTES,
+    ThemeFault, listed,
+};
 pub use data::Favorite;
 pub use disk::{LOCK, TRASH, full};
 pub use export::{CustomTheme, Lacks, Own, Summary, Why, export, theme_id};
@@ -27,7 +31,7 @@ pub use inspect::{
 };
 pub use items::{ALL, Dst, FCITX_CONFIGS, How, ItemKind, KNOWN_V, RootId, classify, entry_fits, replaced};
 pub use journal::{
-    INPUT_METHODS, LEARNING_REVERT, LocalState, Pending, Reason, Role, SETTINGS, Step, abandon, commit,
+    INPUT_METHODS, LEARNING_REVERT, LocalState, Pending, Reason, Role, SETTINGS, Step, abandon, commit, leave_theme,
     platform_step_begins, platform_step_done, platform_step_failed, prepare, recover,
 };
 pub use limits::{

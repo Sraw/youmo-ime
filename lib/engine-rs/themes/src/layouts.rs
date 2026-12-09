@@ -1,0 +1,114 @@
+//! A theme's boards as the user's own layouts (Kotlin `CustomLayouts.fromPack`), for a platform that keeps those.
+
+use crate::APP_VERSION;
+use std::collections::BTreeMap;
+use std::fs;
+use std::io;
+use std::path::Path;
+use youmo_backup::PACK_LAYOUTS;
+use youmo_scene::kt::OMap;
+use youmo_scene::layout::check::{self, Sources};
+use youmo_scene::layout::key_data::LISTED;
+use youmo_scene::layout::pack_layouts::{self, Converted};
+use youmo_scene::parsed::{Parsed, safely};
+use youmo_scene::theme::Theme;
+
+/// The most layouts a user keeps.
+pub const MAX_USER_LAYOUTS: usize = 100;
+
+/// The user's layouts there: each one's text by its id, and the hashes of those made of themes before.
+#[derive(Clone, Debug, Default)]
+pub struct Layouts {
+    pub texts: BTreeMap<String, String>,
+    pub made: BTreeMap<String, String>,
+}
+
+/// A board of a theme made a user's layout.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Made {
+    pub id: String,
+    pub name: String,
+    pub text: String,
+    /// `pack_layouts::hash` of `text`, to be handed back in [Layouts::made]
+    pub hash: String,
+    pub replaces: bool,
+    pub commits: usize,
+    pub lacks: usize,
+}
+
+/// The boards in `dir` by id, without a BOM; those that are no text are left out.
+fn boards(dir: &Path) -> io::Result<OMap<String, String>> {
+    let mut out = Vec::new();
+    for name in crate::layout_files(dir)? {
+        let Some(id) = name.strip_suffix(".xml") else { continue };
+        if let Ok(text) = String::from_utf8(fs::read(dir.join(PACK_LAYOUTS).join(&name))?) {
+            out.push((id.to_string(), text.strip_prefix('\u{feff}').map(str::to_owned).unwrap_or(text)));
+        }
+    }
+    Ok(out)
+}
+
+/// Each under its theme's id, or a free one where the user changed that; and the names of those that cannot be one.
+pub(crate) fn made(
+    dir: &Path,
+    theme: &Theme,
+    layouts: &Layouts,
+    sources: &Sources,
+) -> io::Result<(Vec<Made>, Vec<String>)> {
+    let boards = boards(dir)?;
+    let fragments: OMap<String, String> =
+        boards.iter().filter(|(id, _)| pack_layouts::FRAGMENTS.contains(&id.as_str())).cloned().collect();
+    let (mut made, mut not) = (Vec::new(), Vec::new());
+    for (board, text) in &boards {
+        if !LISTED.contains(&board.as_str()) {
+            if !pack_layouts::replaces(board) {
+                not.push(board.clone());
+            }
+            continue;
+        }
+        let first = pack_layouts::id_of(&theme.name, board);
+        let free = |id: &String| match layouts.texts.get(id) {
+            Some(t) => layouts.made.get(id).is_some_and(|h| *h == pack_layouts::hash(t)),
+            None => true,
+        };
+        let id = std::iter::once(first.clone()).chain((2..).map(|n| format!("{first}-{n}"))).find(free);
+        let id = id.unwrap_or(first);
+        let one = safely("a pack's layout could not be converted", 0, || {
+            let meta = theme.meta.as_ref();
+            Parsed::ok(pack_layouts::convert(
+                &theme.name,
+                meta,
+                board,
+                text,
+                &fragments,
+                sources,
+                APP_VERSION,
+                Some(&id),
+            ))
+        });
+        match one.or_null() {
+            Some(Converted::Done { id, name, text, problems, commits, .. }) => made.push(Made {
+                replaces: layouts.texts.contains_key(&id),
+                hash: pack_layouts::hash(&text),
+                name: check::plain(&name),
+                commits: commits.len(),
+                lacks: problems.iter().filter(|p| p.key == "lacks").count(),
+                id,
+                text,
+            }),
+            _ => not.push(board.clone()),
+        }
+    }
+    Ok((made, not))
+}
+
+/// `made` without the new ones past the user's room.
+pub(crate) fn fitting(mut made: Vec<Made>, layouts: &Layouts) -> Vec<Made> {
+    let room = MAX_USER_LAYOUTS.saturating_sub(layouts.texts.len());
+    let mut new = 0;
+    made.retain(|m| {
+        new += usize::from(!m.replaces);
+        m.replaces || new <= room
+    });
+    made
+}

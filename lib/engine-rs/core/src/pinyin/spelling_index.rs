@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 /// Syllables a spelling reaches, by id ascending, each with its [flags](super::flags).
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct SyllableMatches {
     pub syllables: Vec<i32>,
     pub flags: Vec<i32>,
@@ -52,15 +52,15 @@ impl SyllableMatches {
 
 /// A trie of every spelling (`engine/pinyin/SpellingIndex.kt`): per node the syllables spelt exactly there, an
 /// initial's alone (简拼), and what longer spellings below it reach. Built once per setting; nodes
-/// breadth-first, children by letter. The match sets live in [arena] and are named by index, 0 being none.
+/// breadth-first, children by letter, so the one over edge e is node e + 1. The match sets live in [arena], each once,
+/// and are named by index, 0 being none. Some 16,000 nodes whatever the settings, so u16 counts them.
 pub struct SpellingIndex {
-    child_start: Vec<u32>,
+    child_start: Vec<u16>,
     child_char: Vec<u8>,
-    child_node: Vec<u32>,
-    matches: Vec<u32>,
-    extensions: Vec<u32>,
-    initials: Vec<u32>,
-    slips: Vec<u32>,
+    matches: Vec<u16>,
+    extensions: Vec<u16>,
+    initials: Vec<u16>,
+    slips: Vec<u16>,
     /// The match sets, named by index (0 for none); shared with the graphs made from it.
     pub arena: Arc<[SyllableMatches]>,
 }
@@ -239,28 +239,27 @@ impl SpellingIndex {
             next += 1;
             order.extend(nodes[n].children.values().copied());
         }
-        let mut index = vec![0u32; nodes.len()];
-        for (i, &n) in order.iter().enumerate() {
-            index[n] = i as u32;
-        }
-        let mut child_start = vec![0u32; order.len() + 1];
+        let count = |n: usize| u16::try_from(n).expect("a spelling index past 65,535");
+        let mut child_start = Vec::with_capacity(order.len() + 1);
         let mut child_char = Vec::with_capacity(order.len());
-        let mut child_node = Vec::with_capacity(order.len());
-        for (i, &n) in order.iter().enumerate() {
-            child_start[i] = child_char.len() as u32;
-            for (&c, &child) in &nodes[n].children {
-                child_char.push(c);
-                child_node.push(index[child]);
-            }
+        for &n in &order {
+            child_start.push(count(child_char.len()));
+            child_char.extend(nodes[n].children.keys().copied());
         }
-        child_start[order.len()] = child_char.len() as u32;
+        child_start.push(count(child_char.len()));
+        // most one-letter slips reach the same few syllables: 16,000 sets, 2,400 of them distinct
         let mut arena = vec![SyllableMatches::default()];
-        let mut put = |m: &BTreeMap<i32, i32>| -> u32 {
-            arena.push(SyllableMatches::of(m));
-            (arena.len() - 1) as u32
+        let mut known: HashMap<SyllableMatches, u16> = HashMap::new();
+        let mut put = |m: &BTreeMap<i32, i32>| -> u16 {
+            if m.is_empty() {
+                return 0;
+            }
+            *known.entry(SyllableMatches::of(m)).or_insert_with_key(|set| {
+                arena.push(set.clone());
+                count(arena.len() - 1)
+            })
         };
-        let matches: Vec<u32> =
-            order.iter().map(|&n| if nodes[n].matches.is_empty() { 0 } else { put(&nodes[n].matches) }).collect();
+        let matches: Vec<u16> = order.iter().map(|&n| put(&nodes[n].matches)).collect();
         // every syllable spelt at or below a node, as a completion where it is not spelt whole there
         let mut below: Vec<BTreeMap<i32, i32>> = vec![BTreeMap::new(); order.len()];
         for i in (0..order.len()).rev() {
@@ -269,36 +268,35 @@ impl SpellingIndex {
                 keep_best(&mut b, s, f | COMPLETION);
             }
             for e in child_start[i]..child_start[i + 1] {
-                for (&s, &f) in &below[child_node[e as usize] as usize] {
+                for (&s, &f) in &below[e as usize + 1] {
                     keep_best(&mut b, s, f);
                 }
             }
             below[i] = b;
         }
-        let extensions: Vec<u32> = (0..order.len())
+        let extensions: Vec<u16> = (0..order.len())
             .map(|i| {
                 let mut beyond = BTreeMap::new();
                 for e in child_start[i]..child_start[i + 1] {
-                    for (&s, &f) in &below[child_node[e as usize] as usize] {
+                    for (&s, &f) in &below[e as usize + 1] {
                         if nodes[order[i]].matches.get(&s) != Some(&0) {
                             keep_best(&mut beyond, s, f);
                         }
                     }
                 }
-                if beyond.is_empty() { 0 } else { put(&beyond) }
+                put(&beyond)
             })
             .collect();
         let mut idx = SpellingIndex {
             child_start,
             child_char,
-            child_node,
             matches,
             extensions,
             initials: vec![0; order.len()],
             slips: Vec::new(),
             arena: Arc::from(Vec::new()),
         };
-        let mut initials = vec![0u32; order.len()];
+        let mut initials = vec![0; order.len()];
         // each key is a node of its own, so the map's order does not matter
         for (key, syls) in &by_initial {
             let mut n: i32 = Self::ROOT;
@@ -310,7 +308,7 @@ impl SpellingIndex {
             }
         }
         idx.initials = initials;
-        idx.slips = order.iter().map(|&n| if nodes[n].slips.is_empty() { 0 } else { put(&nodes[n].slips) }).collect();
+        idx.slips = order.iter().map(|&n| put(&nodes[n].slips)).collect();
         idx.arena = Arc::from(arena);
         idx
     }
@@ -321,7 +319,7 @@ impl SpellingIndex {
         let n = node as usize;
         for i in self.child_start[n]..self.child_start[n + 1] {
             if self.child_char[i as usize] == c {
-                return self.child_node[i as usize] as i32;
+                return i as i32 + 1;
             }
         }
         -1
@@ -330,26 +328,26 @@ impl SpellingIndex {
     /// Syllables spelt exactly at [node]: an arena index, 0 for none.
     #[inline]
     pub fn matches(&self, node: i32) -> u32 {
-        self.matches[node as usize]
+        self.matches[node as usize] as u32
     }
 
     /// An initial's syllables where [node] spells one alone.
     #[inline]
     pub fn initial(&self, node: i32) -> u32 {
-        self.initials[node as usize]
+        self.initials[node as usize] as u32
     }
 
     /// Syllables spelt only further on.
     #[inline]
     pub fn extensions(&self, node: i32) -> u32 {
-        self.extensions[node as usize]
+        self.extensions[node as usize] as u32
     }
 
     /// Syllables spelt with one letter substituted ([NEIGHBOUR]); may include the key's own (lve/lue), which the
     /// segmenter drops. Never a completion.
     #[inline]
     pub fn slip(&self, node: i32) -> u32 {
-        self.slips[node as usize]
+        self.slips[node as usize] as u32
     }
 
     pub fn of(&self, matches: u32) -> &SyllableMatches {
@@ -402,5 +400,11 @@ mod tests {
             n = f.child(n, *c);
         }
         assert!(f.of(f.slip(n)).syllables.contains(&syllables().id("hao")));
+    }
+
+    #[test]
+    fn keeps_each_match_set_once() {
+        let all = SpellingIndex::new(&Fuzzy::ALL, true, true);
+        assert!(all.arena.len() < 4000, "{} sets", all.arena.len());
     }
 }

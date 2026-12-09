@@ -1,0 +1,97 @@
+# typed and told at once
+field |
+= |
+reply 0 你好
+= 你好|
+tell
+= own 你好|
+tell
+= own 你好|
+back
+= 你|
+tell
+= own 你|
+# the engine takes back what it put in, a sequence by its code points
+reply 1 ！
+= ！|
+tell
+= own ！|
+reply 0 ❤️
+= ！❤️|
+tell
+= own ！❤️|
+reply 2 👍
+= ！👍|
+tell
+= own ！👍|
+reply 1
+= ！|
+tell
+= own ！|
+# the field tells several writes as one
+field 我|。
+= 我|。
+reply 0 a
+= 我a|。
+reply 0 好
+= 我a好|。
+tell last
+= own 我a好|。
+reply 0 b
+= 我a好b|。
+tell last
+= own 我a好b|。
+reply 0 c
+= 我a好bc|。
+back
+= 我a好b|。
+back
+= 我a好|。
+tell last
+= own 我a好|。
+# an emoji of one code point; whose move the field then tells is no matter: Android sends the app a Delete key and does
+# not know how much it takes
+field a😀|b
+= a😀|b
+back
+= a|b
+# the user's own cursor and selection
+field 你好|世界
+= 你好|世界
+tap 1
+= user 你|好世界
+reply 0 们
+= 你们|好世界
+tell
+= own 你们|好世界
+tap 0 2
+= user [你们]好世界
+reply 0 他
+= 他|好世界
+tell
+= own 他|好世界
+tap 0 1
+= user [他]好世界
+back
+= |好世界
+tell
+= own |好世界
+tap 3
+= user 好世界|
+tap 0
+= user |好世界
+reply 0 x y
+= x y|好世界
+tell
+= own x y|好世界
+# Return: a new line where the field has no action
+field 一|二
+= 一|二
+enter
+= 一\n|二
+field 一|二
+= 一|二
+enter 3
+= action 3 一|二
+enter 4
+= action 4 一|二

@@ -1,23 +1,16 @@
 // The keyboard's choices of board, scene input and key sends that need no canvas nor engine, apart so they are tested.
 import type { KeyTap } from 'libyoumo_ohos.so';
-import { PINYIN, SHUANGPIN, STROKE } from '../common/InputMethods';
+import { PINYIN, SHUANGPIN } from '../common/InputMethods';
 
-/**
- * The board drawn for [im]'s letters: the nine keys for pinyin where chosen, but the 26 where keys type themselves (a
- * password's, an email's or an address's field, or no engine), as Android turns to its full English keyboard there.
- */
-export function shownBoard(board: string, im: string, nine: boolean, scheme: string, plain: boolean): string {
-  if (board !== 'Text' || plain) {
-    return board;
-  }
-  if (im === PINYIN && nine) {
-    return 'Nine';
-  }
-  if (im === STROKE) {
-    return 'Stroke';
-  }
-  // ImKeyboards.ownKeyboard: 乱序17's keys are its own
-  return im === SHUANGPIN && scheme === 'Luan17' ? 'Luan17' : board;
+/** The board drawn where the letters are shown: [letters], the one boardShown chose. */
+export function shownBoard(board: string, letters: string): string {
+  return board !== 'Text' ? board : letters === 'PinyinNine' ? 'Nine' : letters === 'Shuangpin17' ? 'Luan17' : letters;
+}
+
+/** Handwriting writes on the letters typed with: not on the emoji search's, 笔画's nor English's nine keys (as Android's). */
+export function writtenOn(board: string): boolean {
+  return ['Text', 'Nine', 'Luan17', 'Pinyin14', 'Pinyin18', 'Shuangpin14', 'Shuangpin18', 'ShuangpinNine', 'ZhuyinNine', 'ZhuyinFull']
+    .includes(board);
 }
 
 /** SemicolonKey: 微软 双拼 types a final on `;`. */
@@ -39,6 +32,14 @@ export function extraKey(keys: string, corners: string[], labelled: boolean): st
 export interface Marks {
   shortcuts: Record<string, Record<string, string>>;
   charShortcuts?: boolean;
+  firstUp?: boolean;
+  user?: string[];
+}
+
+/** yyyyMMddHHmmss, a text's variables' time. */
+export function clockOf(d: Date): number {
+  return [d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()]
+    .reduce((n: number, part: number) => n * 100 + part, d.getFullYear());
 }
 
 /** The keys' corners where a table's names or roots are on them: the letter itself; [all] its roots: no other mark. */
@@ -50,84 +51,26 @@ export function labelledMarks(marks: Marks, all: boolean): Marks {
     const first: Record<string, string> = { 'symbol': letter?.[1] ?? '' };
     shortcuts[name] = letter !== null && mark['symbol'] !== undefined ? first : mark;
   });
-  return { shortcuts: shortcuts, charShortcuts: !all };
+  return { shortcuts: shortcuts, charShortcuts: !all, firstUp: marks.firstUp, user: marks.user };
 }
 
-/** ShiftSeparator.on: 分词 takes Shift's place while pinyin or 双拼 is typed (the scene's `composing`). */
-export function separating(im: string, preedit: string): boolean {
-  return (im === PINYIN || im === SHUANGPIN) && preedit.length > 0;
+/** No mark for a way that is off: its swipe does nothing. */
+export function marksOfWays(marks: Marks, up: boolean, down: boolean): Marks {
+  const shortcuts: Record<string, Record<string, string>> = {};
+  const none: Record<string, string> = {};
+  Object.keys(marks.shortcuts).forEach((name: string) => {
+    const off = (name.endsWith(':up') && !up) || (name.endsWith(':down') && !down);
+    shortcuts[name] = off ? none : marks.shortcuts[name];
+  });
+  return { shortcuts: shortcuts, charShortcuts: marks.charShortcuts, firstUp: marks.firstUp, user: marks.user };
 }
 
 /**
- * T9Keyboard.resolve and coded: while typing every digit is its code (`code`, the engine's) and 1 the separator;
- * idle, 2–9 start the spelling and 1, 0 type themselves (1 its first mark); a plain field's digits are digits.
+ * ShiftSeparator.on: 分词 takes Shift's place while pinyin or 双拼 is typed (the scene's `composing`); not while the keys
+ * are written on, where a stroke may start at Shift with the character half read.
  */
-export function nineSend(digit: string, composing: boolean, plain: boolean,
-  code: (digit: number) => string | null): string {
-  if (!plain && digit === '1') {
-    return composing ? "'" : ',';
-  }
-  const coded = plain || (digit === '0' && !composing) ? null : code(Number(digit));
-  return coded ?? digit;
-}
-
-// ArkUI's AutoCapitalizationMode, 2 its sentences: its fields' come so (measured on the emulator), where IME Kit's
-// CapitalizeMode has 1 for sentences and 2 for words
-const WORDS = 1;
-const CHARACTERS = 3;
-const OPENING = /^["'\p{Ps}]$/u;
-const CLOSING = /^["'\p{Pe}]$/u;
-
-/** TextUtils.getCapsMode: whether a field of [mode] wants a capital after [before]. */
-export function capsWanted(mode: number, before: string): boolean {
-  if (mode <= 0 || mode > CHARACTERS) {
-    return false;
-  }
-  if (mode === CHARACTERS) {
-    return true;
-  }
-  let word = before.length;
-  while (word > 0 && OPENING.test(before[word - 1])) {
-    word--;
-  }
-  let end = word;
-  while (end > 0 && (before[end - 1] === ' ' || before[end - 1] === '\t')) {
-    end--;
-  }
-  if (end === 0 || before[end - 1] === '\n') {
-    return true;
-  }
-  if (mode === WORDS || word === end) {
-    return word !== end;
-  }
-  while (end > 0 && CLOSING.test(before[end - 1])) {
-    end--;
-  }
-  const mark = end > 0 ? before[end - 1] : '';
-  // not after an abbreviation's: a word with another period in it
-  return mark === '?' || mark === '!' || (mark === '.' && !/\.\p{L}*$/u.test(before.substring(0, end - 1)));
-}
-
-/** Android's AutoCaps: Shift, on at a sentence's start, goes off again as the cursor leaves it; the user's stays. */
-export class AutoCaps {
-  private turnedOn: boolean = false;
-
-  next(shift: string, wants: boolean): string {
-    if (shift === 'none' && wants) {
-      this.turnedOn = true;
-      return 'once';
-    }
-    if (shift === 'once' && this.turnedOn && !wants) {
-      this.turnedOn = false;
-      return 'none';
-    }
-    return shift;
-  }
-
-  /** A letter used it up, or the user pressed it. */
-  changed(): void {
-    this.turnedOn = false;
-  }
+export function separating(im: string, preedit: string, writing: boolean): boolean {
+  return !writing && (im === PINYIN || im === SHUANGPIN) && preedit.length > 0;
 }
 
 /** One code point: not by Array.from, which ArkTS's runtime takes a pair's halves from one by one. */
@@ -196,11 +139,14 @@ export interface TypingKey {
   bottom: number;
 }
 
-/** Android's typingKeys with the finger's place: the letters (双拼's ; where semicolon), or the nine keys' 2 to 9;
- *  undefined where the key pressed is none of them. density: px a vp. */
-export function tapOn(keys: TypingKey[], pressed: number, x: number, y: number, density: number, nine: boolean,
-  semicolon: boolean): KeyTap | undefined {
-  const typing = nine ? /^[2-9]$/ : semicolon ? /^[a-z;]$/ : /^[a-z]$/;
+/** A letter key's send= on the full keyboard (双拼's ; where semicolon). */
+export function letterSends(semicolon: boolean): RegExp {
+  return semicolon ? /^[a-z;]$/ : /^[a-z]$/;
+}
+
+/** Android's typingKeys with the finger's place: the keys whose send is [typing]; undefined where the key pressed is none
+ *  of them. density: px a vp. */
+export function tapOn(keys: TypingKey[], pressed: number, x: number, y: number, density: number, typing: RegExp): KeyTap | undefined {
   const tap: KeyTap = { chars: '', boxes: [], hit: -1, x: x / density, y: y / density };
   keys.forEach((k: TypingKey, i: number) => {
     if (typing.test(k.send)) {
@@ -220,7 +166,17 @@ export function strokeBy(action: string): string | undefined {
   return /^action:stroke-([a-z]+)$/.exec(action)?.[1];
 }
 
-/** The number board's `sym:KP_` keys, never the engine's. */
+/** The engine's name for what a number board's key types. */
+export function keypadKey(text: string): string {
+  return /^\d$/.test(text) ? `keypad:${text}` : text;
+}
+
+/** Whether the number board's column types [item] as a keypad's key (ScrollLists.Typed.Keypad), not as it is. */
+export function keypadItem(item: string): boolean {
+  return Array.from(KEYPAD.values()).includes(item);
+}
+
+/** The number board's `sym:KP_` keys, the engine's in 快速输入 alone. */
 export function keypadBy(action: string): string | undefined {
   if (!action.startsWith('sym:KP_')) {
     return undefined;

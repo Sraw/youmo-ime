@@ -183,6 +183,8 @@ abstract class BaseKeyboard(
     /** Whether the keys take handwriting now. */
     val writes: Boolean get() = keyWriting?.now == true
 
+    protected open fun onWritesChanged() {}
+
     /** Told as [writes] changes. */
     var writesChanged: (() -> Unit)? = null
 
@@ -221,7 +223,10 @@ abstract class BaseKeyboard(
             deliver = { reading, piece -> inkSink?.invoke(reading, piece) },
         ).also { keyInk = it }
         val area = LetterArea(letters, writesAlso).also { letterArea = it }
-        keyWriting = KeyWriting(this, ink, area, prefs.internal.handwritingOpen, { canvas }, { keysIm }, { inPasswordField }, { tempMode }) { writesChanged?.invoke() }
+        keyWriting = KeyWriting(this, ink, area, prefs.internal.handwritingOpen, { canvas }, { keysIm }, { inPasswordField }, { tempMode }) {
+            onWritesChanged()
+            writesChanged?.invoke()
+        }
         return GlideInput(
             this, theme,
             enabled = { keyDrawing.getValue() == KeyDrawing.Glide && !inPasswordField && address == AddressKeys.NONE && enabled() },
@@ -235,6 +240,7 @@ abstract class BaseKeyboard(
             // the keys drawn: not a scene remade for a change not drawn yet
             strokeKeys = { canvas?.shownKeys.orEmpty().filter { it.role != SHIFT_ROLE && writesAlso(it) }.map { scenePlace(it.id, it.copy == 1) } },
             ownWays = { x, y -> swipes.ownWays(sceneKeys.touch?.find(x, y)?.key?.def) },
+            keyHolds = { swipes.holds },
             ink = ink,
             writes = { keyWriting?.now == true },
             writingArea = { x, y -> letterArea?.at(canvas, x, y) == true },

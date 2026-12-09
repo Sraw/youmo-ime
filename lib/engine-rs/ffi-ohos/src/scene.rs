@@ -5,6 +5,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::Once;
 use std::sync::atomic::{AtomicU32, Ordering};
+use youmo_board::shortcut::KeyCommand;
 use youmo_scene::engine::measure::TextMetrics;
 use youmo_scene::shape::Rect;
 use youmo_scene::theme::Argb;
@@ -128,6 +129,12 @@ pub enum BarBase {
     Picture { blur_dp: f64, brightness: f64, over: Option<u32>, fallback: u32 },
 }
 
+/// Handwriting on the keys drawn: its ink, and the alpha of what is on the keys under it.
+pub fn written(theme: &ThemeText, scenes: Vec<String>) -> Option<(u32, f64, f64)> {
+    let (color, width_dp) = wire::theme_ink(theme, &scenes.into_iter().collect())?;
+    Some((color.0 as u32, width_dp, youmo_scene::engine::written_keys::LETTERS_FADED))
+}
+
 /// [scenes]: the window's (compact, landscape, floating, one-handed, split, flat); `dark` comes from the theme.
 pub fn bar_base(theme: &ThemeText, scenes: Vec<String>) -> Option<BarBase> {
     use youmo_scene::engine::bar_look::Base;
@@ -152,9 +159,9 @@ pub struct KeyList {
     pub focus: i32,
 }
 
-pub fn key_lists(layout: &LayoutText, caps: bool) -> Vec<KeyList> {
+pub fn key_lists(layout: &LayoutText, caps: bool, semicolon: bool) -> Vec<KeyList> {
     use youmo_scene::keys::Commit;
-    wire::key_lists(layout, caps)
+    wire::key_lists_of(layout, caps, semicolon)
         .into_iter()
         .map(|(name, l)| {
             let items = l.items();
@@ -179,9 +186,31 @@ pub fn key_lists(layout: &LayoutText, caps: bool) -> Vec<KeyList> {
         .collect()
 }
 
-pub fn marks(layout: &LayoutText, punctuation: HashMap<String, String>) -> Option<String> {
-    wire::layout_marks(layout, &punctuation.into_iter().collect())
-}
+/// What a swipe does here: IME Kit undoes nothing (its ExtendAction is select all, cut, copy and paste), and voice is not
+/// here yet.
+pub const DONE: [KeyCommand; 21] = [
+    KeyCommand::SelectAll,
+    KeyCommand::Copy,
+    KeyCommand::Cut,
+    KeyCommand::Paste,
+    KeyCommand::Clear,
+    KeyCommand::Restore,
+    KeyCommand::EditMenu,
+    KeyCommand::SwipeSelect,
+    KeyCommand::SwitchInputMethod,
+    KeyCommand::ChooseInputMethod,
+    KeyCommand::Clipboard,
+    KeyCommand::QuickInput,
+    KeyCommand::Emoji,
+    KeyCommand::HideKeyboard,
+    KeyCommand::TradSimp,
+    KeyCommand::ChooseKeyboard,
+    KeyCommand::StrokeHeng,
+    KeyCommand::StrokeShu,
+    KeyCommand::StrokePie,
+    KeyCommand::StrokeDian,
+    KeyCommand::StrokeZhe,
+];
 
 /// `wire::popup`: the popup's scene or numbers, the problems that refused it, or the texts to be told first.
 pub fn popup(theme: &ThemeText, env: &str, sizes: &Sizes, ask: wire::PopupAsk) -> Vec<u8> {
@@ -225,6 +254,7 @@ pub fn svg(text: &str) -> Option<Svg> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use youmo_board::key_slots;
     use youmo_scene::built_in;
     use youmo_scene::engine::measure::{FixedMeasurer, TextMeasurer};
 
@@ -309,14 +339,29 @@ mod tests {
     #[test]
     fn a_named_keys_list_is_its_built_in_one_with_its_first() {
         let l = LayoutText::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
-        let lists = key_lists(&l, false);
+        let lists = key_lists(&l, false, false);
         let q = lists.iter().find(|k| k.name == "full/q").unwrap();
         assert_eq!((q.items.clone(), q.row, q.first), (vec!["1".to_string(), "Q".to_string()], 0, 0));
         assert_eq!(q.items.len(), q.commits.len());
-        let caps = key_lists(&l, true);
+        let caps = key_lists(&l, true, false);
         assert_eq!(caps.iter().find(|k| k.name == "full/q").unwrap().items, ["1", "q"], "{caps:?}");
-        let marks = marks(&l, HashMap::new()).unwrap();
+        let marks = key_slots::marks(&l, HashMap::new(), "", 0, (true, true), &DONE).unwrap();
         assert!(marks.contains("\"full/q:up\": {\"symbol\": \"1\"}"), "{marks}");
+    }
+
+    #[test]
+    fn the_18_keys_l_lists_the_semicolon_where_the_scheme_types_it() {
+        let file = |id: &str| built_in::layout(id).unwrap().to_string();
+        let k18 = LayoutText::new(file("k18"), HashMap::from([("grouped-bottom".into(), file("grouped-bottom"))]));
+        let l = |semicolon| {
+            let lists = key_lists(&k18, false, semicolon);
+            let l = lists.into_iter().find(|k| k.items.iter().any(|i| i.eq_ignore_ascii_case("l"))).unwrap();
+            (l.items, l.row)
+        };
+        // the symbols of `;` come with its key
+        assert_ne!(l(false), l(true));
+        assert!(l(true).0[..l(true).1 as usize].contains(&";".to_string()), "{:?} {:?}", l(false), l(true));
+        assert!(!l(false).0[..l(false).1 as usize].contains(&";".to_string()), "{:?} {:?}", l(false), l(true));
     }
 
     #[test]
@@ -414,6 +459,16 @@ mod tests {
         assert_eq!(s.paths[0], ("M2 4L22 4L22 14Z".to_string(), Some(0xFFFF0000), true, 0.5));
         assert_eq!(s.paths[1], ("M3 5L4 6Z".to_string(), None, false, 1.0));
         assert!(svg("<svg><circle r=\"1\"/></svg>").is_none());
+    }
+
+    #[test]
+    fn a_swipe_that_does_nothing_here_draws_no_mark() {
+        let l = LayoutText::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
+        let marks = key_slots::marks(&l, HashMap::new(), "", 0, (true, true), &DONE).unwrap();
+        for (key, mark) in [("z", "{}"), ("y", "{}"), ("x", r#"{"icon": "content-cut"}"#)] {
+            assert!(marks.contains(&format!("\"full/{key}:down\": {mark}")), "{key}");
+        }
+        assert!(marks.contains("\"delete-sweep\"") && marks.contains("\"restore\""));
     }
 
     #[test]

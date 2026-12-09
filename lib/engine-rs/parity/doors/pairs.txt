@@ -1,0 +1,41 @@
+field |
+= |
+type （
+= （|）
+tell
+= own （|）
+reply 0 好
+= （好|）
+tell
+= own （好|）
+type ）
+= （好）|
+tell
+= own （好）|
+type “
+= （好）“|”
+tell
+= own （好）“|”
+back
+= （好）|
+tell
+= own （好）|
+type 《
+= （好）《|》
+tell
+= own （好）《|》
+type 》
+= （好）《》|
+tell
+= own （好）《》|
+back
+= （好）《|
+tell
+= own （好）《|
+# text after the cursor
+field |好
+= |好
+type （
+= （|好
+tell
+= own （|好

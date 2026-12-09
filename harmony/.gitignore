@@ -9,8 +9,8 @@
 /local.properties
 /entry/src/main/resources/rawfile/text.youmopack
 /entry/src/main/resources/rawfile/scene/
-/entry/src/main/resources/rawfile/theme/
+/entry/src/main/resources/rawfile/themes/
 /entry/src/main/resources/rawfile/engine/
-/entry/src/main/resources/rawfile/licenses/
+/entry/src/main/resources/rawfile/licenses.json
 /entry/.test/
 /.ort/

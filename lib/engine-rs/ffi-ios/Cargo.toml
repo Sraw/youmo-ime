@@ -14,9 +14,18 @@ crate-type = ["staticlib", "cdylib", "lib"]
 
 [dependencies]
 youmo-backup = { path = "../backup" }
+youmo-board = { path = "../board" }
+youmo-host = { path = "../host" }
+youmo-kept = { path = "../kept" }
 youmo-typist = { path = "../typist" }
+youmo-engine = { path = "../core" }
+youmo-engine-ffi = { path = "../ffi" }
 youmo-pack = { path = "../pack" }
+youmo-settings = { path = "../settings" }
 youmo-scene = { path = "../scene" }
+youmo-themes = { path = "../themes" }
+serde_json = "1"
+unicode-segmentation = "1.13"
 uniffi = "0.33"
 youmo-replay = { path = "../replay", optional = true }
 
@@ -28,3 +37,6 @@ replay = ["dep:youmo-replay"]
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+tempfile = "3"

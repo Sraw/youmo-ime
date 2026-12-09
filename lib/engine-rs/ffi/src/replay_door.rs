@@ -4,7 +4,7 @@
 #[cfg(not(feature = "debug-seams"))]
 const ABSENT: &str = "! replay is in debug and benchmark builds only\n";
 
-/// A [layer]'s (`engine`, `host`, `scene`) [script] over the files under [root]: its transcript.
+/// A [layer]'s (one of youmo_replay::CASES) [script] over the files under [root]: its transcript.
 #[uniffi::export]
 pub fn replay(layer: String, script: String, root: String) -> String {
     #[cfg(feature = "debug-seams")]
@@ -20,7 +20,7 @@ pub fn replay(layer: String, script: String, root: String) -> String {
 #[uniffi::export]
 pub fn replay_check(root: String) -> String {
     #[cfg(feature = "debug-seams")]
-    return youmo_replay::check(std::path::Path::new(&root));
+    return youmo_replay::check(std::path::Path::new(&root), None);
     #[cfg(not(feature = "debug-seams"))]
     {
         let _ = root;

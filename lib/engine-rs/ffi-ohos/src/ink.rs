@@ -301,6 +301,11 @@ impl Handwriting {
         !self.pad.finished().is_empty()
     }
 
+    /// A stroke is under the pen or not read yet, or the pause after the last is still on.
+    pub fn busy(&self) -> bool {
+        self.pad.under_pen().is_some() || self.written() || self.keys.busy()
+    }
+
     /// The strokes written, the one under the pen last.
     pub fn strokes(&self) -> Vec<Stroke> {
         self.pad.finished().iter().cloned().chain(self.pad.under_pen().map(Stroke::from)).collect()
@@ -400,6 +405,12 @@ impl Handwriting {
                 Step::Key(key) => return Some(Turn::Key(key)),
             }
         }
+    }
+
+    /// [Turn::Reading]'s, not delivered yet.
+    #[cfg(feature = "replay")]
+    pub fn given(&self) -> Option<&InkReading> {
+        self.given.as_ref().map(|g| &g.0)
     }
 
     /// [Turn::Reading]'s to the engine; None where there is none any more, the input method writes on no keys or the

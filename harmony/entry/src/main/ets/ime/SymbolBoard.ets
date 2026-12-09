@@ -1,0 +1,151 @@
+// The symbol panel's two slots, as Android's PickerSideUi and PickerGridView at Density.Panel: the categories in words down
+// the side, the one shown alone in the grid, each symbol on a key as the theme draws one.
+import { LengthMetricsUnit } from '@kit.ArkUI';
+import { image } from '@kit.ImageKit';
+import { ScenePickerLook } from 'libyoumo_ohos.so';
+import { oneCharacter } from './KeyRules';
+import { RECENT, SymbolCategory } from './Symbols';
+import { Box, Scene } from './scene/SceneBytes';
+import { IconData, NoAssets, PaintAssets, ScenePainter, css } from './scene/ScenePainter';
+import { Typing } from './Typing';
+
+const COLUMNS = 4;
+// three rows, and a sliver of the next one to say there is more
+const ROWS = 3.3;
+const SIZE = 24;
+const LONG = 0.6;
+const CATEGORY = 44;
+
+/** One key alone: its face is each symbol's. */
+export const SYMBOL_KEY = '<keyboard xmlns="https://youmo-ime/layout/1" id="symbol-cell" name="符号" family="symbols" columns="1">' +
+  '<row><key id="symbol" kind="letter" width="1" label=" " send="sym:space"/></row></keyboard>';
+
+/** What the panel shows: the side's categories that have something, by their places. */
+export interface SideCategory {
+  at: number;
+  category: SymbolCategory;
+}
+
+@ComponentV2
+export struct SymbolBoard {
+  @Param side: Box = new Box(0, 0, 0, 0);
+  @Param grid: Box = new Box(0, 0, 0, 0);
+  @Param look: ScenePickerLook | undefined = undefined;
+  @Param text: number = 0;
+  @Param scroll: number = 0;
+  @Param categories: SideCategory[] = [];
+  @Param category: number = RECENT;
+  @Param symbols: string[] = [];
+  @Param icons: Map<string, IconData> = new Map();
+  @Param assets: PaintAssets = new NoAssets();
+  // SYMBOL_KEY built for the theme, px
+  @Param cell: (width: number, height: number) => Scene | undefined = () => undefined;
+  // counts the themes drawn
+  @Param themes: string = '';
+  @Param scroller: ListScroller = new ListScroller();
+  @Param show: (category: number) => void = () => {};
+  @Param pick: (symbol: string) => void = () => {};
+  @Param held: (symbol: string) => void = () => {};
+  @Local faces: image.PixelMap[] = [];
+  @Local down: number = -1;
+  private ready: boolean = false;
+  private readonly ctx: CanvasRenderingContext2D =
+    new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
+
+  private wide(): number {
+    return Math.floor(this.getUIContext().vp2px(this.grid.right - this.grid.left) / COLUMNS);
+  }
+
+  private high(): number {
+    return Math.floor(this.getUIContext().vp2px(this.grid.bottom - this.grid.top) / ROWS);
+  }
+
+  @Monitor('themes', 'grid')
+  drawFaces(): void {
+    const w = this.wide();
+    const h = this.high();
+    const scene = this.ready && w > 0 && h > 0 ? this.cell(w, h) : undefined;
+    if (scene === undefined) {
+      return;
+    }
+    const painter = new ScenePainter(this.ctx, this.icons, this.getUIContext().vp2px(1));
+    painter.assets = this.assets;
+    painter.width = w;
+    painter.height = h;
+    this.faces = [false, true].map((pressed: boolean) => {
+      this.ctx.clearRect(0, 0, w, h);
+      scene.keys.forEach((k) => painter.drawAll(k.ops(pressed)));
+      return this.ctx.getPixelMap(0, 0, w, h);
+    });
+    this.ctx.clearRect(0, 0, w, h);
+  }
+
+  build() {
+    Stack({ alignContent: Alignment.TopStart }) {
+      Canvas(this.ctx)
+        .width(`${this.wide()}px`)
+        .height(`${this.high()}px`)
+        .position({ x: this.grid.left, y: this.grid.top })
+        .hitTestBehavior(HitTestMode.None)
+        .onReady(() => {
+          this.ready = true;
+          this.drawFaces();
+        })
+      List() {
+        ForEach(this.categories, (c: SideCategory) => {
+          ListItem() {
+            Text(c.category.name)
+              .fontSize(15)
+              .fontWeight(c.at === this.category ? FontWeight.Bold : FontWeight.Normal)
+              .fontColor(css((c.at === this.category ? this.look?.shownText : this.look?.text) ?? this.text))
+              .textAlign(TextAlign.Center)
+              .width('100%')
+              .height(CATEGORY)
+              .backgroundColor(css((c.at === this.category ? this.look?.shownSide : undefined) ?? 0))
+              .accessibilitySelected(c.at === this.category)
+              .accessibilitySelected(c.at === this.category)
+              .onClick(() => this.show(c.at))
+          }
+        }, (c: SideCategory) => c.category.id)
+      }
+      .position({ x: this.side.left, y: this.side.top })
+      .width(this.side.right - this.side.left)
+      .height(this.side.bottom - this.side.top)
+      .scrollBar(BarState.Off)
+      .backgroundColor(css(this.look?.side ?? 0))
+      List({ scroller: this.scroller }) {
+        ForEach(this.symbols, (symbol: string, i: number) => {
+          ListItem() {
+            Stack() {
+              if (this.faces.length > 1) {
+                Image(this.faces[this.down === i ? 1 : 0]).width('100%').height('100%').draggable(false).syncLoad(true)
+              }
+              Text(symbol).fontSize(`${SIZE * (oneCharacter(symbol) ? 1 : LONG)}vp`).fontColor(css(this.text)).maxLines(1)
+            }
+            .width('100%')
+            .height(`${this.high()}px`)
+            .onTouch((e: TouchEvent) => {
+              if (e.type !== TouchType.Move) {
+                this.down = e.type === TouchType.Down ? i : -1;
+              }
+            })
+            .onClick(() => this.pick(symbol))
+            .gesture(LongPressGesture({ duration: Typing.keySettings().longPressMs }).onAction(() => this.held(symbol)))
+          }
+        }, (symbol: string, i: number) => `${this.category}:${i}:${symbol}`)
+      }
+      .lanes(COLUMNS)
+      .position({ x: this.grid.left, y: this.grid.top })
+      .width(this.grid.right - this.grid.left)
+      .height(this.grid.bottom - this.grid.top)
+      .scrollBar(BarState.On)
+      .scrollBarWidth(3)
+      .scrollBarColor(css(this.scroll))
+      .fadingEdge(true)
+      .backgroundColor(css(this.look?.fill ?? 0))
+    }
+    .width('100%')
+    .height('100%')
+    .hitTestBehavior(HitTestMode.Transparent)
+  }
+}

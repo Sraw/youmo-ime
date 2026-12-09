@@ -23,7 +23,8 @@ const TAIL: usize = 2;
 const MIDDLE_DOT: u32 = 0xb7;
 
 /// Per character, its readings from the dictionary's one-character words (`charReadingsOf`). Flat, not a map of lists:
-/// tens of thousands of characters of mostly one reading each, held for the engine's life (an iOS keyboard has ~48 MB).
+/// tens of thousands of characters of mostly one reading each, held for the engine's life (an iOS keyboard on an
+/// iPhone 11 has 77 MB).
 pub struct CharReadings {
     // sorted; the [i]th's readings are readings[starts[i]..starts[i + 1]]
     chars: Vec<u32>,

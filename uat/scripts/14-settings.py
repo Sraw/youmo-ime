@@ -9,7 +9,7 @@ import tempfile
 import time
 import zipfile
 
-from uat import (PKG, Blocked, Fail, case, check, choose, ensure_ime, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
+from uat import (PKG, Blocked, Fail, _layout_text, _layout_texts, _middle, case, check, choose, ensure_ime, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
 
 
 def debuggable(d, what):
@@ -3549,3 +3549,111 @@ case("ST-236", needs=FUN_PACK + "占满空间后导入")(lambda d: None)
 case("ST-246", needs=FUN_PACK + "内存不到 6 GB 的 AVD 上导入，看拒收")(lambda d: None)
 case("ST-249", needs="manual:要宠物站在键盘上面的主题（先跑 MN-34，uat-pet-above.theme 留在下载里），在按键字符和快捷键的宠物卡片上手工设轻点、全部恢复默认、↶")(lambda d: None)
 case("ST-247", needs="manual:主题制作网页；在电脑浏览器上手工看宠物面板「站在键盘上面」的三行（存盘规则由 pet.test.mjs 查）")(lambda d: None)
+
+
+@case("ST-267", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页")
+def st267(d):
+    with tempfile.TemporaryDirectory() as tmp:
+        def pack(name, bad=None):
+            p = os.path.join(tmp, name)
+            with zipfile.ZipFile(p, "w") as z:
+                for n in sorted(os.listdir(SOUNDS_ICONS)):
+                    if n == "theme.xml" or n.endswith((".svg", ".wav", ".ogg")) or n == "backspace.mp3":
+                        z.write(os.path.join(SOUNDS_ICONS, "bad", bad) if bad and n == "backspace.svg" else os.path.join(SOUNDS_ICONS, n), n)
+            return p
+        d.themes_page()
+        title, refused = d.import_theme(pack("uat-bad.theme", "no-fill.svg"))
+        check(not title and "backspace" in refused, f"坏图标的主题：「{title}」「{refused}」")
+        title, _ = d.import_theme(pack("uat-good.theme"))
+    check(title == "导入主题 uat-sounds-icons？", f"确认框「{title}」")
+    d._tap_node("theme-sheet-ok")
+    own = "user:uat-sounds-icons"
+    d._await(f"theme-{own}", "导入的主题")
+    check(sum(c.startswith("user:") for c in d.theme_cards()) == 1, f"主题 {d.theme_cards()}")
+    time.sleep(2)
+    d._tap_node(f"theme-{own}")
+    time.sleep(1)
+    d.leave_themes()
+    d._await("keyboard", "键盘", 10)
+    time.sleep(1)
+    im = d.shot().convert("RGB")
+    # the star on the space key, a red circle no other theme has
+    reds = sum(1 for r, g, b in im.crop((0, im.height * 3 // 4, im.width, im.height)).getdata() if r > g + 50 and r > b + 50)
+    check(reds > 10, f"空格上没有星（{reds} 个红点）")
+    d.themes_page()
+    d.delete_theme(own)
+    check(own not in d.theme_cards(), "删掉后还在列表里")
+    return f"坏的：「{refused}」；好的画出来了（{reds} 个红点），删掉了"
+
+
+@case("ST-281", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页")
+def st281(d):
+    nord = open(os.path.join(SOUNDS_ICONS, "theme.xml"), encoding="utf-8").read()
+    with tempfile.TemporaryDirectory() as tmp:
+        def made(name, entries):
+            p = os.path.join(tmp, name)
+            with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+                for n, data in entries:
+                    z.writestr(n, data)
+            return p
+        font = nord.replace('name="uat-sounds-icons"', 'name="uat-evil-font"').replace(
+            "<style ", '<font name="hand" src="hand.ttf"/>\n  <style ', 1).replace('font="system"', 'font="hand"', 1)
+        files = [(n, open(os.path.join(SOUNDS_ICONS, n), "rb").read()) for n in sorted(os.listdir(SOUNDS_ICONS))
+                 if n != "theme.xml" and os.path.isfile(os.path.join(SOUNDS_ICONS, n)) and not n.endswith(".md")]
+        # each refused for its own fault, by the words that name it
+        evil = [
+            ("路径", "损坏", made("uat-evil-path.theme", [("theme.xml", nord), ("../../evil.txt", "x")] + files)),
+            ("字体", "hand.ttf", made("uat-evil-font.theme", [("theme.xml", font), ("hand.ttf", os.urandom(4096))] + files)),
+            ("炸弹", "超过", made("uat-evil-bomb.theme", [("theme.xml", nord), ("zero.png", b"\0" * (300 << 20))] + files)),
+            ("不是主题", "theme.xml", made("uat-evil-name.theme", [("readme.txt", "x")])),
+        ]
+        d.themes_page()
+        said = []
+        for what, why, f in evil:
+            title, refused = d.import_theme(f)
+            check(not title and why in refused, f"{what}：「{title}」「{refused}」")
+            said.append(f"{what}「{refused}」")
+        check(not any(c.startswith("user:") for c in d.theme_cards()), f"列表里多了 {d.theme_cards()}")
+        d.leave_themes()
+        d._await("keyboard", "键盘", 10)
+    return "；".join(said)
+
+
+@case("ST-275", platforms="harmony", needs="harmony:鸿蒙的开源软件许可页")
+def st275(d):
+    def texts():
+        return [t for t in _layout_texts(d.hdc.layout()) if t]
+
+    def swipe():
+        d.hdc.sh("uitest uiInput swipe 600 2000 600 900 2000")
+        time.sleep(0.6)
+
+    d._home()
+    d._tap_node("open-settings")
+    for _ in range(20):
+        if d._node("settings-about"):
+            break
+        swipe()
+    d._tap_node("settings-about")
+    d._tap_node("about-licenses")
+    d._await("licenses", "开源软件许可页", 10)
+    chaizi = "拆字数据：开放词典《汉语拆字字典》kfcd/chaizi，本项目给部件注音"
+    seen, opened = [], False
+    for _ in range(40):
+        seen += (now := texts())
+        if chaizi in now and not opened:
+            d._click(*_middle(_layout_text(d.hdc.layout(), chaizi)["bounds"]))
+            d._await("licence-text", "许可全文", 10)
+            text = " ".join(texts())
+            check("Creative Commons" in text and "CC-BY-3.0" in text, f"拆字数据的许可：{text[:200]}")
+            d.hdc.sh("uitest uiInput keyEvent Back")
+            time.sleep(0.8)
+            check(chaizi in texts(), "返回后不在列表原来的位置")
+            opened = True
+        if "Rust 标准库" in now:
+            break
+        swipe()
+    missing = [w for w in ("emoji-test.txt", "cnchar", "Make Me a Hanzi", "microsoft/onnxruntime:", "napi-ohos:", "Rust 标准库")
+               if not any(w in t for t in seen)]
+    check(opened and not missing, f"没有列出 {missing or chaizi}")
+    return f"列表到底，共 {len(set(seen))} 行字；拆字数据的许可全文打得开"

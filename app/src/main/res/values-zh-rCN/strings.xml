@@ -545,7 +545,7 @@
     <string name="learning_cleared">已清掉</string>
     <string name="learning_not_done">候选已经变了，没做</string>
     <string name="learning_clear_failed">没清掉，再试一次</string>
-    <string name="learning_clear_failed_not_saving">没清掉：学到的词现在存不下，重启键盘后再清</string>
+    <string name="learning_clear_failed_not_saving">没清掉：学习记录现在改不了，重启键盘后再清</string>
     <string name="learning_clear_recent_title">清掉%1$s学到的？</string>
     <string name="learning_no_predict_entry">不再联想的搭配：%1$d 个 ›</string>
     <string name="my_words_table_blocked">码表里按码屏蔽的</string>
@@ -691,7 +691,11 @@
     <string name="learning_restore_confirm_undated">把这份备份（%1$s）和手机上学到的合并？次数取两边较大的；固定、屏蔽、首选冲突时以手机上的为准。恢复前会先另存一份现在的，后悔了可以退回。</string>
     <string name="learning_backup_delete_confirm">删除 %1$s 的备份（%2$s）？删了不能找回。</string>
     <string name="learning_try_again">没做成，再试一次</string>
-    <string name="learning_try_again_not_saving">没做成：学到的词现在存不下，重启键盘后再试</string>
+    <string name="learning_try_again_not_saving">没做成：学习记录现在改不了，重启键盘后再试</string>
+    <string name="learning_change_refused">没改成：现在存不下，清出一些存储空间后再试</string>
+    <string name="learning_change_refused_not_saving">没改成：学习记录现在改不了，重启键盘后再试</string>
+    <string name="learning_edit_refused">没改成：现在存不下，新旧两个词都还在；清出一些存储空间后删掉不要的那个</string>
+    <string name="learning_not_all_saved">没全存下：清出一些存储空间后再试一次</string>
     <string name="learning_reverted">已退回恢复前</string>
     <string name="learning_backup_this_install">这次安装存的</string>
     <string name="learning_backup_elsewhere">别处来的</string>
@@ -700,6 +704,7 @@
     <string name="learning_revert">退回恢复前</string>
     <string name="learning_revert_summary">整份换回上次恢复前的样子</string>
     <string name="learning_revert_confirm">最近一次恢复以后学到的、加的、删的、固定、屏蔽都会回到那次恢复前（更早的恢复不退）。继续吗？</string>
+    <string name="learning_revert_confirm_dated">退回到 %1$s 那次恢复之前：那以后学到的、加的、删的、固定、屏蔽都会回到当时的样子（更早的恢复不退）。继续吗？</string>
     <string name="learning_save_copy">另存一份到看得见的文件夹</string>
     <string name="learning_save_copy_summary">卸载输入法后也还在</string>
     <string name="learning_save_copy_warning">另存的文件，用这台手机的人都能拷走，里面有你常打的字。继续吗？</string>

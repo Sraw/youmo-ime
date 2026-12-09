@@ -1,0 +1,698 @@
+//! The user's layouts for Swift: 布局's page (`youmo_board::layout_page`) over the App Group's `layouts/<id>.xml`, and
+//! those the keyboard draws. The files are from anyone.
+
+use crate::scene::{SceneLayout, SceneTheme};
+use crate::settings_door::SettingValue;
+use crate::{TypingError, failed};
+use std::collections::HashMap;
+use std::fs;
+use std::io::{self, ErrorKind, Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::UNIX_EPOCH;
+use youmo_board::custom_layouts::{MAX_LAYOUTS, valid_id};
+use youmo_board::im_keyboards::{self, Chosen, ImKeyboard, Layout};
+use youmo_board::layout_page::{self as page, Ask, Change, Entry, Here, Opened, Page, Puts, Settings};
+use youmo_board::number_pad::NumberPad;
+use youmo_board::panel_layouts::{self, Panel};
+use youmo_engine::runtime::im;
+use youmo_engine::runtime::settings::EngineSettings;
+use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
+use youmo_scene::layout::{pack_layouts, user};
+use youmo_scene::wire::{self, LayoutText};
+use youmo_themes::APP_VERSION;
+use youmo_themes::guard::{self, Guard};
+
+/// The guard's files' name: a layout that ended the keyboard twice in a row is not drawn until the user was told.
+const GUARD: &str = "layout";
+
+const HERE: Here = Here {
+    keyboard: "iPhone 键盘",
+    has: |slot, k| k == ImKeyboard::Full || (k == ImKeyboard::NineKeys && slot == im::PINYIN),
+    acts,
+    lacks: &[
+        ("backspace", "没有 ⌫：删不了字，打拼音时打错的字母去不掉"),
+        ("lang", "没有地球键：换不了输入法"),
+        ("lang-no-space", "没有地球键：换不了输入法；也没有空格"),
+    ],
+};
+
+/// What SceneView does of a key it has no name for.
+fn acts(gesture: &str, action: &str) -> bool {
+    let text = action.starts_with("commit:") || action.chars().count() == 1;
+    match gesture {
+        "send" => {
+            text || action.starts_with("layout:")
+                || action.starts_with("sym:KP_")
+                || ["lang", "caps", "caps:lock", "panel-lock", "panel-back", "sym:BackSpace", "sym:space", "sym:Return"]
+                    .contains(&action)
+        }
+        "swipe-up" => text,
+        "double-tap" => action == "caps:lock",
+        _ => false,
+    }
+}
+
+fn set_of(stored: &HashMap<String, SettingValue>) -> (Settings, &'static str) {
+    let text = |k: &str| match stored.get(k) {
+        Some(SettingValue::Text { text }) => Some(text.clone()),
+        _ => None,
+    };
+    let set = page::KEYS.iter().filter_map(|k| Some((k.to_string(), text(k)?))).collect();
+    let mut engine = EngineSettings::default();
+    if let Some(scheme) = text("ShuangpinProfile") {
+        engine.shuangpin = scheme;
+    }
+    (set, engine.scheme_name())
+}
+
+fn dir(home: &Path) -> PathBuf {
+    home.join("layouts")
+}
+
+fn file(home: &Path, id: &str) -> PathBuf {
+    dir(home).join(format!("{id}.xml"))
+}
+
+fn stamp(m: &fs::Metadata) -> String {
+    let at = m.modified().ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis());
+    format!("{at}-{}", m.len())
+}
+
+/// None: not there. One too big or not text reads as a file with nothing in it.
+fn entry(home: &Path, id: &str) -> Option<Entry> {
+    let path = file(home, id);
+    let read = || -> io::Result<(String, String)> {
+        let f = fs::File::open(&path)?;
+        let stamp = stamp(&f.metadata()?);
+        let mut bytes = Vec::new();
+        f.take(pack_layouts::MAX_BYTES as u64 + 1).read_to_end(&mut bytes)?;
+        if bytes.len() > pack_layouts::MAX_BYTES {
+            bytes.clear();
+        }
+        Ok((String::from_utf8(bytes).unwrap_or_default(), stamp))
+    };
+    match read() {
+        Ok((text, stamp)) => Some(Entry::of(id, Some(text), &stamp, APP_VERSION)),
+        Err(e) if e.kind() == ErrorKind::NotFound => None,
+        Err(_) => Some(Entry::of(id, None, "", APP_VERSION)),
+    }
+}
+
+fn ids(home: &Path) -> io::Result<Vec<String>> {
+    let files = match fs::read_dir(dir(home)) {
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
+        files => files?,
+    };
+    let mut out = Vec::new();
+    for f in files {
+        let name = f?.file_name().to_string_lossy().into_owned();
+        out.extend(name.strip_suffix(".xml").filter(|id| valid_id(id)).map(String::from));
+    }
+    Ok(out)
+}
+
+// whole or not at all: the keyboard reads it
+fn write(home: &Path, id: &str, text: &str) -> io::Result<()> {
+    if !valid_id(id) {
+        return Err(ErrorKind::InvalidInput.into());
+    }
+    fs::create_dir_all(dir(home))?;
+    let new = dir(home).join(".saving");
+    let mut f = fs::File::create(&new)?;
+    f.write_all(text.as_bytes())?;
+    f.sync_all()?;
+    fs::rename(new, file(home, id))
+}
+
+fn io(e: io::Error) -> TypingError {
+    failed(youmo_themes::said::io(&e))
+}
+
+/// A setting to store.
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct LayoutPut {
+    pub key: String,
+    pub value: String,
+}
+
+fn puts(p: Puts) -> Vec<LayoutPut> {
+    p.into_iter().map(|(key, value)| LayoutPut { key: key.into(), value }).collect()
+}
+
+/// What to store after a change, in order, and what to say.
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct LayoutChange {
+    pub puts: Vec<LayoutPut>,
+    pub said: String,
+}
+
+impl From<Change> for LayoutChange {
+    fn from(c: Change) -> Self {
+        LayoutChange { puts: puts(c.puts), said: c.said }
+    }
+}
+
+/// A thumbnail's key: its sides as shares of the board.
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct LayoutCell {
+    pub left: f64,
+    pub top: f64,
+    pub right: f64,
+    pub bottom: f64,
+    /// letter, space, enter or function
+    pub kind: String,
+}
+
+/// A card of the page; [panel]: `number`, `symbols`, or empty for the letters.
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct LayoutCard {
+    pub id: String,
+    pub name: String,
+    pub own: bool,
+    pub panel: String,
+    pub used: String,
+    /// what its button says; empty for none
+    pub action: String,
+    pub cells: Vec<LayoutCell>,
+    /// its file's text where it reads
+    pub text: Option<String>,
+}
+
+/// A slot asked about in 用在….
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct LayoutSlot {
+    pub id: String,
+    pub name: String,
+    pub on: bool,
+}
+
+/// [slots] empty with a [title]: only said. [panel] not empty: yes or no, then [LayoutPage::use_panel]. [one]: yes or no
+/// of the one slot.
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct LayoutAsk {
+    pub title: String,
+    pub slots: Vec<LayoutSlot>,
+    pub panel: String,
+    pub one: bool,
+}
+
+/// An import read: [id] empty where refused.
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct LayoutOpened {
+    pub id: String,
+    pub title: String,
+    pub said: String,
+}
+
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct LayoutInfo {
+    pub title: String,
+    pub said: String,
+}
+
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct LayoutChoice {
+    pub value: String,
+    pub name: String,
+}
+
+/// An input method's 键盘: its choices and the one set.
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct LayoutChoices {
+    pub choices: Vec<LayoutChoice>,
+    pub now: String,
+}
+
+/// The files and settings as they were when it was made: one for each listing, question or change, off the main thread.
+#[derive(uniffi::Object)]
+pub struct LayoutPage {
+    home: PathBuf,
+    page: Page<'static>,
+}
+
+fn panel_of(panel: &str) -> Result<Panel, TypingError> {
+    Panel::of(Some(panel)).ok_or_else(|| failed("no such panel".into()))
+}
+
+#[uniffi::export]
+impl LayoutPage {
+    /// [stored]: the settings. Fails where the files cannot be listed: nothing is then to be changed.
+    #[uniffi::constructor]
+    pub fn new(home: String, stored: HashMap<String, SettingValue>) -> Result<Arc<Self>, TypingError> {
+        let home = PathBuf::from(home);
+        let (set, scheme) = set_of(&stored);
+        let entries = ids(&home).map_err(io)?.iter().filter_map(|id| entry(&home, id)).collect();
+        let page = Page::new(entries, set, scheme, APP_VERSION, &HERE);
+        Ok(Arc::new(LayoutPage { home, page }))
+    }
+
+    pub fn cards(&self) -> Vec<LayoutCard> {
+        let card =
+            |c: page::Card, layout: Option<&youmo_scene::layout::model::Layout>, text: Option<String>| LayoutCard {
+                cells: layout.map(user::cells).unwrap_or_default().into_iter().map(cell).collect(),
+                panel: c.panel.map_or("", Panel::family).into(),
+                id: c.id,
+                name: c.name,
+                own: c.own,
+                used: c.used,
+                action: c.action.into(),
+                text,
+            };
+        // the keyboard's own
+        let app = ["qwerty", "nine", "number", "symbols"].into_iter().filter_map(|b| {
+            let l = user::sources().layout(b)?;
+            Some(card(self.page.built_in(b, &l.name), Some(l), None))
+        });
+        let own = self.page.entries.iter().map(|e| {
+            let drawn = e.layout.as_ref().filter(|_| e.problems.is_empty());
+            card(self.page.card(e), drawn, drawn.map(|_| e.text.clone()))
+        });
+        app.chain(own).collect()
+    }
+
+    /// A picked file's bytes; nothing is stored. [theme]: told of the keys it leaves blank.
+    pub fn open(&self, bytes: Vec<u8>, theme: Option<Arc<SceneTheme>>) -> LayoutOpened {
+        let refused = |said: &str| LayoutOpened { id: String::new(), title: "导入错误".into(), said: said.into() };
+        if bytes.len() > pack_layouts::MAX_BYTES {
+            return refused("文件超过 64 KB，布局不会这么大");
+        }
+        let Ok(text) = String::from_utf8(bytes) else {
+            return refused("这个文件不是布局（不是 UTF-8 文本）");
+        };
+        match self.page.open(&text, theme.and_then(|t| wire::theme_of(&t.0)).as_ref()) {
+            Opened::Refused { title, said } => LayoutOpened { id: String::new(), title: title.into(), said },
+            Opened::Ok { id, title, said } => LayoutOpened { id, title, said },
+        }
+    }
+
+    /// What [open] took, as the user said yes to: judged again by what is there now.
+    pub fn save(&self, bytes: Vec<u8>) -> Result<LayoutChange, TypingError> {
+        let o = self.open(bytes.clone(), None);
+        let text = String::from_utf8(bytes).map_err(|_| failed(o.said.clone()))?;
+        if o.id.is_empty() {
+            return Err(failed(o.said));
+        }
+        write(&self.home, &o.id, &text).map_err(io)?;
+        Ok(self.page.saved(&o.id, &text).into())
+    }
+
+    /// Where to use [id]; [imported]: just now.
+    pub fn ask(&self, id: String, imported: bool) -> LayoutAsk {
+        let ask = |title, slots, panel: &str, one| LayoutAsk { title, slots, panel: panel.into(), one };
+        let slot = |id: &str, name: &str, on| LayoutSlot { id: id.into(), name: name.into(), on };
+        match self.page.ask(&id, imported) {
+            Ask::Nothing(said) => ask(said, vec![], "", false),
+            Ask::Panel { panel, said } => ask(said, vec![], panel.family(), false),
+            Ask::One { slot: s, said } => ask(said, vec![slot(s, "", false)], "", true),
+            Ask::Many { title, slots } => {
+                ask(title, slots.into_iter().map(|(s, n, on)| slot(s, n, on)).collect(), "", false)
+            }
+        }
+    }
+
+    pub fn ticked(&self, id: String, asked: Vec<String>, ticked: Vec<String>, imported: bool) -> Vec<LayoutPut> {
+        let asked: Vec<&str> = asked.iter().map(String::as_str).collect();
+        let ticked: Vec<&str> = ticked.iter().map(String::as_str).collect();
+        puts(self.page.ticked(&id, &asked, &ticked, imported))
+    }
+
+    /// [id] empty: the app's.
+    pub fn use_panel(&self, panel: String, id: String) -> Result<LayoutChange, TypingError> {
+        Ok(self.page.use_panel(panel_of(&panel)?, &id).into())
+    }
+
+    pub fn info(&self, id: String) -> LayoutInfo {
+        let (title, said) = self.page.info(&id);
+        LayoutInfo { title, said }
+    }
+
+    pub fn export_name(&self, id: String) -> String {
+        page::export_name(self.page.entry(&id).map_or(&id, Entry::name))
+    }
+
+    pub fn delete_asked(&self, id: String) -> String {
+        self.page.delete_asked(&id)
+    }
+
+    pub fn delete(&self, id: String) -> Result<Vec<LayoutPut>, TypingError> {
+        if !valid_id(&id) {
+            return Err(failed("没有这个布局".into()));
+        }
+        match fs::remove_file(file(&self.home, &id)) {
+            Err(e) if e.kind() != ErrorKind::NotFound => return Err(io(e)),
+            _ => {}
+        }
+        Ok(puts(self.page.deleted(&id)))
+    }
+
+    /// A theme's own boards (`youmo_themes::Made`, by id and text) made the user's, unasked: the ids kept, those that do
+    /// not read or have no room left out. Used nowhere until the user does.
+    pub fn take(&self, made: HashMap<String, String>) -> Result<Vec<String>, TypingError> {
+        let mut room = MAX_LAYOUTS.saturating_sub(self.page.entries.len());
+        let mut made: Vec<_> = made.into_iter().collect();
+        made.sort();
+        let mut kept = Vec::new();
+        for (id, text) in made {
+            let anew = self.page.entry(&id).is_none();
+            let reads = text.len() <= pack_layouts::MAX_BYTES
+                && valid_id(&id)
+                && Entry::of(&id, Some(text.clone()), "", APP_VERSION).choice.is_some_and(|c| c.drawn);
+            if !reads || (anew && room == 0) {
+                continue;
+            }
+            write(&self.home, &id, &text).map_err(io)?;
+            room -= usize::from(anew);
+            kept.push(id);
+        }
+        Ok(kept)
+    }
+
+    /// Nil where there is nothing to choose.
+    pub fn keyboards(&self, im: String) -> Option<LayoutChoices> {
+        let (all, now) = self.page.keyboards(&im)?;
+        let choices = all.into_iter().map(|(value, name)| LayoutChoice { value, name }).collect();
+        Some(LayoutChoices { choices, now })
+    }
+
+    pub fn choose(&self, im: String, value: String) -> Vec<LayoutPut> {
+        puts(self.page.choose(&im, &value))
+    }
+
+    /// The layouts the keyboard ended drawing, twice in a row each; none for those imported anew or deleted since.
+    pub fn ended(&self) -> Option<LayoutsEnded> {
+        let now = |k: &String| {
+            let id = guard::name_of(k);
+            fs::metadata(file(&self.home, id)).map_or_else(|e| e.kind() != ErrorKind::NotFound, |m| *k == key(id, &m))
+        };
+        let (keys, gone): (Vec<String>, Vec<String>) = guard::stopped(&self.home, GUARD).into_iter().partition(now);
+        if !gone.is_empty() {
+            _ = guard::settle(&self.home, GUARD, &gone);
+        }
+        if keys.is_empty() {
+            return None;
+        }
+        let name = |k: &String| page::short(self.page.entry(guard::name_of(k)).map_or(guard::name_of(k), Entry::name));
+        let names = keys.iter().map(name).collect::<Vec<_>>().join("、");
+        Some(LayoutsEnded { said: format!("布局 {names} 上次显示时出错，已换回内置的"), keys })
+    }
+
+    /// The user was told of [keys]: the settings go back, and the layouts may be chosen again once they are stored.
+    pub fn settle(&self, keys: Vec<String>) -> Vec<LayoutPut> {
+        keys.iter().flat_map(|k| puts(self.page.left(guard::name_of(k)))).collect()
+    }
+}
+
+/// What to say of the layouts [keys] name.
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct LayoutsEnded {
+    pub said: String,
+    pub keys: Vec<String>,
+}
+
+/// Whether the keyboard ended drawing any: [LayoutPage::ended] without reading the layouts.
+#[uniffi::export]
+pub fn layouts_stopped(home: String) -> bool {
+    !guard::stopped(Path::new(&home), GUARD).is_empty()
+}
+
+/// After [LayoutPage::settle]'s are stored.
+#[uniffi::export]
+pub fn layouts_settled(home: String, keys: Vec<String>) {
+    _ = guard::settle(Path::new(&home), GUARD, &keys);
+}
+
+// [id]'s file as it is now
+fn key(id: &str, m: &fs::Metadata) -> String {
+    format!("{id}@{}", stamp(m))
+}
+
+fn cell(c: user::Cell) -> LayoutCell {
+    let b = c.bounds;
+    LayoutCell { left: b.left, top: b.top, right: b.right, bottom: b.bottom, kind: c.kind.into() }
+}
+
+/// A file of the user's, to draw as the keyboard does.
+#[uniffi::export]
+pub fn user_scene_layout(text: String) -> Arc<SceneLayout> {
+    Arc::new(SceneLayout(LayoutText::user(text)))
+}
+
+/// A scroll column's built-in items, an address's or an email's field's own.
+#[uniffi::export]
+pub fn scroll_items(list: Option<String>, field: String) -> Vec<String> {
+    let of = if [scroll_defaults::URL, scroll_defaults::EMAIL].contains(&field.as_str()) { Some(field) } else { list };
+    let list = of.unwrap_or_else(|| scroll_defaults::NINE.into());
+    let list = if scroll_defaults::MERGED.contains(&list.as_str()) { scroll_defaults::NUMBER } else { &list };
+    let text = |i: ScrollItem| match i {
+        ScrollItem::Text { text, .. } => Some(text),
+        ScrollItem::Command(_) => None,
+    };
+    scroll_defaults::of(list).unwrap_or_default().into_iter().filter_map(text).collect()
+}
+
+/// A layout drawn in place of the app's [board]; [key] another once its file is.
+#[derive(uniffi::Record, Clone)]
+pub struct DrawnLayout {
+    pub key: String,
+    pub layout: Arc<SceneLayout>,
+}
+
+struct Kept {
+    entry: Entry,
+    drawn: DrawnLayout,
+}
+
+struct Shown {
+    guard: Guard,
+    // by id, each file read once while it is as it was
+    kept: HashMap<String, Kept>,
+    chosen: Chosen,
+    panels: Vec<(Panel, String)>,
+    scheme: &'static str,
+}
+
+/// The layouts the keyboard draws as chosen, one for its process.
+#[derive(uniffi::Object)]
+pub struct ChosenLayouts {
+    home: PathBuf,
+    inner: Mutex<Shown>,
+}
+
+impl Shown {
+    // a file not readable for now: as last read
+    fn read(&mut self, home: &Path, id: &str, stopped: &[String]) {
+        let now = match fs::metadata(file(home, id)) {
+            Ok(m) => key(id, &m),
+            Err(e) if e.kind() == ErrorKind::NotFound => {
+                self.kept.remove(id);
+                return;
+            }
+            Err(_) => return,
+        };
+        if stopped.contains(&now) {
+            self.kept.remove(id);
+            return;
+        }
+        if self.kept.get(id).is_some_and(|k| k.drawn.key == now) {
+            return;
+        }
+        // an end from here on is its doing
+        // a layout is trusted both ways at once, not each way of the screen apart as a theme is
+        self.guard.begin(&now, false);
+        if let Some(entry) = entry(home, id).filter(|e| !e.waits) {
+            let layout = Arc::new(SceneLayout(LayoutText::user(entry.text.clone())));
+            self.kept.insert(id.into(), Kept { entry, drawn: DrawnLayout { key: now, layout } });
+        }
+        self.guard.hidden();
+    }
+
+    fn drawn(&self, id: &str) -> Option<DrawnLayout> {
+        self.kept.get(id).map(|k| k.drawn.clone())
+    }
+}
+
+impl ChosenLayouts {
+    fn held<T>(&self, f: impl FnOnce(&mut Shown) -> T) -> T {
+        f(&mut self.inner.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+}
+
+#[uniffi::export]
+impl ChosenLayouts {
+    /// As the keyboard's process starts.
+    #[uniffi::constructor]
+    pub fn new(home: String) -> Arc<Self> {
+        let home = PathBuf::from(home);
+        let inner = Shown {
+            guard: Guard::new(&home, GUARD, guard::KEYBOARD_MOST),
+            kept: HashMap::new(),
+            chosen: Chosen::default(),
+            panels: Vec::new(),
+            scheme: "",
+        };
+        Arc::new(ChosenLayouts { home, inner: Mutex::new(inner) })
+    }
+
+    /// A field starts: the settings and the files as they are now. With no layout chosen no file is touched.
+    pub fn choose(&self, stored: HashMap<String, SettingValue>) {
+        let (set, scheme) = set_of(&stored);
+        self.held(|s| {
+            let panels = page::panels(&set);
+            let mut ids: Vec<String> = page::chosen(&set, |_| None)
+                .layouts
+                .into_iter()
+                .map(|(_, id)| id)
+                .chain(panels.iter().map(|(_, id)| id.clone()))
+                .filter(|id| valid_id(id))
+                .collect();
+            ids.sort();
+            ids.dedup();
+            s.kept.retain(|id, _| ids.contains(id));
+            let stopped = if ids.is_empty() { Vec::new() } else { guard::stopped(&self.home, GUARD) };
+            for id in &ids {
+                s.read(&self.home, id, &stopped);
+            }
+            s.chosen = page::chosen(&set, |id| s.kept.get(id)?.entry.choice.clone());
+            (s.panels, s.scheme) = (panels, scheme);
+        });
+    }
+
+    /// Whether pinyin is typed by the nine keys, the app's or the user's.
+    pub fn nine(&self) -> bool {
+        self.held(|s| im_keyboards::shown(im::PINYIN, &s.chosen, s.scheme, false).layout == Layout::PinyinNine)
+    }
+
+    /// The user's layout for [board] (`Text`, `Nine`, `Number`, `Symbol`) typed on by [im]; nil: the app's.
+    pub fn drawn(&self, board: String, im: String) -> Option<DrawnLayout> {
+        self.held(|s| {
+            let panel = match board.as_str() {
+                "Number" => Some(Panel::Number),
+                "Symbol" => Some(Panel::Symbols),
+                _ => None,
+            };
+            if let Some(p) = panel {
+                let id = &s.panels.iter().find(|(q, _)| *q == p)?.1;
+                let c = panel_layouts::drawn(p, s.kept.get(id)?.entry.choice.as_ref())?;
+                return s.drawn(id).filter(|_| p != Panel::Number || panel_layouts::draws(Some(c), NumberPad::Full));
+            }
+            let c = im_keyboards::shown(&im, &s.chosen, s.scheme, false).custom?;
+            let family = if board == "Nine" { "nine" } else { "letters" };
+            s.drawn(&c.id).filter(|_| c.family == family && HERE.types(im_keyboards::slot(&im), c, s.scheme))
+        })
+    }
+
+    /// Before the layout [key] is drawn; whether its first frame is to be waited for, then [drew].
+    pub fn begin(&self, key: String) -> bool {
+        self.held(|s| s.guard.begin(&key, false))
+    }
+
+    pub fn drew(&self) {
+        self.held(|s| s.guard.drew());
+    }
+
+    /// The keyboard hidden, or the app's board shown, before that.
+    pub fn hidden(&self) -> bool {
+        self.held(|s| s.guard.hidden())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn example(id: &str) -> Vec<u8> {
+        fs::read(format!("{}/../../../web/theme-maker/examples/layouts/{id}.layout", env!("CARGO_MANIFEST_DIR")))
+            .unwrap()
+    }
+
+    type Stored = HashMap<String, SettingValue>;
+
+    fn put(stored: &mut Stored, puts: Vec<LayoutPut>) {
+        stored.extend(puts.into_iter().map(|p| (p.key, SettingValue::Text { text: p.value })));
+    }
+
+    #[test]
+    fn a_layout_imported_is_drawn_once_chosen_and_the_apps_once_it_does_not_read() {
+        let d = tempfile::tempdir().unwrap();
+        let home = || d.path().to_string_lossy().into_owned();
+        let mut stored = Stored::new();
+        let page = |s: &Stored| LayoutPage::new(home(), s.clone()).unwrap();
+        assert_eq!(page(&stored).open(example("azerty"), None).id, "azerty");
+        assert_eq!(page(&stored).open(vec![0xff; 9], None).said, "这个文件不是布局（不是 UTF-8 文本）");
+        assert_eq!(page(&stored).open(vec![b' '; 65537], None).said, "文件超过 64 KB，布局不会这么大");
+        for (id, panel) in [("azerty", false), ("big-number", true)] {
+            let saved = page(&stored).save(example(id)).unwrap().puts;
+            put(&mut stored, saved);
+            let p = page(&stored);
+            let more = if panel {
+                p.use_panel("number".into(), id.into()).unwrap().puts
+            } else {
+                let asked: Vec<String> = p.ask(id.into(), true).slots.into_iter().map(|s| s.id).collect();
+                p.ticked(id.into(), asked, vec![im::PINYIN.into()], true)
+            };
+            put(&mut stored, more);
+        }
+        assert!(page(&stored).save(b"<keyboard".to_vec()).is_err());
+
+        let k = ChosenLayouts::new(home());
+        let drawn = |board: &str, im: &str| k.drawn(board.into(), im.into()).map(|d| d.key);
+        k.choose(stored.clone());
+        let first = drawn("Text", im::PINYIN).unwrap();
+        assert!(first.starts_with("azerty@") && drawn("Number", im::ENGLISH).is_some() && !k.nine());
+        assert!(drawn("Text", im::ENGLISH).is_none() && drawn("Symbol", im::PINYIN).is_none());
+        k.choose(stored.clone());
+        assert_eq!(drawn("Text", im::PINYIN), Some(first.clone()));
+
+        // ended twice as it was drawn
+        for _ in 0..2 {
+            let dies = ChosenLayouts::new(home());
+            dies.choose(stored.clone());
+            assert!(dies.begin(first.clone()));
+        }
+        let k = ChosenLayouts::new(home());
+        k.choose(stored.clone());
+        assert!(k.drawn("Text".into(), im::PINYIN.into()).is_none());
+        let ended = page(&stored).ended().unwrap();
+        assert!(ended.said.contains("上次显示时出错") && ended.keys == [first.clone()] && layouts_stopped(home()));
+        // one imported anew is not the one that ended
+        let stopped = d.path().join("layout-stopped");
+        fs::write(&stopped, format!("azerty@0\n{first}\n")).unwrap();
+        assert_eq!(page(&stored).ended(), Some(ended.clone()));
+        assert_eq!(fs::read_to_string(&stopped).unwrap().trim(), first);
+        let back = page(&stored).settle(ended.keys.clone());
+        assert_eq!(back, [LayoutPut { key: "pinyin_keyboard".into(), value: "Full".into() }]);
+        layouts_settled(home(), ended.keys);
+        assert!(page(&stored).ended().is_none() && !layouts_stopped(home()));
+        k.choose(stored.clone());
+        assert!(k.drawn("Text".into(), im::PINYIN.into()).is_some());
+
+        fs::write(d.path().join("layouts/azerty.xml"), "<keyboard").unwrap();
+        k.choose(stored.clone());
+        assert!(k.drawn("Text".into(), im::PINYIN.into()).is_none() && !k.nine());
+        let cards = page(&stored).cards();
+        assert_eq!(cards.iter().filter(|c| c.own).map(|c| c.text.is_some()).collect::<Vec<_>>(), [false, true]);
+        let gone = page(&stored).delete("azerty".into()).unwrap();
+        put(&mut stored, gone);
+        assert!(!d.path().join("layouts/azerty.xml").exists());
+        assert!(page(&stored).delete("../azerty".into()).is_err());
+    }
+
+    #[test]
+    fn a_themes_boards_are_taken_where_they_read() {
+        let d = tempfile::tempdir().unwrap();
+        let page = LayoutPage::new(d.path().to_string_lossy().into_owned(), Stored::new()).unwrap();
+        let text = String::from_utf8(example("azerty")).unwrap();
+        let made = [("azerty", text.as_str()), ("other", &text), ("../x", &text), ("bad", "<a")];
+        let made = made.map(|(id, t)| (id.to_string(), t.to_string())).into();
+        assert_eq!(page.take(made).unwrap(), ["azerty"]);
+        assert!(d.path().join("layouts/azerty.xml").exists());
+    }
+
+    #[test]
+    fn a_columns_items_are_the_lists_or_the_fields() {
+        assert_eq!(scroll_items(Some("phone".into()), "text".into())[0], "+");
+        assert_eq!(scroll_items(None, "text".into())[0], ",");
+        assert_eq!(scroll_items(Some("number".into()), "email".into())[0], "@");
+    }
+}

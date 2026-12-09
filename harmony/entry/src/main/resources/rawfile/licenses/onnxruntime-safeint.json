@@ -1,0 +1,11 @@
+{
+    "uniqueId": "dcleblanc/SafeInt",
+    "artifactVersion": "3.0.28",
+    "description": "built into handwriting's onnxruntime",
+    "name": "dcleblanc/SafeInt",
+    "website": "https://github.com/dcleblanc/SafeInt/blob/3.0.28/LICENSE",
+    "tag": "native",
+    "licenses": [
+        "MIT"
+    ]
+}

@@ -1,0 +1,107 @@
+import XCTest
+
+/// A field's traits (FieldTraits.swift) and the document proxy left alone while UIKit changes it (ProxyTurn.swift).
+final class FieldTests: XCTestCase {
+    private final class Silent: NSObject, UITextInputTraits {}
+
+    func testAFieldThatAnswersNothingIsPlainAndNotLearnedFrom() {
+        let t = FieldTraits(Silent())
+        XCTAssertFalse(t.learned)
+        XCTAssertFalse(t.password, "every input method still types there")
+        XCTAssertNil(t.content)
+        XCTAssertEqual([t.keyboard.rawValue, t.returnKey.rawValue, t.capitals.rawValue], [0, 0, 0])
+        XCTAssertEqual(t.kind, "text")
+        XCTAssertTrue(t.corrects)
+        XCTAssertFalse(t.number)
+    }
+
+    func testAFieldIsAsItSays() {
+        let f = UITextField()
+        XCTAssertTrue(FieldTraits(f).learned)
+        f.isSecureTextEntry = true
+        XCTAssertFalse(FieldTraits(f).learned)
+        f.isSecureTextEntry = false
+        for c in [UITextContentType.username, .password, .newPassword, .oneTimeCode, .creditCardNumber] {
+            f.textContentType = c
+            XCTAssertFalse(FieldTraits(f).learned, c.rawValue)
+        }
+        f.textContentType = .name
+        f.keyboardType = .emailAddress
+        XCTAssertTrue(FieldTraits(f).learned)
+        XCTAssertEqual(FieldTraits(f).kind, "email")
+        XCTAssertFalse(FieldTraits(f).password)
+    }
+
+    func testACodeDoesNotStartWithACapital() {
+        let f = UITextField()
+        XCTAssertEqual(FieldTraits(f).starts, .sentences)
+        for c in [UITextContentType.username, .password, .newPassword, .oneTimeCode] {
+            f.textContentType = c
+            XCTAssertEqual(FieldTraits(f).starts, UITextAutocapitalizationType.none, c.rawValue)
+        }
+        f.autocapitalizationType = .allCharacters
+        XCTAssertEqual(FieldTraits(f).starts, .allCharacters, "asked for")
+        for k in [UIKeyboardType.URL, .emailAddress] {
+            let f = UITextField()
+            f.keyboardType = k
+            XCTAssertEqual(FieldTraits(f).starts, UITextAutocapitalizationType.none)
+        }
+    }
+
+    func testWhatAsksTheProxyWaitsInOrder() {
+        let turn = ProxyTurn()
+        var did: [Int] = []
+        turn.run { did.append(1) }
+        turn.willChange()
+        turn.run { did.append(2); turn.run { did.append(4) } }
+        turn.run { did.append(3) }
+        XCTAssertEqual(did, [1])
+        turn.didChange()
+        XCTAssertEqual(did, [1], "the app's news first")
+        turn.goOn()
+        XCTAssertEqual(did, [1, 2, 3, 4])
+        turn.run { did.append(5) }
+        XCTAssertEqual(did.last, 5)
+    }
+
+    func testWhatWaitedForAFieldNowGoneIsNotDone() {
+        let turn = ProxyTurn()
+        var did: [Int] = []
+        turn.willChange()
+        turn.run { did.append(1) }
+        turn.run(.backspace) { did.append(2) }
+        turn.run(.key) { did.append(3) }
+        turn.drop([.backspace])
+        turn.didChange()
+        turn.goOn()
+        XCTAssertEqual(did, [1, 3])
+    }
+
+    func testAChangeThatNeverEndsLosesNoKey() {
+        let turn = ProxyTurn(patience: 0.05)
+        let typed = expectation(description: "typed")
+        turn.willChange()
+        turn.run { typed.fulfill() }
+        wait(for: [typed], timeout: 2)
+        XCTAssertFalse(turn.changing)
+    }
+
+    func testAChangeThatNeverEndsLooksForAnotherFieldBeforeTheKeys() {
+        let turn = ProxyTurn(patience: 0.05)
+        let done = expectation(description: "done")
+        var order: [String] = []
+        // as the controller does on another field: the ⌫ for the last one not done in it
+        turn.lateChange = {
+            order.append("looked")
+            turn.drop([.backspace])
+        }
+        turn.willChange()
+        turn.run(.backspace) { order.append("backspace") }
+        turn.run(.key) {
+            order.append("key")
+            done.fulfill()
+        }
+        wait(for: [done], timeout: 2)
+        XCTAssertEqual(order, ["looked", "key"])
+    }
+}

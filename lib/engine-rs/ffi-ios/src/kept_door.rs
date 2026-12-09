@@ -1,0 +1,385 @@
+//! 快速输入 and the clipboard for Swift: `youmo-kept` through UniFFI, on the App Group's files. A failure's message is the
+//! system's, with nothing of the user's in it.
+
+use crate::{KeyReply, Keyboard, TypingError, failed};
+use std::io;
+use std::sync::{Arc, MutexGuard};
+use youmo_board::clipboard_chunks as chunks;
+use youmo_board::clipboard_pages as pages;
+use youmo_host::quickphrase_book::files;
+use youmo_kept::clips::{self, Clip, ClipCard, ClipUndo, UnfavoredClip};
+use youmo_kept::panel::{self, GivenPhrases, page};
+use youmo_kept::phrases::{self, ImportedPhrases, Phrases, QuickPhrase, QuickPhraseList, RemovedPhrase};
+
+// the texts' bytes at most: an opening holds the file, its texts and the search's copy at once, ~3 times it
+const ROOM: usize = 2 << 20;
+
+#[uniffi::remote(Record)]
+pub struct Clip {
+    pub id: i64,
+    pub text: String,
+    pub favorite: bool,
+    pub time: i64,
+}
+
+#[uniffi::remote(Record)]
+pub struct ClipCard {
+    pub id: i64,
+    pub shown: String,
+    pub time: i64,
+}
+
+#[uniffi::remote(Record)]
+pub struct ClipUndo {
+    pub clips: Vec<Clip>,
+    pub moved_at: Option<i64>,
+}
+
+#[uniffi::remote(Record)]
+pub struct UnfavoredClip {
+    pub said: String,
+    pub undo: ClipUndo,
+}
+
+#[uniffi::remote(Record)]
+pub struct QuickPhrase {
+    pub key: String,
+    pub content: String,
+    pub note: String,
+    pub folder: String,
+}
+
+#[uniffi::remote(Record)]
+pub struct QuickPhraseList {
+    pub entries: Vec<QuickPhrase>,
+    pub folders: Vec<String>,
+    pub off: Vec<String>,
+}
+
+#[uniffi::remote(Record)]
+pub struct RemovedPhrase {
+    pub entry: QuickPhrase,
+    pub index: u32,
+    pub used_at: Option<i64>,
+}
+
+#[uniffi::remote(Record)]
+pub struct ImportedPhrases {
+    pub added: u32,
+    pub duplicates: u32,
+    pub too_long: u32,
+    pub bad_key: u32,
+    pub keyless: u32,
+    pub over_limit: u32,
+}
+
+fn told<T>(done: io::Result<T>) -> Result<T, TypingError> {
+    done.map_err(|e| failed(e.to_string()))
+}
+
+/// The user's quick phrases in Android's files under [host]/data/quickphrase.d, for the app's page.
+#[derive(uniffi::Object)]
+pub struct QuickPhrases(Phrases);
+
+#[uniffi::export]
+impl QuickPhrases {
+    #[uniffi::constructor]
+    pub fn new(host: String) -> Arc<Self> {
+        Arc::new(Self(Phrases::new(&host)))
+    }
+
+    pub fn list(&self) -> Result<QuickPhraseList, TypingError> {
+        told(self.0.list())
+    }
+
+    /// False for one whose key and content are another's.
+    pub fn put(&self, old: Option<QuickPhrase>, phrase: QuickPhrase, now: i64) -> Result<bool, TypingError> {
+        told(self.0.put(old, phrase, now))
+    }
+
+    pub fn remove(&self, phrase: QuickPhrase) -> Result<Option<RemovedPhrase>, TypingError> {
+        told(self.0.remove(phrase))
+    }
+
+    /// False where one the same was added meanwhile.
+    pub fn restore(&self, removed: RemovedPhrase) -> Result<bool, TypingError> {
+        told(self.0.restore(removed))
+    }
+
+    pub fn add_folder(&self, name: String) -> Result<bool, TypingError> {
+        told(self.0.add_folder(&name))
+    }
+
+    pub fn rename_folder(&self, old: String, name: String) -> Result<bool, TypingError> {
+        told(self.0.rename_folder(&old, &name))
+    }
+
+    /// Its phrases stay, out of any folder.
+    pub fn delete_folder(&self, name: String) -> Result<bool, TypingError> {
+        told(self.0.delete_folder(&name))
+    }
+
+    pub fn import_file(&self, bytes: Vec<u8>) -> Result<ImportedPhrases, TypingError> {
+        told(self.0.import(&bytes))
+    }
+
+    pub fn export_file(&self) -> Result<String, TypingError> {
+        told(self.0.export())
+    }
+
+    pub fn set_built_in(&self, name: String, on: bool) -> Result<(), TypingError> {
+        told(self.0.set_built_in(&name, on))
+    }
+}
+
+/// What of it cannot be saved: `key`, `content` or `note`.
+#[uniffi::export]
+pub fn wrong_phrase(phrase: QuickPhrase) -> Option<String> {
+    phrases::wrong(&phrase).map(Into::into)
+}
+
+/// A note or a folder's name as the file keeps it: one line, no spaces around it.
+#[uniffi::export]
+pub fn phrase_note(text: String) -> String {
+    files::note(&text)
+}
+
+/// `reserved` or `invalid` for a name a folder cannot have.
+#[uniffi::export]
+pub fn wrong_folder(name: String) -> Option<String> {
+    let why = if files::reserved_folder(&name) { "reserved" } else { "invalid" };
+    (!files::valid_folder(&name)).then(|| why.into())
+}
+
+#[uniffi::export]
+impl Keyboard {
+    /// 快速输入 opened with the files under [host] as they are now; those it was last given where they do not read.
+    pub fn quick_phrase(&self, host: String, learning: bool) -> Result<KeyReply, TypingError> {
+        let mut phrases = self.phrases();
+        let phrases = phrases.get_or_insert_with(|| GivenPhrases::new(&host));
+        phrases.open(&mut self.typist(), learning).map(Into::into).map_err(failed)
+    }
+
+    /// Whether 快速输入 last opened with none of the user's, as they did not read.
+    pub fn phrases_unread(&self) -> bool {
+        self.phrases().as_ref().is_some_and(|p| p.unread)
+    }
+
+    /// After a key in 快速输入: when the phrase picked was last used, to be written; nil with none picked.
+    pub fn used_phrases(&self) -> Option<Arc<UsedPhrases>> {
+        let used = self.phrases().as_ref().and_then(|p| p.used(&self.typist()));
+        used.map(|u| Arc::new(UsedPhrases(u)))
+    }
+}
+
+/// Written off the main thread: the engine is not held.
+#[derive(uniffi::Object)]
+pub struct UsedPhrases(panel::UsedPhrases);
+
+#[uniffi::export]
+impl UsedPhrases {
+    pub fn write(&self) -> Result<(), TypingError> {
+        told(self.0.write())
+    }
+}
+
+impl Keyboard {
+    fn phrases(&self) -> MutexGuard<'_, Option<GivenPhrases>> {
+        self.phrases.lock().unwrap_or_else(|p| p.into_inner())
+    }
+}
+
+/// 切词 of a clip.
+#[derive(uniffi::Object)]
+pub struct ClipPieces(panel::ClipPieces);
+
+#[uniffi::export]
+impl ClipPieces {
+    /// The first [most] units of [text], at the model's words; 汉字 one by one with no [engine].
+    #[uniffi::constructor]
+    pub fn new(text: String, most: u32, engine: Option<Arc<Keyboard>>) -> Arc<Self> {
+        let text: Vec<u16> = text.encode_utf16().collect();
+        let typist = engine.as_ref().map(|e| e.typist());
+        Arc::new(Self(panel::ClipPieces::of(&text, most as usize, typist.as_deref())))
+    }
+
+    pub fn texts(&self) -> Vec<String> {
+        self.0.texts().collect()
+    }
+
+    /// Whether the text goes on past the pieces.
+    pub fn cut(&self) -> bool {
+        self.0.cut
+    }
+
+    /// The pieces picked, in their order, as one text.
+    pub fn join(&self, picked: Vec<u32>) -> String {
+        self.0.join(&picked)
+    }
+
+    /// The pieces picked once a sweep from [anchor] is at [at], [before] picked already.
+    pub fn swept(&self, before: Vec<u32>, anchor: u32, at: i32) -> Vec<u32> {
+        self.0.swept(&before, anchor, at)
+    }
+}
+
+/// nil under [slop]; true sideways (a sweep over the pieces), false up or down (a scroll).
+#[uniffi::export]
+pub fn starts_sweep(dx: f32, dy: f32, slop: f32) -> Option<bool> {
+    chunks::starts_swipe(dx, dy, slop)
+}
+
+/// Which way a sweep at [y] of [height] scrolls the pieces: -1, 1 or 0; [min_y], [max_y]: as far as it went.
+#[uniffi::export]
+pub fn sweep_scrolls(y: f32, min_y: f32, max_y: f32, height: i32, band: i32, slop: f32) -> i32 {
+    chunks::scroll_direction(y, (min_y, max_y), height, band, slop)
+}
+
+/// `shown`: the text around the match, which is from `start` to `end` of it in UTF-16 units.
+#[derive(uniffi::Record)]
+pub struct ClipHit {
+    pub id: i64,
+    pub shown: String,
+    pub start: u32,
+    pub end: u32,
+    pub favorite: bool,
+}
+
+/// The clips as they were when it was made, searched by letters.
+#[derive(uniffi::Object)]
+pub struct ClipSearch(panel::ClipSearch);
+
+#[uniffi::export]
+impl ClipSearch {
+    /// Those of the page it is opened on first; 最近 only while the history is on. Latin letters alone with no [engine].
+    #[uniffi::constructor]
+    pub fn new(
+        clips: Arc<Clips>,
+        favorites: bool,
+        listening: bool,
+        engine: Option<Arc<Keyboard>>,
+    ) -> Result<Arc<Self>, TypingError> {
+        let mut search = panel::ClipSearch::of(engine.as_ref().map(|e| e.typist()).as_deref());
+        told(search.begin(&clips.0, favorites, listening))?;
+        Ok(Arc::new(Self(search)))
+    }
+
+    pub fn find(&self, typed: String, before: u32, chars: u32) -> Vec<ClipHit> {
+        let hit = |h: panel::Hit| ClipHit {
+            id: h.id,
+            shown: String::from_utf16_lossy(&h.shown),
+            start: h.at.start as u32,
+            end: h.at.end as u32,
+            favorite: h.favorite,
+        };
+        self.0.find(&typed, before as usize, chars as usize).into_iter().map(hit).collect()
+    }
+}
+
+/// A clip's long-press menu, Android's names for its lines (`Favorite`, `MoveFirst`, …); none is sensitive, as what is
+/// marked so is never kept.
+#[uniffi::export]
+pub fn clip_actions(favorites: bool, first: bool) -> Vec<String> {
+    pages::actions(page(favorites), false, false, first).into_iter().map(|a| format!("{a:?}")).collect()
+}
+
+/// What the panel's page shows: `List`, `Empty` or `EnableListening`.
+#[uniffi::export]
+pub fn clip_page_shows(favorites: bool, listening: bool, empty: bool) -> String {
+    format!("{:?}", pages::shows(page(favorites), listening, empty))
+}
+
+/// Why there are no favourites: `LongPressARecent`, `TurnOnHistory` or `LimitIsZero`.
+#[uniffi::export]
+pub fn clip_favorites_empty(listening: bool, limit: i32) -> String {
+    format!("{:?}", pages::favorites_empty(listening, limit))
+}
+
+/// The clipboard's history and favourites in the App Group's [dir].
+#[derive(uniffi::Object)]
+pub struct Clips(clips::Clips);
+
+#[uniffi::export]
+impl Clips {
+    #[uniffi::constructor]
+    pub fn new(dir: String) -> Arc<Self> {
+        Arc::new(Self(clips::Clips::within(&dir, ROOM)))
+    }
+
+    /// Whether a restore's favourites wait: to be taken in with the process kept from suspension, as a read never takes
+    /// them in.
+    pub fn restored(&self) -> bool {
+        self.0.restored()
+    }
+
+    pub fn take_in(&self) -> Result<(), TypingError> {
+        told(self.0.take_in())
+    }
+
+    /// How many of a restore's favourites did not go in, told once; it writes.
+    pub fn left_out(&self) -> Result<u32, TypingError> {
+        told(self.0.left_out())
+    }
+
+    pub fn list(&self, favorites: bool) -> Result<Vec<ClipCard>, TypingError> {
+        told(self.0.cards(favorites))
+    }
+
+    /// The favourites whole, for a backup: 最近 never goes in one.
+    pub fn favorites(&self) -> Result<Vec<Clip>, TypingError> {
+        told(self.0.list(true))
+    }
+
+    pub fn get(&self, id: i64) -> Result<Option<Clip>, TypingError> {
+        told(self.0.get(id))
+    }
+
+    /// False for one not kept: blank, too long or no room for any.
+    pub fn add(&self, text: String, now: i64, limit: i32) -> Result<bool, TypingError> {
+        told(self.0.add(text, now, limit))
+    }
+
+    /// How many of 最近 a limit takes, now gone.
+    pub fn trim(&self, limit: i32) -> Result<u32, TypingError> {
+        told(self.0.trim(limit))
+    }
+
+    /// `added`, `already`, `gone` or `full`.
+    pub fn favorite(&self, id: i64, now: i64) -> Result<String, TypingError> {
+        told(self.0.favorite(id, now)).map(Into::into)
+    }
+
+    /// nil where it is no favourite now; [keeps]: 最近 would keep it.
+    pub fn unfavorite(&self, id: i64, now: i64, keeps: bool) -> Result<Option<UnfavoredClip>, TypingError> {
+        told(self.0.unfavorite(id, now, keeps))
+    }
+
+    pub fn move_first(&self, id: i64, now: i64) -> Result<(), TypingError> {
+        told(self.0.move_first(id, now))
+    }
+
+    /// Pasted: each of 最近 moves first, the last the first.
+    pub fn used(&self, ids: Vec<i64>, now: i64) -> Result<(), TypingError> {
+        told(self.0.used(&ids, now))
+    }
+
+    /// `saved`, `trimmed` (saved, older ones of 最近 gone for its room), `blank`, `long`, `gone` or `full`.
+    pub fn set_text(&self, id: i64, text: String) -> Result<String, TypingError> {
+        told(self.0.set_text(id, text)).map(Into::into)
+    }
+
+    /// One of 最近, or with no id all of it.
+    pub fn delete_recent(&self, id: Option<i64>) -> Result<ClipUndo, TypingError> {
+        told(self.0.delete(id))
+    }
+
+    /// False where the favourites have no room for one.
+    pub fn undo(&self, undo: ClipUndo) -> Result<bool, TypingError> {
+        told(self.0.undo(undo))
+    }
+
+    /// The favourites too, and a file that does not read.
+    pub fn clear(&self, now: i64) -> Result<(), TypingError> {
+        told(self.0.clear(now))
+    }
+}

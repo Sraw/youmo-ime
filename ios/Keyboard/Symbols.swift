@@ -23,23 +23,23 @@ let symbolCategories: [SymbolCategory] = [
 final class SymbolPanel {
     static let recent = 0
     private static let first = 1
-    private static let recentLimit = 12
-    private static let recentKey = "picker_recently_used.symbol"
     private static let pickedKey = "symbol_panel_category"
 
     let categories: [SymbolCategory]
     private(set) var selected: Int
     // a category the user tapped is opened on from then on; else the recently used, while there are any
     private var picked: Bool
-    private let store: UserDefaults
-    private(set) var recent: [String]
+    private let store: UserDefaults?
+    private let habits: () -> Bool
+    private var recent: [String] { RecentSymbols.list(in: store, habits: habits()) }
 
-    init(store: UserDefaults = .standard) {
+    /// [habits]: 用我的输入习惯; off, the recently used are neither shown nor kept.
+    init(store: UserDefaults?, habits: @escaping () -> Bool) {
         self.store = store
-        recent = Array((store.stringArray(forKey: Self.recentKey) ?? []).suffix(Self.recentLimit))
+        self.habits = habits
         let all = [SymbolCategory(id: "recent", name: "最近", symbols: [])] + symbolCategories
         categories = all
-        let id = store.string(forKey: Self.pickedKey)
+        let id = store?.string(forKey: Self.pickedKey)
         let kept = id.flatMap { i in all.firstIndex { $0.id == i } }
         selected = kept ?? Self.first
         picked = kept != nil
@@ -59,7 +59,7 @@ final class SymbolPanel {
         guard categories.indices.contains(i) else { return }
         selected = i
         picked = true
-        store.set(categories[i].id, forKey: Self.pickedKey)
+        store?.set(categories[i].id, forKey: Self.pickedKey)
     }
 
     func symbols(_ i: Int) -> [String] { i == Self.recent ? recentShown : categories[i].symbols }
@@ -67,9 +67,6 @@ final class SymbolPanel {
     /// A symbol typed: the most recent of the recently used (a single digit is not kept, as Android's).
     func use(_ s: String) {
         if s.count == 1, let c = s.unicodeScalars.first, ("0"..."9").contains(c) || ("０"..."９").contains(c) { return }
-        recent.removeAll { $0 == s }
-        recent.append(s)
-        if recent.count > Self.recentLimit { recent.removeFirst(recent.count - Self.recentLimit) }
-        store.set(recent, forKey: Self.recentKey)
+        RecentSymbols.use(s, in: store, habits: habits())
     }
 }

@@ -19,7 +19,7 @@ use youmo_scene::layout::{key_data, pack_layouts, reader as layouts};
 use youmo_scene::parsed::{Parsed, safely};
 use youmo_scene::pet;
 use youmo_scene::theme::blank_keys::Board;
-use youmo_scene::theme::{model::SystemColors, pack_check, raster_icon, reader, sound_file, svg_subset};
+use youmo_scene::theme::{Theme, model::SystemColors, pack_check, raster_icon, reader, sound_file, svg_subset};
 
 /// The most themes, or layouts, a phone holds.
 pub const PACKS: usize = 100;
@@ -53,6 +53,60 @@ impl From<io::Error> for Fault {
 
 const BAD: Fault = Fault::Skip(SkipReason::BadItem);
 
+/// Why a theme is not taken: an import tells the user, a restore only whose fault it is ([Fault]). Files by their names
+/// in the theme; a reader's own words in English.
+#[derive(Debug)]
+pub enum ThemeFault {
+    Io(io::Error),
+    /// for a later app, by its `min-app` where that says so
+    Newer(Option<String>),
+    NoXml,
+    Unread(Vec<String>),
+    Missing(String),
+    TooManyLayouts(usize),
+    /// Shift, Backspace, the space or Enter left with nothing on it
+    Blank(String),
+    Image(String),
+    /// the longest side and the most bytes it may have
+    Size {
+        file: String,
+        side: u32,
+        bytes: u64,
+    },
+    Icon {
+        file: String,
+        why: String,
+    },
+    Sound {
+        file: String,
+        why: String,
+    },
+    Pet {
+        file: String,
+        why: String,
+    },
+}
+
+impl From<io::Error> for ThemeFault {
+    fn from(e: io::Error) -> Self {
+        ThemeFault::Io(e)
+    }
+}
+
+impl From<ThemeFault> for Fault {
+    fn from(f: ThemeFault) -> Self {
+        match f {
+            ThemeFault::Io(e) => e.into(),
+            ThemeFault::Newer(_) => Fault::Skip(SkipReason::NewerItem),
+            _ => BAD,
+        }
+    }
+}
+
+fn need(ok: bool, or: impl FnOnce() -> ThemeFault) -> Result<(), ThemeFault> {
+    if ok { Ok(()) } else { Err(or()) }
+}
+
 fn holds(ok: bool) -> Result<(), Fault> {
     if ok { Ok(()) } else { Err(BAD) }
 }
@@ -73,7 +127,7 @@ impl<'a> Checks<'a> {
         Checks { app_version, sources: OnceCell::new(), boards: OnceCell::new() }
     }
 
-    fn sources(&self) -> &Sources {
+    pub fn sources(&self) -> &Sources {
         self.sources.get_or_init(|| {
             let all = LAYOUTS.iter().map(|(n, t)| (n.to_string(), t.to_string()));
             let (fragments, layouts) = all.partition(|(n, _)| pack_layouts::FRAGMENTS.contains(&n.as_str()));
@@ -81,7 +135,7 @@ impl<'a> Checks<'a> {
         })
     }
 
-    fn boards(&self) -> &[Board] {
+    pub fn boards(&self) -> &[Board] {
         self.boards.get_or_init(|| {
             let s = self.sources();
             let fragments: OMap<_, _> =
@@ -106,16 +160,21 @@ impl<'a> Checks<'a> {
         holds(report.ok() && !report.warnings.iter().any(|w| NOT_RESTORED.contains(&w.key.as_str())))
     }
 
-    /// The theme in `dir`, whose entries and their sizes are `files`, left with the ones it has a use for; its name and
-    /// its versions (has light, has dark). The rest is nobody's: a stamp the app leaves beside a theme it has checked would be the backup's word for it.
-    pub fn theme(&self, dir: &Path, files: &mut BTreeMap<String, u64>) -> Result<(String, (bool, bool)), Fault> {
-        holds(files.contains_key(THEME_XML))?;
-        let source = text(&dir.join(THEME_XML))?;
-        if reader::later_builds(&source, Some(self.app_version)) {
-            return Err(Fault::Skip(SkipReason::NewerItem));
+    /// The theme in `dir`, whose entries and their sizes are `files`, left with the ones it has a use for. The rest is
+    /// nobody's: a stamp the app leaves beside a theme it has checked would be the backup's word for it.
+    pub fn theme(&self, dir: &Path, files: &mut BTreeMap<String, u64>) -> Result<Checked, ThemeFault> {
+        need(files.contains_key(THEME_XML), || ThemeFault::NoXml)?;
+        let source = String::from_utf8(fs::read(dir.join(THEME_XML))?)
+            .map_err(|_| ThemeFault::Unread(vec!["not UTF-8".into()]))?;
+        let source = source.strip_prefix('\u{feff}').unwrap_or(&source);
+        let read = |app| reader::theme(source, &SystemColors::default(), app, reader::PACK_MAX_STYLES);
+        if reader::later_builds(source, Some(self.app_version)) {
+            return Err(ThemeFault::Newer(read(None).or_null().and_then(|t| t.meta?.min_app)));
         }
-        let read = reader::theme(&source, &SystemColors::default(), Some(self.app_version), reader::PACK_MAX_STYLES);
-        let theme = Rc::new(read.or_null().ok_or(BAD)?);
+        let (theme, warnings) = match read(Some(self.app_version)) {
+            Parsed::Ok { value, warnings } => (Rc::new(value), warnings),
+            Parsed::Failed(p) => return Err(ThemeFault::Unread(p.iter().map(|p| p.to_string()).collect())),
+        };
         let named = pack_check::files(&theme);
         let all = named.all();
         // a Mac's spelling: the writer made the entry's NFC, the app looks for the theme's own
@@ -131,11 +190,13 @@ impl<'a> Checks<'a> {
         files.retain(|f, _| {
             f.is_empty() || f == THEME_XML || f.starts_with(PACK_LAYOUTS) || (plain(f) && all.contains(f))
         });
-        holds(named.required().iter().all(|f| files.contains_key(f)))?;
+        if let Some(f) = named.required().iter().find(|f| !files.contains_key(*f)) {
+            return Err(ThemeFault::Missing(f.clone()));
+        }
 
         let own: Vec<&str> =
             files.keys().filter_map(|f| f.strip_prefix(PACK_LAYOUTS)).filter(|f| !f.is_empty()).collect();
-        holds(own.len() <= THEME_LAYOUTS)?;
+        need(own.len() <= THEME_LAYOUTS, || ThemeFault::TooManyLayouts(THEME_LAYOUTS))?;
         // one that does not read is kept, as an import keeps it: the app's own is drawn in its place
         let mut texts: OMap<String, String> = Vec::new();
         for f in own {
@@ -152,12 +213,18 @@ impl<'a> Checks<'a> {
             let app = |id: &str| LAYOUTS.iter().find(|(n, _)| *n == id).map(|(_, t)| t.to_string());
             Parsed::ok(pack_check::hides_required(&theme, &pack_layouts::drawn(self.boards(), &texts, app)))
         });
-        holds(blank.or_null().is_some_and(|b| b.is_empty()))?;
+        match blank {
+            Parsed::Ok { value, .. } if value.is_empty() => {}
+            Parsed::Ok { value, .. } => return Err(ThemeFault::Blank(value[0].to_string())),
+            Parsed::Failed(p) => return Err(ThemeFault::Unread(p.iter().map(|p| p.to_string()).collect())),
+        }
 
         let len = |f: &str| files.get(f).copied().unwrap_or(0);
-        let image = |f: &str, (side, bytes): (u32, u64)| -> Result<(), Fault> {
-            holds(len(f) <= bytes)?;
-            holds(image_side(&fs::read(dir.join(f))?).is_some_and(|s| s <= side))
+        let image = |f: &str, (side, bytes): (u32, u64)| -> Result<(), ThemeFault> {
+            let size = || ThemeFault::Size { file: f.into(), side, bytes };
+            need(len(f) <= bytes, size)?;
+            let s = image_side(&fs::read(dir.join(f))?).ok_or_else(|| ThemeFault::Image(f.into()))?;
+            need(s <= side, size)
         };
         for f in named.pictures.iter().chain(&named.source).chain(&named.dark_pictures) {
             image(f, (PICTURE_SIDE, THEME_FILE_BYTES))?;
@@ -166,37 +233,52 @@ impl<'a> Checks<'a> {
             image(f, KEY_IMAGE)?;
         }
         for f in &named.effects {
-            holds(raster_icon::named(f))?;
+            need(raster_icon::named(f), || ThemeFault::Icon {
+                file: f.clone(),
+                why: "not a PNG or WebP image".into(),
+            })?;
             image(f, EFFECT)?;
         }
         if let Some(f) = &named.preview {
             image(f, PREVIEW)?;
         }
-        let read = |f: &str, most: u64| -> Result<Vec<u8>, Fault> {
-            holds(len(f) <= most)?;
+        let read = |f: &str, most: u64| -> Result<Vec<u8>, ThemeFault> {
+            need(len(f) <= most, || ThemeFault::Size { file: f.into(), side: 0, bytes: most })?;
             Ok(fs::read(dir.join(f))?)
         };
         for f in &named.icons {
-            if raster_icon::named(f) {
-                holds(raster_icon::icon_problem(&read(f, raster_icon::MAX_BYTES as u64)?).is_none())?;
+            let why = if raster_icon::named(f) {
+                raster_icon::icon_problem(&read(f, raster_icon::MAX_BYTES as u64)?)
             } else {
-                let svg = String::from_utf8(read(f, SVG_BYTES)?).map_err(|_| BAD)?;
-                holds(svg_subset::check(&svg).is_empty())?;
-            }
+                match String::from_utf8(read(f, SVG_BYTES)?) {
+                    Ok(svg) => svg_subset::check(&svg).first().map(|p| p.to_string()),
+                    Err(_) => Some("not UTF-8".into()),
+                }
+            };
+            why.map_or(Ok(()), |why| Err(ThemeFault::Icon { file: f.clone(), why }))?;
         }
         for f in named.stickers.iter().filter(|f| files.contains_key(*f)) {
-            holds(raster_icon::sticker_problem(&read(f, raster_icon::MAX_STICKER_BYTES as u64)?).is_none())?;
+            let why = raster_icon::sticker_problem(&read(f, raster_icon::MAX_STICKER_BYTES as u64)?);
+            why.map_or(Ok(()), |why| Err(ThemeFault::Icon { file: f.clone(), why }))?;
         }
         for f in &named.sounds {
-            holds(sound_file::check(f, &read(f, sound_file::MAX_BYTES as u64)?).is_empty())?;
+            let why = sound_file::check(f, &read(f, sound_file::MAX_BYTES as u64)?).first().map(|p| p.to_string());
+            why.map_or(Ok(()), |why| Err(ThemeFault::Sound { file: f.clone(), why }))?;
         }
         for (_, s) in theme.pet.iter().flat_map(|p| &p.states) {
             let sheet = read(&s.sheet, pet::MAX_SHEET_BYTES as u64)?;
-            let h = raster_icon::header(&sheet).ok_or(BAD)?;
-            holds(pet::check(s, h.width, h.height, sheet.len() as i64, h.animated).is_none())?;
+            let h = raster_icon::header(&sheet).ok_or_else(|| ThemeFault::Image(s.sheet.clone()))?;
+            let why = pet::check(s, h.width, h.height, sheet.len() as i64, h.animated);
+            why.map_or(Ok(()), |why| Err(ThemeFault::Pet { file: s.sheet.clone(), why }))?;
         }
-        Ok((theme.name.clone(), theme.variants))
+        Ok(Checked { theme, warnings: warnings.iter().map(|p| p.to_string()).collect() })
     }
+}
+
+/// A theme that may be taken, and what its reader warned of.
+pub struct Checked {
+    pub theme: Rc<Theme>,
+    pub warnings: Vec<String>,
 }
 
 /// A theme as an export needs it: its name, the files it names (in NFC), its versions and the app it asks for.

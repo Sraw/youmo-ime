@@ -234,7 +234,10 @@ export class Settler {
             this.host.reopen();
             return;
           }
-          this.words(now, mail, put);
+          // a field begun meanwhile may not have read the marks of what was done
+          if (now.imeOk) {
+            this.words(now, mail, put);
+          }
         }
       }).catch(failed('word files'));
     }

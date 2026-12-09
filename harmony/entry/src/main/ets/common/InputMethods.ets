@@ -17,6 +17,12 @@ export const WUBI_PINYIN = 'engine-wubipinyin';
 // its page, as the keyboard asks the app for it
 export const METHODS_PAGE = 'pages/InputMethods';
 export const HOME_PAGE = 'pages/Index';
+export const PHRASES_PAGE = 'pages/QuickPhrases';
+export const CLIPBOARD_PAGE = 'pages/Clipboard';
+export const THEMES_PAGE = 'pages/Themes';
+export const SETTINGS_PAGE = 'pages/Settings';
+// those the keyboard opens the app on
+export const KEYBOARD_PAGES: string[] = [METHODS_PAGE, HOME_PAGE, PHRASES_PAGE, CLIPBOARD_PAGE, THEMES_PAGE, SETTINGS_PAGE];
 
 // Android's im_* names, in its order
 export const INPUT_METHODS: string[][] = [[PINYIN, '拼音'], [SHUANGPIN, '双拼'], [WUBI, '五笔'], [CANGJIE, '仓颉'], [ZIRANMA, '自然码'],

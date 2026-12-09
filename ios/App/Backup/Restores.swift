@@ -1,0 +1,324 @@
+import Foundation
+
+/// A failure of the app's own, beside the backup crate's: thrown, nothing was changed.
+enum RestoreFailure: Error {
+    /// the keyboard, or a word page, did not let go of the learning
+    case keyboardBusy
+    /// the learning is there and does not read: a backup without it would pass for a whole one
+    case wordsUnread
+    /// the engine's part of an undo wants the text pack
+    case noPack
+}
+
+/// The app's side of 备份与恢复, as Android's PhoneBackup and Restores: what is here is told to youmo-backup, which makes
+/// the file and puts a restore's in place; the settings and the engine's part are done here as it asks. All but [init]
+/// on LearnedWords' queue, so no word page is at the learning meanwhile.
+final class Restores {
+    /// A backup read, to be confirmed.
+    struct Read: Identifiable {
+        let id: String
+        var preview: BackupPreview
+    }
+
+    struct Exported {
+        let summary: BackupSummary
+        /// false: without the learned words, there being no text pack to read them with
+        let learning: Bool
+        /// false: without the clipboard's favourites, which did not read
+        let favorites: Bool
+    }
+
+    /// The App Group's container, or a test's.
+    let dir: URL
+    private let settings: UserDefaults
+    private let wantStore: () -> Void
+    private let wait: UInt32
+    let backups: Backups
+    /// A restore or an undo committed and not over: neither can be made, nor a backup.
+    private(set) var pending: BackupPending?
+    /// Files or settings were put in place since last looked.
+    var changed = false
+
+    // settings not written with less left were for want of it
+    private static let noRoom = 1 << 20
+    private static let restores: [BackupKind] = [
+        .settings, .inputMethods, .learning, .englishBlocked, .customPhrase, .commonWords, .rareChars, .voiceWriting, .quickPhrase,
+        .dictionary, .fcitxConfig, .theme, .layout, .favorites,
+    ]
+    // in a restore's directory, and where the clipboard takes them in (youmo-kept's clips::TO_MERGE)
+    private static let favoritesFile = "staging/clipboard/favorites.json", favoritesToMerge = "favorites-to-merge.json"
+
+    /// [launch]: this process's own name, another each start.
+    init(dir: URL, settings: UserDefaults, launch: String = Restores.random(), wait: UInt32 = Shared.appLockWaitMs,
+         wantStore: @escaping () -> Void = Shared.wantStore) throws {
+        (self.dir, self.settings, self.wait, self.wantStore) = (dir, settings, wait, wantStore)
+        func root(_ name: String) -> BackupRoot { BackupRoot(path: dir.appendingPathComponent(name).path, volume: 0) }
+        backups = try Backups(roots: BackupRoots(engine: root("engine"), hostData: root(WordText.home), hostConfig: root("config"),
+                                                 themes: root("themes"), layouts: root("layouts"),
+                                                 extra: [BackupExtraRoot(prefix: "clipboard", root: root("clipboard"))], volumes: [dir.path]),
+                              launch: launch)
+    }
+
+    static func random() -> String { UUID().uuidString.lowercased() }
+
+    private var pack: URL { dir.appendingPathComponent("text.youmopack") }
+    private var engine: URL { dir.appendingPathComponent("engine", isDirectory: true) }
+    private var clips: Clips { Clips(dir: dir.appendingPathComponent("clipboard").path) }
+
+    private func there(_ name: String) -> Bool {
+        FileManager.default.fileExists(atPath: dir.appendingPathComponent(name).path)
+    }
+
+    private var free: Int64 {
+        (try? dir.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage ?? 0
+    }
+
+    func local() -> BackupLocal {
+        let methods = settings.string(forKey: InputMethod.listKey)
+        return BackupLocal(settingsJson: backupSettings(stored: SettingValues.stored(in: settings)),
+                           inputMethodsJson: backupMethods(stored: methods, enabled: InputMethod.list(methods),
+                                                           offered: InputMethod.all.map(\.id)))
+    }
+
+    func caps() -> BackupCaps {
+        BackupCaps(platform: .ios, appVersion: readsAppVersion(), restores: Self.restores, owns: [],
+                   themes: builtInThemes().map { BackupBuiltIn(id: $0.id, here: $0.id, light: $0.light, dark: $0.dark) },
+                   inputMethods: InputMethod.all.map(\.id), free: [BackupRoom(volume: dir.path, free: free, disk: 0)])
+    }
+
+    // MARK: the learning
+
+    private var hasPack: Bool { FileManager.default.fileExists(atPath: pack.path) && packGate(path: pack.path) == nil }
+
+    /// [use] on an engine of the app's on the learning, which merges a restore waiting there as it opens; nil without a
+    /// text pack that opens.
+    private func onStore<T>(_ use: (Keyboard) throws -> T) throws -> T? {
+        guard hasPack else { return nil }
+        wantStore()
+        try FileManager.default.createDirectory(at: engine, withIntermediateDirectories: true)
+        let opened: Keyboard
+        do {
+            opened = try Keyboard.onStore(data: pack.path, userDir: engine.path, offsetMs: Shared.offsetMs, lockWaitMs: wait,
+                                         clearing: false)
+        } catch TypingError.Busy {
+            throw RestoreFailure.keyboardBusy
+        } catch {
+            throw RestoreFailure.wordsUnread
+        }
+        defer { if (try? opened.close(timeoutMs: 5000)) != true { _ = opened.letGo(timeoutMs: 10000) } }
+        return try use(opened)
+    }
+
+    /// No engine on the learning while [work] puts files in place.
+    private func held<T>(_ work: () throws -> T) throws -> T {
+        wantStore()
+        // the App Group's locks held: a process suspended with them is killed
+        return try ClipStore.change {
+            let hold: StoreHold
+            do { hold = try StoreHold(dir: engine.path, waitMs: wait) } catch { throw RestoreFailure.keyboardBusy }
+            defer { hold.release() }
+            return try work()
+        }
+    }
+
+    /// The restored learning merged here, where there is memory for it, not in the keyboard: how many of its imported
+    /// words there was no room for. Without a pack it waits for one.
+    @discardableResult
+    func merge() -> UInt64 {
+        guard !listed(engine.appendingPathComponent("learn.restore")).isEmpty else { return 0 }
+        do {
+            return try onStore { try $0.trimRestored(userDir: engine.path) } ?? 0
+        } catch {
+            Shared.log.error("restore: the learning waits: \(String(describing: error), privacy: .private)")
+            return 0
+        }
+    }
+
+    // MARK: a backup made
+
+    /// The backup made into [out], the caller's to delete.
+    func export(to out: URL, now: Date = Date()) throws -> Exported {
+        try refuseWhilePending()
+        let words = out.appendingPathExtension("words")
+        defer { try? FileManager.default.removeItem(at: words) }
+        let learning = try onStore { e -> Data in
+            _ = try e.exportWords(to: words.path)
+            return try Data(contentsOf: words)
+        }
+        let local = local()
+        let favorites = self.favorites()
+        let build = (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String).flatMap(Int64.init) ?? 0
+        let own = BackupOwn(build: build, package: nil, created: Int64(now.timeIntervalSince1970 * 1000), settingsJson: local.settingsJson,
+                            inputMethodsJson: local.inputMethodsJson, favorites: favorites ?? [], customThemes: [], android: [])
+        return Exported(summary: try backups.export(caps: caps(), own: own, learning: learning, out: out.path), learning: learning != nil,
+                        favorites: favorites != nil)
+    }
+
+    /// nil where they do not read, which is not none.
+    private func favorites() -> [BackupFavorite]? {
+        do {
+            return try clips.favorites().map { BackupFavorite(text: $0.text, time: $0.time, sensitive: false) }
+        } catch {
+            log("favourites not read for a backup", error)
+            return nil
+        }
+    }
+
+    // MARK: a restore
+
+    private func refuseWhilePending() throws {
+        if committed { recover() }
+        if pending != nil { throw BackupFailure.Busy }
+    }
+
+    /// [file] read and checked, with what it would do; the phone's data as it was.
+    func inspect(_ file: URL) throws -> Read {
+        try refuseWhilePending()
+        let owner = Self.random()
+        var read = Read(id: owner, preview: try backups.inspect(file: file.path, caps: caps(), owner: owner))
+        do { try prepareThemes(&read) } catch {
+            discard(owner)
+            throw error
+        }
+        return read
+    }
+
+    /// Each theme made ready for the keyboard where it was read to, before it is placed; one that cannot be is left out,
+    /// and the settings that choose it.
+    private func prepareThemes(_ read: inout Read) throws {
+        guard let staged = try backups.tokenDirs(owner: read.id).first?.map({ URL(fileURLWithPath: $0) })?
+            .appendingPathComponent("staging/themes", isDirectory: true), FileManager.default.fileExists(atPath: staged.path) else { return }
+        var bad: [String] = [], unset: [String] = []
+        for id in try FileManager.default.contentsOfDirectory(atPath: staged.path).sorted() {
+            do {
+                try autoreleasepool { try ThemePrep.run(staged.appendingPathComponent(id, isDirectory: true)) }
+            } catch is ThemeRefused {
+                unset += try backups.leaveTheme(owner: read.id, id: id)
+                bad.append(id)
+            }
+        }
+        read.preview.leave(themes: bad, settings: unset)
+    }
+
+    func discard(_ owner: String) {
+        do { try backups.discard(owner: owner) } catch { log("discard", error) }
+    }
+
+    /// Thrown, nothing was changed; else it is done, or [pending] says what is left. How many imported words there was no
+    /// room for.
+    func restore(_ owner: String) throws -> UInt64 {
+        do {
+            try refuseWhilePending()
+            let staged = (try backups.tokenDirs(owner: owner).first ?? nil).map {
+                URL(fileURLWithPath: $0).appendingPathComponent(Self.favoritesFile)
+            }
+            let extra = staged.map { FileManager.default.fileExists(atPath: $0.path) } == true
+                ? [BackupStep(src: Self.favoritesFile, root: "clipboard", rel: Self.favoritesToMerge)] : []
+            // those of a restore before this one are taken in first
+            if clips.restored() { try ClipStore.change { try clips.takeIn() } }
+            try committing {
+                try backups.prepare(owner: owner, local: local(), extra: extra)
+                return try backups.commit(owner: owner)
+            }
+        } catch {
+            discard(owner)
+            throw error
+        }
+        return merge()
+    }
+
+    func undoInfo() -> BackupUndoInfo? {
+        pending == nil && there(".youmo-undo") ? backups.undoInfo() : nil
+    }
+
+    func undo() throws {
+        try refuseWhilePending()
+        // asked for now, not left half done till there is a pack
+        if backups.undoInfo()?.learning == .latest, !hasPack { throw RestoreFailure.noPack }
+        try committing { try backups.undo(owner: Self.random(), local: local()) }
+    }
+
+    /// What was given up, with what could not be put back.
+    func abandon() throws -> BackupPending {
+        try committing { try backups.abandon() }
+    }
+
+    /// Thrown, nothing was changed; else [pending] is what is left.
+    @discardableResult
+    private func committing(_ commit: () throws -> BackupPending) throws -> BackupPending {
+        let turn = RestoreTurn(
+            committed: { self.committed }, held: { try self.held($0) }, begins: { try self.backups.platformStepBegins(turn: $0, step: $1) },
+            write: write, revert: { try self.onStore { try $0.revertLearning() } != nil },
+            done: { try self.backups.platformStepDone(turn: $0, step: $1) },
+            failed: { self.backups.platformStepFailed(turn: $0, noRoom: self.free < Self.noRoom) }, recover: { self.backups.recover() }, warn: log)
+        let p = try turn.run(before: pending, commit)
+        pending = p.stillPending ? p : nil
+        changed = true
+        return p
+    }
+
+    private func write(_ step: String, _ p: BackupPending) throws {
+        if step == "settings" {
+            let change = try restoredSettings(json: p.settingsJson ?? "")
+            change.removes.forEach(settings.removeObject)
+            change.puts.forEach { SettingValues.put($0.key, $0.value, in: settings) }
+        } else {
+            settings.set(try restoredMethods(json: p.inputMethodsJson ?? ""), forKey: InputMethod.listKey)
+        }
+        if !settings.synchronize() { throw CocoaError(.fileWriteUnknown) }
+    }
+
+    /// The crate's `Stage::ALL`: past its steps too, one is not over.
+    private static let stages: Set = ["COMMITTED.json", "DONE.json", "ROLLBACK.json", "ROLLED_BACK.json"]
+
+    private var committed: Bool {
+        let all = dir.appendingPathComponent(".youmo-restore")
+        return listed(all).contains { !Self.stages.isDisjoint(with: listed(all.appendingPathComponent($0))) }
+    }
+
+    private func listed(_ dir: URL) -> [String] { (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? [] }
+
+    /// At the app's start, and before anything else is done: what was committed is gone on with, what is past its days
+    /// deleted.
+    func recover() {
+        if committed {
+            // thrown, nothing is committed any more
+            do { try committing { backups.recover() } } catch {
+                pending = nil
+                log("recover", error)
+            }
+        } else {
+            let p = there(".youmo-restore") || there(".youmo-undo") ? backups.recover() : nil
+            pending = p?.stillPending == true ? p : nil
+        }
+    }
+
+    /// The learning cleared: no undo brings it back.
+    func dropUndo() {
+        guard there(".youmo-undo") || there(".youmo-restore") else { return }
+        do { try backups.dropUndo() } catch { log("undo not dropped", error) }
+    }
+
+    /// The old files of restores given up unread.
+    var kept: URL? { backups.keptAside().isEmpty ? nil : dir.appendingPathComponent(".youmo-kept", isDirectory: true) }
+
+    func dropKept() throws { try backups.dropKept() }
+
+    /// [kept] as a zip at [out].
+    func exportKept(to out: URL) throws {
+        guard let kept else { return }
+        var coordination: NSError?
+        var copied: Result<Void, Error>?
+        // the system's zip of a directory
+        NSFileCoordinator().coordinate(readingItemAt: kept, options: .forUploading, error: &coordination) { zip in
+            copied = Result { try FileManager.default.copyItem(at: zip, to: out) }
+        }
+        guard let copied else { throw coordination ?? CocoaError(.fileReadUnknown) }
+        try copied.get()
+    }
+
+    // an error's own words may hold a setting's value
+    private func log(_ what: String, _ e: Error) {
+        Shared.log.error("restore: \(what, privacy: .public): \(String(describing: e), privacy: .private)")
+    }
+}

@@ -3,37 +3,61 @@
 
 use super::{NO_WORD, Vocabulary};
 
-/// Text to word id for a vocabulary's first [size] words (`WordIndex`): open addressing, hashing the
+/// Text to word id for a vocabulary's first [size] words (`WordIndex`): a hash table over the
 /// vocabulary's UTF-16 in place. The vocabulary is handed to [find](Self::find), so the slots borrow nothing and
 /// can live beside the data they index.
 pub struct WordSlots {
-    // id + 1 of the word hashed there, 0 for none. Half full whatever the size, and three bytes each: 2 MB for the
-    // model's words, held for the engine's life (an iOS keyboard has ~48 MB for everything)
+    // by bucket, each a word's id + 1 and, in the bits above it, some of its hash, so that few other words are read;
+    // 0 past a bucket's last word. Three bytes a word and no free ones: 1.3 MB with [starts] for the model's words,
+    // held for the engine's life (an iOS keyboard on an iPhone 11 has 77 MB for everything)
     slots: Vec<[u8; 3]>,
+    // where each bucket's slots start, then their end
+    starts: Vec<u32>,
+    id_bits: u32,
 }
 
 const HASH_MULTIPLIER: i32 = 31;
 // 2^32 / φ
 const GOLDEN: i32 = -0x61c8_8647;
+const SLOT_BITS: u32 = 24;
+/// A model has fewer words: checked as its file opens.
+pub(super) const MAX_WORDS: usize = 1 << SLOT_BITS;
+// words a bucket, on average
+const BUCKET: usize = 8;
 
 impl WordSlots {
     pub fn new(vocabulary: &Vocabulary, size: usize) -> Self {
-        assert!(size < 1 << 24, "{size} words for three-byte slots");
-        let mut index = WordSlots { slots: vec![[0; 3]; 2 * size + 1] };
+        assert!(size < MAX_WORDS, "{size} words for three-byte slots");
+        let mut index = WordSlots {
+            slots: vec![[0; 3]; size],
+            starts: vec![0; size / BUCKET + 2],
+            id_bits: u32::BITS - (size as u32).leading_zeros(),
+        };
+        // kept for the second pass rather than hashed again: iOS builds this each time the keyboard shows
+        let mut hashes = Vec::with_capacity(size);
         for id in 0..size {
-            // each word's offsets unpacked once: this runs between keys while warming up
             let word = vocabulary.utf16_bytes(id);
-            let mut slot = index.hash(word.len() / 2, |i| unit(word, i));
-            while index.id(slot) >= 0 {
-                // a duplicate word keeps its first id, the model's likelier
-                if vocabulary.utf16_bytes(index.id(slot) as usize) == word {
+            let h = hash(word.len() / 2, |i| unit(word, i));
+            let bucket = index.bucket(h);
+            index.starts[bucket + 1] += 1;
+            hashes.push(h);
+        }
+        for b in 1..index.starts.len() {
+            index.starts[b] += index.starts[b - 1];
+        }
+        for (id, &h) in hashes.iter().enumerate() {
+            let tag = index.tag(h);
+            for slot in index.slots_of(h) {
+                let held = index.slot(slot);
+                if held == 0 {
+                    let [a, b, c, _] = (tag | (id as u32 + 1)).to_le_bytes();
+                    index.slots[slot] = [a, b, c];
                     break;
                 }
-                slot = index.after(slot);
-            }
-            if index.id(slot) < 0 {
-                let [a, b, c, _] = (id as u32 + 1).to_le_bytes();
-                index.slots[slot] = [a, b, c];
+                // a duplicate word keeps its first id, the model's likelier
+                if index.id(held, tag).is_some_and(|held| vocabulary.utf16_bytes(held) == vocabulary.utf16_bytes(id)) {
+                    break;
+                }
             }
         }
         index
@@ -41,40 +65,60 @@ impl WordSlots {
 
     /// [text]'s id, or [NO_WORD].
     pub fn find(&self, vocabulary: &Vocabulary, text: &[u16]) -> i32 {
-        let mut slot = self.hash(text.len(), |i| text[i]);
-        loop {
-            let id = self.id(slot);
-            if id < 0 {
-                return NO_WORD;
+        let h = hash(text.len(), |i| text[i]);
+        let tag = self.tag(h);
+        for slot in self.slots_of(h) {
+            let held = self.slot(slot);
+            if held == 0 {
+                break;
             }
-            let word = vocabulary.utf16_bytes(id as usize);
+            let Some(id) = self.id(held, tag) else { continue };
+            let word = vocabulary.utf16_bytes(id);
             if word.len() == text.len() * 2 && text.iter().enumerate().all(|(i, &c)| unit(word, i) == c) {
-                return id;
+                return id as i32;
             }
-            slot = self.after(slot);
         }
+        NO_WORD
     }
 
-    // the word hashed at [slot], -1 for none
     #[inline]
-    fn id(&self, slot: usize) -> i32 {
+    fn slot(&self, slot: usize) -> u32 {
         let [a, b, c] = self.slots[slot];
-        i32::from_le_bytes([a, b, c, 0]) - 1
+        u32::from_le_bytes([a, b, c, 0])
+    }
+
+    // the word [held] in a slot, if its hash has [tag] too
+    #[inline]
+    fn id(&self, held: u32, tag: u32) -> Option<usize> {
+        let id = held ^ tag;
+        (id >> self.id_bits == 0).then(|| id as usize - 1)
+    }
+
+    // the bits of [hash] kept in a slot, where they lie there: below those choosing the bucket
+    #[inline]
+    fn tag(&self, hash: u32) -> u32 {
+        (hash >> 8 << self.id_bits) & ((1 << SLOT_BITS) - 1)
     }
 
     #[inline]
-    fn after(&self, slot: usize) -> usize {
-        if slot + 1 == self.slots.len() { 0 } else { slot + 1 }
+    fn bucket(&self, hash: u32) -> usize {
+        ((hash as u64 * (self.starts.len() as u64 - 1)) >> 32) as usize
     }
 
-    fn hash(&self, length: usize, char: impl Fn(usize) -> u16) -> usize {
-        let mut h = length as i32;
-        for i in 0..length {
-            h = h.wrapping_mul(HASH_MULTIPLIER).wrapping_add(char(i) as i32);
-        }
-        // high bits of a Fibonacci hash: CJK code points are consecutive, so low bits alone make runs
-        ((h.wrapping_mul(GOLDEN) as u32 as u64 * self.slots.len() as u64) >> 32) as usize
+    #[inline]
+    fn slots_of(&self, hash: u32) -> std::ops::Range<usize> {
+        let b = self.bucket(hash);
+        self.starts[b] as usize..self.starts[b + 1] as usize
     }
+}
+
+// a Fibonacci hash, for its high bits: CJK code points are consecutive, so low bits alone make runs
+fn hash(length: usize, char: impl Fn(usize) -> u16) -> u32 {
+    let mut h = length as i32;
+    for i in 0..length {
+        h = h.wrapping_mul(HASH_MULTIPLIER).wrapping_add(char(i) as i32);
+    }
+    h.wrapping_mul(GOLDEN) as u32
 }
 
 #[inline]
@@ -117,7 +161,7 @@ impl<'v, 'a> WordIndex<'v, 'a> {
 #[cfg(test)]
 mod lazy_tests {
     use super::WordIndex;
-    use crate::data::PinyinData;
+    use crate::data::{BitPacked, NO_WORD, PinyinData, Vocabulary};
 
     #[test]
     fn the_index_is_made_at_the_first_find_or_warm_up_and_finds_alike() {
@@ -152,6 +196,35 @@ mod lazy_tests {
             let mut longer = text.clone();
             longer.push(0xFFFF);
             assert_eq!(index.find(&longer), first.get(&longer).copied().unwrap_or(crate::data::NO_WORD));
+        }
+    }
+
+    // the fixture and the real data have no word twice and no size at a power of two
+    #[test]
+    fn a_word_there_twice_keeps_its_first_id_whatever_the_size() {
+        for size in [0usize, 1, 2, 7, 8, 9, 255, 256, 257] {
+            // every fifth word is there before, but never the last one
+            let words: Vec<String> = (0..size).map(|i| format!("词{}", if i % 5 == 3 { i / 2 } else { i })).collect();
+            let chars: Vec<u8> = words.iter().flat_map(|w| w.encode_utf16()).flat_map(u16::to_le_bytes).collect();
+            // 16-bit values, four to a word
+            let mut offsets = [16u32.to_le_bytes(), (size as u32 + 1).to_le_bytes()].concat();
+            let mut end = 0u16;
+            offsets.extend(end.to_le_bytes());
+            for w in &words {
+                end += w.encode_utf16().count() as u16;
+                offsets.extend(end.to_le_bytes());
+            }
+            offsets.resize(offsets.len().next_multiple_of(8), 0);
+            let vocabulary = Vocabulary::new(BitPacked::new(&offsets).unwrap(), &chars).unwrap();
+            let index = WordIndex::new(&vocabulary, size);
+            let find = |w: &str| index.find(&w.encode_utf16().collect::<Vec<_>>());
+            for w in &words {
+                let first = words.iter().position(|o| o == w).unwrap() as i32;
+                assert_eq!(find(w), first, "{w} of {size}");
+            }
+            for w in ["", "词", "词x", "词1000"] {
+                assert_eq!(find(w), NO_WORD, "{w} of {size}");
+            }
         }
     }
 }

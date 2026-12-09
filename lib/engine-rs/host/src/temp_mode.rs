@@ -364,7 +364,7 @@ pub mod temp_keys {
     pub const HOME: i32 = 0xff50;
     pub const LEFT: i32 = KeySyms::LEFT;
     pub const UP: i32 = 0xff52;
-    pub const RIGHT: i32 = 0xff53;
+    pub const RIGHT: i32 = KeySyms::RIGHT;
     pub const DOWN: i32 = 0xff54;
     pub const END: i32 = 0xff57;
     pub const KP_HOME: i32 = 0xff95;

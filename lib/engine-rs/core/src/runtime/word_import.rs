@@ -118,13 +118,29 @@ impl<'d> Engines<'d> {
             if !locked(&log).state().imports.batches().iter().any(|b| b.id == batch) {
                 return None;
             }
-            let count = only(&mut self.parts.lexicon.borrow_mut(), &mut learner, Some(batch)).len();
-            locked(&log).imports(vec![LearnRecord::ImportUndo { batch }]);
-            count
+            only(&mut self.parts.lexicon.borrow_mut(), &mut learner, Some(batch)).len()
         };
+        let undo = |e: &mut Self| {
+            let log = e.parts.learner.borrow_mut().log();
+            locked(&log).imports(vec![LearnRecord::ImportUndo { batch }]);
+        };
+        // refused, the batch stays listed
+        if !self.only_kept(undo).1 {
+            return None;
+        }
         self.drop_sessions();
         self.forgotten();
         Some(count)
+    }
+
+    /// [LearnLog::purge_import](crate::learn::LearnLog::purge_import) of a [batch] dropped, where no 撤销 is offered.
+    pub fn purge_import(&mut self, batch: i32) -> bool {
+        let log = self.parts.learner.borrow_mut().log();
+        let purged = locked(&log).purge_import(batch);
+        if purged {
+            self.drop_sessions();
+        }
+        purged
     }
 
     /// `restoreImport`: 撤销 of [Engines::drop_import]; false if the record was reread or rewritten since.

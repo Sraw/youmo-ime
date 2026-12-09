@@ -1,3 +1,20 @@
+/// The shown theme's files, one set for the process: every showing makes a view anew, the last one's still there, and
+/// each would decode its own.
+struct KeptFiles<Files: AnyObject> {
+    private var kept: (key: String, dark: Bool, files: Files)?
+
+    mutating func files(_ key: String, dark: Bool, make: () -> Files) -> Files {
+        if let k = kept, k.key == key, k.dark == dark { return k.files }
+        // let go of before the next are made
+        kept = nil
+        let files = make()
+        kept = (key, dark, files)
+        return files
+    }
+
+    mutating func drop() { kept = nil }
+}
+
 /// The theme as read for light and for dark, both kept: the engine keeps each theme object's reading (half a
 /// megabyte), so a new one per switch of the system's dark piled up readings of the same theme. Its files (the
 /// decoded pictures, megabytes each) are the shown one's alone, made anew on a switch: the keyboard's memory is

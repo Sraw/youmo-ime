@@ -107,12 +107,20 @@ impl<'d> Engines<'d> {
             LearningOp::ClearLearned(all) => self.clear_learned(*all),
             LearningOp::Overview => self.overview(),
             LearningOp::Saving => {
-                self.with_log(|l| LearningResult::Saving { saving: l.saving(), rewrites: l.takes_rewrites() })
+                let refused = self.refused() as i32;
+                let read = self.parts.lexicon.borrow_mut().lists_read();
+                self.with_log(|l| LearningResult::Saving {
+                    saving: l.saving(),
+                    // a list that did not read is read again only by an engine opened anew
+                    rewrites: read && l.takes_rewrites(),
+                    whole: read && l.unwritten() == 0,
+                    refused,
+                })
             }
             LearningOp::ListItems(what) => LearningResult::Listed(self.with_log(|l| listed(l, *what))),
             LearningOp::RemoveItems(items) => {
-                self.with_log(|l| remove(l, items));
-                LearningResult::Done(NO_UNDO)
+                let (_, kept) = self.only_kept(|e| e.with_log(|l| remove(l, items)));
+                if kept { LearningResult::Done(NO_UNDO) } else { LearningResult::Failed }
             }
             LearningOp::VoiceAlways { text, on } => {
                 self.parts.lexicon.borrow_mut().set_voice_always(&lossy(text), *on);
@@ -254,9 +262,10 @@ impl<'d> Engines<'d> {
                 .collect();
             Inverse::Removed { added, always, blocked: super::queries::entries_of(words, Blocked), english }
         };
+        let refused = self.refused();
         let token = self.with_control(|e, c| c.undoable(|| {}, || e.remove_words(words)));
         self.undo = Some((token, inverse));
-        LearningResult::Done(token)
+        if self.refused() == refused { LearningResult::Done(token) } else { LearningResult::Failed }
     }
 
     /// `acted`: [act] made undoable, its token or None where the host did nothing; if not done but [wrote], taken

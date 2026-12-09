@@ -114,7 +114,7 @@ class EnginesRecordFaultTest : EnginesFixture() {
             assertEquals(2, errors.size)
             assertFalse(overview(engines).saving)
             // and takes no rewrite till a new start, which the app tells from a full disk by
-            assertEquals(LearningResult.Saving(saving = false, rewrites = false), engines.learning(InputMethodCatalog.PINYIN, LearningOp.Saving))
+            assertEquals(LearningResult.Saving(saving = false, rewrites = false, whole = false), engines.learning(InputMethodCatalog.PINYIN, LearningOp.Saving))
         }
     }
 
@@ -251,7 +251,7 @@ class EnginesRecordFaultTest : EnginesFixture() {
             assertEquals(LearningResult.Saving(true), engines.learning(InputMethodCatalog.PINYIN, LearningOp.Saving))
             disk.full = true
             pick(engines)
-            assertEquals(LearningResult.Saving(saving = false, rewrites = true), engines.learning(InputMethodCatalog.PINYIN, LearningOp.Saving))
+            assertEquals(LearningResult.Saving(saving = false, rewrites = true, whole = false), engines.learning(InputMethodCatalog.PINYIN, LearningOp.Saving))
             // the write alone refused: the file was cut back and opened again
             assertEquals(listOf("full"), errors.map { it.message }.distinct())
             assertFalse(overview(engines).saving)
@@ -260,6 +260,7 @@ class EnginesRecordFaultTest : EnginesFixture() {
             disk.full = false
             pick(engines)
             assertTrue(overview(engines).saving)
+            assertEquals("those refused are in memory alone still", LearningResult.Saving(true, whole = false), engines.learning(InputMethodCatalog.PINYIN, LearningOp.Saving))
         }
     }
 

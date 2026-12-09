@@ -94,7 +94,7 @@ internal class LearningOps(
     }
 
     // whether learning is written now, and whether the record takes rewrites at all till restart
-    private fun saving(): LearningResult = log().let { LearningResult.Saving(it.saving, it.takesRewrites) }
+    private fun saving(): LearningResult = log().let { LearningResult.Saving(it.saving, it.takesRewrites, it.unwritten == 0) }
 
     // backups holding what is forgotten go before the rewrite and a fresh one after, even if the rewrite failed
     // (those were gone already). Tables' learning is in the record too: order kept except by 全部清空

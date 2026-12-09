@@ -1,0 +1,431 @@
+//! Themes for Swift: `youmo-themes` through UniFFI, its sentences those of an iPhone's keyboard.
+
+use crate::{TypingError, failed};
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
+use youmo_scene::built_in;
+use youmo_scene::skin::files::{SOGOU_IV, SOGOU_KEY};
+use youmo_scene::skin::pixels::Pixels;
+use youmo_themes as t;
+use youmo_themes::guard::{self, Guard};
+
+const SHOWS: t::said::Shows =
+    t::said::Shows { keyboard: "iPhone 键盘", picture: false, sounds: false, pet: false, effects: false };
+
+/// An image's pixels, RGBA, not premultiplied, row by row.
+#[derive(uniffi::Record)]
+pub struct ThemePixels {
+    pub width: u32,
+    pub height: u32,
+    pub rgba: Vec<u8>,
+}
+
+/// What an import asks of Swift, called on a thread of Rust's.
+#[uniffi::export(with_foreign)]
+pub trait ThemeCodec: Send + Sync {
+    /// Whether the system opens the file at [path].
+    fn image_opens(&self, path: String) -> bool;
+
+    fn font_reads(&self, path: String) -> bool;
+
+    /// nil: no image, or one past [most] pixels (by its header, before decoding).
+    fn image(&self, bytes: Vec<u8>, most: u64) -> Option<ThemePixels>;
+
+    /// AES-256-CBC, PKCS#7; nil where it does not open.
+    fn unseal(&self, sealed: Vec<u8>, key: Vec<u8>, iv: Vec<u8>) -> Option<Vec<u8>>;
+}
+
+struct Codec(Arc<dyn ThemeCodec>);
+
+fn hex(s: &str) -> Vec<u8> {
+    (0..s.len() / 2).map(|i| u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap_or(0)).collect()
+}
+
+impl t::Codec for Codec {
+    fn image_size(&self, file: &Path) -> Option<(u32, u32)> {
+        // its size is checked by its header already
+        self.0.image_opens(file.to_string_lossy().into_owned()).then_some((1, 1))
+    }
+
+    fn font_reads(&self, file: &Path) -> bool {
+        self.0.font_reads(file.to_string_lossy().into_owned())
+    }
+
+    fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels> {
+        let p = self.0.image(bytes.to_vec(), most)?;
+        let argb = p.rgba.as_chunks::<4>().0.iter().map(|c| i32::from_be_bytes([c[3], c[0], c[1], c[2]])).collect();
+        Some(Pixels { width: p.width as i32, height: p.height as i32, argb })
+    }
+
+    fn unseal(&self, sealed: &[u8]) -> Option<Vec<u8>> {
+        self.0.unseal(sealed.to_vec(), hex(SOGOU_KEY), hex(SOGOU_IV))
+    }
+}
+
+/// A theme read and checked, not yet one of the user's ([Themes::place]); [said] what the import asks with.
+#[derive(uniffi::Record)]
+pub struct ThemeOpened {
+    pub id: String,
+    pub name: String,
+    /// where it waits: to be placed, or given up
+    pub dir: String,
+    pub said: String,
+}
+
+#[derive(uniffi::Record)]
+pub struct UserTheme {
+    pub id: String,
+    pub name: String,
+    pub light: bool,
+    pub dark: bool,
+    pub readable: bool,
+    /// the keyboard may draw it: [Themes::ready] was said of it
+    pub drawn: bool,
+}
+
+/// What the keyboard draws of a theme, by their names in it.
+#[derive(uniffi::Record)]
+pub struct ThemeToDraw {
+    pub light: bool,
+    pub dark: bool,
+    pub images: Vec<String>,
+    /// of [images], each version's
+    pub light_images: Vec<String>,
+    pub dark_images: Vec<String>,
+    pub stickers: Vec<String>,
+    pub icons: Vec<String>,
+    pub fonts: Vec<String>,
+}
+
+/// The copy of an image the keyboard draws, by the image's name and its own size; the copy's path by its place in the
+/// list ([theme_copy_name]).
+#[derive(uniffi::Record)]
+pub struct ThemeCopy {
+    pub file: String,
+    pub width: u32,
+    pub height: u32,
+}
+
+/// The theme the keyboard draws; [copies] by the image's name.
+#[derive(uniffi::Record)]
+pub struct ThemeShown {
+    pub id: String,
+    pub user: bool,
+    /// of a user's: the theme as it is now, for [ThemeGuard]
+    pub key: String,
+    pub dark: bool,
+    pub copies: HashMap<String, ThemeDrawn>,
+}
+
+#[derive(uniffi::Record)]
+pub struct ThemeDrawn {
+    /// in the theme's directory
+    pub path: String,
+    pub width: u32,
+    pub height: u32,
+}
+
+/// The settings follow_system_dark_mode, light_mode_theme, dark_mode_theme and normal_mode_theme; nil: not set.
+#[derive(uniffi::Record)]
+pub struct ThemeSlots {
+    pub follow: Option<bool>,
+    pub light: Option<String>,
+    pub dark: Option<String>,
+    pub normal: Option<String>,
+}
+
+/// A theme picked, as each of the two settings names it.
+#[derive(uniffi::Record)]
+pub struct ThemePick {
+    pub light: String,
+    pub dark: String,
+}
+
+#[derive(uniffi::Record)]
+pub struct BuiltInTheme {
+    pub id: String,
+    pub name: String,
+    pub light: bool,
+    pub dark: bool,
+}
+
+/// The user's themes in [home]'s `themes/`. [open], [place], [delete] and [sweep] one at a time, off the main thread.
+#[derive(uniffi::Object)]
+pub struct Themes {
+    home: PathBuf,
+    themes: PathBuf,
+}
+
+fn io(e: std::io::Error) -> TypingError {
+    failed(t::said::io(&e))
+}
+
+#[uniffi::export]
+impl Themes {
+    #[uniffi::constructor]
+    pub fn new(home: String) -> Arc<Self> {
+        let home = PathBuf::from(home);
+        Arc::new(Themes { themes: home.join("themes"), home })
+    }
+
+    /// The theme or skin at [path], named [name] by who gave it.
+    pub fn open(&self, path: String, name: String, codec: Arc<dyn ThemeCodec>) -> Result<ThemeOpened, TypingError> {
+        let o = t::open(Path::new(&path), &name, &self.themes, t::Import::default(), &Codec(codec))
+            .map_err(|r| failed(t::said::refused(&r, &name)))?;
+        Ok(ThemeOpened {
+            said: t::said::confirm(&o, &SHOWS),
+            id: o.id,
+            name: o.name,
+            dir: o.dir.to_string_lossy().into_owned(),
+        })
+    }
+
+    /// What [open] left in [dir] made one of the user's, in the place of one of its name.
+    pub fn place(&self, dir: String) -> Result<(), TypingError> {
+        t::place(&self.themes, Path::new(&dir), None, None).map_err(io)?;
+        Ok(())
+    }
+
+    pub fn give_up(&self, dir: String) {
+        t::give_up(&self.themes, Path::new(&dir));
+    }
+
+    /// At the app's start: what was left of an import.
+    pub fn sweep(&self) -> Result<(), TypingError> {
+        t::sweep(&self.themes).map_err(io)
+    }
+
+    pub fn list(&self) -> Result<Vec<UserTheme>, TypingError> {
+        let one = |l: t::Listed| UserTheme {
+            id: l.id,
+            name: l.name,
+            light: l.light,
+            dark: l.dark,
+            readable: l.readable,
+            drawn: l.drawn,
+        };
+        Ok(t::list(&self.themes).map_err(io)?.into_iter().map(one).collect())
+    }
+
+    pub fn delete(&self, id: String) -> Result<(), TypingError> {
+        t::delete(&self.themes, &id).map_err(io)
+    }
+
+    pub fn export(&self, id: String, out: String) -> Result<(), TypingError> {
+        if !youmo_backup::valid_id(&id) {
+            return Err(failed("没有这个主题".into()));
+        }
+        t::export(&self.themes.join(id), Path::new(&out)).map_err(io)
+    }
+
+    /// The theme the settings show in the system's light or dark; not one that ended the keyboard ([ended]).
+    pub fn shown(&self, slots: ThemeSlots, system_dark: bool) -> ThemeShown {
+        let stopped = guard::stopped(&self.home, guard::KEYBOARD);
+        let key = |id: &str| guard::key(&format!("user:{id}"), &self.themes.join(id));
+        let drawn = |id: &str| {
+            (youmo_backup::valid_id(id) && (stopped.is_empty() || !stopped.contains(&key(id))))
+                .then(|| t::drawn(&self.themes.join(id)))
+                .flatten()
+        };
+        let slots = t::Slots { follow: slots.follow, light: slots.light, dark: slots.dark, normal: slots.normal };
+        // the built-in packs are in the keyboard's bundle, and not guarded
+        let s =
+            t::shown(
+                &slots,
+                system_dark,
+                |id, user| {
+                    if user { drawn(id).map(|d| (d.light, d.dark)) } else { t::built_in(id) }
+                },
+            );
+        let copies = s.user.then(|| drawn(&s.id)).flatten().map(|d| d.copies).unwrap_or_default();
+        let copy =
+            |(i, c): (usize, t::Copy)| (c.file, ThemeDrawn { path: t::copy_name(i), width: c.width, height: c.height });
+        ThemeShown {
+            key: if s.user { key(&s.id) } else { String::new() },
+            id: s.id,
+            user: s.user,
+            dark: s.dark,
+            copies: copies.into_iter().enumerate().map(copy).collect(),
+        }
+    }
+
+    /// The keys of the themes the keyboard ended drawing, twice in a row each: not shown until [settle].
+    pub fn ended(&self) -> Vec<String> {
+        guard::stopped(&self.home, guard::KEYBOARD)
+    }
+
+    /// The user was told of [keys].
+    pub fn settle(&self, keys: Vec<String>) -> Result<(), TypingError> {
+        guard::settle(&self.home, guard::KEYBOARD, &keys).map_err(io)
+    }
+
+    /// Whether the keyboard's copies of a theme not imported here may be made: no, once that ended the app twice. Then
+    /// [tried], made or not.
+    pub fn may_try(&self, id: String) -> Result<bool, TypingError> {
+        t::may_try(&self.themes.join(id)).map_err(io)
+    }
+
+    pub fn tried(&self, id: String) {
+        _ = t::tried(&self.themes.join(id));
+    }
+}
+
+/// A process that ended drawing a theme does not go on ending: `youmo_themes::guard`, made as the process starts.
+#[derive(uniffi::Object)]
+pub struct ThemeGuard {
+    home: PathBuf,
+    name: String,
+    guard: Mutex<Guard>,
+}
+
+impl ThemeGuard {
+    fn of(home: String, name: &str, most: u32) -> Arc<Self> {
+        let home = PathBuf::from(home);
+        let guard = Mutex::new(Guard::new(&home, name, most));
+        Arc::new(ThemeGuard { home, name: name.into(), guard })
+    }
+
+    fn held<T>(&self, f: impl FnOnce(&mut Guard) -> T) -> T {
+        f(&mut self.guard.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+}
+
+#[uniffi::export]
+impl ThemeGuard {
+    /// The keyboard's, in the App Group [home].
+    #[uniffi::constructor]
+    pub fn keyboard(home: String) -> Arc<Self> {
+        Self::of(home, guard::KEYBOARD, guard::KEYBOARD_MOST)
+    }
+
+    /// The theme page's, in a directory of the app's: each card is drawn at once, so one end is the theme's.
+    #[uniffi::constructor]
+    pub fn cards(home: String) -> Arc<Self> {
+        Self::of(home, "theme-card", 1)
+    }
+
+    /// Before any file of the theme [key] is read, the screen turned or not; whether its first frame is to be waited
+    /// for, then [drew].
+    pub fn begin(&self, key: String, landscape: bool) -> bool {
+        self.held(|g| g.begin(&key, landscape))
+    }
+
+    /// What was begun is on the screen.
+    pub fn drew(&self) {
+        self.held(Guard::drew);
+    }
+
+    /// Hidden, or another shown, before that; whether one was begun, to be begun again when shown.
+    pub fn hidden(&self) -> bool {
+        self.held(Guard::hidden)
+    }
+
+    pub fn stopped(&self, key: String) -> bool {
+        guard::stopped(&self.home, &self.name).contains(&key)
+    }
+}
+
+/// The id of the theme [key] is of.
+#[uniffi::export]
+pub fn theme_key_id(key: String) -> String {
+    t::named(guard::name_of(&key)).0.to_string()
+}
+
+/// One drawing of a theme in the app before it is taken ([theme_trials]).
+#[derive(uniffi::Record)]
+pub struct ThemeTrial {
+    pub board: String,
+    pub env: String,
+    pub pressed: bool,
+    /// the board's long-press lists too
+    pub lists: bool,
+}
+
+/// All the keyboard draws of a theme's version, in points upright and turned: `youmo_themes::trial`.
+#[uniffi::export]
+pub fn theme_trials(
+    width: f64,
+    height: f64,
+    turned_width: f64,
+    turned_height: f64,
+    density: f64,
+    dark: bool,
+) -> Vec<ThemeTrial> {
+    let room = |width, height| t::trial::Room { width, height };
+    let all = t::trial::trials(room(width, height), room(turned_width, turned_height), density, dark);
+    all.into_iter()
+        .map(|x| ThemeTrial { board: x.board.into(), env: x.env, pressed: x.pressed, lists: x.lists })
+        .collect()
+}
+
+/// The texts of a pressed key's bubble the app tries.
+#[uniffi::export]
+pub fn theme_trial_bubbles() -> Vec<String> {
+    t::trial::BUBBLES.iter().map(|b| b.to_string()).collect()
+}
+
+/// nil for a theme that does not read. [dir]: a theme's, the user's or not yet.
+#[uniffi::export]
+pub fn theme_to_draw(dir: String) -> Option<ThemeToDraw> {
+    let d = t::to_draw(Path::new(&dir)).ok()??;
+    Some(ThemeToDraw {
+        light: d.light,
+        dark: d.dark,
+        images: d.images,
+        light_images: d.light_images,
+        dark_images: d.dark_images,
+        stickers: d.stickers,
+        icons: d.icons,
+        fonts: d.fonts,
+    })
+}
+
+#[uniffi::export]
+pub fn theme_copy_name(i: u32) -> String {
+    t::copy_name(i as usize)
+}
+
+/// The copies of [dir]'s images are made: the keyboard may draw the theme.
+#[uniffi::export]
+pub fn theme_ready(dir: String, light: bool, dark: bool, copies: Vec<ThemeCopy>) -> Result<(), TypingError> {
+    let copies = copies.into_iter().map(|c| t::Copy { file: c.file, width: c.width, height: c.height }).collect();
+    t::ready(Path::new(&dir), &t::Drawn { light, dark, copies }).map_err(io)
+}
+
+#[uniffi::export]
+pub fn theme_picked(id: String, user: bool, light: bool, dark: bool) -> ThemePick {
+    let (light, dark) = t::picked(&id, user, (light, dark));
+    ThemePick { light, dark }
+}
+
+/// The id of the user's theme a setting names; nil for a built-in or none.
+#[uniffi::export]
+pub fn theme_user_id(slot: String) -> Option<String> {
+    let (id, user, _) = t::named(&slot);
+    user.then(|| id.to_string())
+}
+
+#[uniffi::export]
+pub fn built_in_themes() -> Vec<BuiltInTheme> {
+    let one =
+        |b: &t::BuiltIn| BuiltInTheme { id: b.id.to_string(), name: b.name.to_string(), light: b.light, dark: b.dark };
+    t::BUILT_IN.iter().map(one).collect()
+}
+
+/// A built-in theme's or layout's file where the engine has it (not a pack's).
+#[uniffi::export]
+pub fn built_in_theme_text(id: String) -> Option<String> {
+    built_in::theme(&id).map(String::from)
+}
+
+#[uniffi::export]
+pub fn built_in_layout_text(id: String) -> Option<String> {
+    built_in::layout(&id).map(String::from)
+}
+
+/// The Android version whose themes, layouts and settings this build reads, as a backup's `app_version` wants it.
+#[uniffi::export]
+pub fn reads_app_version() -> String {
+    t::APP_VERSION.to_string()
+}

@@ -1,19 +1,28 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
+use super::keyed_lines::KeyedLines;
 use super::{distinct, kt_lines, len16};
+use crate::data::Bytes;
 use std::collections::HashMap;
 
 /// The emoji (`engine/emoji.data`, `EmojiData.kt`): the panel's Unicode [groups](Self::groups) and the Chinese words
 /// each stands for (CLDR keywords plus `lexicon/emoji.tsv`; [of](Self::of)); the panel searches them by pinyin
 /// ([search](Self::search)). Lines: `@<id><TAB>emoji...` per group, `<word><TAB>emoji...[<TAB>pinyin]` per word.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct EmojiData {
-    /// By id ([GROUPS](Self::GROUPS)), each emoji as the emoji keyboard types it.
-    pub groups: Vec<(String, Vec<String>)>,
-    words: HashMap<String, Vec<String>>,
-    // each word's syllables, in file order: what [search] scans
-    pinyin: Vec<(String, Vec<String>)>,
+    lines: KeyedLines,
+}
+
+// a word's line: the word, its emoji and its pinyin, each apart at spaces
+struct WordLine<'a> {
+    word: &'a str,
+    emoji: &'a str,
+    pinyin: &'a str,
+}
+
+fn items(field: &str) -> impl Iterator<Item = &str> {
+    field.split(' ').filter(|s| !s.is_empty())
 }
 
 const EXACT: i32 = 0;
@@ -30,7 +39,17 @@ impl EmojiData {
     pub const MAX_EMOJI: usize = 8;
 
     pub fn empty() -> Self {
-        Self::default()
+        Self::read("")
+    }
+
+    /// The panel's emoji by group id ([GROUPS](Self::GROUPS)), each as the emoji keyboard types it.
+    pub fn groups(&self) -> Vec<(String, Vec<String>)> {
+        let groups = self.lines.all().filter_map(|(_, line)| {
+            let mut fields = line.strip_prefix('@')?.split('\t');
+            let id = fields.next()?;
+            Some((id.to_string(), items(fields.next()?).map(str::to_string).collect()))
+        });
+        groups.collect()
     }
 
     /// `search`: emoji of words [query] spells: in full (`xiao`), a word's start (`xiaol`), or syllable starts
@@ -40,20 +59,22 @@ impl EmojiData {
         if typed.is_empty() {
             return Vec::new();
         }
-        let mut found: Vec<(i32, usize, &str)> = self
-            .pinyin
-            .iter()
-            .filter_map(|(word, syllables)| {
-                Self::rank(typed.as_bytes(), syllables, 0, 0, false).map(|r| (r, syllables.len(), word.as_str()))
-            })
-            .collect();
+        let mut syllables: Vec<&str> = Vec::new();
+        let mut found: Vec<(i32, usize, &str)> = Vec::new();
+        for w in self.lines.all().filter_map(|(_, line)| Self::parse(line)) {
+            syllables.clear();
+            syllables.extend(items(w.pinyin));
+            if let Some(r) = Self::rank(typed.as_bytes(), &syllables, 0, 0, false) {
+                found.push((r, syllables.len(), w.word));
+            }
+        }
         found.sort_by_key(|f| (f.0, f.1));
-        distinct(found.iter().flat_map(|f| self.of(f.2).iter().cloned())).into_iter().take(limit).collect()
+        distinct(found.iter().flat_map(|f| self.of(f.2))).into_iter().take(limit).collect()
     }
 
     // how [typed] from [at] spells [syllables] from [from]: EXACT, START or SHORT, the best; None for none.
     // [partly]: an earlier syllable typed in part
-    fn rank(typed: &[u8], syllables: &[String], from: usize, at: usize, partly: bool) -> Option<i32> {
+    fn rank(typed: &[u8], syllables: &[&str], from: usize, at: usize, partly: bool) -> Option<i32> {
         if from == syllables.len() {
             return None;
         }
@@ -80,42 +101,35 @@ impl EmojiData {
         best
     }
 
-    pub fn of(&self, word: &str) -> &[String] {
-        self.words.get(word).map_or(&[], Vec::as_slice)
+    pub fn of(&self, word: &str) -> Vec<String> {
+        let Some(line) = self.lines.get(word).and_then(Self::parse) else { return Vec::new() };
+        distinct(items(line.emoji)).into_iter().take(Self::MAX_EMOJI).map(str::to_string).collect()
     }
 
     pub fn size(&self) -> usize {
-        self.words.len()
+        self.lines.len()
     }
 
     /// `read`: malformed lines and `#` comments are skipped.
     pub fn read(text: &str) -> Self {
-        let mut data = Self::default();
-        for line in kt_lines(text) {
-            // a comment's # is no word
-            if line.starts_with('#') {
-                continue;
-            }
-            let fields: Vec<&str> = line.split('\t').collect();
-            let name = fields[0];
-            if fields.len() < 2 || name.is_empty() {
-                continue;
-            }
-            let emoji: Vec<String> = fields[1].split(' ').filter(|e| !e.is_empty()).map(str::to_string).collect();
-            if let Some(id) = name.strip_prefix('@') {
-                data.groups.push((id.to_string(), emoji));
-            } else if len16(name) <= Self::MAX_WORD && !emoji.is_empty() {
-                data.words.insert(name.to_string(), distinct(emoji).into_iter().take(Self::MAX_EMOJI).collect());
-                let syllables: Vec<String> = fields
-                    .get(2)
-                    .map(|p| p.split(' ').filter(|s| !s.is_empty()).map(str::to_string).collect())
-                    .unwrap_or_default();
-                if !syllables.is_empty() {
-                    data.pinyin.push((name.to_string(), syllables));
-                }
-            }
+        Self::open(Bytes::from(text.as_bytes().to_vec()))
+    }
+
+    /// [read](Self::read) over the file's bytes, kept and read in place.
+    pub fn open(file: Bytes) -> Self {
+        EmojiData { lines: KeyedLines::new(file, |line| Self::parse(line).is_some()) }
+    }
+
+    fn parse(line: &str) -> Option<WordLine<'_>> {
+        // a comment's # is no word, a group's @ neither
+        if line.starts_with(['#', '@']) {
+            return None;
         }
-        data
+        let mut fields = line.split('\t');
+        let (word, emoji) = (fields.next()?, fields.next()?);
+        let pinyin = fields.next().unwrap_or_default();
+        let kept = !word.is_empty() && len16(word) <= Self::MAX_WORD && items(emoji).next().is_some();
+        kept.then_some(WordLine { word, emoji, pinyin })
     }
 
     /// `format`: as [read](Self::read) takes them; word order is [search](Self::search)'s tie order.

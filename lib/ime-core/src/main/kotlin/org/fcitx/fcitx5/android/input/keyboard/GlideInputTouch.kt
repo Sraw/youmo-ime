@@ -51,6 +51,9 @@ class GlideInputTouch<P>(
         /** The user's own swipe ways of the key at a stroke's down ([KeySwipe.ownWays]), which a stroke along gives way to. */
         fun ownWays(x: Float, y: Float): KeySwipe.Ways
 
+        /** A key's own swipe holds its touch now (滑选, a menu it opened): no glide nor stroke takes the touch from it. */
+        val keyHolds: Boolean
+
         val ink: Ink?
         val writes: Boolean
 
@@ -331,7 +334,9 @@ class GlideInputTouch<P>(
         }
         val i = event.indexOf(touch.pointer).takeIf { it >= 0 } ?: return touch.missing()
         for (h in 0 until event.historySize) touch.add(event.historicalX(i, h), event.historicalY(i, h))
-        val route = touch.move(event.x(i), event.y(i), event.time)
+        var route = touch.move(event.x(i), event.y(i), event.time)
+        // asked as it would start alone: a held swipe stays the key's to the lift
+        if (route == GlideTouch.Route.CANCEL_KEYS && port.keyHolds) route = touch.giveUp()
         if (route != GlideTouch.Route.KEYS) feed()
         return route
     }

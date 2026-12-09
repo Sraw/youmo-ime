@@ -66,8 +66,14 @@ internal class LearningRestore(
     fun run(op: BackupOp, done: (BackupResult) -> Unit = {}) {
         val ctx = ctx
         fragment.lifecycleScope.withLoadingDialog(ctx) {
-            val result = backups(op)
-            if (result?.ok != true) failed(ctx, op, result) else done(result)
+            // the page says it, not the engine's own notice too
+            val result = fcitx().runOnReady { keeping { learning(op) } }.first as? BackupResult
+            when {
+                result?.ok != true -> failed(ctx, op, result)
+                // the engine's own answer, which its next try goes by: 退回恢复前 goes back to before the first try still
+                result.pending -> ctx.toast(R.string.learning_not_all_saved)
+                else -> done(result)
+            }
             ran()
         }
     }

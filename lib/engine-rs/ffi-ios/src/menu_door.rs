@@ -1,0 +1,100 @@
+//! A held candidate's menu and the whole list behind ⌄ for Swift: the typist's `menu`, `candidates` and `pick_at`.
+
+use crate::{KeyReply, Keyboard, TypingError, failed};
+use youmo_board::expanded_layout::{self, Spans};
+use youmo_typist::menu::{MenuDone, MenuLine};
+
+/// A line of the menu: tapped, [Keyboard::menu_act] by [id] and [then] in the lines' place, none closing the menu. Not
+/// [enabled]: a line to read.
+#[derive(uniffi::Record)]
+pub struct HeldLine {
+    pub id: i32,
+    pub label: String,
+    pub enabled: bool,
+    pub then: Vec<HeldLine>,
+}
+
+impl From<MenuLine> for HeldLine {
+    fn from(l: MenuLine) -> Self {
+        HeldLine { id: l.id, label: l.label, enabled: l.enabled, then: l.then.into_iter().map(Into::into).collect() }
+    }
+}
+
+/// What a tap did: [said] (empty for none) with 撤销 where [undo] is not 0 ([Keyboard::undo_act]); [copy] to the
+/// clipboard.
+#[derive(uniffi::Record)]
+pub struct HeldDone {
+    pub reply: KeyReply,
+    pub said: String,
+    pub undo: i64,
+    pub copy: Option<String>,
+}
+
+impl From<MenuDone> for HeldDone {
+    fn from(d: MenuDone) -> Self {
+        HeldDone { reply: d.reply.into(), said: d.said, undo: d.undo, copy: d.copy }
+    }
+}
+
+#[uniffi::export]
+impl Keyboard {
+    /// The menu of the candidate [index] shown as [text]: of the page shown if [paged], else of the whole list. Empty
+    /// where it has none.
+    pub fn menu(&self, index: i32, text: String, paged: bool, learning: bool) -> Result<Vec<HeldLine>, TypingError> {
+        let lines = self.typist().menu(index, &text, paged, learning).map_err(failed)?;
+        Ok(lines.into_iter().map(Into::into).collect())
+    }
+
+    /// A tap on the line [id] of the menu last asked for.
+    pub fn menu_act(&self, id: i32) -> Result<HeldDone, TypingError> {
+        self.typist().menu_act(id).map(Into::into).map_err(failed)
+    }
+
+    /// Another number each time the candidates are told anew: an open menu goes then, the expanded ones are read again.
+    pub fn lists(&self) -> u64 {
+        self.typist().lists()
+    }
+
+    pub fn undo_act(&self, token: i64) -> Result<HeldDone, TypingError> {
+        self.typist().undo_act(token).map(Into::into).map_err(failed)
+    }
+
+    /// 联想's ×.
+    pub fn drop_predictions(&self) -> Result<KeyReply, TypingError> {
+        self.typist().drop_predictions().map(Into::into).map_err(failed)
+    }
+
+    /// [count] of the whole list from the [from]th, fewer at its end.
+    pub fn candidates_from(&self, from: i32, count: i32) -> Result<Vec<String>, TypingError> {
+        self.typist().candidates(from, count).map_err(failed)
+    }
+
+    /// The [index]th of the whole list, as [Keyboard::candidates_from] counts; nothing where it no longer is [text].
+    pub fn pick_at(&self, index: i32, text: String, learning: bool) -> Result<KeyReply, TypingError> {
+        self.typist().pick_at(index, &text, learning).map(Into::into).map_err(failed)
+    }
+}
+
+/// How many columns the expanded candidates have.
+#[uniffi::export]
+pub fn expanded_columns(landscape: bool) -> u32 {
+    expanded_layout::columns(landscape) as u32
+}
+
+/// How many of [columns] each expanded candidate takes, one after another; [ems]: each one's width in its text's size.
+#[uniffi::export]
+pub fn expanded_spans(columns: u32, ems: Vec<f32>) -> Vec<u32> {
+    let mut spans = Spans { columns: columns.max(1) as usize, at: 0, row: 0 };
+    (0..ems.len()).map(|i| spans.next(ems[i], ems.get(i + 1).copied()) as u32).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_word_the_next_does_not_fit_beside_goes_to_the_rows_end() {
+        assert_eq!(expanded_spans(expanded_columns(false), vec![1.0, 1.0, 6.0, 2.0, 1.0]), [1, 1, 4, 2, 1]);
+        assert_eq!(expanded_spans(expanded_columns(false), vec![2.0, 1.0, 1.0, 6.0]), [2, 1, 3, 4]);
+    }
+}

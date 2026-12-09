@@ -11,7 +11,7 @@ use crate::learn::clock::{LearnClock, MINUTE};
 use crate::platform::{self, LogFile, UserFiles};
 use crate::store::{Executor, OnError, replace_file};
 use std::io;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 
 pub const EVERY: i32 = 7;
@@ -21,6 +21,17 @@ pub const BEFORE_RESTORE: &str = "before-restore.fxlb";
 /// Beside [BEFORE_RESTORE]: the stashes merged since that copy was made, a name a line. What undoing a whole restore
 /// asks before it goes back to the copy: the copy is that restore's alone only where its stash is the one listed.
 pub const BEFORE_RESTORE_STASHES: &str = "before-restore.stashes";
+/// Beside [BEFORE_RESTORE]: which restore went on from that copy and is not all on disk yet, by its backup; then
+/// trying it again keeps the copy.
+pub const BEFORE_RESTORE_UNSAVED: &str = "before-restore.unsaved";
+/// Beside [BEFORE_RESTORE]: a 退回恢复前 under way, as a backup of the lists it started from; what it adds and removes
+/// is what that and the copy differ by, so any engine can finish it from the disk alone.
+pub const BEFORE_RESTORE_PLAN: &str = "before-restore.revert";
+/// What [unsaved_restore](Backups::unsaved_restore) says of a 退回恢复前 whose record has not gone back yet: the plan
+/// with a mark beside it; also what that mark holds where it was none of a restore's.
+pub const REVERTING: &str = "revert";
+/// The same once the record went back, the mark deleted (a deletion takes no space): the lists are left to put back.
+pub const REVERT_LISTS: &str = "revert-lists";
 const AUTO_PREFIX: &str = "auto-";
 
 /// A backup kept (`BackupInfo`).
@@ -95,6 +106,8 @@ impl Dir {
                 *locked(&self.last_auto) = None;
                 return;
             }
+            // damaged: as it will be found till the next start, so not read again at each commit
+            Err(e) if e.kind() == io::ErrorKind::InvalidData => return (self.on_error)(e),
             Err(e) => return self.not_written(e),
         };
         let time = match learn_backup::head_of(&bytes) {
@@ -153,7 +166,13 @@ pub struct Backups {
     auto: AtomicBool,
     // what invalidate waits for
     writing: Mutex<Vec<Arc<Task>>>,
+    // [BEFORE_RESTORE_UNSAVED] as last seen by this engine: unknown, none, there; a commit asks without a file's stat
+    marked: AtomicU8,
 }
+
+const MARK_UNKNOWN: u8 = 0;
+const MARK_NONE: u8 = 1;
+const MARK_THERE: u8 = 2;
 
 impl Backups {
     pub fn new(
@@ -168,6 +187,7 @@ impl Backups {
             background,
             auto: AtomicBool::new(true),
             writing: Mutex::new(Vec::new()),
+            marked: AtomicU8::new(MARK_UNKNOWN),
         }
     }
 
@@ -268,8 +288,10 @@ impl Backups {
 
     pub fn save_before_restore(&self, bytes: &[u8]) -> io::Result<()> {
         let dir = self.shared.dir.as_ref().ok_or_else(|| io::Error::other("no directory for backups"))?;
-        // first: the old copy's stashes are never the new one's
+        // first: the old copy's stashes are never the new one's, nor a 退回 left of it one from the new copy
         dir.file(BEFORE_RESTORE_STASHES).delete();
+        gone(&*dir.file(BEFORE_RESTORE_PLAN))?;
+        self.marked.store(MARK_UNKNOWN, Ordering::SeqCst);
         write(&*dir.file(BEFORE_RESTORE), bytes)
     }
 
@@ -287,6 +309,100 @@ impl Backups {
         let lines: String = stashes.iter().map(|s| format!("{s}\n")).collect();
         if stashes.is_empty() || write(&*f, lines.as_bytes()).is_err() {
             f.delete();
+        }
+    }
+
+    /// What is not all saved of the copy's restore or 退回 ([REVERTING], [REVERT_LISTS]), where the copy is there.
+    pub fn unsaved_restore(&self) -> Option<String> {
+        let read = || {
+            let dir = self.shared.dir.as_ref()?;
+            if !self.has_before_restore() {
+                return None;
+            }
+            let f = dir.file(BEFORE_RESTORE_UNSAVED);
+            if dir.file(BEFORE_RESTORE_PLAN).exists() {
+                return Some(if f.exists() { REVERTING } else { REVERT_LISTS }.into());
+            }
+            if !f.exists() {
+                return None;
+            }
+            match f.read() {
+                // a 退回's mark without its plan: stopped before it changed anything
+                Ok(b) if b == REVERTING.as_bytes() => None,
+                Ok(b) => Some(String::from_utf8_lossy(&b).into_owned()),
+                // a restore's whose name did not read: its copy kept; written back where nothing is restored, as such
+                Err(_) => Some(String::new()),
+            }
+        };
+        let of = read();
+        self.marked.store(if of.is_some() { MARK_THERE } else { MARK_NONE }, Ordering::SeqCst);
+        of
+    }
+
+    /// Whether [unsaved_restore](Self::unsaved_restore) may name one, without the files where this engine knows.
+    pub fn may_be_unsaved(&self) -> bool {
+        self.marked.load(Ordering::SeqCst) != MARK_NONE && self.unsaved_restore().is_some()
+    }
+
+    pub fn set_unsaved_restore(&self, of: Option<&str>) -> io::Result<()> {
+        let Some(dir) = &self.shared.dir else { return Ok(()) };
+        let f = dir.file(BEFORE_RESTORE_UNSAVED);
+        self.marked.store(MARK_UNKNOWN, Ordering::SeqCst);
+        match of {
+            Some(of) => write(&*f, of.as_bytes()),
+            None => {
+                f.delete();
+                Ok(())
+            }
+        }
+    }
+
+    /// Whether a 退回恢复前 is under way, by one stat (an engine's start asks).
+    pub fn revert_under_way(&self) -> bool {
+        self.shared.dir.as_ref().is_some_and(|d| d.file(BEFORE_RESTORE_PLAN).exists()) && self.has_before_restore()
+    }
+
+    /// A 退回's start, before it changes anything: marked where no restore's mark is (whether it was so), then [plan]
+    /// written; refused, nothing is left of it.
+    pub fn start_revert(&self, plan: &[u8]) -> io::Result<()> {
+        let dir = self.shared.dir.as_ref().ok_or_else(|| io::Error::other("no directory for backups"))?;
+        self.marked.store(MARK_UNKNOWN, Ordering::SeqCst);
+        let mark = dir.file(BEFORE_RESTORE_UNSAVED);
+        if !mark.exists() {
+            write(&*mark, REVERTING.as_bytes())?;
+        }
+        write(&*dir.file(BEFORE_RESTORE_PLAN), plan).inspect_err(|_| self.unmark_revert(&*mark))
+    }
+
+    /// The plan of the 退回 under way.
+    pub fn revert_plan(&self) -> io::Result<Vec<u8>> {
+        let dir = self.shared.dir.as_ref().ok_or_else(|| io::Error::other("no directory for backups"))?;
+        dir.file(BEFORE_RESTORE_PLAN).read()
+    }
+
+    /// A 退回 given up before its record went back: deleted alone, so the disk being full never stops it; a restore's
+    /// mark stays.
+    pub fn abandon_revert(&self) -> io::Result<()> {
+        let dir = self.shared.dir.as_ref().ok_or_else(|| io::Error::other("no directory for backups"))?;
+        self.marked.store(MARK_UNKNOWN, Ordering::SeqCst);
+        gone(&*dir.file(BEFORE_RESTORE_PLAN))?;
+        self.unmark_revert(&*dir.file(BEFORE_RESTORE_UNSAVED));
+        Ok(())
+    }
+
+    // only the mark a 退回 wrote; one left (deletion refused) reads as none without the plan
+    fn unmark_revert(&self, mark: &dyn LogFile) {
+        if mark.read().is_ok_and(|b| b == REVERTING.as_bytes()) {
+            mark.delete();
+        }
+    }
+
+    /// The 退回's record went back: marked by deleting, which the disk being full does not refuse; told if not.
+    pub fn record_reverted(&self) {
+        let Some(dir) = &self.shared.dir else { return };
+        self.marked.store(MARK_UNKNOWN, Ordering::SeqCst);
+        if let Err(e) = gone(&*dir.file(BEFORE_RESTORE_UNSAVED)) {
+            (self.shared.on_error)(e);
         }
     }
 
@@ -313,11 +429,16 @@ impl Backups {
         self.shared.info(&*f).map(|i| i.head.time)
     }
 
-    pub fn drop_before_restore(&self) {
-        if let Some(d) = &self.shared.dir {
-            d.file(BEFORE_RESTORE_STASHES).delete();
-            d.file(BEFORE_RESTORE).delete();
+    /// The copy first: the rest left without it is nothing, while a plan gone with the copy kept would be a 退回 to
+    /// do again; an error where the copy stays.
+    pub fn drop_before_restore(&self) -> io::Result<()> {
+        self.marked.store(MARK_UNKNOWN, Ordering::SeqCst);
+        let Some(d) = &self.shared.dir else { return Ok(()) };
+        gone(&*d.file(BEFORE_RESTORE))?;
+        for f in [BEFORE_RESTORE_PLAN, BEFORE_RESTORE_STASHES, BEFORE_RESTORE_UNSAVED] {
+            d.file(f).delete();
         }
+        Ok(())
     }
 
     /// Before a clear's rewrite: finishes pending automatic backups, then deletes this install's made at or after
@@ -333,8 +454,18 @@ impl Backups {
                 self.delete(&b.name);
             }
         }
-        self.drop_before_restore();
+        if let Err(e) = self.drop_before_restore() {
+            (self.shared.on_error)(e);
+        }
         *locked(&self.shared.last_auto) = None;
+    }
+}
+
+fn gone(file: &dyn LogFile) -> io::Result<()> {
+    if file.delete() || !file.exists() {
+        Ok(())
+    } else {
+        Err(io::Error::other(format!("{} is not deleted", file.path())))
     }
 }
 

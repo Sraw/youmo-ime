@@ -17,12 +17,34 @@ struct YoumoApp: App {
         if let keyboard = UserDefaults.standard.string(forKey: "pinyinKeyboard") {
             Shared.settings?.set(keyboard, forKey: Shared.pinyinKeyboardKey)
         }
+        // the input methods in order (`-inputMethods keyboard-us,engine-wubi`; empty: as installed)
+        if let list = UserDefaults.standard.string(forKey: "inputMethods") {
+            Shared.settings?.set(InputMethod.json(list.split(separator: ",").map(String.init)), forKey: InputMethod.listKey)
+        }
+        // all the engine's settings but the level, and 滑行输入, by the schema's keys (`-engineOptions ShuangpinProfile=MS,Wubi/KeyLabels=Roots`)
+        if let options = UserDefaults.standard.string(forKey: "engineOptions") {
+            for k in settingKeys(engine: true) + ["key_drawing", "key_swipes"] where k != Shared.modelLevelKey {
+                Shared.settings?.removeObject(forKey: k)
+            }
+            for o in options.split(separator: ",") {
+                let pair = o.split(separator: "=", maxSplits: 1).map(String.init)
+                // what came after a newline in the argument did not reach the store: key_swipes' lines are written \n there
+                if pair.count == 2 {
+                    Shared.settings?.set(Bool(pair[1].lowercased()) ?? pair[1].replacingOccurrences(of: "\\n", with: "\n") as Any,
+                                         forKey: pair[0])
+                }
+            }
+        }
+        Shared.settings?.set(UserDefaults.standard.bool(forKey: "testSwitchKey"), forKey: Shared.testSwitchKey)
         // and the theme (`-testTheme picture`), none without it
         Shared.settings?.set(UserDefaults.standard.string(forKey: "testTheme"), forKey: Shared.testThemeKey)
+        Shared.settings?.set(UserDefaults.standard.bool(forKey: "testThemeEnds"), forKey: Shared.testThemeEndsKey)
+        Shared.settings?.set(UserDefaults.standard.bool(forKey: "testLayoutEnds"), forKey: Shared.testLayoutEndsKey)
+        Shared.settings?.set(UserDefaults.standard.integer(forKey: "testMemoryLeftMB"), forKey: Shared.testMemoryLeftKey)
         #endif
     }
 
-    var body: some Scene {
+    var body: some SwiftUI.Scene {
         WindowGroup { HomeView() }
     }
 }
@@ -38,6 +60,7 @@ private final class Turns: NSObject, UIApplicationDelegate {
 #endif
 
 struct HomeView: View {
+    @ObservedObject private var backup = BackupModel.shared
     @State private var status = PackImport.status()
     @State private var installed = PackImport.installed
     // why the last import or delete failed, apart from what is installed (which a failed import leaves)
@@ -48,14 +71,17 @@ struct HomeView: View {
     @State private var queued: [URL] = []
     @Environment(\.scenePhase) private var phase
     @State private var deleting = false
-    @State private var level = Shared.modelLevel
-    @State private var nineKeys = Shared.nineKeys
     @State private var text = ""
     @FocusState private var focused: Bool
     #if DEBUG
     @State private var other = "12345678"
+    @State private var user = ""
+    @State private var secret = ""
     @FocusState private var focusedOther: Bool
     @State private var switchOnEdit = false
+    // a message sent so soon after its last letter that no test taps as fast: `-sendAt no` clears the field once
+    @State private var sendAt = UserDefaults.standard.string(forKey: "sendAt")
+    @State private var showings = 0
     #endif
 
     // the tests' return key: `-submitLabel search` and the like
@@ -85,12 +111,19 @@ struct HomeView: View {
                         .accessibilityIdentifier("field")
                         #if DEBUG
                         .onChange(of: text) {
+                            if let sendAt, text.lowercased() == sendAt {
+                                self.sendAt = nil
+                                DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(100)) { text = "" }
+                            }
                             guard switchOnEdit else { return }
                             switchOnEdit = false
                             DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(250)) { focusedOther = true }
                         }
                         #endif
                     #if DEBUG
+                    if UserDefaults.standard.bool(forKey: "nativeFields") { TestNativeFields() }
+                    if UserDefaults.standard.bool(forKey: "testPanels") { TestPanelFields() }
+                    if let html = UserDefaults.standard.string(forKey: "webField") { TestWebField(html: html).frame(height: 90) }
                     // the tests' stand-in for the word page beside the keyboard (iPad split view): the store taken
                     // for `-holdStoreMs <ms>`, the keyboard shown meanwhile
                     let hold = UserDefaults.standard.integer(forKey: "holdStoreMs")
@@ -99,6 +132,26 @@ struct HomeView: View {
                             LearnedWords.run({ _ in Thread.sleep(forTimeInterval: Double(hold) / 1000) }, done: { _ in })
                         }
                         .accessibilityIdentifier("holdStore")
+                    }
+                    // the keyboard hidden and shown again `-showings <n>` times, for its memory; how many are left
+                    let times = UserDefaults.standard.integer(forKey: "showings")
+                    if times > 0 {
+                        Button("收起再弹出，还有 \(showings) 次") { showAgain(times) }
+                            .accessibilityIdentifier("showAgain")
+                    }
+                    // the tests' app that clears its field as a chat does, and a secure field: `-fieldTests YES`
+                    if UserDefaults.standard.bool(forKey: "fieldTests") {
+                        Button("清空") { text = "" }
+                            .accessibilityIdentifier("clearField")
+                        // iOS takes the field before a secure one for its user name, with the system's keyboard: not ours
+                        TextField("用户名", text: $user)
+                            .textContentType(.username)
+                        SecureField("密码", text: $secret)
+                            .accessibilityIdentifier("secureField")
+                    }
+                    // the tests' field nothing of which is kept, ours typing in it: `-codeField YES`
+                    if UserDefaults.standard.bool(forKey: "codeField") {
+                        TextField("验证码", text: $user).textContentType(.oneTimeCode).accessibilityIdentifier("codeField")
                     }
                     // the tests' field changed or keyboard hidden under a held key: `-letGoMs <ms>` after a tap here
                     let later = UserDefaults.standard.integer(forKey: "letGoMs")
@@ -153,28 +206,7 @@ struct HomeView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
-                Section("词库") {
-                    NavigationLink("学到的词") { WordsView() }.accessibilityIdentifier("learnedWords")
-                }
-                Section("拼音键盘") {
-                    Picker("键盘", selection: $nineKeys) {
-                        Text("全键盘").tag(false)
-                        Text("九键").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .onChange(of: nineKeys) { _, v in
-                        Shared.settings?.set(v ? "NineKeys" : "Full", forKey: Shared.pinyinKeyboardKey)
-                    }
-                }
-                Section("整句模型") {
-                    Picker("档位", selection: $level) {
-                        Text("低").tag("LOW")
-                        Text("中").tag("MEDIUM")
-                        Text("高").tag("HIGH")
-                    }
-                    .pickerStyle(.segmented)
-                    .onChange(of: level) { _, v in Shared.setModelLevel(engine: v) }
-                }
+                SettingsHome()
                 Section("启用键盘") {
                     Text("设置 → 通用 → 键盘 → 键盘 → 添加新键盘 → 幽默输入法，再点它打开「允许完全访问」。")
                         .font(.footnote)
@@ -182,9 +214,15 @@ struct HomeView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+                NavigationLink("开源软件许可") { LicensesView() }.accessibilityIdentifier("licenses")
             }
             .navigationTitle("幽默输入法")
         }
+        // a page open behind a backup's question would write what it read before the restore
+        .id(backup.homes)
+        .modifier(ThemeNotices())
+        .modifier(BackupNotices())
+        .modifier(LayoutNotices())
         // the system's document picker (UIDocumentPickerViewController): Files, iCloud Drive, other providers
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             guard case .success(let url) = result else { return }
@@ -202,10 +240,12 @@ struct HomeView: View {
         // 用其他应用打开 and the share sheet: the system's copy in the app's container, removed once read
         .onOpenURL { url in
             guard url.isFileURL else { return }
+            if BackupModel.takes(url) { return BackupModel.shared.open(url, given: true) }
+            if ThemeModel.takes(url) { return ThemeModel.shared.open(url, given: true) }
             if busy { queued.append(url) } else { importPack(url, opened: true) }
         }
         .onChange(of: phase) { _, p in
-            if p == .background && !busy { PackImport.sweepInboxes() }
+            if p == .background && !busy && !ThemeModel.shared.reading && !BackupModel.shared.busy { PackImport.sweepInboxes() }
         }
         .onAppear {
             // a `.part` is an import's while it runs, else one cut short
@@ -222,6 +262,20 @@ struct HomeView: View {
         }
     }
 
+    #if DEBUG
+    private func showAgain(_ left: Int) {
+        showings = left
+        guard left > 0 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            focused = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                focused = true
+                showAgain(left - 1)
+            }
+        }
+    }
+    #endif
+
     private func refresh() {
         status = PackImport.status()
         installed = PackImport.installed
@@ -237,6 +291,8 @@ struct HomeView: View {
             DispatchQueue.main.async {
                 task.end()
                 failure = failed
+                // learning restored before there was a pack
+                if failed == nil { BackupModel.shared.goOn() }
                 refresh()
                 if queued.isEmpty {
                     busy = false
@@ -250,7 +306,7 @@ struct HomeView: View {
 
 /// Time to finish in the background, ended once: at the end of the work or when the time runs out (then the work is
 /// suspended with the app, not killed with it; a `.part` it leaves is dropped at the next onAppear).
-private final class BackgroundTask {
+final class BackgroundTask {
     private var id = UIBackgroundTaskIdentifier.invalid
 
     init(_ name: String) {

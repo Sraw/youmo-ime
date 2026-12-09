@@ -125,8 +125,8 @@ function commitsSaid(commits: string[]): string {
 // what it is for, of the input methods this keyboard has (SLOTS; English no nine keys)
 function usedFor(l: UserLayout, r: LayoutReport): string {
   const what = l.family === 'number' ? '数字键盘' : l.family === 'symbols' ? '符号面板' :
-    `${slotNames(SLOTS.filter((s: string) => r.ims.includes(s) && (s === 'pinyin' || l.family === 'letters')))}的键盘`;
-  return `能用在：${what}${l.family === 'grouped' ? '（鸿蒙版还没有 14 键、18 键，现在用不了）' : ''}`;
+    `${slotNames(SLOTS.filter((s: string) => r.ims.includes(s)))}的键盘`;
+  return `能用在：${what}`;
 }
 
 function warnings(r: LayoutReport): string[] {

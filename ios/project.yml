@@ -28,6 +28,23 @@ targets:
     sources:
       - App
       - Shared
+      # the theme page draws a theme as the keyboard does
+      - path: Keyboard/Scene/Bitmaps.swift
+        group: Scene
+      - path: Keyboard/Scene/SceneBytes.swift
+        group: Scene
+      - path: Keyboard/Scene/ScenePainter.swift
+        group: Scene
+      - path: Keyboard/Scene/SceneRounds.swift
+        group: Scene
+      - path: Keyboard/Scene/ThemeFiles.swift
+        group: Scene
+      - path: Keyboard/Scene/ThemeSource.swift
+        group: Scene
+      # the licences page's list (build.sh)
+      - path: build/licenses.json
+        buildPhase: resources
+        group: Licenses
       - path: build/generated/youmo_ios.swift
         group: Generated
     dependencies:
@@ -48,12 +65,28 @@ targets:
           - CFBundleTypeName: 幽默输入法资源包
             LSHandlerRank: Owner
             LSItemContentTypes: [io.github.sraw.youmo.pack]
+          - CFBundleTypeName: 幽默输入法主题
+            LSHandlerRank: Owner
+            LSItemContentTypes: [io.github.sraw.youmo.theme]
+          - CFBundleTypeName: 幽默输入法备份
+            LSHandlerRank: Owner
+            LSItemContentTypes: [io.github.sraw.youmo.backup]
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: io.github.sraw.youmo.pack
             UTTypeDescription: 幽默输入法资源包
             UTTypeConformsTo: [public.data]
             UTTypeTagSpecification:
               public.filename-extension: [youmopack]
+          - UTTypeIdentifier: io.github.sraw.youmo.theme
+            UTTypeDescription: 幽默输入法主题
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [theme]
+          - UTTypeIdentifier: io.github.sraw.youmo.backup
+            UTTypeDescription: 幽默输入法备份
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [youmobackup]
     entitlements:
       path: App/Youmo.entitlements
       properties:
@@ -68,10 +101,11 @@ targets:
       - Shared
       - path: build/generated/youmo_ios.swift
         group: Generated
-      # the scene's built-in theme, layout and app icons, from where Android and the theme maker take them
-      - path: ../lib/keyboard-scene/src/commonMain/themes/pixel.xml
+      # the built-in themes that are packs, unpacked by build.sh from Android's
+      - path: build/themes
+        type: folder
         buildPhase: resources
-        group: Scene
+      # the scene's layouts and app icons, from where Android and the theme maker take them
       - path: ../lib/keyboard-scene/src/commonMain/layouts/qwerty.xml
         buildPhase: resources
         group: Scene
@@ -84,9 +118,34 @@ targets:
       - path: ../lib/keyboard-scene/src/commonMain/layouts/nine.xml
         buildPhase: resources
         group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/stroke.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/luan17.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/grouped-bottom.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoji.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoticon.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoji-search.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/expanded-side.xml
+        buildPhase: resources
+        group: Scene
       - path: ../web/theme-maker/generated/youmo-engine-icons.json
         buildPhase: resources
         group: Scene
+      # the engine's files that are not in the text pack (build.sh makes them from the Android build's)
+      - path: build/engine
+        type: folder
+        buildPhase: resources
     dependencies:
       - framework: build/YoumoEngine.xcframework
         embed: false
@@ -121,11 +180,33 @@ targets:
         group: UnitTests
       - path: Keyboard/Scene/SceneBytes.swift
         group: UnitTests
-      - path: Keyboard/Scene/Pictures.swift
+      - path: Keyboard/Scene/SceneRounds.swift
         group: UnitTests
       - path: Keyboard/Scene/ThemeCache.swift
         group: UnitTests
-      - path: Keyboard/Fingers.swift
+      - path: Keyboard/KeyFingers.swift
+        group: UnitTests
+      - path: Keyboard/KeySettings.swift
+        group: UnitTests
+      - path: Keyboard/FieldGestures.swift
+        group: UnitTests
+      - path: Keyboard/BackspaceRun.swift
+        group: UnitTests
+      - path: Keyboard/FieldTraits.swift
+        group: UnitTests
+      - path: Keyboard/ProxyTurn.swift
+        group: UnitTests
+      - path: Keyboard/MemoryWatch.swift
+        group: UnitTests
+      - path: Keyboard/Symbols.swift
+        group: UnitTests
+      - path: Shared/RecentSymbols.swift
+        group: UnitTests
+      - path: Keyboard/Panels/EmojiInk.swift
+        group: UnitTests
+      - path: Keyboard/Panels/ClipTake.swift
+        group: UnitTests
+      - path: Keyboard/Panels/PlacedLayout.swift
         group: UnitTests
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.unittests

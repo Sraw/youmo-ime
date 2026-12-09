@@ -5,7 +5,9 @@ use super::{Chaizi, distinct, java_compare};
 use crate::data::{PinyinData, PinyinDictionary, java_max};
 use crate::pinyin::split;
 use crate::pinyin::{NineKeyLetters, SEPARATOR, ShuangpinScheme, syllables};
-use std::collections::{HashMap, HashSet};
+use std::cmp::Ordering;
+use std::collections::HashSet;
+use std::ops::Range;
 
 /// 拆字 on grouped keys (`KeyedParts.kt`), after [`CHAIZI`](crate::pinyin::CHAIZI): each part spelling of
 /// [`Chaizi`] by every key string it is typed with, its cuts into two to four whole syllables in the scheme's keys
@@ -18,14 +20,61 @@ use std::collections::{HashMap, HashSet};
 pub struct KeyedParts<'s> {
     letters: NineKeyLetters,
     scheme: Option<&'s ShuangpinScheme>,
-    spellings: Vec<String>,
-    chars: Vec<Vec<String>>,
+    // its spellings in their order
+    chaizi: Chaizi,
     // sorted key strings and each one's hits: spelling << 4 | place << 1 | kind (1 full pinyin)
-    keys: Vec<Vec<u16>>,
-    hits: Vec<Vec<i32>>,
+    keys: Lists<u16>,
+    hits: Lists<i32>,
     longest: usize,
     /// Spellings with more 双拼 ways of typing them than are kept.
     pub truncated: usize,
+}
+
+/// Lists end to end in one, with where each ends.
+struct Lists<T> {
+    items: Vec<T>,
+    ends: Vec<u32>,
+}
+
+impl<T> Default for Lists<T> {
+    fn default() -> Self {
+        Lists { items: Vec::new(), ends: Vec::new() }
+    }
+}
+
+impl<T> Lists<T> {
+    fn push(&mut self, list: impl Iterator<Item = T>) {
+        self.items.extend(list);
+        self.ends.push(self.items.len() as u32);
+    }
+
+    fn len(&self) -> usize {
+        self.ends.len()
+    }
+
+    fn at(&self, i: usize) -> &[T] {
+        let start = if i == 0 { 0 } else { self.ends[i - 1] };
+        &self.items[start as usize..self.ends[i] as usize]
+    }
+
+    fn shrink(&mut self) {
+        self.items.shrink_to_fit();
+        self.ends.shrink_to_fit();
+    }
+}
+
+/// [KeyedParts::weights]: by UTF-16 unit, -∞ for a character that is no word.
+pub struct CharWeights(Vec<f32>);
+
+impl CharWeights {
+    /// [c]'s weight; -∞ for what is not one character of one unit.
+    pub fn of(&self, c: &str) -> f32 {
+        let mut units = c.encode_utf16();
+        match (units.next(), units.next()) {
+            (Some(u), None) => self.0[u as usize],
+            _ => f32::NEG_INFINITY,
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -65,12 +114,12 @@ fn is_full(hit: i32) -> bool {
     hit & 1 == 1
 }
 
-fn char_in(chars: &[Vec<String>], hit: i32) -> &str {
-    &chars[spelling_of(hit)][place_of(hit) as usize]
+fn char_in(chaizi: &Chaizi, hit: i32) -> &str {
+    chaizi.at(spelling_of(hit)).and_then(|(_, mut chars)| chars.nth(place_of(hit) as usize)).unwrap_or_default()
 }
 
 // 双拼's readings first, then by place in the spelling
-fn hit_order(a: i32, b: i32) -> std::cmp::Ordering {
+fn hit_order(a: i32, b: i32) -> Ordering {
     is_full(a).cmp(&is_full(b)).then(place_of(a).cmp(&place_of(b)))
 }
 
@@ -98,12 +147,13 @@ impl<'s> KeyedParts<'s> {
         scheme: Option<&'s ShuangpinScheme>,
         weight: &dyn Fn(&str) -> f32,
     ) -> Self {
-        let mut spellings: Vec<String> = chaizi.spellings().keys().cloned().collect();
-        spellings.sort();
-        let chars: Vec<Vec<String>> = spellings.iter().map(|s| chaizi.spellings()[s].clone()).collect();
-        let mut by_keys: HashMap<Vec<u16>, Vec<i32>> = HashMap::new();
+        // each way of typing a spelling, in the order found: where its keys lie in [typed], and its first hit. Flat, as
+        // maps of these are megabytes a keyboard short of memory has not got
+        let mut typed: Vec<u16> = Vec::new();
+        let mut found: Vec<(Range<usize>, i32, usize)> = Vec::new();
         let mut truncated = 0;
-        for (s, spelling) in spellings.iter().enumerate() {
+        for (s, (spelling, chars)) in chaizi.spellings().enumerate() {
+            let places = chars.count().min(PLACE_MASK as usize + 1);
             let (sp, cut) = match scheme {
                 None => (Vec::new(), false),
                 Some(scheme) => sp_keys(scheme, letters, spelling),
@@ -115,33 +165,41 @@ impl<'s> KeyedParts<'s> {
                 letters.typings(&u16s(spelling)).into_iter().filter(|t| !sp.contains(t)).collect();
             for (full_pinyin, keys) in [(false, &sp), (true, &full)] {
                 for k in keys {
-                    let list = by_keys.entry(k.clone()).or_default();
-                    for place in 0..chars[s].len().min(PLACE_MASK as usize + 1) {
-                        list.push(hit(s, place, full_pinyin));
-                    }
+                    let at = typed.len();
+                    typed.extend_from_slice(k);
+                    found.push((at..typed.len(), hit(s, 0, full_pinyin), places));
                 }
             }
         }
-        let mut sorted: Vec<Vec<u16>> = by_keys.keys().cloned().collect();
-        sorted.sort();
-        let mut hits = Vec::with_capacity(sorted.len());
-        for k in &sorted {
-            let mut ordered = by_keys[k].clone();
+        // stable: hits of the same keys stay in the order found
+        found.sort_by(|a, b| typed[a.0.clone()].cmp(&typed[b.0.clone()]));
+        let mut keys = Lists::default();
+        let mut hits = Lists::default();
+        let mut ordered: Vec<i32> = Vec::new();
+        let mut seen: HashSet<&str> = HashSet::new();
+        for same in found.chunk_by(|a, b| typed[a.0.clone()] == typed[b.0.clone()]) {
+            ordered.clear();
+            for &(_, first, places) in same {
+                ordered.extend((0..places).map(|place| first | hit(0, place, false)));
+            }
             ordered.sort_by(|&a, &b| {
-                hit_order(a, b).then_with(|| java_compare(weight(char_in(&chars, b)), weight(char_in(&chars, a))))
+                hit_order(a, b).then_with(|| java_compare(weight(char_in(chaizi, b)), weight(char_in(chaizi, a))))
             });
-            let mut seen = HashSet::new();
-            hits.push(ordered.into_iter().filter(|&h| seen.insert(char_in(&chars, h).to_string())).collect());
+            seen.clear();
+            keys.push(typed[same[0].0.clone()].iter().copied());
+            hits.push(ordered.iter().copied().filter(|&h| seen.insert(char_in(chaizi, h))));
         }
-        let longest = sorted.iter().map(Vec::len).max().unwrap_or(0);
-        KeyedParts { letters: letters.clone(), scheme, spellings, chars, keys: sorted, hits, longest, truncated }
+        let longest = (0..keys.len()).map(|i| keys.at(i).len()).max().unwrap_or(0);
+        keys.shrink();
+        hits.shrink();
+        KeyedParts { letters: letters.clone(), scheme, chaizi: chaizi.clone(), keys, hits, longest, truncated }
     }
 
     /// `weights`: a single character's best weight in [data]'s dictionary, as [of](Self::of) is ordered in the
     /// app; -∞ for others.
-    pub fn weights(data: &PinyinData) -> HashMap<String, f32> {
+    pub fn weights(data: &PinyinData) -> CharWeights {
         let (dictionary, vocabulary) = (&data.dictionary, &data.vocabulary);
-        let mut weights: HashMap<String, f32> = HashMap::new();
+        let mut weights = vec![f32::NEG_INFINITY; 1 << 16];
         let first = dictionary.first_child(PinyinDictionary::ROOT);
         for node in first..first + dictionary.child_count(PinyinDictionary::ROOT) {
             for i in 0..dictionary.word_count(node) {
@@ -149,25 +207,29 @@ impl<'s> KeyedParts<'s> {
                 if vocabulary.length(word as usize) != 1 {
                     continue;
                 }
-                let w = dictionary.weight(node, i);
-                weights.entry(vocabulary.word(word as usize)).and_modify(|a| *a = java_max(*a, w)).or_insert(w);
+                let best = &mut weights[vocabulary.char_at(word as usize, 0) as usize];
+                *best = java_max(*best, dictionary.weight(node, i));
             }
         }
-        weights
+        CharWeights(weights)
     }
 
     /// Characters of the parts [typed] spells, best first; [typed] is the input after the marker: codes, fixed
     /// letters, bar-taken syllables.
     pub fn of_typed(&self, typed: &[u16]) -> Vec<String> {
-        distinct(self.found(typed).into_iter().map(|h| char_in(&self.chars, h).to_string()))
+        distinct(self.found(typed).into_iter().map(|h| char_in(&self.chaizi, h).to_string()))
     }
 
     /// `spelling`: [text]'s spelling where [typed] finds it: its full-pinyin syllables, each with where it ends in
     /// [typed]; None if not found.
     pub fn spelling(&self, typed: &[u16], text: &str) -> Option<Vec<(String, usize)>> {
         let tokens = self.tokens(typed)?;
-        let hit = self.found(typed).into_iter().find(|&h| char_in(&self.chars, h) == text)?;
-        self.matching(&tokens, &self.spellings[spelling_of(hit)], is_full(hit))
+        let hit = self.found(typed).into_iter().find(|&h| char_in(&self.chaizi, h) == text)?;
+        self.matching(&tokens, self.spelling_in(hit), is_full(hit))
+    }
+
+    fn spelling_in(&self, hit: i32) -> &str {
+        self.chaizi.at(spelling_of(hit)).map_or("", |(spelling, _)| spelling)
     }
 
     pub fn size(&self) -> usize {
@@ -201,7 +263,7 @@ impl<'s> KeyedParts<'s> {
         let mut out: Vec<i32> = Vec::new();
         for w in &ways {
             for &h in self.hits_of(w) {
-                if !out.contains(&h) && self.matching(&tokens, &self.spellings[spelling_of(h)], is_full(h)).is_some() {
+                if !out.contains(&h) && self.matching(&tokens, self.spelling_in(h), is_full(h)).is_some() {
                     out.push(h);
                 }
             }
@@ -233,10 +295,16 @@ impl<'s> KeyedParts<'s> {
     }
 
     fn hits_of(&self, keys: &[u16]) -> &[i32] {
-        match self.keys.binary_search_by(|k| k.as_slice().cmp(keys)) {
-            Ok(i) => &self.hits[i],
-            Err(_) => &[],
+        let (mut from, mut to) = (0, self.keys.len());
+        while from < to {
+            let i = (from + to) / 2;
+            match self.keys.at(i).cmp(keys) {
+                Ordering::Less => from = i + 1,
+                Ordering::Greater => to = i,
+                Ordering::Equal => return self.hits.at(i),
+            }
         }
+        &[]
     }
 
     // [spelling]'s syllables as [tokens] type it, each with its end in the input; None if they do not

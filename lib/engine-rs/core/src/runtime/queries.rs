@@ -210,12 +210,12 @@ impl<'d> Engines<'d> {
         Some(RareGrid::copy(&levels, readings, single.into_iter().chain(strokes), |c| typed.contains(&c)))
     }
 
-    /// `removeWords`: each list written once; sessions remade.
+    /// `removeWords`: each list written once; sessions remade. What the disk refuses stays ([only_kept](Self::only_kept)).
     pub fn remove_words(&mut self, words: &[UserWord]) {
-        {
-            let mut learner = self.parts.learner.borrow_mut();
-            self.parts.lexicon.borrow_mut().remove_words(words, &mut learner);
-        }
+        self.only_kept(|e| {
+            let mut learner = e.parts.learner.borrow_mut();
+            e.parts.lexicon.borrow_mut().remove_words(words, &mut learner);
+        });
         self.drop_sessions();
         self.forgotten();
     }
@@ -260,7 +260,32 @@ impl<'d> Engines<'d> {
 
     /// `EnglishLexicon.forget`: counts, pairs and the never-corrected mark.
     pub fn forget_english_words(&mut self, texts: &[Text]) {
-        self.parts.learner.borrow_mut().english_user().forget_all(texts);
+        self.only_kept(|e| e.parts.learner.borrow_mut().english_user().forget_all(texts));
+    }
+
+    /// [remove] with what the disk refuses of it left undone: gone from memory alone, a word is back at the next start,
+    /// off the list meanwhile. Whether it took all.
+    pub(super) fn only_kept<T>(&mut self, remove: impl FnOnce(&mut Self) -> T) -> (T, bool) {
+        let set = |e: &mut Self, on| {
+            e.parts.lexicon.borrow_mut().set_only_kept(on);
+            let log = e.parts.learner.borrow_mut().log();
+            super::learner::locked(&log).only_kept = on;
+        };
+        let refused = self.refused();
+        set(self, true);
+        let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| remove(self)));
+        set(self, false);
+        match done {
+            Ok(done) => (done, self.refused() == refused),
+            Err(e) => std::panic::resume_unwind(e),
+        }
+    }
+
+    /// Changes to the user's words the disk did not take, so far.
+    pub(super) fn refused(&mut self) -> usize {
+        let log = self.parts.learner.borrow_mut().log();
+        let learned = super::learner::locked(&log).refused();
+        learned + self.parts.lexicon.borrow_mut().refused()
     }
 
     /// `EnglishLexicon.restoreCorrection`: corrected again, counts and pairs kept.

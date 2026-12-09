@@ -136,8 +136,8 @@ sealed class LearningResult {
         val demoted: Int = 0,
     ) : LearningResult()
 
-    /** [rewrites] false: no rewrite (clear, restore, undo) possible till restart, so a failure says to restart only where that helps. */
-    data class Saving(val saving: Boolean, val rewrites: Boolean = true) : LearningResult()
+    /** [rewrites] false: no rewrite (clear, restore, undo) possible till restart, so a failure says to restart only where that helps; Rust's is false too for a record found damaged this run or a word list that did not read, which only an engine opened anew reads. [whole] false: the disk refused some of what was learned since, whatever it took after (Rust's: or a word list did not read). [refused]: changes the disk did not take so far, the word lists' too; Rust's alone counts. */
+    data class Saving(val saving: Boolean, val rewrites: Boolean = true, val whole: Boolean = true, val refused: Int = 0) : LearningResult()
 
     data class Listed(val items: List<ListedItem>) : LearningResult()
 

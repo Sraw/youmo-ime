@@ -82,6 +82,11 @@ impl CursorTracker {
         self.changes
     }
 
+    /// Whether an edit made here still to be told leaves the selection at `start..end`.
+    pub fn predicts(&self, start: i32, end: i32) -> bool {
+        self.predictions.iter().any(|p| p.range_equals(start, end))
+    }
+
     pub fn reset_to(&mut self, start: i32, end: i32) {
         self.changes = self.changes.wrapping_add(1);
         self.predictions.clear();

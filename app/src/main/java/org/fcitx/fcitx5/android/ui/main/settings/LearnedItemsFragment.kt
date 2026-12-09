@@ -118,7 +118,9 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
                 },
             ) { _, _ ->
                 lifecycleScope.launch {
-                    viewModel.fcitx.runOnReady { learning(LearningOp.RemoveItems(listOf(item))) }
+                    viewModel.fcitx.runOnReady {
+                        sayIfNotKept(R.string.learning_change_refused) { learning(LearningOp.RemoveItems(listOf(item))) }
+                    }
                     load()
                 }
             }

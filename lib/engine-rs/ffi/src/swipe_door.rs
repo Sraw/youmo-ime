@@ -412,6 +412,16 @@ unsafe extern "system" fn touched(
     unsafe { guarded(env, 0, || swipes.touch.with(&mut touched).unwrap_or(REFUSED)) }
 }
 
+/// Whether some key's swipe holds its touch: none while a call into the crate is under way.
+///
+/// # Safety
+/// As [swipes].
+unsafe extern "system" fn holds(env: *mut JNIEnv, _: jobject, handle: jlong) -> jboolean {
+    // SAFETY: as above
+    let held = unsafe { guarded(env, false, || swipes(handle).touch.with(|t| t.holds()).unwrap_or(false)) };
+    if held { JNI_TRUE } else { JNI_FALSE }
+}
+
 /// What [key]'s swipe up or down runs, as its touch has it: `c` and a command's name, `t` and a text, or `v` and one
 /// with variables; null for neither.
 ///
@@ -500,6 +510,7 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
         method(b"bubble\0", b"(JLjava/lang/Object;III)I\0", bubble as *mut c_void),
         method(b"touched\0", b"(JLjava/lang/Object;IIIFFII)I\0", touched as *mut c_void),
         method(b"slot\0", b"(JIZ)Ljava/lang/String;\0", slot as *mut c_void),
+        method(b"holds\0", b"(J)Z\0", holds as *mut c_void),
         method(b"ownWays\0", b"(JLjava/lang/String;I)I\0", ways_of as *mut c_void),
         method(b"attach\0", b"(JLjava/lang/String;ZZ[F)Z\0", attach as *mut c_void),
     ];

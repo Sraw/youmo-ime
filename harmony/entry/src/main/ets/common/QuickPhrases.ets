@@ -1,0 +1,113 @@
+// 快速输入's page and the clipboard's: what they list and say, as Android's QuickPhraseFragment and ClipboardWindow. The
+// files are the Rust library's to read and write (QuickPhrases, Clips).
+import type { ImportedPhrases, QuickPhrase, QuickPhraseList } from 'libyoumo_ohos.so';
+import { CLIPBOARD_PAGE, PHRASES_PAGE } from './InputMethods';
+import { Settings } from './Settings';
+
+// QuickPhraseBook's and QuickPhraseStore's
+export const MAX_KEY = 30;
+export const MAX_NOTE = 30;
+export const MAX_CONTENT = 5000;
+export const MAX_FOLDER = 20;
+const MAX_ENTRIES = 5000;
+
+// the keyboard's ask of a page it opens: the clip to edit or save as a phrase, or a new phrase
+export class PanelAsk {
+  readonly clip: number | undefined;
+  readonly add: boolean;
+
+  constructor(clip: Object | undefined, add: Object | undefined) {
+    this.clip = typeof clip === 'number' ? clip : undefined;
+    this.add = add === true;
+  }
+}
+
+// asked of the app's page on top before another takes its place: whether something typed there would be lost
+export class TopPage {
+  static changed: () => boolean = () => false;
+}
+
+/** Whether a page the keyboard asks for takes the place of the one on top: each on top of the last, they would reach the
+ *  router's limit, 32, and no more open. */
+export function takesPlace(top: string, changed: boolean): boolean {
+  return [PHRASES_PAGE, CLIPBOARD_PAGE].includes(top) && !changed;
+}
+
+/** What 最近 keeps by the settings as they are now; undefined for none, or where they did not read. */
+export function recentKeeps(s: Settings): number | undefined {
+  return s.appOk && s.clipboardOn && s.clipboardLimit > 0 ? s.clipboardLimit : undefined;
+}
+
+export const TABLES: string[][] = [
+  ['emoji.mb', '颜文字（yawn、happy 这些词）'], ['emoji-eac.mb', '表情代码（:smile: 这样）'],
+  ['latex.mb', 'LaTeX 符号（\\alpha 这样）']
+];
+
+// the page's shelves; a folder's is its name after FOLDER
+export const ALL = 'all';
+export const UNFILED = 'unfiled';
+export const KEYLESS = 'keyless';
+export const FOLDER = 'in:';
+
+// a folder gone, or no phrase left to give a key: all again
+export function shelfOf(list: QuickPhraseList, shelf: string): string {
+  const gone = shelf === KEYLESS ? !list.entries.some((e: QuickPhrase) => e.key.length === 0) :
+    shelf.startsWith(FOLDER) && !list.folders.includes(shelf.substring(FOLDER.length));
+  return gone ? ALL : shelf;
+}
+
+export function phrasesOn(list: QuickPhraseList, shelf: string, query: string): QuickPhrase[] {
+  const q = query.trim().toLowerCase();
+  return list.entries.filter((e: QuickPhrase) => {
+    const there = shelf === ALL || (shelf === UNFILED ? e.folder.length === 0 : shelf === KEYLESS ? e.key.length === 0 :
+      shelf === FOLDER + e.folder);
+    return there && (q.length === 0 || [e.key, e.note, e.content].some((t: string) => t.toLowerCase().includes(q)));
+  });
+}
+
+// QuickPhraseFragment.save's, for what wrongPhrase names
+export function phraseSaid(wrong: string, e: QuickPhrase): string {
+  if (wrong === 'key') {
+    return e.key.length === 0 ? '关键词不能为空' : `关键词只能是英文字母、数字和符号（中文写在注释里），不能有空格，最多 ${MAX_KEY} 个`;
+  }
+  if (wrong === 'content') {
+    return e.content.length === 0 ? '内容不能为空' : `内容最多 ${MAX_CONTENT} 字`;
+  }
+  return `注释只能一行，最多 ${MAX_NOTE} 个字`;
+}
+
+// quickPhraseImportToast
+export function phrasesImportSaid(r: ImportedPhrases): string {
+  const badKey = (said: string): string => r.badKey === 0 ? said :
+    `${said}；另跳过 ${r.badKey} 条没有关键词或关键词、注释太长的（关键词最多 ${MAX_KEY} 个字符，注释最多 ${MAX_NOTE} 个字）`;
+  if (r.added + r.duplicates + r.tooLong + r.overLimit === 0) {
+    return r.badKey === 0 ? '这个文件里没有快速输入：每行是关键词、空格、内容' : badKey('导入 0 条，跳过 0 条重复');
+  }
+  let said = `导入 ${r.added} 条，跳过 ${r.duplicates} 条重复`;
+  if (r.tooLong > 0) {
+    said += `、${r.tooLong} 条超过 ${MAX_CONTENT} 字`;
+  }
+  said = badKey(said);
+  if (r.overLimit > 0) {
+    said += `；另有 ${r.overLimit} 条没导入：最多 ${MAX_ENTRIES} 条`;
+  }
+  return r.keyless === 0 ? said : `${said}；其中 ${r.keyless} 条没有英文关键词，原来的关键词放进了注释，在「待补关键词」里补上`;
+}
+
+// a clip's menu by the names clipActions gives; 分享 is not offered, which needs a window of the app's
+export const CLIP_LINES: Record<string, string> = {
+  'Favorite': '收藏', 'Unfavorite': '取消收藏', 'MoveFirst': '移到最前', 'Split': '切词', 'Edit': '编辑',
+  'SaveQuickPhrase': '存为快速输入', 'Delete': '删除'
+};
+
+export const FAVORITES_EMPTY: Record<string, string> = {
+  'LongPressARecent': '在「最近」里长按一条，选「收藏」',
+  'TurnOnHistory': '打开「记录剪贴板历史」，粘贴后在「最近」里长按收藏',
+  'LimitIsZero': '剪贴板历史上限是 0，粘贴的内容不会留下。调大上限后，在「最近」里长按收藏'
+};
+
+export const UNFAVORITED: Record<string, string> = {
+  'dropped': '已取消收藏并删除：「最近」不保留', 'moved': '已取消收藏，放回「最近」', 'merged': '已取消收藏'
+};
+
+export const FAVORITED: Record<string, string> = { 'added': '已收藏', 'already': '已在收藏里', 'gone': '这一条已经删除' };

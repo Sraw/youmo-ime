@@ -149,6 +149,11 @@ impl RarePage {
         ORDER.map(group).into()
     }
 
+    /// How many cells there are.
+    pub fn size(&self) -> usize {
+        self.grid.size()
+    }
+
     /// Every cell's character, then the samples that are no cell, for the platform to say which its fonts lack
     /// ([set_undrawn](Self::set_undrawn)).
     pub fn chars(&self) -> Vec<String> {

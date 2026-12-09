@@ -29,36 +29,60 @@ fn nasals() -> &'static [i32; 3] {
 }
 
 /// Per dictionary node, the longer words its first words look ahead to, none till asked: one pool of them all and,
-/// once a node is asked, where each node's start (4 bytes a node, as Kotlin's references, not a slice's 16).
+/// for the nodes asked, where each one's start. A long session asks some thousands of the dictionary's 340,000; all
+/// 126,000 that have longer words would be 2 MB and 0.5 of words.
+#[derive(Default)]
 pub struct Extensions {
-    nodes: usize,
-    // 0: not asked; else 1 + where the node's start in [pool]; its length is the node's look-ahead words
-    at: Vec<u32>,
+    // open addressing, a power of two, at most half full: the node, and 1 + where its words start in [pool], 0 for a
+    // free slot; their number is the node's look-ahead words
+    slots: Vec<(u32, u32)>,
+    asked: usize,
     pool: Vec<i32>,
 }
 
 impl Extensions {
-    /// For [nodes] dictionary nodes, nothing held till the first is asked.
-    pub fn new(nodes: usize) -> Self {
-        Extensions { nodes, at: Vec::new(), pool: Vec::new() }
+    const FIRST_SLOTS: usize = 256;
+
+    // [node]'s slot, or the free one it would take
+    #[inline]
+    fn slot(&self, node: usize) -> usize {
+        let mask = self.slots.len() - 1;
+        // high bits of a Fibonacci hash: the nodes asked lie in runs
+        let mut i = (((node as u32).wrapping_mul(0x9e37_79b9) as u64 * self.slots.len() as u64) >> 32) as usize;
+        while self.slots[i].1 != 0 && self.slots[i].0 != node as u32 {
+            i = (i + 1) & mask;
+        }
+        i
     }
 
     fn get(&self, node: usize, len: usize) -> Option<&[i32]> {
-        let at = *self.at.get(node)?;
-        (at > 0).then(|| &self.pool[at as usize - 1..at as usize - 1 + len])
+        if self.slots.is_empty() {
+            return None;
+        }
+        let at = self.slots[self.slot(node)].1 as usize;
+        (at > 0).then(|| &self.pool[at - 1..at - 1 + len])
     }
 
+    // [node] not asked before
     fn put(&mut self, node: usize, longer: &[i32]) {
-        if self.at.is_empty() {
-            self.at = vec![0; self.nodes];
+        if 2 * (self.asked + 1) > self.slots.len() {
+            let size = (2 * self.slots.len()).max(Self::FIRST_SLOTS);
+            for old in std::mem::replace(&mut self.slots, vec![(0, 0); size]) {
+                if old.1 != 0 {
+                    let i = self.slot(old.0 as usize);
+                    self.slots[i] = old;
+                }
+            }
         }
-        self.at[node] = self.pool.len() as u32 + 1;
+        let i = self.slot(node);
+        self.slots[i] = (node as u32, self.pool.len() as u32 + 1);
+        self.asked += 1;
         self.pool.extend_from_slice(longer);
     }
 
     /// The bytes it holds now, for a test of its size.
     pub fn bytes(&self) -> usize {
-        self.at.capacity() * 4 + self.pool.capacity() * 4
+        self.slots.capacity() * 8 + self.pool.capacity() * 4
     }
 }
 
@@ -91,11 +115,11 @@ pub(super) struct LatticeBuilder {
 }
 
 impl LatticeBuilder {
-    pub fn new(node_count: usize) -> Self {
+    pub fn new() -> Self {
         LatticeBuilder {
             arcs: Lattice::default(),
             last_arcs: Lattice::default(),
-            extensions: Extensions::new(node_count),
+            extensions: Extensions::default(),
             built_from: None,
             reach_read: 0,
             reach_to: 0,
@@ -685,21 +709,27 @@ mod tests {
     use super::{Extensions, LatticeBuilder};
 
     #[test]
-    fn extensions_hold_nothing_till_asked_then_four_bytes_a_node_and_the_words() {
-        assert_eq!(
-            LatticeBuilder::new(100_000).extensions.bytes(),
-            0,
-            "a builder sharing a table holds none of its own"
-        );
-        let mut e = Extensions::new(1000);
+    fn extensions_hold_nothing_till_asked_then_what_was_asked() {
+        assert_eq!(LatticeBuilder::new().extensions.bytes(), 0, "a builder sharing a table holds none of its own");
+        let mut e = Extensions::default();
         assert_eq!(e.get(5, 3), None);
         e.put(5, &[1, 2, 3]);
         e.put(7, &[]);
-        e.put(9, &[4]);
+        e.put(0, &[4]);
         assert_eq!(e.get(5, 3), Some(&[1, 2, 3][..]));
         assert_eq!(e.get(7, 0), Some(&[][..]), "asked, none ahead");
-        assert_eq!(e.get(9, 1), Some(&[4][..]));
+        assert_eq!(e.get(0, 1), Some(&[4][..]));
         assert_eq!(e.get(6, 3), None);
-        assert!(e.bytes() < 1000 * 4 + 64, "{}", e.bytes());
+        // through several growths, nodes near and far apart
+        let nodes = || (100..1100).chain((0..1000).map(|i| 340_000 - 256 * i));
+        for (i, n) in nodes().enumerate() {
+            assert_eq!(e.get(n, 1), None, "{n}");
+            e.put(n, &[i as i32]);
+        }
+        for (i, n) in nodes().enumerate() {
+            assert_eq!(e.get(n, 1), Some(&[i as i32][..]), "{n}");
+        }
+        assert_eq!(e.get(5, 3), Some(&[1, 2, 3][..]));
+        assert!(e.bytes() < 64 << 10, "{}", e.bytes());
     }
 }

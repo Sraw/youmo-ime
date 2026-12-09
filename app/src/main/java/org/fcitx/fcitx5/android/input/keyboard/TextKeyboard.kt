@@ -193,7 +193,7 @@ class TextKeyboard(
         super.onAttachedToWindow()
         scope = CoroutineScope(Dispatchers.Main.immediate + Job()).also { s ->
             s.launch { EngineState.tableKeyboard.collect(::showTable) }
-            s.launch { EngineState.syllables.collect { showSeparator(RustKeyRules.shiftSeparates(imeName, it.im, it.composing)) } }
+            s.launch { EngineState.syllables.collect { showSeparator(separates(it)) } }
         }
     }
 
@@ -301,6 +301,11 @@ class TextKeyboard(
         canvas?.invalidateScene()
     }
 
+    // written on, Shift stays: a stroke may start there with the character half read
+    private fun separates(s: EngineState.SyllableState) = RustKeyRules.shiftSeparates(imeName, s.im, s.composing && !writes)
+
+    override fun onWritesChanged() = showSeparator(separates(EngineState.syllables.value))
+
     private fun transformPunctuation(p: String) = keysPunctuation.getOrDefault(p, p)
 
     /**
@@ -375,7 +380,7 @@ class TextKeyboard(
         showInputMethodName(ime)
         super.onInputMethodUpdate(ime)
         // another input method's typing is none of this one's
-        EngineState.syllables.value.let { separating = RustKeyRules.shiftSeparates(imeName, it.im, it.composing) }
+        separating = separates(EngineState.syllables.value)
         canvas?.invalidateScene()
         // a table's state comes with its first answer
         showTable(EngineState.tableKeyboard.value)

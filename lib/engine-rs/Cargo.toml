@@ -1,7 +1,7 @@
 # The engine in Rust (specs/rust-engine.md): the core library, its command line, which the parity checks run, and
 # the sentence model's SIMD kernel.
 [workspace]
-members = ["core", "cli", "kernel", "ffi", "bindgen", "scene", "pack", "typist", "ffi-ios", "ffi-ohos", "ffi-web", "host", "settings", "zip", "backup", "board", "replay"]
+members = ["core", "cli", "kernel", "ffi", "bindgen", "scene", "pack", "typist", "ffi-ios", "ffi-ohos", "ffi-web", "host", "settings", "zip", "backup", "board", "replay", "themes", "kept"]
 resolver = "3"
 
 [workspace.package]

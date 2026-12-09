@@ -1,0 +1,426 @@
+//! Themes and skins in through their files, out again, and the keyboard's copies.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs::{self, File};
+use std::path::{Path, PathBuf};
+use youmo_backup::{THEME_FILES, ThemeFault};
+use youmo_scene::layout::pack_layouts;
+use youmo_scene::skin::Reason;
+use youmo_scene::skin::look::SkinNote;
+use youmo_scene::skin::pixels::Pixels;
+use youmo_scene::theme::{raster_icon, reader};
+use youmo_themes::png::png;
+use youmo_themes::{
+    APP_VERSION, Codec, Copy, Drawn, Import, Layouts, Opened, Refused, delete, drawn, export, file_names, give_up,
+    list, may_try, open, open_here, place, ready, said, to_draw, tried,
+};
+use youmo_zip::{ZipWriter, crc32_update};
+
+const IPHONE: said::Shows =
+    said::Shows { keyboard: "iPhone 键盘", picture: false, sounds: false, pet: false, effects: false };
+
+/// Images by their headers, fonts by their first byte, a cipher that is none.
+struct Plain;
+
+impl Codec for Plain {
+    fn image_size(&self, file: &Path) -> Option<(u32, u32)> {
+        let b = fs::read(file).ok()?;
+        if b.starts_with(&[0xFF, 0xD8]) {
+            return Some((1, 1));
+        }
+        raster_icon::header(&b).map(|h| (h.width as u32, h.height as u32))
+    }
+    fn font_reads(&self, file: &Path) -> bool {
+        fs::read(file).is_ok_and(|b| b.first() == Some(&0))
+    }
+    fn image(&self, _: &[u8], _: u64) -> Option<Pixels> {
+        None
+    }
+    fn unseal(&self, _: &[u8]) -> Option<Vec<u8>> {
+        None
+    }
+}
+
+struct Phone(tempfile::TempDir);
+
+impl Phone {
+    fn new() -> Phone {
+        Phone(tempfile::tempdir().unwrap())
+    }
+    fn themes(&self) -> PathBuf {
+        self.0.path().join("themes")
+    }
+    fn file(&self, name: &str, files: &[(&str, &[u8])]) -> PathBuf {
+        let out = self.0.path().join(name);
+        let mut z = ZipWriter::new(File::create(&out).unwrap());
+        for (n, b) in files {
+            z.deflated(n, *b).unwrap();
+        }
+        z.finish().unwrap();
+        out
+    }
+    fn open(&self, file: &Path) -> Result<Opened, Refused> {
+        open(file, &file.file_name().unwrap().to_string_lossy(), &self.themes(), Import::default(), &Plain)
+    }
+    fn place(&self, o: &Opened) {
+        assert_eq!(place(&self.themes(), &o.dir, None, None).unwrap().0, o.id);
+    }
+    /// Nothing of a refused file stays.
+    fn refused(&self, name: &str, files: &[(&str, &[u8])]) -> Refused {
+        let r = self.open(&self.file(name, files)).expect_err(name);
+        assert!(fs::read_dir(self.themes()).is_ok_and(|d| d.count() == 0) || !self.themes().exists(), "{r:?}");
+        r
+    }
+    fn said(&self, files: &[(&str, &[u8])]) -> String {
+        said::refused(&self.refused("a.theme", files), "a.theme")
+    }
+}
+
+fn repo(path: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").join(path)
+}
+
+fn example(dir: &str) -> Vec<(String, Vec<u8>)> {
+    let mut out: Vec<_> = fs::read_dir(repo(dir))
+        .unwrap()
+        .flatten()
+        .filter(|f| f.path().is_file())
+        .map(|f| (f.file_name().to_string_lossy().into_owned(), fs::read(f.path()).unwrap()))
+        .collect();
+    out.sort();
+    out
+}
+
+fn refs(files: &[(String, Vec<u8>)]) -> Vec<(&str, &[u8])> {
+    files.iter().map(|(n, b)| (n.as_str(), b.as_slice())).collect()
+}
+
+/// The built-in pixel theme under another name, `more` before its styles.
+fn pixel(name: &str, more: &str) -> String {
+    let text = youmo_scene::built_in::theme("pixel").unwrap();
+    let named = text.replacen("name=\"pixel\"", &format!("name=\"{name}\""), 1);
+    assert_ne!(named, text);
+    named.replacen("<style", &format!("{more}<style"), 1)
+}
+
+/// Each file by its path, its bytes by their checksum.
+fn tree(dir: &Path) -> BTreeMap<String, u32> {
+    let mut out = BTreeMap::new();
+    for f in fs::read_dir(dir).unwrap().flatten() {
+        let n = f.file_name().to_string_lossy().into_owned();
+        if f.path().is_dir() {
+            out.extend(tree(&f.path()).into_iter().map(|(k, v)| (format!("{n}/{k}"), v)));
+        } else {
+            out.insert(n, crc32_update(0, &fs::read(f.path()).unwrap()));
+        }
+    }
+    out
+}
+
+#[test]
+fn a_theme_comes_in_whole_and_goes_out_the_same() {
+    let p = Phone::new();
+    let mut files = example("uat/fixtures/theme-sounds-icons");
+    files.retain(|(n, _)| n != "README.md" && n != "short.mp3");
+    let xml = files.iter_mut().find(|(n, _)| n == "theme.xml").unwrap();
+    let text = String::from_utf8(xml.1.clone()).unwrap();
+    xml.1 = text.replacen("<style", "<style select=\"qwerty/q\" sticker=\"s.png\"/><style", 1).into_bytes();
+    files.push(("s.png".into(), png(&Pixels::new(4, 4))));
+    files.push(("layouts/qwerty.xml".into(), youmo_scene::built_in::layout("qwerty").unwrap().into()));
+    let mut with = refs(&files);
+    with.extend([("nobody.txt", &b"x"[..]), ("__MACOSX/._theme.xml", b"x"), (".drawn", b"x")]);
+    let o = p.open(&p.file("a.theme", &with)).unwrap();
+    assert!(!o.replaces && !o.picture && o.layouts == ["qwerty.xml"], "{o:?}");
+    let said = said::confirm(&o, &IPHONE);
+    assert!(said.contains("带按键音：") && said.contains("（iPhone 键盘还不放主题自带的按键音）。"), "{said}");
+    assert!(said.contains("主题带的布局跟着主题保存，iPhone 键盘暂时不用。"), "{said}");
+    p.place(&o);
+    let dir = p.themes().join(&o.id);
+    let given: BTreeMap<String, u32> = files.iter().map(|(n, b)| (n.clone(), crc32_update(0, b))).collect();
+    assert_eq!(tree(&dir), given);
+
+    let l = list(&p.themes()).unwrap();
+    assert_eq!((l.len(), l[0].name.as_str(), l[0].readable, l[0].drawn), (1, o.name.as_str(), true, false));
+    assert!(drawn(&dir).is_none(), "no copies yet");
+    let d = to_draw(&dir).unwrap().unwrap();
+    assert_eq!(d.stickers, ["s.png"]);
+    let copies = vec![Copy { file: "a b.png".into(), width: 9, height: 8 }];
+    let d = Drawn { light: d.light, dark: d.dark, copies };
+    ready(&dir, &d).unwrap();
+    assert_eq!(drawn(&dir), Some(d));
+
+    let out = p.0.path().join("out.theme");
+    export(&dir, &out).unwrap();
+    let again = p.open(&out).unwrap();
+    assert!(again.replaces && said::confirm(&again, &IPHONE).contains("会替换你已有的同名主题。"));
+    assert_eq!(tree(&again.dir), given, "an export has all of it, and not the copies");
+    p.place(&again);
+    assert!(drawn(&dir).is_none(), "another import's copies are not this one's");
+    delete(&p.themes(), &o.id).unwrap();
+    assert!(list(&p.themes()).unwrap().is_empty());
+}
+
+#[test]
+fn a_file_missing_from_a_theme_leaves_no_export() {
+    let p = Phone::new();
+    let dir = p.themes().join("a");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("theme.xml"), pixel("a", "<font name=\"z\" src=\"z.ttf\"/>\n")).unwrap();
+    let out = p.0.path().join("out.theme");
+    assert!(export(&dir, &out).is_err() && !out.exists());
+    assert_eq!(list(&p.themes()).unwrap().iter().map(|l| l.readable).collect::<Vec<_>>(), [false]);
+    assert_eq!(file_names(&dir).unwrap().fonts, ["z.ttf"]);
+    fs::write(dir.join("theme.xml"), "<x").unwrap();
+    assert!(file_names(&dir).is_none());
+    assert_eq!(list(&p.themes()).unwrap()[0].name, "a", "still there to be deleted");
+}
+
+#[test]
+fn the_apps_own_packs_open_as_its_own_alone() {
+    let p = Phone::new();
+    for (id, name) in [("suya", "素雅"), ("dopamine", "多巴胺"), ("liquid-glass", "液态玻璃")] {
+        let file = repo(&format!("app/src/main/res/raw/builtin_theme_{}.theme", id.replace('-', "_")));
+        assert!(matches!(p.open(&file), Err(Refused::NameTaken)), "{id}");
+        let own = Import { built_in: true, ..Import::default() };
+        let o = open_here(&file, "x.theme", &p.themes(), own, &Plain).unwrap();
+        assert_eq!(o.name, name);
+        assert_eq!(place(&p.themes(), &o.dir, Some(id), None).unwrap().0, id);
+        assert!(p.themes().join(id).is_dir());
+    }
+    for name in ["suya", "素雅", "pixel2#dark"] {
+        let files: &[(&str, &[u8])] =
+            &[("theme.xml", pixel(name, "").as_bytes())].map(|(n, b)| (n, b.to_vec().leak() as &[u8]));
+        let r = p.open(&p.file("a.theme", files)).unwrap_err();
+        assert_eq!(said::refused(&r, "a.theme"), "主题名称与内置主题冲突", "{name}");
+    }
+}
+
+#[test]
+fn what_the_keyboard_leaves_out_is_said() {
+    let p = Phone::new();
+    let o = p.open(&p.file("a.theme", &refs(&example("web/theme-maker/examples/picture")))).unwrap();
+    let said = said::confirm(&o, &IPHONE);
+    assert!(said.contains("带背景图：iPhone 键盘不显示背景图"), "{said}");
+    assert!(!said::confirm(&o, &said::Shows { picture: true, ..IPHONE }).contains("背景图"));
+    let all = Opened { pet: true, effects: true, ..o };
+    let said = said::confirm(&all, &IPHONE);
+    assert!(said.contains("带宠物：iPhone 键盘还不显示宠物。"), "{said}");
+    assert!(said.contains("带按键特效：iPhone 键盘还不显示按键特效。"), "{said}");
+
+    // a press effect, as a theme has it
+    let effect = pixel("b", "")
+        .replace("</theme>", "<style select=\"key\" effect=\"ripple-image(r.png, 80%, 300ms)\"/></theme>");
+    let o =
+        p.open(&p.file("b.theme", &[("theme.xml", effect.as_bytes()), ("r.png", &png(&Pixels::new(4, 4)))])).unwrap();
+    assert!(o.effects && !o.pet);
+}
+
+#[test]
+fn letters_lost_without_the_picture_are_warned_of() {
+    let p = Phone::new();
+    let jpg = [0xFF, 0xD8, 0xFF, 0xC0, 0, 17, 8, 0, 9, 0, 9, 3, 1, 0x11, 0, 2, 0x11, 0, 3, 0x11, 0];
+    // white letters on keys seen through, over a light background
+    let theme = |name: &str, fill: &str| {
+        let text = pixel(name, "<picture src=\"b.jpg\"><cut orientation=\"portrait\" file=\"b.jpg\"/></picture>\n");
+        let at = text.find("<colors").unwrap();
+        let end = at + text[at..].find("</colors>").unwrap();
+        let mut colors = text[at..end].to_string();
+        for (c, to) in [("keyText", "#ffffffff"), ("key", "#20000000"), ("background", "#fff0f0f0")] {
+            let i = colors.find(&format!("name=\"{c}\"")).unwrap();
+            let v = i + colors[i..].find("value=\"").unwrap() + 7;
+            let e = v + colors[v..].find('"').unwrap();
+            colors.replace_range(v..e, to);
+        }
+        let style = format!("<style select=\"keyboard\" fill=\"{fill}\"/></theme>");
+        format!("{}{colors}{}", &text[..at], &text[end..]).replace("</theme>", &style)
+    };
+    let low = |name: &str, fill: &str| {
+        let xml = theme(name, fill);
+        let o = p.open(&p.file("a.theme", &[("theme.xml", xml.as_bytes()), ("b.jpg", &jpg)])).unwrap();
+        let said = said::confirm(&o, &IPHONE).contains("没有背景图时，按键上的字可能看不清");
+        assert_eq!(said, o.low_unpictured.contains(&false));
+        assert!(!said::confirm(&o, &said::Shows { picture: true, ..IPHONE }).contains("没有背景图时"));
+        said
+    };
+    assert!(low("a", "picture"));
+    assert!(!low("b", "picture(0dp, 100%, #e0000000)"), "a dark layer over the picture is drawn without it too");
+}
+
+#[test]
+fn what_is_no_theme_is_refused_and_leaves_nothing() {
+    let p = Phone::new();
+    let ok = pixel("a", "");
+    let refused = |name: &str, files: &[(&str, &[u8])]| p.refused(name, files);
+    assert!(matches!(refused("a.txt", &[]), Refused::Name));
+    assert!(matches!(refused("a.theme", &[]), Refused::NotZip));
+    assert!(matches!(refused("a.theme", &[("old.json", b"{}")]), Refused::Theme(ThemeFault::NoXml)));
+    assert!(matches!(refused("a.theme", &[("x/theme.xml", b"x")]), Refused::XmlInFolder));
+    assert!(matches!(refused("a.theme", &[("theme.xml", b"x"), ("x/a.png", b"x")]), Refused::Folder(f) if f == "x"));
+    assert!(matches!(refused("a.theme", &[("../theme.xml", b"x")]), Refused::NotZip));
+    assert!(matches!(refused("a.theme", &[("theme.xml", b"<x/>")]), Refused::Theme(ThemeFault::Unread(_))));
+    let later = ok.replacen("version=\"4.0\"", "version=\"5.0\"", 1);
+    assert!(matches!(refused("a.theme", &[("theme.xml", later.as_bytes())]), Refused::Theme(ThemeFault::Newer(_))));
+    assert!(matches!(refused("a.zip", &[("a.txt", b"x")]), Refused::Skin(e) if e.reason == Reason::Unknown));
+    assert_eq!(p.said(&[("theme.xml", pixel("../a", "").as_bytes())]), "../a 不能用作这里的主题名");
+    let font = pixel("a", "<font name=\"z\" src=\"z.ttf\"/>\n");
+    assert_eq!(p.said(&[("theme.xml", font.as_bytes())]), "主题缺少它用到的文件：z.ttf");
+    assert_eq!(p.said(&[("theme.xml", font.as_bytes()), ("z.ttf", b"bad")]), "字体文件读不了：z.ttf");
+}
+
+#[test]
+fn a_name_that_says_enough_is_not_read() {
+    let p = Phone::new();
+    let nowhere = p.0.path().join("a.apk");
+    assert!(matches!(p.open(&nowhere), Err(Refused::Skin(e)) if e.reason == Reason::Unsupported));
+}
+
+#[test]
+fn each_limit_takes_what_is_at_it_and_no_more() {
+    let p = Phone::new();
+    let ok = pixel("a", "");
+    let xml = ("theme.xml", ok.as_bytes());
+    let opens = |files: &[(&str, &[u8])]| give_up(&p.themes(), &p.open(&p.file("a.theme", files)).unwrap().dir);
+
+    let names: Vec<String> = (0..THEME_FILES).map(|i| format!("f{i}")).collect();
+    let many: Vec<(&str, &[u8])> = std::iter::once(xml).chain(names.iter().map(|n| (n.as_str(), &b""[..]))).collect();
+    opens(&many[..THEME_FILES as usize]);
+    assert!(matches!(p.refused("a.theme", &many), Refused::Entries(300)));
+
+    let file = vec![0; (32 << 20) + 1];
+    opens(&[xml, ("a", &file[1..])]);
+    assert!(matches!(p.refused("a.theme", &[xml, ("a", &file)]), Refused::FileSize(s) if s == 32 << 20));
+    let rest = &file[..(32 << 20) - ok.len()];
+    opens(&[xml, ("a", &file[1..]), ("b", rest)]);
+    assert!(
+        matches!(p.refused("a.theme", &[xml, ("a", &file[1..]), ("b", rest), ("c", b"x")]), Refused::TotalSize(s) if s == 64 << 20)
+    );
+
+    // in letters of three bytes: the reader has a limit of its own on their number
+    let long = |n: usize| {
+        let room = n - ok.len() - 7;
+        ok.replace("</theme>", &format!("<!--{}{}--></theme>", "字".repeat(room / 3), &"xx"[..room % 3]))
+    };
+    opens(&[("theme.xml", long(1 << 20).as_bytes())]);
+    assert!(matches!(p.refused("a.theme", &[("theme.xml", long((1 << 20) + 1).as_bytes())]), Refused::XmlSize(_)));
+
+    let board = vec![b' '; pack_layouts::MAX_BYTES + 1];
+    opens(&[xml, ("layouts/a.xml", &board[1..])]);
+    assert!(matches!(p.refused("a.theme", &[xml, ("layouts/a.xml", &board)]), Refused::LayoutSize(_)));
+    assert!(matches!(p.refused("a.theme", &[xml, ("layouts/a.txt", b"")]), Refused::Layout(_)));
+    let boards: Vec<String> = (0..17).map(|i| format!("layouts/b{i}.xml")).collect();
+    let boards: Vec<(&str, &[u8])> =
+        std::iter::once(xml).chain(boards.iter().map(|n| (n.as_str(), &b""[..]))).collect();
+    opens(&boards[..17]);
+    assert!(matches!(p.refused("a.theme", &boards), Refused::Theme(ThemeFault::TooManyLayouts(16))));
+
+    for i in 0..99 {
+        fs::create_dir_all(p.themes().join(format!("t{i}"))).unwrap();
+    }
+    let o = p.open(&p.file("a.theme", &[xml])).unwrap();
+    p.place(&o);
+    opens(&[xml]);
+    let b = p.file("b.theme", &[("theme.xml", pixel("b", "").as_bytes())]);
+    assert!(matches!(p.open(&b), Err(Refused::TooMany(100))), "the hundredth may be replaced, not followed");
+}
+
+#[test]
+fn a_skin_becomes_a_theme_of_its_look_and_of_its_keys_where_they_are_wanted() {
+    let p = Phone::new();
+    let file = p.0.path().join("my.trime.yaml");
+    let rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+        .map(|r| r.chars().map(|c| format!("      - {{click: {c}}}\n")).collect::<String>());
+    let yaml = format!(
+        "config_version: \"1\"\nname: 我的同文\nstyle:\n  color_scheme: day\npreset_color_schemes:\n  day:\n    name: 白天\n    \
+         back_color: 0xEEEEEE\n    key_back_color: 0xFFFFFF\n    key_text_color: 0x202020\npreset_keyboards:\n  default:\n    \
+         name: 默认\n    width: 10\n    keys:\n{}",
+        rows.concat()
+    );
+    fs::write(&file, yaml).unwrap();
+    let o = p.open(&file).unwrap();
+    assert!(o.light && o.layouts.is_empty(), "{o:?}");
+    assert!(o.notes.as_ref().unwrap().iter().any(|(n, _)| *n == SkinNote::Layout), "{:?}", o.notes);
+    let said = said::confirm(&o, &IPHONE);
+    assert!(said.contains("从别的输入法的皮肤转换而来。以下没有转过来：\n· 按键的位置和大小"), "{said}");
+    p.place(&o);
+    assert!(list(&p.themes()).unwrap()[0].readable);
+
+    let none = Layouts::default();
+    let how = Import { layouts: Some(&none), built_in: false };
+    for taken in [None, Some(&none)] {
+        let o = open_here(&file, "my.trime.yaml", &p.themes(), how, &Plain).unwrap();
+        let has = !o.layouts.is_empty();
+        let (id, made) = place(&p.themes(), &o.dir, None, taken).unwrap();
+        let dir = p.themes().join(id);
+        assert_eq!(made.is_empty(), taken.is_none() || o.made.is_empty());
+        assert_eq!(dir.join("layouts").exists(), has && taken.is_some());
+        assert!(!dir.join(".with-layouts").exists());
+    }
+}
+
+#[test]
+fn a_themes_boards_become_the_users_layouts_and_never_write_over_a_changed_one() {
+    let p = Phone::new();
+    let qwerty = youmo_scene::built_in::layout("qwerty").unwrap();
+    let file =
+        p.file("a.theme", &[("theme.xml", pixel("a", "").as_bytes()), ("layouts/qwerty.xml", qwerty.as_bytes())]);
+    let take = |l: &Layouts| {
+        let o = open_here(&file, "a.theme", &p.themes(), Import { layouts: Some(l), built_in: false }, &Plain).unwrap();
+        let said = said::confirm(&o, &IPHONE);
+        assert!(said.contains("这个主题带 1 个布局"), "{said}");
+        assert_eq!(said.contains("外观 → 布局 已满（100 个）：其中 1 个放不进去。"), o.no_room == 1);
+        place(&p.themes(), &o.dir, None, Some(l)).unwrap().1
+    };
+    let mut l = Layouts::default();
+    let first = take(&l).remove(0);
+    assert!(!first.replaces);
+
+    l.texts = BTreeMap::from([(first.id.clone(), first.text.clone())]);
+    l.made = BTreeMap::from([(first.id.clone(), first.hash.clone())]);
+    let again = take(&l).remove(0);
+    assert!(again.replaces && again.id == first.id);
+
+    l.texts.insert(first.id.clone(), first.text.replace("</keyboard>", "\n</keyboard>"));
+    let beside = take(&l).remove(0);
+    assert_eq!((beside.replaces, beside.id), (false, format!("{}-2", first.id)));
+
+    l.texts.extend((0..99).map(|i| (format!("l{i}"), String::new())));
+    assert!(take(&l).is_empty(), "no room");
+}
+
+#[test]
+fn only_one_versions_images_count_at_a_time() {
+    let p = Phone::new();
+    let styles = "<style select=\"key\" fill=\"image(day.png, 1 1 1 1)\"/><style select=\"@dark key\" fill=\"image(night.png, 1 1 1 1)\"/>\
+                  <style select=\"key.space\" fill=\"image(both.png, 1 1 1 1)\"/></theme>";
+    let image = png(&Pixels::new(4, 4));
+    let xml = pixel("a", "").replace("</theme>", styles);
+    let files: &[(&str, &[u8])] =
+        &[("theme.xml", xml.as_bytes()), ("day.png", &image), ("night.png", &image), ("both.png", &image)];
+    let d = to_draw(&p.open(&p.file("a.theme", files)).unwrap().dir).unwrap().unwrap();
+    assert_eq!(d.images, ["both.png", "day.png", "night.png"]);
+    assert_eq!(
+        (d.light_images, d.dark_images),
+        (vec!["both.png".into(), "day.png".into()], vec!["both.png".to_string(), "night.png".into()])
+    );
+}
+
+#[test]
+fn the_copies_are_tried_twice_and_again_under_another_rule() {
+    let d = tempfile::tempdir().unwrap();
+    assert!(may_try(d.path()).unwrap());
+    assert!(may_try(d.path()).unwrap(), "once may be the user's doing");
+    assert!(!may_try(d.path()).unwrap());
+    fs::write(d.path().join(".tried"), "1 2").unwrap();
+    assert!(may_try(d.path()).unwrap(), "another rule's");
+    tried(d.path()).unwrap();
+    assert_eq!(fs::read_dir(d.path()).unwrap().count(), 0);
+}
+
+#[test]
+fn this_build_reads_the_themes_of_the_apps_own_version() {
+    let kt = fs::read_to_string(repo("build-logic/convention/src/main/kotlin/Versions.kt")).unwrap();
+    let base = kt.split("baseVersionName = \"").nth(1).unwrap().split('"').next().unwrap();
+    assert!(!reader::newer(base, APP_VERSION), "{base} past {APP_VERSION}");
+    let boards: BTreeSet<&str> = ["qwerty", "nine", "symbols", "number"].into();
+    assert!(boards.iter().all(|b| youmo_scene::built_in::layout(b).is_some()), "what ThemePrep draws");
+}

@@ -1955,6 +1955,70 @@ class FakeImportApp(FakeHdc):
                 ([node("pack-said", self.said)] if self.at else [])}
 
 
+class FakeReaderHdc:
+    """a clock and the ScreenReader on it: its process comes `late` s after the switch and goes `late` s after it, at most 17"""
+
+    def __init__(self, on=False, late=0, page=True):
+        self.now, self.late, self.page = 0.0, (min(late, 17), late), page
+        self.turns = [(-1e9, on)]
+
+    def turn(self):
+        self.turns.append((self.now, not self.turns[-1][1]))
+
+    def running(self):
+        return [on for t, on in self.turns if t + self.late[on] <= self.now][-1]
+
+    def sh(self, cmd):
+        if cmd.startswith("ps "):
+            return "com.huawei.hmos.screenreader" if self.running() else ""
+        if cmd.startswith("uinput -K"):
+            self.now += 4
+            self.turn()
+        return ""
+
+
+class HarmonyReaderTest(unittest.TestCase):
+    """the ScreenReader is off after a case and before a run, however late its process comes and goes"""
+
+    def reader(self, hdc):
+        import harmony_reader
+
+        class R(harmony_reader.Reader):
+            def _page(self):
+                if not hdc.page or hdc.running():
+                    raise uat.Blocked("设置")
+
+            def nodes(self):
+                return [{"id": harmony_reader.SWITCH}, {"type": "Button", "text": "确认"}]
+
+            def touch(self, a):
+                if a.get("type") == "Button":
+                    hdc.turn()
+        clock = SimpleNamespace(time=lambda: hdc.now, sleep=lambda s: setattr(hdc, "now", hdc.now + s))
+        self.enterContext(mock.patch.object(harmony_reader, "time", clock))
+        return R(SimpleNamespace(hdc=hdc))
+
+    def ends_off(self, hdc):
+        hdc.now += 100
+        self.assertFalse(hdc.running())
+
+    def test_on_for_the_case_and_off_after_it(self):
+        for on in (False, True):
+            for late in (0, 3, 9, 17):
+                with self.subTest(left_on=on, late=late):
+                    hdc = FakeReaderHdc(on, late)
+                    with self.reader(hdc):
+                        self.assertTrue(hdc.running())
+                    self.assertEqual(4 if on else 3, len(hdc.turns))
+                    self.ends_off(hdc)
+
+    def test_off_where_the_case_never_began(self):
+        for hdc in (FakeReaderHdc(True, 3, page=False), FakeReaderHdc(False, 30)):
+            with self.assertRaises(uat.Blocked):
+                self.reader(hdc).__enter__()
+            self.ends_off(hdc)
+
+
 class HarmonyDriverTest(unittest.TestCase):
     """the HarmonyOS driver: keys tapped at the places the keyboard logs, the bar and the field read by their ids"""
 

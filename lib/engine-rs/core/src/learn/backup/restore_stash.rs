@@ -65,13 +65,19 @@ fn to_long(s: &str) -> Option<i64> {
     s.parse().ok()
 }
 
-/// Sets [stash] aside beside [DIR], or deletes it if it does not move (`setAside`).
+/// Sets [stash] aside beside [DIR] (`setAside`): by its files where the directory does not move, as HarmonyOS's data group
+/// gives one no other parent. What does not move either stays, for the next start: it may be the only copy.
 pub fn set_aside(user_dir: &dyn UserFiles, stash: &dyn UserFiles) {
     let aside = user_dir.dir(UNREADABLE);
     aside.delete_all();
-    if !stash.rename_to(&*aside) {
-        stash.delete_all();
+    if stash.rename_to(&*aside) {
+        return;
     }
+    aside.mkdirs();
+    for f in stash.files() {
+        stash.file(&f).rename_to(&*aside.file(&f));
+    }
+    stash.delete();
 }
 
 /// What [dir] holds (`read`): a backup, or a log and lists; an error if it does not read, or is only an older
@@ -158,5 +164,67 @@ mod tests {
         let parts: Vec<Vec<u8>> = names.iter().flat_map(|n| [n.as_bytes().to_vec(), bytes(n)]).collect();
         assert_eq!(b.origin, learn_backup::origin(&parts.iter().map(Vec::as_slice).collect::<Vec<_>>()));
         let _ = std::fs::remove_dir_all(&dir.dir);
+    }
+
+    /// As HarmonyOS's data group: a directory is given no other parent.
+    struct OneParent(StdFiles);
+
+    impl UserFiles for OneParent {
+        fn file(&self, name: &str) -> Arc<dyn crate::platform::LogFile> {
+            self.0.file(name)
+        }
+        fn dir(&self, name: &str) -> Arc<dyn UserFiles> {
+            self.0.dir(name)
+        }
+        fn exists(&self) -> bool {
+            self.0.exists()
+        }
+        fn mkdirs(&self) -> bool {
+            self.0.mkdirs()
+        }
+        fn files(&self) -> Vec<String> {
+            self.0.files()
+        }
+        fn dirs(&self) -> Vec<String> {
+            self.0.dirs()
+        }
+        fn size(&self) -> u64 {
+            self.0.size()
+        }
+        fn delete(&self) -> bool {
+            self.0.delete()
+        }
+        fn delete_all(&self) -> bool {
+            self.0.delete_all()
+        }
+        fn rename_to(&self, _: &dyn UserFiles) -> bool {
+            false
+        }
+        fn path(&self) -> String {
+            self.0.path()
+        }
+    }
+
+    #[test]
+    fn set_aside_by_its_files_and_never_deleted() {
+        let user = std::env::temp_dir().join(format!("youmo-aside-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&user);
+        let (stash, aside) = (user.join(DIR).join("1"), user.join(UNREADABLE));
+        std::fs::create_dir_all(&stash).unwrap();
+        for f in [BACKUP, "words.en.blocked"] {
+            std::fs::write(stash.join(f), f).unwrap();
+        }
+        // no room for the directory: something in its place
+        let root = StdFiles::new(&user);
+        std::fs::write(&aside, "").unwrap();
+        set_aside(&root, &OneParent(StdFiles::new(&stash)));
+        assert_eq!(std::fs::read(stash.join(BACKUP)).unwrap(), BACKUP.as_bytes());
+        let _ = std::fs::remove_file(&aside);
+        set_aside(&root, &OneParent(StdFiles::new(&stash)));
+        assert!(!stash.exists());
+        for f in [BACKUP, "words.en.blocked"] {
+            assert_eq!(std::fs::read(aside.join(f)).unwrap(), f.as_bytes());
+        }
+        let _ = std::fs::remove_dir_all(&user);
     }
 }

@@ -478,3 +478,87 @@ case("PR-89", needs="manual:模拟器 debug 包，adb root 后让恢复做不完
 
 
 case("PR-05", needs="manual:密码框里展开的工具栏和数字行的截图、收起键盘再点回框里又展开；栏上的规则由 ToolbarSituationsUatTest 查，还没写成脚本，在模拟器上手工跑")(lambda d: None)
+
+
+HANDED_ROUND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../lib/engine-rs/backup/tests/handed-round.zip")
+# its theme 薄荷 by the id of its name (backup's theme_id), which the file itself has under another
+HANDED_THEME = "user:theme-ae506736"
+
+
+def _harmony_has(d):
+    """from the backup page: whether the sample's theme is there, and the first candidate of youmohou"""
+    d.leave_themes()
+    d.themes_page()
+    theme = [c for c in d.theme_cards() if c.startswith("user:")] == [HANDED_THEME]
+    d.leave_themes()
+    d.type("youmohou")
+    word = first(d.cands())
+    d.clear()
+    return theme, word
+
+
+def _harmony_clip(d):
+    """from the keyboard: the clipboard's first favourite"""
+    d.bar("clipboard")
+    d._tap_node("clip-favorites")
+    text = (d._node("clip-0") or {}).get("text", "")
+    d._tap_node("clip-back")
+    return text
+
+
+@case("PR-90", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页")
+def pr90(d):
+    d.backup_page()
+    asked = d.read_backup(HANDED_ROUND)
+    check("安卓手机" in asked and "与手机上现有的合并" in asked and "会跳过" in asked, f"确认框「{asked[:120]}」")
+    d.restore_read()
+    theme, fresh = _harmony_has(d)
+    check(theme, "安卓的备份恢复后没有主题薄荷")
+    clip = _harmony_clip(d)
+    check(clip == "收藏", f"安卓的备份恢复后剪贴板收藏第一条是「{clip}」")
+    d.type("youmohou")
+    learned = d.cands()[1]
+    # twice, as the engine puts a choice first at its second time; left in the field: deleted right away, it would not
+    # be learned
+    d.pick(learned)
+    d.type("youmohou")
+    d.pick(learned)
+    d.type("youmohou")
+    check(first(d.cands()) == learned, f"选了两次「{learned}」，第一个是「{first(d.cands())}」")
+    d.pick(learned)
+    with tempfile.TemporaryDirectory() as tmp:
+        own = os.path.join(tmp, "own.youmobackup")
+        d.backup_page()
+        d.make_backup(own)
+        d.reach("B0", "text")
+        d.backup_page()
+        asked = d.read_backup(own)
+    check("鸿蒙手机" in asked, f"确认框「{asked[:120]}」")
+    d.restore_read()
+    got = _harmony_has(d)
+    check(got == (True, learned), f"清空后恢复自己的备份：{got}，要「{learned}」")
+    clip = _harmony_clip(d)
+    check(clip == "收藏", f"清空后恢复自己的备份，剪贴板收藏第一条是「{clip}」")
+    d.backup_page()
+    d.undo_restore()
+    got = _harmony_has(d)
+    check(got == (False, fresh), f"撤销后：{got}，要「{fresh}」")
+
+
+@case("PR-91", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页")
+def pr91(d):
+    seen = []
+    for wait in (0, 0.15, 0.4):
+        d.backup_page()
+        d.read_backup(HANDED_ROUND)
+        d.tap_and_kill("backup-restore", wait)
+        d.backup_page()
+        undo = "没有可以撤销的恢复" not in d._backup_done("重开")
+        theme, _ = _harmony_has(d)
+        check(theme == undo, f"恢复后 {wait} s 杀掉：能撤销 {undo}，主题 {theme}")
+        seen.append(undo)
+        if undo:
+            d.backup_page()
+            d.undo_restore()
+            check(not _harmony_has(d)[0], "撤销后主题还在")
+    return f"杀掉后恢复成了：{seen}"

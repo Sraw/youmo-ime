@@ -31,7 +31,11 @@ sealed class BackupOp : LearningOp() {
     class SetAuto(val on: Boolean) : BackupOp()
 }
 
-/** [ok] false for an unreadable file or a failed disk ([error]). */
+/**
+ * [ok] false for an unreadable file or a failed disk ([error]). [pending]: a restore or 退回恢复前 left some of it in
+ * memory alone, and trying it again goes back as far as the first try (Rust's before-restore.unsaved; never here).
+ * [revertTime]: when the copy 退回恢复前 goes back to was made, 0 where that does not read, null without one.
+ */
 data class BackupResult(
     val ok: Boolean = true,
     val backups: List<BackupInfo> = emptyList(),
@@ -40,9 +44,12 @@ data class BackupResult(
     val own: Boolean = false,
     val bytes: ByteArray? = null,
     val error: String? = null,
+    val pending: Boolean = false,
+    val revertTime: Long? = null,
 ) : LearningResult() {
     override fun equals(other: Any?) = other is BackupResult && ok == other.ok && backups == other.backups &&
-        canRevert == other.canRevert && head == other.head && own == other.own && bytes.contentEquals(other.bytes) && error == other.error
+        canRevert == other.canRevert && head == other.head && own == other.own && bytes.contentEquals(other.bytes) && error == other.error &&
+        pending == other.pending && revertTime == other.revertTime
 
     override fun hashCode() = (backups.hashCode() * 31 + head.hashCode()) * 31 + ok.hashCode()
 }

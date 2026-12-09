@@ -1,0 +1,148 @@
+import UIKit
+
+/// The keys' gestures on the field shown ([FieldGestures]), by the engine, the editing session and the document proxy.
+extension KeyboardViewController: GestureField {
+    func gesture(_ g: KeyGesture) {
+        switch g {
+        case let .held(down): gestures.held(down)
+        case .cancelled: gestures.cancel()
+        case let .cursor(steps): gestures.moveCursor(steps)
+        case .deleteBegin: gestures.deleteBegin()
+        case let .deleteMove(steps): gestures.deleteMove(steps)
+        case .deleteEnd: gestures.deleteEnd()
+        case .reset: reset()
+        case .command("switch_input_method"): keyTapped("lang", nil)
+        case .command("choose_input_method"): showPicker()
+        case let .command(name) where name.hasPrefix("stroke_"): stroke(String(name.dropFirst("stroke_".count)))
+        case let .command(name): gestures.command(name)
+        case let .method(im): choose(im)
+        case let .stroke(s): stroke(s)
+        case let .glide(path, centres, shift, capsLock):
+            // ends English's word before it, which is corrected only where the field is sure to have it
+            _ = reground(key: Typing.shared.english ? "space" : "a")
+            for _ in 0..<2 {
+                // failed, the engine dropped what was typed: the bar too, as a key's failure has it
+                guard let reply = Typing.shared.glide(path, centres, shift: shift, capsLock: capsLock, learning: learning)
+                else {
+                    Typing.shared.dropped?()
+                    return
+                }
+                // a deletion the field did not allow: the engine, reset, is asked again and has nothing to delete
+                if apply(reply, key: nil) { return }
+            }
+        }
+    }
+
+    // 笔画筛选's, for what is on the bar alone
+    private func stroke(_ s: String) {
+        if typing, Typing.shared.filters { press(KeyPress(name: "stroke:" + s)) }
+    }
+
+    /// The keys' settings and what the field started lets them do.
+    func startKeys(_ t: FieldTraits) {
+        // a swipe's lift late from the last field deletes nothing here
+        gestures.cancel()
+        gestures.stop()
+        clearsStart()
+        keys.touches.settings = KeySettings(Shared.settings)
+        keys.touches.password = t.password
+    }
+
+    var before: String? { textDocumentProxy.documentContextBeforeInput }
+    var selected: String? { textDocumentProxy.selectedText }
+    var after: String? { textDocumentProxy.documentContextAfterInput }
+    var typing: Bool { keys.composing }
+    var english: Bool { Typing.shared.english }
+
+    var clipboard: String? {
+        get { UIPasteboard.general.string }
+        set { UIPasteboard.general.string = newValue }
+    }
+
+    func step(right: Bool) { press(KeyPress(name: right ? "right" : "left")) }
+
+    func move(by units: Int) {
+        writing = true
+        textDocumentProxy.adjustTextPosition(byCharacterOffset: units)
+        writing = false
+        clearsMoved()
+        // whatever the app tells of it, also late, is no move of the user's
+        fieldStart(seen: around)
+    }
+
+    func tell(before: String?) {
+        guard let before else { return tell(started: false) }
+        if learning { Typing.shared.tell(before: before, started: false) }
+    }
+
+    func reset() { apply(Typing.shared.reset(), key: nil) }
+
+    func clearTyped() -> Bool {
+        guard let cleared = Typing.shared.clearTyped(learning: learning) else {
+            reset()
+            clearsEdited()
+            return false
+        }
+        apply(cleared.0, key: nil)
+        return clearsTyped(seen: around, again: cleared.1 && learning)
+    }
+
+    func retype() -> Bool {
+        guard let reply = Typing.shared.retype(learning: learning) else { return false }
+        apply(reply, key: nil)
+        return true
+    }
+
+    func commitTyped() {
+        if !english, reground(key: nil, wanted: true) != .reset { apply(Typing.shared.commitFirst(learning: learning), key: nil) }
+        drop()
+    }
+
+    func insert(_ text: String) { typeText(text) }
+
+    func backspace(_ times: Int, clearing: Bool) {
+        for _ in 0..<times { backspaceField(kept: !clearing) }
+    }
+
+    func next(_ f: @escaping () -> Void) { turn.next(within: Self.answer, f) }
+
+    func forget() { clearsEdited() }
+
+    // how long a Backspace of a few waits for the app's answer
+    private static let answer: TimeInterval = 0.06
+
+    var numbers: Bool { FieldTraits(textDocumentProxy).number }
+
+    /// The user's Backspace in the field, not one of the engine's; [kept]: for 恢复, but never a password's or a private
+    /// field's.
+    func backspaceField(kept: Bool = true) {
+        if kept, learning { clearsDeleting(seen: around) }
+        deleting = true
+        write(fieldBackspace(seen: around))
+        deleting = false
+    }
+
+    func cleared() -> (presses: Int, kept: Bool) {
+        let c = clearsClear(seen: around, password: !learning)
+        return (Int(c.presses), c.kept)
+    }
+
+    func swiped(_ count: Int) -> Bool { clearsSwiped(seen: around, count: UInt32(count), password: !learning) }
+
+    func restored() -> (text: String?, retype: Bool) {
+        let back = clearsRestore(seen: around, typing: typing)
+        return (back.text, back.retype)
+    }
+
+    func putBack(_ text: String) {
+        deleting = true
+        typeText(text)
+        deleting = false
+    }
+
+    func say(_ text: String?, restore: Bool) {
+        notices.say(text, undo: restore ? ("恢复", "restore", { [weak self] in self?.gestures.restore() }) : nil)
+    }
+
+    func hold(_ text: String) { notices.say(text, undo: nil, holds: true) }
+}

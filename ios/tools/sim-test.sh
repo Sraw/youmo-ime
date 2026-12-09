@@ -8,15 +8,29 @@
 # Documents/Inbox, which the run fails on if it is left); `*-dark`, `*-light` first switch the system's appearance (it
 # starts light). Shuts the simulator down at the end.
 #   ios/tools/sim-test.sh <text.youmopack> [test]   test: of TypingUITests', several by commas (test1Import, test2Nihao, test3Cursor,
-#                                                    test4Learning, test5Levels, test5LevelsPicture, test6HostEnded, test7StoreWanted, test8ReturnKey, test9Panels, testDelete,
-#                                                    testRelaunch, testPanelLocked, testPopups, testNine, testNineHeld, testBackspaceHeld, testAppearance, testLandscape, testLetGo, testLetGoSameKind, testNoFullAccess), or all (default)
+#                                                    test4Learning, test5Levels, test5LevelsHeavy, test5LevelsPicture, test5LevelsEmoji, test6HostEnded, test7StoreWanted, test8ReturnKey, test9Panels,
+#                                                    testDelete, testRelaunch, testShowings, testShowingsHeavy, testMemoryShort, testPanelLocked, testPopups, testEmojiPanel, testCandidateMenu,
+#                                                    testExpanded, testExpandedBlocked, testExpandedPredicting, testMenuGoes, testEmojiHeld, testEmojiNotKept, testToolbar, testNine, testNineHeld,
+#                                                    testEnglish, testEnglishLeft, testEnglishSent, testEnglishFullWebField, testMethodsPage, testShuangpin, testTables, testStroke, testSwitchKey,
+#                                                    testMethodLevels, testMethodLevelsTogether, testBackspaceHeld, testAppearance, testLandscape, testThemes, testTwoThemes, testThemeThatCrashed,
+#                                                    testLayouts, testLayoutThatCrashed, testLetGo, testLetGoSameKind, testEditMidWord, testEditSelection, testEditEmoji, testEditCleared,
+#                                                    testEditSecure, testEngineData, testSettings, testWords, testRareChars, testWordFiles, testWordFilesFull, testRareKept, testStoreShut, testHabits,
+#                                                    testBackup, testLearningBackups, testRevertAtOpenHeavy, testNoFullAccess), unit (the unit tests; in a list, with the others in one boot), or all (default),
+#                                                    testSpaceSlides, testBackspaceSwipes, testEditMenu, testKeySwipes, testStrokeFilter, testOverlappingTaps, testGlide, testEdgeKeysAnswerAtOnce,
+#                                                    testEnglishWebSent, testFieldNews, testClipboard, testClipboardPrivate, testClipboardFull, testClipboardRoom, testClipboardHuge, testQuickInput,
+#                                                    testPanelPages, units (the unit tests)
 # SIM_NAME: the simulator, made if missing (default youmo-ios-test); another name for a run beside another worktree's.
+# UNIT=1: the unit tests too, in the same boot (always with all).
+# CONFIGURATION: the build tested, as given to build.sh (default Debug; Release for memory to compare).
 # SHOTS: where the screenshots and footprint.txt go (default dev/design/port-ios-shots).
-# LEVEL_LIMIT_MB: the test5Levels… tests fail the run when a level's peak footprint passes it (default 46: the ~48 MB said
-# of a keyboard's limit, less a margin; a Debug build on the simulator).
+# LEVEL_LIMIT_MB: the test5Levels… tests, testShowings and the clipboard's (its search too) fail the run when the
+# keyboard's dirty + swapped memory at a level's end passes it (default 60: the 77 MB an iPhone 11 on iOS 26.4 allows, less a margin). Not the footprint, whose peak
+# was 32 to 45 MB for the same code by how much of the process the Mac had swapped out. XCTest's accessibility is in it:
+# about 3 MB of heap a keyboard used without VoiceOver does not have.
 # TEST_TIMEOUT_S: a UI test still running after it fails (default 900; a hung one waited for the app to idle an hour).
-# THEME_DIR: a theme's directory (theme.xml and its files) the Debug keyboard draws instead of pixel, put in the App
-# Group's theme/ (no theme import yet).
+# THEME_DIR: a theme's directory (theme.xml and its files) the Debug keyboard draws instead of the chosen one, put in
+# the App Group's theme/.
+# UNIT=1: the unit tests too, in the one boot, where not all.
 # IMPORT=path: the tests import with `-importPack <file>` (the import past the picker) instead of the picker.
 set -euo pipefail
 IOS=$(cd "$(dirname "$0")/.." && pwd)
@@ -24,9 +38,10 @@ PACK=${1:?usage: sim-test.sh <text.youmopack> [test|all]}
 TEST=${2:-all}
 IMPORT=${IMPORT:-picker}
 SHOTS=${SHOTS:-$IOS/../dev/design/port-ios-shots}
-LEVEL_LIMIT_MB=${LEVEL_LIMIT_MB:-46}
+LEVEL_LIMIT_MB=${LEVEL_LIMIT_MB:-60}
 STEPS=$IOS/build/steps
-APP=$IOS/build/dd/Build/Products/Debug-iphonesimulator/Youmo.app
+CONFIGURATION=${CONFIGURATION:-Debug}
+APP=$IOS/build/dd/Build/Products/$CONFIGURATION-iphonesimulator/Youmo.app
 NAME=${SIM_NAME:-youmo-ios-test}
 BUNDLE=io.github.sraw.youmo
 mkdir -p "$SHOTS"
@@ -80,12 +95,18 @@ sim defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduct
 sim defaults write com.apple.keyboard.preferences KeyboardLastUsed "$BUNDLE.keyboard"
 
 GROUP=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" group.io.github.sraw.youmo)
+# testStoreShut cut short leaves it read-only
+chmod u+w "$GROUP/engine" 2>/dev/null || true
 # a first run: no pack, nothing learned, the settings' defaults
-rm -rf "$GROUP/text.youmopack" "$GROUP/engine" "$GROUP/engine.lock" "$GROUP/Library/Preferences/group.io.github.sraw.youmo.plist" \
-  "$GROUP/theme" "$GROUP/test-themes"
-# themes the UI tests ask for (`-testTheme picture`): the memory gate takes them too
+rm -rf "${GROUP:?}/text.youmopack" "$GROUP/engine" "$GROUP/engine.lock" "$GROUP/Library/Preferences/group.io.github.sraw.youmo.plist" \
+  "$GROUP/host" "$GROUP/config" "$GROUP/.youmo-"* "$GROUP/words" "$GROUP/theme" "$GROUP/test-themes" "$GROUP/themes" "$GROUP/theme-drawing" "$GROUP/theme-stopped" \
+  "$GROUP/layouts" "$GROUP/layout-drawing" "$GROUP/layout-stopped" "$GROUP/clipboard"
+# themes the UI tests ask for: drawn as they are (`-testTheme picture`), or as files to import
 mkdir -p "$GROUP/test-themes"
 cp -R "$IOS/../web/theme-maker/examples/picture" "$GROUP/test-themes/picture"
+cp "$IOS"/../web/theme-maker/examples/layouts/*.layout "$GROUP/test-themes/"
+(cd "$GROUP/test-themes/picture" && zip -q ../picture.theme ./*)
+python3 "$IOS/tools/heavy-theme.py" "$IOS/../app/src/main/res/raw/builtin_theme_keycap.theme" "$GROUP/test-themes/heavy.theme"
 if [ -n "${THEME_DIR:-}" ]; then cp -R "$THEME_DIR" "$GROUP/theme"; fi
 APPDATA=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)
 # the system's copies of opened files (Documents/Inbox, a scene's tmp/<id>-Inbox), each to be removed once read
@@ -101,6 +122,10 @@ echo "pack in Files: $FILES"
 reboot_with() {
   xcrun simctl shutdown "$UDID"
   full_access "$1"
+  # 从其他 App 粘贴 at 允许: the simulator cannot show the question (its pasted may not: no CFUserNotification
+  # entitlement) and refuses the read instead
+  sqlite3 "$DATA/Library/TCC/TCC.db" "insert or replace into access (service, client, client_type, auth_value, auth_reason, auth_version, flags)
+    values ('kTCCServicePasteboard', '$BUNDLE', 0, 2, 4, 1, 0)"
   xcrun simctl boot "$UDID"
   xcrun simctl bootstatus "$UDID" -b >/dev/null
   xcrun simctl ui "$UDID" appearance light
@@ -108,19 +133,25 @@ reboot_with() {
 
 LOG=$IOS/build/uitest.log
 : > "$LOG"
+# this simulator's alone: another worktree's may run beside it
+keyboard_pid() { pgrep -f "Devices/$UDID/.*YoumoKeyboard.appex/YoumoKeyboard" | head -1 || true; }
 footprint_of() {
   local pid
-  pid=$(pgrep -f 'YoumoKeyboard.appex/YoumoKeyboard' | head -1 || true)
+  pid=$(keyboard_pid)
   [ -n "$pid" ] || { echo "no keyboard process"; return; }
-  vmmap -summary "$pid" 2>/dev/null | grep -E '^Physical footprint' | tr -s ' ' | paste -sd ';' -
+  vmmap -summary "$pid" 2>/dev/null | awk '
+    function mb(s) { return s * (s ~ /G$/ ? 1024 : s ~ /K$/ ? 1 / 1024 : s ~ /M$/ ? 1 : 1 / 1048576) }
+    /^Physical footprint/ { gsub(/ +/, " "); printf "%s;", $0 }
+    /^TOTAL / && !n++ { printf "dirty+swapped: %.1fM\n", mb($4) + mb($5) }'
 }
 
 # the UI tests in [@], each step's screenshot and footprint taken as the tests reach it
 run_tests() {
   local pack_path=""
   [ "$IMPORT" = path ] && pack_path="$FILES/text.youmopack"
-  TEST_RUNNER_SHOTS_DIR="$STEPS" TEST_RUNNER_PACK_PATH="$pack_path" xcodebuild test-without-building \
-    -project "$IOS/Youmo.xcodeproj" -scheme Youmo -derivedDataPath "$IOS/build/dd" -destination "id=$UDID" \
+  TEST_RUNNER_SHOTS_DIR="$STEPS" TEST_RUNNER_THEMES_DIR="$GROUP/test-themes" TEST_RUNNER_PACK_PATH="$pack_path" \
+    TEST_RUNNER_ENGINE_FILES="$(ls "$APP/PlugIns/YoumoKeyboard.appex/engine" | tr '\n' ' ')" xcodebuild test-without-building \
+    -project "$IOS/Youmo.xcodeproj" -scheme Youmo -configuration "$CONFIGURATION" -derivedDataPath "$IOS/build/dd" -destination "id=$UDID" \
     -test-timeouts-enabled YES -default-test-execution-time-allowance "${TEST_TIMEOUT_S:-900}" \
     -maximum-test-execution-time-allowance "${TEST_TIMEOUT_S:-900}" "$@" >>"$LOG" 2>&1 &
   local tests=$! ready step
@@ -132,18 +163,25 @@ run_tests() {
       case $step in
         *-dark) xcrun simctl ui "$UDID" appearance dark; sleep 2 ;;
         *-light) xcrun simctl ui "$UDID" appearance light; sleep 2 ;;
+        # a copy made outside the app
+        *-copy) printf '我在北京 hello' | LC_ALL=en_US.UTF-8 xcrun simctl pbcopy "$UDID" ;;
+        *-copy-huge) head -c 20000000 /dev/zero | tr '\0' x | xcrun simctl pbcopy "$UDID" ;;
+        *-memory-warning) sim notifyutil -p UISimulatedMemoryWarningNotification ;;
+        *-copy-again) printf '再来' | LC_ALL=en_US.UTF-8 xcrun simctl pbcopy "$UDID" ;;
       esac
       sleep 0.5
       xcrun simctl io "$UDID" screenshot "$SHOTS/$step.png" >/dev/null 2>&1
       fp=$(footprint_of)
       echo "$step: $fp" | tee -a "$SHOTS/footprint.txt"
-      case $step in level-*LOW-restart-keyboard|level-*MEDIUM-restart-keyboard|level-*HIGH-restart-keyboard)
-        peak=$(echo "$fp" | sed -n 's/.*(peak): *\([0-9.]*\)M.*/\1/p')
-        if [ -z "$peak" ] || awk -v p="$peak" -v l="$LEVEL_LIMIT_MB" 'BEGIN { exit !(p > l) }'; then
-          echo "$step: peak ${peak:-unread} MB over $LEVEL_LIMIT_MB" | tee -a "$STEPS/over-limit"
+      case $step in level-*LOW-restart-keyboard|level-*MEDIUM-restart-keyboard|level-*HIGH-restart-keyboard|level-emoji-HIGH-*|level-*HIGH*-search|29-showings|29-showings-heavy)
+        used=$(echo "$fp" | sed -n 's/.*dirty+swapped: *\([0-9.]*\)M.*/\1/p')
+        if [ -z "$used" ] || awk -v p="$used" -v l="$LEVEL_LIMIT_MB" 'BEGIN { exit !(p > l) }'; then
+          echo "$step: ${used:-unread} MB dirty + swapped, over $LEVEL_LIMIT_MB" | tee -a "$STEPS/over-limit"
         fi ;;
       esac
-      case $step in *-restart-keyboard) pkill -f 'YoumoKeyboard.appex/YoumoKeyboard' || true ;; esac
+      # a user's theme that was drawn, or given up on, is marked no more (youmo_themes::guard)
+      case $step in *-no-mark*) if [ -e "$GROUP/theme-drawing" ]; then echo "$step: theme-drawing is there" | tee -a "$STEPS/over-limit"; fi ;; esac
+      case $step in *-restart-keyboard) pid=$(keyboard_pid); [ -z "$pid" ] || kill "$pid" || true ;; esac
       case $step in *-open-pack) xcrun simctl openurl "$UDID" "file://$FILES/text.youmopack" ;; esac
       touch "$STEPS/$step.done"
     done
@@ -159,11 +197,17 @@ touch "$STEPS/start"
 T=YoumoUITests/TypingUITests
 if [ "$TEST" != testNoFullAccess ]; then
   reboot_with on
-  if [ "$TEST" = all ]; then run_tests -only-testing:YoumoTests -only-testing:YoumoKeyboardTests || status=$?; fi
+  if [[ "$TEST" = all || ",$TEST," = *,unit,* || -n "${UNIT:-}" ]]; then run_tests -only-testing:YoumoTests -only-testing:YoumoKeyboardTests || status=$?; fi
   only=()
-  for t in ${TEST//,/ }; do only+=("-only-testing:$T/$t"); done
+  for t in ${TEST//,/ }; do
+    case $t in
+      unit) ;;
+      units) only+=(-only-testing:YoumoTests -only-testing:YoumoKeyboardTests) ;;
+      *) only+=("-only-testing:$T/$t") ;;
+    esac
+  done
   [ "$TEST" = all ] && only=(-only-testing:$T -skip-testing:$T/testNoFullAccess)
-  run_tests "${only[@]}" || status=$?
+  [ "$TEST" = unit ] || run_tests "${only[@]}" || status=$?
 fi
 if [ "$TEST" = all ] || [ "$TEST" = testNoFullAccess ]; then
   reboot_with off

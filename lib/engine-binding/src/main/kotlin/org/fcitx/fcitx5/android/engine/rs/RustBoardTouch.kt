@@ -182,6 +182,7 @@ class RustBoardTouch<P>(
             (pad?.loadable == true).number()
         }
         ASK_LONG_PRESS_MS -> port.longPressMillis.toDouble()
+        ASK_KEY_HOLDS -> port.keyHolds.number()
         else -> port.strokeLift.toDouble()
     }
 
@@ -235,6 +236,7 @@ class RustBoardTouch<P>(
         private const val ASK_WRITES = 2
         private const val ASK_INK_LOADABLE = 3
         private const val ASK_LONG_PRESS_MS = 4
+        private const val ASK_KEY_HOLDS = 6
         private const val AT_OWN_WAYS = 0
         private const val TAP_KEY = 0
         private const val STROKED = 1

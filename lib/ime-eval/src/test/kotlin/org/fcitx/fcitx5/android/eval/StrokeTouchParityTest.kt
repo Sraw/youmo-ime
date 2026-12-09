@@ -23,7 +23,7 @@ import kotlin.random.Random
  * The Rust board crate's golden files for glides and strokes (lib/engine-rs/parity/touch/): made-up touches, and the ones
  * recorded on a device (app/src/test/resources/board), through [GlideTouch], [PageStrokeTouch], [StrokeShape] and
  * [SplitGap], a line for each script line. Floats are their bits. `-Pparity.record=true` writes them anew.
- * contract: read by lib/engine-rs/board/tests/stroke_touch_parity.rs.
+ * contract: read by lib/engine-rs/replay/src/stroke_touch.rs.
  */
 class StrokeTouchParityTest {
     @get:Rule

@@ -44,11 +44,11 @@ pub fn closer_of(opener: u16) -> Option<u16> {
     PAIRS.iter().find(|p| p.0 == opener).map(|p| p.1)
 }
 
-fn opener_of(closer: u16) -> Option<u16> {
+pub fn opener_of(closer: u16) -> Option<u16> {
     PAIRS.iter().rev().find(|p| p.1 == closer).map(|p| p.0)
 }
 
-fn quote_closer(c: u16) -> Option<u16> {
+pub fn quote_closer(c: u16) -> Option<u16> {
     QUOTES.iter().find(|p| p.0 == c).map(|p| p.1)
 }
 
@@ -148,8 +148,19 @@ impl AutoPairs {
         self.stepped_over_with_opener = false;
     }
 
-    fn top(&self) -> Option<u16> {
+    /// The closer the next one typed steps over.
+    pub fn top(&self) -> Option<u16> {
         self.pairs.last().map(|p| p.closer)
+    }
+
+    /// Whether `cursor` is just after the innermost's opener.
+    pub fn opened_at(&self, cursor: i32) -> bool {
+        self.pairs.last().is_some_and(|p| p.opened == cursor)
+    }
+
+    /// The innermost alone, the ones around it kept.
+    pub fn forget_top(&mut self) {
+        self.pairs.pop();
     }
 }
 

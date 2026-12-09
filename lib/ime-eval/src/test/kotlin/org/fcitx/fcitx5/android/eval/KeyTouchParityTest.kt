@@ -49,7 +49,7 @@ import java.util.GregorianCalendar
 /**
  * The Rust board crate's golden files for what a touch of a key types: every built-in key resolved with made-up user
  * lists and slots, its swipes, the scripts of a key's whole touch with all the keyboard was told, and the space's lines.
- * contract: read by lib/engine-rs/board/tests/key_touch_parity.rs, which has the same boards, keys and answers.
+ * contract: read by lib/engine-rs/board/tests/key_touch_parity.rs and replay/src/key_swipe_touch.rs, which have the same boards, keys and answers.
  */
 class KeyTouchParityTest : KeyParity(SEED) {
     @Test

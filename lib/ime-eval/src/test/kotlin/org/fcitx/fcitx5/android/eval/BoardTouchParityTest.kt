@@ -30,7 +30,7 @@ import kotlin.random.Random
  * touches of several fingers, and the ones recorded on a device (app/src/test/resources/board), through
  * [GlideInputTouch], with what its keyboard was told; [InkPad], [PageStrokeTouch.Draws] and [HandwritingMode]. Floats
  * are their bits. `-Pparity.record=true` writes them anew.
- * contract: read by lib/engine-rs/board/tests/board_touch_parity.rs and scene/tests/written_keys.rs.
+ * contract: read by lib/engine-rs/replay/src/board_touch.rs and scene/tests/written_keys.rs.
  */
 class BoardTouchParityTest {
     @get:Rule
@@ -38,7 +38,7 @@ class BoardTouchParityTest {
 
     @Test
     fun kotlinBoardTouchesAsTheGoldenFilesSay() {
-        check("board-touch", touchCases(Random(SEED)) + recorded()) { TouchRun()::line }
+        check("board-touch", touchCases(Random(SEED)) + recorded() + heldCases()) { TouchRun()::line }
         check("ink-pad", padCases(Random(SEED + 1))) { PadRun()::line }
         check("draws", drawsCases(Random(SEED + 2))) { ::draws }
         check("written-keys", lookCases(Random(SEED + 3))) { ::look }
@@ -135,6 +135,20 @@ class BoardTouchParityTest {
         }
     }
 
+    /**
+     * A key's swipe holding the touch (a 10th setting) from the second move: g swiped down, then across as far as a
+     * glide starts; with strokes on as far as one starts too. Held once a glide is under way, it goes on.
+     */
+    private fun heldCases(): List<String> = listOf("0.0", "40.0").flatMap { lift ->
+        val strokes = if (lift == "0.0") 0 else 1
+        fun set(held: Int) = "set 1 $strokes 0 0 0 0 0 $lift $held"
+        listOf(0, 1).flatMap { held ->
+            listOf("new ${GlideGesture.DOWN} 33.0 0", "keys q 0", set(0), "DOWN 0 0 0:540.0,262.0", "MOVE 0 20 0:540.0,270.0", set(held)) +
+                listOf("540.0,300.0", "540.0,330.0", "450.0,330.0", "350.0,330.0").map { "MOVE 0 20 0:$it" } +
+                listOf(set(1), "MOVE 0 20 0:300.0,330.0", "UP 0 20 0:300.0,330.0")
+        }
+    }
+
     /** Every recording's events over the letters where they were, each way a touch is read. */
     private fun recorded(): List<String> {
         val dir = File(System.getProperty("board.dir") ?: "../../app/src/test/resources/board")
@@ -204,6 +218,9 @@ class BoardTouchParityTest {
         override val ink get() = takeIf { on(4) }
         override val loadable get() = on(5)
         override val strokeLift get() = set[8].toFloat()
+
+        // the scripts written before it have none
+        override val keyHolds get() = set.getOrNull(9) == "1"
         override val longPressMillis = 300L
 
         // rows of 175; the split's halves 220 apart, G on both; the nine keys' letters several on one

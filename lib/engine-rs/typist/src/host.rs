@@ -7,9 +7,9 @@ use std::io::ErrorKind;
 use std::os::unix::fs::FileExt;
 use std::sync::Arc;
 use youmo_engine_ffi::{
-    EngineError, RsFormattedText, RsHostEvent, RsHostOut, RsHostSetup, RsHostStrings, RsModuleData, RsModuleFiles,
-    RsModuleInputs, RsNineKeys, RsPlatformFacts, RsQuickPhraseEntry, RsQuickPhraseUsed, RustEngine, RustHost, Time,
-    Utf16, open_host,
+    EngineError, RsCandidateEntry, RsFormattedText, RsHostEvent, RsHostOut, RsHostSetup, RsHostStrings, RsModuleData,
+    RsModuleFiles, RsModuleInputs, RsNineKeys, RsPlatformFacts, RsQuickPhraseEntry, RsQuickPhraseUsed, RustEngine,
+    RustHost, Time, Utf16, open_host,
 };
 use youmo_host::host_core::HostSetup;
 use youmo_host::key::KeySyms;
@@ -236,18 +236,22 @@ impl Reply {
                 },
                 RsHostEvent::InputPanel { preedit, aux_up, quick_phrase, .. } => {
                     self.preedit = text(&preedit);
+                    self.preedit_cursor = preedit.cursor;
                     self.aux = text(&aux_up);
                     self.quick_phrase = quick_phrase;
                 }
                 RsHostEvent::Paged { candidates, has_prev, has_next, .. } => {
-                    self.hints = if candidates.iter().all(|c| c.comment.0.is_empty()) {
-                        Vec::new()
-                    } else {
-                        candidates.iter().map(|c| c.comment.lossy()).collect()
-                    };
-                    self.candidates = candidates.iter().map(|c| c.text.lossy()).collect();
+                    self.list(&candidates);
                     self.has_previous_page = has_prev;
                     self.has_next_page = has_next;
+                    (self.total, self.lead, self.lead_in) = (0, 0, 0);
+                }
+                RsHostEvent::Candidates { total, candidates, predicting, lead, lead_in } => {
+                    self.list(&candidates);
+                    self.predicting = predicting;
+                    self.total = total;
+                    self.lead = lead;
+                    self.lead_in = lead_in;
                 }
                 RsHostEvent::WordOffer { offer } => {
                     self.word_offer =
@@ -267,11 +271,19 @@ impl Reply {
                 | RsHostEvent::InputMethodChanged { .. }
                 | RsHostEvent::SwitchInputMethod { .. }
                 | RsHostEvent::ClientPreedit { .. }
-                | RsHostEvent::Candidates { .. }
                 | RsHostEvent::Key { .. } => {}
             }
         }
         failure.map_or(Ok(()), Err)
+    }
+
+    fn list(&mut self, candidates: &[RsCandidateEntry]) {
+        self.hints = if candidates.iter().all(|c| c.comment.0.is_empty()) {
+            Vec::new()
+        } else {
+            candidates.iter().map(|c| c.comment.lossy()).collect()
+        };
+        self.candidates = candidates.iter().map(|c| c.text.lossy()).collect();
     }
 
     /// What stays shown for the next entry: all but what went into the field and was said once.

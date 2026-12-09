@@ -8,9 +8,9 @@ fn root() -> PathBuf {
 
 #[test]
 fn every_case_replays_as_its_golden_file() {
-    let report = youmo_replay::check(&root());
+    let report = youmo_replay::check(&root(), None);
     let failed: Vec<&str> = report.lines().filter(|l| !l.ends_with("\tok")).collect();
-    assert_eq!(failed, ["replay 124 cases, 0 failed"], "{report}");
+    assert_eq!(failed, ["replay 159 cases, 0 failed"], "{report}");
 }
 
 #[test]
@@ -27,5 +27,5 @@ fn a_missing_file_is_a_line_not_a_panic() {
 
 #[test]
 fn an_unknown_layer_is_a_line() {
-    assert_eq!(youmo_replay::replay("board", "", &root()), "! no layer board\n");
+    assert_eq!(youmo_replay::replay("voice", "", &root()), "! no layer voice\n");
 }

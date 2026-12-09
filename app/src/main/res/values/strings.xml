@@ -556,7 +556,7 @@
     <string name="learning_cleared">Cleared</string>
     <string name="learning_not_done">The candidates changed: nothing done</string>
     <string name="learning_clear_failed">Not cleared: try again</string>
-    <string name="learning_clear_failed_not_saving">Not cleared: learned words cannot be saved now; restart the keyboard, then clear again</string>
+    <string name="learning_clear_failed_not_saving">Not cleared: the learning record cannot be changed now; restart the keyboard, then clear again</string>
     <string name="learning_clear_recent_title">%1$s: forget what was learned?</string>
     <string name="learning_no_predict_entry">Suggestions turned off: %1$d ›</string>
     <string name="my_words_table_blocked">Blocked under a table code</string>
@@ -713,7 +713,11 @@
     <string name="learning_restore_confirm_undated">Merge this backup (%1$s) with what this phone has learned? Each count takes the larger of the two; where pins, blocks and first choices differ, this phone\'s stay. What is here now is saved first, to go back to.</string>
     <string name="learning_backup_delete_confirm">Delete the backup of %1$s (%2$s)? It cannot be brought back.</string>
     <string name="learning_try_again">Not done: try again</string>
-    <string name="learning_try_again_not_saving">Not done: learned words cannot be saved now; restart the keyboard, then try again</string>
+    <string name="learning_try_again_not_saving">Not done: the learning record cannot be changed now; restart the keyboard, then try again</string>
+    <string name="learning_change_refused">Not changed: it cannot be saved now; free some storage, then try again</string>
+    <string name="learning_change_refused_not_saving">Not changed: the learning record cannot be changed now; restart the keyboard, then try again</string>
+    <string name="learning_edit_refused">Not changed: it cannot be saved now, and both words stay; free some storage, then delete the one you do not want</string>
+    <string name="learning_not_all_saved">Not all saved: free some storage, then try again</string>
     <string name="learning_reverted">Back to before the restore</string>
     <string name="learning_backup_this_install">made by this install</string>
     <string name="learning_backup_elsewhere">from elsewhere</string>
@@ -722,6 +726,7 @@
     <string name="learning_revert">Undo the last restore</string>
     <string name="learning_revert_summary">Everything back to how it was before the last restore</string>
     <string name="learning_revert_confirm">What was learned, added, deleted, pinned and blocked since the latest restore goes back to how it was before it (an earlier restore stays). Proceed?</string>
+    <string name="learning_revert_confirm_dated">Back to before the restore of %1$s: what was learned, added, deleted, pinned and blocked since goes back to how it was then (an earlier restore stays). Proceed?</string>
     <string name="learning_save_copy">Save a copy where you can see it</string>
     <string name="learning_save_copy_summary">Kept when the keyboard is uninstalled</string>
     <string name="learning_save_copy_warning">Anyone using this phone can copy the saved file, and with it what you type often. Save it?</string>

@@ -12,6 +12,7 @@ mod common_words;
 mod custom_phrases;
 pub mod dump;
 mod emoji;
+mod keyed_lines;
 mod keyed_parts;
 mod phrase_book;
 mod phrase_keys;
@@ -26,7 +27,7 @@ pub use common_words::{
 };
 pub use custom_phrases::{CustomPhrases, Offered, Phrase};
 pub use emoji::EmojiData;
-pub use keyed_parts::KeyedParts;
+pub use keyed_parts::{CharWeights, KeyedParts};
 pub use phrase_book::{PhraseBook, SavePhrases};
 pub use phrase_keys::{PhraseKeys, Taken, Ways};
 pub use shuangpin_parts::ShuangpinParts;
@@ -34,28 +35,28 @@ pub use text_variables::{Now, Piece, TextProblem, TextVariables};
 
 /// Kotlin's `lines()`: apart at `\r\n`, `\n` or `\r`; a final break leaves an empty last line.
 pub(crate) fn kt_lines(text: &str) -> Vec<&str> {
-    let mut out = Vec::new();
-    let b = text.as_bytes();
-    let (mut from, mut i) = (0, 0);
-    while i < b.len() {
-        match b[i] {
-            b'\n' => {
-                out.push(&text[from..i]);
-                from = i + 1;
-            }
-            b'\r' => {
-                out.push(&text[from..i]);
-                if b.get(i + 1) == Some(&b'\n') {
-                    i += 1;
-                }
-                from = i + 1;
-            }
-            _ => {}
-        }
-        i += 1;
-    }
-    out.push(&text[from..]);
-    out
+    kt_lines_at(text).map(|(_, line)| line).collect()
+}
+
+/// [kt_lines] one at a time, each with where it starts.
+fn kt_lines_at(text: &str) -> impl Iterator<Item = (usize, &str)> {
+    let mut next = Some(0);
+    std::iter::from_fn(move || {
+        let from = next?;
+        let rest = &text[from..];
+        let line = &rest[..line_end(rest.as_bytes())];
+        let after = &rest[line.len()..];
+        next = match after.as_bytes() {
+            [] => None,
+            [b'\r', b'\n', ..] => Some(from + line.len() + 2),
+            _ => Some(from + line.len() + 1),
+        };
+        Some((from, line))
+    })
+}
+
+fn line_end(text: &[u8]) -> usize {
+    text.iter().position(|b| matches!(b, b'\n' | b'\r')).unwrap_or(text.len())
 }
 
 /// Kotlin's `Char.isWhitespace`: Java's `isWhitespace` or `isSpaceChar` (no-break spaces too, not U+0085).

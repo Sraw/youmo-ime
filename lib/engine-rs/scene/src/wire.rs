@@ -7,7 +7,7 @@ use crate::engine::measure::{Material, TextMeasurer, TextMetrics};
 use crate::engine::popups::{MenuCell, PopupKeys, PopupMotion};
 use crate::engine::scene_builder::SceneBuilder;
 use crate::json::env_json;
-use crate::kt::OMap;
+use crate::kt::{OMap, oget};
 use crate::layout::model::{Fragment, KeyAttrs, Layout};
 use crate::layout::{reader, user};
 use crate::parsed::{Parsed, Problem};
@@ -220,16 +220,49 @@ pub fn theme_colors(t: &ThemeText) -> OMap<String, Argb> {
 /// [scenes] are the window's as Android's `SceneWindow.scenes` (compact, landscape, floating, one-handed, split,
 /// flat), not what is typed; `dark` is added when the theme is read dark, so `@dark bar` styles apply as on the board.
 pub fn theme_bar_base(t: &ThemeText, scenes: &crate::theme::selector::Set) -> Option<crate::engine::bar_look::Base> {
-    match &*theme_read(t) {
-        Ok(read) => {
-            let mut scenes = scenes.clone();
-            if t.dark {
-                scenes.insert("dark".into());
-            }
-            crate::engine::bar_look::BarLook::of(&read.cascades, &scenes, false).base
-        }
-        Err(_) => None,
+    theme_bar(t, scenes)?.base
+}
+
+/// The whole of it, [scenes] as [theme_bar_base]'s; none when the theme does not read.
+pub fn theme_bar(t: &ThemeText, scenes: &crate::theme::selector::Set) -> Option<crate::engine::bar_look::BarLook> {
+    let read = theme_read(t);
+    let read = read.as_ref().as_ref().ok()?;
+    Some(crate::engine::bar_look::BarLook::of(&read.cascades, &themed(t, scenes), false))
+}
+
+/// [side]: the symbol panel's, its categories down its side; else the emoji's, in the bar.
+pub fn theme_picker(
+    t: &ThemeText,
+    side: bool,
+    scenes: &crate::theme::selector::Set,
+) -> Option<crate::engine::panel_looks::Picker> {
+    let read = theme_read(t);
+    let read = read.as_ref().as_ref().ok()?;
+    let looks = crate::engine::panel_looks::PanelLooks::new(Cascades::new(read.theme.clone()));
+    Some(looks.picker(&themed(t, scenes), side))
+}
+
+fn themed(t: &ThemeText, scenes: &crate::theme::selector::Set) -> crate::theme::selector::Set {
+    let mut scenes = scenes.clone();
+    if t.dark {
+        scenes.insert("dark".into());
     }
+    scenes
+}
+
+/// Handwriting's ink on the keys as Android's `ScenePanels.ink`: its colour and its width in dp. [scenes] as
+/// [theme_bar_base]'s.
+pub fn theme_ink(t: &ThemeText, scenes: &crate::theme::selector::Set) -> Option<(Argb, f64)> {
+    let read = theme_read(t);
+    let read = read.as_ref().as_ref().ok()?;
+    let mut scenes = scenes.clone();
+    if t.dark {
+        scenes.insert("dark".into());
+    }
+    let pad = crate::engine::panel_looks::PanelLooks::new(Cascades::new(read.theme.clone())).pad(&scenes);
+    let color = |name: &str| oget(&read.theme.colors, name).copied().unwrap_or(Argb::TRANSPARENT);
+    let ink = crate::engine::written_keys::ink_color(pad.color, color("keyText"), color("key"));
+    Some((ink, pad.width_dp.unwrap_or(crate::engine::pads::INK_DP)))
 }
 
 /// The picture shown for this light or dark (its cuts' files under `files_in`), which a host draws a picture op from.
@@ -240,13 +273,28 @@ pub fn theme_picture(t: &ThemeText) -> Option<crate::theme::model::Picture> {
     }
 }
 
+/// What board's `KeyResolver` is made of [l]: its variant and its named keys.
+pub fn layout_nodes(
+    l: &LayoutText,
+) -> Option<(crate::keys::KeyboardVariant, Vec<(String, crate::keys::key_defaults::NodeFacts)>)> {
+    use crate::keys::default_marks;
+    let read = layout_read(l);
+    let (layout, fragments) = read.as_ref().as_ref().ok()?;
+    Some((default_marks::variant_of(layout, None), default_marks::nodes(layout, fragments)))
+}
+
 /// Kotlin `KeyResolver`'s lists with no setting of the user's: each named key of [l] and its built-in list (none for
 /// a key of none); [caps] as Shift has the letters.
 pub fn key_lists(l: &LayoutText, caps: bool) -> Vec<(String, crate::keys::DefaultList)> {
+    key_lists_of(l, caps, false)
+}
+
+/// As [key_lists]; [semicolon]: 双拼's scheme types `;` (微软), on the 18 keys' L.
+pub fn key_lists_of(l: &LayoutText, caps: bool, semicolon: bool) -> Vec<(String, crate::keys::DefaultList)> {
     use crate::keys::{KeyId, default_marks, key_defaults};
     let read = layout_read(l);
     let Ok((layout, fragments)) = read.as_ref() else { return Vec::new() };
-    let variant = default_marks::variant_of(layout, None);
+    let variant = crate::keys::KeyboardVariant { semicolon, ..default_marks::variant_of(layout, None) };
     default_marks::nodes(layout, fragments)
         .into_iter()
         .filter_map(|(name, facts)| {
@@ -266,6 +314,19 @@ pub fn layout_marks(l: &LayoutText, punctuation: &OMap<String, String>) -> Optio
     let variant = default_marks::variant_of(layout, None);
     let nodes = default_marks::nodes(layout, fragments);
     Some(default_marks::json(&default_marks::shortcuts(&variant, punctuation, true, &nodes)))
+}
+
+/// Its keys' corners, each way of a key as [way] has it.
+pub fn layout_marks_by(
+    l: &LayoutText,
+    punctuation: &OMap<String, String>,
+    way: &dyn Fn(&crate::keys::KeyId, bool) -> crate::keys::default_marks::Way,
+) -> Option<OMap<String, crate::engine::mark_content::MarkContent>> {
+    use crate::keys::default_marks;
+    let read = layout_read(l);
+    let (layout, fragments) = read.as_ref().as_ref().ok()?;
+    let variant = default_marks::variant_of(layout, None);
+    Some(default_marks::shortcuts_by(&variant, punctuation, &default_marks::nodes(layout, fragments), way))
 }
 
 fn layout_read(l: &LayoutText) -> Rc<Result<LayoutRead, Vec<Problem>>> {

@@ -1,0 +1,177 @@
+import XCTest
+@testable import Youmo
+
+/// 备份与恢复 on directories and settings of the tests' own, with no text pack: the files and the settings. The learning
+/// is ffi-ios' restore_door tests' and testBackup's.
+final class BackupTests: XCTestCase {
+    private struct Phone {
+        let dir: URL
+        let settings: UserDefaults
+
+        func restores(_ launch: String = Restores.random()) throws -> Restores {
+            try Restores(dir: dir, settings: settings, launch: launch, wait: 0, wantStore: {})
+        }
+    }
+
+    private var home: URL!
+    private var suites: [String] = []
+
+    override func setUpWithError() throws {
+        home = FileManager.default.temporaryDirectory.appendingPathComponent("backups-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+    }
+
+    override func tearDown() {
+        suites.forEach { UserDefaults.standard.removePersistentDomain(forName: $0) }
+        try? FileManager.default.removeItem(at: home)
+    }
+
+    private func phone(_ name: String) throws -> Phone {
+        let dir = home.appendingPathComponent(name, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        suites.append("backup-test-\(name)")
+        UserDefaults.standard.removePersistentDomain(forName: "backup-test-\(name)")
+        return Phone(dir: dir, settings: try XCTUnwrap(UserDefaults(suiteName: "backup-test-\(name)")))
+    }
+
+    private func theme(_ name: String, on p: Phone, font: Data? = nil) throws {
+        let dir = p.dir.appendingPathComponent("themes/\(backupThemeId(name: name))", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        var text = try XCTUnwrap(builtInThemeText(id: "pixel"))
+        let named = try XCTUnwrap(text.range(of: "name=\"[^\"]*\"", options: .regularExpression))
+        text.replaceSubrange(named, with: "name=\"\(name)\"")
+        if let font {
+            let style = try XCTUnwrap(text.range(of: "<style"))
+            text.replaceSubrange(style, with: "<font name=\"f\" src=\"f.ttf\"/><style")
+            try font.write(to: dir.appendingPathComponent("f.ttf"))
+        }
+        try text.write(to: dir.appendingPathComponent("theme.xml"), atomically: true, encoding: .utf8)
+    }
+
+    /// One with something of each, and its backup.
+    private func full(badTheme: Bool = false) throws -> URL {
+        let p = try phone("full")
+        p.settings.set(false, forKey: "Prediction")
+        p.settings.set(450, forKey: "keyboard_long_press_delay")
+        p.settings.set("[\"engine-wubi\",\"keyboard-us\"]", forKey: InputMethod.listKey)
+        p.settings.set("user:mint#light", forKey: ThemeStore.lightKey)
+        try WordText.phrases.write("dz,1=北京\n", in: p.dir)
+        try theme("mint", on: p, font: badTheme ? Data("no font".utf8) : nil)
+        let out = home.appendingPathComponent("full.youmobackup")
+        let made = try p.restores().export(to: out)
+        XCTAssertFalse(made.learning, "no pack")
+        XCTAssertTrue(BackupTexts.lacks(made).hasPrefix("学到的词没有带上"), BackupTexts.lacks(made))
+        return out
+    }
+
+    private func checkRestored(_ p: Phone, _ line: UInt = #line) throws {
+        XCTAssertEqual(p.settings.object(forKey: "Prediction") as? Bool, false, line: line)
+        XCTAssertEqual(p.settings.integer(forKey: "keyboard_long_press_delay"), 450, line: line)
+        XCTAssertEqual(InputMethod.list(p.settings.string(forKey: InputMethod.listKey)), ["engine-wubi", "keyboard-us"], line: line)
+        XCTAssertEqual(try WordText.phrases.read(in: p.dir), "dz,1=北京\n", line: line)
+    }
+
+    func testRestoredThenUndone() throws {
+        let file = try full()
+        let p = try phone("other")
+        p.settings.set(true, forKey: "Prediction")
+        p.settings.set("Low", forKey: "ModelLevel")
+        try WordText.phrases.write("mine,1=我的\n", in: p.dir)
+        let r = try p.restores()
+        XCTAssertNil(r.undoInfo())
+
+        let read = try r.inspect(file)
+        XCTAssertEqual(try WordText.phrases.read(in: p.dir), "mine,1=我的\n", "asked about, not done")
+        XCTAssertEqual(try r.restore(read.id), 0)
+        XCTAssertNil(r.pending)
+        XCTAssertTrue(r.changed)
+        try checkRestored(p)
+        XCTAssertEqual(p.settings.string(forKey: ThemeStore.lightKey), "user:mint#light")
+        let mint = try XCTUnwrap(Themes(home: p.dir.path).list().first { $0.id == "mint" })
+        XCTAssertTrue(mint.drawn, "ready for the keyboard as it is placed")
+
+        XCTAssertNotNil(r.undoInfo())
+        try r.undo()
+        XCTAssertNil(r.pending)
+        XCTAssertEqual(p.settings.object(forKey: "Prediction") as? Bool, true)
+        XCTAssertEqual(p.settings.string(forKey: "ModelLevel"), "Low")
+        for key in ["keyboard_long_press_delay", InputMethod.listKey, ThemeStore.lightKey] { XCTAssertNil(p.settings.object(forKey: key), key) }
+        XCTAssertEqual(try WordText.phrases.read(in: p.dir), "mine,1=我的\n")
+        XCTAssertTrue(try Themes(home: p.dir.path).list().isEmpty)
+        XCTAssertNil(r.undoInfo())
+    }
+
+    /// The app ended right after the commit: its next start writes what was left, and it can still be undone.
+    func testGoneOnWithAtTheNextStart() throws {
+        let file = try full()
+        let p = try phone("ended")
+        let ended = try p.restores("ended")
+        let read = try ended.inspect(file)
+        try ended.backups.prepare(owner: read.id, local: ended.local(), extra: [])
+        XCTAssertTrue(try ended.backups.commit(owner: read.id).stillPending)
+        XCTAssertNil(p.settings.object(forKey: "Prediction"))
+
+        let next = try p.restores("next")
+        // a word page or the keyboard is at the learning: later, and no backup of half of it meanwhile
+        let hold = try StoreHold(dir: p.dir.appendingPathComponent("engine").path, waitMs: 0)
+        next.recover()
+        XCTAssertEqual(next.pending?.stillPending, true)
+        XCTAssertThrowsError(try next.export(to: home.appendingPathComponent("half")))
+        hold.release()
+        next.recover()
+        XCTAssertNil(next.pending)
+        try checkRestored(p)
+        try next.undo()
+        XCTAssertNil(p.settings.object(forKey: "Prediction"))
+    }
+
+    func testNothingIsChangedWhileTheKeyboardHoldsTheLearning() throws {
+        let file = try full()
+        let p = try phone("busy")
+        let r = try p.restores()
+        let read = try r.inspect(file)
+        let hold = try StoreHold(dir: p.dir.appendingPathComponent("engine").path, waitMs: 0)
+        XCTAssertThrowsError(try r.restore(read.id)) { XCTAssertTrue(BackupTexts.failed($0).hasPrefix("键盘还在用学到的词"), "\($0)") }
+        hold.release()
+        XCTAssertNil(p.settings.object(forKey: "Prediction"))
+        XCTAssertEqual(try WordText.phrases.read(in: p.dir), "")
+        XCTAssertNil(r.undoInfo())
+    }
+
+    func testAThemeThatDoesNotOpenIsLeftOutWithTheSettingThatChoosesIt() throws {
+        let file = try full(badTheme: true)
+        let p = try phone("font")
+        p.settings.set("pixel", forKey: ThemeStore.lightKey)
+        let r = try p.restores()
+        let read = try r.inspect(file)
+        XCTAssertFalse(read.preview.restore.contains { $0.kind == .theme })
+        let said = BackupTexts.skipped(read.preview.skip)
+        XCTAssertTrue(said.contains("主题：读不出来") && said.contains("(mint)") && said.contains("1 项主题设置"), said)
+        XCTAssertEqual(try r.restore(read.id), 0)
+        try checkRestored(p)
+        XCTAssertEqual(p.settings.string(forKey: ThemeStore.lightKey), "pixel")
+        XCTAssertTrue(try Themes(home: p.dir.path).list().isEmpty)
+    }
+
+    func testAnotherFileIsRefused() throws {
+        let file = home.appendingPathComponent("old.zip")
+        try Data("PK no backup".utf8).write(to: file)
+        XCTAssertThrowsError(try phone("none").restores().inspect(file)) {
+            XCTAssertTrue(BackupTexts.failed($0).contains("安卓 0.7.1 及以前"), "\($0)")
+        }
+    }
+
+    func testTheQuestionSaysWhatGoesWhere() {
+        func item(_ kind: BackupKind, _ how: BackupHow) -> BackupRestore { BackupRestore(kind: kind, count: 1, how: how) }
+        let skip = [BackupSkip(kind: .favorites, reason: .notOnThisPlatform, count: 1, examples: [])]
+        let p = BackupPreview(platform: "android", version: "0.7.2", created: 0, androidSame: false,
+                              restore: [item(.settings, .merge), item(.customPhrase, .replace), item(.commonWords, .clear), item(.learning, .merge)],
+                              skip: skip)
+        let said = BackupTexts.confirm(p)
+        for part in ["安卓手机上的幽默输入法 0.7.2", "会换成备份里的：设置、自定义短语。", "iPhone 上的会清空：常用词。", "合并：学到的词。", "有 1 项"] {
+            XCTAssertTrue(said.contains(part), "\(part): \(said)")
+        }
+        XCTAssertEqual(BackupTexts.skipped(skip), "剪贴板收藏：这个平台没有")
+        XCTAssertEqual(BackupTexts.fileName(Date(timeIntervalSince1970: 0)), "youmo_1970-01-01T00-00-00Z.youmobackup")
+    }
+}

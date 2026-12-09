@@ -66,6 +66,11 @@ pub struct EnglishBlocks {
     on_error: OnError,
     // a file that did not read is not written over: memory is not all of it
     unread: bool,
+    // in memory alone since the disk refused it
+    unwritten: bool,
+    refused: usize,
+    /// As [LearnLog::only_kept](crate::learn::LearnLog::only_kept), for what is unblocked.
+    pub only_kept: bool,
     // lines this build cannot read (a later build's) are written back as they were
     unknown: Vec<String>,
     words: LinkedMap<Text, ()>,
@@ -74,12 +79,39 @@ pub struct EnglishBlocks {
 impl EnglishBlocks {
     pub fn new(dir: Option<Arc<dyn UserFiles>>, on_error: OnError) -> Self {
         let r = read(dir.as_deref(), &*on_error);
-        EnglishBlocks { dir, on_error, unread: r.unread, unknown: r.unknown, words: r.words }
+        EnglishBlocks {
+            dir,
+            on_error,
+            unread: r.unread,
+            unwritten: false,
+            refused: 0,
+            only_kept: false,
+            unknown: r.unknown,
+            words: r.words,
+        }
     }
 
     /// In memory alone.
     pub fn in_memory() -> Self {
         Self::new(None, Arc::new(|_| {}))
+    }
+
+    /// Writes the disk did not take, so far.
+    pub fn refused(&self) -> usize {
+        self.refused
+    }
+
+    /// Whether the file read: one that did not is listed as empty.
+    pub fn read_whole(&self) -> bool {
+        !self.unread
+    }
+
+    /// Writes again what the disk refused; whether all is written.
+    pub fn save(&mut self) -> bool {
+        if self.unwritten {
+            self.write();
+        }
+        !self.unwritten
     }
 
     pub fn is_empty(&self) -> bool {
@@ -119,9 +151,15 @@ impl EnglishBlocks {
 
     /// `unblock`: those that were blocked.
     pub fn unblock(&mut self, texts: &[Text]) -> Vec<Text> {
+        let was = self.only_kept.then(|| (self.words.clone(), self.unwritten));
         let gone: Vec<Text> = texts.iter().filter(|t| self.words.remove(*t).is_some()).cloned().collect();
-        if !gone.is_empty() {
-            self.write();
+        if gone.is_empty() {
+            return gone;
+        }
+        self.write();
+        if let Some(was) = was.filter(|_| self.unwritten) {
+            (self.words, self.unwritten) = was;
+            return Vec::new();
         }
         gone
     }
@@ -136,7 +174,7 @@ impl EnglishBlocks {
                 Some(f) if f.taken() && !f.delete() => {
                     (self.on_error)(unsaved(format!("{} did not read: not cleared", f.path())))
                 }
-                _ => self.unread = false,
+                _ => (self.unread, self.unwritten) = (false, false),
             }
             return;
         }
@@ -148,12 +186,12 @@ impl EnglishBlocks {
         self.write();
     }
 
-    fn write(&self) {
+    fn write(&mut self) {
         let Some(dir) = &self.dir else { return };
         let file = dir.file(FILE);
+        self.unwritten = true;
         if self.unread {
-            (self.on_error)(unsaved(format!("{} did not read: not written over", file.path())));
-            return;
+            return self.not_written(format!("{} did not read: not written over", file.path()));
         }
         // a set: an unknown line is written once
         let mut lines: LinkedMap<String, ()> = LinkedMap::new();
@@ -167,9 +205,16 @@ impl EnglishBlocks {
         dir.mkdirs();
         // the whole list or the one before it, never half
         let temp = dir.file(&format!("{FILE}.new"));
-        if let Err(e) = replace_file(&*file, &*temp, |t| write_file(t, out.as_bytes())) {
-            (self.on_error)(unsaved(format!("{} not written: {e}", file.path())));
+        match replace_file(&*file, &*temp, |t| write_file(t, out.as_bytes())) {
+            Ok(()) => self.unwritten = false,
+            Err(e) => self.not_written(format!("{} not written: {e}", file.path())),
         }
+    }
+
+    // in memory alone, or where [only_kept](Self::only_kept) not done, which the caller says
+    fn not_written(&mut self, message: String) {
+        self.refused += 1;
+        (self.on_error)(if self.only_kept { io::Error::other(message) } else { unsaved(message) });
     }
 }
 

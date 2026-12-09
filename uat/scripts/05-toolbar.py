@@ -1,7 +1,7 @@
 """uat/05-toolbar.md. The .md is the source of truth; each function follows its case's 前提/操作/预期."""
 import time
 
-from uat import BAR_BOTTOM, TESTBED, Blocked, case, check, open_host, open_url, script
+from uat import BAR_BOTTOM, TESTBED, Blocked, _layout_nodes, _layout_texts, _middle, case, check, open_host, open_url, script
 
 LONG = "今天天气很好，我们一起去公园散步吧。"
 
@@ -714,3 +714,357 @@ def tb87(d):
     check(not letters, f"关着时打 hello 有候选 {letters}")
     check("hello" in words, f"开着时 hello 的候选 {words}")
     return f"关：直接上屏 hello；开：候选 {words[:3]}"
+
+
+HARMONY_CLIPBOARD = "harmony:鸿蒙的剪贴板面板"
+
+
+def harmony_clip(d, text):
+    """text on the system's pasteboard, the field empty after"""
+    d.fill(d.field, text)
+    for keys in ("2072 2017", "2072 2019"):
+        d.hdc.sh(f"uitest uiInput keyEvent {keys}")
+        time.sleep(0.4)
+    d.hdc.sh("uitest uiInput keyEvent 2055")
+    d.expect_field("")
+
+
+def harmony_clip_act(d, line):
+    d.hold_node("clip-0")
+    d._tap_node(f"clip-act-{line}")
+
+
+@case("TB-93", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD)
+def tb93(d):
+    harmony_clip(d, "hello world")
+    d.bar("clipboard")
+    check(d._node("clip-empty"), "没粘贴过，「最近」不是空的")
+    d.shot("kb", "剪贴板空着")
+    d._tap_node("clip-paste")
+    d.expect_field("hello world")
+    check(not d._node("clipboard"), "粘贴后没回到键盘")
+    d.bar("clipboard")
+    d.shot("kb", "最近有一条")
+    harmony_clip_act(d, "Favorite")
+    said = (d._node("said") or {}).get("text")
+    check(said == "已收藏", f"收藏后说「{said}」")
+    d._tap_node("clip-search")
+    for k in "wo":
+        d._tap_node(f"clip-key-{k}")
+    hit = (d._node("clip-hit-0") or {}).get("text", "")
+    d.shot("kb", "搜索 wo")
+    check("hello world" in hit and "★" in hit, f"搜索出的是「{hit}」")
+    d._tap_node("clip-search")
+    harmony_clip_act(d, "Split")
+    d._tap_node("clip-piece-1")
+    d.shot("kb", "切词，选了第 2 块")
+    d._tap_node("clip-split-commit")
+    d.expect_field("hello worldworld")
+    d.bar("clipboard")
+    harmony_clip_act(d, "Delete")
+    # one reading for both: the line goes after a few seconds
+    layout = d.hdc.layout()
+    said = (d._node("said", layout) or {}).get("text")
+    undo = d._node("undo-act", layout)
+    check(undo, f"删除后没有「撤销」，说「{said}」")
+    d._click(*_middle(undo["bounds"]))
+    time.sleep(0.6)
+    check(said == "已删除 1 项" and d._node("clip-0"), f"说「{said}」，撤销后没回来")
+    d._tap_node("clip-clear")
+    d._tap_node("clip-clear-ok")
+    check(d._node("clip-empty"), "清空后还有")
+    d._tap_node("clip-favorites")
+    check(d._node("clip-0"), "清空把收藏也删了")
+    return f"搜索「{hit}」，切词上屏 world，清空后收藏还在"
+
+
+@case("TB-94", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD)
+def tb94(d):
+    harmony_clip(d, "not kept")
+    d.app_page("clipboard")
+    d._tap_node("clipboard-clipboard_enable")
+    d._tap_node("clipboard-clipboard_enable")
+    d._tap_node("clipboard-clipboard_enable")
+    d.back_to_field()
+    d.bar("clipboard")
+    check(d._node("clip-enable"), "关着时面板没说要开启")
+    d._tap_node("clip-paste")
+    d.expect_field("not kept")
+    d.app_page("clipboard")
+    d._tap_node("clipboard-clipboard_enable")
+    d.back_to_field()
+    d.bar("clipboard")
+    check(d._node("clip-empty"), "关着时粘贴的记下了")
+    return "关着时粘贴照常上屏，没记下"
+
+
+@case("TB-96", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD)
+def tb96(d):
+    harmony_clip(d, "今天 hello")
+    d.bar("clipboard")
+    d._tap_node("clip-paste")
+    d.restart("url")
+    d.bar("clipboard")
+    d._tap_node("clip-search")
+    for k in "jt":
+        d._tap_node(f"clip-key-{k}")
+    hit = (d._node("clip-hit-0") or {}).get("text", "")
+    d.shot("kb", "网址框里搜索 jt")
+    check("今天" in hit, f"搜索出的是「{hit}」")
+    d._tap_node("clip-search")
+    harmony_clip_act(d, "Split")
+    pieces = [(d._node(f"clip-piece-{i}") or {}).get("text", "") for i in range(2)]
+    d.shot("kb", "网址框里切词")
+    check(d._node("clip-piece-1") and not d._node("clip-piece-2"), f"切成了 {pieces}")
+    return f"搜索「{hit}」，切成两块"
+
+
+@case("TB-95", platforms="harmony", needs="harmony:画的工具栏")
+def tb95(d):
+    check(d._node("bar-menu") and d._node("bar-emoji") and d._node("bar-hide"), "工具栏上没有 ›、表情或收起键盘")
+    check(not d._node("bar-clipboard"), "工具栏没点开就有剪贴板")
+    d._tap_node("bar-menu")
+    check(d._node("bar-clipboard") and d._node("bar-more"), "点开的工具栏里没有剪贴板或 ⋯")
+    d.shot("kb", "点开的工具栏")
+    d._tap_node("bar-more")
+    d._await("more-theme", "⋯ 的面板")
+    check(d._node("more-quick_input") and d._node("more-input_method_settings") and d._node("more-settings"),
+          "⋯ 里没有快速输入、输入法设置或设置")
+    d._tap_node("bar-more")
+    time.sleep(0.6)
+    check(not d._node("more-theme"), "再点 ⋯，面板还在")
+    d._tap_node("bar-hide")
+    time.sleep(1)
+    check(not d._node("bar-menu"), "键盘没有收起")
+    return "›、⋯、表情、收起键盘都照说的做"
+
+
+def _all_words(layout):
+    """the bar's and the expanded page's, none of the list left out between them and none twice"""
+    got = _layout_nodes(layout, "cand-")
+    at = sorted(int(k.rsplit("-", 1)[1]) for k in got)
+    words = [got[f"cand-{i}"].get("text", "") for i in at]
+    check(at == list(range(len(at))) and len(set(words)) == len(words), f"候选有漏的或重的：{at} {words}")
+    return words
+
+
+@case("TB-120", mutates="learn", platforms="harmony", needs="harmony:展开候选的键")
+def tb120(d):
+    keyboard = d._node("keyboard")["bounds"]
+    d.type("shi")
+    layout = d.hdc.layout()
+    bar = d._bar(layout)
+    expand = d._node("expand", layout)
+    check(len(bar) >= 5 and expand, f"候选 {[t for t, _ in bar]}，⌄ {bool(expand)}")
+    edge = _middle(expand["bounds"])
+    check(d._node("preedit", layout) and d._node("keyboard", layout)["bounds"] == keyboard, "打字后键动了，或没有拼音条")
+    d._click(*edge)
+    time.sleep(0.8)
+    layout = d.hdc.layout()
+    words = _all_words(layout)
+    check(len(words) > len(bar) + 20, f"展开后只有 {len(words)} 个")
+    check(_middle(d._node("expand", layout)["bounds"]) == edge, "⌄ 挪了地方")
+    word = words[len(bar) + 3]
+    d.pick(word)
+    check(d.field_text() == word, f"点「{word}」，框里是「{d.field_text()}」")
+    layout = d.hdc.layout()
+    check(not d._node("page-grid", layout), "点完字，展开页还盖着键盘")
+    close = d._node("drop-predictions", layout)
+    check(close, "联想没有 ×")
+    d._click(*_middle(close["bounds"]))
+    time.sleep(0.5)
+    check(not d._bar() and d._node("bar-emoji"), "点 × 后栏上还有联想")
+    return f"栏上 {len(bar)} 个，展开 {len(words)} 个，点了「{word}」"
+
+
+@case("TB-121", platforms="harmony", needs="harmony:面板的标题行")
+def tb121(d):
+    d.press("symbols", after=0.8)
+    title, back = d._text("title", "读标题行"), d._node("title-back")
+    check(title == "符号" and back, f"标题「{title}」")
+    d._click(*_middle(back["bounds"]))
+    time.sleep(0.6)
+    check(not d._node("title"), "标题行没收起")
+    d.type("ni")
+    check(d.preedit() == "ni", f"回到字母后拼音「{d.preedit()}」")
+    return "标题行「符号」，← 回字母"
+
+
+@case("TB-122", mutates="learn", platforms="harmony", needs="harmony:横屏")
+def tb122(d):
+    def opened(how):
+        d.type("shi")
+        bar = d._bar()
+        expand = d._node("expand")
+        check(expand, f"{how}：栏上 {len(bar)} 个，没有 ⌄")
+        d._click(*_middle(expand["bounds"]))
+        time.sleep(0.8)
+        words = _all_words(d.hdc.layout())
+        # over the keys
+        d._click(*_middle(expand["bounds"]))
+        time.sleep(0.8)
+        return len(bar), words
+
+    upright, all_words = opened("竖屏")
+    d.clear()
+    d.turn(True)
+    try:
+        if not d._node("keyboard"):
+            d.open_field("text")
+            time.sleep(1)
+        wide, words = opened("横屏")
+        check(wide > upright, f"横屏栏上 {wide} 个，竖屏 {upright} 个")
+        n = min(len(words), len(all_words))
+        check(n > 40 and words[:n] == all_words[:n], f"横屏 {words[:30]}，竖屏 {all_words[:30]}")
+    finally:
+        d.turn(False)
+    d.clear()
+    d.type("shi")
+    d.pick(words[2])
+    check(d.field_text() == words[2], f"点「{words[2]}」，框里是「{d.field_text()}」")
+    return f"栏上竖屏 {upright} 个，横屏 {wide} 个，展开后前 {n} 个一样"
+
+
+@case("TB-123", base="B0-英文", mutates="learn", platforms="harmony", needs="harmony:联想的 ×")
+def tb123(d):
+    d.type("hello")
+    d.pick("hello")
+    d.expect_field("hello ")
+    close = d._node("drop-predictions")
+    check(close, "联想没有 ×")
+    d._click(*_middle(close["bounds"]))
+    time.sleep(0.5)
+    d.type(",")
+    d.expect_field("hello, ", msg="点 × 后打逗号，框里是「{got}」")
+    return "hello, "
+
+
+def _more_cell(d, key):
+    """⋯'s panel open, its cell of key's text ('' where there is none)"""
+    if not d._node("more-panel"):
+        if not d._node("bar-more"):
+            d._tap_node("bar-menu")
+        d._tap_node("bar-more")
+        d._await("more-settings", "⋯ 的面板")
+    return "".join(_texts(d.hdc.layout(), f"more-{key}"))
+
+
+def _texts(node, id):
+    """the texts under the layout's node of id, none where there is none"""
+    stack = [node]
+    while stack:
+        n = stack.pop()
+        if n.get("attributes", {}).get("id") == id:
+            return [t for t in _layout_texts(n) if t]
+        stack.extend(n.get("children", []))
+    return []
+
+
+def _first(d, typed):
+    d.type(typed)
+    c = d.cands()
+    d.clear()
+    return c[0] if c else ""
+
+
+@case("TB-124", mutates=True, platforms="harmony", needs="harmony:鸿蒙的简繁")
+def tb124(d):
+    cell = _more_cell(d, "trad_simp")
+    check("简体" in cell, f"⋯ 里那一格是「{cell}」")
+    d._tap_node("more-trad_simp")
+    time.sleep(0.6)
+    after = _more_cell(d, "trad_simp")
+    check("繁体" in after, f"点后那一格是「{after}」")
+    d.shot("kb", "⋯ 里点成繁体")
+    d._tap_node("bar-more")
+    first = _first(d, "zhongguo")
+    check(first == "中國", f"繁体时 zhongguo 的首选「{first}」")
+    d.restart("text")
+    first2 = _first(d, "zhongguo")
+    kept = _more_cell(d, "trad_simp")
+    check(first2 == "中國" and "繁体" in kept, f"重开后首选「{first2}」，那一格「{kept}」")
+    d._tap_node("more-trad_simp")
+    time.sleep(0.6)
+    d._tap_node("bar-more")
+    back = _first(d, "zhongguo")
+    check(back == "中国", f"点回简体后首选「{back}」")
+    return f"{first} → 重开 {first2} → {back}"
+
+
+@case("TB-125", mutates=True, platforms="harmony", needs="harmony:鸿蒙的简繁")
+def tb125(d):
+    d.settings(key_swipes="@1\tfirst-up\nfull/g.up\ttrad_simp")
+    # the keys drawn and the engine up before the swipe
+    _first(d, "a")
+    d.slide("g", 0, -1.5)
+    first = _first(d, "zhongguo")
+    check(first == "中國", f"上滑后首选「{first}」")
+    d.press("lang", after=1)
+    english = _more_cell(d, "trad_simp")
+    d._tap_node("bar-more")
+    d.slide("g", 0, -1.5)
+    typed = d.field_text()
+    check(english == "" and typed == "", f"英文的 ⋯ 那一格「{english}」，上滑后框里「{typed}」")
+    d.press("lang", after=1)
+    again = _first(d, "zhongguo")
+    check(again == "中國", f"回到拼音后首选「{again}」")
+    return f"拼音上滑后「{first}」，英文里没有，回来「{again}」"
+
+
+def _settings_value(d, key):
+    """the app's 设置 page's value of settings-<key>, and back to the field"""
+    d._back_home()
+    d._tap_node("open-settings")
+    for _ in range(12):
+        if d._node(f"settings-{key}"):
+            break
+        d.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
+        time.sleep(0.6)
+    value = "".join(_texts(d.hdc.layout(), f"settings-{key}"))
+    d.back_to_field()
+    return value
+
+
+@case("TB-126", mutates=True, platforms="harmony", needs="harmony:鸿蒙的选键盘")
+def tb126(d):
+    d.bar("keyboard")
+    d._await("keyboard-picker", "选键盘的列表")
+    names = _texts(d.hdc.layout(), "keyboard-picker")
+    d.shot("kb", "选键盘")
+    check({"全键盘", "18 键", "14 键", "九键"} <= set(names), f"列出的是 {names}")
+    d._tap_node("keyboard-Keys18")
+    time.sleep(1)
+    for k in "r3c4 r1c6 r2c4 r2c1 r1c6".split():
+        d.press(k)
+    c = d.cands()
+    check("你好" in c[:5], f"18 键打 nihao 的候选 {c[:5]}")
+    d.clear()
+    shown = _settings_value(d, "pinyin-keyboard")
+    check("18" in shown, f"设置页显示「{shown}」")
+    d.choose_keyboard("pinyin", "全键盘")
+    d.type("nihao")
+    back = d.cands()
+    check("你好" in back[:3], f"改回全键盘后 nihao 的候选 {back[:3]}")
+    return f"列出 {names}，设置页「{shown}」"
+
+
+@case("TB-127", mutates=True, platforms="harmony", needs="harmony:鸿蒙的粘贴提示")
+def tb127(d):
+    d.settings(key_swipes="@1\tfirst-up\nfull/h.up\tpaste")
+    harmony_clip(d, "pasted")
+    d.slide("h", 0, -1.5)
+    time.sleep(1)
+    layout = d.hdc.layout()
+    said = (d._node("said", layout) or {}).get("text", "")
+    if d.field_text() == "pasted":
+        check("没贴上" not in said, f"贴上了还说「{said}」")
+        return "贴上了，没有提示"
+    check("没贴上" in said, f"没贴上，提示条说「{said}」")
+    act = d._node("undo-act", layout)
+    check(act, "提示条上没有「打开」")
+    d._click(*_middle(act["bounds"]))
+    d._await("clipboard", "剪贴板面板")
+    return f"没贴上，「{said}」，点打开开了剪贴板"
+
+
+case("TB-110", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testToolbar")(lambda d: None)

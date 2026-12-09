@@ -729,7 +729,9 @@ fn answer(r: &LearningResult, out: &mut String) {
             .chain((o.demoted > 0).then(|| o.demoted.to_string()))
             .collect::<Vec<_>>(),
         ),
-        LearningResult::Saving { saving, rewrites } => line(out, "L", &[s("Saving"), s(b(*saving)), s(b(*rewrites))]),
+        LearningResult::Saving { saving, rewrites, .. } => {
+            line(out, "L", &[s("Saving"), s(b(*saving)), s(b(*rewrites))])
+        }
         LearningResult::Listed(items) => {
             line(out, "L", &[s("Listed"), items.len().to_string()]);
             for i in items {

@@ -998,6 +998,7 @@ fn english_character_info_and_the_models_are_read_at_their_first_ask() {
 
     e.on_event(time(), im::ENGLISH.into(), event::CHAR, 'h' as i32, true, None).unwrap();
     assert_eq!(read(&e), [true, false, true, true], "English read for its first key; character info never asked");
+    assert!(crate::large_models() > 0);
     // what its first key left unmade, warmed after
     assert!(warmed(&e));
 }

@@ -1,0 +1,56 @@
+import Foundation
+
+/// The keys' settings by Android's names and defaults, read as a field starts.
+struct KeySettings: Equatable {
+    enum Feedback: String {
+        case followingSystem = "FollowingSystem", enabled = "Enabled", disabled = "Disabled"
+    }
+
+    var longPressMs: Int64 = 300
+    var up = true
+    var down = true
+    var spaceMoves = true
+    var glide = false
+    /// 笔画筛选 and how far (pt) a stroke goes before it is no tap; nil: not on.
+    var strokeLift: Float?
+    /// The user's swipes as Android keeps them (a restored backup's).
+    var keySwipes = ""
+    var bubbles = true
+    var haptic = Feedback.followingSystem
+    var sound = Feedback.followingSystem
+    /// Of 255; 0: the system's.
+    var strength = 0
+    var longStrength = 0
+
+    init() {}
+
+    init(_ store: UserDefaults?) {
+        let on = { (key: String) in store?.object(forKey: key) as? Bool ?? true }
+        let number = { (key: String, range: ClosedRange<Int>, none: Int) in
+            (store?.object(forKey: key) as? Int).flatMap { range.contains($0) ? $0 : nil } ?? none
+        }
+        let feedback = { (key: String) in store?.string(forKey: key).flatMap(Feedback.init) ?? .followingSystem }
+        longPressMs = Int64(number("keyboard_long_press_delay", 100...700, 300))
+        up = on("swipe_up")
+        down = on("swipe_down")
+        spaceMoves = on("space_swipe_move_cursor")
+        let drawing = store?.string(forKey: "key_drawing")
+        glide = drawing == "Glide"
+        // StrokeLift
+        if drawing == "StrokeFilter" { strokeLift = ["High": 20, "Low": 28][store?.string(forKey: "stroke_lift") ?? ""] ?? 24 }
+        keySwipes = store?.string(forKey: "key_swipes") ?? ""
+        bubbles = on("popup_on_key_press")
+        haptic = feedback("haptic_on_keypress")
+        sound = feedback("sound_on_keypress")
+        strength = number("button_vibration_press_amplitude", 0...255, 0)
+        longStrength = number("button_vibration_long_press_amplitude", 0...255, 0)
+    }
+}
+
+/// yyyyMMddHHmmss, the time of a swiped text's variables.
+func clockNow(_ date: Date = Date(), _ zone: TimeZone = .current) -> Int64 {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = zone
+    let c = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+    return [c.month, c.day, c.hour, c.minute, c.second].reduce(Int64(c.year ?? 0)) { $0 * 100 + Int64($1 ?? 0) }
+}

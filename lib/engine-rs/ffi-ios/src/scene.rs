@@ -12,7 +12,7 @@ use youmo_scene::wire::{self, LayoutText, PopupAsk, Sizes, ThemeText};
 /// A theme as its file's text, the version drawn and the system's colours by name (ARGB); [files_in] a pack's
 /// directory, its files named by their paths there.
 #[derive(uniffi::Object)]
-pub struct SceneTheme(ThemeText);
+pub struct SceneTheme(pub(crate) ThemeText);
 
 #[uniffi::export]
 impl SceneTheme {
@@ -150,7 +150,7 @@ pub fn scene_svg(text: String) -> Option<SceneSvg> {
 
 /// A layout and the fragments it includes, each as its file's text.
 #[derive(uniffi::Object)]
-pub struct SceneLayout(LayoutText);
+pub struct SceneLayout(pub(crate) LayoutText);
 
 #[uniffi::export]
 impl SceneLayout {
@@ -159,10 +159,17 @@ impl SceneLayout {
         Arc::new(SceneLayout(LayoutText::new(layout, fragments)))
     }
 
-    /// Its keys' corners with no setting of the user's, as the env's `marks`, [punctuation] mapping those typed as keys;
-    /// none for a layout not read.
-    pub fn marks(&self, punctuation: HashMap<String, String>) -> Option<String> {
-        wire::layout_marks(&self.0, &punctuation.into_iter().collect())
+    /// Its keys' corners as the env's `marks` with the user's `key_swipes` at [clock] (yyyyMMddHHmmss), [punctuation] mapping those typed as keys,
+    /// none for a way switched off ([up], [down]); none for a layout not read.
+    pub fn marks(
+        &self,
+        punctuation: HashMap<String, String>,
+        swipes: String,
+        clock: i64,
+        up: bool,
+        down: bool,
+    ) -> Option<String> {
+        youmo_board::key_slots::marks(&self.0, punctuation, &swipes, clock, (up, down), &crate::touch_door::DONE)
     }
 
     /// Its named keys' built-in long-press lists, the letters' as [caps] has them; none for a layout not read.
@@ -389,9 +396,10 @@ mod tests {
         let q = lists.iter().find(|k| k.name == "full/q").expect("q's list");
         assert!(!q.items.is_empty());
         assert_eq!(q.items.len(), q.commits.len());
-        let marks = l.marks(HashMap::new()).unwrap();
+        let marks = l.marks(HashMap::new(), String::new(), 0, true, true).unwrap();
         assert!(marks.contains("\"full/q:up\": {\"symbol\": \"1\"}"), "{marks}");
-        let chinese = l.marks(HashMap::from([("?".to_string(), "？".to_string())])).unwrap();
+        let chinese =
+            l.marks(HashMap::from([("?".to_string(), "？".to_string())]), String::new(), 0, true, true).unwrap();
         assert!(chinese.contains("\"full/v:up\": {\"symbol\": \"？\"}"), "{chinese}");
     }
 
@@ -423,6 +431,22 @@ mod tests {
             ((text, font, w, size, ls), x)
         }));
         assert_eq!(wire::build(&wt, &l.0, ENV, &ws, &|_| String::new()), out);
+    }
+
+    /// Android's App themes written as packs may have more styles than a theme made by hand.
+    #[test]
+    fn a_pack_of_more_styles_than_a_hand_made_theme_draws() {
+        let more = "<style select=\"*/q\" weight=\"700\"/>".repeat(1001);
+        let text = built_in::theme("pixel").unwrap().replace("</theme>", &format!("{more}</theme>"));
+        let t = SceneTheme::new(text, false, HashMap::new(), HashMap::new(), None);
+        let l = SceneLayout::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
+        let m = SceneMeasurer::new();
+        let mut out = scene_build(t.clone(), l.clone(), ENV.into(), m.clone());
+        while out[..2] == [wire::FORMAT, 2] {
+            m.tell(measured(&out));
+            out = scene_build(t.clone(), l.clone(), ENV.into(), m.clone());
+        }
+        assert_eq!(out[..3], [wire::FORMAT, 0, 0]);
     }
 
     #[test]

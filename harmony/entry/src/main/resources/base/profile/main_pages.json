@@ -3,14 +3,20 @@
     "pages/Index",
     "pages/Settings",
     "pages/About",
+    "pages/Licenses",
     "pages/CustomPhrases",
+    "pages/QuickPhrases",
+    "pages/Clipboard",
     "pages/CommonWords",
     "pages/InputMethods",
     "pages/Layouts",
+    "pages/Themes",
+    "pages/ToolbarButtons",
     "pages/RareChars",
     "pages/WordList",
     "pages/LearnedItems",
     "pages/WordFiles",
+    "pages/Backup",
     "ime/KeyboardPage"
   ]
 }

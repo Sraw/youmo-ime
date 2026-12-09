@@ -1,0 +1,68 @@
+import Foundation
+
+/// The input methods by Android's names, and the user's list of them.
+enum InputMethod {
+    static let pinyin = "engine-pinyin", shuangpin = "engine-shuangpin", wubi = "engine-wubi", wubiPinyin = "engine-wubipinyin"
+    static let stroke = "engine-stroke", english = "keyboard-us"
+    /// Pinyin's nine keys as the engine names them: not in the user's list.
+    static let nine = "engine-t9"
+
+    /// Android's im_* names, in its order.
+    static let all: [(id: String, name: String)] = [
+        (pinyin, "拼音"), (shuangpin, "双拼"), (wubi, "五笔"), ("engine-cangjie", "仓颉"), ("engine-ziranma", "自然码"),
+        ("engine-erbi", "二笔"), (wubiPinyin, "五笔拼音"), (stroke, "笔画"), (english, "英文"),
+    ]
+
+    /// The user's list, in order, as a JSON list of names.
+    static let listKey = "input_methods"
+    private static let installed = [pinyin, english]
+
+    static func name(_ id: String) -> String { all.first { $0.id == id }?.name ?? id }
+
+    private static func kept(_ json: String?) -> [String] {
+        json.flatMap { try? JSONDecoder().decode([String].self, from: Data($0.utf8)) } ?? []
+    }
+
+    /// The names a newer version put there, to be kept with the list.
+    static func unknown(_ json: String?) -> [String] {
+        kept(json).filter { m in !all.contains { $0.id == m } }
+    }
+
+    /// The list [json] keeps, names this version does not have left out; as installed where it keeps none.
+    static func list(_ json: String?) -> [String] {
+        let kept = kept(json)
+        var list: [String] = []
+        for m in kept where all.contains(where: { $0.id == m }) && !list.contains(m) { list.append(m) }
+        return list.isEmpty ? installed : list
+    }
+
+    static func json(_ list: [String]) -> String? {
+        (try? JSONEncoder().encode(list)).flatMap { String(data: $0, encoding: .utf8) }
+    }
+
+    /// Those 添加 offers: InputMethodCatalog.addOrder, 五笔 first.
+    static func addable(_ list: [String]) -> [String] {
+        let left = all.map(\.id).filter { !list.contains($0) }
+        return left.filter { $0 == wubi } + left.filter { $0 != wubi }
+    }
+}
+
+/// The engine's settings as the app keeps them: each under the schema's key, a flag `True` or `False`.
+enum EngineOptions {
+    static let scheme = "ShuangpinProfile"
+
+    /// Those of [keys] that are set, as the engine takes them.
+    static func set(_ keys: [String], in settings: UserDefaults?) -> [String: String] {
+        var set: [String: String] = [:]
+        for k in keys {
+            switch settings?.object(forKey: k) {
+            case let s as String: set[k] = s
+            // a switch bound to the key keeps a Bool
+            case let n as NSNumber where CFGetTypeID(n) == CFBooleanGetTypeID(): set[k] = n.boolValue ? "True" : "False"
+            case let n as NSNumber: set[k] = n.stringValue
+            default: break
+            }
+        }
+        return set
+    }
+}

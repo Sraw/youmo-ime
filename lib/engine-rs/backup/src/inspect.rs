@@ -1,9 +1,10 @@
 //! A restore's first part: the backup read into a staging on each volume, every item checked, nothing of the
 //! phone's touched; what it would restore, clear and skip told back.
 
-use crate::checks::{self, Checks, Fault, PACK_LAYOUTS, PACKS, THEME_FILES};
+use crate::checks::{self, Checked, Checks, Fault, PACK_LAYOUTS, PACKS, THEME_FILES};
 use crate::data::{self, InputMethods, Left, version_for};
 use crate::disk::{self, lock, refusal};
+use crate::export::theme_id;
 use crate::items::{Dst, How, ItemKind, KNOWN_V, RootId, classify, entry_fits, never_restored, on_phone, replaced};
 use crate::journal::{INPUT_METHODS, KEYBOARD_WAIT, SETTINGS, Step};
 use crate::limits::{BLOCK, LEARNING, fits, item_cap};
@@ -566,22 +567,27 @@ impl Staging<'_> {
                 let listed = self.listed.entry(item).or_default();
                 let mut files: BTreeMap<String, u64> =
                     listed.iter().filter_map(|(n, l)| Some((n.strip_prefix(path)?.to_owned(), *l))).collect();
-                checks.theme(&at, &mut files).and_then(|(name, versions)| {
-                    self.versions.insert(item, versions);
+                checks.theme(&at, &mut files).map_err(Fault::from).and_then(|Checked { theme, .. }| {
+                    let name = theme.name.clone();
+                    self.versions.insert(item, theme.variants);
                     let kept = |n: &String| format!("{n}/") == PACK_LAYOUTS || files.contains_key(n);
                     for n in disk::names(&at)?.iter().filter(|n| !kept(n)) {
                         let p = at.join(n);
                         if p.is_dir() { fs::remove_dir_all(p)? } else { fs::remove_file(p)? }
                     }
                     *listed = files.iter().map(|(n, l)| (format!("{path}{n}"), *l)).collect();
-                    // Android's theme is its name: the id is another where that is not one
-                    if caps.platform == Platform::Android && !self.derived[item] {
-                        if !checks::listed(&name) || !themes.add(&name) {
-                            return Err(Fault::Skip(SkipReason::BadItem));
-                        }
-                        self.fates[item] = Fate::Staged(kind, Dst::Root { root, rel: format!("{name}/") });
-                        rel = name;
+                    if self.derived[item] {
+                        return Ok(());
                     }
+                    // a theme is its name, whatever id the file has it under: Android's directory is the name itself, the
+                    // others' its id, as at an import and in the next backup. By the file's, it could be there twice
+                    let android = caps.platform == Platform::Android;
+                    let here = if android { name } else { theme_id(&name) };
+                    if (android && !checks::listed(&here)) || !themes.add(&here) {
+                        return Err(Fault::Skip(SkipReason::BadItem));
+                    }
+                    self.fates[item] = Fate::Staged(kind, Dst::Root { root, rel: format!("{here}/") });
+                    rel = here;
                     Ok(())
                 })
             } else {
@@ -657,7 +663,7 @@ impl Staging<'_> {
         Ok(())
     }
 
-    /// The value of the theme setting `key` as this phone writes it: Android's has the theme's name, its directory's.
+    /// The value of the theme setting `key` as this phone writes it: the theme's directory, `user:` before it but on Android.
     fn theme(&self, m: &Manifest, key: &str, value: &str) -> Option<String> {
         let (name, asked) = theme_version(value);
         let Some(id) = name.strip_prefix("user:") else {
@@ -668,8 +674,8 @@ impl Staging<'_> {
         let item = m.items.iter().position(|i| i.path == path)?;
         let Fate::Staged(ItemKind::Theme, Dst::Root { rel, .. }) = &self.fates[item] else { return None };
         let version = version_for(key, asked, *self.versions.get(&item)?)?;
-        let here = if self.caps.platform == Platform::Android { rel.trim_end_matches('/') } else { name };
-        Some(format!("{here}{version}"))
+        let user = if self.caps.platform == Platform::Android { "" } else { "user:" };
+        Some(format!("{user}{}{version}", rel.trim_end_matches('/')))
     }
 
     fn write_inspected(&self, m: &Manifest) -> Result<(), Refusal> {
@@ -827,8 +833,10 @@ pub fn inspect(file: &Path, caps: &Caps, roots: &Roots, owner: &Token, launch: &
     slot::open(roots, owner, launch, &held)?;
     // here too, though only the commit's counts: refused before the user is asked
     let names = RootId::ALL.iter().map(|r| r.name()).chain(roots.extra.iter().map(|(p, _)| p.as_str()));
-    let dirs: Vec<Place> = names.map(|n| Place { root: n.to_owned(), rel: String::new() }).collect();
-    let probed = slot::probe(roots, owner, &dirs, &held);
+    let of_dirs = [RootId::Themes.name(), RootId::Engine.name()];
+    let place = |n: &str| (Place { root: n.to_owned(), rel: String::new() }, of_dirs.contains(&n));
+    let places: Vec<(Place, bool)> = names.map(place).collect();
+    let probed = slot::probe(roots, owner, &places, &held);
     drop(held);
     let done = probed
         .and_then(|()| File::open(file).map_err(|_| Refusal::Io))

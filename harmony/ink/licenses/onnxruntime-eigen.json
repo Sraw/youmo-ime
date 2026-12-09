@@ -1,5 +1,5 @@
 {
-    "uniqueId": "onnxruntime-eigen",
+    "uniqueId": "eigen-mirror/eigen",
     "artifactVersion": "1d8b82b0",
     "description": "built into handwriting's onnxruntime",
     "name": "eigen",

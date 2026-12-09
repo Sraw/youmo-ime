@@ -1,0 +1,524 @@
+//! The keys' fingers, their popups and a glide for Swift: youmo-board's [key_touches](youmo_board::key_touches) and
+//! [popup_open](youmo_board::popup_open), converted.
+
+use crate::{KeyReply, Keyboard, TypingError, failed};
+use std::sync::{Arc, Mutex, MutexGuard};
+use youmo_board::board_touch::Pointer;
+use youmo_board::finger_menu;
+use youmo_board::key_touches::{Act, KeySpec, Kind, Live, Touches, edit_cells};
+use youmo_board::notice_place::Frame;
+use youmo_board::popup_layout::PopupKeysSize;
+use youmo_board::popup_open::{KeysLayout, Listed, Popup, fixed};
+use youmo_board::posted::NEVER;
+use youmo_board::shortcut::KeyCommand;
+
+#[cfg(test)]
+mod tests;
+
+/// What a swipe does here: a document proxy selects nothing and reaches no undo, and the panels are not here yet.
+pub const DONE: [KeyCommand; 13] = [
+    KeyCommand::Copy,
+    KeyCommand::Cut,
+    KeyCommand::Paste,
+    KeyCommand::Clear,
+    KeyCommand::Restore,
+    KeyCommand::EditMenu,
+    KeyCommand::SwitchInputMethod,
+    KeyCommand::ChooseInputMethod,
+    KeyCommand::StrokeHeng,
+    KeyCommand::StrokeShu,
+    KeyCommand::StrokePie,
+    KeyCommand::StrokeDian,
+    KeyCommand::StrokeZhe,
+];
+
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|p| p.into_inner())
+}
+
+/// In px of the keys' view.
+#[derive(uniffi::Record, Clone, Copy)]
+pub struct TouchBox {
+    pub left: f32,
+    pub top: f32,
+    pub right: f32,
+    pub bottom: f32,
+}
+
+impl From<TouchBox> for [f32; 4] {
+    fn from(b: TouchBox) -> Self {
+        [b.left, b.top, b.right, b.bottom]
+    }
+}
+
+impl From<TouchBox> for Frame {
+    fn from(b: TouchBox) -> Self {
+        let px = |v: f32| v.round() as i32;
+        Frame { left: px(b.left), top: px(b.top), right: px(b.right), bottom: px(b.bottom) }
+    }
+}
+
+#[derive(uniffi::Enum)]
+pub enum TouchKind {
+    Plain,
+    Space,
+    Backspace,
+}
+
+/// [KeySpec].
+#[derive(uniffi::Record)]
+pub struct TouchKey {
+    pub def: String,
+    pub hit: TouchBox,
+    pub cell: TouchBox,
+    pub kind: TouchKind,
+    pub shortcut: Option<String>,
+    pub first: bool,
+    pub long: bool,
+    pub picks: bool,
+    pub double_tap: bool,
+    pub bubble: bool,
+    pub letters: String,
+    pub stroked: bool,
+    pub disabled: bool,
+}
+
+impl From<TouchKey> for KeySpec {
+    fn from(k: TouchKey) -> Self {
+        KeySpec {
+            def: k.def,
+            hit: k.hit.into(),
+            cell: k.cell.into(),
+            kind: match k.kind {
+                TouchKind::Plain => Kind::Plain,
+                TouchKind::Space => Kind::Space,
+                TouchKind::Backspace => Kind::Backspace,
+            },
+            shortcut: k.shortcut,
+            first: k.first,
+            long: k.long,
+            picks: k.picks,
+            double_tap: k.double_tap,
+            bubble: k.bubble,
+            letters: k.letters,
+            writes: false,
+            stroked: k.stroked,
+            disabled: k.disabled,
+        }
+    }
+}
+
+/// [Live] but for the time. A proxy moves the cursor along the text alone: no slide over lines.
+#[derive(uniffi::Record)]
+pub struct TouchLive {
+    /// yyyyMMddHHmmss, a text's variables' time.
+    pub clock: i64,
+    pub long_press_ms: i64,
+    pub up: bool,
+    pub down: bool,
+    pub space_moves: bool,
+    pub glide: bool,
+    /// 笔画筛选灵敏度 in points; nil: no strokes now.
+    pub stroke_lift: Option<f32>,
+    pub nine: bool,
+    pub composing: bool,
+    pub password: bool,
+}
+
+#[derive(uniffi::Record)]
+pub struct TouchPoint {
+    pub id: i32,
+    pub x: f32,
+    pub y: f32,
+}
+
+/// [letter]: a UTF-16 unit.
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct GlideKey {
+    pub letter: u16,
+    pub x: f32,
+    pub y: f32,
+}
+
+/// [Act].
+#[derive(uniffi::Enum, Clone, Debug, PartialEq)]
+pub enum TouchAct {
+    Pressed {
+        on: bool,
+    },
+    Feel {
+        long_press: bool,
+    },
+    Reached,
+    Click {
+        x: f32,
+        y: f32,
+    },
+    DoubleTap,
+    Repeat,
+    Bubble,
+    BubbleFirst,
+    BubbleCommand {
+        command: String,
+    },
+    BubbleText {
+        text: String,
+    },
+    BubbleGone,
+    Long,
+    PopupMove {
+        x: f32,
+        y: f32,
+    },
+    PopupUp {
+        cancelled: bool,
+    },
+    First,
+    Command {
+        command: String,
+    },
+    Text {
+        text: String,
+    },
+    Cursor {
+        steps: i32,
+    },
+    Menu {
+        command: String,
+        disabled: Vec<i32>,
+        down: bool,
+    },
+    DeleteBegin,
+    DeleteMove {
+        steps: i32,
+    },
+    DeleteEnd,
+    Reset,
+    /// 笔画筛选's, one of `hspnz`.
+    Stroke {
+        stroke: String,
+    },
+    /// A glide's line goes on by [points] (x and y in turn) after its first [from] numbers.
+    Trail {
+        from: u32,
+        points: Vec<f32>,
+    },
+    TrailGone,
+    Glided {
+        path: Vec<f32>,
+        centres: Vec<GlideKey>,
+    },
+}
+
+/// What the key numbered [key] (0: none, a glide's) does.
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct Touched {
+    pub key: u32,
+    pub act: TouchAct,
+}
+
+/// [wake_at]: uptime ms to call [KeyTouches::wake] at, -1 for none.
+#[derive(uniffi::Record)]
+pub struct TouchActs {
+    pub acts: Vec<Touched>,
+    pub wake_at: i64,
+}
+
+/// A call's answer where there is something to do, for [KeyTouches::acts] to give; else it is [TouchActs::wake_at].
+const ACTS: i64 = -2;
+
+struct Inner {
+    touches: Touches,
+    live: Live,
+    acts: Vec<(u32, Act)>,
+    // how much of the glide's line was told
+    trail: usize,
+}
+
+impl Inner {
+    fn told(&mut self, now: i64, f: impl FnOnce(&mut Touches, &Live) -> Vec<(u32, Act)>) -> i64 {
+        self.live.now = now;
+        self.acts.extend(f(&mut self.touches, &self.live));
+        if self.acts.is_empty() { self.wake_at() } else { ACTS }
+    }
+
+    fn wake_at(&self) -> i64 {
+        Some(self.touches.wake_at()).filter(|&at| at != NEVER).unwrap_or(-1)
+    }
+
+    fn act(&mut self, act: Act) -> Option<TouchAct> {
+        Some(match act {
+            Act::Pressed(on) => TouchAct::Pressed { on },
+            Act::Feel { long_press } => TouchAct::Feel { long_press },
+            Act::Reached => TouchAct::Reached,
+            Act::Click(x, y) => TouchAct::Click { x, y },
+            Act::DoubleTap => TouchAct::DoubleTap,
+            Act::Repeat => TouchAct::Repeat,
+            Act::Bubble => TouchAct::Bubble,
+            Act::BubbleFirst => TouchAct::BubbleFirst,
+            Act::BubbleCommand(command) => TouchAct::BubbleCommand { command: command.into() },
+            Act::BubbleText(text) => TouchAct::BubbleText { text },
+            Act::BubbleGone => TouchAct::BubbleGone,
+            Act::Long => TouchAct::Long,
+            Act::PopupMove(x, y) => TouchAct::PopupMove { x, y },
+            Act::PopupUp { cancelled } => TouchAct::PopupUp { cancelled },
+            Act::First => TouchAct::First,
+            Act::Command(command) => TouchAct::Command { command: command.into() },
+            Act::Text(text) => TouchAct::Text { text },
+            Act::Cursor(steps) => TouchAct::Cursor { steps },
+            // no handwriting on iOS's keys: Live.writes is never on
+            Act::Lines(_) | Act::Ink(_) => return None,
+            Act::SelectBegin | Act::Select(_) | Act::SelectLines(_) | Act::SelectEnd => return None,
+            Act::Menu { command, disabled, down } => TouchAct::Menu { command: command.into(), disabled, down },
+            Act::DeleteBegin => TouchAct::DeleteBegin,
+            Act::DeleteMove(steps) => TouchAct::DeleteMove { steps },
+            Act::DeleteEnd => TouchAct::DeleteEnd,
+            Act::Reset => TouchAct::Reset,
+            Act::Stroke(stroke) => TouchAct::Stroke { stroke: stroke.into() },
+            Act::Trail(line) if line.is_empty() => {
+                self.trail = 0;
+                TouchAct::TrailGone
+            }
+            Act::Trail(line) => {
+                let from = if self.trail <= line.len() { self.trail } else { 0 };
+                self.trail = line.len();
+                TouchAct::Trail { from: from as u32, points: line[from..].to_vec() }
+            }
+            Act::Glided { path, centres } => {
+                let key = |(letter, (x, y))| GlideKey { letter, x, y };
+                TouchAct::Glided { path, centres: centres.into_iter().map(key).collect() }
+            }
+        })
+    }
+}
+
+/// The keys under the fingers. Each call answers when to wake it, or that there is something to do: a move that does
+/// nothing, as most do, is one call of plain numbers.
+#[derive(uniffi::Object)]
+pub struct KeyTouches(Mutex<Inner>);
+
+#[uniffi::export]
+impl KeyTouches {
+    /// [density]: px a point.
+    #[uniffi::constructor]
+    pub fn new(density: f32) -> Arc<Self> {
+        let touches = Touches::new(density, &DONE);
+        Arc::new(KeyTouches(Mutex::new(Inner { touches, live: Live::default(), acts: Vec::new(), trail: 0 })))
+    }
+
+    /// The user's `key_swipes`.
+    pub fn set_swipes(&self, text: String) {
+        lock(&self.0).touches.set_swipes(&text);
+    }
+
+    pub fn keys(&self, keys: Vec<TouchKey>) -> Vec<u32> {
+        lock(&self.0).touches.keys(keys.into_iter().map(Into::into).collect())
+    }
+
+    /// The settings and the field from now on.
+    pub fn set_live(&self, live: TouchLive) {
+        lock(&self.0).live = Live {
+            now: 0,
+            clock: live.clock,
+            long_press_ms: live.long_press_ms,
+            up: live.up,
+            down: live.down,
+            space_moves: live.space_moves,
+            glide: live.glide,
+            strokes: live.stroke_lift.is_some(),
+            stroke_lift: live.stroke_lift.unwrap_or_default(),
+            nine: live.nine,
+            composing: live.composing,
+            in_field: false,
+            multi_line: false,
+            password: live.password,
+            writes: false,
+            written: false,
+        };
+    }
+
+    /// [fingers]: every one down now, this too.
+    pub fn down(&self, id: i32, x: f32, y: f32, fingers: Vec<i32>, time: i64, now: i64) -> i64 {
+        lock(&self.0).told(now, |t, live| t.down(id, x, y, time, &fingers, live))
+    }
+
+    /// An event of one finger with no places between.
+    pub fn moved(&self, id: i32, x: f32, y: f32, time: i64, now: i64) -> i64 {
+        lock(&self.0).told(now, |t, live| t.moved(&[Pointer { id, x, y }], &[], time, live))
+    }
+
+    /// An event: [fingers] where it has them, [past] the places since the last event, the older first.
+    pub fn moved_all(&self, fingers: Vec<TouchPoint>, past: Vec<TouchPoint>, time: i64, now: i64) -> i64 {
+        let at = |points: Vec<TouchPoint>| -> Vec<Pointer> {
+            points.into_iter().map(|p| Pointer { id: p.id, x: p.x, y: p.y }).collect()
+        };
+        lock(&self.0).told(now, |t, live| t.moved(&at(fingers), &at(past), time, live))
+    }
+
+    pub fn up(&self, id: i32, x: f32, y: f32, time: i64, now: i64) -> i64 {
+        lock(&self.0).told(now, |t, live| t.up(id, x, y, time, live))
+    }
+
+    /// The system took the finger: nothing typed by it.
+    pub fn lost(&self, id: i32, now: i64) -> i64 {
+        lock(&self.0).told(now, |t, live| t.lost(id, live))
+    }
+
+    /// Every finger let go, nothing typed.
+    pub fn cancel(&self, now: i64) -> i64 {
+        lock(&self.0).told(now, Touches::cancel)
+    }
+
+    pub fn wake(&self, now: i64) -> i64 {
+        lock(&self.0).told(now, Touches::wake)
+    }
+
+    /// What the calls since the last of these left to do, in order.
+    pub fn acts(&self) -> TouchActs {
+        let inner = &mut *lock(&self.0);
+        let acts = std::mem::take(&mut inner.acts);
+        let acts = acts.into_iter().filter_map(|(key, act)| Some(Touched { key, act: inner.act(act)? })).collect();
+        TouchActs { acts, wake_at: inner.wake_at() }
+    }
+}
+
+/// 编辑菜单's commands and the one over the finger's key.
+#[derive(uniffi::Record)]
+pub struct EditMenu {
+    pub commands: Vec<String>,
+    pub start: u32,
+}
+
+#[uniffi::export]
+pub fn edit_menu() -> EditMenu {
+    let start = edit_cells(&DONE).position(|c| c == finger_menu::CELLS[finger_menu::START]);
+    EditMenu {
+        commands: edit_cells(&DONE).map(|c| c.key().to_string()).collect(),
+        start: start.unwrap_or_default() as u32,
+    }
+}
+
+/// 选输入法's cells, 更多… to come after them; [current] is not to be picked.
+#[derive(uniffi::Record)]
+pub struct MethodMenu {
+    pub methods: Vec<String>,
+    pub start: u32,
+    pub current: Option<i32>,
+}
+
+/// Of the [enabled] input methods, at most [fit] cells with 更多….
+#[uniffi::export]
+pub fn method_menu(enabled: Vec<String>, current: String, fit: u32) -> MethodMenu {
+    let menu = finger_menu::InputMethodMenu::of(&enabled, &current, fit as usize);
+    MethodMenu { methods: menu.methods, start: menu.start as u32, current: menu.current.map(|c| c as i32) }
+}
+
+/// A long press's keys before their width is known ([scene_popup_keys](crate::scene::scene_popup_keys) asks the columns).
+#[derive(uniffi::Object)]
+pub struct PopupKeys {
+    inner: KeysLayout,
+    trigger: Frame,
+}
+
+#[uniffi::export]
+impl PopupKeys {
+    /// Of a [KeyList](crate::scene::KeyList) over the key [trigger], within [outer].
+    #[uniffi::constructor]
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        count: u32,
+        row: i32,
+        first: i32,
+        focus: i32,
+        key_height: i32,
+        lift: i32,
+        outer: TouchBox,
+        trigger: TouchBox,
+    ) -> Arc<Self> {
+        let at = |n: i32| usize::try_from(n).unwrap_or_default();
+        let list = Listed { count: count as usize, row: at(row), first, focus: at(focus) };
+        let trigger = trigger.into();
+        let inner = KeysLayout::new(list, PopupKeysSize { key_height, lift }, outer.into(), trigger);
+        Arc::new(PopupKeys { inner, trigger })
+    }
+
+    pub fn columns(&self) -> i32 {
+        self.inner.columns() as i32
+    }
+
+    pub fn open(&self, key_width: f64) -> Arc<PopupOpen> {
+        Arc::new(PopupOpen(Mutex::new(self.inner.open(key_width.round() as i32, self.trigger))))
+    }
+}
+
+/// A popup under the finger that opened it.
+#[derive(uniffi::Object)]
+pub struct PopupOpen(Mutex<Popup>);
+
+#[uniffi::export]
+impl PopupOpen {
+    /// A row of [count] cells, the [start]th over the key [trigger]; those [disabled] are not picked. [down]: a swipe down
+    /// opened it.
+    #[uniffi::constructor]
+    #[allow(clippy::too_many_arguments)]
+    pub fn menu(
+        count: u32,
+        cell_width: f64,
+        cell_height: f64,
+        lift: i32,
+        start: u32,
+        down: bool,
+        outer: TouchBox,
+        trigger: TouchBox,
+        disabled: Vec<i32>,
+    ) -> Arc<Self> {
+        let cell = (cell_width.round() as i32, cell_height.round() as i32);
+        let menu = fixed(count as usize, cell, lift, start as usize, down);
+        Arc::new(PopupOpen(Mutex::new(Popup::menu(menu, outer.into(), trigger.into(), disabled))))
+    }
+
+    pub fn left(&self) -> i32 {
+        lock(&self.0).left
+    }
+
+    pub fn top(&self) -> i32 {
+        lock(&self.0).top
+    }
+
+    /// Each row's items by column, -1 for none; the bottom one first.
+    pub fn rows(&self) -> Vec<Vec<i32>> {
+        lock(&self.0).rows().to_vec()
+    }
+
+    /// The finger; true where another item is in focus now.
+    pub fn moved(&self, x: f32, y: f32) -> bool {
+        lock(&self.0).moved(x, y)
+    }
+
+    /// The item in focus, -1 for none.
+    pub fn selected(&self) -> i32 {
+        lock(&self.0).selected.unwrap_or(-1)
+    }
+
+    /// What a lift here picks, -1 for nothing.
+    pub fn picked(&self) -> i32 {
+        lock(&self.0).picked().unwrap_or(-1)
+    }
+}
+
+#[uniffi::export]
+impl Keyboard {
+    /// A glide as [TouchAct::Glided] has it; nil where it reads as nothing.
+    pub fn glide(
+        &self,
+        path: Vec<f32>,
+        centres: Vec<GlideKey>,
+        shift: bool,
+        caps_lock: bool,
+        learning: bool,
+    ) -> Result<Option<KeyReply>, TypingError> {
+        let centres: Vec<_> = centres.into_iter().map(|k| (k.letter, (k.x, k.y))).collect();
+        let read = self.typist().glide(path, &centres, (shift, caps_lock), learning);
+        read.map(|r| r.map(Into::into)).map_err(failed)
+    }
+}

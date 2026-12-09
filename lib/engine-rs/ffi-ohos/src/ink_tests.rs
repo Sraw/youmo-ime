@@ -204,6 +204,28 @@ fn strokes_are_read_shown_and_put_in_by_space() {
     assert_eq!(d.plan.log(), ["load", "read 1", "read 2"]);
 }
 
+// what the engine is not closed under
+#[test]
+fn busy_from_the_pen_down_till_the_pause_is_over_and_all_is_read() {
+    let mut d = Desk::new("ink-busy");
+    assert!(!d.ink.busy());
+    d.ink.down(Some(&d.typist), 1.0, 2.0);
+    assert!(d.ink.busy());
+    let open = d.gate();
+    d.ink.up(0);
+    d.turns();
+    assert!(d.ink.tick(700).is_some() && d.ink.strokes().is_empty() && d.ink.busy(), "still read");
+    open.send(()).unwrap();
+    d.notice();
+    assert_eq!((d.shown(), d.ink.busy()), (vec!["一".to_string()], false));
+    open.send(()).unwrap();
+    d.stroke(1000);
+    d.notice();
+    assert!(d.ink.busy(), "another stroke may come");
+    d.ink.tick(1700);
+    assert!(!d.ink.busy());
+}
+
 #[test]
 fn the_pens_pause_ends_a_character_and_keeps_its_reading() {
     let mut d = Desk::new("ink-pause");
