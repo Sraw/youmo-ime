@@ -153,7 +153,7 @@ impl<'d> Decoder<'d> {
     pub fn new(p: DecoderParts<'d>) -> Self {
         assert!(p.beam >= 1 && p.words_per_reading >= 1, "beam {}, words per reading {}", p.beam, p.words_per_reading);
         Decoder {
-            lattice: LatticeBuilder::new(p.dictionary.node_count()),
+            lattice: LatticeBuilder::new(),
             search: BeamSearch::new(p.beam),
             p,
             last_end: None,

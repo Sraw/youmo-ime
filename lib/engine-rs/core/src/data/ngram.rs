@@ -82,6 +82,7 @@ impl<'a> NgramModel<'a> {
                 && m.uni_bigram_start.size as i64 == v + 1,
             "unigram arrays disagree with the vocabulary of {vocabulary_size}"
         );
+        ensure!(v < super::word_index::MAX_WORDS as i64, "{v} words are too many to index");
         ensure!((0..vocabulary_size).contains(&unknown), "unknown word {unknown} is outside the model");
         ensure!(
             m.bi_prob.len() == m.bi_word.size

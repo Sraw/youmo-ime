@@ -16,9 +16,13 @@ crate-type = ["cdylib", "lib"]
 youmo-backup = { path = "../backup" }
 youmo-board = { path = "../board" }
 youmo-engine = { path = "../core" }
+youmo-host = { path = "../host" }
+youmo-kept = { path = "../kept" }
 youmo-typist = { path = "../typist" }
 youmo-pack = { path = "../pack" }
 youmo-scene = { path = "../scene" }
+youmo-themes = { path = "../themes" }
+youmo-settings = { path = "../settings" }
 youmo-replay = { path = "../replay", optional = true }
 
 # N-API is HarmonyOS's alone: the host's build and tests have none of it

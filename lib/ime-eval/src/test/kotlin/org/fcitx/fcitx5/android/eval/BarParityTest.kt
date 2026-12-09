@@ -30,7 +30,7 @@ import java.math.MathContext
 /**
  * The Rust board crate's golden files for what the bar shows: its states, the idle bar, the toolbar, ⌄'s swipes and the
  * calculator.
- * contract: read by lib/engine-rs/board/tests/bar_rules_parity.rs, which has the same state and answers.
+ * contract: read by lib/engine-rs/replay/src/bar.rs, which has the same state and answers.
  */
 class BarParityTest : KeyParity(SEED, "panels") {
     @Test

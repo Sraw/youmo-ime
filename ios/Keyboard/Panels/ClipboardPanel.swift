@@ -1,0 +1,837 @@
+import UIKit
+import UIKit.UIGestureRecognizerSubclass
+
+/// The clipboard over the keys, as Android's ClipboardWindow: 最近 and 收藏, the search by letters, 切词. [header] is its
+/// buttons, for the bar's line.
+final class ClipboardPanel: UIView {
+    struct Host {
+        /// Typed at the cursor, past the engine.
+        var type: (String) -> Void
+        var say: (_ text: String, _ undo: (() -> Void)?) -> Void
+        var close: () -> Void
+        /// The clips changed, maybe after this panel closed: the one open now shows them.
+        var changed: () -> Void
+        /// [f] once the field may be asked.
+        var turn: (_ f: @escaping () -> Void) -> Void
+        var password: () -> Bool
+        var learned: () -> Bool
+        /// For the search's readings and 切词's words; nil without a pack.
+        var engine: () -> Keyboard?
+    }
+
+    let header = UIStackView()
+    private let host: Host
+    private let colors: [String: UInt32]
+    private let clips = ClipStore.clips
+    private var settings = ClipSettings()
+    private lazy var taking = ClipTake(SystemPasteboard(), taken, back: { [turn = host.turn] f in
+        DispatchQueue.main.async { turn(f) }
+    })
+    private lazy var taken = ClipTake.Host(
+        password: host.password,
+        keeps: { [weak self] in self.map { $0.settings.keeps && $0.host.learned() } ?? false },
+        type: host.type,
+        keep: { [weak self] text in
+            guard let self else { return .failed }
+            var kept = false
+            let done = self.change { kept = try $0.add(text: text, now: ClipStore.now, limit: Int32(self.settings.limit)) }
+            return !done ? .failed : kept ? .kept : .refused
+        },
+        say: { [weak self] in self?.host.say($0, nil) },
+        done: { [weak self] in self?.pastedOne() },
+        kept: { [weak self] in self?.copied() },
+        seen: { PasteMarks.seen },
+        saw: { PasteMarks.seen = $0 },
+        trying: { PasteMarks.trying },
+        tries: { PasteMarks.trying = $0 })
+
+    private var cards: [ClipCard] = []
+    // its file did not read: not the same as none
+    private var unread = false
+    private var search: ClipSearch?
+    private var typed = ""
+    private var hits: [ClipHit] = []
+    // one at a time, off the main thread: a full clipboard is some 700,000 characters to match
+    private let finding = OperationQueue()
+    private var split: (pieces: ClipPieces, texts: [String], id: Int64)?
+    private var picked: [UInt32] = []
+    // moved first as the panel closes: moved at once, another would be under the finger
+    private var pasted: [Int64] = []
+    // a paste leaves the panel open; kept while the keys stay in the same field
+    private static var locked = false
+
+    private var list: UICollectionView?
+    private var sheet: UIView?
+    private var typedLabel: UILabel?
+    private var widths: [Character: CGFloat] = [:]
+    private var sweep: Sweep?
+
+    // ClipboardChunksWindow's
+    private static let splitChars: UInt32 = 5000
+    private static let hitBefore: UInt32 = 8, hitChars: UInt32 = 40
+    fileprivate static let cardFont = UIFont.systemFont(ofSize: 14), pieceFont = UIFont.systemFont(ofSize: 16)
+
+    #if DEBUG
+    static var alive = 0
+    deinit { Self.alive -= 1 }
+    #endif
+
+    init(colors: [String: UInt32], host: Host) {
+        self.host = host
+        self.colors = colors
+        super.init(frame: .zero)
+        #if DEBUG
+        Self.alive += 1
+        #endif
+        backgroundColor = color("keyboard", .secondarySystemBackground)
+        accessibilityIdentifier = "clipboard"
+        header.alignment = .fill
+        finding.maxConcurrentOperationCount = 1
+        finding.qualityOfService = .userInitiated
+        load()
+        show()
+        taking.opened()
+    }
+
+    required init?(coder: NSCoder) { fatalError("made in code") }
+
+    /// Another field: the lock found on there would surprise.
+    static func unlock() { locked = false }
+
+    func closes(background: Bool) -> Bool { taking.closes(background: background) }
+
+    /// The panel goes: what was pasted is moved first. Not as the keyboard is [leaving]: their order is not worth a lock then.
+    func closed(leaving: Bool) {
+        taking.drop()
+        finding.cancelAllOperations()
+        guard !pasted.isEmpty, !leaving, let clips else { return }
+        let ids = pasted, now = ClipStore.now
+        pasted = []
+        ClipStore.later.async {
+            do { try ClipStore.change { try clips.used(ids: ids, now: now) } } catch {
+                Shared.log.error("clipboard: \(String(describing: error), privacy: .public)")
+            }
+        }
+    }
+
+    private func color(_ name: String, _ system: UIColor) -> UIColor { colors[name].map { UIColor(argb: $0) } ?? system }
+    private var ink: UIColor { color("keyText", .label) }
+    private var accent: UIColor { color("accentKey", .tintColor) }
+    private var entry: UIColor { color("clipboardEntry", .systemBackground) }
+
+    // MARK: the clips
+
+    @discardableResult
+    private func change(_ f: (Clips) throws -> Void) -> Bool { Self.change(clips, host, f) }
+
+    /// What could not be done is said; nothing is written then.
+    private static func change(_ clips: Clips?, _ host: Host, _ f: (Clips) throws -> Void) -> Bool {
+        do {
+            guard let clips else { throw CocoaError(.fileReadNoPermission) }
+            try ClipStore.change { try f(clips) }
+            return true
+        } catch {
+            Shared.log.error("clipboard: \(String(describing: error), privacy: .public)")
+            host.say("剪贴板现在读不出或存不下，过一会儿再试", nil)
+            return false
+        }
+    }
+
+    private func load() {
+        settings = ClipSettings()
+        do {
+            guard let clips else { throw CocoaError(.fileReadNoPermission) }
+            cards = try clips.list(favorites: settings.favorites)
+            unread = false
+        } catch {
+            Shared.log.error("clipboard: \(String(describing: error), privacy: .public)")
+            cards = []
+            unread = true
+        }
+    }
+
+    func reload() {
+        load()
+        show()
+    }
+
+    private func choose(favorites: Bool) {
+        Shared.settings?.set(favorites ? "Favorites" : "Recent", forKey: ClipSettings.pageKey)
+        search = nil
+        reload()
+    }
+
+    /// The copy just made is wanted under the finger.
+    private func copied() {
+        guard search == nil, split == nil, sheet == nil else { return load() }
+        choose(favorites: false)
+    }
+
+    /// nil for one gone or unread, which is said.
+    private func text(_ id: Int64) -> String? {
+        do {
+            if let clip = try clips?.get(id: id) { return clip.text }
+            host.say("这一条已经删除", nil)
+            reload()
+        } catch {
+            host.say("剪贴板现在读不出，过一会儿再试", nil)
+        }
+        return nil
+    }
+
+    private func paste(_ id: Int64) {
+        guard let text = text(id) else { return }
+        host.type(text)
+        if settings.usedFirst { pasted.append(id) }
+        pastedOne()
+    }
+
+    private func pastedOne() {
+        if settings.returns && !Self.locked { host.close() } else if search == nil, split == nil { reload() }
+    }
+
+    private func act(_ name: String, _ id: Int64) {
+        let now = ClipStore.now
+        switch name {
+        case "Split": startSplit(id)
+        case "Edit": host.say("在幽默输入法 App 的「剪贴板」里编辑", nil)
+        case "SaveQuickPhrase": host.say("在幽默输入法 App 的「剪贴板」里存为快速输入", nil)
+        case "Favorite": change { host.say(ClipWords.favorited[try $0.favorite(id: id, now: now)] ?? "", nil) }
+        case "Unfavorite":
+            change {
+                guard let done = try $0.unfavorite(id: id, now: now, keeps: settings.keeps) else { return }
+                host.say(ClipWords.unfavorited[done.said] ?? "", undoing(done.undo))
+            }
+            reload()
+        case "MoveFirst":
+            change { try $0.moveFirst(id: id, now: now) }
+            reload()
+        case "Delete": remove(id)
+        default: break
+        }
+    }
+
+    /// All of 最近 without one.
+    private func remove(_ id: Int64?) {
+        change {
+            let undo = try $0.deleteRecent(id: id)
+            if !undo.clips.isEmpty { host.say("已删除 \(undo.clips.count) 项", undoing(undo)) }
+        }
+        reload()
+    }
+
+    /// 撤销 is shown for longer than the panel may be open.
+    private func undoing(_ undo: ClipUndo) -> () -> Void {
+        { [host] in
+            _ = Self.change(ClipStore.clips, host) { if try !$0.undo(undo: undo) { host.say(ClipWords.noRoom, nil) } }
+            host.changed()
+        }
+    }
+
+    // MARK: the views
+
+    private func button(_ title: String, _ id: String, on: Bool = false, _ act: @escaping () -> Void) -> UIButton {
+        let b = UIButton(type: .system, primaryAction: UIAction { _ in act() })
+        b.setTitle(title, for: .normal)
+        b.titleLabel?.font = .systemFont(ofSize: 15)
+        b.setTitleColor(on ? accent : color("altKeyText", .label), for: .normal)
+        b.accessibilityIdentifier = id
+        if on { b.accessibilityTraits.insert(.selected) }
+        b.widthAnchor.constraint(greaterThanOrEqualToConstant: 38).isActive = true
+        return b
+    }
+
+    private func showHeader() {
+        header.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        let room = UIView()
+        var all: [UIView]
+        if split != nil {
+            all = [button("返回剪贴板", "clip-split-back") { [weak self] in self?.endSplit() }, room,
+                   button("重选", "clip-split-reset") { [weak self] in self?.pick([]) },
+                   button("上屏", "clip-split-commit", on: !picked.isEmpty) { [weak self] in self?.typePieces() }]
+        } else {
+            all = [button("返回", "clip-back") { [weak self] in self?.host.close() },
+                   button("最近", "clip-recent", on: !settings.favorites) { [weak self] in self?.choose(favorites: false) },
+                   button("收藏", "clip-favorites", on: settings.favorites) { [weak self] in self?.choose(favorites: true) }, room,
+                   button("搜索", "clip-search", on: search != nil) { [weak self] in self?.toggleSearch() }]
+            if !settings.favorites, !cards.isEmpty, search == nil {
+                all.append(button("清空", "clip-clear") { [weak self] in self?.askClear() })
+            }
+            // with 粘贴后回到键盘 off a paste stays anyway
+            if settings.returns {
+                let lock = button("停留", "clip-lock", on: Self.locked) { [weak self] in
+                    Self.locked.toggle()
+                    self?.host.say(Self.locked ? "粘贴后停留" : "粘贴后回到键盘", nil)
+                    self?.showHeader()
+                }
+                all.append(lock)
+            }
+            all.append(button("粘贴", "clip-paste", on: true) { [weak self] in
+                self?.host.turn { self?.taking.tapped() }
+            })
+        }
+        all.forEach(header.addArrangedSubview)
+    }
+
+    private func fill(_ v: UIView, _ inset: CGFloat = 0) {
+        v.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(v)
+        NSLayoutConstraint.activate([
+            v.leadingAnchor.constraint(equalTo: leadingAnchor, constant: inset),
+            v.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -inset),
+            v.topAnchor.constraint(equalTo: topAnchor, constant: inset),
+            v.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -inset),
+        ])
+    }
+
+    private func show() {
+        showHeader()
+        let offset = list?.contentOffset
+        let was = list?.accessibilityIdentifier
+        subviews.forEach { $0.removeFromSuperview() }
+        (list, sheet, typedLabel, sweep) = (nil, nil, nil, nil)
+        if let split {
+            showPieces(split.texts)
+        } else if search != nil {
+            showSearch()
+        } else if unread {
+            note("剪贴板读不出", "过一会儿再打开；一直这样的话，在 App 的「剪贴板」里全部清空", "clip-unread")
+        } else {
+            switch clipPageShows(favorites: settings.favorites, listening: settings.on, empty: cards.isEmpty) {
+            case "EnableListening": showEnable()
+            case "Empty" where settings.favorites:
+                note("还没有收藏", ClipWords.noFavorites[clipFavoritesEmpty(listening: settings.on, limit: Int32(settings.limit))] ?? "",
+                     "clip-no-favorites")
+            case "Empty":
+                note("还没有记录", settings.limit == 0 ? "剪贴板历史上限是 0，复制的内容不会留下" :
+                    "复制以后打开这里就会记下。系统问「允许粘贴」时要点允许", "clip-empty")
+            default: showCards()
+            }
+        }
+        // a card gone or come: the rest stays where it was
+        if let list, let offset, was == list.accessibilityIdentifier, split == nil {
+            list.layoutIfNeeded()
+            list.contentOffset.y = min(offset.y, max(0, list.contentSize.height - bounds.height))
+        }
+    }
+
+    private func note(_ title: String, _ text: String, _ id: String) {
+        let all = UIStackView(arrangedSubviews: [label(title, 17), label(text, 14, dim: true, id)])
+        all.axis = .vertical
+        all.spacing = 8
+        center(all)
+    }
+
+    private func label(_ text: String, _ size: CGFloat, dim: Bool = false, _ id: String? = nil) -> UILabel {
+        let l = UILabel()
+        l.text = text
+        l.font = .systemFont(ofSize: size)
+        l.textColor = ink.withAlphaComponent(dim ? 0.7 : 1)
+        l.numberOfLines = 0
+        l.textAlignment = .center
+        l.accessibilityIdentifier = id
+        return l
+    }
+
+    private func center(_ v: UIView) {
+        v.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(v)
+        NSLayoutConstraint.activate([
+            v.centerYAnchor.constraint(equalTo: centerYAnchor),
+            v.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 24),
+            v.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -24),
+        ])
+    }
+
+    private func showEnable() {
+        let on = button("记录剪贴板历史", "clip-enable", on: true) { [weak self] in
+            ClipSettings.turn(on: true)
+            self?.reload()
+        }
+        let all = UIStackView(arrangedSubviews: [label("要启用剪贴板管理，请开启「记录剪贴板历史」。", 15), on])
+        all.axis = .vertical
+        all.spacing = 12
+        center(all)
+    }
+
+    private func collection(_ id: String, _ start: @escaping (CGFloat) -> PlacedLayout.Place) -> UICollectionView {
+        let layout = PlacedLayout()
+        layout.start = start
+        let v = UICollectionView(frame: bounds, collectionViewLayout: layout)
+        v.backgroundColor = .clear
+        v.register(ClipCell.self, forCellWithReuseIdentifier: "clip")
+        v.dataSource = self
+        v.delegate = self
+        v.accessibilityIdentifier = id
+        list = v
+        return v
+    }
+
+    private func showCards() {
+        let v = collection("clip-cards", PlacedLayout.columns(gap: 6) { [weak self] i, width in
+            guard let self, self.cards.indices.contains(i) else { return 0 }
+            let room = CGSize(width: width - 2 * ClipCell.pad, height: 4 * Self.cardFont.lineHeight + 1)
+            let text = (self.cards[i].shown as NSString)
+                .boundingRect(with: room, options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: Self.cardFont], context: nil)
+            return min(ceil(text.height), ceil(4 * Self.cardFont.lineHeight)) + 2 * ClipCell.pad
+        })
+        v.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(held)))
+        // a favourite goes by 取消收藏 only: a scroll gone sideways would lose it
+        if !settings.favorites {
+            for d in [UISwipeGestureRecognizer.Direction.left, .right] {
+                let s = UISwipeGestureRecognizer(target: self, action: #selector(swiped))
+                s.direction = d
+                s.delegate = self
+                v.addGestureRecognizer(s)
+            }
+        }
+        fill(v)
+    }
+
+    private func card(_ g: UIGestureRecognizer) -> ClipCard? {
+        guard split == nil, let list, let at = list.indexPathForItem(at: g.location(in: list)), cards.indices.contains(at.item)
+        else { return nil }
+        return cards[at.item]
+    }
+
+    @objc private func held(_ g: UILongPressGestureRecognizer) {
+        guard g.state == .began, let c = card(g) else { return }
+        ask(nil, actions(c).map { a in (ClipWords.lines[a] ?? "", "clip-act-\(a)", { [weak self] in self?.act(a, c.id) }) })
+    }
+
+    @objc private func swiped(_ g: UISwipeGestureRecognizer) {
+        if let c = card(g) { remove(c.id) }
+    }
+
+    /// 分享 is not offered: a keyboard has no window for it.
+    private func actions(_ c: ClipCard) -> [String] {
+        clipActions(favorites: settings.favorites, first: cards.first?.id == c.id).filter { ClipWords.lines[$0] != nil }
+    }
+
+    private func askClear() {
+        ask("要删除全部最近条目吗？收藏不受影响。", [("确定", "clip-clear-ok", { [weak self] in self?.remove(nil) }),
+                                          ("取消", "clip-clear-cancel", {})])
+    }
+
+    /// Lines to tap over the panel; a tap beside them takes none.
+    private func ask(_ title: String?, _ lines: [(title: String, id: String, act: () -> Void)]) {
+        sheet?.removeFromSuperview()
+        let out = UIControl()
+        out.backgroundColor = UIColor(white: 0, alpha: 0.4)
+        out.accessibilityIdentifier = "clip-sheet"
+        let leave = { [weak self, weak out] in
+            out?.removeFromSuperview()
+            self?.sheet = nil
+        }
+        out.addAction(UIAction { _ in leave() }, for: .touchUpInside)
+        let all = UIStackView()
+        all.axis = .vertical
+        if let title {
+            let t = label(title, 16)
+            t.textColor = color("popupText", .label)
+            all.addArrangedSubview(t)
+        }
+        for l in lines {
+            let b = button(l.title, l.id) {
+                leave()
+                l.act()
+            }
+            b.setTitleColor(color("popupText", .label), for: .normal)
+            b.titleLabel?.font = .systemFont(ofSize: 16)
+            b.heightAnchor.constraint(equalToConstant: 38).isActive = true
+            all.addArrangedSubview(b)
+        }
+        let box = UIScrollView()
+        box.backgroundColor = color("popupBackground", .systemBackground)
+        box.layer.cornerRadius = 10
+        box.addSubview(all)
+        out.addSubview(box)
+        for v in [all, box] { v.translatesAutoresizingMaskIntoConstraints = false }
+        let tall = box.heightAnchor.constraint(equalTo: all.heightAnchor, constant: 12)
+        tall.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            box.centerXAnchor.constraint(equalTo: out.centerXAnchor),
+            box.centerYAnchor.constraint(equalTo: out.centerYAnchor),
+            box.widthAnchor.constraint(equalToConstant: title == nil ? 200 : 300),
+            box.heightAnchor.constraint(lessThanOrEqualTo: out.heightAnchor, constant: -8),
+            tall,
+            all.topAnchor.constraint(equalTo: box.contentLayoutGuide.topAnchor, constant: 6),
+            all.bottomAnchor.constraint(equalTo: box.contentLayoutGuide.bottomAnchor, constant: -6),
+            all.leadingAnchor.constraint(equalTo: box.contentLayoutGuide.leadingAnchor, constant: 12),
+            all.trailingAnchor.constraint(equalTo: box.contentLayoutGuide.trailingAnchor, constant: -12),
+            all.widthAnchor.constraint(equalTo: box.frameLayoutGuide.widthAnchor, constant: -24),
+        ])
+        fill(out)
+        sheet = out
+    }
+
+    // MARK: the search
+
+    private func toggleSearch() {
+        if search != nil {
+            search = nil
+        } else {
+            do {
+                guard let clips else { throw CocoaError(.fileReadNoPermission) }
+                search = try ClipSearch(clips: clips, favorites: settings.favorites, listening: settings.on, engine: host.engine())
+            } catch {
+                host.say("剪贴板现在读不出，过一会儿再试", nil)
+            }
+        }
+        typed = ""
+        hits = []
+        show()
+    }
+
+    private func find(_ typed: String) {
+        self.typed = typed
+        finding.cancelAllOperations()
+        guard let search, !typed.isEmpty else { return found([]) }
+        typedLabel?.text = typed
+        finding.addOperation { [weak self] in
+            let hits = search.find(typed: typed, before: Self.hitBefore, chars: Self.hitChars)
+            DispatchQueue.main.async {
+                guard let self, self.search === search, self.typed == typed else { return }
+                self.found(hits)
+            }
+        }
+    }
+
+    private func found(_ hits: [ClipHit]) {
+        self.hits = hits
+        typedLabel?.text = typed.isEmpty ? "打拼音或字母" : hits.isEmpty ? "\(typed)：没有找到" : typed
+        list?.reloadData()
+        list?.contentOffset = .zero
+    }
+
+    private func showSearch() {
+        let side = label("", 15, dim: true, "clip-search-typed")
+        side.numberOfLines = 1
+        side.setContentHuggingPriority(.required, for: .horizontal)
+        typedLabel = side
+        let row = UICollectionViewFlowLayout()
+        row.scrollDirection = .horizontal
+        row.minimumLineSpacing = 6
+        row.itemSize = CGSize(width: 180, height: 46)
+        let found = UICollectionView(frame: .zero, collectionViewLayout: row)
+        found.backgroundColor = .clear
+        found.register(ClipCell.self, forCellWithReuseIdentifier: "clip")
+        found.dataSource = self
+        found.delegate = self
+        found.accessibilityIdentifier = "clip-hits"
+        list = found
+        let top = UIStackView(arrangedSubviews: [side, found])
+        top.spacing = 8
+        let keys = UIStackView()
+        for line in ["qwertyuiop", "asdfghjkl", "zxcvbnm⌫"] {
+            let r = UIStackView(arrangedSubviews: line.map { c in
+                let b = button(String(c), c == "⌫" ? "clip-key-back" : "clip-key-\(c)") { [weak self] in
+                    guard let self else { return }
+                    self.find(c == "⌫" ? String(self.typed.dropLast()) : self.typed + String(c))
+                }
+                b.constraints.forEach { $0.isActive = false }
+                b.titleLabel?.font = .systemFont(ofSize: 19)
+                b.setTitleColor(ink, for: .normal)
+                b.backgroundColor = color("key", .systemBackground)
+                b.layer.cornerRadius = 6
+                if c == "⌫" { b.accessibilityLabel = "删除" }
+                return b
+            })
+            r.distribution = .fillEqually
+            r.spacing = 5
+            keys.addArrangedSubview(r)
+        }
+        keys.axis = .vertical
+        keys.distribution = .fillEqually
+        keys.spacing = 6
+        top.heightAnchor.constraint(equalToConstant: 48).isActive = true
+        let all = UIStackView(arrangedSubviews: [top, keys])
+        all.axis = .vertical
+        all.spacing = 6
+        fill(all, 6)
+        find(typed)
+    }
+
+    // MARK: 切词
+
+    private func startSplit(_ id: Int64) {
+        guard let text = text(id) else { return }
+        let pieces = ClipPieces(text: text, most: Self.splitChars, engine: host.engine())
+        split = (pieces, pieces.texts() + (pieces.cut() ? ["只切了前 \(Self.splitChars) 字"] : []), id)
+        picked = []
+        show()
+    }
+
+    private func endSplit() {
+        split = nil
+        picked = []
+        reload()
+    }
+
+    private func isPiece(_ i: Int) -> Bool {
+        split.map { i < $0.texts.count - ($0.pieces.cut() ? 1 : 0) } ?? false
+    }
+
+    private func showPieces(_ texts: [String]) {
+        let v = collection("clip-pieces", PlacedLayout.lines(gap: 6, height: ceil(Self.pieceFont.lineHeight) + 12) { [weak self] i in
+            guard let self else { return 0 }
+            let width = texts[i].reduce(0) { $0 + self.width($1) }
+            return max(40, ceil(width) + 20)
+        })
+        let s = Sweep { [weak self] at in
+            guard let self, let list = self.list, let i = list.indexPathForItem(at: at)?.item, self.isPiece(i) else { return nil }
+            return i
+        } swept: { [weak self] before, from, to in
+            guard let self, let split = self.split else { return }
+            self.pick(split.pieces.swept(before: before, anchor: UInt32(from), at: Int32(to)))
+        } picked: { [weak self] in self?.picked ?? [] }
+        v.addGestureRecognizer(s)
+        v.panGestureRecognizer.require(toFail: s)
+        sweep = s
+        fill(v)
+    }
+
+    private func width(_ c: Character) -> CGFloat {
+        if let w = widths[c] { return w }
+        let w = (String(c) as NSString).size(withAttributes: [.font: Self.pieceFont]).width
+        widths[c] = w
+        return w
+    }
+
+    private func pick(_ now: [UInt32]) {
+        guard now != picked else { return }
+        picked = now
+        showHeader()
+        guard let list else { return }
+        for cell in list.visibleCells {
+            if let c = cell as? ClipCell, let i = list.indexPath(for: cell)?.item { dress(c, piece: i) }
+        }
+    }
+
+    private func typePieces() {
+        guard let split, !picked.isEmpty else { return }
+        host.type(split.pieces.join(picked: picked))
+        pick([])
+        if settings.usedFirst { pasted.append(split.id) }
+        pastedOne()
+    }
+
+    private func dress(_ cell: ClipCell, piece i: Int) {
+        guard let split, split.texts.indices.contains(i) else { return }
+        let order = picked.firstIndex(of: UInt32(i))
+        cell.label.font = Self.pieceFont
+        cell.label.numberOfLines = 1
+        cell.label.textAlignment = .center
+        cell.label.text = split.texts[i]
+        cell.label.textColor = order != nil ? color("genericActiveForeground", .white) : isPiece(i) ? ink : ink.withAlphaComponent(0.6)
+        cell.contentView.backgroundColor = order != nil ? color("genericActiveBackground", .tintColor) : isPiece(i) ? entry : .clear
+        cell.badge.text = order.map { " \($0 + 1) " }
+        cell.badge.isHidden = order == nil
+        cell.badge.backgroundColor = accent
+        cell.badge.textColor = color("accentKeyText", .white)
+        cell.say(split.texts[i], "clip-piece-\(i)", selected: order != nil)
+    }
+}
+
+extension ClipboardPanel: UICollectionViewDataSource, UICollectionViewDelegate, UIGestureRecognizerDelegate {
+    func collectionView(_ v: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        split?.texts.count ?? (search == nil ? cards.count : hits.count)
+    }
+
+    func collectionView(_ v: UICollectionView, cellForItemAt at: IndexPath) -> UICollectionViewCell {
+        let cell = v.dequeueReusableCell(withReuseIdentifier: "clip", for: at) as! ClipCell
+        if split != nil {
+            dress(cell, piece: at.item)
+            return cell
+        }
+        cell.label.font = Self.cardFont
+        cell.label.textColor = ink
+        cell.contentView.backgroundColor = entry
+        if search != nil {
+            let h = hits[at.item]
+            let star = h.favorite ? "★ " : ""
+            let text = NSMutableAttributedString(string: star + h.shown)
+            text.addAttribute(.foregroundColor, value: accent,
+                              range: NSRange(location: star.utf16.count + Int(h.start), length: Int(h.end - h.start)))
+            cell.label.numberOfLines = 2
+            cell.label.attributedText = text
+            cell.say(h.favorite ? "\(h.shown)，收藏" : h.shown, "clip-hit-\(at.item)")
+        } else {
+            let c = cards[at.item]
+            cell.label.numberOfLines = 4
+            cell.label.text = c.shown
+            cell.say(c.shown, "clip-\(at.item)")
+            // the menu's, which a long press opens for the eye
+            cell.accessibilityCustomActions = actions(c).map { a in
+                UIAccessibilityCustomAction(name: ClipWords.lines[a] ?? "") { [weak self] _ in
+                    self?.act(a, c.id)
+                    return true
+                }
+            }
+        }
+        return cell
+    }
+
+    func collectionView(_ v: UICollectionView, didSelectItemAt at: IndexPath) {
+        v.deselectItem(at: at, animated: false)
+        if split != nil {
+            guard isPiece(at.item) else { return }
+            let i = UInt32(at.item)
+            pick(picked.contains(i) ? picked.filter { $0 != i } : picked + [i])
+        } else {
+            paste(search == nil ? cards[at.item].id : hits[at.item].id)
+        }
+    }
+
+    // a card swiped away beside the list's own scroll
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        other === list?.panGestureRecognizer
+    }
+}
+
+/// A clip's card, a search's hit or one of 切词's pieces with its place among those picked.
+final class ClipCell: UICollectionViewCell {
+    static let pad: CGFloat = 10
+    let label = UILabel()
+    let badge = UILabel()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        contentView.layer.cornerRadius = 8
+        label.lineBreakMode = .byTruncatingTail
+        badge.font = .systemFont(ofSize: 10)
+        badge.textAlignment = .center
+        badge.layer.cornerRadius = 7
+        badge.clipsToBounds = true
+        badge.isHidden = true
+        contentView.addSubview(label)
+        contentView.addSubview(badge)
+        isAccessibilityElement = true
+    }
+
+    required init?(coder: NSCoder) { fatalError("made in code") }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        label.attributedText = nil
+        label.textAlignment = .natural
+        badge.isHidden = true
+        accessibilityCustomActions = nil
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        label.frame = contentView.bounds.insetBy(dx: Self.pad, dy: min(Self.pad, 6))
+        let w = max(14, badge.intrinsicContentSize.width)
+        badge.frame = CGRect(x: contentView.bounds.width - w, y: 0, width: w, height: 14)
+    }
+
+    func say(_ text: String, _ id: String, selected: Bool = false) {
+        accessibilityLabel = text
+        accessibilityIdentifier = id
+        accessibilityTraits = selected ? [.button, .selected] : .button
+    }
+}
+
+/// A finger moved sideways over the pieces picks them, up or down it scrolls; held at an edge the sweep scrolls on.
+final class Sweep: UIGestureRecognizer {
+    private let item: (CGPoint) -> Int?
+    private let swept: (_ before: [UInt32], _ from: Int, _ to: Int) -> Void
+    private let picked: () -> [UInt32]
+    private var from: (item: Int, at: CGPoint, before: [UInt32])?
+    private var low: CGFloat = 0, high: CGFloat = 0
+    private var at = CGPoint.zero
+    private var scrolling: CADisplayLink?
+    private static let slop: Float = 8, band: Int32 = 32, step: CGFloat = 8
+
+    init(item: @escaping (CGPoint) -> Int?, swept: @escaping (_ before: [UInt32], _ from: Int, _ to: Int) -> Void,
+         picked: @escaping () -> [UInt32]) {
+        self.item = item
+        self.swept = swept
+        self.picked = picked
+        super.init(target: nil, action: nil)
+    }
+
+    private var list: UIScrollView? { view as? UIScrollView }
+
+    /// On the screen, not in the list's content, which scrolls under it.
+    private func place(_ touches: Set<UITouch>) -> CGPoint {
+        guard let list, let p = touches.first?.location(in: list) else { return .zero }
+        return CGPoint(x: p.x, y: p.y - list.contentOffset.y)
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard let list, numberOfTouches == 1 else {
+            state = state == .possible ? .failed : .cancelled
+            return
+        }
+        at = place(touches)
+        (low, high) = (at.y, at.y)
+        guard let i = item(CGPoint(x: at.x, y: at.y + list.contentOffset.y)) else {
+            state = .failed
+            return
+        }
+        from = (i, at, picked())
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard let from else { return }
+        at = place(touches)
+        (low, high) = (min(low, at.y), max(high, at.y))
+        if state == .possible {
+            guard let sideways = startsSweep(dx: Float(at.x - from.at.x), dy: Float(at.y - from.at.y), slop: Self.slop) else { return }
+            guard sideways else {
+                state = .failed
+                return
+            }
+            state = .began
+        } else {
+            state = .changed
+        }
+        follow()
+        if scrolling == nil, way != 0 {
+            let link = CADisplayLink(target: self, selector: #selector(scroll))
+            link.add(to: .main, forMode: .common)
+            scrolling = link
+        }
+    }
+
+    private var way: Int32 {
+        guard let list else { return 0 }
+        return sweepScrolls(y: Float(at.y), minY: Float(low), maxY: Float(high), height: Int32(list.bounds.height), band: Self.band,
+                            slop: Self.slop)
+    }
+
+    private func follow() {
+        guard let list, let from else { return }
+        let y = min(max(at.y, 7), list.bounds.height - 7), x = min(max(at.x, 7), list.bounds.width - 7)
+        if let i = item(CGPoint(x: x, y: y + list.contentOffset.y)) { swept(from.before, from.item, i) }
+    }
+
+    @objc private func scroll() {
+        guard let list, way != 0 else { return stop() }
+        let y = min(max(list.contentOffset.y + Self.step * CGFloat(way), 0), max(0, list.contentSize.height - list.bounds.height))
+        guard y != list.contentOffset.y else { return stop() }
+        list.contentOffset.y = y
+        follow()
+    }
+
+    private func stop() {
+        scrolling?.invalidate()
+        scrolling = nil
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        state = state == .possible ? .failed : .ended
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+        state = state == .possible ? .failed : .cancelled
+    }
+
+    override func reset() {
+        super.reset()
+        stop()
+        from = nil
+    }
+}

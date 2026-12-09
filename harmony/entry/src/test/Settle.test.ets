@@ -6,6 +6,7 @@ import {
 } from '../main/ets/common/Settings';
 import { DoneNotes, Mailbox, SettleDoors, SettleHost, Settler } from '../main/ets/common/Settle';
 import { COMMON_WORDS } from '../main/ets/common/CommonWords';
+import { NINE_KEYS, PINYIN_KEYBOARD } from '../main/ets/common/Layouts';
 import { RARE_CHARS } from '../main/ets/common/RareChars';
 import {
   EXPORT_ASKED, EXPORT_KEPT, Exported, exportFailed, exportRemakes, exportUnsaved, IMPORT_ASKED, ImportAsk, ImportCounts, Imports, importStatus
@@ -233,7 +234,7 @@ export default function settleTest() {
       k.field();
       expect(k.doors.phrases).assertEqual('dz,1=北京');
       // the file gone
-      p.group.folder.delete('custom_phrases.txt');
+      p.group.folder.delete('host/pinyin/customphrase');
       const later = p.keyboard();
       later.field();
       expect(later.doors.habits).assertFalse();
@@ -251,7 +252,7 @@ export default function settleTest() {
       expect(k.doors.habits).assertTrue();
       p.app.put(USE_HABITS, false);
       p.app.put(PHRASES, 'b,1=乙');
-      k.side.unreadableData = ['custom_phrases.txt'];
+      k.side.unreadableData = ['host/pinyin/customphrase'];
       k.field();
       expect(k.doors.habits).assertFalse();
       expect(k.doors.phrases).assertEqual('a,1=甲');
@@ -267,6 +268,34 @@ export default function settleTest() {
       k.side.unreadable = ['settings-ime'];
       k.field();
       expect(k.doors.habits).assertFalse();
+    });
+
+    it('a_change_made_in_the_app_shows_though_the_keyboards_own_file_does_not_read', 0, async () => {
+      const p = new Phone();
+      p.add('幽默');
+      const k = p.keyboard();
+      k.field();
+      await written();
+      const did = p.did.length;
+      p.app.put(PINYIN_KEYBOARD, NINE_KEYS);
+      p.app.put(FUZZY, '["L_N"]');
+      p.clear(false);
+      // as a lost one does: empty, with the keyboard's note that it was not
+      const kept = p.group.files.get(IME) as Map<string, preferences.ValueType>;
+      p.group.files.delete(IME);
+      const later = p.keyboard();
+      later.settings = k.settings;
+      later.field();
+      expect(later.settings.pinyinKeyboard).assertEqual(NINE_KEYS);
+      expect(later.settings.fuzzy.join()).assertEqual('L_N');
+      expect(later.settings.useHabits).assertTrue();
+      // the word asked for is not added again, nor the clear done, and nothing is written over the file
+      expect(p.did.slice(did).join()).assertEqual('');
+      expect(p.group.files.has(IME)).assertFalse();
+      p.group.files.set(IME, kept);
+      later.field();
+      expect(later.settings.imeOk).assertTrue();
+      expect(p.did.length > did).assertTrue();
     });
 
     it('the_habits_are_off_while_the_settings_do_not_read', 0, () => {
@@ -449,7 +478,7 @@ export default function settleTest() {
       await app.put(PHRASES, 'a,1=甲').catch(no);
       expect(refused).assertEqual(2);
       expect(p.group.files.has(APP)).assertFalse();
-      expect(p.group.folder.get('custom_phrases.txt')).assertEqual('dz,1=北京');
+      expect(p.group.folder.get('host/pinyin/customphrase')).assertEqual('dz,1=北京');
       const k = p.keyboard();
       k.field();
       expect(k.doors.habits).assertFalse();
@@ -621,7 +650,7 @@ export default function settleTest() {
       expect(k.doors.phrases).assertEqual('dz,1=北京');
       // the file removed from outside: the next change of the phrases leaves the words, and the page may begin it anew
       p.app.put(COMMON_WORDS, 'x');
-      p.group.folder.delete('commonwords.txt');
+      p.group.folder.delete('host/pinyin/commonwords.txt');
       p.app.put(PHRASES, '');
       k.field();
       expect(k.doors.phrases).assertEqual('');
@@ -641,7 +670,7 @@ export default function settleTest() {
       k.field();
       expect(k.doors.rareChars).assertEqual('on\t1');
       p.app.put(RARE_CHARS, 'on\t0');
-      p.group.folder.delete('rarechars.txt');
+      p.group.folder.delete('host/pinyin/rarechars.txt');
       p.app.put(PHRASES, 'dz,1=北京');
       k.field();
       expect(k.doors.phrases).assertEqual('dz,1=北京');

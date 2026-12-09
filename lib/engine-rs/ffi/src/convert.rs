@@ -877,6 +877,8 @@ pub struct RsBackupResult {
     pub own: bool,
     pub bytes: Option<Vec<u8>>,
     pub error: Option<String>,
+    pub pending: bool,
+    pub revert_time: Option<i64>,
 }
 
 fn head(h: BackupHead) -> RsBackupHead {
@@ -897,6 +899,8 @@ impl From<BackupResult> for RsBackupResult {
             own: r.own,
             bytes: r.bytes,
             error: r.error,
+            pending: r.pending,
+            revert_time: r.revert_time,
         }
     }
 }
@@ -911,7 +915,7 @@ pub enum RsLearningResult {
     Failed,
     Cleared { count: i32 },
     Overview { overview: RsOverview },
-    Saving { saving: bool, rewrites: bool },
+    Saving { saving: bool, rewrites: bool, whole: bool, refused: i32 },
     Listed { items: Vec<RsListedItem> },
     Backup { result: RsBackupResult },
 }
@@ -989,7 +993,9 @@ impl From<LearningResult> for RsLearningResult {
             LearningResult::Failed => RsLearningResult::Failed,
             LearningResult::Cleared(count) => RsLearningResult::Cleared { count },
             LearningResult::Overview(o) => RsLearningResult::Overview { overview: overview(o) },
-            LearningResult::Saving { saving, rewrites } => RsLearningResult::Saving { saving, rewrites },
+            LearningResult::Saving { saving, rewrites, whole, refused } => {
+                RsLearningResult::Saving { saving, rewrites, whole, refused }
+            }
             LearningResult::Listed(items) => {
                 RsLearningResult::Listed { items: items.into_iter().map(Into::into).collect() }
             }

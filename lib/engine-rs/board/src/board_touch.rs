@@ -63,6 +63,9 @@ pub trait Port {
     /// The user's own swipe ways of the key at a stroke's down, which a stroke along gives way to.
     fn own_ways(&mut self, x: f32, y: f32) -> Ways;
 
+    /// A key's own swipe holds its touch now (滑选, a menu it opened): no glide nor stroke takes the touch from it.
+    fn key_holds(&self) -> bool;
+
     fn writes(&self) -> bool;
 
     /// There is a pad to write on and its recognizer loads. The pad asked about takes [Port::ink] till the next down,
@@ -211,6 +214,11 @@ impl BoardTouch {
 
     pub fn shown(&self) -> bool {
         self.touch.shown()
+    }
+
+    /// The finger whose line is traced, NO_POINTER for none.
+    pub fn traced(&self) -> i32 {
+        self.traced_pointer
     }
 
     /// Ink is drawn by its pad, not as a trail.
@@ -433,7 +441,12 @@ impl BoardTouch {
             self.touch.add(x, y);
         }
         let Pointer { x, y, .. } = event.pointers[i];
-        let route = self.touch.moved(x, y, event.time, || port.own_ways(self.down_x, self.down_y));
+        let mut route = self.touch.moved(x, y, event.time, || port.own_ways(self.down_x, self.down_y));
+        // asked as it would start alone: a held swipe stays the key's to the lift
+        if route == Route::CancelKeys && port.key_holds() {
+            self.touch.give_up();
+            route = Route::Keys;
+        }
         if route != Route::Keys {
             self.feed(port);
         }

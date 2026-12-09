@@ -1,0 +1,510 @@
+import UIKit
+
+extension KeyTouches: TouchRules {
+    static func point(id: Int32, x: Float, y: Float) -> TouchPoint { TouchPoint(id: id, x: x, y: y) }
+
+    func take() -> (acts: [Touched], wakeAt: Int64) {
+        let left = acts()
+        return (left.acts, left.wakeAt)
+    }
+}
+
+/// What a key's touch asks past the keys themselves.
+enum KeyGesture {
+    /// A finger on the space or ⌫, or off it.
+    case held(Bool)
+    case cancelled
+    case cursor(Int)
+    case deleteBegin, deleteMove(Int), deleteEnd
+    /// What is typed dropped.
+    case reset
+    case command(String)
+    /// 笔画筛选's, one of `hspnz`.
+    case stroke(String)
+    /// An input method picked from the finger's menu.
+    case method(String)
+    case glide(path: [Float], centres: [GlideKey], shift: Bool, capsLock: Bool)
+}
+
+/// The scene's keys under the fingers, by youmo-board's rules: what each touch shows (the pressed keys, their bubbles, the
+/// long press's keys, a glide's line) and does.
+final class SceneTouches {
+    private unowned let view: SceneView
+    private var fingers: KeyFingers<KeyTouches>?
+    private var density: CGFloat = 0
+    // a key drawn as another stays the finger's that is on it
+    private var keysOf: [UInt32: KeyNode] = [:]
+    // where each is among the scene's keys
+    private var places: [UInt32: Int] = [:]
+    private var pressed: Set<UInt32> = []
+    private var down = CGPoint.zero
+    // ⌫ held from pinyin on the bar: its repeats, queued while the app changes its text, are for the bar alone
+    private var heldForBar = false
+    private var bubbles: [UInt32: CALayer] = [:]
+    // by the key whose finger opened it
+    private var popups: [UInt32: OpenPopup] = [:]
+    // as the last finger came down
+    private var strokeLift: Float?
+    private var clock: Int64 = 0
+    private let trail = CAShapeLayer()
+    private var line = CGMutablePath()
+    let feedback = KeyFeedback()
+    var settings = KeySettings() {
+        didSet {
+            feedback.settings = settings
+            guard settings.keySwipes != oldValue.keySwipes else { return }
+            fingers?.rules.setSwipes(text: settings.keySwipes)
+            view.marksChanged()
+        }
+    }
+    /// The field and the input method read glides.
+    var glides = false
+    /// The input method's candidates can be kept by strokes.
+    var filters = false
+    var password = false
+    #if DEBUG
+    /// The longest a touch that began took to come here, in ms.
+    private(set) var latest = 0
+    #endif
+
+    private static let commands = [
+        "cut": "剪切", "copy": "复制", "paste": "粘贴", "clear": "清除", "restore": "恢复刚删除的", "edit_menu": "编辑菜单",
+        "switch_input_method": "切输入法", "choose_input_method": "选输入法", "stroke_h": "笔画：横", "stroke_s": "笔画：竖",
+        "stroke_p": "笔画：撇", "stroke_n": "笔画：点", "stroke_z": "笔画：折",
+    ]
+    private static let nineLetters = ["2": "abc", "3": "def", "4": "ghi", "5": "jkl", "6": "mno", "7": "pqrs", "8": "tuv", "9": "wxyz"]
+    // popups.rs's keys' least width, height and lift (pt)
+    private static let keyMinWidth = 34.0, keyHeight = 40.0, lift = 6.0
+    // Popups.menuKeys' cell of words (pt)
+    private static let methodCell: CGFloat = 84
+    // GlideInput's line (pt)
+    private static let trailWidth: CGFloat = 6, trailAlpha: Float = 0xB0 / 0xFF
+    // KeyDefaults' keys whose bubble shows what they commit (. not 。)
+    private static let addressRoles: Set = ["slash", "at", "dot", "domain", "semicolon", "star"]
+    // KeyState::ALL's index of Disabled: a faded key takes no touch
+    private static let disabled: UInt8 = 4
+
+    init(_ view: SceneView) {
+        self.view = view
+        trail.fillColor = nil
+        trail.lineWidth = Self.trailWidth
+        trail.lineCap = .round
+        trail.lineJoin = .round
+        trail.opacity = Self.trailAlpha
+    }
+
+    // MARK: UIKit's touches
+
+    private func made() -> KeyFingers<KeyTouches> {
+        if let fingers, density == view.scale { return fingers }
+        density = view.scale
+        let f = KeyFingers(KeyTouches(density: Float(density)), live: { [unowned self] in live },
+                           act: { [unowned self] in act($0) }, touching: { [unowned self] in view.touching($0) })
+        f.rules.setSwipes(text: settings.keySwipes)
+        fingers = f
+        return f
+    }
+
+    private var live: TouchLive {
+        TouchLive(clock: clock, longPressMs: settings.longPressMs, up: settings.up, down: settings.down, spaceMoves: settings.spaceMoves,
+                  glide: glides && settings.glide && ["Text", "Nine"].contains(view.shownBoard),
+                  strokeLift: strokeLift, nine: view.shownBoard == "Nine",
+                  composing: view.composing, password: password)
+    }
+
+    private func ms(_ t: TimeInterval) -> Int64 { Int64(t * 1000) }
+
+    private func px(_ p: CGPoint) -> (x: Float, y: Float) { (Float(p.x * density), Float(p.y * density)) }
+
+    func began(_ touches: Set<UITouch>, _ event: UIEvent?) {
+        #if DEBUG
+        for t in touches { latest = max(latest, Int((ProcessInfo.processInfo.systemUptime - t.timestamp) * 1000)) }
+        #endif
+        if !settings.keySwipes.isEmpty { clock = clockNow() }
+        let drawn = filters && !password && view.composing && ["Text", "Nine", "Luan17"].contains(view.shownBoard)
+        strokeLift = drawn ? settings.strokeLift : nil
+        // one not among these lifted unseen
+        let down = (event?.touches(for: view) ?? touches).filter { $0.phase != .ended && $0.phase != .cancelled }
+        let ids = Set(down.map { ObjectIdentifier($0) })
+        // two in one event: by time, then from the left, not the set's order
+        for t in touches.sorted(by: { ($0.timestamp, $0.location(in: view).x) < ($1.timestamp, $1.location(in: view).x) }) {
+            let at = px(t.location(in: view))
+            fingers?.down(ObjectIdentifier(t), x: at.x, y: at.y, time: ms(t.timestamp), down: ids)
+        }
+    }
+
+    func moved(_ touches: Set<UITouch>, _ event: UIEvent?) {
+        guard let fingers, let first = touches.first else { return }
+        let time = ms(event?.timestamp ?? first.timestamp)
+        let gliding = live.glide || strokeLift != nil
+        if touches.count == 1, !gliding {
+            let at = px(first.location(in: view))
+            fingers.moved(ObjectIdentifier(first), x: at.x, y: at.y, time: time)
+            return
+        }
+        fingers.moved(touches.map { t in
+            let at = px(t.location(in: view))
+            // the last of them is the touch itself
+            let past = gliding ? (event?.coalescedTouches(for: t) ?? []).dropLast().map { px($0.location(in: view)) } : []
+            return .init(touch: ObjectIdentifier(t), x: at.x, y: at.y, past: past)
+        }, time: time)
+    }
+
+    func ended(_ touches: Set<UITouch>) {
+        guard let fingers else { return }
+        for t in touches.sorted(by: { fingers.order(ObjectIdentifier($0)) < fingers.order(ObjectIdentifier($1)) }) {
+            let at = px(t.location(in: view))
+            fingers.up(ObjectIdentifier(t), x: at.x, y: at.y, time: ms(t.timestamp))
+        }
+    }
+
+    func cancelled(_ touches: Set<UITouch>) {
+        for t in touches { fingers?.lost(ObjectIdentifier(t)) }
+    }
+
+    /// Every finger let go of, unacted.
+    func letGo() {
+        fingers?.cancel()
+        clear()
+    }
+
+    private func clear() {
+        popups = [:]
+        bubbles = [:]
+        quietly {
+            view.popLayer.sublayers = nil
+        }
+    }
+
+    // MARK: the keys
+
+    /// The scene drawn now, no key pressed in it yet.
+    func show(_ scene: Scene) {
+        if density != view.scale { letGo() }
+        let numbers = made().rules.keys(keys: scene.keys.map(spec))
+        places = Dictionary(zip(numbers, scene.keys.indices)) { a, _ in a }
+        // the ones a finger may still be on
+        keysOf = keysOf.filter { pressed.contains($0.key) || bubbles[$0.key] != nil || popups[$0.key] != nil }
+        for (n, k) in zip(numbers, scene.keys) { keysOf[n] = k }
+        for n in pressed { if let i = places[n] { view.draw(key: i, pressed: true) } }
+    }
+
+    private func spec(_ k: KeyNode) -> TouchKey {
+        let send = k.actions["send"] ?? ""
+        let picks = list(of: k) != nil
+        let letters = view.shownBoard == "Nine" ? Self.nineLetters[send] ?? ""
+            : send.count == 1 && send >= "a" && send <= "z" ? send : ""
+        let kind: TouchKind = send == "sym:BackSpace" ? .backspace : send == "sym:space" ? .space : .plain
+        return TouchKey(
+            def: ([k.id] + k.actions.map { "\($0.key)=\($0.value)" }.sorted()).joined(separator: " "),
+            // a path's box stands for the path: no layout here has one
+            hit: Self.box(k.hit.bounds), cell: Self.box(k.bounds), kind: kind, shortcut: k.shortcut, first: first(of: k) != nil,
+            long: send == "lang" || roots(of: k) != nil || picks, picks: picks, doubleTap: k.actions["double-tap"] != nil,
+            bubble: bubbleText(k) != nil, letters: letters, stroked: view.shownBoard == "Nine" && send == "1",
+            disabled: k.states.contains(Self.disabled))
+    }
+
+    private static func box(_ b: Box) -> TouchBox {
+        TouchBox(left: Float(b.left), top: Float(b.top), right: Float(b.right), bottom: Float(b.bottom))
+    }
+
+    private func act(_ t: Touched) {
+        if t.key == 0 {
+            board(t.act)
+            return
+        }
+        guard let k = keysOf[t.key] else { return }
+        switch t.act {
+        case let .pressed(on):
+            if on { pressed.insert(t.key) } else { pressed.remove(t.key) }
+            if let i = places[t.key] { view.draw(key: i, pressed: on) }
+            if moves(k) { view.gesture(.held(on)) }
+            if on, k.actions["send"] == "sym:BackSpace" { heldForBar = view.composing }
+        case let .feel(longPress):
+            if longPress { feedback.buzz(longPress: true) } else { feedback.press(sound(k)) }
+        case .reached: feedback.buzz(longPress: false)
+        case let .click(x, y):
+            down = CGPoint(x: CGFloat(x) / density, y: CGFloat(y) / density)
+            view.act(k, k.actions["send"] ?? "", places[t.key].flatMap(touch))
+        case .doubleTap: view.act(k, k.actions["double-tap"] ?? "", nil)
+        case .repeat: view.tapped(heldForBar ? "backspace-bar" : "backspace", nil)
+        case .bubble: bubble(t.key, k, bubbleText(k))
+        case .bubbleFirst: bubble(t.key, k, first(of: k).map { previewOf(k, $0.text) })
+        case let .bubbleCommand(command): bubble(t.key, k, Self.commands[command])
+        case let .bubbleText(text): bubble(t.key, k, text)
+        case .bubbleGone: bubbleGone(t.key)
+        case .long: long(t.key, k)
+        case let .menu(command, disabled, down):
+            if command == "choose_input_method" { methodsMenu(t.key, k, down) } else { editingMenu(t.key, k, down, disabled) }
+        case let .popupMove(x, y):
+            guard let p = popups[t.key], p.open.moved(x: x, y: y) else { return }
+            if p.open.selected() >= 0 { feedback.buzz(longPress: false) }
+            draw(p)
+        case let .popupUp(cancelled):
+            if cancelled, moves(k) { view.gesture(.cancelled) }
+            lifted(t.key, cancelled)
+        case .first: if let f = first(of: k) { type(f.text, commit: f.commit) }
+        case let .command(command): view.gesture(.command(command))
+        case let .text(text): type(text, commit: "as-is")
+        case let .cursor(steps): view.gesture(.cursor(Int(steps)))
+        case .deleteBegin: view.gesture(.deleteBegin)
+        case let .deleteMove(steps): view.gesture(.deleteMove(Int(steps)))
+        case .deleteEnd: view.gesture(.deleteEnd)
+        case .reset: view.gesture(.reset)
+        case .stroke, .trail, .trailGone, .glided: break
+        }
+    }
+
+    private func moves(_ k: KeyNode) -> Bool { ["sym:BackSpace", "sym:space"].contains(k.actions["send"]) }
+
+    private func sound(_ k: KeyNode) -> KeyFeedback.Sound {
+        if k.actions["send"] == "sym:BackSpace" { return .delete }
+        return k.kind == "letter" || SceneView.name(k)?.count == 1 ? .letter : .function
+    }
+
+    private func board(_ act: TouchAct) {
+        switch act {
+        case let .trail(from, points):
+            quietly {
+                if from == 0 {
+                    line = CGMutablePath()
+                    trail.strokeColor = UIColor(argb: view.colors["accentKey"] ?? 0).cgColor
+                    view.popLayer.addSublayer(trail)
+                }
+                for i in stride(from: 0, to: points.count - 1, by: 2) {
+                    let p = CGPoint(x: CGFloat(points[i]) / density, y: CGFloat(points[i + 1]) / density)
+                    if line.isEmpty { line.move(to: p) } else { line.addLine(to: p) }
+                }
+                // the layer keeps a path of its own only where it is another object
+                trail.path = line.copy()
+            }
+        case .trailGone: quietly { trail.removeFromSuperlayer() }
+        case let .glided(path, centres): view.glided(path, centres)
+        case let .stroke(stroke): view.gesture(.stroke(stroke))
+        default: break
+        }
+    }
+
+    private func long(_ n: UInt32, _ k: KeyNode) {
+        if k.actions["send"] == "lang" {
+            view.langHeld()
+        } else if let roots = roots(of: k) {
+            // shown large till the key is let go, with nothing to pick and nothing typed
+            bubble(n, k, roots)
+        } else if let list = list(of: k) {
+            openPopup(n, k, list)
+        }
+    }
+
+    private func editingMenu(_ n: UInt32, _ k: KeyNode, _ down: Bool, _ disabled: [Int32]) {
+        let menu = editMenu()
+        let list = KeyList(name: k.id, items: menu.commands.map { Self.commands[$0] ?? $0 },
+                           commits: menu.commands.map { "command:" + $0 }, row: 0, first: -1, focus: 0)
+        openPopup(n, k, list, menu: (menu.start, down, disabled))
+    }
+
+    private func methodsMenu(_ n: UInt32, _ k: KeyNode, _ down: Bool) {
+        let menu = methodMenu(enabled: Typing.shared.enabled, current: Typing.shared.im,
+                              fit: UInt32(max(0, view.bounds.width / Self.methodCell)))
+        let list = KeyList(name: k.id, items: menu.methods.map(InputMethod.name) + ["更多…"],
+                           commits: menu.methods.map { "method:" + $0 } + ["command:choose_input_method"], row: 0, first: -1,
+                           focus: 0)
+        openPopup(n, k, list, menu: (menu.start, down, menu.current.map { [$0] } ?? []))
+    }
+
+    private func lifted(_ n: UInt32, _ cancelled: Bool) {
+        guard let p = popups[n] else {
+            bubbleGone(n)
+            return
+        }
+        closePopup(n)
+        let at = Int(p.open.picked())
+        guard !cancelled, p.items.indices.contains(at) else { return }
+        let commit = p.commits[at]
+        if commit.hasPrefix("command:") {
+            view.gesture(.command(String(commit.dropFirst("command:".count))))
+        } else if commit.hasPrefix("method:") {
+            view.gesture(.method(String(commit.dropFirst("method:".count))))
+        } else {
+            type(p.items[at], commit: commit)
+        }
+    }
+
+    // the keys as drawn, in whole pixels, and where the finger came down on the [hit]th
+    private func touch(_ hit: Int) -> KeyTouch? {
+        let board = view.shownBoard
+        guard let scene = view.scene, board == "Text" || board == "Nine" else { return nil }
+        let s = Double(density)
+        let pt = { (px: Double) in Float(px.rounded() / s) }
+        let keys = scene.keys.map {
+            DrawnKey(send: $0.actions["send"] ?? "", left: pt($0.bounds.left), top: pt($0.bounds.top),
+                     right: pt($0.bounds.right), bottom: pt($0.bounds.bottom))
+        }
+        return KeyTouch(keys: keys, hit: UInt32(hit), x: Float(down.x), y: Float(down.y), nine: board == "Nine")
+    }
+
+    // MARK: what a key's touches show and type
+
+    // a table's key's, where the keys show them all
+    private func roots(of k: KeyNode) -> String? {
+        guard view.shownBoard == "Text", let name = k.shortcut, name.hasPrefix("full/") else { return nil }
+        return view.method.table?.roots[String(name.dropFirst("full/".count))]
+    }
+
+    // SceneBehavior's long press: a named key's is its built-in list, another's its layout's `<popup from="list">`;
+    // Shift and the like act by name, not by a list
+    private func list(of k: KeyNode) -> KeyList? {
+        guard view.scene?.popups != false else { return nil }
+        if let name = k.shortcut {
+            guard let l = view.lists[name], !l.items.isEmpty else { return nil }
+            return l
+        }
+        guard k.popupFrom == "list", !k.popupItems.isEmpty else { return nil }
+        return KeyList(name: k.id, items: k.popupItems, commits: k.popupItems.map { _ in "key" }, row: 0, first: -1,
+                       focus: 0)
+    }
+
+    // what a swipe toward it types: a named key's first, else its layout's swipe-up=
+    private func first(of k: KeyNode) -> (text: String, commit: String)? {
+        if let name = k.shortcut {
+            guard let l = view.lists[name], l.first >= 0, Int(l.first) < l.items.count else { return nil }
+            return (l.items[Int(l.first)], l.commits[Int(l.first)])
+        }
+        guard let up = k.actions["swipe-up"] else { return nil }
+        if up.hasPrefix("commit:") {
+            let text = String(up.dropFirst("commit:".count))
+            return (text, text.count == 1 ? "key" : "text")
+        }
+        // a command this keyboard has not is no text to type
+        return up.count == 1 ? (up, "key") : nil
+    }
+
+    // SceneBehavior.content: a letter's face, another typing key's character
+    private func bubbleText(_ k: KeyNode) -> String? {
+        guard settings.bubbles, view.scene?.preview != false, KeyPopups.bubbles(k) else { return nil }
+        if k.kind == "letter" { return k.label }
+        return SceneView.name(k).map { previewOf(k, $0) } ?? k.label
+    }
+
+    // TextKeyboard.previewOf: a mark as the engine types it, but an address's keys show what they commit (. not 。)
+    private func previewOf(_ k: KeyNode, _ text: String) -> String {
+        text.count != 1 || Self.addressRoles.contains(k.role ?? "") ? text : view.punctuation[text] ?? text
+    }
+
+    /// What PopupKeyboardUi.onTrigger gives, through the engine or past it.
+    private func type(_ text: String, commit: String) {
+        // T9Keyboard.chosen: a nine key's letter goes in as it is, after the first candidate; so does 笔画's, else a stroke
+        if view.lettersAreCodes, commit == "key", let c = text.first, text.count == 1, c.isASCII,
+           c.isLetter || c.isNumber {
+            view.typed(text)
+            return
+        }
+        switch KeyPopups.typed(text, commit: commit) {
+        case .nothing: NSLog("youmo scene: the popup's %@ does nothing yet", commit)
+        case let .key(k): view.tapped(k, nil)
+        case let .text(t): view.typed(t)
+        }
+        view.shiftUsed()
+    }
+
+    // MARK: bubbles and popups, over the keys and the bar
+
+    // PopupComponent.place: centred over the key, kept inside the keyboard, its foot on the key's
+    private func bubble(_ n: UInt32, _ k: KeyNode, _ text: String?) {
+        bubbleGone(n)
+        guard let text, !text.isEmpty, let t = view.sceneTheme?.theme else { return }
+        let b = k.bounds
+        guard case let .scene(bubble)? = view.ask({
+            scenePreview(theme: t, env: view.envJson, measurer: view.measurer, text: text, keyWidth: b.width, size: nil)
+        }) else { return }
+        let width = Double(view.bounds.width * density)
+        let left = min(max(b.centerX - bubble.width / 2, 0), max(0, width - bubble.width))
+        // an extension draws nothing above its view: a first row's bubble taller than the room over it comes down
+        let l = layer(bubble, left: left, top: max(b.bottom - bubble.height, -Double(view.roomAbove * density)))
+        bubbles[n] = l
+        quietly { view.popLayer.addSublayer(l) }
+    }
+
+    private func bubbleGone(_ n: UInt32) {
+        guard let l = bubbles.removeValue(forKey: n) else { return }
+        quietly { l.removeFromSuperlayer() }
+    }
+
+    // PopupComponent.showKeyboard with PopupKeyboardUi: the list's keys over the key, the first under the finger; a menu's
+    // in one row, the [start]th over the key
+    private func openPopup(_ n: UInt32, _ k: KeyNode, _ list: KeyList,
+                           menu: (start: UInt32, down: Bool, disabled: [Int32])? = nil) {
+        guard let t = view.sceneTheme?.theme else { return }
+        let s = Double(density)
+        let px = { (pt: Double) in (pt * s).rounded(.down) }
+        let outer = Box(left: 0, top: -Double(view.roomAbove) * s, right: Double(view.bounds.width) * s,
+                        bottom: Double(view.bounds.height) * s)
+        let count = UInt32(list.items.count)
+        let keyHeight = px(Self.keyHeight), lift = Int32(px(Self.lift))
+        // PopupComponent.explicitLabels: a key's mark as the engine types it (letters and digits are in no map)
+        let labels = zip(list.items, list.commits).map { t, c in c == "key" ? view.punctuation[t] ?? t : t }
+        let keys = PopupKeys(count: count, row: list.row, first: list.first, focus: list.focus, keyHeight: Int32(keyHeight),
+                             lift: lift, outer: Self.box(outer), trigger: Self.box(k.bounds))
+        guard case let .numbers(sizes)? = view.ask({
+            scenePopupKeys(theme: t, env: view.envJson, measurer: view.measurer, labels: labels,
+                           columns: menu == nil ? keys.columns() : Int32(count), room: outer.width,
+                           minWidth: px(Self.keyMinWidth), height: keyHeight)
+        }), sizes.count >= 3 else { return }
+        let open = menu.map {
+            PopupOpen.menu(count: count, cellWidth: sizes[0], cellHeight: sizes[1], lift: lift + Int32(sizes[1]), start: $0.start,
+                           down: $0.down, outer: Self.box(outer), trigger: Self.box(k.bounds), disabled: $0.disabled)
+        } ?? keys.open(keyWidth: sizes[0])
+        bubbleGone(n)
+        closePopup(n)
+        let p = OpenPopup(items: list.items, labels: labels, commits: list.commits, open: open, sizes: sizes)
+        // over another finger's bubble
+        p.layer.zPosition = 1
+        popups[n] = p
+        if !draw(p) { closePopup(n) }
+    }
+
+    @discardableResult
+    private func draw(_ p: OpenPopup) -> Bool {
+        guard let t = view.sceneTheme?.theme, case let .scene(keys)? = view.ask({
+            scenePopup(theme: t, env: view.envJson, measurer: view.measurer, labels: p.labels, rows: p.open.rows(),
+                       width: p.sizes[0], height: p.sizes[1], size: p.sizes[2], selected: p.open.picked())
+        }) else { return false }
+        let l = layer(keys, left: Double(p.open.left()), top: Double(p.open.top()))
+        quietly {
+            p.layer.sublayers = [l]
+            if p.layer.superlayer == nil { view.popLayer.addSublayer(p.layer) }
+        }
+        return true
+    }
+
+    private func closePopup(_ n: UInt32) {
+        guard let p = popups.removeValue(forKey: n) else { return }
+        quietly { p.layer.removeFromSuperlayer() }
+    }
+
+    private func layer(_ scene: Scene, left: Double, top: Double) -> CALayer {
+        let s = Double(density)
+        let l = CALayer()
+        l.frame = CGRect(x: left / s, y: top / s, width: scene.width / s, height: scene.height / s)
+        view.painter.add(scene.base, to: l, scale: s)
+        for k in scene.keys { view.painter.add(k.ops(pressed: false), to: l, scale: s) }
+        return l
+    }
+
+    private func quietly(_ f: () -> Void) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        f()
+        CATransaction.commit()
+    }
+}
+
+// a long press's keys or a menu as shown; the keys' width, height and text size
+private struct OpenPopup {
+    let layer = CALayer()
+    var items: [String]
+    var labels: [String]
+    var commits: [String]
+    var open: PopupOpen
+    var sizes: [Double]
+}

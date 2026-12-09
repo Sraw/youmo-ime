@@ -332,13 +332,17 @@ pub fn shown<'a>(im: &str, chosen: &'a Chosen, scheme: &str, password: bool) -> 
     let Some(custom) = custom.filter(|_| keyboard == ImKeyboard::Custom) else {
         return Shown { layout: built_in(im, keyboard, password), custom: None };
     };
-    let keyboard = match custom.family.as_str() {
+    let layout = built_in(im, typed_as(custom), password);
+    Shown { layout, custom: Some(custom).filter(|c| layout != Layout::Text || c.family == LETTERS) }
+}
+
+/// The app's keyboard a user's layout is typed as; one of its own groups as the 14 keys.
+pub fn typed_as(custom: &CustomChoice) -> ImKeyboard {
+    match custom.family.as_str() {
         LETTERS => ImKeyboard::Full,
         NINE => ImKeyboard::NineKeys,
         _ => grouped_as(custom).unwrap_or(ImKeyboard::Keys14),
-    };
-    let layout = built_in(im, keyboard, password);
-    Shown { layout, custom: Some(custom).filter(|c| layout != Layout::Text || c.family == LETTERS) }
+    }
 }
 
 fn built_in(im: &str, keyboard: ImKeyboard, password: bool) -> Layout {

@@ -9,9 +9,9 @@ import { NO_FILE } from '../main/ets/common/Files';
 import { FULL, NINE_KEYS, PINYIN_KEYBOARD } from '../main/ets/common/Layouts';
 import {
   CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, clearAsk, clearLearnedFor, clearMessage, clearRequest, clearsAll, clearStatus,
-  clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HAPTIC, LIGHT_THEME,
-  NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, SOUND, ThemeChoice, fuzzyOf,
-  themeChoices, USE_HABITS, Writer
+  clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME,
+  NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_UP, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
+  USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES
 } from '../main/ets/common/Settings';
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
 import { PHRASES } from '../main/ets/common/Phrases';
@@ -110,6 +110,16 @@ export class Process implements PrefsFiles, DataFiles {
     }));
   }
 
+  all(file: string, group: string | undefined): Map<string, preferences.ValueType> {
+    return new Map<string, preferences.ValueType>(this.copyOf(file, group));
+  }
+
+  change(file: string, group: string | undefined, puts: [string, preferences.ValueType][], removes: string[]): Promise<void> {
+    const copy = this.copyOf(file, group);
+    removes.forEach((key: string) => copy.delete(key));
+    return Promise.all(puts.map((w: [string, preferences.ValueType]) => this.put(file, group, w[0], w[1]))).then(() => {});
+  }
+
   find(grouped: boolean | undefined): Promise<void> {
     return Promise.resolve();
   }
@@ -147,8 +157,9 @@ export class Process implements PrefsFiles, DataFiles {
     this.disk.folder.delete(name);
   }
 
-  list(): string[] {
-    return Array.from(this.disk.folder.keys());
+  list(dir?: string): string[] {
+    return Array.from(this.disk.folder.keys()).filter((n: string) => dir === undefined || n.startsWith(`${dir}/`))
+      .map((n: string) => dir === undefined ? n : n.substring(dir.length + 1));
   }
 
   ready(): boolean {
@@ -231,7 +242,7 @@ export default function settingsTest() {
       expect(fixed.themeFor(true).value()).assertEqual('material#light');
     });
 
-    it('a_theme_or_variant_not_built_in_is_the_default', 0, () => {
+    it('a_built_in_themes_wrong_variant_is_the_default_and_another_name_is_kept_as_a_packs', 0, () => {
       const values = new Map<string, preferences.ValueType>();
       // AMOLED 黑 has no light variant
       values.set(LIGHT_THEME, 'amoled-black#light');
@@ -240,23 +251,27 @@ export default function settingsTest() {
       values.set(SOUND, ENABLED);
       const s = settingsOf(values);
       expect(s.lightTheme.value()).assertEqual('pixel#light');
-      expect(s.darkTheme.value()).assertEqual('pixel#dark');
+      expect(s.darkTheme.value()).assertEqual('nosuch#dark');
+      expect(s.darkTheme.pack).assertEqual('nosuch#dark');
+      expect(s.darkTheme.name).assertEqual('nosuch');
       expect(s.haptic).assertEqual(FOLLOWING_SYSTEM);
       expect(s.sound).assertEqual(ENABLED);
+      // 滑行输入 only by Android's word for it; 笔画筛选 is another's
+      expect(s.glide).assertFalse();
+      values.set(KEY_DRAWING, 'StrokeFilter');
+      expect(`${settingsOf(values).glide} ${settingsOf(values).drawing} ${settingsOf(values).strokeLift}`).assertEqual('false StrokeFilter Medium');
+      values.set(KEY_DRAWING, 'Glide');
+      expect(settingsOf(values).glide).assertTrue();
+      expect(`${s.longPressMs} ${s.swipeUp} ${s.swipeDown} ${s.spaceMoves}`).assertEqual('300 true true true');
+      values.set(LONG_PRESS_DELAY, 450);
+      values.set(SWIPE_UP, false);
+      values.set(SWIPE_DOWN, false);
+      values.set(SPACE_MOVES, false);
+      const keys = settingsOf(values);
+      expect(`${keys.longPressMs} ${keys.swipeUp} ${keys.swipeDown} ${keys.spaceMoves}`).assertEqual('450 false false false');
+      values.set(LONG_PRESS_DELAY, 9);
+      expect(settingsOf(values).longPressMs).assertEqual(300);
       expect(ThemeChoice.of('pixel', new ThemeChoice('material', false)).value()).assertEqual('material#light');
-    });
-
-    it('only_androids_built_in_themes_are_offered_and_retired_ones_are_the_default', 0, () => {
-      expect(themeChoices(true, false).some((c: ThemeChoice) => c.name === 'amoled-black')).assertFalse();
-      expect(themeChoices(false, true).map((c: ThemeChoice) => c.value()).join(','))
-        .assertEqual('pixel#dark,material#dark,amoled-black');
-      expect(themeChoices(true, true).length).assertEqual(5);
-      const values = new Map<string, preferences.ValueType>();
-      values.set(LIGHT_THEME, 'nord#light');
-      values.set(DARK_THEME, 'monokai#dark');
-      const s = settingsOf(values);
-      expect(s.lightTheme.value()).assertEqual('pixel#light');
-      expect(s.darkTheme.value()).assertEqual('pixel#dark');
     });
 
     it('a_one_variant_theme_is_stored_by_its_bare_name_as_android_and_read_either_way', 0, () => {
@@ -283,11 +298,19 @@ export default function settingsTest() {
       expect((fuzzyToggled(['V_U', 'Z_ZH'], 'V_U', false) ?? []).join(',')).assertEqual('Z_ZH');
     });
 
-    it('the_pinyin_keyboard_is_the_full_one_unless_the_nine_keys', 0, () => {
+    it('the_pinyin_keyboard_is_the_full_one_unless_another_is_chosen', 0, () => {
       const of = (v: string) => settingsOf(new Map<string, preferences.ValueType>([[PINYIN_KEYBOARD, v]])).pinyinKeyboard;
       expect(settingsOf(new Map<string, preferences.ValueType>()).pinyinKeyboard).assertEqual(FULL);
       expect(of(NINE_KEYS)).assertEqual(NINE_KEYS);
-      expect(of('Keys14')).assertEqual(FULL);
+      expect(`${of('Keys14')} ${of('ZhuyinNine')} ${of('Keys15')}`).assertEqual('Keys14 ZhuyinNine Full');
+    });
+
+    it('key_swipes_past_their_most_read_as_none', 0, () => {
+      const of = (v: string) => settingsOf(new Map<string, preferences.ValueType>([[KEY_SWIPES, v]])).keySwipes;
+      const own = '@1\tfirst-up\nfull/a.down\tswipe_select\n';
+      expect(of(own)).assertEqual(own);
+      const long = own + 'x'.repeat(MOST_KEY_SWIPES);
+      expect(of(long)).assertEqual('');
     });
 
     it('following_the_system_buzzes_and_clicks_only_where_its_switch_is_on', 0, () => {
@@ -374,7 +397,7 @@ export default function settingsTest() {
       appSide.instant = true;
       const app = new SettingsStore(appSide, Writer.APP, appSide, unseen());
       await app.migrate();
-      expect(disk.folder.get('custom_phrases.txt')).assertEqual('dz,1=北京');
+      expect(disk.folder.get('host/pinyin/customphrase')).assertEqual('dz,1=北京');
       const moved = disk.files.get('group.youmo/settings');
       expect(moved?.get(PHRASES)).assertEqual('');
       expect((moved?.get(PHRASES_GEN) as number) > 0).assertTrue();
@@ -419,7 +442,7 @@ export default function settingsTest() {
       appSide.flush();
       const kbSide = new Process(disk);
       const kb = new SettingsStore(kbSide, Writer.KEYBOARD, kbSide, unseen());
-      kbSide.unreadableData = ['custom_phrases.txt'];
+      kbSide.unreadableData = ['host/pinyin/customphrase'];
       const bad = kb.read();
       expect(bad.phrasesOk).assertFalse();
       // the preferences did read
@@ -453,7 +476,7 @@ export default function settingsTest() {
       const otherSide = new Process(disk);
       otherSide.instant = true;
       const other = new SettingsStore(otherSide, Writer.APP, otherSide, unseen());
-      otherSide.unreadableData = ['custom_phrases.txt'];
+      otherSide.unreadableData = ['host/pinyin/customphrase'];
       const unread = other.read();
       expect(unread.phrasesOk).assertFalse();
       expect(unread.phrasesGone).assertFalse();
@@ -465,7 +488,7 @@ export default function settingsTest() {
       otherSide.unreadableData = [];
       expect(other.read().phrases).assertEqual('a,1=甲');
       // removed from outside: still not readable at this read and the next, until started anew
-      disk.folder.delete('custom_phrases.txt');
+      disk.folder.delete('host/pinyin/customphrase');
       const afterSide = new Process(disk);
       afterSide.instant = true;
       const after = new SettingsStore(afterSide, Writer.APP, afterSide, unseen());
@@ -485,7 +508,7 @@ export default function settingsTest() {
         refused = true;
       });
       expect(refused).assertTrue();
-      expect(disk.folder.get('custom_phrases.txt')).assertEqual('b,1=乙');
+      expect(disk.folder.get('host/pinyin/customphrase')).assertEqual('b,1=乙');
       done();
     });
 
@@ -614,6 +637,41 @@ export default function settingsTest() {
         expect(s.clearDone).assertEqual('r1');
         expect(disk.files.get('group.youmo/settings-ime')?.get(CLEAR_DONE)).assertEqual('r1');
       }
+      done();
+    });
+
+    it('the_keyboards_own_switch_reads_without_the_apps_file_and_begins_nothing_anew', 0, async (done: Function) => {
+      const disk = new Disk();
+      disk.files.set('group.youmo/settings', new Map<string, preferences.ValueType>([['written', true]]));
+      disk.files.set('group.youmo/settings-ime', new Map<string, preferences.ValueType>([['written', true], [HANDWRITING_OPEN, new Settings().handwritingKept(true)], [CLEAR_DONE, 'r1']]));
+      const side = new Process(disk);
+      side.instant = true;
+      side.unreadable = ['settings'];
+      const ime = new SettingsStore(side, Writer.KEYBOARD, side, unseen());
+      let s = settingsAfter(new Settings(), ime.read());
+      expect(s.handwriting && !s.appOk).assertTrue();
+      // neither: as last read, and however often, the keyboard's file is not taken for lost
+      side.unreadable = ['settings', 'settings-ime'];
+      let refused = 0;
+      for (let i = 0; i < 5; i++) {
+        s = settingsAfter(s, ime.read());
+        expect(s.handwriting).assertTrue();
+        await ime.put(HANDWRITING_OPEN, false).catch(() => refused++);
+      }
+      expect(refused).assertEqual(5);
+      side.unreadable = [];
+      s = settingsAfter(s, ime.read());
+      expect(s.handwriting && s.appOk).assertTrue();
+      expect(disk.files.get('group.youmo/settings-ime')?.get(CLEAR_DONE)).assertEqual('r1');
+      // the keyboard's alone reads empty: as it was, and off once that is for good
+      disk.files.set('group.youmo/settings-ime', new Map<string, preferences.ValueType>());
+      side.getter('settings-ime', 'group.youmo', true);
+      const on: boolean[] = [];
+      for (let i = 0; i < 3; i++) {
+        s = settingsAfter(s, ime.read());
+        on.push(s.handwriting);
+      }
+      expect(on.join()).assertEqual('true,true,false');
       done();
     });
 
@@ -775,6 +833,31 @@ export default function settingsTest() {
       // once it is, one that reads empty did not load
       const empty = new Process(new Disk());
       expect(new SettingsStore(empty, Writer.APP, empty, new SeenFiles(own)).read().appOk).assertFalse();
+    });
+
+    it('a_backup_has_the_keyboards_handwriting_and_a_restores_holds_till_it_is_turned_again', 0, () => {
+      const disk = new Disk();
+      const store = (writer: Writer): SettingsStore => {
+        const p = new Process(disk);
+        p.instant = true;
+        return new SettingsStore(p, writer, p, new SeenFiles(p));
+      };
+      const app = store(Writer.APP);
+      const keyboard = store(Writer.KEYBOARD);
+      const turn = (on: boolean) => keyboard.put(HANDWRITING_OPEN, keyboard.read().handwritingKept(on));
+      app.put(FUZZY, '[]');
+      expect(app.appValues()?.has(HANDWRITING_OPEN)).assertFalse();
+      turn(true);
+      expect(app.appValues()?.get(HANDWRITING_OPEN)).assertEqual(true);
+      app.change([[HANDWRITING_OPEN, false]], []);
+      expect(keyboard.read().handwriting).assertFalse();
+      turn(true);
+      expect(keyboard.read().handwriting).assertTrue();
+      // another setting's change leaves it
+      app.change([[FUZZY, '[]']], []);
+      expect(keyboard.read().handwriting).assertTrue();
+      app.change([], [HANDWRITING_OPEN]);
+      expect(keyboard.read().handwriting).assertFalse();
     });
 
     it('a_request_whose_done_mark_was_lost_with_the_keyboards_file_clears_nothing', 0, () => {

@@ -1,0 +1,326 @@
+//! 主题 for ArkTS: youmo-themes with the system's images, fonts and cipher called back on the caller's thread (a
+//! taskpool's: N-API calls a function on no other). Failures are thrown in the user's words.
+
+use napi_derive_ohos::napi;
+use napi_ohos::bindgen_prelude::{Function, Uint8Array};
+use napi_ohos::{Error, Result, Status};
+use std::collections::BTreeMap;
+use std::path::Path;
+use std::sync::{Mutex, PoisonError};
+use youmo_scene::skin::files::{SOGOU_IV, SOGOU_KEY};
+use youmo_scene::skin::pixels::Pixels;
+use youmo_themes as t;
+use youmo_themes::guard::{self, Guard};
+
+const SHOWS: t::said::Shows =
+    t::said::Shows { keyboard: "这一版", picture: true, sounds: false, pet: false, effects: false };
+
+fn thrown(said: String) -> Error {
+    Error::new(Status::GenericFailure, said)
+}
+
+fn io(e: std::io::Error) -> Error {
+    thrown(t::said::io(&e))
+}
+
+#[napi(object)]
+pub struct ThemePack {
+    /// its directory's name, a setting's `user:<id>`
+    pub id: String,
+    pub name: String,
+    pub light: bool,
+    pub dark: bool,
+    /// its theme.xml's time in ms: a reimport is another
+    pub stamp: f64,
+    pub info: String,
+    pub preview: Option<String>,
+}
+
+/// `unread`: the directories of those that do not read or lack a file, left as they are.
+#[napi(object)]
+pub struct ThemePacks {
+    pub packs: Vec<ThemePack>,
+    pub unread: Vec<String>,
+}
+
+/// A theme checked in `dir`, to be placed (`placeTheme`) or given up (`giveUpTheme`).
+#[napi(object)]
+pub struct ThemeOpened {
+    pub dir: String,
+    pub name: String,
+    pub said: String,
+    pub preview: Option<String>,
+    pub from_skin: bool,
+    /// boards that may become the user's layouts (一起导入)
+    pub layouts: bool,
+}
+
+/// A board of a theme made a user's layout; `hash` to be kept for the next import's `ThemeLayouts.made`.
+#[napi(object)]
+pub struct ThemeLayoutMade {
+    pub id: String,
+    pub name: String,
+    pub text: String,
+    pub hash: String,
+}
+
+/// The user's layouts there: their texts by id, and the hashes of those made of themes before.
+#[napi(object)]
+pub struct ThemeLayouts {
+    pub texts: BTreeMap<String, String>,
+    pub made: BTreeMap<String, String>,
+}
+
+#[napi(object)]
+pub struct ThemeFileNames {
+    pub images: Vec<String>,
+    pub fonts: Vec<String>,
+}
+
+#[napi(object)]
+pub struct ThemeImageSize {
+    pub width: u32,
+    pub height: u32,
+}
+
+/// `pixels`: BGRA, rows without padding.
+#[napi(object)]
+pub struct ThemePixels {
+    pub width: i32,
+    pub height: i32,
+    pub premultiplied: bool,
+    pub pixels: Uint8Array,
+}
+
+/// The system's part of an import, each null or false where it does not read.
+#[napi(object, object_to_js = false)]
+pub struct ThemeCodec<'a> {
+    pub image_size: Function<'a, String, Option<ThemeImageSize>>,
+    pub font_reads: Function<'a, String, bool>,
+    /// The image's bytes, and the most pixels it may have.
+    pub pixels: Function<'a, (Uint8Array, f64), Option<ThemePixels>>,
+    /// Key, IV and what AES-256-CBC (PKCS#7) sealed.
+    pub aes_cbc: Function<'a, (Uint8Array, Uint8Array, Uint8Array), Option<Uint8Array>>,
+}
+
+struct Codec<'a>(ThemeCodec<'a>);
+
+fn hex(s: &str) -> Vec<u8> {
+    (0..s.len() / 2).map(|i| u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap_or(0)).collect()
+}
+
+impl t::Codec for Codec<'_> {
+    fn image_size(&self, file: &Path) -> Option<(u32, u32)> {
+        let s = self.0.image_size.call(file.to_string_lossy().into_owned()).ok()??;
+        Some((s.width, s.height))
+    }
+
+    fn font_reads(&self, file: &Path) -> bool {
+        self.0.font_reads.call(file.to_string_lossy().into_owned()).unwrap_or(false)
+    }
+
+    fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels> {
+        let p = self.0.pixels.call((bytes.to_vec().into(), most as f64)).ok()??;
+        let argb = p.pixels.as_ref().as_chunks::<4>().0.iter().map(|&[b, g, r, a]| {
+            let plain = |c: u8| match a {
+                0 => 0,
+                255 => c,
+                a if p.premultiplied => ((u32::from(c) * 255 + u32::from(a) / 2) / u32::from(a)).min(255) as u8,
+                _ => c,
+            };
+            i32::from_be_bytes([a, plain(r), plain(g), plain(b)])
+        });
+        Some(Pixels { width: p.width, height: p.height, argb: argb.collect() })
+    }
+
+    fn unseal(&self, sealed: &[u8]) -> Option<Vec<u8>> {
+        let args = (hex(SOGOU_KEY).into(), hex(SOGOU_IV).into(), sealed.to_vec().into());
+        Some(self.0.aes_cbc.call(args).ok()??.to_vec())
+    }
+}
+
+fn layouts(l: ThemeLayouts) -> t::Layouts {
+    t::Layouts { texts: l.texts, made: l.made }
+}
+
+/// The file at `path` the user calls `name`, unpacked into a new directory under `themes` and checked. `builtIn`: one
+/// of the app's own packs, which has a built-in's name. `userLayouts`: the boards may become the user's layouts.
+#[napi(catch_unwind)]
+pub fn open_theme(
+    path: String,
+    name: String,
+    themes: String,
+    built_in: bool,
+    user_layouts: ThemeLayouts,
+    codec: ThemeCodec<'_>,
+) -> Result<ThemeOpened> {
+    let l = layouts(user_layouts);
+    let how = t::Import { layouts: Some(&l), built_in };
+    let o = t::open_here(Path::new(&path), &name, Path::new(&themes), how, &Codec(codec))
+        .map_err(|r| thrown(t::said::refused(&r, &name)))?;
+    Ok(ThemeOpened {
+        said: t::said::confirm(&o, &SHOWS),
+        dir: o.dir.to_string_lossy().into_owned(),
+        name: o.name,
+        preview: o.preview,
+        from_skin: o.notes.is_some(),
+        layouts: !o.made.is_empty(),
+    })
+}
+
+/// The theme opened in `dir` put in place, as `id` or else its name's; with `list`, its boards for the app to save as
+/// the user's layouts. One at a time with `sweepThemes` and `deleteTheme`.
+#[napi(catch_unwind)]
+pub fn place_theme(
+    dir: String,
+    themes: String,
+    id: Option<String>,
+    list: bool,
+    user_layouts: ThemeLayouts,
+) -> Result<Vec<ThemeLayoutMade>> {
+    let l = layouts(user_layouts);
+    let (_, made) = t::place(Path::new(&themes), Path::new(&dir), id.as_deref(), list.then_some(&l)).map_err(io)?;
+    Ok(made.into_iter().map(|m| ThemeLayoutMade { id: m.id, name: m.name, text: m.text, hash: m.hash }).collect())
+}
+
+/// What `openTheme` left in `dir`, not taken.
+#[napi(catch_unwind)]
+pub fn give_up_theme(themes: String, dir: String) {
+    t::give_up(Path::new(&themes), Path::new(&dir));
+}
+
+/// What a killed import or unpacking left put right: once a process, before it opens, places or deletes any.
+#[napi(catch_unwind)]
+pub fn sweep_themes(themes: String) -> Result<()> {
+    t::sweep(Path::new(&themes)).map_err(io)
+}
+
+#[napi(catch_unwind)]
+pub fn list_themes(themes: String) -> Result<ThemePacks> {
+    let all = t::list(Path::new(&themes)).map_err(io)?;
+    let (packs, unread): (Vec<_>, Vec<_>) = all.into_iter().partition(|l| l.readable);
+    let pack = |p: t::Listed| ThemePack {
+        id: p.id,
+        name: p.name,
+        light: p.light,
+        dark: p.dark,
+        stamp: p.stamp as f64,
+        info: p.info,
+        preview: p.preview,
+    };
+    Ok(ThemePacks { packs: packs.into_iter().map(pack).collect(), unread: unread.into_iter().map(|l| l.id).collect() })
+}
+
+#[napi(catch_unwind)]
+pub fn delete_theme(themes: String, id: String) -> Result<()> {
+    t::delete(Path::new(&themes), &id).map_err(io)
+}
+
+/// The theme in `dir` as a `.theme` at `out`; on failure `out` is gone.
+#[napi(catch_unwind)]
+pub fn export_theme(dir: String, out: String) -> Result<()> {
+    t::export(Path::new(&dir), Path::new(&out)).map_err(io)
+}
+
+/// What the system must open before the theme staged in `dir` is restored; null where it does not read.
+#[napi(catch_unwind)]
+pub fn theme_file_names(dir: String) -> Option<ThemeFileNames> {
+    t::file_names(Path::new(&dir)).map(|f| ThemeFileNames { images: f.images, fonts: f.fonts })
+}
+
+#[napi(object)]
+pub struct ThemeVersions {
+    pub name: String,
+    pub light: bool,
+    pub dark: bool,
+}
+
+/// The name and versions of the theme.xml `text`; null where it does not read.
+#[napi(catch_unwind)]
+pub fn theme_versions(text: String) -> Option<ThemeVersions> {
+    t::versions(&text).map(|(name, light, dark)| ThemeVersions { name, light, dark })
+}
+
+/// The settings follow_system_dark_mode, light_mode_theme, dark_mode_theme and normal_mode_theme; none: not set.
+#[napi(object)]
+pub struct ThemeSlots {
+    pub follow: Option<bool>,
+    pub light: Option<String>,
+    pub dark: Option<String>,
+    pub normal: Option<String>,
+}
+
+/// The theme the keyboard draws: `name` as the setting names it without its version (`user:<id>`, a built-in's id),
+/// `dir` its pack's ('' for one the engine has), `key` that pack as it is now ('' for none).
+#[napi(object)]
+pub struct ThemeShown {
+    pub name: String,
+    pub dark: bool,
+    pub dir: String,
+    pub key: String,
+}
+
+/// The theme the settings show in the system's light or dark, in the data directory `home`: not one that is not
+/// there, does not read, or ended the keyboard twice (`stoppedThemes`).
+#[napi(catch_unwind)]
+pub fn theme_shown(home: String, slots: ThemeSlots, system_dark: bool) -> ThemeShown {
+    let slots = t::Slots { follow: slots.follow, light: slots.light, dark: slots.dark, normal: slots.normal };
+    let s = crate::theme_shown::shown(Path::new(&home), &slots, system_dark);
+    ThemeShown { name: s.name, dark: s.dark, dir: s.dir, key: s.key }
+}
+
+/// The keys of the themes the keyboard ended drawing, twice in a row each: not shown until `settleThemes`.
+#[napi(catch_unwind)]
+pub fn stopped_themes(home: String) -> Vec<String> {
+    guard::stopped(Path::new(&home), guard::KEYBOARD)
+}
+
+/// The user was told of `keys`.
+#[napi(catch_unwind)]
+pub fn settle_themes(home: String, keys: Vec<String>) -> Result<()> {
+    guard::settle(Path::new(&home), guard::KEYBOARD, &keys).map_err(io)
+}
+
+/// The theme a key is of, as a setting names it.
+#[napi(catch_unwind)]
+pub fn theme_key_name(key: String) -> String {
+    guard::name_of(&key).to_string()
+}
+
+/// The keyboard's alone, made once its data directory `home` is found: a mark it finds there is of a keyboard that
+/// ended drawing (in the app it would be of one drawing now).
+#[napi]
+pub struct ThemeGuard {
+    guard: Mutex<Guard>,
+}
+
+#[napi]
+impl ThemeGuard {
+    #[napi(constructor)]
+    pub fn new(home: String) -> Self {
+        ThemeGuard { guard: Mutex::new(Guard::new(Path::new(&home), guard::KEYBOARD, guard::KEYBOARD_MOST)) }
+    }
+
+    fn held<T>(&self, f: impl FnOnce(&mut Guard) -> T) -> T {
+        f(&mut self.guard.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+
+    /// Before any file of the pack `key` is read, the screen turned or not; whether its first frame is to be waited
+    /// for, then `drew`.
+    #[napi]
+    pub fn begin(&self, key: String, landscape: bool) -> bool {
+        self.held(|g| g.begin(&key, landscape))
+    }
+
+    /// What was begun is on the screen.
+    #[napi]
+    pub fn drew(&self) {
+        self.held(Guard::drew);
+    }
+
+    /// Hidden, or another shown, before that; whether one was begun.
+    #[napi]
+    pub fn hidden(&self) -> bool {
+        self.held(Guard::hidden)
+    }
+}

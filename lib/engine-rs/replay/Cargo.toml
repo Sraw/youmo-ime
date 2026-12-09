@@ -1,6 +1,6 @@
 [package]
 name = "youmo-replay"
-description = "The core's dump scripts (engine, host, scene) replayed from a library, so every binding's test build runs the same ones"
+description = "The core's dump scripts (engine, host, scene, editing, touch, bar) replayed from a library, so every binding's test build runs the same ones"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+youmo-board = { path = "../board" }
 youmo-engine = { path = "../core" }
 youmo-host = { path = "../host" }
 youmo-scene = { path = "../scene" }

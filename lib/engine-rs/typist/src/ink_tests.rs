@@ -69,8 +69,8 @@ fn run(t: &mut Typist, field: &mut Field, f: &[&str]) {
             let left = t.key(Key::Backspace, learning).unwrap();
             Reply { commit: opened.commit + &read + &left.commit, ..left }
         }
-        "pick" => t.pick(f[1].parse().unwrap(), learning).unwrap(),
-        "at" => t.pick_at(f[1].parse().unwrap(), learning).unwrap(),
+        "pick" => t.pick_nth(f[1].parse().unwrap(), learning).unwrap(),
+        "at" => t.pick_nth_of_all(f[1].parse().unwrap(), learning).unwrap(),
         "moved" | "field" => {
             let r = t.reset().unwrap();
             let started = f[0] == "field";
@@ -104,6 +104,14 @@ fn ink_types_as_the_kotlin_host() {
     std::fs::write(&data, stored_zip(&[&[("manifest.json", b"{}".as_slice())], files.as_slice()].concat())).unwrap();
     let mut t = Typist::open(&data, None, ZONE, NOW).unwrap();
     let mut field = Field::default();
+    // the cursor moved: what is written goes in, what is typed does not
+    let first =
+        input.lines().map(|l| l.split('\t').collect::<Vec<_>>()).find(|f| f[0] == "ink" && f.len() > 4).unwrap();
+    let written = t.ink(1, reading(&first[3..]), true).unwrap().unwrap().preedit;
+    assert_eq!((t.end_input().unwrap().commit, written.is_empty()), (written, false));
+    t.key(Key::Char('a'), true).unwrap();
+    assert_eq!(t.end_input().unwrap().commit, "");
+    t = Typist::open(&data, None, ZONE, NOW).unwrap();
     for (n, (line, want)) in input.split_terminator('\n').zip(expected.split_terminator('\n')).enumerate() {
         let f: Vec<&str> = line.split('\t').collect();
         let said = match f[0] {

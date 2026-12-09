@@ -102,7 +102,7 @@ export interface MailFiles {
   path(name: string): string;
   remove(name: string): void;
   // every file's name
-  list(): string[];
+  list(dir?: string): string[];
 }
 
 export type MailPut = (key: string, value: string | number) => Promise<void>;

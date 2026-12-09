@@ -1,9 +1,27 @@
 //! The HarmonyOS field edited through youmo-board's session: each call gives the writes for ArkTS to make with IME Kit,
 //! which applies them after the call returns, so where they leave the cursor is the session's to reckon. Plain Rust, so
 //! the host's tests run it (`ohos` exports it).
+//!
+//! A write may be refused, whole or in part (a field full, one of digits), and nothing says so: the field only does not
+//! tell it. Till it is confirmed, told or read there, what is before and after the cursor may be the user's own. So:
+//! - nothing is deleted but what is confirmed and read to be what is meant; ⌫ takes the one character its user asks for,
+//!   清除 and ⌫'s swipe what their user asks for, read at once (`clears.rs`), and 恢复 puts back nothing while a write is
+//!   not told;
+//! - the cursor steps over nothing but a closer confirmed to follow it, and back into a pair only once the pair is. A key
+//!   sooner than that goes into the pair by its place, only where nothing follows it: refused, that place is past the
+//!   field's end, its cursor already there. Elsewhere it goes after the pair;
+//! - where this leaves a key nothing else to do, it is typed as it is; a word that changes waits for the field first
+//!   (`owed.rs`), and what ⌫ takes of such a word is no deletion 恢复 puts back.
+use youmo_board::cleared_text::ClearedText;
 use youmo_board::editor::Editor;
 use youmo_board::field::{EditorTraits, ReturnAction, on_return};
 use youmo_board::session::{CursorUpdate, EditingSession};
+
+#[path = "owed.rs"]
+mod owed;
+#[path = "pairs.rs"]
+mod pairs;
+pub use pairs::Asks;
 
 /// A field may tell several moves as one, so a place passed twice can stay predicted; moves are told at once, so after
 /// this only where the cursor stays is still the edits', not a user's move back to a place passed.
@@ -21,27 +39,35 @@ const KEPT_CHARS: usize = 128;
 /// A correction and its space, what the engine may take back.
 const SURE_CHARS: usize = 12;
 
+/// In UTF-16 units, as a long text is cut: on the emulator insertTextSync took 100 000 汉字 and threw at 131 072.
+const INSERT_MAX: usize = 50_000;
+
 /// One write, in order: `insert` [text] at the cursor or over the selection, `delete` [count] as deleteForwardSync
-/// counts (the selection, when there is one), `action` the field's Return action [count].
+/// counts (the selection, when there is one), `delete-after` [count] after the cursor, `move` it [count] on, `select`
+/// from [count] to [to], `action` the field's Return action [count].
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FieldEdit {
     pub kind: String,
     pub text: String,
     pub count: i32,
+    /// A selection's end, `count` its start.
+    pub to: i32,
 }
 
 fn edit(kind: &str, text: String, count: i32) -> FieldEdit {
-    FieldEdit { kind: kind.into(), text, count }
+    FieldEdit { kind: kind.into(), text, count, to: 0 }
 }
 
 /// The session's writes, kept for ArkTS. The field's text is not read through it: what a deletion takes is measured
 /// before the session is told ([deletion]).
 #[derive(Default)]
-struct Writes {
+pub(crate) struct Writes {
     made: Vec<FieldEdit>,
     /// What deleteForwardSync takes for the deletion being made.
-    count: i32,
+    pub(crate) count: i32,
+    /// While a pair is typed: the text before the cursor and after it, None where not known.
+    around: Option<(Vec<u16>, Option<Vec<u16>>)>,
 }
 
 impl Editor for Writes {
@@ -59,23 +85,30 @@ impl Editor for Writes {
         true
     }
 
-    fn delete_surrounding_text(&mut self, _: i32, _: i32, _: bool) {
-        self.made.push(edit("delete", String::new(), self.count));
+    fn delete_surrounding_text(&mut self, before: i32, _: i32, _: bool) {
+        self.made.push(edit(if before > 0 { "delete" } else { "delete-after" }, String::new(), self.count));
     }
 
-    fn text_before_cursor(&mut self, _: i32) -> Option<Vec<u16>> {
-        None
+    fn text_before_cursor(&mut self, n: i32) -> Option<Vec<u16>> {
+        let (before, _) = self.around.as_ref()?;
+        Some(before[before.len().saturating_sub(n as usize)..].to_vec())
     }
 
-    fn text_after_cursor(&mut self, _: i32) -> Option<Vec<u16>> {
-        None
+    fn text_after_cursor(&mut self, n: i32) -> Option<Vec<u16>> {
+        let (_, after) = self.around.as_ref()?;
+        after.as_ref().map(|a| a[..a.len().min(n as usize)].to_vec())
     }
 
     // nothing here composes: an app is not told preview text (onChange's value lacks it), so its 发送 would lose the word
     fn set_composing_text(&mut self, _: &[u16], _: i32) {}
 
-    // nothing here selects yet
-    fn set_selection(&mut self, _: i32, _: i32) {}
+    fn set_selection(&mut self, start: i32, end: i32) {
+        if self.around.is_some() {
+            // over a closer; one into the pair just put in is not made ([Editing::opened])
+            return self.made.push(edit("move", String::new(), 1));
+        }
+        self.made.push(FieldEdit { to: end, ..edit("select", String::new(), start) });
+    }
 
     fn finish_composing_text(&mut self) {}
 
@@ -94,7 +127,7 @@ pub struct Read<'a> {
 }
 
 pub struct Editing {
-    session: EditingSession<Writes>,
+    pub(crate) session: EditingSession<Writes>,
     /// Whether the field's cursor was read, or an edit made without it.
     placed: bool,
     /// The last edit, or the last the field told after it ([Editing::told]).
@@ -102,8 +135,11 @@ pub struct Editing {
     told: bool,
     /// Where the field last told its cursor.
     told_at: i32,
+    /// It told again the place it had told, where every write leaves it: as ArkUI's text area does (measured) for
+    /// a deletion and an insertion as long, which are then made, though the places passed stay predicted.
+    back_there: bool,
     /// An edit was given up as never told: the field may have refused it (a field full), till it tells its cursor.
-    unheard: bool,
+    pub(crate) unheard: bool,
     let_go: bool,
     /// When something was last deleted, and the furthest the cursor was before that since the field last told every
     /// write: past it, a place read is no place passed on the way.
@@ -111,25 +147,57 @@ pub struct Editing {
     peak: i32,
     /// What was written here just before the cursor, nothing between: the field read right after a write gives the
     /// text from before it.
-    own: String,
+    pub(crate) own: String,
     /// English's word being typed, the text just before the cursor.
     word: String,
+    /// [Editing::word] is still what the field has, this to take its place.
+    owed: Option<owed::Owed>,
+    /// ⌫'s swipe selects: the cursor was sure as it began.
+    pub(crate) selects: bool,
+    pub(crate) selecting: crate::swipe_selects::Selecting,
+    /// The space's slide: when, from where and which way.
+    slide: Option<(i64, i32, i32)>,
+    slid: bool,
+    /// What 恢复 puts back.
+    pub(crate) cleared: ClearedText<()>,
+    /// The field as the swipe over it began.
+    pub(crate) began: Option<crate::swipe_selects::Began>,
+    pub(crate) refused: bool,
+    /// The innermost pair, the cursor still past it.
+    put: Option<pairs::Put>,
+    /// Where the step into the innermost pair left the cursor, not told yet; told, its closer is sure to follow the
+    /// cursor, whatever becomes of what is typed in it.
+    stepped: Option<i32>,
+    inside: bool,
 }
 
 impl Default for Editing {
     fn default() -> Self {
         Editing {
-            session: EditingSession::new(Writes::default()),
+            // ArkTS makes the writes, so nothing is gained by a pause between them here
+            session: EditingSession::with(Writes::default(), INSERT_MAX, Box::new(|_| {})),
             placed: false,
             since: 0,
             told: false,
             told_at: -1,
+            back_there: false,
             unheard: false,
             let_go: false,
             deleted: i64::MIN / 2,
             peak: -1,
             own: String::new(),
             word: String::new(),
+            owed: None,
+            selects: false,
+            selecting: <_>::default(),
+            slide: None,
+            slid: false,
+            cleared: ClearedText::default(),
+            began: None,
+            refused: false,
+            put: None,
+            stepped: None,
+            inside: false,
         }
     }
 }
@@ -150,12 +218,17 @@ impl Editing {
 
     /// Another field, or a write that threw, the cursor not known: the first it tells is no edit's, at 0 too.
     pub fn start(&mut self) {
+        self.stop_swipes();
         self.session.selection.reset_to(-1, -1);
         self.session.reset_composing_state();
         self.placed = false;
         self.unheard = false;
         self.own.clear();
         self.word.clear();
+        self.slide = None;
+        self.cleared.forget();
+        self.owed = None;
+        self.forget_pairs();
     }
 
     /// False before the first edit, for which the cursor is read whatever was told: that may be the last field's, late.
@@ -201,12 +274,26 @@ impl Editing {
     /// it thinks is there ([holds](Self::holds) says no).
     pub fn reply(&mut self, commit: &str, delete: i32, word: &str, typed: &str, read: Read) -> Vec<FieldEdit> {
         self.let_go = false;
+        if self.owed.is_some() || delete > 0 || format!("{commit}{word}") != self.word {
+            let owed = self.owed.take();
+            self.begin();
+            self.cleared.edited();
+            self.owed = owed;
+        }
+        self.change_to(commit, delete, word, typed, read);
+        self.made()
+    }
+
+    fn change_to(&mut self, commit: &str, delete: i32, word: &str, typed: &str, read: Read) {
+        self.let_go = false;
+        if let Some(owed) = self.owed.take() {
+            return self.owe_more(owed, commit, delete, word, read);
+        }
         let text = format!("{commit}{word}");
         if delete <= 0 && text == self.word {
             self.word = word.to_string();
-            return Vec::new();
+            return;
         }
-        self.begin();
         let (kept, gone) = self.change(&text, delete);
         let last = std::mem::replace(&mut self.word, word.to_string());
         let there = if gone > 0 { self.known(gone, read).filter(|b| self.ends(b, &last, gone)) } else { None };
@@ -226,6 +313,9 @@ impl Editing {
             let waiting = !self.settled() && !self.unheard && delete <= 0;
             self.let_go = !waiting || last.strip_suffix(|_: char| true) != Some(&text);
             self.delete_one(read.before);
+        } else if delete <= 0 && commit.is_empty() && !last.is_empty() && self.waits() {
+            self.word = last;
+            self.owe(commit, word);
         } else {
             self.let_go = true;
             self.insert(typed);
@@ -233,13 +323,15 @@ impl Editing {
         if self.let_go {
             self.word.clear();
         }
-        self.made()
     }
 
     /// Before a key that may have the engine change what it put in: whether that is known to be there. Else it is not
     /// given the key, as it would learn from a change not made.
     pub fn sure(&mut self, read: Read) -> bool {
         self.expire();
+        if self.owed.is_some() && self.waits() {
+            return true;
+        }
         let word = self.word.chars().count();
         let n = if word == 0 { SURE_CHARS.min(self.own.chars().count()) } else { word } as i32;
         let told = self.settled() && !self.unheard;
@@ -260,10 +352,12 @@ impl Editing {
 
     /// The word being typed left in the field as it is, its typing over.
     pub fn leave(&mut self) {
-        self.word.clear();
+        if !self.owed_stays() {
+            self.word.clear();
+        }
     }
 
-    fn insert(&mut self, text: &str) {
+    pub(crate) fn insert(&mut self, text: &str) {
         if !text.is_empty() {
             if !self.session.selection.latest().is_empty() {
                 self.going();
@@ -299,11 +393,45 @@ impl Editing {
         self.made()
     }
 
+    /// Whether the places reckoned here are the field's, its cursor read as [at]; one the user moved untold is taken over.
+    pub(crate) fn cursor_sure(&mut self, at: Option<i32>) -> bool {
+        self.expire();
+        let last = self.session.selection.latest();
+        let Some(at) = at.filter(|&at| at >= 0) else { return false };
+        let agrees = at == last.start || at == last.end;
+        let late = last.start > self.peak || (self.session.clock)() - self.deleted > READ_LATE_MS;
+        let sure = if self.settled() && !self.unheard { true } else { agrees && late };
+        if sure && !agrees {
+            self.session.selection.reset_to(at, at);
+            self.own.clear();
+        }
+        sure
+    }
+
+    /// The keyboard itself moves the cursor, [way] left or up negative.
+    pub fn sliding(&mut self, way: i32) {
+        self.stop_swipes();
+        let now = (self.session.clock)();
+        let from = match self.slide {
+            Some((at, from, was)) if now - at <= TOLD_WITHIN_MS && (was < 0) == (way < 0) => from,
+            _ => self.session.selection.latest().start,
+        };
+        self.slide = Some((now, from, way));
+        // the next write reads where that left it
+        self.placed = false;
+    }
+
+    /// The last [moved](Self::moved) was the keyboard's own slide: what is typed since stays.
+    pub fn slid(&self) -> bool {
+        self.slid
+    }
+
     /// Return: the field's [action], a new line where it has none (as Android's Enter gives a multi-line field).
     pub fn enter(&mut self, action: Option<i32>) -> Vec<FieldEdit> {
         match on_return(&EditorTraits { ime_action: action, ..Default::default() }) {
             ReturnAction::SendEnter => self.write("\n"),
             ReturnAction::PerformEditorAction(id) => {
+                self.stop_swipes();
                 self.own.clear();
                 vec![edit("action", String::new(), id)]
             }
@@ -316,33 +444,64 @@ impl Editing {
         self.since = (self.session.clock)();
         self.told = true;
         self.told_at = begin;
+        let selection = &self.session.selection;
+        self.back_there = selection.current.range_equals(begin, end) && selection.latest().range_equals(begin, end);
         self.unheard = false;
         self.session.editor.made.clear();
-        // no write of these selects: the word being typed is then the field's own
+        // a place it told already too: a field may tell one twice
+        let waited = selection.predicts(begin, end) || selection.current.range_equals(begin, end);
+        self.slid = begin == end
+            && !waited
+            && self.slide.is_some_and(|(at, from, way)| {
+                self.since - at <= TOLD_WITHIN_MS && from >= 0 && begin != from && (begin < from) == (way < 0)
+            });
+        if self.slid {
+            if self.settled() {
+                self.session.selection.reset_to(begin, begin);
+                self.own.clear();
+            }
+            self.forget_pairs();
+            return false;
+        }
+        // nothing selects while a word is typed: that is then the field's own
         let selected = begin != end && !self.word.is_empty();
         let moved =
             self.session.on_cursor_update(begin.min(end), begin.max(end), -1, -1) != CursorUpdate::None || selected;
+        self.step_told(begin);
         if moved {
+            self.stop_swipes();
+            self.owed = None;
             self.own.clear();
             self.word.clear();
+            self.cleared.moved();
         }
         moved
     }
 
-    fn begin(&mut self) {
+    pub(crate) fn begin(&mut self) {
+        self.stop_swipes();
+        self.go_on();
+    }
+
+    /// As [begin](Self::begin), a swipe over the field going on.
+    pub(crate) fn go_on(&mut self) {
         self.expire();
         let now = (self.session.clock)();
         self.since = now;
         self.told = false;
         self.placed = true;
+        if self.put.is_some() {
+            self.forget_pairs();
+        }
         // a panic's, half made
         self.session.editor.made.clear();
         if self.session.selection.latest().start < 0 {
             self.session.selection.reset_to(0, 0);
         }
+        self.pay_unsure();
     }
 
-    fn expire(&mut self) {
+    pub(crate) fn expire(&mut self) {
         let s = &mut self.session;
         let within = if self.told { TOLD_WITHIN_MS } else { HELD_UP_MS };
         if !s.selection.settled() && (s.clock)() - self.since > within {
@@ -367,7 +526,7 @@ impl Editing {
         let asked = there.is_some() && !self.own.is_empty() && late;
         // and more than the word is to be there
         let asked = asked && read.before.is_none_or(|b| b.is_empty() || self.ends(b, "", SURE_CHARS as i32));
-        let told = (self.settled() && !self.unheard) || asked;
+        let told = ((self.settled() || self.back_there) && !self.unheard) || asked;
         if !told || there == Some(false) {
             return None;
         }
@@ -385,13 +544,13 @@ impl Editing {
     }
 
     // something before where the cursor is, or selected, is about to go
-    fn going(&mut self) {
+    pub(crate) fn going(&mut self) {
         self.deleted = (self.session.clock)();
         let at = self.session.selection.latest().end;
         self.peak = if self.settled() && !self.unheard { at } else { self.peak.max(at) };
     }
 
-    fn delete(&mut self, code_points: i32, before: &str) {
+    pub(crate) fn delete(&mut self, code_points: i32, before: &str) {
         let (count, units) = deletion(before, code_points);
         self.session.editor.count = count;
         self.going();
@@ -404,7 +563,8 @@ impl Editing {
         }
     }
 
-    fn made(&mut self) -> Vec<FieldEdit> {
+    pub(crate) fn made(&mut self) -> Vec<FieldEdit> {
+        self.back_there = false;
         std::mem::take(&mut self.session.editor.made)
     }
 }
@@ -412,7 +572,7 @@ impl Editing {
 /// [code_points] before the cursor, as the engine counts, for deleteForwardSync, which counts code points too but an
 /// emoji sequence (ZWJ, skin tone, flag, keycap, variation selector) as one: measured on the emulator, e + U+0301 goes
 /// in two. A count ending inside a sequence takes it whole. Gives deleteForwardSync's count and the UTF-16 units gone.
-fn deletion(before: &str, code_points: i32) -> (i32, i32) {
+pub(crate) fn deletion(before: &str, code_points: i32) -> (i32, i32) {
     let cps: Vec<char> = before.chars().collect();
     // each sequence's start, from the text's: only the tail counts, so one cut short at the start does no harm, but
     // for a flag, which would pair all after it wrong
@@ -474,6 +634,17 @@ mod tests {
 
     fn read(before: Option<&str>) -> Read<'_> {
         Read { before, cursor: None }
+    }
+
+    #[test]
+    fn a_long_text_goes_in_pieces_the_field_takes_none_ending_inside_a_character() {
+        let mut e = at(0);
+        let text = format!("测{}", "👨‍👩‍👧".repeat(20_000));
+        let made = e.write(&text);
+        assert!(made.iter().all(|w| w.kind == "insert" && w.text.encode_utf16().count() <= 100_000));
+        assert!(made[1..].iter().all(|w| w.text.starts_with("👨")), "{}", made.len());
+        assert_eq!(made.iter().map(|w| w.text.as_str()).collect::<String>(), text);
+        assert_eq!(e.reckoned(), text.encode_utf16().count() as i32);
     }
 
     // a reply with no word being typed after it, to a key typing how it ends
@@ -845,10 +1016,10 @@ mod tests {
             assert!(e.holds());
             assert_eq!(said(e.backspace(text)), "delete 1");
         }
-        // another change of it deletes nothing
+        // another change of it deletes nothing, and waits for the field
         co(&mut e, "teh", None);
         assert_eq!(said(co(&mut e, "ten", Some("***"))), "");
-        assert!(!e.holds());
+        assert!(e.holds() && e.owes());
     }
 
     #[test]
@@ -943,6 +1114,25 @@ mod tests {
         co(&mut e, "tehs", None);
         assert_eq!(said(co(&mut e, "teh", Some("xxx"))), "delete 1");
         assert!(!e.holds());
+    }
+
+    #[test]
+    fn a_replacement_as_long_told_as_one_move_is_taken_back_at_once() {
+        for told in [true, false] {
+            let mut e = Editing::default();
+            e.start();
+            e.place(0);
+            assert_eq!(said(e.reply("，", 0, "", "，", asked("", 0))), "insert ，0");
+            assert!(!e.moved(1, 1));
+            assert_eq!(said(e.reply(",", 1, "", ",", asked("，", 1))), "delete 1, insert ,0");
+            if told {
+                assert!(!e.moved(1, 1));
+            }
+            let undone = said(e.reply("，", 1, "", "x", asked(",", 1)));
+            assert_eq!(undone, if told { "delete 1, insert ，0" } else { "insert x0" });
+            // that one is not told yet
+            assert_eq!(said(e.reply(",", 1, "", "x", asked("，", 1))), "insert x0");
+        }
     }
 
     #[test]

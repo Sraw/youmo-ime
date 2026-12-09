@@ -143,15 +143,9 @@ fn conditioned() -> Vec<SettingDef> {
             sound(),
         ),
         volume,
-        on(def("clipboard_enable", Store::App, Kind::Bool, Value::Bool(true), CLIPBOARD, ""), NOT_IOS),
-        on(
-            when(
-                def("clipboard_limit", Store::App, int(0, i32::MAX as i64), Value::Int(10), CLIPBOARD, ""),
-                listening(),
-            ),
-            NOT_IOS,
-        ),
-        clipboard_switch("clipboard_move_used_first"),
+        def("clipboard_enable", Store::App, Kind::Bool, Value::Bool(true), CLIPBOARD, ""),
+        when(def("clipboard_limit", Store::App, int(0, i32::MAX as i64), Value::Int(10), CLIPBOARD, ""), listening()),
+        when(def("clipboard_move_used_first", Store::App, Kind::Bool, Value::Bool(true), CLIPBOARD, ""), listening()),
         clipboard_switch("clipboard_suggestion"),
         clipboard_switch("clipboard_clear_urls"),
         when(

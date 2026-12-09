@@ -14907,3 +14907,55 @@ REDRAW	ink down 44658000 44b64000	true false 2
 REDRAW	ink move 44658000 44b64000; ink up 453896	false false 0
 KEYS		false false 0
 KEYS		false false 0
+-		false false 0
+-		false false 0
+-		false false 0
+KEYS_KEPT		false false 2
+KEYS		false false 4
+-		false false 4
+KEYS		false false 6
+KEYS		false false 8
+CANCEL_KEYS		true true 10
+REDRAW		true true 12
+-		true true 12
+REDRAW		true true 14
+REDRAW	glided 40a00000 400624dd 40a00000 400a3d71 40a00000 4019999a 40a00000 4028f5c3 40855555 4028f5c3 404f684c 4028f5c3 4031c71c 4028f5c3 4031c71c 4028f5c3; q 3f000000 3f333333; w 3fc00000 3f333333; e 40200000 3f333333; r 40600000 3f333333; t 40900000 3f333333; y 40b00000 3f333333; u 40d00000 3f333333; i 40f00000 3f333333; o 41080000 3f333333; p 41180000 3f333333; a 3f800000 40066666; s 40000000 40066666; d 40400000 40066666; f 40800000 40066666; g 40a00000 40066666; h 40c00000 40066666; j 40e00000 40066666; k 41000000 40066666; l 41100000 40066666; z 40000000 40600000; x 40400000 40600000; c 40800000 40600000; v 40a00000 40600000; b 40c00000 40600000; n 40e00000 40600000; m 41000000 40600000	false false 0
+-		false false 0
+-		false false 0
+-		false false 0
+KEYS_KEPT		false false 2
+KEYS		false false 4
+-		false false 4
+KEYS		false false 6
+KEYS		false false 8
+KEYS		false false 0
+KEYS		false false 0
+-		false false 0
+KEYS		false false 0
+KEYS		false false 0
+-		false false 0
+-		false false 0
+-		false false 0
+KEYS_KEPT		false false 2
+KEYS		false false 4
+-		false false 4
+CANCEL_KEYS	ways 44070000 43830000	false false 6
+REDRAW		true true 8
+REDRAW		true true 10
+REDRAW		true true 12
+-		true true 12
+REDRAW		true true 14
+REDRAW	stroked 40a00000 401b425f 40a00000 40200000 40a00000 4031c71c 40a00000 40438e39 40855555 40438e39 404f684c 40438e39 4031c71c 40438e39 4031c71c 40438e39	false false 0
+-		false false 0
+-		false false 0
+-		false false 0
+KEYS_KEPT		false false 2
+KEYS		false false 4
+-		false false 4
+KEYS	ways 44070000 43830000	false false 0
+KEYS		false false 0
+KEYS		false false 0
+KEYS		false false 0
+-		false false 0
+KEYS		false false 0
+KEYS		false false 0

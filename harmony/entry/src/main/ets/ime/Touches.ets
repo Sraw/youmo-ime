@@ -1,45 +1,9 @@
-// What the keys' canvas does with fingers and held keys, apart from the canvas so it is tested.
+// A canvas's keys under its fingers: ArkUI's touch events handed to the Rust rules, what those answer done, their timer.
+import type { TouchAct, TouchActs, TouchKey, TouchLive, TouchPoint, TouchRules } from 'libyoumo_ohos.so';
 
-/**
- * The finger whose key is held, by its touch id. A second finger down lets the first one's key go as if lifted, so
- * two thumbs typing over each other type both keys in the order pressed; the first finger's later moves and lift are
- * then nobody's.
- */
-export class Fingers {
-  private held: number | undefined = undefined;
-
-  /** A finger down: true if another finger still held a key, to be let go first. */
-  down(id: number): boolean {
-    const earlier = this.held !== undefined && this.held !== id;
-    this.held = id;
-    return earlier;
-  }
-
-  holds(id: number): boolean {
-    return this.held === id;
-  }
-
-  /** A finger up: true if it held the key. */
-  up(id: number): boolean {
-    if (this.held !== id) {
-      return false;
-    }
-    this.held = undefined;
-    return true;
-  }
-
-  /** Every finger gone (a cancel, a field's end): true if one held a key. */
-  cancel(): boolean {
-    const was = this.held !== undefined;
-    this.held = undefined;
-    return was;
-  }
-}
-
-/** The timers a repeat runs on: the system's, or a test's. */
+/** The timers a touch's holds and the offers run on: the system's, or a test's. */
 export interface Timers {
   later(f: () => void, ms: number): number;
-  every(f: () => void, ms: number): number;
   stop(id: number): void;
 }
 
@@ -48,55 +12,125 @@ export class SystemTimers implements Timers {
     return setTimeout(f, ms);
   }
 
-  every(f: () => void, ms: number): number {
-    return setInterval(f, ms);
-  }
-
   stop(id: number): void {
     clearTimeout(id);
-    clearInterval(id);
   }
 }
 
-/**
- * A held key acting again and again (Backspace), as Android's: once at the press, then after a pause every so often.
- * It stops by itself once `still` says the field it began in is gone, since the canvas that would see the lift may be
- * taken down (the expanded candidates closing) or the field may end under the finger.
- */
-export class KeyRepeat {
+export interface TouchDoors<K> {
+  live: () => TouchLive;
+  act: (key: K, act: TouchAct) => void;
+  /** No key's: a glide's or handwriting's. */
+  board: (act: TouchAct) => void;
+  /** Names the field typed in. */
+  field: () => string;
+  failed: (e: Object) => void;
+  /** After a call's acts: what they changed is drawn. */
+  done: () => void;
+}
+
+export class KeyFingers<K> {
+  private readonly touches: TouchRules;
   private readonly timers: Timers;
-  private readonly after: number;
-  private readonly every: number;
+  private readonly doors: TouchDoors<K>;
+  // a key redrawn as another stays the finger's that is on it
+  private readonly keysOf: Map<number, K> = new Map();
+  private readonly held: Set<number> = new Set();
   private timer: number = -1;
+  private wakes: number = -1;
+  private now: number = 0;
+  // the last finger came down in it
+  private field: string = '';
 
-  constructor(timers: Timers, after: number, every: number) {
+  constructor(touches: TouchRules, timers: Timers, doors: TouchDoors<K>) {
+    this.touches = touches;
     this.timers = timers;
-    this.after = after;
-    this.every = every;
+    this.doors = doors;
   }
 
-  start(act: () => void, still: () => boolean): void {
-    this.stop();
-    act();
-    this.timer = this.timers.later(() => {
-      this.timer = this.timers.every(() => {
-        if (still()) {
-          act();
-        } else {
-          this.stop();
-        }
-      }, this.every);
-    }, this.after);
+  keys(keys: K[], specs: TouchKey[]): void {
+    if (this.held.size === 0) {
+      this.keysOf.clear();
+    }
+    this.touches.keys(specs).forEach((n: number, i: number) => this.keysOf.set(n, keys[i]));
   }
 
-  stop(): void {
+  /** all: every finger down. */
+  down(f: TouchPoint, time: number, all: number[]): void {
+    // one not among them lifted unseen
+    this.held.clear();
+    all.forEach((id: number) => this.held.add(id));
+    this.held.add(f.id);
+    this.field = this.doors.field();
+    this.told((live: TouchLive) => this.touches.down(f.id, f.x, f.y, time, all.includes(f.id) ? all : all.concat([f.id]), live));
+  }
+
+  /** past: the places since the last event, the older first. */
+  moved(fingers: TouchPoint[], past: TouchPoint[], time: number): void {
+    this.told((live: TouchLive) => this.touches.moved(fingers, past, time, live));
+  }
+
+  up(f: TouchPoint, time: number): void {
+    this.held.delete(f.id);
+    this.told((live: TouchLive) => this.touches.up(f.id, f.x, f.y, time, live));
+  }
+
+  /** Every finger let go, nothing typed. */
+  cancel(): void {
+    this.held.clear();
+    this.told((live: TouchLive) => this.touches.cancel(live), true);
+  }
+
+  // nothing thrown leaves here: it would end the keyboard
+  private told(call: (live: TouchLive) => TouchActs, cancels: boolean = false): void {
+    try {
+      const live = this.doors.live();
+      this.now = live.now;
+      this.act(call(live));
+    } catch (e) {
+      this.doors.failed(e);
+      if (!cancels) {
+        this.cancel();
+      }
+    }
+  }
+
+  private act(a: TouchActs): void {
+    // set first: an act may let every finger go, whose timer is then the last told
+    this.wakeAt(a.wakeAt);
+    a.acts.forEach((act: TouchAct) => {
+      const key = this.keysOf.get(act.key);
+      if (key !== undefined) {
+        this.doors.act(key, act);
+      } else if (act.key === 0) {
+        this.doors.board(act);
+      }
+    });
+    if (a.acts.length > 0) {
+      this.doors.done();
+    }
+  }
+
+  private wakeAt(at: number): void {
+    if (at === this.wakes) {
+      return;
+    }
+    this.wakes = at;
     if (this.timer !== -1) {
       this.timers.stop(this.timer);
       this.timer = -1;
     }
-  }
-
-  running(): boolean {
-    return this.timer !== -1;
+    if (at >= 0) {
+      this.timer = this.timers.later(() => {
+        this.timer = -1;
+        this.wakes = -1;
+        // the canvas may be gone or the field another by now, the lift never seen: a held ⌫ deletes nothing there
+        if (this.doors.field() !== this.field) {
+          this.cancel();
+        } else {
+          this.told((live: TouchLive) => this.touches.wake(live));
+        }
+      }, Math.max(0, at - this.now));
+    }
   }
 }

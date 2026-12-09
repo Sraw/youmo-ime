@@ -1476,7 +1476,13 @@ place. Rules that keep old files and old users working:
   `LearnState.kept`) and written back after a fold's snapshot; one whose apply throws is reported and
   left out (keeping it would apply what it half did again at each fold); a fold keeps the snapshot's
   KIND ids (`Reader.kinds`). `RecordStore` folds it in the background from the file's own bytes
-  (`LearnLog.fold`): what is older than the cut becomes a snapshot, the rest stays as written.
+  (`LearnLog.fold`): what is older than the cut becomes a snapshot, the rest stays as written. An
+  opening counts the bytes up to the snapshot's CUT as compacted already, and all of them when no tail
+  record is older than the cut (`LearnLog.Split`, the fold's own rule), so a log long past 1 MB (100 000
+  imported words: 4 MB) is folded only when there is something new to fold. Rust's fold decodes the log
+  twice, a record at a time, and its `ImportedWords` clones share the words (state and user model).
+  A batch taken back on iOS also leaves the file at once (Rust's `LearnLog::purge_import`, run by the app:
+  no 撤销 there, and the keyboard would hold the dropped words till a fold); Android keeps it for 撤销.
   Till 0.4 an older build's logs (`pinyin.user`, a table's `<im>.user`, `english.user`, libime's
   `user.dict` and `user.history`) were converted into it once; this build reads none of them (an
   install of 0.4 or before upgrades to 0.6.2 first), and the clears delete them, a

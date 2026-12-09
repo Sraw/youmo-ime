@@ -1292,11 +1292,21 @@ dependencies = [
 name = "youmo-engine-ios"
 version = "0.1.0"
 dependencies = [
+ "serde_json",
+ "tempfile",
+ "unicode-segmentation",
  "uniffi",
  "youmo-backup",
+ "youmo-board",
+ "youmo-engine",
+ "youmo-engine-ffi",
+ "youmo-host",
+ "youmo-kept",
  "youmo-pack",
  "youmo-replay",
  "youmo-scene",
+ "youmo-settings",
+ "youmo-themes",
  "youmo-typist",
 ]
 
@@ -1320,9 +1330,13 @@ dependencies = [
  "youmo-backup",
  "youmo-board",
  "youmo-engine",
+ "youmo-host",
+ "youmo-kept",
  "youmo-pack",
  "youmo-replay",
  "youmo-scene",
+ "youmo-settings",
+ "youmo-themes",
  "youmo-typist",
 ]
 
@@ -1342,6 +1356,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "youmo-kept"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "napi-derive-ohos",
+ "napi-ohos",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "youmo-board",
+ "youmo-host",
+ "youmo-typist",
+]
+
+[[package]]
 name = "youmo-pack"
 version = "0.1.0"
 dependencies = [
@@ -1356,6 +1385,7 @@ dependencies = [
 name = "youmo-replay"
 version = "0.1.0"
 dependencies = [
+ "youmo-board",
  "youmo-engine",
  "youmo-host",
  "youmo-scene",
@@ -1370,9 +1400,22 @@ name = "youmo-settings"
 version = "0.1.0"
 
 [[package]]
+name = "youmo-themes"
+version = "0.1.0"
+dependencies = [
+ "miniz_oxide",
+ "tempfile",
+ "youmo-backup",
+ "youmo-engine",
+ "youmo-scene",
+ "youmo-zip",
+]
+
+[[package]]
 name = "youmo-typist"
 version = "0.1.0"
 dependencies = [
+ "youmo-board",
  "youmo-engine",
  "youmo-engine-ffi",
  "youmo-host",

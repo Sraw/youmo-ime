@@ -173,6 +173,8 @@ pub struct RecordStore {
     closed: bool,
     // the last append failed: a cut-back and reopen prove nothing (a full disk allows both)
     refused: bool,
+    // found so since it was opened
+    damaged: bool,
     end: u64,
     // the counts alone may outgrow compact_at: then compact again only once the log doubles
     compacted: u64,
@@ -218,6 +220,7 @@ impl RecordStore {
             opened: false,
             closed: false,
             refused: false,
+            damaged: false,
             end: 0,
             compacted: 0,
             counts: Box::new(|_| {}),
@@ -228,6 +231,18 @@ impl RecordStore {
     /// Replays the log into [replay] and appends from now on; once only. An empty log is first filled by [seed]
     /// and written as counts, all or nothing, else it stays empty and the next open seeds again.
     pub fn open(
+        &mut self,
+        replay: &mut Replay<'_>,
+        counts: Counts,
+        seed: Option<&mut dyn FnMut() -> bool>,
+    ) -> io::Result<()> {
+        self.open_only(replay, counts, seed)?;
+        self.compact_if_due(Some(self.compacted));
+        Ok(())
+    }
+
+    /// [open](Self::open) for a caller that tells [compact_if_due](Self::compact_if_due) what it read.
+    pub fn open_only(
         &mut self,
         replay: &mut Replay<'_>,
         counts: Counts,
@@ -280,11 +295,16 @@ impl RecordStore {
         }
         self.out = Some((self.open_append)(&*self.file)?);
         self.opened = true;
-        // due after a kill before a compaction was put in place
+        Ok(())
+    }
+
+    /// Just opened, with the log's first [compacted] bytes as a compaction left them, None for nothing in it to
+    /// compact: compacts if due, as after a kill before a compaction was put in place.
+    pub fn compact_if_due(&mut self, compacted: Option<u64>) {
+        self.compacted = compacted.unwrap_or(self.end);
         if self.too_long() {
             self.compact_due();
         }
-        Ok(())
     }
 
     /// Cuts the log back to [end]; anywhere but a torn last record that is damage, so the log is kept aside first
@@ -364,9 +384,10 @@ impl RecordStore {
         self.out.is_some() && !self.refused
     }
 
-    /// Whether a [rewrite](Self::rewrite) is still tried: false once the log could not be reopened.
+    /// Whether a [rewrite](Self::rewrite) may be tried again: false once the log could not be reopened, or was found
+    /// damaged, till the next open.
     pub fn takes_rewrites(&self) -> bool {
-        self.out.is_some()
+        self.out.is_some() && !self.damaged
     }
 
     fn too_long(&self) -> bool {
@@ -507,11 +528,18 @@ impl RecordStore {
     /// Rewrites the log whole as the user asked: [transform] reads it and writes what is kept, header first; false
     /// leaves it. Returns the bytes written, None if nothing was.
     pub fn rewrite(&mut self, transform: &mut dyn FnMut(&[u8], &mut Vec<u8>) -> bool) -> io::Result<Option<Vec<u8>>> {
-        self.check_rewrites()?;
+        self.check_open()?;
         let mut written = Vec::new();
-        if !transform(&self.file.read()?, &mut written) {
+        let log = self.read_whole()?;
+        if !transform(&log, &mut written) {
             return Ok(None);
         }
+        self.replace(written)
+    }
+
+    /// Puts [written], header first, in the log's place whatever it holds, damaged too: made of nothing in it.
+    pub fn replace(&mut self, mut written: Vec<u8>) -> io::Result<Option<Vec<u8>>> {
+        self.check_open()?;
         if written.len() < RecordFormat::HEADER_SIZE {
             (self.on_error)(err("a rewrite to less than a header declined".into()));
             return Ok(None);
@@ -522,6 +550,7 @@ impl RecordStore {
         }
         let next = self.file.beside(COMPACTING);
         replace_file(&*self.file, &*next, |f| crate::platform::write(f, &written))?;
+        self.damaged = false;
         let length = self.file.length();
         self.reopen(length, true);
         Ok(Some(written))
@@ -529,6 +558,20 @@ impl RecordStore {
 
     /// What [rewrite](Self::rewrite) checks first.
     pub fn check_rewrites(&mut self) -> io::Result<()> {
+        self.check_open()?;
+        self.read_whole().map(|_| ())
+    }
+
+    /// The log as on disk; an error if it was damaged since it was opened.
+    pub fn read_whole(&mut self) -> io::Result<Vec<u8>> {
+        let log = self.file.read()?;
+        let whole = check_whole(&*self.file, self.format, &log);
+        self.damaged = whole.is_err();
+        whole.map(|_| log)
+    }
+
+    /// Fails for a log that takes no writes.
+    pub fn check_open(&mut self) -> io::Result<()> {
         assert!(self.opened && !self.closed, "not open");
         if self.out.is_none() {
             return Err(self.stopped());
@@ -549,9 +592,10 @@ impl RecordStore {
     /// Folds the log's first [end] bytes into the next file, synced: its length, or -1 for nothing.
     fn fold_task(&self, fold: Arc<Fold>, written: Arc<AtomicBool>) -> Arc<Task> {
         let length = self.end as usize;
-        let file = self.file.clone();
+        let (file, format) = (self.file.clone(), self.format);
         Task::new(Box::new(move || {
             let log = file.read_prefix(length)?;
+            check_whole(&*file, format, &log)?;
             let next = file.beside(COMPACTING);
             let mut folded = false;
             write_synced(&*next, &mut |w| {
@@ -683,6 +727,23 @@ impl RecordStore {
             let _ = out.flush();
         }
     }
+}
+
+/// Fails (InvalidData) for a [log] damaged since it was opened: written anew it would lose the records past the damage,
+/// which the next open reads, keeping the log aside. A torn last record goes as it would there.
+pub fn check_whole(file: &dyn LogFile, format: RecordFormat, log: &[u8]) -> io::Result<()> {
+    if !format.has_header(log) {
+        return Err(damaged(format!("{} lost its header: not written anew", file.path())));
+    }
+    let end = format.spans(log, &mut |_, _| {});
+    if end == log.len() || torn_append(log, end) {
+        return Ok(());
+    }
+    Err(damaged(format!("{} damaged at byte {end}: not written anew", file.path())))
+}
+
+fn damaged(message: String) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidData, message)
 }
 
 /// Whether the records stop at [end] as a torn append leaves them: a last record running past the end.

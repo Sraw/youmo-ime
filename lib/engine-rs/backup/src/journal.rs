@@ -8,7 +8,7 @@ use crate::disk::{self, Lock, lock, refusal, rename, there};
 use crate::inspect::{INSPECTED, RESTORE_DIR, Roots, STAGING, Token};
 use crate::slot::{self, By, JOURNAL_COPY, Place, STEPS, Stage, UNDO, blocked, token_dir, way};
 use crate::snapshot::{self, LearningUndo, Snapshot, UNDO_DIR};
-use crate::{Refusal, RootId};
+use crate::{Refusal, RootId, valid_id};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use std::fs;
@@ -17,9 +17,11 @@ use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use youmo_engine::learn::backup::restore_stash;
+use youmo_settings::schema::theme_version;
 
 const JOURNAL: &str = "journal.json";
 const TEXTS: &str = "platform.json";
+const SETTINGS_JSON: &str = "settings.json";
 /// Android's databases, by its name for their directory.
 const DATABASES: &str = "databases";
 /// What SQLite keeps beside one, by the end of its name.
@@ -315,6 +317,56 @@ fn inspected(roots: &Roots, token: &Token) -> Result<Inspected, Refusal> {
     Ok((steps, texts(&v["platform"]), kept))
 }
 
+/// A staged theme the platform cannot open, left out before `prepare`; with it the settings that choose it (`user:<id>`),
+/// unless the phone has one of its name. Those settings' keys.
+pub fn leave_theme(roots: &Roots, owner: &Token, id: &str) -> Result<Vec<String>, Refusal> {
+    if !valid_id(id) || !slot::owned(roots, owner).map_err(refusal)? {
+        return Err(Refusal::ReadAgain);
+    }
+    let dir = token_dir(roots.primary(), owner);
+    let bytes = disk::get(&dir.join(INSPECTED)).map_err(refusal)?.ok_or(Refusal::ReadAgain)?;
+    let mut v: Value = serde_json::from_slice(&bytes).map_err(|_| Refusal::ReadAgain)?;
+    let src = format!("{STAGING}/themes/{id}");
+    if let Some(items) = v["items"].as_object_mut() {
+        items.remove(&format!("themes/{id}/"));
+    }
+    let of = |s: &Value| Step::parse(s).filter(|s| s.src.as_deref() == Some(&*src));
+    let dst = v["steps"].as_array().and_then(|s| s.iter().find_map(of)).map(|s| s.dst);
+    let mut left = Vec::new();
+    if let Some((_, at)) = dst.and_then(|d| roots.at(&d).ok())
+        && !there(&at).map_err(refusal)?
+        && let Some(listed) = v["items"].get_mut(SETTINGS_JSON)
+    {
+        left = unchosen(&dir, &format!("user:{}", at.file_name().unwrap_or_default().to_string_lossy()), listed)?;
+    }
+    if let Some(steps) = v["steps"].as_array_mut() {
+        steps.retain(|s| of(s).is_none());
+    }
+    disk::put(&dir.join(INSPECTED), v.to_string().as_bytes()).map_err(refusal)?;
+    let volume = roots.volumes()[roots.root(RootId::Themes).volume as usize].as_deref();
+    match volume.map(|v| fs::remove_dir_all(token_dir(v, owner).join(src))) {
+        Some(Err(e)) if e.kind() != io::ErrorKind::NotFound => Err(refusal(e)),
+        _ => Ok(left),
+    }
+}
+
+/// The staged settings without those whose theme is `theme`, `listed` their file's new length; their keys.
+fn unchosen(dir: &Path, theme: &str, listed: &mut Value) -> Result<Vec<String>, Refusal> {
+    let at = dir.join(STAGING).join(SETTINGS_JSON);
+    let Some(bytes) = disk::get(&at).map_err(refusal)? else { return Ok(Vec::new()) };
+    let mut v: Value = serde_json::from_slice(&bytes).map_err(|_| Refusal::ReadAgain)?;
+    let Some(values) = v["values"].as_object_mut() else { return Ok(Vec::new()) };
+    let chosen = |k: &str, v: &Value| k.ends_with("_theme") && v.as_str().is_some_and(|t| theme_version(t).0 == theme);
+    let left: Vec<String> = values.iter().filter(|(k, v)| chosen(k, v)).map(|(k, _)| k.clone()).collect();
+    if !left.is_empty() {
+        values.retain(|k, _| !left.contains(k));
+        let json = format!("{v}\n");
+        disk::put(&at, json.as_bytes()).map_err(refusal)?;
+        listed[SETTINGS_JSON] = json.len().into();
+    }
+    Ok(left)
+}
+
 /// The stash's name: the time, past every one waiting, so they merge in the order they were left.
 fn stash_name(roots: &Roots) -> io::Result<String> {
     let waiting = disk::names(&roots.root(RootId::Engine).path.join(restore_stash::DIR))?;
@@ -510,7 +562,7 @@ pub(crate) fn commit_held(roots: &Roots, token: &Token, held: &Lock) -> Result<P
         return Err(Refusal::ReadAgain);
     }
     let j = Journal::read(&dir, JOURNAL).map_err(refusal)?;
-    let mut dirs = Vec::new();
+    let mut places: Vec<(Place, bool)> = Vec::new();
     let mut used = BTreeSet::new();
     for s in &j.steps {
         let item = || s.dst.label();
@@ -531,15 +583,18 @@ pub(crate) fn commit_held(roots: &Roots, token: &Token, held: &Lock) -> Result<P
         used.insert(v);
         let up = s.dst.rel.rsplit_once('/').map_or("", |(up, _)| up);
         let up = Place { root: s.dst.root.clone(), rel: up.to_owned() };
-        if !dirs.contains(&up) {
-            dirs.push(up);
+        let src = s.src.as_ref().is_some_and(|src| v.join(src).is_dir());
+        let dir = src || roots.at(&s.dst).is_ok_and(|(_, at)| at.is_dir());
+        match places.iter_mut().find(|(p, _)| *p == up) {
+            Some((_, dirs)) => *dirs |= dir,
+            None => places.push((up, dir)),
         }
     }
     for v in used {
         let undo = token_dir(v, token).join(UNDO);
         disk::up_to(v, &undo).for_each(|d| disk::sync_dir(Some(&d)));
     }
-    slot::probe(roots, token, &dirs, held)?;
+    slot::probe(roots, token, &places, held)?;
     rename(&dir.join(JOURNAL), &dir.join(Stage::Committed.file())).map_err(refusal)?;
     disk::sync_dir(Some(&dir));
     Ok(settle(roots, None, held))
@@ -1066,9 +1121,7 @@ impl<'a> Run<'a> {
         let mut out = had.then(|| kept.clone());
         if there(dst)? {
             // where the phone's was moved out, made by others since
-            let to = if had { disk::trash(v)? } else { kept.clone() };
-            rename(dst, &to)?;
-            out = Some(to);
+            out = Some(if had { disk::toss_to(v, dst)? } else { rename(dst, &kept).map(|()| kept.clone())? });
         }
         let noted = if self.marks[i] == Mark::Over { self.note(i, v, Mark::Out) } else { Ok(()) };
         if let Err(e) = noted.and_then(|()| rename(&src, dst)) {
@@ -1290,7 +1343,8 @@ fn abandon_held(roots: &Roots, held: &Lock) -> Result<Pending, Refusal> {
 /// As the App or the keyboard starts, and before a restore or an undo: the committed one, if any, done as far as it
 /// goes, the platform's steps left handed back; with none left, what is no restore's any more let go of.
 pub fn recover(roots: &Roots, role: &Role) -> Pending {
-    let any = roots.there().any(|(_, v)| [RESTORE_DIR, UNDO_DIR].iter().any(|d| there(&v.join(d)).unwrap_or(true)));
+    let any = disk::carrying(roots)
+        || roots.there().any(|(_, v)| [RESTORE_DIR, UNDO_DIR].iter().any(|d| there(&v.join(d)).unwrap_or(true)));
     let mut out = Pending::default();
     if any {
         let wait = matches!(role, Role::Keyboard).then_some(KEYBOARD_WAIT);
@@ -1305,7 +1359,12 @@ pub fn recover(roots: &Roots, role: &Role) -> Pending {
                     let _ = slot::clean(roots, &launch.map_or(By::Anyone, By::App), &held);
                 }
             }
-            Err(_) => out.still_pending = !matches!(slot::committed(roots), Ok(None)),
+            Err(e) => {
+                out.still_pending = disk::carrying(roots) || !matches!(slot::committed(roots), Ok(None));
+                if out.still_pending && e.kind() != io::ErrorKind::WouldBlock {
+                    out.reason = Some(Reason::of(&e));
+                }
+            }
         }
     }
     disk::sweep(roots);

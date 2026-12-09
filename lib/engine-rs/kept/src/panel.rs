@@ -1,0 +1,197 @@
+//! 快速输入 opened with the files as they are, and the clipboard's 切词 and search by the engine's words and readings; with
+//! no engine 汉字 are cut one by one and Latin letters alone match.
+
+use crate::clips::{Clip, Clips};
+use crate::confs::Confs;
+use crate::phrases::{Files, Phrases};
+use std::collections::HashSet;
+use std::io;
+use std::ops::Range;
+use youmo_board::clipboard_chunks::{self as chunks, Chunk, SwipePick};
+use youmo_board::clipboard_pages::{self as pages, ClipboardPage};
+use youmo_board::clipboard_search::{self as search, ClipboardSearch};
+use youmo_typist::typist::{Reply, Typist};
+
+/// The quick phrases as one engine was given them.
+pub struct GivenPhrases {
+    pub files: Phrases,
+    given: Option<Files>,
+    /// 快速输入 last opened with none of the user's, as they did not read.
+    pub unread: bool,
+    // given with them each time, the host taking what it is not given for its defaults
+    confs: Option<Confs>,
+}
+
+impl GivenPhrases {
+    pub fn new(host: &str) -> Self {
+        Self { files: Phrases::new(host), given: None, unread: false, confs: None }
+    }
+
+    /// With the host's settings files of [Confs] in [config].
+    pub fn with_confs(self, config: &str) -> Self {
+        Self { confs: Some(Confs::new(config)), ..self }
+    }
+
+    /// As the engine opens: the settings files, the phrases left for 快速输入's first opening.
+    pub fn start(&mut self, typist: &Typist) -> Result<(), String> {
+        self.given = None;
+        self.confs.as_ref().map_or(Ok(()), |c| typist.set_files(&c.files()))
+    }
+
+    /// 快速输入 opened with the files as they are now; those last given where they do not read.
+    pub fn open(&mut self, typist: &mut Typist, learning: bool) -> Result<Reply, String> {
+        let now = self.files.files().map(|mut now| {
+            now.extend(self.confs.iter().flat_map(Confs::files));
+            now
+        });
+        self.unread = now.is_err() && self.given.is_none();
+        if let Ok(now) = now
+            && self.given.as_ref() != Some(&now)
+        {
+            typist.set_files(&now)?;
+            self.given = Some(now);
+        }
+        typist.quick_phrase(learning)
+    }
+
+    /// After a pick or a toggle: when its phrase was last used, and the settings files it changed, written.
+    pub fn keep(&self, typist: &Typist) -> io::Result<()> {
+        let changed = typist.take_files();
+        self.files.keep(&changed)?;
+        self.confs.as_ref().map_or(Ok(()), |c| c.keep(&changed))
+    }
+
+    /// The same, to be written without the engine.
+    pub fn used(&self, typist: &Typist) -> Option<UsedPhrases> {
+        let changed = typist.take_files();
+        (!changed.is_empty()).then(|| UsedPhrases { files: self.files.clone(), changed })
+    }
+}
+
+/// When the phrases picked were last used.
+pub struct UsedPhrases {
+    files: Phrases,
+    changed: Vec<(String, String)>,
+}
+
+impl UsedPhrases {
+    pub fn write(&self) -> io::Result<()> {
+        self.files.keep(&self.changed)
+    }
+}
+
+pub struct ClipPieces {
+    text: Vec<u16>,
+    pieces: Vec<Chunk>,
+    /// The text goes on past the pieces.
+    pub cut: bool,
+}
+
+impl ClipPieces {
+    /// The first [most] units of [text], at the model's words.
+    pub fn of(text: &[u16], most: usize, engine: Option<&Typist>) -> Self {
+        let shown = chunks::cut(text, most).to_vec();
+        let runs = chunks::han_runs(&shown);
+        let words = engine.filter(|_| !runs.is_empty()).and_then(|e| e.word_boundaries(runs).ok()).unwrap_or_default();
+        Self { pieces: chunks::chunks(&shown, &words), cut: shown.len() < text.len(), text: shown }
+    }
+
+    pub fn texts(&self) -> impl Iterator<Item = String> {
+        self.pieces.iter().map(|p| String::from_utf16_lossy(&self.text[p.clone()]))
+    }
+
+    /// The pieces picked, in their order, as one text.
+    pub fn join(&self, picked: &[u32]) -> String {
+        let picked: Vec<usize> = picked.iter().map(|&i| i as usize).filter(|&i| i < self.pieces.len()).collect();
+        String::from_utf16_lossy(&chunks::join(&self.text, &self.pieces, &picked))
+    }
+
+    /// The pieces picked once a sweep from [anchor] is at [at], [before] picked already.
+    pub fn swept(&self, before: &[u32], anchor: u32, at: i32) -> Vec<u32> {
+        if self.pieces.is_empty() {
+            return Vec::new();
+        }
+        let before = before.iter().map(|&i| i as usize).collect();
+        SwipePick::new(self.pieces.len(), before, anchor as usize).to(at).into_iter().map(|i| i as u32).collect()
+    }
+}
+
+/// [shown]: the text around the match, which is at [at] of it.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Hit {
+    pub id: i64,
+    pub shown: Vec<u16>,
+    pub at: Range<usize>,
+    pub favorite: bool,
+}
+
+pub struct ClipSearch {
+    matcher: ClipboardSearch,
+    among: Vec<(i64, Vec<u16>, bool)>,
+}
+
+impl ClipSearch {
+    pub fn of(engine: Option<&Typist>) -> Self {
+        let readings = engine.and_then(|e| e.char_syllables().ok()).unwrap_or_default();
+        Self { matcher: ClipboardSearch::of(&readings), among: Vec::new() }
+    }
+
+    /// The clips as they are now, those of the page it is opened on first; 最近 only while the history is on.
+    pub fn begin(&mut self, clips: &Clips, favorites: bool, listening: bool) -> io::Result<()> {
+        let (recent, kept) = clips.pages()?;
+        let found = pages::searched(page(favorites), listening, &recent, &kept, |_| false, |c| &c.text);
+        let starred: HashSet<&str> = kept.iter().map(|k| k.text.as_str()).collect();
+        let among = |c: &Clip| (c.id, c.text.encode_utf16().collect(), starred.contains(c.text.as_str()));
+        self.among = found.into_iter().map(among).collect();
+        Ok(())
+    }
+
+    pub fn find(&self, typed: &str, before: usize, chars: usize) -> Vec<Hit> {
+        let hits = self.matcher.search(self.among.iter().map(|a| a.1.as_slice()), typed, search::LIMIT, || true);
+        let hit = |(i, at): (usize, Range<usize>)| {
+            let (id, text, favorite) = &self.among[i];
+            let (shown, at) = search::excerpt(text, &at, before, chars);
+            Hit { id: *id, shown, at, favorite: *favorite }
+        };
+        hits.into_iter().map(hit).collect()
+    }
+}
+
+pub fn page(favorites: bool) -> ClipboardPage {
+    if favorites { ClipboardPage::Favorites } else { ClipboardPage::Recent }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::clips::UNLIMITED;
+
+    #[test]
+    fn with_no_engine_pieces_are_clusters_and_a_sweep_picks_in_text_order() {
+        let text: Vec<u16> = "我在👨‍👩‍👧 abc 12".encode_utf16().collect();
+        let p = ClipPieces::of(&text, 5000, None);
+        let all: Vec<String> = p.texts().collect();
+        assert_eq!(all[..4], ["我", "在", "👨‍👩‍👧", "abc"]);
+        assert!(!p.cut && ClipPieces::of(&text, 2, None).cut);
+        assert_eq!(p.join(&[1, 0, 99]), "在我");
+        assert_eq!(p.swept(&[3], 2, 0), [3, 0, 1, 2]);
+        assert_eq!(p.swept(&[3, 0, 1], 0, 1), [3]);
+    }
+
+    #[test]
+    fn a_search_has_each_text_once_and_stars_the_favorites() {
+        let dir = tempfile::tempdir().unwrap();
+        let clips = Clips::new(dir.path().to_str().unwrap());
+        for (i, t) in ["Hello there", "say hello"].into_iter().enumerate() {
+            clips.add(t.into(), i as i64, UNLIMITED).unwrap();
+        }
+        let there = clips.list(false).unwrap()[1].id;
+        clips.favorite(there, 1).unwrap();
+        let mut s = ClipSearch::of(None);
+        s.begin(&clips, false, true).unwrap();
+        let hits = s.find("hel", 8, 40);
+        assert_eq!(hits.iter().map(|h| (h.at.clone(), h.favorite)).collect::<Vec<_>>(), [(4..7, false), (0..3, true)]);
+        s.begin(&clips, false, false).unwrap();
+        assert_eq!(s.find("hel", 8, 40).len(), 1);
+    }
+}

@@ -1,0 +1,350 @@
+//! The emoji panels, the recently used, the idle bar's buttons and what a screen reader says of a key, for Swift: the
+//! board crate's `picker`, `emoji_tones`, `toolbar`, `idle_bar`, `bar_icons` and `a11y_tree`. What the system draws as
+//! one emoji is Swift's to see.
+
+use std::sync::{Arc, Mutex, MutexGuard};
+use youmo_board::idle_bar::{Display, IdleBar};
+use youmo_board::picker::{EmojiSearchQuery, Outcome, RecentItems};
+use youmo_board::toolbar::{Button, Situation, ToolbarConfig};
+use youmo_board::{a11y_tree, bar_icons, emoji_tones};
+use youmo_engine::phrase::EmojiData;
+use youmo_scene::layout::model::Face;
+use youmo_scene::scene::{KeyNode, KeyState};
+use youmo_scene::shape::{Point, Rect, Shape};
+
+fn held<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|p| p.into_inner())
+}
+
+#[derive(uniffi::Record)]
+pub struct EmojiGroup {
+    pub id: String,
+    pub emoji: Vec<String>,
+}
+
+/// `emoji.data`, as the emoji panel lists and searches it.
+#[derive(uniffi::Object)]
+pub struct EmojiBook(EmojiData);
+
+#[uniffi::export]
+impl EmojiBook {
+    #[uniffi::constructor]
+    pub fn new(text: String) -> Arc<Self> {
+        Arc::new(EmojiBook(EmojiData::read(&text)))
+    }
+
+    pub fn groups(&self) -> Vec<EmojiGroup> {
+        self.0.groups().into_iter().map(|(id, emoji)| EmojiGroup { id, emoji }).collect()
+    }
+
+    /// By the pinyin of their words.
+    pub fn search(&self, typed: String) -> Vec<String> {
+        self.0.search(&typed, EmojiData::SEARCH_LIMIT)
+    }
+}
+
+/// What a key did to the emoji search's query; `Passed`: the key is the field's.
+#[derive(uniffi::Enum, Debug, PartialEq, Eq)]
+pub enum QueryOutcome {
+    Changed,
+    Passed,
+    Swallowed,
+}
+
+impl From<Outcome> for QueryOutcome {
+    fn from(o: Outcome) -> Self {
+        match o {
+            Outcome::Changed => QueryOutcome::Changed,
+            Outcome::Passed => QueryOutcome::Passed,
+            Outcome::Swallowed => QueryOutcome::Swallowed,
+        }
+    }
+}
+
+#[derive(uniffi::Object, Default)]
+pub struct EmojiQuery(Mutex<EmojiSearchQuery>);
+
+#[uniffi::export]
+impl EmojiQuery {
+    #[uniffi::constructor]
+    pub fn new() -> Arc<Self> {
+        Arc::default()
+    }
+
+    pub fn text(&self) -> String {
+        held(&self.0).text().to_string()
+    }
+
+    pub fn clear(&self) {
+        held(&self.0).clear();
+    }
+
+    pub fn letters(&self, letters: String) -> QueryOutcome {
+        held(&self.0).type_letters(&letters).into()
+    }
+
+    /// [repeat]: one of a held key's.
+    pub fn backspace(&self, repeat: bool) -> QueryOutcome {
+        held(&self.0).backspace(repeat).into()
+    }
+}
+
+/// [emoji] in [tone] (默认 0, then the five), drawn or not.
+#[uniffi::export]
+pub fn emoji_in_tone(emoji: String, tone: u32) -> String {
+    if tone as usize >= emoji_tones::TONES.len() {
+        return emoji;
+    }
+    emoji_tones::preferred(&emoji, tone as usize, |_| true)
+}
+
+/// An emoji's long press: its tones but [tone], none for one without.
+#[uniffi::export]
+pub fn emoji_tones(emoji: String, tone: u32) -> Vec<String> {
+    emoji_tones::others(&emoji, tone as usize, |_| true).unwrap_or_default()
+}
+
+/// A panel's 「最近」 as kept, oldest first, each with its time (epoch ms).
+#[derive(uniffi::Record)]
+pub struct RecentPicks {
+    pub texts: Vec<String>,
+    pub times: Vec<i64>,
+}
+
+impl RecentPicks {
+    fn items(self, limit: u32) -> RecentItems {
+        RecentItems::new(limit as usize, self.texts, &self.times)
+    }
+
+    fn of(items: &RecentItems) -> Self {
+        let (texts, times) = items.stored().iter().cloned().unzip();
+        RecentPicks { texts, times }
+    }
+}
+
+/// Newest first; nothing while the habits are off.
+#[uniffi::export]
+pub fn recent_shown(kept: RecentPicks, limit: u32, habits: bool) -> Vec<String> {
+    kept.items(limit).shown(habits)
+}
+
+/// With [text] used [at]; nil where nothing is to be kept.
+#[uniffi::export]
+pub fn recent_used(kept: RecentPicks, limit: u32, text: String, at: i64, habits: bool) -> Option<RecentPicks> {
+    let mut items = kept.items(limit);
+    items.use_item(&text, at, habits).then(|| RecentPicks::of(&items))
+}
+
+/// Without what was used at [from] or later (0: all).
+#[uniffi::export]
+pub fn recent_cleared(kept: RecentPicks, from: i64) -> RecentPicks {
+    let mut items = kept.items(u32::MAX);
+    items.clear_since(from);
+    RecentPicks::of(&items)
+}
+
+/// [icon]: its name among the engine's icons.
+#[derive(uniffi::Record, Debug, PartialEq, Eq)]
+pub struct BarButton {
+    pub key: String,
+    pub icon: String,
+}
+
+impl From<Button> for BarButton {
+    fn from(b: Button) -> Self {
+        BarButton { key: b.key().into(), icon: bar_icons::of(b).name.into() }
+    }
+}
+
+/// [cell] the width of each, as `row`; [overflow]: with no room, in ⋯'s panel. [more_only]: the menu key is ⋯ itself.
+#[derive(uniffi::Record)]
+pub struct BarSlots {
+    pub cell: i32,
+    pub toolbar: Vec<BarButton>,
+    pub pinned: Vec<BarButton>,
+    pub overflow: Vec<BarButton>,
+    pub more_only: bool,
+}
+
+/// The setting [stored] held to the buttons this keyboard [works] with; the others keep their places in the setting.
+#[uniffi::export]
+pub fn bar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32) -> BarSlots {
+    let mut c = ToolbarConfig::parse(&stored);
+    c.toolbar.iter_mut().chain(&mut c.pinned).for_each(|i| i.shown &= works.iter().any(|w| w == i.button.key()));
+    let layout = c.layout(&Situation {
+        voice: true,
+        trad_simp: true,
+        one_handed: true,
+        keyboards: true,
+        handwriting: true,
+        word_hint: true,
+        full_width: true,
+        punctuation: true,
+        number_row: false,
+    });
+    let s = layout.slots(row, preferred, 0);
+    let told = |b: &[Button]| b.iter().map(|b| BarButton::from(*b)).collect();
+    BarSlots {
+        cell: s.cell_px,
+        toolbar: told(&s.toolbar),
+        pinned: told(&layout.pinned),
+        overflow: told(&s.overflow),
+        more_only: layout.more_only(),
+    }
+}
+
+/// Whether the toolbar is open: as the user left it.
+#[derive(uniffi::Object, Default)]
+pub struct BarFold(Mutex<IdleBar>);
+
+#[uniffi::export]
+impl BarFold {
+    #[uniffi::constructor]
+    pub fn new() -> Arc<Self> {
+        Arc::default()
+    }
+
+    pub fn open(&self, more_only: bool) -> bool {
+        let mut bar = held(&self.0);
+        bar.decide(more_only);
+        bar.shown() == Display::Toolbar
+    }
+
+    pub fn menu_tapped(&self) {
+        held(&self.0).menu_tapped(0);
+    }
+
+    pub fn field_started(&self, password: bool) {
+        held(&self.0).field_started(password);
+    }
+}
+
+/// The menu key's icon.
+#[uniffi::export]
+pub fn menu_icon(open: bool) -> String {
+    bar_icons::menu(open).name.into()
+}
+
+/// A board's layout [text] with the place of its panel: over the emoji boards' own keys, left of the expanded
+/// candidates' (Android lays these out in views). [backspace_top]: their ⌫ first, as on the board they opened from.
+#[uniffi::export]
+pub fn panel_layout(board: String, text: String, backspace_top: bool) -> String {
+    const SLOT: &str = r#"<slot id="grid" kind="symbol-grid""#;
+    let over = |rows: u32| {
+        text.replacen("<row>", &format!("<row height=\"{rows}\">{SLOT} width=\"fill\"/></row>\n  <row>"), 1)
+    };
+    match board.as_str() {
+        "Emoji" | "Emoticon" => over(3),
+        "EmojiSearch" => over(1),
+        "Expanded" => {
+            let (first, other) = ("<row when=\"backspace-top\">", "<row when=\"!backspace-top\">");
+            let (kept, gone) = if backspace_top { (first, other) } else { (other, first) };
+            let mut text =
+                text.replacen("columns=\"1\"", "columns=\"20\"", 1).replacen("width=\"1\"", "width=\"3\"", 1);
+            if let Some(from) = text.find(gone)
+                && let Some(len) = text[from..].find("</row>")
+            {
+                text.replace_range(from..from + len + "</row>".len(), "");
+            }
+            text.replacen(kept, "<row>", 1).replacen("<row>", &format!("<row>{SLOT} width=\"17\" rows=\"4\"/>"), 1)
+        }
+        _ => text,
+    }
+}
+
+/// What the scene has of a key, for [keys_speech]; [states] as the scene's bytes have them.
+#[derive(uniffi::Record)]
+pub struct KeySaid {
+    pub id: String,
+    pub role: Option<String>,
+    pub label: Option<String>,
+    pub a11y: String,
+    pub states: Vec<u8>,
+    pub long_press: Option<String>,
+}
+
+/// [value]: its state (大写锁定), none for most; [held]: what holding it does, where that has words.
+#[derive(uniffi::Record, Debug, PartialEq, Eq)]
+pub struct KeyWords {
+    pub label: String,
+    pub value: Option<String>,
+    pub held: Option<String>,
+    pub enabled: bool,
+}
+
+// Android's strings (values-zh-rCN), by the names the layouts and the board crate ask for
+const WORDS: [(&str, &str); 24] = [
+    ("a11y_key_shift", "大小写"),
+    ("a11y_state_shift_once", "仅下一个字母大写"),
+    ("a11y_state_caps_lock", "大写锁定"),
+    ("a11y_state_locked", "已锁定"),
+    ("a11y_key_backspace", "退格"),
+    ("a11y_key_space", "空格"),
+    ("a11y_key_switch_language", "切换语言"),
+    ("a11y_key_separator", "分词"),
+    ("a11y_key_stroke_h", "横"),
+    ("a11y_key_stroke_s", "竖"),
+    ("a11y_key_stroke_p", "撇"),
+    ("a11y_key_stroke_n", "点"),
+    ("a11y_key_stroke_z", "折"),
+    ("a11y_key_stroke_any", "通配"),
+    ("a11y_key_stroke_star", "星号"),
+    ("a11y_key_stroke_split", "分词"),
+    ("a11y_key_stroke_comma", "顿号"),
+    ("a11y_key_stroke_clear", "重输"),
+    ("a11y_key_emoji", "表情"),
+    ("a11y_key_emoji_search", "按拼音搜索表情"),
+    ("a11y_key_panel_lock_on", "解锁"),
+    ("a11y_key_panel_lock_off", "锁定"),
+    ("a11y_candidates_prev_page", "上一页候选词"),
+    ("a11y_candidates_next_page", "更多候选词"),
+];
+
+/// What a screen reader says of each key.
+#[uniffi::export]
+pub fn keys_speech(keys: Vec<KeySaid>) -> Vec<KeyWords> {
+    let string = |name: &str| WORDS.iter().find(|w| w.0 == name).map(|w| w.1.to_string());
+    keys.into_iter()
+        .map(|k| {
+            let said = a11y_tree::speech(&node(k), None, string);
+            KeyWords { label: said.description, value: said.state, held: said.long_click, enabled: said.enabled }
+        })
+        .collect()
+}
+
+fn node(k: KeySaid) -> KeyNode {
+    let bounds = Rect::default();
+    KeyNode {
+        id: k.id,
+        copy: 0,
+        kind: String::new(),
+        role: k.role,
+        shape: Shape::rect(bounds),
+        bounds,
+        hit: Shape::rect(bounds),
+        anchor: Point::default(),
+        up: Point::default(),
+        states: k.states.iter().filter_map(|s| KeyState::ALL.get(*s as usize).copied()).collect(),
+        faces: Default::default(),
+        a11y: k.a11y,
+        actions: k.long_press.map(|a| ("long-press".to_string(), a)).into_iter().collect(),
+        label: k.label,
+        alt: None,
+        alt_raw: None,
+        popup: None,
+        menu: Vec::new(),
+        sound: String::new(),
+        shortcut: None,
+        letters: None,
+        lean: false,
+        face: Face::Default,
+        margin: false,
+        motion: None,
+        fates: Vec::new(),
+        head: bounds,
+        content: bounds,
+    }
+}
+
+#[cfg(test)]
+mod tests;

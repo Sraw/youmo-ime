@@ -3,25 +3,17 @@ import { InputMethodExtensionAbility, inputMethodEngine } from '@kit.IMEKit';
 import { AbilityConstant, Configuration, ConfigurationConstant, Want } from '@kit.AbilityKit';
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { PANEL_ROOM } from './PanelRoom';
 import { Typing } from './Typing';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-// of the screen's height, as the Android keyboard's default
-const HEIGHT_SHARE = 0.36;
 
 export default class YoumoIme extends InputMethodExtensionAbility {
   private panel: inputMethodEngine.Panel | undefined = undefined;
   private environment: number = -1;
   // a turn, a fold or a tablet's window changes the screen's width under the panel
-  private readonly displayChanged = (): void => {
-    const panel = this.panel;
-    if (panel !== undefined) {
-      YoumoIme.fit(panel).catch((e: Object) => {
-        hilog.error(DOMAIN, TAG, 'resize: %{public}s', JSON.stringify(e));
-      });
-    }
-  };
+  private readonly displayChanged = (): void => PANEL_ROOM.refit();
 
   onCreate(want: Want): void {
     // the extension's own sandbox: the app's files are out of its sight but for the data group's
@@ -33,13 +25,16 @@ export default class YoumoIme extends InputMethodExtensionAbility {
           Typing.setSystemDark(config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
         }
       },
-      onMemoryLevel: (_level: AbilityConstant.MemoryLevel) => {
+      onMemoryLevel: (level: AbilityConstant.MemoryLevel) => {
+        if (level !== AbilityConstant.MemoryLevel.MEMORY_LEVEL_MODERATE) {
+          Typing.restInk();
+        }
       }
     });
     const ability = inputMethodEngine.getInputMethodAbility();
     ability.on('inputStart', (keyboard: inputMethodEngine.KeyboardController,
       client: inputMethodEngine.InputClient) => {
-      Typing.attach(client);
+      Typing.attach(client, keyboard);
     });
     ability.on('inputStop', () => {
       Typing.detach();
@@ -68,6 +63,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'display: %{public}s', JSON.stringify(e));
     }
+    Typing.closeInk();
     Typing.close();
     if (this.panel !== undefined) {
       const panel = this.panel;
@@ -90,18 +86,25 @@ export default class YoumoIme extends InputMethodExtensionAbility {
         flag: inputMethodEngine.PanelFlag.FLG_FIXED
       };
       const panel = await ability.createPanel(this.context, info);
-      step = 'resize';
-      await YoumoIme.fit(panel);
+      panel.on('hide', () => {
+        Typing.shown.showing = false;
+        Typing.shown.hides++;
+      });
+      panel.on('show', () => {
+        Typing.shown.showing = true;
+        Typing.shown.shows++;
+      });
+      // a size refused leaves the panel at the system's: it still types
+      try {
+        await PANEL_ROOM.fit(panel);
+      } catch (e) {
+        hilog.error(DOMAIN, TAG, 'resize: %{public}s', JSON.stringify(e));
+      }
       step = 'content';
       await panel.setUiContent('ime/KeyboardPage');
       this.panel = panel;
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'panel %{public}s: %{public}s', step, JSON.stringify(e));
     }
-  }
-
-  private static async fit(panel: inputMethodEngine.Panel): Promise<void> {
-    const screen = display.getDefaultDisplaySync();
-    await panel.resize(screen.width, Math.floor(screen.height * HEIGHT_SHARE));
   }
 }

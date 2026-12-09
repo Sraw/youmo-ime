@@ -2,8 +2,8 @@
 //! method's keys in, what the field and the bar show out, so the platform side only draws and applies; each binding
 //! (N-API, UniFFI) only converts.
 
-use crate::candidate_menu::Act;
 use crate::host::{self, BULK, PAGED, UserFiles};
+use crate::menu::Held;
 use crate::opener::Stamp;
 use crate::touch::Tap;
 use std::collections::VecDeque;
@@ -21,18 +21,18 @@ use youmo_engine::learn::record::kinds;
 use youmo_engine::phrase::{CustomPhrases, Phrase};
 use youmo_engine::pinyin::{Fuzzy, NineKeyLetters, ZhuyinKeys};
 use youmo_engine::runtime::assets::files::PINYIN_DATA;
-use youmo_engine::runtime::im;
-use youmo_engine::runtime::keyboard::{INK, REMEMBER, event};
+use youmo_engine::runtime::keyboard::{GLIDE, INK, REMEMBER, event};
 use youmo_engine::runtime::learning_ops::shown_keys;
 use youmo_engine::runtime::settings::ModelLevel;
 use youmo_engine::runtime::shelf::{self, TABLE_DIR};
+use youmo_engine::runtime::{im, keyboard};
 use youmo_engine::session::Action;
 use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
 use youmo_engine::text::{lossy, u16s};
 use youmo_engine_ffi::{
-    AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsHostOut, RsLearningOp,
-    RsLearningResult, RsListed, RsListedItem, RsOfferedWord, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost,
-    Time, Utf16,
+    AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsGlideKey, RsGlidePath,
+    RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsOfferedWord, RsRetyping, RsStart,
+    RsUserWord, RsUserWordKind, RustEngine, RustHost, Time, Utf16,
 };
 use youmo_host::engine_options::{EngineOptions, FUZZY, MODEL_LEVEL, ModelChoice, TRUE};
 use youmo_host::host_core::HostSetup;
@@ -173,11 +173,16 @@ pub enum Key {
     Enter,
     PageUp,
     PageDown,
+    /// The cursor in what is typed.
+    Left,
+    Right,
+    /// 笔画筛选's, one of `hspnz`.
+    Stroke(char),
 }
 
 impl Key {
     /// A key by the name the keyboard sends: a single character as itself, else `space`, `backspace`, `enter`,
-    /// `pageUp`, `pageDown`, or `keypad:<digit>` (as a key's list names it).
+    /// `pageUp`, `pageDown`, `left`, `right`, `stroke:<h s p n z>`, or `keypad:<digit>` (as a key's list names it).
     pub fn named(name: &str) -> Option<Key> {
         let mut chars = name.chars();
         if let (Some(c), None) = (chars.next(), chars.next()) {
@@ -187,12 +192,18 @@ impl Key {
             let mut chars = digit.chars();
             return chars.next().filter(|c| c.is_ascii_digit() && chars.next().is_none()).map(Key::Keypad);
         }
+        if let Some(stroke) = name.strip_prefix("stroke:") {
+            let mut chars = stroke.chars();
+            return chars.next().filter(|&c| "hspnz".contains(c) && chars.next().is_none()).map(Key::Stroke);
+        }
         match name {
             "space" => Some(Key::Space),
             "backspace" => Some(Key::Backspace),
             "enter" => Some(Key::Enter),
             "pageUp" => Some(Key::PageUp),
             "pageDown" => Some(Key::PageDown),
+            "left" => Some(Key::Left),
+            "right" => Some(Key::Right),
             _ => None,
         }
     }
@@ -208,6 +219,9 @@ impl Key {
             Key::Enter => KeySyms::RETURN,
             Key::PageUp => KeySyms::PAGE_UP,
             Key::PageDown => KeySyms::PAGE_DOWN,
+            Key::Left => KeySyms::LEFT,
+            Key::Right => KeySyms::RIGHT,
+            Key::Stroke(c) => KeySyms::from_unicode(keyboard::stroke_key(c as u16)),
         }
     }
 }
@@ -244,6 +258,8 @@ pub struct Reply {
     pub commit: String,
     pub delete_before: i32,
     pub preedit: String,
+    /// Where the cursor is in [preedit], in UTF-16 units.
+    pub preedit_cursor: i32,
     pub candidates: Vec<String>,
     pub predicting: bool,
     pub has_previous_page: bool,
@@ -269,6 +285,12 @@ pub struct Reply {
     pub tip: String,
     /// Quick input's ＋添加 was picked: the platform opens its card.
     pub add_phrase: bool,
+    /// After [Typist::show_whole_list]: how many candidates there are, [candidates] the first 16 at most; -1 not counted,
+    /// more than these.
+    pub total: i32,
+    /// After it: the one space commits, drawn as the first; -1 none, as for the first [lead_in] ms.
+    pub lead: i32,
+    pub lead_in: i64,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -343,7 +365,7 @@ pub struct LearnedWord {
 /// when the file closes, so also when a process dies holding it. None only where the container may not be written
 /// (a keyboard without 完全访问, where none was made): its engine cannot write there either, and a rename is atomic
 /// to a reader. Any other failure (no space, too many files) is Failed: a process that can write must not do so unlocked.
-fn lock_user_dir(dir: &Path, wait: Duration) -> Result<Option<File>, OpenError> {
+pub fn lock_user_dir(dir: &Path, wait: Duration) -> Result<Option<File>, OpenError> {
     let mut name = OsString::from(dir.as_os_str());
     name.push(".lock");
     let path = PathBuf::from(name);
@@ -443,13 +465,18 @@ pub struct Typist {
     closed: bool,
     started: Instant,
     pub(crate) host: Arc<RustHost>,
-    // the lines of the menu last asked for, by their ids ([Typist::menu])
-    pub(crate) menu: Vec<Option<Act>>,
+    pub(crate) menu: Held,
+    // [Typist::lists]
+    lists: AtomicU64,
+    // its head ([Typist::card])
+    pub(crate) card: Option<crate::card::HeldCard>,
     // what the host last had shown, and the files its modules keep: settings change them too, through &self
     shown: Mutex<Reply>,
     files: Mutex<UserFiles>,
     // the engine's calls that failed inside a key, as last counted
     failures: AtomicU64,
+    // whether a page is shown or the whole list ([Typist::show_whole_list])
+    paging: i32,
     // the capability flags last told
     flags: i64,
     // the input method typed with, one of [Typist::methods]
@@ -462,6 +489,8 @@ pub struct Typist {
     wrote: bool,
     // the user directory asked for, while it could not be written when the engine opened
     waiting: Option<PathBuf>,
+    // what 清除 last dropped ([Typist::retype])
+    cleared: Option<RsRetyping>,
 }
 
 // whether [dir] can be made and written now: el2's files cannot before the first unlock, nor an App Group's without
@@ -537,16 +566,20 @@ impl Typist {
             closed: false,
             started,
             host,
-            menu: Vec::new(),
+            menu: Held::default(),
+            lists: AtomicU64::new(0),
+            card: None,
             shown: Mutex::new(Reply::default()),
             files: Mutex::new(UserFiles::default()),
             failures: AtomicU64::new(0),
+            paging: PAGED,
             flags: 0,
             im: im::PINYIN.to_string(),
             wubi98: AtomicBool::new(false),
             word_hints: true,
             wrote: false,
             waiting,
+            cleared: None,
         };
         typist.set_options("HIGH", &[]).map_err(failed)?;
         typist.tell_habits(true).map_err(failed)?;
@@ -617,6 +650,11 @@ impl Typist {
         self.told([Ok(out)]).map(|_| ())
     }
 
+    /// A layout's own groups of the letters, whose codes pinyin then reads; None for the app's keyboards. Not mid-word.
+    pub fn set_own_keys(&self, own: Option<Vec<String>>) -> Result<(), String> {
+        self.told([self.host.set_own_keys(self.time(), own)]).map(|_| ())
+    }
+
     fn has(&self, file: &str) -> bool {
         self.listener.source.find(file).is_ok()
     }
@@ -651,7 +689,7 @@ impl Typist {
     /// Types with [name], one of [Typist::methods], from now on. What is typed goes in as Return commits it, as
     /// Android's switch; the reply is that and an empty bar, None where [name] was the input method already. Where [name]'s
     /// data does not open nothing changes; where the one left fails the switch is made all the same and what was typed
-    /// lost, so the same call again is None. What the one left held is let go (the iOS keyboard has 48 MB), but pinyin's; [Typist::field]
+    /// lost, so the same call again is None. What the one left held is let go (an iOS keyboard on an iPhone 11 has 77 MB), but pinyin's; [Typist::field]
     /// is told again, as the new one has not heard it.
     pub fn set_method(&mut self, name: &str, learning: bool) -> Result<Option<Reply>, String> {
         if name == self.im {
@@ -687,6 +725,12 @@ impl Typist {
         self.shown.lock().unwrap_or_else(|p| p.into_inner()).still_shown()
     }
 
+    /// Another number each time the candidates are told anew, changed or not: as Android, a held one's menu goes then and
+    /// the expanded ones are read again.
+    pub fn lists(&self) -> u64 {
+        self.lists.load(Ordering::Relaxed)
+    }
+
     // what these entries of the host's did, together
     pub(crate) fn told(&self, outs: impl IntoIterator<Item = Result<RsHostOut, EngineError>>) -> Result<Reply, String> {
         let mut shown = self.shown.lock().unwrap_or_else(|p| p.into_inner());
@@ -694,6 +738,12 @@ impl Typist {
         let mut reply = shown.still_shown();
         let mut told = Ok(());
         for out in outs {
+            let list = |o: &RsHostOut| {
+                o.events.iter().any(|e| matches!(e, RsHostEvent::Candidates { .. } | RsHostEvent::Paged { .. }))
+            };
+            if out.as_ref().is_ok_and(list) {
+                self.lists.fetch_add(1, Ordering::Relaxed);
+            }
             told = told.and(out.and_then(|o| reply.told(o, &self.host, &mut files)));
         }
         shown.clone_from(&reply);
@@ -802,6 +852,35 @@ impl Typist {
         self.press(sym, payload)
     }
 
+    /// Whether strokes drawn keep some of what is offered (笔画筛选).
+    pub fn filters_by_strokes(&self) -> bool {
+        im::filters_by_strokes(&self.im)
+    }
+
+    /// Whether a glide over the full keyboard's letters, or the nine keys', is read.
+    pub fn glides(&self) -> bool {
+        im::glides(&self.im)
+    }
+
+    /// A [path] glided over the keys at [centres] (Android's `offerGlide`); None where it reads as nothing.
+    pub fn glide(
+        &mut self,
+        path: Vec<f32>,
+        centres: &[(u16, (f32, f32))],
+        (shift, caps_lock): (bool, bool),
+        learning: bool,
+    ) -> Result<Option<Reply>, String> {
+        self.capabilities(learning)?;
+        let keys = centres.iter().map(|&(char, (x, y))| RsGlideKey { char, x, y }).collect();
+        let glide = RsGlidePath { path, keys, shift, caps_lock };
+        let (t, im) = (self.time(), in_host(&self.im).to_string());
+        let read = self.engine.make(t, im.clone()).and_then(|()| self.engine.glide(t, im, glide));
+        match read.map_err(|e| describe(&e))? {
+            Some(read) => self.press(KeySyms::from_unicode(GLIDE), Some(read)).map(Some),
+            None => Ok(None),
+        }
+    }
+
     /// The recognizer's [reading] of [piece] (empty: its strokes all taken back), written over the input method's keys
     /// (Android's `sendInk`); None where it writes on no keys. [Typist::ink_ended] after it, as after any other entry.
     pub fn ink(&mut self, piece: i32, reading: InkReading, learning: bool) -> Result<Option<Reply>, String> {
@@ -820,6 +899,13 @@ impl Typist {
         shown.map(Some)
     }
 
+    /// The user moved the cursor or put the keyboard away: what is written on the keys goes in as shown, what is typed is
+    /// dropped, as Android's reset.
+    pub fn end_input(&mut self) -> Result<Reply, String> {
+        let reset = self.host.reset(self.time(), false);
+        self.did([reset])
+    }
+
     /// The text pack's files and which pack it is, for the handwriting models the platform runs.
     pub fn data(&self) -> std::io::Result<(Stamp, DataSource)> {
         let (file, region) = self.listener.source.open_region(PINYIN_DATA)?;
@@ -831,10 +917,21 @@ impl Typist {
         self.engine.ink_ended().map_err(|e| describe(&e))
     }
 
-    /// The [index]th candidate on the page shown.
-    pub fn pick(&mut self, index: i32, learning: bool) -> Result<Reply, String> {
+    /// [Reply::candidates] no page but the list's first ones, as Android's bar has them, and [pick] counting in it all.
+    pub fn show_whole_list(&mut self) -> Result<(), String> {
+        self.paging = BULK;
+        self.told([self.host.set_candidate_paging_mode(self.time(), BULK)]).map(|_| ())
+    }
+
+    /// The [index]th candidate shown, where it still is [text]: the list can change under the finger, and then nothing is
+    /// picked, as on Android.
+    pub fn pick(&mut self, index: i32, text: &str, learning: bool) -> Result<Reply, String> {
         self.capabilities(learning)?;
-        let picked = self.host.select(self.time(), index, String::new());
+        // the host does not check an empty one
+        if text.is_empty() {
+            return Ok(self.shown_now());
+        }
+        let picked = self.host.select(self.time(), index, text.to_string());
         self.did([picked])
     }
 
@@ -847,12 +944,23 @@ impl Typist {
         Ok(list.into_iter().map(|c| c.text.lossy()).collect())
     }
 
-    /// The [index]th candidate of the whole list, as [candidates] counts.
-    pub fn pick_at(&mut self, index: i32, learning: bool) -> Result<Reply, String> {
+    /// The [index]th candidate of the whole list, as [candidates] counts, where it still is [text].
+    pub fn pick_at(&mut self, index: i32, text: &str, learning: bool) -> Result<Reply, String> {
+        if !text.is_empty() {
+            return self.select_of_all(index, text, learning);
+        }
+        // the host does not check an empty one: the rest as for a text no longer there, as Android's host is told
+        self.capabilities(learning)?;
+        let (t, host) = (self.time(), self.host.clone());
+        self.did([host.set_candidate_paging_mode(t, BULK), host.set_candidate_paging_mode(t, self.paging)])
+    }
+
+    // [text] empty: whatever it is
+    fn select_of_all(&mut self, index: i32, text: &str, learning: bool) -> Result<Reply, String> {
         self.capabilities(learning)?;
         let t = self.time();
         let (host, bulk) = (self.host.clone(), self.host.set_candidate_paging_mode(t, BULK));
-        self.did([bulk, host.select(t, index, String::new()), host.set_candidate_paging_mode(t, PAGED)])
+        self.did([bulk, host.select(t, index, text.to_string()), host.set_candidate_paging_mode(t, self.paging)])
     }
 
     /// Android's commitAndReset, before text typed past the engine: the whole list's first candidate commits whatever
@@ -863,7 +971,7 @@ impl Typist {
             self.capabilities(learning)?;
             return self.commit_typed();
         }
-        let picked = self.pick_at(0, learning)?;
+        let picked = self.select_of_all(0, "", learning)?;
         let rest = self.reset()?;
         Ok(Reply {
             commit: picked.commit,
@@ -885,6 +993,31 @@ impl Typist {
     pub fn reset(&mut self) -> Result<Reply, String> {
         let reset = self.host.reset(self.time(), true);
         self.told([reset])
+    }
+
+    /// 联想's × : its words put away, the context kept.
+    pub fn drop_predictions(&mut self) -> Result<Reply, String> {
+        let dropped = self.host.drop_predictions(self.time());
+        self.told([dropped])
+    }
+
+    /// 清除 of what is typed; whether [Typist::retype] can type it again.
+    pub fn clear_typed(&mut self, learning: bool) -> Result<(Reply, bool), String> {
+        self.capabilities(learning)?;
+        let cleared = self.host.clear_typed(self.time(), Some(self.im.clone())).map_err(|e| describe(&e))?;
+        self.cleared = cleared.typing.filter(|t| t.keys.is_some());
+        Ok((self.told([Ok(cleared.out)])?, self.cleared.is_some()))
+    }
+
+    /// What 清除 dropped, typed again; None where the input method changed since.
+    pub fn retype(&mut self, learning: bool) -> Result<Option<Reply>, String> {
+        let Some(typing) = self.cleared.take() else { return Ok(None) };
+        self.capabilities(learning)?;
+        if typing.keyboard.as_ref() != Some(&self.im) {
+            return Ok(None);
+        }
+        let typed = self.host.retype(self.time(), typing, Some(self.im.clone()));
+        self.did([typed]).map(Some)
     }
 
     /// Quick input open (Android's 快速输入), whatever the input method: its entries by what is typed until one is

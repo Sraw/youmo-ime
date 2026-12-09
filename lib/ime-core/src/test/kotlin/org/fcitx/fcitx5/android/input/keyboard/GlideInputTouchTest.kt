@@ -67,6 +67,7 @@ class GlideInputTouchTest {
         override var ink: GlideInputTouch.Ink? = null
         override val longPressMillis = 300L
         override val strokeLift = 48f
+        override var keyHolds = false
         val glides = mutableListOf<Pair<FloatArray, GlideLayout>>()
         val strokesDrawn = mutableListOf<FloatArray>()
         val taps = mutableListOf<Pair<Float, Float>>()
@@ -111,6 +112,21 @@ class GlideInputTouchTest {
         // the centres: x in key widths, y in rows
         assertEquals(listOf('a' to (0.5f to 70f / unitY), 'b' to (1.5f to 70f / unitY)), layout.keys.take(2))
         assertEquals('g' to (4.5f to 70f / unitY), layout.keys.last())
+    }
+
+    @Test
+    fun aTouchAKeysSwipeHoldsNeverGlides() {
+        val port = FakePort()
+        val t = touch(port)
+        assertEquals(Out.KEYS_KEPT, t.dispatch(ev(Action.DOWN, 0, 50f, 70f)))
+        assertEquals(Out.KEYS, t.dispatch(ev(Action.MOVE, 20, 50f, 110f)))
+        // 滑选 reached on the way down: the move across that would start a glide is the key's
+        port.keyHolds = true
+        assertEquals(Out.KEYS, t.dispatch(ev(Action.MOVE, 40, 150f, 110f)))
+        assertEquals(Out.KEYS, t.dispatch(ev(Action.MOVE, 60, 250f, 110f)))
+        assertEquals(Out.KEYS, t.dispatch(ev(Action.UP, 80, 250f, 110f)))
+        assertFalse(t.shown)
+        assertTrue(port.glides.isEmpty())
     }
 
     @Test

@@ -1,0 +1,191 @@
+//! [popup_open](youmo_board::popup_open) and Shift's rules through N-API.
+
+use napi_derive_ohos::napi;
+use youmo_board::auto_caps::{AutoCaps, Caps, CapsMode, wanted};
+use youmo_board::notice_place::Frame;
+use youmo_board::popup_layout::PopupKeysSize;
+use youmo_board::popup_open::{KeysLayout, Listed, Popup, fixed};
+
+/// A key or the page in px.
+#[napi(object)]
+#[derive(Clone, Copy)]
+pub struct PopupFrame {
+    pub left: f64,
+    pub top: f64,
+    pub right: f64,
+    pub bottom: f64,
+}
+
+impl From<PopupFrame> for Frame {
+    fn from(f: PopupFrame) -> Self {
+        let px = |v: f64| v.round() as i32;
+        Frame { left: px(f.left), top: px(f.top), right: px(f.right), bottom: px(f.bottom) }
+    }
+}
+
+/// A long press's keys before their width is known ([scene_popup_keys](crate::ohos::scene_popup_keys) asks the columns).
+#[napi]
+pub struct PopupKeys {
+    inner: KeysLayout,
+    trigger: Frame,
+}
+
+#[napi]
+impl PopupKeys {
+    #[napi(constructor, catch_unwind)]
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        count: u32,
+        row: u32,
+        first: i32,
+        focus: u32,
+        key_height: i32,
+        lift: i32,
+        outer: PopupFrame,
+        trigger: PopupFrame,
+    ) -> Self {
+        let list = Listed { count: count as usize, row: row as usize, first, focus: focus as usize };
+        let trigger = trigger.into();
+        PopupKeys { inner: KeysLayout::new(list, PopupKeysSize { key_height, lift }, outer.into(), trigger), trigger }
+    }
+
+    #[napi(catch_unwind)]
+    pub fn columns(&self) -> u32 {
+        self.inner.columns() as u32
+    }
+
+    #[napi(catch_unwind)]
+    pub fn open(&self, key_width: f64) -> PopupOpen {
+        PopupOpen(self.inner.open(key_width.round() as i32, self.trigger))
+    }
+}
+
+/// A popup under the finger that opened it.
+#[napi]
+pub struct PopupOpen(Popup);
+
+#[napi]
+impl PopupOpen {
+    /// A row of cells, the [start]th over the key; [down]: a swipe down opened it.
+    #[napi(factory, catch_unwind)]
+    #[allow(clippy::too_many_arguments)]
+    pub fn menu(
+        count: u32,
+        cell_width: f64,
+        cell_height: f64,
+        lift: i32,
+        start: u32,
+        down: bool,
+        outer: PopupFrame,
+        trigger: PopupFrame,
+        disabled: Vec<i32>,
+    ) -> Self {
+        let cell = (cell_width.round() as i32, cell_height.round() as i32);
+        let menu = fixed(count as usize, cell, lift, start as usize, down);
+        PopupOpen(Popup::menu(menu, outer.into(), trigger.into(), disabled))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn left(&self) -> i32 {
+        self.0.left
+    }
+
+    #[napi(catch_unwind)]
+    pub fn top(&self) -> i32 {
+        self.0.top
+    }
+
+    /// Each row's items by column, -1 for none; the bottom one first.
+    #[napi(catch_unwind)]
+    pub fn rows(&self) -> Vec<Vec<i32>> {
+        self.0.rows().to_vec()
+    }
+
+    /// The finger in the page's px; true where another item is in focus now.
+    #[napi(catch_unwind)]
+    pub fn moved(&mut self, x: f64, y: f64) -> bool {
+        self.0.moved(x as f32, y as f32)
+    }
+
+    /// The item in focus, -1 for none.
+    #[napi(catch_unwind)]
+    pub fn selected(&self) -> i32 {
+        self.0.selected.unwrap_or(-1)
+    }
+
+    /// What a lift here picks, -1 for nothing.
+    #[napi(catch_unwind)]
+    pub fn picked(&self) -> i32 {
+        self.0.picked().unwrap_or(-1)
+    }
+
+    /// What to announce of it, [labels] its items'.
+    #[napi(catch_unwind)]
+    pub fn said(&self, labels: Vec<String>) -> String {
+        let on = self.0.selected.and_then(|i| labels.get(i as usize));
+        youmo_board::a11y_words::popup_said(on.map(String::as_str), self.0.picked().is_some())
+    }
+}
+
+/// Shift as a field's capitals turn it on and off; `none`, `once` or `lock`.
+#[napi]
+#[derive(Default)]
+pub struct ShiftRules(AutoCaps);
+
+#[napi]
+impl ShiftRules {
+    #[napi(constructor, catch_unwind)]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// [wants]: the field wants a capital where the cursor is.
+    #[napi(catch_unwind)]
+    pub fn next(&mut self, shift: String, wants: bool) -> String {
+        let caps = match shift.as_str() {
+            "once" => Caps::Once,
+            "lock" => Caps::Lock,
+            _ => Caps::None,
+        };
+        match self.0.next(caps, wants) {
+            Caps::None => "none",
+            Caps::Once => "once",
+            Caps::Lock => "lock",
+        }
+        .into()
+    }
+
+    /// A letter used it up, or the user pressed it.
+    #[napi(catch_unwind)]
+    pub fn changed(&mut self) {
+        self.0.changed();
+    }
+}
+
+/// Whether a field of IME Kit's capitalizeMode [mode] wants a capital after [before].
+#[napi(catch_unwind)]
+pub fn caps_wanted(mode: i32, before: String) -> bool {
+    let mode = match mode {
+        1 => CapsMode::Words,
+        // ArkUI's AutoCapitalizationMode: its fields' come so (measured on the emulator), where IME Kit's CapitalizeMode
+        // has 1 for sentences and 2 for words
+        2 => CapsMode::Sentences,
+        3 => CapsMode::Characters,
+        _ => return false,
+    };
+    wanted(mode, &before)
+}
+
+#[napi(object)]
+pub struct MethodMenu {
+    pub methods: Vec<String>,
+    pub start: i32,
+    pub current: Option<i32>,
+}
+
+/// 选输入法's cells, at most `fit` with 更多… after them.
+#[napi(catch_unwind)]
+pub fn method_menu(enabled: Vec<String>, current: String, fit: i32) -> MethodMenu {
+    let menu = youmo_board::finger_menu::InputMethodMenu::of(&enabled, &current, fit.max(0) as usize);
+    MethodMenu { methods: menu.methods, start: menu.start as i32, current: menu.current.map(|c| c as i32) }
+}

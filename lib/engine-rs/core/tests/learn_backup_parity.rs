@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicI32, AtomicI64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicI64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use youmo_engine::learn::LearnLog;
 use youmo_engine::learn::LearnRecord;
@@ -354,6 +354,8 @@ struct Runner {
     log: Arc<Mutex<SharedLog>>,
     control: LearningControl,
     backups: BackupControl<'static>,
+    // what the control's on_disk says of the lists and the record: all on the disk (Kotlin's, which has no such ask)
+    saved: Arc<AtomicBool>,
 }
 
 fn held(log: &Arc<Mutex<SharedLog>>) -> SharedLog {
@@ -443,6 +445,9 @@ impl Runner {
                     l.voice = next;
                 },
             );
+        let saved = Arc::new(AtomicBool::new(true));
+        let on_disk = saved.clone();
+        let control_b = control_b.on_disk(|| true, move || on_disk.load(Ordering::SeqCst));
         control_b.claim(&mut held(&log).lock().unwrap()).unwrap();
         Runner {
             root,
@@ -458,25 +463,30 @@ impl Runner {
             log,
             control,
             backups: control_b,
+            saved,
         }
     }
 
     fn run(mut self, script: &[&str]) -> String {
         for line in script {
-            let parts: Vec<&str> = line.split(' ').collect();
-            let result = match self.plain(&parts) {
-                Some(r) => r,
-                None => {
-                    let r = typed(&held(&self.log), &mut self.seqs, line);
-                    if parts[0] == "commit" && r != "-" {
-                        self.backups.after_commit().unwrap();
-                    }
-                    r
-                }
-            };
-            self.state(parts[0], &result);
+            self.step(line);
         }
         self.out
+    }
+
+    fn step(&mut self, line: &str) {
+        let parts: Vec<&str> = line.split(' ').collect();
+        let result = match self.plain(&parts) {
+            Some(r) => r,
+            None => {
+                let r = typed(&held(&self.log), &mut self.seqs, line);
+                if parts[0] == "commit" && r != "-" {
+                    self.backups.after_commit().unwrap();
+                }
+                r
+            }
+        };
+        self.state(parts[0], &result);
     }
 
     fn state(&mut self, name: &str, result: &str) {
@@ -860,4 +870,175 @@ fn backs_up_its_learning_as_kotlin() {
         let _ = std::fs::remove_dir_all(&dir);
         same(&expected, &actual, &format!("session-{n}"));
     }
+}
+
+/// Rust's alone (before-restore.unsaved; Kotlin has no such mark): a restore the disk took only part of is tried again
+/// from the copy its first try made while nothing was typed and the rest did not reach the disk, else from a copy made
+/// anew, so 退回恢复前 never drops what was typed since; and the page is told when the copy is from.
+#[test]
+fn a_restore_not_all_saved_keeps_its_first_copy_only_till_typed_or_saved() {
+    let script = std::fs::read_to_string(parity("session-0.txt")).unwrap();
+    let commit = script.lines().find(|l| l.starts_with("commit ")).unwrap();
+    // (typed, saved) between the two tries
+    for (typed, saved) in [(false, false), (true, false), (true, true), (false, true)] {
+        let dir = std::env::temp_dir().join(format!("youmo-unsaved-restore-{}-{typed}-{saved}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut r = Runner::new(dir.clone(), 1);
+        for line in ["clock 86400000", commit, "copy", "clock 60000"] {
+            r.step(line);
+        }
+        let backup = BackupOp::Restore(r.slots[0].clone());
+        let copy_time = |r: &Runner| r.backups.run(&BackupOp::Kept).revert_time;
+        r.saved.store(false, Ordering::SeqCst);
+        let first = r.backups.run(&backup);
+        assert!(first.ok && first.pending, "{first:?}");
+        let made = copy_time(&r).unwrap();
+        assert!(made >= START, "{made}");
+        r.step("clock 3600000");
+        r.saved.store(saved, Ordering::SeqCst);
+        if typed {
+            r.step(commit);
+        }
+        // written since by a commit: done
+        assert_eq!(r.backups.backups.unsaved_restore().is_some(), !(typed && saved), "{typed} {saved}");
+        r.saved.store(true, Ordering::SeqCst);
+        let again = r.backups.run(&backup);
+        assert!(again.ok && !again.pending, "{again:?}");
+        assert_eq!(copy_time(&r) == Some(made), !typed, "{typed} {saved}: the first try's copy");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+/// A runner whose restore of its own copy went in: all saved, or (unsaved) the restore's mark left.
+fn restored(name: &str, unsaved: bool) -> (Runner, PathBuf, String) {
+    let script = std::fs::read_to_string(parity("session-0.txt")).unwrap();
+    let commit = script.lines().find(|l| l.starts_with("commit ")).unwrap().to_string();
+    let dir = std::env::temp_dir().join(format!("youmo-revert-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut r = Runner::new(dir.clone(), 1);
+    for line in ["clock 86400000", &commit, "copy", "clock 60000"] {
+        r.step(line);
+    }
+    r.saved.store(!unsaved, Ordering::SeqCst);
+    let first = r.backups.run(&BackupOp::Restore(r.slots[0].clone()));
+    assert!(first.ok && first.pending == unsaved, "{first:?}");
+    r.saved.store(true, Ordering::SeqCst);
+    (r, dir, commit)
+}
+
+fn kept(r: &Runner, name: &str) -> PathBuf {
+    r.user.join(backups::DIR).join(name)
+}
+
+// a write of [name] the disk refuses: its replacement's place taken
+fn refuse(r: &Runner, name: &str) -> PathBuf {
+    let at = kept(r, &format!("{name}.new"));
+    std::fs::create_dir_all(at.join("x")).unwrap();
+    at
+}
+
+/// 退回恢复前 that the disk refuses before its record went back changes nothing and leaves nothing of itself: its mark
+/// (where no restore's was), its plan, the record. Only deletions undo it, so the disk being full never stops that.
+#[test]
+fn a_revert_refused_before_its_record_went_back_changes_nothing() {
+    use backups::{BEFORE_RESTORE_PLAN, BEFORE_RESTORE_UNSAVED};
+    // (the restore's mark left, what is refused)
+    for (unsaved, refused) in [(false, "mark"), (false, "plan"), (true, "plan"), (false, "record"), (true, "record")] {
+        let (r, dir, _) = restored(&format!("refused-{refused}-{unsaved}"), unsaved);
+        let of = r.backups.backups.unsaved_restore();
+        assert_eq!(of.is_some(), unsaved);
+        let at = match refused {
+            "mark" => refuse(&r, BEFORE_RESTORE_UNSAVED),
+            "plan" => refuse(&r, BEFORE_RESTORE_PLAN),
+            _ => {
+                let at = r.user.join("learn.log.compacting");
+                std::fs::create_dir_all(at.join("x")).unwrap();
+                at
+            }
+        };
+        let phone = r.backups.run(&BackupOp::Copy).bytes;
+        let reverted = r.backups.run(&BackupOp::Revert);
+        let case = format!("{refused} {unsaved}");
+        assert!(!reverted.ok, "{case}: {reverted:?}");
+        assert!(r.backups.run(&BackupOp::Copy).bytes == phone, "{case}: nothing changed");
+        assert_eq!(r.backups.backups.unsaved_restore(), of, "{case}");
+        assert!(!kept(&r, BEFORE_RESTORE_PLAN).exists(), "{case}");
+        assert_eq!(kept(&r, BEFORE_RESTORE_UNSAVED).exists(), unsaved, "{case}");
+        assert!(r.backups.run(&BackupOp::Kept).can_revert, "{case}: still to go back to");
+        std::fs::remove_dir_all(&at).unwrap();
+        let again = r.backups.run(&BackupOp::Revert);
+        assert!(again.ok && !again.pending && !r.backups.run(&BackupOp::Kept).can_revert, "{case}: {again:?}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+/// The mark that says a 退回's record went back is a deletion; where even that is refused the engine that did it never
+/// puts the record back again, so what is typed after stays; and a restore's mark that does not read keeps its copy.
+/// macOS alone: a file whose deletion is refused while its directory takes writes is `chflags uchg`'s.
+#[cfg(target_os = "macos")]
+#[test]
+fn a_revert_whose_record_step_is_not_marked_never_goes_back_over_what_is_typed_after() {
+    use backups::{BEFORE_RESTORE_PLAN, BEFORE_RESTORE_UNSAVED};
+    use std::os::unix::fs::PermissionsExt;
+    let (mut r, dir, commit) = restored("unmarked", true);
+    let mark = kept(&r, BEFORE_RESTORE_UNSAVED);
+    let of = r.backups.backups.unsaved_restore();
+    std::fs::set_permissions(&mark, std::fs::Permissions::from_mode(0o000)).unwrap();
+    assert_eq!(r.backups.backups.unsaved_restore().as_deref(), Some(""), "a restore's, its name unread");
+    std::fs::set_permissions(&mark, std::fs::Permissions::from_mode(0o600)).unwrap();
+    assert_eq!(r.backups.backups.unsaved_restore(), of);
+    let flags = |f: &str| assert!(std::process::Command::new("chflags").arg(f).arg(&mark).status().unwrap().success());
+    flags("uchg");
+    let errors = r.errors.load(Ordering::SeqCst);
+    r.saved.store(false, Ordering::SeqCst);
+    let first = r.backups.run(&BackupOp::Revert);
+    assert!(first.ok && first.pending, "{first:?}");
+    assert!(r.errors.load(Ordering::SeqCst) > errors, "told");
+    assert_eq!(r.backups.backups.unsaved_restore().as_deref(), Some(backups::REVERTING));
+    r.step("clock 60000");
+    r.step(&commit);
+    let typed = r.backups.run(&BackupOp::Copy).bytes;
+    let again = r.backups.run(&BackupOp::Revert);
+    assert!(again.ok && again.pending, "{again:?}");
+    assert!(r.backups.run(&BackupOp::Copy).bytes == typed, "not gone back over");
+    r.saved.store(true, Ordering::SeqCst);
+    let done = r.backups.run(&BackupOp::Revert);
+    assert!(done.ok && !done.pending, "{done:?}");
+    assert!(r.backups.run(&BackupOp::Copy).bytes == typed);
+    assert!(!r.backups.run(&BackupOp::Kept).can_revert && !kept(&r, BEFORE_RESTORE_PLAN).exists());
+    flags("nouchg");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A 退回 done again from its plan (the next engine's start) changes only what the plan and the copy differ by: a voice
+/// mark taken off since stays off, and addresses learned since stay, while its first doing put the copy's back.
+#[test]
+fn a_revert_done_again_from_its_plan_keeps_the_voice_marks_and_addresses_as_they_became() {
+    let script = std::fs::read_to_string(parity("session-0.txt")).unwrap();
+    let commit = script.lines().find(|l| l.starts_with("commit ")).unwrap().to_string();
+    let dir = std::env::temp_dir().join(format!("youmo-revert-again-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut r = Runner::new(dir.clone(), 1);
+    for line in ["clock 86400000", &commit, "list_add 甲 jia", "voice 0", "book 1 a", "copy", "clock 60000"] {
+        r.step(line);
+    }
+    assert!(r.backups.run(&BackupOp::Restore(r.slots[0].clone())).ok);
+    r.step("book 3 c");
+    r.saved.store(false, Ordering::SeqCst);
+    let first = r.backups.run(&BackupOp::Revert);
+    assert!(first.ok && first.pending, "{first:?}");
+    let book = |r: &Runner| r.lists.lock().unwrap().book.clone().map(|b| (lossy(&b.counts), lossy(&b.addresses)));
+    assert_eq!(book(&r), Some(("1".into(), "a".into())), "the copy's");
+    r.step("voice 0");
+    r.step("book 2 b");
+    assert!(r.backups.finish_left_revert().unwrap());
+    let l = r.lists.lock().unwrap();
+    assert!(l.voice.is_empty(), "{:?}", l.voice);
+    assert_eq!(l.added.len(), 1);
+    drop(l);
+    assert_eq!(book(&r), Some(("2".into(), "b".into())));
+    let _ = std::fs::remove_dir_all(&dir);
 }

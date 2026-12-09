@@ -11,8 +11,9 @@ export default function replayTest() {
       const root = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().getApplicationContext().filesDir +
         '/replay';
       const report = replayCheck(root).trimEnd().split('\n');
-      const notOk = report.filter((line) => !line.endsWith('\tok'));
-      expect(notOk.join('\n')).assertEqual('replay 124 cases, 0 failed');
+      // a door this keyboard lacks is named in the last line: one connected (ffi-ohos/src/replay_doors.rs) leaves it
+      const notOk = report.filter((line) => !line.endsWith('\tok') && !line.includes('\tNOT CONNECTED'));
+      expect(notOk.join('\n')).assertEqual('replay 162 cases, 0 failed');
     });
   });
 }

@@ -1,0 +1,118 @@
+import Foundation
+import QuartzCore
+
+/// A theme drawn in the app as the keyboard draws it: its engine, its painter, an iPhone's keys. Throws where the
+/// keyboard would fall back to the built-in theme.
+final class ThemeDrawing {
+    static let size = CGSize(width: 390, height: 230)
+    /// The keyboard of an iPhone turned.
+    private static let turned = CGSize(width: 844, height: 180)
+    private static let density = 3.0
+    /// The keyboard's boards.
+    static let boards = ["qwerty", "nine", "symbols", "number"]
+    private static let layouts: [String: SceneLayout] = Dictionary(uniqueKeysWithValues: boards.compactMap { b in
+        builtInLayoutText(id: b).map { (b, SceneLayout(layout: $0, fragments: [:])) }
+    })
+    // the keyboard's own copy of the app's icons
+    private static let icons: [String: SceneIcon] = keyboardBundle?.url(forResource: "youmo-engine-icons", withExtension: "json")
+        .flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([String: SceneIcon].self, from: $0) } ?? [:]
+
+    static let keyboardBundle = Bundle.main.builtInPlugInsURL
+        .flatMap { Bundle(url: $0.appendingPathComponent("YoumoKeyboard.appex")) }
+    /// The built-in packs, in the keyboard.
+    static let packs = keyboardBundle?.url(forResource: "themes", withExtension: nil)
+
+    private let source: ThemeSource
+    private let theme: SceneTheme
+    private let painter = ScenePainter(icons: icons)
+    private let measurer = SceneMeasurer()
+
+    init(_ source: ThemeSource) {
+        self.source = source
+        theme = SceneTheme(text: source.text, dark: source.dark, systemLight: [:], systemDark: [:], filesIn: source.filesIn)
+        painter.files = source.filesIn == nil ? nil : ThemeFiles(theme, copies: source.copies)
+        painter.background = theme.colors()["background"] ?? 0
+    }
+
+    private func env(shift: String) throws -> String {
+        let env: [String: Any] = [
+            "width": Self.size.width * Self.density, "height": Self.size.height * Self.density, "density": Self.density,
+            "dark": source.dark, "shift": shift, "input": ["langKey": true, "ime": "pinyin"],
+            "texts": ["imeName": "拼音", "back": "返回", "returnLabel": "换行", "returnIcon": "enter", "comma": "，", "period": "。"],
+        ]
+        return String(decoding: try JSONSerialization.data(withJSONObject: env), as: UTF8.self)
+    }
+
+    /// [board]'s keys added to [layer]; [pressed]: each as held down.
+    func draw(_ board: String, shift: String = "none", pressed: Bool = false, to layer: CALayer) throws {
+        try draw(board, env: try env(shift: shift), pressed: pressed, to: layer)
+    }
+
+    private func draw(_ board: String, env: String, pressed: Bool, to layer: CALayer) throws {
+        guard let layout = Self.layouts[board] else { throw SceneFailure.problems(["no board \(board)"]) }
+        try draw(layout, env: env, pressed: pressed, to: layer)
+    }
+
+    func draw(_ layout: SceneLayout, shift: String = "none", pressed: Bool = false, to layer: CALayer) throws {
+        try draw(layout, env: try env(shift: shift), pressed: pressed, to: layer)
+    }
+
+    private func draw(_ layout: SceneLayout, env: String, pressed: Bool, to layer: CALayer) throws {
+        let scene = try SceneRounds.scene {
+            try SceneBytes.read(sceneBuild(theme: theme, layout: layout, env: env, measurer: measurer))
+        } tell: { measurer.tell(sizes: $0.map(painter.measured)) }
+        layer.backgroundColor = ScenePainter.color(painter.background)
+        painter.add(scene.base, to: layer, scale: Self.density)
+        for k in scene.keys { painter.add(k.ops(pressed: pressed), to: layer, scale: Self.density) }
+        for s in scene.slots { painter.add(s.ops, to: layer, scale: Self.density) }
+    }
+
+    private func popup(_ call: () -> Data) throws -> Scene {
+        try SceneRounds.scene {
+            switch try SceneBytes.readPopup(call()) {
+            case let .scene(s): return .scene(s)
+            case let .lacking(l): return .lacking(l)
+            case let .problems(p): return .problems(p)
+            case .numbers: return .problems([])
+            }
+        } tell: { measurer.tell(sizes: $0.map(painter.measured)) }
+    }
+
+    /// A pressed key's bubble.
+    func drawBubble(_ text: String, env: String? = nil, to layer: CALayer) throws {
+        let env = try env ?? self.env(shift: "none")
+        let scene = try popup { scenePreview(theme: theme, env: env, measurer: measurer, text: text, keyWidth: 100, size: nil) }
+        painter.add(scene.base, to: layer, scale: Self.density)
+        for k in scene.keys { painter.add(k.ops(pressed: false), to: layer, scale: Self.density) }
+    }
+
+    /// [board]'s long-press lists, each in a row.
+    private func drawLists(_ board: String, env: String, to layer: CALayer) throws {
+        for caps in [false, true] {
+            for list in Self.layouts[board]?.keyLists(caps: caps) ?? [] where !list.items.isEmpty {
+                let row = (0..<list.items.count).map { Int32($0) }
+                let scene = try popup {
+                    scenePopup(theme: theme, env: env, measurer: measurer, labels: list.items, rows: [row], width: 100,
+                               height: 120, size: 60, selected: 0)
+                }
+                for k in scene.keys { painter.add(k.ops(pressed: false), to: layer, scale: Self.density) }
+            }
+        }
+    }
+
+    /// All the keyboard draws of it (youmo_themes::trial: upright and turned, every Return, the symbols locked, the nine
+    /// keys while typing, the long-press lists), to layers no one sees.
+    func tryAll() throws {
+        CATransaction.begin()
+        defer { CATransaction.commit() }
+        let all = themeTrials(width: Self.size.width, height: Self.size.height, turnedWidth: Self.turned.width,
+                              turnedHeight: Self.turned.height, density: Self.density, dark: source.dark)
+        for t in all {
+            let layer = CALayer()
+            layer.frame = CGRect(origin: .zero, size: Self.size)
+            try draw(t.board, env: t.env, pressed: t.pressed, to: layer)
+            if t.lists { try drawLists(t.board, env: t.env, to: CALayer()) }
+        }
+        for text in themeTrialBubbles() { try drawBubble(text, to: CALayer()) }
+    }
+}

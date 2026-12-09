@@ -2,7 +2,8 @@
 前提/操作/预期."""
 import time
 
-from uat import (PKG, Blocked, block_candidate, case, check, choose, first, gear, grouped_keys, home, keys_at, open_url, script)
+from uat import (PKG, Blocked, _layout_nodes, block_candidate, case, check, choose, first, gear, grouped_keys, home, keys_at, open_url,
+                 script)
 
 
 
@@ -34,6 +35,51 @@ def py184(d):
     check(c[1] not in left, f"屏蔽后候选 {left[:3]}")
     check(d.cands()[:2] == c[:2], f"撤销后候选 {d.cands()[:3]}")
     return f"菜单 {list(lines)}，「{said}」"
+
+
+@case("PY-185", platforms="harmony", needs="harmony:画的菜单")
+def py185(d):
+    d.clear()
+    d.type("yinhang")
+    c = d.cands()
+    check(len(c) > 1 and c[0] == "银行", f"候选 {c[:3]}")
+    lines = d.hold(1)
+    check("屏蔽" in lines, f"菜单 {list(lines)}")
+    line = d._text("card-line", "读音行")
+    check(line == "yín háng", f"读音行「{line}」")
+    d.shot("line")
+    for at, next_ in (("card-open", "card-row-1"), ("card-row-1", "card-char"), ("card-back", "card-row-0")):
+        d._tap_node(at)
+        check(d._node(next_) is not None, f"点 {at} 后没有 {next_}")
+        d.shot(next_)
+    d._tap_node("card-commit")
+    d.expect_field("银行")
+    check(d._node("card-commit") is None, "上屏后菜单还在")
+    # 上屏 is the word held, not the first: the bar's second, then one of the opened grid's (picked by its place there)
+    d.clear()
+    d.type("yinhang")
+    second = d.cands()[1].split(" ")[0]
+    d.hold(2)
+    d._tap_node("card-open")
+    d._tap_node("card-commit")
+    d.expect_field(second)
+    d.clear()
+    d.type("yinhang")
+    bar = len(d.cands())
+    d._tap_node("expand")
+    # the grid's cells are the bar's own (cand-<index>): those past the bar are the grid's
+    grid = {int(k.rsplit("-", 1)[1]): a.get("text", "") for k, a in _layout_nodes(d.hdc.layout(), "cand-").items()}
+    # a part (one character): the whole list's own come first where the bar shows many
+    past = sorted(i for i in grid if i >= bar and len(grid[i]) == 1)
+    check(bool(past), f"展开后没有栏外的单字：{grid}")
+    word = grid[past[0]]
+    d.hold_node(f"cand-{past[0]}")
+    d._tap_node("card-open")
+    d._tap_node("card-commit")
+    # a part (一 of yi) leaves the rest typed after it
+    preedit = d.preedit()
+    check(preedit.startswith(word) and "yin" not in preedit, f"上屏「{word}」后拼音行是「{preedit}」")
+    return f"读音行「{line}」，词卡、字卡、返回、上屏；第二个「{second}」、展开页第 {past[0] + 1} 个「{word}」上屏"
 
 
 SENTENCE, SENTENCE_PY, PIECES = "汪小明", "wangxiaoming", ("汪", "小明")
@@ -848,3 +894,6 @@ def py177(d):
 
 
 case("PY-183", needs="manual:编码行上纠过的音节淡一些，要人眼看颜色；规则由 PinyinSessionPreeditMarksTest、PreeditCorrectedTest 查")(lambda d: None)
+
+
+case("PY-200", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testCandidateMenu、testMenuGoes、testExpanded、testExpandedBlocked、testExpandedPredicting；长按 ⌄ 手工看")(lambda d: None)

@@ -1,5 +1,5 @@
 // A theme's images and fonts from its directory for the painter, decoded or registered once and kept.
-import { LengthMetricsUnit } from '@kit.ArkUI';
+import { display, LengthMetricsUnit } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -19,13 +19,16 @@ export class ThemeFiles implements PaintAssets {
   private made: Map<string, ImageBitmap> = new Map();
   private madeAt: string = '';
   private readonly icons: Record<string, string>;
+  // a family once registered keeps its file: another theme's font of the same name is another family
+  private static count: number = 0;
 
   // fonts, icons: the theme's by name, each a file; register: the UI's, which a canvas's font then names
   constructor(fonts: Record<string, string>, icons: Record<string, string>,
     register: (family: string, file: string) => void) {
     this.icons = icons;
+    const id = ThemeFiles.count++;
     Object.keys(fonts).forEach((name: string) => {
-      const family = `youmo-theme-${name}`;
+      const family = `youmo-theme-${id}-${name}`;
       try {
         register(family, fonts[name]);
         this.families.set(name, family);
@@ -71,7 +74,20 @@ export class ThemeFiles implements PaintAssets {
   // the theme's picture for light or dark, read anew with the theme
   show(picture: ScenePicture | null): void {
     this.shown = picture;
+    this.forget();
+  }
+
+  private forget(): void {
+    this.made.forEach((b: ImageBitmap) => b.close());
     this.made.clear();
+  }
+
+  // the decoded images let go of at once, not at the next collection: a theme's may be tens of megabytes; read again
+  // where asked for again
+  release(): void {
+    this.forget();
+    this.pictures.forEach((p: Picture | null) => p?.image.release());
+    this.pictures.clear();
   }
 
   // as the theme maker's pictureOf: the cut scaled to cover, centred; blurred with its edges carried out; then darkened
@@ -85,7 +101,7 @@ export class ThemeFiles implements PaintAssets {
     }
     const at = `${width}x${height}@${density}`;
     if (at !== this.madeAt) {
-      this.made.clear();
+      this.forget();
       this.madeAt = at;
     }
     const b = blurDp ?? p.blurDp;
@@ -122,14 +138,22 @@ export class ThemeFiles implements PaintAssets {
     let p = this.pictures.get(file);
     if (p === undefined) {
       p = null;
+      let source: image.ImageSource | undefined = undefined;
       try {
-        const source = image.createImageSource(file);
-        const map = source.createPixelMapSync();
-        const size = map.getImageInfoSync().size;
-        p = { image: map, width: size.width, height: size.height };
-        source.release();
+        source = image.createImageSource(file);
+        // ThemeAssets' inSampleSize: what covers the keyboard needs no more than the screen's longest side
+        const size = source.getImageInfoSync(0).size;
+        const screen = display.getDefaultDisplaySync();
+        const k = Math.min(1, Math.max(screen.width, screen.height) / Math.max(size.width, size.height, 1));
+        const map = k < 1 ? source.createPixelMapSync({
+          desiredSize: { width: Math.max(1, Math.round(size.width * k)), height: Math.max(1, Math.round(size.height * k)) }
+        }) : source.createPixelMapSync();
+        const got = map.getImageInfoSync().size;
+        p = { image: map, width: got.width, height: got.height };
       } catch (e) {
         hilog.warn(DOMAIN, TAG, 'theme image %{public}s: %{public}s', file, (e as Error).message);
+      } finally {
+        source?.release();
       }
       this.pictures.set(file, p);
     }

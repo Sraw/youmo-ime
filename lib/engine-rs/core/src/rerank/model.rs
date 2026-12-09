@@ -7,7 +7,7 @@ use super::matrix::Matrix;
 use super::safetensors::Safetensors;
 use crate::data::{DataError, Result, ensure};
 use crate::text::{Text, u16s};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 
 pub const PAD: u32 = 0;
@@ -91,7 +91,6 @@ enum Link {
 /// character at a time into a tree of [`Node`]s, so readings sharing a prefix run it once.
 pub struct SentenceModel<'a> {
     config: Config,
-    vocab: Vec<Text>,
     tok: Matrix<'a>,
     pos: Vec<f32>,
     blocks: Vec<Block<'a>>,
@@ -99,7 +98,8 @@ pub struct SentenceModel<'a> {
     pub license: Text,
     /// Whose text the weights were trained on: travels with them.
     pub attribution: Text,
-    index: HashMap<u16, u32>,
+    // each one-unit token by its unit, sorted
+    index: Vec<(u16, u32)>,
     bos: OnceLock<Arc<Node>>,
 }
 
@@ -138,10 +138,6 @@ impl<'a> SentenceModel<'a> {
         self.config.window
     }
 
-    pub fn vocab(&self) -> &[Text] {
-        &self.vocab
-    }
-
     /// `encode`: unknown characters (and any beyond the BMP) as `<unk>`.
     pub fn encode(&self, text: &[u16]) -> Vec<u32> {
         let mut out = Vec::with_capacity(text.len());
@@ -149,10 +145,14 @@ impl<'a> SentenceModel<'a> {
         while i < text.len() {
             let c = text[i];
             let pair = (0xD800..0xDC00).contains(&c) && i + 1 < text.len() && (0xDC00..0xE000).contains(&text[i + 1]);
-            out.push(if pair { UNK } else { self.index.get(&c).copied().unwrap_or(UNK) });
+            out.push(if pair { UNK } else { self.token(c) });
             i += if pair { 2 } else { 1 };
         }
         out
+    }
+
+    fn token(&self, c: u16) -> u32 {
+        self.index.binary_search_by_key(&c, |t| t.0).map_or(UNK, |i| self.index[i].1)
     }
 
     /// `<bos>` run, with its denominator.
@@ -406,12 +406,16 @@ impl<'a> SentenceModel<'a> {
         );
         let config = config(meta("config").ok_or_else(|| DataError("no config".into()))?)?;
         let vocab = json::parse(meta("vocab").ok_or_else(|| DataError("no vocab".into()))?).map_err(DataError)?;
-        let vocab: Vec<Text> = vocab
-            .as_array()
-            .ok_or_else(|| DataError("bad vocab".into()))?
-            .iter()
-            .map(|v| v.as_string().cloned().ok_or_else(|| DataError("bad vocab".into())))
-            .collect::<Result<_>>()?;
+        let vocab = vocab.as_array().ok_or_else(|| DataError("bad vocab".into()))?;
+        // a unit named twice is its last token
+        let mut units: BTreeMap<u16, u32> = BTreeMap::new();
+        for (id, v) in vocab.iter().enumerate() {
+            let s = v.as_string().ok_or_else(|| DataError("bad vocab".into()))?;
+            if s.len() == 1 && id > BOS as usize {
+                units.insert(s[0], id as u32);
+            }
+        }
+        let index = units.into_iter().collect();
         ensure!(vocab.len() == config.vocab, "vocab is {}, config {}", vocab.len(), config.vocab);
         let w = config.width;
         let matrix = |name: &str, rows: usize, columns: usize| -> Result<Matrix<'a>> {
@@ -440,12 +444,6 @@ impl<'a> SentenceModel<'a> {
         let tok = matrix("tok.weight", config.vocab, w)?;
         let pos = file.floats("pos.weight", &[config.window, w])?;
         let ln_f = norm("ln_f")?;
-        let mut index = HashMap::new();
-        for (id, s) in vocab.iter().enumerate() {
-            if s.len() == 1 && id > BOS as usize {
-                index.insert(s[0], id as u32);
-            }
-        }
         Ok(SentenceModel {
             config,
             tok,
@@ -454,7 +452,6 @@ impl<'a> SentenceModel<'a> {
             ln_f,
             license: meta("license").cloned().unwrap_or_default(),
             attribution: meta("attribution").cloned().unwrap_or_default(),
-            vocab,
             index,
             bos: OnceLock::new(),
         })

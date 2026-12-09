@@ -633,12 +633,14 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
         val ctx = requireContext()
         val fcitx = viewModel.fcitx
         val cr = ctx.contentResolver
+        var kept = true
         val imported = importWordsFrom(fileName, { cr.openInputStreamOrThrow(uri) }) { lines ->
-            fcitx.runOnReady { importUserWords(lines, fileName) }
+            fcitx.runOnReady { keeping { importUserWords(lines, fileName) } }.also { kept = it.second }.first
         }
+        val done = getString(R.string.import_words_done, imported.imported, imported.added + imported.learned, imported.blocked, imported.unread)
         AlertDialog.Builder(ctx)
             .setTitle(R.string.import_dict)
-            .setMessage(getString(R.string.import_words_done, imported.imported, imported.added + imported.learned, imported.blocked, imported.unread))
+            .setMessage(if (kept) done else "$done\n\n${getString(R.string.learning_unkept)}")
             .setPositiveButton(android.R.string.ok, null)
             .show()
     }
@@ -677,7 +679,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
         val fcitx = viewModel.fcitx
         viewLifecycleOwner.lifecycleScope.launch {
             // boxed: null is no engine, a null inside nothing to drop
-            val answered = fcitx.engineOrNull("drop an import") { listOf(dropImport(batch.id)) }
+            val answered = fcitx.engineOrNull("drop an import") { listOf(sayIfNotKept(R.string.learning_change_refused) { dropImport(batch.id) }) }
             if (answered == null) context?.let { it.toast(engineMissing(it) ?: R.string.dict_change_failed) }
             val dropped = answered?.single() ?: return@launch
             val view = view ?: return@launch
@@ -687,7 +689,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
                     val app = view.context.applicationContext
                     fcitx.lifecycleScope.launch {
                         // the record was reread since (a fold, a clear): nothing to put back
-                        if (fcitx.engineOrNull("restore an import") { restoreImport(batch.id) } != true) app.toast(R.string.import_restore_failed)
+                        if (fcitx.engineOrNull("restore an import") { sayIfNotKept { restoreImport(batch.id) } } != true) app.toast(R.string.import_restore_failed)
                     }
                 }
                 .show()

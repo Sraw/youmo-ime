@@ -1,0 +1,11 @@
+{
+    "uniqueId": "HowardHinnant/date",
+    "artifactVersion": "3.0.1",
+    "description": "built into handwriting's onnxruntime",
+    "name": "HowardHinnant/date",
+    "website": "https://github.com/HowardHinnant/date/blob/v3.0.1/LICENSE.txt",
+    "tag": "native",
+    "licenses": [
+        "MIT"
+    ]
+}

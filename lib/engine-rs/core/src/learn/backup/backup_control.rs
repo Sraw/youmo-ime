@@ -6,7 +6,7 @@
 //! the state) so what is written is what a restart reads.
 
 use super::backup_merge;
-use super::backups::Backups;
+use super::backups::{Backups, REVERT_LISTS, REVERTING};
 use super::learn_backup::{self, AddressData, Backup, BackupHead, ListedWord};
 use crate::learn::LearnLog;
 use crate::learn::clock::{LearnClock, MINUTE};
@@ -14,6 +14,7 @@ use crate::learn::control::backup_ops::{BackupOp, BackupResult};
 use crate::learn::record::{Head, LearnRecord};
 use crate::learn::state::LearnState;
 use crate::text::Text;
+use std::cell::Cell;
 use std::collections::HashSet;
 use std::io;
 use std::sync::Arc;
@@ -70,6 +71,22 @@ pub struct BackupControl<'a> {
     voice_always: Box<dyn Fn() -> Vec<Text> + 'a>,
     /// Marked on top (true) or as the only ones (false, 退回恢复前).
     put_voice_always: Box<PutFn<'a, [Text]>>,
+    /// Whether the lists and the record were read: else a copy would hold them as empty, and going back to it lose them.
+    read: Box<dyn Fn() -> bool + 'a>,
+    /// Writes again what the disk refused; whether the lists and the record are all on it.
+    saved: Box<dyn Fn() -> bool + 'a>,
+    /// Whether what is unsaved of a restore or 退回 is all in this engine's memory, so writing is all that is left of it.
+    left: Cell<bool>,
+    /// Whether the 退回 under way was carried out in this engine's memory: a restore's `left` beside a plan it did not
+    /// carry out (one given up whose plan was not deleted) is not that.
+    reverted: Cell<bool>,
+}
+
+/// The pre-restore copy as a restore finds it, put back where nothing is restored.
+struct Before {
+    copy: Option<Vec<u8>>,
+    stashes: Vec<i64>,
+    unsaved: Option<String>,
 }
 
 impl<'a> BackupControl<'a> {
@@ -101,7 +118,81 @@ impl<'a> BackupControl<'a> {
             put_addresses: Box::new(|_, _| {}),
             voice_always: Box::new(Vec::new),
             put_voice_always: Box::new(|_, _| {}),
+            read: Box::new(|| true),
+            saved: Box::new(|| true),
+            left: Cell::new(false),
+            reverted: Cell::new(false),
         }
+    }
+
+    pub fn on_disk(mut self, read: impl Fn() -> bool + 'a, saved: impl Fn() -> bool + 'a) -> Self {
+        self.read = Box::new(read);
+        self.saved = Box::new(saved);
+        self
+    }
+
+    fn check_read(&self) -> io::Result<()> {
+        if (self.read)() { Ok(()) } else { Err(io::Error::other("the user's words did not read")) }
+    }
+
+    fn before(&self) -> io::Result<Before> {
+        Ok(Before {
+            copy: self.backups.before_restore()?,
+            stashes: self.backups.before_restore_stashes(),
+            unsaved: self.backups.unsaved_restore(),
+        })
+    }
+
+    // nothing restored: the old 退回恢复前 target again, [copied] over or not
+    fn put_back(&self, before: &Before, copied: bool) -> io::Result<()> {
+        let Some(copy) = &before.copy else { return self.backups.drop_before_restore() };
+        if copied {
+            self.backups.save_before_restore(copy)?;
+        }
+        self.backups.set_before_restore_stashes(&before.stashes);
+        self.backups.set_unsaved_restore(before.unsaved.as_deref())
+    }
+
+    /// The copy a restore [of] a backup goes back to, on disk and marked unsaved; whether it was made now. One kept
+    /// from an earlier try is the phone before that: made by a restore not all saved with nothing typed since, or at
+    /// or after [since] likewise. Typed since, going back to it would lose that: the half-done merge is then kept.
+    fn copy_for(&self, of: &str, since: Option<i64>, before: &Before) -> io::Result<bool> {
+        let unsaved = before.unsaved.as_deref();
+        let kept =
+            unsaved.is_some() && self.untyped_since_copy(i64::MIN) || since.is_some_and(|s| self.untyped_since_copy(s));
+        if kept && since.is_none() {
+            // no stash's alone any more
+            self.backups.set_before_restore_stashes(&[]);
+        }
+        let marked =
+            if kept { Ok(()) } else { self.backups.save_before_restore(&self.bytes(BackupHead::BEFORE_RESTORE)?) }
+                .and_then(|_| if unsaved == Some(of) { Ok(()) } else { self.backups.set_unsaved_restore(Some(of)) });
+        if let Err(e) = marked {
+            _ = self.put_back(before, !kept);
+            return Err(e);
+        }
+        Ok(!kept)
+    }
+
+    /// Done but for what the disk refused, which another try of it writes; once all of it is on the disk, a restore's
+    /// mark goes, and a 退回恢复前's copy with it.
+    fn settle(&self) -> io::Result<()> {
+        if !(self.saved)() {
+            return Ok(());
+        }
+        self.left.set(false);
+        self.reverted.set(false);
+        if matches!(self.backups.unsaved_restore().as_deref(), Some(REVERTING | REVERT_LISTS)) {
+            return self.backups.drop_before_restore();
+        }
+        self.backups.set_unsaved_restore(None)
+    }
+
+    // left by the op just run: the pages' 没全存下
+    fn pending(&self) -> bool {
+        let left = self.backups.unsaved_restore().is_some();
+        self.left.set(left);
+        left
     }
 
     /// The log as on disk, for an automatic backup off the keyboard thread; without, made here from the state.
@@ -141,22 +232,31 @@ impl<'a> BackupControl<'a> {
     pub fn run(&self, op: &BackupOp) -> BackupResult {
         let done = (|| -> io::Result<BackupResult> {
             Ok(match op {
-                BackupOp::Kept => BackupResult {
-                    backups: self.backups.list(),
-                    can_revert: self.backups.has_before_restore(),
-                    ..BackupResult::default()
-                },
+                BackupOp::Kept => {
+                    let can_revert = self.backups.has_before_restore();
+                    BackupResult {
+                        backups: self.backups.list(),
+                        can_revert,
+                        revert_time: can_revert.then(|| self.backups.before_restore_time().unwrap_or(0)),
+                        ..BackupResult::default()
+                    }
+                }
                 BackupOp::Delete(name) => BackupResult { ok: self.backups.delete(name), ..BackupResult::default() },
                 BackupOp::Peek(bytes) => self.peek(bytes)?,
                 BackupOp::Restore(bytes) => {
-                    BackupResult { head: self.restore_bytes(bytes)?, ..BackupResult::default() }
+                    let head = self.restore_bytes(bytes)?;
+                    BackupResult { head, pending: self.pending(), ..BackupResult::default() }
                 }
                 BackupOp::RestoreKept(name) => {
                     let bytes =
                         self.backups.read(name)?.ok_or_else(|| io::Error::other(format!("no backup {name}")))?;
-                    BackupResult { head: self.restore_bytes(&bytes)?, ..BackupResult::default() }
+                    let head = self.restore_bytes(&bytes)?;
+                    BackupResult { head, pending: self.pending(), ..BackupResult::default() }
                 }
-                BackupOp::Revert => BackupResult { ok: self.revert()?, ..BackupResult::default() },
+                BackupOp::Revert => {
+                    let ok = self.revert()?;
+                    BackupResult { ok, pending: self.pending(), ..BackupResult::default() }
+                }
                 BackupOp::Copy => {
                     BackupResult { bytes: Some(self.bytes(BackupHead::SAVED)?), ..BackupResult::default() }
                 }
@@ -201,6 +301,7 @@ impl<'a> BackupControl<'a> {
 
     /// The phone's learning as a backup of [kind] (`bytes`).
     pub fn bytes(&self, kind: i32) -> io::Result<Vec<u8>> {
+        self.check_read()?;
         let (added, blocked) = (self.lists)();
         let (book, always) = ((self.addresses)(), (self.voice_always)());
         let now = self.clock.now();
@@ -221,42 +322,47 @@ impl<'a> BackupControl<'a> {
 
     /// Merges in a backup, a bare log or the user dictionary's export; returns its head (`restore`).
     pub fn restore_bytes(&self, bytes: &[u8]) -> io::Result<Option<BackupHead>> {
+        let of = learn_backup::origin(&[bytes]).to_string();
         if !self.is_export(bytes) {
-            return self.restore(learn_backup::read(bytes)?, None);
+            return self.merge(learn_backup::read(bytes)?, None, &of);
         }
-        let previous = self.backups.before_restore()?;
-        let stashes = self.backups.before_restore_stashes();
-        self.backups.save_before_restore(&self.bytes(BackupHead::BEFORE_RESTORE)?)?;
+        self.check_read()?;
+        self.reverted_first()?;
+        let before = self.before()?;
+        let copied = self.copy_for(&of, None, &before)?;
         let lists = (self.lists)();
         // the log too: an import writes learning lines after its words
         let learned = self.with_state(|s| (s.id, s.version));
         let imported = (self.import_lines)(self.words.decode_lines(bytes));
         // nothing restored: keep the old 退回恢复前 target, unless a partial import must stay undoable
         if imported.is_err() && (self.lists)() == lists && self.with_state(|s| (s.id, s.version)) == learned {
-            match previous {
-                Some(p) => {
-                    self.backups.save_before_restore(&p)?;
-                    self.backups.set_before_restore_stashes(&stashes);
-                }
-                None => self.backups.drop_before_restore(),
-            }
+            self.put_back(&before, copied)?;
+        } else if imported.is_err() {
+            // as Kotlin leaves it; the engine's own import does not fail
+            self.backups.set_unsaved_restore(None)?;
         }
-        imported.map(|_| None)
+        imported?;
+        self.settle()?;
+        Ok(None)
     }
 
     /// Merges [backup] into the phone's learning, in an order a kill at any point leaves whole: copy for 退回恢复前 on
     /// disk, log rewritten, lists merged. A copy made at or after [since] with nothing learned since is from an
     /// earlier try of this restore, and kept (`restore`).
     pub fn restore(&self, backup: Backup, since: Option<i64>) -> io::Result<Option<BackupHead>> {
-        let previous = self.backups.before_restore()?;
-        let stashes = self.backups.before_restore_stashes();
-        let copy = !self.keeps_copy(since);
-        if copy {
-            self.backups.save_before_restore(&self.bytes(BackupHead::BEFORE_RESTORE)?)?;
-        }
+        self.merge(backup, since, &format!("{since:?}"))
+    }
+
+    // [of]: what names this backup in another try
+    fn merge(&self, backup: Backup, since: Option<i64>, of: &str) -> io::Result<Option<BackupHead>> {
+        self.check_read()?;
+        self.reverted_first()?;
+        let before = self.before()?;
+        let copy = self.copy_for(of, since, &before)?;
+        let stashes = &before.stashes;
         // [since] is the stash's name; a copy kept that lists none may be from before another restore too
         if let Some(stash) = since.filter(|s| copy || !(stashes.is_empty() || stashes.contains(s))) {
-            let others = if copy { &[][..] } else { &stashes };
+            let others = if copy { &[][..] } else { stashes };
             self.backups.set_before_restore_stashes(&[others, &[stash]].concat());
         }
         let same = self.is_own(backup.head.as_ref());
@@ -281,15 +387,8 @@ impl<'a> BackupControl<'a> {
             }
         });
         let written = matches!(rewritten, Ok(true)) && failed.is_none();
-        // nothing restored: keep the old 退回恢复前 target
-        if !written && copy {
-            match previous {
-                Some(p) => {
-                    self.backups.save_before_restore(&p)?;
-                    self.backups.set_before_restore_stashes(&stashes);
-                }
-                None => self.backups.drop_before_restore(),
-            }
+        if !written {
+            self.put_back(&before, copy)?;
         }
         rewritten?;
         if let Some(e) = failed {
@@ -308,6 +407,7 @@ impl<'a> BackupControl<'a> {
         if let Some(a) = &backup.addresses {
             (self.put_addresses)(a, true);
         }
+        self.settle()?;
         Ok(backup.head)
     }
 
@@ -315,18 +415,109 @@ impl<'a> BackupControl<'a> {
         self.clock.now().div_euclid(MINUTE) as i32
     }
 
-    fn keeps_copy(&self, since: Option<i64>) -> bool {
-        let Some(since) = since else { return false };
+    fn untyped_since_copy(&self, since: i64) -> bool {
         let Some(made) = self.backups.before_restore_time().filter(|&m| m >= since) else { return false };
         // typed after it: not a copy of the phone now
         self.with_state(|s| s.last_minute <= (made.div_euclid(MINUTE) as i32).max(s.restored_minute))
     }
 
-    /// 退回恢复前: restores lists and learning from the pre-restore copy, then deletes it; typing day and seq stay the
-    /// phone's so later backups are not in its future (`revert`).
+    /// 退回恢复前: restores lists and learning from the pre-restore copy, then deletes it once all is saved; typing day and seq stay the
+    /// phone's so later backups are not in its future (`revert`). One under way is finished, from the disk where
+    /// another engine left it.
     pub fn revert(&self) -> io::Result<bool> {
+        self.check_read()?;
         let Some(bytes) = self.backups.before_restore()? else { return Ok(false) };
-        let mut copy = learn_backup::read(&bytes)?;
+        if self.backups.revert_under_way() {
+            if self.reverted.get() {
+                // all done in memory: going over it again would undo what was added since
+                self.settle()?;
+                return Ok(true);
+            }
+            return self.finish_left_revert().map(|_| true);
+        }
+        // a new revert: an earlier one this engine carried out says nothing about it
+        self.reverted.set(false);
+        let copy = learn_backup::read(&bytes)?;
+        let (added, blocked) = (self.lists)();
+        let always = (self.voice_always)();
+        let book = (self.addresses)();
+        let head = BackupHead {
+            time: self.clock.now(),
+            day: 0,
+            install_id: self.backups.install_id(),
+            kind: BackupHead::BEFORE_RESTORE,
+            version: self.version.clone(),
+        };
+        let plan = learn_backup::bytes(&head, &LearnState::new(), &added, &blocked, book.as_ref(), &always)?;
+        self.backups.start_revert(&plan)?;
+        let mut plan = Backup::new(None, LearnState::new(), added, blocked);
+        plan.voice_always = always;
+        plan.addresses = book;
+        self.finish_revert(copy, plan).map(|_| true)
+    }
+
+    /// The 退回 under way, as an engine's start finds it left by another: done before anything is typed here, so its
+    /// record going back again loses nothing. Not done where the lists or the record did not read; given up (deleting
+    /// alone) where its plan or copy did not: left, a later finish would go back over what is typed by then, and
+    /// restores wait on it. Whether one was under way.
+    pub fn finish_left_revert(&self) -> io::Result<bool> {
+        if !self.backups.revert_under_way() {
+            return Ok(false);
+        }
+        if !(self.read)() {
+            return Ok(true);
+        }
+        let read = || -> io::Result<Option<(Backup, Backup)>> {
+            let Some(bytes) = self.backups.before_restore()? else { return Ok(None) };
+            Ok(Some((learn_backup::read(&bytes)?, learn_backup::read(&self.backups.revert_plan()?)?)))
+        };
+        let (copy, plan) = match read() {
+            Ok(Some(read)) => read,
+            Ok(None) => return Ok(false),
+            Err(e) => {
+                self.backups.abandon_revert().inspect_err(|_| self.left.set(false))?;
+                return Err(e);
+            }
+        };
+        self.finish_revert(copy, plan)?;
+        self.pending();
+        Ok(true)
+    }
+
+    /// A restore over a 退回 not all saved would merge into half of it: that is finished first, or the restore waits.
+    fn reverted_first(&self) -> io::Result<()> {
+        if !self.backups.revert_under_way() {
+            return Ok(());
+        }
+        if !self.reverted.get() {
+            self.finish_left_revert()?;
+        }
+        self.settle()?;
+        if self.backups.revert_under_way() {
+            return Err(io::Error::other("the last 退回恢复前 is not all saved"));
+        }
+        Ok(())
+    }
+
+    fn finish_revert(&self, mut copy: Backup, plan: Backup) -> io::Result<()> {
+        if self.backups.unsaved_restore().as_deref() == Some(REVERTING) {
+            if let Err(e) = self.revert_record(&mut copy) {
+                self.reverted.set(false);
+                // its plan left: a restore's `left` settling it would drop the copy with nothing gone back
+                self.backups.abandon_revert().inspect_err(|_| self.left.set(false))?;
+                return Err(e);
+            }
+            // a mark not deleted reads as the record not gone back: this engine's `reverted` keeps it from going back
+            // again, another engine only does so as it starts, before anything is typed
+            self.backups.record_reverted();
+        }
+        self.revert_lists(&copy, &plan);
+        self.left.set(true);
+        self.reverted.set(true);
+        self.settle()
+    }
+
+    fn revert_record(&self, copy: &mut Backup) -> io::Result<()> {
         let minute = self.minute();
         let written = (self.rewrite)(&mut |log, out| {
             let (phone, kinds) = learn_backup::replay(log);
@@ -346,37 +537,65 @@ impl<'a> BackupControl<'a> {
             s.sweep_to(day);
             learn_backup::write_log(out, s, &kinds);
             true
-        })?;
-        if !written {
-            return Err(io::Error::other("the learning was not written"));
+        });
+        match written {
+            Ok(true) => Ok(()),
+            Ok(false) => Err(io::Error::other("the learning was not written")),
+            Err(e) => Err(e),
         }
+    }
+
+    /// What the 退回 started from ([plan]) and the copy differ by, put back over the lists as they are: what was added
+    /// or blocked since is kept.
+    fn revert_lists(&self, copy: &Backup, plan: &Backup) {
         let (added, blocked) = (self.lists)();
-        let keep_added: HashSet<&ListedWord> = copy.added.iter().collect();
-        let keep_blocked: HashSet<&ListedWord> = copy.blocked.iter().collect();
-        let gone_added: Vec<ListedWord> = added.into_iter().filter(|w| !keep_added.contains(w)).collect();
-        let gone_blocked: Vec<ListedWord> = blocked.into_iter().filter(|w| !keep_blocked.contains(w)).collect();
+        let always = (self.voice_always)();
+        let set = |ws: &[ListedWord]| ws.iter().cloned().collect::<HashSet<ListedWord>>();
+        let (keep_added, keep_blocked) = (set(&copy.added), set(&copy.blocked));
+        let (had_added, had_blocked) = (set(&plan.added), set(&plan.blocked));
+        let gone = |now: Vec<ListedWord>, had: &HashSet<ListedWord>, keep: &HashSet<ListedWord>| -> Vec<ListedWord> {
+            now.into_iter().filter(|w| had.contains(w) && !keep.contains(w)).collect()
+        };
+        let gone_added = gone(added, &had_added, &keep_added);
+        let gone_blocked = gone(blocked, &had_blocked, &keep_blocked);
         (self.remove_lists)(&gone_added, &gone_blocked);
         let (now_added, now_blocked) = (self.lists)();
-        let (now_added, now_blocked): (HashSet<ListedWord>, HashSet<ListedWord>) =
-            (now_added.into_iter().collect(), now_blocked.into_iter().collect());
-        let add: Vec<ListedWord> = copy.added.iter().filter(|w| !now_added.contains(w)).cloned().collect();
-        let block: Vec<ListedWord> = copy.blocked.iter().filter(|w| !now_blocked.contains(w)).cloned().collect();
+        let (now_added, now_blocked) = (set(&now_added), set(&now_blocked));
+        let back = |copied: &[ListedWord], had: &HashSet<ListedWord>, now: &HashSet<ListedWord>| -> Vec<ListedWord> {
+            copied.iter().filter(|w| !had.contains(w) && !now.contains(w)).cloned().collect()
+        };
+        let add = back(&copy.added, &had_added, &now_added);
+        let block = back(&copy.blocked, &had_blocked, &now_blocked);
         if !add.is_empty() || !block.is_empty() {
             (self.add_lists)(&add, &block);
         }
-        (self.put_voice_always)(&copy.voice_always, false);
-        // a copy without addresses: keep the phone's
-        if let Some(a) = &copy.addresses {
+        let had_always: HashSet<&Text> = plan.voice_always.iter().collect();
+        // taken off since it began: not put back
+        let kept: Vec<Text> =
+            copy.voice_always.iter().filter(|t| !had_always.contains(t) || always.contains(t)).cloned().collect();
+        let since: Vec<Text> =
+            always.into_iter().filter(|t| !had_always.contains(t) && !copy.voice_always.contains(t)).collect();
+        (self.put_voice_always)(&[&kept[..], &since].concat(), false);
+        // a copy without addresses, or learned since it began: keep the phone's
+        if let Some(a) = &copy.addresses
+            && (self.addresses)() == plan.addresses
+        {
             (self.put_addresses)(a, false);
         }
-        self.backups.drop_before_restore();
-        Ok(true)
     }
 
     /// Makes an automatic backup if due, off the keyboard thread where possible (`afterCommit`).
     pub fn after_commit(&self) -> io::Result<()> {
+        // a restore not all saved is done once the rest reached the disk: a later one is not its second try
+        if self.left.get() {
+            if self.backups.may_be_unsaved() {
+                self.settle()?;
+            } else {
+                self.left.set(false);
+            }
+        }
         let day = self.with_state(|s| s.day);
-        if !self.backups.due(day) {
+        if !self.backups.due(day) || !(self.read)() {
             return Ok(());
         }
         let (added, blocked) = (self.lists)();

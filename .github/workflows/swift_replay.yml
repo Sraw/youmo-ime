@@ -29,6 +29,7 @@ on:
       - "app/src/main/host-assets/pkgdata/**"
       - "lib/ime-core/src/test/resources/host/quickphrase-fixture/**"
       - "lib/ime-dict-tool/opencc/**"
+      - "app/src/test/resources/board/**"
       - "lib/keyboard-scene/src/commonTest/data/**"
       - "lib/keyboard-scene/src/commonMain/layouts/**"
       - "lib/keyboard-scene/src/commonMain/themes/**"

@@ -253,10 +253,10 @@ class RustEngineConversionsTest {
             RsLearningResult.Failed to LearningResult.Failed,
             RsLearningResult.Cleared(LearningResult.ALL) to LearningResult.Cleared(LearningResult.ALL),
             RsLearningResult.Overview(RsOverview(1, 2, 3, 4, 5, true, false, 6)) to LearningResult.Overview(1, 2, 3, 4, 5, true, false, 6),
-            RsLearningResult.Saving(true, false) to LearningResult.Saving(true, false),
+            RsLearningResult.Saving(true, false, false, 2) to LearningResult.Saving(true, false, false, 2),
             RsLearningResult.Listed(listOf(RsListedItem(null, "", "你", "", false, false))) to LearningResult.Listed(listOf(ListedItem(null, "", "你"))),
-            RsLearningResult.Backup(RsBackupResult(true, listOf(RsBackupInfo("b", head, true, 9)), true, head, true, byteArrayOf(5), "e")) to
-                BackupResult(true, listOf(BackupInfo("b", BackupHead(1, 2, 3, 4, "0.7.1"), true, 9)), true, BackupHead(1, 2, 3, 4, "0.7.1"), true, byteArrayOf(5), "e"),
+            RsLearningResult.Backup(RsBackupResult(true, listOf(RsBackupInfo("b", head, true, 9)), true, head, true, byteArrayOf(5), "e", true, 7L)) to
+                BackupResult(true, listOf(BackupInfo("b", BackupHead(1, 2, 3, 4, "0.7.1"), true, 9)), true, BackupHead(1, 2, 3, 4, "0.7.1"), true, byteArrayOf(5), "e", true, 7L),
         )
         for ((rust, kotlin) in cases) assertEquals("$rust", kotlin, learningResultOf(rust))
     }

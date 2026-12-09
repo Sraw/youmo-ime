@@ -13,19 +13,27 @@ final class ThemeFiles {
 
     private let fonts: [String: String]
     private let icons: [String: String]
-    let picture: PictureSource?
+    // a user's theme's images as the app copied them, by name; nil: the theme's own files
+    private let copies: [String: ThemeDrawn]?
     private var images: [String: CGImage?] = [:]
     private var sizes: [String: CGSize?] = [:]
     private var faces: [String: CTFontDescriptor?] = [:]
     private var svgs: [String: Svg?] = [:]
     private var tinted: [String: CGImage] = [:]
+    // px of a built-in theme's sticker or icon; a user's are small copies already
+    private static let fittedSide = 192
 
-    init(_ theme: SceneTheme) {
+    init(_ theme: SceneTheme, copies: [String: ThemeDrawn]?) {
         fonts = theme.fonts()
         icons = theme.icons()
-        picture = theme.picture().map {
-            PictureSource(portrait: $0.portrait, landscape: $0.landscape, blurDp: $0.blurDp, brightness: $0.brightness)
-        }
+        self.copies = copies
+    }
+
+    // the file drawn for [file]: its copy, or itself where the theme is the app's own
+    private func drawn(_ file: String) -> String? {
+        guard let copies else { return file }
+        let at = file as NSString
+        return copies[at.lastPathComponent].map { at.deletingLastPathComponent + "/" + $0.path }
     }
 
     /// The theme's font of this name at [size]; nil for one it does not give (`system`), drawn in the system font.
@@ -40,15 +48,21 @@ final class ThemeFiles {
         return faces[name]!.map { CTFontCreateWithFontDescriptor($0, size, nil) }
     }
 
+    /// A key's image; its size is [size]'s, which a copy may be smaller than.
     func image(_ file: String) -> CGImage? {
         if let kept = images[file] { return kept }
         let options = [kCGImageSourceShouldCacheImmediately: true] as CFDictionary
-        let made = CGImageSourceCreateWithURL(URL(fileURLWithPath: file) as CFURL, nil)
+        let made = drawn(file).flatMap { CGImageSourceCreateWithURL(URL(fileURLWithPath: $0) as CFURL, nil) }
             .flatMap { CGImageSourceCreateImageAtIndex($0, 0, options) }
         if made == nil { NSLog("youmo theme image %@: unreadable", file) }
         images[file] = .some(made)
         return made
     }
+
+    #if DEBUG
+    /// The tests' proof that a theme's images are in the memory they measure.
+    var imagesDrawn: Int { images.values.filter { $0 != nil }.count }
+    #endif
 
     /// The theme's raster icon's file of this name.
     func raster(_ name: String) -> String? {
@@ -100,18 +114,35 @@ final class ThemeFiles {
         return out
     }
 
-    /// A sticker or raster icon, decoded at the px it is drawn (as Android's) and kept by them; [size]: its file's.
-    func fitted(_ file: String, side: Double) -> (image: CGImage, size: CGSize)? {
+    /// A sticker or raster icon, one bitmap for every size it is drawn; [size]: its file's.
+    func fitted(_ file: String) -> (image: CGImage, size: CGSize)? {
         guard let size = size(file) else { return nil }
-        let px = max(1, Int(min(side, max(size.width, size.height)).rounded(.up)))
-        let key = "\(file)/\(px)"
-        if images[key] == nil { images[key] = .some(Bitmaps.decoded(file, side: px)) }
-        return images[key]!.map { ($0, size) }
+        if copies != nil { return image(file).map { ($0, size) } }
+        if images[file] == nil { images[file] = .some(Bitmaps.decoded(file, side: Self.fittedSide)) }
+        return images[file]!.map { ($0, size) }
     }
 
+    /// Another board or size comes: the icons tinted at the last one's.
+    func letGoOfTinted() { tinted = [:] }
+
+    /// Memory is short: all but the images some layer shows.
+    func letGoOfUnshown() {
+        tinted = [:]
+        let shown = images.compactMapValues { $0.map(Weak.init) }
+        images = [:]
+        images = shown.compactMapValues { $0.image.map(Optional.some) }
+    }
+
+    private struct Weak {
+        weak var image: CGImage?
+        init(_ image: CGImage) { self.image = image }
+    }
+
+    /// The theme's own image's, in px: what its insets are in.
     func size(_ file: String) -> CGSize? {
         if let kept = sizes[file] { return kept }
-        let out = Bitmaps.size(file)
+        let out = copies.map { $0[(file as NSString).lastPathComponent].map { CGSize(width: Int($0.width), height: Int($0.height)) } }
+            ?? Bitmaps.size(file)
         sizes[file] = .some(out)
         return out
     }

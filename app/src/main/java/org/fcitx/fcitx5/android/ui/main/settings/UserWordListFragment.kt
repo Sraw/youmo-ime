@@ -347,7 +347,7 @@ class UserWordListFragment : Fragment() {
         val ctx = requireContext()
         lifecycleScope.withLoadingDialog(ctx) {
             try {
-                val undo = viewModel.fcitx.runOnReady { source.remove(this, words) }
+                val undo = viewModel.fcitx.runOnReady { sayIfNotKept(R.string.learning_change_refused) { source.remove(this, words) } }
                 selected.removeAll(words.toSet())
                 all = words()
                 filter(immediately = true)
@@ -375,7 +375,7 @@ class UserWordListFragment : Fragment() {
                 // on the connection's scope: the page may be left as it is tapped
                 fcitx.lifecycleScope.launch {
                     val undone = try {
-                        fcitx.runOnReady { learning(LearningOp.Undo(token)) }
+                        fcitx.runOnReady { sayIfNotKept { learning(LearningOp.Undo(token)) } }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
@@ -396,7 +396,7 @@ class UserWordListFragment : Fragment() {
 
     private fun restoreCorrection(word: UserWord) {
         lifecycleScope.launch {
-            onFcitx(SAVING_FAILED) { learning(LearningOp.RestoreCorrection(listOf(word.text))) }.getOrElse { return@launch }
+            onFcitx(SAVING_FAILED) { sayIfNotKept { learning(LearningOp.RestoreCorrection(listOf(word.text))) } }.getOrElse { return@launch }
             // a failure is shown, not thrown
             load()
         }
@@ -436,10 +436,7 @@ class UserWordListFragment : Fragment() {
             .setItems(actions.map { if (it == R.string.rare_allow_one) getString(it, held.first()) else getString(it) }.toTypedArray()) { _, which ->
                 when (actions[which]) {
                     R.string.rare_allow_one, R.string.rare_allow_these -> allowRare(held) { load() }
-                    R.string.edit -> edit(R.string.edit, word) { text, pinyin ->
-                        // added before the old is removed: a word that does not read so leaves both be
-                        addUserWord(text, pinyin).also { if (it) removeUserWords(listOf(word)) }
-                    }
+                    R.string.edit -> edit(R.string.edit, word) { text, pinyin -> editUserWord(word, text, pinyin) }
                     R.string.english_restore_correction -> restoreCorrection(word)
                     R.string.voice_always_cancel -> voiceAlwaysOff(word)
                     else -> remove(listOf(word))

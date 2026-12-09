@@ -1,0 +1,85 @@
+import { describe, expect, it } from '@ohos/hypium';
+import { preferences } from '@kit.ArkData';
+import type { BackupLocal, BackupPreview, CarriedSetting } from 'libyoumo_ohos.so';
+import { localOf, methodsChange, PrefsChange, settingsChange } from '../main/ets/common/BackupSettings';
+import { confirmText, failedText, KEYBOARD_BUSY, lacksText, notExportedText, skippedText } from '../main/ets/common/BackupTexts';
+
+function carried(key: string, kind: string, engine: boolean): CarriedSetting {
+  return { key: key, kind: kind, engine: engine };
+}
+
+const CARRIED: CarriedSetting[] = [carried('english_auto_caps', 'bool', false), carried('normal_mode_theme', 'text', false),
+  carried('keyboard_height_percent', 'number', false), carried('Fuzzy/L_N', 'bool', true), carried('Fuzzy/Z_ZH', 'bool', true),
+  carried('Wubi/Hint', 'bool', true), carried('PageSize', 'number', true), carried('ShuangpinProfile', 'text', true)];
+
+function app(): Map<string, preferences.ValueType> {
+  return new Map<string, preferences.ValueType>([['english_auto_caps', false], ['fuzzy', '["L_N"]'], ['engine/Wubi/Hint', 'False'], ['engine/PageSize', '5'],
+    ['keyboard_height_percent', 'x'], ['word_ops', '["secret"]'], ['input_methods', '["keyboard-us"]']]);
+}
+
+function applied(to: Map<string, preferences.ValueType>, c: PrefsChange): Map<string, preferences.ValueType> {
+  const out = new Map<string, preferences.ValueType>(to);
+  c.puts.forEach((w: [string, preferences.ValueType]) => out.set(w[0], w[1]));
+  c.removes.forEach((k: string) => out.delete(k));
+  return out;
+}
+
+function shown(m: Map<string, preferences.ValueType>): string {
+  return JSON.stringify(Array.from(m.entries()).sort());
+}
+
+export default function backupTest() {
+  describe('Backup', () => {
+    it('carries the settings a backup has, by the schema\'s names and types', 0, () => {
+      const local: BackupLocal = localOf(app(), CARRIED);
+      const values = JSON.stringify((JSON.parse(local.settingsJson) as Record<string, Object>)['values']);
+      expect(values).assertEqual('{"english_auto_caps":false,"Fuzzy/L_N":true,"Fuzzy/Z_ZH":false,"Wubi/Hint":false,"PageSize":5}');
+      expect(local.settingsJson.includes('secret')).assertFalse();
+      expect(local.inputMethodsJson.startsWith('{"v":1,"enabled":["keyboard-us"],"offered":["engine-pinyin",')).assertTrue();
+    });
+
+    it('a restore writes over what the backup has, and an undo puts all of it back', 0, () => {
+      const before = localOf(app(), CARRIED);
+      const json = '{"v":1,"values":{"english_auto_caps":true,"normal_mode_theme":"user:mint#light","Fuzzy/L_N":false,"Fuzzy/Z_ZH":true,"PageSize":9,' +
+        '"ShuangpinProfile":"MS","Wubi/Hint":true}}';
+      let after = applied(app(), settingsChange(json, app(), CARRIED));
+      after = applied(after, methodsChange('{"v":1,"enabled":["engine-pinyin","engine-wubi"],"offered":[]}'));
+      expect(after.get('english_auto_caps')).assertEqual(true);
+      expect(after.get('fuzzy')).assertEqual('["Z_ZH"]');
+      expect(after.get('engine/PageSize')).assertEqual('9');
+      expect(after.get('engine/Wubi/Hint')).assertEqual('True');
+      expect(after.get('engine/ShuangpinProfile')).assertEqual('MS');
+      expect(after.get('input_methods')).assertEqual('["engine-pinyin","engine-wubi"]');
+      expect(after.get('word_ops')).assertEqual('["secret"]');
+      after = applied(after, settingsChange(before.settingsJson, after, CARRIED));
+      after = applied(after, methodsChange(before.inputMethodsJson));
+      expect(shown(after)).assertEqual(shown(app()));
+    });
+
+    it('input methods never set are unset again', 0, () => {
+      const c = methodsChange(localOf(new Map<string, preferences.ValueType>(), CARRIED).inputMethodsJson);
+      expect(JSON.stringify(c.removes)).assertEqual('["input_methods"]');
+      expect(c.puts.length).assertEqual(0);
+    });
+
+    it('says what a restore does and leaves, as Android', 0, () => {
+      const p = JSON.parse('{"platform":"android","version":"0.7.2","created":0,"androidSame":false,"restore":[{"kind":"Settings","count":2,"how":"Merge"},' +
+        '{"kind":"Theme","count":1,"how":"Merge"},{"kind":"CustomPhrase","count":1,"how":"Replace"},{"kind":"CommonWords","count":0,"how":"Clear"}],' +
+        '"skip":[{"reason":"NotOnThisPlatform","count":1,"examples":[],"kind":"Favorites"},' +
+        '{"reason":"BadItem","count":4,"examples":["a","b"],"kind":"Theme"}]}') as BackupPreview;
+      const said = confirmText(p);
+      expect(said.startsWith('这是安卓手机上的幽默输入法 0.7.2 在 ')).assertTrue();
+      expect(said.includes('会换成备份里的：设置、自定义短语。备份里没有、手机上的会清空：常用词。与手机上现有的合并：主题。有 5 项这台手机用不上')).assertTrue();
+      expect(skippedText(p.skip)).assertEqual('剪贴板收藏：这个平台没有\n主题：读不出来或不完整，没有恢复 (a, b…)');
+      expect(lacksText([], false, true).length > 0 && lacksText([], true, true).length === 0).assertTrue();
+      expect(lacksText([], true, false)).assertContain('剪贴板收藏没有带上');
+    });
+
+    it('says why by the failure\'s name and item', 0, () => {
+      expect(failedText('Unwritable:themes/').startsWith('手机上的「themes/」现在写不进去')).assertTrue();
+      expect(failedText(KEYBOARD_BUSY).startsWith('键盘还在用')).assertTrue();
+      expect(failedText('Io')).assertEqual('没读成，再试一次。什么都没有恢复');
+      expect(notExportedText('anything')).assertEqual('没有备份成，再试一次');
+    });
+  });
+}

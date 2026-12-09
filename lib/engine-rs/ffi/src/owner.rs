@@ -13,6 +13,7 @@ use std::fs::File;
 use std::io;
 use std::os::fd::{FromRawFd, OwnedFd};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Weak};
 use std::thread::JoinHandle;
 use youmo_engine::PinyinData;
@@ -377,6 +378,29 @@ impl<C> AtNeed<C> {
     }
 }
 
+static LARGE_MODELS: AtomicU32 = AtomicU32::new(0);
+
+/// How many large sentence models this process's engines have read and not let go of: a host short of memory asks
+/// before one is read in the middle of a word.
+pub fn large_models() -> u32 {
+    LARGE_MODELS.load(Ordering::Relaxed)
+}
+
+struct LargeRead;
+
+impl LargeRead {
+    fn new() -> LargeRead {
+        LARGE_MODELS.fetch_add(1, Ordering::Relaxed);
+        LargeRead
+    }
+}
+
+impl Drop for LargeRead {
+    fn drop(&mut self) {
+        LARGE_MODELS.fetch_sub(1, Ordering::Relaxed);
+    }
+}
+
 /// The files and what is read from them: pinyin's data, the rest at its first ask.
 pub struct Mapped {
     pinyin: PinyinFile,
@@ -384,6 +408,7 @@ pub struct Mapped {
     char_info: AtNeed<CharInfoFile>,
     small: AtNeed<ModelFile>,
     large: AtNeed<ModelFile>,
+    large_read: OnceCell<LargeRead>,
     stroke: Option<Bytes>,
     names: Files,
     user_latin: UserLatin,
@@ -397,6 +422,7 @@ impl Mapped {
             char_info: AtNeed::of(files.char_info.clone()),
             small: AtNeed::ahead(files.small.clone(), files.small_ahead.take()),
             large: AtNeed::of(files.large.clone()),
+            large_read: OnceCell::new(),
             stroke: files.stroke.clone(),
             names: files,
             user_latin: UserLatin::default(),
@@ -427,7 +453,11 @@ impl Mapped {
         let kernel = self.names.kernel;
         let read = |b| ModelFile::try_new(b, |b| SentenceModel::load_with(b, false, kernel));
         let (file, name) = if large { (&self.large, files::LARGE_MODEL) } else { (&self.small, files::SENTENCE_MODEL) };
-        file.get(name, &self.names.tell, read).map(ModelFile::borrow_dependent)
+        let model = file.get(name, &self.names.tell, read).map(ModelFile::borrow_dependent);
+        if large && model.is_some() {
+            self.large_read.get_or_init(LargeRead::new);
+        }
+        model
     }
 
     pub fn blobs(&self) -> &FdBlobs {

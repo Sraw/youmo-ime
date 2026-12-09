@@ -148,6 +148,9 @@ class RustKeySwipes<F : SwipeFirst>(
         return true
     }
 
+    /** Some key's swipe holds its touch (滑选, a menu it opened) till the lift. */
+    val holds: Boolean get() = ready() && holds(handle)
+
     /** [KeySwipeTouch.touched]. */
     fun touched(target: Target<F>, event: KeyGesture.Event, held: Held, longPopup: LongPopup): Boolean {
         if (!ready()) return false
@@ -231,6 +234,7 @@ class RustKeySwipes<F : SwipeFirst>(
         handle: Long, target: Any, key: Int, held: Int, flags: Int, x: Float, y: Float, countY: Int, totalY: Int,
     ): Int
     private external fun slot(handle: Long, key: Int, up: Boolean): String?
+    private external fun holds(handle: Long): Boolean
     private external fun ownWays(handle: Long, name: String, ways: Int): Int
     private external fun attach(handle: Long, name: String?, ownSwipe: Boolean, bothWays: Boolean, settings: FloatArray): Boolean
 

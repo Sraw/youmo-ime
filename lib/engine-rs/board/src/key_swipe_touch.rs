@@ -144,6 +144,11 @@ impl KeySwipeTouch {
         Self { thresholds, selecting: None, reaches: HashMap::new(), bubble_gone: HashSet::new(), held: HashMap::new() }
     }
 
+    /// Some key's swipe holds its touch (滑选, a menu it opened) till the lift.
+    pub fn holds(&self) -> bool {
+        !self.held.is_empty()
+    }
+
     pub fn began(&mut self, key: KeyRef) {
         self.reaches.remove(&key);
         self.bubble_gone.remove(&key);
@@ -262,6 +267,12 @@ impl KeySwipeTouch {
             }
             (GestureType::Up, None) => self.lifted(port, key, event, *long_popup),
         }
+    }
+
+    /// The key's touch taken with no lift told (the keyboard's cancel, a field's end): 滑选 ended, a menu's hold gone,
+    /// nothing run.
+    pub fn let_go(&mut self, port: &mut dyn Port, key: &mut dyn Target) {
+        self.select_lifted(port, key.key_ref(), key.held());
     }
 
     // cancelled or not: nothing run, no tap

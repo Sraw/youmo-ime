@@ -27,6 +27,7 @@ const ASK_WRITES: i32 = 2;
 const ASK_INK_LOADABLE: i32 = 3;
 const ASK_LONG_PRESS_MS: i32 = 4;
 const ASK_STROKE_LIFT: i32 = 5;
+const ASK_KEY_HOLDS: i32 = 6;
 
 const AT_OWN_WAYS: i32 = 0;
 const AT_WRITING_AREA: i32 = 1;
@@ -154,6 +155,10 @@ impl Port for Caller<'_> {
     fn own_ways(&mut self, x: f32, y: f32) -> Ways {
         let ways = self.at(AT_OWN_WAYS, x, y);
         Ways { up: ways & 1 != 0, down: ways & 2 != 0 }
+    }
+
+    fn key_holds(&self) -> bool {
+        self.ask(ASK_KEY_HOLDS)
     }
 
     fn writes(&self) -> bool {

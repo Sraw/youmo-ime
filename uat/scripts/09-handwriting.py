@@ -1,6 +1,7 @@
 """uat/09-handwriting.md (B0-手写: the toolbar's 手写 on). The .md is the source of truth; each function follows its
 case's 前提/操作/预期. "写「X」" is X drawn over the letters, q to m, with input motionevent strokes (hw_strokes.py)."""
 import os
+import re
 import sys
 import time
 
@@ -189,3 +190,137 @@ case("HW-51", needs="jvm:EnginesHandwritingReadingsTest.aWrittenCharacterShowsIt
 case("HW-53", needs="jvm:KeyHandwritingUatTest.aFingerRestingThroughSeveralStrokesIsNoInk、KeyHandwritingUatTest.aThumbHoldingSpaceLetsTheLettersBeWrittenOn、"
               "KeyHandwritingUatTest.theThumbLiftedMidStrokeLeavesTheStrokeAlone、KeyHandwritingUatTest.aFingerDownAndUpWhileWritingIsNotHeard、"
               "GlideTouchTest.handwritingWithAThumbRestingEachDownOnTheLettersWritesAgain")(lambda d: None)
+
+
+@case("HW-54", mutates="learn", platforms="harmony", needs="harmony:画的键盘上写字")
+def hw54(d):
+    d.bar("handwriting")
+    time.sleep(1)
+    d.shot("kb", "手写开着，字母变淡")
+    d.write(STROKES["人"][:1])
+    d.shot("kb", "写了一笔")
+    time.sleep(1.5)
+    d.press("backspace")
+    d.write(STROKES["大"])
+    c = d.cands()
+    check(c[0] == "大" and d.preedit() == "大" and d.field_text() == "", f"候选 {c[:5]}，编码处「{d.preedit()}」，框里「{d.field_text()}」")
+    time.sleep(1)
+    d.write(STROKES["人"])
+    time.sleep(1.5)
+    d.press("space")
+    d.expect_field("大人")
+    d._tap_node("handwriting-on") if d._node("handwriting-on") else d.bar("handwriting")
+    time.sleep(0.6)
+    d.type("ni")
+    p = d.preedit()
+    check(p == "ni", f"关掉手写后打 ni，拼音行「{p}」")
+    return f"候选 {c[:5]}，框里「大人」，关掉后拼音行「{p}」"
+
+
+@case("HW-55", mutates="learn", platforms="harmony", needs="harmony:画的键盘上写字")
+def hw55(d):
+    # the case's reset emptied the settings the keyboard once read: it keeps no switch till it read them so thrice
+    # (Settings.ets's LOST_READS), and the other field's read can turn 手写 off
+    for _ in range(3):
+        d.hdc.sh("uitest uiInput keyEvent Back")
+        time.sleep(0.6)
+        d.open_field("text")
+        time.sleep(2)
+    d.bar("handwriting")
+    time.sleep(1)
+    # the first stroke a tap
+    d.write([STROKES["主"][0][:1]] + STROKES["主"][1:])
+    c = d.cands()
+    check("主" in c[:5], f"点一下再写「主」，候选 {c[:5]}")
+    d.press("space")
+    d.clear()
+    # 二's second stroke from Shift, the first read and shown by then
+    d.write([[(0.2, 0.3), (0.7, 0.3)], 0.3, [(0.03, 1), (0.9, 1)]])
+    time.sleep(1.2)
+    two = d.cands()
+    check("二" in two[:3] and "'" not in d.preedit() and d.field_text() == "",
+          f"写一横，再从 Shift 划一横，候选 {two[:5]}，编码处「{d.preedit()}」，框里「{d.field_text()}」")
+    d.press("backspace")
+    # a tap there writes a dot
+    d.press("shift")
+    time.sleep(1.2)
+    check(d.cands() and d.field_text() == "", f"点 Shift，候选 {d.cands()[:5]}")
+    d.press("backspace")
+    d.slide("t", 0, 6)
+    time.sleep(1.2)
+    down = d.cands()
+    check(down and " " not in d.field_text(), f"从 t 划过空格，候选 {down[:5]}，框里「{d.field_text()}」")
+    d.press("backspace")
+    d.open_field("url")
+    time.sleep(3)
+    d.write(STROKES["人"])
+    time.sleep(1)
+    d.shot("kb", "网址框里写「人」")
+    url = d.cands()
+    check(url[:1] == ["人"], f"网址框里写「人」，候选 {url[:5]}，框里「{d.field_text()}」")
+    d.press("space")
+    d.expect_field("人")
+    return f"主 {c[:3]}，Shift 起的第二横 {two[:3]}，网址框「人」"
+
+
+@case("HW-56", mutates="learn", platforms="harmony", needs="harmony:画的键盘上写字")
+def hw56(d):
+    d.bar("handwriting")
+    time.sleep(1)
+    # all within the pause: 大 short of its last stroke, two ⌫, and a key that waits for the reading
+    d.write(STROKES["大"][:2], "backspace", "backspace")
+    time.sleep(1)
+    check(not d.preedit() and d.field_text() == "", f"撤掉两笔后编码处「{d.preedit()}」，框里「{d.field_text()}」")
+    d.write(STROKES["大"], "space")
+    d.expect_field("大")
+    d.write(STROKES["大"], "space")
+    d.expect_field("大大")
+    d.write(STROKES["人"])
+    time.sleep(1.5)
+    check(d._node("handwriting-on"), "候选栏上没有手写按钮")
+    d._tap_node("handwriting-on")
+    time.sleep(0.6)
+    check(d.preedit() == "人" and not d._node("handwriting-on"), f"关掉手写后编码处「{d.preedit()}」")
+    node = d._node(d.field)
+    # on the first 大: a tap where the cursor is already moves nothing, and which half of a glyph a fixed offset
+    # lands on depends on the field's font and padding; past the first 大 the cursor is after the second
+    left, top = map(int, re.findall(r"-?\d+", node["bounds"])[:2])
+    d._click(left + 20, top + 60)
+    time.sleep(1)
+    t = d.field_text()
+    check(sorted(t) == sorted("大大人") and not d.preedit(), f"点一下输入框，框里「{t}」，编码处「{d.preedit()}」")
+    return f"撤两笔后框里是空的，马上点空格上屏「大」，点一下输入框后「{t}」"
+
+
+@case("HW-57", mutates=True, platforms="harmony", needs="harmony:剪贴板和手写")
+def hw57(d):
+    d.fill(d.field, "hello")
+    for keys in ("2072 2017", "2072 2019", "2055"):
+        d.hdc.sh(f"uitest uiInput keyEvent {keys}")
+        time.sleep(0.4)
+    d.expect_field("")
+    d.bar("handwriting")
+    time.sleep(1)
+    d.bar("clipboard")
+    d.shot("kb", "手写开着，打开剪贴板")
+    d._tap_node("clip-paste")
+    d.expect_field("hello")
+    d.write(STROKES["大"])
+    time.sleep(1.5)
+    d.press("space")
+    d.expect_field("hello大")
+    return "手写开着，粘贴键点得动，粘贴后接着写「大」"
+
+
+@case("HW-58", mutates=True, platforms="harmony", needs="harmony:画的表情面板")
+def hw58(d):
+    d.bar("handwriting")
+    time.sleep(1)
+    d.bar("emoji")
+    d._await("emoji-list", "表情面板")
+    d.press("search")
+    d.type("xiao")
+    q = d._await("emoji-query", "搜索行")["text"]
+    check(q == "xiao" and d.field_text() == "", f"搜索行「{q}」，框里「{d.field_text()}」")
+    d.press("back")
+    return f"搜索行「{q}」"

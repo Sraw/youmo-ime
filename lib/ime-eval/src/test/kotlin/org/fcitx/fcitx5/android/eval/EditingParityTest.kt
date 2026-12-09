@@ -39,7 +39,7 @@ import kotlin.random.Random
  * [CodePoints], [CursorTracker], [FakeEditor], and the field's rules ([EditorKeyPolicy], [CodeInField], [ForwardedKeys],
  * [ContextReads]), a state line after each. Surrogates are written `\uXXXX`, paired or
  * not, so an unpaired one compares byte for byte. `-Pparity.record=true` writes them anew.
- * contract: read by lib/engine-rs/board/tests/editing_parity.rs.
+ * contract: read by lib/engine-rs/replay/src/editing.rs.
  */
 // one oracle per golden file, each beside the shared editor ops and session run it drives
 @Suppress("LargeClass")

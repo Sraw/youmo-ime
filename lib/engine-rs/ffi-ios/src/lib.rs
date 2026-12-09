@@ -2,29 +2,48 @@
 //! call on the thread that made it (the keyboard's main thread; the engine refuses others). Conversions only; the
 //! logic is the shared typist's.
 
+use methods_door::{OfferedWord, WordOffer};
 use std::collections::HashMap;
+use std::fs::File;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
+use youmo_kept::panel::GivenPhrases;
 use youmo_typist::opener::Opener as Policy;
 use youmo_typist::typist::{Key, LearnedWord, OpenError, Reply, StoreLock, Typist};
 
 #[path = "../../backup/door/uniffi.rs"]
 mod backup;
+mod backups_door;
+mod clears;
+mod editing;
+mod field_door;
+mod kept_door;
+mod layouts_door;
+mod menu_door;
+mod methods_door;
+mod panels_door;
+mod restore_door;
 mod scene;
+mod settings_door;
+mod themes;
+mod touch_door;
+mod words_door;
 
 uniffi::setup_scaffolding!();
 
 mod replay_door;
 
-/// What one key or pick does to the field and the bar: delete [delete_before] characters before the cursor, insert
-/// [commit], show [preedit] and [candidates]; [handed_back]: then do the key's own work in the field (Enter, or a
-/// Backspace the engine left).
+/// What one key or pick does to the field and the bar: delete [delete_before] code points before the cursor, insert
+/// [commit] and move the cursor back by [cursor_back], show [aux], [preedit] and [candidates], each with its one of
+/// [hints] if any; [handed_back]: then do the key's own work in the field (Enter, or a Backspace the engine left).
 #[derive(uniffi::Record)]
 pub struct KeyReply {
     pub commit: String,
     pub delete_before: i32,
     pub preedit: String,
+    /// In UTF-16 units.
+    pub preedit_cursor: i32,
     pub candidates: Vec<String>,
     pub predicting: bool,
     pub has_previous_page: bool,
@@ -33,6 +52,16 @@ pub struct KeyReply {
     /// The nine keys' syllables offered for what is typed, and the list's id their picks name ([syllable_key]).
     pub syllables: Vec<String>,
     pub syllables_id: i32,
+    pub hints: Vec<String>,
+    pub word_offer: Option<WordOffer>,
+    /// The word just remembered, told with 撤销 ([Keyboard::unremember]).
+    pub remembered: Option<OfferedWord>,
+    pub cursor_back: i32,
+    pub aux: String,
+    /// 快速输入 is open: the preedit is its keyword, the candidates its phrases.
+    pub quick_phrase: bool,
+    /// Its ＋添加 was picked.
+    pub add_phrase: bool,
 }
 
 impl From<Reply> for KeyReply {
@@ -41,6 +70,7 @@ impl From<Reply> for KeyReply {
             commit: r.commit,
             delete_before: r.delete_before,
             preedit: r.preedit,
+            preedit_cursor: r.preedit_cursor,
             candidates: r.candidates,
             predicting: r.predicting,
             has_previous_page: r.has_previous_page,
@@ -48,6 +78,13 @@ impl From<Reply> for KeyReply {
             handed_back: r.handed_back,
             syllables: r.syllables,
             syllables_id: r.syllables_id,
+            hints: r.hints,
+            word_offer: r.word_offer.map(Into::into),
+            remembered: r.remembered.map(Into::into),
+            cursor_back: r.cursor_back,
+            aux: r.aux,
+            quick_phrase: r.quick_phrase,
+            add_phrase: r.add_phrase,
         }
     }
 }
@@ -96,13 +133,14 @@ pub struct Keyboard {
     // apart from the typist: let go of from another thread while a call may hold it
     store: StoreLock,
     keeps: bool,
+    phrases: Mutex<Option<GivenPhrases>>,
 }
 
 impl Keyboard {
     fn of(typist: Typist) -> Arc<Keyboard> {
         let store = typist.store();
         let keeps = typist.keeps();
-        Arc::new(Keyboard { typist: Mutex::new(typist), store, keeps })
+        Arc::new(Keyboard { typist: Mutex::new(typist), store, keeps, phrases: Mutex::default() })
     }
 
     fn typist(&self) -> MutexGuard<'_, Typist> {
@@ -149,19 +187,14 @@ impl Keyboard {
         self.typist().key(k, learning).map(Into::into).map_err(failed)
     }
 
-    /// The [index]th candidate of the page shown.
-    pub fn pick(&self, index: i32, learning: bool) -> Result<KeyReply, TypingError> {
-        self.typist().pick(index, learning).map(Into::into).map_err(failed)
+    /// The [index]th candidate of the page shown; nothing where it no longer is [text].
+    pub fn pick(&self, index: i32, text: String, learning: bool) -> Result<KeyReply, TypingError> {
+        self.typist().pick(index, &text, learning).map(Into::into).map_err(failed)
     }
 
     /// The whole list's first candidate committed and the rest of what is typed dropped.
     pub fn commit_first(&self, learning: bool) -> Result<KeyReply, TypingError> {
         self.typist().commit_first(learning).map(Into::into).map_err(failed)
-    }
-
-    /// Pinyin by the nine keys or by letters; what is typed is dropped.
-    pub fn set_nine(&self, nine: bool) -> Result<KeyReply, TypingError> {
-        self.typist().set_nine(nine).map(Into::into).map_err(failed)
     }
 
     pub fn reset(&self) -> Result<KeyReply, TypingError> {
@@ -170,11 +203,6 @@ impl Keyboard {
 
     pub fn set_offset(&self, offset_ms: i32) {
         self.typist().set_offset(offset_ms);
-    }
-
-    /// `LOW`, `MEDIUM` or `HIGH`: which sentence models run.
-    pub fn set_model_level(&self, level: String) -> Result<(), TypingError> {
-        self.typist().set_model_level(&level).map_err(failed)
     }
 
     pub fn mapped(&self) -> Result<Vec<String>, TypingError> {
@@ -229,22 +257,45 @@ impl Opener {
         Arc::new(Opener::default())
     }
 
-    /// As [Keyboard::new]; nil when this same pack failed before. Throws Failed when it does not open now.
+    /// As [Keyboard::new]; nil when this same pack failed before. Throws Failed when it does not open now. [assets]:
+    /// the directory of the keyboard's own engine files, what Android's APK holds rather than the text pack (the
+    /// emoji, 拆字), lent to a pack file.
     pub fn open(
         &self,
         data: String,
+        assets: Option<String>,
         user_dir: Option<String>,
         offset_ms: i32,
         lock_wait_ms: u32,
     ) -> Result<Option<Arc<Keyboard>>, TypingError> {
-        // a pack file is the keyboard's only unchecked input: its signature again (64 bytes and the manifest)
-        if Path::new(&data).is_file() {
-            head(Path::new(&data)).map_err(refused)?;
-        }
+        let path = Path::new(&data);
+        let user_dir = user_dir.as_deref().map(Path::new);
         let wait = Duration::from_millis(u64::from(lock_wait_ms));
-        let opened = self.policy.open(Path::new(&data), user_dir.as_deref().map(Path::new), offset_ms, wait);
+        let opened = if path.is_file() {
+            // a pack file is the keyboard's only unchecked input: its signature again (64 bytes and the manifest)
+            head(path).map_err(refused)?;
+            let unread = |e: std::io::Error| failed(format!("{data}: {e}"));
+            let file = File::open(path).map_err(unread)?;
+            let size = file.metadata().map_err(unread)?.len();
+            let lent = assets.map(|d| lent(Path::new(&d))).unwrap_or_default();
+            self.policy.open_within(file, 0, size, &data, lent, user_dir, offset_ms, wait)
+        } else {
+            self.policy.open(path, user_dir, offset_ms, wait)
+        };
         Ok(opened.map_err(failed)?.map(Keyboard::of))
     }
+}
+
+/// The files of [dir] under the names the engine asks for (`engine/<file>`); one not read is as if not there.
+fn lent(dir: &Path) -> Vec<(String, File, u64, u64)> {
+    let files = std::fs::read_dir(dir).into_iter().flatten().flatten();
+    files
+        .filter_map(|f| {
+            let file = File::open(f.path()).ok()?;
+            let size = file.metadata().ok()?.len();
+            Some((format!("engine/{}", f.file_name().to_str()?), file, 0, size))
+        })
+        .collect()
 }
 
 /// A text pack checked through: its version and format.
@@ -312,6 +363,12 @@ pub fn installed_pack(path: String) -> Result<PackInfo, TypingError> {
     Ok(PackInfo { version: m.version, format: m.format, size: m.size() })
 }
 
+/// How many large sentence models this process's engines hold in memory now.
+#[uniffi::export]
+pub fn large_models() -> u32 {
+    youmo_engine_ffi::large_models()
+}
+
 /// The nine keys' [digit] as a key while typing pinyin by them; nil for no digit.
 #[uniffi::export]
 pub fn nine_key(digit: u32) -> Option<String> {
@@ -351,6 +408,16 @@ pub enum PackGate {
     Damaged,
 }
 
+/// Whether the text pack at [path] has 五笔 98's tables (v2 on).
+#[uniffi::export]
+pub fn pack_has_wubi98(path: String) -> bool {
+    use youmo_engine::runtime::{im, shelf};
+    let Ok(pack) = youmo_pack::DataSource::open(Path::new(&path)) else { return false };
+    let has =
+        |m| shelf::table_method(m).is_some_and(|t| pack.find(&format!("{}/{}", shelf::TABLE_DIR, t.file)).is_ok());
+    has(im::WUBI98) && has(im::WUBI_PINYIN98)
+}
+
 /// The gate for the pack at [path] when its head is what stops it; nil when the head is fine (a pack that still does
 /// not open is damaged).
 #[uniffi::export]
@@ -371,6 +438,22 @@ fn gate_of(r: youmo_pack::shelf::Refusal) -> PackGate {
             }
         }
         _ => PackGate::Damaged,
+    }
+}
+
+#[cfg(test)]
+mod lent_tests {
+    use super::*;
+
+    #[test]
+    fn the_keyboards_files_are_lent_as_the_engine_asks_for_them() {
+        let dir = std::env::temp_dir().join(format!("youmo-lent-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("emoji.data"), b"abc").unwrap();
+        let files: Vec<_> = lent(&dir).into_iter().map(|(name, _, from, size)| (name, from, size)).collect();
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(files, [("engine/emoji.data".to_string(), 0, 3)]);
+        assert!(lent(&dir).is_empty());
     }
 }
 

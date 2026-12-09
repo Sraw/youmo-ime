@@ -1,17 +1,24 @@
-import SwiftUI
 import UIKit
 
-/// The words the keyboard learned, listed and deleted through the engine as Android's word page does
-/// (`userWords(LEARNED)`, `removeWords`). Each listing or deletion opens an engine on the learning store and closes
-/// it, on one background thread, holding the store's lock only that long: the keyboard opens its own at its next
+/// What the keyboard learned, listed and changed through the engine as Android's word pages do. Each listing or change
+/// opens an engine on the learning store and closes it, on one background thread, holding the store's lock only that long: the keyboard opens its own at its next
 /// showing and sees the change.
 enum LearnedWords {
     private static let queue = DispatchQueue(label: "io.github.sraw.youmo.words")
+    // each waits appLockWaitMs
+    private static let asks = 4
+    /// What helps: shown again, the keyboard has CPU and hears the app; hidden, it lets go.
+    static let busy = "键盘还占着词库：随便点一个输入框弹出键盘，再收起，然后重新打开这一页"
+    /// Shown while the keyboard is asked again.
+    static let waiting = "键盘还占着词库，在等它放开…"
 
     /// [f] on an engine over the App Group's store, on the queue's thread (made and closed on it, as the engine
     /// wants); the result back on the main thread. Kept running in the background meanwhile: an app suspended
-    /// holding the store's lock is killed (0xdead10cc).
-    static func run<T>(_ f: @escaping (Keyboard) throws -> T, done: @escaping (Result<T, Error>) -> Void) {
+    /// holding the store's lock is killed (0xdead10cc). [clearing]: 清空's, which a list that did not read does not stop.
+    /// The keyboard is asked for the store again while it has not let go: one whose host ended is told nothing, and in
+    /// the background may get no CPU to hear the app. [waiting]: told, on the main thread, that it was asked in vain.
+    static func run<T>(clearing: Bool = false, _ f: @escaping (Keyboard) throws -> T, waiting: (() -> Void)? = nil,
+                       done: @escaping (Result<T, Error>) -> Void) {
         // both ends on the main thread
         var task = UIBackgroundTaskIdentifier.invalid
         let end = {
@@ -29,20 +36,71 @@ enum LearnedWords {
                 guard let pack = Shared.pack, FileManager.default.fileExists(atPath: pack.path) else {
                     throw TypingError.Failed(message: "还没有文字包")
                 }
-                guard use.begin() else { throw TypingError.Failed(message: "没读到词库，请再试一次") }
-                defer { use.finish() }
-                Shared.wantStore()
-                let engine = try Keyboard(data: pack.path, userDir: Shared.learningDir()?.path,
-                                          offsetMs: Shared.offsetMs, lockWaitMs: Shared.appLockWaitMs)
-                defer {
-                    if (try? engine.close(timeoutMs: 5000)) != true { _ = engine.letGo(timeoutMs: 10000) }
+                for left in (0..<asks).reversed() {
+                    guard use.begin() else { throw TypingError.Failed(message: "没读到词库，请再试一次") }
+                    defer { use.finish() }
+                    Shared.wantStore()
+                    guard let store = Shared.learningDir() else { throw TypingError.Failed(message: "App Group 不可用") }
+                    let engine: Keyboard
+                    do {
+                        engine = try Keyboard.onStore(data: pack.path, userDir: store.path, offsetMs: Shared.offsetMs,
+                                                      lockWaitMs: Shared.appLockWaitMs, clearing: clearing)
+                    } catch TypingError.Busy where left > 0 {
+                        if let waiting { DispatchQueue.main.async(execute: waiting) }
+                        continue
+                    }
+                    defer {
+                        if (try? engine.close(timeoutMs: 5000)) != true { _ = engine.letGo(timeoutMs: 10000) }
+                    }
+                    // a clear saves a backup where it is on, as an engine opens
+                    try engine.setAutoBackup(on: Shared.autoBackup)
+                    return try f(engine)
                 }
-                return try f(engine)
+                // not reached: the last ask's Busy is thrown from the loop
+                throw TypingError.Busy
             }
             DispatchQueue.main.async {
                 done(result)
                 end()
             }
+        }
+    }
+
+    /// [f] after the word pages' work asked for before it and before what is asked for later; [done] on the main thread.
+    static func inTurn<T>(_ name: String, _ f: @escaping () -> T, done: @escaping (T) -> Void) {
+        let task = BackgroundTask(name)
+        queue.async {
+            let result = f()
+            DispatchQueue.main.async {
+                done(result)
+                task.end()
+            }
+        }
+    }
+
+    /// [f] on an engine over the pack alone, with the keyboard's own files and no learning: what a page asks of the
+    /// dictionary, the keyboard left as it is.
+    static func dictionary<T>(_ f: @escaping (Keyboard) throws -> T, done: @escaping (Result<T, Error>) -> Void) {
+        queue.async {
+            let result = Result { () throws -> T in
+                guard let pack = Shared.pack, FileManager.default.fileExists(atPath: pack.path) else {
+                    throw TypingError.Failed(message: "还没有文字包")
+                }
+                guard let engine = try Opener().open(data: pack.path, assets: EngineFiles.directory?.path, userDir: nil,
+                                                     offsetMs: Shared.offsetMs, lockWaitMs: 0)
+                else { throw TypingError.Failed(message: "文字包打不开") }
+                defer { _ = try? engine.close(timeoutMs: 1000) }
+                return try f(engine)
+            }
+            DispatchQueue.main.async { done(result) }
+        }
+    }
+
+    static func describe(_ e: Error) -> String {
+        switch e {
+        case TypingError.Busy: return busy
+        case TypingError.Failed(let message): return message
+        default: return e.localizedDescription
         }
     }
 }
@@ -74,56 +132,3 @@ private final class StoreUse {
     }
 }
 
-struct WordsView: View {
-    @State private var words: [Word] = []
-    @State private var note: String? = "读取中…"
-
-    var body: some View {
-        List {
-            if let note {
-                Text(note).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("wordsNote")
-            }
-            // a text may be learned under two readings (多音字)
-            ForEach(words, id: \.self) { w in
-                HStack {
-                    Text(w.text)
-                    Spacer()
-                    Text(w.pinyin).font(.footnote).foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("word-\(w.text)")
-                .swipeActions {
-                    Button("删除", role: .destructive) { forget(w) }.accessibilityIdentifier("delete-\(w.text)")
-                }
-            }
-        }
-        .navigationTitle("学到的词")
-        .onAppear { load() }
-    }
-
-    /// [after]: shown once listed, else whether there are none.
-    private func load(after: String? = nil) {
-        LearnedWords.run({ try $0.learnedWords() }) { r in
-            switch r {
-            case .success(let v):
-                words = v
-                note = after ?? (v.isEmpty ? "还没有学到的词" : nil)
-            case .failure(let e):
-                note = describe(e)
-            }
-        }
-    }
-
-    private func forget(_ w: Word) {
-        words.removeAll { $0.text == w.text && $0.pinyin == w.pinyin }
-        LearnedWords.run({ try $0.forget(text: w.text, pinyin: w.pinyin) }) { r in
-            // the page is right already when it is gone from the store; else what is there, and why
-            if case .failure(let e) = r { load(after: describe(e)) }
-        }
-    }
-
-    private func describe(_ e: Error) -> String {
-        if case TypingError.Busy = e { return "键盘正在用词库，收起键盘后再试" }
-        return "读不了：\(e)"
-    }
-}

@@ -1,0 +1,154 @@
+//! The user's `key_swipes` (a restored backup's): what each key's swipes do and draw on it, where a platform does it.
+
+use std::collections::HashMap;
+
+use crate::shortcut::KeyCommand;
+use crate::slot_marks;
+use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots};
+use youmo_engine::phrase::Now;
+use youmo_scene::engine::mark_content::MarkContent;
+use youmo_scene::keys::KeyId;
+use youmo_scene::keys::default_marks::{self, Way};
+use youmo_scene::kt::OMap;
+use youmo_scene::wire::{self, LayoutText};
+
+/// Android's `shortcut_mark_…`.
+const NAMES: [(KeyCommand, &str); 28] = [
+    (KeyCommand::SelectAll, "全选"),
+    (KeyCommand::Copy, "复制"),
+    (KeyCommand::Cut, "剪切"),
+    (KeyCommand::Paste, "粘贴"),
+    (KeyCommand::Undo, "撤销"),
+    (KeyCommand::Redo, "重做"),
+    (KeyCommand::Clear, "清除"),
+    (KeyCommand::Restore, "恢复"),
+    (KeyCommand::FieldStart, "开头"),
+    (KeyCommand::FieldEnd, "结尾"),
+    (KeyCommand::SelectToStart, "选首"),
+    (KeyCommand::SelectToEnd, "选尾"),
+    (KeyCommand::EditMenu, "编辑"),
+    (KeyCommand::SwipeSelect, "滑选"),
+    (KeyCommand::Clipboard, "剪贴"),
+    (KeyCommand::QuickInput, "快速"),
+    (KeyCommand::Emoji, "表情"),
+    (KeyCommand::Voice, "语音"),
+    (KeyCommand::TradSimp, "简繁"),
+    (KeyCommand::ChooseKeyboard, "键盘"),
+    (KeyCommand::SwitchInputMethod, "切换"),
+    (KeyCommand::ChooseInputMethod, "输入法"),
+    (KeyCommand::HideKeyboard, "收起"),
+    (KeyCommand::StrokeHeng, "横"),
+    (KeyCommand::StrokeShu, "竖"),
+    (KeyCommand::StrokePie, "撇"),
+    (KeyCommand::StrokeDian, "点"),
+    (KeyCommand::StrokeZhe, "折"),
+];
+
+/// yyyyMMddHHmmss, the local time.
+pub fn now_of(clock: i64) -> Now {
+    let two = |from: i64| (clock / from % 100) as i32;
+    Now::new((clock / 10_000_000_000) as i32, two(100_000_000), two(1_000_000), two(10_000), two(100), two(1))
+}
+
+/// What `key`'s swipe does, nothing where that is a command not `done`.
+pub fn resolve(slots: &SwipeSlots, key: &str, up: bool, done: &[KeyCommand]) -> SwipeSlot {
+    match slots.resolve(key, up) {
+        SwipeSlot::Command { command, .. } if !done.contains(&command) => SwipeSlot::Empty,
+        slot => slot,
+    }
+}
+
+/// The env's `marks`, none drawn for a command not `done` nor for a way (`ways`: up, down) switched off, whose swipe
+/// does nothing; None for a layout not read.
+pub fn marks(
+    layout: &LayoutText,
+    punctuation: HashMap<String, String>,
+    swipes: &str,
+    clock: i64,
+    (up, down): (bool, bool),
+    done: &[KeyCommand],
+) -> Option<String> {
+    let slots = SwipeSlots::parse(swipes);
+    let texts: OMap<KeyCommand, String> = NAMES.map(|(c, name)| (c, name.into())).into();
+    let shown = wire::layout_marks_by(layout, &punctuation.into_iter().collect(), &|id: &KeyId, up| match resolve(
+        &slots,
+        id.name(),
+        up,
+        done,
+    ) {
+        SwipeSlot::First => Way::First,
+        slot => Way::Mark(slot_marks::of(&slot, &texts, &|| now_of(clock))),
+    })?;
+    let off = |name: &str| (!up && name.ends_with(":up")) || (!down && name.ends_with(":down"));
+    let shown: OMap<_, _> = shown
+        .into_iter()
+        .map(|(name, mark)| {
+            let mark = if off(&name) { MarkContent::Empty } else { mark };
+            (name, mark)
+        })
+        .collect();
+    let user = shown.iter().map(|(name, _)| name).filter(|name| {
+        name.rsplit_once(':').is_some_and(|(key, way)| slots.is_set(KeyId::of(key).name(), way == "up"))
+    });
+    let user: Vec<String> = user.map(|name| default_marks::quote(name)).collect();
+    let first_up = slots.orientation() == SwipeOrientation::FirstUp;
+    let shortcuts = default_marks::json(&shown);
+    let shortcuts = shortcuts.trim_end().strip_suffix('}')?;
+    Some(format!("{shortcuts}, \"firstUp\": {first_up}, \"user\": [{}]}}", user.join(", ")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use youmo_scene::built_in;
+
+    const DONE: [KeyCommand; 2] = [KeyCommand::Copy, KeyCommand::SwipeSelect];
+    const BOTH: (bool, bool) = (true, true);
+
+    #[test]
+    fn the_users_swipes_draw_theirs() {
+        let l = LayoutText::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
+        let own = "@1\tfirst-down\nfull/a.up\tswipe_select\nfull/s.up\tvoice\nfull/d.up\tcopy\nfull/d.up.look\ttext";
+        let marks = marks(&l, HashMap::new(), own, 0, BOTH, &DONE).unwrap();
+        for drawn in [
+            r#""full/q:down": {"symbol": "1"}"#,
+            &format!(r#""full/a:up": {{"icon": "{}"}}"#, youmo_scene::keys::slot_defaults::icon("swipe_select")),
+            r#""full/s:up": {}"#,
+            r#""full/d:up": {"text": "复制""#,
+            r#""firstUp": false, "user": ["full/a:up", "full/s:up", "full/d:up"]}"#,
+        ] {
+            assert!(marks.contains(drawn), "{drawn} in {marks}");
+        }
+    }
+
+    #[test]
+    fn a_way_switched_off_draws_no_mark_and_stays_the_users() {
+        let l = LayoutText::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
+        let own = "@1\tfirst-down\nfull/d.up\tcopy";
+        let of = |ways| marks(&l, HashMap::new(), own, 0, ways, &DONE).unwrap();
+        let on = of(BOTH);
+        for (ways, drawn) in [
+            (
+                (true, false),
+                [r#""full/q:down": {}"#, r#""full/d:up": {"icon": "content-copy"}"#, r#""full/x:down": {}"#],
+            ),
+            (
+                (false, true),
+                [r#""full/q:down": {"symbol": "1"}"#, r#""full/d:up": {}"#, r#""full/x:down": {"symbol": ":"}"#],
+            ),
+        ] {
+            let shown = of(ways);
+            for d in drawn.iter().chain([&r#""user": ["full/d:up"]"#]) {
+                assert!(shown.contains(d), "{d} in {shown}");
+            }
+            assert_ne!(shown, on);
+        }
+    }
+
+    #[test]
+    fn a_later_versions_are_the_defaults() {
+        let l = LayoutText::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
+        let of = |own: &str| marks(&l, HashMap::new(), own, 0, BOTH, &DONE).unwrap();
+        assert_eq!(of("@2\tfirst-down\nfull/a.up\toff"), of(""));
+    }
+}

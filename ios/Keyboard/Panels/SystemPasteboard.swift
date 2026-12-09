@@ -1,0 +1,47 @@
+import UIKit
+import UniformTypeIdentifiers
+
+struct SystemPasteboard: Pasteboard {
+    var changeCount: Int { UIPasteboard.general.changeCount }
+    var types: [[String]] { UIPasteboard.general.types(forItemSet: nil) ?? [] }
+
+    /// By way of a file, whose size is known before it is read: a whole book as a string would end the keyboard.
+    func text() -> ClipTake.Copy {
+        for item in UIPasteboard.general.itemProviders {
+            let plain = item.registeredTypeIdentifiers.filter { id in
+                id == UTType.text.identifier || UTType(id)?.conforms(to: .plainText) == true
+            }
+            guard let type = plain.first(where: { $0 == UTType.utf8PlainText.identifier }) ?? plain.first else { continue }
+            return Self.read(item, type)
+        }
+        return UIPasteboard.general.url.map { .text($0.absoluteString) } ?? .none
+    }
+
+    private static func read(_ item: NSItemProvider, _ type: String) -> ClipTake.Copy {
+        let done = DispatchSemaphore(value: 0)
+        var copy = ClipTake.Copy.none
+        // the file is there for as long as the block runs
+        item.loadFileRepresentation(forTypeIdentifier: type) { url, error in
+            defer { done.signal() }
+            guard let url, let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize else {
+                Shared.log.error("paste: \(String(describing: error), privacy: .public)")
+                return
+            }
+            if size > ClipTake.mostBytes {
+                copy = .long
+            } else if let bytes = try? Data(contentsOf: url) {
+                let wide = UTType(type).map { $0.conforms(to: .utf16PlainText) || $0.conforms(to: .utf16ExternalPlainText) } ?? false
+                copy = String(data: bytes, encoding: wide ? .utf16 : .utf8).map { .text($0) } ?? .none
+            }
+        }
+        // a provider that never calls back would leave the panel reading for good, and this copy never kept
+        guard done.wait(timeout: .now() + 10) == .success else {
+            Shared.log.error("paste: no file in 10 s")
+            return .slow
+        }
+        #if DEBUG
+        Shared.log.notice("paste read, \(Typing.shared.footprintLine(), privacy: .public)")
+        #endif
+        return copy
+    }
+}

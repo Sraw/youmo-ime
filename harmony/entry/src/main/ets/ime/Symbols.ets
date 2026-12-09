@@ -35,9 +35,11 @@ const FIRST = 1;
 export const RECENT_CATEGORY = new SymbolCategory('recent', '最近', []);
 // PickerGridView.Density.Panel's recentLimit, its 4 by 3
 const RECENT_LIMIT = 12;
-// RecentlyUsed's preferences and the symbol picker's type in them; the category picked last, as AppPrefs.internal's
+// RecentlyUsed's preferences and the pickers' types in them; the category picked last, as AppPrefs.internal's
 const RECENT_STORE = 'picker_recently_used';
-const RECENT_TYPE = 'symbol';
+const SYMBOL_TYPE = 'symbol';
+export const EMOJI_TYPE = 'emoji';
+export const EMOTICON_TYPE = 'emoticon';
 const TIMES = '.times';
 const INTERNAL_STORE = 'internal';
 const PICKED = 'symbol_panel_category';
@@ -174,12 +176,13 @@ export function prefsOf(context: common.Context): (name: string) => SymbolPrefs 
   return (name: string) => new PrefsFile(preferences.getPreferencesSync(context, { name: name }));
 }
 
-// Android's RecentlyUsed for the symbol panel, and its category picked last, in the keyboard's preferences; in memory
+// Android's RecentlyUsed for a picker, the symbol panel's where not told another, and its category picked last, in the keyboard's preferences; in memory
 // alone while they cannot be opened
 export class SymbolStore {
   private readonly recentStore: SymbolPrefs | undefined;
   private readonly internal: SymbolPrefs | undefined;
-  readonly recent: RecentItems = new RecentItems(RECENT_LIMIT);
+  private readonly type: string;
+  readonly recent: RecentItems;
   // how many times what was learned was cleared, and how many this store knows of
   private static clears: number = 0;
   private known: number = SymbolStore.clears;
@@ -189,13 +192,13 @@ export class SymbolStore {
    * The store on its files, or in memory where they do not open; one in memory before (a failed open's) passes its
    * symbols and category on to the files.
    */
-  static open(files: (name: string) => SymbolPrefs, before?: SymbolStore): SymbolStore {
+  static open(files: (name: string) => SymbolPrefs, before?: SymbolStore, type: string = SYMBOL_TYPE, limit: number = RECENT_LIMIT): SymbolStore {
     let store: SymbolStore;
     try {
-      store = new SymbolStore(files(RECENT_STORE), files(INTERNAL_STORE));
+      store = new SymbolStore(files(RECENT_STORE), files(INTERNAL_STORE), type, limit);
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'symbols in memory: %{public}s', (e as Error).message);
-      store = new SymbolStore(undefined, undefined);
+      store = new SymbolStore(undefined, undefined, type, limit);
     }
     if (before !== undefined && !before.onDisk()) {
       before.dropCleared();
@@ -207,11 +210,13 @@ export class SymbolStore {
     return store;
   }
 
-  private constructor(recentStore: SymbolPrefs | undefined, internal: SymbolPrefs | undefined) {
+  private constructor(recentStore: SymbolPrefs | undefined, internal: SymbolPrefs | undefined, type: string, limit: number) {
+    this.type = type;
+    this.recent = new RecentItems(limit);
     this.recentStore = recentStore;
     this.internal = internal;
     if (recentStore !== undefined) {
-      this.recent.load(listOf<string>(recentStore, RECENT_TYPE), listOf<number>(recentStore, RECENT_TYPE + TIMES));
+      this.recent.load(listOf<string>(recentStore, type), listOf<number>(recentStore, type + TIMES));
     }
     this.pickedId = internal?.get(PICKED) ?? '';
   }
@@ -222,7 +227,7 @@ export class SymbolStore {
 
   /** The recently used emptied on disk and, as each is next used, in every store open. */
   static clear(files: (name: string) => SymbolPrefs): void {
-    SymbolStore.open(files).clearRecent();
+    [SYMBOL_TYPE, EMOJI_TYPE, EMOTICON_TYPE].forEach((t: string) => SymbolStore.open(files, undefined, t).clearRecent());
     SymbolStore.clears++;
   }
 
@@ -262,8 +267,8 @@ export class SymbolStore {
   }
 
   private saveRecent(): void {
-    this.recentStore?.save([[RECENT_TYPE, JSON.stringify(this.recent.stored())],
-      [RECENT_TYPE + TIMES, JSON.stringify(this.recent.storedTimes())]]);
+    this.recentStore?.save([[this.type, JSON.stringify(this.recent.stored())],
+      [this.type + TIMES, JSON.stringify(this.recent.storedTimes())]]);
   }
 
   picked(): string {

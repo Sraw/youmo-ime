@@ -87,6 +87,12 @@ class RecordStore internal constructor(
      * open seeds again. A log compacted to no counts is not empty: what the user forgot is not seeded back.
      */
     fun open(replay: (Byte, DataInputStream) -> Unit, counts: ((ByteArray) -> Unit) -> Unit, seed: (() -> Boolean)? = null) {
+        openOnly(replay, counts, seed)
+        compactIfDue(compacted)
+    }
+
+    /** [open] for a caller that tells [compactIfDue] what it read. */
+    fun openOnly(replay: (Byte, DataInputStream) -> Unit, counts: ((ByteArray) -> Unit) -> Unit, seed: (() -> Boolean)? = null) {
         check(out == null && !closed) { "opened already" }
         this.counts = counts
         if (file.taken()) {
@@ -119,7 +125,11 @@ class RecordStore internal constructor(
         if (seeding) compacted = end
         out = openAppend(file)
         opened = true
-        // due after a kill before a compaction was put in place
+    }
+
+    /** Just opened, with the log's first [compactedTo] bytes as a compaction left them, null for nothing in it to compact: compacts if due, as after a kill before a compaction was put in place. */
+    fun compactIfDue(compactedTo: Long?) {
+        compacted = compactedTo ?: end
         if (tooLong()) compactDue()
     }
 

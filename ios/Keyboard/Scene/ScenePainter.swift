@@ -21,10 +21,8 @@ final class ScenePainter {
 
     /// The theme's images, fonts and icons; nil for the built-in theme, which has none.
     var files: ThemeFiles?
-    /// The keyboard's picture and how far above the scene it starts (px): a picture op draws the scene's part of the
-    /// one picture the bar's ground continues.
-    let pictures = Pictures()
-    var pictureTop = 0
+    /// Drawn where the theme has a picture: a keyboard here has no memory for one (the user's decision, 12-08).
+    var background: Argb = 0
 
     init(icons: [String: SceneIcon]) { self.icons = icons }
 
@@ -66,26 +64,18 @@ final class ScenePainter {
         case let .gradient(shape, angle, stops):
             if let g = Self.gradient(Self.path(shape, t), angle, stops) { parent.addSublayer(g) }
         case let .nineSlice(shape, file, insets, pxPerDp, fallback):
-            if let image = files?.image(file) {
-                nineSlice(image, Self.path(shape, t), shape.bounds, insets, pxPerDp, to: parent, t, scale)
+            if let image = files?.image(file), let size = files?.size(file) {
+                nineSlice(image, size, Self.path(shape, t), shape.bounds, insets, pxPerDp, to: parent, t, scale)
             } else if let fallback {
                 parent.addSublayer(Self.shape(Self.path(shape, t), fill: fallback))
             }
-        case let .picture(shape, blurDp, brightness, over):
-            if let (image, at) = pictures.picture(blurDp: blurDp, brightness: brightness, density: scale) {
-                let l = Self.image(image, at.offsetBy(dx: 0, dy: Double(-pictureTop)).applying(t))
-                let mask = CAShapeLayer()
-                mask.path = Self.path(shape, t)
-                // the path is the scene's, the layer starts above it and left of it
-                mask.frame = l.bounds.offsetBy(dx: -l.frame.minX, dy: -l.frame.minY)
-                l.mask = mask
-                parent.addSublayer(l)
-            }
+        case let .picture(shape, _, _, over):
+            parent.addSublayer(Self.shape(Self.path(shape, t), fill: background))
             if let over { parent.addSublayer(Self.shape(Self.path(shape, t), fill: over)) }
         case let .text(op):
             text(op, to: parent, t, scale)
         case let .icon(name, box, tint, rotation, raster, tintMask):
-            if raster, let file = files?.raster(name), let (image, size) = files?.fitted(file, side: max(box.width, box.height)) {
+            if raster, let file = files?.raster(name), let (image, size) = files?.fitted(file) {
                 if tint >> 24 != 0 { self.raster(name, image, size, box, tint, rotation, tintMask, to: parent, t, scale) }
             } else if let svg = files?.svg(name) {
                 themeSvg(svg, box, tint, rotation, to: parent, t)
@@ -93,7 +83,7 @@ final class ScenePainter {
                 parent.addSublayer(Self.shape(p, fill: tint))
             }
         case let .sticker(file, box, alpha, standIn):
-            if let (image, size) = files?.fitted(file, side: max(box.width, box.height)) {
+            if let (image, size) = files?.fitted(file) {
                 guard alpha > 0 else { return }
                 let l = Self.image(image, Self.fitted(size, box).applying(t))
                 l.opacity = Float(min(alpha, 1))
@@ -104,6 +94,20 @@ final class ScenePainter {
         }
     }
 
+    /// A text of a scene measured in the theme's fonts.
+    func measured(_ t: Lacking) -> SceneSize {
+        let line = Self.line(t.text, weight: t.weight, size: t.size, letterSpacing: t.letterSpacing,
+                                     face: files?.font(t.font, size: t.size))
+        var ascent: CGFloat = 0, descent: CGFloat = 0, leading: CGFloat = 0
+        let advance = CTLineGetTypographicBounds(line, &ascent, &descent, &leading)
+        var ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+        if ink.isNull || ink.isInfinite { ink = .zero }
+        // Core Text's y is up from the baseline; the scene's is down
+        return SceneSize(
+            text: t.text, font: t.font, weight: t.weight, size: t.size, letterSpacing: t.letterSpacing, advance: advance,
+            inkLeft: ink.minX, inkTop: -ink.maxY, inkRight: ink.maxX, inkBottom: -ink.minY, top: -ascent, bottom: descent)
+    }
+
     // MARK: images
 
     private static let maxUpscale = 3.0
@@ -112,6 +116,8 @@ final class ScenePainter {
         let l = CALayer()
         l.contents = image
         l.frame = frame
+        // a sticker's one bitmap is shown at half its size and less
+        l.minificationFilter = .trilinear
         return l
     }
 
@@ -125,14 +131,15 @@ final class ScenePainter {
     }
 
     // web/theme-maker's nineSliceCut: the image's nine pieces, each a layer showing its part, clipped to the shape
-    private func nineSlice(_ image: CGImage, _ clip: CGPath, _ target: Box, _ insets: [Int32], _ pxPerDp: Int32,
+    // ([size]: what the insets are in, the image itself may be a smaller copy)
+    private func nineSlice(_ image: CGImage, _ size: CGSize, _ clip: CGPath, _ target: Box, _ insets: [Int32], _ pxPerDp: Int32,
                            to parent: CALayer, _ t: CGAffineTransform, _ scale: Double) {
         let box = CALayer()
         box.frame = parent.bounds
         let mask = CAShapeLayer()
         mask.path = clip
         box.mask = mask
-        let srcW = Double(image.width), srcH = Double(image.height)
+        let srcW = size.width, srcH = size.height
         let i = insets.count == 4 ? insets.map(Double.init) : [0, 0, 0, 0]
         var pieces: [(src: CGRect, dst: CGRect)] = []
         let whole = CGRect(x: target.left, y: target.top, width: target.width, height: target.height)
@@ -253,7 +260,7 @@ final class ScenePainter {
     }
 
     // Glyph outlines as shapes rather than a bitmap: a keyboard's worth of drawn text is megabytes a keyboard
-    // extension (~48 MB) cannot spare.
+    // extension (77 MB on an iPhone 11) cannot spare.
     private func text(_ op: TextOp, to parent: CALayer, _ t: CGAffineTransform, _ scale: Double) {
         var at = CGAffineTransform.identity
         if op.rotation != 0 {

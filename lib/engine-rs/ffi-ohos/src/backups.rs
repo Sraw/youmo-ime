@@ -2,9 +2,13 @@
 //! [Backups] and calls it there.
 
 use crate::backup::*;
+use crate::kept::Kept;
 use napi_derive_ohos::napi;
 use napi_ohos::bindgen_prelude::Uint8Array;
 use napi_ohos::{Error, Result, Status};
+use std::fs::File;
+use std::path::Path;
+use youmo_settings::schema::{Kind, OHOS, Store, schema};
 
 // the message is the failure's name, then `:` and its item where it has one
 fn thrown(e: BackupFailure) -> Error {
@@ -65,6 +69,12 @@ impl Backups {
     #[napi(catch_unwind)]
     pub fn discard(&self, owner: String) -> Result<()> {
         self.0.discard(&owner).map_err(thrown)
+    }
+
+    /// A theme an inspect staged that the system's decoders cannot open, left out: before `prepare`.
+    #[napi(catch_unwind)]
+    pub fn leave_theme(&self, owner: String, id: String) -> Result<Vec<String>> {
+        self.0.leave_theme(&owner, &id).map_err(thrown)
     }
 
     #[napi(catch_unwind)]
@@ -141,4 +151,56 @@ impl Backups {
 #[napi(catch_unwind)]
 pub fn backup_theme_id(name: String) -> String {
     theme_id(&name)
+}
+
+/// The locks held of what a restore's files take the place of: the learning's, so that no engine is on it, 快速输入's
+/// and the clipboard's, the data group's `.lock`s.
+#[napi]
+pub struct LearningHold(Option<[File; 3]>);
+
+#[napi]
+impl LearningHold {
+    #[napi(constructor, catch_unwind)]
+    pub fn new(dir: String) -> Self {
+        let dir = Path::new(&dir);
+        let group = dir.parent().unwrap_or(dir);
+        let kept = |name: &str| Kept::new(group.join(name)).hold().ok();
+        let held = || Some([crate::packs::hold_learning(dir)?, kept("host/data/quickphrase.d")?, kept("clipboard")?]);
+        LearningHold(held())
+    }
+
+    /// False: an engine has it, or a change to the phrases or the clipboard goes on.
+    #[napi(getter)]
+    pub fn held(&self) -> bool {
+        self.0.is_some()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn release(&mut self) {
+        self.0 = None;
+    }
+}
+
+/// A setting a backup carries: `kind` `bool`, `number` or `text`, `engine` one of the engine's options.
+#[napi(object)]
+pub struct CarriedSetting {
+    pub key: String,
+    pub kind: String,
+    pub engine: bool,
+}
+
+#[napi(catch_unwind)]
+pub fn carried_settings() -> Vec<CarriedSetting> {
+    let here = schema().into_iter().filter(|d| d.carried() && d.platforms.contains(&OHOS));
+    here.map(|d| CarriedSetting {
+        key: d.key.into(),
+        kind: match d.kind {
+            Kind::Bool => "bool",
+            Kind::Int { .. } | Kind::Float { .. } => "number",
+            _ => "text",
+        }
+        .into(),
+        engine: d.store == Store::Engine,
+    })
+    .collect()
 }

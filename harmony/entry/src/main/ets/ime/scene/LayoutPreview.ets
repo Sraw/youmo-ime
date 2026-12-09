@@ -3,7 +3,7 @@ import { LengthMetricsUnit } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { LayoutCell, SceneLayout, SceneMeasurer, SceneTheme } from 'libyoumo_ohos.so';
 import { buildScene, Lacking } from './SceneBytes';
-import { css, FAMILY, IconData, measured, ScenePainter } from './ScenePainter';
+import { css, IconData, measured, NoAssets, PaintAssets, ScenePainter } from './ScenePainter';
 
 const NINE_SIDE: string[] = [',', '.', '?', '!'];
 const NUMBER_SIDE: string[] = ['+', '-', '*', '/'];
@@ -62,9 +62,10 @@ export struct LayoutPreview {
   @Param @Require theme: SceneTheme;
   @Param dark: boolean = false;
   @Param @Require icons: Map<string, IconData>;
+  // an imported theme's fonts, icons and pictures
+  @Param assets: PaintAssets = new NoAssets();
   private readonly ctx: CanvasRenderingContext2D =
     new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
-  private readonly measurer: SceneMeasurer = new SceneMeasurer();
   private ready: boolean = false;
   private w: number = 0;
   private h: number = 0;
@@ -82,12 +83,13 @@ export struct LayoutPreview {
       const density = this.getUIContext().vp2px(1);
       const env = new PreviewEnv(this.w, this.h, density, this.dark, this.family === 'number' ? 'full' : undefined,
         marks === null ? undefined : JSON.parse(marks) as Object);
-      const scene = buildScene(this.theme, this.layout, JSON.stringify(env), this.measurer,
-        (t: Lacking) => measured(this.ctx, t, FAMILY)).scene;
+      const scene = buildScene(this.theme, this.layout, JSON.stringify(env), new SceneMeasurer(),
+        (t: Lacking) => measured(this.ctx, t, this.assets.family(t.font))).scene;
       if (scene === undefined) {
         return;
       }
       const painter = new ScenePainter(this.ctx, this.icons, density);
+      painter.assets = this.assets;
       painter.width = this.w;
       painter.height = this.h;
       painter.pictureHeight = this.h;

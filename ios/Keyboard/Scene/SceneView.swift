@@ -10,20 +10,44 @@ final class SceneView: UIView {
         didSet { if returnKey != oldValue { rebuild() } }
     }
     /// A key by its typing name (a letter, `backspace`, `space`, `enter`, `.`) or its send (`lang`, …).
-    var tapped: (String) -> Void = { _ in }
+    /// [touch]: where the finger was, for a letter or a nine key.
+    var tapped: (_ name: String, _ touch: KeyTouch?) -> Void = { _, _ in }
+    /// What a key's swipe, slide or glide asks of the field.
+    var gesture: (KeyGesture) -> Void = { _ in }
+    /// The input methods' key held.
+    var langHeld: () -> Void = {}
+    /// The letters' board is back after another, its Shift off.
+    var lettersBack: () -> Void = {}
+    /// A finger is on the keys, or none now.
+    var touching: (Bool) -> Void = { _ in }
     /// Text typed as it is, past the engine: a symbol picked, the number board's keypad, its side column.
     var typed: (String) -> Void = { _ in }
-    /// The nine keys' digit ([asIs] false), or a letter of a long press to go in as it is.
-    var nineTapped: (_ key: String, _ asIs: Bool) -> Void = { _, _ in }
+    /// The nine keys' digit.
+    var nineTapped: (_ key: String, _ touch: KeyTouch?) -> Void = { _, _ in }
     /// The [index]th of the nine keys' syllables shown, of list [id], picked.
     var syllablePicked: (_ index: Int, _ id: Int32) -> Void = { _, _ in }
-    /// Pinyin by the nine keys: the letters board is nine.xml's.
-    var nine = false {
-        didSet { if nine != oldValue { rebuild() } }
+    /// What is typed with, which the letters' board follows; [table]: its keys' labels, where it is one.
+    struct Method: Equatable {
+        var im = InputMethod.pinyin
+        var scheme = ""
+        var nine = false
+        var field = "text"
+        var table: TableBoard?
     }
-    /// Something typed: the nine keys' 1 shows 分词.
+    var method = Method() {
+        didSet {
+            guard method != oldValue else { return }
+            if method.im != oldValue.im {
+                sentence.changed()
+                shift = "none"
+            }
+            letGo()
+            rebuild(force: true)
+        }
+    }
+    /// Something typed: 分词 in Shift's place or on the nine keys' 1, a table's 确定, Return's own face.
     var composing = false {
-        didSet { if composing != oldValue && shownBoard == "Nine" { rebuild() } }
+        didSet { if composing != oldValue { rebuild() } }
     }
     /// The nine keys' syllables for what is typed and their list's id: their side column, the marks when none.
     var syllables: (items: [String], id: Int32) = ([], 0) {
@@ -33,9 +57,13 @@ final class SceneView: UIView {
     var board = "Text" {
         didSet {
             guard board != oldValue else { return }
+            sentence.changed()
             shift = "none"
             if board == "Symbol" { symbols.open() }
+            panels?.boardChanged(board)
+            letGo()
             rebuild()
+            if board == "Text" { lettersBack() }
         }
     }
 
@@ -49,37 +77,42 @@ final class SceneView: UIView {
     var roomAbove: CGFloat = 0 {
         didSet { if roomAbove != oldValue { rebuild(force: true) } }
     }
-    /// The theme's colours by name and the ground of the room above (its size; the keyboard's picture carried up under
-    /// the bar), told with each scene shown.
+    /// The theme's colours by name and the ground of the room above (its size), told with each scene shown.
     var barLook: ((_ colors: [String: UInt32], _ ground: CALayer) -> Void)?
 
     #if DEBUG
     // the tests' theme drawn, for them to see it was
-    private var testTheme = "pixel"
-    private var pictureSize = ""
+    private var shownTheme = "pixel"
+    private static var alive = 0
+    deinit { Self.alive -= 1 }
     #endif
-    private let theme: String?
-    // the theme's directory, which its files are named in
-    private let filesIn: String?
-    private let layouts: [String: SceneLayout]
-    private let painter: ScenePainter
+    // by the system's dark; one that cannot be drawn leaves the built-in (brokenTheme)
+    private var sources: [Bool: ThemeSource] = [:]
+    private var brokenTheme = false
+    private let layouts = SceneSources.shared.layouts
+    let painter: ScenePainter
     // the sizes told stay known to it: a later build measures only new texts
-    private let measurer = SceneMeasurer()
+    private(set) var measurer = SceneMeasurer()
     private var themes = ThemeCache<SceneTheme, ThemeFiles>()
-    private var sceneTheme: (dark: Bool, theme: SceneTheme)? { themes.shown.map { ($0.dark, $0.theme) } }
+    private let drawGuard = SceneSources.shared.drawGuard
+    var sceneTheme: (dark: Bool, theme: SceneTheme)? { themes.shown.map { ($0.dark, $0.theme) } }
     private var built: (size: CGSize, dark: Bool, shift: String, returnKey: UIReturnKeyType, board: String, locked: Bool,
                         composing: Bool, landscape: Bool)?
-    private var scene: Scene?
-    private var pressed: Int?
-    private var repeating: Timer?
+    private(set) var scene: Scene?
+    /// The fingers on the keys.
+    private(set) lazy var touches = SceneTouches(self)
     private var shift = "none"
-    private var lastShift = Date.distantPast
+    private let sentence = SentenceShift()
     // the scene's layers: the base's, one per key (redone alone when pressed), the slots'
     private let sceneLayer = CALayer()
     private var keyLayers: [CALayer] = []
     // the views the scene leaves its slots empty for: the symbol panel's two, the number board's side column
     private var slotViews: [UIView] = []
-    private let symbols = SymbolPanel()
+    private var symbolSide: SlotList?, symbolGrid: SlotList?, nineSide: SlotList?
+    private let symbols = SymbolPanel(store: Shared.settings) { Shared.useHabits }
+    /// The boards with a panel: their views and their keys' states.
+    weak var panels: KeyboardPanels?
+    func statesChanged() { rebuild(force: true) }
     private var shownCategories: [Int] = []
     // the grid's symbols as shown: a pick reorders the recently used, not the grid
     private var shownSymbols: (category: Int, items: [String]) = (0, [])
@@ -87,70 +120,29 @@ final class SceneView: UIView {
     // the symbol panel's lock: locked, it stays after a pick (SymbolPanel.returnsAfterPick)
     private var locked = false
     // the long presses of the board as shifted now, by name; the env the last scene was built in, the popups' too
-    private var lists: [String: KeyList] = [:]
-    private var envJson = ""
-    // the bubble or the long press's keys, over the keys and the bar
-    private let popLayer = CALayer()
-    private var popup: OpenPopup?
-    private var longPress: Timer?
-    private var downY: CGFloat = 0
-    private var swiped = false
-    private var fingers = Fingers<ObjectIdentifier>()
+    private(set) var lists: [String: KeyList] = [:]
+    private(set) var envJson = ""
+    /// The bubbles, the long press's keys and a glide's line, over the keys and the bar.
+    let popLayer = CALayer()
 
-    // Backspace held: the first repeat after this, then one every repeatEvery
-    private static let repeatAfter = 0.4
-    private static let repeatEvery = 0.06
-    // Android's double-tap timeout, Shift's double tap to lock
-    private static let doubleTap = 0.3
     // the number board's keypad keys type themselves (KP_ keys never pick a candidate)
     private static let keypad = ["KP_Decimal": ".", "KP_Equal": "="]
-    // ScrollDefaults' built-in lists of a `scroll` slot; the number board's is the only one a board here names
-    private static let scrollLists = ["number": ["+", "-", "*", "/", "%", ",", ":", "(", ")", "#"]]
     // ScrollDefaults' nine side list, the idle nine keys' marks (typed through the engine), four a column
     private static let nineMarks = [",", ".", "?", "!", "…", "、", ":", "~", "@"], nineShow = 4
     // Android's PickerGridView.Density.Panel: 4 by 3 a screen, a longer symbol smaller; PickerSideUi's text
     private static let symbolLanes = 4, symbolRows = 3.0, symbolSize = 24.0, symbolLong = 0.6, sideSize = 15.0
     private static let sideRow = 44.0, sideFade = 153.0 / 255, scrollSize = 16.0
-    // HarmonyOS's: a long press, a swipe up's way (pt); popups.rs's keys' least width, height and lift (pt)
-    private static let longPressAfter = 0.3, swipeUp: CGFloat = 36
-    private static let popupKeyMinWidth = 34.0, popupKeyHeight = 40.0, popupLift = 6.0
-    // KeyDefaults' keys whose bubble shows what they commit (. not 。)
-    private static let addressRoles: Set = ["slash", "at", "dot", "domain", "semicolon", "star"]
+    /// 中文键盘字母大小写 (Shared.letterCase).
+    var letterCase = "shift" {
+        didSet { if letterCase != oldValue { rebuild(force: true) } }
+    }
 
     override init(frame: CGRect) {
-        let bundle = Bundle(for: SceneView.self)
-        func text(_ name: String, _ ext: String) -> String? {
-            bundle.url(forResource: name, withExtension: ext).flatMap { try? String(contentsOf: $0, encoding: .utf8) }
-        }
-        var themeDir: URL?
-        #if DEBUG
-        // the tests' themes until themes can be imported, put in the App Group by sim-test.sh: the one a test asks for
-        // (test-themes/), else THEME_DIR's (theme/)
-        let test = Shared.settings?.string(forKey: Shared.testThemeKey)
-        themeDir = Shared.container?.appendingPathComponent(test.map { "test-themes/" + $0 } ?? "theme", isDirectory: true)
-        #endif
-        if let dir = themeDir,
-           let t = try? String(contentsOf: dir.appendingPathComponent("theme.xml"), encoding: .utf8) {
-            theme = t
-            filesIn = dir.path + "/"
-        } else {
-            theme = text("pixel", "xml")
-            filesIn = nil
-        }
-        var layouts: [String: SceneLayout] = [:]
-        for (board, file) in [("Text", "qwerty"), ("Symbol", "symbols"), ("Number", "number"), ("Nine", "nine")] {
-            layouts[board] = text(file, "xml").map { SceneLayout(layout: $0, fragments: [:]) }
-        }
-        self.layouts = layouts
-        let icons = bundle.url(forResource: "youmo-engine-icons", withExtension: "json")
-            .flatMap { try? Data(contentsOf: $0) }
-            .flatMap { try? JSONDecoder().decode([String: SceneIcon].self, from: $0) }
-        painter = ScenePainter(icons: icons ?? [:])
+        painter = ScenePainter(icons: SceneSources.shared.icons)
         super.init(frame: frame)
         #if DEBUG
-        if filesIn != nil { testTheme = test ?? "theme" }
+        Self.alive += 1
         #endif
-        // two thumbs over each other: Fingers lets the first key go as the second comes down
         isMultipleTouchEnabled = true
         isOpaque = false
         layer.addSublayer(sceneLayer)
@@ -158,12 +150,66 @@ final class SceneView: UIView {
         popLayer.zPosition = 1
         layer.addSublayer(popLayer)
         clipsToBounds = false
-        if theme == nil || layouts.count < 4 { NSLog("youmo scene: the theme or layout is not in the bundle") }
+        if layouts.count < 6 { NSLog("youmo scene: a layout is not in the bundle") }
     }
+
+    private func source(systemDark: Bool) -> ThemeSource? {
+        if let kept = sources[systemDark] { return kept }
+        let packs = Bundle(for: SceneView.self).url(forResource: "themes", withExtension: nil)
+        var source = brokenTheme ? ThemeSource.builtIn("pixel", dark: systemDark, packs: packs)
+            : ThemeSource.shown(systemDark: systemDark, packs: packs)
+        #if DEBUG
+        // the tests' themes, put in the App Group by sim-test.sh: the one a test asks for (test-themes/), else
+        // THEME_DIR's (theme/)
+        let test = Shared.settings?.string(forKey: Shared.testThemeKey)
+        let dir = Shared.container?.appendingPathComponent(test.map { "test-themes/" + $0 } ?? "theme", isDirectory: true)
+        if let t = dir.flatMap({ ThemeSource.read($0, dark: systemDark) }) { source = t }
+        shownTheme = source?.user ?? source?.filesIn.map { URL(fileURLWithPath: $0).lastPathComponent } ?? "pixel"
+        #endif
+        sources[systemDark] = source
+        return source
+    }
+
+    /// The app changed the theme, or the settings that choose it.
+    func themeChanged() {
+        brokenTheme = false
+        dropTheme()
+        rebuild(force: true)
+    }
+
+    private func dropTheme() {
+        sources = [:]
+        painter.files = nil
+        themes = ThemeCache()
+        // another theme's font of the same name has other sizes
+        measurer = SceneMeasurer()
+        SceneSources.shared.dropThemes()
+    }
+
+    // the scene just laid out is on the screen: past Core Animation's own commit, an observer of order 2000000
+    private func drewAfterCommit() {
+        let o = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, false, 2_000_001) {
+            [drawGuard] _, _ in
+            drawGuard?.drew()
+            UserLayouts.shared.drew()
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), o, .commonModes)
+    }
+
+    /// The keyboard or its host goes: what a finger holds is let go of, and the process may end at any moment, which is
+    /// not the doing of a theme not yet on the screen.
+    func leaves() {
+        letGo()
+        // begun anew when shown again
+        let layout = UserLayouts.shared.hidden()
+        if drawGuard?.hidden() == true || layout { built = nil }
+    }
+
+    func memoryShort() { painter.files?.letGoOfUnshown() }
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 
-    private var scale: CGFloat { window?.screen.scale ?? traitCollection.displayScale }
+    var scale: CGFloat { window?.screen.scale ?? traitCollection.displayScale }
     // the screen's turn: the keys' own box is wider than tall either way
     private var landscape: Bool { (window?.screen).map { $0.bounds.width > $0.bounds.height } ?? false }
 
@@ -177,44 +223,104 @@ final class SceneView: UIView {
         rebuild()
     }
 
-    // the letters board is the nine keys for pinyin where chosen
-    private var shownBoard: String { board == "Text" && nine ? "Nine" : board }
+    // asked by every touch's move and key: one call to Rust while what it is of stays
+    private var looked: (of: String, look: Letters)?
+    private var look: Letters {
+        let of = "\(method.im)\t\(method.scheme)\t\(method.nine)\t\(composing)"
+        if let looked, looked.of == of { return looked.look }
+        let l = letters(im: method.im, scheme: method.scheme, nine: method.nine, composing: composing)
+        looked = (of, l)
+        return l
+    }
+    /// Letters and digits on the keys shown are an input method's codes.
+    var lettersAreCodes: Bool { ["Nine", "Stroke"].contains(shownBoard) }
+    var colors: [String: UInt32] { slotColors }
+
+    // the letters' board is the input method's own
+    var shownBoard: String { board == "Text" ? look.board : board }
+
+    /// English's Shift at a sentence's start: [wants] the field wants a capital here.
+    func startSentence(_ wants: Bool) {
+        guard shownBoard == "Text" else { return }
+        let next = sentence.next(shift: shift, wants: wants)
+        if next != shift {
+            shift = next
+            rebuild()
+        }
+    }
+
+    /// The user's layouts may be others now.
+    func layoutsChanged() { rebuild() }
+
+    /// The keys' corners are others.
+    func marksChanged() { rebuild(force: true) }
 
     private func rebuild(force: Bool = false) {
         let dark = traitCollection.userInterfaceStyle == .dark
-        let board = shownBoard
-        // the 26 keys' composing is TextBoardState's, true only for its separator setting: not here
-        let composing = board == "Nine" && self.composing
-        guard bounds.width > 0, bounds.height > 0, let theme, let layout = layouts[board] else { return }
+        let look = look
+        let board = self.board == "Text" ? look.board : self.board
+        let composing = self.composing
+        let own = UserLayouts.shared.drawn(board, im: method.im)
+        guard bounds.width > 0, bounds.height > 0, let layout = own?.layout ?? layouts[board] else { return }
+        let drawnAs = own.map { "\(board) \($0.key)" } ?? board
         // out of a window the screen's turn is not known; in one again, didMoveToWindow builds
         guard let screen = window?.screen else {
             if force { built = nil }
             return
         }
-        // the first layout, before the system takes the keyboard's height, is the screen's: a picture that size is
-        // tens of megabytes, for a board never seen
+        // the first layout, before the system takes the keyboard's height, is the screen's: work for a board never seen
         if bounds.height > screen.bounds.height * 0.75 {
             if force { built = nil }
             return
         }
+        guard let source = source(systemDark: dark) else { return }
         let landscape = landscape
         if !force, let b = built, b.size == bounds.size, b.dark == dark, b.shift == shift, b.returnKey == returnKey,
-           b.board == board, b.locked == locked, b.composing == composing,
+           b.board == drawnAs, b.locked == locked, b.composing == composing,
            b.landscape == landscape { return }
-        built = (bounds.size, dark, shift, returnKey, board, locked, composing, landscape)
-        let look = Self.returnLook(returnKey)
+        // the fingers' places are the last size's
+        if let b = built, b.size != bounds.size { letGo() }
+        if built?.size != bounds.size || built?.board != drawnAs { painter.files?.letGoOfTinted() }
+        built = (bounds.size, dark, shift, returnKey, drawnAs, locked, composing, landscape)
+        let firstOfLayout = UserLayouts.shared.begin(own)
+        let first = source.key.map { drawGuard?.begin(key: $0, landscape: landscape) ?? false } ?? false
+        if source.key == nil { _ = drawGuard?.hidden() }
+        #if DEBUG
+        if source.key != nil, Shared.settings?.bool(forKey: Shared.testThemeEndsKey) == true { _exit(1) }
+        #endif
+        // ReturnKeyDrawableComponent: plain Return while something is typed
+        let returns = Self.returnLook(composing ? .default : returnKey)
         let s = scale
+        lists = Dictionary(layout.keyLists(caps: shift != "none").map { ($0.name, $0) }) { a, _ in a }
+        let table = board == "Text" ? method.table : nil
+        let labelled = table?.labels.isEmpty == false
+        var input: [String: Any] = ["langKey": true, "ime": look.ime, "composing": look.composing, "field": method.field]
+        if look.semicolon { input["schemeTypes"] = ["semicolon"] }
+        if look.ime == "table" {
+            input["table"] = "table"
+            input["roots"] = labelled
+            input["tableLookUp"] = table?.lookUpKey ?? false
+            input["lookingUp"] = table?.lookingUp ?? false
+            let firsts = "abcdefghijklmnopqrstuvwxyz".compactMap { lists["full/\($0)"].flatMap(Self.first) }
+            input["tableExtra"] = tableExtra(keys: table?.keys ?? "", corners: firsts, labelled: labelled)
+        }
+        let roots = Dictionary(uniqueKeysWithValues: (table?.labels ?? [:]).map { ("root:\($0.key)", $0.value) })
         var env: [String: Any] = [
-            "width": Double(bounds.width * s), "height": Double(bounds.height * s), "density": Double(s), "dark": dark,
+            "width": Double(bounds.width * s), "height": Double(bounds.height * s), "density": Double(s), "dark": source.dark,
             "landscape": landscape,
-            "shift": shift, "input": ["langKey": true, "ime": "pinyin", "composing": composing],
-            "states": locked ? ["lock": ["locked"]] : [:],
+            "shift": shift, "input": input,
+            "states": (panels?.states ?? [:]).merging(locked ? ["lock": ["locked"]] : [:]) { a, _ in a },
             // TextKeyboard's comma and period, KeyState's punctuation
-            "texts": ["imeName": "拼音", "back": "返回", "returnLabel": look.label, "returnIcon": look.icon,
+            "texts": ["imeName": InputMethod.name(method.im), "back": "返回", "confirm": "确定", "other": roots,
+                      "letterCase": method.im == InputMethod.english ? "shift" : letterCase,
+                      "a11ySpace": "空格，%1$s", "a11yGrouped": "%1$s，%2$s",
+                      "returnLabel": returns.label, "returnIcon": returns.icon,
                       "comma": punctuation[","] ?? ",", "period": punctuation["."] ?? ".", "punctuation": punctuation],
         ]
-        if let marks = layout.marks(punctuation: punctuation)?.data(using: .utf8) {
-            env["marks"] = try? JSONSerialization.jsonObject(with: marks)
+        if let text = layout.marks(punctuation: punctuation, swipes: touches.settings.keySwipes, clock: clockNow(),
+                                up: touches.settings.up, down: touches.settings.down)?.data(using: .utf8) {
+            let marks = try? JSONSerialization.jsonObject(with: text)
+            env["marks"] = labelled ? Self.labelled(marks, all: table?.roots.isEmpty == false) : marks
         }
         guard let json = try? JSONSerialization.data(withJSONObject: env), let envJson = String(data: json, encoding: .utf8)
         else { return }
@@ -222,42 +328,56 @@ final class SceneView: UIView {
         if sceneTheme?.dark != dark {
             // the painter's hold on the shown files let go too, before the next are made
             painter.files = nil
-            let filesIn = filesIn
-            // no system colours: only Android's Material You theme names any
-            themes.show(dark: dark, reading: {
-                SceneTheme(text: theme, dark: $0, systemLight: [:], systemDark: [:], filesIn: filesIn)
-            }, files: { filesIn == nil ? nil : ThemeFiles($0) })
+            themes.show(dark: dark, reading: { _ in
+                SceneSources.shared.theme(source.text, dark: source.dark, filesIn: source.filesIn)
+            }, files: { SceneSources.shared.files(source, $0) })
             painter.files = themes.shown?.files
         }
         guard let t = sceneTheme?.theme else { return }
         self.envJson = envJson
-        stopLongPress()
-        closePopup()
-        lists = Dictionary(layout.keyLists(caps: shift != "none").map { ($0.name, $0) }) { a, _ in a }
         do {
-            // each round measures what the last left lacking, all at once
-            for _ in 0..<32 {
-                switch try SceneBytes.read(sceneBuild(theme: t, layout: layout, env: envJson, measurer: measurer)) {
-                case let .scene(scene):
-                    self.scene = scene
-                    pressed = nil
-                    show(scene)
-                    placeSlots(scene)
-                    barLook?(slotColors, barGround(scene, t))
-                    updateAccessibility()
-                    NSLog("youmo scene: %d keys in %.0f ms", scene.keys.count, Date().timeIntervalSince(started) * 1000)
-                    return
-                case let .problems(problems):
-                    for p in problems { NSLog("youmo scene refused: %d %@", p.line, p.message) }
-                    return
-                case let .lacking(texts):
-                    measurer.tell(sizes: texts.map(measured))
-                }
-            }
-            NSLog("youmo scene: still lacking sizes after 32 rounds")
+            let scene = try SceneRounds.scene {
+                try SceneBytes.read(sceneBuild(theme: t, layout: layout, env: envJson, measurer: measurer))
+            } tell: { measurer.tell(sizes: $0.map(painter.measured)) }
+            // a finger still on a key types it when lifted
+            self.scene = scene
+            show(scene)
+            touches.show(scene)
+            placeSlots(scene)
+            barLook?(slotColors, barGround(scene, t))
+            updateAccessibility()
+            if first || firstOfLayout { drewAfterCommit() }
+            NSLog("youmo scene: %d keys in %.0f ms", scene.keys.count, Date().timeIntervalSince(started) * 1000)
         } catch {
             NSLog("youmo scene: %@", String(describing: error))
+            // keys to type with, whatever they look like
+            if let own {
+                UserLayouts.shared.refuse(own)
+                rebuild(force: true)
+            } else if source.user != nil, !brokenTheme {
+                brokenTheme = true
+                UserLayouts.shared.tryAgain()
+                dropTheme()
+                rebuild(force: true)
+            }
         }
+    }
+
+    // the keys' corners where a table's names or roots are on them: the letter itself, and with [all] its roots no other
+    private static func labelled(_ marks: Any?, all: Bool) -> Any? {
+        guard var marks = marks as? [String: Any], var shortcuts = marks["shortcuts"] as? [String: [String: Any]] else { return marks }
+        for c in "abcdefghijklmnopqrstuvwxyz" {
+            for way in ["up", "down"] where shortcuts["full/\(c):\(way)"]?["symbol"] != nil {
+                shortcuts["full/\(c):\(way)"] = ["symbol": String(c)]
+            }
+        }
+        marks["shortcuts"] = shortcuts
+        marks["charShortcuts"] = !all
+        return marks
+    }
+
+    private static func first(_ l: KeyList) -> String? {
+        l.first >= 0 && Int(l.first) < l.items.count ? l.items[Int(l.first)] : nil
     }
 
     // the field's return key kinds by Android's ReturnKeyAppearance (an icon of the scene's, HarmonyOS's labels)
@@ -272,31 +392,15 @@ final class SceneView: UIView {
         }
     }
 
-    private func measured(_ t: Lacking) -> SceneSize {
-        let line = ScenePainter.line(t.text, weight: t.weight, size: t.size, letterSpacing: t.letterSpacing,
-                                     face: painter.files?.font(t.font, size: t.size))
-        var ascent: CGFloat = 0, descent: CGFloat = 0, leading: CGFloat = 0
-        let advance = CTLineGetTypographicBounds(line, &ascent, &descent, &leading)
-        var ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
-        if ink.isNull || ink.isInfinite { ink = .zero }
-        // Core Text's y is up from the baseline; the scene's is down
-        return SceneSize(
-            text: t.text, font: t.font, weight: t.weight, size: t.size, letterSpacing: t.letterSpacing, advance: advance,
-            inkLeft: ink.minX, inkTop: -ink.maxY, inkRight: ink.maxX, inkBottom: -ink.minY, top: -ascent, bottom: descent)
-    }
-
     private func show(_ scene: Scene) {
         let started = Date()
-        let top = Int((roomAbove * scale).rounded())
-        painter.pictures.lay(painter.files?.picture, width: Int((bounds.width * scale).rounded()),
-                             height: Int((bounds.height * scale).rounded()) + top, landscape: landscape)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         sceneLayer.frame = bounds
         popLayer.frame = bounds
         sceneLayer.sublayers = nil
         let s = Double(scale)
-        painter.pictureTop = top
+        painter.background = sceneTheme?.theme.colors()["background"] ?? 0
         painter.add(scene.base, to: sceneLayer, scale: s)
         keyLayers = scene.keys.map { k in
             let l = CALayer()
@@ -310,32 +414,21 @@ final class SceneView: UIView {
         NSLog("youmo scene: laid out in %.1f ms", Date().timeIntervalSince(started) * 1000)
     }
 
-    // Android's bar over its board: the keyboard's picture where the scene fills the keyboard with it (else the
-    // background colour), then the bar's own ground over that, if any
+    // Android's bar over its board: the background colour (and what the theme lays over its picture), then the bar's own
+    // ground over that, if any
     private func barGround(_ scene: Scene, _ t: SceneTheme) -> CALayer {
         let ground = CALayer()
         ground.frame = CGRect(x: 0, y: 0, width: bounds.width, height: roomAbove)
         ground.masksToBounds = true
         ground.backgroundColor = UIColor(argb: slotColors["background"] ?? 0).cgColor
-        func picture(_ blurDp: Double?, _ brightness: Double?, _ over: Argb?) -> Bool {
-            guard let (image, at) = painter.pictures.picture(blurDp: blurDp, brightness: brightness,
-                                                             density: Double(scale)) else { return false }
-            #if DEBUG
-            pictureSize = "\(image.width)x\(image.height)"
-            #endif
-            let l = CALayer()
-            l.contents = image
-            l.frame = CGRect(x: at.minX / scale, y: at.minY / scale, width: at.width / scale, height: at.height / scale)
-            ground.addSublayer(l)
-            if let over { ground.addSublayer(Self.filled(ground.bounds, over)) }
-            return true
-        }
-        for case let .picture(_, blurDp, brightness, over) in scene.base {
-            _ = picture(blurDp, brightness, over)
+        for case let .picture(_, _, _, over?) in scene.base {
+            ground.addSublayer(Self.filled(ground.bounds, over))
             break
         }
-        if let b = t.barBase(scenes: landscape ? ["landscape"] : []), !b.picture || !picture(b.blurDp, b.brightness, b.over) {
-            ground.addSublayer(Self.filled(ground.bounds, b.color))
+        // a picture of the bar's own is the keyboard's carried up: the same background
+        if let b = t.barBase(scenes: landscape ? ["landscape"] : []) {
+            if !b.picture { ground.addSublayer(Self.filled(ground.bounds, b.color)) }
+            if b.picture, let over = b.over { ground.addSublayer(Self.filled(ground.bounds, over)) }
         }
         return ground
     }
@@ -347,202 +440,61 @@ final class SceneView: UIView {
         return l
     }
 
-    private func press(_ i: Int?) {
-        guard let scene, i != pressed else { return }
+    func draw(key i: Int, pressed: Bool) {
+        guard let scene, i < keyLayers.count, i < scene.keys.count else { return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        for (j, down) in [(pressed, false), (i, true)] {
-            guard let j, j < keyLayers.count else { continue }
-            keyLayers[j].sublayers = nil
-            painter.add(scene.keys[j].ops(pressed: down), to: keyLayers[j], scale: Double(scale))
-        }
+        keyLayers[i].sublayers = nil
+        painter.add(scene.keys[i].ops(pressed: pressed), to: keyLayers[i], scale: Double(scale))
         CATransaction.commit()
-        pressed = i
     }
 
     // MARK: touch
 
-    private func key(at p: CGPoint) -> Int? {
-        let x = Double(p.x * scale), y = Double(p.y * scale)
-        // a path's box stands for the path: the 26-key layout has none
-        return scene?.keys.firstIndex { $0.hit.bounds.contains(x, y) }
-    }
-
     override func willMove(toWindow newWindow: UIWindow?) {
         super.willMove(toWindow: newWindow)
         // the keyboard hidden: UIKit need not tell an extension's view its touches ended
-        if newWindow == nil { letGo() }
+        if newWindow == nil { leaves() }
     }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
+        // the system's edge gestures, the window's own recognizers, hold back touches by the screen's edges
+        window?.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
         rebuild()
     }
 
     /// What a finger holds let go of, unacted: the field under it changed, or the keyboard went.
-    func letGo() {
-        _ = fingers.cancel()
-        letGo(acting: false)
+    func letGo() { touches.letGo() }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { self.touches.began(touches, event) }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { self.touches.moved(touches, event) }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { self.touches.ended(touches) }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { self.touches.cancelled(touches) }
+
+    func glided(_ path: [Float], _ centres: [GlideKey]) {
+        let shift = shownBoard == "Nine" ? "none" : self.shift
+        gesture(.glide(path: path, centres: centres, shift: shift == "once", capsLock: shift == "lock"))
+        shiftUsed()
     }
 
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        // two in one event: by time, then from the left, not the set's order
-        for t in touches.sorted(by: { ($0.timestamp, $0.location(in: self).x) < ($1.timestamp, $1.location(in: self).x) }) {
-            // a long press's list is the first finger's to choose from, as on Android: another finger does nothing
-            if popup != nil { continue }
-            if fingers.down(ObjectIdentifier(t)) { letGo(acting: true) }
-            press(at: t.location(in: self))
-        }
-    }
-
-    private func press(at p: CGPoint) {
-        stopRepeat()
-        stopLongPress()
-        closePopup()
-        press(key(at: p))
-        downY = p.y
-        swiped = false
-        guard let i = pressed, let k = scene?.keys[i] else { return }
-        // Backspace deletes on the press and repeats while held, as Android's
-        if Self.name(k) == "backspace" {
-            // a hold begun with something typed stops once that is deleted (Android's BackspaceHold)
-            let typing = composing
-            tapped("backspace")
-            repeating = Timer.scheduledTimer(withTimeInterval: Self.repeatAfter, repeats: false) { [weak self] _ in
-                self?.repeating = Timer.scheduledTimer(withTimeInterval: Self.repeatEvery, repeats: true) { _ in
-                    guard let self else { return }
-                    if typing && !self.composing { self.stopRepeat() } else { self.tapped("backspace") }
-                }
-            }
-            return
-        }
-        showBubble(k, bubbleText(k))
-        if list(of: k) != nil {
-            longPress = Timer.scheduledTimer(withTimeInterval: Self.longPressAfter, repeats: false) { [weak self] _ in
-                self?.longPress = nil
-                self?.openPopup(i)
-            }
-        }
-    }
-
-    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let t = touches.first(where: { fingers.holds(ObjectIdentifier($0)) }), let i = pressed,
-              let k = scene?.keys[i] else { return }
-        let p = t.location(in: self)
-        if let grid = popup?.grid {
-            let s = Double(scale)
-            guard let at = popup?.focus.moveTo(Double(p.x) * s - grid.left, Double(p.y) * s - grid.top),
-                  at != popup?.selected else { return }
-            popup?.selected = at
-            drawPopup()
-            return
-        }
-        let first = first(of: k)
-        let swiped = first != nil && downY - p.y > Self.swipeUp
-        guard swiped != self.swiped else { return }
-        self.swiped = swiped
-        stopLongPress()
-        showBubble(k, swiped ? first.map { previewOf(k, $0.text) } : bubbleText(k))
-    }
-
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        for t in touches where fingers.up(ObjectIdentifier(t)) { letGo(acting: true) }
-    }
-
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-        for t in touches where fingers.up(ObjectIdentifier(t)) { letGo(acting: false) }
-    }
-
-    // the held key let go of; [acting], as lifted: its popup's pick, its swipe's first, or the key itself
-    private func letGo(acting: Bool) {
-        stopRepeat()
-        stopLongPress()
-        let i = pressed, open = popup
-        press(nil)
-        closePopup()
-        guard acting, let i, let k = scene?.keys[i] else { return }
-        if let open {
-            if open.selected != PopupFocus.cancelled { type(open.items[open.selected], commit: open.commits[open.selected]) }
-            return
-        }
-        if swiped, let first = first(of: k) {
-            type(first.text, commit: first.commit)
-            return
-        }
-        act(k)
-    }
-
-    private func stopRepeat() {
-        repeating?.invalidate()
-        repeating = nil
-    }
-
-    private func stopLongPress() {
-        longPress?.invalidate()
-        longPress = nil
-    }
-
-    // MARK: popups
-
-    // SceneBehavior's long press: a named key's is its built-in list, another's its layout's `<popup from="list">`;
-    // Shift and the like act by name, not by a list
-    private func list(of k: KeyNode) -> KeyList? {
-        guard scene?.popups != false else { return nil }
-        if let name = k.shortcut {
-            guard let l = lists[name], !l.items.isEmpty else { return nil }
-            return l
-        }
-        guard k.popupFrom == "list", !k.popupItems.isEmpty else { return nil }
-        return KeyList(name: k.id, items: k.popupItems, commits: k.popupItems.map { _ in "key" }, row: 0, first: -1,
-                       focus: 0)
-    }
-
-    // what a swipe up types: a named key's first, else its layout's swipe-up=
-    private func first(of k: KeyNode) -> (text: String, commit: String)? {
-        if let name = k.shortcut {
-            guard let l = lists[name], l.first >= 0, Int(l.first) < l.items.count else { return nil }
-            return (l.items[Int(l.first)], l.commits[Int(l.first)])
-        }
-        guard let up = k.actions["swipe-up"] else { return nil }
-        return (up.hasPrefix("commit:") ? String(up.dropFirst("commit:".count)) : up, "key")
-    }
-
-    // SceneBehavior.content: a letter's face, another typing key's character
-    private func bubbleText(_ k: KeyNode) -> String? {
-        guard scene?.preview != false, KeyPopups.bubbles(k) else { return nil }
-        if k.kind == "letter" { return k.label }
-        return Self.name(k).map { previewOf(k, $0) } ?? k.label
-    }
-
-    // TextKeyboard.previewOf: a mark as the engine types it, but an address's keys show what they commit (. not 。)
-    private func previewOf(_ k: KeyNode, _ text: String) -> String {
-        text.count != 1 || Self.addressRoles.contains(k.role ?? "") ? text : punctuation[text] ?? text
-    }
-
-    /// What PopupKeyboardUi.onTrigger gives, through the engine or past it.
-    private func type(_ text: String, commit: String) {
-        // T9Keyboard.chosen: a nine key's letter goes in as it is, after the first candidate
-        if shownBoard == "Nine", commit == "key", let c = text.first, text.count == 1, c.isASCII, c.isLetter || c.isNumber {
-            nineTapped(text, true)
-            return
-        }
-        switch KeyPopups.typed(text, commit: commit) {
-        case .nothing: NSLog("youmo scene: the popup's %@ does nothing yet", commit)
-        case let .key(k): tapped(k)
-        case let .text(t): typed(t)
-        }
-        if shift == "once" {
-            shift = "none"
-            rebuild()
-        }
+    /// Shift's one letter was typed.
+    func shiftUsed() {
+        guard shift == "once" else { return }
+        sentence.changed()
+        shift = "none"
+        rebuild()
     }
 
     /// The popup's answer, the sizes it lacked told first; nil when refused.
-    private func ask(_ call: () -> Data) -> PopupAnswer? {
+    func ask(_ call: () -> Data) -> PopupAnswer? {
         do {
             for _ in 0..<32 {
                 switch try SceneBytes.readPopup(call()) {
-                case let .lacking(texts): measurer.tell(sizes: texts.map(measured))
+                case let .lacking(texts): measurer.tell(sizes: texts.map(painter.measured))
                 case let .problems(problems):
                     for p in problems { NSLog("youmo popup refused: %d %@", p.line, p.message) }
                     return nil
@@ -555,89 +507,11 @@ final class SceneView: UIView {
         return nil
     }
 
-    // PopupComponent.place: centred over the key, kept inside the keyboard, its foot on the key's
-    private func showBubble(_ k: KeyNode, _ text: String?) {
-        clearPop()
-        guard let text, !text.isEmpty, let t = sceneTheme?.theme else { return }
-        let b = k.bounds
-        guard case let .scene(bubble)? = ask({
-            scenePreview(theme: t, env: envJson, measurer: measurer, text: text, keyWidth: b.width, size: nil)
-        }) else { return }
-        let width = Double(bounds.width * scale)
-        let left = min(max(b.centerX - bubble.width / 2, 0), max(0, width - bubble.width))
-        // an extension draws nothing above its view: a first row's bubble taller than the room over it comes down
-        drawPop(bubble, left: left, top: max(b.bottom - bubble.height, -Double(roomAbove * scale)))
-    }
-
-    // PopupComponent.showKeyboard with PopupKeyboardUi: the list's keys over the key, the first under the finger
-    private func openPopup(_ i: Int) {
-        guard pressed == i, let scene, let t = sceneTheme?.theme, let list = list(of: scene.keys[i]) else { return }
-        let s = Double(scale)
-        let px = { (pt: Double) in (pt * s).rounded(.down) }
-        let places = Places(row: Int(list.row), first: Int(list.first), focus: Int(list.focus), count: list.items.count)
-        let outer = Box(left: 0, top: -Double(roomAbove) * s, right: Double(bounds.width) * s, bottom: Double(bounds.height) * s)
-        let trigger = scene.keys[i].bounds
-        let keyHeight = px(Self.popupKeyHeight), lift = px(Self.popupLift)
-        // PopupComponent.explicitLabels: a key's mark as the engine types it (letters and digits are in no map)
-        let labels = zip(list.items, list.commits).map { t, c in c == "key" ? punctuation[t] ?? t : t }
-        var grid = PopupGrid(count: list.items.count, places: places, keyHeight: keyHeight, lift: lift, outer: outer,
-                             trigger: trigger)
-        guard case let .numbers(sizes)? = ask({
-            scenePopupKeys(theme: t, env: envJson, measurer: measurer, labels: labels, columns: Int32(grid.columns),
-                           room: outer.width, minWidth: px(Self.popupKeyMinWidth), height: keyHeight)
-        }), sizes.count >= 3 else { return }
-        grid.place(keyWidth: sizes[0], keyHeight: sizes[1], lift: lift, outer: outer, trigger: trigger)
-        popup = OpenPopup(items: list.items, labels: labels, commits: list.commits, grid: grid,
-                          focus: grid.focus(keyWidth: sizes[0], keyHeight: sizes[1], trigger: trigger), sizes: sizes,
-                          selected: grid.opened)
-        if !drawPopup() { closePopup() }
-    }
-
-    @discardableResult
-    private func drawPopup() -> Bool {
-        guard let p = popup, let t = sceneTheme?.theme, case let .scene(keys)? = ask({
-            scenePopup(theme: t, env: envJson, measurer: measurer, labels: p.labels,
-                       rows: p.grid.keyOrders.map { $0.map(Int32.init) }, width: p.sizes[0], height: p.sizes[1],
-                       size: p.sizes[2], selected: Int32(p.selected))
-        }) else { return false }
-        drawPop(keys, left: p.grid.left, top: p.grid.top)
-        return true
-    }
-
-    private func closePopup() {
-        popup = nil
-        clearPop()
-    }
-
-    private func clearPop() {
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        popLayer.sublayers = nil
-        CATransaction.commit()
-    }
-
-    private func drawPop(_ scene: Scene, left: Double, top: Double) {
-        let s = Double(scale)
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        popLayer.sublayers = nil
-        let l = CALayer()
-        l.frame = CGRect(x: left / s, y: top / s, width: scene.width / s, height: scene.height / s)
-        painter.add(scene.base, to: l, scale: s)
-        for k in scene.keys { painter.add(k.ops(pressed: false), to: l, scale: s) }
-        popLayer.addSublayer(l)
-        CATransaction.commit()
-    }
-
     /// What Android's TextKeyboard does with a key's send, for what this board has.
-    private func act(_ k: KeyNode) {
-        let send = k.actions["send"] ?? ""
+    func act(_ k: KeyNode, _ send: String, _ touch: KeyTouch?) {
         if send == "caps" || send == "caps:lock" {
-            let now = Date()
-            let twice = k.actions["double-tap"]
-            let double = twice != nil && now.timeIntervalSince(lastShift) <= Self.doubleTap
-            lastShift = double ? .distantPast : now
-            if (double ? twice : send) == "caps:lock" {
+            sentence.changed()
+            if send == "caps:lock" {
                 shift = shift == "lock" ? "none" : "lock"
             } else {
                 shift = shift == "none" ? "once" : "none"
@@ -645,14 +519,17 @@ final class SceneView: UIView {
             rebuild()
             return
         }
-        lastShift = .distantPast
         if k.role == "reset" {
-            tapped("retype")
+            tapped("retype", nil)
             return
         }
         if send == "panel-lock" {
             locked.toggle()
             rebuild()
+            return
+        }
+        if let to = panels?.board(send), layouts[to] != nil {
+            board = to
             return
         }
         if send.hasPrefix("layout:") || send == "panel-back" {
@@ -666,23 +543,31 @@ final class SceneView: UIView {
             return
         }
         guard let name = Self.name(k) else {
-            if !send.isEmpty { tapped(send) }
-            return
-        }
-        if name == "backspace" { return }
-        if shownBoard == "Nine", name.count == 1, name >= "0", name <= "9" {
-            nineTapped(name, false)
-            return
-        }
-        if name.count == 1, name >= "a", name <= "z", shift != "none" {
-            tapped(name.uppercased())
-            if shift == "once" {
-                shift = "none"
-                rebuild()
+            if send.hasPrefix("commit:") {
+                typed(String(send.dropFirst("commit:".count)))
+            } else if !send.isEmpty {
+                // a layout's command without a colon (undo) would be pressed as a key's name
+                tapped(send == "lang" || send.contains(":") ? send : "\(send):", nil)
             }
             return
         }
-        tapped(name)
+        // 分词 idle (drawn before the typing ended) would type the engine's ‘
+        if k.role == "apostrophe", name == "'", !composing { return }
+        if shownBoard == "Nine", name.count == 1, name >= "0", name <= "9" {
+            nineTapped(name, touch)
+            return
+        }
+        if name.count == 1, name >= "a", name <= "z", shift != "none" {
+            // used up first, as what it types may start a sentence; drawn after, with what it changes
+            if shift == "once" {
+                sentence.changed()
+                shift = "none"
+            }
+            tapped(name.uppercased(), touch)
+            rebuild()
+            return
+        }
+        tapped(name, touch)
     }
 
     /// The typing name of a key that types: a letter or mark, Backspace, Space, Enter.
@@ -704,17 +589,20 @@ final class SceneView: UIView {
 
     private func placeSlots(_ scene: Scene) {
         // the same symbols in a grid made anew (the lock, the system's dark) stay scrolled where they were
-        let last = slotViews.count == 2 ? slotViews.last as? SlotList : nil
+        let last = symbolGrid
         let lastSymbols = shownSymbols
-        slotViews.forEach { $0.removeFromSuperview() }
+        let lastViews = slotViews
         slotViews = []
+        (symbolSide, symbolGrid, nineSide) = (nil, nil, nil)
         slotColors = sceneTheme?.theme.colors() ?? [:]
         let s = scale
         func frame(_ slot: SlotNode?) -> CGRect? {
             slot.map { CGRect(x: $0.bounds.left / s, y: $0.bounds.top / s, width: $0.bounds.width / s, height: $0.bounds.height / s) }
         }
-        if let side = frame(scene.slots.first { $0.kind == "symbol-categories" }),
-           let grid = frame(scene.slots.first { $0.kind == "symbol-grid" }) {
+        // a panel's board (emoji, the whole list) has the symbol grid's slot for its own view
+        let panel = frame(scene.slots.first { $0.kind == "symbol-grid" })
+            .flatMap { panels?.view(board, $0, colors: slotColors, landscape: landscape) }
+        if panel == nil, let side = frame(scene.slots.first { $0.kind == "symbol-categories" }) {
             let categories = SlotList(frame: side, lanes: 1, rowHeight: Self.sideRow)
             categories.backgroundColor = color("bar")
             categories.picked = { [weak self] j in
@@ -723,13 +611,18 @@ final class SceneView: UIView {
                 showCategories()
                 showSymbols()
             }
+            slotViews.append(categories)
+            symbolSide = categories
+            showCategories()
+        }
+        if panel == nil, let grid = frame(scene.slots.first { $0.kind == "symbol-grid" }) {
             let list = SlotList(frame: grid, lanes: Self.symbolLanes, rowHeight: grid.height / Self.symbolRows)
             list.backgroundColor = color("keyboard")
             list.accessibilityIdentifier = "symbols"
             list.pressed = color("keyPressHighlight")
             list.picked = { [weak self] j in self?.pick(j) }
-            slotViews = [categories, list]
-            showCategories()
+            slotViews.append(list)
+            symbolGrid = list
             if let last, lastSymbols.category == symbols.selected {
                 showSymbols(lastSymbols.items)
                 list.row = last.row
@@ -737,29 +630,38 @@ final class SceneView: UIView {
                 showSymbols()
             }
         }
-        if let slot = scene.slots.first(where: { $0.kind == "scroll" && Self.scrollLists[$0.list ?? ""] != nil }),
-           let items = Self.scrollLists[slot.list ?? ""], let at = frame(slot) {
+        for slot in scene.slots where slot.kind == "scroll" {
+            let items = scrollItems(list: slot.list, field: method.field)
+            guard let at = frame(slot), !items.isEmpty else { continue }
+            // on the letters a mark goes through the engine, as the nine keys' column's
+            let raw = ["Number", "Symbol"].contains(board)
             let column = SlotList(frame: at, lanes: 1, rowHeight: at.height / CGFloat(max(1, slot.show)))
             column.pressed = color("keyPressHighlight")
-            column.show(items.map { SlotList.Item(text: $0, id: "scroll-\($0)", size: Self.scrollSize, color: color("altKeyText")) })
-            column.picked = { [weak self] j in self?.typed(items[j]) }
-            slotViews = [column]
+            column.show(items.map { SlotList.Item(text: raw ? $0 : punctuation[$0] ?? $0, id: "scroll-\($0)", size: Self.scrollSize, color: color("altKeyText")) })
+            column.picked = { [weak self] j in
+                if raw || items[j].count > 1 { self?.typed(items[j]) } else { self?.tapped(items[j], nil) }
+            }
+            slotViews.append(column)
         }
         if let slot = scene.slots.first(where: { $0.kind == "nine-side" }), let at = frame(slot) {
             let column = SlotList(frame: at, lanes: 1, rowHeight: at.height / CGFloat(Self.nineShow))
             column.pressed = color("keyPressHighlight")
             column.picked = { [weak self] j in self?.nineSidePicked(j) }
-            slotViews = [column]
-            showNineSide(column)
+            slotViews.append(column)
+            nineSide = column
+            showNineSide()
         }
-        slotViews.forEach(addSubview)
+        if let panel { slotViews = [panel] }
+        // a panel's own view stays: taken out, it would let go of the finger in it
+        for v in lastViews where !slotViews.contains(v) { v.removeFromSuperview() }
+        for v in slotViews where v.superview !== self { addSubview(v) }
     }
 
     // Android's ScrollColumn on the nine side: the syllables offered while typing, the marks else
     private var nineSideItems: [String] { composing && !syllables.items.isEmpty ? syllables.items : Self.nineMarks }
 
-    private func showNineSide(_ column: SlotList? = nil) {
-        guard shownBoard == "Nine", let list = column ?? slotViews.first as? SlotList else { return }
+    private func showNineSide() {
+        guard lettersAreCodes, let list = nineSide else { return }
         let marks = composing && !syllables.items.isEmpty ? [:] : punctuation
         list.show(nineSideItems.enumerated().map { i, t in
             SlotList.Item(text: marks[t] ?? t, id: "nine-side-\(i)", size: Self.scrollSize, color: color("keyText"))
@@ -772,7 +674,7 @@ final class SceneView: UIView {
         if composing && !syllables.items.isEmpty {
             syllablePicked(j, syllables.id)
         } else {
-            tapped(items[j])
+            tapped(items[j], nil)
         }
     }
 
@@ -783,7 +685,7 @@ final class SceneView: UIView {
 
     // Android's PickerSideUi: the categories in words down the side, the one shown in the keyboard's colour as its tab
     private func showCategories() {
-        guard let list = slotViews.first as? SlotList else { return }
+        guard let list = symbolSide else { return }
         shownCategories = symbols.categories.indices.filter { symbols.shows($0) }
         list.show(shownCategories.map { i in
             let on = i == symbols.selected
@@ -794,7 +696,7 @@ final class SceneView: UIView {
     }
 
     private func showSymbols(_ kept: [String]? = nil) {
-        guard slotViews.count == 2, let list = slotViews.last as? SlotList else { return }
+        guard let list = symbolGrid else { return }
         shownSymbols = (symbols.selected, kept ?? symbols.symbols(symbols.selected))
         list.show(shownSymbols.items.map {
             SlotList.Item(text: $0, id: "symbol-\($0)", size: Self.symbolSize * ($0.unicodeScalars.count > 1 ? Self.symbolLong : 1),
@@ -816,17 +718,27 @@ final class SceneView: UIView {
     private func updateAccessibility() {
         guard let scene else { return }
         let s = scale
-        accessibilityElements = scene.keys.map { k in
+        let words = keysSpeech(keys: scene.keys.map {
+            KeySaid(id: $0.id, role: $0.role, label: $0.label, a11y: $0.a11y, states: Data($0.states), longPress: $0.actions["long-press"])
+        })
+        accessibilityElements = zip(scene.keys, words).map { k, said in
             let e = UIAccessibilityElement(accessibilityContainer: self)
             let b = k.bounds
             e.accessibilityFrameInContainerSpace = CGRect(x: b.left / s, y: b.top / s, width: b.width / s, height: b.height / s)
-            e.accessibilityLabel = k.a11y.isEmpty ? (k.label ?? k.id) : k.a11y
-            e.accessibilityTraits = [.button, .keyboardKey]
+            e.accessibilityLabel = said.label.isEmpty ? k.id : said.label
+            e.accessibilityValue = said.value
+            e.accessibilityHint = said.held
+            e.accessibilityTraits = said.enabled ? [.button, .keyboardKey] : [.button, .keyboardKey, .notEnabled]
             let name = Self.name(k).map { ["." : "period", ",": "comma"][$0] ?? $0 } ?? k.id
             e.accessibilityIdentifier = "key-\(name)"
             #if DEBUG
             if name == "space" {
-                e.accessibilityValue = "\(testTheme) \(landscape ? "landscape" : "portrait") \(pictureSize)"
+                e.accessibilityValue = "\(shownTheme) \(landscape ? "landscape" : "portrait")" + (painter.files.map(\.imagesDrawn).flatMap { $0 > 0 ? " \($0) images" : nil } ?? "")
+            }
+            if name == "enter" { e.accessibilityValue = "\(touches.latest)" }
+            // for the tests to see what hidden keyboards left: the process, scenes, bars, the footprint's KB
+            if name == "backspace" {
+                e.accessibilityValue = "\(getpid()) \(Self.alive) \(CandidateBar.alive) \(Shared.footprint().now / 1024)"
             }
             #endif
             return e
@@ -839,15 +751,4 @@ extension UIColor {
         let c = { (shift: UInt32) in CGFloat((argb >> shift) & 0xFF) / 255 }
         self.init(red: c(16), green: c(8), blue: c(0), alpha: c(24))
     }
-}
-
-// a long press's keys as shown: its items, where they are, the finger's focus and the keys' width, height, text size
-private struct OpenPopup {
-    var items: [String]
-    var labels: [String]
-    var commits: [String]
-    var grid: PopupGrid
-    var focus: PopupFocus
-    var sizes: [Double]
-    var selected: Int
 }

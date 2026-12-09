@@ -63,6 +63,8 @@ class BackupRulesTest {
             .flatMap { file -> Regex("const \\w+: &str = \"(\\.youmo-[^\"]*)\"").findAll(file.readText()).map { it.groupValues[1] } }
             // an empty file beside the user's own for a moment
             .filter { it != ".youmo-probe-" }
+            // made on HarmonyOS alone (disk.rs's ONE_PARENT, held to that by its tests)
+            .filter { it !in listOf(".youmo-gone-", ".youmo-out", ".youmo-in", ".youmo-stray-", ".youmo-restore.move") }
         assertTrue("$names", names.containsAll(listOf(".youmo-restore", ".youmo-undo", ".youmo-kept", ".youmo-restore-trash")))
         // no wildcard in a rule: each a whole name
         assertTrue("$names", names.none { it.endsWith("-") })

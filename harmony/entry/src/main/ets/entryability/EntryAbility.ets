@@ -1,9 +1,11 @@
 import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router as routing, window } from '@kit.ArkUI';
-import { HOME_PAGE, METHODS_PAGE } from '../common/InputMethods';
+import { HOME_PAGE, KEYBOARD_PAGES } from '../common/InputMethods';
+import { PanelAsk, takesPlace, TopPage } from '../common/QuickPhrases';
+import { Restores } from '../common/Restores';
 import { SettingsStore, Writer } from '../common/Settings';
-import { asksUatReset, uatReset } from './UatReset';
+import { asksUat, uatDo, uatTurn } from './UatReset';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -12,14 +14,15 @@ export default class EntryAbility extends UIAbility {
   private stage: window.WindowStage | undefined = undefined;
   // the keyboard's 输入法 and its gate ask for a page
   private page: string = '';
-  // started to clear the data (UatReset), with no page: one would hold the settings as they were and write them back
+  private params: PanelAsk = new PanelAsk(undefined, undefined);
+  // started to clear or set the data (UatReset), with no page: one would hold the settings as they were and write them back
   private resetting: boolean = false;
 
   // the data directory found (only asynchronously) before a page reads the phrases
   onCreate(want: Want, _launch: AbilityConstant.LaunchParam): void {
-    if (asksUatReset(want)) {
+    if (asksUat(want)) {
       this.resetting = true;
-      uatReset(this.context).then(() => hilog.info(DOMAIN, TAG, 'uat: reset'))
+      uatDo(this.context, want).then((did: string) => hilog.info(DOMAIN, TAG, 'uat: %{public}s', did))
         .catch((e: Error) => hilog.error(DOMAIN, TAG, 'uat: not reset: %{public}s', e.message))
         // its page stays blank
         .finally(() => this.context.terminateSelf());
@@ -28,16 +31,19 @@ export default class EntryAbility extends UIAbility {
     this.asked(want);
     SettingsStore.of(this.context, Writer.APP).migrate()
       .catch((e: Error) => hilog.error(DOMAIN, TAG, 'settings: move: %{public}s', e.message));
+    Restores.start(this.context);
   }
 
   onNewWant(want: Want, _launch: AbilityConstant.LaunchParam): void {
     this.asked(want);
     this.openPage();
+    uatTurn(want, this.stage);
   }
 
   private asked(want: Want): void {
     const page = want.parameters?.['page'];
-    this.page = page === METHODS_PAGE ? METHODS_PAGE : page === HOME_PAGE ? HOME_PAGE : '';
+    this.page = KEYBOARD_PAGES.find((p: string) => p === page) ?? '';
+    this.params = new PanelAsk(want.parameters?.['clip'], want.parameters?.['add']);
   }
 
   private openPage(): void {
@@ -48,10 +54,20 @@ export default class EntryAbility extends UIAbility {
     const page = this.page;
     this.page = '';
     try {
-      const router = stage.getMainWindowSync().getUIContext().getRouter();
-      if (router.getState().path + router.getState().name !== page) {
+      const ui = stage.getMainWindowSync().getUIContext();
+      const router = ui.getRouter();
+      const top = router.getState().path + router.getState().name;
+      const ask = this.params;
+      if (ask.clip !== undefined || ask.add) {
+        const to: routing.RouterOptions = { url: page, params: ask };
+        (takesPlace(top, TopPage.changed()) ? router.replaceUrl(to) : router.pushUrl(to)).catch((e: Error) => {
+          hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message);
+          ui.getPromptAction().showToast({ message: '没能打开：先返回，关掉几个没存的编辑页' });
+        });
+      } else if (top !== page) {
         // the home page brought up from under the others, which stay as they are
-        router.pushUrl({ url: page }, page === HOME_PAGE ? routing.RouterMode.Single : routing.RouterMode.Standard);
+        router.pushUrl({ url: page }, page === HOME_PAGE ? routing.RouterMode.Single : routing.RouterMode.Standard)
+          .catch((e: Error) => hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message));
       }
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'page: %{public}s', (e as Error).message);

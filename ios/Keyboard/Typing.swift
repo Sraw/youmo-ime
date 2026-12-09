@@ -18,6 +18,8 @@ final class Typing {
         var commit = ""
         var deleteBefore = 0
         var preedit = ""
+        /// What is typed as the bar shows it: its cursor too where that is not at the end.
+        var code = ""
         var candidates: [String] = []
         var predicting = false
         var hasPreviousPage = false
@@ -26,6 +28,19 @@ final class Typing {
         /// The nine keys' syllables for what is typed, and the list's id a pick names ([syllableKey]).
         var syllables: [String] = []
         var syllablesId: Int32 = 0
+        /// Beside each candidate (a table's keys still to press), as many or none.
+        var hints: [String] = []
+        var offer: WordOffer?
+        var remembered: OfferedWord?
+        var cursorBack: Int32 = 0
+        /// Before the preedit: a table's 拼.
+        var aux = ""
+        /// Which list the candidates are, another each time the engine tells them anew; none without one.
+        var list: [UInt64] = []
+        /// 快速输入 is open: the preedit is its keyword, never the field's.
+        var quick = false
+        /// Its ＋添加 was picked.
+        var addPhrase = false
 
         static let empty = Shown()
 
@@ -35,6 +50,9 @@ final class Typing {
             commit = r.commit
             deleteBefore = Int(r.deleteBefore)
             preedit = r.preedit
+            let at = Int(r.preeditCursor)
+            code = at >= 0 && at < preedit.utf16.count
+                ? String(preedit.utf16.prefix(at))! + "|" + String(preedit.utf16.dropFirst(at))! : preedit
             candidates = r.candidates
             predicting = r.predicting
             hasPreviousPage = r.hasPreviousPage
@@ -42,6 +60,13 @@ final class Typing {
             handedBack = r.handedBack
             syllables = r.syllables
             syllablesId = r.syllablesId
+            hints = r.hints
+            offer = r.wordOffer
+            remembered = r.remembered
+            cursorBack = r.cursorBack
+            aux = r.aux
+            quick = r.quickPhrase
+            addPhrase = r.addPhrase
         }
     }
 
@@ -52,17 +77,30 @@ final class Typing {
     }
 
     private var engine: Keyboard?
-    // the engine's punctuation keys: the app's table, alike for every engine
+    // the engine's punctuation keys for Chinese: the app's table, alike for every engine
     private var marks: [String: String]?
     /// Tries a pack that failed again only once an import changed it; a busy store gives memory alone.
     private let opener = Opener()
     private var level: String?
+    /// The settings the engine was told; nil where it did not take them all.
+    private var told: KeyboardSettings?
+    /// The user's input methods and the one typed with, kept from one field and engine to the next.
+    private let methods = InputMethods()
     /// Pinyin by the nine keys: told to each engine opened.
-    private var nine = false
+    private(set) var nine = false
+    /// A password shown as typed: English, whatever is typed with elsewhere, until another is chosen there.
+    private var password = false
+    private var wordHints = true
+    /// The input method typed with, by Android's name.
+    var im: String { password ? InputMethod.english : methods.current() }
+    /// The same as the engine names it.
+    var engineIm: String { im == InputMethod.pinyin && nine ? InputMethod.nine : im }
+    var english: Bool { im == InputMethod.english }
+    var enabled: [String] { methods.enabled() }
+    private(set) var scheme = ""
     /// The controller showing the keyboard: one hiding after another showed does not close the other's engine.
     private var owner: ObjectIdentifier?
-    /// Memory ran short in this process: HIGH runs as MEDIUM for the rest of its life.
-    private var eased = false
+    private var memory = MemoryWatch()
     /// Why there is no engine, for the bar; nil when typing works. The gate says it first: the bar shows it only when
     /// the pack changed between the gate's look and a key.
     private(set) var problem: String? = Typing.noPack
@@ -84,10 +122,14 @@ final class Typing {
     private var wantedAt = Date.distantPast
     /// Something on the bar (pinyin, candidates or predictions): a reopen would lose it, and the tap meant for it.
     private var composing = false
+    /// Pinyin on the bar.
+    private var typing = false
 
     private var storeCooling: Bool { retryStore && Date().timeIntervalSince(wantedAt) < 1 }
     /// Told when the engine was closed under the keyboard: what the bar shows is of it no more.
     var dropped: (() -> Void)?
+    /// Told when it was opened again under the keyboard: it knows nothing of the field.
+    var reopened: (() -> Void)?
 
     private static let noPack = "没有文字包：在幽默输入法 App 里导入"
 
@@ -106,6 +148,10 @@ final class Typing {
         self.owner = ObjectIdentifier(owner)
     }
 
+    func owned(by owner: AnyObject) -> Bool {
+        self.owner == ObjectIdentifier(owner)
+    }
+
     /// The engine opened if it is not: nil, else the gate to show.
     func opened() -> KeyboardGate? {
         prepare()
@@ -117,15 +163,90 @@ final class Typing {
         guard let engine else { return }
         engine.setOffset(offsetMs: Shared.offsetMs)
         let set = Shared.modelLevel
-        let want = eased && set == "HIGH" ? "MEDIUM" : set
-        if want != level {
-            do {
-                try engine.setModelLevel(level: want)
-                level = want
-            } catch {
-                Shared.log.error("model level: \(String(describing: error), privacy: .public)")
-            }
+        let want = memory.small && set == "HIGH" ? "MEDIUM" : set
+        let settings = KeyboardSettings.read(level: want)
+        if settings != told {
+            told = settings.tell(engine, was: told) ? settings : nil
+            level = want
         }
+        engine.setWordHints(on: wordHints)
+    }
+
+    /// A field starts: the settings as the app has them now, and what the field takes.
+    func startField(password: Bool, wordHints: Bool) {
+        scheme = EngineOptions.set([EngineOptions.scheme], in: Shared.settings)[EngineOptions.scheme] ?? ""
+        methods.setListed(list: Shared.inputMethods)
+        nine = UserLayouts.shared.nine
+        self.password = password
+        self.wordHints = wordHints
+    }
+
+    /// The engine on the input method typed with: what was typed there goes in, as Return commits it. Nil: nothing to show.
+    /// [goesOn]: past those whose data does not open.
+    func useMethod(learning: Bool, goesOn: Bool = false) -> Shown? {
+        for _ in enabled {
+            let name = engineIm
+            let r = call { e in
+                do {
+                    return try e.setMethod(name: name, learning: learning)
+                } catch {
+                    // its data does not open and the last goes on, what is typed there kept
+                    guard e.method() != name else { throw error }
+                    Shared.log.error("\(name, privacy: .public) does not open: \(String(describing: error), privacy: .public)")
+                    return nil
+                }
+            }
+            guard let on = engine?.method(), on != name else { return r }
+            password = false
+            if goesOn, methods.switchNext() { continue }
+            // the last one still types, and is the one shown
+            methods.choose(name: on == InputMethod.nine ? InputMethod.pinyin : on)
+            return r
+        }
+        return nil
+    }
+
+    /// 🌐: the next input method; false with no other.
+    func nextMethod() -> Bool {
+        if password {
+            password = false
+            // English there is the one after which the list goes on, if it is in it
+            guard english else { return true }
+        }
+        return methods.switchNext()
+    }
+
+    func choose(_ im: String) {
+        password = false
+        methods.choose(name: im)
+    }
+
+    /// What the table's keyboard shows; nil for an input method that is none.
+    func table() -> TableBoard? {
+        guard isTable(im: im), let engine else { return nil }
+        return try? engine.tableBoard()
+    }
+
+    /// The text before the cursor told to the engine where it did not put it.
+    func tell(before: String, started: Bool) {
+        do {
+            try engine?.field(before: before, started: started, learning: true)
+        } catch {
+            Shared.log.error("field: \(String(describing: error), privacy: .private)")
+        }
+    }
+
+    /// Its reply tells the candidates anew, as Android's host does: a menu held open goes.
+    func offerShown(_ id: Int32) -> Shown? {
+        engine == nil ? nil : call { try $0.offerShown(id: id) }
+    }
+
+    func remember(_ line: OfferLine, before: String) -> Shown? {
+        engine == nil ? nil : call { try $0.remember(id: line.id, index: line.index, before: before) }
+    }
+
+    func unremember(_ word: OfferedWord) -> Shown? {
+        engine == nil ? nil : call { try $0.unremember(word: word) }
     }
 
     private func open() {
@@ -140,7 +261,9 @@ final class Typing {
         do {
             // the wait is for the app: writes of ours that outlasted the close's 2 s would outlast it too
             let wait = lingering == nil && !retryStore ? Shared.keyboardLockWaitMs : 0
-            guard let opened = try opener.open(data: pack.path, userDir: cooling ? nil : Shared.learningDir()?.path,
+            let assets = Bundle.main.path(forResource: "engine", ofType: nil)
+            guard let opened = try opener.open(data: pack.path, assets: assets,
+                                               userDir: cooling ? nil : Shared.learningDir()?.path,
                                                offsetMs: Shared.offsetMs, lockWaitMs: wait)
             else { return }
             engine = opened
@@ -157,13 +280,27 @@ final class Typing {
             refused = nil
             opens += 1
             level = nil
-            if nine { _ = try? opened.setNine(nine: true) }
+            told = .opened
+            methods.setAvailable(available: opened.methods().filter { $0 != InputMethod.nine })
+            if !use(engineIm, in: opened) {
+                // its data does not open: the first of the user's that does
+                password = false
+                _ = enabled.first { im in
+                    methods.choose(name: im)
+                    return use(engineIm, in: opened)
+                }
+            }
             Shared.log.notice("engine opened in \(Int(Date().timeIntervalSince(t0) * 1000)) ms, \(id.size) bytes")
         } catch {
             problem = "文字包打不开，请在幽默输入法 App 里重新导入"
             refused = KeyboardGate.refused(packGate(path: pack.path))
             Shared.log.error("open failed: \(String(describing: error), privacy: .public)")
         }
+    }
+
+    private func use(_ name: String, in engine: Keyboard) -> Bool {
+        _ = try? engine.setMethod(name: name, learning: false)
+        return engine.method() == name
     }
 
     /// [owner] hid the keyboard: as [close], unless another controller showed it since.
@@ -177,6 +314,8 @@ final class Typing {
     func close() {
         guard let old = engine else { return }
         engine = nil
+        fieldDrop()
+        typing = false
         let held = self.held
         self.held = nil
         if (try? old.close(timeoutMs: 2000)) == true {
@@ -197,6 +336,7 @@ final class Typing {
 
     /// The app opens the store (its word page): ours goes first, even mid-word, as the app is what is in use.
     private func storeWanted() {
+        Shared.log.notice("the app wants the store: \(self.held == nil ? "not held" : "let go", privacy: .public)")
         guard held != nil else { return }
         close()
         retryStore = true
@@ -205,28 +345,98 @@ final class Typing {
         dropped?()
     }
 
-    /// Memory runs short (a keyboard over its limit is replaced by the system's): the large model no longer runs.
-    func ease() {
-        guard !eased else { return }
-        eased = true
-        Shared.log.error("memory warning at \(self.footprintLine(), privacy: .public): HIGH runs as MEDIUM")
-        if engine != nil { prepare() }
+    /// The system's memory warning: acted on now with nothing on the bar, else before the next word.
+    func warned() {
+        Shared.log.error("memory warning at \(self.footprintLine(), privacy: .public)")
+        memory.warn()
+        if !composing { watchMemory() }
     }
 
-    /// nil: no engine, the key types itself.
+    private var largeLoaded: Bool { largeModels() > 0 }
+
+    /// What is left before jetsam's limit; 0: none told.
+    private var memoryLeft: UInt64 {
+        #if DEBUG
+        if let mb = Shared.settings?.integer(forKey: Shared.testMemoryLeftKey), mb > 0 {
+            return UInt64(largeLoaded ? mb : 100) << 20
+        }
+        #endif
+        return UInt64(os_proc_available_memory())
+    }
+
+    /// Between words: memory short, what [MemoryWatch] says let go of; a closed engine opens again at the next key.
+    private func watchMemory() {
+        memory.note(memoryLeft)
+        let loaded = largeLoaded
+        guard let act = memory.look(high: Shared.modelLevel == "HIGH", loaded: loaded) else { return }
+        Shared.log.error("memory short: \(act == .small ? "HIGH runs as MEDIUM" : "the engine opened again", privacy: .public), \(self.footprintLine(), privacy: .public)")
+        if act == .rebuild || loaded { close() } else if engine != nil { prepare() }
+    }
+
     /// Each punctuation key's mark as a key typed through the engine commits it: none before it first opened, where
     /// keys type themselves. The table does not change, so a close in between keeps it.
     func punctuation() -> [String: String] {
+        // English types them as they are
+        if english { return [:] }
         if marks == nil, let engine { marks = engine.punctuationKeys() }
         return marks ?? [:]
     }
 
-    func key(_ name: String, learning: Bool) -> Shown? {
-        call { try $0.key(key: name, learning: learning) }
+    /// [touch]: where the finger was, for the slips read by place.
+    func key(_ name: String, touch: KeyTouch?, learning: Bool) -> Shown? {
+        // a letter with none typed starts a word, whatever is predicted
+        call(starts: !typing && name.count == 1 && name.first?.isLetter == true) {
+            if let touch { return try $0.keyAt(key: name, touch: touch, learning: learning) }
+            return try $0.key(key: name, learning: learning)
+        }
     }
 
-    func pick(_ index: Int, learning: Bool) -> Shown? {
-        call { try $0.pick(index: Int32(index), learning: learning) }
+    var glides: Bool { methodGlides(im: engineIm) }
+    var filters: Bool { methodFilters(im: engineIm) }
+
+    func glide(_ path: [Float], _ centres: [GlideKey], shift: Bool, capsLock: Bool, learning: Bool) -> Shown? {
+        call(starts: !typing) {
+            try $0.glide(path: path, centres: centres, shift: shift, capsLock: capsLock, learning: learning)
+        }
+    }
+
+    /// The page's [index]th if it still is [text], as it was when tapped.
+    func pick(_ index: Int, _ text: String, learning: Bool) -> Shown? {
+        call { try $0.pick(index: Int32(index), text: text, learning: learning) }
+    }
+
+    /// The menu of a held candidate: the page's, or the whole list's ([paged] false).
+    func menu(_ index: Int, _ text: String, paged: Bool, learning: Bool) -> [HeldLine] {
+        (try? engine?.menu(index: Int32(index), text: text, paged: paged, learning: learning)) ?? []
+    }
+
+    func menuAct(_ id: Int32) -> (shown: Shown, done: HeldDone)? { acted { try $0.menuAct(id: id) } }
+
+    func undoAct(_ token: Int64) -> (shown: Shown, done: HeldDone)? { acted { try $0.undoAct(token: token) } }
+
+    // in the engine shown alone: another one's menu and undo are not these
+    private func acted(_ f: (Keyboard) throws -> HeldDone) -> (shown: Shown, done: HeldDone)? {
+        guard let on = engine else { return nil }
+        var done: HeldDone?
+        let shown = call { e in
+            guard e === on else { return nil }
+            done = try f(e)
+            return done?.reply
+        }
+        guard let shown, let done else { return nil }
+        return (shown, done)
+    }
+
+    /// The whole list's from the [from]th.
+    func candidates(from: Int, count: Int) -> [String] {
+        (try? engine?.candidatesFrom(from: Int32(from), count: Int32(count))) ?? []
+    }
+
+    /// 联想's words put away, what the engine knows of the text before the cursor kept.
+    func dropPredictions() -> Shown? { call { try $0.dropPredictions() } }
+
+    func pickAt(_ index: Int, _ text: String, learning: Bool) -> Shown? {
+        call { try $0.pickAt(index: Int32(index), text: text, learning: learning) }
     }
 
     /// The list's first candidate committed whatever page is shown, the rest of what is typed dropped.
@@ -234,15 +444,56 @@ final class Typing {
         call { try $0.commitFirst(learning: learning) }
     }
 
-    /// Pinyin by the nine keys or by letters: what is typed goes, as on a switch of input method.
-    func setNine(_ on: Bool) -> Shown? {
-        guard on != nine else { return nil }
-        nine = on
-        return call(clears: true) { try $0.setNine(nine: on) }
+    /// 快速输入 opened; nil without an engine.
+    func quickPhrase(host: String, learning: Bool) -> Shown? {
+        call(clears: true) { try $0.quickPhrase(host: host, learning: learning) }
+    }
+
+    /// The user's own did not read as it opened.
+    var phrasesUnread: Bool { engine?.phrasesUnread() == true }
+
+    /// After a key in 快速输入: when its phrase was last used, written.
+    func keepPhrases() {
+        guard let used = engine?.usedPhrases() else { return }
+        ClipStore.later.async {
+            do { try ClipStore.change { try used.write() } } catch {
+                Shared.log.error("quick phrases: \(String(describing: error), privacy: .public)")
+            }
+        }
+    }
+
+    /// For the panels; nil without a pack. [opened]: it was not open, and knows nothing of the field.
+    func engineNow(opened: () -> Void) -> Keyboard? {
+        if engine == nil && owner != nil {
+            prepare()
+            if engine != nil { opened() }
+        }
+        return engine
     }
 
     func reset() -> Shown? {
         call(clears: true) { try $0.reset() }
+    }
+
+    /// 清除 of what is typed, and whether [retype] can type it again.
+    func clearTyped(learning: Bool) -> (Shown, Bool)? {
+        var again = false
+        let shown = call(clears: true) {
+            let cleared = try $0.clearTyped(learning: learning)
+            again = cleared.again
+            return cleared.reply
+        }
+        return shown.map { ($0, again) }
+    }
+
+    func retype(learning: Bool) -> Shown? {
+        call { try $0.retype(learning: learning) }
+    }
+
+    /// The cursor was moved: what the engine knows of the text before it is of elsewhere, also with nothing on the bar.
+    /// A closed engine knows nothing and is not opened for it.
+    func moved() -> Shown? {
+        engine == nil ? nil : reset()
     }
 
     func footprintLine() -> String {
@@ -256,18 +507,27 @@ final class Typing {
                       limit, level ?? "-", mapped.joined(separator: " "))
     }
 
-    /// [clears]: [f] drops what the bar shows anyway (a reopen before it loses nothing).
-    private func call(clears: Bool = false, _ f: (Keyboard) throws -> KeyReply) -> Shown? {
+    /// [clears]: [f] drops what the bar shows anyway (a reopen before it loses nothing); [starts]: it starts a word.
+    private func call(clears: Bool = false, starts: Bool = false, _ f: (Keyboard) throws -> KeyReply?) -> Shown? {
         if retryStore && engine != nil && (clears || !composing) && !storeCooling { close() }
+        if clears || starts || !composing { watchMemory() }
         // closed while shown (the host app went to the background and came back)
-        if engine == nil && owner != nil { prepare() }
+        if engine == nil && owner != nil {
+            prepare()
+            if engine != nil { reopened?() }
+        }
         guard let engine else { return nil }
         do {
             #if DEBUG
             let t0 = DispatchTime.now().uptimeNanoseconds
             #endif
-            let shown = Shown(try f(engine))
-            composing = !shown.preedit.isEmpty || !shown.candidates.isEmpty
+            guard let reply = try f(engine) else { return nil }
+            var shown = Shown(reply)
+            shown.list = [UInt64(opens), engine.lists()]
+            // 快速输入 with no keyword yet too: an engine opened again for memory would not be in it
+            typing = shown.quick || !shown.preedit.isEmpty
+            composing = typing || !shown.candidates.isEmpty
+            memory.note(memoryLeft)
             #if DEBUG
             Shared.log.notice("keytime \((DispatchTime.now().uptimeNanoseconds - t0) / 1000) us")
             if !shown.commit.isEmpty {
@@ -279,6 +539,7 @@ final class Typing {
             // as Android's host: the engine's state dropped, the key typed as if there were none
             Shared.log.error("key failed: \(String(describing: error), privacy: .public)")
             _ = try? engine.reset()
+            fieldDrop()
             return nil
         }
     }

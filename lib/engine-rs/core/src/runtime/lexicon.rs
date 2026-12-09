@@ -570,6 +570,29 @@ impl<'d> Lexicon<'d> {
         self.lists.put_voice_always(texts, merge);
     }
 
+    /// The lists' [only_kept](WordLists::only_kept).
+    pub fn set_only_kept(&mut self, on: bool) {
+        self.lists.only_kept = on;
+        self.english_blocks().borrow_mut().only_kept = on;
+    }
+
+    /// Writes of the lists the disk did not take, so far.
+    pub fn refused(&mut self) -> usize {
+        self.lists.refused() + self.english_blocks().borrow().refused()
+    }
+
+    /// Whether every list of the user's read.
+    pub fn lists_read(&mut self) -> bool {
+        self.lists.read_whole() && self.english_blocks().borrow().read_whole()
+    }
+
+    /// Writes again what the disk refused of the lists; whether all is written.
+    pub fn save_lists(&mut self) -> bool {
+        // both tried
+        let english = self.english_blocks().borrow_mut().save();
+        self.lists.save() && english
+    }
+
     /// `clearLists`: 「全部清空」.
     pub fn clear_lists(&mut self) {
         self.lists.clear();

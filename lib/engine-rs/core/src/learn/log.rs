@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::clock::{self, LearnClock};
+use super::control::log_rewrites;
 use super::habit_ranker;
 use super::record::{Before, Code, Commit, EnCommit, LearnRecord, Row, Take, Words};
 use super::records::{ABSORBED_ROWS, FORMAT, Reader, SnapshotWriter, try_encode};
@@ -61,6 +62,7 @@ struct Undoable {
 #[derive(PartialEq)]
 enum Put {
     TooLong,
+    Refused,
     InMemory,
     OnDisk,
 }
@@ -94,6 +96,9 @@ pub struct LearnLog {
     rewrites: i64,
     told_unkept: bool,
     unwritten: usize,
+    refused: usize,
+    /// While set, what the disk refuses is not done in memory either: a deletion that would come back.
+    pub only_kept: bool,
 }
 
 impl LearnLog {
@@ -116,6 +121,8 @@ impl LearnLog {
             rewrites: GENERATIONS.fetch_add(1, Ordering::SeqCst) + 1,
             told_unkept: false,
             unwritten: 0,
+            refused: 0,
+            only_kept: false,
         }
     }
 
@@ -152,6 +159,7 @@ impl LearnLog {
         let mut reader = Reader::new();
         let mut in_tail = true;
         let mut oldest_tail = i32::MAX;
+        let mut split = Split::new(clock::cut(&*self.clock));
         let clock = self.clock.clone();
         let fold: Arc<Fold> = Arc::new(move |log: &[u8], to: &mut dyn Write| fold(log, clock::cut(&*clock), to));
         let on_error = self.on_error.clone();
@@ -168,9 +176,11 @@ impl LearnLog {
             None => RecordStore::new(file, FORMAT, self.compact_at, on_error, self.background.clone(), Some(fold)),
         };
         let state = &mut self.state;
-        let opened = store.open(
+        let opened = store.open_only(
             &mut |kind, fields| {
-                if let Some(record) = reader.decode(kind, fields) {
+                let record = reader.decode(kind, fields);
+                split.see(record.as_ref(), fields.len());
+                if let Some(record) = record {
                     state.apply(&record);
                     match record {
                         LearnRecord::Head(_) => in_tail = false,
@@ -196,6 +206,8 @@ impl LearnLog {
             self.state = LearnState::new();
             return None;
         }
+        // with nothing to fold, as after a fold that found nothing: a day's import is not decoded again at each open
+        store.compact_if_due(split.folds().then_some(split.snapshot));
         self.store = Some(store);
         Some(oldest_tail)
     }
@@ -505,6 +517,9 @@ impl LearnLog {
         }
         // one write for all: a write per word took over a second for 100 000 words
         let written = bytes.is_empty() || self.store.as_mut().is_some_and(|s| s.append_all(&bytes));
+        if self.refuses(written) {
+            return;
+        }
         self.tell_if_unkept(written, kept.len());
         self.changing();
         for record in &kept {
@@ -525,7 +540,7 @@ impl LearnLog {
     }
 
     fn write(&mut self, record: LearnRecord) -> bool {
-        self.put(record) != Put::TooLong
+        !matches!(self.put(record), Put::TooLong | Put::Refused)
     }
 
     // [record] applied unless too long to keep; on disk or in the state alone
@@ -544,6 +559,9 @@ impl LearnLog {
             return Put::TooLong;
         };
         let kept = self.store.as_mut().is_some_and(|s| s.append(&bytes));
+        if self.refuses(kept) {
+            return Put::Refused;
+        }
         self.tell_if_unkept(kept, 1);
         if tell {
             self.changing();
@@ -561,6 +579,21 @@ impl LearnLog {
     /// Records the open store did not take, in the state alone, since it last matched the file.
     pub fn unwritten(&self) -> usize {
         self.unwritten
+    }
+
+    /// Changes the disk did not take, so far.
+    pub fn refused(&self) -> usize {
+        self.refused
+    }
+
+    // whether a change [written] or not is left undone
+    fn refuses(&mut self, written: bool) -> bool {
+        // in memory by design: nothing to come back
+        if written || self.file.is_none() {
+            return false;
+        }
+        self.refused += 1;
+        self.only_kept
     }
 
     // [records] about to be applied, [written] or not: the first not written is reported
@@ -591,6 +624,29 @@ impl LearnLog {
         }
     }
 
+    /// Fails for a file that stopped taking writes, as [replace](Self::replace) would.
+    pub fn check_open(&mut self) -> io::Result<()> {
+        match self.store.as_mut() {
+            Some(s) => s.check_open(),
+            None => Ok(()),
+        }
+    }
+
+    /// As [rewrite](Self::rewrite) with [written], header first, made of the state alone: a damaged file is no matter.
+    pub fn replace(&mut self, written: Vec<u8>) -> io::Result<bool> {
+        if self.store.is_none() && self.file.is_some() {
+            return Ok(false);
+        }
+        let bytes = match self.store.as_mut() {
+            Some(s) => s.replace(written)?,
+            None => Some(written),
+        };
+        let Some(bytes) = bytes else { return Ok(false) };
+        self.rewritten();
+        self.read(&bytes, true);
+        Ok(true)
+    }
+
     /// [end_undo] false: a rewrite the user did not make (the conversion landing) keeps an import's 撤销.
     pub fn rewrite_with(
         &mut self,
@@ -612,13 +668,24 @@ impl LearnLog {
         Ok(true)
     }
 
+    /// Takes the import [batch], taken back, out of the file too: till a fold each start would hold its words again.
+    /// Its undo ends. False if it was left as it is, which loses nothing.
+    pub fn purge_import(&mut self, batch: i32) -> bool {
+        // what the disk refused is in the state alone, and would go with the reread
+        if !self.saving() || self.unwritten > 0 {
+            return false;
+        }
+        self.rewrite(&mut |log, to| log_rewrites::without_import(log, batch, to)).unwrap_or_else(|e| {
+            (self.on_error)(e);
+            false
+        })
+    }
+
     /// Makes the state what the file says where the disk refused records. Whether there was any; then no earlier
-    /// commit may be taken back. An error if the file did not read: the state as it was.
+    /// commit may be taken back. An error if the file did not read whole: the state as it was.
     pub fn drop_unwritten(&mut self) -> io::Result<bool> {
-        let Some(file) = self.file.clone().filter(|_| self.store.is_some() && self.unwritten > 0) else {
-            return Ok(false);
-        };
-        let bytes = file.read()?;
+        let Some(store) = self.store.as_mut().filter(|_| self.unwritten > 0) else { return Ok(false) };
+        let bytes = store.read_whole()?;
         self.rewritten();
         self.read(&bytes, true);
         Ok(true)
@@ -639,6 +706,11 @@ impl LearnLog {
         }
     }
 
+    /// False for a file that did not open: the state is not what it holds.
+    pub fn read_whole(&self) -> bool {
+        self.store.is_some() || self.file.is_none()
+    }
+
     /// Whether writes last: a file, opened.
     pub fn on_disk(&self) -> bool {
         self.store.is_some()
@@ -649,8 +721,8 @@ impl LearnLog {
         self.store.as_ref().is_some_and(RecordStore::writing)
     }
 
-    /// False once the file stopped taking writes this run, and for a file that did not open; true for an
-    /// in-memory log.
+    /// False once the file stopped taking writes or was found damaged this run, and for one that did not open; true
+    /// for an in-memory log.
     pub fn takes_rewrites(&self) -> bool {
         match &self.store {
             Some(s) => s.takes_rewrites(),
@@ -709,11 +781,11 @@ pub fn write_snapshot(
     keeps: &dyn Fn(&LearnRecord) -> bool,
 ) {
     let mut writer = SnapshotWriter::new(write, kinds);
-    for r in state.snapshot(cut) {
+    state.each_row(cut, &mut |r| {
         if keeps(&r) {
             writer.write(&r);
         }
-    }
+    });
 }
 
 /// The state log [bytes] (header and records) replay to: what a start reads.
@@ -735,36 +807,80 @@ fn is_import(r: &LearnRecord) -> bool {
     matches!(r, LearnRecord::ImportBatch { .. } | LearnRecord::Imported { .. } | LearnRecord::ImportUndo { .. })
 }
 
+/// Where a log's records (all but emptied ones, in order) are folded at [cut](Self::cut): after the last tail record
+/// older than it. One with no minute goes with those before it, but an import's is as old as the record before it: a
+/// tail of imports alone folds with no commit after it.
+struct Split {
+    cut: i32,
+    before: i32,
+    seen: usize,
+    at: u64,
+    /// The first record after the snapshot's Cut.
+    tail: usize,
+    /// The bytes up to there, 0 for no snapshot.
+    snapshot: u64,
+    /// How many records are folded, if any of the tail's are.
+    until: usize,
+}
+
+impl Split {
+    fn new(cut: i32) -> Self {
+        Split { cut, before: i32::MIN, seen: 0, at: RecordFormat::HEADER_SIZE as u64, tail: 0, snapshot: 0, until: 0 }
+    }
+
+    /// The next record, None for one that gives none, and its fields' length.
+    fn see(&mut self, record: Option<&LearnRecord>, fields: usize) {
+        self.seen += 1;
+        // its length, type and CRC
+        self.at += 4 + 1 + fields as u64 + 4;
+        let own = record.and_then(LearnRecord::minute);
+        let minute = own.unwrap_or(if record.is_some_and(is_import) { self.before } else { i32::MAX });
+        self.before = own.unwrap_or(self.before);
+        if minute < self.cut {
+            self.until = self.seen;
+        }
+        if self.tail == 0 && matches!(record, Some(LearnRecord::Cut)) {
+            self.tail = self.seen;
+            self.snapshot = self.at;
+        }
+    }
+
+    fn folds(&self) -> bool {
+        self.until > self.tail
+    }
+}
+
 /// Folds [log] (header and records) at [cut]: the snapshot and the records up to the last one older than the cut,
 /// replayed, become a snapshot; later records stay as written. False, nothing written, if no tail record is older
-/// than the cut.
+/// than the cut. Decoded twice, a record at a time: all of them at once were several times the log's size.
 pub fn fold(log: &[u8], cut: i32, to: &mut dyn Write) -> io::Result<bool> {
-    let walk = Walk::new(log);
-    // after the last tail record older than the cut; one with no minute goes with those before it, but an import's
-    // is as old as the record before it: a tail of imports alone folds with no commit after it
-    let mut last: isize = -1;
-    let mut before = i32::MIN;
-    for (i, r) in walk.records.iter().enumerate() {
-        let minute = match r {
-            Some(r) => r.minute().unwrap_or(if is_import(r) { before } else { i32::MAX }),
-            None => i32::MAX,
-        };
-        if let Some(m) = r.as_ref().and_then(LearnRecord::minute) {
-            before = m;
+    let mut split = Split::new(cut);
+    let mut reader = Reader::new();
+    // where the records folded end, and all of them
+    let (mut folded, mut end) = (RecordFormat::HEADER_SIZE, RecordFormat::HEADER_SIZE);
+    each(log, &mut reader, &mut |r, start, to| {
+        split.see(r.as_ref(), to - start - 9);
+        if split.until == split.seen {
+            folded = to;
         }
-        if minute < cut {
-            last = i as isize;
-        }
-    }
-    if last < walk.tail as isize {
+        end = to;
+    });
+    if !split.folds() {
         return Ok(false);
     }
-    let split = (last + 1) as usize;
+    let mut state = LearnState::new();
+    each(&log[..folded], &mut Reader::new(), &mut |r, _, _| {
+        if let Some(r) = r {
+            state.apply(&r);
+        }
+    });
+    // told to nobody
+    state.take_changes();
     let mut out = BufWriter::new(to);
     out.write_all(&FORMAT.header())?;
     let mut failed = None;
     write_snapshot(
-        &walk.state(split),
+        &state,
         cut,
         &mut |b| {
             if failed.is_none()
@@ -773,61 +889,24 @@ pub fn fold(log: &[u8], cut: i32, to: &mut dyn Write) -> io::Result<bool> {
                 failed = Some(e);
             }
         },
-        walk.reader.kinds(),
+        reader.kinds(),
         &|_| true,
     );
     if let Some(e) = failed {
         return Err(e);
     }
-    walk.write_from(split, &mut out)?;
+    out.write_all(&log[folded..end])?;
     out.flush()?;
     Ok(true)
 }
 
-// a log's records except emptied ones: one walk for [fold] and a backup's merge, which must agree where the tail
-// starts
-struct Walk<'a> {
-    log: &'a [u8],
-    spans: Vec<(usize, usize)>,
-    reader: Reader,
-    records: Vec<Option<LearnRecord>>,
-    /// The first record after the snapshot's Cut.
-    tail: usize,
-}
-
-impl<'a> Walk<'a> {
-    fn new(log: &'a [u8]) -> Self {
-        let mut spans = Vec::new();
-        FORMAT.spans(log, &mut |start, end| {
-            if log[start + 4] as i8 != EMPTIED {
-                spans.push((start, end));
-            }
-        });
-        let mut reader = Reader::new();
-        // one that does not read is kept as it is
-        let records: Vec<Option<LearnRecord>> =
-            spans.iter().map(|&(start, end)| reader.decode(log[start + 4] as i8, &log[start + 5..end - 4])).collect();
-        let tail = records.iter().position(|r| matches!(r, Some(LearnRecord::Cut))).map_or(0, |i| i + 1);
-        Walk { log, spans, reader, records, tail }
-    }
-
-    /// The records before [until], replayed afresh.
-    fn state(&self, until: usize) -> LearnState {
-        let mut s = LearnState::new();
-        for r in self.records[..until].iter().flatten() {
-            s.apply(r);
+// [log]'s records except emptied ones, each with its span; one that does not read is kept as it is ([Reader])
+fn each(log: &[u8], reader: &mut Reader, see: &mut dyn FnMut(Option<LearnRecord>, usize, usize)) {
+    FORMAT.spans(log, &mut |start, end| {
+        if log[start + 4] as i8 != EMPTIED {
+            see(reader.decode(log[start + 4] as i8, &log[start + 5..end - 4]), start, end);
         }
-        s
-    }
-
-    /// The records from [from] on, as written.
-    fn write_from(&self, from: usize, out: &mut dyn Write) -> io::Result<()> {
-        if from >= self.spans.len() {
-            return Ok(());
-        }
-        let start = self.spans[from].0;
-        out.write_all(&self.log[start..self.spans.last().unwrap().1])
-    }
+    });
 }
 
 #[cfg(test)]

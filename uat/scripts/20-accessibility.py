@@ -3,6 +3,7 @@
 touch exploration: the key is typed) nor sendevent on the virtio touchscreen (no node, the app's
 own neither, ever gets the focus) explores, so the script checks the nodes (words, boxes) and the
 touch is done by hand (see the .md)."""
+import re
 import time
 
 from uat import PKG, Blocked, case, check, script
@@ -204,3 +205,97 @@ def ax24(d):
     panel = next((n.desc for n in s.ime() if n.desc in ("选完符号后停留", "选完符号后返回")), None)
     check(panel == "选完符号后停留", f"符号面板的锁读「{panel}」")
     return f"返回的长按「{was.hold}」→「{now.hold}」，状态「{was.state}」→「{now.state}」，符号面板的锁「{panel}」"
+
+
+def over_the_keys(d, r):
+    """the nodes of the board shown, each on the key the keyboard drew (its touches' area, logged: a's and l's reach
+    the edge)"""
+    keys, places = r.keys(), d._key_places()
+    off = {k: (r.at(a), places.get(k)) for k, a in keys.items()
+           if k not in places or abs(r.at(a)[0] - places[k][0]) > 40 or abs(r.at(a)[1] - places[k][1]) > 3}
+    check(keys and set(keys) == set(places) and not off, f"节点 {len(keys)} 个，画的键 {len(places)} 个，不在键上的 {off}")
+    return {k: a["text"] for k, a in keys.items()}
+
+
+@case("AX-25", base="B0", mutates=True, platforms="harmony")
+def ax25(d):
+    from harmony_reader import Reader
+    check(not Reader(d).keys(), "没开朗读也有节点")
+    with Reader(d) as r:
+        d.hdc.sh("aa start -a EntryAbility -b io.github.sraw.youmo")
+        time.sleep(4)
+        for _ in range(4):
+            if r.node("keyboard"):
+                break
+            r.twice(r.node("try-lines"))
+        said = over_the_keys(d, r)
+        check(len(said) == 35 and all(said.values()), f"{len(said)} 个键有节点：{said}")
+        words = [said[k] for k in ("q", "shift", "backspace", "space", "lang", "enter")]
+        check(words == ["q，1", "大小写", "退格", "空格，拼音", "切换语言", "回车"], f"读 {words}")
+        n = r.keys()["n"]
+        # the code row is drawn over the app only while something is typed
+        code = lambda: (r.node("preedit") or {}).get("text", "")
+        r.touch(n)
+        check(code() == "", "只摸不双击也打了字")
+        r.twice(n)
+        check(code() == "n", f"双击 n 后码行「{code()}」")
+        first, second = r.node("cand-0"), r.node("cand-1")
+        r.twice(first, 1500)
+        menu = [a["text"] for a in r.nodes() if a.get("id", "").startswith("menu-") and a.get("text")]
+        check(menu and not r.keys(), f"双击按住候选：菜单 {menu}，键盘的节点 {len(r.keys())} 个")
+        # outside the card, 75% of the width
+        left, top, right, bottom = map(int, re.findall(r"-?\d+", r.node("menu-out")["bounds"]))
+        r.twice({"bounds": f"[{left},{(top + bottom) // 2}][{left + (right - left) // 20},{bottom}]"})
+        check(r.comes(lambda: not r.node("menu-out")), "双击菜单外面没关掉菜单")
+        r.twice(second, 1500)
+        r.twice(r.node("menu-0"))
+        nodes = r.nodes()
+        lines = {a["text"]: a for a in nodes if a.get("id", "").startswith("menu-") and a.get("text")}
+        can = {a["bounds"]: a["enabled"] for a in nodes if a.get("type") == "ListItem"}
+        can = {t[:2]: can.get(a["bounds"]) for t, a in lines.items()}
+        check(can == {"以后": "false", "取消": "true", "确定": "true"}, f"屏蔽的第二步能不能点：{can}")
+        r.twice(lines["确定屏蔽"])
+        time.sleep(4)
+        notice, undo = r.node("said"), r.node("undo-act")
+        check(notice and undo and r.heard()[-1:] == [notice["text"]], f"屏蔽后的提示 {notice}，读了 {r.heard()[-1:]}")
+        r.twice(undo)
+        check(second["text"] in d.cands(), f"双击撤销后「{second['text']}」没回来")
+        r.twice(r.node("expand"))
+        r.comes(lambda: len(r.keys()) < 10)
+        side = [a["text"] for a in r.keys().values()]
+        check(side == ["上一页候选词", "更多候选词", "退格", "回车"], f"展开后旁边的键读 {side}")
+        r.twice(r.node("expand"))
+        r.comes(lambda: len(r.keys()) > 10)
+        r.twice(r.node("cand-0"))
+        field = r.node("try-lines")["text"]
+        check(field == first["text"], f"双击候选后框里「{field}」")
+        r.twice(r.keys()["shift"])
+        shift = r.keys()["shift"]["text"]
+        check(shift == "大小写，仅下一个字母大写", f"Shift 读「{shift}」")
+        r.twice(r.keys()["q"], 1500)
+        field = r.node("try-lines")["text"]
+        check(field == first["text"] + "1", f"双击按住 q 后框里「{field}」")
+        q = r.keys()["q"]
+        slid = r.slide(q, 132, 0, 6)
+        field = r.node("try-lines")["text"]
+        check(len(slid) == 2 and slid[0] == "1" and field.endswith(slid[1]), f"按住 q 滑到旁边：读了 {slid}，框里「{field}」")
+        away = r.slide(q, 0, 500, 12)
+        check(away == ["1", "取消"] and r.node("try-lines")["text"] == field, f"按住 q 滑开：读了 {away}")
+        r.twice(r.keys()["lang"])
+        check(r.heard()[-1] == "英文" and over_the_keys(d, r)["space"] == "空格，英文", f"切换后读了 {r.heard()[-1]}")
+        for board in ("numbers", "symbols"):
+            r.twice(r.keys()[board])
+            said = over_the_keys(d, r)
+            check(all(said.values()) and not [w for w in said.values() if "a11y" in w], f"{board} 的键读 {said}")
+            r.twice(next(a for k, a in r.keys().items() if a["text"] == "返回"))
+        check(len(r.keys()) == 35, f"返回后 {len(r.keys())} 个节点")
+    check(r.node("keyboard") and r.comes(lambda: not r.keys()), "关了朗读，键盘上还有节点")
+    try:
+        check(r.toggle(True), "快捷键没打开朗读")
+        check(r.comes(lambda: len(r.keys()) == 35), f"键盘开着时打开朗读，{len(r.keys())} 个节点")
+    finally:
+        r.off()
+    return f"35 个键有节点，滑动读 {slid}、{away}，提示「{notice['text']}」，框里「{field}」"
+
+
+case("AX-40", platforms="ios", needs="manual:旁白要在 iOS 真机上手工听；键的读法由 panels_door 的单测和 testToolbar 查")(lambda d: None)

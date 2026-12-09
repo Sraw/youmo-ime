@@ -1,0 +1,126 @@
+//! A long press's keys or a finger's menu, laid out and followed by [popup_focus](crate::popup_focus) and [popup_layout](crate::popup_layout). All in px of the page.
+
+use crate::notice_place::Frame;
+use crate::popup_focus::PopupFocus;
+use crate::popup_layout::{FixedMenu, Placed, PopupKeysLayout, PopupKeysSize, PopupMenuLayout};
+
+/// A key's list: its items' count, its own row's, the swipe-up's item (-1: none) and the one in focus.
+#[derive(Clone, Copy, Debug)]
+pub struct Listed {
+    pub count: usize,
+    pub row: usize,
+    pub first: i32,
+    pub focus: usize,
+}
+
+impl Listed {
+    /// The row's column under the key (-1 with no row) and the item in focus, every item of the list kept.
+    fn places(self) -> (i32, i32) {
+        let focus = usize::try_from(self.first).unwrap_or(if self.focus < self.count { self.focus } else { 0 });
+        let own = if self.focus < self.row { self.focus } else { self.row / 2 };
+        let in_row = if focus < self.row { focus } else { own };
+        (if self.row == 0 { -1 } else { in_row as i32 }, focus as i32)
+    }
+}
+
+pub struct KeysLayout(PopupKeysLayout, i32);
+
+impl KeysLayout {
+    pub fn new(list: Listed, size: PopupKeysSize, outer: Frame, trigger: Frame) -> Self {
+        let (in_row, focus) = list.places();
+        KeysLayout(PopupKeysLayout::new(outer, trigger, size, list.count, list.row, in_row), focus)
+    }
+
+    pub fn columns(&self) -> usize {
+        self.0.columns
+    }
+
+    pub fn open(&self, key_width: i32, trigger: Frame) -> Popup {
+        let placed = self.0.place(key_width, self.1);
+        Popup::new(self.0.focus(&placed), placed, trigger, Vec::new())
+    }
+}
+
+pub struct Popup {
+    focus: PopupFocus,
+    placed: Placed,
+    pub left: i32,
+    pub top: i32,
+    disabled: Vec<i32>,
+    /// None: let go here, nothing is picked.
+    pub selected: Option<i32>,
+}
+
+impl Popup {
+    fn new(focus: PopupFocus, placed: Placed, trigger: Frame, disabled: Vec<i32>) -> Self {
+        let (left, top) = (trigger.left + placed.x, trigger.top + placed.y);
+        Popup { selected: Some(placed.first()), focus, placed, left, top, disabled }
+    }
+
+    /// A menu over the key, `start`'s cell the first; `down`: opened by a swipe down.
+    pub fn menu(menu: PopupMenuLayout, outer: Frame, trigger: Frame, disabled: Vec<i32>) -> Self {
+        let placed = menu.place(&outer, &trigger);
+        Popup::new(menu.focus(&placed, &trigger), placed, trigger, disabled)
+    }
+
+    /// The finger in the page; whether another item is in focus now.
+    pub fn moved(&mut self, x: f32, y: f32) -> bool {
+        let at = self.focus.move_to(x - self.left as f32, y - self.top as f32);
+        std::mem::replace(&mut self.selected, at) != at
+    }
+
+    pub fn picked(&self) -> Option<i32> {
+        self.selected.filter(|s| !self.disabled.contains(s))
+    }
+
+    /// Bottom first.
+    pub fn rows(&self) -> &[Vec<i32>] {
+        &self.placed.rows
+    }
+}
+
+pub fn fixed(count: usize, cell: (i32, i32), lift: i32, start: usize, down: bool) -> PopupMenuLayout {
+    PopupMenuLayout { count, cell, lift, fixed: Some(FixedMenu { start, at: None, down }) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const OUTER: Frame = Frame { left: 0, top: 0, right: 1000, bottom: 600 };
+    const KEY: Frame = Frame { left: 480, top: 500, right: 520, bottom: 550 };
+
+    // 九键's 2: A B C 2 a b c, the digit first in focus; @ ! " above
+    #[test]
+    fn a_list_opens_on_its_first_over_the_key() {
+        let list = Listed { count: 10, row: 7, first: 3, focus: 3 };
+        let keys = KeysLayout::new(list, PopupKeysSize { key_height: 50, lift: 10 }, OUTER, KEY);
+        assert_eq!(keys.columns(), 7);
+        let mut popup = keys.open(40, KEY);
+        assert_eq!((popup.selected, popup.left, popup.top), (Some(3), 360, 390));
+        assert!(!popup.moved(500.0, 520.0));
+        assert!(popup.moved(530.0, 520.0));
+        assert!(popup.picked().is_some_and(|i| i != 3));
+        assert!(popup.moved(500.0, 600.0));
+        assert_eq!(popup.picked(), None);
+    }
+
+    #[test]
+    fn places_as_the_key_resolver_has_them() {
+        let places = |count, row, first, focus| Listed { count, row, first, focus }.places();
+        assert_eq!(places(5, 0, -1, 9), (-1, 0));
+        assert_eq!(places(5, 0, 2, 0), (-1, 2));
+        assert_eq!(places(6, 3, -1, 1), (1, 1));
+        assert_eq!(places(6, 3, 4, 1), (1, 4));
+        assert_eq!(places(6, 3, 4, 5), (1, 4));
+    }
+
+    #[test]
+    fn a_menus_greyed_cell_is_shown_but_not_picked() {
+        let mut menu = Popup::menu(fixed(4, (100, 100), 120, 3, false), OUTER, KEY, vec![2]);
+        assert_eq!((menu.picked(), menu.left, menu.top), (Some(3), 150, 380));
+        menu.moved(500.0, 460.0);
+        assert!(menu.moved(430.0, 460.0));
+        assert_eq!((menu.selected, menu.picked()), (Some(2), None));
+    }
+}

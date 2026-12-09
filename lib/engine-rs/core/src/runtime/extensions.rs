@@ -20,16 +20,12 @@ struct Held<'d> {
 }
 
 /// `decoderExtensions` and its drops.
+#[derive(Default)]
 pub struct DecoderExtensions<'d> {
-    node_count: usize,
     held: RefCell<Option<Held<'d>>>,
 }
 
 impl<'d> DecoderExtensions<'d> {
-    pub fn new(node_count: usize) -> Self {
-        DecoderExtensions { node_count, held: RefCell::new(None) }
-    }
-
     /// `decoderExtensions(user)`: [counts] the model's counts version as its decoder asks.
     fn of(&self, user: &Home<'d>, counts: i32) -> Rc<RefCell<Extensions>> {
         let mut held = self.held.borrow_mut();
@@ -39,7 +35,7 @@ impl<'d> DecoderExtensions<'d> {
             }
             return h.extensions.clone();
         }
-        let extensions = Rc::new(RefCell::new(Extensions::new(self.node_count)));
+        let extensions = Rc::new(RefCell::new(Extensions::default()));
         *held = Some(Held { extensions: extensions.clone(), user: user.clone(), mixed: false, counts });
         extensions
     }

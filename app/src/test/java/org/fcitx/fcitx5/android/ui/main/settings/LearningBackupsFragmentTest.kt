@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.ui.main.settings
 
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.learn.backup.LearnBackup
+import org.fcitx.fcitx5.android.utils.formatDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,6 +16,17 @@ import org.robolectric.RuntimeEnvironment
 
 @RunWith(RobolectricTestRunner::class)
 class LearningBackupsFragmentTest {
+
+    // a copy left by a restore long ago is not taken for the latest one's
+    @Test
+    fun goingBackSaysWhenTheCopyIsFrom() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val made = 1_765_000_000_000L
+        assertEquals(ctx.getString(R.string.learning_revert_confirm_dated, formatDateTime(made)), LearningBackupsFragment.revertQuestion(ctx, made))
+        assertTrue(LearningBackupsFragment.revertQuestion(ctx, made).contains(formatDateTime(made)))
+        // its head unread, or none
+        for (unknown in listOf(0L, null)) assertEquals(ctx.getString(R.string.learning_revert_confirm), LearningBackupsFragment.revertQuestion(ctx, unknown))
+    }
 
     // the words' export is the learning's copy, saved only once the warning is accepted
     @Test

@@ -12,7 +12,7 @@ use crate::theme::pack_check::contrast_ratio;
 const INK_CONTRAST: f64 = 3.0;
 
 /// Seen, and plainly not for typing.
-const LETTERS_FADED: f64 = 0.35;
+pub const LETTERS_FADED: f64 = 0.35;
 
 /// The theme's ink where it stands out from `letter_fill`, else `key_text` (a white pad ink is lost on a light key).
 pub fn ink_color(theme_ink: Option<Argb>, key_text: Argb, letter_fill: Argb) -> Argb {

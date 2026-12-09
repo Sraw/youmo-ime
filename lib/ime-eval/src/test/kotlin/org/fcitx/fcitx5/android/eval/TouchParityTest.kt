@@ -17,7 +17,7 @@ import kotlin.random.Random
  * The Rust board crate's golden files for the keys' touches (lib/engine-rs/parity/touch/): made-up scripts, and the
  * touches recorded on a device (app/src/test/resources/board), through [KeyGesture] on a virtual clock; one line for
  * each script line, everything the key was told in order. Floats are their bits. `-Pparity.record=true` writes them anew.
- * contract: read by lib/engine-rs/board/tests/touch_parity.rs.
+ * contract: read by lib/engine-rs/replay/src/key_touch.rs.
  */
 class TouchParityTest {
     @get:Rule

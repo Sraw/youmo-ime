@@ -1,9 +1,9 @@
 //! A held candidate's menu for the keyboards past Android: its lines worded as Android's, a tap on one by its id, what
 //! it did said with its undo. A long press's act goes through the host, as a key, so the bar shows what it changed.
 
-use crate::candidate_menu::{self, Act, Line, NOT_DONE, Said};
 use crate::typist::{Reply, Typist, describe, in_host};
 use std::sync::{Arc, Mutex};
+use youmo_board::candidate_menu::{self, Act, Line, NOT_DONE, Said};
 use youmo_engine::learn::Code;
 use youmo_engine::learn::control::learning_op::{
     BlockScope, CandidateAct as Press, Menu, MenuItem, NO_UNDO, Why, WordKind,
@@ -37,6 +37,15 @@ pub struct MenuDone {
     pub said: String,
     pub undo: i64,
     pub copy: Option<String>,
+}
+
+/// The menu last asked for: its lines' acts by their ids, which go on from the last menu's, so one of that does not act here.
+#[derive(Default)]
+pub(crate) struct Held {
+    acts: Vec<Option<Act>>,
+    first: i32,
+    // [Typist::lists] as it was asked
+    list: u64,
 }
 
 const UNDO_GONE: &str = "已经撤销不了了";
@@ -189,10 +198,16 @@ fn on_candidate(act: RsCandidateAct, index: i32, text: &[u16], paged: bool) -> R
 }
 
 // the host's part of a learning op: the text as it shows it, and a long press's event through it
-struct InHost {
+pub(crate) struct InHost {
     host: Arc<RustHost>,
     time: Time,
     outs: Mutex<Vec<RsHostOut>>,
+}
+
+impl InHost {
+    pub(crate) fn new(host: Arc<RustHost>, time: Time) -> InHost {
+        InHost { host, time, outs: Mutex::default() }
+    }
 }
 
 impl TextShown for InHost {
@@ -218,26 +233,33 @@ impl Typist {
     /// The menu of the candidate [index] shown as [text]: on the page shown if [paged], else of the whole list. Empty
     /// where it has none (a mark's or quick input's entry, a list that changed) and in a field not to learn from.
     pub fn menu(&mut self, index: i32, text: &str, paged: bool, learning: bool) -> Result<Vec<MenuLine>, String> {
-        self.menu.clear();
+        self.menu.first += self.menu.acts.len() as i32;
+        self.menu.acts.clear();
         if !learning || self.shown_now().quick_phrase {
             return Ok(Vec::new());
         }
         let (result, _) = self.learn(on_candidate(RsCandidateAct::Menu, index, &u16s(text), paged))?;
         let RsLearningResult::Menu { menu } = result else { return Ok(Vec::new()) };
+        self.menu.list = self.lists();
         let lines = candidate_menu::lines(&LearningResult::Menu(menu_of(menu)), index, &u16s(text), paged);
         Ok(lines.unwrap_or_default().into_iter().map(|l| self.numbered(l)).collect())
     }
 
     fn numbered(&mut self, line: Line) -> MenuLine {
-        let (id, label, enabled) = (self.menu.len() as i32, say(&line.label), line.enabled);
-        self.menu.push(line.act);
+        let (id, label, enabled) = (self.menu.first + self.menu.acts.len() as i32, say(&line.label), line.enabled);
+        self.menu.acts.push(line.act);
         MenuLine { id, label, enabled, then: line.then.into_iter().flatten().map(|l| self.numbered(l)).collect() }
     }
 
-    /// A tap on the line [id] of the menu last asked for.
+    /// A tap on the line [id] of the menu last asked for; said not done once the list was told anew, as Android's menu has
+    /// gone by then: the word may be at the same place in a list of other keys.
     pub fn menu_act(&mut self, id: i32) -> Result<MenuDone, String> {
-        let act = usize::try_from(id).ok().and_then(|i| self.menu.get(i)).cloned().flatten();
         let none = MenuDone { reply: self.shown_now(), said: String::new(), undo: NO_UNDO, copy: None };
+        let not_done = || say(&Said { key: NOT_DONE, ..Said::default() });
+        let at = usize::try_from(id - self.menu.first).ok().filter(|_| self.menu.list == self.lists());
+        let Some(act) = at.and_then(|i| self.menu.acts.get(i)).cloned() else {
+            return Ok(MenuDone { said: not_done(), ..none });
+        };
         let (op, done, reports) = match &act {
             Some(Act::Learn(op, done)) => (op, done, false),
             Some(Act::Report(op, done)) => (op, done, true),
@@ -252,7 +274,7 @@ impl Typist {
                 MenuDone { reply, said: say(done), undo: NO_UNDO, copy: Some(text.lossy()) }
             }
             _ if reports => MenuDone { reply, ..none },
-            _ => MenuDone { reply, said: say(&Said { key: NOT_DONE, ..Said::default() }), ..none },
+            _ => MenuDone { reply, said: not_done(), ..none },
         })
     }
 
@@ -276,7 +298,7 @@ impl Typist {
             RsLearningOp::OnCandidate { on } | RsLearningOp::OnPage { on } => on.act == RsCandidateAct::NoPredict,
             _ => false,
         };
-        let within = Arc::new(InHost { host: self.host.clone(), time, outs: Mutex::default() });
+        let within = Arc::new(InHost::new(self.host.clone(), time));
         let im = Some(in_host(self.method()).to_string());
         let result = self.engine.learning(time, im, op, Some(within.clone()), Some(within.clone()));
         let acted = std::mem::take(&mut *within.outs.lock().unwrap_or_else(|p| p.into_inner()));

@@ -757,3 +757,29 @@ def item_of(d, *texts):
 
 
 case("PAN-44", needs="manual:各内置主题下符号、表情面板选中的分类一眼看得出，要人眼看；对比度由 PickerCategoryShownTest 查")(lambda d: None)
+
+
+@case("PAN-45", mutates=True, platforms="harmony", needs="harmony:画的表情面板")
+def pan45(d):
+    d._tap_node("bar-emoji")
+    d._await("emoji-list", "表情面板")
+    d._tap_node("emoji-tab-people")
+    time.sleep(1)
+    tones = d.hold_emoji()
+    check(tones == 5, f"肤色 {tones} 个")
+    d._tap_node("choice-1")
+    toned = d.field_text()
+    check(toned.startswith("👋") and len(toned) == 2, f"框里「{toned}」")
+    d.press("search")
+    d.type("xiao")
+    check(d._await("emoji-query", "搜索行")["text"] == "xiao" and d.field_text() == toned, f"框里「{d.field_text()}」")
+    d._tap_node("emoji-found-0")
+    both = d.field_text()
+    check(len(both) > len(toned), f"框里「{both}」")
+    d.press("backspace", 4)
+    check(d.field_text() == both, f"⌫ 后框里「{d.field_text()}」")
+    d.press("back")
+    return f"框里「{both}」"
+
+
+case("PAN-60", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testEmojiPanel、testEmojiHeld、testEmojiNotKept、test5LevelsEmoji，RecentStoreTests、EmojiInkTests")(lambda d: None)

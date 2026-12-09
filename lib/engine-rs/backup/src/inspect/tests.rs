@@ -42,6 +42,17 @@ pub(crate) fn roots_of(p: &Path, external: Option<PathBuf>) -> Roots {
     .unwrap()
 }
 
+/// The same directories on one volume, as the other platforms'.
+pub(crate) fn on_one_volume(ph: &mut Phone) {
+    let p = ph.dir.path();
+    let r = |d: &str| root(p.join(d), 0);
+    let (engine, data, config) = (r("files/engine"), r("ext/data"), r("ext/config"));
+    let extra = vec![("shared_prefs".into(), r("shared_prefs"))];
+    let roots = Roots::new(engine, data, config, r("ext/theme/v4"), r("files/layouts"), extra, vec![Some(p.into())]);
+    ph.caps.free = vec![room(p.into(), 0)];
+    ph.roots = roots.unwrap();
+}
+
 fn room(volume: PathBuf, disk: u8) -> Room {
     Room { volume, free: 1 << 40, disk }
 }
@@ -371,7 +382,7 @@ fn settings_and_input_methods_are_this_phones_and_no_value_is_told() {
             ("clipboard/favorites.json", favorites.as_bytes()),
         ],
     );
-    for (platform, theme) in [(Platform::Android, "我的"), (Platform::Ohos, "user:mine")] {
+    for (platform, theme) in [(Platform::Android, "我的"), (Platform::Ohos, "user:theme-7f1d9dd0")] {
         let mut ph = phone();
         ph.caps.platform = platform;
         let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
@@ -446,8 +457,11 @@ fn a_theme_setting_is_given_a_version_its_theme_has() {
     ] {
         assert_eq!(restored(Platform::Android, key, value).as_deref(), android, "{key} {value}");
     }
-    assert_eq!(restored(Platform::Ohos, light, "user:two").as_deref(), Some("user:two#light"));
-    assert_eq!(restored(Platform::Ohos, normal, "user:one#dark").as_deref(), Some("user:one"));
+    assert_eq!(restored(Platform::Ohos, light, "user:two").as_deref(), Some("user:theme-ae506736#light"));
+    assert_eq!(
+        restored(Platform::Ohos, normal, "user:one#dark").as_deref(),
+        Some(&*format!("user:{}", theme_id("夜")))
+    );
 }
 
 #[test]
@@ -658,7 +672,7 @@ fn a_theme_of_as_many_styles_as_the_app_writes_is_restored() {
 }
 
 #[test]
-fn on_android_a_themes_directory_is_its_name() {
+fn a_themes_directory_is_its_names_whatever_the_files_id() {
     let restored = |platform: Platform, themes: &[(&str, &str)]| {
         let mut ph = phone();
         ph.caps.platform = platform;
@@ -682,7 +696,12 @@ fn on_android_a_themes_directory_is_its_name() {
     }
     let two = [("a", "Mint"), ("b", "mint")];
     assert_eq!(restored(Platform::Android, &two), (1, names(&["Mint", "mine"]), true), "two of one name");
-    assert_eq!(restored(Platform::Ohos, &[("theme", "pixel")]), (0, names(&["mine", "theme"]), true), "its id there");
+    for platform in [Platform::Ios, Platform::Ohos] {
+        assert_eq!(restored(platform, &[("mint", "薄荷")]), (0, names(&["mine", "theme-ae506736"]), true));
+        let two = [("a", "薄荷"), ("theme-ae506736", "薄荷")];
+        assert_eq!(restored(platform, &two), (1, names(&["mine", "theme-ae506736"]), true), "two of one name");
+        assert_eq!(restored(platform, &[("mint", "mine")]), (0, names(&["mine"]), false), "replaced by its name");
+    }
 }
 
 #[test]

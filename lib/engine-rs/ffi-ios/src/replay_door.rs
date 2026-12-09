@@ -4,7 +4,7 @@
 #[cfg(not(feature = "replay"))]
 const ABSENT: &str = "! replay needs the replay feature\n";
 
-/// A [layer]'s (`engine`, `host`, `scene`) [script] over the files under [root]: its transcript.
+/// A [layer]'s (one of youmo_replay::CASES) [script] over the files under [root]: its transcript.
 #[uniffi::export]
 pub fn replay(layer: String, script: String, root: String) -> String {
     #[cfg(feature = "replay")]
@@ -20,7 +20,7 @@ pub fn replay(layer: String, script: String, root: String) -> String {
 #[uniffi::export]
 pub fn replay_check(root: String) -> String {
     #[cfg(feature = "replay")]
-    return youmo_replay::check(std::path::Path::new(&root));
+    return youmo_replay::check(std::path::Path::new(&root), Some(&youmo_replay::doors::NoDoors));
     #[cfg(not(feature = "replay"))]
     {
         let _ = root;

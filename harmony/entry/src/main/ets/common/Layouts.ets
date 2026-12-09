@@ -3,15 +3,17 @@
 // unit tests load it.
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import type { UserLayout } from 'libyoumo_ohos.so';
+import type { LayoutUse, UserLayout } from 'libyoumo_ohos.so';
 import { noFile } from './Files';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 
-// AppPrefs' keys; PINYIN_KEYBOARD's and ENGLISH_KEYBOARD's values Full, NineKeys (pinyin's) and Custom
+// AppPrefs' keys; the keyboards' values are KEYBOARDS' and Custom
 export const PINYIN_KEYBOARD = 'pinyin_keyboard';
 export const PINYIN_LAYOUT = 'pinyin_keyboard_layout';
+export const SHUANGPIN_KEYBOARD = 'shuangpin_keyboard';
+export const SHUANGPIN_LAYOUT = 'shuangpin_keyboard_layout';
 export const ENGLISH_KEYBOARD = 'english_keyboard';
 export const ENGLISH_LAYOUT = 'english_keyboard_layout';
 export const NUMBER_LAYOUT = 'number_keyboard_layout';
@@ -29,20 +31,27 @@ const MAX_ID = 32;
 const OFFERED_HEADER = '@1';
 
 // the input methods the HarmonyOS keyboard has that choose a keyboard, as OfferedLayouts stores them
-export const SLOTS: string[] = ['pinyin', 'english'];
-const SLOT_NAMES: Record<string, string> = { 'pinyin': '拼音', 'english': '英文' };
+export const SLOTS: string[] = ['pinyin', 'shuangpin', 'english'];
+const SLOT_NAMES: Record<string, string> = { 'pinyin': '拼音', 'shuangpin': '双拼', 'english': '英文' };
+const KEYBOARD_NAMES: Record<string, string> = { 'Keys18': '18 键', 'Keys14': '14 键', 'NineKeys': '九键' };
+// 双拼's scheme with a keyboard of its own: a layout chosen for 双拼 waits for another
+const OWN_KEYBOARD = 'Luan17';
 // the panels by family, and what a sentence calls each
 export const PANELS: string[] = ['number', 'symbols'];
 const PANEL_NAMES: Record<string, string> = { 'number': '数字键盘', 'symbols': '符号面板' };
 
 export type LayoutReader = (text: string) => UserLayout | null;
 
+// as a backup has them
+export const LAYOUTS_DIR = 'layouts';
+
 // the data directory's files
 export interface LayoutFiles {
   read(name: string): string;
   write(name: string, text: string): void;
   remove(name: string): void;
-  list(): string[];
+  // [dir]'s, itself when none is given; none where [dir] is not there
+  list(dir?: string): string[];
   // a file made and deleted; throws where the directory takes none
   probe(): void;
 }
@@ -51,6 +60,10 @@ export interface LayoutFiles {
 export interface LayoutChoice {
   pinyinKeyboard: string;
   pinyinLayout: string;
+  shuangpinKeyboard: string;
+  shuangpinLayout: string;
+  // 双拼's scheme, by the engine's name
+  readonly scheme: string;
   englishKeyboard: string;
   englishLayout: string;
   numberLayout: string;
@@ -69,7 +82,7 @@ export function layoutFile(id: string): string {
   if (!validId(id)) {
     throw new Error(`not a layout id: ${id}`);
   }
-  return `layout-${id}.xml`;
+  return `${LAYOUTS_DIR}/${id}.xml`;
 }
 
 // a file's layout, undefined in [layout] where it does not read: shown so, and only deleted
@@ -106,13 +119,14 @@ export class LayoutEntry {
 // every layout by name; throws while the directory cannot be listed, told apart from none
 export function layoutsIn(files: LayoutFiles, read: LayoutReader): LayoutEntry[] {
   const out: LayoutEntry[] = [];
-  files.list().forEach((name: string) => {
+  files.list(LAYOUTS_DIR).forEach((file: string) => {
+    const name = `${LAYOUTS_DIR}/${file}`;
     // this process writes them, and none is being written now
-    if (/^layout-.*\.xml\.tmp$/.test(name)) {
+    if (file.endsWith('.xml.tmp')) {
       files.remove(name);
       return;
     }
-    const id = /^layout-(.*)\.xml$/.exec(name)?.[1] ?? '';
+    const id = /^(.*)\.xml$/.exec(file)?.[1] ?? '';
     if (!validId(id)) {
       return;
     }
@@ -128,22 +142,32 @@ export function layoutsIn(files: LayoutFiles, read: LayoutReader): LayoutEntry[]
 }
 
 function keyboardOf(c: LayoutChoice, slot: string): string {
-  return slot === 'english' ? c.englishKeyboard : c.pinyinKeyboard;
+  return slot === 'english' ? c.englishKeyboard : slot === 'shuangpin' ? c.shuangpinKeyboard : c.pinyinKeyboard;
 }
 
 // the layout [slot] chose, '' for a keyboard of the app's
 export function layoutOf(c: LayoutChoice, slot: string): string {
-  return keyboardOf(c, slot) !== CUSTOM ? '' : slot === 'english' ? c.englishLayout : c.pinyinLayout;
+  return keyboardOf(c, slot) !== CUSTOM ? '' : slot === 'english' ? c.englishLayout :
+    slot === 'shuangpin' ? c.shuangpinLayout : c.pinyinLayout;
 }
 
-// ImKeyboards.usable, of what the HarmonyOS keyboard types with: no 14 or 18 keys, and English no nine keys
-export function usable(slot: string, l: UserLayout | undefined): boolean {
-  return l !== undefined && l.problems.length === 0 && (l.family === 'letters' || (l.family === 'nine' && slot === 'pinyin'));
+function waits(c: LayoutChoice, slot: string): boolean {
+  return slot === 'shuangpin' && c.scheme === OWN_KEYBOARD;
+}
+
+// as the engine's library judged it (ImKeyboards), for 双拼's scheme
+function useOf(c: LayoutChoice, slot: string, l: UserLayout | undefined): LayoutUse | undefined {
+  const uses = (l?.uses ?? []).filter((u: LayoutUse) => u.slot === slot);
+  return uses.find((u: LayoutUse) => u.scheme === c.scheme) ?? uses.find((u: LayoutUse) => u.scheme === '');
+}
+
+export function usable(c: LayoutChoice, slot: string, l: UserLayout | undefined): boolean {
+  return useOf(c, slot, l)?.usable ?? false;
 }
 
 // what is drawn in a layout's place where it cannot be, and stored once it is deleted
-export function baseOf(slot: string, l: UserLayout | undefined): string {
-  return slot === 'pinyin' && l?.basedOn === 'nine' ? NINE_KEYS : FULL;
+export function baseOf(c: LayoutChoice, slot: string, l: UserLayout | undefined): string {
+  return useOf(c, slot, l)?.back ?? FULL;
 }
 
 export function panelLayout(c: LayoutChoice, panel: string): string {
@@ -165,9 +189,13 @@ export class ChosenLayouts {
   private readonly kept: Map<string, LayoutEntry> = new Map();
   // of the files before this generation, for one that does not read now
   private readonly before: Map<string, LayoutEntry> = new Map();
-  nine: boolean = false;
-  // drawn in place of the app's board: pinyin's letters or nine keys, English's letters (a password's too), the panels'
+  // what each typed on, a layout of the user's as the app's keyboard it stands for
+  pinyinKeyboard: string = FULL;
+  shuangpinKeyboard: string = FULL;
+  englishKeyboard: string = FULL;
+  // drawn in place of the app's board: pinyin's, 双拼's, English's letters (a password's too), the panels'
   pinyin: LayoutEntry | undefined = undefined;
+  shuangpin: LayoutEntry | undefined = undefined;
   english: LayoutEntry | undefined = undefined;
   number: LayoutEntry | undefined = undefined;
   symbols: LayoutEntry | undefined = undefined;
@@ -183,21 +211,26 @@ export class ChosenLayouts {
       this.kept.clear();
       this.gen = gen;
     }
-    const was = [this.pinyin, this.english, this.number, this.symbols];
+    const was = [this.pinyin, this.shuangpin, this.english, this.number, this.symbols];
     const pinyin = this.entry(layoutOf(c, 'pinyin'), files);
-    this.pinyin = usable('pinyin', pinyin?.layout) ? pinyin : undefined;
-    this.nine = c.pinyinKeyboard === NINE_KEYS ||
-      (c.pinyinKeyboard === CUSTOM && (this.pinyin?.layout?.family === 'nine' ||
-        (this.pinyin === undefined && baseOf('pinyin', pinyin?.layout) === NINE_KEYS)));
+    this.pinyin = usable(c, 'pinyin', pinyin?.layout) ? pinyin : undefined;
+    const shuangpin = this.entry(layoutOf(c, 'shuangpin'), files);
+    this.shuangpin = usable(c, 'shuangpin', shuangpin?.layout) ? shuangpin : undefined;
     const english = this.entry(layoutOf(c, 'english'), files);
-    this.english = usable('english', english?.layout) ? english : undefined;
+    this.english = usable(c, 'english', english?.layout) ? english : undefined;
+    const typed = (slot: string, chosen: string, drawn: LayoutEntry | undefined, l: UserLayout | undefined): string =>
+      chosen !== CUSTOM ? chosen : drawn?.layout?.typedAs ?? baseOf(c, slot, l);
+    this.pinyinKeyboard = typed('pinyin', c.pinyinKeyboard, this.pinyin, pinyin?.layout);
+    this.shuangpinKeyboard = typed('shuangpin', c.shuangpinKeyboard, this.shuangpin, shuangpin?.layout);
+    this.englishKeyboard = typed('english', c.englishKeyboard, this.english, english?.layout);
     const panel = (p: string): LayoutEntry | undefined => {
       const e = this.entry(panelLayout(c, p), files);
       return panelDraws(p, e?.layout) ? e : undefined;
     };
     this.number = panel('number');
     this.symbols = panel('symbols');
-    return [this.pinyin, this.english, this.number, this.symbols].some((e: LayoutEntry | undefined, i: number) => e !== was[i]);
+    return [this.pinyin, this.shuangpin, this.english, this.number, this.symbols]
+      .some((e: LayoutEntry | undefined, i: number) => e !== was[i]);
   }
 
   private entry(id: string, files: LayoutFiles): LayoutEntry | undefined {
@@ -224,16 +257,27 @@ export class ChosenLayouts {
     }
   }
 
-  // the one drawn for [board] ('Text', 'Nine', 'Number', 'Symbol'); [english]: typed as English, or keys typing themselves
-  drawn(board: string, english: boolean): LayoutEntry | undefined {
+  get nine(): boolean {
+    return this.pinyinKeyboard === NINE_KEYS;
+  }
+
+  // pinyin's layout's own groups of the letters, for the engine; none where it types as the app's
+  get ownKeys(): string[] {
+    return this.pinyin?.layout?.ownKeys ?? [];
+  }
+
+  // the one drawn for [board] (shownBoard's), [slot]'s input method typed with; '' for one that takes none
+  drawn(board: string, slot: string): LayoutEntry | undefined {
     if (board === 'Number') {
       return this.number;
     }
     if (board === 'Symbol') {
       return this.symbols;
     }
-    const letters = english ? this.english : this.pinyin;
-    return letters?.layout?.family === (board === 'Nine' ? 'nine' : 'letters') ? letters : undefined;
+    const letters = slot === 'english' ? this.english : slot === 'shuangpin' ? this.shuangpin : slot === 'pinyin' ? this.pinyin : undefined;
+    const family = board === 'Text' ? 'letters' : board.endsWith('Nine') ? 'nine' : /^(Pinyin|Shuangpin)1[48]$/.test(board) ? 'grouped' : '';
+    // the zhuyin keys are no layout's
+    return board !== 'ZhuyinNine' && letters?.layout?.family === family ? letters : undefined;
   }
 }
 
@@ -292,20 +336,22 @@ export class Offered {
 // the layouts [slot]'s keyboard choice lists: turned on for it, or its current one
 export function listedFor(c: LayoutChoice, slot: string, all: LayoutEntry[]): LayoutEntry[] {
   const on = Offered.of(c).ids(slot);
-  return all.filter((e: LayoutEntry) => e.id === layoutOf(c, slot) || (on.includes(e.id) && usable(slot, e.layout)));
+  return waits(c, slot) ? [] :
+    all.filter((e: LayoutEntry) => e.id === layoutOf(c, slot) || (on.includes(e.id) && usable(c, slot, e.layout)));
 }
 
 // 用在：… under its card, and 用在…'s ticks
 export function usedBy(c: LayoutChoice, id: string, l: UserLayout | undefined): string[] {
   const offered = Offered.of(c);
-  return SLOTS.filter((s: string) => layoutOf(c, s) === id || (offered.ids(s).includes(id) && usable(s, l)));
+  return SLOTS.filter((s: string) => layoutOf(c, s) === id || (offered.ids(s).includes(id) && usable(c, s, l)));
 }
 
 export function keyboardPuts(slot: string, keyboard: string, id: string): LayoutWrite[] {
-  const english = slot === 'english';
+  const keys = slot === 'english' ? [ENGLISH_LAYOUT, ENGLISH_KEYBOARD] :
+    slot === 'shuangpin' ? [SHUANGPIN_LAYOUT, SHUANGPIN_KEYBOARD] : [PINYIN_LAYOUT, PINYIN_KEYBOARD];
   // the layout first: 'Custom' is never there without it
-  const layout: LayoutWrite[] = keyboard === CUSTOM ? [[english ? ENGLISH_LAYOUT : PINYIN_LAYOUT, id]] : [];
-  return layout.concat([[english ? ENGLISH_KEYBOARD : PINYIN_KEYBOARD, keyboard]]);
+  const layout: LayoutWrite[] = keyboard === CUSTOM ? [[keys[0], id]] : [];
+  return layout.concat([[keys[1], keyboard]]);
 }
 
 // 用在… confirmed for [l] over [asked] with [ticked] on: one ticked anew is on and used, one left ticked stays as it is,
@@ -323,7 +369,7 @@ export function afterTicks(c: LayoutChoice, l: UserLayout, asked: string[], tick
     if (on && !was) {
       out.push(...keyboardPuts(slot, CUSTOM, l.id));
     } else if (!on && was && layoutOf(c, slot) === l.id) {
-      out.push(...keyboardPuts(slot, baseOf(slot, l), ''));
+      out.push(...keyboardPuts(slot, baseOf(c, slot, l), ''));
     }
   });
   return [[LAYOUTS_OFFERED, offered.text()] as LayoutWrite].concat(out);
@@ -332,15 +378,23 @@ export function afterTicks(c: LayoutChoice, l: UserLayout, asked: string[], tick
 // the input methods on layout [id] that go back to a keyboard of the app's: all once it is deleted ([by] undefined), or
 // those that cannot type on [by] replacing it
 export function goingBack(c: LayoutChoice, id: string, by: UserLayout | undefined): string[] {
-  return SLOTS.filter((s: string) => layoutOf(c, s) === id && !usable(s, by));
+  return SLOTS.filter((s: string) => layoutOf(c, s) === id && !usable(c, s, by) && (by === undefined || !waits(c, s)));
 }
 
 // [was]: the layout as it was, for its base
 export function afterDelete(c: LayoutChoice, id: string, was: UserLayout | undefined): LayoutWrite[] {
   const out: LayoutWrite[] = [];
-  goingBack(c, id, undefined).forEach((s: string) => out.push(...keyboardPuts(s, baseOf(s, was), '')));
+  goingBack(c, id, undefined).forEach((s: string) => out.push(...keyboardPuts(s, baseOf(c, s, was), '')));
   PANELS.filter((p: string) => panelLayout(c, p) === id).forEach((p: string) => out.push(panelPut(p, '')));
   return out.concat([[LAYOUTS_OFFERED, Offered.of(c).without(id)]]);
+}
+
+// 双拼's scheme chosen, [c] with it: a layout it cannot type on goes back to its base, stored so that it stays there after
+// another scheme; one not drawn is left
+export function afterScheme(c: LayoutChoice, all: LayoutEntry[]): LayoutWrite[] {
+  const l = all.find((e: LayoutEntry) => e.id === layoutOf(c, 'shuangpin'))?.layout;
+  return l === undefined || l.problems.length > 0 || goingBack(c, l.id, l).indexOf('shuangpin') < 0 ? [] :
+    keyboardPuts('shuangpin', baseOf(c, 'shuangpin', l), '');
 }
 
 // the panels on the layout [by] replaces that it is no board of
@@ -351,7 +405,7 @@ function panelsLeft(c: LayoutChoice, by: UserLayout): string[] {
 // once [l] is saved over a layout of its id, or ([anew]) under an id that was left on
 export function afterSave(c: LayoutChoice, l: UserLayout, anew: boolean): LayoutWrite[] {
   const out: LayoutWrite[] = [];
-  goingBack(c, l.id, l).forEach((s: string) => out.push(...keyboardPuts(s, baseOf(s, l), '')));
+  goingBack(c, l.id, l).forEach((s: string) => out.push(...keyboardPuts(s, baseOf(c, s, l), '')));
   panelsLeft(c, l).forEach((p: string) => out.push(panelPut(p, '')));
   return anew ? out.concat([[LAYOUTS_OFFERED, Offered.of(c).without(l.id)]]) : out;
 }
@@ -365,15 +419,15 @@ export function panelName(panel: string): string {
 }
 
 // 「双拼换回 18 键」
-function backSaid(slots: string[], l: UserLayout | undefined): string {
-  return slots.map((s: string) => `${SLOT_NAMES[s]}换回 ${baseOf(s, l) === NINE_KEYS ? '九键' : '全键盘'}`).join('、');
+function backSaid(c: LayoutChoice, slots: string[], l: UserLayout | undefined): string {
+  return slots.map((s: string) => `${SLOT_NAMES[s]}换回 ${KEYBOARD_NAMES[baseOf(c, s, l)] ?? '全键盘'}`).join('、');
 }
 
 export function replacedSaid(c: LayoutChoice, by: UserLayout): string {
   const back = goingBack(c, by.id, by);
   const panels = panelsLeft(c, by).map(panelName);
   return back.length + panels.length === 0 ? '' : `这一版${[slotNames(back)].concat(panels).filter((n: string) => n.length > 0).join('、')}用不了，` +
-    `导入后${[backSaid(back, by)].concat(panels.map((p: string) => `${p}换回内置的`)).filter((n: string) => n.length > 0).join('、')}。`;
+    `导入后${[backSaid(c, back, by)].concat(panels.map((p: string) => `${p}换回内置的`)).filter((n: string) => n.length > 0).join('、')}。`;
 }
 
 export function deleteAsked(c: LayoutChoice, e: LayoutEntry): string {
@@ -383,7 +437,7 @@ export function deleteAsked(c: LayoutChoice, e: LayoutEntry): string {
   }
   const users = goingBack(c, e.id, undefined);
   return users.length === 0 ? `删除「${e.name}」吗？` :
-    `删除「${e.name}」吗？${slotNames(users)}正在用它，删掉后${backSaid(users, e.layout)}。`;
+    `删除「${e.name}」吗？${slotNames(users)}正在用它，删掉后${backSaid(c, users, e.layout)}。`;
 }
 
 // the panel a layout is listed under: its family's; one that does not read at all, the one that chose it
@@ -404,7 +458,7 @@ export function usedSaid(c: LayoutChoice, e: LayoutEntry): string {
 
 /** Said after a layout one of [slots] chose that is not drawn: the app's keyboard is, in its place. */
 export function drawnSaid(c: LayoutChoice, slots: string[], e: LayoutEntry): string {
-  return slots.some((s: string) => layoutOf(c, s) === e.id && !usable(s, e.layout)) ?
+  return slots.some((s: string) => layoutOf(c, s) === e.id && !usable(c, s, e.layout) && !waits(c, s)) ?
     `（${e.waits ? '暂时读不出' : '这个版本读不了'}，暂用内置的）` : '';
 }
 

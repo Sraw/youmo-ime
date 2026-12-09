@@ -261,6 +261,7 @@ const PRESSED = 0;
 
 export class KeyNode {
   id: string = '';
+  copy: number = 0;
   kind: string = '';
   role: string | undefined = undefined;
   bounds: Box = new Box(0, 0, 0, 0);
@@ -275,6 +276,8 @@ export class KeyNode {
   shortcut: string | undefined = undefined;
   popupFrom: string | undefined = undefined;
   popupItems: string[] = [];
+  // a key of several letters': theirs
+  letters: string = '';
 
   /** The face drawn for the key's states, pressed or not. */
   ops(pressed: boolean): Op[] {
@@ -560,7 +563,7 @@ export class SceneBytes {
   private key(): KeyNode {
     const k = new KeyNode();
     k.id = this.str();
-    this.i32(); // copy
+    k.copy = this.i32();
     k.kind = this.str();
     k.role = this.optStr();
     this.shape(); // shape
@@ -599,7 +602,7 @@ export class SceneBytes {
     if (this.u8() !== 0) { // letters
       const n = this.i32();
       for (let i = 0; i < n; i++) {
-        this.str();
+        k.letters += this.str();
       }
     }
     this.bool(); // lean

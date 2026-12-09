@@ -160,6 +160,29 @@ class ImportedWordsTest {
         assertTrue(live.contains("text=鲸喵") && live.contains("text=汪小明"))
     }
 
+    // a log past the size is folded at an opening only when there is something new to fold (Rust's learn_folds)
+    @Test
+    fun anOpeningFoldsOnlyWhatIsNew() {
+        val later = ArrayList<Runnable>()
+        fun opened() = LearnLog(file(), clock, background = { later += it }, compactAt = 64, foldDaily = false).also { it.open() }
+        val many = List(50) { Incoming("鲸园$it", "jing yuan") }
+        opened().use { log ->
+            log.addEnglish("youmo", true)
+            log.imports(ImportedWords.plan(1, "a.txt", 20000, many) { _, _ -> false })
+        }
+        later.clear()
+        opened().close()
+        assertEquals(0, later.size)
+        val live = LearnLog.replay(file().read()).imports.rows()
+        clock.at += 2 * 86_400_000L
+        opened().close()
+        assertEquals(1, later.size)
+        assertEquals(live, LearnLog.replay(file().read()).imports.rows())
+        later.clear()
+        opened().close()
+        assertEquals(0, later.size)
+    }
+
     // an import's records have no minute: they fold with what is before them, a tail of them alone too
     @Test
     fun aTailOfImportsAloneFolds() {

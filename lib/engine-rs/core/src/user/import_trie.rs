@@ -51,56 +51,44 @@ impl ImportTrie {
     fn build(&mut self, imports: &ImportedWords) {
         let length = |p: i32| imports.syllables(p as usize).len();
         let syllable = |p: i32, at: usize| imports.syllables(p as usize)[at];
-        let mut syllables = 1;
-        for &p in &self.sorted {
-            syllables += length(p);
-        }
-        let mut first_child_of = vec![0; syllables];
-        let mut child_counts = vec![0; syllables];
-        let mut syllable_of = vec![0; syllables];
-        let mut word_from = vec![0; syllables];
-        let mut word_counts = vec![0; syllables];
-        let mut lo = vec![0usize; syllables];
-        let mut hi = vec![0usize; syllables];
-        let mut depth_of = vec![0usize; syllables];
-        let mut nodes = 1;
-        hi[0] = self.sorted.len();
+        self.syllable_of.push(0);
+        // each node's words in `sorted`, and its depth; grown with the nodes: room for every syllable was 13 MB
+        let mut runs: Vec<(u32, u32, u32)> = vec![(0, self.sorted.len() as u32, 0)];
         let mut node = 0;
-        while node < nodes {
-            let depth = depth_of[node];
-            let mut i = lo[node];
-            while i < hi[node] && length(self.sorted[i]) == depth {
+        while node < runs.len() {
+            let (lo, hi, depth) = runs[node];
+            let (lo, hi) = (lo as usize, hi as usize);
+            let mut i = lo;
+            while i < hi && length(self.sorted[i]) == depth as usize {
                 i += 1;
             }
-            word_from[node] = lo[node] as i32;
-            word_counts[node] = (i - lo[node]) as i32;
-            first_child_of[node] = nodes as i32;
-            while i < hi[node] {
-                let s = syllable(self.sorted[i], depth);
+            self.word_from.push(lo as i32);
+            self.word_counts.push((i - lo) as i32);
+            let first_child = runs.len();
+            self.first_child_of.push(first_child as i32);
+            while i < hi {
+                let s = syllable(self.sorted[i], depth as usize);
                 let mut j = i;
-                while j < hi[node] && syllable(self.sorted[j], depth) == s {
+                while j < hi && syllable(self.sorted[j], depth as usize) == s {
                     j += 1;
                 }
-                syllable_of[nodes] = s;
-                lo[nodes] = i;
-                hi[nodes] = j;
-                depth_of[nodes] = depth + 1;
-                nodes += 1;
+                self.syllable_of.push(s);
+                runs.push((i as u32, j as u32, depth + 1));
                 i = j;
             }
-            child_counts[node] = nodes as i32 - first_child_of[node];
+            self.child_counts.push((runs.len() - first_child) as i32);
             node += 1;
         }
-        // sized for every syllable, used only up to `nodes`: give the rest back, as Kotlin's copyOf does
-        for v in [&mut first_child_of, &mut child_counts, &mut syllable_of, &mut word_from, &mut word_counts] {
-            v.truncate(nodes);
+        drop(runs);
+        for v in [
+            &mut self.first_child_of,
+            &mut self.child_counts,
+            &mut self.syllable_of,
+            &mut self.word_from,
+            &mut self.word_counts,
+        ] {
             v.shrink_to_fit();
         }
-        self.first_child_of = first_child_of;
-        self.child_counts = child_counts;
-        self.syllable_of = syllable_of;
-        self.word_from = word_from;
-        self.word_counts = word_counts;
     }
 }
 

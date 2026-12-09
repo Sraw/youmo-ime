@@ -43,7 +43,9 @@ class BackupControl(
 ) : LearningOps.Backups {
     fun run(op: BackupOp): BackupResult = try {
         when (op) {
-            BackupOp.Kept -> BackupResult(backups = backups.list(), canRevert = backups.hasBeforeRestore())
+            BackupOp.Kept -> backups.hasBeforeRestore().let { can ->
+                BackupResult(backups = backups.list(), canRevert = can, revertTime = if (can) backups.beforeRestoreTime() ?: 0L else null)
+            }
             is BackupOp.Delete -> BackupResult(ok = backups.delete(op.name))
             is BackupOp.Peek -> peek(op.bytes)
             is BackupOp.Restore -> BackupResult(head = restore(op.bytes))

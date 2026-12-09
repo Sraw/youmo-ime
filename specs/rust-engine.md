@@ -237,6 +237,21 @@ into the Kotlin user words on every lookup, and go once the user words move.
    backups, every `BackupOp`, restores of this and other installs' backups (an older build's, a later build's, a bare
    log, an export, garbled and torn ones), 退回恢复前, clears, restore stashes taken or resumed, install ids and the
    lexicon page's lists; after each act the log's length and CRC, the state, the lists and every file with its CRC.
+   Where Rust differs on purpose, not in those scripts (the user's words kept where the disk or a read failed, and
+   Kotlin has none of these): a restore or 退回恢复前 the disk took only part of leaves `before-restore.unsaved` by
+   the copy, so trying again keeps the first try's copy while nothing is typed, and the mark goes once the rest is on
+   the disk (a commit's check, `BackupResult.pending` the one answer pages go by); a 退回恢复前 writes its plan first
+   (`before-restore.revert`, the lists, voice marks and addresses it started from: it changes only what they and the
+   copy differ by, so a word or mark changed since stays as it is, but a word it removes added again by hand is
+   removed again at each doing while any list is still unsaved, and iOS's pages do it at each op) and marks its
+   record's step done by deleting the mark, so the engine opened next finishes one left unsaved from the disk before
+   anything is typed, or gives it up (deleting alone) where its plan or copy does not read; a restore waits till it is
+   saved, which after the disk was full needs a write of the record (a commit) or the next start; no copy, restore,
+   退回恢复前 or
+   automatic backup while the record or a word list did not read; `Saving.whole` counts the lists, and
+   `Saving.rewrites` is false for a record found damaged this run or a list that did not read; 清空学到的 and 全部清空
+   are made of memory, so of a damaged record too; `RemoveItems`, `RemoveWords` and `dropImport` the disk refuses are
+   not done (`Failed`, none). `a_restore_not_all_saved_keeps_its_first_copy_only_till_typed_or_saved` holds the mark.
    Sessions (`parity/session/`, `SessionParityTest`): scripts of `Action`s in `SessionDump`'s format over
    `fixture.data`, learning into an in-memory log under a made-up clock, with the session's own clock set by the
    script: sentences typed key by key and picked by digit, space and tap, pages, backspaces, the cursor moved,
@@ -645,10 +660,35 @@ per line.
   `Opener`), conversions only. `ios/tools/build.sh` builds the XCFramework, the Swift and the Xcode project (xcodegen,
   `ios/project.yml`). Its `replay` feature (never in the app's libraries) carries youmo-replay: `ios/tools/replay.sh` runs
   `replayCheck` from Swift on this Mac.
+  `methods_door.rs` has the user's input methods (`InputMethods`), each one's keyboard, the tap's place and the words to
+  remember. `editing.rs` (through `field_door.rs`) is the field behind `UITextDocumentProxy`: what the engine may delete
+  there, and English's word, typed into the field letter by letter; its rules are at the top of the file, held by the
+  random fields of `editing/typed_fields.rs` and `editing/typed_words.rs` (`YOUMO_FIELD_RUNS=<n>` for more).
+  The keyboard's panels (`ios/Keyboard/Panels`: emoji, the whole list of candidates,
+  a held candidate's menu, the idle bar, the clipboard) are laid by `KeyboardPanels`; `menu_door.rs` and `panels_door.rs` hand them the
+  typist's and the board crate's rules, and the keys' words for VoiceOver. A panel with keys is a board of the scene's:
+  `panel_layout` gives the shared layout a slot for its view.
+- `board`'s `letter_board`: what the keys of the 14 and 18 keys, the nine keys (pinyin, 双拼, English) and the two zhuyin
+  keyboards send, for the platforms past Android; `parity/keys/letter-board.tsv` holds each press, and the app's
+  `LetterBoardParityTest` holds Android's keyboards to the same file. HarmonyOS asks it through `ffi-ohos`'s `boards`.
+- The keys' touches past Android are one state machine, `board::key_touches::Touches` (scripted fingers in its tests), with
+  `popup_open` for the open long press: HarmonyOS's `ffi-ohos/touch_door.rs` and iOS's `ffi-ios/touch_door.rs` are its doors.
+  One call per touch event; it answers the time to wake it, and what there is to do is fetched only where there is something.
+  A platform names the commands it does (`DONE`): a swipe of any other does nothing, and `key_slots` draws no mark for
+  it. iOS's `KeyFingers` hands UIKit's fingers to it, `SceneTouches` shows and does the answers, `FieldGestures` is what
+  the space's slide, ⌫'s swipes and the commands do through a document proxy; `ffi-ios/clears.rs` keeps 清除's text for
+  恢复.
 - `ffi-ohos` (`youmo-engine-ohos`, `libyoumo_ohos.so`): the same for HarmonyOS through N-API (`Opener`, `Engine`),
   conversions and the hilog `Sink` only, compiled for the ohos target alone; `packs` imports the text pack into the data
-  group and tells the keyboard whether the one there works (`packState`). `harmony/tools/build-so.sh` builds it into
+  group and tells the keyboard whether the one there works (`packState`).
+  `harmony/tools/build-so.sh` builds it into
   the ArkTS project `harmony/` (its README).
+- `kept` (`youmo-kept`): the quick phrases (`phrases`, Android's files) and the clipboard's items (`clips`) where the app
+  and the keyboard are two processes, for `ffi-ios` and `ffi-ohos` (their `kept_door`s): one lock file a directory, held
+  for a change alone on iOS, nothing written over what did not read. A restore leaves a backup's favourites beside the
+  clips (`TO_MERGE`); the next read takes them in under the lock, the newest first while there is room (2 MB of text on
+  iOS), and counts those left out for the app's page. `panel`: 快速输入 opened with the files as they are,
+  the clipboard's 切词 and search by the engine's words and readings.
 - The backup in all three bindings is one source, `backup/door/`: `door.rs` (the types and `Door`, conversions only)
   compiled into each, `uniffi.rs` (`Backups` for Kotlin and Swift) into `ffi` and `ffi-ios`; `ffi-ohos/src/backups.rs` is
   ArkTS's. Each runs the same turn (a restore killed before the platform's steps, done at the next start, written
@@ -665,11 +705,17 @@ per line.
   JVM tests type on it (`-Pyoumo.engine=kotlin` for Kotlin's in `tinyEngineSide`); `EngineBridge` makes it through
   `RustEngineSetup` under Robolectric too, with JNA's doors alone (`jni` off: a library file's JNI natives bind in one class
   loader a JVM, and Robolectric has one a sandbox; `RustEditing`, which holds no engine, runs there on a copy of the file).
-- `replay` (`youmo-replay`): the dump scripts of three layers replayed from a library — `engine` (EngineDump), `host`
-  (HostDump, the app's module files around a `HostCore`), `scene` (`> shot <facade/shots.json shot>` → SceneText) — so
+- `replay` (`youmo-replay`): the scripts of six layers replayed from a library — `engine` (EngineDump), `host`
+  (HostDump, the app's module files around a `HostCore`), `scene` (`> shot <facade/shots.json shot>` → SceneText), and the board crate's `editing`, `touch` and `bar` (`parity/editing`,
+  `touch`, `bar`, some of `keys` and `panels`; they are not in `cargo test -p youmo-board`) — so
   every binding's test build runs the same ones. `check(root)` runs every case against its golden file (`parity/engine`,
-  `parity/host`, keyboard-scene's snapshots) and reports a line a case with its FNV-64 and a last line
-  `replay <n> cases, <m> failed`; a platform's test asserts 0. `root` is laid out as the repository (`FILES` lists what
+  `parity/host` and the board's, keyboard-scene's snapshots) and reports a line a case with its FNV-64 and a last line
+  `replay <n> cases, <m> failed`; a platform's test asserts 0. Beside the core's cases it plays the binding's own doors
+  (`doors`: `editing`, `pairs`, `touch`, `bar`), whose answers are Android's: `parity/doors` (recorded by `RustReplayTest`
+  from Kotlin's session), the app's `.board` recordings and its candidate frames. A binding answers through
+  `Doors::play`; one it lacks is reported `NOT CONNECTED` and named in the last line, which the platform's test asserts
+  whole. HarmonyOS plays `editing`, `pairs` and `touch` (`ffi-ohos/src/replay_doors.rs`), iOS none yet; Android's are called from Kotlin and
+  held there (`RustReplayTest`, `BoardReplayTest`, `CandidateFramesParityTest`). `root` is laid out as the repository (`FILES` lists what
   it reads, for a device without a checkout). Where it runs: `cargo test` (CI's x86_64 core job and the arm64 one), the
   JVM's `RustReplayTest` (`verifyCore`), Swift's `ios/tools/replay.sh` (CI's `swift_replay.yml` on a hosted Mac, when what
   the replay reads changes); HarmonyOS's N-API has no host build, so its replay is checked on an emulator or phone, not in CI.

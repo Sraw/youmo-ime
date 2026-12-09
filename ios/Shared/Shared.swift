@@ -49,12 +49,31 @@ enum Shared {
     /// A Debug build's theme from the App Group's test-themes, picked by the UI tests (`-testTheme picture`).
     static let testThemeKey = "testTheme"
 
+    /// A Debug keyboard ends itself as it begins to draw a user's theme (`-testThemeEnds YES`).
+    static let testThemeEndsKey = "testThemeEnds"
+
+    /// As it begins to draw a user's layout (`-testLayoutEnds YES`).
+    static let testLayoutEndsKey = "testLayoutEnds"
+
+    /// A Debug keyboard's MB left before its limit once the large model is loaded (`-testMemoryLeftMB 1`).
+    static let testMemoryLeftKey = "testMemoryLeftMB"
+
     /// `Full` (the 26 keys) or `NineKeys`.
     static let pinyinKeyboardKey = "pinyin_keyboard"
 
     static var nineKeys: Bool {
         settings?.string(forKey: pinyinKeyboardKey) == "NineKeys"
     }
+
+    /// Shift on at a sentence's start in English, a Bool; on where not set.
+    static let englishAutoCapsKey = "english_auto_caps"
+
+    static var englishAutoCaps: Bool { settings?.object(forKey: englishAutoCapsKey) as? Bool ?? true }
+
+    static var inputMethods: [String] { InputMethod.list(settings?.string(forKey: InputMethod.listKey)) }
+
+    /// A Debug keyboard's switch to the system's next keyboard, as a phone with a home button has it (`-testSwitchKey YES`).
+    static let testSwitchKey = "testSwitchKey"
 
     /// Where what the keyboard learns is kept (`learn.log` and the rest, as on Android), with `engine.lock` beside
     /// it: one process at a time opens an engine on it (the Rust typist takes the lock).
@@ -81,6 +100,13 @@ enum Shared {
 
     /// Posted on the main thread, in this process's NotificationCenter, whenever the app imported or deleted the pack.
     static var packChangedNote: Notification.Name { forwarded(packName) }
+
+    private static var themeName: String { "\(group).theme-changed" }
+
+    /// The app changed the theme the keyboard draws, its files or the settings that name it.
+    static func themeChanged() { post(themeName) }
+
+    static var themeChangedNote: Notification.Name { forwarded(themeName) }
 
     private static func post(_ name: String) {
         CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName(name as CFString),

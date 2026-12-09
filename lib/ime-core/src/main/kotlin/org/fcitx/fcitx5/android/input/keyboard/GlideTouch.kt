@@ -161,6 +161,12 @@ class GlideTouch(private val downKeys: Float = GlideGesture.DOWN) {
         }
     }
 
+    /** The touch the keys' to its lift: nothing more kept. */
+    fun giveUp(): Route {
+        reset()
+        return Route.KEYS
+    }
+
     fun missing(): Route = if (gliding) Route.GLIDE else Route.KEYS
 
     fun pointerUp(pointerId: Int, x: Float, y: Float): Route {

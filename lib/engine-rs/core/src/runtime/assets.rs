@@ -224,7 +224,7 @@ pub struct EngineAssets<'d> {
     shelf: Option<super::shelf::Shelf<'d>>,
     emoji: OnceCell<EmojiData>,
     chaizi: OnceCell<Chaizi>,
-    char_readings: OnceCell<HashMap<String, String>>,
+    char_readings: OnceCell<PartReadings>,
     readings: OnceCell<CandidateReadings<'d>>,
     char_levels: OnceCell<Option<Bytes>>,
     models: Rc<Lazy<'d, crate::rerank::SentenceModel<'d>>>,
@@ -504,9 +504,9 @@ impl<'d> EngineAssets<'d> {
     }
 
     // `readOr`: [read], or [fallback] with the error told
-    fn read_or<T>(&self, name: &str, message: &str, fallback: T, read: impl FnOnce(&str) -> T) -> T {
+    fn read_or<T>(&self, name: &str, message: &str, fallback: T, read: impl FnOnce(Bytes) -> T) -> T {
         match self.blobs.load(name) {
-            Ok(bytes) => read(&String::from_utf8_lossy(&bytes)),
+            Ok(bytes) => read(bytes),
             Err(e) => {
                 (self.on_error)(io::Error::new(e.kind(), format!("cannot read {name}: {message}")));
                 fallback
@@ -516,19 +516,19 @@ impl<'d> EngineAssets<'d> {
 
     fn emoji(&self) -> &EmojiData {
         self.emoji
-            .get_or_init(|| self.read_or(files::EMOJI_DATA, "no emoji candidates", EmojiData::empty(), EmojiData::read))
+            .get_or_init(|| self.read_or(files::EMOJI_DATA, "no emoji candidates", EmojiData::empty(), EmojiData::open))
     }
 
     /// `emojiOf`: leaving out those the phone cannot draw.
     pub fn emoji_of(&self, word: &str) -> Vec<String> {
         let mut shown = self.emoji_shown.borrow_mut();
         let all = self.emoji().of(word);
-        all.iter().filter(|e| *shown.entry((*e).clone()).or_insert_with(|| (self.emoji_shows)(e))).cloned().collect()
+        all.into_iter().filter(|e| *shown.entry(e.clone()).or_insert_with(|| (self.emoji_shows)(e))).collect()
     }
 
     fn chaizi(&self) -> &Chaizi {
         self.chaizi.get_or_init(|| {
-            self.read_or(files::CHAIZI_DATA, "no characters by their parts", Chaizi::empty(), Chaizi::read)
+            self.read_or(files::CHAIZI_DATA, "no characters by their parts", Chaizi::empty(), Chaizi::open)
         })
     }
 
@@ -538,16 +538,16 @@ impl<'d> EngineAssets<'d> {
 
     /// `chaiziOf`: leaving out those the phone cannot draw, each with its reading hint.
     pub fn chaizi_of(&self, letters: &str) -> Vec<(String, String)> {
-        let found = self.chaizi().of(letters).to_vec();
+        let found = self.chaizi().of(letters);
         found.into_iter().filter(|c| self.shows(c)).map(|c| (c.clone(), self.char_reading(&c))).collect()
     }
 
-    /// `keyedParts`: a grouped keyboard's 拆字 table, by its tag and 双拼 scheme, built at first need.
     /// `chaiziChars`: every character the parts give.
     pub fn chaizi_chars(&self) -> Vec<String> {
-        self.chaizi().spellings().values().flatten().cloned().collect()
+        self.chaizi().spellings().flat_map(|(_, chars)| chars.map(str::to_string)).collect()
     }
 
+    /// `keyedParts`: a grouped keyboard's 拆字 table, by its tag and 双拼 scheme, built at first need.
     pub fn keyed_parts(
         &self,
         letters: &NineKeyLetters,
@@ -558,8 +558,7 @@ impl<'d> EngineAssets<'d> {
             return p.clone();
         }
         let weights = KeyedParts::weights(self.pinyin);
-        let weight = |c: &str| weights.get(c).copied().unwrap_or(f32::NEG_INFINITY);
-        let made = Rc::new(KeyedParts::of(self.chaizi(), letters, scheme, &weight));
+        let made = Rc::new(KeyedParts::of(self.chaizi(), letters, scheme, &|c| weights.of(c)));
         self.keyed_parts.borrow_mut().insert(key, made.clone());
         made
     }
@@ -576,10 +575,9 @@ impl<'d> EngineAssets<'d> {
 
     /// `charReading`: a character's readings, likeliest first, `/` between, for part hints.
     pub fn char_reading(&self, c: &str) -> String {
-        self.char_readings.get_or_init(|| char_readings(self.pinyin)).get(c).cloned().unwrap_or_default()
+        self.char_readings.get_or_init(|| PartReadings::new(self.pinyin)).of(c)
     }
 
-    /// `candidateReadings`, the factory's: made at first ask.
     /// `charLevels`: 生僻字屏蔽's groups; None (told once) if unreadable, which turns blocking off rather than guess.
     pub fn char_levels(&self) -> Option<crate::data::CharLevels<'_>> {
         let bytes = self.char_levels.get_or_init(|| {
@@ -597,6 +595,7 @@ impl<'d> EngineAssets<'d> {
         bytes.as_deref().and_then(|b| crate::data::CharLevels::reopen(b).ok())
     }
 
+    /// `candidateReadings`, the factory's: made at first ask.
     pub fn candidate_readings(&self) -> &CandidateReadings<'d> {
         let (data, index) = (self.pinyin, self.index);
         self.readings.get_or_init(|| {
@@ -615,35 +614,142 @@ fn scheme_name(s: &'static ShuangpinScheme) -> &'static str {
         .unwrap_or("")
 }
 
-// `charReadings`: single characters' readings by weight, likeliest first (stable among equals), at most three
-fn char_readings(data: &PinyinData) -> HashMap<String, String> {
-    let (dictionary, vocabulary) = (&data.dictionary, &data.vocabulary);
-    let mut readings: HashMap<String, Vec<(f32, &'static str)>> = HashMap::new();
-    let first = dictionary.first_child(PinyinDictionary::ROOT);
-    for node in first..first + dictionary.child_count(PinyinDictionary::ROOT) {
-        for i in 0..dictionary.word_count(node) {
-            let word = dictionary.word(node, i);
-            if vocabulary.length(word as usize) != 1 {
-                continue;
-            }
-            readings
-                .entry(vocabulary.word(word as usize))
-                .or_default()
-                .push((dictionary.weight(node, i), syllables().spelling(dictionary.syllable(node))));
-        }
-    }
-    readings
-        .into_iter()
-        .map(|(c, mut r)| {
-            r.sort_by(|a, b| crate::phrase::java_compare(b.0, a.0));
-            let mut seen: Vec<&str> = Vec::new();
-            for (_, s) in r {
-                if !seen.contains(&s) {
-                    seen.push(s);
+/// `charReadings`: single characters' readings by weight, likeliest first (stable among equals), at most three. Flat
+/// arrays, as a map of strings over the 27,000 characters took several MB of an iOS keyboard's 48.
+struct PartReadings {
+    // sorted code points and each one's syllables, NO_SYLLABLE past its last
+    chars: Vec<u32>,
+    syllables: Vec<[u16; MAX_READINGS]>,
+}
+
+const NO_SYLLABLE: u16 = u16::MAX;
+
+impl PartReadings {
+    fn new(data: &PinyinData) -> Self {
+        let (dictionary, vocabulary) = (&data.dictionary, &data.vocabulary);
+        let first = dictionary.first_child(PinyinDictionary::ROOT);
+        let nodes = first..first + dictionary.child_count(PinyinDictionary::ROOT);
+        let singles = || {
+            nodes.clone().flat_map(|node| (0..dictionary.word_count(node)).map(move |i| (node, i))).filter_map(
+                |(node, i)| {
+                    let word = dictionary.word(node, i) as usize;
+                    (vocabulary.length(word) == 1).then(|| (vocabulary.char_at(word, 0), node, i))
+                },
+            )
+        };
+        // counted first: a list grown by doubling leaves its smaller copies' pages in the heap
+        let mut all: Vec<(u32, f32, u16)> = Vec::with_capacity(singles().count());
+        all.extend(singles().map(|(c, node, i)| {
+            let c = char::from_u32(u32::from(c)).unwrap_or(char::REPLACEMENT_CHARACTER);
+            (c as u32, dictionary.weight(node, i), dictionary.syllable(node) as u16)
+        }));
+        all.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| crate::phrase::java_compare(b.1, a.1)));
+        let runs = || all.chunk_by(|a, b| a.0 == b.0);
+        let count = runs().count();
+        let (mut chars, mut syllables) = (Vec::with_capacity(count), Vec::with_capacity(count));
+        for run in runs() {
+            let mut kept = [NO_SYLLABLE; MAX_READINGS];
+            let mut n = 0;
+            for &(_, _, s) in run {
+                if n < MAX_READINGS && !kept[..n].contains(&s) {
+                    kept[n] = s;
+                    n += 1;
                 }
             }
-            seen.truncate(MAX_READINGS);
-            (c, seen.join("/"))
-        })
-        .collect()
+            chars.push(run[0].0);
+            syllables.push(kept);
+        }
+        PartReadings { chars, syllables }
+    }
+
+    /// [c]'s readings, `/` between; empty for none.
+    fn of(&self, c: &str) -> String {
+        let mut chars = c.chars();
+        let (Some(one), None) = (chars.next(), chars.next()) else { return String::new() };
+        let Ok(at) = self.chars.binary_search(&(one as u32)) else { return String::new() };
+        let read = self.syllables[at].iter().take_while(|&&s| s != NO_SYLLABLE);
+        read.map(|&s| syllables().spelling(i32::from(s))).collect::<Vec<_>>().join("/")
+    }
+}
+
+#[cfg(test)]
+mod flat_tests {
+    use super::*;
+    use std::time::Instant;
+
+    // the readings as a map of strings, as the Kotlin builds them
+    fn map_of_readings(data: &PinyinData) -> HashMap<String, String> {
+        let (dictionary, vocabulary) = (&data.dictionary, &data.vocabulary);
+        let mut readings: HashMap<String, Vec<(f32, &'static str)>> = HashMap::new();
+        let first = dictionary.first_child(PinyinDictionary::ROOT);
+        for node in first..first + dictionary.child_count(PinyinDictionary::ROOT) {
+            for i in 0..dictionary.word_count(node) {
+                let word = dictionary.word(node, i);
+                if vocabulary.length(word as usize) != 1 {
+                    continue;
+                }
+                readings
+                    .entry(vocabulary.word(word as usize))
+                    .or_default()
+                    .push((dictionary.weight(node, i), syllables().spelling(dictionary.syllable(node))));
+            }
+        }
+        readings
+            .into_iter()
+            .map(|(c, mut r)| {
+                r.sort_by(|a, b| crate::phrase::java_compare(b.0, a.0));
+                let mut seen: Vec<&str> = Vec::new();
+                for (_, s) in r {
+                    if !seen.contains(&s) {
+                        seen.push(s);
+                    }
+                }
+                seen.truncate(MAX_READINGS);
+                (c, seen.join("/"))
+            })
+            .collect()
+    }
+
+    fn same_readings(buf: &[u8]) {
+        let data = PinyinData::open(buf, true).expect("it opens");
+        let at = Instant::now();
+        let map = map_of_readings(&data);
+        let map_built = at.elapsed();
+        let at = Instant::now();
+        let flat = PartReadings::new(&data);
+        let flat_built = at.elapsed();
+        assert_eq!(flat.chars.len(), map.len());
+        assert!(map.iter().all(|(c, r)| flat.of(c) == *r), "every character reads the same");
+        for c in (0..=char::MAX as u32).filter_map(char::from_u32).map(String::from) {
+            assert_eq!(flat.of(&c), map.get(&c).cloned().unwrap_or_default(), "{c}");
+        }
+        for none in ["", "中国", "a"] {
+            assert_eq!(flat.of(none), "", "{none}");
+        }
+        let keys: Vec<&String> = map.keys().collect();
+        let per = |f: &dyn Fn(&str) -> String| {
+            let at = Instant::now();
+            keys.iter().for_each(|k| drop(std::hint::black_box(f(k))));
+            at.elapsed().as_nanos() / keys.len().max(1) as u128
+        };
+        let (m, f) = (per(&|k| map.get(k).cloned().unwrap_or_default()), per(&|k| flat.of(k)));
+        println!("readings of {}: map {map_built:?}, {m} ns each; flat {flat_built:?}, {f} ns each", keys.len());
+    }
+
+    #[test]
+    fn readings_are_the_maps() {
+        for d in ["phrase", "reading", "stroke", "handwriting"] {
+            let file = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity").join(d).join("pinyin.data");
+            same_readings(&std::fs::read(file).expect("the fixture"));
+        }
+    }
+
+    // the same over the app's own data, with the time each lookup takes; `YOUMO_GENERATED=<app/build/generated> cargo
+    // test --release -p youmo-engine --lib flat_tests -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn real_readings_are_the_maps() {
+        let dir = PathBuf::from(std::env::var("YOUMO_GENERATED").expect("YOUMO_GENERATED"));
+        same_readings(&std::fs::read(dir.join("engine-assets/engine/pinyin.data")).expect("pinyin.data"));
+    }
 }

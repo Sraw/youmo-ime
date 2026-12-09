@@ -2,12 +2,15 @@
 //! (`youmo-engine-ffi`'s `RustEngine`, its files from `youmo-pack`'s [DataSource]). The bindings (`ffi-ios`'s UniFFI,
 //! `ffi-ohos`'s N-API) only convert, so this crate's tests hold everything but the conversions.
 
-pub mod candidate_menu;
+pub mod card;
+pub mod clips;
 pub mod common_words;
 pub mod host;
+pub mod kept_backups;
 pub mod menu;
 pub mod methods;
 pub mod opener;
+pub mod phrases;
 pub mod rare_chars;
 pub mod table_board;
 pub mod touch;
@@ -16,6 +19,8 @@ pub mod word_files;
 
 pub use youmo_pack::DataSource;
 
+#[cfg(test)]
+mod card_tests;
 #[cfg(test)]
 mod host_tests;
 #[cfg(test)]

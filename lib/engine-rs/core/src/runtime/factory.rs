@@ -105,7 +105,7 @@ impl Simplified {
 impl<'d> Parts<'d> {
     /// The parts of a new engine.
     pub fn new(assets: Rc<EngineAssets<'d>>, lexicon: Lexicon<'d>, learner: Learner, clock: Rc<Clock>) -> Self {
-        let extensions = Rc::new(DecoderExtensions::new(assets.pinyin.dictionary.node_count()));
+        let extensions = Rc::new(DecoderExtensions::default());
         Parts {
             assets,
             lexicon: Rc::new(RefCell::new(lexicon)),

@@ -1,0 +1,178 @@
+import SwiftUI
+
+/// 输入法: the input methods the keyboard's switch key goes round, in order, and each one's settings.
+struct InputMethodsView: View {
+    @State private var list = InputMethod.list(Shared.settings?.string(forKey: InputMethod.listKey))
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(list, id: \.self) { im in
+                    NavigationLink(InputMethod.name(im)) {
+                        InputMethodSettings(im: im)
+                    }
+                        .accessibilityIdentifier("method-\(im)")
+                        .deleteDisabled(list.count == 1)
+                }
+                .onMove { from, to in save { $0.move(fromOffsets: from, toOffset: to) } }
+                .onDelete { at in save { $0.remove(atOffsets: at) } }
+            } footer: {
+                Text("键盘上的切换键按这里的顺序切换，长按它可以直接选。")
+            }
+            if !InputMethod.addable(list).isEmpty {
+                Section("添加") {
+                    ForEach(InputMethod.addable(list), id: \.self) { im in
+                        Button(InputMethod.name(im)) { save { $0.append(im) } }
+                            .accessibilityIdentifier("method-add-\(im)")
+                    }
+                }
+            }
+        }
+        .navigationTitle("输入法")
+        .toolbar { EditButton() }
+    }
+
+    private func save(_ change: (inout [String]) -> Void) {
+        var next = list
+        change(&next)
+        let kept = InputMethod.unknown(Shared.settings?.string(forKey: InputMethod.listKey))
+        guard !next.isEmpty, let json = InputMethod.json(next + kept) else { return }
+        list = next
+        Shared.settings?.set(json, forKey: InputMethod.listKey)
+    }
+}
+
+/// One input method's settings, Android's wording and defaults.
+private struct InputMethodSettings: View {
+    let im: String
+    // looked up once shown: it opens the pack
+    @State private var has98 = true
+    @State private var keyboards = KeyboardChoice.Choices.nothing
+
+    private struct Table {
+        let group: String
+        let labels: [(String, String)]
+        let hint: Bool
+    }
+
+    private static let slips = "ShuangpinUnpairedSlips"
+    private static let wubiLabels = [("None", "字母"), ("Names", "键名（王土大木工…）"), ("Roots", "全部字根")]
+    private static let tables = [
+        InputMethod.wubi: Table(group: "Wubi", labels: wubiLabels, hint: true),
+        InputMethod.wubiPinyin: Table(group: "WubiPinyin", labels: wubiLabels, hint: true),
+        "engine-cangjie": Table(group: "Cangjie", labels: [("Names", "字根"), ("None", "字母")], hint: false),
+        "engine-ziranma": Table(group: "Ziranma", labels: [], hint: true),
+        "engine-erbi": Table(group: "Erbi", labels: [], hint: false),
+    ]
+
+    var body: some View {
+        Form {
+            KeyboardChoice.Row(im: im, state: $keyboards)
+            switch im {
+            case InputMethod.shuangpin:
+                Choice(title: "双拼方案", key: EngineOptions.scheme, values: [
+                    ("Ziranma", "自然码"), ("MS", "微软"), ("Xiaohe", "小鹤"), ("Shoudao", "首道"), ("Luan17", "乱序17"),
+                ], fallback: "Xiaohe")
+                Switch(title: "编码行显示双拼按键", note: "编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）",
+                       key: "ShuangpinKeysShown", fallback: false)
+                let slips = settingRows(stored: SettingValues.stored(), facts: [])[Self.slips]?.enabled != false
+                Switch(title: "按偏到键中间也纠",
+                       note: slips ? "两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入里的「纠正错拼和按偏的键」开着时才起作用"
+                           : "先在 通用输入 → 拼音 里关掉简拼才能开：开着简拼时，这样的两个键按两个声母读",
+                       key: Self.slips, fallback: false)
+                    .disabled(!slips)
+            case InputMethod.stroke:
+                Switch(title: "调频", note: "候选按你的选择排。关着时只按字词常用程度和前面打的字排",
+                       key: "Stroke/OrderPolicy", fallback: true, on: "Freq", off: "No")
+                Switch(title: "逐字打出后给出组词", note: "一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词，点了记成你的词，拼音里也能打",
+                       key: "Stroke/OfferWords", fallback: true)
+            case InputMethod.english:
+                Switch(title: "单词提示", note: "显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏",
+                       key: "EnglishSuggest", fallback: true)
+                Switch(title: "句首自动大写", note: "在句子开头自动打开 Shift（应用的输入框要求时）",
+                       key: Shared.englishAutoCapsKey, fallback: true)
+            default:
+                if let t = Self.tables[im] { table(t) }
+            }
+        }
+        .modifier(KeyboardChoice(im: im, state: $keyboards))
+        .navigationTitle(InputMethod.name(im))
+        .onAppear { has98 = Shared.pack.map { packHasWubi98(path: $0.path) } ?? false }
+    }
+
+    @ViewBuilder
+    private func table(_ t: Table) -> some View {
+        if [InputMethod.wubi, InputMethod.wubiPinyin].contains(im) {
+            Choice(title: "版本", note: "五笔和五笔拼音共用。两个版本学到的东西（记住的词、调频顺序、按码屏蔽）各记各的，换回来还在",
+                   key: "WubiVersion", values: [("86", "86 版")] + (has98 ? [("98", "98 版")] : []), fallback: "86")
+            if !has98 { Text("98 版需要文字包 v2").font(.footnote).foregroundStyle(.secondary) }
+        }
+        if !t.labels.isEmpty {
+            Choice(title: "按键显示", note: t.labels.count > 2 ? "显示所选版本的键名或每个键的全部字根；显示全部字根时，长按键看大图" : nil,
+                   key: "\(t.group)/KeyLabels", values: t.labels, fallback: t.labels[0].0)
+        }
+        Switch(title: "只有一个候选时直接上屏", note: "编码打满时也直接上屏第一个", key: "\(t.group)/AutoSelect", fallback: true)
+        Switch(title: "显示编码提示", note: "在每个候选旁显示还要按的键", key: "\(t.group)/Hint", fallback: t.hint)
+        Switch(title: "调频", note: "候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打",
+               key: "\(t.group)/OrderPolicy", fallback: false, on: "Freq", off: "No")
+        Switch(title: "逐字打出后给出组词", note: "一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住",
+               key: "\(t.group)/OfferWords", fallback: true)
+    }
+}
+
+private struct Choice: View {
+    let title: String
+    let note: String?
+    let key: String
+    let values: [(String, String)]
+    @State private var value: String
+
+    init(title: String, note: String? = nil, key: String, values: [(String, String)], fallback: String) {
+        (self.title, self.note, self.key, self.values) = (title, note, key, values)
+        let set = EngineOptions.set([key], in: Shared.settings)[key]
+        _value = State(initialValue: set.flatMap { s in values.first { $0.0 == s }?.0 } ?? fallback)
+    }
+
+    var body: some View {
+        Section {
+            Picker(title, selection: $value) {
+                ForEach(values, id: \.0) { Text($0.1).tag($0.0) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+            .accessibilityIdentifier(key)
+            .onChange(of: value) { _, v in Shared.settings?.set(v, forKey: key) }
+        } header: {
+            Text(title)
+        } footer: {
+            if let note { Text(note) }
+        }
+    }
+}
+
+private struct Switch: View {
+    let title: String
+    let note: String
+    let key: String
+    let values: (on: String, off: String)
+    @State private var value: Bool
+
+    init(title: String, note: String, key: String, fallback: Bool, on: String = "True", off: String = "False") {
+        (self.title, self.note, self.key, self.values) = (title, note, key, (on, off))
+        let set = EngineOptions.set([key], in: Shared.settings)[key]
+        _value = State(initialValue: set.map { $0 != off } ?? fallback)
+    }
+
+    var body: some View {
+        Section {
+            Toggle(title, isOn: $value)
+                .accessibilityIdentifier(key)
+                .onChange(of: value) { _, v in
+                    // a Bool to the shared table, but for one of its choices shown as a switch
+                    Shared.settings?.set(values.on == "True" ? v as Any : (v ? values.on : values.off) as Any, forKey: key)
+                }
+        } footer: {
+            Text(note)
+        }
+    }
+}

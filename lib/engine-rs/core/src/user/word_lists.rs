@@ -33,11 +33,16 @@ pub struct WordLists {
     on_error: OnError,
     // a list whose file did not read is not written over
     unread: HashSet<&'static str>,
+    // in memory alone since the disk refused them
+    unwritten: HashSet<&'static str>,
     // lines this build does not read are written back as they were, not lost to the next change
     unknown: HashMap<&'static str, Vec<String>>,
     added: LinkedMap<Entry, ()>,
     blocked: LinkedMap<Entry, ()>,
     always: LinkedMap<String, ()>,
+    refused: usize,
+    /// As [LearnLog::only_kept](crate::learn::LearnLog::only_kept), for what is taken off a list.
+    pub only_kept: bool,
     /// Bumped at each change of [added_words](Self::added_words): a table codes them again only then.
     pub added_changes: i32,
 }
@@ -53,10 +58,13 @@ impl WordLists {
             dir,
             on_error,
             unread: l.unread,
+            unwritten: HashSet::new(),
             unknown: l.unknown,
             added: l.added,
             blocked: l.blocked,
             always: l.always,
+            refused: 0,
+            only_kept: false,
             added_changes: 0,
         }
     }
@@ -68,6 +76,24 @@ impl WordLists {
         let texts: HashSet<String> = l.added.keys().map(|e| text_string(&e.text)).collect();
         let always = l.always.keys().filter(|t| texts.contains(*t)).cloned().collect();
         (l.added.keys().cloned().collect(), l.blocked.keys().cloned().collect(), always)
+    }
+
+    /// Writes the disk did not take, so far.
+    pub fn refused(&self) -> usize {
+        self.refused
+    }
+
+    /// Whether every list's file read: one that did not is listed as empty.
+    pub fn read_whole(&self) -> bool {
+        self.unread.is_empty()
+    }
+
+    /// Writes again what the disk refused; whether all is written.
+    pub fn save(&mut self) -> bool {
+        for name in std::mem::take(&mut self.unwritten) {
+            if name == ALWAYS { self.write_texts(name) } else { self.write(name) }
+        }
+        self.unwritten.is_empty()
     }
 
     pub fn added_words(&self) -> Vec<Entry> {
@@ -146,8 +172,7 @@ impl WordLists {
     }
 
     pub fn remove_all(&mut self, entries: &[Entry]) -> Vec<Entry> {
-        let removed: Vec<Entry> = entries.iter().filter(|e| self.added.remove(e).is_some()).cloned().collect();
-        self.changed(ADDED, !removed.is_empty());
+        let removed = self.take_off(ADDED, entries);
         // a word deleted is no longer always put in, nor is it again once added anew
         let gone: HashSet<String> = removed
             .iter()
@@ -190,9 +215,28 @@ impl WordLists {
     }
 
     pub fn unblock_all(&mut self, entries: &[Entry]) -> Vec<Entry> {
-        let done: Vec<Entry> = entries.iter().filter(|e| self.blocked.remove(e).is_some()).cloned().collect();
-        self.changed(BLOCKED, !done.is_empty());
-        done
+        self.take_off(BLOCKED, entries)
+    }
+
+    fn take_off(&mut self, name: &'static str, entries: &[Entry]) -> Vec<Entry> {
+        let was = self.only_kept.then(|| (self.list(name).clone(), self.unwritten.contains(name)));
+        let list = self.list(name);
+        let gone: Vec<Entry> = entries.iter().filter(|e| list.remove(e).is_some()).cloned().collect();
+        self.changed(name, !gone.is_empty());
+        if let Some((list, unwritten)) = was.filter(|_| !gone.is_empty() && self.unwritten.contains(name)) {
+            *self.list(name) = list;
+            if !unwritten {
+                self.unwritten.remove(name);
+            }
+            return Vec::new();
+        }
+        gone
+    }
+
+    // in memory alone, or where [only_kept](Self::only_kept) not done, which the caller says
+    fn not_written(&mut self, message: String) {
+        self.refused += 1;
+        (self.on_error)(if self.only_kept { io::Error::other(message) } else { unsaved(message) });
     }
 
     // a list written once however many change: a thousand words imported are one write
@@ -220,6 +264,7 @@ impl WordLists {
                     }
                     _ => {
                         self.unread.remove(name);
+                        self.unwritten.remove(name);
                     }
                 }
             } else if !empty || self.unknown.contains_key(name) {
@@ -251,9 +296,9 @@ impl WordLists {
     fn write(&mut self, name: &'static str) {
         let Some(dir) = self.dir.clone() else { return };
         let file = dir.file(name);
+        self.unwritten.insert(name);
         if self.unread.contains(name) {
-            (self.on_error)(unsaved(format!("{} did not read: not written over", file.path())));
-            return;
+            return self.not_written(format!("{} did not read: not written over", file.path()));
         }
         let list = if name == ADDED { &self.added } else { &self.blocked };
         let mut out = String::new();
@@ -270,14 +315,20 @@ impl WordLists {
         dir.mkdirs();
         // a whole list or the one before it, never half, nor an empty one after a power cut
         let temp = dir.file(&format!("{name}.new"));
-        if let Err(e) = replace_file(&*file, &*temp, |t| write_file(t, out.as_bytes())) {
+        match replace_file(&*file, &*temp, |t| write_file(t, out.as_bytes())) {
+            Ok(()) => _ = self.unwritten.remove(name),
             // kept in memory: what the user sees stays as they asked, till the next start
-            (self.on_error)(unsaved(format!("{} not written: {e}", file.path())));
+            Err(e) => self.not_written(format!("{} not written: {e}", file.path())),
         }
     }
 
     fn write_texts(&mut self, name: &'static str) {
-        write_texts(self.dir.as_deref(), name, &self.always, &self.unread, &*self.on_error);
+        if write_texts(self.dir.as_deref(), name, &self.always, &self.unread, &*self.on_error) {
+            self.unwritten.remove(name);
+        } else {
+            self.refused += 1;
+            self.unwritten.insert(name);
+        }
     }
 }
 
@@ -389,19 +440,21 @@ fn write_texts(
     texts: &LinkedMap<String, ()>,
     unread: &HashSet<&'static str>,
     on_error: &dyn Fn(io::Error),
-) {
-    let Some(dir) = dir else { return };
+) -> bool {
+    let Some(dir) = dir else { return true };
     let file = dir.file(name);
     if unread.contains(name) {
         on_error(unsaved(format!("{} did not read: not written over", file.path())));
-        return;
+        return false;
     }
     let out: String = texts.keys().map(|t| format!("{t}\n")).collect();
     dir.mkdirs();
     let temp = dir.file(&format!("{name}.new"));
-    if let Err(e) = replace_file(&*file, &*temp, |t| write_file(t, out.as_bytes())) {
+    let written = replace_file(&*file, &*temp, |t| write_file(t, out.as_bytes()));
+    if let Err(e) = &written {
         on_error(unsaved(format!("{} not written: {e}", file.path())));
     }
+    written.is_ok()
 }
 
 // a lone surrogate (only in a text added by hand) as U+FFFD

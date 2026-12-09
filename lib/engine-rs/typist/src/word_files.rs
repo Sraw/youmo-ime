@@ -7,7 +7,7 @@ use std::fs::File;
 use std::io::{self, ErrorKind, Read, Write};
 use std::path::Path;
 use std::sync::atomic::Ordering;
-use youmo_engine::learn::backup::learn_backup;
+use youmo_engine::learn::backup::{backups, learn_backup};
 use youmo_engine::text::charset::Charset;
 use youmo_engine::user::dictionary_format::{self, Analysis, MAX_LINE, Options};
 pub use youmo_engine::user::dictionary_format::{Detected, Order, Reason, Source};
@@ -227,6 +227,9 @@ pub enum ImportDone {
     Restored,
     /// Some of it is in memory alone. Importing again writes it only on an engine opened anew: this one has the words.
     Unsaved,
+    /// A restore all saved, but of its imported words past the keyboard's memory the disk let none go: 导入的词 takes
+    /// them back once there is room. Not one to try again, which would no longer go back to before it.
+    Undropped,
     /// `dict_user_imports_full`: with those imported before, over [MAX_WORDS].
     Full,
     /// The prepared file is not there (done before, or removed).
@@ -242,8 +245,24 @@ pub struct BatchRow {
     pub left: i32,
 }
 
+/// The batches to take back so that [now] holds [max] words at most: those a restore brought before those in [had],
+/// the largest first.
+fn past(max: usize, had: &[BatchRow], mut now: Vec<BatchRow>) -> Vec<BatchRow> {
+    let words = |b: &BatchRow| usize::try_from(b.left).unwrap_or(0);
+    let mut left: usize = now.iter().map(words).sum();
+    let mine = |b: &BatchRow| had.iter().any(|h| (&h.file, h.day) == (&b.file, b.day));
+    now.sort_by_key(|b| (mine(b), std::cmp::Reverse(b.left)));
+    now.into_iter()
+        .take_while(|b| {
+            let over = left > max;
+            left = left.saturating_sub(words(b));
+            over
+        })
+        .collect()
+}
+
 impl Typist {
-    fn backup(&self, op: RsBackupOp) -> Result<RsBackupResult, String> {
+    pub(crate) fn backup(&self, op: RsBackupOp) -> Result<RsBackupResult, String> {
         match self.engine.learning(self.time(), None, RsLearningOp::Backup { op }, None, None) {
             Ok(RsLearningResult::Backup { result }) if result.ok => Ok(result),
             Ok(RsLearningResult::Backup { result }) => Err(result.error.unwrap_or_else(|| "not done".to_string())),
@@ -252,10 +271,33 @@ impl Typist {
         }
     }
 
-    // whether the last append to the learning record reached the disk
-    fn record_saved(&self) -> Result<bool, String> {
-        let saving = self.engine.learning(self.time(), None, RsLearningOp::Saving, None, None);
-        Ok(matches!(saving.map_err(|e| describe(&e))?, RsLearningResult::Saving { saving: true, .. }))
+    // whether the record takes what is learned, all of it so far is on the disk, and the changes refused
+    fn saving(&self) -> Result<(bool, bool, i32), String> {
+        match self.engine.learning(self.time(), None, RsLearningOp::Saving, None, None).map_err(|e| describe(&e))? {
+            RsLearningResult::Saving { saving, whole, refused, .. } => Ok((saving, saving && whole, refused)),
+            _ => Ok((false, false, 0)),
+        }
+    }
+
+    /// Whether all this engine learned reached the disk: the last append may have fitted where those before it did not.
+    /// False too for a record that did not open or a list that did not read, which list as empty.
+    pub fn record_saved(&self) -> Result<bool, String> {
+        Ok(self.saving()?.1)
+    }
+
+    /// Whether the record opened and is written: 全部清空 needs no more, deleting a list that did not read.
+    pub fn record_open(&self) -> Result<bool, String> {
+        Ok(self.saving()?.0)
+    }
+
+    /// [change], for a page that says it is done; none where the disk did not take all of it.
+    pub fn kept<T>(&self, change: impl FnOnce(&Typist) -> Result<T, String>) -> Result<Option<T>, String> {
+        let unsaved = self.listener.unsaved.load(Ordering::Relaxed);
+        let refused = self.saving()?.2;
+        let done = change(self)?;
+        let (_, whole, now) = self.saving()?;
+        let lists = self.listener.unsaved.load(Ordering::Relaxed) == unsaved;
+        Ok((lists && whole && now == refused).then_some(done))
     }
 
     /// Android's 导出 (`BackupOp.Copy`): the whole user library as a learning backup into [to].
@@ -266,9 +308,73 @@ impl Typist {
         Ok(Exported { install: head.map_or(0, |h| h.install_id), empty: !learn_backup::holds_any(&bytes) })
     }
 
+    /// Android's 退回恢复前 (`BackupOp.Revert`).
+    pub fn revert_words(&self) -> Result<(), String> {
+        self.backup(RsBackupOp::Revert).map(|_| ())
+    }
+
     /// Imports [from], which [prepare] wrote of the file named [name] and said holds [words] (none for a backup). An
     /// error may leave part of it done; importing it again does the rest.
     pub fn import_prepared(&self, from: &Path, name: &str, words: Option<usize>) -> Result<ImportDone, String> {
+        self.import_up_to(from, name, words, MAX_WORDS)
+    }
+
+    /// [Typist::import_prepared] where the keyboard's memory holds [most] imported words: a backup's past them are taken
+    /// back, how many told.
+    pub fn import_within(
+        &self,
+        from: &Path,
+        name: &str,
+        words: Option<usize>,
+        most: usize,
+    ) -> Result<(ImportDone, u64), String> {
+        if words.is_some() {
+            return Ok((self.import_up_to(from, name, words, most)?, 0));
+        }
+        self.restored_within(most, || self.import_up_to(from, name, None, most))
+    }
+
+    pub(crate) fn restored_within(
+        &self,
+        most: usize,
+        restore: impl FnOnce() -> Result<ImportDone, String>,
+    ) -> Result<(ImportDone, u64), String> {
+        let had = self.import_batches()?;
+        let done = restore()?;
+        if !matches!(done, ImportDone::Restored | ImportDone::Unsaved) {
+            return Ok((done, 0));
+        }
+        let over = past(most, &had, self.import_batches()?);
+        let dropped = self.kept(|t| t.purge_imports(&over))?;
+        Ok(match (dropped, done) {
+            (Some(n), done) => (done, n),
+            (None, ImportDone::Restored) => (ImportDone::Undropped, 0),
+            (None, done) => (done, 0),
+        })
+    }
+
+    /// [Typist::import_within]'s end for a restore this engine merged as it opened on [user_dir]: what the phone had
+    /// before is in the copy kept for a revert.
+    pub fn trim_restored(&self, user_dir: &Path, most: usize) -> Result<u64, String> {
+        let before = match std::fs::read(user_dir.join(backups::DIR).join(backups::BEFORE_RESTORE)) {
+            Ok(bytes) => learn_backup::read(&bytes).map_err(|e| e.to_string())?.state.imports.batches(),
+            Err(e) if e.kind() == ErrorKind::NotFound => Vec::new(),
+            Err(e) => return Err(e.to_string()),
+        };
+        let had: Vec<BatchRow> = before
+            .into_iter()
+            .map(|b| BatchRow { id: b.id, file: String::from_utf16_lossy(&b.file), day: b.local_day, left: b.count })
+            .collect();
+        let over = past(most, &had, self.import_batches()?);
+        self.kept(|t| t.purge_imports(&over))?.ok_or_else(|| "not all of it saved".to_string())
+    }
+
+    /// Restored, or Unsaved where the engine left the restore to be tried again: what decides that try, not the page.
+    pub(crate) fn restored(&self, op: RsBackupOp) -> Result<ImportDone, String> {
+        Ok(if self.backup(op)?.pending { ImportDone::Unsaved } else { ImportDone::Restored })
+    }
+
+    fn import_up_to(&self, from: &Path, name: &str, words: Option<usize>, most: usize) -> Result<ImportDone, String> {
         let max = if words.is_some() { MAX_PREPARED } else { MAX_BACKUP };
         let mut bytes = Vec::new();
         match File::open(from).and_then(|f| f.take(max as u64 + 1).read_to_end(&mut bytes)) {
@@ -277,23 +383,20 @@ impl Typist {
             Ok(_) if bytes.len() > max => return Err("too large".to_string()),
             Ok(_) => {}
         }
+        let Some(words) = words else { return self.restored(RsBackupOp::Restore { bytes }) };
         let unsaved = self.listener.unsaved.load(Ordering::Relaxed);
         let lists_saved = || self.listener.unsaved.load(Ordering::Relaxed) == unsaved;
-        let Some(words) = words else {
-            // the record is written or it is an error
-            self.backup(RsBackupOp::Restore { bytes })?;
-            return Ok(if lists_saved() { ImportDone::Restored } else { ImportDone::Unsaved });
-        };
         let already: usize = self.import_batches()?.iter().map(|b| usize::try_from(b.left).unwrap_or(0)).sum();
         // the user's own export (0) is never refused for those
-        if words > 0 && already + words > MAX_WORDS {
+        if words > 0 && already + words > most {
             return Ok(ImportDone::Full);
         }
         let text = String::from_utf8(bytes).map_err(|_| "not UTF-8")?;
         let lines: Vec<String> = text.split('\n').map(str::to_string).collect();
         let name = name.chars().take(MAX_NAME).collect();
         let done = self.engine.import_words(self.time(), lines, name).map_err(|e| describe(&e))?;
-        if !lists_saved() || (done.imported + done.learned > 0 && !self.record_saved()?) {
+        // nothing new too: its words may be those an import before left in memory
+        if !lists_saved() || !self.record_saved()? {
             return Ok(ImportDone::Unsaved);
         }
         Ok(ImportDone::Words {
@@ -323,5 +426,42 @@ impl Typist {
             return Ok(0);
         }
         Ok(self.engine.drop_import(self.time(), batch.id).map_err(|e| describe(&e))?.unwrap_or(0))
+    }
+
+    /// [drop_import](Self::drop_import), and out of the record's file: for a keyboard short of memory, which would hold
+    /// the dropped words till a fold. Reads the whole record, so not for the keyboard's own process.
+    pub fn purge_import(&self, batch: &BatchRow) -> Result<u64, String> {
+        self.purge_imports(std::slice::from_ref(batch))
+    }
+
+    /// [purge_import](Self::purge_import) of each, all dropped first: one sharing a word with another still there stays
+    /// in the file.
+    pub fn purge_imports(&self, batches: &[BatchRow]) -> Result<u64, String> {
+        let mut dropped = Vec::new();
+        for b in batches {
+            dropped.push((b.id, self.drop_import(b)?));
+        }
+        for (id, _) in dropped.iter().filter(|(_, n)| *n > 0) {
+            self.engine.purge_import(self.time(), *id).map_err(|e| describe(&e))?;
+        }
+        Ok(dropped.iter().map(|(_, n)| n).sum())
+    }
+}
+
+#[cfg(test)]
+mod past_tests {
+    use super::*;
+
+    #[test]
+    fn a_restore_past_the_keyboards_memory_leaves_out_what_it_brought_first() {
+        let batch = |id, file: &str, left| BatchRow { id, file: file.into(), day: 1, left };
+        let had = [batch(1, "mine", 8)];
+        // a restore may number them anew
+        let now = || vec![batch(1, "small", 2), batch(2, "mine", 8), batch(3, "large", 50)];
+        let files = |max| past(max, &had, now()).into_iter().map(|b| b.file).collect::<Vec<_>>();
+        assert_eq!(files(60), Vec::<String>::new());
+        assert_eq!(files(10), ["large"]);
+        assert_eq!(files(9), ["large", "small"]);
+        assert_eq!(files(7), ["large", "small", "mine"]);
     }
 }

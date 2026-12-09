@@ -300,6 +300,14 @@ dependencies = [
  "miniz_oxide",
  "serde_json",
  "sha2",
+ "youmo-zip",
+]
+
+[[package]]
+name = "youmo-zip"
+version = "0.1.0"
+dependencies = [
+ "miniz_oxide",
 ]
 
 [[package]]

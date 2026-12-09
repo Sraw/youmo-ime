@@ -47,7 +47,7 @@ fn a_key_of_several_marks_offers_them_and_the_next_key_takes_the_first() {
     assert_eq!((r.commit.as_str(), r.preedit.as_str()), ("", "$"));
     assert_eq!(r.candidates, ["$", "￥", "＄"]);
     assert_eq!(r.hints.iter().map(String::is_empty).collect::<Vec<_>>(), [false, true, true], "half width said");
-    assert_eq!(t.pick(1, true).unwrap().commit, "￥");
+    assert_eq!(t.pick_nth(1, true).unwrap().commit, "￥");
     key(&mut t, '$');
     let r = key(&mut t, 'n');
     assert_eq!((r.commit.as_str(), r.preedit.as_str()), ("$", "n"));
@@ -102,6 +102,37 @@ fn traditional_converts_what_is_shown_and_typed_and_is_kept_by_input_method() {
 }
 
 #[test]
+fn a_keypad_digit_in_quick_input_is_the_keywords_or_picks() {
+    let mut t = open(&pack("quick-keypad", &[]));
+    let mine = "#youmo-quickphrase-v2\n2fa code\ndz home\ndz3 work\n".as_bytes().to_vec();
+    t.set_files(&[("data/quickphrase.d/mine.mb".into(), mine)]).unwrap();
+    let keypad = |t: &mut Typist, name: &str| t.key(Key::named(name).unwrap(), true).unwrap();
+    t.quick_phrase(true).unwrap();
+    // nothing typed, it is the keyword's first
+    let r = keypad(&mut t, "keypad:2");
+    assert!(r.quick_phrase && r.preedit == "2" && r.commit.is_empty(), "{r:?}");
+    t.reset().unwrap();
+    t.quick_phrase(true).unwrap();
+    keypad(&mut t, "d");
+    keypad(&mut t, "z");
+    let shown = keypad(&mut t, "keypad:9");
+    // no ninth candidate on the page: typed on
+    assert!(shown.quick_phrase && shown.preedit == "dz9" && shown.commit.is_empty(), "{shown:?}");
+    keypad(&mut t, "backspace");
+    let r = keypad(&mut t, "keypad:2");
+    assert_eq!((r.commit.as_str(), r.quick_phrase), ("work", false));
+    // the column's marks too
+    for mark in ["+", "-", "*", "/", ",", "=", "."] {
+        t.reset().unwrap();
+        t.quick_phrase(true).unwrap();
+        keypad(&mut t, "d");
+        keypad(&mut t, "z");
+        let r = keypad(&mut t, mark);
+        assert!(r.quick_phrase && r.preedit == format!("dz{mark}") && r.commit.is_empty(), "{r:?}");
+    }
+}
+
+#[test]
 fn quick_input_lists_the_users_entries_and_the_apps_and_keeps_when_one_was_used() {
     let mut t = open(&pack("quick", &[]));
     let mine = b"#youmo-quickphrase-v2\nyx me@example.com\n".to_vec();
@@ -112,7 +143,7 @@ fn quick_input_lists_the_users_entries_and_the_apps_and_keeps_when_one_was_used(
     let r = typed(&mut t, "yx");
     assert!(r.candidates.contains(&"me@example.com".to_string()), "{r:?}");
     let at = r.candidates.iter().position(|c| c == "me@example.com").unwrap() as i32;
-    let r = t.pick(at, true).unwrap();
+    let r = t.pick_nth(at, true).unwrap();
     assert_eq!((r.commit.as_str(), r.quick_phrase), ("me@example.com", false));
     let kept = t.take_files();
     assert_eq!(kept.len(), 1);
@@ -126,7 +157,7 @@ fn quick_input_lists_the_users_entries_and_the_apps_and_keeps_when_one_was_used(
     t.set_method(im::PINYIN, true).unwrap();
     let r = t.quick_phrase(true).unwrap();
     let add = r.candidates.iter().position(|c| c == "＋添加").expect("＋添加") as i32;
-    assert!(t.pick(add, true).unwrap().add_phrase);
+    assert!(t.pick_nth(add, true).unwrap().add_phrase);
     // the habits off, the user's are not listed
     t.set_use_habits(false).unwrap();
     t.quick_phrase(true).unwrap();
@@ -142,7 +173,7 @@ fn unicode_input_finds_a_character_by_its_code_where_there_is_the_data() {
     assert!(r.aux.starts_with("Unicode：") && r.candidates.iter().any(|c| c.contains('☃')), "{r:?}");
     let r = typed(&mut t, "4e00");
     assert!(r.candidates[0].contains('一'), "{r:?}");
-    assert_eq!(t.pick(0, true).unwrap().commit, "一");
+    assert_eq!(t.pick_nth(0, true).unwrap().commit, "一");
     let mut none = open(&pack("no-unicode", &[]));
     assert_eq!(none.unicode(true).unwrap().aux, "");
     assert_eq!(typed(&mut none, "ni").preedit, "ni");

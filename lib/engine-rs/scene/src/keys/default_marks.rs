@@ -25,11 +25,31 @@ pub fn rows<'a>(layout: &'a Layout, fragments: &'a OMap<String, Fragment>) -> Ve
     out
 }
 
+/// What one way of a key's swipe draws: its long press's first, or a mark.
+pub enum Way {
+    First,
+    Mark(MarkContent),
+}
+
 pub fn shortcuts(
     variant: &KeyboardVariant,
     punctuation: &OMap<String, String>,
     first_up: bool,
     nodes: &[(String, NodeFacts)],
+) -> OMap<String, MarkContent> {
+    shortcuts_by(variant, punctuation, nodes, &|id, up| match slot_defaults::of(id, up, first_up) {
+        slot_defaults::Slot::First => Way::First,
+        slot_defaults::Slot::Command(k) => Way::Mark(MarkContent::Icon(slot_defaults::icon(&k))),
+        slot_defaults::Slot::None => Way::Mark(MarkContent::Empty),
+    })
+}
+
+/// [shortcuts], each way as `way` has it.
+pub fn shortcuts_by(
+    variant: &KeyboardVariant,
+    punctuation: &OMap<String, String>,
+    nodes: &[(String, NodeFacts)],
+    way: &dyn Fn(&KeyId, bool) -> Way,
 ) -> OMap<String, MarkContent> {
     let mut marks = Vec::new();
     for (name, facts) in nodes {
@@ -38,14 +58,13 @@ pub fn shortcuts(
         let list =
             key_defaults::of(Some(&id), variant, facts, false).filter(|_| !(facts.mark_off && !id.is_function()));
         for up in [true, false] {
-            let m = match slot_defaults::of(&id, up, first_up) {
-                slot_defaults::Slot::First => list
+            let m = match way(&id, up) {
+                Way::First => list
                     .as_ref()
                     .and_then(|l| l.first.as_ref())
                     .filter(|f| !f.text.is_empty())
                     .map_or(MarkContent::Empty, |f| MarkContent::Symbol(shown(f, punctuation))),
-                slot_defaults::Slot::Command(k) => MarkContent::Icon(slot_defaults::icon(&k)),
-                slot_defaults::Slot::None => MarkContent::Empty,
+                Way::Mark(mark) => mark,
             };
             oput(&mut marks, format!("{name}:{}", if up { "up" } else { "down" }), m);
         }
@@ -53,7 +72,7 @@ pub fn shortcuts(
     marks
 }
 
-fn quote(s: &str) -> String {
+pub fn quote(s: &str) -> String {
     let mut o = String::from("\"");
     for c in s.chars() {
         if c == '"' || c == '\\' {

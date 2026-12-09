@@ -575,6 +575,11 @@ impl Door {
         })
     }
 
+    /// A theme an inspect staged that the platform's decoders cannot open, left out: before `prepare`.
+    pub fn leave_theme(&self, owner: &str, id: &str) -> Done<Vec<String>> {
+        caught(|| Ok(b::leave_theme(&self.roots, &token(owner)?, id)?))
+    }
+
     pub fn prepare(&self, owner: &str, l: BackupLocal, extra: Vec<BackupStep>) -> Done<()> {
         caught(|| {
             let step = |s: BackupStep| b::Step { src: s.src, dst: b::Place { root: s.root, rel: s.rel } };

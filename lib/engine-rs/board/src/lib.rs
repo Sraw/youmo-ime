@@ -3,6 +3,7 @@
 //! Android and HarmonyOS tell positions in them, and a field may hold an unpaired surrogate.
 
 pub mod a11y_tree;
+pub mod a11y_words;
 pub mod address_book;
 pub mod address_learning;
 pub mod address_suggestions;
@@ -58,13 +59,18 @@ pub mod key_lists;
 pub mod key_lists_migration;
 pub mod key_output;
 pub mod key_resolver;
+pub mod key_slots;
 pub mod key_sound;
 pub mod key_swipe;
 pub mod key_swipe_touch;
+pub mod key_touches;
 pub mod keyboard_names;
 pub mod keyboard_sizes;
 pub mod keyboard_style;
+pub mod layout_page;
 pub mod layout_switch;
+pub mod layout_texts;
+pub mod letter_board;
 pub mod letter_keys;
 pub mod mark_text;
 pub mod memory;
@@ -86,6 +92,7 @@ pub mod policy;
 pub mod popup_editor;
 pub mod popup_focus;
 pub mod popup_layout;
+pub mod popup_open;
 pub mod posted;
 pub mod preview_label;
 pub mod recognizer;

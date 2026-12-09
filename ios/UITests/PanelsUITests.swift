@@ -1,0 +1,279 @@
+import XCTest
+
+/// 快速输入 and the clipboard, in the keyboard (opened from the toolbar) and as the app's pages (`-testPanels YES`: the app's
+/// fields for them).
+extension TypingUITests {
+    /// Opened as the user does, from the idle bar: 联想 put away, the toolbar open; 快速输入, which comes hidden, from ⋯.
+    private func panel(_ name: String) {
+        if app.buttons["drop-predictions"].exists { app.buttons["drop-predictions"].tap() }
+        if !app.buttons["bar-more"].waitForExistence(timeout: 3), app.buttons["bar-menu"].exists { app.buttons["bar-menu"].tap() }
+        if name == "quick_input" {
+            app.buttons["bar-more"].tap()
+            app.buttons["more-quick_input"].tap()
+        } else {
+            app.buttons["bar-\(name)"].tap()
+        }
+    }
+
+    private func cell(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
+
+    private var notice: String { app.staticTexts["notice"].waitForExistence(timeout: 3) ? app.staticTexts["notice"].label : "" }
+
+    /// The system's question about a paste from another app, if it asks, answered.
+    @discardableResult
+    private func allowPaste(_ allow: Bool = true, within s: TimeInterval = 4) -> Bool {
+        let want = NSPredicate(format: "label IN %@", allow ? ["允许粘贴", "Allow Paste"] : ["不允许粘贴", "Don’t Allow Paste"])
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let until = Date().addingTimeInterval(s)
+        repeat {
+            for a in [springboard, app!] {
+                let b = a.buttons.matching(want).firstMatch
+                if b.exists {
+                    step("61-paste-asked")
+                    b.tap()
+                    return true
+                }
+            }
+        } while Date() < until
+        return false
+    }
+
+    /// A copy of another app's kept as the panel opens, pasted by a tap; 收藏, 切词, the search, a deletion taken back.
+    func testClipboard() {
+        launch(["-testPanels", "YES", "-fillClips", "0"])
+        panel("clipboard")
+        XCTAssertTrue(cell("clip-empty").waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["clip-back"].tap()
+        step("60-copy")
+        type("ni")
+        // the toolbar is the idle bar's: what is typed goes in first
+        app.buttons["key-space"].tap()
+        panel("clipboard")
+        let asked = allowPaste(within: 8)
+        step("61-clipboard-new")
+        XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 10), "asked \(asked): \(app.debugDescription)")
+        XCTAssertEqual(cell("clip-0").label, "我在北京 hello")
+        step("62-clipboard")
+        let first = fieldText()
+        XCTAssertEqual(first.count, 1, "what was typed went in first: \(first)")
+        cell("clip-0").tap()
+        wait(first + "我在北京 hello")
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 3), "back at the keys")
+
+        panel("clipboard")
+        cell("clip-0").press(forDuration: 0.8)
+        step("63-clip-menu")
+        app.buttons["clip-act-Favorite"].tap()
+        XCTAssertEqual(notice, "已收藏")
+        cell("clip-0").press(forDuration: 0.8)
+        app.buttons["clip-act-Split"].tap()
+        XCTAssertTrue(cell("clip-piece-2").waitForExistence(timeout: 5))
+        cell("clip-piece-0").press(forDuration: 0.05, thenDragTo: cell("clip-piece-2"))
+        step("64-clip-split")
+        app.buttons["clip-split-commit"].tap()
+        wait(first + "我在北京 hello我在北京")
+
+        panel("clipboard")
+        app.buttons["clip-search"].tap()
+        for c in "beij" { app.buttons["clip-key-\(c)"].tap() }
+        XCTAssertTrue(cell("clip-hit-0").waitForExistence(timeout: 3))
+        XCTAssertTrue(cell("clip-hit-0").label.hasSuffix("收藏"))
+        step("65-clip-search")
+        app.buttons["clip-search"].tap()
+        cell("clip-0").press(forDuration: 0.8)
+        app.buttons["clip-act-Delete"].tap()
+        XCTAssertTrue(cell("clip-empty").waitForExistence(timeout: 3))
+        app.buttons["undo"].tap()
+        XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 3))
+        cell("clip-0").swipeLeft(velocity: .fast)
+        XCTAssertTrue(cell("clip-empty").waitForExistence(timeout: 3), "swiped away")
+        // 撤销 outlives the panel
+        app.buttons["clip-back"].tap()
+        app.buttons["undo"].tap()
+        panel("clipboard")
+        XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 3), "taken back with the panel closed")
+        cell("clip-0").swipeLeft(velocity: .fast)
+        XCTAssertTrue(cell("clip-empty").waitForExistence(timeout: 3))
+        app.buttons["clip-back"].tap()
+        panel("clipboard")
+        XCTAssertFalse(cell("clip-0").waitForExistence(timeout: 2), "the same copy is not read again")
+        app.buttons["clip-favorites"].tap()
+        XCTAssertEqual(cell("clip-0").label, "我在北京 hello")
+        app.buttons["clip-recent"].tap()
+
+        step("60-copy-again")
+        app.buttons["clip-paste"].tap()
+        allowPaste()
+        wait(first + "我在北京 hello我在北京再来")
+    }
+
+    /// Nothing read or kept of a copy marked secret, or of a file's; a password's field, also one shown as typed, is the
+    /// system's keyboard's (what ours does in one: ClipTakeTests).
+    func testClipboardPrivate() {
+        launch(["-testPanels", "YES", "-fillClips", "0"])
+        for (copy, said) in [("copySecret", "这段内容标了保密，键盘不读，请用系统的粘贴"), ("copyFile", "剪贴板里没有文字")] {
+            app.buttons[copy].tap()
+            panel("clipboard")
+            XCTAssertTrue(cell("clip-empty").waitForExistence(timeout: 5))
+            app.buttons["clip-paste"].tap()
+            XCTAssertEqual(notice, said)
+            app.buttons["clip-back"].tap()
+            panel("clipboard")
+            XCTAssertFalse(cell("clip-0").waitForExistence(timeout: 2), "\(copy) kept")
+            app.buttons["clip-back"].tap()
+        }
+        app.buttons["askPassword"].tap()
+        app.textFields["passwordField"].tap()
+        XCTAssertTrue(app.buttons["key-space"].waitForNonExistence(timeout: 5), "ours in a password's field")
+        step("69-password")
+    }
+
+    /// A thousand clips at HIGH: the keyboard's log says how long each opening took, the last step its memory.
+    func testClipboardFull() {
+        launch(level: "HIGH", ["-testPanels", "YES", "-fillClips", "1000"])
+        type("woxiangchifanle")
+        app.buttons["key-space"].tap()
+        for _ in 0..<5 {
+            panel("clipboard")
+            XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5))
+            app.buttons["clip-back"].tap()
+        }
+        panel("clipboard")
+        XCTAssertTrue(cell("clip-0").label.hasPrefix("第 999 条"))
+        for _ in 0..<4 { app.collectionViews["clip-cards"].swipeUp(velocity: .fast) }
+        app.buttons["clip-search"].tap()
+        for c in "jtb" { app.buttons["clip-key-\(c)"].tap() }
+        XCTAssertTrue(cell("clip-hit-0").waitForExistence(timeout: 5))
+        step("level-clips-HIGH-search")
+        app.buttons["clip-search"].tap()
+        app.buttons["clip-back"].tap()
+        type("nihao")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        step("level-clips-HIGH-restart-keyboard")
+    }
+
+    /// All the 2 MB there is room for, searched at HIGH within the memory gate.
+    func testClipboardRoom() {
+        for (fill, typed) in [("zh", "jtb"), ("en", "clip")] {
+            launch(level: "HIGH", ["-testPanels", "YES", "-fillClips", fill])
+            type("woxiangchifanle")
+            app.buttons["key-space"].tap()
+            panel("clipboard")
+            XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5))
+            app.buttons["clip-search"].tap()
+            for c in typed { app.buttons["clip-key-\(c)"].tap() }
+            XCTAssertTrue(cell("clip-hit-0").waitForExistence(timeout: 20))
+            step("level-clips-HIGH-\(fill)-search")
+            app.terminate()
+        }
+    }
+
+    /// A copy of 20 MB is told from its size, and the keyboard's process lives; its log says the memory.
+    func testClipboardHuge() {
+        launch(level: "LOW", ["-testPanels", "YES", "-fillClips", "0"])
+        type("ni")
+        app.buttons["key-space"].tap()
+        let first = opened("preedit")
+        step("60-copy-huge")
+        panel("clipboard")
+        XCTAssertTrue(app.staticTexts["刚复制的内容太长，没记下"].waitForExistence(timeout: 20), app.debugDescription)
+        app.buttons["clip-paste"].tap()
+        XCTAssertTrue(app.staticTexts["内容太长，键盘不读，请用系统的粘贴"].waitForExistence(timeout: 20))
+        step("61-huge-read")
+        app.buttons["clip-back"].tap()
+        XCTAssertEqual(opened("preedit").first, first.first, "the keyboard's process ended")
+    }
+
+    /// A phrase made in the app picked by its keyword, also by English's keys; the tables' own; ＋添加 tells where.
+    func testQuickInput() {
+        launch(["-testPanels", "YES", "-fillClips", "0"])
+        // in 词库与短语, as Android's
+        open("settings-words")
+        open("quickPhrases")
+        app.buttons["quickAdd"].tap()
+        let key = app.textFields["quickKey"]
+        XCTAssertTrue(key.waitForExistence(timeout: 5))
+        key.tap()
+        key.typeText("dz2")
+        let content = app.descendants(matching: .any)["quickContent"].firstMatch
+        content.tap()
+        content.typeText("home")
+        app.buttons["editorOK"].tap()
+        XCTAssertTrue(cell("quick-0").waitForExistence(timeout: 5))
+        step("66-quick-page")
+        for _ in 0..<2 { app.navigationBars.buttons.firstMatch.tap() }
+        for _ in 0..<4 where !(field.exists && field.isHittable) { app.swipeDown() }
+        show(app.buttons["key-n"])
+        panel("quick_input")
+        XCTAssertTrue(candidate("home").waitForExistence(timeout: 5), app.debugDescription)
+        type("dz")
+        step("67-quick-input")
+        candidate("home").tap()
+        wait("home")
+        panel("quick_input")
+        candidate("＋添加").tap()
+        XCTAssertEqual(notice, "在幽默输入法 App 的「快速输入」里添加")
+        app.buttons["key-lang"].tap()
+        panel("quick_input")
+        XCTAssertTrue(candidate("home").waitForExistence(timeout: 5))
+        // the engine is not opened again under it
+        step("67-memory-warning")
+        type("dz")
+        XCTAssertEqual(fieldText(), "home", "the keyword is not the field's")
+        XCTAssertTrue(candidate("home").waitForExistence(timeout: 5))
+        candidate("home").tap()
+        wait("homehome")
+    }
+
+    /// The app's clipboard page: a clip added, saved as a quick phrase; the limit; all cleared, the favourites too.
+    func testPanelPages() {
+        launch(["-testPanels", "YES", "-fillClips", "3"])
+        open("settings-words")
+        open("clipboardPage")
+        XCTAssertTrue(cell("setting-clipboard_enable").waitForExistence(timeout: 5))
+        step("68-clipboard-page")
+        app.buttons["clipAdd"].tap()
+        let text = app.descendants(matching: .any)["clipText"].firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 5))
+        text.tap()
+        text.typeText("mine")
+        app.buttons["editorOK"].tap()
+        for _ in 0..<3 where !(cell("clipRow-0").exists && cell("clipRow-0").isHittable) { app.swipeUp() }
+        XCTAssertEqual(cell("clipRow-0").label, "mine")
+        cell("clipRow-0").press(forDuration: 1)
+        app.buttons["clipAct-SaveQuickPhrase"].tap()
+        XCTAssertTrue(app.textFields["quickKey"].waitForExistence(timeout: 5))
+        app.buttons["editorOK"].tap()
+        XCTAssertEqual(app.staticTexts["editorProblem"].label, "关键词不能为空")
+        app.textFields["quickKey"].tap()
+        app.textFields["quickKey"].typeText("mi")
+        app.buttons["editorOK"].tap()
+        XCTAssertTrue(app.staticTexts["已存为快速输入"].waitForExistence(timeout: 5))
+        for _ in 0..<4 where !(cell("clipLimit").exists && cell("clipLimit").isHittable) { app.swipeDown() }
+        // selected whole, as the cursor lands at either end of it
+        cell("clipLimit").doubleTap()
+        cell("clipLimit").typeText("2")
+        app.buttons["clipLimitSet"].tap()
+        XCTAssertTrue(app.staticTexts["将删除 2 条，收藏的不受影响"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["删除"].firstMatch.tap()
+        reach(cell("clipRow-1"))
+        XCTAssertTrue(cell("clipRow-1").exists)
+        XCTAssertFalse(cell("clipRow-2").exists, "past the limit")
+        cell("clipRow-0").press(forDuration: 1)
+        app.buttons["clipAct-Favorite"].tap()
+        open("clipClearAll")
+        app.buttons["clipClearNow"].firstMatch.tap()
+        for _ in 0..<4 where !(app.buttons["收藏"].exists && app.buttons["收藏"].isHittable) { app.swipeDown() }
+        XCTAssertTrue(cell("clipsEmpty").waitForExistence(timeout: 5))
+        app.buttons["收藏"].tap()
+        XCTAssertTrue(cell("clipsEmpty").waitForExistence(timeout: 5))
+        XCTAssertFalse(cell("clipRow-0").exists)
+    }
+
+    /// The page scrolled until [e] is on it, by its edge above the keyboard: a swipe's middle is on the keys.
+    func reach(_ e: XCUIElement) {
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
+        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.2))
+        for _ in 0..<8 where !(e.waitForExistence(timeout: 1) && e.isHittable) { from.press(forDuration: 0.05, thenDragTo: to) }
+    }
+}

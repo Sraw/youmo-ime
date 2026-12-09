@@ -3,7 +3,6 @@
 # (entry/build/default/outputs/default/entry-default-unsigned.hap; -signed.hap once a signing config is set).
 # DEVECO: DevEco Studio's Contents (default /Applications/DevEco-Studio.app/Contents); BUILD_MODE: debug or release;
 # TEXT_PACK: a text pack put into a debug HAP, for an install without the data group (it cannot import one); unset, none.
-# THEME_DIR: a theme directory to draw instead of the built-in pixel theme (a test build; no import yet).
 # UAT=1: the debug HAP uat.py runs on, whose data hdc can clear (UatReset.ets): not one to give anyone.
 # YOUMO_OHOS_FEATURES as for build-so.sh: a test build's, never a release's.
 # Needs handwriting's onnxruntime, built once by build-ort.sh (YOUMO_ORT_DIR as there).
@@ -55,18 +54,18 @@ done
 cp ../lib/keyboard-scene/src/commonMain/layouts/qwerty.xml \
   ../lib/keyboard-scene/src/commonMain/layouts/symbols.xml ../lib/keyboard-scene/src/commonMain/layouts/number.xml \
   ../lib/keyboard-scene/src/commonMain/layouts/expanded-side.xml ../lib/keyboard-scene/src/commonMain/layouts/nine.xml \
-  ../lib/keyboard-scene/src/commonMain/layouts/luan17.xml ../lib/keyboard-scene/src/commonMain/layouts/grouped-bottom.xml \
-  ../lib/keyboard-scene/src/commonMain/layouts/stroke.xml \
-  ../web/theme-maker/generated/youmo-engine-icons.json "$scene/"
-# the third-party licences the about page lists: Android's, what handwriting's library has built in and its models
-rm -rf entry/src/main/resources/rawfile/licenses
-cp -R ../app/licenses/libraries entry/src/main/resources/rawfile/licenses
-cp ink/licenses/*.json entry/src/main/resources/rawfile/licenses/
-# THEME_DIR: a theme's directory (theme.xml and its files) the keyboard draws instead of the built-in one
-rm -rf entry/src/main/resources/rawfile/theme
-if [ -n "${THEME_DIR:-}" ]; then
-  cp -R "$THEME_DIR" entry/src/main/resources/rawfile/theme
-fi
+  ../lib/keyboard-scene/src/commonMain/layouts/luan17.xml ../lib/keyboard-scene/src/commonMain/layouts/k14.xml \
+  ../lib/keyboard-scene/src/commonMain/layouts/k18.xml ../lib/keyboard-scene/src/commonMain/layouts/zhuyin.xml \
+  ../lib/keyboard-scene/src/commonMain/layouts/zhuyin-nine.xml ../lib/keyboard-scene/src/commonMain/layouts/grouped-bottom.xml \
+  ../lib/keyboard-scene/src/commonMain/layouts/stroke.xml ../lib/keyboard-scene/src/commonMain/layouts/emoji.xml \
+  ../lib/keyboard-scene/src/commonMain/layouts/emoticon.xml ../lib/keyboard-scene/src/commonMain/layouts/emoji-search.xml \
+  ../web/theme-maker/generated/youmo-engine-icons.json ../web/theme-maker/generated/youmo-bar-icons.json "$scene/"
+# Android's built-in theme packs, unpacked by the app (Themes.ets)
+rm -rf entry/src/main/resources/rawfile/themes
+mkdir -p entry/src/main/resources/rawfile/themes
+cp ../app/src/main/res/raw/builtin_theme_*.theme entry/src/main/resources/rawfile/themes/
+# the licences page's list, with the texts
+../app/licenses/licenses.py ohos entry/src/main/resources/rawfile/licenses.json
 ohpm install
 "$deveco/tools/hvigor/bin/hvigorw" assembleHap --mode module -p module=entry@default -p product=default \
   -p buildMode="${BUILD_MODE:-debug}" --no-daemon

@@ -263,28 +263,26 @@ impl LearningControl {
     }
 
     /// 清空学到的: forgets what was learned, keeping what the user did on purpose ([log_rewrites::cleared]); [all]
-    /// clears everything. [invalidate] first, except for a log not on disk. Whether done; an error if the disk
-    /// failed, or the record stopped taking writes: nothing cleared.
+    /// clears everything. Made of the state, so of a damaged record too. [invalidate] first, except for a log not on
+    /// disk. Whether done; an error if the disk failed, or the record stopped taking writes: nothing cleared.
     pub fn clear_learned(&mut self, all: bool, invalidate: &mut dyn FnMut(i32)) -> io::Result<bool> {
         let shared = (self.log)();
         let mut log = locked(&shared);
         // as [clear_recent]: nothing deleted for a rewrite sure to fail
-        log.check_rewrites()?;
+        log.check_open()?;
         locked(&self.acts).last = None;
         // in memory there are no backups either
         if log.on_disk() {
             invalidate(ALL);
         }
         let rows = log_rewrites::cleared(log.state(), clock::cut(&*self.clock), all);
-        let written = log.rewrite(&mut |_, out| {
-            out.extend_from_slice(&FORMAT.header());
-            let mut sink = |b: Vec<u8>| out.extend_from_slice(&b);
-            let mut writer = SnapshotWriter::new(&mut sink, &HashMap::new());
-            for r in &rows {
-                writer.write(r);
-            }
-            true
-        })?;
+        let mut out = FORMAT.header();
+        let (mut sink, kinds) = (|b: Vec<u8>| out.extend(b), HashMap::new());
+        let mut writer = SnapshotWriter::new(&mut sink, &kinds);
+        for r in &rows {
+            writer.write(r);
+        }
+        let written = log.replace(out)?;
         drop(log);
         if written {
             self.drop_legacy(all);

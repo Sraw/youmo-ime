@@ -6,11 +6,12 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { COMMON_WORDS } from './CommonWords';
+import { appPuts, chosen, KEYBOARD_KEYS, pickPuts, pickRemoves, withPicks } from './KeyboardPicks';
 import { noFile, unlocked } from './Files';
-import { ENABLED_METHODS, methodsOf, optionsOf } from './InputMethods';
+import { ENABLED_METHODS, methodsOf, optionIn, optionsOf, SHUANGPIN_SCHEME } from './InputMethods';
 import {
-  CUSTOM, ENGLISH_KEYBOARD, ENGLISH_LAYOUT, FULL, LayoutChoice, LayoutFiles, LAYOUTS_GEN, LAYOUTS_OFFERED, NINE_KEYS, NUMBER_LAYOUT, PINYIN_KEYBOARD,
-  PINYIN_LAYOUT, SYMBOLS_LAYOUT
+  CUSTOM, ENGLISH_KEYBOARD, ENGLISH_LAYOUT, FULL, LayoutChoice, LayoutFiles, LAYOUTS_DIR, LAYOUTS_GEN, LAYOUTS_OFFERED, NINE_KEYS, NUMBER_LAYOUT,
+  PINYIN_KEYBOARD, PINYIN_LAYOUT, SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, SYMBOLS_LAYOUT
 } from './Layouts';
 import { PHRASES } from './Phrases';
 import { RARE_CHARS } from './RareChars';
@@ -27,11 +28,11 @@ export const GROUP = 'group.youmo';
 // one file for each process to write: a flush writes back the whole of this process's copy of a file, so a key the
 // other process wrote in the same file would be put back to what this one last read
 const APP_FILE = 'settings';
-const IME_FILE = 'settings-ime';
+export const IME_FILE = 'settings-ime';
 // preferences' error: the signing profile names no such group
 const NO_GROUP = 15501002;
 // in a preferences file once its process has put anything there (SeenFiles)
-const WRITTEN = 'written';
+export const WRITTEN = 'written';
 const SEEN_FILE = 'settings-seen.json';
 // the keyboard's own file not loading this many reads in a row is lost, and begun anew: all in it is made again
 // (DoneNotes, the lists). The app's is the user's to give up (restart)
@@ -46,17 +47,65 @@ export const FEEDBACK_MODES: string[][] = [[FOLLOWING_SYSTEM, '跟随系统设�
 
 // AppPrefs' and ThemePrefs' keys
 export const HAPTIC = 'haptic_on_keypress';
+export const TOOLBAR_BUTTONS = 'toolbar_buttons';
+export const EMOJI_TONE = 'default_emoji_skin_tone';
+// EmojiModifier.SkinTone, by its place there
+export const EMOJI_TONES: string[][] = [['Default', '无'], ['Type_1_2', '🏻 浅肤色'], ['Type_3', '🏼 中等浅肤色'], ['Type_4', '🏽 中等肤色'],
+  ['Type_5', '🏾 中等深肤色'], ['Type_6', '🏿 深肤色']];
 export const SOUND = 'sound_on_keypress';
+// Android's 在键上划, of which 笔画筛选 is not here yet
+export const KEY_DRAWING = 'key_drawing';
+export const LONG_PRESS_DELAY = 'keyboard_long_press_delay';
+// AppPrefs' levels, in ms
+export const LONG_PRESS_LEVELS: [number, string][] = [[200, '短'], [300, '中'], [450, '长']];
+export const SWIPE_UP = 'swipe_up';
+export const SWIPE_DOWN = 'swipe_down';
+export const SPACE_MOVES = 'space_swipe_move_cursor';
+// a restored backup's: no page here writes it
+export const KEY_SWIPES = 'key_swipes';
+// a longer key_swipes reads as none: a broken or made-up backup's (up to 4 MB) would be parsed at each Shift and each
+// word typed, and no page here clears it
+export const MOST_KEY_SWIPES = 256 * 1024;
+export const DRAWS_GLIDE = 'Glide';
+export const DRAWS_STROKES = 'StrokeFilter';
+export const DRAWS_NOTHING = 'Off';
+export const KEY_DRAWINGS: [string, string][] = [[DRAWS_GLIDE, '滑行输入'], [DRAWS_STROKES, '笔画筛选'], [DRAWS_NOTHING, '关']];
+export const STROKE_LIFT = 'stroke_lift';
+// StrokeLift: how far in dp a stroke goes before it is no tap
+export const STROKE_LIFTS: [string, string, number][] = [['High', '高', 20], ['Medium', '中', 24], ['Low', '低', 28]];
+// the toolbar's 手写: the keyboard's, as `<HANDWRITING_RESTORED then>:<on>`, and what a restore brought in the app's file,
+// which holds till it is turned again
+export const HANDWRITING_OPEN = 'handwriting_open';
+const HANDWRITING_RESTORED = 'handwriting_restored';
+export const HANDWRITING_PAUSE = 'handwriting_pause';
+// HandwritingPause, by its names: what the setting says and the pause in ms
+export const PAUSES: string[][] = [['Fastest', '很短（0.3 秒）', '300'], ['Fast', '短（0.5 秒）', '500'], ['Medium', '中（0.7 秒）', '700'],
+  ['Slow', '长（1 秒）', '1000'], ['Slowest', '很长（1.5 秒）', '1500']];
+const MEDIUM_PAUSE = 2;
 export const FOLLOW_DARK = 'follow_system_dark_mode';
 export const NORMAL_THEME = 'normal_mode_theme';
 export const LIGHT_THEME = 'light_mode_theme';
 export const DARK_THEME = 'dark_mode_theme';
-// Android's PinyinKeyboard the HarmonyOS keyboard has, besides the user's layouts: the 26 keys or the nine keys
-export const PINYIN_KEYBOARDS: string[][] = [[FULL, '全键盘'], [NINE_KEYS, '九键']];
+// ImKeyboard's, each an input method's own choice of them (boardChoices)
+export const KEYBOARDS: string[][] = [[FULL, '全键盘'], ['Keys18', '18 键'], ['Keys14', '14 键'], [NINE_KEYS, '九键'], ['ZhuyinNine', '注音九键'],
+  ['ZhuyinFull', '注音全键盘']];
+export const T9_MULTI_TAP = 't9_multi_tap';
+// T9MultiTap's, each with its ms
+export const MULTI_TAPS: string[][] = [['Off', '关', '0'], ['Fast', '快（0.4 秒）', '400'], ['Medium', '中（0.6 秒）', '600'], ['Slow', '慢（0.9 秒）', '900']];
+export const T9_ENGLISH = 't9_english_typing';
+export const T9_ENGLISH_TYPINGS: string[][] = [['Predictive', '预测'], ['MultiTap', '连按']];
+export const AUTO_PAIRS = 'auto_pairs';
 // the 模糊音 pairs ticked, by the engine's names, as a JSON list
 export const FUZZY = 'fuzzy';
 // 英文's 句首自动大写
 export const ENGLISH_AUTO_CAPS = 'english_auto_caps';
+// the clipboard's, by Android's keys
+export const CLIPBOARD_ON = 'clipboard_enable';
+export const CLIPBOARD_LIMIT = 'clipboard_limit';
+export const CLIPBOARD_USED_FIRST = 'clipboard_move_used_first';
+export const CLIPBOARD_RETURN = 'clipboard_return_after_paste';
+export const CLIPBOARD_UNLIMITED = 2147483647;
+const CLIPBOARD_LIMIT_DEFAULT = 10;
 // 用我的输入习惯
 export const USE_HABITS = 'learning.use_habits';
 // 清空学到的, asked by the app and done by the keyboard (which holds the learning): each request an id of its own,
@@ -75,7 +124,7 @@ export const RARE_CHARS_GEN = 'rare_chars_gen';
 export const WORDS_GEN = 'words_gen';
 // the keys in the keyboard's file
 const IME_KEYS: string[] = [CLEAR_DONE, CLEARED_AT, CLEAR_NOT, WORDS_DONE, WORD_RESULTS, WORDS_ANSWERED, WORDS, WORDS_GEN,
-  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE];
+  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN];
 
 // a large text (preferences are for small values): a file of its own in the data directory, written by one process,
 // and its generation in that process's preferences; [key] the preferences key it was before (read while the
@@ -86,10 +135,13 @@ interface TextFile {
   file: string;
 }
 
-const PHRASES_FILE: TextFile = { key: PHRASES, gen: PHRASES_GEN, file: 'custom_phrases.txt' };
-const COMMON_FILE: TextFile = { key: COMMON_WORDS, gen: COMMON_WORDS_GEN, file: 'commonwords.txt' };
-const RARE_FILE: TextFile = { key: RARE_CHARS, gen: RARE_CHARS_GEN, file: 'rarechars.txt' };
+const PHRASES_FILE: TextFile = { key: PHRASES, gen: PHRASES_GEN, file: 'host/pinyin/customphrase' };
+const COMMON_FILE: TextFile = { key: COMMON_WORDS, gen: COMMON_WORDS_GEN, file: 'host/pinyin/commonwords.txt' };
+const RARE_FILE: TextFile = { key: RARE_CHARS, gen: RARE_CHARS_GEN, file: 'host/pinyin/rarechars.txt' };
 const WORDS_FILE: TextFile = { key: WORDS, gen: WORDS_GEN, file: 'words.json' };
+
+// where a test build before the backups had them, and a layout as `layout-<id>.xml`
+const MOVED: string[][] = [['custom_phrases.txt', PHRASES_FILE.file], ['commonwords.txt', COMMON_FILE.file], ['rarechars.txt', RARE_FILE.file]];
 
 class TextRead {
   gen: number;
@@ -135,10 +187,13 @@ export const THEMES: BuiltinTheme[] = [
 export class ThemeChoice {
   readonly name: string;
   readonly dark: boolean;
+  // an imported theme's (Themes.ets), its value as stored; '' for a built-in
+  readonly pack: string;
 
-  constructor(name: string, dark: boolean) {
+  constructor(name: string, dark: boolean, pack: string = '') {
     this.name = name;
     this.dark = dark;
+    this.pack = pack;
   }
 
   static of(value: string, fallback: ThemeChoice): ThemeChoice {
@@ -147,7 +202,8 @@ export class ThemeChoice {
     const variant = at < 0 ? '' : value.substring(at + 1);
     const theme = THEMES.find((t: BuiltinTheme) => t.name === name);
     if (theme === undefined) {
-      return fallback;
+      const versioned = variant === 'light' || variant === 'dark';
+      return value.length === 0 ? fallback : new ThemeChoice(versioned ? name : value, versioned ? variant === 'dark' : fallback.dark, value);
     }
     // Android's bare name for a one-variant theme; with its variant's suffix it is read too
     if (variant === '' && theme.light !== theme.dark) {
@@ -161,6 +217,9 @@ export class ThemeChoice {
   }
 
   value(): string {
+    if (this.pack.length > 0) {
+      return this.pack;
+    }
     const theme = THEMES.find((t: BuiltinTheme) => t.name === this.name);
     const paired = theme === undefined || (theme.light && theme.dark);
     return paired ? `${this.name}#${this.dark ? 'dark' : 'light'}` : this.name;
@@ -168,23 +227,9 @@ export class ThemeChoice {
 
   label(): string {
     const theme = THEMES.find((t: BuiltinTheme) => t.name === this.name);
-    const both = theme !== undefined && theme.light && theme.dark;
+    const both = this.pack.length > 0 ? this.pack !== this.name : theme !== undefined && theme.light && theme.dark;
     return (theme?.label ?? this.name) + (both ? (this.dark ? ' · 深色' : ' · 浅色') : '');
   }
-}
-
-// every theme setting's choices: each built-in theme's variants
-export function themeChoices(light: boolean, dark: boolean): ThemeChoice[] {
-  const all: ThemeChoice[] = [];
-  THEMES.forEach((t: BuiltinTheme) => {
-    if (light && t.light) {
-      all.push(new ThemeChoice(t.name, false));
-    }
-    if (dark && t.dark) {
-      all.push(new ThemeChoice(t.name, true));
-    }
-  });
-  return all;
 }
 
 // ThemePrefs' defaults (the release build's): Pixel, ThemeManager.DefaultTheme its dark one
@@ -197,12 +242,33 @@ export type Getter = (key: string, fallback: preferences.ValueType) => preferenc
 // one read of the settings, every value its default where it is missing or not one of its choices
 export class Settings implements WordMail, FileMail, LayoutChoice {
   haptic: string = FOLLOWING_SYSTEM;
+  toolbar: string = '';
+  // of EMOJI_TONES
+  emojiTone: number = 0;
   sound: string = FOLLOWING_SYSTEM;
+  glide: boolean = false;
+  drawing: string = DRAWS_NOTHING;
+  strokeLift: string = 'Medium';
+  longPressMs: number = 300;
+  swipeUp: boolean = true;
+  swipeDown: boolean = true;
+  spaceMoves: boolean = true;
+  handwriting: boolean = false;
+  handwritingRestored: number = 0;
+  // of PAUSES
+  pause: number = MEDIUM_PAUSE;
+  keySwipes: string = '';
   followDark: boolean = true;
   pinyinKeyboard: string = FULL;
   // the user's layouts (Layouts.ets)
   pinyinLayout: string = '';
+  shuangpinKeyboard: string = FULL;
+  shuangpinLayout: string = '';
   englishKeyboard: string = FULL;
+  // of MULTI_TAPS
+  multiTap: string = MULTI_TAPS[0][0];
+  ninePredicts: boolean = true;
+  autoPairs: boolean = true;
   englishLayout: string = '';
   numberLayout: string = '';
   symbolsLayout: string = '';
@@ -214,8 +280,20 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   fuzzy: string[] = [];
   // the engine's other settings apart from their defaults (InputMethods.ets)
   options: string[][] = [];
+
+  get scheme(): string {
+    return optionIn(this.options, SHUANGPIN_SCHEME);
+  }
+
   methods: string[] = methodsOf('');
   englishAutoCaps: boolean = true;
+  // off until read, as the habits
+  clipboardOn: boolean = false;
+  // the switch as last read: a favourite given up goes back to 最近 by it, where clipboardOn off for unread would delete it
+  clipboardSet: boolean = true;
+  clipboardLimit: number = CLIPBOARD_LIMIT_DEFAULT;
+  clipboardUsedFirst: boolean = true;
+  clipboardReturn: boolean = true;
   // off until read: what cannot be told must not be learned from
   useHabits: boolean = false;
   // the custom phrase file's text; empty for none
@@ -249,6 +327,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   // whether the app's file, and the keyboard's, were read: a page saving whole values over what it read refuses
   // while its file was not (Android's readable), as defaults are not what the file holds
   appOk: boolean = false;
+  // handwriting is what the keyboard's own file says
+  handwritingOk: boolean = false;
   imeOk: boolean = false;
   // whether the phrases' own file was read too
   phrasesOk: boolean = false;
@@ -264,6 +344,11 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   // ThemeManager.activeTheme: the light or dark one by the system's mode while following it, else the one theme
   themeFor(systemDark: boolean): ThemeChoice {
     return this.followDark ? (systemDark ? this.darkTheme : this.lightTheme) : this.normalTheme;
+  }
+
+  /** HANDWRITING_OPEN as the keyboard keeps it. */
+  handwritingKept(on: boolean): string {
+    return `${this.handwritingRestored}:${on}`;
   }
 
   // the engine's settings by the schema's keys, all that are not its defaults
@@ -287,13 +372,37 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
       return typeof v === 'number' ? v : 0;
     };
     s.haptic = mode(HAPTIC);
+    s.toolbar = text(app, TOOLBAR_BUTTONS);
+    s.emojiTone = Math.max(0, EMOJI_TONES.findIndex((t: string[]) => t[0] === text(app, EMOJI_TONE)));
     s.sound = mode(SOUND);
+    s.drawing = KEY_DRAWINGS.find((d: [string, string]) => d[0] === text(app, KEY_DRAWING))?.[0] ?? DRAWS_NOTHING;
+    s.glide = s.drawing === DRAWS_GLIDE;
+    s.strokeLift = STROKE_LIFTS.find((l: [string, string, number]) => l[0] === text(app, STROKE_LIFT))?.[0] ?? 'Medium';
+    const delay = app(LONG_PRESS_DELAY, 300);
+    s.longPressMs = typeof delay === 'number' && delay >= 100 && delay <= 700 ? delay : 300;
+    s.swipeUp = app(SWIPE_UP, true) !== false;
+    s.swipeDown = app(SWIPE_DOWN, true) !== false;
+    s.spaceMoves = app(SPACE_MOVES, true) !== false;
+    s.handwritingRestored = time(app, HANDWRITING_RESTORED);
+    s.handwriting = [true, false].find((on: boolean) => ime(HANDWRITING_OPEN, '') === s.handwritingKept(on)) ??
+      app(HANDWRITING_OPEN, false) === true;
+    const pause = PAUSES.findIndex((p: string[]) => p[0] === text(app, HANDWRITING_PAUSE));
+    s.pause = pause < 0 ? MEDIUM_PAUSE : pause;
+    const swipes = text(app, KEY_SWIPES);
+    s.keySwipes = swipes.length > MOST_KEY_SWIPES ? '' : swipes;
     s.followDark = app(FOLLOW_DARK, true) !== false;
-    const keyboard = (key: string, choices: string[]): string => choices.find((k: string) => k === text(app, key)) ?? FULL;
-    s.pinyinKeyboard = keyboard(PINYIN_KEYBOARD, [NINE_KEYS, CUSTOM]);
-    s.pinyinLayout = text(app, PINYIN_LAYOUT);
-    s.englishKeyboard = keyboard(ENGLISH_KEYBOARD, [CUSTOM]);
-    s.englishLayout = text(app, ENGLISH_LAYOUT);
+    // the keyboard's 选键盘 over the app's
+    const keys = chosen(app, ime);
+    const keyboard = (key: string, choices: string[]): string => choices.find((k: string) => k === text(keys, key)) ?? FULL;
+    s.pinyinKeyboard = keyboard(PINYIN_KEYBOARD, KEYBOARDS.map((k: string[]) => k[0]).concat([CUSTOM]));
+    s.shuangpinKeyboard = keyboard(SHUANGPIN_KEYBOARD, ['Keys18', 'Keys14', NINE_KEYS, CUSTOM]);
+    s.shuangpinLayout = text(keys, SHUANGPIN_LAYOUT);
+    s.pinyinLayout = text(keys, PINYIN_LAYOUT);
+    s.englishKeyboard = keyboard(ENGLISH_KEYBOARD, [NINE_KEYS, CUSTOM]);
+    s.multiTap = (MULTI_TAPS.find((m: string[]) => m[0] === text(app, T9_MULTI_TAP)) ?? MULTI_TAPS[0])[0];
+    s.ninePredicts = text(app, T9_ENGLISH) !== 'MultiTap';
+    s.autoPairs = app(AUTO_PAIRS, true) !== false;
+    s.englishLayout = text(keys, ENGLISH_LAYOUT);
     s.numberLayout = text(app, NUMBER_LAYOUT);
     s.symbolsLayout = text(app, SYMBOLS_LAYOUT);
     s.layoutsOffered = text(app, LAYOUTS_OFFERED);
@@ -305,6 +414,12 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.options = optionsOf(app);
     s.methods = methodsOf(text(app, ENABLED_METHODS));
     s.englishAutoCaps = app(ENGLISH_AUTO_CAPS, true) !== false;
+    s.clipboardOn = app(CLIPBOARD_ON, true) !== false;
+    s.clipboardSet = s.clipboardOn;
+    const limit = app(CLIPBOARD_LIMIT, CLIPBOARD_LIMIT_DEFAULT);
+    s.clipboardLimit = typeof limit === 'number' && limit >= 0 ? Math.min(Math.floor(limit), CLIPBOARD_UNLIMITED) : CLIPBOARD_LIMIT_DEFAULT;
+    s.clipboardUsedFirst = app(CLIPBOARD_USED_FIRST, true) !== false;
+    s.clipboardReturn = app(CLIPBOARD_RETURN, true) !== false;
     s.useHabits = app(USE_HABITS, true) !== false;
     s.phrases = text(app, PHRASES);
     s.phrasesGen = time(app, PHRASES_GEN);
@@ -333,11 +448,15 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   }
 }
 
-// the keyboard's settings after [read], [last] those before: one that did not read is not the user's settings, so the
-// last read stay (no phrases dropped, no ops redone), but 用我的输入习惯, which is then off
+// the keyboard's settings after [read], [last] those before: the app's file not read is not the user's settings, so the
+// last read stay (no phrases dropped), but 用我的输入习惯 and 记录剪贴板历史, which are then off. The keyboard's own not
+// read keeps back no change made in the app: imeOk, false, has the app's requests wait (Settler), so none is done again
 export function settingsAfter(last: Settings, read: Settings): Settings {
-  const s = (read.appOk && read.imeOk) || !last.appOk ? read : last;
+  const s = read.appOk || !last.appOk ? read : last;
   s.useHabits = read.useHabits;
+  s.clipboardOn = read.clipboardOn;
+  // the keyboard's own, read with or without the app's
+  s.handwriting = read.handwritingOk ? read.handwriting : last.handwriting;
   if (!s.phrasesOk && last.phrasesOk) {
     s.phrases = last.phrases;
     s.phrasesOk = true;
@@ -535,6 +654,10 @@ export interface PrefsFiles {
   getter(file: string, group: string | undefined, fresh: boolean): Getter;
   // the key put into this process's copy at once, then the whole copy flushed to the file
   put(file: string, group: string | undefined, key: string, value: preferences.ValueType): Promise<void>;
+  // every key this process's copy has
+  all(file: string, group: string | undefined): Map<string, preferences.ValueType>;
+  // as put, all of them in one flush
+  change(file: string, group: string | undefined, puts: [string, preferences.ValueType][], removes: string[]): Promise<void>;
 }
 
 export class SystemPrefs implements PrefsFiles {
@@ -559,6 +682,18 @@ export class SystemPrefs implements PrefsFiles {
   put(file: string, group: string | undefined, key: string, value: preferences.ValueType): Promise<void> {
     const p = preferences.getPreferencesSync(this.context, SystemPrefs.options(file, group));
     p.putSync(key, value);
+    return p.flush();
+  }
+
+  all(file: string, group: string | undefined): Map<string, preferences.ValueType> {
+    const p = preferences.getPreferencesSync(this.context, SystemPrefs.options(file, group));
+    return new Map<string, preferences.ValueType>(Object.entries(p.getAllSync()) as [string, preferences.ValueType][]);
+  }
+
+  change(file: string, group: string | undefined, puts: [string, preferences.ValueType][], removes: string[]): Promise<void> {
+    const p = preferences.getPreferencesSync(this.context, SystemPrefs.options(file, group));
+    puts.forEach((w: [string, preferences.ValueType]) => p.putSync(w[0], w[1]));
+    removes.forEach((key: string) => p.deleteSync(key));
     return p.flush();
   }
 }
@@ -601,6 +736,7 @@ export class SystemData implements DataFiles {
           throw new Error('no data group directory');
         }
         this.dir = dir;
+        this.moveOld();
       }).finally(() => {
         this.finding = undefined;
       });
@@ -608,8 +744,48 @@ export class SystemData implements DataFiles {
     return this.finding;
   }
 
-  list(): string[] {
-    return fs.listFileSync(this.path('.'));
+  // one not moved is tried again by the next process; where the new one is there, the old would come back once that is
+  // deleted
+  private moveOld(): void {
+    try {
+      const names = this.list();
+      const layouts = names.map((n: string) => [n, /^layout-(.*\.xml)$/.exec(n)?.[1] ?? '']).filter((m: string[]) => m[1].length > 0)
+        .map((m: string[]) => [m[0], `${LAYOUTS_DIR}/${m[1]}`]);
+      MOVED.concat(layouts).filter((m: string[]) => names.includes(m[0])).forEach((m: string[]) => {
+        const to = this.path(m[1]);
+        try {
+          if (fs.accessSync(to)) {
+            fs.unlinkSync(this.path(m[0]));
+          } else {
+            this.makeParent(to);
+            fs.renameSync(this.path(m[0]), to);
+          }
+        } catch (e) {
+          // the other process's move among them
+          hilog.warn(DOMAIN, TAG, 'old file: %{public}s', (e as Error).message);
+        }
+      });
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'old files: %{public}s', (e as Error).message);
+    }
+  }
+
+  private makeParent(path: string): void {
+    const parent = path.substring(0, path.lastIndexOf('/'));
+    if (!fs.accessSync(parent)) {
+      fs.mkdirSync(parent, true);
+    }
+  }
+
+  list(dir: string = '.'): string[] {
+    try {
+      return fs.listFileSync(this.path(dir));
+    } catch (e) {
+      if (dir !== '.' && noFile(e as Error, () => this.probe())) {
+        return [];
+      }
+      throw e as Error;
+    }
   }
 
   remove(name: string): void {
@@ -652,6 +828,7 @@ export class SystemData implements DataFiles {
   write(name: string, text: string): void {
     const path = this.path(name);
     const temp = `${path}.tmp`;
+    this.makeParent(path);
     const f = fs.openSync(temp, fs.OpenMode.CREATE | fs.OpenMode.TRUNC | fs.OpenMode.WRITE_ONLY);
     try {
       fs.writeSync(f.fd, text);
@@ -871,13 +1048,14 @@ export class SettingsStore {
     const group = grouped ? GROUP : undefined;
     const app = this.file(APP_FILE, group);
     if (app === undefined) {
-      return new Settings();
+      return this.ownAlone(group);
     }
     const ime = this.file(IME_FILE, group);
     const s = Settings.from(app, ime ?? ((key: string, fallback: preferences.ValueType) => fallback));
     const phrases = this.text(PHRASES_FILE, s.phrasesGen, s.phrases);
     s.phrases = phrases ?? '';
     s.appOk = true;
+    s.handwritingOk = ime !== undefined;
     s.phrasesOk = phrases !== undefined;
     s.phrasesGone = phrases === undefined && this.gone(PHRASES_FILE);
     const common = this.text(COMMON_FILE, s.commonWordsGen, '');
@@ -893,6 +1071,20 @@ export class SettingsStore {
     s.words = words ?? '';
     s.imeOk = ime !== undefined && words !== undefined;
     this.migrate().catch((e: Error) => hilog.error(DOMAIN, TAG, 'settings: move: %{public}s', e.message));
+    return s;
+  }
+
+  // what the user turns on the keyboard itself, the app's file unread. No miss: with neither file to be read, three would
+  // have the keyboard's begun anew
+  private ownAlone(group: string | undefined): Settings {
+    const s = new Settings();
+    const ime = this.writer === Writer.KEYBOARD ? this.file(IME_FILE, group, false) : undefined;
+    if (ime !== undefined) {
+      // kept as `<restored>:<on>` (handwritingKept); which restore it follows is the app's file's to say
+      const kept = ime(HANDWRITING_OPEN, false);
+      s.handwriting = kept === true || (typeof kept === 'string' && kept.endsWith(':true'));
+      s.handwritingOk = true;
+    }
     return s;
   }
 
@@ -974,7 +1166,7 @@ export class SettingsStore {
   }
 
   // undefined when it does not read (the other process flushing it, say), told apart from one that is empty
-  private file(name: string, group: string | undefined): Getter | undefined {
+  private file(name: string, group: string | undefined, counts: boolean = true): Getter | undefined {
     const mine = name === this.own();
     try {
       const known = this.seen.known;
@@ -985,7 +1177,7 @@ export class SettingsStore {
         get = this.files.getter(name, group, true);
         ok = this.loaded(name, group, get, known);
       }
-      if (mine && this.writer === Writer.KEYBOARD) {
+      if (counts && mine && this.writer === Writer.KEYBOARD) {
         this.misses = ok ? 0 : known || this.seen.unlocked ? this.misses + 1 : this.misses;
       }
       if (ok || (mine && this.lost())) {
@@ -1023,9 +1215,80 @@ export class SettingsStore {
     });
   }
 
+  // the app's own file for a backup, with the keyboard's 手写; undefined where it did not load
+  appValues(): Map<string, preferences.ValueType> | undefined {
+    const grouped = this.probe();
+    const group = grouped ? GROUP : undefined;
+    const app = this.writer !== Writer.APP || grouped === undefined ? undefined : this.file(APP_FILE, group);
+    if (app === undefined) {
+      return undefined;
+    }
+    const all = this.files.all(APP_FILE, group);
+    const ime = this.file(IME_FILE, group);
+    if (ime !== undefined && ime(HANDWRITING_OPEN, '') !== '') {
+      all.set(HANDWRITING_OPEN, Settings.from(app, ime).handwriting);
+    }
+    if (ime !== undefined) {
+      withPicks(all, ime);
+    }
+    return all;
+  }
+
+  // a restore's settings, refused as put refuses
+  change(puts: [string, preferences.ValueType][], removes: string[]): Promise<void> {
+    const app = this.appValues();
+    if (app === undefined) {
+      return Promise.reject(new Error('没能读出设置'));
+    }
+    const more: [string, preferences.ValueType][] = [[WRITTEN, true]];
+    if (removes.includes(HANDWRITING_OPEN) || puts.some((p: [string, preferences.ValueType]) => p[0] === HANDWRITING_OPEN)) {
+      more.push([HANDWRITING_RESTORED, Math.max(Number(app.get(HANDWRITING_RESTORED) ?? 0) + 1, Date.now())]);
+    }
+    const group = this.grouped === true ? GROUP : undefined;
+    const ime = this.file(IME_FILE, group);
+    if (ime !== undefined) {
+      const get = (key: string, fallback: preferences.ValueType) => app.get(key) ?? fallback;
+      more.push(...appPuts(get, ime, puts.map((p: [string, preferences.ValueType]) => p[0]).concat(removes)));
+    }
+    return this.files.change(APP_FILE, group, puts.concat(more), removes);
+  }
+
+  // the files a restore may have put others in place of, or taken away: each text and layout to be read anew by both processes
+  reread(more: [string, preferences.ValueType][]): Promise<void> {
+    const app = this.appValues();
+    const gen = (key: string): number => Math.max(Number(app?.get(key) ?? 0) + 1, Date.now());
+    const text = (file: TextFile): number => this.gone(file) ? 0 : gen(file.gen);
+    this.texts.clear();
+    return this.change([[PHRASES_GEN, text(PHRASES_FILE)], [COMMON_WORDS_GEN, text(COMMON_FILE)], [RARE_CHARS_GEN, text(RARE_FILE)],
+      [LAYOUTS_GEN, gen(LAYOUTS_GEN)], ...more], []);
+  }
+
+  // 选键盘's keys, which both processes write, each into its own file (KeyboardPicks); refused where either does not read
+  keyboards(puts: [string, preferences.ValueType][]): Promise<void> {
+    const grouped = this.probe();
+    if (grouped === undefined) {
+      return Promise.reject(new Error('the settings cannot be opened yet'));
+    }
+    const group = grouped ? GROUP : undefined;
+    const app = this.file(APP_FILE, group);
+    const ime = this.file(IME_FILE, group);
+    if (app === undefined || ime === undefined) {
+      return Promise.reject(new Error('没能读出设置'));
+    }
+    const written: [string, preferences.ValueType] = [WRITTEN, true];
+    if (this.writer === Writer.KEYBOARD) {
+      return this.files.change(IME_FILE, group, pickPuts(app, puts).concat([written]), pickRemoves(app, ime, puts));
+    }
+    const keys = puts.map((p: [string, preferences.ValueType]) => p[0]);
+    return this.files.change(APP_FILE, group, puts.concat(appPuts(app, ime, keys), [written]), []);
+  }
+
   // into this process's own file, written through for the other process's next read; refused where that file did not
   // load, as a flush would write the empty copy over it
   put(key: string, value: preferences.ValueType): Promise<void> {
+    if (KEYBOARD_KEYS.includes(key)) {
+      return this.keyboards([[key, value]]);
+    }
     if (IME_KEYS.includes(key) !== (this.writer === Writer.KEYBOARD)) {
       return Promise.reject(new Error(`${key} is the other process's to write`));
     }
