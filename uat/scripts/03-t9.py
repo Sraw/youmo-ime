@@ -10,11 +10,17 @@ from uat import Blocked, case, check, choose, first, home, keys_at, script
 def t9(d, digits, gap=0.35, after=0.6):
     """the nine keys by digit, a pause between taps (0.35 s: two taps on one key are 连按 only where
     a case set it on, at 快 or 中; off, the default, every tap is a key)"""
+    if d.platform != "android":
+        for c in digits:
+            d.type(c)
+            time.sleep(gap)
+        time.sleep(after)
+        return
     k = d.keys(refresh=True)
     d.taps([k[c] for c in digits], gap=gap, after=after)
 
 
-@case("T9-02", base="B0-九键", mutates="learn")
+@case("T9-02", base="B0-九键", mutates="learn", platforms="android,ios,harmony")
 def t902(d):
     t9(d, "64426")
     c = d.cands()
@@ -259,7 +265,7 @@ def t969(d):
     return f"横：「{heng}」；点：「{dian}」；上滑：「{up}」；94 1 26：「{sep}」"
 
 
-@case("T9-70", base="B0-九键", mutates="learn", visual=True)
+@case("T9-70", base="B0-九键", mutates="learn", visual=True, platforms="android,ios,harmony")
 def t970(d):
     return script("06-pinyin").latin_mix(d, t9, "9633474663", "474663", "96636546842678244326")
 
@@ -451,3 +457,36 @@ def t985(d):
     check(far == two, f"滑到 6 上（1.7 个键）拼音行「{far}」，只点 2 是「{two}」")
     d.clear()
     return f"五次都是「{want}」（点 2 4 同），滑到 6 上那次只剩「{two}」"
+
+
+@case("T9-96", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的按键字母页")
+def t9_96(d):
+    from uat import _layout_text, _layout_texts, _middle
+    d.app_page("t9-letters")
+    time.sleep(1)
+    d._tap_node("nine-key-7")
+    title = [t for t in _layout_texts(d.hdc.layout()) if t]
+    d.fill("nine-field", "prs")
+    d._tap_node("nine-ok")
+    time.sleep(0.8)
+    # the keyboard the field raised may still cover the page's foot
+    for _ in range(2):
+        if d._node("nine-reset-all"):
+            break
+        d.hdc.sh("uitest uiInput keyEvent Back")
+        time.sleep(0.8)
+    edited = [t for t in _layout_texts(d.hdc.layout()) if t]
+    d._tap_node("nine-reset-all")
+    time.sleep(0.6)
+    sure = _layout_text(d.hdc.layout(), "确定")
+    if not sure:
+        raise Blocked("全部恢复默认没问")
+    d._click(*_middle(sure["bounds"]))
+    time.sleep(0.8)
+    reset = [t for t in _layout_texts(d.hdc.layout()) if t]
+    check("7 键的字母" in title, f"7 的对话框：{title}")
+    check("不在任何键上：Q" in edited and "全部恢复默认" in edited, f"改 7 后：{edited}")
+    check(not any(t.startswith("不在任何键上") for t in reset) and "全部恢复默认" not in reset, f"恢复后：{reset}")
+    return "7 改成 prs 后说 Q 不在任何键上，全部恢复默认后没了"
+
+case("T9-95", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testNineKeyLetters")(lambda d: None)

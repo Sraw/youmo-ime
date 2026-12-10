@@ -184,7 +184,7 @@ impl UsedPhrases {
 }
 
 impl Keyboard {
-    fn phrases(&self) -> MutexGuard<'_, Option<GivenPhrases>> {
+    pub(crate) fn phrases(&self) -> MutexGuard<'_, Option<GivenPhrases>> {
         self.phrases.lock().unwrap_or_else(|p| p.into_inner())
     }
 }

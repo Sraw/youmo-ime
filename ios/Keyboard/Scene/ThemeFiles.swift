@@ -114,6 +114,9 @@ final class ThemeFiles {
         return out
     }
 
+    /// A user's theme's, drawn from the app's copies.
+    var copied: Bool { copies != nil }
+
     /// A sticker or raster icon, one bitmap for every size it is drawn; [size]: its file's.
     func fitted(_ file: String) -> (image: CGImage, size: CGSize)? {
         guard let size = size(file) else { return nil }

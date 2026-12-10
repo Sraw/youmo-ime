@@ -2,6 +2,7 @@
 //! a key of it sends. Plain Rust, so the host's tests run it ([boards_door](crate::boards_door) exports it).
 use youmo_board::im_keyboards::{self, Chosen, ImKeyboard, Layout, Shown};
 use youmo_board::letter_board::{Face, LetterBoard, Now, Sent};
+use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::{NINE_DIGITS, NINE_LETTERS};
 use youmo_scene::layout::user;
@@ -50,6 +51,12 @@ pub fn shown(im: &str, chosen: [&str; 3], scheme: &str, password: bool) -> Strin
     format!("{layout:?}")
 }
 
+/// The code row's dp in the keyboard (编码行 嵌在键盘里) over the keyboard [shown] (its `Layout`'s name, as [shown]'s).
+pub fn code_strip_dp(shown: &str) -> i32 {
+    let layout = Layout::ALL.into_iter().find(|l| format!("{l:?}") == shown).unwrap_or(Layout::Text);
+    youmo_board::code_row::keyboard_dp(layout, false)
+}
+
 /// The keyboards [im] may choose from, as the settings store them.
 pub fn choices(im: &str, scheme: &str) -> Vec<String> {
     let name = |k: &ImKeyboard| KEYBOARDS.iter().find(|(_, of)| of == k).map(|(n, _)| n.to_string());
@@ -61,12 +68,21 @@ pub fn fallback(chosen: &str, scheme: &str) -> Option<String> {
     im_keyboards::fallback(im::SHUANGPIN, keyboard(chosen), scheme_in_app(scheme), None).map(name)
 }
 
-/// The board of [kind] ([shown]'s), the user's layout [drawn] for it; none for one whose keys type themselves.
-pub fn board(kind: &str, scheme: &str, multi_tap_ms: i64, drawn: Option<&str>) -> Option<LetterBoard> {
+/// The board of [kind] ([shown]'s), the user's layout [drawn] for it, [nine] `t9_letters` for the nine keys; none for
+/// one whose keys type themselves.
+pub fn board(kind: &str, scheme: &str, multi_tap_ms: i64, drawn: Option<&str>, nine: &str) -> Option<LetterBoard> {
     let kind = Layout::ALL.into_iter().find(|l| format!("{l:?}") == kind)?;
     let drawn = drawn.and_then(user::read).and_then(|l| user::held(&l));
     let drawn = drawn.as_ref().map(|(layout, fragments)| (layout, fragments));
-    LetterBoard::new(kind, scheme == "MS", multi_tap_ms, drawn).map(|(board, _)| board)
+    let (mut board, _) = LetterBoard::new(kind, scheme == "MS", multi_tap_ms, drawn)?;
+    board.set_nine_letters(&NineKeyLetters::parse(nine));
+    Some(board)
+}
+
+/// The letters of 2–9 as `t9_letters` [text] has them; anything not eight keys as on a phone.
+pub fn nine_letters(text: &str) -> Vec<String> {
+    let letters = NineKeyLetters::parse(text);
+    (b'2'..=b'9').map(|d| String::from_utf16_lossy(letters.letters(u16::from(d)))).collect()
 }
 
 /// A press as ArkTS writes it: `key` through the engine, `plain` what it types where that fails; or `text` past it.
@@ -146,7 +162,7 @@ mod tests {
 
     #[test]
     fn a_key_with_no_engine_is_lost_only_where_it_spells_nothing() {
-        let mut english = board("EnglishNine", "Ziranma", 0, None).unwrap();
+        let mut english = board("EnglishNine", "Ziranma", 0, None, "").unwrap();
         let now = Now { spells: true, upper: true, ..Now::default() };
         let four = Face { send: "4", label: "GHI", ..Face::default() };
         let s = press(&mut english, four, (0.5, 0.5), now).unwrap();
@@ -154,8 +170,19 @@ mod tests {
         assert_eq!(picked(&mut english, "b", now).unwrap().plain, "b");
         let s = press(&mut english, four, (0.5, 0.5), Now { upper: false, ..now }).unwrap();
         assert_eq!(s.plain, "g");
-        let mut nine = board("PinyinNine", "Ziranma", 0, None).unwrap();
+        let mut nine = board("PinyinNine", "Ziranma", 0, None, "").unwrap();
         assert_eq!(press(&mut nine, four, (0.5, 0.5), now).unwrap().plain, "");
-        assert!(board("Text", "Ziranma", 0, None).is_none());
+        assert!(board("Text", "Ziranma", 0, None, "").is_none());
+    }
+
+    #[test]
+    fn the_nine_keys_type_and_show_the_users_letters() {
+        let mine = "abc,def,xyz,jkl,mno,pqrs,tuv,wxyz";
+        let mut english = board("EnglishNine", "Ziranma", 0, None, mine).unwrap();
+        let four = Face { send: "4", ..Face::default() };
+        assert_eq!(press(&mut english, four, (0.5, 0.5), Now::default()).unwrap().text, "x");
+        assert_eq!(nine_letters(mine)[2], "xyz");
+        assert_eq!(nine_letters("a,b")[2], "ghi");
+        assert_eq!(nine_letters("").len(), 8);
     }
 }

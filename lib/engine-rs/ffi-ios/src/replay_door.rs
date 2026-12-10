@@ -20,7 +20,7 @@ pub fn replay(layer: String, script: String, root: String) -> String {
 #[uniffi::export]
 pub fn replay_check(root: String) -> String {
     #[cfg(feature = "replay")]
-    return youmo_replay::check(std::path::Path::new(&root), Some(&youmo_replay::doors::NoDoors));
+    return youmo_replay::check(std::path::Path::new(&root), Some(&crate::replay_doors::IosDoors));
     #[cfg(not(feature = "replay"))]
     {
         let _ = root;

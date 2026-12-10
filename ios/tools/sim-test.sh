@@ -18,7 +18,8 @@
 #                                                    testBackup, testLearningBackups, testRevertAtOpenHeavy, testNoFullAccess), unit (the unit tests; in a list, with the others in one boot), or all (default),
 #                                                    testSpaceSlides, testBackspaceSwipes, testEditMenu, testKeySwipes, testStrokeFilter, testOverlappingTaps, testGlide, testEdgeKeysAnswerAtOnce,
 #                                                    testEnglishWebSent, testFieldNews, testClipboard, testClipboardPrivate, testClipboardFull, testClipboardRoom, testClipboardHuge, testQuickInput,
-#                                                    testPanelPages, units (the unit tests)
+#                                                    testPanelPages, testWordCard, testStrokePage, testCalculation, testUnicode, testUserKeyLists, testPairs, testAddresses, testNineLetters,
+#                                                    testTextEditing, testHabitsButtons, testFirstShowLoop, testPickerLoop, units (the unit tests)
 # SIM_NAME: the simulator, made if missing (default youmo-ios-test); another name for a run beside another worktree's.
 # UNIT=1: the unit tests too, in the same boot (always with all).
 # CONFIGURATION: the build tested, as given to build.sh (default Debug; Release for memory to compare).
@@ -106,6 +107,7 @@ mkdir -p "$GROUP/test-themes"
 cp -R "$IOS/../web/theme-maker/examples/picture" "$GROUP/test-themes/picture"
 cp "$IOS"/../web/theme-maker/examples/layouts/*.layout "$GROUP/test-themes/"
 (cd "$GROUP/test-themes/picture" && zip -q ../picture.theme ./*)
+python3 "$IOS/tools/fx-theme.py" "$IOS/../uat/fixtures/theme-sounds-icons" "$GROUP/test-themes"
 python3 "$IOS/tools/heavy-theme.py" "$IOS/../app/src/main/res/raw/builtin_theme_keycap.theme" "$GROUP/test-themes/heavy.theme"
 if [ -n "${THEME_DIR:-}" ]; then cp -R "$THEME_DIR" "$GROUP/theme"; fi
 APPDATA=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)
@@ -173,7 +175,7 @@ run_tests() {
       xcrun simctl io "$UDID" screenshot "$SHOTS/$step.png" >/dev/null 2>&1
       fp=$(footprint_of)
       echo "$step: $fp" | tee -a "$SHOTS/footprint.txt"
-      case $step in level-*LOW-restart-keyboard|level-*MEDIUM-restart-keyboard|level-*HIGH-restart-keyboard|level-emoji-HIGH-*|level-*HIGH*-search|29-showings|29-showings-heavy)
+      case $step in level-*LOW-restart-keyboard|level-*MEDIUM-restart-keyboard|level-*HIGH-restart-keyboard|level-emoji-HIGH-*|level-*HIGH*-search|29-showings|29-showings-heavy|29-showings-heavy-dark)
         used=$(echo "$fp" | sed -n 's/.*dirty+swapped: *\([0-9.]*\)M.*/\1/p')
         if [ -z "$used" ] || awk -v p="$used" -v l="$LEVEL_LIMIT_MB" 'BEGIN { exit !(p > l) }'; then
           echo "$step: ${used:-unread} MB dirty + swapped, over $LEVEL_LIMIT_MB" | tee -a "$STEPS/over-limit"

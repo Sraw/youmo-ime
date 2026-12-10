@@ -157,10 +157,21 @@ pub struct KeyList {
     pub row: i32,
     pub first: i32,
     pub focus: i32,
+    /// By item, the text of variables it was filled in from ("": none); none where no item has any.
+    pub templates: Option<Vec<String>>,
+}
+
+pub(crate) fn commit_name(commit: &youmo_scene::keys::Commit) -> String {
+    use youmo_scene::keys::Commit;
+    match commit {
+        Commit::AsKey => "key".to_string(),
+        Commit::AsIs => "as-is".to_string(),
+        Commit::Keypad(d) => format!("keypad:{d}"),
+        Commit::Action(a) => format!("action:{a}"),
+    }
 }
 
 pub fn key_lists(layout: &LayoutText, caps: bool, semicolon: bool) -> Vec<KeyList> {
-    use youmo_scene::keys::Commit;
     wire::key_lists_of(layout, caps, semicolon)
         .into_iter()
         .map(|(name, l)| {
@@ -168,19 +179,12 @@ pub fn key_lists(layout: &LayoutText, caps: bool, semicolon: bool) -> Vec<KeyLis
             let first = l.first.as_ref().and_then(|f| items.iter().position(|i| i == f)).map_or(-1, |i| i as i32);
             KeyList {
                 name,
-                commits: items
-                    .iter()
-                    .map(|i| match &i.commit {
-                        Commit::AsKey => "key".to_string(),
-                        Commit::AsIs => "as-is".to_string(),
-                        Commit::Keypad(d) => format!("keypad:{d}"),
-                        Commit::Action(a) => format!("action:{a}"),
-                    })
-                    .collect(),
+                commits: items.iter().map(|i| commit_name(&i.commit)).collect(),
                 items: items.into_iter().map(|i| i.text).collect(),
                 row: l.row.len() as i32,
                 first,
                 focus: l.focus,
+                templates: None,
             }
         })
         .collect()
@@ -188,13 +192,17 @@ pub fn key_lists(layout: &LayoutText, caps: bool, semicolon: bool) -> Vec<KeyLis
 
 /// What a swipe does here: IME Kit undoes nothing (its ExtendAction is select all, cut, copy and paste), and voice is not
 /// here yet.
-pub const DONE: [KeyCommand; 21] = [
+pub const DONE: [KeyCommand; 25] = [
     KeyCommand::SelectAll,
     KeyCommand::Copy,
     KeyCommand::Cut,
     KeyCommand::Paste,
     KeyCommand::Clear,
     KeyCommand::Restore,
+    KeyCommand::FieldStart,
+    KeyCommand::FieldEnd,
+    KeyCommand::SelectToStart,
+    KeyCommand::SelectToEnd,
     KeyCommand::EditMenu,
     KeyCommand::SwipeSelect,
     KeyCommand::SwitchInputMethod,

@@ -197,7 +197,8 @@ extension TypingUITests {
         launch(["-importWords", file.path])
         open("settings-words")
         open("wordFiles")
-        let ok = app.alerts.buttons["导入词库"]
+        // a list the base takes too: 并入哪个词库？
+        let ok = app.alerts.buttons["并入用户词库"]
         XCTAssertTrue(ok.waitForExistence(timeout: 15), app.debugDescription)
         step("38-import")
         ok.tap()
@@ -262,7 +263,7 @@ extension TypingUITests {
         launch(level: "HIGH", ["-importWords", file.path])
         open("settings-words")
         open("wordFiles")
-        let ok = app.alerts.buttons["导入词库"]
+        let ok = app.alerts.buttons["并入用户词库"]
         XCTAssertTrue(ok.waitForExistence(timeout: 60), app.debugDescription)
         ok.tap()
         XCTAssertTrue(app.buttons["drop-full.txt"].waitForExistence(timeout: 120), app.debugDescription)

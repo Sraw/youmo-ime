@@ -15,10 +15,13 @@ const MAX_ENTRIES = 5000;
 export class PanelAsk {
   readonly clip: number | undefined;
   readonly add: boolean;
+  // a scroll column's list to edit, from its menu on the keyboard
+  readonly scroll: string | undefined;
 
-  constructor(clip: Object | undefined, add: Object | undefined) {
+  constructor(clip: Object | undefined, add: Object | undefined, scroll?: Object) {
     this.clip = typeof clip === 'number' ? clip : undefined;
     this.add = add === true;
+    this.scroll = typeof scroll === 'string' ? scroll : undefined;
   }
 }
 
@@ -97,7 +100,7 @@ export function phrasesImportSaid(r: ImportedPhrases): string {
 // a clip's menu by the names clipActions gives; 分享 is not offered, which needs a window of the app's
 export const CLIP_LINES: Record<string, string> = {
   'Favorite': '收藏', 'Unfavorite': '取消收藏', 'MoveFirst': '移到最前', 'Split': '切词', 'Edit': '编辑',
-  'SaveQuickPhrase': '存为快速输入', 'Delete': '删除'
+  'SaveQuickPhrase': '存为快速输入', 'Share': '分享', 'Delete': '删除'
 };
 
 export const FAVORITES_EMPTY: Record<string, string> = {

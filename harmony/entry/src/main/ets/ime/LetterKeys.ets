@@ -18,11 +18,12 @@ export class LetterKeys {
 
   /** Before each question: null where the keys of [letters] (Typing.shown's) type themselves. */
   private of(letters: string): LetterBoard | null {
-    const kind = `${letters} ${Typing.shown.scheme} ${Typing.multiTapMs()}`;
+    const nine = Typing.keySettings().nineLetters;
+    const kind = `${letters} ${Typing.shown.scheme} ${Typing.multiTapMs()} ${nine}`;
     if (kind !== this.made || this.drawn !== this.madeFor) {
       this.made = kind;
       this.madeFor = this.drawn;
-      this.board = LetterBoard.of(letters, Typing.shown.scheme, Typing.multiTapMs(), this.drawn);
+      this.board = LetterBoard.of(letters, Typing.shown.scheme, Typing.multiTapMs(), this.drawn, nine);
     }
     // anything but a press of these keys ends a run: the next would take back what is now before the cursor
     if (this.changes !== Typing.changes) {

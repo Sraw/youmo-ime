@@ -13,12 +13,12 @@ struct WordsHome: View {
                 Toggle(isOn: $habits) {
                     SettingLabel(title: "用我的输入习惯", summary: "关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用")
                 }
-                .onChange(of: habits) { _, on in Shared.settings?.set(on, forKey: Shared.useHabitsKey) }
+                .changed(habits) { on in Shared.settings?.set(on, forKey: Shared.useHabitsKey) }
                 .accessibilityIdentifier("setting-\(Shared.useHabitsKey)")
                 Toggle(isOn: $backups) {
                     SettingLabel(title: "自动备份", summary: "每 7 个打字日存一份，只留最近 2 份；存在输入法自己的目录，别的 App 拿不到，卸载输入法就没了")
                 }
-                .onChange(of: backups) { _, on in Shared.settings?.set(on, forKey: Shared.autoBackupKey) }
+                .changed(backups) { on in Shared.settings?.set(on, forKey: Shared.autoBackupKey) }
                 .accessibilityIdentifier("setting-\(Shared.autoBackupKey)")
             }
             Section("用户词库") {
@@ -41,6 +41,10 @@ struct WordsHome: View {
                     SettingLabel(title: "导入和导出词库", summary: "支持 .txt、.dict 和搜狗 .scel 文件；整个用户词库可以存成一个文件")
                 }
                 .accessibilityIdentifier("wordFiles")
+                NavigationLink { BaseDictionariesView() } label: {
+                    SettingLabel(title: "基础词库", summary: "大而杂的词库并进内置词库：词能打出来，按常用程度排，不会挤掉常用词")
+                }
+                .accessibilityIdentifier("baseDictionaries")
                 NavigationLink { KeptBackupsView() } label: {
                     SettingLabel(title: "学习备份", summary: "从备份恢复，或退回恢复前")
                 }
@@ -102,7 +106,7 @@ private struct ClearLearned: View {
         """
 
     var body: some View {
-        NavigationStack {
+        Pages {
             Form {
                 Text(all ? Self.everything : Self.some)
                 Toggle("全部清空（回到刚装好）", isOn: $all).accessibilityIdentifier("clearAll")

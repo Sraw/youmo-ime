@@ -1050,3 +1050,5 @@ def wd66(d):
     check(hint, "加词框里没有码表的说明")
     d.back(after=0.6)
     return f"菜单 {[t for t in menu if len(t) < 6][:6]}；说明 {hint}"
+case("WD-71", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testBaseDictionaries")(lambda d: None)
+case("WD-75", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testImportTargets")(lambda d: None)

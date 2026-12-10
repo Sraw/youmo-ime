@@ -12,27 +12,48 @@ use youmo_kept::panel::GivenPhrases;
 use youmo_typist::opener::Opener as Policy;
 use youmo_typist::typist::{Key, LearnedWord, OpenError, Reply, StoreLock, Typist};
 
+mod address_lists_door;
+mod addresses_door;
 #[path = "../../backup/door/uniffi.rs"]
 mod backup;
 mod backups_door;
+mod base_door;
+mod boards_door;
+mod card_door;
+mod clear_urls_door;
 mod clears;
+mod dictionaries_door;
 mod editing;
 mod field_door;
+mod fx_door;
 mod kept_door;
+mod key_lists_door;
 mod layouts_door;
 mod menu_door;
 mod methods_door;
+mod nine_letters_door;
+mod offers_door;
+mod page_stroke_door;
+mod pages_door;
 mod panels_door;
+mod pet_door;
 mod restore_door;
 mod scene;
 mod settings_door;
+mod sizes_door;
+mod style_door;
+mod swipe_door;
 mod themes;
+mod toggles_door;
 mod touch_door;
+mod unicode_door;
 mod words_door;
 
 uniffi::setup_scaffolding!();
 
 mod replay_door;
+#[cfg(feature = "replay")]
+mod replay_doors;
 
 /// What one key or pick does to the field and the bar: delete [delete_before] code points before the cursor, insert
 /// [commit] and move the cursor back by [cursor_back], show [aux], [preedit] and [candidates], each with its one of
@@ -53,6 +74,8 @@ pub struct KeyReply {
     pub syllables: Vec<String>,
     pub syllables_id: i32,
     pub hints: Vec<String>,
+    /// Each candidate's readings, one a code point; none at all where none has.
+    pub readings: Vec<Vec<String>>,
     pub word_offer: Option<WordOffer>,
     /// The word just remembered, told with 撤销 ([Keyboard::unremember]).
     pub remembered: Option<OfferedWord>,
@@ -79,6 +102,7 @@ impl From<Reply> for KeyReply {
             syllables: r.syllables,
             syllables_id: r.syllables_id,
             hints: r.hints,
+            readings: r.readings,
             word_offer: r.word_offer.map(Into::into),
             remembered: r.remembered.map(Into::into),
             cursor_back: r.cursor_back,
@@ -286,16 +310,27 @@ impl Opener {
     }
 }
 
-/// The files of [dir] under the names the engine asks for (`engine/<file>`); one not read is as if not there.
+/// The files of [dir] under the names the engine asks for: `engine/<file>`, and one in a directory of it by its path
+/// there (`unicode/charselectdata`, the host's); one not read is as if not there.
 fn lent(dir: &Path) -> Vec<(String, File, u64, u64)> {
     let files = std::fs::read_dir(dir).into_iter().flatten().flatten();
-    files
-        .filter_map(|f| {
-            let file = File::open(f.path()).ok()?;
-            let size = file.metadata().ok()?.len();
-            Some((format!("engine/{}", f.file_name().to_str()?), file, 0, size))
-        })
-        .collect()
+    let mut lent = Vec::new();
+    for f in files {
+        let Some(name) = f.file_name().to_str().map(str::to_string) else { continue };
+        if f.file_type().is_ok_and(|t| t.is_dir()) {
+            let inner = std::fs::read_dir(f.path()).into_iter().flatten().flatten();
+            lent.extend(inner.filter_map(|g| opened(&g.path(), format!("{name}/{}", g.file_name().to_str()?))));
+        } else {
+            lent.extend(opened(&f.path(), format!("engine/{name}")));
+        }
+    }
+    lent
+}
+
+fn opened(path: &Path, name: String) -> Option<(String, File, u64, u64)> {
+    let file = File::open(path).ok()?;
+    let size = file.metadata().ok()?.len();
+    Some((name, file, 0, size))
 }
 
 /// A text pack checked through: its version and format.

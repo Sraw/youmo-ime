@@ -7,13 +7,14 @@ import {
 } from './Settings';
 import { exportFailed, exportFor, exportToDo, FileDoors, importResult, Imports, MailPut } from './WordFiles';
 import { WordDoors, WORDS_ANSWERED, WORDS_DONE, wordsAnswerPut } from './Words';
+import { BACKUP_ANSWER, BackupDoors, backupsAnswer } from './KeptBackups';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const DONE_FILE = 'requests-done.json';
 
 // the keyboard's engine (libyoumo_ohos.so's Engine)
-export interface SettleDoors extends WordDoors, FileDoors {
+export interface SettleDoors extends WordDoors, FileDoors, BackupDoors {
   // every setting of the engine's that is not its default, each its key and value
   setOptions(options: string[][]): void;
   setAdditions(phrases: string, commonWords: string, rareChars: string): void;
@@ -127,6 +128,7 @@ export class Settler {
   private commonWords: string = '';
   private rareChars: string = '';
   private habits: boolean | undefined = undefined;
+  private autoBackup: boolean | undefined = undefined;
 
   constructor(doors: SettleDoors, host: SettleHost, imports: Imports) {
     this.doors = doors;
@@ -151,6 +153,12 @@ export class Settler {
     }
     if (!s.appOk) {
       return;
+    }
+    if (s.autoBackup !== this.autoBackup) {
+      tried('auto backup', () => {
+        this.doors.setAutoBackup(s.autoBackup);
+        this.autoBackup = s.autoBackup;
+      });
     }
     const options = JSON.stringify(s.engineOptions());
     if (options !== this.options) {
@@ -220,6 +228,7 @@ export class Settler {
     if (clearsAll(clearToDo(s))) {
       return;
     }
+    this.backups(s, mail);
     this.words(s, mail, put);
     if (store.dataReady) {
       this.imports.run(this.doors, s, store.mailFiles, this.host.live, put).then((changed: boolean) => {
@@ -241,6 +250,23 @@ export class Settler {
         }
       }).catch(failed('word files'));
     }
+  }
+
+  // 学习备份's requests, before the words so their lists are of what a restore left
+  private backups(s: Settings, mail: Mailbox): void {
+    const done = backupsAnswer(this.doors, s.backupAsk, s.backupAnswer, Date.now());
+    if (done === undefined) {
+      return;
+    }
+    s.backupAnswer = done.answer;
+    mail.store.put(BACKUP_ANSWER, done.answer).catch(failed('backups'));
+    if (!done.changed) {
+      return;
+    }
+    // what was typed went with the engine's sessions; the lists listed again
+    this.host.dropTyped();
+    s.wordsAnswered = '';
+    mail.store.put(WORDS_ANSWERED, '').catch(failed('words'));
   }
 
   // the symbol panel's recently used go with what was learned, as Android's pickers'

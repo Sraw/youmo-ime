@@ -11,7 +11,7 @@ use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
 
 const SHOWS: t::said::Shows =
-    t::said::Shows { keyboard: "iPhone 键盘", picture: false, sounds: false, pet: false, effects: false };
+    t::said::Shows { keyboard: "iPhone 键盘", picture: false, sounds: true, pet: true, effects: true };
 
 /// An image's pixels, RGBA, not premultiplied, row by row.
 #[derive(uniffi::Record)]
@@ -71,6 +71,8 @@ pub struct ThemeOpened {
     /// where it waits: to be placed, or given up
     pub dir: String,
     pub said: String,
+    /// its boards may become the user's layouts, as [said] tells
+    pub layouts: bool,
 }
 
 #[derive(uniffi::Record)]
@@ -82,6 +84,8 @@ pub struct UserTheme {
     pub readable: bool,
     /// the keyboard may draw it: [Themes::ready] was said of it
     pub drawn: bool,
+    /// this copy of it, as [Themes::ended] names one: another once imported anew
+    pub key: String,
 }
 
 /// What the keyboard draws of a theme, by their names in it.
@@ -95,6 +99,7 @@ pub struct ThemeToDraw {
     pub dark_images: Vec<String>,
     pub stickers: Vec<String>,
     pub icons: Vec<String>,
+    pub effects: Vec<String>,
     pub fonts: Vec<String>,
 }
 
@@ -171,20 +176,30 @@ impl Themes {
 
     /// The theme or skin at [path], named [name] by who gave it.
     pub fn open(&self, path: String, name: String, codec: Arc<dyn ThemeCodec>) -> Result<ThemeOpened, TypingError> {
-        let o = t::open(Path::new(&path), &name, &self.themes, t::Import::default(), &Codec(codec))
+        let l = crate::layouts_door::theme_layouts(&self.home);
+        let how = t::Import { layouts: Some(&l), built_in: false };
+        let o = t::open(Path::new(&path), &name, &self.themes, how, &Codec(codec))
             .map_err(|r| failed(t::said::refused(&r, &name)))?;
         Ok(ThemeOpened {
-            said: t::said::confirm(&o, &SHOWS),
+            // 布局 is a settings row of its own on iOS, not under 外观
+            said: t::said::confirm(&o, &SHOWS).replace("外观 → 布局", "设置 → 布局"),
+            // a skin's go with it only as its own theme.xml has them
+            layouts: !o.made.is_empty() && o.notes.is_none(),
             id: o.id,
             name: o.name,
             dir: o.dir.to_string_lossy().into_owned(),
         })
     }
 
-    /// What [open] left in [dir] made one of the user's, in the place of one of its name.
-    pub fn place(&self, dir: String) -> Result<(), TypingError> {
-        t::place(&self.themes, Path::new(&dir), None, None).map_err(io)?;
-        Ok(())
+    /// What [open] left in [dir] made one of the user's, in the place of one of its name; with [layouts], its boards
+    /// made the user's layouts too (the ids written; those past the list's room left out).
+    pub fn place(&self, dir: String, layouts: bool) -> Result<Vec<String>, TypingError> {
+        let l = layouts.then(|| crate::layouts_door::theme_layouts(&self.home));
+        let (_, made) = t::place(&self.themes, Path::new(&dir), None, l.as_ref()).map_err(io)?;
+        match l {
+            Some(l) => crate::layouts_door::keep_theme_layouts(&self.home, l, made).map_err(io),
+            None => Ok(vec![]),
+        }
     }
 
     pub fn give_up(&self, dir: String) {
@@ -198,6 +213,7 @@ impl Themes {
 
     pub fn list(&self) -> Result<Vec<UserTheme>, TypingError> {
         let one = |l: t::Listed| UserTheme {
+            key: guard::key(&format!("user:{}", l.id), &self.themes.join(&l.id)),
             id: l.id,
             name: l.name,
             light: l.light,
@@ -268,6 +284,16 @@ impl Themes {
 
     pub fn tried(&self, id: String) {
         _ = t::tried(&self.themes.join(id));
+    }
+
+    /// The copies of [id] cannot be made, for [why]: not tried again, said instead ([refusal]), until another rule.
+    pub fn refuse(&self, id: String, why: String) {
+        _ = t::refuse(&self.themes.join(id), &why);
+    }
+
+    /// Why the copies of [id] could not be made, where [refuse] said so under this rule.
+    pub fn refusal(&self, id: String) -> Option<String> {
+        t::refusal(&self.themes.join(id))
     }
 }
 
@@ -377,6 +403,7 @@ pub fn theme_to_draw(dir: String) -> Option<ThemeToDraw> {
         dark_images: d.dark_images,
         stickers: d.stickers,
         icons: d.icons,
+        effects: d.effects,
         fonts: d.fonts,
     })
 }
@@ -428,4 +455,51 @@ pub fn built_in_layout_text(id: String) -> Option<String> {
 #[uniffi::export]
 pub fn reads_app_version() -> String {
     t::APP_VERSION.to_string()
+}
+
+#[cfg(test)]
+mod layout_tests {
+    use super::*;
+    use std::fs;
+
+    struct Plain;
+
+    impl ThemeCodec for Plain {
+        fn image_opens(&self, _: String) -> bool {
+            false
+        }
+        fn font_reads(&self, _: String) -> bool {
+            false
+        }
+        fn image(&self, _: Vec<u8>, _: u64) -> Option<ThemePixels> {
+            None
+        }
+        fn unseal(&self, _: Vec<u8>, _: Vec<u8>, _: Vec<u8>) -> Option<Vec<u8>> {
+            None
+        }
+    }
+
+    #[test]
+    fn a_themes_boards_become_the_users_layouts_and_its_own_are_replaced_on_the_next_import() {
+        let home = tempfile::tempdir().unwrap();
+        let src = home.path().join("src");
+        fs::create_dir_all(src.join("layouts")).unwrap();
+        let theme = built_in::theme("pixel").unwrap().replacen("name=\"pixel\"", "name=\"boards\"", 1);
+        fs::write(src.join("theme.xml"), theme).unwrap();
+        fs::write(src.join("layouts/qwerty.xml"), built_in::layout("qwerty").unwrap()).unwrap();
+        let file = home.path().join("boards.theme");
+        t::export(&src, &file).unwrap();
+        let themes = Themes::new(home.path().to_string_lossy().into_owned());
+        let import = || {
+            let o = themes.open(file.to_string_lossy().into_owned(), "boards.theme".into(), Arc::new(Plain)).unwrap();
+            assert!(o.layouts && o.said.contains("这个主题带 1 个布局"), "{}", o.said);
+            themes.place(o.dir, o.layouts).unwrap()
+        };
+        let ids = import();
+        assert_eq!(ids.len(), 1);
+        assert!(home.path().join(format!("layouts/{}.xml", ids[0])).is_file());
+        assert_eq!(import(), ids, "its own replaced, no second");
+        let o = themes.open(file.to_string_lossy().into_owned(), "boards.theme".into(), Arc::new(Plain)).unwrap();
+        assert_eq!(themes.place(o.dir, false).unwrap(), Vec::<String>::new(), "not asked for");
+    }
 }

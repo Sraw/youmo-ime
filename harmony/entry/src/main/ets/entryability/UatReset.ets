@@ -1,12 +1,13 @@
 // For uat.py and in its build alone (UAT=1 tools/build-hap.sh): a way back to as installed but for the text pack
 // (`aa start … --ps uat reset`: the system's clearing of the app's data leaves the data group), and a setting no page
-// writes (`--ps uat set --ps key … --ps value …`, the value as encodeURIComponent has it).
+// writes (`--ps uat set --ps key … --ps value …`, the value as encodeURIComponent has it; `--ps type bool|int`), and a
+// theme the keyboard ended drawing twice in a row (`--ps uat theme-ended --ps theme user:<id>`), as a crafted font would end it.
 import { common, Want } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import BuildProfile from 'BuildProfile';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { window } from '@kit.ArkUI';
-import { learningFree } from 'libyoumo_ohos.so';
+import { learningFree, themeShown } from 'libyoumo_ohos.so';
 import { PACK_NAME } from '../common/Packs';
 import { GROUP, IME_FILE, SettingsStore, Writer, WRITTEN } from '../common/Settings';
 
@@ -22,8 +23,21 @@ function asks(want: Want, what: string): boolean {
     SHELL_UIDS.includes(want.parameters['ohos.aafwk.param.callerUid'] as number);
 }
 
+/** The page the app opens on: a web page's plain field (`--ps uat web`), as ArkWeb tells what the keyboard writes;
+ *  `web-email`, `web-url`: its field of that HTML type, for what ArkWeb tells the keyboard of it. */
+export function uatPage(want: Want, home: string): string {
+  const kind = ['web', 'web-email', 'web-url'].find((w: string) => asks(want, w));
+  if (kind === undefined) {
+    return home;
+  }
+  AppStorage.setOrCreate(WEB_TYPE, kind === 'web' ? 'text' : kind.substring(4));
+  return 'pages/UatWeb';
+}
+
+export const WEB_TYPE = 'uatWebType';
+
 export function asksUat(want: Want): boolean {
-  return asks(want, 'reset') || asks(want, 'set');
+  return asks(want, 'reset') || asks(want, 'set') || asks(want, 'theme-ended');
 }
 
 /** What it did, for the log. */
@@ -34,7 +48,23 @@ export async function uatDo(context: common.Context, want: Want): Promise<string
   }
   const store = SettingsStore.of(context, Writer.APP);
   await store.migrate();
-  await store.put(want.parameters?.['key'] as string, decodeURIComponent(want.parameters?.['value'] as string));
+  if (want.parameters?.['uat'] === 'theme-ended') {
+    const home = store.dataFiles.path('.');
+    const key = themeShown(home, { follow: false, normal: `${want.parameters?.['theme'] as string}#dark` }, false).key;
+    // themeGuard's mark: drawing it now, and once before in a row
+    const f = fs.openSync(`${home}/theme-drawing`, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
+    try {
+      fs.writeSync(f.fd, `P ${key}\n1 P ${key}`);
+    } finally {
+      fs.closeSync(f);
+    }
+    return `theme-ended ${key}`;
+  }
+  const text = decodeURIComponent(want.parameters?.['value'] as string);
+  // a switch or a number is stored as one, as the settings page writes it
+  const type = want.parameters?.['type'] as string | undefined;
+  const value: boolean | number | string = type === 'bool' ? text === 'true' : type === 'int' ? Number.parseInt(text) : text;
+  await store.put(want.parameters?.['key'] as string, value);
   return 'set';
 }
 

@@ -1,0 +1,291 @@
+use super::*;
+
+fn stored() -> SwipeStored {
+    SwipeStored {
+        swipes: String::new(),
+        lists: None,
+        up: true,
+        down: true,
+        up_at: "TopRight".into(),
+        down_at: "TopLeft".into(),
+        scroll: String::new(),
+        pet: String::new(),
+    }
+}
+
+fn read(name: &str) -> String {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../keyboard-scene/src/commonMain/layouts");
+    std::fs::read_to_string(dir.join(format!("{name}.xml"))).unwrap()
+}
+
+fn board(name: &str) -> LayoutText {
+    LayoutText::new(read(name), [("grouped-bottom".to_string(), read("grouped-bottom"))].into())
+}
+
+fn layouts() -> HashMap<String, LayoutText> {
+    ["qwerty", "nine", "k14"].iter().map(|b| (b.to_string(), board(b))).collect()
+}
+
+fn text(t: &str) -> SwipeSlotData {
+    SwipeSlotData { kind: "text".into(), text: t.into(), ..Default::default() }
+}
+
+fn kind(k: &str) -> SwipeSlotData {
+    SwipeSlotData { kind: k.into(), ..Default::default() }
+}
+
+fn key<'a>(tabs: &'a [SwipeTab], form: &str, slot_key: &str) -> &'a SwipeKey {
+    tabs.iter().find(|t| t.form == form).unwrap().rows.iter().flatten().find(|k| k.slot_key == slot_key).unwrap()
+}
+
+#[test]
+fn a_position_not_read_is_the_default_and_flip_all_swaps_the_ways_and_their_places() {
+    let mut s = stored();
+    s.up_at = "Sideways".into();
+    s.up = false;
+    let mut door = SwipeDoor::open(&s, None, HashMap::new(), Vec::new());
+    assert_eq!(door.stored().up_at, "TopRight", "read as AppPrefs' default");
+    assert!(door.flip_all());
+    let now = door.stored();
+    assert_eq!((now.up, now.down), (true, false));
+    assert_eq!((now.up_at.as_str(), now.down_at.as_str()), ("TopLeft", "TopRight"));
+    assert!(!now.swipes.is_empty());
+}
+
+#[test]
+fn the_undo_step_outlives_the_page_unless_the_settings_changed_since() {
+    let mut door = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
+    assert!(!door.can_undo());
+    assert!(door.apply_preset(false));
+    let (after, step) = (door.stored(), door.step());
+    let mut again = SwipeDoor::open(&after, step.clone(), HashMap::new(), Vec::new());
+    assert!(again.can_undo());
+    assert!(again.undo());
+    assert_eq!(again.stored(), stored());
+    let mut elsewhere = after;
+    elsewhere.up = false;
+    assert!(
+        !SwipeDoor::open(&elsewhere, step, HashMap::new(), Vec::new()).can_undo(),
+        "changed on the settings page since"
+    );
+}
+
+#[test]
+fn a_key_dialog_saves_its_slots_and_leaves_the_lists_unstored_while_its_long_press_is_untouched() {
+    let mut door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
+    let opened = door.open_key("full/q", "full/q", "qwerty");
+    assert_eq!(opened.list, "edit");
+    assert_eq!(opened.up.kind, "first");
+    assert!(!opened.can_reset);
+    assert!(door.save_key("full/q", &text("uat"), &kind("empty")));
+    assert_eq!(door.stored().lists, None);
+    let tabs = door.tabs();
+    let q = key(&tabs, "full", "full/q");
+    assert!(q.marked);
+    assert_eq!((q.label.as_str(), q.up.text.as_str(), q.down.kind.as_str()), ("q", "uat", "empty"));
+    assert_eq!(tabs.iter().find(|t| t.form == "full").unwrap().edited, 1);
+    assert!(door.open_key("full/q", "full/q", "qwerty").can_reset);
+    assert!(!door.save_key("full/q", &text(""), &kind("empty")), "an empty text is no slot");
+}
+
+#[test]
+fn the_long_press_editor_adds_refuses_key_codes_and_is_saved_with_the_key() {
+    let mut door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
+    door.open_key("full/q", "full/q", "qwerty");
+    let before = door.editor_state().unwrap();
+    assert!(!before.items.is_empty());
+    assert_eq!(before.selected, -1);
+    assert_eq!(door.editor_add("a \u{F8C1}", "").code, "U+F8C1", "a key code: nothing added");
+    assert_eq!(door.editor_state().unwrap().items.len(), before.items.len());
+    assert_eq!(door.editor_add("★ ☆ ✓", "").code, "");
+    door.editor_tap(before.items.len() as u32 + 2);
+    door.editor_delete();
+    let state = door.editor_state().unwrap();
+    assert_eq!(state.items.len(), before.items.len() + 2);
+    assert_eq!(state.selected, state.items.len() as i32 - 1, "the one before the deleted is selected");
+    assert!(state.can_make_first);
+    door.editor_make_first();
+    door.editor_move(-1);
+    let moved = door.editor_state().unwrap();
+    assert_eq!(moved.items[moved.items.len() - 2].text, "☆");
+    assert_eq!(moved.first, moved.items.len() as i32 - 2);
+    assert!(door.save_key("full/q", &kind("first"), &kind("first")));
+    assert!(door.stored().lists.unwrap().contains('☆'));
+    let tabs = door.tabs();
+    let q = key(&tabs, "full", "full/q");
+    assert!(q.marked);
+    assert_eq!(q.hint, "☆");
+    door.open_key("full/q", "full/q", "qwerty");
+    assert!(door.editor_state().unwrap().items.iter().any(|i| i.text == "★"));
+    assert!(door.reset_key("full/q", "full/q"));
+    assert!(!key(&door.tabs(), "full", "full/q").marked);
+}
+
+#[test]
+fn a_full_editor_says_so_and_variables_are_one_item() {
+    let mut door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
+    door.open_key("fn/comma", "fn/comma", "qwerty");
+    let many: Vec<String> = (0..40).map(|i| format!("x{i}")).collect();
+    assert!(door.editor_add(&many.join(" "), "").full);
+    assert_eq!(door.editor_state().unwrap().items.len(), key_lists::MAX_ITEMS);
+    door.open_key("full/w", "full/w", "qwerty");
+    let n = door.editor_state().unwrap().items.len();
+    door.editor_add("$month 月", "v");
+    let state = door.editor_state().unwrap();
+    assert_eq!(state.items.len(), n + 1);
+    assert_eq!(state.items[n].mark, "v");
+    door.editor_tap(n as u32);
+    door.editor_toggle("v");
+    assert_eq!(door.editor_state().unwrap().items[n].mark, "");
+    door.close_editor();
+    assert!(door.editor_state().is_none());
+}
+
+#[test]
+fn function_keys_comma_has_a_long_press_and_space_none() {
+    let door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
+    let tabs = door.tabs();
+    assert_eq!(tabs.last().unwrap().form, FUNCTION);
+    assert_eq!(key(&tabs, FUNCTION, "fn/comma").long_press, "fn/comma");
+    assert_eq!(key(&tabs, FUNCTION, "fn/space").long_press, "");
+    let zy9 = tabs.iter().find(|t| t.form == "zy9").unwrap();
+    assert!(zy9.rows.iter().flatten().any(|k| k.elsewhere && k.long_press.is_empty()));
+}
+
+#[test]
+fn multi_select_sets_both_ways_empty_and_resets() {
+    let mut door = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
+    let keys = vec!["full/a".to_string(), "full/s".to_string()];
+    assert!(door.set_all(&keys, -1, false));
+    let tabs = door.tabs();
+    assert_eq!(key(&tabs, "full", "full/s").up.kind, "empty");
+    assert_eq!(key(&tabs, "full", "full/s").down.kind, "empty");
+    assert!(!door.flip(&keys), "both empty: nothing to flip");
+    assert!(door.set_all(&keys, 1, true));
+    assert!(door.flip(&keys));
+    assert_eq!(key(&door.tabs(), "full", "full/a").down.kind, "first");
+    assert!(door.reset_keys(&keys));
+    assert!(!key(&door.tabs(), "full", "full/a").marked);
+}
+
+#[test]
+fn a_scroll_list_is_edited_without_an_undo_step_and_reset_all_takes_it_back_in_one() {
+    let mut door = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
+    assert!(!door.can_reset_all());
+    assert!(!door.scroll_newer() && !door.lists_newer());
+    assert!(door.open_scroll("number"));
+    assert!(door.editor_add_command("copy"));
+    door.editor_add("§", "");
+    assert!(door.save_scroll());
+    assert!(!door.can_undo());
+    let row = door.scroll_rows().into_iter().find(|r| r.id == "number").unwrap();
+    assert!(row.set);
+    assert!(row.items.iter().any(|i| i.command == "copy"));
+    assert!(row.items.iter().any(|i| i.text == "§"));
+    assert!(door.can_reset_all());
+    assert_eq!(door.reset_all_says(), "all");
+    assert!(door.reset_all());
+    assert!(!door.scroll_rows().iter().any(|r| r.set));
+    assert!(door.undo());
+    assert!(door.scroll_rows().iter().any(|r| r.set));
+    assert!(door.reset_scroll("number"));
+    assert!(SwipeDoor::scroll_commands().contains(&"copy".to_string()));
+    assert!(!SwipeDoor::scroll_commands().contains(&"stroke_h".to_string()));
+}
+
+#[test]
+fn the_nine_keys_scroll_list_keeps_marks_as_is_and_the_number_pads_does_not() {
+    let mut door = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
+    door.open_scroll("nine");
+    door.editor_add(",", "");
+    let n = door.editor_state().unwrap().items.iter().position(|i| i.text == ",").unwrap();
+    door.editor_tap(n as u32);
+    let state = door.editor_state().unwrap();
+    assert!(state.can_as_is && !state.can_variables && !state.can_make_first);
+    door.open_scroll("number");
+    door.editor_tap(0);
+    assert!(!door.editor_state().unwrap().can_as_is);
+}
+
+#[test]
+fn variables_say_what_they_type_now_and_what_is_not_filled_in() {
+    let v = variables_now("$year年$yaer 5$", 20261209103000, false);
+    assert_eq!(v.now, "2026年 5$");
+    assert_eq!(
+        v.problems,
+        vec![
+            SwipeVariableProblem { written: "$yaer".into(), dropped: true },
+            SwipeVariableProblem { written: "$".into(), dropped: false }
+        ]
+    );
+    // an item is stored on one line, trimmed
+    assert_eq!(variables_now(" $month\n月 ", 20261209103000, true).now, "12 月");
+}
+
+#[test]
+fn an_item_dragged_is_put_where_it_is_let_go() {
+    let mut door = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
+    door.open_scroll("number");
+    let before = door.editor_state().unwrap().items;
+    door.editor_move_to(0, 2);
+    let after = door.editor_state().unwrap().items;
+    assert_eq!(after[2], before[0]);
+    assert_eq!(after[0], before[1]);
+    door.editor_move_to(0, 99);
+    assert_eq!(door.editor_state().unwrap().items, after);
+}
+
+#[test]
+fn layout_tabs_come_before_the_function_keys_and_a_key_an_app_tab_has_is_the_app_tabs() {
+    let tabs = [("luan17", "乱序17"), ("stroke", "笔画"), ("qwerty", "我的")]
+        .map(|(id, name)| (id.to_string(), name.to_string(), board(id)))
+        .into();
+    let mut door = SwipeDoor::open(&stored(), None, layouts(), tabs);
+    let tabs = door.tabs();
+    let forms: Vec<&str> = tabs.iter().map(|t| t.form.as_str()).collect();
+    assert_eq!(forms[forms.len() - 4..], ["layout:luan17", "layout:stroke", "layout:qwerty", "fn"]);
+    let stroke = tabs.iter().find(|t| t.form == "layout:stroke").unwrap();
+    assert_eq!(stroke.title, "笔画");
+    assert!(tabs.iter().find(|t| t.form == "full").unwrap().title.is_empty());
+    // the user's layout of the app's names edits the app's keys
+    let q = key(&tabs, "layout:qwerty", "full/q");
+    assert_eq!((q.shared.as_str(), q.board.as_str()), ("full", "qwerty"));
+    let own = tabs.iter().find(|t| t.form == "layout:luan17").unwrap().rows[0][0].clone();
+    assert!(own.shared.is_empty());
+    assert_eq!(own.board, "layout:luan17");
+    assert_eq!(door.open_key(&own.slot_key, &own.long_press, &own.board).list, "edit");
+}
+
+#[test]
+fn a_boards_marks_are_the_users_lists_and_swipes_as_the_scene_reads_them() {
+    let mut door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
+    let q = key(&door.tabs(), "full", "full/q").clone();
+    door.open_key(&q.slot_key, &q.long_press, &q.board);
+    door.editor_add("★", "");
+    let at = door.editor_state().unwrap().items.iter().position(|i| i.text == "★").unwrap();
+    door.editor_tap(at as u32);
+    door.editor_make_first();
+    let year = SwipeSlotData { variables: true, ..text("$year") };
+    assert!(door.save_key(&q.slot_key, &year, &kind("first")));
+    let marks = door.marks("qwerty", 20261209103000).unwrap();
+    for drawn in [r#""full/q:down": {"symbol": "★"}"#, r#""full/q:up": {"text": "20…""#, r#""user": ["full/q:up""#]
+    {
+        assert!(marks.contains(drawn), "{drawn} in {marks}");
+    }
+    let env = format!("{{\"width\": 100, \"height\": 100, \"density\": 1, \"marks\": {marks}}}");
+    let read = youmo_scene::json::env_json::read(&env);
+    assert!(matches!(&read, youmo_scene::parsed::Parsed::Ok { warnings, .. } if warnings.is_empty()), "{env}");
+    assert!(door.marks("nowhere", 0).is_none());
+}
+
+#[test]
+fn the_marks_tried_are_the_dialogs_ways_before_they_are_saved() {
+    // PopupOverridesFragment.notes: the dialog's text drawn as typed, the stored slots left as they were
+    let door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
+    let tried = door.marks_trying("qwerty", 0, "full/j", &kind("first"), &text("现在怎么样了")).unwrap();
+    for drawn in [r#""full/j:down": {"text": "现在…""#, r#""user": ["full/j:down"]"#] {
+        assert!(tried.contains(drawn), "{drawn} in {tried}");
+    }
+    assert!(!door.marks("qwerty", 0).unwrap().contains("现在"));
+    assert!(door.marks_trying("qwerty", 0, "full/j", &kind("first"), &kind("nonsense")).is_none());
+}

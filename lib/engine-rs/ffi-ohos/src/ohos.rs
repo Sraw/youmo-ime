@@ -3,6 +3,7 @@
 //! only; the logic is the typist's and the scene's.
 
 use crate::clears::{FieldCleared, FieldRestored, Sides};
+use crate::dictionaries_door::{Merging, PackAt, merging};
 use crate::editing::{self, FieldEdit};
 use crate::ink;
 use crate::layouts;
@@ -19,7 +20,7 @@ use std::io::Read;
 use std::os::fd::BorrowedFd;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use youmo_board::handwriting::{Stroke, Writes};
 use youmo_board::ink_keys::InkAction;
@@ -89,11 +90,15 @@ pub struct KeyReply {
     pub syllables: Vec<String>,
     pub syllables_id: i32,
     pub hints: Vec<String>,
+    pub readings: Vec<Vec<String>>,
     pub word_offer: Option<WordOffer>,
     pub remembered: Option<OfferedWord>,
     pub aux: String,
     pub quick_phrase: bool,
     pub add_phrase: bool,
+    /// A page's highlighted candidate, -1 for the whole list; [vertical]: the page laid out top to bottom.
+    pub page_cursor: i32,
+    pub vertical: bool,
 }
 
 /// Where a finger pressed a typing key, in vp: [chars] what each of those keys types, [boxes] four numbers apiece
@@ -105,6 +110,12 @@ pub struct KeyTap {
     pub hit: u32,
     pub x: f64,
     pub y: f64,
+}
+
+#[napi(object)]
+pub struct CandidatePage {
+    pub words: Vec<String>,
+    pub readings: Vec<Vec<String>>,
 }
 
 /// A line of a candidate's menu ([menu::MenuLine]).
@@ -188,6 +199,7 @@ impl From<Reply> for KeyReply {
             syllables: r.syllables,
             syllables_id: r.syllables_id,
             hints: r.hints,
+            readings: r.readings,
             word_offer: r
                 .word_offer
                 .map(|o| WordOffer { id: o.id, words: o.words.into_iter().map(Into::into).collect() }),
@@ -195,6 +207,8 @@ impl From<Reply> for KeyReply {
             aux: r.aux,
             quick_phrase: r.quick_phrase,
             add_phrase: r.add_phrase,
+            page_cursor: r.page_cursor,
+            vertical: r.vertical,
         }
     }
 }
@@ -212,7 +226,7 @@ pub struct LentFile {
     pub length: i64,
 }
 
-fn borrowed(fd: i32) -> Result<File> {
+pub(crate) fn borrowed(fd: i32) -> Result<File> {
     // SAFETY: the caller holds fd open for this call; only a duplicate of it is kept
     let file = unsafe { BorrowedFd::borrow_raw(fd) }.try_clone_to_owned().map_err(|e| failed(e.to_string()))?;
     Ok(File::from(file))
@@ -225,10 +239,10 @@ pub struct Opener {
     policy: Policy,
 }
 
-fn engine(opened: std::result::Result<Option<Typist>, String>) -> Result<Option<Engine>> {
+fn engine(opened: std::result::Result<Option<Typist>, String>, pack: PackAt) -> Result<Option<Engine>> {
     let Some(mut typist) = opened.map_err(failed)? else { return Ok(None) };
     typist.show_whole_list().map_err(failed)?;
-    Ok(Some(Engine { typist }))
+    Ok(Some(Engine { typist, merging: merging(pack) }))
 }
 
 #[napi]
@@ -244,7 +258,8 @@ impl Opener {
     /// does not open now.
     #[napi(catch_unwind)]
     pub fn open(&self, data: String, user_dir: Option<String>, offset_ms: i32) -> Result<Option<Engine>> {
-        engine(self.policy.open(Path::new(&data), user_dir.as_deref().map(Path::new), offset_ms, Duration::ZERO))
+        let opened = self.policy.open(Path::new(&data), user_dir.as_deref().map(Path::new), offset_ms, Duration::ZERO);
+        engine(opened, PackAt::Path(data.into()))
     }
 
     /// The same over a pack lying in [fd] from [offset] for [length] bytes, as `getRawFdSync` gives a HAP's rawfile,
@@ -260,7 +275,8 @@ impl Opener {
         offset_ms: i32,
     ) -> Result<Option<Engine>> {
         let (pack, lent) = regions(fd, offset, length, lent)?;
-        engine(self.policy.open_within(
+        let at = PackAt::Within(borrowed(fd)?, offset as u64, length as u64);
+        let opened = self.policy.open_within(
             pack,
             offset as u64,
             length as u64,
@@ -269,11 +285,12 @@ impl Opener {
             user_dir.as_deref().map(Path::new),
             offset_ms,
             Duration::ZERO,
-        ))
+        );
+        engine(opened, at)
     }
 }
 
-const PACK_NAME: &str = "text.youmopack";
+pub(crate) const PACK_NAME: &str = "text.youmopack";
 
 // files lent beside a pack, as the typist takes them
 type Lent = Vec<(String, File, u64, u64)>;
@@ -291,6 +308,7 @@ fn regions(fd: i32, offset: i64, length: i64, lent: Vec<LentFile>) -> Result<(Fi
 #[napi]
 pub struct Engine {
     pub(crate) typist: Typist,
+    pub(crate) merging: Mutex<Merging>,
 }
 
 #[napi]
@@ -473,6 +491,13 @@ impl Engine {
         self.typist.candidates(from, count).map_err(failed)
     }
 
+    /// [candidates] with their readings, as [KeyReply]'s.
+    #[napi(catch_unwind)]
+    pub fn candidates_read(&self, from: i32, count: i32) -> Result<CandidatePage> {
+        let (words, readings) = self.typist.candidates_read(from, count).map_err(failed)?;
+        Ok(CandidatePage { words, readings })
+    }
+
     #[napi(catch_unwind)]
     pub fn reset(&mut self) -> Result<KeyReply> {
         self.typist.reset().map(Into::into).map_err(failed)
@@ -504,11 +529,17 @@ impl Engine {
         self.typist.clear_learned(all).map_err(failed)
     }
 
+    /// 清掉最近 ([span] `TenMinutes`, `Hour`, `Today`), as [clear_learned] answers.
+    #[napi(catch_unwind)]
+    pub fn clear_recent(&self, span: String) -> Result<bool> {
+        self.typist.clear_recent(&span).map_err(failed)
+    }
+
     /// The user's custom phrases as [formatPhrases] wrote them (empty: none, the built-in ones alone), 常用词 as
     /// [formatCommonWords] did, and 生僻字屏蔽 as [RareChars::updated] did (empty: off).
     #[napi(catch_unwind)]
     pub fn set_additions(&self, phrases: String, common_words: String, rare_chars: String) -> Result<()> {
-        self.typist.set_additions(&phrases, &common_words, &rare_chars).map_err(failed)
+        self.reload_additions(Some([phrases, common_words, rare_chars]))
     }
 
     /// The user's words of [kind] (`added`, `learned`, `blocked`) as the word page lists them.
@@ -616,6 +647,12 @@ impl Engine {
     #[napi(catch_unwind)]
     pub fn set_use_habits(&self, on: bool) -> Result<()> {
         self.typist.set_use_habits(on).map_err(failed)
+    }
+
+    /// 九键's 按键字母, `t9_letters` as Android stores it: the nine keys type by them, quick input's keys too. Not mid-word.
+    #[napi(catch_unwind)]
+    pub fn set_nine_letters(&self, text: String) -> Result<()> {
+        self.typist.set_nine_letters(&text).map_err(failed)
     }
 
     /// The letters' groups of pinyin's layout where they are its own, null for none. Not mid-word.
@@ -905,6 +942,36 @@ impl Editing {
     #[napi(catch_unwind)]
     pub fn placed(&self) -> bool {
         self.inner.placed()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn start_code(&mut self, password: bool, plain: bool, previews: bool) {
+        self.inner.start_code(password, plain, previews);
+    }
+
+    #[napi(catch_unwind)]
+    pub fn place_code(&mut self, in_field: bool, code: String) -> Vec<FieldEdit> {
+        self.inner.place_code(in_field, &code)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn code_in_field(&self) -> bool {
+        self.inner.code_in_field()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn code_fell_back(&mut self) {
+        self.inner.code_fell_back();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn without_code(&self, before: Utf16String) -> String {
+        self.inner.without_code(lossy(Some(before)).unwrap_or_default())
+    }
+
+    #[napi(catch_unwind)]
+    pub fn place_without_code(&mut self, at: i32) -> i32 {
+        self.inner.place_without_code(at)
     }
 
     #[napi(catch_unwind)]
@@ -2030,7 +2097,7 @@ pub fn restore_unread(dir: String) -> bool {
 /// A theme as its file's text, the version drawn and the system's colours (ARGB by name); [filesIn] a pack's directory.
 /// Read once, on the first scene built with it.
 #[napi]
-pub struct SceneTheme(ThemeText);
+pub struct SceneTheme(pub(crate) ThemeText);
 
 #[napi]
 impl SceneTheme {
@@ -2091,10 +2158,16 @@ impl SceneTheme {
         scene::written(&self.0, scenes).map(|(color, width_dp, faded)| SceneWritten { color, width_dp, faded })
     }
 
-    /// How the bar's candidates and buttons look; null where the theme does not read.
+    /// How the bar's candidates and buttons look; null where the theme does not read. [block]: 首选词加底色.
     #[napi(catch_unwind)]
-    pub fn bar_look(&self, scenes: Option<Vec<String>>) -> Option<crate::bar::SceneBarLook> {
-        crate::bar::look(&self.0, scenes.unwrap_or_default())
+    pub fn bar_look(&self, scenes: Option<Vec<String>>, block: Option<bool>) -> Option<crate::bar::SceneBarLook> {
+        crate::bar::look(&self.0, scenes.unwrap_or_default(), block.unwrap_or(false))
+    }
+
+    /// The floating frame and the strip, [scenes] as the window's; null where the theme does not read.
+    #[napi(catch_unwind)]
+    pub fn window_look(&self, scenes: Vec<String>, top: bool) -> Option<crate::floating_moves::WindowLook> {
+        crate::floating_moves::window_look(&self.0, scenes, top)
     }
 
     #[napi(catch_unwind)]
@@ -2111,7 +2184,7 @@ impl SceneTheme {
 
 /// A layout and the fragments it includes (by id), each as its file's text.
 #[napi]
-pub struct SceneLayout(LayoutText);
+pub struct SceneLayout(pub(crate) LayoutText);
 
 #[napi]
 impl SceneLayout {

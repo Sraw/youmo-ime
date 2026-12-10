@@ -82,7 +82,7 @@ struct ClipboardView: View {
                 .disabled(!settings.keeps || unread)
                 .accessibilityIdentifier("clipAdd")
         }
-        .sheet(item: $editing, onDismiss: load) { e in ClipEditor(id: e.clip, text: e.text) { said = Said(text: $0) } }
+        .sheet(item: $editing, onDismiss: { load() }) { e in ClipEditor(id: e.clip, text: e.text) { said = Said(text: $0) } }
         .sheet(item: $phrase) { p in
             QuickPhraseEditor(old: nil, phrase: QuickPhrase(key: "", content: p.content, note: "", folder: ""), folders: nil) {
                 said = Said(text: "已存为快速输入")
@@ -110,9 +110,9 @@ struct ClipboardView: View {
             showLimit()
             load()
         }
-        .onChange(of: favorites) { load() }
+        .changed(favorites) { load(favorites: $0) }
         // what the keyboard kept meanwhile
-        .onChange(of: phase) { _, p in if p == .active { load() } }
+        .changed(phase) { p in if p == .active { load() } }
     }
 
     private var empty: String {
@@ -153,10 +153,11 @@ struct ClipboardView: View {
         }
     }
 
-    private func load() {
+    /// [favorites] as the picker turned it: before iOS 17 the change's action sees the state before it
+    private func load(favorites: Bool? = nil) {
         do {
             guard let clips = ClipStore.clips else { throw CocoaError(.fileReadNoPermission) }
-            cards = try clips.list(favorites: favorites)
+            cards = try clips.list(favorites: favorites ?? self.favorites)
             unread = false
             if let n = try? ClipStore.change({ try clips.leftOut() }), n > 0 {
                 said = Said(text: "恢复的收藏里有 \(n) 条没放进来：放不下或太长")
@@ -250,7 +251,8 @@ private struct ShareClip: View {
     let id: Int64
 
     var body: some View {
-        if let clip = try? ClipStore.clips?.get(id: id) { ShareLink(item: clip.text) { Text("分享") } }
+        // iOS 15 has no ShareLink: no 分享 there
+        if #available(iOS 16, *), let clip = try? ClipStore.clips?.get(id: id) { ShareLink(item: clip.text) { Text("分享") } }
     }
 }
 
@@ -273,7 +275,7 @@ private struct ClipEditor: View {
 
     var body: some View {
         PanelEditor(title: id == nil ? "添加一条" : "编辑剪贴板", changed: text != was, problem: problem, save: save) {
-            TextField("剪贴板内容", text: $text, axis: .vertical).lineLimit(5...14).accessibilityIdentifier("clipText")
+            GrowingField("剪贴板内容", text: $text).lines(5...14).accessibilityIdentifier("clipText")
         }
     }
 

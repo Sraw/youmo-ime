@@ -1,7 +1,8 @@
 // The bar's candidates, ⌄ and 联想's ×, as Android's CandidateUi: which show, where and how is the board crate's and the
 // theme's (ffi-ohos/src/bar.rs), drawn here.
-import { BarCell, BarFaces, BarLayout, BarRow, BarWordLook, SceneBarLook } from 'libyoumo_ohos.so';
+import { BarCell, BarFaces, BarLayout, BarRow, BarText, BarWordLook, SceneBarLook } from 'libyoumo_ohos.so';
 import { PANEL_ROOM } from './PanelRoom';
+import { piecesWidth, ReadingRoom, ReadPiece, ReadWord } from './Readings';
 import { IconData, IconPath, css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
 
@@ -22,6 +23,8 @@ export interface ShownWord {
   hint: string;
   label: string;
   cell: BarCell;
+  // its characters with their readings; none where it has none
+  pieces: ReadPiece[];
 }
 
 // its button is there only while handwriting is on: a tap turns it off
@@ -43,7 +46,13 @@ class Slot {
 @ObservedV2
 export class CandidateState {
   @Trace look: SceneBarLook | undefined = undefined;
+  // 候选字号 and 候选词注音
+  @Trace text: BarText = { textSp: CANDIDATE_TEXT, reading: 'Off' };
+  @Trace readings: ReadingRoom = new ReadingRoom(CANDIDATE_TEXT, 'Off', 0, 1);
   private layout: BarLayout | undefined = undefined;
+  private lookOf: (block: boolean) => SceneBarLook | undefined = () => undefined;
+  // 首选词加底色
+  private block: boolean = false;
   // px
   @Trace wide: number = 0;
   @Trace row: BarRow | undefined = undefined;
@@ -57,9 +66,27 @@ export class CandidateState {
     this.expand = this.faces.expand();
   }
 
-  themed(look: SceneBarLook | undefined): void {
-    this.look = look;
-    this.layout = look === undefined ? undefined : new BarLayout(look);
+  /** The theme's look, with the first candidate blocked or not. */
+  themed(lookOf: (block: boolean) => SceneBarLook | undefined): void {
+    this.lookOf = lookOf;
+    this.look = lookOf(this.block);
+    this.layout = this.look === undefined ? undefined : new BarLayout(this.look, this.text);
+  }
+
+  /** The settings as read: the bar laid out anew where they changed. */
+  private sized(text: BarText, block: boolean): void {
+    if (block !== this.block) {
+      this.block = block;
+      this.look = this.lookOf(block);
+      this.layout = undefined;
+    }
+    if (text.textSp !== this.text.textSp || text.reading !== this.text.reading) {
+      this.text = text;
+      this.layout = undefined;
+    }
+    if (this.layout === undefined && this.look !== undefined) {
+      this.layout = new BarLayout(this.look, this.text);
+    }
   }
 
   /** A panel with a bar of its own is open. */
@@ -73,18 +100,30 @@ export class CandidateState {
     this.told();
   }
 
-  layOut(shown: Shown, english: boolean, wide: number, measure: Measure): void {
+  /** [reachStart], [reachEnd]: how far from the bar's start or end a pet standing in it leaves the words. */
+  layOut(shown: Shown, english: boolean, wide: number, measure: Measure, reachStart: number = 0, reachEnd: number = 0): void {
+    this.sized(PANEL_ROOM.text, PANEL_ROOM.block);
     const look = this.look;
     const layout = this.layout;
     this.faces.typed(shown.preedit.length === 0, shown.candidates.length === 0);
     if (look !== undefined && layout !== undefined && wide > 0) {
       // plain: the engine reads no array that is observed
       const words = shown.candidates.slice();
-      const px = CANDIDATE_TEXT * PANEL_ROOM.density;
+      const px = this.text.textSp * PANEL_ROOM.density;
       const width = (i: number, text: string): number => {
         const own = i === shown.lead ? look.first : look.plain;
         return text.length === 0 ? 0 : measure(text, px, own.weight, own.font);
       };
+      const readings = shown.readings.slice();
+      this.readings = new ReadingRoom(px, this.text.reading, PANEL_ROOM.bar, PANEL_ROOM.density);
+      const pieces: ReadPiece[][] = words.map((w: string, i: number): ReadPiece[] => {
+        const own = i === shown.lead ? look.first : look.plain;
+        return (readings[i] ?? []).every((r: string) => r.length === 0) ? [] :
+          this.readings.pieces(w, readings[i], (t: string, at: number) => measure(t, at, own.weight, own.font));
+      });
+      // the word up to end, read or not
+      const start = (i: number, end: number): number =>
+        pieces[i].length > 0 ? piecesWidth(pieces[i], end) : width(i, words[i].substring(0, end));
       const hint = (i: number): string => shown.hints[i] ?? '';
       const aside = (i: number): number => width(i, look.labels[i]) + (hint(i).length === 0 ? 0 : width(i, ` ${hint(i)}`));
       const row = layout.row(wide, PANEL_ROOM.density, shown.predicting && words.length > 0, writes(shown), shown.lead, english, words,
@@ -92,9 +131,13 @@ export class CandidateState {
           if (end < 0) {
             return line ? aside(i) : width(i, '…');
           }
-          const start = words[i].substring(0, end);
-          return line ? width(i, end < words[i].length ? `${start}…` : start) + aside(i) : width(i, start);
-        });
+          const cut = end < words[i].length;
+          if (pieces[i].length > 0) {
+            return start(i, end) + (line ? (cut ? width(i, '…') : 0) + aside(i) : 0);
+          }
+          const begun = words[i].substring(0, end);
+          return line ? width(i, cut ? `${begun}…` : begun) + aside(i) : width(i, begun);
+        }, reachStart, reachEnd);
       this.wide = wide;
       this.row = row;
       row.cells.forEach((cell: BarCell, i: number) => {
@@ -103,7 +146,8 @@ export class CandidateState {
         }
         this.slots[i].word = {
           index: i, text: words[i], drawn: cell.cut < 0 ? words[i] : `${words[i].substring(0, cell.cut)}…`,
-          hint: hint(i), label: look.labels[i], cell: cell
+          hint: hint(i), label: look.labels[i], cell: cell,
+          pieces: cell.cut < 0 ? pieces[i] : pieces[i].filter((p: ReadPiece) => p.end <= cell.cut)
         };
       });
       this.slots.slice(row.cells.length).forEach((s: Slot) => s.word = undefined);
@@ -143,7 +187,10 @@ export struct CandidateCell {
   @Param high: number = 0;
   @Param family: string = '';
   @Param held: (index: number, text: string) => void = () => {};
+  // false where the finger drew a stroke over it instead
+  @Param picks: () => boolean = () => true;
   @Local down: boolean = false;
+  @Local s: CandidateState = CANDIDATES;
   // the word the finger came down on: another may be drawn here as it lifts
   private touched: ShownWord | undefined = undefined;
 
@@ -167,13 +214,27 @@ export struct CandidateCell {
         if (this.word.label.length > 0) {
           this.part('label')
         }
-        this.part('cand')
+        if (this.word.pieces.length > 0) {
+          ReadWord({
+            pieces: this.word.pieces, shrink: this.word.cell.scale, px: this.s.readings.px, color: css(this.look.color),
+            readingColor: css(this.look.commentColor), family: this.family, weight: this.look.weight
+          })
+            .id(`cand-${this.word.index}`)
+            .accessibilityText(this.word.text)
+          if (this.word.cell.cut >= 0) {
+            this.part('more')
+          }
+        } else {
+          this.part('cand')
+        }
         if (this.word.hint.length > 0) {
-          Text(' ').fontSize(`${CANDIDATE_TEXT * this.word.cell.scale}vp`).fontFamily(this.family)
+          Text(' ').fontSize(`${this.s.text.textSp * this.word.cell.scale}vp`).fontFamily(this.family)
           this.part('hint')
         }
       }
       .justifyContent(FlexAlign.Center)
+      .alignItems(VerticalAlign.Bottom)
+      .padding({ top: `${this.s.readings.line()}px` })
       .width(`${this.word.cell.width + 2 * SLACK}px`)
       .offset({ x: `${this.word.cell.textLeft + (this.word.cell.textWidth - this.word.cell.width) / 2}px` })
     }
@@ -191,22 +252,26 @@ export struct CandidateCell {
     })
     .onClick(() => {
       const word = this.taken();
-      Typing.pick(word.index, word.text);
+      if (this.picks()) {
+        Typing.pick(word.index, word.text);
+      }
     })
     .gesture(LongPressGesture().onAction(() => {
       const word = this.taken();
-      this.held(word.index, word.text);
+      if (this.picks()) {
+        this.held(word.index, word.text);
+      }
     }))
   }
 
   // told which alone: a builder's own values are not drawn anew when they change
   @Builder
   part(which: string) {
-    Text(which === 'cand' ? this.word.drawn : which === 'hint' ? this.word.hint : this.word.label)
+    Text(which === 'cand' ? this.word.drawn : which === 'hint' ? this.word.hint : which === 'more' ? '…' : this.word.label)
       .id(`${which}-${this.word.index}`)
       .accessibilityText(which === 'cand' ? this.word.text : '')
-      .fontSize(`${CANDIDATE_TEXT * this.word.cell.scale}vp`)
-      .fontColor(css(which === 'cand' ? this.look.color : which === 'hint' ? this.look.commentColor : this.look.labelColor))
+      .fontSize(`${this.s.text.textSp * this.word.cell.scale}vp`)
+      .fontColor(css(which === 'cand' || which === 'more' ? this.look.color : which === 'hint' ? this.look.commentColor : this.look.labelColor))
       .fontFamily(this.family)
       .fontWeight(this.look.weight)
       .maxLines(1)

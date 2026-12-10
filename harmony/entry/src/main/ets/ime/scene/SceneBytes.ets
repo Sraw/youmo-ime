@@ -265,6 +265,8 @@ export class KeyNode {
   kind: string = '';
   role: string | undefined = undefined;
   bounds: Box = new Box(0, 0, 0, 0);
+  // its face's, which a ripple is clipped to
+  shape: Shape = new Shape(new Box(0, 0, 0, 0), undefined, undefined);
   hit: Shape = new Shape(new Box(0, 0, 0, 0), undefined, undefined);
   /** Indices in KeyState::ALL order. */
   states: number[] = [];
@@ -278,12 +280,51 @@ export class KeyNode {
   popupItems: string[] = [];
   // a key of several letters': theirs
   letters: string = '';
+  // how each way the user set is drawn (up true): 'set', 'short:<its shorter text>', 'sign' or 'dropped'
+  fates: Map<boolean, string> = new Map();
+  // its layout's `sound=`, and the theme's effect a press plays
+  sound: string = '';
+  effect: KeyEffect | undefined = undefined;
+  // the theme's press motion, where it has one
+  press: PressMotion | undefined = undefined;
 
   /** The face drawn for the key's states, pressed or not. */
   ops(pressed: boolean): Op[] {
     const s = pressed && !this.states.includes(PRESSED) ? this.states.concat([PRESSED]) : this.states;
     return this.faces.get(faceKey(s)) ?? this.faces.get(faceKey(this.states)) ?? [];
   }
+}
+
+/** A transition's time and its easing's name (`linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`). */
+export class KeyTime {
+  ms: number;
+  easing: string;
+
+  constructor(ms: number, easing: string) {
+    this.ms = ms;
+    this.easing = easing;
+  }
+}
+
+/**
+ * A theme's press motion (scene's Motion): the pressed face scaled by `scale` about the key's centre and sunk `sink` px
+ * over `press`'s time; let go, it fades out and goes back over `fade`'s (its `transition`).
+ */
+export class PressMotion {
+  press: KeyTime | undefined = undefined;
+  fade: KeyTime | undefined = undefined;
+  scale: number = 1;
+  sink: number = 0;
+}
+
+/** A ripple (radius px) or particles (count, spread px), its image `file`, over `ms`. */
+export class KeyEffect {
+  ripple: boolean = true;
+  file: string = '';
+  radius: number = 0;
+  count: number = 0;
+  spread: number = 0;
+  ms: number = 0;
 }
 
 export class SlotNode {
@@ -543,11 +584,12 @@ export class SceneBytes {
     return out;
   }
 
-  private transition(): void {
-    if (this.u8() !== 0) {
-      this.i32();
-      this.str();
+  private transition(): KeyTime | undefined {
+    if (this.u8() === 0) {
+      return undefined;
     }
+    const ms = this.i32();
+    return new KeyTime(ms, this.str());
   }
 
   private stringMap(): Map<string, string> {
@@ -566,7 +608,7 @@ export class SceneBytes {
     k.copy = this.i32();
     k.kind = this.str();
     k.role = this.optStr();
-    this.shape(); // shape
+    k.shape = this.shape();
     k.bounds = this.box();
     k.hit = this.shape();
     this.box(); // anchor, up
@@ -597,7 +639,7 @@ export class SceneBytes {
       this.optStr();
       this.str();
     }
-    this.str(); // sound
+    k.sound = this.str();
     k.shortcut = this.optStr();
     if (this.u8() !== 0) { // letters
       const n = this.i32();
@@ -609,33 +651,40 @@ export class SceneBytes {
     this.u8(); // face
     this.bool(); // margin
     if (this.u8() !== 0) { // motion
-      this.transition();
-      this.transition();
-      this.f64();
-      this.f64();
+      const m = new PressMotion();
+      m.fade = this.transition();
+      m.press = this.transition();
+      m.scale = this.f64();
+      m.sink = this.f64();
+      k.press = m;
       if (this.u8() !== 0) {
         const e = this.u8();
-        this.str();
+        const fx = new KeyEffect();
+        fx.file = this.str();
         if (e === 0) {
-          this.f64();
-          this.i32();
+          fx.radius = this.f64();
+          fx.ms = this.i32();
         } else if (e === 1) {
-          this.i32();
-          this.f64();
-          this.i32();
+          fx.ripple = false;
+          fx.count = this.i32();
+          fx.spread = this.f64();
+          fx.ms = this.i32();
         } else {
           throw new Error(`effect ${e}`);
         }
+        k.effect = fx;
       }
     }
     const fates = this.i32();
     for (let i = 0; i < fates; i++) {
-      this.bool();
+      const up = this.bool();
       const f = this.u8();
       if (f === 1) {
-        this.str();
+        k.fates.set(up, `short:${this.str()}`);
       } else if (f > 3) {
         throw new Error(`mark fate ${f}`);
+      } else {
+        k.fates.set(up, f === 0 ? 'set' : f === 2 ? 'sign' : 'dropped');
       }
     }
     this.box(); // head

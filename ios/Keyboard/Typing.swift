@@ -30,6 +30,8 @@ final class Typing {
         var syllablesId: Int32 = 0
         /// Beside each candidate (a table's keys still to press), as many or none.
         var hints: [String] = []
+        /// Each candidate's readings, one a character, or none at all.
+        var readings: [[String]] = []
         var offer: WordOffer?
         var remembered: OfferedWord?
         var cursorBack: Int32 = 0
@@ -61,6 +63,7 @@ final class Typing {
             syllables = r.syllables
             syllablesId = r.syllablesId
             hints = r.hints
+            readings = r.readings
             offer = r.wordOffer
             remembered = r.remembered
             cursorBack = r.cursorBack
@@ -91,6 +94,8 @@ final class Typing {
     /// A password shown as typed: English, whatever is typed with elsewhere, until another is chosen there.
     private var password = false
     private var wordHints = true
+    /// The field takes English's suggestions: 单词提示 is offered (board's `word_hint_offered`).
+    var wordHintsHere: Bool { english && wordHints }
     /// The input method typed with, by Android's name.
     var im: String { password ? InputMethod.english : methods.current() }
     /// The same as the engine names it.
@@ -228,6 +233,16 @@ final class Typing {
     }
 
     /// The text before the cursor told to the engine where it did not put it.
+    /// [before], what the engine wrote in a field that shows no text: it still ranks the words to come, no pair is
+    /// learned with it, and the predictions stay, as a reset would not keep them.
+    func unseenField(before: String, learning: Bool) {
+        do {
+            try engine?.unseenField(before: before, learning: learning)
+        } catch {
+            Shared.log.error("field: \(String(describing: error), privacy: .private)")
+        }
+    }
+
     func tell(before: String, started: Bool) {
         do {
             try engine?.field(before: before, started: started, learning: true)
@@ -262,12 +277,19 @@ final class Typing {
             // the wait is for the app: writes of ours that outlasted the close's 2 s would outlast it too
             let wait = lingering == nil && !retryStore ? Shared.keyboardLockWaitMs : 0
             let assets = Bundle.main.path(forResource: "engine", ofType: nil)
+            AddressBackups.register(learning: cooling ? nil : Shared.learningDir())
             guard let opened = try opener.open(data: pack.path, assets: assets,
                                                userDir: cooling ? nil : Shared.learningDir()?.path,
                                                offsetMs: Shared.offsetMs, lockWaitMs: wait)
             else { return }
             engine = opened
             keeps = opened.keeps()
+            // 简繁 and the other toggles as last kept, given with 快速输入's files each time
+            if let host = ClipStore.host, let config = Shared.container?.appendingPathComponent("config").path {
+                do { try opened.giveConfs(host: host, config: config) } catch {
+                    Shared.log.error("confs: \(String(describing: error), privacy: .public)")
+                }
+            }
             if opened.holdsStore() {
                 // a busy store opens on memory alone: still to be had again
                 retryStore = false
@@ -410,6 +432,9 @@ final class Typing {
         (try? engine?.menu(index: Int32(index), text: text, paged: paged, learning: learning)) ?? []
     }
 
+    /// A held candidate's card, asked for or stepped through; nil for none.
+    func card(_ ask: (Keyboard) throws -> CardHead?) -> CardHead? { engine.flatMap { try? ask($0) } }
+
     func menuAct(_ id: Int32) -> (shown: Shown, done: HeldDone)? { acted { try $0.menuAct(id: id) } }
 
     func undoAct(_ token: Int64) -> (shown: Shown, done: HeldDone)? { acted { try $0.undoAct(token: token) } }
@@ -444,10 +469,19 @@ final class Typing {
         call { try $0.commitFirst(learning: learning) }
     }
 
+    /// Unicode input opened; nil without an engine.
+    func unicode(learning: Bool) -> Shown? { call(clears: true) { try $0.unicode(learning: learning) } }
+
     /// 快速输入 opened; nil without an engine.
     func quickPhrase(host: String, learning: Bool) -> Shown? {
         call(clears: true) { try $0.quickPhrase(host: host, learning: learning) }
     }
+
+    /// The bar's engine toggles the input method offers now (简繁, 全角, 中英文标点), each as it is.
+    var toggles: [BarToggle] { engine?.barToggles() ?? [] }
+
+    /// The toggle of bar key [key] turned over, and kept.
+    func flip(_ key: String) -> Shown? { call { try $0.flip(key: key) } }
 
     /// The user's own did not read as it opened.
     var phrasesUnread: Bool { engine?.phrasesUnread() == true }

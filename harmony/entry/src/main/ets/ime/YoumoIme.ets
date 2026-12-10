@@ -3,7 +3,11 @@ import { InputMethodExtensionAbility, inputMethodEngine } from '@kit.IMEKit';
 import { AbilityConstant, Configuration, ConfigurationConstant, Want } from '@kit.AbilityKit';
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { clipWatchField, clipWatchHidden, clipWatchShown } from './ClipWatch';
+import { HARDWARE } from './Hardware';
+import { STYLE } from './KeyboardStyle';
 import { PANEL_ROOM } from './PanelRoom';
+import { PET } from './Pet';
 import { Typing } from './Typing';
 
 const DOMAIN = 0x5970;
@@ -13,7 +17,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
   private panel: inputMethodEngine.Panel | undefined = undefined;
   private environment: number = -1;
   // a turn, a fold or a tablet's window changes the screen's width under the panel
-  private readonly displayChanged = (): void => PANEL_ROOM.refit();
+  private readonly displayChanged = (): void => HARDWARE.fixed() ? STYLE.settleNow() : undefined;
 
   onCreate(want: Want): void {
     // the extension's own sandbox: the app's files are out of its sight but for the data group's
@@ -28,6 +32,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
       onMemoryLevel: (level: AbilityConstant.MemoryLevel) => {
         if (level !== AbilityConstant.MemoryLevel.MEMORY_LEVEL_MODERATE) {
           Typing.restInk();
+          PET.memoryLow();
         }
       }
     });
@@ -35,14 +40,18 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     ability.on('inputStart', (keyboard: inputMethodEngine.KeyboardController,
       client: inputMethodEngine.InputClient) => {
       Typing.attach(client, keyboard);
+      clipWatchField();
     });
     ability.on('inputStop', () => {
       Typing.detach();
+      HARDWARE.fieldStopped();
     });
+    HARDWARE.listen();
     const delegate = inputMethodEngine.getKeyboardDelegate();
     delegate.on('editorAttributeChanged', (attribute: inputMethodEngine.EditorAttribute) => {
       Typing.attributesChanged(attribute);
     });
+    delegate.on('cursorContextChange', (x: number, y: number, height: number) => PET.cursorAt(x, y, height));
     delegate.on('selectionChange', (oldBegin: number, oldEnd: number, newBegin: number, newEnd: number) => {
       Typing.selectionChanged(newBegin, newEnd);
     });
@@ -89,10 +98,16 @@ export default class YoumoIme extends InputMethodExtensionAbility {
       panel.on('hide', () => {
         Typing.shown.showing = false;
         Typing.shown.hides++;
+        clipWatchHidden();
       });
       panel.on('show', () => {
         Typing.shown.showing = true;
         Typing.shown.shows++;
+        clipWatchShown(this.context);
+        // the settings were read again for the field: a restore's style, or the other shape's
+        if (HARDWARE.fixed()) {
+          STYLE.settleNow();
+        }
       });
       // a size refused leaves the panel at the system's: it still types
       try {
@@ -103,6 +118,10 @@ export default class YoumoIme extends InputMethodExtensionAbility {
       step = 'content';
       await panel.setUiContent('ime/KeyboardPage');
       this.panel = panel;
+      HARDWARE.setPanel(panel);
+      STYLE.setPanel(panel);
+      // floating: once it has its page
+      STYLE.settleNow();
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'panel %{public}s: %{public}s', step, JSON.stringify(e));
     }

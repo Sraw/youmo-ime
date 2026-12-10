@@ -1,0 +1,194 @@
+// 文本编辑 over the keys, as Android's TextEditingWindow: arrows that select while 选择 is on or text is selected, the field's
+// start and end, 全选, 剪切, 复制, 粘贴 and ⌫.
+import { inputMethodEngine } from '@kit.IMEKit';
+import { css } from './scene/ScenePainter';
+import { Shown, Typing } from './Typing';
+
+// a held arrow or ⌫ goes on as a held key does
+const REPEAT_AFTER_MS = 400;
+const REPEAT_MS = 50;
+
+@ObservedV2
+export class EditingState {
+  @Trace open: boolean = false;
+  // 选择 turned on with nothing selected yet
+  @Trace selecting: boolean = false;
+  // a tap redraws whether text is selected
+  @Trace turns: number = 0;
+
+  show(): void {
+    this.selecting = false;
+    this.open = true;
+  }
+
+  close(): void {
+    this.open = false;
+    this.selecting = false;
+  }
+}
+
+export const EDITING: EditingState = new EditingState();
+
+const ARROWS: Map<string, number> = new Map([
+  ['left', inputMethodEngine.CURSOR_LEFT], ['up', inputMethodEngine.CURSOR_UP], ['right', inputMethodEngine.CURSOR_RIGHT],
+  ['down', inputMethodEngine.CURSOR_DOWN]
+]);
+const LABELS: Map<string, string> = new Map([
+  ['left', '←'], ['up', '↑'], ['right', '→'], ['down', '↓'], ['home', '⇤'], ['end', '⇥'], ['select', '选择'], ['select_all', '全选'],
+  ['cut', '剪切'], ['copy', '复制'], ['paste', '粘贴'], ['backspace', '⌫']
+]);
+const SAID: Map<string, string> = new Map([
+  ['left', '向左移动光标'], ['up', '向上移动光标'], ['right', '向右移动光标'], ['down', '向下移动光标'], ['home', '把光标移动到开头'],
+  ['end', '把光标移动到结尾'], ['backspace', '删除']
+]);
+const REPEATS: string[] = ['left', 'up', 'right', 'down', 'backspace'];
+
+function act(key: string): void {
+  const s = EDITING;
+  const selected = Typing.selecting();
+  const arrow = ARROWS.get(key);
+  if (arrow !== undefined) {
+    Typing.editArrow(arrow, selected || s.selecting);
+  } else if (key === 'home' || key === 'end') {
+    Typing.command(selected || s.selecting ? (key === 'home' ? 'select_to_start' : 'select_to_end') :
+      (key === 'home' ? 'field_start' : 'field_end'));
+  } else if (key === 'select') {
+    if (selected) {
+      s.selecting = false;
+      Typing.collapseSelection();
+    } else {
+      s.selecting = !s.selecting;
+    }
+  } else if (key === 'select_all') {
+    s.selecting = true;
+    Typing.command('select_all');
+  } else if (key === 'cut' || key === 'copy') {
+    // the selection alone: with none, the clipboard kept
+    if (!selected) {
+      Typing.tell(key === 'cut' ? '没有内容可以剪切' : '没有内容可以复制');
+      return;
+    }
+    s.selecting = false;
+    Typing.command(key);
+    if (!Typing.inPassword()) {
+      Typing.tell(key === 'cut' ? '已剪切' : '已复制');
+    }
+  } else if (key === 'paste') {
+    s.selecting = false;
+    Typing.command('paste');
+  } else if (key === 'backspace') {
+    s.selecting = false;
+    Typing.inTurn('backspace', () => Typing.key('backspace'));
+  }
+  s.turns++;
+}
+
+@ComponentV2
+export struct TextEditPanel {
+  @Param colors: Record<string, number> = {};
+  @Local s: EditingState = EDITING;
+  @Local shown: Shown = Typing.shown;
+  private held: number = -1;
+
+  // a keyboard shown again shows its keys, as Android's windows are detached as it hides
+  @Monitor('shown.showing')
+  hidden(): void {
+    if (!this.shown.showing) {
+      EDITING.close();
+    }
+  }
+
+  private color(name: string): string {
+    return css(this.colors[name] ?? 0xFF808080);
+  }
+
+  private lit(key: string, _turns: number): boolean {
+    return key === 'select' && (this.s.selecting || Typing.selecting());
+  }
+
+  private stop(): void {
+    clearTimeout(this.held);
+    clearInterval(this.held);
+    this.held = -1;
+  }
+
+  @Builder
+  button(key: string, alt: boolean) {
+    Text(LABELS.get(key))
+      .fontSize(key.length > 5 || ['cut', 'copy', 'paste', 'select'].includes(key) ? 16 : 22)
+      .fontColor(this.lit(key, this.s.turns) ? this.color('accentKeyText') : this.color(alt ? 'altKeyText' : 'keyText'))
+      .textAlign(TextAlign.Center)
+      .width('100%')
+      .height('100%')
+      .borderRadius(6)
+      .backgroundColor(this.lit(key, this.s.turns) ? this.color('accentKey') : this.color(alt ? 'altKey' : 'key'))
+      .accessibilityText(SAID.get(key) ?? LABELS.get(key) ?? '')
+      .id(`edit-${key}`)
+      .onTouch((e: TouchEvent) => {
+        if (!REPEATS.includes(key)) {
+          return;
+        }
+        if (e.type === TouchType.Down) {
+          this.stop();
+          act(key);
+          this.held = setTimeout(() => {
+            this.held = setInterval(() => act(key), REPEAT_MS);
+          }, REPEAT_AFTER_MS);
+        } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+          this.stop();
+        }
+      })
+      .onClick(() => {
+        if (!REPEATS.includes(key)) {
+          act(key);
+        }
+      })
+  }
+
+  build() {
+    Row({ space: 4 }) {
+      Column({ space: 4 }) {
+        Row({ space: 4 }) {
+          Column() {
+            this.button('left', false)
+          }.layoutWeight(1).height('100%')
+          Column({ space: 4 }) {
+            Column() {
+              this.button('up', false)
+            }.layoutWeight(1).width('100%')
+            Column() {
+              this.button('select', false)
+            }.layoutWeight(1).width('100%')
+            Column() {
+              this.button('down', false)
+            }.layoutWeight(1).width('100%')
+          }.layoutWeight(1).height('100%')
+          Column() {
+            this.button('right', false)
+          }.layoutWeight(1).height('100%')
+        }.layoutWeight(3).width('100%')
+        Row({ space: 4 }) {
+          Column() {
+            this.button('home', false)
+          }.layoutWeight(1).height('100%')
+          Column() {
+            this.button('end', false)
+          }.layoutWeight(2).height('100%')
+        }.layoutWeight(1).width('100%')
+      }.layoutWeight(3).height('100%')
+      Column({ space: 4 }) {
+        ForEach(['select_all', 'cut', 'copy', 'paste', 'backspace'], (key: string) => {
+          Column() {
+            this.button(key, true)
+          }.layoutWeight(1).width('100%')
+        }, (key: string) => key)
+      }.layoutWeight(1).height('100%')
+    }
+    .width('100%')
+    .height('100%')
+    .padding(4)
+    .backgroundColor(this.color('keyboard'))
+    .onDisAppear(() => this.stop())
+    .id('edit-panel')
+  }
+}

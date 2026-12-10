@@ -4,6 +4,8 @@
 # DEVECO: DevEco Studio's Contents (default /Applications/DevEco-Studio.app/Contents); BUILD_MODE: debug or release;
 # TEXT_PACK: a text pack put into a debug HAP, for an install without the data group (it cannot import one); unset, none.
 # UAT=1: the debug HAP uat.py runs on, whose data hdc can clear (UatReset.ets): not one to give anyone.
+# PASTEBOARD=1: a debug HAP declaring READ_PASTEBOARD, for one signed with a profile that allows it (an AGC debug profile
+# with its ACL); a release always declares it. Without it the keyboard reads the pasteboard at the paste button alone.
 # YOUMO_OHOS_FEATURES as for build-so.sh: a test build's, never a release's.
 # Needs handwriting's onnxruntime, built once by build-ort.sh (YOUMO_ORT_DIR as there).
 set -e
@@ -17,6 +19,7 @@ if [ "${BUILD_MODE:-debug}" = release ] && [ -n "${UAT:-}" ]; then
   exit 1
 fi
 export YOUMO_OHOS_UAT="${UAT:-}"
+export YOUMO_OHOS_PASTEBOARD="${PASTEBOARD:-}"
 if [ "${BUILD_MODE:-debug}" = release ] && [ -n "${TEXT_PACK:-}" ]; then
   echo "TEXT_PACK is a debug HAP's: a release's pack is imported in the app (unset it)" >&2
   exit 1
@@ -43,6 +46,12 @@ for d in emoji chaizi charinfo charlevels opencc; do
   [ -n "$found" ] || { echo "no engine-$d data in app/build/generated: ./gradlew :app:assembleDebug makes it" >&2; exit 1; }
   cp $found entry/src/main/resources/rawfile/engine/
 done
+# Unicode input's names (Android's host-assets), under the name the engine asks
+rm -rf entry/src/main/resources/rawfile/unicode
+mkdir -p entry/src/main/resources/rawfile/unicode
+cp ../app/src/main/host-assets/pkgdata/unicode/charselectdata entry/src/main/resources/rawfile/unicode/
+# the clipboard's link cleaning, Android's rules
+cp ../app/src/main/res/raw/clearurls_rules.json entry/src/main/resources/rawfile/
 # the scene's built-in theme, layout and app icons, from where Android and the theme maker take them
 scene=entry/src/main/resources/rawfile/scene
 rm -rf "$scene"

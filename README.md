@@ -25,10 +25,10 @@
 
 ## 幽默输入法
 
-**完全离线**的 Android 中文输入法：拼音、九键、双拼、五笔等码表、笔画、手写、英文，导入语音包后还能离线语音输入（另有认得更准的增强语音包）。
+**完全离线**的中文输入法，安卓为主，另有鸿蒙版（测试中）和 iPhone 版（还没上架）：拼音、九键、双拼、五笔等码表、笔画、手写、英文，导入语音包后还能离线语音输入（另有认得更准的增强语音包）。
 不申请网络权限，打的字、说的话都不会离开手机。
 
-> 从 [fcitx5-android](https://github.com/fcitx5-android/fcitx5-android) 分出；[Fcitx5](https://github.com/fcitx/fcitx5) 框架已用 Kotlin 重写进本项目，
+> 从 [fcitx5-android](https://github.com/fcitx5-android/fcitx5-android) 分出；[Fcitx5](https://github.com/fcitx/fcitx5) 框架已重写进本项目（0.7.2 起和输入引擎一起用 Rust 写，三个平台共用一份），
 > 设置仍沿用 Fcitx5 的配置文件。拼音引擎、语言模型和句子模型是自己做的。与 Fcitx5 官方无关，不会合并回上游，问题请在[本仓库](https://github.com/Sraw/youmo-ime/issues)反馈。
 
 ### 特色
@@ -50,11 +50,14 @@
 - **自己的键盘布局**：在网页布局编辑器里拖键、改宽、合并键，做成 17 键、AZERTY 之类的布局，导入后给拼音、双拼、英文、码表打字用，数字键盘、符号面板也能换。
 - **分体、单手、悬浮键盘，实体键盘**：竖屏、横屏各选普通、分体、悬浮或单手；悬浮键盘能拖动、调大小；折叠屏展开、平板竖拿按横屏排；接实体键盘时候选显示在光标旁。
 - **边打边学**：记住你选的词和顺序，常用的排到前面；上屏过几次的整段话，打出开头就接着给出剩下的；词库里的长句打了前 3 个音节就整句给出；能导入搜狗等输入法的词库；常用词能自己排到最前；长按候选可以删除、固定、屏蔽，或往后排到第一页后面，做错了马上撤销；学到的东西自动备份，换手机能恢复。
-- **离线语音**（要导入语音包）：按住空格说话，或点麦克风说话，边说边出字，可以中英混说；自动去掉口头禅、加标点，数字按习惯写，单位能写成符号，也能自己定「说法 → 写法」；带口音的普通话也能识别。说完马上松手也不丢最后一个字，小声说也听得出；只有噪音、没听出人声时不打字，开车时低沉的轰鸣里也听得出；说话时暂停别的应用在放的音乐；你的同音词看整句换上，语音写错的词改对以后问一句要不要记住。近几年的手机可以换用认得更准的增强语音包（Fun-ASR-Nano，新词和长句尤其准）。目前只支持普通话和英语，还不支持方言。
+- **三个平台一个引擎**：安卓、鸿蒙、iPhone 用同一份 Rust 写的输入引擎，同样打几个键出同样的候选、同样地学词，备份（`.youmobackup`）能互相恢复；鸿蒙版和 iPhone 版受系统接口所限少了几样（没有语音输入，iPhone 还没有手写），见[鸿蒙版和 iPhone 版](docs/platforms.md)。
+- **离线语音**（要导入语音包，只有安卓版）：按住空格说话，或点麦克风说话，边说边出字，可以中英混说；自动去掉口头禅、加标点，数字按习惯写，单位能写成符号，也能自己定「说法 → 写法」；带口音的普通话也能识别。说完马上松手也不丢最后一个字，小声说也听得出；只有噪音、没听出人声时不打字，开车时低沉的轰鸣里也听得出；说话时暂停别的应用在放的音乐；你的同音词看整句换上，语音写错的词改对以后问一句要不要记住。近几年的手机可以换用认得更准的增强语音包（Fun-ASR-Nano，新词和长句尤其准）。目前只支持普通话和英语，还不支持方言。
 
 每项功能和设置的详细说明见[使用说明](docs/README.md)。
 
 ### 效果
+
+<!-- TODO 0.7.2 发版时按 youmo-release §2 重测这张表和下面两段 -->
 
 拼音首选正确率（%），2026-11-30 测，开着相邻键纠错（App 默认如此）：
 
@@ -70,8 +73,12 @@
 
 ### 下载
 
+<!-- TODO 0.7.2 发版时换成这次 arm64 发布包的实际大小（安装包、文字版、语音版） -->
+
 到 [Releases](https://github.com/Sraw/youmo-ime/releases/latest) 下载最新版：文字版（安装包 + 文字包）约 339 MB，语音版（再加语音包）约 515 MB；增强语音包单独一个文件，替换语音包用。
 需要 Android 10 以上的 arm64 手机。安装包约 26.3 MB，模型和词库在资源包里，装好后在 **设置 → 资源包** 导入（见[安装与上手](docs/getting-started.md)）；资源包没有新版本时，升级只要下安装包。持续更新中，词库每月更新一次。
+
+**鸿蒙版**：华为应用市场邀请测试中（HarmonyOS 6.0 以上）。想参加，到 [Telegram 交流群](https://t.me/+ntPcjrpS1441NWEx) 或 [QQ 交流群](https://qm.qq.com/q/4ZGwvCI8OA)（1072603549）留下你的华为账号，加进测试名单后从应用市场安装；文字包和安卓版是同一个文件，在 App 里导入。**iPhone 版**：iOS 15 以上，还没上架 App Store。两者怎么装、和安卓版的不同见[鸿蒙版和 iPhone 版](docs/platforms.md)。
 
 ### 下一步计划
 
@@ -85,7 +92,7 @@
 - 候选词注音的声调：字来自 Unicode 的 [Unihan](https://www.unicode.org/charts/unihan.html)（Unicode-3.0），经 [mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data)（MIT）整理；词来自 [mozillazg/phrase-pinyin-data](https://github.com/mozillazg/phrase-pinyin-data)（MIT），本项目校订（`lexicon/tones.tsv`）。
 - 表情列表来自 Unicode 的 [emoji-test.txt](https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt)，表情的中文关键词来自 [CLDR](https://github.com/unicode-org/cldr)（均为 Unicode-3.0）。
 - 繁简转换的数据来自 [OpenCC](https://github.com/BYVoid/OpenCC)（Apache-2.0，1.2.0 版，未改动）：`STPhrases`、`STCharacters`、`TWVariants` 用于把输出转成繁体（与 OpenCC 的 s2tw 结果相同），`TSCharacters.txt`、`STCharacters.txt` 供学习把输入框里的繁体文字按简体读。
-- 标点表、快速输入的表情和 LaTeX 表、Unicode 字符名数据来自 [Fcitx5](https://github.com/fcitx/fcitx5) 和 [fcitx5-chinese-addons](https://github.com/fcitx/fcitx5-chinese-addons)（LGPL-2.1-or-later，未改动）；输入法框架、标点、全角、简繁、快速输入、Unicode 输入和搜狗词库转换按它们的代码用 Kotlin 重写。
+- 标点表、快速输入的表情和 LaTeX 表、Unicode 字符名数据来自 [Fcitx5](https://github.com/fcitx/fcitx5) 和 [fcitx5-chinese-addons](https://github.com/fcitx/fcitx5-chinese-addons)（LGPL-2.1-or-later，未改动）；输入法框架、标点、全角、简繁、快速输入、Unicode 输入和搜狗词库转换按它们的代码重写（先是 Kotlin，0.7.2 起是 Rust）。
 - 生僻字屏蔽的分组：一、二、三级字取自 Unihan 的 kTGH（《通用规范汉字表》，Unicode-3.0），繁体字按上面 OpenCC 的 `TSCharacters.txt`。
 - 拆字数据来自开放词典《汉语拆字字典》[kfcd/chaizi](https://github.com/kfcd/chaizi)（[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)），按本项目的拼音数据给部件注音，未改动拆分。
 - 字卡的笔顺是本项目维护的 `lexicon/stroke-order.tsv`（大陆规范笔顺，6940 个简体字和部件，每笔按具体笔形）：最初取自 [cnchar](https://github.com/theajack/cnchar)（MIT，Copyright (c) 2017 - present theajack），之后由本项目按规范校正；它没有的字（繁体字等）用 rime-stroke 里笔画数和 Unihan 一致的写法（没有就用第一种），只分五种笔形。
@@ -105,10 +112,10 @@
 
 *幽默 (yōumò) means humor.*
 
-An Android Chinese input method that runs **entirely offline**: pinyin, nine keys, shuangpin, Wubi and other code tables, strokes, handwriting,
+A Chinese input method that runs **entirely offline**, on Android first, with a HarmonyOS version (in testing) and an iPhone version (not yet on the App Store): pinyin, nine keys, shuangpin, Wubi and other code tables, strokes, handwriting,
 English, and offline voice input once the voice pack is imported (or the enhanced voice pack, which hears more accurately). It asks for no network permission; what you type and say never leaves the phone.
 
-> Branched off [fcitx5-android](https://github.com/fcitx5-android/fcitx5-android); the [Fcitx5](https://github.com/fcitx/fcitx5) framework is ported to Kotlin here,
+> Branched off [fcitx5-android](https://github.com/fcitx5-android/fcitx5-android); the [Fcitx5](https://github.com/fcitx/fcitx5) framework is ported here (from 0.7.2 in Rust, with the engine, one body of code for all three platforms),
 > with its config files kept for the settings; the pinyin engine, language models and sentence models are its own. Not affiliated with Fcitx5, never merged upstream; report issues [here](https://github.com/Sraw/youmo-ime/issues).
 
 ### Features
@@ -129,12 +136,15 @@ English, and offline voice input once the voice pack is imported (or the enhance
 - **Emoji and small tools**: emoji among the candidates, the emoji panel searched by pinyin; quick input keeps your own phrases, a tap types one when nothing is typed; characters typed by their parts (u…), sums worked out after =, the date and time from rq/sj/xq.
 - **Your own keyboard layouts**: drag keys, change widths and merge keys in the web layout maker, for a 17-key or AZERTY board and the like, and import it to type pinyin, shuangpin, English or the tables on; the number pad and the symbols can be replaced too.
 - **Split, one-handed and floating keyboards, physical keyboards**: portrait and landscape each pick normal, split, floating or one-handed; the floating keyboard is dragged and resized; an unfolded foldable or a tablet upright is laid out as landscape; with a physical keyboard, candidates show by the cursor.
-- **Offline voice** (with the voice pack): hold the space bar or tap the microphone to talk, text appearing as you speak, Mandarin and English mixed; fillers dropped, punctuation added, numbers written as usual, units as symbols if you like, and your own 「说法 → 写法」 rules; accented Mandarin understood too; letting go right after the last word keeps it, and quiet speech is heard; noise with no human voice types nothing, and a car's low rumble does not drown you out; other apps' music paused while you talk; a word of yours written for its homophone where the sentence reads right; correct a word voice got wrong and it asks whether to remember it. A recent phone can take the enhanced voice pack instead (Fun-ASR-Nano), more accurate with new words and long sentences above all. No dialects yet.
+- **Three platforms, one engine**: Android, HarmonyOS and the iPhone run the same input engine written in Rust, so the same keys give the same candidates and the same learning, and a backup (`.youmobackup`) restores on any of them; the HarmonyOS and iPhone versions lack a few things their systems do not allow (no voice input; no handwriting on the iPhone yet), see [鸿蒙版和 iPhone 版](docs/platforms.md).
+- **Offline voice** (with the voice pack, Android only): hold the space bar or tap the microphone to talk, text appearing as you speak, Mandarin and English mixed; fillers dropped, punctuation added, numbers written as usual, units as symbols if you like, and your own 「说法 → 写法」 rules; accented Mandarin understood too; letting go right after the last word keeps it, and quiet speech is heard; noise with no human voice types nothing, and a car's low rumble does not drown you out; other apps' music paused while you talk; a word of yours written for its homophone where the sentence reads right; correct a word voice got wrong and it asks whether to remember it. A recent phone can take the enhanced voice pack instead (Fun-ASR-Nano), more accurate with new words and long sentences above all. No dialects yet.
 - **Learns as you type**: your words and the order you pick them in, the common ones first; a passage typed whole a few times is offered on as you type its start; a long sentence in your dictionary is offered whole after its first 3 syllables; imported dictionaries (Sogou and others); 常用词 put first by you; long-press a candidate to delete, pin or block it, or move it past the first page, with an undo; what it learned is backed up on its own and can be restored on a new phone.
 
 The [user's manual](docs/README.md) (in Chinese) covers every feature and setting.
 
 ### Accuracy
+
+<!-- TODO 0.7.2 at release: measure this table and the two paragraphs below again (youmo-release §2) -->
 
 Pinyin top-1 (%), measured 2026-11-30 with neighbouring-key correction on (the app's default):
 
@@ -150,8 +160,12 @@ The new keyboards on the chat set (only sentences whose keys spell one reading, 
 
 ### Download
 
+<!-- TODO 0.7.2 at release: this release's arm64 sizes (APK, text bundle, voice bundle) -->
+
 The latest from [Releases](https://github.com/Sraw/youmo-ime/releases/latest): the text bundle (the APK and the text pack) about 339 MB, the voice bundle (and the voice pack) about 515 MB; the enhanced voice pack is a file of its own, taken instead of the voice pack.
 Needs an arm64 phone on Android 10 or later. The APK is about 26.3 MB; the models and dictionary are in the resource packs, imported under **Settings → Resource packs** after installing; when no pack has a new version, an upgrade is the APK alone. Actively updated; the dictionary gets new words every month.
+
+**HarmonyOS**: in an AppGallery invitation test (HarmonyOS 6.0 and later). To join, leave your Huawei account in the [Telegram group](https://t.me/+ntPcjrpS1441NWEx) or the [QQ group](https://qm.qq.com/q/4ZGwvCI8OA) (1072603549); once on the testers' list, install it from AppGallery. The text pack is the same file as Android's, imported in the app. **iPhone**: iOS 15 and later, not yet on the App Store. How to install them and how they differ from Android: [鸿蒙版和 iPhone 版](docs/platforms.md).
 
 ### Next
 
@@ -165,7 +179,7 @@ Needs an arm64 phone on Android 10 or later. The APK is about 26.3 MB; the model
 - Tones shown on the candidates: characters' from Unicode's [Unihan](https://www.unicode.org/charts/unihan.html) (Unicode-3.0) as [mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data) (MIT) lists them; words' from [mozillazg/phrase-pinyin-data](https://github.com/mozillazg/phrase-pinyin-data) (MIT), put right by this project (`lexicon/tones.tsv`).
 - Emoji list: Unicode's [emoji-test.txt](https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt); their Chinese keywords: [CLDR](https://github.com/unicode-org/cldr) (both Unicode-3.0).
 - Simplified/traditional conversion data: [OpenCC](https://github.com/BYVoid/OpenCC) (Apache-2.0, 1.2.0, unchanged): `STPhrases`, `STCharacters` and `TWVariants` to write traditional output (the same as OpenCC's s2tw), `TSCharacters.txt` and `STCharacters.txt` for learning to read traditional text in the field as simplified.
-- Punctuation table, quick input's emoji and LaTeX tables, Unicode character names: [Fcitx5](https://github.com/fcitx/fcitx5) and [fcitx5-chinese-addons](https://github.com/fcitx/fcitx5-chinese-addons) (LGPL-2.1-or-later, unchanged); the input method framework, punctuation, full width, simplified/traditional, quick input, Unicode input and the Sogou dictionary converter are ported from their code to Kotlin.
+- Punctuation table, quick input's emoji and LaTeX tables, Unicode character names: [Fcitx5](https://github.com/fcitx/fcitx5) and [fcitx5-chinese-addons](https://github.com/fcitx/fcitx5-chinese-addons) (LGPL-2.1-or-later, unchanged); the input method framework, punctuation, full width, simplified/traditional, quick input, Unicode input and the Sogou dictionary converter are ported from their code (to Kotlin first, to Rust from 0.7.2).
 - Rare character groups: levels 1 to 3 from Unihan's kTGH (the Table of General Standard Chinese Characters, Unicode-3.0), traditional characters by OpenCC's `TSCharacters.txt` above.
 - Characters by their parts (拆字): the open 汉语拆字字典 [kfcd/chaizi](https://github.com/kfcd/chaizi) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), its parts read by this project's pinyin data, the splits unchanged.
 - Stroke orders on a character's card: `lexicon/stroke-order.tsv`, kept by this project (the mainland's standard order, 6,940 simplified characters and parts, each stroke by its shape), first taken from [cnchar](https://github.com/theajack/cnchar) (MIT, Copyright (c) 2017 - present theajack) and corrected against the standard since; for a character it lacks (a traditional one), rime-stroke's order of Unihan's stroke count, else its first, in the five kinds only.

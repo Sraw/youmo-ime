@@ -1,0 +1,47 @@
+import UIKit
+
+/// 大小与样式 by Android's names and defaults, read as a field starts; what they come to is the board crate's
+/// (ffi-ios sizes_door.rs).
+struct SizeStyle: Equatable {
+    var sizes = SizeSettings(heightFollow: true, height: [30, 49], sideFollow: true, side: [0, 0], bottomFollow: true,
+                             bottom: [0, 0])
+    var textSp: Int32 = 20
+    /// The engine's CandidateReading: Off, Pinyin, Zhuyin.
+    var reading = "Off"
+    /// Embedded, Floating, InField.
+    var codeRow = "Floating"
+    var firstBlock = false
+    /// The env's keyStyle, as JSON; nil while all follow the theme.
+    var keyStyleJson: String?
+
+    init() {}
+
+    init(_ store: UserDefaults?) {
+        // the app writes numbers; a test's launch, text
+        let number = { (key: String, none: Int) in
+            store?.object(forKey: key) as? Int ?? store?.string(forKey: key).flatMap { Int($0) } ?? none
+        }
+        let on = { (key: String) in store?.object(forKey: key) as? Bool ?? true }
+        let pair = { (key: String, portrait: Int, landscape: Int) -> [Int32] in
+            [Int32(number(key, portrait)), Int32(number(key + "_landscape", landscape))]
+        }
+        sizes = SizeSettings(heightFollow: on("keyboard_height_follow_theme"),
+                             height: pair("keyboard_height_percent", 30, 49),
+                             sideFollow: on("keyboard_side_padding_follow_theme"), side: pair("keyboard_side_padding", 0, 0),
+                             bottomFollow: on("keyboard_bottom_padding_follow_theme"),
+                             bottom: pair("keyboard_bottom_padding", 0, 0))
+        textSp = Int32(min(max(number("candidate_text_size", 20), 14), 28))
+        reading = EngineOptions.set(["CandidateReading"], in: store)["CandidateReading"] ?? "Off"
+        codeRow = store?.string(forKey: "code_row_style") ?? "Floating"
+        firstBlock = store?.object(forKey: "candidate_first_block") as? Bool ?? false
+        let choice = { (key: String) in store?.string(forKey: key) ?? "FollowTheme" }
+        keyStyleJson = keyStyle(border: choice("key_border_choice"), across: choice("key_h_spacing_choice"),
+                             upDown: choice("key_v_spacing_choice"), radius: choice("key_radius_choice"))
+    }
+
+    /// The keyboard's room on [screen], the system's row [below] it, by [theme]'s sizes under these.
+    func room(screen: CGSize, below: CGFloat, theme: SceneTheme?) -> KeyboardRoom {
+        keyboardRoom(theme: theme, wide: Double(screen.width), high: Double(screen.height), below: Double(below),
+                     set: sizes, textSp: textSp, reading: reading, codeRow: codeRow)
+    }
+}

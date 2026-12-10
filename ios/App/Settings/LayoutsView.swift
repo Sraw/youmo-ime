@@ -181,7 +181,7 @@ private struct LayoutUses: View {
     }
 
     var body: some View {
-        NavigationStack {
+        Pages {
             List(asking.ask.slots, id: \.id) { s in
                 Toggle(s.name, isOn: Binding(get: { on.contains(s.id) }, set: { if $0 { on.insert(s.id) } else { on.remove(s.id) } }))
                     .accessibilityIdentifier("layout-slot-\(s.id)")
@@ -199,7 +199,7 @@ private struct LayoutUses: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .halfSheet()
     }
 }
 
@@ -228,7 +228,7 @@ struct KeyboardChoice: ViewModifier {
                     } label: {
                         SettingLabel(title: "键盘", summary: im == InputMethod.pinyin ? "屏幕上打拼音用的键盘" : "")
                     }
-                    .pickerStyle(.navigationLink)
+                    .pickedOnItsPage()
                     .accessibilityIdentifier(im == InputMethod.pinyin ? "setting-\(Shared.pinyinKeyboardKey)" : "keyboard-\(im)")
                 }
             }
@@ -263,7 +263,7 @@ struct LayoutNotices: ViewModifier {
                 if let path = UserDefaults.standard.string(forKey: "importLayout") { model.open(URL(fileURLWithPath: path)) }
                 #endif
             }
-            .onChange(of: phase) { _, p in if p == .active { model.lookForEnded() } }
+            .changed(phase) { p in if p == .active { model.lookForEnded() } }
             .alert("布局", isPresented: Binding(get: { model.ended != nil }, set: { _ in })) {
                 Button("好") { model.settleEnded() }
             } message: { Text(model.ended?.said ?? "") }

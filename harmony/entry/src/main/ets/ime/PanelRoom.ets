@@ -4,7 +4,8 @@ import { inputMethodEngine } from '@kit.IMEKit';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { KeyboardRoom, SceneBarLook, keyboardRoom } from 'libyoumo_ohos.so';
+import { BarText, codeStripDp, KeyboardRoom, SceneBarLook, SizeSettings, keyboardRoom } from 'libyoumo_ohos.so';
+import { SizeStyle } from '../common/SizeStyle';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -22,7 +23,19 @@ export class PanelRoom {
   @Trace left: number = 0;
   @Trace right: number = 0;
   @Trace density: number = 1;
+  // 大小与样式: each side's padding and the bottom's, px
+  @Trace side: number = 0;
+  @Trace bottom: number = 0;
+  @Trace compact: boolean = false;
+  // 编码行 嵌在键盘里: its row over the bar, px, the bottom of above
+  @Trace code: number = 0;
+  private codeRow: string = 'Floating';
+  private letters: string = '';
+  // 候选字号, 候选词注音 and 首选词加底色, which the bar reads too
+  text: BarText = { textSp: 20, reading: 'Off' };
+  block: boolean = false;
   private look: SceneBarLook | undefined = undefined;
+  private sizes: SizeSettings | undefined = undefined;
   private panel: inputMethodEngine.Panel | undefined = undefined;
   private fitted: string = '';
   // the fit asked for last: one still waiting for the system's row is of another screen
@@ -31,6 +44,21 @@ export class PanelRoom {
   private keyboard: window.Rect | undefined = undefined;
   private floats: window.Rect[] = [];
   private told: string = '';
+  // a pet standing over the app: the room it needs over the keyboard, and its box there that takes touches
+  private petRoom: number = 0;
+  private petBox: window.Rect | undefined = undefined;
+  // floating (KeyboardStyle): the panel its own size, nothing of the docked keyboard's room shown
+  private afloat: boolean = false;
+  // floating, the page is its frame at this px across the panel: what is over the app moves with it
+  private shift: number = 0;
+  // the docked keyboard's strip (始终显示悬浮条) in px: the keys keep their height, the keyboard is that much taller
+  handle: number = 0;
+  // the docked keyboard's keys in px, which the floating one is sized from
+  dockedKeys: number = 0;
+  // the system's row and gesture bar at the screen's bottom, which the floating keyboard stays above
+  system: number = 0;
+  // the floating keyboard sized again, as the bar's or the keys' heights may have changed
+  refloat: () => void = () => {};
 
   private async systemRow(panel: inputMethodEngine.Panel, screen: display.Display): Promise<inputMethodEngine.SystemPanelInsets> {
     if (deviceInfo.sdkApiVersion >= 21) {
@@ -44,7 +72,7 @@ export class PanelRoom {
   }
 
   private room(wide: number, high: number): KeyboardRoom {
-    return keyboardRoom(wide, high, this.below, this.density, this.look);
+    return keyboardRoom(wide, high, this.below, this.density, this.look, this.sizes, this.handle);
   }
 
   async fit(panel: inputMethodEngine.Panel): Promise<void> {
@@ -64,30 +92,50 @@ export class PanelRoom {
     const long = Math.max(screen.width, screen.height);
     const upright = this.room(short, long);
     const turned = this.room(long, short);
+    [upright, turned].forEach((r: KeyboardRoom, i: number) => this.raised(r, i === 0 ? long : short));
     const now = screen.width > screen.height ? turned : upright;
-    const fitted = JSON.stringify([screen.width, screen.height, below, upright, turned]);
+    this.dockedKeys = now.keys;
+    if (this.afloat) {
+      this.bar = now.bar;
+      // the notice's and the code strip's band stays over it
+      this.above = now.above;
+      this.below = 0;
+      this.left = 0;
+      this.right = 0;
+      this.refloat();
+      return;
+    }
+    // a floating panel is told none
+    this.system = below;
+    const fitted = JSON.stringify([screen.width, screen.height, below, upright, turned, this.handle]);
     if (fitted === this.fitted) {
       return;
     }
     const rect = (r: KeyboardRoom, wide: number, high: number): window.Rect => {
-      const height = r.keys + r.bar + r.above + below;
+      const height = r.keys + r.bar + r.above + r.bottom + this.handle + below;
       return { left: 0, top: high - height, width: wide, height: height };
     };
     const keyboard = (r: KeyboardRoom, wide: number): window.Rect =>
-      ({ left: 0, top: r.above, width: wide, height: r.keys + r.bar + below });
+      ({ left: 0, top: r.above - r.code, width: wide, height: r.code + r.keys + r.bar + r.bottom + this.handle + below });
     try {
       panel.adjustPanelRect(inputMethodEngine.PanelFlag.FLG_FIXED, {
-        portraitRect: rect(upright, short, long), portraitAvoidY: upright.above, portraitInputRegion: [keyboard(upright, short)],
-        landscapeRect: rect(turned, long, short), landscapeAvoidY: turned.above, landscapeInputRegion: [keyboard(turned, long)]
+        portraitRect: rect(upright, short, long), portraitAvoidY: upright.above - upright.code,
+        portraitInputRegion: [keyboard(upright, short)],
+        landscapeRect: rect(turned, long, short), landscapeAvoidY: turned.above - turned.code,
+        landscapeInputRegion: [keyboard(turned, long)]
       } as inputMethodEngine.EnhancedPanelRect);
       this.fitted = fitted;
     } catch (e) {
       // a keyboard with no room over it is better than none
       hilog.error(DOMAIN, TAG, 'panel rect: %{public}s', JSON.stringify(e));
-      now.above = 0;
-      await panel.resize(screen.width, now.keys + now.bar + below);
+      now.above = now.code;
+      await panel.resize(screen.width, now.code + now.keys + now.bar + now.bottom + this.handle + below);
     }
     this.bar = now.bar;
+    this.side = now.side;
+    this.bottom = now.bottom;
+    this.compact = now.compact;
+    this.code = now.code;
     this.above = now.above;
     this.keyboard = keyboard(now, screen.width);
     // the system has the keyboard's alone now; what shows over the app says where it went only if it moved
@@ -95,10 +143,88 @@ export class PanelRoom {
     this.touchable(this.floats);
   }
 
+  // the room over the keyboard at least what a pet standing there needs, within the screen
+  private raised(r: KeyboardRoom, high: number): void {
+    const most = high - r.keys - r.bar - r.bottom - this.handle - this.below;
+    r.above = Math.max(r.above, Math.min(this.petRoom + r.code, most));
+  }
+
+  /** A pet standing over the app needs [px] over the keyboard: the panel refitted when that changed. */
+  petNeeds(px: number): void {
+    if (px !== this.petRoom) {
+      this.petRoom = px;
+      this.refit();
+    }
+  }
+
+  /** The pet's box over the app that takes touches, px of the panel; none: it takes none there. */
+  petTakes(box: window.Rect | undefined): void {
+    if (JSON.stringify(box) !== JSON.stringify(this.petBox)) {
+      this.petBox = box;
+      this.told = '';
+      this.touchable(this.floats);
+    }
+  }
+
+  /** The panel was sized by another (the hardware keyboard's window): the next fit sizes it again. */
+  forget(): void {
+    this.fitted = '';
+  }
+
+  /** Floating or docked again: the next fit sizes it anew. */
+  float(on: boolean): void {
+    this.afloat = on;
+    this.shift = 0;
+    this.fitted = '';
+    this.told = '';
+  }
+
+  /** Floating at w by h px under its band, [left] px across: the touches there its own, and what is over the app. */
+  floated(left: number, w: number, h: number): void {
+    const was = this.keyboard;
+    this.keyboard = { left: left, top: this.above, width: w, height: h };
+    this.shift = left;
+    if (was !== undefined && JSON.stringify(was) === JSON.stringify(this.keyboard)) {
+      return;
+    }
+    this.told = '';
+    this.touchable(this.floats);
+  }
+
   /** The theme's own heights, once it is read. */
   themed(look: SceneBarLook | undefined): void {
     this.look = look;
     this.refit();
+  }
+
+  /** 大小与样式 as read: the panel refitted when they changed. */
+  sized(s: SizeStyle, reading: string): void {
+    this.text = { textSp: s.candidateTextSp, reading: reading };
+    this.block = s.candidateFirstBlock;
+    this.codeRow = s.codeRow;
+    const sizes: SizeSettings = {
+      heightFollow: s.heightFollow, height: s.height, sideFollow: s.sideFollow, side: s.side,
+      bottomFollow: s.bottomFollow, bottom: s.bottom.slice(0, 2), bottomFlush: s.bottom[2] === 1, text: this.text,
+      codeDp: this.codeDp()
+    };
+    if (JSON.stringify(sizes) !== JSON.stringify(this.sizes)) {
+      this.sizes = sizes;
+      this.refit();
+    }
+  }
+
+  /** The keyboard shown (boardShown's): the code row in the keyboard is as tall as its kind of keyboard has it. */
+  coded(letters: string): void {
+    this.letters = letters;
+    const dp = this.codeDp();
+    if (this.sizes !== undefined && this.sizes.codeDp !== dp) {
+      this.sizes.codeDp = dp;
+      this.refit();
+    }
+  }
+
+  private codeDp(): number | undefined {
+    return this.codeRow === 'Embedded' ? codeStripDp(this.letters) : undefined;
   }
 
   refit(): void {
@@ -110,13 +236,16 @@ export class PanelRoom {
   /** What is over the app now, in px of the panel. */
   touchable(floats: window.Rect[]): void {
     this.floats = floats;
-    const told = JSON.stringify(floats);
+    const told = JSON.stringify([this.shift, floats]);
     if (this.panel === undefined || this.keyboard === undefined || told === this.told) {
       return;
     }
     this.told = told;
     try {
-      this.panel.updateRegion([this.keyboard].concat(floats));
+      // the system takes four rectangles at most: the pet's whole box, not the cells it draws on
+      const over = floats.concat(this.petBox === undefined ? [] : [this.petBox]);
+      this.panel.updateRegion([this.keyboard].concat(over.map((f: window.Rect): window.Rect =>
+        ({ left: f.left + this.shift, top: f.top, width: f.width, height: f.height }))));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'region: %{public}s', JSON.stringify(e));
     }

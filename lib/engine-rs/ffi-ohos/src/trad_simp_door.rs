@@ -1,5 +1,6 @@
-//! 简繁 for ArkTS: the engine's toggle (Android's status area's `chttrans`), kept where Android keeps it,
-//! `conf/chttrans.conf` under the data group's config directory, which a backup takes and puts back.
+//! 简繁, 全角 and 中英文标点 for ArkTS: the engine's toggles (Android's status area's), kept where Android keeps them,
+//! `conf/chttrans.conf` and `conf/punctuation.conf` under the data group's config directory, which a backup takes and
+//! puts back (全角 is not kept, as on Android).
 use crate::kept_door::QuickPhrases;
 use crate::ohos::{Engine, KeyReply, failed};
 use napi_derive_ohos::napi;
@@ -7,9 +8,14 @@ use napi_ohos::Result;
 use youmo_board::bar_icons;
 use youmo_board::toolbar::Button;
 use youmo_kept::panel::GivenPhrases;
+use youmo_typist::bar_toggles;
 
-// fcitx's name of it (PanelActions.TRAD_SIMP)
-const CHTTRANS: &str = "chttrans";
+/// A toggle the input method offers now, by its bar key (`trad_simp`, `full_width`, `punctuation`).
+#[napi(object)]
+pub struct BarToggle {
+    pub key: String,
+    pub on: bool,
+}
 
 #[napi]
 impl QuickPhrases {
@@ -28,18 +34,18 @@ impl Engine {
         phrases.0.start(&self.typist).map_err(failed)
     }
 
-    /// Whether the input method converts to 繁體 now; none where it has no 简繁 (English).
+    /// The toggles the input method offers now, in the bar's order; none in English.
     #[napi(catch_unwind)]
-    pub fn trad_simp(&self) -> Option<bool> {
-        self.typist.toggles().ok()?.into_iter().find(|t| t.name == CHTTRANS).map(|t| t.on)
+    pub fn bar_toggles(&self) -> Vec<BarToggle> {
+        let toggles = self.typist.bar_toggles().unwrap_or_default();
+        toggles.into_iter().map(|(b, on)| BarToggle { key: b.key().into(), on }).collect()
     }
 
-    /// 简繁 turned over, none where there is none; `keepPhrases` writes it.
+    /// The toggle of bar key [key] turned over, none where it is not offered; `keepPhrases` writes what it keeps.
     #[napi(catch_unwind)]
-    pub fn flip_trad_simp(&mut self) -> Result<Option<KeyReply>> {
-        let toggles = self.typist.toggles().map_err(failed)?;
-        let Some(t) = toggles.into_iter().find(|t| t.name == CHTTRANS) else { return Ok(None) };
-        self.typist.toggle(t.id).map(|r| Some(r.into())).map_err(failed)
+    pub fn flip_toggle(&mut self, key: String) -> Result<Option<KeyReply>> {
+        let Some(button) = bar_toggles::button(&key) else { return Ok(None) };
+        self.typist.flip(button).map(|r| r.map(Into::into)).map_err(failed)
     }
 }
 

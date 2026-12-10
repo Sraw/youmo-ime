@@ -1,0 +1,232 @@
+//! 大小与样式 for the keyboard: the keys' height, the side and bottom paddings by the user's settings over the theme's
+//! (board's `KeyboardSizes`, as HarmonyOS's `bar::sized`), the bar's height by the candidates' text size and 候选词注音
+//! (`bar_layout::height_dp`), the key style choices as the env's `keyStyle`, and the first candidate's block. In points:
+//! a density of 1.
+
+use std::sync::Arc;
+use youmo_board::bar_layout;
+use youmo_board::code_row;
+use youmo_board::keyboard_sizes::{self as sizes, KeyboardSizes, Setting};
+use youmo_engine::reading::ReadingStyle;
+use youmo_scene::engine::key_style_choice;
+use youmo_scene::wire;
+
+use crate::scene::SceneTheme;
+
+const STANDARD: [i32; 2] = sizes::LEVELS[2];
+/// The settings' `candidate_text_size` bounds.
+const TEXT_SP_RANGE: (i32, i32) = (14, 28);
+/// iOS can draw nothing over the app: a floating code row takes this line of the bar, over its candidates, which give
+/// it up but [FLOAT_SHARE_PT]; as the bar was before the sizes were read.
+const FLOAT_ROW_PT: f64 = 15.0;
+const FLOAT_SHARE_PT: f64 = 4.0;
+
+/// 大小与样式's sizes as the settings hold them (`keyboard_height_percent` and its kin): % for the height, pt for a
+/// padding, each upright then turned.
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct SizeSettings {
+    pub height_follow: bool,
+    pub height: Vec<i32>,
+    pub side_follow: bool,
+    pub side: Vec<i32>,
+    pub bottom_follow: bool,
+    pub bottom: Vec<i32>,
+}
+
+impl Default for SizeSettings {
+    fn default() -> Self {
+        SizeSettings {
+            height_follow: true,
+            height: STANDARD.to_vec(),
+            side_follow: true,
+            side: vec![0, 0],
+            bottom_follow: true,
+            bottom: vec![0, 0],
+        }
+    }
+}
+
+/// Pt: the keys' height, a side's padding, the bottom's; the bar's whole height and its code row's (the rest its
+/// candidates'); [compact]: 紧凑's smaller text and no corner marks.
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct KeyboardRoom {
+    pub keys: f64,
+    pub side: f64,
+    pub bottom: f64,
+    pub bar: f64,
+    pub code: f64,
+    pub compact: bool,
+}
+
+/// The keyboard's room on a screen [wide] by [high] (pt) with the system's row [below] it. [text_sp]
+/// `candidate_text_size`, [reading] `CandidateReading`, [code_row] `code_row_style`.
+#[uniffi::export]
+pub fn keyboard_room(
+    theme: Option<Arc<SceneTheme>>,
+    wide: f64,
+    high: f64,
+    below: f64,
+    set: SizeSettings,
+    text_sp: i32,
+    reading: String,
+    code_row: String,
+) -> KeyboardRoom {
+    let turned = wide > high;
+    let t = theme.as_ref().map(|t| &t.0);
+    let themed = t.and_then(wire::theme_of).map(|t| t.keyboard_sizes()).unwrap_or_default();
+    let percent = t.and_then(|t| wire::theme_bar(t, &scenes(turned))).map_or(100.0, |b| b.height_percent);
+    let setting = |follow: bool, v: &[i32], fallback: [i32; 2]| {
+        let [portrait, landscape] = if v.len() >= 2 { [v[0], v[1]] } else { fallback };
+        Setting { follow, portrait, landscape }
+    };
+    let sizes = KeyboardSizes {
+        height: setting(set.height_follow, &set.height, STANDARD),
+        side_padding: setting(set.side_follow, &set.side, [0, 0]),
+        bottom_padding: setting(set.bottom_follow, &set.bottom, [0, 0]),
+        // the system's row is under an iOS keyboard whatever it does
+        bottom_flush: false,
+        theme: themed,
+    };
+    let text_sp = text_sp.clamp(TEXT_SP_RANGE.0, TEXT_SP_RANGE.1);
+    let line = f64::from(bar_layout::height_dp(text_sp, ReadingStyle::of(Some(&reading)), percent));
+    let (bar, code) = if code_row == "Embedded" {
+        let row = f64::from(code_row::THIN_DP);
+        (row + line, row)
+    } else {
+        (line + FLOAT_SHARE_PT, FLOAT_ROW_PT)
+    };
+    let (high_px, wide_px) = (high as i32, wide as i32);
+    let large = wide_px.min(high_px) >= sizes::LARGE_SHORT_SIDE_DP;
+    let bottom = sizes.bottom_padding_dp(turned).max(0.0);
+    let room = sizes::Room {
+        available: sizes::ime_room(high_px, 0, below as i32, false),
+        bars: bar as i32,
+        bottom_padding: bottom as i32,
+        handle: 0,
+        rows: sizes::DEFAULT_ROWS,
+        density: 1.0,
+    };
+    let keys = sizes::keys_height(sizes.height_px(high_px, turned, 1.0, large), &room);
+    let side = sizes.side_padding_dp(turned).clamp(0.0, wide / 4.0);
+    KeyboardRoom { keys: f64::from(keys), side, bottom, bar, code, compact: sizes.compact() }
+}
+
+fn scenes(turned: bool) -> youmo_scene::theme::selector::Set {
+    if turned { ["landscape".to_string()].into_iter().collect() } else { Default::default() }
+}
+
+/// The env's `keyStyle` (JSON) for 按键边框, 按键左右间距, 按键上下间距 and 按键圆角 as stored; none when all follow the
+/// theme.
+#[uniffi::export]
+pub fn key_style(border: String, across: String, up_down: String, radius: String) -> Option<String> {
+    key_style_choice::over(&border, &across, &up_down, &radius).map(|k| key_style_choice::json(&k))
+}
+
+/// The first candidate's block: its fill (0xAARRGGBB), its corners in pt (top left, top right, bottom right, bottom
+/// left; [half]: half its height) and its inset (top, right, bottom, left).
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct FirstBlock {
+    pub fill: u32,
+    pub radius: Vec<f64>,
+    pub half: bool,
+    pub inset: Vec<f64>,
+}
+
+/// The theme's first candidate as filled, or with 首选词加底色 ([block]) one tinted where it leaves it unfilled; none
+/// unfilled.
+#[uniffi::export]
+pub fn first_block(theme: Arc<SceneTheme>, turned: bool, block: bool) -> Option<FirstBlock> {
+    let b = wire::theme_bar_blocked(&theme.0, &scenes(turned), block)?;
+    let first = b.first;
+    let radius = first.radius.unwrap_or(b.radius);
+    let inset = first.inset.unwrap_or(b.inset);
+    Some(FirstBlock {
+        fill: first.fill?.0 as u32,
+        radius: radius.corners.to_vec(),
+        half: radius.half,
+        inset: vec![inset.top, inset.right, inset.bottom, inset.left],
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+    use youmo_scene::built_in;
+
+    fn pixel() -> Arc<SceneTheme> {
+        let text = built_in::theme("pixel").unwrap().to_string();
+        SceneTheme::new(text, false, HashMap::new(), HashMap::new(), None)
+    }
+
+    fn room(set: SizeSettings, screen: (f64, f64)) -> KeyboardRoom {
+        keyboard_room(Some(pixel()), screen.0, screen.1, 34.0, set, 20, "Off".into(), "Floating".into())
+    }
+
+    #[test]
+    fn the_users_sizes_over_the_themes() {
+        let phone = (393.0, 852.0);
+        let plain = room(SizeSettings::default(), phone);
+        assert_eq!((plain.keys, plain.side, plain.bottom, plain.compact), ((852 * 30 / 100) as f64, 0.0, 0.0, false));
+        let tall = SizeSettings { height_follow: false, height: vec![38, 60], ..SizeSettings::default() };
+        assert!(room(tall, phone).keys > plain.keys);
+        let low = room(SizeSettings { height_follow: false, height: vec![20, 34], ..SizeSettings::default() }, phone);
+        assert!(low.keys < plain.keys && low.compact);
+        let padded = SizeSettings {
+            side_follow: false,
+            side: vec![8, 48],
+            bottom_follow: false,
+            bottom: vec![20, 12],
+            ..SizeSettings::default()
+        };
+        let p = room(padded.clone(), phone);
+        assert_eq!((p.side, p.bottom, p.keys), (8.0, 20.0, plain.keys));
+        let turned = room(padded.clone(), (852.0, 393.0));
+        assert_eq!((turned.side, turned.bottom), (48.0, 12.0), "turned");
+        assert_eq!(
+            room(SizeSettings { side_follow: true, ..padded }, phone).side,
+            8.0,
+            "pixel gives none: the setting's"
+        );
+    }
+
+    #[test]
+    fn the_app_keeps_its_room() {
+        let tallest = SizeSettings { height_follow: false, height: vec![90, 90], ..SizeSettings::default() };
+        let r = room(tallest, (393.0, 400.0));
+        assert!(r.keys + r.bar + 34.0 + f64::from(sizes::MIN_APP_DP) <= 400.0 || r.keys <= 4.0 * 36.0);
+    }
+
+    #[test]
+    fn the_bar_grows_with_its_text_and_readings() {
+        let bar = |sp: i32, reading: &str, code: &str| {
+            keyboard_room(Some(pixel()), 393.0, 852.0, 34.0, SizeSettings::default(), sp, reading.into(), code.into())
+        };
+        let plain = bar(20, "Off", "Floating");
+        assert_eq!((plain.bar, plain.code), (44.0, 15.0), "as before the sizes were read");
+        assert!(bar(28, "Off", "Floating").bar > plain.bar);
+        assert_eq!(bar(20, "Pinyin", "Floating").bar, plain.bar + 12.0, "a readings line");
+        assert_eq!(bar(20, "Zhuyin", "Floating").bar, plain.bar, "zhuyin beside the characters");
+        let embedded = bar(20, "Off", "Embedded");
+        assert_eq!((embedded.bar, embedded.code), (58.0, 18.0));
+        assert_eq!(bar(99, "Off", "InField").bar, bar(28, "Off", "Floating").bar, "kept in its bounds");
+    }
+
+    #[test]
+    fn key_styles_are_the_shared_rules() {
+        assert_eq!(
+            key_style("FollowTheme".into(), "FollowTheme".into(), "FollowTheme".into(), "FollowTheme".into()),
+            None
+        );
+        let k = key_style("Off".into(), "Loose".into(), "FollowTheme".into(), "Square".into()).unwrap();
+        assert!(k.contains(r#""flat":true"#) && k.contains(r#""radiusDp":0"#), "{k}");
+    }
+
+    #[test]
+    fn a_block_only_when_asked_in_pixel() {
+        assert_eq!(first_block(pixel(), false, false), None);
+        let b = first_block(pixel(), false, true).expect("tinted");
+        assert_eq!((b.radius.len(), b.inset.len()), (4, 4));
+        assert!(b.fill >> 24 > 0);
+    }
+}

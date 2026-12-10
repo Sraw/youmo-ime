@@ -13,6 +13,7 @@ import keysTest from './Keys.test';
 import keyboardPicksTest from './KeyboardPicks.test';
 import phrasesTest from './Phrases.test';
 import clipTakeTest from './ClipTake.test';
+import clipReadTest from './ClipRead.test';
 import quickPhrasesTest from './QuickPhrases.test';
 import wordFilesTest from './WordFiles.test';
 import wordsTest from './Words.test';
@@ -22,13 +23,27 @@ import restoreTurnTest from './RestoreTurn.test';
 import sceneBytesTest from './SceneBytes.test';
 import settingsTest from './Settings.test';
 import settleTest from './Settle.test';
+import fxSettingsTest from './FxSettings.test';
+import keyPressMotionTest from './KeyPressMotion.test';
+import sizeStyleTest from './SizeStyle.test';
 import symbolsTest from './Symbols.test';
 import textWidthsTest from './TextWidths.test';
 import themesTest from './Themes.test';
+import keptBackupsTest from './KeptBackups.test';
+import baseDictionariesTest from './BaseDictionaries.test';
+import keySwipesTest from './KeySwipes.test';
+import hardwareSettingsTest from './HardwareSettings.test';
+import styleSettingsTest from './StyleSettings.test';
 
 export default function testsuite() {
   settingsTest();
   settleTest();
+  keptBackupsTest();
+  baseDictionariesTest();
+  fxSettingsTest();
+  keyPressMotionTest();
+  sizeStyleTest();
+  keySwipesTest();
   keysTest();
   keyboardPicksTest();
   symbolsTest();
@@ -44,6 +59,7 @@ export default function testsuite() {
   feedbackTest();
   phrasesTest();
   clipTakeTest();
+  clipReadTest();
   quickPhrasesTest();
   commonWordsTest();
   creditsTest();
@@ -54,4 +70,6 @@ export default function testsuite() {
   packSessionTest();
   touchesTest();
   backupTest();
+  hardwareSettingsTest();
+  styleSettingsTest();
 }

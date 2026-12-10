@@ -556,3 +556,237 @@ def hk45(d):
 
 
 case("HK-46", needs="manual:编码行在输入框里时实体键盘的悬浮候选窗没有拼音那一行：接 emu-keyboard.sh 的实体键盘手工看")(lambda d: None)
+
+
+HM_HARD = "harmony:实体键盘（uinput -K 造键）"
+
+
+def hm_window(d, what):
+    icon, touch = d.hard_window()
+    check(icon is not None and not touch, f"{what}：小窗{'在' if icon else '不在'}，屏幕键盘{'还在' if touch else '已收起'}")
+    return icon
+
+
+@case("HK-51", mutates="learn", platforms="harmony", needs=HM_HARD)
+def hk51(d):
+    d.kb("type", "nihao")
+    time.sleep(0.8)
+    hm_window(d, "按 n i h a o 后")
+    # the code row's syllables are spaced, as the touch keyboard's
+    check(d.preedit().replace(" ", "") == "nihao", f"小窗的拼音是「{d.preedit()}」")
+    c = d.cands()
+    check(c and c[0].split(".", 1)[-1] == "你好", f"小窗的候选 {c[:5]}")
+    d.kb("key", "SPACE")
+    d.expect_field("你好")
+    d.kb("type", "shi")
+    time.sleep(0.8)
+    third = d.cands()[2].split(".", 1)[-1]
+    d.kb("key", "3")
+    t = d.expect_field("你好" + third)
+    d.step("点小窗的键盘图标")
+    hm_window(d, "上屏后")
+    d.hard_icon()
+    for _ in range(8):
+        icon, touch = d.hard_window()
+        if touch:
+            break
+        time.sleep(0.5)
+    check(touch and icon is None, "点键盘图标后屏幕键盘没回来")
+    d.type("hao")
+    check("好" in d.cands()[:4], f"屏幕键盘上打 hao，候选 {d.cands()[:5]}")
+    d.kb("type", "a")
+    time.sleep(0.8)
+    hm_window(d, "再按实体字母")
+    return f"「{t}」，图标叫回屏幕键盘，再按字母又收起"
+
+
+@case("HK-52", mutates="learn", platforms="harmony", needs=HM_HARD)
+def hk52(d):
+    d.kb("key", "SHIFT")
+    d.kb("type", "hi ")
+    d.expect_field("hi ")
+    d.kb("key", "SHIFT")
+    d.kb("type", "ni ")
+    d.expect_field("hi 你")
+    d.step("打拼音时 Shift")
+    d.kb("type", "ni")
+    d.kb("key", "SHIFT")
+    d.expect_field("hi 你ni")
+    d.step("按住 Shift 打大写")
+    d.kb("combo", "SHIFT", "A")
+    d.kb("type", "b")
+    d.expect_field("hi 你niAb")
+    d.step("Ctrl+空格")
+    d.kb("combo", "CTRL", "SPACE")
+    d.kb("type", "ni ")
+    t = d.expect_field("hi 你niAb你")
+    d.step("Ctrl+Shift")
+    d.kb("combo", "CTRL", "SHIFT")
+    d.kb("type", "ok")
+    d.kb("key", "SPACE")
+    t = d.expect_field("hi 你niAb你ok ")
+    return f"「{t}」"
+
+
+@case("HK-53", mutates="learn", platforms="harmony", needs=HM_HARD)
+def hk53(d):
+    d.kb("type", "abc")
+    d.kb("key", "ENTER")
+    d.expect_field("abc")
+    d.kb("type", "xyz")
+    d.kb("key", "ESC")
+    time.sleep(0.6)
+    check(d.preedit() == "" and d.field_text() == "abc", f"Esc 后拼音「{d.preedit()}」，框里「{d.field_text()}」")
+    d.step("退格")
+    d.kb("type", "nihao")
+    d.kb("key", "BACKSPACE")
+    time.sleep(0.6)
+    check(d.preedit().replace(" ", "") == "niha", f"退格后拼音「{d.preedit()}」")
+    d.kb("key", "ESC")
+    d.step("- = 翻页")
+    d.kb("type", "shi")
+    time.sleep(0.8)
+    first = d.cands()
+    d.kb("key", "EQUAL")
+    time.sleep(0.6)
+    second = d.cands()
+    check(second and second != first, f"= 后候选没换：{first[:3]} → {second[:3]}")
+    d.kb("key", "MINUS")
+    time.sleep(0.6)
+    check(d.cands() == first, f"- 后没回第一页：{d.cands()[:3]}")
+    d.kb("key", "ESC")
+    d.kb("type", "-=")
+    t = d.expect_field("abc-=")
+    d.step("没在打字时退格、回车给应用")
+    d.kb("key", "BACKSPACE")
+    t = d.expect_field("abc-")
+    return f"「{t}」"
+
+
+case("HK-54", platforms="harmony", needs="manual:鸿蒙真机接实体键盘：模拟器拔不了键盘，点框也不是真的手指")(lambda d: None)
+
+
+def hm_node(d, id):
+    return d._node(id)
+
+
+def hm_box(node):
+    return list(map(int, re.findall(r"-?\d+", node["bounds"])))
+
+
+@case("HK-55", mutates=True, platforms="harmony", needs=HM_HARD)
+def hk55(d):
+    d.hard_settings(window="禁用")
+    d.kb("type", "ni")
+    time.sleep(0.8)
+    icon, touch = d.hard_window()
+    check(touch and icon is None, f"禁用时：小窗{'在' if icon else '不在'}，屏幕键盘{'在' if touch else '收起了'}")
+    check("你" in d.cands()[:3], f"候选栏 {d.cands()[:5]}")
+    d.kb("key", "SPACE")
+    d.expect_field("你")
+    d.hard_settings(window="根据输入设备而定")
+    d.kb("type", "ni")
+    time.sleep(0.8)
+    hm_window(d, "改回后按 n i")
+    d.kb("key", "SPACE")
+    t = d.expect_field("你你")
+    return f"禁用时候选在栏上；改回后小窗；「{t}」"
+
+
+@case("HK-56", mutates=True, platforms="harmony", needs=HM_HARD)
+def hk56(d):
+    d.hard_settings(shortcuts=False)
+    d.kb("key", "SHIFT")
+    d.kb("combo", "CTRL", "SPACE")
+    d.kb("combo", "CTRL", "SHIFT")
+    d.kb("type", "ni ")
+    d.expect_field("你")
+    d.hard_settings(shortcuts=True)
+    d.kb("key", "SHIFT")
+    d.kb("type", "hi ")
+    t = d.expect_field("你hi ")
+    return f"关着不切；打开后 Shift 切英文：「{t}」"
+
+
+@case("HK-57", mutates=True, platforms="harmony", needs=HM_HARD)
+def hk57(d):
+    d.hard_settings(orientation="纵向", font="max", page_size="3")
+    d.kb("type", "shi")
+    time.sleep(1.0)
+    hm_window(d, "按 s h i 后")
+    first = d.cands()
+    check(len(first) == 3, f"一页 {len(first)} 个：{first}")
+    check(hm_node(d, "hw-vertical") is not None, "候选不是竖排")
+    boxes = [hm_box(hm_node(d, f"cand-{i}")) for i in range(3)]
+    check(boxes[0][3] <= boxes[1][1] + 2 and boxes[1][3] <= boxes[2][1] + 2, f"候选没有一个在另一个下面：{boxes}")
+    check(boxes[0][3] - boxes[0][1] > 80, f"字号没变大：候选高 {boxes[0][3] - boxes[0][1]} px")
+    window, field = hm_box(hm_node(d, "hw-window")), hm_box(hm_node(d, d.field))
+    check(window[1] >= (field[1] + field[3]) // 2 or window[3] <= field[1],
+          f"小窗盖住了光标那一行：小窗 {window}，框 {field}")
+    d.kb("key", "EQUAL")
+    time.sleep(0.8)
+    second = d.cands()
+    check(len(second) == 3 and second != first, f"= 后 {second}，原来 {first}")
+    d.kb("key", "ESC")
+    d.hard_settings(orientation="自动", page_size="7")
+    return f"竖排一页 3 个 {first} → {second}；小窗在光标行下面"
+
+
+@case("HK-58", mutates="learn", platforms="harmony", needs=HM_HARD)
+def hk58(d):
+    d.kb("type", "ni ")
+    d.expect_field("你")
+    d.kb("type", "ni")
+    time.sleep(0.8)
+    check(d.cands()[0].split(".", 1)[-1] == "你", f"n i 的候选 {d.cands()[:4]}")
+    d.kb("combo", "SHIFT", "DEL")
+    time.sleep(0.8)
+    said = d.preedit()
+    check(said == "已忘掉「你」学到的", f"小窗上说「{said}」")
+    check(hm_node(d, "hw-undo") is not None, "没有撤销")
+    d._tap_node("hw-undo")
+    d.expect_field("你")
+    d.kb("key", "ESC")
+    d.kb("type", "shi")
+    time.sleep(0.8)
+    d.kb("combo", "SHIFT", "DEL")
+    time.sleep(0.8)
+    check(d.preedit().replace(" ", "") == "shi", f"没学过的 shi 上 Shift+Delete 后码行「{d.preedit()}」")
+    t = d.expect_field("你")
+    d.kb("key", "ESC")
+    return f"忘掉「你」带撤销；没学过的什么也不做；框里「{t}」"
+
+
+@case("HK-59", mutates="learn", platforms="harmony", needs=HM_HARD)
+def hk59(d):
+    d.kb("type", "ni ")
+    d.expect_field("你")
+    d.kb("key", "ESC")
+    time.sleep(0.8)
+    icon = hm_window(d, "上屏后")
+    window, field = hm_box(hm_node(d, "hw-window")), hm_box(hm_node(d, d.field))
+    check(window[2] - window[0] < 250, f"没打字时小窗没缩成图标：{window}")
+    check(field[1] - 20 <= window[1] and window[3] <= field[3] + 20, f"图标不在光标那一行：图标 {window}，框 {field}")
+    x, y = _hm_middle(icon)
+    d.hdc.sh(f"uinput -T -m {x} {y} 640 1400 800")
+    time.sleep(1.0)
+    dropped = hm_box(hm_node(d, "hw-window"))
+    icon2, touch = d.hard_window()
+    check(icon2 is not None and not touch, "拖完叫回了屏幕键盘")
+    check(abs((dropped[1] + dropped[3]) // 2 - 1400) < 120, f"松手后图标在 {dropped}，不在手指那里")
+    d.kb("type", "hao")
+    time.sleep(0.8)
+    typing = hm_box(hm_node(d, "hw-window"))
+    check(typing[2] - typing[0] > 250, f"打字时小窗没回来：{typing}")
+    d.kb("key", "SPACE")
+    d.expect_field("你好")
+    d.kb("key", "ESC")
+    time.sleep(0.8)
+    after = hm_box(hm_node(d, "hw-window"))
+    check(abs(after[1] - dropped[1]) < 120, f"上屏后图标没留在拖过去的地方：{after}，拖到 {dropped}")
+    return f"图标在光标右边 {window}，拖到 {dropped}，上屏后 {after}"
+
+
+def _hm_middle(node):
+    x1, y1, x2, y2 = hm_box(node)
+    return (x1 + x2) // 2, (y1 + y2) // 2

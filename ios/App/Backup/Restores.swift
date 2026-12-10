@@ -52,11 +52,7 @@ final class Restores {
     init(dir: URL, settings: UserDefaults, launch: String = Restores.random(), wait: UInt32 = Shared.appLockWaitMs,
          wantStore: @escaping () -> Void = Shared.wantStore) throws {
         (self.dir, self.settings, self.wait, self.wantStore) = (dir, settings, wait, wantStore)
-        func root(_ name: String) -> BackupRoot { BackupRoot(path: dir.appendingPathComponent(name).path, volume: 0) }
-        backups = try Backups(roots: BackupRoots(engine: root("engine"), hostData: root(WordText.home), hostConfig: root("config"),
-                                                 themes: root("themes"), layouts: root("layouts"),
-                                                 extra: [BackupExtraRoot(prefix: "clipboard", root: root("clipboard"))], volumes: [dir.path]),
-                              launch: launch)
+        backups = try Backups(roots: .inGroup(dir), launch: launch)
     }
 
     static func random() -> String { UUID().uuidString.lowercased() }
@@ -96,6 +92,7 @@ final class Restores {
         guard hasPack else { return nil }
         wantStore()
         try FileManager.default.createDirectory(at: engine, withIntermediateDirectories: true)
+        AddressBackups.register(learning: engine, container: dir)
         let opened: Keyboard
         do {
             opened = try Keyboard.onStore(data: pack.path, userDir: engine.path, offsetMs: Shared.offsetMs, lockWaitMs: wait,
@@ -254,6 +251,11 @@ final class Restores {
         let p = try turn.run(before: pending, commit)
         pending = p.stillPending ? p : nil
         changed = true
+        // a backup has the base's dictionaries without their compiled file: the keyboard has them once compiled here
+        let dictionaries = dir.appendingPathComponent(Shared.dictionariesPath, isDirectory: true)
+        if FileManager.default.fileExists(atPath: dictionaries.path) {
+            BaseShelf.change(in: dictionaries, pack: hasPack ? pack.path : nil, nil) { _, _ in }
+        }
         return p
     }
 

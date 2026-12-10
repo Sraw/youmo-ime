@@ -36,10 +36,16 @@ pub struct LetterBoard(Board);
 
 #[napi]
 impl LetterBoard {
-    /// Null for a keyboard whose keys type themselves. [layout]: the user's drawn for it.
+    /// Null for a keyboard whose keys type themselves. [layout]: the user's drawn for it; [nine_letters] `t9_letters`.
     #[napi(catch_unwind)]
-    pub fn of(kind: String, scheme: String, multi_tap_ms: f64, layout: Option<String>) -> Option<LetterBoard> {
-        boards::board(&kind, &scheme, multi_tap_ms as i64, layout.as_deref()).map(LetterBoard)
+    pub fn of(
+        kind: String,
+        scheme: String,
+        multi_tap_ms: f64,
+        layout: Option<String>,
+        nine_letters: String,
+    ) -> Option<LetterBoard> {
+        boards::board(&kind, &scheme, multi_tap_ms as i64, layout.as_deref(), &nine_letters).map(LetterBoard)
     }
 
     /// Null: not a key of these. [x], [y]: where on the key, 0 to 1.
@@ -76,6 +82,12 @@ fn told(marks: &[(String, String)], time: f64, composing: bool, upper: bool, spe
     Now { time: time as i64, composing, marks, upper, spells }
 }
 
+/// The code row's dp in the keyboard over the keyboard [shown] (boardShown's).
+#[napi(catch_unwind)]
+pub fn code_strip_dp(shown: String) -> i32 {
+    boards::code_strip_dp(&shown)
+}
+
 /// The keyboard shown for [im], by the engine's name of 双拼's [scheme].
 #[napi(catch_unwind)]
 pub fn board_shown(
@@ -87,6 +99,12 @@ pub fn board_shown(
     password: bool,
 ) -> String {
     boards::shown(&im, [&pinyin, &shuangpin, &english], &scheme, password)
+}
+
+/// The letters of 2–9 as `t9_letters` [text] has them, for the nine keys' faces.
+#[napi(catch_unwind)]
+pub fn nine_letters(text: String) -> Vec<String> {
+    boards::nine_letters(&text)
 }
 
 #[napi(catch_unwind)]

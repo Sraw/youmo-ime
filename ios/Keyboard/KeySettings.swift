@@ -15,12 +15,18 @@ struct KeySettings: Equatable {
     var strokeLift: Float?
     /// The user's swipes as Android keeps them (a restored backup's).
     var keySwipes = ""
+    /// The user's long-press lists and scroll columns' (按键字符和快捷键), as Android keeps them.
+    var keyLists = ""
+    var scrollLists = ""
     var bubbles = true
     var haptic = Feedback.followingSystem
     var sound = Feedback.followingSystem
     /// Of 255; 0: the system's.
     var strength = 0
     var longStrength = 0
+    /// How long a buzz lasts, ms; 0: the system's tap.
+    var buzzMs = 0
+    var longBuzzMs = 0
 
     init() {}
 
@@ -39,11 +45,15 @@ struct KeySettings: Equatable {
         // StrokeLift
         if drawing == "StrokeFilter" { strokeLift = ["High": 20, "Low": 28][store?.string(forKey: "stroke_lift") ?? ""] ?? 24 }
         keySwipes = store?.string(forKey: "key_swipes") ?? ""
+        keyLists = store?.string(forKey: "key_lists") ?? ""
+        scrollLists = store?.string(forKey: "scroll_lists") ?? ""
         bubbles = on("popup_on_key_press")
         haptic = feedback("haptic_on_keypress")
         sound = feedback("sound_on_keypress")
         strength = number("button_vibration_press_amplitude", 0...255, 0)
         longStrength = number("button_vibration_long_press_amplitude", 0...255, 0)
+        buzzMs = number("button_vibration_press_milliseconds", 0...100, 0)
+        longBuzzMs = number("button_vibration_long_press_milliseconds", 0...100, 0)
     }
 }
 

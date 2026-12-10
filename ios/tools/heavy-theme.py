@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The heaviest theme the app takes, for the memory gate (sim-test.sh): its key images, one of them of the keys held
-down, its stickers and tinted raster icons at the app's limit, four large fonts of this Mac's, all drawn. Usage: heavy-theme.py <a built-in .theme> <out .theme>"""
+down, and a dark set of as many in their place, its stickers and tinted raster icons at the app's limit, four large fonts of this Mac's, all drawn. Usage: heavy-theme.py <a built-in .theme> <out .theme>"""
 import re
 import struct
 import sys
@@ -11,6 +11,8 @@ FONTS = ["/System/Library/Fonts/Hiragino Sans GB.ttc", "/System/Library/Fonts/Su
          "/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc", "/System/Library/Fonts/ヒラギノ丸ゴ ProN W4.ttc"]
 # 12 MB, which ThemePrep makes its 4 of: each by its name, px
 IMAGES = [(f"i{i}", 360) for i in range(20)] + [("held", 360)]
+# each version is held to the limit alone: the keyboard switched over holds the old layers' and the new
+DARK = [(f"d{i}", 360) for i in range(20)] + [("dheld", 360)]
 STICKERS = [(f"s{i}", 192) for i in range(6)]
 ICONS = [(f"n{i}", 128) for i in range(3)]
 
@@ -35,13 +37,15 @@ letters = "qwertyuiopasdfghjklzxcvbnm"
 styles += [f'<style select="qwerty/{c}" fill="image(i{i}.png, 30 30 30 30)"/>' for i, c in enumerate(letters[:20])]
 styles += [f'<style select="qwerty/{c}" sticker="s{i}.png"/>' for i, c in enumerate(letters[20:])]
 styles += ['<style select="key:pressed" fill="image(held.png, 30 30 30 30)"/>']
+styles += [f'<style select="@dark qwerty/{c}" fill="image(d{i}.png, 30 30 30 30)"/>' for i, c in enumerate(letters[:20])]
+styles += ['<style select="@dark key:pressed" fill="image(dheld.png, 30 30 30 30)"/>']
 styles = "".join(f"  {s}\n" for s in styles)
 xml = re.sub(r"  <icon [^>]*/>\n", "", xml)
 xml = xml.replace("</theme>", styles + "".join(f'  <icon name="{n}" src="n{i}.png" tint="true"/>\n'
                                              for i, n in enumerate(["backspace", "shift", "enter"])) + "</theme>")
 with zipfile.ZipFile(sys.argv[2], "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
     z.writestr("theme.xml", xml)
-    for i, (name, side) in enumerate(IMAGES + STICKERS + ICONS):
+    for i, (name, side) in enumerate(IMAGES + DARK + STICKERS + ICONS):
         z.writestr(f"{name}.png", png(i, side))
     for i, f in enumerate(FONTS):
         z.write(f, f"f{i}.ttf")

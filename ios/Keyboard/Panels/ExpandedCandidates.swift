@@ -9,6 +9,8 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     var moved: () -> Void = {}
     var fetch: (_ from: Int, _ count: Int) -> [String] = { _, _ in [] }
     private(set) var open = false
+    /// 笔画筛选's strokes drawn on the list.
+    let strokes = StrokePage()
 
     private let layout = SpanLayout()
     private let list: UICollectionView
@@ -17,6 +19,8 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     private var done = false
     private var look = PanelLook()
     private var ends = (top: true, bottom: false)
+    // the list told anew under a finger: its tap picks nothing, the cell under it may be another candidate's now
+    private var generation = 0, downGeneration = 0
     private static let batch = 60, size: CGFloat = 20
 
     override init() {
@@ -30,6 +34,12 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         list.dataSource = self
         list.delegate = self
         list.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(press(_:))))
+        list.addGestureRecognizer(strokes)
+        strokes.pressed = { [weak self] _ in self?.downGeneration = self?.generation ?? 0 }
+        strokes.tapped = { [weak self] at in
+            guard let self, self.generation == self.downGeneration, let i = self.list.indexPathForItem(at: at) else { return }
+            self.picked(self.from + i.item, self.items[i.item])
+        }
     }
 
     var states: [String: [String]] {
@@ -40,6 +50,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     /// The list's candidates from the [from]th.
     func show(from: Int) {
         open = true
+        generation += 1
         (self.from, items, done) = (from, [], false)
         more()
         list.setContentOffset(.zero, animated: false)
@@ -49,6 +60,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     func close() {
         guard open else { return }
         open = false
+        generation += 1
         ends = (true, false)
         items = []
         layout.spans = []
@@ -60,6 +72,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         let columns = Int(expandedColumns(landscape: landscape))
         guard list.frame != frame || self.look != look || columns != layout.columns else { return list }
         self.look = look
+        strokes.trailColor = look.color("accentKey", .tintColor)
         list.backgroundColor = look.color("bar", .secondarySystemBackground)
         list.frame = frame
         layout.columns = columns

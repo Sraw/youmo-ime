@@ -279,12 +279,17 @@ fn exported(dir: &Path, out: &Path) -> io::Result<()> {
     z.deflated(THEME_XML, source.as_bytes())?;
     let required = named.required();
     for f in named.all().iter().filter(|f| required.contains(*f) || dir.join(f).is_file()) {
-        z.deflated(f, File::open(dir.join(f))?)?;
+        z.deflated(f, File::open(dir.join(f)).map_err(|e| lacking(e, f))?)?;
     }
     for l in layout_files(dir)?.iter().filter(|l| l.ends_with(".xml")) {
         z.deflated(&format!("{PACK_LAYOUTS}{l}"), File::open(dir.join(PACK_LAYOUTS).join(l))?)?;
     }
     z.finish()?.into_inner().map_err(|e| e.into_error())?.sync_all()
+}
+
+// a file the theme names gone: said by its name ([said::io])
+fn lacking(e: io::Error, file: &str) -> io::Error {
+    if e.kind() == ErrorKind::NotFound { io::Error::new(ErrorKind::NotFound, file.to_string()) } else { e }
 }
 
 /// Of the theme in `dir`; none where it does not read.

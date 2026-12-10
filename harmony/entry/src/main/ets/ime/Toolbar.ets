@@ -1,16 +1,32 @@
 // The bar with nothing typed: Android's IdleUi, the menu key first, the toolbar's buttons while it is open, those the user
 // keeps at the right always; and ⋯'s panel over the keys. Which, where and how wide is the board crate's.
-import { barIcon, BarButton, BarFold, BarItem, BarSlots, menuIcon, SceneBarLook, toolbarItems, toolbarSlots } from 'libyoumo_ohos.so';
+import { AddressOffer, barIcon, BarButton, BarFold, BarItem, BarSlots, BarToggle, menuIcon, SceneBarLook, toolbarItems, toolbarSlots } from 'libyoumo_ohos.so';
 import { BAR_NAMES, BAR_WORKS } from '../common/BarButtons';
-import { SETTINGS_PAGE, THEMES_PAGE } from '../common/InputMethods';
+import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE } from '../common/InputMethods';
 import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
+import { EDITING } from './TextEditPanel';
 import { KEYBOARD_PICKER, keyboardsOffered } from './KeyboardPicker';
 import { IconData, css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
+import { BAR_FOLD, SUMS, SumState } from './SumOffer';
+import { ADDRESSES, AddressOffers } from './AddressOffers';
+import { FLOATING, ONE_HANDED, STYLE } from './KeyboardStyle';
+import { PANEL_ROOM } from './PanelRoom';
+import { PET, PetHost } from './Pet';
+import { barNow, CLIP_HINT, splitClipHint, takeClipHint, timeClipHint } from './ClipWatch';
+import { clipPreview } from 'libyoumo_ohos.so';
 
 // KawaiiBarComponent.MIN_TOUCH_DP
 const BUTTON = 40;
+const PET_START = 'pet-start';
+const PET_END = 'pet-end';
 const MORE = 'more';
+// the sum's result in the row, its text in the button's icon
+const SUM = 'sum';
+// the address suggestions in the folded toolbar's room, as Android's emptyBar
+const ADDRESS = 'address';
+// what was just copied, in the toolbar's place as a sum's result, its text in the icon
+const CLIP = 'clip';
 
 function colorOf(colors: Record<string, number>, name: string): string {
   const c = colors[name] ?? 0;
@@ -22,7 +38,9 @@ export class ToolbarState {
   // ⋯'s panel is open over the keys
   @Trace more: boolean = false;
   @Trace turns: number = 0;
-  readonly fold: BarFold = new BarFold();
+  // 清掉最近 asked: '' none, 'spans' its three, else the span to confirm
+  @Trace clearing: string = '';
+  readonly fold: BarFold = BAR_FOLD;
   overflow: BarButton[] = [];
 }
 
@@ -33,7 +51,10 @@ const UNAVAILABLE = 0.38;
 
 // a button lit while what it turns on is on, and faint where it does nothing
 function lit(key: string, shown: Shown, colors: Record<string, number>, look?: SceneBarLook): string {
-  return key === 'handwriting' && shown.handwriting && shown.handwritingHere ? colorOf(colors, 'accentKey') :
+  // habits off is lit: the keyboard is not as the user left it
+  const on = key === 'handwriting' && shown.handwriting && shown.handwritingHere || key === 'habits' && !Typing.habits() ||
+    key === 'floating' && STYLE.floating || key === 'one_handed' && STYLE.dock !== 'full';
+  return on ? colorOf(colors, 'accentKey') :
     look !== undefined ? css(look.icon) : colorOf(colors, 'altKeyText');
 }
 
@@ -41,13 +62,34 @@ function faint(key: string, shown: Shown): number {
   return key === 'handwriting' && !shown.handwritingHere ? UNAVAILABLE : 1;
 }
 
+// the engine's toggles, in the bar's order (youmo-typist's bar_toggles::BUTTONS)
+const TOGGLES: string[] = ['trad_simp', 'full_width', 'punctuation'];
 // ⋯ has these in its own places, never as the bar's overflow (PanelActions.OWN)
-const OWN: string[] = ['trad_simp', 'keyboard'];
+const OWN: string[] = TOGGLES.concat(['keyboard', 'habits', 'clear_recent', 'floating', 'one_handed']);
+// 清掉最近's spans, as Android's LearningOp.Span
+const SPANS: string[][] = [['TenMinutes', '最近 10 分钟'], ['Hour', '最近 1 小时'], ['Today', '今天']];
+const CLEAR_MESSAGE = '这段时间里学到的一切都忘掉，就像没打过字。你自己做的不撤：快速输入、固定、往后排、屏蔽、不再联想、删除、导入、加的词、英文里不再自动改的词；你导出的文件也不动。';
+// a toggle's state's name, on and off, as Android's ToolbarButtonLooks.said
+const STATES: Map<string, string[]> = new Map([
+  ['trad_simp', ['繁体', '简体']], ['full_width', ['全角', '半角']], ['punctuation', ['中文标点', '英文标点']]
+]);
 
-// 简繁 by its state, as Android's ToolbarButtonLooks.said
+// the toggle of key offered here, and whether it is on
+function toggleOf(key: string, shown: Shown): BarToggle | undefined {
+  return shown.toggles.find((t: BarToggle) => t.key === key);
+}
+
+// a toggle by its state, as Android's ToolbarButtonLooks.said
 function said(key: string, shown: Shown): string | undefined {
-  if (key === 'trad_simp') {
-    return shown.tradSimp === 1 ? '繁体' : '简体';
+  if (key === 'word_hint') {
+    return Typing.wordHintOn() ? '单词提示：开' : '单词提示：关';
+  }
+  if (key === 'habits') {
+    return Typing.habits() ? '不用我的输入习惯' : '恢复我的输入习惯';
+  }
+  const toggle = toggleOf(key, shown);
+  if (toggle !== undefined) {
+    return STATES.get(key)?.[toggle.on ? 0 : 1];
   }
   const name = BAR_NAMES.get(key);
   return key !== 'handwriting' ? name : !shown.handwritingHere ? `${name}，这里用不了` : shown.handwriting ? `${name}，已开` : name;
@@ -55,19 +97,35 @@ function said(key: string, shown: Shown): string | undefined {
 
 // a button's picture in its state
 function iconOf(b: BarButton, shown: Shown): string {
-  return b.key === 'trad_simp' ? barIcon(b.key, shown.tradSimp === 1) : b.icon;
+  if (b.key === 'word_hint') {
+    return barIcon(b.key, Typing.wordHintOn());
+  }
+  const toggle = toggleOf(b.key, shown);
+  return toggle !== undefined ? barIcon(b.key, toggle.on) : b.icon;
 }
 
 // the buttons that do something here now
 function works(shown: Shown): string[] {
-  return BAR_WORKS.filter((k: string) => !(k === 'quick_input' && shown.plain) && !(k === 'trad_simp' && shown.tradSimp < 0) &&
-    !(k === 'keyboard' && !keyboardsOffered(shown.im, shown.plain)));
+  return BAR_WORKS.filter((k: string) => !(k === 'quick_input' && shown.plain) && !(TOGGLES.includes(k) && toggleOf(k, shown) === undefined) &&
+    !(k === 'keyboard' && !keyboardsOffered(shown.im, shown.plain)) && !(k === 'word_hint' && (shown.im !== ENGLISH || shown.plain)));
 }
 
 function act(key: string, openPanel: (send: string) => void): void {
   // ⋯ stays open over a toggle of the engine's, as Android's status area
-  if (key === 'trad_simp') {
-    Typing.inTurn('other', () => Typing.flipTradSimp());
+  if (TOGGLES.includes(key)) {
+    Typing.inTurn('other', () => Typing.flipToggle(key));
+    return;
+  }
+  if (key === 'habits') {
+    Typing.flipHabits(() => TOOLBAR.turns++);
+    return;
+  }
+  if (key === 'clear_recent') {
+    TOOLBAR.clearing = 'spans';
+    return;
+  }
+  if (key === 'word_hint') {
+    Typing.inTurn('other', () => Typing.flipWordHint(() => TOOLBAR.turns++));
     return;
   }
   TOOLBAR.more = false;
@@ -89,6 +147,12 @@ function act(key: string, openPanel: (send: string) => void): void {
     Typing.openMethods();
   } else if (key === 'settings') {
     Typing.openApp(SETTINGS_PAGE);
+  } else if (key === 'cursor_move') {
+    EDITING.show();
+  } else if (key === 'floating') {
+    STYLE.toggle(FLOATING);
+  } else if (key === 'one_handed') {
+    STYLE.toggle(ONE_HANDED);
   }
 }
 
@@ -100,28 +164,66 @@ export struct Toolbar {
   @Local shown: Shown = Typing.shown;
   @Local state: ToolbarState = TOOLBAR;
   @Local bar: CandidateState = CANDIDATES;
+  @Local sums: SumState = SUMS;
+  @Local addresses: AddressOffers = ADDRESSES;
   @Local wide: number = 0;
+  @Local pet: PetHost = PET;
+  // cells a pet sunk into the bar's start and end takes
+  private petRoom: number[] = [0, 0];
 
   private slots(_turns: number): BarSlots {
-    const s = toolbarSlots(Typing.toolbar(), works(this.shown), Math.round(this.wide), BUTTON);
+    const row = Math.round(this.wide);
+    const plain = toolbarSlots(Typing.toolbar(), works(this.shown), row, BUTTON);
+    const cellPx = Math.round(plain.cell * PANEL_ROOM.density);
+    // inside the end slots, as Android's IdleUi.petRoom: ⋯ and ⌄ stay where they are
+    const cells = (reach: number): number => cellPx <= 0 || reach <= cellPx ? 0 : Math.ceil((Math.round(reach) - cellPx) / cellPx);
+    this.petRoom = [cells(this.pet.reachStart), cells(this.pet.reachEnd)];
+    const reserved = this.petRoom[0] + this.petRoom[1];
+    const s = reserved > 0 ? toolbarSlots(Typing.toolbar(), works(this.shown), row, BUTTON, reserved) : plain;
+    s.cell = plain.cell;
     this.state.overflow = s.overflow;
     return s;
   }
 
+  // a pet's room: the width rides in icon, so a new width is a new item
+  private room(key: string, cells: number, cell: number): BarButton[] {
+    return cells > 0 ? [{ key: key, icon: `${cells * cell}` }] : [];
+  }
+
   // the buttons left to right, '' for the room between the open toolbar and those at the right
   private row(): BarButton[] {
-    const s = this.slots(this.state.turns);
+    const s = this.slots(this.state.turns + this.sums.turns);
     const open = this.state.fold.open(s.moreOnly);
     const menu: BarButton = { key: s.moreOnly ? MORE : 'menu', icon: s.moreOnly ? MORE : menuIcon(open) };
     const gap: BarButton = { key: '', icon: '' };
     const shown = (b: BarButton): BarButton => ({ key: b.key, icon: iconOf(b, this.shown) });
+    const start = this.room(PET_START, this.petRoom[0], s.cell);
+    // before the last pinned (⌄); none pinned, the middle ends short of the end slot and the pet
+    const pinned = s.pinned.map(shown);
+    const end = this.room(PET_END, this.petRoom[1] > 0 && pinned.length === 0 ? this.petRoom[1] + 1 : this.petRoom[1], s.cell);
+    const right = pinned.slice(0, -1).concat(end, pinned.slice(-1));
+    // a sum's result in the toolbar's place till the cursor moves, as Android's IdleUi
+    const sum = this.state.fold.sumShown();
+    if (sum !== null) {
+      const offer: BarButton = { key: SUM, icon: sum };
+      return [menu].concat(start, [offer, gap], right);
+    }
+    if (this.state.fold.clipShown()) {
+      const offer: BarButton = { key: CLIP, icon: clipPreview(CLIP_HINT.text, CLIP_HINT.masked) };
+      return [menu].concat(start, [gap, offer, gap], right);
+    }
+    if ((!open || s.moreOnly) && this.addresses.offers.length > 0) {
+      const offer: BarButton = { key: ADDRESS, icon: '' };
+      return [menu, offer].concat(s.pinned.map(shown));
+    }
     // ⋯ alone is the menu key itself
-    return [menu].concat(open && !s.moreOnly ? s.toolbar.map(shown) : [], [gap], s.pinned.map(shown));
+    return [menu].concat(start, open && !s.moreOnly ? s.toolbar.map(shown) : [], [gap], right);
   }
 
   private tap(b: BarButton): void {
     if (b.key === 'menu') {
-      this.state.fold.menuTapped();
+      this.state.fold.menuTapped(barNow());
+      timeClipHint();
       this.state.turns++;
     } else if (b.key === MORE) {
       this.state.more = !this.state.more;
@@ -130,11 +232,76 @@ export struct Toolbar {
     }
   }
 
+  // Android's ClipboardSuggestionUi: the clipboard's icon and the text shortened, no wider than the room between
+  @Builder
+  clipHint(shown: string) {
+    Row({ space: 4 }) {
+      BarIcon({ icon: this.icons.get('clipboard'), color: lit(CLIP, this.shown, this.colors, this.bar.look) })
+      Text(shown)
+        .fontSize(16)
+        .fontColor(lit(CLIP, this.shown, this.colors, this.bar.look))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .constraintSize({ maxWidth: 120 })
+    }
+    .height('100%')
+    .padding({ left: 4, right: 4 })
+    .flexShrink(1)
+    .accessibilityGroup(true)
+    .accessibilityText(CLIP_HINT.masked ? '剪贴板：已隐藏' : `剪贴板：${shown}`)
+    .onClick(() => Typing.inTurn('other', () => takeClipHint()))
+    .gesture(LongPressGesture().onAction(() => Typing.inTurn('other', () => splitClipHint())))
+    .id('bar-clip')
+  }
+
+  @Builder
+  addressRow() {
+    Scroll() {
+      Row() {
+        ForEach(this.addresses.offers, (o: AddressOffer, i: number) => {
+          Text(o.shown)
+            .fontSize(CANDIDATES.text.textSp)
+            .fontColor(this.bar.look !== undefined ? css(this.bar.look.plain.color) : colorOf(this.colors, 'keyText'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .ellipsisMode(EllipsisMode.CENTER)
+            .height('100%')
+            .padding({ left: 12, right: 12 })
+            .onClick(() => Typing.inTurn('other', () => Typing.takeAddress(o)))
+            .id(`address-${i}`)
+        }, (o: AddressOffer, i: number) => `${i}:${o.shown}:${o.text}`)
+      }
+      .height('100%')
+    }
+    .scrollable(ScrollDirection.Horizontal)
+    .scrollBar(BarState.Off)
+    .align(Alignment.Start)
+    .layoutWeight(1)
+    .height('100%')
+  }
+
   build() {
     Row() {
       ForEach(this.row(), (b: BarButton) => {
         if (b.key.length === 0) {
           Blank()
+        } else if (b.key === PET_START || b.key === PET_END) {
+          Row().width(Number(b.icon)).height('100%')
+        } else if (b.key === SUM) {
+          Text(`= ${b.icon}`)
+            .fontSize(16)
+            .fontColor(lit(b.key, this.shown, this.colors, this.bar.look))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+            .height('100%')
+            .padding({ left: 8, right: 8 })
+            .onClick(() => Typing.inTurn('other', () => Typing.takeSum()))
+            .id('bar-sum')
+        } else if (b.key === CLIP) {
+          this.clipHint(b.icon)
+        } else if (b.key === ADDRESS) {
+          this.addressRow()
         } else {
           Stack() {
             BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors, this.bar.look) })
@@ -148,7 +315,7 @@ export struct Toolbar {
           .onClick(() => this.tap(b))
           .id(`bar-${b.key}`)
         }
-      }, (b: BarButton) => `${b.key}:${b.icon}:${this.wide}`)
+      }, (b: BarButton) => `${b.key}:${b.icon}:${this.wide}:${b.key === ADDRESS ? JSON.stringify(this.addresses.offers) : ''}`)
     }
     .width('100%')
     .height('100%')
@@ -165,8 +332,9 @@ export struct MorePanel {
   @Param icons: Map<string, IconData> = new Map();
   @Param openPanel: (board: string) => void = () => {};
   @Local shown: Shown = Typing.shown;
+  @Local state: ToolbarState = TOOLBAR;
 
-  private cells(): BarButton[] {
+  private cells(_turns: number): BarButton[] {
     // Android's has 快速输入 on keys and swipes too; here this is its only place till its button is put on the bar
     const quick = toolbarItems(Typing.toolbar()).map((i: BarItem) => i.button)
       .filter((b: BarButton) => b.key === 'quick_input' && !Typing.shown.plain);
@@ -174,16 +342,78 @@ export struct MorePanel {
     const over = TOOLBAR.overflow.filter((b: BarButton) => !rest.some((r: BarButton) => r.key === b.key) && !OWN.includes(b.key));
     const keyboard: BarButton[] = keyboardsOffered(this.shown.im, this.shown.plain) ? [{ key: 'keyboard', icon: 'choose-keyboard' }] : [];
     // the engine's toggles last, as Android's
-    const tradSimp: BarButton[] = this.shown.tradSimp < 0 ? [] : [{ key: 'trad_simp', icon: barIcon('trad_simp', this.shown.tradSimp === 1) }];
-    return over.concat(rest, keyboard, [{ key: 'settings', icon: 'app-settings' }], tradSimp);
+    const toggles: BarButton[] = this.shown.toggles.map((t: BarToggle): BarButton => {
+      const b: BarButton = { key: t.key, icon: barIcon(t.key, t.on) };
+      return b;
+    });
+    const learning: BarButton[] = [{ key: 'habits', icon: 'habits-off' }, { key: 'clear_recent', icon: 'clear-recent' }];
+    // floating, one-handed is of no use (PanelActions.oneHandedOffered)
+    const oneHanded: BarButton = { key: 'one_handed', icon: 'one-handed' };
+    const floating: BarButton = { key: 'floating', icon: 'floating' };
+    const styles: BarButton[] = STYLE.floating ? [floating] : [oneHanded, floating];
+    return over.concat(rest, keyboard, styles, learning, [{ key: 'settings', icon: 'app-settings' }], toggles);
+  }
+
+  @Builder
+  line(text: string, id: string, tap: () => void, strong: boolean = false) {
+    Text(text)
+      .fontSize(16)
+      .fontWeight(strong ? FontWeight.Medium : FontWeight.Normal)
+      .fontColor(colorOf(this.colors, strong ? 'accentKey' : 'keyText'))
+      .padding({ left: 16, right: 16, top: 12, bottom: 12 })
+      .onClick(tap)
+      .id(id)
   }
 
   build() {
+    Stack() {
+      if (this.state.clearing.length > 0) {
+        this.clearing()
+      } else {
+        this.cellsShown()
+      }
+    }
+    .width('100%')
+    .height('100%')
+    .onDisAppear(() => this.state.clearing = '')
+  }
+
+  // Android's popup of spans, then its dialog
+  @Builder
+  clearing() {
+    Column() {
+      if (this.state.clearing === 'spans') {
+        ForEach(SPANS, (s: string[]) => this.line(s[1], `clear-${s[0]}`, () => this.state.clearing = s[0]), (s: string[]) => s[0])
+        this.line('取消', 'clear-cancel', () => this.state.clearing = '')
+      } else {
+        Text(`清掉${SPANS.find((s: string[]) => s[0] === this.state.clearing)?.[1] ?? ''}学到的？`)
+          .fontSize(18).fontWeight(FontWeight.Bold).fontColor(colorOf(this.colors, 'keyText')).padding(16)
+        Text(CLEAR_MESSAGE).fontSize(14).fontColor(colorOf(this.colors, 'keyText')).padding({ left: 16, right: 16 })
+        Row() {
+          this.line('取消', 'clear-cancel', () => this.state.clearing = '')
+          this.line('清掉', 'clear-confirm', () => {
+            const span = this.state.clearing;
+            this.state.clearing = '';
+            TOOLBAR.more = false;
+            Typing.clearRecent(span);
+          }, true)
+        }.justifyContent(FlexAlign.End).width('100%')
+      }
+    }
+    .alignItems(HorizontalAlign.Start)
+    .width('100%')
+    .height('100%')
+    .backgroundColor(colorOf(this.colors, 'background'))
+    .id('clear-recent-ask')
+  }
+
+  @Builder
+  cellsShown() {
     Flex({ wrap: FlexWrap.Wrap }) {
-      ForEach(this.cells(), (b: BarButton) => {
+      ForEach(this.cells(this.state.turns), (b: BarButton) => {
         Column({ space: 6 }) {
           BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors) })
-          Text((b.key === 'trad_simp' ? said(b.key, this.shown) : BAR_NAMES.get(b.key)) ?? '设置')
+          Text((TOGGLES.includes(b.key) || b.key === 'habits' ? said(b.key, this.shown) : BAR_NAMES.get(b.key)) ?? '设置')
             .fontSize(12)
             .fontColor(colorOf(this.colors, 'keyText'))
         }
@@ -194,7 +424,7 @@ export struct MorePanel {
         .opacity(faint(b.key, this.shown))
         .onClick(() => act(b.key, this.openPanel))
         .id(`more-${b.key}`)
-      }, (b: BarButton) => `${b.key}:${b.icon}`)
+      }, (b: BarButton) => `${b.key}:${b.icon}:${said(b.key, this.shown)}`)
     }
     .width('100%')
     .height('100%')

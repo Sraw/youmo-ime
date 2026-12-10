@@ -36,16 +36,17 @@ pub struct Made {
     pub lacks: usize,
 }
 
-/// The boards in `dir` by id, without a BOM; those that are no text are left out.
-fn boards(dir: &Path) -> io::Result<OMap<String, String>> {
-    let mut out = Vec::new();
+/// The boards in `dir` by id, without a BOM; and the ids of those that are no text.
+fn boards(dir: &Path) -> io::Result<(OMap<String, String>, Vec<String>)> {
+    let (mut out, mut unread) = (Vec::new(), Vec::new());
     for name in crate::layout_files(dir)? {
         let Some(id) = name.strip_suffix(".xml") else { continue };
-        if let Ok(text) = String::from_utf8(fs::read(dir.join(PACK_LAYOUTS).join(&name))?) {
-            out.push((id.to_string(), text.strip_prefix('\u{feff}').map(str::to_owned).unwrap_or(text)));
+        match String::from_utf8(fs::read(dir.join(PACK_LAYOUTS).join(&name))?) {
+            Ok(text) => out.push((id.to_string(), text.strip_prefix('\u{feff}').map(str::to_owned).unwrap_or(text))),
+            Err(_) => unread.push(id.to_string()),
         }
     }
-    Ok(out)
+    Ok((out, unread))
 }
 
 /// Each under its theme's id, or a free one where the user changed that; and the names of those that cannot be one.
@@ -55,10 +56,10 @@ pub(crate) fn made(
     layouts: &Layouts,
     sources: &Sources,
 ) -> io::Result<(Vec<Made>, Vec<String>)> {
-    let boards = boards(dir)?;
+    let (boards, unread) = boards(dir)?;
     let fragments: OMap<String, String> =
         boards.iter().filter(|(id, _)| pack_layouts::FRAGMENTS.contains(&id.as_str())).cloned().collect();
-    let (mut made, mut not) = (Vec::new(), Vec::new());
+    let (mut made, mut not) = (Vec::new(), unread);
     for (board, text) in &boards {
         if !LISTED.contains(&board.as_str()) {
             if !pack_layouts::replaces(board) {

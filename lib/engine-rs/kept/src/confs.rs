@@ -1,5 +1,6 @@
 //! The host's settings files past the quick phrases, by Android's paths under its config directory
-//! (`conf/chttrans.conf`): where a backup takes them from and puts them back, and what the keyboard's 简繁 writes. Only the
+//! (`conf/chttrans.conf`, `conf/punctuation.conf`): where a backup takes them from and puts them back, and what the
+//! keyboard's 简繁 and 中英文标点 write. Only the
 //! keyboard and a restore write them, so no lock.
 
 use crate::files::Kept;
@@ -7,9 +8,9 @@ use crate::phrases::Files;
 use std::io::{self, ErrorKind};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use youmo_host::module_configs::CHTTRANS;
+use youmo_host::module_configs::{CHTTRANS, PUNCTUATION};
 
-const NAMES: [&str; 1] = [CHTTRANS];
+const NAMES: [&str; 2] = [CHTTRANS, PUNCTUATION];
 
 pub struct Confs {
     kept: Kept,
@@ -66,9 +67,11 @@ mod tests {
         let changed = [
             (CHTTRANS.to_string(), "EnabledIM=pinyin\n".to_string()),
             ("data/quickphrase.d/mine.used".into(), "x".into()),
+            (PUNCTUATION.to_string(), "Enabled=False\n".to_string()),
         ];
         c.keep(&changed).unwrap();
-        assert_eq!(text(&c), [(CHTTRANS.to_string(), "EnabledIM=pinyin\n".to_string())]);
+        let read = [changed[0].clone(), changed[2].clone()];
+        assert_eq!(text(&c), read);
         assert!(!dir.path().join("data").exists());
     }
 

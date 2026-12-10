@@ -10,10 +10,15 @@ struct SettingsHome: View {
                 SettingsPage(title: "通用输入", sections: SettingTexts.shared)
             }
             link("词库与短语", "你的词、导入的词库、自定义短语", id: "settings-words") { WordsHome() }
-            link("外观", "主题", id: "themes") { ThemesView() }
+            link("外观", "主题、键盘大小、按键样式", id: "themes") { ThemesView() }
             link("布局", "导入自己的键盘布局，选用在哪里", id: "layouts") { LayoutsView() }
-            link("按键", "长按、按键时弹出的字符", id: "settings-keys") { SettingsPage(title: "按键", sections: SettingTexts.keys) }
-            // 剪贴板与表情
+            link("按键", "长按、划动、空格键、工具栏按钮", id: "settings-keys") { SettingsPage(title: "按键", sections: SettingTexts.keys) }
+            link("声音与振动", "按键音、振动", id: "settings-sound") {
+                SettingsPage(title: "声音与振动", sections: SettingTexts.sound)
+            }
+            link("剪贴板与表情", "剪贴板历史、表情肤色", id: "settings-clipboard") {
+                SettingsPage(title: "剪贴板与表情", sections: SettingTexts.clipboard)
+            }
             link("备份与恢复", "设置、词和主题存成一个文件", id: "settings-backup") { BackupView() }
         }
     }
@@ -45,22 +50,42 @@ struct SettingItem: Identifiable {
         case levels([(number: Int64, name: String)])
         /// Switches under one row, opened to choose.
         case flags(none: String, [(key: String, name: String)])
+        /// A row stored nowhere that writes several settings at once, its levels named in order (the door's).
+        case level([String])
+        /// A page of its own.
+        case link(() -> AnyView)
     }
 
     let id: String
     let title: String
     var summary = ""
     var look = Look.plain(names: [])
+    /// Asked before this choice is taken: its value and what is said.
+    var confirm: (value: String, title: String, text: String)?
 }
 
 struct SettingSection: Identifiable {
     let title: String
     let items: [SettingItem]
+    var footer = ""
     var id: String { title }
 }
 
 enum SettingTexts {
     static var shared: [SettingSection] {
+        let all = [
+            SettingItem(id: "key_drawing", title: "在键上划",
+                        look: .plain(names: [("Glide", "滑行输入"), ("StrokeFilter", "笔画筛选"), ("Off", "关")])),
+            SettingItem(id: "stroke_lift", title: "笔画筛选灵敏度",
+                        summary: "手指划多远才算笔画、不算点按这个键。高：短笔画也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项",
+                        look: .plain(names: [("High", "高"), ("Medium", "中"), ("Low", "低")])),
+            SettingItem(id: "StrokeSingles", title: "首页至少几个单字", summary: "画笔画后，紧跟在第一个候选后面放几个单字",
+                        look: .levels([(0, "关")] + (1...5).map { (Int64($0), "\($0)") })),
+            SettingItem(id: "auto_pairs", title: "括号和引号成对输入，光标停在中间"),
+            SettingItem(id: "calculation_replaces_sum", title: "点算式结果时替换整个算式"),
+            SettingItem(id: "addresses", title: "网址和邮箱", summary: "网址框、邮箱框里候选栏给的建议",
+                        look: .link { AnyView(AddressesView()) }),
+        ]
         var chinese = [
             SettingItem(id: "Prediction", title: "联想下一个词", summary: "打完一个词，接着给出可能要打的下一个词"),
             SettingItem(id: "SpacePicksPrediction", title: "空格上屏联想词",
@@ -71,6 +96,8 @@ enum SettingTexts {
                 ("Auto", "自动（本机：高档）"), ("Low", "低档：只按词频和搭配，最省电"), ("Medium", "中档：每次按键按整句通顺程度重排"),
                 ("High", "高档：拿不准时用大模型复核，最准"),
             ])),
+            SettingItem(id: "CandidateReading", title: "候选词注音", summary: "在候选词的每个字上标出读音和声调；候选栏会变高、候选词变宽",
+                        look: .plain(names: [("Off", "关闭"), ("Pinyin", "拼音"), ("Zhuyin", "注音符号")])),
         ]
         // their data is in the keyboard only when the build put it there
         if EngineFiles.has("emoji") {
@@ -93,15 +120,9 @@ enum SettingTexts {
             pinyin.insert(SettingItem(id: "Chaizi", title: "拆字",
                                       summary: "不会读的字按它的几个部分打：先打 u，再打各部分的拼音：u niu niu niu 犇"), at: 2)
         }
-        return [SettingSection(title: "中文输入法", items: chinese), SettingSection(title: "拼音（全拼、九键）", items: pinyin)]
+        return [SettingSection(title: "所有输入法", items: all), SettingSection(title: "中文输入法", items: chinese),
+                SettingSection(title: "拼音（全拼、九键）", items: pinyin)]
     }
-
-    static let keys = [SettingSection(title: "", items: [
-        SettingItem(id: "popup_on_key_press", title: "按键时弹出显示字符"),
-        SettingItem(id: "letter_case", title: "中文键盘字母大小写",
-                    look: .plain(names: [("Shift", "跟随 Shift"), ("Lower", "总是小写"), ("Upper", "总是大写")])),
-        SettingItem(id: "keyboard_long_press_delay", title: "长按延迟", look: .levels([(200, "短"), (300, "中"), (450, "长")])),
-    ])]
 }
 
 /// The engine's files in the keyboard's bundle rather than the text pack (build.sh's ENGINE_FILES).
@@ -119,6 +140,8 @@ struct SettingsPage: View {
     let title: String
     let sections: [SettingSection]
     @State private var rows = SettingsPage.read()
+    @State private var picks = 0
+    @State private var asking: (key: String, value: String, title: String, text: String)?
 
     private static func read() -> [String: SettingRow] {
         settingRows(stored: SettingValues.stored(), facts: [])
@@ -127,21 +150,40 @@ struct SettingsPage: View {
     var body: some View {
         Form {
             ForEach(sections) { s in
-                Section(s.title) {
+                Section {
                     ForEach(s.items) { item in
                         if rows[item.id]?.shown ?? true { row(item).disabled(rows[item.id]?.enabled == false) }
                     }
+                } header: {
+                    if !s.title.isEmpty { Text(s.title) }
+                } footer: {
+                    if !s.footer.isEmpty { Text(s.footer) }
                 }
             }
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { rows = Self.read() }
+        .alert(asking?.title ?? "", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } })) {
+            Button("确定") { if let a = asking { put(a.key, .text(text: a.value)) } }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text(asking?.text ?? "")
+        }
+    }
+
+    private func pick(_ row: String, _ index: Int) {
+        for w in levelPicked(row: row, index: UInt32(index)) {
+            if let v = w.value { SettingValues.put(w.key, v) } else { Shared.settings?.removeObject(forKey: w.key) }
+        }
+        rows = Self.read()
+        picks += 1
     }
 
     private func put(_ key: String, _ value: SettingValue) {
         SettingValues.put(key, value)
         rows = Self.read()
+        picks += 1
     }
 
     private func flag(_ key: String) -> Binding<Bool> {
@@ -186,6 +228,18 @@ struct SettingsPage: View {
         let label = SettingLabel(title: item.title, summary: item.summary)
         switch item.look {
         case .flags: EmptyView()
+        case .link(let page):
+            NavigationLink { page() } label: { label }
+        case .level(let names):
+            // shown as the level nearest what is stored, which stays till one is picked; read anew at each pick
+            let _ = picks
+            if let now = levelShown(row: item.id, stored: SettingValues.stored()), now.shown {
+                Picker(selection: Binding(get: { Int(now.index) }, set: { pick(item.id, $0) })) {
+                    ForEach(names.indices, id: \.self) { Text(names[$0]).tag($0) }
+                } label: { label }
+                .pickedOnItsPage()
+                .disabled(!now.enabled)
+            }
         case .levels(let levels):
             // a number between two levels (a backup's) is none of them, and stays till one is picked
             Picker(selection: Binding(get: { number(item.id) }, set: { put(item.id, .int(number: $0)) })) {
@@ -200,16 +254,27 @@ struct SettingsPage: View {
             case .number(let min, let max, let step):
                 Stepper(value: Binding(get: { number(item.id) }, set: { put(item.id, .int(number: $0)) }),
                         in: min...max, step: Int64.Stride(step)) {
-                    LabeledContent { Text("\(number(item.id))") } label: { label }
+                    if #available(iOS 16, *) {
+                        LabeledContent { Text("\(number(item.id))") } label: { label }
+                    } else {
+                        HStack { label; Spacer(); Text("\(number(item.id))").foregroundStyle(.secondary) }
+                    }
                 }
             case .choice:
                 // a choice this keyboard does not have yet (a backup's) shows as the first, which it types as
                 let now = text(item.id)
-                Picker(selection: Binding(get: { names.contains { $0.value == now } ? now : names.first?.value ?? now },
-                                          set: { put(item.id, .text(text: $0)) })) {
+                let picker = Picker(selection: Binding(get: { names.contains { $0.value == now } ? now : names.first?.value ?? now },
+                                          set: { v in
+                                              if let c = item.confirm, c.value == v, v != now {
+                                                  asking = (item.id, v, c.title, c.text)
+                                              } else {
+                                                  put(item.id, .text(text: v))
+                                              }
+                                          })) {
                     ForEach(names, id: \.value) { Text($0.name).tag($0.value) }
                 } label: { label }
-                .pickerStyle(.navigationLink)
+                // a list page closing as the question opens would lose it
+                if item.confirm == nil { picker.pickedOnItsPage() } else { picker.pickerStyle(.menu) }
             case .other, nil: EmptyView()
             }
         }

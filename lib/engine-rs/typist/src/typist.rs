@@ -2,6 +2,7 @@
 //! method's keys in, what the field and the bar show out, so the platform side only draws and applies; each binding
 //! (N-API, UniFFI) only converts.
 
+use crate::address_backups;
 use crate::host::{self, BULK, PAGED, UserFiles};
 use crate::menu::Held;
 use crate::opener::Stamp;
@@ -31,8 +32,8 @@ use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
 use youmo_engine::text::{lossy, u16s};
 use youmo_engine_ffi::{
     AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsGlideKey, RsGlidePath,
-    RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsOfferedWord, RsRetyping, RsStart,
-    RsUserWord, RsUserWordKind, RustEngine, RustHost, Time, Utf16,
+    RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys, RsOfferedWord,
+    RsPlatformFacts, RsRetyping, RsSpan, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost, Time, Utf16,
 };
 use youmo_host::engine_options::{EngineOptions, FUZZY, MODEL_LEVEL, ModelChoice, TRUE};
 use youmo_host::host_core::HostSetup;
@@ -80,6 +81,10 @@ pub struct PackListener {
     logs: Mutex<VecDeque<String>>,
     // the user's lists not written ([ErrorKind::Unsaved]), so far
     pub(crate) unsaved: AtomicUsize,
+    // learning set aside unread since the last take ([ErrorKind::KeptAside])
+    pub(crate) kept_aside: AtomicUsize,
+    // whose address book rides in the backups ([address_backups]); none on memory alone
+    user_dir: Option<PathBuf>,
 }
 
 impl PackListener {
@@ -106,6 +111,9 @@ impl EngineListener for PackListener {
     fn on_error(&self, kind: ErrorKind, message: String) {
         if kind == ErrorKind::Unsaved {
             self.unsaved.fetch_add(1, Ordering::Relaxed);
+        }
+        if kind == ErrorKind::KeptAside {
+            self.kept_aside.fetch_add(1, Ordering::Relaxed);
         }
         self.keep(Level::Error, &format!("error {kind:?}"), &message);
     }
@@ -141,10 +149,12 @@ impl EngineListener for PackListener {
     fn merged_unreadable(&self) {}
 
     fn addresses(&self) -> Option<AddressData> {
-        None
+        address_backups::data(self.user_dir.as_deref())
     }
 
-    fn put_addresses(&self, _data: AddressData, _merge: bool) {}
+    fn put_addresses(&self, data: AddressData, merge: bool) {
+        address_backups::put(self.user_dir.as_deref(), &data, merge);
+    }
 
     fn log(&self, level: i32, message: String) {
         let level = match level {
@@ -270,6 +280,9 @@ pub struct Reply {
     pub syllables_id: i32,
     /// Beside each of [candidates] (a table's keys still to press), empty for none; as many, or none at all.
     pub hints: Vec<String>,
+    /// One per code point of each of [candidates] (候选词注音, or a hint's reading), empty for none; none at all when no
+    /// candidate has any.
+    pub readings: Vec<Vec<String>>,
     /// A table's or 笔画's words to remember, characters just typed one at a time: shown after a pause, then
     /// [Typist::offer_shown] and, tapped, [Typist::remember]. None withdraws the last.
     pub word_offer: Option<WordOffer>,
@@ -291,6 +304,10 @@ pub struct Reply {
     /// After it: the one space commits, drawn as the first; -1 none, as for the first [lead_in] ms.
     pub lead: i32,
     pub lead_in: i64,
+    /// A page's highlighted candidate (fcitx's cursor), its place on the page; -1 for the whole list.
+    pub page_cursor: i32,
+    /// The page asks to be laid out top to bottom (fcitx's layout hint: Unicode input's).
+    pub vertical: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -450,6 +467,8 @@ impl StoreLock {
     }
 }
 
+mod hardware;
+
 // the tests' look into close_awaiting while the engine closes (that the lock is not yet to be let go of)
 #[cfg(test)]
 thread_local! {
@@ -491,6 +510,8 @@ pub struct Typist {
     waiting: Option<PathBuf>,
     // what 清除 last dropped ([Typist::retype])
     cleared: Option<RsRetyping>,
+    // 九键's letters, 2's first ([Typist::set_nine_letters]); empty: a phone's
+    nine: Mutex<Vec<String>>,
 }
 
 // whether [dir] can be made and written now: el2's files cannot before the first unlock, nor an App Group's without
@@ -520,14 +541,16 @@ impl Typist {
         wait: Duration,
     ) -> Result<Typist, OpenError> {
         let failed = |m: String| OpenError::Failed(m);
+        let waiting = user_dir.filter(|d| !writable(d)).map(Path::to_path_buf);
+        let user_dir = user_dir.filter(|_| waiting.is_none());
         let listener = Arc::new(PackListener {
             source,
             offset_ms: AtomicI32::new(offset_ms),
             logs: Mutex::new(VecDeque::new()),
             unsaved: AtomicUsize::new(0),
+            kept_aside: AtomicUsize::new(0),
+            user_dir: user_dir.map(Path::to_path_buf),
         });
-        let waiting = user_dir.filter(|d| !writable(d)).map(Path::to_path_buf);
-        let user_dir = user_dir.filter(|_| waiting.is_none());
         if let Some(d) = &waiting {
             listener.keep(
                 Level::Warn,
@@ -580,6 +603,7 @@ impl Typist {
             wrote: false,
             waiting,
             cleared: None,
+            nine: Mutex::default(),
         };
         typist.set_options("HIGH", &[]).map_err(failed)?;
         typist.tell_habits(true).map_err(failed)?;
@@ -800,6 +824,17 @@ impl Typist {
             .map_err(|e| describe(&e))
     }
 
+    /// The app shows no text, so what the engine wrote may be gone: [before], what it wrote there, still ranks the words
+    /// to come but no pair is learned with it, as after a field that cleared itself. In place of [Typist::reset], which
+    /// would lose the predictions too.
+    pub fn unseen_field(&mut self, before: &str, learning: bool) -> Result<(), String> {
+        let im = if self.english() { String::new() } else { in_host(&self.im).to_string() };
+        self.engine
+            .context(self.time(), im, Utf16::from(before), learning, true, false, None, false, false)
+            .map(|_| ())
+            .map_err(|e| describe(&e))
+    }
+
     /// The [index]th word of the offer [id] remembered; [before]: the text before the cursor, as [Typist::field]'s.
     pub fn remember(&mut self, id: i32, index: i32, before: &str) -> Result<Reply, String> {
         self.carried(RsAction::Remember { id, index, before: Utf16::from(before) })
@@ -937,11 +972,21 @@ impl Typist {
 
     /// [count] candidates of the whole list from the [from]th, fewer at its end: the expanded candidates' grid.
     pub fn candidates(&self, from: i32, count: i32) -> Result<Vec<String>, String> {
+        Ok(self.candidates_read(from, count)?.0)
+    }
+
+    /// [candidates] with their readings, as [Reply::readings].
+    pub fn candidates_read(&self, from: i32, count: i32) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
         let list = self.host.candidates(self.time(), from, count);
         // a failure here is not the next key's
         self.failures.store(self.failed(), Ordering::Relaxed);
         let list = list.map_err(|e| describe(&e))?;
-        Ok(list.into_iter().map(|c| c.text.lossy()).collect())
+        let readings = if list.iter().all(|c| c.readings.is_empty()) {
+            Vec::new()
+        } else {
+            list.iter().map(|c| c.readings.iter().map(|r| r.lossy()).collect()).collect()
+        };
+        Ok((list.into_iter().map(|c| c.text.lossy()).collect(), readings))
     }
 
     /// The [index]th candidate of the whole list, as [candidates] counts, where it still is [text].
@@ -1028,6 +1073,12 @@ impl Typist {
         self.did([opened])
     }
 
+    /// Whether learning was set aside unread since the last ask (Android's `RecordStore.KeptAside`): the user is to be
+    /// told, once.
+    pub fn take_kept_aside(&self) -> bool {
+        self.listener.kept_aside.swap(0, Ordering::Relaxed) > 0
+    }
+
     /// Unicode input open: characters by code or name; nothing happens without its data ([host::CHAR_SELECT]).
     pub fn unicode(&mut self, learning: bool) -> Result<Reply, String> {
         self.capabilities(learning)?;
@@ -1069,7 +1120,24 @@ impl Typist {
 
     // quick input lists the user's own entries while the habits are used, as Android's
     fn tell_habits(&self, on: bool) -> Result<(), String> {
-        self.host.set_quick_phrase_hooks(Vec::new(), None, on).map_err(|e| describe(&e))
+        let nine = self.nine.lock().unwrap_or_else(|p| p.into_inner()).clone();
+        self.host.set_quick_phrase_hooks(nine, None, on).map_err(|e| describe(&e))
+    }
+
+    /// 九键's 按键字母, `t9_letters` as Android stores it (2–9's letters, comma-separated; anything else a phone's): the
+    /// nine keys type by them, quick input's keys too. Not mid-word.
+    pub fn set_nine_letters(&self, text: &str) -> Result<(), String> {
+        let keys: Vec<String> = text.split(',').map(str::to_string).collect();
+        let keys = if keys.len() == 8 { keys } else { Vec::new() };
+        let nine_keys = if keys.is_empty() {
+            RsNineKeys::Named { name: "nine".into() }
+        } else {
+            RsNineKeys::Nine { groups: keys.clone() }
+        };
+        *self.nine.lock().unwrap_or_else(|p| p.into_inner()) = keys;
+        let facts = RsPlatformFacts { nine_keys, has_wubi98: self.has_wubi98() };
+        self.told([self.host.set_platform_facts(self.time(), facts)])?;
+        self.tell_habits(self.use_habits().unwrap_or(true))
     }
 
     /// Whether what it learns is kept: it holds its user directory's lock.
@@ -1208,6 +1276,26 @@ impl Typist {
         let done = self
             .engine
             .learning(self.time(), None, RsLearningOp::ClearLearned { all }, None, None)
+            .map_err(|e| describe(&e))?;
+        match done {
+            RsLearningResult::Cleared { .. } => Ok(true),
+            RsLearningResult::Failed => Err("not cleared: the record could not be written".to_string()),
+            _ => Ok(false),
+        }
+    }
+
+    /// 清掉最近: what was learned in the last ten minutes, hour or today ([span] `TenMinutes`, `Hour`, `Today`) forgotten,
+    /// as [clear_learned] answers; the user's own doings stay.
+    pub fn clear_recent(&self, span: &str) -> Result<bool, String> {
+        let span = match span {
+            "TenMinutes" => RsSpan::TenMinutes,
+            "Hour" => RsSpan::Hour,
+            "Today" => RsSpan::Today,
+            other => return Err(format!("no span {other}")),
+        };
+        let done = self
+            .engine
+            .learning(self.time(), None, RsLearningOp::ClearRecent { span }, None, None)
             .map_err(|e| describe(&e))?;
         match done {
             RsLearningResult::Cleared { .. } => Ok(true),

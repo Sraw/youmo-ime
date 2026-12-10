@@ -44,7 +44,8 @@ const INSERT_MAX: usize = 50_000;
 
 /// One write, in order: `insert` [text] at the cursor or over the selection, `delete` [count] as deleteForwardSync
 /// counts (the selection, when there is one), `delete-after` [count] after the cursor, `move` it [count] on, `select`
-/// from [count] to [to], `action` the field's Return action [count].
+/// from [count] to [to], `action` the field's Return action [count], `preview` [text] as the field's preview text,
+/// `preview-end` none left.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FieldEdit {
@@ -169,6 +170,7 @@ pub struct Editing {
     /// cursor, whatever becomes of what is typed in it.
     stepped: Option<i32>,
     inside: bool,
+    pub(crate) code: crate::field_code::FieldCode,
 }
 
 impl Default for Editing {
@@ -198,6 +200,7 @@ impl Default for Editing {
             put: None,
             stepped: None,
             inside: false,
+            code: <_>::default(),
         }
     }
 }
@@ -229,6 +232,7 @@ impl Editing {
         self.cleared.forget();
         self.owed = None;
         self.forget_pairs();
+        self.forget_code();
     }
 
     /// False before the first edit, for which the cursor is read whatever was told: that may be the last field's, late.
@@ -440,6 +444,11 @@ impl Editing {
 
     /// The field tells its selection: true where the user or the app moved it, not an edit made here.
     pub fn moved(&mut self, begin: i32, end: i32) -> bool {
+        let (begin, end) = match (begin == end).then(|| self.code_told(begin)).flatten() {
+            Some(Some(before)) => (before, before),
+            Some(None) => return false,
+            None => (begin, end),
+        };
         self.expire();
         self.since = (self.session.clock)();
         self.told = true;
@@ -554,7 +563,14 @@ impl Editing {
         let (count, units) = deletion(before, code_points);
         self.session.editor.count = count;
         self.going();
-        self.session.delete_surrounding(units, 0, false);
+        // ArkWeb deletes a character at a time and tells each place: the places on the way are predicted too, else the
+        // first is a user's move and the word typed is dropped (a field telling only the last skips them)
+        let at = self.session.selection.latest();
+        let steps = if at.is_empty() { (units - 1).min(at.start).max(0) } else { 0 };
+        for k in 1..=steps {
+            self.session.selection.predict(at.start - k, at.start - k);
+        }
+        self.session.delete_surrounding(units - steps, 0, false);
         let mut left = units as usize;
         while left > 0
             && let Some(c) = self.own.pop()
@@ -565,7 +581,9 @@ impl Editing {
 
     pub(crate) fn made(&mut self) -> Vec<FieldEdit> {
         self.back_there = false;
-        std::mem::take(&mut self.session.editor.made)
+        let mut made = std::mem::take(&mut self.session.editor.made);
+        self.code_ends(&mut made);
+        made
     }
 }
 

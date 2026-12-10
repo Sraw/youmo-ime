@@ -56,6 +56,17 @@ export default function backupTest() {
       expect(shown(after)).assertEqual(shown(app()));
     });
 
+    it('纠正错拼和按偏的键 (Fuzzy/NG_GN, on by default) is an option of its own, not a 模糊音 pair', 0, () => {
+      const typos = CARRIED.concat([carried('Fuzzy/NG_GN', 'bool', true)]);
+      const values = (local: BackupLocal) => JSON.stringify((JSON.parse(local.settingsJson) as Record<string, Object>)['values']);
+      expect(values(localOf(app(), typos)).includes('NG_GN')).assertFalse();
+      const off = new Map<string, preferences.ValueType>(app()).set('engine/Fuzzy/NG_GN', 'False');
+      expect(values(localOf(off, typos)).includes('"Fuzzy/NG_GN":false')).assertTrue();
+      const after = applied(app(), settingsChange('{"v":1,"values":{"Fuzzy/NG_GN":false,"Fuzzy/L_N":true}}', app(), typos));
+      expect(after.get('engine/Fuzzy/NG_GN')).assertEqual('False');
+      expect(after.get('fuzzy')).assertEqual('["L_N"]');
+    });
+
     it('input methods never set are unset again', 0, () => {
       const c = methodsChange(localOf(new Map<string, preferences.ValueType>(), CARRIED).inputMethodsJson);
       expect(JSON.stringify(c.removes)).assertEqual('["input_methods"]');

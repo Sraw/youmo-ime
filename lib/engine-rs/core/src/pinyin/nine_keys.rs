@@ -184,6 +184,12 @@ impl NineKeyLetters {
         })
     }
 
+    /// `t9_letters` as Android stores it: 2–9's letters, comma-separated; anything else as on a phone (Kotlin's `parse`).
+    pub fn parse(text: &str) -> Self {
+        let keys: Vec<&str> = text.split(',').collect();
+        if keys.len() == STANDARD_KEYS.len() { Self::of(&keys) } else { Self::standard().clone() }
+    }
+
     /// From [keys], 2's first, each normalized (a–z, lower case, each once, at most five); missing keys as on a
     /// phone.
     pub fn of(keys: &[&str]) -> Self {

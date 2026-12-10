@@ -1,9 +1,16 @@
 import { hapTasks, OhosHapContext, OhosPluginId } from '@ohos/hvigor-ohos-plugin';
 import { getNode, HvigorNode } from '@ohos/hvigor';
+import * as fs from 'fs';
+import * as path from 'path';
 
 // YOUMO_OHOS_UAT=1 (build-hap.sh's UAT=1): uat.py's build, whose data a command from outside clears; never a release
 const uat = process.env.YOUMO_OHOS_UAT === '1';
-if (uat && process.argv.includes('buildMode=release')) {
+const release = process.argv.includes('buildMode=release');
+// READ_PASTEBOARD is restricted: a HAP declaring it installs only under a profile that allows it (AGC's, its ACL), else
+// 9568289. A release has one; a debug build declares it only when told it is signed so (build-hap.sh's PASTEBOARD=1):
+// without it the keyboard reads the pasteboard by the system's paste button alone, as before
+const pasteboard = release || process.env.YOUMO_OHOS_PASTEBOARD === '1';
+if (uat && release) {
   throw new Error('YOUMO_OHOS_UAT is a test build\'s: not in a release (unset it)');
 }
 
@@ -12,6 +19,27 @@ node.afterNodeEvaluate((n: HvigorNode) => {
   const hap = n.getContext(OhosPluginId.OHOS_HAP_PLUGIN) as OhosHapContext;
   const profile = hap.getBuildProfileOpt();
   profile.buildOption.arkOptions.buildProfileFields.UAT = uat;
+  if (!pasteboard) {
+    const module = hap.getModuleJsonOpt();
+    module.module.requestPermissions = (module.module.requestPermissions ?? [])
+      .filter((p) => p.name !== 'ohos.permission.READ_PASTEBOARD');
+    hap.setModuleJsonOpt(module);
+  }
+  if (uat) {
+    // uat.py's web page (UatReset.uatPage) is a page of this build alone: the release's list has it not, nor its code,
+    // which only a listed page brings in. Its list is the app's and that page, made here so the two never drift apart.
+    const res = path.join(__dirname, 'build', 'uat-resources');
+    const pages = JSON.parse(fs.readFileSync(path.join(__dirname, 'src', 'main', 'resources', 'base', 'profile', 'main_pages.json'), 'utf8'));
+    pages.src.push('pages/UatWeb');
+    fs.mkdirSync(path.join(res, 'base', 'profile'), { recursive: true });
+    fs.writeFileSync(path.join(res, 'base', 'profile', 'uat_pages.json'), JSON.stringify(pages));
+    for (const target of (profile.targets ?? []).filter((t) => t.name === 'default')) {
+      target.resource = { directories: ['./src/main/resources', './build/uat-resources'] };
+    }
+    const module = hap.getModuleJsonOpt();
+    module.module.pages = '$profile:uat_pages';
+    hap.setModuleJsonOpt(module);
+  }
   hap.setBuildProfileOpt(profile);
 });
 

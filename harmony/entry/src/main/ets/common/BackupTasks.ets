@@ -49,6 +49,11 @@ function undoInfoTask(roots: BackupRoots, launch: string): BackupUndoInfo | null
 }
 
 @Concurrent
+function dropUndoTask(roots: BackupRoots): void {
+  new Backups(roots, null).dropUndo();
+}
+
+@Concurrent
 function recoverTask(roots: BackupRoots, launch: string | null): BackupPending {
   return new Backups(roots, launch).recover();
 }
@@ -147,6 +152,10 @@ export class BackupTasks {
   // the keyboard's: it tells no launch, and waits two seconds at most
   static async recoverAsKeyboard(roots: BackupRoots): Promise<BackupPending> {
     return await ran(taskpool.execute(recoverTask, roots, null)) as BackupPending;
+  }
+
+  static async dropUndoAsKeyboard(roots: BackupRoots): Promise<void> {
+    await ran(taskpool.execute(dropUndoTask, roots));
   }
 
   async abandon(): Promise<BackupPending> {

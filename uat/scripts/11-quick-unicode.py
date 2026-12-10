@@ -8,17 +8,26 @@ from uat import PKG, Blocked, case, check, BAR_BOTTOM
 
 
 def bar_label(d, s=None):
+    if d.platform != "android":
+        return d.bar_texts()
     s = s or d.screen()
     return [n.text for n in s.ime() if n.text and n.c[1] < BAR_BOTTOM]
 
 
+# the 符 key's name on the keyboards that log or label keys by name
+QUICK_KEY = {"harmony": "symbols", "ios": "symbols"}
+
+
 def quick(d):
+    if d.platform != "android":
+        d.hold_key(QUICK_KEY[d.platform])
+        return
     k = d.key_node("符")
     d.hold(k.c, 900)
     time.sleep(0.6)
 
 
-@case("QU-01")
+@case("QU-01", platforms="android,ios,harmony")
 def qu01(d):
     quick(d)
     lab = bar_label(d)
@@ -149,3 +158,38 @@ def qu30(d):
     minus, typed = d.preedit(), d.field_text()
     check(typed == "work-9" and minus.endswith("dz-"), f"点左列的 - 后框里是 {typed!r}，码行 {minus!r}")
     return f"码行 {code}，候选 {c[:3]}"
+
+
+def _hm_hold_key(d, name):
+    if not d._keys or name not in d._keys:
+        d._keys = d._key_places()
+    if name not in d._keys:
+        raise Blocked(f"鸿蒙的键盘上没有键 {name!r}")
+    x, y = d._keys[name]
+    d.hdc.sh(f"uitest uiInput longClick {x} {y}")
+    time.sleep(0.8)
+
+
+@case("QU-301", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的快速输入")
+def qu301(d):
+    d.app_page("quick-phrases")
+    d._tap_node("quick-add")
+    d.fill("quick-key", "dz")
+    d.fill("quick-content", "addr-1")
+    d._tap_node("quick-ok")
+    d.back_to_field()
+    _hm_hold_key(d, "numbers")
+    d._keys = None
+    d.type("degree")
+    c = d.cands(want="°")
+    check(any(t.split(" ", 1)[0] == "°" for t in c), f"Unicode 打 degree 后候选 {c[:5]}")
+    d.pick("°")
+    check(d.field_text() == "°", f"点「°」后框里是 {d.field_text()!r}")
+    _hm_hold_key(d, "symbols")
+    d.type("dz")
+    c = d.cands(want="addr-1")
+    check(any("addr-1" in t for t in c), f"快速输入打 dz 后候选 {c[:5]}")
+    d.pick(next(t for t in c if "addr-1" in t))
+    check(d.field_text() == "°addr-1", f"点 addr-1 后框里是 {d.field_text()!r}")
+    return f"Unicode 候选 {c[:3]}"
+

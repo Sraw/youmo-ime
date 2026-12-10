@@ -4,7 +4,7 @@ import { Settings } from '../main/ets/common/Settings';
 import {
   ADDED, BLOCKED, DEMOTED, ImportBatch, ITEM_LISTS, itemDetail, itemRemoval, ItemRow, LEARNED, listsOf, ListsRead, listStatus, NO_PREDICT, PINS,
   TABLE_BLOCKS, opsMissed, opsOf, opsToDo, queued, removalAsked, resultSaid, wordDetail, WordLists, WordOp, WordRow,
-  WORD_OPS, WORD_RESULTS, WORDS, WORDS_ANSWERED, WORDS_DONE, WordDoors, WordMail, WordPut, wordsAnswer, wordsAnswerPut, wordsFound
+  WORD_OPS, WORD_RESULTS, WORDS, WORDS_ANSWERED, WORDS_DONE, WordDoors, EnglishRow, englishDetail, englishFound, WordMail, WordPut, wordsAnswer, wordsAnswerPut, wordsFound
 } from '../main/ets/common/Words';
 
 // an engine's word doors that note what was asked of them
@@ -46,6 +46,27 @@ class Doors implements WordDoors {
     this.calls.push(`drop:${batch.id}`);
     return batch.left;
   }
+  englishWords(): EnglishRow[] {
+    return [];
+  }
+  addEnglishWord(text: string): boolean {
+    this.calls.push(`add_english:${text}`);
+    return text !== '你';
+  }
+  forgetEnglishWords(texts: string[]): void {
+    this.calls.push(`forget_english:${texts.join()}`);
+  }
+  restoreEnglishCorrection(texts: string[]): void {
+    this.calls.push(`restore_english:${texts.join()}`);
+  }
+  resetTableOrder(im: string): boolean {
+    this.calls.push(`reset_table:${im}`);
+    return true;
+  }
+}
+
+function w(text: string, count: number, kept: boolean): EnglishRow {
+  return { text: text, count: count, neverCorrected: kept, added: false };
 }
 
 function item(text: string, form: string, scheme: string): ItemRow {
@@ -289,6 +310,32 @@ export default function wordsTest() {
       expect(valueOf(w, WORDS_DONE)).assertEqual(3);
       // a broken entry in the queue does not stop the rest
       expect(opsOf('[null, {"id": "x"}, {"id": 4, "op": "add"}]').map((o: WordOp) => o.id).join()).assertEqual('4');
+    });
+
+    it('englishWordsAndATablesOrderGoThroughTheMailbox', 0, () => {
+      const d = new Doors();
+      const forget = opOf(3, '', '', 'forget_english');
+      forget.english = [{ text: 'zork', count: 1, neverCorrected: false, added: false }];
+      const ops = [opOf(1, '', 'youmo', 'add_english'), opOf(2, '', '你', 'add_english'), forget,
+        opOf(4, '', 'youmo', 'restore_english'), opOf(5, 'engine-wubi', '', 'reset_table')];
+      const w = wordsAnswer(d, mail(ops, 0, 'a', ''), 1);
+      expect(d.calls.join('|'))
+        .assertEqual('add_english:youmo|add_english:你|forget_english:zork|restore_english:youmo|reset_table:engine-wubi');
+      const results = valueOf(w, WORD_RESULTS) as string;
+      expect(JSON.stringify(JSON.parse(results)))
+        .assertEqual('{"1":"put:","2":"not_english","3":"removed:1","4":"done","5":"done"}');
+      expect(opsMissed(ops, 5, results).join('|')).assertEqual('「你」只能是字母，中间可以有撇号或连字符');
+      expect(listsOf(valueOf(w, WORDS) as string).english.length).assertEqual(0);
+      expect(listsOf('{"at":3}').english.length).assertEqual(0);
+    });
+
+    it('englishWordsSayAndSearchAsAndroidsDo', 0, () => {
+      expect(englishDetail(w('dont', 2.6, false))).assertEqual('打过 3 次');
+      expect(englishDetail(w('dont', 0, false))).assertEqual('打过 1 次');
+      expect(englishDetail(w('youmo', 5, true))).assertEqual('不再自动改');
+      const rows = [w('undo', 1, false), w("don't", 1, false), w('do', 1, false)];
+      expect(englishFound(rows, 'do').map((r: EnglishRow) => r.text).join()).assertEqual("don't,do,undo");
+      expect(englishFound(rows, ' ').length).assertEqual(3);
     });
   });
 }

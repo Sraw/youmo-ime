@@ -660,6 +660,30 @@ class Driver:
     def step(self, name):
         self._step = name
 
+    # what Android's cases do with the screen, for the other platforms' drivers
+
+    def long_pick(self, which):
+        """the candidate [which] held: its menu's lines"""
+        self._cannot(f"长按候选 {which!r}")
+
+    def menu_tap(self, label):
+        self._cannot(f"点菜单的「{label}」")
+
+    def tap_key_at(self, key, fx, fy):
+        """[key] tapped at (fx, fy) of its box, 0 its left or top edge and 1 its right or bottom"""
+        self._cannot(f"点在 {key} 键的 ({fx}, {fy})")
+
+    def hold_key(self, key, ms=900):
+        self._cannot(f"长按 {key} 键")
+
+    def bar_texts(self):
+        """the texts on the candidate bar, whatever it shows"""
+        self._cannot("读栏上的字")
+
+    def menu_texts(self):
+        """the lines of the menu open on the keyboard"""
+        self._cannot("读键盘上的菜单")
+
 
 class Device(Driver):
     platform, NAME = "android", "Android"
@@ -1847,7 +1871,12 @@ class IosLoop:
 # the iOS keyboard's keys by accessibility id: key-<this>; a character or step name not here is its own
 IOS_KEYS = {" ": "space", ",": "comma", ".": "period", "bksp": "backspace"}
 # the baselines the iOS keyboard has, as the app's launch arguments (its only input method is pinyin)
-IOS_BASES = {"B0": []}
+# the field as the Android page's 普通文本: no capital at a sentence's start
+IOS_BASES = {b: ["-pinyinKeyboard", keyboard, "-inputMethods", methods, "-engineOptions", "", "-fieldCaps", "never"] for b, keyboard, methods in (
+    ("B0", "Full", "engine-pinyin,keyboard-us"), ("B0-九键", "NineKeys", "engine-pinyin,keyboard-us"),
+    ("B0-英文", "Full", "keyboard-us,engine-pinyin"), ("B0-五笔", "Full", "engine-wubi,engine-pinyin,keyboard-us"),
+    ("B0-双拼", "Full", "engine-shuangpin,engine-pinyin,keyboard-us"),
+    ("B0-笔画", "Full", "engine-stroke,engine-pinyin,keyboard-us"))}
 IOS_BUNDLE = "io.github.sraw.youmo"
 
 
@@ -1870,8 +1899,9 @@ class IosDriver(Driver):
         self._do(what, "tap", id=f"key-{IOS_KEYS.get(id, id)}")
 
     def type(self, keys, after=None):
-        for ch in keys:
-            self._tap(ch, f"点键 {keys!r}")
+        # one command for the word: a command a key, slow under load, left more than the keyboard's UNHEARD_MS (1.5 s)
+        # between letters, and each letter was taken for a word of its own
+        self._do(f"点键 {keys!r}", "taps", ids=[f"key-{IOS_KEYS.get(ch, ch)}" for ch in keys])
         if after:
             time.sleep(after)
 
@@ -1936,9 +1966,12 @@ class IosDriver(Driver):
         if not self.loop:
             self._cannot("截图")
         from PIL import Image
-        png = subprocess.run(["xcrun", "simctl", "io", self.udid, "screenshot", "--type=png", "-"],
-                             capture_output=True, check=True).stdout
-        im = Image.open(io.BytesIO(png)).convert("RGB")
+        # to a file: simctl's "-" for stdout gives nothing on this Xcode
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "shot.png")
+            subprocess.run(["xcrun", "simctl", "io", self.udid, "screenshot", "--type=png", out],
+                           capture_output=True, check=True)
+            im = Image.open(out).convert("RGB")
         im = im.resize((360, max(1, int(im.height * 360 / im.width))))
         if self.run:
             self.run.add_shot(self.case, im, note)
@@ -1958,6 +1991,39 @@ class IosDriver(Driver):
         self._do("重开 App", "terminate")
         self.forget_learned()
         self._do("重开 App", "launch", args=IOS_BASES[base], timeout=240)
+
+    def long_pick(self, which):
+        c = self._bar()
+        i = next((i for i, t in enumerate(c) if t == which or t.split(" ", 1)[0] == which), None)
+        if i is None:
+            raise Fail(f"没有候选 {which!r}：{c}")
+        self._do(f"长按候选 {which!r}", "hold", id=f"cand-{i}")
+        time.sleep(0.5)
+        return [label for _, label in self._menu()]
+
+    def menu_texts(self):
+        return [label for _, label in self._menu()]
+
+    def _menu(self):
+        return [(id, label) for id, label in (self._do("读菜单", "list", prefix="menu-") or [])]
+
+    def menu_tap(self, label):
+        lines = self._menu()
+        id = next((id for id, l in lines if l == label or id == f"menu-{label}"), None)
+        if id is None:
+            raise Fail(f"菜单里没有「{label}」：{[l for _, l in lines]}")
+        self._do(f"点菜单的「{label}」", "tap", id=id)
+        time.sleep(0.6)
+
+    def tap_key_at(self, key, fx, fy):
+        self._do(f"点在 {key} 键的 ({fx}, {fy})", "tapAt", id=f"key-{IOS_KEYS.get(key, key)}", x=fx, y=fy)
+
+    def hold_key(self, key, ms=900):
+        self._do(f"长按 {key} 键", "hold", id=f"key-{IOS_KEYS.get(key, key)}", secs=ms / 1000)
+        time.sleep(0.6)
+
+    def bar_texts(self):
+        return [label for _, label in (self._do("读栏", "list", prefix="bar-") or [])] + self._bar() + [self.preedit()]
 
     def forget_learned(self):
         """the engine's learned words (the App Group's engine/) gone, the keyboard process stopped so it reads anew"""
@@ -1982,7 +2048,17 @@ HARMONY_KEYS = {" ": "space", ",": "comma", ".": "period", "bksp": "backspace"}
 HARMONY_BASES = {"B0": (None, 0), "B0-英文": (None, 1), "B0-双拼": ("engine-shuangpin", 2), "B0-五笔": ("engine-wubi", 2),
                  "B0-仓颉": ("engine-cangjie", 2), "B0-自然码": ("engine-ziranma", 2), "B0-二笔": ("engine-erbi", 2),
                  "B0-五笔拼音": ("engine-wubipinyin", 2), "B0-笔画": ("engine-stroke", 2)}
-HARMONY_FIELDS = {"text": "try-lines", "url": "try-url"}
+# baselines that are B0 with 拼音's 键盘 chosen on the settings page
+HARMONY_PINYIN_KEYBOARDS = {"B0-九键": "九键"}
+HARMONY_BASES.update({b: HARMONY_BASES["B0"] for b in HARMONY_PINYIN_KEYBOARDS})
+HARMONY_FIELDS = {"text": "try-lines", "url": "try-url", "email": "try-email"}
+# emu-keyboard.sh's names as @ohos.multimodalInput.keyCode's (letters and digits as themselves)
+HARMONY_HARD_KEYS = {"ESC": 2070, "MINUS": 2057, "EQUAL": 2058, "BACKSPACE": 2055, "TAB": 2049, "ENTER": 2054,
+                     "CTRL": 2072, "RCTRL": 2073, "SHIFT": 2047, "RSHIFT": 2048, "ALT": 2045, "RALT": 2046,
+                     "META": 2076, "SPACE": 2050, "CAPS": 2074, "COMMA": 2043, "DOT": 2044, "SLASH": 2064,
+                     "SEMI": 2062, "APOS": 2063, "GRAVE": 2056, "LBRACE": 2059, "RBRACE": 2060, "BSLASH": 2061,
+                     "HOME": 2081, "END": 2082, "UP": 2012, "DOWN": 2013, "LEFT": 2014, "RIGHT": 2015,
+                     "PGUP": 2068, "PGDN": 2069, "PAGEUP": 2068, "PAGEDOWN": 2069, "DEL": 2071}
 # the text pack the driver imports where the app has none: HARMONY_TEXT_PACK, else the build's newest
 HARMONY_STORAGE = "/storage/media/100/local/files/Docs"
 HARMONY_DOWNLOAD = f"{HARMONY_STORAGE}/Download"
@@ -2018,15 +2094,30 @@ class HdcShell:
 
 
 def _layout_nodes(node, prefix):
-    """{id: attributes} of the layout's nodes whose id starts with prefix"""
+    """{id: attributes} of the layout's nodes whose id starts with prefix; one of no text of its own (a candidate drawn a
+    character at a time under its readings) reads as the texts inside its bounds"""
     out, stack = {}, [node]
     while stack:
         n = stack.pop()
         a = n.get("attributes", {})
         if str(a.get("id", "")).startswith(prefix) and a.get("bounds"):
+            if not a.get("text") and n.get("children"):
+                a = dict(a, text="".join(t for t in _inside(n, a["bounds"])))
             out.setdefault(a["id"], a)
         stack.extend(n.get("children", []))
     return out
+
+
+def _inside(node, bounds):
+    x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", bounds))
+    for c in node.get("children", []):
+        a = c.get("attributes", {})
+        b = list(map(int, re.findall(r"-?\d+", a.get("bounds", "")))) or [x1 - 1] * 4
+        # zhuyin's readings stand inside, beside each character
+        zhuyin = all("\u3105" <= ch <= "\u312f" or ch in "ˊˇˋ˙⋮" for ch in a.get("text", "-"))
+        if a.get("text") and not zhuyin and x1 <= b[0] and b[2] <= x2 and y1 <= b[1] and b[3] <= y2:
+            yield a["text"]
+        yield from _inside(c, bounds)
 
 
 def _layout_text(node, text, but=None):
@@ -2090,6 +2181,7 @@ class HarmonyDriver(Driver):
         if not keys or not canvas:
             return {}
         x0, y0 = map(int, re.findall(r"-?\d+", canvas["bounds"])[:2])
+        self._boxes = {k: (x0 + l, y0 + t, x0 + r, y0 + b) for k, (l, t, r, b) in keys.items()}
         return {k: (x0 + (l + r) // 2, y0 + (t + b) // 2) for k, (l, t, r, b) in keys.items()}
 
     def _tap(self, key, what):
@@ -2229,6 +2321,8 @@ class HarmonyDriver(Driver):
         self._set_methods(["engine-pinyin", "keyboard-us"] + ([added] if added else []))
         self._come_up()
         self.press("lang", HARMONY_BASES[base][1], after=0.5)
+        if base in HARMONY_PINYIN_KEYBOARDS:
+            self.choose_keyboard("pinyin", HARMONY_PINYIN_KEYBOARDS[base])
 
     def _come_up(self):
         self.open_field("text")
@@ -2255,7 +2349,9 @@ class HarmonyDriver(Driver):
         self._need("写设置")
         for key, value in values.items():
             self.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}; hilog -r")
-            self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE} --ps uat set --ps key {key} --ps value {urllib.parse.quote(value, safe='')}")
+            typed = " --ps type bool" if isinstance(value, bool) else " --ps type int" if isinstance(value, int) else ""
+            text = str(value).lower() if isinstance(value, bool) else str(value)
+            self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE} --ps uat set --ps key {key} --ps value {urllib.parse.quote(text, safe='')}{typed}")
             end = time.time() + 15
             while "youmo: uat: set" not in self.hdc.sh("hilog -x -D 0x5970 | grep 'youmo: uat'"):
                 if time.time() >= end:
@@ -2350,6 +2446,63 @@ class HarmonyDriver(Driver):
         self.hdc.sh(f"uinput -T -m {x} {y} {x} {y - up} 100; uinput -T {taps}")
         time.sleep(1.5)
 
+    def kb(self, verb, *args):
+        """a hardware keyboard's keys, as Device.kb (uat/tools/emu-keyboard.sh's verbs and names), by uinput -K"""
+        self._need("按实体键盘")
+        code = lambda k: HARMONY_HARD_KEYS[k] if k in HARMONY_HARD_KEYS else (
+            2017 + ord(k.lower()) - ord("a") if len(k) == 1 and k.isalpha() else
+            2000 + int(k) if len(k) == 1 and k.isdigit() else None)
+        marks = {" ": "SPACE", "-": "MINUS", "=": "EQUAL", ",": "COMMA", ".": "DOT", "/": "SLASH", ";": "SEMI",
+                 "'": "APOS"}
+        names = [marks.get(ch, ch) for ch in args[0]] if verb == "type" else list(args)
+        codes = [code(k) for k in names]
+        if None in codes:
+            raise Blocked(f"鸿蒙的实体键盘没有键 {names[codes.index(None)]!r}")
+        if verb == "combo":
+            downs = " ".join(f"-d {c}" for c in codes)
+            ups = " ".join(f"-u {c}" for c in reversed(codes))
+            self.hdc.sh(f"uinput -K {downs} {ups}")
+        else:
+            self.hdc.sh("; ".join(f"uinput -K -d {c} -u {c}" for c in codes))
+
+    def hard_window(self):
+        """the hardware keyboard's window, by its keyboard icon (None: not up), and whether the touch keyboard is"""
+        layout = self.hdc.layout()
+        return self._node("hw-keyboard", layout), self._node("keyboard", layout) is not None
+
+    def hard_icon(self):
+        """the window's keyboard icon tapped"""
+        self._tap_node("hw-keyboard")
+        time.sleep(1.0)
+
+    def long_pick(self, which):
+        bar = [t for t, _ in self._bar()]
+        i = next((i for i, t in enumerate(bar) if t == which or t.split(" ", 1)[0] == which), None)
+        if i is None:
+            raise Fail(f"没有候选 {which!r}：{bar}")
+        return list(self.hold(i + 1))
+
+    def tap_key_at(self, key, fx, fy):
+        id = HARMONY_KEYS.get(key, key)
+        self._keys = self._key_places()
+        if id not in self._keys:
+            raise Blocked(f"鸿蒙的键盘上没有键 {id!r}")
+        l, t, r, b = self._boxes[id]
+        self._click(int(l + (r - l) * fx), int(t + (b - t) * fy))
+
+    def hold_key(self, key, ms=900):
+        id = HARMONY_KEYS.get(key, key)
+        self._keys = self._key_places()
+        if id not in self._keys:
+            raise Blocked(f"鸿蒙的键盘上没有键 {id!r}")
+        self.keep(id, ms)
+
+    def bar_texts(self):
+        return [t for t in _layout_texts(self.hdc.layout()) if t]
+
+    def menu_texts(self):
+        return list(self.menu_lines())
+
     def keep(self, key, ms):
         """a finger kept on the key"""
         self._need("按住")
@@ -2437,6 +2590,41 @@ class HarmonyDriver(Driver):
             self.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
             time.sleep(0.6)
         self._tap_node(f"settings-{row}")
+
+    def hard_settings(self, **chosen):
+        """设置 → 实体键盘: a list's option chosen by its name (window, orientation, page_size), a switch turned (shortcuts),
+        the font size dragged to its end (font="max"); then the field again"""
+        self._need("实体键盘设置页")
+        self.app_page("hardware")
+        for key, value in chosen.items():
+            id = "hard-" + key.replace("_", "-")
+            node = self._node(id)
+            if not node:
+                raise Blocked(f"鸿蒙的实体键盘设置页上没有 {id}")
+            if isinstance(value, bool):
+                if node.get("checked") != str(value).lower():
+                    self._tap_node(id)
+            elif key == "font":
+                x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", node["bounds"]))
+                y = (y1 + y2) // 2
+                self.hdc.sh(f"uitest uiInput swipe {x1 + 10} {y} {x2 + 40} {y} 600")
+                time.sleep(0.8)
+            else:
+                self._tap_node(id)
+                # the menu's option is laid out after the list's own text of the same words
+                options = []
+                stack = [self.hdc.layout()]
+                while stack:
+                    n = stack.pop()
+                    a = n.get("attributes", {})
+                    if a.get("text") == value and a.get("bounds") and a.get("id") != id:
+                        options.append(a)
+                    stack.extend(reversed(n.get("children", [])))
+                if not options:
+                    raise Blocked(f"鸿蒙的实体键盘设置页上没有「{value}」")
+                self._click(*_middle(options[-1]["bounds"]))
+                time.sleep(0.8)
+        self.back_to_field()
 
     def back_to_field(self):
         """from a page of 设置 to the home page's field"""
@@ -2849,6 +3037,15 @@ PINYIN_KEYBOARDS = {"B0-14键": "14 键", "B0-拼音18键": "18 键", "B0-九键
 def block_candidate(d, which, note):
     """long-press the candidate which, shoot the menu, then 屏蔽 and its confirmation (a row of its
     own); returns the menu's texts, then the confirmation's"""
+    if d.platform != "android":
+        menu = d.long_pick(which)
+        d.shot("full", note)
+        check("屏蔽" in menu, f"长按「{which}」的菜单里没有屏蔽：{menu[:12]}")
+        d.menu_tap("屏蔽")
+        confirm = d.menu_texts()
+        d.menu_tap("确定屏蔽")
+        time.sleep(0.8)
+        return menu + confirm
     menu = d.long_pick(which)
     d.shot("full", note)
     check("屏蔽" in menu, f"长按「{which}」的菜单里没有屏蔽：{[t for t in menu if len(t) < 12][:12]}")
@@ -3228,6 +3425,12 @@ def keys_at(d, keys, at, after=0.6):
     or (fx, fy) within its bounds (0 left or top edge, 1 right or bottom), a finger off the middle"""
     if len(at) != len(keys):
         raise ValueError(f"at {at} for {keys}")
+    if d.platform != "android":
+        for ch, place in zip(keys, at):
+            d.type(ch) if place is None else d.tap_key_at(ch, *place)
+            time.sleep(0.3)
+        time.sleep(after)
+        return
     k = d.keys(refresh=True)
     s = d.screen()
     pts = []
@@ -4848,8 +5051,15 @@ def not_neutral(c):
                     except TypeError:
                         why.append(f"{d}.{p.attr}'s arguments")
             else:
+                func = p.func if isinstance(p, ast.Call) and n in p.args else None
+                if (getattr(func, "id", None) or getattr(func, "attr", None)) in NEUTRAL_HELPERS:
+                    continue
                 why.append(f"{d} handed on")
     return list(dict.fromkeys(why))
+
+
+# helpers that take the driver and go by d.platform themselves, each platform's steps in its own branch
+NEUTRAL_HELPERS = {"t9", "latin_mix", "block_candidate", "keys_at", "quick", "bar_label", "words_ready", "stroke_keys"}
 
 
 def platform_problems(cases):

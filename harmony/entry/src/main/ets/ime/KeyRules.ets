@@ -29,9 +29,14 @@ export function extraKey(keys: string, corners: string[], labelled: boolean): st
   return EXTRA_KEYS.find((k: string[]) => keys.includes(k[0]) && (labelled || !corners.includes(k[0])))?.[1];
 }
 
+/** The env's marks as KeyResolving makes them (env_json's names). */
 export interface Marks {
   shortcuts: Record<string, Record<string, string>>;
+  upAt?: string;
+  downAt?: string;
   charShortcuts?: boolean;
+  upOn?: boolean;
+  downOn?: boolean;
   firstUp?: boolean;
   user?: string[];
 }
@@ -40,29 +45,6 @@ export interface Marks {
 export function clockOf(d: Date): number {
   return [d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()]
     .reduce((n: number, part: number) => n * 100 + part, d.getFullYear());
-}
-
-/** The keys' corners where a table's names or roots are on them: the letter itself; [all] its roots: no other mark. */
-export function labelledMarks(marks: Marks, all: boolean): Marks {
-  const shortcuts: Record<string, Record<string, string>> = {};
-  Object.keys(marks.shortcuts).forEach((name: string) => {
-    const letter = /^full\/([a-z]):/.exec(name);
-    const mark = marks.shortcuts[name];
-    const first: Record<string, string> = { 'symbol': letter?.[1] ?? '' };
-    shortcuts[name] = letter !== null && mark['symbol'] !== undefined ? first : mark;
-  });
-  return { shortcuts: shortcuts, charShortcuts: !all, firstUp: marks.firstUp, user: marks.user };
-}
-
-/** No mark for a way that is off: its swipe does nothing. */
-export function marksOfWays(marks: Marks, up: boolean, down: boolean): Marks {
-  const shortcuts: Record<string, Record<string, string>> = {};
-  const none: Record<string, string> = {};
-  Object.keys(marks.shortcuts).forEach((name: string) => {
-    const off = (name.endsWith(':up') && !up) || (name.endsWith(':down') && !down);
-    shortcuts[name] = off ? none : marks.shortcuts[name];
-  });
-  return { shortcuts: shortcuts, charShortcuts: marks.charShortcuts, firstUp: marks.firstUp, user: marks.user };
 }
 
 /**
@@ -208,22 +190,6 @@ const MOST_ITEMS = 64;
 
 export function listShown(items: string[]): string[] {
   return items.slice(0, MOST_ITEMS);
-}
-
-// ScrollDefaults' built-in lists of a `scroll` slot, top to bottom: the number pad's, and those a user's layout may name
-const NUMBER_SIDE: string[] = ['+', '-', '*', '/', '%', ',', ':', '(', ')', '#'];
-// ScrollDefaults' nine side list, the idle nine keys' marks (typed through the engine, which maps them)
-export const NINE_SIDE: string[] = [',', '.', '?', '!', '…', '、', ':', '~', '@'];
-const SCROLL_LISTS: Map<string, string[]> = new Map([
-  ['number', NUMBER_SIDE], ['phone', NUMBER_SIDE], ['datetime', NUMBER_SIDE], ['nine', NINE_SIDE],
-  ['nine-english', [',', '.', '?', '!', '\'', '-', ':', ';', '@']],
-  ['url', ['/', '.', '.com', ':', '-', '_', '?', '=', '&', '#', '.cn', '.net', '.org']],
-  ['email', ['@', '.', '.com', '-', '_', '+', '.cn', '.net', '.org']]
-]);
-
-/** scroll_lists::shown: an address's or an email's field has its own list, whatever the layout names. */
-export function scrollList(list: string | undefined, field: string): string[] {
-  return SCROLL_LISTS.get(field === 'url' || field === 'email' ? field : list ?? 'nine') ?? [];
 }
 
 export class ReturnFace {

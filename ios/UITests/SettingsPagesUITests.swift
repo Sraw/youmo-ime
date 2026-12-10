@@ -1,0 +1,138 @@
+import XCTest
+
+/// The pages of 按键, 声音与振动, 剪贴板与表情, 外观's 大小与样式 and 工具栏按钮, and the fields iOS gives only a keyboard
+/// that types ASCII.
+extension TypingUITests {
+    private func row(_ id: String) -> XCUIElement { app.descendants(matching: .any)["setting-\(id)"].firstMatch }
+
+    /// [id]'s list opened and [name] taken; back on its page, the row says it.
+    private func choose(_ id: String, _ name: String, says: String? = nil) {
+        open("setting-\(id)")
+        let option = app.buttons[name].firstMatch
+        XCTAssertTrue(option.waitForExistence(timeout: 5), "\(id): no \(name)\n\(app.debugDescription)")
+        option.tap()
+        if app.buttons[name].firstMatch.waitForExistence(timeout: 1), !row(id).exists { back() }
+        rowSays(id, says ?? name)
+    }
+
+    /// A list row's choice is its value, not in its label.
+    private func rowSays(_ id: String, _ text: String) {
+        let said = { "\(self.row(id).label) \(self.row(id).value as? String ?? "")" }
+        for _ in 0..<10 where !said().contains(text) { usleep(500_000) }
+        XCTAssertTrue(said().contains(text), "\(id): no \(text): \(row(id).exists ? said() : "not there")")
+    }
+
+    /// Our keyboard comes in an email, a URL and an ASCII field, and types there.
+    func testAsciiFields() {
+        launch(["-nativeFields", "YES"])
+        for id in ["emailField", "urlField", "asciiField"] {
+            let f = app.textFields[id]
+            for _ in 0..<4 where !(f.waitForExistence(timeout: 1) && f.isHittable) { app.swipeUp() }
+            f.tap()
+            for _ in 0..<4 where !app.buttons["key-space"].waitForExistence(timeout: 3) {
+                ["Next keyboard", "下一个键盘"].map { app.buttons[$0] }.first { $0.exists }?.tap()
+            }
+            XCTAssertTrue(app.buttons["key-space"].exists, "\(id): not our keyboard\n\(app.debugDescription)")
+            app.buttons["key-space"].tap()
+            XCTAssertEqual(f.value as? String, " ", id)
+            step("90-\(id)")
+        }
+    }
+
+    /// 工具栏按钮: 快速输入 shown is on the bar at the next showing, 恢复默认 hides it again; 按键's rows are there.
+    func testToolbarPage() {
+        launch()
+        open("settings-keys")
+        for id in ["popup_on_key_press", "letter_case", "keyboard_long_press_delay_level", "swipe_up", "swipe_down", "space_swipe_move_cursor"] {
+            XCTAssertTrue(row(id).waitForExistence(timeout: 5), id)
+        }
+        choose("keyboard_long_press_delay_level", "长")
+        open("setting-toolbar_buttons")
+        XCTAssertTrue(app.staticTexts["以下一直显示在栏的右边"].waitForExistence(timeout: 5))
+        turn("toolbar-shown-quick_input", true)
+        step("91-toolbar-page")
+        back()
+        back()
+        typeAgain()
+        if !app.buttons["bar-more"].waitForExistence(timeout: 3), app.buttons["bar-menu"].exists { app.buttons["bar-menu"].tap() }
+        XCTAssertTrue(app.buttons["bar-quick_input"].waitForExistence(timeout: 5), app.debugDescription)
+        step("92-toolbar-quick")
+        open("settings-keys")
+        open("setting-toolbar_buttons")
+        open("toolbar-default")
+        XCTAssertEqual(app.switches["toolbar-shown-quick_input"].value as? String, "0")
+        back()
+        choose("keyboard_long_press_delay_level", "中")
+        back()
+    }
+
+    /// 声音与振动's strength greyed while vibration is off; 剪贴板与表情's skin tone; 通用输入's 在键上划 showing its
+    /// sensitivity only for 笔画筛选; 候选词注音.
+    func testSoundAndSharedPages() {
+        launch()
+        open("settings-sound")
+        choose("vibration_strength_level", "强")
+        choose("haptic_on_keypress", "禁用")
+        XCTAssertFalse(row("vibration_strength_level").isEnabled, "greyed while it does not vibrate")
+        step("93-sound")
+        choose("haptic_on_keypress", "跟随系统设置")
+        choose("vibration_strength_level", "系统默认")
+        back()
+        open("settings-clipboard")
+        // the row's value spells the tone apart from its swatch
+        choose("default_emoji_skin_tone", "🏽 中等肤色 (Type-4)", says: "Type-4")
+        XCTAssertTrue(row("clipboardPage").exists)
+        step("94-clipboard-emoji")
+        choose("default_emoji_skin_tone", "无")
+        back()
+        open("settings-shared")
+        XCTAssertFalse(row("stroke_lift").exists, "hidden but for 笔画筛选")
+        choose("key_drawing", "笔画筛选")
+        XCTAssertTrue(row("stroke_lift").waitForExistence(timeout: 5))
+        XCTAssertTrue(row("StrokeSingles").exists)
+        step("95-key-drawing")
+        choose("key_drawing", "关")
+        XCTAssertFalse(row("stroke_lift").waitForExistence(timeout: 2))
+        choose("CandidateReading", "拼音")
+        choose("CandidateReading", "关闭")
+        back()
+        open("inputMethods")
+        open("method-engine-pinyin")
+        XCTAssertFalse(app.staticTexts["连按选字母"].exists, "the nine keys' alone")
+        open("setting-pinyin_keyboard")
+        app.buttons["九键"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["连按选字母"].waitForExistence(timeout: 5), "九键's section")
+        step("98-nine-keys")
+        open("setting-pinyin_keyboard")
+        app.buttons["全键盘"].firstMatch.tap()
+        back()
+        back()
+    }
+
+    /// 大小与样式: the levels kept as picked and back to 跟随主题; 输入框里 asked first.
+    func testLookPage() {
+        launch()
+        open("themes")
+        open("settings-look")
+        rowSays("keyboard_height_level", "跟随主题")
+        choose("keyboard_height_level", "很高")
+        choose("keyboard_side_padding_level", "窄")
+        choose("keyboard_bottom_padding_level", "多")
+        choose("key_radius_choice", "大圆角")
+        open("setting-code_row_style")
+        app.buttons["输入框里（实验性）"].firstMatch.tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5), "asked first")
+        step("96-in-field")
+        app.alerts.buttons["取消"].tap()
+        if !row("code_row_style").exists { back() }
+        rowSays("code_row_style", "浮在键盘上方")
+        step("97-look")
+        back()
+        open("settings-look")
+        rowSays("keyboard_height_level", "很高")
+        for id in ["keyboard_height_level", "keyboard_side_padding_level", "keyboard_bottom_padding_level"] { choose(id, "跟随主题") }
+        choose("key_radius_choice", "跟随主题")
+        back()
+        back()
+    }
+}

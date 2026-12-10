@@ -24,6 +24,7 @@
 
 use std::collections::VecDeque;
 use unicode_segmentation::UnicodeSegmentation;
+use youmo_board::auto_pairs::mark_of;
 use youmo_board::context::{Context, ContextCaret};
 use youmo_board::editor::Editor;
 use youmo_board::session::EditingSession;
@@ -31,6 +32,8 @@ use youmo_board::text::length_of_last;
 
 #[cfg(test)]
 mod fake_field;
+#[cfg(test)]
+mod pairs;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
@@ -61,6 +64,8 @@ pub enum Write {
     /// The selection, or the one character before the cursor (an emoji sequence whole; in some scripts perhaps only its
     /// last mark, which the app then tells).
     Delete,
+    /// The cursor on by so many UTF-16 units, back where less than 0: into a pair, or over its closer.
+    Move(i32),
 }
 
 /// How the keyboard comes to look at the field.
@@ -85,13 +90,16 @@ pub enum Told {
 }
 
 /// Whether to ask the engine.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Ready {
     Go,
     /// Only once it is reset: what it knows of the text before the cursor is not there, or not surely.
     Reset,
     /// Not at all, and nothing changes: the pick would delete what it may not.
     Not,
+    /// The app shows no text: the engine goes on with [Typist::unseen_field] over what it wrote, here, in place of a
+    /// reset, which would lose the predictions too.
+    Unseen(String),
 }
 
 /// What an input method may delete to answer.
@@ -165,10 +173,21 @@ impl Editor for Writes {
         true
     }
 
-    /// One character before the cursor ([Editing::delete] gives them one by one).
-    fn delete_surrounding_text(&mut self, before: i32, _: i32, _: bool) {
-        self.made.push(Write::Delete);
-        self.field.delete_surrounding_text(before, 0, false);
+    /// One character before the cursor ([Editing::delete] gives them one by one), or an empty pair's closer after it,
+    /// which the proxy, having no deletion forward, takes by a step over it and a deletion.
+    fn delete_surrounding_text(&mut self, before: i32, after: i32, in_code_points: bool) {
+        if after > 0 {
+            let next = self.field.text_after_cursor(2).unwrap_or_default();
+            let n = youmo_board::text::code_points(&next).next().map_or(0, |c| if c > 0xffff { 2 } else { 1 });
+            if n == 0 {
+                return;
+            }
+            self.made.extend([Write::Move(n as i32), Write::Delete]);
+            self.field.delete_surrounding_text(0, after, in_code_points);
+        } else {
+            self.made.push(Write::Delete);
+            self.field.delete_surrounding_text(before, 0, false);
+        }
         self.field.take_edits();
     }
 
@@ -180,10 +199,19 @@ impl Editor for Writes {
         self.field.text_after_cursor(length)
     }
 
-    // what is typed is shown on the bar, never composed in the field, and nothing here selects yet
+    // what is typed is shown on the bar, never composed in the field
     fn set_composing_text(&mut self, _: &[u16], _: i32) {}
 
-    fn set_selection(&mut self, _: i32, _: i32) {}
+    /// Only a cursor's move, as pairs make: nothing here selects.
+    fn set_selection(&mut self, start: i32, end: i32) {
+        let at = self.field.text_before_cursor(i32::MAX).map_or(0, |b| b.len() as i32);
+        if start != end || start == at {
+            return;
+        }
+        self.made.push(Write::Move(start - at));
+        self.field.set_selection(start, end);
+        self.field.take_edits();
+    }
 
     fn finish_composing_text(&mut self) {}
 
@@ -303,6 +331,10 @@ pub struct Editing {
     showed: bool,
     /// When the app told that the field with [Editing::word] is empty.
     gone_at: Option<i64>,
+    /// 括号成对输入 here.
+    pairing: bool,
+    /// The end of the next [Editing::write]'s text that may open or close a pair, in bytes.
+    pair_tail: usize,
 }
 
 impl Default for Editing {
@@ -338,11 +370,21 @@ impl Default for Editing {
             corrected: 0,
             showed: false,
             gone_at: None,
+            pairing: false,
+            pair_tail: 0,
         }
     }
 }
 
 impl Editing {
+    /// On [clock]'s time, for a replay.
+    #[cfg(feature = "replay")]
+    pub(crate) fn clocked(clock: Box<dyn FnMut() -> i64>) -> Self {
+        let mut e = Editing::default();
+        e.session.clock = clock;
+        e
+    }
+
     /// Another field, or the same shown anew.
     pub fn start(&mut self, seen: &Context) {
         self.passed.clear();
@@ -354,10 +396,37 @@ impl Editing {
         self.last = Last::Text;
         self.edited_at = (self.session.clock)();
         self.unsure_until = self.edited_at + TOLD_WITHIN_MS;
+        self.session.pairs.forget();
+    }
+
+    /// Whether marks are paired in this field (Android's FieldPolicy.pairs).
+    pub fn pairs(&mut self, on: bool) {
+        self.pairing = on;
+        if !on {
+            self.session.pairs.forget();
+        }
+    }
+
+    /// A pair is open with “ or ‘, as the engine counts its quotes: where that falls, its count is to start anew.
+    pub fn quote_open(&self) -> bool {
+        self.session.pairs.quote_open()
+    }
+
+    /// The last news let go of a step over a quote's closer by its opener: the engine's count is to start anew.
+    pub fn quote_left_open(&self) -> bool {
+        self.session.quote_left_open()
     }
 
     /// The field shows [seen].
     pub fn told(&mut self, seen: &Context, news: News) -> Told {
+        let told = self.looked_at(seen, news);
+        if told == Told::Moved {
+            self.session.pairs.forget();
+        }
+        told
+    }
+
+    fn looked_at(&mut self, seen: &Context, news: News) -> Told {
         if news != News::Again {
             let stood = self.silence == Silence::Taken && (self.session.clock)() - self.edited_at >= SILENT_MS;
             self.showed |= *seen != Context::default() || (stood && self.field() != *seen);
@@ -520,7 +589,7 @@ impl Editing {
                 return Ready::Not;
             }
         }
-        if self.ready(seen, deletes, composing || wanted) { Ready::Reset } else { Ready::Go }
+        self.readiness(seen, deletes, composing || wanted)
     }
 
     /// The same with English's word being typed.
@@ -556,18 +625,31 @@ impl Editing {
 
     /// Whether the engine is to be reset first, as what it knows of the text before the cursor is not there, or, where
     /// it may delete some, not surely. [wanted]: what is on the bar is not to be dropped for the former.
-    fn ready(&mut self, seen: &Context, deletes: Deletes, wanted: bool) -> bool {
+    fn readiness(&mut self, seen: &Context, deletes: Deletes, wanted: bool) -> Ready {
         let told = self.told(seen, News::Again);
         if told == Told::Moved {
-            return true;
+            return Ready::Reset;
         }
         // an app that shows no text at all: the engine would learn from what may be gone
         let absent = matches!(told, Told::Later(_)) && *seen == Context::default() && self.believed > 0;
-        let reset = !self.held(deletes, seen) || (!wanted && (self.astray || absent));
-        if reset {
+        let held = self.held(deletes, seen);
+        if held && !wanted && absent && !self.astray {
+            let before = self.field().before;
+            let wrote = String::from_utf16_lossy(&before[before.len().saturating_sub(self.believed)..]);
             self.forget();
+            return Ready::Unseen(wrote);
         }
-        reset
+        if !held || (!wanted && (self.astray || absent)) {
+            self.forget();
+            return Ready::Reset;
+        }
+        Ready::Go
+    }
+
+    /// Whether [Editing::readiness] asks more than going on: a reset, or the context of a field that shows no text.
+    #[cfg(test)]
+    fn ready(&mut self, seen: &Context, deletes: Deletes, wanted: bool) -> bool {
+        self.readiness(seen, deletes, wanted) != Ready::Go
     }
 
     /// Whether what may be deleted is the engine's.
@@ -597,7 +679,14 @@ impl Editing {
             self.delete(n);
         }
         let kept = self.field().before;
-        self.insert(text, Last::Text);
+        let tail = std::mem::take(&mut self.pair_tail);
+        let (rest, mark) = text.split_at(if tail <= text.len() { text.len() - tail } else { text.len() });
+        let blind = self.blind();
+        self.insert(rest, Last::Text);
+        let paired = !mark.is_empty() && !blind && self.pair(mark);
+        if !paired {
+            self.insert(mark, Last::Text);
+        }
         let new = units(text);
         self.own += new.len();
         self.believed += new.len();
@@ -611,7 +700,7 @@ impl Editing {
             let all = before + text;
             all.grapheme_indices(true).all(|(i, _)| i != all.len() - text.len())
         };
-        if sure && !joined {
+        if sure && !joined && !paired {
             let mut others = vec![old];
             for (end, _) in text.char_indices() {
                 others.push([&kept[..], &units(&text[..end])].concat());
@@ -627,8 +716,26 @@ impl Editing {
         Some(self.made())
     }
 
-    /// The engine's reply as [Editing::write] makes it, then [typed], English's word as it now is, in place of the word
-    /// the field has; [offered]: the first candidates for it. None: the engine is to be reset.
+    /// The engine's reply to [key] (None: a pick or no key) as [Editing::write] makes it, then [typed], English's word as
+    /// it now is, in place of the word the field has; [offered]: the first candidates for it. None: the engine is to be
+    /// reset.
+    pub fn reply_to(
+        &mut self,
+        commit: &str,
+        typed: &str,
+        delete: i32,
+        offered: &[String],
+        seen: &Context,
+        key: Option<&str>,
+    ) -> Option<Vec<Write>> {
+        let paired = self.pairing && typed.is_empty();
+        self.pair_tail = if paired { mark_of(commit, key.unwrap_or(""), self.session.pairs.top()).len() } else { 0 };
+        let writes = self.reply(commit, typed, delete, offered, seen);
+        self.pair_tail = 0;
+        writes
+    }
+
+    /// [Editing::reply_to] with no pair.
     pub fn reply(
         &mut self,
         commit: &str,
@@ -706,6 +813,11 @@ impl Editing {
         self.agree(&field);
         self.heard = false;
         self.disown();
+        if let (true, Some(&o), Some(&c)) = (self.pairing, field.before.last(), field.after.first()) {
+            // the engine's pair, its closer stepped over as one put in here
+            let at = field.before.len() as i32;
+            self.session.pairs.committed(&[o, c], 1, at - 1);
+        }
         units as i32
     }
 
@@ -713,6 +825,25 @@ impl Editing {
     pub fn type_text(&mut self, text: &str, seen: &Context) -> Vec<Write> {
         self.begin(seen);
         self.word.clear();
+        if self.blind() || !self.pair(text) {
+            self.insert(text, Last::Text);
+        }
+        self.disown();
+        self.believed = 0;
+        self.astray = true;
+        self.made()
+    }
+
+    /// [text] past the engine in place of [replacing], the last press's of a run on one nine key: that stays where it is
+    /// not what is just before the cursor.
+    pub fn replace(&mut self, text: &str, replacing: &str, seen: &Context) -> Vec<Write> {
+        self.begin(seen);
+        self.word.clear();
+        if !replacing.is_empty() && seen.before.ends_with(&units(replacing)) {
+            for g in replacing.graphemes(true).rev() {
+                self.delete(g.encode_utf16().count());
+            }
+        }
         self.insert(text, Last::Text);
         self.disown();
         self.believed = 0;
@@ -734,6 +865,16 @@ impl Editing {
     pub fn backspace(&mut self, seen: &Context) -> Vec<Write> {
         let sure = self.begin(seen);
         let old = self.field().before;
+        let paired = self.pairing && {
+            // an empty pair's closer first
+            let was = self.field();
+            self.session.backspace_pair();
+            let gone = !self.session.editor.made.is_empty();
+            if gone {
+                self.pass_from(was, Last::Backspace);
+            }
+            gone
+        };
         if !self.selected.is_empty() {
             self.pass(Last::Backspace);
             self.session.delete_selection();
@@ -742,7 +883,7 @@ impl Editing {
         } else {
             self.pass(Last::Backspace);
         }
-        if sure {
+        if sure && !paired {
             self.claim(vec![old], seen, 0);
         } else {
             self.disown();
@@ -840,6 +981,20 @@ impl Editing {
         (self.heard || silent) && (self.session.clock)() >= self.unsure_until
     }
 
+    /// [text] as a pair's mark where it opens one or closes the one the cursor is in; false, and nothing written, where
+    /// it does neither. Not in a field that shows no text ([Editing::blind]): where its cursor is, is not known.
+    fn pair(&mut self, text: &str) -> bool {
+        if !self.pairing {
+            return false;
+        }
+        let was = self.field();
+        if !self.session.type_paired(&units(text)) {
+            return false;
+        }
+        self.pass_from(was, Last::Text);
+        true
+    }
+
     fn insert(&mut self, text: &str, last: Last) {
         if !text.is_empty() {
             self.pass(last);
@@ -859,6 +1014,11 @@ impl Editing {
     /// Before each write.
     fn pass(&mut self, last: Last) {
         let field = self.field();
+        self.pass_from(field, last);
+    }
+
+    /// The same once made, the field as it was before.
+    fn pass_from(&mut self, field: Context, last: Last) {
         while self.passed.len() >= self.keep {
             self.passed.pop_front();
         }
@@ -896,7 +1056,18 @@ impl Editing {
 
     /// The field is as the app shows it, no longer.
     fn agree(&mut self, seen: &Context) {
+        // a field showing a window of its text counts its places from where that starts: the pairs keep theirs
+        let shift = (self.session.pairs.top().is_some())
+            .then(|| self.field())
+            .filter(|field| shows(field, seen))
+            .map(|field| seen.before.len() as i32 - field.before.len() as i32)
+            .filter(|by| *by != 0);
         self.session.editor.field = ContextCaret::new(true);
+        if let Some(by) = shift {
+            self.session.pairs.shift(by);
+            let at = seen.before.len() as i32;
+            self.session.selection.reset_to(at, at + seen.selected.len() as i32);
+        }
         let (start, end, composing_start, composing_end) = self.session.editor.field.observed(seen);
         self.session.on_cursor_update(start, end, composing_start, composing_end);
         // also where it is as it last was: the predictions of edits it did not take go

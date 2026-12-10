@@ -1,0 +1,649 @@
+//! 并入基础词库 for the platforms past Android: a picked dictionary read through for the base ([prepare]), kept gzipped
+//! under the host data's `pinyin/dictionaries/` as Android keeps it (so backups carry it both ways), turned on and
+//! off, deleted, and the ones on compiled into one mapped `merged.ymd` the engine reads beside the base
+//! ([Dictionaries::make], the app's, off the main thread; [Dictionaries::seen] and [Typist::set_additions_merged], the
+//! keyboard's). Android's `PinyinDictManager` (its base half), `ImportedDictionaries`, `SourceNames` and
+//! `MergedDictionary`, without their threads and progress: the platform runs [Dictionaries::make] where it likes.
+
+use crate::typist::{Typist, describe};
+use miniz_oxide::inflate::stream::{InflateState, inflate};
+use miniz_oxide::{DataFormat, MZFlush, MZStatus};
+use sha2::{Digest, Sha256};
+use std::fs::{self, File};
+use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
+use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
+use youmo_engine::PinyinData;
+use youmo_engine::data::{Bytes, DataFile};
+use youmo_engine::pinyin::syllables;
+use youmo_engine::runtime::assets::files::PINYIN_DATA;
+use youmo_engine::store::crc32;
+use youmo_engine::user::dictionary_compiler::{self, MAX_WORDS};
+use youmo_engine::user::dictionary_file::{self, DictionaryFile, KIND_USER_DICTIONARY, META};
+use youmo_engine::user::dictionary_format::{self, Analysis, Detected, Options, Reason};
+use youmo_engine::user::import_files::scel;
+use youmo_engine::user::imports::libime_files;
+use youmo_engine::user::word_list_files;
+use youmo_engine_ffi::{RsAdditions, RsMergedRef, map_region};
+use youmo_pack::DataSource;
+
+/// A word's reading where its list gives none.
+pub type Guess<'a> = dyn FnMut(&str) -> Option<String> + 'a;
+
+/// The compiled file, beside the sources.
+pub const FILE: &str = "merged.ymd";
+/// `PinyinDictManager.MAX_TEXT`, `MAX_SCEL`, `MAX_LIBIME`: past them refused before reading on.
+pub const MAX_TEXT: u64 = 512 << 20;
+pub const MAX_SCEL: u64 = 32 << 20;
+pub const MAX_LIBIME: u64 = 64 << 20;
+
+const GZ: &str = ".txt.gz";
+const TEXT: &str = ".txt";
+const OFF: &str = ".disable";
+const TMP: &str = ".tmp";
+// bump when compiling changes so older files are rebuilt (Android's MergedDictionary.REVISION)
+const REVISION: i32 = 2;
+const FINGERPRINT_BYTES: usize = 64 << 10;
+// a source's text past this is not read on: no file under MAX_TEXT deflates to more than this would hold
+const MAX_INFLATED: usize = 1 << 30;
+const MAX_NAME: usize = 200;
+// DataFile's layout and caps: a header, then a 24-byte entry per section
+const HEAD: usize = 24;
+const ENTRY: usize = 24;
+const MAX_SECTIONS: usize = 256;
+const MAX_META: u64 = 64 << 10;
+
+/// The text pack's pinyin data the merged words are split from, and which tells a compile for another pack apart.
+pub struct Base {
+    /// Its length and a CRC of its ends (`MergedDictionary.textPackBase`).
+    pub fingerprint: String,
+    bytes: Bytes,
+}
+
+impl Base {
+    /// The pinyin data of the text pack at [pack], mapped.
+    pub fn of_pack(pack: &Path) -> io::Result<Base> {
+        Self::of_source(&DataSource::open(pack)?)
+    }
+
+    /// The pinyin data of the text pack [source] opens (a HAP's rawfile), mapped.
+    pub fn of_source(source: &DataSource) -> io::Result<Base> {
+        let (file, region) = source.open_region(PINYIN_DATA)?;
+        Ok(Self::of(map_region(file, region.offset, region.length, PINYIN_DATA)?))
+    }
+
+    pub fn of(bytes: Bytes) -> Base {
+        let n = bytes.len();
+        let mut ends = bytes[..n.min(FINGERPRINT_BYTES)].to_vec();
+        ends.extend_from_slice(&bytes[n.saturating_sub(FINGERPRINT_BYTES)..]);
+        Base { fingerprint: format!("{PINYIN_DATA} {n} {}", crc32(&ends)), bytes }
+    }
+
+    fn data(&self) -> Option<PinyinData<'_>> {
+        PinyinData::open(&self.bytes, false).ok()
+    }
+}
+
+/// Why a dictionary is not imported or turned on; nothing was changed.
+#[derive(Debug)]
+pub enum Refusal {
+    /// `dict_refused`, its reason (`TooMany`: the dictionaries on would hold more than the compiler takes).
+    Format(Reason),
+    /// The user's own export: the user dictionary takes it, the base does not (`startsInUser`).
+    OwnExport,
+    /// `exception_dict_filename`: no name a file can be kept under.
+    Name,
+    /// `dict_already_exists`.
+    Taken,
+    /// `exception_dict_no_words`.
+    NoWords,
+    Io(io::Error),
+}
+
+impl From<io::Error> for Refusal {
+    fn from(e: io::Error) -> Self {
+        Refusal::Io(e)
+    }
+}
+
+/// A dictionary as the 词库 page lists it; [words] from the compiled file's header where it is on and compiled.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BaseDictionary {
+    pub name: String,
+    pub on: bool,
+    pub words: i32,
+}
+
+/// What the keyboard tells the engine (`MergedDictionary.current`'s `Seen`): the file and the token naming it, or the
+/// sources' names while none is compiled; [stale]: compiled against another pack; [pending]: the sources changed
+/// since, the app's [Dictionaries::make] owed.
+#[derive(Clone, Debug)]
+pub struct Merged {
+    pub dictionary: Option<RsMergedRef>,
+    pub token: String,
+    pub stale: bool,
+    pub pending: bool,
+}
+
+/// A compile's counts: words kept, those the base has, lines not read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Made {
+    pub words: i32,
+    pub in_base: i32,
+    pub unread: i32,
+}
+
+fn now_name(name: &str, on: bool) -> String {
+    format!("{name}{GZ}{}", if on { "" } else { OFF })
+}
+
+fn text_name(name: &str, on: bool) -> String {
+    format!("{name}{TEXT}{}", if on { "" } else { OFF })
+}
+
+/// `SourceNames.nameOf`: what `.txt.gz` or `.txt` (and `.disable`) leave.
+fn name_of(file: &str) -> &str {
+    let f = file.strip_suffix(OFF).unwrap_or(file);
+    let f = f.strip_suffix(".gz").unwrap_or(f);
+    f.strip_suffix(TEXT).unwrap_or(f)
+}
+
+fn is_source(file: &str) -> bool {
+    file.ends_with(GZ) || file.ends_with(&format!("{GZ}{OFF}"))
+}
+
+fn is_text(file: &str) -> bool {
+    file.ends_with(TEXT) || file.ends_with(&format!("{TEXT}{OFF}"))
+}
+
+fn is_on(file: &str) -> bool {
+    !file.ends_with(OFF)
+}
+
+/// A name a dictionary can be kept under: the picked file's own, its extension off (`PinyinDictManager.dictionaryName`).
+pub fn dictionary_name(file_name: &str) -> Option<String> {
+    let base = file_name.rsplit('/').next().unwrap_or(file_name);
+    let name = base.rfind('.').map_or(base, |i| &base[..i]).trim();
+    let fits = !name.is_empty() && !name.starts_with('.') && name.len() <= MAX_NAME && !name.contains(['/', '\0']);
+    fits.then(|| name.to_string())
+}
+
+fn modified_ms(m: &fs::Metadata) -> i64 {
+    let t = m.modified().unwrap_or(UNIX_EPOCH);
+    t.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64)
+}
+
+/// The gzip member Android's `GZIPOutputStream` writes.
+fn gzip(data: &[u8]) -> Vec<u8> {
+    let mut out = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff];
+    out.extend(miniz_oxide::deflate::compress_to_vec(data, 6));
+    out.extend(crc32(data).to_le_bytes());
+    out.extend((data.len() as u32).to_le_bytes());
+    out
+}
+
+/// A gzip's text; a damaged one's as far as it read, and whether it was damaged.
+fn gunzip(bytes: &[u8]) -> (Vec<u8>, bool) {
+    let damaged = (Vec::new(), true);
+    if bytes.len() < 10 || bytes[..3] != [0x1f, 0x8b, 8] {
+        return damaged;
+    }
+    let flags = bytes[3];
+    let mut at = 10;
+    if flags & 4 != 0 {
+        let Some(n) = bytes.get(at..at + 2) else { return damaged };
+        at += 2 + usize::from(u16::from_le_bytes([n[0], n[1]]));
+    }
+    for flag in [8, 16] {
+        if flags & flag != 0 {
+            let Some(end) = bytes.get(at..).and_then(|b| b.iter().position(|&c| c == 0)) else { return damaged };
+            at += end + 1;
+        }
+    }
+    if flags & 2 != 0 {
+        at += 2;
+    }
+    let Some(body) = bytes.get(at..) else { return damaged };
+    let mut state = InflateState::new_boxed(DataFormat::Raw);
+    let (mut out, mut buf, mut input) = (Vec::new(), vec![0; 1 << 16], body);
+    loop {
+        let r = inflate(&mut state, input, &mut buf, MZFlush::None);
+        out.extend_from_slice(&buf[..r.bytes_written]);
+        input = &input[r.bytes_consumed..];
+        match r.status {
+            Ok(MZStatus::StreamEnd) => return (out, false),
+            Ok(_) if r.bytes_consumed > 0 || r.bytes_written > 0 => {}
+            _ => return (out, true),
+        }
+        if out.len() > MAX_INFLATED {
+            return (out, true);
+        }
+    }
+}
+
+/// Synced before the rename: a power cut never leaves a name on an empty file.
+fn write_synced(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    let mut f = File::create(path)?;
+    f.write_all(bytes)?;
+    f.sync_all()
+}
+
+/// A picked dictionary read for the base: converted where it is Sogou's or libime's, analysed, its words written to
+/// [out] as the base keeps them; [guess] gives a word without pinyin its reading (the engine's `pinyin_of`). The
+/// detection says what it is, for the confirming dialog; refused before anything is kept.
+pub fn prepare(
+    input: &mut dyn Read,
+    file_name: &str,
+    out: &Path,
+    base: Option<&Base>,
+    guess: Option<&mut Guess>,
+) -> Result<Detected, Refusal> {
+    let lower = file_name.to_lowercase();
+    let max = if lower.ends_with(".scel") {
+        MAX_SCEL
+    } else if lower.ends_with(".dict") {
+        MAX_LIBIME
+    } else {
+        MAX_TEXT
+    };
+    let mut bytes = Vec::new();
+    input.take(max + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > max {
+        return Err(Refusal::Format(Reason::TooLarge));
+    }
+    let text = if lower.ends_with(".scel") {
+        let mut text = String::new();
+        scel::read(&bytes, &mut |w| {
+            text.push_str(&w.line());
+            text.push('\n');
+            Ok(())
+        })
+        .map_err(|_| Refusal::Format(Reason::Unreadable))?;
+        text.into_bytes()
+    } else if lower.ends_with(".dict") {
+        let mut text = String::new();
+        libime_files::pinyin_lines(&bytes, &mut |l| {
+            text.push_str(&l);
+            text.push('\n');
+        })
+        .map_err(|_| Refusal::Format(Reason::Unreadable))?;
+        text.into_bytes()
+    } else {
+        bytes
+    };
+    if word_list_files::is_own_export(&text[..text.len().min(64 << 10)]) {
+        return Err(Refusal::OwnExport);
+    }
+    let data = base.and_then(Base::data);
+    let mut knows = data.as_ref().map(|d| {
+        let has = dictionary_compiler::in_base(d);
+        move |t: &str, path: &[i32]| has(&t.encode_utf16().collect::<Vec<_>>(), path)
+    });
+    let mut guessing = guess.map(|g| {
+        move |texts: &[String]| Ok(texts.iter().map(|t| (t.clone(), g(t))).collect::<std::collections::HashMap<_, _>>())
+    });
+    let mut w = BufWriter::new(File::create(out)?);
+    let mut failed: Option<io::Error> = None;
+    let mut write = |line: &str| {
+        if failed.is_none()
+            && let Err(e) = w.write_all(line.as_bytes()).and_then(|_| w.write_all(b"\n"))
+        {
+            failed = Some(e);
+        }
+    };
+    let options = Options {
+        size: text.len() as u64,
+        write: Some(&mut write),
+        knows: knows.as_mut().map(|k| k as &mut dictionary_format::Knows),
+        guess: guessing.as_mut().map(|g| g as &mut dictionary_format::Guess),
+        progress: None,
+    };
+    let analysed = dictionary_format::analyse(&mut || Ok(Box::new(&text[..])), options);
+    drop(write);
+    if let Some(e) = failed {
+        return Err(e.into());
+    }
+    w.flush()?;
+    match analysed {
+        Ok(Analysis::Detected(d)) => match d.refused_for_base() {
+            Some(r) => Err(Refusal::Format(r)),
+            None => Ok(d),
+        },
+        Ok(Analysis::Refused(r)) => Err(Refusal::Format(r)),
+        Err(_) => Err(Refusal::Format(Reason::Unreadable)),
+    }
+}
+
+/// The base's dictionaries in [dir] (the host data's `pinyin/dictionaries`, Android's `pinyinDicDir`).
+pub struct Dictionaries {
+    dir: PathBuf,
+}
+
+impl Dictionaries {
+    pub fn new(dir: &Path) -> Self {
+        Self { dir: dir.to_path_buf() }
+    }
+
+    fn files(&self, keep: impl Fn(&str) -> bool) -> io::Result<Vec<String>> {
+        let mut names = Vec::new();
+        let read = match fs::read_dir(&self.dir) {
+            Ok(r) => r,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(names),
+            Err(e) => return Err(e),
+        };
+        for e in read {
+            let e = e?;
+            let name = e.file_name().to_string_lossy().into_owned();
+            if e.file_type()?.is_file() && keep(&name) {
+                names.push(name);
+            }
+        }
+        names.sort();
+        Ok(names)
+    }
+
+    fn path(&self, file: &str) -> PathBuf {
+        self.dir.join(file)
+    }
+
+    // its files, an older build's text first: it wins over a kept one
+    fn files_of(&self, name: &str) -> [PathBuf; 4] {
+        [text_name(name, true), text_name(name, false), now_name(name, true), now_name(name, false)]
+            .map(|f| self.path(&f))
+    }
+
+    fn has(&self, name: &str) -> bool {
+        self.files_of(name).iter().any(|p| p.exists())
+    }
+
+    /// Each kept both on and off (a backup restored over the other state): the newer stays, the on one on a tie.
+    fn settle(&self) -> io::Result<()> {
+        let names: std::collections::BTreeSet<String> =
+            self.files(|f| is_source(f) || is_text(f))?.iter().map(|f| name_of(f).to_string()).collect();
+        for name in names {
+            for [on, off] in
+                [[text_name(&name, true), text_name(&name, false)], [now_name(&name, true), now_name(&name, false)]]
+            {
+                let (on, off) = (self.path(&on), self.path(&off));
+                if let (Ok(a), Ok(b)) = (fs::metadata(&on), fs::metadata(&off)) {
+                    fs::remove_file(if modified_ms(&b) > modified_ms(&a) { &on } else { &off })?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// An older build's texts (a restored backup's) gzipped as they are kept now, with the text's time.
+    fn convert_texts(&self) -> io::Result<()> {
+        for text in self.files(is_text)? {
+            let name = name_of(&text).to_string();
+            let dest = self.path(&now_name(&name, is_on(&text)));
+            let from = self.path(&text);
+            let bytes = fs::read(&from)?;
+            let temp = self.path(&format!("{}{TMP}", now_name(&name, true)));
+            write_synced(&temp, &gzip(&bytes))?;
+            File::options().write(true).open(&temp)?.set_modified(fs::metadata(&from)?.modified()?)?;
+            fs::rename(&temp, &dest)?;
+            fs::remove_file(&from)?;
+        }
+        Ok(())
+    }
+
+    fn compiled(&self) -> Option<Vec<u8>> {
+        fs::read(self.path(FILE)).ok()
+    }
+
+    // words of each on: the compiled header's, else its lines
+    fn words_on(&self, header: &[(String, i32)], file: &str) -> io::Result<i32> {
+        let name = name_of(file);
+        if is_on(file)
+            && let Some((_, n)) = header.iter().find(|(h, _)| h == name)
+        {
+            return Ok(*n);
+        }
+        let bytes = fs::read(self.path(file))?;
+        let text = if is_source(file) { gunzip(&bytes).0 } else { bytes };
+        let lines =
+            String::from_utf8_lossy(&text).lines().filter(|l| !l.trim().is_empty() && !l.starts_with('#')).count();
+        Ok(lines as i32)
+    }
+
+    fn header(&self) -> Vec<(String, i32)> {
+        self.compiled().map(|b| dictionary_compiler::source_words(&b)).unwrap_or_default()
+    }
+
+    /// The 词库 page's list, by name.
+    pub fn list(&self) -> io::Result<Vec<BaseDictionary>> {
+        self.settle()?;
+        let header = self.header();
+        let mut out: Vec<BaseDictionary> = Vec::new();
+        for file in self.files(|f| is_source(f) || is_text(f))? {
+            let name = name_of(&file).to_string();
+            if out.iter().any(|d| d.name == name) {
+                continue;
+            }
+            let words = self.words_on(&header, &file)?;
+            out.push(BaseDictionary { name, on: is_on(&file), words });
+        }
+        Ok(out)
+    }
+
+    // the words of the dictionaries on: a text and its gzip of one name counted once
+    fn merged_words(&self) -> io::Result<i64> {
+        Ok(self.list()?.iter().filter(|d| d.on).map(|d| i64::from(d.words)).sum())
+    }
+
+    /// [prepare]'s [lines] ([words] of them, its detection's) kept as dictionary [name], on; the app's
+    /// [Dictionaries::make] then compiles them in.
+    pub fn import(&self, lines: &Path, name: &str, words: i32) -> Result<(), Refusal> {
+        if dictionary_name(&format!("{name}.txt")).as_deref() != Some(name) {
+            return Err(Refusal::Name);
+        }
+        if words <= 0 {
+            return Err(Refusal::NoWords);
+        }
+        fs::create_dir_all(&self.dir)?;
+        if self.has(name) {
+            return Err(Refusal::Taken);
+        }
+        if self.merged_words()? + i64::from(words) > MAX_WORDS as i64 {
+            return Err(Refusal::Format(Reason::TooMany));
+        }
+        let temp = self.path(&format!("{}{TMP}", now_name(name, true)));
+        let made = write_synced(&temp, &gzip(&fs::read(lines)?)).and_then(|_| {
+            // one of its name came meanwhile: never renamed over it
+            if self.has(name) {
+                return Err(io::Error::new(io::ErrorKind::AlreadyExists, "taken"));
+            }
+            fs::rename(&temp, self.path(&now_name(name, true)))
+        });
+        let _ = fs::remove_file(&temp);
+        match made {
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => Err(Refusal::Taken),
+            other => Ok(other?),
+        }
+    }
+
+    /// [name] turned [on] or off; false where it is not there. One past what the compiler takes is refused and left
+    /// off: its compile would fail at every start.
+    pub fn turn(&self, name: &str, on: bool) -> Result<bool, Refusal> {
+        self.settle()?;
+        let list = self.list()?;
+        let Some(d) = list.iter().find(|d| d.name == name) else { return Ok(false) };
+        if d.on == on {
+            return Ok(true);
+        }
+        if on && self.merged_words()? + i64::from(d.words) > MAX_WORDS as i64 {
+            return Err(Refusal::Format(Reason::TooMany));
+        }
+        for (from, to) in [(text_name(name, !on), text_name(name, on)), (now_name(name, !on), now_name(name, on))] {
+            let from = self.path(&from);
+            if from.exists() {
+                fs::rename(from, self.path(&to))?;
+            }
+        }
+        Ok(true)
+    }
+
+    /// [name]'s files, text first so the two never part; false where one of them stays.
+    pub fn delete(&self, name: &str) -> io::Result<bool> {
+        let mut all = true;
+        for p in self.files_of(name) {
+            all &= match fs::remove_file(&p) {
+                Ok(()) => true,
+                Err(e) => e.kind() == io::ErrorKind::NotFound,
+            };
+        }
+        Ok(all)
+    }
+
+    fn sources(&self) -> io::Result<Vec<String>> {
+        self.files(|f| f.ends_with(GZ))
+    }
+
+    /// The sources on as they are now, with the base: an app update with a new pack is another stamp.
+    fn stamp_of(&self, sources: &[String], base: Option<&Base>) -> io::Result<String> {
+        let mut d = Sha256::new();
+        let fingerprint = base.map_or("null", |b| b.fingerprint.as_str());
+        d.update(format!("{REVISION} {fingerprint}\n"));
+        for f in sources {
+            let m = fs::metadata(self.path(f))?;
+            d.update(format!("{f}\u{0}{}\u{0}{}\n", m.len(), modified_ms(&m)));
+        }
+        Ok(d.finalize().iter().map(|b| format!("{b:02x}")).collect())
+    }
+
+    /// For the keyboard's additions: the compiled file as its header names it (a stale one is used till the next
+    /// compile); the rest is not read here.
+    pub fn seen(&self, base: Option<&Base>) -> io::Result<Merged> {
+        let sources = self.sources()?;
+        let path = self.path(FILE);
+        let stamp = if sources.is_empty() { None } else { Some(self.stamp_of(&sources, base)?) };
+        Ok(match compiled_header(&path) {
+            Some((compiled, of)) => Merged {
+                dictionary: Some(RsMergedRef { path: path.to_string_lossy().into_owned(), stamp: compiled.clone() }),
+                token: format!("{FILE} {compiled}"),
+                stale: of != base.map_or("", |b| b.fingerprint.as_str()),
+                pending: stamp.as_deref() != Some(compiled.as_str()),
+            },
+            None => Merged { dictionary: None, token: sources.join(" "), stale: false, pending: !sources.is_empty() },
+        })
+    }
+
+    /// The dictionaries on compiled into [FILE] where it is not of them already (none: nothing to do, or none on, the
+    /// file then deleted). A damaged gzip's words up to the damage are kept. Slow for a large one: off the main thread,
+    /// the keyboard's engine told after ([Typist::set_additions_merged]).
+    pub fn make(&self, base: Option<&Base>) -> Result<Option<Made>, String> {
+        let at = |e: io::Error| format!("{}: {e}", self.dir.display());
+        self.settle().map_err(at)?;
+        self.convert_texts().map_err(at)?;
+        let sources = self.sources().map_err(at)?;
+        let dest = self.path(FILE);
+        if sources.is_empty() {
+            match fs::remove_file(&dest) {
+                Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(at(e)),
+                _ => return Ok(None),
+            }
+        }
+        let stamp = self.stamp_of(&sources, base).map_err(at)?;
+        if self.compiled().is_some_and(|b| DictionaryFile::open(&b, true).is_ok_and(|f| f.stamp == stamp)) {
+            return Ok(None);
+        }
+        let texts: Vec<String> = sources
+            .iter()
+            .map(|f| fs::read(self.path(f)).map(|b| String::from_utf8_lossy(&gunzip(&b).0).into_owned()))
+            .collect::<io::Result<_>>()
+            .map_err(at)?;
+        let lines: Vec<Vec<&str>> = texts.iter().map(|t| t.lines().collect()).collect();
+        let lines: Vec<&[&str]> = lines.iter().map(Vec::as_slice).collect();
+        let names: Vec<&str> = sources.iter().map(|f| name_of(f)).collect();
+        let data = base.and_then(Base::data);
+        let none = |_: &[u16], _: &[i32]| false;
+        let has = data.as_ref().map(dictionary_compiler::in_base);
+        let in_base: &dyn Fn(&[u16], &[i32]) -> bool = match &has {
+            Some(h) => h,
+            None => &none,
+        };
+        let fingerprint = base.map_or("", |b| b.fingerprint.as_str());
+        let compiled = dictionary_compiler::compile(&lines, &stamp, fingerprint, in_base, &names)
+            .map_err(|e| format!("{FILE}: {e}"))?;
+        let temp = self.path(&format!("{FILE}{TMP}"));
+        write_synced(&temp, &compiled.bytes).and_then(|_| fs::rename(&temp, &dest)).map_err(|e| {
+            let _ = fs::remove_file(&temp);
+            at(e)
+        })?;
+        Ok(Some(Made { words: compiled.words, in_base: compiled.in_base, unread: compiled.unread }))
+    }
+}
+
+/// The compiled file's stamp and the base it was compiled against, from its header and meta alone: the keyboard
+/// (77 MB on iOS) cannot hold a large file twice, and the engine maps it and checks it through when told.
+fn compiled_header(path: &Path) -> Option<(String, String)> {
+    let mut f = File::open(path).ok()?;
+    let mut head = [0u8; HEAD];
+    f.read_exact(&mut head).ok()?;
+    let count = u32::from_le_bytes(head[16..20].try_into().ok()?) as usize;
+    if count > MAX_SECTIONS {
+        return None;
+    }
+    let mut entries = vec![0u8; count * ENTRY];
+    f.read_exact(&mut entries).ok()?;
+    let entry =
+        entries.as_chunks::<ENTRY>().0.iter().find(|e| i32::from_le_bytes(e[..4].try_into().unwrap()) == META)?;
+    let offset = u64::from_le_bytes(entry[8..16].try_into().ok()?);
+    let length = u64::from_le_bytes(entry[16..24].try_into().ok()?);
+    if length > MAX_META {
+        return None;
+    }
+    let mut meta = vec![0u8; length as usize];
+    f.seek(SeekFrom::Start(offset)).ok()?;
+    f.read_exact(&mut meta).ok()?;
+    // the real header with the meta its one section, so DataFile checks magic, kind and versions as for the whole
+    let mut one = head.to_vec();
+    one[16..20].copy_from_slice(&1u32.to_le_bytes());
+    one.extend_from_slice(&entry[..8]);
+    one.extend_from_slice(&((HEAD + ENTRY) as u64).to_le_bytes());
+    one.extend_from_slice(&length.to_le_bytes());
+    one.extend_from_slice(&meta);
+    let meta = DataFile::open(&one, KIND_USER_DICTIONARY, dictionary_file::VERSION, false).ok()?.meta(META).ok()?;
+    // as DictionaryFile::open: a file of other syllables is not this build's
+    let count = meta.get("syllableCount").and_then(|v| v.parse::<i32>().ok())?;
+    let checksum = meta.get("syllableChecksum").and_then(|v| v.parse::<i64>().ok()).unwrap_or(-1);
+    if !syllables().matches(count as i64, checksum) {
+        return None;
+    }
+    Some((meta.get("stamp").cloned().unwrap_or_default(), meta.get("base").cloned().unwrap_or_default()))
+}
+
+impl Typist {
+    /// [Typist::set_additions] with the base's dictionaries as [Dictionaries::seen] found them.
+    pub fn set_additions_merged(
+        &self,
+        phrases: &str,
+        common_words: &str,
+        rare_chars: &str,
+        merged: &Merged,
+    ) -> Result<(), String> {
+        let additions = RsAdditions {
+            phrases: phrases.to_string(),
+            common_words: common_words.to_string(),
+            rare_chars: rare_chars.to_string(),
+            dictionaries: merged.token.clone(),
+            dictionary: merged.dictionary.clone(),
+            dictionary_stale: merged.stale,
+            ..Default::default()
+        };
+        self.engine.reload(self.time(), Some(additions)).map_err(|e| describe(&e))
+    }
+}
+
+#[cfg(test)]
+#[path = "base_dictionaries_tests.rs"]
+mod tests;
+
+// the clock a test sets a source's time with
+#[cfg(test)]
+fn set_time(path: &Path, ms: u64) {
+    let t = UNIX_EPOCH + std::time::Duration::from_millis(ms);
+    File::options().write(true).open(path).unwrap().set_modified(t).unwrap();
+}

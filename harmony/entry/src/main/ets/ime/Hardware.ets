@@ -1,0 +1,324 @@
+// A hardware keyboard, as Android's: each key through the engine as itself (what it leaves is the app's), Shift or
+// Ctrl+Space for 中/英 and Ctrl+Shift for the next input method; while it types, the touch keyboard gives way to a small
+// window at the cursor (the panel as FLAG_CANDIDATE, HardwarePage) until its keyboard icon is tapped.
+import { inputMethodEngine } from '@kit.IMEKit';
+import { KeyEvent as InputKeyEvent } from '@kit.InputKit';
+import { display } from '@kit.ArkUI';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { HardwareKeys, HardwarePlace, WindowSpot } from 'libyoumo_ohos.so';
+import { WINDOW_OFF } from '../common/HardwareSettings';
+import { nameOf } from '../common/InputMethods';
+import { PANEL_ROOM } from './PanelRoom';
+import { STYLE } from './KeyboardStyle';
+import { Typing } from './Typing';
+
+const DOMAIN = 0x5970;
+const TAG = 'youmo';
+// HardwareKeys' bits
+const CTRL = 1;
+const SHIFT = 2;
+const ALT = 4;
+const META = 8;
+const CAPS = 16;
+const NUM = 32;
+const UP = 64;
+// the system's key actions
+const KEY_DOWN = 1;
+const KEY_UP = 2;
+// as Android's InputDeviceManager, only a key that types a character takes the touch keyboard away: not Back, volume,
+// arrows or a shortcut (uitest's injected keys carry no character either)
+function typesCharacter(e: InputKeyEvent): boolean {
+  return e.unicodeChar !== 0 && !e.ctrlKey && !e.altKey && !e.logoKey;
+}
+
+// 0–9, A–Z, , . and ` – /: a keyboard's character keys, each with its character (its space has none, so is not one)
+const CHARACTER_KEYS: number[][] = [[2000, 2009], [2017, 2044], [2056, 2064]];
+
+// a character key with no character: injected (uitest's text, an automation's), never a keyboard's; it goes to the app as
+// it would with no input method listening, not into the engine as pinyin or Chinese punctuation
+function injected(e: InputKeyEvent): boolean {
+  const code = e.key.code;
+  return e.unicodeChar === 0 && !e.ctrlKey && !e.altKey && !e.logoKey &&
+    CHARACTER_KEYS.some((r: number[]) => code >= r[0] && code <= r[1]);
+}
+
+const FORWARD_DELETE = 2071;
+// in vp: the lone keyboard button's side, its gap after the cursor, the margin with no cursor, the window's widths
+const BUTTON = 44;
+const BESIDE = 4;
+const EDGE = 8;
+const WIDE = 420;
+const NARROW = 200;
+// the code row's font in fp, the window's padding in vp; how long a switch's name shows
+const CODE_FONT = 15;
+const PADDING = 8;
+const SAID_MS = 1000;
+
+@ObservedV2
+export class HardShown {
+  // the window is up in place of the touch keyboard
+  @Trace on: boolean = false;
+  // the input method just switched to, said for a moment
+  @Trace said: string = '';
+}
+
+export class Hardware {
+  readonly shown: HardShown = new HardShown();
+  private readonly keys: HardwareKeys = new HardwareKeys();
+  private panel: inputMethodEngine.Panel | undefined = undefined;
+  // the cursor's line in px: x, top, bottom; empty while none is told
+  private cursor: number[] = [];
+  private readonly where: HardwarePlace = new HardwarePlace();
+  // the window's last place and size in px, and a drag's start: the finger's place and the window's
+  private spot: number[] = [0, 0];
+  private size: number[] = [0, 0];
+  private dragFrom: number[] = [];
+  // a Shift+Delete that forgot: its repeats are taken too
+  private forgetting: boolean = false;
+  // the engine open whose candidates are paged (Shown.opens), -1 none
+  private paged: number = -1;
+  private im: string = '';
+  private saidTimer: number = -1;
+  // the window shown in this field: one in candidate style is the input method's to show and hide
+  private visible: boolean = false;
+
+  listen(): void {
+    const delegate = inputMethodEngine.getKeyboardDelegate();
+    delegate.on('keyEvent', (e: InputKeyEvent): boolean => this.key(e));
+    // y is the cursor's top: the window put at y covered the line typed on
+    delegate.on('cursorContextChange', (x: number, y: number, high: number) => {
+      this.cursor = [x, y, y + high];
+      if (this.shown.on) {
+        this.place();
+      }
+    });
+  }
+
+  setPanel(panel: inputMethodEngine.Panel): void {
+    this.panel = panel;
+  }
+
+  /** The field gone: a key held may never be let go. */
+  fieldStopped(): void {
+    this.keys.forget();
+    this.paged = -1;
+    this.cursor = [];
+    this.dragFrom = [];
+    this.forgetting = false;
+    this.where.newField();
+    if (this.shown.on && this.visible) {
+      this.visible = false;
+      this.panel?.hide().catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e)));
+    }
+  }
+
+  /** Whether the touch keyboard's room is for the panel: not while the window is up. */
+  fixed(): boolean {
+    return !this.shown.on;
+  }
+
+  private key(e: InputKeyEvent): boolean {
+    if (e.action !== KEY_DOWN && e.action !== KEY_UP) {
+      return false;
+    }
+    const code = e.key.code;
+    const up = e.action === KEY_UP;
+    const mods = (e.ctrlKey ? CTRL : 0) | (e.shiftKey ? SHIFT : 0) | (e.altKey ? ALT : 0) | (e.logoKey ? META : 0) |
+      (e.capsLock ? CAPS : 0) | (e.numLock ? NUM : 0) | (up ? UP : 0);
+    this.noteIm();
+    // told even of a key the engine never sees: else letting go of Shift soon after would switch 中/英
+    const press = this.keys.press(code, mods, Math.floor(e.actionTime / 1000), Typing.hardSettings().shortcuts);
+    let took = false;
+    if (code === FORWARD_DELETE && up) {
+      this.forgetting = false;
+    }
+    if (!press.consumed && code === FORWARD_DELETE && !up && e.shiftKey && (this.forgetting || Typing.forgetHighlighted())) {
+      // as Android: taken while one is highlighted, the engine's answer too late for the key
+      this.forgetting = true;
+      took = true;
+    } else if (!press.consumed && injected(e)) {
+      return false;
+    } else if (!press.consumed) {
+      if (!up && typesCharacter(e)) {
+        this.enter();
+      }
+      took = Typing.hardwareKey(code, mods, up);
+    }
+    const taken = press.consumed || this.keys.engineTook(code, up, took);
+    if (press.action !== 0) {
+      this.switchIm(press.action);
+    }
+    return taken;
+  }
+
+  // the input method changed by anything else (🌐, the picker) is where Shift comes back to from English
+  private noteIm(): void {
+    const im = Typing.shown.im;
+    if (im !== this.im) {
+      this.im = im;
+      this.keys.changed(im, im, Typing.enabledMethods());
+    }
+  }
+
+  private switchIm(action: number): void {
+    const to = this.keys.switchTo(action, Typing.shown.im, Typing.enabledMethods());
+    if (to === null) {
+      return;
+    }
+    Typing.chooseMethod(to);
+    this.noteIm();
+    if (this.shown.on) {
+      this.shown.said = nameOf(Typing.shown.im);
+      clearTimeout(this.saidTimer);
+      this.saidTimer = setTimeout(() => this.shown.said = '', SAID_MS);
+    }
+  }
+
+  // the window in place of the touch keyboard, the engine's candidates a page at a time for its digits
+  private enter(): void {
+    // 禁用: the touch keyboard stays, its bar the whole list
+    if (Typing.hardSettings().window === WINDOW_OFF) {
+      return;
+    }
+    if (this.paged !== Typing.shown.opens) {
+      this.paged = Typing.shown.opens;
+      Typing.hardwarePaging(true);
+    }
+    if (this.panel === undefined || this.shown.on && this.visible) {
+      return;
+    }
+    const panel = this.panel;
+    this.visible = true;
+    if (this.shown.on) {
+      this.place().then(() => panel.show())
+        .catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e)));
+      return;
+    }
+    this.shown.on = true;
+    try {
+      panel.changeFlag(inputMethodEngine.PanelFlag.FLAG_CANDIDATE);
+      STYLE.taken();
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e));
+      this.shown.on = false;
+      this.visible = false;
+      return;
+    }
+    panel.setUiContent('ime/HardwarePage')
+      .then(() => this.place())
+      .then(() => panel.show())
+      .catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e)));
+  }
+
+  /** The window's keyboard icon: the touch keyboard back, and the bar's whole list. */
+  leave(): void {
+    if (!this.shown.on || this.panel === undefined) {
+      return;
+    }
+    const panel = this.panel;
+    this.shown.on = false;
+    this.visible = false;
+    this.size = [0, 0];
+    this.dragFrom = [];
+    this.shown.said = '';
+    this.paged = -1;
+    Typing.hardwarePaging(false);
+    // a size refused leaves the panel at the system's: it still types, so it is shown all the same
+    panel.setUiContent('ime/KeyboardPage')
+      .then(() => {
+        PANEL_ROOM.forget();
+        return STYLE.settle(panel);
+      })
+      .catch((e: Object) => hilog.error(DOMAIN, TAG, 'touch keyboard: %{public}s', JSON.stringify(e)))
+      .then(() => panel.show())
+      .catch((e: Object) => hilog.error(DOMAIN, TAG, 'touch keyboard show: %{public}s', JSON.stringify(e)));
+  }
+
+  /** What the window shows changed: its size and place anew. */
+  relayout(): void {
+    if (!this.alone()) {
+      // typed on mid-drag: the window follows the cursor again
+      this.dragFrom = [];
+    }
+    if (this.shown.on && this.visible) {
+      this.place();
+    }
+  }
+
+  /** Nothing typed: the keyboard button alone, which a finger drags. */
+  alone(): boolean {
+    const s = Typing.shown;
+    return s.preedit === '' && s.aux === '' && s.code === '' && s.candidates.length === 0 && s.said === '' &&
+      this.shown.said === '';
+  }
+
+  /** A finger down on the lone button, at x, y in vp of the screen. */
+  dragStart(x: number, y: number): void {
+    this.dragFrom = this.alone() ? [vp2px(x), vp2px(y), this.spot[0], this.spot[1]] : [];
+  }
+
+  dragTo(x: number, y: number): void {
+    if (this.dragFrom.length === 0 || this.panel === undefined) {
+      return;
+    }
+    const at = this.where.dragged(this.dragFrom[2] + vp2px(x) - this.dragFrom[0], this.dragFrom[3] + vp2px(y) - this.dragFrom[1],
+      this.size[0], this.size[1], this.area());
+    this.moveTo(at);
+  }
+
+  dragEnd(): void {
+    if (this.dragFrom.length > 0) {
+      this.dragFrom = [];
+      this.where.drop(this.spot[0], this.spot[1], this.area());
+    }
+  }
+
+  // the screen's width, height and the band the window stays in
+  private area(): number[] {
+    const screen = display.getDefaultDisplaySync();
+    return [screen.width, screen.height, 0, screen.height];
+  }
+
+  private moveTo(at: WindowSpot): void {
+    this.spot = [Math.round(at.x), Math.round(at.y)];
+    this.panel?.moveTo(this.spot[0], this.spot[1])
+      .catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window move: %{public}s', JSON.stringify(e)));
+  }
+
+  // the window's size in px for what it shows: a row of the page, or a line a candidate
+  private windowSize(width: number): number[] {
+    const hard = Typing.hardSettings();
+    const line = fp2px(hard.fontSize) * 1.5;
+    const top = fp2px(CODE_FONT) * 1.5 + vp2px(PADDING);
+    const room = width - 2 * vp2px(EDGE);
+    if (hard.vertical(Typing.shown.vertical)) {
+      const lines = Math.max(1, Typing.shown.candidates.length);
+      return [Math.min(room, Math.max(vp2px(NARROW), fp2px(hard.fontSize) * 8)), top + lines * line];
+    }
+    return [Math.min(room, Math.max(vp2px(WIDE), fp2px(hard.fontSize) * 14)), top + line];
+  }
+
+  private async place(): Promise<void> {
+    if (this.panel === undefined || this.dragFrom.length > 0) {
+      return;
+    }
+    const area = this.area();
+    const alone = this.alone();
+    const size = alone ? [vp2px(BUTTON), vp2px(BUTTON)] : this.windowSize(area[0]);
+    const at = alone ? this.where.alone(this.cursor, size[0], size[1], area, vp2px(BESIDE)) :
+      this.where.typing(this.cursor, size[0], size[1], area, vp2px(EDGE));
+    try {
+      const w = Math.round(size[0]);
+      const h = Math.round(size[1]);
+      if (w !== this.size[0] || h !== this.size[1]) {
+        this.size = [w, h];
+        await this.panel.resize(w, h);
+      }
+      this.moveTo(at);
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'hardware window place: %{public}s', JSON.stringify(e));
+    }
+  }
+}
+
+export const HARDWARE: Hardware = new Hardware();

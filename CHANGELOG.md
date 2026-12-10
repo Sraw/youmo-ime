@@ -8,6 +8,44 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ---
 
+## 0.7.2（日期 TODO：发版时填）
+
+### 主要变化
+
+- **鸿蒙版**（华为应用市场邀请测试，HarmonyOS 6.0 以上）：和安卓版同一套输入引擎，同样打几个键出同样的候选、同样地学词。全拼、双拼（各方案和乱序17）、全键盘、九键、14 键、18 键、注音、五笔等码表、笔画、英文（含滑行输入）、手写（默认关）都有；剪贴板（允许读取剪贴板后自动记录，栏上提示刚复制的内容，点一下上屏）、快速输入、表情和符号、Unicode 输入；主题（含按键音、宠物、按键特效）、键盘大小与样式、单手和悬浮键盘、实体键盘；用户词库、导入词库（含并入基础词库）、自定义短语、常用词、学习备份、备份与恢复。文字包和安卓版是同一个文件，在 App 里导入。没有语音输入。和安卓版不一样的地方见[鸿蒙版和 iPhone 版](docs/platforms.md)。
+- **iPhone 版**（iOS 15 以上，还没上架 App Store）：同一套引擎和同样的输入法、键盘、主题（不显示背景图）、剪贴板和快速输入、词库与备份；键盘要「允许完全访问」才能打字（文字包和学到的词放在 App 和键盘共用的文件夹里）。没有语音输入和手写，也没有悬浮键盘、滑选、撤销重做，都是系统给键盘扩展的接口所限（[鸿蒙版和 iPhone 版](docs/platforms.md)）。
+- **输入引擎换成 Rust**：安卓版的拼音和各输入法的引擎、Fcitx5 框架那一层、按键和手势的判断、候选栏和各面板的规则，都换成三个平台共用的同一份 Rust 代码。打出的候选、学到的东西和原来的引擎逐个对过，一样；不用重新导入资源包，学到的词照旧。引擎出错时只丢那一下按键，接着能打（**⋮ → 开发者** 里有出错次数）；引擎没能加载时键盘上方提示「输入引擎加载失败」，这时只能打字母，重新安装应用就好（见[常见问题](docs/faq.md#遇到问题)）。
+- **新的备份文件 `.youmobackup`**：**备份全部** 现在存成 `youmo_<时间>.youmobackup`，安卓、鸿蒙、iPhone 做的都能互相恢复（各自恢复自己有的那些）。剪贴板只带收藏（标了敏感的不带），不再带最近记录。**从备份恢复** 先选文件，确认框里列出会换掉、会合并、会跳过的，再决定；以前的 `.zip` 备份照样能恢复。恢复后 7 天内可以 **撤销上次恢复**，换回恢复前的样子。**0.7.2 做的备份，0.7.1 及更早的版本恢复不了**：要装回旧版，用升级前做的 `.zip` 备份，或用户词库里导出的学习备份。
+- 网页的主题制作页和布局制作页也用这份引擎（WebAssembly），检查和转换的结果和 App 一样。要较新的浏览器：Chrome、Edge 97，Firefox 113，Safari 16.4 或更新，更旧的会显示一行提示。
+
+### 小改动
+
+- 还没导入文字包时，用户词库等词库页提示「先导入文字包，词库才打得开：设置 → 资源包」，不再打开空页面；**备份全部** 照样能存学到的词。
+- **备份全部** 时有恢复时会跳过的东西（比如超过 16 MB 的自定义短语），备份完点名说；没能核对写完整时也会说。
+
+### 修复
+
+- 长按候选删除你的词、或对词库自带的词 **忘掉学到的** 以后，这个词还会因为以前一个字一个字点出来的习惯排回第一：现在拼出它的那几段的选字习惯一起忘掉（每个字自己的习惯不动）。
+
+### Main changes
+
+- **A HarmonyOS version** (an AppGallery invitation test, HarmonyOS 6.0 and later): the same input engine as on Android, so the same keys give the same candidates and the same learning. Full pinyin, 双拼 (every scheme and 乱序17), the full, nine, 14 and 18 keys, zhuyin, Wubi and the other tables, strokes, English (with glide typing) and handwriting (off by default); the clipboard (recorded once reading it is allowed, with the last copy offered on the bar), quick input, emoji and symbols, Unicode input; themes (with key sounds, pets and key effects), keyboard size and style, one-handed and floating keyboards, hardware keyboards; the user dictionary, imported dictionaries (into the base dictionary too), custom phrases, common words, learning backups and full backups. The text pack is the same file as Android's, imported in the app. No voice input. Where it differs from Android: [鸿蒙版和 iPhone 版](docs/platforms.md).
+- **An iPhone version** (iOS 15 and later, not yet on the App Store): the same engine with the same input methods, keyboards, themes (without background pictures), clipboard and quick input, dictionaries and backups; the keyboard needs Full Access to type (the text pack and what it learns live in a folder the app and the keyboard share). No voice input or handwriting, and no floating keyboard, swipe selection or undo and redo, all limits of what iOS gives a keyboard extension ([鸿蒙版和 iPhone 版](docs/platforms.md)).
+- **The input engine is now Rust**: on Android the engine of pinyin and the other input methods, the Fcitx5 framework's layer, the decisions on keys and gestures and the rules of the candidate bar and panels are one body of Rust code shared by all three platforms. Candidates and learning were checked one by one against the old engine and are the same; no pack needs importing again, and learned words stay. An engine error drops only that key and typing goes on (the count is in **⋮ → 开发者**); an engine that does not load says 「输入引擎加载失败」 above the keyboard and types letters alone until the app is reinstalled ([常见问题](docs/faq.md#遇到问题)).
+- **A new backup file, `.youmobackup`**: **备份全部** now saves `youmo_<time>.youmobackup`, and one made on Android, HarmonyOS or an iPhone restores on the others (each restoring what it has). The clipboard brings its favourites only (not those marked sensitive), no longer the recent entries. **从备份恢复** asks for the file first and shows what will be replaced, merged and skipped before you decide; older `.zip` backups still restore. For 7 days after a restore, **撤销上次恢复** puts things back as they were. **Backups made by 0.7.2 do not restore on 0.7.1 or earlier**: to go back, use a `.zip` made before upgrading, or a learning backup exported from the user dictionary.
+- The web theme and layout makers run the same engine (as WebAssembly), so their checks and conversions match the app's. They need a recent browser: Chrome or Edge 97, Firefox 113, Safari 16.4 or later; older ones show a line saying so.
+
+### Smaller changes
+
+- Without the text pack, the dictionary pages say 「先导入文字包，词库才打得开：设置 → 资源包」 instead of opening empty; **备份全部** still saves what was learned.
+- **备份全部** names what a restore would skip (such as custom phrases over 16 MB), and says so when it could not check that the file was written whole.
+
+### Fixes
+
+- After deleting one of your words from a candidate's long press, or **忘掉学到的** on a built-in word, the word could come back first through the habit of picking it a character at a time: the habits of the pieces it was spelled from are forgotten with it now (each character's own habits stay).
+
+---
+
 ## 0.7.1（2026-12-04）
 
 ### 主要变化

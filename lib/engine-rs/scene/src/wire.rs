@@ -225,9 +225,18 @@ pub fn theme_bar_base(t: &ThemeText, scenes: &crate::theme::selector::Set) -> Op
 
 /// The whole of it, [scenes] as [theme_bar_base]'s; none when the theme does not read.
 pub fn theme_bar(t: &ThemeText, scenes: &crate::theme::selector::Set) -> Option<crate::engine::bar_look::BarLook> {
+    theme_bar_blocked(t, scenes, false)
+}
+
+/// [theme_bar] with 首选词加底色 ([block]): a first candidate the theme leaves unfilled is tinted.
+pub fn theme_bar_blocked(
+    t: &ThemeText,
+    scenes: &crate::theme::selector::Set,
+    block: bool,
+) -> Option<crate::engine::bar_look::BarLook> {
     let read = theme_read(t);
     let read = read.as_ref().as_ref().ok()?;
-    Some(crate::engine::bar_look::BarLook::of(&read.cascades, &themed(t, scenes), false))
+    Some(crate::engine::bar_look::BarLook::of(&read.cascades, &themed(t, scenes), block))
 }
 
 /// [side]: the symbol panel's, its categories down its side; else the emoji's, in the bar.
@@ -271,6 +280,13 @@ pub fn theme_picture(t: &ThemeText) -> Option<crate::theme::model::Picture> {
         Ok(read) => read.theme.shown_picture().cloned(),
         Err(_) => None,
     }
+}
+
+/// [f] of [l] read, with the fragments it includes (a 按键字符和快捷键 tab is made so); None where it does not read.
+pub fn with_layout<T>(l: &LayoutText, f: impl FnOnce(&Layout, &OMap<String, Fragment>) -> T) -> Option<T> {
+    let read = layout_read(l);
+    let (layout, fragments) = read.as_ref().as_ref().ok()?;
+    Some(f(layout, fragments))
 }
 
 /// What board's `KeyResolver` is made of [l]: its variant and its named keys.

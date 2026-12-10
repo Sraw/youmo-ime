@@ -1,6 +1,6 @@
 // The app's use of the learning, in a taskpool's task.
 import { fileIo as fs } from '@kit.CoreFileKit';
-import { Engine, LentFile, Opener } from 'libyoumo_ohos.so';
+import { backUpAddresses, Engine, LentFile, Opener } from 'libyoumo_ohos.so';
 
 // an engine of the app's own on the learning, the keyboard's having let go of it
 export interface LearningEngine {
@@ -10,10 +10,14 @@ export interface LearningEngine {
   lent: LentFile[];
   dir: string;
   offsetMs: number;
+  // the address book's directory, the keyboard's and the 网址和邮箱 page's
+  addresses: string;
 }
 
 // undefined: no engine opens. Another on the learning throws: it would be missing from the backup
 export function onLearning<T>(e: LearningEngine, use: (engine: Engine) => T): T | undefined {
+  // in the task, before the engine opens (it merges a restore left waiting as it opens): a worker may load the .so anew
+  backUpAddresses(e.dir, e.addresses);
   const engine = new Opener().within(e.fd, e.offset, e.length, e.lent, e.dir, e.offsetMs);
   if (engine === null) {
     return undefined;

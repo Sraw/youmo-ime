@@ -9,12 +9,28 @@ struct WordFilesView: View {
         let file: WordFile
     }
 
+    /// A file the base takes too, read through for it: 并入哪个词库？
+    private struct Targets {
+        let url: URL
+        let name: String
+        let at: URL
+        let picked: BasePicked
+    }
+
+    /// The base has a dictionary of the file's name: only the user dictionary is offered.
+    private struct Clash {
+        let url: URL
+        let name: String
+    }
+
     @State private var batches: [WordBatch] = []
     @State private var note: String? = "读取中…"
     @State private var status = "支持 .txt、.dict 和搜狗 .scel 文件，和本输入法导出的 .fxlb"
     @State private var busy = false
     @State private var picking = false
     @State private var asked: Asked?
+    @State private var targets: Targets?
+    @State private var clash: Clash?
     @State private var warning = false
     @State private var exported: DataFile?
     @State private var dropping: WordBatch?
@@ -56,6 +72,19 @@ struct WordFilesView: View {
             Button("取消", role: .cancel) { try? FileManager.default.removeItem(at: a.at) }
             Button(a.file.words == nil ? "恢复" : "导入词库") { run(a) }
         } message: { Text(Self.question($0.file)) }
+        .alert("并入哪个词库？", isPresented: Binding(get: { targets != nil }, set: { if !$0 { targets = nil } }),
+               presenting: targets) { t in
+            Button("并入基础词库（推荐）") { intoBase(t) }
+            Button("并入用户词库") {
+                try? FileManager.default.removeItem(at: t.at)
+                readWords(t.url, asking: false)
+            }
+            Button("取消", role: .cancel) { try? FileManager.default.removeItem(at: t.at) }
+        } message: { Text(BaseDictionariesView.describe($0.picked) + "\n\n基础词库（推荐）：" + Self.intoBase + "\n\n用户词库：" + Self.intoUser) }
+        .alert("导入词库", isPresented: Binding(get: { clash != nil }, set: { if !$0 { clash = nil } }), presenting: clash) { c in
+            Button("取消", role: .cancel) {}
+            Button("并入用户词库") { readWords(c.url, asking: false) }
+        } message: { Text("基础词库里已有名为「\($0.name)」的词库。改为并入用户词库吗？") }
         .alert("另存的文件，用这台手机的人都能拷走，里面有你常打的字。继续吗？", isPresented: $warning) {
             Button("取消", role: .cancel) {}
             Button("继续") { export() }
@@ -95,8 +124,12 @@ struct WordFilesView: View {
         }
         // the user's own export counts none
         let found = words == 0 ? "" : "\(words) 个词" + (f.unread > 0 ? "，\(f.unread) 行读不懂" : "") + "。\n\n"
-        return found + "别的输入法的词表作为导入的词：排在词库自带的同音词后面，不进整句，选过两次就成了你的词。整批可以在「导入的词」里撤掉。用户词库导出的文件也从这里原样导回。"
+        return found + intoUser
     }
+
+    // Android's import_into_base and import_into_user
+    private static let intoBase = "适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。"
+    private static let intoUser = "别的输入法的词表作为导入的词：排在词库自带的同音词后面，不进整句，选过两次就成了你的词。整批可以在「导入的词」里撤掉。用户词库导出的文件也从这里原样导回。"
 
     static func said(_ done: WordsImported) -> String {
         switch done {
@@ -106,7 +139,7 @@ struct WordFilesView: View {
             return dropped == 0 ? "已恢复" : "已恢复；备份里导入的词太多，键盘的内存放不下，其中 \(dropped) 个没有并进来"
         case .unsaved: return "没全存下：腾出空间，再导入一次"
         case .undropped: return "已恢复；备份里导入的词太多，键盘的内存放不下，现在又存不下改动，没能撤掉：腾出空间后到「导入的词」里撤掉几批"
-        case .full: return "没导入：导入的词一共最多 10 万个，放不下这些词；可以先撤掉以前导入的，或换个小些的词表"
+        case .full: return "没导入：用户词库里导入的词一共最多 10 万个，放不下这些词；请到「基础词库」里并入，或先撤掉以前导入的"
         case .gone: return "没导入：文件不见了，再导入一次"
         }
     }
@@ -134,16 +167,59 @@ struct WordFilesView: View {
         for f in all where f.lastPathComponent.hasPrefix("words-") { try? fm.removeItem(at: f) }
     }()
 
+    /// A file the base takes is offered both, as Android's; one of a name the base has, the user dictionary alone.
     private func read(_ url: URL) {
+        let name = url.lastPathComponent
+        guard let kept = baseName(fileName: name), let dir = BaseDictionariesView.dir else { return readWords(url) }
+        busy = true
+        // asked before reading the whole file for nothing
+        BaseShelf.names(in: dir) { names in
+            if names.contains(kept) {
+                busy = false
+                return clash = Clash(url: url, name: kept)
+            }
+            let out = Self.temporary()
+            let pack = Shared.pack?.path
+            PickedFile.run({ try PickedFile.with(url) { basePrepare(path: $0.path, name: name, out: out.path, pack: pack) } }) { r in
+                switch r {
+                case .success(let p) where p.refused == nil:
+                    busy = false
+                    targets = Targets(url: url, name: kept, at: out, picked: p)
+                // one the base refuses (this input method's own export among them) is the user dictionary's alone
+                default: readWords(url)
+                }
+            }
+        }
+    }
+
+    private func readWords(_ url: URL, asking: Bool = true) {
         busy = true
         let out = Self.temporary()
         let name = url.lastPathComponent
         PickedFile.run({ try PickedFile.with(url) { try prepareWords(path: $0.path, name: name, out: out.path) } }) { r in
             busy = false
             switch r {
+            // the target picked already: no second question, but a backup's restore is asked about
+            case .success(let f) where !asking && f.words != nil: run(Asked(name: name, at: out, file: f))
             case .success(let f): asked = Asked(name: name, at: out, file: f)
             case .failure(let e): problem = LearnedWords.describe(e)
             }
+        }
+    }
+
+    /// 并入基础词库 from here, as the 基础词库 page does it.
+    private func intoBase(_ t: Targets) {
+        guard let dir = BaseDictionariesView.dir else { return problem = "App Group 不可用" }
+        busy = true
+        BaseShelf.change(in: dir, { dir in
+            defer { try? FileManager.default.removeItem(at: t.at) }
+            if let refused = baseImport(dir: dir, lines: t.at.path, name: t.name, words: t.picked.words) {
+                return BaseDictionariesView.refusal(refused, name: t.name)
+            }
+            return nil
+        }) { told, _ in
+            busy = false
+            if let told { problem = told } else { status = "已并入基础词库：\(t.name)，\(t.picked.words) 个词" }
         }
     }
 

@@ -5,7 +5,7 @@
 //! searches and names characters with.
 
 use std::cmp::Ordering;
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
 /// `CharNames`: the names of ranges the file does not list one by one; `{}` takes the code point (hex, upper case)
@@ -41,9 +41,35 @@ impl Default for CharNames {
     }
 }
 
+// flat, as a map of vectors cost the iOS keyboard some 20 MB: each word once, ordered ignoring ASCII case, as where it
+// starts (past the data's end: in `extra`) and its length; word i's code points are chars[ends[i - 1]..ends[i]]
 struct Index {
-    words: Vec<Vec<u8>>,
-    chars: Vec<Vec<u32>>,
+    words: Vec<(u32, u32)>,
+    ends: Vec<u32>,
+    chars: Vec<u32>,
+    extra: Vec<u8>,
+}
+
+// a word's place, as Index's words, and a code point it names
+type Posting = (u32, u32, u32);
+
+impl Index {
+    fn word<'a>(&'a self, data: &'a [u8], i: usize) -> &'a [u8] {
+        word_in(data, &self.extra, self.words[i])
+    }
+
+    fn chars(&self, i: usize) -> &[u32] {
+        let from = if i == 0 { 0 } else { self.ends[i - 1] as usize };
+        &self.chars[from..self.ends[i] as usize]
+    }
+}
+
+fn word_in<'a>(data: &'a [u8], extra: &'a [u8], (at, len): (u32, u32)) -> &'a [u8] {
+    let (at, len) = (at as usize, len as usize);
+    match at.checked_sub(data.len()) {
+        Some(e) => &extra[e..e + len],
+        None => &data[at..at + len],
+    }
 }
 
 /// `CharSelectData`.
@@ -161,33 +187,63 @@ impl CharSelectData {
     }
 
     fn c_string(&self, at: usize) -> &[u8] {
-        let rest = self.data.get(at..).unwrap_or_default();
+        // past the end, the empty slice there: it still has a place in the data
+        let rest = &self.data[at.min(self.data.len())..];
         &rest[..rest.iter().position(|&b| b == 0).unwrap_or(rest.len())]
     }
 
     fn index(&self) -> &Index {
         self.index.get_or_init(|| {
-            let mut map: HashMap<Vec<u8>, Vec<u32>> = HashMap::new();
-            self.create_index(&mut map);
-            let mut sorted: Vec<_> = map.into_iter().collect();
-            sorted.sort_by(|a, b| case_insensitive(&a.0, &b.0));
-            let (words, chars) = sorted.into_iter().unzip();
-            Index { words, chars }
+            let (mut postings, extra) = self.create_index();
+            let word = |p: &Posting| word_in(&self.data, &extra, (p.0, p.1));
+            postings.sort_unstable_by(|a, b| {
+                case_insensitive(word(a), word(b)).then_with(|| word(a).cmp(word(b))).then(a.2.cmp(&b.2))
+            });
+            let (mut words, mut ends, mut chars) = (Vec::new(), Vec::new(), Vec::with_capacity(postings.len()));
+            for (i, p) in postings.iter().enumerate() {
+                let new = i == 0 || word(&postings[i - 1]) != word(p);
+                if new {
+                    if i > 0 {
+                        ends.push(chars.len() as u32);
+                    }
+                    words.push((p.0, p.1));
+                }
+                if new || chars.last() != Some(&p.2) {
+                    chars.push(p.2);
+                }
+            }
+            if !postings.is_empty() {
+                ends.push(chars.len() as u32);
+            }
+            drop(postings);
+            words.shrink_to_fit();
+            ends.shrink_to_fit();
+            chars.shrink_to_fit();
+            Index { words, ends, chars, extra }
         })
     }
 
-    fn append_words(map: &mut HashMap<Vec<u8>, Vec<u32>>, unicode: u32, text: &[u8]) {
+    // [text]'s words as postings of [unicode]; [at]: where [text] starts, as Index's words
+    fn append_words(postings: &mut Vec<Posting>, unicode: u32, text: &[u8], at: usize) {
         for w in split_whitespace(text) {
-            map.entry(w.to_vec()).or_default().push(unicode);
+            let start = at + (w.as_ptr() as usize - text.as_ptr() as usize);
+            postings.push((start as u32, w.len() as u32, unicode));
         }
     }
 
+    // where [text], a slice of the data, starts in it
+    fn at(&self, text: &[u8]) -> usize {
+        text.as_ptr() as usize - self.data.as_ptr() as usize
+    }
+
     /// `createIndex`.
-    fn create_index(&self, map: &mut HashMap<Vec<u8>, Vec<u32>>) {
+    fn create_index(&self) -> (Vec<Posting>, Vec<u8>) {
+        let (mut postings, mut extra) = (Vec::new(), Vec::new());
         let (name_begin, name_end) = (self.u32(4), self.u32(8));
         for pos in 0..name_end.saturating_sub(name_begin) / 8 {
             let r = name_begin + pos * 8;
-            Self::append_words(map, self.u32(r) as u32, self.c_string(self.u32(r + 4) + 1));
+            let name = self.c_string(self.u32(r + 4) + 1);
+            Self::append_words(&mut postings, self.u32(r) as u32, name, self.at(name));
         }
         let (details_begin, details_end) = (self.u32(12), self.u32(16));
         for pos in 0..details_end.saturating_sub(details_begin) / 29 {
@@ -199,7 +255,7 @@ impl CharSelectData {
                 let mut offset = self.u32(r + offset_at);
                 for _ in 0..self.byte(r + count_at) {
                     let s = self.c_string(offset);
-                    Self::append_words(map, unicode, s);
+                    Self::append_words(&mut postings, unicode, s, self.at(s));
                     offset += s.len() + 1;
                 }
             }
@@ -207,7 +263,10 @@ impl CharSelectData {
             let see_also = self.u32(r + 24);
             let c = u16::from_le_bytes([self.byte(see_also), self.byte(see_also + 1)]);
             for _ in 0..self.byte(r + 28) {
-                Self::append_words(map, unicode, format!("{c:04x}").as_bytes());
+                let at = self.data.len() + extra.len();
+                let hex = format!("{c:04x}");
+                Self::append_words(&mut postings, unicode, hex.as_bytes(), at);
+                extra.extend_from_slice(hex.as_bytes());
             }
         }
         let unihan_begin = self.u32(36);
@@ -217,10 +276,12 @@ impl CharSelectData {
             for j in 0..7 {
                 let offset = self.u32(r + 4 + j * 4);
                 if offset != 0 {
-                    Self::append_words(map, unicode, self.c_string(offset));
+                    let s = self.c_string(offset);
+                    Self::append_words(&mut postings, unicode, s, self.at(s));
                 }
             }
         }
+        (postings, extra)
     }
 
     /// `name`.
@@ -315,14 +376,25 @@ impl CharSelectData {
     /// `matchingChars`: ignoring ASCII case.
     fn matching_chars(&self, s: &[u8]) -> BTreeSet<u32> {
         let index = self.index();
-        let from = index.words.partition_point(|w| case_insensitive(w, s) == Ordering::Less);
+        let from = partition(index.words.len(), |i| case_insensitive(index.word(&self.data, i), s) == Ordering::Less);
         let mut result = BTreeSet::new();
-        for (word, chars) in index.words[from..].iter().zip(&index.chars[from..]) {
+        for i in from..index.words.len() {
+            let word = index.word(&self.data, i);
             if !(word.len() >= s.len() && word[..s.len()].eq_ignore_ascii_case(s)) {
                 break;
             }
-            result.extend(chars);
+            result.extend(index.chars(i));
         }
         result
     }
+}
+
+// the first of 0..n for which [before] is false, as slice::partition_point
+fn partition(n: usize, before: impl Fn(usize) -> bool) -> usize {
+    let (mut lo, mut hi) = (0, n);
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        if before(mid) { lo = mid + 1 } else { hi = mid }
+    }
+    lo
 }

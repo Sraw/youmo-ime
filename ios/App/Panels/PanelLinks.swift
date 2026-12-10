@@ -53,7 +53,7 @@ extension View {
                 .padding()
                 .background(.regularMaterial)
                 .task(id: s.id) {
-                    try? await Task.sleep(for: .seconds(s.undo == nil ? 4 : 8))
+                    try? await Task.sleep(nanoseconds: (s.undo == nil ? 4 : 8) * 1_000_000_000)
                     if !Task.isCancelled, said.wrappedValue == s { said.wrappedValue = nil }
                 }
             }
@@ -72,7 +72,7 @@ struct PanelEditor<Fields: View>: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        Pages {
             Form {
                 fields
                 if let problem { Text(problem).foregroundStyle(.red).accessibilityIdentifier("editorProblem") }

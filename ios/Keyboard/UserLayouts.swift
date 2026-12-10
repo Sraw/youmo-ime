@@ -16,6 +16,25 @@ final class UserLayouts {
     /// Whether pinyin is typed by the nine keys, the app's or the user's.
     var nine: Bool { chosen?.nine() ?? Shared.nineKeys }
 
+    /// The letters' keyboard [im] is typed on, by `Layout`'s name; [password]: a password's field.
+    func letters(im: String, password: Bool) -> String {
+        chosen?.letters(im: im, password: password) ?? (im == InputMethod.pinyin && Shared.nineKeys ? "PinyinNine" : "Text")
+    }
+
+    /// The keys of [letters]' keyboard, the user's layout's groups where it is drawn; nil for one whose keys type
+    /// themselves.
+    func letterBoard(im: String, password: Bool) -> LetterKeys? {
+        let multiTap = Shared.settings?.string(forKey: "t9_multi_tap") ?? ""
+        let kind = letters(im: im, password: password)
+        let board = kind == "PinyinNine" ? "Nine" : kind
+        // one refused is drawn as the app's: typed so too
+        if let chosen, chosen.drawn(board: board, im: im).map({ !refused.contains($0.key) }) ?? true {
+            return chosen.letterKeys(im: im, password: password, multiTap: multiTap)
+        }
+        let scheme = EngineOptions.set([EngineOptions.scheme], in: Shared.settings)[EngineOptions.scheme] ?? ""
+        return letterKeys(kind: kind, scheme: scheme, multiTap: multiTap, nineLetters: Shared.nineLetters)
+    }
+
     /// What is drawn in place of the app's [board]; nil: the app's.
     func drawn(_ board: String, im: String) -> DrawnLayout? {
         chosen?.drawn(board: board, im: im).flatMap { refused.contains($0.key) ? nil : $0 }

@@ -58,13 +58,22 @@ final class CandidateBar: UIView {
             guard let header else { return }
             header.translatesAutoresizingMaskIntoConstraints = false
             addSubview(header)
+            headerSides = (header.leadingAnchor.constraint(equalTo: line.leadingAnchor),
+                           header.trailingAnchor.constraint(equalTo: line.trailingAnchor))
+            placeHeader()
             NSLayoutConstraint.activate([
-                header.leadingAnchor.constraint(equalTo: line.leadingAnchor, constant: 4),
-                header.trailingAnchor.constraint(equalTo: line.trailingAnchor, constant: -4),
+                headerSides!.0, headerSides!.1,
                 header.topAnchor.constraint(equalTo: line.topAnchor),
                 header.bottomAnchor.constraint(equalTo: line.bottomAnchor),
             ])
         }
+    }
+    private var headerSides: (NSLayoutConstraint, NSLayoutConstraint)?
+    // the toolbar keeps clear of the pet's room too
+    private func placeHeader() {
+        let room = { (start: Bool) in self.petRoom.flatMap { $0.start == start ? $0.width : nil } ?? 0 }
+        headerSides?.0.constant = 4 + room(true)
+        headerSides?.1.constant = -4 - room(false)
     }
     private let line = UIStackView()
     private let expandKey = UIButton(type: .system)
@@ -98,6 +107,38 @@ final class CandidateBar: UIView {
     #endif
 
     private let preedit = UILabel()
+    private lazy var preeditHeight = preedit.heightAnchor.constraint(equalToConstant: 15)
+    /// 候选字号, 候选词注音 and 首选词加底色.
+    var style = SizeStyle() {
+        didSet { if style != oldValue { show(shown) } }
+    }
+    /// The code row's height over the candidates.
+    var codeHeight: CGFloat = 15 {
+        didSet { preeditHeight.constant = codeHeight }
+    }
+    /// The first candidate's block, the theme's or 首选词加底色's.
+    var block: FirstBlock? {
+        didSet { if block != oldValue { show(shown) } }
+    }
+    /// What the pet takes of the words' row at its start or end (pt); nil for nothing. ⌄ stays where it is.
+    var petRoom: (start: Bool, width: CGFloat)? {
+        didSet {
+            guard petRoom?.start != oldValue?.start || petRoom?.width != oldValue?.width else { return }
+            for (v, width, start) in [(petLead, petLeadWidth, true), (petTrail, petTrailWidth, false)] {
+                let w = petRoom.flatMap { $0.start == start ? $0.width : nil }
+                v.isHidden = w == nil
+                width.constant = w ?? 0
+            }
+            placeHeader()
+        }
+    }
+    private let petLead = UIView(), petTrail = UIView()
+    private lazy var petLeadWidth = petLead.widthAnchor.constraint(equalToConstant: 0)
+    private lazy var petTrailWidth = petTrail.widthAnchor.constraint(equalToConstant: 0)
+    /// The words' row in the bar, the pet's room in it.
+    var wordsFrame: CGRect { line.convert(line.bounds, to: self) }
+    /// The width of the bar's end button (⌄).
+    var endSlot: CGFloat { 44 }
     private let list = UIStackView()
     private let scroll = UIScrollView()
     private let previousPage = UIButton(type: .system)
@@ -144,7 +185,7 @@ final class CandidateBar: UIView {
         dropKey.addAction(UIAction { [weak self] _ in self?.dropPredictions?() }, for: .touchUpInside)
         expandKey.accessibilityIdentifier = "expand"
         // the idle bar's 隐藏键盘, in the same place
-        expandKey.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        expandKey.widthAnchor.constraint(equalToConstant: endSlot).isActive = true
         showExpandKey()
         expandKey.addAction(UIAction { [weak self] _ in self?.expand?() }, for: .touchUpInside)
         expandKey.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(heldExpand(_:))))
@@ -160,7 +201,11 @@ final class CandidateBar: UIView {
         switchKey.isHidden = true
         notices.spacing = 14
         notices.isHidden = true
-        [previousPage, scroll, nextPage, dropKey].forEach(line.addArrangedSubview)
+        for (v, width) in [(petLead, petLeadWidth), (petTrail, petTrailWidth)] {
+            width.isActive = true
+            v.isHidden = true
+        }
+        [petLead, previousPage, scroll, nextPage, dropKey, petTrail].forEach(line.addArrangedSubview)
         line.spacing = 4
         let rows = UIStackView(arrangedSubviews: [preedit, line])
         rows.axis = .vertical
@@ -180,7 +225,7 @@ final class CandidateBar: UIView {
             all.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
             all.topAnchor.constraint(equalTo: topAnchor),
             all.bottomAnchor.constraint(equalTo: bottomAnchor),
-            preedit.heightAnchor.constraint(equalToConstant: 15),
+            preeditHeight,
             list.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
             list.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
             list.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
@@ -249,13 +294,13 @@ final class CandidateBar: UIView {
         preedit.text = isEmpty ? status : s.aux + s.code
         list.arrangedSubviews.forEach { $0.removeFromSuperview() }
         for (i, c) in s.candidates.enumerated() {
-            let b = UIButton(type: .system)
-            b.setTitle(c, for: .normal)
-            b.titleLabel?.font = .systemFont(ofSize: 20)
-            b.accessibilityLabel = c
             let first = i == 0 && !s.predicting
-            b.setTitleColor((first ? color("accentKey") : color("candidateText")) ?? (first ? .systemBlue : .label),
-                            for: .normal)
+            let look = CandidateFace.Look(
+                size: CGFloat(style.textSp),
+                color: (first ? color("accentKey") : color("candidateText")) ?? (first ? .systemBlue : .label),
+                readingColor: color("candidateComment") ?? .secondaryLabel, reading: style.reading,
+                block: first ? block : nil)
+            let b = CandidateFace(c, readings: i < s.readings.count ? s.readings[i] : [], look: look)
             b.accessibilityIdentifier = "cand-\(i)"
             b.addAction(UIAction { [weak self] _ in self?.picked?(i, c) }, for: .touchUpInside)
             b.tag = i

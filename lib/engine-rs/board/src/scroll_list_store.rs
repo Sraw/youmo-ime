@@ -11,7 +11,9 @@ use youmo_scene::keys::scroll_defaults::{self, MERGED, ScrollItem};
 use youmo_scene::kt::{OBuild, OMap, oget, oput};
 use youmo_scene::skin::text::lines;
 
-use crate::key_lists::{clip, is_blank, rejects, trim_end, trimmed, version_of};
+use youmo_scene::keys::scroll_lists;
+
+use crate::key_lists::{ItemMark, clip, is_blank, rejects, trim_end, trimmed, version_of};
 use crate::shortcut::{Group, KeyCommand, escape, unescape};
 
 pub const HEADER: &str = "@1";
@@ -142,6 +144,56 @@ pub fn offered(item: &ScrollItem) -> bool {
             KeyCommand::of_key(key).is_some_and(|c| c.group() != Group::Stroke && c != KeyCommand::SwipeSelect)
         }
     }
+}
+
+/// What 加命令… offers, in `KeyCommand`'s order.
+pub fn commands() -> Vec<KeyCommand> {
+    KeyCommand::ALL.into_iter().map(|c| c.0).filter(|c| offered(&ScrollItem::Command(c.key().into()))).collect()
+}
+
+/// Only a list converting marks has items that can be 不转中文标点.
+pub fn keeps_as_is(id: &str) -> bool {
+    scroll_lists::converts_marks(id)
+}
+
+// no typed item (popup_editor::tokens) nor stored text starts with it, so a text named as a command stays a text
+const EDITOR_COMMAND: char = '\u{0}';
+
+/// As `PopupEditor` holds it: a text as itself, a command marked off from any text.
+pub fn editor_item(item: &ScrollItem) -> String {
+    match item {
+        ScrollItem::Text { text, .. } => text.clone(),
+        ScrollItem::Command(key) => format!("{EDITOR_COMMAND}{key}"),
+    }
+}
+
+/// None for a text.
+pub fn command_in(editor_item: &str) -> Option<&str> {
+    editor_item.strip_prefix(EDITOR_COMMAND)
+}
+
+/// `items`' editor strings and their marks, for `PopupEditor::new(…, MAX_ITEMS)`.
+pub fn editing(items: &[ScrollItem]) -> (Vec<String>, Vec<(String, ItemMark)>) {
+    let marks = items
+        .iter()
+        .filter(|i| matches!(i, ScrollItem::Text { as_is: true, .. }))
+        .map(|i| (editor_item(i), ItemMark::AsIs))
+        .collect();
+    (items.iter().map(editor_item).collect(), marks)
+}
+
+/// Back from the editor: `ItemMark::AsIs` is the one mark a scroll list keeps.
+pub fn edited(items: &[String], marks: &[(String, ItemMark)]) -> Vec<ScrollItem> {
+    items
+        .iter()
+        .map(|item| match command_in(item) {
+            Some(key) => ScrollItem::Command(key.into()),
+            None => ScrollItem::Text {
+                text: item.clone(),
+                as_is: marks.iter().any(|(t, m)| t == item && *m == ItemMark::AsIs),
+            },
+        })
+        .collect()
 }
 
 fn item_of(stored: &str) -> Option<ScrollItem> {

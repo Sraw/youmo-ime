@@ -1692,7 +1692,7 @@ class FakeLoop:
         return a
 
     def taps(self):
-        return [args["id"] for op, args in self.calls if op == "tap"]
+        return [i for op, args in self.calls if op in ("tap", "taps") for i in (args["ids"] if op == "taps" else [args["id"]])]
 
 
 class IosDriverTest(unittest.TestCase):
@@ -1702,10 +1702,11 @@ class IosDriverTest(unittest.TestCase):
         d = uat.IosDriver("UDID-1", loop=FakeLoop(**answers))
         return d, d.loop
 
-    def test_typing_taps_each_keys_id_space_comma_and_period_by_name(self):
+    def test_typing_taps_each_keys_id_space_comma_and_period_by_name_in_one_command(self):
         d, loop = self.driver()
         d.type("ni h,.")
         self.assertEqual(["key-n", "key-i", "key-space", "key-h", "key-comma", "key-period"], loop.taps())
+        self.assertEqual(1, len(loop.calls))
 
     def test_backspace_and_enter_tap_their_keys(self):
         d, loop = self.driver()
@@ -1750,7 +1751,7 @@ class IosDriverTest(unittest.TestCase):
     def test_a_baseline_the_keyboard_has_not_got_blocks_naming_ios(self):
         d, loop = self.driver()
         with self.assertRaises(uat.Blocked) as e:
-            d.reach("B0-英文", None)
+            d.reach("B0-语音", None)
         self.assertIn("iOS", str(e.exception))
         self.assertEqual([], loop.calls)
 

@@ -222,3 +222,32 @@ fn the_hosts_texts_are_the_apps() {
     assert_eq!(rest.map(String::clone).to_vec(), all(&named));
     assert_eq!([s.unicode_aux, s.unicode_hint].to_vec(), all(&["unicode_aux", "unicode_hint"]));
 }
+
+#[test]
+fn the_bars_toggles_are_offered_and_flipped_by_button() {
+    use crate::bar_toggles::{button, offer};
+    use youmo_board::toolbar::{Button, Situation};
+    let mut t = open(&pack("bar-toggles", &[]));
+    let all = [(Button::TradSimp, false), (Button::FullWidth, false), (Button::Punctuation, true)];
+    assert_eq!(t.bar_toggles().unwrap(), all);
+    let mut s = Situation::default();
+    offer(&mut s, &t.bar_toggles().unwrap());
+    assert!(s.trad_simp && s.full_width && s.punctuation);
+    t.flip(Button::FullWidth).unwrap().unwrap();
+    assert_eq!(key(&mut t, '3').commit, "３");
+    assert_eq!(t.take_files(), [], "全角 not kept");
+    t.flip(button("punctuation").unwrap()).unwrap().unwrap();
+    assert_eq!(t.bar_toggles().unwrap()[2], (Button::Punctuation, false));
+    let kept = t.take_files();
+    assert_eq!(kept.iter().map(|k| k.0.as_str()).collect::<Vec<_>>(), ["conf/punctuation.conf"]);
+    let next = open(&pack("bar-toggles-next", &[]));
+    next.set_files(&[(kept[0].0.clone(), kept[0].1.clone().into_bytes())]).unwrap();
+    assert_eq!(next.bar_toggles().unwrap()[2], (Button::Punctuation, false), "read back");
+    assert!(t.flip(Button::Clipboard).unwrap().is_none(), "no engine toggle");
+    assert_eq!(button("clipboard"), None);
+    t.set_method(im::ENGLISH, true).unwrap();
+    assert_eq!(t.bar_toggles().unwrap(), []);
+    assert!(t.flip(Button::FullWidth).unwrap().is_none());
+    offer(&mut s, &[]);
+    assert!(!s.trad_simp && !s.full_width && !s.punctuation);
+}

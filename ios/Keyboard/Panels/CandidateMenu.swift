@@ -1,6 +1,6 @@
 import UIKit
 
-/// A held candidate's menu over the keys: Android's CandidateLearningMenu without its word card, which the typist has not.
+/// A held candidate's menu over the keys: Android's CandidateLearningMenu, its card ([CandidateCard]) at the top.
 final class CandidateMenu: UIView {
     /// What VoiceOver calls the long press that opens it.
     static let action = "词的操作"
@@ -10,9 +10,12 @@ final class CandidateMenu: UIView {
     private let look: PanelLook
     private let act: (Int32) -> Void
     private let closed: () -> Void
+    private var narrow: NSLayoutConstraint?, wide: NSLayoutConstraint?
 
-    /// [act]: a line tapped, by its id; [closed] once there is nothing more to choose, or a tap beside the card.
-    init(_ text: String, _ items: [HeldLine], look: PanelLook, act: @escaping (Int32) -> Void, closed: @escaping () -> Void) {
+    /// [act]: a line tapped, by its id; [closed] once there is nothing more to choose, or a tap beside the card;
+    /// [card]: the head in place of [text], [carded] a tap on it, answered with the head shown after it.
+    init(_ text: String, _ items: [HeldLine], card head: CardHead?, look: PanelLook, act: @escaping (Int32) -> Void,
+         carded: @escaping (CandidateCard.Tap) -> CardHead?, closed: @escaping () -> Void) {
         self.look = look
         self.act = act
         self.closed = closed
@@ -24,20 +27,34 @@ final class CandidateMenu: UIView {
         outside.accessibilityIdentifier = "menu-outside"
         let card = UIView()
         card.backgroundColor = look.color("background", .secondarySystemBackground)
-        let title = UILabel()
-        title.text = text
-        title.font = .systemFont(ofSize: 16, weight: .medium)
-        title.textColor = look.text
-        title.accessibilityTraits = .header
+        let title: UIView
+        if let head {
+            var shown: CandidateCard?
+            let c = CandidateCard(head, look: look) { [weak self] tap in
+                guard let next = carded(tap) else { return }
+                shown?.show(next)
+                self?.widen(CandidateCard.wide(next))
+            }
+            shown = c
+            title = c
+        } else {
+            let t = UILabel()
+            t.text = text
+            t.font = .systemFont(ofSize: 16, weight: .medium)
+            t.textColor = look.text
+            t.accessibilityTraits = .header
+            title = t
+        }
         lines.axis = .vertical
         scroll.plainInKeyboard()
-        scroll.addSubview(lines)
-        let all = UIStackView(arrangedSubviews: [title, scroll])
+        // the card scrolls with the lines: a character's may be taller than the keys
+        let all = UIStackView(arrangedSubviews: [title, lines])
         all.axis = .vertical
         all.spacing = 4
-        card.addSubview(all)
+        scroll.addSubview(all)
+        card.addSubview(scroll)
         for v in [outside, card] { addSubview(v) }
-        for v in [outside, card, all, lines] { v.translatesAutoresizingMaskIntoConstraints = false }
+        for v in [outside, card, scroll, all] { v.translatesAutoresizingMaskIntoConstraints = false }
         NSLayoutConstraint.activate([
             outside.leadingAnchor.constraint(equalTo: card.trailingAnchor),
             outside.trailingAnchor.constraint(equalTo: trailingAnchor),
@@ -46,18 +63,26 @@ final class CandidateMenu: UIView {
             card.leadingAnchor.constraint(equalTo: leadingAnchor),
             card.topAnchor.constraint(equalTo: topAnchor),
             card.bottomAnchor.constraint(equalTo: bottomAnchor),
-            card.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 0.75),
-            all.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
-            all.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -20),
-            all.topAnchor.constraint(equalTo: card.topAnchor, constant: 10),
-            all.bottomAnchor.constraint(equalTo: card.bottomAnchor),
-            lines.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
-            lines.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
-            lines.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
-            lines.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
-            lines.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
+            scroll.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
+            scroll.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -20),
+            scroll.topAnchor.constraint(equalTo: card.topAnchor, constant: 10),
+            scroll.bottomAnchor.constraint(equalTo: card.bottomAnchor),
+            all.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            all.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+            all.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            all.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+            all.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
         ])
+        // the menu's, wider for a character's or a word's card
+        narrow = card.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 0.75)
+        wide = card.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 0.9)
+        widen(head.map(CandidateCard.wide) ?? false)
         show(items)
+    }
+
+    private func widen(_ on: Bool) {
+        (on ? narrow : wide)?.isActive = false
+        (on ? wide : narrow)?.isActive = true
     }
 
     required init?(coder: NSCoder) { fatalError("made in code") }

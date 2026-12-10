@@ -8,6 +8,8 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { COMMON_WORDS } from './CommonWords';
 import { appPuts, chosen, KEYBOARD_KEYS, pickPuts, pickRemoves, withPicks } from './KeyboardPicks';
 import { noFile, unlocked } from './Files';
+import { HardSettings } from './HardwareSettings';
+import { StyleSettings } from './StyleSettings';
 import { ENABLED_METHODS, methodsOf, optionIn, optionsOf, SHUANGPIN_SCHEME } from './InputMethods';
 import {
   CUSTOM, ENGLISH_KEYBOARD, ENGLISH_LAYOUT, FULL, LayoutChoice, LayoutFiles, LAYOUTS_DIR, LAYOUTS_GEN, LAYOUTS_OFFERED, NINE_KEYS, NUMBER_LAYOUT,
@@ -20,11 +22,15 @@ import {
   MailFiles
 } from './WordFiles';
 import { WORD_OPS, WORD_RESULTS, WordMail, WORDS, WORDS_ANSWERED, WORDS_ASKED, WORDS_DONE } from './Words';
+import { AUTO_BACKUP, BACKUP_ANSWER, BACKUP_ASK } from './KeptBackups';
 
+import { FxSettings, PET_ACTIONS, PET_SPOTS } from './FxSettings';
+import { SizeStyle } from './SizeStyle';
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-// the app data group (AGC) both the app and the extension name; module.json5 and the profile must say the same
-export const GROUP = 'group.youmo';
+// the app data group both the app and the extension name, as AGC assigned it to this app (it chooses the id); module.json5
+// and the profile must say the same
+export const GROUP = 'group.1516753898738609155';
 // one file for each process to write: a flush writes back the whole of this process's copy of a file, so a key the
 // other process wrote in the same file would be put back to what this one last read
 const APP_FILE = 'settings';
@@ -61,11 +67,19 @@ export const LONG_PRESS_LEVELS: [number, string][] = [[200, '短'], [300, '中']
 export const SWIPE_UP = 'swipe_up';
 export const SWIPE_DOWN = 'swipe_down';
 export const SPACE_MOVES = 'space_swipe_move_cursor';
-// a restored backup's: no page here writes it
+export const POPUP_ON_KEY_PRESS = 'popup_on_key_press';
+export const LETTER_CASE = 'letter_case';
+export const NINE_LETTERS = 't9_letters';
+export const LETTER_CASES: string[][] = [['Lower', '总是小写'], ['Shift', '跟随 Shift'], ['Upper', '总是大写']];
 export const KEY_SWIPES = 'key_swipes';
 // a longer key_swipes reads as none: a broken or made-up backup's (up to 4 MB) would be parsed at each Shift and each
-// word typed, and no page here clears it
+// word typed
 export const MOST_KEY_SWIPES = 256 * 1024;
+// the 按键字符和快捷键 page's (AppPrefs' keys): long presses, scroll lists, the pet's gestures, where the ways' marks go
+export const KEY_LISTS = 'key_lists';
+export const SCROLL_LISTS = 'scroll_lists';
+export const SWIPE_UP_AT = 'swipe_up_position';
+export const SWIPE_DOWN_AT = 'swipe_down_position';
 export const DRAWS_GLIDE = 'Glide';
 export const DRAWS_STROKES = 'StrokeFilter';
 export const DRAWS_NOTHING = 'Off';
@@ -103,7 +117,9 @@ export const ENGLISH_AUTO_CAPS = 'english_auto_caps';
 export const CLIPBOARD_ON = 'clipboard_enable';
 export const CLIPBOARD_LIMIT = 'clipboard_limit';
 export const CLIPBOARD_USED_FIRST = 'clipboard_move_used_first';
+export const CLIPBOARD_CLEAR_URLS = 'clipboard_clear_urls';
 export const CLIPBOARD_RETURN = 'clipboard_return_after_paste';
+export const CLIPBOARD_SUGGESTION = 'clipboard_suggestion';
 export const CLIPBOARD_UNLIMITED = 2147483647;
 const CLIPBOARD_LIMIT_DEFAULT = 10;
 // 用我的输入习惯
@@ -124,7 +140,7 @@ export const RARE_CHARS_GEN = 'rare_chars_gen';
 export const WORDS_GEN = 'words_gen';
 // the keys in the keyboard's file
 const IME_KEYS: string[] = [CLEAR_DONE, CLEARED_AT, CLEAR_NOT, WORDS_DONE, WORD_RESULTS, WORDS_ANSWERED, WORDS, WORDS_GEN,
-  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN];
+  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER];
 
 // a large text (preferences are for small values): a file of its own in the data directory, written by one process,
 // and its generation in that process's preferences; [key] the preferences key it was before (read while the
@@ -247,17 +263,42 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   emojiTone: number = 0;
   sound: string = FOLLOWING_SYSTEM;
   glide: boolean = false;
+  // 点算式结果时替换整个算式 (Android's calculation_replaces_sum)
+  sumReplaced: boolean = false;
+  // 网址/邮箱后缀's lists as stored, a line each; undefined for the default ones
+  addressEmail: string | undefined = undefined;
+  addressUrl: string | undefined = undefined;
+  rememberAddresses: boolean = true;
+  hard: HardSettings = new HardSettings();
+  style: StyleSettings = new StyleSettings();
   drawing: string = DRAWS_NOTHING;
   strokeLift: string = 'Medium';
   longPressMs: number = 300;
   swipeUp: boolean = true;
   swipeDown: boolean = true;
   spaceMoves: boolean = true;
+  popupOnKeyPress: boolean = true;
+  // 大小与样式
+  size: SizeStyle = new SizeStyle();
+  fx: FxSettings = new FxSettings();
+  // of LETTER_CASES
+  letterCase: string = 'Shift';
+  // 九键's 按键字母 as Android stores it; empty: a phone's
+  nineLetters: string = '';
   handwriting: boolean = false;
   handwritingRestored: number = 0;
   // of PAUSES
   pause: number = MEDIUM_PAUSE;
   keySwipes: string = '';
+  // past MOST_KEY_SWIPES: read as none, so never written over
+  keySwipesUnread: boolean = false;
+  // as stored, for the 按键字符和快捷键 page alone: undefined where key_lists is not
+  keyLists: string | undefined = undefined;
+  scrollLists: string = '';
+  petActions: string = '';
+  petSpots: string = '';
+  swipeUpAt: string = '';
+  swipeDownAt: string = '';
   followDark: boolean = true;
   pinyinKeyboard: string = FULL;
   // the user's layouts (Layouts.ets)
@@ -293,7 +334,9 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   clipboardSet: boolean = true;
   clipboardLimit: number = CLIPBOARD_LIMIT_DEFAULT;
   clipboardUsedFirst: boolean = true;
+  clipboardClearUrls: boolean = true;
   clipboardReturn: boolean = true;
+  clipboardSuggestion: boolean = true;
   // off until read: what cannot be told must not be learned from
   useHabits: boolean = false;
   // the custom phrase file's text; empty for none
@@ -320,6 +363,10 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   exportAsked: number = 0;
   exportKept: string = '';
   exportDone: string = '';
+  // 学习备份 (KeptBackups.ets)
+  autoBackup: boolean = true;
+  backupAsk: string = '';
+  backupAnswer: string = '';
   clearAsked: string = '';
   clearDone: string = '';
   clearedAt: number = 0;
@@ -383,16 +430,39 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.swipeUp = app(SWIPE_UP, true) !== false;
     s.swipeDown = app(SWIPE_DOWN, true) !== false;
     s.spaceMoves = app(SPACE_MOVES, true) !== false;
+    s.popupOnKeyPress = app(POPUP_ON_KEY_PRESS, true) !== false;
+    s.size = SizeStyle.from(app);
+    // the spots the pet was dragged to are the keyboard's picks too
+    s.fx = FxSettings.from(chosen(app, ime));
+    s.nineLetters = text(app, NINE_LETTERS);
+    s.letterCase = LETTER_CASES.find((c: string[]) => c[0] === text(app, LETTER_CASE))?.[0] ?? 'Shift';
     s.handwritingRestored = time(app, HANDWRITING_RESTORED);
     s.handwriting = [true, false].find((on: boolean) => ime(HANDWRITING_OPEN, '') === s.handwritingKept(on)) ??
       app(HANDWRITING_OPEN, false) === true;
+    s.sumReplaced = app('calculation_replaces_sum', false) === true;
+    const email = app('address_email_suffixes', 0);
+    const url = app('address_url_suffixes', 0);
+    s.addressEmail = typeof email === 'string' ? email : undefined;
+    s.addressUrl = typeof url === 'string' ? url : undefined;
+    s.rememberAddresses = app('address_remember', true) !== false;
+    s.hard = HardSettings.from(app);
     const pause = PAUSES.findIndex((p: string[]) => p[0] === text(app, HANDWRITING_PAUSE));
     s.pause = pause < 0 ? MEDIUM_PAUSE : pause;
     const swipes = text(app, KEY_SWIPES);
-    s.keySwipes = swipes.length > MOST_KEY_SWIPES ? '' : swipes;
+    s.keySwipesUnread = swipes.length > MOST_KEY_SWIPES;
+    s.keySwipes = s.keySwipesUnread ? '' : swipes;
+    const lists = app(KEY_LISTS, false);
+    s.keyLists = typeof lists === 'string' ? lists : undefined;
+    s.petActions = text(app, PET_ACTIONS);
+    s.petSpots = text(app, PET_SPOTS);
+    s.swipeUpAt = text(app, SWIPE_UP_AT);
+    s.swipeDownAt = text(app, SWIPE_DOWN_AT);
     s.followDark = app(FOLLOW_DARK, true) !== false;
     // the keyboard's 选键盘 over the app's
     const keys = chosen(app, ime);
+    // the keyboard's column menu writes it too
+    s.scrollLists = text(keys, SCROLL_LISTS);
+    s.style = StyleSettings.from(keys);
     const keyboard = (key: string, choices: string[]): string => choices.find((k: string) => k === text(keys, key)) ?? FULL;
     s.pinyinKeyboard = keyboard(PINYIN_KEYBOARD, KEYBOARDS.map((k: string[]) => k[0]).concat([CUSTOM]));
     s.shuangpinKeyboard = keyboard(SHUANGPIN_KEYBOARD, ['Keys18', 'Keys14', NINE_KEYS, CUSTOM]);
@@ -411,7 +481,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.lightTheme = ThemeChoice.of(text(app, LIGHT_THEME), DEFAULT_LIGHT);
     s.darkTheme = ThemeChoice.of(text(app, DARK_THEME), DEFAULT_DARK);
     s.fuzzy = fuzzyOf(text(app, FUZZY));
-    s.options = optionsOf(app);
+    // 单词提示 as the bar flipped it
+    s.options = optionsOf(keys);
     s.methods = methodsOf(text(app, ENABLED_METHODS));
     s.englishAutoCaps = app(ENGLISH_AUTO_CAPS, true) !== false;
     s.clipboardOn = app(CLIPBOARD_ON, true) !== false;
@@ -419,8 +490,10 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     const limit = app(CLIPBOARD_LIMIT, CLIPBOARD_LIMIT_DEFAULT);
     s.clipboardLimit = typeof limit === 'number' && limit >= 0 ? Math.min(Math.floor(limit), CLIPBOARD_UNLIMITED) : CLIPBOARD_LIMIT_DEFAULT;
     s.clipboardUsedFirst = app(CLIPBOARD_USED_FIRST, true) !== false;
+    s.clipboardClearUrls = app(CLIPBOARD_CLEAR_URLS, true) !== false;
     s.clipboardReturn = app(CLIPBOARD_RETURN, true) !== false;
-    s.useHabits = app(USE_HABITS, true) !== false;
+    s.clipboardSuggestion = app(CLIPBOARD_SUGGESTION, true) !== false;
+    s.useHabits = keys(USE_HABITS, true) !== false;
     s.phrases = text(app, PHRASES);
     s.phrasesGen = time(app, PHRASES_GEN);
     s.commonWordsGen = time(app, COMMON_WORDS_GEN);
@@ -438,6 +511,9 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.exportAsked = time(app, EXPORT_ASKED);
     s.exportKept = text(app, EXPORT_KEPT);
     s.exportDone = text(ime, EXPORT_DONE);
+    s.autoBackup = app(AUTO_BACKUP, true) !== false;
+    s.backupAsk = text(app, BACKUP_ASK);
+    s.backupAnswer = text(ime, BACKUP_ANSWER);
     // a test build before ids stored the request's time
     const asked = app(CLEAR_ASKED, '');
     s.clearAsked = typeof asked === 'number' ? String(asked) : typeof asked === 'string' ? asked : '';

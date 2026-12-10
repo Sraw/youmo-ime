@@ -409,7 +409,23 @@ def tbl52(d):
 def stroke_keys(d, faces):
     """the 笔画 keyboard's keys by their faces (一 丨 丿 丶 乛, and 通配/分词 while typing)"""
     for f in faces:
-        d.press(f)
+        if d.platform == "android":
+            d.press(f)
+            continue
+        # 分词 and 通配 come with the board drawn once a stroke is typed, logged a moment later
+        end = time.time() + 3
+        while True:
+            try:
+                d.press(STROKE_KEYS[f])
+                break
+            except Blocked:
+                if time.time() > end:
+                    raise
+                time.sleep(0.3)
+
+
+# the 笔画 keys' names where the keyboard logs or labels keys by name
+STROKE_KEYS = {"一": "h", "丨": "s", "丿": "p", "丶": "n", "乛": "z", "分词": "split", "通配": "any"}
 
 
 @case("TBL-63", base="B0-笔画", mutates="learn", visual=True)
@@ -666,3 +682,14 @@ def tbl89(d):
     # a fixed answer, so the two engines' runs (G6) can differ only by failing
     check(t == "打嘴炮", f"rkoq 框里「{t}」候选 {r[:3]}")
     return f"jbys {c[:5]}；rkoq 框里「{t}」候选 {r[:3]}"
+
+@case("TBL-90", base="B0-笔画", mutates="learn", platforms="android,ios,harmony")
+def tbl90(d):
+    words_ready(d)
+    stroke_keys(d, ["丨", "乛", "一", "分词", "丨", "乛", "一"])
+    cs = d.cands()
+    d.space()
+    t = d.field_text()
+    check(word(cs[0]) == "中国", f"候选 {cs[:6]}")
+    check(t == "中国", f"框里「{t}」")
+    return f"候选 {cs[:4]}，框里「{t}」"

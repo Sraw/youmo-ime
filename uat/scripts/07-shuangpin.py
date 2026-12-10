@@ -595,3 +595,13 @@ def sp89(d):
 case("SP-90", needs="manual:乱序17 打过的词按声母读出时栏上和展开页点哪个上屏哪个；真数据由 CandidatesReadOnUatTest 查，合入后在模拟器上手工照做")(lambda d: None)
 case("SP-91", needs="manual:小鹤 18 键展开页和栏上第 8 个点哪个上屏哪个；真数据由 CandidatesReadOnUatTest、GridPickReadOnUatTest 查，合入后在模拟器上手工照做")(lambda d: None)
 case("SP-92", needs="manual:按偏到键中间也纠要点在键的正中；规则由 NeighbourSlipTest、InputMethodSettingsScreenTest 查，合入后在模拟器上手工照做")(lambda d: None)
+
+@case("SP-93", base="B0-双拼", mutates="learn", platforms="android,ios,harmony")
+def sp93(d):
+    d.type("nihc")
+    c = d.cands()
+    d.space()
+    t = d.field_text()
+    check(first(c) == "你好", f"nihc 的候选 {c[:4]}")
+    check(t == "你好", f"框里「{t}」")
+    return f"候选 {c[:3]}，框里「{t}」"

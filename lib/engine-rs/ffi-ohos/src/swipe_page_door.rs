@@ -1,0 +1,264 @@
+//! [SwipeDoor](crate::swipe_page::SwipeDoor) for ArkTS's 按键字符和快捷键 page. The undo step is kept here between
+//! pages, as Android keeps it in the fragment's companion: the user leaves to try the keys and comes back to undo.
+
+use std::collections::HashMap;
+use std::sync::Mutex;
+
+use napi_derive_ohos::napi;
+use youmo_board::swipe_editor::Step;
+use youmo_scene::wire::LayoutText;
+
+use crate::swipe_page::{
+    SwipeAdded, SwipeDoor, SwipeEditorState, SwipeKeyOpen, SwipeScrollRow, SwipeSlotData, SwipeStored, SwipeTab,
+    SwipeVariables,
+};
+
+/// A layout given a tab: its id (`luan17`, `stroke`, a user layout's), its name and its file's text; `user`: a layout of
+/// the user's, what it includes the app's.
+#[napi(object)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwipeLayoutTab {
+    pub id: String,
+    pub name: String,
+    pub text: String,
+    pub user: bool,
+}
+
+static KEPT: Mutex<Option<Step>> = Mutex::new(None);
+
+fn kept() -> std::sync::MutexGuard<'static, Option<Step>> {
+    KEPT.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+#[napi]
+pub struct SwipePageDoor(SwipeDoor);
+
+impl SwipePageDoor {
+    // each action's step outlives the page
+    fn did(&mut self, changed: bool) -> bool {
+        *kept() = self.0.step();
+        changed
+    }
+}
+
+#[napi]
+impl SwipePageDoor {
+    /// `layouts`: each board's scene file by its name, `fragments` what they include; `tabs`: the layouts given a tab of
+    /// their own, in order.
+    #[napi(constructor, catch_unwind)]
+    pub fn new(
+        stored: SwipeStored,
+        layouts: HashMap<String, String>,
+        fragments: HashMap<String, String>,
+        tabs: Option<Vec<SwipeLayoutTab>>,
+    ) -> Self {
+        let tabs = tabs
+            .unwrap_or_default()
+            .into_iter()
+            .map(|t| {
+                let text = if t.user { LayoutText::user(t.text) } else { LayoutText::new(t.text, fragments.clone()) };
+                (t.id, t.name, text)
+            })
+            .collect();
+        let layouts = layouts.into_iter().map(|(k, v)| (k, LayoutText::new(v, fragments.clone()))).collect();
+        let door = SwipeDoor::open(&stored, kept().clone(), layouts, tabs);
+        *kept() = door.step();
+        SwipePageDoor(door)
+    }
+
+    /// What to write back after each action, key by key where changed.
+    #[napi(catch_unwind)]
+    pub fn stored(&self) -> SwipeStored {
+        self.0.stored()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn tabs(&self) -> Vec<SwipeTab> {
+        self.0.tabs()
+    }
+
+    /// The env's `marks` for a board's scene (`board` as a key's), its corners as the page's lists and swipes make them;
+    /// null where it does not read.
+    #[napi(catch_unwind)]
+    pub fn marks(&self, board: String, clock: f64) -> Option<String> {
+        self.0.marks(&board, clock as i64)
+    }
+
+    /// marks with the key dialog's ways as it holds them, not yet saved; null also where one is no slot yet.
+    #[napi(catch_unwind)]
+    pub fn marks_trying(
+        &self,
+        board: String,
+        clock: f64,
+        slot_key: String,
+        up: SwipeSlotData,
+        down: SwipeSlotData,
+    ) -> Option<String> {
+        self.0.marks_trying(&board, clock as i64, &slot_key, &up, &down)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn lists_newer(&self) -> bool {
+        self.0.lists_newer()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn open_key(&mut self, slot_key: String, long_press: String, board: String) -> SwipeKeyOpen {
+        self.0.open_key(&slot_key, &long_press, &board)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn open_scroll(&mut self, id: String) -> bool {
+        self.0.open_scroll(&id)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn close_editor(&mut self) {
+        self.0.close_editor()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn editor_state(&self) -> Option<SwipeEditorState> {
+        self.0.editor_state()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn editor_tap(&mut self, i: u32) {
+        self.0.editor_tap(i)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn editor_make_first(&mut self) {
+        self.0.editor_make_first()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn editor_move(&mut self, by: i32) {
+        self.0.editor_move(by)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn editor_move_to(&mut self, from: u32, to: u32) {
+        self.0.editor_move_to(from, to)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn editor_delete(&mut self) {
+        self.0.editor_delete()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn editor_toggle(&mut self, mark: String) {
+        self.0.editor_toggle(&mark)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn editor_add(&mut self, text: String, mark: String) -> SwipeAdded {
+        self.0.editor_add(&text, &mark)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn editor_add_command(&mut self, command: String) -> bool {
+        self.0.editor_add_command(&command)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn save_key(&mut self, slot_key: String, up: SwipeSlotData, down: SwipeSlotData) -> bool {
+        let changed = self.0.save_key(&slot_key, &up, &down);
+        self.did(changed)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn save_scroll(&mut self) -> bool {
+        self.0.save_scroll()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn reset_scroll(&mut self, id: String) -> bool {
+        self.0.reset_scroll(&id)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn scroll_newer(&self) -> bool {
+        self.0.scroll_newer()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn scroll_rows(&self) -> Vec<SwipeScrollRow> {
+        self.0.scroll_rows()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn scroll_commands(&self) -> Vec<String> {
+        SwipeDoor::scroll_commands()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn can_undo(&self) -> bool {
+        self.0.can_undo()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn undo(&mut self) -> bool {
+        let changed = self.0.undo();
+        self.did(changed)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn apply_preset(&mut self, first_up: bool) -> bool {
+        let changed = self.0.apply_preset(first_up);
+        self.did(changed)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn flip_all(&mut self) -> bool {
+        let changed = self.0.flip_all();
+        self.did(changed)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn flip(&mut self, keys: Vec<String>) -> bool {
+        let changed = self.0.flip(&keys);
+        self.did(changed)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn set_all(&mut self, keys: Vec<String>, way: i32, first: bool) -> bool {
+        let changed = self.0.set_all(&keys, way, first);
+        self.did(changed)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn reset_keys(&mut self, keys: Vec<String>) -> bool {
+        let changed = self.0.reset_keys(&keys);
+        self.did(changed)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn reset_key(&mut self, slot_key: String, long_press: String) -> bool {
+        let changed = self.0.reset_key(&slot_key, &long_press);
+        self.did(changed)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn can_reset_all(&self) -> bool {
+        self.0.can_reset_all()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn reset_all_says(&self) -> String {
+        self.0.reset_all_says()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn reset_all(&mut self) -> bool {
+        let changed = self.0.reset_all();
+        self.did(changed)
+    }
+}
+
+/// What a text with 使用变量 types at `clock` (yyyyMMddHHmmss, local); `item`: a long press's item.
+#[napi(catch_unwind)]
+pub fn swipe_variables_now(text: String, clock: f64, item: bool) -> SwipeVariables {
+    crate::swipe_page::variables_now(&text, clock as i64, item)
+}

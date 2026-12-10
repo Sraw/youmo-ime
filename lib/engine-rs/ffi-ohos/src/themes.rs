@@ -13,7 +13,7 @@ use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
 
 const SHOWS: t::said::Shows =
-    t::said::Shows { keyboard: "这一版", picture: true, sounds: false, pet: false, effects: false };
+    t::said::Shows { keyboard: "这一版", picture: true, sounds: true, pet: true, effects: true };
 
 fn thrown(said: String) -> Error {
     Error::new(Status::GenericFailure, said)
@@ -239,6 +239,39 @@ pub struct ThemeVersions {
 #[napi(catch_unwind)]
 pub fn theme_versions(text: String) -> Option<ThemeVersions> {
     t::versions(&text).map(|(name, light, dark)| ThemeVersions { name, light, dark })
+}
+
+/// One drawing of a theme in the app before it is taken (`themeTrials`).
+#[napi(object)]
+pub struct ThemeTrial {
+    pub board: String,
+    pub env: String,
+    pub pressed: bool,
+    /// the board's long-press lists too
+    pub lists: bool,
+}
+
+/// All the keyboard draws of a theme's version, in vp upright and turned: `youmo_themes::trial`.
+#[napi(catch_unwind)]
+pub fn theme_trials(
+    width: f64,
+    height: f64,
+    turned_width: f64,
+    turned_height: f64,
+    density: f64,
+    dark: bool,
+) -> Vec<ThemeTrial> {
+    let room = |width, height| t::trial::Room { width, height };
+    let all = t::trial::trials(room(width, height), room(turned_width, turned_height), density, dark);
+    all.into_iter()
+        .map(|x| ThemeTrial { board: x.board.into(), env: x.env, pressed: x.pressed, lists: x.lists })
+        .collect()
+}
+
+/// The texts of a pressed key's bubble the app tries.
+#[napi(catch_unwind)]
+pub fn theme_trial_bubbles() -> Vec<String> {
+    t::trial::BUBBLES.iter().map(|b| b.to_string()).collect()
 }
 
 /// The settings follow_system_dark_mode, light_mode_theme, dark_mode_theme and normal_mode_theme; none: not set.

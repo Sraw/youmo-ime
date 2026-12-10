@@ -13,8 +13,9 @@ use youmo_scene::theme::model::KeyboardSizes as ThemeSizes;
 use youmo_scene::theme::values::Twin;
 use youmo_scene::wire::{self, ThemeText};
 
-/// Android's defaults: no setting here changes them.
 const TEXT_SP: i32 = youmo_board::bar_layout::DEFAULT_TEXT_SP;
+/// The settings' `candidate_text_size` bounds.
+const TEXT_SP_RANGE: (i32, i32) = (14, 28);
 const STANDARD: [i32; 2] = sizes::LEVELS[2];
 /// As many as the engine tells of a list: its labels.
 pub const WORDS: usize = 16;
@@ -53,11 +54,15 @@ pub struct SceneBarLook {
     pub preedit: u32,
     pub icon: u32,
     pub keys_percent: Option<Vec<f64>>,
+    /// The theme's side and bottom paddings, dp upright and turned.
+    pub side_dp: Option<Vec<f64>>,
+    pub bottom_dp: Option<Vec<f64>>,
 }
 
-pub fn look(theme: &ThemeText, scenes: Vec<String>) -> Option<SceneBarLook> {
-    let b = wire::theme_bar(theme, &scenes.into_iter().collect())?;
-    let height = wire::theme_of(theme)?.keyboard_sizes().height;
+/// [block]: 首选词加底色.
+pub fn look(theme: &ThemeText, scenes: Vec<String>, block: bool) -> Option<SceneBarLook> {
+    let b = wire::theme_bar_blocked(theme, &scenes.into_iter().collect(), block)?;
+    let sizes = wire::theme_of(theme)?.keyboard_sizes();
     Some(SceneBarLook {
         first: word_look(&b, &b.first),
         plain: word_look(&b, &b.plain),
@@ -69,7 +74,9 @@ pub fn look(theme: &ThemeText, scenes: Vec<String>) -> Option<SceneBarLook> {
         panel: b.panel.map(|c| c.0 as u32),
         preedit: b.preedit.color.0 as u32,
         icon: b.toolbar.icon.0 as u32,
-        keys_percent: height.map(|t| vec![t.portrait, t.landscape]),
+        keys_percent: sizes.height.map(|t| vec![t.portrait, t.landscape]),
+        side_dp: sizes.side_padding.map(|t| vec![t.portrait, t.landscape]),
+        bottom_dp: sizes.bottom_padding.map(|t| vec![t.portrait, t.landscape]),
     })
 }
 
@@ -111,13 +118,37 @@ pub fn picker_look(theme: &ThemeText, side: bool, scenes: Vec<String>) -> Option
     })
 }
 
+/// 候选字号 in sp and 候选词注音 (`Off`, `Pinyin`, `Zhuyin`) as the settings hold them.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct BarText {
+    pub text_sp: i32,
+    pub reading: String,
+}
+
+impl Default for BarText {
+    fn default() -> Self {
+        BarText { text_sp: TEXT_SP, reading: ReadingStyle::Off.key().into() }
+    }
+}
+
+impl BarText {
+    fn sp(&self) -> i32 {
+        self.text_sp.clamp(TEXT_SP_RANGE.0, TEXT_SP_RANGE.1)
+    }
+
+    fn style(&self) -> ReadingStyle {
+        ReadingStyle::of(Some(&self.reading))
+    }
+}
+
 /// The bar a [look] makes, `width` in px; `predicting`: with 联想's ×; `handwriting`: with its button.
-pub fn bar(width: i32, density: f64, look: &SceneBarLook, predicting: bool, handwriting: bool) -> Bar {
+pub fn bar(width: i32, density: f64, look: &SceneBarLook, text: &BarText, predicting: bool, handwriting: bool) -> Bar {
     Bar {
         width,
         density: density as f32,
-        text_sp: TEXT_SP,
-        reading: ReadingStyle::Off,
+        text_sp: text.sp(),
+        reading: text.style(),
         height_percent: look.height_percent,
         padding: look.padding.as_ref().map(|p| (p[0], p[1])),
         gap_dp: look.gap_dp,
@@ -188,38 +219,117 @@ pub fn row(bar: &Bar, list: &List, widths: &impl WordWidths) -> BarRow {
 /// size, and that of the other orientation with it.
 const MOST: i32 = 70;
 
-/// Px: the keys' height on a [screen] wide and high, the system's row [below] them, the bar's, and the room over the keyboard
-/// for the code and a notice.
-pub fn keyboard(screen: (i32, i32), below: i32, density: f64, look: Option<&SceneBarLook>) -> (i32, i32, i32) {
+/// 大小与样式's sizes as the settings hold them (`keyboard_height_percent` and its kin): % for the height, dp for a padding,
+/// each upright then turned; [bottom_flush] 贴底.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SizeSettings {
+    pub height_follow: bool,
+    pub height: Vec<i32>,
+    pub side_follow: bool,
+    pub side: Vec<i32>,
+    pub bottom_follow: bool,
+    pub bottom: Vec<i32>,
+    pub bottom_flush: bool,
+    pub text: Option<BarText>,
+    /// 编码行 嵌在键盘里: its dp over the bar; none where it floats over the app.
+    pub code_dp: Option<i32>,
+}
+
+impl Default for SizeSettings {
+    fn default() -> Self {
+        SizeSettings {
+            height_follow: true,
+            height: STANDARD.to_vec(),
+            side_follow: true,
+            side: vec![0, 0],
+            bottom_follow: true,
+            bottom: vec![0, 0],
+            bottom_flush: false,
+            text: None,
+            code_dp: None,
+        }
+    }
+}
+
+/// Px: the keys' height, the bar's, the room over the keyboard, a side padding, the bottom one; [compact]: 紧凑's smaller
+/// text and no corner marks; [code]: the code row's in the keyboard, the bottom of [above].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Room {
+    pub keys: i32,
+    pub bar: i32,
+    pub above: i32,
+    pub side: i32,
+    pub bottom: i32,
+    pub compact: bool,
+    pub code: i32,
+}
+
+/// [sized] with the settings' defaults: the keys' height, the bar's and the room over the keyboard.
+pub fn keyboard(
+    screen: (i32, i32),
+    below: i32,
+    density: f64,
+    look: Option<&SceneBarLook>,
+    handle: i32,
+) -> (i32, i32, i32) {
+    let r = sized(screen, below, density, look, &SizeSettings::default(), handle);
+    (r.keys, r.bar, r.above)
+}
+
+/// The keyboard's room on a [screen] wide and high, the system's row [below] it, by the user's [set] over the theme's;
+/// [handle]: the docked drag handle's px.
+pub fn sized(
+    screen: (i32, i32),
+    below: i32,
+    density: f64,
+    look: Option<&SceneBarLook>,
+    set: &SizeSettings,
+    handle: i32,
+) -> Room {
     let (wide, high) = screen;
     let (turned, density) = (wide > high, density as f32);
-    let themed = look.and_then(|l| l.keys_percent.as_ref()).map(|p| Twin { portrait: p[0], landscape: p[1] });
-    let none = Setting { follow: true, portrait: 0, landscape: 0 };
-    let set = KeyboardSizes {
-        height: Setting { follow: true, portrait: STANDARD[0], landscape: STANDARD[1] },
-        side_padding: none,
-        bottom_padding: none,
-        bottom_flush: false,
-        theme: ThemeSizes { height: themed, side_padding: None, bottom_padding: None },
+    let twin = |v: Option<&Vec<f64>>| v.filter(|p| p.len() == 2).map(|p| Twin { portrait: p[0], landscape: p[1] });
+    let setting = |follow: bool, v: &[i32], fallback: [i32; 2]| {
+        let [portrait, landscape] = if v.len() >= 2 { [v[0], v[1]] } else { fallback };
+        Setting { follow, portrait, landscape }
+    };
+    let sizes = KeyboardSizes {
+        height: setting(set.height_follow, &set.height, STANDARD),
+        side_padding: setting(set.side_follow, &set.side, [0, 0]),
+        bottom_padding: setting(set.bottom_follow, &set.bottom, [0, 0]),
+        bottom_flush: set.bottom_flush,
+        theme: ThemeSizes {
+            height: twin(look.and_then(|l| l.keys_percent.as_ref())),
+            side_padding: twin(look.and_then(|l| l.side_dp.as_ref())),
+            bottom_padding: twin(look.and_then(|l| l.bottom_dp.as_ref())),
+        },
     };
     let large = wide.min(high) as f32 >= sizes::LARGE_SHORT_SIDE_DP as f32 * density;
     let dp = |dp: f32| (dp * density) as i32;
+    let text = set.text.clone().unwrap_or_default();
     let bar =
-        dp(youmo_board::bar_layout::height_dp(TEXT_SP, ReadingStyle::Off, look.map_or(100.0, |l| l.height_percent))
+        dp(youmo_board::bar_layout::height_dp(text.sp(), text.style(), look.map_or(100.0, |l| l.height_percent))
             as f32);
+    let bottom = dp(sizes.bottom_padding_dp(turned) as f32).max(0);
+    let code = set.code_dp.map_or(0, |c| dp(c.max(0) as f32));
     let room = sizes::Room {
-        available: sizes::ime_room(high, 0, below, false),
-        bars: bar,
-        bottom_padding: 0,
-        handle: 0,
+        available: sizes::ime_room(high, 0, below, sizes.flush()),
+        bars: bar + code,
+        bottom_padding: bottom,
+        handle,
         rows: sizes::DEFAULT_ROWS,
         density,
     };
-    let above = dp((code_row::FLOAT_DP + 2 * NOTICE_GAP_DP + NOTICE_DP) as f32);
+    let floating = if set.code_dp.is_some() { 0 } else { code_row::FLOAT_DP };
+    let above = dp((floating + 2 * NOTICE_GAP_DP + NOTICE_DP) as f32);
     // even below Android's least row
-    let keys =
-        sizes::keys_height(set.height_px(high, turned, density, large), &room).min(high * MOST / 100 - bar - below);
-    (keys.max(0), bar, above.min(high - keys.max(0) - bar - below).max(0))
+    let keys = sizes::keys_height(sizes.height_px(high, turned, density, large), &room)
+        .min(high * MOST / 100 - bar - handle - code - below - bottom)
+        .max(0);
+    let side = dp(sizes.side_padding_dp(turned) as f32).clamp(0, wide / 4);
+    let above = above.min(high - keys - bar - handle - code - below - bottom).max(0) + code;
+    Room { keys, bar, above, side, bottom, compact: sizes.compact(), code }
 }
 
 /// A notice's height as it is drawn, and its room from what is under or over it (`UndoChip`).
@@ -249,7 +359,7 @@ mod tests {
     #[test]
     fn the_first_candidate_is_as_the_others_in_pixel() {
         for dark in [false, true] {
-            let l = look(&pixel(dark), vec![]).unwrap();
+            let l = look(&pixel(dark), vec![], false).unwrap();
             assert_eq!(l.first, l.plain);
             assert_eq!(l.plain.color, if dark { 0xfffafafa } else { 0xff212121 });
             assert_eq!(l.divider, Some(if dark { 0x1fffffff } else { 0x1f000000 }));
@@ -262,21 +372,21 @@ mod tests {
 
     #[test]
     fn the_keyboard_is_androids_standard_height() {
-        let look = look(&pixel(false), vec![]).unwrap();
+        let look = look(&pixel(false), vec![], false).unwrap();
         // 30% of the screen, the 40 dp bar over it
-        let (keys, bar, above) = keyboard((1216, 2688), 135, 3.0, Some(&look));
+        let (keys, bar, above) = keyboard((1216, 2688), 135, 3.0, Some(&look), 0);
         assert_eq!((keys, bar), (806, 120));
-        assert_eq!(keyboard((1216, 2688), 135, 3.0, None), (keys, bar, above), "before the theme is read");
+        assert_eq!(keyboard((1216, 2688), 135, 3.0, None, 0), (keys, bar, above), "before the theme is read");
         // turned: four rows of 48 dp, the app keeping its 120
-        assert_eq!(keyboard((2688, 1216), 135, 3.0, Some(&look)).0, 576);
+        assert_eq!(keyboard((2688, 1216), 135, 3.0, Some(&look), 0).0, 576);
         let tall = SceneBarLook { keys_percent: Some(vec![38.0, 60.0]), height_percent: 120.0, ..look };
-        let (keys, bar, _) = keyboard((1216, 2688), 135, 3.0, Some(&tall));
+        let (keys, bar, _) = keyboard((1216, 2688), 135, 3.0, Some(&tall), 0);
         assert_eq!((keys, bar), (1021, 144));
     }
 
     #[test]
     fn the_keyboard_keeps_within_the_systems_limit_on_any_screen_and_theme() {
-        let look = look(&pixel(false), vec![]).unwrap();
+        let look = look(&pixel(false), vec![], false).unwrap();
         for short in (280..=450).step_by(10) {
             for (density, percent) in [(2.75, 80.0), (3.0, 100.0), (3.45, 120.0), (4.2, 140.0)] {
                 for keys in (20..=90).step_by(10) {
@@ -285,7 +395,7 @@ mod tests {
                     let px = |vp: i32| (f64::from(vp) * density) as i32;
                     let (short, long, below) = (px(short), px(short * 2), px(45));
                     for (wide, high) in [(short, long), (long, short)] {
-                        let (keys, bar, above) = keyboard((wide, high), below, density, Some(&look));
+                        let (keys, bar, above) = keyboard((wide, high), below, density, Some(&look), 0);
                         let used = keys + bar + below;
                         assert!(used * 10 <= high * 7 && used + above <= high, "{wide}x{high} at {density}: {used}");
                         assert!(keys > px(80) && above >= px(64), "{wide}x{high} at {density}: {keys}, {above}");
@@ -314,9 +424,9 @@ mod tests {
 
     #[test]
     fn what_a_wide_bar_has_no_word_of_waits_behind_the_arrow() {
-        let look = look(&pixel(false), vec![]).unwrap();
+        let look = look(&pixel(false), vec![], false).unwrap();
         let shown = |n: usize, total: i32| {
-            let bar = bar(2688, 3.0, &look, false, false);
+            let bar = bar(2688, 3.0, &look, &BarText::default(), false, false);
             let row = row(&bar, &list(&bar, &vec![&[0x662f][..]; n], total, 0, false), &Each(60.0));
             (row.cells.len(), row.more)
         };
@@ -334,14 +444,92 @@ mod tests {
         assert!(over.contains(&format!("const STRIP = {};", code_row::FLOAT_DP)));
         assert!(over.contains(&format!("const NOTICE = {NOTICE_DP};")));
         assert!(candidates.contains(&format!("const CANDIDATE_TEXT = {TEXT_SP};")));
+        let readings = include_str!("../../../../harmony/entry/src/main/ets/ime/Readings.ets");
+        assert!(readings.contains(&format!("const READING_SCALE = {};", youmo_board::bar_layout::READING_SCALE)));
+        assert!(readings.contains(&format!("const READING_LINE = {};", youmo_board::bar_layout::READING_LINE)));
     }
 
     #[test]
     fn a_notice_fits_over_the_code_and_hides_no_candidate() {
-        let (_, _, above) = keyboard((1216, 2688), 135, 3.0, None);
+        let (_, _, above) = keyboard((1216, 2688), 135, 3.0, None, 0);
         let top = notice_top(3.0, above, true, true);
         assert!(top >= 0 && top + 120 <= above - 72, "{top}");
         assert!(notice_top(3.0, above, true, false) > top);
         assert_eq!(notice_top(3.0, above, false, false), above + 24, "over the idle bar");
+    }
+
+    #[test]
+    fn the_users_sizes_over_the_themes() {
+        let look = look(&pixel(false), vec![], false).expect("pixel bar");
+        let screen = (1216, 2688);
+        let plain = sized(screen, 135, 3.0, Some(&look), &SizeSettings::default(), 0);
+        assert_eq!((plain.side, plain.bottom, plain.compact), (0, 0, false));
+        let tall = SizeSettings { height_follow: false, height: vec![38, 60], ..SizeSettings::default() };
+        assert!(sized(screen, 135, 3.0, Some(&look), &tall, 0).keys > plain.keys);
+        let low = SizeSettings { height_follow: false, height: vec![20, 34], ..SizeSettings::default() };
+        let low = sized(screen, 135, 3.0, Some(&look), &low, 0);
+        assert!(low.keys < plain.keys && low.compact);
+        let padded = SizeSettings {
+            side_follow: false,
+            side: vec![8, 48],
+            bottom_follow: false,
+            bottom: vec![20, 12],
+            ..SizeSettings::default()
+        };
+        let p = sized(screen, 135, 3.0, Some(&look), &padded, 0);
+        assert_eq!((p.side, p.bottom, p.keys), (24, 60, plain.keys));
+        assert_eq!(sized((2688, 1216), 135, 3.0, Some(&look), &padded, 0).side, 144, "turned");
+        let themed = SceneBarLook { side_dp: Some(vec![10.0, 20.0]), ..look.clone() };
+        assert_eq!(
+            sized(screen, 135, 3.0, Some(&themed), &SizeSettings::default(), 0).side,
+            30,
+            "the theme's, followed"
+        );
+        assert_eq!(sized(screen, 135, 3.0, Some(&themed), &padded, 0).side, 24, "the user's over it");
+    }
+
+    #[test]
+    fn a_larger_text_and_pinyin_make_the_bar_taller_and_the_keys_keep_theirs() {
+        let look = look(&pixel(false), vec![], false).expect("pixel bar");
+        let at = |text_sp: i32, reading: &str| {
+            let text = BarText { text_sp, reading: reading.into() };
+            let set = SizeSettings { text: Some(text.clone()), ..SizeSettings::default() };
+            let room = sized((1216, 2688), 135, 3.0, Some(&look), &set, 0);
+            let b = bar(1216, 3.0, &look, &text, false, false);
+            assert_eq!(room.bar, b.height(), "the panel's room is the bar's own");
+            (room.keys, room.bar)
+        };
+        assert_eq!(at(20, "Off"), (806, 120));
+        assert_eq!(at(28, "Off"), (806, 168), "two dp a sp");
+        assert_eq!(at(20, "Pinyin"), (806, 156), "a line of 12 dp over the words");
+        assert_eq!(at(20, "Zhuyin"), (806, 120), "beside them");
+        assert_eq!(at(99, "Ruby"), at(28, "Off"), "the settings' bounds");
+    }
+
+    #[test]
+    fn the_code_row_in_the_keyboard_is_over_the_bar_and_none_floats_over_the_app() {
+        let look = look(&pixel(false), vec![], false).expect("pixel bar");
+        let screen = (1216, 2688);
+        let floating = sized(screen, 135, 3.0, Some(&look), &SizeSettings::default(), 0);
+        let set = SizeSettings { code_dp: Some(32), ..SizeSettings::default() };
+        let inside = sized(screen, 135, 3.0, Some(&look), &set, 0);
+        assert_eq!((floating.code, inside.code), (0, 96));
+        assert_eq!(inside.keys, floating.keys, "as Android's, the keys as tall where there is room");
+        assert_eq!(
+            inside.above - inside.code,
+            floating.above - 72,
+            "no floating strip over the app, the notice's room kept"
+        );
+        assert_eq!(crate::boards::code_strip_dp("Pinyin14"), 32);
+        assert_eq!(crate::boards::code_strip_dp("Text"), 18);
+        assert_eq!(crate::boards::code_strip_dp("Qwerty?"), 18);
+    }
+
+    #[test]
+    fn the_first_candidate_blocked_is_tinted_where_the_theme_leaves_it_bare() {
+        let (plain, blocked) =
+            (look(&pixel(false), vec![], false).unwrap(), look(&pixel(false), vec![], true).unwrap());
+        assert_eq!(plain.first.fill, None);
+        assert!(blocked.first.fill.is_some() && blocked.plain == plain.plain, "{blocked:?}");
     }
 }

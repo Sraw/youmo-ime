@@ -232,7 +232,51 @@ final class ThemesTests: XCTestCase {
         XCTAssertEqual(m.shown(dark: false)?.id, id)
     }
 
+    /// Imported anew before the user was told: that copy is not the one that ended, so nothing is said or changed.
+    func testAThemeImportedAnewAfterItEndedIsLetGoUnsaid() throws {
+        let (m, themes) = model()
+        m.open(try file("one"))
+        wait("read") { m.opened != nil }
+        m.place()
+        wait("placed") { m.cards.contains { $0.name == "one" && $0.usable } }
+        m.pick(try XCTUnwrap(m.cards.first { $0.name == "one" }), systemDark: false)
+        let key = try XCTUnwrap(m.shown(dark: false)).key
+        let home = dir.appendingPathComponent("home").path
+        for _ in 0..<2 { _ = ThemeGuard.keyboard(home: home).begin(key: key, landscape: false) }
+        _ = ThemeGuard.keyboard(home: home)
+        XCTAssertEqual(themes.ended(), [key])
+        // a later stamp than the first copy's
+        Thread.sleep(forTimeInterval: 0.01)
+        m.open(try file("again", named: "one"))
+        wait("read again") { m.opened != nil }
+        m.place()
+        wait("placed again") { !m.reading }
+        XCTAssertNotEqual(try themes.list().map(\.key), [key])
+        let next = ThemeModel(themes: themes, settings: settings)
+        next.lookForEnded()
+        XCTAssertTrue(next.ended.isEmpty)
+        XCTAssertTrue(themes.ended().isEmpty, "let go")
+        XCTAssertEqual(m.shown(dark: false)?.id, themeKeyId(key: key), "the new copy stays chosen")
+    }
+
     /// `baidu_skin` of uat/scripts/14-settings.py: an orange key image on a blue panel.
+    /// A theme's boards join 布局's list as the user's, once.
+    func testAThemesBoardsBecomeTheUsersLayouts() throws {
+        let file = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "boards", withExtension: "theme"))
+        let themes = Themes(home: dir.path)
+        let take = { () throws -> [String] in
+            let o = try themes.open(path: file.path, name: "boards.theme", codec: SkinCodec())
+            XCTAssertTrue(o.layouts && o.said.contains("这个主题带 1 个布局"), o.said)
+            try ThemePrep.run(URL(fileURLWithPath: o.dir))
+            return try themes.place(dir: o.dir, layouts: o.layouts)
+        }
+        let ids = try take()
+        XCTAssertEqual(ids.count, 1)
+        XCTAssertEqual(try take(), ids, "its own replaced")
+        let cards = try LayoutPage(home: dir.path, stored: [:]).cards()
+        XCTAssertEqual(cards.filter { $0.id == ids[0] }.count, 1, "\(cards.map(\.id))")
+    }
+
     func testASkinOfAnotherAppIsImported() throws {
         let skin = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "uat-skin", withExtension: "bds"))
         let themes = Themes(home: dir.path)
@@ -241,7 +285,8 @@ final class ThemesTests: XCTestCase {
         XCTAssertTrue(o.said.contains("作者：uat"), o.said)
         XCTAssertTrue(o.said.contains("从别的输入法的皮肤转换而来。以下没有转过来：\n· 按键的位置和大小"), o.said)
         try ThemePrep.run(URL(fileURLWithPath: o.dir))
-        try themes.place(dir: o.dir)
+        XCTAssertFalse(o.layouts, "a skin's keys stay with it")
+        XCTAssertEqual(try themes.place(dir: o.dir, layouts: o.layouts), [])
         XCTAssertEqual(try themes.list().map(\.drawn), [true])
         let shown = themes.shown(slots: ThemeSlots(follow: true, light: "user:\(o.id)", dark: nil, normal: nil), systemDark: false)
         XCTAssertFalse(shown.copies.isEmpty, "the key's image")

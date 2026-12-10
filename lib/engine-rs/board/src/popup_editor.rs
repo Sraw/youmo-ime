@@ -36,6 +36,11 @@ impl PopupEditor {
         self.marks.get(item).copied()
     }
 
+    /// In the items' order.
+    pub fn marks(&self) -> Vec<(String, ItemMark)> {
+        self.items.iter().filter_map(|i| self.mark(i).map(|m| (i.clone(), m))).collect()
+    }
+
     /// None with no first.
     pub fn first(&self) -> Option<&str> {
         self.first.as_deref()

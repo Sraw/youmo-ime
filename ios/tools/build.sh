@@ -20,7 +20,7 @@ export PATH=$PATH:$HOME/.cargo/bin:$(echo "$HOME"/.rustup/toolchains/stable-*/bi
 CARGO=${CARGO:-cargo}
 CONFIGURATION=${CONFIGURATION:-Debug}
 # the Xcode targets' minimum: the libraries are built for it, so the link does not warn about newer objects
-export IPHONEOS_DEPLOYMENT_TARGET=17.0
+export IPHONEOS_DEPLOYMENT_TARGET=15.0
 what=${1:-all}
 
 rust() {
@@ -65,6 +65,9 @@ app() {
     name=$(basename "$name" .theme)
     unzip -q "$IOS/../app/src/main/res/raw/$name.theme" -d "$OUT/themes/$(echo "${name#builtin_theme_}" | tr _ -)"
   done
+  # Unicode input's names (Android's host-assets), under the name the engine asks
+  mkdir -p "$OUT/engine/unicode"
+  cp "$IOS/../app/src/main/host-assets/pkgdata/unicode/charselectdata" "$OUT/engine/unicode/"
   cp "$generated/engine-charlevels/engine/charlevels.data" "$OUT/engine/" 2>/dev/null ||
     echo "no charlevels.data in $generated: built without 生僻字屏蔽" >&2
   # its sounds and background pictures no keyboard here plays or shows: what a <sound> or a <picture>'s cuts name

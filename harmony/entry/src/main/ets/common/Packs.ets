@@ -55,7 +55,7 @@ export class PackLook {
 
 // what Android's APK holds rather than the text pack (EngineDataPlugin's assets), under the names the engine asks
 export const APP_ASSETS = ['engine/emoji.data', 'engine/chaizi.data', 'engine/charinfo.data', 'engine/charlevels.data',
-  'engine/opencc-s2tw.data'];
+  'engine/opencc-s2tw.data', 'unicode/charselectdata'];
 
 export interface PackDoors {
   // the data directory is found

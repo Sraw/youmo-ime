@@ -168,7 +168,8 @@ export class Restores {
         lent.push({ name: name, fd: r.fd, offset: r.offset, length: r.length });
       });
       return await use({
-        fd: pack.fd, offset: pack.offset, length: pack.length, lent: lent, dir: this.path(ENGINE_DIR), offsetMs: -new Date().getTimezoneOffset() * 60000
+        fd: pack.fd, offset: pack.offset, length: pack.length, lent: lent, dir: this.path(ENGINE_DIR), offsetMs: -new Date().getTimezoneOffset() * 60000,
+        addresses: this.path('')
       });
     } finally {
       lent.forEach((l: LentFile) => resources.closeRawFdSync(l.name));

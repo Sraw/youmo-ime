@@ -1,0 +1,306 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+//! The address suggestions on iOS and HarmonyOS (Android's `AddressStore` and `AddressStrip`): the book is a file in the
+//! directory the app and the keyboard share, not the app's settings, as the keyboard learns into it and the app's 地址后缀
+//! page forgets out of it, each under [Kept]'s lock. The count of forgettings is kept in it too: the keyboard reads it as a
+//! field starts, so an address forgotten while the field was open is not learned again from it.
+use crate::files::Kept;
+use std::io;
+use std::path::Path;
+use youmo_board::address_book::{AddressBook, AddressField, AddressLists, RememberedAddress};
+use youmo_board::address_learning::{AddressLearning, Left, Read};
+use youmo_board::address_suggestions::{AddressSuggestion, suggest};
+use youmo_typist::address_backups;
+use youmo_typist::typist::{self, Level};
+
+pub const FILE: &str = "addresses";
+
+/// An address is shorter: more read is a text that is no address, learned from not at all (AddressStrip.READ).
+pub const READ: usize = 256;
+
+// neither part has one: their lines are a count, a tab and an entry
+const SPLIT: char = '\0';
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Stored {
+    pub book: AddressBook,
+    pub forgotten: i32,
+}
+
+impl Stored {
+    fn parse(text: &str) -> Self {
+        let mut parts = text.split(SPLIT);
+        let forgotten = parts.next().and_then(|n| n.parse().ok()).unwrap_or(0);
+        let (counts, addresses) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""));
+        Self { book: AddressBook::parse(counts, addresses), forgotten }
+    }
+
+    fn text(&self) -> String {
+        format!("{}{SPLIT}{}{SPLIT}{}", self.forgotten, self.book.serialize_counts(), self.book.serialize_addresses())
+    }
+}
+
+/// What is there; nothing where there is no file. One not text is taken for none, as a bad line is.
+pub fn read(kept: &Kept) -> io::Result<Stored> {
+    let bytes = kept.reading(|k| k.read(FILE))?;
+    Ok(bytes.map(|b| Stored::parse(&String::from_utf8_lossy(&b))).unwrap_or_default())
+}
+
+/// [change] over what is there now, under the lock: the other process's change since is kept.
+pub fn update(kept: &Kept, change: impl FnOnce(&mut Stored)) -> io::Result<Stored> {
+    kept.locked(|k| {
+        let mut stored = k.read(FILE)?.map(|b| Stored::parse(&String::from_utf8_lossy(&b))).unwrap_or_default();
+        change(&mut stored);
+        k.replace(FILE, stored.text().as_bytes())?;
+        Ok(stored)
+    })
+}
+
+/// The app's: one remembered address forgotten, or all of them, not learned again from the field open now.
+pub fn forget(kept: &Kept, address: Option<&str>) -> io::Result<Stored> {
+    update(kept, |s| {
+        s.forgotten += 1;
+        match address {
+            Some(a) => s.book.forget(a),
+            None => s.book.forget_addresses(),
+        }
+    })
+}
+
+pub fn remembered(kept: &Kept) -> io::Result<Vec<RememberedAddress>> {
+    read(kept).map(|s| s.book.addresses)
+}
+
+/// A backup's two strings, as Android's `address.counts` and `address.remembered`.
+pub fn data(kept: &Kept) -> io::Result<(String, String)> {
+    read(kept).map(|s| (s.book.serialize_counts(), s.book.serialize_addresses()))
+}
+
+/// A restore's: merged into what is there, or in its place.
+pub fn put(kept: &Kept, counts: &str, addresses: &str, merge: bool) -> io::Result<Stored> {
+    let theirs = AddressBook::parse(counts, addresses);
+    update(kept, |s| {
+        if merge {
+            s.book.merge(&theirs);
+        } else {
+            s.book = theirs;
+        }
+    })
+}
+
+/// The book in [kept] rides in the learning backups of the engines on [user_dir], as Android's does: called before an
+/// engine opens there, as a restore left waiting is merged as it opens. One that does not read is in no backup.
+pub fn back_up_with(user_dir: &Path, kept: Kept) {
+    let put_into = kept.clone();
+    address_backups::register(
+        user_dir,
+        move || {
+            data(&kept).inspect_err(|e| typist::to_sink(Level::Error, "addresses not backed up", &e.to_string())).ok()
+        },
+        move |counts, addresses, merge| {
+            if let Err(e) = put(&put_into, counts, addresses, merge) {
+                typist::to_sink(Level::Error, "addresses not restored", &e.to_string());
+            }
+        },
+    );
+}
+
+/// What a field holds, as read: None where nothing could be, the whole only if each part is shorter than [READ].
+pub fn read_of(text: Option<(&str, &str, &str)>) -> Read {
+    match text {
+        None => Read::Nothing,
+        Some((before, selected, after)) => {
+            let short = |t: &str| t.encode_utf16().count() < READ;
+            if short(before) && short(selected) && short(after) {
+                Read::Text(format!("{before}{selected}{after}"))
+            } else {
+                Read::TooLong
+            }
+        }
+    }
+}
+
+/// The keyboard's: the field it is in, what it learned and offers there. The lists and the book as the field started.
+#[derive(Debug)]
+pub struct Strip {
+    kept: Kept,
+    field: Option<AddressField>,
+    learns: bool,
+    lists: AddressLists,
+    book: AddressBook,
+    // the book without its addresses, offered while they are not remembered
+    bare: AddressBook,
+    learning: AddressLearning,
+}
+
+impl Strip {
+    pub fn new(kept: Kept) -> Self {
+        Self {
+            kept,
+            field: None,
+            learns: false,
+            lists: AddressLists::default(),
+            book: AddressBook::default(),
+            bare: AddressBook::default(),
+            learning: AddressLearning::default(),
+        }
+    }
+
+    /// A field starts (`name` as the context memory names it): the one left before learned if it was changed. `learns`
+    /// false where nothing is (a password's, the habits off): read for the suggestions alone. Lists None for the default
+    /// ones. The book not read (before the first unlock): nothing learned.
+    pub fn start(
+        &mut self,
+        name: &str,
+        field: Option<AddressField>,
+        held: Read,
+        learns: bool,
+        lists: AddressLists,
+        remember: bool,
+    ) -> io::Result<()> {
+        self.field = field;
+        let stored = read(&self.kept);
+        let learned = self.learns;
+        self.learns = learns && stored.is_ok();
+        let stored = stored.unwrap_or_default();
+        self.lists = lists;
+        let left = self.learning.start(name, field.filter(|_| self.learns), held, stored.forgotten);
+        // the field left was learned from as it started, not as this one does
+        let learned = match left.filter(|_| learned) {
+            Some(left) => self.learn(&left, remember),
+            None => Ok(stored.clone()),
+        };
+        self.keep(learned.as_ref().map_or(stored.book, |s| s.book.clone()));
+        learned.map(|_| ())
+    }
+
+    fn keep(&mut self, book: AddressBook) {
+        let mut bare = book.clone();
+        bare.forget_addresses();
+        (self.book, self.bare) = (book, bare);
+    }
+
+    fn learn(&self, left: &Left, remember: bool) -> io::Result<Stored> {
+        update(&self.kept, |s| s.book.left(left.field, &left.text, &self.lists, remember, &left.started))
+    }
+
+    pub fn field(&self) -> Option<AddressField> {
+        self.field
+    }
+
+    /// The field read again as its cursor moved.
+    pub fn seen(&mut self, held: Read) {
+        if self.learns {
+            self.learning.seen(held);
+        }
+    }
+
+    /// `habits` off: the suffixes in order alone; `remembers` off: no address offered, kept for when it is on again.
+    pub fn suggest(&self, before: &str, after: &str, habits: bool, remembers: bool) -> Vec<AddressSuggestion> {
+        let Some(field) = self.field else { return Vec::new() };
+        let book = habits.then_some(if remembers { &self.book } else { &self.bare });
+        suggest(field, before, after, &self.lists, book, READ)
+    }
+
+    /// The keyboard going away: the field as left learned.
+    pub fn end(&mut self, remember: bool) -> io::Result<()> {
+        self.field = None;
+        // unread, nothing is learned: the forgettings may not be the field's
+        let forgotten = read(&self.kept).map(|s| s.forgotten).unwrap_or(-1);
+        match self.learning.end(forgotten) {
+            Some(left) if self.learns => self.learn(&left, remember).map(|_| ()),
+            _ => Ok(()),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn strip(dir: &tempfile::TempDir) -> Strip {
+        Strip::new(Kept::new(dir.path().into()).with_locked_reads(false))
+    }
+
+    fn text(t: &str) -> Read {
+        Read::Text(t.into())
+    }
+
+    fn shown(s: &Strip, before: &str) -> Vec<String> {
+        s.suggest(before, "", true, true).into_iter().map(|s| s.shown).collect()
+    }
+
+    #[test]
+    fn an_email_typed_in_a_field_is_offered_in_the_next_and_kept_in_the_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = strip(&dir);
+        let email = Some(AddressField::Email);
+        s.start("mail", email, text(""), true, AddressLists::default(), true).unwrap();
+        s.seen(text("zhang@qq.com"));
+        s.start("other", email, text(""), true, AddressLists::default(), true).unwrap();
+        assert!(shown(&s, "zh").contains(&"zhang@qq.com".to_string()), "{:?}", shown(&s, "zh"));
+        // another keyboard (the app's page) reads the same
+        let kept = Kept::new(dir.path().into()).with_locked_reads(false);
+        assert_eq!(remembered(&kept).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn what_the_app_put_in_and_a_field_not_learned_from_teach_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = strip(&dir);
+        let email = Some(AddressField::Email);
+        s.start("reply", email, text("li@163.com"), true, AddressLists::default(), true).unwrap();
+        s.start("secret", email, text(""), false, AddressLists::default(), true).unwrap();
+        s.seen(text("wang@qq.com"));
+        s.end(true).unwrap();
+        let kept = Kept::new(dir.path().into()).with_locked_reads(false);
+        assert_eq!(read(&kept).unwrap(), Stored::default());
+    }
+
+    #[test]
+    fn an_address_forgotten_while_its_field_is_open_is_not_learned_as_it_is_left() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = strip(&dir);
+        let kept = Kept::new(dir.path().into()).with_locked_reads(false);
+        s.start("mail", Some(AddressField::Email), text(""), true, AddressLists::default(), true).unwrap();
+        s.seen(text("zhang@qq.com"));
+        forget(&kept, None).unwrap();
+        s.end(true).unwrap();
+        assert!(remembered(&kept).unwrap().is_empty());
+    }
+
+    #[test]
+    fn the_suffixes_come_in_their_order_with_habits_off_and_addresses_not_while_not_remembered() {
+        let dir = tempfile::tempdir().unwrap();
+        let kept = Kept::new(dir.path().into()).with_locked_reads(false);
+        put(&kept, "9\t@gmail.com", "3\tzhang@gmail.com", false).unwrap();
+        let mut s = strip(&dir);
+        s.start("mail", Some(AddressField::Email), text(""), true, AddressLists::default(), true).unwrap();
+        let of = |habits, remembers| -> Vec<String> {
+            s.suggest("zhang@", "", habits, remembers).into_iter().map(|s| s.shown).collect()
+        };
+        assert_eq!(of(true, true)[0], "zhang@gmail.com");
+        assert_eq!(of(false, true)[0], "@qq.com");
+        assert!(!of(true, false).iter().any(|a| a.contains("zhang")), "{:?}", of(true, false));
+        assert_eq!(of(true, false)[0], "@gmail.com");
+    }
+
+    #[test]
+    fn a_text_longer_than_read_is_too_long_and_none_read_is_nothing() {
+        let long = "a".repeat(READ);
+        assert_eq!(read_of(Some(("ab", "", "c"))), text("abc"));
+        assert_eq!(read_of(Some((&long, "", ""))), Read::TooLong);
+        assert_eq!(read_of(None), Read::Nothing);
+    }
+
+    #[test]
+    fn a_restore_merges_into_the_book_or_takes_its_place() {
+        let dir = tempfile::tempdir().unwrap();
+        let kept = Kept::new(dir.path().into()).with_locked_reads(false);
+        put(&kept, "", "2\ta@qq.com", false).unwrap();
+        put(&kept, "", "1\tb@qq.com", true).unwrap();
+        assert_eq!(remembered(&kept).unwrap().len(), 2);
+        put(&kept, "", "1\tc@qq.com", false).unwrap();
+        assert_eq!(data(&kept).unwrap(), (String::new(), "1\tc@qq.com".into()));
+    }
+}

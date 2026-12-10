@@ -7,9 +7,9 @@ use std::io::ErrorKind;
 use std::os::unix::fs::FileExt;
 use std::sync::Arc;
 use youmo_engine_ffi::{
-    EngineError, RsCandidateEntry, RsFormattedText, RsHostEvent, RsHostOut, RsHostSetup, RsHostStrings, RsModuleData,
-    RsModuleFiles, RsModuleInputs, RsNineKeys, RsPlatformFacts, RsQuickPhraseEntry, RsQuickPhraseUsed, RustEngine,
-    RustHost, Time, Utf16, open_host,
+    EngineError, RsCandidateEntry, RsFormattedText, RsHostEvent, RsHostOut, RsHostSetup, RsHostStrings, RsLayoutHint,
+    RsModuleData, RsModuleFiles, RsModuleInputs, RsNineKeys, RsPlatformFacts, RsQuickPhraseEntry, RsQuickPhraseUsed,
+    RustEngine, RustHost, Time, Utf16, open_host,
 };
 use youmo_host::host_core::HostSetup;
 use youmo_host::key::KeySyms;
@@ -240,14 +240,17 @@ impl Reply {
                     self.aux = text(&aux_up);
                     self.quick_phrase = quick_phrase;
                 }
-                RsHostEvent::Paged { candidates, has_prev, has_next, .. } => {
+                RsHostEvent::Paged { candidates, cursor_index, has_prev, has_next, layout_hint } => {
                     self.list(&candidates);
                     self.has_previous_page = has_prev;
                     self.has_next_page = has_next;
                     (self.total, self.lead, self.lead_in) = (0, 0, 0);
+                    self.page_cursor = cursor_index;
+                    self.vertical = layout_hint == RsLayoutHint::Vertical;
                 }
                 RsHostEvent::Candidates { total, candidates, predicting, lead, lead_in } => {
                     self.list(&candidates);
+                    (self.page_cursor, self.vertical) = (-1, false);
                     self.predicting = predicting;
                     self.total = total;
                     self.lead = lead;
@@ -282,6 +285,11 @@ impl Reply {
             Vec::new()
         } else {
             candidates.iter().map(|c| c.comment.lossy()).collect()
+        };
+        self.readings = if candidates.iter().all(|c| c.readings.is_empty()) {
+            Vec::new()
+        } else {
+            candidates.iter().map(|c| c.readings.iter().map(|r| r.lossy()).collect()).collect()
         };
         self.candidates = candidates.iter().map(|c| c.text.lossy()).collect();
     }

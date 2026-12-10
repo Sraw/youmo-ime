@@ -1,5 +1,6 @@
 """uat/06-pinyin.md: the B0 cases. The .md is the source of truth; each function follows its case's
 前提/操作/预期."""
+import re
 import time
 
 from uat import (PKG, Blocked, _layout_nodes, block_candidate, case, check, choose, first, gear, grouped_keys, home, keys_at, open_url,
@@ -295,7 +296,7 @@ def py118(d):
     return "、".join(seen) + "、银+行 都在候选里，读音看图"
 
 
-@case("PY-114", mutates=True)   # a word blocked stays blocked: the next case needs a reset
+@case("PY-114", mutates=True, platforms="android,ios,harmony")   # a word blocked stays blocked: the next case needs a reset
 def py114(d):
     d.type("azhi")
     c = d.cands()
@@ -545,7 +546,7 @@ def py124(d):
 
 
 
-@case("PY-137")
+@case("PY-137", platforms="android,ios,harmony")
 def py137(d):
     # nihso twice, s tapped toward a (read as nihao) and in its middle (as typed): the middle's tells the place reached the engine
     keys_at(d, "nihso", [None, None, None, (0.2, 0.5), None])
@@ -897,3 +898,22 @@ case("PY-183", needs="manual:编码行上纠过的音节淡一些，要人眼看
 
 
 case("PY-200", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testCandidateMenu、testMenuGoes、testExpanded、testExpandedBlocked、testExpandedPredicting；长按 ⌄ 手工看")(lambda d: None)
+
+
+@case("PY-301", mutates="learn", platforms="harmony", needs="harmony:展开候选画笔画")
+def py301(d):
+    d.settings(key_drawing="StrokeFilter")
+    d.type("shi")
+    was, left = d.cands(), d.preedit()
+    d._tap_node("expand")
+    time.sleep(0.8)
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", d._node("page-grid")["bounds"]))
+    x, y = (x1 + x2) // 2, (y1 + y2) // 2
+    d.hdc.sh(f"uitest uiInput swipe {x} {y - (y2 - y1) // 4} {x} {y + (y2 - y1) // 4} 800")
+    time.sleep(0.8)
+    c, p, page = d.cands(), d.preedit(), d._node("page-grid")
+    check("十" in was and "十" not in c and "是" in c, f"划竖前 {was[:6]}，后 {c[:6]}")
+    check(p != left and page is not None and d.field_text() == "", f"拼音行「{left}」→「{p}」，页还开着 {page is not None}，框里「{d.field_text()}」")
+    d.pick("是")
+    check(d.field_text() == "是", f"点「是」后框里「{d.field_text()}」")
+    return f"{was[:3]} → {c[:3]}，「{left}」→「{p}」"

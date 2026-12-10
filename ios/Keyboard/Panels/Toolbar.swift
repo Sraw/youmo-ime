@@ -3,9 +3,17 @@ import UIKit
 /// The bar with nothing typed: Android's IdleUi, the menu key first, the toolbar's buttons while it is open, those the user
 /// keeps at the right always. Which, where and how wide is the board crate's.
 final class Toolbar: UIView {
-    /// A button of the bar's this keyboard has: Android's key of it and its words; one that comes to work is put here and
-    /// in [KeyboardPanels.act]. No voice nor handwriting on iOS; a keyboard there can neither undo in the app nor open its own.
-    static let names = ["clipboard": "剪贴板", "quick_input": "快速输入", "emoji": "表情", "hide": "隐藏键盘"]
+    /// Android's key of a bar button this keyboard has and its words (ToolbarWorks, which 工具栏按钮 offers).
+    static let names = Dictionary(uniqueKeysWithValues: ToolbarWorks.names.map { ($0.key, $0.name) })
+    /// The engine's toggles' names in a state (ToolbarButtonLooks.said), for ⋯'s cells and VoiceOver.
+    static func said(_ t: BarToggle) -> String {
+        switch t.key {
+        case "trad_simp": return t.on ? "繁体" : "简体"
+        case "full_width": return t.on ? "全角" : "半角"
+        case "punctuation": return t.on ? "中文标点" : "英文标点"
+        default: return names[t.key] ?? ""
+        }
+    }
     static let more = "more", menu = "menu"
     // KawaiiBarComponent.MIN_TOUCH_DP
     private static let button: CGFloat = 44
@@ -15,34 +23,58 @@ final class Toolbar: UIView {
     private(set) var overflow: [BarButton] = []
     private let fold: BarFold
     private var buttons: [String: UIButton] = [:]
+    /// The address suggestions, in the room the folded toolbar leaves.
+    let addresses = AddressRow()
 
     /// Whether [key]'s button is on the bar now; nil before it is laid out.
     func placed(_ key: String) -> Bool? { shown == nil ? nil : buttons[key] != nil }
-    private var shown: (width: CGFloat, open: Bool, stored: String)?
+    private var shown: (width: CGFloat, open: Bool, stored: String, works: [String], lit: String)?
+
+    // those of [names] the input method has now: Android's ToolbarConfig.Situation
+    private func offered(_ key: String, _ toggles: [BarToggle]) -> Bool {
+        switch key {
+        case "keyboard": return KeyboardPicker.offered(Typing.shared.im, scheme: Typing.shared.scheme)
+        case "trad_simp", "full_width", "punctuation": return toggles.contains { $0.key == key }
+        case "word_hint": return Typing.shared.wordHintsHere
+        default: return true
+        }
+    }
 
     /// [fold]: open or shut as the user left it, past this showing.
     init(fold: BarFold) {
         self.fold = fold
         super.init(frame: .zero)
         accessibilityIdentifier = "toolbar"
+        addresses.isHidden = true
+        addSubview(addresses)
     }
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 
     var look = PanelLook() {
-        didSet { for b in buttons.values { b.tintColor = look.quiet } }
+        didSet {
+            for (key, b) in buttons { b.tintColor = key == "habits" && !Shared.useHabits ? look.accent : look.quiet }
+            addresses.look = look
+        }
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
         let stored = Shared.settings?.string(forKey: "toolbar_buttons") ?? ""
-        let s = barSlots(stored: stored, works: Array(Self.names.keys), row: Int32(bounds.width), preferred: Int32(Self.button))
+        let toggles = Typing.shared.toggles
+        let works = Self.names.keys.filter { offered($0, toggles) }.sorted()
+        let wordHint = EngineOptions.set(["EnglishSuggest"], in: Shared.settings)["EnglishSuggest"] != "False"
+        let habits = Shared.useHabits
+        let lit = toggles.map { "\($0.key)=\($0.on)" }.joined(separator: ",") + ",word_hint=\(wordHint),habits=\(habits)"
+        let s = barSlots(stored: stored, works: works, row: Int32(bounds.width), preferred: Int32(Self.button))
         let open = fold.open(moreOnly: s.moreOnly)
-        if let shown, shown == (bounds.width, open, stored) { return }
-        guard bounds.width > 0 else { return }
-        shown = (bounds.width, open, stored)
-        overflow = s.overflow
         let cell = CGFloat(s.cell)
+        addresses.frame = CGRect(x: cell, y: 0, width: max(0, bounds.width - cell * CGFloat(1 + s.pinned.count)), height: bounds.height)
+        addresses.folded = !open
+        if let shown, shown == (bounds.width, open, stored, works, lit) { return }
+        guard bounds.width > 0 else { return }
+        shown = (bounds.width, open, stored, works, lit)
+        overflow = s.overflow
         let first = s.moreOnly ? BarButton(key: Self.more, icon: Self.more) : BarButton(key: Self.menu, icon: menuIcon(open: open))
         var placed: [(BarButton, CGFloat)] = [(first, 0)]
         if open { placed += s.toolbar.enumerated().map { ($1, cell * CGFloat($0 + 1)) } }
@@ -51,7 +83,14 @@ final class Toolbar: UIView {
         var gone = buttons
         for (b, x) in placed {
             let v = gone.removeValue(forKey: b.key) ?? made(b.key)
-            v.setImage(PanelIcon.named(b.icon), for: .normal)
+            let toggle = toggles.first { $0.key == b.key }
+            let icon = b.key == "word_hint" ? barIcon(key: b.key, on: wordHint) : toggle?.icon ?? b.icon
+            v.setImage(PanelIcon.named(icon), for: .normal)
+            if let toggle { v.accessibilityLabel = Self.said(toggle) }
+            if b.key == "word_hint" { v.accessibilityLabel = wordHint ? "单词提示：开" : "单词提示：关" }
+            // habits off is lit, as Android's: the keyboard is not as the user left it
+            if b.key == "habits" { v.accessibilityLabel = habits ? "不用我的输入习惯" : "恢复我的输入习惯" }
+            v.tintColor = b.key == "habits" && !habits ? look.accent : look.quiet
             v.frame = CGRect(x: x, y: 0, width: cell, height: bounds.height)
             if b.key == Self.menu { v.accessibilityLabel = open ? "隐藏工具栏" : "展开工具栏" }
         }
@@ -60,7 +99,7 @@ final class Toolbar: UIView {
             buttons[key] = nil
         }
         // left to right, whatever was made first
-        accessibilityElements = placed.compactMap { buttons[$0.0.key] }
+        accessibilityElements = placed.compactMap { buttons[$0.0.key] } + [addresses]
     }
 
     private func made(_ key: String) -> UIButton {

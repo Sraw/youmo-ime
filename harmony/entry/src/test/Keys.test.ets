@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { KeyTap, WordOffer } from 'libyoumo_ohos.so';
 import { Offered, WordOffers } from '../main/ets/ime/WordOffers';
-import { acts, clockOf, extraKey, keypadBy, labelledMarks, Marks, marksOfWays, listShown, returnFace, scrollList, semicolonKey, separating, shownBoard, strokeBy, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
+import { acts, clockOf, extraKey, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
 import { ENGLISH, PINYIN, SHUANGPIN } from '../main/ets/common/InputMethods';
 import { Timers } from '../main/ets/ime/Touches';
 
@@ -109,13 +109,6 @@ export default function keysTest() {
       expect(listShown(new Array<string>(4000).fill('a')).length).assertEqual(64);
     });
 
-    it('a_scroll_columns_list_is_the_address_fields_there', 0, () => {
-      expect(scrollList('number', 'text')[0]).assertEqual('+');
-      expect(scrollList('number', 'url')[0]).assertEqual('/');
-      expect(scrollList(undefined, 'email')[0]).assertEqual('@');
-      expect(scrollList(undefined, 'text')[0]).assertEqual(',');
-    });
-
     it('a_tables_extra_key_is_one_the_face_has_nowhere_else', 0, () => {
       expect(extraKey('*', ['*', '@'], false)).assertUndefined();
       expect(extraKey('*', ['*', '@'], true)).assertEqual('star');
@@ -125,19 +118,8 @@ export default function keysTest() {
       expect(typedBy('code:U+F0104')?.plain).assertEqual('');
     });
 
-    it('roots_on_the_keys_put_the_letter_in_the_corner', 0, () => {
-      const marks: Marks = {
-        shortcuts: { 'full/q:up': { 'symbol': '1' }, 'full/z:down': { 'icon': 'undo' }, 'comma:up': { 'symbol': '!' } }
-      };
-      const up: Marks = { shortcuts: { 'full/a:up': { 'symbol': '!' }, 'full/a:down': { 'icon': 'x' } }, charShortcuts: true };
-      expect(JSON.stringify(marksOfWays(up, true, false).shortcuts)).assertEqual('{"full/a:up":{"symbol":"!"},"full/a:down":{}}');
-      expect(JSON.stringify(marksOfWays(up, false, true).shortcuts)).assertEqual('{"full/a:up":{},"full/a:down":{"icon":"x"}}');
-      const own: Marks = { shortcuts: {}, firstUp: false, user: ['full/a:up'] };
-      expect(JSON.stringify(marksOfWays(labelledMarks(own, false), true, true))).assertContain('"firstUp":false,"user":["full/a:up"]');
+    it('a_clock_is_the_local_time_in_digits', 0, () => {
       expect(clockOf(new Date(2026, 11, 8, 9, 5, 7))).assertEqual(20261208090507);
-      const shown = labelledMarks(marks, false);
-      expect(JSON.stringify(shown.shortcuts)).assertEqual('{"full/q:up":{"symbol":"q"},"full/z:down":{"icon":"undo"},"comma:up":{"symbol":"!"}}');
-      expect(shown.charShortcuts === true && labelledMarks(marks, true).charShortcuts === false).assertTrue();
     });
 
     it('words_to_remember_show_after_a_pause_with_no_finger_down', 0, () => {

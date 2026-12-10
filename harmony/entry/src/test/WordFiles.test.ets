@@ -7,7 +7,7 @@ import {
   IMPORT_DONE, IMPORT_TRIED, importConfirm, ImportCounts, importResult, Imports, importStatus, importToDo, listDescribed, MailFiles,
   nextId, PickedFile, PickedList, refusedSaid, strayFiles, sweepFiles
 } from '../main/ets/common/WordFiles';
-import { BLOCKED, listsOf, WordDoors, WordMail, WordPut, WordRow, ItemRow, ImportBatch, WordOp, WORDS, wordsAnswer } from '../main/ets/common/Words';
+import { BLOCKED, listsOf, WordDoors, WordMail, WordPut, WordRow, ItemRow, ImportBatch, EnglishRow, WordOp, WORDS, wordsAnswer } from '../main/ets/common/Words';
 
 class Doors implements FileDoors, MailFiles, WordDoors {
   kept: boolean = true;
@@ -63,6 +63,23 @@ class Doors implements FileDoors, MailFiles, WordDoors {
   dropImport(batch: ImportBatch): number {
     this.calls.push(`drop ${batch.id} ${batch.file}`);
     return batch.left;
+  }
+  englishWords(): EnglishRow[] {
+    return [];
+  }
+  addEnglishWord(text: string): boolean {
+    this.calls.push(`add_english:${text}`);
+    return text !== '你';
+  }
+  forgetEnglishWords(texts: string[]): void {
+    this.calls.push(`forget_english:${texts.join()}`);
+  }
+  restoreEnglishCorrection(texts: string[]): void {
+    this.calls.push(`restore_english:${texts.join()}`);
+  }
+  resetTableOrder(im: string): boolean {
+    this.calls.push(`reset_table:${im}`);
+    return true;
   }
 }
 

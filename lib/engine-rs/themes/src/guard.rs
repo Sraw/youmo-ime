@@ -34,8 +34,15 @@ pub fn stopped(home: &Path, name: &str) -> Vec<String> {
 
 /// The user knows of `keys`: chosen again, they are tried again.
 pub fn settle(home: &Path, name: &str, keys: &[String]) -> io::Result<()> {
-    let left: Vec<String> = stopped(home, name).into_iter().filter(|k| !keys.contains(k)).collect();
-    write(&stopped_file(home, name), &left)
+    changed(home, name, |all| all.into_iter().filter(|k| !keys.contains(k)).collect())
+}
+
+// the app settles while the keyboard stops another: one at a time, else one's change is lost; unlocked, as before
+fn changed(home: &Path, name: &str, change: impl FnOnce(Vec<String>) -> Vec<String>) -> io::Result<()> {
+    let lock =
+        fs::OpenOptions::new().create(true).truncate(false).write(true).open(home.join(format!("{name}-stopped.lock")));
+    let _held = lock.as_ref().ok().filter(|f| f.lock().is_ok());
+    write(&stopped_file(home, name), &change(stopped(home, name)))
 }
 
 // whole or not at all: the other process reads it
@@ -46,7 +53,7 @@ fn write(file: &Path, lines: &[String]) -> io::Result<()> {
             _ => Ok(()),
         };
     }
-    let new = file.with_extension("new");
+    let new = file.with_extension(format!("new-{}", std::process::id()));
     fs::write(&new, lines.join("\n"))?;
     fs::rename(new, file)
 }
@@ -93,11 +100,12 @@ impl Guard {
             *n += 1;
             if *n >= most {
                 g.ended.retain(|(k, _), _| *k != d.0);
-                let mut all = stopped(home, name);
-                if !all.contains(&d.0) {
-                    all.push(d.0);
-                }
-                _ = write(&stopped_file(home, name), &all);
+                _ = changed(home, name, |mut all| {
+                    if !all.contains(&d.0) {
+                        all.push(d.0.clone());
+                    }
+                    all
+                });
             }
             g.save();
         }
@@ -177,7 +185,8 @@ mod tests {
         assert_eq!(name_of("user:a@1"), "user:a");
 
         settle(d.path(), KEYBOARD, &["a@1".into()]).unwrap();
-        assert_eq!(fs::read_dir(d.path()).unwrap().count(), 0);
+        let left: Vec<_> = fs::read_dir(d.path()).unwrap().map(|e| e.unwrap().file_name()).collect();
+        assert_eq!(left, ["theme-stopped.lock"], "the lock alone, which another may hold");
         dies(d.path(), "a@1");
         at(d.path());
         assert!(stopped(d.path(), KEYBOARD).is_empty(), "tried again from the start");
@@ -227,6 +236,23 @@ mod tests {
         dies(d.path(), "a@1");
         at(d.path());
         assert_eq!(stopped(d.path(), KEYBOARD), ["a@1"]);
+    }
+
+    #[test]
+    fn a_settle_waits_for_the_other_process_change_and_keeps_it() {
+        let d = tempfile::tempdir().unwrap();
+        let list = |k: &[&str]| k.iter().map(|k| k.to_string()).collect::<Vec<_>>();
+        write(&stopped_file(d.path(), KEYBOARD), &list(&["a@1", "b@1"])).unwrap();
+        let lock = fs::File::create(d.path().join("theme-stopped.lock")).unwrap();
+        lock.lock().unwrap();
+        let home = d.path().to_path_buf();
+        let app = std::thread::spawn(move || settle(&home, KEYBOARD, &list(&["a@1"])).unwrap());
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        assert!(!app.is_finished());
+        write(&stopped_file(d.path(), KEYBOARD), &list(&["a@1", "b@1", "c@1"])).unwrap();
+        drop(lock);
+        app.join().unwrap();
+        assert_eq!(stopped(d.path(), KEYBOARD), ["b@1", "c@1"]);
     }
 
     #[test]
