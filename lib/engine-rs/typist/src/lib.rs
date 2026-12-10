@@ -2,9 +2,13 @@
 //! (`youmo-engine-ffi`'s `RustEngine`, its files from `youmo-pack`'s [DataSource]). The bindings (`ffi-ios`'s UniFFI,
 //! `ffi-ohos`'s N-API) only convert, so this crate's tests hold everything but the conversions.
 
+pub mod address_backups;
+pub mod bar_toggles;
+pub mod base_dictionaries;
 pub mod card;
 pub mod clips;
 pub mod common_words;
+pub mod english_words;
 pub mod host;
 pub mod kept_backups;
 pub mod menu;

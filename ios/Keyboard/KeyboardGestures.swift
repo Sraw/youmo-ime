@@ -13,6 +13,13 @@ extension KeyboardViewController: GestureField {
         case .reset: reset()
         case .command("switch_input_method"): keyTapped("lang", nil)
         case .command("choose_input_method"): showPicker()
+        case let .command(name) where ["clipboard", "quick_input", "emoji"].contains(name): panels.act(name)
+        case .command("unicode"): unicodeInput()
+        case .command("choose_keyboard"): panels.chooseKeyboard()
+        case .command("trad_simp"): panels.act("trad_simp")
+        case .command("hide_keyboard"): dismissKeyboard()
+        case .command("field_start"): fieldEdge(start: true)
+        case .command("field_end"): fieldEdge(start: false)
         case let .command(name) where name.hasPrefix("stroke_"): stroke(String(name.dropFirst("stroke_".count)))
         case let .command(name): gestures.command(name)
         case let .method(im): choose(im)
@@ -28,9 +35,32 @@ extension KeyboardViewController: GestureField {
                     return
                 }
                 // a deletion the field did not allow: the engine, reset, is asked again and has nothing to delete
-                if apply(reply, key: nil) { return }
+                if apply(reply, key: nil) {
+                    keys.shiftUsed()
+                    return
+                }
             }
         }
+    }
+
+    // Home or End: as far as the field shows that way, then on while it shows more; what is typed goes in first
+    private func fieldEdge(start: Bool, tries: Int = 8) {
+        if typing { commitTyped() }
+        let shown = (start ? before : after) ?? ""
+        guard tries > 0, !shown.isEmpty else { return }
+        let units = shown.utf16.count
+        move(by: start ? -units : units)
+        next { [weak self] in self?.fieldEdge(start: start, tries: tries - 1) }
+    }
+
+    // 123's long press: characters by code or name; what is typed goes in first, as for 快速输入
+    private func unicodeInput() {
+        guard !keys.touches.password else { return }
+        panels.close()
+        if typing { commitTyped() }
+        guard let reply = Typing.shared.unicode(learning: learning) else { return }
+        keys.board = "Text"
+        apply(reply, key: nil)
     }
 
     // 笔画筛选's, for what is on the bar alone
@@ -45,6 +75,7 @@ extension KeyboardViewController: GestureField {
         gestures.stop()
         clearsStart()
         keys.touches.settings = KeySettings(Shared.settings)
+        keys.touches.feedback.fx = FxSettings(Shared.settings)
         keys.touches.password = t.password
     }
 
@@ -118,8 +149,10 @@ extension KeyboardViewController: GestureField {
     func backspaceField(kept: Bool = true) {
         if kept, learning { clearsDeleting(seen: around) }
         deleting = true
+        let open = fieldQuoteOpen()
         write(fieldBackspace(seen: around))
         deleting = false
+        quoteFell(open && !fieldQuoteOpen())
     }
 
     func cleared() -> (presses: Int, kept: Bool) {

@@ -1,0 +1,192 @@
+// The keyboard's side of 剪贴板记录 (ClipRead): the pasteboard is looked at as the panel shows and heard while it is up,
+// never while it is down; what was just copied is hinted at on the bar (Toolbar), as Android's clip suggestion.
+import { common } from '@kit.AbilityKit';
+import { fileIo as fs } from '@kit.CoreFileKit';
+import { pasteboard, systemDateTime } from '@kit.BasicServicesKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { clipRecent } from 'libyoumo_ohos.so';
+import { ClipMarks, ClipRead } from '../common/ClipRead';
+import { notWhole } from '../common/ClipTake';
+import { pasteboardGranted } from '../common/PasteboardGrant';
+import { cleaned, clipsChanged, pasteboardCopied, splitClip } from './ClipboardPanel';
+import { BAR_FOLD, SUMS } from './SumOffer';
+import { Typing } from './Typing';
+
+const DOMAIN = 0x5970;
+const TAG = 'youmo';
+
+/** What the bar's hint stands for: its whole text, its clip in 最近 (undefined for none), and whether it shows as dots. */
+export class ClipHint {
+  text: string = '';
+  id: number | undefined = undefined;
+  masked: boolean = false;
+}
+
+export const CLIP_HINT: ClipHint = new ClipHint();
+
+let context: common.Context | undefined = undefined;
+let listening = false;
+let timer = -1;
+
+// the bar's clock (IdleBar's wake_at), as Android's uptimeMillis
+export function barNow(): number {
+  return systemDateTime.getUptime(systemDateTime.TimeType.ACTIVE);
+}
+
+/** The hint's time anew after a change of the fold's: dropped when it is up. */
+export function timeClipHint(): void {
+  clearTimeout(timer);
+  const at = BAR_FOLD.clipWakeAt();
+  if (at !== null) {
+    timer = setTimeout(() => {
+      BAR_FOLD.dropClip();
+      SUMS.turns++;
+    }, Math.max(0, at - barNow()));
+  }
+}
+
+function dropClipHint(): void {
+  BAR_FOLD.dropClip();
+  timeClipHint();
+  SUMS.turns++;
+}
+
+// as the panel's paste button keeps one; the id of the kept clip
+function keep(text: string): number | undefined {
+  const s = Typing.settingsNow();
+  const kept = s.clipboardClearUrls ? cleaned(text) : text;
+  try {
+    const clips = Typing.clips();
+    if (clips === undefined || !clips.add(kept, Date.now(), s.clipboardLimit)) {
+      return undefined;
+    }
+    clipsChanged();
+    // kept or found there, it is first in 最近 now
+    return clips.list(false)[0]?.id;
+  } catch (e) {
+    hilog.error(DOMAIN, TAG, 'clipboard: %{public}s', (e as Error).message);
+    return undefined;
+  }
+}
+
+const READ: ClipRead = new ClipRead({
+  allowed: () => context !== undefined && Typing.settingsNow().clipboardOn && pasteboardGranted(context),
+  copies: () => {
+    try {
+      return pasteboard.getSystemPasteboard().getChangeCount();
+    } catch (e) {
+      return -1;
+    }
+  },
+  read: () => pasteboardCopied(),
+  shown: () => Typing.shown.showing,
+  password: () => Typing.inPassword(),
+  keep: keep,
+  hint: (text: string, id: number | undefined, masked: boolean) => {
+    if (!Typing.settingsNow().clipboardSuggestion) {
+      return;
+    }
+    CLIP_HINT.text = text;
+    CLIP_HINT.id = id;
+    CLIP_HINT.masked = masked;
+    BAR_FOLD.copied(false, barNow());
+    timeClipHint();
+    SUMS.turns++;
+  },
+  recent: (at: number) => clipRecent(at, Date.now()),
+  now: () => Date.now(),
+  recall: () => {
+    try {
+      const told = fs.readTextSync(marksFile()).split(' ').map(Number);
+      const taken = told[0];
+      const offAt = told[1];
+      return { taken: Number.isFinite(taken) && taken > 0 ? taken : undefined, offAt: Number.isFinite(offAt) ? offAt : 0 };
+    } catch (e) {
+      return { offAt: 0 };
+    }
+  },
+  note: (marks: ClipMarks) => {
+    try {
+      const file = fs.openSync(marksFile(), fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
+      fs.writeSync(file.fd, `${marks.taken ?? 0} ${marks.offAt}`);
+      fs.closeSync(file);
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'clip marks: %{public}s', (e as Error).message);
+    }
+  }
+});
+
+// in the keyboard's own sandbox: nothing of the copy, only the pasteboard's mark of it and a time
+function marksFile(): string {
+  return `${context?.filesDir ?? ''}/clip-marks`;
+}
+
+const changed = (): void => {
+  look(true);
+};
+
+function look(fresh: boolean): void {
+  READ.look(fresh).catch((e: Error) => hilog.error(DOMAIN, TAG, 'clipboard read: %{public}s', e.message));
+}
+
+/** The panel shows: what was copied meanwhile is taken in, and each copy while it is up. */
+export function clipWatchShown(of: common.Context): void {
+  context = of;
+  if (!listening) {
+    try {
+      pasteboard.getSystemPasteboard().on('update', changed);
+      listening = true;
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'pasteboard update: %{public}s', (e as Error).message);
+    }
+  }
+  look(false);
+}
+
+/** A field started while the panel is up: the settings are read anew by then. */
+export function clipWatchField(): void {
+  if (listening && Typing.shown.showing) {
+    look(false);
+  }
+}
+
+/** The panel is down: nothing is read till it shows again. */
+export function clipWatchHidden(): void {
+  if (listening) {
+    listening = false;
+    try {
+      pasteboard.getSystemPasteboard().off('update', changed);
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'pasteboard update: %{public}s', (e as Error).message);
+    }
+  }
+}
+
+/** The hint tapped: its text goes in, as a paste from 最近 would. */
+export function takeClipHint(): void {
+  const hint: ClipHint = { text: CLIP_HINT.text, id: CLIP_HINT.id, masked: CLIP_HINT.masked };
+  dropClipHint();
+  const wrote = Typing.text(hint.text);
+  if (wrote !== 'all') {
+    Typing.tell(notWhole(wrote));
+  }
+  const id = hint.id;
+  if (Typing.settingsNow().clipboardUsedFirst && id !== undefined) {
+    try {
+      Typing.clips()?.used([id], Date.now());
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'clipboard: %{public}s', (e as Error).message);
+    }
+  }
+}
+
+/** Held long: 切词 of it, but where its dots hide it. */
+export function splitClipHint(): void {
+  if (CLIP_HINT.masked) {
+    return;
+  }
+  const text = CLIP_HINT.text;
+  const id = CLIP_HINT.id;
+  dropClipHint();
+  splitClip(text, id);
+}

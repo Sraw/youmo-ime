@@ -207,7 +207,7 @@ mod tests {
         assert!(k17.problems.is_empty());
         assert_eq!((k17.own_keys.len(), k17.typed_as.as_str()), (17, "Keys14"));
         assert!(of(&k17, "", "pinyin").0 && !of(&k17, "", "shuangpin").0 && !of(&k17, "", "english").0);
-        let mut board = boards::board("Pinyin14", "Xiaohe", 0, Some(&example("k17"))).unwrap();
+        let mut board = boards::board("Pinyin14", "Xiaohe", 0, Some(&example("k17")), "").unwrap();
         let first = k17.own_keys[0].replace(' ', "");
         let face = youmo_board::letter_board::Face { letters: &first, ..Default::default() };
         let sent = boards::press(&mut board, face, (0.5, 0.5), Default::default()).unwrap().key;

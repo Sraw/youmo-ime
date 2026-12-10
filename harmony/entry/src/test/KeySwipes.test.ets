@@ -1,0 +1,109 @@
+import { describe, expect, it } from '@ohos/hypium';
+import type { SwipeSlotData, SwipeStored } from 'libyoumo_ohos.so';
+import { FatesOf, fateNote, fateSaid, layoutTabsOf, slotSummary, swipeWrites, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
+import { SHUANGPIN, STROKE, PINYIN } from '../main/ets/common/InputMethods';
+import { LayoutEntry } from '../main/ets/common/Layouts';
+
+function stored(): SwipeStored {
+  return { swipes: '', lists: undefined, up: true, down: true, upAt: 'TopRight', downAt: 'TopLeft', scroll: '', pet: '' };
+}
+
+function fates(label: string, upright: string | undefined, turned: string | undefined): FatesOf {
+  const of = (f: string | undefined): Map<string, Map<boolean, string>> => {
+    const m: Map<string, Map<boolean, string>> = new Map([['full/a', new Map<boolean, string>([[false, 'set']])]]);
+    if (f !== undefined) {
+      m.set('full/j', new Map<boolean, string>([[false, f]]));
+    }
+    return m;
+  };
+  return { label: label, upright: of(upright), turned: of(turned) };
+}
+
+function slot(kind: string, text: string, command: string): SwipeSlotData {
+  return { kind: kind, text: text, variables: false, label: '', command: command, asText: false };
+}
+
+export default function keySwipesTest() {
+  describe('KeySwipes', () => {
+    it('writes only what an action changed, and an undone key_lists as removed', 0, () => {
+      const was = stored();
+      const now = stored();
+      now.up = false;
+      now.upAt = 'TopLeft';
+      now.downAt = 'TopRight';
+      now.lists = '@2';
+      const w = swipeWrites(was, now);
+      expect(JSON.stringify(w.puts))
+        .assertEqual('[["key_lists","@2"],["swipe_up",false],["swipe_up_position","TopLeft"],["swipe_down_position","TopRight"]]');
+      expect(w.removes.length).assertEqual(0);
+      const back = swipeWrites(now, stored());
+      expect(JSON.stringify(back.removes)).assertEqual('["key_lists"]');
+      expect(swipeWrites(was, stored()).puts.length).assertEqual(0);
+    });
+
+    it('gives 乱序17 a tab while 双拼 types on it, 笔画 while added, and each drawn layout once', 0, () => {
+      const text = (path: string): string => path;
+      const mine = new LayoutEntry('mine', '<layout/>', undefined);
+      const tabs = layoutTabsOf('Luan17', [PINYIN, SHUANGPIN, STROKE], [mine, undefined, mine], text);
+      expect(JSON.stringify(tabs.map((t) => [t.id, t.name, t.text, t.user]))).assertEqual(
+        '[["luan17","乱序17","scene/luan17.xml",false],["stroke","笔画","scene/stroke.xml",false],["mine","mine","<layout/>",true]]');
+      expect(layoutTabsOf('Luan17', [PINYIN], [], text).length).assertEqual(0);
+      expect(layoutTabsOf('Xiaohe', [SHUANGPIN], [], text).length).assertEqual(0);
+      expect(titleOf({ form: 'layout:mine', title: '我的', rows: [], leftAligned: false, edited: 0 }, 'layout:mine'))
+        .assertEqual('我的');
+      expect(titleOf(undefined, 't9')).assertEqual('九键');
+    });
+
+    it('tells a way drawn otherwise as SwipeFates.note does', 0, () => {
+      expect(fateSaid('set', undefined)).assertUndefined();
+      expect(fateSaid('short:复…', 'short:复…')).assertEqual('画不下，键上显示为「复…」');
+      expect(fateSaid('sign', 'sign')).assertEqual('画不下，键上显示为图标');
+      expect(fateSaid('dropped', 'dropped')).assertEqual('画不下，键上不显示（滑动照常有效）');
+      expect(fateSaid('sign', 'set')).assertEqual('竖拿显示为图标，横拿照常显示');
+      expect(fateSaid(undefined, 'dropped')).assertEqual('竖拿照常显示，横拿不显示（滑动照常有效）');
+    });
+
+    it('says what a text with variables types now and what is not filled in, as TextVariableHelp', 0, () => {
+      expect(JSON.stringify(variablesSaid({ now: '', problems: [] }))).assertEqual('["现在什么也打不出"]');
+      expect(JSON.stringify(variablesSaid({ now: '2026年 5$', problems: [{ written: '$yaer', dropped: true },
+        { written: '$', dropped: false }] }))).assertEqual(
+        '["现在打出：2026年 5$","不认识 $yaer，会被去掉；要打出 $ 就写 $$","$ 会原样打出；要打出 $ 就写 $$"]');
+    });
+
+    it('says a key\'s ways and a slot as Android\'s cards do', 0, () => {
+      expect(waysSaid(slot('command', '', 'select_all'), slot('first', '', ''))).assertEqual('上滑 全选，下滑 长按首选');
+      expect(waysSaid(slot('empty', '', ''), slot('text', 'uat', ''))).assertEqual('下滑 uat');
+      expect(slotSummary(slot('first', '', ''), '1')).assertEqual('长按首选 1');
+      const labelled = slot('command', '', 'copy');
+      labelled.asText = true;
+      expect(slotSummary(labelled, undefined)).assertEqual('命令：复制（显示成文字）');
+      labelled.label = 'Cp';
+      expect(slotSummary(labelled, undefined)).assertEqual('命令：复制（显示为「Cp」）');
+      expect(slotSummary(slot('empty', '', ''), undefined)).assertEqual('空');
+    });
+
+    it('tells the worst of every keyboard the input methods show, by name where they differ (SwipeFates.note)', 0, () => {
+      expect(fateNote([fates('全键盘', 'sign', 'set'), fates('九键', 'set', 'set')], 'full/j', false))
+        .assertEqual('全键盘：竖拿显示为图标，横拿照常显示');
+      expect(fateNote([fates('全键盘（拼音）', 'sign', 'sign'), fates('全键盘（英文）', 'sign', 'sign')], 'full/j', false))
+        .assertEqual('画不下，键上显示为图标');
+      expect(fateNote([fates('全键盘', 'short:现…', 'set'), fates('乱序17', 'dropped', 'sign')], 'full/j', false))
+        .assertEqual('乱序17：竖拿不显示（滑动照常有效），横拿显示为图标');
+      // as set, no fate for the way, a scene not made: nothing said
+      expect(fateNote([fates('全键盘', 'set', 'set')], 'full/j', false)).assertUndefined();
+      expect(fateNote([fates('全键盘', 'sign', 'sign')], 'full/j', true)).assertUndefined();
+      const unmade: FatesOf = { label: '九键', upright: new Map(), turned: new Map() };
+      expect(fateNote([fates('全键盘', 'sign', 'sign'), unmade], 'full/j', false)).assertUndefined();
+    });
+
+    it('says the roots fill a key they are shown on, by name where another keyboard draws it (SwipeFates.note)', 0, () => {
+      const wubi = fates('全键盘', 'dropped', 'dropped');
+      wubi.roots = new Set<string>(['full/j']);
+      expect(fateNote([wubi], 'full/j', false)).assertEqual('字根占了位置，键上不显示（滑动照常有效）');
+      // the roots fill it though the engine gave the way no fate
+      expect(fateNote([wubi], 'full/j', true)).assertEqual('字根占了位置，键上不显示（滑动照常有效）');
+      expect(fateNote([wubi, fates('九键', 'set', 'set')], 'full/j', false))
+        .assertEqual('全键盘：字根占了位置，键上不显示（滑动照常有效）');
+    });
+  });
+}

@@ -55,7 +55,7 @@ def typed(d, keys):
 
 
 def tapped(d, desc, id):
-    """a button of the bar: by what Android's screen reader says, by HarmonyOS's id"""
+    """a button of the bar: by what Android's screen reader says, by HarmonyOS's and iOS's id"""
     if isinstance(d, uat.Device):
         n = d.screen().find(desc=desc, where="ime")
         if not n:
@@ -64,6 +64,9 @@ def tapped(d, desc, id):
     elif isinstance(d, uat.HarmonyDriver):
         # ⋯ alone where no button of the toolbar works yet
         d._tap_node("bar-more" if id == "bar-menu" and not d._node(id) else id)
+        time.sleep(1)
+    elif isinstance(d, uat.IosDriver):
+        d._do(f"点「{desc}」", "tap", id=id)
         time.sleep(1)
     else:
         raise uat.Blocked(f"这个平台还没有点「{desc}」的办法")

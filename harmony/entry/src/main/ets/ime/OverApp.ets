@@ -79,7 +79,21 @@ export struct OverApp {
 
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
-      if (this.code().length > 0) {
+      if (this.room.code > 0) {
+        Text(this.code())
+          .id('preedit')
+          .fontSize(`${Math.min(15, this.room.code / this.room.density * 0.6)}vp`)
+          .maxFontScale(1)
+          .fontColor(css(this.bar.look?.preedit ?? 0))
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .ellipsisMode(EllipsisMode.START)
+          .padding({ left: 8, right: 8 })
+          .width('100%')
+          .height(`${this.room.code}px`)
+          .backgroundColor(css(this.colors['background'] ?? 0))
+          .position({ x: 0, y: `${this.room.above - this.room.code}px` })
+      } else if (this.code().length > 0) {
         Text(this.code())
           .id('preedit')
           .fontSize('15vp')
@@ -155,7 +169,8 @@ export struct OverApp {
         .hitTestBehavior(HitTestMode.Transparent)
         .position({
           x: 0,
-          y: `${noticeTop(this.room.density, this.room.above, this.shown.candidates.length > 0 || this.shown.clipboard, this.code().length > 0)}px`
+          y: `${noticeTop(this.room.density, this.room.above - this.room.code, this.shown.candidates.length > 0 || this.shown.clipboard,
+            this.code().length > 0 && this.room.code === 0)}px`
         })
       }
     }

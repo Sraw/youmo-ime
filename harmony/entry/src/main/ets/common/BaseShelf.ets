@@ -1,0 +1,137 @@
+// The base dictionaries' changes on libyoumo_ohos.so, one after another, compiled after each (BaseDictionaries.ets).
+import { common } from '@kit.AbilityKit';
+import { fileIo } from '@kit.CoreFileKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import {
+  BaseDictionary, baseDictionaries, BaseMade, baseOwed, BasePicked, deleteBase, importBase, makeBase, prepareBase, turnBase
+} from 'libyoumo_ohos.so';
+import { BASE_DIR, BASE_MADE, Listed, PickedForBase } from './BaseDictionaries';
+import { OpenPack, withPack } from './Packs';
+import { SettingsStore, Writer } from './Settings';
+
+const DOMAIN = 0x5970;
+const TAG = 'youmo';
+
+function said(p: BasePicked): PickedForBase {
+  return {
+    outcome: p.outcome, reason: p.reason, message: p.message, rime: p.rime, words: p.words, guessed: p.guessed,
+    unguessed: p.unguessed, unread: p.unread
+  };
+}
+
+// the page's changes one after another, as Android's DictionaryChanges, also across pages
+let queue: Promise<void> = Promise.resolve();
+
+function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  const done = queue.then(work);
+  queue = done.then(() => {}, () => {});
+  return done;
+}
+
+export class BaseShelf {
+  private readonly context: common.UIAbilityContext;
+  private readonly store: SettingsStore;
+
+  constructor(context: common.UIAbilityContext) {
+    this.context = context;
+    this.store = SettingsStore.of(context, Writer.APP);
+  }
+
+  // the dictionaries' directory; undefined until the data directory is found
+  dir(): string | undefined {
+    return this.store.dataReady ? `${this.store.dataFiles.path('host')}/${BASE_DIR}` : undefined;
+  }
+
+  private where(): string {
+    const dir = this.dir();
+    if (dir === undefined) {
+      throw new Error('没能读出设置，稍后再试');
+    }
+    return dir;
+  }
+
+  private pack<T>(use: (pack: OpenPack) => T): T {
+    return withPack(this.store, this.context.resourceManager, use);
+  }
+
+  list(): Promise<Listed[]> {
+    return inTurn(() => baseDictionaries(this.where())).then((l: BaseDictionary[]) => l.map((d: BaseDictionary): Listed => {
+      return { name: d.name, on: d.on, words: d.words };
+    }));
+  }
+
+  // the picked file in fd read for the base into the cache; its lines' path with what was found
+  prepare(fd: number, name: string): Promise<[string, PickedForBase]> {
+    const out = `${this.context.cacheDir}/base-${Date.now()}.txt`;
+    return this.pack<Promise<BasePicked>>((p: OpenPack) => prepareBase(fd, name, out, p.fd, p.offset, p.length))
+      .then((found: BasePicked): [string, PickedForBase] => {
+        if (found.outcome !== 'words') {
+          this.drop(out);
+        }
+        return [out, said(found)];
+      });
+  }
+
+  // prepare's lines kept and compiled in; refused: as prepare says
+  import(lines: string, name: string, words: number): Promise<PickedForBase> {
+    return inTurn(async () => {
+      try {
+        const kept = await importBase(this.where(), lines, name, words);
+        if (kept.outcome === 'words') {
+          await this.compile();
+        }
+        return said(kept);
+      } finally {
+        this.drop(lines);
+      }
+    });
+  }
+
+  turn(name: string, on: boolean): Promise<PickedForBase> {
+    return inTurn(async () => {
+      const turned = await turnBase(this.where(), name, on);
+      if (turned.outcome === 'words') {
+        await this.compile();
+      }
+      return said(turned);
+    });
+  }
+
+  delete(name: string): Promise<boolean> {
+    return inTurn(async () => {
+      const gone = await deleteBase(this.where(), name);
+      await this.compile();
+      return gone;
+    });
+  }
+
+  // compiled where the sources changed or the text pack did (an app update), as Android's page does when it opens
+  owed(): Promise<boolean> {
+    return inTurn(() => {
+      const dir = this.where();
+      return this.pack<Promise<boolean>>((p: OpenPack) => baseOwed(dir, p.fd, p.offset, p.length));
+    });
+  }
+
+  update(): Promise<BaseMade> {
+    return inTurn(() => this.compile());
+  }
+
+  private async compile(): Promise<BaseMade> {
+    const dir = this.where();
+    const made = await this.pack<Promise<BaseMade>>((p: OpenPack) => makeBase(dir, p.fd, p.offset, p.length));
+    await this.store.put(BASE_MADE, Date.now());
+    return made;
+  }
+
+  // the cache's copy, which can be as large as the file
+  drop(path: string): void {
+    try {
+      if (fileIo.accessSync(path)) {
+        fileIo.unlinkSync(path);
+      }
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'base lines: %{public}s', (e as Error).message);
+    }
+  }
+}

@@ -1,0 +1,129 @@
+import UIKit
+
+/// 文本编辑 over the keys, as Android's TextEditingWindow for what a document proxy can do: ← → move the cursor (on and
+/// on while held, as the space's slide does), ⇤ ⇥ go to the field's start and end, 剪切 复制 粘贴 take what the user
+/// selected in the app, ⌫. No ↑ ↓, 选择 nor 全选: a keyboard here can neither move by lines nor select (xplat.md §8).
+final class TextEditPanel: UIView {
+    /// The keys' own: their gestures and their taps by key name.
+    var gesture: (KeyGesture) -> Void = { _ in }
+    var tapped: (String) -> Void = { _ in }
+    /// The bar's row while it is open: 返回 and the title, as Android's bar shows over the window.
+    let header = UIStackView()
+
+    // TextEditingWindow's: a held arrow or ⌫ goes on as a held key does
+    private static let repeatAfter = 0.4, repeatEvery = 0.05
+    private static let labels: [String: String] = [
+        "left": "←", "right": "→", "home": "⇤", "end": "⇥", "cut": "剪切", "copy": "复制", "paste": "粘贴", "backspace": "⌫",
+    ]
+    private static let said: [String: String] = [
+        "left": "向左移动光标", "right": "向右移动光标", "home": "把光标移动到开头", "end": "把光标移动到结尾", "backspace": "删除",
+    ]
+    private var timer: Timer?
+    private var arrowHeld = false
+
+    init(look: PanelLook, closed: @escaping () -> Void) {
+        super.init(frame: .zero)
+        backgroundColor = look.color("keyboard", .secondarySystemBackground)
+        accessibilityIdentifier = "edit-panel"
+        let back = UIButton(type: .system, primaryAction: UIAction { _ in closed() })
+        back.setImage(UIImage(systemName: "chevron.left"), for: .normal)
+        back.tintColor = look.quiet
+        back.accessibilityIdentifier = "edit-back"
+        back.accessibilityLabel = "返回"
+        back.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        let title = UILabel()
+        title.text = "文本编辑"
+        title.font = .systemFont(ofSize: 16)
+        title.textColor = look.text
+        header.addArrangedSubview(back)
+        header.addArrangedSubview(title)
+        header.spacing = 4
+
+        let arrows = row(["left", "right"], look, alt: false)
+        let edges = row(["home", "end"], look, alt: false)
+        let left = UIStackView(arrangedSubviews: [arrows, edges])
+        left.axis = .vertical
+        left.spacing = 4
+        arrows.heightAnchor.constraint(equalTo: edges.heightAnchor, multiplier: 3).isActive = true
+        let right = UIStackView(arrangedSubviews: ["cut", "copy", "paste", "backspace"].map { button($0, look, alt: true) })
+        right.axis = .vertical
+        right.spacing = 4
+        right.distribution = .fillEqually
+        let all = UIStackView(arrangedSubviews: [left, right])
+        all.spacing = 4
+        left.widthAnchor.constraint(equalTo: right.widthAnchor, multiplier: 3).isActive = true
+        all.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(all)
+        NSLayoutConstraint.activate([
+            all.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
+            all.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+            all.topAnchor.constraint(equalTo: topAnchor, constant: 4),
+            all.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError("made in code") }
+
+    override func removeFromSuperview() {
+        stop()
+        super.removeFromSuperview()
+    }
+
+    private func row(_ keys: [String], _ look: PanelLook, alt: Bool) -> UIStackView {
+        let r = UIStackView(arrangedSubviews: keys.map { button($0, look, alt: alt) })
+        r.spacing = 4
+        r.distribution = .fillEqually
+        return r
+    }
+
+    private func button(_ key: String, _ look: PanelLook, alt: Bool) -> UIButton {
+        let b = UIButton(type: .custom)
+        b.setTitle(Self.labels[key], for: .normal)
+        b.titleLabel?.font = .systemFont(ofSize: key.count > 5 || ["cut", "copy", "paste"].contains(key) ? 16 : 22)
+        b.setTitleColor(alt ? look.quiet : look.text, for: .normal)
+        b.backgroundColor = look.color(alt ? "altKey" : "key", alt ? .systemGray4 : .systemBackground)
+        b.layer.cornerRadius = 6
+        b.accessibilityIdentifier = "edit-\(key)"
+        b.accessibilityLabel = Self.said[key] ?? Self.labels[key]
+        if ["left", "right", "backspace"].contains(key) {
+            b.addAction(UIAction { [weak self] _ in self?.down(key) }, for: .touchDown)
+            b.addAction(UIAction { [weak self] _ in self?.stop() }, for: [.touchUpInside, .touchUpOutside, .touchCancel])
+        } else {
+            b.addAction(UIAction { [weak self] _ in self?.act(key) }, for: .touchUpInside)
+        }
+        return b
+    }
+
+    // a held one goes on: the arrows as one slide of the space, ⌫ as taps
+    private func down(_ key: String) {
+        stop()
+        if key != "backspace" {
+            arrowHeld = true
+            gesture(.held(true))
+        }
+        act(key)
+        timer = Timer.scheduledTimer(withTimeInterval: Self.repeatAfter, repeats: false) { [weak self] _ in
+            self?.timer = Timer.scheduledTimer(withTimeInterval: Self.repeatEvery, repeats: true) { _ in self?.act(key) }
+        }
+    }
+
+    private func stop() {
+        timer?.invalidate()
+        timer = nil
+        if arrowHeld {
+            arrowHeld = false
+            gesture(.held(false))
+        }
+    }
+
+    private func act(_ key: String) {
+        switch key {
+        case "left": gesture(.cursor(-1))
+        case "right": gesture(.cursor(1))
+        case "home": gesture(.command("field_start"))
+        case "end": gesture(.command("field_end"))
+        case "backspace": tapped("backspace")
+        default: gesture(.command(key))
+        }
+    }
+}

@@ -6,11 +6,13 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo, fileUri, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { prepareImport } from 'libyoumo_ohos.so';
+import { baseRefusedSaid, importTargets, INTO_BASE, INTO_USER, keptName, Listed, PickedForBase } from '../common/BaseDictionaries';
+import { BaseShelf } from '../common/BaseShelf';
 import { clearToDo, Settings, SettingsStore, Writer } from '../common/Settings';
 import {
   batchDetail, batchNamed, exportAgain, exportAnswer, exportFile, exportLet, exportName, ExportQuestion, exportQuestion, ExportResult, exportStatus,
   exportToDo, IMPORT_ASKED, ImportAsk, importAsked, importConfirm, importFile, importResult, importStatus, importToDo, LET_GO, MAKE, nextId, noSync,
-  PickedFile, refusedSaid, SAVE, sweepFiles, working
+  listDescribed, PickedFile, refusedSaid, SAVE, sweepFiles, working
 } from '../common/WordFiles';
 import { ImportBatch, ListsRead, listStatus, opsMissed, opsOf, queued, WORD_OPS, WORDS_ASKED } from '../common/Words';
 
@@ -158,6 +160,14 @@ struct WordFilesPage {
         return;
       }
       const name = new fileUri.FileUri(uris[0]).name;
+      // asked before reading the whole file for nothing, as Android's
+      const shelf = new BaseShelf(this.context());
+      const names = shelf.dir() === undefined ? [] : (await shelf.list()).map((d: Listed) => d.name);
+      const target = importTargets(name, names);
+      if (target === 'clash' &&
+        !await this.ask('导入词库', `基础词库里已有名为「${keptName(name)}」的词库。改为并入用户词库吗？`, '并入用户词库')) {
+        return;
+      }
       const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
       let found: PickedFile;
       this.reading = true;
@@ -172,7 +182,19 @@ struct WordFilesPage {
         return;
       }
       const backup = found.outcome === 'backup';
-      if (!await this.ask(backup ? '从备份恢复' : '并入用户词库', importConfirm(found, this.s), backup ? '确定' : '导入词库')) {
+      if (!backup && target === 'ask' && shelf.dir() !== undefined) {
+        const list = found.list;
+        const what = list === undefined || list === null ? '' : `${listDescribed(list)}\n\n`;
+        const into = await this.choose('并入哪个词库？', `${what}基础词库（推荐）：${INTO_BASE}\n\n用户词库：${INTO_USER}`,
+          ['并入基础词库（推荐）', '并入用户词库', '取消']);
+        if (into === 0) {
+          await this.intoBase(shelf, uris[0], name);
+          return;
+        }
+        if (into !== 1) {
+          return;
+        }
+      } else if (!await this.ask(backup ? '从备份恢复' : '并入用户词库', importConfirm(found, this.s), backup ? '确定' : '导入词库')) {
         return;
       }
       const ask: ImportAsk = { id: id, name: name, words: backup ? -1 : found.words };
@@ -187,6 +209,41 @@ struct WordFilesPage {
       if (!asked) {
         this.reread();
         this.sweep();
+      }
+    }
+  }
+
+  // 并入基础词库 from here, as the 基础词库 page does it: the file read again for the base and compiled in
+  private async intoBase(shelf: BaseShelf, uri: string, fileName: string): Promise<void> {
+    let lines = '';
+    this.reading = true;
+    try {
+      const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      let found: [string, PickedForBase];
+      try {
+        found = await shelf.prepare(file.fd, fileName);
+      } finally {
+        fileIo.closeSync(file);
+      }
+      if (found[1].outcome !== 'words') {
+        this.reading = false;
+        await this.ask('导入错误', baseRefusedSaid(found[1], fileName), '确定');
+        return;
+      }
+      lines = found[0];
+      const taken = lines;
+      lines = '';
+      const kept = await shelf.import(taken, keptName(fileName), found[1].words);
+      this.reading = false;
+      if (kept.outcome !== 'words') {
+        await this.ask('导入错误', baseRefusedSaid(kept, fileName), '确定');
+      } else {
+        this.toast(`已并入基础词库：${kept.words} 个词`);
+      }
+    } finally {
+      this.reading = false;
+      if (lines.length > 0) {
+        shelf.drop(lines);
       }
     }
   }
@@ -295,7 +352,7 @@ struct WordFilesPage {
       Column() {
         Text('导入和导出词库').fontSize(28).fontWeight(FontWeight.Bold)
         if (this.store !== undefined && !this.store.shared) {
-          Text('这个安装包没有应用数据组，键盘收不到文件：要在 AppGallery Connect 给应用加数据组 group.youmo，再用新的 profile 签名。')
+          Text('这个安装包没有应用数据组，键盘收不到文件：要在 AppGallery Connect 给应用加数据组 group.1516753898738609155，再用新的 profile 签名。')
             .fontSize(13)
             .fontColor('#9A6700')
             .backgroundColor('#FFF8C5')

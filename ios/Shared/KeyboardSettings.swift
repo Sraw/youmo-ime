@@ -33,6 +33,8 @@ extension Shared {
 
     /// 用我的输入习惯.
     static var useHabits: Bool { settings?.object(forKey: useHabitsKey) as? Bool ?? true }
+    /// 九键's 按键字母, as Android keeps them (2–9's letters, comma-separated; none: a phone's).
+    static var nineLetters: String { settings?.string(forKey: "t9_letters") ?? "" }
 
     static let autoBackupKey = "learning.auto_backup"
 
@@ -94,10 +96,32 @@ struct KeyboardSettings: Equatable {
     var options: [String: String] = [:]
     var habits = true
     var autoBackup = true
+    var nineLetters = ""
     var texts: [WordText: String] = [:]
+    /// 并入基础词库: the base's dictionaries as the app compiled them.
+    var merged = KeyboardSettings.noneMerged
 
     // as last read in this process: one that does not read now is typed on with
     private static var lastTexts: [WordText: String] = [:]
+    static let noneMerged = MergedSeen(path: nil, stamp: "", token: "", stale: false)
+    // the compiled file is read whole for its header: again only when the directory or the pack is another
+    private static var lastMerged: (key: String, seen: MergedSeen)?
+
+    private static func readMerged() -> MergedSeen {
+        guard let dir = Shared.dictionariesDir, let pack = Shared.pack else { return noneMerged }
+        let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
+        let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: keys)) ?? []
+        if files.isEmpty { return noneMerged }
+        let packAt = (try? pack.resourceValues(forKeys: Set(keys)))?.contentModificationDate?.timeIntervalSince1970 ?? 0
+        let key = files.map { f -> String in
+            let v = try? f.resourceValues(forKeys: Set(keys))
+            return "\(f.lastPathComponent) \(v?.fileSize ?? -1) \(v?.contentModificationDate?.timeIntervalSince1970 ?? 0)"
+        }.sorted().joined(separator: "\n") + "\n\(packAt)"
+        if let last = lastMerged, last.key == key { return last.seen }
+        let seen = mergedSeen(dir: dir.path, pack: pack.path)
+        lastMerged = (key, seen)
+        return seen
+    }
 
     private static func readTexts() -> [WordText: String] {
         for t in WordText.allCases {
@@ -113,7 +137,8 @@ struct KeyboardSettings: Equatable {
 
     static func read(level: String) -> KeyboardSettings {
         KeyboardSettings(level: level, options: engineOptions(stored: SettingValues.stored(engine: true)),
-                         habits: Shared.useHabits, autoBackup: Shared.autoBackup, texts: readTexts())
+                         habits: Shared.useHabits, autoBackup: Shared.autoBackup, nineLetters: Shared.nineLetters,
+                         texts: readTexts(), merged: readMerged())
     }
 
     /// As an engine opens: its level is still to be told.
@@ -132,13 +157,14 @@ struct KeyboardSettings: Equatable {
         // before anything typed is learned
         if habits != was?.habits { attempt("habits") { try engine.setUseHabits(on: habits) } }
         if autoBackup != was?.autoBackup { attempt("backups") { try engine.setAutoBackup(on: autoBackup) } }
+        if nineLetters != was?.nineLetters { attempt("nine letters") { try engine.setNineLetters(text: nineLetters) } }
         if level != was?.level || options != was?.options {
             attempt("options") { try engine.setOptions(level: level, options: options) }
         }
-        if texts != was?.texts {
+        if texts != was?.texts || merged != was?.merged {
             attempt("texts") {
-                try engine.setAdditions(phrases: texts[.phrases] ?? "", commonWords: texts[.commonWords] ?? "",
-                                        rareChars: texts[.rareChars] ?? "")
+                try engine.setAdditionsMerged(phrases: texts[.phrases] ?? "", commonWords: texts[.commonWords] ?? "",
+                                              rareChars: texts[.rareChars] ?? "", merged: merged)
             }
         }
         return took

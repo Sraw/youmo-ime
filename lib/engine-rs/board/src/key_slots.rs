@@ -1,7 +1,10 @@
 //! The user's `key_swipes` (a restored backup's): what each key's swipes do and draw on it, where a platform does it.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
+use crate::key_lists::KeyLists;
+use crate::key_resolver::{KeyResolver, KeyState, ResolvedKey};
 use crate::shortcut::KeyCommand;
 use crate::slot_marks;
 use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots};
@@ -13,7 +16,7 @@ use youmo_scene::kt::OMap;
 use youmo_scene::wire::{self, LayoutText};
 
 /// Android's `shortcut_mark_…`.
-const NAMES: [(KeyCommand, &str); 28] = [
+pub const NAMES: [(KeyCommand, &str); 28] = [
     (KeyCommand::SelectAll, "全选"),
     (KeyCommand::Copy, "复制"),
     (KeyCommand::Cut, "剪切"),
@@ -58,6 +61,28 @@ pub fn resolve(slots: &SwipeSlots, key: &str, up: bool, done: &[KeyCommand]) -> 
     }
 }
 
+/// The user's `key_lists` (the app's editor's, a restored backup's): each named key of `layout` they set, as its list
+/// has it at `clock`, `caps` as Shift has the letters; none where nothing is set.
+pub fn listed(
+    layout: &LayoutText,
+    lists: &str,
+    caps: bool,
+    punctuation: &HashMap<String, String>,
+    clock: i64,
+) -> Vec<(String, Arc<ResolvedKey>)> {
+    let lists = KeyLists::parse(lists, true).unwrap_or_default();
+    if lists.lists().is_empty() {
+        return Vec::new();
+    }
+    let Some((variant, nodes)) = wire::layout_nodes(layout) else { return Vec::new() };
+    let set: Vec<String> =
+        nodes.iter().map(|(name, _)| name.clone()).filter(|n| lists.get(&KeyId::of(n)).is_some()).collect();
+    let mut keys = KeyResolver::new(variant, lists, SwipeSlots::parse(""), nodes, Box::new(move || now_of(clock)));
+    let punctuation = Arc::new(punctuation.iter().map(|(k, v)| (k.clone(), v.clone())).collect());
+    let state = KeyState { caps, punctuation, minute: clock / 100, ..Default::default() };
+    set.into_iter().map(|name| (name.clone(), keys.resolve(&KeyId::of(&name), &state))).collect()
+}
+
 /// The env's `marks`, none drawn for a command not `done` nor for a way (`ways`: up, down) switched off, whose swipe
 /// does nothing; None for a layout not read.
 pub fn marks(
@@ -65,18 +90,39 @@ pub fn marks(
     punctuation: HashMap<String, String>,
     swipes: &str,
     clock: i64,
+    ways: (bool, bool),
+    done: &[KeyCommand],
+) -> Option<String> {
+    marks_listed(layout, punctuation, swipes, "", clock, ways, done)
+}
+
+/// As [marks], a key's first as the user's `lists` has it where they set one.
+pub fn marks_listed(
+    layout: &LayoutText,
+    punctuation: HashMap<String, String>,
+    swipes: &str,
+    lists: &str,
+    clock: i64,
     (up, down): (bool, bool),
     done: &[KeyCommand],
 ) -> Option<String> {
     let slots = SwipeSlots::parse(swipes);
     let texts: OMap<KeyCommand, String> = NAMES.map(|(c, name)| (c, name.into())).into();
+    let corners: HashMap<KeyId, Option<String>> = listed(layout, lists, false, &punctuation, clock)
+        .into_iter()
+        .map(|(name, key)| (KeyId::of(&name), key.corner.clone()))
+        .collect();
     let shown = wire::layout_marks_by(layout, &punctuation.into_iter().collect(), &|id: &KeyId, up| match resolve(
         &slots,
         id.name(),
         up,
         done,
     ) {
-        SwipeSlot::First => Way::First,
+        SwipeSlot::First => match corners.get(id) {
+            None => Way::First,
+            Some(Some(corner)) => Way::Mark(slot_marks::symbol(corner)),
+            Some(None) => Way::Mark(MarkContent::Empty),
+        },
         slot => Way::Mark(slot_marks::of(&slot, &texts, &|| now_of(clock))),
     })?;
     let off = |name: &str| (!up && name.ends_with(":up")) || (!down && name.ends_with(":down"));
@@ -119,6 +165,23 @@ mod tests {
         ] {
             assert!(marks.contains(drawn), "{drawn} in {marks}");
         }
+    }
+
+    #[test]
+    fn the_users_lists_draw_their_firsts() {
+        let l = LayoutText::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
+        let lists = "@2\nfull/q\tset\t:Q\tq\tQ\nfull/w\toff";
+        let drawn = marks_listed(&l, HashMap::new(), "", lists, 0, BOTH, &DONE).unwrap();
+        for mark in [r#""full/q:up": {"symbol": "Q"}"#, r#""full/w:up": {}"#, r#""full/e:up": {"symbol": "3"}"#] {
+            assert!(drawn.contains(mark), "{mark} in {drawn}");
+        }
+        assert_eq!(
+            marks_listed(&l, HashMap::new(), "", "", 0, BOTH, &DONE),
+            marks(&l, HashMap::new(), "", 0, BOTH, &DONE)
+        );
+        let q = listed(&l, lists, false, &HashMap::new(), 0);
+        assert_eq!(q.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["full/q", "full/w"]);
+        assert!(q[1].1.popup.is_none());
     }
 
     #[test]

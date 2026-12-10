@@ -19,17 +19,19 @@ impl Around {
     }
 }
 
-/// One write, in order: `insertText`, or `deleteBackward` once.
+/// One write, in order: `insertText`, `deleteBackward` once, or `adjustTextPosition` by so many UTF-16 units.
 #[derive(uniffi::Enum)]
 pub enum FieldEdit {
     Insert { text: String },
     Delete,
+    Move { units: i32 },
 }
 
 fn edits(writes: Vec<Write>) -> Vec<FieldEdit> {
     let edit = |w| match w {
         Write::Insert(text) => FieldEdit::Insert { text },
         Write::Delete => FieldEdit::Delete,
+        Write::Move(units) => FieldEdit::Move { units },
     };
     writes.into_iter().map(edit).collect()
 }
@@ -61,6 +63,24 @@ pub fn field_start(seen: Around) {
     FIELD.with_borrow_mut(|f| f.start(&seen.context()));
 }
 
+/// Whether marks are paired in this field: 括号成对输入 on, and not a password's or a phone number's.
+#[uniffi::export]
+pub fn field_pairs(on: bool) {
+    FIELD.with_borrow_mut(|f| f.pairs(on));
+}
+
+/// [Editing::quote_open].
+#[uniffi::export]
+pub fn field_quote_open() -> bool {
+    FIELD.with_borrow(Editing::quote_open)
+}
+
+/// [Editing::quote_left_open].
+#[uniffi::export]
+pub fn field_quote_left_open() -> bool {
+    FIELD.with_borrow(Editing::quote_left_open)
+}
+
 /// The keyboard goes: nothing of the field's text is kept.
 #[uniffi::export]
 pub fn field_end() {
@@ -73,6 +93,10 @@ pub enum FieldReady {
     Go,
     Reset,
     Not,
+    /// [Ready::Unseen]: [before] to the engine's `unseen_field`, then on as [FieldReady::Go].
+    Unseen {
+        before: String,
+    },
 }
 
 /// Before [key] goes to the input method [im], or a pick of the text [picked] (both nil: it is left): whether to reset the
@@ -91,6 +115,7 @@ pub fn field_ready(
         Ready::Go => FieldReady::Go,
         Ready::Reset => FieldReady::Reset,
         Ready::Not => FieldReady::Not,
+        Ready::Unseen(before) => FieldReady::Unseen { before },
     }
 }
 
@@ -120,9 +145,9 @@ pub fn field_told(seen: Around, news: FieldNews) -> FieldTold {
     }
 }
 
-/// The engine's reply: [delete] code points go, then [commit] goes in, and after it [typed], the word English is typing
-/// into the field (else empty), in place of the one there; [offered]: the bar's candidates. Nil, and nothing to do,
-/// where that may not be deleted: the engine is to be reset.
+/// The engine's reply to [key] (nil: a pick or none): [delete] code points go, then [commit] goes in, its mark paired,
+/// and after it [typed], the word English is typing into the field (else empty), in place of the one there; [offered]:
+/// the bar's candidates. Nil, and nothing to do, where that may not be deleted: the engine is to be reset.
 #[uniffi::export]
 pub fn field_write(
     commit: String,
@@ -130,8 +155,9 @@ pub fn field_write(
     delete: i32,
     offered: Vec<String>,
     seen: Around,
+    key: Option<String>,
 ) -> Option<Vec<FieldEdit>> {
-    FIELD.with_borrow_mut(|f| f.reply(&commit, &typed, delete, &offered, &seen.context())).map(edits)
+    FIELD.with_borrow_mut(|f| f.reply_to(&commit, &typed, delete, &offered, &seen.context(), key.as_deref())).map(edits)
 }
 
 /// After the edits of a [field_write], the reply's `cursor_back`: how far back to move the cursor.
@@ -144,6 +170,12 @@ pub fn field_back(count: i32) -> i32 {
 #[uniffi::export]
 pub fn field_type(text: String, seen: Around) -> Vec<FieldEdit> {
     edits(FIELD.with_borrow_mut(|f| f.type_text(&text, &seen.context())))
+}
+
+/// [text] past the engine in place of [replacing] before the cursor (a letter keyboard's run on one key).
+#[uniffi::export]
+pub fn field_replace(text: String, replacing: String, seen: Around) -> Vec<FieldEdit> {
+    edits(FIELD.with_borrow_mut(|f| f.replace(&text, &replacing, &seen.context())))
 }
 
 /// Return's [text], the key handed back by the engine.

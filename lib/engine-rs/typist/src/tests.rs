@@ -30,6 +30,7 @@ use youmo_engine_ffi::{
 };
 use youmo_pack::testing::{scratch, stored_zip};
 
+mod addresses;
 mod saving;
 
 pub(crate) const ZONE: i32 = 8 * 3_600_000;
@@ -196,6 +197,18 @@ fn where_space_takes_a_prediction_it_is_told_which_and_when() {
 }
 
 #[test]
+fn candidate_readings_come_one_a_character_when_asked() {
+    let mut t = Typist::open(&pack("readings"), None, ZONE, NOW).unwrap();
+    assert!(typed(&mut t, "hao").readings.is_empty(), "候选词注音 off");
+    t.reset().unwrap();
+    t.set_options("HIGH", &options(&[("CandidateReading", "Pinyin")])).unwrap();
+    let r = typed(&mut t, "hao");
+    assert_eq!(r.readings.len(), r.candidates.len(), "{r:?}");
+    assert_eq!(r.readings[0].len(), r.candidates[0].chars().count(), "{r:?}");
+    assert!(r.readings[0][0].starts_with('h'), "{r:?}");
+}
+
+#[test]
 fn the_nine_keys_spell_by_digits_and_pick_a_syllable() {
     let mut t = Typist::open(&pack("nine"), None, ZONE, NOW).unwrap();
     t.set_nine(true).unwrap();
@@ -209,6 +222,23 @@ fn the_nine_keys_spell_by_digits_and_pick_a_syllable() {
     // back to letters: what was typed is dropped
     assert_eq!(t.set_nine(false).unwrap().preedit, "");
     assert_eq!(typed(&mut t, "ni").preedit, "ni");
+}
+
+#[test]
+fn the_nine_keys_spell_by_the_users_letters() {
+    let mut t = Typist::open(&pack("nine-letters"), None, ZONE, NOW).unwrap();
+    t.set_nine_letters("abcn,defi,gh,jkl,mo,pqrs,tuv,wxyz").unwrap();
+    t.set_nine(true).unwrap();
+    t.key(Key::Char(nine_key(2).unwrap()), true).unwrap();
+    let r = t.key(Key::Char(nine_key(3).unwrap()), true).unwrap();
+    assert!(r.syllables.contains(&"ni".to_string()), "{r:?}");
+    // anything not eight keys: a phone's
+    t.set_nine(false).unwrap();
+    t.set_nine_letters("").unwrap();
+    t.set_nine(true).unwrap();
+    t.key(Key::Char(nine_key(6).unwrap()), true).unwrap();
+    let r = t.key(Key::Char(nine_key(4).unwrap()), true).unwrap();
+    assert!(r.syllables.contains(&"ni".to_string()), "{r:?}");
 }
 
 #[test]
@@ -295,6 +325,27 @@ fn a_pick_is_learned_into_the_user_directory_and_kept_across_opens() {
     t.pick_nth(was as i32, false).unwrap();
     t.close(5000).unwrap();
     assert_eq!(rank_after(&p, &other, &word), was);
+}
+
+#[test]
+fn learning_set_aside_unread_is_told_once() {
+    let p = pack("aside");
+    let dir = scratch("aside-user");
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    typed(&mut t, "ni");
+    t.pick_nth(4, true).unwrap();
+    assert!(!t.take_kept_aside());
+    assert!(t.close(5000).unwrap());
+    let log = dir.join("learn.log");
+    let mut bytes = std::fs::read(&log).unwrap();
+    // past the header, garbled: no torn append, damage
+    let at = bytes.len() - 3;
+    bytes[at] ^= 0xFF;
+    bytes.push(0x5A);
+    std::fs::write(&log, bytes).unwrap();
+    let t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    assert!(t.take_kept_aside(), "told");
+    assert!(!t.take_kept_aside(), "once");
 }
 
 // a word in no dictionary, made of two picks, twice: the user's own word, what the word page lists as learned
@@ -1492,7 +1543,7 @@ fn a_change_in_memory_alone_is_told() {
 
 #[test]
 fn a_picked_file_of_no_words_or_past_the_limits_is_refused_and_nothing_written() {
-    let out = scratch("refused").join("in");
+    let out = scratch("refused-in").join("in");
     let format = |bytes: &[u8], name: &str| match prepared(bytes, name, &out) {
         Err(Refusal::Format(r)) => r,
         other => panic!("{other:?}"),
@@ -1711,4 +1762,40 @@ fn the_cursor_moves_in_what_is_typed() {
         let r = t.key(Key::Left, true).unwrap();
         assert_eq!((r.cursor_back, r.preedit.is_empty()), (0, false));
     }
+}
+
+// how often the first word is in the learning log after ni, a pick, [between], hao, a pick
+fn first_word_learned(name: &str, between: fn(&mut Typist, &str)) -> usize {
+    let dir = scratch(name);
+    let mut t = Typist::open(&pack(name), Some(&dir), ZONE, NOW).unwrap();
+    typed(&mut t, "ni");
+    let first = t.pick_nth(0, true).unwrap().commit;
+    between(&mut t, &first);
+    typed(&mut t, "hao");
+    t.pick_nth(3, true).unwrap();
+    t.close(5000).unwrap();
+    let log = std::fs::read(dir.join("learn.log")).unwrap();
+    log.windows(first.len()).filter(|w| *w == first.as_bytes()).count()
+}
+
+#[test]
+fn a_field_that_shows_no_text_learns_no_pair_with_what_was_written() {
+    let paired = first_word_learned("unseen-paired", |_, _| {});
+    let unseen = first_word_learned("unseen", |t, before| t.unseen_field(before, true).unwrap());
+    let reset = first_word_learned("unseen-reset", |t, _| drop(t.reset().unwrap()));
+    assert_eq!((unseen, reset), (paired - 1, paired - 1), "the second pick's record has no word before it");
+}
+
+#[test]
+fn candidate_readings_come_one_per_character_while_asked_for() {
+    let mut t = Typist::open(&pack("readings"), None, ZONE, NOW).unwrap();
+    assert!(typed(&mut t, "hao").readings.is_empty(), "none asked for");
+    t.reset().unwrap();
+    t.set_options("HIGH", &options(&[("CandidateReading", "Pinyin")])).unwrap();
+    let r = typed(&mut t, "hao");
+    assert_eq!(r.readings.len(), r.candidates.len(), "{r:?}");
+    let one = r.candidates.iter().position(|c| c.chars().count() == 1).expect("a character offered");
+    assert!(r.readings[one].len() == 1 && r.readings[one][0].starts_with('h'), "{r:?}");
+    let (words, readings) = t.candidates_read(0, 4).unwrap();
+    assert_eq!((&words[..], &readings[..]), (&r.candidates[..4], &r.readings[..4]), "the expanded page's the same");
 }

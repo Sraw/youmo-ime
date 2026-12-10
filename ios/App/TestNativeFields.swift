@@ -8,6 +8,10 @@ struct TestNativeFields: View {
     var body: some View {
         NativeTextField().frame(height: 36)
         NativeTextView().frame(height: 60)
+        // the fields iOS gives only a keyboard that says it types ASCII
+        NativeTextField(id: "emailField", type: .emailAddress).frame(height: 36)
+        NativeTextField(id: "urlField", type: .URL).frame(height: 36)
+        NativeTextField(id: "asciiField", type: .asciiCapable).frame(height: 36)
     }
 }
 
@@ -17,9 +21,13 @@ private func clearsAfterOk(_ text: String?, _ clear: @escaping () -> Void) {
 }
 
 private struct NativeTextField: UIViewRepresentable {
+    var id = "nativeField"
+    var type = UIKeyboardType.default
+
     func makeUIView(context: Context) -> UITextField {
         let f = UITextField()
-        f.accessibilityIdentifier = "nativeField"
+        f.accessibilityIdentifier = id
+        f.keyboardType = type
         f.borderStyle = .roundedRect
         f.addTarget(context.coordinator, action: #selector(Watch.changed(_:)), for: .editingChanged)
         return f

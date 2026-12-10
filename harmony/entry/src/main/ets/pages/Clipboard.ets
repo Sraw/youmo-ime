@@ -8,8 +8,10 @@ import { PanelAsk, recentKeeps, TopPage } from '../common/QuickPhrases';
 import { CLIPBOARD_DIR } from '../common/RestoreFiles';
 import { Restores } from '../common/Restores';
 import {
-  CLIPBOARD_LIMIT, CLIPBOARD_ON, CLIPBOARD_RETURN, CLIPBOARD_UNLIMITED, CLIPBOARD_USED_FIRST, Settings, SettingsStore, Writer
+  CLIPBOARD_CLEAR_URLS, CLIPBOARD_LIMIT, CLIPBOARD_ON, CLIPBOARD_RETURN, CLIPBOARD_SUGGESTION, CLIPBOARD_UNLIMITED,
+  CLIPBOARD_USED_FIRST, Settings, SettingsStore, Writer
 } from '../common/Settings';
+import { askPasteboard, PasteboardAsked, pasteboardGranted } from '../common/PasteboardGrant';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -30,11 +32,18 @@ struct ClipboardPage {
   // what the form was filled with: left changed, it is asked about
   private filled: string = '';
   @Local error: string = '';
+  // READ_PASTEBOARD: the keyboard takes in every copy, else only what its paste button pastes
+  @Local granted: boolean = false;
+  @Local undeclared: boolean = false;
 
   aboutToAppear(): void {
     const store = SettingsStore.of(this.context(), Writer.APP);
     this.store = store;
     this.load();
+    // the system's dialog the first time only: later the user asks by the line that says it is not allowed
+    if (this.s.clipboardOn && !this.granted) {
+      this.ask(false);
+    }
     // the data directory is found by then
     store.migrate().then(() => {
       this.load();
@@ -64,6 +73,7 @@ struct ClipboardPage {
   }
 
   private load(): void {
+    this.granted = pasteboardGranted(this.context());
     this.s = this.store?.read() ?? this.s;
     this.limit = this.s.clipboardLimit === CLIPBOARD_UNLIMITED ? '' : String(this.s.clipboardLimit);
   }
@@ -87,6 +97,13 @@ struct ClipboardPage {
 
   private put(key: string, value: preferences.ValueType): void {
     this.store?.put(key, value).catch((e: Error) => this.failed(e)).finally(() => this.load());
+  }
+
+  private ask(again: boolean): void {
+    askPasteboard(this.context(), again).then((asked: PasteboardAsked) => {
+      this.undeclared = asked === 'undeclared';
+      this.granted = asked === 'granted';
+    }).catch((e: Error) => hilog.error(DOMAIN, TAG, 'pasteboard ask: %{public}s', e.message));
   }
 
   private edit(id: number | undefined, text: string): void {
@@ -205,19 +222,24 @@ struct ClipboardPage {
 
   // on is asked for, as a value given to a builder stays what it first was
   @Builder
-  switchRow(title: string, summary: string, key: string, on: () => boolean) {
+  switchRow(title: string, summary: string, key: string, on: () => boolean, enabled: () => boolean = () => true) {
     Row({ space: 12 }) {
       this.titled(title, () => summary)
       Toggle({ type: ToggleType.Switch, isOn: on() })
         .onChange((now: boolean) => {
           if (now !== on()) {
             this.put(key, now);
+            if (now && key === CLIPBOARD_ON && !this.granted) {
+              this.ask(true);
+            }
           }
         })
         .id(`clipboard-${key}`)
     }
     .width('100%')
     .padding({ top: 10, bottom: 10 })
+    .enabled(enabled())
+    .opacity(enabled() ? 1 : 0.4)
   }
 
   @Builder
@@ -258,8 +280,19 @@ struct ClipboardPage {
               .borderRadius(6)
               .id('clipboard-no-group')
           }
-          this.switchRow('记录剪贴板历史', '鸿蒙不让键盘自己读剪贴板：在键盘的剪贴板面板里点「粘贴」时，上屏并记下那一条。密码框里粘贴的不记',
+          this.switchRow('记录剪贴板历史', '键盘弹出、你正在输入时，读取并记下复制的内容；键盘收起时不读。在密码框里读到的当作密码：不记，提示显示成圆点',
             CLIPBOARD_ON, () => this.s.clipboardOn)
+          if (this.s.clipboardOn && !this.granted) {
+            Text(this.undeclared ? '这个安装包不能申请读取剪贴板：只记下在键盘的剪贴板面板里点「粘贴」的那一条（密码框里粘贴的不记）。' :
+              '还没允许读取剪贴板：现在只记下在键盘的剪贴板面板里点「粘贴」的那一条。点这里允许。')
+              .fontSize(13)
+              .fontColor('#9A6700')
+              .backgroundColor('#FFF8C5')
+              .padding(8)
+              .borderRadius(6)
+              .onClick(() => this.undeclared ? undefined : this.ask(true))
+              .id('clipboard-grant')
+          }
           Row({ space: 12 }) {
             this.titled('剪贴板历史记录上限', () => this.s.clipboardLimit === CLIPBOARD_UNLIMITED ? '无上限。条数太多可能会影响性能。' : '留空是无上限，0 是不留')
             TextInput({ text: this.limit, placeholder: '无上限' })
@@ -279,7 +312,12 @@ struct ClipboardPage {
           .opacity(this.s.clipboardOn ? 1 : 0.4)
           this.switchRow('点过的条目移到最前', '在「最近」里点了粘贴的条目（切词上屏也算）排到最前。关掉后只按记下的先后排。',
             CLIPBOARD_USED_FIRST, () => this.s.clipboardUsedFirst)
+          this.switchRow('显示剪贴板提示', '刚复制的内容在候选栏上显示 30 秒，点一下上屏，长按切词', CLIPBOARD_SUGGESTION,
+            () => this.s.clipboardSuggestion, () => this.s.clipboardOn)
           this.switchRow('粘贴后回到键盘', '', CLIPBOARD_RETURN, () => this.s.clipboardReturn)
+          // as Android's enableUiOn: links are cleaned only on their way into 最近
+          this.switchRow('去除链接中的跟踪参数', '复制的链接存入剪贴板历史前，按 ClearURLs 规则清理。不改动系统剪贴板。',
+            CLIPBOARD_CLEAR_URLS, () => this.s.clipboardClearUrls, () => this.s.clipboardOn)
           Row() {
             this.titled('添加一条', () => recentKeeps(this.s) === undefined ? '「最近」现在不留内容' : '打一段文字放进「最近」')
           }

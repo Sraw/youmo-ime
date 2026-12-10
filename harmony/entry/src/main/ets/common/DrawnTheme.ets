@@ -171,6 +171,8 @@ export class ThemeShelf {
       return choice.pack.length === 0 ? new DrawnTheme(choice.name, choice.dark, '', choice.name) :
         new DrawnTheme('pixel', choice.dark, '', 'pixel');
     }
+    // the guard first: the mark it finds can stop the theme the settings show
+    this.guard();
     const shown = this.doors.shown(this.disk.path('.'), slotsOf(s), systemDark);
     return new DrawnTheme(shown.name, shown.dark, shown.dir, shown.key.length > 0 ? shown.key : shown.name);
   }

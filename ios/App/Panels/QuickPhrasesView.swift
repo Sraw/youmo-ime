@@ -181,7 +181,7 @@ struct QuickPhrasesView: View {
         .saying($said)
         .onAppear(perform: load)
         // what the keyboard used meanwhile
-        .onChange(of: phase) { _, p in if p == .active { load() } }
+        .changed(phase) { p in if p == .active { load() } }
     }
 
     private var shelves: some View {
@@ -302,11 +302,11 @@ struct QuickPhraseEditor: View {
                 TextField("英文字母、数字或符号", text: $phrase.key)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .onChange(of: phrase.key) { _, typed in phrase.key = typed.filter { !$0.isWhitespace } }
+                    .changed(phrase.key) { typed in phrase.key = typed.filter { !$0.isWhitespace } }
                     .accessibilityIdentifier("quickKey")
             }
             Section("内容") {
-                TextField("内容", text: $phrase.content, axis: .vertical).lineLimit(3...10).accessibilityIdentifier("quickContent")
+                GrowingField("内容", text: $phrase.content).lines(3...10).accessibilityIdentifier("quickContent")
             }
             Section("注释（可空，显示在候选里内容旁边）") {
                 TextField("注释", text: $phrase.note).accessibilityIdentifier("quickNote")

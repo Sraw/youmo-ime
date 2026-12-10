@@ -15,8 +15,9 @@ enum ThemePrep {
     /// The images of a theme's light or dark version decoded at once, dirty memory of the keyboard's (the gate:
     /// test5LevelsHeavy, testShowingsHeavy).
     static let budget = 4.0 * 1024 * 1024
-    // px of a copy's longer side: a key's width, a sticker on a key, an icon, at the screen's 3 px a point
-    private static let imageSide = 600.0, stickerSide = 192.0, iconSide = 128.0
+    // px of a copy's longer side: a key's width, a sticker on a key, an icon, a key effect's image (a ripple is scaled to
+    // its radius whatever its size), at the screen's 3 px a point
+    private static let imageSide = 600.0, stickerSide = 192.0, iconSide = 128.0, effectSide = 256.0
     /// Copies made smaller than this of those sides are too blurred to keep.
     static let leastScale = 0.4
     // TrueType, OpenType, Apple's, a collection. Not WOFF: it is unpacked into memory whole, not mapped
@@ -29,7 +30,7 @@ enum ThemePrep {
             guard reads(font: dir.appendingPathComponent(f)) else { throw ThemeRefused("字体文件读不了：\(f)") }
         }
         var files: [(name: String, size: CGSize, scale: Double)] = []
-        for (names, side) in [(d.images, imageSide), (d.stickers, stickerSide), (d.icons, iconSide)] {
+        for (names, side) in [(d.images, imageSide), (d.stickers, stickerSide), (d.icons, iconSide), (d.effects, effectSide)] {
             for name in names where !files.contains(where: { $0.name == name }) {
                 guard let size = Bitmaps.size(dir.appendingPathComponent(name).path) else {
                     throw ThemeRefused("主题里的图片读不了：\(name)")

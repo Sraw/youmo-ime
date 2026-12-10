@@ -119,7 +119,7 @@ fn a_held_candidate_is_pinned_put_back_blocked_and_each_taken_back() {
 
 #[test]
 fn a_menu_whose_list_changed_does_nothing_and_says_so() {
-    let mut t = open("stale", None);
+    let mut t = open("menu-stale", None);
     let shown = typed(&mut t, "n").candidates;
     let lines = t.menu(1, &shown[1], true, true).unwrap();
     t.reset().unwrap();
@@ -153,7 +153,7 @@ fn a_menu_is_of_the_list_it_was_asked_for_though_the_word_is_there_again() {
 
 #[test]
 fn the_list_is_told_anew_by_what_changes_it_alone() {
-    let mut t = open("lists", None);
+    let mut t = open("menu-lists", None);
     let shown = typed(&mut t, "n").candidates;
     let was = t.lists();
     let lines = t.menu(1, &shown[1], true, true).unwrap();
@@ -224,4 +224,23 @@ fn a_failure_the_hosts_answer_does_not_tell_is_an_error() {
     t.host.set_current_input_method(t.time(), "engine-pinyin".into()).unwrap();
     t.candidates(0, 5).unwrap();
     assert_eq!(typed(&mut t, "w").preedit, "w");
+}
+
+#[test]
+fn shift_delete_forgets_what_the_highlighted_candidate_learned() {
+    let dir = scratch("forget-hl-user").join("user");
+    let mut t = open("forget-hl", Some(&dir));
+    t.hardware_paging(true).unwrap();
+    let shown = typed(&mut t, "ni");
+    assert_eq!(shown.page_cursor, 0, "{shown:?}");
+    assert!(t.forget_highlighted(true).unwrap().is_none(), "nothing learned: no line to forget by");
+    let first = shown.candidates[0].clone();
+    t.pick_nth(0, true).unwrap();
+    typed(&mut t, "ni");
+    assert!(t.forget_highlighted(false).unwrap().is_none(), "a field not to learn from");
+    let done = t.forget_highlighted(true).unwrap().expect("learned");
+    assert_eq!(done.said, format!("已忘掉「{first}」学到的"), "{done:?}");
+    assert_ne!(done.undo, 0);
+    t.reset().unwrap();
+    assert!(t.forget_highlighted(true).unwrap().is_none(), "nothing shown");
 }

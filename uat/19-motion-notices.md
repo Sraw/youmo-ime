@@ -210,3 +210,115 @@
 - **预期**：另一根手指按着键时点宠物，打出的是下面的键，不全选；两根手指都落在宠物上时什么都不跑（不全选、不撤销）。TalkBack 念「宠物」，双击等于轻点（全选），
   操作菜单里有设了的手势、没有挪宠物的几项；手势都没设时读屏摸不到宠物，摸到的是下面的键。读屏的宠物框是整个方框，在透明处摸也是宠物（已知，不改）。
 - **JVM**：Robolectric 分不开多指事件，读屏的触摸浏览也不在 JVM 上：`PetTouchGateTest.typingThatBrushesThePetIsNothing` 只断言闸门那一半，`PetUatTest.aSecondFingerOnThePetRunsNothing` 直接把双指事件发给宠物。
+
+## 鸿蒙的主题按键音、按键特效和宠物
+
+### MN-60 [P1] 鸿蒙：主题带的按键音
+- **前提**：鸿蒙模拟器，B0；「下载」里有 `uat/fixtures/theme-sounds-icons/` 打成的 `uat-sounds.theme`（五类按键音：letter、function、space、enter、backspace）。
+- **操作**：设置 → 主题 → ＋ → 导入主题文件，选它，看确认框；导入、选用。按键音设成 **启用**（按键音音色默认 **跟随主题**），回到框里按一个字母；再把按键音音色设成 **跟随系统**（`key_sound_source=System`），按一个字母。
+- **预期**：确认框写「带按键音：字母键、功能键、空格、回车、退格。」，不再说「还不放主题自带的按键音」。跟随主题时第一次按键后主题的五个声音都载进来（键盘的日志 `theme sounds: backspace,enter,function,letter,space`），每类键放它自己的声音，没给的类放字母键的；跟随系统时不载主题的声音，放键盘自己的「嗒」。按键声音量（`button_sound_volume`，0 为默认）照设的大小放，主题的默认放一半音量（同 Android 的 −6 dB）。
+- **鸿蒙**：设备上跑 `MN-60`（听不到声音，只核载进来的那行日志和确认框）；选哪个声音由 `ffi-ohos` 的 `fx::tests` 断言（board 的 `key_sound::choose`）。
+
+### MN-61 [P1] 鸿蒙：按键特效（涟漪、粒子），受「键盘动效」管
+- **前提**：鸿蒙模拟器，B0；脚本现做的 `uat-effects.theme`：`uat-sounds-icons` 加 `key.space:pressed` 的 `ripple-image(fx.png, 200%, 600ms)` 和 `key.function:pressed` 的 `particles(fx.png, 8, 40dp, 600ms)`，`fx.png` 是一个品红的圆。
+- **操作**：导入、选用，看确认框；点一下空格，马上截图；点一下退格，马上截图。再把 **键盘动效** 关掉（`keyboard_motion=false`），点一下空格马上截图。
+- **预期**：确认框不再说「还不显示按键特效」。开着时空格上从按下处长出品红的圆、裁在空格的键面里、600 ms 内淡出；退格四周飞出 8 个品红小圆并淡出；关掉键盘动效后按键没有特效（省电模式下也没有）。按住、连按时每次按下都播，同时最多 8 个涟漪、48 个粒子（多的挤掉最早的）。
+- **鸿蒙**：设备上跑 `MN-61`；粒子的飞法由 `ffi-ohos` 的 `fx::tests::particles_fly_as_the_scene_says` 对照 scene 的 `KeyEffect::ends`（和 Android 同一个随机数）。
+
+### MN-67 [P1] 鸿蒙：键盘角上的宠物跟着按键换动作，「键盘动效」关掉时不动
+- **前提**：鸿蒙模拟器，B0；脚本现做的 `uat-pet.theme`（同 MN-28 的帧图，`<pet>` 默认在键区右上角）。
+- **操作**：导入、选用，看确认框；依次按字母、退格、回车、空格，每下之后截图、等它播完；把 **键盘动效** 关掉（`keyboard_motion=false`），按一个字母。
+- **预期**：确认框不再说「还不显示宠物」，键盘的日志 `pet: idle,typing,…` 列出载进来的状态；宠物在键区右上角，是 idle 的颜色；每一下换成对应颜色的那组帧，播完回 idle；动效关掉后停在 idle 第一帧，按键也不换。
+- **鸿蒙**：设备上跑 `MN-67`；哪类键播什么由 `ffi-ohos` 的 `pet::tests::keys_play_as_android_says`（board 的 `pet_triggers::of_action`）断言，帧和状态机是 scene 的 `PetMachine`（`scene/tests/pet_machine.rs`）。
+
+### MN-68 [P1] 鸿蒙：站在键盘上面的宠物，点它做设的事，拖动后记住
+- **前提**：鸿蒙模拟器，B0；`pet_actions` 的 **轻点** 设成「全选」（`@1` 下一行 `tap\tselect_all`）；脚本现做的 `uat-pet-above.theme`（`<pet place="above">`）。
+- **操作**：导入、选用；看键盘上沿右头；框里打 hello，停一秒，点宠物，再打 x；停一秒，长按宠物拖到左边、往上一截松手；退出 App 重新进来弹出键盘。
+- **预期**：宠物的脚踩在键盘上沿、右边和按键对齐；点它全选了框里的字（打 x 后框里只有 x）；拖完停在左边，重新弹出后还在那里（位置是 `pet_spots`，和选键盘一样记在键盘那份设置里，备份带上，同 Android）。键盘上方报给系统的可触摸区只多宠物的整个框（鸿蒙 `updateRegion` 最多 4 块，见 xplat.md §8）。
+- **鸿蒙**：设备上跑 `MN-68`；摆法、拖动、吸附、变淡、手势和密码框里不跑读框的命令由 board 的 `tests/pet_host.rs` 断言。
+
+### MN-69 [P2] 鸿蒙：候选栏右头的宠物，⌄ 不挪
+- **前提**：鸿蒙模拟器，B0；脚本现做的 `uat-pet-bar.theme`（`<pet place="bar-end">`）。
+- **操作**：先用内置主题弹出键盘，记下栏最右的按钮（⌄）在哪；导入、选用；看收起的工具栏；打 n i h a o。
+- **预期**：宠物在栏的右头、⌄ 的左边（在栏头那一格里面）；⌄ 和不带宠物的主题一样在最右，工具栏和候选时都不挪；工具栏的别的按钮、候选都在宠物左边，不压在它下面（常驻按钮在各状态下不挪位置，同 iOS；Android 是整条栏缩进去、⌄ 跟着左移，见 xplat.md §8）。
+- **鸿蒙**：设备上跑 `MN-69`。
+
+### MN-70 [P1] 鸿蒙：站在键盘上面的宠物挡住光标时变淡，点下去落到框里
+- **前提**：鸿蒙模拟器，B0；`pet_actions` 的 **轻点** 设成「全选」；脚本现做的 `uat-pet-above.theme`。
+- **操作**：导入、选用；框是空的（光标在框的左上，紧挨键盘上沿）；把宠物沿键盘上沿拖到左头；框里打 h，点宠物，退格。
+- **预期**：宠物在右头时不淡；拖到光标上面后键盘的日志 `pet faded: true`、宠物变淡；点它没有全选（落到框里），退格后框里是空的而不是全选后删光——只删了那个 h 一下；`pet gesture` 没有出现。
+- **鸿蒙**：设备上跑 `MN-70`；挡没挡住光标由 board 的 `pet_host` 断言，光标位置来自 IME Kit 的 `cursorContextChange`。
+
+### MN-71 [P2] 鸿蒙：横屏和竖屏的宠物位置分开记
+- **前提**：鸿蒙模拟器，B0；脚本现做的 `uat-pet-above.theme`。
+- **操作**：竖屏把宠物拖到左边三分之一处；转横屏弹出键盘；横屏下长按宠物，拖到左边三分之一处松手；转回竖屏弹出键盘；再转横屏弹出键盘。
+- **预期**：转横屏后宠物在主题的位置（右头），不跟竖屏拖到的地方（横屏读 `pet_spots` 的 `land-docked`）。横屏键盘上方放不下站着的宠物（不到 4 倍宠物高）时它在栏的右头，长按照样提起来，拖到左边松手就到栏的左头（同 iOS 在键盘上方没地方时；Android 栏头的宠物不能拖，见 xplat.md §8）。回到竖屏还在竖屏拖到的地方；再转横屏在横屏拖到的地方。
+- **鸿蒙**：设备上跑 `MN-71`。
+
+### MN-72 [P2] 鸿蒙：宠物沉进栏的右头时，收起的工具栏给它让位
+- **前提**：鸿蒙模拟器，B0；脚本现做的 `uat-pet-above.theme`。
+- **操作**：导入、选用；框是空的（栏上是工具栏）；把宠物往下拖、沉进栏的右头。
+- **预期**：栏最右的按钮（⌄）不挪位置；它左边的按钮都在宠物左边，不压在宠物下面（Android `IdleUi.petRoom`）。
+- **鸿蒙**：设备上跑 `MN-72`。
+
+### MN-77 [P1] 鸿蒙：按下的缩放和下沉，松手淡出
+- **前提**：鸿蒙模拟器，B0；脚本现做的 `uat-press.theme`：`uat-sounds-icons` 加 `qwerty/w:pressed` 填品红、`press-scale="85%"`、`press-sink="4dp"`，`qwerty/w` 的 `transition="600ms linear"`。
+- **操作**：导入、选用；关掉 **按键时显示气泡**（气泡会盖住键）；按住 W 截图；点一下 W，马上截图。把 **键盘动效** 关掉（`keyboard_motion=false`），再按住 W 截图、点一下 W 马上截图。
+- **预期**：按住时 W 的按下样子（品红）一下子出来，以键的中心缩到 85%（宽是动效关掉时的约 0.85）、往下沉 4 dp；松手后品红的按下样子盖在原样子上淡出，同时回到原大小原位置；连按得快（上一下的淡出时间内）时不慢慢变，直接到位。键盘动效关掉（或「关闭动画」、省电模式）时不缩不沉、松手不淡出。
+- **鸿蒙**：设备上跑 `MN-77`；动作数值来自 scene 的 `Motion`（同 Android 的 KeyboardCanvasView），缩放、下沉、淡出、连按直接到位由 ArkTS 单测 `KeyPressMotion.test` 断言。
+
+## iOS 的主题按键音、按键特效和宠物
+
+### MN-62 [P1] iOS：主题带的按键音
+- **前提**：iOS 模拟器，B0；`ios/tools/fx-theme.py` 由 `uat/fixtures/theme-sounds-icons/` 做的 `fx-corner`（五类按键音）。
+- **操作**：导入 `fx-corner.theme`，看确认框；选用。按键音设成 **启用**（`sound_on_keypress=Enabled`，按键音音色默认 **跟随主题**），在框里按一个字母、空格、退格；再把按键音音色设成 **跟随系统**（`key_sound_source=System`）按一个字母；按键音设回 **跟随系统设置** 按一个字母。
+- **预期**：确认框不再说「还不放主题自带的按键音」「还不显示宠物」「还不显示按键特效」。启用、跟随主题时第一次按键后主题的声音都载进来（键盘的日志 `youmo theme sounds: backspace,enter,function,letter,space`），每类键放它自己的声音，没给的类放字母键的；按键声音量（`button_sound_volume`）照设的大小放，默认放一半音量。跟随系统时放系统的键盘声。按键音 **跟随系统设置** 时 iOS 读不到系统「键盘按键声」开关，只交给系统放它自己的声音，不放主题的（§8）。
+- **iOS**：选哪个声音、多大声由 `ffi-ios` 的 `fx_door::tests` 断言（board 的 `key_sound::choose`，同 Android）；模拟器听不到，载入看日志，手工或真机听。
+
+### MN-63 [P1] iOS：按键特效（涟漪、粒子），受「键盘动效」管
+- **前提**：iOS 模拟器，B0；测试主题 `fx-corner`：`key.space:pressed` 的 `ripple-image(fx.png, 200%, 600ms)`、`key.function:pressed` 的 `particles(fx.png, 8, 40dp, 600ms)`，`fx.png` 是品红的圆。
+- **操作**：点一下空格，马上截图；点一下退格，马上截图；关掉 **键盘动效**（`keyboard_motion=false`）再点空格截图。
+- **预期**：空格上从按下处长出品红的圆，裁在空格的键面里，慢慢淡出；退格四周飞出 8 个品红小圆并淡出；关掉键盘动效后没有特效（「关闭动画」、低电量模式、系统的「减弱动态效果」开着时也没有）。连按时每次都播，同时最多 8 个涟漪、48 个粒子。
+- **iOS**：`ios/tools/sim-test.sh` 的 testThemeEffects（截图数品红点）；粒子飞法由 `fx_door::tests::particles_fly_as_the_scene_says` 对照 scene 的 `KeyEffect::ends`。
+
+### MN-64 [P1] iOS：角上的宠物跟着按键换动作，「键盘动效」关时不动
+- **前提**：iOS 模拟器，B0；测试主题 `fx-corner`（`<pet place="keyboard" align="top-end">`，每个动作一种颜色）。
+- **操作**：在框里打一个字母，按一下退格；关掉 **键盘动效** 再打一个字母。
+- **预期**：宠物在键区右上角；打字母时换成打字的动作，退格换成删除的动作，过一会回到待机；键盘动效关掉时停在待机第一帧不动。键盘内存（footprint）不超过 60 MB。
+- **iOS**：testThemePet（读宠物的无障碍值；步骤 61-pet-corner 记内存）；帧和状态由 `pet_door::tests` 断言（board 的 `pet_frames`、scene 的 `PetMachine`）。
+
+### MN-65 [P1] iOS：点宠物做 App 设置里定的事，刚按过键时不算
+- **前提**：同 MN-64，宠物手势轻点设成「表情」（`pet_actions`）。
+- **操作**：打一个字母后马上点宠物；停一秒再点宠物；手势都设回「不做什么」再点宠物所在的键。
+- **预期**：刚按过键时点宠物不算（是打字碰到了它）；停一会再点打开表情面板；手势都没设时宠物不接触摸，点到的是下面的键。密码框里不跑读框的命令。
+- **iOS**：testThemePet；刚按过键不算、没设时不接由 `pet_door::tests::a_corner_pet_sits_on_the_keys_and_takes_no_touch_till_a_gesture_is_set` 断言。
+
+### MN-66 [P1] iOS：站在键盘上面的宠物在候选栏一头，长按拖到另一头，记住
+- **前提**：iOS 模拟器，B0；测试主题 `fx-above`（`<pet place="above">`）。
+- **操作**：看宠物在哪；长按宠物，拖到候选栏左头松手；重开键盘；关掉 **宠物可以站到键盘上面**（`pet_above=false`）再看。
+- **预期**：iOS 键盘画不到 App 上，键盘上面没有地方，宠物按共用规则（上面放不下）站在候选栏主题那一头、⌄ 里面，候选词给它让出位置，⌄ 不动；长按时宠物变大抬起、下面有影子，拖到左头松手后站到左头，重开键盘还在左头（`pet_spots`）。开关关掉时宠物在候选栏右头、不能拖。光标走到宠物身后变淡的那条在 iOS 上没有（宠物不在 App 上，§8）。
+- **iOS**：testThemePetAbove（步骤 62-pet-above-dragged）；摆法、拖放、记位置由 `pet_door::tests::standing_above_it_goes_to_a_bar_end_and_is_dragged_to_the_other`、`not_let_above_it_stays_at_the_bar_end_undragged` 断言。
+
+### MN-73 [P1] iOS：按下的缩放和下沉，松手淡出
+- **前提**：iOS 模拟器，B0；测试主题 `fx-corner`：`qwerty/w:pressed` 填品红、`press-scale="85%"`、`press-sink="4dp"`，`qwerty/w` 的 `transition="600ms linear"`。
+- **操作**：点一下 W，马上截图；关掉 **键盘动效** 再点 W 截图。
+- **预期**：按下时 W 的按下样子（品红）一下子出来，以键的中心缩到 85%、往下沉 4 dp；松手后品红的按下样子盖在原样子上淡出，同时回到原大小原位置；连按得快（上一下的淡出时间内）时不慢慢变，直接到位。键盘动效关掉（或「关闭动画」、低电量模式、系统「减弱动态效果」开着）时不缩不沉、松手不淡出。
+- **iOS**：testThemePressMotion（DEBUG 下 `testEffectsSlower=10` 放慢，截图量品红的范围：比键面窄、中心在键中心下面）；动作数值来自 scene 的 `Motion`（同 Android 的 KeyboardCanvasView）。
+
+### MN-74 [P1] iOS：读屏下的宠物：手势、挪位置、念位置（手工）
+- **前提**：iOS 真机或模拟器开 VoiceOver，B0；测试主题 `fx-above`，宠物手势双击设成「粘贴」。
+- **操作**：用 VoiceOver 移到宠物上，听它念什么；上下划选动作，选「双击：粘贴」；选「宠物往左挪」；再选「宠物往左挪」；选「宠物回到主题定的位置」；手势都设回「不做什么」再找宠物。
+- **预期**：念「宠物」和它在哪（「在右头，沉进候选栏」）；动作里有设了的手势（「双击：粘贴」）和五个挪位置的动作（往左、往右、往上、往下、回到主题定的位置）。选「双击：粘贴」就粘贴；往左挪：iPhone 键盘上面没地方，宠物只能在候选栏两头，所以一下挪到左头并念「在左头，沉进候选栏」，再往左挪念「已到边上：在左头，沉进候选栏」；回到主题定的位置回到右头。在 VoiceOver 下双击宠物等于轻点它。手势都没设时 VoiceOver 找不到宠物（它不接触摸）。角上的宠物没有挪位置的动作。
+- **iOS**：要读屏，手工跑；动作、挪法和念法由 `pet_door::tests::a_screen_reader_moves_one_standing_above_from_end_to_end`、`a_screen_reader_runs_the_gestures_and_its_own_command_is_no_typing` 断言（board 的 `pet_host::Move`、`said`）。
+
+### MN-75 [P1] iOS：宠物自己的命令打出的键不算「刚按过键」
+- **前提**：同 MN-65，宠物手势轻点设成一个会打字或删字的命令（如「清除」）。
+- **操作**：点宠物跑这个命令，马上再点宠物。
+- **预期**：命令打出或删掉的字不算刚按过键（那是宠物自己的），马上再点宠物照样算数（同 Android 的 `owner.running`）。
+- **iOS**：由 `pet_door::tests::a_screen_reader_runs_the_gestures_and_its_own_command_is_no_typing` 断言（`running` 时按键不记）；键盘里宠物跑命令时包在 `PetView.own` 里。
+
+### MN-76 [P1] iOS：App 的按键字符和快捷键页的宠物卡片
+- **前提**：iOS 模拟器，B0。
+- **操作**：内置主题时打开 **按键 → 按键字符和快捷键**，点最后一个 **宠物** 标签；换成测试主题 `fx-above`（拖过位置：`pet_spots`），再进宠物标签，把 **轻点** 设成「表情」；点 **宠物位置恢复默认**。
+- **预期**：主题没有宠物时三行（轻点、双击、划一下）是灰的，卡片上写「当前主题没有宠物：换成带宠物的主题后才用得上」。有宠物时三行能选，选项是「不做什么」和宠物能跑的命令（同 Android 的 `pet_stores::offered`）；轻点设成表情后标签写「宠物 · 设了 1 个」，键盘上点宠物打开表情面板；这一步不进撤销（同 Android）。宠物位置恢复默认后写「宠物回到主题定的位置了」，按钮变灰；没拖过时按钮本来就是灰的。全部恢复默认也清掉手势（新版本设的留着）。
+- **iOS**：testPetCard（步骤 64-pet-card）；不进撤销、新版本的不改由 board 的 `swipe_editor_tests::the_pets_card_sets_a_gesture_with_no_step_and_never_over_a_newer_one` 断言，清位置由 `pet_door::tests::dragged_places_are_forgotten_but_a_newer_versions_kept`。

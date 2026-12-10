@@ -19,11 +19,16 @@ final class SceneSources {
             bundle.url(forResource: name, withExtension: "xml").flatMap { try? String(contentsOf: $0, encoding: .utf8) }
         }
         var layouts: [String: SceneLayout] = [:]
+        // the letter keyboards past the full one by `Layout`'s names, pinyin's nine keys as `Nine`
         let files = [("Text", "qwerty"), ("Symbol", "symbols"), ("Number", "number"), ("Nine", "nine"), ("Stroke", "stroke"),
-                     ("Luan17", "luan17")]
+                     ("Luan17", "luan17"), ("Pinyin14", "k14"), ("Shuangpin14", "k14"), ("Pinyin18", "k18"),
+                     ("Shuangpin18", "k18"), ("ShuangpinNine", "nine"), ("EnglishNine", "nine"), ("ZhuyinNine", "zhuyin-nine"),
+                     ("ZhuyinFull", "zhuyin")]
+        let fragments = text("grouped-bottom").map { ["grouped-bottom": $0] } ?? [:]
+        var read: [String: String] = [:]
         for (board, file) in files {
-            let fragments = board == "Luan17" ? text("grouped-bottom").map { ["grouped-bottom": $0] } : nil
-            layouts[board] = text(file).map { SceneLayout(layout: $0, fragments: fragments ?? [:]) }
+            if read[file] == nil { read[file] = text(file) }
+            layouts[board] = read[file].map { SceneLayout(layout: $0, fragments: fragments) }
         }
         for (board, file) in [("Emoji", "emoji"), ("Emoticon", "emoticon"), ("EmojiSearch", "emoji-search"), ("Expanded", "expanded-side")] {
             guard let t = text(file) else { continue }

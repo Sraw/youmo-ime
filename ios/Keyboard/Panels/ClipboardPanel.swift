@@ -34,7 +34,7 @@ final class ClipboardPanel: UIView {
         keep: { [weak self] text in
             guard let self else { return .failed }
             var kept = false
-            let done = self.change { kept = try $0.add(text: text, now: ClipStore.now, limit: Int32(self.settings.limit)) }
+            let done = self.change { kept = try $0.add(text: ClipSettings.kept(text), now: ClipStore.now, limit: Int32(self.settings.limit)) }
             return !done ? .failed : kept ? .kept : .refused
         },
         say: { [weak self] in self?.host.say($0, nil) },

@@ -21,31 +21,73 @@ macro_rules! failure {
         $($t)*
     };
 }
+#[cfg(target_env = "ohos")]
+mod address_backups_door;
+#[cfg(any(target_env = "ohos", test))]
+mod address_lists_door;
+pub mod addresses;
+#[cfg(target_env = "ohos")]
+mod addresses_door;
+#[cfg(target_env = "ohos")]
+mod aside_door;
 #[path = "../../backup/door/door.rs"]
 pub mod backup;
 #[cfg(target_env = "ohos")]
 mod backups;
+#[cfg(target_env = "ohos")]
+mod backups_door;
 pub mod bar;
 #[cfg(target_env = "ohos")]
 mod bar_door;
+#[cfg(target_env = "ohos")]
+mod base_door;
 pub mod boards;
 #[cfg(target_env = "ohos")]
 mod boards_door;
 #[cfg(target_env = "ohos")]
 mod card_door;
+// what ArkTS calls, and only that, is HarmonyOS's alone: its tests run on the host
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod clear_urls_door;
 pub mod clears;
+#[cfg(target_env = "ohos")]
+mod clip_door;
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod device_door;
+#[cfg(target_env = "ohos")]
+mod dictionaries_door;
 pub mod editing;
+#[cfg(target_env = "ohos")]
+mod english_door;
+pub mod field_code;
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod float_door;
+pub mod fx;
+#[cfg(target_env = "ohos")]
+mod fx_door;
+pub mod hard_keys;
+#[cfg(target_env = "ohos")]
+mod hardware_door;
 pub mod ink;
 #[cfg(test)]
 mod ink_tests;
 #[cfg(target_env = "ohos")]
 mod kept_door;
+#[cfg(any(target_env = "ohos", test))]
+mod key_resolving;
+#[cfg(target_env = "ohos")]
+mod key_resolving_door;
 pub mod layouts;
 #[cfg(target_env = "ohos")]
 mod ohos;
 pub mod packs;
+#[cfg(target_env = "ohos")]
+mod page_stroke_door;
 #[cfg(test)]
 mod pairs_tests;
+pub mod pet;
+#[cfg(target_env = "ohos")]
+mod pet_door;
 #[cfg(target_env = "ohos")]
 mod picker;
 #[cfg(target_env = "ohos")]
@@ -54,10 +96,30 @@ mod popups_door;
 pub mod replay_doors;
 pub mod scene;
 pub use youmo_kept::{clips, files as kept, phrases};
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod floating_moves;
+#[cfg(any(target_env = "ohos", test))]
+mod nine_letters_door;
+#[cfg(any(target_env = "ohos", test))]
+mod pet_actions_door;
+#[cfg(any(target_env = "ohos", test))]
+mod scroll_menu;
+#[cfg(any(target_env = "ohos", test))]
+mod size_levels;
 #[cfg(test)]
 mod slow_field_tests;
 pub mod speech;
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod style_door;
+#[cfg(target_env = "ohos")]
+mod sum_door;
+#[cfg(any(target_env = "ohos", test))]
+mod swipe_page;
+#[cfg(target_env = "ohos")]
+mod swipe_page_door;
 pub mod swipe_selects;
+#[cfg(any(target_env = "ohos", test))]
+mod text_variables_door;
 pub mod theme_shown;
 #[cfg(target_env = "ohos")]
 mod themes;
@@ -67,3 +129,5 @@ mod toolbar;
 mod touch_door;
 #[cfg(target_env = "ohos")]
 mod trad_simp_door;
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod unicode_door;

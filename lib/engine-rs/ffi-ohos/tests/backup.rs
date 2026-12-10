@@ -321,3 +321,35 @@ fn the_restored_favourites_go_to_the_clipboard_whatever_becomes_of_the_restore()
     finish(&door, back, before);
     assert_eq!(favorites(), ["收藏"]);
 }
+
+/// The backups each platform's app made (Android's the handed-round file; iOS's and HarmonyOS's written by their
+/// apps on a simulator and an emulator, app/src/test/resources/backups/xplat) restored on all three: read, staged,
+/// committed, the platform's steps done, the learning waiting for the engine.
+#[test]
+fn each_platforms_own_backup_restores_on_every_platform() {
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let samples = [
+        ("android", here.join("../backup/tests/handed-round.zip")),
+        ("ios", here.join("../../../app/src/test/resources/backups/xplat/ios-0.7.2.youmobackup")),
+        ("ohos", here.join("../../../app/src/test/resources/backups/xplat/harmony-0.7.2.youmobackup")),
+    ];
+    for (from, backup) in samples {
+        for platform in [BackupPlatform::Android, BackupPlatform::Ios, BackupPlatform::Ohos] {
+            let dir = tempfile::TempDir::new().unwrap();
+            let phone = dir.path().join("phone");
+            let before = BackupLocal { settings_json: EMPTY.into(), input_methods_json: IMS.into() };
+            let door = Door::new(roots(&phone), Some("launch".into())).unwrap();
+            let preview = door.inspect(&text(&backup), caps(platform, &phone), "owner").unwrap();
+            assert_eq!(preview.platform, from, "{from} on {platform:?}");
+            let learns = preview.restore.iter().any(|r| r.kind == BackupKind::Learning);
+            assert!(learns, "{from} on {platform:?}: {preview:?}");
+            door.heartbeat("owner").unwrap();
+            door.prepare("owner", before.clone(), vec![]).unwrap();
+            let pending = door.commit("owner").unwrap();
+            finish(&door, pending, before);
+            let stash = phone.join("engine/learn.restore");
+            let learning = fs::read_dir(&stash).unwrap().next().unwrap().unwrap().path().join("learning.fxlb");
+            assert!(fs::metadata(&learning).unwrap().len() > 0, "{from} on {platform:?}");
+        }
+    }
+}

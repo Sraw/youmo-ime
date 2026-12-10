@@ -63,3 +63,16 @@ export async function recoverAtOpen(dir: string): Promise<void> {
     hold?.release();
   }
 }
+
+/**
+ * 清掉最近 from the keyboard, as Restores.dropUndo: no undo brings the cleared back. True where the old files restores
+ * left may still hold it.
+ */
+export async function dropUndoAtKeyboard(dir: string): Promise<boolean> {
+  const group = dir.replace(/\/$/, '');
+  if (!anyLeft(group)) {
+    return false;
+  }
+  await BackupTasks.dropUndoAsKeyboard(rootsOf(group));
+  return listed(`${group}/${KEPT_DIR}`).length > 0;
+}

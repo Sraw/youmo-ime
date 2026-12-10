@@ -32,9 +32,13 @@ final class KeyboardPanels {
     // open or shut as the user left it, past this showing
     private static let fold = BarFold()
     private let toolbar = Toolbar(fold: KeyboardPanels.fold)
+    private let offers = BarOffers()
     private var menu: CandidateMenu?
     private weak var shade: UIView?
     private var more: MorePanel?
+    private var keyboardPicker: KeyboardPicker?
+    private var editing: TextEditPanel?
+    private var clearing: ClearRecentPanel?
     private var clipboard: ClipboardPanel?
     // the board ⌄ was tapped on
     private var under = "Text"
@@ -48,12 +52,23 @@ final class KeyboardPanels {
         bar.expandHeld = host.hide
         bar.dropPredictions = { turn.run { host.reply(Typing.shared.dropPredictions()) } }
         toolbar.tapped = { [weak self] key in self?.act(key) }
+        offers.picked = { text, replacing in
+            turn.run {
+                if replacing.isEmpty { host.type(text) } else {
+                    keys.boardSent(BoardSent(key: "", plain: "", text: text, replacing: replacing, started: false), nil)
+                }
+            }
+        }
         emoji.picked = { text in turn.run { host.type(text) } }
         emoji.keeps = host.learning
         emoji.open = { board in keys.board = board }
         expanded.fetch = { Typing.shared.candidates(from: $0, count: $1) }
         expanded.held = { [weak self] i, text in self?.hold(i, text, paged: false) }
         expanded.moved = { keys.statesChanged() }
+        expanded.strokes.draws = { [weak self] in self?.drawsStrokes() ?? false }
+        expanded.strokes.lift = { keys.touches.settings.strokeLift ?? 24 }
+        expanded.strokes.longPressMs = { keys.touches.settings.longPressMs }
+        expanded.strokes.stroked = { keys.gesture(.stroke($0)) }
         expanded.picked = { i, text in
             turn.run { if host.stays() { host.reply(Typing.shared.pickAt(i, text, learning: host.learning())) } }
         }
@@ -64,6 +79,9 @@ final class KeyboardPanels {
     func remove() {
         closeMenu()
         closeMore()
+        closeKeyboardPicker()
+        closeEditing()
+        closeClearing()
     }
 
     /// The toolbar's `clipboard` or `quick_input`.
@@ -111,12 +129,32 @@ final class KeyboardPanels {
         update()
     }
 
+    /// 网址/邮箱后缀's row in the folded toolbar.
+    var addresses: AddressRow { toolbar.addresses }
+
+    /// [edits] written to the field of [proxy].
+    func wrote(_ edits: [FieldEdit], in proxy: UITextDocumentProxy) {
+        offers.before = { [weak proxy] in proxy?.documentContextBeforeInput }
+        offers.wrote(edits, before: proxy.documentContextBeforeInput, password: keys.touches.password)
+        update()
+    }
+
+    /// The field of [proxy] told of a change.
+    func fieldMoved(in proxy: UITextDocumentProxy) {
+        offers.moved(before: proxy.documentContextBeforeInput)
+        update()
+    }
+
     func fieldStarted(password: Bool) {
+        offers.drop()
         remove()
         Self.fold.fieldStarted(password: password)
         toolbar.setNeedsLayout()
         update()
     }
+
+    /// Another input method, or its keyboard: the bar's buttons it has.
+    func methodShown() { toolbar.setNeedsLayout() }
 
     /// Memory is short: the emoji let go of.
     func warned() {
@@ -186,36 +224,152 @@ final class KeyboardPanels {
 
     private func update() {
         toolbar.look = look
+        offers.look = look
         listTold()
-        if clipboard != nil {
+        if clipboard != nil || editing != nil {
             bar.cover(nil)
         } else if emoji.board != nil {
             bar.cover(emoji.tabs, alone: true)
         } else {
             let idle = bar.isEmpty && bar.notice == nil && (bar.status ?? "").isEmpty
             if !idle { closeMore() }
-            bar.cover(idle ? toolbar : nil)
+            bar.cover(idle ? (offers.isEmpty ? toolbar : offers) : nil)
         }
     }
 
-    private func act(_ key: String) {
+    /// A bar button's [key], or a swipe's command of the same.
+    func act(_ key: String) {
         switch key {
         case "emoji":
             closeMore()
             keys.board = EmojiPanel.last
         case "hide": host.hide()
+        case "one_handed": keys.hands.toggle()
+        case "keyboard": chooseKeyboard()
+        case "trad_simp", "full_width", "punctuation":
+            turn.run { [weak self] in
+                guard let self else { return }
+                self.host.reply(Typing.shared.flip(key))
+                self.toolbar.setNeedsLayout()
+                if self.more != nil { self.showMore() }
+            }
         case "clipboard", "quick_input":
             closeMore()
             turn.run { [weak self] in self?.open(key) }
         case Toolbar.more: if more == nil { showMore() } else { closeMore() }
+        case "word_hint": flipWordHint()
+        case "habits": flipHabits()
+        case "clear_recent": askClear()
+        case "cursor_move": showEditing()
         default: break
         }
+    }
+
+    // MARK: 单词提示, 用我的输入习惯, 清掉最近 (Android's PanelActions)
+
+    /// The field started anew with a setting flipped; what it says after, which the start would hush.
+    private func flipped(_ said: String) {
+        // the start puts ⋯ away; it stays open over its own cells, as Android's status area
+        let open = more != nil
+        host.restart()
+        turn.run { [weak self] in
+            self?.host.say(said, nil)
+            self?.toolbar.setNeedsLayout()
+            if open { self?.showMore() }
+        }
+    }
+
+    private var wordHintOn: Bool { EngineOptions.set([Self.wordHintKey], in: Shared.settings)[Self.wordHintKey] != "False" }
+    private static let wordHintKey = "EnglishSuggest"
+
+    private func flipWordHint() {
+        let on = !wordHintOn
+        Shared.settings?.set(on, forKey: Self.wordHintKey)
+        flipped(on ? "单词提示：开" : "单词提示：关（逐个字母上屏）")
+    }
+
+    // nothing on the bar shows which: said
+    private func flipHabits() {
+        let on = !Shared.useHabits
+        Shared.settings?.set(on, forKey: Shared.useHabitsKey)
+        flipped(on ? "已恢复用我的输入习惯" : "已不用我的输入习惯，在 ⋯ 里恢复")
+    }
+
+    private func askClear() {
+        closeMore()
+        closeClearing()
+        let p = ClearRecentPanel(look: look, cleared: { [weak self] span in
+            self?.closeClearing()
+            self?.turn.run { self?.clearRecent(span) }
+        }, closed: { [weak self] in self?.closeClearing() })
+        clearing = p
+        lay(p)
+    }
+
+    private func closeClearing() {
+        clearing?.removeFromSuperview()
+        clearing = nil
+    }
+
+    private func clearRecent(_ span: String) {
+        guard let engine = Typing.shared.engineNow(opened: host.restart) else {
+            host.say(Typing.shared.problem ?? "现在还做不了：先解锁手机", nil)
+            return
+        }
+        do {
+            guard try engine.clearRecent(span: span) else {
+                // a keyboard on memory alone has no record: no 完全访问, or the app has the store
+                host.say(Typing.shared.keeps ? "现在还做不了：先解锁手机" : "现在还做不了：没开「允许完全访问」，或 App 正在用词库", nil)
+                return
+            }
+            host.say("已清掉", nil)
+        } catch {
+            host.say("没清掉，再试一次", nil)
+            return
+        }
+        // a restore's undo would bring back what was cleared; the lock may be the app's a while
+        guard let dir = Shared.container else { return }
+        let say = host.say
+        DispatchQueue.global(qos: .utility).async {
+            do {
+                let backups = try Backups(roots: .inGroup(dir), launch: nil)
+                try backups.dropUndo()
+                guard !backups.keptAside().isEmpty else { return }
+                DispatchQueue.main.async { say("上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除", nil) }
+            } catch {
+                Shared.log.error("a restore's undo not dropped: \(String(describing: error), privacy: .private)")
+            }
+        }
+    }
+
+    // MARK: 文本编辑
+
+    private func showEditing() {
+        closeMore()
+        closeEditing()
+        let p = TextEditPanel(look: look) { [weak self] in self?.closeEditing() }
+        p.gesture = { [weak self] g in self?.keys.gesture(g) }
+        p.tapped = { [weak self] name in self?.keys.tapped(name, nil) }
+        editing = p
+        lay(p)
+        bar.header = p.header
+        update()
+    }
+
+    private func closeEditing() {
+        guard let p = editing else { return }
+        editing = nil
+        if bar.header === p.header { bar.header = nil }
+        p.removeFromSuperview()
+        update()
     }
 
     // MARK: ⋯
 
     private func showMore() {
-        var cells = toolbar.overflow.map { b in
+        let toggles = Typing.shared.toggles
+        // the engine's toggles are the panel's own, last, as Android's status area has them
+        var cells = toolbar.overflow.filter { b in !toggles.contains { $0.key == b.key } && !Self.own.contains(b.key) }.map { b in
             MorePanel.Cell(key: b.key, name: Toolbar.names[b.key] ?? "", icon: b.icon) { [weak self] in self?.act(b.key) }
         }
         // 快速输入 comes hidden, and a keyboard here has no key or swipe for it: ⋯ is its place till it is on the bar
@@ -223,31 +377,71 @@ final class KeyboardPanels {
         if !cells.contains(where: { $0.key == quick }), toolbar.placed(quick) != true {
             cells.insert(.init(key: quick, name: Toolbar.names[quick] ?? "", icon: "quick-input") { [weak self] in self?.act(quick) }, at: 0)
         }
-        if Typing.shared.im == InputMethod.pinyin {
-            for (name, value, id) in [("全键盘", "Full", "full"), ("九键", "NineKeys", "nine")] {
-                cells.append(.init(key: "keyboard-\(id)", name: name, icon: id == "nine" ? "number-pad" : "choose-keyboard",
-                                   on: Typing.shared.nine == (id == "nine")) { [weak self] in
-                    Shared.settings?.set(value, forKey: Shared.pinyinKeyboardKey)
-                    self?.host.restart()
-                })
-            }
+        // StatusAreaWindow's 键盘, past the toolbar's
+        if !cells.contains(where: { $0.key == "keyboard" }), toolbar.placed("keyboard") != true,
+           KeyboardPicker.offered(Typing.shared.im, scheme: Typing.shared.scheme) {
+            cells.append(.init(key: "keyboard", name: "键盘", icon: "choose-keyboard") { [weak self] in self?.act("keyboard") })
         }
-        if Typing.shared.english {
-            let key = "EnglishSuggest"
-            let on = EngineOptions.set([key], in: Shared.settings)[key] != "False"
-            cells.append(.init(key: "word-hint", name: on ? "单词提示：开" : "单词提示：关", icon: on ? "word-hint" : "word-hint-off", on: on) { [weak self] in
-                Shared.settings?.set(!on, forKey: key)
-                self?.host.restart()
+        // StatusAreaWindow's 单手模式, past the toolbar's
+        if !cells.contains(where: { $0.key == "one_handed" }), toolbar.placed("one_handed") != true {
+            let on = keys.hands.dock != "full"
+            cells.append(.init(key: "one_handed", name: Toolbar.names["one_handed"] ?? "", icon: "one-handed", on: on) { [weak self] in
+                self?.closeMore()
+                self?.act("one_handed")
             })
         }
+        // PanelActions.OWN's: always here, wherever the toolbar has them
+        let habits = Shared.useHabits
+        cells.append(.init(key: "habits", name: habits ? "不用我的输入习惯" : "恢复我的输入习惯", icon: "habits-off", on: !habits) { [weak self] in
+            self?.act("habits")
+        })
+        cells.append(.init(key: "clear_recent", name: "清掉最近", icon: "clear-recent") { [weak self] in self?.act("clear_recent") })
+        if Typing.shared.wordHintsHere {
+            let on = wordHintOn
+            cells.append(.init(key: "word-hint", name: on ? "单词提示：开" : "单词提示：关", icon: barIcon(key: "word_hint", on: on), on: on) { [weak self] in
+                self?.act("word_hint")
+            })
+        }
+        for t in toggles {
+            cells.append(.init(key: t.key, name: Toolbar.said(t), icon: t.icon, on: t.on) { [weak self] in self?.act(t.key) })
+        }
+        closeMore()
         let panel = MorePanel(cells, look: look) { [weak self] in self?.closeMore() }
         more = panel
         lay(panel)
     }
 
+    // ⋯ has these in its own places, never as the toolbar's overflow
+    private static let own: Set = ["habits", "clear_recent", "word_hint"]
+
     private func closeMore() {
         more?.removeFromSuperview()
         more = nil
+    }
+
+    // MARK: 选键盘
+
+    func chooseKeyboard() {
+        closeMore()
+        closeKeyboardPicker()
+        let im = Typing.shared.im
+        guard let (page, choices) = KeyboardPicker.choices(im) else {
+            host.say("这个输入法没有别的键盘可选", nil)
+            return
+        }
+        let p = KeyboardPicker(choices, colors: keys.colors) { [weak self] value in
+            self?.closeKeyboardPicker()
+            guard let value else { return }
+            for put in page.choose(im: im, value: value) { SettingValues.put(put.key, .text(text: put.value)) }
+            self?.host.restart()
+        }
+        keyboardPicker = p
+        lay(p)
+    }
+
+    private func closeKeyboardPicker() {
+        keyboardPicker?.removeFromSuperview()
+        keyboardPicker = nil
     }
 
     private func lay(_ v: UIView) {
@@ -279,6 +473,25 @@ final class KeyboardPanels {
         let top = keys.lettersAreCodes || under == "Number"
         showExpanded()
         keys.board = top ? Self.expandedBoard + "Top" : Self.expandedBoard
+        strokeHint()
+    }
+
+    // read as a finger comes down; the keyboard under the page draws strokes where its keys do
+    private func drawsStrokes() -> Bool {
+        let t = keys.touches
+        return pageDraws(chosen: t.settings.strokeLift != nil, password: t.password, address: keys.method.field != "text",
+                         composing: keys.composing, tempMode: !bar.shown.aux.isEmpty, im: Typing.shared.engineIm,
+                         filters: t.filters && ["Text", "Nine", "Luan17"].contains(under), exploring: UIAccessibility.isVoiceOverRunning)
+    }
+
+    private static let hintsShown = "stroke_page_hint_shown"
+
+    // 「这里划笔画，翻页用右边 ↑↓」 the first times the page opens drawing them; not over a notice, whose 撤销 it would lapse
+    private func strokeHint() {
+        let shown = UserDefaults.standard.integer(forKey: Self.hintsShown)
+        guard bar.notice == nil, pageStrokeHint(draws: drawsStrokes(), shown: Int32(shown)) else { return }
+        host.say("这里划笔画，翻页用右边 ↑↓", nil)
+        UserDefaults.standard.set(shown + 1, forKey: Self.hintsShown)
     }
 
     private func showExpanded() {
@@ -293,15 +506,38 @@ final class KeyboardPanels {
             self.closeMenu()
             guard self.host.stays() else { return }
             let lines = Typing.shared.menu(index, text, paged: paged, learning: self.host.learning())
-            guard !lines.isEmpty else { return }
+            let card = Typing.shared.card { try $0.card(index: Int32(index), text: text, paged: paged) }
+            guard !lines.isEmpty || card != nil else { return }
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            let m = CandidateMenu(text, lines, look: self.look, act: { [weak self] id in
+            let m = CandidateMenu(text, lines, card: card, look: self.look, act: { [weak self] id in
                 self?.turn.run { self?.menuAct(id) }
-            }, closed: { [weak self] in self?.closeMenu() })
+            }, carded: { [weak self] tap in self?.carded(tap, index, text, paged: paged) },
+            closed: { [weak self] in self?.closeMenu() })
             self.menu = m
             self.lay(m)
             self.shadeBar()
         }
+    }
+
+    // the next head, or nil where the menu closed
+    private func carded(_ tap: CandidateCard.Tap, _ index: Int, _ text: String, paged: Bool) -> CardHead? {
+        switch tap {
+        case .open: return Typing.shared.card { $0.cardOpen() }
+        case let .pick(row): return Typing.shared.card { try $0.cardPick(row: row) }
+        case .back: return Typing.shared.card { $0.cardBack() }
+        case .commit:
+            closeMenu()
+            let learning = host.learning()
+            turn.run { [weak self] in
+                guard let self, self.host.stays() else { return }
+                self.host.reply(paged ? Typing.shared.pick(index, text, learning: learning)
+                                      : Typing.shared.pickAt(index, text, learning: learning))
+            }
+        case let .copy(copied):
+            closeMenu()
+            UIPasteboard.general.string = copied
+        }
+        return nil
     }
 
     private func menuAct(_ id: Int32) {

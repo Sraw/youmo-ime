@@ -68,6 +68,7 @@ private struct InputMethodSettings: View {
     var body: some View {
         Form {
             KeyboardChoice.Row(im: im, state: $keyboards)
+            if case .these(let all) = keyboards, all.now == "NineKeys" { nineKeys }
             switch im {
             case InputMethod.shuangpin:
                 Choice(title: "双拼方案", key: EngineOptions.scheme, values: [
@@ -98,6 +99,26 @@ private struct InputMethodSettings: View {
         .modifier(KeyboardChoice(im: im, state: $keyboards))
         .navigationTitle(InputMethod.name(im))
         .onAppear { has98 = Shared.pack.map { packHasWubi98(path: $0.path) } ?? false }
+    }
+
+    /// 九键's, while this input method's keyboard is the nine keys.
+    @ViewBuilder
+    private var nineKeys: some View {
+        if im == InputMethod.english {
+            Choice(title: "九键英文打法",
+                   note: "预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱和不要联想的输入框总是连按",
+                   key: "t9_english_typing", values: [("Predictive", "预测"), ("MultiTap", "连按")], fallback: "Predictive")
+        }
+        Choice(title: "连按选字母",
+               note: "快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键",
+               key: "t9_multi_tap", values: [("Off", "关"), ("Fast", "快（0.4 秒）"), ("Medium", "中（0.6 秒）"), ("Slow", "慢（0.9 秒）")],
+               fallback: "Off")
+        Section {
+            NavigationLink { NineKeyLettersView() } label: {
+                SettingLabel(title: "按键字母", summary: "自定义每个数字键打出哪些字母，每键最多五个，可以重复")
+            }
+            .accessibilityIdentifier("t9_letters")
+        }
     }
 
     @ViewBuilder
@@ -141,7 +162,7 @@ private struct Choice: View {
             .pickerStyle(.inline)
             .labelsHidden()
             .accessibilityIdentifier(key)
-            .onChange(of: value) { _, v in Shared.settings?.set(v, forKey: key) }
+            .changed(value) { v in Shared.settings?.set(v, forKey: key) }
         } header: {
             Text(title)
         } footer: {
@@ -167,7 +188,7 @@ private struct Switch: View {
         Section {
             Toggle(title, isOn: $value)
                 .accessibilityIdentifier(key)
-                .onChange(of: value) { _, v in
+                .changed(value) { v in
                     // a Bool to the shared table, but for one of its choices shown as a switch
                     Shared.settings?.set(values.on == "True" ? v as Any : (v ? values.on : values.off) as Any, forKey: key)
                 }

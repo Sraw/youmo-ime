@@ -1,0 +1,540 @@
+import SwiftUI
+
+/// 按键字符和快捷键: Android's PopupOverridesFragment over the shared page (`SwipeEditor`): a tab per keyboard, each
+/// key's long press and two swipes, presets, 翻转, 多选, and the scroll lists; one action is one 撤销, kept past the page.
+struct SwipeKeysView: View {
+    /// The step 撤销 takes back, kept while the app runs: the user leaves to try the keys and comes back to undo.
+    private static var kept: SwipeUndo?
+
+    @State private var editor = SwipeEditor(now: Self.read(), undo: Self.kept)
+    @State private var tabs: [SwipeTab] = []
+    @State private var scrolls: [ScrollRow] = []
+    /// 宠物's gestures set.
+    @State private var pets = 0
+    /// tabs.count: 滑动列; one past it: 宠物.
+    @State private var tab = 0
+    @State private var selecting = false
+    @State private var selected: Set<String> = []
+    @State private var changed = false
+    @State private var editing: SwipeCap?
+    @State private var scrollEditing: ScrollRow?
+    @State private var way: (both: Bool, run: (Bool?) -> Void)?
+    @State private var presets = false
+    @State private var preset: Bool?
+    @State private var resetting = false
+
+    var body: some View {
+        List {
+            Section { tabStrip }
+            if tab < tabs.count { keyCard(tabs[tab]) } else if tab == tabs.count { scrollCard } else { PetActionsCard(editor: editor, done: reload) }
+            Section { if selecting { selectionBar } else { actionBar } }
+        }
+        .navigationTitle("按键字符和快捷键")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { act { editor.undo() } } label: { Image(systemName: "arrow.uturn.backward") }
+                    .disabled(!editor.canUndo())
+                    .accessibilityLabel("撤销")
+                    .accessibilityIdentifier("swipeUndo")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("全部恢复默认") { resetting = true }.disabled(!editor.canResetAll())
+                } label: { Image(systemName: "ellipsis.circle") }
+                    .accessibilityIdentifier("swipeMenu")
+            }
+        }
+        .overlay(alignment: .bottom) { if changed { changedBar } }
+        .onAppear(perform: reload)
+        .sheet(item: Binding(get: { editing.map(Held.init) }, set: { editing = $0?.cap })) { held in
+            KeyDialog(editor: editor, cap: held.cap, ways: Self.ways()) { saved in if saved { wrote() } else { reload() } }
+        }
+        .sheet(item: Binding(get: { scrollEditing.map(HeldScroll.init) }, set: { scrollEditing = $0?.row })) { held in
+            ScrollDialog(editor: editor, row: held.row) { reload() }
+        }
+        .confirmationDialog("设哪个？", isPresented: Binding(get: { way != nil }, set: { if !$0 { way = nil } }),
+                            titleVisibility: .visible, presenting: way) { w in
+            Button("上滑") { w.run(true) }
+            Button("下滑") { w.run(false) }
+            if w.both { Button("两个都") { w.run(nil) } }
+        }
+        .confirmationDialog("预设", isPresented: $presets, titleVisibility: .visible) {
+            Button("上滑长按首选，下滑快捷键") { later { preset = true } }
+            Button("上滑快捷键，下滑长按首选") { later { preset = false } }
+        }
+        .alert(preset == false ? "上滑快捷键，下滑长按首选" : "上滑长按首选，下滑快捷键",
+               isPresented: Binding(get: { preset != nil }, set: { if !$0 { preset = nil } }), presenting: preset) { up in
+            Button("取消", role: .cancel) {}
+            Button("确定") { act { editor.applyPreset(firstUp: up) } }
+        } message: { _ in Text("所有键盘的所有键都回到这个预设。之后可以撤销。") }
+        .alert("全部恢复默认", isPresented: $resetting) {
+            Button("取消", role: .cancel) {}
+            Button("确定", role: .destructive) { act { editor.resetAll() } }
+        } message: {
+            Text(["scroll_lists": "将所有滑动列恢复为内置默认值？长按字符是新版本的设置，保持不变。",
+                  "long_presses": "将所有按键的长按字符恢复为内置默认值？滑动列是新版本的设置，保持不变。"][editor.resetAllSays()]
+                ?? "将所有按键的长按字符和滑动列恢复为内置默认值？")
+        }
+    }
+
+    // once the dialog is gone: an alert asked for while it leaves may never show
+    private func later(_ f: @escaping () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: f)
+    }
+
+    private struct Held: Identifiable {
+        let cap: SwipeCap
+        var id: String { cap.slotKey }
+    }
+
+    private struct HeldScroll: Identifiable {
+        let row: ScrollRow
+        var id: String { row.id }
+    }
+
+    // MARK: settings
+
+    private static func read() -> SwipeSettings {
+        let s = Shared.settings
+        let on = { (k: String) in s?.object(forKey: k) as? Bool ?? true }
+        return SwipeSettings(swipes: s?.string(forKey: "key_swipes") ?? "", lists: s?.string(forKey: "key_lists"),
+                             up: on("swipe_up"), down: on("swipe_down"),
+                             upAt: s?.string(forKey: "swipe_up_position") ?? "TopRight",
+                             downAt: s?.string(forKey: "swipe_down_position") ?? "TopLeft",
+                             scroll: s?.string(forKey: "scroll_lists") ?? "", pet: s?.string(forKey: "pet_actions") ?? "")
+    }
+
+    /// Each setting the page changed, alone: the others were perhaps changed elsewhere since.
+    private static func write(_ now: SwipeSettings, over was: SwipeSettings) {
+        guard let s = Shared.settings else { return }
+        if now.swipes != was.swipes { s.set(now.swipes, forKey: "key_swipes") }
+        if now.lists != was.lists { s.set(now.lists, forKey: "key_lists") }
+        if now.up != was.up { s.set(now.up, forKey: "swipe_up") }
+        if now.down != was.down { s.set(now.down, forKey: "swipe_down") }
+        if now.upAt != was.upAt { s.set(now.upAt, forKey: "swipe_up_position") }
+        if now.downAt != was.downAt { s.set(now.downAt, forKey: "swipe_down_position") }
+        if now.scroll != was.scroll { s.set(now.scroll, forKey: "scroll_lists") }
+        if now.pet != was.pet { s.set(now.pet, forKey: "pet_actions") }
+    }
+
+    static func ways() -> (up: Bool, down: Bool) {
+        let on = { (k: String) in Shared.settings?.object(forKey: k) as? Bool ?? true }
+        return (on("swipe_up"), on("swipe_down"))
+    }
+
+    private func reload() {
+        let now = Self.read()
+        // another page changed what is stored: the page opened anew on it, a step that would undo that too dropped
+        if now != editor.settings() { editor = SwipeEditor(now: now, undo: Self.kept) }
+        tabs = editor.tabs()
+        scrolls = editor.scrollRows()
+        pets = PetActionsCard.edited(editor)
+    }
+
+    /// After an action that changed something: written, kept, told (已修改 · 撤销).
+    private func wrote() {
+        Self.write(editor.settings(), over: Self.read())
+        Self.kept = editor.undoStep()
+        reload()
+        changed = true
+        let at = Date()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { if Date().timeIntervalSince(at) >= 4 { changed = false } }
+    }
+
+    private func act(_ f: () -> Bool) {
+        if f() { wrote() } else { reload() }
+    }
+
+    private var changedBar: some View {
+        HStack {
+            Text("已修改")
+            Spacer()
+            Button("撤销") { changed = false; act { editor.undo() } }.accessibilityIdentifier("swipeChangedUndo")
+        }
+        .padding()
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .padding()
+    }
+
+    // MARK: tabs
+
+    static func title(_ form: String) -> String {
+        ["full": "全键盘", "t9": "九键", "g14": "14 键", "g18": "18 键", "zy9": "注音九键", "zyfull": "注音全键盘",
+         "num": "数字键盘", "fn": "功能键"][form] ?? form
+    }
+
+    private var tabStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack {
+                ForEach(Array(tabs.enumerated()), id: \.offset) { i, t in
+                    let picked = selecting ? t.keys.filter(selected.contains).count : 0
+                    chip(Self.title(t.form) + (selecting ? " \(picked)/\(t.keys.count)" : t.edited > 0 ? " · 已改 \(t.edited)" : ""),
+                         on: i == tab, id: "swipeTab-\(t.form)") { tab = i }
+                }
+                let set = scrolls.filter(\.set).count
+                chip("滑动列" + (set > 0 ? " · 改过 \(set) 类" : ""), on: tab == tabs.count, id: "swipeTab-scroll") { tab = tabs.count }
+                chip("宠物" + (pets > 0 ? " · 设了 \(pets) 个" : ""), on: tab == tabs.count + 1, id: "swipeTab-pet") { tab = tabs.count + 1 }
+            }
+        }
+    }
+
+    private func chip(_ text: String, on: Bool, id: String, _ tap: @escaping () -> Void) -> some View {
+        Button(action: tap) {
+            Text(text).font(.subheadline).padding(.horizontal, 10).padding(.vertical, 6)
+                .background(on ? Color.accentColor.opacity(0.2) : Color.secondary.opacity(0.1), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    // MARK: keys
+
+    @ViewBuilder
+    private func keyCard(_ t: SwipeTab) -> some View {
+        Section {
+            Text(t.form == "full" ? "点一个键，改它长按弹出的字符，和上滑、下滑做什么。" :
+                t.form == "fn" ? "点一个键，改它上滑、下滑做什么。" : "点一个键，改它上滑、下滑做什么，和长按弹出的字符。")
+                .font(.footnote)
+            if editor.listsNewer() { Text("长按字符是新版本的应用设置的：原样保留，这里不能改。").font(.footnote) }
+            VStack(spacing: 6) {
+                ForEach(Array(t.rows.enumerated()), id: \.offset) { _, row in
+                    HStack(spacing: 4) {
+                        ForEach(row, id: \.slotKey) { cap in keyButton(cap, function: t.form == "fn") }
+                        if t.leftAligned { Spacer(minLength: 0) }
+                    }
+                }
+            }
+            .padding(.vertical, 4)
+            Text("带框的键是改过的；变淡的键长按不弹出字符，滑向长按首选等于点这个键。").font(.caption).foregroundStyle(.secondary)
+            ForEach(Array(Set(t.rows.flatMap { $0 }.filter(\.elsewhere).map(\.label))).sorted(), id: \.self) { l in
+                Text("这一页的 \(l) 是功能键：长按照常可用，在功能键页改。").font(.caption).foregroundStyle(.secondary)
+            }
+        } header: { Text(Self.title(t.form)) }
+    }
+
+    private static let functionNames = [
+        "space": "空格", "backspace": "退格", "return": "回车", "shift": "大小写", "comma": "，键", "period": "。键",
+        "symbols": "符", "numbers": "123", "lang": "切换输入法", "retype": "重输（九键）", "zero": "0（九键）",
+        "separator": "分词（14/18/26 键）",
+    ]
+
+    private func keyButton(_ cap: SwipeCap, function: Bool) -> some View {
+        let label = function ? Self.functionNames[cap.label] ?? cap.label : cap.label
+        let on = selected.contains(cap.slotKey)
+        return Button {
+            if cap.elsewhere { return }
+            if selecting {
+                if !selected.insert(cap.slotKey).inserted { selected.remove(cap.slotKey) }
+            } else {
+                editing = cap
+            }
+        } label: {
+            VStack(spacing: 0) {
+                Text(cap.hint).font(.system(size: 9)).foregroundStyle(.secondary).lineLimit(1)
+                Text(label).font(function ? .caption : .body).lineLimit(1).minimumScaleFactor(0.5)
+            }
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .background(on ? Color.accentColor.opacity(0.3) : Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 5))
+            .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.accentColor, lineWidth: cap.marked ? 1.5 : 0))
+            .opacity(cap.longOff || cap.elsewhere ? 0.45 : 1)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("swipeKey-\(cap.slotKey)")
+        .accessibilityLabel(label)
+        .accessibilityValue([cap.marked ? "已编辑 \(label)" : nil, cap.longOff ? "长按这个键不弹出字符。" : nil,
+                             Self.said(cap), cap.elsewhere ? "在功能键页改 \(cap.label)" : nil].compactMap { $0 }.joined(separator: " "))
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// e.g. 上滑 长按首选，下滑 全选.
+    static func said(_ cap: SwipeCap) -> String? {
+        let ways = [("上滑", cap.up), ("下滑", cap.down)].compactMap { name, w in short(w).map { "\(name) \($0)" } }
+        return ways.isEmpty ? nil : ways.joined(separator: "，")
+    }
+
+    static func short(_ w: SwipeWay) -> String? {
+        switch w.kind {
+        case "first": return "长按首选"
+        case "text": return w.label ?? w.text
+        case "command": return w.label ?? commandNames[w.command] ?? w.command
+        default: return nil
+        }
+    }
+
+    static let commandNames = CommandNames.all
+
+    // MARK: bars
+
+    private var actionBar: some View {
+        HStack {
+            Button("预设") { presets = true }.accessibilityIdentifier("swipePresets")
+            Button("翻转上下滑") { act { editor.flipAll() } }.accessibilityIdentifier("swipeFlipAll")
+            Button("多选") { selecting = true }.accessibilityIdentifier("swipeMulti").disabled(tab >= tabs.count)
+        }
+        .buttonStyle(.bordered)
+    }
+
+    private var selectionBar: some View {
+        let keys = Array(selected)
+        let any = !keys.isEmpty
+        return VStack(alignment: .leading) {
+            Text(any ? "已选 \(keys.count) 个" : "点键来选中。").font(.footnote).accessibilityIdentifier("swipeSelected")
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack {
+                    Button("全选") { if tab < tabs.count { selected.formUnion(tabs[tab].keys) } }
+                    Button("翻转") { act { editor.flip(slotKeys: keys) } }.disabled(!any)
+                    Button("设为长按首选") { way = (false, { up in act { editor.setAll(slotKeys: keys, up: up, first: true) } }) }
+                        .disabled(!any)
+                    Button("设为空") { way = (true, { up in act { editor.setAll(slotKeys: keys, up: up, first: false) } }) }.disabled(!any)
+                    Button("恢复默认") { act { editor.resetKeys(slotKeys: keys) } }.disabled(!any)
+                    Button("完成") { selecting = false; selected = [] }.accessibilityIdentifier("swipeDone")
+                }
+                .buttonStyle(.bordered)
+            }
+        }
+    }
+
+    // MARK: scroll lists
+
+    static let scrollNames = ["nine": "九键", "nine-english": "九键英文", "number": "数字键盘", "url": "网址", "email": "邮箱"]
+
+    private var scrollCard: some View {
+        Section {
+            Text("九键和数字键盘左边那一列能滑的符号（自定义布局里放的滑动列也用这几类），按键盘和输入框分成几类，每类一行。点一行改它的内容。")
+                .font(.footnote)
+            ForEach(scrolls, id: \.id) { r in
+                Button { scrollEditing = r } label: {
+                    SettingLabel(title: Self.scrollNames[r.id] ?? r.id,
+                                 summary: editor.scrollNewer() ? "这是新版本的设置" : "共 \(r.count) 项" + (r.set ? " · 已修改" : ""))
+                }
+                .foregroundStyle(Color.primary)
+                .disabled(editor.scrollNewer())
+                .accessibilityIdentifier("scrollList-\(r.id)")
+            }
+        } header: { Text("滑动列") }
+    }
+}
+
+/// The items of a long press or a scroll list, each tapped to select it, then moved, made first, marked or deleted.
+private struct ItemsEditor: View {
+    let editor: ListEditor
+    let long: Bool
+    let asIs: Bool
+    @Binding var version: Int
+    @State private var adding = ""
+    @State private var full = false
+
+    var body: some View {
+        let _ = version
+        let items = editor.items()
+        let at = editor.selected()
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 6)], spacing: 6) {
+            ForEach(Array(items.enumerated()), id: \.offset) { i, item in
+                Button { editor.tap(index: UInt32(i)); version += 1 } label: {
+                    Text(item.command.map { SwipeKeysView.commandNames[$0] ?? $0 } ?? item.text)
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .background(at == UInt32(i) ? Color.accentColor.opacity(0.3) : Color.secondary.opacity(0.12),
+                                    in: RoundedRectangle(cornerRadius: 5))
+                        .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.primary, lineWidth: item.first ? 1.5 : 0))
+                        .overlay(alignment: .topTrailing) {
+                            if let m = item.mark { Text(m == "v" ? "变量" : "原样").font(.system(size: 8)).foregroundStyle(.secondary) }
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("item-\(i)")
+                .accessibilityValue(item.first ? "首选" : "")
+            }
+        }
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack {
+                if long { Button("设为首选") { editor.makeFirst(); version += 1 }.disabled(!editor.canMakeFirst()) }
+                Button("左移") { editor.moveBy(step: -1); version += 1 }.disabled(!editor.canMoveLeft())
+                Button("右移") { editor.moveBy(step: 1); version += 1 }.disabled(!editor.canMoveRight())
+                Button("删除") { editor.delete(); version += 1 }.disabled(at == nil).accessibilityIdentifier("itemDelete")
+                if long {
+                    Toggle("使用变量", isOn: mark("v")).toggleStyle(.button).disabled(!editor.canMark(mark: "v"))
+                }
+                if asIs {
+                    Toggle("不转中文标点", isOn: mark("r")).toggleStyle(.button).disabled(!editor.canMark(mark: "r"))
+                }
+            }
+            .buttonStyle(.bordered)
+        }
+        HStack {
+            TextField("添加字符，空格分隔", text: $adding).accessibilityIdentifier("itemAdd")
+            Button("添加") {
+                full = !editor.add(text: adding, mark: nil)
+                adding = ""
+                version += 1
+            }
+            .disabled(adding.trimmingCharacters(in: .whitespaces).isEmpty)
+            .accessibilityIdentifier("itemAddButton")
+        }
+        if full { Text(long ? "一个键最多 16 个字符，多出的没有加上。" : "一列最多 24 项，多出的没有加上。").font(.footnote) }
+    }
+
+    private func mark(_ m: String) -> Binding<Bool> {
+        Binding(get: {
+            guard let at = editor.selected() else { return false }
+            return editor.items()[Int(at)].mark == m
+        }, set: { _ in editor.toggle(mark: m); version += 1 })
+    }
+}
+
+/// A key's dialog: its two ways and its long press; 确定 saves them as one step.
+private struct KeyDialog: View {
+    let editor: SwipeEditor
+    let cap: SwipeCap
+    let ways: (up: Bool, down: Bool)
+    let done: (Bool) -> Void
+    @State private var up: SwipeWay
+    @State private var down: SwipeWay
+    @State private var list: ListEditor?
+    @State private var version = 0
+    @Environment(\.dismiss) private var dismiss
+
+    init(editor: SwipeEditor, cap: SwipeCap, ways: (up: Bool, down: Bool), done: @escaping (Bool) -> Void) {
+        (self.editor, self.cap, self.ways, self.done) = (editor, cap, ways, done)
+        _up = State(initialValue: cap.up)
+        _down = State(initialValue: cap.down)
+        _list = State(initialValue: editor.keyEditor(slotKey: cap.slotKey))
+    }
+
+    var body: some View {
+        Pages {
+            Form {
+                wayEditor("上滑", $up, on: ways.up, id: "up")
+                wayEditor("下滑", $down, on: ways.down, id: "down")
+                if let list {
+                    Section {
+                        if list.off() { Text("这个键的长按已关。添加字符就重新打开。").font(.footnote) }
+                        ItemsEditor(editor: list, long: true, asIs: true, version: $version)
+                        Text("带框的是长按后直接松手得到的字符，也是滑动这个键输入的字符，也就是键上的小字。键自己的字母、数字也和别的字符一样能挪、删、设为首个。点一个字符选中它，再用下面的按钮调整。")
+                            .font(.caption).foregroundStyle(.secondary)
+                    } header: { Text("长按菜单") }
+                } else if editor.listsNewer() {
+                    Section("长按菜单") { Text("只读").foregroundStyle(.secondary) }
+                }
+                if editor.canResetKey(slotKey: cap.slotKey) {
+                    Section {
+                        Button("恢复此键默认", role: .destructive) {
+                            let did = editor.resetKey(slotKey: cap.slotKey)
+                            dismiss()
+                            done(did)
+                        }
+                        .accessibilityIdentifier("resetKey")
+                    }
+                }
+            }
+            .navigationTitle(cap.label)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss(); done(false) } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("确定") {
+                        let did = editor.saveKey(slotKey: cap.slotKey, up: up, down: down, editor: list)
+                        dismiss()
+                        done(did)
+                    }
+                    .accessibilityIdentifier("keyOK")
+                }
+            }
+        }
+    }
+
+    private func wayEditor(_ name: String, _ w: Binding<SwipeWay>, on: Bool, id: String) -> some View {
+        Section {
+            Picker("做什么", selection: w.kind) {
+                Text("长按首选").tag("first")
+                Text("文字").tag("text")
+                Text("命令").tag("command")
+                Text("空").tag("empty")
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("wayKind-\(id)")
+            switch w.wrappedValue.kind {
+            case "text":
+                TextField("文字", text: w.text).accessibilityIdentifier("wayText-\(id)")
+                Toggle("使用变量", isOn: w.variables)
+                TextField("显示为", text: Binding(get: { w.wrappedValue.label ?? "" }, set: { w.wrappedValue.label = $0.isEmpty ? nil : $0 }))
+            case "command":
+                Picker("命令", selection: w.command) {
+                    ForEach(swipeCommands(), id: \.self) { Text(SwipeKeysView.commandNames[$0] ?? $0).tag($0) }
+                }
+                .accessibilityIdentifier("wayCommand-\(id)")
+                Toggle("显示成文字", isOn: w.asText)
+                TextField("显示为", text: Binding(get: { w.wrappedValue.label ?? "" }, set: { w.wrappedValue.label = $0.isEmpty ? nil : $0 }))
+            default: EmptyView()
+            }
+        } header: {
+            Text(on ? name : "\(name)（已关闭）")
+        } footer: {
+            if !on { Text("这个方向现在关着，在键盘设置里打开。") }
+        }
+        .changed(w.wrappedValue.kind) { kind in
+            if kind == "command", w.wrappedValue.command.isEmpty { w.wrappedValue.command = swipeCommands().first ?? "" }
+        }
+    }
+}
+
+/// A scroll list's dialog: its items edited; 确定 keeps them (no 撤销), 恢复默认 puts the built-in ones back.
+private struct ScrollDialog: View {
+    let editor: SwipeEditor
+    let row: ScrollRow
+    let done: () -> Void
+    @State private var list: ListEditor
+    @State private var version = 0
+    @Environment(\.dismiss) private var dismiss
+
+    init(editor: SwipeEditor, row: ScrollRow, done: @escaping () -> Void) {
+        (self.editor, self.row, self.done) = (editor, row, done)
+        _list = State(initialValue: editor.scrollEditor(id: row.id))
+    }
+
+    var body: some View {
+        Pages {
+            Form {
+                Section {
+                    ItemsEditor(editor: list, long: false, asIs: row.keepsAsIs, version: $version)
+                    Menu("加命令…") {
+                        ForEach(scrollCommands(), id: \.self) { c in
+                            Button(SwipeKeysView.commandNames[c] ?? c) { _ = list.addCommand(key: c); version += 1 }
+                        }
+                    }
+                    Text("点一项选中，再用上面的按钮挪动、删除。").font(.caption).foregroundStyle(.secondary)
+                    if list.items().isEmpty { Text("至少留一项").font(.footnote) }
+                }
+                Section {
+                    Button("恢复默认", role: .destructive) {
+                        if editor.resetScroll(id: row.id) { Self.write(editor.settings().scroll) }
+                        dismiss()
+                        done()
+                    }
+                }
+            }
+            .navigationTitle(SwipeKeysView.scrollNames[row.id] ?? row.id)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("确定") {
+                        if editor.saveScroll(id: row.id, editor: list) {
+                            Self.write(editor.settings().scroll)
+                        }
+                        dismiss()
+                        done()
+                    }
+                    .disabled({ let _ = version; return list.items().isEmpty }())
+                    .accessibilityIdentifier("scrollOK")
+                }
+            }
+        }
+    }
+
+    static func write(_ scroll: String) {
+        Shared.settings?.set(scroll, forKey: "scroll_lists")
+    }
+}

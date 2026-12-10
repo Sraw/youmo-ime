@@ -159,7 +159,7 @@ struct RareCharsView: View {
             model.load()
         }
         .onDisappear { model.went("home") }
-        .navigationDestination(item: $opened) { RareGroupView(model: model, level: $0) }
+        .opening($opened) { RareGroupView(model: model, level: $0) }
     }
 
     private var home: some View {
@@ -248,10 +248,16 @@ private struct RareFoundView: View {
     @State private var found: RareFound?
 
     var body: some View {
-        shown.onChange(of: [query, model.page == nil ? "" : "loaded"], initial: true) {
-            found = try? model.page?.search(query: query)
+        let asked = [query, model.page == nil ? "" : "loaded"]
+        if #available(iOS 17, *) {
+            shown.onChange(of: asked, initial: true) { search() }
+        } else {
+            // the older onChange would search for the letters before the change
+            shown.task(id: asked) { search() }
         }
     }
+
+    private func search() { found = try? model.page?.search(query: query) }
 
     @ViewBuilder
     private var shown: some View {

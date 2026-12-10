@@ -49,6 +49,14 @@ export interface WordRow {
   table: string;
 }
 
+// libyoumo_ohos.so's EnglishWord: a word of 英文词库
+export interface EnglishRow {
+  text: string;
+  count: number;
+  neverCorrected: boolean;
+  added: boolean;
+}
+
 // a list imported, as Engine.importBatches lists it
 export interface ImportBatch {
   id: number;
@@ -58,7 +66,8 @@ export interface ImportBatch {
 }
 
 // one thing asked of the learning: op 'add' or 'block' a word (pinyin blank: the word's own), 'remove' rows of kind,
-// 'unlist' items of the list kind, or 'drop_import' a batch
+// 'unlist' items of the list kind, 'drop_import' a batch; 英文词库's 'add_english' or 'restore_english' the text,
+// 'forget_english' the english rows; 'reset_table' the table kind (恢复码表顺序)
 export interface WordOp {
   id: number;
   op: string;
@@ -68,6 +77,7 @@ export interface WordOp {
   rows: WordRow[];
   items?: ItemRow[];
   batch?: ImportBatch;
+  english?: EnglishRow[];
 }
 
 export class WordLists {
@@ -81,6 +91,7 @@ export class WordLists {
   demoted: ItemRow[] = [];
   tableBlocks: ItemRow[] = [];
   imports: ImportBatch[] = [];
+  english: EnglishRow[] = [];
 
   of(kind: string): WordRow[] {
     return kind === ADDED ? this.added : kind === LEARNED ? this.learned : this.blocked;
@@ -126,6 +137,7 @@ export function listsOf(json: string): WordLists {
     lists.demoted = Array.isArray(read.demoted) ? read.demoted : [];
     lists.tableBlocks = Array.isArray(read.tableBlocks) ? read.tableBlocks : [];
     lists.imports = Array.isArray(read.imports) ? read.imports : [];
+    lists.english = Array.isArray(read.english) ? read.english : [];
   }
   return lists;
 }
@@ -154,7 +166,8 @@ export function queued(ops: WordOp[], done: number, op: WordOp, now: number): Wo
   return left;
 }
 
-// what an op came to, as the keyboard writes it: 'put:<pinyin>', 'unknown', 'invalid', 'removed:<n>' or 'failed:<why>'
+// what an op came to, as the keyboard writes it: 'put:<pinyin>', 'unknown', 'invalid', 'not_english', 'removed:<n>',
+// 'done' or 'failed:<why>'
 export function resultSaid(result: string | undefined): string {
   if (result === undefined) {
     return '下次打开键盘时生效';
@@ -164,6 +177,9 @@ export function resultSaid(result: string | undefined): string {
   }
   if (result === 'invalid') {
     return '拼音和词对不上：每个字一个音节';
+  }
+  if (result === 'not_english') {
+    return '只能是字母，中间可以有撇号或连字符';
   }
   if (result.startsWith('failed:')) {
     return `没做成：${result.substring(7)}`;
@@ -180,7 +196,8 @@ export function opsMissed(ops: WordOp[], done: number, results: string): string[
     const why = o.id <= done && result !== undefined ? resultSaid(result) : '';
     if (why.length > 0) {
       const words = o.op === 'remove' && Array.isArray(o.rows) ? o.rows.map((r: WordRow) => r.text).join('、') :
-        o.op === 'unlist' && Array.isArray(o.items) ? o.items.map((r: ItemRow) => r.text).join('、') : o.text;
+        o.op === 'unlist' && Array.isArray(o.items) ? o.items.map((r: ItemRow) => r.text).join('、') :
+        o.op === 'forget_english' && Array.isArray(o.english) ? o.english.map((r: EnglishRow) => r.text).join('、') : o.text;
       out.push(`「${words}」${why}`);
     }
   }
@@ -246,6 +263,22 @@ function searchKey(s: string): string {
   return s.trim().toLowerCase().replace(/[\s']/g, '');
 }
 
+// EnglishWords' detail: whether it is still corrected first (an added word may never have been typed)
+export function englishDetail(w: EnglishRow): string {
+  return w.neverCorrected ? '不再自动改' : `打过 ${Math.max(1, Math.round(w.count))} 次`;
+}
+
+// searchWords over 英文词库: don't as dont, those starting with it first
+export function englishFound(rows: EnglishRow[], query: string): EnglishRow[] {
+  const q = searchKey(query);
+  if (q.length === 0) {
+    return rows;
+  }
+  const starting = rows.filter((w: EnglishRow) => searchKey(w.text).startsWith(q));
+  const within = rows.filter((w: EnglishRow) => !searchKey(w.text).startsWith(q) && searchKey(w.text).includes(q));
+  return starting.concat(within);
+}
+
 // Android's searchWords: the text or the pinyin read as a key is, those starting with it first
 export function wordsFound(rows: WordRow[], query: string): WordRow[] {
   const q = searchKey(query);
@@ -282,6 +315,11 @@ export interface WordDoors {
   removeItems(list: string, items: ItemRow[]): number;
   importBatches(): ImportBatch[];
   dropImport(batch: ImportBatch): number;
+  englishWords(): EnglishRow[];
+  addEnglishWord(text: string): boolean;
+  forgetEnglishWords(texts: string[]): void;
+  restoreEnglishCorrection(texts: string[]): void;
+  resetTableOrder(im: string): boolean;
 }
 
 export interface WordPut {
@@ -307,6 +345,21 @@ function opDone(doors: WordDoors, op: WordOp): string {
     }
     if (op.op === 'drop_import' && op.batch !== undefined) {
       return `removed:${doors.dropImport(op.batch)}`;
+    }
+    if (op.op === 'add_english') {
+      return doors.addEnglishWord(op.text) ? 'put:' : 'not_english';
+    }
+    if (op.op === 'forget_english') {
+      const texts = (op.english ?? []).map((w: EnglishRow) => w.text);
+      doors.forgetEnglishWords(texts);
+      return `removed:${texts.length}`;
+    }
+    if (op.op === 'restore_english') {
+      doors.restoreEnglishCorrection([op.text]);
+      return 'done';
+    }
+    if (op.op === 'reset_table') {
+      return doors.resetTableOrder(op.kind) ? 'done' : 'failed:not reset';
     }
     if (op.op !== 'add' && op.op !== 'block') {
       return `failed:unknown op ${op.op}`;
@@ -367,6 +420,7 @@ function listed(doors: WordDoors, now: number): WordLists {
   lists.demoted = doors.listItems(DEMOTED);
   lists.tableBlocks = doors.listItems(TABLE_BLOCKS);
   lists.imports = doors.importBatches();
+  lists.english = doors.englishWords();
   return lists;
 }
 

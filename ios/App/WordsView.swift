@@ -41,6 +41,7 @@ enum LearnedWords {
                     defer { use.finish() }
                     Shared.wantStore()
                     guard let store = Shared.learningDir() else { throw TypingError.Failed(message: "App Group 不可用") }
+                    AddressBackups.register(learning: store)
                     let engine: Keyboard
                     do {
                         engine = try Keyboard.onStore(data: pack.path, userDir: store.path, offsetMs: Shared.offsetMs,

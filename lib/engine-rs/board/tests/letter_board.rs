@@ -275,3 +275,26 @@ fn a_typing_key_is_filed_by_what_its_session_reads() {
     assert_eq!(of(Layout::ZhuyinFull, face("action:tone-3", "ˇ", "")), None);
     assert_eq!(of(Layout::ZhuyinNine, face("action:zhuyin", "ㄅㄉㄚ", "")), Some(0xF880 + 37));
 }
+
+#[test]
+fn the_nine_keys_type_the_users_letters_and_a_key_left_with_none_its_digit() {
+    use youmo_engine::pinyin::NineKeyLetters;
+    let mine = NineKeyLetters::parse("abcd,ef,ghi,jkl,mno,pqrs,tuv,wxyz");
+    let mut b = board(Layout::EnglishNine, false, 0);
+    b.set_nine_letters(&mine);
+    let two = |time| (Face { send: "2", ..Face::default() }, Now { time, ..Now::default() });
+    for (t, letter) in [(0, "a"), (10, "b"), (20, "c"), (30, "d")] {
+        let (face, now) = two(t);
+        let Some(Sent::Commit { text, .. }) = b.press(face, None, now) else { panic!("a letter") };
+        assert_eq!(text, letter);
+    }
+    let none = NineKeyLetters::parse(",abcdef,ghi,jkl,mno,pqrs,tuv,wxyz");
+    b.set_nine_letters(&none);
+    let (face, now) = two(5000);
+    assert_eq!(b.press(face, None, now), Some(Sent::Key('2')));
+    // pinyin's alike; 14 keys keep their own
+    let mut p = board(Layout::PinyinNine, false, 0);
+    p.set_nine_letters(&none);
+    assert_eq!(p.press(face, None, Now { time: 0, ..Now::default() }), Some(Sent::Key('2')));
+    assert_eq!(NineKeyLetters::parse("abc,def"), *NineKeyLetters::standard(), "not eight keys: a phone's");
+}

@@ -12,12 +12,13 @@ import {
   EXPORT_ASKED, EXPORT_KEPT, Exported, exportFailed, exportRemakes, exportUnsaved, IMPORT_ASKED, ImportAsk, ImportCounts, Imports, importStatus
 } from '../main/ets/common/WordFiles';
 import {
-  ADDED, ImportBatch, ItemRow, listsOf, opsOf, queued, WORD_OPS, WordPut, WordRow, WORDS_ASKED
+  ADDED, EnglishRow, ImportBatch, ItemRow, listsOf, opsOf, queued, WORD_OPS, WordPut, WordRow, WORDS_ASKED
 } from '../main/ets/common/Words';
 import { Disk, Process } from './Settings.test';
+import { answerOf, askedAgain, askOf, AUTO_BACKUP, BACKUP_ASK, KeptList, KeptRestored, RESTORE } from '../main/ets/common/KeptBackups';
 
-const APP = 'group.youmo/settings';
-const IME = 'group.youmo/settings-ime';
+const APP = 'group.1516753898738609155/settings';
+const IME = 'group.1516753898738609155/settings-ime';
 
 // an engine as it opens, the habits on; what is done to the learning is noted in [did]
 class Doors implements SettleDoors {
@@ -110,6 +111,48 @@ class Doors implements SettleDoors {
   importPrepared(from: string, name: string, words: number | undefined): ImportCounts {
     this.did.push('import');
     return { outcome: this.outcome, imported: 1, added: 0, blocked: 0, unread: 0 };
+  }
+
+  autoBackup: boolean | undefined = undefined;
+
+  setAutoBackup(on: boolean): void {
+    this.autoBackup = on;
+  }
+
+  keptBackups(): KeptList {
+    return { backups: [{ name: 'b1', time: 1, day: 7, own: true }], canRevert: this.did.includes('restore b1'), revertTime: null };
+  }
+
+  restoreKept(name: string): KeptRestored {
+    this.did.push(`restore ${name}`);
+    return { outcome: 'restored', dropped: 0 };
+  }
+
+  deleteBackup(name: string): void {
+    this.did.push(`delete ${name}`);
+  }
+
+  revertRestore(): KeptRestored {
+    this.did.push('revert');
+    return { outcome: 'restored', dropped: 0 };
+  }
+
+  englishWords(): EnglishRow[] {
+    return [];
+  }
+
+  addEnglishWord(text: string): boolean {
+    return true;
+  }
+
+  forgetEnglishWords(texts: string[]): void {
+  }
+
+  restoreEnglishCorrection(texts: string[]): void {
+  }
+
+  resetTableOrder(im: string): boolean {
+    return true;
   }
 }
 
@@ -220,6 +263,27 @@ function written(): Promise<void> {
 
 export default function settleTest() {
   describe('Settler', () => {
+    it('backups_are_restored_once_and_listed_with_the_auto_switch_told', 0, async () => {
+      const p = new Phone();
+      p.app.put(AUTO_BACKUP, false);
+      const s = p.app.read();
+      p.app.put(BACKUP_ASK, askedAgain(askOf(s.backupAsk), answerOf(s.backupAnswer), { id: 0, op: RESTORE, name: 'b1' }, Date.now()));
+      const k = p.keyboard();
+      k.field();
+      await written();
+      expect(k.doors.autoBackup).assertFalse();
+      expect(p.did.join()).assertEqual('restore b1,typed dropped');
+      const answer = answerOf(p.app.read().backupAnswer);
+      expect(answer.backups.length).assertEqual(1);
+      expect(answer.canRevert).assertTrue();
+      // the words listed again after it
+      expect(p.listed()).assertEqual('restore b1,typed dropped');
+      // a later field, or another keyboard, does not do it again
+      k.field();
+      p.keyboard().field();
+      await written();
+      expect(p.did.filter((d: string) => d === 'restore b1').length).assertEqual(1);
+    });
     it('the_habits_are_off_though_the_phrases_file_does_not_read', 0, () => {
       const p = new Phone();
       p.app.put(PHRASES, 'dz,1=北京');

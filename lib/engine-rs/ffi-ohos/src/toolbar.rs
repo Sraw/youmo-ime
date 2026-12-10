@@ -58,7 +58,7 @@ pub fn toolbar_stored(items: Vec<BarItem>) -> String {
 }
 
 #[napi(catch_unwind)]
-pub fn toolbar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32) -> BarSlots {
+pub fn toolbar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32, reserved: Option<i32>) -> BarSlots {
     let mut c = ToolbarConfig::parse(&stored);
     c.toolbar.iter_mut().chain(&mut c.pinned).for_each(|i| i.shown &= works.iter().any(|w| w == i.button.key()));
     let situation = Situation {
@@ -73,7 +73,8 @@ pub fn toolbar_slots(stored: String, works: Vec<String>, row: i32, preferred: i3
         number_row: false,
     };
     let layout = c.layout(&situation);
-    let s = layout.slots(row, preferred, 0);
+    // `reserved`: cells a pet sunk into the bar's end takes
+    let s = layout.slots(row, preferred, reserved.unwrap_or(0));
     let told = |b: Vec<Button>| b.into_iter().map(BarButton::from).collect();
     BarSlots {
         cell: s.cell_px as f64,
@@ -87,7 +88,7 @@ pub fn toolbar_slots(stored: String, works: Vec<String>, row: i32, preferred: i3
 /// Whether the toolbar is open: as the user left it.
 #[napi]
 #[derive(Default)]
-pub struct BarFold(IdleBar);
+pub struct BarFold(pub(crate) IdleBar);
 
 #[napi]
 impl BarFold {
@@ -102,9 +103,10 @@ impl BarFold {
         self.0.shown() == Display::Toolbar
     }
 
+    /// `now`: uptime ms, which a clip's hint is timed by
     #[napi]
-    pub fn menu_tapped(&mut self) {
-        self.0.menu_tapped(0);
+    pub fn menu_tapped(&mut self, now: Option<i64>) {
+        self.0.menu_tapped(now.unwrap_or(0));
     }
 
     /// A password field opens the toolbar for its number row's button alone, which this keyboard has not: told as any.

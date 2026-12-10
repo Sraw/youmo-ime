@@ -10,6 +10,8 @@ macro_rules! object {
     };
 }
 
+pub mod addresses;
+pub mod clear_urls;
 pub mod clips;
 pub mod confs;
 pub mod files;

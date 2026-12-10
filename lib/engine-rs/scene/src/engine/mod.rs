@@ -5,6 +5,7 @@ pub mod drawn;
 pub mod env;
 pub mod expand;
 pub mod faces;
+pub mod key_style_choice;
 pub mod mark_content;
 pub mod measure;
 pub mod pads;

@@ -436,3 +436,24 @@ fn batches_sharing_a_word_leave_the_record_together() {
     let log = youmo_engine::learn::log::replay(&fs::read(user.join("learn.log")).unwrap());
     assert_eq!((log.imports.size, log.imports.batches().len()), (0, 0));
 }
+
+#[test]
+fn clearing_the_last_hour_forgets_a_pick_made_in_it() {
+    let (p, user) = (pack("clear-recent"), scratch("clear-recent-files").join("user"));
+    let mut t = Typist::open(&p, Some(&user), ZONE, NOW).unwrap();
+    let was = 4;
+    let word = typed(&mut t, "ni").candidates[was].clone();
+    let at = |t: &mut Typist| {
+        t.reset().unwrap();
+        let r = typed(t, "ni").candidates.iter().position(|c| *c == word);
+        t.reset().unwrap();
+        r
+    };
+    t.reset().unwrap();
+    typed(&mut t, "ni");
+    t.pick(was as i32, &word, true).unwrap();
+    assert!(at(&mut t).is_some_and(|i| i < was), "learned");
+    assert_eq!(t.clear_recent("Hour"), Ok(true));
+    assert_eq!(at(&mut t), Some(was), "forgotten");
+    assert!(t.clear_recent("Week").is_err());
+}

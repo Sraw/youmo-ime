@@ -127,6 +127,13 @@ impl LetterBoard {
         Some((board, refused))
     }
 
+    /// The nine keys' letters of `t9_letters` (pinyin's and English's; the others keep their own).
+    pub fn set_nine_letters(&mut self, letters: &NineKeyLetters) {
+        if matches!(self.kind, Layout::PinyinNine | Layout::EnglishNine) {
+            self.letters = letters.clone();
+        }
+    }
+
     fn grouped(&self) -> bool {
         matches!(self.kind, Layout::Pinyin14 | Layout::Pinyin18 | Layout::Shuangpin14 | Layout::Shuangpin18)
     }
@@ -296,7 +303,8 @@ impl LetterBoard {
                 })
             }
             _ => {
-                if !('2'..='9').contains(&digit) {
+                // a key the user left with no letters (t9_letters) ends the input as 0 does
+                if !('2'..='9').contains(&digit) || self.letters.letters(digit as u16).is_empty() {
                     self.tap.reset();
                     // a digit sent as itself would pick its numbered candidate
                     return if now.composing {
@@ -315,7 +323,7 @@ impl LetterBoard {
     }
 
     fn english(&mut self, digit: char, now: Now) -> Option<Sent> {
-        if !('2'..='9').contains(&digit) {
+        if !('2'..='9').contains(&digit) || self.letters.letters(digit as u16).is_empty() {
             self.tap.reset();
             return Some(Sent::Key(if digit == '1' { '\'' } else { digit }));
         }

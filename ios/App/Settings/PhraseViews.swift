@@ -171,7 +171,7 @@ private struct PhraseEditor: View {
         EditSheet(title: isNew ? "添加" : "编辑", problem: problem, done: save) {
             Section("输入码") {
                 TextField("只用字母", text: $phrase.key).plainTyping().accessibilityIdentifier("phraseKey")
-                    .onChange(of: phrase.key) { _, typed in phrase.key = PhraseEdits.key(typed) }
+                    .changed(phrase.key) { typed in phrase.key = PhraseEdits.key(typed) }
             }
             Section("候选位置") {
                 Stepper("第 \(abs(phrase.order)) 位", value: Binding(get: { Int(abs(phrase.order)) }, set: {
@@ -179,7 +179,7 @@ private struct PhraseEditor: View {
                 }), in: 1...99)
             }
             Section("短语") {
-                TextField("短语", text: $phrase.value, axis: .vertical).accessibilityIdentifier("phraseValue")
+                GrowingField("短语", text: $phrase.value).accessibilityIdentifier("phraseValue")
             }
         }
     }
@@ -372,7 +372,7 @@ private struct CommonWordEditor: View {
                 TextField("拼音", text: $pinyin).plainTyping().accessibilityIdentifier("commonPinyin")
             }
             Section("替换项，一行一个，按这个顺序排在最前") {
-                TextField("替换项", text: $replacements, axis: .vertical).accessibilityIdentifier("commonReplacements")
+                GrowingField("替换项", text: $replacements).accessibilityIdentifier("commonReplacements")
             }
         }
     }

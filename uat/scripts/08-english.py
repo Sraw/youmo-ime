@@ -3,7 +3,8 @@
 
 import time
 
-from uat import block_candidate, case, check, choose, gear, glide_on, keys_at
+import uat
+from uat import Blocked, block_candidate, case, check, choose, gear, glide_on, keys_at
 
 
 def en_settings(d):
@@ -34,6 +35,43 @@ def en37(d):
     d.space()
     d.expect_field("ok ")
     return f"App 收到「{told}」"
+
+
+def harmony_web(d):
+    """the UAT build's web page with its one plain field, tapped: the keyboard up; gives the field's text, | at the cursor"""
+    b = uat.HARMONY_BUNDLE
+    d.hdc.sh(f"hilog -r; aa force-stop {b}; aa start -a EntryAbility -b {b} --ps uat web")
+    time.sleep(4)
+    web = d._node("uat-web")
+    if not web:
+        raise Blocked("这个鸿蒙包没有网页框页（要 UAT=1 的包）")
+    d._click(*uat._middle(web["bounds"]))
+    end = time.time() + 15
+    d._keys = d._key_places()
+    while "4" not in d._keys and time.time() < end:
+        time.sleep(0.5)
+        d._keys = d._key_places()
+        # the keyboard comes back in pinyin, its English the nine keys chosen
+        if "space" in d._keys and "4" not in d._keys:
+            d.press("lang", after=1.5)
+            d._keys = d._key_places()
+    if "4" not in d._keys:
+        raise Blocked(f"网页框里没出九键：{sorted(d._keys)[:8]}")
+    return lambda: ([l.split("youmo-web: ", 1)[1].rstrip() for l in d.hdc.sh("hilog -x -D 0x5971 | grep 'youmo-web: '")
+                     .splitlines() if "youmo-web: " in l] or [None])[-1]
+
+
+@case("EN-39", base="B0-英文", mutates=True, platforms="harmony", needs="harmony:UAT 包的网页框")
+def en39(d):
+    d.choose_keyboard("english", "九键")
+    shown = harmony_web(d)
+    for _ in range(3):
+        d.burst(["4", "6", "6", "3", "space"])
+        time.sleep(1.5)
+    t = shown()
+    d.shot("ime", "网页框里快打三遍 4663 空格")
+    check(t == "good good good |", f"网页框里是「{t}」")
+    return f"网页框里是「{t}」"
 
 
 @case("EN-38", base="B0-英文", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
@@ -75,7 +113,7 @@ def en19(d):
     return f"「{t1}」「{t2}」「{t3}」「{t4}」「{t5}」"
 
 
-@case("EN-27", base="B0-英文", mutates=True)
+@case("EN-27", base="B0-英文", mutates=True, platforms="android,ios,harmony")
 def en27(d):
     d.type("th")
     c = d.cands()

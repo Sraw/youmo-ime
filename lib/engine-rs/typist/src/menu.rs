@@ -245,6 +245,32 @@ impl Typist {
         Ok(lines.unwrap_or_default().into_iter().map(|l| self.numbered(l)).collect())
     }
 
+    /// A hardware keyboard's Shift+Delete: the page's highlighted candidate deleted or what it learned forgotten, as its
+    /// menu's line does (Android's `forgetHighlighted`). None where none is highlighted or it has no such line.
+    pub fn forget_highlighted(&mut self, learning: bool) -> Result<Option<MenuDone>, String> {
+        let shown = self.shown_now();
+        let index = shown.page_cursor;
+        let Some(text) = usize::try_from(index).ok().and_then(|i| shown.candidates.get(i)) else { return Ok(None) };
+        if !learning || shown.quick_phrase {
+            return Ok(None);
+        }
+        let text = u16s(text);
+        let (result, _) = self.learn(on_candidate(RsCandidateAct::Menu, index, &text, true))?;
+        let RsLearningResult::Menu { menu } = result else { return Ok(None) };
+        let Some(Act::Learn(op, done)) =
+            candidate_menu::forget(&LearningResult::Menu(menu_of(menu)), index, &text, true)
+        else {
+            return Ok(None);
+        };
+        let Some(op) = op_of(&op) else { return Ok(None) };
+        let (result, reply) = self.learn(op)?;
+        let said = say(&done);
+        Ok(Some(match result {
+            RsLearningResult::Done { undo } => MenuDone { reply, said, undo, copy: None },
+            _ => MenuDone { reply, said: say(&Said { key: NOT_DONE, ..Said::default() }), undo: NO_UNDO, copy: None },
+        }))
+    }
+
     fn numbered(&mut self, line: Line) -> MenuLine {
         let (id, label, enabled) = (self.menu.first + self.menu.acts.len() as i32, say(&line.label), line.enabled);
         self.menu.acts.push(line.act);

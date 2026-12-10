@@ -1,11 +1,12 @@
 import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router as routing, window } from '@kit.ArkUI';
+import { shareClip } from '../common/ClipShare';
 import { HOME_PAGE, KEYBOARD_PAGES } from '../common/InputMethods';
 import { PanelAsk, takesPlace, TopPage } from '../common/QuickPhrases';
 import { Restores } from '../common/Restores';
 import { SettingsStore, Writer } from '../common/Settings';
-import { asksUat, uatDo, uatTurn } from './UatReset';
+import { asksUat, uatDo, uatPage, uatTurn } from './UatReset';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -17,6 +18,7 @@ export default class EntryAbility extends UIAbility {
   private params: PanelAsk = new PanelAsk(undefined, undefined);
   // started to clear or set the data (UatReset), with no page: one would hold the settings as they were and write them back
   private resetting: boolean = false;
+  private first: string = 'pages/Index';
 
   // the data directory found (only asynchronously) before a page reads the phrases
   onCreate(want: Want, _launch: AbilityConstant.LaunchParam): void {
@@ -28,6 +30,7 @@ export default class EntryAbility extends UIAbility {
         .finally(() => this.context.terminateSelf());
       return;
     }
+    this.first = uatPage(want, this.first);
     this.asked(want);
     SettingsStore.of(this.context, Writer.APP).migrate()
       .catch((e: Error) => hilog.error(DOMAIN, TAG, 'settings: move: %{public}s', e.message));
@@ -43,7 +46,11 @@ export default class EntryAbility extends UIAbility {
   private asked(want: Want): void {
     const page = want.parameters?.['page'];
     this.page = KEYBOARD_PAGES.find((p: string) => p === page) ?? '';
-    this.params = new PanelAsk(want.parameters?.['clip'], want.parameters?.['add']);
+    this.params = new PanelAsk(want.parameters?.['clip'], want.parameters?.['add'], want.parameters?.['scroll']);
+    const share = want.parameters?.['share'];
+    if (typeof share === 'number') {
+      shareClip(this.context, share);
+    }
   }
 
   private openPage(): void {
@@ -58,7 +65,7 @@ export default class EntryAbility extends UIAbility {
       const router = ui.getRouter();
       const top = router.getState().path + router.getState().name;
       const ask = this.params;
-      if (ask.clip !== undefined || ask.add) {
+      if (ask.clip !== undefined || ask.add || ask.scroll !== undefined) {
         const to: routing.RouterOptions = { url: page, params: ask };
         (takesPlace(top, TopPage.changed()) ? router.replaceUrl(to) : router.pushUrl(to)).catch((e: Error) => {
           hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message);
@@ -82,7 +89,7 @@ export default class EntryAbility extends UIAbility {
     if (this.resetting) {
       return;
     }
-    windowStage.loadContent('pages/Index', (err) => {
+    windowStage.loadContent(this.first, (err) => {
       if (err.code) {
         hilog.error(DOMAIN, TAG, 'page: %{public}s', JSON.stringify(err));
         return;

@@ -1,15 +1,22 @@
 // 选键盘 in the keyboard writes the keys the app's settings write (Android's KeyboardPicker, AppPrefs' keys), each process
 // into its own file: the keyboard's picks stand while the app has not written these keys since, by the app's generation
 // of them the keyboard saw as it picked; the app, writing one, first takes the keyboard's that stand into its own file.
+// The keyboard's 键盘样式 and floating place go the same way, so a backup carries them as Android's does.
 // No engine's library, so unit tests load it.
 import { preferences } from '@kit.ArkData';
 import { ENGLISH_KEYBOARD, ENGLISH_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT, SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT } from './Layouts';
+import { STYLE_KEYS } from './StyleSettings';
+import { PET_SPOTS } from './FxSettings';
 
 type Get = (key: string, fallback: preferences.ValueType) => preferences.ValueType;
 type Put = [string, preferences.ValueType];
 
+// the bar's 单词提示 and ⋯'s 不用我的输入习惯 are written the same way (InputMethods' storedAs, Settings' USE_HABITS)
+export const BAR_KEYS: string[] = ['engine/EnglishSuggest', 'learning.use_habits'];
+// a scroll column's long press menu writes its list the same way (Settings' SCROLL_LISTS)
+export const COLUMN_KEYS: string[] = ['scroll_lists'];
 export const KEYBOARD_KEYS: string[] = [PINYIN_KEYBOARD, PINYIN_LAYOUT, SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, ENGLISH_KEYBOARD,
-  ENGLISH_LAYOUT];
+  ENGLISH_LAYOUT, PET_SPOTS].concat(BAR_KEYS, COLUMN_KEYS, STYLE_KEYS);
 // the app's, moved on as it writes any of them
 export const KEYBOARDS_GEN = 'keyboards_gen';
 // the keyboard's: the app's generation as it picked

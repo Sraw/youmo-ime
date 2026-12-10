@@ -1,7 +1,8 @@
 """uat/05-toolbar.md. The .md is the source of truth; each function follows its case's 前提/操作/预期."""
+import re
 import time
 
-from uat import BAR_BOTTOM, TESTBED, Blocked, _layout_nodes, _layout_texts, _middle, case, check, open_host, open_url, script
+from uat import BAR_BOTTOM, TESTBED, Blocked, _layout_nodes, _layout_text, _layout_texts, _middle, case, check, open_host, open_url, script, wait_for
 
 LONG = "今天天气很好，我们一起去公园散步吧。"
 
@@ -761,15 +762,24 @@ def tb93(d):
     d._tap_node("clip-split-commit")
     d.expect_field("hello worldworld")
     d.bar("clipboard")
-    harmony_clip_act(d, "Delete")
-    # one reading for both: the line goes after a few seconds
-    layout = d.hdc.layout()
-    said = (d._node("said", layout) or {}).get("text")
-    undo = d._node("undo-act", layout)
+    # the line goes 3 s after 删除 and a reading of the screen takes 0.6 s or more under load: no pause after the
+    # tap, 撤销 tapped from the first reading that has it
+    d.hold_node("clip-0")
+    delete = d._node("clip-act-Delete")
+    check(delete, "长按菜单里没有「删除」")
+    d._click(*_middle(delete["bounds"]))
+    tapped, said, undo = time.time(), None, None
+    while not undo and time.time() - tapped < 2.5:
+        layout = d.hdc.layout()
+        said = (d._node("said", layout) or {}).get("text")
+        undo = d._node("undo-act", layout)
     check(undo, f"删除后没有「撤销」，说「{said}」")
     d._click(*_middle(undo["bounds"]))
-    time.sleep(0.6)
-    check(said == "已删除 1 项" and d._node("clip-0"), f"说「{said}」，撤销后没回来")
+    late = time.time() - tapped
+    back = wait_for(lambda: d._node("clip-0"), 3)
+    if not back and late > 3:
+        raise Blocked(f"撤销点晚了：删除后 {late:.1f} s 才点，提示条只留 3 s")
+    check(said == "已删除 1 项" and back, f"说「{said}」，撤销后没回来")
     d._tap_node("clip-clear")
     d._tap_node("clip-clear-ok")
     check(d._node("clip-empty"), "清空后还有")
@@ -817,6 +827,137 @@ def tb96(d):
     d.shot("kb", "网址框里切词")
     check(d._node("clip-piece-1") and not d._node("clip-piece-2"), f"切成了 {pieces}")
     return f"搜索「{hit}」，切成两块"
+
+
+
+@case("TB-315", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD)
+def tb315(d):
+    link, clean = "https://www.google.com/search?q=youmo&utm_source=x", "https://www.google.com/search?q=youmo"
+    harmony_clip(d, link)
+    d.bar("clipboard")
+    d._tap_node("clip-paste")
+    d.expect_field(link, msg="粘贴上屏的不是原样：「{got}」")
+    d.bar("clipboard")
+    kept = (d._node("clip-0") or {}).get("text", "")
+    check(kept == clean, f"「最近」记的是「{kept}」")
+    harmony_clip_act(d, "Split")
+    layout = d.hdc.layout()
+    pieces = [d._node(f"clip-piece-{i}", layout) for i in range(3)]
+    check(all(pieces), f"切词不到三块：{pieces}")
+    (x1, y1), (x2, y2) = _middle(pieces[0]["bounds"]), _middle(pieces[2]["bounds"])
+    check(abs(y1 - y2) < 20, "前三块不在一行")
+    d.hdc.sh(f"uitest uiInput swipe {x1} {y1} {x2} {y2} 400")
+    time.sleep(0.6)
+    d.shot("kb", "从第一块滑到第三块")
+    texts = "".join(p["text"] for p in pieces)
+    d._tap_node("clip-split-commit")
+    d.expect_field(link + texts, msg=f"滑选上屏后框里是「{{got}}」，不是原样加「{texts}」")
+    d.bar("clipboard")
+    d.hold_node("clip-0")
+    check(d._node("clip-act-Share"), "长按菜单里没有「分享」")
+    d._tap_node("clip-act-Share")
+    time.sleep(3)
+    d.shot("all", "系统分享面板")
+    d.hdc.sh("uitest uiInput keyEvent Back")
+    time.sleep(1)
+    d.back_to_field()
+    d.bar("clipboard")
+    card = d._node("clip-0")
+    x, y = _middle(card["bounds"])
+    right = int(re.findall(r"-?\d+", card["bounds"])[2])
+    d.hdc.sh(f"uitest uiInput swipe {right - 30} {y} 10 {y} 600")
+    time.sleep(0.4)
+    layout = d.hdc.layout()
+    said = (d._node("said", layout) or {}).get("text")
+    d.shot("kb", "左滑删掉第一条")
+    check(said == "已删除 1 项", f"左滑后说「{said}」，第一条{'还在' if d._node('clip-0', layout) else '没了'}，卡片 {card['bounds']}")
+    return f"记成「{kept}」，滑选「{texts}」，分享、左滑删除"
+
+
+HARMONY_PASTEBOARD = "harmony:鸿蒙允许读取剪贴板（声明 READ_PASTEBOARD 的包）"
+
+
+def harmony_grant_pasteboard(d):
+    """设置 → 剪贴板, READ_PASTEBOARD allowed in the system's dialog (the page asks the first time, its yellow line later)"""
+    d.app_page("clipboard")
+
+    def allow():
+        end = time.time() + 6
+        while time.time() < end:
+            layout = d.hdc.layout()
+            # the emulator may be in English; 始终允许 rather than 仅本次允许, which lasts till the app stops
+            button = next(filter(None, (_layout_text(layout, t) for t in ("始终允许", "Allow all the time", "允许", "Allow"))), None)
+            if button:
+                d._click(*_middle(button["bounds"]))
+                time.sleep(1.5)
+                return True
+            time.sleep(0.5)
+        return False
+
+    d.shot("all", "剪贴板设置页，问允许读取剪贴板")
+    if not allow() and (line := d._node("clipboard-grant")):
+        if "不能申请" in line.get("text", ""):
+            raise Blocked("这个包没声明 READ_PASTEBOARD（PASTEBOARD=1 编、用带这项权限的 AGC 调试 profile 签名）")
+        d._tap_node("clipboard-grant")
+        d.shot("all", "点了黄色那行")
+        if not allow():
+            raise Blocked(f"没找到系统的「允许」，屏上是 {[t for t in _layout_texts(d.hdc.layout()) if t][:30]}")
+    check(not d._node("clipboard-grant"), f"允许后还说「{(d._node('clipboard-grant') or {}).get('text')}」")
+    d.back_to_field()
+
+
+@case("TB-340", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PASTEBOARD)
+def tb340(d):
+    harmony_grant_pasteboard(d)
+    harmony_clip(d, "copied by youmo")
+    hint = d._await("bar-clip", "候选栏的剪贴板提示", 5)
+    d.shot("kb", "候选栏的剪贴板提示")
+    check("copied by youmo" in str(hint), f"提示是 {hint}")
+    d._tap_node("bar-clip")
+    d.expect_field("copied by youmo")
+    check(not d._node("bar-clip"), "点了提示还在")
+    d.bar("clipboard")
+    kept = (d._node("clip-0") or {}).get("text", "")
+    check(kept == "copied by youmo", f"「最近」第一条是「{kept}」")
+    return "键盘弹出时记下、候选栏提示，点了上屏"
+
+
+@case("TB-341", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PASTEBOARD)
+def tb341(d):
+    harmony_grant_pasteboard(d)
+    harmony_clip(d, "while shown")
+    d._await("bar-clip", "复制后候选栏的剪贴板提示", 5)
+    d.hold_node("bar-clip")
+    piece = d._await("clip-piece-0", "长按提示打开的切词", 5)
+    d.shot("kb", "长按提示的切词")
+    check(piece.get("text") in ("while", "while shown", "w"), f"切词第一块是「{piece.get('text')}」")
+    d._tap_node("clip-split-back")
+    d._tap_node("clip-back")
+    harmony_clip(d, "while shown")
+    d._await("bar-clip", "再复制后的提示", 5)
+    time.sleep(31)
+    check(not d._node("bar-clip"), "31 秒后提示还在")
+    return f"长按切词第一块「{piece.get('text')}」，31 秒后提示消失"
+
+
+@case("TB-342", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PASTEBOARD)
+def tb342(d):
+    harmony_grant_pasteboard(d)
+    d.app_page("clipboard")
+    d._tap_node("clipboard-clipboard_enable")
+    d.back_to_field()
+    harmony_clip(d, "not read")
+    time.sleep(2)
+    check(not d._node("bar-clip"), "关着时候选栏有剪贴板提示")
+    d.bar("clipboard")
+    check(d._node("clip-enable"), "关着时面板没说要开启")
+    d.app_page("clipboard")
+    d._tap_node("clipboard-clipboard_enable")
+    d.back_to_field()
+    check(not d._node("bar-clip"), "打开后补了关着时复制的提示")
+    d.bar("clipboard")
+    check(d._node("clip-empty"), f"打开后「最近」有「{(d._node('clip-0') or {}).get('text')}」")
+    return "关着时不读，打开后也不补记"
 
 
 @case("TB-95", platforms="harmony", needs="harmony:画的工具栏")
@@ -1068,3 +1209,436 @@ def tb127(d):
 
 
 case("TB-110", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testToolbar")(lambda d: None)
+
+
+@case("TB-301", mutates=True, platforms="harmony", needs="harmony:鸿蒙的简繁")
+def tb301(d):
+    punct, width = _more_cell(d, "punctuation"), _more_cell(d, "full_width")
+    check("中文标点" in punct and "半角" in width, f"⋯ 里两格是「{punct}」「{width}」")
+    d._tap_node("more-punctuation")
+    time.sleep(0.6)
+    after = _more_cell(d, "punctuation")
+    check("英文标点" in after, f"点后那一格是「{after}」")
+    d._tap_node("bar-more")
+    d.type(",")
+    typed = d.field_text()
+    d.restart("text")
+    d.type(",")
+    kept, cell = d.field_text(), _more_cell(d, "punctuation")
+    check(typed == "," and kept == "," and "英文标点" in cell, f"英文标点打出「{typed}」，重开后「{kept}」，那一格「{cell}」")
+    d._tap_node("more-full_width")
+    time.sleep(0.6)
+    wide = _more_cell(d, "full_width")
+    d._tap_node("bar-more")
+    d.type(".")
+    dot = d.field_text()
+    _more_cell(d, "full_width")
+    d._tap_node("more-full_width")
+    time.sleep(0.6)
+    d._tap_node("more-punctuation")
+    check("全角" in wide and dot == ",．", f"那一格「{wide}」，句号键后框里「{dot}」")
+    return f"「{typed}」→ 重开「{kept}」，全角「{dot}」"
+
+
+@case("TB-302", mutates="learn", platforms="harmony", needs="harmony:鸿蒙的简繁")
+def tb302(d):
+    d.press("numbers", after=1)
+    d._keys = None
+    d.type("12")
+    d._tap_node("side--")
+    d.type("3=", after=0.8)
+    shown = "".join(_texts(d.hdc.layout(), "bar-sum"))
+    check(shown == "= 9", f"栏上是「{shown}」，框里「{d.field_text()}」")
+    d._tap_node("bar-sum")
+    time.sleep(0.6)
+    check(d.field_text() == "12-3=9" and not d._node("bar-sum"), f"点后框里「{d.field_text()}」")
+    return f"栏上「{shown}」，框里「{d.field_text()}」"
+
+
+def _bar_button(d, key):
+    """the toolbar's button of key tapped, or its cell in ⋯ where the bar has no room for it"""
+    if not d._node(f"bar-{key}") and d._node("bar-menu"):
+        d._tap_node("bar-menu")
+        time.sleep(0.4)
+    if d._node(f"bar-{key}"):
+        d._tap_node(f"bar-{key}")
+        return
+    cell = _more_cell(d, key)
+    if not cell:
+        raise Blocked(f"工具栏和 ⋯ 里都没有 {key}")
+    d._tap_node(f"more-{key}")
+
+
+def _said(d, want, timeout=4):
+    end = time.time() + timeout
+    while time.time() < end:
+        n = d._node("said")
+        if n and want in n.get("text", ""):
+            return n["text"]
+        time.sleep(0.3)
+    return (d._node("said") or {}).get("text", "")
+
+
+@case("TB-311", mutates="settings", platforms="harmony", needs="harmony:鸿蒙的简繁")
+def tb311(d):
+    # hidden as installed, as Android's
+    d.settings(toolbar_buttons="word_hint,cursor_move,clipboard,|,emoji,handwriting,hide")
+    chinese = "word_hint" if d._node("bar-word_hint") else _more_cell(d, "word_hint")
+    d._tap_node("bar-more")
+    d.press("lang", after=1)
+    _bar_button(d, "word_hint")
+    off = _said(d, "单词提示：关")
+    if d._node("more-panel"):
+        d._tap_node("bar-more")
+    d.type("th", after=1)
+    field_off = d.field_text()
+    cands_off = d.cands(timeout=1)
+    d.clear()
+    _bar_button(d, "word_hint")
+    on = _said(d, "单词提示：开")
+    if d._node("more-panel"):
+        d._tap_node("bar-more")
+    d.type("th", after=1)
+    cands_on = d.cands()
+    d.clear()
+    d.press("lang", after=1)
+    check(chinese == "", f"中文的 ⋯ 里有单词提示：{chinese}")
+    check("逐个字母上屏" in off and "单词提示：开" in on, f"提示：{off} / {on}")
+    check("th" in field_off and not cands_off, f"关时框里「{field_off}」，栏上 {cands_off}")
+    check(any(c.lower().startswith("th") for c in cands_on), f"开时栏上 {cands_on}")
+    return f"关：框里 {field_off}；开：{cands_on[:3]}"
+
+
+@case("TB-312", mutates="settings", platforms="harmony", needs="harmony:鸿蒙的简繁")
+def tb312(d):
+    d.settings(toolbar_buttons="cursor_move,clipboard,|,emoji,handwriting,hide")
+    d.type("nihao")
+    d.pick("你好")
+    d.expect_field("你好")
+    if d._node("drop-predictions"):
+        d._tap_node("drop-predictions")
+        time.sleep(0.5)
+    _bar_button(d, "cursor_move")
+    d._await("edit-panel", "文本编辑面板", timeout=5)
+    title = (d._node("title") or {}).get("text", "")
+    d._tap_node("edit-copy")
+    nothing = _said(d, "没有内容可以复制")
+    d._tap_node("edit-left")
+    d._tap_node("edit-backspace")
+    d.expect_field("好", msg="← 再 ⌫ 后框里是「{got}」")
+    d._tap_node("edit-select_all")
+    time.sleep(0.5)
+    d._tap_node("edit-cut")
+    cut = _said(d, "已剪切")
+    d.expect_field("", msg="全选剪切后框里是「{got}」")
+    # the test page has no READ_PASTEBOARD, so the system gives it nothing to paste (xplat.md §8)
+    check(d._node("edit-paste"), "面板上没有「粘贴」")
+    d._tap_node("title-back")
+    time.sleep(0.5)
+    check(title == "文本编辑", f"栏上的标题「{title}」")
+    check("没有内容可以复制" in nothing and "已剪切" in cut, f"提示：{nothing} / {cut}")
+    check(not d._node("edit-panel"), "返回后文本编辑面板还在")
+    d.clear()
+    return "← ⌫、全选剪切、粘贴都对"
+
+
+@case("TB-313", mutates="learn", platforms="harmony", needs="harmony:鸿蒙的简繁")
+def tb313(d):
+    cell = _more_cell(d, "habits")
+    d._tap_node("more-habits")
+    off = _said(d, "已不用我的输入习惯")
+    lit = _more_cell(d, "habits")
+    d._tap_node("more-habits")
+    on = _said(d, "已恢复用我的输入习惯")
+    _more_cell(d, "clear_recent")
+    d._tap_node("more-clear_recent")
+    d._await("clear-Hour", "清掉最近的三段时间", timeout=5)
+    d._tap_node("clear-Hour")
+    d._await("clear-confirm", "清掉最近的确认", timeout=5)
+
+    asked = [t for t in _layout_texts(d.hdc.layout()) if "学到的？" in (t or "")]
+    d._tap_node("clear-confirm")
+    cleared = _said(d, "已清掉")
+    check("不用我的输入习惯" in cell and "恢复我的输入习惯" in lit, f"那一格：{cell} → {lit}")
+    check("在 ⋯ 里恢复" in off and "已恢复" in on, f"提示：{off} / {on}")
+    check(asked == ["清掉最近 1 小时学到的？"] and cleared == "已清掉", f"问：{asked}，提示：{cleared}")
+    return f"不用 → 恢复；{asked[0]} → {cleared}"
+
+
+def _address(d, i):
+    return (d._node(f"address-{i}") or {}).get("text", "")
+
+
+@case("TB-314", base="B0", mutates="learn", platforms="harmony", needs="harmony:鸿蒙的简繁")
+def tb314(d):
+    d.restart("url")
+    url = _address(d, 0)
+    d.open_field("email")
+    time.sleep(1)
+    d.type("a")
+    time.sleep(0.6)
+    suffix = _address(d, 0)
+    d.shot("kb", "邮箱框里打了 a")
+    d._tap_node("address-0")
+    d.expect_field("a@qq.com", msg="点了后缀后框里是「{got}」")
+    # another field started: the one left is learned
+    d.open_field("text")
+    time.sleep(1)
+    d.open_field("email")
+    time.sleep(1)
+    d.clear()
+    d.type("a")
+    time.sleep(0.6)
+    again = _address(d, 0)
+    d.shot("kb", "再回邮箱框打 a")
+    check(url == "https://", f"空网址框栏上第一个是「{url}」")
+    check(suffix == "@qq.com", f"打了 a 后栏上第一个是「{suffix}」")
+    check(again == "a@qq.com", f"再回来打 a 后栏上第一个是「{again}」")
+    return f"网址框「{url}」，邮箱「{suffix}」，记住后「{again}」"
+
+
+case("TB-128", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testChooseKeyboard")(lambda d: None)
+case("TB-129", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testToggles")(lambda d: None)
+case("TB-130", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testTextEditing")(lambda d: None)
+case("TB-131", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testHabitsButtons")(lambda d: None)
+case("TB-132", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testHabitsButtons")(lambda d: None)
+
+
+def _bounds(d, id):
+    """the layout's node of id: left, top, right, bottom in px (None where there is none)"""
+    n = d._node(id)
+    return tuple(int(v) for v in re.findall(r"-?\d+", n["bounds"])[:4]) if n else None
+
+
+def _docked(d):
+    """the keyboard docked and two-handed: the keyboard's own copy of its settings outlives the reset"""
+    for id in ("floating-dock", "one-handed-exit"):
+        if d._node(id):
+            d._tap_node(id)
+            time.sleep(1.2)
+    d._keys = None
+
+
+def _style(d, key):
+    """⋯'s cell of key tapped (floating, one_handed); the keys placed anew"""
+    _more_cell(d, key)
+    d._tap_node(f"more-{key}")
+    time.sleep(1.2)
+    d._keys = None
+
+
+@case("TB-320", mutates=True, platforms="harmony", needs="harmony:鸿蒙的单手")
+def tb320(d):
+    _docked(d)
+    full = _bounds(d, "keyboard")
+    _style(d, "one_handed")
+    exit_, move = _bounds(d, "one-handed-exit"), _bounds(d, "one-handed-move")
+    check(exit_ and move and move[2] <= full[0] + (full[2] - full[0]) // 4, f"单手：按钮 {move} {exit_}，键盘 {full}")
+    # the whole of it at the side, the toolbar too
+    keys, more = _bounds(d, "keyboard"), _bounds(d, "bar-more")
+    check(keys and keys[0] > full[0] + (full[2] - full[0]) // 10 and more and more[0] >= keys[0],
+          f"单手：键 {keys}，⋯ {more}，全宽 {full}")
+    d.shot(note="单手：整个键盘在右边")
+    d._tap_node("one-handed-move")
+    time.sleep(1)
+    moved = _bounds(d, "one-handed-move")
+    check(moved and moved[0] >= full[0] + (full[2] - full[0]) * 3 // 4, f"换边后按钮在 {moved}")
+    d._tap_node("one-handed-exit")
+    time.sleep(1)
+    check(not d._node("one-handed-exit"), "退出后还有斜箭头")
+    _style(d, "one_handed")
+    again = _bounds(d, "one-handed-move")
+    check(again and again[0] >= full[0] + (full[2] - full[0]) * 3 // 4, f"再开单手，按钮在 {again}（键应在左边）")
+    # last: the words offered after it take the bar's menu key
+    d.type("nihao ")
+    typed = d.field_text()
+    check(typed == "你好", f"单手打 nihao 空格：「{typed}」")
+    d._tap_node("one-handed-exit")
+    time.sleep(1)
+    return f"靠右、换到左、退出、再开在左；「{typed}」"
+
+
+def _drag(d, a, b, speed=1000):
+    # uitest's drag holds first, a drag and drop: a swipe is a finger moved
+    d.hdc.sh(f"uitest uiInput swipe {a[0]} {a[1]} {b[0]} {b[1]} {speed}")
+    time.sleep(1.2)
+    d._keys = None
+
+
+@case("TB-321", mutates=True, platforms="harmony", needs="harmony:鸿蒙的悬浮键盘")
+def tb321(d):
+    _docked(d)
+    docked = _bounds(d, "keyboard")
+    _style(d, "floating")
+    strip = _bounds(d, "floating-strip")
+    check(strip is not None, "悬浮后没有拖动条")
+    width = strip[2] - strip[0]
+    check(width < (docked[2] - docked[0]) * 0.9, f"悬浮宽 {width}，停靠时 {docked[2] - docked[0]}")
+    lit = _more_cell(d, "floating")
+    one = _more_cell(d, "one_handed")
+    d._tap_node("bar-more")
+    check(one == "", f"悬浮时 ⋯ 里还有「{one}」")
+    grip = ((strip[0] + strip[2]) // 2, (strip[1] + strip[3]) // 2)
+    _drag(d, grip, (grip[0], grip[1] - 900))
+    moved = _bounds(d, "floating-strip")
+    check(moved and moved[1] < strip[1] - 600, f"拖动条从 {strip} 到 {moved}")
+    d.type("ni ")
+    typed = d.field_text()
+    check(typed == "你", f"悬浮时打 ni 空格：「{typed}」")
+    d.hdc.sh("uitest uiInput keyEvent Back")
+    time.sleep(1)
+    d.restart("text")
+    again = _bounds(d, "floating-strip")
+    check(again and abs(again[1] - moved[1]) < 20 and abs(again[0] - moved[0]) < 20, f"重新弹出在 {again}，收起前 {moved}")
+    return f"宽 {width}/{docked[2] - docked[0]}，拖到 {moved}，再弹出 {again}；「{typed}」；⋯「{lit}」"
+
+
+@case("TB-322", mutates=True, platforms="harmony", needs="harmony:鸿蒙的悬浮键盘")
+def tb322(d):
+    _docked(d)
+    _style(d, "floating")
+    before = _bounds(d, "floating-strip")
+    r = _bounds(d, "floating-resize")
+    at = ((r[0] + r[2]) // 2, (r[1] + r[3]) // 2)
+    _drag(d, at, (max(5, at[0] - 120), at[1] - 400))
+    big = _bounds(d, "floating-strip")
+    check(big and big[2] - big[0] > before[2] - before[0] and abs(big[2] - before[2]) < 20,
+          f"往左上拖：{before} → {big}（右边应不动、变宽）")
+    r = _bounds(d, "floating-resize")
+    at = ((r[0] + r[2]) // 2, (r[1] + r[3]) // 2)
+    _drag(d, at, (at[0] + 900, at[1] + 120))
+    small = _bounds(d, "floating-strip")
+    check(small and small[2] - small[0] < before[2] - before[0], f"往右下拖：{small}")
+    d._tap_node("floating-dock")
+    time.sleep(1.2)
+    d._keys = None
+    docked = _bounds(d, "keyboard")
+    check(not d._node("floating-strip") and docked, f"放回底部后：拖动条{'还在' if d._node('floating-strip') else '没了'}")
+    _style(d, "floating")
+    kept = _bounds(d, "floating-strip")
+    check(kept and abs((kept[2] - kept[0]) - (small[2] - small[0])) < 20, f"再悬浮 {kept}，调后 {small}")
+    d._tap_node("floating-dock")
+    time.sleep(1.2)
+    return f"{before} → 大 {big} → 小 {small}；放回再开 {kept}"
+
+
+def _middle_of(b):
+    return ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+
+
+@case("TB-323", mutates=True, platforms="harmony", needs="harmony:鸿蒙的悬浮键盘")
+def tb323(d):
+    _docked(d)
+    docked = _bounds(d, "keyboard")
+    _style(d, "floating")
+    strip = _bounds(d, "floating-strip")
+    _drag(d, _middle_of(strip), (_middle_of(strip)[0], strip[1] - 500))
+    up = _bounds(d, "floating-strip")
+    d.shot(note="悬浮：圆角、阴影")
+    # past its lowest place, the finger on into the zone over the gesture bar: let go there, it docks
+    _drag(d, _middle_of(up), (_middle_of(up)[0], docked[3] - 4), speed=600)
+    check(not d._node("floating-strip") and not d._node("floating-dock"), f"拖到底松手后还悬浮：{_bounds(d, 'floating-strip')}")
+    _style(d, "floating")
+    again = _bounds(d, "floating-strip")
+    check(again and abs(again[1] - up[1]) < 20, f"再悬浮在 {again}，往下拖之前 {up}")
+    _docked(d)
+    return f"拖到 {up}，拖到底放回；再悬浮 {again}"
+
+
+@case("TB-325", mutates=True, platforms="harmony", needs="harmony:鸿蒙的悬浮键盘")
+def tb325(d):
+    _docked(d)
+    plain = _bounds(d, "keyboard")
+    d.settings(floating_handle="Top")
+    d.app_page("always_show_floating_handle")
+    d.back_to_field()
+    d._keys = None
+    strip, keys = _bounds(d, "floating-strip"), _bounds(d, "keyboard")
+    check(strip and not d._node("floating-dock") and strip[3] <= keys[1], f"停靠时的条 {strip}，键 {keys}")
+    check(abs((keys[3] - keys[1]) - (plain[3] - plain[1])) < 6, f"按键区高 {keys[3] - keys[1]}，原来 {plain[3] - plain[1]}")
+    d.shot(note="停靠时键盘上面的条")
+    # uitest's drag holds before it moves: the grip's long press, the finger dragging on
+    grip = _middle_of(strip)
+    d.hdc.sh(f"uitest uiInput drag {grip[0]} {grip[1]} {grip[0]} {grip[1] - 600} 600")
+    time.sleep(1.5)
+    d._keys = None
+    floated = _bounds(d, "floating-strip")
+    keys = _bounds(d, "keyboard")
+    check(d._node("floating-dock") and floated and floated[3] <= keys[1] + 4, f"长按短横后：条 {floated}，键 {keys}")
+    check(floated[1] < strip[1] - 300, f"悬浮后跟着手指到 {floated}，条原在 {strip}")
+    d._tap_node("floating-dock")
+    time.sleep(1.2)
+    d.app_page("always_show_floating_handle")
+    d.back_to_field()
+    d.settings(floating_handle="Bottom")
+    d._keys = None
+    check(not d._node("floating-strip"), "改回后还有条")
+    return f"停靠的条 {strip}，长按拖到 {floated}"
+
+
+case("TB-324", platforms="harmony", needs="manual:读屏的自定义操作要鸿蒙 6.1（API 26），模拟器是 API 24；到头振一下要手摸")(lambda d: None)
+
+
+@case("TB-326", base="B0", mutates=False, platforms="harmony", needs="harmony:UAT 包的网页框页")
+def tb326(d):
+    import uat
+    b = uat.HARMONY_BUNDLE
+    seen = {}
+    for kind in ("web", "web-email", "web-url"):
+        d.hdc.sh(f"hilog -r; aa force-stop {b}; aa start -a EntryAbility -b {b} --ps uat {kind}")
+        time.sleep(4)
+        web = d._node("uat-web")
+        if not web:
+            raise Blocked("这个鸿蒙包没有网页框页（要 UAT=1 的包）")
+        d._click(*uat._middle(web["bounds"]))
+        end = time.time() + 15
+        keys = d._key_places()
+        while "space" not in keys and time.time() < end:
+            time.sleep(0.5)
+            keys = d._key_places()
+        seen[kind] = keys
+    check("at" not in seen["web"] and "domain" not in seen["web"], f"普通网页框：{sorted(seen['web'])}")
+    check("at" in seen["web-email"] and "domain" in seen["web-email"], f"邮箱框：{sorted(seen['web-email'])}")
+    check("slash" in seen["web-url"] and "domain" in seen["web-url"], f"网址框：{sorted(seen['web-url'])}")
+    return "网页的 type=email 出邮箱键盘（@、后缀），type=url 出网址键盘（/、后缀），普通框都没有"
+
+
+@case("TB-343", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的工具栏按钮页")
+def tb343(d):
+    d.app_page("toolbar")
+    time.sleep(1)
+    for _ in range(4):
+        if d._node("toolbar-default"):
+            break
+        d.hdc.sh("uitest uiInput swipe 600 2200 600 900 1500")
+        time.sleep(0.8)
+    check(d._node("toolbar-shown-emoji") is not None and d._node("toolbar-default") is not None,
+          "滑不到分隔线下面的按钮和恢复默认")
+    d._tap_node("toolbar-down-keyboard")
+    time.sleep(0.8)
+    d._tap_node("toolbar-down-keyboard")
+    time.sleep(0.8)
+    d._tap_node("toolbar-shown-keyboard")
+    time.sleep(0.8)
+    on = d._node("toolbar-shown-keyboard")
+    d.back_to_field()
+    d.shot("kb", "键盘挪到右边并打开")
+    pinned = d._node("bar-keyboard")
+    d.app_page("toolbar")
+    time.sleep(1)
+    for _ in range(4):
+        if d._node("toolbar-default"):
+            break
+        d.hdc.sh("uitest uiInput swipe 600 2200 600 900 1500")
+        time.sleep(0.8)
+    kept = d._node("toolbar-shown-keyboard")
+    d._tap_node("toolbar-default")
+    time.sleep(0.8)
+    reset = {k: (d._node(f"toolbar-shown-{k}") or {}).get("checked") for k in ("emoji", "handwriting", "hide", "keyboard")}
+    check(on is not None and on.get("checked") == "true", "键盘的开关没打开")
+    check(reset == {"emoji": "true", "handwriting": "true", "hide": "true", "keyboard": "false"},
+          f"恢复默认后右边的开关：{reset}")
+    check(kept is not None and kept.get("checked") == "true", "回到这一页键盘的开关又关了")
+    check(pinned is not None, "栏右边没有键盘按钮")
+    return "滑得到分隔线下面；键盘挪到右边、打开后栏上有它，回来开关照旧"
+

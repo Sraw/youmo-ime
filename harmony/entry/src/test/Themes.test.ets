@@ -102,7 +102,7 @@ export default function themesTest() {
       const s = settings('user:zhi#light', 'cream', 'suya#dark');
       const t = new ThemeShelf(new Disk(), true, doors).of(s, true);
       expect(`${t.name} ${t.dark} ${t.dir} ${t.key}`).assertEqual('user:zhi true /group/./themes/zhi user:zhi@3');
-      expect(doors.asked[0]).assertEqual(`/group/. ${s.followDark} user:zhi#light cream suya#dark true`);
+      expect(doors.asked.find((a: string) => a.startsWith('/'))).assertEqual(`/group/. ${s.followDark} user:zhi#light cream suya#dark true`);
       // one the engine has is keyed by its name
       doors.answer = { name: 'material', dark: false, dir: '', key: '' };
       expect(new ThemeShelf(new Disk(), true, doors).of(s, false).key).assertEqual('material');
@@ -147,6 +147,16 @@ export default function themesTest() {
       doors.answer = { name: 'pixel', dark: false, dir: '', key: '' };
       expect(keyboard.begin(keyboard.of(new Settings(), false), false)).assertFalse();
       expect(doors.asked[doors.asked.length - 1]).assertEqual('hidden');
+    });
+
+    it('the_keyboards_guard_reads_its_mark_before_the_theme_is_chosen', 0, () => {
+      const doors = new Doors();
+      new ThemeShelf(new Disk(), true, doors).of(settings('cream', 'cream', 'cream'), false);
+      // a theme the mark stops is not chosen once more, to end a third keyboard
+      expect(doors.asked[0]).assertEqual('guard /group/.');
+      const app = new Doors();
+      new ThemeShelf(new Disk(), false, app).of(settings('cream', 'cream', 'cream'), false);
+      expect(app.guards).assertEqual(0);
     });
 
     it('a_theme_is_named_by_its_own_name', 0, () => {

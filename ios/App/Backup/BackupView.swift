@@ -240,7 +240,7 @@ private struct BackupQuestion: View {
     let preview: BackupPreview
 
     var body: some View {
-        NavigationStack {
+        Pages {
             Form {
                 Text(BackupTexts.confirm(preview)).accessibilityIdentifier("backup-question")
                 if !preview.skip.isEmpty {

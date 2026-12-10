@@ -186,6 +186,17 @@ impl FakeField {
                     let n = last_character(&before).encode_utf16().count();
                     p.before.truncate(p.before.len() - n);
                 }
+                Write::Move(by) => {
+                    p.selected.clear();
+                    let n = by.unsigned_abs() as usize;
+                    if *by > 0 {
+                        let passed: Vec<u16> = p.after.drain(..n.min(p.after.len())).collect();
+                        p.before.extend(passed);
+                    } else {
+                        let passed = p.before.split_off(p.before.len().saturating_sub(n));
+                        p.after.splice(0..0, passed);
+                    }
+                }
             }
             let expected = p.before.clone();
             self.due(self.habits.there, Event::Write { write: write.clone(), by, takes, expected });
@@ -337,6 +348,22 @@ impl FakeField {
                 };
                 if let Some(word) = takes {
                     self.taken.push(Taken { word, letters: gone });
+                }
+            }
+            Write::Move(by) => {
+                // the selection goes, the cursor at its end
+                self.after.splice(0..0, std::mem::take(&mut self.selected));
+                let mut left = by.unsigned_abs() as usize;
+                while left > 0 {
+                    let letter = if *by > 0 { self.after.first().copied() } else { self.before.last().copied() };
+                    let Some(letter) = letter else { break };
+                    left = left.saturating_sub(letter.0.len_utf16());
+                    if *by > 0 {
+                        self.before.push(self.after.remove(0));
+                    } else {
+                        self.after.insert(0, letter);
+                        self.before.pop();
+                    }
                 }
             }
         }

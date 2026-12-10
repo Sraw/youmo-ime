@@ -9,7 +9,14 @@
     "installationFree": false,
     "pages": "$profile:main_pages",
     "requestPermissions": [
-      { "name": "ohos.permission.VIBRATE" }
+      { "name": "ohos.permission.VIBRATE" },
+      // restricted (an ACL in the AGC profile): the keyboard reads what was copied while it is up, for 剪贴板记录.
+      // entry/hvigorfile.ts leaves it out of a debug build not signed with such a profile, which would not install
+      {
+        "name": "ohos.permission.READ_PASTEBOARD",
+        "reason": "$string:read_pasteboard_reason",
+        "usedScene": { "abilities": ["EntryAbility", "YoumoIme"], "when": "inuse" }
+      }
     ],
     "abilities": [
       {
@@ -36,7 +43,7 @@
         "type": "inputMethod",
         "exported": true,
         // the extension's isolated sandbox sees only the groups listed here; the settings are in this one
-        "dataGroupIds": ["group.youmo"],
+        "dataGroupIds": ["group.1516753898738609155"],
         "metadata": [
           { "name": "ohos.extension.input_method", "resource": "$profile:input_method_config" }
         ]

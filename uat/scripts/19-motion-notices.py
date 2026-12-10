@@ -506,3 +506,450 @@ def mn31(d):
     print(f"{d.serial}: MN-31 有宠物连按 1000 下后 {after} KB，比没有宠物时多长 {grew} KB", flush=True)
     check(grew <= 1024, f"有宠物连按 1000 下比没有宠物时多长 {grew} KB")
     delete_themes(d)
+
+
+# ---- 鸿蒙的主题按键音、特效（MN-60、MN-61） ----
+def _hm_theme(tmp, name, extra=""):
+    """uat-sounds-icons renamed [name], with [extra] styles and fx.png, a magenta circle, zipped in [tmp]"""
+    from PIL import Image, ImageDraw
+    s14 = sys.modules["uat_14_settings"]
+    xml = open(os.path.join(s14.SOUNDS_ICONS, "theme.xml"), encoding="utf-8").read()
+    xml = xml.replace('name="uat-sounds-icons"', f'name="{name}"', 1).replace('  <icon name="backspace"', extra + '  <icon name="backspace"', 1)
+    im = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
+    ImageDraw.Draw(im).ellipse((0, 0, 47, 47), fill=(255, 0, 255, 255))
+    png = io.BytesIO()
+    im.save(png, "PNG")
+    p = os.path.join(tmp, f"{name}.theme")
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("theme.xml", xml)
+        z.writestr("fx.png", png.getvalue())
+        for n in sorted(os.listdir(s14.SOUNDS_ICONS)):
+            if n.endswith((".svg", ".wav", ".ogg")) or n == "backspace.mp3":
+                z.write(os.path.join(s14.SOUNDS_ICONS, n), n)
+    return p
+
+
+def _hm_use(d, p, name):
+    """[p] imported and picked: the sheet's text"""
+    d.themes_page()
+    title, said = d.import_theme(p)
+    check(title == f"导入主题 {name}？", f"确认框「{title}」「{said}」")
+    d._tap_node("theme-sheet-ok")
+    own = f"user:{name}"
+    d._await(f"theme-{own}", "导入的主题")
+    time.sleep(2)
+    d._tap_node(f"theme-{own}")
+    time.sleep(1)
+    d.leave_themes()
+    d._await("keyboard", "键盘", 10)
+    return said
+
+
+def _hm_drop(d, name):
+    d.themes_page()
+    d.delete_theme(f"user:{name}")
+    d.leave_themes()
+
+
+def _hm_log(d, what, timeout=6):
+    end = time.time() + timeout
+    while time.time() < end:
+        got = re.findall(rf"youmo: {what}: (\S+)", d.hdc.sh(f"hilog -x -D 0x5970 | grep 'youmo: {what}'"))
+        if got:
+            return got[-1]
+        time.sleep(0.3)
+    return None
+
+
+@case("MN-60", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页、按键音的日志")
+def mn60(d):
+    with tempfile.TemporaryDirectory() as tmp:
+        said = _hm_use(d, _hm_theme(tmp, "uat-sounds"), "uat-sounds")
+    check("带按键音" in said and "还不放" not in said, f"确认框「{said}」")
+    d.settings(sound_on_keypress="Enabled")
+    d.type("n", 1)
+    loaded = _hm_log(d, "theme sounds")
+    check(loaded == "backspace,enter,function,letter,space", f"载进来的主题声音：{loaded}")
+    d.settings(key_sound_source="System")
+    d.type("n", 1)
+    again = _hm_log(d, "theme sounds", 3)
+    check(again is None, f"跟随系统时还载了主题的声音：{again}")
+    d.clear()
+    _hm_drop(d, "uat-sounds")
+    return f"确认框说带按键音；跟随主题载进 {loaded}；跟随系统不载"
+
+
+def _hm_magenta(d, key, region_dp=60):
+    """a tap on [key] and the screen right after, on the device in one go: magenta pixels around the key"""
+    from PIL import Image
+    places = d._key_places()
+    check(key in places, f"找不到键 {key}")
+    x, y = places[key]
+    d.hdc.sh(f"uitest uiInput click {x} {y} & sleep 0.12; snapshot_display -f /data/local/tmp/uat-fx.jpeg >/dev/null")
+    with tempfile.TemporaryDirectory() as tmp:
+        local = os.path.join(tmp, "fx.jpeg")
+        d.hdc.recv("/data/local/tmp/uat-fx.jpeg", local)
+        im = Image.open(local).convert("RGB")
+    r = int(region_dp * im.width / 360)
+    box = im.crop((max(0, x - r), max(0, y - r), x + r, y + r))
+    time.sleep(0.8)
+    return sum(1 for p, g, b in box.getdata() if p > 180 and b > 180 and g < 90)
+
+
+@case("MN-61", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页、截屏赶在特效里")
+def mn61(d):
+    styles = ('  <style select="key.space:pressed" effect="ripple-image(fx.png, 200%, 600ms)"/>\n'
+              '  <style select="key.function:pressed" effect="particles(fx.png, 8, 40dp, 600ms)"/>\n')
+    with tempfile.TemporaryDirectory() as tmp:
+        said = _hm_use(d, _hm_theme(tmp, "uat-effects", styles), "uat-effects")
+    check("特效" not in said, f"确认框还说特效：「{said}」")
+    space = max(_hm_magenta(d, "space") for _ in range(2))
+    back = max(_hm_magenta(d, "backspace") for _ in range(2))
+    d.settings(keyboard_motion=False)
+    off = max(_hm_magenta(d, "space") for _ in range(2))
+    d.settings(keyboard_motion=True)
+    _hm_drop(d, "uat-effects")
+    check(space > 50, f"空格上没有涟漪（{space} 个品红点）")
+    check(back > 20, f"退格四周没有粒子（{back} 个品红点）")
+    check(off < 10, f"键盘动效关掉后还有特效（{off} 个品红点）")
+    return f"涟漪 {space}、粒子 {back} 个品红点；动效关掉 {off}"
+
+
+def _hm_face(d, key, how, wait):
+    """[how] ("click", "longClick") on [key], the screen [wait] s after on the device: the magenta around it as
+    (pixels, width, centre y) px"""
+    from PIL import Image
+    places = d._key_places()
+    check(key in places, f"找不到键 {key}")
+    x, y = places[key]
+    # a click's screenshot after it is let go, a long click's while held
+    d.hdc.sh(f"uitest uiInput {how} {x} {y} {'&' if how == 'longClick' else ';'} sleep {wait}; "
+             "snapshot_display -f /data/local/tmp/uat-fx.jpeg >/dev/null")
+    with tempfile.TemporaryDirectory() as tmp:
+        local = os.path.join(tmp, "fx.jpeg")
+        d.hdc.recv("/data/local/tmp/uat-fx.jpeg", local)
+        im = Image.open(local).convert("RGB")
+    r = int(40 * im.width / 360)
+    box = im.crop((max(0, x - r), max(0, y - r), x + r, y + r))
+    w = box.width
+    at = [(i % w, i // w) for i, (p, g, b) in enumerate(box.getdata()) if p > 180 and b > 180 and g < 90]
+    time.sleep(1.5)
+    if not at:
+        return 0, 0, 0
+    xs = [a[0] for a in at]
+    ys = [a[1] for a in at]
+    return len(at), max(xs) - min(xs) + 1, (max(ys) + min(ys)) / 2
+
+
+@case("MN-77", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页、截屏赶在按住和松手的淡出里")
+def mn77(d):
+    styles = ('  <style select="qwerty/w" transition="600ms linear"/>\n'
+              '  <style select="qwerty/w:pressed" fill="#FF00FF" press-scale="85%" press-sink="4dp"/>\n')
+    with tempfile.TemporaryDirectory() as tmp:
+        _hm_use(d, _hm_theme(tmp, "uat-press", styles), "uat-press")
+    # the key's bubble would hide its face
+    d.settings(popup_on_key_press=False)
+    held = _hm_face(d, "w", "longClick", 0.3)
+    fading = max(_hm_face(d, "w", "click", 0) for _ in range(2))
+    d.settings(keyboard_motion=False)
+    flat = _hm_face(d, "w", "longClick", 0.3)
+    gone = max(_hm_face(d, "w", "click", 0) for _ in range(2))
+    d.settings(keyboard_motion=True, popup_on_key_press=True)
+    d.clear()
+    _hm_drop(d, "uat-press")
+    check(held[0] > 0 and flat[0] > 0, f"按住时没有品红的按下样子：开 {held}、关 {flat}")
+    ratio = held[1] / flat[1]
+    check(0.8 <= ratio <= 0.9, f"按住时宽是不缩时的 {ratio:.2f}（应约 0.85）")
+    sink = held[2] - flat[2]
+    check(sink > 3, f"按住时没往下沉（中心低了 {sink} px）")
+    check(fading[0] > 50, f"松手后没有淡出的按下样子（{fading[0]} 个品红点）")
+    check(gone[0] < 10, f"键盘动效关掉后松手还在淡出（{gone[0]} 个品红点）")
+    return f"按住宽 {held[1]}/{flat[1]} px（{ratio:.2f}），沉 {sink:.1f} px；松手淡出 {fading[0]} 点，动效关 {gone[0]}"
+
+
+# ---- 鸿蒙的宠物（MN-67、MN-68、MN-69） ----
+def _hm_pet_theme(tmp, name, pet="<pet>", states=PET_STATES, sheet=pet_sheet):
+    """the maker's test theme renamed [name] with [pet] drawn by [sheet] (as pet_theme), zipped in [tmp]"""
+    with zipfile.ZipFile(THEME_XML) as z:
+        xml = z.read("theme.xml").decode()
+    xml = re.sub(r'(<theme [^>]*name=")[^"]*"', rf'\g<1>{name}"', xml, count=1)
+    rows = "".join(f'\n    <state name="{s}" sheet="pet-{s}.png" frames="{f}" fps="{fps}"/>' for s, (f, fps) in states.items())
+    xml = xml.replace("</theme>", f"  {pet}{rows}\n  </pet>\n</theme>")
+    p = os.path.join(tmp, f"{name}.theme")
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("theme.xml", xml)
+        for s, (f, _) in states.items():
+            z.writestr(f"pet-{s}.png", sheet(s, f))
+    return p
+
+
+def _hm_pet_box(d, timeout=6):
+    """the pet's box on the screen, px, as the keyboard last logged it (not taking touches it is in no layout dump), or None"""
+    got = _hm_log(d, "pet box", timeout)
+    return tuple(int(v) for v in got.split(","))[:4] if got else None
+
+
+def _hm_keyboard_edge(d):
+    """the keyboard's top edge on the screen (the bar's top), px, as the pet logged it"""
+    got = _hm_log(d, "pet box")
+    check(got is not None, "键盘没记下宠物的框")
+    return int(got.split(",")[4])
+
+
+def _hm_pet_state(d, box, im=None):
+    """which state's colour fills most of the pet's box on a screenshot"""
+    im = im or _hm_screen(d)
+    x1, y1, x2, y2 = box
+    px = list(im.crop((x1, y1, x2, y2)).resize((24, 24)).getdata())
+    near = {s: sum(1 for p in px if sum(abs(a - b) for a, b in zip(p, c)) < 60) for s, c in PET_COLORS.items()}
+    best = max(near, key=near.get)
+    return best if near[best] >= 100 else None
+
+
+def _hm_screen(d):
+    from PIL import Image
+    with tempfile.TemporaryDirectory() as tmp:
+        local = os.path.join(tmp, "s.png")
+        d.hdc.sh("snapshot_display -f /data/local/tmp/uat-pet.jpeg >/dev/null")
+        d.hdc.recv("/data/local/tmp/uat-pet.jpeg", local)
+        return Image.open(local).convert("RGB")
+
+
+def _hm_keyboard_top(d):
+    node = d._node("keyboard")
+    check(node is not None, "找不到键盘")
+    return tuple(map(int, re.findall(r"-?\d+", node["bounds"])[:4]))
+
+
+@case("MN-67", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页、截屏认宠物的颜色")
+def mn67(d):
+    with tempfile.TemporaryDirectory() as tmp:
+        said = _hm_use(d, _hm_pet_theme(tmp, "uat-pet"), "uat-pet")
+    check("宠物" not in said, f"确认框还说宠物：「{said}」")
+    loaded = _hm_log(d, "pet", 10)
+    check(loaded is not None and "idle" in loaded.split(","), f"宠物的帧没载进来：{loaded}")
+    box = _hm_pet_box(d)
+    check(box is not None, "键盘上没有宠物")
+    kx1, ky1, kx2, ky2 = _hm_keyboard_top(d)
+    check(box[2] <= kx2 and box[2] >= kx2 - (box[2] - box[0]) * 2 and box[1] >= ky1, f"宠物不在键区右上角：{box}，键盘 {kx1, ky1, kx2, ky2}")
+    d.shot("kb", "宠物 idle")
+    check(_hm_pet_state(d, box) == "idle", f"选用后宠物不是 idle：{_hm_pet_state(d, box)}")
+    seen = {}
+    for name, want in (("q", "typing"), ("backspace", "delete"), ("enter", "enter"), ("space", "space")):
+        d.press(name) if name != "q" else d.type("q")
+        got = _hm_pet_state(d, box)
+        seen[want] = got
+        check(got == want, f"按了 {want} 的键，宠物是 {got}")
+        time.sleep(3.5)
+        check(_hm_pet_state(d, box) == "idle", f"{want} 播完没回 idle")
+    d.settings(keyboard_motion=False)
+    d.open_field("text")
+    box = _hm_pet_box(d, 15) or box
+    time.sleep(1)
+    before = _hm_pet_state(d, box)
+    d.type("q")
+    still = _hm_pet_state(d, box)
+    d.settings(keyboard_motion=True)
+    d.clear()
+    _hm_drop(d, "uat-pet")
+    check(before == "idle" and still == "idle", f"键盘动效关掉后宠物：按键前 {before}，按键后 {still}")
+    return f"载进 {loaded}；角上 {box}；四类键 {seen}；动效关掉停在 idle"
+
+
+@case("MN-68", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页、长按拖动")
+def mn68(d):
+    d.settings(pet_actions="@1\ntap\tselect_all")
+    with tempfile.TemporaryDirectory() as tmp:
+        _hm_use(d, _hm_pet_theme(tmp, "uat-pet-above", '<pet place="above">'), "uat-pet-above")
+    box = _hm_pet_box(d, 10)
+    check(box is not None, "键盘上面没有宠物")
+    kx1, ky1, kx2, ky2 = _hm_keyboard_top(d)
+    edge = _hm_keyboard_edge(d)
+    check(abs(box[3] - edge) <= 3, f"宠物的脚不在键盘上沿：框 {box}，键盘上沿 {edge}")
+    check(abs(box[2] - kx2) <= (box[2] - box[0]), f"宠物不在右头：{box}")
+    d.type("hello ")
+    time.sleep(1.2)
+    d._click((box[0] + box[2]) // 2, (box[1] + box[3]) // 2)
+    time.sleep(0.8)
+    gesture = _hm_log(d, "pet gesture", 2)
+    d.press("backspace")
+    d.expect_field("", msg=f"点宠物没有全选框里的字，退格没删光（宠物：{gesture}）")
+    time.sleep(1.2)
+    cx, cy = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+    d.hdc.sh(f"uitest uiInput drag {cx} {cy} {kx1 + 40} {cy - 120} 900")
+    time.sleep(1)
+    moved = _hm_pet_box(d)
+    check(moved is not None and moved[0] < box[0] - (box[2] - box[0]), f"拖完宠物没到左边：{moved}")
+    d.hdc.sh("hilog -r")
+    d.restart("text")
+    # the box is logged again once the panel is shown where the system placed it: read the last one
+    time.sleep(1.5)
+    after = _hm_pet_box(d, 10)
+    d.settings(pet_actions="@1")
+    d.clear()
+    _hm_drop(d, "uat-pet-above")
+    check(after is not None and abs(after[0] - moved[0]) <= 6 and abs(after[1] - moved[1]) <= 6, f"重新弹出后宠物不在拖到的地方：{moved} → {after}")
+    return f"站在键盘上沿 {box}；点它全选（{gesture}）；拖到 {moved}，重新弹出还在 {after}"
+
+
+@case("MN-69", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页")
+def mn69(d):
+    d.open_field("text")
+    plain = {n["id"]: _bounds(n) for n in _hm_bar_nodes(d)}
+    check(plain, "栏上没有工具栏的按钮")
+    end = max(plain, key=lambda k: plain[k][2])
+    with tempfile.TemporaryDirectory() as tmp:
+        _hm_use(d, _hm_pet_theme(tmp, "uat-pet-bar", '<pet place="bar-end">'), "uat-pet-bar")
+    d.open_field("text")
+    box = _hm_pet_box(d, 10)
+    check(box is not None, "候选栏右头没有宠物")
+    time.sleep(0.5)
+    idle = {n["id"]: _bounds(n) for n in _hm_bar_nodes(d) if "pet" not in n["id"]}
+    d.shot("kb", "栏右头的宠物，工具栏")
+    d.type("nihao")
+    cands = d.cands()
+    words = [n for n in _layout_nodes_of(d, "cand-")]
+    expand = [_bounds(n) for n in _hm_nodes(d, "expand")]
+    d.shot("kb", "栏右头的宠物，候选")
+    d.clear()
+    _hm_drop(d, "uat-pet-bar")
+    check(idle.get(end) == plain[end], f"有宠物时栏最右的按钮挪了：{plain[end]} → {idle.get(end)}")
+    check(box[2] <= idle[end][0] + 2, f"宠物不在 ⌄ 左边：{box}，⌄ {idle[end]}")
+    under = [k for k, b in idle.items() if k != end and b[2] > box[0] and b[0] < box[2]]
+    check(not under, f"压在宠物下面的按钮：{under}，宠物 {box}")
+    check(expand and expand[0][2] == plain[end][2], f"候选的 ⌄ 不在最右：{expand}，工具栏的 {plain[end]}")
+    check(all(r <= box[0] for r in words), f"候选压在宠物下面：候选右边 {max(words, default=0)}，宠物左边 {box[0]}")
+    return f"⌄ 不动 {plain[end]}；宠物在它左边 {box}；{len(cands)} 个候选都在宠物左边"
+
+
+def _hm_drag_pet(d, box, x, y):
+    cx, cy = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+    d.hdc.sh(f"uitest uiInput drag {cx} {cy} {x} {y} 900")
+    time.sleep(1)
+    return _hm_pet_box(d)
+
+
+def _hm_above(d):
+    with tempfile.TemporaryDirectory() as tmp:
+        _hm_use(d, _hm_pet_theme(tmp, "uat-pet-above", '<pet place="above">'), "uat-pet-above")
+    box = _hm_pet_box(d, 10)
+    check(box is not None, "键盘上面没有宠物")
+    return box
+
+
+@case("MN-70", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页、长按拖动")
+def mn70(d):
+    d.settings(pet_actions="@1\ntap\tselect_all")
+    box = _hm_above(d)
+    kx1 = _hm_keyboard_top(d)[0]
+    check(_hm_log(d, "pet faded", 1) != "true", "宠物在右头就变淡了")
+    w = box[2] - box[0]
+    moved = _hm_drag_pet(d, box, kx1 + w // 2 + 4, (box[1] + box[3]) // 2)
+    faded = _hm_log(d, "pet faded", 4)
+    d.shot("kb", "宠物在光标上面")
+    d.type("h")
+    time.sleep(1.2)
+    d.hdc.sh("hilog -r")
+    d._click((moved[0] + moved[2]) // 2, (moved[1] + moved[3]) // 2)
+    time.sleep(0.8)
+    gesture = _hm_log(d, "pet gesture", 1)
+    d.press("backspace")
+    left = d.field_text()
+    d.settings(pet_actions="@1")
+    d.clear()
+    _hm_drop(d, "uat-pet-above")
+    check(faded == "true", f"宠物拖到光标上面没变淡：{faded}，框 {moved}")
+    check(gesture is None, f"变淡了点它还是宠物的手势：{gesture}")
+    check(left == "", f"点宠物后退格，框里是「{left}」")
+    return f"右头不淡；拖到 {moved} 后变淡；点它落到框里（没有手势），退格删掉 h"
+
+
+@case("MN-71", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页、长按拖动、转屏")
+def mn71(d):
+    box = _hm_above(d)
+    kx1, _, kx2, _ = _hm_keyboard_top(d)
+    w = box[2] - box[0]
+    # a third of the way, clear of the cursor at the field's start
+    up = _hm_drag_pet(d, box, kx1 + (kx2 - kx1) // 3, box[1] - 60)
+    check(up is not None and up[0] < box[0] - w, f"竖屏拖完没到左头：{up}")
+    try:
+        d.turn(True)
+        d.open_field("text")
+        land = _hm_pet_box(d, 10)
+        lx1, _, lx2, _ = _hm_keyboard_top(d)
+        d.shot("kb", "横屏，宠物在主题的位置")
+        check(land is not None and land[0] > (lx1 + lx2) // 2, f"横屏的宠物不在主题的右头：{land}，键盘 {lx1}–{lx2}")
+        lw = land[2] - land[0]
+        moved = _hm_drag_pet(d, land, lx1 + (lx2 - lx1) // 3, land[1] - 40)
+        d.shot("kb", "横屏，宠物拖到左边")
+        check(moved is not None and moved[0] < land[0] - lw, f"横屏长按拖不动：{land} → {moved}")
+        d.turn(False)
+        d.open_field("text")
+        # the turn back lays the panel out more than once
+        time.sleep(2)
+        back = _hm_pet_box(d, 10)
+        d.turn(True)
+        d.open_field("text")
+        time.sleep(2)
+        again = _hm_pet_box(d, 10)
+    finally:
+        d.turn(False)
+    d.clear()
+    _hm_drop(d, "uat-pet-above")
+    near = lambda a, b: a is not None and b is not None and abs(a[0] - b[0]) <= 6 and abs(a[1] - b[1]) <= 6
+    check(near(back, up), f"竖屏回来不在竖屏拖到的地方：{up} → {back}")
+    check(near(again, moved), f"再转横屏不在横屏拖到的地方：{moved} → {again}")
+    return f"竖屏拖到 {up}；横屏在主题的右头 {land}，拖到 {moved}；回竖屏 {back}；再横屏 {again}"
+
+
+@case("MN-72", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页、长按拖动")
+def mn72(d):
+    box = _hm_above(d)
+    before = {n["id"]: _bounds(n) for n in _hm_bar_nodes(d)}
+    check(before, "栏上没有工具栏的按钮")
+    end = max(before, key=lambda k: before[k][2])
+    h = box[3] - box[1]
+    sunk = _hm_drag_pet(d, box, (box[0] + box[2]) // 2, (box[1] + box[3]) // 2 + h // 2)
+    time.sleep(0.5)
+    after = {n["id"]: _bounds(n) for n in _hm_bar_nodes(d)}
+    d.shot("kb", "宠物沉进栏头")
+    d.clear()
+    _hm_drop(d, "uat-pet-above")
+    check(sunk is not None and sunk[3] > box[3], f"宠物没沉进栏：{box} → {sunk}")
+    check(after.get(end) == before[end], f"栏最右的按钮挪了：{before[end]} → {after.get(end)}")
+    under = [k for k, b in after.items() if k != end and b[2] > sunk[0] and b[0] < sunk[2]]
+    check(not under, f"压在宠物下面的按钮：{under}，宠物 {sunk}")
+    return f"沉到 {sunk}；{end} 不动；其余 {len(after) - 1} 个都在它左边"
+
+
+def _bounds(n):
+    return tuple(map(int, re.findall(r"-?\d+", n["bounds"])[:4]))
+
+
+def _hm_bar_nodes(d):
+    """the idle toolbar's buttons in the layout"""
+    from uat import _layout_nodes
+    return [n for n in _layout_nodes(d.hdc.layout(), "bar-").values() if n["id"] != "bar-sum"]
+
+
+def _hm_nodes(d, prefix):
+    from uat import _layout_nodes
+    return list(_layout_nodes(d.hdc.layout(), prefix).values())
+
+
+def _layout_nodes_of(d, prefix):
+    """the right edges of the nodes whose id starts with [prefix]"""
+    from uat import _layout_nodes
+    return [int(re.findall(r"-?\d+", n["bounds"])[2]) for n in _layout_nodes(d.hdc.layout(), prefix).values()]
+
+
+# ---- iOS 的主题按键音、按键特效和宠物（XCUITest 和 ffi-ios 的单测） ----
+case("MN-62", platforms="ios", needs="manual:iOS 听主题按键音；选哪个声音见 ffi-ios fx_door::tests，载入看键盘日志")(lambda d: None)
+case("MN-63", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testThemeEffects，ffi-ios fx_door::tests")(lambda d: None)
+case("MN-64", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testThemePet，ffi-ios pet_door::tests")(lambda d: None)
+case("MN-65", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testThemePet，ffi-ios pet_door::tests")(lambda d: None)
+case("MN-66", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testThemePetAbove，ffi-ios pet_door::tests")(lambda d: None)
+case("MN-73", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testThemePressMotion")(lambda d: None)
+case("MN-74", platforms="ios", needs="manual:iOS 开 VoiceOver 试宠物的动作；逻辑见 ffi-ios pet_door::tests")(lambda d: None)
+case("MN-75", platforms="ios", needs="ios:ffi-ios pet_door::tests 的 a_screen_reader_runs_the_gestures_and_its_own_command_is_no_typing")(lambda d: None)
+case("MN-76", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testPetCard，board swipe_editor_tests")(lambda d: None)

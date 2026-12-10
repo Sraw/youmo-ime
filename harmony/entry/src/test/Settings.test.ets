@@ -1,5 +1,6 @@
 import {
-  addable, ENABLED_METHODS, EngineOption, ENGLISH_SUGGEST, methodsOf, movedUp, optionIn, rememberedText, removed, storedAs, STROKE_OFFERS, STROKE_ORDER,
+  ABBREVIATIONS, addable, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
+  PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_SINGLES, TYPOS, ENGLISH_SUGGEST, methodsOf, movedUp, optionIn, rememberedText, removed, storedAs, STROKE_OFFERS, STROKE_ORDER,
   TABLE_SETTINGS,
   TableSettings
 } from '../main/ets/common/InputMethods';
@@ -11,11 +12,12 @@ import {
   CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, clearAsk, clearLearnedFor, clearMessage, clearRequest, clearsAll, clearStatus,
   clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME,
   NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_UP, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
-  USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES
+  USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS
 } from '../main/ets/common/Settings';
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
 import { PHRASES } from '../main/ets/common/Phrases';
 import { WORD_OPS, WORDS, WORDS_ANSWERED, WORDS_ASKED } from '../main/ets/common/Words';
+import { BAR_KEYS, KEYBOARDS_GEN, KEYBOARDS_SEEN } from '../main/ets/common/KeyboardPicks';
 
 function settingsOf(values: Map<string, preferences.ValueType>): Settings {
   const get: Getter = (key: string, fallback: preferences.ValueType) => values.get(key) ?? fallback;
@@ -184,6 +186,24 @@ function unseen(): SeenFiles {
 
 export default function settingsTest() {
   describe('Settings', () => {
+    it('the_bars_word_hint_and_habits_are_the_keyboards_picks_over_the_apps', 0, () => {
+      expect(JSON.stringify(BAR_KEYS)).assertEqual(JSON.stringify([storedAs(ENGLISH_SUGGEST), USE_HABITS]));
+      const app = new Map<string, preferences.ValueType>([[USE_HABITS, true]]);
+      const ime = new Map<string, preferences.ValueType>([[storedAs(ENGLISH_SUGGEST), 'False'], [USE_HABITS, false], [KEYBOARDS_SEEN, 0]]);
+      const s = Settings.from((k: string, f: preferences.ValueType) => app.get(k) ?? f, (k: string, f: preferences.ValueType) => ime.get(k) ?? f);
+      expect(optionIn(s.options, ENGLISH_SUGGEST)).assertEqual('False');
+      expect(s.useHabits).assertFalse();
+    });
+    it('the_column_menus_scroll_lists_is_the_keyboards_pick_while_it_stands', 0, () => {
+      const app = new Map<string, preferences.ValueType>([[SCROLL_LISTS, 'app']]);
+      const ime = new Map<string, preferences.ValueType>([[SCROLL_LISTS, 'keyboard'], [KEYBOARDS_SEEN, 0]]);
+      const read = (): Settings => Settings.from((k: string, f: preferences.ValueType) => app.get(k) ?? f,
+        (k: string, f: preferences.ValueType) => ime.get(k) ?? f);
+      expect(read().scrollLists).assertEqual('keyboard');
+      // the app's page wrote it since
+      app.set(KEYBOARDS_GEN, 1);
+      expect(read().scrollLists).assertEqual('app');
+    });
     it('defaults_are_androids', 0, () => {
       const s = settingsOf(new Map());
       expect(s.haptic).assertEqual(FOLLOWING_SYSTEM);
@@ -227,6 +247,17 @@ export default function settingsTest() {
       expect(JSON.stringify(s.engineOptions())).assertEqual('[["Fuzzy/L_N","True"],["EnglishSuggest","False"]]');
       expect(optionIn(s.options, ENGLISH_SUGGEST)).assertEqual('False');
       expect(settingsOf(new Map([[storedAs(ENGLISH_SUGGEST), 'Maybe']])).options.length).assertEqual(0);
+    });
+
+    it('通用输入 goes to the engine by the schema\'s keys, each default as docs/settings.md says', 0, () => {
+      const defaults = [PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, LATIN_WORDS,
+        CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS].map((o: EngineOption) => `${o.key}=${o.values[0]}`).join(' ');
+      expect(defaults).assertEqual('Prediction=True SpacePicksPrediction=False Emoji=True BuiltInPhrases=True ModelLevel=Auto ' +
+        'CandidateReading=Off Fuzzy/NG_GN=True LatinWords=True Chaizi=True Abbreviations=True StrokeSingles=2 ShuangpinUnpairedSlips=False');
+      const set: Map<string, preferences.ValueType> = new Map([[storedAs(TYPOS), 'False'], [storedAs(MODEL_LEVEL), 'Low'],
+        [storedAs(STROKE_SINGLES), '0'], [storedAs(PREDICTION), 'True'], [FUZZY, '["L_N"]']]);
+      expect(JSON.stringify(settingsOf(set).engineOptions()))
+        .assertEqual('[["Fuzzy/L_N","True"],["ModelLevel","Low"],["Fuzzy/NG_GN","False"],["StrokeSingles","0"]]');
     });
 
     it('the_theme_follows_the_system_or_is_the_one_chosen', 0, () => {
@@ -389,7 +420,7 @@ export default function settingsTest() {
 
     it('phrases_in_the_old_key_move_into_their_file_once_and_read_the_same', 0, async (done: Function) => {
       const disk = new Disk();
-      disk.files.set('group.youmo/settings', new Map<string, preferences.ValueType>([[PHRASES, 'dz,1=北京']]));
+      disk.files.set('group.1516753898738609155/settings', new Map<string, preferences.ValueType>([[PHRASES, 'dz,1=北京']]));
       const kbSide = new Process(disk);
       // not moved yet: the old key reads
       expect(new SettingsStore(kbSide, Writer.KEYBOARD, kbSide, unseen()).read().phrases).assertEqual('dz,1=北京');
@@ -398,7 +429,7 @@ export default function settingsTest() {
       const app = new SettingsStore(appSide, Writer.APP, appSide, unseen());
       await app.migrate();
       expect(disk.folder.get('host/pinyin/customphrase')).assertEqual('dz,1=北京');
-      const moved = disk.files.get('group.youmo/settings');
+      const moved = disk.files.get('group.1516753898738609155/settings');
       expect(moved?.get(PHRASES)).assertEqual('');
       expect((moved?.get(PHRASES_GEN) as number) > 0).assertTrue();
       const after = new SettingsStore(kbSide, Writer.KEYBOARD, kbSide, unseen()).read();
@@ -587,7 +618,7 @@ export default function settingsTest() {
 
     it('no_group_told_before_the_first_unlock_is_not_final', 0, () => {
       const disk = new Disk();
-      disk.files.set('group.youmo/settings', new Map<string, preferences.ValueType>([['written', true], [FUZZY, '["L_N"]']]));
+      disk.files.set('group.1516753898738609155/settings', new Map<string, preferences.ValueType>([['written', true], [FUZZY, '["L_N"]']]));
       const side = new Process(disk);
       side.groupFails = 15501002;
       const own = new Process(new Disk());
@@ -603,10 +634,10 @@ export default function settingsTest() {
 
     it('settings_read_empty_before_the_first_unlock_are_not_read_and_not_written_back', 0, async (done: Function) => {
       // the keyboard's note with and without the files it read once
-      for (const note of ['["group.youmo/settings","group.youmo/settings-ime"]', '']) {
+      for (const note of ['["group.1516753898738609155/settings","group.1516753898738609155/settings-ime"]', '']) {
         const disk = new Disk();
-        disk.files.set('group.youmo/settings', new Map<string, preferences.ValueType>([['written', true], [USE_HABITS, false]]));
-        disk.files.set('group.youmo/settings-ime', new Map<string, preferences.ValueType>([['written', true], [CLEAR_DONE, 'r1']]));
+        disk.files.set('group.1516753898738609155/settings', new Map<string, preferences.ValueType>([['written', true], [USE_HABITS, false]]));
+        disk.files.set('group.1516753898738609155/settings-ime', new Map<string, preferences.ValueType>([['written', true], [CLEAR_DONE, 'r1']]));
         const sandbox = new Disk();
         if (note.length > 0) {
           sandbox.folder.set('settings-seen.json', note);
@@ -635,15 +666,15 @@ export default function settingsTest() {
         expect(s.appOk).assertTrue();
         expect(s.useHabits).assertFalse();
         expect(s.clearDone).assertEqual('r1');
-        expect(disk.files.get('group.youmo/settings-ime')?.get(CLEAR_DONE)).assertEqual('r1');
+        expect(disk.files.get('group.1516753898738609155/settings-ime')?.get(CLEAR_DONE)).assertEqual('r1');
       }
       done();
     });
 
     it('the_keyboards_own_switch_reads_without_the_apps_file_and_begins_nothing_anew', 0, async (done: Function) => {
       const disk = new Disk();
-      disk.files.set('group.youmo/settings', new Map<string, preferences.ValueType>([['written', true]]));
-      disk.files.set('group.youmo/settings-ime', new Map<string, preferences.ValueType>([['written', true], [HANDWRITING_OPEN, new Settings().handwritingKept(true)], [CLEAR_DONE, 'r1']]));
+      disk.files.set('group.1516753898738609155/settings', new Map<string, preferences.ValueType>([['written', true]]));
+      disk.files.set('group.1516753898738609155/settings-ime', new Map<string, preferences.ValueType>([['written', true], [HANDWRITING_OPEN, new Settings().handwritingKept(true)], [CLEAR_DONE, 'r1']]));
       const side = new Process(disk);
       side.instant = true;
       side.unreadable = ['settings'];
@@ -662,10 +693,10 @@ export default function settingsTest() {
       side.unreadable = [];
       s = settingsAfter(s, ime.read());
       expect(s.handwriting && s.appOk).assertTrue();
-      expect(disk.files.get('group.youmo/settings-ime')?.get(CLEAR_DONE)).assertEqual('r1');
+      expect(disk.files.get('group.1516753898738609155/settings-ime')?.get(CLEAR_DONE)).assertEqual('r1');
       // the keyboard's alone reads empty: as it was, and off once that is for good
-      disk.files.set('group.youmo/settings-ime', new Map<string, preferences.ValueType>());
-      side.getter('settings-ime', 'group.youmo', true);
+      disk.files.set('group.1516753898738609155/settings-ime', new Map<string, preferences.ValueType>());
+      side.getter('settings-ime', 'group.1516753898738609155', true);
       const on: boolean[] = [];
       for (let i = 0; i < 3; i++) {
         s = settingsAfter(s, ime.read());
@@ -677,18 +708,18 @@ export default function settingsTest() {
 
     it('a_note_that_does_not_read_is_not_written_over', 0, () => {
       const disk = new Disk();
-      disk.files.set('group.youmo/settings', new Map<string, preferences.ValueType>([['written', true]]));
+      disk.files.set('group.1516753898738609155/settings', new Map<string, preferences.ValueType>([['written', true]]));
       const sandbox = new Disk();
-      sandbox.folder.set('settings-seen.json', '["group.youmo/settings-ime"]');
+      sandbox.folder.set('settings-seen.json', '["group.1516753898738609155/settings-ime"]');
       const own = new Process(sandbox);
       own.unreadableData = ['settings-seen.json'];
       const side = new Process(disk);
       const ime = new SettingsStore(side, Writer.KEYBOARD, side, new SeenFiles(own));
       expect(ime.read().appOk).assertTrue();
-      expect(sandbox.folder.get('settings-seen.json')).assertEqual('["group.youmo/settings-ime"]');
+      expect(sandbox.folder.get('settings-seen.json')).assertEqual('["group.1516753898738609155/settings-ime"]');
       own.unreadableData = [];
       ime.read();
-      expect(sandbox.folder.get('settings-seen.json')).assertContain('"group.youmo/settings"');
+      expect(sandbox.folder.get('settings-seen.json')).assertContain('"group.1516753898738609155/settings"');
       // nor does it keep the keyboard's own file, gone, from being begun anew
       own.unreadableData = ['settings-seen.json'];
       const later = new SettingsStore(side, Writer.KEYBOARD, side, new SeenFiles(own));

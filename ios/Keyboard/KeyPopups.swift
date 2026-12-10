@@ -5,14 +5,6 @@ import Foundation
 struct KeyPress: Equatable {
     var name: String
     var plain: String?
-
-    /// T9Keyboard.resolve: while typing each digit is its code ([code], the engine's) and 1 the separator; idle, 2–9
-    /// start the spelling and 1, 0 type themselves (1 its first mark).
-    static func nine(_ key: String, composing: Bool, code: (UInt32) -> String?) -> KeyPress {
-        if key == "1" { return composing ? KeyPress(name: "'", plain: key) : KeyPress(name: ",", plain: ",") }
-        if key == "0" && !composing { return KeyPress(name: key, plain: key) }
-        return KeyPress(name: UInt32(key).flatMap(code) ?? key, plain: key)
-    }
 }
 
 enum KeyPopups {

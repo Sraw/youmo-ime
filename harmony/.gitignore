@@ -11,6 +11,8 @@
 /entry/src/main/resources/rawfile/scene/
 /entry/src/main/resources/rawfile/themes/
 /entry/src/main/resources/rawfile/engine/
+/entry/src/main/resources/rawfile/unicode/
+/entry/src/main/resources/rawfile/clearurls_rules.json
 /entry/src/main/resources/rawfile/licenses.json
 /entry/.test/
 /.ort/

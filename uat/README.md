@@ -199,7 +199,7 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 | 只能在设备上 | 模拟器 | 不写 `needs=` | 真窗口和 insets、系统界面（向导、输入法选择框、导航栏、TalkBack）、麦克风、真实体键盘、安装/升级/降级、杀进程、转屏和切应用、锁屏、内存和堆 |
 | 冒烟 | 模拟器，另有 JVM 断言 | 不写 `needs=`，`.md` 有 **JVM** 行并写"设备上留作冒烟" | 每区一条胶水最重的 |
 
-搬到模拟器时（2026-11）设备上跑的是下面这些（redroid 上的 33 条，加上原来单独在模拟器上跑的实体键盘 17 条），之后只零星补过几条（PAN-35、T9-71）。这张表不是全部：之后的用例 JVM 断言什么、设备上还看什么写在各条的 **JVM** 行，现在的条数见下面「现在共」那一行：
+搬到模拟器时（2026-11）设备上跑的是下面这些（redroid 上的 33 条，加上原来单独在模拟器上跑的实体键盘 17 条），之后只零星补过几条（PAN-35、T9-71）。这张表不是全部：之后的用例 JVM 断言什么、设备上还看什么写在各条的 **JVM** 行，现在的条数见下面「现在共 1583 条（P0 179、P1 1216、P2 188）：模拟器上跑 310 条（其中 250 条在 JVM 上也断言，设备上留作冒烟或照跑；11 条标了三个平台都跑），在别处跑 1273 条（JVM 943、发版时 28、真机或手工 119、语音 25、增强语音 7、没有语音包 2、鸿蒙 121、iOS 的 XCUITest 28）。
 
 | 类 | 用例 |
 |---|---|
@@ -231,7 +231,7 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 | `novoice:…` | 没导入语音包的 debug 包（`uat.py run --no-voice`）；用例中途自己导入基础语音包看变化，最后在 `finally` 里用 `drop_voice` 删掉，下一条照样没有语音包；平常带语音包的一轮里在别处跑 | ST-250、VO-34 |
 | `release:…` | 发版时手动（要上一版正式包或两个版本的包） | PR-13、PR-14、PR-35、PR-36、PR-37、TBL-43、QU-20、ST-82、ST-85、TB-76、ST-226、ST-229、SET-16、ST-264、LC-39、SET-17、PR-75、PR-85、PR-87 |
 | `release,scripted:…` | 发版时用发布包脚本跑（`UAT_BUILD=release` 时脚本照跑，平时不跑；要雾凇拼音，一条三四分钟） | WD-14d、WD-14h、TBL-12c |
-| `manual:…` | 真机或手工 | HK-03a、HK-03b、HK-30、HK-33、MN-13、SET-11、ST-56、ST-57、ST-58、QU-24、ST-68、ST-69、ST-70、ST-73、ST-74、TB-53、VO-37、ST-75、ST-76、ST-77、ST-78、ST-79、ST-80、ST-81、TB-46a、PR-51、ST-83、ST-84、ST-86、ST-87、ST-88、ST-89、ST-91、ST-92、ST-93、ST-94、ST-102、ST-103、KB-84、ST-111、WD-49、PR-52a、ST-116、KB-88、VO-40、PY-121a、LC-33、ST-131、ST-141、ST-189、ST-190、PY-156、ST-224、ST-246、ST-247、ST-249、TB-90、ST-252、ST-262、ST-263、KB-142、TB-88、TB-89、ST-25、MN-42、TBL-81、PR-05、TB-92、PR-79、PR-81、PR-82、PR-83、PR-86、PR-89、SP-90、SP-91、SP-92、PY-183、TBL-88、PAN-44、ST-261、ST-265、ST-266、LC-40 |
+| `manual:…` | 真机或手工 | HK-03a、HK-03b、HK-30、HK-33、MN-13、SET-11、ST-56、ST-57、ST-58、QU-24、ST-68、ST-69、ST-70、ST-73、ST-74、TB-53、VO-37、ST-75、ST-76、ST-77、ST-78、ST-79、ST-80、ST-81、TB-46a、PR-51、ST-83、ST-84、ST-86、ST-87、ST-88、ST-89、ST-91、ST-92、ST-93、ST-94、ST-102、ST-103、KB-84、ST-111、WD-49、PR-52a、ST-116、KB-88、VO-40、PY-121a、LC-33、ST-131、ST-141、ST-189、ST-190、PY-156、ST-224、ST-246、ST-247、ST-249、TB-90、ST-252、ST-262、ST-263、KB-142、TB-88、TB-89、ST-25、MN-42、TBL-81、PR-05、TB-92、PR-79、PR-81、PR-82、PR-83、PR-86、PR-89、SP-90、SP-91、SP-92、PY-183、TBL-88、PAN-44、ST-261、ST-265、ST-266、LC-40、HK-54、TB-324 |
 | `ios:…` | iOS 的 XCUITest 和单测（`ios/tools/sim-test.sh`，.md 的 **iOS** 行写是哪几个）：用 `IosDriver` 的步骤做不到的 iOS 自己的用例，`platforms="ios"` | PAN-60、PY-200、TB-110 |
 | `jvm:<测试>` | JVM 上的测试（.md 有 **JVM** 行、脚本里没有这条的，`uat.py` 自动按 jvm 算，测试名从 `@Uat` 读；`:app:testDebugUnitTest`、`:app:testDebugUnitTestAt29` 的 Robolectric，`:lib:ime-eval:uatTest` 的引擎回放，`:lib:ime-core:test`，`:lib:keyboard-scene:jvmTest`），`uat.py jvm` 记录 | T9-01、PAN-09、ST-01、MN-20 |
 
@@ -249,12 +249,12 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 学到的词和设置在数据组里，`bm clean` 不清，由 debug 包自己清（`aa start … --ps uat reset`，`UatReset.ets`），只留文字包。release 包不认这个参数，用例记"阻塞"。
 
 iOS 上跑：`ios/tools/build.sh`，`xcrun simctl clone <一台> <名字>` 弄一台自己的模拟器，再
-`uat.py run --platform ios --sim <名字> --pack <文字包>`（不写 `--ids` 就跑标了 iOS 的全部）。iOS 键盘现在只有拼音：
-基线不是 B0 的（EN-02 的 B0-英文、TBL-01 的 B0-五笔）记"阻塞：基线没到"，等键盘有了那个输入法再在 `IOS_BASES` 里加。
+`uat.py run --platform ios --sim <名字> --pack <文字包>`（不写 `--ids` 就跑标了 iOS 的全部）。`IOS_BASES` 里有的基线
+（B0、B0-九键、B0-英文、B0-五笔、B0-双拼、B0-笔画）按 App 的启动参数（`-inputMethods`、`-pinyinKeyboard`）设好；别的基线记"阻塞：基线没到"。
 
 鸿蒙上跑：`UAT=1 harmony/tools/build-hap.sh`、`hdc install -r` 装好，再 `uat.py run --platform harmony [--hdc <serial>]`。
 HAP 要是这一版带 `UAT=1` 编的 debug 包：每条用例开始时驱动用 `hdc` 叫 App 清掉学到的词和设置，别的包不认这条命令，用例记"阻塞"；这种包不要给人用。App 里没有能用的文字包时（第一条用例，或上一条删了它），驱动把 `HARMONY_TEXT_PACK`（默认 `app/build/packs/` 里最新的）放进「下载」，点「导入文字包」选它。
-鸿蒙键盘还没有的基线照 iOS 记"阻塞"，有了再在 `HARMONY_BASES` 里加。
+鸿蒙键盘还没有的基线照 iOS 记"阻塞"，有了再在 `HARMONY_BASES` 里加（拼音换键盘的基线，如 B0-九键，在 `HARMONY_PINYIN_KEYBOARDS`，由设置页选）。
 
 用例默认只在 Android 上跑；`platforms="android,ios,harmony"` 标的也在另两个平台跑（不在这台设备的平台上的，记"在别处跑"）。
 标了的用例只能用上面那些步骤：不写 `needs=`，基线是 B0 或选了某个输入法、某种键盘的 B0-…，函数里的 `d` 只用来调
@@ -266,7 +266,7 @@ HAP 要是这一版带 `UAT=1` 编的 debug 包：每条用例开始时驱动用
 格子里是结果，没通过的带原因；「—」是没标这个平台，「没跑」是没有这个平台的 run 或那次 run 里没有它）和
 `dev/uat-out/<同名>/matrix.tsv`（每个用例 × 平台一行：`id platform state seen`）。run 的平台看名字：`-ios-`、`-harmony-`，其余是 Android。
 
-现在共 1481 条（P0 175、P1 1128、P2 178）：模拟器上跑 308 条（其中 250 条在 JVM 上也断言，设备上留作冒烟或照跑；3 条标了三个平台都跑），在别处跑 1173 条（JVM 943、发版时 28、真机或手工 114、语音 25、增强语音 7、没有语音包 2、鸿蒙 51、iOS 的 XCUITest 3）。
+现在共 1595 条（P0 179、P1 1228、P2 188）：模拟器上跑 310 条（其中 250 条在 JVM 上也断言，设备上留作冒烟或照跑；11 条标了三个平台都跑），在别处跑 1285 条（JVM 943、发版时 28、真机或手工 119、语音 25、增强语音 7、没有语音包 2、鸿蒙 130、iOS 的 XCUITest 31）。
 
 （2026-11 从 redroid 搬到模拟器时 `needs=` 改了两处：原来的 `emu:` 去掉，实体键盘用例不再单独跑；`release,redroid:` 改名 `release,scripted:`，意思不变：发版时脚本跑。）
 

@@ -52,9 +52,9 @@ final class SceneTouches {
     var settings = KeySettings() {
         didSet {
             feedback.settings = settings
-            guard settings.keySwipes != oldValue.keySwipes else { return }
-            fingers?.rules.setSwipes(text: settings.keySwipes)
-            view.marksChanged()
+            if settings.keySwipes != oldValue.keySwipes { fingers?.rules.setSwipes(text: settings.keySwipes) }
+            let drawn = { (s: KeySettings) in [s.keySwipes, s.keyLists, s.scrollLists] }
+            if drawn(settings) != drawn(oldValue) { view.marksChanged() }
         }
     }
     /// The field and the input method read glides.
@@ -70,9 +70,10 @@ final class SceneTouches {
     private static let commands = [
         "cut": "剪切", "copy": "复制", "paste": "粘贴", "clear": "清除", "restore": "恢复刚删除的", "edit_menu": "编辑菜单",
         "switch_input_method": "切输入法", "choose_input_method": "选输入法", "stroke_h": "笔画：横", "stroke_s": "笔画：竖",
-        "stroke_p": "笔画：撇", "stroke_n": "笔画：点", "stroke_z": "笔画：折",
+        "stroke_p": "笔画：撇", "stroke_n": "笔画：点", "stroke_z": "笔画：折", "field_start": "光标到开头",
+        "field_end": "光标到结尾", "clipboard": "剪贴板", "quick_input": "快速输入", "emoji": "表情", "trad_simp": "切简繁",
+        "choose_keyboard": "切键盘", "hide_keyboard": "收起键盘",
     ]
-    private static let nineLetters = ["2": "abc", "3": "def", "4": "ghi", "5": "jkl", "6": "mno", "7": "pqrs", "8": "tuv", "9": "wxyz"]
     // popups.rs's keys' least width, height and lift (pt)
     private static let keyMinWidth = 34.0, keyHeight = 40.0, lift = 6.0
     // Popups.menuKeys' cell of words (pt)
@@ -128,6 +129,7 @@ final class SceneTouches {
         let ids = Set(down.map { ObjectIdentifier($0) })
         // two in one event: by time, then from the left, not the set's order
         for t in touches.sorted(by: { ($0.timestamp, $0.location(in: view).x) < ($1.timestamp, $1.location(in: view).x) }) {
+            view.effects.touchedAt = t.location(in: view)
             let at = px(t.location(in: view))
             fingers?.down(ObjectIdentifier(t), x: at.x, y: at.y, time: ms(t.timestamp), down: ids)
         }
@@ -192,14 +194,14 @@ final class SceneTouches {
     private func spec(_ k: KeyNode) -> TouchKey {
         let send = k.actions["send"] ?? ""
         let picks = list(of: k) != nil
-        let letters = view.shownBoard == "Nine" ? Self.nineLetters[send] ?? ""
+        let letters = view.shownBoard == "Nine" ? view.nineKeyLetters[send] ?? ""
             : send.count == 1 && send >= "a" && send <= "z" ? send : ""
         let kind: TouchKind = send == "sym:BackSpace" ? .backspace : send == "sym:space" ? .space : .plain
         return TouchKey(
             def: ([k.id] + k.actions.map { "\($0.key)=\($0.value)" }.sorted()).joined(separator: " "),
             // a path's box stands for the path: no layout here has one
             hit: Self.box(k.hit.bounds), cell: Self.box(k.bounds), kind: kind, shortcut: k.shortcut, first: first(of: k) != nil,
-            long: send == "lang" || roots(of: k) != nil || picks, picks: picks, doubleTap: k.actions["double-tap"] != nil,
+            long: send == "lang" || roots(of: k) != nil || picks || Self.longCommand(k) != nil, picks: picks, doubleTap: k.actions["double-tap"] != nil,
             bubble: bubbleText(k) != nil, letters: letters, stroked: view.shownBoard == "Nine" && send == "1",
             disabled: k.states.contains(Self.disabled))
     }
@@ -220,15 +222,20 @@ final class SceneTouches {
             if let i = places[t.key] { view.draw(key: i, pressed: on) }
             if moves(k) { view.gesture(.held(on)) }
             if on, k.actions["send"] == "sym:BackSpace" { heldForBar = view.composing }
+            if on, k.effect != nil, feedback.fx.moving { view.effects.press(k, scale: density, files: view.painter.files) }
         case let .feel(longPress):
-            if longPress { feedback.buzz(longPress: true) } else { feedback.press(sound(k)) }
+            if longPress { feedback.buzz(longPress: true) } else { feedback.press(sound(k), layoutSound: k.sound, kind: k.kind) }
         case .reached: feedback.buzz(longPress: false)
         case let .click(x, y):
             down = CGPoint(x: CGFloat(x) / density, y: CGFloat(y) / density)
             view.act(k, k.actions["send"] ?? "", places[t.key].flatMap(touch))
         case .doubleTap: view.act(k, k.actions["double-tap"] ?? "", nil)
         case .repeat: view.tapped(heldForBar ? "backspace-bar" : "backspace", nil)
-        case .bubble: bubble(t.key, k, bubbleText(k))
+        case .bubble:
+            // 连按's letter the nine key types now
+            let run = view.board == "Text" ? view.letterKeys?.peek(send: k.actions["send"] ?? "",
+                                                                   time: Int64(ProcessInfo.processInfo.systemUptime * 1000)) : nil
+            bubble(t.key, k, run ?? bubbleText(k))
         case .bubbleFirst: bubble(t.key, k, first(of: k).map { previewOf(k, $0.text) })
         case let .bubbleCommand(command): bubble(t.key, k, Self.commands[command])
         case let .bubbleText(text): bubble(t.key, k, text)
@@ -293,7 +300,14 @@ final class SceneTouches {
             bubble(n, k, roots)
         } else if let list = list(of: k) {
             openPopup(n, k, list)
+        } else if let command = Self.longCommand(k) {
+            view.gesture(.command(command))
         }
+    }
+
+    // 123's and 符's, as every keyboard's on Android
+    private static func longCommand(_ k: KeyNode) -> String? {
+        ["unicode": "unicode", "quickphrase": "quick_input"][functionLongPress(id: k.id)]
     }
 
     private func editingMenu(_ n: UInt32, _ k: KeyNode, _ down: Bool, _ disabled: [Int32]) {
@@ -333,14 +347,16 @@ final class SceneTouches {
     // the keys as drawn, in whole pixels, and where the finger came down on the [hit]th
     private func touch(_ hit: Int) -> KeyTouch? {
         let board = view.shownBoard
-        guard let scene = view.scene, board == "Text" || board == "Nine" else { return nil }
+        // a letter keyboard's keys go by their own characters
+        let chars = view.typingChars
+        guard let scene = view.scene, chars != nil || board == "Text" else { return nil }
         let s = Double(density)
         let pt = { (px: Double) in Float(px.rounded() / s) }
-        let keys = scene.keys.map {
-            DrawnKey(send: $0.actions["send"] ?? "", left: pt($0.bounds.left), top: pt($0.bounds.top),
-                     right: pt($0.bounds.right), bottom: pt($0.bounds.bottom))
+        let keys = scene.keys.enumerated().map { i, k in
+            DrawnKey(send: chars.map { $0.indices.contains(i) ? $0[i] : "" } ?? k.actions["send"] ?? "",
+                     left: pt(k.bounds.left), top: pt(k.bounds.top), right: pt(k.bounds.right), bottom: pt(k.bounds.bottom))
         }
-        return KeyTouch(keys: keys, hit: UInt32(hit), x: Float(down.x), y: Float(down.y), nine: board == "Nine")
+        return KeyTouch(keys: keys, hit: UInt32(hit), x: Float(down.x), y: Float(down.y), nine: false, coded: chars != nil)
     }
 
     // MARK: what a key's touches show and type
@@ -393,6 +409,11 @@ final class SceneTouches {
 
     /// What PopupKeyboardUi.onTrigger gives, through the engine or past it.
     private func type(_ text: String, commit: String) {
+        if view.board == "Text", commit == "key", let sent = view.letterKeys?.picked(text: text, spells: view.spells) {
+            view.boardSent(sent, nil)
+            view.shiftUsed()
+            return
+        }
         // T9Keyboard.chosen: a nine key's letter goes in as it is, after the first candidate; so does 笔画's, else a stroke
         if view.lettersAreCodes, commit == "key", let c = text.first, text.count == 1, c.isASCII,
            c.isLetter || c.isNumber {

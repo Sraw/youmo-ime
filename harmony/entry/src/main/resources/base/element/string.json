@@ -4,6 +4,7 @@
     { "name": "EntryAbility_desc", "value": "幽默输入法的设置与资源包" },
     { "name": "EntryAbility_label", "value": "幽默输入法" },
     { "name": "ime_desc", "value": "幽默输入法：离线拼音输入" },
+    { "name": "read_pasteboard_reason", "value": "只在键盘弹出、你正在输入时读取剪贴板：刚复制的内容在候选栏提示，一键填入；并保存为可查看、可删除的剪贴板历史。可在设置的「剪贴板」里关闭。" },
     { "name": "ime_label", "value": "幽默输入法" },
     { "name": "subtype_pinyin", "value": "全拼" }
   ]

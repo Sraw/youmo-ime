@@ -22,15 +22,24 @@ final class SceneView: UIView {
     var touching: (Bool) -> Void = { _ in }
     /// Text typed as it is, past the engine: a symbol picked, the number board's keypad, its side column.
     var typed: (String) -> Void = { _ in }
-    /// The nine keys' digit.
-    var nineTapped: (_ key: String, _ touch: KeyTouch?) -> Void = { _, _ in }
+    /// A press of a letter keyboard past the full one ([letterKeys]).
+    var boardSent: (_ sent: BoardSent, _ touch: KeyTouch?) -> Void = { _, _ in }
+    /// The keys of the letters' keyboard where it is one past the full one; nil where its keys type themselves.
+    var letterKeys: LetterKeys? {
+        didSet { typingChars = scene.flatMap(chars) }
+    }
+    /// English's nine keys guess the word.
+    var spells = false
+    /// [letterKeys]' typing character of each key drawn, for the taps between neighbours.
+    private(set) var typingChars: [String]?
     /// The [index]th of the nine keys' syllables shown, of list [id], picked.
     var syllablePicked: (_ index: Int, _ id: Int32) -> Void = { _, _ in }
     /// What is typed with, which the letters' board follows; [table]: its keys' labels, where it is one.
     struct Method: Equatable {
         var im = InputMethod.pinyin
         var scheme = ""
-        var nine = false
+        /// The keyboard chosen for [im], by `Layout`'s name.
+        var letters = "Text"
         var field = "text"
         var table: TableBoard?
     }
@@ -95,6 +104,11 @@ final class SceneView: UIView {
     private(set) var measurer = SceneMeasurer()
     private var themes = ThemeCache<SceneTheme, ThemeFiles>()
     private let drawGuard = SceneSources.shared.drawGuard
+    // this view's mark is the guard's, not drawn yet: the guard is shared, and a view going clears its own mark alone
+    private var marked = false
+    /// 九键's 按键字母 by digit, as the setting was at the last build: drawn and typed so.
+    var nineKeyLetters: [String: String] = [:]
+    var nineKeyText: String?
     var sceneTheme: (dark: Bool, theme: SceneTheme)? { themes.shown.map { ($0.dark, $0.theme) } }
     private var built: (size: CGSize, dark: Bool, shift: String, returnKey: UIReturnKeyType, board: String, locked: Bool,
                         composing: Bool, landscape: Bool)?
@@ -124,14 +138,28 @@ final class SceneView: UIView {
     private(set) var envJson = ""
     /// The bubbles, the long press's keys and a glide's line, over the keys and the bar.
     let popLayer = CALayer()
+    /// The theme's ripples and particles, over the keys.
+    let effects = KeyEffects()
 
     // the number board's keypad keys type themselves (KP_ keys never pick a candidate)
     private static let keypad = ["KP_Decimal": ".", "KP_Equal": "="]
     // ScrollDefaults' nine side list, the idle nine keys' marks (typed through the engine), four a column
-    private static let nineMarks = [",", ".", "?", "!", "…", "、", ":", "~", "@"], nineShow = 4
+    private static let nineShow = 4
     // Android's PickerGridView.Density.Panel: 4 by 3 a screen, a longer symbol smaller; PickerSideUi's text
     private static let symbolLanes = 4, symbolRows = 3.0, symbolSize = 24.0, symbolLong = 0.6, sideSize = 15.0
     private static let sideRow = 44.0, sideFade = 153.0 / 255, scrollSize = 16.0
+    /// 键盘高度 紧凑's smaller text and no corner marks; 大小与样式's key style over the theme's (JSON).
+    var compact = false {
+        didSet { if compact != oldValue { rebuild(force: true) } }
+    }
+    var keyStyleJson: String? {
+        didSet { if keyStyleJson != oldValue { rebuild(force: true) } }
+    }
+    /// 单手模式: full, left or right.
+    var oneHanded = "full" {
+        didSet { if oneHanded != oldValue { rebuild(force: true) } }
+    }
+    private(set) lazy var hands = OneHanded(self)
     /// 中文键盘字母大小写 (Shared.letterCase).
     var letterCase = "shift" {
         didSet { if letterCase != oldValue { rebuild(force: true) } }
@@ -146,6 +174,7 @@ final class SceneView: UIView {
         isMultipleTouchEnabled = true
         isOpaque = false
         layer.addSublayer(sceneLayer)
+        layer.addSublayer(effects.layer)
         // over the slots' views too, and out over the bar
         popLayer.zPosition = 1
         layer.addSublayer(popLayer)
@@ -180,6 +209,7 @@ final class SceneView: UIView {
     private func dropTheme() {
         sources = [:]
         painter.files = nil
+        effects.stop()
         themes = ThemeCache()
         // another theme's font of the same name has other sizes
         measurer = SceneMeasurer()
@@ -189,8 +219,9 @@ final class SceneView: UIView {
     // the scene just laid out is on the screen: past Core Animation's own commit, an observer of order 2000000
     private func drewAfterCommit() {
         let o = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, false, 2_000_001) {
-            [drawGuard] _, _ in
+            [weak self, drawGuard] _, _ in
             drawGuard?.drew()
+            self?.marked = false
             UserLayouts.shared.drew()
         }
         CFRunLoopAddObserver(CFRunLoopGetMain(), o, .commonModes)
@@ -202,10 +233,15 @@ final class SceneView: UIView {
         letGo()
         // begun anew when shown again
         let layout = UserLayouts.shared.hidden()
-        if drawGuard?.hidden() == true || layout { built = nil }
+        let unmarked = marked && drawGuard?.hidden() == true
+        marked = false
+        if unmarked || layout { built = nil }
     }
 
-    func memoryShort() { painter.files?.letGoOfUnshown() }
+    func memoryShort() {
+        painter.files?.letGoOfUnshown()
+        effects.stop()
+    }
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 
@@ -215,6 +251,7 @@ final class SceneView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        hands.layout()
         rebuild()
     }
 
@@ -226,9 +263,9 @@ final class SceneView: UIView {
     // asked by every touch's move and key: one call to Rust while what it is of stays
     private var looked: (of: String, look: Letters)?
     private var look: Letters {
-        let of = "\(method.im)\t\(method.scheme)\t\(method.nine)\t\(composing)"
+        let of = "\(method.im)\t\(method.scheme)\t\(method.letters)\t\(composing)"
         if let looked, looked.of == of { return looked.look }
-        let l = letters(im: method.im, scheme: method.scheme, nine: method.nine, composing: composing)
+        let l = letters(im: method.im, scheme: method.scheme, shown: method.letters, composing: composing)
         looked = (of, l)
         return l
     }
@@ -241,7 +278,7 @@ final class SceneView: UIView {
 
     /// English's Shift at a sentence's start: [wants] the field wants a capital here.
     func startSentence(_ wants: Bool) {
-        guard shownBoard == "Text" else { return }
+        guard ["Text", "EnglishNine"].contains(shownBoard) else { return }
         let next = sentence.next(shift: shift, wants: wants)
         if next != shift {
             shift = next
@@ -277,21 +314,24 @@ final class SceneView: UIView {
         let landscape = landscape
         if !force, let b = built, b.size == bounds.size, b.dark == dark, b.shift == shift, b.returnKey == returnKey,
            b.board == drawnAs, b.locked == locked, b.composing == composing,
-           b.landscape == landscape { return }
+           b.landscape == landscape, !board.hasSuffix("Nine") || nineKeyText == Shared.nineLetters { return }
         // the fingers' places are the last size's
         if let b = built, b.size != bounds.size { letGo() }
         if built?.size != bounds.size || built?.board != drawnAs { painter.files?.letGoOfTinted() }
         built = (bounds.size, dark, shift, returnKey, drawnAs, locked, composing, landscape)
         let firstOfLayout = UserLayouts.shared.begin(own)
         let first = source.key.map { drawGuard?.begin(key: $0, landscape: landscape) ?? false } ?? false
-        if source.key == nil { _ = drawGuard?.hidden() }
+        if source.key == nil, marked { _ = drawGuard?.hidden() }
+        marked = first
         #if DEBUG
         if source.key != nil, Shared.settings?.bool(forKey: Shared.testThemeEndsKey) == true { _exit(1) }
         #endif
         // ReturnKeyDrawableComponent: plain Return while something is typed
         let returns = Self.returnLook(composing ? .default : returnKey)
         let s = scale
-        lists = Dictionary(layout.keyLists(caps: shift != "none").map { ($0.name, $0) }) { a, _ in a }
+        let keys = touches.settings, caps = shift != "none"
+        lists = Dictionary(layout.keyLists(caps: caps).map { ($0.name, $0) }) { a, _ in a }
+        for l in layout.userKeyLists(caps: caps, lists: keys.keyLists, punctuation: punctuation, clock: clockNow()) { lists[l.name] = l }
         let table = board == "Text" ? method.table : nil
         let labelled = table?.labels.isEmpty == false
         var input: [String: Any] = ["langKey": true, "ime": look.ime, "composing": look.composing, "field": method.field]
@@ -307,20 +347,24 @@ final class SceneView: UIView {
         let roots = Dictionary(uniqueKeysWithValues: (table?.labels ?? [:]).map { ("root:\($0.key)", $0.value) })
         var env: [String: Any] = [
             "width": Double(bounds.width * s), "height": Double(bounds.height * s), "density": Double(s), "dark": source.dark,
-            "landscape": landscape,
+            "landscape": landscape, "compact": compact, "oneHanded": oneHanded,
             "shift": shift, "input": input,
             "states": (panels?.states ?? [:]).merging(locked ? ["lock": ["locked"]] : [:]) { a, _ in a },
             // TextKeyboard's comma and period, KeyState's punctuation
             "texts": ["imeName": InputMethod.name(method.im), "back": "返回", "confirm": "确定", "other": roots,
+                      "nineLetters": readNineLetters(),
                       "letterCase": method.im == InputMethod.english ? "shift" : letterCase,
                       "a11ySpace": "空格，%1$s", "a11yGrouped": "%1$s，%2$s",
                       "returnLabel": returns.label, "returnIcon": returns.icon,
                       "comma": punctuation[","] ?? ",", "period": punctuation["."] ?? ".", "punctuation": punctuation],
         ]
-        if let text = layout.marks(punctuation: punctuation, swipes: touches.settings.keySwipes, clock: clockNow(),
-                                up: touches.settings.up, down: touches.settings.down)?.data(using: .utf8) {
+        if let text = layout.marks(punctuation: punctuation, swipes: keys.keySwipes, lists: keys.keyLists, clock: clockNow(),
+                                up: keys.up, down: keys.down)?.data(using: .utf8) {
             let marks = try? JSONSerialization.jsonObject(with: text)
             env["marks"] = labelled ? Self.labelled(marks, all: table?.roots.isEmpty == false) : marks
+        }
+        if let k = keyStyleJson?.data(using: .utf8), let style = try? JSONSerialization.jsonObject(with: k) {
+            env["keyStyle"] = style
         }
         guard let json = try? JSONSerialization.data(withJSONObject: env), let envJson = String(data: json, encoding: .utf8)
         else { return }
@@ -341,8 +385,10 @@ final class SceneView: UIView {
             } tell: { measurer.tell(sizes: $0.map(painter.measured)) }
             // a finger still on a key types it when lifted
             self.scene = scene
+            typingChars = chars(scene)
             show(scene)
             touches.show(scene)
+            touches.feedback.themeSounds.use(t)
             placeSlots(scene)
             barLook?(slotColors, barGround(scene, t))
             updateAccessibility()
@@ -398,6 +444,7 @@ final class SceneView: UIView {
         CATransaction.setDisableActions(true)
         sceneLayer.frame = bounds
         popLayer.frame = bounds
+        effects.layer.frame = bounds
         sceneLayer.sublayers = nil
         let s = Double(scale)
         painter.background = sceneTheme?.theme.colors()["background"] ?? 0
@@ -444,8 +491,10 @@ final class SceneView: UIView {
         guard let scene, i < keyLayers.count, i < scene.keys.count else { return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
+        let was = keyLayers[i].sublayers
         keyLayers[i].sublayers = nil
         painter.add(scene.keys[i].ops(pressed: pressed), to: keyLayers[i], scale: Double(scale))
+        KeyPressMotion.drawn(keyLayers[i], scene.keys[i], pressed: pressed, was: was, scale: scale, moving: touches.feedback.fx.moving)
         CATransaction.commit()
     }
 
@@ -477,8 +526,8 @@ final class SceneView: UIView {
 
     func glided(_ path: [Float], _ centres: [GlideKey]) {
         let shift = shownBoard == "Nine" ? "none" : self.shift
+        // Shift-once is used up by the field's controller, once the glide typed
         gesture(.glide(path: path, centres: centres, shift: shift == "once", capsLock: shift == "lock"))
-        shiftUsed()
     }
 
     /// Shift's one letter was typed.
@@ -507,8 +556,32 @@ final class SceneView: UIView {
         return nil
     }
 
+    static func boardKey(_ k: KeyNode, send: String) -> BoardKey {
+        BoardKey(id: k.id, send: send, label: k.label ?? "", letters: k.letters)
+    }
+
+    private func chars(_ scene: Scene) -> [String]? {
+        guard board == "Text", let letterKeys else { return nil }
+        return letterKeys.typingChars(keys: scene.keys.map { Self.boardKey($0, send: $0.actions["send"] ?? "") })
+    }
+
     /// What Android's TextKeyboard does with a key's send, for what this board has.
     func act(_ k: KeyNode, _ send: String, _ touch: KeyTouch?) {
+        if board == "Text", let letterKeys {
+            let s = Double(scale), b = k.bounds
+            let at = touch.map { (x: (Double($0.x) * s - b.left) / max(1, b.width), y: (Double($0.y) * s - b.top) / max(1, b.height)) }
+            let now = BoardNow(time: Int64(ProcessInfo.processInfo.systemUptime * 1000), composing: composing,
+                               marks: send == "1" ? punctuation : [:], upper: shift != "none", spells: spells)
+            if let sent = letterKeys.press(key: Self.boardKey(k, send: send), x: at?.x ?? 0.5, y: at?.y ?? 0.5, now: now) {
+                boardSent(sent, touch)
+                if sent.started, shift == "once" {
+                    sentence.changed()
+                    shift = "none"
+                    rebuild()
+                }
+                return
+            }
+        }
         if send == "caps" || send == "caps:lock" {
             sentence.changed()
             if send == "caps:lock" {
@@ -553,10 +626,6 @@ final class SceneView: UIView {
         }
         // 分词 idle (drawn before the typing ended) would type the engine's ‘
         if k.role == "apostrophe", name == "'", !composing { return }
-        if shownBoard == "Nine", name.count == 1, name >= "0", name <= "9" {
-            nineTapped(name, touch)
-            return
-        }
         if name.count == 1, name >= "a", name <= "z", shift != "none" {
             // used up first, as what it types may start a sentence; drawn after, with what it changes
             if shift == "once" {
@@ -631,7 +700,7 @@ final class SceneView: UIView {
             }
         }
         for slot in scene.slots where slot.kind == "scroll" {
-            let items = scrollItems(list: slot.list, field: method.field)
+            let items = scrollItems(list: slot.list, field: method.field, lists: touches.settings.scrollLists)
             guard let at = frame(slot), !items.isEmpty else { continue }
             // on the letters a mark goes through the engine, as the nine keys' column's
             let raw = ["Number", "Symbol"].contains(board)
@@ -658,7 +727,10 @@ final class SceneView: UIView {
     }
 
     // Android's ScrollColumn on the nine side: the syllables offered while typing, the marks else
-    private var nineSideItems: [String] { composing && !syllables.items.isEmpty ? syllables.items : Self.nineMarks }
+    private var nineSideItems: [String] {
+        composing && !syllables.items.isEmpty
+            ? syllables.items : scrollItems(list: nil, field: method.field, lists: touches.settings.scrollLists)
+    }
 
     private func showNineSide() {
         guard lettersAreCodes, let list = nineSide else { return }
@@ -742,7 +814,7 @@ final class SceneView: UIView {
             }
             #endif
             return e
-        } + slotViews
+        } + slotViews + hands.shown
     }
 }
 

@@ -1,6 +1,7 @@
 //! The user's layouts for Swift: 布局's page (`youmo_board::layout_page`) over the App Group's `layouts/<id>.xml`, and
 //! those the keyboard draws. The files are from anyone.
 
+use crate::boards_door::LetterKeys;
 use crate::scene::{SceneLayout, SceneTheme};
 use crate::settings_door::SettingValue;
 use crate::{TypingError, failed};
@@ -11,10 +12,11 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::UNIX_EPOCH;
 use youmo_board::custom_layouts::{MAX_LAYOUTS, valid_id};
-use youmo_board::im_keyboards::{self, Chosen, ImKeyboard, Layout};
+use youmo_board::im_keyboards::{self, Chosen, Layout};
 use youmo_board::layout_page::{self as page, Ask, Change, Entry, Here, Opened, Page, Puts, Settings};
 use youmo_board::number_pad::NumberPad;
 use youmo_board::panel_layouts::{self, Panel};
+use youmo_board::scroll_list_store::ScrollListStore;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
@@ -28,7 +30,8 @@ const GUARD: &str = "layout";
 
 const HERE: Here = Here {
     keyboard: "iPhone 键盘",
-    has: |slot, k| k == ImKeyboard::Full || (k == ImKeyboard::NineKeys && slot == im::PINYIN),
+    // every keyboard the app has: the letter keyboards through `boards_door`
+    has: |_, _| true,
     acts,
     lacks: &[
         ("backspace", "没有 ⌫：删不了字，打拼音时打错的字母去不掉"),
@@ -438,9 +441,10 @@ pub fn user_scene_layout(text: String) -> Arc<SceneLayout> {
     Arc::new(SceneLayout(LayoutText::user(text)))
 }
 
-/// A scroll column's built-in items, an address's or an email's field's own.
+/// A scroll column's items as the user's `scroll_lists` ([lists]) has them, else the built-in ones; an address's or an
+/// email's field's own.
 #[uniffi::export]
-pub fn scroll_items(list: Option<String>, field: String) -> Vec<String> {
+pub fn scroll_items(list: Option<String>, field: String, lists: String) -> Vec<String> {
     let of = if [scroll_defaults::URL, scroll_defaults::EMAIL].contains(&field.as_str()) { Some(field) } else { list };
     let list = of.unwrap_or_else(|| scroll_defaults::NINE.into());
     let list = if scroll_defaults::MERGED.contains(&list.as_str()) { scroll_defaults::NUMBER } else { &list };
@@ -448,7 +452,7 @@ pub fn scroll_items(list: Option<String>, field: String) -> Vec<String> {
         ScrollItem::Text { text, .. } => Some(text),
         ScrollItem::Command(_) => None,
     };
-    scroll_defaults::of(list).unwrap_or_default().into_iter().filter_map(text).collect()
+    ScrollListStore::parse(&lists).get(list).into_iter().filter_map(text).collect()
 }
 
 /// A layout drawn in place of the app's [board]; [key] another once its file is.
@@ -563,7 +567,23 @@ impl ChosenLayouts {
         self.held(|s| im_keyboards::shown(im::PINYIN, &s.chosen, s.scheme, false).layout == Layout::PinyinNine)
     }
 
-    /// The user's layout for [board] (`Text`, `Nine`, `Number`, `Symbol`) typed on by [im]; nil: the app's.
+    /// The letters' keyboard [im] is typed on, as `Layout` names it; [password]: English's nine keys fall to the full one.
+    pub fn letters(&self, im: String, password: bool) -> String {
+        self.held(|s| format!("{:?}", im_keyboards::shown(&im, &s.chosen, s.scheme, password).layout))
+    }
+
+    /// The keys of [letters](Self::letters)' keyboard, by the groups of the user's layout drawn for it; nil for one
+    /// whose keys type themselves. [multi_tap]: `t9_multi_tap`.
+    pub fn letter_keys(&self, im: String, password: bool, multi_tap: String) -> Option<Arc<LetterKeys>> {
+        self.held(|s| {
+            let shown = im_keyboards::shown(&im, &s.chosen, s.scheme, password);
+            let text = shown.custom.and_then(|c| s.kept.get(&c.id)).map(|k| k.entry.text.as_str());
+            LetterKeys::of(shown.layout, s.scheme, &multi_tap, text)
+        })
+    }
+
+    /// The user's layout for [board] (`Text`, `Nine`, a letter keyboard by `Layout`'s name, `Number`, `Symbol`) typed on
+    /// by [im]; nil: the app's.
     pub fn drawn(&self, board: String, im: String) -> Option<DrawnLayout> {
         self.held(|s| {
             let panel = match board.as_str() {
@@ -577,7 +597,11 @@ impl ChosenLayouts {
                 return s.drawn(id).filter(|_| p != Panel::Number || panel_layouts::draws(Some(c), NumberPad::Full));
             }
             let c = im_keyboards::shown(&im, &s.chosen, s.scheme, false).custom?;
-            let family = if board == "Nine" { "nine" } else { "letters" };
+            let family = match board.as_str() {
+                "Nine" | "ShuangpinNine" | "EnglishNine" => "nine",
+                "Pinyin14" | "Pinyin18" | "Shuangpin14" | "Shuangpin18" => "grouped",
+                _ => "letters",
+            };
             s.drawn(&c.id).filter(|_| c.family == family && HERE.types(im_keyboards::slot(&im), c, s.scheme))
         })
     }
@@ -595,6 +619,44 @@ impl ChosenLayouts {
     pub fn hidden(&self) -> bool {
         self.held(|s| s.guard.hidden())
     }
+}
+
+// the hashes of the layouts made of themes, by id: a theme imported again replaces its own, not one the user changed
+const THEME_MADE: &str = "theme-layouts.json";
+
+/// The user's layouts in [home] for a theme's boards to join: each one's text, and those made of themes before.
+pub(crate) fn theme_layouts(home: &Path) -> youmo_themes::Layouts {
+    let texts = ids(home)
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|id| Some((id.clone(), fs::read_to_string(file(home, &id)).ok()?)))
+        .collect();
+    let made = fs::read(home.join(THEME_MADE))
+        .ok()
+        .and_then(|b| serde_json::from_slice::<std::collections::BTreeMap<String, String>>(&b).ok())
+        .unwrap_or_default();
+    youmo_themes::Layouts { texts, made }
+}
+
+/// A theme's boards written as the user's layouts, and their hashes kept; the ids written.
+pub(crate) fn keep_theme_layouts(
+    home: &Path,
+    mut was: youmo_themes::Layouts,
+    made: Vec<youmo_themes::Made>,
+) -> io::Result<Vec<String>> {
+    let mut ids = Vec::new();
+    for m in made {
+        write(home, &m.id, &m.text)?;
+        was.made.insert(m.id.clone(), m.hash);
+        ids.push(m.id);
+    }
+    if !ids.is_empty() {
+        let json = serde_json::to_vec(&was.made).map_err(io::Error::other)?;
+        let new = home.join(".theme-layouts.saving");
+        fs::write(&new, json)?;
+        fs::rename(new, home.join(THEME_MADE))?;
+    }
+    Ok(ids)
 }
 
 #[cfg(test)]
@@ -691,8 +753,12 @@ mod tests {
 
     #[test]
     fn a_columns_items_are_the_lists_or_the_fields() {
-        assert_eq!(scroll_items(Some("phone".into()), "text".into())[0], "+");
-        assert_eq!(scroll_items(None, "text".into())[0], ",");
-        assert_eq!(scroll_items(Some("number".into()), "email".into())[0], "@");
+        assert_eq!(scroll_items(Some("phone".into()), "text".into(), String::new())[0], "+");
+        assert_eq!(scroll_items(None, "text".into(), String::new())[0], ",");
+        assert_eq!(scroll_items(Some("number".into()), "email".into(), String::new())[0], "@");
+        let lists = "@1\nnumber\tt|%\tr|+\tc|copy\nnine\tt|。";
+        assert_eq!(scroll_items(Some("phone".into()), "text".into(), lists.into()), ["%", "+"]);
+        assert_eq!(scroll_items(None, "text".into(), lists.into()), ["。"]);
+        assert_eq!(scroll_items(None, "email".into(), lists.into())[0], "@");
     }
 }

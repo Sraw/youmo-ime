@@ -56,6 +56,24 @@ final class UatLoop: XCTestCase {
             guard e.waitForExistence(timeout: c["wait"] as? Double ?? 3) else { throw Failed(description: "no element \(id)") }
             e.tap()
             return true
+        case "taps":
+            // all found first, then tapped in a row: a word's letters as close together as a hand's
+            let keys = (c["ids"] as? [String] ?? []).map(element)
+            for (e, id) in zip(keys, c["ids"] as? [String] ?? []) where !e.waitForExistence(timeout: c["wait"] as? Double ?? 3) {
+                throw Failed(description: "no element \(id)")
+            }
+            for e in keys { e.tap() }
+            return true
+        case "hold":
+            let e = element(id)
+            guard e.waitForExistence(timeout: c["wait"] as? Double ?? 3) else { throw Failed(description: "no element \(id)") }
+            e.press(forDuration: c["secs"] as? Double ?? 0.8)
+            return true
+        case "tapAt":
+            let e = element(id)
+            guard e.waitForExistence(timeout: c["wait"] as? Double ?? 3) else { throw Failed(description: "no element \(id)") }
+            e.coordinate(withNormalizedOffset: CGVector(dx: c["x"] as? Double ?? 0.5, dy: c["y"] as? Double ?? 0.5)).tap()
+            return true
         case "list":
             let prefix = c["prefix"] as? String ?? ""
             return app.descendants(matching: .any)

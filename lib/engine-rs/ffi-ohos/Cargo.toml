@@ -16,6 +16,7 @@ crate-type = ["cdylib", "lib"]
 youmo-backup = { path = "../backup" }
 youmo-board = { path = "../board" }
 youmo-engine = { path = "../core" }
+youmo-engine-ffi = { path = "../ffi" }
 youmo-host = { path = "../host" }
 youmo-kept = { path = "../kept" }
 youmo-typist = { path = "../typist" }

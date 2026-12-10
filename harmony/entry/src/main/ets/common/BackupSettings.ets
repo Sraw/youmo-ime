@@ -28,7 +28,8 @@ export class PrefsChange {
 }
 
 function prefOf(c: CarriedSetting): string {
-  return !c.engine ? c.key : c.key.startsWith(FUZZY_PATH) ? FUZZY : `engine/${c.key}`;
+  // Fuzzy/NG_GN is 纠正错拼和按偏的键, an option of its own, not one of FUZZY's pairs
+  return !c.engine ? c.key : FUZZY_PAIRS.some((p: string[]) => c.key === FUZZY_PATH + p[0]) ? FUZZY : `engine/${c.key}`;
 }
 
 function textOf(app: Map<string, preferences.ValueType>, key: string): string {

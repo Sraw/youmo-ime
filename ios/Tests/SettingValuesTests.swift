@@ -28,7 +28,8 @@ final class SettingValuesTests: XCTestCase {
 
     func testEveryRowIsASettingOfIos() {
         let rows = settingRows(stored: [:], facts: [])
-        for item in (SettingTexts.shared + SettingTexts.keys).flatMap(\.items) {
+        let pages = SettingTexts.shared + SettingTexts.keys + SettingTexts.sound + SettingTexts.clipboard + SettingTexts.look
+        for item in pages.flatMap(\.items) {
             switch item.look {
             case .flags(_, let flags):
                 for f in flags { XCTAssertEqual(rows[f.key]?.kind, .switch, f.key) }
@@ -36,12 +37,20 @@ final class SettingValuesTests: XCTestCase {
                 XCTAssertTrue(levels.contains { .int(number: $0.number) == rows[item.id]?.value }, item.id)
             case .plain(let names):
                 switch rows[item.id]?.kind {
-                case .switch: XCTAssertTrue(names.isEmpty, item.id)
+                case .switch, .number: XCTAssertTrue(names.isEmpty, item.id)
                 case .choice(let values):
                     XCTAssertTrue(names.allSatisfy { values.contains($0.value) }, item.id)
                     XCTAssertTrue(names.contains { .text(text: $0.value) == rows[item.id]?.value }, item.id)
                 default: XCTFail("\(item.id) is no row")
                 }
+                if let c = item.confirm { XCTAssertTrue(names.contains { $0.value == c.value }, item.id) }
+            case .level(let names):
+                let now = levelShown(row: item.id, stored: [:])
+                XCTAssertNotNil(now, item.id)
+                XCTAssertLessThan(Int(now?.index ?? 99), names.count, item.id)
+                XCTAssertEqual(levelPicked(row: item.id, index: UInt32(names.count)), [], "\(item.id): a name past its levels")
+                XCTAssertFalse(levelPicked(row: item.id, index: UInt32(names.count - 1)).isEmpty, "\(item.id): fewer levels than names")
+            case .link: break
             }
         }
     }

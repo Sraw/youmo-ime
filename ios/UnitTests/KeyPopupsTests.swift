@@ -2,15 +2,6 @@ import XCTest
 
 /// Which keys bubble, and what a key or a long press's item types (KeyPopups.swift).
 final class KeyPopupsTests: XCTestCase {
-    func testANineKeyWithoutAnEngineIsItsDigitNeverItsCode() {
-        func press(_ key: String, composing: Bool) -> KeyPress { KeyPress.nine(key, composing: composing) { "code\($0)" } }
-        XCTAssertEqual(press("6", composing: false), KeyPress(name: "code6", plain: "6"))
-        XCTAssertEqual(press("0", composing: true), KeyPress(name: "code0", plain: "0"))
-        XCTAssertEqual(press("0", composing: false), KeyPress(name: "0", plain: "0"))
-        XCTAssertEqual(press("1", composing: true), KeyPress(name: "'", plain: "1"))
-        XCTAssertEqual(press("1", composing: false), KeyPress(name: ",", plain: ","))
-    }
-
     func testWhatAnItemTypes() {
         XCTAssertEqual(KeyPopups.typed("1", commit: "key"), .key("1"))
         XCTAssertEqual(KeyPopups.typed("ê", commit: "key"), .key("ê"))

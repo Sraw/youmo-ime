@@ -10,13 +10,14 @@ final class KeyboardViewController: UIInputViewController {
     private var gate: GateView?
     private var picker: MethodPicker?
     let turn = ProxyTurn()
+    let addresses = KeyboardAddresses()
     private let newsProbe = FieldNewsProbe()
     private(set) lazy var gestures = FieldGestures(self)
     private(set) lazy var notices = WordNotices(bar, turn: turn, before: { [weak self] in
         guard let self, self.learning else { return nil }
         return self.textDocumentProxy.documentContextBeforeInput
     }, reply: { [weak self] r in self?.apply(r, key: nil) })
-    private lazy var panels = KeyboardPanels(bar, keys, turn: turn, host: .init(
+    private(set) lazy var panels = KeyboardPanels(bar, keys, turn: turn, host: .init(
         type: { [weak self] text in self?.typeText(text) }, reply: { [weak self] r in self?.apply(r, key: nil) },
         stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go }, learning: { [weak self] in self?.learning == true },
         hide: { [weak self] in self?.dismissKeyboard() }, restart: { [weak self] in self?.turn.run { self?.startField() } },
@@ -39,8 +40,8 @@ final class KeyboardViewController: UIInputViewController {
     var writing = false
     // the writes are the user's deletions, or 恢复's, which 恢复 goes on from
     var deleting = false
-    // the bar's height and the margin over it, which a long press's keys reach over
-    private static let barHeight: CGFloat = 44, barTop: CGFloat = 4
+    private var sizing: KeyboardSizing?
+    var pet: PetView?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -54,15 +55,23 @@ final class KeyboardViewController: UIInputViewController {
         keys.tapped = { [weak self] name, touch in
             // now, not in its turn: the search may have been left by then
             guard let self, !self.panels.key(name) else { return }
+            self.pet?.key(name)
             self.turn.run(name == "backspace" ? .backspace : .key) { [weak self] in self?.keyTapped(name, touch) }
         }
-        keys.typed = { [weak self] text in self?.turn.run(.key) { self?.typeLetter(text) } }
-        keys.nineTapped = { [weak self] key, touch in self?.turn.run(.key) { self?.typeNine(key, touch) } }
+        keys.typed = { [weak self] text in
+            self?.pet?.key("text:" + text)
+            self?.turn.run(.key) { self?.typeLetter(text) }
+        }
+        keys.boardSent = { [weak self] sent, touch in
+            self?.pet?.key("text:" + sent.plain)
+            self?.turn.run(.key) { self?.typeSent(sent, touch) }
+        }
         keys.gesture = { [weak self] g in self?.turn.run(.key) { self?.gesture(g) } }
         keys.langHeld = { [weak self] in self?.showPicker() }
         keys.lettersBack = { [weak self] in self?.turn.run { self?.startSentence() } }
         keys.touching = { [weak self] down in
             if down { self?.panels.fingerDown() }
+            self?.pet?.keysDown = down
             self?.notices.touched(down)
         }
         bar.switchKey.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
@@ -71,23 +80,19 @@ final class KeyboardViewController: UIInputViewController {
             self?.turn.run(.key) { self?.press(KeyPress(name: k)) }
         }
         rows.addArrangedSubview(keys)
-        keys.roomAbove = Self.barHeight + Self.barTop
-        keys.barLook = { [weak self] colors, ground in self?.bar.look(colors: colors, ground: ground) }
+        keys.roomAbove = 44 + KeyboardSizing.barTop
+        keys.barLook = { [weak self] colors, ground in
+            self?.bar.look(colors: colors, ground: ground)
+            self?.sizing?.shown(colors: colors)
+            self?.showPet()
+        }
         view.addSubview(rows)
+        addPet(bar)
         newsProbe.attach(to: view)
         turn.lateChange = { [weak self] in _ = self?.anotherField() }
         self.rows = rows
         _ = panels
-        NSLayoutConstraint.activate([
-            rows.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            rows.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            rows.topAnchor.constraint(equalTo: view.topAnchor, constant: Self.barTop),
-            rows.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            bar.heightAnchor.constraint(equalToConstant: Self.barHeight),
-        ])
-        let height = view.heightAnchor.constraint(equalToConstant: 280)
-        height.priority = .defaultHigh
-        height.isActive = true
+        sizing = KeyboardSizing(view: view, rows: rows, bar: bar, keys: keys)
         // a host app suspended soon after: the learning store let go before (viewDidDisappear may not come first)
         for name in [Notification.Name.NSExtensionHostWillResignActive, .NSExtensionHostDidEnterBackground] {
             NotificationCenter.default.addObserver(self, selector: #selector(hostLeaves), name: name, object: nil)
@@ -105,6 +110,7 @@ final class KeyboardViewController: UIInputViewController {
         rows?.removeFromSuperview()
         picker?.removeFromSuperview()
         gate?.removeFromSuperview()
+        pet?.removeFromSuperview()
         // made with the rows; made here it would take a weak reference to what is going
         if rows != nil { panels.remove() }
         // the kept view has a layout engine of its own: emptied, it is about half the size
@@ -127,6 +133,7 @@ final class KeyboardViewController: UIInputViewController {
     /// The gate over the bar and keys, or the keys; the gate view made the first time.
     private func show(_ g: KeyboardGate?) {
         rows?.isHidden = g != nil
+        pet?.isHidden = g != nil
         if g == nil && gate == nil { return }
         let v = gate ?? GateView()
         if gate == nil {
@@ -152,6 +159,7 @@ final class KeyboardViewController: UIInputViewController {
         turn.drop([.key, .backspace])
         if Typing.shared.owned(by: self) {
             fieldEnd()
+            addresses.end()
             clearsStart()
         }
         Typing.shared.close()
@@ -169,11 +177,13 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         turn.run { [weak self] in self?.startField() }
+        pet?.shown(true)
     }
 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         turn.run { [weak self] in self?.showSwitchKey() }
+        sizing?.place()
     }
 
     private func showSwitchKey() {
@@ -188,12 +198,17 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
         // a floating keyboard (iPad) keeps its size as the screen turns: nothing else lays it out
-        coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.keys.setNeedsLayout() }
+        coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+            self?.keys.setNeedsLayout()
+            // 单手模式 is the turn's own
+            self?.keys.hands.show()
+        }
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         keys.leaves()
+        pet?.shown(false)
         panels.close(leaving: true)
     }
 
@@ -204,6 +219,7 @@ final class KeyboardViewController: UIInputViewController {
         askingAt = nil
         if Typing.shared.owned(by: self) {
             fieldEnd()
+            addresses.end()
             clearsStart()
         }
         Typing.shared.endField(owner: self)
@@ -250,8 +266,12 @@ final class KeyboardViewController: UIInputViewController {
     private func told(_ news: FieldNews) {
         // the session is the showing controller's
         guard !writing, Typing.shared.owned(by: self) else { return }
+        panels.fieldMoved(in: textDocumentProxy)
+        addresses.seen(around)
         switch fieldTold(seen: around, news: news) {
-        case .own: startSentence()
+        case .own:
+            quoteFell(fieldQuoteLeftOpen())
+            startSentence()
         case .later(let ms):
             let at = DispatchTime.now() + .milliseconds(Int(ms))
             if let askingAt, askingAt <= at { return }
@@ -272,9 +292,19 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
+    /// The engine still counts a “ the field no longer has (taken with its pair, or stepped over) and would make the next
+    /// quote a lone ”: its count starts anew.
+    func quoteFell(_ fell: Bool) {
+        guard fell, !keys.composing else { return }
+        apply(Typing.shared.reset(), key: nil)
+        tell(started: false)
+    }
+
     /// What is typed dropped with what the engine knows of the text before the cursor, and the text there told it;
     /// English's word stays in the field.
     func drop() {
+        // a letter keyboard's own write may be judged unseen (the field not showing it yet): its run goes on over it
+        if !boardTyping { keys.letterKeys?.reset() }
         fieldDrop()
         apply(Typing.shared.moved(), key: nil)
         tell(started: false)
@@ -313,8 +343,16 @@ final class KeyboardViewController: UIInputViewController {
         // not in an address's field, as Android's
         keys.touches.glides = learning && typing.glides && traits.kind == "text"
         keys.touches.filters = typing.filters
-        keys.method = SceneView.Method(im: typing.im, scheme: typing.scheme, nine: typing.nine, field: traits.kind,
-                                       table: typing.table())
+        let t = traits
+        keys.letterKeys = UserLayouts.shared.letterBoard(im: typing.im, password: t.password)
+        let options = EngineOptions.set(["EnglishSuggest"], in: Shared.settings)
+        keys.spells = nineSpells(englishTyping: Shared.settings?.string(forKey: "t9_english_typing") ?? "",
+                                 suggests: options["EnglishSuggest"] != "False", password: t.password,
+                                 address: t.kind != "text", noSuggestions: !t.corrects)
+        keys.method = SceneView.Method(im: typing.im, scheme: typing.scheme,
+                                       letters: UserLayouts.shared.letters(im: typing.im, password: t.password),
+                                       field: t.kind, table: typing.table())
+        panels.methodShown()
         startSentence()
     }
 
@@ -429,19 +467,28 @@ final class KeyboardViewController: UIInputViewController {
         let ready = fieldReady(seen: around, im: quick ? InputMethod.pinyin : Typing.shared.engineIm, key: key, picked: picked,
                                composing: keys.composing || quick, wanted: wanted)
         if ready == .reset { drop() }
+        if case .unseen(let before) = ready {
+            Typing.shared.unseenField(before: before, learning: learning)
+            return .go
+        }
         return ready
     }
 
     func write(_ edits: [FieldEdit]) {
         if !deleting, !edits.isEmpty { clearsEdited() }
+        // a run on one nine key goes on only over its own last letter
+        if !boardTyping { keys.letterKeys?.reset() }
         writing = true
         defer { writing = false }
         for e in edits {
             switch e {
             case .insert(let text): textDocumentProxy.insertText(text)
             case .delete: textDocumentProxy.deleteBackward()
+            case .move(let units): textDocumentProxy.adjustTextPosition(byCharacterOffset: Int(units))
             }
         }
+        panels.wrote(edits, in: textDocumentProxy)
+        addresses.seen(around)
     }
 
     private var shownField: Field {
@@ -472,6 +519,8 @@ final class KeyboardViewController: UIInputViewController {
         // NumberPad.of: a number's field opens on the number board, any other on the letters
         keys.board = t.number ? "Number" : "Text"
         keys.letterCase = Shared.letterCase
+        sizing?.read()
+        keys.hands.show()
         // a password shown as it is typed is seldom Chinese, and never a word to correct
         Typing.shared.startField(password: t.password, wordHints: !t.password && t.corrects && t.kind == "text")
         Typing.shared.reopened = { [weak self] in self?.tell(started: false) }
@@ -483,6 +532,12 @@ final class KeyboardViewController: UIInputViewController {
         Typing.shared.own(self)
         startKeys(t)
         fieldStart(seen: around)
+        // FieldPolicy.pairs
+        fieldPairs(on: (Shared.settings?.object(forKey: "auto_pairs") as? Bool ?? true) && !t.password && t.keyboard != .phonePad)
+        addresses.row = panels.addresses
+        panels.addresses.tapped = { [weak self] o in self?.turn.run { self?.takeAddress(o) } }
+        let name = "\(field?.document?.uuidString ?? "")\t\(t.keyboard.rawValue)\t\(t.content?.rawValue ?? "")"
+        addresses.start(name: name, kind: t.password ? "text" : t.kind, around: around, learns: learning && Shared.useHabits)
         let g = KeyboardGate.of(fullAccess: hasFullAccess, packThere: {
             Shared.pack.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
         }, packRefused: { Typing.shared.opened() })
@@ -557,10 +612,29 @@ final class KeyboardViewController: UIInputViewController {
         plain(key.plain)
     }
 
-    private func typeNine(_ key: String, _ touch: KeyTouch?) {
-        // first: what the key is depends on whether something is still being typed
-        _ = reground(key: key)
-        send(KeyPress.nine(key, composing: keys.composing) { nineKey(digit: $0) }, touch)
+    // a letter keyboard's press is being written
+    private var boardTyping = false
+
+    /// A press of a letter keyboard past the full one: its code through the engine, or text past it in place of the run's
+    /// last letter.
+    private func typeSent(_ sent: BoardSent, _ touch: KeyTouch?) {
+        boardTyping = true
+        defer { boardTyping = false }
+        guard sent.key.isEmpty else {
+            press(KeyPress(name: sent.key, plain: sent.plain), touch)
+            return
+        }
+        // PendingInputPolicy: what is typed goes in as its first candidate first
+        if keys.composing, !Typing.shared.english, reground(key: nil, wanted: true) != .reset,
+           let reply = Typing.shared.commitFirst(learning: learning) {
+            apply(reply, key: nil)
+        }
+        guard !sent.replacing.isEmpty else {
+            typeText(sent.text)
+            return
+        }
+        write(fieldReplace(text: sent.text, replacing: sent.replacing, seen: around))
+        if reground(key: sent.text) == .go, !keys.composing { tell(started: false) }
     }
 
     /// A long press's text; on the nine keys and 笔画's a letter goes in after the first candidate (Android's
@@ -622,7 +696,7 @@ final class KeyboardViewController: UIInputViewController {
         let wasQuick = bar.shown.quick
         if r.deleteBefore > 0 || !r.commit.isEmpty || english {
             guard let edits = fieldWrite(commit: r.commit, typed: english ? r.preedit : "", delete: Int32(r.deleteBefore),
-                                         offered: r.candidates, seen: around) else {
+                                         offered: r.candidates, seen: around, key: key) else {
                 drop()
                 return false
             }

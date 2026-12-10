@@ -29,7 +29,7 @@ impl Doors for HarmonyDoors {
 static PIXEL: LazyLock<bar::SceneBarLook> = LazyLock::new(|| {
     let pixel = youmo_scene::built_in::THEMES.iter().find(|t| t.0 == "pixel").expect("pixel").1;
     let theme = crate::scene::theme(pixel.into(), false, Default::default(), Default::default(), None);
-    bar::look(&theme, vec![]).expect("pixel's bar")
+    bar::look(&theme, vec![], false).expect("pixel's bar")
 });
 
 /// As ArkTS asks and is told it: the bar of a theme's look and the list of the engine's numbers, but for the pet's and
@@ -43,7 +43,7 @@ fn laid_out(script: &str) -> String {
             gap_dp: b.gap_dp,
             ..PIXEL.clone()
         };
-        let own = bar::bar(b.width, f64::from(b.density), &look, b.predicting, false);
+        let own = bar::bar(b.width, f64::from(b.density), &look, &bar::BarText::default(), b.predicting, false);
         let b = &Bar { text_sp: b.text_sp, reading: b.reading, handwriting: b.handwriting, pet: b.pet, ..own };
         let lead = list.lead.map_or(-1, |l| l as i32);
         let asked = bar::list(b, list.words, list.total as i32, lead, list.slots_of.is_some());

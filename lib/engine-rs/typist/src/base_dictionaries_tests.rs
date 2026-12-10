@@ -1,0 +1,143 @@
+//! 并入基础词库's shared part: a picked list prepared, kept, compiled and read by the keyboard's engine.
+
+use super::*;
+use crate::tests::{NOW, ZONE, pack};
+use crate::typist::Key;
+use youmo_pack::testing::scratch;
+
+fn base() -> Base {
+    let data = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/fixture.data")).unwrap();
+    Base::of(Bytes::Owned(data))
+}
+
+// [text] prepared and imported as [name]: its words
+fn imported(d: &Dictionaries, at: &Path, name: &str, text: &str) -> Result<i32, Refusal> {
+    let lines = at.join(format!("{name}.lines"));
+    let found = prepare(&mut text.as_bytes(), &format!("{name}.txt"), &lines, Some(&base()), None)?;
+    d.import(&lines, name, found.words)?;
+    Ok(found.words)
+}
+
+#[test]
+fn a_gzip_reads_back_and_a_damaged_one_as_far_as_it_goes() {
+    let text = "甲乙 jia'yi 0\n".repeat(1000);
+    assert_eq!(gunzip(&gzip(text.as_bytes())), (text.clone().into_bytes(), false));
+    let g = gzip(text.as_bytes());
+    let (part, damaged) = gunzip(&g[..g.len() / 2]);
+    assert!(damaged && text.as_bytes().starts_with(&part));
+    assert_eq!(gunzip(b"not a gzip"), (Vec::new(), true));
+}
+
+#[test]
+fn names_are_the_files_without_their_extension() {
+    assert_eq!(dictionary_name("网络流行新词.scel").as_deref(), Some("网络流行新词"));
+    assert_eq!(dictionary_name("dir/a.b.txt").as_deref(), Some("a.b"));
+    assert_eq!(dictionary_name(".txt"), None);
+    assert_eq!(name_of("a.txt.gz.disable"), "a");
+    assert_eq!(name_of("a.txt"), "a");
+}
+
+#[test]
+fn an_import_is_kept_compiled_read_by_the_engine_and_turned_off() {
+    let at = scratch("base-dicts");
+    let d = Dictionaries::new(&at.join("pinyin/dictionaries"));
+    let none = d.seen(Some(&base())).unwrap();
+    assert!(none.dictionary.is_none() && none.token.is_empty() && !none.stale && !none.pending, "{none:?}");
+    let words = imported(&d, &at, "mine", "好你 ni hao 1\n乲义 ni hao 1\n").unwrap();
+    assert_eq!(words, 2);
+    assert_eq!(d.list().unwrap(), [BaseDictionary { name: "mine".into(), on: true, words: 2 }]);
+    let seen = d.seen(Some(&base())).unwrap();
+    assert!(seen.pending && seen.dictionary.is_none(), "{seen:?}");
+    let made = d.make(Some(&base())).unwrap().unwrap();
+    assert_eq!((made.words, made.unread), (2, 0));
+    assert_eq!(d.make(Some(&base())).unwrap(), None, "already of them");
+    let seen = d.seen(Some(&base())).unwrap();
+    assert!(!seen.pending && !seen.stale && seen.token.starts_with("merged.ymd "), "{seen:?}");
+    assert!(d.seen(None).unwrap().stale, "compiled against a pack");
+    // the keyboard's engine offers the words
+    let mut t = Typist::open(&pack("base-dicts-pack"), None, ZONE, NOW).unwrap();
+    let before = { "nihao".chars().map(|c| t.key(Key::Char(c), true).unwrap()).last().unwrap().candidates };
+    t.reset().unwrap();
+    t.set_additions_merged("", "", "", &seen).unwrap();
+    let after = "nihao".chars().map(|c| t.key(Key::Char(c), true).unwrap()).last().unwrap().candidates;
+    assert!(!before.contains(&"好你".to_string()) && after.contains(&"好你".to_string()), "{before:?} {after:?}");
+    // off: nothing on, the file deleted
+    assert!(d.turn("mine", false).unwrap());
+    assert!(!d.list().unwrap()[0].on);
+    assert_eq!(d.make(Some(&base())).unwrap(), None);
+    assert!(!at.join("pinyin/dictionaries").join(FILE).exists());
+    assert!(d.turn("mine", true).unwrap());
+    assert!(d.make(Some(&base())).unwrap().is_some());
+    assert!(d.delete("mine").unwrap());
+    assert_eq!(d.list().unwrap(), []);
+    assert!(!d.turn("mine", true).unwrap(), "not there");
+}
+
+#[test]
+fn imports_are_refused_before_anything_is_kept() {
+    let at = scratch("base-dicts-refused");
+    let d = Dictionaries::new(&at.join("dicts"));
+    imported(&d, &at, "a", "乲么 ni hao 1\n").unwrap();
+    assert!(matches!(imported(&d, &at, "a", "乲义 ni hao 1\n"), Err(Refusal::Taken)));
+    let lines = at.join("a.lines");
+    assert!(matches!(d.import(&lines, "b", MAX_WORDS as i32), Err(Refusal::Format(Reason::TooMany))));
+    assert!(matches!(d.import(&lines, "b", 0), Err(Refusal::NoWords)));
+    assert!(matches!(d.import(&lines, "../b", 1), Err(Refusal::Name)));
+    let refused = prepare(&mut &b"\x00\x01binary"[..], "x.txt", &at.join("x"), None, None);
+    assert!(matches!(refused, Err(Refusal::Format(Reason::Binary))), "{refused:?}");
+    assert_eq!(d.list().unwrap().len(), 1);
+}
+
+#[test]
+fn a_dictionary_kept_on_and_off_keeps_the_newer_and_an_older_text_is_converted() {
+    let at = scratch("base-dicts-settle");
+    let dir = at.join("dicts");
+    std::fs::create_dir_all(&dir).unwrap();
+    let d = Dictionaries::new(&dir);
+    std::fs::write(dir.join("a.txt.gz"), gzip("乲么 ni'hao 1\n".as_bytes())).unwrap();
+    std::fs::write(dir.join("a.txt.gz.disable"), gzip("乲么 ni'hao 1\n".as_bytes())).unwrap();
+    set_time(&dir.join("a.txt.gz"), 1_000_000);
+    set_time(&dir.join("a.txt.gz.disable"), 2_000_000);
+    std::fs::write(dir.join("b.txt"), "乲义 ni'hao 1\n乲么 ni'hao 2\n").unwrap();
+    let list = d.list().unwrap();
+    assert_eq!(
+        list,
+        [
+            BaseDictionary { name: "a".into(), on: false, words: 1 },
+            BaseDictionary { name: "b".into(), on: true, words: 2 }
+        ]
+    );
+    let made = d.make(None).unwrap().unwrap();
+    assert_eq!(made.words, 2);
+    assert!(dir.join("b.txt.gz").exists() && !dir.join("b.txt").exists());
+}
+
+#[test]
+fn the_keyboard_reads_only_the_compiled_files_header() {
+    let at = scratch("base-dicts-header");
+    let d = Dictionaries::new(&at.join("dicts"));
+    imported(&d, &at, "mine", "好你 ni hao 1\n").unwrap();
+    d.make(Some(&base())).unwrap().unwrap();
+    let whole = d.seen(Some(&base())).unwrap();
+    let path = at.join("dicts").join(FILE);
+    let bytes = fs::read(&path).unwrap();
+    let file = DataFile::open(&bytes, KIND_USER_DICTIONARY, dictionary_file::VERSION, false).unwrap();
+    let count = u32::from_le_bytes(bytes[16..20].try_into().unwrap()) as usize;
+    let (head, meta) = (HEAD + count * ENTRY, file.span(META).unwrap());
+    // every byte but the header and the meta garbage, and a long garbage tail after
+    let mut garbled: Vec<u8> =
+        (0..bytes.len()).map(|i| if i < head || meta.contains(&i) { bytes[i] } else { 0xa5 }).collect();
+    garbled.resize(bytes.len() + (8 << 20), 0x5a);
+    fs::write(&path, &garbled).unwrap();
+    assert!(DictionaryFile::open(&garbled, false).is_err(), "the sections are garbage");
+    let seen = d.seen(Some(&base())).unwrap();
+    assert_eq!((seen.token, seen.stale, seen.pending), (whole.token, false, false));
+    assert_eq!(seen.dictionary.unwrap().stamp, whole.dictionary.unwrap().stamp);
+    // a header past the file, or not a dictionary's, reads as none compiled
+    fs::write(&path, &bytes[..head]).unwrap();
+    assert!(d.seen(Some(&base())).unwrap().dictionary.is_none());
+    let mut other = bytes.clone();
+    other[12] ^= 1;
+    fs::write(&path, &other).unwrap();
+    assert!(d.seen(Some(&base())).unwrap().dictionary.is_none());
+}

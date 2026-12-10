@@ -24,7 +24,7 @@ for line in report.split(separator: "\n") where !line.hasSuffix("\tok") {
     print(line)
 }
 // connected in ffi-ios/src/replay_door.rs, a door leaves this list
-exit(report.hasSuffix(" cases, 0 failed, not connected: editing pairs touch bar") ? 0 : 1)
+exit(report.hasSuffix(" cases, 0 failed, not connected: bar") ? 0 : 1)
 SWIFT
 swiftc -module-name ReplaySwift -I "$OUT" -Xcc -fmodule-map-file="$OUT/youmo_iosFFI.modulemap" \
   "$OUT/youmo_ios.swift" "$OUT/main.swift" -L target/debug -lyoumo_ios -Xlinker -rpath -Xlinker "$RS/target/debug" \

@@ -2,12 +2,12 @@ use super::*;
 use std::cell::Cell;
 use std::rc::Rc;
 
-fn at(before: &str, selected: &str, after: &str) -> Context {
+pub(super) fn at(before: &str, selected: &str, after: &str) -> Context {
     Context { before: units(before), selected: units(selected), after: units(after) }
 }
 
 /// The field started at [seen] a while ago, and its clock.
-fn field(seen: &Context) -> (Editing, Rc<Cell<i64>>) {
+pub(super) fn field(seen: &Context) -> (Editing, Rc<Cell<i64>>) {
     let t = Rc::new(Cell::new(0));
     let mut e = Editing::default();
     let clock = t.clone();
@@ -18,11 +18,12 @@ fn field(seen: &Context) -> (Editing, Rc<Cell<i64>>) {
 }
 
 /// The writes, `no` for a reply refused.
-fn said(edits: impl Into<Option<Vec<Write>>>) -> String {
+pub(super) fn said(edits: impl Into<Option<Vec<Write>>>) -> String {
     let Some(edits) = edits.into() else { return "no".into() };
     let one = |e: &Write| match e {
         Write::Insert(text) => format!("+{text}"),
         Write::Delete => "<".into(),
+        Write::Move(by) => format!("@{by}"),
     };
     edits.iter().map(one).collect::<Vec<_>>().join(" ")
 }
@@ -301,6 +302,17 @@ fn a_field_showing_no_text_resets_the_engine_before_the_key() {
     let (mut e, _) = wrote(&none, "the ", &at("the ", "", ""));
     assert!(!e.ready(&at("the ", "", ""), Deletes::Last, false));
     assert_eq!(said(e.write("", 4, &at("the ", "", ""))), "< < < <");
+}
+
+#[test]
+fn a_field_showing_no_text_hands_the_engine_what_it_wrote_in_place_of_a_reset() {
+    let none = at("", "", "");
+    let (mut e, _) = wrote(&none, "the ", &none);
+    assert_eq!(e.readiness(&none, Deletes::Nothing, false), Ready::Unseen("the ".into()));
+    assert_eq!(e.readiness(&none, Deletes::Nothing, false), Ready::Go, "once");
+    // where the engine would delete, still a reset
+    let (mut e, _) = wrote(&none, "the ", &none);
+    assert_eq!(e.readiness(&none, Deletes::Last, false), Ready::Reset);
 }
 
 #[test]
@@ -635,4 +647,14 @@ fn text_past_the_engine_resets_it_once_nothing_is_being_typed() {
     e.enter("\n", &at("猴☆\n☆", "", ""));
     e.told(&at("猴☆\n☆\n", "", ""), News::Text);
     assert!(e.ready(&at("猴☆\n☆\n", "", ""), Deletes::Last, false));
+}
+
+#[test]
+fn a_run_on_one_nine_key_takes_back_its_last_letter_only_where_it_is_still_there() {
+    let (mut e, _) = field(&at("x", "", ""));
+    assert_eq!(said(e.replace("a", "", &at("x", "", ""))), "+a");
+    assert_eq!(said(e.replace("b", "a", &at("xa", "", ""))), "< +b");
+    // the cursor moved away from it: nothing of the field is taken
+    assert_eq!(said(e.replace("c", "b", &at("xb ", "", ""))), "+c");
+    assert_eq!(said(e.replace("，", "", &at("", "", ""))), "+，");
 }

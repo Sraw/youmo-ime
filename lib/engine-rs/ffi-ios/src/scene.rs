@@ -159,22 +159,24 @@ impl SceneLayout {
         Arc::new(SceneLayout(LayoutText::new(layout, fragments)))
     }
 
-    /// Its keys' corners as the env's `marks` with the user's `key_swipes` at [clock] (yyyyMMddHHmmss), [punctuation] mapping those typed as keys,
-    /// none for a way switched off ([up], [down]); none for a layout not read.
+    /// Its keys' corners as the env's `marks` with the user's `key_swipes` and `key_lists` ([lists]) at [clock]
+    /// (yyyyMMddHHmmss), [punctuation] mapping those typed as keys, none for a way switched off ([up], [down]); none for
+    /// a layout not read.
     pub fn marks(
         &self,
         punctuation: HashMap<String, String>,
         swipes: String,
+        lists: String,
         clock: i64,
         up: bool,
         down: bool,
     ) -> Option<String> {
-        youmo_board::key_slots::marks(&self.0, punctuation, &swipes, clock, (up, down), &crate::touch_door::DONE)
+        let done = &crate::touch_door::DONE;
+        youmo_board::key_slots::marks_listed(&self.0, punctuation, &swipes, &lists, clock, (up, down), done)
     }
 
     /// Its named keys' built-in long-press lists, the letters' as [caps] has them; none for a layout not read.
     pub fn key_lists(&self, caps: bool) -> Vec<KeyList> {
-        use youmo_scene::keys::Commit;
         wire::key_lists(&self.0, caps)
             .into_iter()
             .map(|(name, l)| {
@@ -182,15 +184,7 @@ impl SceneLayout {
                 let first = l.first.as_ref().and_then(|f| items.iter().position(|i| i == f)).map_or(-1, |i| i as i32);
                 KeyList {
                     name,
-                    commits: items
-                        .iter()
-                        .map(|i| match &i.commit {
-                            Commit::AsKey => "key".to_string(),
-                            Commit::AsIs => "as-is".to_string(),
-                            Commit::Keypad(d) => format!("keypad:{d}"),
-                            Commit::Action(a) => format!("action:{a}"),
-                        })
-                        .collect(),
+                    commits: items.iter().map(|i| commit_of(&i.commit)).collect(),
                     items: items.into_iter().map(|i| i.text).collect(),
                     row: l.row.len() as i32,
                     first,
@@ -211,6 +205,17 @@ pub struct KeyList {
     pub row: i32,
     pub first: i32,
     pub focus: i32,
+}
+
+/// How a list's item is typed, as Swift reads it.
+pub(crate) fn commit_of(commit: &youmo_scene::keys::Commit) -> String {
+    use youmo_scene::keys::Commit;
+    match commit {
+        Commit::AsKey => "key".to_string(),
+        Commit::AsIs => "as-is".to_string(),
+        Commit::Keypad(d) => format!("keypad:{d}"),
+        Commit::Action(a) => format!("action:{a}"),
+    }
 }
 
 /// A text measured by Swift with its letter spacing (0: none) and the answer, one of a batch told at once.
@@ -396,10 +401,11 @@ mod tests {
         let q = lists.iter().find(|k| k.name == "full/q").expect("q's list");
         assert!(!q.items.is_empty());
         assert_eq!(q.items.len(), q.commits.len());
-        let marks = l.marks(HashMap::new(), String::new(), 0, true, true).unwrap();
+        let marks = l.marks(HashMap::new(), String::new(), String::new(), 0, true, true).unwrap();
         assert!(marks.contains("\"full/q:up\": {\"symbol\": \"1\"}"), "{marks}");
-        let chinese =
-            l.marks(HashMap::from([("?".to_string(), "？".to_string())]), String::new(), 0, true, true).unwrap();
+        let chinese = l
+            .marks(HashMap::from([("?".to_string(), "？".to_string())]), String::new(), String::new(), 0, true, true)
+            .unwrap();
         assert!(chinese.contains("\"full/v:up\": {\"symbol\": \"？\"}"), "{chinese}");
     }
 

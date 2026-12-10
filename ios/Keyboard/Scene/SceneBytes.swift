@@ -85,12 +85,44 @@ struct KeyNode {
     var shortcut: String?
     var popupFrom: String?
     var popupItems: [String] = []
+    /// A key of several letters' (the 14 and 18 keys'): theirs in one row.
+    var letters = ""
+    /// Its layout's `sound=`, and the theme's effect a press plays.
+    var sound = ""
+    var effect: KeyEffect?
+    /// The theme's press motion, where it has one.
+    var press: PressMotion?
 
     /// The face for the key's states, with `pressed` added while a finger is on it.
     func ops(pressed: Bool) -> [Op] {
         let s = pressed && !states.contains(SceneBytes.pressed) ? states + [SceneBytes.pressed] : states
         return faces[s.sorted()] ?? faces[states.sorted()] ?? []
     }
+}
+
+/// A theme's press motion (Android's Motion): the pressed face scaled by [scale] about the key's centre and sunk [sink]
+/// px, over [press]'s time; let go, it fades out and goes back over [fade]'s.
+struct PressMotion {
+    var press: KeyTime?
+    var fade: KeyTime?
+    var scale = 1.0
+    var sink = 0.0
+}
+
+/// A transition's time and its easing's name (`linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`).
+struct KeyTime {
+    var ms: Int
+    var easing: String
+}
+
+/// A ripple (radius px) or particles (count, spread px), its image [file], over [ms].
+struct KeyEffect {
+    var ripple: Bool
+    var file: String
+    var radius = 0.0
+    var count = 0
+    var spread = 0.0
+    var ms = 0
 }
 
 struct SlotNode {
@@ -291,8 +323,8 @@ struct SceneBytes {
         return s
     }
 
-    private mutating func transition() throws {
-        if try u8() != 0 { _ = try i32(); _ = try str() }
+    private mutating func transition() throws -> KeyTime? {
+        try u8() != 0 ? KeyTime(ms: Int(try i32()), easing: try str()) : nil
     }
 
     private mutating func strMap() throws -> [String: String] {
@@ -331,20 +363,22 @@ struct SceneBytes {
             _ = try strMap()
         }
         for _ in 0..<max(0, Int(try i32())) { _ = try str(); _ = try optStr(); _ = try str() } // menu
-        _ = try str() // sound
+        let sound = try str()
         let shortcut = try optStr()
-        if try u8() != 0 { for _ in 0..<max(0, Int(try i32())) { _ = try str() } } // letters
+        var letters = ""
+        if try u8() != 0 { for _ in 0..<max(0, Int(try i32())) { letters += try str() } }
         _ = try bool() // lean
         _ = try u8() // face
         _ = try bool() // margin
+        var effect: KeyEffect?
+        var press: PressMotion?
         if try u8() != 0 { // motion
-            try transition()
-            try transition()
-            _ = (try f64(), try f64())
+            let fade = try transition()
+            press = PressMotion(press: try transition(), fade: fade, scale: try f64(), sink: try f64())
             if try u8() != 0 {
                 switch try u8() {
-                case 0: _ = (try str(), try f64(), try i32())
-                case 1: _ = (try str(), try i32(), try f64(), try i32())
+                case 0: effect = KeyEffect(ripple: true, file: try str(), radius: try f64(), ms: Int(try i32()))
+                case 1: effect = KeyEffect(ripple: false, file: try str(), count: Int(try i32()), spread: try f64(), ms: Int(try i32()))
                 case let e: throw SceneError(description: "effect \(e)")
                 }
             }
@@ -360,7 +394,7 @@ struct SceneBytes {
         _ = (try box(), try box()) // head, content
         return KeyNode(id: id, kind: kind, role: role, shape: outline, bounds: bounds, hit: hit, states: states, faces: faces,
                        a11y: a11y, actions: actions, label: label, shortcut: shortcut, popupFrom: popupFrom,
-                       popupItems: popupItems)
+                       popupItems: popupItems, letters: letters, sound: sound, effect: effect, press: press)
     }
 
     private mutating func slot() throws -> SlotNode {

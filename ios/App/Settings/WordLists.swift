@@ -51,19 +51,9 @@ struct WordListView: View {
             }
             ForEach(shown, id: \.id) { w in
                 let detail = Text(kind == .learned ? "\(w.pinyin) · 打过 \(max(1, Int(w.count.rounded()))) 次" : w.pinyin)
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundColor(.secondary)
                 // under each other where a large type leaves no room beside
-                ViewThatFits(in: .horizontal) {
-                    HStack {
-                        Text(w.text)
-                        Spacer()
-                        detail
-                    }
-                    VStack(alignment: .leading) {
-                        Text(w.text)
-                        detail
-                    }
-                }
+                BesideOrUnder(text: Text(w.text), detail: detail)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("word-\(w.text)")
                 // asked first, so no destructive role: it takes the row away at the tap
@@ -89,8 +79,8 @@ struct WordListView: View {
                     editing = editing == .active ? .inactive : .active
                 }
             }
-            if editing == .active {
-                ToolbarItem(placement: .bottomBar) {
+            ToolbarItemGroup(placement: .bottomBar) {
+                if editing == .active {
                     Button("\(removal)（已选 \(picked.count) 个）", role: .destructive) { removing = index.words.filter { picked.contains($0.id) } }
                         .disabled(picked.isEmpty)
                 }
@@ -107,7 +97,7 @@ struct WordListView: View {
         }
         .task(id: Ask(query: query, recent: recent, listed: listed)) {
             // the next letter may be on its way
-            if !query.isEmpty, (try? await Task.sleep(for: .milliseconds(150))) == nil { return }
+            if !query.isEmpty, (try? await Task.sleep(nanoseconds: 150_000_000)) == nil { return }
             let found = await Task.detached { [index, query, recent] in index.found(query, recentFirst: recent) }.value
             if !Task.isCancelled { shown = found }
         }
@@ -192,7 +182,7 @@ struct EditSheet<Fields: View>: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        Pages {
             Form {
                 fields()
                 if let problem { Text(problem).foregroundStyle(.red).accessibilityIdentifier("editProblem") }

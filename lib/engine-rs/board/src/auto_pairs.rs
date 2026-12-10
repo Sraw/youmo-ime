@@ -52,6 +52,20 @@ pub fn quote_closer(c: u16) -> Option<u16> {
     QUOTES.iter().find(|p| p.0 == c).map(|p| p.1)
 }
 
+/// The end of [commit] that may open or close a pair, empty for none: the mark a mark's key [key] typed, after a candidate
+/// or before English's space (Android is given the candidate and the mark apart), or else all of a pick. [top]: the closer
+/// the next one typed steps over.
+pub fn mark_of<'a>(commit: &'a str, key: &str, top: Option<u16>) -> &'a str {
+    let mut mark = commit;
+    if key.len() == 1 && key.as_bytes()[0].is_ascii_punctuation() {
+        mark = commit.trim_end_matches(' ').char_indices().next_back().map_or("", |(at, _)| &commit[at..]);
+    }
+    let text: Vec<u16> = mark.encode_utf16().collect();
+    let Some(&first) = text.first() else { return "" };
+    let closes = top.is_some() && (Some(first) == top || (text.len() == 1 && quote_closer(first) == top));
+    if (text.len() == 1 && closer_of(first).is_some()) || closes { mark } else { "" }
+}
+
 fn category(code_point: u32) -> G {
     char::from_u32(code_point).map_or(G::Surrogate, |c| c.general_category())
 }
@@ -161,6 +175,11 @@ impl AutoPairs {
     /// The innermost alone, the ones around it kept.
     pub fn forget_top(&mut self) {
         self.pairs.pop();
+    }
+
+    /// The field counts its places from elsewhere now (iOS shows a window of the text around the cursor).
+    pub fn shift(&mut self, by: i32) {
+        self.pairs.iter_mut().for_each(|p| p.opened += by);
     }
 }
 

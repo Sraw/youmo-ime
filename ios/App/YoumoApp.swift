@@ -23,7 +23,9 @@ struct YoumoApp: App {
         }
         // all the engine's settings but the level, and 滑行输入, by the schema's keys (`-engineOptions ShuangpinProfile=MS,Wubi/KeyLabels=Roots`)
         if let options = UserDefaults.standard.string(forKey: "engineOptions") {
-            for k in settingKeys(engine: true) + ["key_drawing", "key_swipes"] where k != Shared.modelLevelKey {
+            let keyboards = ["shuangpin_keyboard", "english_keyboard", "t9_multi_tap", "t9_english_typing", "toolbar_buttons"]
+                + SizeKeys.all
+            for k in settingKeys(engine: true) + ["key_drawing", "key_swipes", "key_lists", "scroll_lists"] + keyboards where k != Shared.modelLevelKey {
                 Shared.settings?.removeObject(forKey: k)
             }
             for o in options.split(separator: ",") {
@@ -35,12 +37,15 @@ struct YoumoApp: App {
                 }
             }
         }
+        // 九键's 按键字母 (`-nineLetters abcd,ef,…`), a phone's without: commas would split -engineOptions
+        Shared.settings?.set(UserDefaults.standard.string(forKey: "nineLetters"), forKey: "t9_letters")
         Shared.settings?.set(UserDefaults.standard.bool(forKey: "testSwitchKey"), forKey: Shared.testSwitchKey)
         // and the theme (`-testTheme picture`), none without it
         Shared.settings?.set(UserDefaults.standard.string(forKey: "testTheme"), forKey: Shared.testThemeKey)
         Shared.settings?.set(UserDefaults.standard.bool(forKey: "testThemeEnds"), forKey: Shared.testThemeEndsKey)
         Shared.settings?.set(UserDefaults.standard.bool(forKey: "testLayoutEnds"), forKey: Shared.testLayoutEndsKey)
         Shared.settings?.set(UserDefaults.standard.integer(forKey: "testMemoryLeftMB"), forKey: Shared.testMemoryLeftKey)
+        AddressesView.seed(UserDefaults.standard.string(forKey: "testAddresses"))
         #endif
     }
 
@@ -101,17 +106,23 @@ struct HomeView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        Pages {
             Form {
                 Section("试打字") {
-                    TextField("在这里打字", text: $text, axis: .vertical)
-                        .lineLimit(2...5)
+                    GrowingField("在这里打字", text: $text)
+                        .twoToFiveLines()
                         .focused($focused)
                         .submitLabel(Self.submitLabel)
+                        #if DEBUG
+                        // `-fieldKeyboard email`: an address's field, as a web page's does not tell the keyboard
+                        .keyboardType(UserDefaults.standard.string(forKey: "fieldKeyboard") == "email" ? .emailAddress : .default)
+                        // `-fieldCaps never`: no capital at the start, as the uat page's 普通文本 field on Android
+                        .textInputAutocapitalization(UserDefaults.standard.string(forKey: "fieldCaps") == "never" ? .never : nil)
+                        #endif
                         .accessibilityIdentifier("field")
                         #if DEBUG
-                        .onChange(of: text) {
-                            if let sendAt, text.lowercased() == sendAt {
+                        .changed(text) { new in
+                            if let sendAt, new.lowercased() == sendAt {
                                 self.sendAt = nil
                                 DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(100)) { text = "" }
                             }
@@ -244,7 +255,7 @@ struct HomeView: View {
             if ThemeModel.takes(url) { return ThemeModel.shared.open(url, given: true) }
             if busy { queued.append(url) } else { importPack(url, opened: true) }
         }
-        .onChange(of: phase) { _, p in
+        .changed(phase) { p in
             if p == .background && !busy && !ThemeModel.shared.reading && !BackupModel.shared.busy { PackImport.sweepInboxes() }
         }
         .onAppear {

@@ -1,15 +1,15 @@
 //! The user's input methods for Swift, and what each one's keyboard is: the typist's and the board's rules, converted.
 
+use crate::boards_door::{layout_named, scheme_name};
 use crate::{KeyReply, Keyboard, TypingError, failed};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
 use youmo_board::auto_caps::{AutoCaps, Caps};
-use youmo_board::im_keyboards::{Chosen, ImKeyboard, Layout, shown};
+use youmo_board::im_keyboards::{self, Chosen, Layout};
 use youmo_board::letter_keys::{semicolon_key, shift_separates};
 use youmo_board::word_offer::{self, WordOfferGate};
 use youmo_engine::runtime::im;
-use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::session;
 use youmo_engine::text::u16s;
 use youmo_typist::touch::{KeyBox, Tap};
@@ -104,7 +104,8 @@ pub struct DrawnKey {
 }
 
 /// The finger that pressed the [hit]th of the board's [keys] at [x], [y]; [nine]: they are the nine keys, whose digits
-/// are read by place, not the letters.
+/// are read by place, not the letters; [coded]: each key's send is its letter keyboard's typing character
+/// (`LetterKeys::typing_chars`), empty for one that types none.
 #[derive(uniffi::Record)]
 pub struct KeyTouch {
     pub keys: Vec<DrawnKey>,
@@ -112,6 +113,7 @@ pub struct KeyTouch {
     pub x: f32,
     pub y: f32,
     pub nine: bool,
+    pub coded: bool,
 }
 
 impl KeyTouch {
@@ -123,7 +125,13 @@ impl KeyTouch {
             let mut sent = k.send.chars();
             let (Some(char), None) = (sent.next(), sent.next()) else { continue };
             // `;` is drawn only where the input method types with it
-            let types = if self.nine { ('2'..='9').contains(&char) } else { char.is_ascii_lowercase() || char == ';' };
+            let types = if self.coded {
+                true
+            } else if self.nine {
+                ('2'..='9').contains(&char)
+            } else {
+                char.is_ascii_lowercase() || char == ';'
+            };
             if types {
                 if i == self.hit as usize {
                     hit = Some(boxes.len());
@@ -194,6 +202,11 @@ impl Keyboard {
         self.typist().field(&before, started, learning).map_err(failed)
     }
 
+    /// [typist::Typist::unseen_field].
+    pub fn unseen_field(&self, before: String, learning: bool) -> Result<(), TypingError> {
+        self.typist().unseen_field(&before, learning).map_err(failed)
+    }
+
     pub fn remember(&self, id: i32, index: i32, before: String) -> Result<KeyReply, TypingError> {
         self.typist().remember(id, index, &before).map(Into::into).map_err(failed)
     }
@@ -233,7 +246,7 @@ pub fn method_filters(im: String) -> bool {
 /// The letters' board of an input method, and what its scene asks.
 #[derive(uniffi::Record, Debug, PartialEq, Eq)]
 pub struct Letters {
-    /// `Text`, `Nine`, `Luan17` or `Stroke`.
+    /// `Text`, `Nine` (pinyin's nine keys), `Luan17`, `Stroke`, or another letter keyboard by `Layout`'s name.
     pub board: String,
     /// The scene's `ime`.
     pub ime: String,
@@ -243,19 +256,19 @@ pub struct Letters {
     pub composing: bool,
 }
 
-/// [scheme]: `ShuangpinProfile`'s value, empty for the default; [nine]: pinyin by the nine keys; [composing]: something is typed.
+/// [scheme]: `ShuangpinProfile`'s value, empty for the default; [shown]: the keyboard chosen for [im]
+/// (`ChosenLayouts::letters`), the full one where it names none; [composing]: something is typed.
 #[uniffi::export]
-pub fn letters(im: String, scheme: String, nine: bool, composing: bool) -> Letters {
-    let default = EngineSettings::default();
-    let set =
-        EngineSettings { shuangpin: if scheme.is_empty() { default.shuangpin.clone() } else { scheme }, ..default };
-    let scheme = set.scheme_name();
-    let chosen = Chosen { pinyin: if nine { ImKeyboard::NineKeys } else { ImKeyboard::Full }, ..Chosen::default() };
-    let board = match shown(&im, &chosen, scheme, false).layout {
-        Layout::PinyinNine => "Nine",
-        Layout::Shuangpin17 => "Luan17",
-        Layout::Stroke => "Stroke",
-        _ => "Text",
+pub fn letters(im: String, scheme: String, shown: String, composing: bool) -> Letters {
+    let scheme = scheme_name(&scheme);
+    let layout =
+        layout_named(&shown).unwrap_or_else(|| im_keyboards::shown(&im, &Chosen::default(), scheme, false).layout);
+    let board = match layout {
+        Layout::PinyinNine => "Nine".to_string(),
+        Layout::Shuangpin17 => "Luan17".to_string(),
+        Layout::Stroke => "Stroke".to_string(),
+        Layout::Text => "Text".to_string(),
+        other => format!("{other:?}"),
     };
     let semicolon = semicolon_key(&im, scheme);
     let table = im::is_table(&im);
@@ -267,9 +280,9 @@ pub fn letters(im: String, scheme: String, nine: bool, composing: bool) -> Lette
         im::ENGLISH => "english",
         _ => "pinyin",
     };
-    let told = table || board == "Nine" || board == "Stroke";
+    let told = table || matches!(layout, Layout::PinyinNine | Layout::Stroke | Layout::EnglishNine);
     Letters {
-        board: board.into(),
+        board,
         ime: ime.into(),
         semicolon,
         composing: if told { composing } else { shift_separates(&im, &im, composing) },
@@ -444,8 +457,8 @@ pub fn offer_seen_ms() -> u32 {
 mod tests {
     use super::*;
 
-    fn board(im: &str, scheme: &str, nine: bool, composing: bool) -> (String, String, bool, bool) {
-        let l = letters(im.into(), scheme.into(), nine, composing);
+    fn board(im: &str, scheme: &str, shown: &str, composing: bool) -> (String, String, bool, bool) {
+        let l = letters(im.into(), scheme.into(), shown.into(), composing);
         (l.board, l.ime, l.semicolon, l.composing)
     }
 
@@ -455,14 +468,18 @@ mod tests {
 
     #[test]
     fn each_input_method_has_its_board() {
-        assert_eq!(board(im::PINYIN, "", false, true), look("Text", "pinyin", false, true));
-        assert_eq!(board(im::PINYIN, "", true, false), look("Nine", "pinyin", false, false));
-        assert_eq!(board(im::SHUANGPIN, "", true, true), look("Text", "pinyin", false, true));
-        assert_eq!(board(im::SHUANGPIN, "MS", false, false), look("Text", "shuangpin", true, false));
-        assert_eq!(board(im::SHUANGPIN, "Luan17", false, false), look("Luan17", "pinyin", false, false));
-        assert_eq!(board(im::WUBI, "", false, true), look("Text", "table", false, true));
-        assert_eq!(board(im::STROKE, "", false, true), look("Stroke", "stroke", false, true));
-        assert_eq!(board(im::ENGLISH, "", true, true), look("Text", "english", false, false));
+        assert_eq!(board(im::PINYIN, "", "", true), look("Text", "pinyin", false, true));
+        assert_eq!(board(im::PINYIN, "", "PinyinNine", false), look("Nine", "pinyin", false, false));
+        assert_eq!(board(im::PINYIN, "", "Pinyin14", false), look("Pinyin14", "pinyin", false, false));
+        assert_eq!(board(im::PINYIN, "", "ZhuyinFull", false), look("ZhuyinFull", "pinyin", false, false));
+        assert_eq!(board(im::SHUANGPIN, "", "Text", true), look("Text", "pinyin", false, true));
+        assert_eq!(board(im::SHUANGPIN, "", "ShuangpinNine", false), look("ShuangpinNine", "pinyin", false, false));
+        assert_eq!(board(im::SHUANGPIN, "MS", "", false), look("Text", "shuangpin", true, false));
+        assert_eq!(board(im::SHUANGPIN, "Luan17", "", false), look("Luan17", "pinyin", false, false));
+        assert_eq!(board(im::WUBI, "", "", true), look("Text", "table", false, true));
+        assert_eq!(board(im::STROKE, "", "", true), look("Stroke", "stroke", false, true));
+        assert_eq!(board(im::ENGLISH, "", "Text", true), look("Text", "english", false, false));
+        assert_eq!(board(im::ENGLISH, "", "EnglishNine", true), look("EnglishNine", "english", false, true));
     }
 
     #[test]
@@ -496,12 +513,23 @@ mod tests {
             x: 0.0,
             y: 0.0,
             nine,
+            coded: false,
         };
         let typing = |t: KeyTouch| t.typing().map(|(k, hit)| (k.iter().map(|k| k.char).collect::<String>(), hit));
         assert_eq!(typing(touch(6, false)), Some(("a;b".into(), 2)));
         assert_eq!(typing(touch(3, true)), Some(("2".into(), 0)));
         assert_eq!(typing(touch(0, false)), None);
         assert_eq!(typing(touch(99, false)), None);
+        // a letter keyboard's own characters, every one a key
+        let coded = KeyTouch {
+            keys: ["", "\u{F0001}", "\u{F0002}"].map(key).into(),
+            hit: 2,
+            x: 0.0,
+            y: 0.0,
+            nine: false,
+            coded: true,
+        };
+        assert_eq!(typing(coded), Some(("\u{F0001}\u{F0002}".into(), 1)));
     }
 
     #[test]

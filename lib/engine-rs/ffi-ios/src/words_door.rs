@@ -253,6 +253,11 @@ impl Keyboard {
         self.typist().set_use_habits(on).map_err(failed)
     }
 
+    /// `t9_letters`: the nine keys type by them.
+    pub fn set_nine_letters(&self, text: String) -> Result<(), TypingError> {
+        self.typist().set_nine_letters(&text).map_err(failed)
+    }
+
     pub fn user_words(&self, kind: UserWordKind) -> Result<Vec<UserWord>, TypingError> {
         self.asked(|t| t.user_words(kind.into())).map(|v| v.into_iter().map(Into::into).collect())
     }
@@ -290,6 +295,11 @@ impl Keyboard {
         // the record rewritten whole or an error, the lists left be: kept, though a list that did not read leaves the
         // store never all saved
         if all { self.changed(|t| t.clear_learned(all)) } else { self.asked(|t| t.clear_learned(all)) }
+    }
+
+    /// 清掉最近 ([span] `TenMinutes`, `Hour` or `Today`): false where there is no record to clear now.
+    pub fn clear_recent(&self, span: String) -> Result<bool, TypingError> {
+        self.asked(|t| t.clear_recent(&span))
     }
 
     /// The whole user library as a learning backup at [to]; false where there was nothing in it.
@@ -715,6 +725,16 @@ mod tests {
         let k = clearing();
         assert!(k.clear_learned(true).unwrap() && k.close(5000).unwrap());
         assert!(opened(&data, &user).unwrap().user_words(UserWordKind::Added).unwrap().is_empty());
+    }
+
+    #[test]
+    fn the_bar_clears_the_recent_by_its_spans() {
+        let data = data("clear-recent");
+        let k = opened(&data, &data.join("user")).unwrap();
+        for span in ["TenMinutes", "Hour", "Today"] {
+            assert!(k.clear_recent(span.into()).unwrap(), "{span}");
+        }
+        assert!(k.clear_recent("Week".into()).is_err());
     }
 
     #[test]

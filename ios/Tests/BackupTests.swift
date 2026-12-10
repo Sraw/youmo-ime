@@ -48,6 +48,18 @@ final class BackupTests: XCTestCase {
         try text.write(to: dir.appendingPathComponent("theme.xml"), atomically: true, encoding: .utf8)
     }
 
+    /// Where the keyboard reads the base's dictionaries, on [p].
+    private func dictionaries(_ p: Phone) -> URL { p.dir.appendingPathComponent(Shared.dictionariesPath, isDirectory: true) }
+
+    /// A dictionary merged into the base, as its page does it.
+    private func base(on p: Phone) throws {
+        let picked = home.appendingPathComponent("专业.txt"), lines = home.appendingPathComponent("lines")
+        try "你好\tni hao\n世界\tshi jie\n测试\tce shi\n".write(to: picked, atomically: true, encoding: .utf8)
+        let read = basePrepare(path: picked.path, name: "专业.txt", out: lines.path, pack: nil)
+        XCTAssertNil(read.refused, read.message)
+        XCTAssertNil(baseImport(dir: dictionaries(p).path, lines: lines.path, name: "专业", words: read.words))
+    }
+
     /// One with something of each, and its backup.
     private func full(badTheme: Bool = false) throws -> URL {
         let p = try phone("full")
@@ -57,6 +69,7 @@ final class BackupTests: XCTestCase {
         p.settings.set("user:mint#light", forKey: ThemeStore.lightKey)
         try WordText.phrases.write("dz,1=北京\n", in: p.dir)
         try theme("mint", on: p, font: badTheme ? Data("no font".utf8) : nil)
+        try base(on: p)
         let out = home.appendingPathComponent("full.youmobackup")
         let made = try p.restores().export(to: out)
         XCTAssertFalse(made.learning, "no pack")
@@ -69,6 +82,10 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(p.settings.integer(forKey: "keyboard_long_press_delay"), 450, line: line)
         XCTAssertEqual(InputMethod.list(p.settings.string(forKey: InputMethod.listKey)), ["engine-wubi", "keyboard-us"], line: line)
         XCTAssertEqual(try WordText.phrases.read(in: p.dir), "dz,1=北京\n", line: line)
+        // back where the keyboard reads them (Shared.dictionariesDir), on
+        let back = try baseDictionaries(dir: dictionaries(p).path)
+        XCTAssertEqual(back.map(\.name), ["专业"], line: line)
+        XCTAssertEqual(back.first?.on, true, line: line)
     }
 
     func testRestoredThenUndone() throws {
@@ -98,6 +115,8 @@ final class BackupTests: XCTestCase {
         for key in ["keyboard_long_press_delay", InputMethod.listKey, ThemeStore.lightKey] { XCTAssertNil(p.settings.object(forKey: key), key) }
         XCTAssertEqual(try WordText.phrases.read(in: p.dir), "mine,1=我的\n")
         XCTAssertTrue(try Themes(home: p.dir.path).list().isEmpty)
+        let left = (try? FileManager.default.contentsOfDirectory(atPath: dictionaries(p).path)) ?? []
+        XCTAssertFalse(left.contains { $0.hasPrefix("专业") }, "\(left)")
         XCTAssertNil(r.undoInfo())
     }
 

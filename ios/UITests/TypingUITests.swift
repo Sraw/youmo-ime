@@ -73,7 +73,7 @@ final class TypingUITests: XCTestCase {
         (app.staticTexts[label].value as? String ?? "").split(separator: " ").compactMap { Int($0) }
     }
 
-    private func ensurePack(_ more: [String] = []) {
+    func ensurePack(_ more: [String] = []) {
         XCTAssertTrue(app.staticTexts["packStatus"].waitForExistence(timeout: 10))
         if !packStatus.hasPrefix("已导入") { importPack(more) }
     }
@@ -926,17 +926,19 @@ final class TypingUITests: XCTestCase {
         XCTAssertEqual(fieldText(), "你好")
         openToolbar()
         more.tap()
-        XCTAssertTrue(app.buttons["more-keyboard-nine"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["more-keyboard"].waitForExistence(timeout: 5))
         step("44-more")
         app.buttons["more-close"].tap()
-        waitFor(app.buttons["more-keyboard-nine"], "exists == false", "closed")
+        waitFor(app.buttons["more-keyboard"], "exists == false", "closed")
         openToolbar()
         more.tap()
-        app.buttons["more-keyboard-nine"].tap()
+        app.buttons["more-keyboard"].tap()
+        app.buttons["keyboard-NineKeys"].tap()
         XCTAssertTrue(app.buttons["key-6"].waitForExistence(timeout: 5))
         openToolbar()
         more.tap()
-        app.buttons["more-keyboard-full"].tap()
+        app.buttons["more-keyboard"].tap()
+        app.buttons["keyboard-Full"].tap()
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
         hide.tap()
         waitFor(app.buttons["key-n"], "exists == false", "hidden")
@@ -1247,6 +1249,15 @@ final class TypingUITests: XCTestCase {
         try importTheme("heavy")
         app.terminate()
         showings("showings-heavy", turned: true)
+        // the dark set drawn while the light one's layers are let go: the gate at the -dark step
+        launch(level: "HIGH")
+        type("nihao")
+        step("29-showings-heavy-dark")
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 10), "the keyboard's process ended")
+        type("nihao")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 10))
+        step("29-showings-heavy-back-light")
+        app.terminate()
         deleteTheme()
     }
 

@@ -6,7 +6,7 @@ import time
 import zipfile
 
 from uat import (PKG, Blocked, case, check, choose, ensure_ime, first, home, open_url,
-                 reset, script, in_picker, to_downloads)
+                 reset, script, in_picker, to_downloads, _layout_texts, _middle)
 
 
 def words13():
@@ -562,3 +562,95 @@ def pr91(d):
             d.undo_restore()
             check(not _harmony_has(d)[0], "撤销后主题还在")
     return f"杀掉后恢复成了：{seen}"
+
+
+@case("PR-92", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页")
+def pr92(d):
+    d.backup_page()
+    d.read_backup(HANDED_ROUND)
+    before = d.restore_read()
+    d.back_to_field()
+    if not d._node("bar-more"):
+        d._tap_node("bar-menu")
+    d._tap_node("bar-more")
+    d._await("more-clear_recent", "⋯ 的面板")
+    d._tap_node("more-clear_recent")
+    d._await("clear-Today", "清掉最近的三段时间", timeout=5)
+    d._tap_node("clear-Today")
+    d._await("clear-confirm", "清掉最近的确认", timeout=5)
+    d._tap_node("clear-confirm")
+    time.sleep(2)
+    d.backup_page()
+    after = d._backup_done("清掉后")
+    check("没有可以撤销的恢复" not in before, f"恢复后：{before[:80]}")
+    check("没有可以撤销的恢复" in after, f"键盘上清掉最近后：{after[:80]}")
+    return "恢复后能撤销；键盘上清掉今天学到的，撤销没了"
+
+def _hm_learn_address(d, name):
+    """name@qq.com typed in the email field through the bar's first suffix, learned as the field is left"""
+    d.restart("email")
+    time.sleep(1)
+    d.clear()
+    d.type(name)
+    time.sleep(0.6)
+    d._tap_node("address-0")
+    d.expect_field(f"{name}@qq.com", msg="点了后缀后框里是「{got}」")
+    d.open_field("text")
+    time.sleep(1)
+
+
+def _hm_tap_last(d, text):
+    """a dialog's button: the last node of text in the layout"""
+    def last(node):
+        found = None
+        for n in node.get("children", []):
+            found = last(n) or found
+        a = node.get("attributes", {})
+        return found or (a if a.get("text") == text and a.get("bounds") else None)
+    end = time.time() + 5
+    while not (node := last(d.hdc.layout())):
+        if time.time() >= end:
+            raise Blocked(f"鸿蒙的 App 上找不到「{text}」")
+        time.sleep(0.4)
+    d._click(*_middle(node["bounds"]))
+    time.sleep(1)
+
+
+def _hm_remembered(d):
+    d.app_page("addresses")
+    d._await("addresses-remember", "网址和邮箱页")
+    time.sleep(1)
+    return [t for t in _layout_texts(d.hdc.layout()) if t and "@qq.com" in t and not t.startswith("@")]
+
+
+@case("PR-96", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页")
+def pr96(d):
+    with tempfile.TemporaryDirectory() as tmp:
+        local = os.path.join(tmp, "youmo-backup.zip")
+        _hm_learn_address(d, "zhang")
+        d.backup_page()
+        d.make_backup(local)
+        d.app_page("addresses")
+        d._await("addresses-forget-all", "网址和邮箱页上的全部清空")
+        d._tap_node("addresses-forget-all")
+        _hm_tap_last(d, "删除")
+        _hm_learn_address(d, "li")
+        d.backup_page()
+        d.read_backup(local)
+        d.restore_read()
+        # the book is merged as the next engine opens on the learning
+        d.restart("text")
+        time.sleep(2)
+        restored = _hm_remembered(d)
+        d._back_home()
+        d.backup_page()
+        d.undo_restore()
+        d.restart("text")
+        time.sleep(2)
+        undone = _hm_remembered(d)
+    check(any("zhang@qq.com" in t for t in restored) and any("li@qq.com" in t for t in restored), f"恢复后：{restored}")
+    check(any("li@qq.com" in t for t in undone) and not any("zhang@qq.com" in t for t in undone), f"退回恢复前：{undone}")
+    return f"恢复后 {restored}，退回后 {undone}"
+
+
+case("PR-95", platforms="ios", needs="ios:BackupTests 的 testRestoredThenUndone")(lambda d: None)

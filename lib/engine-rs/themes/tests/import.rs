@@ -12,7 +12,7 @@ use youmo_scene::theme::{raster_icon, reader};
 use youmo_themes::png::png;
 use youmo_themes::{
     APP_VERSION, Codec, Copy, Drawn, Import, Layouts, Opened, Refused, delete, drawn, export, file_names, give_up,
-    list, may_try, open, open_here, place, ready, said, to_draw, tried,
+    list, may_try, open, open_here, place, ready, refusal, refuse, said, to_draw, tried,
 };
 use youmo_zip::{ZipWriter, crc32_update};
 
@@ -124,8 +124,12 @@ fn a_theme_comes_in_whole_and_goes_out_the_same() {
     files.retain(|(n, _)| n != "README.md" && n != "short.mp3");
     let xml = files.iter_mut().find(|(n, _)| n == "theme.xml").unwrap();
     let text = String::from_utf8(xml.1.clone()).unwrap();
-    xml.1 = text.replacen("<style", "<style select=\"qwerty/q\" sticker=\"s.png\"/><style", 1).into_bytes();
+    let effects = "<style select=\"key.space:pressed\" effect=\"ripple-image(r.png, 80%, 300ms)\"/>";
+    xml.1 = text
+        .replacen("<style", &format!("<style select=\"qwerty/q\" sticker=\"s.png\"/>{effects}<style"), 1)
+        .into_bytes();
     files.push(("s.png".into(), png(&Pixels::new(4, 4))));
+    files.push(("r.png".into(), png(&Pixels::new(4, 4))));
     files.push(("layouts/qwerty.xml".into(), youmo_scene::built_in::layout("qwerty").unwrap().into()));
     let mut with = refs(&files);
     with.extend([("nobody.txt", &b"x"[..]), ("__MACOSX/._theme.xml", b"x"), (".drawn", b"x")]);
@@ -144,6 +148,7 @@ fn a_theme_comes_in_whole_and_goes_out_the_same() {
     assert!(drawn(&dir).is_none(), "no copies yet");
     let d = to_draw(&dir).unwrap().unwrap();
     assert_eq!(d.stickers, ["s.png"]);
+    assert_eq!(d.effects, ["r.png"]);
     let copies = vec![Copy { file: "a b.png".into(), width: 9, height: 8 }];
     let d = Drawn { light: d.light, dark: d.dark, copies };
     ready(&dir, &d).unwrap();
@@ -167,7 +172,9 @@ fn a_file_missing_from_a_theme_leaves_no_export() {
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join("theme.xml"), pixel("a", "<font name=\"z\" src=\"z.ttf\"/>\n")).unwrap();
     let out = p.0.path().join("out.theme");
-    assert!(export(&dir, &out).is_err() && !out.exists());
+    let e = export(&dir, &out).unwrap_err();
+    assert!(!out.exists());
+    assert_eq!(said::io(&e), "主题缺了文件：z.ttf");
     assert_eq!(list(&p.themes()).unwrap().iter().map(|l| l.readable).collect::<Vec<_>>(), [false]);
     assert_eq!(file_names(&dir).unwrap().fonts, ["z.ttf"]);
     fs::write(dir.join("theme.xml"), "<x").unwrap();
@@ -388,6 +395,22 @@ fn a_themes_boards_become_the_users_layouts_and_never_write_over_a_changed_one()
 }
 
 #[test]
+fn a_board_that_is_no_text_is_said_not_to_be_made() {
+    let p = Phone::new();
+    let file = p.file("a.theme", &[("theme.xml", pixel("a", "").as_bytes()), ("layouts/qwerty.xml", b"\xff\xfe<k")]);
+    let l = Layouts::default();
+    let o = open_here(&file, "a.theme", &p.themes(), Import { layouts: Some(&l), built_in: false }, &Plain).unwrap();
+    assert_eq!(o.not_made, ["qwerty"]);
+    assert!(said::confirm(&o, &IPHONE).contains("qwerty"));
+}
+
+#[test]
+fn a_file_of_no_name_is_said_to_be_this_file() {
+    assert!(said::refused(&Refused::Name, "").contains("：这个文件 都不是"));
+    assert!(said::refused(&Refused::Name, "a.txt").contains("：a.txt 都不是"));
+}
+
+#[test]
 fn only_one_versions_images_count_at_a_time() {
     let p = Phone::new();
     let styles = "<style select=\"key\" fill=\"image(day.png, 1 1 1 1)\"/><style select=\"@dark key\" fill=\"image(night.png, 1 1 1 1)\"/>\
@@ -414,6 +437,19 @@ fn the_copies_are_tried_twice_and_again_under_another_rule() {
     assert!(may_try(d.path()).unwrap(), "another rule's");
     tried(d.path()).unwrap();
     assert_eq!(fs::read_dir(d.path()).unwrap().count(), 0);
+}
+
+#[test]
+fn a_refused_theme_is_not_tried_again_until_another_rule() {
+    let d = tempfile::tempdir().unwrap();
+    assert_eq!(refusal(d.path()), None);
+    refuse(d.path(), "主题的按键图片太多太大").unwrap();
+    assert_eq!(refusal(d.path()).as_deref(), Some("主题的按键图片太多太大"));
+    assert!(!may_try(d.path()).unwrap());
+    assert!(!may_try(d.path()).unwrap(), "said again, not counted");
+    fs::write(d.path().join(".tried"), "1 - 太大").unwrap();
+    assert_eq!(refusal(d.path()), None, "another rule's");
+    assert!(may_try(d.path()).unwrap());
 }
 
 #[test]

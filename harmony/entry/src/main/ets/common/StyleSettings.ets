@@ -1,0 +1,77 @@
+// 键盘样式 (悬浮、单手) and the floating keyboard's place and width under Android's keys (ThemePrefs, AppPrefs.internal),
+// each shape its own; the keyboard's file alone, as only the keyboard sets them here.
+import { preferences } from '@kit.ArkData';
+
+const STYLE_PORTRAIT = 'keyboard_style_portrait';
+const STYLE_LANDSCAPE = 'keyboard_style_landscape';
+const UNDER = '_under';
+export const ONE_HANDED_SIDE = 'one_handed_side';
+// 0.6.0's one place, read where a shape has none of its own
+const OLD_X = 'floating_keyboard_x';
+const OLD_Y = 'floating_keyboard_y';
+
+export function spotKeys(landscape: boolean): string[] {
+  const shape = landscape ? 'landscape' : 'portrait';
+  return [`floating_${shape}_x`, `floating_${shape}_y`];
+}
+
+export function styleKey(landscape: boolean): string {
+  return landscape ? STYLE_LANDSCAPE : STYLE_PORTRAIT;
+}
+
+export function underKey(landscape: boolean): string {
+  return styleKey(landscape) + UNDER;
+}
+
+export function widthKey(landscape: boolean): string {
+  return `floating_${landscape ? 'landscape' : 'portrait'}_width_dp`;
+}
+
+// the app's settings (ThemePrefs'): the strip at the floating keyboard's bottom or top, and on the docked one too
+export const FLOATING_HANDLE = 'floating_handle';
+export const ALWAYS_HANDLE = 'always_show_floating_handle';
+
+export const STYLE_KEYS: string[] = [STYLE_PORTRAIT, STYLE_LANDSCAPE, STYLE_PORTRAIT + UNDER, STYLE_LANDSCAPE + UNDER, ONE_HANDED_SIDE,
+  OLD_X, OLD_Y, widthKey(false), widthKey(true)].concat(spotKeys(false), spotKeys(true));
+
+export class StyleSettings {
+  values: Map<string, preferences.ValueType> = new Map();
+  handleTop: boolean = false;
+  alwaysHandle: boolean = false;
+
+  // [ime]: the keyboard's picks over the app's file
+  static from(ime: (key: string, fallback: preferences.ValueType) => preferences.ValueType): StyleSettings {
+    const s = new StyleSettings();
+    STYLE_KEYS.forEach((k: string) => {
+      const v = ime(k, '');
+      if (v !== '') {
+        s.values.set(k, v);
+      }
+    });
+    s.handleTop = ime(FLOATING_HANDLE, 'Bottom') === 'Top';
+    s.alwaysHandle = ime(ALWAYS_HANDLE, false) === true;
+    return s;
+  }
+
+  text(key: string): string {
+    const v = this.values.get(key);
+    return typeof v === 'string' ? v : '';
+  }
+
+  // negative: never set
+  number(key: string): number {
+    const v = this.values.get(key);
+    return typeof v === 'number' && !isNaN(v) ? v : -1;
+  }
+
+  side(): string {
+    return this.text(ONE_HANDED_SIDE) === 'Left' ? 'Left' : 'Right';
+  }
+
+  /** 0.6.0's place, Android's default (bottom, in the middle) where it has none. */
+  oldSpot(): number[] {
+    const x = this.number(OLD_X);
+    const y = this.number(OLD_Y);
+    return x < 0 || y < 0 ? [0.5, 1] : [x, y];
+  }
+}

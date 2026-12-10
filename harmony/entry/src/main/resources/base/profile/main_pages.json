@@ -17,6 +17,15 @@
     "pages/LearnedItems",
     "pages/WordFiles",
     "pages/Backup",
-    "ime/KeyboardPage"
+    "pages/SizeStyle",
+    "pages/KeptBackups",
+    "pages/BaseDictionaries",
+    "pages/EnglishWords",
+    "pages/KeySwipes",
+    "pages/Addresses",
+    "pages/NineLetters",
+    "pages/HardwareKeyboard",
+    "ime/KeyboardPage",
+    "ime/HardwarePage"
   ]
 }

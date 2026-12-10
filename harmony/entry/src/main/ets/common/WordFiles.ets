@@ -425,7 +425,7 @@ export function listDescribed(l: PickedList): string {
   return parts.filter((p: string) => p.length > 0).join(' · ');
 }
 
-// what the user confirms: Android's 从备份恢复 (退回 is the backups page's, not here yet) or 并入用户词库
+// what the user confirms: Android's 从备份恢复 (退回 is on the backups page, pages/KeptBackups.ets) or 并入用户词库
 export function importConfirm(p: PickedFile, m: FileMail): string {
   const when = '下次打开键盘时导入。';
   if (p.outcome === 'backup') {

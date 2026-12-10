@@ -43,6 +43,11 @@ pub fn map(listener: &dyn EngineListener, path: &str) -> io::Result<Bytes> {
     region.map(path)
 }
 
+/// [length] bytes of [file] at [offset], mapped: the text pack's `pinyin.data` for a compile outside the engine.
+pub fn map_region(file: File, offset: u64, length: u64, path: &str) -> io::Result<Bytes> {
+    Region { file, offset, length }.map(path)
+}
+
 // a file as the listener opened it: the descriptor owned, and where in the file the data is
 struct Region {
     file: File,

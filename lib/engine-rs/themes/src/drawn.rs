@@ -13,12 +13,13 @@ use youmo_scene::theme::{Theme, pack_check, raster_icon};
 pub const DRAWN: &str = ".drawn";
 const READY: &str = "ready";
 const TRIED: &str = ".tried";
-/// Another where the app makes them anew.
-const RULE: &str = "2";
+/// Another where the app makes them anew (3: the key effects' images too).
+const RULE: &str = "3";
 /// The times in a row the app may end making them before it gives up on a theme.
 const TRIES: u32 = 2;
 
-/// What the keyboard draws of a theme, by their names in it: nine-slice key images, stickers, icons not SVG, fonts.
+/// What the keyboard draws of a theme, by their names in it: nine-slice key images, stickers, icons not SVG, key effects'
+/// images, fonts.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ToDraw {
     pub light: bool,
@@ -29,6 +30,8 @@ pub struct ToDraw {
     pub dark_images: Vec<String>,
     pub stickers: Vec<String>,
     pub icons: Vec<String>,
+    /// a press plays nothing for one the theme lacks
+    pub effects: Vec<String>,
     pub fonts: Vec<String>,
 }
 
@@ -66,6 +69,7 @@ pub fn to_draw(dir: &Path) -> io::Result<Option<ToDraw>> {
         // one the theme lacks is drawn as what it hides
         stickers: f.stickers.into_iter().filter(|s| dir.join(s).is_file()).collect(),
         icons: f.icons.into_iter().filter(|i| raster_icon::named(i)).collect(),
+        effects: f.effects.into_iter().filter(|e| dir.join(e).is_file()).collect(),
         fonts: f.fonts.into_iter().collect(),
     }))
 }
@@ -108,6 +112,9 @@ fn by_version(theme: &Theme) -> (BTreeSet<String>, BTreeSet<String>) {
 /// Whether the app may make the copies of a theme it did not import (a restored one's, or another rule's): no, once it
 /// ended doing so [TRIES] times in a row, as a crafted file would end it at every start. Then [tried], well or not.
 pub fn may_try(dir: &Path) -> io::Result<bool> {
+    if refusal(dir).is_some() {
+        return Ok(false);
+    }
     let file = dir.join(TRIED);
     let text = fs::read_to_string(&file).unwrap_or_default();
     let ended = text.split_once(' ').filter(|(r, _)| *r == RULE).and_then(|(_, n)| n.parse().ok()).unwrap_or(0);
@@ -120,6 +127,20 @@ pub fn may_try(dir: &Path) -> io::Result<bool> {
 
 pub fn tried(dir: &Path) -> io::Result<()> {
     fs::remove_file(dir.join(TRIED))
+}
+
+// [TRIED] saying a refusal: `<RULE> - <why>`
+const REFUSED: &str = " - ";
+
+/// The copies cannot be made, for [why] (too many images, one that does not read): [may_try] says no and [refusal]
+/// why, until a new [RULE] may take it.
+pub fn refuse(dir: &Path, why: &str) -> io::Result<()> {
+    fs::write(dir.join(TRIED), format!("{RULE}{REFUSED}{why}"))
+}
+
+pub fn refusal(dir: &Path) -> Option<String> {
+    let text = fs::read_to_string(dir.join(TRIED)).ok()?;
+    text.strip_prefix(RULE)?.strip_prefix(REFUSED).map(String::from)
 }
 
 /// The copies are all there: said last, so that a theme half done is not drawn.

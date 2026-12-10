@@ -554,3 +554,15 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：回「普通文本」框，工具栏 ⋯ 里点 **简繁** 切到繁体；打 taiwan，看候选栏，点空格；再打 tai，看候选栏，点「台」。最后回这一页放行「臺」，再打 taiwan、空格。
 - **预期**：候选栏里没有「臺」，taiwan 第一个是「台灣」（只「臺」留成简体，「灣」照样转），空格上屏「台灣」；tai 的候选里是「台」、没有「臺」，点「台」上屏的也是「台」（候选栏上看到的和上屏的一样）。放行后 taiwan 上屏「臺灣」。在「屏蔽的词」里加「臺」（拼音 tai）也一样。
 - **JVM**：ime-eval `RareCharsUatTest.underTraditionalAHeldFormLeavesItsSourceShownAndTyped`（真数据）、ime-core `HostCoreTraditionalHeldTest.繁体输出 + 屏蔽 臺，打 tai 上屏 台`（生僻字屏蔽和屏蔽的词两种，显示和上屏一致）、`ChineseConverterTest.a withheld form is not written - its source is, and a value of another length keeps its whole key`；设备上不跑。
+
+### WD-71 [P1] iOS：词库并入基础词库，开启、关闭、删除
+- **前提**：B0，iOS；一个三行的 txt 词表 `专业词.txt`（词、拼音、词频）。
+- **操作**：设置 → **词库与短语** → **基础词库** → **导入词库**，选它；读确认框，点 **导入词库**；点这一行，选 **关闭**；再点它，选 **删除**，确认。
+- **预期**：确认框标题「并入基础词库」，写着「词库文本 · 拼音用空格分开 · 第三列是词频 · 3 个词」；导入后列出「专业词」，写着「已开启 · 3 个词」；关闭后写「已关闭」；删除后这一行没了。每次改完都重新整理容器 `host/pinyin/dictionaries` 里的 merged.ymd，键盘看到这个目录变了就换用新的词库。
+- **iOS**：`ios/tools/sim-test.sh` 的 testBaseDictionaries。
+
+### WD-75 [P1] iOS：导入和导出词库问并入哪个词库，重名时改为并入用户词库
+- **前提**：B0，iOS；一个三行的 txt 词表 `并入测试.txt`（词、拼音、词频）。
+- **操作**：设置 → **词库与短语** → **导入和导出词库** → **导入词库**，选它；选 **并入基础词库（推荐）**；进 **基础词库** 看；回去再导入同一个文件，点 **取消**；再导入一次，点 **并入用户词库**。
+- **预期**：导入时问「并入哪个词库？」，写读出的格式和词数（「…· 3 个词」），两项的说明照安卓（基础词库（推荐）：适合大而杂的词库…；用户词库：别的输入法的词表作为导入的词…）；并入后状态写「已并入基础词库：并入测试，3 个词」，基础词库页列出「并入测试」「已开启 · 3 个词」；同名再导入时先问「基础词库里已有名为「并入测试」的词库。改为并入用户词库吗？」，取消什么都不做，**并入用户词库** 直接导入（不再问第二次），「导入的词」里多一批 `并入测试.txt`。.fxlb 和基础词库不收的文件照旧只问「并入用户词库」。
+- **iOS**：`ios/tools/sim-test.sh` 的 testImportTargets。

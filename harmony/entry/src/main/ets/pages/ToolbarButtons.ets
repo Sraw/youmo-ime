@@ -35,43 +35,49 @@ struct ToolbarButtons {
   }
 
   build() {
-    Column() {
-      Text('工具栏按钮').fontSize(28).fontWeight(FontWeight.Bold)
-      Text('键盘上方的按钮：排顺序、选显示哪些。菜单键一直在；分隔线上面的当时一个都显示不了时，菜单键就是 ⋯，点了直接开菜单')
-        .fontSize(13)
-        .fontColor(GREY)
-        .margin({ top: 4, bottom: 8 })
-      if (!this.s.appOk) {
-        Text('没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。').fontSize(13).fontColor('#CF222E')
-      }
-      ForEach(listed(this.items), (r: BarRow, i: number) => {
-        Row({ space: 8 }) {
-          if (r.key.length === 0) {
-            Text('以下一直显示在栏的右边').fontSize(14).fontColor('#0969DA').layoutWeight(1)
-          } else {
-            Text(BAR_NAMES.get(r.key) ?? r.key).fontSize(16).layoutWeight(1)
-            Button('↑').height(32).backgroundColor(GREY).enabled(i > 0).onClick(() => this.put(arranged(this.items, moved(listed(this.items), i, i - 1))))
-              .id(`toolbar-up-${r.key}`)
-            Button('↓').height(32).backgroundColor(GREY).enabled(i < listed(this.items).length - 1)
-              .onClick(() => this.put(arranged(this.items, moved(listed(this.items), i, i + 1))))
-              .id(`toolbar-down-${r.key}`)
-            Toggle({ type: ToggleType.Switch, isOn: r.shown })
-              .onChange((on: boolean) => {
-                if (on !== r.shown) {
-                  this.put(arranged(this.items, listed(this.items).map((o: BarRow) => o.key === r.key ? new BarRow(o.key, on) : o)));
-                }
-              })
-              .id(`toolbar-shown-${r.key}`)
-          }
+    // the list runs past the screen: the divider and the buttons at the bar's right are below it
+    Scroll() {
+      Column() {
+        Text('工具栏按钮').fontSize(28).fontWeight(FontWeight.Bold)
+        Text('键盘上方的按钮：排顺序、选显示哪些。菜单键一直在；分隔线上面的当时一个都显示不了时，菜单键就是 ⋯，点了直接开菜单')
+          .fontSize(13)
+          .fontColor(GREY)
+          .margin({ top: 4, bottom: 8 })
+        if (!this.s.appOk) {
+          Text('没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。').fontSize(13).fontColor('#CF222E')
         }
-        .width('100%')
-        .height(52)
-      }, (r: BarRow, i: number) => `${i}:${r.key}:${r.shown}`)
-      Button('恢复默认').backgroundColor(GREY).margin({ top: 12 }).onClick(() => this.put(toolbarItems(''))).id('toolbar-default')
+        ForEach(listed(this.items), (r: BarRow, i: number) => {
+          Row({ space: 8 }) {
+            if (r.key.length === 0) {
+              Text('以下一直显示在栏的右边').fontSize(14).fontColor('#0969DA').layoutWeight(1)
+            } else {
+              Text(BAR_NAMES.get(r.key) ?? r.key).fontSize(16).layoutWeight(1)
+              Button('↑').height(32).backgroundColor(GREY).enabled(i > 0).onClick(() => this.put(arranged(this.items, moved(listed(this.items), i, i - 1))))
+                .id(`toolbar-up-${r.key}`)
+              Button('↓').height(32).backgroundColor(GREY).enabled(i < listed(this.items).length - 1)
+                .onClick(() => this.put(arranged(this.items, moved(listed(this.items), i, i + 1))))
+                .id(`toolbar-down-${r.key}`)
+              Toggle({ type: ToggleType.Switch, isOn: r.shown })
+                .onChange((on: boolean) => {
+                  if (on !== r.shown) {
+                    this.put(arranged(this.items, listed(this.items).map((o: BarRow) => o.key === r.key ? new BarRow(o.key, on) : o)));
+                  }
+                })
+                .id(`toolbar-shown-${r.key}`)
+            }
+          }
+          .width('100%')
+          .height(52)
+        }, (r: BarRow, i: number) => `${i}:${r.key}:${r.shown}`)
+        Button('恢复默认').backgroundColor(GREY).margin({ top: 12 }).onClick(() => this.put(toolbarItems(''))).id('toolbar-default')
+      }
+      .alignItems(HorizontalAlign.Start)
+      .padding(24)
+      .width('100%')
     }
-    .alignItems(HorizontalAlign.Start)
-    .padding(24)
     .width('100%')
     .height('100%')
+    .align(Alignment.Top)
+    .id('toolbar-scroll')
   }
 }

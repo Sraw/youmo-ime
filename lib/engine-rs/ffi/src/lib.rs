@@ -46,7 +46,7 @@ pub use convert::*;
 pub use error::EngineError;
 pub use host::*;
 pub use listener::{AddressData, EngineListener, ErrorKind, Opened};
-pub use owner::large_models;
+pub use owner::{large_models, map_region};
 pub use text::Utf16;
 
 use background::Background;

@@ -15,16 +15,24 @@ use youmo_board::shortcut::KeyCommand;
 #[cfg(test)]
 mod tests;
 
-/// What a swipe does here: a document proxy selects nothing and reaches no undo, and the panels are not here yet.
-pub const DONE: [KeyCommand; 13] = [
+/// What a swipe does here: a document proxy selects nothing and reaches no undo.
+pub const DONE: [KeyCommand; 21] = [
     KeyCommand::Copy,
     KeyCommand::Cut,
     KeyCommand::Paste,
     KeyCommand::Clear,
     KeyCommand::Restore,
+    KeyCommand::FieldStart,
+    KeyCommand::FieldEnd,
     KeyCommand::EditMenu,
+    KeyCommand::Clipboard,
+    KeyCommand::QuickInput,
+    KeyCommand::Emoji,
+    KeyCommand::TradSimp,
+    KeyCommand::ChooseKeyboard,
     KeyCommand::SwitchInputMethod,
     KeyCommand::ChooseInputMethod,
+    KeyCommand::HideKeyboard,
     KeyCommand::StrokeHeng,
     KeyCommand::StrokeShu,
     KeyCommand::StrokePie,

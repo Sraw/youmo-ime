@@ -1,6 +1,6 @@
 //! [bar](crate::bar) through N-API.
 
-use crate::bar::{self, BarRow, SceneBarLook};
+use crate::bar::{self, BarRow, BarText, SceneBarLook};
 use napi_derive_ohos::napi;
 use napi_ohos::bindgen_prelude::{FnArgs, Function, Utf16String};
 use youmo_board::bar_layout::{Bar, WordWidths};
@@ -42,13 +42,13 @@ impl WordWidths for Widths<'_> {
 
 /// Lays out the bar in a theme's look, kept here: it is asked at every key.
 #[napi]
-pub struct BarLayout(SceneBarLook);
+pub struct BarLayout(SceneBarLook, BarText);
 
 #[napi]
 impl BarLayout {
     #[napi(constructor)]
-    pub fn new(look: SceneBarLook) -> Self {
-        BarLayout(look)
+    pub fn new(look: SceneBarLook, text: Option<BarText>) -> Self {
+        BarLayout(look, text.unwrap_or_default())
     }
 
     /// The list's first [words] on a bar [width] px wide, [total] and [lead] as the engine's reply has them;
@@ -66,8 +66,12 @@ impl BarLayout {
         words: Vec<Utf16String>,
         total: i32,
         ask: Ask,
+        pet_start: Option<i32>,
+        pet_end: Option<i32>,
     ) -> BarRow {
-        let bar = bar::bar(width, density, &self.0, predicting, handwriting);
+        let mut bar = bar::bar(width, density, &self.0, &self.1, predicting, handwriting);
+        // how far from its start and end a pet standing in it reaches (pet_door.rs)
+        bar.pet = (pet_start.unwrap_or(0), pet_end.unwrap_or(0));
         let units: Vec<&[u16]> = words.iter().map(|w| &w[..]).collect();
         bar::row(&bar, &bar::list(&bar, &units, total, lead, english), &Widths { units: &units, ask })
     }
@@ -88,8 +92,15 @@ pub struct CandidateGrid(Grid);
 #[napi]
 impl CandidateGrid {
     #[napi(constructor, catch_unwind)]
-    pub fn new(width: i32, landscape: bool, density: f64, look: SceneBarLook, ems: Vec<f64>) -> Self {
-        let bar: Bar = bar::bar(width, density, &look, false, false);
+    pub fn new(
+        width: i32,
+        landscape: bool,
+        density: f64,
+        look: SceneBarLook,
+        ems: Vec<f64>,
+        text: Option<BarText>,
+    ) -> Self {
+        let bar: Bar = bar::bar(width, density, &look, &text.unwrap_or_default(), false, false);
         let ems: Vec<f32> = ems.into_iter().map(|e| e as f32).collect();
         CandidateGrid(Grid::of(&bar, width, expanded::columns(landscape), &ems))
     }
@@ -192,18 +203,47 @@ impl BarFaces {
     }
 }
 
-/// Px: the keys' height, the bar's, the room over the keyboard.
+/// Px: the keys' height, the bar's, the room over the keyboard, each side's padding, the bottom's; [compact]: 紧凑.
 #[napi(object)]
 pub struct KeyboardRoom {
     pub keys: i32,
     pub bar: i32,
     pub above: i32,
+    pub side: i32,
+    pub bottom: i32,
+    pub compact: bool,
+    /// The code row's in the keyboard, px: the bottom of [above].
+    pub code: i32,
 }
 
+/// [sizes]: 大小与样式's as read, none for their defaults; [handle]: the docked drag handle's px.
 #[napi(catch_unwind)]
-pub fn keyboard_room(wide: i32, high: i32, below: i32, density: f64, look: Option<SceneBarLook>) -> KeyboardRoom {
-    let (keys, bar, above) = bar::keyboard((wide, high), below, density, look.as_ref());
-    KeyboardRoom { keys, bar, above }
+pub fn keyboard_room(
+    wide: i32,
+    high: i32,
+    below: i32,
+    density: f64,
+    look: Option<SceneBarLook>,
+    sizes: Option<bar::SizeSettings>,
+    handle: Option<i32>,
+) -> KeyboardRoom {
+    let r = bar::sized((wide, high), below, density, look.as_ref(), &sizes.unwrap_or_default(), handle.unwrap_or(0));
+    KeyboardRoom {
+        keys: r.keys,
+        bar: r.bar,
+        above: r.above,
+        side: r.side,
+        bottom: r.bottom,
+        compact: r.compact,
+        code: r.code,
+    }
+}
+
+/// The env's `keyStyle` (JSON) for 按键边框, 按键左右间距, 按键上下间距 and 按键圆角 as stored; none when all follow the theme.
+#[napi(catch_unwind)]
+pub fn key_style(border: String, across: String, up_down: String, radius: String) -> Option<String> {
+    youmo_scene::engine::key_style_choice::over(&border, &across, &up_down, &radius)
+        .map(|k| youmo_scene::engine::key_style_choice::json(&k))
 }
 
 #[napi]

@@ -25,8 +25,12 @@ pub struct Shows {
 }
 
 pub fn io(e: &io::Error) -> String {
-    // the path is the app's own, of no use to the user
-    if youmo_backup::full(e) { "存储空间不够".into() } else { format!("读写失败（{:?}）", e.kind()) }
+    // the path is the app's own, of no use to the user; a theme's own file gone is named by the theme (store::lacking)
+    match e.get_ref() {
+        Some(file) if e.kind() == io::ErrorKind::NotFound => format!("主题缺了文件：{file}"),
+        _ if youmo_backup::full(e) => "存储空间不够".into(),
+        _ => format!("读写失败（{:?}）", e.kind()),
+    }
 }
 
 fn cut(s: &str) -> String {
@@ -164,7 +168,8 @@ pub fn refused(r: &Refused, name: &str) -> String {
     match r {
         Io(e) => io(e),
         Name => format!(
-            "只能导入主题文件（.theme）和别的输入法的皮肤（百度 .bds、.bdi、.bda，讯飞 .it，搜狗 .ssf，FlorisBoard .flex，同文 .yaml，以及装着它们的 .zip）：{name} 都不是。"
+            "只能导入主题文件（.theme）和别的输入法的皮肤（百度 .bds、.bdi、.bda，讯飞 .it，搜狗 .ssf，FlorisBoard .flex，同文 .yaml，以及装着它们的 .zip）：{} 都不是。",
+            if name.is_empty() { "这个文件" } else { name }
         ),
         Skin(e) => match e.reason {
             Reason::NotZip | Reason::Broken => "皮肤文件损坏了，或者不是皮肤".into(),

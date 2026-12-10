@@ -1,7 +1,9 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
+import { FxSettings, PET_SPOTS } from '../main/ets/common/FxSettings';
 import { appPuts, chosen, KEYBOARDS_GEN, KEYBOARDS_SEEN, pickPuts, pickRemoves, withPicks } from '../main/ets/common/KeyboardPicks';
 import { ENGLISH_KEYBOARD, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../main/ets/common/Layouts';
+import { spotKeys, styleKey } from '../main/ets/common/StyleSettings';
 
 type Get = (key: string, fallback: preferences.ValueType) => preferences.ValueType;
 type Put = [string, preferences.ValueType];
@@ -26,6 +28,19 @@ function appWrites(app: File, ime: File, puts: Put[]): void {
 
 export default function keyboardPicksTest() {
   describe('KeyboardPicks', () => {
+    it('the_spot_the_pet_was_dragged_to_goes_into_a_backup_and_the_settings_read_it', 0, () => {
+      const app = new File();
+      const ime = new File();
+      keyboardPicks(app, ime, [[PET_SPOTS, '@1;dock-full=0.25,0.5']]);
+      expect(FxSettings.from(chosen(app.get, ime.get)).petSpots).assertEqual('@1;dock-full=0.25,0.5');
+      const all = new Map<string, preferences.ValueType>(app.values);
+      withPicks(all, ime.get);
+      expect(all.get(PET_SPOTS)).assertEqual('@1;dock-full=0.25,0.5');
+      // a restore's spots are the keyboard's from then on
+      appWrites(app, ime, [[PET_SPOTS, '@1']]);
+      expect(FxSettings.from(chosen(app.get, ime.get)).petSpots).assertEqual('@1');
+    });
+
     it('the_keyboards_pick_stands_until_the_app_writes_one_of_these_keys', 0, () => {
       const app = new File();
       const ime = new File();
@@ -71,6 +86,19 @@ export default function keyboardPicksTest() {
       const after = new Map<string, preferences.ValueType>(app.values);
       withPicks(after, ime.get);
       expect(after.get(PINYIN_KEYBOARD)).assertEqual('Keys14');
+    });
+
+    it('the_keyboards_style_and_floating_place_go_into_a_backup_and_come_back_from_one', 0, () => {
+      const app = new File();
+      const ime = new File();
+      keyboardPicks(app, ime, [[styleKey(false), 'FLOATING'], [spotKeys(false)[0], 0.25]]);
+      const all = new Map<string, preferences.ValueType>(app.values);
+      withPicks(all, ime.get);
+      expect(`${all.get(styleKey(false))} ${all.get(spotKeys(false)[0])}`).assertEqual('FLOATING 0.25');
+      // restored: the backup's style is the keyboard's, its place kept where the backup has none
+      appWrites(app, ime, [[styleKey(false), 'ONE_HANDED']]);
+      const keys = chosen(app.get, ime.get);
+      expect(`${keys(styleKey(false), '')} ${keys(spotKeys(false)[0], -1)}`).assertEqual('ONE_HANDED 0.25');
     });
   });
 }

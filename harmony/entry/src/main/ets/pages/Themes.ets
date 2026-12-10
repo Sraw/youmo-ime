@@ -2,7 +2,7 @@
 // input method's skin converted), or the web's theme maker opened.
 import { common } from '@kit.AbilityKit';
 import { util } from '@kit.ArkTS';
-import { promptAction } from '@kit.ArkUI';
+import { LengthMetricsUnit, promptAction } from '@kit.ArkUI';
 import { fileIo, fileUri, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { builtInLayout, LayoutCell, readLayout, SceneLayout, SceneTheme, ThemeLayouts, ThemeOpened, ThemePacks } from 'libyoumo_ohos.so';
@@ -12,6 +12,7 @@ import { layoutExportName, layoutFile, LayoutEntry, layoutsIn, LAYOUTS_GEN } fro
 import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
 import { cardsOf, ThemeCard } from '../common/ThemeCards';
 import { ThemeTasks } from '../common/ThemeImports';
+import { themeDraws } from '../common/ThemeTrial';
 import { nextId } from '../common/WordFiles';
 import { LayoutPreview, LayoutThumbnail } from '../ime/scene/LayoutPreview';
 import { IconData, NoAssets, PaintAssets } from '../ime/scene/ScenePainter';
@@ -63,6 +64,9 @@ struct ThemesPage {
   // when another is shown
   private readonly files: Map<string, ThemeFiles> = new Map();
   private filesShown: ThemeFiles | undefined = undefined;
+  // a theme to import is drawn here first, on a canvas shown (one not shown draws nothing)
+  private readonly trialCtx: CanvasRenderingContext2D =
+    new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
 
   aboutToAppear(): void {
     const context = this.context();
@@ -345,6 +349,14 @@ struct ThemesPage {
     }
     this.busy = true;
     try {
+      const draws = await themeDraws(this.getUIContext(), this.trialCtx, (path: string) => this.raw(path), this.icons, o.dir)
+        .catch((e: Error) => {
+          hilog.warn(DOMAIN, TAG, 'theme trial: %{public}s', e.message);
+          return false;
+        });
+      if (!draws) {
+        throw new Error('这个主题画不出来');
+      }
       const layouts = this.userLayouts();
       const made = await ThemeTasks.place(o.dir, this.data(THEMES_DIR), this.withLayouts, layouts);
       try {
@@ -550,6 +562,7 @@ struct ThemesPage {
           this.add();
         }).id('themes-add')
       }
+      Canvas(this.trialCtx).width(1).height(1).position({ x: 0, y: 0 }).hitTestBehavior(HitTestMode.Transparent)
       if (this.busy) {
         LoadingProgress().width(48).height(48).position({ x: '50%', y: '50%' }).markAnchor({ x: 24, y: 24 })
       }

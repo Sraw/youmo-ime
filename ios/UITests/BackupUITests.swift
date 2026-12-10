@@ -55,6 +55,11 @@ extension TypingUITests {
         let share = app.otherElements["ActivityListView"].firstMatch
         XCTAssertTrue(share.waitForExistence(timeout: 60), app.debugDescription)
         XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+        // the cross-platform samples' iOS one (app/src/test/resources/backups/xplat), where the script asks for it
+        if let keep = ProcessInfo.processInfo.environment["BACKUP_SAMPLE"], !keep.isEmpty {
+            try? FileManager.default.removeItem(atPath: keep)
+            XCTAssertNoThrow(try FileManager.default.copyItem(atPath: file.path, toPath: keep))
+        }
         step("44-backup-share")
         app.buttons.matching(NSPredicate(format: "identifier == 'header.closeButton' OR label IN {'关闭', 'Close'}")).firstMatch.tap()
         back()

@@ -18,6 +18,10 @@ enum Shared {
     }
 
     static var pack: URL? { container?.appendingPathComponent("text.youmopack") }
+    /// 并入基础词库's dictionaries and their compiled file, as Android's `pinyinDicDir`: under the host data, which backups
+    /// take and put back (as HarmonyOS keeps them).
+    static let dictionariesPath = "host/pinyin/dictionaries"
+    static var dictionariesDir: URL? { container?.appendingPathComponent(dictionariesPath, isDirectory: true) }
 
     /// The settings, each under the shared schema's key with its value (lib/engine-rs/settings), as on Android.
     static let settings: UserDefaults? = {

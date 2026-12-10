@@ -1,0 +1,752 @@
+//! 按键字符和快捷键 (Android's `PopupOverridesFragment` and its `ScrollListsCard`) for the HarmonyOS page: board's
+//! [SwipePage] with what ArkTS shows of it, a key's dialog and the one list editor open at a time. The page draws and
+//! words; every rule is board's.
+
+use std::collections::{HashMap, HashSet};
+use std::sync::LazyLock;
+
+use youmo_board::glide::Ways;
+use youmo_board::key_lists::{self, ItemMark};
+use youmo_board::key_resolver::{KeyEdit, KeyResolver, KeyState};
+use youmo_board::key_slots::{self, now_of};
+use youmo_board::popup_editor::{self, PopupEditor};
+use youmo_board::scroll_list_store;
+use youmo_board::shortcut::{KeyCommand, MAX_TEXT, clip};
+use youmo_board::shortcut_pages::{self, Page};
+use youmo_board::swipe_editor::{LongPress, ResetAllSays, Step, Stored, SwipePage, function_key};
+use youmo_board::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, label_of};
+use youmo_engine::phrase::{Now, TextVariables};
+use youmo_scene::json::env_json::AT;
+use youmo_scene::keys::default_marks;
+use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
+use youmo_scene::keys::{DefaultList, FUNCTION, KeyId, key_defaults};
+use youmo_scene::rules::key_marks::{At, settled};
+use youmo_scene::wire::{LayoutText, layout_nodes, with_layout};
+
+/// The settings the page edits, as stored: `lists` None where `key_lists` is not; `up_at`/`down_at` by
+/// `KeyMarkPosition`'s names.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwipeStored {
+    pub swipes: String,
+    pub lists: Option<String>,
+    pub up: bool,
+    pub down: bool,
+    pub up_at: String,
+    pub down_at: String,
+    pub scroll: String,
+    pub pet: String,
+}
+
+/// One way's slot: `kind` first, text, command or empty; `label` blank for none; `command` a `KeyCommand` key.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq, Default)]
+pub struct SwipeSlotData {
+    pub kind: String,
+    pub text: String,
+    pub variables: bool,
+    pub label: String,
+    pub command: String,
+    pub as_text: bool,
+}
+
+/// A key on a tab: `slot_key` its swipes' name, `long_press` its list's key (blank for none) on `board`; `elsewhere`
+/// drawn here but edited on the function keys' tab; `hint` its long press's first where not its label; `shared` the
+/// form of another tab with the same key (a layout's tab only; blank for none).
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwipeKey {
+    pub label: String,
+    pub name: String,
+    pub slot_key: String,
+    pub long_press: String,
+    pub board: String,
+    pub elsewhere: bool,
+    pub marked: bool,
+    pub off: bool,
+    pub hint: String,
+    pub up: SwipeSlotData,
+    pub down: SwipeSlotData,
+    pub shared: String,
+}
+
+/// A tab: `form` as board's `shortcut_pages` names it; `title` a layout's name (blank for the app's tabs); `edited`
+/// keys changed.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwipeTab {
+    pub form: String,
+    pub title: String,
+    pub rows: Vec<Vec<SwipeKey>>,
+    pub left_aligned: bool,
+    pub edited: u32,
+}
+
+/// A key's dialog as it opens: `list` blank where the key has no long press here, `newer` where a later version's
+/// lists are read-only, `edit` where the editor is open on it.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwipeKeyOpen {
+    pub up: SwipeSlotData,
+    pub down: SwipeSlotData,
+    pub list: String,
+    pub off: bool,
+    pub can_reset: bool,
+}
+
+/// An item of a list editor or a scroll list: `command` a `KeyCommand` key (`text` blank then), `mark` `v` (使用变量),
+/// `r` (不转中文标点) or blank.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwipeItem {
+    pub text: String,
+    pub command: String,
+    pub mark: String,
+}
+
+/// The open editor: `first` and `selected` indexes, -1 for none; which buttons act.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwipeEditorState {
+    pub items: Vec<SwipeItem>,
+    pub first: i32,
+    pub selected: i32,
+    pub can_make_first: bool,
+    pub can_left: bool,
+    pub can_right: bool,
+    pub can_delete: bool,
+    pub can_variables: bool,
+    pub can_as_is: bool,
+    pub max: u32,
+}
+
+/// What 添加 did: `code` the key code refused (nothing added then), `full` some did not fit.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwipeAdded {
+    pub code: String,
+    pub full: bool,
+}
+
+/// A scroll list's row: `set` where changed.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwipeScrollRow {
+    pub id: String,
+    pub set: bool,
+    pub items: Vec<SwipeItem>,
+}
+
+/// A text's 使用变量 (TextVariableHelp): what it types at the clock, and each part that is not filled in (`dropped`:
+/// an unknown name, gone; else a `$` typed as is).
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwipeVariables {
+    pub now: String,
+    pub problems: Vec<SwipeVariableProblem>,
+}
+
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwipeVariableProblem {
+    pub written: String,
+    pub dropped: bool,
+}
+
+/// [text] at `clock` (yyyyMMddHHmmss, local); `item`: a long press's item, read as it is stored (one line, trimmed).
+pub fn variables_now(text: &str, clock: i64, item: bool) -> SwipeVariables {
+    let template = if item { popup_editor::template(text) } else { text.to_string() };
+    SwipeVariables {
+        now: TextVariables::expand(&template, &now_of(clock)),
+        problems: TextVariables::problems(&template)
+            .into_iter()
+            .map(|p| SwipeVariableProblem { written: p.written, dropped: p.dropped })
+            .collect(),
+    }
+}
+
+const POSITIONS: [(At, &str); 7] = [
+    (At::TopRight, "TopRight"),
+    (At::BottomRight, "BottomRight"),
+    (At::TopLeft, "TopLeft"),
+    (At::BottomLeft, "BottomLeft"),
+    (At::Top, "Top"),
+    (At::Bottom, "Bottom"),
+    (At::None, "None"),
+];
+
+pub(crate) fn at_of(name: &str, default: At) -> At {
+    POSITIONS.iter().find(|p| p.1 == name).map_or(default, |p| p.0)
+}
+
+fn name_of(at: At) -> String {
+    POSITIONS.iter().find(|p| p.0 == at).map_or("None", |p| p.1).into()
+}
+
+impl SwipeStored {
+    // a position not read is the default (AppPrefs'), written only where an action moves it
+    fn board(&self) -> Stored {
+        Stored {
+            swipes: self.swipes.clone(),
+            lists: self.lists.clone(),
+            up: self.up,
+            down: self.down,
+            up_at: at_of(&self.up_at, At::SYMBOL_DEFAULT),
+            down_at: at_of(&self.down_at, At::SHORTCUT_DEFAULT),
+            scroll: self.scroll.clone(),
+            pet: self.pet.clone(),
+        }
+    }
+
+    fn of(s: &Stored) -> Self {
+        SwipeStored {
+            swipes: s.swipes.clone(),
+            lists: s.lists.clone(),
+            up: s.up,
+            down: s.down,
+            up_at: name_of(s.up_at),
+            down_at: name_of(s.down_at),
+            scroll: s.scroll.clone(),
+            pet: s.pet.clone(),
+        }
+    }
+}
+
+impl SwipeSlotData {
+    fn of(slot: &SwipeSlot) -> Self {
+        let kind = |k: &str| SwipeSlotData { kind: k.into(), ..Default::default() };
+        match slot {
+            SwipeSlot::First => kind("first"),
+            SwipeSlot::Empty => kind("empty"),
+            SwipeSlot::Text { text, variables, label } => SwipeSlotData {
+                text: text.clone(),
+                variables: *variables,
+                label: label.clone().unwrap_or_default(),
+                ..kind("text")
+            },
+            SwipeSlot::Command { command, as_text, label } => SwipeSlotData {
+                command: command.key().into(),
+                as_text: *as_text,
+                label: label.clone().unwrap_or_default(),
+                ..kind("command")
+            },
+        }
+    }
+
+    /// None for an empty text or an unknown command: nothing saved then.
+    fn slot(&self) -> Option<SwipeSlot> {
+        match self.kind.as_str() {
+            "first" => Some(SwipeSlot::First),
+            "empty" => Some(SwipeSlot::Empty),
+            "text" if !self.text.is_empty() => {
+                Some(SwipeSlot::text(clip(&self.text, MAX_TEXT).into(), self.variables, label_of(&self.label)))
+            }
+            "command" => KeyCommand::of_key(&self.command).map(|command| SwipeSlot::Command {
+                command,
+                as_text: self.as_text,
+                // by the tick, as Android's: a label kept for a command that is not drawn as text is none
+                label: if self.as_text { label_of(&self.label) } else { None },
+            }),
+            _ => None,
+        }
+    }
+}
+
+/// The app's boards a tab's key's long press is read from (KeyCaps' BOARDS), by HarmonyOS's scene file names.
+fn board_of(form: &str, function: Option<&str>) -> &'static str {
+    match function {
+        Some("retype" | "zero") => "nine",
+        Some("separator") => "k14",
+        Some(_) => "qwerty",
+        None => match form {
+            "t9" => "nine",
+            "g14" => "k14",
+            "g18" => "k18",
+            "zy9" => "zhuyin-nine",
+            "zyfull" => "zhuyin",
+            "num" => "number",
+            _ => "qwerty",
+        },
+    }
+}
+
+/// Which marks the punctuation table converts (`PopupItemMarks.convertible`): what 不转中文标点 applies to.
+static CONVERTIBLE: LazyLock<HashSet<String>> = LazyLock::new(|| {
+    include_str!("../../../../app/src/main/host-assets/pkgdata/punctuation/punc.mb.zh_CN")
+        .lines()
+        .filter_map(|l| l.split_whitespace().next().map(String::from))
+        .collect()
+});
+
+/// Private-use code points (双拼's 18 keys) said as U+F8C1: most fonts draw them blank.
+fn shown_code(code: &str) -> String {
+    match code.chars().next() {
+        Some(c) if ('\u{E000}'..='\u{F8FF}').contains(&c) => format!("U+{:04X}", c as u32),
+        _ => code.into(),
+    }
+}
+
+struct Editing {
+    editor: PopupEditor,
+    /// A key's long press: its id, how it started and its default.
+    key: Option<(KeyId, KeyEdit, Option<DefaultList>)>,
+    /// A scroll list's id.
+    scroll: Option<String>,
+}
+
+pub struct SwipeDoor {
+    page: SwipePage,
+    /// The app's boards by scene file name, and each layout tab's by its form.
+    layouts: HashMap<String, LayoutText>,
+    /// A tab of each layout given that has character keys (乱序17's, 笔画's, the user's in use).
+    own: Vec<Page>,
+    editing: Option<Editing>,
+}
+
+impl SwipeDoor {
+    /// `layouts`: the boards by scene file name, each with the fragments it includes.
+    /// `tabs`: a layout's id, its name and itself, in the tabs' order (PopupOverridesFragment's layoutPages).
+    pub fn open(
+        stored: &SwipeStored,
+        step: Option<Step>,
+        mut layouts: HashMap<String, LayoutText>,
+        tabs: Vec<(String, String, LayoutText)>,
+    ) -> Self {
+        let mut own = Vec::new();
+        for (id, name, text) in tabs {
+            let page = with_layout(&text, |l, f| shortcut_pages::of(&id, &name, l, f));
+            if let Some(page) = page.filter(|p| !p.rows.is_empty() && !layouts.contains_key(&p.form)) {
+                layouts.insert(page.form.clone(), text);
+                own.push(page);
+            }
+        }
+        SwipeDoor { page: SwipePage::open(stored.board(), step), layouts, own, editing: None }
+    }
+
+    pub fn step(&self) -> Option<Step> {
+        self.page.undo_step().cloned()
+    }
+
+    pub fn stored(&self) -> SwipeStored {
+        SwipeStored::of(self.page.stored())
+    }
+
+    // board's KeyCaps.resolver: the user's lists and slots over the board's keys, 双拼's `;` on the 18 keys' L
+    fn resolver(&self, board: &str) -> Option<KeyResolver> {
+        // the editor shows a variable's text, never its value
+        let clock = || Now { year: 1970, month: 1, day: 1, weekday: 4, hour: 0, minute: 0, second: 0 };
+        self.resolver_at(board, Box::new(clock), self.page.slots())
+    }
+
+    fn resolver_at(&self, board: &str, clock: Box<dyn Fn() -> Now + Send>, slots: SwipeSlots) -> Option<KeyResolver> {
+        let (variant, nodes) = layout_nodes(self.layouts.get(board)?)?;
+        let variant = youmo_scene::keys::KeyboardVariant { semicolon: true, ..variant };
+        Some(KeyResolver::new(variant, self.page.lists(), slots, nodes, clock))
+    }
+
+    /// The env's `marks` for `board`'s scene, its keys' corners as the page's lists and swipes make them (KeyCaps.onBoard):
+    /// the ways as switched on and placed, a variable as at `clock` (yyyyMMddHHmmss, local); None where it does not read.
+    pub fn marks(&self, board: &str, clock: i64) -> Option<String> {
+        self.marks_of(board, clock, self.page.slots())
+    }
+
+    /// [Self::marks] with `slot_key`'s ways as the key dialog holds them, not yet saved (PopupOverridesFragment.notes'
+    /// peek), so it can tell as they are typed how they are drawn; None also where one of them is no slot yet.
+    pub fn marks_trying(
+        &self,
+        board: &str,
+        clock: i64,
+        slot_key: &str,
+        up: &SwipeSlotData,
+        down: &SwipeSlotData,
+    ) -> Option<String> {
+        let mut slots = self.page.slots();
+        slots.set(slot_key, true, up.slot()?);
+        slots.set(slot_key, false, down.slot()?);
+        self.marks_of(board, clock, slots)
+    }
+
+    fn marks_of(&self, board: &str, clock: i64, slots: SwipeSlots) -> Option<String> {
+        let mut r = self.resolver_at(board, Box::new(move || now_of(clock)), slots)?;
+        let s = self.page.stored();
+        let state = KeyState {
+            ways: Ways { up: s.up, down: s.down },
+            spots: settled(s.up_at, s.down_at),
+            command_texts: std::sync::Arc::new(key_slots::NAMES.map(|(c, name)| (c, name.into())).into()),
+            ..KeyState::default()
+        };
+        let m = r.marks(&state);
+        let at = |a: At| AT.iter().find(|p| p.1 == a).map_or("none", |p| p.0);
+        let shortcuts = default_marks::json(&m.shortcuts);
+        let user: Vec<String> = m.user.iter().map(|n| default_marks::quote(n)).collect();
+        Some(format!(
+            "{}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"upOn\": {}, \"downOn\": {}, \"firstUp\": {}, \"charShortcuts\": {}, \"user\": [{}]}}",
+            shortcuts.trim_end().strip_suffix('}')?,
+            at(m.up_at),
+            at(m.down_at),
+            m.up_on,
+            m.down_on,
+            m.first_up,
+            m.char_shortcuts,
+            user.join(", ")
+        ))
+    }
+
+    pub fn tabs(&self) -> Vec<SwipeTab> {
+        let slots = self.page.slots();
+        let lists = self.page.lists();
+        let mut resolvers: HashMap<String, Option<KeyResolver>> = HashMap::new();
+        let pages = shortcut_pages::all(&self.own);
+        pages
+            .iter()
+            .map(|page| {
+                let function = page.form == FUNCTION;
+                let rows = page
+                    .rows
+                    .iter()
+                    .map(|row| {
+                        let keys = if function { &row[..1] } else { &row[..] };
+                        keys.iter().map(|k| self.key(page, k, &pages, &slots, &lists, &mut resolvers)).collect()
+                    })
+                    .collect();
+                SwipeTab {
+                    form: page.form.clone(),
+                    title: page.title.clone().unwrap_or_default(),
+                    rows,
+                    left_aligned: page.left_aligned,
+                    edited: shortcut_pages::edited(page, &slots, &lists) as u32,
+                }
+            })
+            .collect()
+    }
+
+    fn key(
+        &self,
+        page: &Page,
+        key: &shortcut_pages::Key,
+        pages: &[Page],
+        slots: &youmo_board::swipe_slots::SwipeSlots,
+        lists: &key_lists::KeyLists,
+        resolvers: &mut HashMap<String, Option<KeyResolver>>,
+    ) -> SwipeKey {
+        let function = page.form == FUNCTION;
+        let (slot_key, label) = if function {
+            (function_key(&key.label), key.label.clone())
+        } else if page.form == "full" {
+            (key.name.clone(), key.label.to_lowercase())
+        } else {
+            (key.name.clone(), key.label.clone())
+        };
+        let elsewhere = page.elsewhere(key);
+        let long_press = if elsewhere {
+            None
+        } else if !function {
+            Some(KeyId::of(&key.name))
+        } else {
+            key_defaults::function(&key.label).map(|_| KeyId::function(&key.label))
+        };
+        // a layout's key whose name an app tab has too is the app's key, on the app's board (longPressOf)
+        let shared = page.layout().and_then(|_| shortcut_pages::shared_with(page, &key.name, pages));
+        let board = if function {
+            board_of(&page.form, Some(&key.label)).to_string()
+        } else if page.layout().is_some() && shared.is_none_or(|s| s.layout().is_some()) {
+            page.form.clone()
+        } else {
+            board_of(KeyId::of(&key.name).form(), None).to_string()
+        };
+        let set = long_press.as_ref().and_then(|id| lists.get(id));
+        let first = long_press.as_ref().and_then(|id| {
+            let r = resolvers.entry(board.clone()).or_insert_with(|| self.resolver(&board));
+            r.as_mut().and_then(|r| r.edit(id).first)
+        });
+        SwipeKey {
+            label: label.clone(),
+            name: key.name.clone(),
+            marked: !elsewhere && (slots.is_set(&slot_key, true) || slots.is_set(&slot_key, false) || set.is_some()),
+            off: set.is_some_and(|l| l.off),
+            hint: first.filter(|f| *f != label).unwrap_or_default(),
+            up: SwipeSlotData::of(&slots.resolve(&slot_key, true)),
+            down: SwipeSlotData::of(&slots.resolve(&slot_key, false)),
+            long_press: long_press.map(|id| id.0).unwrap_or_default(),
+            board,
+            elsewhere,
+            slot_key,
+            shared: shared.map(|s| s.form.clone()).unwrap_or_default(),
+        }
+    }
+
+    /// A key's dialog: the editor opened on its long press where it has one to edit.
+    pub fn open_key(&mut self, slot_key: &str, long_press: &str, board: &str) -> SwipeKeyOpen {
+        let slots = self.page.slots();
+        let id = (!long_press.is_empty()).then(|| KeyId::of(long_press));
+        self.editing = None;
+        let mut list = "";
+        let mut off = false;
+        if let Some(id) = &id {
+            if self.page.lists_newer() {
+                list = "newer";
+            } else if let Some(mut r) = self.resolver(board) {
+                let start = r.edit(id);
+                off = start.user.as_ref().is_some_and(|u| u.off);
+                let marks = start.user.as_ref().map(|u| u.marks.clone()).unwrap_or_default();
+                let editor = PopupEditor::new(&start.items, start.first.as_deref(), &marks, key_lists::MAX_ITEMS);
+                let default = r.default_of(id, false);
+                self.editing = Some(Editing { editor, key: Some((id.clone(), start, default)), scroll: None });
+                list = "edit";
+            }
+        }
+        SwipeKeyOpen {
+            up: SwipeSlotData::of(&slots.resolve(slot_key, true)),
+            down: SwipeSlotData::of(&slots.resolve(slot_key, false)),
+            list: list.into(),
+            off,
+            can_reset: self.page.can_reset_key(slot_key, id.as_ref()),
+        }
+    }
+
+    /// A scroll list's editor; false where the lists are a later version's.
+    pub fn open_scroll(&mut self, id: &str) -> bool {
+        self.editing = None;
+        if self.page.scroll_lists().newer() {
+            return false;
+        }
+        let (items, marks) = scroll_list_store::editing(&self.page.scroll_items(id));
+        let editor = PopupEditor::new(&items, None, &marks, scroll_list_store::MAX_ITEMS);
+        self.editing = Some(Editing { editor, key: None, scroll: Some(id.into()) });
+        true
+    }
+
+    pub fn close_editor(&mut self) {
+        self.editing = None;
+    }
+
+    pub fn editor_state(&self) -> Option<SwipeEditorState> {
+        let e = self.editing.as_ref()?;
+        let ed = &e.editor;
+        let scroll = e.scroll.as_deref();
+        let index = |i: Option<usize>| i.map_or(-1, |i| i as i32);
+        Some(SwipeEditorState {
+            items: ed.items().iter().map(|t| item_of_editor(t, ed.mark(t))).collect(),
+            first: index(ed.first().and_then(|f| ed.items().iter().position(|t| t == f))),
+            selected: index(ed.selected()),
+            can_make_first: scroll.is_none() && ed.can_make_first(),
+            can_left: ed.can_move_left(),
+            can_right: ed.can_move_right(),
+            can_delete: ed.selected().is_some(),
+            can_variables: scroll.is_none() && ed.can_mark(ItemMark::Variables, &CONVERTIBLE),
+            can_as_is: scroll.is_none_or(scroll_list_store::keeps_as_is) && ed.can_mark(ItemMark::AsIs, &CONVERTIBLE),
+            max: if scroll.is_some() { scroll_list_store::MAX_ITEMS } else { key_lists::MAX_ITEMS } as u32,
+        })
+    }
+
+    fn editor(&mut self) -> Option<&mut PopupEditor> {
+        self.editing.as_mut().map(|e| &mut e.editor)
+    }
+
+    pub fn editor_tap(&mut self, i: u32) {
+        if let Some(e) = self.editor() {
+            e.tap(i as usize);
+        }
+    }
+
+    pub fn editor_make_first(&mut self) {
+        if let Some(e) = self.editor() {
+            e.make_first();
+        }
+    }
+
+    /// 左移 (-1) and 右移 (1) of the selected item.
+    pub fn editor_move(&mut self, by: i32) {
+        if let Some(e) = self.editor()
+            && let Some(at) = e.selected()
+            && let Some(to) = at.checked_add_signed(by as isize)
+        {
+            e.shift(at, to);
+        }
+    }
+
+    /// An item dragged from `from` and let go on `to`.
+    pub fn editor_move_to(&mut self, from: u32, to: u32) {
+        if let Some(e) = self.editor() {
+            e.shift(from as usize, to as usize);
+        }
+    }
+
+    pub fn editor_delete(&mut self) {
+        if let Some(e) = self.editor() {
+            e.delete();
+        }
+    }
+
+    /// `mark` `v` or `r`, on the selected item.
+    pub fn editor_toggle(&mut self, mark: &str) {
+        if let (Some(m), Some(e)) = (mark_of(mark), self.editor()) {
+            e.toggle(m);
+        }
+    }
+
+    /// What was typed in the field, `mark` as the check boxes by it say (blank for none).
+    pub fn editor_add(&mut self, text: &str, mark: &str) -> SwipeAdded {
+        if let Some(code) = popup_editor::key_code_in(text) {
+            return SwipeAdded { code: shown_code(code), full: false };
+        }
+        let fits = match self.editor() {
+            Some(e) => e.add(text, mark_of(mark), &CONVERTIBLE),
+            None => true,
+        };
+        SwipeAdded { code: String::new(), full: !fits }
+    }
+
+    /// 加命令…'s pick, in a scroll list; false where the list is full.
+    pub fn editor_add_command(&mut self, command: &str) -> bool {
+        let item = scroll_list_store::editor_item(&ScrollItem::Command(command.into()));
+        self.editor().is_none_or(|e| e.add(&item, None, &HashSet::new()))
+    }
+
+    /// The key dialog's OK: false where nothing changed or a slot is no slot.
+    pub fn save_key(&mut self, slot_key: &str, up: &SwipeSlotData, down: &SwipeSlotData) -> bool {
+        let (Some(up), Some(down)) = (up.slot(), down.slot()) else { return false };
+        let editing = self.editing.take();
+        let long_press = editing.as_ref().and_then(|e| {
+            e.key.as_ref().map(|(id, start, default)| LongPress {
+                id: id.clone(),
+                start,
+                editor: &e.editor,
+                default: default.as_ref(),
+            })
+        });
+        self.page.save_key(slot_key, up, down, long_press)
+    }
+
+    /// The scroll list editor's OK: false where the list is empty (OK is not offered) or a later version's.
+    pub fn save_scroll(&mut self) -> bool {
+        let Some(Editing { editor, scroll: Some(id), .. }) = self.editing.take() else { return false };
+        self.page.save_scroll(&id, &editor)
+    }
+
+    pub fn reset_scroll(&mut self, id: &str) -> bool {
+        self.editing = None;
+        self.page.reset_scroll(id)
+    }
+
+    pub fn scroll_newer(&self) -> bool {
+        self.page.scroll_lists().newer()
+    }
+
+    pub fn scroll_rows(&self) -> Vec<SwipeScrollRow> {
+        let store = self.page.scroll_lists();
+        scroll_defaults::IDS
+            .iter()
+            .map(|id| SwipeScrollRow {
+                id: (*id).into(),
+                set: store.is_set(id),
+                items: store
+                    .get(id)
+                    .iter()
+                    .map(|i| {
+                        let as_is = matches!(i, ScrollItem::Text { as_is: true, .. });
+                        item_of_editor(&scroll_list_store::editor_item(i), as_is.then_some(ItemMark::AsIs))
+                    })
+                    .collect(),
+            })
+            .collect()
+    }
+
+    /// What 加命令… offers, as `KeyCommand` keys.
+    pub fn scroll_commands() -> Vec<String> {
+        scroll_list_store::commands().into_iter().map(|c| c.key().into()).collect()
+    }
+
+    pub fn lists_newer(&self) -> bool {
+        self.page.lists_newer()
+    }
+
+    pub fn can_undo(&self) -> bool {
+        self.page.can_undo()
+    }
+
+    pub fn undo(&mut self) -> bool {
+        self.page.undo()
+    }
+
+    /// 预设: `first_up` 上滑长按首选.
+    pub fn apply_preset(&mut self, first_up: bool) -> bool {
+        self.page.apply_preset(if first_up { SwipeOrientation::FirstUp } else { SwipeOrientation::FirstDown })
+    }
+
+    pub fn flip_all(&mut self) -> bool {
+        self.page.flip_all()
+    }
+
+    pub fn flip(&mut self, keys: &[String]) -> bool {
+        self.page.flip(&refs(keys))
+    }
+
+    /// 设为长按首选 (`first`) or 设为空; `way` 1 上滑, 0 下滑, else both.
+    pub fn set_all(&mut self, keys: &[String], way: i32, first: bool) -> bool {
+        let up = match way {
+            1 => Some(true),
+            0 => Some(false),
+            _ => None,
+        };
+        self.page.set_all(&refs(keys), up, if first { &SwipeSlot::First } else { &SwipeSlot::Empty })
+    }
+
+    pub fn reset_keys(&mut self, keys: &[String]) -> bool {
+        self.page.reset_keys(&refs(keys))
+    }
+
+    pub fn reset_key(&mut self, slot_key: &str, long_press: &str) -> bool {
+        self.editing = None;
+        let id = (!long_press.is_empty()).then(|| KeyId::of(long_press));
+        self.page.reset_key(slot_key, id.as_ref())
+    }
+
+    pub fn can_reset_all(&self) -> bool {
+        self.page.can_reset_all()
+    }
+
+    /// `all`, `scroll` (a later version's long presses left) or `press` (a later version's scroll lists left).
+    pub fn reset_all_says(&self) -> String {
+        match self.page.reset_all_says() {
+            ResetAllSays::All => "all",
+            ResetAllSays::ScrollLists => "scroll",
+            ResetAllSays::LongPresses => "press",
+        }
+        .into()
+    }
+
+    pub fn reset_all(&mut self) -> bool {
+        self.page.reset_all()
+    }
+}
+
+fn refs(keys: &[String]) -> Vec<&str> {
+    keys.iter().map(String::as_str).collect()
+}
+
+fn mark_of(mark: &str) -> Option<ItemMark> {
+    match mark {
+        "v" => Some(ItemMark::Variables),
+        "r" => Some(ItemMark::AsIs),
+        _ => None,
+    }
+}
+
+fn item_of_editor(text: &str, mark: Option<ItemMark>) -> SwipeItem {
+    let command = scroll_list_store::command_in(text);
+    SwipeItem {
+        text: if command.is_some() { String::new() } else { text.into() },
+        command: command.unwrap_or_default().into(),
+        mark: match mark {
+            Some(ItemMark::Variables) => "v",
+            Some(ItemMark::AsIs) => "r",
+            None => "",
+        }
+        .into(),
+    }
+}
+
+#[cfg(test)]
+#[path = "swipe_page_tests.rs"]
+mod tests;

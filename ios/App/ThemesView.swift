@@ -32,8 +32,6 @@ final class ThemeModel: ObservableObject {
     @Published private(set) var problems: [String: String] = [:]
     /// A theme written to be shared.
     @Published var exported: URL?
-    /// Another each time a theme's files may be new under its name.
-    @Published private(set) var version = 0
 
     private let themes: Themes?
     private let settings: UserDefaults?
@@ -60,14 +58,28 @@ final class ThemeModel: ObservableObject {
             try? themes.sweep()
             for t in (try? themes.list()) ?? [] where t.readable && !t.drawn {
                 guard let dir = ThemeStore.dir?.appendingPathComponent(t.id) else { continue }
+                // refused for good under this rule: not made again at every start
+                if let why = themes.refusal(id: t.id) {
+                    problems[t.id] = why
+                    continue
+                }
                 do {
                     guard try themes.mayTry(id: t.id) else {
                         problems[t.id] = "准备它时 App 出过错"
                         continue
                     }
                     // an end of the app's from here on counts, a file it cannot use does not
-                    defer { themes.tried(id: t.id) }
-                    try ThemePrep.run(dir)
+                    do {
+                        try ThemePrep.run(dir)
+                        themes.tried(id: t.id)
+                    } catch let refused as ThemeRefused {
+                        themes.refuse(id: t.id, why: PackImport.said(refused))
+                        throw refused
+                    } catch {
+                        // a full disk and the like: tried again at the next start
+                        themes.tried(id: t.id)
+                        throw error
+                    }
                 } catch {
                     problems[t.id] = PackImport.said(error)
                 }
@@ -98,7 +110,6 @@ final class ThemeModel: ObservableObject {
     private func show(_ mine: [Card]) {
         cards = mine + builtInThemes().map { Card(id: $0.id, name: $0.name, user: false, light: $0.light, dark: $0.dark) }
         slots = ThemeStore.slots(settings)
-        version += 1
     }
 
     func source(_ c: Card, systemDark: Bool) -> ThemeSource? {
@@ -195,7 +206,7 @@ final class ThemeModel: ObservableObject {
     func place() {
         guard let o = opened else { return }
         opened = nil
-        work { try self.themes?.place(dir: o.dir) } done: { _ in Shared.themeChanged() }
+        work { _ = try self.themes?.place(dir: o.dir, layouts: o.layouts) } done: { _ in Shared.themeChanged() }
     }
 
     func giveUp() {
@@ -211,22 +222,22 @@ final class ThemeModel: ObservableObject {
         open(w.url, given: w.given)
     }
 
-    /// Whether the keyboard ended drawing a theme.
+    /// Whether the keyboard ended drawing a theme as it is now; a copy since imported anew or deleted is let go unsaid.
     func lookForEnded() {
-        guard let keys = themes?.ended(), !keys.isEmpty else { return ended = [] }
         // the page's own list may not be there yet
-        let all = (try? themes?.list()) ?? []
-        ended = keys.map { key in
-            let id = themeKeyId(key: key)
-            return (key, all.first { $0.id == id }?.name ?? id)
-        }
+        guard let keys = themes?.ended(), !keys.isEmpty, let all = try? themes?.list() else { return ended = [] }
+        let gone = keys.filter { k in !all.contains { $0.key == k } }
+        if !gone.isEmpty { try? themes?.settle(keys: gone) }
+        ended = keys.compactMap { key in all.first { $0.key == key }.map { (key, $0.name) } }
     }
 
     var endedSaid: String { "主题 \(ended.map(\.name).joined(separator: "、")) 上次显示时出错，已换回默认主题" }
 
     /// The user was told: only now do the settings go back, and the themes may be picked again.
     func settleEnded() {
-        for e in ended { ThemeStore.drop(themeKeyId(key: e.key), from: settings) }
+        // imported anew while the user read it: the new one stays chosen
+        let now = Set(((try? themes?.list()) ?? []).map(\.key))
+        for e in ended where now.contains(e.key) { ThemeStore.drop(themeKeyId(key: e.key), from: settings) }
         try? themes?.settle(keys: ended.map(\.key))
         ended = []
         slots = ThemeStore.slots(settings)
@@ -277,6 +288,11 @@ struct ThemesView: View {
                     }
                     .pickerStyle(.segmented)
                 }
+                NavigationLink { SettingsPage(title: "大小与样式", sections: SettingTexts.look) } label: {
+                    SettingLabel(title: "大小与样式", summary: "键盘高度、边距、编码行、候选字号、按键边框、间距和圆角")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .accessibilityIdentifier("settings-look")
                 Button(model.busy ? "请稍候…" : "导入主题文件") { importing = true }
                     .disabled(model.busy)
                     .accessibilityIdentifier("importTheme")
@@ -326,8 +342,8 @@ struct ThemesView: View {
         let picked = s.map { $0.user == c.user && $0.id == c.id } ?? false
         return Button { model.pick(c, systemDark: scheme == .dark) } label: {
             VStack(spacing: 4) {
+                // drawn anew only where its source is another (ThemeCardView.show), a theme imported anew among them
                 ThemeCard(source: model.source(c, systemDark: scheme == .dark))
-                    .id(c.user ? model.version : 0)
                     .allowsHitTesting(false)
                     .aspectRatio(ThemeDrawing.size.width / ThemeDrawing.size.height, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -386,7 +402,7 @@ struct ThemeNotices: ViewModifier {
                 }
                 #endif
             }
-            .onChange(of: phase) { _, p in if p == .active { model.lookForEnded() } }
+            .changed(phase) { p in if p == .active { model.lookForEnded() } }
             .alert(model.opened.map { "导入主题 \($0.name)？" } ?? "",
                    // the buttons alone answer it: a dismissal told late would take away the next file's
                    isPresented: Binding(get: { model.opened != nil }, set: { _ in }), presenting: model.opened) { _ in

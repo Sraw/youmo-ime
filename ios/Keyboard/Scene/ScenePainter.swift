@@ -49,8 +49,7 @@ final class ScenePainter {
             let mask = CAShapeLayer()
             mask.path = Self.path(shape, t)
             box.mask = mask
-            let r = CGPath(rect: Self.rect(ring).applying(t), transform: nil)
-            box.addSublayer(Self.blurred(r.subtracting(Self.path(hole, t)), Self.sigma(blur) / scale, color))
+            box.addSublayer(Self.blurred(Self.ring(Self.rect(ring).applying(t), Self.path(hole, t)), Self.sigma(blur) / scale, color))
             parent.addSublayer(box)
         case let .stroke(shape, width, color):
             let l = CAShapeLayer()
@@ -94,6 +93,32 @@ final class ScenePainter {
         }
     }
 
+    /// [outer] less [hole], which lies in it.
+    private static func ring(_ outer: CGRect, _ hole: CGPath) -> CGPath {
+        if #available(iOS 16, *) { return CGPath(rect: outer, transform: nil).subtracting(hole) }
+        // a hole for a shadow, which fills by winding, only where the rectangle goes round the other way
+        let b = hole.boundingBoxOfPath
+        func round(_ corners: [CGPoint]) -> CGPath {
+            let p = CGMutablePath()
+            p.addLines(between: corners)
+            p.closeSubpath()
+            p.addPath(hole)
+            return p
+        }
+        let corners = [CGPoint(x: outer.minX, y: outer.minY), CGPoint(x: outer.maxX, y: outer.minY),
+                       CGPoint(x: outer.maxX, y: outer.maxY), CGPoint(x: outer.minX, y: outer.maxY)]
+        let p = round(corners)
+        return p.contains(CGPoint(x: b.midX, y: b.midY), using: .winding) ? round(corners.reversed()) : p
+    }
+
+    private static func both(_ a: CGPath, _ b: CGPath) -> CGPath {
+        if #available(iOS 16, *) { return a.union(b) }
+        let p = CGMutablePath()
+        p.addPath(a)
+        p.addPath(b)
+        return p
+    }
+
     /// A text of a scene measured in the theme's fonts.
     func measured(_ t: Lacking) -> SceneSize {
         let line = Self.line(t.text, weight: t.weight, size: t.size, letterSpacing: t.letterSpacing,
@@ -112,12 +137,13 @@ final class ScenePainter {
 
     private static let maxUpscale = 3.0
 
-    private static func image(_ image: CGImage, _ frame: CGRect) -> CALayer {
+    private static func image(_ image: CGImage, _ frame: CGRect, mipmapped: Bool = true) -> CALayer {
         let l = CALayer()
         l.contents = image
         l.frame = frame
-        // a sticker's one bitmap is shown at half its size and less
-        l.minificationFilter = .trilinear
+        // a sticker's one bitmap is shown at half its size and less; not a nine-slice's piece, whose mipmaps would take in
+        // its neighbours' colours
+        if mipmapped { l.minificationFilter = .trilinear }
         return l
     }
 
@@ -169,7 +195,7 @@ final class ScenePainter {
             }
         }
         for p in pieces {
-            let l = Self.image(image, p.dst.applying(t))
+            let l = Self.image(image, p.dst.applying(t), mipmapped: false)
             l.contentsRect = CGRect(x: p.src.minX / srcW, y: p.src.minY / srcH, width: p.src.width / srcW,
                                     height: p.src.height / srcH)
             box.addSublayer(l)
@@ -281,7 +307,7 @@ final class ScenePainter {
         }
         if let s = op.shadow {
             var p = outline(dx: s.dx, dy: s.dy)
-            if let stroke = op.stroke { p = p.union(stroked(p, stroke.width)) }
+            if let stroke = op.stroke { p = Self.both(p, stroked(p, stroke.width)) }
             parent.addSublayer(Self.blurred(p, Self.sigma(s.blur) / scale, s.color))
         }
         let p = outline(dx: 0, dy: 0)

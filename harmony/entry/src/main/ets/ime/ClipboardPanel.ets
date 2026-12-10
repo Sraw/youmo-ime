@@ -1,14 +1,17 @@
 // The clipboard over the keys, as Android's ClipboardWindow: 最近 and 收藏,
-// the search by letters, 切词. A keyboard may read the system's pasteboard only as the user taps the system's own paste
-// button (no READ_PASTEBOARD here), so 最近 holds what was pasted by it. The reading that tap allows lasts until the
-// screen goes dark; it is used for that tap alone, not to collect what is copied later.
-import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
+// the search by letters, 切词. Without READ_PASTEBOARD granted a keyboard may read the system's pasteboard only as the user
+// taps the system's own paste button, so 最近 holds what was pasted by it; the reading that tap allows lasts until the
+// screen goes dark, and is used for that tap alone. Granted, ClipWatch takes in every copy too.
+import { BusinessError, pasteboard, systemDateTime } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  Clip, clipActions, ClipCard, clipFavoritesEmpty, ClipHit, clipPageShows, ClipPieces, Clips, ClipSearch, ClipUndo, plainClipPieces,
-  plainClipSearch, UnfavoredClip
+  clearUrls, Clip, clipActions, ClipCard, clipFavoritesEmpty, ClipHit, clipPageShows, ClipPieces, Clips, ClipSearch, ClipUndo,
+  plainClipPieces, plainClipSearch, sweepStarts, UnfavoredClip
 } from 'libyoumo_ohos.so';
+import { util } from '@kit.ArkTS';
 import { ClipRecord, clipText, ClipTake, notWhole } from '../common/ClipTake';
+import { Copied } from '../common/ClipRead';
+import { pasteboardGranted } from '../common/PasteboardGrant';
 import { CLIP_LINES, FAVORITED, FAVORITES_EMPTY, MAX_CONTENT, UNFAVORITED } from '../common/QuickPhrases';
 import { linesOf } from '../common/Lines';
 import { Shown, Typing } from './Typing';
@@ -28,6 +31,11 @@ function colorOf(colors: Record<string, number>, name: string): string {
   return `#${((colors[name] ?? 0xFF808080) >>> 0).toString(16).padStart(8, '0')}`;
 }
 
+interface SplitNext {
+  text: string;
+  id: number | undefined;
+}
+
 @ObservedV2
 class ClipboardState {
   @Trace favorites: boolean = false;
@@ -45,7 +53,10 @@ class ClipboardState {
   // a paste leaves the panel open, until another field
   @Trace locked: boolean = false;
   private split: ClipPieces | undefined = undefined;
-  private splitOf: number = 0;
+  // undefined for a text not in 最近
+  private splitOf: number | undefined = undefined;
+  // the bar's clip held long: the panel opens on its 切词
+  private splitNext: SplitNext | undefined = undefined;
   private search: ClipSearch | undefined = undefined;
   private pasted: number[] = [];
   private readonly taking: ClipTake = new ClipTake({
@@ -56,7 +67,7 @@ class ClipboardState {
     records: () => Typing.settingsNow().clipboardOn,
     type: (text: string) => this.put(text),
     keep: (text: string) => this.with((clips: Clips) => {
-      clips.add(text, Date.now(), Typing.settingsNow().clipboardLimit);
+      clips.add(Typing.settingsNow().clipboardClearUrls ? cleaned(text) : text, Date.now(), Typing.settingsNow().clipboardLimit);
     }),
     say: (said: string) => Typing.tell(said),
     done: () => {
@@ -95,6 +106,16 @@ class ClipboardState {
   open(): void {
     this.close();
     this.load();
+    const next = this.splitNext;
+    this.splitNext = undefined;
+    if (next !== undefined) {
+      this.splitText(next.text, next.id);
+    }
+  }
+
+  /** 切词 of [text] once the panel opens; [id] its clip in 最近, if kept. */
+  splitOnOpen(text: string, id: number | undefined): void {
+    this.splitNext = { text: text, id: id };
   }
 
   // pasted ones move first now: moved at once, another would be under the finger
@@ -193,6 +214,8 @@ class ClipboardState {
     } else if (name === 'MoveFirst') {
       this.with((clips: Clips) => clips.moveFirst(clip.id, now));
       this.load();
+    } else if (name === 'Share') {
+      Typing.shareClip(clip.id);
     } else if (name === 'Delete') {
       this.remove(clip.id);
     }
@@ -239,12 +262,16 @@ class ClipboardState {
   private startSplit(id: number): void {
     const text = this.textOf(id);
     if (text !== undefined) {
-      const split = Typing.engineNow()?.clipPieces(text, SPLIT_CHARS) ?? plainClipPieces(text, SPLIT_CHARS);
-      this.split = split;
-      this.splitOf = id;
-      this.cut = split.cut();
-      this.pieces = split.texts();
+      this.splitText(text, id);
     }
+  }
+
+  private splitText(text: string, id: number | undefined): void {
+    const split = Typing.engineNow()?.clipPieces(text, SPLIT_CHARS) ?? plainClipPieces(text, SPLIT_CHARS);
+    this.split = split;
+    this.splitOf = id;
+    this.cut = split.cut();
+    this.pieces = split.texts();
   }
 
   endSplit(): void {
@@ -257,6 +284,13 @@ class ClipboardState {
     this.picked = this.picked.includes(i) ? this.picked.filter((p: number) => p !== i) : this.picked.concat(i);
   }
 
+  /** 滑选: the pieces picked with a sweep from [anchor] at [at], [before] picked as it began. */
+  sweep(before: number[], anchor: number, at: number): void {
+    if (this.split !== undefined) {
+      this.picked = this.split.swept(before, anchor, at);
+    }
+  }
+
   commitPieces(): void {
     if (this.split === undefined || this.picked.length === 0) {
       return;
@@ -265,30 +299,101 @@ class ClipboardState {
       return;
     }
     this.picked = [];
-    if (Typing.settingsNow().clipboardUsedFirst) {
+    if (Typing.settingsNow().clipboardUsedFirst && this.splitOf !== undefined) {
       this.pasted.push(this.splitOf);
     }
     this.done();
   }
 }
 
+const CLEAR_URLS = 'clearurls_rules.json';
+let clearRules: string | undefined = undefined;
+
+// what is pasted stays as copied; 最近 keeps it without a link's tracking
+export function cleaned(text: string): string {
+  if (clearRules === undefined) {
+    try {
+      const bytes = Typing.resourcesOf()?.getRawFileContentSync(CLEAR_URLS);
+      clearRules = bytes === undefined ? undefined : util.TextDecoder.create('utf-8').decodeToString(bytes);
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'no link rules: %{public}s', (e as Error).message);
+      clearRules = '';
+    }
+  }
+  return clearUrls(text, clearRules ?? '');
+}
+
 async function pasteboardText(): Promise<string | undefined> {
+  return (await pasteboardCopied()).text;
+}
+
+/** The pasteboard's text and when it was copied; nothing where it could not be read. */
+export async function pasteboardCopied(): Promise<Copied> {
   try {
     const data = await pasteboard.getSystemPasteboard().getData();
+    const at = copiedAt(data.getProperty().timestamp);
     const records: ClipRecord[] = [];
     for (let i = 0; i < data.getRecordCount(); i++) {
       const r = data.getRecord(i);
       records.push({ plain: r.plainText, html: r.htmlText, uri: r.uri });
     }
     const found = clipText(records);
-    return found.html === undefined ? found.text : (await StyledString.fromHtml(found.html)).getString().trim();
+    return {
+      text: found.html === undefined ? found.text : (await StyledString.fromHtml(found.html)).getString().trim(),
+      at: at,
+      stamp: data.getProperty().timestamp
+    };
   } catch (e) {
     hilog.error(DOMAIN, TAG, 'pasteboard: %{public}d', (e as BusinessError).code);
-    return undefined;
+    return {};
+  }
+}
+
+// a year of ms: how far from now a wall-clock time may be
+const WALL_MS = 365 * 24 * 3600 * 1000;
+
+// PasteDataProperty.timestamp as wall-clock ms: ns since boot less the time asleep (the emulator's was 80 s short of the
+// time since boot with it), a wall-clock ms one taken as it is; undefined where it is neither
+function copiedAt(timestamp: number): number | undefined {
+  const now = Date.now();
+  const bootNs = systemDateTime.getUptime(systemDateTime.TimeType.ACTIVE, true);
+  if (Math.abs(timestamp - now) < WALL_MS) {
+    return timestamp;
+  }
+  return timestamp > 0 && timestamp <= bootNs ? now - (bootNs - timestamp) / 1e6 : undefined;
+}
+
+// the keyboard takes in what is copied (ClipWatch)
+function clipsRead(): boolean {
+  const context = Typing.contextOf();
+  return context !== undefined && pasteboardGranted(context);
+}
+
+/** 切词 of the bar's clip: the clipboard opens on it. */
+export function splitClip(text: string, id: number | undefined): void {
+  state.splitOnOpen(text, id);
+  Typing.openClipboard();
+}
+
+/** 最近 changed by a copy: shown anew if open. */
+export function clipsChanged(): void {
+  if (Typing.shown.clipboard && !state.favorites) {
+    state.load();
   }
 }
 
 const state: ClipboardState = new ClipboardState();
+
+const SPLIT_PADDING = 4;
+// Android's touch slop
+const SWEEP_SLOP = 8;
+// about half a card, as ItemTouchHelper's threshold
+const SWIPE_GONE = 80;
+
+interface SweepFrom {
+  anchor: number;
+  before: number[];
+}
 
 /** The open clipboard's buttons, over the candidates' row. */
 @ComponentV2
@@ -374,6 +479,15 @@ export struct ClipboardPanel {
   @Local room: number = 0;
   @Local rows: number[][] = [];
   private widths: Map<string, number> = new Map();
+  // 滑选 finds the piece under the finger from the lines as laid out, scrolled
+  private pieceWidths: number[] = [];
+  private rowHeight: number = 0;
+  private readonly scroller: Scroller = new Scroller();
+  private down: number[] = [];
+  private swept: SweepFrom | undefined = undefined;
+  // a card of 最近 swiped sideways, and how far
+  @Local swiping: number = -1;
+  @Local swipedBy: number = 0;
 
   @Monitor('room', 's.pieces')
   lineUp(): void {
@@ -391,6 +505,7 @@ export struct ClipboardPanel {
       // its padding and margin
       return Math.max(width + 20, PIECE_LEAST) + 6;
     });
+    this.pieceWidths = widths;
     this.rows = this.room > 0 ? linesOf(widths, this.room) : [];
   }
 
@@ -446,6 +561,27 @@ export struct ClipboardPanel {
         }
         // else the text's 100% is both columns'
         .width('100%')
+        .translate({ x: this.swiping === c.item.id ? this.swipedBy : 0 })
+        .opacity(this.swiping === c.item.id ? 1 - Math.min(0.6, Math.abs(this.swipedBy) / SWIPE_GONE / 2) : 1)
+        // a favourite goes by 取消收藏 only, as on Android
+        .gesture(PanGesture({ direction: PanDirection.Horizontal, distance: 10 })
+          .onActionUpdate((e: GestureEvent) => {
+            if (!this.s.favorites) {
+              this.swiping = c.item.id;
+              this.swipedBy = e.offsetX;
+            }
+          })
+          .onActionEnd((e: GestureEvent) => {
+            if (!this.s.favorites && Math.abs(e.offsetX) >= SWIPE_GONE) {
+              this.s.remove(c.item.id);
+            }
+            this.swiping = -1;
+            this.swipedBy = 0;
+          })
+          .onActionCancel(() => {
+            this.swiping = -1;
+            this.swipedBy = 0;
+          }))
       })
         .key((c: ClipCard) => `${c.id}:${c.time}:${c.shown}`)
         .virtualScroll()
@@ -603,9 +739,49 @@ export struct ClipboardPanel {
     .id(`clip-piece-${i}`)
   }
 
+  private pieceAt(x: number, y: number): number | undefined {
+    if (this.rows.length === 0 || this.rowHeight <= 0) {
+      return undefined;
+    }
+    const row = this.rows[Math.max(0, Math.min(this.rows.length - 1,
+      Math.floor((y - SPLIT_PADDING + this.scroller.currentOffset().yOffset) / this.rowHeight)))];
+    let left = SPLIT_PADDING;
+    for (const i of row) {
+      left += this.pieceWidths[i] ?? 0;
+      if (x < left) {
+        return i;
+      }
+    }
+    return row[row.length - 1];
+  }
+
+  // as Android's ClipboardChunksWindow: a sideways move from a piece sweeps, picking from there; an upright one scrolls
+  private sweepTouch(e: TouchEvent): void {
+    const t = e.touches[0];
+    if (t === undefined) {
+      return;
+    }
+    if (e.type === TouchType.Down) {
+      this.down = [t.x, t.y];
+      this.swept = undefined;
+    } else if (e.type === TouchType.Move && this.down.length === 2) {
+      const at = this.pieceAt(t.x, t.y);
+      if (this.swept === undefined && at !== undefined && sweepStarts(t.x - this.down[0], t.y - this.down[1], SWEEP_SLOP) === true) {
+        const anchor = this.pieceAt(this.down[0], this.down[1]) ?? at;
+        this.swept = { anchor: anchor, before: Array.from(this.s.picked) };
+      }
+      if (this.swept !== undefined && at !== undefined) {
+        this.s.sweep(this.swept.before, this.swept.anchor, at);
+      }
+    } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+      this.down = [];
+      this.swept = undefined;
+    }
+  }
+
   @Builder
   split() {
-    List() {
+    List({ scroller: this.scroller }) {
       // thousands of words made at once would freeze the keyboard
       Repeat<number[]>(this.rows)
         .each((line: RepeatItem<number[]>) => {
@@ -617,6 +793,9 @@ export struct ClipboardPanel {
             }
             .width('100%')
           }
+          .onAreaChange((_old: Area, now: Area) => {
+            this.rowHeight = now.height as number;
+          })
         })
         .key((line: number[]) => `${line[0]}-${line.length}:${this.s.pieces[line[0]]}`)
         .virtualScroll()
@@ -626,13 +805,14 @@ export struct ClipboardPanel {
         }
       }
     }
-    .padding(4)
+    .padding(SPLIT_PADDING)
     .scrollBar(BarState.Auto)
     .width('100%')
     .height('100%')
     .onAreaChange((_old: Area, now: Area) => {
-      this.room = (now.width as number) - 8;
+      this.room = (now.width as number) - 2 * SPLIT_PADDING;
     })
+    .onTouch((e: TouchEvent) => this.sweepTouch(e))
   }
 
   build() {
@@ -656,7 +836,8 @@ export struct ClipboardPanel {
           this.note('还没有收藏', FAVORITES_EMPTY[clipFavoritesEmpty(Typing.settingsNow().clipboardOn, Typing.settingsNow().clipboardLimit)],
             'clip-no-favorites')
         } else if (this.shows() === 'Empty') {
-          this.note('还没有记录', '复制后点右上角的「粘贴」：文字上屏，也记在这里。系统不让键盘自己读剪贴板', 'clip-empty')
+          this.note('还没有记录', clipsRead() ? '键盘弹出时，复制的文字会记在这里' :
+            '复制后点右上角的「粘贴」：文字上屏，也记在这里。没在设置的「剪贴板」里允许读取剪贴板，键盘自己读不了', 'clip-empty')
         } else {
           this.cards()
         }

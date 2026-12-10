@@ -21,8 +21,10 @@ export const PHRASES_PAGE = 'pages/QuickPhrases';
 export const CLIPBOARD_PAGE = 'pages/Clipboard';
 export const THEMES_PAGE = 'pages/Themes';
 export const SETTINGS_PAGE = 'pages/Settings';
+export const KEY_SWIPES_PAGE = 'pages/KeySwipes';
 // those the keyboard opens the app on
-export const KEYBOARD_PAGES: string[] = [METHODS_PAGE, HOME_PAGE, PHRASES_PAGE, CLIPBOARD_PAGE, THEMES_PAGE, SETTINGS_PAGE];
+export const KEYBOARD_PAGES: string[] = [METHODS_PAGE, HOME_PAGE, PHRASES_PAGE, CLIPBOARD_PAGE, THEMES_PAGE, SETTINGS_PAGE,
+  KEY_SWIPES_PAGE];
 
 // Android's im_* names, in its order
 export const INPUT_METHODS: string[][] = [[PINYIN, '拼音'], [SHUANGPIN, '双拼'], [WUBI, '五笔'], [CANGJIE, '仓颉'], [ZIRANMA, '自然码'],
@@ -127,6 +129,26 @@ export const TABLE_SETTINGS: TableSettings[] = [
   new TableSettings(WUBI_PINYIN, 'WubiPinyin', WUBI_LABELS, ON_FIRST)
 ];
 
+// 通用输入: pinyin's config keeps them for every input method (Android's SharedInputFragment)
+export const PREDICTION: EngineOption = { key: 'Prediction', values: ON_FIRST };
+export const SPACE_PICKS_PREDICTION: EngineOption = { key: 'SpacePicksPrediction', values: OFF_FIRST };
+export const EMOJI: EngineOption = { key: 'Emoji', values: ON_FIRST };
+export const BUILT_IN_PHRASES: EngineOption = { key: 'BuiltInPhrases', values: ON_FIRST };
+export const MODEL_LEVEL: EngineOption = { key: 'ModelLevel', values: ['Auto', 'Low', 'Medium', 'High'] };
+export const CANDIDATE_READING: EngineOption = { key: 'CandidateReading', values: ['Off', 'Pinyin', 'Zhuyin'] };
+// gn for ng is the one pair on by default, so it is the switch for every slip, not one of 模糊音's
+export const TYPOS: EngineOption = { key: 'Fuzzy/NG_GN', values: ON_FIRST };
+export const LATIN_WORDS: EngineOption = { key: 'LatinWords', values: ON_FIRST };
+export const CHAIZI: EngineOption = { key: 'Chaizi', values: ON_FIRST };
+export const ABBREVIATIONS: EngineOption = { key: 'Abbreviations', values: ON_FIRST };
+export const STROKE_SINGLES: EngineOption = { key: 'StrokeSingles', values: ['2', '0', '1', '3', '4', '5'] };
+export const SHUANGPIN_UNPAIRED_SLIPS: EngineOption = { key: 'ShuangpinUnpairedSlips', values: OFF_FIRST };
+
+export const MODEL_LEVELS: string[][] = [['Low', '低档：只按词频和搭配，最省电'], ['Medium', '中档：每次按键按整句通顺程度重排'],
+  ['High', '高档：拿不准时用大模型复核，最准']];
+export const READING_STYLES: string[][] = [['Off', '关闭'], ['Pinyin', '拼音'], ['Zhuyin', '注音符号']];
+export const STROKE_SINGLE_COUNTS: string[][] = [['0', '关'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']];
+
 export const STROKE_ORDER: EngineOption = { key: 'Stroke/OrderPolicy', values: ['Freq', 'Fast', 'No'] };
 export const STROKE_OFFERS: EngineOption = { key: 'Stroke/OfferWords', values: ON_FIRST };
 
@@ -134,8 +156,12 @@ export function isTable(im: string): boolean {
   return TABLE_SETTINGS.some((t: TableSettings) => t.im === im);
 }
 
+// 每页候选数, a hardware keyboard's window's: 7 first, the default
+export const PAGE_SIZE: EngineOption = { key: 'PageSize', values: ['7', '3', '4', '5', '6', '8', '9', '10'] };
+
 export const ENGINE_OPTIONS: EngineOption[] = [ENGLISH_SUGGEST, SHUANGPIN_SCHEME, SHUANGPIN_KEYS_SHOWN, WUBI_VERSION, STROKE_ORDER,
-  STROKE_OFFERS]
+  STROKE_OFFERS, PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, LATIN_WORDS,
+  CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, PAGE_SIZE]
   .concat(...TABLE_SETTINGS.map((t: TableSettings) => t.options()));
 
 // where the app keeps an engine option

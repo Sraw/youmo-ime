@@ -129,7 +129,7 @@ extension View {
             }
         }
         .task(id: undo.wrappedValue) {
-            guard undo.wrappedValue != nil, (try? await Task.sleep(for: .seconds(8))) != nil else { return }
+            guard undo.wrappedValue != nil, (try? await Task.sleep(nanoseconds: 8_000_000_000)) != nil else { return }
             undo.wrappedValue = nil
         }
     }

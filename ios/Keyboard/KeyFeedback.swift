@@ -1,4 +1,5 @@
 import AudioToolbox
+import CoreHaptics
 import UIKit
 
 // what UIDevice.playInputClick asks of the keyboard's view
@@ -6,22 +7,30 @@ extension UIInputView: UIInputViewAudioFeedback {
     public var enableInputClicksWhenVisible: Bool { true }
 }
 
-/// A key's buzz and click, each by its 跟随系统设置 / 启用 / 禁用.
+/// A key's buzz and sound (the theme's, else a click), each by its 跟随系统设置 / 启用 / 禁用.
 final class KeyFeedback {
     enum Sound: SystemSoundID {
         case letter = 1104, delete = 1155, function = 1156
     }
 
     var settings = KeySettings()
+    var fx = FxSettings()
+    let themeSounds = ThemeSounds()
     private lazy var tap = UIImpactFeedbackGenerator(style: .light)
     private lazy var held = UIImpactFeedbackGenerator(style: .medium)
 
-    func press(_ sound: Sound) {
+    /// [layoutSound] the key's layout `sound=`, [kind] its kind: which of the theme's sounds it plays.
+    func press(_ sound: Sound, layoutSound: String = "", kind: String = "") {
         buzz(longPress: false)
         switch settings.sound {
-        // by the system's own 按键音 switch
+        // by the system's own 按键音 switch, which cannot be read: the theme's sounds only where 启用
         case .followingSystem: UIDevice.current.playInputClick()
-        case .enabled: AudioServicesPlaySystemSound(sound.rawValue)
+        case .enabled:
+            let given = themeSounds.given(fx.soundFromTheme)
+            let choice = keySound(layoutSound: layoutSound, kind: kind, given: given,
+                                  loaded: given.isEmpty ? [] : themeSounds.loaded(), percent: Int32(fx.soundPercent))
+            if choice.theme, themeSounds.play(choice.key, volume: choice.volume) { return }
+            AudioServicesPlaySystemSound(sound.rawValue)
         case .disabled: break
         }
     }
@@ -30,8 +39,34 @@ final class KeyFeedback {
     func buzz(longPress: Bool) {
         guard settings.haptic == .enabled else { return }
         let strength = longPress ? settings.longStrength : settings.strength
+        let ms = longPress ? settings.longBuzzMs : settings.buzzMs
+        if ms > 0, buzz(ms: ms, strength: strength) { return }
         let generator = longPress ? held : tap
         generator.impactOccurred(intensity: strength == 0 ? 1 : CGFloat(strength) / 255)
         generator.prepare()
+    }
+
+    // made the first time a length is set; nil where the device cannot, or it would not start
+    private lazy var engine: CHHapticEngine? = {
+        guard CHHapticEngine.capabilitiesForHardware().supportsHaptics, let e = try? CHHapticEngine() else { return nil }
+        // stopped while idle, started again by the next player, off the key's turn
+        e.isAutoShutdownEnabled = true
+        e.start { _ in }
+        return e
+    }()
+
+    /// 按键振动时长 as a continuous buzz; false where it could not be, for the system's tap instead.
+    private func buzz(ms: Int, strength: Int) -> Bool {
+        guard let engine else { return false }
+        let intensity = CHHapticEventParameter(parameterID: .hapticIntensity,
+                                               value: strength == 0 ? 1 : Float(strength) / 255)
+        let event = CHHapticEvent(eventType: .hapticContinuous, parameters: [intensity], relativeTime: 0,
+                                  duration: Double(ms) / 1000)
+        do {
+            try engine.makePlayer(with: CHHapticPattern(events: [event], parameters: [])).start(atTime: CHHapticTimeImmediate)
+            return true
+        } catch {
+            return false
+        }
     }
 }

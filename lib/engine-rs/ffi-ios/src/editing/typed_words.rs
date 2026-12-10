@@ -266,7 +266,7 @@ impl Board {
             let goes_on = key.is_some_and(|k| (k.len() == 1 && k != ",") || k == "backspace");
             self.drop_for(composing && goes_on && !self.e.heard && self.clock.get() - self.e.edited_at >= UNHEARD_MS);
         }
-        ready == Ready::Go
+        matches!(ready, Ready::Go | Ready::Unseen(_))
     }
 
     /// The letters typed go on others, not the engine's.

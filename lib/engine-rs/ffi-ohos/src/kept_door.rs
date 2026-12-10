@@ -165,6 +165,19 @@ impl ClipPieces {
     pub fn join(&self, picked: Vec<u32>) -> String {
         self.0.join(&picked)
     }
+
+    /// The pieces picked once a sweep from [anchor] is at [at], [before] picked already.
+    #[napi(catch_unwind)]
+    pub fn swept(&self, before: Vec<u32>, anchor: u32, at: i32) -> Vec<u32> {
+        self.0.swept(&before, anchor, at)
+    }
+}
+
+/// A finger moved [dx], [dy] from where it went down over the pieces: none under [slop], true sideways (a sweep that
+/// picks), false a scroll.
+#[napi(catch_unwind)]
+pub fn sweep_starts(dx: f64, dy: f64, slop: f64) -> Option<bool> {
+    youmo_board::clipboard_chunks::starts_swipe(dx as f32, dy as f32, slop as f32)
 }
 
 /// `shown`: the text around the match, which is from `start` to `end` of it.

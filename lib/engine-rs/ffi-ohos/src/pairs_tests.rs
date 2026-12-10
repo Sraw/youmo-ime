@@ -39,6 +39,8 @@ struct Field {
     // reads answer as it was so many ms ago, whatever it told since: ArkWeb's (measured)
     late: i64,
     was: Vec<(i64, Vec<u16>, usize)>,
+    // a deletion made a character at a time, each place told: ArkWeb's (measured)
+    stepwise: bool,
 }
 
 impl Field {
@@ -62,6 +64,7 @@ impl Field {
             places: vec![],
             late: 0,
             was: vec![],
+            stepwise: false,
         }
     }
 
@@ -103,6 +106,9 @@ impl Field {
                 "insert" => self.insert(&e.text),
                 "delete" => {
                     let from = self.at - self.at.min(e.count as usize);
+                    if self.stepwise {
+                        self.places.extend((from + 1..self.at).rev());
+                    }
                     self.text.drain(from..self.at);
                     self.at = from;
                 }
@@ -434,6 +440,26 @@ fn nine_keys_in_a_field_read_late_leave_the_word_meant() {
             }
             f.ask_again();
             assert_eq!(f.shown(), "xgood|y", "{tells:?} {every}");
+        }
+    }
+}
+
+#[test]
+fn nine_keys_in_a_field_that_deletes_a_character_at_a_time_leave_the_word_meant() {
+    for tells in [Tells::Each, Tells::Twice, Tells::Last] {
+        for every in [40, 90, 300] {
+            for late in [0, 120] {
+                let mut f = Field::new("x |y", Takes::All, tells);
+                (f.stepwise, f.late) = (true, late);
+                for _ in 0..2 {
+                    for (commit, word) in [("", "i"), ("", "in"), ("", "inn"), ("", "good"), ("good ", "")] {
+                        f.word(commit, word);
+                        f.wait(every);
+                    }
+                }
+                f.ask_again();
+                assert_eq!(f.shown(), "x good good |y", "{tells:?} {every} {late}");
+            }
         }
     }
 }
