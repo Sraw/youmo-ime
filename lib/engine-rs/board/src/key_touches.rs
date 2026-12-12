@@ -368,6 +368,8 @@ impl Touches {
         let first = self.pointers.len() == 1;
         if first && self.nine != live.nine {
             self.nine = live.nine;
+            // a stroke the old one held is sent, not lost
+            self.board_wake(NEVER, live);
             self.board =
                 BoardTouch::new(if live.nine { NINE_KEYS_DOWN } else { DOWN }, STROKE_START * self.density, false);
         }
@@ -468,6 +470,14 @@ impl Touches {
         matches!(route, Route::Keys | Route::KeysKept)
     }
 
+    fn board_wake(&mut self, now: i64, live: &Live) {
+        let holds = self.swipes.holds();
+        let mut port =
+            Letters { slots: &self.slots, set: &self.set, density: self.density, live, holds, acts: Vec::new() };
+        self.board.wake(now, &mut port);
+        self.acts.extend(port.acts);
+    }
+
     fn release_all(&mut self, live: &Live) {
         while let Some(id) = self.fingers.first().map(|f| f.id) {
             self.release(id, live);
@@ -496,10 +506,11 @@ impl Touches {
 
     /// Uptime ms to call [Touches::wake] at; [NEVER] for none.
     pub fn wake_at(&self) -> i64 {
-        self.slots.iter().map(|s| s.wake).min().unwrap_or(NEVER)
+        self.slots.iter().map(|s| s.wake).min().unwrap_or(NEVER).min(self.board.wake_at())
     }
 
     pub fn wake(&mut self, live: &Live) -> Vec<(u32, Act)> {
+        self.board_wake(live.now, live);
         for i in 0..self.slots.len() {
             if self.slots[i].wake <= live.now {
                 let held = self.fingers.iter().rfind(|f| f.slot == self.slots[i].number);

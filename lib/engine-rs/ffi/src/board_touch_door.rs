@@ -13,6 +13,7 @@ use std::sync::OnceLock;
 use youmo_board::board_touch::{Action, BoardTouch, Cell, Event, Ink, Out, Pointer, Port, Trace};
 use youmo_board::glide::Ways;
 use youmo_board::page_stroke::{PageLimits, PageStrokeTouch, Route};
+use youmo_board::posted::NEVER;
 use youmo_board::scroll_column::{ScrollColumnTouch, item_at};
 use youmo_board::stroke_shape::classify;
 
@@ -333,6 +334,30 @@ unsafe extern "system" fn dispatch(
     unsafe { board(env, handle, REFUSED, dispatched) }
 }
 
+/// Uptime ms to call [wake] at; [NEVER] for none.
+///
+/// # Safety
+/// As [board].
+unsafe extern "system" fn wake_at(env: *mut JNIEnv, _: jobject, handle: jlong) -> jlong {
+    // SAFETY: as above
+    unsafe { board(env, handle, NEVER, |b| b.touch.wake_at()) }
+}
+
+/// A stroke held past its wait sent: how long what there is to do is, for [acts].
+///
+/// # Safety
+/// As [board].
+unsafe extern "system" fn wake(env: *mut JNIEnv, this: jobject, handle: jlong, now: jlong) -> jint {
+    let woken = |b: &mut Board| {
+        let Some(ids) = IDS.get() else { return REFUSED };
+        b.acts.clear();
+        b.touch.wake(now, &mut Caller { env, this, ids, acts: &mut b.acts });
+        b.acts.len() as jint
+    };
+    // SAFETY: as above
+    unsafe { board(env, handle, REFUSED, woken) }
+}
+
 /// What the last dispatch has to do.
 ///
 /// # Safety
@@ -642,6 +667,8 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
         method(b"release\0", b"(J)V\0", release::<Lent<Board>> as *mut c_void),
         method(b"dispatch\0", b"(JIIJII[F)I\0", dispatch as *mut c_void),
         method(b"acts\0", b"(J[F)I\0", acts as *mut c_void),
+        method(b"wakeAt\0", b"(J)J\0", wake_at as *mut c_void),
+        method(b"wake\0", b"(JJ)I\0", wake as *mut c_void),
         method(b"points\0", b"(J[F)I\0", points as *mut c_void),
         method(b"inGap\0", b"(JFF)Z\0", in_gap as *mut c_void),
         method(b"shape\0", b"([F)I\0", shape as *mut c_void),

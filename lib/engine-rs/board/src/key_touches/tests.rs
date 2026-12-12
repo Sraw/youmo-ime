@@ -621,7 +621,152 @@ fn a_stroke_starts_12_dp_on_whatever_the_keys_width() {
         b.moved(0, 1.0 + 0.11 * i as f32, 75.0);
     }
     b.up(0, 1.55, 75.0);
-    assert_eq!(b.took().replace("a PopupUp { cancelled: true }; ", ""), "stroke h");
+    // quick and short: sent once no letter came down after it
+    assert_eq!(b.took(), "a PopupUp { cancelled: true }");
+    b.pass(150);
+    assert_eq!(b.took(), "stroke h");
+}
+
+// 九键 at 2.5 px a dp: 2, 5 and 8 down one column, 120 by 68 dp each, ⌫ beside 2; 笔画筛选 on, 灵敏度 低 (28 dp)
+fn column() -> Board {
+    let mut b = Board::new(&["2", "5", "8", "backspace"]);
+    let at = |def, row: f32, letters: &str| {
+        let cell = [0.0, row * 170.0, 300.0, (row + 1.0) * 170.0];
+        KeySpec { hit: cell, cell, letters: letters.into(), ..key(def, 0) }
+    };
+    let back = KeySpec { hit: [300.0, 0.0, 450.0, 170.0], cell: [300.0, 0.0, 450.0, 170.0], ..key("backspace", 3) };
+    b.touches.keys(vec![at("2", 0.0, "abc"), at("5", 1.0, "jkl"), at("8", 2.0, "tuv"), back]);
+    b.live = Live { strokes: true, stroke_lift: 28.0, ..b.live };
+    b
+}
+
+impl Board {
+    fn down_xy(&mut self, id: i32, x: f32, y: f32, down: &[i32]) {
+        let acts = self.touches.down(id, x, y, self.live.now, down, &self.live);
+        self.told(acts);
+    }
+
+    /// One finger from its down at `x`, `y` going `dy` px down in `ms`, a move each 16 ms, not lifted.
+    fn drift(&mut self, id: i32, x: f32, y: f32, dy: f32, ms: i64) {
+        self.down_xy(id, x, y, &[id]);
+        let steps = (ms / 16).max(1);
+        for i in 1..=steps {
+            self.live.now += ms / steps;
+            let acts = self.touches.moved(
+                &[Pointer { id, x, y: y + dy * i as f32 / steps as f32 }],
+                &[],
+                self.live.now,
+                &self.live,
+            );
+            self.told(acts);
+        }
+    }
+
+    fn lift(&mut self, id: i32, x: f32, y: f32) {
+        let acts = self.touches.up(id, x, y, self.live.now, &self.live);
+        self.told(acts);
+    }
+
+    // a key's touch cancelled as a stroke starts says so; what was typed is the rest
+    fn typed_now(&mut self) -> String {
+        let all = self.took();
+        all.split("; ").filter(|t| !t.contains("PopupUp")).collect::<Vec<_>>().join("; ")
+    }
+}
+
+const DP: f32 = 2.5;
+
+#[test]
+fn fast_taps_down_the_column_drifting_toward_the_next_key_stay_taps() {
+    // 2 then 8 as in 好不好用 typed fast: the finger on 2 slides toward 8 before it lifts, 8 comes down soon after
+    for drift in [10.0, 25.0, 30.0, 40.0, 48.0] {
+        for (press, gap) in [(80, 10), (100, 40), (130, 42), (120, 100), (90, 140)] {
+            let mut b = column();
+            b.drift(0, 150.0, 85.0, drift * DP, press);
+            b.lift(0, 150.0, 85.0 + drift * DP);
+            b.live.now += gap;
+            b.down_xy(0, 150.0, 425.0, &[0]);
+            b.live.now += 60;
+            b.lift(0, 150.0, 425.0);
+            b.pass(1000);
+            assert_eq!(b.typed_now(), "2; 8", "{drift} dp in {press} ms, 8 down {gap} ms after");
+            assert_eq!(b.touches.wake_at(), NEVER);
+        }
+    }
+}
+
+#[test]
+fn a_fast_short_stroke_waits_for_what_comes_next() {
+    // nothing after it: sent once its wait is over, not before
+    let mut b = column();
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
+    b.lift(0, 150.0, 185.0);
+    assert_eq!(b.typed_now(), "");
+    assert_eq!(b.touches.wake_at(), b.live.now + 150);
+    b.pass(149);
+    assert_eq!(b.typed_now(), "");
+    b.pass(1);
+    assert_eq!(b.typed_now(), "stroke s");
+    // a letter down only after the wait: the stroke first, then the letter, the wake not yet run
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
+    b.lift(0, 150.0, 185.0);
+    b.live.now += 150;
+    b.down_xy(0, 150.0, 425.0, &[0]);
+    b.live.now += 60;
+    b.lift(0, 150.0, 425.0);
+    assert_eq!(b.typed_now(), "stroke s; 8");
+    // ⌫ down in time is no letter: the stroke goes before it, for ⌫ to take back
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
+    b.lift(0, 150.0, 185.0);
+    b.live.now += 30;
+    b.down_xy(0, 375.0, 85.0, &[0]);
+    b.live.now += 60;
+    b.lift(0, 375.0, 85.0);
+    assert_eq!(b.typed_now(), "stroke s; backspace");
+}
+
+#[test]
+fn a_stroke_drawn_slower_or_longer_is_read_at_its_lift() {
+    for (drift, ms) in [(40.0, 250), (32.0, 400), (60.0, 100), (90.0, 150)] {
+        let mut b = column();
+        b.drift(0, 150.0, 85.0, drift * DP, ms);
+        b.lift(0, 150.0, 85.0 + drift * DP);
+        assert_eq!(b.typed_now(), "stroke s", "{drift} dp in {ms} ms");
+        // and the next letter after it as fast as a tap's
+        b.live.now += 30;
+        b.down_xy(0, 150.0, 425.0, &[0]);
+        b.live.now += 60;
+        b.lift(0, 150.0, 425.0);
+        assert_eq!(b.typed_now(), "8");
+    }
+    // short of 笔画筛选灵敏度 a tap whatever its pace, past it one
+    let mut b = column();
+    b.drift(0, 150.0, 85.0, 26.0 * DP, 400);
+    b.lift(0, 150.0, 150.0);
+    assert_eq!(b.typed_now(), "2");
+    b.drift(0, 150.0, 85.0, 32.0 * DP, 400);
+    b.lift(0, 150.0, 165.0);
+    assert_eq!(b.typed_now(), "stroke s");
+}
+
+#[test]
+fn a_fast_short_stroke_as_another_finger_lands_is_its_tap() {
+    // two thumbs: 8 down while 2's finger, 40 dp on, is still down
+    let mut b = column();
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 80);
+    b.down_xy(1, 150.0, 425.0, &[0, 1]);
+    b.lift(0, 150.0, 185.0);
+    b.live.now += 40;
+    b.lift(1, 150.0, 425.0);
+    assert_eq!(b.typed_now(), "2; 8");
+    // a long one goes on as a stroke, the other finger's touch swallowed
+    let mut b = column();
+    b.drift(0, 150.0, 85.0, 60.0 * DP, 80);
+    b.down_xy(1, 150.0, 425.0, &[0, 1]);
+    b.lift(0, 150.0, 235.0);
+    b.live.now += 40;
+    b.lift(1, 150.0, 425.0);
+    assert_eq!(b.typed_now(), "stroke s");
 }
 
 #[test]

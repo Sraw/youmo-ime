@@ -80,17 +80,23 @@ class RustBoardTouchTest {
         override fun cancel() = tell("ink cancel")
     }
 
-    private class Driven(val dispatch: (Event) -> Out, val state: () -> String, val inGap: (Float, Float) -> Boolean)
+    private class Driven(
+        val dispatch: (Event) -> Out,
+        val state: () -> String,
+        val inGap: (Float, Float) -> Boolean,
+        val wakeAt: () -> Long,
+        val wake: (Long) -> Unit,
+    )
 
     private fun kotlins(board: Board, trace: StrokeTapTrace?) = GlideInputTouch(GlideGesture.DOWN, 24f, trace, "kb", board).run {
-        Driven(::dispatch, { "$shown $trailDrawn ${if (trailDrawn) points.take(count) else 0}" }, ::inGap)
+        Driven(::dispatch, { "$shown $trailDrawn ${if (trailDrawn) points.take(count) else 0}" }, ::inGap, { wakeAt }, ::wake)
     }
 
     private fun rusts(board: Board, trace: StrokeTapTrace?) = RustBoardTouch(GlideGesture.DOWN, 24f, trace, "kb", board).run {
         Driven({ dispatch(it, it.pointers) }, {
             readPoints()
             "$shown $trailDrawn ${if (trailDrawn) points.take(count) else 0}"
-        }, ::inGap)
+        }, ::inGap, { wakeAt }, ::wake)
     }
 
     @Suppress("CyclomaticComplexMethod")
@@ -112,6 +118,11 @@ class RustBoardTouchTest {
         }
         repeat(80) {
             now += random.nextInt(0, 60)
+            // the platform's timer for a stroke held after its lift
+            if (random.nextInt(8) == 0) {
+                board.told += "wake ${touch.wakeAt()}"
+                touch.wake(now)
+            }
             val roll = random.nextInt(16)
             val event = when {
                 down.isEmpty() || roll == 0 && down.size < 3 -> {

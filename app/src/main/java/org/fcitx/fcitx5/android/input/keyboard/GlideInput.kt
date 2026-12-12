@@ -8,6 +8,9 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.MotionEvent
 import android.view.ViewConfiguration
@@ -126,9 +129,22 @@ class GlideInput(
 
     private val wrapped = Event()
 
+    private val woken = Runnable { touch.wake(SystemClock.uptimeMillis()) }
+
+    // not the view's: one detached meanwhile would run it only when attached again, the stroke long stale
+    private val handler = Handler(Looper.getMainLooper())
+
     /** True where it is the glide's; [toKeys] told a cancel as a glide starts. */
     fun dispatch(event: MotionEvent, toKeys: (MotionEvent) -> Boolean): Boolean {
         val out = touch.dispatch(wrapped.also { it.e = event }, event.pointerCount)
+        // a quick short stroke waits after its lift for the next key
+        if (event.actionMasked == MotionEvent.ACTION_UP) {
+            val at = touch.wakeAt
+            if (at != KeyHoldClock.NEVER) {
+                handler.removeCallbacks(woken)
+                handler.postDelayed(woken, at - SystemClock.uptimeMillis())
+            }
+        }
         when (out) {
             Out.TAKEN -> return true
             Out.KEYS -> return toKeys(event)

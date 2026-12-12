@@ -38,7 +38,7 @@ class BoardTouchParityTest {
 
     @Test
     fun kotlinBoardTouchesAsTheGoldenFilesSay() {
-        check("board-touch", touchCases(Random(SEED)) + recorded() + heldCases()) { TouchRun()::line }
+        check("board-touch", touchCases(Random(SEED)) + recorded() + heldCases() + columnCases()) { TouchRun()::line }
         check("ink-pad", padCases(Random(SEED + 1))) { PadRun()::line }
         check("draws", drawsCases(Random(SEED + 2))) { ::draws }
         check("written-keys", lookCases(Random(SEED + 3))) { ::look }
@@ -149,6 +149,26 @@ class BoardTouchParityTest {
         }
     }
 
+    /**
+     * 九键's abc down to jkl at the pace of fast typing and of strokes drawn: one quick and short waits for the next
+     * down, a tap if it is a letter's in time; slower or longer ones read at their lift; `wake` the platform's timer.
+     */
+    private fun columnCases(): List<String> {
+        fun drift(dy: Int, ms: Int): List<String> {
+            val steps = ms / 20
+            return listOf("new ${GlideGesture.NINE_KEYS_DOWN} 33.0 1", "keys n 0", "set 0 1 0 0 0 0 0 40.0", "DOWN 0 0 0:540.0,108.0") +
+                (1..steps).map { "MOVE 0 20 0:540.0,${108f + dy * it / steps}" } + "UP 0 0 0:540.0,${108f + dy}"
+        }
+        val jkl = listOf("DOWN 0 30 0:540.0,324.0", "UP 0 60 0:540.0,324.0")
+        return drift(120, 80) + jkl +
+            drift(120, 80) + listOf("DOWN 0 200 0:540.0,324.0", "UP 0 60 0:540.0,324.0") +
+            drift(120, 80) + listOf("OTHER 0 10 0:540.0,228.0", "wake 139", "wake 1") +
+            drift(120, 80) + listOf("DOWN 0 30 0:50.0,500.0", "UP 0 60 0:50.0,500.0") +
+            drift(120, 300) + jkl + drift(180, 80) + jkl + drift(80, 80) + jkl +
+            drift(120, 80).dropLast(1) +
+            listOf("POINTER_DOWN 1 0 0:540.0,228.0;1:540.0,324.0", "POINTER_UP 0 0 0:540.0,228.0;1:540.0,324.0", "UP 0 40 1:540.0,324.0")
+    }
+
     /** Every recording's events over the letters where they were, each way a touch is read. */
     private fun recorded(): List<String> {
         val dir = File(System.getProperty("board.dir") ?: "../../app/src/test/resources/board")
@@ -203,6 +223,10 @@ class BoardTouchParityTest {
                 }
                 "set" -> "-".also { set = f }
                 "gap" -> touch.inGap(f[1].toFloat(), f[2].toFloat())
+                "wake" -> touch.wakeAt.also {
+                    now += f[1].toLong()
+                    touch.wake(now)
+                }
                 else -> {
                     now += f[2].toLong()
                     touch.dispatch(Event(f, now))

@@ -3,11 +3,17 @@
 
 //! Glide typing on a keyboard's letters (ime-core's `GlideInputTouch`): while it glides the keys have none of the touch,
 //! cancelled as it starts. Where [Port::strokes] says so the touch is a stroke (笔画筛选) instead, started far sooner;
-//! lifted short of [Port::stroke_lift] it was a tap ([Port::tap_key]). Where [Port::writes] says so, a touch down in the
-//! letter area ([Port::writing_area]) is ink written there, before any glide or stroke filter.
+//! lifted short of [Port::stroke_lift] it was a tap ([Port::tap_key]); lifted quick and short it waits a moment, a tap if
+//! a letter goes down meanwhile ([BoardTouch::wake_at]). Where [Port::writes] says so, a touch down in the letter area
+//! ([Port::writing_area]) is ink written there, before any glide or stroke filter.
 
 use crate::glide::{GlideDown, GlideKeys, GlideTouch, NO_POINTER, Route, Ways, in_split_gap, unit_y};
+use crate::posted::NEVER;
 use crate::stroke_shape::classify;
+
+/// How long a quick short stroke waits after its lift: fast typing's next key comes down within ~40ms, a stroke drawn
+/// on purpose is looked at first.
+const HOLD_MS: i64 = 150;
 
 /// A key's rectangle as Android's Rect reads one: in the platform's pixels, rounded by its side (iOS's points scaled
 /// first). Empty where the key is nowhere now.
@@ -189,6 +195,18 @@ pub struct BoardTouch {
     inking: bool,
     // so many of its values on the pad so far, None while it is none
     fed: Option<usize>,
+    // the lift being dispatched is a quick short stroke's
+    quick: bool,
+    held: Option<Held>,
+}
+
+/// A quick short stroke waiting: sent unless a letter goes down before `until`, which makes it the tap at `x`, `y`.
+#[derive(Clone, Debug)]
+struct Held {
+    drawn: Vec<f32>,
+    until: i64,
+    x: f32,
+    y: f32,
 }
 
 impl BoardTouch {
@@ -204,6 +222,20 @@ impl BoardTouch {
             down_y: 0.0,
             inking: false,
             fed: None,
+            quick: false,
+            held: None,
+        }
+    }
+
+    /// Uptime ms to call [BoardTouch::wake] at; [NEVER] for none.
+    pub fn wake_at(&self) -> i64 {
+        self.held.as_ref().map_or(NEVER, |h| h.until)
+    }
+
+    /// A stroke held past its wait is sent.
+    pub fn wake(&mut self, now: i64, port: &mut impl Port) {
+        if let Some(held) = self.held.take_if(|h| now >= h.until) {
+            port.stroked(&held.drawn);
         }
     }
 
@@ -229,6 +261,7 @@ impl BoardTouch {
     pub fn dispatch(&mut self, event: &Event, port: &mut impl Port) -> Out {
         let action = event.action;
         let last = matches!(action, Action::Up | Action::Cancel);
+        self.settle(event, port);
         if action == Action::PointerDown && self.touch.writes_again() && self.inking && port.writes() {
             return self.down_again(event, port);
         }
@@ -261,7 +294,7 @@ impl BoardTouch {
         if let Some(path) = self.touch.take_glided()
             && !self.inking
         {
-            self.send(&path, port);
+            self.send(&path, event.time, port);
         }
         if last {
             self.trace_up(event, port);
@@ -275,6 +308,19 @@ impl BoardTouch {
             Route::TapKey if action == Action::PointerDown => Out::Keys,
             Route::CancelKeys => Out::CancelKeys,
             Route::TapKey | Route::Glide => Out::Redraw,
+        }
+    }
+
+    // what comes after a held stroke: a letter down in time makes it its key's tap, anything else sends it
+    fn settle(&mut self, event: &Event, port: &mut impl Port) {
+        let Some(held) = self.held.take() else { return };
+        let soon = event.time < held.until;
+        if soon && event.action == Action::Other {
+            self.held = Some(held);
+        } else if soon && event.action == Action::Down && on_key(port, event.pointers[0]) {
+            port.tap_key(held.x, held.y);
+        } else {
+            port.stroked(&held.drawn);
         }
     }
 
@@ -348,6 +394,11 @@ impl BoardTouch {
     // key let go of
     fn pointer_down(&mut self, event: &Event, port: &mut impl Port) -> Route {
         if self.touch.gliding() || !self.inking || !port.writes() {
+            // two thumbs typing fast: the first finger's drift no stroke
+            let first = event.index_of(self.touch.pointer()).map(|i| event.pointers[i]);
+            if self.stroking && first.is_some_and(|p| self.touch.quick(p.x, p.y, event.time)) {
+                return self.touch.tapped();
+            }
             return self.touch.other_down();
         }
         let Pointer { id, x, y } = event.at();
@@ -404,6 +455,7 @@ impl BoardTouch {
         if writing && !cancelled {
             self.feed(port);
         }
+        self.quick = event.action == Action::Up && self.stroking && self.touch.quick(x, y, event.time);
         let route = if event.action == Action::PointerUp {
             self.touch.pointer_up(id, x, y)
         } else {
@@ -453,7 +505,7 @@ impl BoardTouch {
         route
     }
 
-    fn send(&self, path: &[f32], port: &mut impl Port) {
+    fn send(&mut self, path: &[f32], time: i64, port: &mut impl Port) {
         let letters = port.letters();
         let Some(&(_, first)) = letters.first() else { return };
         let (unit_x, unit_y) = (first.width(), unit_y(first.height()));
@@ -467,6 +519,10 @@ impl BoardTouch {
             if self.traced {
                 port.trace(Trace::Read(classify(&drawn)));
             }
+            if self.quick {
+                self.held = Some(Held { drawn, until: time + HOLD_MS, x: self.down_x, y: self.down_y });
+                return;
+            }
             return port.stroked(&drawn);
         }
         let centres: Vec<_> = letters
@@ -478,6 +534,11 @@ impl BoardTouch {
             .collect();
         port.glided(path, &centres);
     }
+}
+
+// a letter, or a key a stroke starts on (九键's 1)
+fn on_key(port: &impl Port, Pointer { x, y, .. }: Pointer) -> bool {
+    port.letters().iter().any(|l| l.1.contains(x, y)) || port.stroke_keys().iter().any(|c| c.contains(x, y))
 }
 
 fn in_gap(letters: &[(u16, Cell)], x: f32, y: f32) -> bool {
