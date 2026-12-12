@@ -57,8 +57,6 @@
 
 ### 效果
 
-<!-- TODO 0.7.2 发版时按 youmo-release §2 重测这张表和下面两段 -->
-
 拼音首选正确率（%），2026-11-30 测，开着相邻键纠错（App 默认如此）：
 
 | | 主集 | 近期网页 | 聊天 | 对话 | 新词 |
@@ -73,10 +71,8 @@
 
 ### 下载
 
-<!-- TODO 0.7.2 发版时换成这次 arm64 发布包的实际大小（安装包、文字版、语音版） -->
-
-到 [Releases](https://github.com/Sraw/youmo-ime/releases/latest) 下载最新版：文字版（安装包 + 文字包）约 339 MB，语音版（再加语音包）约 515 MB；增强语音包单独一个文件，替换语音包用。
-需要 Android 10 以上的 arm64 手机。安装包约 26.3 MB，模型和词库在资源包里，装好后在 **设置 → 资源包** 导入（见[安装与上手](docs/getting-started.md)）；资源包没有新版本时，升级只要下安装包。持续更新中，词库每月更新一次。
+到 [Releases](https://github.com/Sraw/youmo-ime/releases/latest) 下载最新版：文字版（安装包 + 文字包）约 345 MB，语音版（再加语音包）约 521 MB；增强语音包单独一个文件，替换语音包用。
+需要 Android 10 以上的 arm64 手机。安装包约 32.4 MB，模型和词库在资源包里，装好后在 **设置 → 资源包** 导入（见[安装与上手](docs/getting-started.md)）；资源包没有新版本时，升级只要下安装包。持续更新中，词库每月更新一次。
 
 **鸿蒙版**：华为应用市场邀请测试中（HarmonyOS 6.0 以上）。想参加，到 [Telegram 交流群](https://t.me/+ntPcjrpS1441NWEx) 或 [QQ 交流群](https://qm.qq.com/q/4ZGwvCI8OA)（1072603549）留下你的华为账号，加进测试名单后从应用市场安装；文字包和安卓版是同一个文件，在 App 里导入。**iPhone 版**：iOS 15 以上，还没上架 App Store。两者怎么装、和安卓版的不同见[鸿蒙版和 iPhone 版](docs/platforms.md)。
 
@@ -144,8 +140,6 @@ The [user's manual](docs/README.md) (in Chinese) covers every feature and settin
 
 ### Accuracy
 
-<!-- TODO 0.7.2 at release: measure this table and the two paragraphs below again (youmo-release §2) -->
-
 Pinyin top-1 (%), measured 2026-11-30 with neighbouring-key correction on (the app's default):
 
 | | Main | Recent web | Chat | Dialog | New words |
@@ -160,10 +154,8 @@ The new keyboards on the chat set (only sentences whose keys spell one reading, 
 
 ### Download
 
-<!-- TODO 0.7.2 at release: this release's arm64 sizes (APK, text bundle, voice bundle) -->
-
-The latest from [Releases](https://github.com/Sraw/youmo-ime/releases/latest): the text bundle (the APK and the text pack) about 339 MB, the voice bundle (and the voice pack) about 515 MB; the enhanced voice pack is a file of its own, taken instead of the voice pack.
-Needs an arm64 phone on Android 10 or later. The APK is about 26.3 MB; the models and dictionary are in the resource packs, imported under **Settings → Resource packs** after installing; when no pack has a new version, an upgrade is the APK alone. Actively updated; the dictionary gets new words every month.
+The latest from [Releases](https://github.com/Sraw/youmo-ime/releases/latest): the text bundle (the APK and the text pack) about 345 MB, the voice bundle (and the voice pack) about 521 MB; the enhanced voice pack is a file of its own, taken instead of the voice pack.
+Needs an arm64 phone on Android 10 or later. The APK is about 32.4 MB; the models and dictionary are in the resource packs, imported under **Settings → Resource packs** after installing; when no pack has a new version, an upgrade is the APK alone. Actively updated; the dictionary gets new words every month.
 
 **HarmonyOS**: in an AppGallery invitation test (HarmonyOS 6.0 and later). To join, leave your Huawei account in the [Telegram group](https://t.me/+ntPcjrpS1441NWEx) or the [QQ group](https://qm.qq.com/q/4ZGwvCI8OA) (1072603549); once on the testers' list, install it from AppGallery. The text pack is the same file as Android's, imported in the app. **iPhone**: iOS 15 and later, not yet on the App Store. How to install them and how they differ from Android: [鸿蒙版和 iPhone 版](docs/platforms.md).
 
