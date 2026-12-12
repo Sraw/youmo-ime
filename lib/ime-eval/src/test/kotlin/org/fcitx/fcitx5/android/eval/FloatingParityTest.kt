@@ -40,7 +40,8 @@ class FloatingParityTest : KeyParity(SEED, "panels") {
         check("key-sound", { listOf(sound(), sounds(), sounds()) + ints(0..1) + pick(listOf("0", "1", "33", "100")) + sound() }, ::keySound, cases = 1500)
     }
 
-    private fun bits(v: Float) = v.toRawBits().toUInt().toString(16)
+    // x86 makes a NaN with the sign bit set where arm64 does not; toBits gives the canonical one the golden files hold
+    private fun bits(v: Float) = v.toBits().toUInt().toString(16)
 
     private fun fraction(of: IntRange) = "${of.random(random) / 8f}"
 
