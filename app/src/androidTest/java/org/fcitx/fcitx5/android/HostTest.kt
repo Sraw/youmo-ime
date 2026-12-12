@@ -815,7 +815,7 @@ private suspend fun TestHost.deleteAPhraseFromTheCandidateMenu(data: File, seamP
         // reading the phrases made it, unpinned: only one made by the deletion tells
         val deadline = SystemClock.uptimeMillis() + 40_000
         while (phraseThread() && SystemClock.uptimeMillis() < deadline) delay(200)
-        Assume.assumeFalse("engine-phrases did not idle out", phraseThread())
+        Assert.assertFalse("engine-phrases did not idle out within 40 s", phraseThread())
         "zzdingh".forEach { fcitx.sendKey(it); delay(50) }
         awaitQuiet()
         val index = fcitx.getCandidates(0, 16).map { it.text }.indexOf(PIN_PHRASE)
