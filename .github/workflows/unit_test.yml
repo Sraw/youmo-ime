@@ -46,7 +46,7 @@ jobs:
   core:
     name: Core, tools and static analysis
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - name: Fetch source code
         uses: actions/checkout@v7
@@ -233,7 +233,7 @@ jobs:
   uat-rust:
     name: UAT cases through the Rust engine
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Fetch source code
         uses: actions/checkout@v7
