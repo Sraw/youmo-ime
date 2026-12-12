@@ -25,7 +25,9 @@ fn nums(f: &[&str]) -> Vec<f32> {
     f.iter().map(|s| num(s)).collect()
 }
 
+// x86 makes a NaN with the sign bit set where arm64 does not; the golden files hold the canonical one.
 fn bits(v: f32) -> String {
+    let v = if v.is_nan() { f32::NAN } else { v };
     format!("{:x}", v.to_bits())
 }
 
