@@ -439,9 +439,8 @@ internal fun trimLetsGo(level: Int): Boolean =
         level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
 
 /**
- * The pack's [dir] and [status] of one moment: an equal status (its class, [PackManifest.sameAs]) on both sides of a
- * directory read twice. Not the same object: the Rust shelf makes a new status each read; and a generation's directory
- * is never reused, so the pair is one import's. Unsettled past [tries], no pack: voice unavailable rather than a hang.
+ * The pack's [dir] and [status] of one moment: an equal status (not the same object: the Rust shelf makes one each read)
+ * on both sides of a directory read twice, which a new import never reuses. Unsettled past [tries]: no pack, not a hang.
  */
 internal fun <D : Any> onePack(status: () -> PackStatus, tries: Int = ONE_PACK_TRIES, dir: () -> D?): Pair<D?, PackStatus> {
     repeat(tries) {
