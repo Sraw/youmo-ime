@@ -336,10 +336,12 @@ fn a_pack_replaced_while_a_run_goes_on_is_let_go_after_it() {
     d.typist = typist(&pack("ink-replacing", &[]));
     d.ink.engine(Some(&d.typist));
     d.stroke(0);
-    open.send(()).unwrap();
+    // one run at a time, each let through once the last is looked at: with both open, the new pack's run may end
+    // before the keyboard's loop is done with the old one's, and that loop then shows it at the first notice
     open.send(()).unwrap();
     d.notice();
     assert!(d.shown().is_empty(), "the old pack's reading");
+    open.send(()).unwrap();
     d.notice();
     assert_eq!(d.shown(), ["一"]);
     assert_eq!(d.plan.log(), ["load", "read 1", "closed", "load", "read 1"]);
@@ -518,10 +520,11 @@ fn a_switch_in_its_turn_keeps_what_was_written_after_it() {
     d.ink.wipe();
     d.stroke(10);
     d.press(2);
-    open.send(()).unwrap();
+    // the second run let through only once the first is looked at, else its reading may come in the same loop
     open.send(()).unwrap();
     d.notice();
     assert_eq!((d.field.as_str(), d.typist.method()), ("一", im::SHUANGPIN));
+    open.send(()).unwrap();
     d.notice();
     assert_eq!((d.field.as_str(), d.done.as_slice()), ("一一", [4, 2].as_slice()));
 }

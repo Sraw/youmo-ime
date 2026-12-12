@@ -164,7 +164,8 @@ class WordHintUatTest {
         typeLetters("hello")
         assertEquals("hello", h.field.text.toString())
         assertEquals("", composing())
-        // the settings page's switch is the same one, kept on disk
+        // the settings page's switch is the same one, kept on disk: written on the config thread, so flushed first
+        runBlocking { fcitx.save() }
         val conf = File(appContext.filesDir, "$DIR/config/${EngineOptions.PATH}").readText()
         assertTrue(conf, "${EngineSettings.ENGLISH_SUGGEST}=False" in conf)
         tap()
