@@ -90,6 +90,9 @@ need only be made to the streaming recognizer; the changes below that predate 0.
   bytes (`YoumoSherpaCreateVadFromBytes`: HarmonyOS reads silero from the HAP's rawfile) through the same template
   constructors the Android asset manager's path takes (`ModelBytes`, `csrc/file-utils.h`). `host-check.sh` holds the
   door to the JNI on recorded speech.
+- **JSON quoting (upstream's #4017, after v1.13.8):** `AsJsonString` quotes text, tokens and the n-best with
+  `QuoteJsonString` (`csrc/text-utils.h`), not `std::quoted`, whose output is not JSON for a control character; its
+  test file `text-utils-test.cc` is back, in `host-test.sh`. Not marked `youmo`: upstream's own, gone at the next update.
 
 Each change is marked `youmo` in the source, except the deletions under "What we removed". Their C++ unit tests run on this machine with
 `lib/sherpa-onnx/host-test.sh`; the app's `VoiceEngineTest` covers them through the JNI.
