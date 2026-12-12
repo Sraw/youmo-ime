@@ -2199,7 +2199,8 @@ def st175(d):
     answer_pack(d, with_layouts=False)
     use_theme(d)
     d.step("当作升级后第一次启动")
-    out = d.sh(f"run-as {PKG} rm no_backup/theme-layouts-listed; am force-stop {PKG}")
+    # the test page's browser stopped too: left on top, its field takes the keyboard as the IME binds and the notice is said there
+    out = d.sh(f"run-as {PKG} rm no_backup/theme-layouts-listed; am force-stop {PKG}; am force-stop org.chromium.webview_shell")
     check("No such file" not in out, f"标记文件不在（第一次启动没写？）：{out.strip()[:120]}")
     # a force-stop drops the current keyboard to the system's, and then the launcher opens the guide's two steps
     ensure_ime(d)
@@ -2549,6 +2550,11 @@ def import_layout(d, name):
     if not n:
         raise Blocked(f"文件选择里没有 {name}：{[k.text for k in picker(s) if k.text][:8]}")
     d.tap(n.c, 3.0)
+    # a tap while 下载's list is still settling is lost and the picker stays: tap the file again
+    if "documentsui" in d.top_activity():
+        n = file(d.screen())
+        if n:
+            d.tap(n.c, 3.0)
 
 
 def skip_use(d):
