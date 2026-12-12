@@ -42,6 +42,7 @@ import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.funasr.FunAsr
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
+import org.fcitx.fcitx5.android.pack.manifest
 import org.fcitx.fcitx5.android.utils.appContext
 import timber.log.Timber
 import java.io.File
@@ -445,8 +446,12 @@ internal fun <D> onePack(status: () -> PackStatus, dir: () -> D): Pair<D, PackSt
     while (true) {
         val before = status()
         val read = dir()
-        // Missing is one object, the same after an import and a removal between the reads: the directory read again
-        if (status() === before && (before !== PackStatus.Missing || dir() == read)) return read to before
+        // the same pack in the same state, not the same object: the Rust shelf makes a new status each read. The same pack
+        // imported again, or Missing on both sides of an import and a removal, is told by the directory read again
+        val after = status()
+        val manifest = before.manifest
+        val same = after.javaClass == before.javaClass && (manifest == null || after.manifest?.sameAs(manifest) == true)
+        if (same && dir() == read) return read to before
     }
 }
 
