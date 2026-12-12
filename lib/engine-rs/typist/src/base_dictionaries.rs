@@ -184,7 +184,18 @@ fn gzip(data: &[u8]) -> Vec<u8> {
 
 /// A gzip's text; a damaged one's as far as it read, and whether it was damaged.
 fn gunzip(bytes: &[u8]) -> (Vec<u8>, bool) {
-    let damaged = (Vec::new(), true);
+    let mut out = Vec::new();
+    let damaged = inflated(bytes, &mut |chunk| {
+        out.extend_from_slice(chunk);
+        out.len() <= MAX_INFLATED
+    });
+    (out, damaged)
+}
+
+/// A gzip's text handed to [take] a piece at a time, none of it held, till [take] says enough (then damaged) or the
+/// stream ends; whether it was damaged.
+fn inflated(bytes: &[u8], take: &mut dyn FnMut(&[u8]) -> bool) -> bool {
+    let damaged = true;
     if bytes.len() < 10 || bytes[..3] != [0x1f, 0x8b, 8] {
         return damaged;
     }
@@ -205,20 +216,113 @@ fn gunzip(bytes: &[u8]) -> (Vec<u8>, bool) {
     }
     let Some(body) = bytes.get(at..) else { return damaged };
     let mut state = InflateState::new_boxed(DataFormat::Raw);
-    let (mut out, mut buf, mut input) = (Vec::new(), vec![0; 1 << 16], body);
+    let (mut buf, mut input) = (vec![0; 1 << 16], body);
     loop {
         let r = inflate(&mut state, input, &mut buf, MZFlush::None);
-        out.extend_from_slice(&buf[..r.bytes_written]);
+        let more = take(&buf[..r.bytes_written]);
         input = &input[r.bytes_consumed..];
         match r.status {
-            Ok(MZStatus::StreamEnd) => return (out, false),
+            Ok(MZStatus::StreamEnd) => return false,
             Ok(_) if r.bytes_consumed > 0 || r.bytes_written > 0 => {}
-            _ => return (out, true),
+            _ => return true,
         }
-        if out.len() > MAX_INFLATED {
-            return (out, true);
+        if !more {
+            return true;
         }
     }
+}
+
+/// A source's lines, counted as far as gunzip reads ([max] of text, then the piece that passed it): a restored gzip
+/// bomb is not inflated on every look at the page.
+fn source_lines(bytes: &[u8], max: usize) -> usize {
+    let (mut lines, mut read) = (LineCount::default(), 0);
+    inflated(bytes, &mut |piece| {
+        lines.take(piece);
+        read += piece.len();
+        read <= max
+    });
+    lines.total()
+}
+
+/// [text]'s lines as `String::from_utf8_lossy(text).lines()` has them, counted where not blank (trimmed) nor `#`, a
+/// piece at a time: the 词库 page counts a restored source's lines without holding its text, which may inflate to a
+/// gigabyte.
+#[derive(Default)]
+struct LineCount {
+    count: usize,
+    // this line's first byte, none before it has one
+    first: Option<u8>,
+    // something not white space seen on this line
+    seen: bool,
+    // this line's bytes not yet told white space or not: a character's, or white space after one
+    held: Vec<u8>,
+}
+
+impl LineCount {
+    fn take(&mut self, text: &[u8]) {
+        for &b in text {
+            if b == b'\n' {
+                self.end();
+            } else {
+                self.first.get_or_insert(b);
+                if self.seen {
+                    continue;
+                }
+                if b.is_ascii() && self.held.is_empty() {
+                    // char's white space, as trim's: is_ascii_whitespace leaves out U+000B
+                    self.seen = !(b as char).is_whitespace();
+                } else {
+                    self.held.push(b);
+                    self.settle(false);
+                }
+            }
+        }
+    }
+
+    // [held] read so far: a character not white space (or bytes not UTF-8, read as U+FFFD) settles the line; else
+    // only a character cut by the piece's end is kept
+    fn settle(&mut self, at_end: bool) {
+        let (text, rest) = match std::str::from_utf8(&self.held) {
+            Ok(t) => (t, 0),
+            Err(e) if e.error_len().is_none() && !at_end => (
+                std::str::from_utf8(&self.held[..e.valid_up_to()]).unwrap_or_default(),
+                self.held.len() - e.valid_up_to(),
+            ),
+            Err(_) => {
+                self.seen = true;
+                self.held.clear();
+                return;
+            }
+        };
+        if !text.trim().is_empty() {
+            self.seen = true;
+            self.held.clear();
+        } else {
+            self.held.drain(..self.held.len() - rest);
+        }
+    }
+
+    fn end(&mut self) {
+        if !self.seen && !self.held.is_empty() {
+            self.settle(true);
+        }
+        if self.seen && self.first != Some(b'#') {
+            self.count += 1;
+        }
+        *self = LineCount { count: self.count, ..LineCount::default() };
+    }
+
+    fn total(mut self) -> usize {
+        if self.first.is_some() {
+            self.end();
+        }
+        self.count
+    }
+}
+
+// lossy, but not copied where it is UTF-8 already: a source may be most of a gigabyte
+fn text_of(bytes: Vec<u8>) -> String {
+    String::from_utf8(bytes).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned())
 }
 
 /// Synced before the rename: a power cut never leaves a name on an empty file.
@@ -402,10 +506,14 @@ impl Dictionaries {
             return Ok(*n);
         }
         let bytes = fs::read(self.path(file))?;
-        let text = if is_source(file) { gunzip(&bytes).0 } else { bytes };
-        let lines =
-            String::from_utf8_lossy(&text).lines().filter(|l| !l.trim().is_empty() && !l.starts_with('#')).count();
-        Ok(lines as i32)
+        let lines = if is_source(file) {
+            source_lines(&bytes, MAX_INFLATED)
+        } else {
+            let mut lines = LineCount::default();
+            lines.take(&bytes);
+            lines.total()
+        };
+        Ok(i32::try_from(lines).unwrap_or(i32::MAX))
     }
 
     fn header(&self) -> Vec<(String, i32)> {
@@ -551,7 +659,7 @@ impl Dictionaries {
         }
         let texts: Vec<String> = sources
             .iter()
-            .map(|f| fs::read(self.path(f)).map(|b| String::from_utf8_lossy(&gunzip(&b).0).into_owned()))
+            .map(|f| fs::read(self.path(f)).map(|b| text_of(gunzip(&b).0)))
             .collect::<io::Result<_>>()
             .map_err(at)?;
         let lines: Vec<Vec<&str>> = texts.iter().map(|t| t.lines().collect()).collect();

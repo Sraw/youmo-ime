@@ -88,3 +88,24 @@ export function startOf(rows: PanelRow[], category: number): number {
   const at = rows.findIndex((r: PanelRow) => r.category >= category);
   return at >= 0 ? at : Math.max(0, rows.findIndex((r: PanelRow) => r.category === rows[rows.length - 1]?.category));
 }
+
+// of [count] choices laid out with their middles at [spots]: the one nearest x, y; -1 till each has its place
+export function choiceUnder(spots: number[][], count: number, x: number, y: number): number {
+  if (count <= 0 || spots.length < count) {
+    return -1;
+  }
+  let best = -1;
+  let nearest = Number.MAX_VALUE;
+  for (let i = 0; i < count; i++) {
+    const s = spots[i];
+    if (s === undefined) {
+      return -1;
+    }
+    const d = (s[0] - x) * (s[0] - x) + (s[1] - y) * (s[1] - y);
+    if (d < nearest) {
+      nearest = d;
+      best = i;
+    }
+  }
+  return best;
+}

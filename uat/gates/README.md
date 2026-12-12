@@ -24,9 +24,10 @@ supports (0.4 and before upgrade to 0.6.2 first), so it is paused till there are
 `<dir>`: the released text APKs, `gh release download v0.3.x -p '*text-arm64*'` for each (0.3.x and
 0.4.0 shipped a text and a voice APK; 0.6.0 on ships one). Gate 5 (start, latency, memory) is gone: `uat/tools/perf.py`.
 
-Gate 3's other platforms are `youmo-backup again` (lib/engine-rs/backup, built by `cargo`, on the PATH), not their apps,
-which have no backup page yet: what it holds to each other is Android's own export and restore, and each backup's
-`youmo-backup dump`, settings, learned words with their counts and files. A released build does not read this one's
+Gate 3's other platforms are `youmo-backup again` (lib/engine-rs/backup, built by `cargo`, on the PATH), not their apps:
+their backup pages (PR-90, PR-95) have no device automation here. What it holds to each other is Android's own export and
+restore, and each backup's `youmo-backup dump`, settings, learned words with their counts and files; a hop may lose only
+the settings the settings schema does not give its platform. A released build does not read this one's
 backups (0.7.2 on writes `.youmobackup`): PR-85, by hand.
 
 The checks (`phase.py check`), the same after every upgrade and restore: the fixtures' settings

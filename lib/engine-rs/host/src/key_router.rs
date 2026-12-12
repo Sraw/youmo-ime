@@ -430,7 +430,10 @@ impl Engine {
     ) -> Option<Snapshot> {
         match catch_unwind(AssertUnwindSafe(|| host.event(im_name, ev, arg, learning, payload))) {
             Ok(s) => {
-                self.answered.insert(im_name.to_string());
+                // every key passes here: no String once the name is in
+                if !self.answered.contains(im_name) {
+                    self.answered.insert(im_name.to_owned());
+                }
                 Some(s)
             }
             Err(_) => {

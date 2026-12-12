@@ -8,6 +8,7 @@ use std::collections::BTreeSet;
 use std::fs::{self, File, TryLockError};
 use std::io::{self, ErrorKind, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 /// Beside `.youmo-restore/`, so it outlives each restore's own directory.
@@ -382,12 +383,16 @@ fn free(dir: &Path, start: &str) -> io::Result<PathBuf> {
 
 /// Moves `p` out of the way, into its volume's trash; where it is now.
 pub(crate) fn toss_to(volume: &Path, p: &Path) -> io::Result<PathBuf> {
+    // a name never given before: a sweep, of this or another process, deletes what it listed a while ago
+    static TOSSED: AtomicU64 = AtomicU64::new(0);
     mkdirs(&volume.join(TRASH))?;
-    let to = free(&volume.join(TRASH), "")?;
+    let name = format!("{}-{}-{}-", std::process::id(), now(), TOSSED.fetch_add(1, Ordering::Relaxed));
+    let to = free(&volume.join(TRASH), &name)?;
     match plain(p, &to) {
         // not carried: that needs room, and a full disk is why most is let go of
         Err(e) if unparented(&e, p, &to) => {
-            let to = free(p.parent().unwrap_or(p), GONE)?;
+            // as unique as the trash's: a sweep deletes every `.youmo-gone-*` it listed, a while ago too
+            let to = free(p.parent().unwrap_or(p), &format!("{GONE}{name}"))?;
             plain(p, &to).map(|()| to)
         }
         r => r.map(|()| to),

@@ -10,11 +10,11 @@ import org.fcitx.fcitx5.android.scene.json.Json
 import org.fcitx.fcitx5.android.scene.json.JsonValue
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.io.File
 
 /**
  * The shared schema's engine options (store `engine`) are `conf/androidengine.conf`'s as [EngineOptions] has them: every
  * path, its default, and its kind and range, both as declared and as a value in and out of it is read back.
+ * contract: lib/engine-rs/settings/export/settings/schema.json, the Rust table's export, which mutation of this code does not see.
  */
 class EngineOptionsSchemaTest {
 
@@ -23,8 +23,6 @@ class EngineOptionsSchemaTest {
     @Test
     fun theSchemaHoldsEveryEngineOptionAsDeclared() {
         val kotlin = declared()
-        File("build").mkdirs()
-        File("build/engine-options.tsv").writeText(kotlin.joinToString("") { "${it.path}\t${it.type}\t${it.default}\t${it.range}\n" })
         val schema = schemaRows()
         val problems = kotlin.mapNotNull { k ->
             val s = schema[k.path] ?: return@mapNotNull "not in the schema: $k"
@@ -52,9 +50,7 @@ class EngineOptionsSchemaTest {
     private fun declared(): List<Row> {
         val options = EngineOptions()
         val defaults = options.save().leaves()
-        @Suppress("UNCHECKED_CAST")
-        val entries = EngineOptions::class.java.getDeclaredField("entries").apply { isAccessible = true }.get(options) as List<Any>
-        return entries.flatMap { entry ->
+        return options.entries.flatMap { entry ->
             when (entry) {
                 is EngineOptions.Option -> listOf(row(entry.key, entry, defaults))
                 is EngineOptions.Group -> entry.options.map { row("${entry.key}/${it.key}", it, defaults) }

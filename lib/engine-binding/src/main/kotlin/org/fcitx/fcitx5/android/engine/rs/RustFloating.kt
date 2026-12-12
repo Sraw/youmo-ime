@@ -315,10 +315,13 @@ class RustFloatingButton {
 
     private val dragged = DoubleArray(DRAGGED)
 
-    /** [FloatingButtonPlacement.clamp] as [toTranslation], at every move of the finger: [x] and [y] are then where. */
+    /**
+     * [FloatingButtonPlacement.clamp] as [toTranslation], at every move of the finger: [x] and [y] are then where. False
+     * where the library did not load: no place, the button left where it is rather than at [x], [y]'s 0.
+     */
     @Suppress("LongParameterList")
-    fun drag(left: Float, top: Float, w: Float, h: Float, parentWidth: Float, parentHeight: Float, areaTop: Float, areaBottom: Float, rtl: Boolean) {
-        if (!TouchLibrary.loaded) return
+    fun drag(left: Float, top: Float, w: Float, h: Float, parentWidth: Float, parentHeight: Float, areaTop: Float, areaBottom: Float, rtl: Boolean): Boolean {
+        if (!TouchLibrary.loaded) return false
         val f = dragged
         f[0] = left.toDouble()
         f[1] = top.toDouble()
@@ -332,6 +335,7 @@ class RustFloatingButton {
         KeyPolicyDoor.figure(43, f)
         x = f[0].toFloat()
         y = f[1].toFloat()
+        return true
     }
 
     var x = 0f

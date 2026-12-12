@@ -691,10 +691,10 @@ fn inputs(
         ChineseConverter::s2tw(&data).ok()
     });
     let e = engine.clone();
-    inputs.withheld = Box::new(move |t| e.withheld(Utf16(t.to_vec())).unwrap_or(false));
+    inputs.withheld = Box::new(move |t| e.withheld(Utf16(t.to_vec())).unwrap_or(true));
     let e = engine.clone();
     inputs.withheld_of = Some(Box::new(move |ts| {
-        e.withheld_of(ts.iter().cloned().map(Utf16).collect()).unwrap_or_else(|_| vec![false; ts.len()])
+        e.withheld_of(ts.iter().cloned().map(Utf16).collect()).unwrap_or_else(|_| vec![true; ts.len()])
     }));
     let now = now.clone();
     inputs.quick_phrase_hooks =

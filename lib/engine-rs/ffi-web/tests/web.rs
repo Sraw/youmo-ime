@@ -71,3 +71,49 @@ fn every_built_in_layout_is_given_packed_and_reads_as_the_file() {
         assert_eq!(json.matches("\\u000a").count(), file.matches('\n').count(), "{id}: its lines kept");
     }
 }
+
+// the page's sizes, counted
+#[derive(Default)]
+struct Counted(std::cell::Cell<usize>);
+
+impl youmo_scene::engine::measure::TextMeasurer for Counted {
+    fn measure(&self, text: &str, font: &str, weight: i32, size: f64) -> youmo_scene::engine::measure::TextMetrics {
+        self.0.set(self.0.get() + 1);
+        FixedMeasurer.measure(text, font, weight, size)
+    }
+}
+
+#[test]
+fn a_previews_scenes_are_each_kept_for_their_text_and_keys() {
+    // the page's measurer, not the fixed one: each build measures again
+    let page = |id: &str| [vec![0, 0, 0], text(id), theme(built_in::theme("pixel").unwrap()), text(ENV)].concat();
+    let (mut web, sizes) = (Web::default(), Counted::default());
+    let mut asked = |name: &str, rest: &[u8]| web.answer(&[&text(name)[..], rest].concat(), &sizes);
+    asked("scene", &page("qwerty"));
+    asked("scene", &page("k18"));
+    let built = sizes.0.get();
+    assert!(built > 0);
+    asked("text", &page("qwerty"));
+    let at = [&50f64.to_le_bytes()[..], &80f64.to_le_bytes(), &page("k18")].concat();
+    asked("keyAt", &at);
+    assert_eq!(sizes.0.get(), built, "neither scene built again");
+}
+
+#[test]
+fn the_scene_asked_least_lately_is_the_one_built_again() {
+    let page = |id: &str| [vec![0, 0, 0], text(id), theme(built_in::theme("pixel").unwrap()), text(ENV)].concat();
+    let (mut web, sizes) = (Web::default(), Counted::default());
+    let mut asked = |name: &str, id: &str| {
+        web.answer(&[&text(name)[..], &page(id)].concat(), &sizes);
+        sizes.0.get()
+    };
+    for id in ["qwerty", "k18", "k14", "nine"] {
+        asked("scene", id);
+    }
+    // qwerty asked again, then a fifth built: k18 is the one dropped
+    let before = asked("text", "qwerty");
+    let built = asked("scene", "luan17");
+    assert!(built > before);
+    assert_eq!(asked("text", "qwerty"), built, "kept");
+    assert!(asked("text", "k18") > built, "built again");
+}

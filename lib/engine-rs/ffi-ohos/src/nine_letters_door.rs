@@ -8,8 +8,7 @@ use youmo_engine::pinyin::NineKeyLetters;
 const KEYS: usize = 8;
 
 fn read(text: &str) -> NineKeyLetters {
-    let keys: Vec<&str> = text.split(',').collect();
-    if keys.len() == KEYS { NineKeyLetters::of(&keys) } else { NineKeyLetters::standard().clone() }
+    NineKeyLetters::parse(text)
 }
 
 fn keys(l: &NineKeyLetters) -> Vec<String> {

@@ -201,12 +201,13 @@ impl Editor for PortEditor {
             return None;
         }
         let mut r = [0; 2];
-        // SAFETY: an int[2] the port answered, on this thread
+        // SAFETY: an int[2] the port answered, on this thread; a local ref may be let go with an exception pending
         unsafe {
             ((**p.env).GetIntArrayRegion.unwrap())(p.env, a, 0, 2, r.as_mut_ptr());
             ((**p.env).DeleteLocalRef.unwrap())(p.env, a);
         }
-        Some(CursorRange::new(r[0], r[1]))
+        // a short array threw: thrown on as the door returns, not read as zeros
+        (!p.pending()).then(|| CursorRange::new(r[0], r[1]))
     }
 }
 
@@ -337,7 +338,8 @@ unsafe fn door<T>(env: *mut JNIEnv, handle: jlong, port: jobject, failed: T, f: 
     // SAFETY: Box::into_raw's, alive till release, not aliased (above)
     let board = unsafe { &mut *(handle as usize as *mut Board) };
     {
-        let mut p = board.port.borrow_mut();
+        // a call from inside another (the port's own) is refused here too, not a panic outside catch_unwind
+        let Ok(mut p) = board.port.try_borrow_mut() else { return failed };
         (p.env, p.port) = (env, port);
     }
     let (wake, told) = (board.kept.wake_at(), board.events.borrow().len());
@@ -597,7 +599,8 @@ fn op(b: &mut Board, op: jint, a: jlong, x: jlong, y: jlong) -> jlong {
         102 => bit(b.policy.pairs(a != 0, x != 0, y != 0)),
         // what was written in it: a code points deleted, Backspace on the selection a to x, a cut
         103 => {
-            for _ in 0..a {
+            // past what it keeps a deletion does nothing: a count of any size stays that many at most
+            for _ in 0..a.clamp(0, youmo_board::memory::ContextMemory::KEEP as jlong) {
                 b.policy.memory.deleted();
             }
             0
@@ -761,15 +764,23 @@ unsafe extern "system" fn cursor_update(
 /// Kotlin's EditorTraits as RustEditing.traits lays them out: the flags from the lowest bit, then the number's kind
 /// (-1 none), the custom action and the IME action (Int.MIN_VALUE none).
 ///
+/// None where [a] is too short, the exception thrown on.
+///
 /// # Safety
 /// [env] the calling thread's, [a] an int[4].
-unsafe fn traits(env: *mut JNIEnv, a: jintArray) -> EditorTraits {
+unsafe fn traits(env: *mut JNIEnv, a: jintArray) -> Option<EditorTraits> {
     let mut t = [0; 4];
     // SAFETY: as above
-    unsafe { ((**env).GetIntArrayRegion.unwrap())(env, a, 0, 4, t.as_mut_ptr()) };
+    let short = unsafe {
+        ((**env).GetIntArrayRegion.unwrap())(env, a, 0, 4, t.as_mut_ptr());
+        thrown(env)
+    };
+    if short {
+        return None;
+    }
     let on = |i: u32| t[0] & (1 << i) != 0;
     let some = |v: i32| (v != i32::MIN).then_some(v);
-    EditorTraits {
+    Some(EditorTraits {
         is_raw_key_input: on(0),
         is_uri: on(1),
         is_email: on(2),
@@ -792,7 +803,7 @@ unsafe fn traits(env: *mut JNIEnv, a: jintArray) -> EditorTraits {
         },
         custom_action_id: some(t[2]),
         ime_action: some(t[3]),
-    }
+    })
 }
 
 /// # Safety
@@ -805,7 +816,7 @@ unsafe extern "system" fn backspace(
     t: jintArray,
 ) -> jboolean {
     // SAFETY: as above
-    let t = unsafe { traits(env, t) };
+    let Some(t) = (unsafe { traits(env, t) }) else { return JNI_FALSE };
     // SAFETY: as door's
     let r = unsafe { door(env, handle, port, false, |b| b.session.backspace(&t)) };
     if r { JNI_TRUE } else { JNI_FALSE }
@@ -824,7 +835,7 @@ unsafe extern "system" fn code_starts(
     code: jint,
 ) {
     // SAFETY: as above
-    let t = unsafe { traits(env, t) };
+    let Some(t) = (unsafe { traits(env, t) }) else { return };
     // SAFETY: as door's
     unsafe {
         door(env, handle, port, (), |b| match code {
@@ -841,7 +852,8 @@ unsafe extern "system" fn code_starts(
 /// [env] the calling thread's; [t] as [traits].
 unsafe extern "system" fn return_action(env: *mut JNIEnv, _: jclass, t: jintArray) -> jlong {
     // SAFETY: as above
-    match on_return(&unsafe { traits(env, t) }) {
+    let Some(t) = (unsafe { traits(env, t) }) else { return jlong::MIN };
+    match on_return(&t) {
         ReturnAction::SendEnter => jlong::MIN,
         ReturnAction::PerformEditorAction(id) => id as jlong,
     }
@@ -930,7 +942,7 @@ unsafe extern "system" fn arrow(
     right: jboolean,
 ) -> jlong {
     // SAFETY: as above
-    let t = unsafe { traits(env, t) };
+    let Some(t) = (unsafe { traits(env, t) }) else { return jlong::MIN };
     let direction = if right != JNI_FALSE { Direction::Right } else { Direction::Left };
     // SAFETY: as door's
     unsafe {

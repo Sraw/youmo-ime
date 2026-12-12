@@ -108,11 +108,25 @@ fn send(r: &mut KeyRouter, ic: &mut InputContext, h: &mut Host, im_name: &str, c
     e.accepted()
 }
 
+// scene/tests/common's quiet, copied here and in settings/tests/device_parity.rs (other crates, with no test crate
+// in common): a change to one goes to the others.
+thread_local!(static QUIET: std::cell::Cell<bool> = const { std::cell::Cell::new(false) });
+
+// One hook for the whole binary, silent only on a thread inside `quiet`: a global silent hook would hide the other
+// tests' failures, and tests swapping it in parallel could put another's silent one back as "the original".
 fn quiet<T>(f: impl FnOnce() -> T) -> T {
-    let hook = std::panic::take_hook();
-    std::panic::set_hook(Box::new(|_| {}));
+    static HOOK: std::sync::Once = std::sync::Once::new();
+    HOOK.call_once(|| {
+        let loud = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |info| {
+            if !QUIET.get() {
+                loud(info)
+            }
+        }));
+    });
+    let was = QUIET.replace(true);
     let r = f();
-    std::panic::set_hook(hook);
+    QUIET.set(was);
     r
 }
 

@@ -103,7 +103,8 @@ class InkHost(parity: File) : AutoCloseable {
     /** The nine keys' [digit]. */
     fun nine(digit: Char) = key(UNICODE + Keyboard.PINYIN_NINE.first + (digit - '0'))
 
-    // EngineBridge.sendInk
+    // contract: the app's EngineBridge.sendInk, whose order this keeps (make, ink, the Ink key, inkSent) without its latches,
+    // as no engine here fails; TypistInkParityTest holds Rust to this copy, so a change there is made here too
     fun ink(ink: Action.Ink) {
         val im = im
         if (!InputMethodCatalog.writesOnKeys(im)) return

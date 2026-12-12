@@ -65,6 +65,67 @@ extension View {
     func halfSheet() -> some View {
         if #available(iOS 16, *) { presentationDetents([.medium]) } else { self }
     }
+
+    /// alert(_:isPresented:actions:message:) with a TextField in it; an alert draws none before 16, where a small sheet
+    /// has the field and the same choices, each closing it.
+    @ViewBuilder
+    func askingText<Field: View>(_ title: String, isPresented: Binding<Bool>, message: String = "",
+                                 @ViewBuilder field: @escaping () -> Field, choices: @escaping () -> [AskChoice]) -> some View {
+        if #available(iOS 16, *) {
+            alert(title, isPresented: isPresented) {
+                field()
+                ForEach(Array(choices().enumerated()), id: \.offset) { _, c in
+                    Button(c.title, role: c.role, action: c.act).disabled(c.off)
+                }
+            } message: {
+                if !message.isEmpty { Text(message) }
+            }
+        } else {
+            sheet(isPresented: isPresented) {
+                AskSheet(title: title, message: message, field: field, choices: choices) { isPresented.wrappedValue = false }
+            }
+        }
+    }
+}
+
+/// One of [View.askingText]'s buttons.
+struct AskChoice {
+    let title: String
+    var role: ButtonRole?
+    var off = false
+    var act: () -> Void = {}
+}
+
+private struct AskSheet<Field: View>: View {
+    let title: String
+    let message: String
+    let field: () -> Field
+    let choices: () -> [AskChoice]
+    let close: () -> Void
+
+    var body: some View {
+        NavigationView {
+            Form {
+                Section {
+                    field()
+                } footer: {
+                    if !message.isEmpty { Text(message) }
+                }
+                Section {
+                    ForEach(Array(choices().enumerated()), id: \.offset) { _, c in
+                        Button(c.title, role: c.role) {
+                            c.act()
+                            close()
+                        }
+                        .disabled(c.off)
+                    }
+                }
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .navigationViewStyle(.stack)
+    }
 }
 
 /// TextField(axis: .vertical); before 16 a TextEditor, as the one-line field loses a phrase's line breaks.

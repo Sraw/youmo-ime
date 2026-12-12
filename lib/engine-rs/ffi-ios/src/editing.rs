@@ -599,10 +599,9 @@ impl Editing {
             return Ready::Reset;
         }
         let there = self.there(seen);
-        let goes_on = |k: &str| {
-            let c = k.as_bytes()[0];
-            (k.len() == 1 && (c.is_ascii_alphabetic() || b"'-".contains(&c)))
-                || ["backspace", "pageUp", "pageDown"].contains(&k)
+        let goes_on = |k: &str| match k.as_bytes() {
+            [c] => c.is_ascii_alphabetic() || b"'-".contains(c),
+            _ => ["backspace", "pageUp", "pageDown"].contains(&k),
         };
         if picked.is_none() && key.is_none_or(goes_on) {
             // a Space or a mark still corrects: a field cleared has nothing for it to delete

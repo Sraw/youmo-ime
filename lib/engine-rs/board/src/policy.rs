@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! What the keyboard may do with the field's text (ime-core's `FieldPolicy`): a sensitive field reads nothing for the
 //! engine or the [ContextMemory]; a password gets nothing paired or spoken.
 

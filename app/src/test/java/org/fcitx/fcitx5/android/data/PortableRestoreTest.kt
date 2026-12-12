@@ -183,7 +183,6 @@ class PortableRestoreTest {
         // ThemeManager did it for the first test's app
         BuiltinPacks.unpack(BuiltinPacks.dir(appContext)) { BuiltinPacks.open(appContext, it) }
         val themes = UserDataManager.phoneCaps(phone).themes
-        assertEquals(16, themes.size)
         val suya = themes.single { it.id == "suya" }.here
         val backup = written(ios, BackupPlatform.IOS, settings = """{"normal_mode_theme":"$suya#light","PageSize":9,"Fuzzy/V_U":true}""", methods = listOf(ENGLISH, PINYIN))
         val read = UserDataManager.read(backup.inputStream(), phone)

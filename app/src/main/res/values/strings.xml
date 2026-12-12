@@ -350,6 +350,7 @@
     <string name="skip_theme_missing">%1$d theme settings: the theme was not restored, the phone\'s kept</string>
     <string name="exception_portable_newer">This backup is from a newer version: update the app first</string>
     <string name="exception_portable_corrupt">The backup is damaged: nothing was restored</string>
+    <string name="exception_portable_too_many_entries">The backup has more than 50,000 entries: not a backup of this app</string>
     <string name="exception_portable_io">It could not be read: nothing was restored, try again</string>
     <string name="exception_portable_read_again">The backup has to be read again: nothing was restored, pick it once more</string>
     <string name="exception_portable_unavailable">The external storage is not available: nothing was restored. Try again once the card is in</string>

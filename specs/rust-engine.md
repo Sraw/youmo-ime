@@ -480,7 +480,9 @@ per line.
   `Editor` trait (`InputEditor`) and `fake::FakeEditor`, a port of ime-core's testFixtures one; `field`
   (`EditorTraits`, `EditorKeyPolicy`'s return and arrows, `ContextReads`), `forwarded` (`ForwardedKeys`,
   `StickyMetaState`), `code_route` (`CodeInField`); each held to Kotlin by
-  golden files in `parity/editing/` (ime-eval's `EditingParityTest` writes them). Nothing calls it yet.
+  golden files in `parity/editing/` (ime-eval's `EditingParityTest` writes them). Android drives it through
+  engine-binding's doors (`RustEditing`, `RustKeyGesture`, `RustBoardTouch`, `RustBarState` and the others; ime-core's
+  classes stay as their oracle in tests), HarmonyOS and iOS through `typist` and their bindings' doors.
 - `core` (`youmo-engine`): no dependencies. `data` (the container, bit-packed and Elias-Fano arrays,
   `PinyinData` with its `WordLayers` and `ToneTable`, `NgramModel`, `CodeTable`, `WordIndex`, `CharInfo`, `CharLevels`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
   the segmenters `PinyinSegmenter`, `ShuangpinSegmenter`, `T9Segmenter` for the grouped keyboards and 注音,
@@ -548,9 +550,9 @@ per line.
   products are exact integers. The Kotlin one's read ahead on another thread is a call here (`Scorer::read_next`).
   The int8 products go through `rerank::kernel::MatrixKernel` (Kotlin's `MatrixKernel`); `Scalar` is the reference,
   and `SentenceModel::load_with` takes another.
-- `host` (`youmo-host`): ime-core's `host/` in Rust, part by part, over `core`. So far the Chinese addons: punctuation,
-  full width, chttrans with its s2tw converter (`opencc-s2tw.data` read in place) and the status area. They know no
-  input context type nor key pipeline: a context is a key the caller keeps (never reused), keys come in as sym and
+- `host` (`youmo-host`): ime-core's `host/` in Rust over `core`, the whole of it: Android's host (`RustHostDoor`), and
+  HarmonyOS's and iOS's through `typist`. Among it the Chinese addons: punctuation, full width, chttrans with its s2tw
+  converter (`opencc-s2tw.data` read in place) and the status area. They know no input context type nor key pipeline: a context is a key the caller keeps (never reused), keys come in as sym and
   states, and their callbacks come out in order as `ModuleEvent`s. `tests/chinese_converter_golden.rs` holds s2tw to
   ime-eval's 82,800 OpenCC cases; `tests/chinese_addons.rs` ports ChineseAddonsTest's module cases.
 - `kernel` (`youmo-engine-kernel`): youmo-matrix's C++ kernel as that `MatrixKernel`, the one crate besides the
@@ -649,7 +651,7 @@ per line.
   (`drop_kept`). What a restore took the place of is the undo's snapshot
   (`.youmo-undo/`), one, seven days. A dictionary is one under any of its file names (`.txt`, `.txt.gz`, `.disable`).
 - `typist` (`youmo-typist`): a keyboard's typing for the platforms past Android, shared by HarmonyOS and iOS. `Typist`
-  is full pinyin over `ffi`'s `RustEngine` (keys in; what to delete, commit and show out; the Chinese marks for keys
+  is every input method over `ffi`'s `RustEngine` and the host (keys in; what to delete, commit and show out; the Chinese marks for keys
   the engine leaves, as the host's punctuation's default table, after a digit too), over a `DataSource`. Its user
   directory is locked (`<dir>.lock`, `flock`) while the engine is on it; one that cannot be written at the open (el2
   before the first unlock, an App Group without 完全访问) is not handed to the engine, which learns in memory and says
@@ -714,7 +716,8 @@ per line.
   (`doors`: `editing`, `pairs`, `touch`, `bar`), whose answers are Android's: `parity/doors` (recorded by `RustReplayTest`
   from Kotlin's session), the app's `.board` recordings and its candidate frames. A binding answers through
   `Doors::play`; one it lacks is reported `NOT CONNECTED` and named in the last line, which the platform's test asserts
-  whole. HarmonyOS plays `editing`, `pairs` and `touch` (`ffi-ohos/src/replay_doors.rs`), iOS none yet; Android's are called from Kotlin and
+  whole. HarmonyOS plays `editing`, `pairs`, `touch` and `bar` (`ffi-ohos/src/replay_doors.rs`), iOS `editing`, `pairs` and
+  `touch` (`ffi-ios/src/replay_doors.rs`); Android's are called from Kotlin and
   held there (`RustReplayTest`, `BoardReplayTest`, `CandidateFramesParityTest`). `root` is laid out as the repository (`FILES` lists what
   it reads, for a device without a checkout). Where it runs: `cargo test` (CI's x86_64 core job and the arm64 one), the
   JVM's `RustReplayTest` (`verifyCore`), Swift's `ios/tools/replay.sh` (CI's `swift_replay.yml` on a hosted Mac, when what

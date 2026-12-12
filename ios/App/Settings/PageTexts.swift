@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The pages of 按键, 声音与振动, 剪贴板与表情 and 外观's sizes and key style, as Android's KeysSettingsFragment,
+/// The pages of 按键, 声音与振动, 剪贴板与表情 and 外观's sizes, key style, motion and pet, as Android's KeysSettingsFragment,
 /// SoundSettingsFragment, the clipboard page and ThemePrefs have them: their rows the keyboard does, by the shared table's
 /// keys.
 extension SettingTexts {
@@ -34,12 +34,14 @@ extension SettingTexts {
         ]
     }
 
-    // no 按键音音量 (a keyboard plays the system's click at the system's volume) nor 音色 (a theme's sounds)
+    // 音色 and 音量 are the theme's sounds' (FxSettings): the system's click plays at the system's volume
     static var sound: [SettingSection] {
         [SettingSection(title: "", items: [
             SettingItem(id: "haptic_on_keypress", title: "按键时振动", look: .plain(names: feedback)),
             SettingItem(id: "vibration_strength_level", title: "振动强度", look: .level(["系统默认", "轻", "中", "强"])),
             SettingItem(id: "sound_on_keypress", title: "按键音", look: .plain(names: feedback)),
+            SettingItem(id: "key_sound_source", title: "按键音音色", look: .plain(names: [("FollowTheme", followTheme), ("System", "系统")])),
+            SettingItem(id: "button_sound_volume", title: "按键音音量", summary: "0 是系统默认"),
         ])]
     }
 
@@ -86,6 +88,12 @@ extension SettingTexts {
                     ("FollowTheme", followTheme), ("Square", "直角"), ("Rounded", "圆角"), ("Round", "大圆角"),
                 ])),
             ], footer: "跟随主题：用主题里的样式；选别的会盖过主题里的。"),
+            SettingSection(title: "动效和宠物", items: [
+                SettingItem(id: "keyboard_motion", title: "键盘动效",
+                            summary: "按主题的设定让按键渐变、缩放。系统低电量模式或“减弱动态效果”时自动关闭"),
+                SettingItem(id: "disable_animation", title: "禁用动画", summary: "按键动效和宠物都不动，和系统的“减弱动态效果”一样"),
+                SettingItem(id: "pet_above", title: "宠物可以站到键盘上面", summary: "主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边"),
+            ]),
         ]
     }
 }

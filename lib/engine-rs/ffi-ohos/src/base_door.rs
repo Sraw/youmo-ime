@@ -138,9 +138,10 @@ pub fn prepare_base(
     pack_offset: i64,
     pack_length: i64,
 ) -> Result<AsyncTask<BaseWork<BasePicked>>> {
-    let mut input = borrowed(fd)?;
-    let pack = borrowed(pack_fd)?;
+    // duplicated now, while the caller holds them; one that is not, the promise's rejection, not a throw here
+    let (input, pack) = (borrowed(fd).map_err(|e| e.reason.clone()), borrowed(pack_fd).map_err(|e| e.reason.clone()));
     Ok(task(move || {
+        let (mut input, pack) = (input?, pack?);
         let base = base_of(&pack, pack_offset, pack_length)?;
         let opened = Policy::new().open_within(
             pack,
@@ -155,7 +156,10 @@ pub fn prepare_base(
         let Some(mut typist) = opened else { return Err("the text pack did not open".to_string()) };
         let mut guess = |t: &str| typist.pinyin_of(t).ok().flatten();
         let found = base_dictionaries::prepare(&mut input, &name, Path::new(&out), base.as_ref(), Some(&mut guess));
-        typist.close(0)?;
+        // what is in out is found all the same: a close that failed is the log's, not a refusal
+        if let Err(e) = typist.close(0) {
+            crate::ohos::hilog(youmo_typist::typist::Level::Warn, "a base dictionary's engine", &e);
+        }
         Ok(picked(found))
     }))
 }
@@ -186,6 +190,9 @@ pub fn import_base(dir: String, lines: String, name: String, words: i32) -> Asyn
 #[napi(catch_unwind)]
 pub fn turn_base(dir: String, name: String, on: bool) -> AsyncTask<BaseWork<BasePicked>> {
     task(move || {
+        if !named(&name) {
+            return Ok(BasePicked { outcome: "gone".into(), ..refused("", String::new()) });
+        }
         Ok(match Dictionaries::new(Path::new(&dir)).turn(&name, on) {
             Ok(true) => BasePicked { outcome: "words".into(), ..refused("", String::new()) },
             Ok(false) => BasePicked { outcome: "gone".into(), ..refused("", String::new()) },
@@ -197,7 +204,17 @@ pub fn turn_base(dir: String, name: String, on: bool) -> AsyncTask<BaseWork<Base
 /// [name]'s files deleted; false where one stays.
 #[napi(catch_unwind)]
 pub fn delete_base(dir: String, name: String) -> AsyncTask<BaseWork<bool>> {
-    task(move || Dictionaries::new(Path::new(&dir)).delete(&name).map_err(|e| e.to_string()))
+    task(move || {
+        if !named(&name) {
+            return Err(format!("{name}: not a dictionary's name"));
+        }
+        Dictionaries::new(Path::new(&dir)).delete(&name).map_err(|e| e.to_string())
+    })
+}
+
+// a name the page listed, as an import names one: never a path out of the directory
+fn named(name: &str) -> bool {
+    base_dictionaries::dictionary_name(&format!("{name}.txt")).as_deref() == Some(name)
 }
 
 /// The dictionaries on in [dir] compiled for the text pack in [packFd] as [prepareBase] takes it (the pack's fd the
@@ -209,9 +226,10 @@ pub fn make_base(
     pack_offset: i64,
     pack_length: i64,
 ) -> Result<AsyncTask<BaseWork<BaseMade>>> {
-    let pack = borrowed(pack_fd)?;
+    let pack = borrowed(pack_fd).map_err(|e| e.reason.clone());
     let dir = PathBuf::from(dir);
     Ok(task(move || {
+        let pack = pack?;
         let base = base_of(&pack, pack_offset, pack_length)?;
         let made = Dictionaries::new(&dir).make(base.as_ref())?;
         Ok(match made {
@@ -224,8 +242,9 @@ pub fn make_base(
 /// Whether [dir]'s compiled file is behind its sources or was compiled for another pack: [makeBase] owed.
 #[napi(catch_unwind)]
 pub fn base_owed(dir: String, pack_fd: i32, pack_offset: i64, pack_length: i64) -> Result<AsyncTask<BaseWork<bool>>> {
-    let pack = borrowed(pack_fd)?;
+    let pack = borrowed(pack_fd).map_err(|e| e.reason.clone());
     Ok(task(move || {
+        let pack = pack?;
         let base = base_of(&pack, pack_offset, pack_length)?;
         let seen = Dictionaries::new(Path::new(&dir)).seen(base.as_ref()).map_err(|e| e.to_string())?;
         Ok(seen.pending || seen.stale)

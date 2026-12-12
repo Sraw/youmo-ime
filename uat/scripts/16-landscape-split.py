@@ -70,3 +70,5 @@ case("LS-55", needs="manual:新进程里第一次弹出键盘时 VideoActivity �
 
 case("LS-53", needs="jvm:SettingsCardsLayoutTest.onItsSide、KeyShortcutsPageScreenshotTest.landscape、KeyShortcutsPageScreenshotTest.theLargestFont、"
                "RareCharsCardsUatTest.theCardsAtNight、RareCharsCardsUatTest.theCardsInTheLargestFont、RareCharsCardsUatTest.theCardsOnTheSide")(lambda d: None)
+case("LS-56", platforms="harmony", needs="manual:鸿蒙折叠屏；外屏、展开、折回各看一次九键左边的符号栏")(lambda d: None)
+case("LS-57", platforms="harmony", needs="manual:鸿蒙折叠屏；符号面板外屏、展开、折回、再展开各看一次格子底色")(lambda d: None)

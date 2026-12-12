@@ -31,6 +31,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardPicker
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.learning.clearAndTell
+import org.fcitx.fcitx5.android.input.learning.clearedAny
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.utils.AppUtil
 
@@ -153,8 +154,9 @@ class PanelActions(
                 scope.launch {
                     // a restart first while learning is not saving
                     val notNow = engineMissing(context) ?: R.string.learning_not_now
-                    service.say(fcitx.runOnReady { clearAndTell(LearningOp.ClearRecent(span), notNow) })
-                    Restores.dropUndo(context)
+                    val said = fcitx.runOnReady { clearAndTell(LearningOp.ClearRecent(span), notNow) }
+                    service.say(said)
+                    if (clearedAny(said)) Restores.dropUndo(context)
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)

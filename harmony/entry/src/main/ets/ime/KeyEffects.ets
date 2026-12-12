@@ -94,7 +94,8 @@ export class KeyEffects {
   press(key: KeyNode, image: (file: string) => Picture | undefined): void {
     const effect: KeyEffect | undefined = key.effect;
     const sprite = effect === undefined ? undefined : image(effect.file);
-    if (effect === undefined || sprite === undefined) {
+    // an empty image has nothing to draw, and a ripple's scale over its size would be infinite
+    if (effect === undefined || sprite === undefined || Math.max(sprite.width, sprite.height) <= 0) {
       return;
     }
     const b = key.bounds;
@@ -142,8 +143,10 @@ export class KeyEffects {
 
   /** Nothing plays any more (hidden, another theme). */
   stop(): void {
+    // a theme's images let go with it: none held here till a slot is taken again
     this.ripples.concat(this.particles).forEach((p: Playing) => {
       p.live = false;
+      p.image = undefined;
     });
     this.tick();
   }

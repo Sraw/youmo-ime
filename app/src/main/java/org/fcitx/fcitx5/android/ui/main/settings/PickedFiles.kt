@@ -37,7 +37,8 @@ internal fun ContentResolver.openOutputStreamOrThrow(uri: Uri): OutputStream {
     return emptied ?: (openAssetFileDescriptor(to, "w") ?: throw IOException("cannot write $uri")).let { file ->
         // a pipe has nothing to cut
         runCatching { Os.ftruncate(file.fileDescriptor, 0) }
-        file.createOutputStream()
+        // the stream owns it once made; not made, the provider's fd is closed here, not at a GC
+        runCatching { file.createOutputStream() }.onFailure { file.close() }.getOrThrow()
     }
 }
 

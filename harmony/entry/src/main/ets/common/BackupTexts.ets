@@ -14,11 +14,13 @@ const NEXT_OPEN = '键盘下次打开时生效。';
 export const KEYBOARD_BUSY = 'KeyboardBusy';
 export const MAIL_WAITS = 'MailWaits';
 export const SETTINGS_UNREAD = 'SettingsUnread';
+export const CLIPBOARD_UNREAD = 'ClipboardUnread';
 
 const OWN: Record<string, string> = {
   'KeyboardBusy': '键盘还在用学到的词，没等到它放手：什么都没有动。在任意输入框点出键盘再收起，马上回来再试；还不行就重启手机',
   'MailWaits': '还有加的词、导入或清空没做完：先随便打开一次键盘，再回来。什么都没有动',
-  'SettingsUnread': '没能读出设置：什么都没有动。稍后再试'
+  'SettingsUnread': '没能读出设置：什么都没有动。稍后再试',
+  'ClipboardUnread': '上次恢复的剪贴板收藏还没放进剪贴板，剪贴板现在读不出：什么都没有恢复。稍后再试；一直这样的话，在设置的「剪贴板」里全部清空（收藏也会删掉），再恢复'
 };
 
 export function nameOfKind(kind: string | undefined): string {
@@ -102,7 +104,7 @@ export function failedText(message: string): string {
     'Corrupt': '备份不完整：什么都没有恢复',
     'BadPath': '备份不完整：什么都没有恢复',
     'TooBig': '文件超过 2 GB，不是本应用的备份',
-    'TooManyEntries': '备份里的条目超过 10 万个，不是本应用的备份',
+    'TooManyEntries': '备份里的条目超过 5 万个，不是本应用的备份',
     'NoRoom': '备份放不下：手机剩余空间不够',
     'Busy': '上次恢复还没做完。点「接着做上次恢复」再试一次。',
     'ReadAgain': '备份要重新读一遍，请再选一次。什么都没有恢复',

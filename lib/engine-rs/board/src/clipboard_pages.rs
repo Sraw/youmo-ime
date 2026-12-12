@@ -149,11 +149,28 @@ pub fn excerpt(text: &[u16], mask: bool, lines: usize, chars: usize) -> Vec<u16>
     let mut out = Vec::new();
     for _ in 0..lines {
         let line_break = rest.iter().position(|&c| c == u16::from(b'\n'));
-        let shown = &rest[..line_break.unwrap_or(rest.len()).min(chars)];
+        let mut end = line_break.unwrap_or(rest.len()).min(chars);
+        // not into a surrogate pair: half of one is drawn as a box
+        if end > 0 && (0xD800..0xDC00).contains(&rest[end - 1]) {
+            end -= 1;
+        }
+        let shown = &rest[..end];
         out.extend(shown.iter().map(|&c| if mask { 0x2022 } else { c }));
         let Some(line_break) = line_break else { break };
         out.push(u16::from(b'\n'));
         rest = &rest[line_break + 1..];
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cut_falling_inside_a_surrogate_pair_leaves_it_whole() {
+        let text: Vec<u16> = "ab😀c".encode_utf16().collect();
+        assert_eq!(String::from_utf16(&excerpt(&text, false, 4, 3)).unwrap(), "ab");
+        assert_eq!(String::from_utf16(&excerpt(&text, false, 4, 4)).unwrap(), "ab😀");
+    }
 }

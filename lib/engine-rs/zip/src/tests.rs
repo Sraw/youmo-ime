@@ -104,6 +104,7 @@ fn written_reads_back_both_ways_and_the_same_twice() {
     assert!(zip.len() < 300_000 + 20_000);
 }
 
+// contract: app/src/test/resources/backups/legacy, every release's backup, read by this reader as each release wrote it
 #[test]
 fn every_release_backup_reads_strictly_as_leniently() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../app/src/test/resources/backups/legacy");
@@ -344,4 +345,22 @@ fn what_deflates_past_the_ratio_is_told_and_stored() {
     assert_eq!(strict_all(&z.finish().unwrap(), ROOMY).unwrap(), [("z".to_string(), zeros.clone())]);
     assert!(ZipWriter::new(Vec::new()).stored_from("z", zeros.len() as u64, crc ^ 1, &zeros[..]).is_err());
     assert!(ZipWriter::new(Vec::new()).stored_from("z", 1, crc, &zeros[..]).is_err());
+}
+
+// an empty buffer reads nothing and ends nothing: inflate would make no progress, a stored entry would end early
+#[test]
+fn an_empty_read_leaves_the_entry_whole() {
+    let entries = sample();
+    let zip = write(&entries);
+    let mut z = ZipStream::new(&zip[..]);
+    for (name, data) in entries {
+        assert_eq!(z.next_entry().unwrap().unwrap().name, name);
+        assert_eq!(z.read(&mut []).unwrap(), 0, "{name}");
+        let mut read = Vec::new();
+        let mut buf = [0u8; 4096];
+        while let n @ 1.. = z.read(&mut buf).unwrap() {
+            read.extend_from_slice(&buf[..n]);
+        }
+        assert_eq!(read, data, "{name}");
+    }
 }

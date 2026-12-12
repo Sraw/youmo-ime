@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.rs.RustKeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture.Event
 import org.fcitx.fcitx5.android.uat.PrefsRule
@@ -111,6 +112,63 @@ class KeyGestureTimerTest {
         assertEquals(true, key.repeats > 0)
         touch(MotionEvent.ACTION_UP)
         noTimerLeft()
+    }
+
+    /** A timer whose wake is [wake] (given the timer and the time), with the times it woke at. */
+    private fun timer(wake: (KeyWakeTimer, Long) -> Long): Pair<KeyWakeTimer, List<Long>> {
+        val woke = ArrayList<Long>()
+        lateinit var timer: KeyWakeTimer
+        timer = KeyWakeTimer({ View(ApplicationProvider.getApplicationContext()) }, { key.scope }) { at -> woke += at; wake(timer, at) }
+        return timer to woke
+    }
+
+    private fun wokeAfter(ms: Long, woke: List<Long>): Int {
+        looper.idleFor(Duration.ofMillis(ms))
+        return woke.size
+    }
+
+    // the timer alone: a gesture sets it again and again, sets NEVER, and sets it from inside its own wake
+    @Test
+    fun theTimerWakesOnceAtTheLastTimeSet() {
+        val now = { android.os.SystemClock.uptimeMillis() }
+        assertRows(
+            "set again: only the last time wakes" to {
+                val (t, woke) = timer { _, _ -> KeyGesture.NEVER }
+                val start = now()
+                t.wakeAt(start + 100)
+                t.wakeAt(start + 50)
+                assertEquals(listOf(0, 1, 1), listOf(wokeAfter(49, woke), wokeAfter(1, woke), wokeAfter(100, woke)))
+                noTimerLeft()
+            },
+            "NEVER takes back the time set" to {
+                val (t, woke) = timer { _, _ -> KeyGesture.NEVER }
+                t.wakeAt(now() + 50)
+                t.wakeAt(KeyGesture.NEVER)
+                assertEquals(0, wokeAfter(200, woke))
+                noTimerLeft()
+            },
+            "the next time a wake answers is waited for; NEVER ends it" to {
+                var first = true
+                val (t, woke) = timer { _, at -> if (first) (at + 30).also { first = false } else KeyGesture.NEVER }
+                t.wakeAt(now() + 50)
+                assertEquals(listOf(1, 1, 2, 2), listOf(wokeAfter(50, woke), wokeAfter(29, woke), wokeAfter(1, woke), wokeAfter(200, woke)))
+                noTimerLeft()
+            },
+            // the gesture's own wakeAt from inside its wake: the loop it ran in ends, its answer not waited for
+            "set from inside its wake: one timer, the new time's" to {
+                var first = true
+                val (t, woke) = timer { self, at ->
+                    if (first) {
+                        first = false
+                        self.wakeAt(at + 30)
+                        at + 10
+                    } else KeyGesture.NEVER
+                }
+                t.wakeAt(now() + 50)
+                assertEquals(listOf(1, 1, 2, 2), listOf(wokeAfter(50, woke), wokeAfter(20, woke), wokeAfter(10, woke), wokeAfter(200, woke)))
+                noTimerLeft()
+            },
+        )
     }
 
     // ime-core's own, put in from the platform's touches as they are

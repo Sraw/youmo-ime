@@ -181,3 +181,29 @@ fn ink_as_kotlin() {
         out
     });
 }
+
+// no caller sends no keys or a start past them, but a door's slip must not kill the keyboard: one empty slot instead
+#[test]
+fn no_keys_is_an_empty_popup() {
+    let outer = Frame { left: 0, top: 0, right: 1080, bottom: 2000 };
+    let trigger = Frame { left: 500, top: 1500, right: 600, bottom: 1600 };
+    let size = PopupKeysSize { key_height: 100, lift: 10 };
+    for in_row in [-1, 0] {
+        let layout = PopupKeysLayout::new(outer, trigger, size, 0, 0, in_row);
+        let placed = layout.place(100, -1);
+        assert_eq!((placed.rows.clone(), placed.first()), (vec![vec![-1]], -1));
+        assert_eq!(layout.focus(&placed).move_to(550.0, 1400.0), None);
+    }
+    for fixed in [None, Some(FixedMenu { start: 3, at: None, down: false })] {
+        let menu = PopupMenuLayout { count: 0, cell: (100, 100), lift: 10, fixed };
+        let placed = menu.place(&outer, &trigger);
+        assert_eq!((placed.rows.clone(), placed.first()), (vec![vec![-1]], -1));
+    }
+    let past = PopupMenuLayout {
+        count: 2,
+        cell: (100, 100),
+        lift: 10,
+        fixed: Some(FixedMenu { start: 5, at: None, down: false }),
+    };
+    assert_eq!(past.place(&outer, &trigger).first(), 1);
+}

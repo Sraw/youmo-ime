@@ -76,7 +76,7 @@ impl Backups {
         self.0.discard(&owner)
     }
 
-    /// A theme of an inspect's the platform cannot open, left out with the settings that choose it: their keys.
+    /// A staged theme the platform cannot open, left out before `prepare`; the keys of the settings that chose it.
     pub fn leave_theme(&self, owner: String, id: String) -> Result<Vec<String>, BackupFailure> {
         self.0.leave_theme(&owner, &id)
     }

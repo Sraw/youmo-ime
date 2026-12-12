@@ -7,19 +7,34 @@ struct SystemPasteboard: Pasteboard {
 
     /// By way of a file, whose size is known before it is read: a whole book as a string would end the keyboard.
     func text() -> ClipTake.Copy {
-        for item in UIPasteboard.general.itemProviders {
+        let items = UIPasteboard.general.itemProviders
+        // an item that gave no text leaves the next one's, its rich text or the address to be read
+        for item in items {
             let plain = item.registeredTypeIdentifiers.filter { id in
                 id == UTType.text.identifier || UTType(id)?.conforms(to: .plainText) == true
             }
             guard let type = plain.first(where: { $0 == UTType.utf8PlainText.identifier }) ?? plain.first else { continue }
-            return Self.read(item, type)
+            let copy = Self.read(item, type)
+            if copy != .none { return copy }
+        }
+        // only rich text, as some apps and web views copy: its text, as Android's coerceToText
+        for item in items {
+            guard let type = item.registeredTypeIdentifiers.first(where: { Self.rich($0) != nil }) else { continue }
+            let copy = Self.read(item, type)
+            if copy != .none { return copy }
         }
         return UIPasteboard.general.url.map { .text($0.absoluteString) } ?? .none
+    }
+
+    private static func rich(_ type: String) -> NSAttributedString.DocumentType? {
+        guard let type = UTType(type) else { return nil }
+        return type.conforms(to: .html) ? .html : type.conforms(to: .rtf) ? .rtf : nil
     }
 
     private static func read(_ item: NSItemProvider, _ type: String) -> ClipTake.Copy {
         let done = DispatchSemaphore(value: 0)
         var copy = ClipTake.Copy.none
+        var bytes: Data?
         // the file is there for as long as the block runs
         item.loadFileRepresentation(forTypeIdentifier: type) { url, error in
             defer { done.signal() }
@@ -29,9 +44,8 @@ struct SystemPasteboard: Pasteboard {
             }
             if size > ClipTake.mostBytes {
                 copy = .long
-            } else if let bytes = try? Data(contentsOf: url) {
-                let wide = UTType(type).map { $0.conforms(to: .utf16PlainText) || $0.conforms(to: .utf16ExternalPlainText) } ?? false
-                copy = String(data: bytes, encoding: wide ? .utf16 : .utf8).map { .text($0) } ?? .none
+            } else {
+                bytes = try? Data(contentsOf: url)
             }
         }
         // a provider that never calls back would leave the panel reading for good, and this copy never kept
@@ -39,9 +53,25 @@ struct SystemPasteboard: Pasteboard {
             Shared.log.error("paste: no file in 10 s")
             return .slow
         }
+        if let bytes {
+            if let rich = rich(type) {
+                copy = Self.text(of: bytes, rich).map { $0.isEmpty ? ClipTake.Copy.none : .text($0) } ?? .none
+            } else {
+                let wide = UTType(type).map { $0.conforms(to: .utf16PlainText) || $0.conforms(to: .utf16ExternalPlainText) } ?? false
+                copy = String(data: bytes, encoding: wide ? .utf16 : .utf8).map { .text($0) } ?? .none
+            }
+        }
         #if DEBUG
         Shared.log.notice("paste read, \(Typing.shared.footprintLine(), privacy: .public)")
         #endif
         return copy
+    }
+
+    private static func text(of bytes: Data, _ type: NSAttributedString.DocumentType) -> String? {
+        let text = type == .html
+            ? ClipTake.htmlText(bytes)
+            : (try? NSAttributedString(data: bytes, options: [.documentType: type, .characterEncoding: String.Encoding.utf8.rawValue],
+                                       documentAttributes: nil))?.string
+        return text?.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

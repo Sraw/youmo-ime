@@ -1,4 +1,5 @@
-import { appTasks } from '@ohos/hvigor-ohos-plugin';
+import { appTasks, OhosAppContext, OhosPluginId } from '@ohos/hvigor-ohos-plugin';
+import { getNode, HvigorNode } from '@ohos/hvigor';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -23,18 +24,24 @@ const signing = localSigning();
 
 // the test library (tools/replay.sh's, ffi-ohos's replay feature) never in the app: a HAP takes it only while
 // YOUMO_OHOS_FEATURES names replay, and a release never. The app's library carries ohos.rs's NO_REPLAY text.
-function refuseTestLibrary(): void {
+function refuseTestLibrary(release: boolean): void {
   const so = path.join(__dirname, 'entry', 'libs', 'arm64-v8a', 'libyoumo_ohos.so');
   if (!fs.existsSync(so) || fs.readFileSync(so).includes('replay needs the replay feature')) {
     return;
   }
-  const release = process.argv.includes('buildMode=release');
   if (release || !(process.env.YOUMO_OHOS_FEATURES ?? '').split(',').includes('replay')) {
     throw new Error(`${so} is the replay test library: build the app's (tools/build-so.sh, YOUMO_OHOS_FEATURES unset)`);
   }
 }
 
-refuseTestLibrary();
+// the build mode as hvigor has it: argv is the daemon's under DevEco, and assembleApp is a release without buildMode given
+getNode(__filename).afterNodeEvaluate((n: HvigorNode) => {
+  const mode = (n.getContext(OhosPluginId.OHOS_APP_PLUGIN) as OhosAppContext).getBuildMode();
+  if (!mode) {
+    throw new Error('hvigor gave no build mode: the test library guard needs it');
+  }
+  refuseTestLibrary(mode === 'release');
+});
 
 export default {
   system: appTasks,  /* Built-in plugin of Hvigor. It cannot be modified. */

@@ -302,8 +302,10 @@ unsafe extern "system" fn dispatch(
         5 => Action::Cancel,
         _ => Action::Other,
     };
-    let (pointers, history) = (pointers as usize, history as usize);
+    // a count past what MotionEvent gives would be a resize the allocator aborts on, past catch_unwind
+    let counts = usize::try_from(pointers).ok().zip(usize::try_from(history).ok());
     let dispatched = |b: &mut Board| {
+        let Some((pointers, history)) = counts.filter(|&(p, h)| p <= 1 << 10 && h <= 1 << 12) else { return REFUSED };
         let Some(ids) = IDS.get() else { return REFUSED };
         // SAFETY: as above
         if !unsafe { read(env, floats, pointers * (3 + history * 2), &mut b.floats) } {

@@ -117,6 +117,8 @@ export class KeyFeedback {
   private static percent: number = 0;
   // FxSettings.buzz: a press's and a long press's ms, then their amplitudes (0..255)
   private static buzzes: number[] = [0, 0, 0, 0];
+  // a press's and a long press's effect for them, made once, not at each key
+  private static effects: Map<boolean, vibrator.VibrateEffect> = new Map();
   // the click for each mode's stream, made at the first press that plays it
   private static readonly clicks: Map<string, Promise<Loaded<media.SoundPool> | undefined>> = new Map();
   private static readonly clicksFailed: Map<string, number> = new Map();
@@ -152,7 +154,10 @@ export class KeyFeedback {
 
   /** 振动强度: [buzz] as FxSettings.buzz, all 0 the system's own tap. */
   static buzzLengths(buzz: number[]): void {
-    KeyFeedback.buzzes = buzz;
+    if (buzz.join() !== KeyFeedback.buzzes.join()) {
+      KeyFeedback.buzzes = buzz;
+      KeyFeedback.effects = new Map();
+    }
   }
 
   /** A key pressed, before what it does: its buzz, and the theme's sound for a key of layout `sound=` [layoutSound] and
@@ -192,7 +197,8 @@ export class KeyFeedback {
     const usage: vibrator.Usage = KeyFeedback.haptic === ENABLED ? 'physicalFeedback' : 'touch';
     // a device without the effect may throw rather than reject: the key must still type
     try {
-      const effect = buzzEffect(KeyFeedback.buzzes, longPress, KeyFeedback.sharpOk());
+      const effect = KeyFeedback.effects.get(longPress) ?? buzzEffect(KeyFeedback.buzzes, longPress, KeyFeedback.sharpOk());
+      KeyFeedback.effects.set(longPress, effect);
       vibrator.startVibration(effect, { id: 0, usage: usage }).catch((e: BusinessError) => {
         hilog.debug(DOMAIN, TAG, 'buzz: %{public}s', e.message);
       });
@@ -236,7 +242,8 @@ export class KeyFeedback {
       () => media.createSoundPool(2, { usage: usage, rendererFlags: 0 }),
       () => res.getRawFdSync(CLICK),
       (pool: media.SoundPool, fd: resourceManager.RawFileDescriptor) => pool.load(fd.fd, fd.offset, fd.length),
-      // not closed on a failure: closing goes by the file's name, and the other mode's pool may read the same fd
+      // not closed on a failure: closing goes by the file's name, and the other mode's pool may read the same fd. At most
+      // CLICK_TRIES a mode are left open for the process
       () => {},
       (pool: media.SoundPool) => pool.release());
   }

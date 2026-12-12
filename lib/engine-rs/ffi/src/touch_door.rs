@@ -310,6 +310,8 @@ impl Key for Caller<'_> {
         if unsafe { thrown(self.env) } {
             return;
         }
+        // Kotlin's from the call on: a throw after it wrapped the count would free it twice if taken back here, so one
+        // thrown before that leaks one hold instead
         let hold = Arc::into_raw(gesture.hold().clone()) as usize as jlong;
         self.enabled.set(None);
         self.gesture.lend(gesture, || self.void(self.ids.hold, &[jvalue { j: hold }]));

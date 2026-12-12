@@ -391,6 +391,34 @@ fn no_backup_of_a_phone_half_there() {
     assert!(out.exists());
     assert!(matches!(export(&ph.roots, &ph.caps, own(json!({})), &out), Err(BackupError::Busy)));
     assert!(!out.exists(), "an earlier backup is not taken for this one");
+    let part = ph.dir.path().join("out.part");
+    assert!(!part.exists());
+    // one cut short by a panic, as the door catches it
+    let cut = std::panic::catch_unwind(|| {
+        let _part = super::Part(part.clone());
+        fs::write(&part, b"PK").unwrap();
+        panic!("cut short");
+    });
+    assert!(cut.is_err() && !part.exists());
+
+    // one that fails while it is written: a file read only then, which does not open
+    let ph = full(b"d");
+    let (out, part) = (ph.dir.path().join("out"), ph.dir.path().join("out.part"));
+    let large = ph.dir.path().join("large");
+    put(ph.dir.path(), "large", vec![b'a'; HELD_FILE as usize + 1]);
+    let android = || Own { android: vec![("shared_prefs/large".into(), large.clone())], ..own(json!({})) };
+    export(&ph.roots, &ph.caps, android(), &out).unwrap();
+    assert!(out.exists() && !part.exists());
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(&large, fs::Permissions::from_mode(0o000)).unwrap();
+    // root opens it all the same
+    if fs::File::open(&large).is_err() {
+        assert!(export(&ph.roots, &ph.caps, android(), &out).is_err());
+        assert!(!out.exists() && !part.exists(), "neither the earlier backup nor this one cut short");
+    } else {
+        eprintln!("skipped: a file that does not open, as root");
+    }
+    fs::set_permissions(&large, fs::Permissions::from_mode(0o644)).unwrap();
 
     let ph = full(b"d");
     let mut begun = collect(&ph.roots, &ph.caps, own(json!({}))).unwrap();

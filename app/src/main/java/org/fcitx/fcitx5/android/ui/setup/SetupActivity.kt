@@ -31,6 +31,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.databinding.ActivitySetupBinding
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.rs.RustGuide
+import org.fcitx.fcitx5.android.guide.GuidePage
 import org.fcitx.fcitx5.android.guide.GuidePolicy
 import org.fcitx.fcitx5.android.guide.GuidePolicy.ENABLE
 import org.fcitx.fcitx5.android.guide.GuidePolicy.FEATURE
@@ -44,6 +45,7 @@ import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.ui.guide.IntroPages
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.utils.InputMethodUtil
+import timber.log.Timber
 
 /**
  * The full guide, a version's intros (after the two system steps where they are not done), those two alone, or a version's
@@ -88,7 +90,20 @@ class SetupActivity : AppCompatActivity() {
         setContentView(binding.root)
         packResultsSaid = savedInstanceState?.getBoolean(KEY_PACK_SAID) ?: false
         if (mode == Mode.GUIDE) model.read()
-        pages = initialPages()
+        pages = try {
+            initialPages()
+        } catch (e: LinkageError) {
+            // back from a process's death the system makes this page first, not MainActivity, whose guard skips the guide
+            Timber.w(e, "guide: left, the engine did not load")
+            null
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            // a panic is uniffi's InternalException, a kotlin.Exception
+            Timber.w(e, "guide: left, the engine failed")
+            null
+        } ?: run {
+            finish()
+            return
+        }
         // back is 上一步; on the first page it leaves, and nothing comes back in this process
         onBackPressedDispatcher.addCallback(this) {
             if (current > 0) back() else leave()
@@ -154,7 +169,7 @@ class SetupActivity : AppCompatActivity() {
         return intent.getStringArrayExtra(EXTRA_VERSIONS)?.getOrNull(at)?.takeIf { it.isNotEmpty() }
     }
 
-    private fun guidePages(): List<String> = GuidePolicy.SETUP + RustGuide.shownTo(IntroPages.guide(), uses()).map { FEATURE + it.id }
+    private fun guidePages(): List<String> = GuidePolicy.SETUP + shownTo(IntroPages.guide(), uses()).map { FEATURE + it.id }
 
     /** As ticked on the input method page; before it is read, a new install's pinyin. */
     private fun uses(): Uses {
@@ -342,8 +357,8 @@ class SetupActivity : AppCompatActivity() {
         }
     }
 
-    // GUIDE, INTRO and SYSTEM call RustGuide unguarded: only MainActivity opens them, and only once its RustGuideOpening was
-    // made, so the engine's library has loaded; another way in must handle the library missing (VIEW calls no Rust)
+    // only GUIDE calls RustGuide, first for its pages in onCreate, which leaves for MainActivity where the library did not load
+    // (a process's death brings this page back first); later calls find it loaded. VIEW, INTRO and SYSTEM call no Rust
     companion object {
         private const val EXTRA_MODE = "guide_mode"
         private const val EXTRA_START = "guide_start"
@@ -365,6 +380,10 @@ class SetupActivity : AppCompatActivity() {
 
         // skipped in this process: shown once was not enough, a user back from the system's settings had nothing to select it
         internal var skipped = false
+
+        // a JVM test's library always loads: one throwing as a missing library's would
+        @VisibleForTesting
+        internal var shownTo: (List<GuidePage>, Uses) -> List<GuidePage> = RustGuide::shownTo
 
         fun guide(context: Context, startAt: String): Intent = of(context, Mode.GUIDE).putExtra(EXTRA_START, startAt)
 

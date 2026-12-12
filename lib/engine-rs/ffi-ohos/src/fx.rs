@@ -1,6 +1,7 @@
 //! A theme's key sounds and key effects for ArkTS, which only plays and draws them: which sound a press plays and how
 //! loud (the board's `key_sound`), each sound file checked as Android's `ThemeSounds` checks it before loading, and the
 //! particles' flights (the scene's `KeyEffect::ends`).
+use std::io::Read;
 use std::path::Path;
 use youmo_board::key_sound::{self, Choice};
 use youmo_scene::scene::KeyEffect;
@@ -34,12 +35,17 @@ pub fn theme_sounds(theme: &ThemeText) -> Vec<ThemeSound> {
     t.sounds().into_iter().map(|(k, path)| ThemeSound { key: k.word().into(), ok: sound_ok(&path), path }).collect()
 }
 
-// read only within the limit: a file grown since the import is not read whole
+// read only within the limit: a file grown since the import, or replaced as it is read, is not read whole
 fn sound_ok(path: &str) -> bool {
     let p = Path::new(path);
-    let small = std::fs::metadata(p).is_ok_and(|m| m.is_file() && m.len() <= sound_file::MAX_BYTES as u64);
     let name = p.file_name().and_then(|n| n.to_str()).unwrap_or_default();
-    small && std::fs::read(p).is_ok_and(|bytes| sound_file::check(name, &bytes).is_empty())
+    // a pipe's open waits for a writer, on ArkTS's thread
+    if !std::fs::metadata(p).is_ok_and(|m| m.is_file()) {
+        return false;
+    }
+    let mut bytes = Vec::new();
+    let read = std::fs::File::open(p).and_then(|f| f.take(sound_file::MAX_BYTES as u64 + 1).read_to_end(&mut bytes));
+    read.is_ok() && bytes.len() <= sound_file::MAX_BYTES && sound_file::check(name, &bytes).is_empty()
 }
 
 /// For a key of layout `sound=` [layout_sound] and kind [kind]: [given] the theme's classes (none unless 按键音音色 is
@@ -110,6 +116,12 @@ mod tests {
         let junk = dir.join("junk.wav");
         std::fs::write(&junk, b"not a sound").unwrap();
         assert!(!sound_ok(junk.to_str().unwrap()));
+        let pipe = dir.join("pipe.wav");
+        assert!(std::process::Command::new("mkfifo").arg(&pipe).status().unwrap().success());
+        let (tell, told) = std::sync::mpsc::channel();
+        let path = pipe.to_str().unwrap().to_string();
+        std::thread::spawn(move || tell.send(sound_ok(&path)));
+        assert_eq!(told.recv_timeout(std::time::Duration::from_secs(5)), Ok(false), "not waited on");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

@@ -48,6 +48,12 @@ export interface SessionHost {
   show: (status: string, gate: PackGate | undefined) => void;
 }
 
+/** What 清掉最近 says with no engine: the lock only where the pack does not read yet ([unreadable]); else the session's
+ * own why ([status]: no pack, one that did not open); else that it cannot for now. */
+export function noEngineSaid(unreadable: boolean, status: string): string {
+  return unreadable ? '现在还做不了：先解锁手机' : status.length > 0 ? status : '现在还做不了';
+}
+
 export class PackSession {
   private readonly host: SessionHost;
   private readonly watch: PackWatch = new PackWatch();
@@ -63,10 +69,15 @@ export class PackSession {
     this.host = host;
   }
 
+  /** The pack is there but does not read yet, as before the first unlock. */
+  unreadable(): boolean {
+    return this.status === UNREAD || this.status === STILL_UNREAD;
+  }
+
   // a field started: an engine is closed that has another pack than the one there, or could keep what it learns
   start(): void {
     this.failed = false;
-    this.unread = this.status === UNREAD || this.status === STILL_UNREAD ? this.unread + 1 : 0;
+    this.unread = this.unreadable() ? this.unread + 1 : 0;
     this.look();
     const engine = this.host.engine();
     if (engine !== undefined && this.couldKeep(engine)) {

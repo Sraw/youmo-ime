@@ -8,6 +8,8 @@ enum RestoreFailure: Error {
     case wordsUnread
     /// the engine's part of an undo wants the text pack
     case noPack
+    /// an earlier restore's favourites wait to go into a clipboard that does not read
+    case clipboardUnread
 }
 
 /// The app's side of 备份与恢复, as Android's PhoneBackup and Restores: what is here is told to youmo-backup, which makes
@@ -154,6 +156,8 @@ final class Restores {
     /// nil where they do not read, which is not none.
     private func favorites() -> [BackupFavorite]? {
         do {
+            // a read here takes no restore's in: they would be in no backup made before the clipboard next changes
+            if clips.restored() { try ClipStore.change { try clips.takeIn() } }
             return try clips.favorites().map { BackupFavorite(text: $0.text, time: $0.time, sensitive: false) }
         } catch {
             log("favourites not read for a backup", error)
@@ -211,8 +215,11 @@ final class Restores {
             }
             let extra = staged.map { FileManager.default.fileExists(atPath: $0.path) } == true
                 ? [BackupStep(src: Self.favoritesFile, root: "clipboard", rel: Self.favoritesToMerge)] : []
-            // those of a restore before this one are taken in first
-            if clips.restored() { try ClipStore.change { try clips.takeIn() } }
+            // those of a restore before this one are taken in first; told by its cause where they cannot be, else every
+            // restore fails alike and only a clear of the clipboard ends it
+            if clips.restored() {
+                do { try ClipStore.change { try clips.takeIn() } } catch { throw RestoreFailure.clipboardUnread }
+            }
             try committing {
                 try backups.prepare(owner: owner, local: local(), extra: extra)
                 return try backups.commit(owner: owner)

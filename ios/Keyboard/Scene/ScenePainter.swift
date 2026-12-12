@@ -448,7 +448,8 @@ final class ScenePainter {
 enum SvgPath {
     static func add(_ d: String, to p: CGMutablePath) {
         var s = Scanner(Array(d.utf8))
-        var cur = CGPoint.zero, start = CGPoint.zero, ctrl: CGPoint?
+        // the last curve's control point, kept apart by kind: s reflects a c's or s's alone, t a q's or t's
+        var cur = CGPoint.zero, start = CGPoint.zero, cubic: CGPoint?, quad: CGPoint?
         var cmd: UInt8 = 0
         while true {
             s.skip()
@@ -465,7 +466,7 @@ enum SvgPath {
                 guard let x = s.number(), let y = s.number() else { return nil }
                 return CGPoint(x: base.x + x, y: base.y + y)
             }
-            var lastCtrl: CGPoint?
+            var lastCubic: CGPoint?, lastQuad: CGPoint?
             switch cmd | 0x20 {
             case UInt8(ascii: "z"):
                 p.closeSubpath()
@@ -493,24 +494,24 @@ enum SvgPath {
                 guard let c1 = pt(), let c2 = pt(), let q = pt() else { return }
                 p.addCurve(to: q, control1: c1, control2: c2)
                 cur = q
-                lastCtrl = c2
+                lastCubic = c2
             case UInt8(ascii: "s"):
-                let c1 = ctrl.map { CGPoint(x: 2 * cur.x - $0.x, y: 2 * cur.y - $0.y) } ?? cur
+                let c1 = cubic.map { CGPoint(x: 2 * cur.x - $0.x, y: 2 * cur.y - $0.y) } ?? cur
                 guard let c2 = pt(), let q = pt() else { return }
                 p.addCurve(to: q, control1: c1, control2: c2)
                 cur = q
-                lastCtrl = c2
+                lastCubic = c2
             case UInt8(ascii: "q"):
                 guard let c1 = pt(), let q = pt() else { return }
                 p.addQuadCurve(to: q, control: c1)
                 cur = q
-                lastCtrl = c1
+                lastQuad = c1
             case UInt8(ascii: "t"):
-                let c1 = ctrl.map { CGPoint(x: 2 * cur.x - $0.x, y: 2 * cur.y - $0.y) } ?? cur
+                let c1 = quad.map { CGPoint(x: 2 * cur.x - $0.x, y: 2 * cur.y - $0.y) } ?? cur
                 guard let q = pt() else { return }
                 p.addQuadCurve(to: q, control: c1)
                 cur = q
-                lastCtrl = c1
+                lastQuad = c1
             case UInt8(ascii: "a"):
                 guard let rx = s.number(), let ry = s.number(), let rot = s.number(), let large = s.flag(),
                       let sweep = s.flag(), let q = pt() else { return }
@@ -519,7 +520,7 @@ enum SvgPath {
             default:
                 return
             }
-            ctrl = lastCtrl
+            (cubic, quad) = (lastCubic, lastQuad)
         }
     }
 

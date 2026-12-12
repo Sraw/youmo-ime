@@ -715,3 +715,36 @@ fn deep_includes_fit_a_small_stack() {
         .expect("no overflow");
     assert!(done.unwrap());
 }
+
+// a skin's thin strip stretched wide: its half-way image across first would be gigabytes, an abort no import catches
+#[test]
+fn a_thin_strip_is_resized_down_first() {
+    let (red, green, blue) = (0xFFFF0000u32 as i32, 0xFF00FF00u32 as i32, 0xFF0000FFu32 as i32);
+    // its left column red above and green below, its right blue: an axis swapped or flipped moves a corner's colour
+    let (w, h) = (2, 200_000);
+    let strip = Pixels::with(
+        w,
+        h,
+        (0..w * h)
+            .map(|i| {
+                if i % w == 1 {
+                    blue
+                } else if i / w < h / 2 {
+                    red
+                } else {
+                    green
+                }
+            })
+            .collect(),
+    );
+    // 100 × 200,000 across first: past the limit
+    let r = strip.resized(100, 10);
+    assert_eq!((r.width, r.height), (100, 10));
+    assert_eq!((r.get(0, 0), r.get(0, 9), r.get(99, 0), r.get(99, 9)), (red, green, blue, blue));
+}
+
+#[test]
+#[should_panic(expected = "resized to")]
+fn a_resize_past_the_limit_is_refused() {
+    Pixels::filled(1, 1, 0xFF336699u32 as i32).resized(100_000, 100_000);
+}

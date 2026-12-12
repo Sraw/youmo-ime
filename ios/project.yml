@@ -60,6 +60,8 @@ targets:
         YoumoAppGroup: $(YOUMO_APP_GROUP)
         CFBundleDevelopmentRegion: zh-Hans
         UILaunchScreen: {}
+        # portrait alone on an iPad too: without it App Store validation wants all four orientations (multitasking)
+        UIRequiresFullScreen: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         LSSupportsOpeningDocumentsInPlace: false
         # .youmopack: 用其他应用打开 and the share sheet offer the app; the system copies the file into Documents/Inbox

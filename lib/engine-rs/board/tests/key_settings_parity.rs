@@ -7,7 +7,7 @@ use keys::{or_null, said, same};
 use youmo_board::key_lists::{First, ItemMark, KeyLists, UserList};
 use youmo_board::key_lists_migration::{migrate, upgrade};
 use youmo_board::mark_text;
-use youmo_board::renamed_keys::{self, Copy};
+use youmo_board::renamed_keys::{self, KeyCopy};
 use youmo_board::scroll_list_store::ScrollListStore;
 use youmo_board::shortcut::{KeyCommand, KeyShortcuts, clip, typed};
 use youmo_board::swipe_slots::{
@@ -237,7 +237,7 @@ fn renamed_keys_as_kotlin() {
     let renames = [("full/a", "own/a"), ("t9/2", "full/q"), ("full/q", "own/q"), ("fn/space", "fn/comma")]
         .map(|(old, new)| (old.to_string(), new.to_string()));
     same("renamed-keys", |f| {
-        let copies = [Copy::Luan17, Copy::Stroke, Copy::StrokeZero];
+        let copies = [KeyCopy::Luan17, KeyCopy::Stroke, KeyCopy::StrokeZero];
         let mut out: Vec<Option<String>> = copies.iter().flat_map(|c| [c.lists(f[0]), c.swipes(f[1])]).collect();
         out.extend([renamed_keys::key_lists(f[0], &renames), renamed_keys::key_swipes(f[1], &renames)]);
         out.into_iter().map(or_null).collect()

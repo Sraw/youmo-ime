@@ -302,7 +302,8 @@ fn tokens(s: &str) -> Option<Vec<Token>> {
     Some(out)
 }
 
-/// `String.toDoubleOrNull()` on what [number] took: Rust's reading but for the forms it alone refuses ("1.", ".5e3" read).
+/// `String.toDoubleOrNull()` on what [number] took: a plain parse, as [number] takes only forms both languages read alike
+/// ("1.", ".5e3" included).
 pub(crate) fn kotlin_double(t: &str) -> Option<f64> {
     t.parse::<f64>().ok()
 }

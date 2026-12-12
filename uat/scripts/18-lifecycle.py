@@ -736,3 +736,46 @@ def lc38_steps(d):
 
 case("LC-39", needs="release:0.7.1 的「备份全部」恢复到这一版；发版时手动跑")(lambda d: None)
 case("LC-40", needs="manual:要去掉 libyoumo_engine_ffi.so 后用 debug 密钥重签的 APK（check<Variant>EngineLibs 不让 Gradle 打出），手工装上照 .md 跑")(lambda d: None)
+case("LC-42", platforms="ios", needs="manual:iOS 拉下控制中心再回来，打括号、看网址框的后缀")(lambda d: None)
+
+
+@case("LC-43", base="B0", mutates=True, platforms="harmony", needs="harmony:数据组包；hdc 停 App、读 faultlog")
+def lc43(d):
+    import uat
+    b = uat.HARMONY_BUNDLE
+    logs = f"ls /data/log/faultlog/faultlogger/ | grep jscrash-{b} || true"
+    before = set(d.hdc.sh(logs).split())
+    seen, suffixed = [], 0
+    for i in range(5):
+        d.hdc.sh(f"aa force-stop {b}; ime -s {b}; aa start -a EntryAbility -b {b}")
+        # the earlier the taps, the likelier the keyboard is told of a field before its data directory is found
+        time.sleep(1 + 0.4 * i)
+        try:
+            d.open_field("email")
+            # the new process's first field gets the suffixes once the data directory is found: drawn on the bar as
+            # address-<i>, not as candidates (TB-314)
+            end = time.time() + 3
+            while time.time() < end:
+                if (d._node("address-0") or {}).get("text", "").startswith("@"):
+                    suffixed += 1
+                    break
+                time.sleep(0.3)
+            for name in ("url", "text"):
+                time.sleep(0.2)
+                d.open_field(name)
+        except Blocked as e:
+            # the page not drawn yet: one more try, not the end of the case
+            seen.append(f"第 {i + 1} 次：{e}")
+        time.sleep(2)
+    # before the keyboard is asked to come up: one that keeps crashing would end the case as Blocked
+    new = sorted(set(d.hdc.sh(logs).split()) - before)
+    check(not new, f"键盘闪退了：{' '.join(new)}")
+    if len(seen) == 5:
+        raise Blocked("5 次都没点到框：" + "；".join(seen))
+    check(suffixed > 0, f"5 次里首先点的邮箱框栏上一次也没有 @qq.com 这些后缀；{'；'.join(seen)}")
+    d._come_up()
+    d.type("nihao")
+    d.space()
+    d.shot("ime", "5 次重启后打的字")
+    d.expect_field("你好")
+    return f"5 次停掉再马上点框：没有闪退，{suffixed} 次首个邮箱框有后缀，打出「你好」"

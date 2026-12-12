@@ -40,6 +40,8 @@ export class ToolbarState {
   @Trace turns: number = 0;
   // 清掉最近 asked: '' none, 'spans' its three, else the span to confirm
   @Trace clearing: string = '';
+  // asked from the bar's own button: ⋯'s panel, opened to ask, closes as it is cancelled
+  clearingFromBar: boolean = false;
   readonly fold: BarFold = BAR_FOLD;
   overflow: BarButton[] = [];
 }
@@ -121,6 +123,9 @@ function act(key: string, openPanel: (send: string) => void): void {
     return;
   }
   if (key === 'clear_recent') {
+    // the spans are asked on ⋯'s panel: a button on the bar opens it to ask
+    TOOLBAR.clearingFromBar = !TOOLBAR.more;
+    TOOLBAR.more = true;
     TOOLBAR.clearing = 'spans';
     return;
   }
@@ -170,6 +175,8 @@ export struct Toolbar {
   @Local pet: PetHost = PET;
   // cells a pet sunk into the bar's start and end takes
   private petRoom: number[] = [0, 0];
+  // a button's width, as row() last laid the bar out: slots() is two calls into the engine's library
+  private cell: number = 0;
 
   private slots(_turns: number): BarSlots {
     const row = Math.round(this.wide);
@@ -193,6 +200,7 @@ export struct Toolbar {
   // the buttons left to right, '' for the room between the open toolbar and those at the right
   private row(): BarButton[] {
     const s = this.slots(this.state.turns + this.sums.turns);
+    this.cell = s.cell;
     const open = this.state.fold.open(s.moreOnly);
     const menu: BarButton = { key: s.moreOnly ? MORE : 'menu', icon: s.moreOnly ? MORE : menuIcon(open) };
     const gap: BarButton = { key: '', icon: '' };
@@ -214,7 +222,7 @@ export struct Toolbar {
     }
     if ((!open || s.moreOnly) && this.addresses.offers.length > 0) {
       const offer: BarButton = { key: ADDRESS, icon: '' };
-      return [menu, offer].concat(s.pinned.map(shown));
+      return [menu].concat(start, [offer], right);
     }
     // ⋯ alone is the menu key itself
     return [menu].concat(start, open && !s.moreOnly ? s.toolbar.map(shown) : [], [gap], right);
@@ -307,15 +315,15 @@ export struct Toolbar {
             BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors, this.bar.look) })
           }
           .opacity(faint(b.key, this.shown))
-          .width(this.slots(this.state.turns).cell)
+          .width(this.cell)
           .height('100%')
           .accessibilityGroup(true)
           .accessibilityText(b.key === 'menu' ? (b.icon === menuIcon(true) ? '隐藏工具栏' : '展开工具栏') :
-            said(b.key, this.shown) ?? (this.slots(this.state.turns).moreOnly ? '更多' : '状态区域'))
+            said(b.key, this.shown) ?? (b.key === MORE ? '更多' : '状态区域'))
           .onClick(() => this.tap(b))
           .id(`bar-${b.key}`)
         }
-      }, (b: BarButton) => `${b.key}:${b.icon}:${this.wide}:${b.key === ADDRESS ? JSON.stringify(this.addresses.offers) : ''}`)
+      }, (b: BarButton) => `${b.key}:${b.icon}:${this.wide}:${this.cell}:${b.key === ADDRESS ? JSON.stringify(this.addresses.offers) : ''}`)
     }
     .width('100%')
     .height('100%')
@@ -378,19 +386,26 @@ export struct MorePanel {
     .onDisAppear(() => this.state.clearing = '')
   }
 
+  private cancelClearing(): void {
+    this.state.clearing = '';
+    if (this.state.clearingFromBar) {
+      this.state.more = false;
+    }
+  }
+
   // Android's popup of spans, then its dialog
   @Builder
   clearing() {
     Column() {
       if (this.state.clearing === 'spans') {
         ForEach(SPANS, (s: string[]) => this.line(s[1], `clear-${s[0]}`, () => this.state.clearing = s[0]), (s: string[]) => s[0])
-        this.line('取消', 'clear-cancel', () => this.state.clearing = '')
+        this.line('取消', 'clear-cancel', () => this.cancelClearing())
       } else {
         Text(`清掉${SPANS.find((s: string[]) => s[0] === this.state.clearing)?.[1] ?? ''}学到的？`)
           .fontSize(18).fontWeight(FontWeight.Bold).fontColor(colorOf(this.colors, 'keyText')).padding(16)
         Text(CLEAR_MESSAGE).fontSize(14).fontColor(colorOf(this.colors, 'keyText')).padding({ left: 16, right: 16 })
         Row() {
-          this.line('取消', 'clear-cancel', () => this.state.clearing = '')
+          this.line('取消', 'clear-cancel', () => this.cancelClearing())
           this.line('清掉', 'clear-confirm', () => {
             const span = this.state.clearing;
             this.state.clearing = '';

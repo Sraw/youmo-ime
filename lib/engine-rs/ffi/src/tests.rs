@@ -974,8 +974,12 @@ fn closed_before_any_door_needed_the_data_nothing_is_read() {
     assert_eq!(e.make(time(), im::PINYIN.into()), Err(EngineError::Closed));
 }
 
+// the large models read are counted for the whole process: these tests read them one at a time
+static MODELS_READ: Mutex<()> = Mutex::new(());
+
 #[test]
 fn english_character_info_and_the_models_are_read_at_their_first_ask() {
+    let _one = MODELS_READ.lock().unwrap_or_else(|e| e.into_inner());
     let e = RustEngine::open(Arc::new(Files { models: true, ..Files::default() }), start(None));
     let mut medium = rs_settings(&dump_settings());
     medium.model_level = "MEDIUM".into();
@@ -998,9 +1002,13 @@ fn english_character_info_and_the_models_are_read_at_their_first_ask() {
 
     e.on_event(time(), im::ENGLISH.into(), event::CHAR, 'h' as i32, true, None).unwrap();
     assert_eq!(read(&e), [true, false, true, true], "English read for its first key; character info never asked");
-    assert!(crate::large_models() > 0);
+    assert_eq!(crate::large_models(), 1);
     // what its first key left unmade, warmed after
     assert!(warmed(&e));
+    // iOS closes the engine at a memory warning by this count: it goes back down
+    e.close_engine().unwrap();
+    assert!(e.await_writes(5000));
+    assert_eq!(crate::large_models(), 0);
 }
 
 #[test]
@@ -1014,6 +1022,7 @@ fn the_small_model_is_read_apart_from_a_start_past_low_and_not_at_low() {
         }
         texts(&e.candidates(im::PINYIN.into(), 0, 10).unwrap())
     };
+    let _one = MODELS_READ.lock().unwrap_or_else(|e| e.into_inner());
     let mut failed = Vec::new();
     for (levels, read_small) in rows {
         let open = |background| {

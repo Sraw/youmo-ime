@@ -41,20 +41,22 @@ struct NineKeyLettersView: View {
         }
         .navigationTitle("按键字母")
         .navigationBarTitleDisplayMode(.inline)
-        .alert(editing.map { "\($0) 键的字母" } ?? "", isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } }),
-               presenting: editing) { d in
-            TextField("默认：\(Self.standard[Self.index(d)])", text: $typed)
+        .askingText(editing.map { "\($0) 键的字母" } ?? "", isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } }),
+                    message: "填 a 到 z 的字母，每个一次；顺序就是键上显示和连按选字母的顺序") {
+            TextField("默认：\(editing.map { Self.standard[Self.index($0)] } ?? "")", text: $typed)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .keyboardType(.asciiCapable)
                 .accessibilityIdentifier("nineField")
-            Button("取消", role: .cancel) {}
+        } choices: {
+            // the key as the question opened, whatever the closing does to [editing]
+            guard let d = editing else { return [] }
+            var all = [AskChoice(title: "取消", role: .cancel)]
             if letters[Self.index(d)] != Self.standard[Self.index(d)] {
-                Button("恢复此键默认") { save(nineLettersEdited(text: kept, digit: d.asciiValue ?? 0, typed: "")) }
+                all.append(AskChoice(title: "恢复此键默认") { save(nineLettersEdited(text: kept, digit: d.asciiValue ?? 0, typed: "")) })
             }
-            Button("确定") { save(nineLettersEdited(text: kept, digit: d.asciiValue ?? 0, typed: typed)) }
-        } message: { _ in
-            Text("填 a 到 z 的字母，每个一次；顺序就是键上显示和连按选字母的顺序")
+            all.append(AskChoice(title: "确定") { save(nineLettersEdited(text: kept, digit: d.asciiValue ?? 0, typed: typed)) })
+            return all
         }
         .alert("全部恢复默认", isPresented: $resetting) {
             Button("取消", role: .cancel) {}

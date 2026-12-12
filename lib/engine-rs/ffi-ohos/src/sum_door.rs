@@ -8,6 +8,12 @@ use youmo_board::idle_bar::Display;
 /// Android's `CALCULATION_CHARS`: how much before the cursor a sum is looked for in.
 pub const SUM_READ: u32 = 128;
 
+/// [SUM_READ], for ArkTS's read.
+#[napi(catch_unwind)]
+pub fn sum_read() -> u32 {
+    SUM_READ
+}
+
 /// What a tap puts in: `text` in place of the `replacing` before the cursor ('' for none).
 #[napi(object)]
 pub struct SumTaken {
@@ -22,7 +28,8 @@ impl BarFold {
     #[napi(catch_unwind)]
     pub fn offer_sum(&mut self, before: String, at: i32) -> Option<String> {
         let units: Vec<u16> = before.encode_utf16().collect();
-        let worked = calculation::of(&units, units.len() == SUM_READ as usize)?;
+        // at least: the system may count a read in characters, a long one then more units
+        let worked = calculation::of(&units, units.len() >= SUM_READ as usize)?;
         let result = worked.result.clone();
         self.0.offer(worked, at);
         Some(result)

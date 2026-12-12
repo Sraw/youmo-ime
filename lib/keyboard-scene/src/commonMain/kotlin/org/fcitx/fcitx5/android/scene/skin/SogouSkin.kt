@@ -88,7 +88,7 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
                 else -> null
             }
             val insets = band?.takeIf { it[0] < it[1] && it[2] < it[3] }?.let {
-                Pixels.Box(it[0], it[2], maxOf(0, px.width - it[1]), maxOf(0, px.height - it[3]))
+                Pixels.Box(maxOf(0, it[0]), maxOf(0, it[2]), maxOf(0, px.width - it[1]), maxOf(0, px.height - it[3]))
             }
             return SkinFill.Image(px, insets)
         }

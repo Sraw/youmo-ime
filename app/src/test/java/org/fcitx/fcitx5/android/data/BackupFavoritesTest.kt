@@ -8,12 +8,17 @@ import androidx.paging.PagingSource
 import androidx.room.Room
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.backupZip
 import org.fcitx.fcitx5.android.core.dirsUnder
+import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.clipboard.favoritesOf
@@ -89,18 +94,44 @@ class BackupFavoritesTest {
         }
     }
 
+    // the way a backup goes: the file's favourites, a restore's not yet opened with them, into PortableBackup's
     @Test
     @Uat("PR-69")
     fun theFavouritesGoInTheBackupTheSensitiveOnesNot() = runTest {
-        val old = install("old")
+        phoneStorage()
+        val phone = install("phone")
         clips(
-            old,
+            phone,
             ClipboardEntry(text = "公园", favorite = true, timestamp = 200L),
             ClipboardEntry(text = "mima1234", favorite = true, sensitive = true, timestamp = 300L),
         )
-        val fresh = install("fresh")
-        UserDataManager.import(exported(old), fresh).getOrThrow()
-        assertEquals(listOf("公园") to emptyList<String>(), opened(fresh))
+        val restored = install("restored")
+        clips(
+            restored,
+            ClipboardEntry(text = "散步", favorite = true, timestamp = 50L),
+            ClipboardEntry(text = "mima5678", favorite = true, sensitive = true, timestamp = 100L),
+        )
+        keepFavoritesToMerge(restored.dataBases, phone.dataBases)
+        val favorites = favoritesOf(File(phone.dataBases, "clbdb"))
+        val backup = ByteArrayOutputStream().also { PortableBackup.export({ it }, 1000, null, favorites, phone, emptyList()) }.toByteArray()
+        val written = ZipInputStream(backup.inputStream()).use { zip ->
+            generateSequence { zip.nextEntry }.filter { !it.isDirectory }.associate { it.name to zip.readBytes().toString(Charsets.ISO_8859_1) }
+        }
+        // each entry read byte for byte above, so "mima" is found in any file; the JSON itself is UTF-8
+        val json = written.getValue("clipboard/favorites.json").toByteArray(Charsets.ISO_8859_1).toString(Charsets.UTF_8)
+        val items = Json.parseToJsonElement(json).jsonObject.getValue("items").jsonArray
+        assertRows(
+            "read with their marks, the database's and the restore's waiting" to {
+                assertEquals(
+                    listOf("mima1234" to true, "公园" to false, "mima5678" to true, "散步" to false),
+                    favorites.map { it.text to it.sensitive },
+                )
+            },
+            "the others in the backup" to {
+                assertEquals(setOf("公园", "散步"), items.map { it.jsonObject.getValue("text").jsonPrimitive.content }.toSet())
+            },
+            "no sensitive one anywhere in it" to { assertTrue(written.values.none { "mima" in it }) },
+        )
     }
 
     // the clipboard runs in memory since its file did not open: the file's, not none
@@ -231,10 +262,11 @@ class BackupFavoritesTest {
     @Test
     @Uat("PR-70")
     fun theFavouritesKeptAtARestoreNeverGoInABackupNorComeFromOne() {
+        phoneStorage()
         val old = install("old")
         File(old.dataBases.apply { mkdirs() }, "favorites-to-merge.json").writeText("[]")
         File(old.dataBases, "favorites-to-merge.json.tmp").writeText("[]")
-        val names = ZipInputStream(ByteArrayOutputStream().also { oldBackup(it, old) }.toByteArray().inputStream())
+        val names = ZipInputStream(ByteArrayOutputStream().also { PortableBackup.export({ it }, 0, null, emptyList(), old, emptyList()) }.toByteArray().inputStream())
             .use { zip -> generateSequence { zip.nextEntry }.map { it.name }.toList() }
         val phone = install("phone")
         UserDataManager.import(

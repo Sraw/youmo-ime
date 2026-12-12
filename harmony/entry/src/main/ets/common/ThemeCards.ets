@@ -58,3 +58,9 @@ export function cardsOf(own: ThemePacks, ownDir: string, builtIn: ThemePacks, bu
     THEMES.map((t: BuiltinTheme) => new ThemeCard(t.name, t.label, t.light, t.dark, '', '', '', 0)),
     packs.map((t: ThemePack) => card(t, builtInDir, '')));
 }
+
+/** A theme's file name to save it as, from its label: what no file name may hold made _. */
+export function themeExportName(name: string): string {
+  const safe = name.replace(/[\/\\:]/g, '_').trim().replace(/^\.+|\.+$/g, '');
+  return `${safe.length > 0 ? safe : 'theme'}.theme`;
+}

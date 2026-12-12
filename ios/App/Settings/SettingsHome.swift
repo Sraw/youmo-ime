@@ -245,7 +245,7 @@ struct SettingsPage: View {
             Picker(selection: Binding(get: { number(item.id) }, set: { put(item.id, .int(number: $0)) })) {
                 ForEach(levels, id: \.number) { Text($0.name).tag($0.number) }
                 if !levels.contains(where: { $0.number == number(item.id) }) {
-                    Text("\(number(item.id)) ms").tag(number(item.id))
+                    Text("\(number(item.id))").tag(number(item.id))
                 }
             } label: { label }
         case .plain(let names):

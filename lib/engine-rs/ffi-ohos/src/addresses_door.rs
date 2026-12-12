@@ -86,11 +86,8 @@ impl AddressStrip {
         url: Option<String>,
         remember: bool,
     ) -> bool {
-        let given = AddressLists::default();
-        let lists = AddressLists {
-            email: email.map_or(given.email, |e| AddressLists::parse(&e, "").email),
-            url: url.map_or(given.url, |u| AddressLists::parse("", &u).url),
-        };
+        let stored = crate::address_lists_door::address_suffixes(email, url);
+        let lists = AddressLists { email: stored.email, url: stored.url };
         self.0.start(&name, field_of(&field), read(around), learns, lists, remember).is_ok()
     }
 
@@ -112,7 +109,7 @@ impl AddressStrip {
     }
 
     /// Whether the field is an address's, to be read as the cursor moves.
-    #[napi(getter)]
+    #[napi(getter, catch_unwind)]
     pub fn reads(&self) -> bool {
         self.0.field().is_some()
     }

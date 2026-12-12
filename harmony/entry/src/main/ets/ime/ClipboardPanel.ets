@@ -10,7 +10,7 @@ import {
 } from 'libyoumo_ohos.so';
 import { util } from '@kit.ArkTS';
 import { ClipRecord, clipText, ClipTake, notWhole } from '../common/ClipTake';
-import { Copied } from '../common/ClipRead';
+import { copiedAt, Copied } from '../common/ClipRead';
 import { pasteboardGranted } from '../common/PasteboardGrant';
 import { CLIP_LINES, FAVORITED, FAVORITES_EMPTY, MAX_CONTENT, UNFAVORITED } from '../common/QuickPhrases';
 import { linesOf } from '../common/Lines';
@@ -58,6 +58,8 @@ class ClipboardState {
   // the bar's clip held long: the panel opens on its 切词
   private splitNext: SplitNext | undefined = undefined;
   private search: ClipSearch | undefined = undefined;
+  // the search asked last: an answer to an earlier one (letters typed since, the search ended) is not shown
+  private searches: number = 0;
   private pasted: number[] = [];
   private readonly taking: ClipTake = new ClipTake({
     read: () => pasteboardText(),
@@ -254,9 +256,25 @@ class ClipboardState {
     this.type('');
   }
 
+  // off the UI thread: a long history's search would hold up the keys
   type(typed: string): void {
     this.typed = typed;
-    this.hits = typed.length === 0 ? [] : this.search?.find(typed, HIT_BEFORE, HIT_CHARS) ?? [];
+    const n = ++this.searches;
+    const search = this.search;
+    if (typed.length === 0 || search === undefined) {
+      this.hits = [];
+      return;
+    }
+    search.findLater(typed, HIT_BEFORE, HIT_CHARS).then((hits: ClipHit[]) => {
+      if (n === this.searches) {
+        this.hits = hits;
+      }
+    }).catch((e: Error) => {
+      hilog.warn(DOMAIN, TAG, 'clip search: %{public}s', e.message);
+      if (n === this.searches) {
+        this.hits = [];
+      }
+    });
   }
 
   private startSplit(id: number): void {
@@ -307,20 +325,31 @@ class ClipboardState {
 }
 
 const CLEAR_URLS = 'clearurls_rules.json';
-let clearRules: string | undefined = undefined;
+// the door keeps the rules it is first given for the process: they are read and passed but once
+let rulesGiven = false;
 
 // what is pasted stays as copied; 最近 keeps it without a link's tracking
 export function cleaned(text: string): string {
-  if (clearRules === undefined) {
-    try {
-      const bytes = Typing.resourcesOf()?.getRawFileContentSync(CLEAR_URLS);
-      clearRules = bytes === undefined ? undefined : util.TextDecoder.create('utf-8').decodeToString(bytes);
-    } catch (e) {
-      hilog.warn(DOMAIN, TAG, 'no link rules: %{public}s', (e as Error).message);
-      clearRules = '';
-    }
+  // only a text that starts with a link is cleaned
+  if (!/^https?:\/\//i.test(text)) {
+    return text;
   }
-  return clearUrls(text, clearRules ?? '');
+  if (rulesGiven) {
+    return clearUrls(text, '');
+  }
+  let rules: string | undefined = undefined;
+  try {
+    const bytes = Typing.resourcesOf()?.getRawFileContentSync(CLEAR_URLS);
+    rules = bytes === undefined ? undefined : util.TextDecoder.create('utf-8').decodeToString(bytes);
+  } catch (e) {
+    // tried again at the next link
+    hilog.warn(DOMAIN, TAG, 'no link rules: %{public}s', (e as Error).message);
+  }
+  if (rules === undefined || rules.length === 0) {
+    return text;
+  }
+  rulesGiven = true;
+  return clearUrls(text, rules);
 }
 
 async function pasteboardText(): Promise<string | undefined> {
@@ -331,7 +360,8 @@ async function pasteboardText(): Promise<string | undefined> {
 export async function pasteboardCopied(): Promise<Copied> {
   try {
     const data = await pasteboard.getSystemPasteboard().getData();
-    const at = copiedAt(data.getProperty().timestamp);
+    const at = copiedAt(data.getProperty().timestamp, Date.now(), systemDateTime.getUptime(systemDateTime.TimeType.ACTIVE, true),
+      systemDateTime.getUptime(systemDateTime.TimeType.STARTUP, false));
     const records: ClipRecord[] = [];
     for (let i = 0; i < data.getRecordCount(); i++) {
       const r = data.getRecord(i);
@@ -347,20 +377,6 @@ export async function pasteboardCopied(): Promise<Copied> {
     hilog.error(DOMAIN, TAG, 'pasteboard: %{public}d', (e as BusinessError).code);
     return {};
   }
-}
-
-// a year of ms: how far from now a wall-clock time may be
-const WALL_MS = 365 * 24 * 3600 * 1000;
-
-// PasteDataProperty.timestamp as wall-clock ms: ns since boot less the time asleep (the emulator's was 80 s short of the
-// time since boot with it), a wall-clock ms one taken as it is; undefined where it is neither
-function copiedAt(timestamp: number): number | undefined {
-  const now = Date.now();
-  const bootNs = systemDateTime.getUptime(systemDateTime.TimeType.ACTIVE, true);
-  if (Math.abs(timestamp - now) < WALL_MS) {
-    return timestamp;
-  }
-  return timestamp > 0 && timestamp <= bootNs ? now - (bootNs - timestamp) / 1e6 : undefined;
 }
 
 // the keyboard takes in what is copied (ClipWatch)
@@ -445,10 +461,13 @@ export struct ClipboardBar {
               this.s.asking = true;
             }
           })
-          this.button('停留', 'clip-lock', () => this.s.locked, () => {
-            this.s.locked = !this.s.locked;
-            Typing.tell(this.s.locked ? '粘贴后停留' : '粘贴后回到键盘');
-          })
+          // with 粘贴后回到键盘 off a paste stays anyway
+          if (Typing.settingsNow().clipboardReturn) {
+            this.button('停留', 'clip-lock', () => this.s.locked, () => {
+              this.s.locked = !this.s.locked;
+              Typing.tell(this.s.locked ? '粘贴后停留' : '粘贴后回到键盘');
+            })
+          }
           // the system draws it and reads nothing where its look is not plain to see: no opacity, nothing over it
           PasteButton({ text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
             .fontSize(14)

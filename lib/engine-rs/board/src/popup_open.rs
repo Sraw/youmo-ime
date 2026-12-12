@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! A long press's keys or a finger's menu, laid out and followed by [popup_focus](crate::popup_focus) and [popup_layout](crate::popup_layout). All in px of the page.
 
 use crate::notice_place::Frame;

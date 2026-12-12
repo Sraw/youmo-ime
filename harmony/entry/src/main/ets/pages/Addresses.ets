@@ -95,16 +95,29 @@ struct AddressesPage {
     return this.editing === 'email' ? this.email : this.url;
   }
 
+  // settings not read show the default lists: written, they would take the user's place
+  private put(key: string, value: string | boolean): boolean {
+    if (this.store === undefined || !this.s.appOk) {
+      this.getUIContext().getPromptAction().showToast({ message: '没能读出设置，这次没保存，稍后再试' });
+      return false;
+    }
+    this.store.put(key, value).catch((e: Error) => {
+      this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
+    });
+    return true;
+  }
+
   // saved as each change is made, as Android's
-  private save(list: string[]): void {
+  private save(list: string[]): boolean {
+    if (!this.put(this.editing === 'email' ? EMAIL_KEY : URL_KEY, list.join('\n'))) {
+      return false;
+    }
     if (this.editing === 'email') {
       this.email = list;
     } else {
       this.url = list;
     }
-    this.store?.put(this.editing === 'email' ? EMAIL_KEY : URL_KEY, list.join('\n')).catch((e: Error) => {
-      this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
-    });
+    return true;
   }
 
   private add(): void {
@@ -114,7 +127,9 @@ struct AddressesPage {
       this.refused = true;
       return;
     }
-    this.save(this.list().concat([entry]));
+    if (!this.save(this.list().concat([entry]))) {
+      return;
+    }
     this.typed = '';
     this.refused = false;
   }
@@ -177,6 +192,9 @@ struct AddressesPage {
         Text('网址和邮箱').fontSize(24).fontWeight(FontWeight.Bold)
         Text('按列表的顺序显示在候选栏，用得多的排前面。在列表里向左滑动一项删掉，拖动一项调顺序').fontSize(13).fontColor(GREY)
           .margin({ top: 8, bottom: 8 })
+        if (!this.s.appOk) {
+          Text('没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。').fontSize(13).fontColor(RED)
+        }
         this.row('邮箱后缀', () => this.email.map((e: string) => EMAIL_MARK + e).join('  '), 'addresses-email', () => this.open('email'))
         this.row('网址后缀', () => this.url.join('  '), 'addresses-url', () => this.open('url'))
         Row() {
@@ -188,9 +206,11 @@ struct AddressesPage {
           .alignItems(HorizontalAlign.Start)
           .layoutWeight(1)
           Toggle({ type: ToggleType.Switch, isOn: this.s.rememberAddresses })
+            .enabled(this.s.appOk)
             .onChange((on: boolean) => {
-              this.s.rememberAddresses = on;
-              this.store?.put(REMEMBER_KEY, on);
+              if (this.put(REMEMBER_KEY, on)) {
+                this.s.rememberAddresses = on;
+              }
             })
             .id('addresses-remember')
         }
@@ -235,9 +255,10 @@ struct AddressesPage {
             Text(this.shown(e)).fontSize(17).width('100%').padding({ top: 14, bottom: 14 })
           }
           .padding({ left: 16, right: 16 })
-          .swipeAction({ end: this.deleteButton(i) })
+          .swipeAction({ end: this.deleteButton(e, i) })
           .id(`addresses-item-${i}`)
-        }, (e: string) => `${this.editing}:${e}`)
+        // the place in the key: an item kept across a delete or a drag would keep its old place in its ids
+        }, (e: string, i: number) => `${this.editing}:${i}:${e}`)
       }
       .layoutWeight(1)
       .divider({ strokeWidth: 1, color: LINE, startMargin: 16, endMargin: 16 })
@@ -277,12 +298,10 @@ struct AddressesPage {
   }
 
   @Builder
-  deleteButton(i: number) {
+  deleteButton(e: string, i: number) {
     Text('删除').fontSize(15).fontColor(Color.White).backgroundColor(RED).height('100%').padding({ left: 16, right: 16 })
       .onClick(() => {
-        const list = this.list().slice();
-        list.splice(i, 1);
-        this.save(list);
+        this.save(this.list().filter((x: string) => x !== e));
       })
       .id(`addresses-delete-${i}`)
   }
@@ -293,10 +312,16 @@ struct AddressesPage {
   }
 
   build() {
-    if (this.editing.length > 0) {
-      this.suffixes()
-    } else {
-      this.page()
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+    Stack({ alignContent: Alignment.TopStart }) {
+      if (this.editing.length > 0) {
+        this.suffixes()
+      } else {
+        this.page()
+      }
     }
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('sys.color.background_primary'))
   }
 }

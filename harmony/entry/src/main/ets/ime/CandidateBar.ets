@@ -115,7 +115,11 @@ export class CandidateState {
         return text.length === 0 ? 0 : measure(text, px, own.weight, own.font);
       };
       const readings = shown.readings.slice();
-      this.readings = new ReadingRoom(px, this.text.reading, PANEL_ROOM.bar, PANEL_ROOM.density);
+      // a new one only when it differs: each cell reads it, and a new object redraws them all at each key
+      const r = this.readings;
+      if (r.px !== px || r.style !== this.text.reading || r.barPx !== PANEL_ROOM.bar || r.density !== PANEL_ROOM.density) {
+        this.readings = new ReadingRoom(px, this.text.reading, PANEL_ROOM.bar, PANEL_ROOM.density);
+      }
       const pieces: ReadPiece[][] = words.map((w: string, i: number): ReadPiece[] => {
         const own = i === shown.lead ? look.first : look.plain;
         return (readings[i] ?? []).every((r: string) => r.length === 0) ? [] :

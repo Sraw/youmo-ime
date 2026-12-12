@@ -25,8 +25,9 @@ pub fn null() -> String {
     "null".into()
 }
 
+// NaN and the infinities have no JSON: null, so JSON.parse never throws on a door's answer
 pub fn num(v: Option<f64>) -> String {
-    v.map_or_else(null, |v| v.to_string())
+    v.filter(|v| v.is_finite()).map_or_else(null, |v| v.to_string())
 }
 
 pub fn color(c: Option<Argb>) -> String {
@@ -52,4 +53,16 @@ pub fn map(m: &[(String, String)]) -> String {
 
 pub fn problems(list_: &[Problem]) -> String {
     list(list_.iter().map(|p| obj([("line", p.line.to_string()), ("message", text(&p.message))])))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_text_escapes_what_json_cannot_hold_and_a_number_is_always_json() {
+        assert_eq!(text("a\"b\\c\n\u{1}é"), r#""a\"b\\c\u000a\u0001é""#);
+        assert_eq!(num(Some(1.5)), "1.5");
+        assert_eq!([num(Some(f64::NAN)), num(Some(f64::INFINITY)), num(None)], ["null", "null", "null"]);
+    }
 }

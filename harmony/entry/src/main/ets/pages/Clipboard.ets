@@ -4,6 +4,7 @@ import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { preferences } from '@kit.ArkData';
 import { Clips } from 'libyoumo_ohos.so';
+import { CLIP_ON_AT } from '../common/ClipRead';
 import { PanelAsk, recentKeeps, TopPage } from '../common/QuickPhrases';
 import { CLIPBOARD_DIR } from '../common/RestoreFiles';
 import { Restores } from '../common/Restores';
@@ -101,9 +102,23 @@ struct ClipboardPage {
 
   private ask(again: boolean): void {
     askPasteboard(this.context(), again).then((asked: PasteboardAsked) => {
+      if (asked === 'granted' && !this.granted) {
+        this.noteOn();
+      }
       this.undeclared = asked === 'undeclared';
       this.granted = asked === 'granted';
     }).catch((e: Error) => hilog.error(DOMAIN, TAG, 'pasteboard ask: %{public}s', e.message));
+  }
+
+  // a copy made before, while the keyboard was down, is not taken in by it (ClipRead): Android heard nothing of it
+  private noteOn(): void {
+    const at = Date.now();
+    const store = this.store;
+    if (store === undefined) {
+      return;
+    }
+    store.migrate().then(() => store.dataFiles.write(CLIP_ON_AT, String(at)))
+      .catch((e: Error) => hilog.error(DOMAIN, TAG, 'clipboard on: %{public}s', e.message));
   }
 
   private edit(id: number | undefined, text: string): void {
@@ -117,6 +132,7 @@ struct ClipboardPage {
   private save(): void {
     const clips = this.clips;
     if (clips === undefined) {
+      this.error = '没存下：剪贴板还没读出';
       return;
     }
     // by what the settings are now: adding by an older limit would delete what a newer one keeps
@@ -140,7 +156,11 @@ struct ClipboardPage {
   private setLimit(): void {
     const limit = this.limit.length === 0 ? CLIPBOARD_UNLIMITED : Math.min(Number(this.limit), CLIPBOARD_UNLIMITED);
     const clips = this.clips;
-    if (clips === undefined || limit === this.s.clipboardLimit || !Number.isInteger(limit)) {
+    if (limit === this.s.clipboardLimit || !Number.isInteger(limit)) {
+      return;
+    }
+    if (clips === undefined) {
+      this.toast('没能设定：剪贴板还没读出');
       return;
     }
     const set = (): void => {
@@ -174,8 +194,13 @@ struct ClipboardPage {
       message: '删除剪贴板的全部内容，收藏也在内？删了不能恢复。',
       primaryButton: { value: '取消', action: () => {} },
       secondaryButton: { value: '全部清空', action: () => {
+        const clips = this.clips;
+        if (clips === undefined) {
+          this.toast('没能清空：剪贴板还没读出');
+          return;
+        }
         try {
-          this.clips?.clear(Date.now());
+          clips.clear(Date.now());
           this.toast('已清空');
           new Restores(this.getUIContext().getHostContext() as common.Context).dropUndo()
             .catch((e: Error) => hilog.error(0x5970, 'youmo', 'undo not dropped: %{public}s', e.message));
@@ -229,8 +254,11 @@ struct ClipboardPage {
         .onChange((now: boolean) => {
           if (now !== on()) {
             this.put(key, now);
-            if (now && key === CLIPBOARD_ON && !this.granted) {
-              this.ask(true);
+            if (now && key === CLIPBOARD_ON) {
+              this.noteOn();
+              if (!this.granted) {
+                this.ask(true);
+              }
             }
           }
         })
@@ -280,10 +308,10 @@ struct ClipboardPage {
               .borderRadius(6)
               .id('clipboard-no-group')
           }
-          this.switchRow('记录剪贴板历史', '键盘弹出、你正在输入时，读取并记下复制的内容；键盘收起时不读。在密码框里读到的当作密码：不记，提示显示成圆点',
+          this.switchRow('记录剪贴板历史', '键盘弹出、你正在输入时，读取并记下复制的内容；键盘收起时不读。',
             CLIPBOARD_ON, () => this.s.clipboardOn)
           if (this.s.clipboardOn && !this.granted) {
-            Text(this.undeclared ? '这个安装包不能申请读取剪贴板：只记下在键盘的剪贴板面板里点「粘贴」的那一条（密码框里粘贴的不记）。' :
+            Text(this.undeclared ? '这个安装包不能申请读取剪贴板：只记下在键盘的剪贴板面板里点「粘贴」的那一条。' :
               '还没允许读取剪贴板：现在只记下在键盘的剪贴板面板里点「粘贴」的那一条。点这里允许。')
               .fontSize(13)
               .fontColor('#9A6700')
@@ -343,5 +371,7 @@ struct ClipboardPage {
     .align(Alignment.Top)
     .width('100%')
     .height('100%')
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+    .backgroundColor($r('sys.color.background_primary'))
   }
 }

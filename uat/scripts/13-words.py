@@ -1052,3 +1052,5 @@ def wd66(d):
     return f"菜单 {[t for t in menu if len(t) < 6][:6]}；说明 {hint}"
 case("WD-71", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testBaseDictionaries")(lambda d: None)
 case("WD-75", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testImportTargets")(lambda d: None)
+case("WD-76", platforms="ios,harmony", needs="manual:iOS、鸿蒙只记住了邮箱地址时导出给出文件；有没有内容由 learn_backup.rs 的 an_address_book_is_the_users_but_not_an_empty_one 断言")(lambda d: None)
+case("WD-77", platforms="ios", needs="manual:iOS 清空学到的也清掉符号最近；SymbolPanelTests testAListWrittenFromBeforeTheAppClearedItIsNone")(lambda d: None)

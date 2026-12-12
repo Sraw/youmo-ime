@@ -30,6 +30,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.input.learning.clearAndTell
+import org.fcitx.fcitx5.android.input.learning.clearedAny
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
@@ -233,8 +234,9 @@ class UserWordsFragment : PaddingPreferenceFragment() {
             // works locked too (the record in memory then): only the disk can fail
             // not on disk (locked since boot) is not now, as ⋯'s 清掉最近 says it (PanelActions)
             val notNow = engineMissing(ctx) ?: R.string.learning_not_now
-            ctx.toast(viewModel.fcitx.runOnReady { clearAndTell(LearningOp.ClearLearned(all), notNow) })
-            Restores.dropUndo(ctx.applicationContext)
+            val said = viewModel.fcitx.runOnReady { clearAndTell(LearningOp.ClearLearned(all), notNow) }
+            ctx.toast(said)
+            if (clearedAny(said)) Restores.dropUndo(ctx.applicationContext)
             refreshCounts()
         }
     }

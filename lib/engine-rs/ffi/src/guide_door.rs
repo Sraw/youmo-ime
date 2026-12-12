@@ -19,7 +19,8 @@ pub struct RsGuideState {
     pub guide_step: String,
 }
 
-/// A `GuidePage` then those standing in for it, in order (a record cannot hold itself); never empty.
+/// A `GuidePage` then those standing in for it, in order (a record cannot hold itself); never empty, [ids] and
+/// [features] pairs, as [rs_page] writes them and the platforms give back what it wrote.
 #[derive(Clone, Debug, uniffi::Record)]
 pub struct RsGuidePage {
     pub ids: Vec<String>,

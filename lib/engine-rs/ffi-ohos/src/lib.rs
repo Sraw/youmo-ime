@@ -54,7 +54,8 @@ pub mod clears;
 mod clip_door;
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod device_door;
-#[cfg(target_env = "ohos")]
+#[cfg(any(target_env = "ohos", test))]
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod dictionaries_door;
 pub mod editing;
 #[cfg(target_env = "ohos")]
@@ -77,6 +78,10 @@ mod kept_door;
 mod key_resolving;
 #[cfg(target_env = "ohos")]
 mod key_resolving_door;
+#[cfg(any(target_env = "ohos", test))]
+mod layout_page;
+#[cfg(target_env = "ohos")]
+mod layout_page_door;
 pub mod layouts;
 #[cfg(target_env = "ohos")]
 mod ohos;

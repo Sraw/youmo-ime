@@ -8,11 +8,12 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { builtInLayout, LayoutCell, readLayout, SceneLayout, SceneTheme, ThemeLayouts, ThemeOpened, ThemePacks } from 'libyoumo_ohos.so';
 import { unpackBuiltIns } from '../common/BuiltInThemes';
 import { BUILT_IN_DIR, THEMES_DIR, USER } from '../common/DrawnTheme';
-import { layoutExportName, layoutFile, LayoutEntry, layoutsIn, LAYOUTS_GEN } from '../common/Layouts';
+import { layoutFile, LayoutEntry, layoutsIn, LAYOUTS_GEN } from '../common/Layouts';
 import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
-import { cardsOf, ThemeCard } from '../common/ThemeCards';
+import { cardsOf, ThemeCard, themeExportName } from '../common/ThemeCards';
 import { ThemeTasks } from '../common/ThemeImports';
 import { themeDraws } from '../common/ThemeTrial';
+import { openWeb } from '../common/WebLinks';
 import { nextId } from '../common/WordFiles';
 import { LayoutPreview, LayoutThumbnail } from '../ime/scene/LayoutPreview';
 import { IconData, NoAssets, PaintAssets } from '../ime/scene/ScenePainter';
@@ -271,7 +272,7 @@ struct ThemesPage {
     if (what === 0) {
       await this.importFile();
     } else if (what === 1) {
-      this.context().openLink(MAKER).catch((e: Error) => this.toast(e.message));
+      openWeb(this.getUIContext(), MAKER);
     }
   }
 
@@ -406,9 +407,9 @@ struct ThemesPage {
 
   private async export(c: ThemeCard): Promise<void> {
     const made = `${this.context().cacheDir}/theme-export.theme`;
-    await ThemeTasks.export(c.dir, made);
     try {
-      const name = layoutExportName(c.label).replace(/\.layout$/, '.theme');
+      await ThemeTasks.export(c.dir, made);
+      const name = themeExportName(c.label);
       const uris = await new picker.DocumentViewPicker(this.context()).save({ newFileNames: [name] });
       if (uris.length === 0) {
         return;
@@ -421,7 +422,12 @@ struct ThemesPage {
       }
       this.toast('已导出');
     } finally {
-      fileIo.unlinkSync(made);
+      // a half-made one too; none made is no failure of the export's
+      try {
+        fileIo.unlinkSync(made);
+      } catch (e) {
+        hilog.warn(DOMAIN, TAG, 'theme export copy: %{public}s', (e as Error).message);
+      }
     }
   }
 
@@ -572,5 +578,7 @@ struct ThemesPage {
     }
     .width('100%')
     .height('100%')
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+    .backgroundColor($r('sys.color.background_primary'))
   }
 }

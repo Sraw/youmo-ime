@@ -121,7 +121,8 @@ fn pattern(p: &str) -> Result<Regex, regex::Error> {
     RegexBuilder::new(&java(p)).case_insensitive(true).build()
 }
 
-fn is_url(s: &str) -> bool {
+/// Whether [s] starts with a link: only such a text is cleaned.
+pub fn is_url(s: &str) -> bool {
     let b = s.as_bytes();
     let starts = |p: &[u8]| b.len() >= p.len() && b[..p.len()].eq_ignore_ascii_case(p);
     starts(b"http://") || starts(b"https://")

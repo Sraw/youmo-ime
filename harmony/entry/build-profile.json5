@@ -14,8 +14,9 @@
     {
       "name": "release",
       "arkOptions": {
+        // not obfuscated: the source is public, and renaming would need keep rules checked against the Rust library's N-API names
         "obfuscation": {
-          "ruleOptions": { "enable": false, "files": ["./obfuscation-rules.txt"] }
+          "ruleOptions": { "enable": false }
         }
       }
     }

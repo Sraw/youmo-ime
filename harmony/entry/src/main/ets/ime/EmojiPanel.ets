@@ -7,7 +7,7 @@ import { util } from '@kit.ArkTS';
 import { systemDateTime } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { EmojiBook, EmojiGroup, emojiInTone, EmojiQuery, emojiTones, QueryOutcome, ScenePickerLook } from 'libyoumo_ohos.so';
-import { EMOJI_CATEGORIES, EmojiCategory, EMOTICONS, PanelRow, rowsOf, startOf } from './EmojiData';
+import { choiceUnder, EMOJI_CATEGORIES, EmojiCategory, EMOTICONS, PanelRow, rowsOf, startOf } from './EmojiData';
 import { css } from './scene/ScenePainter';
 import { EMOJI_TYPE, EMOTICON_TYPE, prefsOf, SymbolStore } from './Symbols';
 import { Typing } from './Typing';
@@ -69,6 +69,8 @@ export class EmojiState {
   // a long press's choices over the panel, and the one under the finger
   @Trace held: string[] = [];
   @Trace focus: number = 0;
+  // each choice's middle as laid out, vp of the window: the one nearest the finger is the one under it
+  spots: number[][] = [];
   tabs: EmojiCategory[] = [];
   columns: number = EMOJI_COLUMNS;
   readonly scroller: ListScroller = new ListScroller();
@@ -77,6 +79,10 @@ export class EmojiState {
   private book: EmojiBook | undefined = undefined;
   private lists: string[][] = [];
   private tone: number = -1;
+  // the book's tabs and lists in the tone they were made for: the same at each opening till the tone changes
+  private emojiTabs: EmojiCategory[] = [];
+  private emojiLists: string[][] = [];
+  private listsTone: number = -1;
   private readonly shows: EmojiShows = new EmojiShows();
   private readonly query: EmojiQuery = new EmojiQuery();
   private readonly recent: Map<string, SymbolStore> = new Map();
@@ -132,18 +138,30 @@ export class EmojiState {
     } else {
       this.columns = EMOJI_COLUMNS;
       this.tone = tone;
-      const groups = (this.bookOf()?.groups() ?? []).filter((g: EmojiGroup) => EMOJI_CATEGORIES.some((c: EmojiCategory) => c.id === g.id));
-      this.tabs = [EMOJI_CATEGORIES[0]].concat(groups.map((g: EmojiGroup) => EMOJI_CATEGORIES.find((c: EmojiCategory) => c.id === g.id) as EmojiCategory));
-      const started = systemDateTime.getUptime(systemDateTime.TimeType.STARTUP, true);
-      const all = groups.reduce((l: string[], g: EmojiGroup) => l.concat(g.emoji), []);
-      this.shows.learn(tone === 0 ? all : all.concat(all.map((e: string) => emojiInTone(e, tone))));
-      hilog.info(0x5970, 'youmo', 'emoji: %{public}d of %{public}d drawn, told in %{public}s ms',
-        all.filter((e: string) => this.shown(e)).length, all.length,
-        ((systemDateTime.getUptime(systemDateTime.TimeType.STARTUP, true) - started) / 1e6).toFixed(0));
-      this.lists = groups.map((g: EmojiGroup) => g.emoji.filter((e: string) => this.shown(e)).map((e: string) => this.inTone(e)));
+      this.emojiOf(tone);
+      this.tabs = this.emojiTabs;
+      this.lists = this.emojiLists;
     }
     this.rebuild();
     this.show(Math.min(1, this.tabs.length - 1));
+  }
+
+  // the whole book across to the library, and a tone's each emoji twice: once per tone
+  private emojiOf(tone: number): void {
+    if (tone === this.listsTone && this.emojiLists.length > 0) {
+      return;
+    }
+    const groups = (this.bookOf()?.groups() ?? []).filter((g: EmojiGroup) => EMOJI_CATEGORIES.some((c: EmojiCategory) => c.id === g.id));
+    const tabs = [EMOJI_CATEGORIES[0]].concat(groups.map((g: EmojiGroup) => EMOJI_CATEGORIES.find((c: EmojiCategory) => c.id === g.id) as EmojiCategory));
+    const started = systemDateTime.getUptime(systemDateTime.TimeType.STARTUP, true);
+    const all = groups.reduce((l: string[], g: EmojiGroup) => l.concat(g.emoji), []);
+    this.shows.learn(tone === 0 ? all : all.concat(all.map((e: string) => emojiInTone(e, tone))));
+    hilog.info(0x5970, 'youmo', 'emoji: %{public}d of %{public}d drawn, told in %{public}s ms',
+      all.filter((e: string) => this.shown(e)).length, all.length,
+      ((systemDateTime.getUptime(systemDateTime.TimeType.STARTUP, true) - started) / 1e6).toFixed(0));
+    this.emojiLists = groups.map((g: EmojiGroup) => g.emoji.filter((e: string) => this.shown(e)).map((e: string) => this.inTone(e)));
+    this.emojiTabs = tabs;
+    this.listsTone = tone;
   }
 
   close(): void {
@@ -179,6 +197,7 @@ export class EmojiState {
     }
     const plain = this.tone === 0 ? text : emojiInTone(text, 0);
     this.focus = 0;
+    this.spots = [];
     this.held = emojiTones(plain, this.tone).filter((e: string) => this.shown(e));
   }
 
@@ -247,6 +266,7 @@ export struct Choices {
   @Param items: string[] = [];
   @Param focus: number = -1;
   @Param done: (text?: string) => void = () => {};
+  @Param placed: (i: number, area: Area) => void = () => {};
 
   build() {
     Stack() {
@@ -261,6 +281,7 @@ export struct Choices {
             .borderRadius(8)
             .backgroundColor(i === this.focus ? colorOf(this.colors, 'genericActiveBackground') : Color.Transparent)
             .onClick(() => this.done(e))
+            .onAreaChange((_old: Area, now: Area) => this.placed(i, now))
             .id(`choice-${i}`)
         }, (e: string, i: number) => `${i}:${e}`)
       }
@@ -329,13 +350,16 @@ export struct EmojiPanel {
 
   private slide(e: TouchEvent): void {
     const x = e.touches[0]?.windowX ?? e.changedTouches[0]?.windowX ?? 0;
+    const y = e.touches[0]?.windowY ?? e.changedTouches[0]?.windowY ?? 0;
     if (e.type === TouchType.Down) {
       this.downX = x;
       this.slid = false;
     } else if (e.type === TouchType.Move && this.s.held.length > 0) {
-      const dx = Math.abs(x - this.downX);
-      this.slid = this.slid || dx > SLOP;
-      this.s.focus = Math.min(this.s.held.length - 1, Math.floor(dx / RESULT_WIDTH));
+      const dx = x - this.downX;
+      this.slid = this.slid || Math.abs(dx) > SLOP;
+      // the choices are centred and wrap, not laid from the finger: the one under it, once they are laid out
+      const under = choiceUnder(this.s.spots, this.s.held.length, x, y);
+      this.s.focus = under >= 0 ? under : Math.max(0, Math.min(this.s.held.length - 1, Math.floor(dx / RESULT_WIDTH)));
     } else if (e.type === TouchType.Up && this.slid && this.s.held.length > 0) {
       this.s.pick(this.s.held[this.s.focus]);
     }
@@ -425,7 +449,13 @@ export struct EmojiPanel {
         .accessibilityLevel(this.s.held.length > 0 ? 'no-hide-descendants' : 'auto')
         .id('emoji-list')
         if (this.s.held.length > 0) {
-          Choices({ colors: this.colors, items: this.s.held, focus: this.s.focus, done: (e?: string) => this.s.chosen(e) })
+          Choices({
+            colors: this.colors, items: this.s.held, focus: this.s.focus, done: (e?: string) => this.s.chosen(e),
+            placed: (i: number, area: Area) => {
+              this.s.spots[i] = [Number(area.globalPosition.x) + Number(area.width) / 2,
+                Number(area.globalPosition.y) + Number(area.height) / 2];
+            }
+          })
         }
       }
     }

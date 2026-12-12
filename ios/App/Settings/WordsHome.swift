@@ -70,6 +70,8 @@ struct WordsHome: View {
         }
         .navigationTitle("词库与短语")
         .navigationBarTitleDisplayMode(.inline)
+        // the page is made with the home page, before a visit here changed them: read again at each showing
+        .onAppear { habits = Shared.useHabits; backups = Shared.autoBackup }
         .sheet(isPresented: $clearing) { ClearLearned { cleared = $0 } }
     }
 }

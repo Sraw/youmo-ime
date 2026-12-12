@@ -18,6 +18,8 @@ export default class YoumoIme extends InputMethodExtensionAbility {
   private environment: number = -1;
   // a turn, a fold or a tablet's window changes the screen's width under the panel
   private readonly displayChanged = (): void => HARDWARE.fixed() ? STYLE.settleNow() : undefined;
+  // listened to on a foldable: a fold or unfold is told by these too, and the keyboard is laid out again for either
+  private folds: boolean = false;
 
   onCreate(want: Want): void {
     // the extension's own sandbox: the app's files are out of its sight but for the data group's
@@ -58,6 +60,11 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     this.makePanel(ability);
     try {
       display.on('change', this.displayChanged);
+      if (display.isFoldable()) {
+        display.on('foldStatusChange', this.displayChanged);
+        display.on('foldDisplayModeChange', this.displayChanged);
+        this.folds = true;
+      }
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'display: %{public}s', JSON.stringify(e));
     }
@@ -69,6 +76,10 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     }
     try {
       display.off('change', this.displayChanged);
+      if (this.folds) {
+        display.off('foldStatusChange', this.displayChanged);
+        display.off('foldDisplayModeChange', this.displayChanged);
+      }
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'display: %{public}s', JSON.stringify(e));
     }

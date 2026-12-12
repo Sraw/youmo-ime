@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! The selection the field last told and the ones the keyboard's own edits will make it tell (ime-core's `cursor/`).
 
 use std::collections::VecDeque;

@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.engine.rs.BackupSkip
 import org.fcitx.fcitx5.android.engine.rs.BackupSkipReason
 import org.fcitx.fcitx5.android.engine.rs.BackupWhy
 import org.fcitx.fcitx5.android.utils.formatDateTime
+import timber.log.Timber
 
 /** What a restore says of itself: before it, refused, and not done. */
 internal object RestoreTexts {
@@ -113,7 +114,8 @@ internal object RestoreTexts {
                 is BackupFailure.NewerFormat -> R.string.exception_portable_newer
                 is BackupFailure.Corrupt, is BackupFailure.BadPath -> R.string.exception_portable_corrupt
                 is BackupFailure.TooBig -> R.string.exception_user_data_too_big
-                is BackupFailure.TooManyEntries -> R.string.exception_user_data_too_many_entries
+                // the .youmobackup reader's limit (backup crate limits::ENTRIES), not the old zip's 100,000
+                is BackupFailure.TooManyEntries -> R.string.exception_portable_too_many_entries
                 is BackupFailure.NoRoom -> R.string.exception_user_data_no_room
                 is BackupFailure.Busy -> R.string.restore_busy
                 is BackupFailure.ReadAgain -> R.string.exception_portable_read_again
@@ -122,7 +124,8 @@ internal object RestoreTexts {
                 else -> R.string.exception_portable_io
             },
         )
-        else -> e.localizedMessage ?: e.stackTraceToString()
+        // no stack in a dialog: internal names and paths, of no use to the user
+        else -> e.localizedMessage ?: ctx.getString(R.string.exception_portable_io).also { Timber.w("restore failed: %s", e.javaClass.name) }
     }
 
     /** Why neither a restore nor an undo can be made now. */

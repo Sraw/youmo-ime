@@ -157,6 +157,8 @@ pub fn field_write(
     seen: Around,
     key: Option<String>,
 ) -> Option<Vec<FieldEdit>> {
+    // the engine never deletes a negative count: one would wrap where it is read as a length
+    let delete = delete.max(0);
     FIELD.with_borrow_mut(|f| f.reply_to(&commit, &typed, delete, &offered, &seen.context(), key.as_deref())).map(edits)
 }
 

@@ -2,7 +2,7 @@
 use youmo_board::key_slots::now_of;
 use youmo_engine::phrase::TextVariables;
 
-/// `name` as written in a text (`${year}`) and what it types at clock (yyyyMMddHHmmss, local).
+/// `name` bare (`year`, written `${year}` in a text) and what it types at clock (yyyyMMddHHmmss, local).
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 pub struct TextVariableRow {
     pub name: String,

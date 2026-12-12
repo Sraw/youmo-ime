@@ -1,7 +1,7 @@
 //! Kotlin NumberPadsTest: ⌫ top right of every pad, the pads on the nine keys' frame, the bottom rows, 返回 and its lock.
 //! Not ported: theAppsLookTintsTheLockTheAccent (the look package, which stays in Kotlin, xplat.md 1.3).
 mod common;
-use common::{forms, material_light, ok, test_data};
+use common::{assert_rows, forms, material_light, ok, test_data};
 use youmo_scene::engine::env::Env;
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::engine::measure::{FixedMeasurer, Material};
@@ -45,6 +45,10 @@ fn names() -> Vec<&'static str> {
     forms::all().into_iter().map(|f| f.0).collect()
 }
 
+fn pad_rows() -> Vec<(&'static str, &'static str)> {
+    PADS.into_iter().flat_map(|p| names().into_iter().map(move |f| (p, f))).collect()
+}
+
 // the one pad, 123's and every number field's, = right of 9
 const PADS: [&str; 1] = ["full"];
 
@@ -66,8 +70,10 @@ fn icons_of(ops: &[Op]) -> Vec<(&str, Rect)> {
 // it had there now right of 9
 #[test]
 fn backspace_is_top_right_on_every_pad_as_on_the_nine_keys() {
-    for p in PADS {
-        for form in names() {
+    assert_rows(
+        pad_rows(),
+        |(p, form)| format!("{p} {form}"),
+        |&(p, form)| {
             let s = pad(p, form);
             let back = key(&s, "backspace").bounds;
             let right = s.keys.iter().map(|k| k.bounds.right).fold(f64::MIN, f64::max);
@@ -77,26 +83,32 @@ fn backspace_is_top_right_on_every_pad_as_on_the_nine_keys() {
             let corners: Vec<&KeyNode> = s.keys.iter().filter(|k| k.id == "=" && k.bounds.left >= nine.right).collect();
             assert_eq!(1, corners.len(), "{p} {form}");
             assert_eq!(nine.top, corners[0].bounds.top, "{p} {form}: = right of 9, where ⌫ was");
-        }
-    }
+        },
+    );
 }
 
 #[test]
 fn the_nine_keys_backspace_is_in_the_top_row() {
-    for form in names() {
-        let nine = board("nine", form);
-        let back = key(&nine, "backspace").bounds;
-        let top = nine.keys.iter().map(|k| k.bounds.top).fold(f64::MAX, f64::min);
-        assert_eq!(top, back.top, "{form}: the top row");
-        assert_eq!(key(&nine, "3").bounds.top, back.top, "{form}: the row of 1 2 3");
-    }
+    assert_rows(
+        names(),
+        |form| form.to_string(),
+        |&form| {
+            let nine = board("nine", form);
+            let back = key(&nine, "backspace").bounds;
+            let top = nine.keys.iter().map(|k| k.bounds.top).fold(f64::MAX, f64::min);
+            assert_eq!(top, back.top, "{form}: the top row");
+            assert_eq!(key(&nine, "3").bounds.top, back.top, "{form}: the row of 1 2 3");
+        },
+    );
 }
 
 // a key the nine keys have a match for sits exactly on it, so going 123 and back from the nine keys moves none of them
 #[test]
 fn every_pad_sits_on_the_nine_keys_frame() {
-    for p in PADS {
-        for form in names() {
+    assert_rows(
+        pad_rows(),
+        |(p, form)| format!("{p} {form}"),
+        |&(p, form)| {
             let s = pad(p, form);
             let nine = board("nine", form);
             let ids: Vec<String> =
@@ -130,74 +142,93 @@ fn every_pad_sits_on_the_nine_keys_frame() {
                 );
             }
             near(key(&s, "9").bounds.right, key(&s, ".").bounds.right, &format!("{form}: . under 9"));
-        }
-    }
+        },
+    );
 }
 
 // 符 as the letter boards' 符 (its words, its function face: drawn the same), the way back saying 返回 as the panels' does
 #[test]
 fn the_bottom_row_starts_as_the_letter_boards_with_符_then_the_way_back() {
-    for form in names() {
-        let s = pad("full", form);
-        let nine = board("nine", form);
-        let zero = key(&s, "0").bounds.top;
-        let mut bottom: Vec<&KeyNode> = s.keys.iter().filter(|k| k.bounds.top == zero).collect();
-        bottom.sort_by(|a, b| a.bounds.left.total_cmp(&b.bounds.left));
-        let ids: Vec<&str> = bottom.iter().map(|k| k.id.as_str()).collect();
-        assert_eq!(vec!["symbols", "back", "0", ".", "enter"], ids, "{form}: the bottom row, left to right");
-        let (sym, letters) = (key(&s, "symbols"), key(&nine, "symbols"));
-        assert_eq!(letters.label, sym.label, "{form}: 符's words");
-        assert_eq!(letters.kind, sym.kind, "{form}: a function key, as the letter boards' 符");
-        let shapes =
-            |k: &KeyNode| k.ops(false).iter().filter(|o| !matches!(o, Op::Text(_))).cloned().collect::<Vec<_>>();
-        assert_eq!(shapes(letters), shapes(sym), "{form}: drawn as the nine keys' 符, in the same place");
-        // a row's labels share one size, so where 返回 is squeezed (floating) 符's word comes out a little smaller
-        let (a, b) = (texts_of(letters), texts_of(sym));
-        assert!(a.len() == 1 && b.len() == 1, "{form}");
-        assert_eq!(a[0].text, b[0].text, "{form}: 符's word");
-        assert!(b[0].size >= a[0].size * 0.9 && b[0].size <= a[0].size, "{form}: 符's word near the nine keys' size");
-        let back = key(&s, "back");
-        assert_eq!(Some(forms::block().texts.back), back.label, "{form}: 返回, the panels' word");
-        assert_eq!(key(&nine, "numbers").kind, back.kind, "{form}: a function key as the 123 it stands for");
-    }
+    assert_rows(
+        names(),
+        |form| form.to_string(),
+        |&form| {
+            let s = pad("full", form);
+            let nine = board("nine", form);
+            let zero = key(&s, "0").bounds.top;
+            let mut bottom: Vec<&KeyNode> = s.keys.iter().filter(|k| k.bounds.top == zero).collect();
+            bottom.sort_by(|a, b| a.bounds.left.total_cmp(&b.bounds.left));
+            let ids: Vec<&str> = bottom.iter().map(|k| k.id.as_str()).collect();
+            assert_eq!(vec!["symbols", "back", "0", ".", "enter"], ids, "{form}: the bottom row, left to right");
+            let (sym, letters) = (key(&s, "symbols"), key(&nine, "symbols"));
+            assert_eq!(letters.label, sym.label, "{form}: 符's words");
+            assert_eq!(letters.kind, sym.kind, "{form}: a function key, as the letter boards' 符");
+            let shapes =
+                |k: &KeyNode| k.ops(false).iter().filter(|o| !matches!(o, Op::Text(_))).cloned().collect::<Vec<_>>();
+            assert_eq!(shapes(letters), shapes(sym), "{form}: drawn as the nine keys' 符, in the same place");
+            // a row's labels share one size, so where 返回 is squeezed (floating) 符's word comes out a little smaller
+            let (a, b) = (texts_of(letters), texts_of(sym));
+            assert!(a.len() == 1 && b.len() == 1, "{form}");
+            assert_eq!(a[0].text, b[0].text, "{form}: 符's word");
+            assert!(
+                b[0].size >= a[0].size * 0.9 && b[0].size <= a[0].size,
+                "{form}: 符's word near the nine keys' size"
+            );
+            let back = key(&s, "back");
+            assert_eq!(Some(forms::block().texts.back), back.label, "{form}: 返回, the panels' word");
+            assert_eq!(key(&nine, "numbers").kind, back.kind, "{form}: a function key as the 123 it stands for");
+        },
+    );
 }
 
 #[test]
 fn the_symbol_panels_bottom_row_is_back_then_123_then_the_lock() {
-    for form in names() {
-        let s = board("symbols", form);
-        let qwerty = board("qwerty", form);
-        let mut keys: Vec<&KeyNode> = s.keys.iter().collect();
-        keys.sort_by(|a, b| a.bounds.left.total_cmp(&b.bounds.left));
-        let ids: Vec<&str> = keys.iter().map(|k| k.id.as_str()).collect();
-        assert_eq!(vec!["back", "numbers", "lock", "space", "backspace", "enter"], ids, "{form}: left to right");
-        let (n, letters) = (key(&s, "numbers"), key(&qwerty, "numbers"));
-        assert_eq!(letters.label, n.label, "{form}: 123's words");
-        assert_eq!(letters.kind, n.kind, "{form}: a function key, as the letter boards' 123");
-        assert_eq!(letters.a11y, n.a11y, "{form}: read as the letter boards' 123");
-        assert_eq!(Some(forms::block().texts.back), key(&s, "back").label, "{form}: 返回");
-    }
+    assert_rows(
+        names(),
+        |form| form.to_string(),
+        |&form| {
+            let s = board("symbols", form);
+            let qwerty = board("qwerty", form);
+            let mut keys: Vec<&KeyNode> = s.keys.iter().collect();
+            keys.sort_by(|a, b| a.bounds.left.total_cmp(&b.bounds.left));
+            let ids: Vec<&str> = keys.iter().map(|k| k.id.as_str()).collect();
+            assert_eq!(vec!["back", "numbers", "lock", "space", "backspace", "enter"], ids, "{form}: left to right");
+            let (n, letters) = (key(&s, "numbers"), key(&qwerty, "numbers"));
+            assert_eq!(letters.label, n.label, "{form}: 123's words");
+            assert_eq!(letters.kind, n.kind, "{form}: a function key, as the letter boards' 123");
+            assert_eq!(letters.a11y, n.a11y, "{form}: read as the letter boards' 123");
+            assert_eq!(Some(forms::block().texts.back), key(&s, "back").label, "{form}: 返回");
+        },
+    );
 }
 
 #[test]
 fn every_way_back_says_返回() {
-    for b in ["number", "emoji", "emoticon", "symbols"] {
-        let s = forms::scene(b, &forms::env(b, &forms::block()));
-        assert_eq!(Some(forms::block().texts.back), key(&s, "back").label, "{b}");
-    }
+    assert_rows(
+        ["number", "emoji", "emoticon", "symbols"],
+        |b| b.to_string(),
+        |&b| {
+            let s = forms::scene(b, &forms::env(b, &forms::block()));
+            assert_eq!(Some(forms::block().texts.back), key(&s, "back").label, "{b}");
+        },
+    );
     assert_eq!("返回", forms::block().texts.back, "the test's words are the app's Chinese");
 }
 
 #[test]
 fn no_place_is_blank() {
-    for form in names() {
-        let s = pad("full", form);
-        for (id, right) in [("9", "="), ("0", ".")] {
-            let d = key(&s, id).bounds;
-            let at = s.key_at(d.right + d.width() / 4.0, (d.top + d.bottom) / 2.0).map(|k| k.id.as_str());
-            assert_eq!(Some(right), at, "{form}: right of {id}");
-        }
-    }
+    assert_rows(
+        names(),
+        |form| form.to_string(),
+        |&form| {
+            let s = pad("full", form);
+            for (id, right) in [("9", "="), ("0", ".")] {
+                let d = key(&s, id).bounds;
+                let at = s.key_at(d.right + d.width() / 4.0, (d.top + d.bottom) / 2.0).map(|k| k.id.as_str());
+                assert_eq!(Some(right), at, "{form}: right of {id}");
+            }
+        },
+    );
 }
 
 // contract: the old boards are as users hold them and layout-check/number-0xx.xml the app's of that version; never
@@ -207,13 +238,18 @@ fn an_older_copy_with_the_merged_pads_conditions_is_laid_out_as_the_apps_pad() {
     let mut e = forms::env("number", &forms::block());
     e.input.pad = Some("full".into());
     let scene = |file: &str| built(&e, &ok(reader::layout(&test_data(file))), &forms::fragments());
-    for (old, app) in [
+    let rows = [
         ("../../../../../uat/fixtures/layouts/uat-number-1.0.layout", "layout-check/number-062.xml"),
         ("layout-check/number-070.xml", "number.xml"),
-    ] {
-        let placed = |s: Scene| s.keys.iter().map(|k| (k.id.clone(), k.bounds)).collect::<Vec<_>>();
-        assert_eq!(placed(scene(app)), placed(scene(old)), "{old}");
-    }
+    ];
+    assert_rows(
+        rows,
+        |(old, _)| old.to_string(),
+        |&(old, app)| {
+            let placed = |s: Scene| s.keys.iter().map(|k| (k.id.clone(), k.bounds)).collect::<Vec<_>>();
+            assert_eq!(placed(scene(app)), placed(scene(old)), "{old}");
+        },
+    );
 }
 
 // a pack's number.xml of 0.6.0, its blanks written with a look: still read, drawn nothing all the same
@@ -235,8 +271,10 @@ fn a_gaps_look_of_an_old_layout_reads_and_draws_nothing() {
 // the marks are the scroll column's, left of 1 4 7 down the top three rows; = right of 9; the lock
 #[test]
 fn the_marks_are_a_scroll_column_and_holding_返回_locks_on_every_pad() {
-    for p in PADS {
-        for form in names() {
+    assert_rows(
+        pad_rows(),
+        |(p, form)| format!("{p} {form}"),
+        |&(p, form)| {
             let s = pad(p, form);
             let sides: Vec<_> = s.slots.iter().filter(|x| x.kind == "scroll").collect();
             assert_eq!(1, sides.len(), "{form}");
@@ -252,8 +290,8 @@ fn the_marks_are_a_scroll_column_and_holding_返回_locks_on_every_pad() {
             for id in ["+", "-", "*", "/", ",", "#", "(", ")", ":"] {
                 assert!(s.keys.iter().all(|k| k.id != id), "{form}: {id} is the column's");
             }
-        }
-    }
+        },
+    );
 }
 
 fn locked(e: &Env) -> Env {
@@ -265,8 +303,10 @@ fn locked(e: &Env) -> Env {
 // locked, 返回 is in the lock's state and a small lock sits in its top right corner, its words where they were
 #[test]
 fn locked_返回_wears_a_lock_in_its_corner() {
-    for p in PADS {
-        for form in names() {
+    assert_rows(
+        pad_rows(),
+        |(p, form)| format!("{p} {form}"),
+        |&(p, form)| {
             let e = pad_env(p, form);
             let (os, ls) = (forms::scene("number", &e), forms::scene("number", &locked(&e)));
             let (open, shut) = (key(&os, "back"), key(&ls, "back"));
@@ -288,8 +328,8 @@ fn locked_返回_wears_a_lock_in_its_corner() {
             assert!(lock.width() < b.height() / 3.0, "{form}: small: {lock:?}");
             let words = |k: &KeyNode| texts_of(k).iter().map(|t| (t.x, t.baseline)).collect::<Vec<_>>();
             assert_eq!(words(open), words(shut), "{form}: 返回's words not moved");
-        }
-    }
+        },
+    );
 }
 
 // a user's 返回 with a way marked in a top corner: the lock in the other; in both, the lock over the top left's mark
@@ -298,33 +338,37 @@ fn the_lock_takes_the_top_corner_left_free() {
     let text = test_data("number.xml")
         .replace(r#"long-press="panel-lock"/>"#, r#"long-press="panel-lock" shortcut="my/back"/>"#);
     let layout = ok(reader::layout(&text));
-    for ways in [vec![], vec!["up"], vec!["up", "down"]] {
-        let mut e = locked(&forms::env("number", &forms::block()));
-        e.marks.up_at = At::TopRight;
-        e.marks.down_at = At::TopLeft;
-        for w in &ways {
-            e.marks.shortcuts.push((format!("my/back:{w}"), MarkContent::Icon("content-copy".into())));
-        }
-        let s = built(&e, &layout, &forms::fragments());
-        let back = key(&s, "back");
-        let icons = icons_of(back.ops(false));
-        let lock: Vec<Rect> = icons.iter().filter(|(n, _)| *n == "lock").map(|x| x.1).collect();
-        assert_eq!(1, lock.len(), "{ways:?}");
-        let c = back.bounds.center_x();
-        assert_eq!(
-            ways.is_empty(),
-            lock[0].center_x() > c,
-            "{ways:?}: the lock right only where nothing is: {:?}",
-            lock[0]
-        );
-        let marks: Vec<Rect> = icons.iter().filter(|(n, _)| *n == "content-copy").map(|x| x.1).collect();
-        assert_eq!(
-            usize::from(!ways.is_empty()),
-            marks.len(),
-            "{ways:?}: the top right's mark kept, the top left's given up"
-        );
-        assert!(marks.iter().all(|m| m.center_x() > c), "{ways:?}: kept at the top right: {marks:?}");
-    }
+    assert_rows(
+        [vec![], vec!["up"], vec!["up", "down"]],
+        |w| format!("marked {w:?}"),
+        |ways| {
+            let mut e = locked(&forms::env("number", &forms::block()));
+            e.marks.up_at = At::TopRight;
+            e.marks.down_at = At::TopLeft;
+            for w in ways {
+                e.marks.shortcuts.push((format!("my/back:{w}"), MarkContent::Icon("content-copy".into())));
+            }
+            let s = built(&e, &layout, &forms::fragments());
+            let back = key(&s, "back");
+            let icons = icons_of(back.ops(false));
+            let lock: Vec<Rect> = icons.iter().filter(|(n, _)| *n == "lock").map(|x| x.1).collect();
+            assert_eq!(1, lock.len(), "{ways:?}");
+            let c = back.bounds.center_x();
+            assert_eq!(
+                ways.is_empty(),
+                lock[0].center_x() > c,
+                "{ways:?}: the lock right only where nothing is: {:?}",
+                lock[0]
+            );
+            let marks: Vec<Rect> = icons.iter().filter(|(n, _)| *n == "content-copy").map(|x| x.1).collect();
+            assert_eq!(
+                usize::from(!ways.is_empty()),
+                marks.len(),
+                "{ways:?}: the top right's mark kept, the top left's given up"
+            );
+            assert!(marks.iter().all(|m| m.center_x() > c), "{ways:?}: kept at the top right: {marks:?}");
+        },
+    );
 }
 
 // where no view of the app's draws it (a card, the web): a command item its icon, whole and in proportion inside its
@@ -343,36 +387,44 @@ fn a_columns_command_is_its_icon_in_its_place_across_or_down() {
     let mut slots = built(&e, &ok(reader::layout(text)), &Vec::new()).slots;
     assert_eq!(1, slots.len());
     let across = slots.remove(0);
-    for (slot, vertical) in [(down, true), (across, false)] {
-        let b = slot.bounds;
-        let show = slot.show as f64;
-        let (second, first) = if vertical {
-            let h = b.height() / show;
-            (Rect::new(b.left, b.top + h, b.right, b.top + 2.0 * h), Rect::new(b.left, b.top, b.right, b.top + h))
-        } else {
-            let w = b.width() / show;
-            (Rect::new(b.left + w, b.top, b.left + 2.0 * w, b.bottom), Rect::new(b.left, b.top, b.left + w, b.bottom))
-        };
-        let icons = icons_of(&slot.ops);
-        assert_eq!(1, icons.len(), "{vertical}");
-        let (name, i) = icons[0];
-        assert_eq!("select-to-start", name);
-        assert!(i.left >= second.left - EPS && i.right <= second.right + EPS, "{i:?} across in {second:?}");
-        assert!(i.top >= second.top - EPS && i.bottom <= second.bottom + EPS, "{i:?} down in {second:?}");
-        near(i.width(), i.height(), "a square icon stays square");
-        let plus: Vec<&TextOp> = slot
-            .ops
-            .iter()
-            .filter_map(|o| if let Op::Text(t) = o { Some(t) } else { None })
-            .filter(|t| t.text == "+")
-            .collect();
-        assert_eq!(1, plus.len());
-        let p = plus[0];
-        assert!(
-            p.x >= first.left && p.x <= first.right && p.baseline >= first.top && p.baseline <= first.bottom,
-            "+ at {}, {} in {first:?}",
-            p.x,
-            p.baseline
-        );
-    }
+    assert_rows(
+        [(down, true), (across, false)],
+        |(_, v)| format!("vertical {v}"),
+        |(slot, vertical)| {
+            let vertical = *vertical;
+            let b = slot.bounds;
+            let show = slot.show as f64;
+            let (second, first) = if vertical {
+                let h = b.height() / show;
+                (Rect::new(b.left, b.top + h, b.right, b.top + 2.0 * h), Rect::new(b.left, b.top, b.right, b.top + h))
+            } else {
+                let w = b.width() / show;
+                (
+                    Rect::new(b.left + w, b.top, b.left + 2.0 * w, b.bottom),
+                    Rect::new(b.left, b.top, b.left + w, b.bottom),
+                )
+            };
+            let icons = icons_of(&slot.ops);
+            assert_eq!(1, icons.len(), "{vertical}");
+            let (name, i) = icons[0];
+            assert_eq!("select-to-start", name);
+            assert!(i.left >= second.left - EPS && i.right <= second.right + EPS, "{i:?} across in {second:?}");
+            assert!(i.top >= second.top - EPS && i.bottom <= second.bottom + EPS, "{i:?} down in {second:?}");
+            near(i.width(), i.height(), "a square icon stays square");
+            let plus: Vec<&TextOp> = slot
+                .ops
+                .iter()
+                .filter_map(|o| if let Op::Text(t) = o { Some(t) } else { None })
+                .filter(|t| t.text == "+")
+                .collect();
+            assert_eq!(1, plus.len());
+            let p = plus[0];
+            assert!(
+                p.x >= first.left && p.x <= first.right && p.baseline >= first.top && p.baseline <= first.bottom,
+                "+ at {}, {} in {first:?}",
+                p.x,
+                p.baseline
+            );
+        },
+    );
 }

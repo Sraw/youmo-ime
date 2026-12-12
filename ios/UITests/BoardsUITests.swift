@@ -105,11 +105,20 @@ extension TypingUITests {
         more()
         app.buttons["more-trad_simp"].tap()
         until(app.buttons["more-trad_simp"], "label == '简体'")
+        // the comma key's face follows the toggle, each way, and types what it shows
         app.buttons["more-punctuation"].tap()
         until(app.buttons["more-punctuation"], "label == '英文标点'")
+        app.buttons["more-close"].tap()
+        until(app.buttons["key-comma"], "label == ','")
+        app.buttons["key-comma"].tap()
+        until(field, "value ENDSWITH ','")
+        more()
         app.buttons["more-punctuation"].tap()
         until(app.buttons["more-punctuation"], "label == '中文标点'")
         app.buttons["more-close"].tap()
+        until(app.buttons["key-comma"], "label == '，'")
+        app.buttons["key-comma"].tap()
+        until(field, "value ENDSWITH '，'")
     }
 
     /// A key's swipes set to 光标到开头, 光标到结尾, 切键盘 and 表情.

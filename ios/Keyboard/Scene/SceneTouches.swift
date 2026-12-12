@@ -67,13 +67,6 @@ final class SceneTouches {
     private(set) var latest = 0
     #endif
 
-    private static let commands = [
-        "cut": "剪切", "copy": "复制", "paste": "粘贴", "clear": "清除", "restore": "恢复刚删除的", "edit_menu": "编辑菜单",
-        "switch_input_method": "切输入法", "choose_input_method": "选输入法", "stroke_h": "笔画：横", "stroke_s": "笔画：竖",
-        "stroke_p": "笔画：撇", "stroke_n": "笔画：点", "stroke_z": "笔画：折", "field_start": "光标到开头",
-        "field_end": "光标到结尾", "clipboard": "剪贴板", "quick_input": "快速输入", "emoji": "表情", "trad_simp": "切简繁",
-        "choose_keyboard": "切键盘", "hide_keyboard": "收起键盘",
-    ]
     // popups.rs's keys' least width, height and lift (pt)
     private static let keyMinWidth = 34.0, keyHeight = 40.0, lift = 6.0
     // Popups.menuKeys' cell of words (pt)
@@ -237,7 +230,7 @@ final class SceneTouches {
                                                                    time: Int64(ProcessInfo.processInfo.systemUptime * 1000)) : nil
             bubble(t.key, k, run ?? bubbleText(k))
         case .bubbleFirst: bubble(t.key, k, first(of: k).map { previewOf(k, $0.text) })
-        case let .bubbleCommand(command): bubble(t.key, k, Self.commands[command])
+        case let .bubbleCommand(command): bubble(t.key, k, CommandNames.all[command])
         case let .bubbleText(text): bubble(t.key, k, text)
         case .bubbleGone: bubbleGone(t.key)
         case .long: long(t.key, k)
@@ -312,7 +305,7 @@ final class SceneTouches {
 
     private func editingMenu(_ n: UInt32, _ k: KeyNode, _ down: Bool, _ disabled: [Int32]) {
         let menu = editMenu()
-        let list = KeyList(name: k.id, items: menu.commands.map { Self.commands[$0] ?? $0 },
+        let list = KeyList(name: k.id, items: menu.commands.map { CommandNames.all[$0] ?? $0 },
                            commits: menu.commands.map { "command:" + $0 }, row: 0, first: -1, focus: 0)
         openPopup(n, k, list, menu: (menu.start, down, disabled))
     }

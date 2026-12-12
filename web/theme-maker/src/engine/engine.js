@@ -121,6 +121,9 @@ function ask(name, write = () => {}) {
   }
 }
 
+/** [json], or [none] where it could not be given. */
+const answered = (json, none) => (json && json.ok === false && json.problems ? none : json);
+
 /** An answer that is a value: one that could not be given is thrown. */
 function value(name, write) {
   const { json } = ask(name, write);
@@ -172,9 +175,15 @@ class YoumoScene {
     };
   }
 
-  text() { return measured(this.measurer, () => value('text', this.write)); }
+  // as Kotlin's, never a throw: a pointer's handler asks these, and a scene not built again is nothing there
+  text() { return measured(this.measurer, () => answered(ask('text', this.write).json, '')); }
 
-  keyAt(x, y) { return measured(this.measurer, () => value('keyAt', (w) => { w.f64(x).f64(y); this.write(w); })); }
+  keyAt(x, y) {
+    // a canvas not laid out yet scales by 0 into NaN or Infinity: no key there
+    if (typeof x === 'number' && typeof y === 'number' && !(Number.isFinite(x) && Number.isFinite(y))) return -1;
+    const [at, down] = [number(x, 'x'), number(y, 'y')];
+    return measured(this.measurer, () => answered(ask('keyAt', (w) => { w.f64(at).f64(down); this.write(w); }).json, -1));
+  }
 }
 
 let pageMeasurer = null;
@@ -306,8 +315,8 @@ const YoumoEngine = {
    */
   layoutFormat: () => value('layoutFormat'),
   scrollDefaults: () => value('scrollDefaults'),
-  screenLandscape: (turned, widthDp) => value('screenLandscape', (w) => w.bool(turned).i32(widthDp)),
-  replaces: (id) => value('replaces', (w) => w.text(id)),
+  screenLandscape: (turned, widthDp) => value('screenLandscape', (w) => w.bool(turned).i32(whole(widthDp, 'widthDp'))),
+  replaces: (id) => value('replaces', (w) => w.text(text(id, 'id'))),
 
   /** Where [theme] leaves Shift, Backspace, Space or Return blank: the first as text, `[]` for none, `["*"]` for too many scenes. */
   blankKeys(theme, layouts) {
@@ -327,9 +336,9 @@ const YoumoEngine = {
   },
 
   refuses: (id, own) => value('refuses', (w) => { layoutWriter(own)(w); w.text(id); }),
-  layoutSource: (id) => value('layoutSource', (w) => w.text(id)),
+  layoutSource: (id) => value('layoutSource', (w) => w.text(text(id, 'id'))),
   themes: () => value('themes'),
-  themeSource: (id) => value('themeSource', (w) => w.text(id)),
+  themeSource: (id) => value('themeSource', (w) => w.text(text(id, 'id'))),
 
   /** Text measured before its font loads uses the fallback and is not cached: await `document.fonts.ready` first. */
   canvasMeasurer: (ctx, fonts) => checked(() => {

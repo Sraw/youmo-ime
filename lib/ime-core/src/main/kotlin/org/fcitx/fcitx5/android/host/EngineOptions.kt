@@ -91,8 +91,8 @@ class EngineOptions {
         Group(method.group, options, mapOf(TableSettings.HINT to flag(method.options.hint)))
     } + (InputMethodCatalog.STROKE to Group(EngineSettings.STROKE_GROUP, listOf(orderPolicy, offerWords), mapOf(TableSettings.ORDER_POLICY to TableSettings.ORDER_BY_USE)))
 
-    /** In order; the two `ExternalOption`s are never saved. */
-    private val entries: List<Any> = listOf(
+    /** In order; the two `ExternalOption`s are never saved. Internal: the schema's test reads what is declared. */
+    internal val entries: List<Any> = listOf(
         shuangpin, pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, fuzzy, englishSuggest, candidateReading,
         strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips,
     ) + tables.values

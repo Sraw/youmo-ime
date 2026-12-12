@@ -15,6 +15,8 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     private let layout = SpanLayout()
     private let list: UICollectionView
     private var items: [String] = []
+    // each item's width, measured once: a batch more measures its own alone
+    private var ems: [Float] = []
     private var from = 0
     private var done = false
     private var look = PanelLook()
@@ -51,7 +53,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     func show(from: Int) {
         open = true
         generation += 1
-        (self.from, items, done) = (from, [], false)
+        (self.from, items, ems, done) = (from, [], [], false)
         more()
         list.setContentOffset(.zero, animated: false)
         if list.superview != nil { checkEnds() }
@@ -63,6 +65,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         generation += 1
         ends = (true, false)
         items = []
+        ems = []
         layout.spans = []
         list.reloadData()
         list.removeFromSuperview()
@@ -100,7 +103,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
 
     private func span() {
         let font = UIFont.systemFont(ofSize: Self.size)
-        let ems = items.map { Float(($0 as NSString).size(withAttributes: [.font: font]).width / Self.size) }
+        ems += items[ems.count...].map { Float(($0 as NSString).size(withAttributes: [.font: font]).width / Self.size) }
         layout.spans = expandedSpans(columns: UInt32(layout.columns), ems: ems).map(Int.init)
         list.reloadData()
     }

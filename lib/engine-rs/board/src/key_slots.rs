@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! The user's `key_swipes` (a restored backup's): what each key's swipes do and draw on it, where a platform does it.
 
 use std::collections::HashMap;

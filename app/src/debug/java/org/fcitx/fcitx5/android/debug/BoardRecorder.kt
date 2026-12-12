@@ -18,6 +18,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
+import org.fcitx.fcitx5.android.core.CapabilityFlags
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -146,6 +147,8 @@ class BoardRecorder(private val prefs: SharedPreferences, config: Configuration,
         val sel = open?.let { runCatching { it.getExtractedText(ExtractedTextRequest(), 0) }.getOrNull() }
             ?.let { (it.selectionStart + it.startOffset) to (it.selectionEnd + it.startOffset) }
         val (before, after) = when {
+            // a tester's own password is no case's text
+            CapabilityFlags.isPassword(info) -> "" to ""
             open != null -> open.getTextBeforeCursor(CONTEXT, 0)?.toString().orEmpty() to open.getTextAfterCursor(CONTEXT, 0)?.toString().orEmpty()
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
                 info.getInitialTextBeforeCursor(CONTEXT, 0)?.toString().orEmpty() to info.getInitialTextAfterCursor(CONTEXT, 0)?.toString().orEmpty()

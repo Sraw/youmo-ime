@@ -216,3 +216,17 @@ fn motion_and_sound_as_kotlin() {
         }
     });
 }
+
+// Kotlin's coerceIn lets a NaN bound through where f32::clamp panics: a door's NaN size places the button, as Android's
+#[test]
+fn a_nan_size_places_the_button() {
+    let nan = f32::NAN;
+    let area = Area { width: nan, height: 800.0, top: 0.0, bottom: nan };
+    let s = floating_button::clamp(10.0, 20.0, (50.0, 50.0), &area);
+    assert_eq!((s.x, s.y), (10.0, 20.0));
+    let s =
+        floating_button::clamp(-5.0, 20.0, (nan, nan), &Area { width: 400.0, height: 800.0, top: 30.0, bottom: 700.0 });
+    assert_eq!(s.x, 0.0);
+    assert!(s.y == 30.0, "{s:?}");
+    assert_eq!(youmo_board::bar_layout::hint_size(nan, 10.0, 2.0, 4.0), 5.0);
+}

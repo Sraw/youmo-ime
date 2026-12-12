@@ -82,11 +82,8 @@ impl AddressStrip {
         url: Option<String>,
         remember: bool,
     ) -> bool {
-        let given = AddressLists::default();
-        let lists = AddressLists {
-            email: email.map_or(given.email, |e| AddressLists::parse(&e, "").email),
-            url: url.map_or(given.url, |u| AddressLists::parse("", &u).url),
-        };
+        let stored = crate::address_lists_door::address_suffixes(email, url);
+        let lists = AddressLists { email: stored.email, url: stored.url };
         let mut strip = self.0.lock().unwrap_or_else(|e| e.into_inner());
         strip.start(&name, field_of(&kind), read(around), learns, lists, remember).is_ok()
     }

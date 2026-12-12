@@ -28,6 +28,8 @@ class ClipboardParityTest : KeyParity(SEED, "panels") {
         check("clipboard-pages", flags.iterator()::next, ::pages, cases = flags.size)
         check("clipboard-searched", { List(2) { List(random.nextInt(5)) { pick(listOf("a", "b", "*a", "*c", "d")) }.joinToString(" ") } + "${random.nextInt(4)}" }, ::searched, cases = 300)
         check("clipboard-excerpt", { listOf(List(random.nextInt(9)) { pick(LINES) }.joinToString(""), "${random.nextInt(2)}", "${random.nextInt(1, 5)}", "${random.nextInt(1, 7)}") }, ::excerpt, cases = 1500)
+        // the random lines have no character past the BMP: these are cut inside one
+        check("clipboard-excerpt-astral", ASTRAL.iterator()::next, ::excerpt, cases = ASTRAL.size)
         check("clipboard-scripts", listOf("han", "latin").map(::listOf).iterator()::next, ::scripts, cases = 2)
         check("clipboard-chunks", ::chunksCase, ::chunks, cases = 8000)
         check("clipboard-search", ::searchCase, ::search, cases = 4000)
@@ -182,6 +184,10 @@ class ClipboardParityTest : KeyParity(SEED, "panels") {
     private companion object {
         const val SEED = 20261212
         val LINES = listOf("\n", "\n", "a", "bcd", "efghij", "你好", "\r\n")
+        val ASTRAL = listOf(
+            listOf("ab😀c", "0", "4", "3"), listOf("ab😀c", "0", "4", "4"), listOf("ab😀c", "1", "4", "3"),
+            listOf("😀\n😀😀", "0", "2", "1"), listOf("x😀", "0", "1", "2"), listOf("😀😀😀", "0", "1", "3"),
+        )
         val PIECES = listOf(
             "你好世界", "我们", "𬭚", "〇々", " ", "\n", "\u00A0", "\u3000", "\u0085", "hello", "don't", "n'\u0301t", "3.\u03014", "l’été", "cafe\u0301", "e", "well-known", "-", "'", "3.14", "1,000", "12:30", ".", ",", ":", "٣", "Ωmega", "ｗ", "ﬁ", "カナ", "ё",
             "\u200B", "\u200D", "\uFEFF", "b\u200D", "\u0301", "👨\u200D👩\u200D👧", "🇨🇳", "1\uFE0F\u20E3", "👍🏽", "，", "。", "(", ")", "@", "/", "?", "#", "_", "+", "%",

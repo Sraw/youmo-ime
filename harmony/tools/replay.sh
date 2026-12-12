@@ -53,6 +53,6 @@ report="$($hdc shell aa test -b $bundle -m entry_test -s unittest OpenHarmonyTes
 # the pack is 300 MB of the device's
 $hdc shell rm -rf /data/app/el2/100/base/$bundle/files/ink
 echo "$report" | grep -E 'stream=Error|Tests run' || true
-echo "$report" | grep -q 'Tests run: 2, Failure: 0, Error: 0, Pass: 2'
+echo "$report" | grep -q 'Tests run: 3, Failure: 0, Error: 0, Pass: 3'
 # what the test passed without: the doors of youmo_replay::doors this keyboard lacks, as it asserts them
 grep -o "not connected: [a-z ]*" "$here/../entry/src/ohosTest/ets/test/Replay.test.ets" || true

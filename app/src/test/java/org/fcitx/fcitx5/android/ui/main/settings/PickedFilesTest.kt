@@ -16,6 +16,7 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.assertRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -95,17 +96,7 @@ class PickedFilesTest {
     // a cloud's or a share's provider commits after the close: what it says then is no reason to fail, less to delete
     @Test
     fun aFileWrittenStaysWhateverItsProviderSays() {
-        for ((files, checked) in listOf(
-            provider(5) to true,
-            provider(0, 5) to true,
-            provider(60, 60, 5) to true,
-            provider(0, text = "whole") to true,
-            provider(-1, text = "whole") to true,
-            provider(0, text = "") to false,
-            provider(9, text = "whole old") to false,
-            provider(4, text = "whol") to false,
-            provider(-1) to false,
-        )) {
+        fun stays(files: ContentResolver, checked: Boolean) {
             val save = PickedSave(files, uri)
             val deleted = deleted {
                 save.open().close()
@@ -113,9 +104,20 @@ class PickedFilesTest {
                 // its name asked for, say
                 save.failed()
             }
-            assertFalse(deleted)
-            assertEquals(checked, save.checked)
+            assertFalse("deleted", deleted)
+            assertEquals("checked", checked, save.checked)
         }
+        assertRows(
+            "its size right at once" to { stays(provider(5), checked = true) },
+            "size late: 0 then 5" to { stays(provider(0, 5), checked = true) },
+            "size late: the old one's twice, then 5" to { stays(provider(60, 60, 5), checked = true) },
+            "no size, read back whole" to { stays(provider(0, text = "whole"), checked = true) },
+            "size unknown, read back whole" to { stays(provider(-1, text = "whole"), checked = true) },
+            "read back empty: not checked" to { stays(provider(0, text = ""), checked = false) },
+            "read back with the old one's rest: not checked" to { stays(provider(9, text = "whole old"), checked = false) },
+            "cut short: not checked" to { stays(provider(4, text = "whol"), checked = false) },
+            "size unknown, not readable: not checked" to { stays(provider(-1), checked = false) },
+        )
     }
 
     // the save page made it, empty; one the user chose to replace is still the old backup until written over
@@ -131,25 +133,45 @@ class PickedFilesTest {
     // behind a pipe an old backup opened to be written over is replaced only as its provider commits: refused, it is whole there
     @Test
     fun anOldBackupIsNotDeletedForAWriteRefused() {
-        for (old in listOf(provider(60, text = "old"), provider(60, text = "old", listed = 60), provider(60, text = "", listed = 60), provider(60))) {
+        fun keptAndTold(old: ContentResolver) {
             val save = PickedSave(old, uri)
-            assertFalse(deleted {
-                save.open()
-                assertEquals("told it may be damaged", true, save.failed())
-            })
+            assertFalse(
+                "deleted",
+                deleted {
+                    save.open()
+                    assertEquals("told it may be damaged", true, save.failed())
+                },
+            )
         }
-        assertFalse("offline, its read ends at once", deleted { assertEquals(false, PickedSave(provider(60, text = "", listed = 60), uri).failed()) })
-        deleted { assertEquals("deleted: nothing to tell", false, PickedSave(provider(0, text = "", listed = 0), uri).run { open(); failed() }) }
+        assertRows(
+            "readable, no size listed" to { keptAndTold(provider(60, text = "old")) },
+            "readable, its size listed" to { keptAndTold(provider(60, text = "old", listed = 60)) },
+            "its size listed, its read ends at once" to { keptAndTold(provider(60, text = "", listed = 60)) },
+            "not readable" to { keptAndTold(provider(60)) },
+            "offline, its read ends at once, never opened: nothing to tell" to {
+                assertFalse("deleted", deleted { assertEquals(false, PickedSave(provider(60, text = "", listed = 60), uri).failed()) })
+            },
+            "empty, listed empty: deleted, nothing to tell" to {
+                deleted { assertEquals(false, PickedSave(provider(0, text = "", listed = 0), uri).run { open(); failed() }) }
+            },
+        )
     }
 
     // offline a provider may list no size, or nothing at all, and the read of the old backup just end
     @Test
     fun aFileOfNoKnownSizeIsNotDeleted() {
-        val unlisted = provider(0, text = "").also { every { it.query(uri, any(), any(), any(), any()) } returns null }
-        val refused = provider(0, text = "").also { every { it.query(uri, any(), any(), any(), any()) } throws SecurityException() }
-        for (old in listOf(provider(0, text = ""), provider(0, text = "", listed = -1), unlisted, refused)) {
-            assertFalse(deleted { assertTrue("told it may be damaged", PickedSave(old, uri).run { open(); failed() }) })
-        }
+        fun keptAndTold(old: ContentResolver) =
+            assertFalse("deleted", deleted { assertTrue("told it may be damaged", PickedSave(old, uri).run { open(); failed() }) })
+        assertRows(
+            "offline: no size listed" to { keptAndTold(provider(0, text = "")) },
+            "listed as unknown" to { keptAndTold(provider(0, text = "", listed = -1)) },
+            "not listed at all" to {
+                keptAndTold(provider(0, text = "").also { every { it.query(uri, any(), any(), any(), any()) } returns null })
+            },
+            "its listing refused" to {
+                keptAndTold(provider(0, text = "").also { every { it.query(uri, any(), any(), any(), any()) } throws SecurityException() })
+            },
+        )
     }
 
     // not a byte written: called damaged, a good backup would be thrown away

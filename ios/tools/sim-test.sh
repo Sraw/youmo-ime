@@ -33,14 +33,19 @@
 # the App Group's theme/.
 # UNIT=1: the unit tests too, in the one boot, where not all.
 # IMPORT=path: the tests import with `-importPack <file>` (the import past the picker) instead of the picker.
+# all: on several simulators at once, by sim-test-par.sh (SIMS, at most; SERIAL=1: on this one, one test after another).
+# SIM_UDID: the simulator to run on instead of SIM_NAME's. OUT_DIR: where uitest.log, steps/, the result bundles and
+# keyboard-log.txt go (default ios/build).
 set -euo pipefail
 IOS=$(cd "$(dirname "$0")/.." && pwd)
 PACK=${1:?usage: sim-test.sh <text.youmopack> [test|all]}
 TEST=${2:-all}
+if [ "$TEST" = all ] && [ -z "${SERIAL:-}" ]; then exec "$IOS/tools/sim-test-par.sh" "$PACK"; fi
 IMPORT=${IMPORT:-picker}
 SHOTS=${SHOTS:-$IOS/../dev/design/port-ios-shots}
 LEVEL_LIMIT_MB=${LEVEL_LIMIT_MB:-60}
-STEPS=$IOS/build/steps
+OUT_DIR=${OUT_DIR:-$IOS/build}
+STEPS=$OUT_DIR/steps
 CONFIGURATION=${CONFIGURATION:-Debug}
 APP=$IOS/build/dd/Build/Products/$CONFIGURATION-iphonesimulator/Youmo.app
 NAME=${SIM_NAME:-youmo-ios-test}
@@ -50,7 +55,7 @@ rm -rf "$STEPS" && mkdir -p "$STEPS"
 : > "$SHOTS/footprint.txt"
 [ -d "$APP" ] || { echo "build first: ios/tools/build.sh" >&2; exit 1; }
 
-UDID=$(xcrun simctl list devices available | sed -n "s/^ *$NAME (\([0-9A-F-]*\)).*/\1/p" | head -1)
+UDID=${SIM_UDID:-$(xcrun simctl list devices available | sed -n "s/^ *$NAME (\([0-9A-F-]*\)).*/\1/p" | head -1)}
 if [ -z "$UDID" ]; then
   RUNTIME=$(xcrun simctl list runtimes available | sed -n 's/^iOS .* - \(com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]*\)$/\1/p' | tail -1)
   UDID=$(xcrun simctl create "$NAME" "iPhone 17" "$RUNTIME")
@@ -95,11 +100,13 @@ sim defaults write .GlobalPreferences AppleLocale zh_CN
 sim defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
 sim defaults write com.apple.keyboard.preferences KeyboardLastUsed "$BUNDLE.keyboard"
 
-GROUP=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" group.io.github.sraw.youmo)
+# the App Group the build was given (project.yml's YOUMO_APP_GROUP), as the app reads it
+APP_GROUP=$(plutil -extract YoumoAppGroup raw "$APP/Info.plist")
+GROUP=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" "$APP_GROUP")
 # testStoreShut cut short leaves it read-only
 chmod u+w "$GROUP/engine" 2>/dev/null || true
 # a first run: no pack, nothing learned, the settings' defaults
-rm -rf "${GROUP:?}/text.youmopack" "$GROUP/engine" "$GROUP/engine.lock" "$GROUP/Library/Preferences/group.io.github.sraw.youmo.plist" \
+rm -rf "${GROUP:?}/text.youmopack" "$GROUP/engine" "$GROUP/engine.lock" "$GROUP/Library/Preferences/$APP_GROUP.plist" \
   "$GROUP/host" "$GROUP/config" "$GROUP/.youmo-"* "$GROUP/words" "$GROUP/theme" "$GROUP/test-themes" "$GROUP/themes" "$GROUP/theme-drawing" "$GROUP/theme-stopped" \
   "$GROUP/layouts" "$GROUP/layout-drawing" "$GROUP/layout-stopped" "$GROUP/clipboard"
 # themes the UI tests ask for: drawn as they are (`-testTheme picture`), or as files to import
@@ -133,7 +140,8 @@ reboot_with() {
   xcrun simctl ui "$UDID" appearance light
 }
 
-LOG=$IOS/build/uitest.log
+LOG=$OUT_DIR/uitest.log
+RUNS=0
 : > "$LOG"
 # this simulator's alone: another worktree's may run beside it
 keyboard_pid() { pgrep -f "Devices/$UDID/.*YoumoKeyboard.appex/YoumoKeyboard" | head -1 || true; }
@@ -151,11 +159,15 @@ footprint_of() {
 run_tests() {
   local pack_path=""
   [ "$IMPORT" = path ] && pack_path="$FILES/text.youmopack"
+  # its own bundle: another simulator's run may end in the same second
+  RUNS=$((RUNS + 1))
+  rm -rf "$OUT_DIR/tests-$RUNS.xcresult"
   TEST_RUNNER_SHOTS_DIR="$STEPS" TEST_RUNNER_THEMES_DIR="$GROUP/test-themes" TEST_RUNNER_PACK_PATH="$pack_path" \
     TEST_RUNNER_ENGINE_FILES="$(ls "$APP/PlugIns/YoumoKeyboard.appex/engine" | tr '\n' ' ')" xcodebuild test-without-building \
     -project "$IOS/Youmo.xcodeproj" -scheme Youmo -configuration "$CONFIGURATION" -derivedDataPath "$IOS/build/dd" -destination "id=$UDID" \
     -test-timeouts-enabled YES -default-test-execution-time-allowance "${TEST_TIMEOUT_S:-900}" \
-    -maximum-test-execution-time-allowance "${TEST_TIMEOUT_S:-900}" "$@" >>"$LOG" 2>&1 &
+    -maximum-test-execution-time-allowance "${TEST_TIMEOUT_S:-900}" -resultBundlePath "$OUT_DIR/tests-$RUNS.xcresult" \
+    "$@" >>"$LOG" 2>&1 &
   local tests=$! ready step
   while kill -0 "$tests" 2>/dev/null; do
     for ready in "$STEPS"/*.ready; do
@@ -203,15 +215,16 @@ if [ "$TEST" != testNoFullAccess ]; then
   only=()
   for t in ${TEST//,/ }; do
     case $t in
-      unit) ;;
+      unit|testNoFullAccess) ;;
       units) only+=(-only-testing:YoumoTests -only-testing:YoumoKeyboardTests) ;;
       *) only+=("-only-testing:$T/$t") ;;
     esac
   done
   [ "$TEST" = all ] && only=(-only-testing:$T -skip-testing:$T/testNoFullAccess)
-  [ "$TEST" = unit ] || run_tests "${only[@]}" || status=$?
+  if [ ${#only[@]} -gt 0 ]; then run_tests "${only[@]}" || status=$?; fi
 fi
-if [ "$TEST" = all ] || [ "$TEST" = testNoFullAccess ]; then
+# in a list too: last, after a reboot without 完全访问
+if [[ "$TEST" = all || ",$TEST," = *,testNoFullAccess,* ]]; then
   reboot_with off
   run_tests -only-testing:$T/testNoFullAccess || status=$?
 fi
@@ -219,10 +232,11 @@ grep -E 'Test Case|error:|passed|failed' "$LOG" | tail -30
 if [ -s "$STEPS/over-limit" ]; then cat "$STEPS/over-limit"; status=1; fi
 left=$(inbox_copies)
 if [ -n "$left" ]; then echo "the system's copies left in the inboxes:"; echo "$left"; status=1; fi
-crashes=$(find "$REPORTS" -maxdepth 1 -name 'YoumoKeyboard-*.ips' -newer "$STEPS/start" 2>/dev/null)
+# this simulator's (its path is in the report): another's may crash beside it
+crashes=$(find "$REPORTS" -maxdepth 1 -name 'YoumoKeyboard-*.ips' -newer "$STEPS/start" -exec grep -l "$UDID" {} + 2>/dev/null || true)
 if [ -n "$crashes" ]; then echo "the keyboard crashed:"; echo "$crashes"; status=1; fi
 # the keyboard's own figures (task_info), from the unified log
 sim log show --last 15m --style compact --predicate 'subsystem == "io.github.sraw.youmo"' 2>/dev/null \
-  | grep -E 'footprint|engine opened|failed|busy|outlasted' | tail -20 > "$IOS/build/keyboard-log.txt" || true
-tail -5 "$IOS/build/keyboard-log.txt"
+  | grep -E 'footprint|engine opened|failed|busy|outlasted' | tail -20 > "$OUT_DIR/keyboard-log.txt" || true
+tail -5 "$OUT_DIR/keyboard-log.txt"
 exit $status

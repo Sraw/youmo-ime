@@ -146,6 +146,15 @@ impl KeyCommand {
     }
 }
 
+// `key` and `group` index `ALL` by the discriminant: a variant moved without it would map stored swipes to the wrong key.
+const _: () = {
+    let mut i = 0;
+    while i < KeyCommand::ALL.len() {
+        assert!(KeyCommand::ALL[i].0 as usize == i, "KeyCommand::ALL is out of the enum's order");
+        i += 1;
+    }
+};
+
 /// `full/a`, or a function key's one way (`fn/space.up`).
 pub fn preset(name: &str) -> KeyShortcut {
     let command = if form_of(name) == FUNCTION {

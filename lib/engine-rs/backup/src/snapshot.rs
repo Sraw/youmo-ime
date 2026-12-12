@@ -17,6 +17,8 @@ use youmo_engine::learn::backup::{backups, restore_stash};
 
 /// Each volume's directory of what the last restore took the place of.
 pub const UNDO_DIR: &str = ".youmo-undo";
+// it, its `v`, `id` and `expires`, and DROP are read again by Android's RestoreAtStart.clean, which runs before this
+// library loads: a change here is made there too
 const CURRENT: &str = "CURRENT";
 /// The snapshot to be deleted once nothing is committed.
 const DROP: &str = "DROP";

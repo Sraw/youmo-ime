@@ -15,7 +15,9 @@ object ClipboardExcerpt {
         var start = 0
         repeat(lines) {
             val lineBreak = (start until scanEnd).firstOrNull { text[it] == '\n' }
-            val end = minOf(start + chars, lineBreak ?: scanEnd)
+            var end = minOf(start + chars, lineBreak ?: scanEnd)
+            // not into a surrogate pair: half of one is drawn as a box
+            if (end > start && Character.isHighSurrogate(text[end - 1])) end--
             append(if (mask) BULLET.repeat(end - start) else text.substring(start, end))
             if (lineBreak == null) return@buildString
             append('\n')

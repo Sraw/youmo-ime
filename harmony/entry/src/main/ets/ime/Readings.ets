@@ -73,11 +73,13 @@ export class ReadingRoom {
   readonly px: number;
   readonly style: string;
   readonly hint: number;
-  private readonly density: number;
+  readonly barPx: number;
+  readonly density: number;
 
   constructor(px: number, style: string, barPx: number, density: number) {
     this.px = px;
     this.style = style;
+    this.barPx = barPx;
     this.density = density;
     // as Android's ReadingSpan.hintSize: what is left above the characters' top, the line's baseline centred in the bar
     const baseline = (barPx - LINE * px) / 2 + BASELINE * px;

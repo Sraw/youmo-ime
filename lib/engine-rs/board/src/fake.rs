@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! An editor for tests (ime-core's testFixtures `FakeEditor`, held to it line by line by parity/editing): AOSP's
 //! `BaseInputConnection` over an `Editable`, recording its calls.
 

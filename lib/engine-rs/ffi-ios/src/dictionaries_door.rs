@@ -16,20 +16,18 @@ pub struct MergedSeen {
     pub stale: bool,
 }
 
-/// The base's dictionaries in [dir] (Android's `pinyinDicDir`) for the text pack at [pack]; none merged where they are
-/// not read, which the engine then types without, as before they were imported.
+/// The base's dictionaries in [dir] (Android's `pinyinDicDir`) for the text pack at [pack]; nil where they did not
+/// read (the app compiling or renaming them), the last ones read then typed on, as Android's open file is.
 #[uniffi::export]
-pub fn merged_seen(dir: String, pack: String) -> MergedSeen {
+pub fn merged_seen(dir: String, pack: String) -> Option<MergedSeen> {
     let base = Base::of_pack(Path::new(&pack)).ok();
-    match Dictionaries::new(Path::new(&dir)).seen(base.as_ref()) {
-        Ok(m) => MergedSeen {
-            stamp: m.dictionary.as_ref().map(|d| d.stamp.clone()).unwrap_or_default(),
-            path: m.dictionary.map(|d| d.path),
-            token: m.token,
-            stale: m.stale,
-        },
-        Err(_) => MergedSeen::default(),
-    }
+    let m = Dictionaries::new(Path::new(&dir)).seen(base.as_ref()).ok()?;
+    Some(MergedSeen {
+        stamp: m.dictionary.as_ref().map(|d| d.stamp.clone()).unwrap_or_default(),
+        path: m.dictionary.map(|d| d.path),
+        token: m.token,
+        stale: m.stale,
+    })
 }
 
 #[uniffi::export]
@@ -61,11 +59,14 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("youmo-merged-seen-{}", std::process::id()));
         let seen =
             merged_seen(dir.join("pinyin/dictionaries").display().to_string(), dir.join("none").display().to_string());
-        assert_eq!(seen, MergedSeen::default());
+        assert_eq!(seen, Some(MergedSeen::default()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("words.txt.gz"), b"").unwrap();
-        let named = merged_seen(dir.display().to_string(), String::new());
+        let named = merged_seen(dir.display().to_string(), String::new()).unwrap();
         assert!(named.path.is_none() && named.token.contains("words"), "{named:?}");
+        // one that does not read is none, not "nothing merged": Swift keeps the ones it had
+        let file = dir.join("words.txt.gz").display().to_string();
+        assert_eq!(merged_seen(file, String::new()), None);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

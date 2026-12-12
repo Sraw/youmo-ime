@@ -157,5 +157,7 @@ struct KeptBackupsPage {
     .padding({ left: 24, right: 24, top: 24 })
     .width('100%')
     .height('100%')
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+    .backgroundColor($r('sys.color.background_primary'))
   }
 }

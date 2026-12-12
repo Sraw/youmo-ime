@@ -161,10 +161,10 @@ struct QuickPhrasesView: View {
         .sheet(item: $editing, onDismiss: load) { e in
             QuickPhraseEditor(old: e.old, phrase: e.phrase, folders: list.folders) {}
         }
-        .alert(naming == "" ? "新建目录" : "改名", isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } })) {
+        .askingText(naming == "" ? "新建目录" : "改名", isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } })) {
             TextField("目录名", text: $name).accessibilityIdentifier("quickFolderName")
-            Button("确定") { saveName() }
-            Button("取消", role: .cancel) {}
+        } choices: {
+            [AskChoice(title: "确定") { saveName() }, AskChoice(title: "取消", role: .cancel)]
         }
         .confirmationDialog(deleting.map { f in
             "删除目录「\(f)」？里面的 \(list.entries.filter { $0.folder == f }.count) 条移到「未分类」，不会删掉。"
@@ -263,17 +263,13 @@ struct QuickPhrasesView: View {
     }
 
     private func importFile(_ url: URL) {
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        do {
-            guard try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 <= Self.maxFile else {
-                said = Said(text: "文件太大")
-                return
+        PickedFile.run({ try PickedFile.data(url, max: Self.maxFile) }) { r in
+            switch r {
+            case let .success(bytes):
+                change { said = Said(text: PhraseWords.imported(try $0.importFile(bytes: bytes))) }
+            case let .failure(error):
+                said = Said(text: "没能导入：\(panelError(error))")
             }
-            let bytes = try Data(contentsOf: url)
-            change { said = Said(text: PhraseWords.imported(try $0.importFile(bytes: bytes))) }
-        } catch {
-            said = Said(text: "没能导入：\(error.localizedDescription)")
         }
     }
 }

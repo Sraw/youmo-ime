@@ -11,7 +11,7 @@ import {
 } from 'libyoumo_ohos.so';
 import { localOf, methodsChange, PrefsChange, settingsChange } from './BackupSettings';
 import { BackupTasks, Exported } from './BackupTasks';
-import { KEYBOARD_BUSY, MAIL_WAITS, SETTINGS_UNREAD } from './BackupTexts';
+import { CLIPBOARD_UNREAD, KEYBOARD_BUSY, MAIL_WAITS, SETTINGS_UNREAD } from './BackupTexts';
 import { unpackBuiltIns } from './BuiltInThemes';
 import { BUILT_IN_DIR } from './DrawnTheme';
 import { INPUT_METHODS } from './InputMethods';
@@ -19,7 +19,7 @@ import { LearningEngine } from './LearningEngine';
 import { APP_ASSETS, lookForPack, OpenPack, SystemPacks } from './Packs';
 import { BuiltinTheme, clearToDo, SettingsStore, THEMES, Writer } from './Settings';
 import { anyLeft, committed, ENGINE_DIR, KEPT_DIR, listed, RESTORE_DIR, rootsOf, UNDO_DIR, CLIPBOARD_DIR } from './RestoreFiles';
-import { RestoreTurn, TurnDoors } from './RestoreTurn';
+import { recoverAtStart, RestoreTurn, TurnDoors } from './RestoreTurn';
 import { holdStore, storeFree } from './StoreCalls';
 import { BUILT_IN } from './ThemeCards';
 import { ThemeTasks } from './ThemeImports';
@@ -39,7 +39,7 @@ const FAVORITES_TO_MERGE = 'favorites-to-merge.json';
 export const BACKUP_OUT = 'backup.out';
 export const BACKUP_IN = 'backup.in';
 export const KEPT_ZIP = 'kept.zip';
-const BACKUP_TEMPS: string[] = [BACKUP_OUT, `${BACKUP_OUT}.words`, BACKUP_IN, KEPT_ZIP];
+const BACKUP_TEMPS: string[] = [BACKUP_OUT, `${BACKUP_OUT}.part`, `${BACKUP_OUT}.words`, BACKUP_IN, KEPT_ZIP];
 export const MAX_FILE = 2 * 1024 * 1024 * 1024;
 const RESTORES: BackupKind[] = [BackupKind.Settings, BackupKind.InputMethods, BackupKind.Learning, BackupKind.EnglishBlocked, BackupKind.CustomPhrase,
   BackupKind.CommonWords, BackupKind.RareChars, BackupKind.QuickPhrase, BackupKind.Dictionary, BackupKind.FcitxConfig, BackupKind.Theme, BackupKind.Layout,
@@ -287,9 +287,21 @@ export class Restores {
   restore(owner: string): Promise<void> {
     const extra: BackupStep[] = fs.accessSync(`${this.group}/${RESTORE_DIR}/${owner}/${FAVORITES}`) ?
       [{ src: FAVORITES, root: CLIPBOARD_DIR, rel: FAVORITES_TO_MERGE }] : [];
-    // those of a restore before this one are taken in first
-    this.favorites();
-    return this.change((tasks: BackupTasks) => tasks.commit(owner, this.local(), extra));
+    return this.change((tasks: BackupTasks) => {
+      // those of a restore before this one taken in first, as a read under the lock does: this one's would go over them.
+      // Thrown, nothing is changed
+      const clipboard = this.path(CLIPBOARD_DIR);
+      if (fs.accessSync(`${clipboard}/${FAVORITES_TO_MERGE}`)) {
+        try {
+          new Clips(clipboard).favorites();
+        } catch (e) {
+          // told by its cause: else every restore fails alike, and only a clear of the clipboard ends it
+          hilog.warn(DOMAIN, TAG, 'favourites to merge not taken in: %{public}s', (e as Error).message);
+          throw new Error(CLIPBOARD_UNREAD);
+        }
+      }
+      return tasks.commit(owner, this.local(), extra);
+    });
   }
 
   undo(): Promise<void> {
@@ -349,18 +361,17 @@ export class Restores {
     return Restores.inTurn(async () => {
       await this.store.migrate();
       const dir = this.group;
-      if (committed(dir)) {
-        await this.goOn();
-      } else {
-        Restores.pending = undefined;
-        if (anyLeft(dir)) {
-          const p = await this.tasks().recover();
-          Restores.pending = p.stillPending ? p : undefined;
-        }
-        if (this.values().get(RESTORING) === true) {
-          await this.over();
-        }
-      }
+      await recoverAtStart({
+        committed: () => committed(dir),
+        anyLeft: () => anyLeft(dir),
+        goOn: () => this.goOn(),
+        recover: () => this.tasks().recover(),
+        setPending: (p: BackupPending | undefined) => {
+          Restores.pending = p;
+        },
+        restoring: () => this.values().get(RESTORING) === true,
+        over: () => this.over()
+      });
     });
   }
 

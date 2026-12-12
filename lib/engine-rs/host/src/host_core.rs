@@ -631,6 +631,7 @@ impl<'e> HostCore<'e> {
                     m.punctuation.set_config(punctuation_config, out);
                 }
                 m.chttrans.reload(chttrans_enabled);
+                m.retry_converter();
                 out.extend(active.map(ModuleEvent::StatusChanged));
                 m.quick_phrase.reload(quick_phrases);
             });
@@ -1118,8 +1119,8 @@ impl<'e> HostCore<'e> {
     fn hide_input_method_info(&mut self, uid: i32) {
         let Some(ic) = self.contexts.get_mut(uid) else { return };
         let o = ic.property::<Overlay>();
-        let (timer, last) = (o.timer.take(), o.last.clone());
-        let Some(t) = timer else { return };
+        let Some(t) = o.timer.take() else { return };
+        let last = o.last.clone();
         let ours = ic.panel.overlay_message == last;
         if ours {
             ic.panel.overlay_message.clear();

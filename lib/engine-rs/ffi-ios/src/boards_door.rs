@@ -118,7 +118,9 @@ impl LetterKeys {
             Now { time: now.time, composing: now.composing, marks: &marks, upper: now.upper, spells: now.spells };
         let mut board = lock(&self.0);
         let pressed = board.press(key.face(), Some((x as f32, y as f32)), told);
-        let mut sent = Self::sent(&board, pressed, &key.label)?;
+        // a user's nine key may be labelled "2 ABC": its letters are what it types
+        let letters = if key.letters.is_empty() { &key.label } else { &key.letters };
+        let mut sent = Self::sent(&board, pressed, letters)?;
         // without an engine a nine key is its digit, never lost
         if sent.plain.is_empty()
             && !sent.key.is_empty()
@@ -173,9 +175,9 @@ fn plain(c: char, letters: &str) -> String {
 }
 
 /// The keys of the built-in keyboard [kind] (`Layout`'s name), where no user's layout is chosen; nil for one whose keys
-/// type themselves. [scheme]: the stored `ShuangpinProfile`; [multi_tap]: `t9_multi_tap`.
+/// type themselves. [scheme]: the stored `ShuangpinProfile`; [multi_tap]: `t9_multi_tap`; [nine_letters]: `t9_letters`,
+/// the nine keys' letters.
 #[uniffi::export]
-/// [nine_letters]: `t9_letters`, the nine keys' letters.
 pub fn letter_keys(kind: String, scheme: String, multi_tap: String, nine_letters: String) -> Option<Arc<LetterKeys>> {
     let keys = LetterKeys::of(layout_named(&kind)?, scheme_name(&scheme), &multi_tap, None)?;
     lock(&keys.0).set_nine_letters(&NineKeyLetters::parse(&nine_letters));
@@ -227,6 +229,8 @@ mod tests {
         let spelt = keys.press(key("4", "GHI", "ghi"), 0.5, 0.5, now(3000, true)).unwrap();
         assert!(!spelt.key.is_empty());
         assert_eq!(spelt.plain, "g");
+        let labelled = keys.press(key("4", "4 GHI", "ghi"), 0.5, 0.5, now(5000, true)).unwrap();
+        assert_eq!(labelled.plain, "g");
     }
 
     #[test]

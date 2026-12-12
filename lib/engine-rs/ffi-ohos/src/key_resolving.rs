@@ -103,7 +103,12 @@ impl Keys {
             },
             // lists filling in variables are made anew each minute; with none, one state for good
             minute: if self.keys.fills_in() { clock / 100 } else { 0 },
-            command_texts: Arc::new(NAMES.map(|(c, name)| (c, name.to_string())).into()),
+            // made once: the same Arc compares equal at once, as every redraw asks
+            command_texts: if self.state.command_texts.is_empty() {
+                Arc::new(NAMES.map(|(c, name)| (c, name.to_string())).into())
+            } else {
+                self.state.command_texts.clone()
+            },
         };
         // the same state kept, so the resolver's are kept with it
         if state != self.state {
@@ -146,12 +151,12 @@ impl Keys {
         out
     }
 
-    /// The env's `marks`.
     /// The user's lists or slots fill in variables: what they show is the minute's.
     pub fn fills_in(&self) -> bool {
         self.keys.fills_in()
     }
 
+    /// The env's `marks`.
     pub fn marks(&mut self) -> String {
         marks_json(&self.keys.marks(&self.state))
     }

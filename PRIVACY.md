@@ -60,7 +60,7 @@
 - **查看和删除剪贴板历史**：键盘里的剪贴板面板，或设置里的「剪贴板」页，可以删单条，也可以全部清空。关掉「记录剪贴板历史」后不再记新的。
 - **查看和删除学到的词**：设置里的词库和「学到的词」页能看到和删掉单个词；「清空学到的」一次清掉学到的顺序和次数，选「全部清空（回到刚装好）」连你加的词一起删。
 - **自定义短语、常用词、主题、资源包**：在它们各自的页里删除。
-- **带走你的数据**：用「备份全部」（鸿蒙和 iOS 叫「备份与恢复」）或词库、短语、主题的导出，存成文件。
+- **带走你的数据**：用「备份与恢复 → 备份全部」（三个平台一样）或词库、短语、主题的导出，存成文件。
 - **撤回授权**：
   - Android：系统设置 → 应用 → 幽默输入法 → 权限，关掉「麦克风」。
   - 鸿蒙：系统设置 → 应用和元服务 → 幽默输入法 → 权限，关掉「读取剪贴板」；或在应用里关掉「记录剪贴板历史」。
@@ -130,7 +130,7 @@ All Youmo IME keeps on your phone is: the settings; the words, frequencies and w
 - **See and delete the clipboard history**: in the keyboard's clipboard panel or the “Clipboard” settings page, one item at a time or all at once. With “Record clipboard history” off nothing new is kept.
 - **See and delete learned words**: the dictionary and “Learned words” pages in the settings list them and delete single words; “Clear learned” clears the learned order and counts at once, and “Clear all (as newly installed)” also deletes the words you added.
 - **Custom phrases, common words, themes, resource packs**: delete them on their own pages.
-- **Take your data along**: “Back up everything” (“Backup and restore” on HarmonyOS and iOS) or the export of your word list, phrases or themes saves it to a file.
+- **Take your data along**: “Backup and restore → Back up everything” (the same on all three platforms) or the export of your word list, phrases or themes saves it to a file.
 - **Withdraw a permission**:
   - Android: system Settings → Apps → Youmo IME → Permissions, turn off “Microphone”.
   - HarmonyOS: system Settings → Apps & services → Youmo IME → Permissions, turn off “Read pasteboard”; or turn off “Record clipboard history” in the app.

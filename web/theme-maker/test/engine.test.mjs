@@ -78,6 +78,8 @@ test("a scene's keys, slots and size as a page reads them", () => {
   assert.deepEqual(q.bounds.slice(0, 3), [0, 0, 108]);
   assert.ok(q.shape.rect && q.shape.radii.length === 4);
   assert.equal(j.keys[s.keyAt(50, 80)].id, 'q');
+  assert.deepEqual([s.keyAt(NaN, 80), s.keyAt(50, Infinity)], [-1, -1]);
+  assert.throws(() => s.keyAt('50', 80));
   assert.ok(Array.isArray(j.slots) && Array.isArray(j.warnings));
   const space = j.keys.find((k) => k.id === 'space');
   assert.ok(space && space.sound === 'space', JSON.stringify(space));

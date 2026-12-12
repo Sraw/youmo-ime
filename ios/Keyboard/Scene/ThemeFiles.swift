@@ -74,9 +74,8 @@ final class ThemeFiles {
     func tinted(_ key: String, _ image: CGImage, rgb: Argb, w: Int, h: Int) -> CGImage? {
         let k = "\(key)/\(rgb)/\(w)x\(h)"
         if let kept = tinted[k] { return kept }
-        guard let g = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
-                                space: CGColorSpaceCreateDeviceRGB(),
-                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        // Core Animation's own layout: no converted copy beside it
+        guard let g = Bitmaps.canvas(w, h) else { return nil }
         let r = CGRect(x: 0, y: 0, width: w, height: h)
         g.clip(to: r, mask: Self.alpha(image) ?? image)
         g.setFillColor(ScenePainter.color(rgb | 0xFF00_0000))
@@ -121,8 +120,10 @@ final class ThemeFiles {
     func fitted(_ file: String) -> (image: CGImage, size: CGSize)? {
         guard let size = size(file) else { return nil }
         if copies != nil { return image(file).map { ($0, size) } }
-        if images[file] == nil { images[file] = .some(Bitmaps.decoded(file, side: Self.fittedSide)) }
-        return images[file]!.map { ($0, size) }
+        // apart from image(file)'s: the same file may be a key's nine-slice at its full size too
+        let key = "fit:" + file
+        if images[key] == nil { images[key] = .some(Bitmaps.decoded(file, side: Self.fittedSide)) }
+        return images[key]!.map { ($0, size) }
     }
 
     /// Another board or size comes: the icons tinted at the last one's.

@@ -1,13 +1,13 @@
 // lib/engine-rs/ffi-ohos/src/ohos.rs, by hand: napi-ohos writes none without its CLI.
 
-/** What one key or pick does: delete deleteBefore code points before the cursor, insert commit, then show preedit
- *  and candidates. handedBack: the engine left the key; after that the keyboard does what it does in the field
- *  (Enter: the field's action; Backspace: delete the character before the cursor). */
 export interface CandidatePage {
   words: string[];
   readings: string[][];
 }
 
+/** What one key or pick does: delete deleteBefore code points before the cursor, insert commit, then show preedit
+ *  and candidates. handedBack: the engine left the key; after that the keyboard does what it does in the field
+ *  (Enter: the field's action; Backspace: delete the character before the cursor). */
 export interface KeyReply {
   commit: string;
   deleteBefore: number;
@@ -58,9 +58,9 @@ export interface WordOffer {
 /** The keyboard shown for im (Pinyin14, EnglishNine, Text…); pinyin, shuangpin and english as the settings store them. */
 export function boardShown(im: string, pinyin: string, shuangpin: string, english: string, scheme: string, password: boolean): string;
 
-/** The keyboards im may choose from, as the settings store them. */
 /** The letters of 2–9 as t9_letters has them; anything not eight keys a phone's. */
 export function nineLetters(text: string): string[];
+/** The keyboards im may choose from, as the settings store them. */
 export function boardChoices(im: string, scheme: string): string[];
 /** The keyboard stored for 双拼 once scheme no longer offers the one chosen; null while it does. */
 export function boardFallback(chosen: string, scheme: string): string | null;
@@ -96,8 +96,7 @@ export interface BoardSent {
 
 /** The keys of a letter keyboard past the full one; null where a key is none of its. */
 export class LetterBoard {
-  /** layout: the user's drawn for it, its file's text. */
-  /** nineLetters: t9_letters, the nine keys' letters ('' a phone's). */
+  /** layout: the user's drawn for it, its file's text; nineLetters: t9_letters, the nine keys' letters ('' a phone's). */
   static of(kind: string, scheme: string, multiTapMs: number, layout: string | undefined, nineLetters: string): LetterBoard | null;
   press(key: BoardKey, x: number, y: number, now: BoardNow): BoardSent | null;
   picked(text: string, spells: boolean): BoardSent | null;
@@ -221,8 +220,9 @@ export interface LentFile {
 }
 
 /** One write in the field, in order: 'insert' text at the cursor or over the selection, 'delete' count as deleteForwardSync
- *  counts (the selection, where there is one), 'action' the field's Return action, its enter key type count, 'preview' text
- *  as the field's preview text, 'preview-end' none left. */
+ *  counts (the selection, where there is one), 'delete-after' count after the cursor, 'move' it count on, 'select' from
+ *  count to to, 'action' the field's Return action, its enter key type count, 'preview' text as the field's preview
+ *  text, 'preview-end' none left. */
 export interface FieldEdit {
   kind: string;
   text: string;
@@ -369,7 +369,6 @@ export class PopupOpen {
   said(labels: string[]): string;
 }
 
-/** Shift (none, once, lock) as a field's capitals turn it on and off. */
 /** 选输入法's cells, 更多… after them: where the finger starts, and the one in use. */
 export interface MethodMenu {
   methods: string[];
@@ -379,6 +378,7 @@ export interface MethodMenu {
 
 export function methodMenu(enabled: string[], current: string, fit: number): MethodMenu;
 
+/** Shift (none, once, lock) as a field's capitals turn it on and off. */
 export class ShiftRules {
   constructor();
   next(shift: string, wants: boolean): string;
@@ -1030,8 +1030,7 @@ export class SceneTheme {
    *  SceneWindow.scenes (compact, landscape, floating, one-handed, split, flat); dark comes from the theme. */
   barBase(scenes?: string[]): SceneBarBase | null;
   /** How the bar's candidates and buttons look, and a picker's categories (side: the
-   *  symbol panel's, else the emoji's in the bar); null where the theme does not read. */
-  /** block: 首选词加底色. */
+   *  symbol panel's, else the emoji's in the bar); null where the theme does not read. block: 首选词加底色. */
   barLook(scenes?: string[], block?: boolean): SceneBarLook | null;
   windowLook(scenes: string[], top: boolean): WindowLook | null;
   pickerLook(side: boolean, scenes?: string[]): ScenePickerLook | null;
@@ -1172,8 +1171,8 @@ export class BarFaces {
   expand(): string;
 }
 
-/** Px: the keys' height, the bar's, the room over the keyboard for the code and a notice. */
-/** side, bottom: px; compact: 紧凑's smaller text and no corner marks. */
+/** Px: the keys' height, the bar's, the room over the keyboard for the code and a notice; side, bottom: px; compact:
+ *  紧凑's smaller text and no corner marks. */
 export interface KeyboardRoom {
   keys: number;
   bar: number;
@@ -1703,7 +1702,7 @@ export class Backups {
   heartbeat(owner: string): void;
   /** Cancelled, or refused after the preview: `owner`'s staging let go of, unless committed. */
   discard(owner: string): void;
-  /** A theme an inspect staged that the system's decoders cannot open, left out: before prepare. The keys of the settings left out with it. */
+  /** A staged theme the platform cannot open, left out before prepare; the keys of the settings that chose it. */
   leaveTheme(owner: string, id: string): string[];
   prepare(owner: string, local: BackupLocal, extra: BackupStep[]): void;
   /** From here the restore is done, now or at a later start. */
@@ -1746,7 +1745,6 @@ export interface LayoutCell {
   kind: string;
 }
 
-/** problems empty: drawn; basedOn the app's board drawn in its place where not. */
 /** Whether slot's input method may be typed on a layout, and the keyboard it goes back to without it; scheme 双拼's that
  *  judge otherwise, '' for the others. */
 export interface LayoutUse {
@@ -1756,6 +1754,7 @@ export interface LayoutUse {
   back: string;
 }
 
+/** problems empty: drawn; basedOn the app's board drawn in its place where not. */
 export interface UserLayout {
   id: string;
   name: string;
@@ -1798,6 +1797,99 @@ export function readLayout(text: string): UserLayout | null;
 /** text checked off the calling thread, every scene of it built: as an import (strict), or as one already taken. theme a
  *  theme's text, told of the keys it leaves blank (dark: in its dark colours). */
 export function checkLayout(text: string, theme: string, dark: boolean, strict: boolean): Promise<LayoutReport>;
+
+/** A setting to store, a text. */
+export interface LayoutPut {
+  key: string;
+  value: string;
+}
+
+/** What to store after a change, in order, and what to say. */
+export interface LayoutChange {
+  puts: LayoutPut[];
+  said: string;
+}
+
+/** A card of 布局's page; panel: 'number', 'symbols', or '' for the letters; action what its button says, '' for none;
+ *  text its file's text where it is drawn. */
+export interface LayoutCard {
+  id: string;
+  name: string;
+  own: boolean;
+  panel: string;
+  used: string;
+  action: string;
+  cells: LayoutCell[];
+  text?: string | null;
+}
+
+/** A slot asked about in 用在…. */
+export interface LayoutSlot {
+  id: string;
+  name: string;
+  on: boolean;
+}
+
+/** slots empty with a title: only said. panel not '': yes or no, then usePanel. one: yes or no of the one slot. */
+export interface LayoutAsk {
+  title: string;
+  slots: LayoutSlot[];
+  panel: string;
+  one: boolean;
+}
+
+/** An import read: id '' where refused. */
+export interface LayoutOpened {
+  id: string;
+  title: string;
+  said: string;
+}
+
+export interface LayoutInfo {
+  title: string;
+  said: string;
+}
+
+export interface KeyboardChoice {
+  value: string;
+  name: string;
+}
+
+/** An input method's 键盘: its choices and the one set. */
+export interface KeyboardChoices {
+  choices: KeyboardChoice[];
+  now: string;
+}
+
+/** 布局's page over the data directory's layouts/<id>.xml and the settings as they were when it was made: one for each
+ *  listing, question or change. Writes go through <id>.xml.tmp, as DataFiles' do. */
+export class LayoutPage {
+  /** home the data directory; settings the stored text of each of the page's keys (the three keyboards, the layouts,
+   *  keyboard_layouts_offered), those not set left out; scheme 双拼's by the engine's name. Throws where the files cannot
+   *  be listed. */
+  constructor(home: string, settings: Record<string, string>, scheme: string);
+  /** The app's boards first, then the user's by name. */
+  cards(): LayoutCard[];
+  /** A picked file's bytes; nothing is stored. theme a theme's text (dark: in its dark colours), told of the keys it
+   *  leaves blank; null for none. Every scene is built, off the calling thread. */
+  open(bytes: Uint8Array, theme: string | null, dark: boolean): Promise<LayoutOpened>;
+  /** What open took, as the user said yes to: judged again by what is there now, then written; its refusal thrown. */
+  save(bytes: Uint8Array): Promise<LayoutChange>;
+  /** Where to use id; imported: just now. */
+  ask(id: string, imported: boolean): LayoutAsk;
+  /** The slots asked of ask's, those ticked: what to store. */
+  ticked(id: string, asked: string[], ticked: string[], imported: boolean): LayoutPut[];
+  /** panel 'number' or 'symbols'; id '': the app's. */
+  usePanel(panel: string, id: string): LayoutChange;
+  info(id: string): LayoutInfo;
+  exportName(id: string): string;
+  deleteAsked(id: string): string;
+  /** Its file deleted; what to store. */
+  delete(id: string): LayoutPut[];
+  /** im pinyin, shuangpin or english: its 键盘's choices; null where there is nothing to choose. */
+  keyboards(im: string): KeyboardChoices | null;
+  choose(im: string, value: string): LayoutPut[];
+}
 
 export interface QuickPhrase {
   key: string;
@@ -1877,7 +1969,6 @@ export interface UnfavoredClip {
   undo: ClipUndo;
 }
 
-/** The clipboard's history and favourites in the data group's clipboard directory, changed as QuickPhrases is. */
 /** A clip as its card shows it; its text by Clips.get. */
 export interface ClipCard {
   id: number;
@@ -1885,6 +1976,7 @@ export interface ClipCard {
   time: number;
 }
 
+/** The clipboard's history and favourites in the data group's clipboard directory, changed as QuickPhrases is. */
 export class Clips {
   constructor(dir: string);
   /** For a backup: 收藏 alone, nothing of 最近. */
@@ -1938,6 +2030,8 @@ export class ClipSearch {
   /** The clips as they are now, those of the page it is opened on first. */
   begin(clips: Clips, favorites: boolean, listening: boolean): void;
   find(typed: string, before: number, chars: number): ClipHit[];
+  /** find, off the UI thread; a begin meanwhile waits for it. */
+  findLater(typed: string, before: number, chars: number): Promise<ClipHit[]>;
 }
 
 /** With no engine: 汉字 one by one. */
@@ -2143,8 +2237,8 @@ export class BarFold {
   menuTapped(now?: number): void;
   // a password field is told as any: its toolbar opens only for a number row's button, which this keyboard has not
   fieldStarted(): void;
-  /** After a write ending in =: before (read for 128 units) with a sum at its end offers its result while the cursor
-   *  stays at at; the result, null where there is none. */
+  /** After a write ending in =: before (read for sumRead() units) with a sum at its end offers its result while the
+   *  cursor stays at at; the result, null where there is none. */
   offerSum(before: string, at: number): string | null;
   /** The result the bar shows now, null where it shows no sum. */
   sumShown(): string | null;
@@ -2166,6 +2260,9 @@ export class BarFold {
   /** Its time up, used, or the hint turned off. */
   dropClip(): void;
 }
+
+/** How much before the cursor a sum is looked for in (Android's CALCULATION_CHARS), for BarFold.offerSum's read. */
+export const sumRead: () => number;
 
 /** Copied at copiedAt (wall-clock ms), before the keyboard read it: still worth a hint at now. */
 export const clipRecent: (copiedAt: number, now: number) => boolean;
@@ -2221,7 +2318,7 @@ export interface BarToggle {
 export function heightLevels(): number[][];
 
 /** The one of levels nearest held (a tie goes to the earlier), as the keyboard reads stored sizes; -1 where they are not all
- *  as long as held (two or three numbers). */
+ *  as long as held (two to four numbers: 振动强度's four). */
 export function nearestLevel(held: number[], levels: number[][]): number;
 
 /** time: ms since the epoch; own: 这次安装存的, else 别处来的. */
@@ -2681,7 +2778,7 @@ export function nineLettersEdited(text: string, digit: number, typed: string): s
 /** The letters a–z on no key. */
 export function nineLettersMissing(text: string): string;
 
-/** 插入变量's rows: a variable's name as written (${year}) and what it types at clock (yyyyMMddHHmmss, local). */
+/** 插入变量's rows: a variable's name bare (year, written ${year}) and what it types at clock (yyyyMMddHHmmss, local). */
 export interface TextVariableRow {
   name: string;
   now: string;
@@ -2718,7 +2815,6 @@ export interface HardwareReply {
   taken: boolean;
 }
 
-/** A hardware keyboard's shortcuts and keys held: mods 1 Ctrl, 2 Shift, 4 Alt, 8 Meta, 16 Caps Lock, 32 Num Lock, 64 up. */
 /** A place on the screen, in px. */
 export interface WindowSpot {
   x: number;
@@ -2739,6 +2835,7 @@ export class HardwarePlace {
   drop(x: number, y: number, area: number[]): void;
 }
 
+/** A hardware keyboard's shortcuts and keys held: mods 1 Ctrl, 2 Shift, 4 Alt, 8 Meta, 16 Caps Lock, 32 Num Lock, 64 up. */
 export class HardwareKeys {
   constructor();
   press(code: number, mods: number, time: number, applies: boolean): HardwarePress;
@@ -2746,6 +2843,7 @@ export class HardwareKeys {
   engineTook(code: number, up: boolean, took: boolean): boolean;
   forget(): void;
   changed(im: string, current: string, enabled: string[]): void;
+  /** action as press's (1 toggle, 2 next); null for nowhere, and for 0. */
   switchTo(action: number, current: string, enabled: string[]): string | null;
 }
 
@@ -2838,8 +2936,9 @@ export interface WindowLook {
   borderDp: number;
   borderColor: number;
   elevationDp: number;
-  shadowColor: number | null;
-  handleFill: number | null;
+  /** Absent (N-API leaves a None field unset) for the default. */
+  shadowColor?: number;
+  handleFill?: number;
   gripColor: number;
   iconColor: number;
   gripWidthDp: number;

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! Arrow presses running ahead of the editor's cursor reports (ime-core's `ArrowKeys`): a space-bar swipe, a slow
 //! WebView. Each moves on from where the presses before put the cursor, not from the tracker's, or a code point's width
 //! added to an older position could split an emoji. Text beside the cursor is read once a report (each read waits on

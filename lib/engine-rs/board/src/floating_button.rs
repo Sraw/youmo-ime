@@ -6,7 +6,7 @@
 //! only; with no cursor, top right (a bottom corner covered apps' buttons) or where last dragged, kept as fractions of the
 //! parent.
 
-use crate::floating::{Spot, at_least};
+use crate::floating::{Spot, at_least, coerce_in};
 
 /// `top`/`bottom`: the band clear of the status and navigation bars.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -60,7 +60,7 @@ impl FloatingButtonPlacement {
 pub fn clamp(x: f32, y: f32, (w, h): (f32, f32), area: &Area) -> Spot {
     let bottom = at_least(area.bottom - h, 0.0);
     let top = if area.top > bottom { bottom } else { area.top };
-    Spot { x: x.clamp(0.0, at_least(area.width - w, 0.0)), y: y.clamp(top, bottom) }
+    Spot { x: coerce_in(x, 0.0, at_least(area.width - w, 0.0)), y: coerce_in(y, top, bottom) }
 }
 
 pub fn is_drag(dx: f32, dy: f32, slop: f32) -> bool {

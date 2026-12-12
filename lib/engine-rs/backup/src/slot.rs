@@ -66,9 +66,10 @@ impl Roots {
         Ok((r, if p.rel.is_empty() { r.path.clone() } else { r.path.join(&p.rel) }))
     }
 
-    /// The directories whose own directories a step moves.
-    pub(crate) fn parents(&self) -> [PathBuf; 2] {
-        [self.root(RootId::Themes).path.clone(), self.root(RootId::Engine).path.join(restore_stash::DIR)]
+    /// The directories whose own directories a step moves: the quick phrases' `data/quickphrase.d/` too.
+    pub(crate) fn parents(&self) -> [PathBuf; 3] {
+        let quick_phrases = self.root(RootId::HostData).path.join("data");
+        [self.root(RootId::Themes).path.clone(), self.root(RootId::Engine).path.join(restore_stash::DIR), quick_phrases]
     }
 
     /// The volumes there now, by their place in the list.
@@ -348,8 +349,9 @@ pub(crate) fn open(roots: &Roots, owner: &Token, launch: &Token, held: &Lock) ->
         return Err(Refusal::Busy);
     }
     clean(roots, &By::Start, held).map_err(refusal)?;
-    // a name is one restore's alone: the snapshot is kept by it
-    if roots.there().any(|(_, v)| there(&v.join(UNDO_DIR).join(owner.as_str())).unwrap_or(true)) {
+    // a name is one restore's alone: the snapshot is kept by it. A card that does not read does not stop a restore, as
+    // at `clean`: a new name is not on it
+    if roots.there().any(|(i, v)| there(&v.join(UNDO_DIR).join(owner.as_str())).unwrap_or(i == 0)) {
         return Err(Refusal::Busy);
     }
     let make = |i, v: &Path| {

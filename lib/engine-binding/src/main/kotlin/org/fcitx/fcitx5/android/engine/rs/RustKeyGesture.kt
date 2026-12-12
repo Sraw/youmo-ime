@@ -29,7 +29,13 @@ object TouchLibrary {
         error("a touch's code panicked: $trace")
     }
 
-    internal val loaded: Boolean by lazy {
+    /** A test's answer in place of the load's, null for the load's; one that throws stands for a panic in every call. */
+    @Volatile
+    var answerInTests: (() -> Boolean)? = null
+
+    internal val loaded: Boolean get() = answerInTests?.invoke() ?: load
+
+    private val load: Boolean by lazy {
         try {
             JniDoor.load()
             true

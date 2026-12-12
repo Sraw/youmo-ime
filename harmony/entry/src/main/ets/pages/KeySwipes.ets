@@ -37,6 +37,8 @@ const PICKED = '#DDF4FF';
 const BOARDS: string[] = ['qwerty', 'nine', 'k14', 'k18', 'zhuyin-nine', 'zhuyin', 'number'];
 const FRAGMENTS: string[] = ['grouped-bottom'];
 const SNACK_MS = 4000;
+// IME Kit cannot undo or redo, and there is no voice input here: the keyboard draws no mark for them, a swipe is a tap
+const INERT: string[] = ['undo', 'redo', 'voice'];
 const ROW_ITEMS = 6;
 const FUNCTION_FORM = 'fn';
 const KEY_HEIGHT = 52;
@@ -193,6 +195,7 @@ struct KeySwipesPage {
 
   aboutToDisappear(): void {
     clearTimeout(this.noteTimer);
+    clearTimeout(this.snackTimer);
     this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.OFFSET);
   }
 
@@ -1148,23 +1151,24 @@ struct KeySwipesPage {
               this.selected = this.selected.concat(this.slotKeys(t).filter((k: string) => !this.selected.includes(k)));
             }
           })
-          this.button('翻转', 'swipes-flip', () => this.selected.length > 0, () => this.acted(this.door?.flip(this.selected) ?? false))
+          // copies: the library cannot read ArkUI's observed array (its length throws)
+          this.button('翻转', 'swipes-flip', () => this.selected.length > 0, () => this.acted(this.door?.flip(this.selected.slice()) ?? false))
           this.button('设为长按首选', 'swipes-set-first', () => this.selected.length > 0, () => {
             this.askWay(false).then((way: number | undefined) => {
               if (way !== undefined) {
-                this.acted(this.door?.setAll(this.selected, way, true) ?? false);
+                this.acted(this.door?.setAll(this.selected.slice(), way, true) ?? false);
               }
             });
           })
           this.button('设为空', 'swipes-set-empty', () => this.selected.length > 0, () => {
             this.askWay(true).then((way: number | undefined) => {
               if (way !== undefined) {
-                this.acted(this.door?.setAll(this.selected, way, false) ?? false);
+                this.acted(this.door?.setAll(this.selected.slice(), way, false) ?? false);
               }
             });
           })
           this.button('恢复默认', 'swipes-reset', () => this.selected.length > 0,
-            () => this.acted(this.door?.resetKeys(this.selected) ?? false))
+            () => this.acted(this.door?.resetKeys(this.selected.slice()) ?? false))
           this.button('完成', 'swipes-done', () => true, () => {
             this.selecting = false;
             this.selected = [];
@@ -1601,7 +1605,7 @@ struct KeySwipesPage {
     .width('100%')
   }
 
-  // voice input too, as Android's: without the voice pack it says so
+  // all of Android's, so a backup's swipes read alike everywhere; those the keyboard cannot do here say so
   @Builder
   commandForm() {
     Column() {
@@ -1611,7 +1615,14 @@ struct KeySwipesPage {
         this.petGesture() >= 0 ? [''].concat(petActionsOffered()) : COMMANDS.map((c: string[]) => c[0]),
         (command: string) => {
           Row() {
-            Text(command.length > 0 ? commandName(command) : '不做什么').fontSize(16).layoutWeight(1)
+            Column({ space: 2 }) {
+              Text(command.length > 0 ? commandName(command) : '不做什么').fontSize(16)
+              if (this.petGesture() < 0 && INERT.includes(command)) {
+                Text('鸿蒙上用不了，滑了当点按').fontSize(13).fontColor(GREY)
+              }
+            }
+            .alignItems(HorizontalAlign.Start)
+            .layoutWeight(1)
             if (this.petGesture() >= 0 ? this.pet.commands[this.petGesture()] === command : this.mode !== 'command-scroll' &&
               (this.mode === 'command-up' ? this.up : this.down).command === command) {
               Text('✓').fontColor(BLUE)
@@ -1720,36 +1731,42 @@ struct KeySwipesPage {
   }
 
   build() {
-    if (this.mode === 'page') {
-      this.page()
-    } else {
-      // OK and Cancel over what scrolls: in reach whatever the form's length and with the keyboard up
-      Column() {
-        // the page's measuring canvas is not in the tree while a form shows: the dialog's notes measure on this one
-        Canvas(this.measureCtx).width(1).height(1)
-        if (this.mode === 'key') {
-          this.keyButtons()
-        } else if (this.mode === 'scroll') {
-          this.scrollButtons()
-        }
-        Scroll() {
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+    Stack({ alignContent: Alignment.TopStart }) {
+      if (this.mode === 'page') {
+        this.page()
+      } else {
+        // OK and Cancel over what scrolls: in reach whatever the form's length and with the keyboard up
+        Column() {
+          // the page's measuring canvas is not in the tree while a form shows: the dialog's notes measure on this one
+          Canvas(this.measureCtx).width(1).height(1)
           if (this.mode === 'key') {
-            this.keyForm()
+            this.keyButtons()
           } else if (this.mode === 'scroll') {
-            this.scrollForm()
-          } else if (this.mode.startsWith('vars-')) {
-            this.variablesForm()
-          } else {
-            this.commandForm()
+            this.scrollButtons()
           }
+          Scroll() {
+            if (this.mode === 'key') {
+              this.keyForm()
+            } else if (this.mode === 'scroll') {
+              this.scrollForm()
+            } else if (this.mode.startsWith('vars-')) {
+              this.variablesForm()
+            } else {
+              this.commandForm()
+            }
+          }
+          .width('100%')
+          .layoutWeight(1)
+          .align(Alignment.Top)
+          .id('swipes-scroll')
         }
         .width('100%')
-        .layoutWeight(1)
-        .align(Alignment.Top)
-        .id('swipes-scroll')
+        .height('100%')
       }
-      .width('100%')
-      .height('100%')
     }
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('sys.color.background_primary'))
   }
 }

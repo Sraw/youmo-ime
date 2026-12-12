@@ -1228,7 +1228,8 @@
 
   async function start() {
     if (!E) {
-      document.body.textContent = globalThis['youmo-engine']
+      // a browser too old to read the engine's script leaves no 'youmo-engine' either
+      document.body.textContent = !globalThis['youmo-engine-left-out']
         ? '这个浏览器运行不了绘制引擎（WebAssembly）：请换新版的 Chrome、Edge、Firefox 或 Safari 打开，关掉会禁用它的模式（如 iPhone 的锁定模式）'
         : '这个页面没有带绘制引擎：./gradlew :lib:keyboard-scene:youmoEngine，再 node web/theme-maker/tools/assemble.mjs --engine';
       return;

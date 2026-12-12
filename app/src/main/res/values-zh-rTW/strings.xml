@@ -343,6 +343,7 @@
     <string name="skip_theme_missing">%1$d 項主題設定：那個主題沒還原成，留手機上的</string>
     <string name="exception_portable_newer">這個備份來自更新的版本，請先升級應用</string>
     <string name="exception_portable_corrupt">備份不完整：什麼都沒有還原</string>
+    <string name="exception_portable_too_many_entries">備份裡的條目超過 5 萬個，不是本應用程式的備份</string>
     <string name="exception_portable_io">沒讀成，再試一次。什麼都沒有還原</string>
     <string name="exception_portable_read_again">備份要重新讀一遍，請再選一次。什麼都沒有還原</string>
     <string name="exception_portable_unavailable">外部儲存現在用不了：什麼都沒有還原。插好記憶卡後再試</string>

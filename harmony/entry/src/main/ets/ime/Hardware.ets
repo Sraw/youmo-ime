@@ -7,6 +7,7 @@ import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { HardwareKeys, HardwarePlace, WindowSpot } from 'libyoumo_ohos.so';
 import { WINDOW_OFF } from '../common/HardwareSettings';
+import { FORWARD_DELETE, hardRoute, HardRoute, KeyFacts, typedHere, typesCharacter } from './HardwareRoutes';
 import { nameOf } from '../common/InputMethods';
 import { PANEL_ROOM } from './PanelRoom';
 import { STYLE } from './KeyboardStyle';
@@ -25,24 +26,6 @@ const UP = 64;
 // the system's key actions
 const KEY_DOWN = 1;
 const KEY_UP = 2;
-// as Android's InputDeviceManager, only a key that types a character takes the touch keyboard away: not Back, volume,
-// arrows or a shortcut (uitest's injected keys carry no character either)
-function typesCharacter(e: InputKeyEvent): boolean {
-  return e.unicodeChar !== 0 && !e.ctrlKey && !e.altKey && !e.logoKey;
-}
-
-// 0–9, A–Z, , . and ` – /: a keyboard's character keys, each with its character (its space has none, so is not one)
-const CHARACTER_KEYS: number[][] = [[2000, 2009], [2017, 2044], [2056, 2064]];
-
-// a character key with no character: injected (uitest's text, an automation's), never a keyboard's; it goes to the app as
-// it would with no input method listening, not into the engine as pinyin or Chinese punctuation
-function injected(e: InputKeyEvent): boolean {
-  const code = e.key.code;
-  return e.unicodeChar === 0 && !e.ctrlKey && !e.altKey && !e.logoKey &&
-    CHARACTER_KEYS.some((r: number[]) => code >= r[0] && code <= r[1]);
-}
-
-const FORWARD_DELETE = 2071;
 // in vp: the lone keyboard button's side, its gap after the cursor, the margin with no cursor, the window's widths
 const BUTTON = 44;
 const BESIDE = 4;
@@ -132,17 +115,25 @@ export class Hardware {
     if (code === FORWARD_DELETE && up) {
       this.forgetting = false;
     }
-    if (!press.consumed && code === FORWARD_DELETE && !up && e.shiftKey && (this.forgetting || Typing.forgetHighlighted())) {
-      // as Android: taken while one is highlighted, the engine's answer too late for the key
-      this.forgetting = true;
-      took = true;
-    } else if (!press.consumed && injected(e)) {
-      return false;
-    } else if (!press.consumed) {
-      if (!up && typesCharacter(e)) {
-        this.enter();
+    if (!press.consumed) {
+      const facts = new KeyFacts(code, e.unicodeChar, e.ctrlKey, e.altKey, e.logoKey, e.shiftKey);
+      const route = hardRoute(facts, up, this.forgetting, () => Typing.forgetHighlighted());
+      if (route === HardRoute.FORGET) {
+        // as Android: taken while one is highlighted, the engine's answer too late for the key
+        this.forgetting = true;
+        took = true;
+      } else if (route === HardRoute.APP) {
+        return false;
+      } else {
+        if (!up && typesCharacter(facts)) {
+          this.enter();
+        }
+        took = Typing.hardwareKey(code, mods, up);
+        const own = typedHere(facts, up, took);
+        if (own.length > 0) {
+          took = Typing.text(own) !== 'none';
+        }
       }
-      took = Typing.hardwareKey(code, mods, up);
     }
     const taken = press.consumed || this.keys.engineTook(code, up, took);
     if (press.action !== 0) {
@@ -195,12 +186,14 @@ export class Hardware {
       return;
     }
     this.shown.on = true;
+    PANEL_ROOM.held = true;
     try {
       panel.changeFlag(inputMethodEngine.PanelFlag.FLAG_CANDIDATE);
       STYLE.taken();
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e));
       this.shown.on = false;
+      PANEL_ROOM.held = false;
       this.visible = false;
       return;
     }
@@ -217,6 +210,7 @@ export class Hardware {
     }
     const panel = this.panel;
     this.shown.on = false;
+    PANEL_ROOM.held = false;
     this.visible = false;
     this.size = [0, 0];
     this.dragFrom = [];
@@ -310,11 +304,15 @@ export class Hardware {
     try {
       const w = Math.round(size[0]);
       const h = Math.round(size[1]);
-      if (w !== this.size[0] || h !== this.size[1]) {
+      const resized = w !== this.size[0] || h !== this.size[1];
+      if (resized) {
         this.size = [w, h];
         await this.panel.resize(w, h);
       }
-      this.moveTo(at);
+      // each key relays it out: where it stays, no window IPC (leave() forgets the size, so it moves back)
+      if (resized || Math.round(at.x) !== this.spot[0] || Math.round(at.y) !== this.spot[1]) {
+        this.moveTo(at);
+      }
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'hardware window place: %{public}s', JSON.stringify(e));
     }

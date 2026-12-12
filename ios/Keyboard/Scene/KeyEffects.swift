@@ -18,6 +18,8 @@ final class KeyEffects {
     private var presses: Int32 = 0
     // by file: the image and its file's size in px
     private var images: [String: (image: CGImage, size: CGSize)?] = [:]
+    // the theme's files the images are of: the dark and light themes' differ, and one's are dropped for the other's
+    private weak var imagesOf: ThemeFiles?
     /// Where the last finger came down on the keys (pt): a press of the key under it starts there.
     var touchedAt = CGPoint(x: -1, y: -1)
 
@@ -28,7 +30,13 @@ final class KeyEffects {
     /// Another theme, or memory short: its images let go of, nothing playing.
     func stop() {
         images = [:]
-        for p in ripples + particles { p.layer.removeAllAnimations(); p.layer.isHidden = true }
+        // a hidden layer's contents would keep the images it showed
+        for p in ripples + particles {
+            p.layer.removeAllAnimations()
+            p.layer.isHidden = true
+            p.layer.contents = nil
+            p.layer.sublayers?.forEach { $0.contents = nil }
+        }
     }
 
     /// [k] pressed in a scene drawn at [scale] px a point, the theme's images in [files].
@@ -86,6 +94,10 @@ final class KeyEffects {
     }
 
     private func image(_ file: String, _ files: ThemeFiles?) -> (image: CGImage, size: CGSize)? {
+        if imagesOf !== files {
+            images = [:]
+            imagesOf = files
+        }
         if let kept = images[file] { return kept }
         // a user's theme's: the app's copy, as its key images (none: nothing played); the app's own: its file, no larger
         let made = files?.copied == true ? files?.fitted(file)

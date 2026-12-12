@@ -1736,6 +1736,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (BoardLog.opened === boardOpened) BoardLog.opened = null
         if (EngineNotices.sayer === engineSayer) EngineNotices.sayer = null
         editingSession.kept.cancel()
+        // its wake posted takes the service with it till it runs
+        keptWake.rewake()
         getSystemService(InputManager::class.java).unregisterInputDeviceListener(inputDeviceListener)
         watchedPrefs.forEach { (pref, listener) -> pref.unregisterOnChangeListener(listener) }
         keyboardStylePrefs.forEach { it.unregisterOnChangeListener(keyboardStyleListener) }

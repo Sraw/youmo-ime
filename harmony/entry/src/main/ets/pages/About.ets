@@ -1,10 +1,8 @@
 // 关于: the version, the app's licence, and the way to 开源软件许可 (Licenses.ets).
-import { bundleManager, common } from '@kit.AbilityKit';
-import { hilog } from '@kit.PerformanceAnalysisKit';
+import { bundleManager } from '@kit.AbilityKit';
+import { openWeb } from '../common/WebLinks';
 
 const GREY = '#57606A';
-const DOMAIN = 0x5970;
-const TAG = 'youmo';
 // the address given as the store's privacy policy, which reviewers hold the app's own link to
 const PRIVACY = 'https://github.com/Sraw/youmo-ime/blob/main/PRIVACY.md';
 
@@ -27,14 +25,7 @@ struct About {
   }
 
   private openPrivacy(): void {
-    (this.getUIContext().getHostContext() as common.UIAbilityContext).openLink(PRIVACY).catch((e: Error) => {
-      hilog.warn(DOMAIN, TAG, 'privacy policy: %{public}s', e.message);
-      try {
-        this.getUIContext().getPromptAction().showToast({ message: `打不开：${PRIVACY}` });
-      } catch (t) {
-        hilog.warn(DOMAIN, TAG, 'toast: %{public}s', (t as Error).message);
-      }
-    });
+    openWeb(this.getUIContext(), PRIVACY);
   }
 
   build() {
@@ -67,5 +58,7 @@ struct About {
     .width('100%')
     .height('100%')
     .align(Alignment.Top)
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+    .backgroundColor($r('sys.color.background_primary'))
   }
 }

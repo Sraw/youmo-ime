@@ -357,6 +357,8 @@ struct KeyboardPage {
   @Local pickerLook: ScenePickerLook | undefined = undefined;
   @Local tabsLook: ScenePickerLook | undefined = undefined;
   @Local room: PanelRoom = PANEL_ROOM;
+  // the keys' canvas as last laid out, in vp
+  private areaVp: number[] = [0, 0];
   @Local pet: PetHost = PET;
   @Local style: KeyboardStyle = STYLE;
   private pxWidth: number = 0;
@@ -672,6 +674,21 @@ struct KeyboardPage {
     }
   }
 
+  // a fold can change the screen's density and leave the keys' size in vp as it was, which no area change tells
+  @Monitor('room.density')
+  densityChanged(): void {
+    if (this.areaVp[0] > 0) {
+      this.sized();
+    }
+  }
+
+  private sized(): void {
+    this.pxWidth = Math.round(this.getUIContext().vp2px(this.areaVp[0]));
+    this.pxHeight = Math.round(this.getUIContext().vp2px(this.areaVp[1]));
+    this.layOutBar();
+    this.rebuild();
+  }
+
   @Monitor('style.floating', 'style.textScale', 'style.resize')
   styleChanged(): void {
     this.rebuild();
@@ -979,7 +996,8 @@ struct KeyboardPage {
       this.preeditChanged();
       this.strokeLift = STROKED.includes(this.shownBoard()) ? Typing.strokeLift() : undefined;
       this.glides = ['Text', 'Nine'].includes(this.shownBoard()) && Typing.glides();
-      this.downAgo = nowMs() - time;
+      // the event's clock may not count the time asleep as nowMs's does: an age past any queue's is that, and none
+      this.downAgo = downAgeOf(nowMs() - time);
       const all = event.touches.map((t: TouchObject) => t.id);
       each(changed, (id, x, y) => {
         if (fingers === this.fingers) {
@@ -1789,8 +1807,8 @@ struct KeyboardPage {
     return letter === null || this.shown.plain ? undefined : this.shown.table?.roots[letter[1]];
   }
 
-  // the engine's marks on the keys once it opens (it may open after the field's first build)
-  @Monitor('shown.opens')
+  // the engine's marks on the keys once it opens (it may open after the field's first build) and as 中英文标点 flips
+  @Monitor('shown.opens', 'shown.flips')
   engineOpened(): void {
     this.rebuild();
   }
@@ -2418,9 +2436,10 @@ struct KeyboardPage {
               pick: (op: string) => runColumnMenu(this.columnMenu, op, this.columnShows(this.columnMenu.side), () => this.rebuild())
             })
           }
-          if (this.nineSlot !== undefined) {
-            this.nineSide(this.nineSlot)
-          }
+          // a builder keeps the values it was first given: made anew where the slot moves (a fold, a turn)
+          ForEach(this.nineSlot === undefined ? [] : [this.nineSlot], (at: Box) => {
+            this.nineSide(at)
+          }, (at: Box) => `${at.left}:${at.top}:${at.right}:${at.bottom}`)
         }
         if (this.shown.clipboard) {
           ClipboardPanel({ colors: this.colors })
@@ -2491,10 +2510,8 @@ struct KeyboardPage {
         this.rebuild();
       })
       .onAreaChange((_old: Area, now: Area) => {
-        this.pxWidth = Math.round(this.getUIContext().vp2px(now.width as number));
-        this.pxHeight = Math.round(this.getUIContext().vp2px(now.height as number));
-        this.layOutBar();
-        this.rebuild();
+        this.areaVp = [now.width as number, now.height as number];
+        this.sized();
       })
       .onTouch((event: TouchEvent) => this.touched(event, this.fingers))
   }
@@ -2644,6 +2661,13 @@ class AfterFrame extends FrameCallback {
   onFrame(_time: number): void {
     this.then();
   }
+}
+
+// a touch waits in the queue some frames at most
+const DOWN_AGE_MOST_MS = 1000;
+
+function downAgeOf(ago: number): number {
+  return ago >= 0 && ago <= DOWN_AGE_MOST_MS ? ago : 0;
 }
 
 function nowMs(): number {

@@ -28,7 +28,7 @@ import java.io.File
 
 /**
  * The shared schema (lib/engine-rs/settings/export/settings/schema.json, the Rust table's export) holds every key AppPrefs and ThemePrefs
- * declare with the same type, default and range; what Kotlin says is written to build/settings-kotlin.tsv to compare by eye.
+ * declare with the same type, default and range. contract: that file, which mutation of the Kotlin does not see.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
@@ -42,7 +42,6 @@ class SettingsSchemaTest {
         val sp = RuntimeEnvironment.getApplication().getSharedPreferences("settings-schema-test", Context.MODE_PRIVATE)
         val kotlin = listOf(app.internal, app.keyboard, app.candidates, app.clipboard, app.symbols, app.advanced).flatMap { rows(it, "app") } +
             rows(ThemePrefs(sp), "theme")
-        File("build/settings-kotlin.tsv").writeText(kotlin.joinToString("") { "${it.key}\t${it.store}\t${it.type}\t${it.default.replace("\n", "\\n")}\t${it.range}\t${it.values}\n" })
         val schema = Json.parseToJsonElement(File(SCHEMA).readText()).jsonObject.getValue("settings").jsonArray
             .map { it.jsonObject }
             // an input method page's sections are InputMethodSettings', SettingConditionsTest's

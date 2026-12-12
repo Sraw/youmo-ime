@@ -57,8 +57,9 @@ impl GivenPhrases {
     /// After a pick or a toggle: when its phrase was last used, and the settings files it changed, written.
     pub fn keep(&self, typist: &Typist) -> io::Result<()> {
         let changed = typist.take_files();
-        self.files.keep(&changed)?;
-        self.confs.as_ref().map_or(Ok(()), |c| c.keep(&changed))
+        // taken from the engine: one refused does not keep the other from the disk
+        let phrases = self.files.keep(&changed);
+        phrases.and(self.confs.as_ref().map_or(Ok(()), |c| c.keep(&changed)))
     }
 
     /// The same, to be written without the engine.

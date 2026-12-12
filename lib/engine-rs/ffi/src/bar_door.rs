@@ -265,7 +265,8 @@ unsafe extern "system" fn fit(
     };
     // SAFETY: as above; a region past the array throws
     unsafe {
-        let mut wanted = vec![0; measured as usize];
+        // a negative count read as none: the region below throws for it
+        let mut wanted = vec![0; usize::try_from(measured).unwrap_or(0)];
         ((**env).GetIntArrayRegion.unwrap())(env, sizes, 0, measured, wanted.as_mut_ptr());
         if thrown(env) {
             return 0;

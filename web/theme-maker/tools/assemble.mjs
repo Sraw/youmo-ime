@@ -19,7 +19,8 @@ export function generated(id, dir = GENERATED_DIR) {
 
 export const ENGINE = join(root, '..', '..', 'lib', 'keyboard-scene', 'build', 'youmo-engine', 'youmo-engine.js');
 
-export const NO_ENGINE = '/* the engine (060-render-p3 W1) is put in where the page is built: ./gradlew :lib:keyboard-scene:youmoEngine, then node web/theme-maker/tools/assemble.mjs --engine */';
+// it says so, so the page tells a build without it from a browser too old to read it
+export const NO_ENGINE = "globalThis['youmo-engine-left-out'] = true; /* the engine (060-render-p3 W1) is put in where the page is built: ./gradlew :lib:keyboard-scene:youmoEngine, then node web/theme-maker/tools/assemble.mjs --engine */";
 
 export const BUILT = join(root, 'build', 'index.html');
 

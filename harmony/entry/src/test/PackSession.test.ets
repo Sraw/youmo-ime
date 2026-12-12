@@ -2,7 +2,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import { PackState } from 'libyoumo_ohos.so';
 import { OpenPack, PackGate } from '../main/ets/common/Packs';
 import { NO_FILE } from '../main/ets/common/Files';
-import { PackSession, SessionEngine, SessionHost } from '../main/ets/ime/PackSession';
+import { noEngineSaid, PackSession, SessionEngine, SessionHost } from '../main/ets/ime/PackSession';
 import { Doors } from './Packs.test';
 
 const NO_KEY = 13900012;
@@ -155,10 +155,13 @@ export default function packSessionTest() {
       expect(k.told()).assertEqual('read');
       expect(k.status).assertContain('还读不到');
       expect(k.gate).assertUndefined();
+      // what 清掉最近 tells apart: the lock, not a pack that did not open
+      expect(k.session.unreadable()).assertTrue();
       k.lock(false);
       k.key();
       expect(k.told()).assertEqual('read,open');
       expect(k.status).assertEqual('');
+      expect(k.session.unreadable()).assertFalse();
       k.key();
       expect(k.told()).assertEqual('');
       // settings a field just read are not read twice
@@ -167,6 +170,18 @@ export default function packSessionTest() {
       k.field();
       expect(k.told()).assertEqual('read,open');
       expect(k.packs.open).assertEqual(0);
+    });
+
+    it('clear_recent_with_no_engine_says_the_lock_only_where_the_pack_does_not_read_yet', 0, () => {
+      // [why, unreadable, status, said]
+      const rows: [string, boolean, string, string][] = [
+        ['locked: the lock, not the status the lock gave', true, '文字包还读不到，先只能打字母', '现在还做不了：先解锁手机'],
+        ['the session has its why', false, '文字包没打开，先只能打字母；老这样就重新导入', '文字包没打开，先只能打字母；老这样就重新导入'],
+        ['no why yet', false, '', '现在还做不了']
+      ];
+      const wrong = rows.filter((r: [string, boolean, string, string]) => noEngineSaid(r[1], r[2]) !== r[3])
+        .map((r: [string, boolean, string, string]) => `${r[0]}: ${noEngineSaid(r[1], r[2])}`);
+      expect(wrong.join('\n')).assertEqual('');
     });
 
     it('the_directory_found_after_the_field_started_opens_with_settings_read_then', 0, async (done: Function) => {
@@ -208,6 +223,7 @@ export default function packSessionTest() {
       expect(k.told()).assertEqual('read,open');
       expect(k.gate).assertUndefined();
       expect(k.status).assertContain('没打开');
+      expect(k.session.unreadable()).assertFalse();
       // not at each key, whose letters type
       k.key();
       k.key();

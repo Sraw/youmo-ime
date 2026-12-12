@@ -309,4 +309,32 @@ final class ThemesTests: XCTestCase {
         XCTAssertNil(codec.unseal(sealed: sealed.prefix(15), key: key, iv: iv))
         XCTAssertNil(codec.unseal(sealed: sealed, key: key, iv: Data(1..<17)), "a wrong padding")
     }
+
+    /// A path's points, one list a part (a move or line 1, a quadratic 2, a cubic 3).
+    private func parts(_ d: String) -> [[CGPoint]] {
+        let p = CGMutablePath()
+        SvgPath.add(d, to: p)
+        var out: [[CGPoint]] = []
+        p.applyWithBlock { e in
+            let n: Int
+            switch e.pointee.type {
+            case .moveToPoint, .addLineToPoint: n = 1
+            case .addQuadCurveToPoint: n = 2
+            case .addCurveToPoint: n = 3
+            default: n = 0
+            }
+            out.append((0..<n).map { e.pointee.points[$0] })
+        }
+        return out
+    }
+
+    func testAShorthandCurveReflectsOnlyItsOwnKind() {
+        let at = { (x: CGFloat, y: CGFloat) in CGPoint(x: x, y: y) }
+        // S after Q, T after C: the first control point is the current point
+        XCTAssertEqual(parts("M0 0 Q5 5 10 0 S20 0 30 0").last, [at(10, 0), at(20, 0), at(30, 0)])
+        XCTAssertEqual(parts("M0 0 C0 5 10 5 10 0 T20 0").last, [at(10, 0), at(20, 0)])
+        // S after C, T after Q: reflected
+        XCTAssertEqual(parts("M0 0 C0 5 10 5 10 0 S20 -5 20 0").last, [at(10, -5), at(20, -5), at(20, 0)])
+        XCTAssertEqual(parts("M0 0 Q5 5 10 0 T20 0").last, [at(15, -5), at(20, 0)])
+    }
 }

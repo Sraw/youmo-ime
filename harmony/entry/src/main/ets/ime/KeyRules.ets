@@ -170,7 +170,8 @@ export function keypadBy(action: string): string | undefined {
 const COMMANDS: string[] = ['caps', 'caps:lock', 'panel-lock', 'panel-back', 'lang', 'sym:Escape', 'layout:Text', 'layout:Number',
   'layout:Symbol'];
 
-/** Whether this keyboard does [action] on [gesture] (LayoutAction's), as KeyboardPage.act and firstOf do. */
+/** Whether this keyboard does [action] on [gesture] (LayoutAction's), as KeyboardPage.act and firstOf do. The 布局 page
+ *  reads ffi-ohos layout_page.rs's copy of it (`acts`): change both together. */
 export function acts(gesture: string, action: string): boolean {
   switch (gesture) {
     case 'send': return COMMANDS.includes(action) || typedBy(action) !== undefined || keypadBy(action) !== undefined;

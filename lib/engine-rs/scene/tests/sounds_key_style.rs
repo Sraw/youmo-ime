@@ -503,6 +503,14 @@ mod skin_fixtures {
         f
     }
 
+    /// Sogou's light look of [files], as the converter reads it.
+    pub fn sogou_look(files: &Entries) -> youmo_scene::skin::look::SkinLook {
+        use youmo_scene::skin::look::{SkinSource, Variant};
+        let platform = Platform(app_layouts());
+        let f = youmo_scene::skin::files::SkinFiles::new(files, &platform);
+        youmo_scene::skin::sogou::SogouSkin::new(&f).unwrap().look(Variant::Light).unwrap()
+    }
+
     /// Kotlin `SkinFixtures.read(SkinFixtures.convert(files))`: converted, its theme.xml read with no problem or warning.
     pub fn converted(files: &Entries) -> Rc<Theme> {
         let c = converter::convert(files, &Platform(app_layouts()), "file").unwrap_or_else(|e| panic!("{e:?}"));
@@ -511,6 +519,31 @@ mod skin_fixtures {
             p => panic!("{p:?}\n{}", c.theme_xml),
         }
     }
+}
+
+// a band begun before the picture's edge is none there: else the middle drawn wider than the keyboard
+#[test]
+fn a_sogou_band_before_the_pictures_edge_starts_at_it() {
+    use youmo_scene::skin::look::SkinFill;
+    use youmo_scene::skin::pixels::PxBox;
+    let insets = |files: &youmo_scene::skin::files::Entries| match skin_fixtures::sogou_look(files)
+        .keys
+        .into_iter()
+        .find(|(k, _)| k == "key")
+        .unwrap()
+        .1
+        .fill
+    {
+        Some(SkinFill::Image(i)) => i.insets,
+        f => panic!("{f:?}"),
+    };
+    let mut files = skin_fixtures::sogou();
+    // key.png is 106 × 156
+    assert_eq!(insets(&files), Some(PxBox { left: 20, top: 20, right: 20, bottom: 20 }));
+    let ini = "1080/status1/phoneSkin.ini";
+    let text = String::from_utf8(files.get(ini).unwrap().to_vec()).unwrap();
+    files.put(ini.into(), text.replace("NORMAL=key.png,20,86,20,136", "NORMAL=key.png,-5,86,-5,136").into_bytes());
+    assert_eq!(insets(&files), Some(PxBox { left: 0, top: 0, right: 20, bottom: 20 }));
 }
 
 // no exceptions: a converted skin's pictured keys lose their pictures too (what is set is what is drawn)

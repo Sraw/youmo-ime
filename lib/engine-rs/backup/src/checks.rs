@@ -9,7 +9,7 @@ use crate::paths::{fold, to_nfc, valid_name};
 use std::cell::OnceCell;
 use std::collections::BTreeMap;
 use std::fs;
-use std::io;
+use std::io::{self, Read};
 use std::path::Path;
 use std::rc::Rc;
 use youmo_scene::built_in::{LAYOUTS, THEMES};
@@ -223,7 +223,7 @@ impl<'a> Checks<'a> {
         let image = |f: &str, (side, bytes): (u32, u64)| -> Result<(), ThemeFault> {
             let size = || ThemeFault::Size { file: f.into(), side, bytes };
             need(len(f) <= bytes, size)?;
-            let s = image_side(&fs::read(dir.join(f))?).ok_or_else(|| ThemeFault::Image(f.into()))?;
+            let s = side_of(&dir.join(f))?.ok_or_else(|| ThemeFault::Image(f.into()))?;
             need(s <= side, size)
         };
         for f in named.pictures.iter().chain(&named.source).chain(&named.dark_pictures) {
@@ -336,6 +336,18 @@ pub fn listed(name: &str) -> bool {
         && !OLD_BUILT_IN.contains(&name)
 }
 
+/// [image_side] of the file at `p`, read whole only where its first bytes do not tell: a JPEG's or a HEIF's header
+/// may be past other data.
+fn side_of(p: &Path) -> io::Result<Option<u32>> {
+    const HEAD: u64 = 64 << 10;
+    let mut head = Vec::new();
+    fs::File::open(p)?.take(HEAD).read_to_end(&mut head)?;
+    match image_side(&head) {
+        None if head.len() as u64 == HEAD => Ok(image_side(&fs::read(p)?)),
+        side => Ok(side),
+    }
+}
+
 /// An image's longer side by its header, no pixel decoded; None where it is of no kind a phone's photos are, or has
 /// none.
 fn image_side(b: &[u8]) -> Option<u32> {
@@ -433,7 +445,24 @@ fn heif(b: &[u8]) -> Option<(u32, u32)> {
 
 #[cfg(test)]
 mod tests {
-    use super::image_side;
+    use super::{image_side, side_of};
+
+    #[test]
+    fn a_header_past_the_first_bytes_is_read_from_the_whole_file() {
+        // two segments of 64 KB before the frame header
+        let mut jpeg = vec![0xFF, 0xD8];
+        for _ in 0..2 {
+            jpeg.extend([0xFF, 0xE1, 0xFF, 0xFF]);
+            jpeg.extend(std::iter::repeat_n(0, 0xFFFF - 2));
+        }
+        jpeg.extend([0xFF, 0xC0, 0, 17, 8, 0x10, 0, 0x20, 0, 3]);
+        let dir = tempfile::TempDir::new().unwrap();
+        let p = dir.path().join("a.jpg");
+        std::fs::write(&p, &jpeg).unwrap();
+        assert_eq!(side_of(&p).unwrap(), Some(0x2000));
+        std::fs::write(&p, &jpeg[..1000]).unwrap();
+        assert_eq!(side_of(&p).unwrap(), None);
+    }
 
     #[test]
     fn an_images_side_is_read_from_its_header() {

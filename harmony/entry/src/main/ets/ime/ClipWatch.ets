@@ -5,7 +5,7 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 import { pasteboard, systemDateTime } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { clipRecent } from 'libyoumo_ohos.so';
-import { ClipMarks, ClipRead } from '../common/ClipRead';
+import { CLIP_ON_AT, ClipMarks, ClipRead } from '../common/ClipRead';
 import { notWhole } from '../common/ClipTake';
 import { pasteboardGranted } from '../common/PasteboardGrant';
 import { cleaned, clipsChanged, pasteboardCopied, splitClip } from './ClipboardPanel';
@@ -95,12 +95,23 @@ const READ: ClipRead = new ClipRead({
   },
   recent: (at: number) => clipRecent(at, Date.now()),
   now: () => Date.now(),
+  onAt: () => {
+    try {
+      const at = Number(Typing.dataFiles()?.read(CLIP_ON_AT));
+      return Number.isFinite(at) ? at : 0;
+    } catch (e) {
+      return 0;
+    }
+  },
   recall: () => {
     try {
       const told = fs.readTextSync(marksFile()).split(' ').map(Number);
       const taken = told[0];
       const offAt = told[1];
-      return { taken: Number.isFinite(taken) && taken > 0 ? taken : undefined, offAt: Number.isFinite(offAt) ? offAt : 0 };
+      return {
+        taken: Number.isFinite(taken) && taken > 0 ? taken : undefined, offAt: Number.isFinite(offAt) ? offAt : 0,
+        off: told[2] === 1
+      };
     } catch (e) {
       return { offAt: 0 };
     }
@@ -108,8 +119,11 @@ const READ: ClipRead = new ClipRead({
   note: (marks: ClipMarks) => {
     try {
       const file = fs.openSync(marksFile(), fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
-      fs.writeSync(file.fd, `${marks.taken ?? 0} ${marks.offAt}`);
-      fs.closeSync(file);
+      try {
+        fs.writeSync(file.fd, `${marks.taken ?? 0} ${marks.offAt} ${marks.off === true ? 1 : 0}`);
+      } finally {
+        fs.closeSync(file);
+      }
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'clip marks: %{public}s', (e as Error).message);
     }

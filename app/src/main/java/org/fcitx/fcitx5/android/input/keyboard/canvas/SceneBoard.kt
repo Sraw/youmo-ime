@@ -211,7 +211,7 @@ class SceneBoard(
         @VisibleForTesting
         var measurerFor: (() -> TextMeasurer)? = null
 
-        private fun measurer(of: Theme, look: ThemeLook): AndroidTextMeasurer =
+        internal fun measurer(of: Theme, look: ThemeLook): AndroidTextMeasurer =
             measurers.getOrPut(look to (of as? Theme.Pack)?.drawn?.fonts.orEmpty()) { AndroidTextMeasurer(SceneFonts.of(of, look)) }
 
         /**

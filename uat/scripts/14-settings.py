@@ -4524,6 +4524,8 @@ case("ST-293", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testAsciiFi
 case("ST-294", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 unit（ThemesTests）")(lambda d: None)
 case("ST-295", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testSwipeKeysPage")(lambda d: None)
 case("ST-296", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testAddressPage")(lambda d: None)
+case("ST-340", platforms="ios", needs="manual:iOS 声音与振动、大小与样式的五行和键盘上的效果；行是不是 iOS 的设置见 SettingValuesTests")(lambda d: None)
+case("ST-343", needs="manual:用一个运行不了 WebAssembly 引擎的旧浏览器打开主题制作页和布局制作页")(lambda d: None)
 
 
 @case("ST-337", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的按键字符和快捷键页")
@@ -4588,4 +4590,11 @@ def st338(d):
     check(ls[1] >= lt[3], f"性能档位的选项不在标题下面：标题 {lt}，选项 {ls}")
     check(rs[1] < rt[3] and rs[0] > rt[2], f"候选词注音的选项不在右边：标题 {rt}，选项 {rs}")
     return f"性能档位标题 {lt}、选项 {ls}；候选词注音选项在右边 {rs}"
-
+case("ST-341", platforms="harmony", needs="manual:鸿蒙；从键盘的 ⚙ 打开设置时 App 停在首页，翻页半路切走再回来，看底下的页透不透出来")(lambda d: None)
+case("ST-342", platforms="harmony", needs="manual:鸿蒙；在网页上制作、布局、隐私政策用浏览器打开，打不开时（停用浏览器）给网址和复制")(lambda d: None)
+case("ST-344", platforms="harmony", needs="manual:鸿蒙；要往「下载」里放布局文件、用系统的文件选择；规则和每句话由 Rust ffi-ohos layout_page::tests 和 youmo-board layout_page 的测试查")(lambda d: None)
+case("ST-345", platforms="ios,harmony", needs="manual:鸿蒙、iOS 导入 min-app 99.0.0 的布局被拒；拒收由 youmo-scene layout::user 的 a_layout_newer_than_this_build_is_refused 断言")(lambda d: None)
+case("ST-346", platforms="ios", needs="manual:iOS 15 模拟器上的三处输入小框")(lambda d: None)
+case("ST-347", platforms="ios", needs="manual:iOS 导出名字带「/」的主题，文件名 a_b.theme")(lambda d: None)
+case("ST-348", platforms="harmony", needs="manual:鸿蒙邮箱后缀拖动排序后左滑删除；id addresses-item-<i>、addresses-delete-<i>")(lambda d: None)
+case("ST-349", platforms="harmony", needs="manual:鸿蒙按键滑动选撤销、重做、语音输入时的说明，滑了当点按")(lambda d: None)

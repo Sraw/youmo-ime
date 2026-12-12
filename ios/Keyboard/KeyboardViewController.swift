@@ -97,6 +97,8 @@ final class KeyboardViewController: UIInputViewController {
         for name in [Notification.Name.NSExtensionHostWillResignActive, .NSExtensionHostDidEnterBackground] {
             NotificationCenter.default.addObserver(self, selector: #selector(hostLeaves), name: name, object: nil)
         }
+        NotificationCenter.default.addObserver(self, selector: #selector(hostBack), name: .NSExtensionHostDidBecomeActive,
+                                               object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(packChanged), name: Shared.packChangedNote,
                                                object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(themeChanged), name: Shared.themeChangedNote,
@@ -161,10 +163,20 @@ final class KeyboardViewController: UIInputViewController {
             fieldEnd()
             addresses.end()
             clearsStart()
+            fieldLeft = true
         }
         Typing.shared.close()
         bar.show(Typing.Shown.empty)
         keys.composing = false
+    }
+
+    // back from 控制中心 or an alert with the keyboard still up: viewWillAppear need not come to start the field again
+    @objc private func hostBack(_ note: Notification) {
+        guard fieldLeft, view.window != nil else { return }
+        turn.run { [weak self] in
+            guard let self, self.fieldLeft else { return }
+            self.startField(again: true)
+        }
     }
 
     override func didReceiveMemoryWarning() {
@@ -217,6 +229,7 @@ final class KeyboardViewController: UIInputViewController {
         // a start would take the field from the controller showing now
         turn.drop([.upkeep, .key, .backspace])
         askingAt = nil
+        fieldLeft = false
         if Typing.shared.owned(by: self) {
             fieldEnd()
             addresses.end()
@@ -501,13 +514,20 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private var traits: FieldTraits { FieldTraits(textDocumentProxy) }
+    /// The field ended as the host left, the keyboard staying.
+    private var fieldLeft = false
 
-    private func startField() {
+    /// [again]: the same field after the host came back; the clipboard (kept while the system asked to paste) and the
+    /// emoji or symbols stay open.
+    private func startField(again: Bool = false) {
+        fieldLeft = false
         // a key held in the last field is not acted on in this one
         keys.letGo()
         hidePicker()
-        panels.close()
-        ClipboardPanel.unlock()
+        if !again {
+            panels.close()
+            ClipboardPanel.unlock()
+        }
         notices.forget()
         unkeptSaid = false
         let t = traits
@@ -517,7 +537,7 @@ final class KeyboardViewController: UIInputViewController {
         keys.returnKey = t.returnKey
         UserLayouts.shared.choose()
         // NumberPad.of: a number's field opens on the number board, any other on the letters
-        keys.board = t.number ? "Number" : "Text"
+        if !again { keys.board = t.number ? "Number" : "Text" }
         keys.letterCase = Shared.letterCase
         sizing?.read()
         keys.hands.show()

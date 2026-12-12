@@ -307,9 +307,10 @@ impl Reader<'_, '_> {
             BAND_MODES => text::ints(Some(&[nums[0], nums[1], nums[3], nums[4]].join(",")), BAND),
             _ => None,
         };
+        // a band before the picture's edge is none there, as Baidu's: else the middle drawn wider than the keyboard
         let insets = band.filter(|b| b[0] < b[1] && b[2] < b[3]).map(|b| PxBox {
-            left: b[0],
-            top: b[2],
+            left: 0.max(b[0]),
+            top: 0.max(b[2]),
             right: 0.max(px.width - b[1]),
             bottom: 0.max(px.height - b[3]),
         });

@@ -119,8 +119,10 @@ pub fn read(text: &str) -> Option<UserLayout> {
     let shown = |v: &Option<String>| v.as_deref().map(check::plain).filter(|v| !v.trim().is_empty());
     let meta = l.meta.as_ref();
     let problems = user::problems(&l);
-    let choice =
-        CustomChoice { drawn: problems.is_empty(), ..custom_layouts::read(&l, user::sources(), "999999", "").choice };
+    let choice = CustomChoice {
+        drawn: problems.is_empty(),
+        ..custom_layouts::read(&l, user::sources(), youmo_themes::APP_VERSION, "").choice
+    };
     Some(UserLayout {
         name: user::name(&l),
         based_on: user::base(&l),
@@ -195,6 +197,21 @@ mod tests {
         assert_eq!((l.typed_as.as_str(), l.own_keys.len()), ("Full", 0));
         assert!(read("<keyboard").is_none());
         assert_eq!(report("<keyboard", None, true).errors[0].key, "read");
+    }
+
+    #[test]
+    fn a_layout_for_a_newer_app_is_read_with_its_problem_and_not_drawn() {
+        let text = example("azerty");
+        let newer = match text.find("min-app=\"") {
+            Some(i) => {
+                let end = text[i + 9..].find('"').unwrap() + i + 9;
+                format!("{}99.0.0{}", &text[..i + 9], &text[end..])
+            }
+            None => text.replacen("<meta", "<meta min-app=\"99.0.0\"", 1),
+        };
+        let l = read(&newer).unwrap();
+        assert!(l.problems.iter().any(|f| f.key == "newer"), "{:?}", l.problems);
+        assert!(l.uses.iter().all(|u| !u.usable));
     }
 
     #[test]

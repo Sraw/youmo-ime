@@ -107,7 +107,7 @@ pub fn keyboard_room(
         density: 1.0,
     };
     let keys = sizes::keys_height(sizes.height_px(high_px, turned, 1.0, large), &room);
-    let side = sizes.side_padding_dp(turned).clamp(0.0, wide / 4.0);
+    let side = sizes.side_padding_dp(turned).clamp(0.0, (wide / 4.0).max(0.0));
     KeyboardRoom { keys: f64::from(keys), side, bottom, bar, code, compact: sizes.compact() }
 }
 
@@ -195,6 +195,11 @@ mod tests {
         let tallest = SizeSettings { height_follow: false, height: vec![90, 90], ..SizeSettings::default() };
         let r = room(tallest, (393.0, 400.0));
         assert!(r.keys + r.bar + 34.0 + f64::from(sizes::MIN_APP_DP) <= 400.0 || r.keys <= 4.0 * 36.0);
+        // a view not yet laid out may say a width below zero or none: no padding, not a panic
+        let padded = SizeSettings { side_follow: false, side: vec![8, 48], ..SizeSettings::default() };
+        for wide in [-1.0, f64::NAN] {
+            assert_eq!(room(padded.clone(), (wide, 852.0)).side, 0.0, "{wide}");
+        }
     }
 
     #[test]

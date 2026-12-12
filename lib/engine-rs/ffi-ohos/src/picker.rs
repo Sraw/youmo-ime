@@ -58,38 +58,38 @@ pub struct EmojiQuery(EmojiSearchQuery);
 
 #[napi]
 impl EmojiQuery {
-    #[napi(constructor)]
+    #[napi(constructor, catch_unwind)]
     pub fn new() -> Self {
         Self::default()
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn text(&self) -> String {
         self.0.text().to_string()
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn clear(&mut self) {
         self.0.clear();
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn letters(&mut self, letters: String) -> QueryOutcome {
         self.0.type_letters(&letters).into()
     }
 
     /// `repeat`: one of a held key's.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn backspace(&mut self, repeat: bool) -> QueryOutcome {
         self.0.backspace(repeat).into()
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn clear_all(&mut self) -> QueryOutcome {
         self.0.clear_all().into()
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn restore(&mut self) -> QueryOutcome {
         self.0.restore().into()
     }

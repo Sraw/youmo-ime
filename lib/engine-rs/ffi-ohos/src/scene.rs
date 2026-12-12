@@ -378,12 +378,25 @@ mod tests {
         let sizes = Sizes::default();
         let ask = || wire::PopupAsk::Preview { text: "q".into(), key_width: 100.0, size: None };
         let mut out = popup(&t, ENV, &sizes, ask());
+        let lacking = out.clone();
         while out[..2] == [wire::FORMAT, 2] {
             tell(&sizes, measured(&out));
             out = popup(&t, ENV, &sizes, ask());
         }
         // tag 0, then the answer's own: 0, a scene
         assert_eq!(out[..3], [wire::FORMAT, 0, 0]);
+
+        // contract: SceneBytes.test.ets's LACKING_Q/PREVIEW_Q are these very bytes: a change here is to be copied there
+        let ets = format!("{}/../../../harmony/entry/src/test/SceneBytes.test.ets", env!("CARGO_MANIFEST_DIR"));
+        let ets = std::fs::read_to_string(ets).unwrap();
+        let copied = |name: &str| -> String {
+            let at = ets.find(&format!("const {name} =")).unwrap();
+            let end = at + ets[at..].find(';').unwrap();
+            ets[at..end].split('\'').skip(1).step_by(2).collect()
+        };
+        let hex = |b: &[u8]| b.iter().map(|b| format!("{b:02x}")).collect::<String>();
+        assert_eq!(hex(&lacking), copied("LACKING_Q"));
+        assert_eq!(hex(&out), copied("PREVIEW_Q"));
     }
 
     #[test]

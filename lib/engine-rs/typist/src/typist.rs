@@ -456,12 +456,27 @@ impl StoreLock {
         self.file().take().is_none()
     }
 
+    /// Let go of once [writes] (given up to the ms to wait) says the writes ended, else kept until they do
+    /// ([StoreLock::keep_until]); whether they had. A close's and a failed open's, one order for both.
+    pub(crate) fn after_writes(&self, timeout_ms: u64, mut writes: impl FnMut(u64) -> bool + Send + 'static) -> bool {
+        let written = writes(timeout_ms);
+        if written {
+            self.file().take();
+        } else if self.held() {
+            self.keep_until(move || writes(1000));
+        }
+        written
+    }
+
     /// Kept until [ended] says the writes are done, on a thread of its own: let go before, the other process could
     /// open the store and append to a `learn.log` the late fold then renames over.
     pub(crate) fn keep_until(&self, mut ended: impl FnMut() -> bool + Send + 'static) {
         let lock = self.clone();
         std::thread::spawn(move || {
-            while !ended() {}
+            // [ended] may answer at once (its worker gone): not a spin
+            while !ended() {
+                std::thread::sleep(Duration::from_millis(10));
+            }
             lock.file().take();
         });
     }
@@ -558,10 +573,10 @@ impl Typist {
                 &d.to_string_lossy(),
             );
         }
-        let lock = match user_dir {
+        let lock = StoreLock::new(match user_dir {
             Some(d) => lock_user_dir(d, wait)?,
             None => None,
-        };
+        });
         let started = Instant::now();
         let start_time = Time { now: now_ms(), uptime: 0, offset: offset_ms };
         let start = RsStart {
@@ -578,14 +593,21 @@ impl Typist {
             time: start_time,
         };
         let engine = RustEngine::open(listener.clone(), start);
+        // failing before there is a Typist to drop: closed as its Drop would, the lock kept till the writes end
+        let given_up = |e: &EngineError| {
+            let _ = lock.closing(|| engine.close_engine());
+            let writes = engine.clone();
+            lock.after_writes(0, move |ms| writes.await_writes(ms));
+            failed(describe(e))
+        };
         // a door answers why the engine did not open; the cheapest asks
-        engine.use_habits().map_err(|e| failed(describe(&e)))?;
+        engine.use_habits().map_err(|e| given_up(&e))?;
         let wubi98 = has_wubi98(&listener.source);
-        let host = host::open(&engine, &listener, start_time, wubi98).map_err(|e| failed(describe(&e)))?;
+        let host = host::open(&engine, &listener, start_time, wubi98).map_err(|e| given_up(&e))?;
         let typist = Typist {
             engine,
             listener,
-            lock: StoreLock::new(lock),
+            lock,
             closed: false,
             started,
             host,
@@ -1105,7 +1127,8 @@ impl Typist {
 
     /// The files of the host's modules by Android's paths under its data directory (`conf/punctuation.conf`,
     /// `conf/chttrans.conf`, `data/quickphrase.d/mine.mb`, its `mine.used` and `.disable`s), all of them each time:
-    /// at the open and when a settings page changed one. An open quick input lists them anew.
+    /// at the open and when a settings page changed one. An open quick input lists them anew. Changes not yet taken
+    /// ([Typist::take_files]) go with the files they changed: take them first.
     pub fn set_files(&self, files: &[(String, Vec<u8>)]) -> Result<(), String> {
         let files = UserFiles::of(files);
         let read = files.read();
@@ -1129,10 +1152,14 @@ impl Typist {
     pub fn set_nine_letters(&self, text: &str) -> Result<(), String> {
         let keys: Vec<String> = text.split(',').map(str::to_string).collect();
         let keys = if keys.len() == 8 { keys } else { Vec::new() };
-        let nine_keys = if keys.is_empty() {
+        // the letters as the boards draw them (NineKeyLetters normalizes), as Android tells its host; quick input's
+        // keys take the stored text, as Android's do
+        let letters = NineKeyLetters::parse(text);
+        let nine_keys = if &letters == NineKeyLetters::standard() {
             RsNineKeys::Named { name: "nine".into() }
         } else {
-            RsNineKeys::Nine { groups: keys.clone() }
+            let groups = (b'2'..=b'9').map(|d| String::from_utf16_lossy(letters.letters(u16::from(d)))).collect();
+            RsNineKeys::Nine { groups }
         };
         *self.nine.lock().unwrap_or_else(|p| p.into_inner()) = keys;
         let facts = RsPlatformFacts { nine_keys, has_wubi98: self.has_wubi98() };
@@ -1334,7 +1361,7 @@ impl Typist {
     pub(crate) fn close_awaiting(
         &mut self,
         timeout_ms: u64,
-        mut writes: impl FnMut(u64) -> bool + Send + 'static,
+        writes: impl FnMut(u64) -> bool + Send + 'static,
     ) -> Result<bool, String> {
         self.closed = true;
         let closed = self
@@ -1346,12 +1373,7 @@ impl Typist {
                 self.engine.close_engine()
             })
             .map_err(|e| describe(&e));
-        let written = writes(timeout_ms);
-        if written {
-            self.lock.file().take();
-        } else if self.lock.held() {
-            self.lock.keep_until(move || writes(1000));
-        }
+        let written = self.lock.after_writes(timeout_ms, writes);
         closed.map(|()| written)
     }
 }

@@ -17,6 +17,7 @@ import {
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
 import { PHRASES } from '../main/ets/common/Phrases';
 import { WORD_OPS, WORDS, WORDS_ANSWERED, WORDS_ASKED } from '../main/ets/common/Words';
+import { EXPORT_ASKED } from '../main/ets/common/WordFiles';
 import { BAR_KEYS, KEYBOARDS_GEN, KEYBOARDS_SEEN } from '../main/ets/common/KeyboardPicks';
 
 function settingsOf(values: Map<string, preferences.ValueType>): Settings {
@@ -170,6 +171,10 @@ export class Process implements PrefsFiles, DataFiles {
 
   lose(): void {
     this.dataFound = false;
+  }
+
+  home(): string {
+    return '/data/storage/el2/group/test';
   }
 
   flush(): void {
@@ -367,6 +372,16 @@ export default function settingsTest() {
   });
 
   describe('SettingsStore', () => {
+    it('a_path_in_the_data_directory_is_none_until_the_directory_is_found', 0, () => {
+      const side = new Process(new Disk());
+      const store = new SettingsStore(side, Writer.KEYBOARD, side, unseen());
+      side.dataFound = false;
+      // the keyboard told of a field as its process starts: no throw, no path
+      expect(store.foundPath('') === undefined).assertTrue();
+      side.dataFound = true;
+      expect(store.foundPath('engine')).assertEqual('engine');
+    });
+
     it('an_app_writing_from_an_old_copy_does_not_undo_the_keyboards_clear', 0, () => {
       const disk = new Disk();
       const appSide = new Process(disk);
@@ -828,6 +843,36 @@ export default function settingsTest() {
       expect(clearMessage(false).includes('留下：\n· 手动加的词')).assertTrue();
     });
 
+    it('a_clear_lands_in_one_change_with_the_export_it_gives_up_and_the_queue_it_drops_or_not_at_all', 0, async () => {
+      const disk = new Disk();
+      const appSide = new Process(disk);
+      const app = new SettingsStore(appSide, Writer.APP, appSide, unseen());
+      app.read();
+      app.put(EXPORT_ASKED, 3);
+      app.put(WORD_OPS, '[{"op":"add"}]');
+      appSide.flush();
+      const s = app.read();
+      expect(`${s.wordOps.length > 0} ${s.exportAsked}`).assertEqual('true 3');
+      s.wordsGen = 7;
+      const asks = clearAsk(s, true, 5, 0.5, true, false);
+      // the settings page's own clear, as Settings.ets writes it
+      const changed = app.change(asks, []);
+      appSide.flush();
+      await changed;
+      const kbSide = new Process(disk);
+      const kb = new SettingsStore(kbSide, Writer.KEYBOARD, kbSide, unseen()).read();
+      expect(`${clearsAll(clearToDo(kb))} ${kb.wordOps.length} ${kb.exportAsked}`).assertEqual('true 0 0');
+      // the app's file not read: nothing written, the clear nor its drops
+      const late = new Process(disk);
+      late.unreadable = ['settings'];
+      let refused = false;
+      await new SettingsStore(late, Writer.APP, late, unseen()).change(clearAsk(s, true, 6, 0.5, true, false), [])
+        .catch(() => {
+          refused = true;
+        });
+      expect(`${refused} ${late.puts}`).assertEqual('true 0');
+    });
+
     it('the_keyboard_clears_all_only_where_asked_and_the_request_stays_till_it_did', 0, () => {
       const s = new Settings();
       s.wordsGen = 7;
@@ -859,8 +904,8 @@ export default function settingsTest() {
       const again = new Process(disk);
       expect(new SettingsStore(again, Writer.APP, again, new SeenFiles(own)).read().appOk).assertTrue();
       side.flush();
-      await Promise.resolve();
-      await Promise.resolve();
+      // a task later: every step of the flush has run, however many awaits it takes
+      await new Promise<void>((r: () => void) => setTimeout(r, 0));
       // once it is, one that reads empty did not load
       const empty = new Process(new Disk());
       expect(new SettingsStore(empty, Writer.APP, empty, new SeenFiles(own)).read().appOk).assertFalse();

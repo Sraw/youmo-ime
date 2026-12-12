@@ -5,7 +5,7 @@ use super::{kt_lines_at, line_end};
 use crate::data::Bytes;
 
 /// A text file's `<key><TAB>...` lines found by their keys, read where the file lies: a map of its strings took
-/// megabytes of an iOS keyboard's 48.
+/// megabytes of an iOS keyboard's 77 (iPhone 11).
 #[derive(Clone, Debug)]
 pub(super) struct KeyedLines {
     // UTF-8, as [new](Self::new) leaves it

@@ -1,5 +1,6 @@
 //! The device's level and kernel as Kotlin's `DeviceProfile.of`, `decode` and `DeviceProfiles.load` decide them
 //! (parity/settings/device-*, written by ime-eval's DeviceProfileParityTest).
+// contract: parity/settings/device-*, Kotlin DeviceProfile's answers as ime-eval wrote them
 
 use std::collections::{BTreeMap, HashMap};
 use youmo_settings::device::{self, CoreFacts, CpuFacts, Profile, ProfileStore, SdotChecks, SdotResult};
@@ -102,13 +103,34 @@ impl SdotChecks for Checks<'_> {
     }
 }
 
+// scene/tests/common's quiet, copied here and in host/tests/key_router.rs (other crates, with no test crate in common):
+// a change to one goes to the others.
+thread_local!(static QUIET: std::cell::Cell<bool> = const { std::cell::Cell::new(false) });
+
+// One hook for the whole binary, silent only on a thread inside `quiet`: a global silent hook would hide the other
+// tests' failures, and tests swapping it in parallel could put another's silent one back as "the original".
+fn quiet<T>(f: impl FnOnce() -> T) -> T {
+    static HOOK: std::sync::Once = std::sync::Once::new();
+    HOOK.call_once(|| {
+        let loud = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |info| {
+            if !QUIET.get() {
+                loud(info)
+            }
+        }));
+    });
+    let was = QUIET.replace(true);
+    let r = f();
+    QUIET.set(was);
+    r
+}
+
 fn dump(disk: &BTreeMap<String, String>) -> String {
     disk.iter().map(|(k, v)| format!("{k}={}", v.replace('\n', " "))).collect::<Vec<_>>().join(";")
 }
 
 #[test]
 fn rust_loads_and_tries_as_kotlin_does() {
-    std::panic::set_hook(Box::new(|_| {}));
     golden("device-load-in.txt", "device-load.tsv", |line| {
         let (cpu, steps) = line.split_once('\t').unwrap();
         let mut disk = BTreeMap::new();
@@ -128,11 +150,14 @@ fn rust_loads_and_tries_as_kotlin_does() {
                 }
                 let p: Vec<&str> = step.split(':').collect();
                 let mut checks = Checks(p[3].as_bytes(), vec![]);
-                let profile = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    let mut store = Disk(&mut disk, p[2] == "w");
-                    let checks = if p[3] == "-" { None } else { Some(&mut checks as &mut dyn SdotChecks) };
-                    device::load(&mut store, p[0], p[1], &|| facts(cpu), checks).encode().replace('\n', " ")
-                }))
+                // the checks' deliberate "died" alone is silent
+                let profile = quiet(|| {
+                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        let mut store = Disk(&mut disk, p[2] == "w");
+                        let checks = if p[3] == "-" { None } else { Some(&mut checks as &mut dyn SdotChecks) };
+                        device::load(&mut store, p[0], p[1], &|| facts(cpu), checks).encode().replace('\n', " ")
+                    }))
+                })
                 .unwrap_or_else(|_| "died".into());
                 // a real death runs no `finally`: no release to compare
                 let masks: Vec<String> =

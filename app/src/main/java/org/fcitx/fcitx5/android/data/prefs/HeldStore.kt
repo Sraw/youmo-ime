@@ -4,6 +4,7 @@
 package org.fcitx.fcitx5.android.data.prefs
 
 import android.content.SharedPreferences
+import timber.log.Timber
 
 /**
  * The settings' store, its writes held back while their file is replaced: [store] writes all it has in memory, so one setting
@@ -23,8 +24,9 @@ internal class HeldStore(val store: SharedPreferences) : SharedPreferences by st
 
     override fun edit(): SharedPreferences.Editor = Editor(store.edit())
 
+    // said: where the replacing fails the store opens again and the process goes on without what was dropped
     @Synchronized
-    private fun <T> unlessHeld(other: T, write: () -> T): T = if (held) other else write()
+    private fun <T> unlessHeld(other: T, write: () -> T): T = if (held) other.also { Timber.w("a settings write dropped: their file being replaced") } else write()
 
     private inner class Editor(private val editor: SharedPreferences.Editor) : SharedPreferences.Editor {
         private fun put(what: SharedPreferences.Editor.() -> Unit): SharedPreferences.Editor = apply { editor.what() }

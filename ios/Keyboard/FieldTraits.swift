@@ -36,7 +36,8 @@ struct FieldTraits: Equatable {
     /// The scene's and the engine's name for it.
     var kind: String {
         switch keyboard {
-        case .URL: return "url"
+        // Safari's address bar: Android's browsers mark theirs a URI field
+        case .URL, .webSearch: return "url"
         case .emailAddress: return "email"
         default: return "text"
         }

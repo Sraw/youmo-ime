@@ -3,6 +3,8 @@
 use crate::bar::{self, BarRow, BarText, SceneBarLook};
 use napi_derive_ohos::napi;
 use napi_ohos::bindgen_prelude::{FnArgs, Function, Utf16String};
+use std::cell::RefCell;
+use std::collections::HashMap;
 use youmo_board::bar_layout::{Bar, WordWidths};
 use youmo_board::bar_state::{BarState, Expand, ExpandButton, Face};
 use youmo_board::expanded_layout::{self as expanded, Grid};
@@ -14,11 +16,19 @@ type Ask<'a> = Function<'a, FnArgs<(u32, i32, bool)>, f64>;
 struct Widths<'a> {
     units: &'a [&'a [u16]],
     ask: Ask<'a>,
+    // each crossing into ArkTS measures anew, and the row's scale asks again for the lines its layout did
+    asked: RefCell<HashMap<(u32, i32, bool), f32>>,
 }
 
 impl Widths<'_> {
     fn of(&self, word: usize, end: Option<usize>, line: bool) -> f32 {
-        self.ask.call((word as u32, end.map_or(-1, |e| e as i32), line).into()).unwrap_or(0.0) as f32
+        let key = (word as u32, end.map_or(-1, |e| e as i32), line);
+        if let Some(&w) = self.asked.borrow().get(&key) {
+            return w;
+        }
+        let w = self.ask.call(key.into()).unwrap_or(0.0) as f32;
+        self.asked.borrow_mut().insert(key, w);
+        w
     }
 }
 
@@ -46,7 +56,7 @@ pub struct BarLayout(SceneBarLook, BarText);
 
 #[napi]
 impl BarLayout {
-    #[napi(constructor)]
+    #[napi(constructor, catch_unwind)]
     pub fn new(look: SceneBarLook, text: Option<BarText>) -> Self {
         BarLayout(look, text.unwrap_or_default())
     }
@@ -73,7 +83,11 @@ impl BarLayout {
         // how far from its start and end a pet standing in it reaches (pet_door.rs)
         bar.pet = (pet_start.unwrap_or(0), pet_end.unwrap_or(0));
         let units: Vec<&[u16]> = words.iter().map(|w| &w[..]).collect();
-        bar::row(&bar, &bar::list(&bar, &units, total, lead, english), &Widths { units: &units, ask })
+        bar::row(
+            &bar,
+            &bar::list(&bar, &units, total, lead, english),
+            &Widths { units: &units, ask, asked: RefCell::default() },
+        )
     }
 }
 
@@ -106,7 +120,7 @@ impl CandidateGrid {
     }
 
     /// From the [from]th cell on.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn places(&self, from: u32) -> Vec<GridPlace> {
         let place = |c: &expanded::Cell| GridPlace {
             left: c.span.0,
@@ -118,21 +132,21 @@ impl CandidateGrid {
     }
 
     /// Whether the page keys, up and down, do something in a view [height] px tall scrolled by [scrolled].
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn pages(&self, scrolled: i32, height: i32) -> Vec<bool> {
         let (up, down) = self.0.pages(scrolled, height);
         vec![up, down]
     }
 
     /// Where the page key scrolls to.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn paged(&self, down: bool, scrolled: i32, height: i32) -> i32 {
         self.0.paged(down, scrolled, height)
     }
 }
 
 /// The expanded page's list in a page [page] px wide, its keys after it.
-#[napi]
+#[napi(catch_unwind)]
 pub fn grid_width(page: i32) -> i32 {
     expanded::list_width(page)
 }
@@ -147,19 +161,19 @@ pub struct BarFaces {
 
 #[napi]
 impl BarFaces {
-    #[napi(constructor)]
+    #[napi(constructor, catch_unwind)]
     pub fn new() -> Self {
         Self::default()
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn typed(&mut self, preedit_empty: bool, candidates_empty: bool) {
         self.bar.preedit(preedit_empty);
         self.bar.candidates(candidates_empty);
     }
 
     /// A panel with a bar of its own opened, or it closed.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn panel(&mut self, open: bool) {
         if open {
             self.bar.panel_opened();
@@ -168,12 +182,12 @@ impl BarFaces {
         }
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn laid_out(&mut self, more: bool) {
         self.expand.updated(!more);
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn expanded(&mut self, open: bool, more: bool) {
         if open {
             self.expand.attached();
@@ -182,7 +196,7 @@ impl BarFaces {
         }
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn face(&self) -> String {
         match self.bar.face() {
             Face::Idle => "idle",
@@ -192,7 +206,7 @@ impl BarFaces {
         .into()
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn expand(&self) -> String {
         match self.expand.state() {
             Expand::Opens => "opens",
@@ -246,7 +260,7 @@ pub fn key_style(border: String, across: String, up_down: String, radius: String
         .map(|k| youmo_scene::engine::key_style_choice::json(&k))
 }
 
-#[napi]
+#[napi(catch_unwind)]
 pub fn notice_top(density: f64, above: i32, candidates: bool, code: bool) -> i32 {
     bar::notice_top(density, above, candidates, code)
 }

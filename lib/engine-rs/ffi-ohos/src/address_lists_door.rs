@@ -25,8 +25,8 @@ pub fn address_suffixes_default() -> AddressSuffixes {
     AddressSuffixes { email: d.email, url: d.url }
 }
 
-/// What [typed] is kept as on the email list (`@QQ.com` → `qq.com`), or the url list's (`COM` → `.com`); undefined
-/// where it is no entry.
+/// What [typed] is kept as on the email list (`@QQ.com` → `qq.com`), or the url list's (`COM` → `.com`); null (N-API's
+/// None) where it is no entry.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
 pub fn address_suffix_entry(email: bool, typed: String) -> Option<String> {
     if email { email_entry(&typed) } else { url_entry(&typed) }

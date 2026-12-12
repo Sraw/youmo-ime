@@ -46,7 +46,7 @@ const DOMAIN: c_uint = 0x5970;
 const LOG_APP: c_int = 0;
 
 // the class is public; the message private, since an engine's message can quote what was typed
-fn hilog(level: Level, class: &str, message: &str) {
+pub(crate) fn hilog(level: Level, class: &str, message: &str) {
     let level = match level {
         Level::Debug => 3,
         Level::Info => 4,
@@ -227,6 +227,10 @@ pub struct LentFile {
 }
 
 pub(crate) fn borrowed(fd: i32) -> Result<File> {
+    // borrow_raw asserts -1 away: a clean error instead
+    if fd < 0 {
+        return Err(failed("no such file".into()));
+    }
     // SAFETY: the caller holds fd open for this call; only a duplicate of it is kept
     let file = unsafe { BorrowedFd::borrow_raw(fd) }.try_clone_to_owned().map_err(|e| failed(e.to_string()))?;
     Ok(File::from(file))
@@ -398,7 +402,6 @@ impl Engine {
         self.typist.glide(path, &centres, (shift, caps_lock), learning).map(|r| r.map(Into::into)).map_err(failed)
     }
 
-    /// The whole list's first candidate committed and the rest of what is typed dropped.
     /// 清除 of what is typed.
     #[napi(catch_unwind)]
     pub fn clear_typed(&mut self, learning: bool) -> Result<TypedCleared> {
@@ -412,6 +415,7 @@ impl Engine {
         Ok(self.typist.retype(learning).map_err(failed)?.map(Into::into))
     }
 
+    /// The whole list's first candidate committed and the rest of what is typed dropped.
     #[napi(catch_unwind)]
     pub fn commit_first(&mut self, learning: bool) -> Result<KeyReply> {
         self.typist.commit_first(learning).map(Into::into).map_err(failed)

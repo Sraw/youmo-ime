@@ -4,6 +4,8 @@
 package org.fcitx.fcitx5.android.ui.main.settings.behavior
 
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.engine.rs.BackupFailure
 import org.fcitx.fcitx5.android.engine.rs.BackupHow
 import org.fcitx.fcitx5.android.engine.rs.BackupKind
 import org.fcitx.fcitx5.android.engine.rs.BackupPreview
@@ -41,5 +43,15 @@ class RestoreTextsTest {
                 BackupSkip(BackupKind.SETTINGS, BackupSkipReason.UNKNOWN_SETTING, 2, listOf("a_key", "b_key")),
             ),
         ),
+    )
+
+    @Test
+    fun aFailureIsToldInItsOwnWords() = assertRows(
+        "the .youmobackup reader's limit, not the old zip's 100,000" to {
+            assertEquals("备份里的条目超过 5 万个，不是本应用的备份", RestoreTexts.failed(ctx, BackupFailure.TooManyEntries()))
+        },
+        "no message: the generic one, no stack in a dialog" to {
+            assertEquals("没读成，再试一次。什么都没有恢复", RestoreTexts.failed(ctx, IllegalStateException()))
+        },
     )
 }

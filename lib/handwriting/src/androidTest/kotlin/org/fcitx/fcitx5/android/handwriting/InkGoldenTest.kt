@@ -16,7 +16,10 @@ import java.nio.ByteOrder
 import java.nio.channels.FileChannel
 import java.util.Locale
 
-/** Writes what Android reads of harmony/ink/check/inks.py's ink, for HarmonyOS to be held to: run by harmony/ink/check/record.sh. */
+/**
+ * Writes what Android reads of harmony/ink/check/inks.py's ink, for HarmonyOS to be held to: run by harmony/ink/check/record.sh.
+ * A recorder, not a check: it asserts nothing, and skips in a connected run without the `ink` argument.
+ */
 class InkGoldenTest {
 
     @Test

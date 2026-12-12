@@ -16,6 +16,8 @@ struct SwipeKeysView: View {
     @State private var selecting = false
     @State private var selected: Set<String> = []
     @State private var changed = false
+    // the last change's: an earlier one's timer leaves its bar
+    @State private var changedAt = Date()
     @State private var editing: SwipeCap?
     @State private var scrollEditing: ScrollRow?
     @State private var way: (both: Bool, run: (Bool?) -> Void)?
@@ -139,7 +141,8 @@ struct SwipeKeysView: View {
         reload()
         changed = true
         let at = Date()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { if Date().timeIntervalSince(at) >= 4 { changed = false } }
+        changedAt = at
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { if changedAt == at { changed = false } }
     }
 
     private func act(_ f: () -> Bool) {

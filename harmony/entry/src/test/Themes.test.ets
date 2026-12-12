@@ -2,7 +2,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import type { ThemePack, ThemePacks, ThemeShown, ThemeSlots, ThemeVersions } from 'libyoumo_ohos.so';
 import { DrawGuard, settleStopped, ThemeDisk, ThemeDoors, ThemeShelf } from '../main/ets/common/DrawnTheme';
 import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, ThemeChoice } from '../main/ets/common/Settings';
-import { cardsOf, ThemeCard } from '../main/ets/common/ThemeCards';
+import { cardsOf, ThemeCard, themeExportName } from '../main/ets/common/ThemeCards';
 
 const FALLBACK = new ThemeChoice('pixel', true);
 
@@ -217,6 +217,19 @@ export default function themesTest() {
       expect(cards[0].choice(true).value()).assertEqual('user:suya#dark');
       expect(cards[5].choice(true).value()).assertEqual('mohui');
       expect(cards[3].choice(true).value()).assertEqual('amoled-black');
+    });
+
+    it('a_theme_is_exported_by_its_label_with_what_no_file_name_may_hold_made_safe', 0, () => {
+      // [why, label, file name]
+      const rows: string[][] = [
+        ['a label as it is', '墨镜猴', '墨镜猴.theme'],
+        ['a path\'s separators and a drive\'s colon are not a file name\'s', 'a/b\\c:d', 'a_b_c_d.theme'],
+        ['dots at the ends would hide the file or leave the directory', ' .墨镜. ', '墨镜.theme'],
+        ['nothing left: a name of its own', '..', 'theme.theme']
+      ];
+      const wrong = rows.filter((r: string[]) => themeExportName(r[1]) !== r[2])
+        .map((r: string[]) => `${r[0]}: ${themeExportName(r[1])}`);
+      expect(wrong.join('\n')).assertEqual('');
     });
   });
 }

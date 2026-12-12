@@ -313,6 +313,10 @@ impl Petted {
 
     /// Shown and playing, or still on idle's first frame (its motion off, or the keyboard down: shown again from there).
     pub fn show(&mut self, on: bool, now: i64) {
+        if !on {
+            // a finger on the keys as the keyboard went down may never be told up, and would pass every touch after
+            self.keys_held = 0;
+        }
         if let Some(m) = &mut self.machine {
             m.shown(now);
             if !on {
@@ -406,7 +410,7 @@ impl Petted {
     /// Faded over the text's cursor (NaN: not known): never while lifted.
     pub fn faded(&self, x: f64, top: f64, bottom: f64) -> bool {
         let b = self.box_above().map(|b| frame(&b));
-        pet_host::faded(b.as_ref(), Cursor::of(x as f32, top as f32, bottom as f32))
+        !self.lifted() && pet_host::faded(b.as_ref(), Cursor::of(x as f32, top as f32, bottom as f32))
     }
 
     fn place(&self) -> Where {
@@ -427,18 +431,14 @@ impl Petted {
         let drawn = self.drawn(bx, by);
         let at = (x as f32, y as f32);
         let place = self.place();
-        match pet_down(&mut self.owner, self.keys_held, now, at, drawn && takes, place) {
+        let said = match pet_down(&mut self.owner, self.keys_held, now, at, drawn && takes, place) {
             Down::Pass => return "pass",
-            Down::Keep => {}
-            Down::Count => {
-                self.down_box = self.stand.map_or((0, 0), |s| (s.left, s.top));
-                self.down_at = at;
-                return "count";
-            }
-        }
+            Down::Keep => "keep",
+            Down::Count => "count",
+        };
         self.down_box = self.stand.map_or((0, 0), |s| (s.left, s.top));
         self.down_at = at;
-        "keep"
+        said
     }
 
     /// Held still the long press's time: true where it lifts (standing above) to be dragged.
@@ -627,6 +627,23 @@ mod tests {
         assert_eq!(pet_down(&mut owner, held, 9000, (0.0, 0.0), true, Where::OverKeys), Down::Count);
     }
 
+    fn petted(above: bool) -> Petted {
+        let pet = r#"<pet place="bar-end" size="40dp"><state name="idle" sheet="idle.png" frames="1" columns="1" fps="1"/></pet>"#;
+        let text = youmo_scene::built_in::theme("pixel").unwrap().replace("</theme>", &format!("{pet}\n</theme>"));
+        let theme = ThemeText::new(text, false, Default::default(), None);
+        Petted::of(&theme, above, 40.0, 1.0, false, 8.0, 400, 300).unwrap()
+    }
+
+    #[test]
+    fn a_finger_never_told_up_as_the_keyboard_went_down_holds_no_touch_after() {
+        let mut p = petted(false);
+        p.keys_touched("down", 1000);
+        p.show(false, 2000);
+        p.show(true, 3000);
+        assert_eq!(p.keys_held, 0);
+        assert_eq!(pet_down(&mut p.owner, p.keys_held, 9000, (0.0, 0.0), true, Where::OverKeys), Down::Count);
+    }
+
     #[test]
     fn one_to_stand_above_at_the_bars_end_is_lifted_and_dragged() {
         let at = |place| Stand { place, left: 0, top: 0, scale: 1.0, words_room: None };
@@ -641,6 +658,14 @@ mod tests {
         let mut gate = PetTouchGate::new(8.0, 400, 300);
         gate.down(0, (0.0, 0.0), None, false);
         assert!(gate.held(400, where_now(true, Some(&at(Place::BarEnd { left: false }))) == Where::Above));
+
+        // over the text's cursor it fades, but not while lifted: the finger moving it has to see it
+        let mut p = petted(true);
+        p.stand = Some(at(Place::Above { left: 0, top: 0, sink: 0, room_left: None }));
+        let size = f64::from(p.size());
+        assert!(p.faded(1.0, 1.0, size - 1.0));
+        p.owner.gate = gate;
+        assert!(p.lifted() && !p.faded(1.0, 1.0, size - 1.0));
     }
 
     #[test]

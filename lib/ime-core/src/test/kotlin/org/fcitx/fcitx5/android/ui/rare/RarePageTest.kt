@@ -262,6 +262,15 @@ class RarePageTest {
                 assertTrue(edits.undo(after))
                 assertEquals(2, edits.heldIn(Level.OUT))
             },
+            "a save that throws (the file now a later version's): the page's changes kept as they were, still to save" to {
+                val edits = edits()
+                edits.toggle(at(out))
+                val sent = edits.changes.size
+                edits.toggle(at(0x9F97))
+                assertThrows(IllegalStateException::class.java) { edits.saved(RareChoice.parse("# youmo-rare-chars 2\non\t1\n"), sent) }
+                assertEquals(listOf<Change>(Change.One(out, true), Change.One(0x9F97, true)), edits.changes)
+                assertEquals(2, edits.heldIn(Level.OUT))
+            },
             "a later version's file: nothing changes" to {
                 val newer = RareEdits(grid, levels, RareChoice.parse("# youmo-rare-chars 2\non\t1\n"))
                 assertTrue(newer.readOnly)

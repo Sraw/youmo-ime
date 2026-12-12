@@ -46,4 +46,21 @@ final class SymbolPanelTests: XCTestCase {
         p.use("#")
         XCTAssertEqual(p.symbols(SymbolPanel.recent), ["#"])
     }
+
+    func testAListWrittenFromBeforeTheAppClearedItIsNone() {
+        let p = panel()
+        p.use("@")
+        // what a keyboard whose settings had not caught up would write back
+        let stale = store.object(forKey: "picker_recently_used.symbol")
+        RecentSymbols.clear(in: UserDefaults(suiteName: suite))
+        store.set(stale, forKey: "picker_recently_used.symbol")
+        XCTAssertFalse(p.shows(SymbolPanel.recent))
+        p.use("#")
+        XCTAssertEqual(p.symbols(SymbolPanel.recent), ["#"])
+    }
+
+    func testAListKeptBeforeTheCountIsRead() {
+        store.set(["@", "#"], forKey: "picker_recently_used.symbol")
+        XCTAssertEqual(panel().symbols(SymbolPanel.recent), ["#", "@"])
+    }
 }

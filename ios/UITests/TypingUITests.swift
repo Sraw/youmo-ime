@@ -671,7 +671,8 @@ final class TypingUITests: XCTestCase {
 
     /// A held candidate's menu: pinned first, and 撤销 puts it back; a tap beside the card closes it. In the whole list too.
     func testCandidateMenu() {
-        launch()
+        // 撤销 kept up longer than its 3 s: the taps to it take more on a loaded Mac
+        launch(["-testUndoSeconds", "30"])
         type("shi")
         XCTAssertTrue(app.buttons["cand-2"].waitForExistence(timeout: 5))
         let first = app.buttons["cand-0"].label, third = app.buttons["cand-2"].label
@@ -680,7 +681,6 @@ final class TypingUITests: XCTestCase {
         step("41-menu")
         menuLine("固定").tap()
         waitFor(app.buttons["undo-act"], "exists == true", "pinned")
-        // before its three seconds are over
         app.buttons["undo-act"].tap()
         waitFor(app.buttons["cand-0"], "label == '\(first)'", "the pin undone")
         waitFor(app.buttons["cand-2"], "label == '\(third)'", "the pin undone")
@@ -698,7 +698,8 @@ final class TypingUITests: XCTestCase {
 
     /// A word blocked in the whole list leaves it at once, 撤销 brings it back, and a tap types the word it is on.
     func testExpandedBlocked() {
-        launch()
+        // 撤销 kept up longer than its 3 s: the taps to it take more on a loaded Mac
+        launch(["-testUndoSeconds", "30"])
         type("shi")
         XCTAssertTrue(app.buttons["expand"].waitForExistence(timeout: 5))
         app.buttons["expand"].tap()
@@ -713,7 +714,6 @@ final class TypingUITests: XCTestCase {
             menuLine("确定屏蔽").tap()
         }
         block()
-        // before its three seconds are over
         waitFor(app.buttons["undo-act"], "exists == true", "blocked")
         app.buttons["undo-act"].tap()
         waitFor(cell, "label == '\(word)'", "the block undone")
@@ -1499,7 +1499,7 @@ final class TypingUITests: XCTestCase {
 
     /// A chat page whose script clears its field after a word, telling the keyboard nothing: the next word as typed,
     /// not joined to the last. What the page did is printed (on the simulator its scripts have not run so far).
-    func testEnglishWebSent() {
+    func testEnglishWebSent() throws {
         let clear = "if(!window.n&&this.value.toLowerCase()=='ok'){window.n=1;setTimeout(()=>{this.value=''},1000)}"
         launch(["-webField", "chat <input id=f size=8 oninput=\"\(clear)\">"], methods: "keyboard-us,engine-pinyin")
         let web = app.webViews.textFields.firstMatch
@@ -1514,8 +1514,12 @@ final class TypingUITests: XCTestCase {
         usleep(700_000)
         let next = "\(web.value ?? "")"
         print("web sent: [\(sent)] then [\(next)]")
-        if sent.isEmpty { XCTAssertEqual(next, "yes ", "the word sent is not taken for the start of the next") }
-        XCTAssertTrue(next.lowercased().contains("yes") || next.lowercased().contains("ye"), next)
+        XCTAssertTrue(next.lowercased().contains("ye"), next)
+        // without the page's script there is no send to test: a pass would say nothing
+        guard sent.isEmpty else {
+            throw XCTSkip("the page's script did not clear the field: [\(sent)]; the send is checked by hand in uat 08-english")
+        }
+        XCTAssertEqual(next, "yes ", "the word sent is not taken for the start of the next")
     }
 
     /// What UIKit tells the keyboard (textWillChange, textDidChange, selectionDidChange, counted by the keyboard's

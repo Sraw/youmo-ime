@@ -11,7 +11,7 @@ use std::io::{self, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::UNIX_EPOCH;
-use youmo_board::custom_layouts::{MAX_LAYOUTS, valid_id};
+use youmo_board::custom_layouts::valid_id;
 use youmo_board::im_keyboards::{self, Chosen, Layout};
 use youmo_board::layout_page::{self as page, Ask, Change, Entry, Here, Opened, Page, Puts, Settings};
 use youmo_board::number_pad::NumberPad;
@@ -120,6 +120,9 @@ fn write(home: &Path, id: &str, text: &str) -> io::Result<()> {
     if !valid_id(id) {
         return Err(ErrorKind::InvalidInput.into());
     }
+    // one at a time: a save and a theme's import on two threads would share the file
+    static SAVING: Mutex<()> = Mutex::new(());
+    let _one = SAVING.lock().unwrap_or_else(PoisonError::into_inner);
     fs::create_dir_all(dir(home))?;
     let new = dir(home).join(".saving");
     let mut f = fs::File::create(&new)?;
@@ -347,28 +350,6 @@ impl LayoutPage {
             _ => {}
         }
         Ok(puts(self.page.deleted(&id)))
-    }
-
-    /// A theme's own boards (`youmo_themes::Made`, by id and text) made the user's, unasked: the ids kept, those that do
-    /// not read or have no room left out. Used nowhere until the user does.
-    pub fn take(&self, made: HashMap<String, String>) -> Result<Vec<String>, TypingError> {
-        let mut room = MAX_LAYOUTS.saturating_sub(self.page.entries.len());
-        let mut made: Vec<_> = made.into_iter().collect();
-        made.sort();
-        let mut kept = Vec::new();
-        for (id, text) in made {
-            let anew = self.page.entry(&id).is_none();
-            let reads = text.len() <= pack_layouts::MAX_BYTES
-                && valid_id(&id)
-                && Entry::of(&id, Some(text.clone()), "", APP_VERSION).choice.is_some_and(|c| c.drawn);
-            if !reads || (anew && room == 0) {
-                continue;
-            }
-            write(&self.home, &id, &text).map_err(io)?;
-            room -= usize::from(anew);
-            kept.push(id);
-        }
-        Ok(kept)
     }
 
     /// Nil where there is nothing to choose.
@@ -626,11 +607,16 @@ const THEME_MADE: &str = "theme-layouts.json";
 
 /// The user's layouts in [home] for a theme's boards to join: each one's text, and those made of themes before.
 pub(crate) fn theme_layouts(home: &Path) -> youmo_themes::Layouts {
-    let texts = ids(home)
-        .unwrap_or_default()
-        .into_iter()
-        .filter_map(|id| Some((id.clone(), fs::read_to_string(file(home, &id)).ok()?)))
-        .collect();
+    let text = |id: &str| -> Option<String> {
+        let mut bytes = Vec::new();
+        fs::File::open(file(home, id)).ok()?.take(pack_layouts::MAX_BYTES as u64 + 1).read_to_end(&mut bytes).ok()?;
+        // one too big for the keyboard to read is still the user's: there, never matching a theme's hash
+        if bytes.len() > pack_layouts::MAX_BYTES {
+            bytes.clear();
+        }
+        String::from_utf8(bytes).ok()
+    };
+    let texts = ids(home).unwrap_or_default().into_iter().filter_map(|id| Some((id.clone(), text(&id)?))).collect();
     let made = fs::read(home.join(THEME_MADE))
         .ok()
         .and_then(|b| serde_json::from_slice::<std::collections::BTreeMap<String, String>>(&b).ok())
@@ -738,17 +724,6 @@ mod tests {
         put(&mut stored, gone);
         assert!(!d.path().join("layouts/azerty.xml").exists());
         assert!(page(&stored).delete("../azerty".into()).is_err());
-    }
-
-    #[test]
-    fn a_themes_boards_are_taken_where_they_read() {
-        let d = tempfile::tempdir().unwrap();
-        let page = LayoutPage::new(d.path().to_string_lossy().into_owned(), Stored::new()).unwrap();
-        let text = String::from_utf8(example("azerty")).unwrap();
-        let made = [("azerty", text.as_str()), ("other", &text), ("../x", &text), ("bad", "<a")];
-        let made = made.map(|(id, t)| (id.to_string(), t.to_string())).into();
-        assert_eq!(page.take(made).unwrap(), ["azerty"]);
-        assert!(d.path().join("layouts/azerty.xml").exists());
     }
 
     #[test]

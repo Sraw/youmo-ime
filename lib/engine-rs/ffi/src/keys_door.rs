@@ -63,7 +63,13 @@ impl In<'_> {
             ways: Ways { up: self.flag(), down: self.flag() },
             spots: Spots { symbol: self.at(), shortcut: self.at() },
             minute: self.number(),
-            command_texts: Arc::new(self.many(|i| (KeyCommand::of_key(&i.text()).expect("a command"), i.text()))),
+            // a key Kotlin names that Rust does not is left out, not every key's state with it
+            command_texts: Arc::new(
+                self.many(|i| (KeyCommand::of_key(&i.text()), i.text()))
+                    .into_iter()
+                    .filter_map(|(c, text)| Some((c?, text)))
+                    .collect(),
+            ),
         }
     }
 
@@ -255,5 +261,27 @@ pub(crate) fn rushed(rush: &mut LineRush, op: jint, i: &mut In) -> Out {
             rush.sent(line, now, i.number() as i32, i.number() as i32);
             o
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn packed(values: &[&str]) -> Vec<u16> {
+        values
+            .iter()
+            .flat_map(|v| [&[0, v.encode_utf16().count() as u16][..], &v.encode_utf16().collect::<Vec<_>>()].concat())
+            .collect()
+    }
+
+    #[test]
+    fn a_command_key_rust_does_not_know_is_left_out_not_the_whole_state() {
+        let known = KeyCommand::ALL[0];
+        // caps, no roots, no punctuation, corners, ways, the two spots, the minute, then two command keys
+        let units = packed(&["1", "0", "0", "0", "0", "0", "0", "6", "0", "2", "no such key", "?", known.1, "shown"]);
+        let state = In(&units).state();
+        assert!(state.caps);
+        assert_eq!(*state.command_texts, vec![(known.0, "shown".to_string())]);
     }
 }

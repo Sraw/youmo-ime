@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! What the field is and what the keyboard's keys do in it (ime-core's `EditorTraits`, `EditorKeyPolicy`,
 //! `ContextReads`).
 

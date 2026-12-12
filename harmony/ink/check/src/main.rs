@@ -285,18 +285,18 @@ fn check(lib: &str, pack: &str, inks: &str, golden: &str) -> Result<bool, String
     let refused = [
         (
             "past the file's end",
-            ink.open(&file, size - 4096, 8192).err(),
+            ink.open(&file, size.saturating_sub(4096), 8192).err(),
         ),
         ("an offset past it", ink.open(&file, u64::MAX, 1).err()),
         ("empty", ink.open(&file, region.offset, 0).err()),
         ("no file", ink.open(&not_a_file, 0, 1).err()),
         (
             "the model less its end",
-            ink.open(&file, region.offset, region.length - 4096).err(),
+            ink.open(&file, region.offset, region.length.saturating_sub(4096)).err(),
         ),
         (
             "the model less its start",
-            ink.open(&file, region.offset + 4096, region.length - 4096)
+            ink.open(&file, region.offset + 4096, region.length.saturating_sub(4096))
                 .err(),
         ),
         ("other bytes of the pack", ink.open(&file, 0, 1 << 20).err()),

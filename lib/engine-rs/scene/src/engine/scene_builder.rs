@@ -567,7 +567,8 @@ impl<'a> SceneBuilder<'a> {
     }
 
     /// Kotlin `blanks`: the keys of [roles] that some state set leaves with nothing on them, no label or icon shown and
-    /// no picture; [expanded] keeps each form's keys across calls, as the scene sets tried share them.
+    /// no picture; [expanded] keeps each form's keys across calls, as the scene sets tried share them. Its key is the
+    /// form alone: shared only between envs of one `input` and `shift` (the blank check's), which the expansion reads.
     pub fn blanks(
         &self,
         layout: &Layout,

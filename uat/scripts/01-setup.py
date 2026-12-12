@@ -215,3 +215,6 @@ def set22(d):
 
 
 case("SET-23", needs="manual:鸿蒙真机，有锁屏密码，开机第一次解锁前")(lambda d: None)
+case("SET-23b", needs="manual:鸿蒙真机，有锁屏密码，开机第一次解锁前开着繁体")(lambda d: None)
+case("SET-24", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testNoFullAccess")(lambda d: None)
+case("SET-25", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 test1Import、test2Nihao")(lambda d: None)

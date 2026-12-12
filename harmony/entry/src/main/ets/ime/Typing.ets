@@ -8,7 +8,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
   learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
-  UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses } from 'libyoumo_ohos.so';
+  UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -33,7 +33,7 @@ import { applied, beforeCommand, beforeGlide, beforeMove, dropTyped, fieldAmong,
 import { Ink } from './Ink';
 import { keypadKey, oneCharacter } from './KeyRules';
 import { InkSwitch, WrittenFor } from './InkRules';
-import { PackSession, SessionHost } from './PackSession';
+import { noEngineSaid, PackSession, SessionHost } from './PackSession';
 import { prefsOf, SymbolStore } from './Symbols';
 import { SystemTimers } from './Touches';
 import { TouchGuide } from './Speech';
@@ -46,14 +46,14 @@ const TAG = 'youmo';
 
 // Action.Context.HOST_CHARS
 const FIELD_READ = 64;
-// NoticeState.UNDO_MS
 // about what ArkWeb answers a read late by
 const OWED_MS = 100;
+// NoticeState.UNDO_MS
 const UNDO_MS = 3000;
 // a paste the field took has told its new cursor by then
 const PASTE_HEARD_MS = 500;
-// Android's CALCULATION_CHARS (sum_door's SUM_READ): how much before the cursor a sum is looked for in
-const SUM_READ = 128;
+// how much before the cursor a sum is looked for in, as the engine reads it
+const SUM_READ = sumRead();
 // AddressStrip.READ: more is a text that is no address, learned from not at all
 const ADDRESS_READ = 256;
 // Android's learning_restore_unreadable, as much as the code row has room for
@@ -141,6 +141,8 @@ export class Shown {
   @Trace code: string = '';
   // the engine opened (its count): the keys' marks are the engine's from then on
   @Trace opens: number = 0;
+  // a bar toggle flipped (its count): 中英文标点 changes the marks the keys show
+  @Trace flips: number = 0;
   numberField: boolean = false;
   // the nine keys' syllables for what is typed, and the list's id a pick names
   @Trace syllables: string[] = [];
@@ -316,8 +318,6 @@ export class Typing {
   private static context: common.Context | undefined = undefined;
   // the input method the engine types with
   private static engineIm: string = PINYIN;
-  // the engine's punctuation keys, the app's table every engine reads alike
-  private static marks: Record<string, string> | undefined = undefined;
 
   static setFiles(filesDir: string, resources: resourceManager.ResourceManager): void {
     Typing.filesDir = filesDir;
@@ -337,7 +337,8 @@ export class Typing {
     Typing.store.migrate().then(() => {
       Typing.chooseLayouts();
       Typing.setSystemDark(Typing.systemDark);
-      return recoverAtOpen(Typing.store?.dataFiles.path('') ?? '');
+      const dir = Typing.store?.foundPath('');
+      return dir === undefined ? Promise.resolve() : recoverAtOpen(dir);
     })
       .catch((e: Error) => hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', e.message));
   }
@@ -908,12 +909,15 @@ export class Typing {
   // AddressStrip.start: the field left before learned if the user changed it, not where it asks not to be (a password's,
   // the habits off); and this one read for the suggestions alone there
   private static startAddresses(): void {
-    const dir = Typing.dataFiles()?.path('');
+    const dir = Typing.store?.foundPath('');
     if (Typing.addresses === undefined && dir !== undefined) {
       Typing.addresses = new AddressStrip(dir);
     }
     const strip = Typing.addresses;
     const client = Typing.client;
+    if (strip === undefined && client !== undefined) {
+      Typing.startAddressesOnceFound(client);
+    }
     if (strip === undefined || client === undefined) {
       return;
     }
@@ -931,6 +935,16 @@ export class Typing {
     } else {
       ADDRESSES.offers = [];
     }
+  }
+
+  // a field can come before the data directory is found: the process just started, or the app's settings not there to
+  // read (SettingsStore.read finds it only then). Before the first unlock it is not found here; the next field asks again
+  private static startAddressesOnceFound(client: inputMethodEngine.InputClient): void {
+    Typing.store?.migrate().then(() => {
+      if (Typing.client === client && Typing.addresses === undefined && Typing.store?.dataReady === true) {
+        Typing.startAddresses();
+      }
+    }).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'addresses: %{public}s', e.message));
   }
 
   private static endAddresses(): void {
@@ -1269,6 +1283,9 @@ export class Typing {
       done = engine.forgetHighlighted(Typing.learns());
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'forget: %{private}s', messageOf(e));
+      // the key is taken all the same, as one was highlighted: said, not silent
+      Typing.tell('没删掉，再试一次');
+      return true;
     }
     const d = done;
     if (d !== null) {
@@ -1498,15 +1515,13 @@ export class Typing {
     if (Typing.plainField || Typing.english() || engine === undefined) {
       return {};
     }
-    if (Typing.marks === undefined) {
-      try {
-        Typing.marks = engine.punctuationKeys();
-      } catch (e) {
-        hilog.error(DOMAIN, TAG, 'punctuation: %{public}s', messageOf(e));
-        return {};
-      }
+    // read each time: 中英文标点 off has none, and a flip, an input method or a restored punctuation.conf changes them
+    try {
+      return engine.punctuationKeys();
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'punctuation: %{public}s', messageOf(e));
+      return {};
     }
-    return Typing.marks;
   }
 
   private static english(): boolean {
@@ -2196,16 +2211,18 @@ export class Typing {
 
   /** 清掉最近 ([span] TenMinutes, Hour or Today), said as Android's learning_cleared and its kin. */
   static clearRecent(span: string): void {
-    const engine = Typing.engine;
+    // none yet in a plain field, or since the app borrowed the learning: opened as 快速输入 opens it
+    const engine = Typing.client === undefined ? Typing.engine : Typing.opened();
     if (engine === undefined) {
-      Typing.tell('现在还做不了：先解锁手机');
+      Typing.tell(noEngineSaid(Typing.session?.unreadable() === true, Typing.shown.status));
       return;
     }
     try {
       const cleared = engine.clearRecent(span);
-      Typing.tell(cleared ? '已清掉' : '现在还做不了：先解锁手机');
+      // the pack read, so the phone is unlocked: the app has the learning
+      Typing.tell(cleared ? '已清掉' : 'App 正在用词库，过一会儿再试');
       if (cleared) {
-        dropUndoAtKeyboard(Typing.store?.dataFiles.path('') ?? '').then((kept: boolean) => {
+        dropUndoAtKeyboard(Typing.store?.foundPath('') ?? '').then((kept: boolean) => {
           if (kept) {
             Typing.tell('上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除');
           }
@@ -2403,6 +2420,7 @@ export class Typing {
       Typing.edit(() => engine.keepPhrases(phrases));
     }
     Typing.tellToggles();
+    Typing.shown.flips++;
   }
 
   private static tellToggles(): void {

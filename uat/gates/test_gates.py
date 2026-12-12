@@ -314,6 +314,30 @@ class EmulatorTest(unittest.TestCase):
                 items = gates.compared(sent, back, *([lost] if lost else []))
                 self.assertEqual(want, [i["ok"] for i in items])
 
+    def test_a_hop_may_lose_only_the_settings_its_platform_has_not(self):
+        # a schema of its own: the real one moves a key to a platform with no change to the filter
+        schema = {"settings": [
+            {"key": "android_only", "platforms": ["android"], "store": "prefs"},
+            {"key": "not_ohos", "platforms": ["android", "ios"], "store": "prefs"},
+            {"key": "everywhere", "platforms": ["android", "ios", "ohos"], "store": "prefs"},
+            {"key": "local_one", "platforms": ["android", "ios", "ohos"], "store": "prefs", "local": True},
+            {"key": "a_row", "platforms": ["android", "ios", "ohos"], "store": "row"},
+        ]}
+        saved = gates.SCHEMA
+        with tempfile.TemporaryDirectory() as d:
+            gates.SCHEMA = os.path.join(d, "schema.json")
+            with open(gates.SCHEMA, "w", encoding="utf-8") as f:
+                json.dump(schema, f)
+            try:
+                ios, ohos = gates.not_on("ios"), gates.not_on("ohos")
+            finally:
+                gates.SCHEMA = saved
+        self.assertTrue(ios("setting\tandroid_only=true") and ohos("setting\tandroid_only=true"))
+        self.assertEqual((False, True), (ios("setting\tnot_ohos=true"), ohos("setting\tnot_ohos=true")))
+        self.assertFalse(ios('setting\teverywhere="Enabled"') or ohos('setting\teverywhere="Enabled"'))
+        self.assertTrue(ios("setting\tlocal_one=1") and ohos("setting\ta_row=1"))
+        self.assertFalse(ios("word\t鲸喵屿\tx\t1"))
+
     def test_gate_3_hands_the_backup_round_both_ways_and_back(self):
         phases, turns = [], []
 

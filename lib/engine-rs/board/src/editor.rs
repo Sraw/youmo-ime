@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! The field as the keyboard writes it (ime-core's `InputEditor`): Android's `InputConnection` in its terms, positions
 //! and lengths in UTF-16 code units.
 

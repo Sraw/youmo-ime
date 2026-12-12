@@ -23,6 +23,8 @@ export const STRIP_BUTTON_DP = 56;
 const STATUS_DP = 40;
 // FloatingPlacer's: the docking zone's mark under the lowest place, and how far a push past it goes into the zone
 export const DOCK_MARK_DP = 32;
+// Android's ViewConfiguration.getLongPressTimeout (its default), which its pet and floating grip both wait for
+export const SYSTEM_LONG_PRESS_MS = 400;
 const DOCK_SLOP_DP = 8;
 // the panel's most, of the screen's height (Panel.resize)
 const MOST_HEIGHT = 0.7;
@@ -31,6 +33,7 @@ const SHADOW = 0x40000000;
 // Motion.Long, and a frame
 const MOTION_MS = 150;
 const FRAME_MS = 16;
+const ENDS_MOST = 3;
 
 @ObservedV2
 export class KeyboardStyle {
@@ -156,6 +159,7 @@ export class KeyboardStyle {
   // BoardMover's: moved to the other side or one-handed it slides from where it was; two-handed again it widens from
   // there. Not by a turn of the screen, nor before it is shown
   private moveHand(was: number[]): void {
+    this.endTween();
     const now = this.handBounds();
     if (this.wide <= 0 || (was[0] === now[0] && was[1] === now[1])) {
       return;
@@ -364,6 +368,8 @@ export class KeyboardStyle {
   // the docked keyboard's bars and keys in px of the screen, as floating begins: it shrinks from there
   private opening: number[] = [];
   private sliding: number = -1;
+  // the running tween's last step and done
+  private ending: (() => void) | undefined = undefined;
 
   private dockedRect(): number[] {
     const screen = this.screen();
@@ -371,17 +377,35 @@ export class KeyboardStyle {
     return [0, screen.height - PANEL_ROOM.system - h, screen.width, h];
   }
 
+  // one cut short ends where it was going (a hand mid-way, a docking not done), before the next sets its start: its end
+  // would put back what that set. An end that starts another ends it too
+  private endTween(): void {
+    for (let i = 0; i < ENDS_MOST && this.ending !== undefined; i++) {
+      const end = this.ending;
+      this.ending = undefined;
+      clearInterval(this.sliding);
+      this.sliding = -1;
+      end();
+    }
+  }
+
   // Motion.Long's 150 ms on the move curve, a frame at a time: the panel moves only by moveTo
   private tween(step: (t: number) => void, done: () => void): void {
+    this.endTween();
     const start = Date.now();
     const curve = curves.cubicBezierCurve(0.4, 0, 0.2, 1);
     clearInterval(this.sliding);
+    this.ending = () => {
+      step(1);
+      done();
+    };
     this.sliding = setInterval(() => {
       const t = Math.min(1, (Date.now() - start) / MOTION_MS);
       step(curve.interpolate(t));
       if (t >= 1) {
         clearInterval(this.sliding);
         this.sliding = -1;
+        this.ending = undefined;
         done();
       }
     }, FRAME_MS);
@@ -413,6 +437,7 @@ export class KeyboardStyle {
     if (panel === undefined || bottom - top + above > Math.floor(screen.height * MOST_HEIGHT)) {
       return false;
     }
+    this.endTween();
     const sx = floatingShrink(docked[0], docked[2], x, w);
     const sy = floatingShrink(docked[1], docked[3], y, h);
     this.size = [Math.round(w), Math.round(h)];

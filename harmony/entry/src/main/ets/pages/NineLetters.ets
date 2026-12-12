@@ -59,8 +59,18 @@ struct NineLettersPage {
     if (text === this.kept) {
       return;
     }
+    // settings not read are not written over, nor shown as kept
+    if (this.store === undefined || !this.s.appOk) {
+      this.getUIContext().getPromptAction().showToast({ message: '没能读出设置，这次没保存，稍后再试' });
+      return;
+    }
+    const store = this.store;
+    const before = this.kept;
     this.kept = text;
-    this.store?.put(KEY, text).catch((e: Error) => {
+    store.put(KEY, text).catch((e: Error) => {
+      // as the store has it now, refused or kept; settings that stopped reading have only the default, not what was kept
+      const now = store.read();
+      this.kept = now.appOk ? now.nineLetters : before;
       this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
     });
   }
@@ -132,40 +142,46 @@ struct NineLettersPage {
   }
 
   build() {
-    if (this.editing.length > 0) {
-      this.dialog()
-    } else {
-      Scroll() {
-        Column({ space: 8 }) {
-          Text('按键字母').fontSize(24).fontWeight(FontWeight.Bold)
-          Text('点一个键，设置它打出的字母，最多五个。同一个字母可以放在多个键上；不在任何键上的字母，含它的拼音就打不出来。')
-            .fontSize(13).fontColor(GREY)
-          Column({ space: 6 }) {
-            ForEach(ROWS, (row: string) => {
-              Row({ space: 6 }) {
-                ForEach(row.split(''), (d: string) => {
-                  this.digitKey(d)
-                }, (d: string) => `${d}|${this.kept}|${this.s.letterCase}`)
-              }
-              .width('100%')
-            }, (row: string) => `${row}|${this.kept}`)
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+    Stack({ alignContent: Alignment.TopStart }) {
+      if (this.editing.length > 0) {
+        this.dialog()
+      } else {
+        Scroll() {
+          Column({ space: 8 }) {
+            Text('按键字母').fontSize(24).fontWeight(FontWeight.Bold)
+            Text('点一个键，设置它打出的字母，最多五个。同一个字母可以放在多个键上；不在任何键上的字母，含它的拼音就打不出来。')
+              .fontSize(13).fontColor(GREY)
+            Column({ space: 6 }) {
+              ForEach(ROWS, (row: string) => {
+                Row({ space: 6 }) {
+                  ForEach(row.split(''), (d: string) => {
+                    this.digitKey(d)
+                  }, (d: string) => `${d}|${this.kept}|${this.s.letterCase}`)
+                }
+                .width('100%')
+              }, (row: string) => `${row}|${this.kept}`)
+            }
+            .padding({ top: 8, bottom: 8 })
+            if (nineLettersMissing(this.kept).length > 0) {
+              Text(`不在任何键上：${nineLettersMissing(this.kept).toUpperCase().split('').join(' ')}`).fontSize(13).fontColor(RED)
+                .id('nine-missing')
+            }
+            if (this.kept.length > 0) {
+              Text('全部恢复默认').fontSize(15).fontColor(BLUE).padding({ top: 8, bottom: 8 }).onClick(() => this.confirmReset())
+                .id('nine-reset-all')
+            }
           }
-          .padding({ top: 8, bottom: 8 })
-          if (nineLettersMissing(this.kept).length > 0) {
-            Text(`不在任何键上：${nineLettersMissing(this.kept).toUpperCase().split('').join(' ')}`).fontSize(13).fontColor(RED)
-              .id('nine-missing')
-          }
-          if (this.kept.length > 0) {
-            Text('全部恢复默认').fontSize(15).fontColor(BLUE).padding({ top: 8, bottom: 8 }).onClick(() => this.confirmReset())
-              .id('nine-reset-all')
-          }
+          .alignItems(HorizontalAlign.Start)
+          .padding({ left: 16, right: 16, top: 24, bottom: 48 })
         }
-        .alignItems(HorizontalAlign.Start)
-        .padding({ left: 16, right: 16, top: 24, bottom: 48 })
+        .width('100%')
+        .height('100%')
+        .align(Alignment.Top)
       }
-      .width('100%')
-      .height('100%')
-      .align(Alignment.Top)
     }
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('sys.color.background_primary'))
   }
 }

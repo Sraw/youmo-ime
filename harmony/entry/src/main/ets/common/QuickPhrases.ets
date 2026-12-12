@@ -97,7 +97,7 @@ export function phrasesImportSaid(r: ImportedPhrases): string {
   return r.keyless === 0 ? said : `${said}；其中 ${r.keyless} 条没有英文关键词，原来的关键词放进了注释，在「待补关键词」里补上`;
 }
 
-// a clip's menu by the names clipActions gives; 分享 is not offered, which needs a window of the app's
+// a clip's menu by the names clipActions gives
 export const CLIP_LINES: Record<string, string> = {
   'Favorite': '收藏', 'Unfavorite': '取消收藏', 'MoveFirst': '移到最前', 'Split': '切词', 'Edit': '编辑',
   'SaveQuickPhrase': '存为快速输入', 'Share': '分享', 'Delete': '删除'

@@ -63,8 +63,10 @@ impl PopupKeysLayout {
         let parts: Vec<(usize, usize)> = [(0, at), (at, count - at)].into_iter().filter(|g| g.1 > 0).collect();
         let evenly = |n: usize| n.div_ceil(n.div_ceil(ROW));
         // the rest no narrower than they would be (a key of one letter would stack its symbols one a row)
-        let own = if own_row { parts[0].1 } else { 0 };
-        let mut columns = parts[own_row as usize..].iter().map(|g| evenly(g.1)).fold(own, usize::max);
+        let own = if own_row { parts.first().map_or(0, |g| g.1) } else { 0 };
+        // no keys (no caller sends none) still a column, one empty slot: a door's slip is no panic in a keyboard
+        let rest = parts.get(own_row as usize..).unwrap_or_default();
+        let mut columns = rest.iter().map(|g| evenly(g.1)).fold(own, usize::max).max(1);
         let above = if is_empty(&outer) { i32::MAX } else { trigger.top - outer.top - lift };
         let rows = |columns: usize| parts.iter().map(|g| g.1.div_ceil(columns)).sum::<usize>() as i32;
         // rows too tall for the room above the key (16 items in landscape): wider rows till they fit
@@ -114,6 +116,9 @@ impl PopupKeysLayout {
             let key = |at: usize| keys.get(at).map_or(-1, |k| (from + k) as i32);
             rows.extend((0..count).map(|r| order.iter().map(|o| key(r * columns + o)).collect::<Vec<i32>>()));
         }
+        if rows.is_empty() {
+            rows.push(vec![-1; *columns]);
+        }
         let y = -self.lift - self.key_height * rows.len() as i32;
         Placed { x, y, rows, start: (start, column), key: (key_width, self.key_height) }
     }
@@ -145,8 +150,11 @@ pub struct FixedMenu {
 
 impl PopupMenuLayout {
     pub fn place(&self, outer: &Frame, trigger: &Frame) -> Placed {
-        let Self { count, cell, .. } = *self;
-        let (x, y, column) = match self.fixed {
+        let Self { cell, .. } = *self;
+        // no cells, or a start past them (no caller sends either): one empty slot, the start on the last
+        let count = self.count.max(1);
+        let fixed = self.fixed.map(|f| FixedMenu { start: f.start.min(count - 1), ..f });
+        let (x, y, column) = match fixed {
             None => {
                 let column = first_column(count, cell.0, outer, trigger);
                 ((trigger.width() - cell.0) / 2 - cell.0 * column as i32, -self.lift, column)
@@ -163,8 +171,9 @@ impl PopupMenuLayout {
                 (row.left() - trigger.left, -self.lift, start)
             }
         };
-        let order = if self.fixed.is_some() { (0..count).collect() } else { column_order(count, column) };
-        Placed { x, y, rows: vec![order.iter().map(|o| *o as i32).collect()], start: (0, column), key: cell }
+        let order = if fixed.is_some() { (0..count).collect() } else { column_order(count, column) };
+        let slot = |o: &usize| if *o < self.count { *o as i32 } else { -1 };
+        Placed { x, y, rows: vec![order.iter().map(slot).collect()], start: (0, column), key: cell }
     }
 
     pub fn focus(&self, placed: &Placed, trigger: &Frame) -> PopupFocus {

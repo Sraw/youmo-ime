@@ -162,9 +162,11 @@ impl Strip {
         let stored = read(&self.kept);
         let learned = self.learns;
         self.learns = learns && stored.is_ok();
+        // unread, the field left is not learned from: the forgettings may not be the field's, as at the end
+        let forgotten = stored.as_ref().map_or(-1, |s| s.forgotten);
         let stored = stored.unwrap_or_default();
         self.lists = lists;
-        let left = self.learning.start(name, field.filter(|_| self.learns), held, stored.forgotten);
+        let left = self.learning.start(name, field.filter(|_| self.learns), held, forgotten);
         // the field left was learned from as it started, not as this one does
         let learned = match left.filter(|_| learned) {
             Some(left) => self.learn(&left, remember),
@@ -265,6 +267,24 @@ mod tests {
         s.start("mail", Some(AddressField::Email), text(""), true, AddressLists::default(), true).unwrap();
         s.seen(text("zhang@qq.com"));
         forget(&kept, None).unwrap();
+        s.end(true).unwrap();
+        assert!(remembered(&kept).unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_field_left_as_the_next_starts_unread_is_not_learned_from() {
+        let dir = tempfile::tempdir().unwrap();
+        let kept = Kept::new(dir.path().into()).with_locked_reads(true);
+        let mut s = Strip::new(kept.clone());
+        let email = Some(AddressField::Email);
+        s.start("mail", email, text(""), true, AddressLists::default(), true).unwrap();
+        s.seen(text("zhang@qq.com"));
+        forget(&kept, None).unwrap();
+        {
+            // the app at the book: this read waits and fails
+            let _held = kept.hold().unwrap();
+            s.start("other", email, text(""), true, AddressLists::default(), true).unwrap();
+        }
         s.end(true).unwrap();
         assert!(remembered(&kept).unwrap().is_empty());
     }

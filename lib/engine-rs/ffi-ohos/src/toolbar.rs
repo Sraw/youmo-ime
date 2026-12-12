@@ -92,32 +92,32 @@ pub struct BarFold(pub(crate) IdleBar);
 
 #[napi]
 impl BarFold {
-    #[napi(constructor)]
+    #[napi(constructor, catch_unwind)]
     pub fn new() -> Self {
         Self::default()
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn open(&mut self, more_only: bool) -> bool {
         self.0.decide(more_only);
         self.0.shown() == Display::Toolbar
     }
 
     /// `now`: uptime ms, which a clip's hint is timed by
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn menu_tapped(&mut self, now: Option<i64>) {
         self.0.menu_tapped(now.unwrap_or(0));
     }
 
     /// A password field opens the toolbar for its number row's button alone, which this keyboard has not: told as any.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn field_started(&mut self) {
         self.0.field_started(false);
     }
 }
 
 /// The menu key's icon.
-#[napi]
+#[napi(catch_unwind)]
 pub fn menu_icon(open: bool) -> String {
     bar_icons::menu(open).name.into()
 }

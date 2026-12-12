@@ -27,13 +27,14 @@ impl Keyboard {
         given.start(&self.typist()).map_err(failed)
     }
 
-    /// Those the input method offers now; none for English.
-    pub fn bar_toggles(&self) -> Vec<BarToggle> {
-        let toggles = self.typist().bar_toggles().unwrap_or_default();
-        toggles
+    /// Those the input method offers now; none for English. An error where the engine did not answer: the bar keeps
+    /// the last ones rather than dropping them.
+    pub fn bar_toggles(&self) -> Result<Vec<BarToggle>, TypingError> {
+        let toggles = self.typist().bar_toggles().map_err(failed)?;
+        Ok(toggles
             .into_iter()
             .map(|(b, on)| BarToggle { key: b.key().into(), on, icon: bar_icons::toggled(b, on).name.into() })
-            .collect()
+            .collect())
     }
 
     /// The toggle of bar key [key] turned over, what it changed of the files written; nil where it is not offered.
@@ -41,7 +42,11 @@ impl Keyboard {
         let Some(button) = bar_toggles::button(&key) else { return Ok(None) };
         let Some(reply) = self.typist().flip(button).map_err(failed)? else { return Ok(None) };
         if let Some(given) = self.phrases().as_ref() {
-            given.keep(&self.typist()).map_err(|e| failed(e.to_string()))?;
+            let typist = self.typist();
+            // the engine has turned it over: the reply still goes to the bar, the next opening reads the old file
+            if let Err(e) = given.keep(&typist) {
+                typist.log(youmo_typist::typist::Level::Error, "a toggle's conf", &e.to_string());
+            }
         }
         Ok(Some(reply.into()))
     }

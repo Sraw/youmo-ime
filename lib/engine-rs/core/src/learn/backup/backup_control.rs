@@ -154,12 +154,12 @@ impl<'a> BackupControl<'a> {
     }
 
     /// The copy a restore [of] a backup goes back to, on disk and marked unsaved; whether it was made now. One kept
-    /// from an earlier try is the phone before that: made by a restore not all saved with nothing typed since, or at
-    /// or after [since] likewise. Typed since, going back to it would lose that: the half-done merge is then kept.
+    /// from an earlier try is the phone before that: made by a try of [of] not all saved with nothing typed since, or
+    /// at or after [since] likewise. Typed since, going back to it would lose that: the half-done merge is then kept.
     fn copy_for(&self, of: &str, since: Option<i64>, before: &Before) -> io::Result<bool> {
         let unsaved = before.unsaved.as_deref();
-        let kept =
-            unsaved.is_some() && self.untyped_since_copy(i64::MIN) || since.is_some_and(|s| self.untyped_since_copy(s));
+        let kept = unsaved == Some(of) && self.untyped_since_copy(i64::MIN)
+            || since.is_some_and(|s| self.untyped_since_copy(s));
         if kept && since.is_none() {
             // no stash's alone any more
             self.backups.set_before_restore_stashes(&[]);

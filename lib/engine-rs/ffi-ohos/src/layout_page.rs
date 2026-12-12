@@ -1,0 +1,489 @@
+//! 布局's page (`youmo_board::layout_page`) over the data directory's `layouts/<id>.xml`, as iOS's binding has it;
+//! [crate::layout_page_door] gives it to ArkTS. The files are from anyone.
+
+use crate::layouts::LayoutCell;
+use std::collections::HashMap;
+use std::fs;
+use std::io::{self, ErrorKind, Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
+use std::time::UNIX_EPOCH;
+use youmo_board::custom_layouts::valid_id;
+use youmo_board::layout_page::{self as page, Ask, Change, Entry, Here, Opened, Page, Puts};
+use youmo_board::panel_layouts::Panel;
+use youmo_scene::layout::{pack_layouts, user};
+use youmo_scene::wire::{self, ThemeText};
+use youmo_themes::APP_VERSION;
+
+const HERE: Here = Here {
+    keyboard: "鸿蒙版",
+    // every keyboard the app has
+    has: |_, _| true,
+    acts,
+    lacks: &[
+        ("backspace", "没有 ⌫：删不了字，打拼音时打错的字母去不掉"),
+        ("lang", "没有地球键：拼音和英文之间换不了"),
+        ("lang-no-space", "没有地球键：拼音和英文之间换不了；也没有空格"),
+    ],
+};
+
+// KeyRules.ets's `typedBy`'s sym: keys, and its keypad's names
+const SYMS: [&str; 3] = ["sym:BackSpace", "sym:space", "sym:Return"];
+const KEYPAD: [&str; 7] = ["Decimal", "Equal", "Add", "Subtract", "Multiply", "Divide", "Separator"];
+const COMMANDS: [&str; 9] = [
+    "caps",
+    "caps:lock",
+    "panel-lock",
+    "panel-back",
+    "lang",
+    "sym:Escape",
+    "layout:Text",
+    "layout:Number",
+    "layout:Symbol",
+];
+
+// one UTF-16 unit, or a pair, as KeyRules.ets's oneCharacter counts
+fn one_character(text: &str) -> bool {
+    let mut chars = text.chars();
+    chars.next().is_some() && chars.next().is_none()
+}
+
+// KeyRules.ets's typedBy: whether a key's action types something here
+fn typed(action: &str) -> bool {
+    let code = action.strip_prefix("code:U+").is_some_and(|h| {
+        (4..=6).contains(&h.len()) && h.bytes().all(|b| b.is_ascii_digit() || (b'A'..=b'F').contains(&b))
+    });
+    let digit = ["keypad:", "sym:"]
+        .iter()
+        .any(|p| action.strip_prefix(p).is_some_and(|d| d.len() == 1 && d.as_bytes()[0].is_ascii_digit()));
+    SYMS.contains(&action) || action.starts_with("commit:") || code || digit || one_character(action)
+}
+
+// KeyRules.ets's keypadBy
+fn keypad(action: &str) -> bool {
+    action
+        .strip_prefix("sym:KP_")
+        .is_some_and(|n| (n.len() == 1 && n.as_bytes()[0].is_ascii_digit()) || KEYPAD.contains(&n))
+}
+
+/// What the keyboard does of a key it has no name for, as KeyRules.ets's `acts`.
+fn acts(gesture: &str, action: &str) -> bool {
+    match gesture {
+        "send" => COMMANDS.contains(&action) || typed(action) || keypad(action),
+        "swipe-up" => !SYMS.contains(&action) && typed(action),
+        "double-tap" => action == "caps:lock",
+        _ => false,
+    }
+}
+
+fn dir(home: &Path) -> PathBuf {
+    home.join("layouts")
+}
+
+fn file(home: &Path, id: &str) -> PathBuf {
+    dir(home).join(format!("{id}.xml"))
+}
+
+fn stamp(m: &fs::Metadata) -> String {
+    let at = m.modified().ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis());
+    format!("{at}-{}", m.len())
+}
+
+/// None: not there. One too big or not text reads as a file with nothing in it.
+fn entry(home: &Path, id: &str) -> Option<Entry> {
+    let read = || -> io::Result<(String, String)> {
+        let f = fs::File::open(file(home, id))?;
+        let stamp = stamp(&f.metadata()?);
+        let mut bytes = Vec::new();
+        f.take(pack_layouts::MAX_BYTES as u64 + 1).read_to_end(&mut bytes)?;
+        if bytes.len() > pack_layouts::MAX_BYTES {
+            bytes.clear();
+        }
+        Ok((String::from_utf8(bytes).unwrap_or_default(), stamp))
+    };
+    match read() {
+        Ok((text, stamp)) => Some(Entry::of(id, Some(text), &stamp, APP_VERSION)),
+        Err(e) if e.kind() == ErrorKind::NotFound => None,
+        Err(_) => Some(Entry::of(id, None, "", APP_VERSION)),
+    }
+}
+
+// `<id>.xml` alone: a `.xml.tmp` is a write going on, or one the page sweeps
+fn ids(home: &Path) -> io::Result<Vec<String>> {
+    let files = match fs::read_dir(dir(home)) {
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
+        files => files?,
+    };
+    let mut out = Vec::new();
+    for f in files {
+        let name = f?.file_name().to_string_lossy().into_owned();
+        out.extend(name.strip_suffix(".xml").filter(|id| valid_id(id)).map(String::from));
+    }
+    Ok(out)
+}
+
+// whole or not at all, through `<id>.xml.tmp` as Settings.ets's DataFiles writes: the keyboard reads it
+fn write(home: &Path, id: &str, text: &str) -> io::Result<()> {
+    if !valid_id(id) {
+        return Err(ErrorKind::InvalidInput.into());
+    }
+    static SAVING: Mutex<()> = Mutex::new(());
+    let _one = SAVING.lock().unwrap_or_else(PoisonError::into_inner);
+    fs::create_dir_all(dir(home))?;
+    let path = file(home, id);
+    let temp = dir(home).join(format!("{id}.xml.tmp"));
+    let mut f = fs::File::create(&temp)?;
+    f.write_all(text.as_bytes())?;
+    f.sync_all()?;
+    fs::rename(temp, path)
+}
+
+/// A setting to store, a text.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Debug, PartialEq)]
+pub struct LayoutPut {
+    pub key: String,
+    pub value: String,
+}
+
+fn puts(p: Puts) -> Vec<LayoutPut> {
+    p.into_iter().map(|(key, value)| LayoutPut { key: key.into(), value }).collect()
+}
+
+/// What to store after a change, in order, and what to say.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Debug, PartialEq)]
+pub struct LayoutChange {
+    pub puts: Vec<LayoutPut>,
+    pub said: String,
+}
+
+impl From<Change> for LayoutChange {
+    fn from(c: Change) -> Self {
+        LayoutChange { puts: puts(c.puts), said: c.said }
+    }
+}
+
+/// A card of the page; `panel`: `number`, `symbols`, or empty for the letters; `action` what its button says, empty for
+/// none; `text` its file's text where it is drawn.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+pub struct LayoutCard {
+    pub id: String,
+    pub name: String,
+    pub own: bool,
+    pub panel: String,
+    pub used: String,
+    pub action: String,
+    pub cells: Vec<LayoutCell>,
+    pub text: Option<String>,
+}
+
+/// A slot asked about in 用在….
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Debug, PartialEq)]
+pub struct LayoutSlot {
+    pub id: String,
+    pub name: String,
+    pub on: bool,
+}
+
+/// `slots` empty with a `title`: only said. `panel` not empty: yes or no, then `usePanel`. `one`: yes or no of the one
+/// slot.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Debug, PartialEq)]
+pub struct LayoutAsk {
+    pub title: String,
+    pub slots: Vec<LayoutSlot>,
+    pub panel: String,
+    pub one: bool,
+}
+
+/// An import read: `id` empty where refused.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Debug, PartialEq)]
+pub struct LayoutOpened {
+    pub id: String,
+    pub title: String,
+    pub said: String,
+}
+
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Debug, PartialEq)]
+pub struct LayoutInfo {
+    pub title: String,
+    pub said: String,
+}
+
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Debug, PartialEq)]
+pub struct KeyboardChoice {
+    pub value: String,
+    pub name: String,
+}
+
+/// An input method's 键盘: its choices and the one set.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Debug, PartialEq)]
+pub struct KeyboardChoices {
+    pub choices: Vec<KeyboardChoice>,
+    pub now: String,
+}
+
+/// The files and settings as they were when it was made: one for each listing, question or change.
+pub struct LayoutPage {
+    home: PathBuf,
+    page: Page<'static>,
+}
+
+fn panel_of(panel: &str) -> io::Result<Panel> {
+    Panel::of(Some(panel)).ok_or_else(|| io::Error::new(ErrorKind::InvalidInput, "no such panel"))
+}
+
+/// What the user is told of a failed read or write: the system's words, none of the user's.
+pub fn said(e: &io::Error) -> String {
+    youmo_themes::said::io(e)
+}
+
+impl LayoutPage {
+    /// [settings]: the stored text of `layout_page::KEYS`' each; [scheme] 双拼's by the engine's name. Fails where the
+    /// files cannot be listed: nothing is then to be changed.
+    pub fn new(home: &str, settings: HashMap<String, String>, scheme: &str) -> io::Result<Self> {
+        let home = PathBuf::from(home);
+        let set = settings.into_iter().filter(|(k, _)| page::KEYS.contains(&k.as_str())).collect();
+        let entries = ids(&home)?.iter().filter_map(|id| entry(&home, id)).collect();
+        Ok(LayoutPage { page: Page::new(entries, set, scheme, APP_VERSION, &HERE), home })
+    }
+
+    pub fn cards(&self) -> Vec<LayoutCard> {
+        let card =
+            |c: page::Card, layout: Option<&youmo_scene::layout::model::Layout>, text: Option<String>| LayoutCard {
+                cells: layout.map(user::cells).unwrap_or_default().into_iter().map(cell).collect(),
+                panel: c.panel.map_or("", Panel::family).into(),
+                id: c.id,
+                name: c.name,
+                own: c.own,
+                used: c.used,
+                action: c.action.into(),
+                text,
+            };
+        // the keyboard's own
+        let app = ["qwerty", "nine", "number", "symbols"].into_iter().filter_map(|b| {
+            let l = user::sources().layout(b)?;
+            Some(card(self.page.built_in(b, &l.name), Some(l), None))
+        });
+        let own = self.page.entries.iter().map(|e| {
+            let drawn = e.layout.as_ref().filter(|_| e.problems.is_empty());
+            card(self.page.card(e), drawn, drawn.map(|_| e.text.clone()))
+        });
+        app.chain(own).collect()
+    }
+
+    /// A picked file's bytes; nothing is stored. [theme]: told of the keys it leaves blank. Every scene is built.
+    pub fn open(&self, bytes: &[u8], theme: Option<&ThemeText>) -> LayoutOpened {
+        let refused = |said: &str| LayoutOpened { id: String::new(), title: "导入错误".into(), said: said.into() };
+        if bytes.len() > pack_layouts::MAX_BYTES {
+            return refused("文件超过 64 KB，布局不会这么大");
+        }
+        let Ok(text) = std::str::from_utf8(bytes) else {
+            return refused("这个文件不是布局（不是 UTF-8 文本）");
+        };
+        match self.page.open(text, theme.and_then(wire::theme_of).as_ref()) {
+            Opened::Refused { title, said } => LayoutOpened { id: String::new(), title: title.into(), said },
+            Opened::Ok { id, title, said } => LayoutOpened { id, title, said },
+        }
+    }
+
+    /// What [open] took, as the user said yes to: judged again by what is there now, then written.
+    pub fn save(&self, bytes: &[u8]) -> Result<LayoutChange, String> {
+        let o = self.open(bytes, None);
+        let Ok(text) = std::str::from_utf8(bytes) else { return Err(o.said) };
+        if o.id.is_empty() {
+            return Err(o.said);
+        }
+        write(&self.home, &o.id, text).map_err(|e| said(&e))?;
+        Ok(self.page.saved(&o.id, text).into())
+    }
+
+    /// Where to use [id]; [imported]: just now.
+    pub fn ask(&self, id: &str, imported: bool) -> LayoutAsk {
+        let ask = |title, slots, panel: &str, one| LayoutAsk { title, slots, panel: panel.into(), one };
+        let slot = |id: &str, name: &str, on| LayoutSlot { id: id.into(), name: name.into(), on };
+        match self.page.ask(id, imported) {
+            Ask::Nothing(said) => ask(said, vec![], "", false),
+            Ask::Panel { panel, said } => ask(said, vec![], panel.family(), false),
+            Ask::One { slot: s, said } => ask(said, vec![slot(s, "", false)], "", true),
+            Ask::Many { title, slots } => {
+                ask(title, slots.into_iter().map(|(s, n, on)| slot(s, n, on)).collect(), "", false)
+            }
+        }
+    }
+
+    pub fn ticked(&self, id: &str, asked: &[String], ticked: &[String], imported: bool) -> Vec<LayoutPut> {
+        let asked: Vec<&str> = asked.iter().map(String::as_str).collect();
+        let ticked: Vec<&str> = ticked.iter().map(String::as_str).collect();
+        puts(self.page.ticked(id, &asked, &ticked, imported))
+    }
+
+    /// [id] empty: the app's.
+    pub fn use_panel(&self, panel: &str, id: &str) -> io::Result<LayoutChange> {
+        Ok(self.page.use_panel(panel_of(panel)?, id).into())
+    }
+
+    pub fn info(&self, id: &str) -> LayoutInfo {
+        let (title, said) = self.page.info(id);
+        LayoutInfo { title, said }
+    }
+
+    pub fn export_name(&self, id: &str) -> String {
+        page::export_name(self.page.entry(id).map_or(id, Entry::name))
+    }
+
+    pub fn delete_asked(&self, id: &str) -> String {
+        self.page.delete_asked(id)
+    }
+
+    pub fn delete(&self, id: &str) -> Result<Vec<LayoutPut>, String> {
+        if !valid_id(id) {
+            return Err("没有这个布局".into());
+        }
+        match fs::remove_file(file(&self.home, id)) {
+            Err(e) if e.kind() != ErrorKind::NotFound => return Err(said(&e)),
+            _ => {}
+        }
+        Ok(puts(self.page.deleted(id)))
+    }
+
+    /// None where there is nothing to choose.
+    pub fn keyboards(&self, im: &str) -> Option<KeyboardChoices> {
+        let (all, now) = self.page.keyboards(im)?;
+        let choices = all.into_iter().map(|(value, name)| KeyboardChoice { value, name }).collect();
+        Some(KeyboardChoices { choices, now })
+    }
+
+    pub fn choose(&self, im: &str, value: &str) -> Vec<LayoutPut> {
+        puts(self.page.choose(im, value))
+    }
+}
+
+fn cell(c: user::Cell) -> LayoutCell {
+    let b = c.bounds;
+    LayoutCell { left: b.left, top: b.top, right: b.right, bottom: b.bottom, kind: c.kind.into() }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn example(id: &str) -> String {
+        let path = format!("{}/../../../web/theme-maker/examples/layouts/{id}.layout", env!("CARGO_MANIFEST_DIR"));
+        fs::read_to_string(path).unwrap()
+    }
+
+    fn page(home: &Path, set: &[(&str, &str)]) -> LayoutPage {
+        let set = set.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+        LayoutPage::new(&home.to_string_lossy(), set, "XIAOHE").unwrap()
+    }
+
+    #[test]
+    fn a_layout_opened_saved_used_and_deleted_is_its_file_and_its_settings() {
+        let home = tempfile::tempdir().unwrap();
+        let p = page(home.path(), &[]);
+        assert_eq!(p.cards().iter().filter(|c| c.own).count(), 0);
+        let text = example("azerty");
+        let opened = p.open(text.as_bytes(), None);
+        assert_eq!(opened.id, "azerty", "{opened:?}");
+        let saved = p.save(text.as_bytes()).unwrap();
+        assert_eq!(fs::read_to_string(home.path().join("layouts/azerty.xml")).unwrap(), text);
+        assert!(!home.path().join("layouts/azerty.xml.tmp").exists());
+        assert_eq!(saved.said, "已导入 AZERTY", "{saved:?}");
+
+        // a page made anew reads it, its card drawn with its text
+        let p = page(home.path(), &[]);
+        let card = p.cards().into_iter().find(|c| c.id == "azerty").unwrap();
+        assert!(card.own && !card.cells.is_empty() && card.text.as_deref() == Some(text.as_str()));
+        let asked = p.ask("azerty", true);
+        assert!(!asked.slots.is_empty(), "a letters layout just imported is offered for its slots: {asked:?}");
+        let ids: Vec<String> = asked.slots.iter().map(|s| s.id.clone()).collect();
+        let put = p.ticked("azerty", &ids, &ids, true);
+        assert!(put.iter().all(|u| page::KEYS.contains(&u.key.as_str())), "{put:?}");
+        assert_eq!(p.export_name("azerty"), page::export_name(&card.name));
+        assert!(!p.info("azerty").title.is_empty() && !p.delete_asked("azerty").is_empty());
+        // the settings stored as ticked: the page made then offers it
+        let stored: Vec<(&str, &str)> = put.iter().map(|u| (u.key.as_str(), u.value.as_str())).collect();
+        let pinyin = youmo_engine::runtime::im::PINYIN;
+        let choices = page(home.path(), &stored).keyboards(pinyin).unwrap();
+        let mine = choices.choices.iter().find(|c| c.value.ends_with("azerty")).unwrap();
+        assert!(!choices.now.is_empty() && !mine.name.is_empty());
+        assert!(p.choose(pinyin, &mine.value).iter().all(|u| page::KEYS.contains(&u.key.as_str())));
+        let number = p.cards().into_iter().find(|c| c.id == "number").unwrap();
+        assert_eq!((number.panel.as_str(), number.own, number.action.as_str()), ("number", false, "数字键盘用这个"));
+        assert!(number.used.starts_with("用在："), "the app's own, none chosen: {}", number.used);
+
+        let gone = p.delete("azerty").unwrap();
+        assert!(gone.iter().all(|u| page::KEYS.contains(&u.key.as_str())), "{gone:?}");
+        assert!(!home.path().join("layouts/azerty.xml").exists());
+        assert!(p.delete("../x").is_err());
+    }
+
+    #[test]
+    fn what_is_no_layout_is_refused_and_a_write_going_on_is_not_listed() {
+        let home = tempfile::tempdir().unwrap();
+        fs::create_dir_all(home.path().join("layouts")).unwrap();
+        fs::write(home.path().join("layouts/half.xml.tmp"), "<keyboard").unwrap();
+        let p = page(home.path(), &[]);
+        assert!(p.cards().iter().all(|c| !c.own));
+        assert!(p.open(&[0xff, 0xfe], None).id.is_empty());
+        assert!(p.open(&vec![b' '; pack_layouts::MAX_BYTES + 1], None).id.is_empty());
+        assert!(p.save(b"<keyboard").is_err());
+        assert!(p.use_panel("nowhere", "").is_err());
+    }
+
+    #[test]
+    fn the_keys_harmony_types_are_those_key_rules_names() {
+        let rows = [
+            ("send", "sym:BackSpace", true, "the engine's sym: keys the keyboard sends"),
+            ("send", "commit:hi", true, "commit: types its text as it is"),
+            ("send", "code:U+62FC", true, "a table's screen key, by its code"),
+            ("send", "keypad:1", true, "a keypad's digit"),
+            ("send", "sym:KP_Add", true, "the number board's keypad keys"),
+            ("send", "😀", true, "one character, a surrogate pair too, types itself"),
+            ("send", "layout:Symbol", true, "a command the keyboard has"),
+            ("swipe-up", "a", true, "a swipe up types what a tap would"),
+            ("double-tap", "caps:lock", true, "the only double tap the keyboard has"),
+            ("send", "sym:Tab", false, "a sym: key the engine has no use for here"),
+            ("send", "ab", false, "more than one character is no key's text"),
+            ("send", "code:U+62fc", false, "KeyRules.ets's code: takes upper-case hex alone"),
+            ("swipe-up", "sym:space", false, "a swipe up types text, not the engine's keys"),
+            ("swipe-up", "lang", false, "nor does it run a command"),
+            ("long-press", "a", false, "a long press is the keyboard's own, never a layout's"),
+            ("double-tap", "caps", false, "a double tap locks caps or does nothing"),
+        ];
+        let wrong: Vec<_> = rows.iter().filter(|(g, a, yes, _)| acts(g, a) != *yes).collect();
+        assert!(wrong.is_empty(), "{wrong:?}");
+    }
+
+    // contract: KeyRules.ets's SYMS, KEYPAD, COMMANDS and typedBy's patterns are what the keyboard does; `acts` copies
+    // them, so a key the keyboard learns or drops changes the page's 鸿蒙版还不支持 with it
+    #[test]
+    fn the_rules_copied_are_key_rules_own() {
+        let ets = format!("{}/../../../harmony/entry/src/main/ets/ime/KeyRules.ets", env!("CARGO_MANIFEST_DIR"));
+        let ets = fs::read_to_string(ets).unwrap();
+        let quoted = |name: &str| -> Vec<String> {
+            let at = ets.find(&format!("const {name}:")).unwrap();
+            let end = at + ets[at..].find(';').unwrap();
+            ets[at..end].split('\'').skip(1).step_by(2).map(String::from).collect()
+        };
+        // a Map's [key, value] pairs: the keys alone
+        let keys = |name: &str| -> Vec<String> { quoted(name).into_iter().step_by(2).collect() };
+        assert_eq!(keys("SYMS"), SYMS);
+        assert_eq!(keys("KEYPAD"), KEYPAD);
+        assert_eq!(quoted("COMMANDS"), COMMANDS);
+        for pattern in [
+            r"/^code:U\+([0-9A-F]{4,6})$/",
+            r"/^(keypad|sym):(\d)$/",
+            "case 'double-tap': return action === 'caps:lock';",
+        ] {
+            assert!(ets.contains(pattern), "{pattern}");
+        }
+    }
+}

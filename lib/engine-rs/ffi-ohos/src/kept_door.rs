@@ -4,9 +4,12 @@
 use crate::backup::BackupFavorite;
 use crate::ohos::{Engine, KeyReply, failed};
 use napi_derive_ohos::napi;
-use napi_ohos::Result;
-use napi_ohos::bindgen_prelude::{Uint8Array, Utf16String};
+use napi_ohos::bindgen_prelude::{AsyncTask, Uint8Array, Utf16String};
+use napi_ohos::{Env, Result, Task};
 use std::io;
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, PoisonError, RwLock};
 use youmo_board::clipboard_pages as pages;
 use youmo_host::quickphrase_book::files;
 use youmo_kept::clips::{self, Clip, ClipCard, ClipUndo, UnfavoredClip};
@@ -128,7 +131,7 @@ impl Engine {
     /// The readings a search matches by; none, and Latin letters still match.
     #[napi(catch_unwind)]
     pub fn clip_search(&self) -> ClipSearch {
-        ClipSearch(panel::ClipSearch::of(Some(&self.typist)))
+        ClipSearch::of(panel::ClipSearch::of(Some(&self.typist)))
     }
 }
 
@@ -141,7 +144,7 @@ pub fn plain_clip_pieces(text: Utf16String, most: u32) -> ClipPieces {
 /// [Engine::clip_search] with no engine: by letters, no pinyin.
 #[napi(catch_unwind)]
 pub fn plain_clip_search() -> ClipSearch {
-    ClipSearch(panel::ClipSearch::of(None))
+    ClipSearch::of(panel::ClipSearch::of(None))
 }
 
 #[napi]
@@ -190,27 +193,76 @@ pub struct ClipHit {
     pub favorite: bool,
 }
 
+// shared with the searches on libuv's threads: a begin waits for those running to end
+type Shared = Arc<RwLock<panel::ClipSearch>>;
+
+// the last find_later asked: one queued behind it is answered by none, not a scan ArkTS throws away
 #[napi]
-pub struct ClipSearch(panel::ClipSearch);
+pub struct ClipSearch(Shared, Arc<AtomicU64>);
+
+impl ClipSearch {
+    fn of(search: panel::ClipSearch) -> Self {
+        ClipSearch(Arc::new(RwLock::new(search)), Arc::new(AtomicU64::new(0)))
+    }
+}
+
+fn found(search: &Shared, typed: &str, before: u32, chars: u32) -> Vec<ClipHit> {
+    let hit = |h: panel::Hit| ClipHit {
+        id: h.id,
+        shown: String::from_utf16_lossy(&h.shown).into(),
+        start: h.at.start as u32,
+        end: h.at.end as u32,
+        favorite: h.favorite,
+    };
+    let search = search.read().unwrap_or_else(PoisonError::into_inner);
+    search.find(typed, before as usize, chars as usize).into_iter().map(hit).collect()
+}
 
 #[napi]
 impl ClipSearch {
     /// The clips as they are now, those of the page it is opened on first; 最近 only while the history is on.
     #[napi(catch_unwind)]
     pub fn begin(&mut self, clips: &Clips, favorites: bool, listening: bool) -> Result<()> {
-        told(self.0.begin(&clips.0, favorites, listening))
+        told(self.0.write().unwrap_or_else(PoisonError::into_inner).begin(&clips.0, favorites, listening))
     }
 
     #[napi(catch_unwind)]
     pub fn find(&self, typed: String, before: u32, chars: u32) -> Vec<ClipHit> {
-        let hit = |h: panel::Hit| ClipHit {
-            id: h.id,
-            shown: String::from_utf16_lossy(&h.shown).into(),
-            start: h.at.start as u32,
-            end: h.at.end as u32,
-            favorite: h.favorite,
-        };
-        self.0.find(&typed, before as usize, chars as usize).into_iter().map(hit).collect()
+        found(&self.0, &typed, before, chars)
+    }
+
+    /// [find] on libuv's thread: a history with no limit is searched off the UI thread, as Android and iOS do.
+    #[napi(catch_unwind)]
+    pub fn find_later(&self, typed: String, before: u32, chars: u32) -> AsyncTask<ClipFinding> {
+        let (last, n) = (self.1.clone(), self.1.fetch_add(1, Ordering::Relaxed) + 1);
+        AsyncTask::new(ClipFinding { search: self.0.clone(), last, n, typed, before, chars })
+    }
+}
+
+pub struct ClipFinding {
+    search: Shared,
+    last: Arc<AtomicU64>,
+    n: u64,
+    typed: String,
+    before: u32,
+    chars: u32,
+}
+
+impl Task for ClipFinding {
+    type Output = Vec<ClipHit>;
+    type JsValue = Vec<ClipHit>;
+
+    fn compute(&mut self) -> Result<Vec<ClipHit>> {
+        if self.last.load(Ordering::Relaxed) != self.n {
+            return Ok(Vec::new());
+        }
+        // a panic here would end the app: on libuv's thread nothing catches it
+        catch_unwind(AssertUnwindSafe(|| found(&self.search, &self.typed, self.before, self.chars)))
+            .map_err(|_| failed("the clipboard search panicked".into()))
+    }
+
+    fn resolve(&mut self, _env: Env, hits: Vec<ClipHit>) -> Result<Vec<ClipHit>> {
+        Ok(hits)
     }
 }
 

@@ -699,3 +699,16 @@ fn a_cancel_ends_the_hold_of_a_swipe() {
     }
     assert!(b.trail > 0);
 }
+
+#[test]
+fn a_key_whose_first_changes_gets_a_new_slot_and_swipe() {
+    let mut t = Touches::new(2.5, &DONE);
+    // no shortcut: `first` alone decides whether the key swipes, and the swipe is made with its slot
+    let own = |first| KeySpec { shortcut: None, first, ..key("a", 0) };
+    let swipes = |t: &Touches, n: u32| t.slots.iter().find(|s| s.number == n).unwrap().swipe.own_swipe;
+    assert_eq!(t.keys(vec![own(false), key("shift", 1)]), [1, 2]);
+    assert!(!swipes(&t, 1));
+    assert_eq!(t.keys(vec![own(true), key("shift", 1)]), [3, 2], "the unchanged key keeps its number");
+    assert!(swipes(&t, 3));
+    assert_eq!(t.keys(vec![own(true), key("shift", 1)]), [3, 2], "the same again: kept");
+}

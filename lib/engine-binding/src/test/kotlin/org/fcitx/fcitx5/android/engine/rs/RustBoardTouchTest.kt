@@ -236,6 +236,20 @@ class RustBoardTouchTest {
         assertTrue("$due menus", due > 100)
     }
 
+    // where the library did not load the column scrolls and clicks, and a second finger is still no tap: else two pick an item
+    @Test
+    fun aScrollColumnWithoutTheLibraryTakesASecondFingerAsNoTap() {
+        TouchLibrary.answerInTests = { false }
+        try {
+            val rust = RustScrollTouch<String>(16)
+            rust.down(0, 4f, 0f, 0, 0, "a", 300)
+            assertTrue(rust.live)
+            assertTrue(rust.crowded(0))
+        } finally {
+            TouchLibrary.answerInTests = null
+        }
+    }
+
     private companion object {
         const val SEEDS = 600
     }

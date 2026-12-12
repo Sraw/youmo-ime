@@ -698,7 +698,10 @@ pub fn pet_hit(sheets: Vec<PetAlpha>, box_px: i32, cell: i32, stands: bool) -> V
     let alphas: Vec<Box<dyn Fn(i32, i32) -> u8 + '_>> = sheets
         .iter()
         .map(|a| -> Box<dyn Fn(i32, i32) -> u8 + '_> {
-            Box::new(move |x, y| a.alpha.get((y * a.width + x) as usize).copied().unwrap_or(0))
+            Box::new(move |x, y| {
+                let at = i64::from(y) * i64::from(a.width) + i64::from(x);
+                usize::try_from(at).ok().and_then(|at| a.alpha.get(at)).copied().unwrap_or(0)
+            })
         })
         .collect();
     let pixels: Vec<Pixels> = sheets
@@ -959,5 +962,10 @@ mod tests {
             pet_hit(vec![PetAlpha { frame_w: 8, frame_h: 8, width: 8, height: 8, alpha: vec![] }], 32, 4, false)
                 .is_empty()
         );
+        // what Swift says is not trusted: a width past its alpha, or no cell, answers and does not panic
+        let wide = PetAlpha { frame_w: 8, frame_h: 8, width: i32::MAX, height: 2, alpha: vec![255; 64] };
+        assert!(pet_hit(vec![wide], 32, 4, false).is_empty());
+        let one = PetAlpha { frame_w: 8, frame_h: 8, width: 8, height: 8, alpha: vec![255; 64] };
+        assert!(!pet_hit(vec![one], 32, 0, false).is_empty());
     }
 }

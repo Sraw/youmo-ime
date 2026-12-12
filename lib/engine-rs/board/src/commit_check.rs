@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! Whether a commit went into the field, keeping what did not for the user to write again (ime-core's `CommitCheck`).
 //! A WebView that lost focus with the keyboard still up takes every write and does nothing, telling no one. So a
 //! commit has landed when the editor reports the cursor where it was to leave it; else at [CommitCheck::judge] the text

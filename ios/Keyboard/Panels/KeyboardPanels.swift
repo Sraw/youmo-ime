@@ -333,11 +333,13 @@ final class KeyboardPanels {
         DispatchQueue.global(qos: .utility).async {
             do {
                 let backups = try Backups(roots: .inGroup(dir), launch: nil)
-                try backups.dropUndo()
+                // the backups' lock is in the App Group: suspended holding it, the keyboard is killed
+                try ClipStore.change { try backups.dropUndo() }
                 guard !backups.keptAside().isEmpty else { return }
                 DispatchQueue.main.async { say("上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除", nil) }
             } catch {
                 Shared.log.error("a restore's undo not dropped: \(String(describing: error), privacy: .private)")
+                DispatchQueue.main.async { say("「备份与恢复」里的「撤销上次恢复」可能带回清掉的内容，先别用它", nil) }
             }
         }
     }
@@ -508,7 +510,8 @@ final class KeyboardPanels {
             let lines = Typing.shared.menu(index, text, paged: paged, learning: self.host.learning())
             let card = Typing.shared.card { try $0.card(index: Int32(index), text: text, paged: paged) }
             guard !lines.isEmpty || card != nil else { return }
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            // as a held key buzzes: by 按键时振动, Android's long click by the system's touch feedback
+            self.keys.touches.feedback.buzz(longPress: true)
             let m = CandidateMenu(text, lines, card: card, look: self.look, act: { [weak self] id in
                 self?.turn.run { self?.menuAct(id) }
             }, carded: { [weak self] tap in self?.carded(tap, index, text, paged: paged) },

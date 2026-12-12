@@ -116,11 +116,36 @@ pub fn with_engines_timed<R>(
     clock: Rc<Clock>,
     f: impl FnOnce(&mut Engines<'_>) -> R,
 ) -> R {
+    with_engines_on(data, blobs, merged, None, learn_clock, clock, f)
+}
+
+/// [with_engines] learning in [files], as an app's engine does.
+#[cfg(test)]
+pub(crate) fn with_engines_in<R>(
+    data: &PinyinData<'_>,
+    blobs: &dyn Blobs,
+    files: Arc<dyn UserFiles>,
+    f: impl FnOnce(&mut Engines<'_>) -> R,
+) -> R {
+    let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000), AtomicI32::new(8 * 3_600_000)));
+    with_engines_on(data, blobs, None, Some(files), learn_at, Clock::shared(), f)
+}
+
+// [with_engines_timed] learning in [files], None in memory
+fn with_engines_on<R>(
+    data: &PinyinData<'_>,
+    blobs: &dyn Blobs,
+    merged: Option<&dyn super::assets::MergedFiles>,
+    files: Option<Arc<dyn UserFiles>>,
+    learn_clock: Arc<dyn LearnClock>,
+    clock: Rc<Clock>,
+    f: impl FnOnce(&mut Engines<'_>) -> R,
+) -> R {
     read(data, blobs, |d| {
         let user_latin = UserLatin::default();
         let mut engines = Engines::new(
             d.assets(&user_latin, merged),
-            None,
+            files,
             None,
             learn_clock,
             clock,

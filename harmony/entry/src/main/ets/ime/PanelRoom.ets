@@ -57,6 +57,8 @@ export class PanelRoom {
   dockedKeys: number = 0;
   // the system's row and gesture bar at the screen's bottom, which the floating keyboard stays above
   system: number = 0;
+  // the hardware keyboard's window has the panel: no fit sizes it as the touch keyboard till it gives it back (forget)
+  held: boolean = false;
   // the floating keyboard sized again, as the bar's or the keys' heights may have changed
   refloat: () => void = () => {};
 
@@ -78,10 +80,13 @@ export class PanelRoom {
   async fit(panel: inputMethodEngine.Panel): Promise<void> {
     this.panel = panel;
     const turn = ++this.asked;
+    if (this.held) {
+      return;
+    }
     const screen = display.getDefaultDisplaySync();
     const system = await this.systemRow(panel, screen);
     const below = system.bottom;
-    if (turn !== this.asked) {
+    if (turn !== this.asked || this.held) {
       return;
     }
     this.density = screen.densityPixels;
