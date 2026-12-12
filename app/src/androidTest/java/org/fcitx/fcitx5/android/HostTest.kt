@@ -5,10 +5,12 @@
 package org.fcitx.fcitx5.android
 
 import android.os.SystemClock
+import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.core.CpuNative
 import org.fcitx.fcitx5.android.core.HostInstance
+import org.fcitx.fcitx5.android.core.HostSeam
 import org.fcitx.fcitx5.android.core.HostConfigDir
 import org.fcitx.fcitx5.android.core.KeyState
 import org.fcitx.fcitx5.android.core.NativeMatrixKernel
@@ -20,7 +22,6 @@ import org.fcitx.fcitx5.android.device.BigCorePin
 import org.fcitx.fcitx5.android.device.CpuFacts
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.rerank.MatrixKernel
-import org.fcitx.fcitx5.android.engine.rs.RustHostDoor
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.ConfigHome
@@ -37,13 +38,14 @@ import org.junit.Test
 import org.junit.rules.Timeout
 import timber.log.Timber
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
 class HostTest {
 
-    // without it a broken engine interaction hangs the whole run instead of failing it
+    // without it a broken engine interaction hangs the whole run instead of failing it; past engine-phrases' 30 s idle
     @get:Rule
-    val timeout: Timeout = Timeout.seconds(30)
+    val timeout: Timeout = Timeout.seconds(60)
 
     private companion object {
 
@@ -59,8 +61,8 @@ class HostTest {
         /** Stretches pinned to the test's big core. */
         val pins = AtomicInteger()
 
-        /** Those of [pins] a key sent through the Rust host made. */
-        val keyPins = AtomicInteger()
+        /** The Rust host's entries ([HostSeam.Rust]'s) that made one of [pins]. */
+        val seamPins: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
         fun allowed(status: File) = status.readLines().firstOrNull { it.startsWith("Cpus_allowed_list:") }?.substringAfter(':')?.trim()
 
@@ -78,7 +80,7 @@ class HostTest {
                 override fun set(mask: Long) = native.affinitySet(mask).also {
                     if (mask == big && it == 0L) {
                         pins.incrementAndGet()
-                        if (Thread.currentThread().stackTrace.any { f -> f.methodName == "sendKey" && f.className == RustHostDoor::class.java.name }) keyPins.incrementAndGet()
+                        Thread.currentThread().stackTrace.firstOrNull { f -> f.className == HostSeam.Rust::class.java.name }?.let { seamPins += it.methodName }
                     }
                 }
             }
@@ -208,7 +210,8 @@ class HostTest {
         Assume.assumeTrue("no native library or no core to pin to", big != null)
         fcitx.setEnabledIme(arrayOf(InputMethodCatalog.PINYIN))
         pins.set(0)
-        keyPins.set(0)
+        seamPins.clear()
+        harness.deleteAPhraseFromTheCandidateMenu(fcitxData(), seamPins)
         // as the service tells it: the field's text at focus, then again after the sentence's commit
         fcitx.engineContext("今天天气很好", learning = false)
         sendString("nihaoshijie")
@@ -216,9 +219,10 @@ class HostTest {
         val sentence = fcitx.getCandidates(0, 1).firstOrNull()?.text
         Assert.assertNotNull("a sentence for nihaoshijie", sentence)
         // the keys decode on the big cores as 0.7.1's Kotlin engine did, not only the context and what it queues
-        Assert.assertTrue("typing alone pinned no stretch", keyPins.get() > 0)
+        Assert.assertTrue("typing alone pinned no stretch: $seamPins", "sendKey" in seamPins)
         fcitx.select(0)
         Assert.assertEquals(sentence, receiveFirstCommitString()?.text)
+        Assert.assertTrue("the pick pinned no stretch: $seamPins", "select" in seamPins)
         fcitx.engineContext("今天天气很好$sentence", learning = false)
         awaitQuiet()
         fcitx.reset()
@@ -795,5 +799,39 @@ class HostTest {
         Assert.assertEquals('中'.code, receiveFirst<HostEvent.Key>()?.unicode)
         fcitx.reset()
     }
-
 }
+
+private const val PIN_PHRASE = "钉核短语"
+
+/** A phrase deleted from the candidate menu is saved on engine-phrases, made again within that pinned stretch once idled out. */
+private suspend fun TestHost.deleteAPhraseFromTheCandidateMenu(data: File, seamPins: Set<String>) {
+    val file = File(data, "pinyin/customphrase")
+    val had = file.takeIf { it.isFile }?.readBytes()
+    fun phraseThread() = File("/proc/self/task").listFiles().orEmpty().any { runCatching { File(it, "comm").readText().trim() }.getOrNull() == "engine-phrases" }
+    try {
+        file.parentFile!!.mkdirs()
+        file.writeText("zzdingh,1=$PIN_PHRASE\n")
+        fcitx.reloadEngine()
+        // reading the phrases made it, unpinned: only one made by the deletion tells
+        val deadline = SystemClock.uptimeMillis() + 40_000
+        while (phraseThread() && SystemClock.uptimeMillis() < deadline) delay(200)
+        Assume.assumeFalse("engine-phrases did not idle out", phraseThread())
+        "zzdingh".forEach { fcitx.sendKey(it); delay(50) }
+        awaitQuiet()
+        val index = fcitx.getCandidates(0, 16).map { it.text }.indexOf(PIN_PHRASE)
+        Assert.assertTrue("$PIN_PHRASE among the candidates", index >= 0)
+        val delete = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.host_offer_delete_phrase)
+        val actions = fcitx.getCandidateActions(index)
+        val action = checkNotNull(actions.firstOrNull { it.text == delete }) { "no $delete among ${actions.map { it.text }}" }
+        fcitx.triggerCandidateAction(index, action.id, PIN_PHRASE)
+        awaitQuiet()
+        Assert.assertTrue("the deletion pinned no stretch: $seamPins", "triggerCandidateAction" in seamPins)
+        Assert.assertTrue("engine-phrases made by the deletion", phraseThread())
+        fcitx.reset()
+        awaitQuiet()
+    } finally {
+        if (had != null) file.writeBytes(had) else file.delete()
+        fcitx.reloadEngine()
+    }
+}
+

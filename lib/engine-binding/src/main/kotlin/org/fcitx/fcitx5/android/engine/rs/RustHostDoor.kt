@@ -70,9 +70,11 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
 
     /**
      * An entry that may decode or commit (a key, a pick, the cursor moved), pinned as Kotlin's engine pins its decode.
-     * Not the rest: a pinned stretch must start no thread, and settings or modules sent may start one.
+     * Not the rest: settings or modules sent may start a long-lived thread, which would inherit the mask. Two are started
+     * within: Unicode's index at its first use (a key may open it), which ends with its one job; `engine-phrases`, which
+     * puts itself back on every core ([org.fcitx.fcitx5.android.device.CorePin.unpin]).
      */
-    fun type(entry: RustHost.(Time) -> RsHostOut): HostOut = out(engines.pinned { host.entry(engines.time()) })
+    fun enterPinned(entry: RustHost.(Time) -> RsHostOut): HostOut = out(engines.pinned { host.entry(engines.time()) })
 
     /** A question; one that may call the engine takes the time. */
     fun <R> ask(question: RustHost.(Time) -> R): R = host.question(engines.time())
@@ -81,10 +83,12 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
     private var jni: Long? = engines.jniDoor?.let { host.uniffiCloneHandle() }
 
     fun sendKey(sym: Int, states: Int, up: Boolean, virtual: Boolean, timestamp: Int, payload: RsAction? = null): HostOut {
-        val door = engines.jniDoor ?: return type { sendKey(it, sym, states, up, virtual, timestamp, payload) }
+        // a release decodes nothing: not worth the two affinity calls
+        val pin: (() -> RsHostOut) -> RsHostOut = if (up) { send -> send() } else engines::pinned
+        val door = engines.jniDoor ?: return out(pin { host.sendKey(engines.time(), sym, states, up, virtual, timestamp, payload) })
         // closed as UniFFI's door says it, which the seam answers as empty rather than throwing at the host's callers
         val h = jni ?: throw EngineException.Closed()
-        return out(engines.pinned { door.hostSendKey(h, engines.time(), sym, states, up, virtual, timestamp, payload) })
+        return out(pin { door.hostSendKey(h, engines.time(), sym, states, up, virtual, timestamp, payload) })
     }
 
     fun sendKey(sym: Int, states: Int, up: Boolean, virtual: Boolean, timestamp: Int, payload: Action?) =
@@ -107,7 +111,7 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
     /** What was typed, dropped, to be typed again on [keyboard] by [retype]. */
     fun clearTyped(keyboard: String?): Pair<RsRetyping?, HostOut> = host.clearTyped(engines.time(), keyboard).let { it.typing to out(it.out) }
 
-    fun retype(typing: RsRetyping, keyboard: String?) = type { retype(it, typing, keyboard) }
+    fun retype(typing: RsRetyping, keyboard: String?) = enterPinned { retype(it, typing, keyboard) }
 
     fun conf(path: String, old: String?): String? = host.conf(path, old)
 

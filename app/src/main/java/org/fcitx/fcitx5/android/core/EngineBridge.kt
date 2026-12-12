@@ -428,9 +428,13 @@ class EngineBridge {
         }
     }
 
-    // one at a time, in order, off the fcitx thread; the thread ends when idle since a JVM test makes many bridges and closes none
-    private val phraseSaves = ThreadPoolExecutor(1, 1, IDLE_SECONDS, TimeUnit.SECONDS, LinkedBlockingQueue()) {
-        Thread(it, "engine-phrases")
+    // one at a time, in order, off the fcitx thread; the thread ends when idle since a JVM test makes many bridges and closes none.
+    // Made again at a deletion from the candidate menu, a pinned stretch, whose mask it would inherit till it idles out
+    private val phraseSaves = ThreadPoolExecutor(1, 1, IDLE_SECONDS, TimeUnit.SECONDS, LinkedBlockingQueue()) { work ->
+        Thread({
+            ThisDevice.kernel.pin.unpin()
+            work.run()
+        }, "engine-phrases")
     }.apply { allowCoreThreadTimeOut(true) }
 
     /** Saved on [saves] only if [read] (else [refused] says why); the last saved base is that thread's. */

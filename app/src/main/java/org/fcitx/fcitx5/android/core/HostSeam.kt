@@ -149,10 +149,10 @@ internal interface HostSeam {
         override fun sendKey(sym: Int, states: Int, up: Boolean, virtual: Boolean, timestamp: Int, payload: Action?) =
             entry { door.sendKey(sym, states, up, virtual, timestamp, payload) }
         override fun commitCode() {
-            entry { door.type { commitCode(it) } }
+            entry { door.enterPinned { commitCode(it) } }
         }
         override fun syncOwnKeys(bridge: EngineBridge, own: List<String>?) = guard(Unit) { bridge.syncOwnKeys(own) { told(door.setOwnKeys(it)) } }
-        override fun select(index: Int, text: String?) = entry { door.type { select(it, index, text.orEmpty()) } }
+        override fun select(index: Int, text: String?) = entry { door.enterPinned { select(it, index, text.orEmpty()) } }
         override fun isEmpty() = guard(true) { door.isEmpty() }
         override fun reset(drop: Boolean) {
             entry { door.enter { reset(it, drop) } }
@@ -172,7 +172,7 @@ internal interface HostSeam {
             return entry { door.retype(kept, keyboard?.toString()) }
         }
         override fun moveCursor(position: Int) {
-            entry { door.type { moveCursor(it, position) } }
+            entry { door.enterPinned { moveCursor(it, position) } }
         }
         override fun enabled(): List<String> =
             guard(emptyList()) { Profile.load(door.profile(), KotlinHost.available, defaultGroup).currentGroup().inputMethods }
@@ -221,17 +221,18 @@ internal interface HostSeam {
         override fun candidates(offset: Int, limit: Int) = guard(emptyList()) { door.candidates(offset, limit) }
         override fun candidateActions(index: Int) = guard(emptyList()) { door.candidateActions(index) }
         override fun triggerCandidateAction(index: Int, id: Int, text: String) {
-            entry { door.type { triggerCandidateAction(it, index, id, text) } }
+            entry { door.enterPinned { triggerCandidateAction(it, index, id, text) } }
         }
         override fun setCandidatePagingMode(mode: Int) {
             entry { door.enter { setCandidatePagingMode(it, mode) } }
         }
         override fun offsetCandidatePage(delta: Int) {
-            entry { door.type { offsetCandidatePage(it, delta) } }
+            entry { door.enterPinned { offsetCandidatePage(it, delta) } }
         }
-        override fun actOnCandidate(index: Int, id: Int, text: String) = entry { door.type { actOnCandidate(it, index, id, text) } }
+        override fun actOnCandidate(index: Int, id: Int, text: String) = entry { door.enterPinned { actOnCandidate(it, index, id, text) } }
         override fun shownText(text: String) = guard(text) { door.shownText(text) }
         override fun configure(options: EngineOptions) {
+            // unpinned though a reading shown on or off decodes again: settings sent may start the engine-model thread
             entry { door.configure(options.text()) }
         }
         override fun punctuationKeys() = guard(emptyMap()) { door.punctuationKeys() }

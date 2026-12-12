@@ -42,6 +42,18 @@ class BigCorePinTest {
         assertEquals(4, affinity.calls.size)
     }
 
+    // a thread made within a stretch inherits the big cores: it asks for every core at its start
+    @Test
+    fun unpinPutsTheThreadOnEveryCoreAndDoesNothingWithNoBigCores() {
+        val affinity = FakeAffinity(mask = 0xf0)
+        pin(affinity).unpin()
+        assertEquals(listOf("set ff"), affinity.calls)
+        assertEquals(0xffL, affinity.mask)
+        val alike = FakeAffinity(mask = 0xf0)
+        pin(alike, bigMask = 0).unpin()
+        assertEquals(emptyList<String>(), alike.calls)
+    }
+
     // a mask read back lacks the cores core_ctl isolated then (the 6T's 4 and 6): restored, it shrank the thread for good
     @Test
     fun aThreadLeftWithoutSomeCoresGetsThemAllBack() {
