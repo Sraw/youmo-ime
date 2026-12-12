@@ -44,6 +44,15 @@ std::vector<char> ReadFile(NativeResourceManager *mgr,
                            const std::string &filename);
 #endif
 
+// youmo: a model the caller has read (HarmonyOS's rawfile), handed over as an
+// asset manager hands one: the VAD's template constructors take it as theirs
+struct ModelBytes {
+  const char *data;
+  size_t size;
+};
+
+std::vector<char> ReadFile(ModelBytes *bytes, const std::string &filename);
+
 std::string ResolveAbsolutePath(const std::string &path);
 
 std::ifstream OpenInputFile(const std::string &filename,

@@ -82,6 +82,11 @@ std::vector<char> ReadFile(const std::string &filename) {
   return buffer;
 }
 
+// youmo
+std::vector<char> ReadFile(ModelBytes *bytes, const std::string & /*filename*/) {
+  return std::vector<char>(bytes->data, bytes->data + bytes->size);
+}
+
 #if __ANDROID_API__ >= 9
 std::vector<char> ReadFile(AAssetManager *mgr, const std::string &filename) {
   if (!filename.empty() && filename[0] == '/') {
