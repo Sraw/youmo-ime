@@ -162,7 +162,6 @@ sherpa-onnx/csrc/slice-test.cc
 sherpa-onnx/csrc/speaker-embedding-manager-test.cc
 sherpa-onnx/csrc/stack-test.cc
 sherpa-onnx/csrc/tee-stream.h
-sherpa-onnx/csrc/text-utils-test.cc
 sherpa-onnx/csrc/text2token-test.cc
 sherpa-onnx/csrc/transpose-test.cc
 sherpa-onnx/csrc/unbind-test.cc
