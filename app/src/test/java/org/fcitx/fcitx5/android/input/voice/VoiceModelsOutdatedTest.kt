@@ -8,6 +8,7 @@ import android.content.ComponentCallbacks2
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackManifest
+import org.fcitx.fcitx5.android.pack.PackRequirement
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.manifest
 import org.junit.Assert.assertEquals
@@ -74,6 +75,45 @@ class VoiceModelsOutdatedTest {
         assertEquals(old, got.first)
         assertEquals(4, got.second.manifest?.version)
         assertEquals(2, reads)
+    }
+
+    // each read a new object, as the Rust shelf's; the import lands right after the first directory read
+    @Test
+    fun aShelfMakingANewStatusEachReadStillTellsAnImportBetweenTheReads() {
+        fun manifest(version: Int) = PackManifest(PackKind.VOICE, version, 1, listOf(PackManifest.Entry("asr/model.ort", 1, "ab")))
+        fun row(why: String, before: () -> PackStatus, after: () -> PackStatus, dirAfter: File?, want: Pair<File?, Int?>) =
+            why to {
+                var reads = 0
+                var dirReads = 0
+                val got = onePack({
+                    check(++reads < 10) { "still reading" }
+                    if (dirReads == 0) before() else after()
+                }) { if (++dirReads == 1) old else dirAfter }
+                assertEquals(why, want, got.first to got.second.manifest?.version)
+                assertEquals(why, after()::class, got.second::class)
+            }
+        assertRows(
+            row("the same pack imported again into a new directory: the new directory", { PackStatus.Ready(manifest(4)) }, { PackStatus.Ready(manifest(4)) }, new, new to 4),
+            row("another version of the same kind: its directory and status", { PackStatus.Ready(manifest(3)) }, { PackStatus.Ready(manifest(4)) }, new, new to 4),
+        )
+        // outdated or broken: no directory, as both shelves keep none but a ready pack's
+        for (fresh in listOf({ PackStatus.NeedsUpdate(manifest(2), PackRequirement(3..3, emptyMap())) }, { PackStatus.Damaged(manifest(4)) })) {
+            var reads = 0
+            val got = onePack({ reads++; fresh() }) { null }
+            assertEquals(null, got.first)
+            assertEquals(fresh()::class, got.second::class)
+            assertEquals("read once", 2, reads)
+        }
+    }
+
+    // a shelf that never gives the same status twice: no voice, as without a pack, not a keyboard hung on the lock
+    @Test
+    fun aStatusThatNeverSettlesEndsAsNoPackWithinTheCap() {
+        var reads = 0
+        val got = onePack({ PackStatus.Ready(PackManifest(PackKind.VOICE, ++reads, 1, emptyList())) }) { old }
+        assertEquals(null, got.first)
+        assertEquals(PackStatus.Missing, got.second)
+        assertEquals(2 * ONE_PACK_TRIES, reads)
     }
 
     @Test
