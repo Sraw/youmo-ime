@@ -105,3 +105,92 @@ fn a_sentence_in_a_cars_rumble_is_cut_once_high_passed() {
     assert!(blocks("car-only raw").is_empty());
     assert!(blocks("car-only highpass").is_empty());
 }
+
+mod polish {
+    use super::fixture;
+    use youmo_voice::jtext::{from_code_points, lossy, u16s};
+    use youmo_voice::polish::{Labels, Tagger, VoicePolishStream, VoicePolishTags, norm};
+
+    fn golden() -> Vec<Vec<String>> {
+        std::fs::read_to_string(fixture("polish-golden.tsv"))
+            .unwrap()
+            .lines()
+            .filter(|l| !l.is_empty())
+            .map(|l| l.split('\t').map(String::from).collect())
+            .collect()
+    }
+
+    fn tags(g: &[Vec<String>]) -> VoicePolishTags {
+        let row = |k: &str| g.iter().find(|r| r[0] == k).unwrap()[1..].iter().map(String::as_str).collect::<Vec<_>>();
+        VoicePolishTags::new(&row("ops"), &row("afters"), &["none"])
+    }
+
+    fn indices(s: &str) -> Vec<i32> {
+        if s.is_empty() { Vec::new() } else { s.split(' ').map(|i| i.parse().unwrap()).collect() }
+    }
+
+    fn cps(s: &str) -> Vec<u32> {
+        s.chars().map(|c| c as u32).collect()
+    }
+
+    // polish_golden.py's fake(): labels from the character, where it is in the window and the window's length
+    struct Fake {
+        ops: usize,
+        afters: usize,
+    }
+
+    impl Tagger for Fake {
+        fn labels(&mut self, w: &[u32]) -> Option<Labels> {
+            let reps = (self.ops - 2) as u32;
+            let n = w.len() as u32;
+            let op = (0..w.len())
+                .map(|i| {
+                    let r = (w[i] * 31 + i as u32 * 7 + n * 3) % 11;
+                    if r < 7 {
+                        0
+                    } else if r == 7 {
+                        1
+                    } else {
+                        (2 + w[i] % reps) as i32
+                    }
+                })
+                .collect();
+            let after = (0..w.len())
+                .map(|i| {
+                    let r = (w[i] * 17 + i as u32 * 5 + n) % 9;
+                    if r < 6 { 0 } else { (1 + (w[i] + i as u32) % (self.afters as u32 - 1)) as i32 }
+                })
+                .collect();
+            Some(Labels { op, after, num: vec![0; w.len()] })
+        }
+    }
+
+    #[test]
+    fn norms_applies_and_freezes_as_python() {
+        let g = golden();
+        let tags = tags(&g);
+        for c in g.iter().filter(|r| r[0] == "norm") {
+            assert_eq!(lossy(&from_code_points(&norm(&u16s(&c[1])))), c[2], "{}", c[1]);
+        }
+        for c in g.iter().filter(|r| r[0] == "apply") {
+            let got = tags.apply(&cps(&c[1]), &indices(&c[2]), &indices(&c[3]), None, None, None, None, false);
+            assert_eq!(lossy(&got), c[4], "{}", c[1]);
+        }
+        let mut fake = Fake { ops: tags.ops.len(), afters: tags.afters.len() };
+        let streams: Vec<_> = g.iter().filter(|r| r[0] == "stream").collect();
+        assert!(!streams.is_empty());
+        for c in streams {
+            let text = cps(&c[1]);
+            let step: usize = c[2].parse().unwrap();
+            let mut stream =
+                VoicePolishStream::with_window(tags.clone(), c[3].parse().unwrap(), c[4].parse().unwrap(), false, true);
+            let mut p = step;
+            while p < text.len() {
+                stream.update(&from_code_points(&text[..p]), &[], &mut fake).unwrap();
+                p += step;
+            }
+            let got = stream.finish(&u16s(&c[1]), &[], &mut fake).unwrap();
+            assert_eq!(lossy(&got), c[5], "{} step {step}", c[1]);
+        }
+    }
+}

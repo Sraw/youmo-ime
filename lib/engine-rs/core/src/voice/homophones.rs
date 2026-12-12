@@ -78,11 +78,11 @@ impl Span {
         &self.run[self.start..self.end]
     }
 
-    fn from(&self) -> usize {
+    pub fn from(&self) -> usize {
         self.at + self.start
     }
 
-    fn to(&self) -> usize {
+    pub fn to(&self) -> usize {
         self.at + self.end
     }
 

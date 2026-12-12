@@ -8,20 +8,12 @@ use crate::jtext::{
     Text, among, is_ws, letter_or_digit, region_matches, starts_with, take, trim, trim_end, trim_end_by, trim_start_by,
 };
 use crate::marks::{self, restored};
+use crate::polish::{Tagger, VoicePolishStream};
 use crate::text;
 
 const MARKS: &str = marks::JOINING;
 const ASCII_ENDS: &str = ",.?!;:";
 pub const ENDS: &str = marks::LIVE_ENDS;
-
-/// The polish as the live text asks it (`VoicePolishStream`): none if the tagger did not load.
-pub trait LivePolish {
-    /// The polished part and the rest not yet polished.
-    fn update(&mut self, raw: &[u16], ends: &[i32]) -> (Text, Text);
-    fn finish(&mut self, raw: &[u16], ends: &[i32]) -> Text;
-    /// What of [raw] stays polished whatever follows.
-    fn frozen_prefix(&mut self, raw: &[u16]) -> Text;
-}
 
 /// Where the talk was when a [Heard] was made; a restart leaves out that much, not what came after.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -51,8 +43,11 @@ impl Heard {
     }
 }
 
+/// The polish's model is the caller's [Tagger]: none from it, the call answers none, and the live text is to be put
+/// back as it was before the call (it is [Clone]) and the call made again once the labels came.
+#[derive(Clone, Debug)]
 pub struct VoiceLive {
-    pub polish: Option<Box<dyn LivePolish>>,
+    pub polish: Option<VoicePolishStream>,
     said: Text,
     hearing: Text,
     // the last closed ended where FunTalk holds the rest for a seam: what follows is said anew
@@ -81,7 +76,7 @@ fn is_ascii_word(c: u16) -> bool {
 }
 
 impl VoiceLive {
-    pub fn new(polish: Option<Box<dyn LivePolish>>) -> Self {
+    pub fn new(polish: Option<VoicePolishStream>) -> Self {
         VoiceLive {
             polish,
             said: Text::new(),
@@ -145,14 +140,14 @@ impl VoiceLive {
         join(&self.said, &self.hearing)
     }
 
-    pub fn heard(&mut self, raw: &[u16]) -> Heard {
+    pub fn heard(&mut self, raw: &[u16], tagger: &mut dyn Tagger) -> Option<Heard> {
         self.hearing_raw = trim(raw).to_vec();
         self.hearing = self.fresh(&self.hearing_raw.clone());
-        self.shown()
+        self.shown(tagger)
     }
 
     /// A segment of a sound only (「嗯。」) is left out. [held]: FunTalk holds what follows, so the end mark stays.
-    pub fn closed(&mut self, raw: &[u16], held: bool) -> Heard {
+    pub fn closed(&mut self, raw: &[u16], held: bool, tagger: &mut dyn Tagger) -> Option<Heard> {
         self.hearing.clear();
         self.hearing_raw.clear();
         let text = self.fresh(trim(raw));
@@ -166,30 +161,32 @@ impl VoiceLive {
         }
         // a held tail closed as a noise: the end before it is the said end again, not followed by more
         self.held_after = kept && held;
-        self.shown()
+        self.shown(tagger)
     }
 
     /// Before clean.
-    pub fn finished(&mut self) -> Text {
+    pub fn finished(&mut self, tagger: &mut dyn Tagger) -> Option<Text> {
         let marked = self.marked();
         match self.polish.as_mut() {
-            Some(p) => p.finish(&marked, &self.ends),
-            None => restored(&marked),
+            Some(p) => p.finish(&marked, &self.ends, tagger),
+            None => Some(restored(&marked)),
         }
     }
 
-    /// None if nothing worth typing.
-    pub fn finish(&mut self) -> Option<Text> {
-        text::clean(&self.finished())
+    /// The outer none: the tagger's labels are not here yet; the inner: nothing worth typing.
+    pub fn finish(&mut self, tagger: &mut dyn Tagger) -> Option<Option<Text>> {
+        Some(text::clean(&self.finished(tagger)?))
     }
 
-    fn shown(&mut self) -> Heard {
+    fn shown(&mut self, tagger: &mut dyn Tagger) -> Option<Heard> {
         let text = self.marked();
         // the closed segments but their end marks (the next may bring its own); the one being said may change anywhere
         let stable = trim_end_by(&self.said, is_mark_or_ws).to_vec();
-        let shown = self.polish.as_mut().map(|p| p.update(&text, &self.ends));
-        let whole = match shown {
-            Some((polished, rest)) => [polished, rest].concat(),
+        let whole = match self.polish.as_mut() {
+            Some(p) => {
+                let (polished, rest) = p.update(&text, &self.ends, tagger)?;
+                [polished, rest].concat()
+            }
             None => restored(&text),
         };
         // after a held end the mark is followed by what is said next, settled once a character of it is
@@ -199,12 +196,12 @@ impl VoiceLive {
             None => stable,
             Some(n) => [trim_end(&self.said), &n[..]].concat(),
         };
-        let fixed = match self.polish.as_mut() {
+        let fixed = match self.polish.as_ref() {
             Some(p) => p.frozen_prefix(&up_to),
             None => restored(&up_to),
         };
         let settled = settled(&whole, &fixed);
-        Heard::new(whole, settled, false, self.utterance, Some(self.mark()))
+        Some(Heard::new(whole, settled, false, self.utterance, Some(self.mark())))
     }
 }
 

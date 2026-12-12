@@ -73,3 +73,47 @@ pub fn bits32(v: f32) -> u32 {
 pub fn bits64(v: f64) -> u64 {
     if v.is_nan() { f64::NAN.to_bits() } else { v.to_bits() }
 }
+
+/// `Float.compare`: a NaN over everything, -0 under +0.
+pub fn compare32(a: f32, b: f32) -> std::cmp::Ordering {
+    use std::cmp::Ordering;
+    if a < b {
+        return Ordering::Less;
+    }
+    if a > b {
+        return Ordering::Greater;
+    }
+    let (x, y) = (bits32(a) as i32, bits32(b) as i32);
+    x.cmp(&y)
+}
+
+/// Kotlin's `maxBy` over [n] indices by a float: the first of the greatest.
+pub fn max_by_index(n: usize, value: impl Fn(usize) -> f32) -> usize {
+    let mut at = 0;
+    let mut max = value(0);
+    for i in 1..n {
+        let v = value(i);
+        if compare32(v, max).is_gt() {
+            at = i;
+            max = v;
+        }
+    }
+    at
+}
+
+/// `Arrays.binarySearch` on ints, as Java answers it on any array.
+pub fn binary_search(a: &[i32], key: i32) -> i32 {
+    let (mut low, mut high) = (0i32, a.len() as i32 - 1);
+    while low <= high {
+        let mid = ((low + high) as u32 >> 1) as i32;
+        let v = a[mid as usize];
+        if v < key {
+            low = mid + 1;
+        } else if v > key {
+            high = mid - 1;
+        } else {
+            return mid;
+        }
+    }
+    -(low + 1)
+}
