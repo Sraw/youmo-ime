@@ -6,13 +6,19 @@
 //! read and no model is called here; the platform runs them and hands back what they said. Text is UTF-16 code units
 //! and every float is computed as the JVM computes it, so each part is held to the Kotlin one byte for byte.
 
+pub mod blocking;
 mod chars;
+pub mod choice;
+pub mod end;
 pub mod fdlibm;
 pub mod fun;
 pub mod jmath;
 pub mod jtext;
 pub mod live;
 pub mod marks;
+pub mod numbers;
+pub mod polish;
+pub mod post;
 pub mod quiet;
 pub mod segments;
 pub mod sound;
