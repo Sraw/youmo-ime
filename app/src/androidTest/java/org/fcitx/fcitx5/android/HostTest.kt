@@ -192,14 +192,24 @@ class HostTest {
         fcitx.reset()
     }
 
-    // a thread left on the big cores would keep them so for whatever it runs next (engine-phrases, host-config, ...)
+    // a thread left on the big cores would keep them so for whatever it runs next (engine-phrases, host-config, ...).
+    // The Rust host's keys reach the engine in native code, unpinned: what is pinned is the field's context the app
+    // tells, and the reading ahead and warming up queued after it (RustEngines.context, readAhead, warmUp)
     @Test
     fun noThreadKeepsTheBigCoresAfterASentence(): Unit = runBlocking {
         val big = bigCore
         Assume.assumeTrue("no native library or no core to pin to", big != null)
         fcitx.setEnabledIme(arrayOf(InputMethodCatalog.PINYIN))
         pins.set(0)
+        // as the service tells it: the field's text at focus, then again after the sentence's commit
+        fcitx.engineContext("今天天气很好", learning = false)
         sendString("nihaoshijie")
+        awaitQuiet()
+        val sentence = fcitx.getCandidates(0, 1).firstOrNull()?.text
+        Assert.assertNotNull("a sentence for nihaoshijie", sentence)
+        fcitx.select(0)
+        Assert.assertEquals(sentence, receiveFirstCommitString()?.text)
+        fcitx.engineContext("今天天气很好$sentence", learning = false)
         awaitQuiet()
         fcitx.reset()
         awaitQuiet()
@@ -208,12 +218,19 @@ class HostTest {
         val process = allowed(File("/proc/self/status")).orEmpty()
         Assume.assumeTrue("the process itself is on the pinned core alone", CpuFacts.cpuList(process) != pinned)
         // the pinned mask itself, not any mask unlike the process's: Android may put a single thread in another cpuset
-        val kept = File("/proc/self/task").listFiles().orEmpty().mapNotNull { task ->
+        fun kept() = File("/proc/self/task").listFiles().orEmpty().mapNotNull { task ->
             val mask = runCatching { allowed(File(task, "status")) }.getOrNull() ?: return@mapNotNull null
             val name = runCatching { File(task, "comm").readText().trim() }.getOrDefault(task.name)
             "$name=$mask".takeIf { CpuFacts.cpuList(mask) == pinned }
         }
-        Assert.assertEquals("threads left on the pinned core $big", emptyList<String>(), kept)
+        // a slice read ahead may still be running, pinned for its stretch: one left pinned stays so past any wait
+        val deadline = SystemClock.uptimeMillis() + 5_000
+        var left = kept()
+        while (left.isNotEmpty() && SystemClock.uptimeMillis() < deadline) {
+            delay(50)
+            left = kept()
+        }
+        Assert.assertEquals("threads left on the pinned core $big", emptyList<String>(), left)
     }
 
     /** The long press sends the letter past the BMP (Keyboard.letterKey), which fcitx must pass whole: m then 4 is mi, never ni. */

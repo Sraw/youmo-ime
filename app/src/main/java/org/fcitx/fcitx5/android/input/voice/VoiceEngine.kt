@@ -439,21 +439,24 @@ internal fun trimLetsGo(level: Int): Boolean =
         level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
 
 /**
- * The pack's [dir] and [status] of one moment: PackShelf replaces a pack's whole state at an import or a verify, a
- * status kept only with its directory, so the same status read on both sides of [dir] is that directory's.
+ * The pack's [dir] and [status] of one moment: an equal status (its class, [PackManifest.sameAs]) on both sides of a
+ * directory read twice. Not the same object: the Rust shelf makes a new status each read; and a generation's directory
+ * is never reused, so the pair is one import's. Unsettled past [tries], no pack: voice unavailable rather than a hang.
  */
-internal fun <D> onePack(status: () -> PackStatus, dir: () -> D): Pair<D, PackStatus> {
-    while (true) {
+internal fun <D : Any> onePack(status: () -> PackStatus, tries: Int = ONE_PACK_TRIES, dir: () -> D?): Pair<D?, PackStatus> {
+    repeat(tries) {
         val before = status()
         val read = dir()
-        // the same pack in the same state, not the same object: the Rust shelf makes a new status each read. The same pack
-        // imported again, or Missing on both sides of an import and a removal, is told by the directory read again
         val after = status()
         val manifest = before.manifest
-        val same = after.javaClass == before.javaClass && (manifest == null || after.manifest?.sameAs(manifest) == true)
+        val same = after::class == before::class && (manifest == null || after.manifest?.sameAs(manifest) == true)
         if (same && dir() == read) return read to before
     }
+    Timber.w("the voice pack's status unsettled after %d reads: taken as missing", tries)
+    return null to PackStatus.Missing
 }
+
+internal const val ONE_PACK_TRIES = 8
 
 internal fun modelsOutdated(users: Int, loadedDir: File?, loaded: Boolean, dir: File?): Boolean =
     users == 0 && loaded && loadedDir != dir
