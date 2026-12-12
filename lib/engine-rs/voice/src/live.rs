@@ -1,0 +1,296 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! What one talk shows and types as recognition streams (`VoiceLive`): the closed segments, then the one being said,
+//! joined, polished, then cleaned. Rules come after the tagger, which was trained on the recognizer's text.
+
+use crate::jtext::{
+    Text, among, is_ws, letter_or_digit, region_matches, starts_with, take, trim, trim_end, trim_end_by, trim_start_by,
+};
+use crate::marks::{self, restored};
+use crate::text;
+
+const MARKS: &str = marks::JOINING;
+const ASCII_ENDS: &str = ",.?!;:";
+pub const ENDS: &str = marks::LIVE_ENDS;
+
+/// The polish as the live text asks it (`VoicePolishStream`): none if the tagger did not load.
+pub trait LivePolish {
+    /// The polished part and the rest not yet polished.
+    fn update(&mut self, raw: &[u16], ends: &[i32]) -> (Text, Text);
+    fn finish(&mut self, raw: &[u16], ends: &[i32]) -> Text;
+    /// What of [raw] stays polished whatever follows.
+    fn frozen_prefix(&mut self, raw: &[u16]) -> Text;
+}
+
+/// Where the talk was when a [Heard] was made; a restart leaves out that much, not what came after.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Mark {
+    pub said: Text,
+    pub hearing: Text,
+    pub hearing_raw: Text,
+    pub closed: usize,
+}
+
+/// [whole]: the text before clean; [settled]: how many of its units stay whatever is said next.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Heard {
+    pub whole: Text,
+    pub settled: usize,
+    /// The polish failed and [whole] is the raw text.
+    pub fallback: bool,
+    pub utterance: i32,
+    pub up_to: Option<Mark>,
+    pub text: Text,
+}
+
+impl Heard {
+    pub fn new(whole: Text, settled: usize, fallback: bool, utterance: i32, up_to: Option<Mark>) -> Self {
+        let text = text::clean(&whole).unwrap_or_default();
+        Heard { whole, settled, fallback, utterance, up_to, text }
+    }
+}
+
+pub struct VoiceLive {
+    pub polish: Option<Box<dyn LivePolish>>,
+    said: Text,
+    hearing: Text,
+    // the last closed ended where FunTalk holds the rest for a seam: what follows is said anew
+    held_after: bool,
+    hearing_raw: Text,
+    closed_count: usize,
+    // where each closed segment ended in said, for the polish to tell a sentence said again from a stutter
+    ends: Vec<i32>,
+    closed_kept: Vec<bool>,
+    // what of the segment being said went with the last utterance: left out as it goes on
+    gone: Text,
+    /// Tells a [Heard] from before a restart apart.
+    pub utterance: i32,
+}
+
+fn is_mark(c: u16) -> bool {
+    among(c, MARKS)
+}
+
+fn is_mark_or_ws(c: u16) -> bool {
+    is_mark(c) || is_ws(c)
+}
+
+fn is_ascii_word(c: u16) -> bool {
+    c < 0x80 && letter_or_digit(c)
+}
+
+impl VoiceLive {
+    pub fn new(polish: Option<Box<dyn LivePolish>>) -> Self {
+        VoiceLive {
+            polish,
+            said: Text::new(),
+            hearing: Text::new(),
+            held_after: false,
+            hearing_raw: Text::new(),
+            closed_count: 0,
+            ends: Vec::new(),
+            closed_kept: Vec::new(),
+            gone: Text::new(),
+            utterance: 0,
+        }
+    }
+
+    pub fn mark(&self) -> Mark {
+        Mark {
+            said: self.said.clone(),
+            hearing: self.hearing.clone(),
+            hearing_raw: self.hearing_raw.clone(),
+            closed: self.closed_count,
+        }
+    }
+
+    /// What was said up to [up_to] was taken: what follows is a new utterance, nothing joined to it nor typed again.
+    pub fn restart(&mut self, to: i32, up_to: Option<&Mark>) {
+        if to <= self.utterance {
+            return;
+        }
+        self.utterance = to;
+        let Some(up_to) = up_to else { return };
+        // a later segment may have taken the mark that ended them (join)
+        let base = trim_end_by(&up_to.said, is_mark);
+        let mut rest: Text = if starts_with(&self.said, base) { self.said[base.len()..].to_vec() } else { Text::new() };
+        if self.closed_count > up_to.closed {
+            // the segment being said then has closed since: what follows it, if it went into said at all
+            if self.closed_kept[up_to.closed] {
+                rest = cut(&up_to.hearing, trim_start_by(&rest, is_mark_or_ws));
+            }
+        } else {
+            self.gone = up_to.hearing_raw.clone();
+            self.hearing = self.fresh(&self.hearing_raw.clone());
+        }
+        let was = self.said.len() as i32;
+        self.said = trim_start_by(&rest, is_mark_or_ws).to_vec();
+        let shift = was - self.said.len() as i32;
+        // what is left is said's end: the closed segments in it keep their ends
+        self.ends = self.ends.iter().map(|e| e - shift).filter(|&e| e > 0).collect();
+        self.held_after = false;
+    }
+
+    fn fresh(&self, text: &[u16]) -> Text {
+        if self.gone.is_empty() { text.to_vec() } else { cut(&self.gone, text) }
+    }
+
+    /// As typed with no polish: the seam, which only the polish reads, as Fun-ASR's 。 again.
+    pub fn raw(&self) -> Text {
+        restored(&self.marked())
+    }
+
+    fn marked(&self) -> Text {
+        join(&self.said, &self.hearing)
+    }
+
+    pub fn heard(&mut self, raw: &[u16]) -> Heard {
+        self.hearing_raw = trim(raw).to_vec();
+        self.hearing = self.fresh(&self.hearing_raw.clone());
+        self.shown()
+    }
+
+    /// A segment of a sound only (「嗯。」) is left out. [held]: FunTalk holds what follows, so the end mark stays.
+    pub fn closed(&mut self, raw: &[u16], held: bool) -> Heard {
+        self.hearing.clear();
+        self.hearing_raw.clear();
+        let text = self.fresh(trim(raw));
+        self.gone.clear();
+        self.closed_count += 1;
+        let kept = text::clean(&text).is_some();
+        self.closed_kept.push(kept);
+        if kept {
+            self.said = join(&self.said, &text);
+            self.ends.push(self.said.len() as i32);
+        }
+        // a held tail closed as a noise: the end before it is the said end again, not followed by more
+        self.held_after = kept && held;
+        self.shown()
+    }
+
+    /// Before clean.
+    pub fn finished(&mut self) -> Text {
+        let marked = self.marked();
+        match self.polish.as_mut() {
+            Some(p) => p.finish(&marked, &self.ends),
+            None => restored(&marked),
+        }
+    }
+
+    /// None if nothing worth typing.
+    pub fn finish(&mut self) -> Option<Text> {
+        text::clean(&self.finished())
+    }
+
+    fn shown(&mut self) -> Heard {
+        let text = self.marked();
+        // the closed segments but their end marks (the next may bring its own); the one being said may change anywhere
+        let stable = trim_end_by(&self.said, is_mark_or_ws).to_vec();
+        let shown = self.polish.as_mut().map(|p| p.update(&text, &self.ends));
+        let whole = match shown {
+            Some((polished, rest)) => [polished, rest].concat(),
+            None => restored(&text),
+        };
+        // after a held end the mark is followed by what is said next, settled once a character of it is
+        let next = take(trim_start_by(&self.hearing, is_ws), 1).to_vec();
+        let next = if self.held_after && !next.is_empty() && !is_mark(next[0]) { Some(next) } else { None };
+        let up_to = match next {
+            None => stable,
+            Some(n) => [trim_end(&self.said), &n[..]].concat(),
+        };
+        let fixed = match self.polish.as_mut() {
+            Some(p) => p.frozen_prefix(&up_to),
+            None => restored(&up_to),
+        };
+        let settled = settled(&whole, &fixed);
+        Heard::new(whole, settled, false, self.utterance, Some(self.mark()))
+    }
+}
+
+/// Up to its last mark with a non-mark character after it; 0 if none.
+pub fn settled_end(fixed: &[u16]) -> usize {
+    for i in (1..fixed.len()).rev() {
+        let c = fixed[i];
+        if is_mark_or_ws(c) {
+            continue;
+        }
+        if among(fixed[i - 1], ENDS) {
+            return i;
+        }
+    }
+    0
+}
+
+/// 0 if [whole] does not start with that much of [fixed]: nothing typed beats the wrong thing.
+pub fn settled(whole: &[u16], fixed: &[u16]) -> usize {
+    let end = settled_end(fixed);
+    if region_matches(whole, 0, fixed, end) { end } else { 0 }
+}
+
+/// A mark at a pause is the tagger's; two English words or numbers keep a space (「2026」「11」).
+pub fn join(before: &[u16], after: &[u16]) -> Text {
+    if before.is_empty() {
+        return after.to_vec();
+    }
+    if after.is_empty() {
+        return before.to_vec();
+    }
+    let last = before[before.len() - 1];
+    let first = after[0];
+    // the next segment may start with the mark that ends this one (，， and ，。 otherwise)
+    if is_mark(first) {
+        return [trim_end_by(before, is_mark), after].concat();
+    }
+    // an English sentence's mark: 「OK.」 and 「Thanks」 not 「OK.Thanks」, which reads as one word
+    let word_before_mark = before.len() >= 2 && is_ascii_word(before[before.len() - 2]);
+    let space = [0x20u16];
+    if among(last, ASCII_ENDS) && word_before_mark && is_ascii_word(first) {
+        return [before, &space[..], after].concat();
+    }
+    if is_mark(last) {
+        return [before, after].concat();
+    }
+    if is_ascii_word(last) && is_ascii_word(first) {
+        return [before, &space[..], after].concat();
+    }
+    [before, after].concat()
+}
+
+/// [text] after the start closest to [prefix] by edit distance, then its marks; nothing like [prefix]: all kept.
+pub fn cut(prefix: &[u16], text: &[u16]) -> Text {
+    if prefix.is_empty() {
+        return text.to_vec();
+    }
+    // the recognizer took back some of what was sent and has nothing new: nothing to type
+    if starts_with(prefix, text) {
+        return Text::new();
+    }
+    let n = text.len();
+    // last: the row before prefix's last character, to tell an end on a changed character
+    let mut last: Vec<i32> = (0..=n as i32).collect();
+    let mut row = vec![0i32; n + 1];
+    for i in 1..=prefix.len() {
+        row[0] = i as i32;
+        for j in 1..=n {
+            let change = last[j - 1] + i32::from(prefix[i - 1] != text[j - 1]);
+            row[j] = change.min(last[j] + 1).min(row[j - 1] + 1);
+        }
+        if i < prefix.len() {
+            std::mem::swap(&mut last, &mut row);
+        }
+    }
+    let p_last = prefix[prefix.len() - 1];
+    let mut end = 0;
+    for j in 1..=n {
+        // as close and longer: not if it ends on a changed character
+        let changed = p_last != text[j - 1] && row[j] == last[j - 1] + 1;
+        if row[j] < row[end] || (row[j] == row[end] && !changed) {
+            end = j;
+        }
+    }
+    if row[end] * 2 > prefix.len() as i32 {
+        return text.to_vec();
+    }
+    trim_start_by(&text[end..], is_mark_or_ws).to_vec()
+}

@@ -1,0 +1,17 @@
+[package]
+name = "youmo-voice"
+description = "youmo-ime's voice decisions for every platform: sound, segments, choosing, polish and the talk's state (ime-core's input/voice), sans IO"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "youmo_voice"
+
+[dependencies]
+youmo-engine = { path = "../core" }
+
+[lints]
+workspace = true

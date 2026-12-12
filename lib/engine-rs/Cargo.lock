@@ -1473,6 +1473,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "youmo-voice"
+version = "0.1.0"
+dependencies = [
+ "youmo-engine",
+]
+
+[[package]]
 name = "youmo-zip"
 version = "0.1.0"
 dependencies = [
