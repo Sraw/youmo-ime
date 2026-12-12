@@ -29,10 +29,20 @@ class AutoPairs internal constructor(
     /** One put in here till its closer is typed, or one typed to step over a closer till the next report. */
     val quoteOpen: Boolean get() = steppedOverWithOpener || pairs.any { it.closer in QUOTE_CLOSERS }
 
-    /** True if handled here as a pair or a step over (of a longer text, over its first, the rest committed after). */
+    /**
+     * True if handled here as a pair or a step over (of a longer text, over its first, the rest committed after). A
+     * whole pair ([isPair]) goes in with the cursor between, wherever it is: nothing is added to it.
+     */
     fun type(text: String): Boolean {
         checkThread()
         if (text.isEmpty() || !plainCursor()) return false
+        // before the step over: `""` typed inside `"|"` is a pair of its own
+        if (isPair(text)) {
+            val at = session.selection.latest.start
+            session.commitText(text, 1)
+            pairs += OpenPair(text[1], at + 1)
+            return true
+        }
         if (text.length > 1) return stepsOverFirst(text)
         val c = text[0]
         val top = pairs.lastOrNull()?.closer
@@ -121,6 +131,12 @@ class AutoPairs internal constructor(
     }
 
     companion object {
+        /** An opening bracket or quote and its closing one, typed whole (a key's `“”`). */
+        fun isPair(text: CharSequence): Boolean = text.length == 2 && PAIRS[text[0]] == text[1]
+
+        /** A key's text [type] may take: one character, or a whole pair. Longer texts go in as they are. */
+        fun typesAsKey(text: CharSequence): Boolean = text.length == 1 || isPair(text)
+
         val PAIRS = mapOf(
             '(' to ')', '[' to ']', '{' to '}', '"' to '"',
             '（' to '）', '【' to '】', '〔' to '〕', '［' to '］', '｛' to '｝',

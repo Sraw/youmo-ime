@@ -547,6 +547,11 @@ class EditingParityTest {
                 run.line(lines.last())
             }
         }
+        // a key's whole pair, after the random scripts so those stay as they were
+        for ((start, script) in WHOLE_PAIRS) {
+            lines += "new ${tok(start.replace("|", ""))} ${start.indexOf('|')} 1"
+            lines += script
+        }
         return lines
     }
 
@@ -1070,6 +1075,18 @@ class EditingParityTest {
             "(", ")", "\"", "\u201C", "\u201D", "\u2018", "\u2019", "\u300C", "\u300D", "\u300A", "a", "\u3002", ")a", "\u201D\u3002",
             "\uFF02", "\u3000",
         )
+        // fix/swipe-pair's AutoPairsTest cases: in place, stepped over, taken back, beside words, nested, refused
+        private val WHOLE_PAIRS by lazy {
+            fun type(text: String) = "type ${tok(text)}"
+            listOf(
+                "|" to listOf("report", type("\u201C\u201D"), "report", "put ${tok("好")} -1", type("\u201D"), "report"),
+                "|" to listOf("report", type("\uFF08\uFF09"), "report", "pback", "back 1 0"),
+                "|词" to listOf("report", type("\u300A\u300B"), "report"),
+                "hi|" to listOf("report", type("\"\""), "report"),
+                "|" to listOf("report", type("\""), "report", type("\"\""), "report", type("\""), type("\""), "report"),
+                "abc|" to listOf("sel 0 3", type("()"), "report", type("(好)")),
+            )
+        }
         private val QUOTE_TEXT = listOf("\u201C", "\u2018", "\u201D", "\u2019", "(", ")", "\"")
         private val PIECES = listOf("a", "b", "x", "中", "文", "。", "😀", "\uD83D", "\uDE00")
 

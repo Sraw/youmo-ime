@@ -8,6 +8,18 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ---
 
+## 0.7.3（未发布）
+
+### 修复
+
+- 上滑、下滑设成的一对符号（比如 `“”`、`（）`），长按列表里正好是一对的项，上屏后光标停在两个中间，和符号面板里点的一样：接着打右边的会跨过，紧接着退格一起删；上滑、下滑设成的单个左括号也会补上右边的。
+
+### Fixes
+
+- A pair of marks set as a key's swipe (`“”`, `（）`), or an item of a long-press list that is a whole pair, goes in with the cursor between, as the symbol panel's does: the closing one typed next is stepped over, Backspace right after takes both; a swipe set to one opening bracket now adds its closer too.
+
+---
+
 ## 0.7.2（2026-12-12）
 
 ### 主要变化

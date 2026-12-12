@@ -275,6 +275,33 @@ fn a_pair_is_typed_in_closed_and_taken_back() {
     }
 }
 
+// a key's whole pair, as a swipe's text: the cursor between, as one opener's
+#[test]
+fn a_whole_pair_goes_in_with_the_cursor_between() {
+    for tells in TELLS {
+        for every in [0, 100, 700] {
+            for (texts, then) in [
+                (&["“”", "a"][..], "x“a|”"),
+                (&["“”", "a", "”"], "x“a”|"),
+                (&["“”", "<"], "x|"),
+                (&["（）", "（）", "a"], "x（（a|））"),
+                (&["\"", "\"\"", "\""], "x \"\"\"|\""),
+            ] {
+                let mut f = Field::new(if texts[0] == "\"" { "x |" } else { "x|" }, Takes::All, tells);
+                for t in texts {
+                    if *t == "<" {
+                        f.back()
+                    } else {
+                        f.text(t)
+                    }
+                    f.wait(every);
+                }
+                assert_eq!(f.shown(), then, "{texts:?} {tells:?} {every}");
+            }
+        }
+    }
+}
+
 // what was typed before it answers is whole and in its order
 #[test]
 fn an_app_held_up_keeps_what_the_user_wrote() {

@@ -52,6 +52,16 @@ pub fn quote_closer(c: u16) -> Option<u16> {
     QUOTES.iter().find(|p| p.0 == c).map(|p| p.1)
 }
 
+/// An opener and its closer, typed whole (a key's `“”`).
+pub fn is_pair(text: &[u16]) -> bool {
+    text.len() == 2 && closer_of(text[0]) == Some(text[1])
+}
+
+/// A key's text [EditingSession::type_paired] may take: one unit, or a whole pair. Longer texts go in as they are.
+pub fn types_as_key(text: &[u16]) -> bool {
+    text.len() == 1 || is_pair(text)
+}
+
 /// The end of [commit] that may open or close a pair, empty for none: the mark a mark's key [key] typed, after a candidate
 /// or before English's space (Android is given the candidate and the mark apart), or else all of a pick. [top]: the closer
 /// the next one typed steps over.
@@ -63,7 +73,7 @@ pub fn mark_of<'a>(commit: &'a str, key: &str, top: Option<u16>) -> &'a str {
     let text: Vec<u16> = mark.encode_utf16().collect();
     let Some(&first) = text.first() else { return "" };
     let closes = top.is_some() && (Some(first) == top || (text.len() == 1 && quote_closer(first) == top));
-    if (text.len() == 1 && closer_of(first).is_some()) || closes { mark } else { "" }
+    if (text.len() == 1 && closer_of(first).is_some()) || is_pair(&text) || closes { mark } else { "" }
 }
 
 fn category(code_point: u32) -> G {
@@ -139,7 +149,7 @@ impl AutoPairs {
 
     /// A pair fcitx put in itself (成对输入), remembered as one put in here.
     pub fn committed(&mut self, text: &[u16], cursor: i32, start: i32) {
-        if cursor == 1 && text.len() == 2 && closer_of(text[0]) == Some(text[1]) {
+        if cursor == 1 && is_pair(text) {
             self.pairs.push(OpenPair { closer: text[1], opened: start + 1 });
         }
     }
@@ -188,10 +198,18 @@ impl<E: Editor> EditingSession<E> {
         self.editor.is_available() && self.composing.is_empty() && self.selection.latest().is_empty()
     }
 
-    /// True if handled as a pair or a step over (of a longer text, over its first, the rest committed after).
+    /// True if handled as a pair or a step over (of a longer text, over its first, the rest committed after). A whole
+    /// pair ([is_pair]) goes in with the cursor between, whatever is around it: nothing is added to it.
     pub fn type_paired(&mut self, text: &[u16]) -> bool {
         if text.is_empty() || !self.plain_cursor() {
             return false;
+        }
+        // before the step over: `""` typed inside `"|"` is a pair of its own
+        if is_pair(text) {
+            let at = self.selection.latest().start;
+            self.commit_text(text, 1);
+            self.pairs.pairs.push(OpenPair { closer: text[1], opened: at + 1 });
+            return true;
         }
         if text.len() > 1 {
             return self.steps_over_first(text);
@@ -255,5 +273,53 @@ impl<E: Editor> EditingSession<E> {
             return;
         }
         self.editor.delete_surrounding_text(0, 1, true);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{is_pair, mark_of, types_as_key};
+    use crate::fake::FakeEditor;
+    use crate::session::EditingSession;
+
+    fn u(s: &str) -> Vec<u16> {
+        s.encode_utf16().collect()
+    }
+
+    #[test]
+    fn which_texts_a_key_types_as_a_pair() {
+        for (text, pair, as_key) in [
+            ("“”", true, true),
+            ("()", true, true),
+            ("\"\"", true, true),
+            ("＂＂", true, true),
+            ("(", false, true),
+            ("”“", false, false),
+            ("“你”", false, false),
+            ("ab", false, false),
+            ("😀", false, false),
+            ("", false, false),
+        ] {
+            assert_eq!((is_pair(&u(text)), types_as_key(&u(text))), (pair, as_key), "{text}");
+        }
+        // a pick of a whole pair is paired as one typed
+        assert_eq!(mark_of("“”", "", None), "“”");
+        assert_eq!(mark_of("“你”", "", None), "");
+    }
+
+    #[test]
+    fn a_whole_pair_goes_in_with_the_cursor_between_and_nests_in_its_own_kind() {
+        let mut s = EditingSession::new(FakeEditor::new(&u("词"), 0, false));
+        s.selection.reset_to(0, 0);
+        assert!(s.type_paired(&u("《》")));
+        assert_eq!((String::from_utf16_lossy(s.editor.text()), s.selection.latest().start), ("《》词".into(), 1));
+        assert!(s.pairs.opened_at(1));
+        let mut q = EditingSession::new(FakeEditor::new(&[], 0, false));
+        q.selection.reset_to(0, 0);
+        assert!(q.type_paired(&u("\"")));
+        assert!(q.type_paired(&u("\"\"")));
+        assert_eq!((String::from_utf16_lossy(q.editor.text()), q.selection.latest().start), ("\"\"\"\"".into(), 2));
+        assert!(q.type_paired(&u("\"")) && q.type_paired(&u("\"")));
+        assert_eq!(q.selection.latest().start, 4);
     }
 }

@@ -811,7 +811,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             if (pairing && start != null) editingSession.pairs.committed(text, cursor, start)
             return
         }
-        contextMemory.committed(text, now = SystemClock.elapsedRealtime())
+        contextMemory.committed(text, if (RustKeyRules.isPair(text)) 1 else -1, SystemClock.elapsedRealtime())
         voiceAsking.put(text)
     }
 
@@ -950,7 +950,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                     return@launch
                 }
                 if (!voice) {
-                    val field = if (typed && replacing.isEmpty() && text.length == 1) typedField else postedField
+                    val field = if (typed && replacing.isEmpty() && RustKeyRules.typesAsKey(text)) typedField else postedField
                     return@launch editingSession.putIn(replacing, text, field)
                 }
                 voiceAsk.voice(talk) { editingSession.putIn(replacing, text, postedField) }
