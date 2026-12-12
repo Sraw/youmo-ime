@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.device.CorePin
 import org.fcitx.fcitx5.android.engine.platform.Clock
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmClock
 import org.fcitx.fcitx5.android.engine.rs.EngineException
@@ -50,8 +51,8 @@ class RustHostSeamTest {
     private var habitsWere = true
 
     // no data: the host opens, each input method's engine fails as it is typed on
-    private inner class Side(clock: Clock) : KotlinHost.EngineSide {
-        val engines by lazy(LazyThreadSafetyMode.NONE) { RustEngines(RustEngines.Parts(open = { Opened.Missing(it) }, clock = clock, background = false)) }
+    private inner class Side(clock: Clock, pin: CorePin = CorePin.NONE) : KotlinHost.EngineSide {
+        val engines by lazy(LazyThreadSafetyMode.NONE) { RustEngines(RustEngines.Parts(open = { Opened.Missing(it) }, clock = clock, background = false, pin = pin)) }
         override val host: EngineHost by lazy(LazyThreadSafetyMode.NONE) { EnginesHost(engines) }
         override fun doors() = engines
         override fun data() = HostConfig(File(home, "data"), writable = true)
@@ -63,8 +64,8 @@ class RustHostSeamTest {
         }
     }
 
-    private fun start(clock: Clock = JvmClock): Side {
-        val side = Side(clock)
+    private fun start(clock: Clock = JvmClock, pin: CorePin = CorePin.NONE): Side {
+        val side = Side(clock, pin)
         fcitx = startedHost(side, firstRun = false) { host -> scope.launch { host.eventFlow.collect(events::add) } }
         return side
     }
@@ -114,6 +115,42 @@ class RustHostSeamTest {
         // not the empty seam of a host that did not open, which lists none
         assertTrue(runBlocking { fcitx.enabledIme() }.isNotEmpty())
         assertTrue(seam() is HostSeam.Rust)
+    }
+
+    @Test
+    fun theEntriesThatMayDecodeRunWithinTheEnginesPinAndTheOthersDoNot() {
+        var runs = 0
+        start(
+            pin = object : CorePin {
+                override fun <T> run(block: () -> T): T {
+                    runs++
+                    return block()
+                }
+            },
+        )
+        val seam = seam() as HostSeam.Rust
+        val onHost = KotlinHost::class.java.getDeclaredField("dispatcher").apply { isAccessible = true }.get(fcitx) as CoroutineDispatcher
+        fun pins(call: HostSeam.Rust.() -> Unit): Boolean = runBlocking(onHost) {
+            val before = runs
+            seam.call()
+            runs > before
+        }
+        val pinned = linkedMapOf(
+            "sendKey" to pins { sendKey('a'.code, 0, up = false, virtual = false, timestamp = -1, payload = null) },
+            "select" to pins { select(0, null) },
+            "commitCode" to pins { commitCode() },
+            "moveCursor" to pins { moveCursor(0) },
+            "offsetCandidatePage" to pins { offsetCandidatePage(1) },
+            "triggerCandidateAction" to pins { triggerCandidateAction(0, 0, "") },
+            "actOnCandidate" to pins { actOnCandidate(0, 0, "") },
+            "release" to pins { sendKey('a'.code, 0, up = true, virtual = false, timestamp = -1, payload = null) },
+            "reset" to pins { reset(false) },
+            "focus" to pins { focus(true) },
+            "setCandidatePagingMode" to pins { setCandidatePagingMode(0) },
+            "statusArea" to pins { statusArea() },
+        )
+        val decoding = setOf("sendKey", "select", "commitCode", "moveCursor", "offsetCandidatePage", "triggerCandidateAction", "actOnCandidate")
+        assertEquals(pinned.mapValues { it.key in decoding }, pinned)
     }
 
     @Test

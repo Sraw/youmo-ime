@@ -11,6 +11,9 @@ package org.fcitx.fcitx5.android.device
 interface CorePin {
     fun <T> run(block: () -> T): T
 
+    /** At the start of a thread that may be started within a stretch (one made on demand): every core again. */
+    fun unpin() = Unit
+
     companion object {
         val NONE = object : CorePin {
             override fun <T> run(block: () -> T): T = block()

@@ -68,6 +68,10 @@ class BigCorePin(
         }
     }
 
+    override fun unpin() {
+        if (bigMask != 0L) affinity.release(possible)
+    }
+
     private fun enter(s: Stretch) {
         val now = clock()
         val at = refusedAt

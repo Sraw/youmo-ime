@@ -1667,11 +1667,13 @@ the default), the engine's matrix kernel and the pinning read, and the settings 
   (`EngineEvalRunner`'s `-e pin off`).
 - Wiring: `EngineBridge` hands `Engines` `ThisDevice.kernel` (the native kernel set to the profile's, its calls
   forwarded with the `BigCorePin` as `MatrixKernel.pin`; `MatrixKernel.JVM` and no pin without the library), which
-  `RustEngines.Parts.pin` takes: the Rust host's keys and other typing entries (`RustHostDoor.sendKey`, `type`), the
-  context, its reading ahead and warming up, ink and glide run pinned, the host's other entries not (settings and
-  modules sent may start a thread, which would inherit the mask);
+  `RustEngines.Parts.pin` takes: the Rust host's keys (not a release) and other typing entries (`RustHostDoor.sendKey`,
+  `enterPinned`), the context, its reading ahead and warming up, ink and glide run pinned, the host's other entries not
+  (settings and modules sent may start a thread, which would inherit the mask). A thread made on demand within a stretch
+  calls `CorePin.unpin` first (`engine-phrases`, made again at a deletion from the candidate menu); Unicode's index thread,
+  started by a key at its first use, keeps the mask for its one job;
   `KotlinHost` makes its `HostCore` with `autoLevel = ThisDevice.profile.autoLevel`. `HostTest` pins to the cpuset's
-  last core through `ThisDevice.kernel`'s test setter (the emulator has no big cores), checks that it did, typing alone too, and that no
+  last core through `ThisDevice.kernel`'s test setter (the emulator has no big cores), checks that it did, typing alone too, a pick and a phrase deleted from the candidate menu, and that no
   thread is left off the process's cpuset after a sentence. Under Robolectric (`Build.FINGERPRINT` `robolectric`)
   the profile is `ThisDevice.TEST_FACTS`'s, MEDIUM, never the build machine's `/sys`.
 

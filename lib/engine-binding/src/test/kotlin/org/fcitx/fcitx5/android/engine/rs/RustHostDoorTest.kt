@@ -116,7 +116,7 @@ class RustHostDoorTest {
     }
 
     @Test
-    fun keysAndPicksRunWithinThePinAndTheHostsOtherEntriesDoNot() {
+    fun keysRetypingAndPicksRunWithinThePinAndReleasesAndTheHostsOtherEntriesDoNot() {
         var depth = 0
         var runs = 0
         val pin = object : CorePin {
@@ -140,11 +140,19 @@ class RustHostDoorTest {
                 door.sendKey(c.code, 0, up = false, virtual = false, timestamp = -1)
                 assertTrue("jni $jni: $c unpinned", runs > before)
             }
+            val released = runs
+            door.sendKey('o'.code, 0, up = true, virtual = false, timestamp = -1)
+            assertEquals("jni $jni: a release pinned", released, runs)
             val asked = runs
             assertTrue(door.candidates(0, 5).isNotEmpty())
             assertEquals("jni $jni: a question pinned", asked, runs)
-            val o = door.type { select(it, 0, "") }
-            assertTrue("jni $jni: the pick unpinned", runs > asked)
+            val (typing, _) = door.clearTyped(null)
+            val cleared = runs
+            door.retype(checkNotNull(typing) { "jni $jni: nothing to type again" }, null)
+            assertTrue("jni $jni: typing again unpinned", runs > cleared)
+            val retyped = runs
+            val o = door.enterPinned { select(it, 0, "") }
+            assertTrue("jni $jni: the pick unpinned", runs > retyped)
             assertTrue(o.toString(), o.told.any { (it as? HostTold.Event)?.event is HostEvent.Commit })
             assertEquals(0, depth)
             door.close()
