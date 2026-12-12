@@ -1,0 +1,229 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! What one talk types and when (`VoiceTalk`): tap to talk types the settled part as it is said, so the composing text
+//! is only the changing tail; holding types all at the end. The writing goes over all it gives out, never over the heard
+//! text it keeps, which the raw text is matched against.
+
+use crate::jtext::{
+    Text, among, ascii_digit, equals_ignore_case, is_ideographic, letter_or_digit, starts_with, starts_with_at, take,
+    trim_end, trim_end_by, u16s,
+};
+use crate::live::Heard;
+use crate::text;
+use crate::writing::VoiceWriting;
+
+// what a number is said in, but its 万, 亿, 点 and 分之, which stay or are matched as characters
+const SAID_DIGITS: &str = "零〇一二两三四五六七八九十百千幺";
+// what the polish writes inside a number in digits
+const IN_NUMBERS: &str = ".:%/";
+const PERCENT: &str = "百分之";
+const UNITS: &str = "万亿";
+// a pause's mark left at the end goes for the stop; a colon, a question's or an exclamation's was meant
+const PAUSE_ENDS: &str = "，,、；;";
+const ENDED: &str = "。.？?！!…：:”\"";
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Step {
+    pub typed: Text,
+    pub composing: Text,
+}
+
+#[derive(Clone, Debug)]
+pub struct VoiceTalk {
+    as_it_goes: bool,
+    writing: VoiceWriting,
+    // the start of the heard text (before the clean-up) typed, or taken by the app, so far
+    typed: Text,
+    last: Text,
+    last_raw: bool,
+    // the polish failed once: its raw text is out of step with the polished part typed, so nothing more goes as said
+    halted: bool,
+    // where each kept left the field's text, mid-word maybe: no said is matched across one
+    kept_at: Vec<usize>,
+    /// The talk is not "nothing heard", whatever comes after.
+    pub typed_any: bool,
+}
+
+impl VoiceTalk {
+    pub fn new(as_it_goes: bool, writing: VoiceWriting) -> Self {
+        VoiceTalk {
+            as_it_goes,
+            writing,
+            typed: Text::new(),
+            last: Text::new(),
+            last_raw: false,
+            halted: false,
+            kept_at: Vec::new(),
+            typed_any: false,
+        }
+    }
+
+    /// [typing] false: nothing typed now (the field composes the engine's text), what settled is typed later.
+    pub fn heard(&mut self, heard: &Heard, typing: bool) -> Step {
+        self.last = heard.whole.clone();
+        self.last_raw = heard.fallback;
+        if heard.fallback {
+            self.halted = true;
+        }
+        let types = self.as_it_goes && !self.halted && typing;
+        if !types || !self.newly_settled(heard) {
+            let composing = if self.typed.is_empty() {
+                self.shown(heard)
+            } else {
+                self.rest(Some(&heard.whole), heard.fallback).unwrap_or_default()
+            };
+            return Step { typed: Text::new(), composing };
+        }
+        let part = heard.whole[self.typed.len()..heard.settled].to_vec();
+        let before = std::mem::replace(&mut self.typed, heard.whole[..heard.settled].to_vec());
+        // a sound alone between two marks (「嗯，」) types nothing, as it would alone
+        let typed = text::clean(&part).map(|t| self.writing.write(&t, &before)).unwrap_or_default();
+        if !typed.is_empty() {
+            self.typed_any = true;
+        }
+        Step { typed, composing: self.rest(Some(&heard.whole), false).unwrap_or_default() }
+    }
+
+    /// The whole heard text as the card shows it: as the field will have it.
+    pub fn shown(&self, heard: &Heard) -> Text {
+        let whole = &heard.whole;
+        let fits = self.kept_at.last().is_some_and(|&l| l <= whole.len() && starts_with(whole, take(&self.typed, l)));
+        if !fits {
+            return self.writing.write(&heard.text, &[]);
+        }
+        let mut out = Text::new();
+        let mut before = Text::new();
+        let mut from = 0;
+        for cut in self.kept_at.iter().copied().chain(std::iter::once(whole.len())) {
+            let piece = text::clean(&whole[from..cut]).unwrap_or_default();
+            out.extend(self.writing.write(&piece, &before));
+            before.extend_from_slice(&piece);
+            from = cut;
+        }
+        out
+    }
+
+    fn newly_settled(&self, heard: &Heard) -> bool {
+        heard.settled > self.typed.len() && starts_with(&heard.whole, &self.typed)
+    }
+
+    /// Left in the field as text (input restarted, the cursor unknown): all heard counts as typed.
+    pub fn kept(&mut self) {
+        self.typed = self.last.clone();
+        if self.last.len() > self.kept_at.last().copied().unwrap_or(0) {
+            self.kept_at.push(self.last.len());
+        }
+        if !self.last.is_empty() {
+            self.typed_any = true;
+        }
+    }
+
+    /// Taken from the field by the app (a chat sent): not typed again; what comes next is a new utterance.
+    pub fn consumed(&mut self) {
+        if !self.last.is_empty() {
+            self.typed_any = true;
+        }
+        self.typed.clear();
+        self.kept_at.clear();
+        self.last.clear();
+        self.last_raw = false;
+        self.halted = false;
+    }
+
+    /// [raw]: the recognizer's text (the polish failed): what was typed found in it as a subsequence, marks aside.
+    pub fn rest(&self, whole: Option<&[u16]>, raw: bool) -> Option<Text> {
+        let whole = whole?;
+        let found = if raw { self.after_typed_in(whole) } else { None };
+        let from = found.unwrap_or_else(|| self.same_prefix(whole));
+        // what is in the field before it: a number there counts for 「数字后」, a said is not matched across it
+        let before = if found.is_some() { &self.typed[..] } else { take(&self.typed, from) };
+        text::clean(&whole[from..]).map(|t| self.writing.write(&t, before))
+    }
+
+    // the settled part changed after all (it should not): what differs is typed, not dropped
+    fn same_prefix(&self, whole: &[u16]) -> usize {
+        let most = self.typed.len().min(whole.len());
+        let mut same = 0;
+        while same < most && self.typed[same] == whole[same] {
+            same += 1;
+        }
+        same
+    }
+
+    // what was typed found in raw in order, its marks skipped, raw's unmatched skipped; a number written in digits
+    // (3, 50%, 8:05) matches the run raw said it in (三, 百分之五十)
+    fn after_typed_in(&self, raw: &[u16]) -> Option<usize> {
+        let typed = &self.typed;
+        let percent = u16s(PERCENT);
+        let (mut i, mut j) = (0, 0);
+        while j < typed.len() {
+            if !letter_or_digit(typed[j]) {
+                j += 1;
+            } else if i == raw.len() {
+                return None;
+            } else if ascii_digit(typed[j]) && (among(raw[i], SAID_DIGITS) || starts_with_at(raw, &percent, i)) {
+                let from = j;
+                while j < typed.len() && (ascii_digit(typed[j]) || among(typed[j], IN_NUMBERS)) {
+                    j += 1;
+                }
+                // 「5万」: the number's 万 written as a character, matched as one
+                let clock = typed[from..j].contains(&u16::from(b':'));
+                let unit_written = typed.get(j).is_some_and(|&c| among(c, UNITS));
+                i = after_said_number(raw, i, clock, unit_written);
+            } else if equals_ignore_case(typed[j], raw[i]) {
+                i += 1;
+                j += 1;
+            } else {
+                i += 1;
+            }
+        }
+        while i < raw.len() && !letter_or_digit(raw[i]) {
+            i += 1;
+        }
+        Some(i)
+    }
+
+    /// The talk ended before the recognizer was done.
+    pub fn rest_now(&self) -> Option<Text> {
+        self.rest(Some(&self.last), self.last_raw)
+    }
+
+    /// Tapped to end: what shows, the recognizer not waited for, ended with a stop where it has none.
+    pub fn rest_shown(&self) -> Option<Text> {
+        let rest = self.rest_now()?;
+        let end = trim_end_by(trim_end(&rest), |c| among(c, PAUSE_ENDS));
+        let &tail = end.last()?;
+        if among(tail, ENDED) {
+            return Some(rest);
+        }
+        let english = tail < 0x80 && letter_or_digit(tail) && !self.last.iter().any(|&c| is_ideographic(u32::from(c)));
+        let mut out = end.to_vec();
+        out.extend(u16s(if english { "." } else { "。" }));
+        Some(out)
+    }
+}
+
+fn said_digit_at(raw: &[u16], at: usize) -> bool {
+    raw.get(at).is_some_and(|&c| among(c, SAID_DIGITS))
+}
+
+fn in_said_number(raw: &[u16], at: usize, unit_written: bool) -> bool {
+    let c = raw[at];
+    among(c, SAID_DIGITS)
+        || (c == u16s("点")[0] && said_digit_at(raw, at + 1))
+        || (among(c, UNITS) && (!unit_written || said_digit_at(raw, at + 1)))
+}
+
+// the number said at from: 百分之 before, 点 between digits, a clock's 分 after, 万/亿 but a final one when unit_written
+fn after_said_number(raw: &[u16], from: usize, clock: bool, unit_written: bool) -> usize {
+    let percent = u16s(PERCENT);
+    let mut i = if starts_with_at(raw, &percent, from) { from + percent.len() } else { from };
+    while i < raw.len() && in_said_number(raw, i, unit_written) {
+        i += 1;
+    }
+    if clock && raw.get(i) == Some(&u16s("分")[0]) {
+        i += 1;
+    }
+    i
+}
