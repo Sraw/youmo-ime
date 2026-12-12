@@ -65,6 +65,36 @@ mod tests {
         assert_eq!(over("FollowTheme", "FollowTheme", "VeryCompact", "FollowTheme").unwrap().up_down, level(2, 2));
     }
 
+    // contract: the stored names are the settings schema's choices (settings/export), which iOS and HarmonyOS pass as is
+    #[test]
+    fn every_stored_choice_is_read() {
+        let schema =
+            std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../settings/export/settings/schema.json"))
+                .expect("the settings schema");
+        let schema = crate::skin::json::parse(&schema).expect("the schema reads");
+        let settings = schema.get("settings").and_then(|s| s.arr()).expect("its settings");
+        let values = |key: &str| -> Vec<String> {
+            let setting = settings.iter().find(|s| s.get("key").and_then(|k| k.str()) == Some(key)).expect(key);
+            let list = setting.get("values").and_then(|v| v.arr()).expect(key);
+            list.iter().map(|v| v.str().expect(key).to_string()).collect()
+        };
+        type Over = fn(&str) -> Option<KeyStyleOver>;
+        let keys: [(&str, Over); 4] = [
+            ("key_border_choice", |v| over(v, "", "", "")),
+            ("key_h_spacing_choice", |v| over("", v, "", "")),
+            ("key_v_spacing_choice", |v| over("", "", v, "")),
+            ("key_radius_choice", |v| over("", "", "", v)),
+        ];
+        for (key, of) in keys {
+            let vs = values(key);
+            assert!(vs.len() > 2, "{key}: {vs:?}");
+            for v in vs {
+                // FollowTheme follows, and On draws a theme as it is
+                assert_eq!(of(&v).is_some(), v != "FollowTheme" && v != "On", "{key}={v}");
+            }
+        }
+    }
+
     #[test]
     fn json_reads_back_through_the_env() {
         let k = over("Off", "Compact", "FollowTheme", "Square").unwrap();

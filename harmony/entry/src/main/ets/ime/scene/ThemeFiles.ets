@@ -9,6 +9,7 @@ import { FAMILY, IconData, IconPath, PaintAssets, Picture } from './ScenePainter
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const FULL = 100;
+const KEPT_MOST = 128;
 
 export class ThemeFiles implements PaintAssets {
   private readonly pictures: Map<string, Picture | null> = new Map();
@@ -18,6 +19,8 @@ export class ThemeFiles implements PaintAssets {
   // the picture made at a size, by its blur and brightness
   private made: Map<string, ImageBitmap> = new Map();
   private madeAt: string = '';
+  // the painter's own (keep), closed with the decoded images they were made from
+  private kept: Map<string, ImageBitmap> = new Map();
   private readonly icons: Record<string, string>;
   // a family once registered keeps its file: another theme's font of the same name is another family
   private static count: number = 0;
@@ -77,6 +80,24 @@ export class ThemeFiles implements PaintAssets {
     this.forget();
   }
 
+  keep(key: string, make: () => ImageBitmap): ImageBitmap {
+    let b = this.kept.get(key);
+    if (b === undefined) {
+      // sizes go by as a floating keyboard is resized: not kept for ever
+      if (this.kept.size >= KEPT_MOST) {
+        this.dropKept();
+      }
+      b = make();
+      this.kept.set(key, b);
+    }
+    return b;
+  }
+
+  private dropKept(): void {
+    this.kept.forEach((b: ImageBitmap) => b.close());
+    this.kept.clear();
+  }
+
   private forget(): void {
     this.made.forEach((b: ImageBitmap) => b.close());
     this.made.clear();
@@ -86,6 +107,7 @@ export class ThemeFiles implements PaintAssets {
   // where asked for again
   release(): void {
     this.forget();
+    this.dropKept();
     this.pictures.forEach((p: Picture | null) => p?.image.release());
     this.pictures.clear();
   }

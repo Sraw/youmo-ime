@@ -2,7 +2,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
 import type { BackupLocal, BackupPreview, CarriedSetting } from 'libyoumo_ohos.so';
 import { localOf, methodsChange, PrefsChange, settingsChange } from '../main/ets/common/BackupSettings';
-import { confirmText, failedText, KEYBOARD_BUSY, lacksText, notExportedText, skippedText } from '../main/ets/common/BackupTexts';
+import { CLIPBOARD_UNREAD, confirmText, failedText, KEYBOARD_BUSY, lacksText, notExportedText, skippedText } from '../main/ets/common/BackupTexts';
 
 function carried(key: string, kind: string, engine: boolean): CarriedSetting {
   return { key: key, kind: kind, engine: engine };
@@ -89,6 +89,8 @@ export default function backupTest() {
     it('says why by the failure\'s name and item', 0, () => {
       expect(failedText('Unwritable:themes/').startsWith('手机上的「themes/」现在写不进去')).assertTrue();
       expect(failedText(KEYBOARD_BUSY).startsWith('键盘还在用')).assertTrue();
+      // its way out told, not the generic one: else only clearing the clipboard ends it
+      expect(failedText(CLIPBOARD_UNREAD).startsWith('上次恢复的剪贴板收藏还没放进剪贴板')).assertTrue();
       expect(failedText('Io')).assertEqual('没读成，再试一次。什么都没有恢复');
       expect(notExportedText('anything')).assertEqual('没有备份成，再试一次');
     });

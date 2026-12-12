@@ -54,8 +54,13 @@ impl t::Codec for Codec {
 
     fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels> {
         let p = self.0.image(bytes.to_vec(), most)?;
+        // the pixels Swift decoded are those it says, or none: a short list would be read past its size
+        let (width, height) = (i32::try_from(p.width).ok()?, i32::try_from(p.height).ok()?);
+        if p.rgba.len() as u64 != u64::from(p.width) * u64::from(p.height) * 4 {
+            return None;
+        }
         let argb = p.rgba.as_chunks::<4>().0.iter().map(|c| i32::from_be_bytes([c[3], c[0], c[1], c[2]])).collect();
-        Some(Pixels { width: p.width as i32, height: p.height as i32, argb })
+        Some(Pixels { width, height, argb })
     }
 
     fn unseal(&self, sealed: &[u8]) -> Option<Vec<u8>> {
@@ -229,10 +234,7 @@ impl Themes {
     }
 
     pub fn export(&self, id: String, out: String) -> Result<(), TypingError> {
-        if !youmo_backup::valid_id(&id) {
-            return Err(failed("没有这个主题".into()));
-        }
-        t::export(&self.themes.join(id), Path::new(&out)).map_err(io)
+        t::export(&self.dir(&id)?, Path::new(&out)).map_err(io)
     }
 
     /// The theme the settings show in the system's light or dark; not one that ended the keyboard ([ended]).
@@ -279,21 +281,35 @@ impl Themes {
     /// Whether the keyboard's copies of a theme not imported here may be made: no, once that ended the app twice. Then
     /// [tried], made or not.
     pub fn may_try(&self, id: String) -> Result<bool, TypingError> {
-        t::may_try(&self.themes.join(id)).map_err(io)
+        t::may_try(&self.dir(&id)?).map_err(io)
     }
 
     pub fn tried(&self, id: String) {
-        _ = t::tried(&self.themes.join(id));
+        if let Ok(dir) = self.dir(&id) {
+            _ = t::tried(&dir);
+        }
     }
 
     /// The copies of [id] cannot be made, for [why]: not tried again, said instead ([refusal]), until another rule.
     pub fn refuse(&self, id: String, why: String) {
-        _ = t::refuse(&self.themes.join(id), &why);
+        if let Ok(dir) = self.dir(&id) {
+            _ = t::refuse(&dir, &why);
+        }
     }
 
     /// Why the copies of [id] could not be made, where [refuse] said so under this rule.
     pub fn refusal(&self, id: String) -> Option<String> {
-        t::refusal(&self.themes.join(id))
+        t::refusal(&self.dir(&id).ok()?)
+    }
+}
+
+impl Themes {
+    // ids come from Swift and from restored settings: never a path out of `themes`
+    fn dir(&self, id: &str) -> Result<PathBuf, TypingError> {
+        if !youmo_backup::valid_id(id) {
+            return Err(failed("没有这个主题".into()));
+        }
+        Ok(self.themes.join(id))
     }
 }
 
@@ -501,5 +517,50 @@ mod layout_tests {
         assert_eq!(import(), ids, "its own replaced, no second");
         let o = themes.open(file.to_string_lossy().into_owned(), "boards.theme".into(), Arc::new(Plain)).unwrap();
         assert_eq!(themes.place(o.dir, false).unwrap(), Vec::<String>::new(), "not asked for");
+    }
+
+    struct Short;
+
+    impl ThemeCodec for Short {
+        fn image_opens(&self, _: String) -> bool {
+            true
+        }
+        fn font_reads(&self, _: String) -> bool {
+            false
+        }
+        fn image(&self, _: Vec<u8>, _: u64) -> Option<ThemePixels> {
+            Some(ThemePixels { width: 2, height: 2, rgba: vec![0; 4] })
+        }
+        fn unseal(&self, _: Vec<u8>, _: Vec<u8>, _: Vec<u8>) -> Option<Vec<u8>> {
+            None
+        }
+    }
+
+    #[test]
+    fn pixels_fewer_than_swift_said_are_no_image() {
+        use t::Codec as _;
+        assert!(Codec(Arc::new(Short)).image(&[], 16).is_none());
+    }
+
+    #[test]
+    fn an_id_that_is_a_path_reaches_nothing_out_of_themes() {
+        let home = tempfile::tempdir().unwrap();
+        let out = home.path().join("x");
+        fs::create_dir_all(&out).unwrap();
+        // what the door would read, remove or write over were the id taken as a path
+        t::refuse(&out, "before").unwrap();
+        let before = || fs::read_dir(&out).unwrap().map(|f| fs::read(f.unwrap().path()).unwrap()).collect::<Vec<_>>();
+        let was = before();
+        // `..` resolves only through a directory that is there
+        fs::create_dir_all(home.path().join("app/themes")).unwrap();
+        let themes = Themes::new(home.path().join("app").to_string_lossy().into_owned());
+        let id = || "../../x".to_string();
+        assert!(themes.may_try(id()).is_err());
+        assert!(themes.export(id(), home.path().join("x.theme").to_string_lossy().into_owned()).is_err());
+        themes.tried(id());
+        themes.refuse(id(), "why".into());
+        assert_eq!(themes.refusal(id()), None);
+        assert_eq!(before(), was, "nothing written beside the themes");
+        assert!(!home.path().join("x.theme").exists());
     }
 }

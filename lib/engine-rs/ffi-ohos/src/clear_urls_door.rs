@@ -3,7 +3,7 @@
 #[cfg(target_env = "ohos")]
 use napi_derive_ohos::napi;
 use std::sync::OnceLock;
-use youmo_kept::clear_urls::ClearUrls;
+use youmo_kept::clear_urls::{ClearUrls, is_url};
 
 // compiling the providers' patterns takes a while: once a process, on the first link
 static RULES: OnceLock<Option<ClearUrls>> = OnceLock::new();
@@ -13,7 +13,7 @@ static RULES: OnceLock<Option<ClearUrls>> = OnceLock::new();
 #[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn clear_urls(text: String, rules: String) -> String {
     // none given (the resources not there yet): tried again next time
-    if rules.is_empty() && RULES.get().is_none() {
+    if !is_url(&text) || rules.is_empty() && RULES.get().is_none() {
         return text;
     }
     match RULES.get_or_init(|| ClearUrls::new(&rules).ok()) {

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! UTF-16 text: code points counted over code units (ime-core's `CodePoints`).
 
 pub fn is_high_surrogate(c: u16) -> bool {

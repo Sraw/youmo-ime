@@ -85,6 +85,8 @@ object QuickPhraseManager {
 
     @Synchronized
     fun addFolder(name: String, dir: File? = null): Boolean {
+        // the Rust store takes any name: one with a line break or too long would break mine's folder line
+        require(QuickPhraseFiles.validFolder(name)) { "no folder name: $name" }
         val target = dir ?: dirToSave()
         write(target, changing(target).addFolder(name) ?: return false)
         return true
@@ -92,6 +94,7 @@ object QuickPhraseManager {
 
     @Synchronized
     fun renameFolder(old: String, new: String, dir: File? = null): Boolean {
+        require(QuickPhraseFiles.validFolder(new)) { "no folder name: $new" }
         val target = dir ?: dirToSave()
         write(target, changing(target).renameFolder(old, new) ?: return false)
         return true

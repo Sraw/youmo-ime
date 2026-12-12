@@ -33,6 +33,7 @@ import keptBackupsTest from './KeptBackups.test';
 import baseDictionariesTest from './BaseDictionaries.test';
 import keySwipesTest from './KeySwipes.test';
 import hardwareSettingsTest from './HardwareSettings.test';
+import hardwareTest from './Hardware.test';
 import styleSettingsTest from './StyleSettings.test';
 
 export default function testsuite() {
@@ -71,5 +72,6 @@ export default function testsuite() {
   touchesTest();
   backupTest();
   hardwareSettingsTest();
+  hardwareTest();
   styleSettingsTest();
 }

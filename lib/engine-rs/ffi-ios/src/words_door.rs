@@ -232,9 +232,9 @@ impl Keyboard {
     ) -> Result<Arc<Self>, TypingError> {
         let opened = Keyboard::new(data, Some(user_dir), offset_ms, lock_wait_ms)?;
         let ready = opened.asked(if clearing { Typist::record_open } else { Typist::record_saved });
-        // the record open and written, a list did not read: room does not help, an engine opened later may read it
-        let unread = opened.keeps() && matches!(opened.asked(Typist::record_open), Ok(true));
         if !opened.keeps() || !matches!(ready, Ok(true)) {
+            // the record open and written, a list did not read: room does not help, an engine opened later may read it
+            let unread = opened.keeps() && matches!(opened.asked(Typist::record_open), Ok(true));
             // dropped unclosed, its writes could hold the store as the app is suspended, which ends the app
             if !matches!(opened.close(5000), Ok(true)) {
                 opened.let_go(10_000);

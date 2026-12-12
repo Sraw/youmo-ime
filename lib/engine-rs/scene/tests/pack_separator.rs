@@ -1,5 +1,7 @@
 //! Kotlin PackSeparatorTest: a pack's qwerty.xml of before 0.6.1 given the app's 分词 in Shift's place while pinyin is
 //! typed, two places of its text changed, the rest as it was.
+mod common;
+use common::assert_rows;
 use std::path::PathBuf;
 use youmo_scene::kt::OMap;
 use youmo_scene::layout::key_data::{self, Mode};
@@ -194,36 +196,80 @@ fn separator_takes_where_shift_is_and_how_it_looks_as_written() {
 
 #[test]
 fn the_text_around_is_kept_however_written() {
-    let quoted = done(&with_shift("<key id='shift' role='shift' width='1.5' send='caps'\n         when = '!table'/>"));
-    assert!(quoted.contains("when = '!table !composing'/>\n    <key id=\"apostrophe\""), "{quoted}");
-    let children = done(&with_shift(
-        "<key id=\"shift\" role=\"shift\" width=\"1.5\" label=\"a&gt;b\" send=\"caps\" when=\"!table\"><variant when=\"roots\" label=\">\"/></key>",
-    ));
-    assert!(children.contains("<variant when=\"roots\" label=\">\"/></key>\n    <key id=\"apostrophe\""), "{children}");
-    let tight = done(&with_shift("<key id=\"shift\" role=\"shift\" width=\"1.5\" send=\"caps\"/>"));
-    assert!(tight.contains("send=\"caps\" when=\"!composing, table\"/>"), "{tight}");
-    let crlf = done(&v060().replace('\n', "\r\n"));
-    assert!(crlf.contains("\r\n    <key id=\"apostrophe\"") && !crlf.replace("\r\n", "").contains('\n'));
-    let cr = done(&v060().replace('\n', "\r"));
-    assert!(cr.contains("\r    <key id=\"apostrophe\"") && !cr.contains('\n'));
-    let mixed = v060().replace(SHIFT_060, &SHIFT_060.replace('\n', "\r\n"));
-    assert!(done(&mixed).contains("\n    <key id=\"apostrophe\""));
-    let mut one = String::new();
-    let mut skipping = false;
-    for c in v060().chars() {
-        if c == '\n' {
-            one.push(' ');
-            skipping = true;
-        } else if skipping && c.is_whitespace() {
-            continue;
-        } else {
-            skipping = false;
-            one.push(c);
-        }
-    }
-    let out = done(&one);
-    assert!(out.contains("when=\"!table !composing\"/> <key id=\"apostrophe\""), "{out}");
-    assert!(!out.contains('\n'));
+    type Row = (&'static str, Box<dyn Fn()>);
+    let rows: Vec<Row> = vec![
+        (
+            "single quotes and space about `=`, a line break in the tag",
+            Box::new(|| {
+                let quoted = done(&with_shift(
+                    "<key id='shift' role='shift' width='1.5' send='caps'\n         when = '!table'/>",
+                ));
+                assert!(quoted.contains("when = '!table !composing'/>\n    <key id=\"apostrophe\""), "{quoted}");
+            }),
+        ),
+        (
+            "`>` in a value, children: after its end tag",
+            Box::new(|| {
+                let children = done(&with_shift(
+                    "<key id=\"shift\" role=\"shift\" width=\"1.5\" label=\"a&gt;b\" send=\"caps\" when=\"!table\"><variant when=\"roots\" label=\">\"/></key>",
+                ));
+                assert!(
+                    children.contains("<variant when=\"roots\" label=\">\"/></key>\n    <key id=\"apostrophe\""),
+                    "{children}"
+                );
+            }),
+        ),
+        (
+            "no space before `/>`",
+            Box::new(|| {
+                let tight = done(&with_shift("<key id=\"shift\" role=\"shift\" width=\"1.5\" send=\"caps\"/>"));
+                assert!(tight.contains("send=\"caps\" when=\"!composing, table\"/>"), "{tight}");
+            }),
+        ),
+        (
+            "CRLF: the break of Shift's line",
+            Box::new(|| {
+                let crlf = done(&v060().replace('\n', "\r\n"));
+                assert!(crlf.contains("\r\n    <key id=\"apostrophe\"") && !crlf.replace("\r\n", "").contains('\n'));
+            }),
+        ),
+        (
+            "CR: the break of Shift's line",
+            Box::new(|| {
+                let cr = done(&v060().replace('\n', "\r"));
+                assert!(cr.contains("\r    <key id=\"apostrophe\"") && !cr.contains('\n'));
+            }),
+        ),
+        (
+            "mixed: the break of Shift's line",
+            Box::new(|| {
+                let mixed = v060().replace(SHIFT_060, &SHIFT_060.replace('\n', "\r\n"));
+                assert!(done(&mixed).contains("\n    <key id=\"apostrophe\""));
+            }),
+        ),
+        (
+            "one line: a space",
+            Box::new(|| {
+                let mut one = String::new();
+                let mut skipping = false;
+                for c in v060().chars() {
+                    if c == '\n' {
+                        one.push(' ');
+                        skipping = true;
+                    } else if skipping && c.is_whitespace() {
+                        continue;
+                    } else {
+                        skipping = false;
+                        one.push(c);
+                    }
+                }
+                let out = done(&one);
+                assert!(out.contains("when=\"!table !composing\"/> <key id=\"apostrophe\""), "{out}");
+                assert!(!out.contains('\n'));
+            }),
+        ),
+    ];
+    assert_rows(rows, |r| r.0.to_string(), |r| (r.1)());
 }
 
 const ROW_HEAD: &str = "<row split=\"halves\">\n    <!-- 码表时";
@@ -266,23 +312,48 @@ fn two_shifts_get_one_each_where_they_never_show_together() {
         )
     };
     let apostrophes = |text: &str| done(text).matches("id=\"apostrophe\"").count();
-    assert_eq!(2, apostrophes(&with_row("landscape")));
-    let two = with_shift(
-        "<key id=\"shift\" role=\"shift\" width=\"1.5\" send=\"caps\" when=\"!table !landscape\"/>\n    <key id=\"shift\" role=\"shift\" width=\"2\" send=\"caps\" when=\"!table landscape\"/>",
-    );
-    assert_eq!(2, apostrophes(&two));
-    assert!(done(&two).contains("width=\"2\" label=\"分词\""));
-    kept(&with_row("!compact"), "two Shifts");
-    kept(
-        &with_shift(
-            "<key id=\"shift\" role=\"shift\" width=\"1.5\" send=\"caps\" when=\"!table\"/>\n    <key id=\"shift2\" role=\"shift\" width=\"1.5\" send=\"caps\" when=\"!table\"/>",
+    type Row<'a> = (&'static str, Box<dyn Fn() + 'a>);
+    let rows: Vec<Row> = vec![
+        (
+            "by their rows' when=: one in portrait, one in landscape",
+            Box::new(|| assert_eq!(2, apostrophes(&with_row("landscape")))),
         ),
-        "two Shifts",
-    );
-    let other = with_shift(
-        "<key id=\"shift\" role=\"shift\" width=\"1.5\" send=\"caps\" when=\"!table\"/>\n    <key id=\"shift2\" role=\"shift\" width=\"1.5\" send=\"caps\" when=\"table looking-up\"/>",
-    );
-    assert_eq!(1, apostrophes(&other));
+        (
+            "by their keys' when=: each its own width",
+            Box::new(|| {
+                let two = with_shift(
+                    "<key id=\"shift\" role=\"shift\" width=\"1.5\" send=\"caps\" when=\"!table !landscape\"/>\n    <key id=\"shift\" role=\"shift\" width=\"2\" send=\"caps\" when=\"!table landscape\"/>",
+                );
+                assert_eq!(2, apostrophes(&two));
+                assert!(done(&two).contains("width=\"2\" label=\"分词\""));
+            }),
+        ),
+        (
+            "shown together by their rows (both in portrait unless compact): kept",
+            Box::new(|| kept(&with_row("!compact"), "two Shifts")),
+        ),
+        (
+            "shown together by their keys: kept",
+            Box::new(|| {
+                kept(
+                    &with_shift(
+                        "<key id=\"shift\" role=\"shift\" width=\"1.5\" send=\"caps\" when=\"!table\"/>\n    <key id=\"shift2\" role=\"shift\" width=\"1.5\" send=\"caps\" when=\"!table\"/>",
+                    ),
+                    "two Shifts",
+                )
+            }),
+        ),
+        (
+            "the other only under a table, never while typed: one 分词, the other left alone",
+            Box::new(|| {
+                let other = with_shift(
+                    "<key id=\"shift\" role=\"shift\" width=\"1.5\" send=\"caps\" when=\"!table\"/>\n    <key id=\"shift2\" role=\"shift\" width=\"1.5\" send=\"caps\" when=\"table looking-up\"/>",
+                );
+                assert_eq!(1, apostrophes(&other));
+            }),
+        ),
+    ];
+    assert_rows(rows, |r| r.0.to_string(), |r| (r.1)());
 }
 
 #[test]
@@ -331,9 +402,7 @@ fn a_pack_with_a_separator_or_what_shift_cannot_give_way_to_is_kept() {
             "bytes",
         ),
     ];
-    for (text, why) in rows {
-        kept(&text, why);
-    }
+    assert_rows(rows, |(_, why)| why.to_string(), |(text, why)| kept(text, why));
     done(&with_shift(&format!(
         "{SHIFT_060}\n    <key id=\"quote\" label=\"'\" send=\"'\" width=\"0\" when=\"field=never\"/>"
     )));

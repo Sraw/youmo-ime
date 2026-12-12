@@ -1,13 +1,14 @@
-# 幽默输入法 for HarmonyOS (first test build)
+# 幽默输入法 for HarmonyOS
 
 An ArkTS project: the app (`EntryAbility`: the text pack's import, the settings, how to turn the keyboard on) and the input method
-(`InputMethodExtensionAbility` `YoumoIme`, one fixed soft keyboard panel). Typing goes to the Rust engine through
+(`InputMethodExtensionAbility` `YoumoIme`, one soft keyboard panel: docked `FLG_FIXED`, or `FLG_FLOATING` while the keyboard floats, `ime/KeyboardStyle.ets`). Typing goes to the Rust engine through
 `libyoumo_ohos.so` (`lib/engine-rs/ffi-ohos`, N-API by napi-ohos): one call a key, a reply with what to delete,
 commit and show. The design and the test plan: `dev/design/port-ohos.md` in the main clone.
 
-What it does: full pinyin, the candidate bar and its expanded page, learning (the data group's `engine`), ，。, space,
-Backspace (repeats while held) and Enter (labelled with the field's action). Email, URL, number, phone, date and
-one-time-code fields type keys as they are (`,` `.`), as password fields do. 🌐 goes round the input methods the app's 输入法 page lists: 拼音 (26, 18 or 14 keys, 九键, 注音九键 or 注音全键盘), 双拼 (26, 18 or 14 keys, 九键; 乱序17 its own), 五笔, 五笔拼音, 仓颉, 自然码, 二笔, 笔画 and English (26 keys or 九键). Brackets and quotes close themselves (a setting). 手写, a button of the bar, has one write on the letters, as on Android. No voice yet.
+What it does: Android's keyboard on the same engine; what differs is in `docs/platforms.md` (the system's limits, and
+no voice yet). Email, URL, number, phone, date and one-time-code fields type keys as they are (`,` `.`), as password
+fields do: email and URL fields get their keyboards and the bar's address suffixes (TB-314, TB-326), number, phone
+and date fields the number pad. 🌐 goes round the input methods the app's 输入法 page lists: 拼音 (26, 18 or 14 keys, 九键, 注音九键 or 注音全键盘), 双拼 (26, 18 or 14 keys, 九键; 乱序17 its own), 五笔, 五笔拼音, 仓颉, 自然码, 二笔, 笔画 and English (26 keys or 九键). Brackets and quotes close themselves (a setting). 手写, a button of the bar, has one write on the letters, as on Android. No voice yet.
 
 ## Layout
 

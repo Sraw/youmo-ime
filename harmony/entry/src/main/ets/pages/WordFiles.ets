@@ -214,8 +214,8 @@ struct WordFilesPage {
   }
 
   // 并入基础词库 from here, as the 基础词库 page does it: the file read again for the base and compiled in
+  // prepare drops the lines it refuses, import those it is given
   private async intoBase(shelf: BaseShelf, uri: string, fileName: string): Promise<void> {
-    let lines = '';
     this.reading = true;
     try {
       const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
@@ -230,10 +230,7 @@ struct WordFilesPage {
         await this.ask('导入错误', baseRefusedSaid(found[1], fileName), '确定');
         return;
       }
-      lines = found[0];
-      const taken = lines;
-      lines = '';
-      const kept = await shelf.import(taken, keptName(fileName), found[1].words);
+      const kept = await shelf.import(found[0], keptName(fileName), found[1].words);
       this.reading = false;
       if (kept.outcome !== 'words') {
         await this.ask('导入错误', baseRefusedSaid(kept, fileName), '确定');
@@ -242,9 +239,6 @@ struct WordFilesPage {
       }
     } finally {
       this.reading = false;
-      if (lines.length > 0) {
-        shelf.drop(lines);
-      }
     }
   }
 
@@ -399,5 +393,7 @@ struct WordFilesPage {
     .width('100%')
     .height('100%')
     .align(Alignment.Top)
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+    .backgroundColor($r('sys.color.background_primary'))
   }
 }

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! A field the keyboard sees only as the text around its cursor and writes only at its cursor (iOS's
 //! `UITextDocumentProxy`). [ContextCaret] is the [Editor] the session writes into there: it keeps the field as Android
 //! would hold it (a [FakeEditor] over what was last seen) and hands the platform the [Edit]s that take the field from

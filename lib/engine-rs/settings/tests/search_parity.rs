@@ -1,5 +1,6 @@
 //! Settings search as Kotlin's `SettingsSearch` finds (parity/settings/search-*, written by the app's
 //! SettingsSearchParityTest from its own index).
+// contract: parity/settings/search-*, the app's own index searched by Kotlin SettingsSearch
 
 use youmo_settings::search::{Entry, Kind, SettingsSearch};
 

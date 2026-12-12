@@ -128,9 +128,11 @@ internal class KeySwipes(
     fun attach(key: KeyHandle, def: KeyDef, longPopup: LongPopup) {
         if (!touch.attach(key.keyGesture, def.swipeKey)) return
         val held = touch.Held()
+        // the key calls its listener with itself: one target, not one per move
+        val target = Target(key, def)
         val old = key.gestureListener
         key.gestureListener = { v, event ->
-            touch.touched(Target(v, def), event, held, longPopup) || old?.invoke(v, event) ?: false
+            touch.touched(target, event, held, longPopup) || old?.invoke(v, event) ?: false
         }
     }
 

@@ -70,13 +70,26 @@ fn spot(s: Spot) -> WindowSpot {
 
 #[cfg(target_env = "ohos")]
 fn area_of(area: Vec<f64>) -> Area {
+    if area.len() != 4 {
+        // a page's bug: the window then goes to the corner, so it is said where
+        crate::ohos::hilog(youmo_typist::typist::Level::Error, "the hardware window's area", &format!("{area:?}"));
+    }
     let at = |i: usize| area.get(i).copied().unwrap_or(0.0) as f32;
     Area { width: at(0), height: at(1), top: at(2), bottom: at(3) }
 }
 
 #[cfg(target_env = "ohos")]
 fn cursor_of(cursor: Vec<f64>) -> Option<Cursor> {
-    let [x, top, bottom] = *cursor.as_slice() else { return None };
+    let [x, top, bottom] = *cursor.as_slice() else {
+        if !cursor.is_empty() {
+            crate::ohos::hilog(
+                youmo_typist::typist::Level::Error,
+                "the hardware window's cursor",
+                &format!("{cursor:?}"),
+            );
+        }
+        return None;
+    };
     Some(Cursor { x: x as f32, top: top as f32, bottom: bottom as f32 })
 }
 

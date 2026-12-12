@@ -66,6 +66,15 @@ fn englishs_word_is_typed_and_corrected_in_the_field() {
 }
 
 #[test]
+fn an_empty_key_mid_word_is_asked_for_like_any_other() {
+    let (mut e, _) = field(&at("x ", "", ""));
+    assert_eq!(said(e.reply("", "t", 0, &[], &at("x ", "", ""))), "+t");
+    let english = youmo_engine::runtime::im::ENGLISH;
+    let mark = e.ask(&at("x t", "", ""), english, Some("1"), None, true, true);
+    assert_eq!(e.ask(&at("x t", "", ""), english, Some(""), None, true, true), mark);
+}
+
+#[test]
 fn a_word_remembered_from_its_characters_is_there_already() {
     // the app spoke late, so none of it is surely the engine's
     let (mut e, t) = wrote(&at("", "", ""), "我", &at("我", "", ""));

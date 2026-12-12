@@ -37,8 +37,9 @@ def en37(d):
     return f"App 收到「{told}」"
 
 
-def harmony_web(d):
-    """the UAT build's web page with its one plain field, tapped: the keyboard up; gives the field's text, | at the cursor"""
+def harmony_web(d, key="4"):
+    """the UAT build's web page with its one plain field, tapped: the keyboard up with key on it; gives the field's text,
+    | at the cursor"""
     b = uat.HARMONY_BUNDLE
     d.hdc.sh(f"hilog -r; aa force-stop {b}; aa start -a EntryAbility -b {b} --ps uat web")
     time.sleep(4)
@@ -48,15 +49,15 @@ def harmony_web(d):
     d._click(*uat._middle(web["bounds"]))
     end = time.time() + 15
     d._keys = d._key_places()
-    while "4" not in d._keys and time.time() < end:
+    while key not in d._keys and time.time() < end:
         time.sleep(0.5)
         d._keys = d._key_places()
         # the keyboard comes back in pinyin, its English the nine keys chosen
-        if "space" in d._keys and "4" not in d._keys:
+        if "space" in d._keys and key not in d._keys:
             d.press("lang", after=1.5)
             d._keys = d._key_places()
-    if "4" not in d._keys:
-        raise Blocked(f"网页框里没出九键：{sorted(d._keys)[:8]}")
+    if key not in d._keys:
+        raise Blocked(f"网页框里的键盘没有 {key}：{sorted(d._keys)[:8]}")
     return lambda: ([l.split("youmo-web: ", 1)[1].rstrip() for l in d.hdc.sh("hilog -x -D 0x5971 | grep 'youmo-web: '")
                      .splitlines() if "youmo-web: " in l] or [None])[-1]
 
@@ -266,3 +267,4 @@ def en36(d):
         check("the" in c[:3], f"{name} 候选 {c[:4]}")
         check(t == "the ", f"{name} 框里「{t}」")
     return "；".join(seen)
+case("EN-40", platforms="ios", needs="manual:iOS 网页聊天框发送清空后打下一个词；模拟器上 testEnglishWebSent 只断言打进了词")(lambda d: None)

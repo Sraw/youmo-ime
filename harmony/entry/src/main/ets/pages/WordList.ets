@@ -79,11 +79,12 @@ struct WordListPage {
 
   // refused while the queue did not read: one written over it would drop the requests in it; or the keyboard's done
   // mark, which a new request's id is to be past
-  private ask(op: WordOp): void {
+  private ask(op: WordOp): boolean {
     if (!this.s.appOk || !this.s.imeOk) {
-      return;
+      return false;
     }
     this.put(WORD_OPS, JSON.stringify(queued(opsOf(this.s.wordOps), this.s.wordsDone, op, Date.now())));
+    return true;
   }
 
   private title(): string {
@@ -103,9 +104,9 @@ struct WordListPage {
       message: removalAsked(this.kind, 1),
       primaryButton: { value: '取消', action: () => {} },
       secondaryButton: {
-        value: this.removal(), fontColor: RED, action: () => this.ask({
-          id: 0, op: 'remove', kind: this.kind, text: '', pinyin: '', rows: [w]
-        })
+        value: this.removal(), fontColor: RED, action: () => {
+          this.ask({ id: 0, op: 'remove', kind: this.kind, text: '', pinyin: '', rows: [w] });
+        }
       }
     });
   }
@@ -165,7 +166,11 @@ struct WordListPage {
       this.error = '拼音和词对不上：每个字一个音节';
       return;
     }
-    this.ask({ id: 0, op: this.kind === BLOCKED ? 'block' : 'add', kind: this.kind, text: text, pinyin: this.pinyin, rows: [] });
+    // the form stays with what was typed: the settings went unread since it opened
+    if (!this.ask({ id: 0, op: this.kind === BLOCKED ? 'block' : 'add', kind: this.kind, text: text, pinyin: this.pinyin, rows: [] })) {
+      this.error = '没能读出设置，这次没保存，稍后再试';
+      return;
+    }
     this.adding = false;
   }
 
@@ -276,15 +281,21 @@ struct WordListPage {
   }
 
   build() {
-    if (this.adding) {
-      Scroll() {
-        this.form()
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+    Stack({ alignContent: Alignment.TopStart }) {
+      if (this.adding) {
+        Scroll() {
+          this.form()
+        }
+        .width('100%')
+        .height('100%')
+        .align(Alignment.Top)
+      } else {
+        this.page()
       }
-      .width('100%')
-      .height('100%')
-      .align(Alignment.Top)
-    } else {
-      this.page()
     }
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('sys.color.background_primary'))
   }
 }

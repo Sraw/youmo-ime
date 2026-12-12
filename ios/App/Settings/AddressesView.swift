@@ -168,16 +168,20 @@ struct AddressSuffixesView: View {
             let lists = AddressesView.stored()
             entries = email ? lists.email : lists.url
         }
-        .alert(title, isPresented: $adding) {
+        .askingText(title, isPresented: $adding) {
             TextField(email ? "如 company.com" : "如 .io", text: $typed)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .keyboardType(.URL)
                 .accessibilityIdentifier("suffixField")
-            Button("取消", role: .cancel) {}
-            // each once
-            Button("确定") { if let e = entry(typed), !entries.contains(e) { entries.append(e); save() } }
-                .disabled(entry(typed).map { entries.contains($0) } ?? true)
+        } choices: {
+            [
+                AskChoice(title: "取消", role: .cancel),
+                // each once
+                AskChoice(title: "确定", off: entry(typed).map { entries.contains($0) } ?? true) {
+                    if let e = entry(typed), !entries.contains(e) { entries.append(e); save() }
+                },
+            ]
         }
         .alert("重置", isPresented: $resetting) {
             Button("取消", role: .cancel) {}

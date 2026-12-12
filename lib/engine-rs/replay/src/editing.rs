@@ -37,7 +37,7 @@ pub(crate) const CASES: &[Case] = &[
     ("editing/commit-check", commit_check),
     ("editing/session", editing_session),
     ("editing/posted", posted),
-    ("editing/delayed", delayed),
+    ("editing/delayed", posted),
     ("editing/context", context_caret),
 ];
 
@@ -1078,12 +1078,6 @@ fn editing_session(lines: &[&str]) -> Vec<String> {
 }
 
 fn posted(lines: &[&str]) -> Vec<String> {
-    let mut run = SessionRun::new();
-    run.posted = Some(Posted::default());
-    lines.iter().map(|line| run.line(line)).collect()
-}
-
-fn delayed(lines: &[&str]) -> Vec<String> {
     let mut run = SessionRun::new();
     run.posted = Some(Posted::default());
     lines.iter().map(|line| run.line(line)).collect()

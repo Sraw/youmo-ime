@@ -45,7 +45,8 @@ open class SceneKeyCell(context: Context, theme: Theme, private val ownSize: Boo
     private inner class DrawnIn(val theme: Theme) {
         val shownLook = ThemeManager.shownLook(theme)
         val fonts = SceneFonts.of(theme, shownLook)
-        val measurer = AndroidTextMeasurer(fonts)
+        // the board's, shared: RustScenes keeps a few measurers' sizes, which a grid's own one each would push out
+        val measurer: AndroidTextMeasurer = SceneBoard.measurer(theme, shownLook)
         val sceneTheme = SceneThemes.of(theme, shownLook)
         val painter = ScenePainter(this@SceneKeyCell, shownLook, BoardImages.NONE, fonts, PackIcons.of(theme))
     }

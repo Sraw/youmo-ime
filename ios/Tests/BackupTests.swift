@@ -180,6 +180,11 @@ final class BackupTests: XCTestCase {
         }
     }
 
+    // its way out told, not the generic one: else only clearing the clipboard ends it
+    func testAClipboardThatDoesNotReadSaysTheWayOut() {
+        XCTAssertTrue(BackupTexts.failed(RestoreFailure.clipboardUnread).hasPrefix("上次恢复的剪贴板收藏还没放进剪贴板"))
+    }
+
     func testTheQuestionSaysWhatGoesWhere() {
         func item(_ kind: BackupKind, _ how: BackupHow) -> BackupRestore { BackupRestore(kind: kind, count: 1, how: how) }
         let skip = [BackupSkip(kind: .favorites, reason: .notOnThisPlatform, count: 1, examples: [])]

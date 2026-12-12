@@ -68,10 +68,14 @@ impl HardwareKeys {
         self.switching.input_method_changed(&im, &current, &enabled);
     }
 
-    /// Where [action] goes from [current] of [enabled]; null for nowhere.
+    /// Where [action] (press's: 1 toggle, 2 next) goes from [current] of [enabled]; null for nowhere, and for 0.
     #[napi(catch_unwind)]
     pub fn switch_to(&mut self, action: i32, current: String, enabled: Vec<String>) -> Option<String> {
-        let action = if action == 2 { Action::Next } else { Action::Toggle };
+        let action = match action {
+            1 => Action::Toggle,
+            2 => Action::Next,
+            _ => return None,
+        };
         self.switching.switch(action, &current, &enabled).map(str::to_owned)
     }
 }

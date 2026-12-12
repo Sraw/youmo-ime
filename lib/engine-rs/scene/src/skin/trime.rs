@@ -199,8 +199,9 @@ impl Includes<'_> {
         if size > limits::MAX_TEXT_BYTES as i64 || self.composed_bytes.get() > MAX_COMPOSED_BYTES {
             return Err(SkinError::with(Reason::Broken, name));
         }
-        if let Some(Some(t)) = self.parsed.borrow().get(&name) {
-            return Ok(Some(t.clone()));
+        // an empty or unreadable file is kept too: none read again at each include of it
+        if let Some(t) = self.parsed.borrow().get(&name) {
+            return Ok(t.clone());
         }
         let t = yaml::parse(&self.f.text(Some(&name)));
         self.parsed.borrow_mut().insert(name, t.clone());

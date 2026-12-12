@@ -5,8 +5,11 @@
 package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.pinyin.Near
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
+import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.VirtualHostClock
 import org.junit.Assert.assertEquals
@@ -97,12 +100,16 @@ class RustHostDoorTest {
         val doors = listOf(open(), open(viaJni))
         val outs = doors.map { d ->
             d.enter { setCurrentInputMethod(it, InputMethodCatalog.PINYIN) }
-            "nihao shijie".map { c -> d.sendKey(c.code, 0, up = false, virtual = c == ' ', timestamp = -1).copy(settings = null) }
+            val typed = "nihao shijie".map { c -> d.sendKey(c.code, 0, up = false, virtual = c == ' ', timestamp = -1).copy(settings = null) }
+            // a release with a real timestamp and a key with a touch payload: swapped up/virtual flags, a lost timestamp or payload differ
+            val touch = Touch(0.4f, 0.6f, 30f, 40f, listOf(Near('m', 0.2f, 0.1f, 1f, 1f, true)))
+            typed + d.sendKey('a'.code, 0, up = true, virtual = false, timestamp = 1234).copy(settings = null) +
+                d.sendKey('n'.code, 0, up = false, virtual = false, timestamp = 1240, payload = Action.Key('n', at = 0.5f, touch = touch)).copy(settings = null)
         }
         assertEquals(outs[0], outs[1])
         assertTrue(outs[1].toString(), outs[1].any { o -> o.told.any { (it as? HostTold.Event)?.event is HostEvent.Commit } })
         doors.forEach(RustHostDoor::close)
-        assertThrows(IllegalStateException::class.java) { doors[1].sendKey('a'.code, 0, up = false, virtual = false, timestamp = -1) }
+        assertThrows(EngineException.Closed::class.java) { doors[1].sendKey('a'.code, 0, up = false, virtual = false, timestamp = -1) }
         engines.close()
         viaJni.close()
     }
@@ -116,7 +123,7 @@ class RustHostDoorTest {
         assertTrue("$threw", threw is EngineException)
         // the binding's object and the JNI door's count let go all the same
         assertThrows(IllegalStateException::class.java) { door.isEmpty() }
-        assertThrows(IllegalStateException::class.java) { door.sendKey('a'.code, 0, up = false, virtual = false, timestamp = -1) }
+        assertThrows(EngineException.Closed::class.java) { door.sendKey('a'.code, 0, up = false, virtual = false, timestamp = -1) }
         viaJni.close()
     }
 

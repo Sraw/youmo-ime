@@ -11,12 +11,16 @@ import org.fcitx.fcitx5.android.settings.SettingsSchema
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.vibrator
 
-/** The shared schema's conditions over this app's settings and an input method page's engine options; a key without one fails at once. */
+/** The shared schema's conditions over this app's settings and an input method page's engine options; a key without one fails as it is asked. */
 object SettingConditions {
 
-    /** [values]: the settings' values as stored or their defaults, of the instance the row belongs to. */
+    /**
+     * [values]: the settings' values as stored or their defaults, of the instance the row belongs to. Looked up as the row
+     * first asks: AppPrefs is made on the main thread as the keyboard starts, the schema read from the APK later
+     * (SettingConditionsTest asks every row).
+     */
     fun enabled(values: (String) -> Any?, key: String): () -> Boolean {
-        val cond = SettingsSchema.shipped.enabledWhen.getValue(key)
+        val cond by lazy { SettingsSchema.shipped.enabledWhen.getValue(key) }
         return { cond.holds({ normal(values(it)) }, ::fact) }
     }
 

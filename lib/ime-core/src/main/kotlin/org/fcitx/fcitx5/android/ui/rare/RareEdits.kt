@@ -65,9 +65,11 @@ class RareEdits(private val grid: RareGrid, private val levels: CharLevels, read
     /** Changes made since (the page made anew while the save ran) laid over [file], still to save. */
     fun saved(file: RareChoice, sent: Int) {
         val later = made.drop(sent)
+        // first: a save it throws on leaves the page's changes as they were, as the Rust core does
+        val next = file.with(later, levels)
         made.clear()
         made += later
-        choice = file.with(later, levels)
+        choice = next
         saves++
     }
 

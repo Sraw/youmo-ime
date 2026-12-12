@@ -125,7 +125,8 @@ pub fn keyboard_style_shown(style: String, under: String) -> String {
 #[cfg(target_env = "ohos")]
 #[napi(catch_unwind)]
 pub fn keyboard_style_toggled(style: String, under: String, to: String) -> StoredStyle {
-    let to = STYLES.iter().find(|(n, _)| *n == to).map_or(KeyboardStyle::OneHanded, |(_, s)| *s);
+    // a name it does not know leaves the stored style as it is
+    let Some(to) = STYLES.iter().find(|(n, _)| *n == to).map(|(_, s)| *s) else { return StoredStyle { style, under } };
     let (style, under) = toggled(&style, &under, to);
     StoredStyle { style, under }
 }

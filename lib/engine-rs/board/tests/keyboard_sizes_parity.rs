@@ -196,3 +196,25 @@ fn page_places_as_kotlin() {
         out
     });
 }
+
+// contract: the scene's layout check cannot read the board's sizes, so its copies of them are held here
+#[test]
+fn the_layout_check_measures_at_the_boards_heights() {
+    use youmo_scene::layout::check::{self, Screen};
+    let [compact, standard] = [keyboard_sizes::LEVELS[keyboard_sizes::COMPACT], keyboard_sizes::LEVELS[2]];
+    let rows = keyboard_sizes::LANDSCAPE_ROWS;
+    let turned =
+        |large: bool, level: [i32; 2]| rows * keyboard_sizes::landscape_row_dp(f64::from(level[1]), large) as i32;
+    let tall = Screen { width_dp: 412, turned: false, tall_dp: 915 };
+    assert_eq!(check::keys_dp(&tall, false), 915 * standard[0] / 100);
+    assert_eq!(check::keys_dp(&tall, true), 915 * compact[0] / 100);
+    let phone = Screen { width_dp: 800, turned: true, tall_dp: 360 };
+    assert_eq!(check::keys_dp(&phone, false), turned(false, standard));
+    assert_eq!(check::keys_dp(&phone, true), turned(false, compact));
+    let side = keyboard_sizes::LARGE_SHORT_SIDE_DP;
+    let large = Screen { width_dp: side * 2, turned: true, tall_dp: side };
+    assert!(large.large() && !Screen { tall_dp: side - 1, ..large }.large());
+    assert_eq!(check::keys_dp(&large, false), turned(true, standard));
+    assert_eq!(check::keys_dp(&large, true), turned(true, compact));
+    assert_eq!(check::LOWEST_DP, rows * keyboard_sizes::MIN_ROW_DP);
+}

@@ -93,8 +93,8 @@ fn next_piece() -> i32 {
 impl InkPad {
     /// The user's to set, the hand's pace.
     pub fn set_finish_ms(&mut self, ms: i64) {
-        assert!(ms > 0, "finish after {ms} ms");
-        self.finish_ms = ms;
+        // a stored setting, checked here rather than at every door: never a panic, at least a millisecond
+        self.finish_ms = ms.max(1);
     }
 
     pub fn piece(&self) -> i32 {

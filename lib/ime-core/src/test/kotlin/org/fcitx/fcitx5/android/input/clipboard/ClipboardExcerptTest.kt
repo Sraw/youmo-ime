@@ -36,4 +36,10 @@ class ClipboardExcerptTest {
     fun aLineOfExactlyTheExcerptLengthKeepsTheNextLine() {
         assertEquals("abc\ngh", excerpt("abc\ngh", chars = 3))
     }
+
+    @Test
+    fun aCutFallingInsideASurrogatePairLeavesItWhole() {
+        assertEquals("ab", excerpt("ab\uD83D\uDE00c", chars = 3))
+        assertEquals("ab\uD83D\uDE00", excerpt("ab\uD83D\uDE00c", chars = 4))
+    }
 }

@@ -268,7 +268,8 @@ class KeyGestureTest {
         touch(ACTION_UP, x = 20f, pointer = 0)
         touch(ACTION_UP, x = 80f, pointer = 1)
         assertEquals(0, key.count("long"))
-        assertTrue(key.did.toString(), "click 0.8" in key.did)
+        // 0.8 is also where the touch last came down: each lift's own place, not that twice
+        assertEquals(listOf("click 0.2", "click 0.8"), key.did.filter { it.startsWith("click") })
     }
 
     @Test

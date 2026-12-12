@@ -50,13 +50,16 @@ internal suspend fun HostApi.editUserWord(old: UserWord, text: String, pinyin: S
     EngineNotices.saidByPage(R.string.learning_unkept) {
         fun UserWord.among(words: Collection<UserWord>) = words.any { it.text == this.text && it.pinyin == this.pinyin }
         val before = userWords(UserWord.Kind.ADDED)
-        val (added, kept) = keeping { addUserWord(text, pinyin).also { if (it) removeUserWords(listOf(old)) } }
+        var removalKept = true
+        val (added, kept) = keeping { addUserWord(text, pinyin).also { if (it) removalKept = keeping { removeUserWords(listOf(old)) }.second } }
         val now = userWords(UserWord.Kind.ADDED)
-        // the old one gone, the list was written whole after: the edit is all there
         if (added && !kept && old.among(now)) {
             val new = now.filterNot { it.among(before) }
             val (_, takenBack) = keeping { if (new.isNotEmpty()) removeUserWords(new) }
             EngineNotices.failed(if (takenBack) refusedMessage(R.string.learning_change_refused) else R.string.learning_edit_refused)
+        } else if (added && !removalKept) {
+            // gone in memory alone: the list was not written whole after, which would have taken the new one too
+            EngineNotices.failed(R.string.learning_unkept)
         }
         added
     }

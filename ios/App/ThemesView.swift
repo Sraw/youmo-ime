@@ -153,7 +153,11 @@ final class ThemeModel: ObservableObject {
     /// The theme as a `.theme` file to share.
     func export(_ c: Card) {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("theme-export", isDirectory: true)
-        let out = dir.appendingPathComponent(c.name.replacingOccurrences(of: ":", with: "_") + ".theme")
+        // the name is the theme file's, perhaps another's: one path part, as the layouts' export_name makes it
+        let safe = String(String.UnicodeScalarView(c.name.unicodeScalars.filter { !CharacterSet.controlCharacters.contains($0) }
+            .map { "/\\:".unicodeScalars.contains($0) ? "_" : $0 }))
+            .trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: ".")))
+        let out = dir.appendingPathComponent((safe.isEmpty ? "theme" : safe) + ".theme")
         work(failing: "导出失败：") {
             try? FileManager.default.removeItem(at: dir)
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

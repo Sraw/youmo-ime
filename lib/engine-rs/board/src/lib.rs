@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! The keyboard half every platform shares: what the keyboard writes into the field, how it follows the field's cursor
 //! and what its keys' touches mean, ported from ime-core's `input/` part by part. Text is UTF-16 code units throughout:
 //! Android and HarmonyOS tell positions in them, and a field may hold an unpaired surrogate.

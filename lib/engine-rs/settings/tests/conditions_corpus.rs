@@ -1,5 +1,6 @@
 //! Every condition of the schema over every mix of the values it reads (export/settings/conditions.tsv): the platforms'
 //! own evaluators (Android's `SettingCond`) are held to these answers. `SETTINGS_RECORD=1 cargo test` writes it anew.
+// contract: export/settings/conditions.tsv, which every platform's own condition evaluator is held to
 
 use youmo_settings::schema::{Cond, Kind, Value, schema};
 

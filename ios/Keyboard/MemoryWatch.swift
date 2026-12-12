@@ -1,7 +1,9 @@
 /// What a keyboard short of memory lets go of, before the system ends it: what the engine can build again, then the
-/// large sentence model (HIGH runs as MEDIUM), each once in a process and never taken back, so it does not go back and
-/// forth. Told what is left after each key ([note]); asked between words ([look]), so a word's candidates do not change
-/// under it. Nothing is done while what is left is not known (the simulator).
+/// large sentence model (HIGH runs as MEDIUM), each once in a process by what is left and never taken back, so it does
+/// not go back and forth. Told what is left after each key ([note]); asked between words ([look]), so a word's
+/// candidates do not change under it. By what is left alone, nothing is done while it is not known (the simulator); the
+/// system's warning acts whether it is known or not: the large model goes unless it is known to fit, and every warning
+/// rebuilds.
 struct MemoryWatch {
     /// What is to be left before the limit, and what the large model takes beside it (HIGH less MEDIUM is 2 MB on the
     /// simulator, and some for its runs).

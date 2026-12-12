@@ -91,6 +91,103 @@ final class ClipTake {
     /// the answer would come to nothing.
     func closes(background: Bool) -> Bool { background || !reading }
 
+    /// The text of a copy that is only HTML, as Android's coerceToText: tags dropped, a line for each block, entities read.
+    /// Not by NSAttributedString, which loads WebKit into the keyboard's little memory, wants the main thread and may
+    /// fetch what the page links to.
+    static func htmlText(_ bytes: Data) -> String {
+        // a page saved as UTF-16 says so by its byte order mark; anything else is read as UTF-8
+        htmlText(bytes.starts(with: [0xFF, 0xFE]) || bytes.starts(with: [0xFE, 0xFF])
+            ? String(data: bytes, encoding: .utf16) ?? "" : String(decoding: bytes, as: UTF8.self))
+    }
+
+    static func htmlText(_ html: String) -> String {
+        let s = Array(html.unicodeScalars)
+        var out = String.UnicodeScalarView()
+        var i = 0, pre = 0, space = false
+        func lower(_ c: Unicode.Scalar) -> Unicode.Scalar { ("A"..."Z").contains(c) ? Unicode.Scalar(c.value + 32)! : c }
+        func at(_ from: Int, _ what: [Unicode.Scalar]) -> Bool {
+            from + what.count <= s.count && what.indices.allSatisfy { lower(s[from + $0]) == what[$0] }
+        }
+        func find(_ what: String, _ from: Int) -> Int? {
+            let what = Array(what.unicodeScalars)
+            return (from..<max(from, s.count)).first { at($0, what) }
+        }
+        // a "<" past the last ">" is no tag: not looked for again at each one
+        let lastClose = s.lastIndex(of: ">") ?? -1
+        // a ">" in a quoted attribute value ends no tag; once a quote never closes, quotes are no longer looked at, so
+        // that no "<" scans to the end again. A value's quote follows its "=", maybe after spaces (title = "x")
+        var quotes = true
+        func tagEnd(_ from: Int) -> Int? {
+            var quote: Unicode.Scalar?
+            var last = s[from - 1]
+            for j in from..<s.count {
+                if let q = quote {
+                    if s[j] == q { quote = nil }
+                } else if s[j] == ">" {
+                    return j
+                } else if quotes, s[j] == "\"" || s[j] == "'", last == "=" {
+                    quote = s[j]
+                }
+                if !s[j].properties.isWhitespace { last = s[j] }
+            }
+            quotes = false
+            return find(">", from)
+        }
+        func breakLine() {
+            space = false
+            if let last = out.last, last != "\n" { out.append("\n") }
+        }
+        func put(_ c: Unicode.Scalar) {
+            if pre == 0, c == " " || c == "\t" || c == "\n" || c == "\r" {
+                space = true
+                return
+            }
+            if space, let last = out.last, last != "\n" { out.append(" ") }
+            space = false
+            out.append(c)
+        }
+        while i < s.count {
+            let c = s[i]
+            if c == "<", at(i, Array("<!--".unicodeScalars)) {
+                i = find("-->", i + 4).map { $0 + 3 } ?? s.count
+            } else if c == "<", i < lastClose, s[i + 1] == "/" || s[i + 1] == "!" || s[i + 1] == "?" || s[i + 1].properties.isAlphabetic,
+                      let close = tagEnd(i + 1) {
+                let body = s[(i + 1)..<close].map(lower)
+                let closing = body.first == "/"
+                let name = String(String.UnicodeScalarView(body.drop { $0 == "/" }.prefix { CharacterSet.alphanumerics.contains($0) }))
+                i = close + 1
+                if !closing, ["script", "style", "head", "title"].contains(name) {
+                    i = find("</" + name, i).flatMap { find(">", $0) }.map { $0 + 1 } ?? s.count
+                } else if name == "br" {
+                    space = false
+                    out.append("\n")
+                } else if name == "pre" {
+                    pre = max(0, pre + (closing ? -1 : 1))
+                    breakLine()
+                } else if name == "td" || name == "th" {
+                    space = true
+                } else if ["p", "div", "li", "tr", "ul", "ol", "table", "blockquote", "dt", "dd", "hr", "h1", "h2", "h3", "h4", "h5", "h6",
+                            "section", "article", "header", "footer"].contains(name) {
+                    breakLine()
+                }
+            } else if c == "&", let semi = ((i + 1)..<min(s.count, i + 12)).first(where: { s[$0] == ";" }),
+                      let read = entity(String(String.UnicodeScalarView(s[(i + 1)..<semi]))) {
+                put(read)
+                i = semi + 1
+            } else {
+                put(c)
+                i += 1
+            }
+        }
+        return String(out)
+    }
+
+    private static func entity(_ name: String) -> Unicode.Scalar? {
+        if name.hasPrefix("#x") || name.hasPrefix("#X") { return UInt32(name.dropFirst(2), radix: 16).flatMap(Unicode.Scalar.init) }
+        if name.hasPrefix("#") { return UInt32(name.dropFirst()).flatMap(Unicode.Scalar.init) }
+        return ["amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": "\u{A0}"][name]
+    }
+
     private static func isSecret(_ types: [[String]]) -> Bool { types.joined().contains { secret.contains($0) } }
 
     /// A file's or a picture's address is no text.

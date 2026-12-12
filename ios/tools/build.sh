@@ -70,13 +70,13 @@ app() {
   cp "$IOS/../app/src/main/host-assets/pkgdata/unicode/charselectdata" "$OUT/engine/unicode/"
   cp "$generated/engine-charlevels/engine/charlevels.data" "$OUT/engine/" 2>/dev/null ||
     echo "no charlevels.data in $generated: built without 生僻字屏蔽" >&2
-  # its sounds and background pictures no keyboard here plays or shows: what a <sound> or a <picture>'s cuts name
+  # the background pictures no keyboard here shows: what a <picture> or its cuts name; the sounds stay, ThemeSounds plays them
   python3 - "$OUT/themes" <<'PY'
 import pathlib, sys
 import xml.etree.ElementTree as ET
 for xml in pathlib.Path(sys.argv[1]).glob("*/theme.xml"):
     root = ET.parse(xml).getroot()
-    names = {e.get("src") for t in ("picture", "sound") for e in root.iter(t)} | {e.get("file") for e in root.iter("cut")}
+    names = {e.get("src") for e in root.iter("picture")} | {e.get("file") for e in root.iter("cut")}
     text = xml.read_text(encoding="utf-8")
     for n in names - {None}:
         if f"image({n}" not in text:

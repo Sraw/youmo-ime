@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.input.hardware.HardwareKeys
 import org.fcitx.fcitx5.android.input.hardware.HardwareShortcuts
 import org.fcitx.fcitx5.android.input.hardware.TakenKey
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
@@ -81,7 +82,7 @@ class RustHardwareKeysTest {
             assertEquals("seed $seed", kotlin, script(seed) { RustHardwareKeys(it).run { Driven(::down, ::up, ::fieldStarted, ::inputMethodChanged) } })
             switched += kotlin.count { ' ' in it }
         }
-        assert(switched > SEEDS / 2) { "$switched switched" }
+        assertTrue("$switched switched", switched > SEEDS / 2)
     }
 
     @Test

@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.core.backupZip
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.BackupFragment
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -21,9 +22,12 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
+import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.zip.ZipInputStream
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -53,11 +57,11 @@ class BackupPageUatTest : SettingsPageUat() {
     private val full = Uri.parse("content://backups.test/full")
 
     // its size not known, so an old backup for all the page can tell
-    private fun exportRefused() {
+    private fun exportRefused(writing: BackupFragment.(Uri) -> Unit = BackupFragment::export) {
         shadowOf(activity.contentResolver).registerOutputStream(full, object : OutputStream() {
             override fun write(b: Int) = throw IOException(REFUSED)
         })
-        (page as BackupFragment).export(full)
+        (page as BackupFragment).writing(full)
     }
 
     // in a toast after the reason, two lines of it shown, the user would count on last month's backup
@@ -78,6 +82,37 @@ class BackupPageUatTest : SettingsPageUat() {
         (page as BackupFragment).parentFragmentManager.beginTransaction().setMaxLifecycle(page, Lifecycle.State.CREATED).commitNow()
         exportRefused()
         until("told: ${ShadowToast.getTextOfLatestToast()}") { ShadowToast.getTextOfLatestToast() == "${s(R.string.backup_left_damaged)}\n$REFUSED" }
+    }
+
+    // the old files are deleted next: a zip cut short is not to be taken for their copy
+    @Test
+    @Uat("PR-101")
+    fun theOldFilesCutShortAreToldInADialogUnderTheirTitle() {
+        open(SettingsRoute.Backup)
+        exportRefused(BackupFragment::exportKept)
+        fun dialog() = ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }
+        fun message() = dialog()?.findViewById<TextView>(android.R.id.message)?.text?.toString()
+        until("told: ${message()}") { message() == "$REFUSED\n${s(R.string.backup_left_damaged)}" }
+        assertEquals(s(R.string.restore_kept), dialog()!!.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.text.toString())
+        ShadowDialog.getLatestDialog().dismiss()
+    }
+
+    @Test
+    @Uat("PR-101")
+    fun theOldFilesAreWrittenWholeWithThePageAway() {
+        open(SettingsRoute.Backup)
+        File(activity.filesDir, ".youmo-kept/t/undo").apply { mkdirs() }.resolve("0").writeText("the user's")
+        val kept = Uri.parse("content://backups.test/kept.zip")
+        val zip = ByteArrayOutputStream()
+        shadowOf(activity.contentResolver).registerOutputStream(kept, zip)
+        (page as BackupFragment).parentFragmentManager.beginTransaction().setMaxLifecycle(page, Lifecycle.State.CREATED).commitNow()
+        (page as BackupFragment).exportKept(kept)
+        until("told: ${ShadowToast.getTextOfLatestToast()}") { ShadowToast.getTextOfLatestToast() == s(R.string.user_data_exported, "kept.zip") }
+        ZipInputStream(zip.toByteArray().inputStream()).use {
+            assertEquals("0/undo/0", it.nextEntry?.name)
+            assertEquals("the user's", it.readBytes().decodeToString())
+            assertNull(it.nextEntry)
+        }
     }
 
     private companion object {

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! Where the code being typed shows: in the field or on the strip over the keyboard (ime-core's `CodeInField`).
 
 use crate::cursor::CursorRange;

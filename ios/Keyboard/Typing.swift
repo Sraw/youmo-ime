@@ -53,8 +53,13 @@ final class Typing {
             deleteBefore = Int(r.deleteBefore)
             preedit = r.preedit
             let at = Int(r.preeditCursor)
-            code = at >= 0 && at < preedit.utf16.count
-                ? String(preedit.utf16.prefix(at))! + "|" + String(preedit.utf16.dropFirst(at))! : preedit
+            // a cursor inside a surrogate pair (快速输入's or Unicode's text) shows the text without one, not a crash
+            if at >= 0, at < preedit.utf16.count, let before = String(preedit.utf16.prefix(at)),
+               let after = String(preedit.utf16.dropFirst(at)) {
+                code = before + "|" + after
+            } else {
+                code = preedit
+            }
             candidates = r.candidates
             predicting = r.predicting
             hasPreviousPage = r.hasPreviousPage
@@ -80,7 +85,7 @@ final class Typing {
     }
 
     private var engine: Keyboard?
-    // the engine's punctuation keys for Chinese: the app's table, alike for every engine
+    // the engine's punctuation keys for Chinese, kept across a close
     private var marks: [String: String]?
     /// Tries a pack that failed again only once an import changed it; a busy store gives memory alone.
     private let opener = Opener()
@@ -172,6 +177,7 @@ final class Typing {
         let settings = KeyboardSettings.read(level: want)
         if settings != told {
             told = settings.tell(engine, was: told) ? settings : nil
+            marks = nil
             level = want
         }
         engine.setWordHints(on: wordHints)
@@ -189,6 +195,9 @@ final class Typing {
     /// The engine on the input method typed with: what was typed there goes in, as Return commits it. Nil: nothing to show.
     /// [goesOn]: past those whose data does not open.
     func useMethod(learning: Bool, goesOn: Bool = false) -> Shown? {
+        // an input method without 中英文标点 in its status area has no marks, nor that toggle
+        marks = nil
+        lastToggles = []
         for _ in enabled {
             let name = engineIm
             let r = call { e in
@@ -283,6 +292,8 @@ final class Typing {
                                                offsetMs: Shared.offsetMs, lockWaitMs: wait)
             else { return }
             engine = opened
+            marks = nil
+            lastToggles = []
             keeps = opened.keeps()
             // 简繁 and the other toggles as last kept, given with 快速输入's files each time
             if let host = ClipStore.host, let config = Shared.container?.appendingPathComponent("config").path {
@@ -396,7 +407,7 @@ final class Typing {
     }
 
     /// Each punctuation key's mark as a key typed through the engine commits it: none before it first opened, where
-    /// keys type themselves. The table does not change, so a close in between keeps it.
+    /// keys type themselves. Read again after anything that may turn 中英文标点 over; a close in between keeps it.
     func punctuation() -> [String: String] {
         // English types them as they are
         if english { return [:] }
@@ -478,10 +489,21 @@ final class Typing {
     }
 
     /// The bar's engine toggles the input method offers now (简繁, 全角, 中英文标点), each as it is.
-    var toggles: [BarToggle] { engine?.barToggles() ?? [] }
+    private var lastToggles: [BarToggle] = []
+    var toggles: [BarToggle] {
+        guard let engine else { return [] }
+        // a failed read keeps the last one's: the bar's toggles would go missing for nothing
+        do { lastToggles = try engine.barToggles() } catch {
+            Shared.log.error("bar toggles: \(String(describing: error), privacy: .public)")
+        }
+        return lastToggles
+    }
 
     /// The toggle of bar key [key] turned over, and kept.
-    func flip(_ key: String) -> Shown? { call { try $0.flip(key: key) } }
+    func flip(_ key: String) -> Shown? {
+        marks = nil
+        return call { try $0.flip(key: key) }
+    }
 
     /// The user's own did not read as it opened.
     var phrasesUnread: Bool { engine?.phrasesUnread() == true }
@@ -491,7 +513,7 @@ final class Typing {
         guard let used = engine?.usedPhrases() else { return }
         ClipStore.later.async {
             do { try ClipStore.change { try used.write() } } catch {
-                Shared.log.error("quick phrases: \(String(describing: error), privacy: .public)")
+                Shared.log.error("quick phrases: \(String(describing: error), privacy: .private)")
             }
         }
     }
@@ -570,8 +592,9 @@ final class Typing {
             #endif
             return shown
         } catch {
-            // as Android's host: the engine's state dropped, the key typed as if there were none
-            Shared.log.error("key failed: \(String(describing: error), privacy: .public)")
+            // as Android's host: the engine's state dropped, the key typed as if there were none; its error may quote
+            // what was typed
+            Shared.log.error("key failed: \(String(describing: error), privacy: .private)")
             _ = try? engine.reset()
             fieldDrop()
             return nil

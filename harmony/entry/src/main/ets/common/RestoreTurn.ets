@@ -24,6 +24,35 @@ export interface TurnDoors {
   warn: (what: string, e: Error) => void;
 }
 
+// what the app's start looks at and does of a restore its last process may have left
+export interface StartDoors {
+  committed: () => boolean;
+  // a restore's or an undo's files there
+  anyLeft: () => boolean;
+  goOn: () => Promise<void>;
+  recover: () => Promise<BackupPending>;
+  setPending: (p: BackupPending | undefined) => void;
+  // the settings' note that a restore's files may be in place
+  restoring: () => boolean;
+  over: () => Promise<void>;
+}
+
+// a committed restore gone on with; else what is left swept, and a note of one no longer there cleared
+export async function recoverAtStart(doors: StartDoors): Promise<void> {
+  if (doors.committed()) {
+    await doors.goOn();
+    return;
+  }
+  doors.setPending(undefined);
+  if (doors.anyLeft()) {
+    const p = await doors.recover();
+    doors.setPending(p.stillPending ? p : undefined);
+  }
+  if (doors.restoring()) {
+    await doors.over();
+  }
+}
+
 export class RestoreTurn {
   private readonly doors: TurnDoors;
   // what was still to be done before this turn

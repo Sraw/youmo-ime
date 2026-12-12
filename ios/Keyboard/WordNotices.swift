@@ -15,7 +15,13 @@ final class WordNotices {
     // a notice said to stay until another is said: none of the engine's goes over it
     private var holding = false
     // Android's notice with 撤销; VoiceOver's user has it read out and then its button to reach
-    private static var undoFor: TimeInterval { UIAccessibility.isVoiceOverRunning ? 30 : 3 }
+    private static var undoFor: TimeInterval {
+        if UIAccessibility.isVoiceOverRunning { return 30 }
+        #if DEBUG
+        if let s = Shared.settings?.double(forKey: Shared.testUndoSecondsKey), s > 0 { return s }
+        #endif
+        return 3
+    }
 
     init(_ bar: CandidateBar, turn: ProxyTurn, before: @escaping () -> String?, reply: @escaping (Typing.Shown?) -> Void) {
         self.bar = bar

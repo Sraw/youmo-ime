@@ -691,7 +691,7 @@ fn a_themes_directory_is_its_names_whatever_the_files_id() {
     let names = |n: &[&str]| n.iter().map(|n| n.to_string()).collect::<Vec<_>>();
     assert_eq!(restored(Platform::Android, &[("theme", "薄荷")]), (0, names(&["mine", "薄荷"]), true));
     assert_eq!(restored(Platform::Android, &[("mine", "other")]), (0, names(&["mine", "other"]), true));
-    for no in ["pixel", "nord", "DeepBlue", "x#dark", ".x", "a/b", ".youmo-undo"] {
+    for no in ["pixel", "nord", "DeepBlue", "素雅", "x#dark", ".x", "a/b", ".youmo-undo"] {
         assert_eq!(restored(Platform::Android, &[("mine", no)]), (1, names(&["mine"]), true), "{no}");
     }
     let two = [("a", "Mint"), ("b", "mint")];
@@ -832,6 +832,8 @@ fn no_more_layouts_than_the_phone_holds() {
     for n in 0..99 {
         fs::write(dir.join(format!("p{n}.xml")), "").unwrap();
     }
+    // no layout: left by a save cut short
+    fs::write(dir.join(".new-p0.xml"), "").unwrap();
     let ids = ["p1", "new-a", "new-b"];
     let texts = ids.map(layout_xml);
     let paths = ids.map(|i| format!("layouts/{i}.xml"));
@@ -1087,4 +1089,90 @@ fn an_android_entry_goes_by_the_longest_prefix() {
     assert_eq!(at("android/external/config/profile"), Some((0, "profile".into())));
     assert_eq!(at("android/external/configs/x"), Some((1, "configs/x".into())));
     assert_eq!((at("android/engine/x"), at("android/other/x")), (Some((0, "x".into())), None));
+}
+
+#[test]
+fn an_android_item_skipped_gives_back_and_unstages_each_volumes_share() {
+    use super::{Fate, Staging};
+    use crate::{disk::lock, paths::Names, slot, zip::Sink};
+    let ph = phone();
+    let held = lock(&ph.roots, None).unwrap();
+    slot::open(&ph.roots, &token(), &launch(), &held).unwrap();
+    drop(held);
+    let mut s = Staging {
+        caps: &ph.caps,
+        roots: &ph.roots,
+        token: &token(),
+        fates: vec![Fate::Staged(ItemKind::Android, Dst::Android)],
+        paths: vec!["android/".into()],
+        derived: vec![false],
+        clears: Vec::new(),
+        rules: Rules::AndroidSame,
+        used: vec![0; 2],
+        taken: BTreeMap::new(),
+        places: Names::default(),
+        android: (0, 0),
+        open: None,
+        parts: BTreeMap::new(),
+        versions: BTreeMap::new(),
+        listed: BTreeMap::new(),
+    };
+    // the external one on volume 1 written more than the one on volume 0
+    for (name, bytes) in [("android/shared_prefs/p.xml", &b"x"[..]), ("android/external/profile", &[0; 5000][..])] {
+        s.open(name, 0, false).unwrap();
+        s.write(bytes).unwrap();
+        s.close().unwrap();
+    }
+    assert!(
+        staged(&ph, 0, "android/shared_prefs/p.xml").is_file() && staged(&ph, 1, "android/external/profile").is_file()
+    );
+    s.skip(0, SkipReason::BadItem).unwrap();
+    assert_eq!(s.used, [0, 0]);
+    assert!(!staged(&ph, 0, "android").exists() && !staged(&ph, 1, "android").exists());
+    discard(&ph.roots, &token());
+}
+
+#[test]
+fn a_card_whose_undo_does_not_read_does_not_stop_a_restore() {
+    let ph = phone();
+    // a name under it does not stat: a link to itself
+    let undo = ext(ph.dir.path()).join(crate::snapshot::UNDO_DIR);
+    std::os::unix::fs::symlink(&undo, &undo).unwrap();
+    let zip = written("android", &[], vec![it("settings", "settings.json")], &[("settings.json", b"{}")]);
+    inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    discard(&ph.roots, &token());
+}
+
+#[test]
+fn the_quick_phrases_tossed_beside_themselves_are_swept() {
+    let ph = phone();
+    let gone = ext(ph.dir.path()).join("data/data/.youmo-gone-0");
+    fs::create_dir_all(gone.join("x")).unwrap();
+    crate::disk::sweep(&ph.roots);
+    assert!(!gone.exists());
+    assert!(ext(ph.dir.path()).join("data/data/quickphrase.d/old.mb").exists());
+}
+
+#[test]
+fn what_is_tossed_beside_itself_never_takes_a_name_swept_before() {
+    use crate::disk::hook::{NOW, ONE_PARENT};
+    let dir = TempDir::new().unwrap();
+    let (a, b) = (dir.path().join("in/a"), dir.path().join("in/b"));
+    fs::create_dir_all(&a).unwrap();
+    fs::create_dir_all(&b).unwrap();
+    // HarmonyOS's data group, at one instant
+    ONE_PARENT.set(true);
+    NOW.set(Some(1));
+    let first = crate::disk::toss_to(dir.path(), &a);
+    // a sweep that listed it deletes it
+    let _ = first.as_ref().map(fs::remove_dir_all);
+    let second = crate::disk::toss_to(dir.path(), &b);
+    ONE_PARENT.set(false);
+    NOW.set(None);
+    let (first, second) = (first.unwrap(), second.unwrap());
+    for p in [&first, &second] {
+        assert_eq!(p.parent(), Some(dir.path().join("in").as_path()));
+        assert!(p.file_name().unwrap().to_string_lossy().starts_with(".youmo-gone-"), "{p:?}");
+    }
+    assert_ne!(first, second);
 }

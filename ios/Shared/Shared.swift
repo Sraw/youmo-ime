@@ -62,6 +62,9 @@ enum Shared {
     /// A Debug keyboard's MB left before its limit once the large model is loaded (`-testMemoryLeftMB 1`).
     static let testMemoryLeftKey = "testMemoryLeftMB"
 
+    /// How long a Debug keyboard's 撤销 stays (`-testUndoSeconds 30`): on a loaded Mac the UI tests' tap outlasts its 3 s.
+    static let testUndoSecondsKey = "testUndoSeconds"
+
     /// `Full` (the 26 keys) or `NineKeys`.
     static let pinyinKeyboardKey = "pinyin_keyboard"
 

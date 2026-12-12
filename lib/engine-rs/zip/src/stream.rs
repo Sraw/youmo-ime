@@ -229,6 +229,10 @@ impl<R: Read> ZipStream<R> {
 
     /// The entry's bytes; 0 at its end, where sizes or a CRC that do not match fail as Java's do.
     pub fn read(&mut self, out: &mut [u8]) -> Result<usize, ZipError> {
+        // nothing asked: inflate would make no progress and loop, a stored entry would end early
+        if out.is_empty() {
+            return Ok(0);
+        }
         let Some(mut e) = self.entry.take() else { return Ok(0) };
         let r = self.read_entry(&mut e, out);
         if matches!(r, Ok(0)) {

@@ -55,18 +55,19 @@ object EngineNotices {
 
     /** [failedUntilSeen], once a process: for what several places may each find; once an [id], a later one with other [args] not said. */
     fun failedOnce(@StringRes id: Int, vararg args: Any) {
-        if (id !in byPage && saidOnce.add(id)) failedUntilSeen(id, *args)
+        if (!byPage.containsKey(id) && saidOnce.add(id)) failedUntilSeen(id, *args)
     }
 
-    private val byPage: MutableSet<Int> = ConcurrentHashMap.newKeySet()
+    // how many changes of an id are running: two pages' at once, the first done leaves the other's still the page's to say
+    private val byPage = ConcurrentHashMap<Int, Int>()
 
     /** While [change] runs, a [failedOnce] of [id] is the caller's to say: both would say it twice. */
     suspend fun <T> saidByPage(@StringRes id: Int, change: suspend () -> T): T {
-        val outer = byPage.add(id)
+        byPage.merge(id, 1) { a, b -> a + b }
         try {
             return change()
         } finally {
-            if (outer) byPage.remove(id)
+            byPage.computeIfPresent(id) { _, n -> if (n > 1) n - 1 else null }
         }
     }
 

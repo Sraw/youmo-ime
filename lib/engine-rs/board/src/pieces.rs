@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! A long text cut for committing (ime-core's `CommitPieces`): one-way binder calls share half the editor process's
 //! 1 MB buffer, so a 297 000-character paste failed whole. Pieces of [MAX] units, cut between grapheme clusters (a
 //! WebView turns a lone surrogate half into U+FFFD). Sent back to back they overflow the buffer; [GAP_MS] apart they do

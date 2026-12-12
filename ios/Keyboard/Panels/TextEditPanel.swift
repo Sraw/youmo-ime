@@ -69,6 +69,14 @@ final class TextEditPanel: UIView {
         super.removeFromSuperview()
     }
 
+    // a keyboard hidden while ⌫ is held may get no touch's end: the repeat would go on in the next field
+    override func willMove(toWindow newWindow: UIWindow?) {
+        if newWindow == nil { stop() }
+        super.willMove(toWindow: newWindow)
+    }
+
+    deinit { timer?.invalidate() }
+
     private func row(_ keys: [String], _ look: PanelLook, alt: Bool) -> UIStackView {
         let r = UIStackView(arrangedSubviews: keys.map { button($0, look, alt: alt) })
         r.spacing = 4
@@ -79,7 +87,7 @@ final class TextEditPanel: UIView {
     private func button(_ key: String, _ look: PanelLook, alt: Bool) -> UIButton {
         let b = UIButton(type: .custom)
         b.setTitle(Self.labels[key], for: .normal)
-        b.titleLabel?.font = .systemFont(ofSize: key.count > 5 || ["cut", "copy", "paste"].contains(key) ? 16 : 22)
+        b.titleLabel?.font = .systemFont(ofSize: ["cut", "copy", "paste"].contains(key) ? 16 : 22)
         b.setTitleColor(alt ? look.quiet : look.text, for: .normal)
         b.backgroundColor = look.color(alt ? "altKey" : "key", alt ? .systemGray4 : .systemBackground)
         b.layer.cornerRadius = 6

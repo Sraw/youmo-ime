@@ -5,6 +5,10 @@
 package org.fcitx.fcitx5.android.core
 
 import android.os.Looper
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.utils.appContext
@@ -200,6 +204,27 @@ class EngineNoticesTest {
         idle()
         assertEquals(cancel, ShadowToast.getTextOfLatestToast())
         assertEquals(1, ShadowToast.shownToastCount())
+    }
+
+    // two pages changing one id at once: the first done leaves it the other's to say, not said a second time meanwhile
+    @Test
+    fun aFailureOnceIsThePagesWhileAnyOfThemIsChanging() = runBlocking {
+        val ok = appContext.getString(android.R.string.ok)
+        EngineNotices.sayer = EngineNotices.Sayer { message, _ -> said += message; true }
+        val (aDone, bDone) = CompletableDeferred<Unit>() to CompletableDeferred<Unit>()
+        val a = launch(start = CoroutineStart.UNDISPATCHED) { EngineNotices.saidByPage(android.R.string.ok) { aDone.await() } }
+        val b = launch(start = CoroutineStart.UNDISPATCHED) { EngineNotices.saidByPage(android.R.string.ok) { bDone.await() } }
+        aDone.complete(Unit)
+        a.join()
+        EngineNotices.failedOnce(android.R.string.ok)
+        idle()
+        assertEquals(emptyList<String>(), said)
+        bDone.complete(Unit)
+        b.join()
+        EngineNotices.failedOnce(android.R.string.ok)
+        EngineNotices.failedOnce(android.R.string.ok)
+        idle()
+        assertEquals(listOf(ok), said)
     }
 
     // the host restarted first

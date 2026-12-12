@@ -664,18 +664,28 @@ fn a_mark_let_go_comes_back_only_for_a_mark_of_the_users_left_out() {
     }
 }
 
-// the settled marks are by the key's marks' places: a size of 0 would drop one and shift the rest
-#[test]
-fn a_board_never_sizes_a_mark_nothing() {
-    let key = still(
+fn a_mark_clear_of_the_glyph<'a>() -> Member<'a> {
+    still(
         Ink::new(10.0, 10.0, 30.0, 30.0),
         20.0,
         20.0,
         vec![mark(Ink::new(25.0, 32.0, 35.0, 39.0), Slot::BottomRight, DROP_SYMBOL, false)],
+    )
+}
+
+// the settled marks are by the key's marks' places: a size of 0 would drop one and shift the rest
+#[test]
+#[should_panic(expected = "a mark is never sized 0")]
+fn a_board_never_sizes_a_mark_nothing() {
+    kmy::board(vec![a_mark_clear_of_the_glyph()], 1.0, 0.0);
+}
+
+#[test]
+fn a_board_sizes_a_mark_anything_above_nothing() {
+    assert!(
+        kmy::board(vec![a_mark_clear_of_the_glyph()], 1.0, 0.01).keys[0].marks[0].is_some(),
+        "clear of the glyph: drawn"
     );
-    let k2 = key.clone();
-    assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| kmy::board(vec![k2], 1.0, 0.0))).is_err());
-    assert!(kmy::board(vec![key], 1.0, 0.01).keys[0].marks[0].is_some(), "clear of the glyph: drawn");
 }
 
 // a glyph a theme moves after the board is settled (SceneBuilder: within) lets back what gave way, as the board does

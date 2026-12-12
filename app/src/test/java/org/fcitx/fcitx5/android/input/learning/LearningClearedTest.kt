@@ -13,6 +13,8 @@ import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -72,6 +74,19 @@ class LearningClearedTest {
             "Unavailable says the caller's why" to {
                 assertEquals(R.string.engine_pack_first to listOf(op), told(LearningResult.Unavailable, stopped, R.string.engine_pack_first))
             },
+        )
+    }
+
+    // a restore's undo goes only with a clear that happened: one refused or failed cleared nothing it would bring back
+    @Test
+    fun onlyAClearThatHappenedDropsARestoresUndo() {
+        assertRows(
+            "cleared" to { assertTrue(clearedAny(told(LearningResult.Cleared(3), stopped).first)) },
+            "cleared nothing to clear" to { assertTrue(clearedAny(told(LearningResult.Cleared(0), stopped).first)) },
+            "failed" to { assertFalse(clearedAny(told(LearningResult.Failed, full).first)) },
+            "failed, record stopped" to { assertFalse(clearedAny(told(LearningResult.Failed, stopped).first)) },
+            "not now" to { assertFalse(clearedAny(told(LearningResult.Unavailable, stopped).first)) },
+            "no engine" to { assertFalse(clearedAny(told(LearningResult.Unavailable, stopped, R.string.engine_pack_first).first)) },
         )
     }
 

@@ -910,6 +910,33 @@ fn a_restore_not_all_saved_keeps_its_first_copy_only_till_typed_or_saved() {
     }
 }
 
+/// Another backup restored after one not all saved, nothing typed: 退回恢复前 goes back to before that one alone, from a
+/// copy made anew.
+#[test]
+fn another_restore_after_one_not_all_saved_copies_anew() {
+    let script = std::fs::read_to_string(parity("session-0.txt")).unwrap();
+    let commit = script.lines().find(|l| l.starts_with("commit ")).unwrap();
+    let dir = std::env::temp_dir().join(format!("youmo-unsaved-other-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut r = Runner::new(dir.clone(), 1);
+    for line in ["clock 86400000", commit, "copy", "clock 60000", "copy", "clock 60000"] {
+        r.step(line);
+    }
+    assert_ne!(r.slots[0], r.slots[1]);
+    let copy_time = |r: &Runner| r.backups.run(&BackupOp::Kept).revert_time;
+    r.saved.store(false, Ordering::SeqCst);
+    let first = r.backups.run(&BackupOp::Restore(r.slots[0].clone()));
+    assert!(first.ok && first.pending, "{first:?}");
+    let made = copy_time(&r).unwrap();
+    r.step("clock 3600000");
+    r.saved.store(true, Ordering::SeqCst);
+    let other = r.backups.run(&BackupOp::Restore(r.slots[1].clone()));
+    assert!(other.ok && !other.pending, "{other:?}");
+    assert_ne!(copy_time(&r), Some(made), "the first restore's copy");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// A runner whose restore of its own copy went in: all saved, or (unsaved) the restore's mark left.
 fn restored(name: &str, unsaved: bool) -> (Runner, PathBuf, String) {
     let script = std::fs::read_to_string(parity("session-0.txt")).unwrap();

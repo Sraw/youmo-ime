@@ -190,7 +190,7 @@ impl WindowLooks {
         let t = self.theme();
         let c = match (KeyLook { v: &v, theme: t }).fill() {
             Some(Fill::Solid(c)) => Some(t.color(c)),
-            Some(Fill::Linear { angle, stops }) => Some(self.bottom_of(*angle, stops)),
+            Some(Fill::Linear { angle, stops }) => self.bottom_of(*angle, stops),
             Some(Fill::Image { fallback, .. }) => fallback.as_ref().map(|c| t.color(c)),
             Some(Fill::Picture { over, .. }) => over.as_ref().map(|c| t.color(c)),
             None => None,
@@ -198,14 +198,15 @@ impl WindowLooks {
         c.filter(|c| !c.transparent())
     }
 
-    fn bottom_of(&self, angle: f64, raw: &[(ColorExpr, f64)]) -> Argb {
+    // none where there are no stops, which the reader never makes but wasm would trap on
+    fn bottom_of(&self, angle: f64, raw: &[(ColorExpr, f64)]) -> Option<Argb> {
         let a = angle * std::f64::consts::PI / 180.0;
         let down = -a.cos();
         let t = 0.5 + 0.5 * down / (a.sin().abs() + down.abs());
         let stops = paint::stops(raw);
         let theme = self.theme();
-        match stops.iter().position(|s| s.1 >= t) {
-            None => theme.color(&stops[stops.len() - 1].0),
+        Some(match stops.iter().position(|s| s.1 >= t) {
+            None => theme.color(&stops.last()?.0),
             Some(0) => theme.color(&stops[0].0),
             Some(after) => {
                 let (from, at) = &stops[after - 1];
@@ -216,6 +217,6 @@ impl WindowLooks {
                     percent: (t - at) / (end - at) * 100.0,
                 })
             }
-        }
+        })
     }
 }

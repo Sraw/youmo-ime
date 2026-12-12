@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
@@ -73,6 +74,7 @@ class RustPackShelf(
     override fun verify(kind: PackKind): Boolean = try {
         shelf.verify(kind.id)
     } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") e: Exception) {
+        CoreLog.e("packs: the check of ${kind.id} failed: $e")
         false
     }
 
@@ -100,6 +102,7 @@ class RustPackShelf(
     override fun manifestOf(input: InputStream): PackManifest? = try {
         shelf.manifestOf(Input(input))?.toKotlin()
     } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") e: Exception) {
+        CoreLog.e("packs: a manifest not read: $e")
         null
     }
 

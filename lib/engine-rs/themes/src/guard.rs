@@ -122,7 +122,11 @@ impl Guard {
         for (d, n) in &self.ended {
             out += &format!("{n} {}\n", line(d));
         }
-        _ = fs::write(&self.mark, out);
+        // whole or not at all: iOS may kill the keyboard mid-write, and a torn line would count an end to another key
+        let new = self.mark.with_extension(format!("new-{}", std::process::id()));
+        if fs::write(&new, out).and_then(|()| fs::rename(&new, &self.mark)).is_err() {
+            _ = fs::remove_file(&new);
+        }
     }
 
     /// Before any of its files is read, the screen turned or not (`landscape`). Whether its first frame is to be

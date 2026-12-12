@@ -5,18 +5,23 @@ import * as path from 'path';
 
 // YOUMO_OHOS_UAT=1 (build-hap.sh's UAT=1): uat.py's build, whose data a command from outside clears; never a release
 const uat = process.env.YOUMO_OHOS_UAT === '1';
-const release = process.argv.includes('buildMode=release');
-// READ_PASTEBOARD is restricted: a HAP declaring it installs only under a profile that allows it (AGC's, its ACL), else
-// 9568289. A release has one; a debug build declares it only when told it is signed so (build-hap.sh's PASTEBOARD=1):
-// without it the keyboard reads the pasteboard by the system's paste button alone, as before
-const pasteboard = release || process.env.YOUMO_OHOS_PASTEBOARD === '1';
-if (uat && release) {
-  throw new Error('YOUMO_OHOS_UAT is a test build\'s: not in a release (unset it)');
-}
 
 const node: HvigorNode = getNode(__filename);
 node.afterNodeEvaluate((n: HvigorNode) => {
   const hap = n.getContext(OhosPluginId.OHOS_HAP_PLUGIN) as OhosHapContext;
+  // hvigor's own answer: argv is the daemon's under DevEco, and assembleApp is a release without buildMode given
+  const mode = hap.getBuildMode();
+  if (!mode) {
+    throw new Error('hvigor gave no build mode: READ_PASTEBOARD and the UAT guard need it');
+  }
+  const release = mode === 'release';
+  // READ_PASTEBOARD is restricted: a HAP declaring it installs only under a profile that allows it (AGC's, its ACL), else
+  // 9568289. A release has one; a debug build declares it only when told it is signed so (build-hap.sh's PASTEBOARD=1):
+  // without it the keyboard reads the pasteboard by the system's paste button alone, as before
+  const pasteboard = release || process.env.YOUMO_OHOS_PASTEBOARD === '1';
+  if (uat && release) {
+    throw new Error('YOUMO_OHOS_UAT is a test build\'s: not in a release (unset it)');
+  }
   const profile = hap.getBuildProfileOpt();
   profile.buildOption.arkOptions.buildProfileFields.UAT = uat;
   if (!pasteboard) {

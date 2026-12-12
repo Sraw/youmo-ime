@@ -1,4 +1,5 @@
 import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
+import { process } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router as routing, window } from '@kit.ArkUI';
 import { shareClip } from '../common/ClipShare';
@@ -44,6 +45,13 @@ export default class EntryAbility extends UIAbility {
   }
 
   private asked(want: Want): void {
+    // the keyboard's asks alone: another app could put the user's clips up to share or on their pages. The system
+    // fills the caller in; the keyboard is this app's, so its uid
+    if (want.parameters?.['ohos.aafwk.param.callerUid'] !== process.uid) {
+      this.page = '';
+      this.params = new PanelAsk(undefined, undefined);
+      return;
+    }
     const page = want.parameters?.['page'];
     this.page = KEYBOARD_PAGES.find((p: string) => p === page) ?? '';
     this.params = new PanelAsk(want.parameters?.['clip'], want.parameters?.['add'], want.parameters?.['scroll']);

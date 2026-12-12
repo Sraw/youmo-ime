@@ -3,7 +3,7 @@
 import { common } from '@kit.AbilityKit';
 import { fileIo, fileUri, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { baseDetected, baseRefusedSaid, keptName, Listed, offersBase, PickedForBase, rowSummary } from '../common/BaseDictionaries';
+import { baseDetected, baseRefusedSaid, INTO_BASE, keptName, Listed, offersBase, PickedForBase, rowSummary } from '../common/BaseDictionaries';
 import { BaseShelf } from '../common/BaseShelf';
 
 const DOMAIN = 0x5970;
@@ -11,7 +11,6 @@ const TAG = 'youmo';
 const GREY = '#57606A';
 const BLUE = '#0969DA';
 const RED = '#CF222E';
-const INTO_BASE = '适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。';
 const UPDATE_FAILED = '词库没能更新（手机空间不够？）。打字仍用原来的词库，重新打开这一页会再试。';
 
 @Entry
@@ -244,5 +243,7 @@ struct BaseDictionariesPage {
     .width('100%')
     .height('100%')
     .align(Alignment.Top)
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+    .backgroundColor($r('sys.color.background_primary'))
   }
 }

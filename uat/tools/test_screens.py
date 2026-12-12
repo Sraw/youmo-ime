@@ -49,7 +49,7 @@ class TakeTest(unittest.TestCase):
                 mock.patch.object(screens, "Harmony", Dead), mock.patch("builtins.print"):
             os.makedirs(os.path.join(tmp, "harmony"))
             Image.new("RGB", (5, 5)).save(screens.path("harmony", "letters", "light"))
-            self.assertEqual(len(screens.SCREENS), screens.take(SimpleNamespace(platform="harmony")))
+            self.assertEqual(len(screens.SCREENS), screens.take(SimpleNamespace(platform="harmony", screens=",".join(screens.SCREENS))))
             self.assertEqual("没截到：没有键盘", screens.found("harmony", "letters", "light"))
 
 

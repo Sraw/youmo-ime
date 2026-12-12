@@ -265,7 +265,15 @@ impl<'d> Engines<'d> {
         let refused = self.refused();
         let token = self.with_control(|e, c| c.undoable(|| {}, || e.remove_words(words)));
         self.undo = Some((token, inverse));
-        if self.refused() == refused { LearningResult::Done(token) } else { LearningResult::Failed }
+        if self.refused() == refused {
+            return LearningResult::Done(token);
+        }
+        // one file took its part (a list) and another refused its own (the record): taken back whole, so 没改成
+        // is true of every part
+        if self.with_control(|_, c| c.undo(token)) {
+            self.inverse(token);
+        }
+        LearningResult::Failed
     }
 
     /// `acted`: [act] made undoable, its token or None where the host did nothing; if not done but [wrote], taken
@@ -953,6 +961,84 @@ mod merged {
             e.reload(at("m", "s1", "d,e"));
             lexicon.borrow_mut().user(&mut learner.borrow_mut());
             assert!(lexicon.borrow().made() > made, "others: made again");
+        });
+    }
+}
+
+// what the disk refuses of a removal stays (`only_kept`), counted once in `refused()`, and a removal half
+// taken is taken back whole
+#[cfg(test)]
+mod kept {
+    use super::super::dump::{DumpBlobs, with_engines_in};
+    use super::super::{UserWord, UserWordKind};
+    use super::*;
+    use crate::data::PinyinData;
+    use crate::platform::{StdFiles, UserFiles};
+    use crate::user::word_lists::{ADDED, BLOCKED};
+    use std::path::{Path, PathBuf};
+    use std::sync::Arc;
+
+    fn temp(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("youmo-kept-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    // a file whose place a directory with something in it takes: neither written nor replaced
+    fn refuse(at: &Path) {
+        std::fs::create_dir_all(at.join("x")).unwrap();
+    }
+
+    fn engines<R>(dir: &Path, f: impl FnOnce(&mut Engines<'_>) -> R) -> R {
+        let parity = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
+        let buf = std::fs::read(parity.join("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let files: Arc<dyn UserFiles> = Arc::new(StdFiles::new(dir));
+        with_engines_in(&data, &DumpBlobs(Some(parity.join("engine/files"))), files, f)
+    }
+
+    fn word(e: &mut Engines<'_>, kind: UserWordKind, text: &str) -> Option<UserWord> {
+        e.user_words(kind).into_iter().find(|w| w.text == u16s(text))
+    }
+
+    #[test]
+    fn a_list_refused_keeps_the_word_counted_once_and_written_once_it_can_be() {
+        let dir = temp("list");
+        engines(&dir, |e| {
+            assert!(e.block_word("你你", "ni'ni") && e.block_word("好好", "hao'hao"));
+            refuse(&dir.join(format!("{BLOCKED}.new")));
+            let refused = e.refused();
+            let one = word(e, UserWordKind::Blocked, "你你").expect("blocked");
+            assert!(matches!(e.apply(None, &LearningOp::RemoveWords(vec![one])), LearningResult::Failed));
+            assert!(word(e, UserWordKind::Blocked, "你你").is_some(), "kept in memory as on the disk");
+            assert_eq!(e.refused(), refused + 1);
+            // the flag back off: a removal outside it is the user's in memory, though the disk refuses it too
+            let two = word(e, UserWordKind::Blocked, "好好").expect("blocked");
+            e.lexicon().borrow_mut().unblock(&super::super::queries::entries_of(&[two], UserWordKind::Blocked));
+            assert!(word(e, UserWordKind::Blocked, "好好").is_none());
+            assert_eq!(e.refused(), refused + 2);
+            std::fs::remove_dir_all(dir.join(format!("{BLOCKED}.new"))).unwrap();
+            assert!(e.lexicon().borrow_mut().save_lists(), "nothing left unwritten");
+            let file = std::fs::read_to_string(dir.join(BLOCKED)).unwrap();
+            assert!(file.contains("你你") && !file.contains("好好"), "{file}");
+        });
+    }
+
+    #[test]
+    fn a_removal_the_record_refuses_is_taken_back_whole() {
+        let dir = temp("record");
+        // the record never opens: each of its writes refused
+        refuse(&dir.join(crate::learn::log::FILE));
+        engines(&dir, |e| {
+            assert!(e.add_word("你你", "ni'ni"));
+            let added = word(e, UserWordKind::Added, "你你").expect("added");
+            let refused = e.refused();
+            // its list takes the removal, the record refuses to forget it: neither done
+            assert!(matches!(e.apply(None, &LearningOp::RemoveWords(vec![added])), LearningResult::Failed));
+            assert!(e.refused() > refused);
+            assert!(word(e, UserWordKind::Added, "你你").is_some(), "back in memory");
+            assert!(std::fs::read_to_string(dir.join(ADDED)).unwrap().contains("你你"), "back on the disk");
         });
     }
 }

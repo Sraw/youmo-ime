@@ -1399,6 +1399,8 @@ def tb314(d):
 
 case("TB-128", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testChooseKeyboard")(lambda d: None)
 case("TB-129", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testToggles")(lambda d: None)
+case("TB-346", platforms="ios", needs="manual:iOS 换中英文标点后看逗号键的键面、气泡和长按")(lambda d: None)
+case("TB-345", platforms="ios", needs="manual:iOS 复制只带 HTML、RTF 的文字后粘贴；XCUITest 待加")(lambda d: None)
 case("TB-130", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testTextEditing")(lambda d: None)
 case("TB-131", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testHabitsButtons")(lambda d: None)
 case("TB-132", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testHabitsButtons")(lambda d: None)
@@ -1641,4 +1643,8 @@ def tb343(d):
     check(kept is not None and kept.get("checked") == "true", "回到这一页键盘的开关又关了")
     check(pinned is not None, "栏右边没有键盘按钮")
     return "滑得到分隔线下面；键盘挪到右边、打开后栏上有它，回来开关照旧"
-
+case("TB-344", platforms="harmony", needs="manual:鸿蒙关着记录剪贴板历史时复制、打开后不补记；脚本待加，判断由 ClipRead.test.ets 断言")(lambda d: None)
+case("TB-347", platforms="harmony", needs="manual:鸿蒙；剪贴板搜索快打、删字，结果跟着搜索框里最后那串")(lambda d: None)
+case("TB-348", platforms="harmony", needs="manual:鸿蒙栏上的清掉最近按钮")(lambda d: None)
+case("TB-349", platforms="harmony", needs="manual:鸿蒙换中英文标点后看逗号键的键面、气泡和长按")(lambda d: None)
+case("TB-350", platforms="harmony", needs="manual:鸿蒙在系统设置里关掉读取剪贴板、键盘弹出一次，再打开，其间别的输入法复制的不补记；判断由 ClipRead.test.ets 的 turnedOnElsewhereACopyMadeWhileTheKeyboardWasDownIsNotTakenIn、aCopyOfNoKnownTimeFoundAsItComesOnIsNotTakenIn 和 aCopyOfNoKnownTimeSeenWhileOffIsNotTakenInByTheNextProcess 断言")(lambda d: None)

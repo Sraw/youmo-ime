@@ -94,7 +94,7 @@ export class GridState {
         word: {
           index: this.from + i, text: this.items[i], drawn: this.items[i], hint: '', label: '',
           cell: {
-            left: p.left, width: p.width, textLeft: 0, textWidth: p.width, cut: -1, scale: Math.min(1, p.width / this.widths[i])
+            left: p.left, width: p.width, textLeft: 0, textWidth: p.width, cut: -1, scale: this.widths[i] > 0 ? Math.min(1, p.width / this.widths[i]) : 1
           },
           pieces: this.pieces[i]
         },

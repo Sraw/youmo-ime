@@ -2,6 +2,7 @@
 // (prepareImport), waits in the data directory for the keyboard's next field, and an export it writes there is the
 // app's to save where the user says.
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { INTO_USER } from './BaseDictionaries';
 import { ImportBatch } from './Words';
 
 const DOMAIN = 0x5970;
@@ -387,7 +388,7 @@ const REASONS: Record<string, string> = {
   'TOO_LARGE': '文件太大，导入不了这么大的这类文件'
 };
 
-// Android's, but what it says of the base dictionary, which takes no lists here yet
+// Android's; the base dictionary's refusals are baseRefusedSaid's (BaseDictionaries.ets)
 export function refusedSaid(p: PickedFile): string {
   if (p.reason === 'BACKUP') {
     return '不是本输入法的备份';
@@ -436,8 +437,7 @@ export function importConfirm(p: PickedFile, m: FileMail): string {
   }
   const list = p.list;
   const what = list === undefined || list === null ? '' : `${listDescribed(list)}\n\n`;
-  return `${what}别的输入法的词表作为导入的词：排在词库自带的同音词后面，不进整句，选过两次就成了你的词。整批可以在「导入的词」里撤掉。` +
-    `用户词库导出的文件也从这里原样导回。\n\n${when}`;
+  return `${what}${INTO_USER}\n\n${when}`;
 }
 
 // 导入词库's summary: what is waiting, or what the last one came to

@@ -1,8 +1,11 @@
 //! Kotlin Fixtures.kt and Files.kt: the test data, the material-light theme and qwerty, the phone upright.
 #![allow(dead_code)]
 pub mod forms;
+use std::cell::Cell;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::Once;
 use youmo_scene::engine::env::{Env, Texts};
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::engine::measure::{FixedMeasurer, Material};
@@ -223,3 +226,45 @@ pub fn face(s: &Scene, id: &str) -> Rect {
 }
 
 pub mod shots;
+
+// Copied in host/tests/key_router.rs and settings/tests/device_parity.rs (other crates, with no test crate in
+// common): a change here goes there too.
+thread_local!(static QUIET: Cell<bool> = const { Cell::new(false) });
+
+/// [f] with this thread's panics not printed: one hook for the whole binary, silent only on a thread inside `quiet`,
+/// as the tests run in parallel and each swapping the global hook could put another's silent one back.
+pub fn quiet<T>(f: impl FnOnce() -> T) -> T {
+    static HOOK: Once = Once::new();
+    HOOK.call_once(|| {
+        let loud = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |info| {
+            if !QUIET.get() {
+                loud(info)
+            }
+        }));
+    });
+    let was = QUIET.replace(true);
+    let r = f();
+    QUIET.set(was);
+    r
+}
+
+/// A panic's message, as `panic!` or `assert!` gave it.
+pub fn panic_message(e: &(dyn std::any::Any + Send)) -> String {
+    e.downcast_ref::<String>().cloned().or_else(|| e.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default()
+}
+
+/// Kotlin `assertRows`: [check] run on every row, a failing one not hiding the rows after it; one failure naming
+/// each failed row by its [why].
+pub fn assert_rows<R>(rows: impl IntoIterator<Item = R>, why: impl Fn(&R) -> String, check: impl Fn(&R)) {
+    let rows: Vec<R> = rows.into_iter().collect();
+    assert!(!rows.is_empty(), "a table of no rows checks nothing");
+    let failed: Vec<String> = rows
+        .iter()
+        .filter_map(|r| {
+            let e = quiet(|| catch_unwind(AssertUnwindSafe(|| check(r)))).err()?;
+            Some(format!("{}: {}", why(r), panic_message(&*e)))
+        })
+        .collect();
+    assert!(failed.is_empty(), "{} of {} rows failed:\n{}", failed.len(), rows.len(), failed.join("\n"));
+}

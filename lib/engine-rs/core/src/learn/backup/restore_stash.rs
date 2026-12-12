@@ -66,7 +66,8 @@ fn to_long(s: &str) -> Option<i64> {
 }
 
 /// Sets [stash] aside beside [DIR] (`setAside`): by its files where the directory does not move, as HarmonyOS's data group
-/// gives one no other parent. What does not move either stays, for the next start: it may be the only copy.
+/// gives one no other parent. Where a file does not move either, the stash stays whole for the next start: it may be the
+/// only copy, and what was moved would go with the aside that start clears.
 pub fn set_aside(user_dir: &dyn UserFiles, stash: &dyn UserFiles) {
     let aside = user_dir.dir(UNREADABLE);
     aside.delete_all();
@@ -74,8 +75,14 @@ pub fn set_aside(user_dir: &dyn UserFiles, stash: &dyn UserFiles) {
         return;
     }
     aside.mkdirs();
-    for f in stash.files() {
-        stash.file(&f).rename_to(&*aside.file(&f));
+    let files = stash.files();
+    for (n, f) in files.iter().enumerate() {
+        if !stash.file(f).rename_to(&*aside.file(f)) {
+            for back in &files[..n] {
+                aside.file(back).rename_to(&*stash.file(back));
+            }
+            return;
+        }
     }
     stash.delete();
 }
@@ -166,15 +173,18 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir.dir);
     }
 
-    /// As HarmonyOS's data group: a directory is given no other parent.
-    struct OneParent(StdFiles);
+    /// As HarmonyOS's data group: a directory is given no other parent; and a file named [1] there does not move.
+    struct OneParent(StdFiles, Option<&'static str>);
 
     impl UserFiles for OneParent {
         fn file(&self, name: &str) -> Arc<dyn crate::platform::LogFile> {
+            if self.1 == Some(name) {
+                return StdFiles::new(self.0.dir.join("missing")).file(name);
+            }
             self.0.file(name)
         }
         fn dir(&self, name: &str) -> Arc<dyn UserFiles> {
-            self.0.dir(name)
+            Arc::new(OneParent(StdFiles::new(self.0.dir.join(name)), self.1))
         }
         fn exists(&self) -> bool {
             self.0.exists()
@@ -217,14 +227,34 @@ mod tests {
         // no room for the directory: something in its place
         let root = StdFiles::new(&user);
         std::fs::write(&aside, "").unwrap();
-        set_aside(&root, &OneParent(StdFiles::new(&stash)));
+        set_aside(&root, &OneParent(StdFiles::new(&stash), None));
         assert_eq!(std::fs::read(stash.join(BACKUP)).unwrap(), BACKUP.as_bytes());
         let _ = std::fs::remove_file(&aside);
-        set_aside(&root, &OneParent(StdFiles::new(&stash)));
+        set_aside(&root, &OneParent(StdFiles::new(&stash), None));
         assert!(!stash.exists());
         for f in [BACKUP, "words.en.blocked"] {
             assert_eq!(std::fs::read(aside.join(f)).unwrap(), f.as_bytes());
         }
+        let _ = std::fs::remove_dir_all(&user);
+    }
+
+    #[test]
+    fn a_file_that_does_not_move_leaves_the_stash_whole_for_the_next_start() {
+        let user = std::env::temp_dir().join(format!("youmo-aside-part-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&user);
+        let stash = user.join(DIR).join("1");
+        std::fs::create_dir_all(&stash).unwrap();
+        for f in [BACKUP, "words.en.blocked"] {
+            std::fs::write(stash.join(f), f).unwrap();
+        }
+        // the aside's file of that name is where nothing can be put
+        let root = OneParent(StdFiles::new(&user), Some("words.en.blocked"));
+        set_aside(&root, &OneParent(StdFiles::new(&stash), None));
+        for f in [BACKUP, "words.en.blocked"] {
+            assert_eq!(std::fs::read(stash.join(f)).unwrap(), f.as_bytes(), "{f}");
+        }
+        set_aside(&root, &OneParent(StdFiles::new(&stash), None));
+        assert_eq!(std::fs::read(stash.join(BACKUP)).unwrap(), BACKUP.as_bytes(), "not lost with the aside cleared");
         let _ = std::fs::remove_dir_all(&user);
     }
 }

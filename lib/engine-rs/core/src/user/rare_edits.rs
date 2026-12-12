@@ -76,10 +76,12 @@ impl RareEdits {
 
     /// The first [sent] changes are in [file] now; those made since are laid over it, still to save.
     pub fn saved(&mut self, file: &RareChoice, sent: usize, levels: &CharLevels) -> Result<(), String> {
-        let later = self.made.split_off(sent.min(self.made.len()));
-        self.made = later;
+        // nothing changed on Err: the steps made stay as they were, still undoable
+        let sent = sent.min(self.made.len());
+        let choice = file.with(&self.made[sent..], levels)?;
+        self.made.drain(..sent);
         self.saves += 1;
-        self.choice = file.with(&self.made, levels)?;
+        self.choice = choice;
         Ok(())
     }
 

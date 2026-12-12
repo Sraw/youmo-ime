@@ -48,9 +48,6 @@ export struct SymbolBoard {
   @Param held: (symbol: string) => void = () => {};
   @Local faces: image.PixelMap[] = [];
   @Local down: number = -1;
-  private ready: boolean = false;
-  private readonly ctx: CanvasRenderingContext2D =
-    new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
 
   private wide(): number {
     return Math.floor(this.getUIContext().vp2px(this.grid.right - this.grid.left) / COLUMNS);
@@ -60,37 +57,43 @@ export struct SymbolBoard {
     return Math.floor(this.getUIContext().vp2px(this.grid.bottom - this.grid.top) / ROWS);
   }
 
+  aboutToAppear(): void {
+    this.drawFaces();
+  }
+
   @Monitor('themes', 'grid')
   drawFaces(): void {
     const w = this.wide();
     const h = this.high();
-    const scene = this.ready && w > 0 && h > 0 ? this.cell(w, h) : undefined;
+    const scene = w > 0 && h > 0 ? this.cell(w, h) : undefined;
     if (scene === undefined) {
       return;
     }
-    const painter = new ScenePainter(this.ctx, this.icons, this.getUIContext().vp2px(1));
-    painter.assets = this.assets;
-    painter.width = w;
-    painter.height = h;
+    const density = this.getUIContext().vp2px(1);
+    const old = this.faces;
+    // each face on its own offscreen context of exactly this size: an on-screen canvas resized by a fold kept its old
+    // surface for the first snapshot after, so the unpressed face stayed at the old cell's width
     this.faces = [false, true].map((pressed: boolean) => {
-      this.ctx.clearRect(0, 0, w, h);
+      // its size is in vp whatever unit it draws in, as ThemeFiles.picture's
+      const g = new OffscreenCanvasRenderingContext2D(w / density, h / density, new RenderingContextSettings(true),
+        LengthMetricsUnit.PX);
+      const painter = new ScenePainter(g, this.icons, density);
+      painter.assets = this.assets;
+      painter.width = w;
+      painter.height = h;
       scene.keys.forEach((k) => painter.drawAll(k.ops(pressed)));
-      return this.ctx.getPixelMap(0, 0, w, h);
+      return g.getPixelMap(0, 0, w, h);
     });
-    this.ctx.clearRect(0, 0, w, h);
+    // let go of at once, as ThemeFiles' and the pet's: not at the next collection
+    old.forEach((m: image.PixelMap) => m.release());
+  }
+
+  aboutToDisappear(): void {
+    this.faces.forEach((m: image.PixelMap) => m.release());
   }
 
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
-      Canvas(this.ctx)
-        .width(`${this.wide()}px`)
-        .height(`${this.high()}px`)
-        .position({ x: this.grid.left, y: this.grid.top })
-        .hitTestBehavior(HitTestMode.None)
-        .onReady(() => {
-          this.ready = true;
-          this.drawFaces();
-        })
       List() {
         ForEach(this.categories, (c: SideCategory) => {
           ListItem() {
@@ -102,7 +105,6 @@ export struct SymbolBoard {
               .width('100%')
               .height(CATEGORY)
               .backgroundColor(css((c.at === this.category ? this.look?.shownSide : undefined) ?? 0))
-              .accessibilitySelected(c.at === this.category)
               .accessibilitySelected(c.at === this.category)
               .onClick(() => this.show(c.at))
           }

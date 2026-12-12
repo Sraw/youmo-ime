@@ -327,7 +327,7 @@ pub fn sized(
     let keys = sizes::keys_height(sizes.height_px(high, turned, density, large), &room)
         .min(high * MOST / 100 - bar - handle - code - below - bottom)
         .max(0);
-    let side = dp(sizes.side_padding_dp(turned) as f32).clamp(0, wide / 4);
+    let side = dp(sizes.side_padding_dp(turned) as f32).clamp(0, (wide / 4).max(0));
     let above = above.min(high - keys - bar - handle - code - below - bottom).max(0) + code;
     Room { keys, bar, above, side, bottom, compact: sizes.compact(), code }
 }
@@ -486,6 +486,8 @@ mod tests {
             "the theme's, followed"
         );
         assert_eq!(sized(screen, 135, 3.0, Some(&themed), &padded, 0).side, 24, "the user's over it");
+        // a window not yet laid out may say a width below zero: no padding, not a panic
+        assert_eq!(sized((-8, 2688), 135, 3.0, Some(&look), &padded, 0).side, 0);
     }
 
     #[test]

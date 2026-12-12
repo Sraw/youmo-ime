@@ -37,7 +37,7 @@ val hostLib = engineRs.file(
 
 val cargoSources = files(
     fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "host/src/**", "board/src/**", "scene/src/**", "settings/src/**",
-        "backup/src/**", "backup/door/**", "zip/src/**", "pack/src/**", "pack/build.rs") },
+        "backup/src/**", "backup/door/**", "zip/src/**", "pack/src/**", "pack/build.rs", "replay/src/**") },
     // what core reads with include_str!
     fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") },
     // what youmo-pack's build.rs reads: the trusted keys and the formats
@@ -113,6 +113,13 @@ dependencies {
     testImplementation(testFixtures(project(":lib:ime-core")))
 }
 
+// the modules' data HostDump reads: the app's and OpenCC's
+val hostDumpData = files(
+    rootProject.layout.projectDirectory.dir("app/src/main/host-assets/pkgdata"),
+    rootProject.layout.projectDirectory.dir("lib/ime-dict-tool/opencc"),
+    rootProject.layout.projectDirectory.dir("lib/ime-core/src/test/resources/host/quickphrase-fixture/user"),
+)
+
 // HostSandboxesTest's own class loaders point Rust's process-wide callback tables at their handles, after which the
 // pack shelf's callbacks in the test task's JVM miss (every import Unreadable): it gets a JVM of its own
 val hostSandboxes = tasks.register<Test>("hostSandboxes") {
@@ -123,6 +130,9 @@ val hostSandboxes = tasks.register<Test>("hostSandboxes") {
     systemProperty("jna.library.path", hostLib.asFile.parentFile.path)
     systemProperty("parity.dir", engineRs.dir("parity").asFile.path)
     inputs.file(hostLib).withPathSensitivity(PathSensitivity.NONE).withPropertyName("library")
+    // SandboxProbe opens HostDump's data, as the test task's HostDumpTest does
+    inputs.dir(engineRs.dir("parity")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("parity")
+    inputs.files(hostDumpData).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("hostDumpData")
     testLogging { events("failed") }
 }
 
@@ -139,11 +149,7 @@ tasks.test {
     inputs.dir(parity).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("parity")
     // HostDumpTest: `-Pparity.record=true` writes parity/host anew; the modules' data is the app's and OpenCC's
     systemProperty("parity.record", providers.gradleProperty("parity.record").getOrElse("false"))
-    inputs.files(
-        rootProject.layout.projectDirectory.dir("app/src/main/host-assets/pkgdata"),
-        rootProject.layout.projectDirectory.dir("lib/ime-dict-tool/opencc"),
-        rootProject.layout.projectDirectory.dir("lib/ime-core/src/test/resources/host/quickphrase-fixture/user"),
-    ).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("hostDumpData")
+    inputs.files(hostDumpData).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("hostDumpData")
     // RustReplayTest: the scene layer's shots and snapshots
     inputs.dir(rootProject.layout.projectDirectory.dir("lib/keyboard-scene/src/commonTest/data"))
         .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("replaySceneData")

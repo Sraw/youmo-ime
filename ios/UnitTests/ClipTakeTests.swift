@@ -231,6 +231,33 @@ final class ClipTakeTests: XCTestCase {
         XCTAssertEqual(dropped, 1)
     }
 
+    func testOnlyHtmlCopiedItsTextIsRead() {
+        let rows: [(why: String, html: String, want: String)] = [
+            ("head, style and script are not text; blocks and <br> break lines; entities read; runs of spaces are one",
+             "<head><title>T</title><style>p{}</style></head><p>a&amp;<b>b</b>\n  c</p><script>x<1</script>&#x4F60;&#22909;<br>d",
+             "a&b c\n你好\nd"),
+            ("cells apart by a space, rows by a line", "<table><tr><td>1</td><td>2</td></tr><tr><td>3</td></tr></table>", "1 2\n3\n"),
+            ("pre keeps its spaces; an unknown entity, a lone < and a comment", "<pre>a\n  b</pre>&bogus; &lt;y&gt; 1<2 <!-- no -->z",
+             "a\n  b\n&bogus; <y> 1<2 z"),
+            ("a picture's address is no text", "<img src=\"https://a.cn/b.png\">", ""),
+            ("tags in capitals, as old pages and Word write them", "<P>a<BR>b</P><SCRIPT>x</SCRIPT>c", "a\nb\nc"),
+            ("a > in a quoted attribute does not end the tag", "<a title=\"x>y\">t</a><a title='p>q'>u</a>", "tu"),
+            ("spaces around the = of a quoted value", "<a title = \"x>y\">t</a>", "t"),
+            ("a quote that never closes: the tag ends at its first >", "<a title=\"x>t", "t"),
+            ("a < with no > after it is text", "a <b c", "a <b c"),
+            ("a & at the very end", "a &", "a &"),
+            ("only a &", "&", "&"),
+            ("a & before a ; at once", "&;", "&;"),
+            ("a & with no ; after it", "&a", "&a"),
+        ]
+        for row in rows { XCTAssertEqual(ClipTake.htmlText(row.html), row.want, row.why) }
+        let html = "<b>你</b>"
+        let pages = [(why: "little-endian with its byte order mark", bytes: Data([0xFF, 0xFE]) + html.data(using: .utf16LittleEndian)!),
+                     (why: "big-endian with its byte order mark", bytes: Data([0xFE, 0xFF]) + html.data(using: .utf16BigEndian)!),
+                     (why: "no mark: UTF-8", bytes: html.data(using: .utf8)!)]
+        for page in pages { XCTAssertEqual(ClipTake.htmlText(page.bytes), "你", page.why) }
+    }
+
     func testCardsArePlacedOnlyAsFarAsShown() {
         var asked = 0
         let layout = PlacedLayout()

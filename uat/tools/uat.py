@@ -1309,13 +1309,22 @@ class Device(Driver):
         return c
 
     def evidence(self, note):
-        """what tells a tap the keyboard never got from one it got and did not type, into the run's directory"""
-        # the dispatcher keeps its last few events only: read first
+        """what tells a tap the keyboard never got from one it got and did not type, kept till the case ends: many a
+        miss is meant, so only a failed case's last is written (kept_evidence)"""
+        # the dispatcher keeps its last few events only: read now; the log keeps them till the case ends
         queue = self.sh("dumpsys input | grep -A60 RecentQueue")
-        log = self.sh(f"logcat -d -v threadtime -t 8000 | grep -E \"InputDispatcher|InputMethod' publisher| $(pidof {PKG}) \"")
+        self._evidence = f"{note}\npreedit: {self.preedit()}\n\n{queue}"
+
+    def kept_evidence(self):
+        """the last miss's evidence and the log, into the run's directory"""
+        if not getattr(self, "_evidence", None):
+            return
+        pids = "".join(f"| {p} " for p in self.sh(f"pidof {PKG}").split())
+        log = self.sh(f"logcat -d -v threadtime -t 8000 | grep -E \"InputDispatcher|InputMethod' publisher{pids}\"")
         where = self.run.dir if self.run else OUT
         name = f"{self.case.id if self.case else 'typed'}-{datetime.datetime.now():%H%M%S}.txt"
-        write_atomic(os.path.join(where, name), f"{note}\npreedit: {self.preedit()}\n\n{queue}\n{log}")
+        write_atomic(os.path.join(where, name), f"{self._evidence}\n{log}")
+        self._evidence = None
 
     def all_cands(self, pages=1):
         """the bar and the expanded list's first pages, the list closed again"""
@@ -2184,14 +2193,18 @@ class HarmonyDriver(Driver):
         self._boxes = {k: (x0 + l, y0 + t, x0 + r, y0 + b) for k, (l, t, r, b) in keys.items()}
         return {k: (x0 + (l + r) // 2, y0 + (t + b) // 2) for k, (l, t, r, b) in keys.items()}
 
+    def _place(self, key, what):
+        """key's middle on the screen; the keys read anew when it is not among them (a case may clear them, or the
+        keyboard changed)"""
+        if not self._keys or key not in self._keys:
+            self._keys = self._key_places()
+        if key not in self._keys:
+            raise Blocked(f"鸿蒙的键盘上没有键 {key!r}（{what}）")
+        return self._keys[key]
+
     def _tap(self, key, what):
         self._need(what)
-        id = HARMONY_KEYS.get(key, key)
-        if not self._keys or id not in self._keys:
-            self._keys = self._key_places()
-        if id not in self._keys:
-            raise Blocked(f"鸿蒙的键盘上没有键 {id!r}（{what}）")
-        self._click(*self._keys[id])
+        self._click(*self._place(HARMONY_KEYS.get(key, key), what))
 
     def type(self, keys, after=None):
         for ch in keys:
@@ -2404,8 +2417,8 @@ class HarmonyDriver(Driver):
     def slide(self, key, across, down=0):
         """a finger down on the key, moved so many key widths across and down, lifted"""
         self._need("滑")
-        x, y = self._keys[key]
-        width = self._keys["w"][0] - self._keys["q"][0]
+        x, y = self._place(key, "滑")
+        width = self._place("w", "滑")[0] - self._place("q", "滑")[0]
         self.hdc.sh(f"uinput -T -m {x} {y} {round(x + across * width)} {round(y + down * width)} 300")
         time.sleep(0.6)
 
@@ -2414,7 +2427,7 @@ class HarmonyDriver(Driver):
         one of a single place a tap, a number a wait in seconds; then those keys tapped. All in one shell command: hdc's pause between two would
         end the character"""
         self._need("写字")
-        xs, ys = zip(*(self._keys[k] for k in "qpzm"))
+        xs, ys = zip(*(self._place(k, "写字") for k in "qpzm"))
         left, top, wide, high = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
         do = []
         for s in strokes:
@@ -2423,26 +2436,26 @@ class HarmonyDriver(Driver):
                 continue
             (x, y), to = [(round(left + x * wide), round(top + y * high)) for x, y in (s[0], s[-1])]
             do.append(f"uinput -T -d {x} {y} -u {x} {y}" if len(s) == 1 else "uinput -T -m {} {} {} {} 120".format(x, y, *to))
-        do += ["uinput -T -d {0} {1} -u {0} {1}".format(*self._keys[k]) for k in after]
+        do += ["uinput -T -d {0} {1} -u {0} {1}".format(*self._place(k, "写字")) for k in after]
         self.hdc.sh("; ".join(do))
 
     def burst(self, keys):
         """tapped with no pause, in one injection"""
         self._need("连点")
-        self.hdc.sh("uinput -T " + " ".join("-d {0} {1} -u {0} {1}".format(*self._keys[k]) for k in keys))
+        self.hdc.sh("uinput -T " + " ".join("-d {0} {1} -u {0} {1}".format(*self._place(k, "连点")) for k in keys))
         time.sleep(0.6)
 
     def both(self, one, other):
         """two fingers down together, a key each"""
         self._need("两指")
-        self.hdc.sh("uinput -T -m " + " ".join("{0} {1} {0} {1}".format(*self._keys[k]) for k in (one, other)) + " 80")
+        self.hdc.sh("uinput -T -m " + " ".join("{0} {1} {0} {1}".format(*self._place(k, "两指")) for k in (one, other)) + " 80")
         time.sleep(0.6)
     def up_then(self, key, *keys):
         """key flicked up and keys tapped at once after it, sooner than the field answers on a slow machine"""
         self._need("连点")
-        x, y = self._keys[key]
-        up = round(1.5 * (self._keys["w"][0] - self._keys["q"][0]))
-        taps = " ".join("-d {0} {1} -u {0} {1}".format(*self._keys[k]) for k in keys)
+        x, y = self._place(key, "连点")
+        up = round(1.5 * (self._place("w", "连点")[0] - self._place("q", "连点")[0]))
+        taps = " ".join("-d {0} {1} -u {0} {1}".format(*self._place(k, "连点")) for k in keys)
         self.hdc.sh(f"uinput -T -m {x} {y} {x} {y - up} 100; uinput -T {taps}")
         time.sleep(1.5)
 
@@ -2506,7 +2519,7 @@ class HarmonyDriver(Driver):
     def keep(self, key, ms):
         """a finger kept on the key"""
         self._need("按住")
-        x, y = self._keys[key]
+        x, y = self._place(key, "按住")
         self.hdc.sh(f"uinput -T -d {x} {y} -i {ms} -u {x} {y}")
         time.sleep(0.6)
 
@@ -2551,14 +2564,6 @@ class HarmonyDriver(Driver):
             if self._node(opener) and not (opener == "bar-menu" and self._node("bar-more")):
                 self._tap_node(opener)
         self._tap_node(f"bar-{key}" if self._node(f"bar-{key}") else f"more-{key}")
-
-    def hold_node(self, id):
-        node = self._node(id)
-        if not node:
-            raise Blocked(f"鸿蒙的键盘上找不到 {id}")
-        x, y = _middle(node["bounds"])
-        self.hdc.sh(f"uitest uiInput longClick {x} {y}")
-        time.sleep(0.8)
 
     def fill(self, id, text):
         """text put into the app's field of id by the system, past the keyboard"""
@@ -3703,6 +3708,7 @@ def run_case(d, c, run):
     d.case = c
     d._step = None
     d.after_case = []   # undone when the case ends, however it ends (open_host's package)
+    d._evidence = None
     t0 = time.time()
     run.started(d.port, c.id)
     ran = False   # an unmet case touched nothing: no screen_back for it
@@ -3727,6 +3733,11 @@ def run_case(d, c, run):
         state, seen = "阻塞", stepped(d, f"脚本出错 {type(e).__name__}: {e} ({os.path.basename(tb.filename)}:{tb.lineno})")
     if ran:
         board_record(d, "stop", c.id)
+    if state in ("失败", "阻塞") and hasattr(d, "kept_evidence"):
+        try:
+            d.kept_evidence()
+        except Exception:   # evidence only: the case's state stands
+            pass
     for undo in reversed(d.after_case):
         try:
             undo()
@@ -5064,10 +5075,11 @@ NEUTRAL_HELPERS = {"t9", "latin_mix", "block_candidate", "keys_at", "quick", "ba
 
 def platform_problems(cases):
     """each case tagged for a platform beyond Android that is not platform-neutral as written; one platform's own case
-    may use its driver's own steps"""
+    may use its driver's own steps, and a manual one has no script to be neutral: its platforms= list it on each"""
     return [f"{c.id}: tagged platforms={','.join(c.platforms)} but not platform-neutral: {', '.join(why)}"
             for c in sorted(cases, key=lambda c: c.id)
-            if len(c.platforms) > 1 and (why := not_neutral(c))]
+            if len(c.platforms) > 1 and "manual" not in (c.needs or ":").split(":", 1)[0].split(",")
+            and (why := not_neutral(c))]
 
 
 def neutral_candidates(cases, priority):

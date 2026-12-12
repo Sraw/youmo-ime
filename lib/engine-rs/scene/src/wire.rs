@@ -236,7 +236,7 @@ pub fn theme_bar_blocked(
 ) -> Option<crate::engine::bar_look::BarLook> {
     let read = theme_read(t);
     let read = read.as_ref().as_ref().ok()?;
-    Some(crate::engine::bar_look::BarLook::of(&read.cascades, &themed(t, scenes), block))
+    Some(crate::engine::bar_look::BarLook::of(&read.cascades, &themed(&read.theme, scenes), block))
 }
 
 /// [side]: the symbol panel's, its categories down its side; else the emoji's, in the bar.
@@ -248,12 +248,13 @@ pub fn theme_picker(
     let read = theme_read(t);
     let read = read.as_ref().as_ref().ok()?;
     let looks = crate::engine::panel_looks::PanelLooks::new(Cascades::new(read.theme.clone()));
-    Some(looks.picker(&themed(t, scenes), side))
+    Some(looks.picker(&themed(&read.theme, scenes), side))
 }
 
-fn themed(t: &ThemeText, scenes: &crate::theme::selector::Set) -> crate::theme::selector::Set {
+// dark as Kotlin's `theme.isDark`, the variant drawn: a theme with only a light one draws no `@dark` even when asked
+fn themed(theme: &Theme, scenes: &crate::theme::selector::Set) -> crate::theme::selector::Set {
     let mut scenes = scenes.clone();
-    if t.dark {
+    if theme.dark {
         scenes.insert("dark".into());
     }
     scenes
@@ -264,10 +265,7 @@ fn themed(t: &ThemeText, scenes: &crate::theme::selector::Set) -> crate::theme::
 pub fn theme_ink(t: &ThemeText, scenes: &crate::theme::selector::Set) -> Option<(Argb, f64)> {
     let read = theme_read(t);
     let read = read.as_ref().as_ref().ok()?;
-    let mut scenes = scenes.clone();
-    if t.dark {
-        scenes.insert("dark".into());
-    }
+    let scenes = themed(&read.theme, scenes);
     let pad = crate::engine::panel_looks::PanelLooks::new(Cascades::new(read.theme.clone())).pad(&scenes);
     let color = |name: &str| oget(&read.theme.colors, name).copied().unwrap_or(Argb::TRANSPARENT);
     let ink = crate::engine::written_keys::ink_color(pad.color, color("keyText"), color("key"));
@@ -942,6 +940,24 @@ mod tests {
         }
         assert_eq!(out[..2], [FORMAT, 0]);
         assert!(m.known.lock().unwrap().is_empty(), "emptied once made");
+    }
+
+    // asked dark, a theme with only a light variant draws it, so its `@dark` rules do not apply; one with both does
+    #[test]
+    fn dark_rules_apply_only_where_the_dark_variant_is_drawn() {
+        let both = built_in::theme("pixel")
+            .unwrap()
+            .replace("</theme>", r#"<style select="@dark handwriting/pad" ink-width="6dp"/></theme>"#);
+        // its dark colours dropped too
+        let dark = both.find(r#"<colors variant="dark""#).unwrap();
+        let end = dark + both[dark..].find("</colors>").unwrap() + "</colors>".len();
+        let light =
+            format!("{}{}", &both[..dark], &both[end..]).replace(r#"variants="light dark""#, r#"variants="light""#);
+        let width = |text: &str| {
+            let t = ThemeText::new(text.into(), true, SystemColors::default(), None);
+            theme_ink(&t, &Default::default()).unwrap().1
+        };
+        assert_eq!((width(&both), width(&light)), (6.0, crate::engine::pads::INK_DP));
     }
 
     #[test]

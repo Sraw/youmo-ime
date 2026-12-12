@@ -48,8 +48,9 @@ extension TypingUITests {
             button.press(forDuration: 1.5, thenDragTo: button.withOffset(CGVector(dx: 45, dy: 60)), withVelocity: .slow,
                          thenHoldForDuration: 2)
         }
+        // 词库与短语 comes back scrolled as it was left, its first rows out of the tree: its title says it
         XCTAssertTrue(app.staticTexts["packStatus"].waitForExistence(timeout: 5) ||
-            app.buttons["addedWords"].waitForExistence(timeout: 2), "no jump:\n\(app.debugDescription)")
+            app.navigationBars["词库与短语"].waitForExistence(timeout: 2), "no jump:\n\(app.debugDescription)")
         XCTAssertTrue(kept(second), "past the first page")
     }
 
@@ -84,6 +85,8 @@ extension TypingUITests {
             return there
         }
         launch()
+        // a failure part way leaves it off for the tests after this one
+        addTeardownBlock { self.start(["-engineOptions", "learning.use_habits=true"]) }
         open("settings-words")
         open("addedWords")
         app.buttons["addWord"].tap()

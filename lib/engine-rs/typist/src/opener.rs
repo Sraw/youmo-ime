@@ -92,7 +92,8 @@ impl Opener {
         }
         let opened = source().map_err(|e| OpenError::Failed(format!("{name}: {e}"))).and_then(|source| {
             let again = source.try_clone().ok();
-            // over's only errors are the learning store's (the data opened above): any of them, learn in memory
+            // over fails on the learning store or on the pack's data, told apart by no message: a try without the
+            // store learns in memory where the store was at fault, and fails again (its error kept) where the data was
             match (Typist::over(source, user_dir, offset_ms, wait), again) {
                 (Ok(typist), _) => Ok(typist),
                 (Err(e), Some(again)) if user_dir.is_some() => {

@@ -2,6 +2,25 @@ import XCTest
 @testable import Youmo
 
 final class PanelPagesTests: XCTestCase {
+    // the App Group is the keyboard's and the UI tests' too: what a test changes there is put back
+    private func keepingSettings(_ keys: [String]) {
+        let was = keys.map { Shared.settings?.object(forKey: $0) }
+        addTeardownBlock {
+            for (k, v) in zip(keys, was) { Shared.settings?.set(v, forKey: k) }
+        }
+    }
+
+    private func keepingClipboard() throws {
+        let here = try XCTUnwrap(Shared.container?.appendingPathComponent("clipboard"))
+        let aside = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let had = (try? FileManager.default.copyItem(at: here, to: aside)) != nil
+        addTeardownBlock {
+            try? FileManager.default.removeItem(at: here)
+            if had { try? FileManager.default.moveItem(at: aside, to: here) }
+            ClipStore.keepHere(here)
+        }
+    }
+
     private func phrase(_ key: String, _ content: String, folder: String = "") -> QuickPhrase {
         QuickPhrase(key: key, content: content, note: "", folder: folder)
     }
@@ -30,6 +49,7 @@ final class PanelPagesTests: XCTestCase {
     }
 
     func testTheClipboardStaysOutOfBackupsAlsoInANewDirectory() throws {
+        try keepingClipboard()
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: dir) }
         func out() throws -> Bool? {
@@ -53,6 +73,7 @@ final class PanelPagesTests: XCTestCase {
     }
 
     func testRestoredFavouritesComeInWithTheNextUse() throws {
+        try keepingClipboard()
         let dir = try XCTUnwrap(Shared.container?.appendingPathComponent("clipboard"))
         let clips = try XCTUnwrap(ClipStore.clips)
         try ClipStore.change { try clips.clear(now: 1) }
@@ -79,6 +100,7 @@ final class PanelPagesTests: XCTestCase {
     }
 
     func testWhatWasCopiedWithTheHistoryOffIsNotNew() {
+        keepingSettings([ClipSettings.onKey, "clipboard.seen"])
         PasteMarks.seen = nil
         ClipSettings.turn(on: false)
         XCTAssertNil(PasteMarks.seen)

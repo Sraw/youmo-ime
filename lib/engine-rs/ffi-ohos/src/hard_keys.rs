@@ -27,7 +27,7 @@ const SPACE: i32 = 2050;
 const NUMPAD_0: i32 = 2103;
 
 // a mark key's character and its shifted one
-const MARKS: [(i32, char, char); 12] = [
+const MARKS: [(i32, char, char); 22] = [
     (2043, ',', '<'),
     (2044, '.', '>'),
     (2056, '`', '~'),
@@ -39,7 +39,18 @@ const MARKS: [(i32, char, char); 12] = [
     (2062, ';', ':'),
     (2063, '\'', '"'),
     (2064, '/', '?'),
+    (2065, '@', '@'),
+    (2066, '+', '+'),
+    // the number pad's, as Android's unicodeChar has them
+    (2113, '/', '/'),
+    (2114, '*', '*'),
+    (2115, '-', '-'),
+    (2116, '+', '+'),
     (2117, '.', '.'),
+    (2118, ',', ','),
+    (2120, '=', '='),
+    (2121, '(', '('),
+    (2122, ')', ')'),
 ];
 
 // keys with no character: fcitx's sym, and the state bit a modifier holds
@@ -207,6 +218,10 @@ mod tests {
         assert_eq!(sym(2050, CTRL), Some(' ' as i32));
         assert_eq!(sym(2054, 0), Some(0xff0d));
         assert_eq!(sym(2105, 0), Some(0xffb2));
+        assert_eq!(sym(2116, 0), Some('+' as i32), "the number pad's +");
+        assert_eq!(sym(2113, SHIFT), Some('/' as i32));
+        assert_eq!(sym(2122, 0), Some(')' as i32));
+        assert_eq!(sym(2065, 0), Some('@' as i32));
         assert_eq!(sym(2090, 0), None, "F1");
     }
 

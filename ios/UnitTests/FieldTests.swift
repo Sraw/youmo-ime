@@ -30,6 +30,8 @@ final class FieldTests: XCTestCase {
         XCTAssertTrue(FieldTraits(f).learned)
         XCTAssertEqual(FieldTraits(f).kind, "email")
         XCTAssertFalse(FieldTraits(f).password)
+        f.keyboardType = .webSearch
+        XCTAssertEqual(FieldTraits(f).kind, "url", "Safari's address bar, as a browser's on Android")
     }
 
     func testACodeDoesNotStartWithACapital() {
@@ -41,7 +43,7 @@ final class FieldTests: XCTestCase {
         }
         f.autocapitalizationType = .allCharacters
         XCTAssertEqual(FieldTraits(f).starts, .allCharacters, "asked for")
-        for k in [UIKeyboardType.URL, .emailAddress] {
+        for k in [UIKeyboardType.URL, .emailAddress, .webSearch] {
             let f = UITextField()
             f.keyboardType = k
             XCTAssertEqual(FieldTraits(f).starts, UITextAutocapitalizationType.none)
@@ -84,6 +86,21 @@ final class FieldTests: XCTestCase {
         turn.run { typed.fulfill() }
         wait(for: [typed], timeout: 2)
         XCTAssertFalse(turn.changing)
+    }
+
+    func testTheAppsChangeInsideTheShortWaitIsWaitedFor() {
+        let turn = ProxyTurn(patience: 0.5)
+        var did: [Int] = []
+        turn.next(within: 0.02) { did.append(1) }
+        turn.willChange()
+        let past = expectation(description: "past the short wait")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { past.fulfill() }
+        wait(for: [past], timeout: 2)
+        XCTAssertEqual(did, [], "not between textWillChange and textDidChange")
+        XCTAssertTrue(turn.changing)
+        turn.didChange()
+        turn.goOn()
+        XCTAssertEqual(did, [1])
     }
 
     func testAChangeThatNeverEndsLooksForAnotherFieldBeforeTheKeys() {

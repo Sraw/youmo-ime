@@ -413,7 +413,8 @@ fn preview(
 struct Taken {
     files: u64,
     bytes: u64,
-    room: u64,
+    /// volume → bytes: an `android/` item's entries go to more than one
+    room: BTreeMap<usize, u64>,
 }
 
 struct Open {
@@ -471,7 +472,7 @@ impl Staging<'_> {
     /// `bytes` more put on a volume; refused where its partition would not keep its margin.
     fn charge(&mut self, item: usize, volume: usize, bytes: u64) -> Result<(), Refusal> {
         self.used[volume] += bytes;
-        self.taken.entry(item).or_default().room += bytes;
+        *self.taken.entry(item).or_default().room.entry(volume).or_default() += bytes;
         let Some(disk) = self.room(volume).map(|r| r.disk) else { return Err(Refusal::NoRoom) };
         let shared =
             || (0..self.used.len()).filter_map(|v| Some((self.used[v], self.room(v).filter(|r| r.disk == disk)?)));
@@ -539,13 +540,16 @@ impl Staging<'_> {
         };
         self.open = None;
         self.listed.remove(&item);
-        let volume = self.volume(&dst);
-        self.used[volume] -= self.taken.remove(&item).unwrap_or_default().room;
-        let at = self.staged(volume, &self.paths[item]);
-        let gone = if self.paths[item].ends_with('/') { fs::remove_dir_all(&at) } else { fs::remove_file(&at) };
-        gone.or_else(|e| if disk::absent(&e) { Ok(()) } else { Err(e) }).map_err(refusal)?;
-        // the last in it; a words/ left would be a stash
-        let _ = at.parent().map(fs::remove_dir);
+        let mut room = self.taken.remove(&item).unwrap_or_default().room;
+        room.entry(self.volume(&dst)).or_default();
+        for (volume, bytes) in room {
+            self.used[volume] -= bytes;
+            let at = self.staged(volume, &self.paths[item]);
+            let gone = if self.paths[item].ends_with('/') { fs::remove_dir_all(&at) } else { fs::remove_file(&at) };
+            gone.or_else(|e| if disk::absent(&e) { Ok(()) } else { Err(e) }).map_err(refusal)?;
+            // the last in it; a words/ left would be a stash
+            let _ = at.parent().map(fs::remove_dir);
+        }
         Ok(())
     }
 
@@ -583,7 +587,9 @@ impl Staging<'_> {
                     // others' its id, as at an import and in the next backup. By the file's, it could be there twice
                     let android = caps.platform == Platform::Android;
                     let here = if android { name } else { theme_id(&name) };
-                    if (android && !checks::listed(&here)) || !themes.add(&here) {
+                    // nor, on Android, a built-in pack's: its list would show the built-in in its place
+                    let built_in = || caps.themes.iter().any(|t| t.here == here);
+                    if (android && (!checks::listed(&here) || built_in())) || !themes.add(&here) {
                         return Err(Fault::Skip(SkipReason::BadItem));
                     }
                     self.fates[item] = Fate::Staged(kind, Dst::Root { root, rel: format!("{here}/") });
@@ -613,8 +619,11 @@ impl Staging<'_> {
                 Entry::Occupied(o) => o.into_mut(),
                 Entry::Vacant(v) => {
                     let dir = &self.roots.root(root).path;
-                    let one =
-                        |n: &String| if kind == ItemKind::Theme { dir.join(n).is_dir() } else { n.ends_with(".xml") };
+                    // a dot one is no pack: a restore's or an import's left over
+                    let one = |n: &String| {
+                        !n.starts_with('.')
+                            && if kind == ItemKind::Theme { dir.join(n).is_dir() } else { n.ends_with(".xml") }
+                    };
                     v.insert(disk::names(dir).map_err(refusal)?.into_iter().filter(one).collect())
                 }
             };

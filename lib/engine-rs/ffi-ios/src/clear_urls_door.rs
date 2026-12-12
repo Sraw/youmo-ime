@@ -2,7 +2,7 @@
 //! Android's `ClipboardManager.transform`; the system pasteboard is left as it is.
 
 use std::sync::OnceLock;
-use youmo_kept::clear_urls::ClearUrls;
+use youmo_kept::clear_urls::{ClearUrls, is_url};
 
 // compiling the providers' patterns takes a while: once a process, on the first link
 static RULES: OnceLock<Option<ClearUrls>> = OnceLock::new();
@@ -11,6 +11,9 @@ static RULES: OnceLock<Option<ClearUrls>> = OnceLock::new();
 /// read.
 #[uniffi::export]
 pub fn clear_urls(text: String, rules: String) -> String {
+    if !is_url(&text) {
+        return text;
+    }
     let cleaner = RULES.get_or_init(|| std::fs::read_to_string(&rules).ok().and_then(|r| ClearUrls::new(&r).ok()));
     match cleaner {
         Some(c) => c.transform(&text),

@@ -149,6 +149,9 @@ pub fn base_import(dir: String, lines: String, name: String, words: i32) -> Opti
 /// compiler takes) as [base_prepare] says.
 #[uniffi::export]
 pub fn base_turn(dir: String, name: String, on: bool) -> Option<BasePicked> {
+    if !named(&name) {
+        return Some(BasePicked { refused: Some("GONE".into()), ..BasePicked::default() });
+    }
     match Dictionaries::new(Path::new(&dir)).turn(&name, on) {
         Ok(true) => None,
         Ok(false) => Some(BasePicked { refused: Some("GONE".into()), ..BasePicked::default() }),
@@ -156,9 +159,17 @@ pub fn base_turn(dir: String, name: String, on: bool) -> Option<BasePicked> {
     }
 }
 
+// a name the page listed, as an import names one: never a path out of the directory
+fn named(name: &str) -> bool {
+    base_dictionaries::dictionary_name(&format!("{name}.txt")).as_deref() == Some(name)
+}
+
 /// [name]'s files deleted; false where one stays.
 #[uniffi::export]
 pub fn base_delete(dir: String, name: String) -> Result<bool, TypingError> {
+    if !named(&name) {
+        return Err(failed(format!("{name}: not a dictionary's name")));
+    }
     Dictionaries::new(Path::new(&dir)).delete(&name).map_err(|e| failed(e.to_string()))
 }
 
@@ -179,6 +190,18 @@ mod tests {
 
     fn dir() -> tempfile::TempDir {
         tempfile::tempdir().unwrap()
+    }
+
+    #[test]
+    fn a_name_that_is_a_path_is_neither_turned_nor_deleted() {
+        let home = dir();
+        let dicts = home.path().join("dictionaries");
+        std::fs::create_dir_all(&dicts).unwrap();
+        std::fs::write(home.path().join("outside.txt.gz"), b"").unwrap();
+        let at = dicts.display().to_string();
+        assert!(base_delete(at.clone(), "../outside".into()).is_err());
+        assert_eq!(base_turn(at, "../outside".into(), false).and_then(|p| p.refused).as_deref(), Some("GONE"));
+        assert!(home.path().join("outside.txt.gz").exists());
     }
 
     #[test]

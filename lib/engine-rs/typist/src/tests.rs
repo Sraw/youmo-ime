@@ -26,7 +26,8 @@ use youmo_engine::runtime::keyboard::event;
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::user::dictionary_format::Reason;
 use youmo_engine_ffi::{
-    RsCandidateAct, RsCode, RsLearningOp, RsLearningResult, RsListedItem, RsOnCandidate, Time, Utf16,
+    RsCandidateAct, RsCode, RsLearningOp, RsLearningResult, RsListedItem, RsNineKeys, RsOnCandidate, RsPlatformFacts,
+    Time, Utf16,
 };
 use youmo_pack::testing::{scratch, stored_zip};
 
@@ -232,6 +233,25 @@ fn the_nine_keys_spell_by_the_users_letters() {
     t.key(Key::Char(nine_key(2).unwrap()), true).unwrap();
     let r = t.key(Key::Char(nine_key(3).unwrap()), true).unwrap();
     assert!(r.syllables.contains(&"ni".to_string()), "{r:?}");
+    // as the boards draw them: lower case, a–z alone, each once
+    t.set_nine(false).unwrap();
+    t.set_nine_letters("ABCN,dDeEfI1,gh,jkl,mo,pqrs,tuv,wxyz").unwrap();
+    t.set_nine(true).unwrap();
+    t.key(Key::Char(nine_key(2).unwrap()), true).unwrap();
+    let r = t.key(Key::Char(nine_key(3).unwrap()), true).unwrap();
+    assert!(r.syllables.contains(&"ni".to_string()), "{r:?}");
+    // the engine reads them normalized either way: what is told the host is the facts, which the platform's settings
+    // carry back; told the same facts again, the host has nothing new to send
+    let resent = |t: &Typist, nine_keys: RsNineKeys| {
+        let facts = RsPlatformFacts { nine_keys, has_wubi98: t.has_wubi98() };
+        t.host.set_platform_facts(t.time(), facts).unwrap().settings.is_some()
+    };
+    let groups = ["abcn", "defi", "gh", "jkl", "mo", "pqrs", "tuv", "wxyz"].map(String::from).to_vec();
+    assert!(!resent(&t, RsNineKeys::Nine { groups }), "told as the boards draw them");
+    t.set_nine(false).unwrap();
+    t.set_nine_letters("ABC,def,GHI,jkl,mno,pqrs,tuv,wxyz").unwrap();
+    assert!(!resent(&t, RsNineKeys::Named { name: "nine".into() }), "the phone's, by its name");
+    t.set_nine(true).unwrap();
     // anything not eight keys: a phone's
     t.set_nine(false).unwrap();
     t.set_nine_letters("").unwrap();
@@ -500,6 +520,20 @@ fn a_lock_that_cannot_be_made_for_another_reason_fails_the_open() {
 }
 
 #[test]
+fn an_open_that_fails_after_taking_the_lock_lets_go_of_it() {
+    // no pinyin: the engine fails at its first door, the user directory's lock taken by then
+    let bad = scratch("given-up").join("text.youmopack");
+    std::fs::write(&bad, stored_zip(&[("manifest.json", b"{}")])).unwrap();
+    let dir = scratch("given-up-user");
+    let e = Typist::open(&bad, Some(&dir), ZONE, NOW).err();
+    assert!(matches!(e, Some(OpenError::Failed(_))), "{e:?}");
+    assert!(Path::new(&format!("{}.lock", dir.display())).exists(), "the lock was taken");
+    // closed as a close is (StoreLock::after_writes, whose keeping while writes run is
+    // a_close_whose_writes_outlast_it_keeps_the_lock_until_they_end's): none ran, so let go at once
+    assert!(Typist::open(&pack("given-up-good"), Some(&dir), ZONE, NOW).is_ok());
+}
+
+#[test]
 fn a_user_directory_that_cannot_be_made_learns_in_memory() {
     let t = Typist::open(&pack("nodir"), Some(Path::new("/nonexistent/youmo/engine")), ZONE, NOW).unwrap();
     assert!(!t.keeps() && !t.user_dir_ready());
@@ -553,6 +587,8 @@ fn a_store_that_may_not_be_written_is_read_without_a_lock_and_left_as_it_was() {
         // root ignores the modes: nothing here is read-only
         writable(true);
         eprintln!("skipped: the modes are not enforced for this user");
+        // CI runs as a user they hold for: skipped there, the test would pass having checked nothing
+        assert!(std::env::var_os("CI").is_none(), "skipped on CI");
         return;
     }
     let (before, files) = (listing(&root), listing(&dir));
@@ -995,6 +1031,8 @@ fn a_user_directory_not_writable_at_the_open_is_never_written_by_that_engine() {
     if std::fs::write(dir.join("probe"), b"").is_ok() {
         set_mode(&[&dir], 0o700);
         eprintln!("skipped: permissions do not hold for this user (root)");
+        // CI runs as a user they hold for: skipped there, the test would pass having checked nothing
+        assert!(std::env::var_os("CI").is_none(), "skipped on CI");
         return;
     }
     let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();

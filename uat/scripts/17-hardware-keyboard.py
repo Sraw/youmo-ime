@@ -787,6 +787,9 @@ def hk59(d):
     return f"图标在光标右边 {window}，拖到 {dropped}，上屏后 {after}"
 
 
+case("HK-60", platforms="harmony", needs="manual:鸿蒙实体键盘的小键盘和单独的 @、+ 键（uinput -K 按键码 2113–2118、2120–2122、2065、2066）；字符由 youmo-engine-ohos 的 hard_keys 测试断言")(lambda d: None)
+
+
 def _hm_middle(node):
     x1, y1, x2, y2 = hm_box(node)
     return (x1 + x2) // 2, (y1 + y2) // 2

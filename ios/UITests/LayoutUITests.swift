@@ -20,8 +20,10 @@ extension TypingUITests {
         open("inputMethods")
         open("method-engine-shuangpin")
         XCTAssertTrue(app.navigationBars["双拼"].waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertFalse(app.descendants(matching: .any)[choice].firstMatch.waitForExistence(timeout: 2), "nothing to choose yet")
-        XCTAssertFalse(app.staticTexts["键盘"].exists, app.debugDescription)
+        // 双拼's own keyboards (全键盘, 18 键, 九键) are chosen there before any layout; none of the user's yet
+        let row = app.descendants(matching: .any)[choice].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse((row.value as? String ?? "").contains("（自定义）"), app.debugDescription)
         app.terminate()
         try importLayout("azerty", methods: methods)
         XCTAssertTrue(app.alerts.buttons["导入"].waitForExistence(timeout: 20), app.debugDescription)
@@ -47,9 +49,11 @@ extension TypingUITests {
         XCTAssertLessThan(key("q").midY, key("a").midY)
 
         open("inputMethods")
-        // on for 双拼, the layout is its one choice beside the full keyboard
+        // on for 双拼, the layout is its keyboard now
         open("method-engine-shuangpin")
-        XCTAssertTrue(app.descendants(matching: .any)[choice].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        let now = app.descendants(matching: .any)[choice].firstMatch
+        XCTAssertTrue(now.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(now.value as? String, "AZERTY（自定义）", app.debugDescription)
         back()
         open("method-engine-pinyin")
         open("setting-pinyin_keyboard")

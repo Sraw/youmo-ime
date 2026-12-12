@@ -57,7 +57,7 @@
 - **JVM**：`BackupUatTest.aBackupRestoredReplacesSettingsAndPhrasesItsPunctuationTableDropped`（备份里是 dict-words.txt.gz、没有 merged.ymd 和 .tmp；恢复后设置、短语照备份覆盖，标点表没有了，启动后有氪喵糖铺）；设备上留作冒烟（从选文件、确认、重启到打字看整条）。
 
 ### PR-10a [P1] 在已有导入词库的手机上恢复 0.3.2 的备份
-- **前提**：B0-设置，按 WD-11 把 `dict-words.txt` 并入基础词库；在 0.7.1 上 **备份与恢复 → 备份全部** 存到"下载"，按 WD-14u 的做法把它改成 0.3.2 的样子（`dict-words.txt.gz` 换成解压后的 `dict-words.txt`），存成 `youmo_032.zip` 放回"下载"；然后在词库页把 dict-words **关闭**。
+- **前提**：B0-设置，按 WD-11 把 `dict-words.txt` 并入基础词库；按 WD-14u 的做法做好带 dict-words 的 0.3.2 备份 `youmo_032.zip` 放到"下载"；然后在词库页把 dict-words **关闭**。
 - **操作**：不重置，**备份与恢复 → 从备份恢复** 选 `youmo_032.zip` 并确认；等应用重启；回测试页打 k e m i a o t a n g p u（没有就过几秒再打，最多一分钟）；看词库页和词库目录（以 root 看 `/data/data/<包名>/files/host-data/pinyin/dictionaries`，模拟器上 `adb root` 后直接 `adb shell`）。
 - **预期**：一分钟内 kemiaotangpu 的候选里有「氪喵糖铺」（照备份是开着的）；词库页"基础词库"一节 dict-words 只有一行，已开启；词库目录里只有 `dict-words.txt.gz`（和 `merged.ymd`），没有 `dict-words.txt`、`dict-words.txt.gz.disable`。
 - **JVM**：`BackupUatTest.a032BackupOverAnImportOfTheNameOff`（手机上关着的同名词库被 0.3.2 的备份换成开着的一行，有氪喵糖铺）；设备上不跑。
@@ -389,12 +389,13 @@
 
 ### PR-82 [P1] 坏的 .youmobackup 被拒，什么都不变；备份写到一半失败时说清楚
 - **操作**：恢复截断的、中间改了一个字节的、空的（0 字节）。再 **备份全部**，选一个旧备份替换，写到一半让它失败（只在 JVM 上）。
-- **预期**：提示「备份不完整：什么都没有恢复」或「这个文件不是本应用的备份」，应用不重启，设置和短语不变，`files/.youmo-restore` 里没有留下东西。空的不出确认框，直接提示「这个文件不是本应用的备份」。备份失败时旧文件不删，弹出对话框说失败原因和「选的那个文件可能已经不完整，别当备份用」；已经离开这一页时用短提示，这句在最前。
-- **JVM**：`BackupPageUatTest.anEmptyFileIsRefusedBeforeTheConfirmation`（空文件：只有提示，没有确认框）、`BackupPageUatTest.aPickedFileMaybeDamagedIsToldInADialog`、`BackupPageUatTest.withThePageAwayItIsFirstInTheToast`、`PortableRestoreTest.whatHasNoFirstEntryIsNoBackupOfEitherKind`；其余在设备上。
+- **预期**：提示「备份不完整：什么都没有恢复」或「这个文件不是本应用的备份」，应用不重启，设置和短语不变，`files/.youmo-restore` 里没有留下东西。空的不出确认框，直接提示「这个文件不是本应用的备份」。备份失败时旧文件不删，弹出对话框说失败原因和「选的那个文件可能已经不完整，别当备份用」；已经离开这一页时用短提示，这句在最前。条目超过 5 万个（50,001）的 .youmobackup 被拒，提示「备份里的条目超过 5 万个，不是本应用的备份」，什么都不变（安卓、鸿蒙同）。
+- **JVM**：`BackupPageUatTest.anEmptyFileIsRefusedBeforeTheConfirmation`（空文件：只有提示，没有确认框）、`BackupPageUatTest.aPickedFileMaybeDamagedIsToldInADialog`、`BackupPageUatTest.withThePageAwayItIsFirstInTheToast`、`PortableRestoreTest.whatHasNoFirstEntryIsNoBackupOfEitherKind`、`RestoreTextsTest.aFailureIsToldInItsOwnWords`（文案，含超过 5 万个条目那句）；其余在设备上。超过 5 万个条目的备份设备上不造：拒绝由 youmo-backup 的 `tests/hostile.rs` `memory_stays_small_whatever_the_file_says` 和 `src/tests.rs` 的条目上限断言（`TooManyEntries`）。
 
 ### PR-83 [P1] 撤销上次恢复
 - **操作**：恢复后改一项设置、加一个短语，点 **撤销上次恢复** 并确认；另一遍恢复后不弹键盘直接撤销；再恢复一次，**清空学到的**（或清空剪贴板），看这一行。
-- **预期**：两遍都回到恢复前：设置、短语、主题、学到的词；第二遍的确认框不说「这次不退」；清空后这一行灰掉。说明里有到期日。
+- **预期**：两遍都回到恢复前：设置、短语、主题、学到的词；第二遍的确认框不说「这次不退」；清空后这一行灰掉；清空没做成（没清掉、先重启、未导入文字包、开机后未解锁）时这一行仍可用。说明里有到期日。
+- **JVM**：`LearningClearedTest.onlyAClearThatHappenedDropsARestoresUndo`（只有清成了才丢掉恢复的撤销）。
 
 ### PR-85 [P1] 这一版的备份拿到 0.7.1：被拒，什么都不变
 - **操作**：这一版 **备份全部**；在 0.7.1 正式版里 **从备份恢复** 选它。再在这一版的用户词库里另存一份学习备份，在 0.7.1 的用户词库里恢复。
@@ -412,6 +413,47 @@
 - **前提**：模拟器 debug 包，`adb root`。
 - **操作**：(1) 让恢复提交后一步一直失败（对手机上要换掉的 `files/host-data/pinyin/customphrase` 做 `chattr +i`，目录不行：会在恢复前就被拒），点 **接着做上次恢复** 3 次，点 **放弃这次恢复，退回恢复前**。(2) 恢复一份 iOS 的备份，设置文件 `chattr +i` 让它写不进；停掉应用，`chattr -i`，把 `/data` 填满后重开；再腾出来重开。(3) `touch files/debug-one-volume` 后恢复一份带 `external/` 文件的备份。
 - **预期**：(1) 「从备份恢复」变成「接着做上次恢复」，下面说「上次恢复还没做完…」，「撤销上次恢复」灰着；每点一次应用重启再试；3 次后出现放弃那一行，点了之后数据回到恢复前，「撤销上次恢复」仍指上一次；放弃后清空剪贴板，最近和收藏都空。(2) 说「存储空间不够」，腾出来重开后做完。(3) 马上提示「「…」所在的存储没法和应用数据一起安全地换，什么都没有恢复…」，什么都不变。
+
+### PR-97 [P1] 备份全部点名说恢复时会跳过的项，恢复时手机上的那项不动
+- **前提**：debug 包，B0-设置；以 root 把 `/data/data/<包名>/files/host-data/pinyin/customphrase` 换成一个超过 16 MB 的自定义短语文件（照原来的格式，多复制几遍；模拟器上 `adb root` 后 `adb push`，`chown` 回应用的用户）。
+- **操作**：**备份与恢复 → 备份全部** 存到"下载"，看备份完的提示；再 **从备份恢复** 选它，看确认框，确认；等应用重启后看自定义短语页。
+- **预期**：备份成功，提示里点名「自定义短语 (customphrase)：这一项太大，恢复时会跳过」；确认框把自定义短语列在跳过的里面；恢复后手机上的自定义短语还是那个大文件里的，没有被清空，别的项照常恢复。
+
+### PR-98 [P1] iOS、鸿蒙的备份恢复到安卓：和自带主题包同名的主题跳过，确认框里说
+- **前提**：B0-设置；iOS 或鸿蒙上导入一个名字（theme.xml 里的 name）叫「素雅」的主题，选它，**备份全部**。
+- **操作**：在安卓上 **从备份恢复** 选这份，看确认框和「详情」，确认；看 外观 → 主题。
+- **预期**：确认框把这个主题列在跳过的里面；恢复后主题页的「素雅」只有一个，是自带的那个，`theme/v4/` 下没有放进名叫「素雅」的目录；手机上原来选的主题不被换成它。
+- **JVM**：youmo-backup `a_themes_directory_is_its_names_whatever_the_files_id`（安卓上名字和自带主题包相同的跳过）；设备上手工。
+
+### PR-99 [P1] iOS：连着恢复两次、恢复完马上备份，恢复来的剪贴板收藏都在
+- **前提**：iOS，剪贴板收藏是空的；两份备份 A、B，A 的收藏里有「甲」，B 的收藏里有「乙」。
+- **操作**：**从备份恢复** A；不打开键盘、不复制东西，马上 **从备份恢复** B；再马上 **备份全部** 得 C。删掉收藏里的「甲」「乙」，**从备份恢复** C；打开键盘看剪贴板的收藏。
+- **预期**：恢复 B 之后收藏里甲、乙都在（A 的没被 B 的盖掉）；C 带着甲和乙，备份完的提示不说收藏没带上；恢复 C 后两个都回来。
+- **JVM**：没有：门在 XCTest 外；收藏的并入由 youmo-kept `restored_favourites_past_the_room_are_left_out_the_oldest_first` 查；设备上手工。
+
+### PR-100 [P1] 鸿蒙：连着恢复两次、恢复完马上备份，恢复来的剪贴板收藏都在
+- **前提**：鸿蒙；其余同 PR-99。
+- **操作**：同 PR-99。
+- **预期**：同 PR-99；另外 A 的收藏这时收不进来（键盘一直占着剪贴板）时，恢复 B 提示没做成，什么都不变。
+- **JVM**：没有：门在 hypium 外；收藏的并入同 PR-99 由 youmo-kept 查；设备上手工。
+
+### PR-101 [P1] 上次恢复留下的旧文件导出成 zip；写到一半失败时说清楚
+- **前提**：B0；留下一次中断的恢复（恢复中 `am force-stop`），备份页出现「上次恢复留下的旧文件」。
+- **操作**：点它 → **导出**，存为 下载/kept.zip。再导出一次，写到一半让它失败（只在 JVM 上）；另一遍点导出后马上离开这一页。
+- **预期**：提示「已备份到 kept.zip」（用文件名，不是 uri 末段），zip 里有旧文件；失败时旧文件不删，标题「上次恢复留下的旧文件」的对话框说原因和「选的那个文件可能已经不完整，别当备份用」；已经离开这一页时用短提示，这句在最前；原因的说法同 **备份全部**（PR-82）；导出中离开这一页，导出照样做完、提示「已备份到 kept.zip」，zip 完整。
+- **JVM**：`BackupPageUatTest.theOldFilesCutShortAreToldInADialogUnderTheirTitle`（写到一半失败：对话框、标题、原因和那句）、`BackupPageUatTest.theOldFilesAreWrittenWholeWithThePageAway`（离开这一页后写完：提示用文件名，zip 里是旧文件）；其余在设备上。
+
+### PR-102 [P1] 鸿蒙：别的程序不能让 App 打开键盘才开的页、分享剪贴板
+- **前提**：B0，鸿蒙；剪贴板里至少有一条；App 停在首页，切到桌面。
+- **操作**：`hdc shell aa start -a EntryAbility -b io.github.sraw.youmo --ps page pages/Clipboard --pi share 0`；看屏幕；再在输入框里点键盘的 ⚙。
+- **预期**：命令只把 App 带到前台，停在首页：不进剪贴板页、不弹系统分享面板，也不提示「这一条已经删除」（id 0 那一条可能不存在：提示了就是参数被当真了）；点 ⚙ 照常打开设置（键盘是 App 自己的 uid）。
+- **设备**：手工照做；App 只认自己的 uid 在 `EntryAbility.asked()`。
+
+### PR-103 [P2] 鸿蒙、iOS：上次恢复的收藏放不进读不出的剪贴板时，恢复被拒、说清出路
+- **前提**：鸿蒙模拟器或 iOS 模拟器；两份带剪贴板收藏的备份 A、B。
+- **操作**：**从备份恢复** A；不打开键盘，把共享数据目录（鸿蒙的数据组目录、iOS 的 App Group）下的 `clipboard/clips.json` 换成读不懂的内容（如只写一个 `{`）；**从备份恢复** B，看提示。再到设置的 **剪贴板** 里 **全部清空**，**从备份恢复** B。
+- **预期**：第一次恢复 B 被拒，提示「上次恢复的剪贴板收藏还没放进剪贴板，剪贴板现在读不出：什么都没有恢复。稍后再试；一直这样的话，在设置的「剪贴板」里全部清空（收藏也会删掉），再恢复」（iOS 是「在「剪贴板」里全部清空」），不是笼统的「没恢复成」，设置、词都没变；全部清空后恢复 B 做成，键盘剪贴板的收藏里是 B 的。
+- **设备**：手工照做；拒绝在鸿蒙 `Restores.restore`、iOS `Restores.restore`，读不懂时报错由 youmo-kept `Clips::all` 给出。
 
 ### PR-90 [P1] 鸿蒙：安卓的备份、清空后自己的备份都能恢复，撤销换回去
 - **操作**：鸿蒙版 设置 → **备份与恢复** → **从备份恢复** 选 `lib/engine-rs/backup/tests/handed-round.zip`，看确认框和「详情」，恢复，看主题页；打 `youmohou` 选第二个候选，选两次（选一次不一定排到第一；留在框里，马上删掉就不学了），再打一次看它在第一个。**备份全部** 存到下载；清空应用数据，恢复刚存的；**撤销上次恢复**。

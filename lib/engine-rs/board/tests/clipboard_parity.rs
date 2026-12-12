@@ -58,10 +58,12 @@ fn pages_as_kotlin() {
         let masked = |e: &String| e.starts_with('*');
         said![joined(clipboard_pages::searched(PAGES[n / 2], n % 2 == 1, &recent, &favorites, masked, |e| e), " ")]
     });
-    same("panels/clipboard-excerpt", |f| {
-        let (lines, chars) = (f[2].parse().unwrap(), f[3].parse().unwrap());
-        said![text(&clipboard_pages::excerpt(&utf16(f[0]), f[1] == "1", lines, chars))]
-    });
+    for name in ["panels/clipboard-excerpt", "panels/clipboard-excerpt-astral"] {
+        same(name, |f| {
+            let (lines, chars) = (f[2].parse().unwrap(), f[3].parse().unwrap());
+            said![text(&clipboard_pages::excerpt(&utf16(f[0]), f[1] == "1", lines, chars))]
+        });
+    }
 }
 
 #[test]

@@ -124,7 +124,8 @@ fn plain(c: char, letters: &str) -> String {
 /// [LetterBoard::press] of a tap at [at] on the key, [marks] only read for 1.
 pub fn press(board: &mut LetterBoard, key: Face, at: (f64, f64), now: Now) -> Option<BoardSent> {
     let pressed = board.press(key, Some((at.0 as f32, at.1 as f32)), now);
-    sent(board, pressed, key.label)
+    // a user's nine key may be labelled "2 ABC": its letters are what it types
+    sent(board, pressed, if key.letters.is_empty() { key.label } else { key.letters })
 }
 
 pub fn picked(board: &mut LetterBoard, text: &str, now: Now) -> Option<BoardSent> {
@@ -170,6 +171,9 @@ mod tests {
         assert_eq!(picked(&mut english, "b", now).unwrap().plain, "b");
         let s = press(&mut english, four, (0.5, 0.5), Now { upper: false, ..now }).unwrap();
         assert_eq!(s.plain, "g");
+        // a user's key labelled with its digit types its letters, not the label's first character
+        let labelled = Face { send: "4", label: "4 GHI", letters: "ghi", ..Face::default() };
+        assert_eq!(press(&mut english, labelled, (0.5, 0.5), Now { upper: false, ..now }).unwrap().plain, "g");
         let mut nine = board("PinyinNine", "Ziranma", 0, None, "").unwrap();
         assert_eq!(press(&mut nine, four, (0.5, 0.5), now).unwrap().plain, "");
         assert!(board("Text", "Ziranma", 0, None, "").is_none());

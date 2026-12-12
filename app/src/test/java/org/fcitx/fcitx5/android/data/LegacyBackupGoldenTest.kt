@@ -54,7 +54,8 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * What the current restore makes of each released version's backup, on an empty phone and on a full one, against
- * the committed record in `src/test/resources/backups/golden`: the contract a rewritten restore keeps.
+ * the committed record in `src/test/resources/backups/golden`. contract: the backups released versions wrote, which a
+ * rewritten restore keeps reading as before.
  * `BACKUP_GOLDEN_RECORD=1` records it; `BACKUP_FULL_START_MAKE=1` remakes the full phones (`backups/full-start*`).
  */
 @RunWith(RobolectricTestRunner::class)

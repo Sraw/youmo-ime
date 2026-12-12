@@ -21,6 +21,19 @@ final class WordPagesTests: XCTestCase {
         XCTAssertThrowsError(try WordText.phrases.read(in: nil))
     }
 
+    /// The keyboard reads a file again only when its stamp changed: unchanged, the same; any write, another, even one
+    /// of the same size within the same second.
+    func testAFileIsReadAgainOnlyOnceWritten() throws {
+        XCTAssertEqual(WordText.phrases.stamp(in: dir), "none")
+        XCTAssertNil(WordText.phrases.stamp(in: nil))
+        try WordText.phrases.write("a,1=b\n", in: dir)
+        let first = WordText.phrases.stamp(in: dir)
+        XCTAssertNotEqual(first, "none")
+        XCTAssertEqual(WordText.phrases.stamp(in: dir), first)
+        try WordText.phrases.write("c,1=d\n", in: dir)
+        XCTAssertNotEqual(WordText.phrases.stamp(in: dir), first)
+    }
+
     func testOneNotReadIsNotWrittenOver() throws {
         let file = dir.appendingPathComponent("host/pinyin/customphrase")
         // not UTF-8: there, and not read

@@ -45,6 +45,7 @@ struct YoumoApp: App {
         Shared.settings?.set(UserDefaults.standard.bool(forKey: "testThemeEnds"), forKey: Shared.testThemeEndsKey)
         Shared.settings?.set(UserDefaults.standard.bool(forKey: "testLayoutEnds"), forKey: Shared.testLayoutEndsKey)
         Shared.settings?.set(UserDefaults.standard.integer(forKey: "testMemoryLeftMB"), forKey: Shared.testMemoryLeftKey)
+        Shared.settings?.set(UserDefaults.standard.double(forKey: "testUndoSeconds"), forKey: Shared.testUndoSecondsKey)
         AddressesView.seed(UserDefaults.standard.string(forKey: "testAddresses"))
         #endif
     }

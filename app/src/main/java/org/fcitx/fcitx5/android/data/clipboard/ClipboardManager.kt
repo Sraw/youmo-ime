@@ -708,11 +708,16 @@ internal fun keepFavoritesToMerge(databases: File, to: File = databases) {
     val pending = runCatching { readKept(file) }.getOrElse { emptyList() }
     val all = (pending + phone).distinctBy { it.text to it.sensitive }
     if (all.isEmpty()) return
-    // half written, the next open could not read it and the phone's sensitive ones, in no backup, would be gone
-    val tmp = File(to.apply { mkdirs() }, "${file.name}.tmp")
+    writeKept(all, to)
+}
+
+// half written, the next open could not read it and the phone's sensitive ones, in no backup, would be gone
+private fun writeKept(all: List<KeptFavorite>, to: File) {
+    val file = favoritesToMerge(to.apply { mkdirs() })
+    val tmp = File(to, "${file.name}.tmp")
     try {
         tmp.writeText(keptJson.encodeToString(all))
-        if (!tmp.renameTo(favoritesToMerge(to))) throw IOException("cannot rename ${tmp.name}")
+        if (!tmp.renameTo(file)) throw IOException("cannot rename ${tmp.name}")
     } finally {
         tmp.delete()
     }
@@ -722,7 +727,7 @@ internal fun keepFavoritesToMerge(databases: File, to: File = databases) {
 internal fun keepFavoritesToMerge(databases: File, texts: List<Pair<String, Long>>, to: File) {
     val pending = runCatching { readKept(favoritesToMerge(databases)) }.getOrElse { emptyList() }
     val all = (pending + texts.map { (text, time) -> KeptFavorite(text, ClipDescription.MIMETYPE_TEXT_PLAIN, false, time) }).distinctBy { it.text to it.sensitive }
-    if (all.isNotEmpty()) favoritesToMerge(to).writeText(keptJson.encodeToString(all))
+    if (all.isNotEmpty()) writeKept(all, to)
 }
 
 // read-write: a read-only open cannot rebuild the WAL index a connection not closed left, and would miss its rows

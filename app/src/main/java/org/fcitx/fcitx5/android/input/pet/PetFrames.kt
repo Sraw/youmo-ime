@@ -35,38 +35,7 @@ class PetFrames private constructor(
     var cellPx = 0
         private set
 
-    // a pixel more than half opaque is the pet's; each frame drawn as onDraw does, the cells it covers taken
-    private fun hitOf(boxPx: Int, cell: Int): RustPetHit {
-        val n = (boxPx + cell - 1) / cell
-        val drawn = BooleanArray(n * n)
-        for (sheet in sheets) if (sheet != null) mark(sheet, boxPx, cell, n, drawn)
-        return RustPetHit.of(n, n, drawn)
-    }
-
-    private fun mark(sheet: Sheet, boxPx: Int, cell: Int, n: Int, drawn: BooleanArray) {
-        val dst = Rect()
-        fit(sheet, boxPx, dst, stands(pet))
-        val sx = dst.width().toFloat() / sheet.frameWidth
-        val sy = dst.height().toFloat() / sheet.frameHeight
-        val columns = Array(sheet.frameWidth) { cellsOf(dst.left, it, sx, cell, n) }
-        val w = sheet.bitmap.width
-        val row = IntArray(w)
-        for (y in 0 until sheet.bitmap.height) {
-            sheet.bitmap.getPixels(row, 0, w, 0, y, w, 1)
-            val rows = cellsOf(dst.top, y % sheet.frameHeight, sy, cell, n)
-            for (x in 0 until w) {
-                if (row[x] ushr ALPHA_SHIFT <= HALF_OPAQUE) continue
-                val cs = columns[x % sheet.frameWidth]
-                for (r in rows) for (c in cs) drawn[r * n + c] = true
-            }
-        }
-    }
-
-    // along one axis, the cells source pixel [i] covers drawn [scale] times from [start]: at least one, within [n]
-    private fun cellsOf(start: Int, i: Int, scale: Float, cell: Int, n: Int): IntRange {
-        val first = ((start + i * scale).toInt() / cell).coerceIn(0, n - 1)
-        return first..(((start + (i + 1) * scale).toInt() - 1).coerceAtLeast(0) / cell).coerceIn(first, n - 1)
-    }
+    private fun hitOf(boxPx: Int, cell: Int): RustPetHit = hitOf(sheets.asList(), boxPx, cell, stands(pet))
 
     fun release() {
         sheets.forEach { it?.bitmap?.recycle() }
@@ -188,12 +157,54 @@ class PetFrames private constructor(
             size?.takeIf { wrong == null }?.let { name to it }
         }.toMap()
 
-        // a sheet decoded at the largest power-of-two sample still at least the target, then scaled to it
-        private fun bitmap(sheet: String, size: IntArray, width: Int, height: Int): Bitmap? {
+        // a pixel more than half opaque is the pet's; each frame drawn as onDraw does, the cells it covers taken.
+        // Not private: PetHostGoldenTest replays parity/panels/pet-hit through it
+        @VisibleForTesting
+        internal fun hitOf(sheets: List<Sheet?>, boxPx: Int, cell: Int, stands: Boolean): RustPetHit {
+            val n = (boxPx + cell - 1) / cell
+            val drawn = BooleanArray(n * n)
+            for (sheet in sheets) if (sheet != null) mark(sheet, boxPx, cell, n, drawn, stands)
+            return RustPetHit.of(n, n, drawn)
+        }
+
+        private fun mark(sheet: Sheet, boxPx: Int, cell: Int, n: Int, drawn: BooleanArray, stands: Boolean) {
+            val dst = Rect()
+            fit(sheet, boxPx, dst, stands)
+            val sx = dst.width().toFloat() / sheet.frameWidth
+            val sy = dst.height().toFloat() / sheet.frameHeight
+            val columns = Array(sheet.frameWidth) { cellsOf(dst.left, it, sx, cell, n) }
+            val w = sheet.bitmap.width
+            val row = IntArray(w)
+            for (y in 0 until sheet.bitmap.height) {
+                sheet.bitmap.getPixels(row, 0, w, 0, y, w, 1)
+                val rows = cellsOf(dst.top, y % sheet.frameHeight, sy, cell, n)
+                for (x in 0 until w) {
+                    if (row[x] ushr ALPHA_SHIFT <= HALF_OPAQUE) continue
+                    val cs = columns[x % sheet.frameWidth]
+                    for (r in rows) for (c in cs) drawn[r * n + c] = true
+                }
+            }
+        }
+
+        // along one axis, the cells source pixel [i] covers drawn [scale] times from [start]: at least one, within [n]
+        private fun cellsOf(start: Int, i: Int, scale: Float, cell: Int, n: Int): IntRange {
+            val first = ((start + i * scale).toInt() / cell).coerceIn(0, n - 1)
+            return first..(((start + (i + 1) * scale).toInt() - 1).coerceAtLeast(0) / cell).coerceIn(first, n - 1)
+        }
+
+        /** The largest power-of-two sample a sheet of [size] decodes at, still at least [width] × [height] (parity/panels/pet-frames). */
+        @VisibleForTesting
+        internal fun sample(size: IntArray, width: Int, height: Int): Int {
             var sample = 1
             while (size[0] / (sample * 2) >= width && size[1] / (sample * 2) >= height) sample *= 2
+            return sample
+        }
+
+        // a sheet decoded at its [sample], then scaled to the target
+        private fun bitmap(sheet: String, size: IntArray, width: Int, height: Int): Bitmap? {
+            val by = sample(size, width, height)
             decodes.incrementAndGet()
-            val decoded = ThemeAssets.decoder.decode(sheet, sample) ?: return null
+            val decoded = ThemeAssets.decoder.decode(sheet, by) ?: return null
             if (decoded.width == width && decoded.height == height) return decoded
             var scaled: Bitmap? = null
             try {

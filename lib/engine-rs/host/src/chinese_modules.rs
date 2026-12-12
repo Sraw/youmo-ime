@@ -128,6 +128,14 @@ impl ChineseModules {
         self.converter.as_ref().and_then(Option::as_ref)
     }
 
+    /// A converter that did not load read again at its next use: its data may be there now (HarmonyOS before the
+    /// first unlock has none), where a load per key would not do.
+    pub fn retry_converter(&mut self) {
+        if matches!(self.converter, Some(None)) {
+            self.converter = None;
+        }
+    }
+
     /// The commit filters in order: punctuation (notes the last character), full width, chttrans.
     pub fn commit_filter(&mut self, ic: i32, im: CurrentIm, text: Text, out: &mut Vec<ModuleEvent<i32>>) -> Text {
         self.punctuation.commit_filter(ic, &text, out);

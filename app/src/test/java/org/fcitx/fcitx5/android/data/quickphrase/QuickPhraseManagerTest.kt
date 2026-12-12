@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.data.quickphrase
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.host.QuickPhraseFiles
@@ -13,6 +14,7 @@ import org.fcitx.fcitx5.android.host.QuickPhraseStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -192,6 +194,18 @@ class QuickPhraseManagerTest {
             QuickPhraseFiles.HEADER + "\n" + "gh https://github.com\n" + "addr \"北京\\n3 号楼 \\\"502\\\"\"\n" + "【目录】空的\n【目录】网址\n#wz｜百度 www.baidu.com\n",
             QuickPhraseManager.export(dir),
         )
+    }
+
+    // the Rust store takes any name: one that would break mine's folder line is refused before it, the file as it was
+    @Test
+    fun aFolderNameWithALineBreakOrTooLongIsRefused() {
+        assertTrue(QuickPhraseManager.addFolder("网址", dir = dir))
+        val before = QuickPhraseManager.loadAll(dir)
+        assertRows(listOf("a line break" to "网\n址", "too long" to "字".repeat(QuickPhraseBook.MAX_FOLDER + 1)), { it.first }) { (_, name) ->
+            assertThrows(IllegalArgumentException::class.java) { QuickPhraseManager.addFolder(name, dir = dir) }
+            assertThrows(IllegalArgumentException::class.java) { QuickPhraseManager.renameFolder("网址", name, dir = dir) }
+            assertEquals(before, QuickPhraseManager.loadAll(dir))
+        }
     }
 
     // an undo after its folder was deleted puts it back into that folder, remade, with its time of use

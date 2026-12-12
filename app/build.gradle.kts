@@ -90,6 +90,8 @@ fun Test.unitTestSettings() {
     systemProperty("themeMaker.update", project.hasProperty("updateThemeMaker").toString())
     // the settings crate's golden files (SettingsSearchParityTest): `-Pparity.record=true` writes them anew
     systemProperty("parity.dir", rootProject.file("lib/engine-rs/parity").path)
+    inputs.dir(rootProject.file("lib/engine-rs/parity")).withPropertyName("parity")
+        .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
     systemProperty("parity.record", providers.gradleProperty("parity.record").getOrElse("false"))
     // the built-in themes' files and the scene's test data
     systemProperty("scene.src", rootProject.file("lib/keyboard-scene/src").path)
@@ -211,7 +213,14 @@ tasks.register<Test>("testDebugUnitTestAt29") {
     group = "verification"
     description = "The debug unit tests at SDK 29 (minSdk) alone"
     // a benchmark testBuildType (perf.py) has no debug unit tests, and realizing every Test task reaches this one
-    val base = tasks.findByName("testDebugUnitTest") as Test? ?: return@register
+    val base = tasks.findByName("testDebugUnitTest") as Test?
+    if (base == null) {
+        // otherwise verifyApp29 would pass on no tests at all
+        check(providers.gradleProperty("youmo.testBuildType").getOrElse("debug") != "debug") {
+            "testDebugUnitTest is missing: testDebugUnitTestAt29 would run nothing"
+        }
+        return@register
+    }
     testClassesDirs = base.testClassesDirs
     classpath = base.classpath
     unitTestSettings()
@@ -467,7 +476,7 @@ run {
             abis.set(Versions.buildABIs(buildAbiOverride).toList())
             ndk.set(androidComponents.sdkComponents.ndkDirectory.map { it.asFile.path })
             sources.from(fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "host/src/**", "board/src/**", "scene/src/**", "settings/src/**",
-                "backup/src/**", "backup/door/**", "zip/src/**", "pack/src/**", "pack/build.rs") })
+                "backup/src/**", "backup/door/**", "zip/src/**", "pack/src/**", "pack/build.rs", "replay/src/**") })
             // what core reads with include_str!
             sources.from(fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") })
             // what youmo-pack's build.rs reads: the trusted keys and the formats

@@ -33,11 +33,9 @@ private fun range(packed: Long) = if (packed == NONE) null else CursorRange((pac
  */
 @Suppress("TooManyFunctions")
 class RustSwipeSelection {
-    private val handle: Long = if (TouchLibrary.loaded) make() else NOT_LOADED
-
-    init {
-        val made = handle
-        if (made != NOT_LOADED) Cleaner.getCleaner().register(this) { release(made) }
+    // at the first call, not with the view: a view made before the library's load off the main thread would load it here
+    private val handle: Long by lazy(LazyThreadSafetyMode.NONE) {
+        if (TouchLibrary.loaded) make().also { made -> Cleaner.getCleaner().register(this) { release(made) } } else NOT_LOADED
     }
 
     private fun call(op: Int, a: Long = 0, b: Long = 0, read: String? = null): Long {

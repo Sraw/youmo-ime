@@ -84,6 +84,16 @@ enum WordText: String, CaseIterable {
         try Data(text.utf8).write(to: url, options: .atomic)
     }
 
+    /// What changes with the file: its inode (an atomic write's is new), size and time; nil where it cannot be read.
+    func stamp(in container: URL? = Shared.container) -> String? {
+        guard let url = try? url(container) else { return nil }
+        guard let a = try? FileManager.default.attributesOfItem(atPath: url.path) else {
+            return FileManager.default.fileExists(atPath: url.path) ? nil : "none"
+        }
+        let at = (a[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+        return "\(a[.systemFileNumber] ?? "") \(a[.size] ?? "") \(at)"
+    }
+
     private func url(_ container: URL?) throws -> URL {
         guard let container else { throw CocoaError(.fileReadNoPermission) }
         return container.appendingPathComponent(Self.home, isDirectory: true).appendingPathComponent(rawValue)
@@ -103,6 +113,8 @@ struct KeyboardSettings: Equatable {
 
     // as last read in this process: one that does not read now is typed on with
     private static var lastTexts: [WordText: String] = [:]
+    // each file as last read: one not changed since is not read again at each showing
+    private static var lastStamps: [WordText: String] = [:]
     static let noneMerged = MergedSeen(path: nil, stamp: "", token: "", stale: false)
     // the compiled file is read whole for its header: again only when the directory or the pack is another
     private static var lastMerged: (key: String, seen: MergedSeen)?
@@ -118,16 +130,20 @@ struct KeyboardSettings: Equatable {
             return "\(f.lastPathComponent) \(v?.fileSize ?? -1) \(v?.contentModificationDate?.timeIntervalSince1970 ?? 0)"
         }.sorted().joined(separator: "\n") + "\n\(packAt)"
         if let last = lastMerged, last.key == key { return last.seen }
-        let seen = mergedSeen(dir: dir.path, pack: pack.path)
+        // not read: typed on with the last read, read again at the next showing
+        guard let seen = mergedSeen(dir: dir.path, pack: pack.path) else { return lastMerged?.seen ?? noneMerged }
         lastMerged = (key, seen)
         return seen
     }
 
     private static func readTexts() -> [WordText: String] {
         for t in WordText.allCases {
+            let stamp = t.stamp()
+            if let stamp, lastStamps[t] == stamp { continue }
             do {
                 let text = try t.read()
                 lastTexts[t] = text.isEmpty ? nil : text
+                lastStamps[t] = stamp
             } catch {
                 Shared.log.error("\(t.rawValue, privacy: .public) not read: \((error as NSError).code)")
             }

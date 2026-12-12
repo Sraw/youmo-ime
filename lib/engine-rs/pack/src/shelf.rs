@@ -580,8 +580,12 @@ impl Shelf {
         }
         let Some(at) = held.verified_at else { return VerifyDue::Unverified };
         let now = self.ports.now_ms();
-        // a time the clock has not reached: the clock was set back
-        if now - at > VERIFY_EVERY_MS || at > now + CLOCK_SLACK_MS { VerifyDue::Stale } else { VerifyDue::None }
+        // a time the clock has not reached: the clock was set back; saturating, [at] a file's and maybe any value
+        if now.saturating_sub(at) > VERIFY_EVERY_MS || at > now.saturating_add(CLOCK_SLACK_MS) {
+            VerifyDue::Stale
+        } else {
+            VerifyDue::None
+        }
     }
 
     /// Reads which packs are there; manifests checked against the keys, files by size only ([Shelf::verify] reads

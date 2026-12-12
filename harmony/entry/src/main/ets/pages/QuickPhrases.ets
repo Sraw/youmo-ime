@@ -8,6 +8,7 @@ import { Clips, phraseNote, QuickPhrase, QuickPhraseList, QuickPhrases, RemovedP
 import {
   ALL, FOLDER, KEYLESS, MAX_FOLDER, PanelAsk, phrasesImportSaid, phrasesOn, phraseSaid, shelfOf, TABLES, TopPage, UNFILED
 } from '../common/QuickPhrases';
+import { readWhole } from '../common/Files';
 import { SettingsStore, Writer } from '../common/Settings';
 
 const DOMAIN = 0x5970;
@@ -234,19 +235,18 @@ struct QuickPhrasesPage {
         return;
       }
       const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
-      let bytes: ArrayBuffer;
+      let bytes: Uint8Array | undefined;
       try {
-        const size = fileIo.statSync(file.fd).size;
-        if (size > MAX_FILE) {
-          this.toast('文件太大');
-          return;
-        }
-        bytes = new ArrayBuffer(size);
-        fileIo.readSync(file.fd, bytes);
+        bytes = readWhole(file.fd, MAX_FILE);
       } finally {
         fileIo.closeSync(file);
       }
-      this.change((files: QuickPhrases) => this.toast(phrasesImportSaid(files.importFile(new Uint8Array(bytes)))));
+      if (bytes === undefined) {
+        this.toast('文件太大');
+        return;
+      }
+      const read = bytes;
+      this.change((files: QuickPhrases) => this.toast(phrasesImportSaid(files.importFile(read))));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'quick phrases import: %{public}s', (e as Error).message);
       this.toast(`没能导入：${(e as Error).message}`);
@@ -416,18 +416,24 @@ struct QuickPhrasesPage {
   }
 
   build() {
-    if (this.editing) {
-      Scroll() {
-        this.form()
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+    Stack({ alignContent: Alignment.TopStart }) {
+      if (this.editing) {
+        Scroll() {
+          this.form()
+        }
+        .width('100%')
+        .height('100%')
+        .align(Alignment.Top)
+      } else if (this.naming !== undefined) {
+        this.folderForm()
+      } else {
+        this.page()
       }
-      .width('100%')
-      .height('100%')
-      .align(Alignment.Top)
-    } else if (this.naming !== undefined) {
-      this.folderForm()
-    } else {
-      this.page()
     }
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('sys.color.background_primary'))
   }
 
   @Builder

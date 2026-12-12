@@ -71,7 +71,7 @@ impl Backups {
         self.0.discard(&owner).map_err(thrown)
     }
 
-    /// A theme an inspect staged that the system's decoders cannot open, left out: before `prepare`.
+    /// A staged theme the platform cannot open, left out before `prepare`; the keys of the settings that chose it.
     #[napi(catch_unwind)]
     pub fn leave_theme(&self, owner: String, id: String) -> Result<Vec<String>> {
         self.0.leave_theme(&owner, &id).map_err(thrown)
@@ -170,7 +170,7 @@ impl LearningHold {
     }
 
     /// False: an engine has it, or a change to the phrases or the clipboard goes on.
-    #[napi(getter)]
+    #[napi(getter, catch_unwind)]
     pub fn held(&self) -> bool {
         self.0.is_some()
     }

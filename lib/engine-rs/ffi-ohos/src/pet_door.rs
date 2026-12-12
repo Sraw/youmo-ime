@@ -99,6 +99,11 @@ impl ScenePet {
         rows: Vec<i32>,
         pixels: Vec<Uint8Array>,
     ) {
+        let n = names.len();
+        if [widths.len(), heights.len(), rows.len(), pixels.len()].iter().any(|&l| l != n) {
+            // the sheets past the shortest list are left out: the pet drawn, its touches passing through them
+            crate::ohos::hilog(youmo_typist::typist::Level::Error, "a pet's sheets", "lists of unlike lengths");
+        }
         let sheets: Vec<(String, i32, i32, i32, &[u8])> = names
             .into_iter()
             .zip(widths)

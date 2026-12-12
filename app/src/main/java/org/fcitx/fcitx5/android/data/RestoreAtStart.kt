@@ -129,7 +129,12 @@ internal object RestoreAtStart {
     fun remember(context: Context, dirs: UserDataManager.Dirs) {
         val lines = listOf(dirs.config, dirs.data, dirs.theme).map { home ->
             val volume = dirs.volumes.indexOfLast { it != null && home.startsWith(it) }
-            if (volume < 0) return
+            if (volume < 0) {
+                // an earlier restore's would be read for this one's: none, and a start looks under files/
+                val places = places(context)
+                if (places.exists() && !places.delete()) throw IOException("the homes not noted")
+                return
+            }
             "$volume ${home.toRelativeString(dirs.volumes[volume]!!)}"
         }
         // on disk before the commit: without it a start looks under files/ for all of them

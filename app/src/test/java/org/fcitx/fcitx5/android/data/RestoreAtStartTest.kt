@@ -149,5 +149,10 @@ class RestoreAtStartTest {
         assertEquals(listOf(files, null), away.volumes)
         File(app.noBackupFilesDir, "restore-places").delete()
         assertEquals(File(files, "host-config"), RestoreAtStart.dirs(app, null).config)
+        // a home on no volume: the last restore's places are not taken for this one's
+        RestoreAtStart.remember(app, dirs)
+        RestoreAtStart.remember(app, UserDataManager.Dirs(dirs.sharedPrefs, dirs.dataBases, dirs.external, dirs.recentlyUsed, dirs.engine,
+            File(app.cacheDir, "config"), dirs.data, dirs.theme, layouts = dirs.layouts, volumes = dirs.volumes))
+        assertEquals(File(files, "host-config"), RestoreAtStart.dirs(app, external).config)
     }
 }

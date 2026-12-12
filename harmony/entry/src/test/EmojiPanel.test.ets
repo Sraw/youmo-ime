@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { PanelRow, panelBoard, rowsOf, startOf, withPanel } from '../main/ets/ime/EmojiData';
+import { choiceUnder, PanelRow, panelBoard, rowsOf, startOf, withPanel } from '../main/ets/ime/EmojiData';
 
 export default function emojiPanelTest() {
   describe('EmojiPanel', () => {
@@ -18,6 +18,18 @@ export default function emojiPanelTest() {
       expect(panelBoard('emoji-search:on')).assertEqual('EmojiSearch');
       expect(panelBoard('layout:Text')).assertUndefined();
       expect(withPanel('EmojiSearch', '<keyboard>\n  <row>a</row>\n  <row>b</row>').split('<row height="1">').length).assertEqual(2);
+    });
+
+    it('a_slide_over_the_tones_picks_the_one_under_the_finger_either_way', 0, () => {
+      // centred and wrapped: three in a row from x 100, two more under them
+      const spots = [[124, 20], [172, 20], [220, 20], [148, 68], [196, 68]];
+      expect(choiceUnder(spots, 5, 210, 25)).assertEqual(2);
+      // left of where it was held picks one to the left, not further right
+      expect(choiceUnder(spots, 5, 90, 20)).assertEqual(0);
+      expect(choiceUnder(spots, 5, 190, 70)).assertEqual(4);
+      // not all laid out yet
+      expect(choiceUnder(spots.slice(0, 2), 5, 124, 20)).assertEqual(-1);
+      expect(choiceUnder([], 0, 0, 0)).assertEqual(-1);
     });
   });
 }

@@ -29,6 +29,9 @@ internal suspend fun HostApi.clearAndTell(op: LearningOp, @StringRes notNow: Int
     return clearedMessage(cleared, rewrites = cleared != LearningResult.Failed || rewritesOrUnknown(), notNow = notNow)
 }
 
+/** Only a clear that happened drops a restore's undo: a failed or refused one cleared nothing that undo would bring back. */
+internal fun clearedAny(@StringRes said: Int) = said == R.string.learning_cleared
+
 /** Reached only through the [BackupOp] overload: an undo that failed says its own. */
 private suspend fun HostApi.failedMessage(): Int =
     if (rewritesOrUnknown()) R.string.learning_try_again else R.string.learning_try_again_not_saving

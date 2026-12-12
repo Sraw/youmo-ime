@@ -186,7 +186,10 @@ struct WordFilesView: View {
                     busy = false
                     targets = Targets(url: url, name: kept, at: out, picked: p)
                 // one the base refuses (this input method's own export among them) is the user dictionary's alone
-                default: readWords(url)
+                default:
+                    // a copy of the user's words, perhaps as large as the file
+                    try? FileManager.default.removeItem(at: out)
+                    readWords(url)
                 }
             }
         }

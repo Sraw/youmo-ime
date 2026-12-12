@@ -30,6 +30,17 @@ pub(crate) fn at_least(v: f32, least: f32) -> f32 {
     if v < least { least } else { v }
 }
 
+/// Kotlin's `coerceIn`, which a NaN bound passes (`f32::clamp` panics on one); its ranges are never empty.
+pub(crate) fn coerce_in(v: f32, lo: f32, hi: f32) -> f32 {
+    if v < lo {
+        lo
+    } else if v > hi {
+        hi
+    } else {
+        v
+    }
+}
+
 /// 0 the left (top) of the room it moves in, 1 the right (bottom).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Spot {

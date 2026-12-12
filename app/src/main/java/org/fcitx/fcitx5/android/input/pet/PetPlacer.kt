@@ -156,7 +156,7 @@ internal class PetPlacer(
         if (now) placeNow()
     }
 
-    /** Where a box lifted from [left], [top] in the window may go as it follows the finger. */
+    /** Where a box lifted from [left], [top] in the window may go as it follows the finger: the placer's own, which the next drag moves (read at once). */
     fun dragged(left: Int, top: Int): RustPetRoom = over.apply { drag(left, top) }
 
     /** Drawn at [left], [top] in the window, as [dragged] gave them: true where that is at a snap line. */

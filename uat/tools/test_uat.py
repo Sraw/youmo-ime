@@ -1659,6 +1659,12 @@ class PlatformsTest(unittest.TestCase):
         self.assertEqual(["XP-01: tagged platforms=android,ios,harmony but not platform-neutral: d.sh"],
                          uat.platform_problems(cases))
 
+    def test_a_manual_case_tagged_for_two_platforms_is_no_problem(self):
+        cases = [self.plat_case(_neutral_body, platforms="ios,harmony", needs="manual:x"),
+                 self.plat_case(_neutral_body, platforms="ios,harmony", needs="jvm:x")]
+        self.assertEqual(["XP-01: tagged platforms=ios,harmony but not platform-neutral: needs jvm:x"],
+                         uat.platform_problems(cases))
+
     def test_counts_say_how_many_device_cases_run_on_every_platform(self):
         n, _ = uat.tally({"PY-01": None, "PY-02": None, "PY-03": "jvm:X"}, {"PY-01": "P0", "PY-02": "P0", "PY-03": "P1"},
                          {"PY-03"}, everywhere={"PY-01"})

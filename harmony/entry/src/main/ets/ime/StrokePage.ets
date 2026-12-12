@@ -86,7 +86,7 @@ export function strokeHintDue(context: common.Context, draws: boolean): boolean 
       return false;
     }
     prefs.putSync(HINTS_SHOWN, shown + 1);
-    prefs.flush();
+    prefs.flush().catch((e: Error) => hilog.warn(DOMAIN, TAG, 'stroke hint: %{public}s', e.message));
     return true;
   } catch (e) {
     hilog.warn(DOMAIN, TAG, 'stroke hint: %{public}s', (e as Error).message);

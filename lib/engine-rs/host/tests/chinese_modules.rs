@@ -82,3 +82,31 @@ fn the_modules_keep_two_files_and_a_context_made_anew_forgets_its_toggles() {
     m.forget(IC);
     assert!(m.entries(IC, PINYIN).is_empty());
 }
+
+#[test]
+fn a_converter_that_did_not_load_is_read_again_once_the_files_are() {
+    let loads = Arc::new(AtomicUsize::new(0));
+    let mut inputs = ModuleInputs::new(PunctuationProfile::parse(". 。\n"));
+    let counted = loads.clone();
+    inputs.converter = Box::new(move || {
+        // none the first time, as before HarmonyOS's first unlock
+        if counted.fetch_add(1, Ordering::SeqCst) == 0 {
+            return None;
+        }
+        let d = |m: &[(&str, &str)]| m.iter().map(|(k, v)| (u16s(k), u16s(v))).collect::<Vec<_>>();
+        let data = OpenCcData::write(&[d(&[]), d(&[("发", "發")]), d(&[])]).unwrap();
+        ChineseConverter::s2tw(&OpenCcData::read(data).unwrap()).ok()
+    });
+    let mut m = ChineseModules::new(inputs, &HostStrings::english());
+    m.activated(IC, true, &mut Vec::new());
+    let chttrans = m.chttrans.action_id();
+    m.activate(IC, PINYIN, chttrans, &mut Vec::new());
+    assert_eq!("发", commit(&mut m, "发"));
+    assert_eq!("发", commit(&mut m, "发"));
+    assert_eq!(1, loads.load(Ordering::SeqCst), "not read at every key");
+    m.retry_converter();
+    assert_eq!("發", commit(&mut m, "发"));
+    m.retry_converter();
+    assert_eq!("發", commit(&mut m, "发"));
+    assert_eq!(2, loads.load(Ordering::SeqCst), "one that loaded is kept");
+}

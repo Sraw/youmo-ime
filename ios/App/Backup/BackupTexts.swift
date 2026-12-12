@@ -3,7 +3,7 @@ import Foundation
 /// What a backup and a restore say, as Android's RestoreTexts: the app does not start again here, the keyboard reads
 /// everything anew as it next opens.
 enum BackupTexts {
-    static let exportSummary = "设置、学到和添加的词、自定义短语、主题和布局，存成一个文件。安卓和鸿蒙版也能从它恢复它们有的那些。里面有你学到的词，别随便发给别人"
+    static let exportSummary = "设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏，存成一个文件。安卓和鸿蒙版也能从它恢复它们有的那些。剪贴板最近记录不带。里面有你学到的词，别随便发给别人"
     private static let nextOpen = "键盘下次打开时生效。"
     private static let busy = "上次恢复还没做完。点「接着做上次恢复」再试一次。"
 
@@ -87,6 +87,8 @@ enum BackupTexts {
         case .keyboardBusy: return "键盘还在用学到的词，没等到它放手：什么都没有动。收起键盘，稍后再试"
         case .wordsUnread: return "学到的词现在读不出来：什么都没有动。腾出一些空间，再试一次"
         case .noPack: return "学到的词要用文字包才能换回去：先导入文字包，再撤销。什么都没有动"
+        case .clipboardUnread:
+            return "上次恢复的剪贴板收藏还没放进剪贴板，剪贴板现在读不出：什么都没有恢复。稍后再试；一直这样的话，在「剪贴板」里全部清空（收藏也会删掉），再恢复"
         }
     }
 

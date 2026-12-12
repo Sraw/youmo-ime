@@ -40,10 +40,10 @@ use youmo_scene::theme::selector::Set;
 use youmo_scene::theme::{Argb, Theme, blank_keys, features, icon_path, sound_file, svg_subset, values};
 use youmo_scene::wire;
 
-// LookTheme.MAX_STYLES: a theme made of a 3.0 one may hold more than a theme written by hand
-const MAX_STYLES: usize = 4100;
 const KEPT_THEMES: usize = 8;
 const KEPT_LAYOUTS: usize = 32;
+// a preview's keyboard, bar and popups, each built in turn and each then asked for its text or a key under a finger
+const KEPT_SCENES: usize = 4;
 
 // the app's default 候选字号 (SceneBar): 40dp high, 18sp text, 9dp each side, 32dp at least
 const BAR_DP: f64 = 40.0;
@@ -131,11 +131,20 @@ struct ThemeRead {
     warnings: Vec<Problem>,
     // by dark
     cascades: [OnceCell<Cascades>; 2],
+    looks: [OnceCell<(WindowLooks, PanelLooks)>; 2],
 }
 
 impl ThemeRead {
     fn cascades(&self, dark: bool) -> &Cascades {
         self.cascades[dark as usize].get_or_init(|| Cascades::new(Rc::new(self.theme.variant(dark))))
+    }
+
+    // each takes its own cascades, so they are kept with the theme as those are
+    fn looks(&self, dark: bool) -> &(WindowLooks, PanelLooks) {
+        self.looks[dark as usize].get_or_init(|| {
+            let theme = &self.cascades(dark).theme;
+            (WindowLooks::new(Cascades::new(theme.clone())), PanelLooks::new(Cascades::new(theme.clone())))
+        })
     }
 }
 
@@ -351,9 +360,9 @@ fn system_colors(ask: &ThemeAsk) -> Answered<SystemColors> {
 
 fn read_theme(ask: &ThemeAsk) -> Answered<ThemeRead> {
     let system = system_colors(ask)?;
-    match theme_reader::theme(&ask.text, &system, ask.app.as_deref(), MAX_STYLES) {
+    match theme_reader::theme(&ask.text, &system, ask.app.as_deref(), theme_reader::PACK_MAX_STYLES) {
         Parsed::Ok { value, warnings } => {
-            Ok(ThemeRead { theme: Rc::new(value), warnings, cascades: Default::default() })
+            Ok(ThemeRead { theme: Rc::new(value), warnings, cascades: Default::default(), looks: Default::default() })
         }
         Parsed::Failed(p) => Err(p),
     }
@@ -482,8 +491,7 @@ fn looks(t: &ThemeRead, env: &Env) -> String {
         json::obj([("widthDp", json::num(Some(width))), ("color", json::color(color))])
     };
     let bar = BarLook::of(c, &s, false);
-    let w = WindowLooks::new(Cascades::new(c.theme.clone()));
-    let p = PanelLooks::new(Cascades::new(c.theme.clone()));
+    let (w, p) = t.looks(env.dark);
     let (frame, handle, side) = (w.frame(&s), w.handle(&s, true), w.side_button(&s));
     let (clip, picker, editing, voice) = (p.clipboard(&s), p.picker(&s, false), p.editing(&s), p.voice(&s));
     let base = bar.base.as_ref().map(|b| match b {
@@ -744,8 +752,8 @@ fn convert_pack_layout(a: &mut Ask<'_>) -> String {
 pub struct Web {
     themes: Vec<(ThemeAsk, Read<ThemeRead>)>,
     layouts: Vec<(LayoutAsk, Read<LayoutRead>)>,
-    // the scene built last, by what asked for it: its text and the key under a finger are asked of it next
-    last: Option<(Vec<u8>, Rc<Scene>)>,
+    // the scenes built last, by what asked for them, the least recently built dropped first
+    last: Vec<(Vec<u8>, Rc<Scene>)>,
 }
 
 impl Web {
@@ -906,9 +914,15 @@ impl Web {
     }
 
     fn shown(&mut self, ask: &[u8], page: &dyn TextMeasurer) -> Answered<Rc<Scene>> {
-        match &self.last {
-            Some((of, scene)) if of == ask => Ok(scene.clone()),
-            _ => self.build(ask, page).map(|(scene, _, _)| scene),
+        match self.last.iter().position(|(of, _)| of == ask) {
+            // the most lately asked kept last, as [kept]'s: the scene a pointer is over outlives four built after it
+            Some(i) => {
+                let hit = self.last.remove(i);
+                let scene = hit.1.clone();
+                self.last.push(hit);
+                Ok(scene)
+            }
+            None => self.build(ask, page).map(|(scene, _, _)| scene),
         }
     }
 
@@ -939,7 +953,11 @@ impl Web {
             _ => (Popup::read(a).build(&builder(), env.density)?, Vec::new()),
         };
         let scene = Rc::new(scene);
-        self.last = Some((ask.to_vec(), scene.clone()));
+        self.last.retain(|(of, _)| of != ask);
+        self.last.push((ask.to_vec(), scene.clone()));
+        if self.last.len() > KEPT_SCENES {
+            self.last.remove(0);
+        }
         Ok((scene, warnings, env))
     }
 }
@@ -957,4 +975,25 @@ fn bar(c: &Cascades, env: &Env, measurer: &dyn TextMeasurer) -> Scene {
         divider_inset_dp: 8.0,
     };
     bar_sample::scene(&look, &metrics, measurer, &bar_sample::SAMPLES, None, None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::kept;
+    use std::cell::Cell;
+
+    #[test]
+    fn the_least_recently_asked_is_dropped_and_one_asked_again_is_not_read_again() {
+        let (mut of, reads) = (Vec::new(), Cell::new(0));
+        let mut ask = |a: u8| {
+            *kept(&mut of, 2, a, |a| Ok::<_, Vec<_>>((reads.set(reads.get() + 1), *a).1)).as_ref().as_ref().unwrap()
+        };
+        assert_eq!([ask(1), ask(2), ask(1)], [1, 2, 1]);
+        assert_eq!(reads.get(), 2);
+        ask(3);
+        ask(1);
+        assert_eq!(reads.get(), 3, "1 kept: 2 was asked for least lately");
+        ask(2);
+        assert_eq!(reads.get(), 4);
+    }
 }

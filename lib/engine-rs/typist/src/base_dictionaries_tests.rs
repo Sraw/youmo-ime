@@ -29,6 +29,46 @@ fn a_gzip_reads_back_and_a_damaged_one_as_far_as_it_goes() {
 }
 
 #[test]
+fn lines_are_counted_a_piece_at_a_time_as_the_whole_text_reads() {
+    let texts: [&[u8]; 9] = [
+        "甲乙 jia'yi 0\n# 注\n\n\u{3000}\u{3000}\n  \r\n丙\r\n#x".as_bytes(),
+        b"",
+        b"\n\n",
+        "\u{feff}# a\n\u{3000}b".as_bytes(),
+        b"a\xff\n \xe3\x80\n\xe3\x80\x80 \n",
+        "\u{3000}\u{3000}\u{3000}\u{3000}\u{3000}\u{3000}丁\n".as_bytes(),
+        b"\xe3",
+        b" \t\n#\n x",
+        b"\x0b\n\x0b\x0c a\x0b\n",
+    ];
+    for text in texts {
+        let whole =
+            String::from_utf8_lossy(text).lines().filter(|l| !l.trim().is_empty() && !l.starts_with('#')).count();
+        for piece in 1..=text.len().max(1) {
+            let mut lines = LineCount::default();
+            text.chunks(piece).for_each(|c| lines.take(c));
+            assert_eq!(lines.total(), whole, "{text:?} in pieces of {piece}");
+        }
+    }
+    let mut lines = LineCount::default();
+    let text = "甲乙 jia'yi 0\n".repeat(1000);
+    assert!(!inflated(&gzip(text.as_bytes()), &mut |p| {
+        lines.take(p);
+        true
+    }));
+    assert_eq!(lines.total(), 1000);
+}
+
+#[test]
+fn a_source_past_the_limit_is_counted_only_as_far_as_it() {
+    let bomb = gzip("a\n".repeat(1 << 20).as_bytes());
+    assert_eq!(source_lines(&bomb, usize::MAX), 1 << 20);
+    // inflate's pieces are at most 64 KiB: the one that passes 1 KiB is the last read
+    let n = source_lines(&bomb, 1 << 10);
+    assert!(n > 0 && n <= 1 << 15, "{n}");
+}
+
+#[test]
 fn names_are_the_files_without_their_extension() {
     assert_eq!(dictionary_name("网络流行新词.scel").as_deref(), Some("网络流行新词"));
     assert_eq!(dictionary_name("dir/a.b.txt").as_deref(), Some("a.b"));

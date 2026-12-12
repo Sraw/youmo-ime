@@ -51,6 +51,8 @@ final class KeyFeedback {
         guard CHHapticEngine.capabilitiesForHardware().supportsHaptics, let e = try? CHHapticEngine() else { return nil }
         // stopped while idle, started again by the next player, off the key's turn
         e.isAutoShutdownEnabled = true
+        // the haptic server's reset leaves the engine stopped for good unless it is started again
+        e.resetHandler = { [weak e] in e?.start { _ in } }
         e.start { _ in }
         return e
     }()
@@ -66,6 +68,8 @@ final class KeyFeedback {
             try engine.makePlayer(with: CHHapticPattern(events: [event], parameters: [])).start(atTime: CHHapticTimeImmediate)
             return true
         } catch {
+            // stopped from outside (the host in the background, audio taken): started again for the next key
+            engine.start { _ in }
             return false
         }
     }

@@ -5,7 +5,7 @@ import { display } from '@kit.ArkUI';
 import { GripPressDoor, HandPlace } from 'libyoumo_ohos.so';
 import { BarIcon } from './CandidateBar';
 import { IconData } from './scene/ScenePainter';
-import { DOCK_MARK_DP, FLOATING, ONE_HANDED, STRIP_BUTTON_DP, STRIP_DP, STYLE } from './KeyboardStyle';
+import { DOCK_MARK_DP, FLOATING, ONE_HANDED, STRIP_BUTTON_DP, STRIP_DP, STYLE, SYSTEM_LONG_PRESS_MS } from './KeyboardStyle';
 
 // InputView's SIDE_BUTTON_DP (split_keyboard's least room beside the keys)
 const SIDE_BUTTON = 56;
@@ -19,11 +19,9 @@ const MARK_LINE_DP = 1.5;
 const MARK_RADIUS_DP = 4;
 const MARK_MS = 150;
 // FloatingHandle's: the strip's edge against the bar on top; GripPress's aim, wider than the grip; the system's slop
-// and long-press time
 const BAR_EDGE_DP = 6;
 const GRIP_TOUCH_DP = 120;
 const TOUCH_SLOP_VP = 8;
-const LONG_PRESS_MS = 500;
 
 function rgba(c: number): string {
   return `rgba(${(c >> 16) & 0xff},${(c >> 8) & 0xff},${c & 0xff},${((c >>> 24) & 0xff) / 255})`;
@@ -51,6 +49,8 @@ export struct FloatingStrip {
   @Param icons: Map<string, IconData> = new Map();
   // docked (始终显示悬浮条): only its grip held floats the keyboard, the finger dragging it on
   private grip: GripPressDoor | undefined = undefined;
+  // the screen's density for the touch going on
+  private px: number = 0;
   private timer: number = -1;
   private carried: boolean = false;
   private wide: number = 0;
@@ -132,7 +132,11 @@ export struct FloatingStrip {
       }
       return;
     }
-    const px = display.getDefaultDisplaySync().densityPixels;
+    // asked as a touch starts, not at each move
+    if (e.type === TouchType.Down || this.px <= 0) {
+      this.px = display.getDefaultDisplaySync().densityPixels;
+    }
+    const px = this.px;
     const grip = this.grip ?? new GripPressDoor(TOUCH_SLOP_VP * px, GRIP_TOUCH_DP * px);
     this.grip = grip;
     if (e.type === TouchType.Down && e.touches.length === 1) {
@@ -143,7 +147,7 @@ export struct FloatingStrip {
             this.carried = true;
             STYLE.detach(x, y, true);
           }
-        }, LONG_PRESS_MS);
+        }, SYSTEM_LONG_PRESS_MS);
       }
     } else if (e.type === TouchType.Move) {
       grip.moved(t.x * px, t.y * px);

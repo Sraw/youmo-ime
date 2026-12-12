@@ -143,8 +143,12 @@ struct BaseDictionariesView: View {
             working = nil
             switch r {
             case .success(let p) where p.refused == nil: asked = Asked(name: name, at: out, picked: p)
-            case .success(let p): problem = Self.refusal(p, name: file)
-            case .failure(let e): problem = LearnedWords.describe(e)
+            case .success(let p):
+                try? FileManager.default.removeItem(at: out)
+                problem = Self.refusal(p, name: file)
+            case .failure(let e):
+                try? FileManager.default.removeItem(at: out)
+                problem = LearnedWords.describe(e)
             }
         }
     }
@@ -221,11 +225,14 @@ enum BaseShelf {
         }
         queue.async {
             var told: String?
+            var making = false
             do {
                 told = try work?(dir.path)
+                making = true
                 _ = try baseMake(dir: dir.path, pack: pack)
             } catch {
-                told = told ?? "词库没能更新（手机空间不够？）。打字仍用原来的词库，重新打开这一页会再试。"
+                // the change's own failure (a lock, a file it could not remove) is not one of room
+                told = told ?? (making ? "词库没能更新（手机空间不够？）。打字仍用原来的词库，重新打开这一页会再试。" : LearnedWords.describe(error))
             }
             let listed = Result { try baseDictionaries(dir: dir.path) }
             DispatchQueue.main.async {

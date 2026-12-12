@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! What was last written in each field (ime-core's `ContextMemory`): the engine's context where the field has none (a
 //! chat's box cleared after sending), kept while fresh, for the last few fields, in memory only, never of a sensitive
 //! field. Kept as read before the cursor plus commits less Backspace, not read back each key (a round trip each).

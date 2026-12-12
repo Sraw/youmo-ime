@@ -1492,6 +1492,27 @@ def kb147(d):
     return f"「{one}」→「{some}」→ 空"
 
 
+@case("KB-346", mutates="learn", platforms="harmony", needs="harmony:UAT 包的网页框")
+def kb346(d):
+    shown = script("08-english").harmony_web(d, "q")
+    d.type("nihao women ")
+    time.sleep(1)
+    typed = shown()
+    d.slide("backspace", -1)
+    said = (d._node("said") or {}).get("text", "")
+    time.sleep(1)
+    kept = shown()
+    d.shot("ime", "网页框里 ⌫ 左滑后")
+    d.bksp()
+    time.sleep(1)
+    one = shown()
+    check(typed == "你好我们|", f"打完后网页框里是「{typed}」")
+    check(kept == typed, f"⌫ 左滑后网页框里是「{kept}」")
+    check(said == "这个页面不能滑动选字", f"提示「{said}」")
+    check(one == "你好我|", f"再点 ⌫ 后是「{one}」")
+    return f"「{typed}」左滑后「{kept}」，提示「{said}」，点 ⌫ 后「{one}」"
+
+
 @case("KB-148", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
 def kb148(d):
     d.type("nihao")
@@ -1974,6 +1995,7 @@ case("KB-340", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testSizes")
 case("KB-341", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testCandidateLooks")(lambda d: None)
 case("KB-342", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testOneHanded")(lambda d: None)
 case("KB-343", platforms="ios", needs="manual:iOS 真机看振动长短；读设置见 ios/UnitTests/BuzzLengthTests")(lambda d: None)
+case("KB-345", platforms="ios", needs="manual:iOS 的 18 键、双拼九键还没有 XCUITest")(lambda d: None)
 
 
 @case("KB-344", base="B0-九键", mutates="learn", platforms="harmony", needs="harmony:鸿蒙的九键左边那一列")
@@ -2004,4 +2026,4 @@ def kb344(d):
     check(not under_grid, "展开的候选上还有左边那一列")
     check(back, "收起候选后左边那一列没回来")
     return "⋯ 的面板和展开的候选上没有左边那一列，收起后回来"
-
+case("KB-347", platforms="ios", needs="manual:iOS Safari 地址栏当网址框；.webSearch 算网址由 FieldTests testAFieldIsAsItSays 断言")(lambda d: None)

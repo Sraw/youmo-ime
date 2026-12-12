@@ -10,7 +10,7 @@ import { PetBox, PetDecode, PetSize, PetSpot, ScenePet, SceneTheme, petOf, petSa
 import { FxSettings, PET_SPOTS } from '../common/FxSettings';
 import { CANDIDATES } from './CandidateBar';
 import { KEY_EFFECTS } from './KeyEffects';
-import { STYLE } from './KeyboardStyle';
+import { STYLE, SYSTEM_LONG_PRESS_MS } from './KeyboardStyle';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { Typing } from './Typing';
 
@@ -18,7 +18,6 @@ const DOMAIN = 0x5970;
 const TAG = 'youmo';
 // the system's, as Android's ViewConfiguration has them
 const SLOP_VP = 8;
-const LONG_PRESS_MS = 400;
 const DOUBLE_TAP_MS = 300;
 // pet_host::look
 const FADED = 0.35;
@@ -127,7 +126,7 @@ export class PetHost {
       this.made = made;
       this.drop();
       const pet = petOf(theme, fx.petAbove, room.bar / room.density, room.density, this.lowMemory, SLOP_VP * room.density,
-        LONG_PRESS_MS, DOUBLE_TAP_MS) ?? undefined;
+        SYSTEM_LONG_PRESS_MS, DOUBLE_TAP_MS) ?? undefined;
       PANEL_ROOM.petNeeds(pet?.roomNeeded() ?? 0);
       // the words leave it its room before it is loaded, so they never shift
       this.barRoom = pet?.barRoom() ?? 0;
@@ -403,7 +402,8 @@ export class PetHost {
   private fade(): void {
     const pet = this.pet;
     const c = this.cursor;
-    const top = this.screenTop();
+    // the screen asked only with a pet to fade: the cursor moves at nearly every key
+    const top = pet === undefined || c === undefined ? 0 : this.screenTop();
     const on = pet !== undefined && c !== undefined && pet.faded(c[0], c[1] - top, c[2] - top);
     if (on !== this.faded && !(on && this.lifted)) {
       this.faded = on;
@@ -459,7 +459,7 @@ export class PetHost {
       const took = pet.down(now, x, y, bx * d / this.scale, by * d / this.scale, true);
       if (took === 'count') {
         clearTimeout(this.holdTimer);
-        this.holdTimer = setTimeout(() => this.held(), LONG_PRESS_MS);
+        this.holdTimer = setTimeout(() => this.held(), SYSTEM_LONG_PRESS_MS);
       }
     } else if (type === TouchType.Move) {
       const to = pet.moved(x, y);

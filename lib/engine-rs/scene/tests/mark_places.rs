@@ -343,14 +343,15 @@ fn a_one_character_text_looks_as_the_firsts_beside_it() {
     for t in ["❤️", "🇨🇳", "👨‍👩‍👧", "1️⃣", "é", "中", "𠀀", "👍🏽"] {
         rows.push(("one cluster is one character, not one code point", "t9/1", t, &sized));
     }
-    for (why, name, text, check) in rows {
-        let set = vec![(format!("{name}:up"), MarkContent::text(text, None, None))];
-        let s = forms::scene("nine", &corner_env(&set, "nine", &forms::block()));
-        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+    assert_rows(
+        rows,
+        |(why, name, text, _)| format!("「{text}」 on {name}: {why}"),
+        |&(_, name, text, check)| {
+            let set = vec![(format!("{name}:up"), MarkContent::text(text, None, None))];
+            let s = forms::scene("nine", &corner_env(&set, "nine", &forms::block()));
             check(&corner(&s, "t9/2", "2"), &corner(&s, name, text))
-        }));
-        assert!(r.is_ok(), "「{text}」 on {name}: {why}");
-    }
+        },
+    );
 }
 
 #[test]

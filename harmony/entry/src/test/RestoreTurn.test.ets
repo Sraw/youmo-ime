@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { BackupPending } from 'libyoumo_ohos.so';
 import { busyText, KEYBOARD_BUSY } from '../main/ets/common/BackupTexts';
-import { RestoreTurn, REVERT, TurnDoors } from '../main/ets/common/RestoreTurn';
+import { recoverAtStart, RestoreTurn, REVERT, StartDoors, TurnDoors } from '../main/ets/common/RestoreTurn';
 
 // youmo-backup with two steps of the platform's and the engine's, and the phone; its nth call from here on fails
 class Phone {
@@ -89,6 +89,52 @@ class Phone {
   }
 }
 
+// the app's start on a phone with a restore committed, files left or the settings' note, each or none
+class Start {
+  committed: boolean = false;
+  left: boolean = false;
+  restoring: boolean = false;
+  // what recover leaves
+  still: boolean = false;
+  pending: string = 'before';
+  calls: string[] = [];
+
+  doors(): StartDoors {
+    return {
+      committed: () => this.committed,
+      anyLeft: () => this.left,
+      goOn: async () => {
+        this.calls.push('goOn');
+      },
+      recover: async () => {
+        this.calls.push('recover');
+        const p: BackupPending = {
+          steps: [], turn: 't', stillPending: this.still, didSteps: false, fails: 0, canAbandon: false, abandoning: false, notBack: [],
+          unreadable: false, kept: []
+        };
+        return p;
+      },
+      setPending: (p: BackupPending | undefined) => {
+        this.pending = p === undefined ? 'none' : 'pending';
+      },
+      restoring: () => this.restoring,
+      over: async () => {
+        this.calls.push('over');
+      }
+    };
+  }
+}
+
+async function started(committed: boolean, left: boolean, still: boolean, restoring: boolean): Promise<string> {
+  const s = new Start();
+  s.committed = committed;
+  s.left = left;
+  s.still = still;
+  s.restoring = restoring;
+  await recoverAtStart(s.doors());
+  return `${s.calls.join(' ')}|${s.pending}`;
+}
+
 async function said(work: Promise<BackupPending>): Promise<string> {
   try {
     return (await work).stillPending ? 'pending' : 'done';
@@ -154,6 +200,27 @@ export default function restoreTurnTest() {
         expect(left.stillPending && left.canAbandon === (at === 'held')).assertTrue();
         expect(busyText(left).includes('点出键盘再收起')).assertTrue();
       }
+    });
+
+    it('the_start_goes_on_with_what_is_committed_sweeps_what_is_left_and_clears_a_stale_note', 0, async () => {
+      // [why, committed, files left, recover leaves it pending, the RESTORING note, calls|pending]
+      const rows: [string, boolean, boolean, boolean, boolean, string][] = [
+        ['committed: gone on with, which says what is pending itself', true, true, true, true, 'goOn|before'],
+        ['not committed, files left: swept, and what recover could not finish stays pending', false, true, true, false,
+          'recover|pending'],
+        ['swept clean: nothing pending', false, true, false, false, 'recover|none'],
+        ['a note with no files: a restore no longer there, its note cleared', false, false, false, true, 'over|none'],
+        ['files left under the note: swept first, then the note cleared', false, true, true, true, 'recover over|pending'],
+        ['nothing there: nothing done', false, false, false, false, '|none']
+      ];
+      const wrong: string[] = [];
+      for (const r of rows) {
+        const got = await started(r[1], r[2], r[3], r[4]);
+        if (got !== r[5]) {
+          wrong.push(`${r[0]}: ${got}`);
+        }
+      }
+      expect(wrong.join('\n')).assertEqual('');
     });
   });
 }

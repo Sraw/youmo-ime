@@ -329,7 +329,7 @@ pub struct ThemeGuard {
 
 #[napi]
 impl ThemeGuard {
-    #[napi(constructor)]
+    #[napi(constructor, catch_unwind)]
     pub fn new(home: String) -> Self {
         ThemeGuard { guard: Mutex::new(Guard::new(Path::new(&home), guard::KEYBOARD, guard::KEYBOARD_MOST)) }
     }
@@ -340,19 +340,19 @@ impl ThemeGuard {
 
     /// Before any file of the pack `key` is read, the screen turned or not; whether its first frame is to be waited
     /// for, then `drew`.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn begin(&self, key: String, landscape: bool) -> bool {
         self.held(|g| g.begin(&key, landscape))
     }
 
     /// What was begun is on the screen.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn drew(&self) {
         self.held(Guard::drew);
     }
 
     /// Hidden, or another shown, before that; whether one was begun.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn hidden(&self) -> bool {
         self.held(Guard::hidden)
     }

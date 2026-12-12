@@ -42,7 +42,6 @@ import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.settings.PickedSave
 import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
-import org.fcitx.fcitx5.android.ui.main.settings.openOutputStreamOrThrow
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
@@ -84,15 +83,7 @@ class BackupFragment : PaddingPreferenceFragment() {
             }
         keptLauncher =
             registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-                val ctx = requireContext()
-                if (uri != null) lifecycleScope.withLoadingDialog(ctx) {
-                    try {
-                        withContext(Dispatchers.IO) { Restores.exportKept(ctx, ctx.contentResolver.openOutputStreamOrThrow(uri)) }
-                        ctx.toast(ctx.getString(R.string.user_data_exported, uri.lastPathSegment.orEmpty()))
-                    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                        ctx.toast(e)
-                    }
-                }
+                if (uri != null) exportKept(uri)
             }
         exportLauncher =
             registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
@@ -132,6 +123,33 @@ class BackupFragment : PaddingPreferenceFragment() {
                     if (withContext(Dispatchers.IO) { save.failed() }) {
                         val left = app.getString(R.string.backup_left_damaged)
                         warn(ctx, app.getString(R.string.export_user_data), "$why\n$left", "$left\n$why")
+                    } else {
+                        app.toast(why, Toast.LENGTH_LONG)
+                    }
+                }
+            }.await()
+        }
+    }
+
+    // in the application's scope, as [export]: the page gone, a zip cut short is still deleted, and told
+    internal fun exportKept(uri: Uri) {
+        val ctx = requireContext()
+        val app = ctx.applicationContext
+        lifecycleScope.withLoadingDialog(ctx) {
+            FcitxApplication.getInstance().coroutineScope.async(Dispatchers.Main.immediate) {
+                val save = PickedSave(app.contentResolver, uri)
+                try {
+                    withContext(Dispatchers.IO) { Restores.exportKept(app, save.open()) }
+                    val name = withContext(Dispatchers.IO) { runCatching { app.contentResolver.queryFileName(uri) }.getOrNull() }
+                    app.toast(app.getString(R.string.user_data_exported, name ?: uri.lastPathSegment.orEmpty()))
+                } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                    // its class alone, a message may name a file of the user's
+                    Timber.w("Failed to export the kept files: %s", e.javaClass.name)
+                    val why = RestoreTexts.notExported(app, e)
+                    // a zip cut short is no copy of the old files: not to be taken for one before they are deleted
+                    if (withContext(Dispatchers.IO) { save.failed() }) {
+                        val left = app.getString(R.string.backup_left_damaged)
+                        warn(ctx, app.getString(R.string.restore_kept), "$why\n$left", "$left\n$why")
                     } else {
                         app.toast(why, Toast.LENGTH_LONG)
                     }

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
 //! The keys' fingers, as Android's `BaseKeyboard` hands them to the board crate's gestures: each finger has the key it
 //! came down on till it lifts. What a touch does is written down for the keyboard to do once the call returned.
 
@@ -142,6 +145,7 @@ pub enum Act {
     BubbleGone,
     Long,
     PopupMove(f32, f32),
+    /// Also, cancelled, at every finger's release, a popup up or not, as Android's `DismissAction`: none up, nothing.
     PopupUp {
         cancelled: bool,
     },
@@ -292,9 +296,13 @@ impl Touches {
         self.slots.iter_mut().for_each(|s| s.here = false);
         let mut numbers = Vec::with_capacity(keys.len());
         for spec in keys {
-            // a split row's two copies have one def: each its own slot
+            // a split row's two copies have one def: each its own slot; `first` too decides its swipe (made once)
             let kept = self.slots.iter_mut().find(|s| {
-                !s.here && s.spec.def == spec.def && s.spec.shortcut == spec.shortcut && s.spec.kind == spec.kind
+                !s.here
+                    && s.spec.def == spec.def
+                    && s.spec.shortcut == spec.shortcut
+                    && s.spec.kind == spec.kind
+                    && s.spec.first == spec.first
             });
             if let Some(slot) = kept {
                 slot.here = true;

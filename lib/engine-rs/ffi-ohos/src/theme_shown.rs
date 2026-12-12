@@ -21,8 +21,9 @@ pub struct Shown {
     pub key: String,
 }
 
-// a pack's versions by its directory and theme.xml's time: the keyboard asks at each change of the system's dark
-type Known = HashMap<(PathBuf, i64), Option<(bool, bool)>>;
+// a pack's versions by its directory, with theme.xml's time they are of (one a directory, so an import replaces it):
+// the keyboard asks at each change of the system's dark
+type Known = HashMap<PathBuf, (i64, Option<(bool, bool)>)>;
 static VERSIONS: Mutex<Option<Known>> = Mutex::new(None);
 
 fn versions_of(dir: &Path) -> Option<(bool, bool)> {
@@ -32,10 +33,16 @@ fn versions_of(dir: &Path) -> Option<(bool, bool)> {
     }
     let mut held = VERSIONS.lock().unwrap_or_else(PoisonError::into_inner);
     let known = held.get_or_insert_with(HashMap::new);
-    *known.entry((dir.to_path_buf(), stamp)).or_insert_with(|| {
-        let text = std::fs::read_to_string(dir.join("theme.xml")).ok()?;
-        t::versions(&text).map(|(_, light, dark)| (light, dark))
-    })
+    if let Some(&(at, versions)) = known.get(dir)
+        && at == stamp
+    {
+        return versions;
+    }
+    // a read that failed is tried again at the next showing; a text that does not read stays so till it changes
+    let text = std::fs::read_to_string(dir.join("theme.xml")).ok()?;
+    let versions = t::versions(&text).map(|(_, light, dark)| (light, dark));
+    known.insert(dir.to_path_buf(), (stamp, versions));
+    versions
 }
 
 fn pack_dir(home: &Path, id: &str, user: bool) -> Option<PathBuf> {
@@ -141,5 +148,28 @@ mod tests {
         // the user's pair follows the system
         assert_eq!(at(home, "user:cream#light", true), is("user:cream", true, false, "/themes/cream"));
         assert_eq!(at(home, "user:../cream", true).0, "pixel");
+    }
+
+    #[test]
+    fn a_packs_versions_are_read_again_once_its_theme_changes_or_did_not_read() {
+        let d = tempfile::tempdir().unwrap();
+        let dir = d.path().join("one");
+        let xml = dir.join("theme.xml");
+        let pixel = youmo_scene::built_in::theme("pixel").unwrap().to_string();
+        let versions = t::versions(&pixel).map(|(_, l, d)| (l, d));
+        assert!(versions.is_some());
+        let set = |at| fs::File::options().write(true).open(&xml).unwrap().set_modified(at).unwrap();
+        // a theme.xml that does not read (here a directory) is not kept as none, even at the same time
+        fs::create_dir_all(&xml).unwrap();
+        let then = fs::metadata(&xml).unwrap().modified().unwrap();
+        assert_eq!(versions_of(&dir), None);
+        fs::remove_dir(&xml).unwrap();
+        fs::write(&xml, &pixel).unwrap();
+        set(then);
+        assert_eq!(versions_of(&dir), versions);
+        // a new theme.xml, a new time: read again
+        fs::write(&xml, "<x/>").unwrap();
+        set(then + std::time::Duration::from_secs(1));
+        assert_eq!(versions_of(&dir), None);
     }
 }

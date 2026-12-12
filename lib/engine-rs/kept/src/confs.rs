@@ -1,7 +1,8 @@
 //! The host's settings files past the quick phrases, by Android's paths under its config directory
 //! (`conf/chttrans.conf`, `conf/punctuation.conf`): where a backup takes them from and puts them back, and what the
 //! keyboard's 简繁 and 中英文标点 write. Only the
-//! keyboard and a restore write them, so no lock.
+//! keyboard and a restore write them, so no lock: a restore holds the learning, so the keyboard's engine is closed, and
+//! reads them anew as it opens.
 
 use crate::files::Kept;
 use crate::phrases::Files;

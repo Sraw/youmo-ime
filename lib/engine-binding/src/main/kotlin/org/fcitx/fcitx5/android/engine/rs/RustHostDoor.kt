@@ -76,7 +76,8 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
 
     fun sendKey(sym: Int, states: Int, up: Boolean, virtual: Boolean, timestamp: Int, payload: RsAction? = null): HostOut {
         val door = engines.jniDoor ?: return enter { sendKey(it, sym, states, up, virtual, timestamp, payload) }
-        val h = checkNotNull(jni) { "the host door is closed" }
+        // closed as UniFFI's door says it, which the seam answers as empty rather than throwing at the host's callers
+        val h = jni ?: throw EngineException.Closed()
         return out(door.hostSendKey(h, engines.time(), sym, states, up, virtual, timestamp, payload))
     }
 

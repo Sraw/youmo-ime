@@ -13,8 +13,11 @@ final class PetView: UIView {
     private weak var keys: SceneView?
     private var pet: KeyboardPet?
     private var looks: PetLooks?
-    private var made: (theme: ObjectIdentifier, above: Bool, actions: String, spots: String, scale: CGFloat)?
+    // the long press is the pet's own as made, and the lift's timer's: one changed makes the pet anew
+    private var made: (theme: ObjectIdentifier, above: Bool, actions: String, spots: String, scale: CGFloat,
+                       longPressMs: Int64)?
     private var fx = FxSettings()
+    private var longPressMs: Int64 = 300
     private var sheets: [String: CGImage] = [:]
     private var placed: PetPlaced?
     // its box, holding the shadow and the frame
@@ -66,11 +69,13 @@ final class PetView: UIView {
     private static var nowMs: Int64 { Int64(ProcessInfo.processInfo.systemUptime * 1000) }
 
     /// The theme drawn now and the settings read as the field started: the pet made anew where either changed.
-    func show(_ theme: SceneTheme?, _ fx: FxSettings, password: Bool) {
+    func show(_ theme: SceneTheme?, _ fx: FxSettings, longPressMs: Int64, password: Bool) {
         self.fx = fx
+        self.longPressMs = longPressMs
         let s = scale
-        let want = theme.map { (ObjectIdentifier($0), fx.petAbove, fx.petActions, fx.petSpots, s) }
-        if let m = made, let w = want, m.theme == w.0, m.above == w.1, m.actions == w.2, m.spots == w.3, m.scale == w.4 {
+        let want = theme.map { (ObjectIdentifier($0), fx.petAbove, fx.petActions, fx.petSpots, s, longPressMs) }
+        if let m = made, let w = want, m.theme == w.0, m.above == w.1, m.actions == w.2, m.spots == w.3, m.scale == w.4,
+           m.longPressMs == w.5 {
             pet?.field(password: password, writes: false)
             motion()
             return
@@ -79,7 +84,7 @@ final class PetView: UIView {
         drop()
         guard let theme, let pet = keyboardPet(theme: theme, ask: PetAsk(
             above: fx.petAbove, barHeightDp: Double(max(bar?.bounds.height ?? 0, Self.barPt)), density: Double(s), lowMemory: false,
-            actions: fx.petActions, spots: fx.petSpots, longPressMs: Int64(KeySettings(Shared.settings).longPressMs),
+            actions: fx.petActions, spots: fx.petSpots, longPressMs: longPressMs,
             doubleMs: 300, slop: Float(10 * s))) else { return }
         self.pet = pet
         pet.field(password: password, writes: false)
@@ -110,7 +115,7 @@ final class PetView: UIView {
                 return nil
             }
             let bytes = (try? FileManager.default.attributesOfItem(atPath: s.path)[.size] as? Int64) ?? Int64.max
-            return PetSheetSize(state: s.state, width: Int32(w), height: Int32(h), bytes: bytes ?? Int64.max,
+            return PetSheetSize(state: s.state, width: Int32(w), height: Int32(h), bytes: bytes,
                                 animated: CGImageSourceGetCount(src) > 1)
         }
         var images: [String: CGImage] = [:]
@@ -195,6 +200,11 @@ final class PetView: UIView {
         placed = nil
         sheets = [:]
         timer?.invalidate()
+        // the old pet's: they would ask the next one of a press it never had
+        heldTimer?.invalidate()
+        tapTimer?.invalidate()
+        lifted = false
+        shadow.isHidden = true
         box.isHidden = true
         marker.isHidden = true
         bar?.petRoom = nil
@@ -286,7 +296,7 @@ final class PetView: UIView {
         let at = t.location(in: self)
         tapTimer?.invalidate()
         guard pet.down(x: Float(at.x * scale), y: Float(at.y * scale), nowMs: Self.nowMs, keysDown: keysDown) else { return }
-        let ms = Double(KeySettings(Shared.settings).longPressMs) / 1000
+        let ms = Double(longPressMs) / 1000
         heldTimer = Timer.scheduledTimer(withTimeInterval: ms, repeats: false) { [weak self] _ in
             guard let self, let pet = self.pet, pet.held(nowMs: Self.nowMs) else { return }
             self.lift()
@@ -319,6 +329,9 @@ final class PetView: UIView {
             Shared.settings?.set(spots, forKey: FxSettings.petSpotsKey)
             fx.petSpots = spots
             made?.spots = spots
+            land()
+        } else if lifted {
+            // let go without a place (none laid out yet, or not taken as a drop): back where it was, not lifted for good
             land()
         }
         if up.wait {
@@ -454,7 +467,8 @@ extension KeyboardViewController {
 
     /// The scene was drawn: the theme's pet, placed by the bar and keys as they are now.
     func showPet() {
-        pet?.show(keys.sceneTheme?.theme, keys.touches.feedback.fx, password: keys.touches.password)
+        pet?.show(keys.sceneTheme?.theme, keys.touches.feedback.fx, longPressMs: keys.touches.settings.longPressMs,
+                  password: keys.touches.password)
         pet?.layout()
     }
 }

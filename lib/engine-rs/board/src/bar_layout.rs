@@ -7,6 +7,7 @@
 
 use youmo_engine::reading::ReadingStyle;
 
+use crate::floating::coerce_in;
 use crate::pieces::cluster_bounds;
 use crate::text::code_points;
 
@@ -34,7 +35,7 @@ const ENGLISH_SLOTS: i32 = 3;
 /// bar keeps its height.
 pub fn hint_size(text_size: f32, room: f32, line: f32, floor: f32) -> f32 {
     let most = text_size * READING_SCALE;
-    (room / line).clamp(floor.min(most), most)
+    coerce_in(room / line, floor.min(most), most)
 }
 
 /// A handwritten character's readings: [READING_SCALE] where they fit, else smaller down to `floor` (the candidate
@@ -44,7 +45,7 @@ pub fn readings_size(text_size: f32, char_width: f32, width: f32, floor: f32) ->
     if width <= char_width || floor <= 0.0 {
         return most;
     }
-    (most * char_width / width).clamp(floor.min(most), most)
+    coerce_in(most * char_width / width, floor.min(most), most)
 }
 
 /// `percent`: the theme's `bar height=`, 80–140; a readings line is added after.

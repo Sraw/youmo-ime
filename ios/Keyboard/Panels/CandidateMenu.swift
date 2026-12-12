@@ -29,7 +29,8 @@ final class CandidateMenu: UIView {
         card.backgroundColor = look.color("background", .secondarySystemBackground)
         let title: UIView
         if let head {
-            var shown: CandidateCard?
+            // weak: the card's own tap holds this
+            weak var shown: CandidateCard?
             let c = CandidateCard(head, look: look) { [weak self] tap in
                 guard let next = carded(tap) else { return }
                 shown?.show(next)

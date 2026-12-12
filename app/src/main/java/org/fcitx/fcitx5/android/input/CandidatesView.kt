@@ -327,10 +327,11 @@ class CandidatesView(
             cancel.recycle()
         }
         if (!dragging) return
-        placement.drag(
+        val placed = placement.drag(
             dragStart[2] + dx, dragStart[3] + dy, width.toFloat(), height.toFloat(), parentSize[0], parentSize[1],
             topInsets.toFloat(), parentSize[1] - bottomInsets, layoutDirection == LAYOUT_DIRECTION_RTL,
         )
+        if (!placed) return
         translationX = placement.x
         translationY = placement.y
         // its window right under the finger, not after the settle delay: the next taps land on it

@@ -25,8 +25,7 @@ pub use store::{FileNames, Listed, delete, export, file_names, give_up, list, pl
 use std::path::Path;
 use youmo_scene::skin::pixels::Pixels;
 
-/// The Android version whose themes this build reads: what a theme's `min-app` is held to.
-pub const APP_VERSION: &str = "0.7.2";
+pub use youmo_scene::APP_VERSION;
 
 /// What an import asks of the system.
 pub trait Codec {

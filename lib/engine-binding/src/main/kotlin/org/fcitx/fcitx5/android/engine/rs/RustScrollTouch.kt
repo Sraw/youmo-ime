@@ -13,11 +13,9 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyHoldClock
  * column scrolls and clicks, no menu opening.
  */
 class RustScrollTouch<T : Any>(slop: Int) {
-    private val handle: Long = if (TouchLibrary.loaded) make(slop) else NOT_LOADED
-
-    init {
-        val made = handle
-        if (made != NOT_LOADED) Cleaner.getCleaner().register(this) { release(made) }
+    // at the first touch, not with the view: a view made before the library's load off the main thread would load it here
+    private val handle: Long by lazy(LazyThreadSafetyMode.NONE) {
+        if (TouchLibrary.loaded) make(slop).also { made -> Cleaner.getCleaner().register(this) { release(made) } } else NOT_LOADED
     }
 
     private var item = NONE
@@ -61,7 +59,8 @@ class RustScrollTouch<T : Any>(slop: Int) {
 
     /** Another finger landed on the column: two are no tap. Whether the view's press goes too. */
     fun crowded(scrolled: Int): Boolean {
-        if (handle == NOT_LOADED || !crowded(handle, scrolled)) return false
+        // no library: still no tap, else two fingers pick an item
+        if (handle != NOT_LOADED && !crowded(handle, scrolled)) return false
         wakeAt = KeyHoldClock.NEVER
         return true
     }

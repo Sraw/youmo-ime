@@ -313,7 +313,7 @@ impl Kept {
                 let top = drag.moved(top, dy, (room - size.1).max(0.0));
                 let spot = floating::spot(left, top, size, (parent_width, room));
                 let (left, top) = floating::place(spot, size, (parent_width, room));
-                // by the translation it is drawn at
+                // the view's top plus the translation it is drawn at, rounded in two steps as the view does
                 let at = view_top + (top + inset - view_top);
                 let grows = floating::grows_down(handle_bottom, at, at + size.1, inset, inset + room);
                 let [x, y, left, top] = [spot.x, spot.y, left, top].map(f64::from);
@@ -339,12 +339,14 @@ impl Kept {
     }
 }
 
-/// [a]: an arriving touch's edge and fingers from bit 16 on, told before the rest (0 for none). The answer below bit 4, then
-/// what RustPetTouch keeps: lifted, a tap waits, and its finger above bit 8 (0 for none).
+/// [a]: an arriving touch's edge (bits 16–19, counted from 1) and its fingers (from bit 20), told before the rest (0
+/// for none). The answer below bit 4, then what RustPetTouch keeps: lifted, a tap waits, and its finger above bit 8 (0
+/// for none).
 fn touched(owner: &mut PetTouchOwner, op: jint, a: i64, now: i64, at: i64) -> i64 {
     let arriving = a >> 16;
-    if arriving != 0 {
-        owner.arriving(EDGES[(arriving & 15) as usize - 1], (arriving >> 4) as i32);
+    // an edge of 0 is no edge: dropped, not read before the table
+    if let Some(&edge) = ((arriving & 15) as usize).checked_sub(1).and_then(|i| EDGES.get(i)) {
+        owner.arriving(edge, (arriving >> 4) as i32);
     }
     let id = |bits: i64| (bits & 255) as i32 - 1;
     let answer = match op {
@@ -493,5 +495,18 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
     unsafe {
         bind(env, c"org/fcitx/fcitx5/android/engine/rs/RustKeySound", &sounds).is_some()
             && bind(env, c"org/fcitx/fcitx5/android/engine/rs/RustPetHit", &hit).is_some()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_finger_count_with_no_edge_is_dropped() {
+        let owner = || PetTouchOwner::new(PetTouchGate::new(8.0, 400, 300));
+        let plain = touched(&mut owner(), 1, 0, 1000, 0);
+        // fingers told (1 << 20), edge 0: Kotlin's "nothing arrived" is not read as the table's entry before the first
+        assert_eq!(touched(&mut owner(), 1, 1 << 20, 1000, 0), plain);
     }
 }

@@ -217,7 +217,7 @@ def over_the_keys(d, r):
     return {k: a["text"] for k, a in keys.items()}
 
 
-@case("AX-25", base="B0", mutates=True, platforms="harmony")
+@case("AX-25", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的屏幕朗读")
 def ax25(d):
     from harmony_reader import Reader
     check(not Reader(d).keys(), "没开朗读也有节点")

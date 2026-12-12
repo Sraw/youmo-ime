@@ -786,6 +786,8 @@ export interface DataFiles extends MailFiles, LayoutFiles {
   ready(): boolean;
   // the directory to be found again
   lose(): void;
+  // the directory's path, for the engine's library to read and write in; throws where it is not found yet
+  home(): string;
 }
 
 export class SystemData implements DataFiles {
@@ -884,6 +886,13 @@ export class SystemData implements DataFiles {
 
   lose(): void {
     this.dir = undefined;
+  }
+
+  home(): string {
+    if (this.dir === undefined) {
+      throw new Error('the data directory is not found yet');
+    }
+    return this.dir;
   }
 
   read(name: string): string {
@@ -1047,6 +1056,11 @@ export class SettingsStore {
   // the data directory found: until then its files neither read nor write
   get dataReady(): boolean {
     return this.data.ready();
+  }
+
+  // [name]'s path, none until the directory is found: the keyboard can be told of a field before that
+  foundPath(name: string): string | undefined {
+    return this.data.ready() ? this.data.path(name) : undefined;
   }
 
   // false: the build has no data group, so the keyboard does not see what is written here

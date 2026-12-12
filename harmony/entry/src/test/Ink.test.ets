@@ -297,12 +297,12 @@ export default function inkTest() {
       });
       expect(s.after(true) && puts.length === 0).assertTrue();
       s.turn(true);
-      await Promise.resolve();
+      // a task later: the put and what follows it have run, however many awaits they take
+      await new Promise<void>((r: () => void) => setTimeout(r, 0));
       expect(s.after(false)).assertTrue();
       takes = true;
       expect(s.after(false)).assertTrue();
-      await Promise.resolve();
-      await Promise.resolve();
+      await new Promise<void>((r: () => void) => setTimeout(r, 0));
       // stored: the settings are the user's again
       expect(s.after(false)).assertFalse();
       expect(puts.join()).assertEqual('true,true,true');

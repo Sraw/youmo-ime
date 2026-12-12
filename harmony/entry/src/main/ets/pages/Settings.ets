@@ -315,15 +315,20 @@ struct SettingsPage {
       this.getUIContext().getPromptAction().showToast({ message: '没能读出设置，这次没清，稍后再试' });
       return;
     }
-    Promise.all(asks.map((w: [string, preferences.ValueType]) => this.put(w[0], w[1]))).then((done: boolean[]) => {
-      if (!done.includes(false) && store.shared) {
+    // one write: the keyboard must not see the clear without the export's drop or the queue's reset it goes with
+    store.change(asks, []).then(() => {
+      this.s = store.read();
+      if (store.shared) {
         new Restores(this.getUIContext().getHostContext() as common.Context).dropUndo()
           .catch((e: Error) => hilog.error(0x5970, 'youmo', 'undo not dropped: %{public}s', e.message));
       }
-      const s = store.read();
-      if (!done.includes(false) && s.appOk && s.imeOk) {
-        sweepFiles(store.mailFiles, s, working);
+      if (this.s.appOk && this.s.imeOk) {
+        sweepFiles(store.mailFiles, this.s, working);
       }
+    }).catch((e: Error) => {
+      hilog.error(DOMAIN, TAG, 'clear: %{public}s', e.message);
+      this.s = store.read();
+      this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
     });
   }
 
@@ -569,6 +574,7 @@ struct SettingsPage {
   }
 
   build() {
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     Stack() {
       this.page()
       if (this.clearing) {
@@ -583,6 +589,7 @@ struct SettingsPage {
     }
     .width('100%')
     .height('100%')
+    .backgroundColor($r('sys.color.background_primary'))
   }
 
   @Builder
@@ -832,7 +839,7 @@ struct SettingsPage {
         this.switchRow('下滑', '', SWIPE_DOWN, this.s.swipeDown, true, false)
         this.switchRow('滑动空格移动光标', '', SPACE_MOVES, this.s.spaceMoves, true, false)
         Row() {
-          this.row({ title: '按键字符和快捷键', summary: '长按弹出的字符，上滑和下滑做什么：长按首选、快捷键（全选、复制、粘贴、撤销）、一段文字' })
+          this.row({ title: '按键字符和快捷键', summary: '长按弹出的字符，上滑和下滑做什么：长按首选、快捷键（全选、复制、粘贴）、一段文字' })
         }
         .width('100%')
         .padding({ top: 8, bottom: 8 })
@@ -1024,7 +1031,7 @@ struct SettingsPage {
         .onClick(() => this.openClear())
         .id('settings-clear-learned')
         Row() {
-          this.row({ title: '学习备份', summary: '从备份恢复，或另存一份' })
+          this.row({ title: '学习备份', summary: '从备份恢复，或退回恢复前' })
         }
         .width('100%')
         .padding({ top: 8, bottom: 8 })

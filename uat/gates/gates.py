@@ -47,6 +47,7 @@ FIXTURES = os.path.join(UAT_DIR, "fixtures", "upgrade")
 ENGINE_RS = os.path.join(os.path.dirname(UAT_DIR), "lib", "engine-rs")
 # what iOS and HarmonyOS have no use for: the rest of a backup comes back from them as it went
 ANDROID_ONLY = re.compile(r"file\t(android/|clipboard/favorites\.json\t)")
+SCHEMA = os.path.join(ENGINE_RS, "settings", "export", "settings", "schema.json")
 
 
 def aapt():
@@ -223,6 +224,14 @@ def compared(sent, back, lost=lambda line: False, gained=lambda line: False):
             {"item": "nothing added", "ok": not new, "got": f"{len(new)} added {new[:5]}"}]
 
 
+def not_on(platform):
+    """whether a dump's line is a setting a backup restored on [platform] does not keep (the settings schema's)"""
+    with open(SCHEMA, encoding="utf-8") as f:
+        kept = {d["key"] for d in json.load(f)["settings"]
+                if platform in d["platforms"] and not d.get("local") and d["store"] != "row"}
+    return lambda line: line.startswith("setting\t") and line[len("setting\t"):].split("=")[0] not in kept
+
+
 def phone_lines(lines):
     """a dump without Android's own files, which each start writes to (phase.py check reads what they hold)"""
     return [line for line in lines if not line.startswith("file\tandroid/")]
@@ -240,7 +249,7 @@ def empty_backup(src, dst, platform="ios"):
 
 def round_trip(g):
     """the new build's 备份全部 handed round the other platforms, both ways, and restored where it came from and on a
-    clean install. iOS's and HarmonyOS's turns are youmo-backup's (`again`): their apps have no backup page yet"""
+    clean install. iOS's and HarmonyOS's turns are youmo-backup's (`again`): their backup pages have no automation here"""
     def path(name):
         return os.path.join(g.dir, f"{name}.youmobackup")
 
@@ -276,7 +285,8 @@ def round_trip(g):
             lines = youmo_backup("dump", out)
             had = {line.split("=")[0] for line in held}
             # a setting the platform has not is lost, one the last had not comes in as it is there
-            items = compared(held, lines, lambda line: ANDROID_ONLY.match(line) or line.startswith("setting\t"),
+            hidden = not_on(platform)
+            items = compared(held, lines, lambda line: ANDROID_ONLY.match(line) or hidden(line),
                              lambda line: line.startswith("setting\t") and line.split("=")[0] not in had)
             g.rows.append((f"android → {' → '.join(order[:order.index(platform) + 1])}", all(i["ok"] for i in items), "", items))
             at, held = out, lines
@@ -290,8 +300,11 @@ def round_trip(g):
     ok, last = g.phase(g.new_pkg, "install", g.new)
     if not ok:
         return g.blocked("a clean install", last)
-    scenario, at, held = rounds[0]
-    back(f"{scenario}, a clean install", at, held, clean=True)
+    # against what was sent, so a setting both platforms have and a hop lost shows here too
+    scenario, at, _ = rounds[0]
+    ios, ohos = not_on("ios"), not_on("ohos")
+    want = [line for line in phone_lines(sent) if not (ANDROID_ONLY.match(line) or ios(line) or ohos(line))]
+    back(f"{scenario}, a clean install", at, want, clean=True)
 
 
 def cmd_backups(a):

@@ -9,12 +9,15 @@ import {
   Imported, importSaid, keyTyped, ListSaves, PHRASES, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited,
   phrasesImported, phraseSwitched, phrasesWithout
 } from '../common/Phrases';
+import { readWhole } from '../common/Files';
 import { SettingsStore, Writer } from '../common/Settings';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const GREY = '#57606A';
 const BLUE = '#0969DA';
+// as iOS's: a phrase file is a few kilobytes, a big one picked by mistake is not read into the page
+const MAX_FILE = 8 * 1024 * 1024;
 
 @Entry
 @ComponentV2
@@ -128,14 +131,17 @@ struct CustomPhrasesPage {
         return;
       }
       const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
-      let bytes: ArrayBuffer;
+      let bytes: Uint8Array | undefined;
       try {
-        bytes = new ArrayBuffer(fileIo.statSync(file.fd).size);
-        fileIo.readSync(file.fd, bytes);
+        bytes = readWhole(file.fd, MAX_FILE);
       } finally {
         fileIo.closeSync(file);
       }
-      const text = util.TextDecoder.create('utf-8', { ignoreBOM: true }).decodeToString(new Uint8Array(bytes));
+      if (bytes === undefined) {
+        this.toast('文件太大');
+        return;
+      }
+      const text = util.TextDecoder.create('utf-8', { ignoreBOM: true }).decodeToString(bytes);
       const done: Imported = phrasesImported(this.list, customPhrases(text));
       if (done.added > 0) {
         this.save(done.list);
@@ -220,16 +226,22 @@ struct CustomPhrasesPage {
   }
 
   build() {
-    if (this.editing) {
-      Scroll() {
-        this.form()
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+    Stack({ alignContent: Alignment.TopStart }) {
+      if (this.editing) {
+        Scroll() {
+          this.form()
+        }
+        .width('100%')
+        .height('100%')
+        .align(Alignment.Top)
+      } else {
+        this.page()
       }
-      .width('100%')
-      .height('100%')
-      .align(Alignment.Top)
-    } else {
-      this.page()
     }
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('sys.color.background_primary'))
   }
 
   @Builder

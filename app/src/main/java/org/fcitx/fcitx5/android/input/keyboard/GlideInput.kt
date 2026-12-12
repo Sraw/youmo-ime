@@ -100,8 +100,10 @@ class GlideInput(
         alpha = TRAIL_ALPHA
     }
 
-    // one a dispatch: none kept past it, the MotionEvent recycled after
-    private class Event(private val e: MotionEvent) : GlideInputTouch.Event {
+    // one, set at each dispatch: none kept past it, the MotionEvent recycled after; not one more allocation a move
+    private class Event : GlideInputTouch.Event {
+        lateinit var e: MotionEvent
+
         override val action get() = when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> GlideInputTouch.Action.DOWN
             MotionEvent.ACTION_POINTER_DOWN -> GlideInputTouch.Action.POINTER_DOWN
@@ -122,9 +124,11 @@ class GlideInput(
         override fun indexOf(id: Int) = e.findPointerIndex(id)
     }
 
+    private val wrapped = Event()
+
     /** True where it is the glide's; [toKeys] told a cancel as a glide starts. */
     fun dispatch(event: MotionEvent, toKeys: (MotionEvent) -> Boolean): Boolean {
-        val out = touch.dispatch(Event(event), event.pointerCount)
+        val out = touch.dispatch(wrapped.also { it.e = event }, event.pointerCount)
         when (out) {
             Out.TAKEN -> return true
             Out.KEYS -> return toKeys(event)

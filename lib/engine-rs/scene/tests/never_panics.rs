@@ -1,9 +1,9 @@
 //! Imported files are hostile: the built-in and test themes and layouts, cut short and with their attributes deleted
 //! or set to extremes, read and build to a value or to problems, never to a caught panic.
-use std::cell::Cell;
+mod common;
+use common::quiet;
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::sync::Once;
 use youmo_scene::engine::env::Env;
 use youmo_scene::engine::measure::{FixedMeasurer, Material, TextMeasurer, TextMetrics};
 use youmo_scene::engine::scene_builder::SceneBuilder;
@@ -95,26 +95,6 @@ fn fragments() -> OMap<String, Fragment> {
         "grouped-bottom".into(),
         reader::fragment(&read("commonMain/layouts", "grouped-bottom.xml")).or_null().unwrap(),
     )]
-}
-
-thread_local!(static QUIET: Cell<bool> = const { Cell::new(false) });
-
-// One hook for the whole binary, silent only on a thread inside `quiet`: the tests run in parallel, and each
-// swapping the global hook could put another's silent one back as "the original".
-fn quiet<T>(f: impl FnOnce() -> T) -> T {
-    static HOOK: Once = Once::new();
-    HOOK.call_once(|| {
-        let loud = std::panic::take_hook();
-        std::panic::set_hook(Box::new(move |info| {
-            if !QUIET.get() {
-                loud(info)
-            }
-        }));
-    });
-    QUIET.set(true);
-    let r = f();
-    QUIET.set(false);
-    r
 }
 
 #[test]

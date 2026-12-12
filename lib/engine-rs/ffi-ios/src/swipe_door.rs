@@ -538,7 +538,9 @@ impl SwipeEditor {
 
     /// Its OK, no undo step; false where the list is a later version's or the editor empty.
     pub fn save_scroll(&self, id: String, editor: Arc<ListEditor>) -> bool {
-        self.page().save_scroll(&id, &editor.lock())
+        // the editor before the page, as save_key takes them
+        let held = editor.lock();
+        self.page().save_scroll(&id, &held)
     }
 
     pub fn reset_scroll(&self, id: String) -> bool {

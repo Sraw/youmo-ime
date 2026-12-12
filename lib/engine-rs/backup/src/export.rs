@@ -439,17 +439,29 @@ fn write_out(roots: &Roots, (manifest, w): (Manifest, Writer), out: &Path) -> Re
 }
 
 /// The phone's backup written to `out`, over what is there; nothing is left there where it fails, an earlier backup
-/// neither. The same content is the same bytes, but for `created`.
+/// neither. The same content is the same bytes, but for `created`. A process killed meanwhile leaves `<out>.part`: each
+/// platform's `out` is in a directory of its own it clears (Android's at start, iOS's at the next export, HarmonyOS's
+/// one name written over).
 pub fn export(roots: &Roots, caps: &Caps, own: Own, out: &Path) -> Result<Summary, BackupError> {
     match fs::remove_file(out) {
         Err(e) if !disk::absent(&e) => return Err(e.into()),
         _ => {}
     }
-    let wrote = whole(roots).and_then(|()| collect(roots, caps, own)).and_then(|c| write_out(roots, c, out));
-    if wrote.is_err() {
-        let _ = fs::remove_file(out);
+    let mut part = out.as_os_str().to_owned();
+    part.push(".part");
+    let part = Part(PathBuf::from(part));
+    let summary = whole(roots).and_then(|()| collect(roots, caps, own)).and_then(|c| write_out(roots, c, &part.0))?;
+    fs::rename(&part.0, out)?;
+    Ok(summary)
+}
+
+/// A backup being written, beside where it goes: one cut short, by an error or a panic, is never there.
+struct Part(PathBuf);
+
+impl Drop for Part {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
     }
-    wrote
 }
 
 #[cfg(test)]

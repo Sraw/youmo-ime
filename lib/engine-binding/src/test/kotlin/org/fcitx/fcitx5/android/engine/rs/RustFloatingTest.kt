@@ -25,6 +25,8 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** floating_door.rs's doors beside Kotlin's classes, the oracle; the rules themselves are held by ime-eval's golden files. */
@@ -294,6 +296,21 @@ class RustFloatingTest {
             val (by, same) = px(60) to one()
             assertEquals(FloatingButtonPlacement.isScroll(by, 20, 30, 30, same), RustFloatingButton.isScroll(by, 20, 30, 30, same))
         }
+    }
+
+    // where the library did not load: no place worked out, the button left where it was rather than at 0, 0
+    @Test
+    fun itsDragWithoutTheLibraryLeavesItWhereItWas() {
+        val rust = RustFloatingButton()
+        assertTrue(rust.drag(300f, 900f, 60f, 60f, 1080f, 2400f, 80f, 2300f, false))
+        val at = rust.x to rust.y
+        TouchLibrary.answerInTests = { false }
+        try {
+            assertFalse(rust.drag(700f, 1500f, 60f, 60f, 1080f, 2400f, 80f, 2300f, false))
+        } finally {
+            TouchLibrary.answerInTests = null
+        }
+        assertEquals(at, rust.x to rust.y)
     }
 
     @Test

@@ -688,3 +688,39 @@ fn a_modules_file_to_save_goes_out_with_no_context_active() {
     m.pull();
     assert_eq!(Some(&Persist::ConfChanged(module_configs::PUNCTUATION.into())), m.persisted().last());
 }
+
+// a converter that failed to load (as before HarmonyOS's first unlock) is read again when the files are: the next
+// commit converts
+#[test]
+fn a_reload_reads_a_converter_that_failed_again() {
+    let mut inputs = ModuleInputs::new(PunctuationProfile::parse(". 。\n"));
+    inputs.punctuation_config = PunctuationConfig { half_width_after_latin_or_number: false, ..Default::default() };
+    inputs.chttrans_enabled = vec![PINYIN.to_string()];
+    let loads = Arc::new(Mutex::new(0));
+    let counted = loads.clone();
+    inputs.converter = Box::new(move || {
+        let mut n = counted.lock().unwrap();
+        *n += 1;
+        if *n == 1 {
+            return None;
+        }
+        let d = |m: &[(&str, &str)]| m.iter().map(|(k, v)| (u16s(k), u16s(v))).collect::<Vec<_>>();
+        let data = OpenCcData::write(&[d(&[]), d(&[("。", "☆")]), d(&[])]).unwrap();
+        ChineseConverter::s2tw(&OpenCcData::read(data).unwrap()).ok()
+    });
+    let mut m = Mods::with(inputs);
+    m.open(Capability::CLIENT_UNFOCUS_COMMIT);
+    m.type_virtual("..");
+    assert_eq!(vec!["。", "。"], m.commits());
+    assert_eq!(1, *loads.lock().unwrap(), "not read at every commit");
+    let book = Arc::new(QuickPhraseBook::default());
+    m.core.reload_modules(youmo_host::chinese_modules::ModuleFiles {
+        punctuation_profile: PunctuationProfile::parse(". 。\n"),
+        punctuation_config: PunctuationConfig { half_width_after_latin_or_number: false, ..Default::default() },
+        chttrans_enabled: vec![PINYIN.to_string()],
+        quick_phrases: Box::new(move || book.clone()),
+    });
+    m.log.clear();
+    m.type_virtual(".");
+    assert_eq!(vec!["☆"], m.commits());
+}

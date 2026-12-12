@@ -46,6 +46,7 @@ final class SceneView: UIView {
     var method = Method() {
         didSet {
             guard method != oldValue else { return }
+            looked = nil
             if method.im != oldValue.im {
                 sentence.changed()
                 shift = "none"
@@ -56,7 +57,11 @@ final class SceneView: UIView {
     }
     /// Something typed: 分词 in Shift's place or on the nine keys' 1, a table's 确定, Return's own face.
     var composing = false {
-        didSet { if composing != oldValue { rebuild() } }
+        didSet {
+            guard composing != oldValue else { return }
+            looked = nil
+            rebuild()
+        }
     }
     /// The nine keys' syllables for what is typed and their list's id: their side column, the marks when none.
     var syllables: (items: [String], id: Int32) = ([], 0) {
@@ -260,13 +265,12 @@ final class SceneView: UIView {
         rebuild()
     }
 
-    // asked by every touch's move and key: one call to Rust while what it is of stays
-    private var looked: (of: String, look: Letters)?
+    // asked by every touch's move and key: one call to Rust till [method] or [composing] change, which drop it
+    private var looked: Letters?
     private var look: Letters {
-        let of = "\(method.im)\t\(method.scheme)\t\(method.letters)\t\(composing)"
-        if let looked, looked.of == of { return looked.look }
+        if let looked { return looked }
         let l = letters(im: method.im, scheme: method.scheme, shown: method.letters, composing: composing)
-        looked = (of, l)
+        looked = l
         return l
     }
     /// Letters and digits on the keys shown are an input method's codes.

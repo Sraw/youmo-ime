@@ -56,7 +56,8 @@ class BackupRulesTest {
         }
     }
 
-    // a restore keeps what it took the place of for a week, the whole old clipboard among it
+    // a restore keeps what it took the place of for a week, the whole old clipboard among it. contract: the backup
+    // crate's `.youmo-*` names, read from its sources, which mutation of the rules does not see
     @Test
     fun noBackupNorTransferCarriesWhatARestoreKeeps() {
         val names = File("../lib/engine-rs/backup/src").listFiles { f -> f.extension == "rs" }!!

@@ -191,13 +191,24 @@ impl Pixels {
         ))
     }
 
-    /// Alpha-weighted, so a transparent pixel's colour does not bleed.
+    /// Alpha-weighted, so a transparent pixel's colour does not bleed. Across first, as Kotlin's; down first only where
+    /// that half-way image would be past [MAX_KEPT_PIXELS](crate::skin::look::limits::MAX_KEPT_PIXELS) (a skin's thin
+    /// strip stretched wide), and past it both ways a panic, which the skin's import catches: a failed allocation it
+    /// could not.
     pub fn resized(&self, w: i32, h: i32) -> Pixels {
         if w == self.width && h == self.height {
             return self.clone();
         }
-        let rows = resample(&self.argb, self.width, self.height, w, true);
-        Pixels::with(w, h, resample(&rows, w, self.height, h, false))
+        let most = crate::skin::look::limits::MAX_KEPT_PIXELS;
+        let fits = |w: i32, h: i32| w > 0 && h > 0 && i64::from(w) * i64::from(h) <= most;
+        assert!(fits(w, h), "resized to {w}×{h}");
+        if fits(w, self.height) {
+            let rows = resample(&self.argb, self.width, self.height, w, true);
+            return Pixels::with(w, h, resample(&rows, w, self.height, h, false));
+        }
+        assert!(fits(self.width, h), "resized from {}×{} to {w}×{h}", self.width, self.height);
+        let columns = resample(&self.argb, self.width, self.height, h, false);
+        Pixels::with(w, h, resample(&columns, self.width, h, w, true))
     }
 
     /// Insets that leave no middle along an axis (a skin's inner rect outside its source) are none along it, so nothing is left undrawn.

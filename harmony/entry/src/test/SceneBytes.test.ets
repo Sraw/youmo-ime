@@ -2,8 +2,10 @@ import { describe, expect, it } from '@ohos/hypium';
 import { SceneSize } from 'libyoumo_ohos.so';
 import { Lacking, MAX_ROUNDS, Op, PopupAnswer, SceneBytes, TextOp, untilSized } from '../main/ets/ime/scene/SceneBytes';
 
-// youmo-scene's wire::popup for a preview of "q" over a 100 px key in the pixel theme (env 1080 by 720 at 2.625), as
-// ffi-ohos answers it: first the texts it lacks, then, told their sizes (FixedMeasurer), the scene
+// contract: youmo-scene's wire::popup for a preview of "q" over a 100 px key in the pixel theme (env 1080 by 720 at
+// 2.625), as ffi-ohos answers it: first the texts it lacks, then, told their sizes (FixedMeasurer), the scene. Copied
+// bytes: a change to the wire format is to be copied here too
+// iOS's SceneBytesTests.swift reads these two constants by name
 const LACKING_Q = '01020100000001000000710600000073797374656d900100000000000000304e400000000000000000';
 const PREVIEW_Q =
   '01000000000000000059400000000000007340000000000100000007000000707265766965770000000007000000707265766965770000' +

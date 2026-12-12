@@ -203,3 +203,19 @@ fn rust_holds_rare_characters_as_kotlin_does() {
     }
     assert_eq!(expected.lines().count(), actual.lines().count(), "rare.tsv: lines");
 }
+
+// a save over a later version's file fails with nothing changed: the steps still to save and to take back
+#[test]
+fn a_save_refused_changes_nothing() {
+    let level_bytes = std::fs::read(parity("rare-levels.data")).expect("parity/user/rare-levels.data");
+    let levels = CharLevels::open(&level_bytes, true).expect("the levels open");
+    let mut e = RareEdits::new(RareChoice::none());
+    let undo = e.apply(vec![Change::Group(Level::Ext, false)], &levels).expect("applies");
+    let before = e.choice().format();
+    let newer = RareChoice::parse("# youmo-rare-chars 999\n");
+    assert!(newer.newer);
+    assert!(e.saved(&newer, 1, &levels).is_err());
+    assert_eq!(1, e.changes().len());
+    assert_eq!(before, e.choice().format());
+    assert!(e.undo(undo), "a step not saved is still taken back");
+}

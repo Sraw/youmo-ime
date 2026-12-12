@@ -25,7 +25,9 @@ impl<E: Editor> WatchedEditor<E> {
     }
 
     pub fn end_quiet(&mut self) {
-        self.quiet -= 1;
+        // an unpaired end wrapping round would silence every commit check for the session
+        debug_assert!(self.quiet > 0, "end_quiet without begin_quiet");
+        self.quiet = self.quiet.saturating_sub(1);
     }
 
     /// A change made past it (a menu action, a key event).

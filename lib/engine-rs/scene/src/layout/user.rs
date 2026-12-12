@@ -39,11 +39,9 @@ pub fn read(text: &str) -> Option<Layout> {
 
 /// [text]'s strict check, as an import asks it; not [strict], one already taken. [theme]: told of the keys it leaves blank.
 pub fn report(text: &str, theme: Option<&Rc<Theme>>, strict: bool) -> Report {
-    // a build of a platform whose versions are not Android's takes any `min-app`
-    check::check(text, sources(), ANY_VERSION, theme, strict)
+    // a layout newer than this build is refused, as Android refuses one newer than itself
+    check::check(text, sources(), crate::APP_VERSION, theme, strict)
 }
-
-const ANY_VERSION: &str = "999999";
 
 /// `CustomChoice`'s name: what is not shown left out, its id where nothing is left.
 pub fn name(layout: &Layout) -> String {
@@ -53,7 +51,7 @@ pub fn name(layout: &Layout) -> String {
 
 /// Why it is not drawn; empty where it is.
 pub fn problems(layout: &Layout) -> Vec<Finding> {
-    let mut found = check::loaded(layout, sources(), ANY_VERSION);
+    let mut found = check::loaded(layout, sources(), crate::APP_VERSION);
     if found.is_empty() && fragments(layout).is_none() {
         found.push(Finding::new(0, "include", vec![String::new()]));
     }
@@ -218,5 +216,21 @@ mod tests {
         let l = read(&text).unwrap();
         assert!(!problems(&l).is_empty() && cells(&l).is_empty() && held(&l).is_none());
         assert!(read("<keyboard").is_none());
+    }
+
+    #[test]
+    fn a_layout_newer_than_this_build_is_refused() {
+        let text = file("web/theme-maker/examples/layouts/azerty.layout");
+        let at = |v: &str| match text.find("min-app=\"") {
+            Some(i) => {
+                let end = text[i + 9..].find('"').unwrap() + i + 9;
+                format!("{}{v}{}", &text[..i + 9], &text[end..])
+            }
+            None => text.replacen("<meta", &format!("<meta min-app=\"{v}\""), 1),
+        };
+        let newer = |t: &str| report(t, None, true).errors.iter().any(|f| f.key == "newer");
+        assert!(!newer(&at(crate::APP_VERSION)));
+        assert!(newer(&at("99.0.0")));
+        assert!(problems(&read(&at("99.0.0")).unwrap()).iter().any(|f| f.key == "newer"));
     }
 }

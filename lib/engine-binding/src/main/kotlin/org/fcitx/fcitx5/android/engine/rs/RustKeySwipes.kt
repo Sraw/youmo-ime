@@ -119,9 +119,10 @@ class RustKeySwipes<F : SwipeFirst>(
     private fun shortcut(key: Key<F>, up: Boolean): KeyShortcut =
         (if (up) key.up else key.down) ?: read(slot(handle, key.number, up)).also { if (up) key.up = it else key.down = it }
 
-    private fun read(slot: String?): KeyShortcut = when (slot?.first()) {
+    // a command this build lacks (a newer settings side, a backup edited by hand) is no shortcut, not a throw each move
+    private fun read(slot: String?): KeyShortcut = when (slot?.firstOrNull()) {
         null -> KeyShortcut.None
-        'c' -> KeyShortcut.Command(checkNotNull(KeyCommand.ofKey(slot.substring(1))))
+        'c' -> KeyCommand.ofKey(slot.substring(1))?.let(KeyShortcut::Command) ?: KeyShortcut.None
         else -> KeyShortcut.Text(slot.substring(1), variables = slot[0] == 'v')
     }
 

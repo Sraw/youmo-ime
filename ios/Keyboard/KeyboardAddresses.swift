@@ -49,6 +49,8 @@ final class KeyboardAddresses {
 extension KeyboardViewController {
     /// An offered address tapped: put in around the cursor, the cursor where the offer says.
     func takeAddress(_ o: AddressOffer) {
+        // as Android's putAround: a tap queued behind a key would replace text a word being typed counts on
+        guard !keys.composing else { return }
         let proxy = textDocumentProxy
         writing = true
         if o.deleteAfter > 0 { proxy.adjustTextPosition(byCharacterOffset: Int(o.deleteAfter)) }

@@ -22,6 +22,7 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.rs.RustSceneA11y
 import org.fcitx.fcitx5.android.engine.rs.RustScenes
 import org.fcitx.fcitx5.android.input.scene.CanvasFrame
+import org.fcitx.fcitx5.android.input.scene.PopupA11y
 import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.Scene
@@ -114,6 +115,7 @@ class PopupSceneView internal constructor(context: Context, painter: (View) -> S
             if (outset != before) onOutsetChanged?.invoke(before, Rect(outset))
             if (resized || outset != before) requestLayout()
             invalidate()
+            nodesRead = null
             speech.reading.clear()
             speech.invalidateRoot()
         }
@@ -170,7 +172,13 @@ class PopupSceneView internal constructor(context: Context, painter: (View) -> S
             reading.perform(virtualViewId, words(virtualViewId), action, arguments) ?: false
     }
 
-    private fun nodes() = scene?.let { RustSceneA11y.popupNodes(it, outset.left, outset.top) }.orEmpty()
+    // the scene does not change while shown: read once, not again for each node and event TalkBack asks of
+    private var nodesRead: List<PopupA11y>? = null
+
+    private fun nodes(): List<PopupA11y> {
+        val s = scene ?: return emptyList()
+        return nodesRead ?: RustSceneA11y.popupNodes(s, outset.left, outset.top).also { nodesRead = it }
+    }
 
     private fun words(key: Int): String? = nodes().find { it.key == key }?.words
 

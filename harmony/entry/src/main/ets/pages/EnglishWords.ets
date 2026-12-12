@@ -184,15 +184,21 @@ struct EnglishWordsPage {
   }
 
   build() {
-    if (this.adding) {
-      Scroll() {
-        this.form()
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+    Stack({ alignContent: Alignment.TopStart }) {
+      if (this.adding) {
+        Scroll() {
+          this.form()
+        }
+        .width('100%')
+        .height('100%')
+        .align(Alignment.Top)
+      } else {
+        this.page()
       }
-      .width('100%')
-      .height('100%')
-      .align(Alignment.Top)
-    } else {
-      this.page()
     }
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('sys.color.background_primary'))
   }
 }

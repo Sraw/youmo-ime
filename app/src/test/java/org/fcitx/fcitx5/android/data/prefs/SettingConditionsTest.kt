@@ -24,7 +24,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** The rows the schema's conditions grey out or hide do so as the settings they read are set. */
+/**
+ * The rows the schema's conditions grey out or hide do so as the settings they read are set. contract: the conditions in
+ * the shared schema (lib/engine-rs/settings/export/settings/schema.json, [org.fcitx.fcitx5.android.settings.SettingsSchema.shipped]),
+ * which mutation of the Kotlin does not see.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
 class SettingConditionsTest {
@@ -35,6 +39,13 @@ class SettingConditionsTest {
     private val app = AppPrefs.getInstance()
 
     private fun enabled(provider: ManagedPreferenceProvider, key: String) = provider.managedPreferencesUi.single { it.key == key }.isEnabled()
+
+    // a row's condition is looked up as the row first asks: one the schema lacks fails here, not on a settings page
+    @Test
+    fun everyRowsConditionIsInTheSchema() {
+        val providers = listOf(app.internal, app.keyboard, app.candidates, app.clipboard, app.symbols, app.advanced, ThemeManager.prefs)
+        providers.flatMap { it.managedPreferencesUi }.forEach { it.isEnabled() }
+    }
 
     @Test
     fun soundVibrationClipboardAndThemeRowsFollowTheirSwitch() {

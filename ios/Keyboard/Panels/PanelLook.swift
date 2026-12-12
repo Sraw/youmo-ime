@@ -18,8 +18,14 @@ enum PanelIcon {
     static let side: CGFloat = 24
 
     /// One of the engine's icons, tinted by the view that shows it.
+    // each drawn once: the toolbar asks again at each layout, ⋯'s panel at each opening (template images, a few KB each)
+    private static var made: [String: UIImage] = [:]
+
     static func named(_ name: String) -> UIImage? {
-        SceneSources.shared.icons[name].map { image($0.paths.map(\.d), width: $0.vw, height: $0.vh) }
+        if let kept = made[name] { return kept }
+        let out = SceneSources.shared.icons[name].map { image($0.paths.map(\.d), width: $0.vw, height: $0.vh) }
+        made[name] = out
+        return out
     }
 
     static func image(_ paths: [String], width: CGFloat = side, height: CGFloat = side) -> UIImage {

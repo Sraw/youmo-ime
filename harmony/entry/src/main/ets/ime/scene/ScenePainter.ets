@@ -56,7 +56,7 @@ export function font(weight: number, size: number, family: string): string {
 const MARKS_TOGETHER = /^[，。、？！；：]{2,}$/;
 
 /** Where each of such marks goes, its ink in the middle of half an em; undefined for any other text. c has the font. */
-function together(c: CanvasRenderingContext2D, text: string, size: number): number[] | undefined {
+function together(c: CanvasRenderer, text: string, size: number): number[] | undefined {
   return !MARKS_TOGETHER.test(text) ? undefined : Array.from(text).map((mark: string, i: number) => {
     const m = c.measureText(mark);
     return (i + 0.5) * size / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
@@ -68,7 +68,7 @@ const OPENING = '（〔［｛《〈「『【';
 const CLOSING = '）〕］｝》〉」』】';
 
 // a text the engine asks the size of, as [c] draws it
-export function measured(c: CanvasRenderingContext2D, t: Lacking, family: string): SceneSize {
+export function measured(c: CanvasRenderer, t: Lacking, family: string): SceneSize {
   c.font = font(t.weight, t.size, family);
   c.letterSpacing = `${t.letterSpacing * t.size}px`;
   const m = c.measureText(t.text);
@@ -113,6 +113,9 @@ export interface PaintAssets {
   // the theme's picture over the whole canvas, blurred and darkened as given (else the picture's own)
   picture(blurDp: number | undefined, brightness: number | undefined, width: number, height: number,
     density: number): ImageBitmap | undefined;
+  // a bitmap made from the theme's files, kept by [key] while they are: made at each key's press, each would hold native
+  // memory till a collection
+  keep(key: string, make: () => ImageBitmap): ImageBitmap;
 }
 
 export class NoAssets implements PaintAssets {
@@ -135,6 +138,10 @@ export class NoAssets implements PaintAssets {
   picture(_blurDp: number | undefined, _brightness: number | undefined, _width: number, _height: number,
     _density: number): ImageBitmap | undefined {
     return undefined;
+  }
+
+  keep(_key: string, make: () => ImageBitmap): ImageBitmap {
+    return make();
   }
 }
 
@@ -219,6 +226,21 @@ function sigma(radius: number): number {
 }
 
 const skipped: Set<string> = new Set();
+// each icon path parsed once, not at each whole-canvas draw (each key's press); the app's icons and a theme's few
+const PATHS: Map<string, Path2D> = new Map();
+const PATHS_MOST = 1024;
+
+function pathOf(d: string): Path2D {
+  let p = PATHS.get(d);
+  if (p === undefined) {
+    if (PATHS.size >= PATHS_MOST) {
+      PATHS.clear();
+    }
+    p = new Path2D(d);
+    PATHS.set(d, p);
+  }
+  return p;
+}
 
 function skip(what: string): void {
   if (!skipped.has(what)) {
@@ -228,7 +250,7 @@ function skip(what: string): void {
 }
 
 export class ScenePainter {
-  private readonly c: CanvasRenderingContext2D;
+  private readonly c: CanvasRenderer;
   private readonly icons: Map<string, IconData>;
   private readonly density: number;
   assets: PaintAssets = new NoAssets();
@@ -239,7 +261,8 @@ export class ScenePainter {
   pictureTop: number = 0;
   pictureHeight: number = 0;
 
-  constructor(c: CanvasRenderingContext2D, icons: Map<string, IconData>, density: number) {
+  // CanvasRenderer: an on-screen context or an offscreen one of a fixed size, as the symbol faces use
+  constructor(c: CanvasRenderer, icons: Map<string, IconData>, density: number) {
     this.c = c;
     this.icons = icons;
     this.density = density;
@@ -505,14 +528,18 @@ export class ScenePainter {
       // its alpha alone, in the tint: the colour laid source-in on a layer, the layer laid at the tint's alpha
       const lw = Math.max(1, Math.ceil(w));
       const lh = Math.max(1, Math.ceil(h));
-      // its size is in vp whatever unit it draws in, as ThemeFiles.picture's
-      const layer = new OffscreenCanvasRenderingContext2D(lw / this.density, lh / this.density,
-        new RenderingContextSettings(true), LengthMetricsUnit.PX);
-      layer.drawImage(picture.image, 0, 0, lw, lh);
-      layer.globalCompositeOperation = 'source-in';
-      layer.fillStyle = css((op.tint | 0xFF000000) >>> 0);
-      layer.fillRect(0, 0, lw, lh);
-      c.drawImage(layer.transferToImageBitmap(), at.left, at.top, lw, lh);
+      const density = this.density;
+      const tinted = this.assets.keep(`tint:${op.name}:${(op.tint | 0xFF000000) >>> 0}:${lw}x${lh}@${density}`, () => {
+        // its size is in vp whatever unit it draws in, as ThemeFiles.picture's
+        const layer = new OffscreenCanvasRenderingContext2D(lw / density, lh / density,
+          new RenderingContextSettings(true), LengthMetricsUnit.PX);
+        layer.drawImage(picture.image, 0, 0, lw, lh);
+        layer.globalCompositeOperation = 'source-in';
+        layer.fillStyle = css((op.tint | 0xFF000000) >>> 0);
+        layer.fillRect(0, 0, lw, lh);
+        return layer.transferToImageBitmap();
+      });
+      c.drawImage(tinted, at.left, at.top, lw, lh);
     }
     c.restore();
   }
@@ -567,7 +594,7 @@ export class ScenePainter {
       if (p.alpha !== undefined) {
         c.globalAlpha = p.alpha * this.faded;
       }
-      const path = new Path2D(p.d);
+      const path = pathOf(p.d);
       if (p.stroke !== undefined) {
         c.strokeStyle = tint;
         c.lineWidth = p.stroke;

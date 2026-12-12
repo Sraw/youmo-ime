@@ -575,7 +575,7 @@ impl Door {
         })
     }
 
-    /// A theme an inspect staged that the platform's decoders cannot open, left out: before `prepare`.
+    /// A staged theme the platform cannot open, left out before `prepare`; the keys of the settings that chose it.
     pub fn leave_theme(&self, owner: &str, id: &str) -> Done<Vec<String>> {
         caught(|| Ok(b::leave_theme(&self.roots, &token(owner)?, id)?))
     }

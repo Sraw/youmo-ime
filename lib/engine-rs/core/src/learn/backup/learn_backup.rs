@@ -173,9 +173,11 @@ pub fn bytes(
 /// Whether [bytes], as [bytes()] made them, hold anything of the user's, told by their records' kinds alone.
 pub fn holds_any(bytes: &[u8]) -> bool {
     let mut any = false;
-    FORMAT.read(bytes, &mut |_| {}, None, &mut |kind, _| {
+    FORMAT.read(bytes, &mut |_| {}, None, &mut |kind, fields| {
         any |= match kind {
             ADDED | BLOCKED | VOICE_ALWAYS => true,
+            // written with none remembered too
+            ADDRESS_COUNTS | ADDRESSES => DataIn::new(fields).utf().is_ok_and(|t| !t.is_empty()),
             records::HEAD | records::KIND | records::CUT | records::DATE_ROW => false,
             _ => !(HEAD..=LAST).contains(&kind),
         };
@@ -375,5 +377,15 @@ mod tests {
         let read = read(&bytes(&head, &LearnState::new(), &words, &words, None, &always).unwrap()).unwrap();
         assert!(read.added == words[2..] && read.blocked == words[2..]);
         assert!(read.voice_always == always[1..]);
+    }
+
+    #[test]
+    fn an_address_book_is_the_users_but_not_an_empty_one() {
+        let head = BackupHead { time: 1, day: 0, install_id: 2, kind: BackupHead::SAVED, version: u16s("1") };
+        let book = |counts: &str, addresses: &str| AddressData { counts: u16s(counts), addresses: u16s(addresses) };
+        let holds = |a: &AddressData| holds_any(&bytes(&head, &LearnState::new(), &[], &[], Some(a), &[]).unwrap());
+        assert!(!holds(&book("", "")));
+        assert!(holds(&book("", "1\tzhang@qq.com")));
+        assert!(holds(&book("3\t@qq.com", "")));
     }
 }

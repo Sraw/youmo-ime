@@ -78,6 +78,7 @@ abstract class SetupActivityFixture {
     protected val internal get() = AppPrefs.getInstance().internal
     protected val pinyinKeyboard get() = AppPrefs.getInstance().keyboard.pinyinKeyboard
     protected val before = HostDaemon.testConnection
+    private val shownTo = SetupActivity.shownTo
     protected val controllers = mutableListOf<ActivityController<SetupActivity>>()
 
     protected fun entry(name: String) = InputMethodEntry(name, name, "", name, "zh_CN")
@@ -103,6 +104,7 @@ abstract class SetupActivityFixture {
         HostDaemon.testConnection = before
         GuideModel.configWritable = { true }
         SetupActivity.skipped = false
+        SetupActivity.shownTo = shownTo
         held = null
         pinyinKeyboard.setValue(PinyinKeyboard.Full)
         internal.guidePending.setValue(false)

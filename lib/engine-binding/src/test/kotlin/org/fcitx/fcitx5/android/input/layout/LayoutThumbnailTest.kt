@@ -20,7 +20,7 @@ class LayoutThumbnailTest {
     private fun own(id: String) = boards.getValue(id).replaceFirst("id=\"$id\"", "id=\"my-$id\" based-on=\"$id\"")
 
     @Test
-    fun aLayoutsKeysInLittleAreWhereTheEngineBuildsThem() {
+    fun aLayoutsKeysInLittleLieInTheBoxQwertysAllThere() {
         for (id in listOf("qwerty", "k18", "nine", "number", "symbols")) {
             val layout = LayoutImport.layout(own(id))!!
             val fragments = layout.parts.filterIsInstance<Include>()

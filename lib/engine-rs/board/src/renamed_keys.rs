@@ -53,7 +53,7 @@ fn renamed_swipes(slots: &SwipeSlots, renames: &Renames) -> SwipeSlots {
 
 /// A keyboard whose keys got names of their own, the user's settings copied to them once.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Copy {
+pub enum KeyCopy {
     /// 乱序17's, once the full keyboard's (`full/h`, now `luan17/h`).
     Luan17,
     /// 笔画's 3×3 by the nine key each sits on (`t9/1`, now `stroke/1`).
@@ -63,7 +63,7 @@ pub enum Copy {
     StrokeZero,
 }
 
-impl Copy {
+impl KeyCopy {
     fn mark(self) -> &'static str {
         match self {
             Self::Luan17 => "luan17",

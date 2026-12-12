@@ -470,3 +470,30 @@ fn data_that_fails_to_read_leaves_unicode_off_and_text_simplified_and_the_host_a
         host.close_host().unwrap();
     }
 }
+
+// contract: jni_door's hostSendKey and releaseHost read uniffiCloneHandle()'s value as the Arc's pointer: a UniFFI
+// whose handles are not fails here, not as a use after free
+#[test]
+fn uniffis_cloned_handle_for_a_host_is_the_arcs_pointer_with_a_count_of_its_own() {
+    let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+    let host = open_host(engine, time(0), setup(), None).unwrap().host;
+    let lowered = <RustHost as uniffi::FfiConverterArc<crate::UniFfiTag>>::lower(host.clone());
+    // SAFETY: lower's handle is from_arc's, as the Kotlin object's is
+    let cloned = unsafe { lowered.clone_arc_handle::<RustHost>() }.as_raw();
+    assert_eq!(cloned as usize as *const RustHost, Arc::as_ptr(&host));
+    assert_eq!(Arc::strong_count(&host), 3);
+    // SAFETY: the two counts taken above, given back as releaseHost and the Kotlin object's free do
+    unsafe { (Arc::from_raw(cloned as usize as *const RustHost), Arc::from_raw(lowered.as_pointer::<RustHost>())) };
+    assert_eq!(Arc::strong_count(&host), 1);
+}
+
+// 简繁 asks the engine which forms the user blocked: one it cannot ask about is held back, never typed unasked
+#[test]
+fn forms_the_engine_cannot_be_asked_about_are_withheld() {
+    let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+    engine.close_engine().unwrap();
+    let mut i = inputs(modules(false), &engine, &Arc::new(AtomicI64::new(0)), &Arc::new(Mutex::new(Text::new())));
+    let form: Text = "買".encode_utf16().collect();
+    assert!((i.withheld)(&form));
+    assert_eq!(vec![true, true], (i.withheld_of.as_mut().expect("asked at once"))(&[form.clone(), form]));
+}

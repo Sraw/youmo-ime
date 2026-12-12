@@ -27,17 +27,27 @@ export interface ClipReadHost {
   recent: (at: number) => boolean;
   // wall-clock ms
   now: () => number;
+  // when the app's 剪贴板 page last turned 记录剪贴板历史 on or got the grant there (wall-clock ms, 0 for never): what
+  // was copied before that is not taken in, though the keyboard never came up while it was off. Turned on another way
+  // (a restore, the system's settings), ClipMarks.off tells instead
+  onAt: () => number;
   // ClipMarks kept past the keyboard's process, which the system stops and starts again often
   recall: () => ClipMarks;
   note: (marks: ClipMarks) => void;
 }
 
-/** `taken`: the pasteboard's mark of the copy last taken in, which would else be taken in again, first in 最近 again;
- *  `offAt`: when the keyboard last found it not allowed (wall-clock ms), a copy from before not taken in. */
+/** `taken`: the pasteboard's mark of the copy last taken in (or left out as the switch came on), which would else be
+ *  taken in again, first in 最近 again;
+ *  `offAt`: when the keyboard last found it not allowed (wall-clock ms), a copy from before not taken in; `off`: it was
+ *  not allowed at the last look. */
 export interface ClipMarks {
   taken?: number;
   offAt: number;
+  off?: boolean;
 }
+
+/** The app's note of [ClipReadHost.onAt], in the data group's directory: the keyboard's own sandbox is not the app's. */
+export const CLIP_ON_AT = 'clip-on-at';
 
 export class ClipRead {
   private readonly host: ClipReadHost;
@@ -59,19 +69,43 @@ export class ClipRead {
     const marks = this.marks ?? host.recall();
     this.marks = marks;
     if (!host.allowed()) {
-      this.seen = copies;
-      marks.offAt = host.now();
-      host.note(marks);
+      // no copy since the last look leaves offAt as true as it was: not written at each showing. Turned on by the
+      // app's page since, it is off anew
+      if (copies !== this.seen || marks.off !== true || host.onAt() > marks.offAt) {
+        this.seen = copies;
+        marks.offAt = host.now();
+        marks.off = true;
+        host.note(marks);
+      }
       return;
     }
-    if (copies === this.seen) {
+    const justOn = marks.off === true;
+    if (justOn) {
+      marks.off = false;
+      // on since the last look, not by the app's page: when is not known, so nothing copied till now is taken in
+      if (host.onAt() <= marks.offAt) {
+        marks.offAt = host.now();
+      }
+      host.note(marks);
+    }
+    // just on, the copy seen while off is read too: its stamp noted as taken keeps the next process from taking it in
+    if (copies === this.seen && !justOn) {
       return;
     }
     this.seen = copies;
     const copied = await host.read();
     const text = copied.text;
+    // found as it comes on and of no known time, it may be from while it was off: not taken in, by the next process
+    // neither (a read that gives text always gives a stamp)
+    if (justOn && copied.at === undefined) {
+      if (copied.stamp !== undefined) {
+        marks.taken = copied.stamp;
+        host.note(marks);
+      }
+      return;
+    }
     if (text === undefined || text.trim().length === 0 || copied.stamp !== undefined && copied.stamp === marks.taken ||
-      copied.at !== undefined && copied.at <= marks.offAt) {
+      copied.at !== undefined && copied.at <= Math.max(marks.offAt, host.onAt())) {
       return;
     }
     if (copied.stamp !== undefined) {
@@ -85,4 +119,23 @@ export class ClipRead {
       host.hint(text, id, password);
     }
   }
+}
+
+// a minute of ms: how far a wall-clock time may stray past the boot or now
+const WALL_SLACK_MS = 60 * 1000;
+const YEAR_MS = 365 * 24 * 3600 * 1000;
+
+/** PasteDataProperty.timestamp as wall-clock ms: ns since boot less the time asleep (`activeNs`; the emulator's was 80 s
+ *  short of the time since boot with it), a wall-clock ms one taken as it is; undefined where it is neither. Wall-clock
+ *  only between the boot and now: about 30 minutes awake, the ns since boot come near now's ms. One up to a year past
+ *  now is from before the clock was set back, not on this clock: as ns it would be from a half minute near 30 minutes
+ *  awake. */
+export function copiedAt(timestamp: number, now: number, activeNs: number, sinceBootMs: number): number | undefined {
+  if (timestamp >= now - sinceBootMs - WALL_SLACK_MS && timestamp <= now + WALL_SLACK_MS) {
+    return timestamp;
+  }
+  if (timestamp > now && timestamp <= now + YEAR_MS) {
+    return undefined;
+  }
+  return timestamp > 0 && timestamp <= activeNs ? now - (activeNs - timestamp) / 1e6 : undefined;
 }
