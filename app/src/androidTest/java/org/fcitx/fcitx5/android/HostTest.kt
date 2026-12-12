@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.device.BigCorePin
 import org.fcitx.fcitx5.android.device.CpuFacts
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.rerank.MatrixKernel
+import org.fcitx.fcitx5.android.engine.rs.RustHostDoor
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.ConfigHome
@@ -58,6 +59,9 @@ class HostTest {
         /** Stretches pinned to the test's big core. */
         val pins = AtomicInteger()
 
+        /** Those of [pins] a key sent through the Rust host made. */
+        val keyPins = AtomicInteger()
+
         fun allowed(status: File) = status.readLines().firstOrNull { it.startsWith("Cpus_allowed_list:") }?.substringAfter(':')?.trim()
 
         /** The core [pinnedToTheLastCore] pins to; null where it could not (no native library, or a core past a mask's 64 bits). */
@@ -71,7 +75,12 @@ class HostTest {
             val possible = CpuFacts.cpuList(File("/sys/devices/system/cpu/possible").readText())
                 .fold(0L) { mask, cpu -> if (cpu < Long.SIZE_BITS) mask or (1L shl cpu) else mask }
             val counting = object : Affinity {
-                override fun set(mask: Long) = native.affinitySet(mask).also { if (mask == big && it == 0L) pins.incrementAndGet() }
+                override fun set(mask: Long) = native.affinitySet(mask).also {
+                    if (mask == big && it == 0L) {
+                        pins.incrementAndGet()
+                        if (Thread.currentThread().stackTrace.any { f -> f.methodName == "sendKey" && f.className == RustHostDoor::class.java.name }) keyPins.incrementAndGet()
+                    }
+                }
             }
             bigCore = last
             return ThisDevice.pinned(NativeMatrixKernel, BigCorePin(counting, big, possible))
@@ -192,21 +201,22 @@ class HostTest {
         fcitx.reset()
     }
 
-    // a thread left on the big cores would keep them so for whatever it runs next (engine-phrases, host-config, ...).
-    // The Rust host's keys reach the engine in native code, unpinned: what is pinned is the field's context the app
-    // tells, and the reading ahead and warming up queued after it (RustEngines.context, readAhead, warmUp)
+    // a thread left on the big cores would keep them so for whatever it runs next (engine-phrases, host-config, ...)
     @Test
     fun noThreadKeepsTheBigCoresAfterASentence(): Unit = runBlocking {
         val big = bigCore
         Assume.assumeTrue("no native library or no core to pin to", big != null)
         fcitx.setEnabledIme(arrayOf(InputMethodCatalog.PINYIN))
         pins.set(0)
+        keyPins.set(0)
         // as the service tells it: the field's text at focus, then again after the sentence's commit
         fcitx.engineContext("今天天气很好", learning = false)
         sendString("nihaoshijie")
         awaitQuiet()
         val sentence = fcitx.getCandidates(0, 1).firstOrNull()?.text
         Assert.assertNotNull("a sentence for nihaoshijie", sentence)
+        // the keys decode on the big cores as 0.7.1's Kotlin engine did, not only the context and what it queues
+        Assert.assertTrue("typing alone pinned no stretch", keyPins.get() > 0)
         fcitx.select(0)
         Assert.assertEquals(sentence, receiveFirstCommitString()?.text)
         fcitx.engineContext("今天天气很好$sentence", learning = false)

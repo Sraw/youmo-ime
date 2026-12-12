@@ -1666,9 +1666,12 @@ the default), the engine's matrix kernel and the pinning read, and the settings 
   Pinning and the kernel change speed alone, never a candidate. `BigCorePin.enabled` is off for measurements
   (`EngineEvalRunner`'s `-e pin off`).
 - Wiring: `EngineBridge` hands `Engines` `ThisDevice.kernel` (the native kernel set to the profile's, its calls
-  forwarded with the `BigCorePin` as `MatrixKernel.pin`; `MatrixKernel.JVM` and no pin without the library);
+  forwarded with the `BigCorePin` as `MatrixKernel.pin`; `MatrixKernel.JVM` and no pin without the library), which
+  `RustEngines.Parts.pin` takes: the Rust host's keys and other typing entries (`RustHostDoor.sendKey`, `type`), the
+  context, its reading ahead and warming up, ink and glide run pinned, the host's other entries not (settings and
+  modules sent may start a thread, which would inherit the mask);
   `KotlinHost` makes its `HostCore` with `autoLevel = ThisDevice.profile.autoLevel`. `HostTest` pins to the cpuset's
-  last core through `ThisDevice.kernel`'s test setter (the emulator has no big cores), checks that it did, and that no
+  last core through `ThisDevice.kernel`'s test setter (the emulator has no big cores), checks that it did, typing alone too, and that no
   thread is left off the process's cpuset after a sentence. Under Robolectric (`Build.FINGERPRINT` `robolectric`)
   the profile is `ThisDevice.TEST_FACTS`'s, MEDIUM, never the build machine's `/sys`.
 

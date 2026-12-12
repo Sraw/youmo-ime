@@ -356,6 +356,9 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         if (more) warmUp() else if (im != null) warmed += im
     }
 
+    /** [block] where [Parts.pin] puts the doors that may run the model: the Rust host's typing entries ([RustHostDoor.type]). */
+    internal fun <T> pinned(block: () -> T): T = parts.pin.run(block)
+
     override fun onEvent(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?): Snapshot {
         val p = payload?.let(::rsAction)
         val s = door { parts.pin.run { jniDoor?.onEvent(time(), im, event, arg, learning, p) ?: rust.onEvent(time(), im, event, arg, learning, p) } }
