@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.device.CorePin
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.Near
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
@@ -112,6 +113,45 @@ class RustHostDoorTest {
         assertThrows(EngineException.Closed::class.java) { doors[1].sendKey('a'.code, 0, up = false, virtual = false, timestamp = -1) }
         engines.close()
         viaJni.close()
+    }
+
+    @Test
+    fun keysAndPicksRunWithinThePinAndTheHostsOtherEntriesDoNot() {
+        var depth = 0
+        var runs = 0
+        val pin = object : CorePin {
+            override fun <T> run(block: () -> T): T {
+                depth++
+                runs++
+                try {
+                    return block()
+                } finally {
+                    depth--
+                }
+            }
+        }
+        for (jni in listOf(false, true)) {
+            val pinned = RustEngines(RustEngines.Parts(open = files::open, clock = clock, background = false, jni = jni, pin = pin))
+            val door = open(pinned)
+            door.enter { setCurrentInputMethod(it, InputMethodCatalog.PINYIN) }
+            assertEquals("jni $jni: opening and choosing pinned", 0, runs)
+            "nihao".forEach { c ->
+                val before = runs
+                door.sendKey(c.code, 0, up = false, virtual = false, timestamp = -1)
+                assertTrue("jni $jni: $c unpinned", runs > before)
+            }
+            val asked = runs
+            assertTrue(door.candidates(0, 5).isNotEmpty())
+            assertEquals("jni $jni: a question pinned", asked, runs)
+            val o = door.type { select(it, 0, "") }
+            assertTrue("jni $jni: the pick unpinned", runs > asked)
+            assertTrue(o.toString(), o.told.any { (it as? HostTold.Event)?.event is HostEvent.Commit })
+            assertEquals(0, depth)
+            door.close()
+            pinned.close()
+            runs = 0
+        }
+        engines.close()
     }
 
     @Test
