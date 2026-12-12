@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackManifest
 import org.fcitx.fcitx5.android.pack.PackStatus
+import org.fcitx.fcitx5.android.pack.manifest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
@@ -60,6 +61,19 @@ class VoiceModelsOutdatedTest {
                 new to missing, null to missing, null to missing,
             ),
         )
+    }
+
+    // the Rust shelf makes a new status object each read: taken for an import between the reads, the loop never ended
+    @Test
+    fun aNewStatusOfTheSamePackEachReadIsOneMoment() {
+        var reads = 0
+        val got = onePack({
+            check(++reads < 10) { "still reading" }
+            PackStatus.Ready(PackManifest(PackKind.VOICE, 4, 1, listOf(PackManifest.Entry("asr/model.ort", 1, "ab"))))
+        }) { old }
+        assertEquals(old, got.first)
+        assertEquals(4, got.second.manifest?.version)
+        assertEquals(2, reads)
     }
 
     @Test
