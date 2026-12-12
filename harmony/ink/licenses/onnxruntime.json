@@ -1,7 +1,7 @@
 {
     "uniqueId": "microsoft/onnxruntime",
     "artifactVersion": "1.30.0",
-    "description": "runs the handwriting models: built from its source with only their operators and harmony/ink/ort/ohos.patch, in libyoumo_ink.so; the entries onnxruntime-* are what it has built in",
+    "description": "runs the handwriting models: built from its source with only their operators (and the voice models') and harmony/ort/ohos.patch, in libyoumo_ink.so; the entries onnxruntime-* are what it has built in",
     "name": "microsoft/onnxruntime",
     "website": "https://github.com/microsoft/onnxruntime/blob/v1.30.0/LICENSE",
     "tag": "native",
