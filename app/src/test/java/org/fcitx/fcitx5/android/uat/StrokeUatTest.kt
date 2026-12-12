@@ -117,6 +117,8 @@ class StrokeUatTest {
         h.api.calls.clear()
         val k = h.key("q")
         h.touch(k, h.at(k), h.at(k, 15f, 0f, 16), h.at(k, 30f, 0f, 16), h.at(k, 5f, 0f, 16))
+        // quick and short: read once no letter came down after it
+        h.advance(200)
         assertEquals(downs().toString(), 1, strokesSent().size)
         assertEquals(downs().toString(), 1, downs().size)
         typed("hao")
@@ -235,6 +237,8 @@ class StrokeUatTest {
             typed("hao")
             h.api.calls.clear()
             drawDp(key(), 22f, 0f)
+            // quick and short: read once no letter came down after it
+            h.advance(200)
             assertEquals("$nine ${downs()}", listOf(true), downs().map { stroke('h') in it })
             prefs.set(lift, StrokeLift.Low)
             typed("hao")
@@ -244,6 +248,46 @@ class StrokeUatTest {
             prefs.set(lift, StrokeLift.Medium)
             close()
         }
+    }
+
+    // 好不好用 typed fast on the nine keys: the finger on 2 slides toward 8 before it lifts, 8 comes down soon after
+    @Test
+    @Uat("T9-101")
+    fun aFastTapOnTheNineKeysDriftingTowardTheNextKeyIsStillATap() {
+        prefs.set(AppPrefs.getInstance().keyboard.strokeLift, StrokeLift.Low)
+        harness(KeyboardHarness.PINYIN, keyboards = KeyboardHarness.NINE_KEYS)
+        val two = tapped { h.nineKey("2") }
+        val eight = tapped { h.nineKey("8") }
+        val dp = h.service.resources.displayMetrics.density
+        // past 低's 28dp and 0.45 of the key's height, short of 0.75 of it
+        val drift = 0.6f * h.box(h.nineKey("2")).height() / dp
+        assertTrue("$drift", drift > 28f)
+        for (gap in listOf(10L, 40L, 120L)) {
+            typed("hao")
+            h.api.calls.clear()
+            drawDp(h.nineKey("2"), 0f, drift, steps = 6, ms = 16)
+            h.advance(gap)
+            val k = h.nineKey("8")
+            h.touch(k, h.at(k), h.at(k, 0f, 0f, 60))
+            h.advance(300)
+            assertEquals("$drift dp, 8 down $gap ms after", two + eight, downs())
+        }
+        // nothing after it: the same stroke is read once its wait is over
+        typed("hao")
+        h.api.calls.clear()
+        drawDp(h.nineKey("2"), 0f, drift, steps = 6, ms = 16)
+        assertEquals(emptyList<String>(), strokesSent())
+        h.advance(200)
+        assertEquals(downs().toString(), listOf(true), downs().map { stroke('s') in it })
+        // drawn at a stroke's pace it is one at its lift, and the next key after it as fast is typed too
+        typed("hao")
+        h.api.calls.clear()
+        drawDp(h.nineKey("2"), 0f, drift, steps = 12, ms = 25)
+        assertEquals(downs().toString(), listOf(true), downs().map { stroke('s') in it })
+        h.advance(30)
+        val k = h.nineKey("8")
+        h.touch(k, h.at(k), h.at(k, 0f, 0f, 60))
+        assertEquals(eight, downs().drop(1))
     }
 
     @Test
@@ -267,10 +311,14 @@ class StrokeUatTest {
         class Row(val why: String, val strokes: String, val drawn: () -> Unit)
         assertRows(
             listOf(
+                // each quick and short, read after its wait: the next down on a letter sooner would make it a tap
                 Row("short, from any row: 竖 from the bottom row 26dp down, a short 点, a 横 26dp across", "snh") {
                     drawDp(h.key("x"), 0f, 26f)
+                    h.advance(200)
                     drawDp(h.key("e"), 19f, 19f)
+                    h.advance(200)
                     drawDp(h.key("a"), 26f, 0f)
+                    h.advance(200)
                 },
                 Row("long: 横 across the top row, 竖 down two rows, 撇 down to the left, 点 down to the right, 折 right then down", "hspnz") {
                     draw(h.key("w"), across = 3f, down = 0f)

@@ -118,15 +118,20 @@ class GlideTouch(private val downKeys: Float = GlideGesture.DOWN) {
 
     /** The glide's if it glides; a stroke not past its lift distance is the first finger's tap (two thumbs typing fast). */
     fun otherDown(): Route {
-        if (gliding && lift > 0f && far < lift) {
-            val letter = onLetterDown
-            reset()
-            return if (letter) Route.TAP_KEY else Route.KEYS
-        }
-        if (gliding) return Route.GLIDE
-        reset()
-        return Route.KEYS
+        if (gliding && far >= lift) return Route.GLIDE
+        return tapped()
     }
+
+    /** A stroke its key's tap after all, none in a split keyboard's gap. */
+    fun tapped(): Route {
+        val tapped = gliding && onLetterDown
+        reset()
+        return if (tapped) Route.TAP_KEY else Route.KEYS
+    }
+
+    /** A drawn stroke quick and short enough, were it to end at [x], [y] now, to be a tap that drifted: what comes next tells. */
+    fun quick(x: Float, y: Float, time: Long): Boolean =
+        lift > 0f && gesture?.gliding == true && time - t0 < QUICK_MS && maxOf(far, hypot(x - x0, y - y0)) < QUICK_KEYS * keyHeight
 
     /** A move's history, kept while a glide may come. */
     fun add(x: Float, y: Float) {
@@ -222,6 +227,11 @@ class GlideTouch(private val downKeys: Float = GlideGesture.DOWN) {
         const val NO_POINTER = -1
         private val NO_WAYS = { KeySwipe.Ways.None }
         private const val INITIAL_POINTS = 256
+
+        // a stroke lifted sooner (ms from its down) and shorter (in key heights) may be a fast tap that drifted toward
+        // the next key: 25–30dp on a nine-key row of ~65dp
+        private const val QUICK_MS = 200L
+        private const val QUICK_KEYS = 0.75f
 
         /** Rows of the height the decoder's radii are for, whatever the keys' shape (wide and short in landscape). */
         fun unitY(keyHeight: Float) = keyHeight / GlideLayout.ROW_HEIGHT

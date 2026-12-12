@@ -15,7 +15,7 @@ import subprocess
 
 EV_SYN, EV_KEY, EV_ABS = 0, 1, 3
 BTN_TOUCH = 330
-ABS_MT_SLOT, ABS_MT_POSITION_X, ABS_MT_POSITION_Y, ABS_MT_TRACKING_ID = 47, 53, 54, 57
+ABS_MT_SLOT, ABS_MT_POSITION_X, ABS_MT_POSITION_Y, ABS_MT_TRACKING_ID, ABS_MT_PRESSURE = 47, 53, 54, 57, 58
 NO_ID = 4294967295  # -1 as sendevent takes it: the slot's finger lifted
 
 
@@ -62,6 +62,8 @@ def script(ops, dev, size):
             ev(EV_ABS, ABS_MT_POSITION_X, x * 32767 // (w - 1))
             ev(EV_ABS, ABS_MT_POSITION_Y, y * 32767 // (h - 1))
             if kind == "d":
+                # the android-36 emulator drops a contact with no pressure
+                ev(EV_ABS, ABS_MT_PRESSURE, 50)
                 if not down:
                     ev(EV_KEY, BTN_TOUCH, 1)
                 down.add(slot)

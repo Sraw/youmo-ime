@@ -9,8 +9,9 @@ import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 /**
  * Glide typing on a keyboard's letters ([GlideGesture]): while it glides the keys have none of the touch,
  * cancelled as it starts. Where [Port.strokes] says so the touch is a stroke (笔画筛选) instead, started far
- * sooner; lifted short of [Port.strokeLift] it was a tap ([Port.tapKey]). Where [Port.writes] says so, a touch down in the
- * letter area ([Port.writingArea]) is ink written there, before any glide or stroke filter.
+ * sooner; lifted short of [Port.strokeLift] it was a tap ([Port.tapKey]); lifted quick and short it waits a moment, a tap
+ * if a letter goes down meanwhile ([wakeAt]). Where [Port.writes] says so, a touch down in the letter area
+ * ([Port.writingArea]) is ink written there, before any glide or stroke filter.
  *
  * With a [trace] each touch down on a letter is logged ([Port.log]) for the stroke threshold. Its keys are
  * [P], placed by [Port.place].
@@ -135,6 +136,31 @@ class GlideInputTouch<P>(
 
     private var tracedPointer = -1
 
+    // the lift being dispatched is a quick short stroke's
+    private var quick = false
+
+    // a quick short stroke waiting: sent unless a letter goes down before [wakeAt], which makes it the tap at its down
+    private var held: FloatArray? = null
+    private var heldX = 0f
+    private var heldY = 0f
+
+    /** Uptime ms to call [wake] at; [KeyHoldClock.NEVER] for none. */
+    var wakeAt = KeyHoldClock.NEVER
+        private set
+
+    /** A stroke held past its wait is sent. */
+    fun wake(now: Long) {
+        val drawn = held ?: return
+        if (now < wakeAt) return
+        unhold()
+        port.stroked(drawn)
+    }
+
+    private fun unhold() {
+        held = null
+        wakeAt = KeyHoldClock.NEVER
+    }
+
     /** The trail's places, [count] of them. */
     val points: FloatArray get() = touch.points
     val count: Int get() = touch.count
@@ -147,6 +173,7 @@ class GlideInputTouch<P>(
     fun dispatch(event: Event): Out {
         val action = event.action
         val last = action == Action.UP || action == Action.CANCEL
+        settle(event)
         if (action == Action.POINTER_DOWN && writesAgain()) return downAgain(event)
         if (swallowed(event, last)) return Out.TAKEN
         val i = event.index
@@ -160,7 +187,7 @@ class GlideInputTouch<P>(
         }
         routed(route, event.time)
         // a stroke written is the pad's, not a path read
-        touch.takeGlided()?.let { if (inking == null) send(it) }
+        touch.takeGlided()?.let { if (inking == null) send(it, event.time) }
         if (last) traceUp(event)
         if (keys(route, action)) {
             // a stroke may start where no key takes the down (the split gap): kept all the same, else its moves never
@@ -168,6 +195,22 @@ class GlideInputTouch<P>(
             return if (action == Action.DOWN && touch.pointer != GlideTouch.NO_POINTER) Out.KEYS_KEPT else Out.KEYS
         }
         return if (route == GlideTouch.Route.CANCEL_KEYS) Out.CANCEL_KEYS else Out.REDRAW
+    }
+
+    // what comes after a held stroke: a letter down in time makes it its key's tap, anything else sends it
+    private fun settle(event: Event) {
+        val drawn = held ?: return
+        val soon = event.time < wakeAt
+        if (soon && event.action == Action.OTHER) return
+        unhold()
+        if (soon && event.action == Action.DOWN && onKey(event.x(0), event.y(0))) port.tapKey(heldX, heldY) else port.stroked(drawn)
+    }
+
+    // a letter, or a key a stroke starts on (九键's 1)
+    private fun onKey(ex: Float, ey: Float): Boolean {
+        val x = ex.toInt()
+        val y = ey.toInt()
+        return port.letters().any { (_, v) -> bounds(v).contains(x, y) } || port.strokeKeys().any { bounds(it).contains(x, y) }
     }
 
     // a stroke short of its lift as another finger lands: the first's tap made, that finger the keys'
@@ -250,7 +293,12 @@ class GlideInputTouch<P>(
     // written on with a key held (a thumb on space or ⌫), a finger down on the letters is a stroke all the
     // same, the held key let go of
     private fun pointerDown(event: Event): GlideTouch.Route {
-        if (touch.gliding || inking == null || !port.writes) return touch.otherDown()
+        if (touch.gliding || inking == null || !port.writes) {
+            // two thumbs typing fast: the first finger's drift no stroke
+            val first = event.indexOf(touch.pointer)
+            if (stroking && first >= 0 && touch.quick(event.x(first), event.y(first), event.time)) return touch.tapped()
+            return touch.otherDown()
+        }
         val i = event.index
         val x = event.x(i)
         val y = event.y(i)
@@ -309,12 +357,15 @@ class GlideInputTouch<P>(
     }
 
     private fun pointerUp(event: Event, i: Int): GlideTouch.Route {
+        quick = false
         if (event.id(i) != touch.pointer) return touch.pointerUp(event.id(i), event.x(i), event.y(i))
         return lifted(event, i, cancelled = false) { touch.pointerUp(event.id(i), event.x(i), event.y(i)) }
     }
 
-    private fun up(event: Event, i: Int, cancelled: Boolean): GlideTouch.Route =
-        lifted(event, i, cancelled) { touch.up(event.x(i), event.y(i), cancelled = cancelled) }
+    private fun up(event: Event, i: Int, cancelled: Boolean): GlideTouch.Route {
+        quick = !cancelled && stroking && touch.quick(event.x(i), event.y(i), event.time)
+        return lifted(event, i, cancelled) { touch.up(event.x(i), event.y(i), cancelled = cancelled) }
+    }
 
     fun inGap(x: Float, y: Float): Boolean {
         val keys = port.letters()
@@ -341,7 +392,7 @@ class GlideInputTouch<P>(
         return route
     }
 
-    private fun send(path: FloatArray) {
+    private fun send(path: FloatArray, time: Long) {
         val keys = port.letters()
         if (keys.isEmpty()) return
         bounds(keys.first().second)
@@ -352,6 +403,13 @@ class GlideInputTouch<P>(
         if (stroking) {
             val drawn = FloatArray(path.size) { if (it % 2 == 0) path[it] else path[it] * unitY / unitX }
             trace?.read(StrokeShape.classify(drawn))
+            if (quick) {
+                held = drawn
+                heldX = downX
+                heldY = downY
+                wakeAt = time + HOLD_MS
+                return
+            }
             return port.stroked(drawn)
         }
         // every key a letter has: the split keyboard's G and V are on both halves
@@ -374,5 +432,11 @@ class GlideInputTouch<P>(
     private fun bounds(key: P): Box {
         port.place(key, box)
         return box
+    }
+
+    private companion object {
+        // how long a quick short stroke waits after its lift: fast typing's next key comes down within ~40ms, a stroke
+        // drawn on purpose is looked at first
+        const val HOLD_MS = 150L
     }
 }

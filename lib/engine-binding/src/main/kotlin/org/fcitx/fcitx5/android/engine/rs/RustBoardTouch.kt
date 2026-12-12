@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch
 import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch.Out
+import org.fcitx.fcitx5.android.input.keyboard.KeyHoldClock
 import org.fcitx.fcitx5.android.input.keyboard.StrokeTapTrace
 
 /**
@@ -155,6 +156,16 @@ class RustBoardTouch<P>(
         return 1
     }
 
+    /** Uptime ms to call [wake] at, as the last dispatch left it; [KeyHoldClock.NEVER] for none. */
+    val wakeAt: Long get() = if (handle == 0L || !ready()) KeyHoldClock.NEVER else wakeAt(handle)
+
+    /** A stroke held past its wait is sent. */
+    fun wake(now: Long) {
+        if (handle == 0L || !ready()) return
+        val n = wake(handle, now)
+        if (n > 0) act(n, now)
+    }
+
     /** Logged after the touches traced: a stroke taken back is a misread. */
     fun backspaced(time: Long) {
         trace?.let { port.log(it.backspace(time)) }
@@ -217,6 +228,8 @@ class RustBoardTouch<P>(
     @Suppress("LongParameterList")
     private external fun dispatch(handle: Long, action: Int, index: Int, time: Long, pointers: Int, history: Int, floats: FloatArray): Int
     private external fun acts(handle: Long, into: FloatArray): Int
+    private external fun wakeAt(handle: Long): Long
+    private external fun wake(handle: Long, now: Long): Int
     private external fun points(handle: Long, into: FloatArray): Int
     private external fun inGap(handle: Long, x: Float, y: Float): Boolean
 

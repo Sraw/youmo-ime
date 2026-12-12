@@ -265,6 +265,63 @@ def t969(d):
     return f"横：「{heng}」；点：「{dian}」；上滑：「{up}」；94 1 26：「{sep}」"
 
 
+def fast_touch(d, steps):
+    """steps: ("d"|"m"|"u", x, y) of one finger in screen pixels, each event frame written straight into the
+    emulator's touchscreen by a cat of its own, ~20 ms apart: sendevent, a process an event, is far slower"""
+    import os
+    import struct
+    import tempfile
+    from mt_taps import screen, touchscreen
+    dev, (w, h) = touchscreen(d.serial), screen(d.serial)
+
+    def ev(t, c, v):
+        return struct.pack("<qqHHi", 0, 0, t, c, v)
+
+    def frame(kind, x, y):
+        at = ev(3, 53, x * 32767 // (w - 1)) + ev(3, 54, y * 32767 // (h - 1))
+        if kind == "d":
+            # the android-36 emulator drops a contact with no pressure
+            return ev(3, 47, 0) + ev(3, 57, 9) + at + ev(3, 58, 50) + ev(1, 330, 1) + ev(0, 0, 0)
+        if kind == "m":
+            return at + ev(0, 0, 0)
+        return ev(3, 57, -1) + ev(1, 330, 0) + ev(0, 0, 0)
+    tmp = tempfile.mkdtemp()
+    for i, st in enumerate(steps):
+        with open(os.path.join(tmp, f"f{i}"), "wb") as f:
+            f.write(frame(*st))
+    d.adb("shell", "rm -rf /data/local/tmp/uat-touch")
+    d.adb("push", tmp + "/.", "/data/local/tmp/uat-touch/", check=True)
+    d.sh("cd /data/local/tmp/uat-touch; " + "; ".join(f"cat f{i} > {dev}" for i in range(len(steps))))
+
+
+@case("T9-101", base="B0-九键", mutates=True)
+def t9101(d):
+    home(d, "通用输入")
+    choose(d, "在键上划", "笔画筛选")
+    d.open_page("text")
+    d.clear()
+    t9(d, "426")
+    k = d.keys(refresh=True)
+    two, five, eight = k["abc"], k["jkl"], k["tuv"]
+    # 0.6 of a row down toward 8, past 中's 24dp, short of 0.75 of a key's height: ~140 ms of frames
+    drift = int(0.6 * (five[1] - two[1]))
+    slide = [("d", *two)] + [("m", two[0], two[1] + drift * i // 6) for i in range(1, 7)] + [("u", two[0], two[1] + drift)]
+    # 8 down one frame (~20 ms) after the lift
+    fast_touch(d, slide + [("d", *eight), ("m", *eight), ("m", *eight), ("u", *eight)])
+    time.sleep(0.8)
+    tapped = d.preedit()
+    d.clear()
+    t9(d, "426")
+    fast_touch(d, slide)
+    time.sleep(0.8)
+    stroked = d.preedit()
+    d.clear()
+    letters = tapped.replace(" ", "").replace("'", "")
+    check("丨" not in tapped and len(letters) == 5, f"426 后在 2 上往下滑 {drift}px、紧接着点 8，编码行「{tapped}」，不是五个键的拼音")
+    check(stroked.endswith("丨"), f"426 后在 2 上往下滑 {drift}px 后不再按键，编码行「{stroked}」，末尾不是一笔竖")
+    return f"接着点 8：「{tapped}」；不点：「{stroked}」"
+
+
 @case("T9-70", base="B0-九键", mutates="learn", visual=True, platforms="android,ios,harmony")
 def t970(d):
     return script("06-pinyin").latin_mix(d, t9, "9633474663", "474663", "96636546842678244326")

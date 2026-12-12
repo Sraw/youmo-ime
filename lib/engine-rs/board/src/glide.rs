@@ -21,6 +21,11 @@ pub const DOWN: f32 = 1.6;
 /// The nine keys': as tall as the next row is far, a digit key's swipe shorter still.
 pub const NINE_KEYS_DOWN: f32 = 0.8;
 
+/// A stroke lifted sooner than this (ms from its down) and shorter (in key heights) may be a fast tap that drifted
+/// toward the next key: 25–30dp on a nine-key row of ~65dp.
+const QUICK_MS: i64 = 200;
+const QUICK_KEYS: f32 = 0.75;
+
 /// The keys a touch comes down on and when it starts to glide.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct GlideKeys {
@@ -275,9 +280,23 @@ impl GlideTouch {
         if self.gliding() && self.far >= self.lift {
             return Route::Glide;
         }
+        self.tapped()
+    }
+
+    /// A stroke its key's tap after all, none in a split keyboard's gap.
+    pub fn tapped(&mut self) -> Route {
         let tapped = self.gliding() && self.on_letter_down;
         self.reset();
         if tapped { Route::TapKey } else { Route::Keys }
+    }
+
+    /// A drawn stroke quick and short enough, were it to end at `x`, `y` now, to be a tap that drifted: what comes next
+    /// tells.
+    pub fn quick(&self, x: f32, y: f32, time: i64) -> bool {
+        self.lift > 0.0
+            && self.gesture.gliding()
+            && time - self.t0 < QUICK_MS
+            && self.far.max(distance(x - self.x0, y - self.y0)) < QUICK_KEYS * self.keys.height
     }
 
     /// A move's history, kept while a glide may come.

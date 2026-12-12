@@ -145,17 +145,55 @@ class GlideInputTouchTest {
         val t = touch(port)
         t.dispatch(ev(Action.DOWN, 0, 50f, 20f))
         assertEquals(Out.CANCEL_KEYS, t.dispatch(ev(Action.MOVE, 30, 50f, 60f)))
-        assertEquals(Out.REDRAW, t.dispatch(ev(Action.UP, 50, 50f, 120f)))
+        // drawn at a stroke's pace, read at its lift
+        assertEquals(Out.REDRAW, t.dispatch(ev(Action.UP, 250, 50f, 120f)))
         val drawn = port.strokesDrawn.single()
         // 100 pixels down is a key width, not 100 / unitY rows
         assertEquals(1f, drawn[drawn.size - 1] - drawn[1], 1e-5f)
         assertTrue(port.glides.isEmpty())
         // lifted short of its 48 pixels: the key it came down on tapped, where it came down
-        t.dispatch(ev(Action.DOWN, 100, 150f, 70f))
-        assertEquals(Out.CANCEL_KEYS, t.dispatch(ev(Action.MOVE, 130, 180f, 70f)))
-        assertEquals(Out.REDRAW, t.dispatch(ev(Action.UP, 140, 190f, 70f)))
+        t.dispatch(ev(Action.DOWN, 300, 150f, 70f))
+        assertEquals(Out.CANCEL_KEYS, t.dispatch(ev(Action.MOVE, 330, 180f, 70f)))
+        assertEquals(Out.REDRAW, t.dispatch(ev(Action.UP, 340, 190f, 70f)))
         assertEquals(listOf(150f to 70f), port.taps)
         assertEquals(1, port.strokesDrawn.size)
+    }
+
+    // a fast tap drifting toward the next key: quick and short, it waits; the next letter down in time makes it a tap
+    @Test
+    fun aQuickShortStrokeWaitsForWhatComesNext() {
+        val port = FakePort().apply { strokes = true }
+        val t = touch(port)
+        fun quickStroke(at: Long) {
+            t.dispatch(ev(Action.DOWN, at, 50f, 20f))
+            t.dispatch(ev(Action.MOVE, at + 40, 50f, 60f))
+            t.dispatch(ev(Action.UP, at + 90, 50f, 110f))
+        }
+        quickStroke(0)
+        assertTrue(port.strokesDrawn.isEmpty())
+        assertEquals(240L, t.wakeAt)
+        assertEquals(Out.KEYS_KEPT, t.dispatch(ev(Action.DOWN, 130, 150f, 70f)))
+        assertEquals(listOf(50f to 20f), port.taps)
+        assertEquals(KeyHoldClock.NEVER, t.wakeAt)
+        t.dispatch(ev(Action.UP, 190, 150f, 70f))
+        // nothing after it: sent at its wake, not before
+        quickStroke(1000)
+        t.wake(1239)
+        assertTrue(port.strokesDrawn.isEmpty())
+        t.wake(1240)
+        assertEquals(1, port.strokesDrawn.size)
+        // a down off the letters in time sends it first
+        quickStroke(2000)
+        t.dispatch(ev(Action.DOWN, 2120, 350f, 200f))
+        assertEquals(2, port.strokesDrawn.size)
+        t.dispatch(ev(Action.UP, 2180, 350f, 200f))
+        // two thumbs: another finger down while the quick short one is still down makes it a tap, that finger the keys'
+        t.dispatch(ev(Action.DOWN, 3000, 50f, 20f))
+        t.dispatch(ev(Action.MOVE, 3040, 50f, 110f))
+        val both = listOf(Pointer(0, 50f, 110f), Pointer(1, 150f, 70f))
+        assertEquals(Out.KEYS, t.dispatch(Ev(Action.POINTER_DOWN, 3060, both, index = 1)))
+        assertEquals(listOf(50f to 20f, 50f to 20f), port.taps)
+        assertEquals(2, port.strokesDrawn.size)
     }
 
     @Test
