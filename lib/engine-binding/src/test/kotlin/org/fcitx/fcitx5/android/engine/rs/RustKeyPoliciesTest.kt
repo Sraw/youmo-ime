@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.input.editing.AutoPairs
 import org.fcitx.fcitx5.android.input.editing.EditorTraits
 import org.fcitx.fcitx5.android.input.editing.NumberKind
 import org.fcitx.fcitx5.android.input.keyboard.AddressKeys
@@ -83,6 +84,9 @@ class RustKeyPoliciesTest {
                 assertEquals(key, kotlin to asked.toList(), RustKeyRules.typesAsIs(key, on(0)) { asked += it; on(1) } to asked.drop(asked.size / 2))
             }
             for (a in IMS) for (b in IMS) assertEquals(ShiftSeparator.on(a, b, on(0)), RustKeyRules.shiftSeparates(a, b, on(0)))
+        }
+        for (text in listOf("“”", "()", "\"\"", "＂＂", "（）", "(", "”“", "“你”", "ab", "\uD83D\uDE00", "", "a")) {
+            assertEquals(text, AutoPairs.typesAsKey(text) to AutoPairs.isPair(text), RustKeyRules.typesAsKey(text) to RustKeyRules.isPair(text))
         }
     }
 

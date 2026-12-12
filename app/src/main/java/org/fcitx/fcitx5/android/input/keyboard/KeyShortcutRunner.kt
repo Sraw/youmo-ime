@@ -58,8 +58,9 @@ class KeyShortcutRunner(
             service.say(service.getString(said.text), undo?.let { UndoChip.Undo(it) })
         }
 
+        // a bracket or a whole pair goes in as the symbol panel's does
         override fun commit(text: String) {
-            service.commitOverEngine(text)
+            service.commitOverEngine(text, typed = true)
         }
 
         override fun quiet(on: Boolean) = service.quiet(on)

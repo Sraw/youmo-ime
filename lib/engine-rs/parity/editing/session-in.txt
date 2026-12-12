@@ -7498,3 +7498,38 @@ from 4 5
 code -1
 put =。\uD83D\uDE00aabb -1
 put =中文 -1
+new = 0 1
+report
+type =“”
+report
+put =好 -1
+type =”
+report
+new = 0 1
+report
+type =（）
+report
+pback
+back 1 0
+new =词 0 1
+report
+type =《》
+report
+new =hi 2 1
+report
+type =""
+report
+new = 0 1
+report
+type ="
+report
+type =""
+report
+type ="
+type ="
+report
+new =abc 3 1
+sel 0 3
+type =()
+report
+type =(好)

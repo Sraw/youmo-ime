@@ -1,7 +1,7 @@
 //! 括号和引号成对输入 on HarmonyOS: `board`'s pairs, under the rules at the top of `editing`. A pair goes in with the cursor
 //! after it, and the cursor steps into it once the field shows it. And what the keyboard asks of the field for a key.
 use super::{Editing, FieldEdit, READ_LATE_MS, Read, edit};
-use youmo_board::auto_pairs::{closer_of, opener_of, quote_closer};
+use youmo_board::auto_pairs::{closer_of, is_pair, opener_of, quote_closer};
 
 /// A pair put in, the cursor not in it yet.
 #[derive(Clone, Copy, Debug)]
@@ -28,16 +28,17 @@ fn units(text: &str) -> Vec<u16> {
 }
 
 impl Editing {
-    // whether [text] opens a pair, or closes the one the cursor is in
+    // whether [text] opens a pair (or is a whole one), or closes the one the cursor is in
     fn pairs(&self, text: &str) -> bool {
         let text = units(text);
         let Some(&first) = text.first() else { return false };
-        (text.len() == 1 && closer_of(first).is_some()) || self.closes(&text)
+        (text.len() == 1 && closer_of(first).is_some()) || is_pair(&text) || self.closes(&text)
     }
 
+    // a whole pair never closes: `""` inside `"|"` nests, as `board` types it
     fn closes(&self, text: &[u16]) -> bool {
         let top = self.session.pairs.top();
-        top.is_some() && (Some(text[0]) == top || (text.len() == 1 && quote_closer(text[0]) == top))
+        !is_pair(text) && top.is_some() && (Some(text[0]) == top || (text.len() == 1 && quote_closer(text[0]) == top))
     }
 
     // the end of [commit] that may open or close a pair, empty for none: the mark a mark's key [key] typed, after a

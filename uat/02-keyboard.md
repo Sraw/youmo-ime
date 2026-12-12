@@ -179,6 +179,18 @@
 - **JVM**：`PairsUatTest.backspaceRightAfterDeletesThePair`（退格后框里为空）；设备上不跑。
 - **iOS**：见 KB-26 的 testPairs。
 
+### KB-348 [P1] 上滑、下滑设成一对符号，光标停在中间
+- **前提**：B0-设置，**按键 → 按键字符和快捷键 → 全键盘**：q 的下滑设成文字 `“”`，w 的下滑设成文字 `《`；回测试页点「普通文本」框。
+- **操作**：下滑 q；点 ⌫；下滑 w。再到「密码」框、「电话」框各下滑 q。最后到设置 **按键** 里关掉 **括号成对**，回「普通文本」框清空后下滑 q。
+- **预期**：下滑 q 后框里是「“”」，光标在两个中间；⌫ 把两个一起删掉，框空了；下滑 w 后是「《》」，光标在中间（和符号面板点「《」一样，PAN-30）。「密码」框、「电话」框里是「“”」，光标在最后。**括号成对** 关掉后也是光标在最后。
+- **JVM**：`TypedPairsUatTest.aSwipesPairLeavesTheCursorBetween`（「“|”」、⌫ 后空、「《|》」，密码框、电话框、只收按键的框和关掉时「“”|」）；ime-core `AutoPairsTest.aWholePairTypedGoesInWithTheCursorBetween`；Rust `youmo-board` 的 auto_pairs 测试和编辑 parity 语料，鸿蒙 `pairs_tests::a_whole_pair_goes_in_with_the_cursor_between`；设备上做一次 q 的下滑（经设置页真的设好，看光标）。
+
+### KB-349 [P1] 长按列表里的一对符号，选它或滑到它，光标停在中间
+- **前提**：B0-设置，**按键 → 按键字符和快捷键 → 全键盘**：k 的长按添加 `（）` 并设为首选，l 的长按添加 `【】`；回测试页点「普通文本」框。
+- **操作**：上滑 k（打出首选）；长按 l 选 `【】`。再到「密码」框上滑 k。
+- **预期**：上滑 k 后框里是「（）」，光标在中间；再长按 l 选 `【】` 后是「（【】）」，光标在「【」和「】」中间。「密码」框里是「（）」，光标在最后。
+- **JVM**：`TypedPairsUatTest.aLongPressListsPairLeavesTheCursorBetween`（「（|）」、「（【|】）」，密码框「（）|」）；设备上不跑。
+
 ### KB-30 [P1] 按键时弹出放大的字符
 - **前提**：B0。
 - **操作**：按住 a 键不松手，看手指上方。

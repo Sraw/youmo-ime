@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.input.editing.AutoPairs
 import org.fcitx.fcitx5.android.input.editing.EditorTraits
 import org.fcitx.fcitx5.android.input.keyboard.AddressKeys
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
@@ -160,9 +161,16 @@ object RustKeyRules {
     fun addressKeys(traits: EditorTraits): AddressKeys =
         KeyPolicyDoor.ask(ADDRESS) { flag(traits.isUri).flag(traits.isEmail) }?.let { AddressKeys.entries[it.number()] } ?: AddressKeys.NONE
 
+    /** [AutoPairs.typesAsKey]: one character or a whole pair, which a key's text pairs as. */
+    fun typesAsKey(text: String): Boolean = KeyPolicyDoor.ask(PAIRING) { text(text) }?.flag() == true
+
+    /** [AutoPairs.isPair]. */
+    fun isPair(text: String): Boolean = KeyPolicyDoor.ask(PAIRING) { text(text) }?.let { it.flag(); it.flag() } == true
+
     private const val RESOLVE = 14
     private const val TYPES_AS_IS = 15
     private const val SHIFT_SEPARATES = 16
     private const val SEMICOLON = 17
     private const val ADDRESS = 18
+    private const val PAIRING = 19
 }

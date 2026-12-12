@@ -254,13 +254,68 @@ class AutoPairsTest {
         t.editor.setSelection(0, 3)
         t.session.selection.resetTo(0, 3)
         assertFalse(t.pairs.type("("))
+        assertFalse(t.pairs.type("()"))
         val c = Typing("")
         c.session.setComposingText(FormattedText(arrayOf("ni"), intArrayOf(0), -1))
         c.session.composing.update(0, 2)
         assertFalse(c.pairs.type("("))
-        // more than one character opens no pair, and with none open steps over nothing: the caller's
-        assertFalse(Typing("").pairs.type("()"))
+        assertFalse(c.pairs.type("()"))
+        // a longer text opens no pair, and with none open steps over nothing: the caller's
+        assertFalse(Typing("").pairs.type("(好)"))
         assertTrue(Typing("").pairs.type("("))
+    }
+
+    /** A key's text of both (a swipe's `“”`) as the panel's opening one: the cursor between, a pair to step over and take back. */
+    @Test
+    @Uat("KB-348")
+    fun aWholePairTypedGoesInWithTheCursorBetween() {
+        val t = Typing("")
+        assertTrue(t.pairs.type("“”"))
+        assertEquals("“|”", t.shown)
+        t.assertInStep()
+        assertTrue(t.pairs.quoteOpen)
+        t.type("好”")
+        assertEquals("“好”|", t.shown)
+        val b = Typing("")
+        assertTrue(b.pairs.type("（）"))
+        b.backspace()
+        assertEquals("|", b.shown)
+    }
+
+    // both typed, nothing is added: so before a word too, and an ASCII quote's pair after one
+    @Test
+    fun aWholePairGoesInBetweenWhateverFollowsOrPrecedes() {
+        val t = Typing("词", 0)
+        assertTrue(t.pairs.type("《》"))
+        assertEquals("《|》词", t.shown)
+        val q = Typing("say ")
+        q.session.commitText("hi")
+        assertTrue(q.pairs.type("\"\""))
+        assertEquals("say hi\"|\"", q.shown)
+    }
+
+    // in "|" a pair of the same quote is a pair inside, not a step over the first and a lone one after
+    @Test
+    fun aWholePairInsideItsOwnKindNests() {
+        val t = Typing("")
+        t.type("\"")
+        assertTrue(t.pairs.type("\"\""))
+        assertEquals("\"\"|\"\"", t.shown)
+        t.type("\"\"")
+        assertEquals("\"\"\"\"|", t.shown)
+    }
+
+    @Test
+    fun whichTextsAKeyTypesAsAPair() = assertRows(
+        listOf(
+            Triple("“”", true, true), Triple("()", true, true), Triple("\"\"", true, true), Triple("＂＂", true, true),
+            Triple("(", false, true), Triple("”“", false, false), Triple("“你”", false, false),
+            Triple("ab", false, false), Triple("\uD83D\uDE00", false, false), Triple("", false, false),
+        ),
+        { it.first },
+    ) { (text, pair, asKey) ->
+        assertEquals(pair, AutoPairs.isPair(text))
+        assertEquals(asKey, AutoPairs.typesAsKey(text))
     }
 
     @Test

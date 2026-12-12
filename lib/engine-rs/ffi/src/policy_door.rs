@@ -6,6 +6,7 @@ use jni_sys::{JNIEnv, jclass, jdoubleArray, jint, jlong, jobject, jstring};
 use std::cell::RefCell;
 use std::ffi::c_void;
 use youmo_board::auto_caps::{AutoCaps, Caps, NineKeyShift};
+use youmo_board::auto_pairs;
 use youmo_board::field::EditorTraits;
 use youmo_board::field_track::{Field, FieldTrack};
 use youmo_board::im_keyboards::{self as im, Chosen, CustomChoice, ImKeyboard};
@@ -227,6 +228,10 @@ fn answer(op: jint, i: &mut In) -> Out {
                 AddressKeys::Url => 1,
                 AddressKeys::Email => 2,
             })
+        }
+        19 => {
+            let text = i.text().encode_utf16().collect::<Vec<_>>();
+            o.flag(auto_pairs::types_as_key(&text)).flag(auto_pairs::is_pair(&text))
         }
         20..40 => keys_door::answer(op, i),
         40..60 => bar_door::answer(op, i),
