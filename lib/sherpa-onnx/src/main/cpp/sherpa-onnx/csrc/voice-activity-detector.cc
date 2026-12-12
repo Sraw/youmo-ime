@@ -20,6 +20,7 @@
 #endif
 
 #include "sherpa-onnx/csrc/circular-buffer.h"
+#include "sherpa-onnx/csrc/file-utils.h"  // youmo: ModelBytes
 #include "sherpa-onnx/csrc/macros.h"
 #include "sherpa-onnx/csrc/vad-model.h"
 
@@ -270,6 +271,10 @@ const VadModelConfig &VoiceActivityDetector::GetConfig() const {
 float VoiceActivityDetector::Compute(const float *samples, int32_t n) {
   return impl_->Compute(samples, n);
 }
+
+template VoiceActivityDetector::VoiceActivityDetector(  // youmo
+    ModelBytes *mgr, const VadModelConfig &config,
+    float buffer_size_in_seconds = 60);
 
 #if __ANDROID_API__ >= 9
 template VoiceActivityDetector::VoiceActivityDetector(

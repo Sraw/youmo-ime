@@ -517,6 +517,9 @@ float SileroVadModel::Compute(const float *samples, int32_t n) {
   return impl_->Run(samples, n);
 }
 
+template SileroVadModel::SileroVadModel(ModelBytes *mgr,  // youmo
+                                        const VadModelConfig &config);
+
 #if __ANDROID_API__ >= 9
 template SileroVadModel::SileroVadModel(AAssetManager *mgr,
                                         const VadModelConfig &config);
