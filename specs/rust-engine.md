@@ -76,7 +76,9 @@ What stays on each platform:
   canonical; `chars` (Java 21's Latin script and simple case maps, `tools/VoiceRunChars.java`). Held to Kotlin by
   ime-core's measured fixtures and its ported tests, and by the golden files in `parity/voice/`: ime-eval's
   `VoiceParityTest` (each block on made-up sound, texts and talks) and ime-core's `FunTalkParityTest` (talks
-  through `FunSim`'s fake clock), read by `voice/tests/parity.rs` and `funtalk.rs`. `ime-eval voice-post
+  through `FunSim`'s fake clock), read by `voice/tests/parity.rs` and `funtalk.rs`. One difference is meant:
+  `recognizer_chars` takes a token after SentencePiece's ▁ as its character too, where the app's
+  `recognizerChars` lets it through (`chars.tsv`'s second column). `ime-eval voice-post
   --engine rust` types the recorded clips through the command line's `voice-post`, the rows held to Kotlin's
   (`VoicePostRunTest`).
 - `core` (`youmo-engine`): no dependencies. `data` (the container, bit-packed and Elias-Fano arrays,
