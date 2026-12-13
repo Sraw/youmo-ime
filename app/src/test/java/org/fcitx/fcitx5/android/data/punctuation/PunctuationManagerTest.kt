@@ -101,9 +101,9 @@ class PunctuationManagerTest {
         assertEquals(both, PunctuationManager.load(fcitx, "zh_CN"))
     }
 
-    // the voice talk's user words go through this proxy: a member it did not forward put none in on the device
+    // the voice talk's user words go through this proxy; a stale incremental build of it cannot be unit-tested
     @Test
-    fun theProxyForwardsTheVoiceSet() = runTest {
+    fun theReloadProxyForwardsTheVoiceSetToTheRealApi() = runTest {
         val fake = FakeHostApi()
         PunctuationManager.forgettingOnReload(fake).voiceSet(VoiceHomophones.NONE)
         assertEquals(listOf("voiceSet"), fake.calls.filter { it == "voiceSet" })

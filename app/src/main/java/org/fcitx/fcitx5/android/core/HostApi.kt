@@ -201,7 +201,8 @@ interface LexiconApi {
 
     /**
      * [homophones] as the voice talk takes them; null where no Rust engine is (a test's), the talk then putting none in.
-     * No default body: `HostApi by` proxies (PunctuationManager's) forward only what has none.
+     * No default body: a delegating class an incremental build left unrecompiled then fails with
+     * `AbstractMethodError` instead of silently answering the default null.
      */
     suspend fun voiceSet(homophones: VoiceHomophones): RsVoiceSet?
 

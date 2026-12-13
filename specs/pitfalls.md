@@ -9,7 +9,10 @@ Things that cost hours before. Each says how it shows and what to do.
 After adding a method to `HostApi` (or any interface implemented elsewhere with `by`), the
 incremental Kotlin build can leave a delegating class (`object : HostApi by fcitx` in another
 file) without the new method. It compiles; the app crashes with `AbstractMethodError` the first
-time the method is called. Unit tests and Robolectric miss it (they use `FakeHostApi`).
+time the method is called. If the new method has a default body it is worse: the stale class
+inherits the JVM default and silently answers it (a `voiceSet` answering null put none of the
+user's words into the voice talk), while a fresh build forwards it like any other member.
+Unit tests and Robolectric miss both (they use `FakeHostApi` and build clean).
 Before building an APK to test or ship after such a change, delete
 `app/build/intermediates/built_in_kotlinc/<variant>` (and `app/build/kotlin/compile<Variant>Kotlin`
 if present). Check with `javap`/`dexdump` that the delegate has the method.
