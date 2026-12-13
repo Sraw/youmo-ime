@@ -232,7 +232,7 @@ pub(crate) fn key_swipe_touch(lines: &[&str]) -> Vec<String> {
                     }
                     "long" => *popup = true,
                     "ways" => {
-                        let ways = [Some(&*key.key), None].map(|k| key_swipe_touch::own_ways(&board, k));
+                        let ways = [Some(&*key.key), None].map(|k| key_swipe_touch::own_ways(&board, k, false));
                         key.tell(ways.map(|w| format!("Ways(up={}, down={})", w.up, w.down)).join(" "));
                     }
                     "attach" => {

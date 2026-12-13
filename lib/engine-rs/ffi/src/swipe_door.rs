@@ -13,7 +13,7 @@ use std::ffi::c_void;
 use std::sync::{Arc, OnceLock};
 use youmo_board::glide::Ways;
 use youmo_board::key_gesture::{Event, GestureType, KeyGesture};
-use youmo_board::key_swipe::Preview;
+use youmo_board::key_swipe::{self, Preview};
 use youmo_board::key_swipe_touch::{
     Bubble, FirstKind, HeldKey, KeyRef, KeySwipeTouch, Port, SwipeKey, Target, Thresholds, own_ways,
 };
@@ -21,6 +21,7 @@ use youmo_board::shortcut::{KeyCommand, KeyShortcut};
 use youmo_board::space_cursor::Line;
 use youmo_board::swipe_slots::SwipeSlots;
 use youmo_engine::phrase::Now;
+use youmo_scene::keys::KeyId;
 
 use crate::board_door::{string, units};
 use crate::board_touch_door::{boxed, release};
@@ -41,11 +42,13 @@ const SWIPED: jint = 1 << 7;
 const TAP_GONE: jint = 1 << 8;
 const WAYS_SHIFT: i32 = 9;
 const PASSWORD: jint = 1 << 11;
+const GUARDED: jint = 1 << 12;
 
 const ASK_WAYS: i32 = 0;
 const ASK_PASSWORD: i32 = 1;
 const ASK_PLACED: i32 = 2;
 const ASK_FIRST: i32 = 3;
+const ASK_GUARDED: i32 = 4;
 
 const ACT_CLICK: i32 = 0;
 const ACT_TYPE_FIRST: i32 = 1;
@@ -55,6 +58,11 @@ const ACT_BEGIN_SELECT: i32 = 4;
 const ACT_END_SELECT: i32 = 5;
 const ACT_RUN: i32 = 6;
 const ACT_TRIGGER: i32 = 7;
+const ACT_SWALLOWED: i32 = 8;
+// [ways_of]'s `on`: the key guarded, its swipes that edit given no way
+const WAYS_GUARDED: jint = 4;
+// [ways_of]'s `on`: asks instead whether the key's swipe down is a command or text (只从没有下滑命令的键起笔)
+const WAYS_DOWN_COMMAND: jint = 8;
 
 const FEEL_BUZZ: i32 = 0;
 const FEEL_DISMISS: i32 = 1;
@@ -244,6 +252,20 @@ impl Port for &Caller<'_> {
 
     fn popup_trigger(&mut self, touch: &mut KeySwipeTouch, _: KeyRef, cancelled: bool) -> bool {
         self.act(touch, ACT_TRIGGER, cancelled, false)
+    }
+
+    fn guarded(&self) -> bool {
+        if self.told { self.flags & GUARDED != 0 } else { self.ask(ASK_GUARDED) != 0 }
+    }
+
+    fn swallowed(&mut self) {
+        let args = [int(ACT_SWALLOWED), self.target(), boolean(false), boolean(false)];
+        // SAFETY: as [number]; nothing it runs reaches the touch
+        unsafe {
+            if !thrown(self.env) {
+                ((**self.env).CallBooleanMethodA.unwrap())(self.env, self.this, self.ids.act, args.as_ptr());
+            }
+        }
     }
 }
 
@@ -444,6 +466,7 @@ unsafe extern "system" fn slot(env: *mut JNIEnv, _: jobject, handle: jlong, key:
 }
 
 /// The ways a stroke drawn on the key of [name] gives way to, up then down from the lowest bit; [on] the ways that are.
+/// With [WAYS_DOWN_COMMAND] in [on], 1 where its swipe down is a command or text ([key_swipe::has_down_command]).
 ///
 /// # Safety
 /// As [swipes]; [name] a live String.
@@ -452,13 +475,17 @@ unsafe extern "system" fn ways_of(env: *mut JNIEnv, this: jobject, handle: jlong
     // SAFETY: as above
     let (swipes, name) = unsafe { (swipes(handle), String::from_utf16_lossy(&units(env, name))) };
     let (target, flags, def, shown_again) =
-        (std::ptr::null_mut(), on << WAYS_SHIFT, RefCell::default(), Cell::default());
+        (std::ptr::null_mut(), (on & 3) << WAYS_SHIFT, RefCell::default(), Cell::default());
     let caller = Caller { env, this, ids, swipes, target, key: 0, held: 0, flags, told: true, def, shown_again };
     let key = SwipeKey { shortcut: Some(name), own_swipe: false, both_ways: false };
     // SAFETY: the calling thread's env
     unsafe {
         guarded(env, 0, || {
-            let own = own_ways(&&caller, Some(&key));
+            if on & WAYS_DOWN_COMMAND != 0 {
+                let id = KeyId::of(key.shortcut.as_deref().unwrap_or_default());
+                return key_swipe::has_down_command(&Port::slots(&&caller), id.name(), on & 2 != 0) as jint;
+            }
+            let own = own_ways(&&caller, Some(&key), on & WAYS_GUARDED != 0);
             own.up as jint | (own.down as jint) << 1
         })
     }

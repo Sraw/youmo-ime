@@ -75,6 +75,15 @@ pub trait Port {
     fn dismiss(&mut self, key: KeyRef);
     fn popup_change_focus(&mut self, key: KeyRef, x: f32, y: f32);
     fn popup_trigger(&mut self, touch: &mut KeySwipeTouch, key: KeyRef, cancelled: bool) -> bool;
+
+    /// The key is one a stroke starts on and something is typed or just was ([crate::typing::TypingClock::guarded]),
+    /// the guard on: its swipes that edit do nothing ([key_swipe::guard]).
+    fn guarded(&self) -> bool {
+        false
+    }
+
+    /// A swipe the guard took: the platform may say why.
+    fn swallowed(&mut self) {}
 }
 
 /// The key's side; `touch` as [Port]'s.
@@ -192,7 +201,8 @@ impl KeySwipeTouch {
 
     fn reached(&mut self, port: &dyn Port, key: &mut dyn Target, total_y: i32) -> Preview {
         let swiped = &self.reach(port, key).key;
-        key_swipe::preview(swiped, port.ways(), total_y, port.in_password_field(), &|| port.now())
+        let preview = key_swipe::preview(swiped, port.ways(), total_y, port.in_password_field(), &|| port.now());
+        key_swipe::guard_preview(preview, port.guarded())
     }
 
     fn reach(&mut self, port: &dyn Port, key: &mut dyn Target) -> &Reach {
@@ -337,12 +347,14 @@ impl KeySwipeTouch {
             cancelled: event.cancelled,
         };
         let reach = self.reach(port, key);
-        match key_swipe::decide(&reach.key, port.ways(), lift, port.in_password_field(), &|| port.now()) {
+        let outcome = key_swipe::decide(&reach.key, port.ways(), lift, port.in_password_field(), &|| port.now());
+        match key_swipe::guard(outcome, port.guarded()) {
             // consumed when it types nothing too, or a swipe that stayed on the key would type it as a tap
             Outcome::Symbol => key.type_first(self),
             // one that left the key is no click to its touch; consumed, so one on it clicks once
             Outcome::Tap => key.click(self),
             Outcome::Cancel => {}
+            Outcome::Swallowed => port.swallowed(),
             Outcome::Shortcut(shortcut) => port.run_shortcut(self, &shortcut, event.total_y < 0),
             Outcome::None => return false,
         }
@@ -350,10 +362,15 @@ impl KeySwipeTouch {
     }
 }
 
-/// [key_swipe::own_ways] of `def`'s key: the ways a stroke drawn on it gives way to.
-pub fn own_ways(port: &dyn Port, def: Option<&SwipeKey>) -> Ways {
+/// [key_swipe::own_ways] of `def`'s key: the ways a stroke drawn on it gives way to; `guarded`, not those [Port::guarded]
+/// would take.
+pub fn own_ways(port: &dyn Port, def: Option<&SwipeKey>, guarded: bool) -> Ways {
     let name = def.and_then(|d| d.shortcut.as_deref());
-    name.map_or_else(Ways::default, |name| key_swipe::own_ways(&port.slots(), KeyId::of(name).name(), port.ways()))
+    name.map_or_else(Ways::default, |name| {
+        let (slots, key) = (port.slots(), KeyId::of(name));
+        let ways = if guarded { key_swipe::unguarded_ways(&slots, key.name(), port.ways()) } else { port.ways() };
+        key_swipe::own_ways(&slots, key.name(), ways)
+    })
 }
 
 /// A key of no name (注音九键's ˉ): its built-in swipe the way the slots' orientation puts a long press's first.

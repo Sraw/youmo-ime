@@ -86,7 +86,8 @@ impl Port for Board {
         self.say("stroked", path);
     }
 
-    fn stroke_lift(&self) -> f32 {
+    // the oracle's is one number whatever the key
+    fn stroke_lift(&self, _key_height: f32) -> f32 {
         self.set[8].parse().unwrap()
     }
 

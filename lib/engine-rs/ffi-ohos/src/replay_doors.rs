@@ -323,7 +323,10 @@ fn touched(script: &str) -> String {
             ["#", _] => out += &keys.answers(lifted),
             ["density", _] => density = n(1),
             ["key", name, ..] => specs.push(key(name, [n(2), n(3), n(4), n(5)])),
-            [_, "composing", on] => keys.live.composing = on == "1",
+            [_, "composing", on] => {
+                keys.live.composing = on == "1";
+                keys.touches.typed(on == "1", keys.live.now);
+            }
             [_, action, ..] => {
                 out += &keys.answers(lifted);
                 lifted = action == "up";

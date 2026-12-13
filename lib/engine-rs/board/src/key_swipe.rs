@@ -52,6 +52,8 @@ pub enum Outcome {
     Cancel,
     /// The key's own handling (a tap, or nothing) stands.
     None,
+    /// Neither the swipe nor the tap: one that would edit while something is typed ([guard]).
+    Swallowed,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -107,4 +109,44 @@ pub fn preview(key: &SwipedKey, ways: Ways, total_y: i32, password: bool, now: &
         Outcome::Shortcut(shortcut) => Preview::Shortcut(shortcut),
         _ => Preview::Own,
     }
+}
+
+/// A slot that changes the text or the selection: typed text, a phrase, or an [KeyCommand::edits] command.
+pub fn edits(slot: &SwipeSlot) -> bool {
+    match slot {
+        SwipeSlot::Text { .. } => true,
+        SwipeSlot::Command { command, .. } => command.edits(),
+        _ => false,
+    }
+}
+
+/// `guarded`: something is typed (or just was) and the key is one a stroke starts on. A swipe that would edit does
+/// nothing then: a stroke drawn a moment after a pick went to 全选 or 粘贴.
+pub fn guard(outcome: Outcome, guarded: bool) -> Outcome {
+    match outcome {
+        Outcome::Shortcut(KeyShortcut::Text { .. }) if guarded => Outcome::Swallowed,
+        Outcome::Shortcut(KeyShortcut::Command(command)) if guarded && command.edits() => Outcome::Swallowed,
+        outcome => outcome,
+    }
+}
+
+/// [preview] as [guard] leaves it: a guarded swipe shows the key itself, and opens no menu nor 滑选.
+pub fn guard_preview(preview: Preview, guarded: bool) -> Preview {
+    match preview {
+        Preview::Shortcut(KeyShortcut::Text { .. }) if guarded => Preview::Own,
+        Preview::Shortcut(KeyShortcut::Command(command)) if guarded && command.edits() => Preview::Own,
+        preview => preview,
+    }
+}
+
+/// Of `ways`, those of `key` that no [guard] takes: what a stroke gives way to while guarded.
+pub fn unguarded_ways(slots: &SwipeSlots, key: &str, ways: Ways) -> Ways {
+    let free = |up| !edits(&slots.resolve(key, up));
+    Ways { up: ways.up && free(true), down: ways.down && free(false) }
+}
+
+/// Whether `key`'s swipe down, `down` on, does a command or types a text, presets too (a/c/x/v/z/y's): with
+/// 只从没有下滑命令的键起笔 no stroke starts on it. 长按首选 and an empty slot are none.
+pub fn has_down_command(slots: &SwipeSlots, key: &str, down: bool) -> bool {
+    down && matches!(slots.resolve(key, false), SwipeSlot::Text { .. } | SwipeSlot::Command { .. })
 }

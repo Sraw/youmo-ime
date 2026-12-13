@@ -2,9 +2,10 @@ use super::{Act, KeySpec, Kind, Live, NO_KEY, Touches};
 use crate::board_touch::Pointer;
 use crate::posted::NEVER;
 use crate::shortcut::KeyCommand;
+use crate::stroke_lift::StrokeLift;
 
 // as a platform that undoes nothing
-const DONE: [KeyCommand; 10] = [
+const DONE: [KeyCommand; 11] = [
     KeyCommand::SelectAll,
     KeyCommand::Copy,
     KeyCommand::Cut,
@@ -15,6 +16,7 @@ const DONE: [KeyCommand; 10] = [
     KeyCommand::SwipeSelect,
     KeyCommand::ChooseInputMethod,
     KeyCommand::StrokeHeng,
+    KeyCommand::SwitchInputMethod,
 ];
 
 const W: f32 = 100.0;
@@ -54,7 +56,11 @@ struct Board {
 
 impl Board {
     fn new(defs: &[&str]) -> Self {
-        let mut touches = Touches::new(2.5, &DONE);
+        Self::at_density(defs, 2.5)
+    }
+
+    fn at_density(defs: &[&str], density: f32) -> Self {
+        let mut touches = Touches::new(density, &DONE);
         let numbers = touches.keys(defs.iter().enumerate().map(|(i, d)| key(d, i)).collect());
         assert_eq!(numbers, (1..=defs.len() as u32).collect::<Vec<_>>());
         Self {
@@ -342,7 +348,8 @@ fn the_users_own_swipes() {
 fn strokes_drawn_while_typing() {
     let mut b = Board::new(&["a", "s", "d", "space"]);
     b.touches.set_swipes("@1\tfirst-up\nfull/d.down\tselect_all");
-    b.live.strokes = true;
+    b.live = Live { strokes: true, stroke_lift: StrokeLift::High, guard: false, ..b.live };
+    b.touches.typed(true, 0);
     let mut draw = |from: f32, to: f32, y: f32| {
         b.down(0, from, &[0]);
         for i in 1..=8 {
@@ -358,7 +365,7 @@ fn strokes_drawn_while_typing() {
     };
     assert_eq!(draw(0.3, 1.5, 75.0), "stroke h");
     assert_eq!(draw(1.5, 1.5, 200.0), "stroke s");
-    // short of 24 dp it is the key's tap
+    // short of 0.75 of the key it is the key's tap
     assert_eq!(draw(1.2, 1.6, 75.0), "s");
     // the user's own swipe goes first, the preset's does not
     assert_eq!(draw(2.5, 2.5, 200.0), "d BubbleCommand(\"select_all\"); d Command(\"select_all\")");
@@ -613,30 +620,30 @@ fn a_stroke_starts_12_dp_on_whatever_the_keys_width() {
     let wide =
         |def, at: f32| KeySpec { hit: [at, 0.0, at + 300.0, 150.0], cell: [at, 0.0, at + 300.0, 150.0], ..key(def, 0) };
     b.touches.keys(vec![wide("a", 0.0), wide("s", 300.0)]);
-    b.live = Live { strokes: true, stroke_lift: 20.0, ..b.live };
+    b.live = Live { strokes: true, stroke_lift: StrokeLift::High, ..b.live };
+    b.touches.typed(true, 0);
     b.down(0, 1.0, &[0]);
     for i in 1..=5 {
         b.live.now += 10;
-        // 22 dp across
-        b.moved(0, 1.0 + 0.11 * i as f32, 75.0);
+        // 50 dp across: past 高's 0.75 of the key
+        b.moved(0, 1.0 + 0.25 * i as f32, 75.0);
     }
-    b.up(0, 1.55, 75.0);
-    // quick and short: sent once no letter came down after it
-    assert_eq!(b.took(), "a PopupUp { cancelled: true }");
-    b.pass(150);
-    assert_eq!(b.took(), "stroke h");
+    b.up(0, 2.25, 75.0);
+    assert_eq!(b.took(), "a PopupUp { cancelled: true }; stroke h");
 }
 
-// 九键 at 2.5 px a dp: 2, 5 and 8 down one column, 120 by 68 dp each, ⌫ beside 2; 笔画筛选 on, 灵敏度 低 (28 dp)
+// 九键: 2, 5 and 8 down one column, 300 by 170 px each, ⌫ beside 2; 笔画筛选 on, 灵敏度 低. At 1 px a dp 低 is held to
+// 64 px, short of a quick stroke's 0.75 key (127 px): the window a held stroke is told in.
 fn column() -> Board {
-    let mut b = Board::new(&["2", "5", "8", "backspace"]);
+    let mut b = Board::at_density(&["2", "5", "8", "backspace"], 1.0);
     let at = |def, row: f32, letters: &str| {
         let cell = [0.0, row * 170.0, 300.0, (row + 1.0) * 170.0];
         KeySpec { hit: cell, cell, letters: letters.into(), ..key(def, 0) }
     };
     let back = KeySpec { hit: [300.0, 0.0, 450.0, 170.0], cell: [300.0, 0.0, 450.0, 170.0], ..key("backspace", 3) };
     b.touches.keys(vec![at("2", 0.0, "abc"), at("5", 1.0, "jkl"), at("8", 2.0, "tuv"), back]);
-    b.live = Live { strokes: true, stroke_lift: 28.0, ..b.live };
+    b.live = Live { strokes: true, stroke_lift: StrokeLift::Low, ..b.live };
+    b.touches.typed(true, 0);
     b
 }
 
@@ -741,8 +748,8 @@ fn a_stroke_drawn_slower_or_longer_is_read_at_its_lift() {
     }
     // short of 笔画筛选灵敏度 a tap whatever its pace, past it one
     let mut b = column();
-    b.drift(0, 150.0, 85.0, 26.0 * DP, 400);
-    b.lift(0, 150.0, 150.0);
+    b.drift(0, 150.0, 85.0, 20.0 * DP, 400);
+    b.lift(0, 150.0, 135.0);
     assert_eq!(b.typed_now(), "2");
     b.drift(0, 150.0, 85.0, 32.0 * DP, 400);
     b.lift(0, 150.0, 165.0);
@@ -866,14 +873,15 @@ fn a_cancel_drops_a_held_stroke() {
 
 #[test]
 fn a_fast_short_stroke_from_the_split_gap_is_sent_though_a_letter_follows() {
-    // two letters of one row 60 dp apart, the split's gap between them: no key there to tap
-    let mut b = Board::new(&["2", "3"]);
+    // two letters of one row 150 px apart, the split's gap between them: no key there to tap
+    let mut b = Board::at_density(&["2", "3"], 1.0);
     let at = |def, left: f32, letters: &str| {
         let cell = [left, 0.0, left + 300.0, 170.0];
         KeySpec { hit: cell, cell, letters: letters.into(), ..key(def, 0) }
     };
     b.touches.keys(vec![at("2", 0.0, "abc"), at("3", 450.0, "def")]);
-    b.live = Live { strokes: true, stroke_lift: 28.0, ..b.live };
+    b.live = Live { strokes: true, stroke_lift: StrokeLift::Low, ..b.live };
+    b.touches.typed(true, 0);
     b.drift(0, 375.0, 85.0, 40.0 * DP, 100);
     b.lift(0, 375.0, 185.0);
     b.live.now += 50;
@@ -986,4 +994,181 @@ fn a_space_held_long_follows_the_finger_till_it_is_let_go() {
         b.took(),
         "space Long; space PopupMove(150.0, 40.0); space PopupMove(150.0, -200.0); space PopupUp { cancelled: false }"
     );
+}
+
+impl Board {
+    // a swipe down on the key at `at`, 42 dp
+    fn swipe_down(&mut self, at: f32) -> String {
+        self.down(0, at, &[0]);
+        self.pass(10);
+        self.moved(0, at, 180.0);
+        self.up(0, at, 180.0);
+        self.pass(500);
+        let took = self.took();
+        took.split("; ").filter(|t| !t.contains("Bubble") && !t.contains("PopupUp")).collect::<Vec<_>>().join("; ")
+    }
+}
+
+const GUARDED_SWIPES: &str = "@1\tfirst-up\nfull/a.down\tselect_all\nfull/s.down\tedit_menu\nfull/d.down\tswitch_input_method\nspace.up\tedit_menu";
+
+#[test]
+fn a_swipe_that_edits_does_nothing_while_typing() {
+    let mut b = Board::new(&["a", "s", "d", "space"]);
+    b.touches.set_swipes(GUARDED_SWIPES);
+    b.touches.typed(true, b.live.now);
+    // no stroke filter: nothing at all, the code left as it is
+    assert_eq!(b.swipe_down(0.5), "a Swallowed");
+    // 编辑菜单 on a letter is guarded, 切换输入法 is not
+    assert_eq!(b.swipe_down(1.5), "s Swallowed");
+    assert_eq!(b.swipe_down(2.5), "d Command(\"switch_input_method\")");
+    // the guard off: as before
+    b.live.guard = false;
+    assert_eq!(b.swipe_down(0.5), "a Command(\"select_all\")");
+}
+
+#[test]
+fn space_keeps_its_swipes_while_typing() {
+    let mut b = Board::new(&["a", "s", "d", "space"]);
+    b.touches.set_swipes(GUARDED_SWIPES);
+    b.touches.typed(true, b.live.now);
+    b.down(0, 3.5, &[0]);
+    b.pass(10);
+    b.moved(0, 3.5, -30.0);
+    assert!(b.took().contains("space Menu { command: \"edit_menu\""));
+}
+
+#[test]
+fn a_pick_guards_for_700_ms() {
+    let mut b = Board::new(&["a", "s", "d", "space"]);
+    b.touches.set_swipes(GUARDED_SWIPES);
+    b.touches.typed(true, b.live.now);
+    b.touches.typed(false, b.live.now + 100);
+    b.live.now += 400;
+    assert_eq!(b.swipe_down(0.5), "a Swallowed");
+    // 520 ms in at the lift; then past 700
+    b.live.now += 200;
+    assert_eq!(b.swipe_down(0.5), "a Command(\"select_all\")");
+}
+
+#[test]
+fn a_letter_typed_counts_before_its_report() {
+    let mut b = Board::new(&["a", "s", "d", "space"]);
+    b.touches.set_swipes(GUARDED_SWIPES);
+    b.down(0, 1.5, &[0]);
+    b.up(0, 1.5, 75.0);
+    assert_eq!(b.took(), "s");
+    b.live.now += 30;
+    assert_eq!(b.swipe_down(0.5), "a Swallowed");
+    // English: the report says nothing is in a code area
+    b.touches.typed(false, b.live.now);
+    assert_eq!(b.swipe_down(0.5), "a Command(\"select_all\")");
+}
+
+#[test]
+fn with_strokes_a_guarded_swipe_is_a_stroke() {
+    let mut b = Board::new(&["a", "s", "d", "space"]);
+    b.touches.set_swipes(GUARDED_SWIPES);
+    b.live = Live { strokes: true, stroke_lift: StrokeLift::High, ..b.live };
+    b.touches.typed(true, b.live.now);
+    let stroke = |b: &mut Board, at: f32| {
+        b.down(0, at, &[0]);
+        for i in 1..=8 {
+            b.live.now += 12;
+            b.moved(0, at, 75.0 + 15.0 * i as f32);
+        }
+        b.up(0, at, 195.0);
+        b.live.now += 500;
+        let took = b.took();
+        took.split("; ").filter(|t| !t.contains("Bubble") && !t.contains("PopupUp")).collect::<Vec<_>>().join("; ")
+    };
+    // the user's own 全选 gives way while typing, 切换输入法 does not
+    assert_eq!(stroke(&mut b, 0.5), "stroke s");
+    assert_eq!(stroke(&mut b, 2.5), "d Command(\"switch_input_method\")");
+    // just picked: no stroke (nothing typed), and no 全选
+    b.touches.typed(false, b.live.now);
+    b.live.now += 100;
+    assert_eq!(b.swipe_down(0.5), "a Swallowed");
+}
+
+#[test]
+fn plain_keys_start_no_stroke_on_a_key_with_a_swipe_down() {
+    let mut b = Board::new(&["a", "s", "d", "f"]);
+    b.touches.set_swipes("@1\tfirst-up\nfull/a.down\tselect_all\nfull/d.down\tswitch_input_method");
+    b.live = Live { strokes: true, stroke_lift: StrokeLift::High, plain_keys: true, ..b.live };
+    b.touches.typed(true, b.live.now);
+    // 全选's key: its own swipe, guarded while typing; 切换输入法's runs; f has none and strokes
+    assert_eq!(b.swipe_down(0.5), "a Swallowed");
+    assert_eq!(b.swipe_down(2.5), "d Command(\"switch_input_method\")");
+    b.down(0, 3.5, &[0]);
+    b.pass(10);
+    b.moved(0, 3.5, 200.0);
+    b.up(0, 3.5, 200.0);
+    assert!(b.took().ends_with("stroke s"));
+    // 下滑 off: no key has a swipe down, a strokes too
+    b.live.down = false;
+    b.down(0, 0.5, &[0]);
+    b.pass(10);
+    b.moved(0, 0.5, 200.0);
+    b.up(0, 0.5, 200.0);
+    assert!(b.took().ends_with("stroke s"));
+}
+
+#[test]
+fn a_nine_key_drift_toward_the_next_is_a_tap_at_every_lift() {
+    // 68 dp keys at 2.5 px a dp, a 28 dp drift
+    for lift in [StrokeLift::High, StrokeLift::Medium, StrokeLift::Low] {
+        let mut b = Board::new(&["2", "5", "8", "backspace"]);
+        let at = |def, row: f32, letters: &str| {
+            let cell = [0.0, row * 170.0, 300.0, (row + 1.0) * 170.0];
+            KeySpec { hit: cell, cell, letters: letters.into(), ..key(def, 0) }
+        };
+        b.touches.keys(vec![at("2", 0.0, "abc"), at("5", 1.0, "jkl"), at("8", 2.0, "tuv")]);
+        b.live = Live { strokes: true, stroke_lift: lift, ..b.live };
+        b.touches.typed(true, 0);
+        b.drift(0, 150.0, 85.0, 28.0 * DP, 300);
+        b.lift(0, 150.0, 85.0 + 28.0 * DP);
+        b.pass(1000);
+        assert_eq!(b.typed_now(), "2", "{lift:?}");
+    }
+}
+
+#[test]
+fn a_slow_start_while_typing_is_the_keys_long_press() {
+    let mut b = Board::new(&["a", "s"]);
+    b.live = Live { strokes: true, stroke_lift: StrokeLift::High, ..b.live };
+    b.touches.typed(true, 0);
+    b.down(0, 0.5, &[0]);
+    b.pass(350);
+    b.moved(0, 0.5, -100.0);
+    assert!(b.took().contains("a Long"));
+    assert_eq!(b.trail, 0);
+}
+
+#[test]
+fn a_held_stroke_whose_next_touch_lifted_unseen_is_tapped_at_the_next_down() {
+    let mut b = column();
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
+    b.lift(0, 150.0, 85.0 + 40.0 * DP);
+    b.live.now += 40;
+    // 8 down in time, its lift never told
+    b.down_xy(0, 150.0, 425.0, &[0]);
+    b.live.now += 300;
+    b.down_xy(1, 150.0, 255.0, &[1]);
+    b.lift(1, 150.0, 255.0);
+    b.pass(1000);
+    assert_eq!(b.typed_now(), "2; 5");
+    assert_eq!(b.touches.wake_at(), NEVER);
+}
+
+#[test]
+fn a_held_stroke_whose_next_touch_is_down_is_tapped_as_the_keyboard_changes() {
+    let mut b = column();
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
+    b.lift(0, 150.0, 85.0 + 40.0 * DP);
+    b.live.now += 40;
+    b.down_xy(0, 150.0, 425.0, &[0]);
+    b.live.now += 300;
+    b.live.nine = !b.live.nine;
+    b.down_xy(1, 150.0, 255.0, &[1]);
+    assert!(b.typed_now().starts_with('2'));
 }
