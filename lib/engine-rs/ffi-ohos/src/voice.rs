@@ -737,7 +737,8 @@ impl Talk {
         while !self.run.over() {
             let wait = Duration::from_millis((tick - now_ms()).max(0) as u64);
             match self.inbox.recv_timeout(wait) {
-                Ok(In::Pcm(samples, now)) => self.push(VoiceEvent::Pcm { samples, now }),
+                // no record position read on HarmonyOS yet: the tail counts from the read
+                Ok(In::Pcm(samples, now)) => self.push(VoiceEvent::Pcm { samples, now, at: None }),
                 Ok(In::Press(press, now)) => {
                     if let Some(e) = self.tap.event(press, now) {
                         self.push(e);
@@ -1823,6 +1824,7 @@ mod tests {
             end_mark: Mode::Auto,
             field: Field::Chat,
             polish_hinted: Vec::new(),
+            enhanced: matches!(engine, Engine::Fun),
         };
         Start {
             pack: pack(engine),
