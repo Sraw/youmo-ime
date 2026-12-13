@@ -359,8 +359,11 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         syncLock()
     }
 
-    /** The keys put away, for now or for another field: a scroll column's menu with them. True where one was up. */
-    fun inputFinished(): Boolean = keyboards[currentKeyboardName]?.columns?.dismissMenu() == true
+    /** The keys put away, for now or for another field: a scroll column's menu with them, a held stroke. True where a menu was up. */
+    fun inputFinished(): Boolean {
+        keyboards.values.forEach { it.forgetStroke() }
+        return keyboards[currentKeyboardName]?.columns?.dismissMenu() == true
+    }
 
     /** A touch going down where a scroll column's menu is up or just went: it only closes the menu. */
     fun menuTakes(downTime: Long): Boolean = keyboards[currentKeyboardName]?.columns?.takes(downTime) == true
@@ -395,7 +398,10 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
         standingInFor = null
         keepStart()
-        keyboards.values.forEach { it.restartInk() }
+        keyboards.values.forEach {
+            it.restartInk()
+            it.forgetStroke()
+        }
         noSuggestions = capFlags.has(CapabilityFlag.NoSpellCheck)
         keyboards.filterKeys { KeyboardNames.base(it) == T9Keyboard.EnglishName }.values.forEach { (it as? T9Keyboard)?.noSuggestions = noSuggestions }
         currentKeyboard?.inPasswordField = service.inPasswordField

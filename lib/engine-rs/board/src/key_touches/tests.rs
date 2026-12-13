@@ -770,6 +770,121 @@ fn a_fast_short_stroke_as_another_finger_lands_is_its_tap() {
 }
 
 #[test]
+fn a_fast_short_stroke_as_another_finger_lands_off_the_letters_goes_on() {
+    // the other thumb on ⌫: the stroke as drawn, ⌫ swallowed as by any stroke
+    let mut b = column();
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 80);
+    b.down_xy(1, 375.0, 85.0, &[0, 1]);
+    b.lift(0, 150.0, 185.0);
+    b.live.now += 40;
+    b.lift(1, 375.0, 85.0);
+    b.pass(1000);
+    assert_eq!(b.typed_now(), "stroke s");
+}
+
+#[test]
+fn fast_short_strokes_one_after_another_stay_strokes() {
+    // 笔画筛选 drawn at speed: each 40 dp in 100 ms, the next down on a letter soon after the last lift
+    for gap in [60, 100, 120, 140] {
+        let mut b = column();
+        for y in [85.0, 255.0, 85.0] {
+            b.drift(0, 150.0, y, 40.0 * DP, 100);
+            b.lift(0, 150.0, y + 40.0 * DP);
+            b.live.now += gap;
+        }
+        b.pass(1000);
+        assert_eq!(b.typed_now(), "stroke s; stroke s; stroke s", "{gap} ms apart");
+        assert_eq!(b.touches.wake_at(), NEVER);
+    }
+}
+
+#[test]
+fn what_the_next_touch_turns_out_to_be_tells_a_held_stroke() {
+    // taps alone, 60 ms down, 40 ms apart
+    let mut b = column();
+    for y in [85.0, 425.0, 255.0, 85.0] {
+        b.down_xy(0, 150.0, y, &[0]);
+        b.live.now += 60;
+        b.lift(0, 150.0, y);
+        b.live.now += 40;
+    }
+    b.pass(1000);
+    assert_eq!(b.typed_now(), "2; 8; 5; 2");
+    // the next touch still down past the wait: nothing sent meanwhile, both taps at its lift, in order
+    let mut b = column();
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
+    b.lift(0, 150.0, 185.0);
+    b.live.now += 50;
+    b.down_xy(0, 150.0, 425.0, &[0]);
+    b.pass(200);
+    assert_eq!(b.typed_now(), "");
+    b.lift(0, 150.0, 425.0);
+    assert_eq!(b.typed_now(), "2; 8");
+    // the next one starts as a stroke but lifts short of 灵敏度: a tap, so both are
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
+    b.lift(0, 150.0, 185.0);
+    b.live.now += 50;
+    b.drift(0, 150.0, 425.0, 20.0 * DP, 100);
+    b.lift(0, 150.0, 475.0);
+    b.pass(1000);
+    assert_eq!(b.typed_now(), "2; 8");
+    // the next one a stroke drawn slowly: the held one is a stroke, sent first
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
+    b.lift(0, 150.0, 185.0);
+    b.live.now += 50;
+    b.drift(0, 150.0, 255.0, 40.0 * DP, 300);
+    assert_eq!(b.typed_now(), "");
+    b.lift(0, 150.0, 355.0);
+    assert_eq!(b.typed_now(), "stroke s; stroke s");
+}
+
+#[test]
+fn a_cancel_drops_a_held_stroke() {
+    let mut b = column();
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
+    b.lift(0, 150.0, 185.0);
+    let acts = b.touches.cancel(&b.live);
+    b.told(acts);
+    assert_eq!(b.touches.wake_at(), NEVER);
+    b.live.now += 30;
+    b.down_xy(0, 150.0, 425.0, &[0]);
+    b.live.now += 60;
+    b.lift(0, 150.0, 425.0);
+    b.pass(1000);
+    assert_eq!(b.typed_now(), "8");
+    // cancelled while the touch after it is down: neither typed
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
+    b.lift(0, 150.0, 185.0);
+    b.live.now += 30;
+    b.down_xy(0, 150.0, 425.0, &[0]);
+    let acts = b.touches.cancel(&b.live);
+    b.told(acts);
+    b.pass(1000);
+    assert_eq!(b.typed_now(), "");
+    assert_eq!(b.touches.wake_at(), NEVER);
+}
+
+#[test]
+fn a_fast_short_stroke_from_the_split_gap_is_sent_though_a_letter_follows() {
+    // two letters of one row 60 dp apart, the split's gap between them: no key there to tap
+    let mut b = Board::new(&["2", "3"]);
+    let at = |def, left: f32, letters: &str| {
+        let cell = [left, 0.0, left + 300.0, 170.0];
+        KeySpec { hit: cell, cell, letters: letters.into(), ..key(def, 0) }
+    };
+    b.touches.keys(vec![at("2", 0.0, "abc"), at("3", 450.0, "def")]);
+    b.live = Live { strokes: true, stroke_lift: 28.0, ..b.live };
+    b.drift(0, 375.0, 85.0, 40.0 * DP, 100);
+    b.lift(0, 375.0, 185.0);
+    b.live.now += 50;
+    b.down_xy(0, 600.0, 85.0, &[0]);
+    b.live.now += 60;
+    b.lift(0, 600.0, 85.0);
+    assert_eq!(b.typed_now(), "stroke s; 3");
+    assert_eq!(b.touches.wake_at(), NEVER);
+}
+
+#[test]
 fn a_swipe_that_holds_the_touch_is_no_glide() {
     let mut b = Board::new(&["a", "s", "d", "f", "g", "h"]);
     b.touches.set_swipes("@1\tfirst-up\nfull/a.down\tswipe_select\nfull/s.down\tchoose_input_method");

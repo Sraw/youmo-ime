@@ -172,10 +172,12 @@ class GlideInputTouchTest {
         quickStroke(0)
         assertTrue(port.strokesDrawn.isEmpty())
         assertEquals(240L, t.wakeAt)
+        // its touch tells: no timer while it is down, a tap at its lift, the held one's first
         assertEquals(Out.KEYS_KEPT, t.dispatch(ev(Action.DOWN, 130, 150f, 70f)))
-        assertEquals(listOf(50f to 20f), port.taps)
+        assertTrue(port.taps.isEmpty())
         assertEquals(KeyHoldClock.NEVER, t.wakeAt)
         t.dispatch(ev(Action.UP, 190, 150f, 70f))
+        assertEquals(listOf(50f to 20f), port.taps)
         // nothing after it: sent at its wake, not before
         quickStroke(1000)
         t.wake(1239)
@@ -194,6 +196,62 @@ class GlideInputTouchTest {
         assertEquals(Out.KEYS, t.dispatch(Ev(Action.POINTER_DOWN, 3060, both, index = 1)))
         assertEquals(listOf(50f to 20f, 50f to 20f), port.taps)
         assertEquals(2, port.strokesDrawn.size)
+    }
+
+    // 笔画筛选 drawn at speed: the next stroke down on a letter soon after the last lift keeps it a stroke
+    @Test
+    fun quickShortStrokesOneAfterAnotherStayStrokes() {
+        for (gap in listOf(60L, 100L, 120L, 140L)) {
+            val port = FakePort().apply { strokes = true }
+            val t = touch(port)
+            var at = 0L
+            repeat(3) {
+                t.dispatch(ev(Action.DOWN, at, 50f, 20f))
+                t.dispatch(ev(Action.MOVE, at + 40, 50f, 60f))
+                t.dispatch(ev(Action.UP, at + 90, 50f, 110f))
+                at += 90 + gap
+            }
+            t.wake(at + 1000)
+            assertEquals("$gap ms apart", 3, port.strokesDrawn.size)
+            assertTrue(port.taps.isEmpty())
+            assertEquals(KeyHoldClock.NEVER, t.wakeAt)
+        }
+    }
+
+    // dropped by a cancel or its field's end; from the split gap, with no key to tap, sent though a letter follows; the
+    // other thumb off the letters lets the stroke go on
+    @Test
+    fun aHeldStrokeDroppedSentFromTheGapAndGoingOnPastAnotherFinger() {
+        val port = FakePort().apply { strokes = true }
+        val t = touch(port)
+        fun quickStroke(at: Long, x: Float = 50f) {
+            t.dispatch(ev(Action.DOWN, at, x, 20f))
+            t.dispatch(ev(Action.MOVE, at + 40, x, 60f))
+            t.dispatch(ev(Action.UP, at + 90, x, 110f))
+        }
+        quickStroke(0)
+        t.dispatch(ev(Action.DOWN, 120, 150f, 70f))
+        t.dispatch(ev(Action.CANCEL, 180, 150f, 70f))
+        quickStroke(1000)
+        t.forget()
+        assertEquals(KeyHoldClock.NEVER, t.wakeAt)
+        t.dispatch(ev(Action.DOWN, 1120, 150f, 70f))
+        t.dispatch(ev(Action.UP, 1180, 150f, 70f))
+        t.wake(5000)
+        assertTrue(port.strokesDrawn.isEmpty())
+        assertTrue(port.taps.isEmpty())
+        quickStroke(2000, x = 350f)
+        t.dispatch(ev(Action.DOWN, 2120, 450f, 70f))
+        t.dispatch(ev(Action.UP, 2180, 450f, 70f))
+        assertEquals(1, port.strokesDrawn.size)
+        assertTrue(port.taps.isEmpty())
+        t.dispatch(ev(Action.DOWN, 3000, 50f, 20f))
+        t.dispatch(ev(Action.MOVE, 3040, 50f, 110f))
+        val both = listOf(Pointer(0, 50f, 110f), Pointer(1, 350f, 200f))
+        assertEquals(Out.REDRAW, t.dispatch(Ev(Action.POINTER_DOWN, 3060, both, index = 1)))
+        t.dispatch(Ev(Action.POINTER_UP, 3080, both, index = 0))
+        assertEquals(2, port.strokesDrawn.size)
+        assertTrue(port.taps.isEmpty())
     }
 
     @Test

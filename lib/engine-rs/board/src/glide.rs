@@ -291,9 +291,10 @@ impl GlideTouch {
     }
 
     /// A drawn stroke quick and short enough, were it to end at `x`, `y` now, to be a tap that drifted: what comes next
-    /// tells.
+    /// tells. None from the split gap, which has no key to tap.
     pub fn quick(&self, x: f32, y: f32, time: i64) -> bool {
         self.lift > 0.0
+            && self.on_letter_down
             && self.gesture.gliding()
             && time - self.t0 < QUICK_MS
             && self.far.max(distance(x - self.x0, y - self.y0)) < QUICK_KEYS * self.keys.height
@@ -377,6 +378,10 @@ impl GlideTouch {
             self.finish(x, y);
         }
         Route::Glide
+    }
+
+    pub fn has_glided(&self) -> bool {
+        self.glided.is_some()
     }
 
     /// Once: across in key widths, down in [ROW_HEIGHT]s.

@@ -147,7 +147,7 @@ extension SlotList: UIScrollViewDelegate {
                                    targetContentOffset: UnsafeMutablePointer<CGPoint>) {
         guard let shown = resting, rowHeight > 0 else { return }
         let item = scrollRestItem(scrolled: Float(targetContentOffset.pointee.y), itemSize: Float(rowHeight),
-                                  count: UInt32(items.count), show: UInt32(shown))
+                                  count: UInt32((items.count + lanes - 1) / lanes), show: UInt32(shown))
         targetContentOffset.pointee.y = min(CGFloat(item) * rowHeight, max(0, contentSize.height - bounds.height))
     }
 }

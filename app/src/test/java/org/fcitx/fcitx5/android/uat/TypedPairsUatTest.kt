@@ -110,6 +110,20 @@ class TypedPairsUatTest {
         assertEquals("（）|", shown())
     }
 
+    // a paste goes in as it is: a whole pair leaves the cursor after it, an opening one alone gets no closer
+    @Test
+    @Uat("TB-351")
+    fun aPasteGoesInAsItIs() {
+        h.start()
+        for ((clip, want) in listOf("（）" to "（）|", "（" to "（）（|")) {
+            h.copied(clip)
+            h.clipboard(clip)
+            h.tap(h.entry(clip)!!)
+            h.waitFor("$clip pasted") { h.field.text.length == want.length - 1 }
+            assertEquals(want, shown())
+        }
+    }
+
     // a candidate or a phrase of both, as fcitx commits it; one fcitx paired itself says where its cursor goes
     @Test
     fun anEnginesCommitOfAWholePairLeavesTheCursorBetween() {

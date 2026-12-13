@@ -288,6 +288,49 @@ class StrokeUatTest {
         val k = h.nineKey("8")
         h.touch(k, h.at(k), h.at(k, 0f, 0f, 60))
         assertEquals(eight, downs().drop(1))
+        // the same quick strokes one after another, each next down 120ms after the last lift: all strokes
+        typed("hao")
+        h.api.calls.clear()
+        repeat(3) {
+            drawDp(h.nineKey("2"), 0f, drift, steps = 6, ms = 16)
+            h.advance(120)
+        }
+        h.advance(200)
+        assertEquals(downs().toString(), listOf(true, true, true), downs().map { stroke('s') in it })
+        // taps alone at a fast typist's pace, 60ms down, 40ms apart
+        typed("hao")
+        h.api.calls.clear()
+        for (key in listOf("2", "8", "2", "8")) {
+            val n = h.nineKey(key)
+            h.touch(n, h.at(n), h.at(n, 0f, 0f, 60))
+            h.advance(40)
+        }
+        assertEquals(two + eight + two + eight, downs())
+    }
+
+    // GlideInput's own timer, a main-thread Handler: the held stroke goes at the end of its wait, not before; the keys
+    // put away or another field started drop it with its timer
+    @Test
+    @Uat("T9-101")
+    fun aHeldStrokeIsSentByItsTimerAndDroppedWhenTheFieldEnds() {
+        prefs.set(AppPrefs.getInstance().keyboard.strokeLift, StrokeLift.Low)
+        harness(KeyboardHarness.PINYIN, keyboards = KeyboardHarness.NINE_KEYS)
+        val drift = 0.6f * h.box(h.nineKey("2")).height() / h.service.resources.displayMetrics.density
+        typed("hao")
+        h.api.calls.clear()
+        drawDp(h.nineKey("2"), 0f, drift, steps = 6, ms = 16)
+        h.advance(149)
+        assertEquals(emptyList<String>(), downs())
+        h.advance(1)
+        assertEquals(downs().toString(), listOf(true), downs().map { stroke('s') in it })
+        for ((why, end) in listOf<Pair<String, () -> Unit>>("another field" to { h.another() }, "hidden" to { h.hide() })) {
+            typed("hao")
+            h.api.calls.clear()
+            drawDp(h.nineKey("2"), 0f, drift, steps = 6, ms = 16)
+            end()
+            h.advance(300)
+            assertEquals(why, emptyList<String>(), strokesSent())
+        }
     }
 
     @Test
@@ -311,12 +354,13 @@ class StrokeUatTest {
         class Row(val why: String, val strokes: String, val drawn: () -> Unit)
         assertRows(
             listOf(
-                // each quick and short, read after its wait: the next down on a letter sooner would make it a tap
+                // each quick and short, the next down 120ms after the last lift: a stroke too, so each is; the last read
+                // after its wait
                 Row("short, from any row: 竖 from the bottom row 26dp down, a short 点, a 横 26dp across", "snh") {
                     drawDp(h.key("x"), 0f, 26f)
-                    h.advance(200)
+                    h.advance(120)
                     drawDp(h.key("e"), 19f, 19f)
-                    h.advance(200)
+                    h.advance(120)
                     drawDp(h.key("a"), 26f, 0f)
                     h.advance(200)
                 },

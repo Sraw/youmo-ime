@@ -163,6 +163,12 @@ class GlideInput(
         return true
     }
 
+    /** A stroke held after its lift dropped, its timer with it: the field it was drawn for ended. */
+    fun forget() {
+        handler.removeCallbacks(woken)
+        touch.forget()
+    }
+
     /** Logged after the touches traced: a stroke taken back is a misread. */
     fun backspaced(time: Long) = touch.backspaced(time)
 

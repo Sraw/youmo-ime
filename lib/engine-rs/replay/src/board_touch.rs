@@ -255,6 +255,10 @@ pub(crate) fn board_touch(lines: &[&str]) -> Vec<String> {
                 touch.wake(now, &mut board);
                 at.to_string()
             }
+            "forget" => {
+                touch.forget();
+                "-".into()
+            }
             _ => {
                 now += f[2].parse::<i64>().unwrap();
                 let pointers: Vec<Pointer> = f[3]

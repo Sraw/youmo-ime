@@ -24,6 +24,7 @@ protocol GestureField: AnyObject {
     func retype() -> Bool
     /// What is typed goes in: the first candidate.
     func commitTyped()
+    /// A paste, as it is.
     func insert(_ text: String)
     /// So many of the user's Backspaces, a run for 恢复 to put back; [clearing]: kept by [cleared] or [swiped].
     func backspace(_ times: Int, clearing: Bool)

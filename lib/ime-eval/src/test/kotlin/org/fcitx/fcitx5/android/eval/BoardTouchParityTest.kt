@@ -151,14 +151,16 @@ class BoardTouchParityTest {
 
     /**
      * 九键's abc down to jkl at the pace of fast typing and of strokes drawn: one quick and short waits for the next
-     * down, a tap if it is a letter's in time; slower or longer ones read at their lift; `wake` the platform's timer.
+     * down; a letter's in time tells by its own touch, a tap or another stroke; slower or longer ones read at their lift;
+     * `wake` the platform's timer, `forget` a field's end.
      */
     private fun columnCases(): List<String> {
-        fun drift(dy: Int, ms: Int): List<String> {
+        fun stroke(dy: Int, ms: Int, after: Int, x: Float = 540f, y: Float = 108f): List<String> {
             val steps = ms / 20
-            return listOf("new ${GlideGesture.NINE_KEYS_DOWN} 33.0 1", "keys n 0", "set 0 1 0 0 0 0 0 40.0", "DOWN 0 0 0:540.0,108.0") +
-                (1..steps).map { "MOVE 0 20 0:540.0,${108f + dy * it / steps}" } + "UP 0 0 0:540.0,${108f + dy}"
+            return listOf("DOWN 0 $after 0:$x,$y") + (1..steps).map { "MOVE 0 20 0:$x,${y + dy * it / steps}" } + "UP 0 0 0:$x,${y + dy}"
         }
+        fun drift(dy: Int, ms: Int): List<String> =
+            listOf("new ${GlideGesture.NINE_KEYS_DOWN} 33.0 1", "keys n 0", "set 0 1 0 0 0 0 0 40.0") + stroke(dy, ms, 0)
         val jkl = listOf("DOWN 0 30 0:540.0,324.0", "UP 0 60 0:540.0,324.0")
         return drift(120, 80) + jkl +
             drift(120, 80) + listOf("DOWN 0 200 0:540.0,324.0", "UP 0 60 0:540.0,324.0") +
@@ -166,7 +168,19 @@ class BoardTouchParityTest {
             drift(120, 80) + listOf("DOWN 0 30 0:50.0,500.0", "UP 0 60 0:50.0,500.0") +
             drift(120, 300) + jkl + drift(180, 80) + jkl + drift(80, 80) + jkl +
             drift(120, 80).dropLast(1) +
-            listOf("POINTER_DOWN 1 0 0:540.0,228.0;1:540.0,324.0", "POINTER_UP 0 0 0:540.0,228.0;1:540.0,324.0", "UP 0 40 1:540.0,324.0")
+            listOf("POINTER_DOWN 1 0 0:540.0,228.0;1:540.0,324.0", "POINTER_UP 0 0 0:540.0,228.0;1:540.0,324.0", "UP 0 40 1:540.0,324.0") +
+            // strokes one after another, the next 120 ms on; the next still down past the wait, then a tap; a stroke
+            // drawn slowly after; a cancel or a field's end drops it
+            drift(120, 80) + stroke(120, 80, 120) + stroke(120, 80, 120) + listOf("wake 150") +
+            drift(120, 80) + listOf("DOWN 0 30 0:540.0,324.0", "wake 200", "UP 0 0 0:540.0,324.0") +
+            drift(120, 80) + stroke(120, 300, 50) +
+            drift(120, 80) + listOf("DOWN 0 30 0:540.0,324.0", "CANCEL 0 60 0:540.0,324.0", "wake 200") +
+            drift(120, 80) + listOf("forget", "wake 200") +
+            // the other finger off the letters: the stroke goes on; one from the split gap is no tap
+            drift(120, 80).dropLast(1) +
+            listOf("POINTER_DOWN 1 0 0:540.0,228.0;1:50.0,500.0", "POINTER_UP 0 0 0:540.0,228.0;1:50.0,500.0", "UP 0 40 1:50.0,500.0") +
+            listOf("new ${GlideGesture.DOWN} 33.0 1", "keys s 0", "set 0 1 0 0 0 0 0 40.0") + stroke(100, 80, 0, y = 50f) +
+            listOf("DOWN 0 30 0:690.0,80.0", "UP 0 60 0:690.0,80.0")
     }
 
     /** Every recording's events over the letters where they were, each way a touch is read. */
@@ -227,6 +241,7 @@ class BoardTouchParityTest {
                     now += f[1].toLong()
                     touch.wake(now)
                 }
+                "forget" -> "-".also { touch.forget() }
                 else -> {
                     now += f[2].toLong()
                     touch.dispatch(Event(f, now))

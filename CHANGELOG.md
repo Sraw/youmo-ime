@@ -16,10 +16,12 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 修复
 
-- 上滑、下滑设成的一对符号（比如 `“”`、`（）`），长按列表里正好是一对的项，上屏后光标停在两个中间，和符号面板里点的一样：接着打右边的会跨过，紧接着退格一起删；上滑、下滑设成的单个左括号也会补上右边的。
+- 上滑、下滑设成的一对符号（比如 `“”`、`（）`），长按列表里正好是一对的项，上屏后光标停在两个中间，和符号面板里点的一样：接着打右边的会跨过，紧接着退格一起删；上滑、下滑设成的单个左括号也会补上右边的。安卓上正好是一对的候选、自定义短语、快速输入的项上屏也一样。
+- iOS 和鸿蒙上粘贴的括号照原样上屏：从剪贴板面板（鸿蒙还有候选栏上复制的提示）贴一对 `（）`，光标在两个后面；贴单个 `（` 不再补上 `）`。iOS 的「粘贴」命令和「恢复」也一样。安卓本来就是这样。
+- 开着笔画筛选在九键上快打，手指在前一个键上朝下一个键带出去一段（比如打「好不好用」，2 上往 8 带了一下，出来「昊天宗」），也还是点按：又快又短的一笔（按下到抬手不到 0.2 秒、不到 0.75 个键高）抬手后约 0.15 秒内点了字母键，就算点按，两个键按顺序打出；接着又画了一笔，前一下照常是一笔，连着快画几笔不受影响。代价是这样又快又短的笔画筛选要晚约 0.15 秒出现。三个平台都一样。
 - 带刘海或挖孔的手机横过来时，键盘铺到刘海那一边的屏幕边上，不再在那边让出一条、露出后面的应用。
 - 从别的输入法切回来（或输入法的进程被系统结束后），键盘一出来就是原来的样子（比如乱序17、九键、五笔），不再先闪一下 26 键、空格上写「（不可用）」。
-- 九键左边一列、数字键盘的左列滑到一半停下时，自己对齐到整项，上下两头不再露半个；键盘高度变了也还从同一项开始。
+- 九键左边一列、数字键盘的左列滑到一半停下时，自己对齐到整项，上下两头不再露半个；安卓上键盘高度变了也还从同一项开始。
 
 ### Smaller changes
 
@@ -27,10 +29,12 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
-- A pair of marks set as a key's swipe (`“”`, `（）`), or an item of a long-press list that is a whole pair, goes in with the cursor between, as the symbol panel's does: the closing one typed next is stepped over, Backspace right after takes both; a swipe set to one opening bracket now adds its closer too.
+- A pair of marks set as a key's swipe (`“”`, `（）`), or an item of a long-press list that is a whole pair, goes in with the cursor between, as the symbol panel's does: the closing one typed next is stepped over, Backspace right after takes both; a swipe set to one opening bracket now adds its closer too. On Android a candidate, a custom phrase or a quick-input item that is exactly a pair goes in so too.
+- On iOS and HarmonyOS a pasted bracket goes in as it is: a pair `（）` pasted from the clipboard panel (on HarmonyOS also from the copy's hint on the candidate bar) leaves the cursor after both, a lone `（` no longer gets a `）`. iOS's Paste command and Restore likewise. Android already did so.
+- With the stroke filter on, typing fast on the nine keys while the finger slides from one key toward the next before it lifts (2 toward 8 in 好不好用, which came out as 昊天宗) is still a tap: a quick short stroke (under 0.2 s from down to lift, under 0.75 of a key's height) followed within about 0.15 s by a tap on a letter counts as a tap, both keys typed in order; followed by another stroke it stays a stroke, so strokes drawn quickly one after another are not affected. The cost: such a quick short stroke filters about 0.15 s later. The same on all three platforms.
 - On a phone with a notch or a hole in the screen turned sideways, the keyboard reaches the screen's edge on the notch's side instead of leaving a strip of the app showing there.
 - Coming back from another keyboard (or after the system ended the app's process), the keyboard shows its own layout (乱序17, the nine keys, 五笔) from the first frame, not 26 keys with 「（不可用）」 on the space bar for a moment.
-- The nine keys' left column and the number pad's come to rest on a whole item after a scroll, no half item at either end; a new keyboard height keeps the same item at the top.
+- The nine keys' left column and the number pad's come to rest on a whole item after a scroll, no half item at either end; on Android a new keyboard height keeps the same item at the top.
 
 ---
 

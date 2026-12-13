@@ -129,7 +129,7 @@ extension KeyboardViewController: GestureField {
         drop()
     }
 
-    func insert(_ text: String) { typeText(text) }
+    func insert(_ text: String) { typeText(text, paste: true) }
 
     func backspace(_ times: Int, clearing: Bool) {
         for _ in 0..<times { backspaceField(kept: !clearing) }
@@ -169,7 +169,7 @@ extension KeyboardViewController: GestureField {
 
     func putBack(_ text: String) {
         deleting = true
-        typeText(text)
+        typeText(text, paste: true)
         deleting = false
     }
 

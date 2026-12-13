@@ -3103,7 +3103,7 @@ KEYS_KEPT		false false 2
 KEYS		false false 4
 CANCEL_KEYS	ways 4478a000 43058000	true true 8
 REDRAW		false false 0
-KEYS_KEPT	tap 4478a000 43058000	false false 2
+KEYS_KEPT		false false 2
 KEYS		false false 6
 KEYS		false false 8
 KEYS		false false 12
@@ -3113,7 +3113,7 @@ KEYS		false false 22
 KEYS		false false 26
 KEYS		false false 26
 KEYS		false false 32
-KEYS		false false 0
+KEYS	tap 4478a000 43058000	false false 0
 KEYS_KEPT		false false 2
 KEYS		false false 4
 CANCEL_KEYS	ways 43598000 43938000	true true 10
@@ -4157,9 +4157,9 @@ KEYS_KEPT		false false 2
 CANCEL_KEYS	ways 43814000 43320000	true true 8
 REDRAW		true true 10
 REDRAW		true true 16
+REDRAW		true true 16
+REDRAW		true true 18
 KEYS	tap 43814000 43320000	false false 0
-KEYS		false false 0
-KEYS		false false 0
 KEYS		false false 0
 KEYS		false false 0
 KEYS		false false 0
@@ -4734,14 +4734,14 @@ CANCEL_KEYS	ways 43ac0000 434d0000	false false 6
 REDRAW		true true 12
 REDRAW		true true 14
 REDRAW		false false 0
-KEYS_KEPT	tap 43ac0000 434d0000	false false 2
+KEYS_KEPT		false false 2
 CANCEL_KEYS	ways 4411c000 431e8000	false false 6
 REDRAW		false false 8
 REDRAW		true true 14
 REDRAW		true true 18
 REDRAW		true true 24
 REDRAW		true true 28
-REDRAW	stroked 401b7777 3f291111 401dddde 3f380000 40217777 3f43bbbc 40257777 3f52aaac 40280000 3f608889 402aeeef 3f6eeef0 402dbbbc 3f7dddde 40322222 3f822222 40348889 3f89999a 40384444 3f8d1111 403c2222 3f915555 403e8889 3f984444 40424444 3f9d5555 40451111 3fa4cccc 40451111 3fa4cccc	false false 0
+REDRAW	stroked 3fb77777 3f5aaaab 3fabbbbc 3f4a2222 3f9e2222 3f377777 3f926666 3f2aaaab 3f873333 3f191111 3f7bbbbc 3f0ccccd 3f688889 3f011111 3f688889 3f011111; stroked 401b7777 3f291111 401dddde 3f380000 40217777 3f43bbbc 40257777 3f52aaac 40280000 3f608889 402aeeef 3f6eeef0 402dbbbc 3f7dddde 40322222 3f822222 40348889 3f89999a 40384444 3f8d1111 403c2222 3f915555 403e8889 3f984444 40424444 3f9d5555 40451111 3fa4cccc 40451111 3fa4cccc	false false 0
 KEYS		false false 0
 KEYS		false false 0
 KEYS		false false 0
@@ -6702,8 +6702,8 @@ KEYS		false false 12
 KEYS		false false 14
 CANCEL_KEYS	ways 42dd0000 42df0000	true true 16
 REDRAW	kb=kb mode=1 lp=300 cell=108.0x175.0 at=-51.5,24.0 dur=46 gap=440 far=41.7 dir=10 lift=41.0,-7.5 start=36@41.7 out=0 multi=0 res=Sh	false false 0
-REDRAW	tap 42dd0000 42df0000; ink down 447f0000 43864000	true false 2
-REDRAW	ink move 447f0000 43864000; ink up 123635	false false 0
+REDRAW	ink down 447f0000 43864000	true false 2
+REDRAW	ink move 447f0000 43864000; ink up 123635; tap 42dd0000 42df0000	false false 0
 REDRAW	ink down 446e4000 43b44000	true false 2
 REDRAW	ink move 446e8000 43b5c000; ink move 446e0000 43b48000; ink move 446d0000 43b4c000	true false 8
 REDRAW	ink move 446c2000 43b68000; ink move 446ca000 43b54000; ink move 446d6000 43b2c000	true false 14
@@ -10898,10 +10898,10 @@ KEYS		false false 6
 CANCEL_KEYS	ways 434a0000 43f30000	true true 8
 REDRAW		true true 12
 REDRAW	kb=kb mode=1 lp=300 cell=108.0x175.0 at=-14.0,48.5 dur=46 gap=3 far=67.5 dir=-149 lift=-58.0,34.5 start=31@42.5 out=0 multi=0 res=Sp	false false 0
-KEYS_KEPT	tap 434a0000 43f30000	false false 2
+KEYS_KEPT		false false 2
 KEYS		false false 4
 KEYS		false false 10
-KEYS	kb=kb mode=1 lp=300 cell=108.0x175.0 at=11.0,-14.0 dur=21 gap=18 far=12.5 dir=-180 lift=-12.5,0.0 start=- out=0 multi=0 res=L	false false 0
+KEYS	tap 434a0000 43f30000; kb=kb mode=1 lp=300 cell=108.0x175.0 at=11.0,-14.0 dur=21 gap=18 far=12.5 dir=-180 lift=-12.5,0.0 start=- out=0 multi=0 res=L	false false 0
 -		false false 0
 -		false false 0
 -		false false 0
@@ -14968,8 +14968,8 @@ CANCEL_KEYS	ways 44070000 42d80000	true true 6
 REDRAW		true true 8
 REDRAW		true true 10
 REDRAW	kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=80 gap=-1 far=120.0 dir=-90 lift=0.0,120.0 start=40@60.0 out=0 multi=0 res=Ss	false false 0
-KEYS_KEPT	tap 44070000 42d80000	false false 2
-KEYS	kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=60 gap=30 far=0.0 dir=0 lift=0.0,0.0 start=- out=0 multi=0 res=L	false false 0
+KEYS_KEPT		false false 2
+KEYS	tap 44070000 42d80000; kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=60 gap=30 far=0.0 dir=0 lift=0.0,0.0 start=- out=0 multi=0 res=L	false false 0
 -		false false 0
 -		false false 0
 -		false false 0
@@ -15046,8 +15046,8 @@ CANCEL_KEYS	ways 44070000 42d80000	true true 6
 REDRAW		true true 8
 REDRAW		true true 10
 REDRAW	kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=80 gap=-1 far=80.0 dir=-90 lift=0.0,80.0 start=40@40.0 out=0 multi=0 res=Ss	false false 0
-KEYS_KEPT	tap 44070000 42d80000	false false 2
-KEYS	kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=60 gap=30 far=0.0 dir=0 lift=0.0,0.0 start=- out=0 multi=0 res=L	false false 0
+KEYS_KEPT		false false 2
+KEYS	tap 44070000 42d80000; kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=60 gap=30 far=0.0 dir=0 lift=0.0,0.0 start=- out=0 multi=0 res=L	false false 0
 -		false false 0
 -		false false 0
 -		false false 0
@@ -15059,3 +15059,108 @@ REDRAW		true true 10
 KEYS	tap 44070000 42d80000	false false 0
 KEYS		false false 0
 KEYS	kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=120 gap=-1 far=120.0 dir=-90 lift=0.0,120.0 start=40@60.0 out=0 multi=1 res=T	false false 0
+-		false false 0
+-		false false 0
+-		false false 0
+KEYS_KEPT		false false 2
+KEYS		false false 4
+CANCEL_KEYS	ways 44070000 42d80000	true true 6
+REDRAW		true true 8
+REDRAW		true true 10
+REDRAW	kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=80 gap=-1 far=120.0 dir=-90 lift=0.0,120.0 start=40@60.0 out=0 multi=0 res=Ss	false false 0
+KEYS_KEPT		false false 2
+KEYS		false false 4
+CANCEL_KEYS	ways 44070000 42d80000	true true 6
+REDRAW		true true 8
+REDRAW		true true 10
+REDRAW	stroked 40100000 3ee66666 40100000 3f133333 40100000 3f333333 40100000 3f533333 40100000 3f733333 40100000 3f733333; kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=80 gap=120 far=120.0 dir=-90 lift=0.0,120.0 start=40@60.0 out=0 multi=0 res=Ss	false false 0
+KEYS_KEPT		false false 2
+KEYS		false false 4
+CANCEL_KEYS	ways 44070000 42d80000	true true 6
+REDRAW		true true 8
+REDRAW		true true 10
+REDRAW	stroked 40100000 3ee66666 40100000 3f133333 40100000 3f333333 40100000 3f533333 40100000 3f733333 40100000 3f733333; kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=80 gap=120 far=120.0 dir=-90 lift=0.0,120.0 start=40@60.0 out=0 multi=0 res=Ss	false false 0
+459499	stroked 40100000 3ee66666 40100000 3f133333 40100000 3f333333 40100000 3f533333 40100000 3f733333 40100000 3f733333	false false 0
+-		false false 0
+-		false false 0
+-		false false 0
+KEYS_KEPT		false false 2
+KEYS		false false 4
+CANCEL_KEYS	ways 44070000 42d80000	true true 6
+REDRAW		true true 8
+REDRAW		true true 10
+REDRAW	kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=80 gap=-1 far=120.0 dir=-90 lift=0.0,120.0 start=40@60.0 out=0 multi=0 res=Ss	false false 0
+KEYS_KEPT		false false 2
+9223372036854775807		false false 2
+KEYS	tap 44070000 42d80000; kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=200 gap=30 far=0.0 dir=0 lift=0.0,0.0 start=- out=0 multi=0 res=L	false false 0
+-		false false 0
+-		false false 0
+-		false false 0
+KEYS_KEPT		false false 2
+KEYS		false false 4
+CANCEL_KEYS	ways 44070000 42d80000	true true 6
+REDRAW		true true 8
+REDRAW		true true 10
+REDRAW	kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=80 gap=-1 far=120.0 dir=-90 lift=0.0,120.0 start=40@60.0 out=0 multi=0 res=Ss	false false 0
+KEYS_KEPT		false false 2
+KEYS		false false 4
+KEYS		false false 6
+KEYS		false false 8
+KEYS		false false 10
+CANCEL_KEYS	ways 44070000 42d80000	true true 12
+REDRAW		true true 14
+REDRAW		true true 16
+REDRAW		true true 18
+REDRAW		true true 20
+REDRAW		true true 22
+REDRAW		true true 24
+REDRAW		true true 26
+REDRAW		true true 28
+REDRAW		true true 30
+REDRAW		true true 32
+REDRAW	stroked 40100000 3ee66666 40100000 3f133333 40100000 3f333333 40100000 3f533333 40100000 3f733333 40100000 3f733333; stroked 40100000 3ee66666 40100000 3ef77777 40100000 3f044444 40100000 3f0ccccd 40100000 3f155555 40100000 3f1dddde 40100000 3f266666 40100000 3f2eeeef 40100000 3f377777 40100000 3f400000 40100000 3f488889 40100000 3f511111 40100000 3f599999 40100000 3f622222 40100000 3f6aaaab 40100000 3f733333 40100000 3f733333; kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=300 gap=50 far=120.0 dir=-90 lift=0.0,120.0 start=100@40.0 out=0 multi=0 res=Ss	false false 0
+-		false false 0
+-		false false 0
+-		false false 0
+KEYS_KEPT		false false 2
+KEYS		false false 4
+CANCEL_KEYS	ways 44070000 42d80000	true true 6
+REDRAW		true true 8
+REDRAW		true true 10
+REDRAW	kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=80 gap=-1 far=120.0 dir=-90 lift=0.0,120.0 start=40@60.0 out=0 multi=0 res=Ss	false false 0
+KEYS_KEPT		false false 2
+KEYS	kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=60 gap=30 far=0.0 dir=0 lift=0.0,0.0 start=- out=0 multi=0 res=C	false false 0
+9223372036854775807		false false 0
+-		false false 0
+-		false false 0
+-		false false 0
+KEYS_KEPT		false false 2
+KEYS		false false 4
+CANCEL_KEYS	ways 44070000 42d80000	true true 6
+REDRAW		true true 8
+REDRAW		true true 10
+REDRAW	kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=80 gap=-1 far=120.0 dir=-90 lift=0.0,120.0 start=40@60.0 out=0 multi=0 res=Ss	false false 0
+-		false false 0
+9223372036854775807		false false 0
+-		false false 0
+-		false false 0
+-		false false 0
+KEYS_KEPT		false false 2
+KEYS		false false 4
+CANCEL_KEYS	ways 44070000 42d80000	true true 6
+REDRAW		true true 8
+REDRAW		true true 10
+REDRAW		true true 10
+REDRAW	stroked 40100000 3ee66666 40100000 3f133333 40100000 3f333333 40100000 3f533333 40100000 3f733333 40100000 3f733333	false false 0
+TAKEN	kb=kb mode=1 lp=300 cell=240.0x216.0 at=0.0,0.0 dur=120 gap=-1 far=120.0 dir=-90 lift=0.0,120.0 start=40@60.0 out=0 multi=1 res=Ss	false false 0
+-		false false 0
+-		false false 0
+-		false false 0
+KEYS_KEPT		false false 2
+KEYS		false false 4
+CANCEL_KEYS	ways 44070000 42480000	true true 6
+REDRAW		true true 8
+REDRAW		true true 10
+REDRAW	stroked 40c8ee24 3f14d653 40c8ee24 3f5f417d 40c8ee24 3f94d653 40c8ee24 3fba0be8 40c8ee24 3fdf417d 40c8ee24 3fdf417d	false false 0
+KEYS_KEPT		false false 2
+KEYS	kb=kb mode=1 lp=300 cell=86.0x175.0 at=-3.0,-7.5 dur=60 gap=-1 far=0.0 dir=0 lift=0.0,0.0 start=- out=0 multi=0 res=L	false false 0

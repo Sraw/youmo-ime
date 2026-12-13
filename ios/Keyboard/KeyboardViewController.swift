@@ -412,7 +412,7 @@ final class KeyboardViewController: UIInputViewController {
     private static func clipboardHost(_ c: KeyboardViewController?) -> ClipboardPanel.Host {
         ClipboardPanel.Host(
             type: { [weak c] text in
-                c?.turn.run(in: c?.field, now: { c?.shownField }, gone: { c?.notices.say("输入框变了，没有粘贴") }) { c?.typeText(text) }
+                c?.turn.run(in: c?.field, now: { c?.shownField }, gone: { c?.notices.say("输入框变了，没有粘贴") }) { c?.typeText(text, paste: true) }
             },
             say: { [weak c] text, undo in c?.notices.say(text, undo: undo.map { ("撤销", "undo", $0) }) },
             close: { [weak c] in c?.panels.close() },
@@ -678,9 +678,9 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     /// Text as it is, past the engine (a symbol, the keypad): what is being typed stays, but English's word, now
-    /// followed by it, is done.
-    func typeText(_ text: String) {
-        write(fieldType(text: text, seen: around))
+    /// followed by it, is done. [paste]: a paste or a restore, no bracket paired (照原样上屏).
+    func typeText(_ text: String, paste: Bool = false) {
+        write(paste ? fieldPaste(text: text, seen: around) : fieldType(text: text, seen: around))
         // the engine is not to take it for its own last word
         if reground(key: text) == .go, !keys.composing { tell(started: false) }
     }
@@ -716,7 +716,7 @@ final class KeyboardViewController: UIInputViewController {
         let wasQuick = bar.shown.quick
         if r.deleteBefore > 0 || !r.commit.isEmpty || english {
             guard let edits = fieldWrite(commit: r.commit, typed: english ? r.preedit : "", delete: Int32(r.deleteBefore),
-                                         offered: r.candidates, seen: around, key: key) else {
+                                         offered: r.candidates, seen: around, key: key, cursorBack: r.cursorBack) else {
                 drop()
                 return false
             }
