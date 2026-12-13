@@ -69,24 +69,56 @@ class VoiceFunUatTest {
         voice.stuck = false
         voice.release()
         advance(300)
-        assertTrue(field.text.toString(), field.text.contains("你好"))
+        assertEquals("你好", field.text.toString())
         assertEquals("typed once, the lift after it taken as nothing", 1, voice.finishes)
     }
 
-    // 15 s from its last final text, not from the lift; once it gave up, what is final is typed, cut short
+    // its call aborted at the give-up never coming back either: the session waits 15 s more, then types what is final, cut short
     @Test
     @Uat("VO-63")
     fun itIsGivenUpByItsOwnClock() = hold { shown, lift ->
         voice.heard("今天天气，")
         advance(100)
         voice.stuck = true
+        voice.slowFun = true
         voice.hearing("很好")
         lift()
         advance(10_000)
         assertFalse("still recognizing", service.getString(R.string.voice_tap_cut_short) in shown())
-        advance(6_000)
-        // given up, what is final is typed as the talk's text, nothing more waited for
+        advance(19_000)
+        assertFalse("given up at 15 s, waited for 15 s more", service.getString(R.string.voice_tap_cut_short) in shown())
+        assertEquals(0, voice.closes)
+        advance(2_100)
         assertEquals("今天天气", field.text.toString())
+        assertTrue(shown().toString(), service.getString(R.string.voice_tap_cut_short) in shown())
+    }
+
+    // 15 s from its last final text, not from the lift: blocks still coming back long after it are waited for
+    @Test
+    @Uat("VO-63")
+    fun itsClockRunsFromTheLastFinalTextNotTheLift() = hold { shown, lift ->
+        voice.heard("今天天气，")
+        advance(100)
+        voice.stuck = true
+        voice.slowFun = true
+        voice.heard("很好，")
+        voice.heard("我们，")
+        voice.heard("出去玩")
+        lift()
+        // the third block's call left running: the talk's work not done
+        repeat(2) {
+            advance(10_000)
+            voice.answerHeld()
+        }
+        advance(14_000)
+        assertFalse("its last final text 14 s ago", service.getString(R.string.voice_tap_cut_short) in shown())
+        assertEquals(0, voice.closes)
+        advance(15_000)
+        assertFalse("given up 15 s after it, waited for 15 s more", service.getString(R.string.voice_tap_cut_short) in shown())
+        assertEquals(0, voice.closes)
+        advance(2_100)
+        assertTrue(shown().toString(), service.getString(R.string.voice_tap_cut_short) in shown())
+        assertEquals("今天天气，很好，我们，出去玩", field.text.toString())
     }
 
     // never told to talk before the models are in, the microphone on or not; the sound kept from the press all the same

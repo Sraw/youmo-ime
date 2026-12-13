@@ -20,12 +20,15 @@ class RustVoiceRun(config: RsRunConfig, language: VoiceLanguage, jni: Boolean) :
         door = if (jni) VoiceDoor(run) else null
     }
 
-    /** Throws [EngineException] once the run panicked (in this push or one before). */
+    /** Throws [EngineException] once the run panicked (in this push or one before); after [close], IllegalStateException. */
     fun push(event: RsVoiceEvent): List<RsVoiceOp> = door?.push(event) ?: run.push(event)
 
     val over: Boolean get() = run.over()
 
     fun calibrationAfter(): RsCalibration? = run.calibrationAfter()
+
+    /** What leaving the field now would type, null once over; asks nothing of [VoiceLanguage], so never waits on it. */
+    fun leavingText(): String? = run.leavingText()
 
     override fun close() {
         door?.release()

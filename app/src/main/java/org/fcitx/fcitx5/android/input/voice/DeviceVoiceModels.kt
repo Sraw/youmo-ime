@@ -23,6 +23,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -110,6 +112,9 @@ internal class DeviceVoiceModels(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val main = Handler(Looper.getMainLooper())
 
+    // [closed] set, and what close() lets go kept, under it: what a load makes after close() ran is let go by the load
+    private val closing = Any()
+
     @Volatile
     private var closed = false
 
@@ -180,12 +185,14 @@ internal class DeviceVoiceModels(
                     }
                 }
                 val made = made(loaded, words)
-                if (closed) {
+                if (!keptUnlessClosed({}) { models = loaded }) {
                     main.post { VoiceEngine.release() }
                     return@launch
                 }
-                models = loaded
                 sink.loaded(made)
+            } catch (e: CancellationException) {
+                main.post { VoiceEngine.release() }
+                throw e
             } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
                 // an Error past the acquire: let go, told as the models' failure
                 Timber.w(e, "voice load")
@@ -199,24 +206,33 @@ internal class DeviceVoiceModels(
         val isFun = loaded is VoiceEngine.Models.Fun
         // Fun-ASR is told the user's words and writes them itself; only those put in unasked are replaced after it
         language.replacing = if (isFun) words.homophones.alwaysOnly() else words.homophones
-        val set: RsVoiceSet? = if (words.homophones.isEmpty) null else try {
-            withTimeoutOrNull(SET_MS) { fcitx.runOnReady { voiceSet(words.homophones) } }
-        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-            Timber.w(e, "voice homophones")
-            null
+        val set: RsVoiceSet? = if (words.homophones.isEmpty) null else cancelledElsewhereAs(null) {
+            try {
+                withTimeoutOrNull(SET_MS) { fcitx.runOnReady { voiceSet(words.homophones) } }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                Timber.w(e, "voice homophones")
+                null
+            }
         }
+        currentCoroutineContext().ensureActive()
         val calibration = when (loaded) {
             is VoiceEngine.Models.Fun -> {
                 funRecognizer = FunEngine.Recognizer(loaded.asr, loaded.hints).let { if (slow > 1.0) SlowedRecognizer(it, slow) else it }
                 val power = appContext.getSystemService(PowerManager::class.java)
-                heatWatch = VoiceHeat(power).watch {
+                val watch = VoiceHeat(power).watch {
                     heatRead = it
                     sink?.heat(if (BuildConfig.DEBUG && VoiceDebug.hot) RsTier.PART_BY_PART else it.tier.rs)
                 }
+                keptUnlessClosed(watch::close) { heatWatch = watch }
                 VoiceFunCalibration.of(appContext).load(loaded.version).rs
             }
             is VoiceEngine.Models.Xasr -> {
-                stream = XasrDecoding(loaded.recognizer, VoiceEngine.stream(loaded.recognizer, words))
+                // may overlap the last talk's tail decoding on voice-run: CreateStream shares only the hotwords graph, under
+                // last_hotwords_mutex_ (lib/sherpa-onnx's online-recognizer-transducer-impl.h)
+                val made = XasrDecoding(loaded.recognizer, VoiceEngine.stream(loaded.recognizer, words))
+                keptUnlessClosed(made.stream::release) { stream = made }
                 RsCalibration(0.0, 0.0, 0.0, 0)
             }
         }
@@ -442,14 +458,22 @@ internal class DeviceVoiceModels(
         )
     }
 
+    // false, and [letGo] run, once closed
+    private inline fun keptUnlessClosed(letGo: () -> Unit, keep: () -> Unit): Boolean = synchronized(closing) {
+        if (closed) letGo() else keep()
+        !closed
+    }
+
     override fun close(calibration: RsCalibration?) {
-        closed = true
+        val loaded = synchronized(closing) {
+            closed = true
+            models
+        }
         stopMicrophone()
         sink = null
         heatWatch?.close()
         stream?.stream?.release()
         stream = null
-        val loaded = models
         // the debug slow-down is not this phone's speed
         if (loaded is VoiceEngine.Models.Fun && calibration != null && slow <= 1.0) {
             VoiceFunCalibration.of(appContext).save(loaded.version, calibration.kt)

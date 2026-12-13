@@ -998,7 +998,7 @@ def vo61(d):
     return f"框里「{t}」"
 
 
-# the blocked word's half; the held characters' are the JVM's (FunBlockingTest, VoiceBlockingTest)
+# the blocked word's half; the held characters' are lib/engine-rs/voice/tests/rules.rs's FunBlocking cases and VoiceBlockingTest
 @case("VO-64", base="B0-设置", mutates=True, needs=FUN)
 def vo64(d):
     script("13-words").block_word(d, "天气")

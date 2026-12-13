@@ -5,37 +5,51 @@
 package org.fcitx.fcitx5.android.engine.rs
 
 import java.nio.ByteBuffer
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 /**
  * [RsVoiceRun.push] through plain JNI (the ffi crate's `voice_door.rs`, registered as [JniDoor] loads the library):
- * the bytes UniFFI would write, read by the same generated converters. Holds a count of the run till [release].
+ * the bytes UniFFI would write, read by the same generated converters. Holds a count of the run till [release], or
+ * till the door is collected unreleased.
  */
 internal class VoiceDoor(run: RsVoiceRun) {
-    private val handle = run.uniffiCloneHandle()
-    private val released = AtomicBoolean(false)
-    private val calls = AtomicLong(1)
+    private val held = Held(run.uniffiCloneHandle())
+    private val cleanable = UniffiLib.CLEANER.register(this, held)
 
+    /** Throws [EngineException] (a released door's push too, as the run's own panic). */
     fun push(event: RsVoiceEvent): List<RsVoiceOp> {
         val bytes = ByteBuffer.allocate(FfiConverterTypeRsVoiceEvent.allocationSize(event).toInt())
             .also { FfiConverterTypeRsVoiceEvent.write(event, it) }.array()
-        do {
-            val c = calls.get()
-            check(c != 0L) { "the voice door was released" }
-        } while (!calls.compareAndSet(c, c + 1))
+        held.enter()
         val answer = try {
-            push(handle, bytes)
+            push(held.handle, bytes)
         } finally {
-            if (calls.decrementAndGet() == 0L) release(handle)
+            held.done()
         }
-        val buf = ByteBuffer.wrap(checkNotNull(answer) { "the voice door answered nothing" })
+        val buf = ByteBuffer.wrap(answer ?: throw EngineException.Panic("the voice door answered nothing"))
         if (buf.get().toInt() == 0) return FfiConverterSequenceTypeRsVoiceOp.read(buf)
         throw FfiConverterTypeEngineError.read(buf)
     }
 
-    fun release() {
-        if (released.compareAndSet(false, true) && calls.decrementAndGet() == 0L) release(handle)
+    /** At most once, whether called or cleaned. */
+    fun release() = cleanable.clean()
+
+    // apart from the door: a cleaner's action holding it would keep it reachable
+    private class Held(val handle: Long) : Runnable {
+        private val calls = AtomicLong(1)
+
+        fun enter() {
+            do {
+                val c = calls.get()
+                if (c == 0L) throw EngineException.Panic("the voice door was released")
+            } while (!calls.compareAndSet(c, c + 1))
+        }
+
+        override fun run() = done()
+
+        fun done() {
+            if (calls.decrementAndGet() == 0L) release(handle)
+        }
     }
 
     companion object {

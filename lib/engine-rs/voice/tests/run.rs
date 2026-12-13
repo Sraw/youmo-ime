@@ -42,14 +42,11 @@ fn run(field: Field) -> VoiceRun {
 }
 
 fn run_for(field: Field, enhanced: bool) -> VoiceRun {
-    let config = RunConfig {
-        as_it_goes: false,
-        composes: true,
-        end_mark: Mode::Auto,
-        field,
-        polish_hinted: Vec::new(),
-        enhanced,
-    };
+    run_as(field, enhanced, true, false)
+}
+
+fn run_as(field: Field, enhanced: bool, composes: bool, as_it_goes: bool) -> VoiceRun {
+    let config = RunConfig { as_it_goes, composes, end_mark: Mode::Auto, field, polish_hinted: Vec::new(), enhanced };
     VoiceRun::new(config, Box::new(NoLanguage))
 }
 
@@ -58,6 +55,10 @@ fn loaded(engine: Engine) -> VoiceEvent {
 }
 
 fn loaded_with(engine: Engine, polish: bool) -> VoiceEvent {
+    loaded_fun(engine, polish, FunConfig::default())
+}
+
+fn loaded_fun(engine: Engine, polish: bool, fun: FunConfig) -> VoiceEvent {
     VoiceEvent::Loaded(Box::new(Loaded {
         engine,
         polish: polish.then(|| (common::tags(&common::golden()), true)),
@@ -66,7 +67,7 @@ fn loaded_with(engine: Engine, polish: bool) -> VoiceEvent {
         homophones: Arc::new(VoiceHomophones::none()),
         blocked: Vec::new(),
         held: HashSet::new(),
-        fun: FunConfig::default(),
+        fun,
         calibration: CalibrationState::NONE,
     }))
 }
@@ -88,6 +89,9 @@ struct Executor {
     tagger: Option<Fake>,
     tagged: usize,
     at: Option<RecordTime>,
+    // the platform's call under way never coming back
+    fun_silent: bool,
+    tagger_silent: bool,
 }
 
 impl Executor {
@@ -108,6 +112,8 @@ impl Executor {
                         ),
                     ),
                     VoiceOp::FeedStream(s) => self.fed += s.len(),
+                    VoiceOp::RunTagger(_) if self.tagger_silent => {}
+                    VoiceOp::DecodeFun(_) if self.fun_silent => {}
                     VoiceOp::RunTagger(text) => {
                         self.tagged += 1;
                         let labels = self.tagger.as_mut().and_then(|f| f.labels(text));
@@ -158,6 +164,30 @@ impl Executor {
         }
     }
 
+    fn tick(&mut self, now: i64) {
+        self.now = now;
+        self.push(VoiceEvent::Tick { now });
+    }
+
+    // the tail read till the microphone closes
+    fn tail(&mut self) {
+        self.speaking = false;
+        while !self.log.contains(&VoiceOp::StopMic) {
+            self.talk(1);
+            assert!(self.now < 60_000, "the microphone never closed");
+        }
+    }
+
+    fn talk_line(&self) -> &str {
+        self.log
+            .iter()
+            .find_map(|o| match o {
+                VoiceOp::Log(l) if l.starts_with("voice talk:") => Some(l.as_str()),
+                _ => None,
+            })
+            .expect("a talk line")
+    }
+
     fn committed(&self) -> Vec<Text> {
         self.log.iter().filter_map(|op| if let VoiceOp::Commit(t) = op { Some(t.clone()) } else { None }).collect()
     }
@@ -175,6 +205,8 @@ fn executor(field: Field) -> Executor {
         tagger: None,
         tagged: 0,
         at: None,
+        fun_silent: false,
+        tagger_silent: false,
     }
 }
 
@@ -418,4 +450,150 @@ fn leaving_mid_block_ends_the_enhanced_talk_once() {
     assert_eq!(Some(&VoiceOp::Stop(None)), x.log.last());
     let lines = x.log.iter().filter(|o| matches!(o, VoiceOp::Log(l) if l.starts_with("voice talk:"))).count();
     assert_eq!(1, lines);
+}
+
+// what the platform keeps to type itself when the run is too busy to be told of the leaving: what the leaving types
+#[test]
+fn the_leaving_text_is_what_leaving_then_types() {
+    for (composes, as_it_goes) in [(true, true), (true, false), (false, false)] {
+        let mut x = executor(Field::Other);
+        x.run = run_as(Field::Other, false, composes, as_it_goes);
+        x.push(loaded(Engine::Base));
+        x.talk(20);
+        x.push(VoiceEvent::Partial(t("你好")));
+        x.push(VoiceEvent::Partial(t("你好世界")));
+        let kept = x.run.leaving_text();
+        assert!(kept.is_some(), "composes {composes} as it goes {as_it_goes}");
+        x.push(VoiceEvent::Leaving);
+        assert_eq!(kept.into_iter().collect::<Vec<_>>(), x.committed(), "composes {composes} as it goes {as_it_goes}");
+        assert_eq!(None, x.run.leaving_text());
+    }
+}
+
+fn enhanced_executor(polish: bool) -> Executor {
+    let mut x = executor(Field::Other);
+    x.run = run_for(Field::Other, true);
+    x.push(loaded_with(Engine::Fun, polish));
+    x
+}
+
+// tick's give-up for the enhanced voice: before its release the base's, after it the talk's own clock, asked again
+// till it says overdue; overdue or its work done, given up and FINISH_MS more
+#[test]
+fn the_enhanced_voice_gives_up_by_its_release_and_its_clock() {
+    struct Row {
+        why: &'static str,
+        tail: bool,
+        done: bool,
+        // after the stop: the tick, and whether the talk is over then
+        ticks: &'static [(i64, bool)],
+        end: Message,
+    }
+    let rows = [
+        Row {
+            why: "not released: the base's give-up, what was heard typed",
+            tail: false,
+            done: false,
+            ticks: &[(14_999, false), (15_000, true)],
+            end: Message::CutShort,
+        },
+        Row {
+            why: "released, not overdue: asked again a second on, then given up",
+            tail: true,
+            done: false,
+            ticks: &[(15_000, false), (15_999, false), (16_000, false), (30_999, false), (31_000, true)],
+            end: Message::CutShort,
+        },
+        Row {
+            why: "released, overdue: given up at once",
+            tail: true,
+            done: false,
+            ticks: &[(20_000, false), (34_999, false), (35_000, true)],
+            end: Message::CutShort,
+        },
+        Row {
+            why: "its work done, the polish not: given up at once",
+            tail: true,
+            done: true,
+            ticks: &[(15_000, false), (29_999, false), (30_000, true)],
+            end: Message::Nothing,
+        },
+    ];
+    for row in rows {
+        let mut x = enhanced_executor(row.done);
+        x.tagger_silent = row.done;
+        x.talk(40);
+        x.fun_silent = !row.done;
+        let stop = x.now;
+        x.push(VoiceEvent::UserStop { now: stop });
+        if row.tail {
+            x.tail();
+            assert!(x.now - stop < 1_000, "{}: the tail ran to {}", row.why, x.now - stop);
+        }
+        for &(after, over) in row.ticks {
+            x.tick(stop + after);
+            assert_eq!(over, x.run.over(), "{}: at {after}", row.why);
+        }
+        assert_eq!(Some(&VoiceOp::Stop(Some(row.end))), x.log.last(), "{}", row.why);
+        assert_eq!(row.end == Message::CutShort, !x.committed().is_empty(), "{}", row.why);
+    }
+}
+
+// the enhanced pack known from the press: its models coming in go on with the odds scored so far
+#[test]
+fn the_enhanced_packs_odds_go_on_through_its_models_coming_in() {
+    let mut x = executor(Field::Other);
+    x.run = run_for(Field::Other, true);
+    x.talk(5);
+    x.push(loaded(Engine::Fun));
+    x.talk(5);
+    let scored: usize = x
+        .log
+        .iter()
+        .map(|o| match o {
+            VoiceOp::RunVad(asks) => asks.iter().filter(|a| a.odds.is_some()).count(),
+            _ => 0,
+        })
+        .sum();
+    x.push(VoiceEvent::Leaving);
+    assert!(x.talk_line().contains(&format!(" oddsSpeech={scored} ")), "{scored}: {}", x.talk_line());
+}
+
+// the microphone stopped for the enhanced voice falling behind: 识别中… first, the notice in its place, then the end
+#[test]
+fn the_enhanced_voice_stopping_itself_says_so_after_recognizing() {
+    let mut x = executor(Field::Other);
+    x.run = run_for(Field::Other, true);
+    x.fun_silent = true;
+    x.push(loaded_fun(Engine::Fun, false, FunConfig { behind_ms: 1, stop_ms: 2, ..FunConfig::default() }));
+    // a part ends at the pause, its recognition never back
+    x.talk(20);
+    x.speaking = false;
+    x.talk(20);
+    let at = |op: &VoiceOp| x.log.iter().position(|o| o == op);
+    let notice = at(&VoiceOp::Hint(Hint::Notice(youmo_voice::fun::talk::FunNotice::Stopped))).expect("the notice");
+    assert!(at(&VoiceOp::Hint(Hint::Recognizing)).expect("recognizing") < notice);
+    assert!(!x.log[..notice].iter().any(|o| matches!(o, VoiceOp::Stop(_))));
+}
+
+// a talk ended before its text came: its line says how, and whether anything went in
+#[test]
+fn the_talk_line_of_a_talk_cut_short_says_whether_it_typed() {
+    let cases = [
+        (VoiceEvent::Leaving, true, "end=closed", 1),
+        (VoiceEvent::UserCancel, true, "end=closed", 0),
+        (VoiceEvent::Failed(Failure::Recognition), true, "end=failed", 1),
+        (VoiceEvent::Failed(Failure::Recognition), false, "end=failed", 0),
+    ];
+    for (event, heard, end, typed) in cases {
+        let mut x = executor(Field::Other);
+        x.push(loaded(Engine::Base));
+        x.talk(20);
+        if heard {
+            x.push(VoiceEvent::Partial(t("你好")));
+        }
+        x.push(event);
+        let line = x.talk_line();
+        assert!(line.contains(end) && line.ends_with(&format!("typed={typed}")), "{line}");
+    }
 }

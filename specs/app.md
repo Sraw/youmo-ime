@@ -2367,20 +2367,37 @@ resets it and ends the engine's window.
   (the user's rule), back to 正在听 at the first sound.
 - The cue's vibration and the voice ticks go through `VoiceStyle.vibrate` → `InputFeedbacks.hapticFeedback`, so
   they follow 按键时振动, its length and strength.
-- The microphone is read from the moment it opens, never waiting on the models: what it reads goes into an
-  unbounded channel in order, and the recognizer's coroutine (`Dispatchers.Default.limitedParallelism(1)`)
-  takes it once `VoiceEngine.acquire` is done. The recognizer's load holds `VoiceEngine.lock`; the models stay
+- The microphone is read from the moment it opens, never waiting on the models: `DeviceVoiceModels`' capture
+  (on `Dispatchers.IO`) pushes each read as a `Pcm` event onto `VoiceListener`'s queue, and the run keeps the sound
+  heard before its `Loaded` event (the models' load, also on `Dispatchers.IO`, through `VoiceEngine.acquire`). The recognizer's load holds `VoiceEngine.lock`; the models stay
   `KEEP_MS` (2 min; `FUN_KEEP_MS`, 1 min, for the enhanced pack's ~700 MB) after the last listener lets go.
 - The record's buffer is 2 s, the least the HAL takes as a last try.
-- Debug line the UAT parses: `voice ready: fromStartMs=` (start() to the first sample not zero).
+- Debug line the UAT parses: `voice ready: fromStartMs=` (the talk's start, as the microphone is asked to open, to
+  the run's `Hint::Ready` done on `voice-run`: the first sample not zero, once pushed).
 
 ### Voice: streaming, the segments and the polish
 
 - Who decides: a talk's decisions below are `youmo-voice`'s `VoiceRun` (specs/rust-engine.md, `voice_door`), with
   nothing in Kotlin to fall back to; ime-core's voice classes named here are its oracle in tests. `VoiceSession` turns
-  presses, ticks (every 50 ms) and the field into the run's events and its UI ops into the card and the field;
-  `VoiceListener` pushes on one thread and runs the model ops (`DeviceVoiceModels`: the microphone, silero, sherpa,
-  Fun-ASR, the tagger), logging how long pushes take (`voice push: n= medianUs= p99Us= maxUs=`, a talk's windows).
+  presses, ticks (every 50 ms) and the field into the run's events and its UI ops into the card and the field.
+- `VoiceListener` is the executor, with no voice state of its own to decide on: every talk's pushes go one at a time
+  on the single-thread executor `voice-run` (`VoiceListener.THREAD`), each push's ops done in order and the events they
+  make (the VAD's answers, the stream's segments, the tagger's labels) pushed back before the next queued event. Model
+  ops go to `VoiceModels` (on the device `DeviceVoiceModels`: the microphone, silero, sherpa's `XasrDecoding`, Fun-ASR,
+  the tagger); UI ops (Show, Compose, Commit, Level, Hint, Stop) are posted to the main thread in order; `Log` ops are
+  the run's lines (`voice talk:` at every talk's end, `voice capture:`, `voice segments:`, the enhanced voice's `voice timing:`), logged as
+  below. A Fun call is a `DecodeFun` op run on `FunEngine.thread`, its answer pushed back as a `FunText` event; the
+  models are let go only after the run's `Stop` and once no Fun call is running (freeing the native context under
+  one crashes). A model op that throws is pushed as `Failed(RECOGNITION)`; a push that throws (the run's panic, the
+  door's or the bindings' error) answers `StopMic`, a `Commit` of what leaving would have typed, and
+  `Stop(RecognitionFailed)`.
+- `leave()` (the field being left, its connection about to go; the main thread): waits up to 250 ms for a push under
+  way, then pushes `Leaving` there and does its ops at once, with what was answered before and not yet shown. When the
+  run stays busy longer (a push asking the engine waits up to 1 s per question on the fcitx thread), it hands back
+  what was answered so far and a `Commit` of the text the run's `leavingText` gave after the last push that answered
+  for the main thread, and still queues `Leaving` for the run, whose answers then come after the talk ended.
+- Debug builds log how long the microphone's pushes (its reads and silero's answers) take at a talk's close:
+  `voice push: n= kept= medianUs= p99Us= maxUs=` (n all of them, the median and p99 of the last `kept`, up to 4096).
 - One `OnlineRecognizer` (sherpa-onnx's streaming zipformer transducer, chunk 1920 ms, modified beam search 16,
   n-best) decodes as the audio comes; no VAD cuts the segments (silero only says whether a segment was speech, **Quiet** below). Its endpoint rules (2.4 s of silence before
   anything, 1.2 s after something (set in `VoiceEngine.config()`; the Kotlin API's default is 1.4 s), 20 s at most) close a segment: the run (`youmo-voice`'s `choice`) picks its text among the
@@ -2531,12 +2548,12 @@ ends a segment `padMs` (0.3 s) into its 0.6 s pause and begins one `leadMs` (0.5
 without the pad after, 30 talks with a soft tail lost 12 characters, 6 with it; on v6.3 a soft first syllable is under the
 threshold too, and at 0.3 s early a block late in VO-75's 「我们走吧」 read 「你们走吧」 (2 of 8 window phases offline, 2 of 3
 talks on the emulator; 0.4, 0.5 and 0.7 s none; below); a block's 1.2 s pause and a seam's 3 s
-are the speaker's, counted without the pads); a feeder hands them to
-`FunTalk.heard` and releases it when the audio ends; `FunTalk.work` runs on `FunEngine.thread`, one native context for
-every talk, so `close()` cancels the talk rather than leaving the thread waiting. What it tells (`Out.live`, `Out.closed`,
-written by `FunTyped`: a closing block's text with the end held for it, and what is not typed yet; `FunTalk` decides what runs when)
-goes through a channel to the decoder, where the user's words (`VoiceChoice.Talk`, the 「总是换」 ones only:
-`VoiceHomophones.alwaysOnly`) and `VoiceLive` take it as X-ASR's segments; no n-best, no rerank. The user's words are
+are the speaker's, counted without the pads); the run's `FunTalk` hears each pushed `Pcm` with its odds and is released
+when the audio ends. `FunTalk` decides what runs when: each call is a `DecodeFun` op run on `FunEngine.thread` (one
+native context for every talk, so a closed talk's call is aborted rather than left running) and answered by a `FunText`
+event. What it tells (live and closed text, written by its `FunTyped`: a closing block's text with the end held for it,
+and what is not typed yet) the run takes as X-ASR's segments, with the user's 「总是换」 words
+(`VoiceHomophones.alwaysOnly`) replaced after it; no n-best, no rerank. The user's words are
 told to Fun instead, on whole blocks only (idle and at the release, and the end of a part alone in its block, below; not
 ticks nor other part ends): `FunTalk`'s `hotwords`,
 `VoiceHomophones.promptWords` on the block's draft (a second try's: its first try's text; a part's end's: its last tick's), up to 5 read like a stretch
@@ -2672,12 +2689,12 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   ends; envPeak, peakGainDb and vadWindows as above; `VoiceQuiet.summary` (windows, with sound, voiced, the floor, the
   3rd loudest, the segments judged and each one's last `VoiceQuiet.Why`: voiced, soft, blind kept; unvoiced, latin,
   no_level dropped); and whether anything was typed. A tester's log tells a VAD that heard nothing from a gate that
-  dropped what it heard. The line is written by `VoiceTalkLine` (ime-core); uat/scripts/12-voice.py's `fun_talk` reads
-  it as name=value pairs, and `VoiceTalkLineTest` holds the two to each other with the script's own pattern.
-- **Quiet**: `VoiceQuiet` (ime-core) decides per recognizer segment whether it is typed (and shown).
-  `VoiceSegments` (ime-core) cuts the talk into those segments and asks it; `VoiceRecognition` is
-  its seam to the recognizer (sherpa-onnx in DeviceVoiceModels' `XasrDecoding`, a script in VoiceSegmentsTest); the one
-  `VoiceQuiet`, fed by the capture thread, is handed in.
+  dropped what it heard. The run writes the line as a `Log` op (`youmo-voice`'s talk line, ime-core's `VoiceTalkLine` its
+  oracle); uat/scripts/12-voice.py's `fun_talk` reads it as name=value pairs, and `VoiceTalkLineTest` holds the two to each other with the script's own pattern.
+- **Quiet**: the run's quiet (`youmo-voice`; ime-core's `VoiceQuiet` its oracle) decides per recognizer segment whether
+  it is typed (and shown). The run cuts the talk into those segments from the stream's events (`FeedStream` and
+  `FinishStream` ops on `voice-run`, sherpa-onnx in DeviceVoiceModels' `XasrDecoding`) and feeds its quiet the windows of
+  each pushed `Pcm` with silero's answers (`RunVad` ops).
   The gain lifts a quiet room 20 dB and the recognizer reads the lifted floor (a fan, traffic, plain
   zeroes) as a short English phrase, 「I'm sorry.」 in 118 of 126 such results measured (a OnePlus 6T at
   −66 dBFS typed 「I'm sory」, 2026-11-06; an emulator's silent microphone 「H」「I'm」), and a louder
