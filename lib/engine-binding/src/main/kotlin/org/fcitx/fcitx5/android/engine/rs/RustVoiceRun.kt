@@ -1,0 +1,39 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.engine.rs
+
+/**
+ * One talk's decisions, `youmo-voice`'s [RsVoiceRun]: [push] what happened, do the ops it answers in order. [jni]: the
+ * pushes through [VoiceDoor] (the app's), else JNA (Robolectric's, whose sandboxes each load the library anew).
+ */
+class RustVoiceRun(config: RsRunConfig, language: VoiceLanguage, jni: Boolean) : AutoCloseable {
+    private val run: RsVoiceRun
+    private val door: VoiceDoor?
+
+    init {
+        libraryReady()
+        // the library keeps one callback table a process: this class loader's set again (RustEngines' bindCallbacks)
+        uniffiCallbackInterfaceVoiceLanguage.register(UniffiLib)
+        run = RsVoiceRun(config, language)
+        door = if (jni) VoiceDoor(run) else null
+    }
+
+    /** Throws [EngineException] once the run panicked (in this push or one before). */
+    fun push(event: RsVoiceEvent): List<RsVoiceOp> = door?.push(event) ?: run.push(event)
+
+    val over: Boolean get() = run.over()
+
+    fun calibrationAfter(): RsCalibration? = run.calibrationAfter()
+
+    override fun close() {
+        door?.release()
+        run.close()
+    }
+
+    companion object {
+        /** The characters the recognizer writes as tokens of their own, of its tokens.txt; every Han one for Fun-ASR. */
+        fun recognizerChars(enhanced: Boolean, tokens: String): List<String> = voiceRecognizerChars(enhanced, tokens)
+    }
+}

@@ -10,3 +10,9 @@ android_cleaner = false
 type_name = "String"
 lift = "utf16Text({})"
 lower = "utf16Bytes({})"
+
+# samples as their little-endian f32 bytes: a FloatArray, not a list of boxed floats (engine-binding's Samples.kt)
+[bindings.kotlin.custom_types.Samples]
+type_name = "FloatArray"
+lift = "samplesOf({})"
+lower = "samplesBytes({})"

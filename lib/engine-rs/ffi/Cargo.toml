@@ -24,6 +24,7 @@ youmo-host = { path = "../host" }
 youmo-pack = { path = "../pack" }
 youmo-scene = { path = "../scene" }
 youmo-settings = { path = "../settings" }
+youmo-voice = { path = "../voice" }
 youmo-replay = { path = "../replay", optional = true }
 # jni_door takes a host's cloned handle for its Arc's pointer, as 0.33 makes it; host_tests holds a new one to that
 uniffi = "0.33"
