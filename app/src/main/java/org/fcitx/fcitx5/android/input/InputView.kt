@@ -379,6 +379,9 @@ class InputView(
     private val pet: PetHost?
     // the status bar and a cutout over the top of the window, where a pet standing above stops
     private var roomInset = 0
+
+    // turned, a cutout's strip left and right, which the keys keep clear of; before init, which places the board
+    private var cutouts = 0 to 0
     private val boardMover by lazy { BoardMover(keyboardView, listOf(windowManager.view) + boardFollowers) }
 
     init {
@@ -529,10 +532,6 @@ class InputView(
     }
 
     private var placed: List<Int?>? = null
-
-    // turned, a cutout's strip left and right, which the keys keep clear of (KeyboardArea.underCutout off)
-    private var cutoutLeft = 0
-    private var cutoutRight = 0
     private var placedSide: SplitKeyboard.Dock? = null
 
     private fun updateKeyboardSize(slide: Boolean = false) {
@@ -549,10 +548,7 @@ class InputView(
         val bottomPadding = if (floating) 0 else keyboardBottomPaddingPx
         oneHandedPlaced = placement != null && !floatingController.splitsBuilt
         placeScenes(if (floating) emptySet() else SceneWindow.placement(oneHandedPlaced, floatingController.splitsBuilt))
-        val placing = listOf(
-            boardHeight, bottomPadding, sidePadding, placement?.side?.ordinal, placement?.widthDp, if (oneHandedPlaced) 1 else 0,
-            cutoutLeft, cutoutRight,
-        )
+        val placing = listOf(boardHeight, bottomPadding, sidePadding, placement?.side?.ordinal, placement?.widthDp, if (oneHandedPlaced) 1 else 0, cutouts.first, cutouts.second)
         if (placing == placed) return
         boardMover.move(RustFloating.boardMove(slide, placed != null, placedSide, placement?.side))
         placed = placing
@@ -563,7 +559,7 @@ class InputView(
         bottomPaddingSpace.updateLayoutParams {
             height = bottomPadding
         }
-        val (cutLeft, cutRight) = if (floating) 0 to 0 else cutoutLeft to cutoutRight
+        val (cutLeft, cutRight) = if (floating) 0 to 0 else cutouts
         placeBoard(placement, sidePadding + cutLeft, sidePadding + cutRight)
         BoardFollowers.place(boardFollowers, windowManager.view, placement?.side, sidePadding, cutLeft, cutRight)
     }
@@ -589,10 +585,6 @@ class InputView(
             rightToRight = unset
             width = if (placement == null) 0 else dp(placement.widthDp)
             when {
-                side == null && left == 0 && right == 0 -> {
-                    leftToLeft = LayoutParams.PARENT_ID
-                    rightToRight = LayoutParams.PARENT_ID
-                }
                 side == null -> {
                     if (left == 0) leftToLeft = LayoutParams.PARENT_ID else leftToRight = leftPaddingSpace.existingOrNewId
                     if (right == 0) rightToRight = LayoutParams.PARENT_ID else rightToLeft = rightPaddingSpace.existingOrNewId
@@ -673,12 +665,7 @@ class InputView(
         val navBar = getNavBarBottomInset(insets)
         val compat = WindowInsetsCompat.toWindowInsetsCompat(insets)
         roomInset = compat.getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()).top
-        val cutout = compat.getInsets(WindowInsetsCompat.Type.displayCutout())
-        val clear = KeyboardArea.landscape(context) && !KeyboardArea.underCutout()
-        val cutouts = (if (clear) cutout.left else 0) to (if (clear) cutout.right else 0)
-        val cutoutsMoved = cutouts != cutoutLeft to cutoutRight
-        cutoutLeft = cutouts.first
-        cutoutRight = cutouts.second
+        val cutoutsMoved = cutouts != KeyboardArea.cutoutsBeside(context, compat).also { cutouts = it }
         if (floating) floatingController.insets(floatingBottomInset(insets), roomInset)
         bottomPaddingSpace.updateLayoutParams<LayoutParams> {
             // 贴底: no room for the bar, for ROMs whose hidden gesture line still takes it

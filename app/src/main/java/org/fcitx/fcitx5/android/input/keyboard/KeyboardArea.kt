@@ -14,6 +14,7 @@ import android.view.ContextThemeWrapper
 import android.view.WindowInsets
 import androidx.annotation.RequiresApi
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.WindowInsetsCompat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
@@ -355,6 +356,13 @@ object KeyboardArea {
 
     /** 横屏时铺到刘海下面: turned, the keys reach under a cutout; off, InputView pads its side. */
     fun underCutout(): Boolean = ThemeManager.prefs.landscapeUnderCutout.getValue()
+
+    /** The cutout's width left and right that InputView pads the keys by: turned, with [underCutout] off. */
+    fun cutoutsBeside(ctx: Context, insets: WindowInsetsCompat): Pair<Int, Int> {
+        if (!landscape(ctx) || underCutout()) return 0 to 0
+        val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+        return cutout.left to cutout.right
+    }
 
     /** [room]: [predictedRoom] until the view has its own. The app keeps its 120 dp where the rows can give it. */
     fun keysHeight(ctx: Context, codeRowDp: Int, handle: Int = 0, room: Int? = null, rows: Double = KeyboardHeightCap.DEFAULT_ROWS): Int =
