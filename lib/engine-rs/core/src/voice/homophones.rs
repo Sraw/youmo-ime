@@ -9,6 +9,7 @@
 use super::{index_of, is_han};
 use crate::data::PinyinData;
 use crate::phrase::java_compare;
+use crate::pinyin::{Fuzzy, split, syllables};
 use crate::runtime::{UserWord, UserWordKind};
 use crate::text::Text;
 use std::collections::{HashMap, HashSet};
@@ -27,6 +28,34 @@ pub const ALWAYS: f32 = f32::INFINITY;
 pub const MAX_CHOICES: usize = 16;
 /// `TONE_STRIDE`: what [reading] multiplies a syllable's id by, for its tone below.
 pub const TONE_STRIDE: i32 = 8;
+
+/// `PROMPT_WORDS`: words in Fun-ASR's hotword prompt at most: more lists more wrong ones, and each costs prefill.
+pub const PROMPT_WORDS: usize = 5;
+
+/// `PROMPT_FUZZY`: what speech blurs, the accents' and not the keyboard's slips.
+const PROMPT_FUZZY: [Fuzzy; 6] = [Fuzzy::ZZh, Fuzzy::CCh, Fuzzy::SSh, Fuzzy::LN, Fuzzy::InIng, Fuzzy::EnEng];
+
+// a syllable and those it is blurred with: each initial and final with its partner of PROMPT_FUZZY
+fn blurs(syllable: i32) -> HashSet<i32> {
+    let table = syllables();
+    let mut out = HashSet::from([syllable]);
+    let Some((initial, fin)) = split(table.spelling(syllable)) else { return out };
+    let mut initials = vec![initial];
+    initials.extend(PROMPT_FUZZY.iter().filter(|f| f.on_initial()).filter_map(|f| f.partner(initial)));
+    let mut finals = vec![fin];
+    finals.extend(
+        PROMPT_FUZZY.iter().filter(|f| !f.on_initial() && f.applies_after(initial)).filter_map(|f| f.partner(fin)),
+    );
+    for i in &initials {
+        for f in &finals {
+            let id = table.id(&format!("{i}{f}"));
+            if id >= 0 {
+                out.insert(id);
+            }
+        }
+    }
+    out
+}
 
 const MAX_WORD: usize = 12;
 
@@ -277,6 +306,73 @@ impl VoiceHomophones {
             }
         }
         false
+    }
+
+    /// `alwaysOnly`: only the [ALWAYS] words, for a recognizer that is given the others to listen for.
+    pub fn always_only(&self) -> Self {
+        let kept: Vec<Word> = self.words.iter().filter(|w| w.bonus == ALWAYS).cloned().collect();
+        if kept.len() == self.words.len() {
+            return self.clone();
+        }
+        let added = self.words[..self.added].iter().filter(|w| w.bonus == ALWAYS).count();
+        Self::new(kept, self.own.clone(), self.chars.clone(), added)
+    }
+
+    /// `promptWords`: the words Fun-ASR is told the speech may hold, at most [max]: those read like a stretch of
+    /// [draft]'s Chinese with tones ignored, or with the sounds speech blurs taken as one, and not written in it
+    /// already. Read alike first, then the longest, then as the words are.
+    pub fn prompt_words(&self, draft: &[u16], max: usize) -> Vec<Text> {
+        if self.words.is_empty() {
+            return Vec::new();
+        }
+        let han: Text = draft.iter().copied().filter(|&c| is_han(c)).collect();
+        if han.len() < 2 {
+            return Vec::new();
+        }
+        let toneless: Vec<HashSet<i32>> = han
+            .iter()
+            .map(|&c| self.chars(c).map(|r| r.iter().map(|x| x / TONE_STRIDE).collect()).unwrap_or_default())
+            .collect();
+        let blurred: Vec<HashSet<i32>> =
+            toneless.iter().map(|set| set.iter().flat_map(|&s| blurs(s)).collect()).collect();
+        let sounds: Vec<Vec<HashSet<i32>>> = self
+            .words
+            .iter()
+            .map(|w| w.readings.iter().map(|r| r.iter().map(|x| x / TONE_STRIDE).collect()).collect())
+            .collect();
+        let mut by_first_sound: HashMap<i32, Vec<usize>> = HashMap::new();
+        for (i, s) in sounds.iter().enumerate() {
+            for &f in &s[0] {
+                by_first_sound.entry(f).or_default().push(i);
+            }
+        }
+        // by word: 0 read alike, 1 with the sounds blurred
+        let mut hits: HashMap<usize, i32> = HashMap::new();
+        let mut written: HashMap<usize, bool> = HashMap::new();
+        for start in 0..han.len() - 1 {
+            for first in &blurred[start] {
+                for &i in by_first_sound.get(first).map(Vec::as_slice).unwrap_or(&[]) {
+                    let w = &self.words[i];
+                    if hits.get(&i) == Some(&0) || start + w.text.len() > han.len() {
+                        continue;
+                    }
+                    if *written.entry(i).or_insert_with(|| index_of(&han, &w.text, 0).is_some()) {
+                        continue;
+                    }
+                    let s = &sounds[i];
+                    if (0..s.len()).all(|k| s[k].iter().any(|x| toneless[start + k].contains(x))) {
+                        hits.insert(i, 0);
+                    } else if (0..s.len()).all(|k| s[k].iter().any(|x| blurred[start + k].contains(x))) {
+                        hits.insert(i, 1);
+                    }
+                }
+            }
+        }
+        let mut found: Vec<(usize, i32)> = hits.into_iter().collect();
+        found.sort_by(|a, b| {
+            a.1.cmp(&b.1).then(self.words[b.0].text.len().cmp(&self.words[a.0].text.len())).then(a.0.cmp(&b.0))
+        });
+        found.into_iter().take(max).map(|(i, _)| self.words[i].text.clone()).collect()
     }
 
     /// `withAdded`: with [text] added by hand after the others added, at [bonus]; the rest not read again.

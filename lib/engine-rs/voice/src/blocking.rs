@@ -75,14 +75,9 @@ pub fn standing(text: &[u16], blocked: &[Text], boundaries: Option<&[i32]>) -> V
     blocked.iter().filter(|w| !w.is_empty() && contains(&typed, w) && stands(&typed, w, boundaries)).cloned().collect()
 }
 
-/// Fun-ASR's one result, typed: each blocked word standing in it written as the likeliest of the ways [alike] gives
-/// that sound the same, if none of them leaves a blocked word standing; else, to be recognized again.
-pub fn fix(
-    text: &[u16],
-    blocked: &[Text],
-    language: &mut dyn Language,
-    alike: &mut dyn FnMut(&[u16]) -> Vec<Text>,
-) -> Fix {
+/// Fun-ASR's one result, typed: each blocked word standing in it written as the likeliest of the ways the language's
+/// alike gives that sound the same, if none of them leaves a blocked word standing; else, to be recognized again.
+pub fn fix(text: &[u16], blocked: &[Text], language: &mut dyn Language) -> Fix {
     let words: Vec<Text> = blocked.iter().filter(|w| !w.is_empty()).cloned().collect();
     let mut typed = typed(text);
     // each live update comes here: the language's answer only where a blocked word occurs
@@ -96,7 +91,8 @@ pub fn fix(
     }
     for word in &standing {
         // as long as the word, so the words around keep their places
-        let ways: Vec<Text> = alike(word)
+        let ways: Vec<Text> = language
+            .alike(word)
             .into_iter()
             .filter(|way| way != word && way.len() == word.len() && !words.iter().any(|w| contains(way, w)))
             .collect();
@@ -184,14 +180,9 @@ fn matched_to(text: &[u16], from: usize, word: &[u16]) -> Option<usize> {
     Some(i)
 }
 
-/// Fun-ASR's one result with each 生僻字屏蔽 character written as the likeliest of the common characters [alike]
-/// gives that sound the same; one with none stays.
-pub fn unheld(
-    text: &[u16],
-    held: &std::collections::HashSet<Text>,
-    language: &mut dyn Language,
-    alike: &mut dyn FnMut(&[u16]) -> Vec<Text>,
-) -> Text {
+/// Fun-ASR's one result with each 生僻字屏蔽 character written as the likeliest of the common characters the
+/// language's alike gives that sound the same; one with none stays.
+pub fn unheld(text: &[u16], held: &std::collections::HashSet<Text>, language: &mut dyn Language) -> Text {
     if held.is_empty() {
         return text.to_vec();
     }
@@ -201,7 +192,7 @@ pub fn unheld(
         let n = code_point_at(&out, i).1;
         let c = out[i..i + n].to_vec();
         if held.contains(&c) {
-            let ways: Vec<Text> = alike(&c).into_iter().filter(|w| !held.contains(w) && *w != c).collect();
+            let ways: Vec<Text> = language.alike(&c).into_iter().filter(|w| !held.contains(w) && *w != c).collect();
             if !ways.is_empty() {
                 let texts: Vec<Text> = ways.iter().map(|w| [&out[..i], &w[..], &out[i + n..]].concat()).collect();
                 let bares: Vec<Text> = texts.iter().map(|t| bare(t)).collect();
