@@ -90,7 +90,7 @@
 {"key":"show_lang_switch_key","store":"app","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"quick_switch_input_methods","store":"app","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"last_other_input_method","store":"app","type":"text","text":"free","default":"","platforms":["android","ios","ohos"],"local":true},
-{"key":"voice_pause_playback","store":"app","type":"bool","default":true,"platforms":["android"]},
+{"key":"voice_pause_playback","store":"app","type":"bool","default":true,"platforms":["android","ohos"]},
 {"key":"voice_end_mark","store":"app","type":"choice","values":["Auto","Keep","Drop"],"default":"Auto","platforms":["android","ohos"]},
 {"key":"voice_unit_symbols","store":"app","type":"bool","default":false,"platforms":["android","ohos"]},
 {"key":"t9_english_typing","store":"app","type":"choice","values":["Predictive","MultiTap"],"default":"Predictive","platforms":["android","ios","ohos"]},

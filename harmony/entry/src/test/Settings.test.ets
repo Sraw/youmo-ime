@@ -12,7 +12,8 @@ import {
   CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, clearAsk, clearLearnedFor, clearMessage, clearRequest, clearsAll, clearStatus,
   clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME,
   NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_UP, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
-  USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS
+  USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, SPACE_LONG_PRESS, VOICE_END_MARK, VOICE_PAUSE,
+  VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN
 } from '../main/ets/common/Settings';
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
 import { PHRASES } from '../main/ets/common/Phrases';
@@ -957,6 +958,35 @@ export default function settingsTest() {
       clearLearnedFor(s, () => true, clear, 12);
       expect(clears).assertEqual(1);
       expect(clearStatus(s, true).startsWith('已清空')).assertTrue();
+    });
+
+    it('voice_settings_read_as_androids_and_the_writing_has_a_file_of_its_own', 0, () => {
+      const s = settingsOf(new Map());
+      expect(s.holdTalks && s.voicePause && !s.voiceUnitSymbols).assertTrue();
+      expect(s.voiceEndMark).assertEqual('Auto');
+      const set = settingsOf(new Map<string, preferences.ValueType>([[SPACE_LONG_PRESS, 'Enumerate'], [VOICE_PAUSE, false],
+        [VOICE_END_MARK, 'Drop'], [VOICE_UNIT_SYMBOLS, true]]));
+      expect(set.holdTalks || set.voicePause).assertFalse();
+      expect(set.voiceEndMark).assertEqual('Drop');
+      expect(set.voiceUnitSymbols).assertTrue();
+      expect(settingsOf(new Map<string, preferences.ValueType>([[VOICE_END_MARK, 'Later']])).voiceEndMark).assertEqual('Auto');
+      const disk = new Disk();
+      const appSide = new Process(disk);
+      const app = new SettingsStore(appSide, Writer.APP, appSide, unseen());
+      app.read();
+      app.put(VOICE_WRITING, '微信\tWeChat\n');
+      appSide.flush();
+      expect(disk.folder.get('host/voice/writing.txt')).assertEqual('微信\tWeChat\n');
+      const kb = new Process(disk);
+      const read = new SettingsStore(kb, Writer.KEYBOARD, kb, unseen()).read();
+      expect(read.voiceWritingOk).assertTrue();
+      expect(read.voiceWritingGen > 0).assertTrue();
+      expect(read.voiceWriting).assertEqual('微信\tWeChat\n');
+      kb.unreadableData = ['host/voice/writing.txt'];
+      const failed = new SettingsStore(kb, Writer.KEYBOARD, kb, unseen()).read();
+      expect(failed.voiceWritingOk).assertFalse();
+      expect(settingsAfter(read, failed).voiceWriting).assertEqual('微信\tWeChat\n');
+      expect(VOICE_WRITING_GEN).assertEqual('voice_writing_gen');
     });
   });
 }
