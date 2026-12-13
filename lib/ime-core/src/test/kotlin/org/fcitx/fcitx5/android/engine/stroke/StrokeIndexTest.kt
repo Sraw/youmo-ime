@@ -106,6 +106,27 @@ class StrokeIndexTest {
         assertEquals(listOf("人心"), words.find(listOf("pn", "nz")).toList())
     }
 
+    @Test
+    @Uat("TBL-92")
+    fun `words past four characters are one list walked likeliest first, up to twelve`() {
+        val twelve = "一二三十王大天人口日中国"
+        val data = PinyinDataBuilder().apply {
+            unigram("<unk>", -7f, 0f)
+            val chars = twelve + "心"
+            chars.forEach { unigram(it.toString(), -3f, 0f) }
+            listOf("中国人口心" to -5f, "中国人心口" to -4f, twelve to -6f, twelve + "心" to -6f).forEach { (w, p) -> unigram(w, p, 0f) }
+            chars.forEach { entry(it.toString(), syl("a")) }
+            listOf("中国人口心", "中国人心口", twelve, twelve + "心").forEach { w -> entry(w, syl(*Array(w.length) { "a" })) }
+        }.build().let { PinyinData.load(ByteBuffer.wrap(it.toByteArray())) }
+        val words = StrokeWords.of(strokeTable(data = data), data)
+        assertEquals(listOf("中国人心口", "中国人口心"), words.find(listOf("s", "s", "p", "", "")).toList())
+        assertEquals(listOf("中国人口心"), words.find(listOf("sz", "s", "pn", "sz", "nz")).toList())
+        assertEquals(listOf("中国人心口"), words.find(listOf("s", "s", "p", "n", "s")).toList())
+        assertEquals(listOf(twelve), words.find(twelve.map { "" }).toList())
+        assertEquals(emptyList<String>(), words.find((twelve + "心").map { "" }).toList())
+        assertEquals(listOf("中国人心口"), words.find(listOf("s", "s", "p", "", ""), most = 1).toList())
+    }
+
     // 人心 rare whole but likely split (心 after 人); 人口 likelier whole; 二二 past the model's words, rarer split than `<unk>`
     private val splitData: PinyinData by lazy {
         PinyinDataBuilder().apply {

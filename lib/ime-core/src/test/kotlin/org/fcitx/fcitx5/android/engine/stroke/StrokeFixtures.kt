@@ -107,11 +107,13 @@ internal fun strokeSession(
     predict: Boolean = false,
     now: () -> Long = { 0L },
     simplify: (String) -> String = { it },
+    added: StrokeSession.Added = StrokeSession.Added.NONE,
 ): StrokeSession {
     val strokes = strokeTable()
     return StrokeSession(
         StrokeIndex(strokes, ::mainland), strokeWords(strokes), strokeLanguage(learner, predict = predict, simplify = simplify), options,
         readingOf = { w -> w.map { c -> strokeReadings[c.toString()]?.substringBefore('/') }.takeIf { null !in it }?.joinToString("'") },
         now = now,
+        added = added,
     )
 }

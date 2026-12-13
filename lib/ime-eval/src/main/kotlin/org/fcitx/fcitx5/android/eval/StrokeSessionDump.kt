@@ -44,7 +44,7 @@ import org.fcitx.fcitx5.android.engine.user.UserModel
  *
  * Settings, echoed, for the next `@new`: `@page` a number, `@order` (调频), `@offer` (记住逐字打出的词),
  * `@spacepicks`, `@prediction`, `@user`, `@block`, `@mainland`, `@strokes` (the strokes' data at all) with
- * `on`/`off`; `@held` characters 生僻字屏蔽 holds back (`-` none), `@coarse` a comma list or `-`; `@wrap` `-`, `filter`
+ * `on`/`off`; `@held` characters 生僻字屏蔽 holds back (`-` none), `@added` the words added by hand (`-` none), `@coarse` a comma list or `-`; `@wrap` `-`, `filter`
  * (笔画筛选 over the 笔画 session, with `@singles` and `@lookahead` numbers) or `lookup` (笔画查字 over [Typed], with
  * `@key` its key and `@lookupblock` on/off). `@new`, `@learning`, `@uptime` and `@at` as [SessionDump]'s. One more
  * question: `?habit keys text`, what the record says of [text] under the strokes [keys]: its uses, the pin there,
@@ -76,6 +76,10 @@ internal class StrokeSessionDump(private val data: PinyinData, table: CodeTable,
     }
     private var page = 5
     private var held: Set<String> = emptySet()
+
+    // the words added by hand and how often they changed, read live by the sessions as the lexicon's are
+    private var added: List<String> = emptyList()
+    private var addedChanges = 0
     private var coarse: List<String> = emptyList()
     private var wrap = "-"
     private var singles = StrokeFilter.SINGLES
@@ -123,6 +127,10 @@ internal class StrokeSessionDump(private val data: PinyinData, table: CodeTable,
             "at" -> clock.at = arg.toLong()
             "page" -> page = arg.toInt()
             "held" -> held = list().toSet()
+            "added" -> {
+                added = list()
+                addedChanges++
+            }
             "coarse" -> coarse = list()
             "wrap" -> wrap = arg
             "singles" -> singles = arg.toInt()
@@ -154,7 +162,10 @@ internal class StrokeSessionDump(private val data: PinyinData, table: CodeTable,
         )
         val options = StrokeSession.Options(page, orderByUse = on("order"), offerWords = on("offer"), spacePicksPrediction = on("spacepicks"))
         val (index, byParts) = if (on("strokes")) indexes.getValue(on("mainland")) to words else null to null
-        val stroke = StrokeSession(index, byParts, language, options, readingOf = { pinyinOf(plain, it) }, now = { uptime })
+        val stroke = StrokeSession(
+            index, byParts, language, options, readingOf = { pinyinOf(plain, it) }, now = { uptime },
+            added = StrokeSession.Added({ addedChanges }) { added },
+        )
         val shown = strokes.takeIf { on("strokes") }
         return when (wrap) {
             "filter" -> {

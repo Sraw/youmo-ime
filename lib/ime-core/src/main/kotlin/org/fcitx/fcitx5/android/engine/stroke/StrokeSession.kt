@@ -31,7 +31,7 @@ import org.fcitx.fcitx5.android.engine.table.TableWordOffers
 
 /**
  * 笔画: a character typed by its strokes' kinds ([StrokeKeys]), [StrokeKeys.WILDCARD] for one not known; with
- * [StrokeKeys.SEPARATOR] (分词) a word of 2 to 4, a character's first strokes each. Candidates are [index]'s,
+ * [StrokeKeys.SEPARATOR] (分词) a word of 2 to 12, a character's first strokes each. Candidates are [index]'s,
  * the likeliest after the text before first; a pick is learned under the strokes as typed, as a table's code.
  *
  * Remembering a run of characters as a word ([Snapshot.remembered]) is the host's to save: a user word read as
@@ -46,7 +46,15 @@ class StrokeSession(
     /** A word's likeliest pinyin by the dictionary's words in it (zhong'guo), null if none: a remembered word's reading. */
     private val readingOf: (String) -> String? = { null },
     private val now: () -> Long = { 0L },
+    /** The words the user added by hand, and a count that moves as they change: typed as the user's own. */
+    private val added: Added = Added.NONE,
 ) : Session {
+
+    class Added(val changes: () -> Int, val texts: () -> Collection<String>) {
+        companion object {
+            val NONE = Added({ 0 }) { emptyList() }
+        }
+    }
 
     data class Options(
         val pageSize: Int = 5,
@@ -296,17 +304,21 @@ class StrokeSession(
         val ok = allowed(code()).let { a -> { t: String -> a(t) && language.user?.blocksText(t) != true } }
         var listed = emptyList<Found>()
         if (index != null && parts.size >= StrokeWords.MIN_LENGTH) {
+            // what was put in whole by its look before, however many strokes each character had then, first
+            val typed = habits.typedWhole(parts.size).filter { index.matches(it, parts) && ok(it) }
             // the user's typed most first, a few ahead of the dictionary's: pinyin's made words are many
             val mine = ownWords(parts.size).filter { index.matches(it, parts) && ok(it) }
             val dictionary = index.find(parts).filter(ok).take(MAX_FOUND).toList()
             val (prev2, prev) = previous()
             val top = dictionary.take(RERANKED).let { d -> if (prev == NO_WORD && prev2 == NO_WORD) d else d.byScore { language.words.logProb(it, prev2, prev, scratch) } }
-            val texts = LinkedHashSet<String>(mine.take(OWN_FIRST))
+            val texts = LinkedHashSet<String>(typed.take(TYPED_FIRST))
+            texts += mine.take(OWN_FIRST)
             texts += top
+            texts += typed.drop(TYPED_FIRST)
             texts += mine.drop(OWN_FIRST)
             texts += dictionary.drop(RERANKED)
-            // past a full list they would never be turned to
-            if (dictionary.size < MAX_FOUND) texts += composed(parts, index, texts, ok)
+            // past a full list they would never be turned to; past the buckets' length the splits are too many to weigh
+            if (dictionary.size < MAX_FOUND && parts.size <= StrokeWords.BUCKETED) texts += composed(parts, index, texts, ok)
             // one pinned or picked here stays, wherever the sentence model now puts it
             texts += (habits.used(code()).map { it.text } + listOfNotNull(habits.pinned(code())?.text))
                 .filter { it !in texts && index.matches(it, parts) && ok(it) }
@@ -340,20 +352,26 @@ class StrokeSession(
         return scored.keys.toList().byScore { scored.getValue(it) }.take(COMPOSED_MAX)
     }
 
-    // the user's words of [n] characters, most typed first: sorted as the model's words change, a length at its first
-    // use; a count alone moving doesn't bump the model's changes, so the order may lag the counts till then
+    // the user's words of [n] characters, most typed first, then those added by hand: sorted as the model's words or
+    // the added ones change, a length at its first use; a count alone moving doesn't bump the model's changes, so the
+    // order may lag the counts till then
     private fun ownWords(n: Int): List<String> {
         val user = language.user ?: return emptyList()
-        if (ownAt != user.changes) {
+        if (ownAt != user.changes || addedAt != added.changes()) {
             ownAt = user.changes
+            addedAt = added.changes()
             ownBy.fill(null)
         }
         // strokes are of the BMP's characters alone: a word of another plane is none here
-        return ownBy[n] ?: user.ownWords().filter { (e, _) -> e.text.length == n && e.text.none(Char::isSurrogate) }
-            .sortedByDescending { it.second }.map { it.first.text }.distinct().also { ownBy[n] = it }
+        fun fits(text: String) = text.length == n && text.none(Char::isSurrogate)
+        return ownBy[n] ?: (
+            user.ownWords().filter { (e, _) -> fits(e.text) }.sortedByDescending { it.second }.map { it.first.text } +
+                added.texts().filter(::fits)
+            ).distinct().also { ownBy[n] = it }
     }
 
     private var ownAt = 0
+    private var addedAt = 0
     private val ownBy = arrayOfNulls<List<String>>(StrokeWords.MAX_LENGTH + 1)
 
     private fun shownPattern(): String = buildString {
@@ -582,6 +600,9 @@ class StrokeSession(
         private const val MAX_LOOKED = 3000
 
         private const val OWN_FIRST = 2
+
+        // a pattern of a stroke a character matches many: the most used lead, the rest wait for the dictionary's best
+        private const val TYPED_FIRST = 4
 
         // a word made of two: the first part's likeliest few, each with the rest's likeliest many, at most so many kept
         private const val COMPOSED_LEFT = 8

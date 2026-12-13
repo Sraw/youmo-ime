@@ -82,17 +82,22 @@ pub struct StrokeParts<'d> {
     /// A word's likeliest pinyin (zhong'guo), None if none: a remembered word's reading.
     pub reading_of: TextTo<'d, Option<Text>>,
     pub clock: Rc<Clock>,
+    /// The words the user added by hand (`addedNow`), typed as the user's own.
+    pub added_texts: Box<dyn Fn() -> Vec<Text> + 'd>,
+    /// `addedChanges`: moves as [added_texts](Self::added_texts) change.
+    pub added_changes: Box<dyn Fn() -> i32 + 'd>,
 }
 
-// the user's words of each length, sorted at the model's changes
+// the user's words of each length, sorted at the model's or the added words' changes
 #[derive(Default)]
 struct OwnWords {
     at: i32,
+    added_at: i32,
     by: [Option<Vec<Text>>; MAX_LENGTH + 1],
 }
 
 /// `StrokeSession`: a character typed by its strokes' kinds ([StrokeKeys]), `*` for one not known; with `'` (分词)
-/// a word of 2 to 4, a character's first strokes each. Candidates are the likeliest after the text before first; a
+/// a word of 2 to 12, a character's first strokes each. Candidates are the likeliest after the text before first; a
 /// pick is learned under the strokes as typed, as a table's code. Remembering a run of characters as a word is the
 /// host's to save; the session only puts the word in whole.
 pub struct StrokeSession<'d> {
@@ -369,6 +374,8 @@ impl<'d> StrokeSession<'d> {
             held: &*self.p.held,
             user: self.user.as_ref().map(|u| &u.model),
             own: &self.own,
+            added_texts: &*self.p.added_texts,
+            added_changes: &*self.p.added_changes,
             blocked: RefCell::new(None),
             ranks: RefCell::new(None),
             simplify: &*self.p.simplify,
@@ -857,6 +864,8 @@ struct Learned<'a, 'd> {
     held: &'a dyn Fn(&[u16]) -> bool,
     user: Option<&'a UserModel<'d>>,
     own: &'a RefCell<OwnWords>,
+    added_texts: &'a dyn Fn() -> Vec<Text>,
+    added_changes: &'a dyn Fn() -> i32,
     // the pattern's blocks, read once a list
     blocked: RefCell<Option<(Text, HashSet<Text>)>>,
     ranks: RefCell<Option<Ranks>>,
@@ -887,31 +896,39 @@ impl StrokeUser for Learned<'_, '_> {
         self.user.is_some_and(|u| u.blocks_text(text))
     }
 
-    // most typed first: sorted as the model's words change, a length at its first use; a count alone moving doesn't
-    // bump the model's changes, so the order may lag the counts till then
+    // most typed first, then those added by hand: sorted as the model's words or the added ones change, a length at
+    // its first use; a count alone moving doesn't bump the model's changes, so the order may lag the counts till then
     fn own_words(&self, n: usize) -> Vec<Text> {
         let Some(user) = self.user else { return Vec::new() };
         let mut own = self.own.borrow_mut();
-        if own.at != user.changes {
+        let added_at = (self.added_changes)();
+        if own.at != user.changes || own.added_at != added_at {
             own.at = user.changes;
+            own.added_at = added_at;
             own.by = Default::default();
         }
         if let Some(words) = own.by.get(n).and_then(Option::as_ref) {
             return words.clone();
         }
         // strokes are of the BMP's characters alone: a word of another plane is none here
-        let mut words: Vec<(Entry, f32)> = user
-            .own_words()
-            .into_iter()
-            .filter(|(e, _)| e.text.len() == n && !e.text.iter().any(|&c| (0xD800..0xE000).contains(&c)))
-            .collect();
+        let fits = |t: &Text| t.len() == n && !t.iter().any(|&c| (0xD800..0xE000).contains(&c));
+        let mut words: Vec<(Entry, f32)> = user.own_words().into_iter().filter(|(e, _)| fits(&e.text)).collect();
         words.sort_by(|a, b| java_compare(b.1, a.1));
         let mut seen = HashSet::new();
-        let texts: Vec<Text> = words.into_iter().map(|(e, _)| e.text).filter(|t| seen.insert(t.clone())).collect();
+        let texts: Vec<Text> = words
+            .into_iter()
+            .map(|(e, _)| e.text)
+            .chain((self.added_texts)().into_iter().filter(fits))
+            .filter(|t| seen.insert(t.clone()))
+            .collect();
         if let Some(slot) = own.by.get_mut(n) {
             *slot = Some(texts.clone());
         }
         texts
+    }
+
+    fn typed_whole(&self, n: usize) -> Vec<Text> {
+        self.habits.typed_whole(n)
     }
 
     fn used(&self, pattern: &[u16]) -> Vec<Text> {

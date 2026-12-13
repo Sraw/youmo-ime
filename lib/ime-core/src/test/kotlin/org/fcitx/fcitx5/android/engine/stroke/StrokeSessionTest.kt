@@ -132,9 +132,45 @@ class StrokeSessionTest {
         assertEquals(listOf("人口", "人心", "人", "必"), s.apply(Action.Reset).let { s.type("p'") }.candidates)
         // a second split in a row adds nothing
         assertEquals("丿'", s.type("'").preedit)
-        // nor one past the fourth character
+        // nor one past the twelfth character
         s.apply(Action.Reset)
-        assertEquals("一'一'一'一", s.type("h'h'h'h'").preedit)
+        assertEquals(List(12) { "一" }.joinToString("'"), s.type("h'".repeat(12)).preedit)
+    }
+
+    @Test
+    @Uat("TBL-92")
+    fun `words the user added by hand are typed a part a character, up to twelve, read anew as they change`() {
+        var added = listOf("中国人口心", "王")
+        var changes = 0
+        val s = strokeSession(Learner(strokeData), added = StrokeSession.Added({ changes }) { added })
+        assertEquals("中国人口心", s.type("s's'p's'n").candidates[0])
+        s.apply(Action.Reset)
+        val twelve = "一二三十王大天人口日中国"
+        added = listOf(twelve)
+        changes++
+        assertEquals(twelve, s.type("h'h'h'h'h'h'h'p's's's's").candidates[0])
+        s.apply(Action.Reset)
+        assertTrue("中国人口心" !in s.type("s's'p's'n").candidates)
+    }
+
+    @Test
+    @Uat("TBL-92")
+    fun `a word put in whole leads after under any strokes of its characters, the most used first`() {
+        val learner = Learner(strokeData)
+        val s = strokeSession(learner)
+        s.apply(Action.Context("", host = true, started = true))
+        assertEquals(listOf("人口", "人心"), s.type("p'").candidates.take(2))
+        s.apply(Action.Reset)
+        // picked under strokes 人口 has not: 人心 alone, no 调频 of p' learned
+        assertEquals("人心", s.type("p'n").let { s.apply(Action.Select(0)) }.commit)
+        assertEquals(listOf("人心", "人口"), s.type("p'").candidates.take(2))
+        s.apply(Action.Reset)
+        repeat(2) { s.type("pn'sz"); s.apply(Action.Select(0)) }
+        assertEquals(listOf("人口", "人心"), s.type("p'").candidates.take(2))
+        // forgotten, it is put in whole no more
+        learner.habits.forget("人口")
+        s.apply(Action.Reset)
+        assertEquals(listOf("人心", "人口"), s.type("p'").candidates.take(2))
     }
 
     @Test

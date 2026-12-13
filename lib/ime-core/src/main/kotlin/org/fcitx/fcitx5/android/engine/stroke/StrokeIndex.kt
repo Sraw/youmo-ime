@@ -115,10 +115,10 @@ class StrokeIndex(
 }
 
 /**
- * Words of 2 to 4 characters by a pattern a character each (笔画's 分词), from a vocabulary of [count] ids;
- * [score] the likeliest first. Made at the first use: each word in the bucket of its characters' first strokes
- * (in several where a character's orders start differently), each bucket likeliest first; and each by its length
- * and first character, for a first part few characters start.
+ * Words of 2 to 12 characters by a pattern a character each (笔画's 分词), from a vocabulary of [count] ids;
+ * [score] the likeliest first. Made at the first use: each word of up to [BUCKETED] in the bucket of its characters'
+ * first strokes (in several where a character's orders start differently), each bucket likeliest first; and each by
+ * its length and first character, for a first part few characters start. Longer ones are one list, likeliest first.
  */
 class StrokeWords(
     private val strokes: Strokes,
@@ -136,7 +136,7 @@ class StrokeWords(
     fun interface CharAt { operator fun invoke(id: Int, at: Int): Char }
 
     // [scores] by id, worked out once as the buckets are made: [score] may be dear (a word's split looked for)
-    private class Buckets(val start: IntArray, val ids: IntArray, val byFirst: IntArray, val scores: FloatArray)
+    private class Buckets(val start: IntArray, val ids: IntArray, val byFirst: IntArray, val scores: FloatArray, val long: IntArray)
 
     // let go once the buckets are made: it may hold a sentence model's scorer
     private var score: Score? = score
@@ -230,10 +230,12 @@ class StrokeWords(
         return first
     }
 
-    // into [out], [id]'s buckets: how many, none for a word out of length or of a character without strokes
+    // into [out], [id]'s buckets: how many, none for a word out of length or of a character without strokes, [LONG]
+    // for one past the buckets' length all of whose characters have strokes
     private fun bucketsOf(id: Int, first: ByteArray, out: IntArray): Int {
         val n = length(id)
-        if (n !in MIN_LENGTH..MAX_LENGTH) return 0
+        if (n in BUCKETED + 1..MAX_LENGTH) return if ((0 until n).all { first[charAt(id, it).code].toInt() != 0 }) LONG else 0
+        if (n !in MIN_LENGTH..BUCKETED) return 0
         out[0] = BASE[n]
         var made = 1
         var unit = 1
@@ -251,24 +253,33 @@ class StrokeWords(
         return made
     }
 
+    // into [counts] (shifted by one), each bucket's words; the words bucketed and those past the buckets' length
+    private fun counted(first: ByteArray, out: IntArray, counts: IntArray): Pair<Int, Int> {
+        var words = 0
+        var longs = 0
+        for (id in 0 until count) {
+            val made = bucketsOf(id, first, out)
+            if (made > 0) words++ else if (made == LONG) longs++
+            for (j in 0 until made) counts[out[j] + 1]++
+        }
+        return words to longs
+    }
+
     // words are counted then placed, no list or text made for one: a vocabulary of a million words is built on a phone
     private fun made(): Buckets {
         val first = firstStrokes()
         val counts = IntArray(BUCKETS + 1)
         val out = IntArray(MOST_BUCKETS * 2)
-        var words = 0
-        for (id in 0 until count) {
-            val made = bucketsOf(id, first, out)
-            if (made > 0) words++
-            for (j in 0 until made) counts[out[j] + 1]++
-        }
+        val (words, longs) = counted(first, out, counts)
         for (b in 1..BUCKETS) counts[b] += counts[b - 1]
         val keys = LongArray(counts[BUCKETS])
         val next = counts.copyOf()
         val ranked = LongArray(words)
+        val long = LongArray(longs)
         val scoreOf = checkNotNull(score)
         val scores = FloatArray(count)
         var w = 0
+        var l = 0
         for (id in 0 until count) {
             if (id and DROP_CHECKED == 0 && dropped) throw CancellationException("笔画 was left")
             val made = bucketsOf(id, first, out)
@@ -276,21 +287,26 @@ class StrokeWords(
             scores[id] = scoreOf(id)
             // scores are log probabilities, at most 0: negated, their bits order as the values
             val key = (java.lang.Float.floatToIntBits(maxOf(0f, -scores[id])).toLong() shl Int.SIZE_BITS) or id.toLong()
-            for (j in 0 until made) keys[next[out[j]]++] = key
-            ranked[w++] = key
+            if (made == LONG) {
+                long[l++] = key
+            } else {
+                for (j in 0 until made) keys[next[out[j]]++] = key
+                ranked[w++] = key
+            }
         }
         if (dropped) throw CancellationException("笔画 was left")
         for (b in 0 until BUCKETS) java.util.Arrays.sort(keys, counts[b], counts[b + 1])
         ranked.sort()
+        long.sort()
         // by length, then first character, each run likeliest first: counted, then placed in [ranked]'s order
-        val runs = IntArray((MAX_LENGTH - MIN_LENGTH + 1) * CHARS + 1)
+        val runs = IntArray((BUCKETED - MIN_LENGTH + 1) * CHARS + 1)
         fun run(id: Int) = (length(id) - MIN_LENGTH) * CHARS + charAt(id, 0).code
         for (key in ranked) runs[run(key.toInt()) + 1]++
         for (r in 1 until runs.size) runs[r] += runs[r - 1]
         val byFirst = IntArray(words)
         for (key in ranked) byFirst[runs[run(key.toInt())]++] = key.toInt()
         // a making that throws before this is tried again, and needs it
-        return Buckets(counts, IntArray(keys.size) { keys[it].toInt() }, byFirst, scores).also { this.score = null }
+        return Buckets(counts, IntArray(keys.size) { keys[it].toInt() }, byFirst, scores, IntArray(long.size) { long[it].toInt() }).also { this.score = null }
     }
 
     /**
@@ -301,6 +317,8 @@ class StrokeWords(
         val n = parts.size
         if (n !in MIN_LENGTH..MAX_LENGTH) return emptySequence()
         val b = buckets
+        // few enough to walk whole, likeliest first
+        if (n > BUCKETED) return b.long.asSequence().take(most).filter { matches(it, parts) }.map(text)
         val few = fewFirst(parts[0])
         val ranges = if (few != null) few.map { c -> firstRange(b.byFirst, n, c) } else bucketRanges(b, parts) ?: return emptySequence()
         val ids = if (few != null) b.byFirst else b.ids
@@ -372,7 +390,14 @@ class StrokeWords(
 
     companion object {
         const val MIN_LENGTH = 2
-        const val MAX_LENGTH = 4
+
+        /** Words of up to 12 characters: past [BUCKETED] in one list, walked whole (6 588 words). */
+        const val MAX_LENGTH = 12
+
+        /** The longest words in the buckets by first strokes: past it, 5^n buckets would be mostly empty. */
+        const val BUCKETED = 4
+
+        private const val LONG = -1
 
         private const val MAX_FAILURES = 2
 

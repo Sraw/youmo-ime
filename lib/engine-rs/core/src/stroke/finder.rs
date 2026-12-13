@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::index::ALT_PENALTY;
-use super::words::{MAX_LENGTH, MIN_LENGTH};
+use super::words::{BUCKETED, MIN_LENGTH};
 use super::{StrokeIndex, StrokeKeys, StrokeWords, java_compare};
 use crate::data::NO_WORD;
 use crate::lattice::{ModelScores, TextWords, TextWordsScratch, WordScorer, previous};
@@ -29,6 +29,11 @@ pub trait StrokeUser {
 
     /// `StrokeSession.ownWords`: the user's words of [n] characters, most typed first.
     fn own_words(&self, _n: usize) -> Vec<Vec<u16>> {
+        Vec::new()
+    }
+
+    /// `Habits.typedWhole`: the texts of [n] characters put in whole with no reading lately, most used first.
+    fn typed_whole(&self, _n: usize) -> Vec<Vec<u16>> {
         Vec::new()
     }
 
@@ -63,6 +68,8 @@ const RERANKED: usize = 64;
 // the characters a pattern looks through
 const MAX_LOOKED: usize = 3000;
 const OWN_FIRST: usize = 2;
+// a pattern of a stroke a character matches many: the most used lead, the rest wait for the dictionary's best
+const TYPED_FIRST: usize = 4;
 // a word made of two: the first part's likeliest few, each with the rest's likeliest many, at most so many kept
 const COMPOSED_LEFT: usize = 8;
 const COMPOSED_RIGHT: usize = 64;
@@ -171,6 +178,13 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
         let ok = |t: &[u16]| self.allowed(pattern, t) && !self.user.blocks_text(t);
         let mut listed = Vec::new();
         if parts.len() >= MIN_LENGTH {
+            // what was put in whole by its look before, however many strokes each character had then, first
+            let typed: Vec<Vec<u16>> = self
+                .user
+                .typed_whole(parts.len())
+                .into_iter()
+                .filter(|t| self.words.matches(t, &parts) && ok(t))
+                .collect();
             // the user's typed most first, a few ahead of the dictionary's
             let mine: Vec<Vec<u16>> = self
                 .user
@@ -187,12 +201,14 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
                 by_score(head, |t| self.log_prob(t, previous))
             };
             let mut texts = Listed::default();
+            typed.iter().take(TYPED_FIRST).for_each(|t| texts.add(t));
             mine.iter().take(OWN_FIRST).for_each(|t| texts.add(t));
             top.iter().for_each(|t| texts.add(t));
+            typed.iter().skip(TYPED_FIRST).for_each(|t| texts.add(t));
             mine.iter().skip(OWN_FIRST).for_each(|t| texts.add(t));
             dictionary[head.len()..].iter().for_each(|t| texts.add(t));
-            // past a full list they would never be turned to
-            if dictionary.len() < MAX_FOUND {
+            // past a full list they would never be turned to; past the buckets' length the splits are too many to weigh
+            if dictionary.len() < MAX_FOUND && parts.len() <= BUCKETED {
                 for t in self.composed(&parts, &texts, previous, &ok) {
                     texts.add(&t);
                 }
@@ -309,5 +325,3 @@ fn recent_tail(text: &[u16]) -> &[u16] {
     let from = text.len() - RECENT;
     &text[if (0xDC00..0xE000).contains(&text[from]) { from + 1 } else { from }..]
 }
-
-const _: () = assert!(MAX_LENGTH == 4);

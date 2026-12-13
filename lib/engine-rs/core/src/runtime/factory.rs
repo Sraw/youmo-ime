@@ -594,6 +594,8 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
     let forgets = open.clone();
     let gate = parts.lexicon.borrow_mut().gate();
     let a = assets.clone();
+    let (lex, changes) = (parts.lexicon.clone(), parts.lexicon.clone());
+    let habits_on = learner.use_habits;
     let p = StrokeParts {
         data: assets.pinyin,
         index: assets.index,
@@ -616,6 +618,9 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
         },
         reading_of: Box::new(move |w| pinyin_of(&a, w).map(|r| super::lexicon::apostrophed(&r))),
         clock: parts.clock.clone(),
+        // `addedNow`: none while habits are off
+        added_texts: Box::new(move || if habits_on { lex.borrow().added_texts() } else { Vec::new() }),
+        added_changes: Box::new(move || changes.borrow().added_changes()),
     };
     drop(learner);
     let session = StrokeSession::new(p, None).with_char_readings(shelf.char_readings());

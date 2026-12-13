@@ -8,10 +8,10 @@ use std::cell::OnceCell;
 use std::collections::HashSet;
 use std::ops::Range;
 
-/// Words of 2 to 4 characters by a pattern a character each (笔画's 分词), `StrokeWords` of
-/// `engine/stroke/StrokeIndex.kt`: each word in the bucket of its characters' first strokes (in several where a
-/// character's orders start differently), each bucket likeliest first; and each by its length and first
-/// character, for a first part few characters start. [of](Self::of)'s are made at their first need or [build](Self::build)
+/// Words of 2 to 12 characters by a pattern a character each (笔画's 分词), `StrokeWords` of
+/// `engine/stroke/StrokeIndex.kt`: each word of up to [`BUCKETED`] in the bucket of its characters' first strokes
+/// (in several where a character's orders start differently), each bucket likeliest first; and each by its length
+/// and first character, for a first part few characters start. Longer ones are one list, likeliest first. [of](Self::of)'s are made at their first need or [build](Self::build)
 /// (the warm-up's), where the Kotlin one makes them aside: seconds on a phone, which 笔画's first key must not wait.
 pub struct StrokeWords<'s, 'a> {
     strokes: &'s Strokes<'a>,
@@ -27,10 +27,14 @@ struct Built {
     ids: Vec<i32>,
     by_first: Vec<i32>,
     scores: Vec<f32>,
+    long: Vec<i32>,
 }
 
 pub const MIN_LENGTH: usize = 2;
-pub const MAX_LENGTH: usize = 4;
+/// Words of up to 12 characters: past [`BUCKETED`] in one list, walked whole (6 588 words).
+pub const MAX_LENGTH: usize = 12;
+/// The longest words in the buckets by first strokes: past it, 5^n buckets would be mostly empty.
+pub const BUCKETED: usize = 4;
 /// Past this many words looked at, no more are found: a rare pattern in a big bucket.
 pub const MAX_LOOKED: usize = 40_000;
 /// As [`MAX_LOOKED`] where a part is empty or starts with `*`: five buckets for it.
@@ -64,10 +68,13 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
         let mut counts = vec![0i32; BUCKETS + 1];
         let mut out = vec![0usize; MOST_BUCKETS * 2];
         let mut words = 0;
+        let mut longs = 0;
         for id in 0..count {
             let made = w.buckets_of(id, &first, &mut out);
             if made > 0 {
                 words += 1;
+            } else if w.is_long(id, &first) {
+                longs += 1;
             }
             for &b in &out[..made] {
                 counts[b + 1] += 1;
@@ -79,15 +86,20 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
         let mut keys = vec![0i64; counts[BUCKETS] as usize];
         let mut next = counts.clone();
         let mut ranked = Vec::with_capacity(words);
+        let mut long = Vec::with_capacity(longs);
         let mut scores = vec![0f32; count];
         for (id, slot) in scores.iter_mut().enumerate() {
             let made = w.buckets_of(id, &first, &mut out);
-            if made == 0 {
+            if made == 0 && !w.is_long(id, &first) {
                 continue;
             }
             *slot = score(id);
             // scores are log probabilities, at most 0: negated, their bits order as the values
             let key = ((float_to_int_bits(java_max(0.0, -*slot)) as i64) << 32) | id as i64;
+            if made == 0 {
+                long.push(key);
+                continue;
+            }
             for &b in &out[..made] {
                 keys[next[b] as usize] = key;
                 next[b] += 1;
@@ -98,8 +110,9 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
             keys[counts[b] as usize..counts[b + 1] as usize].sort();
         }
         ranked.sort();
+        long.sort();
         // by length, then first character, each run likeliest first: counted, then placed in [ranked]'s order
-        let mut runs = vec![0usize; (MAX_LENGTH - MIN_LENGTH + 1) * CHARS + 1];
+        let mut runs = vec![0usize; (BUCKETED - MIN_LENGTH + 1) * CHARS + 1];
         let run = |id: usize| (vocabulary.length(id) - MIN_LENGTH) * CHARS + vocabulary.char_at(id, 0) as usize;
         for &key in &ranked {
             runs[run(key as i32 as usize) + 1] += 1;
@@ -113,7 +126,8 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
             by_first[runs[r]] = key as i32;
             runs[r] += 1;
         }
-        Built { start: counts, ids: keys.into_iter().map(|k| k as i32).collect(), by_first, scores }
+        let long = long.into_iter().map(|k| k as i32).collect();
+        Built { start: counts, ids: keys.into_iter().map(|k| k as i32).collect(), by_first, scores, long }
     }
 
     /// `StrokeWords.of`: [data]'s words by [`split_score`], as 笔画 ranks them; made at their first need.
@@ -155,10 +169,16 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
         first
     }
 
+    // whether [id] is a word past the buckets' length every character of which has strokes
+    fn is_long(&self, id: usize, first: &[u8]) -> bool {
+        let n = self.vocabulary.length(id);
+        n > BUCKETED && n <= MAX_LENGTH && (0..n).all(|i| first[self.vocabulary.char_at(id, i) as usize] != 0)
+    }
+
     // into [out], [id]'s buckets: how many, none for a word out of length or of a character without strokes
     fn buckets_of(&self, id: usize, first: &[u8], out: &mut [usize]) -> usize {
         let n = self.vocabulary.length(id);
-        if !(MIN_LENGTH..=MAX_LENGTH).contains(&n) {
+        if !(MIN_LENGTH..=BUCKETED).contains(&n) {
             return 0;
         }
         out[0] = BASE[n];
@@ -193,12 +213,19 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
             words: self,
             parts: parts.to_vec(),
             on_first: false,
+            long: None,
             queue: JavaHeap::default(),
             seen: HashSet::new(),
             looked: 0,
             looks: 0,
         };
         if !(MIN_LENGTH..=MAX_LENGTH).contains(&n) {
+            return found;
+        }
+        // few enough to walk whole, likeliest first
+        if n > BUCKETED {
+            found.long = Some(0);
+            found.looks = most;
             return found;
         }
         let few = self.few_first(&parts[0]);
@@ -301,6 +328,8 @@ pub struct Found<'w, 's, 'a> {
     words: &'w StrokeWords<'s, 'a>,
     parts: Vec<Vec<u16>>,
     on_first: bool,
+    // the place in the long words' list, walking it instead of the buckets
+    long: Option<usize>,
     queue: JavaHeap,
     seen: HashSet<usize>,
     looked: usize,
@@ -313,6 +342,17 @@ impl Iterator for Found<'_, '_, '_> {
     fn next(&mut self) -> Option<Vec<u16>> {
         let w = self.words;
         let b = w.built();
+        if let Some(at) = self.long.as_mut() {
+            while *at < b.long.len() && self.looked < self.looks {
+                let word = b.long[*at] as usize;
+                *at += 1;
+                self.looked += 1;
+                if w.matches_id(word, &self.parts) {
+                    return Some(w.vocabulary.utf16(word));
+                }
+            }
+            return None;
+        }
         let ids = if self.on_first { &b.by_first } else { &b.ids };
         while self.looked < self.looks {
             // a cursor is its place, its last and its word's score's bits
