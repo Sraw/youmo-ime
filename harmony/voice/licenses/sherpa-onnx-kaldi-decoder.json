@@ -1,0 +1,11 @@
+{
+    "uniqueId": "k2-fsa/kaldi-decoder",
+    "artifactVersion": "0.3.0",
+    "description": "part of sherpa-onnx, in libyoumo_voice.so, voice input's library",
+    "name": "k2-fsa/kaldi-decoder",
+    "website": "https://github.com/k2-fsa/kaldi-decoder/blob/v0.3.0/LICENSE",
+    "tag": "native",
+    "licenses": [
+        "Apache-2.0"
+    ]
+}

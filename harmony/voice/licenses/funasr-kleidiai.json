@@ -1,0 +1,11 @@
+{
+    "uniqueId": "ARM-software/kleidiai",
+    "artifactVersion": "1.24.0",
+    "description": "Arm's matrix kernels in ggml's CPU backend, in libyoumo_voice.so, voice input's library",
+    "name": "ARM-software/kleidiai",
+    "website": "https://github.com/ARM-software/kleidiai/blob/v1.24.0/LICENSES/Apache-2.0.txt",
+    "tag": "native",
+    "licenses": [
+        "Apache-2.0"
+    ]
+}

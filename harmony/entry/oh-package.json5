@@ -6,6 +6,7 @@
   "author": "",
   "license": "LGPL-2.1-or-later",
   "dependencies": {
-    "libyoumo_ohos.so": "file:./src/main/cpp/types/libyoumo_ohos"
+    "libyoumo_ohos.so": "file:./src/main/cpp/types/libyoumo_ohos",
+    "libyoumo_voice.so": "file:./src/main/cpp/types/libyoumo_voice"
   }
 }

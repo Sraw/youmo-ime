@@ -1,0 +1,11 @@
+{
+    "uniqueId": "snakers4/silero-vad",
+    "artifactVersion": "6.3",
+    "description": "the voice activity model either voice pack's engine reads, in ORT format in the app's rawfile/voice",
+    "name": "snakers4/silero-vad",
+    "website": "https://github.com/snakers4/silero-vad/blob/63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01/LICENSE",
+    "tag": "native",
+    "licenses": [
+        "MIT"
+    ]
+}

@@ -1,7 +1,7 @@
 {
     "uniqueId": "llvm/llvm-project",
     "artifactVersion": "15.0.4",
-    "description": "the HarmonyOS SDK's libc++, libc++abi, libunwind and compiler-rt, linked into libyoumo_ink.so",
+    "description": "the HarmonyOS SDK's libc++, libc++abi, libunwind and compiler-rt, linked into libyoumo_ink.so and libyoumo_voice.so",
     "name": "llvm/llvm-project",
     "website": "https://github.com/llvm/llvm-project/blob/llvmorg-15.0.4/libcxx/LICENSE.TXT",
     "tag": "native",
