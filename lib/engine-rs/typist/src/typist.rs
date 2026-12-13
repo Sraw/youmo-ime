@@ -36,7 +36,7 @@ use youmo_engine_ffi::{
     RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys, RsOfferedWord,
     RsPlatformFacts, RsRetyping, RsSpan, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost, Time, Utf16,
 };
-use youmo_host::engine_options::{EngineOptions, FUZZY, MODEL_LEVEL, ModelChoice, TRUE};
+use youmo_host::engine_options::{AUTO_SELECT, EngineOptions, FUZZY, MODEL_LEVEL, ModelChoice, TOP_ON_NEXT, TRUE};
 use youmo_host::host_core::HostSetup;
 use youmo_host::ini::ConfigTree;
 use youmo_host::input_context::Capability;
@@ -706,8 +706,9 @@ impl Typist {
             "HIGH" => ModelLevel::High,
             _ => return Err(format!("no such model level: {level}")),
         };
+        let options = topped_as_before(options);
         let mut tree = ConfigTree::new();
-        for (key, value) in options {
+        for (key, value) in &options {
             tree.at(key).value.clone_from(value);
         }
         let mut read = EngineOptions::new();
@@ -1657,4 +1658,44 @@ pub enum WordPut {
 /// Whether [pinyin] reads [text], a syllable a character (`WordLists.entry`), for a page to say so before asking.
 pub fn word_reads(text: &str, pinyin: &str) -> bool {
     youmo_engine::user::word_lists::entry(text, pinyin).is_some()
+}
+
+// a table's AutoSelect without its TopOnNext is from before there was one (HarmonyOS, iOS, a backup): 顶字 as
+// AutoSelect had it, as Android's `load` reads androidengine.conf
+fn topped_as_before(options: &[(String, String)]) -> Vec<(String, String)> {
+    let known = EngineOptions::new();
+    let mut out = options.to_vec();
+    for (key, value) in options {
+        let Some(group) = key.strip_suffix(&format!("/{AUTO_SELECT}")) else { continue };
+        let top = format!("{group}/{TOP_ON_NEXT}");
+        if known.get(&top).is_some() && !options.iter().any(|(k, _)| *k == top) {
+            out.push((top, value.clone()));
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod topped_tests {
+    use super::*;
+
+    fn top(options: &[(&str, &str)]) -> Option<String> {
+        let options: Vec<(String, String)> = options.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+        let mut tree = ConfigTree::new();
+        for (key, value) in topped_as_before(&options) {
+            tree.at(&key).value = value;
+        }
+        let mut read = EngineOptions::new();
+        read.set_page(im::PINYIN, &tree);
+        read.get("Wubi/TopOnNext").map(str::to_string)
+    }
+
+    #[test]
+    fn an_auto_select_saved_before_top_on_next_keeps_both_off() {
+        assert_eq!(top(&[("Wubi/AutoSelect", "False")]).as_deref(), Some("False"));
+        assert_eq!(top(&[("Wubi/AutoSelect", "False"), ("Wubi/TopOnNext", "True")]).as_deref(), Some("True"));
+        assert_eq!(top(&[]).as_deref(), Some("True"));
+        // 笔画 has AutoSelect's like of no TopOnNext: nothing made up for it
+        assert!(topped_as_before(&[("Stroke/AutoSelect".into(), "False".into())]).len() == 1);
+    }
 }

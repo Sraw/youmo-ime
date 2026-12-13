@@ -8,6 +8,7 @@ use crate::data::NO_WORD;
 use crate::lattice::{ModelScores, TextWords, TextWordsScratch, WordScorer, previous};
 use std::cell::RefCell;
 use std::collections::HashSet;
+use std::sync::Arc;
 
 /// What the user has learned, as the 笔画 session reads it (`TableLanguage`, its `Habits` and `UserModel`); a
 /// pattern stands for its code (`Code(kind, pattern)`). Every default is the user who has learned nothing.
@@ -33,8 +34,8 @@ pub trait StrokeUser {
     }
 
     /// `Habits.typedWhole`: the texts of [n] characters put in whole with no reading lately, most used first.
-    fn typed_whole(&self, _n: usize) -> Vec<Vec<u16>> {
-        Vec::new()
+    fn typed_whole(&self, _n: usize) -> Arc<Vec<Vec<u16>>> {
+        Arc::default()
     }
 
     /// `Habits.used(code)`, then `Habits.pinned(code)`: what was picked or pinned under [pattern].
@@ -182,8 +183,9 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
             let typed: Vec<Vec<u16>> = self
                 .user
                 .typed_whole(parts.len())
-                .into_iter()
+                .iter()
                 .filter(|t| self.words.matches(t, &parts) && ok(t))
+                .cloned()
                 .collect();
             // the user's typed most first, a few ahead of the dictionary's
             let mine: Vec<Vec<u16>> = self

@@ -927,7 +927,7 @@ impl StrokeUser for Learned<'_, '_> {
         texts
     }
 
-    fn typed_whole(&self, n: usize) -> Vec<Text> {
+    fn typed_whole(&self, n: usize) -> Arc<Vec<Text>> {
         self.habits.typed_whole(n)
     }
 

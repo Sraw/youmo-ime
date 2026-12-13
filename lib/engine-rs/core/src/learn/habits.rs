@@ -102,8 +102,8 @@ pub trait Habits: Send + Sync {
     }
     /// The texts of [length] characters put in whole with no reading (by strokes or a table) in the last 30 typing
     /// days, most used first, then by text.
-    fn typed_whole(&self, _length: usize) -> Vec<Text> {
-        Vec::new()
+    fn typed_whole(&self, _length: usize) -> Arc<Vec<Text>> {
+        Arc::default()
     }
     /// How often each syllable was taken for [digits] on the nine keys of [layout].
     fn bar(&self, layout: &[u16], digits: &[u16]) -> HashMap<Text, i32>;
@@ -249,7 +249,7 @@ impl View for RankView<'_> {
 
 type Bars = HashMap<(Text, Text), HashMap<Text, i32>>;
 type KeptByKind = HashMap<Text, Arc<Vec<Kept>>>;
-type TypedWhole = HashMap<usize, Vec<Text>>;
+type TypedWhole = HashMap<usize, Arc<Vec<Text>>>;
 
 // what is gathered once per record state (its id and version): asked many times a key
 #[derive(Default)]
@@ -543,26 +543,30 @@ impl Habits for LogHabits {
     }
 
     // gathered once a state: each 分词 key asks, and the record may hold tens of thousands of words
-    fn typed_whole(&self, length: usize) -> Vec<Text> {
+    fn typed_whole(&self, length: usize) -> Arc<Vec<Text>> {
         self.read(|s| {
             let mut c = lock(&self.caches);
             let fresh = c.whole.as_ref().is_some_and(|(id, v, day, _)| (*id, *v, *day) == (s.id, s.version, s.day));
             if !fresh {
                 let from = s.day.wrapping_sub(WINDOW).wrapping_add(1);
-                let mut counted: Vec<(&Text, i32)> = s
+                // by characters, not UTF-16 units, a segment being a character; the stroke table holds the BMP's alone,
+                // so a word with an extension-area character is still not matched by strokes
+                let mut counted: Vec<(&Text, i32, usize)> = s
                     .word_uses
                     .iter()
-                    .filter(|(text, _)| text.len() > 1)
-                    .filter_map(|(text, readings)| {
+                    .map(|(text, readings)| (text, readings, char::decode_utf16(text.iter().copied()).count()))
+                    .filter(|(_, _, chars)| *chars > 1)
+                    .filter_map(|(text, readings, chars)| {
                         let n = readings.get(&[][..]).map_or(0, |u| u.sum_from(from));
-                        (n > 0).then_some((text, n))
+                        (n > 0).then_some((text, n, chars))
                     })
                     .collect();
                 counted.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(b.0)));
-                let mut by: TypedWhole = HashMap::new();
-                for (text, _) in counted {
-                    by.entry(text.len()).or_default().push(text.clone());
+                let mut by: HashMap<usize, Vec<Text>> = HashMap::new();
+                for (text, _, chars) in counted {
+                    by.entry(chars).or_default().push(text.clone());
                 }
+                let by: TypedWhole = by.into_iter().map(|(n, texts)| (n, Arc::new(texts))).collect();
                 c.whole = Some((s.id, s.version, s.day, Arc::new(by)));
             }
             c.whole.as_ref().and_then(|(_, _, _, by)| by.get(&length).cloned()).unwrap_or_default()

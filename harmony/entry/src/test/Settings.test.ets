@@ -1,7 +1,7 @@
 import {
   ABBREVIATIONS, addable, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
   PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_SINGLES, TYPOS, ENGLISH_SUGGEST, methodsOf, movedUp, optionIn, rememberedText, removed, storedAs, STROKE_OFFERS, STROKE_ORDER,
-  TABLE_SETTINGS, topOnNextIn, topOnNextKept,
+  autoSelectPuts, TABLE_SETTINGS, topOnNextIn, topOnNextKept,
   TableSettings
 } from '../main/ets/common/InputMethods';
 import { describe, expect, it } from '@ohos/hypium';
@@ -250,11 +250,25 @@ export default function settingsTest() {
     it('top_on_next_follows_auto_select_until_kept_apart', 0, () => {
       const wubi = TABLE_SETTINGS[0];
       const old = settingsOf(new Map<string, preferences.ValueType>([['engine/Wubi/AutoSelect', 'False']])).options;
-      expect(topOnNextIn(old, wubi) + topOnNextKept(old, wubi)).assertEqual('Falsefalse');
+      expect(topOnNextIn(old, wubi)).assertEqual('False');
+      expect(topOnNextKept(old, wubi)).assertFalse();
       const kept = settingsOf(new Map<string, preferences.ValueType>([['engine/Wubi/AutoSelect', 'False'],
         ['engine/Wubi/TopOnNext', 'True']])).options;
       expect(JSON.stringify(kept)).assertEqual('[["Wubi/AutoSelect","False"],["Wubi/TopOnNext","True"]]');
-      expect(topOnNextIn(kept, wubi) + topOnNextIn([], wubi)).assertEqual('TrueTrue');
+      expect(topOnNextIn(kept, wubi)).assertEqual('True');
+      expect(topOnNextIn([], wubi)).assertEqual('True');
+    });
+
+    it('auto_select_off_then_top_on_next_off_then_auto_select_on_keeps_top_on_next_off', 0, () => {
+      const wubi = TABLE_SETTINGS[0];
+      const stored = new Map<string, preferences.ValueType>();
+      const now = (): string[][] => settingsOf(stored).options;
+      autoSelectPuts(now(), wubi, false).forEach((p: string[]) => stored.set(p[0], p[1]));
+      expect(topOnNextIn(now(), wubi)).assertEqual('True');
+      stored.set(storedAs(wubi.topOnNext), 'False');
+      autoSelectPuts(now(), wubi, true).forEach((p: string[]) => stored.set(p[0], p[1]));
+      expect(optionIn(now(), wubi.autoSelect)).assertEqual('True');
+      expect(topOnNextIn(now(), wubi)).assertEqual('False');
     });
 
     it('the_engine_is_given_its_settings_apart_from_their_defaults_and_known_values_alone', 0, () => {
