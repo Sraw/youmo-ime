@@ -57,6 +57,13 @@ class RustPanelsTest {
     }
 
     @Test
+    fun theEnterKeyIsRusts() {
+        for (locked in listOf(false, true)) for (returns in listOf(false, true)) for (lines in listOf(false, true)) {
+            assertEquals(lines && !(returns && !locked), RustClipboardPages.showsEnter(locked, returns, lines))
+        }
+    }
+
+    @Test
     fun itsPiecesAreKotlins() = repeat(RUNS) {
         val text = text(14)
         val runs = ClipboardChunks.hanRuns(text)

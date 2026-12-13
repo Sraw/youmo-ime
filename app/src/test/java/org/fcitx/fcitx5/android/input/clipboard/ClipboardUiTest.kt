@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.clipboard
 import android.view.View
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,5 +45,25 @@ class ClipboardUiTest {
         on(width)
         assertTrue("the lock in: ${ui.lockButton.right} of $width", ui.lockButton.right <= width)
         assertTrue("its words whole: ${ui.favoritesTab.width}", ui.favoritesTab.width >= words)
+    }
+
+    // the ⏎ comes in the space's room: the tabs and the buttons after it stay where they were
+    @Test
+    fun theEnterKeyMovesNoOtherButton() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val ui = ClipboardUi(ctx, ThemeManager.activeTheme)
+        val bar = ui.extension
+        val width = ctx.dp(393)
+        fun places(enter: Boolean): List<Int> {
+            ui.showLock(shown = true, locked = enter, enter = enter)
+            bar.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ctx.dp(40), View.MeasureSpec.EXACTLY))
+            bar.layout(0, 0, width, ctx.dp(40))
+            return listOf(ui.recentTab, ui.favoritesTab, ui.searchButton, ui.deleteAllButton, ui.lockButton).flatMap { listOf(it.left, it.right) }
+        }
+        val without = places(false)
+        assertEquals(View.GONE, ui.enterButton.visibility)
+        assertEquals(without, places(true))
+        assertEquals(View.VISIBLE, ui.enterButton.visibility)
+        assertTrue("before the search: ${ui.enterButton.right}", ui.enterButton.right <= ui.searchButton.left)
     }
 }

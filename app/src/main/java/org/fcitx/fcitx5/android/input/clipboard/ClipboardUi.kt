@@ -117,6 +117,12 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
         fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
     }
 
+    val enterButton = ToolButton(ctx, R.drawable.ic_baseline_keyboard_return_24, theme).apply {
+        contentDescription = ctx.getString(R.string.clipboard_new_line)
+        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+        visibility = View.GONE
+    }
+
     // the tabs' side padding in px: set only when it changes, so a measure asks for no layout of its own
     private var tabPad = ctx.dp(TAB_PADDING_DP)
 
@@ -126,9 +132,10 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) return
             val tabs = listOf(recentTab, favoritesTab)
+            // the ⏎ comes and goes: counted always, the tabs keep their padding when it does
             val others = (0 until childCount).map(::getChildAt)
-                .filter { it.visibility != GONE && it !== recentTab && it !== favoritesTab && (it.layoutParams as LayoutParams).weight == 0f }
-                .sumOf { it.measuredWidth }
+                .filter { (it.visibility != GONE || it === enterButton) && it !== recentTab && it !== favoritesTab && (it.layoutParams as LayoutParams).weight == 0f }
+                .sumOf { if (it === enterButton) (it.layoutParams as LayoutParams).width else it.measuredWidth }
             val words = tabs.map { ceil(Layout.getDesiredWidth(it.text, it.paint)).toInt() }
             // a tab at its maxWidth stays that wide at any padding: only the others' sides give room
             fun width(pad: Int) = others + tabs.indices.sumOf { minOf(words[it] + 2 * pad, tabs[it].maxWidth) }
@@ -146,13 +153,16 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
         add(recentTab, lParams(wrapContent, height))
         add(favoritesTab, lParams(wrapContent, height))
         add(Space(ctx), lParams(0, height) { weight = 1f })
+        // in the room the space leaves: the buttons after it keep their places
+        add(enterButton, lParams(width, height))
         add(searchButton, lParams(width, height))
         add(deleteAllButton, lParams(width, height))
         add(lockButton, lParams(width, height))
     }
 
     /** As the symbol panel's lock: an open lock while a paste goes back to the keys, read as what a tap does. */
-    fun showLock(shown: Boolean, locked: Boolean) {
+    fun showLock(shown: Boolean, locked: Boolean, enter: Boolean) {
+        enterButton.visibility = if (enter) View.VISIBLE else View.GONE
         lockButton.visibility = if (shown) View.VISIBLE else View.GONE
         lockButton.setIcon(if (locked) BarIcons.LOCK else BarIcons.LOCK_OPEN)
         lockButton.contentDescription = ctx.getString(if (locked) R.string.clipboard_unlock else R.string.clipboard_lock)

@@ -217,6 +217,7 @@ pub(crate) fn worked(op: jint, f: &mut Figures) -> [f64; 6] {
             [bits(&mut menu.iter()).into(), read_out.into(), 0.0, 0.0, 0.0, 0.0]
         }
         66 => one(chunks::starts_swipe(f.float(), f.float(), f.float()).map_or(-1, i32::from)),
+        68 => one(pages::shows_enter(f.flag(), f.flag(), f.flag()).into()),
         _ => one(chunks::scroll_direction(f.float(), (f.float(), f.float()), f.int(), f.int(), f.float())),
     }
 }

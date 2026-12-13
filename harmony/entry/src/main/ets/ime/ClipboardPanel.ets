@@ -5,7 +5,7 @@
 import { BusinessError, pasteboard, systemDateTime } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  clearUrls, Clip, clipActions, ClipCard, clipFavoritesEmpty, ClipHit, clipPageShows, ClipPieces, Clips, ClipSearch, ClipUndo,
+  clearUrls, Clip, clipActions, ClipCard, clipFavoritesEmpty, ClipHit, clipPageShows, ClipPieces, clipShowsEnter, Clips, ClipSearch, ClipUndo,
   plainClipPieces, plainClipSearch, sweepStarts, UnfavoredClip
 } from 'libyoumo_ohos.so';
 import { util } from '@kit.ArkTS';
@@ -175,6 +175,10 @@ class ClipboardState {
       this.pasted.push(id);
     }
     this.done();
+  }
+
+  newLine(): void {
+    this.put('\n');
   }
 
   private done(): void {
@@ -455,6 +459,11 @@ export struct ClipboardBar {
           this.button('最近', 'clip-recent', () => !this.s.favorites, () => this.s.show(false))
           this.button('收藏', 'clip-favorites', () => this.s.favorites, () => this.s.show(true))
           Blank()
+          // in the room Blank leaves, the buttons after it kept
+          if (clipShowsEnter(this.s.locked, Typing.settingsNow().clipboardReturn, Typing.takesLines())) {
+            // a new line, not the field's action: in a chat that would send each paste alone
+            this.button('换行', 'clip-enter', () => false, () => this.s.newLine())
+          }
           this.button('搜索', 'clip-search', () => this.s.searching, () => this.s.searching ? this.s.endSearch() : this.s.startSearch())
           this.button('清空', 'clip-clear', () => this.s.asking, () => {
             if (!this.s.favorites && this.s.list.length > 0) {

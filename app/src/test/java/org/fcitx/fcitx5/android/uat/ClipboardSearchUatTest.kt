@@ -6,7 +6,9 @@ package org.fcitx.fcitx5.android.uat
 
 import android.content.ClipData
 import android.os.PersistableBundle
+import android.text.InputType
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -59,6 +61,8 @@ class ClipboardSearchUatTest {
     private fun lockShown() = KeyboardHarness.all(h.inputView).any { h.shown(it) && it.contentDescription?.toString() in setOf(s(R.string.clipboard_lock), s(R.string.clipboard_unlock)) }
 
     // the panel's bar gone
+    private fun enterShown() = KeyboardHarness.all(h.inputView).any { h.shown(it) && it.contentDescription?.toString() == s(R.string.clipboard_new_line) }
+
     private fun onKeys() = KeyboardHarness.all(h.inputView).none { h.shown(it) && it.contentDescription?.toString() == s(R.string.clipboard_search) }
 
     private fun search() = KeyboardHarness.find<ClipboardSearchUi>(h.inputView)
@@ -113,6 +117,36 @@ class ClipboardSearchUatTest {
         h.tap(h.entry("甲")!!)
         assertEquals("乙甲甲", h.field.text.toString())
         assertTrue("back on the keys", onKeys())
+    }
+
+    @Test
+    @Uat("TB-352")
+    fun lockedTheEnterKeyPutsPastesOnLinesOfTheirOwn() {
+        h.start(inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, imeOptions = EditorInfo.IME_ACTION_SEND)
+        h.copied("甲")
+        h.copied("乙")
+        h.clipboard("乙")
+        assertFalse("no ⏎ while a paste goes back", enterShown())
+        h.tap(lock)
+        assertTrue("⏎ once locked", enterShown())
+        h.capture("ClipboardSearchUatTest/enter")
+        h.tap(h.entry("乙")!!)
+        h.tap(h.described(s(R.string.clipboard_new_line)))
+        h.tap(h.entry("甲")!!)
+        // a new line, not the field's 发送
+        assertEquals("乙\n甲", h.field.text.toString())
+        h.tap(unlock)
+        assertFalse("gone once unlocked", enterShown())
+    }
+
+    @Test
+    @Uat("TB-352")
+    fun aFieldOfOneLineHasNoEnterKey() {
+        h.start()
+        h.copied("甲")
+        h.clipboard("甲")
+        h.tap(lock)
+        assertFalse("none in a field of one line", enterShown())
     }
 
     @Test

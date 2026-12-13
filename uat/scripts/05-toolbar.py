@@ -197,6 +197,43 @@ def tb77(d):
     return f"锁着连贴两条（{t}），面板开着；解锁后贴一条回到键盘（{t2}）"
 
 
+@case("TB-352", mutates=True, visual=True)
+def tb352(d):
+    copy_word(d, "公园")
+    copy_word(d, "散步")
+    d.open_page("chat")
+    clip_panel(d)
+
+    def enter(s=None):
+        return (s or d.screen()).find(desc="换行", where="ime")
+
+    check(not enter(), "没锁时栏上有 ⏎")
+    places = [n.b for n in d.screen().ime() if n.desc in ("搜索剪贴板", "粘贴后停留")]
+    back = d.screen().find(desc="返回键盘", where="ime")
+    bar = (0, back.b[1] - 20, d.png().size[0], back.b[3] + 20) if back else "kb"
+    d.shot(bar, "没锁：没有 ⏎")
+    ime(d, desc="粘贴后停留", after=0.6)
+    s = d.screen()
+    check(enter(s), "锁上后栏上没有 ⏎")
+    moved = [n.b for n in s.ime() if n.desc in ("搜索剪贴板", "粘贴后回到键盘")]
+    check(moved == places, f"⏎ 出来后放大镜和锁挪了：{places} → {moved}")
+    d.shot(bar, "锁上：放大镜左边有 ⏎")
+    d.tap(clip_item(d, "散步").c, 0.8)
+    ime(d, desc="换行", after=0.6)
+    d.tap(clip_item(d, "公园").c, 0.8)
+    t = d.field_text(d.screen())
+    check(t == "散步\n公园", f"框里「{t!r}」")
+    ime(d, desc="粘贴后回到键盘", after=0.6)
+    check(not enter(), "解锁后还有 ⏎")
+    back_to_keys(d)
+    d.open_page("text")
+    clip_panel(d)
+    ime(d, desc="粘贴后停留", after=0.6)
+    check(not enter(), "只有一行的框里锁着有 ⏎")
+    ime(d, desc="粘贴后回到键盘", after=0.6)
+    return f"锁着时有 ⏎，框里「{t!r}」没发出去；解锁、只有一行的框里没有"
+
+
 def open_clip_here(d):
     """the clipboard panel from the toolbar as it is: no back press (expand_toolbar's) to hide the keys between"""
     if not d.screen().find(desc="隐藏工具栏", where="ime"):

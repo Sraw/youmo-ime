@@ -41,6 +41,10 @@ object RustClipboardPages {
     /** [ClipboardPages.returnsAfterPaste]; back to the keys where the library did not load. */
     fun returnsAfterPaste(locked: Boolean, returnAfterPaste: Boolean): Boolean = asked(63, figure(locked), figure(returnAfterPaste)) != 0
 
+    /** The panel's ⏎ for pastes on lines of their own; none where the library did not load. */
+    fun showsEnter(locked: Boolean, returnAfterPaste: Boolean, takesLines: Boolean): Boolean =
+        asked(68, figure(locked), figure(returnAfterPaste), figure(takesLines)) == 1
+
     /** [ClipboardPages.unfavorited]. */
     fun unfavorited(dropped: Boolean, moved: Boolean): Unfavorited = asked(64, figure(dropped), figure(moved))?.let(Unfavorited.entries::get) ?: Unfavorited.Moved
 

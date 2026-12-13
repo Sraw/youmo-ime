@@ -252,8 +252,13 @@ final class ClipboardPanel: UIView {
         } else {
             all = [button("返回", "clip-back") { [weak self] in self?.host.close() },
                    button("最近", "clip-recent", on: !settings.favorites) { [weak self] in self?.choose(favorites: false) },
-                   button("收藏", "clip-favorites", on: settings.favorites) { [weak self] in self?.choose(favorites: true) }, room,
-                   button("搜索", "clip-search", on: search != nil) { [weak self] in self?.toggleSearch() }]
+                   button("收藏", "clip-favorites", on: settings.favorites) { [weak self] in self?.choose(favorites: true) }, room]
+            // in the room's place, the buttons after it kept; a field says nothing of its lines here, so in any
+            if clipShowsEnter(locked: Self.locked, returns: settings.returns, takesLines: true) {
+                // a new line, not the field's action: in a chat that would send each paste alone
+                all.append(button("换行", "clip-enter") { [weak self] in self?.host.type("\n") })
+            }
+            all.append(button("搜索", "clip-search", on: search != nil) { [weak self] in self?.toggleSearch() })
             if !settings.favorites, !cards.isEmpty, search == nil {
                 all.append(button("清空", "clip-clear") { [weak self] in self?.askClear() })
             }

@@ -1367,6 +1367,7 @@
     <string name="clipboard_search_none">沒有找到</string>
     <string name="clipboard_search_favorite">%s，收藏</string>
     <string name="clipboard_lock">貼上後停留</string>
+    <string name="clipboard_new_line">換行</string>
     <string name="clipboard_unlock">貼上後回到鍵盤</string>
     <string name="clipboard_favorite">收藏</string>
     <string name="clipboard_unfavorite">取消收藏</string>
