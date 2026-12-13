@@ -132,7 +132,8 @@ class HarnessCase: XCTestCase {
 
     var preedit: String { app.staticTexts["preedit"].label }
 
-    /// The UI tests' screenshot steps: none taken here, but the system's look switched where sim-test.sh switches it.
+    /// The UI tests' screenshot steps: none taken here (a test checked by its pictures stays a UI test), but the system's
+    /// look switched where sim-test.sh switches it.
     func step(_ name: String) {
         if name.hasSuffix("-dark") { h.window.overrideUserInterfaceStyle = .dark }
         if name.hasSuffix("-light") { h.window.overrideUserInterfaceStyle = .light }
@@ -186,7 +187,7 @@ final class HApp {
     }
 
     var debugDescription: String {
-        h.elements().map { e in "\(e.id) \(HElement(h, bound: e.object, id: e.id).label)" }.joined(separator: "\n")
+        h.elements().map { e in "\(e.id) \(HElement(h, bound: e.object, id: e.id).labelRead)" }.joined(separator: "\n")
     }
 }
 
@@ -204,7 +205,7 @@ final class HQuery {
 
     /// By identifier, or by label where none has it, as XCUIElementQuery's subscript finds a text.
     subscript(id: String) -> HElement {
-        guard within != nil else { return HElement(h, id: id) }
+        guard within != nil || filter != nil else { return HElement(h, id: id) }
         return matching(NSPredicate(format: "identifier == %@ OR label == %@", id, id)).firstMatch
     }
 
@@ -251,10 +252,13 @@ final class HElement: NSObject {
     // the element with the identifier it was found by: an accessibility element's own reads empty out of VoiceOver
     private let resolve: () -> (id: String, object: NSObject)?
     private var isField = false
+    // what it was asked by, for a failure's message
+    private var asked = ""
 
     init(_ h: KeyboardHarness, id: String) {
         self.h = h
         resolve = { h.find(id).map { (id, $0) } }
+        asked = id
     }
 
     init(_ h: KeyboardHarness, bound: NSObject, id: String) {
@@ -276,11 +280,45 @@ final class HElement: NSObject {
 
     private var object: NSObject? { resolve()?.object }
 
+    /// The element for a test's own read: one not there fails the test, as XCUIElement's does, so a read of nothing
+    /// cannot pass for an empty label or an unselected button. A predicate's reads come by [value(forKey:)] instead.
+    private func there(_ what: String) -> Bool {
+        if isField || object != nil { return true }
+        if h.until(1, { object != nil }) { return true }
+        XCTFail("no \(asked.isEmpty ? "element" : asked) to read \(what) of:\n\(HApp(h).debugDescription)")
+        return false
+    }
+
+    // waiting reads elements not there yet, again and again: these answer as nothing there, never fail
+    override func value(forKey key: String) -> Any? {
+        switch key {
+        case "label": return labelRead
+        case "value": return valueRead
+        case "isSelected": return selectedRead
+        case "isEnabled": return enabledRead
+        case "isHittable": return hittableRead
+        case "identifier": return resolve()?.id ?? ""
+        default: return super.value(forKey: key)
+        }
+    }
+
     var exists: Bool { isField || object != nil }
 
-    var identifier: String { resolve()?.id ?? "" }
+    var identifier: String { there("its identifier") ? resolve()?.id ?? "" : "" }
 
-    var label: String {
+    var label: String { there("its label") ? labelRead : "" }
+
+    var value: Any? { there("its value") ? valueRead : nil }
+
+    var isSelected: Bool { there("whether selected") && selectedRead }
+
+    var isEnabled: Bool { there("whether enabled") && enabledRead }
+
+    var isHittable: Bool { there("whether hittable") && hittableRead }
+
+    var frame: CGRect { there("its frame") ? frameRead : .null }
+
+    fileprivate var labelRead: String {
         if isField { return h.proxy.value }
         guard let o = object else { return "" }
         if let l = o.accessibilityLabel, !l.isEmpty { return l }
@@ -290,36 +328,32 @@ final class HElement: NSObject {
         return ""
     }
 
-    var value: Any? {
+    private var valueRead: Any? {
         if isField { return h.proxy.value }
         if let o = object, let v = o.accessibilityValue, !v.isEmpty { return v }
         return nil
     }
 
-    var isSelected: Bool {
+    private var selectedRead: Bool {
         guard let o = object else { return false }
         if let c = o as? UIControl, c.isSelected { return true }
         return o.accessibilityTraits.contains(.selected)
     }
 
-    var isEnabled: Bool {
+    private var enabledRead: Bool {
         guard let o = object else { return false }
         if let c = o as? UIControl { return c.isEnabled }
         return !o.accessibilityTraits.contains(.notEnabled)
     }
 
     /// On the screen and not under another view: a tap at its middle reaches it.
-    var isHittable: Bool {
+    private var hittableRead: Bool {
         if isField { return true }
         guard let o = object else { return false }
-        let f = frame, p = CGPoint(x: f.midX, y: f.midY)
-        let target = (o as? UIView) ?? ((o as? UIAccessibilityElement)?.accessibilityContainer as? UIView)
-        guard let target, !f.isNull, h.window.bounds.contains(p), let hit = h.window.hitTest(p, with: nil) else { return false }
-        // a label takes no touches: the view under it answers for it
-        return hit === target || hit.isDescendant(of: target) || (!target.isUserInteractionEnabled && target.isDescendant(of: hit))
+        return h.reaches(o)
     }
 
-    var frame: CGRect { object.map(h.frame) ?? .null }
+    private var frameRead: CGRect { object.map(h.frame) ?? .null }
 
     var firstMatch: HElement { self }
 
@@ -347,15 +381,14 @@ final class HElement: NSObject {
     }
 
     func tap() {
-        guard let o = object else { return XCTFail("no \(identifier) to tap:\n\(HApp(h).debugDescription)") }
+        guard let o = object else { return XCTFail("no \(asked) to tap:\n\(HApp(h).debugDescription)") }
         h.tap(o)
     }
 
-    /// A press as a finger's, held [s].
+    /// A press as a finger's, held [s]: a button's held as UIKit tells it, the keys' through the scene.
     func press(forDuration s: TimeInterval) {
-        let f = frame
-        h.touches([[(f.midX, f.midY, 0), (f.midX, f.midY, s)]])
-        h.advance(0.3)
+        guard let o = object else { return XCTFail("no \(asked) to press:\n\(HApp(h).debugDescription)") }
+        h.tap(o, held: s)
     }
 
     func waitForExistence(timeout: TimeInterval) -> Bool { h.until(timeout) { exists } }

@@ -851,6 +851,48 @@ final class TypingUITests: XCTestCase {
         XCTAssertEqual(app.buttons["key-enter"].label, "换行")
     }
 
+    /// q held: its list (1 Q) over it, 1 under the finger typed on lifting; held and slid a key right, Q; slid down
+    /// off it, nothing; swiped up, its first (1). The comma's list in the engine's marks.
+    func testPopups() {
+        launch()
+        let q = app.buttons["key-q"]
+        // the screenshot taken while the finger is still down
+        stepWhile("20-popup") { q.press(forDuration: 2.5) }
+        XCTAssertEqual(fieldText(), "1")
+        let centre = q.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        centre.press(forDuration: 0.8, thenDragTo: centre.withOffset(CGVector(dx: 30, dy: 0)))
+        XCTAssertEqual(fieldText(), "1Q")
+        centre.press(forDuration: 0.8, thenDragTo: centre.withOffset(CGVector(dx: 0, dy: 60)))
+        XCTAssertEqual(fieldText(), "1Q")
+        // the comma's list in the engine's marks, its first (.) typed through the engine
+        stepWhile("21-popup-marks") { app.buttons["key-comma"].press(forDuration: 2.5) }
+        XCTAssertEqual(fieldText(), "1Q。")
+        // swiped up off q at once: its first (1), its bubble shown over the bar while held
+        stepWhile("21b-swipe-up") {
+            centre.press(forDuration: 0.05, thenDragTo: centre.withOffset(CGVector(dx: 0, dy: -50)), withVelocity: .fast,
+                         thenHoldForDuration: 2.5)
+        }
+        XCTAssertEqual(fieldText(), "1Q。1")
+        // the comma's " (a row over its 。) twice: the host's punctuation pairs them
+        let comma = app.buttons["key-comma"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        for _ in 0..<2 { comma.press(forDuration: 0.8, thenDragTo: comma.withOffset(CGVector(dx: 0, dy: -40))) }
+        XCTAssertEqual(fieldText(), "1Q。1“”")
+    }
+
+    /// The system's dark and back while typing (sim-test.sh switches it at the steps): the keys drawn anew, what is
+    /// typed and its candidates kept. (The footprint of a switch: test5LevelsHeavy.)
+    func testAppearance() {
+        launch(["-testTheme", "picture"])
+        type("nihao")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        let typed = preedit
+        for to in ["24-appearance-dark", "25-appearance-light"] {
+            step(to)
+            XCTAssertEqual(preedit, typed, to)
+            XCTAssertTrue(app.buttons["cand-0"].exists, to)
+        }
+    }
+
     /// The licences page: each kind of credit on it, a licence's text in the app.
     func testLicenses() {
         start([])

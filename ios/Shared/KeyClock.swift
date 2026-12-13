@@ -55,3 +55,18 @@ final class KeyTimer {
         stop = nil
     }
 }
+
+/// The keyboard's work off the main thread. A Debug build's harness gives a queue of its own, which it waits for as it
+/// settles: on the system's queues that work raced the tests' virtual clock.
+enum OffMain {
+    #if DEBUG
+    static var test: DispatchQueue?
+    #endif
+
+    static func run(_ qos: DispatchQoS.QoSClass, _ f: @escaping () -> Void) {
+        #if DEBUG
+        if let test { return test.async(execute: f) }
+        #endif
+        DispatchQueue.global(qos: qos).async(execute: f)
+    }
+}

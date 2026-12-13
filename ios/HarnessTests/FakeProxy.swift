@@ -75,7 +75,7 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
     func insertText(_ s: String) {
         calls.append("insert \(s)")
         replace(selection, with: s)
-        told(.keyboardInsert)
+        tell(.keyboardInsert)
     }
 
     func deleteBackward() {
@@ -88,7 +88,7 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
             let last = before.last.map { String($0).utf16.count } ?? 1
             replace(NSRange(location: selection.location - last, length: last), with: "")
         }
-        told(.keyboardDelete)
+        tell(.keyboardDelete)
     }
 
     func adjustTextPosition(byCharacterOffset offset: Int) {
@@ -96,7 +96,7 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
         // in UTF-16 units, and a move past either end not made at all: what ProxyCases found the real one does
         let to = selection.location + (offset > 0 ? selection.length : 0) + offset
         if (0...text.utf16.count).contains(to) { selection = NSRange(location: to, length: 0) }
-        told(.keyboardMove)
+        tell(.keyboardMove)
     }
 
     func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
@@ -118,19 +118,19 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
     func appSets(_ s: String) {
         text = s
         selection = NSRange(location: s.utf16.count, length: 0)
-        told(.appText)
+        tell(.appText)
     }
 
     /// A tap in the field puts the cursor at [at] (UTF-16).
     func tapCursor(at: Int) {
         selection = NSRange(location: min(max(0, at), text.utf16.count), length: 0)
-        told(.tapCursor)
+        tell(.tapCursor)
     }
 
     /// The user selects [r] (UTF-16).
     func select(_ r: NSRange) {
         selection = r
-        told(.appSelection)
+        tell(.appSelection)
     }
 
     /// Another field of the same kind: another document.
@@ -141,8 +141,8 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
         documentIdentifier = UUID()
     }
 
-    // what UIKit tells after [act], later on the main queue, as the table says
-    private func told(_ act: FieldNewsTable.Act) {
+    /// What UIKit tells after [act], later on the main queue, as the table says.
+    func tell(_ act: FieldNewsTable.Act) {
         guard let news = FieldNewsTable.news[kind]?[act].map({ $0.map(\.upperBound) }), news != [0, 0, 0] else { return }
         DispatchQueue.main.async { [weak self] in
             guard let c = self?.controller else { return }

@@ -16,15 +16,18 @@ enum FieldNewsTable {
         case appSelection
         /// The keyboard's own insertText, deleteBackward, adjustTextPosition.
         case keyboardInsert, keyboardDelete, keyboardMove
+        /// Another field of the same kind tapped, the keyboard up (the controller stays: LifecycleTable.otherField).
+        case otherField
     }
 
     /// textWillChange, textDidChange, selectionDidChange, each counted once the act has settled: from one run to the next
     /// a tap's and a selection's counts differ, so each is the range seen, and FakeProxy tells its most.
     static let news: [Kind: [Act: [ClosedRange<Int>]]] = {
         let quiet = [0...0, 0...0, 0...0], told = [1...1, 1...1, 0...0]
-        let tap = [1...2, 1...2, 0...0], selected = [2...3, 2...3, 0...0]
+        let tap = [1...2, 1...2, 0...0], selected = [2...3, 2...3, 0...0], switched = [3...3, 3...3, 0...0]
         let kind: [Act: [ClosedRange<Int>]] = [.appText: told, .tapCursor: tap, .appSelection: selected,
-                                               .keyboardInsert: quiet, .keyboardDelete: quiet, .keyboardMove: told]
+                                               .keyboardInsert: quiet, .keyboardDelete: quiet, .keyboardMove: told,
+                                               .otherField: switched]
         return [.swiftui: kind, .uitextfield: kind, .uitextview: kind]
     }()
 

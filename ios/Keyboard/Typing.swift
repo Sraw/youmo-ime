@@ -269,7 +269,7 @@ final class Typing {
 
     private var quickOn: Bool { Shared.settings?.object(forKey: InputMethod.quickSwitchKey) as? Bool ?? true }
 
-    private static var nowMs: Int64 { Int64(ProcessInfo.processInfo.systemUptime * 1000) }
+    private static var nowMs: Int64 { KeyClock.now() }
 
     private func keepPrevious() {
         let now = methods.previous() ?? ""
@@ -401,7 +401,7 @@ final class Typing {
         Shared.log.error("the engine's writes outlasted the wait: the store kept until they end")
         lingering = old
         // still kept from suspension meanwhile (told it is to be suspended, the store is let go 2.5 s later)
-        DispatchQueue.global(qos: .utility).async {
+        OffMain.run(.utility) {
             _ = old.letGo(timeoutMs: 20000)
             held?.end()
             DispatchQueue.main.async {

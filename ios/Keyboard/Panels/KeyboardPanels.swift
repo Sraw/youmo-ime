@@ -434,7 +434,7 @@ final class KeyboardPanels {
         // a restore's undo would bring back what was cleared; the lock may be the app's a while
         guard let dir = Shared.container else { return }
         let say = host.say
-        DispatchQueue.global(qos: .utility).async {
+        OffMain.run(.utility) {
             do {
                 let backups = try Backups(roots: .inGroup(dir), launch: nil)
                 // the backups' lock is in the App Group: suspended holding it, the keyboard is killed

@@ -769,7 +769,7 @@
 - **再试**：打 changcheng 点 **单**：只列 chang 的字（长、常、场…）。打 chang 点 ˇ：「长」留着；点 × 再点 ˊ：「长」也留着（单字照所有声调）。打 yinhang 点 ˊ ˊ：「银行」在。打 de 点 ˉ：「的」留着（轻声哪个调都留）。设置 **笔画筛选方式** 选「逐字」，打 zhongguo 点 **笔**、丨 丨：「中国」在。
 - **JVM**：`FilterBarUatTest.theBarsKeysFilterByToneStrokeAndLoneCharactersThePageStaying`、`loneCharactersLastTillWhatIsTypedEndsTheKindChosenAfterIt`、`aTableHasStrokesAloneStrokeNoneAndEnglishNoBar`；筛的结果 typist `the_bar_lists_lone_characters_and_tones_till_the_input_ends` 等和 core `stroke/filter` 的测试（真数据的读音和笔顺）。
 - **设备**：`uat/tools/uat.py` 跑 shi ˋ、单、× 那几步。
-- **iOS**：`ios/tools/sim-test.sh` 的 testFilterBar（四声筛、× 后单只列单字、点照旧选）；`ffi-ios` 的 `the_expanded_page_has_the_bar_under_the_list_and_its_keys`。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 TypingHarnessTests.testFilterBar（四声筛、× 后单只列单字、点照旧选）；`ffi-ios` 的 `the_expanded_page_has_the_bar_under_the_list_and_its_keys`。
 
 ### PY-146 [P1] 展开候选上：拖着翻页、点照旧选、长按照旧弹菜单
 - **前提**：B0，**在键上划** 选笔画筛选。
@@ -790,7 +790,7 @@
 - **预期**：联想的展开页底栏一个键都没有（没有可筛的，不会点了没反应）；打 hao 再展开，**全**、**调**、声调、× 都在。
 - **JVM**：`FilterBarUatTest.whileOfferingWhatComesNextTheBarHasNoKey`。
 - **设备**：`uat/tools/uat.py` 跑。
-- **iOS、鸿蒙**：同一份底栏（`composing` 为假时不画键），iOS `sim-test.sh` 的 testFilterBar 只测打字时。
+- **iOS、鸿蒙**：同一份底栏（`composing` 为假时不画键），iOS 的 harness 测试 testFilterBar 只测打字时。
 
 ### PY-187 [P1] 键上画的笔画和底栏点的叠在一起；逐字时打词
 - **前提**：B0，**在键上划** 选笔画筛选。
