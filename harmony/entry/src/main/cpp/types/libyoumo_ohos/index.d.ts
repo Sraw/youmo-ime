@@ -2322,6 +2322,17 @@ export interface CarriedSetting {
 
 export function carriedSettings(): CarriedSetting[];
 
+/** 连按两下空格: whether a space tapped sinceLastMs after the last one (negative: none, or another key between) is a
+ *  pair's second. */
+export function doubleSpaceTwice(sinceLastMs: number, english: boolean): boolean;
+
+/** Once the first space's commit landed (before: the UTF-16 unit before the cursor, negative for none): 'space',
+ *  'replace' (the first's space taken back, the text in its place) or 'type' (the text instead of a space). */
+export function doubleSpaceSecond(composing: boolean, before: number): string;
+
+/** The text of the setting double_space's choice; '' for off. */
+export function doubleSpaceText(choice: string): string;
+
 /** The action a function key's long press runs (unicode, quickphrase, ime-picker…), as every keyboard's on Android;
  *  '' for a key of none. */
 export function functionLongPress(id: string): string;

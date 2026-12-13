@@ -9,7 +9,8 @@ import { common } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
   learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
-  quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar } from 'libyoumo_ohos.so';
+  quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar, doubleSpaceTwice, doubleSpaceSecond,
+  doubleSpaceText } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -1214,6 +1215,13 @@ export class Typing {
     if (Typing.client === undefined) {
       return;
     }
+    // any other key between two spaces makes them no pair
+    const spaceBefore = Typing.lastSpace;
+    Typing.lastSpace = name === 'space' ? Date.now() : -1;
+    if (name === 'space' && Typing.secondSpace(spaceBefore)) {
+      Typing.lastSpace = -1;
+      return;
+    }
     Typing.hush();
     const engine = Typing.plainField ? Typing.writtenHere(name) : Typing.opened();
     if (engine === undefined) {
@@ -1309,6 +1317,25 @@ export class Typing {
     if (d !== null) {
       Typing.acted(() => d);
     }
+    return true;
+  }
+
+  private static lastSpace: number = -1;
+
+  // 连按两下空格打出: a pair's second space types the chosen text, the first's space taken back where it typed one
+  private static secondSpace(first: number): boolean {
+    const text = doubleSpaceText(Typing.settings.doubleSpace);
+    const client = Typing.client;
+    if (text === '' || client === undefined || !doubleSpaceTwice(first < 0 ? -1 : Date.now() - first, Typing.english())) {
+      return false;
+    }
+    const before = Typing.before(client, 1);
+    const unit = before === null || before.length === 0 ? -1 : before.charCodeAt(before.length - 1);
+    const second = doubleSpaceSecond(Typing.composing(), unit);
+    if (second === 'space') {
+      return false;
+    }
+    Typing.text(text, second === 'replace' ? ' ' : '');
     return true;
   }
 

@@ -12,7 +12,7 @@ import {
   CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, clearAsk, clearLearnedFor, clearMessage, clearRequest, clearsAll, clearStatus,
   clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME,
   NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_UP, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
-  USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, SPACE_LONG_PRESS, VOICE_END_MARK, VOICE_PAUSE,
+  USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, SPACE_LONG_PRESS, DOUBLE_SPACE, VOICE_END_MARK, VOICE_PAUSE,
   VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN
 } from '../main/ets/common/Settings';
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
@@ -223,6 +223,8 @@ export default function settingsTest() {
       expect(settingsOf(new Map([[USE_HABITS, false]])).useHabits).assertFalse();
       expect(s.engineOptions().length).assertEqual(0);
       expect(s.englishAutoCaps).assertTrue();
+      expect(s.doubleSpace).assertEqual('Off');
+      expect(settingsOf(new Map([[DOUBLE_SPACE, 'Question']])).doubleSpace).assertEqual('Question');
     });
 
     it('input_methods_are_the_users_in_order_and_as_installed_where_none_are_kept', 0, () => {

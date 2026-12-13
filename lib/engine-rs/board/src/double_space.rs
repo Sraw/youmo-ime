@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! 连按两下空格: a second tap of the on-screen space soon after the first types the character the user chose, in the
+//! Chinese input methods (English makes its own full stop, after its word's space).
+
+/// As a double tap: the system's.
+pub const WINDOW_MS: i64 = 300;
+
+/// What the second space does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DoubleSpace {
+    /// A space, as any.
+    Space,
+    /// The space the first typed taken back, the character in its place.
+    Replace,
+    /// The character instead of a space: the first committed a candidate, typing no space.
+    Type,
+}
+
+/// Whether a space tapped `since_last_ms` after the last one (negative: none, or another key between) is the second of a
+/// pair; never in English, a terminal's raw keys, or with the setting off.
+pub fn twice(since_last_ms: i64, on: bool, english: bool, raw_keys: bool) -> bool {
+    on && !english && !raw_keys && (0..WINDOW_MS).contains(&since_last_ms)
+}
+
+/// The second space of a pair, once the first's commit has landed: `composing` still (the first committed nothing) is a
+/// space; `before`, the unit before the cursor, a space is the first's.
+pub fn second(composing: bool, before: Option<u16>) -> DoubleSpace {
+    if composing {
+        DoubleSpace::Space
+    } else if before == Some(u16::from(b' ')) {
+        DoubleSpace::Replace
+    } else {
+        DoubleSpace::Type
+    }
+}
+
+/// The settings' choices (`double_space`), stored by name; an unknown one is off.
+pub fn text_of(choice: &str) -> Option<&'static str> {
+    match choice {
+        "FullStop" => Some("。"),
+        "Comma" => Some("，"),
+        "Pause" => Some("、"),
+        "Exclamation" => Some("！"),
+        "Question" => Some("？"),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_pair_is_two_taps_close_together_outside_english() {
+        assert!(twice(120, true, false, false));
+        assert!(!twice(WINDOW_MS, true, false, false), "too slow");
+        assert!(!twice(-1, true, false, false), "no first, or a key between");
+        assert!(!twice(120, false, false, false));
+        assert!(!twice(120, true, true, false), "English's own full stop");
+        assert!(!twice(120, true, false, true));
+    }
+
+    #[test]
+    fn the_second_takes_back_the_firsts_space_or_follows_its_candidate() {
+        assert_eq!(second(false, Some(32)), DoubleSpace::Replace);
+        assert_eq!(second(false, Some(u16::from(b'a'))), DoubleSpace::Type);
+        assert_eq!(second(false, None), DoubleSpace::Type);
+        assert_eq!(second(true, Some(32)), DoubleSpace::Space);
+    }
+
+    #[test]
+    fn choices_are_chinese_marks_and_off() {
+        assert_eq!(text_of("FullStop"), Some("。"));
+        assert_eq!(text_of("Off"), None);
+        assert_eq!(text_of("whatever"), None);
+    }
+}

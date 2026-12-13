@@ -18,6 +18,8 @@ struct KeySettings: Equatable {
     /// The user's long-press lists and scroll columns' (按键字符和快捷键), as Android keeps them.
     var keyLists = ""
     var scrollLists = ""
+    /// 连按两下空格打出: the choice as Android keeps it (Off, FullStop, …).
+    var doubleSpace = "Off"
     var bubbles = true
     var haptic = Feedback.followingSystem
     var sound = Feedback.followingSystem
@@ -47,6 +49,7 @@ struct KeySettings: Equatable {
         keySwipes = store?.string(forKey: "key_swipes") ?? ""
         keyLists = store?.string(forKey: "key_lists") ?? ""
         scrollLists = store?.string(forKey: "scroll_lists") ?? ""
+        doubleSpace = store?.string(forKey: "double_space") ?? "Off"
         bubbles = on("popup_on_key_press")
         haptic = feedback("haptic_on_keypress")
         sound = feedback("sound_on_keypress")

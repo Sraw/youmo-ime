@@ -112,6 +112,9 @@ export const MULTI_TAPS: string[][] = [['Off', '关', '0'], ['Fast', '快（0.4 
 export const T9_ENGLISH = 't9_english_typing';
 export const T9_ENGLISH_TYPINGS: string[][] = [['Predictive', '预测'], ['MultiTap', '连按']];
 export const AUTO_PAIRS = 'auto_pairs';
+export const DOUBLE_SPACE = 'double_space';
+export const DOUBLE_SPACES: [string, string][] = [['Off', '关'], ['FullStop', '。'], ['Comma', '，'], ['Pause', '、'],
+  ['Exclamation', '！'], ['Question', '？']];
 // the 模糊音 pairs ticked, by the engine's names, as a JSON list
 export const FUZZY = 'fuzzy';
 // 英文's 句首自动大写
@@ -326,6 +329,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   multiTap: string = MULTI_TAPS[0][0];
   ninePredicts: boolean = true;
   autoPairs: boolean = true;
+  // 连按两下空格打出 (Android's double_space): Off or the punctuation's name
+  doubleSpace: string = 'Off';
   englishLayout: string = '';
   numberLayout: string = '';
   symbolsLayout: string = '';
@@ -502,6 +507,7 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.multiTap = (MULTI_TAPS.find((m: string[]) => m[0] === text(app, T9_MULTI_TAP)) ?? MULTI_TAPS[0])[0];
     s.ninePredicts = text(app, T9_ENGLISH) !== 'MultiTap';
     s.autoPairs = app(AUTO_PAIRS, true) !== false;
+    s.doubleSpace = text(app, DOUBLE_SPACE) || 'Off';
     s.englishLayout = text(keys, ENGLISH_LAYOUT);
     s.numberLayout = text(app, NUMBER_LAYOUT);
     s.symbolsLayout = text(app, SYMBOLS_LAYOUT);

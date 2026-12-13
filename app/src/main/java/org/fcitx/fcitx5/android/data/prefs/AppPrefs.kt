@@ -26,6 +26,7 @@ import org.fcitx.fcitx5.android.input.handwriting.HandwritingPause
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
+import org.fcitx.fcitx5.android.input.keyboard.DoubleSpaceText
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.PanelLayouts
@@ -517,6 +518,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         /** Shown on the shared page too: a sum is typed in any input method. */
         val calculationReplacesSum = bool(CALCULATION_REPLACES_SUM, false)
+
+        /** Shown on the shared page: what a second tap of the space soon after the first types in Chinese ([DoubleSpaceText]). */
+        val doubleSpace = stringLike(DOUBLE_SPACE, ManagedPreference.enumCodec<DoubleSpaceText>(), DoubleSpaceText.Off)
 
         /**
          * 「通用输入 → 网址和邮箱」's (AddressSettingsFragment): the bar's suggestions' two lists, one entry a
@@ -1180,6 +1184,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         const val AUTO_PAIRS = "auto_pairs"
         const val CALCULATION_REPLACES_SUM = "calculation_replaces_sum"
+        const val DOUBLE_SPACE = "double_space"
         const val HANDWRITING_PAUSE = "handwriting_pause"
 
         /**

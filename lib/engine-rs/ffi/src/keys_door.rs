@@ -1,10 +1,11 @@
 //! What a key's long press and swipes type and show, the users' settings of them moved from older versions, a scroll
-//! column's menu and the lines a slide sends (the board crate's `key_resolver`, `key_lists_migration`, `renamed_keys`,
-//! `swipe_slots`, `scroll_list_menu`, `space_cursor`) for Android, over [crate::policy_door].
+//! column's menu, the lines a slide sends and a quick second space (the board crate's `key_resolver`, `key_lists_migration`,
+//! `renamed_keys`, `swipe_slots`, `scroll_list_menu`, `space_cursor`, `double_space`) for Android, over [crate::policy_door].
 
 use jni_sys::jint;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
+use youmo_board::double_space;
 use youmo_board::glide::Ways;
 use youmo_board::key_lists::KeyLists;
 use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
@@ -180,6 +181,16 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             o.flag(space_cursor::to_edge(line, before.as_deref(), after.as_deref(), i.number() as i32, i.flag()))
         }
         29 => quick_switch(i),
+        // 连按两下空格: 0 whether a space is a pair's second, 1 what that second does, 2 a choice's text
+        30 => match i.number() {
+            0 => o.flag(double_space::twice(i.number(), i.flag(), i.flag(), i.flag())),
+            1 => {
+                let composing = i.flag();
+                let before = u16::try_from(i.number()).ok();
+                o.number(double_space::second(composing, before) as i32)
+            }
+            _ => o.maybe(double_space::text_of(&i.text())),
+        },
         _ => unreachable!("KeyPolicyDoor's op {op}"),
     }
 }

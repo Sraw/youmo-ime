@@ -50,6 +50,7 @@ import org.fcitx.fcitx5.android.input.handwriting.HandwritingPause
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
+import org.fcitx.fcitx5.android.input.keyboard.DoubleSpaceText
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardLabels
 import org.fcitx.fcitx5.android.input.keyboard.StrokeLift
@@ -274,6 +275,9 @@ object InputMethodSettings {
             R.string.shared_section_chinese, listOf(
                 Toggle(EngineSettings.PREDICTION, text(R.string.im_prediction), R.string.im_prediction_summary),
                 Toggle(EngineSettings.SPACE_PICKS_PREDICTION, text(R.string.im_space_picks_prediction), R.string.im_space_picks_prediction_summary),
+                AppChoice(AppPrefs.DOUBLE_SPACE, R.string.double_space, R.string.double_space_summary, DoubleSpaceText.entries) {
+                    AppPrefs.getInstance().keyboard.doubleSpace
+                },
                 // HandwritingSession offers no emoji: its summary says so
                 Toggle(EngineSettings.EMOJI, text(R.string.im_emoji), R.string.im_emoji_summary),
                 Toggle(EngineSettings.BUILT_IN_PHRASES, text(R.string.im_built_in_phrases), R.string.im_built_in_phrases_summary),
