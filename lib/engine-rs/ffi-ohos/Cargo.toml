@@ -25,6 +25,8 @@ youmo-scene = { path = "../scene" }
 youmo-themes = { path = "../themes" }
 youmo-settings = { path = "../settings" }
 youmo-replay = { path = "../replay", optional = true }
+youmo-voice = { path = "../voice" }
+serde_json = "1"
 
 # N-API is HarmonyOS's alone: the host's build and tests have none of it
 [target.'cfg(target_env = "ohos")'.dependencies]

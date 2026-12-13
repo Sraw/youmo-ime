@@ -3,6 +3,8 @@
 # (entry/build/default/outputs/default/entry-default-unsigned.hap; -signed.hap once a signing config is set).
 # DEVECO: DevEco Studio's Contents (default /Applications/DevEco-Studio.app/Contents); BUILD_MODE: debug or release;
 # TEXT_PACK: a text pack put into a debug HAP, for an install without the data group (it cannot import one); unset, none.
+# VOICE_PACK: likewise a voice pack, which such a keyboard unpacks into its own files at the first tap of the microphone;
+# VOICE_CLIP (with UAT=1): a 16 kHz mono WAV the keyboard's microphone hears in its place, for an emulator's tests.
 # UAT=1: the debug HAP uat.py runs on, whose data hdc can clear (UatReset.ets): not one to give anyone.
 # PASTEBOARD=1: a debug HAP declaring READ_PASTEBOARD, for one signed with a profile that allows it (an AGC debug profile
 # with its ACL); a release always declares it. Without it the keyboard reads the pasteboard at the paste button alone.
@@ -20,6 +22,10 @@ if [ "${BUILD_MODE:-debug}" = release ] && [ -n "${UAT:-}" ]; then
 fi
 export YOUMO_OHOS_UAT="${UAT:-}"
 export YOUMO_OHOS_PASTEBOARD="${PASTEBOARD:-}"
+if [ "${BUILD_MODE:-debug}" = release ] && [ -n "${VOICE_PACK:-}${VOICE_CLIP:-}" ]; then
+  echo "VOICE_PACK and VOICE_CLIP are a debug HAP's (unset them)" >&2
+  exit 1
+fi
 if [ "${BUILD_MODE:-debug}" = release ] && [ -n "${TEXT_PACK:-}" ]; then
   echo "TEXT_PACK is a debug HAP's: a release's pack is imported in the app (unset it)" >&2
   exit 1
@@ -43,6 +49,13 @@ fi
 rm -rf entry/src/main/resources/rawfile/voice
 mkdir -p entry/src/main/resources/rawfile/voice
 cp .voice/silero_vad.ort entry/src/main/resources/rawfile/voice/
+if [ -n "${VOICE_PACK:-}" ]; then
+  cp -c "$VOICE_PACK" entry/src/main/resources/rawfile/voice/pack.youmopack 2>/dev/null ||
+    cp "$VOICE_PACK" entry/src/main/resources/rawfile/voice/pack.youmopack
+fi
+if [ -n "${VOICE_CLIP:-}" ]; then
+  cp "$VOICE_CLIP" entry/src/main/resources/rawfile/voice/clip.wav
+fi
 # what Android's APK holds rather than the text pack (the emoji, 拆字, character data, OpenCC), from the app's build
 rm -rf entry/src/main/resources/rawfile/engine
 mkdir -p entry/src/main/resources/rawfile/engine

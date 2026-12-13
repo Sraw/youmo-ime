@@ -37,8 +37,8 @@ const PICKED = '#DDF4FF';
 const BOARDS: string[] = ['qwerty', 'nine', 'k14', 'k18', 'zhuyin-nine', 'zhuyin', 'number'];
 const FRAGMENTS: string[] = ['grouped-bottom'];
 const SNACK_MS = 4000;
-// IME Kit cannot undo or redo, and there is no voice input here: the keyboard draws no mark for them, a swipe is a tap
-const INERT: string[] = ['undo', 'redo', 'voice'];
+// IME Kit cannot undo or redo: the keyboard draws no mark for them, a swipe is a tap
+const INERT: string[] = ['undo', 'redo'];
 const ROW_ITEMS = 6;
 const FUNCTION_FORM = 'fn';
 const KEY_HEIGHT = 52;

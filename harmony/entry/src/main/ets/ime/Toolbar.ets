@@ -15,6 +15,7 @@ import { FLOATING, ONE_HANDED, STYLE } from './KeyboardStyle';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET, PetHost } from './Pet';
 import { barNow, CLIP_HINT, splitClipHint, takeClipHint, timeClipHint } from './ClipWatch';
+import { VOICE } from './Voice';
 import { clipPreview } from 'libyoumo_ohos.so';
 
 // KawaiiBarComponent.MIN_TOUCH_DP
@@ -118,6 +119,12 @@ function works(shown: Shown): string[] {
 }
 
 function act(key: string, openPanel: (send: string) => void): void {
+  if (key === 'voice') {
+    TOOLBAR.more = false;
+    VOICE.tap();
+    return;
+  }
+  VOICE.outside();
   // ⋯ stays open over a toggle of the engine's, as Android's status area
   if (TOGGLES.includes(key)) {
     Typing.inTurn('other', () => Typing.flipToggle(key));

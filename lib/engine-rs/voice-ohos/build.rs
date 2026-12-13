@@ -10,9 +10,10 @@ fn main() {
         panic!("YOUMO_VOICE_NATIVE is not set: build with harmony/tools/build-voice.sh");
     };
     println!("cargo:rustc-link-search=native={dir}");
-    // a library before those it calls: the C door, sherpa-onnx and its parts, Fun-ASR's runtime on llama.cpp and ggml,
+    // a library before those it calls: the door's table and the tagger, the C door, sherpa-onnx and its parts, Fun-ASR's runtime on llama.cpp and ggml,
     // then onnxruntime, which sherpa-onnx and the tagger both run on
     for lib in [
+        "youmo-voice-door",
         "sherpa-onnx-c-api",
         "sherpa-onnx-core",
         "kaldi-decoder-core",

@@ -9,6 +9,7 @@ import { STYLE } from './KeyboardStyle';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
 import { Typing } from './Typing';
+import { VOICE } from './Voice';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -45,6 +46,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
       clipWatchField();
     });
     ability.on('inputStop', () => {
+      VOICE.inputEnded();
       Typing.detach();
       HARDWARE.fieldStopped();
     });
@@ -107,6 +109,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
       };
       const panel = await ability.createPanel(this.context, info);
       panel.on('hide', () => {
+        VOICE.hidden();
         Typing.shown.showing = false;
         Typing.shown.hides++;
         clipWatchHidden();

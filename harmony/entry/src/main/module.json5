@@ -16,6 +16,12 @@
         "name": "ohos.permission.READ_PASTEBOARD",
         "reason": "$string:read_pasteboard_reason",
         "usedScene": { "abilities": ["EntryAbility", "YoumoIme"], "when": "inuse" }
+      },
+      // asked for in the app (the keyboard cannot ask); the keyboard records under that grant
+      {
+        "name": "ohos.permission.MICROPHONE",
+        "reason": "$string:mic_reason",
+        "usedScene": { "abilities": ["EntryAbility", "YoumoIme"], "when": "inuse" }
       }
     ],
     "abilities": [

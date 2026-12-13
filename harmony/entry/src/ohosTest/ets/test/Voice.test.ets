@@ -1,6 +1,31 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { fileIo } from '@kit.CoreFileKit';
+import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { describe, it, expect, TestType } from '@ohos/hypium';
 import { voiceLibraries } from 'libyoumo_voice.so';
+import { Voice, voiceImport, voicePack, VoiceField, VoiceTurn } from 'libyoumo_ohos.so';
+
+const FIELD: VoiceField = {
+  search: false, uri: false, email: false, sends: false, shortMessage: false, multiLine: true, package: ''
+};
+
+function context() {
+  return abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
+}
+
+function silero(): ArrayBuffer {
+  const bytes = context().resourceManager.getRawFileContentSync('voice/silero_vad.ort');
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+}
+
+function emptyDir(name: string): string {
+  const dir = `${context().cacheDir}/${name}`;
+  if (fileIo.accessSync(dir)) {
+    fileIo.rmdirSync(dir);
+  }
+  fileIo.mkdirSync(dir);
+  return dir;
+}
 
 // the voice library loads in the app's process, its C and C++ libraries linked as built (tools/build-voice.sh)
 export default function voiceTest() {
@@ -9,6 +34,66 @@ export default function voiceTest() {
       const said = voiceLibraries();
       hilog.info(0x5970, 'youmo', 'voice: %{public}s', said);
       expect(said.startsWith('sherpa-onnx 1.13.8, onnxruntime 1.30.0, ggml CPU: ')).assertTrue();
+    });
+
+    it('no_pack_no_talk_and_a_file_not_a_pack_is_refused', TestType.FUNCTION, async () => {
+      const root = emptyDir('voice-none');
+      expect(voicePack(root)).assertNull();
+      const voice = new Voice(silero(), () => {});
+      expect(voice.begin(null, root, FIELD, true)).assertFalse();
+      expect(voice.talking()).assertFalse();
+      const junk = `${root}/junk.youmopack`;
+      const w = fileIo.openSync(junk, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY);
+      fileIo.writeSync(w.fd, 'not a zip at all');
+      fileIo.closeSync(w);
+      const r = fileIo.openSync(junk, fileIo.OpenMode.READ_ONLY);
+      try {
+        const done = await voiceImport(r.fd, 0, -1, root, 1 << 30);
+        expect(done.version).assertEqual(0);
+        expect(done.said).assertEqual('不是幽默输入法的资源包');
+      } finally {
+        fileIo.closeSync(r);
+      }
+      expect(voicePack(root)).assertNull();
+    });
+
+    // the real models on a recording, where tools put both in the app's files (voice.youmopack, clip.wav): the voice
+    // pack unpacked, the four models loaded through libyoumo_voice.so, and the recording's text typed
+    it('a_recording_through_the_pack_is_typed', TestType.FUNCTION, async () => {
+      const files = context().getApplicationContext().filesDir + '/voice';
+      if (!fileIo.accessSync(`${files}/voice.youmopack`) || !fileIo.accessSync(`${files}/clip.wav`)) {
+        hilog.info(0x5970, 'youmo', 'voice test: no voice.youmopack and clip.wav in files, not run');
+        return;
+      }
+      const root = emptyDir('voice-real');
+      const pack = fileIo.openSync(`${files}/voice.youmopack`, fileIo.OpenMode.READ_ONLY);
+      try {
+        const done = await voiceImport(pack.fd, 0, -1, root, 8 * 2 ** 30);
+        expect(done.said).assertEqual('');
+      } finally {
+        fileIo.closeSync(pack);
+      }
+      expect(voicePack(root)?.engine ?? '').assertEqual('base');
+      const turns: VoiceTurn[] = [];
+      let voice: Voice | undefined = undefined;
+      const ended = new Promise<void>((done: () => void) => {
+        voice = new Voice(silero(), () => {
+          for (const t of voice!.turn(null)) {
+            turns.push(t);
+            if (t.kind === 'end') {
+              done();
+            }
+          }
+        });
+      });
+      const v = voice as Voice | undefined;
+      expect(v?.begin(null, root, FIELD, false) ?? false).assertTrue();
+      v?.clip(`${files}/clip.wav`);
+      await ended;
+      const typed = turns.filter((t: VoiceTurn) => t.kind === 'commit').map((t: VoiceTurn) => t.text).join('');
+      hilog.info(0x5970, 'youmo', 'voice test typed: %{public}s', typed);
+      expect(typed.length > 0).assertTrue();
+      expect(turns.some((t: VoiceTurn) => t.kind === 'status' && t.text === '正在听…')).assertTrue();
     });
   });
 }

@@ -3,7 +3,8 @@
 # `replay` feature, the app's HAP and the test HAP (entry/src/ohosTest) installed, youmo_replay::FILES pushed under
 # the app's files/replay as the repository lays them out, then Replay.test.ets run. Fails unless every case answers
 # as `cargo test` does, the 480 inks are read as on Android, and the doors connected as Android (those not yet are named). Not in CI (no N-API off a device): a gate run here before merging.
-# HDC_SERIAL: the device (default hdc's only one); HARMONY_TEXT_PACK the inks' text pack; TEXT_PACK and the rest as for build-hap.sh. Ends by building the
+# HDC_SERIAL: the device (default hdc's only one); HARMONY_TEXT_PACK the inks' text pack; HARMONY_VOICE_PACK and
+# HARMONY_VOICE_CLIP (16 kHz mono WAV) for Voice.test.ets's run of the real models, which is skipped without them; TEXT_PACK and the rest as for build-hap.sh. Ends by building the
 # library again without the feature (on any exit), so entry/libs holds the app's; the device keeps the test build.
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -49,10 +50,17 @@ cp "$here/../ink/check/golden.tsv" "$stage/ink/"
 cp "$pack" "$stage/ink/text.youmopack"
 $hdc shell rm -rf /data/app/el2/100/base/$bundle/files/ink
 $hdc file send -b $bundle "$stage/ink" data/storage/el2/base/files/ink
+$hdc shell rm -rf /data/app/el2/100/base/$bundle/files/voice
+if [ -n "${HARMONY_VOICE_PACK:-}" ] && [ -n "${HARMONY_VOICE_CLIP:-}" ]; then
+  mkdir "$stage/voice"
+  cp "$HARMONY_VOICE_PACK" "$stage/voice/voice.youmopack"
+  cp "$HARMONY_VOICE_CLIP" "$stage/voice/clip.wav"
+  $hdc file send -b $bundle "$stage/voice" data/storage/el2/base/files/voice
+fi
 report="$($hdc shell aa test -b $bundle -m entry_test -s unittest OpenHarmonyTestRunner -s timeout 300000)"
 # the pack is 300 MB of the device's
-$hdc shell rm -rf /data/app/el2/100/base/$bundle/files/ink
+$hdc shell rm -rf /data/app/el2/100/base/$bundle/files/ink /data/app/el2/100/base/$bundle/files/voice
 echo "$report" | grep -E 'stream=Error|Tests run' || true
-echo "$report" | grep -q 'Tests run: 3, Failure: 0, Error: 0, Pass: 3'
+echo "$report" | grep -q 'Tests run: 6, Failure: 0, Error: 0, Pass: 6'
 # what the test passed without: the doors of youmo_replay::doors this keyboard lacks, as it asserts them
 grep -o "not connected: [a-z ]*" "$here/../entry/src/ohosTest/ets/test/Replay.test.ets" || true

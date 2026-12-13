@@ -5,10 +5,11 @@ An ArkTS project: the app (`EntryAbility`: the text pack's import, the settings,
 `libyoumo_ohos.so` (`lib/engine-rs/ffi-ohos`, N-API by napi-ohos): one call a key, a reply with what to delete,
 commit and show. The design and the test plan: `dev/design/port-ohos.md` in the main clone.
 
-What it does: Android's keyboard on the same engine; what differs is in `docs/platforms.md` (the system's limits, and
-no voice yet). Email, URL, number, phone, date and one-time-code fields type keys as they are (`,` `.`), as password
+What it does: Android's keyboard on the same engine; what differs is in `docs/platforms.md` (the system's limits). Email, URL, number, phone, date and one-time-code fields type keys as they are (`,` `.`), as password
 fields do: email and URL fields get their keyboards and the bar's address suffixes (TB-314, TB-326), number, phone
-and date fields the number pad. 🌐 goes round the input methods the app's 输入法 page lists: 拼音 (26, 18 or 14 keys, 九键, 注音九键 or 注音全键盘), 双拼 (26, 18 or 14 keys, 九键; 乱序17 its own), 五笔, 五笔拼音, 仓颉, 自然码, 二笔, 笔画 and English (26 keys or 九键). Brackets and quotes close themselves (a setting). 手写, a button of the bar, has one write on the letters, as on Android. No voice yet.
+and date fields the number pad. 🌐 goes round the input methods the app's 输入法 page lists: 拼音 (26, 18 or 14 keys, 九键, 注音九键 or 注音全键盘), 双拼 (26, 18 or 14 keys, 九键; 乱序17 its own), 五笔, 五笔拼音, 仓颉, 自然码, 二笔, 笔画 and English (26 keys or 九键). Brackets and quotes close themselves (a setting). 手写, a button of the bar, has one write on the letters, as on Android. 语音输入 (the bar's 🎤): tap to talk, the
+voice pack's models on the phone; the microphone is granted in the app (设置 → 语音输入), the pack imported into the
+data group (its page is V6's to come).
 
 ## Layout
 
@@ -55,6 +56,7 @@ and date fields the number pad. 🌐 goes round the input methods the app's 输�
 | `entry/libs/arm64-v8a/libyoumo_ohos.so` | built by `tools/build-so.sh`, not committed |
 | `ink/` | handwriting's runtime, `libyoumo_ink.so`: a C door (`ink.h`) to onnxruntime, which is linked in; a model is mapped from the text pack where it lies. `ink/licenses/` the licences page's entries for it, with their texts, `ink/check/` the program that holds it to Android's readings |
 | `ort/` | what onnxruntime is built from for handwriting and voice: the patch, and the operators of every model it runs (the handwriting models, the voice pack's and silero) |
+| `entry/src/main/ets/ime/Voice.ets`, `ffi-ohos/src/voice*.rs` | voice input: the microphone (`AudioCapturer`), the layer over the keys and the notices in ArkTS; the talk (youmo-voice's `VoiceRun`) on its own thread in Rust, its models through `libyoumo_voice.so`'s door (`voice/door.h`) |
 | `entry/libs/arm64-v8a/libyoumo_voice.so`, `entry/src/main/resources/rawfile/voice/silero_vad.ort` | voice input's library (`lib/engine-rs/voice-ohos`: sherpa-onnx's C door, Fun-ASR's runtime on llama.cpp, onnxruntime) and silero v6.3 in ORT format, built by `tools/build-voice.sh` (its work in `.voice/`), not committed; `voice/licenses/` the licences page's entries for them |
 | `entry/libs/arm64-v8a/libyoumo_ink.so` | built by `tools/build-ink.sh` with `tools/build-ort.sh`'s onnxruntime (in `.ort/`, or `YOUMO_ORT_DIR`), not committed |
 | `tools/ohos-cc.sh` | cargo's linker for `aarch64-unknown-linux-ohos`: the SDK's clang and sysroot |
@@ -130,7 +132,9 @@ names this machine's key files and holds their passwords, so it never goes into 
 ## Install and try
 
 The app imports the text pack only with the data group `group.1516753898738609155` in the signing profile. Without it, a debug build
-takes one in the HAP: `TEXT_PACK=<youmo-text-v1.youmopack> harmony/tools/build-hap.sh`.
+takes one in the HAP: `TEXT_PACK=<youmo-text-v1.youmopack> harmony/tools/build-hap.sh`; likewise `VOICE_PACK=<a voice
+pack>`, which the keyboard unpacks at the first tap of 🎤 (and, with `UAT=1`, `VOICE_CLIP=<16 kHz mono WAV>`, which it
+hears in place of the microphone).
 
 1. Device Manager → a phone image of API 20 or later → download, start (or a phone in developer mode; its UDID must be
    in the debug profile: let DevEco sign again with the phone connected).

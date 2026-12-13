@@ -47,6 +47,7 @@ import { CANDIDATE_TEXT, CANDIDATES, CandidateBar } from './CandidateBar';
 import { ExpandedGrid, GRID } from './ExpandedGrid';
 import { OverApp, TitleRow, stripGround } from './OverApp';
 import { EDITING, EditingState, TextEditPanel } from './TextEditPanel';
+import { VOICE, VOICE_SHOWN, VoiceLayer, VoiceShown } from './Voice';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { PET, PetHost, PetLayer } from './Pet';
 import { KeyboardStyle, STYLE } from './KeyboardStyle';
@@ -123,6 +124,7 @@ const WINDOW_SCENES: string[] = [];
 @ComponentV2
 struct KeyboardPage {
   @Local shown: Shown = Typing.shown;
+  @Local voiceShown: VoiceShown = VOICE_SHOWN;
   @Local editing: EditingState = EDITING;
   // each canvas's own: a finger on one neither stops nor is stopped by the other's
   private fingers: KeyFingers<KeyNode> | undefined = undefined;
@@ -1332,6 +1334,8 @@ struct KeyboardPage {
       this.openPanel('Emoji');
     } else if (name === 'hide_keyboard') {
       Typing.hideKeyboard();
+    } else if (name === 'voice') {
+      VOICE.tap();
     } else if (name === 'trad_simp') {
       Typing.flipToggle('trad_simp');
     } else if (name === 'choose_keyboard') {
@@ -2473,6 +2477,9 @@ struct KeyboardPage {
         }
         if (this.editing.open) {
           TextEditPanel({ colors: this.colors })
+        }
+        if (this.voiceShown.on) {
+          VoiceLayer({ colors: this.colors })
         }
       }
       .width('100%')
