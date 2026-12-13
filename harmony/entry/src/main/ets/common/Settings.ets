@@ -90,7 +90,7 @@ export const KEY_DRAWINGS: [string, string][] = [[DRAWS_GLIDE, '滑行输入'], 
 export const STROKE_LIFT = 'stroke_lift';
 // StrokeLift: how far in dp a stroke goes before it is no tap
 // youmo-board's StrokeLift has the numbers, in the pressed key's heights
-export const STROKE_LIFTS: [string, string][] = [['High', '高（0.4 个键高）'], ['Medium', '中（0.48 个键高）'], ['Low', '低（0.56 个键高）']];
+export const STROKE_LIFTS: [string, string][] = [['High', '高（0.32 个键高）'], ['Medium', '中（0.48 个键高）'], ['Low', '低（0.8 个键高）']];
 export const STROKE_PLAIN_KEYS = 'stroke_plain_keys';
 export const SWIPE_GUARD_TYPING = 'swipe_guard_typing';
 // the toolbar's 手写: the keyboard's, as `<HANDWRITING_RESTORED then>:<on>`, and what a restore brought in the app's file,

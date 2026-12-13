@@ -625,7 +625,7 @@ fn a_stroke_starts_12_dp_on_whatever_the_keys_width() {
     b.down(0, 1.0, &[0]);
     for i in 1..=5 {
         b.live.now += 10;
-        // 28 dp across: past 高's 0.4 of the key, short of a quick stroke's 0.75
+        // 28 dp across: past 高's 0.32 of the key, short of a quick stroke's 0.75
         b.moved(0, 1.0 + 0.14 * i as f32, 75.0);
     }
     b.up(0, 1.7, 75.0);
@@ -635,8 +635,8 @@ fn a_stroke_starts_12_dp_on_whatever_the_keys_width() {
     assert_eq!(b.took(), "stroke h");
 }
 
-// 九键 at 2.5 px a dp: 2, 5 and 8 down one column, 120 by 68 dp each, ⌫ beside 2; 笔画筛选 on, 灵敏度 低 (0.56 of the key,
-// 95 px), short of a quick stroke's 0.75 key (127 px): the window a held stroke is told in.
+// 九键 at 2.5 px a dp: 2, 5 and 8 down one column, 120 by 68 dp each, ⌫ beside 2; 笔画筛选 on, 灵敏度 中 (0.48 of the key,
+// 82 px), short of a quick stroke's 0.75 key (127 px): the window a held stroke is told in.
 fn column() -> Board {
     let mut b = Board::new(&["2", "5", "8", "backspace"]);
     let at = |def, row: f32, letters: &str| {
@@ -645,7 +645,7 @@ fn column() -> Board {
     };
     let back = KeySpec { hit: [300.0, 0.0, 450.0, 170.0], cell: [300.0, 0.0, 450.0, 170.0], ..key("backspace", 3) };
     b.touches.keys(vec![at("2", 0.0, "abc"), at("5", 1.0, "jkl"), at("8", 2.0, "tuv"), back]);
-    b.live = Live { strokes: true, stroke_lift: StrokeLift::Low, ..b.live };
+    b.live = Live { strokes: true, stroke_lift: StrokeLift::Medium, ..b.live };
     b.touches.typed(true, 0);
     b
 }
@@ -736,6 +736,26 @@ fn a_fast_short_stroke_waits_for_what_comes_next() {
 }
 
 #[test]
+fn on_low_a_quick_stroke_past_its_lift_is_sent_at_once() {
+    // 低 is 0.8 of the key, past a quick stroke's 0.75: a drift that short is a tap already, so nothing is held
+    let mut b = column();
+    b.live = Live { stroke_lift: StrokeLift::Low, ..b.live };
+    b.drift(0, 150.0, 85.0, 60.0 * DP, 100);
+    b.lift(0, 150.0, 85.0 + 60.0 * DP);
+    assert_eq!(b.typed_now(), "stroke s");
+    assert_eq!(b.touches.wake_at(), NEVER);
+    b.live.now += 40;
+    b.down_xy(0, 150.0, 425.0, &[0]);
+    b.live.now += 60;
+    b.lift(0, 150.0, 425.0);
+    assert_eq!(b.typed_now(), "8");
+    // and a drift short of it is the key's tap
+    b.drift(0, 150.0, 85.0, 50.0 * DP, 100);
+    b.lift(0, 150.0, 85.0 + 50.0 * DP);
+    assert_eq!(b.typed_now(), "2");
+}
+
+#[test]
 fn a_stroke_drawn_slower_or_longer_is_read_at_its_lift() {
     for (drift, ms) in [(40.0, 250), (40.0, 400), (60.0, 100), (90.0, 150)] {
         let mut b = column();
@@ -751,8 +771,8 @@ fn a_stroke_drawn_slower_or_longer_is_read_at_its_lift() {
     }
     // short of 笔画筛选灵敏度 a tap whatever its pace, past it one
     let mut b = column();
-    b.drift(0, 150.0, 85.0, 36.0 * DP, 400);
-    b.lift(0, 150.0, 175.0);
+    b.drift(0, 150.0, 85.0, 30.0 * DP, 400);
+    b.lift(0, 150.0, 160.0);
     assert_eq!(b.typed_now(), "2");
     b.drift(0, 150.0, 85.0, 40.0 * DP, 400);
     b.lift(0, 150.0, 185.0);
@@ -883,7 +903,7 @@ fn a_fast_short_stroke_from_the_split_gap_is_sent_though_a_letter_follows() {
         KeySpec { hit: cell, cell, letters: letters.into(), ..key(def, 0) }
     };
     b.touches.keys(vec![at("2", 0.0, "abc"), at("3", 450.0, "def")]);
-    b.live = Live { strokes: true, stroke_lift: StrokeLift::Low, ..b.live };
+    b.live = Live { strokes: true, stroke_lift: StrokeLift::Medium, ..b.live };
     b.touches.typed(true, 0);
     b.drift(0, 375.0, 85.0, 40.0 * DP, 100);
     b.lift(0, 375.0, 185.0);
@@ -1149,7 +1169,7 @@ fn plain_keys_start_no_stroke_on_a_key_with_a_swipe_down() {
 
 #[test]
 fn a_nine_key_drift_toward_the_next_is_a_tap_at_every_lift() {
-    // 68 dp keys at 2.5 px a dp, a 25 dp drift: 高 is 27 dp of such a key
+    // 68 dp keys at 2.5 px a dp, a 20 dp drift: 高 is 22 dp of such a key
     for lift in [StrokeLift::High, StrokeLift::Medium, StrokeLift::Low] {
         let mut b = Board::new(&["2", "5", "8", "backspace"]);
         let at = |def, row: f32, letters: &str| {
@@ -1159,8 +1179,8 @@ fn a_nine_key_drift_toward_the_next_is_a_tap_at_every_lift() {
         b.touches.keys(vec![at("2", 0.0, "abc"), at("5", 1.0, "jkl"), at("8", 2.0, "tuv")]);
         b.live = Live { strokes: true, stroke_lift: lift, ..b.live };
         b.touches.typed(true, 0);
-        b.drift(0, 150.0, 85.0, 25.0 * DP, 300);
-        b.lift(0, 150.0, 85.0 + 25.0 * DP);
+        b.drift(0, 150.0, 85.0, 20.0 * DP, 300);
+        b.lift(0, 150.0, 85.0 + 20.0 * DP);
         b.pass(1000);
         assert_eq!(b.typed_now(), "2", "{lift:?}");
     }

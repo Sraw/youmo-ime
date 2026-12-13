@@ -288,7 +288,7 @@ What stays on each platform:
   under `TYPING_GRACE`, 700ms) gates `key_swipe::guard`, which makes a text slot's or a `KeyCommand::edits` command's
   swipe `Outcome::Swallowed` on a key a stroke starts on; it is read at the key's down and kept to its lift
   (`KeySwipeTouch`). `stroke_lift::StrokeLift` turns 笔画筛选灵敏度's stored name into pixels of the pressed key's height
-  (0.4 / 0.48 / 0.56, clamped 16–64dp); `key_swipe::has_down_command` is 只从没有下滑命令的键起笔's test, asked at a
+  (0.32 / 0.48 / 0.8, clamped 16–64dp); `key_swipe::has_down_command` is 只从没有下滑命令的键起笔's test, asked at a
   stroke's down (`board_touch::Port::key_only`). These three (the guard, the key-height lift, the plain keys) have no
   Kotlin oracle: ime-core's `GlideInputTouch` and `KeySwipe` keep the 0.7.2 rules, so replay and parity do not see
   them; the board crate's tests and the app's JVM UAT do.
