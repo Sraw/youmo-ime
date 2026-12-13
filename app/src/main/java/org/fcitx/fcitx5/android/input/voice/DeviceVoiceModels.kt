@@ -175,7 +175,8 @@ internal class DeviceVoiceModels(
                 sink.failed(loadFailure(e, VoiceEngine.engine()))
                 return@launch
             }
-            try {
+            // told outside: a throw there after the models are kept would let them go twice, here and in close()
+            val made = try {
                 val words = cancelledElsewhereAs(VoiceHotwords.Words.NONE) {
                     try {
                         VoiceEngine.userHotwords(fcitx, habits)
@@ -184,12 +185,12 @@ internal class DeviceVoiceModels(
                         VoiceHotwords.Words.NONE
                     }
                 }
-                val made = made(loaded, words)
+                val rs = made(loaded, words)
                 if (!keptUnlessClosed({}) { models = loaded }) {
                     main.post { VoiceEngine.release() }
                     return@launch
                 }
-                sink.loaded(made)
+                rs
             } catch (e: CancellationException) {
                 main.post { VoiceEngine.release() }
                 throw e
@@ -198,7 +199,9 @@ internal class DeviceVoiceModels(
                 Timber.w(e, "voice load")
                 main.post { VoiceEngine.release() }
                 sink.failed(RsFailure.NO_MODEL)
+                return@launch
             }
+            sink.loaded(made)
         }
     }
 

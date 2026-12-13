@@ -190,16 +190,19 @@ class VoiceListener(
             val kept = synchronized(uiLock) { leaving.also { leaving = null } }
             listOfNotNull(RsVoiceOp.StopMic, kept?.let { RsVoiceOp.Commit(it) }, RsVoiceOp.Stop(RsMessage.RecognitionFailed))
         }
-        stats.pushed(event, System.nanoTime() - at)
         val shown = ops.filter(::forMain)
-        if (shown.isNotEmpty()) {
-            // only a push answering for the main thread changes what leaving would type
-            val after = if (panicked) null else leavingNow()
+        // the sound's pushes change what leaving would type only through what they answer; the app taking the text
+        // (Taken) and the field (FieldInfo) change it with nothing answered
+        val changed = (event !is RsVoiceEvent.Pcm && event !is RsVoiceEvent.Vad) ||
+            shown.any { it !is RsVoiceOp.Level && it !is RsVoiceOp.Hint }
+        val after = if (changed && !panicked) leavingNow() else null
+        stats.pushed(event, System.nanoTime() - at)
+        if (changed || shown.isNotEmpty()) {
             synchronized(uiLock) {
                 ui.addAll(shown)
-                leaving = after
+                if (changed) leaving = after
             }
-            main.post(showUi)
+            if (shown.isNotEmpty()) main.post(showUi)
         }
         return ops
     }

@@ -470,6 +470,28 @@ fn the_leaving_text_is_what_leaving_then_types() {
     }
 }
 
+// what the app took, or a field it may not go in, is not what leaving types: a leave that cannot wait reads it so
+#[test]
+fn the_leaving_text_follows_the_app_taking_it_and_the_field() {
+    let heard = |x: &mut Executor| {
+        x.push(loaded(Engine::Base));
+        x.talk(20);
+        x.push(VoiceEvent::Partial(t("你好世界")));
+        assert!(x.run.leaving_text().is_some());
+    };
+    for how in [Taken::Gone, Taken::Left] {
+        let mut x = executor(Field::Other);
+        x.run = run_as(Field::Other, false, true, true);
+        heard(&mut x);
+        x.push(VoiceEvent::Taken(how));
+        assert_eq!(None, x.run.leaving_text(), "{how:?}");
+    }
+    let mut x = executor(Field::Other);
+    heard(&mut x);
+    x.push(VoiceEvent::FieldInfo { same_field: true, password: true, owns_composing: true });
+    assert_eq!(None, x.run.leaving_text(), "a password field");
+}
+
 fn enhanced_executor(polish: bool) -> Executor {
     let mut x = executor(Field::Other);
     x.run = run_for(Field::Other, true);
