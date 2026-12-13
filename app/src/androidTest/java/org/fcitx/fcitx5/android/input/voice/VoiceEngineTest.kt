@@ -186,7 +186,13 @@ class VoiceEngineTest {
             val listener = VoiceListener(run, models, out, timed = false)
             listener.start(SystemClock.uptimeMillis())
             listener.push(RsVoiceEvent.UserStop(models.now))
-            assertTrue("the talk ended", done.await(TALK_S, TimeUnit.SECONDS))
+            // the tail after the lift: silence read until the run stops the microphone, the session's ticks meanwhile
+            val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(TALK_S)
+            while (!done.await(TICK_MS, TimeUnit.MILLISECONDS) && System.nanoTime() < until) {
+                models.silence(listener)
+                listener.push(RsVoiceEvent.Tick(models.now))
+            }
+            assertTrue("the talk ended", done.count == 0L)
         } finally {
             run.close()
         }
@@ -226,7 +232,19 @@ class VoiceEngineTest {
             }
         }
 
-        override fun stopMicrophone() = Unit
+        @Volatile
+        private var micStopped = false
+
+        /** A block of the room's silence while the microphone is still on. */
+        fun silence(sink: VoiceSink) {
+            if (micStopped) return
+            now += BLOCK * MS_PER_S / VoiceEngine.SAMPLE_RATE
+            sink.pcm(FloatArray(BLOCK), now)
+        }
+
+        override fun stopMicrophone() {
+            micStopped = true
+        }
         override fun vad(asks: List<RsVadAsk>) = asks.map { RsVadAnswer(speech = true, odds = null) }
 
         override fun feed(samples: FloatArray): List<RsVoiceEvent> {
@@ -277,6 +295,7 @@ class VoiceEngineTest {
         private const val BLOCK = 1600
         private const val MS_PER_S = 1000L
         private const val TALK_S = 60L
+        private const val TICK_MS = 50L
     }
 
     private fun language(split: (String) -> IntArray) = object : VoiceChoice.Language {
