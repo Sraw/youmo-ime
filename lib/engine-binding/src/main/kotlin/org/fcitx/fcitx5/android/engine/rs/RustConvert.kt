@@ -155,7 +155,7 @@ internal fun rsSettings(s: EngineSettings) = RsSettings(
     fuzzy = s.fuzzy.map { it.name }, typos = s.typos, prediction = s.prediction, spacePicksPrediction = s.spacePicksPrediction,
     emoji = s.emoji, chaizi = s.chaizi, builtInPhrases = s.builtInPhrases, pageSize = s.pageSize, modelLevel = s.modelLevel.name,
     latinWords = s.latinWords, abbreviations = s.abbreviations,
-    tables = s.tables.mapValues { (_, t) -> RsTableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.key, t.offerWords) },
+    tables = s.tables.mapValues { (_, t) -> RsTableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.key, t.offerWords, t.topOnNext) },
     nineKeys = rsNineKeys(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest,
     candidateReading = s.candidateReading.name, strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, wubi98 = s.wubi98,
 )
@@ -180,7 +180,7 @@ internal fun settingsOf(s: RsSettings) = EngineSettings(
     spacePicksPrediction = s.spacePicksPrediction, emoji = s.emoji, chaizi = s.chaizi, builtInPhrases = s.builtInPhrases,
     pageSize = s.pageSize, modelLevel = ModelLevel.valueOf(s.modelLevel), latinWords = s.latinWords, abbreviations = s.abbreviations,
     tables = s.tables.mapValues { (_, t) ->
-        TableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.let { k -> KeyLabels.entries.first { it.key == k } }, t.offerWords)
+        TableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.let { k -> KeyLabels.entries.first { it.key == k } }, t.offerWords, t.topOnNext)
     },
     nineKeys = nineKeysOf(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest,
     candidateReading = ReadingStyle.valueOf(s.candidateReading), strokeSingles = s.strokeSingles, strokeMode = s.strokeMode,

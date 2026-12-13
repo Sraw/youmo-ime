@@ -229,6 +229,7 @@ fn option(o: &mut TableOptions, arg: &str) {
     let int = || value.parse::<i32>().expect("a number");
     match name {
         "autoSelect" => o.auto_select = on,
+        "topOnNext" => o.top_on_next = on,
         "sortByCodeLength" => o.sort_by_code_length = on,
         "orderByUse" => o.order_by_use = on,
         "hint" => o.hint = on,

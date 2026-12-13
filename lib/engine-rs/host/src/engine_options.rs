@@ -48,6 +48,8 @@ pub const ENGLISH_SUGGEST: &str = "EnglishSuggest";
 /// `EngineSettings.TYPOS`: libime's `NG_GN` fuzzy key, read as typos on.
 pub const TYPOS: &str = "NG_GN";
 pub const AUTO_SELECT: &str = "AutoSelect";
+/// `TableSettings.TOP_ON_NEXT`: 顶字, once part of [AUTO_SELECT].
+pub const TOP_ON_NEXT: &str = "TopOnNext";
 pub const HINT: &str = "Hint";
 pub const ORDER_POLICY: &str = "OrderPolicy";
 pub const KEY_LABELS: &str = "KeyLabels";
@@ -215,6 +217,7 @@ impl EngineOptions {
         // libime table's keys; the engine orders by use alike for Freq and Fast
         let table_options = vec![
             opt(AUTO_SELECT, Kind::Flag, TRUE),
+            opt(TOP_ON_NEXT, Kind::Flag, TRUE),
             opt(HINT, Kind::Flag, TRUE),
             order_policy.clone(),
             offer_words.clone(),
@@ -348,6 +351,9 @@ impl EngineOptions {
                             }
                         }
                         Self::load_group(&mut self.values, g, node);
+                        if !partial {
+                            Self::topped_as_before(&mut self.values, g, node);
+                        }
                     }
                 }
             }
@@ -363,6 +369,16 @@ impl EngineOptions {
         }
     }
 
+    // AutoSelect once held 顶字 too: a config from before TopOnNext keeps what it did
+    fn topped_as_before(values: &mut HashMap<String, String>, group: &Group, node: &ConfigTree) {
+        let Some(top) = group.options.iter().find(|o| o.key == TOP_ON_NEXT) else { return };
+        if node.find(AUTO_SELECT).is_none() || node.find(TOP_ON_NEXT).is_some() {
+            return;
+        }
+        let auto = values[&format!("{}/{AUTO_SELECT}", group.key)].clone();
+        values.insert(group.path(top), auto);
+    }
+
     fn put_option(&self, tree: &mut ConfigTree, o: &Opt) {
         let node = tree.at(o.key);
         node.value = self.value(o.key).to_string();
@@ -373,8 +389,13 @@ impl EngineOptions {
         for o in &g.options {
             let item = node.at(o.key);
             item.value = self.value(&g.path(o)).to_string();
-            item.implicit = item.value == o.default;
+            item.implicit = item.value == o.default && !self.top_kept_apart(g, o);
         }
+    }
+
+    // written beside an AutoSelect off, so the next load does not take it for a config from before TopOnNext
+    fn top_kept_apart(&self, g: &Group, o: &Opt) -> bool {
+        o.key == TOP_ON_NEXT && self.get(&format!("{}/{AUTO_SELECT}", g.key)) != Some(TRUE)
     }
 
     /// `save`, `Configuration::save`: each item implicit at its default.
@@ -410,6 +431,7 @@ impl EngineOptions {
                 g.key.to_string(),
                 TableSettings {
                     auto_select: at(AUTO_SELECT).map(|v| v == TRUE),
+                    top_on_next: at(TOP_ON_NEXT).map(|v| v == TRUE),
                     hint: at(HINT).map(|v| v == TRUE),
                     order_by_use: Some(at(ORDER_POLICY).expect("every table's") != NO_ORDER),
                     key_labels: at(KEY_LABELS).map(str::to_string),
@@ -561,8 +583,9 @@ mod tests {
             (5, ModelLevel::Low, vec![Fuzzy::LN], false)
         );
         assert!(s.space_picks_prediction && !settings_of("").space_picks_prediction);
-        let t = |auto_select, hint, by_use, labels: Option<&str>, offer| TableSettings {
+        let t = |auto_select: Option<bool>, hint, by_use, labels: Option<&str>, offer| TableSettings {
             auto_select,
+            top_on_next: auto_select,
             hint,
             order_by_use: Some(by_use),
             key_labels: labels.map(str::to_string),
@@ -576,6 +599,20 @@ mod tests {
         assert_eq!(s.tables["Erbi"].key_labels, None);
         assert_eq!(settings_of("[Wubi]\nOrderPolicy=Fast\n").tables["Wubi"].order_by_use, Some(true));
         assert_eq!(settings_of("[Wubi]\nOrderPolicy=Sometimes\n").tables["Wubi"].order_by_use, Some(false));
+    }
+
+    #[test]
+    fn a_config_from_before_top_on_next_keeps_it_as_auto_select_had_it() {
+        let pair = |s: &EngineSettings, g: &str| (s.tables[g].auto_select, s.tables[g].top_on_next);
+        let old = settings_of("[Wubi]\nAutoSelect=False\n[Erbi]\nAutoSelect=True\n");
+        assert_eq!((pair(&old, "Wubi"), pair(&old, "Erbi")), ((Some(false), Some(false)), (Some(true), Some(true))));
+        let both = settings_of("[Wubi]\nAutoSelect=False\nTopOnNext=True\n");
+        assert_eq!(pair(&both, "Wubi"), (Some(false), Some(true)));
+        let mut o = EngineOptions::new();
+        assert!(o.set_page(im::WUBI, &ini::read("AutoSelect=False\n")));
+        assert_eq!(pair(&o.to_settings(ModelLevel::High), "Wubi"), (Some(false), Some(true)));
+        let again = loaded(&o.text());
+        assert_eq!((again.get("Wubi/AutoSelect"), again.get("Wubi/TopOnNext")), (Some("False"), Some("True")));
     }
 
     #[test]

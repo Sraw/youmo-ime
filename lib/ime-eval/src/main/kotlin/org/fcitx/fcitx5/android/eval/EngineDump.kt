@@ -328,7 +328,7 @@ internal object EngineDump {
 
     private fun list(arg: String) = if (arg == "-" || arg.isEmpty()) emptyList() else arg.split(',')
 
-    // `Group:auto=1,hint=0,order=1,labels=Names,offer=0`, any of them
+    // `Group:auto=1,top=1,hint=0,order=1,labels=Names,offer=0`, any of them
     private fun table(arg: String): Pair<String, TableSettings> {
         val (group, rest) = arg.split(':', limit = 2)
         var t = TableSettings()
@@ -336,6 +336,7 @@ internal object EngineDump {
             val (k, v) = kv.split('=', limit = 2)
             t = when (k) {
                 "auto" -> t.copy(autoSelect = on(v))
+                "top" -> t.copy(topOnNext = on(v))
                 "hint" -> t.copy(hint = on(v))
                 "order" -> t.copy(orderByUse = on(v))
                 "labels" -> t.copy(keyLabels = KeyLabels.of(v))

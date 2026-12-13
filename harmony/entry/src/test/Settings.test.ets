@@ -1,7 +1,7 @@
 import {
   ABBREVIATIONS, addable, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
   PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_SINGLES, TYPOS, ENGLISH_SUGGEST, methodsOf, movedUp, optionIn, rememberedText, removed, storedAs, STROKE_OFFERS, STROKE_ORDER,
-  TABLE_SETTINGS,
+  TABLE_SETTINGS, topOnNextIn, topOnNextKept,
   TableSettings
 } from '../main/ets/common/InputMethods';
 import { describe, expect, it } from '@ohos/hypium';
@@ -236,15 +236,25 @@ export default function settingsTest() {
 
     it('table_settings_are_the_engines_keys_and_defaults', 0, () => {
       const keys = TABLE_SETTINGS.map((t: TableSettings) => t.options().map((o: EngineOption) => `${o.key}=${o.values[0]}`).join(' '));
-      expect(keys[0]).assertEqual('Wubi/KeyLabels=None Wubi/AutoSelect=True Wubi/Hint=True Wubi/OrderPolicy=No Wubi/OfferWords=True');
-      expect(keys[1]).assertEqual('Cangjie/KeyLabels=Names Cangjie/AutoSelect=True Cangjie/Hint=False Cangjie/OrderPolicy=No Cangjie/OfferWords=True');
-      expect(keys[3]).assertEqual('Erbi/AutoSelect=True Erbi/Hint=False Erbi/OrderPolicy=No Erbi/OfferWords=True');
+      expect(keys[0]).assertEqual('Wubi/KeyLabels=None Wubi/AutoSelect=True Wubi/TopOnNext=True Wubi/Hint=True Wubi/OrderPolicy=No Wubi/OfferWords=True');
+      expect(keys[1]).assertEqual('Cangjie/KeyLabels=Names Cangjie/AutoSelect=True Cangjie/TopOnNext=True Cangjie/Hint=False Cangjie/OrderPolicy=No Cangjie/OfferWords=True');
+      expect(keys[3]).assertEqual('Erbi/AutoSelect=True Erbi/TopOnNext=True Erbi/Hint=False Erbi/OrderPolicy=No Erbi/OfferWords=True');
       const set: Map<string, preferences.ValueType> = new Map([['engine/Wubi/KeyLabels', 'Roots'], ['engine/Cangjie/KeyLabels', 'None']]);
       expect(JSON.stringify(settingsOf(set).options)).assertEqual('[["Wubi/KeyLabels","Roots"],["Cangjie/KeyLabels","None"]]');
       expect(addable(['engine-pinyin'])[0]).assertEqual('engine-wubi');
       expect(STROKE_ORDER.values[0] + STROKE_OFFERS.values[0]).assertEqual('FreqTrue');
       expect(rememberedText('engine-stroke', '大山', 'da shan')).assertEqual('记住了『大山』，成了你的词');
       expect(rememberedText('engine-wubi', '张大山', 'xdmm')).assertEqual('记住了『张大山』：五笔 xdmm');
+    });
+
+    it('top_on_next_follows_auto_select_until_kept_apart', 0, () => {
+      const wubi = TABLE_SETTINGS[0];
+      const old = settingsOf(new Map<string, preferences.ValueType>([['engine/Wubi/AutoSelect', 'False']])).options;
+      expect(topOnNextIn(old, wubi) + topOnNextKept(old, wubi)).assertEqual('Falsefalse');
+      const kept = settingsOf(new Map<string, preferences.ValueType>([['engine/Wubi/AutoSelect', 'False'],
+        ['engine/Wubi/TopOnNext', 'True']])).options;
+      expect(JSON.stringify(kept)).assertEqual('[["Wubi/AutoSelect","False"],["Wubi/TopOnNext","True"]]');
+      expect(topOnNextIn(kept, wubi) + topOnNextIn([], wubi)).assertEqual('TrueTrue');
     });
 
     it('the_engine_is_given_its_settings_apart_from_their_defaults_and_known_values_alone', 0, () => {

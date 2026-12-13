@@ -157,17 +157,26 @@ internal object TableSessionDump {
         "ZIRANMA" to TableOptions.ZIRANMA, "ERBI" to TableOptions.ERBI, "DEFAULT" to TableOptions(),
     )
 
+    // the on/off options, apart from [option]'s when, which they would make too long to read
+    private val FLAGS: Map<String, (TableOptions, Boolean) -> TableOptions> = mapOf(
+        "autoSelect" to { o, on -> o.copy(autoSelect = on) },
+        "topOnNext" to { o, on -> o.copy(topOnNext = on) },
+        "sortByCodeLength" to { o, on -> o.copy(sortByCodeLength = on) },
+        "orderByUse" to { o, on -> o.copy(orderByUse = on) },
+        "hint" to { o, on -> o.copy(hint = on) },
+        "lookUpKey" to { o, on -> o.copy(lookUpKey = on) },
+        "offerWords" to { o, on -> o.copy(offerWords = on) },
+        "spacePicks" to { o, on -> o.copy(spacePicksPrediction = on) },
+    )
+
     private fun option(o: TableOptions, arg: String): TableOptions {
         val name = arg.substringBefore('=')
         val value = arg.substringAfter('=')
         val on = value == "on"
         val key = if (value == "-") null else value[0]
         val keys = if (value == "-") "" else value
+        FLAGS[name]?.let { return it(o, on) }
         return when (name) {
-            "autoSelect" -> o.copy(autoSelect = on)
-            "sortByCodeLength" -> o.copy(sortByCodeLength = on)
-            "orderByUse" -> o.copy(orderByUse = on)
-            "hint" -> o.copy(hint = on)
             "autoSelectLength" -> o.copy(autoSelectLength = value.toInt())
             "noMatchAutoSelectLength" -> o.copy(noMatchAutoSelectLength = value.toInt())
             "noSortInputLength" -> o.copy(noSortInputLength = value.toInt())
@@ -176,9 +185,6 @@ internal object TableSessionDump {
             "endKeys" -> o.copy(endKeys = keys)
             "selectionKeys" -> o.copy(selectionKeys = keys)
             "pageSize" -> o.copy(pageSize = value.toInt())
-            "lookUpKey" -> o.copy(lookUpKey = on)
-            "offerWords" -> o.copy(offerWords = on)
-            "spacePicks" -> o.copy(spacePicksPrediction = on)
             "keyLabels" -> o.copy(keyLabels = KeyLabels.valueOf(value))
             else -> error("no option $name")
         }

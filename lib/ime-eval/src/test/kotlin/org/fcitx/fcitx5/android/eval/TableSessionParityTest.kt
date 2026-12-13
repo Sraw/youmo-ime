@@ -77,10 +77,11 @@ class TableSessionParityTest {
                 listOf("@habits on", "@opt orderByUse=on", "@phrases " + phrases(), "@emoji " + emoji(), "@wphrases " + wphrases()),
                 listOf("@language off", "@opt orderByUse=off", "@opt endKeys=" + keys.take(2).joinToString("")),
                 listOf("@language on", "@predictor off", "@opt endKeys=-", "@shared " + shared(), "@merged " + merged(), "@held " + chars.shuffled(random).take(4).joinToString(",")),
-                listOf("@predictor on", "@saved off", "@opt autoSelect=off", "@opt hint=off", "@opt noSortInputLength=2", "@slips -4,-3"),
-                listOf("@saved on", "@opt autoSelect=on", "@opt hint=on", "@opt autoSelectLength=2", "@opt noMatchAutoSelectLength=3", "@opt keyLabels=ROOTS", "@slips off"),
+                listOf("@predictor on", "@saved off", "@opt autoSelect=off", "@opt topOnNext=off", "@opt hint=off", "@opt noSortInputLength=2", "@slips -4,-3"),
+                listOf("@saved on", "@opt autoSelect=on", "@opt topOnNext=on", "@opt hint=on", "@opt autoSelectLength=2", "@opt noMatchAutoSelectLength=3", "@opt keyLabels=ROOTS", "@slips off"),
                 listOf("@opt autoSelectLength=-1", "@opt noMatchAutoSelectLength=-1", "@lookup off", "@opt lookUpKey=off", "@shared -", "@merged -", "@held -"),
                 listOf("@lookup on", "@opt lookUpKey=on", "@opt offerWords=off", "@opt matchingKey=-", "@opt sortByCodeLength=off"),
+                listOf("@opt autoSelect=off", "@opt matchingKey=" + (kind.wildcard ?: "-"), "@opt sortByCodeLength=on", "@slips -4,-3"),
             )
             set("@preset ${kind.preset}")
             set("@im ${kind.name}")

@@ -113,6 +113,7 @@ export class TableSettings {
   // what its keys show: 五笔's letters, 键名 or all its roots; 仓颉's roots or letters
   readonly labels: EngineOption | undefined;
   readonly autoSelect: EngineOption;
+  readonly topOnNext: EngineOption;
   readonly hint: EngineOption;
   readonly order: EngineOption;
   readonly offerWords: EngineOption;
@@ -121,6 +122,7 @@ export class TableSettings {
     this.im = im;
     this.labels = labels.length > 0 ? { key: `${group}/KeyLabels`, values: labels } : undefined;
     this.autoSelect = { key: `${group}/AutoSelect`, values: ON_FIRST };
+    this.topOnNext = { key: `${group}/TopOnNext`, values: ON_FIRST };
     this.hint = { key: `${group}/Hint`, values: hint };
     // Freq and Fast alike order by use
     this.order = { key: `${group}/OrderPolicy`, values: ['No', 'Freq', 'Fast'] };
@@ -128,7 +130,7 @@ export class TableSettings {
   }
 
   options(): EngineOption[] {
-    return [this.labels, this.autoSelect, this.hint, this.order, this.offerWords]
+    return [this.labels, this.autoSelect, this.topOnNext, this.hint, this.order, this.offerWords]
       .filter((o: EngineOption | undefined) => o !== undefined) as EngineOption[];
   }
 }
@@ -183,10 +185,23 @@ export function storedAs(o: EngineOption): string {
   return `engine/${o.key}`;
 }
 
-/** The engine options set apart from their defaults, each its key and value. */
+/** The engine options set apart from their defaults, each its key and value; 顶字 wherever it is kept. */
 export function optionsOf(app: (key: string, fallback: preferences.ValueType) => preferences.ValueType): string[][] {
   return ENGINE_OPTIONS.map((o: EngineOption) => [o.key, String(app(storedAs(o), o.values[0]))])
-    .filter((v: string[], i: number) => ENGINE_OPTIONS[i].values.indexOf(v[1]) > 0);
+    .filter((v: string[], i: number) => ENGINE_OPTIONS[i].values.indexOf(v[1]) > 0 ||
+      (v[0].endsWith(TOP_ON_NEXT) && app(storedAs(ENGINE_OPTIONS[i]), '') !== ''));
+}
+
+const TOP_ON_NEXT = '/TopOnNext';
+
+/** 顶字 as the engine reads it: one never kept follows AutoSelect, which once held both. */
+export function topOnNextIn(options: string[][], t: TableSettings): string {
+  return options.find((v: string[]) => v[0] === t.topOnNext.key)?.[1] ?? optionIn(options, t.autoSelect);
+}
+
+/** Whether 顶字 is kept apart from AutoSelect. */
+export function topOnNextKept(options: string[][], t: TableSettings): boolean {
+  return options.some((v: string[]) => v[0] === t.topOnNext.key);
 }
 
 export function optionIn(options: string[][], o: EngineOption): string {

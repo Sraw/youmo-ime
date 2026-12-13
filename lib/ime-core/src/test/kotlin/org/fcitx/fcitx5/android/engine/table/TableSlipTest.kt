@@ -219,11 +219,16 @@ class TableSlipTest {
             assertEquals("abwr", s.preedit)
         }
         val lone = dictionary("ab 丙", "abw 乙", "r 白")
-        // autoSelect off, or a code short of autoSelectLength: no lone candidate commits itself, so none waits
-        for (options in listOf(noTop.copy(autoSelect = false), noTop.copy(autoSelectLength = 4))) {
+        // 顶字 off, or a code short of autoSelectLength: none waits
+        for (options in listOf(noTop.copy(autoSelect = false, topOnNext = false), noTop.copy(autoSelectLength = 4))) {
             val session = session(options, dictionary = lone)
             session.tap("ab", 'e', e(-0.45f))
             assertEquals("", session.apply(Key('r')).commit)
+        }
+        // autoSelect off alone: the lone code waits as every lone full code then does
+        session(noTop.copy(autoSelect = false), dictionary = lone).let {
+            it.tap("ab", 'e', e(-0.45f))
+            assertEquals("乙", it.apply(Key('r')).commit)
         }
     }
 

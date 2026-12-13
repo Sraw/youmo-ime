@@ -78,10 +78,11 @@ class EngineOptions {
 
     // libime table's keys; the engine orders by use alike for Freq and Fast
     private val autoSelect = Option(TableSettings.AUTO_SELECT, Flag, TRUE)
+    private val topOnNext = Option(TableSettings.TOP_ON_NEXT, Flag, TRUE)
     private val hint = Option(TableSettings.HINT, Flag, TRUE)
     private val orderPolicy = Option(TableSettings.ORDER_POLICY, Names(listOf(NO_ORDER, "Freq", "Fast")), NO_ORDER)
     private val offerWords = Option(TableSettings.OFFER_WORDS, Flag, TRUE)
-    private val tableOptions = listOf(autoSelect, hint, orderPolicy, offerWords)
+    private val tableOptions = listOf(autoSelect, topOnNext, hint, orderPolicy, offerWords)
 
     // the app's own (仓颉, 五笔): what keys show of roots; the preset's by default even in a fresh group
     private fun keyLabels(default: KeyLabels) = Option(TableSettings.KEY_LABELS, Names(KeyLabels.entries.map { it.key }), default.key)
@@ -146,9 +147,16 @@ class EngineOptions {
                     // not partial, Option::unmarshall starts from a fresh sub-configuration
                     if (!partial) freshGroup(entry)
                     loadGroup(entry, node)
+                    if (!partial) toppedAsBefore(entry, node)
                 }
             }
         }
+    }
+
+    // AutoSelect once held 顶字 too: a config from before TopOnNext keeps what it did
+    private fun toppedAsBefore(group: Group, node: ConfigTree) {
+        if (node.find(autoSelect.key) == null || node.find(topOnNext.key) != null || topOnNext !in group.options) return
+        values[path(group, topOnNext)] = values.getValue(path(group, autoSelect))
     }
 
     private fun freshGroup(group: Group) = group.options.forEach { values[path(group, it)] = it.default }
@@ -174,7 +182,7 @@ class EngineOptions {
                     for (option in entry.options) {
                         node[option.key].also {
                             it.value = values.getValue(path(entry, option))
-                            it.implicit = it.value == option.default
+                            it.implicit = it.value == option.default && !topKeptApart(entry, option)
                         }
                     }
                     node.implicit = entry.options.all { values.getValue(path(entry, it)) == entry.default(it) }
@@ -182,6 +190,9 @@ class EngineOptions {
             }
         }
     }
+
+    // written beside an AutoSelect off, so the next load does not take it for a config from before TopOnNext
+    private fun topKeptApart(group: Group, option: Option) = option === topOnNext && values[path(group, autoSelect)] != TRUE
 
     /** As `safeSaveAsIni` writes it but for the description comments. */
     fun text(): String = IniFile.write(save())
@@ -207,6 +218,7 @@ class EngineOptions {
             tables = tables.values.associate { group ->
                 group.key to TableSettings(
                     autoSelect = values["${group.key}/${autoSelect.key}"]?.let { it == TRUE },
+                    topOnNext = values["${group.key}/${topOnNext.key}"]?.let { it == TRUE },
                     hint = values["${group.key}/${hint.key}"]?.let { it == TRUE },
                     orderByUse = values.getValue(path(group, orderPolicy)) != NO_ORDER,
                     offerWords = flag(path(group, offerWords)),

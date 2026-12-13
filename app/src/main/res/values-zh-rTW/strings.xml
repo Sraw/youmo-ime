@@ -945,8 +945,10 @@
     <string name="engine_data_phrase_pinyin">詞的聲調：mozillazg/phrase-pinyin-data，本專案校訂</string>
     <string name="engine_data_chaizi">拆字資料：開放詞典 kfcd/chaizi，部件讀音由本專案標注</string>
     <string name="engine_data_stroke_order">字卡的筆順（大陸規範筆順）：最初取自 cnchar（theajack/cnchar），之後由本專案維護校正</string>
-    <string name="im_auto_select">只有一個候選時直接上屏</string>
-    <string name="im_auto_select_summary">編碼打滿時也直接上屏第一個</string>
+    <string name="im_auto_select">打滿碼只有一個字時直接上屏</string>
+    <string name="im_auto_select_summary">關掉後不自動上屏，等打下一碼時再上屏</string>
+    <string name="im_top_on_next">再按接不上的鍵時頂第一個上屏</string>
+    <string name="im_top_on_next_summary">編碼打滿或下一個鍵接不上時，先把第一個候選上屏（頂字）</string>
     <string name="im_hint">顯示編碼提示</string>
     <string name="im_hint_summary">在每個候選旁顯示還要按的鍵</string>
     <string name="im_cangjie_roots">字根鍵盤</string>

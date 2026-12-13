@@ -973,8 +973,10 @@
     <string name="engine_data_phrase_pinyin">Tones of words: mozillazg/phrase-pinyin-data, put right by this project</string>
     <string name="engine_data_chaizi">Character decompositions: the open dictionary kfcd/chaizi, its components given readings by this project</string>
     <string name="engine_data_stroke_order">Stroke orders on a character\'s card (the mainland\'s standard): first taken from cnchar (theajack/cnchar), kept and corrected by this project since</string>
-    <string name="im_auto_select">Commit a lone candidate at once</string>
-    <string name="im_auto_select_summary">And the first one once the code is full</string>
+    <string name="im_auto_select">Commit a lone full code at once</string>
+    <string name="im_auto_select_summary">Off, it waits for the next code\'s first key</string>
+    <string name="im_top_on_next">Commit the first when a key cannot go on</string>
+    <string name="im_top_on_next_summary">A key past a full code or leading nowhere commits the first candidate</string>
     <string name="im_hint">Show the keys left</string>
     <string name="im_hint_summary">Next to each candidate, the rest of its code</string>
     <string name="im_cangjie_roots">Roots on the keys</string>

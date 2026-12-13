@@ -374,6 +374,7 @@ object InputMethodSettings {
         Section(
             R.string.im_section_typing, keys + listOf(
                 Toggle(TableSettings.AUTO_SELECT, text(R.string.im_auto_select), R.string.im_auto_select_summary),
+                Toggle(TableSettings.TOP_ON_NEXT, text(R.string.im_top_on_next), R.string.im_top_on_next_summary),
                 Toggle(TableSettings.HINT, text(R.string.im_hint), R.string.im_hint_summary),
                 // Freq and Fast alike order by use; off on a new install
                 Toggle(

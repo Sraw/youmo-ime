@@ -33,7 +33,7 @@ class TablesUatTest {
     // as the table's page sets one of its options: the others as a new install has them
     private fun EngineReplay.wubi(set: TableSettings) {
         val now = engines.settings.tables.getValue("Wubi")
-        val made = TableSettings(set.autoSelect ?: now.autoSelect, set.hint ?: now.hint, set.orderByUse ?: now.orderByUse)
+        val made = TableSettings(set.autoSelect ?: now.autoSelect, set.hint ?: now.hint, set.orderByUse ?: now.orderByUse, topOnNext = set.topOnNext ?: now.topOnNext)
         engines.settings = engines.settings.copy(tables = engines.settings.tables + ("Wubi" to made))
     }
 
@@ -60,6 +60,27 @@ class TablesUatTest {
             expectAmong("都")
             space()
             expectText("都")
+        }
+    }
+
+    @Test
+    @Uat("TBL-91")
+    fun aLoneFullCodeWaitsForTheNextCodesFirstKey() {
+        with(EngineReplay(im = InputMethodCatalog.WUBI)) {
+            wubi(TableSettings(autoSelect = false))
+            type("ftjb")
+            expectText("")
+            expectAmong("都")
+            type("w")
+            expectText("都")
+            expectPreedit("w")
+            space()
+            expectText("都人")
+        }
+        with(EngineReplay(im = InputMethodCatalog.WUBI)) {
+            wubi(TableSettings(autoSelect = false, topOnNext = false))
+            type("ftjbw")
+            expectText("")
         }
     }
 

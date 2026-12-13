@@ -219,7 +219,7 @@ pub fn run<S: WordScorer>(table: &TableDictionary, words: Option<&TextWords<S>>,
 
 // the session's options for showing a code: nothing commits itself, nothing picks
 fn shown_options(o: &TableOptions) -> TableOptions {
-    TableOptions { auto_select: false, selection_keys: Vec::new(), ..o.clone() }
+    TableOptions { auto_select: false, top_on_next: false, selection_keys: Vec::new(), ..o.clone() }
 }
 
 fn candidates<S: WordScorer>(

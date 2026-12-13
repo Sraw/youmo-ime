@@ -37,15 +37,27 @@ class EngineOptionsTest {
         assertFalse(settings.typos)
         assertTrue(settings.spacePicksPrediction)
         assertFalse(settingsOf("").spacePicksPrediction)
-        assertEquals(TableSettings(autoSelect = true, hint = false, orderByUse = true, keyLabels = KeyLabels.NONE, offerWords = false), settings.tables["Wubi"])
+        assertEquals(TableSettings(autoSelect = true, hint = false, orderByUse = true, keyLabels = KeyLabels.NONE, offerWords = false, topOnNext = true), settings.tables["Wubi"])
         // every table's settings are pushed, defaults too, and 笔画's
         assertEquals(InputMethodCatalog.TABLES.values.map { it.group }.toSet() + EngineSettings.STROKE_GROUP, settings.tables.keys)
         assertEquals(TableSettings(orderByUse = true, offerWords = true), settings.tables[EngineSettings.STROKE_GROUP])
-        assertEquals(TableSettings(true, false, false, KeyLabels.NAMES, offerWords = true), settings.tables["Cangjie"])
+        assertEquals(TableSettings(true, false, false, KeyLabels.NAMES, offerWords = true, topOnNext = true), settings.tables["Cangjie"])
         // a table with no roots has nothing of them to set
         assertNull(settings.tables["Erbi"]?.keyLabels)
         assertEquals(true, settingsOf("[Wubi]\nOrderPolicy=Fast\n").tables["Wubi"]?.orderByUse)
         assertEquals(false, settingsOf("[Wubi]\nOrderPolicy=Sometimes\n").tables["Wubi"]?.orderByUse)
+    }
+
+    @Test
+    fun `a config from before TopOnNext keeps 顶字 as AutoSelect had it, a page sets the two apart`() {
+        val old = settingsOf("[Wubi]\nAutoSelect=False\n[Erbi]\nAutoSelect=True\n").tables
+        assertEquals(false to false, old.getValue("Wubi").let { it.autoSelect to it.topOnNext })
+        assertEquals(true to true, old.getValue("Erbi").let { it.autoSelect to it.topOnNext })
+        assertEquals(false to true, settingsOf("[Wubi]\nAutoSelect=False\nTopOnNext=True\n").tables.getValue("Wubi").let { it.autoSelect to it.topOnNext })
+        val options = EngineOptions().apply { setPage(InputMethodCatalog.WUBI, IniFile.read("AutoSelect=False\n")) }
+        assertEquals(false to true, options.toSettings(ModelLevel.HIGH).tables.getValue("Wubi").let { it.autoSelect to it.topOnNext })
+        assertEquals("False", EngineOptions().apply { load(options.text()) }["Wubi/AutoSelect"])
+        assertEquals("True", EngineOptions().apply { load(options.text()) }["Wubi/TopOnNext"])
     }
 
     @Test

@@ -64,6 +64,36 @@ class TableSessionTest {
     }
 
     @Test
+    fun withoutAutoSelectALoneFullCodeWaitsAndTheNextCodesFirstKeyCommitsIt() {
+        val t = session(TableOptions.WUBI.copy(autoSelect = false))
+        val (none, typed) = t.type("trnt")
+        assertEquals("", none)
+        assertEquals(listOf("我"), typed.candidates)
+        val (commit, s) = t.type("a")
+        assertEquals("我", commit)
+        assertEquals("a", s.preedit)
+        // a space after it is the next code's, not swallowed
+        assertEquals("工", t.apply(Select(0)).commit)
+        // 仓颉 tops no code leading nowhere but one that waits
+        val cangjie = TableSession(dictionary("ab 明", "abc 易", "a 日", "d 木", header = mapOf("键码" to "abcdefghijklmnopqrstuvwxyz")), TableOptions.CANGJIE.copy(autoSelect = false))
+        assertEquals("", cangjie.type("ab").first)
+        assertEquals("", cangjie.type("c").first)
+        val (topped, next) = cangjie.type("d")
+        assertEquals("易", topped)
+        assertEquals(listOf("木"), next.candidates)
+    }
+
+    @Test
+    fun withAutoSelectAndTopOnNextOffNoKeyCommits() {
+        val t = session(TableOptions.WUBI.copy(autoSelect = false, topOnNext = false))
+        assertEquals("", t.type("trnt").first)
+        assertEquals("", t.type("a").first)
+        val alone = session(TableOptions.WUBI.copy(topOnNext = false))
+        assertEquals("我", alone.type("trnt").first)
+        assertEquals("", alone.type("kkkka").first)
+    }
+
+    @Test
     fun aKeyLeadingNowhereCommitsWhatWasTypedAndStartsOver() {
         val t = session()
         val (commit, s) = t.type("wx")
@@ -148,7 +178,7 @@ class TableSessionTest {
 
     @Test
     fun withoutAutoSelectNothingCommitsByItself() {
-        val t = session(TableOptions.WUBI.copy(autoSelect = false))
+        val t = session(TableOptions.WUBI.copy(autoSelect = false, topOnNext = false))
         assertEquals("", t.type("wqiy").first)
         assertEquals(listOf("你"), t.apply(Key('a')).let { t.apply(Backspace) }.candidates)
         // a lone candidate needs its code long enough when a length is set

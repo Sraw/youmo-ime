@@ -38,8 +38,9 @@ import java.util.Calendar
  * [saved]). A text shows once, at its shortest code. A code the table alone gives one entry takes only the user's
  * own words and those it remembered: an import or a dictionary never stops it committing itself.
  *
- * With [TableOptions.autoSelect] a lone whole-code candidate commits itself, and a key past the longest code or
- * leading nowhere commits the first shown (顶字) or goes to the app; a code with no candidate (空码) is dropped. A
+ * With [TableOptions.autoSelect] a lone whole-code candidate commits itself; with [TableOptions.topOnNext] a key past
+ * the longest code or leading nowhere commits the first shown (顶字), a lone whole code that did not commit itself
+ * too, or goes to the app; a code with no candidate (空码) is dropped. A
  * space within [SPACE_TAKEN_MS] of a self-commit is swallowed: users can't see a code was lone and type it anyway.
  *
  * [TableOptions.pinyinKey], or every letter while 拼 ([Action.LookUp]) is on, hands keys to [pinyin]
@@ -536,7 +537,7 @@ class TableSession(
             return snapshot(commit = text, handled = false)
         }
         var commit = ""
-        if (options.autoSelect && typingAtEnd() && endsCode(c)) commit = autoCommit()
+        if (options.topOnNext && typingAtEnd() && endsCode(c)) commit = autoCommit()
         // after a self-commit too: 叫 by kkkk, then z looks the next one up
         if (startsLookUp && input.isEmpty()) return startLookUp(c, commit)
         // a key no code starts is the app's, as in fcitx: a table's , and . may be its punctuation
@@ -551,13 +552,14 @@ class TableSession(
     private fun slipped(c: Char, touch: Touch): Char =
         slipReader?.takeIf { typingAtEnd() && !wild() && input.length < table.maxLength && input.last() !in options.endKeys }?.read(c, touch, input) ?: c
 
-    private fun topped(): String? = if (options.autoSelect && hasEntry() && topsOnNoMatch()) firstShown()?.text else null
+    private fun topped(): String? = if (options.topOnNext && hasEntry() && topsOnNoMatch()) firstShown()?.text else null
 
     private fun topsOnNoMatch() = reaches(options.noMatchAutoSelectLength) || waits()
 
-    // a slip-read code whose lone candidate would have committed itself waits to be seen; a key that cannot go on
-    // commits it (the user's call)
-    private fun waits() = slipReader?.marks() == true && ranking.only()?.let { !it.pinyin && it.phrase == null && commitsWhole(it.code) } == true
+    // a lone full code that does not commit itself, slip-read (the user's call) or by the setting, waits for the
+    // next code's key
+    private fun waits() = (slipReader?.marks() == true || !options.autoSelect) &&
+        ranking.only()?.let { !it.pinyin && it.phrase == null && whole(it.code) } == true
 
     private fun typeInto(c: Char, committed: String): Snapshot {
         var commit = committed
@@ -592,8 +594,10 @@ class TableSession(
         return commitsWhole(item.code)
     }
 
-    private fun commitsWhole(code: String) =
-        options.autoSelect && code == input.toString() && input.length <= table.maxLength && reaches(options.autoSelectLength)
+    private fun commitsWhole(code: String) = options.autoSelect && whole(code)
+
+    // a lone candidate's code all that was typed, long enough to commit itself where auto-select is on
+    private fun whole(code: String) = code == input.toString() && input.length <= table.maxLength && reaches(options.autoSelectLength)
 
     private fun reaches(limit: Int) = limit != 0 && (limit < 0 || input.length >= limit)
 

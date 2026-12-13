@@ -979,9 +979,12 @@ setting either: it reads the codes.
 
 `TableSession` ranks entries whose code starts with the input as libime does (codes up to
 `noSortInputLength` in table order, then shorter codes first), the table's own before the words
-from outside it of a code as long (U-28). Auto-select commits a
-lone full code, or the first candidate when the next key leads nowhere; 空码 is dropped by the next
-key. A tap with a place (`Action.Key.touch`, 纠正错拼和按偏的键 on: `SessionFactory` hands it
+from outside it of a code as long (U-28). Auto-select (`autoSelect`, 打满码只有一个字时直接上屏) commits a
+lone full code; 顶字 (`topOnNext`, `TopOnNext`) the first candidate when the next key cannot go on, a lone
+full code auto-select left too (`waits`: 五码顶字 with auto-select off); 空码 is dropped by the next
+key. A config from before `TopOnNext` (its group saying AutoSelect, not it) reads it as AutoSelect, and
+a save writes it beside an AutoSelect off; iOS and HarmonyOS, which hand the engine only what is set, store
+it as shown before AutoSelect changes. A tap with a place (`Action.Key.touch`, 纠正错拼和按偏的键 on: `SessionFactory` hands it
 `TableSlips.SLIPS`, a `SlipCost` with floor −1.5) is read as a key around it only where the key as
 typed leads nowhere (an empty code, or 顶字) and that one leads on (`TableSlips`, asked by `TableSession.slipped` before
 anything else reads the key: the nearest, then the one whose first entry the word model weighs more;

@@ -8,7 +8,9 @@ package org.fcitx.fcitx5.android.engine.table
  * A table input method's behaviour beyond its data: fcitx's table `.conf` options, meaning what they mean to
  * libime. A length limit of -1 holds at any length, 0 turns its rule off.
  *
- * @property autoSelect commit unasked: a lone candidate, or the first once the code is full or the next key leads nowhere
+ * @property autoSelect a lone candidate whose code is all that was typed commits itself
+ * @property topOnNext 顶字: a key that cannot go on commits the first candidate (the code full, leading nowhere where
+ *   [noMatchAutoSelectLength] says, a lone whole code that did not commit itself)
  * @property autoSelectLength a lone candidate whose code is all that was typed commits once the code is this long
  * @property noMatchAutoSelectLength a key leading nowhere commits the first candidate once the code is this long, and starts a new code
  * @property noSortInputLength codes this long or shorter (and no longer than typed) come first, in table order
@@ -24,6 +26,7 @@ package org.fcitx.fcitx5.android.engine.table
  */
 data class TableOptions(
     val autoSelect: Boolean = true,
+    val topOnNext: Boolean = true,
     val autoSelectLength: Int = -1,
     val noMatchAutoSelectLength: Int = -1,
     val noSortInputLength: Int = 0,
