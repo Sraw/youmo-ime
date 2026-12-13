@@ -4,12 +4,12 @@
 import { fileIo } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import { display, LengthMetricsUnit, window } from '@kit.ArkUI';
-import { vibrator } from '@kit.SensorServiceKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { PetBox, PetDecode, PetSize, PetSpot, ScenePet, SceneTheme, petOf, petSaid, petSpotIn, petSpotSet } from 'libyoumo_ohos.so';
 import { FxSettings, PET_SPOTS } from '../common/FxSettings';
 import { CANDIDATES } from './CandidateBar';
 import { KEY_EFFECTS } from './KeyEffects';
+import { KeyFeedback } from './KeyFeedback';
 import { STYLE, SYSTEM_LONG_PRESS_MS } from './KeyboardStyle';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { Typing } from './Typing';
@@ -503,8 +503,7 @@ export class PetHost {
   }
 
   private buzz(): void {
-    vibrator.startVibration({ type: 'time', duration: 10 }, { id: 0, usage: 'touch' })
-      .catch((e: Error) => hilog.warn(DOMAIN, TAG, 'pet buzz: %{public}s', e.message));
+    KeyFeedback.pet();
   }
 
   private act(act: string): void {

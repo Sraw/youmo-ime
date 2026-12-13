@@ -502,7 +502,7 @@ export class KeyboardStyle {
     if (step.inZone !== this.inZone) {
       this.inZone = step.inZone;
       if (step.inZone) {
-        KeyFeedback.buzz(false);
+        KeyFeedback.tick();
       }
     }
     this.show(this.size[0], this.size[1], step.left, room[0] + step.top);
@@ -568,7 +568,7 @@ export class KeyboardStyle {
   private resizeToDp(r: FloatingResize, dp: number): void {
     const limit = r.limit(dp);
     if (limit !== this.limit && limit !== '') {
-      KeyFeedback.buzz(false);
+      KeyFeedback.tick();
     }
     this.limit = limit;
     if (dp === this.resizedDp) {
@@ -608,7 +608,7 @@ export class KeyboardStyle {
     this.resizeEnd();
     if (r.limit(dp) !== '') {
       if (!changed) {
-        KeyFeedback.buzz(false);
+        KeyFeedback.tick();
       }
       TouchGuide.announce(bigger ? '已是最大' : '已是最小');
     }
