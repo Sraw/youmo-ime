@@ -246,6 +246,7 @@ internal class SessionFactory(
         return StrokeSession(
             assets.strokeIndex(), assets.strokeWords(), tableLanguage(StrokeLookup.BLOCK_TABLE), options,
             readingOf = { w -> assets.pinyinOf(w)?.let(Syllables::apostrophed) }, now = uptimeMillis,
+            added = StrokeSession.Added({ lexicon.addedChanges }, ::addedNow),
         )
     }
 

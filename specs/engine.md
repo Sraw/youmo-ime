@@ -1148,7 +1148,7 @@ eight: h s p n z, 通配, 分词, 重输), apart from 笔画筛选's `Keyboard.S
 strokes, `*` and `'` while typing.
 
 - **Pattern.** The keys make a pattern of `Strokes.KEYS` letters, `*` (any stroke) and `'` (between characters; a
-  second in a row is dropped, at most 4 parts). 通配 and 分词 with nothing typed type `*` and `、`, so no pattern starts
+  second in a row is dropped, at most 12 parts, `StrokeWords.MAX_LENGTH`). 通配 and 分词 with nothing typed type `*` and `、`, so no pattern starts
   with `*` (a later part may); 重输 clears, idle does nothing. A key no stroke commits each part's first candidate
   in turn, drops strokes that find nothing, then is the app's. Shown as stroke shapes with `＊` and `'`; Enter commits that, Esc clears.
 - **Characters.** `StrokeIndex.chars`: every character one of whose orders the pattern starts. With no `*`, the
@@ -1167,7 +1167,7 @@ strokes, `*` and `'` while typing.
   first three stays where it is and keeps its place, the others moving down), the hold-back of another order kept through the rerank (`StrokeIndex.heldBack`),
   then 调频 (`TableHabitOrder`, `orderByUse`, `[Stroke] OrderPolicy`, on by default) and a pin, both under
   `Code(Kinds.table("strokes"), pattern)`, the kind 笔画查字's blocks use; a pattern with `*` is never learned under.
-- **Words.** With a `'`, `StrokeWords.find`: the sentence model's words of 2–4 characters each of whose parts its
+- **Words.** With a `'`, `StrokeWords.find`: the sentence model's words of 2–12 characters each of whose parts its
   character's orders start (an empty last part: not typed yet), likeliest by the `Score` given, asked once a word as
   the buckets are made (kept in a `FloatArray` by id, 1.6 MB): `StrokeWords.of` (the app's `EngineAssets` and ime-eval's `stroke-input` alike, `splitScore`) scores a word the likelier of whole
   and as split (`TextWords.logProb` with no text before), as the model mostly splits some (是不是 whole scores
@@ -1182,11 +1182,17 @@ strokes, `*` and `'` while typing.
   failed or never run; at a lower priority, an Error caught; after two failed makings none till 笔画 comes up anew; a making under way stops when 笔画 is left (`StrokeWords.drop` from `EngineAssets.dropStrokes`, looked at every 4 096 words) and none starts after); a
   lookup never waits for them, listing the characters alone till they are made; sorted as score and id packed in a `LongArray`, kept as the ids and the scores by id, the
   `Score` let go after (the accessors `fun interface`s, as function types box each call: about 13 MB allocated for
-  the 390 000 words). The user's words come from a
-  cache by length, a length sorted at its first use after `UserModel.changes` moves (a count alone doesn't move it, so
-  the order may lag the counts), two at most ahead of the dictionary's (`OWN_FIRST`), the
+  the 390 000 words). Words of 5–12 characters (6 588) are in no bucket (5^n mostly empty): one `long` list likeliest
+  first, walked whole up to `MAX_LOOKED` (`BUCKETED` 4 the longest bucketed). First, up to `TYPED_FIRST` (4) of what
+  was put in whole lately (`Habits.typedWhole`: `wordUses` with no reading in the last 30 typing days, by 笔画 or a
+  table, most used then by text, gathered once a record state) that the parts match, however many strokes each
+  character had then; the rest after the dictionary's first 64. The user's words come from a
+  cache by length, a length sorted at its first use after `UserModel.changes` or the hand-added words' count
+  (`StrokeSession.Added`, `UserLexicon.addedChanges`/`addedTexts`, none while habits are off) moves (a count alone
+  doesn't move it, so the order may lag the counts): owned words most typed first, then the added ones; two at most
+  ahead of the dictionary's (`OWN_FIRST`), the
   rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. Then, where the dictionary found
-  fewer than `MAX_FOUND` and no part is empty or starts with `*`, words made of two (`composed`: at each split the
+  fewer than `MAX_FOUND`, the parts are 4 at most, and no part is empty or starts with `*`, words made of two (`composed`: at each split the
   first side's 8 likeliest, a character by `StrokeIndex.chars` or a word by `find`, each with the other side's 64, a
   side's walk 5 000 at most, `COMPOSED_LOOKED`), none the lists above have, by `TextWords.logProb` after the text
   before (the session's `Scratch`), 10 at most (`COMPOSED_MAX`): what the dictionary has not whole (能不能, of 能 and

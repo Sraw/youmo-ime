@@ -100,6 +100,11 @@ pub trait Habits: Send + Sync {
     fn spelled_from(&self, _kind: &[u16], _first: u16) -> Arc<Vec<SpelledWord>> {
         Arc::new(Vec::new())
     }
+    /// The texts of [length] characters put in whole with no reading (by strokes or a table) in the last 30 typing
+    /// days, most used first, then by text.
+    fn typed_whole(&self, _length: usize) -> Vec<Text> {
+        Vec::new()
+    }
     /// How often each syllable was taken for [digits] on the nine keys of [layout].
     fn bar(&self, layout: &[u16], digits: &[u16]) -> HashMap<Text, i32>;
     /// Takes [commit] back if one of the last few and in the tail; whether it was.
@@ -244,6 +249,7 @@ impl View for RankView<'_> {
 
 type Bars = HashMap<(Text, Text), HashMap<Text, i32>>;
 type KeptByKind = HashMap<Text, Arc<Vec<Kept>>>;
+type TypedWhole = HashMap<usize, Vec<Text>>;
 
 // what is gathered once per record state (its id and version): asked many times a key
 #[derive(Default)]
@@ -253,6 +259,7 @@ struct Caches {
     from_cache: HashMap<(Text, u16), Arc<Vec<SpelledWord>>>,
     bars: Option<(u64, i64, Arc<Bars>)>,
     kept: Option<(u64, i64, Arc<KeptByKind>)>,
+    whole: Option<(u64, i64, i32, Arc<TypedWhole>)>,
 }
 
 /// [Habits] over a [LearnLog] (`LogHabits`), opened by whoever made it. A write failing other than on disk (a
@@ -533,6 +540,33 @@ impl Habits for LogHabits {
 
     fn spelled(&self, kind: &[u16], words: &Words) -> Spelled {
         self.read(|s| Self::spelled_in(s, kind, words))
+    }
+
+    // gathered once a state: each 分词 key asks, and the record may hold tens of thousands of words
+    fn typed_whole(&self, length: usize) -> Vec<Text> {
+        self.read(|s| {
+            let mut c = lock(&self.caches);
+            let fresh = c.whole.as_ref().is_some_and(|(id, v, day, _)| (*id, *v, *day) == (s.id, s.version, s.day));
+            if !fresh {
+                let from = s.day.wrapping_sub(WINDOW).wrapping_add(1);
+                let mut counted: Vec<(&Text, i32)> = s
+                    .word_uses
+                    .iter()
+                    .filter(|(text, _)| text.len() > 1)
+                    .filter_map(|(text, readings)| {
+                        let n = readings.get(&[][..]).map_or(0, |u| u.sum_from(from));
+                        (n > 0).then_some((text, n))
+                    })
+                    .collect();
+                counted.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(b.0)));
+                let mut by: TypedWhole = HashMap::new();
+                for (text, _) in counted {
+                    by.entry(text.len()).or_default().push(text.clone());
+                }
+                c.whole = Some((s.id, s.version, s.day, Arc::new(by)));
+            }
+            c.whole.as_ref().and_then(|(_, _, _, by)| by.get(&length).cloned()).unwrap_or_default()
+        })
     }
 
     fn spelled_from(&self, kind: &[u16], first: u16) -> Arc<Vec<SpelledWord>> {

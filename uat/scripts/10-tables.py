@@ -738,3 +738,27 @@ def tbl90(d):
     check(word(cs[0]) == "中国", f"候选 {cs[:6]}")
     check(t == "中国", f"框里「{t}」")
     return f"候选 {cs[:4]}，框里「{t}」"
+
+
+@case("TBL-92", base="B0-笔画", mutates=True)
+def tbl92(d):
+    # typed in pinyin, which B0-笔画 has after 笔画
+    d.open_page("text")
+    d.switch_im("拼音")
+    script("13-words").add_word(d, "大小天下人文方")
+    d.open_page("text")
+    d.switch_im("笔画")
+    words_ready(d)
+    stroke_keys(d, ["丨", "分词", "丿", "分词", "丿", "分词", "乛", "分词", "一", "分词", "丿", "分词", "丨"])
+    long = words(d.cands())
+    d.clear()
+    stroke_keys(d, ["一", "分词", "丨", "分词", "一", "分词", "一", "分词", "丿", "分词", "丶", "分词", "丶"])
+    added = words(d.cands())
+    d.clear()
+    stroke_keys(d, ["一", "分词"] * 13)
+    p = d.preedit()
+    d.clear()
+    check("中华人民共和国" in long[:5], f"丨'丿'丿'乛'一'丿'丨 第一页 {long[:5]}")
+    check("大小天下人文方" in added[:5], f"加的词：一'丨'一'一'丿'丶'丶 第一页 {added[:5]}")
+    check(p.count("'") == 11, f"十三次 一 分词 后笔画「{p}」")
+    return f"长词 {long[:3]}；加的词 {added[:3]}；笔画 {p.count(chr(39)) + 1} 段"

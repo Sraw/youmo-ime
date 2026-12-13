@@ -23,6 +23,7 @@ use crate::session::script::{action, esc, unesc};
 use crate::session::{Action, BlockScope, Choice, Clock, Offer, Offers, Session, Snapshot, UserSide};
 use crate::text::{Text, u16s};
 use crate::user::UserModel;
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -245,6 +246,8 @@ struct Runner<'d> {
     flags: HashMap<&'static str, bool>,
     page: usize,
     held: Rc<HashSet<Text>>,
+    // the words added by hand and how often they changed, read live by the sessions as the lexicon's are
+    added: Rc<RefCell<(i32, Vec<Text>)>>,
     coarse: Vec<String>,
     wrap: String,
     singles: usize,
@@ -274,6 +277,7 @@ impl<'d> Runner<'d> {
             flags,
             page: 5,
             held: Rc::new(HashSet::new()),
+            added: Rc::default(),
             coarse: Vec::new(),
             wrap: "-".into(),
             singles: SINGLES,
@@ -337,6 +341,10 @@ impl<'d> Runner<'d> {
             "at" => self.learn_at.0.store(arg.parse().expect("milliseconds"), Ordering::SeqCst),
             "page" => self.page = count(),
             "held" => self.held = Rc::new(list().into_iter().collect()),
+            "added" => {
+                let mut added = self.added.borrow_mut();
+                *added = (added.0 + 1, list());
+            }
             "coarse" => self.coarse = list().iter().map(|w| String::from_utf16_lossy(w)).collect(),
             "wrap" => self.wrap = arg.to_string(),
             "singles" => self.singles = count(),
@@ -379,6 +387,7 @@ impl<'d> Runner<'d> {
         let habits: Arc<dyn Habits> = self.habits.clone();
         let forgets = self.habits.clone();
         let (held, readings) = (self.held.clone(), self.readings.clone());
+        let (texts, changes) = (self.added.clone(), self.added.clone());
         let parts = StrokeParts {
             data: d.data,
             index: d.index,
@@ -407,6 +416,8 @@ impl<'d> Runner<'d> {
             simplify: Box::new(<[u16]>::to_vec),
             reading_of: Box::new(move |t: &[u16]| pinyin_of(d, &readings, t)),
             clock: self.clock.clone(),
+            added_texts: Box::new(move || texts.borrow().1.clone()),
+            added_changes: Box::new(move || changes.borrow().0),
         };
         StrokeSession::new(parts, if user { self.user.take() } else { None })
     }

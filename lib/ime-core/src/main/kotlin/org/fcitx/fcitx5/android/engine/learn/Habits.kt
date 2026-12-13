@@ -68,6 +68,9 @@ interface Habits {
     /** [kind]'s words with a [spelled] count, typed under codes starting with [first]: to inject where the decoder lacks them. */
     fun spelledFrom(kind: String, first: Char): List<SpelledWord> = emptyList()
 
+    /** The texts of [length] characters put in whole with no reading (by strokes or a table) in the last 30 typing days, most used first, then by text. */
+    fun typedWhole(length: Int): List<String> = emptyList()
+
     data class Spelled(val fullUses: Int, val initialsCorrections: Int) {
         companion object {
             val NONE = Spelled(0, 0)
@@ -249,6 +252,30 @@ class LogHabits(private val log: () -> LearnLog, private val onError: (IOExcepti
     override fun firstUse(code: Code, words: Words) = stat(code, words)?.firstSeq ?: 0L
 
     override fun mineOrder(text: String) = state.mine[text]?.sinceSeq ?: -1L
+
+    private var wholeOf: LearnState? = null
+    private var wholeAt = -1L
+    private var wholeDay = 0
+    private var whole: Map<Int, List<String>> = emptyMap()
+
+    // gathered once a state: each 分词 key asks, and the record may hold tens of thousands of words
+    override fun typedWhole(length: Int): List<String> {
+        val s = state
+        if (s !== wholeOf || s.version != wholeAt || s.day != wholeDay) {
+            wholeOf = s
+            wholeAt = s.version
+            wholeDay = s.day
+            val from = s.day - LearnState.WINDOW + 1
+            val counted = ArrayList<Pair<String, Int>>()
+            for ((text, readings) in s.wordUses) {
+                val n = readings[""]?.sumFrom(from) ?: 0
+                if (n > 0 && text.length > 1) counted += text to n
+            }
+            counted.sortWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
+            whole = counted.groupBy({ it.first.length }, { it.first })
+        }
+        return whole[length].orEmpty()
+    }
 
     // asked a few times per long press: the texts the rows hold, gathered once per state. An imported word is
     // the user's to delete, typed or not

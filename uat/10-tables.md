@@ -484,3 +484,9 @@
 - **前提**：B0-笔画。
 - **操作**：点 丨 乛 一 分词 丨 乛 一（键名 s z h split s z h），按空格。
 - **预期**：首选「中国」，空格后框里是「中国」（笔画的词在切到笔画时另起线程建，没建好时先等）。
+
+### TBL-92 [P1] 笔画打长词：最多十二个字，手动加的词刚加好就能打，打过的词排前面
+- **前提**：B0-笔画。**用户词库** 里手动加一个词「大小天下人文方」（拼音随意）。
+- **操作**：回测试页切到笔画，点 丨 分词 丿 分词 丿 分词 乛 分词 一 分词 丿 分词 丨（键名 s split p split p split z split h split p split s），看第一页；重输。再按「大小天下人文方」每个字的第一笔分词打（一 分词 丨 分词 一 分词 一 分词 丿 分词 丶 分词 丶，键名 h split s split h split h split p split n split n），看第一页。再在分词后连按十二次以上 一 分词，看候选栏上方的笔画。
+- **预期**：第一次第一页有「中华人民共和国」；第二次第一页有「大小天下人文方」；笔画最多十二段，第十二段以后再点 分词 不再加段。
+- **JVM**：ime-core `StrokeIndexTest.words past four characters are one list walked likeliest first, up to twelve`、`StrokeSessionTest.words the user added by hand are typed a part a character, up to twelve, read anew as they change`、`StrokeSessionTest.a word put in whole leads after under any strokes of its characters, the most used first`（打过的词不管这回每个字打几笔都排前面，删掉就不算）；设备上照跑。

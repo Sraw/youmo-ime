@@ -19,6 +19,7 @@ internal class StrokeSessionScript(private val dump: StrokeSessionDump, data: Pi
     private val lines = ArrayList<String>()
     private val chars: List<String>
     private val words: List<String>
+    private val long: List<String>
 
     // what the last action showed
     private var commit = ""
@@ -38,6 +39,7 @@ internal class StrokeSessionScript(private val dump: StrokeSessionDump, data: Pi
         fun hasStrokes(c: Char) = strokes.ordersOf(c).isNotEmpty()
         chars = ranked({ it.length == 1 && hasStrokes(it[0]) }, CHARS)
         words = ranked({ it.length in 2..4 && it.all(::hasStrokes) }, WORDS)
+        long = ranked({ it.length in 5..12 && it.all(::hasStrokes) }, WORDS)
     }
 
     fun script(): List<String> = lines
@@ -269,6 +271,27 @@ internal class StrokeSessionScript(private val dump: StrokeSessionDump, data: Pi
         block(listOf("@mainland\ton", "@held\t-", "@coarse\t-", "@block\toff"), 40)
         block(listOf("@block\ton", "@strokes\toff"), 15)
         block(listOf("@strokes\ton", "@page\t7"), 60)
+        longAndAdded()
+    }
+
+    // words past four characters and those added by hand, by 分词 with a stroke or more each, typed again so what was
+    // put in whole shows however many strokes each character has the next time
+    private fun longAndAdded() {
+        val made = List(4) { List(3 + random.nextInt(4)) { chars[random.nextInt(minOf(FREQUENT, chars.size))] }.joinToString("") }
+        val added = made + words.shuffled(random).take(2) + long.shuffled(random).take(2)
+        block(listOf("@page\t5", "@added\t" + added.joinToString(",", transform = SessionDump::esc)), 0)
+        repeat(70) { typedWord(if (long.isEmpty() || random.nextBoolean()) added.random(random) else long.random(random)) }
+        line("@added\t-")
+        repeat(15) { typedWord(added.random(random)) }
+    }
+
+    private fun typedWord(w: String) {
+        now()
+        val k = 1 + random.nextInt(3)
+        type(w.map { strokes.ordersOf(it).first().take(k) }.joinToString(StrokeKeys.SEPARATOR.toString()), screen = random.nextInt(3) == 0)
+        composing()
+        end()
+        after()
     }
 
     /** 笔画筛选 over the 笔画 session: strokes drawn on what it shows. */
