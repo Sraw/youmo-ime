@@ -337,6 +337,16 @@ mod tests {
 
     const ENV: &str = r#"{"width":1170.0,"height":780.0,"density":3.0}"#;
 
+    #[test]
+    fn typed_names_a_table_and_any_shuangpin_and_only_the_fields_a_theme_selects() {
+        assert_eq!(
+            scene_typed("engine-wubi".into(), Some("password".into())),
+            ["im=table", "im=wubi", "field=password"]
+        );
+        assert_eq!(scene_typed("engine-shuangpin#keys18".into(), Some("text".into())), ["im=shuangpin"]);
+        assert_eq!(scene_typed("keyboard-us".into(), None), ["im=english"]);
+    }
+
     fn i32_(b: &mut &[u8]) -> i32 {
         let v = i32::from_le_bytes(b[..4].try_into().unwrap());
         *b = &b[4..];
@@ -538,4 +548,12 @@ mod tests {
         let l = SceneLayout::new("<keyboard/>".into(), HashMap::new());
         assert_eq!(scene_build(t, l, ENV.into(), SceneMeasurer::new())[..2], [wire::FORMAT, 1]);
     }
+}
+
+/// A theme's `@im=` and `@field=` scenes for the input method in use and the field (EnvJson's `typed`), as Android's
+/// keyboard has them: a table's name and every 双拼 scheme too, where `input.ime` says only the keyboard's kind.
+#[uniffi::export]
+pub fn scene_typed(unique_name: String, field: Option<String>) -> Vec<String> {
+    let field = field.filter(|f| youmo_scene::theme::selector::FIELDS.contains(&f.as_str()));
+    youmo_board::scene_typing::scenes(Some(&unique_name), field.as_deref())
 }

@@ -93,9 +93,13 @@
       const gone = was && was !== 'none' && was !== v && !F.isNamed(xml, was) ? [was] : [];
       return { xml, files: panels.without(d.files, gone), layouts: d.layouts };
     },
-    /** The preview's environment [env] (the page's) as the scene [scene] (F.SCENES') has it: where the cascade check looks. */
-    envOf(env, scene) {
+    /**
+     * The preview's environment [env] (the page's) as the scene [scene] (F.SCENES') and the input method [im] (F.IMS';
+     * a kind of tables: 五笔) have it: where the cascade check looks.
+     */
+    envOf(env, scene, im = '') {
       const e = Object.assign({}, env);
+      if (im) e.ime = im === 'table' ? 'wubi' : im;
       if (scene === 'landscape') e.landscape = true;
       else if (scene === 'dark') e.dark = true;
       else if (scene === 'one-handed') e.form = 'left';
@@ -105,7 +109,7 @@
   };
 
   // what the page chose, kept while the page is open
-  const chosen = { range: 'all', group: '', scene: '', state: '' };
+  const chosen = { range: 'all', group: '', scene: '', state: '', im: '' };
   // the built-in zhuyin boards' classes; a layout's own are shown as written
   const GROUP_LABEL = { initial: '声母', medial: '介音', final: '韵母', tone: '声调' };
 
@@ -125,6 +129,8 @@
       el.append(row('哪一组', select(names.map((n) => [n, (GROUP_LABEL[n] || n) + '（' + groups[n].length + ' 个键）']), chosen.group, (v) => { chosen.group = v; rerender(); api.repaint(); })));
     }
     el.append(
+      // the preview follows: a style kept to English shows on the English keyboard
+      row('输入法', select(F.IMS, chosen.im, (v) => { chosen.im = v; if (v) api.setEnvIme(v === 'table' ? 'wubi' : v); rerender(); api.repaint(); })),
       row('场景', select(F.SCENES, chosen.scene, (v) => { chosen.scene = v; rerender(); })),
       row('状态', select(F.STATES, chosen.state, (v) => { chosen.state = v; rerender(); })),
     );
@@ -145,9 +151,9 @@
       el.append(h('p', { className: 'muted', textContent: '在预览上点一个键，这里列出它每个值来自哪条样式。' }));
       return;
     }
-    const env = api.envJson(ops.envOf(api.env(), chosen.scene));
+    const env = api.envJson(ops.envOf(api.env(), chosen.scene, chosen.im));
     const rows = ops.sources(api.engine, F, api.doc(), theme, picked.layout || picked.board, env, { key: picked.key, part: part || null, states: chosen.state ? [chosen.state] : [] });
-    const where = [chosen.scene ? label(F.SCENES, chosen.scene) : '', chosen.state ? label(F.STATES, chosen.state) : ''].filter(Boolean).join('、');
+    const where = [chosen.im ? label(F.IMS, chosen.im) : '', chosen.scene ? label(F.SCENES, chosen.scene) : '', chosen.state ? label(F.STATES, chosen.state) : ''].filter(Boolean).join('、');
     el.append(h('h3', { textContent: '「' + picked.key + '」' + (part ? ' ' + part : '') + (where ? '（' + where + '）' : '') + '实际生效的值' }));
     if (chosen.scene === 'field=password') el.append(h('p', { className: 'muted', textContent: '密码框按预览的输入框算' }));
     const t = h('table', { className: 'sources' });

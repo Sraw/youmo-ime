@@ -516,7 +516,9 @@
   }
   // a phone's and a date's field are number fields, as the app reads them
   const FIELDS = ['text', 'password', 'url', 'number', 'email'];
-  const IMES = ['pinyin', 'shuangpin', 'english', 'wubi', 'cangjie', 'stroke'];
+  const IMES = ['pinyin', 'shuangpin', 'english', 'wubi', 'wubipinyin', 'cangjie', 'ziranma', 'erbi', 'stroke'];
+  // the app's tables (scene_typing): their theme scenes are the kind and the name
+  const TABLES = ['wubi', 'wubipinyin', 'cangjie', 'ziranma', 'erbi'];
 
   /** As the app ships it (`punc.mb.zh_CN`): the test holds it to the app's file. */
   const ZH_PUNCTUATION = {
@@ -538,6 +540,8 @@
     else if (e.form === 'split') out.split = true;
     else if (e.form === 'flat') out.flat = true;
     if ((e.ime || 'pinyin') !== 'english') out.texts = { punctuation: ZH_PUNCTUATION };
+    // as the app's keyboard: a table is @im=table and @im=<its name>
+    if (TABLES.includes(e.ime)) out.typed = ['im=table', 'im=' + e.ime].concat(FIELDS.includes(e.field) && e.field !== 'text' ? ['field=' + e.field] : []);
     return out;
   }
 

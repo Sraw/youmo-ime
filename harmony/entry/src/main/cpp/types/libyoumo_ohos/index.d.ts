@@ -1363,6 +1363,8 @@ export class SceneMeasurer {
  *  (1), then tag 0 and the scene, 1 and the problems that refused it, or 2 and the texts measurer is to be told before
  *  asking again. */
 export function sceneBuild(theme: SceneTheme, layout: SceneLayout, envJson: string, measurer: SceneMeasurer): ArrayBuffer;
+/** A theme's `@im=` and `@field=` scenes for the input method in use and the field (Env's `typed`), as Android has them. */
+export function sceneTyped(uniqueName: string, field: string | null): string[];
 
 /** The key preview bubble of text over a key keyWidth wide (size: its text's px, null for a symbol's): sceneBuild's
  *  answer, its tag 0 followed by the popup's own tag (0: a scene). */

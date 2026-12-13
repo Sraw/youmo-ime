@@ -185,6 +185,10 @@ test('the 按键 panel: its range, scene and state make the select= the line on 
   assert.equal(F.selector({ range: 'board', board: 'nine', scene: 'field=password' }), '@field=password nine/*');
   assert.equal(F.selector({ range: 'enter', part: 'label' }), 'key.enter label');
   assert.equal(F.selector({ range: 'picked', board: null, key: null }), null);
+  // the same 26 keys are pinyin's and English's: a style kept to one input method
+  assert.equal(F.selector({ range: 'picked', board: 'qwerty', key: 'lang', im: 'pinyin', part: 'icon' }), '@im=pinyin qwerty/lang icon');
+  assert.equal(F.selector({ range: 'all', im: 'wubi', scene: 'dark', state: 'pressed' }), '@im=wubi @dark key:pressed');
+  assert.ok(F.IMS.every(([v]) => v === '' || /^[a-z]+$/.test(v)));
   // several keys picked: one selector each, the scene, state and part on every one
   assert.equal(F.selector({ range: 'picked', board: 'zhuyin', key: '2', keys: ['1', ',', '2'], scene: 'dark', state: 'pressed', part: 'label' }),
     '@dark zhuyin/1:pressed label, @dark zhuyin/\\,:pressed label, @dark zhuyin/2:pressed label');
@@ -279,6 +283,29 @@ test('an icon the app would refuse (a PNG cut short, one too big or moving, an S
     const d = t.setIcon({ xml: nord, files: {}, layouts: {} }, L, 'backspace', bad);
     assert.ok(globalThis.YoumoMaker.saveProblems(E, L, FORMAT, d).some((p) => p.message.includes('icon-backspace.')));
   }
+});
+
+test('字和图标: one key\'s own picture kept to an input method, a fresh name of the theme\'s own each time', () => {
+  const t = P.text.ops;
+  const app = ['language', 'backspace'];
+  const sel = '@im=pinyin qwerty/lang icon';
+  const one = t.keyIcon({ xml: nord, files: {}, layouts: {} }, L, app, sel, 'key-lang', png(48, 48));
+  assert.equal(one.name, 'key-lang');
+  assert.match(one.xml, /<icon name="key-lang" src="icon-key-lang.png"\/>/);
+  assert.match(one.xml, /<style select="@im=pinyin qwerty\/lang icon" content="icon\(key-lang\)"\/>/);
+  assert.ok(one.files['icon-key-lang.png']);
+  const two = t.keyIcon(one, L, app, '@im=english qwerty/lang icon', 'key-lang', png(32, 32));
+  assert.equal(two.name, 'key-lang-2');
+  assert.match(two.xml, /content="icon\(key-lang\)"/, 'pinyin\'s kept');
+  const theme = read(two.xml).theme;
+  assert.equal(theme.info(false).icons['key-lang-2'], 'icon-key-lang-2.png');
+  // the engine keeps each to its input method: the same key on the same board
+  const contentLine = (ime) => E.sources('qwerty', theme, Object.assign({}, ENV, { input: { field: 'text', ime } }), { widget: 'key', key: 'lang', part: 'icon' })
+    .sources.find((x) => x.property === 'content')?.line;
+  const [pinyin, english, wubi] = ['pinyin', 'english', 'wubi'].map(contentLine);
+  assert.ok(pinyin && english && pinyin !== english, pinyin + ' ' + english);
+  assert.equal(wubi, undefined);
+  assert.equal(t.keyIcon(one, L, app, sel, 'key-\\,', png(8, 8)).name, 'key');
 });
 
 test('字和图标: a raster icon its file\'s type, tint= on and off, a name of the theme\'s own drawn by content= on a key\'s state', () => {

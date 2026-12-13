@@ -2406,3 +2406,11 @@ pub fn stroke_key(name: String) -> Option<String> {
 pub fn syllable_key(index: i32, id: i32) -> Option<String> {
     typist::syllable(index, id).map(String::from)
 }
+
+/// A theme's `@im=` and `@field=` scenes for the input method in use and the field (Env's `typed`), as Android's keyboard
+/// has them: a table's name and every 双拼 scheme too, where `input.ime` says only the keyboard's kind.
+#[napi(catch_unwind)]
+pub fn scene_typed(unique_name: String, field: Option<String>) -> Vec<String> {
+    let field = field.filter(|f| youmo_scene::theme::selector::FIELDS.contains(&f.as_str()));
+    youmo_board::scene_typing::scenes(Some(&unique_name), field.as_deref())
+}

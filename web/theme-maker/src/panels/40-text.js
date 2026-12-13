@@ -123,6 +123,18 @@
     /** Whether [name] can be a new icon of the theme's own: as the engine reads a name, none of the app's or the theme's. */
     newIconName: (xml, appNames, name) => ICON_NAME.test(name) && name.length <= ICON_NAME_LENGTH && !appNames.includes(name) && !iconOf(xml, name),
 
+    /**
+     * [d] with [bytes] a new icon of the theme's own, named after [base] as the engine reads a name (`-2`… where taken),
+     * drawn on [select]'s icon (content=): one key's own picture, kept to an input method or a state by [select]'s
+     * scenes. `{xml, files, layouts, name}`.
+     */
+    keyIcon(d, L, appNames, select, base, bytes) {
+      let name = base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, ICON_NAME_LENGTH - 4).replace(/-+$/, '') || 'key';
+      for (let i = 2; !ops.newIconName(d.xml, appNames, name); i++) name = name.replace(/-\d+$/, '') + '-' + i;
+      const r = ops.setIcon(d, L, name, bytes);
+      return Object.assign(ops.set(r, select, 'content', 'icon(' + name + ')'), { name });
+    },
+
     /** The theme's own icons: `{name: src}`. */
     icons: (xml) => Object.fromEntries(F.elements(xml, 'icon').map((e) => Object.fromEntries(e.attrs)).map((a) => [a.name, a.src])),
     /** The names of raster icons drawn in the icon colour (tint="true"). */
@@ -178,7 +190,17 @@
       const content = val('content');
       const choices = [['', '不设（App 本来画的）']].concat(names.map((n) => ['icon(' + n + ')', n + (own[n] ? '（主题的）' : '')]));
       if (content && !choices.some(([v]) => v === content)) choices.push([content, content]);
-      el.append(row('画的图标', select(choices, content || '', (v) => set('content')(v || null))));
+      el.append(row('画的图标', select(choices, content || '', (v) => set('content')(v || null)),
+        h('button', { type: 'button', textContent: '选一张图…', on: { click: async () => {
+          const f = await api.pickFile('image/svg+xml,.svg,image/png,.png,image/webp,.webp');
+          if (!f) return;
+          const bytes = new Uint8Array(f.bytes);
+          const wrong = iconProblems(api.engine, api.lib, bytes, api.limits());
+          if (wrong.length) { api.toast(f.name + ' 用不了：' + wrong[0]); return; }
+          const picked = api.picked();
+          api.apply((x) => ops.keyIcon(x, api.lib, appNames, sel, 'key-' + (picked ? picked.key : 'icon'), bytes));
+        } } })));
+      el.append(h('p', { className: 'muted', textContent: '「选一张图…」给这条样式选中的键（比如只在拼音下的切换键）单独换一张图，存成主题自己的图标，不换别处同名的图标。' }));
       el.append(h('p', { className: 'muted', textContent: '这个键在选的状态下画哪个图标（比如按下时换一张）；只对画图标的键有效，字母键没有图标。回车键先看 return-icon-…，没写才用这里的。要 0.6.3 以上的输入法。' }));
     }
     keys.sourcesTable(el, api, chosen.part);
