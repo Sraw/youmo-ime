@@ -13,15 +13,16 @@ sealed interface SwipeSlot {
     /** 长按首选: the key's long-press first (its corner); nothing where that is off. */
     data object First : SwipeSlot
 
-    /** [label]: drawn on the key instead of the text's first characters, as typed (no variables in it). */
+    /** [label]: drawn on the key instead of the text, its variables filled in as the text's are. */
     data class Text(val text: String, val variables: Boolean = false, override val label: String? = null) : SwipeSlot {
         init {
             require(text.isNotEmpty() && (label == null || label.isNotBlank()))
         }
 
         companion object {
-            /** 使用变量 [ticked]: of variables only where they type it differently. */
-            fun of(text: String, ticked: Boolean, label: String? = null) = Text(text, ticked && TextVariables.fillsIn(text), label)
+            /** 使用变量 [ticked]: of variables only where they type the text or draw the label differently. */
+            fun of(text: String, ticked: Boolean, label: String? = null) =
+                Text(text, ticked && (TextVariables.fillsIn(text) || label?.let(TextVariables::fillsIn) == true), label)
         }
     }
 

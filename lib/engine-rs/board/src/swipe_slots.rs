@@ -21,7 +21,7 @@ use crate::shortcut::{
 pub enum SwipeSlot {
     /// 长按首选: the key's long-press first (its corner); nothing where that is off.
     First,
-    /// Never empty. `label`: drawn on the key instead of the text's first characters, as typed (no variables in it).
+    /// Never empty. `label`: drawn on the key instead of the text, its variables filled in as the text's are.
     Text { text: String, variables: bool, label: Option<String> },
     /// `as_text`: drawn as text, the user's `label` if any, else the command's short name, not its icon.
     Command { command: KeyCommand, as_text: bool, label: Option<String> },
@@ -30,9 +30,10 @@ pub enum SwipeSlot {
 }
 
 impl SwipeSlot {
-    /// 使用变量 `ticked`: of variables only where they type it differently.
+    /// 使用变量 `ticked`: of variables only where they type the text or draw the label differently.
     pub fn text(text: String, ticked: bool, label: Option<String>) -> Self {
-        let variables = ticked && TextVariables::fills_in(&text);
+        let variables =
+            ticked && (TextVariables::fills_in(&text) || label.as_deref().is_some_and(TextVariables::fills_in));
         Self::Text { text, variables, label }
     }
 

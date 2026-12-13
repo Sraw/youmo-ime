@@ -29,16 +29,23 @@ pub fn content(shortcut: &KeyShortcut, now: &dyn Fn() -> Now) -> MarkContent {
     if text.is_empty() {
         return MarkContent::Empty;
     }
-    // at most two characters as seen, the rest an ellipsis: the bubble shows it whole
-    MarkContent::text(mark_text::of(text), mark_text::shorter(text), None)
+    // whitespace alone is its signs, which a line would drop
+    if mark_text::line(text).is_empty() {
+        return MarkContent::text(mark_text::of(text), mark_text::shorter(text), None);
+    }
+    // whole, as a name is: squeezed, then two characters and 「…」 where the key has no room
+    named(text, SHORT_TEXT.into())
 }
 
-/// A slot's 显示为 ([SwipeSlot::label]) or an `as_text` command's name in `command_texts` (the app's language), each
-/// drawn whole as a name is; a label cut as a text slot's where that has no room, then the text's sign or the command's
-/// icon, also where the language names no such command. Nothing for [SwipeSlot::First]: the key's corner is its.
+/// A slot's 显示为 ([SwipeSlot::label], its variables filled in as the text's are) or an `as_text` command's name in
+/// `command_texts` (the app's language), each drawn whole as a name is; a label cut as a text slot's where that has no
+/// room, then the text's sign or the command's icon, also where the language names no such command. Nothing for
+/// [SwipeSlot::First]: the key's corner is its.
 pub fn of(slot: &SwipeSlot, command_texts: &OMap<KeyCommand, String>, now: &dyn Fn() -> Now) -> MarkContent {
     match slot {
-        SwipeSlot::Text { label: Some(label), .. } => named(label, SHORT_TEXT.into()),
+        SwipeSlot::Text { label: Some(label), variables, .. } => {
+            named(&if *variables { typed(label, true, &now()) } else { label.clone() }, SHORT_TEXT.into())
+        }
         SwipeSlot::Command { command, as_text: true, label } => {
             let icon = icon(command.key());
             // a command this language doesn't name (English's strokes) can't be ticked here, so its icon, the label kept
@@ -57,4 +64,39 @@ fn named(label: &str, sign: String) -> MarkContent {
     let text = mark_text::line(label);
     let shorter = Some(mark_text::of(&text)).filter(|s| *s != text).or_else(|| mark_text::shorter(&text));
     MarkContent::Text { text, shorter, sign, named: true }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::key_slots::now_of;
+
+    const NOW: i64 = 20261114090500;
+
+    fn named_text(text: &str, shorter: &str) -> MarkContent {
+        MarkContent::Text { text: text.into(), shorter: Some(shorter.into()), sign: SHORT_TEXT.into(), named: true }
+    }
+
+    #[test]
+    fn a_text_is_drawn_whole_then_two_characters_where_it_has_no_room() {
+        let text = |t: &str| content(&KeyShortcut::Text { text: t.into(), variables: false }, &|| now_of(NOW));
+        assert_eq!(text("我的邮箱是"), named_text("我的邮箱是", "我的…"));
+        assert_eq!(text("你好"), named_text("你好", "你…"));
+        // whitespace alone stays its signs
+        assert_eq!(text("\n"), MarkContent::text("↵", None, None));
+    }
+
+    #[test]
+    fn a_label_of_variables_is_drawn_filled_in_where_ticked() {
+        let slot = SwipeSlot::text("早上好".into(), true, Some("${fullhour}:$minute".into()));
+        assert!(matches!(slot, SwipeSlot::Text { variables: true, .. }));
+        assert!(matches!(
+            SwipeSlot::text("早上好".into(), true, Some("早".into())),
+            SwipeSlot::Text { variables: false, .. }
+        ));
+        assert_eq!(of(&slot, &OMap::new(), &|| now_of(NOW)), named_text("09:05", "09…"));
+        let unticked = SwipeSlot::text("早上好".into(), false, Some("$minute".into()));
+        let MarkContent::Text { text, .. } = of(&unticked, &OMap::new(), &|| now_of(NOW)) else { panic!() };
+        assert_eq!(text, "$minute");
+    }
 }

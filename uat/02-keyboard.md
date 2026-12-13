@@ -1091,3 +1091,9 @@
 - **操作**：在空框里打 nihao，按空格上屏「你好」，马上再按一下空格；再快速连按两下空格；再按一下空格、停一秒再按一下；把设置改回「关」，快速连按两下空格；切到英文，快速连按两下空格。
 - **预期**：第一次框里是「你好。」（接在候选后面）；连按两下是「。」（第一下的空格换成句号）；中间停了一秒的是两个空格；设置关时是两个空格；英文是英文自己的连按两下打出句号（「. 」），不管这一项。鸿蒙版、iPhone 版一样（设置在各自的通用输入里）。
 - **JVM**：`DoubleSpaceUatTest.aQuickSecondSpaceTypesTheChosenMarkInPlaceOfTheFirst`、`DoubleSpaceUatTest.offOrSlowTwoSpacesStayTwoSpaces`；设备上冒烟一遍。
+
+### KB-372 [P1] 键上滑的文字整段画出，「显示为」也换变量
+- **前提**：B0，全键盘；**按键 → 按键字符和快捷键** 里把 q 的下滑设成文字「你好」，j 的下滑设成文字「现在怎么样了」，k 的下滑设成文字「早上好」、勾 **使用变量**、**显示为** 写 `${fullhour}:${minute}`。
+- **操作**：回到键盘看 q、j、k 的键角；在 k 上下滑；把键盘高度改成紧凑再看 j。
+- **预期**：q 上画「你好」整个两个字（以前也是两个字）；j 上整段画出「现在怎么样了」，放不下时先压窄，压到不到 65% 才画「现在…」（窄屏、紧凑时）；k 上画现在的时间（如「09:05」），过一分钟跟着变，滑出打出「早上好」；按键字符和快捷键页 k 的卡片收起时写「文字：早上好（显示为「${fullhour}:${minute}」）」。鸿蒙版、iPhone 版的键角一样（同一套画法）。
+- **JVM**：`SwipeSlotVariablesTest.aLabelOfVariablesIsDrawnFilledIn`、`SwipeSlotVariablesTest.typedAndDrawnFilledIn`；Rust `slot_marks::tests`；设备上截图看一遍。
