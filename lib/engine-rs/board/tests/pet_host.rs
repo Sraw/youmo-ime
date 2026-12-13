@@ -234,6 +234,8 @@ fn a_layouts_actions_as_the_app_makes_their_keys() {
     assert_eq!(of("sym:KP_Add"), Some(Some(Trigger::Typing)));
     assert_eq!(of("sym:7"), Some(Some(Trigger::Typing)));
     assert_eq!(of("sym:Escape"), Some(Some(Trigger::Typing)));
+    // 九键's 重输
+    assert_eq!(of("sym:Clear"), Some(Some(Trigger::Typing)));
     // the app has no key for these
     assert_eq!(of("sym:KP_Enter"), Some(None));
     assert_eq!(of("sym:e"), Some(None));

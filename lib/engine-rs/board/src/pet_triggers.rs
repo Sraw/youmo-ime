@@ -55,8 +55,9 @@ pub fn of(key: PetKey) -> Option<Trigger> {
 }
 
 // the `sym:` names the app sends (SceneKeyDef's SYMS) other than ⌫, space and ⏎
-const TYPED_SYMS: [&str; 18] = [
+const TYPED_SYMS: [&str; 19] = [
     "Escape",
+    "Clear",
     "KP_Add",
     "KP_Subtract",
     "KP_Multiply",

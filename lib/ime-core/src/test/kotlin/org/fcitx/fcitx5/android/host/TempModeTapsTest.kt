@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.host
 import org.fcitx.fcitx5.android.engine.pinyin.g14Code
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -71,5 +72,30 @@ class TempModeTapsTest {
         send(Keyboard.letterKey('b', again = false))
         send(Keyboard.tapKey(g14Code('g'), 0.9f))
         assertEquals("xh", rig.preedit)
+    }
+
+    @Test
+    fun retypeClearsQuickInputAndLeavesIt() {
+        rig.press(TempKeys.GRAVE, KeyStates.SUPER)
+        rig.type("g")
+        // the nine keys' 重输 is the virtual Clear: as text U+000B, which quick input must not take
+        rig.press(KeySyms.CLEAR)
+        assertEquals("", rig.preedit)
+        assertFalse(rig.quickPhrase.isActive(rig.ic))
+        rig.press(KeySyms.RETURN)
+        assertEquals(emptyList<String>(), rig.commits())
+    }
+
+    @Test
+    fun retypeClearsUnicodeAndLeavesIt() {
+        for (states in listOf(KeyStates.CTRL or KeyStates.SHIFT, KeyStates.CTRL_ALT_SHIFT)) {
+            val r = TempModeRig(QuickPhraseTable.load(emptyList()), { UnicodeInputTest::class.java.getResourceAsStream("/pkgdata/unicode/charselectdata")!!.readBytes() })
+            r.press('u'.code, states)
+            r.type("a")
+            r.press(KeySyms.CLEAR)
+            assertEquals("", r.preedit)
+            assertFalse(r.unicode.isActive(r.ic))
+            assertEquals(emptyList<String>(), r.commits())
+        }
     }
 }
