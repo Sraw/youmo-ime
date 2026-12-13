@@ -362,6 +362,11 @@ impl KeyTouches {
         lock(&self.0).touches.typed(composing, at);
     }
 
+    /// Another field: nothing typed, no grace.
+    pub fn reset_typing(&self) {
+        lock(&self.0).touches.reset_typing();
+    }
+
     /// [fingers]: every one down now, this too.
     pub fn down(&self, id: i32, x: f32, y: f32, fingers: Vec<i32>, time: i64, now: i64) -> i64 {
         lock(&self.0).told(now, |t, live| t.down(id, x, y, time, &fingers, live))

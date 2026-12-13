@@ -2026,6 +2026,8 @@ struct KeyboardPage {
       const keys = this.scene.keys;
       this.fingers?.keys(keys, keys.map((k: KeyNode) => this.touchKeyOf(k)));
     }
+    // another field: nothing typed there, no grace from this one
+    this.touches?.resetTyping();
     // here, not in Toolbar: it is not there while the bar shows words
     this.barState.fold.fieldStarted();
     this.barState.fold.dropSum();
@@ -2071,7 +2073,7 @@ struct KeyboardPage {
   // what the scene drew is as typing was then: 分词 in Shift's place (the nine keys' 1) and Return's face follow it
   @Monitor('shown.preedit')
   preeditChanged(): void {
-    this.touches?.typed(this.shown.preedit.length > 0, nowMs());
+    this.touches?.typed(Typing.composing(), nowMs());
     if ((this.shown.preedit.length > 0) !== this.builtComposing) {
       if (this.builtComposing) {
         this.letterKeys.ended();

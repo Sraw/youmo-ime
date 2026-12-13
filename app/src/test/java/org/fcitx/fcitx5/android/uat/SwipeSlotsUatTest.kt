@@ -219,6 +219,21 @@ class SwipeSlotsUatTest {
     }
 
     @Test
+    @Uat("KB-352")
+    fun inEnglishATappedLetterLeavesTheEditingSwipesBe() {
+        // the fake host reports nothing, as English typed as is does not
+        val h = KeyboardHarness(TestThemes.PixelLight, im = KeyboardHarness.ENGLISH).also { made = it }.start()
+        h.emit(HostEvent.InputMethodChanged(KeyboardHarness.ENGLISH))
+        h.field.setText("hello")
+        h.field.setSelection(5)
+        h.idle()
+        h.tap(h.key("h"))
+        h.idle()
+        h.swipeDown("a")
+        assertEquals("全选 straight after h", 0 to h.field.length(), h.selection())
+    }
+
+    @Test
     @Uat("ST-98")
     fun flippedTheSwipesSwapAndTheMarksStay() {
         val k = AppPrefs.getInstance().keyboard

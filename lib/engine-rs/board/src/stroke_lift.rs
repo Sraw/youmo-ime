@@ -29,9 +29,9 @@ impl StrokeLift {
 
     pub fn keys(self) -> f32 {
         match self {
-            Self::High => 0.75,
-            Self::Medium => 1.0,
-            Self::Low => 1.5,
+            Self::High => 0.4,
+            Self::Medium => 0.48,
+            Self::Low => 0.56,
         }
     }
 
@@ -47,12 +47,13 @@ mod tests {
 
     #[test]
     fn in_key_heights_within_bounds() {
-        // a 50dp key at density 2
-        assert_eq!(StrokeLift::High.px(100.0, 2.0), 75.0);
-        assert_eq!(StrokeLift::Medium.px(100.0, 2.0), 100.0);
-        assert_eq!(StrokeLift::Low.px(100.0, 2.0), 128.0);
-        // a floating keyboard's 18dp key
-        assert_eq!(StrokeLift::High.px(36.0, 2.0), 32.0);
+        // a 50dp key at density 2: 0.7's 20, 24 and 28 dp
+        assert_eq!(StrokeLift::High.px(100.0, 2.0), 40.0);
+        assert_eq!(StrokeLift::Medium.px(100.0, 2.0), 48.0);
+        assert_eq!(StrokeLift::Low.px(100.0, 2.0), 56.0);
+        // a floating keyboard's 30dp key, a keyboard made 140dp a row
+        assert_eq!(StrokeLift::High.px(60.0, 2.0), 32.0);
+        assert_eq!(StrokeLift::Low.px(280.0, 2.0), 128.0);
         assert_eq!(StrokeLift::of("Low"), StrokeLift::Low);
         assert_eq!(StrokeLift::of("24"), StrokeLift::Medium);
     }

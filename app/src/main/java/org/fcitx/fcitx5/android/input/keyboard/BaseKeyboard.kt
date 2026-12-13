@@ -196,7 +196,7 @@ abstract class BaseKeyboard(
 
     val backspaceOnTop: Boolean get() = canvas?.shownScene?.backspaceOnTop == true
 
-    fun drawsStrokes() = StrokeDraws.keys(keyDrawing.getValue() == KeyDrawing.StrokeFilter, inPasswordField, address != AddressKeys.NONE, true, tempMode, keysIm, strokesDrawn) && typingTouches.now().second
+    fun drawsStrokes() = typingTouches.draws(keyDrawing.getValue() == KeyDrawing.StrokeFilter, inPasswordField, address != AddressKeys.NONE, tempMode, keysIm, strokesDrawn)
 
     internal val keyInkForTest: KeyInk? get() = keyInk
 

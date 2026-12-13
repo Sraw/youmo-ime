@@ -756,8 +756,9 @@ else strokes if they were, else off (both on, which only a backup or a hand edit
 the two old keys dropped. The page's row is an `AppChoice` whose summary is the choice alone.
 `GlideInput` decides at the finger's down (`strokes`): the switch, a word field, pinyin typed (the board crate's `TypingClock`,
 `RustTypingClock`, one per `KeyboardWindow`, told each preedit report in uptime ms (`typed`, not in a temporary mode: its panel alone
-has an aux line above), a letter tapped before its report (`letter`, from `BaseKeyboard.onAction`), reset at a new field; `strokes_ok`) and a keyboard whose input method filters (`BaseKeyboard.drawsStrokes`:
-`StrokeDraws.keys` with `InputMethodCatalog.filtersByStrokes` of `keysIm`, the one shown, and `strokesDrawn`, on `TextKeyboard`, `T9Keyboard` and
+has an aux line above) and after every key the host took (`KeyboardWindow.hostTook`, posted by `CommonKeyActionListener`: English typed as is
+reports nothing else), a letter tapped before its report (`letter`, from `BaseKeyboard.onAction`; 500ms at most), reset at a new field; `strokes_ok`) and a keyboard whose input method filters (`BaseKeyboard.drawsStrokes`:
+the board crate's `Draws::keys` through `RustTypingClock.draws` (ime-core's `StrokeDraws.keys` only the tests' oracle), with `keysIm`, the one shown, and `strokesDrawn`, on `TextKeyboard`, `T9Keyboard` and
 `GroupedKeyboard`, the 14 and 18 keys, which have no glide). `GlideGesture` starts it far sooner than
 a glide (`strokeDistance`, 12dp in any direction, `GlideInput.STROKE_START_DP`, before the long press): a
 竖 from the bottom row or a short 点 must be one before the key's swipe (36dp) is, so while pinyin
@@ -766,7 +767,7 @@ text, `key_swipe::has_down_command`, asked through `GlideInput.keyOnly`), except
 (`KeySwipe.ownWays` of `SwipeSlotsCache.current` and the ways on, asked at the down through `GlideInput.ownWays`; not 长按首选,
 empty or a preset; while guarded, below, not a slot that edits), where a start nearer up or down than across (`KeySwipe.Ways.along`) leaves the touch to the key
 (`GlideTouch.move` returns `KEYS`, never `CANCEL_KEYS`) and its swipe runs at 36dp. At the lift `GlideTouch` (`liftDistance`) looks at the farthest the finger went from its down:
-short of 笔画筛选灵敏度 (`AppPrefs.keyboard.strokeLift`, the board crate's `StrokeLift` 高 0.75 / 中 1 / 低 1.5 of the pressed key's
+short of 笔画筛选灵敏度 (`AppPrefs.keyboard.strokeLift`, the board crate's `StrokeLift` 高 0.4 / 中 0.48 / 低 0.56 of the pressed key's
 height clamped to 16–64dp, read at each down; design 073-stroke-swipe §5) it is `Route.TAP_KEY` and `GlideInput.tapKey` taps the key under the down point
 (the `tapKey` lambda `BaseKeyboard` hands `GlideInput`: `SceneTouch.find`, then `SceneKey.tap`), off its edge or not; the trail is drawn only past it (`GlideTouch.shown`).
 A stroke past it but quick and short (`GlideTouch.quick`: under 200ms from its

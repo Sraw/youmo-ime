@@ -111,7 +111,7 @@ class StrokeUatTest {
         harness(KeyboardHarness.PINYIN)
         val q = tapped { h.key("q") }
         val kh = high(h.key("q"))
-        for ((dx, dy) in listOf(0.3f to 0f, 0f to 0.3f, -0.22f to 0.22f, 0f to -0.95f, 0.95f to 0f)) {
+        for ((dx, dy) in listOf(0.3f to 0f, 0f to 0.3f, -0.22f to 0.22f, 0f to -0.45f, 0.45f to 0f)) {
             typed("hao")
             h.api.calls.clear()
             drawDp(h.key("q"), dx * kh, dy * kh)
@@ -120,7 +120,7 @@ class StrokeUatTest {
         typed("hao")
         h.api.calls.clear()
         val k = h.key("q")
-        h.touch(k, h.at(k), h.at(k, 0.3f * kh, 0f, 16), h.at(k, 1.2f * kh, 0f, 16), h.at(k, 0.1f * kh, 0f, 16))
+        h.touch(k, h.at(k), h.at(k, 0.3f * kh, 0f, 16), h.at(k, 0.6f * kh, 0f, 16), h.at(k, 0.1f * kh, 0f, 16))
         // quick and short: read once no letter came down after it
         h.advance(200)
         assertEquals(downs().toString(), 1, strokesSent().size)
@@ -128,12 +128,12 @@ class StrokeUatTest {
         typed("hao")
         val f = h.finger(k, h.at(k))
         h.after(16)
-        f.move(h.at(k, 0.6f * kh, 0f))
+        f.move(h.at(k, 0.3f * kh, 0f))
         assertFalse(board().glideForTest!!.trailShown)
         h.after(16)
-        f.move(h.at(k, 1.1f * kh, 0f))
+        f.move(h.at(k, 0.55f * kh, 0f))
         assertTrue(board().glideForTest!!.trailShown)
-        f.up(h.at(k, 1.1f * kh, 0f))
+        f.up(h.at(k, 0.55f * kh, 0f))
         close()
         harness(KeyboardHarness.PINYIN, keyboards = KeyboardHarness.NINE_KEYS)
         val two = tapped { h.nineKey("2") }
@@ -237,8 +237,8 @@ class StrokeUatTest {
             harness(KeyboardHarness.PINYIN, keyboards = if (nine) KeyboardHarness.NINE_KEYS else null)
             val key = { if (nine) h.nineKey("5") else h.key("g") }
             val tap = tapped(key)
-            // past 高's 0.75 of the key's height, short of 低's 1.5 (held to 64dp)
-            val across = 0.9f * high(key())
+            // past 高's 0.4 of the key's height, short of 低's 0.56
+            val across = 0.48f * high(key())
             prefs.set(lift, StrokeLift.High)
             typed("hao")
             h.api.calls.clear()
@@ -260,12 +260,12 @@ class StrokeUatTest {
     @Test
     @Uat("T9-101")
     fun aFastTapOnTheNineKeysDriftingTowardTheNextKeyIsStillATap() {
-        tallKeys()
+        prefs.set(AppPrefs.getInstance().keyboard.strokeLift, StrokeLift.Low)
         harness(KeyboardHarness.PINYIN, keyboards = KeyboardHarness.NINE_KEYS)
         val two = tapped { h.nineKey("2") }
         val eight = tapped { h.nineKey("8") }
-        val drift = 0.68f * high(h.nineKey("2"))
-        assertTrue("$drift", drift > 64f)
+        // past 低's 0.56 of the key's height, short of a quick stroke's 0.75
+        val drift = 0.6f * high(h.nineKey("2"))
         for (gap in listOf(10L, 40L, 120L)) {
             typed("hao")
             h.api.calls.clear()
@@ -312,21 +312,14 @@ class StrokeUatTest {
         assertEquals(two + eight + two + eight, downs())
     }
 
-    // quick and short is under 0.75 of a key's height, which a stroke passes at any sensitivity but where it is held to
-    // 64dp: keys taller than 85dp at 高
-    private fun tallKeys() {
-        prefs.set(AppPrefs.getInstance().keyboard.strokeLift, StrokeLift.High)
-        prefs.set(AppPrefs.getInstance().keyboard.keyboardHeightPercent, 60)
-    }
-
     // GlideInput's own timer, a main-thread Handler: the held stroke goes at the end of its wait, not before; the keys
     // put away or another field started drop it with its timer
     @Test
     @Uat("T9-101")
     fun aHeldStrokeIsSentByItsTimerAndDroppedWhenTheFieldEnds() {
-        tallKeys()
+        prefs.set(AppPrefs.getInstance().keyboard.strokeLift, StrokeLift.Low)
         harness(KeyboardHarness.PINYIN, keyboards = KeyboardHarness.NINE_KEYS)
-        val drift = 0.68f * high(h.nineKey("2"))
+        val drift = 0.6f * high(h.nineKey("2"))
         typed("hao")
         h.api.calls.clear()
         drawDp(h.nineKey("2"), 0f, drift, steps = 6, ms = 16)
@@ -407,8 +400,8 @@ class StrokeUatTest {
             listOf(
                 // each quick and short, the next down 120ms after the last lift: a stroke too, so each is; the last read
                 // after its wait
-                Row("short, from any row: 竖 from the bottom row a key's height down, a short 点, a 横 as far across", "snh") {
-                    val kh = 1.15f * high(h.key("x"))
+                Row("short, from any row: 竖 from the bottom row half a key's height down, a short 点, a 横 as far across", "snh") {
+                    val kh = 0.55f * high(h.key("x"))
                     drawDp(h.key("x"), 0f, kh)
                     h.advance(120)
                     drawDp(h.key("e"), 0.75f * kh, 0.75f * kh)

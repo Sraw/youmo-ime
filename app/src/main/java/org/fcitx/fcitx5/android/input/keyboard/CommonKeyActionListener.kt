@@ -264,6 +264,12 @@ class CommonKeyActionListener :
     // a terminal's space is its key, taken as it is
     private fun rawKeys() = service.currentInputEditorInfo?.toEditorTraits()?.isRawKeyInput == true
 
+    // after the key's own job on the host's thread: a key typed as is (English) or committed straight reports nothing
+    private fun tellTyped() = service.postFcitxJob {
+        val typing = composingCached && inputPanelCached.auxUp.isEmpty()
+        ContextCompat.getMainExecutor(context).execute { (windowManager.getEssentialWindow(KeyboardWindow) as KeyboardWindow).hostTook(typing) }
+    }
+
     var pet: ((KeyAction) -> Unit)? = null
     val listener: KeyActionListener by lazy {
         KeyActionListener { action, source ->
@@ -404,6 +410,7 @@ class CommonKeyActionListener :
                 }
                 else -> {}
             }
+            if (action is HostKeyAction || action is SymAction || action is CommitAction) tellTyped()
         }
     }
 }

@@ -1024,9 +1024,9 @@
     <string name="stroke_filter">Stroke filter</string>
     <string name="stroke_lift">Stroke filter sensitivity</string>
     <string name="stroke_lift_summary">How far a finger goes before it is a stroke, not a tap of the key, in heights of the key pressed. High: short strokes are read; low: a tap that slides is still a tap. Glide typing does not use it</string>
-    <string name="stroke_lift_high">High (0.75 key height)</string>
-    <string name="stroke_lift_medium">Medium (1 key height)</string>
-    <string name="stroke_lift_low">Low (1.5 key heights)</string>
+    <string name="stroke_lift_high">High (0.4 key height)</string>
+    <string name="stroke_lift_medium">Medium (0.48 key height)</string>
+    <string name="stroke_lift_low">Low (0.56 key height)</string>
     <string name="stroke_plain_keys">Strokes only from keys without a swipe-down command</string>
     <string name="stroke_plain_keys_summary">On: keys with a swipe-down command (a, c, x, v, z, y and the like) draw no strokes and keep their command; strokes start on the other keys</string>
     <string name="stroke_plain_keys_note">This key can no longer start a stroke</string>
