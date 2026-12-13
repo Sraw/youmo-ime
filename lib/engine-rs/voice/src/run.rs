@@ -361,6 +361,7 @@ pub struct VoiceRun {
     give_up_at: Option<i64>,
     // the `voice talk:` line written: a talk ended before its text came writes one as closed or failed
     talk_logged: bool,
+    put_any: bool,
 }
 
 impl VoiceRun {
@@ -410,6 +411,7 @@ impl VoiceRun {
             gave_up: false,
             give_up_at: None,
             talk_logged: false,
+            put_any: false,
             config,
         }
     }
@@ -422,6 +424,12 @@ impl VoiceRun {
     /// For the app to keep once the talk is over: the phone's speed as the enhanced voice learnt it.
     pub fn calibration_after(&self) -> Option<CalibrationState> {
         self.models.as_ref()?.fun.as_ref().map(FunTalk::calibration_after)
+    }
+
+    /// What leaving the field now would type, none once over; asks nothing of the language, so the platform can keep it
+    /// to type itself when the run is too busy to be told.
+    pub fn leaving_text(&self) -> Option<Text> {
+        if self.over { None } else { self.typed(self.talk.rest_now()) }
     }
 
     pub fn push(&mut self, event: VoiceEvent) -> Vec<VoiceOp> {
@@ -1035,7 +1043,7 @@ impl VoiceRun {
     }
 
     fn type_now(&mut self) {
-        if let Some(t) = self.typed(self.talk.rest_now()) {
+        if let Some(t) = self.leaving_text() {
             self.put(t);
         }
         self.end(None);
@@ -1056,6 +1064,7 @@ impl VoiceRun {
 
     fn put(&mut self, text: Text) {
         self.composing = false;
+        self.put_any = true;
         self.op(VoiceOp::Commit(text));
     }
 
@@ -1084,7 +1093,8 @@ impl VoiceRun {
                 message,
                 Some(Message::NoModel | Message::NoMicrophone | Message::RecognitionFailed | Message::FunUnavailable)
             );
-            let line = self.talk_line(if failed { "failed" } else { "closed" }, false);
+            let typed = self.put_any || self.talk.typed_any;
+            let line = self.talk_line(if failed { "failed" } else { "closed" }, typed);
             self.op(VoiceOp::Log(line));
         }
         // what composed goes, in the field it composed in only

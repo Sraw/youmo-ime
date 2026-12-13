@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! The talk's smaller rules, as the Kotlin tests hold them: VoiceHoldTest, VoiceCommitTest, VoiceStartTest,
-//! VoiceTalkLineTest (ime-core), FunBlockingTest and FunHintsTest (app).
+//! VoiceTalkLineTest (ime-core), FunHintsTest (app); the enhanced voice's blocking (FunBlocking) is held here alone.
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};

@@ -56,6 +56,14 @@ class FakeRecognizer : VoiceModels {
     /** a recognizer that never comes back, even cut: the session's 15 s give-up ends it */
     var stuck = false
 
+    /** the enhanced voice's call still running as the native one does when aborted: answered only by [answerHeld] */
+    var slowFun = false
+    var aborts = 0
+    val funHeld get() = heldCall != null
+
+    /** "funText" and "close" as they came: the models let go under a running Fun call crash */
+    val order = mutableListOf<String>()
+
     /** the tagger failing once the talk is stopped: what is typed is the raw text */
     var finishRaw = false
 
@@ -177,15 +185,15 @@ class FakeRecognizer : VoiceModels {
     /** The phone hot: the enhanced voice part by part from here, which it says. */
     fun hot() = sink.heat(RsTier.PART_BY_PART)
 
-    /** A segment closed as [raw] (the enhanced voice: a block, its pause after it). */
-    fun heard(raw: String) {
+    /** A segment closed as [raw], [also] below it in the n-best (the enhanced voice: a block, its pause after it). */
+    fun heard(raw: String, also: List<String> = emptyList()) {
         if (enhanced) {
             funText += raw
             sound(loud = true, blocks = SPEECH_BLOCKS)
             sound(loud = false, blocks = PAUSE_BLOCKS)
         } else {
             partial = ""
-            decoded += RsVoiceEvent.Endpoint(RsSegment(raw, null), RsHeard(listOf(raw), listOf(0f), raw))
+            decoded += RsVoiceEvent.Endpoint(RsSegment(raw, null), RsHeard(listOf(raw) + also, List(also.size + 1) { 0f }, raw))
             sound(loud = true)
         }
     }
@@ -281,7 +289,7 @@ class FakeRecognizer : VoiceModels {
     }
 
     override fun decodeFun(call: RsFunCall, sink: VoiceSink) {
-        if (stuck) {
+        if (stuck || slowFun) {
             heldCall = call to sink
             return
         }
@@ -292,18 +300,23 @@ class FakeRecognizer : VoiceModels {
         val final = call.kind !is RsFunCallKind.Tick || (call.kind as RsFunCallKind.Tick).isFinal
         val text = funText
         if (final) funText = ""
+        order += "funText"
         sink.funText(RsFunResult(text, FUN_MS, false), false)
     }
 
     override fun abortFun() {
+        aborts++
+        if (slowFun) return
         heldCall?.let { (_, sink) ->
             heldCall = null
+            order += "funText"
             sink.funText(null, false)
         }
     }
 
     override fun close(calibration: RsCalibration?) {
         closes++
+        order += "close"
         closed = true
         micOpen = false
     }

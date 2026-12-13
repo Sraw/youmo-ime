@@ -425,6 +425,15 @@ impl RsVoiceRun {
             samples: c.samples,
         })
     }
+
+    /// What leaving the field now would type, none once over or broken; asks nothing of the language.
+    pub fn leaving_text(&self) -> Option<Utf16> {
+        if self.broken.load(Ordering::Relaxed) {
+            return None;
+        }
+        // a panic here leaves nothing to type; the poisoned lock has the next push say so
+        catch_unwind(AssertUnwindSafe(|| self.run.lock().ok()?.leaving_text().map(Utf16))).ok().flatten()
+    }
 }
 
 /// The characters the recognizer writes as tokens of their own: the held ones are kept from its search.

@@ -257,9 +257,10 @@ object VoiceEngine {
 
     // each a token of its own (tokens.txt), read once from the voice pack; again for a pack put in since
     @Volatile private var tokenChars: Pair<Long, List<String>>? = null
+    private val hanChars by lazy { RustVoiceRun.recognizerChars(true, "") }
 
     // Fun-ASR may write any character, with no search to hold one back from: the held ones are written another way after
-    private fun recognizerChars(): List<String> = if (engine() == FUN) RustVoiceRun.recognizerChars(true, "") else try {
+    private fun recognizerChars(): List<String> = if (engine() == FUN) hanChars else try {
         val file = File(path("tokens.txt"))
         val stamp = file.lastModified()
         tokenChars?.takeIf { it.first == stamp }?.second ?: RustVoiceRun.recognizerChars(false, file.readText()).also { tokenChars = stamp to it }

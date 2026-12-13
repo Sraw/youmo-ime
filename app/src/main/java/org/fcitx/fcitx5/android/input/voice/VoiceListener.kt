@@ -10,7 +10,6 @@ import android.os.SystemClock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
-import org.fcitx.fcitx5.android.engine.rs.EngineException
 import org.fcitx.fcitx5.android.engine.rs.RsFailure
 import org.fcitx.fcitx5.android.engine.rs.RsFunResult
 import org.fcitx.fcitx5.android.engine.rs.RsHint
@@ -58,6 +57,9 @@ class VoiceListener(
     private val pushLock = ReentrantLock()
     private val uiLock = Any()
     private val ui = ArrayDeque<RsVoiceOp>()
+
+    // under [uiLock] with [ui]: what leaving would type after the ops in it, for a leave that cannot wait for the run
+    private var leaving: String? = null
     private val tasks = ConcurrentLinkedQueue<() -> Unit>()
     private val draining = AtomicBoolean()
 
@@ -65,6 +67,9 @@ class VoiceListener(
     private var closed = false
     private var stopped = false
     private var funCalls = 0
+
+    // under [pushLock]: a panicked run answers each push alike till closed, said once
+    private var panicked = false
 
     private val stats = Stats()
 
@@ -79,19 +84,21 @@ class VoiceListener(
 
     /**
      * The field is being left, its connection about to go: the run told now, on this thread, and what it answers
-     * (with what was answered before it and not yet shown) handed back to do at once. Null when a push under way
-     * held the run too long (asking the engine): it is told as any event then.
+     * (with what was answered before it and not yet shown) handed back to do at once. When a push under way holds the
+     * run too long (asking the engine), what was answered so far is handed back with a Commit of what leaving would
+     * have typed after it; the run is told later, and what it answers then comes after the talk ended.
      */
-    fun leave(): List<RsVoiceOp>? {
+    fun leave(): List<RsVoiceOp> {
         if (!pushLock.tryLock(LEAVE_WAIT_MS, TimeUnit.MILLISECONDS)) {
             Timber.w("voice leave: the run busy, told later")
+            val (before, kept) = synchronized(uiLock) { (ui.toList() to leaving).also { ui.clear() } }
             push(RsVoiceEvent.Leaving)
-            return null
+            return before + listOfNotNull(kept?.let { RsVoiceOp.Commit(it) })
         }
         try {
             val before = synchronized(uiLock) { ui.toList().also { ui.clear() } }
             if (closed) return before
-            val ops = pushed(RsVoiceEvent.Leaving) ?: return before
+            val ops = pushed(RsVoiceEvent.Leaving)
             serial { for (op in ops) runOp(op, ArrayDeque()) }
             return before + ops.filter(::forMain)
         } finally {
@@ -137,19 +144,27 @@ class VoiceListener(
         if (draining.compareAndSet(false, true)) thread.execute(::drain)
     }
 
+    @Suppress("TooGenericExceptionCaught")
     private fun drain() {
-        while (true) {
-            val task = tasks.poll() ?: break
-            try {
-                task()
-            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                // the executor's own bug: the talk ends saying so, not the keyboard
-                Timber.w(e, "voice")
-                pushNow(RsVoiceEvent.Failed(RsFailure.RECOGNITION))
+        try {
+            while (true) {
+                val task = tasks.poll() ?: break
+                try {
+                    task()
+                } catch (e: Exception) {
+                    // the executor's own bug: the talk ends saying so, not the keyboard
+                    Timber.w(e, "voice")
+                    try {
+                        pushNow(RsVoiceEvent.Failed(RsFailure.RECOGNITION))
+                    } catch (again: Exception) {
+                        Timber.w(again, "voice")
+                    }
+                }
             }
+        } finally {
+            draining.set(false)
+            if (tasks.isNotEmpty()) schedule()
         }
-        draining.set(false)
-        if (tasks.isNotEmpty()) schedule()
     }
 
     // as the reference executor (youmo-voice's tests/run.rs): every op of a push done, then the events they made, in order
@@ -161,24 +176,39 @@ class VoiceListener(
         }
     }
 
-    // under [pushLock]; null once the run panicked, told as recognizing's failure
-    private fun pushed(event: RsVoiceEvent): List<RsVoiceOp>? {
+    // under [pushLock]; a run that throws (its panic, the door's or the bindings' own error) is recognizing's failure
+    private fun pushed(event: RsVoiceEvent): List<RsVoiceOp> {
         stats.event(event, clock())
         val at = System.nanoTime()
         val ops = try {
             stats.closing = event is RsVoiceEvent.Endpoint || event is RsVoiceEvent.Final
             run.push(event)
-        } catch (e: EngineException) {
-            Timber.w(e, "voice run")
-            listOf(RsVoiceOp.StopMic, RsVoiceOp.Stop(RsMessage.RecognitionFailed))
+        } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
+            if (!panicked) Timber.w(e, "voice run")
+            panicked = true
+            // what was heard typed as leaving would have, not erased with what composed
+            val kept = synchronized(uiLock) { leaving.also { leaving = null } }
+            listOfNotNull(RsVoiceOp.StopMic, kept?.let { RsVoiceOp.Commit(it) }, RsVoiceOp.Stop(RsMessage.RecognitionFailed))
         }
         stats.pushed(event, System.nanoTime() - at)
         val shown = ops.filter(::forMain)
         if (shown.isNotEmpty()) {
-            synchronized(uiLock) { ui.addAll(shown) }
+            // only a push answering for the main thread changes what leaving would type
+            val after = if (panicked) null else leavingNow()
+            synchronized(uiLock) {
+                ui.addAll(shown)
+                leaving = after
+            }
             main.post(showUi)
         }
         return ops
+    }
+
+    private fun leavingNow(): String? = try {
+        run.leavingText()
+    } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
+        Timber.w(e, "voice leaving text")
+        null
     }
 
     private val showUi = Runnable {
@@ -270,15 +300,20 @@ class VoiceListener(
         if (timed) Timber.d(stats.pushLine())
         val calibration = try {
             run.calibrationAfter()
-        } catch (e: EngineException) {
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             Timber.w(e, "voice calibration")
             null
         }
-        models.close(calibration)
-        run.close()
+        try {
+            models.close(calibration)
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            Timber.w(e, "voice models close")
+        } finally {
+            run.close()
+        }
     }
 
-    /** The talk's numbers for the log; [thread]'s but [startedAt]. */
+    /** The talk's numbers for the log; [thread]'s but [startedAt], and what [pushed] writes, which [leave] may on the main thread under [pushLock]. */
     private inner class Stats {
         @Volatile
         var startedAt = 0L
@@ -334,7 +369,7 @@ class VoiceListener(
         fun pushLine(): String {
             val kept = hot.copyOf(minOf(hots, HOT_KEPT)).also { it.sort() }
             fun at(q: Double) = if (kept.isEmpty()) 0L else kept[((kept.size - 1) * q).toInt()] / NS_PER_US
-            return "voice push: n=$hots medianUs=${at(MEDIAN)} p99Us=${at(P99)} maxUs=${hotMost / NS_PER_US}"
+            return "voice push: n=$hots kept=${kept.size} medianUs=${at(MEDIAN)} p99Us=${at(P99)} maxUs=${hotMost / NS_PER_US}"
         }
 
         // null for a talk that ended before its text came: a closed or failed talk's timing is no one's question
@@ -365,8 +400,8 @@ class VoiceListener(
 
     companion object {
         /**
-         * Every talk's pushes and its base models, one at a time: the last talk's tail still decoding does not
-         * overlap the next one's stream. The enhanced voice's calls run on FunEngine.thread.
+         * Every talk's pushes and its base models' decoding, one at a time: the last talk's tail still decoding does not
+         * overlap the next one's feeding. The enhanced voice's calls run on FunEngine.thread.
          */
         val THREAD: Executor = Executors.newSingleThreadExecutor { Thread(it, "voice-run").apply { isDaemon = true } }
 

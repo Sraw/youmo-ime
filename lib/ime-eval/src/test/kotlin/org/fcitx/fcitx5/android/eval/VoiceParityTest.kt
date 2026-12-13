@@ -373,7 +373,7 @@ class VoiceParityTest : KeyParity(73, "voice") {
         override fun firstTime(result: R) = result.first
     }
 
-    // likelier the fewer code units mod 97 a text sums to; 再见 likeliest, as FunBlockingTest's
+    // likelier the fewer code units mod 97 a text sums to; 再见 likeliest, as in engine-rs's voice/tests/rules.rs
     private object Fake : VoiceChoice.Language {
         override suspend fun boundaries(texts: List<String>) = texts.associateWith { t -> (2..t.length step 2).toList().toIntArray() }
         override suspend fun logProbs(texts: List<String>) = FloatArray(texts.size) { i ->

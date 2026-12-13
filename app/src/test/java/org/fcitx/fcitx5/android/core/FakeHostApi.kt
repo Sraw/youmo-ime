@@ -121,12 +121,36 @@ class FakeHostApi : HostApi {
         return charCards[char]
     }
 
-    override suspend fun wordBoundaries(texts: List<String>) = texts.associateWith { IntArray(it.length + 1) { i -> i } }
+    /** If set, the voice's questions (boundaries, scores, picks) answer only once it completes; [voiceWaiting] of them now. */
+    @Volatile
+    var voiceGate: CompletableDeferred<Unit>? = null
+    val voiceWaiting = java.util.concurrent.atomic.AtomicInteger()
+
+    private suspend fun voiceGated() {
+        val gate = voiceGate ?: return
+        voiceWaiting.incrementAndGet()
+        try {
+            gate.await()
+        } finally {
+            voiceWaiting.decrementAndGet()
+        }
+    }
+
+    override suspend fun wordBoundaries(texts: List<String>): Map<String, IntArray> {
+        voiceGated()
+        return texts.associateWith { IntArray(it.length + 1) { i -> i } }
+    }
 
     // all alike: the recognizer's order kept
-    override suspend fun logProbs(texts: List<String>) = FloatArray(texts.size)
+    override suspend fun logProbs(texts: List<String>): FloatArray {
+        voiceGated()
+        return FloatArray(texts.size)
+    }
     override suspend fun voiceHomophones(words: List<UserWord>) = VoiceHomophones.NONE
-    override suspend fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>) = text
+    override suspend fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>): String {
+        voiceGated()
+        return text
+    }
     override suspend fun voiceSet(homophones: VoiceHomophones): RsVoiceSet? {
         calls += "voiceSet"
         return null
