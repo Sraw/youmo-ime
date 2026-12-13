@@ -15,12 +15,12 @@ final class KeyboardViewController: UIInputViewController {
     private(set) lazy var gestures = FieldGestures(self)
     private(set) lazy var notices = WordNotices(bar, turn: turn, before: { [weak self] in
         guard let self, self.learning else { return nil }
-        return self.textDocumentProxy.documentContextBeforeInput
+        return self.proxy.documentContextBeforeInput
     }, reply: { [weak self] r in self?.apply(r, key: nil) })
     private(set) lazy var panels = KeyboardPanels(bar, keys, turn: turn, host: .init(
         type: { [weak self] text in self?.typeText(text) }, reply: { [weak self] r in self?.apply(r, key: nil) },
         stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go }, learning: { [weak self] in self?.learning == true },
-        hide: { [weak self] in self?.dismissKeyboard() }, restart: { [weak self] in self?.turn.run { self?.startField() } },
+        hide: { [weak self] in self?.hideKeyboard() }, restart: { [weak self] in self?.turn.run { self?.startField() } },
         say: { [weak self] text, undo in self?.notices.say(text, undo: undo.map { ("撤销", "undo-act", $0) }) },
         hush: { [weak self] in self?.notices.hush() }, finish: { [weak self] in self?.finish() },
         quickInput: { [weak self] in self?.quickInput() },
@@ -35,7 +35,7 @@ final class KeyboardViewController: UIInputViewController {
     }
     private var field: Field?
     // when a change that may be an edit's told late is to be looked at again
-    private var askingAt: DispatchTime?
+    private var askingAt: Int64?
     // a change told during a write is the proxy's own guess at it
     var writing = false
     // the writes are the user's deletions, or 恢复's, which 恢复 goes on from
@@ -43,8 +43,67 @@ final class KeyboardViewController: UIInputViewController {
     private var sizing: KeyboardSizing?
     var pet: PetView?
 
+    #if DEBUG
+    private let lifeNumber = DebugLife.number()
+    private lazy var debugProxy = DebugProxy(self, news: { [weak self] in self?.newsProbe.counts ?? [] })
+
+    private func life(_ call: String) { DebugLife.note(lifeNumber, call) }
+    #endif
+
+    #if DEBUG
+    /// The harness's field and system in place of UIKit's (a controller made outside an extension has neither).
+    var testProxy: UITextDocumentProxy?
+    var testSystem: SystemCalls?
+
+    struct SystemCalls {
+        var fullAccess: () -> Bool
+        var needsSwitchKey: () -> Bool
+        var advance: () -> Void
+        var dismiss: () -> Void
+    }
+    #endif
+
+    /// The field: every read and write of it goes through here.
+    var proxy: UITextDocumentProxy {
+        #if DEBUG
+        if let testProxy { return testProxy }
+        #endif
+        return textDocumentProxy
+    }
+
+    private var fullAccess: Bool {
+        #if DEBUG
+        if let testSystem { return testSystem.fullAccess() }
+        #endif
+        return hasFullAccess
+    }
+
+    private var needsSwitchKey: Bool {
+        #if DEBUG
+        if let testSystem { return testSystem.needsSwitchKey() }
+        #endif
+        return needsInputModeSwitchKey
+    }
+
+    func nextKeyboard() {
+        #if DEBUG
+        if let testSystem { return testSystem.advance() }
+        #endif
+        advanceToNextInputMode()
+    }
+
+    func hideKeyboard() {
+        #if DEBUG
+        if let testSystem { return testSystem.dismiss() }
+        #endif
+        dismissKeyboard()
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        #if DEBUG
+        life("viewDidLoad")
+        #endif
         let rows = UIStackView()
         rows.axis = .vertical
         rows.spacing = 0
@@ -129,7 +188,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     @objc private func switchKeyboard() {
-        advanceToNextInputMode()
+        nextKeyboard()
     }
 
     /// The gate over the bar and keys, or the keys; the gate view made the first time.
@@ -154,6 +213,9 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     @objc private func hostLeaves(_ note: Notification) {
+        #if DEBUG
+        life(note.name == .NSExtensionHostDidEnterBackground ? "hostDidEnterBackground" : "hostWillResignActive")
+        #endif
         panels.hostLeaves(background: note.name == .NSExtensionHostDidEnterBackground)
         // a held Backspace would go on past the closed engine, deleting as a keyboard without one
         keys.leaves()
@@ -172,6 +234,9 @@ final class KeyboardViewController: UIInputViewController {
 
     // back from 控制中心 or an alert with the keyboard still up: viewWillAppear need not come to start the field again
     @objc private func hostBack(_ note: Notification) {
+        #if DEBUG
+        life("hostDidBecomeActive")
+        #endif
         guard fieldLeft, view.window != nil else { return }
         turn.run { [weak self] in
             guard let self, self.fieldLeft else { return }
@@ -188,9 +253,20 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        #if DEBUG
+        life("viewWillAppear")
+        debugProxy.start()
+        #endif
         turn.run { [weak self] in self?.startField() }
         pet?.shown(true)
     }
+
+    #if DEBUG
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        life("viewDidAppear")
+    }
+    #endif
 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
@@ -199,7 +275,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func showSwitchKey() {
-        var needs = needsInputModeSwitchKey
+        var needs = needsSwitchKey
         #if DEBUG
         needs = needs || Shared.settings?.bool(forKey: Shared.testSwitchKey) == true
         #endif
@@ -219,6 +295,10 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        #if DEBUG
+        life("viewWillDisappear")
+        debugProxy.stop()
+        #endif
         keys.leaves()
         pet?.shown(false)
         panels.close(leaving: true)
@@ -227,6 +307,9 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
+        #if DEBUG
+        life("viewDidDisappear")
+        #endif
         // a start would take the field from the controller showing now
         turn.drop([.upkeep, .key, .backspace])
         askingAt = nil
@@ -241,12 +324,18 @@ final class KeyboardViewController: UIInputViewController {
 
     override func textWillChange(_ textInput: UITextInput?) {
         super.textWillChange(textInput)
+        #if DEBUG
+        life("textWillChange")
+        #endif
         newsProbe.count(.will)
         turn.willChange()
     }
 
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
+        #if DEBUG
+        life("textDidChange")
+        #endif
         newsProbe.count(.did)
         turn.didChange()
         textChanged()
@@ -270,6 +359,9 @@ final class KeyboardViewController: UIInputViewController {
 
     override func selectionDidChange(_ textInput: UITextInput?) {
         super.selectionDidChange(textInput)
+        #if DEBUG
+        life("selectionDidChange")
+        #endif
         newsProbe.count(.selection)
         turn.run { [weak self] in self?.told(.selection) }
     }
@@ -280,17 +372,17 @@ final class KeyboardViewController: UIInputViewController {
     private func told(_ news: FieldNews) {
         // the session is the showing controller's
         guard !writing, Typing.shared.owned(by: self) else { return }
-        panels.fieldMoved(in: textDocumentProxy)
+        panels.fieldMoved(in: proxy)
         addresses.seen(around)
         switch fieldTold(seen: around, news: news) {
         case .own:
             quoteFell(fieldQuoteLeftOpen())
             startSentence()
         case .later(let ms):
-            let at = DispatchTime.now() + .milliseconds(Int(ms))
+            let at = KeyClock.now() + Int64(ms)
             if let askingAt, askingAt <= at { return }
             askingAt = at
-            DispatchQueue.main.asyncAfter(deadline: at) { [weak self] in
+            _ = KeyClock.after(Double(ms) / 1000, common: true) { [weak self] in
                 self?.turn.run {
                     // one sooner asked in its place
                     guard self?.askingAt == at else { return }
@@ -325,7 +417,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     func tell(started: Bool) {
-        guard learning, let before = textDocumentProxy.documentContextBeforeInput else { return }
+        guard learning, let before = proxy.documentContextBeforeInput else { return }
         Typing.shared.tell(before: before, started: started)
     }
 
@@ -343,7 +435,7 @@ final class KeyboardViewController: UIInputViewController {
             default: asked = .sentences
             }
             let mode = fieldCapitals(code: traits.code, asked: asked)
-            wants = capsWanted(mode: mode, before: textDocumentProxy.documentContextBeforeInput ?? "")
+            wants = capsWanted(mode: mode, before: proxy.documentContextBeforeInput ?? "")
         }
         keys.startSentence(wants)
     }
@@ -472,7 +564,7 @@ final class KeyboardViewController: UIInputViewController {
 
     /// The field around its cursor, as far as it shows it.
     var around: Around {
-        let proxy = textDocumentProxy
+        let proxy = self.proxy
         return Around(before: proxy.documentContextBeforeInput ?? "", selected: proxy.selectedText ?? "",
                       after: proxy.documentContextAfterInput ?? "")
     }
@@ -500,17 +592,17 @@ final class KeyboardViewController: UIInputViewController {
         defer { writing = false }
         for e in edits {
             switch e {
-            case .insert(let text): textDocumentProxy.insertText(text)
-            case .delete: textDocumentProxy.deleteBackward()
-            case .move(let units): textDocumentProxy.adjustTextPosition(byCharacterOffset: Int(units))
+            case .insert(let text): proxy.insertText(text)
+            case .delete: proxy.deleteBackward()
+            case .move(let units): proxy.adjustTextPosition(byCharacterOffset: Int(units))
             }
         }
-        panels.wrote(edits, in: textDocumentProxy)
+        panels.wrote(edits, in: proxy)
         addresses.seen(around)
     }
 
     private var shownField: Field {
-        let proxy = textDocumentProxy
+        let proxy = self.proxy
         // asked by selector: with no field it is nil, which the property's UUID cannot be (a crash)
         let id = #selector(getter: UITextDocumentProxy.documentIdentifier)
         let document = proxy.responds(to: id) ? proxy.perform(id)?.takeUnretainedValue() as? UUID : nil
@@ -518,7 +610,7 @@ final class KeyboardViewController: UIInputViewController {
         return Field(type: t.content, keyboard: t.keyboard, document: document)
     }
 
-    private var traits: FieldTraits { FieldTraits(textDocumentProxy) }
+    private var traits: FieldTraits { FieldTraits(proxy) }
     /// The field ended as the host left, the keyboard staying.
     private var fieldLeft = false
 
@@ -564,7 +656,7 @@ final class KeyboardViewController: UIInputViewController {
         panels.addresses.tapped = { [weak self] o in self?.turn.run { self?.takeAddress(o) } }
         let name = "\(field?.document?.uuidString ?? "")\t\(t.keyboard.rawValue)\t\(t.content?.rawValue ?? "")"
         addresses.start(name: name, kind: t.password ? "text" : t.kind, around: around, learns: learning && Shared.useHabits)
-        let g = KeyboardGate.of(fullAccess: hasFullAccess, packThere: {
+        let g = KeyboardGate.of(fullAccess: fullAccess, packThere: {
             Shared.pack.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
         }, packRefused: { Typing.shared.opened() })
         panels.remove()
@@ -764,7 +856,7 @@ final class KeyboardViewController: UIInputViewController {
             if r.cursorBack > 0 {
                 let back = fieldBack(count: r.cursorBack)
                 writing = true
-                textDocumentProxy.adjustTextPosition(byCharacterOffset: -Int(back))
+                proxy.adjustTextPosition(byCharacterOffset: -Int(back))
                 writing = false
             }
         }

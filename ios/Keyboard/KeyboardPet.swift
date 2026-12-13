@@ -24,9 +24,9 @@ final class PetView: UIView {
     private let box = CALayer()
     private let sprite = CALayer()
     private let shadow = CAShapeLayer()
-    private var timer: Timer?
-    private var heldTimer: Timer?
-    private var tapTimer: Timer?
+    private var timer: KeyTimer?
+    private var heldTimer: KeyTimer?
+    private var tapTimer: KeyTimer?
     private var lifted = false
     // what a screen reader and the tests find where the pet is
     private let marker = PetMarker()
@@ -66,7 +66,7 @@ final class PetView: UIView {
     required init?(coder: NSCoder) { fatalError("made in code") }
 
     private var scale: CGFloat { window?.screen.scale ?? traitCollection.displayScale }
-    private static var nowMs: Int64 { Int64(ProcessInfo.processInfo.systemUptime * 1000) }
+    private static var nowMs: Int64 { KeyClock.now() }
 
     /// The theme drawn now and the settings read as the field started: the pet made anew where either changed.
     func show(_ theme: SceneTheme?, _ fx: FxSettings, longPressMs: Int64, password: Bool) {
@@ -274,7 +274,7 @@ final class PetView: UIView {
         #endif
         guard shownNow, f.nextAtMs >= 0 else { return }
         let wait = max(0.001, Double(f.nextAtMs - Self.nowMs) / 1000)
-        timer = Timer.scheduledTimer(withTimeInterval: wait, repeats: false) { [weak self] _ in self?.draw() }
+        timer = KeyClock.after(wait) { [weak self] in self?.draw() }
     }
 
     /// A key typed by its name (`text:` for text put in as it is).
@@ -297,7 +297,7 @@ final class PetView: UIView {
         tapTimer?.invalidate()
         guard pet.down(x: Float(at.x * scale), y: Float(at.y * scale), nowMs: Self.nowMs, keysDown: keysDown) else { return }
         let ms = Double(longPressMs) / 1000
-        heldTimer = Timer.scheduledTimer(withTimeInterval: ms, repeats: false) { [weak self] _ in
+        heldTimer = KeyClock.after(ms) { [weak self] in
             guard let self, let pet = self.pet, pet.held(nowMs: Self.nowMs) else { return }
             self.lift()
         }
@@ -336,7 +336,7 @@ final class PetView: UIView {
         }
         if up.wait {
             let ms = 0.3
-            tapTimer = Timer.scheduledTimer(withTimeInterval: ms, repeats: false) { [weak self] _ in
+            tapTimer = KeyClock.after(ms) { [weak self] in
                 guard let self, let pet = self.pet else { return }
                 self.ended(pet.timeout(nowMs: Self.nowMs))
             }

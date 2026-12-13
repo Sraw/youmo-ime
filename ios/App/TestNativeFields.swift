@@ -6,8 +6,16 @@ import UIKit
 /// `ok`, as a chat does on send, by setting its text.
 struct TestNativeFields: View {
     var body: some View {
-        NativeTextField().frame(height: 36)
-        NativeTextView().frame(height: 60)
+        // a second of each kind beside it, for what a move between two alike tells (`-fieldProbe YES`); beside, not
+        // below: further down the page the pack's status leaves the screen and the tests' launch cannot read it
+        HStack {
+            NativeTextField().frame(height: 36)
+            if UserDefaults.standard.bool(forKey: "fieldProbe") { NativeTextField(id: "nativeField2").frame(height: 36) }
+        }
+        HStack {
+            NativeTextView().frame(height: 60)
+            if UserDefaults.standard.bool(forKey: "fieldProbe") { NativeTextView(id: "nativeView2").frame(height: 60) }
+        }
         // the fields iOS gives only a keyboard that says it types ASCII
         NativeTextField(id: "emailField", type: .emailAddress).frame(height: 36)
         NativeTextField(id: "urlField", type: .URL).frame(height: 36)
@@ -43,9 +51,11 @@ private struct NativeTextField: UIViewRepresentable {
 }
 
 private struct NativeTextView: UIViewRepresentable {
+    var id = "nativeView"
+
     func makeUIView(context: Context) -> UITextView {
         let v = UITextView()
-        v.accessibilityIdentifier = "nativeView"
+        v.accessibilityIdentifier = id
         v.font = .systemFont(ofSize: 17)
         v.delegate = context.coordinator
         return v

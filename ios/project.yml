@@ -21,6 +21,81 @@ settings:
     YOUMO_APP_GROUP: group.io.github.sraw.youmo
     # the engine is built for Apple silicon simulators alone
     "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+targetTemplates:
+  # the keyboard's code and resources, the same in the extension and the harness's tests: one list, neither missing
+  # what the other has
+  KeyboardFiles:
+    sources:
+      - Keyboard
+      - Shared
+      - path: build/generated/youmo_ios.swift
+        group: Generated
+      # the built-in themes that are packs, unpacked by build.sh from Android's
+      - path: build/themes
+        type: folder
+        buildPhase: resources
+      # the scene's layouts and app icons, from where Android and the theme maker take them
+      # ClearURLs' rules, Android's raw resource, for links copied into 最近
+      - path: ../app/src/main/res/raw/clearurls_rules.json
+        buildPhase: resources
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/qwerty.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/symbols.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/number.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/nine.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/stroke.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/luan17.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/grouped-bottom.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/k14.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/k18.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/zhuyin.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/zhuyin-nine.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoji.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoticon.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoji-search.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/expanded-side.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../lib/keyboard-scene/src/commonMain/layouts/expanded-bottom.xml
+        buildPhase: resources
+        group: Scene
+      - path: ../web/theme-maker/generated/youmo-engine-icons.json
+        buildPhase: resources
+        group: Scene
+      # the engine's files that are not in the text pack (build.sh makes them from the Android build's)
+      - path: build/engine
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - framework: build/YoumoEngine.xcframework
+        embed: false
 targets:
   Youmo:
     type: application
@@ -100,77 +175,7 @@ targets:
   YoumoKeyboard:
     type: app-extension
     platform: iOS
-    sources:
-      - Keyboard
-      - Shared
-      - path: build/generated/youmo_ios.swift
-        group: Generated
-      # the built-in themes that are packs, unpacked by build.sh from Android's
-      - path: build/themes
-        type: folder
-        buildPhase: resources
-      # the scene's layouts and app icons, from where Android and the theme maker take them
-      # ClearURLs' rules, Android's raw resource, for links copied into 最近
-      - path: ../app/src/main/res/raw/clearurls_rules.json
-        buildPhase: resources
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/qwerty.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/symbols.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/number.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/nine.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/stroke.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/luan17.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/grouped-bottom.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/k14.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/k18.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/zhuyin.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/zhuyin-nine.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoji.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoticon.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/emoji-search.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/expanded-side.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../lib/keyboard-scene/src/commonMain/layouts/expanded-bottom.xml
-        buildPhase: resources
-        group: Scene
-      - path: ../web/theme-maker/generated/youmo-engine-icons.json
-        buildPhase: resources
-        group: Scene
-      # the engine's files that are not in the text pack (build.sh makes them from the Android build's)
-      - path: build/engine
-        type: folder
-        buildPhase: resources
-    dependencies:
-      - framework: build/YoumoEngine.xcframework
-        embed: false
+    templates: [KeyboardFiles]
     info:
       path: Keyboard/Info.plist
       properties:
@@ -210,6 +215,8 @@ targets:
         group: UnitTests
       - path: Keyboard/KeyFingers.swift
         group: UnitTests
+      - path: Shared/KeyClock.swift
+        group: UnitTests
       - path: Keyboard/KeySettings.swift
         group: UnitTests
       - path: Keyboard/FieldGestures.swift
@@ -247,10 +254,40 @@ targets:
       TEST_HOST: $(BUILT_PRODUCTS_DIR)/Youmo.app/Youmo
       BUNDLE_LOADER: $(TEST_HOST)
       GENERATE_INFOPLIST_FILE: YES
+  # an app of nothing, to host the harness's tests: no engine of its own, no App Group
+  HarnessHost:
+    type: application
+    platform: iOS
+    sources: [HarnessHost]
+    info:
+      path: HarnessHost/Info.plist
+      properties:
+        # Shared.group's: the harness gives its own container and settings
+        YoumoAppGroup: harness.youmo
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.harnesshost
+  # the keyboard's controller in this process on a fake field and clock, the real engine and pack (HarnessTests/KeyboardHarness)
+  YoumoHarnessTests:
+    type: bundle.unit-test
+    platform: iOS
+    templates: [KeyboardFiles]
+    sources:
+      - HarnessTests
+      - TestSupport
+    dependencies:
+      - target: HarnessHost
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.harnesstests
+      TEST_HOST: $(BUILT_PRODUCTS_DIR)/HarnessHost.app/HarnessHost
+      BUNDLE_LOADER: $(TEST_HOST)
+      GENERATE_INFOPLIST_FILE: YES
   YoumoUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [UITests]
+    sources: [UITests, TestSupport]
     dependencies:
       - target: Youmo
     settings:
@@ -265,5 +302,6 @@ schemes:
         YoumoKeyboardTests: [test]
         YoumoTests: [test]
         YoumoUITests: [test]
+        YoumoHarnessTests: [test]
     test:
-      targets: [YoumoTests, YoumoKeyboardTests, YoumoUITests]
+      targets: [YoumoTests, YoumoKeyboardTests, YoumoHarnessTests, YoumoUITests]

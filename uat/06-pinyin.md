@@ -991,7 +991,7 @@
 - **前提**：B0，iOS。
 - **操作**：打 shi，长按第三个候选，点 **固定首位**，点提示里的 **撤销**；再长按它，点卡片旁边；点 ⌄，长按表格里第一个；点卡片旁边；长按表格第五个，点 **屏蔽**、**确定屏蔽**，再点这一格；再打 shi，长按第一个候选，点栏上的第二个；点 ⌄，点「事」；再打 shi，点 ⌄，点右边的向下翻页，点一个词；再打 shi，长按 ⌄。
 - **预期**：菜单盖在键上；固定后栏上提示带撤销，撤销后次序照旧；点旁边菜单收起，什么也没上屏；⌄ 展开前后在同一处，表格从栏上的候选之后接着排，在最上面时向上翻页是灰的；屏蔽后这一格马上换成下一个词，点它上屏的就是它；菜单开着时点栏上的候选只关菜单，不上屏；移了光标菜单也收起；点的词上屏，键盘回来，后面有联想时也一样；长按 ⌄ 收起键盘。
-- **iOS**：`ios/tools/sim-test.sh` 的 testCandidateMenu、testMenuGoes、testExpanded、testExpandedBlocked、testExpandedPredicting；长按 ⌄ 手工看。
+- **iOS**：`ios/tools/sim-test.sh` 的 testCandidateMenu、testMenuGoes、testExpanded、testExpandedBlocked，testExpandedPredicting（`unit` 的 harness 测试）；长按 ⌄ 手工看。
 ### PY-185 [P1] 鸿蒙：长按候选的读音行，点开是词卡、字卡
 - **前提**：B0，鸿蒙。
 - **操作**：打 yinhang，长按「银行」；点第一行；点「行」；点最上面的「‹ 银行」；点 **上屏**。清空，打 yinhang，长按第二个候选，点第一行，点 **上屏**。清空，打 yinhang，点 ⌄ 展开，长按候选栏上没有的一个（多是单字），点第一行，点 **上屏**。

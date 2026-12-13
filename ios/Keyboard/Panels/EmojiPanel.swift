@@ -14,6 +14,10 @@ final class EmojiPanel: NSObject, UICollectionViewDataSource, UICollectionViewDe
     private(set) var board: String?
     /// The one of the two the emoji key opens: the last opened.
     private(set) static var last = "Emoji"
+
+    #if DEBUG
+    static func resetForTests() { last = "Emoji" }
+    #endif
     private static let boards = ["Emoji", "Emoticon", "EmojiSearch"]
 
     let view = UIView()
@@ -150,7 +154,7 @@ final class EmojiPanel: NSObject, UICollectionViewDataSource, UICollectionViewDe
     }
 
     private func opened() -> EmojiBook? {
-        if book == nil, let dir = Bundle.main.path(forResource: "engine", ofType: nil),
+        if book == nil, let dir = Shared.resources.path(forResource: "engine", ofType: nil),
            let text = try? String(contentsOfFile: dir + "/emoji.data", encoding: .utf8) {
             book = EmojiBook(text: text)
         }

@@ -129,27 +129,6 @@ extension TypingUITests {
         app.buttons["clip-lock"].tap()
     }
 
-    /// Nothing read or kept of a copy marked secret, or of a file's; a password's field, also one shown as typed, is the
-    /// system's keyboard's (what ours does in one: ClipTakeTests).
-    func testClipboardPrivate() {
-        launch(["-testPanels", "YES", "-fillClips", "0"])
-        for (copy, said) in [("copySecret", "这段内容标了保密，键盘不读，请用系统的粘贴"), ("copyFile", "剪贴板里没有文字")] {
-            app.buttons[copy].tap()
-            panel("clipboard")
-            XCTAssertTrue(cell("clip-empty").waitForExistence(timeout: 5))
-            app.buttons["clip-paste"].tap()
-            XCTAssertEqual(notice, said)
-            app.buttons["clip-back"].tap()
-            panel("clipboard")
-            XCTAssertFalse(cell("clip-0").waitForExistence(timeout: 2), "\(copy) kept")
-            app.buttons["clip-back"].tap()
-        }
-        app.buttons["askPassword"].tap()
-        app.textFields["passwordField"].tap()
-        XCTAssertTrue(app.buttons["key-space"].waitForNonExistence(timeout: 5), "ours in a password's field")
-        step("69-password")
-    }
-
     /// A thousand clips at HIGH: the keyboard's log says how long each opening took, the last step its memory.
     func testClipboardFull() {
         launch(level: "HIGH", ["-testPanels", "YES", "-fillClips", "1000"])
@@ -315,5 +294,15 @@ extension TypingUITests {
         let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
         let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.2))
         for _ in 0..<8 where !(e.waitForExistence(timeout: 1) && e.isHittable) { from.press(forDuration: 0.05, thenDragTo: to) }
+    }
+
+    /// A password's field, also one shown as typed, is the system's keyboard's (the copies the keyboard does not read:
+    /// PanelsHarnessTests.testClipboardPrivate).
+    func testClipboardPrivate() {
+        launch(["-testPanels", "YES", "-fillClips", "0"])
+        app.buttons["askPassword"].tap()
+        app.textFields["passwordField"].tap()
+        XCTAssertTrue(app.buttons["key-space"].waitForNonExistence(timeout: 5), "ours in a password's field")
+        step("69-password")
     }
 }

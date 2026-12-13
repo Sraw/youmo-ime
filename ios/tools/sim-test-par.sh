@@ -9,6 +9,9 @@
 # own with nothing else running, and counts as its retry does (listed as retried); a test that failed an assertion is
 # not retried. Under four simulators a test's app at times never goes idle, each tap then waiting XCTest's 60 s.
 # --retry: only that retry, of the tests given (no shards).
+# Tests of time that the other simulators' load makes late (QUIET) run alone in a quiet lane once the shards are done,
+# on the first shard's simulator.
+# ONLY: these tests (by commas) instead of all, and no unit tests: sim-test.sh's smoke.
 # SIMS: the most simulators (default 4); fewer when the Mac's free memory (free + inactive pages) has not SIM_GB
 #   (default 2) for each.
 # STAGGER_S: seconds between the shards' starts (default 45): four boots and pack imports at once overloaded the Mac
@@ -48,14 +51,25 @@ N=$(( free_gb / ${SIM_GB:-2} ))
 [ -n "$RETRY" ] || echo "$N simulators (${free_gb} GB free)"
 
 # the tests: TypingUITests' own and its extensions' (UatLoop is uat.py's)
-TESTS=$(grep -lE '^(final )?(class|extension) TypingUITests\b' "$IOS"/UITests/*.swift |
+ALL=$(grep -lE '^(final )?(class|extension) TypingUITests\b' "$IOS"/UITests/*.swift |
   xargs sed -nE 's/^[[:space:]]*(@[A-Za-z]+[[:space:]]+)?func (test[A-Za-z0-9_]*)\(.*/\2/p' | sort -u)
+UNIT=unit
+if [ -n "${ONLY:-}" ]; then
+  for t in ${ONLY//,/ }; do grep -qx "$t" <<<"$ALL" || { echo "no such UI test: $t" >&2; exit 1; }; done
+  ALL=$(tr , '\n' <<<"$ONLY" | sort -u)
+  UNIT=""
+fi
+# the quiet lane: tests of time that the other simulators' load makes late, run alone once the shards are done
+QUIET="testEdgeKeysAnswerAtOnce test7StoreWanted testMenuGoes testLetGo testLetGoSameKind testCandidateMenu testExpanded"
+TESTS=$(for t in $ALL; do case " $QUIET " in (*" $t "*) ;; (*) echo "$t" ;; esac; done)
+QUIET_LIST=$(for t in $QUIET; do grep -qx "$t" <<<"$ALL" && echo "$t"; done | paste -sd, -)
+[ -z "$RETRY" ] || QUIET_LIST=""
 
 # longest first, each to the shard with the least so far; `unit` is the unit tests, testNoFullAccess has a reboot
 # more. One list a line, by commas.
 mkdir -p "$IOS/build"
 [ -z "$RETRY" ] || N=0
-python3 - "$N" "$DURATIONS" "$IOS/build/uitest.log" $TESTS unit > "$IOS/build/par-lists.txt" <<'PY'
+python3 - "$N" "$DURATIONS" "$IOS/build/uitest.log" $TESTS $UNIT > "$IOS/build/par-lists.txt" <<'PY'
 import os, re, statistics, sys
 n, durations, serial_log, tests = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4:]
 if n == 0:
@@ -82,12 +96,16 @@ for t in sorted(tests, key=lambda t: -cost[t]):
     s[0] += cost[t]
     s[1].append(t)
 for total, names in shards:
+    if not names:
+        continue
     print(",".join(sorted(names)))
     print(f"  shard: {len(names)} tests, ~{total / 60:.0f} min", file=sys.stderr)
 PY
 LISTS=()
 [ -n "$RETRY" ] || while IFS= read -r line; do LISTS+=("$line"); done < "$IOS/build/par-lists.txt"
 N=${#LISTS[@]}
+# only quiet ones asked: they are the one shard
+if [ "$N" -eq 0 ] && [ -n "$QUIET_LIST" ]; then LISTS=("$QUIET_LIST"); QUIET_LIST=""; N=1; fi
 
 UDIDS=()
 PIDS=()
@@ -131,6 +149,19 @@ for ((k = 0; k < N; k++)); do
   statuses+=("$s")
   echo "shard $k done ($s) at $(( ($(date +%s) - began) / 60 )) min"
 done
+# the quiet lane on the first shard's simulator, nothing else running; par-results.py reads it as one more shard
+if [ -n "$QUIET_LIST" ]; then
+  d=$OUT/$N
+  mkdir -p "$d"
+  echo "$QUIET_LIST" | tr , '\n' > "$d/tests.txt"
+  echo "quiet lane: $QUIET_LIST"
+  SIM_UDID=${UDIDS[0]} OUT_DIR=$d SHOTS=$d/shots "$IOS/tools/sim-test.sh" "$PACK" "$QUIET_LIST" > "$d/run.log" 2>&1 &
+  PIDS+=($!)
+  s=0
+  wait $! || s=$?
+  echo "quiet lane done ($s) at $(( ($(date +%s) - began) / 60 )) min"
+  N=$((N + 1))
+fi
 
 # the shards' screenshots and footprints where the serial run puts them
 mkdir -p "$SHOTS"

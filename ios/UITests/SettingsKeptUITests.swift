@@ -73,8 +73,8 @@ extension TypingUITests {
             .firstMatch.waitForExistence(timeout: 15), app.debugDescription)
     }
 
-    /// 用我的输入习惯 off: neither the user's words nor the symbol panel's 最近; both there again once it is on, and
-    /// 最近 gone with 清空学到的.
+    /// The word pages' half of 用我的输入习惯 (the keyboard's: PanelsHarnessTests.testHabits): a word 我加的词 adds is
+    /// offered, the switch reaches the keyboard, and 最近 is gone with 清空学到的.
     func testHabits() {
         func recent() -> Bool {
             app.buttons["key-symbols"].tap()
@@ -96,17 +96,22 @@ extension TypingUITests {
         back()
         typeAgain()
         _ = recent()
-        for on in [false, true] {
-            open("settings-words")
-            turn("setting-learning.use_habits", on)
-            back()
-            typeAgain()
-            type("mohoujian")
-            XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
-            XCTAssertEqual(candidate("莫猴键").exists, on)
-            for _ in 0..<9 { app.buttons["key-backspace"].tap() }
-            XCTAssertEqual(recent(), on)
-        }
+        open("settings-words")
+        turn("setting-learning.use_habits", false)
+        back()
+        typeAgain()
+        type("mohoujian")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        XCTAssertFalse(candidate("莫猴键").exists, "off from the page")
+        for _ in 0..<9 { app.buttons["key-backspace"].tap() }
+        open("settings-words")
+        turn("setting-learning.use_habits", true)
+        back()
+        typeAgain()
+        type("mohoujian")
+        XCTAssertTrue(candidate("莫猴键").waitForExistence(timeout: 5), "the page's word")
+        for _ in 0..<9 { app.buttons["key-backspace"].tap() }
+        XCTAssertTrue(recent())
         open("settings-words")
         open("clearLearned")
         turn("clearAll", true)

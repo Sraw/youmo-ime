@@ -782,4 +782,4 @@ def pan45(d):
     return f"框里「{both}」"
 
 
-case("PAN-60", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testEmojiPanel、testEmojiHeld、testEmojiNotKept、test5LevelsEmoji，RecentStoreTests、EmojiInkTests")(lambda d: None)
+case("PAN-60", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testEmojiPanel、testEmojiHeld、test5LevelsEmoji，harness 的 TypingHarnessTests.testEmojiNotKept，RecentStoreTests、EmojiInkTests")(lambda d: None)

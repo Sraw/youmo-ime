@@ -8,8 +8,8 @@ final class WordNotices {
     private let before: () -> String?
     private let reply: (Typing.Shown?) -> Void
     private var offers = WordOffers()
-    private var pause: Timer?
-    private var leave: Timer?
+    private var pause: KeyTimer?
+    private var leave: KeyTimer?
     // what is shown was said, no offer: gone at the next reply, as Android's as keys are typed
     private var said = false
     // a notice said to stay until another is said: none of the engine's goes over it
@@ -82,7 +82,7 @@ final class WordNotices {
 
     private func wait() {
         pause?.invalidate()
-        pause = Timer.scheduledTimer(withTimeInterval: Double(offerPauseMs()) / 1000, repeats: false) { [weak self] _ in
+        pause = KeyClock.after(Double(offerPauseMs()) / 1000) { [weak self] in
             self?.turn.run { self?.due() }
         }
     }
@@ -110,7 +110,7 @@ final class WordNotices {
 
     private func leaveAfter(_ s: TimeInterval, _ f: @escaping () -> Void) {
         leave?.invalidate()
-        leave = Timer.scheduledTimer(withTimeInterval: s, repeats: false) { _ in f() }
+        leave = KeyClock.after(s, f)
     }
 
     private func clear() {

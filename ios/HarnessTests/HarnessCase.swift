@@ -1,0 +1,435 @@
+import UIKit
+import XCTest
+
+/// The UI tests' words over the harness: `app.buttons["key-n"].tap()`, `field`, `launch(...)` as TypingUITests has
+/// them, so a test moved here reads as it did there and keeps its assertions. Waiting is on the keyboard's own clock.
+class HarnessCase: XCTestCase {
+    var h: KeyboardHarness!
+    // not optional: a message's app.debugDescription would be the Optional's
+    var app: HApp { HApp(h) }
+
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    override func tearDown() {
+        // what the keyboard did to the field, for a failure's log
+        if let h, (testRun?.failureCount ?? 0) > 0 { print("field calls: \(h.proxy.calls.suffix(40))") }
+        h?.tearDown()
+        h = nil
+        super.tearDown()
+    }
+
+    /// A harness on a field of [kind] with [text], the keyboard not shown yet.
+    func harness(_ kind: FieldNewsTable.Kind = .swiftui, text: String = "", pack: Bool = true) throws {
+        h?.tearDown()
+        h = try KeyboardHarness(field: kind, text: text, pack: pack)
+    }
+
+    /// As TypingUITests.launch: the settings its launch arguments write, then our keyboard in the field on the first of
+    /// [methods].
+    func launch(level: String? = nil, _ more: [String] = [], nine: Bool = false, methods: String = "engine-pinyin,keyboard-us",
+                options: String = "", key: String? = nil) throws {
+        var args = more + ["-pinyinKeyboard", nine ? "NineKeys" : "Full", "-inputMethods", methods, "-engineOptions", options]
+        if let level { args += ["-modelLevel", level] }
+        let text = value(of: "-text", in: args) ?? ""
+        // launched again: a new process on the settings kept, the field as the app starts it
+        if h == nil { try harness(text: text) } else { h.relaunched(text: text) }
+        try written(args)
+        h.show()
+        XCTAssertTrue(app.buttons["key-space"].waitForExistence(timeout: 5), app.debugDescription)
+        let first = String(methods.split(separator: ",")[0])
+        for _ in 0..<9 where method != names[first] { app.buttons["key-lang"].tap() }
+        XCTAssertEqual(method, names[first])
+        XCTAssertTrue(app.buttons[key ?? (nine ? "key-6" : "key-n")].waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    let names = ["engine-pinyin": "拼音", "engine-shuangpin": "双拼", "engine-wubi": "五笔", "engine-wubipinyin": "五笔拼音",
+                 "engine-cangjie": "仓颉", "engine-ziranma": "自然码", "engine-erbi": "二笔", "engine-stroke": "笔画",
+                 "keyboard-us": "英文"]
+
+    /// The input method's name, on Space.
+    var method: String {
+        String(app.buttons["key-space"].label.split(whereSeparator: { " ，".contains($0) }).last ?? "")
+    }
+
+    private func value(of name: String, in args: [String]) -> String? {
+        args.firstIndex(of: name).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
+    }
+
+    /// What YoumoApp.init and the test page write for these launch arguments, into the harness's settings and field.
+    private func written(_ args: [String]) throws {
+        let s = h.settings
+        var i = 0
+        while i < args.count {
+            let name = args[i], v = i + 1 < args.count ? args[i + 1] : ""
+            i += 2
+            switch name {
+            case "-modelLevel": s.set(v.capitalized, forKey: Shared.modelLevelKey)
+            case "-pinyinKeyboard": s.set(v, forKey: Shared.pinyinKeyboardKey)
+            case "-inputMethods": s.set(InputMethod.json(v.split(separator: ",").map(String.init)), forKey: InputMethod.listKey)
+            case "-engineOptions":
+                let keyboards = ["shuangpin_keyboard", "english_keyboard", "t9_multi_tap", "t9_english_typing", "toolbar_buttons"]
+                    + SizeKeys.all
+                for k in settingKeys(engine: true) + ["key_drawing", "key_swipes", "key_lists", "scroll_lists"] + keyboards
+                where k != Shared.modelLevelKey {
+                    s.removeObject(forKey: k)
+                }
+                for o in v.split(separator: ",") {
+                    let pair = o.split(separator: "=", maxSplits: 1).map(String.init)
+                    if pair.count == 2 {
+                        s.set(Bool(pair[1].lowercased()) ?? pair[1].replacingOccurrences(of: "\\n", with: "\n") as Any, forKey: pair[0])
+                    }
+                }
+            case "-nineLetters": s.set(v, forKey: "t9_letters")
+            case "-testSwitchKey": s.set(v == "YES", forKey: Shared.testSwitchKey)
+            case "-text": break
+            case "-fieldKeyboard": h.proxy.keyboardType = v == "email" ? .emailAddress : .default
+            case "-fieldCaps": h.proxy.autocapitalizationType = v == "never" ? .none : .sentences
+            case "-submitLabel":
+                h.proxy.returnKeyType = ["go": .go, "search": .search, "send": .send, "next": .next, "done": .done][v] ?? .default
+            case "-testTheme":
+                let from = URL(fileURLWithPath: ProcessInfo.processInfo.environment["YOUMO_THEMES"] ?? "").appendingPathComponent(v)
+                let to = h.home.appendingPathComponent("test-themes/\(v)", isDirectory: true)
+                try FileManager.default.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try FileManager.default.copyItem(at: from, to: to)
+                s.set(v, forKey: Shared.testThemeKey)
+            case "-codeField", "-testPanels", "-fieldTests": break
+            case "-fillClips":
+                // TestPanelFields' fill: that many of 最近, the clipboard's settings as installed
+                let n = Int(v) ?? 0
+                for key in [ClipSettings.limitKey, ClipSettings.pageKey, ClipSettings.onKey] { s.removeObject(forKey: key) }
+                PasteMarks.seen = UIPasteboard.general.changeCount
+                let dir = h.home.appendingPathComponent("clipboard")
+                let clips: [[String: Any]] = (0..<n).map {
+                    ["id": $0 + 1, "text": "第 \($0) 条 " + String(repeating: "剪贴板里的一段文字 clip ", count: 1 + $0 % 12),
+                     "favorite": false, "time": $0 + 1]
+                }
+                try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                try JSONSerialization.data(withJSONObject: ["v": 1, "next": n + 1, "clips": clips] as [String: Any])
+                    .write(to: dir.appendingPathComponent("clips.json"), options: .atomic)
+                if n > 3 { s.set(ClipSettings.unlimited, forKey: ClipSettings.limitKey) }
+            case "-testAddresses":
+                let book = h.home.appendingPathComponent("addresses", isDirectory: true)
+                try putAddressData(dir: book.path, data: AddressData(counts: "", addresses: v), merge: false)
+            default: XCTFail("the harness does not know the launch argument \(name)")
+            }
+        }
+    }
+
+    func type(_ letters: String) {
+        for c in letters { app.buttons["key-\(c)"].tap() }
+    }
+
+    /// The candidate shown as [text].
+    func candidate(_ text: String) -> HElement {
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cand-' AND label == %@", text)).firstMatch
+    }
+
+    var field: HElement { app.field }
+
+    func fieldText() -> String { h.proxy.value }
+
+    var preedit: String { app.staticTexts["preedit"].label }
+
+    /// The UI tests' screenshot steps: none taken here, but the system's look switched where sim-test.sh switches it.
+    func step(_ name: String) {
+        if name.hasSuffix("-dark") { h.window.overrideUserInterfaceStyle = .dark }
+        if name.hasSuffix("-light") { h.window.overrideUserInterfaceStyle = .light }
+        h.settle()
+    }
+
+    func stepWhile(_ name: String, _ action: () -> Void) { action() }
+
+    /// XCTWaiter's answer for [expectations], waited for on the keyboard's clock.
+    func waiter(_ expectations: [Expect], timeout: TimeInterval) -> XCTWaiter.Result {
+        h.until(timeout) { expectations.allSatisfy { $0.predicate.evaluate(with: $0.object) } } ? .completed : .timedOut
+    }
+
+    /// The keyboard's time on by [s] (a UI test's sleep).
+    func sleep(_ s: TimeInterval) { h.advance(s) }
+}
+
+/// XCTNSPredicateExpectation's two halves.
+struct Expect {
+    let predicate: NSPredicate
+    let object: Any?
+
+    init(predicate: NSPredicate, object: Any?) {
+        self.predicate = predicate
+        self.object = object
+    }
+}
+
+/// XCUIApplication's queries, over the keyboard's views.
+final class HApp {
+    let h: KeyboardHarness
+
+    init(_ h: KeyboardHarness) { self.h = h }
+
+    var buttons: HQuery { HQuery(h) }
+    var staticTexts: HQuery { HQuery(h) }
+    var cells: HQuery { HQuery(h) }
+    var otherElements: HQuery { HQuery(h) }
+    var collectionViews: HQuery { HQuery(h) }
+    var scrollViews: HQuery { HQuery(h) }
+    var images: HQuery { HQuery(h) }
+
+    var field: HElement { HElement(h, field: true) }
+
+    var frame: CGRect { h.window.frame }
+
+    func descendants(matching: Any) -> HQuery { HQuery(h) }
+
+    func coordinate(withNormalizedOffset v: CGVector) -> HCoordinate {
+        HCoordinate(h, CGPoint(x: frame.width * v.dx, y: frame.height * v.dy))
+    }
+
+    var debugDescription: String {
+        h.elements().map { e in "\(e.id) \(HElement(h, bound: e.object, id: e.id).label)" }.joined(separator: "\n")
+    }
+}
+
+final class HQuery {
+    private let h: KeyboardHarness
+    private let filter: NSPredicate?
+    // under this one alone
+    private let within: (() -> NSObject?)?
+
+    init(_ h: KeyboardHarness, filter: NSPredicate? = nil, within: (() -> NSObject?)? = nil) {
+        self.h = h
+        self.filter = filter
+        self.within = within
+    }
+
+    /// By identifier, or by label where none has it, as XCUIElementQuery's subscript finds a text.
+    subscript(id: String) -> HElement {
+        guard within != nil else { return HElement(h, id: id) }
+        return matching(NSPredicate(format: "identifier == %@ OR label == %@", id, id)).firstMatch
+    }
+
+    func matching(_ p: NSPredicate) -> HQuery {
+        let both = filter.map { NSCompoundPredicate(andPredicateWithSubpredicates: [$0, p]) } ?? p
+        return HQuery(h, filter: both, within: within)
+    }
+
+    func matching(identifier: String) -> HQuery { matching(NSPredicate(format: "identifier == %@", identifier)) }
+
+    private static func all(_ h: KeyboardHarness, _ within: (() -> NSObject?)?) -> [(id: String, object: NSObject)] {
+        let all = h.elements()
+        guard let within else { return all }
+        guard let root = within() as? UIView else { return [] }
+        return all.filter { e in
+            if let v = e.object as? UIView { return v !== root && v.isDescendant(of: root) }
+            return ((e.object as? UIAccessibilityElement)?.accessibilityContainer as? UIView)?.isDescendant(of: root) ?? false
+        }
+    }
+
+    private var found: [(id: String, object: NSObject)] {
+        Self.all(h, within).filter { e in filter?.evaluate(with: HElement(h, bound: e.object, id: e.id)) ?? true }
+    }
+
+    var count: Int { found.count }
+
+    var firstMatch: HElement {
+        let h = h, filter = filter, within = within
+        return HElement(h) { Self.all(h, within).first { filter?.evaluate(with: HElement(h, bound: $0.object, id: $0.id)) ?? true } }
+    }
+
+    func element(boundBy i: Int) -> HElement {
+        let all = found
+        return HElement(h) { all.indices.contains(i) ? all[i] : nil }
+    }
+
+    var allElementsBoundByIndex: [HElement] { found.map { HElement(h, bound: $0.object, id: $0.id) } }
+}
+
+/// An XCUIElement over the harness: found anew at each use, as XCTest's are.
+@objcMembers
+final class HElement: NSObject {
+    private let h: KeyboardHarness
+    // the element with the identifier it was found by: an accessibility element's own reads empty out of VoiceOver
+    private let resolve: () -> (id: String, object: NSObject)?
+    private var isField = false
+
+    init(_ h: KeyboardHarness, id: String) {
+        self.h = h
+        resolve = { h.find(id).map { (id, $0) } }
+    }
+
+    init(_ h: KeyboardHarness, bound: NSObject, id: String) {
+        self.h = h
+        // held: the scene makes its accessibility elements anew at each read, so a weak one is gone at once
+        resolve = { (id, bound) }
+    }
+
+    init(_ h: KeyboardHarness, _ resolve: @escaping () -> (id: String, object: NSObject)?) {
+        self.h = h
+        self.resolve = resolve
+    }
+
+    init(_ h: KeyboardHarness, field: Bool) {
+        self.h = h
+        resolve = { ("field", h.proxy) }
+        isField = field
+    }
+
+    private var object: NSObject? { resolve()?.object }
+
+    var exists: Bool { isField || object != nil }
+
+    var identifier: String { resolve()?.id ?? "" }
+
+    var label: String {
+        if isField { return h.proxy.value }
+        guard let o = object else { return "" }
+        if let l = o.accessibilityLabel, !l.isEmpty { return l }
+        // UIKit fills these from the text only with accessibility running, as XCTest has it
+        if let l = o as? UILabel { return l.text ?? "" }
+        if let b = o as? UIButton { return b.currentTitle ?? b.configuration?.title ?? "" }
+        return ""
+    }
+
+    var value: Any? {
+        if isField { return h.proxy.value }
+        if let o = object, let v = o.accessibilityValue, !v.isEmpty { return v }
+        return nil
+    }
+
+    var isSelected: Bool {
+        guard let o = object else { return false }
+        if let c = o as? UIControl, c.isSelected { return true }
+        return o.accessibilityTraits.contains(.selected)
+    }
+
+    var isEnabled: Bool {
+        guard let o = object else { return false }
+        if let c = o as? UIControl { return c.isEnabled }
+        return !o.accessibilityTraits.contains(.notEnabled)
+    }
+
+    /// On the screen and not under another view: a tap at its middle reaches it.
+    var isHittable: Bool {
+        if isField { return true }
+        guard let o = object else { return false }
+        let f = frame, p = CGPoint(x: f.midX, y: f.midY)
+        let target = (o as? UIView) ?? ((o as? UIAccessibilityElement)?.accessibilityContainer as? UIView)
+        guard let target, !f.isNull, h.window.bounds.contains(p), let hit = h.window.hitTest(p, with: nil) else { return false }
+        // a label takes no touches: the view under it answers for it
+        return hit === target || hit.isDescendant(of: target) || (!target.isUserInteractionEnabled && target.isDescendant(of: hit))
+    }
+
+    var frame: CGRect { object.map(h.frame) ?? .null }
+
+    var firstMatch: HElement { self }
+
+    var placeholderValue: String? { isField ? h.proxy.placeholder : nil }
+
+    var cells: HQuery { HQuery(h, within: { [resolve] in resolve()?.object }) }
+
+    var buttons: HQuery { HQuery(h, within: { [resolve] in resolve()?.object }) }
+
+    func coordinate(withNormalizedOffset v: CGVector) -> HCoordinate {
+        if isField { return HCoordinate(h, field: v.dx) }
+        let f = frame
+        return HCoordinate(h, CGPoint(x: f.minX + f.width * v.dx, y: f.minY + f.height * v.dy))
+    }
+
+    /// A list scrolled a page on: UIKit's own pan is not faked, its end is.
+    func swipeUp(velocity: HVelocity) {
+        guard let list = object as? UIScrollView else { return swipeUp() }
+        let most = max(0, list.contentSize.height + list.adjustedContentInset.bottom - list.bounds.height)
+        let page = list.bounds.height * (velocity == .fast ? 3 : 1)
+        list.setContentOffset(CGPoint(x: list.contentOffset.x, y: min(most, list.contentOffset.y + page)), animated: false)
+        list.delegate?.scrollViewDidEndDecelerating?(list)
+        h.settle()
+        h.advance(0.3)
+    }
+
+    func tap() {
+        guard let o = object else { return XCTFail("no \(identifier) to tap:\n\(HApp(h).debugDescription)") }
+        h.tap(o)
+    }
+
+    /// A press as a finger's, held [s].
+    func press(forDuration s: TimeInterval) {
+        let f = frame
+        h.touches([[(f.midX, f.midY, 0), (f.midX, f.midY, s)]])
+        h.advance(0.3)
+    }
+
+    func waitForExistence(timeout: TimeInterval) -> Bool { h.until(timeout) { exists } }
+
+    func waitForNonExistence(timeout: TimeInterval) -> Bool { h.until(timeout) { !exists } }
+
+    func swipeUp() { swipe(dx: 0, dy: -60) }
+    func swipeDown() { swipe(dx: 0, dy: 60) }
+    func swipeLeft() { swipe(dx: -60, dy: 0) }
+    func swipeRight() { swipe(dx: 60, dy: 0) }
+
+    private func swipe(dx: CGFloat, dy: CGFloat) {
+        let f = frame
+        h.drag(from: CGPoint(x: f.midX, y: f.midY), to: CGPoint(x: f.midX + dx, y: f.midY + dy), hold: 0.02, move: 0.1)
+        h.advance(0.3)
+    }
+}
+
+/// XCUIGestureVelocity's three, in points a second.
+enum HVelocity {
+    case `default`, fast, slow
+
+    var points: CGFloat {
+        switch self {
+        case .default: return 1000
+        case .fast: return 3000
+        case .slow: return 300
+        }
+    }
+}
+
+/// XCUICoordinate over the harness: a place in the window's points, or in the field by how far along it is.
+final class HCoordinate {
+    private let h: KeyboardHarness
+    let point: CGPoint
+    // along the field, 0 its start, 1 its end: the cursor put by a tap there
+    private let along: CGFloat?
+
+    init(_ h: KeyboardHarness, _ point: CGPoint) {
+        self.h = h
+        self.point = point
+        along = nil
+    }
+
+    init(_ h: KeyboardHarness, field along: CGFloat) {
+        self.h = h
+        point = .zero
+        self.along = along
+    }
+
+    func withOffset(_ v: CGVector) -> HCoordinate { HCoordinate(h, CGPoint(x: point.x + v.dx, y: point.y + v.dy)) }
+
+    func tap() {
+        if let along {
+            let n = h.proxy.text.utf16.count
+            h.proxy.tapCursor(at: along > 0.5 ? n : 0)
+            h.settle()
+            h.advance(0.3)
+            return
+        }
+        h.touches([[(point.x, point.y, 0), (point.x, point.y, 0.06)]])
+        h.advance(0.3)
+    }
+
+    func press(forDuration d: TimeInterval) {
+        h.touches([[(point.x, point.y, 0), (point.x, point.y, d)]])
+        h.advance(0.3)
+    }
+
+    /// XCUICoordinate's press(forDuration:thenDragTo:withVelocity:thenHoldForDuration:).
+    func press(forDuration d: TimeInterval, thenDragTo to: HCoordinate, withVelocity v: HVelocity = .default,
+               thenHoldForDuration hold: TimeInterval = 0) {
+        let move = max(0.03, Double(hypot(to.point.x - point.x, to.point.y - point.y) / v.points))
+        h.drag(from: point, to: to.point, hold: d, move: move, after: hold)
+        h.advance(0.3)
+    }
+}

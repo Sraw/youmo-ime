@@ -675,6 +675,44 @@ class JvmTest(unittest.TestCase):
                 self.assertEqual([problem], problems)
                 self.assertEqual(jvm, n["jvm"])
 
+    def test_swift_ids_are_found_on_the_test_right_below_them(self):
+        self.write("ios/HarnessTests/BoardsHarnessTests.swift", 'import XCTest\n\nfinal class BoardsHarnessTests: HarnessCase {\n'
+                   '    // @From("testGrouped14")\n    // @Uat("KB-176")\n    func testGrouped14() throws {}\n\n'
+                   '    // @Uat("TB-131", "TB-132")\n    func testHabitsButtons() {}\n\n'
+                   '    // @Uat("XX-01")\n    private func helper() {}\n}\n\nextension TypingUITests {\n'
+                   '    // @Uat("SET-25")\n    func test1Import() {}\n}\n')
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            found = uat.ios_uat_tests([os.path.join(self.tmp.name, "ios")])
+        self.assertEqual({"KB-176": [("BoardsHarnessTests", "testGrouped14")],
+                          "TB-131": [("BoardsHarnessTests", "testHabitsButtons")],
+                          "TB-132": [("BoardsHarnessTests", "testHabitsButtons")],
+                          "SET-25": [("TypingUITests", "test1Import")]}, found)
+        # one on no test is said, not dropped without a word
+        self.assertIn("4 @Uat, 3 read", err.getvalue())
+
+    def test_iosunit_runs_elsewhere_and_with_ios_is_placed_as_ios_and_still_needs_its_test(self):
+        self.assertEqual("iosunit", uat.place("iosunit:BoardsHarnessTests 的 testGrouped14"))
+        self.assertEqual("ios", uat.place("ios,iosunit:sim-test.sh 的 test1Import；harness 的 test2Nihao"))
+        self.assertIs(uat.Elsewhere, case("KB-176", "iosunit:x").unmet(SimpleNamespace(voice=False))[0])
+        cases = {"KB-176": "iosunit:x", "SET-25": "ios,iosunit:y", "SET-24": "ios:z"}
+        priority = {c: "P1" for c in cases}
+        n, problems = uat.tally(cases, priority, set(), ios_found={"KB-176": [("BoardsHarnessTests", "testGrouped14")]})
+        self.assertEqual((1, 2), (n["iosunit"], n["ios"]))
+        self.assertEqual([f"SET-25: {uat.NO_IOS_TEST} (tag one with // @Uat(\"SET-25\"))"], problems)
+
+    def test_xcresults_tests_are_read_by_suite_and_method(self):
+        doc = {"testNodes": [{"nodeType": "Test Plan", "name": "Youmo", "children": [
+            {"nodeType": "Unit test bundle", "name": "YoumoHarnessTests", "children": [
+                {"nodeType": "Test Suite", "name": "BoardsHarnessTests", "children": [
+                    {"nodeType": "Test Case", "name": "testGrouped14()", "result": "Passed", "duration": "0.42s"},
+                    {"nodeType": "Test Case", "name": "testZhuyin()", "result": "Failed", "duration": "1,2s",
+                     "children": [{"nodeType": "Failure Message", "name": "BoardsHarnessTests.swift:40: XCTAssertEqual failed"}]},
+                    {"nodeType": "Test Case", "name": "testToggles()", "result": "Skipped"}]}]}]}]}
+        self.assertEqual({("BoardsHarnessTests", "testGrouped14"): ("通过", 0.42, ""),
+                          ("BoardsHarnessTests", "testZhuyin"): ("失败", 1.0, "BoardsHarnessTests.swift:40: XCTAssertEqual failed"),
+                          ("BoardsHarnessTests", "testToggles"): ("跳过", 0.0, "")}, uat.xcresult_tests(doc))
+
     def test_a_jvm_line_is_one_whose_none_word_is_a_word_of_its_own(self):
         for rest, names in (("暂无（要设备）", False), ("没有；设备上跑", False), ("无。", False), ("无", False),
                             ("无障碍读的文字由 `XTest.y` 查", True), ("没有发出的键由 `XTest.y` 查", True),

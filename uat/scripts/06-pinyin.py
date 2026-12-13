@@ -897,7 +897,7 @@ def py177(d):
 case("PY-183", needs="manual:编码行上纠过的音节淡一些，要人眼看颜色；规则由 PinyinSessionPreeditMarksTest、PreeditCorrectedTest 查")(lambda d: None)
 
 
-case("PY-200", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testCandidateMenu、testMenuGoes、testExpanded、testExpandedBlocked、testExpandedPredicting；长按 ⌄ 手工看")(lambda d: None)
+case("PY-200", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testCandidateMenu、testMenuGoes、testExpanded、testExpandedBlocked，harness 的 TypingHarnessTests.testExpandedPredicting；长按 ⌄ 手工看")(lambda d: None)
 
 
 @case("PY-145", mutates="learn")

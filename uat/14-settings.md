@@ -293,7 +293,7 @@
 - **操作**：点 q 键，在列表里把 `Q` **设为首选**；回测试页看 q 键的键角，向上滑 q。
 - **预期**：q 的键角显示 Q；上滑打出「Q」。
 - **JVM**：`SettingsEffectUatTest.aCharacterMadeFirstIsTheCornerAndTheSwipe`（Q 设为首选后 q 的角标是 Q，上滑打 Q）；设备上不跑。
-- **iOS**：`ios/tools/sim-test.sh` 的 testUserKeyLists（`key_lists` 里 q 的首选设成 ★：上滑打 ★；w 关掉：没有首选，上滑当点按打 w）；角标见 Rust `key_slots::the_users_lists_draw_their_firsts`。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testUserKeyLists（`key_lists` 里 q 的首选设成 ★：上滑打 ★；w 关掉：没有首选，上滑当点按打 w）；角标见 Rust `key_slots::the_users_lists_draw_their_firsts`。
 
 ### ST-22 [P1] 按键字符：添加、恢复默认
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。

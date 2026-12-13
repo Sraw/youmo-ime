@@ -13,8 +13,26 @@ enum Shared {
     }()
     static let log = Logger(subsystem: "io.github.sraw.youmo", category: "typing")
 
+    #if DEBUG
+    /// The harness's per test, in place of the App Group's container, settings and the keyboard's bundle.
+    static var testContainer: URL?
+    static var testSettings: UserDefaults?
+    static var testResources: Bundle?
+    #endif
+
     static var container: URL? {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
+        #if DEBUG
+        if let testContainer { return testContainer }
+        #endif
+        return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
+    }
+
+    /// Where the keyboard's own files are (the engine's, ClearURLs' rules): the extension's bundle.
+    static var resources: Bundle {
+        #if DEBUG
+        if let testResources { return testResources }
+        #endif
+        return Bundle.main
     }
 
     static var pack: URL? { container?.appendingPathComponent("text.youmopack") }
@@ -24,7 +42,14 @@ enum Shared {
     static var dictionariesDir: URL? { container?.appendingPathComponent(dictionariesPath, isDirectory: true) }
 
     /// The settings, each under the shared schema's key with its value (lib/engine-rs/settings), as on Android.
-    static let settings: UserDefaults? = {
+    static var settings: UserDefaults? {
+        #if DEBUG
+        if let testSettings { return testSettings }
+        #endif
+        return groupSettings
+    }
+
+    private static let groupSettings: UserDefaults? = {
         let settings = UserDefaults(suiteName: group)
         settings.map(SettingsMigration.run)
         return settings

@@ -11,9 +11,13 @@ enum ThemeStore {
 
     static var dir: URL? { Shared.container?.appendingPathComponent("themes", isDirectory: true) }
 
-    static let themes: Themes? = Shared.container.map {
+    private(set) static var themes: Themes? = Shared.container.map {
         Themes(home: $0.path)
     }
+
+    #if DEBUG
+    static func resetForTests() { themes = Shared.container.map { Themes(home: $0.path) } }
+    #endif
 
     static func slots(_ s: UserDefaults?) -> ThemeSlots {
         ThemeSlots(follow: s?.object(forKey: followKey) as? Bool, light: s?.string(forKey: lightKey),

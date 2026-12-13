@@ -1297,7 +1297,7 @@ def tb127(d):
     return f"没贴上，「{said}」，点打开开了剪贴板"
 
 
-case("TB-110", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testToolbar")(lambda d: None)
+case("TB-110", platforms="ios", needs="iosunit:TypingHarnessTests 的 testToolbar")(lambda d: None)
 
 
 @case("TB-301", mutates=True, platforms="harmony", needs="harmony:鸿蒙的简繁")
@@ -1486,13 +1486,13 @@ def tb314(d):
     return f"网址框「{url}」，邮箱「{suffix}」，记住后「{again}」"
 
 
-case("TB-128", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testChooseKeyboard")(lambda d: None)
-case("TB-129", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testToggles")(lambda d: None)
+case("TB-128", platforms="ios", needs="iosunit:BoardsHarnessTests 的 testChooseKeyboard")(lambda d: None)
+case("TB-129", platforms="ios", needs="iosunit:BoardsHarnessTests 的 testToggles")(lambda d: None)
 case("TB-346", platforms="ios", needs="manual:iOS 换中英文标点后看逗号键的键面、气泡和长按")(lambda d: None)
 case("TB-345", platforms="ios", needs="manual:iOS 复制只带 HTML、RTF 的文字后粘贴；XCUITest 待加")(lambda d: None)
-case("TB-130", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testTextEditing")(lambda d: None)
-case("TB-131", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testHabitsButtons")(lambda d: None)
-case("TB-132", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testHabitsButtons")(lambda d: None)
+case("TB-130", platforms="ios", needs="iosunit:ToolbarExtrasHarnessTests 的 testTextEditing")(lambda d: None)
+case("TB-131", platforms="ios", needs="iosunit:ToolbarExtrasHarnessTests 的 testHabitsButtons")(lambda d: None)
+case("TB-132", platforms="ios", needs="iosunit:ToolbarExtrasHarnessTests 的 testHabitsButtons")(lambda d: None)
 
 
 def _bounds(d, id):

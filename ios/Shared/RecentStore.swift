@@ -37,7 +37,7 @@ enum RecentStore {
         recentShown(kept: kept(panel, settings).picks, limit: panel.limit, habits: habits(in: settings))
     }
 
-    static func use(_ text: String, _ panel: Panel, at: Date = Date(), in settings: UserDefaults? = Shared.settings) {
+    static func use(_ text: String, _ panel: Panel, at: Date = KeyClock.date(), in settings: UserDefaults? = Shared.settings) {
         let ms = Int64(at.timeIntervalSince1970 * 1000)
         let (picks, under) = kept(panel, settings)
         if let next = recentUsed(kept: picks, limit: panel.limit, text: text, at: ms, habits: habits(in: settings)) {

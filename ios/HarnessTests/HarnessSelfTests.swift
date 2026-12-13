@@ -1,0 +1,62 @@
+import XCTest
+
+/// The harness's own parts: FakeProxy against ProxyCases' answers (the real proxy's, by testProxySmoke), the clock,
+/// and the gate the keyboard shows without what it needs.
+final class HarnessSelfTests: HarnessCase {
+    func testProxyCases() {
+        for c in ProxyCases.all {
+            let p = FakeProxy(kind: .swiftui)
+            for op in c.ops {
+                switch op {
+                case let .insert(t): p.insertText(t)
+                case let .delete(n): for _ in 0..<n { p.deleteBackward() }
+                case let .move(by): p.adjustTextPosition(byCharacterOffset: by)
+                }
+            }
+            XCTAssertEqual(p.documentContextBeforeInput, c.before, c.name)
+            XCTAssertEqual(p.documentContextAfterInput, c.after, c.name)
+        }
+    }
+
+    func testClockRunsWhatFallsDue() {
+        let clock = VirtualClock()
+        var ran: [String] = []
+        _ = clock.after(100, repeats: false) { ran.append("a") }
+        let stop = clock.after(30, repeats: true) { ran.append("r") }
+        clock.advance(70) {}
+        XCTAssertEqual(ran, ["r", "r"])
+        stop()
+        clock.advance(50) {}
+        XCTAssertEqual(ran, ["r", "r", "a"])
+    }
+
+    /// Without 完全访问 the keyboard is the gate that asks for it.
+    func testNoFullAccessGate() throws {
+        try harness()
+        h.fullAccess = false
+        h.show()
+        XCTAssertTrue(app.staticTexts["gateTitle"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(app.staticTexts["gateTitle"].label, "需要「允许完全访问」才能打字")
+        XCTAssertFalse(app.buttons["key-n"].exists)
+        app.buttons["gateSwitch"].tap()
+        XCTAssertEqual(h.system.advanced, 1)
+    }
+
+    /// The harness's moves of the keyboard make the controllers' calls testFieldNews measured.
+    func testLifecycleAsMeasured() throws {
+        try launch()
+        func calls(_ act: () -> Void) -> [String] {
+            let mark = DebugLife.total
+            act()
+            let new = Array(DebugLife.events.suffix(DebugLife.total - mark))
+            let base = Int(DebugLife.events.dropLast(new.count).last?.split(separator: " ").first ?? "") ?? 0
+            return LifecycleTable.shape(new.map { e in
+                let parts = e.split(separator: " ", maxSplits: 1)
+                return "\((Int(parts[0]) ?? 0) - base) \(parts.count > 1 ? parts[1] : "")"
+            })
+        }
+        XCTAssertEqual(calls { h.otherField(text: "x") }, LifecycleTable.otherField)
+        XCTAssertEqual(calls { h.hide(); h.show() }, LifecycleTable.hideAndShow)
+        XCTAssertEqual(calls { h.hostLeaves(); h.hostBack() }, LifecycleTable.homeAndBack)
+    }
+}

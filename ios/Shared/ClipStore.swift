@@ -11,7 +11,7 @@ struct ClipSettings: Equatable {
     /// the pasteboard is left as it is.
     static func kept(_ text: String) -> String {
         guard Shared.settings?.object(forKey: clearUrlsKey) as? Bool ?? true,
-              let rules = Bundle.main.path(forResource: "clearurls_rules", ofType: "json") else { return text }
+              let rules = Shared.resources.path(forResource: "clearurls_rules", ofType: "json") else { return text }
         return clearUrls(text: text, rules: rules)
     }
     /// 无上限.
@@ -104,7 +104,7 @@ enum ClipStore {
     /// Android's data directory of the host's modules: `data/quickphrase.d` is in it.
     static var host: String? { Shared.container?.appendingPathComponent("host").path }
 
-    static var now: Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
+    static var now: Int64 { Int64(KeyClock.date().timeIntervalSince1970 * 1000) }
 
     /// [f] with the process kept from suspension: it takes a lock in the App Group, which iOS kills a suspended process for.
     /// Not done, and thrown, where the system does not grant that.

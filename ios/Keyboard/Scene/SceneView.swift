@@ -528,13 +528,28 @@ final class SceneView: UIView {
     /// Another field: nothing typed there, no grace from the last.
     func resetTyping() { touches.resetTyping() }
 
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { self.touches.began(touches, event) }
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        // one not among these lifted unseen
+        let down = (event?.touches(for: self) ?? touches).filter { $0.phase != .ended && $0.phase != .cancelled }
+        self.touches.began(fingers(touches, event), down: Set(down.map { ObjectIdentifier($0) }))
+    }
 
-    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { self.touches.moved(touches, event) }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        self.touches.moved(fingers(touches, event), time: event?.timestamp ?? touches.first?.timestamp ?? 0)
+    }
 
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { self.touches.ended(touches) }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { self.touches.ended(fingers(touches, nil)) }
 
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { self.touches.cancelled(touches) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { self.touches.cancelled(fingers(touches, nil)) }
+
+    private func fingers(_ touches: Set<UITouch>, _ event: UIEvent?) -> [SceneFinger] {
+        touches.map { t in
+            SceneFinger(id: ObjectIdentifier(t), at: t.location(in: self), time: t.timestamp, past: { [weak self] in
+                // the last of them is the touch itself
+                (event?.coalescedTouches(for: t) ?? []).dropLast().map { $0.location(in: self) }
+            })
+        }
+    }
 
     func glided(_ path: [Float], _ centres: [GlideKey]) {
         let shift = shownBoard == "Nine" ? "none" : self.shift
@@ -582,7 +597,7 @@ final class SceneView: UIView {
         if board == "Text", let letterKeys {
             let s = Double(scale), b = k.bounds
             let at = touch.map { (x: (Double($0.x) * s - b.left) / max(1, b.width), y: (Double($0.y) * s - b.top) / max(1, b.height)) }
-            let now = BoardNow(time: Int64(ProcessInfo.processInfo.systemUptime * 1000), composing: composing,
+            let now = BoardNow(time: KeyClock.now(), composing: composing,
                                marks: send == "1" ? punctuation : [:], upper: shift != "none", spells: spells)
             if let sent = letterKeys.press(key: Self.boardKey(k, send: send), x: at?.x ?? 0.5, y: at?.y ?? 0.5, now: now) {
                 boardSent(sent, touch)

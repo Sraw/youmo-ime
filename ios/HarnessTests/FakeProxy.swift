@@ -1,0 +1,154 @@
+import UIKit
+
+/// A field as the keyboard's document proxy shows it: its text and selection (UTF-16), its traits, and the news UIKit
+/// tells the controller after each change, as FieldNewsTable has it for the field's kind. No marked text: the keyboard
+/// never sets any. Held to a real proxy by ProxyCases.
+final class FakeProxy: NSObject, UITextDocumentProxy {
+    let kind: FieldNewsTable.Kind
+    private(set) var text: String
+    /// The cursor, or the selection, in UTF-16 units.
+    private(set) var selection: NSRange
+    private(set) var documentIdentifier = UUID()
+    weak var controller: UIInputViewController?
+    /// What the empty field shows, as a UI test reads its value.
+    var placeholder = "在这里打字"
+    /// The keyboard's own calls, in order.
+    private(set) var calls: [String] = []
+
+    var keyboardType: UIKeyboardType = .default
+    var returnKeyType: UIReturnKeyType = .default
+    var autocapitalizationType: UITextAutocapitalizationType = .sentences
+    var autocorrectionType: UITextAutocorrectionType = .default
+    var spellCheckingType: UITextSpellCheckingType = .default
+    var isSecureTextEntry = false
+    var textContentType: UITextContentType!
+
+    init(kind: FieldNewsTable.Kind, text: String = "") {
+        self.kind = kind
+        self.text = text
+        selection = NSRange(location: text.utf16.count, length: 0)
+        super.init()
+        traitsAsMeasured()
+    }
+
+    private func traitsAsMeasured() {
+        let t = FieldNewsTable.traits[kind] ?? .init()
+        textContentType = t.content.map(UITextContentType.init(rawValue:))
+        keyboardType = UIKeyboardType(rawValue: t.keyboard) ?? .default
+        returnKeyType = UIReturnKeyType(rawValue: t.returnKey) ?? .default
+        autocapitalizationType = UITextAutocapitalizationType(rawValue: t.capitals) ?? .sentences
+        autocorrectionType = t.corrects ? .default : .no
+        isSecureTextEntry = t.secret ?? false
+    }
+
+    /// The value a UI test reads off the field.
+    var value: String { text.isEmpty ? placeholder : text }
+
+    // MARK: what the keyboard reads
+
+    private var units: [UInt16] { Array(text.utf16) }
+
+    private func string(_ r: Range<Int>) -> String { String(decoding: units[r], as: UTF16.self) }
+
+    var documentContextBeforeInput: String? {
+        let end = selection.location
+        let reach = FieldNewsTable.reach[kind]?.before
+        // nothing there is nil, not "", as ProxyCases found
+        return end == 0 ? nil : string(max(0, end - (reach ?? end))..<end)
+    }
+
+    var documentContextAfterInput: String? {
+        let start = selection.location + selection.length
+        let reach = FieldNewsTable.reach[kind]?.after
+        let n = units.count
+        return start == n ? nil : string(start..<min(n, start + (reach ?? n)))
+    }
+
+    var selectedText: String? { selection.length == 0 ? nil : string(selection.location..<selection.location + selection.length) }
+
+    var documentInputMode: UITextInputMode? { nil }
+
+    var hasText: Bool { !text.isEmpty }
+
+    // MARK: the keyboard's edits
+
+    func insertText(_ s: String) {
+        calls.append("insert \(s)")
+        replace(selection, with: s)
+        told(.keyboardInsert)
+    }
+
+    func deleteBackward() {
+        calls.append("delete")
+        if selection.length > 0 {
+            replace(selection, with: "")
+        } else if selection.location > 0 {
+            // one character as Swift counts them (a grapheme cluster): what ProxyCases hold the real one to
+            let before = string(0..<selection.location)
+            let last = before.last.map { String($0).utf16.count } ?? 1
+            replace(NSRange(location: selection.location - last, length: last), with: "")
+        }
+        told(.keyboardDelete)
+    }
+
+    func adjustTextPosition(byCharacterOffset offset: Int) {
+        calls.append("move \(offset)")
+        // in UTF-16 units, and a move past either end not made at all: what ProxyCases found the real one does
+        let to = selection.location + (offset > 0 ? selection.length : 0) + offset
+        if (0...text.utf16.count).contains(to) { selection = NSRange(location: to, length: 0) }
+        told(.keyboardMove)
+    }
+
+    func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
+        preconditionFailure("the keyboard sets no marked text")
+    }
+
+    func unmarkText() {
+        preconditionFailure("the keyboard sets no marked text")
+    }
+
+    private func replace(_ r: NSRange, with s: String) {
+        text = (text as NSString).replacingCharacters(in: r, with: s)
+        selection = NSRange(location: r.location + s.utf16.count, length: 0)
+    }
+
+    // MARK: what the app does to it
+
+    /// The app sets its text (a chat's send), the cursor at the end.
+    func appSets(_ s: String) {
+        text = s
+        selection = NSRange(location: s.utf16.count, length: 0)
+        told(.appText)
+    }
+
+    /// A tap in the field puts the cursor at [at] (UTF-16).
+    func tapCursor(at: Int) {
+        selection = NSRange(location: min(max(0, at), text.utf16.count), length: 0)
+        told(.tapCursor)
+    }
+
+    /// The user selects [r] (UTF-16).
+    func select(_ r: NSRange) {
+        selection = r
+        told(.appSelection)
+    }
+
+    /// Another field of the same kind: another document.
+    func another(text: String = "") {
+        traitsAsMeasured()
+        self.text = text
+        selection = NSRange(location: text.utf16.count, length: 0)
+        documentIdentifier = UUID()
+    }
+
+    // what UIKit tells after [act], later on the main queue, as the table says
+    private func told(_ act: FieldNewsTable.Act) {
+        guard let news = FieldNewsTable.news[kind]?[act].map({ $0.map(\.upperBound) }), news != [0, 0, 0] else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let c = self?.controller else { return }
+            for _ in 0..<news[0] { c.textWillChange(nil) }
+            for _ in 0..<news[1] { c.textDidChange(nil) }
+            for _ in 0..<news[2] { c.selectionDidChange(nil) }
+        }
+    }
+}
