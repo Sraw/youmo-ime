@@ -622,7 +622,8 @@ impl<'d> PinyinSession<'d> {
         // the cursor inside it, which must show where it is
         let at = self.cursor as i64 - base as i64;
         let keys_shown = self.p.keys_shown && self.keyed().is_some();
-        joined(graph, &parts, &ends, base, &marked, &|start, end, shown| {
+        let added = |at: usize| self.nine_keys.as_ref().is_some_and(|n| n.added_at(at));
+        joined(graph, &parts, &ends, base, &marked, &added, &|start, end, shown| {
             keys_shown
                 && (b'a' as u16..=b'z' as u16).contains(&graph.input[start])
                 && shown.len() < end - start
@@ -786,6 +787,7 @@ fn joined(
     ends: &[usize],
     base: usize,
     marked: &[bool],
+    added: &dyn Fn(usize) -> bool,
     whole: &dyn Fn(usize, usize, &[u16]) -> bool,
 ) -> PlacesBuilder {
     let mut out = PlacesBuilder::default();
@@ -797,7 +799,7 @@ fn joined(
         } else if k > 0 {
             out.add(&[b' ' as u16], base + start, base + start, false);
         }
-        // a separator ending the part shows as the next joiner, or, last, not at all; a zhuyin tone as its mark
+        // a separator ending the part shows as the next joiner, or, last, after it; a zhuyin tone as its mark
         let last = graph.input[ends[k] - 1];
         let end = if last == SEPARATOR { ends[k] - 1 } else { ends[k] };
         let tone = ZhuyinKeys::tone_of(last);
@@ -807,6 +809,10 @@ fn joined(
         }
         let w = whole(start, end, &parts[k]);
         out.add_marked(&shown, base + start, base + end, w, marked[k]);
+        // the 分词 just pressed shows at once, so the user sees it typed and then deleted; a taken syllable's own does not
+        if k + 1 == parts.len() && end < ends[k] && !added(base + end) {
+            out.add(&[SEPARATOR], base + end, base + ends[k], false);
+        }
     }
     out
 }

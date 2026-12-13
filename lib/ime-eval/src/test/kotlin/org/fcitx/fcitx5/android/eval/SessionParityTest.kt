@@ -155,6 +155,10 @@ class SessionParityTest {
             }
         }
 
+        fun fixed(vararg steps: String) {
+            for (step in steps) if (step == "new") set("new") else lines += step
+        }
+
         private fun ask() {
             when (r(10)) {
                 0 -> act("?cand\t${r(3)}\t${3 + r(8)}")
@@ -433,6 +437,9 @@ class SessionParityTest {
                 fixtures(s)
                 s.set("spell\ton", "page\t7", "new")
                 s.typing(140)
+                // 分词 shown as typed: last, a second beside it, one with nothing before, two a backspace leaves together
+                s.fixed("new", "key\tx", "key\ti", "key\t'", "key\t'", "bs", "key\t'", "key\ta", "cursor\t0", "key\t'", "cursor\t2",
+                    "key\t'", "step\tmax", "raw", "key\tx", "key\t'", "key\ti", "key\t'", "key\ta", "cursor\t3", "bs", "step\tmax", "bs", "bs")
             },
             // 空格上屏联想词, typos and touches, fuzzy, Latin words, coarse and added words; learning off, then no user
             { s ->
@@ -467,6 +474,10 @@ class SessionParityTest {
                 s.keyed(NineKeyLetters.STANDARD)
                 s.set("keys\tnine", "spell\ton", "new")
                 s.typing(200)
+                // 1 last shows its 分词, once; a syllable taken shows none of its own
+                s.fixed("new", "key\t6", "key\t4", "key\t1", "key\t1", "bs", "bs", "syllable\t0\t-1", "key\t4", "key\t2", "bs", "bs", "bs")
+                // 1 right after a syllable taken shows the separator it put after itself, kept when the syllable is given back
+                s.fixed("new", "key\t6", "key\t4", "syllable\t0\t-1", "key\t1", "key\t1", "bs", "bs", "bs")
                 s.set("keys\tnine:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz", "abbreviations\toff", "new")
                 s.typing(60)
             },

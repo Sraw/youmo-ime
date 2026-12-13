@@ -47,6 +47,25 @@ class NineKeysUatTest {
     }
 
     @Test
+    @Uat("T9-110")
+    fun oneShowsItsSeparatorAtOnce() = with(EngineReplay(im = InputMethodCatalog.PINYIN)) {
+        type(EngineReplay.nineKeys("74"))
+        val shown = preedit
+        type(EngineReplay.nineKeys("1"))
+        expectPreedit("$shown'")
+        type(EngineReplay.nineKeys("1"))
+        expectPreedit("$shown'")
+        backspace()
+        expectPreedit(shown)
+        backspace(2)
+        type(EngineReplay.nineKeys("64"))
+        syllable("ni")
+        assertTrue("「$preedit」", "'" !in preedit)
+        type(EngineReplay.nineKeys("1"))
+        expectPreedit("ni'")
+    }
+
+    @Test
     @Uat("T9-05")
     fun oneSeparatesSyllables() = with(EngineReplay(im = InputMethodCatalog.PINYIN)) {
         type(EngineReplay.nineKeys("94126"))

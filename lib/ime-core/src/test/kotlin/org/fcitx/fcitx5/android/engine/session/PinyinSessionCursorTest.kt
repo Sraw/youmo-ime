@@ -50,11 +50,11 @@ class PinyinSessionCursorTest {
         assertEquals(2, fixed.cursor)
     }
 
-    // a trailing ' shows nowhere (xi): a step back from the end is not lost on the place before it
     @Test
-    fun aStepPassesAPlaceThePreeditCannotShow() {
+    fun aStepBackFromTheEndPassesTheSeparatorTypedLast() {
         val session = session()
-        assertEquals("xi", session.type("xi'").preedit)
+        assertEquals("xi'", session.type("xi'").preedit)
+        assertEquals(2, session.apply(Step(-1)).cursor)
         assertEquals(1, session.apply(Step(-1)).cursor)
     }
 
@@ -163,12 +163,48 @@ class PinyinSessionCursorTest {
     }
 
     @Test
-    fun aSeparatorLastIsAKeyNotShown() {
+    fun aSeparatorTypedLastShowsAtOnceAndGoesWithOneBackspace() {
         val session = session()
         val shown = session.type("xi'").preedit
         assertEquals(1, session.apply(Cursor(1)).cursor)
         assertEquals(session().type("xai'").preedit, session.apply(Key('a')).preedit)
-        assertEquals("xi", shown)
+        assertEquals("xi'", shown)
+        val again = session()
+        again.type("xi'")
+        assertEquals("xi", again.apply(Backspace).preedit)
+        assertEquals("xi'", again.apply(Key('\'')).preedit)
+        assertEquals("xi'", again.apply(Key('\'')).preedit)
+        assertEquals("xi", again.apply(Backspace).preedit)
+    }
+
+    @Test
+    fun aSeparatorBesideAnotherOrWithNothingBeforeItSeparatesNothing() {
+        val session = session()
+        session.type("xian")
+        session.apply(Cursor(2))
+        assertEquals("xi'an", session.apply(Key('\'')).preedit)
+        val beside = session.apply(Key('\''))
+        assertTrue(beside.handled)
+        assertEquals("xi'an", beside.preedit)
+        session.apply(Step(-1))
+        assertEquals("xi'an", session.apply(Key('\'')).preedit)
+        session.apply(Step.START)
+        val first = session.apply(Key('\''))
+        assertTrue(first.handled)
+        assertEquals("xi'an", first.preedit)
+        assertEquals(0, first.cursor)
+    }
+
+    @Test
+    fun twoSeparatorsLeftSideBySideByABackspaceAreOne() {
+        val session = session()
+        session.type("x'i'a")
+        session.apply(Cursor(3))
+        val joined = session.apply(Backspace)
+        assertEquals("x'a", joined.preedit)
+        session.apply(Step.END)
+        assertEquals("x'", session.apply(Backspace).preedit)
+        assertEquals("x", session.apply(Backspace).preedit)
     }
 
     @Test

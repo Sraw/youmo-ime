@@ -760,6 +760,24 @@ impl<'d> PinyinSession<'d> {
         } else {
             c
         };
+        // the unseen separator after a syllable taken, pressed for: the user's from now on, so it shows
+        let before = self.cursor.checked_sub(1).filter(|&b| b >= from);
+        if key == SEPARATOR
+            && let Some(b) = before
+            && self.nine_keys.as_mut().is_some_and(|n| n.keep_added(b))
+        {
+            self.read();
+            return self.snapshot(Text::new(), true);
+        }
+        // with nothing before it, or beside another, a 分词 separates nothing: unseen, it would cost a backspace
+        let input = &self.input;
+        if key == SEPARATOR
+            && (before.is_none()
+                || before.and_then(|b| input.get(b)) == Some(&SEPARATOR)
+                || input.get(self.cursor) == Some(&SEPARATOR))
+        {
+            return self.snapshot(Text::new(), true);
+        }
         self.insert(&[key], glided, at, touch);
         self.read();
         self.snapshot(Text::new(), true)
@@ -837,6 +855,13 @@ impl<'d> PinyinSession<'d> {
             self.recorder.pressed.delete(self.cursor - 1, &self.input, letters.as_ref());
             self.cursor -= 1;
             self.input.remove(self.cursor);
+            // two 分词 left side by side show as one: the one unseen goes too
+            let c = self.cursor;
+            if c > 0 && self.input[c - 1] == SEPARATOR && self.input.get(c) == Some(&SEPARATOR) {
+                self.recorder.pressed.delete(c - 1, &self.input, letters.as_ref());
+                self.cursor -= 1;
+                self.input.remove(self.cursor);
+            }
             while self.pieces.last().is_some_and(|p| p.end > self.cursor || p.end >= self.input.len()) {
                 self.pieces.pop();
             }

@@ -1014,3 +1014,8 @@
 - **预期**：「高」三种都认出撇；「中」刚好过 0.48 个键高时认出；「低」都当点按 o。横屏、悬浮时键矮，同样按那时的键高算（不短于 16dp）。
 - **JVM**：`StrokeUatTest.theSensitivityIsReadAtEachTouch`（竖屏全键盘、九键按键高）；三档 × 三种键高见 Rust `stroke_lift.rs`、`key_touches/tests.rs`；横屏、悬浮设备上跑。
 
+### PY-310 [P1] 分词一按就显示，退格删它看得见
+- **前提**：B0（全拼，全键盘）。
+- **操作**：点 x i，点 ⇧ 位置上的「分词」，看编码行；再点一次分词，看编码行；点 ⌫，看编码行；再点分词、a n，看编码行和候选。另在空的编码行里先点一下分词（没打字时那里是 ⇧，换成 14 键或在九键上点 1）。
+- **预期**：点了分词编码行马上是 `xi'`（修好前还是 `xi`，看不出按了）；紧接着再点分词什么都不变，仍是 `xi'`；⌫ 删掉这个 `'`，编码行回到 `xi`；再点分词、a n 后是 `xi'an`，候选有「西安」。光标前什么都没有时点分词什么都不打出来。
+- **JVM**：`PinyinSeparatorUatTest.aSeparatorShowsAtOnceAndOneIsEnough`（真数据：xi' 显示 xi'，再按一次不变，退格回 xi，接着 an 有西安）；ime-core `PinyinSessionCursorTest.aSeparatorTypedLastShowsAtOnceAndGoesWithOneBackspace`、`aSeparatorBesideAnotherOrWithNothingBeforeItSeparatesNothing`、`twoSeparatorsLeftSideBySideByABackspaceAreOne`，Rust 的同一套由 parity/session 金文件对齐；设备上照跑（编码行画出来的样子）。

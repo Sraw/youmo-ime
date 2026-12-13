@@ -77,7 +77,7 @@ class NineKeysSemicolonTest {
         s.type("y")
         val cut = s.apply(Key('\''))
         assertFalse(cut.syllables.toString(), "ying" in cut.syllables)
-        assertEquals("y", cut.preedit)
+        assertEquals("y'", cut.preedit)
         val typed = s.type("yi")
         assertEquals("一一", typed.candidates.first())
         assertEquals("yyi", s.apply(Action.CommitRaw).commit)

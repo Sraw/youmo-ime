@@ -188,7 +188,7 @@ r	men
 r	men
 r	m		
 >key	'
-=		men	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+=		men'	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乣en
 r	men
 r	men
@@ -1079,7 +1079,7 @@ r	shang	you	qu	jue	ni
 r	shang	you	qu	jue	ni
 @uptime	36980
 >key	'
-=		shang you qu jue ni	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+=		shang you qu jue ni'	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	亅亽乼乙乲	亅亽乼乘乲	丅亽乼乙乲	亄亽乼乙乲	亃亽乼乙乲
 r	shang	you	qu	jue	ni
 r	shang	you	qu	jue	ni
@@ -1112,7 +1112,7 @@ r	shang	you	qu	jue	ni	zai
 r	shang	you	qu	jue	ni	zai
 r	shang	you	qu	jue	ni	zai
 >key	'
-=		shang you qu jue ni'zai	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+=		shang you qu jue ni'zai'	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	亅亽乼乙乲什	亅亽乼乘乲什	亅亽乼乙乲丛	亅亽乼乙乲丝	丅亽乼乙乲什
 r	shang	you	qu	jue	ni	zai
 r	shang	you	qu	jue	ni	zai
@@ -1244,7 +1244,7 @@ r	ma
 r	ma
 @uptime	43893
 >key	'
-=		ma	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+=		ma'	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	下	乧	书	乤	乥
 r	ma
 r	ma
@@ -1326,7 +1326,7 @@ r	hao
 r	hao
 r	hao
 >key	'
-=		hao	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+=		hao'	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	义	乇	与	么	乊
 r	hao
 r	hao
@@ -2097,7 +2097,7 @@ r	men	ou
 r	men	ou
 @uptime	68843
 >key	'
-=		men ou	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+=		men ou'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乨乶	乪乶	乨乸	乨乷	乨乹
 r	men	ou
 r	men	ou
@@ -2500,7 +2500,7 @@ r	guo	ge	he
 r	guo	ge	he
 @uptime	80554
 >key	'
-=		guo ge he	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+=		guo ge he'	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	乃乀之	乃丿之	乄乀之	乄丿之	乆乀之
 r	guo	ge	he
 r	guo	ge	he
@@ -2791,7 +2791,7 @@ r	xi	zhang
 r	xi	zhang
 @uptime	94163
 >key	'
-=		xi zhang	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+=		xi zhang'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	亰丐	亱丐	亳丐	亲丐	亰仄
 r	xi	zhang
 r	xi	zhang
@@ -3135,7 +3135,7 @@ r	ou	he
 r	ou	he
 @uptime	103318
 >key	'
-=		o he	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+=		o he'	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乵之	乸之	乷之	乹之	乶之
 r	o	he
 r	ou	he
@@ -3226,7 +3226,7 @@ r	qu
 r	qu
 @uptime	108356
 >key	'
-=		qu	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+=		qu'	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	乼	乻
 r	qu
 r	qu
@@ -3811,7 +3811,7 @@ r	zhong
 r	zhong
 r	zhong	ge
 >key	'
-=		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+=		zhong'	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仇乀
 r	zhong
 r	zhong
@@ -4049,7 +4049,7 @@ r	men	ou
 r	men	ou
 @uptime	134985
 >key	'
-=		men ou	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+=		men ou'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乨乶	乩乶	乨乸	乪乶	乩乸
 r	men	ou
 r	men	ou
@@ -4227,7 +4227,7 @@ r	men	ou
 r	men	ou
 r	men	ou
 >key	'
-=		men ou	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+=		men ou'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乨乶	乩乶	乨乸	乪乶	乨乷
 r	men	ou
 r	men	ou
@@ -5187,7 +5187,7 @@ r	zhong
 r	zhong	ge
 @uptime	174380
 >key	'
-=		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+=		zhong'	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仇乀
 r	zhong
 r	zhong
@@ -5907,7 +5907,7 @@ r	guo	zi
 r	guo	zi
 r	guo	zi
 >key	'
-=		guo zi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+=		guo zi'	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	乄𠜎	乃𠜎	乆𠜎	乃仉	乃今
 r	guo	zi
 r	guo	zi
@@ -6026,7 +6026,7 @@ r	jia	n	guo	he
 r	jian	ge	he
 r	jian	ge	he
 >key	'
-=		jiang he	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
+=		jiang he'	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
 c	乕之	乑乀之	乌买乃之	乓乀之	乑丿之
 r	jiang	he
 r	jian	ge	he
@@ -6593,7 +6593,7 @@ r	you	shuo
 r	you	shuo
 r	you	shuo
 >key	'
-=		you shuo	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+=		you shuo'	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	东亟	东丙	亽亟	亽丙	东亢
 r	you	shuo
 r	you	shuo
@@ -6840,7 +6840,7 @@ r	jian
 r	jian
 r	jia	n
 >key	'
-=		jian	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+=		jian'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乑	乓	乔	乒	乌乭
 r	jian
 r	jian
@@ -7355,7 +7355,7 @@ r
 r
 @uptime	234503
 >key	'
-=		men	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+=		men'	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	乨	乩	乪	乫	乣en
 r
 r
@@ -9360,7 +9360,7 @@ r
 r
 r
 >key	'
-=		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+=		zhong'	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仇乀
 r
 r
@@ -10201,7 +10201,7 @@ r
 r
 @uptime	323569
 >key	'
-=		men ou	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+=		men ou'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乨乶	乪乶	乩乶	乨乸	乨乷
 r
 r
@@ -11742,7 +11742,7 @@ r
 r
 @uptime	382867
 >key	'
-=		men	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+=		men'	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	乨	乩	乪	乫	乣en
 r
 r
@@ -11882,7 +11882,7 @@ r
 r
 r
 >key	'
-=		guo	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+=		guo'	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	乃	乄	乆	久
 r
 r
@@ -12110,7 +12110,7 @@ r
 r
 @uptime	393095
 >key	'
-=		chang jia da	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+=		chang jia da'	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
 c	东乌严	业乌严	东乎严	丛乌严	东乏严
 r
 r
@@ -12248,7 +12248,7 @@ r
 r
 r
 >key	'
-=		men	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+=		men'	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	乨	乩	乪	乫	乣en
 r
 r
@@ -12274,7 +12274,7 @@ r
 r
 r
 >key	'
-=		men'ou	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+=		men'ou'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乪乶	乨乶	乩乶	乨乸	乪乸
 r
 r
@@ -12473,7 +12473,7 @@ r
 r
 r
 >key	'
-=		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+=		zhong'	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仇乀
 r
 r
@@ -13119,7 +13119,7 @@ c	什东	丝丞	丝东	什东乊	什丢
 c	丝丞	什丢	什专	丝丢	丝专
 @uptime	436881
 >key	'
-=		zai chu	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+=		zai chu'	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	丝丞	什丢	什专	丝丢	丝专
 >key	t
 =		zai chu't	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -13215,7 +13215,7 @@ c	乨乵	乨乸	乨乷	乪乵	乨乺
 =		men ou	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乨乸	乨乷	乨乺	乨乹	乨乶
 >key	'
-=		men ou	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+=		men ou'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乨乸	乨乷	乨乺	乨乹	乨乶
 @uptime	443157
 >key	j
@@ -13620,7 +13620,7 @@ c	乨乸乓	乨乷乓	乨乸乑	乨乷乑	乨乺乓
 =		men ou jian g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乨乸乓乂	乨乷乓乂	乨乸乓丿	乨乷乓丿	乨乸乓乀
 >key	'
-=		men ou jian g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+=		men ou jian g'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乨乸乓乂	乨乷乓乂	乨乸乓丿	乨乷乓丿	乨乸乓乀
 @uptime	471976
 >key	e
@@ -13628,7 +13628,7 @@ c	乨乸乓乂	乨乷乓乂	乨乸乓丿	乨乷乓丿	乨乸乓乀
 c	乨乸乕丼	乪乶乕丽	乨乶乕丼	乨乸乓乀丼	乨乷乓乀丼
 @uptime	472158
 >bs
-=		men ou jian g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+=		men ou jian g'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乨乸乓乂	乨乷乓乂	乨乸乓丿	乨乷乓丿	乨乸乓乀
 >key	e
 =		men ou jiang'e	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
@@ -14158,7 +14158,7 @@ c	乨	乪	乩	乫	乣丼
 =		men	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	乨	乩	乪	乫	乣en
 >key	'
-=		men	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+=		men'	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	乨	乩	乪	乫	乣en
 >key	o
 =		men'o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -14245,7 +14245,7 @@ c	下	乨	乧	乥	书
 c	下	乧	书	乤	乥
 @uptime	509685
 >key	'
-=		ma	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+=		ma'	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	下	乧	书	乤	乥
 @uptime	510557
 >key	y
@@ -14369,7 +14369,7 @@ c	乎	乌	乓	乑	乍
 =		jian	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	乓	乑	乔	乒	乌乴
 >key	'
-=		jian	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+=		jian'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乓	乑	乔	乒	乌乴
 >key	n
 =		jian'n	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
@@ -14379,7 +14379,7 @@ c	乓乴	乑乴	乓乲	乓乭	乑乲
 =		jian'ni	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	乓乲	乑乲	乌乴乲	乔乲	乒乲
 >key	'
-=		jian'ni	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
+=		jian'ni'	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	乓乲	乑乲	乌乴乲	乔乲	乒乲
 @uptime	518779
 >key	j
@@ -14432,7 +14432,7 @@ c	乲乓乎	乲乓乌	乲乓乓	乲乓乑	乲乑乎
 c	乲乓乓	乲乓乑	乲乑乓	乲乑乑	乲乓乔
 @uptime	521538
 >key	'
-=		乔ni'jian jian	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+=		乔ni'jian jian'	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乲乓乓	乲乓乑	乲乑乓	乲乑乑	乲乓乔
 >key	n
 =		乔ni'jian jian'n	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -15542,7 +15542,7 @@ r	le	zhong
 r	le	zhong
 @uptime	557310
 >key	1
-=		le'zhong	0	0	1	1	0	10	0	1		38	0	-1	0	0	-1	0	0
+=		le'zhong'	0	0	1	1	0	10	0	1		38	0	-1	0	0	-1	0	0
 c	世仈	世仇	丒仈	世仆	丒仇
 y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
 r	le	zhong
@@ -15679,7 +15679,7 @@ r	zhang	shang
 r	xiang	shang
 @uptime	560344
 >key	1
-=		xiang shang	0	0	1	1	0	29	0	1		44	0	-1	0	0	-1	0	0
+=		xiang shang'	0	0	1	1	0	29	0	1		44	0	-1	0	0	-1	0	0
 c	亸亃	亸丅	亹亃	丐亃	亹丅
 y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 r	xiang	shang
@@ -16003,7 +16003,7 @@ r	o	he
 r	o	hao
 @uptime	568768
 >key	1
-=		n g	0	0	1	1	0	15	0	1		60	0	-1	0	0	-1	0	0
+=		n g'	0	0	1	1	0	15	0	1		60	0	-1	0	0	-1	0	0
 c	买乃	乵义	乵乂	乵之	乵乇
 y	ni	mi	o	m	n
 r	n	guo
@@ -16203,7 +16203,7 @@ r	n	he	jue
 r	n	he	jue
 @uptime	575702
 >key	1
-=		o he jue	0	0	1	1	0	14	0	1		70	0	-1	0	0	-1	0	0
+=		o he jue'	0	0	1	1	0	14	0	1		70	0	-1	0	0	-1	0	0
 c	乵之乘	乵之习	乵之乙	乭之乘	买之乘
 y	o	mie	nie	ni	mi	m	n
 r	o	he	jue
@@ -16827,7 +16827,7 @@ r	jia	da	ou	zi	zhong
 r	jia	da	ou	zhong	zhong
 @uptime	596535
 >key	1
-=		jia'da ou yi zhong	0	0	1	1	0	11	0	1		94	0	-1	0	0	-1	0	0
+=		jia'da ou yi zhong'	0	0	1	1	0	11	0	1		94	0	-1	0	0	-1	0	0
 c	乌严乶丑仈	乌严乶仈仈	乌严乶丑仇	乌严乶𠜎仇	乌严乶仇仇
 y	da	dan	dao	fan	fa	e	d	f
 r	jia	da	ou	yi	zhong
@@ -16907,7 +16907,7 @@ r	jian
 r	jian
 r	jia
 >key	1
-=		jia	0	0	1	1	0	11	0	1		1	0	-1	0	0	-1	0	0
+=		jia'	0	0	1	1	0	11	0	1		1	0	-1	0	0	-1	0	0
 c	乎	乌	乓	乑	乍
 y	jia	lia	ji	li	j	k	l
 r	jia
@@ -17025,7 +17025,7 @@ r	jia	de
 r	jia	de
 @uptime	602163
 >bs
-=		jia	0	0	1	1	0	11	0	1		5	0	-1	0	0	-1	0	0
+=		jia'	0	0	1	1	0	11	0	1		5	0	-1	0	0	-1	0	0
 c	乎	乌	乓	乑	乍
 y	jia	lia	ji	li	j	k	l
 r	jia
@@ -17128,7 +17128,7 @@ r	jue	men	ou
 r	lüe	men	nü
 @uptime	605984
 >key	1
-=		lve men nv	0	0	1	1	0	13	0	1		13	0	-1	0	0	-1	0	0
+=		lve men nv'	0	0	1	1	0	13	0	1		13	0	-1	0	0	-1	0	0
 c	习乨乴	习乨乸	乙乨乴	乙乨乸	乡乨乴
 y	lve	jue	ju	ku	lu	lv	j	k	l
 r	lüe	men	nü
@@ -17994,7 +17994,7 @@ r	men
 r	o		
 @uptime	631081
 >key	1
-=		men	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
+=		men'	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乵36
 y	men	nen	me	ne	o	m	n
 r	men
@@ -18014,7 +18014,7 @@ r	men	men
 r	men	n
 @uptime	632375
 >bs
-=		men	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
+=		men'	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乵36
 y	men	nen	me	ne	o	m	n
 r	men
@@ -18042,7 +18042,7 @@ r	men	ou
 r	men	o	ta
 @uptime	632857
 >key	1
-=		men'nv	0	0	1	1	0	16	0	1		41	0	-1	0	0	-1	0	0
+=		men'nv'	0	0	1	1	0	16	0	1		41	0	-1	0	0	-1	0	0
 c	乨乴	乨乸	乨乷	乨乶	乨乵交
 y	men	nen	me	ne	o	m	n
 r	men	nü
@@ -19229,7 +19229,7 @@ r	jian	ni
 r	jian	n	guo
 r	jian	o	hao
 >key	1
-=		jian ni	0	0	1	1	0	14	0	1		92	0	-1	0	0	-1	0	0
+=		jian ni'	0	0	1	1	0	14	0	1		92	0	-1	0	0	-1	0	0
 c	乓乲	乑乲	乔乲	乓买乃	乓乵义
 y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
 r	jian	ni
@@ -19514,7 +19514,7 @@ r	you	qu
 r	wo	ta	qu
 r	wo	ta	qu
 >key	1
-=		you qu	0	0	1	1	0	16	0	1		4	0	-1	0	0	-1	0	0
+=		you qu'	0	0	1	1	0	16	0	1		4	0	-1	0	0	-1	0	0
 c	亽乼	东乼	丆乼	亭亦乼	京亦乼
 y	you	zou	wo	yo	w	x	y	z
 r	you	qu
@@ -19612,7 +19612,7 @@ r	wo	ta
 r	wo	ta
 r	wo	ta
 >key	1
-=		wo't	0	0	1	1	0	12	0	1		9	0	-1	0	0	-1	0	0
+=		wo't'	0	0	1	1	0	12	0	1		9	0	-1	0	0	-1	0	0
 c	亭亦	亭交	京亦	京交	七亦
 y	t
 r	wo	ta

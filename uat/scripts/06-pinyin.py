@@ -999,3 +999,25 @@ def py301(d):
     d.pick("是")
     check(d.field_text() == "是", f"点「是」后框里「{d.field_text()}」")
     return f"{was[:3]} → {c[:3]}，「{left}」→「{p}」"
+
+
+@case("PY-310")
+def py310(d):
+    d.type("xi")
+    d.cands()
+    sep = d.keys(refresh=True).get("分词")
+    if sep is None:
+        raise Blocked("打 xi 后 ⇧ 的位置没有分词")
+    d.tap(sep, after=0.5)
+    once = d.preedit()
+    d.tap(sep, after=0.5)
+    twice = d.preedit()
+    d.press("bksp", after=0.5)
+    back = d.preedit()
+    d.tap(sep, after=0.5)
+    d.type("an", after=0.8)
+    whole, c = d.preedit(), d.cands(want="西安")
+    check(once.endswith("'") and twice == once, f"点分词后「{once}」，再点「{twice}」")
+    check(not back.endswith("'") and back.replace(" ", "") == "xi", f"⌫ 后「{back}」")
+    check(whole.replace(" ", "") == "xi'an" and "西安" in c, f"分词再 an：「{whole}」，候选 {c[:4]}")
+    return f"「{once}」→ 再点「{twice}」→ ⌫「{back}」→「{whole}」"

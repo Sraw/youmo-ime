@@ -3256,7 +3256,7 @@ h	jvnj	ojwe	oiwf	ovdc	okmq
 c	于	二	些	一	亚
 h	ojwe	oiwf	vqgg	ovdc	vtar
 >key	'
-=		shi	0	0	1	1	0	26	0	1		0	0	-1	1	0	-1	0	0
+=		shi'	0	0	1	1	0	26	0	1		0	0	-1	1	0	-1	0	0
 c	于	二	些	一	亚
 h	ojwe	oiwf	vqgg	ovdc	vtar
 >key	h
@@ -3599,7 +3599,7 @@ c	亸乀亦	亸丿亦	亸乀交	亶乀亦	亸丿交
 h	kyna	kkna	kykj	yyna	kkkj
 @uptime	595900
 >key	'
-=		x g t	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
+=		x g t'	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
 c	亸乀亦	亸丿亦	亸乀交	亶乀亦	亸丿交
 h	kyna	kkna	kykj	yyna	kkkj
 @uptime	595940
@@ -4999,7 +4999,7 @@ Q	-
 Q	1
 @uptime	835590
 >key	'
-=		men gun	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
+=		men gun'	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
 c	乨gun	乪gun	乨gu乴	乨gu乲	乩gun
 h					
 @uptime	835940
@@ -11682,7 +11682,7 @@ h
 Q	
 @uptime	2005610
 >key	'
-=		k c s r	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
+=		k c s r'	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	k丢二乽	k丢二亁	k丢丅乽	k丢亟乽	k丢亃乽
 h					
 @uptime	2006510
@@ -11753,7 +11753,7 @@ c	丑乀乵丘	丑丿乵丘	亽乀乵丘	亽丿乵丘	丑乀乵严
 h	yyny	ykny	oyny	okny	yynv
 @uptime	2014750
 >key	'
-=		y g o da	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
+=		y g o da'	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
 c	丑乀乵丘	丑丿乵丘	亽乀乵丘	亽丿乵丘	丑乀乵严
 h	yyny	ykny	oyny	okny	yynv
 @uptime	2015650
@@ -11781,7 +11781,7 @@ c	乴ya	乳ya	乭vya	买vya	乮vya
 h					
 @uptime	2020150
 >key	'
-=		nv ya	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
+=		nv ya'	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
 c	乴ya	乳ya	乭vya	买vya	乮vya
 h					
 @uptime	2020190

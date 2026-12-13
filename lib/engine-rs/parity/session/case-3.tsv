@@ -17,7 +17,7 @@ c	丑	𠜎	亰	人	亸
 y	yi	zi	xi	w	x	y	z
 @uptime	2676
 >key	1
-=		yi	0	0	1	1	0	28	0	1		2	0	-1	0	0	-1	0	0
+=		yi'	0	0	1	1	0	28	0	1		2	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	亸
 y	yi	zi	xi	w	x	y	z
 @uptime	3020
@@ -89,7 +89,7 @@ y	yi	zi	xi	w	x	y	z
 c	丑丅丑亟	丑业亟	丑丅丑亢	丑丅丐亟	丑业亢
 y	yi	zi	xi	w	x	y	z
 >key	1
-=		yi'ai ang shuo	0	0	1	1	0	33	0	1		6	0	-1	0	0	-1	0	0
+=		yi'ai ang shuo'	0	0	1	1	0	33	0	1		6	0	-1	0	0	-1	0	0
 c	丑丅丑亟	丑业亟	丑丅丑亢	丑丅丐亟	丑业亢
 y	yi	zi	xi	w	x	y	z
 @uptime	6364
@@ -98,7 +98,7 @@ y	yi	zi	xi	w	x	y	z
 c	丑丅丑亟义	丑业亟义	丑丅丑亟乂	丑丅丑亟之	丑丅丐亟义
 y	yi	zi	xi	w	x	y	z
 >bs
-=		yi'ai ang shuo	0	0	1	1	0	33	0	1		6	0	-1	0	0	-1	0	0
+=		yi'ai ang shuo'	0	0	1	1	0	33	0	1		6	0	-1	0	0	-1	0	0
 c	丑丅丑亟	丑业亟	丑丅丑亢	丑丅丐亟	丑业亢
 y	yi	zi	xi	w	x	y	z
 >key	4
@@ -402,7 +402,7 @@ y	ba	ca	a	b	c
 c	世丑	丒丑	世𠜎	专丑	世亰
 y	ba	ca	a	b	c
 >key	1
-=		ba yi	0	0	1	1	0	15	0	1		27	0	-1	0	0	-1	0	0
+=		ba yi'	0	0	1	1	0	15	0	1		27	0	-1	0	0	-1	0	0
 c	世丑	丒丑	世𠜎	专丑	世亰
 y	ba	ca	a	b	c
 @uptime	20713
@@ -536,7 +536,7 @@ y	ai	bian	biao	chan	chao	cha	bi	ci	a	b	c
 c	丅丐	丅丑	业	丛	丈丑
 y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c
 >key	1
-=		ai ang	0	0	1	1	0	15	0	1		44	0	-1	0	0	-1	0	0
+=		ai ang'	0	0	1	1	0	15	0	1		44	0	-1	0	0	-1	0	0
 c	丅丐	丅丑	业	丛	丈丑
 y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c
 >key	6
@@ -940,7 +940,7 @@ y	lve	jue	ju	ku	lu	lv	j	k	l
 c	习亭	习京	习七	乡亭	乡京
 y	lve	jue	ju	ku	lu	lv	j	k	l
 >key	1
-=		lve wo	0	0	1	1	0	12	0	1		89	0	-1	0	0	-1	0	0
+=		lve wo'	0	0	1	1	0	12	0	1		89	0	-1	0	0	-1	0	0
 c	习亭	习京	习七	乡亭	乡京
 y	lve	jue	ju	ku	lu	lv	j	k	l
 @uptime	50105
@@ -1171,7 +1171,7 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 c	丑丈丑	𠜎丈丑	亰丈丑	人丈丑	亳丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 >key	1
-=		yi ai ang	0	0	1	1	0	18	0	1		20	0	-1	0	0	-1	0	0
+=		yi ai ang'	0	0	1	1	0	18	0	1		20	0	-1	0	0	-1	0	0
 c	丑丈丑	𠜎丈丑	亰丈丑	人丈丑	亳丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 >key	7
@@ -1202,7 +1202,7 @@ c	丑丈丑亟	丑丈丑亢	𠜎丈丑亟	丑丈丑丙	亰丈丑亟
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 @uptime	68405
 >key	1
-=		yi ai ang'shuo	0	0	1	1	0	18	0	1		20	0	-1	0	0	-1	0	0
+=		yi ai ang'shuo'	0	0	1	1	0	18	0	1		20	0	-1	0	0	-1	0	0
 c	丑丈丑亟	丑丈丑亢	𠜎丈丑亟	丑丈丑丙	亰丈丑亟
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 >key	4
@@ -1289,7 +1289,7 @@ c	丿亸	丿丐	乀亸	乀丐	之丐
 y	ge	he	g	h
 @uptime	72395
 >key	1
-=		ge xiang	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
+=		ge xiang'	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
 c	丿亸	丿丐	乀亸	乀丐	之丐
 y	ge	he	g	h
 @uptime	72767
@@ -2161,7 +2161,7 @@ y	w	x	y	z
 c	丑	𠜎	亰	人	亸
 y	yi	zi	xi	w	x	y	z
 >key	1
-=		yi	0	0	1	1	0	28	0	1		27	0	-1	0	0	-1	0	0
+=		yi'	0	0	1	1	0	28	0	1		27	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	亸
 y	yi	zi	xi	w	x	y	z
 @uptime	126579
@@ -2355,7 +2355,7 @@ c	亶	亵	亸	丑下	丑丌
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 @uptime	138299
 >key	1
-=		xian	0	0	1	1	0	26	0	1		46	0	-1	0	0	-1	0	0
+=		xian'	0	0	1	1	0	26	0	1		46	0	-1	0	0	-1	0	0
 c	亶	亵	亸	丑下	丑丌
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 >key	9
@@ -2542,7 +2542,7 @@ y	a	b	c
 c	下	丌	丑	三	一乯
 y	an	ao	bo	a	b	c
 >key	1
-=		an	0	0	1	1	0	16	0	1		72	0	-1	0	0	-1	0	0
+=		an'	0	0	1	1	0	16	0	1		72	0	-1	0	0	-1	0	0
 c	下	丌	丑	三	一乯
 y	an	ao	bo	a	b	c
 >key	6
@@ -2575,7 +2575,7 @@ y	an	ao	bo	a	b	c
 c	丌乧亶	下乧亶	丌下亶	三乧亶	丑乧亶
 y	an	ao	bo	a	b	c
 >key	1
-=		an'ma xian	0	0	1	1	0	22	0	1		72	0	-1	0	0	-1	0	0
+=		an'ma xian'	0	0	1	1	0	22	0	1		72	0	-1	0	0	-1	0	0
 c	丌乧亶	下乧亶	丌下亶	三乧亶	丑乧亶
 y	an	ao	bo	a	b	c
 >key	5
@@ -2863,7 +2863,7 @@ y	a	b	c
 c	世丑丿丑丈丑	一丑丿丑丈丑	丗亰丿丑丈丑	丒丑丿丑丈丑	世丑丿亰丈丑
 y	a	b	c
 >key	1
-=		一b yi ge yi ai ang	0	0	1	1	0	19	0	1		94	0	-1	0	0	-1	0	0
+=		一b yi ge yi ai ang'	0	0	1	1	0	19	0	1		94	0	-1	0	0	-1	0	0
 c	世丑丿丑丈丑	一丑丿丑丈丑	丗亰丿丑丈丑	丒丑丿丑丈丑	世丑丿亰丈丑
 y	a	b	c
 >key	7
@@ -2941,7 +2941,7 @@ y	xi	zhai	xia	zha	yi	zi	w	x	y	z
 c	丑丈丑	𠜎丈丑	亰丈丑	人丈丑	亳丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 >key	1
-=		yi ai ang	0	0	1	1	0	18	0	1		4	0	-1	0	0	-1	0	0
+=		yi ai ang'	0	0	1	1	0	18	0	1		4	0	-1	0	0	-1	0	0
 c	丑丈丑	𠜎丈丑	亰丈丑	人丈丑	亳丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 @uptime	166931
@@ -3411,7 +3411,7 @@ c	丑	亰	亳	人	亻
 y	yi	zi	xi	w	x	y	z
 @uptime	190117
 >key	1
-=		yi	0	0	1	1	0	28	0	1		53	0	-1	0	0	-1	0	0
+=		yi'	0	0	1	1	0	28	0	1		53	0	-1	0	0	-1	0	0
 c	丑	亰	亳	人	亻
 y	yi	zi	xi	w	x	y	z
 >key	2
@@ -3596,7 +3596,7 @@ c	丑丈丑	亻丈丑	且丈丑	𠜎丈丑	亰丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 @uptime	197509
 >key	1
-=		yi ai ang	0	0	1	1	0	18	0	1		78	0	-1	0	0	-1	0	0
+=		yi ai ang'	0	0	1	1	0	18	0	1		78	0	-1	0	0	-1	0	0
 c	丑丈丑	亻丈丑	且丈丑	𠜎丈丑	亰丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 @uptime	197796
@@ -3759,7 +3759,7 @@ y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 c	亸	丐	亷	丑丑	亹
 y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 >key	1
-=		xiang	0	0	1	1	0	25	0	1		88	0	-1	0	0	-1	0	0
+=		xiang'	0	0	1	1	0	25	0	1		88	0	-1	0	0	-1	0	0
 c	亸	丐	亷	丑丑	亹
 y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 >key	4
@@ -3965,7 +3965,7 @@ y	j	k	l
 c	世	丒	乞	也
 y	le	ke	j	k	l
 >key	1
-=		le	0	0	0	1	0	4	0	1		11	0	-1	0	0	-1	0	0
+=		le'	0	0	0	1	0	4	0	1		11	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
 y	le	ke	j	k	l
 @uptime	212892
@@ -4393,7 +4393,7 @@ y	w	x	y	z
 c	丑	亰	亳	人	亻
 y	yi	zi	xi	w	x	y	z
 >key	1
-=		yi	0	0	1	1	0	28	0	1		46	0	-1	0	0	-1	0	0
+=		yi'	0	0	1	1	0	28	0	1		46	0	-1	0	0	-1	0	0
 c	丑	亰	亳	人	亻
 y	yi	zi	xi	w	x	y	z
 >key	2
@@ -4438,7 +4438,7 @@ c	丑丈丑亟	丑丈丑亢	亻丈丑亟	丑丈丑丙	𠜎丈丑亟
 y	yi	zi	xi	w	x	y	z
 @uptime	242623
 >key	1
-=		yi'ai ang shuo	0	0	1	1	0	33	0	1		48	0	-1	0	0	-1	0	0
+=		yi'ai ang shuo'	0	0	1	1	0	33	0	1		48	0	-1	0	0	-1	0	0
 c	丑丈丑亟	丑丈丑亢	亻丈丑亟	丑丈丑丙	𠜎丈丑亟
 y	yi	zi	xi	w	x	y	z
 @uptime	243213
@@ -4831,7 +4831,7 @@ y	ge	he	g	h
 c	丿义亶之乘乲二习	乂义亶之乘乲二习	丿义亶之乘乲一习	丿义亶之乘乲二乗	丿义亶丿乡乲二习
 y	ge	he	g	h
 >key	1
-=		丁一人ge h xian he jue ni shi lv	0	0	1	1	0	11	0	1		74	0	-1	0	0	-1	0	0
+=		丁一人ge h xian he jue ni shi lv'	0	0	1	1	0	11	0	1		74	0	-1	0	0	-1	0	0
 c	丿义亶之乘乲二习	乂义亶之乘乲二习	丿义亶之乘乲一习	丿义亶之乘乲二乗	丿义亶丿乡乲二习
 y	ge	he	g	h
 >key	5
@@ -5106,7 +5106,7 @@ y	w	x	y	z
 c	丑	人	亰	亳	亻
 y	yi	zi	xi	w	x	y	z
 >key	1
-=		yi	0	0	1	1	0	28	0	1		96	0	-1	0	0	-1	0	0
+=		yi'	0	0	1	1	0	28	0	1		96	0	-1	0	0	-1	0	0
 c	丑	人	亰	亳	亻
 y	yi	zi	xi	w	x	y	z
 >key	2
@@ -5676,7 +5676,7 @@ y	ang	an	ao	bo	a	b	c
 c	zhai丑亟	zhai丐亟	zhai丑亢	zhai丑丙	zhai丐亢
 y	ang	an	ao	bo	a	b	c
 >key	1
-=		zhai'ang shuo	0	0	0	1	0	5	0	1		53	0	-1	0	0	-1	0	0
+=		zhai'ang shuo'	0	0	0	1	0	5	0	1		53	0	-1	0	0	-1	0	0
 c	zhai丑亟	zhai丐亟	zhai丑亢	zhai丑丙	zhai丐亢
 y	ang	an	ao	bo	a	b	c
 >key	4
@@ -5764,7 +5764,7 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 c	丑丈丑亟	丑丈丑亢	丑丈丑丙	丑丈丑亣	丑丈丑亠
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 >key	1
-=		yi ai ang shuo	0	0	1	1	0	18	0	1		58	0	-1	0	0	-1	0	0
+=		yi ai ang shuo'	0	0	1	1	0	18	0	1		58	0	-1	0	0	-1	0	0
 c	丑丈丑亟	丑丈丑亢	丑丈丑丙	丑丈丑亣	丑丈丑亠
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 @uptime	311559
@@ -5823,7 +5823,7 @@ y	lve	jue	ju	ku	lu	lv	j	k	l
 =		jue	0	0	0	1	0	2	0	1		63	0	-1	0	0	-1	0	0
 c	乙	乘
 >key	1
-=		jue	0	0	0	1	0	2	0	1		63	0	-1	0	0	-1	0	0
+=		jue'	0	0	0	1	0	2	0	1		63	0	-1	0	0	-1	0	0
 c	乙	乘
 >key	9
 =		jue'y	0	0	1	1	0	7	0	1		64	0	-1	0	0	-1	0	0
@@ -5881,7 +5881,7 @@ y	lve	jue	ju	ku	lu	lv	j	k	l
 c	习亭	习京	习七	乡亭	乙亭
 y	lve	jue	ju	ku	lu	lv	j	k	l
 >key	1
-=		lve wo	0	0	1	1	0	12	0	1		69	0	-1	0	0	-1	0	0
+=		lve wo'	0	0	1	1	0	12	0	1		69	0	-1	0	0	-1	0	0
 c	习亭	习京	习七	乡亭	乙亭
 y	lve	jue	ju	ku	lu	lv	j	k	l
 @uptime	315502
@@ -6158,7 +6158,7 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 c	丑丈丑	亻丈丑	𠜎丈丑	人丈丑	亰丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 >key	1
-=		yi ai ang	0	0	1	1	0	18	0	1		1	0	-1	0	0	-1	0	0
+=		yi ai ang'	0	0	1	1	0	18	0	1		1	0	-1	0	0	-1	0	0
 c	丑丈丑	亻丈丑	𠜎丈丑	人丈丑	亰丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 >key	7
@@ -6179,7 +6179,7 @@ c	丑丈丑亟	丑丈丑亢	亻丈丑亟	丑丈丑丙	亻丈丑亢
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 @uptime	325674
 >key	1
-=		yi ai ang'shuo	0	0	1	1	0	18	0	1		1	0	-1	0	0	-1	0	0
+=		yi ai ang'shuo'	0	0	1	1	0	18	0	1		1	0	-1	0	0	-1	0	0
 c	丑丈丑亟	丑丈丑亢	亻丈丑亟	丑丈丑丙	亻丈丑亢
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 >key	4
@@ -6265,7 +6265,7 @@ c	丌下	下下	丌书	丌乬丄	丌乵丌
 y	an	ao	bo	a	b	c
 @uptime	331237
 >key	1
-=		an ma	0	0	1	1	0	16	0	1		9	0	-1	0	0	-1	0	0
+=		an ma'	0	0	1	1	0	16	0	1		9	0	-1	0	0	-1	0	0
 c	丌下	下下	丌书	丌乬丄	丌乵丌
 y	an	ao	bo	a	b	c
 @uptime	332084
@@ -6361,7 +6361,7 @@ y	g	h
 c	丿	之	乀	举	乂
 y	ge	he	g	h
 >key	1
-=		ge	0	0	1	1	0	6	0	1		17	0	-1	0	0	-1	0	0
+=		ge'	0	0	1	1	0	6	0	1		17	0	-1	0	0	-1	0	0
 c	丿	之	乀	举	乂
 y	ge	he	g	h
 >key	2
@@ -6560,7 +6560,7 @@ y	an	ao	bo	a	b	c
 c	丌乧亶	三乧亶	下乧亶	丌下亶	下下亶
 y	an	ao	bo	a	b	c
 >key	1
-=		an ma xian	0	0	1	1	0	16	0	1		31	0	-1	0	0	-1	0	0
+=		an ma xian'	0	0	1	1	0	16	0	1		31	0	-1	0	0	-1	0	0
 c	丌乧亶	三乧亶	下乧亶	丌下亶	下下亶
 y	an	ao	bo	a	b	c
 @uptime	344996
@@ -6947,7 +6947,7 @@ y	an	ao	bo	a	b	c
 c	丌下	下下	丌书	下书	丌乬丄
 y	an	ao	bo	a	b	c
 >key	1
-=		an ma	0	0	1	1	0	16	0	1		57	0	-1	0	0	-1	0	0
+=		an ma'	0	0	1	1	0	16	0	1		57	0	-1	0	0	-1	0	0
 c	丌下	下下	丌书	下书	丌乬丄
 y	an	ao	bo	a	b	c
 >key	9
@@ -6968,7 +6968,7 @@ y	an	ao	bo	a	b	c
 c	丌乧亶	三乧亶	下乧亶	丌下亶	下下亶
 y	an	ao	bo	a	b	c
 >key	1
-=		an ma'xian	0	0	1	1	0	16	0	1		57	0	-1	0	0	-1	0	0
+=		an ma'xian'	0	0	1	1	0	16	0	1		57	0	-1	0	0	-1	0	0
 c	丌乧亶	三乧亶	下乧亶	丌下亶	下下亶
 y	an	ao	bo	a	b	c
 @uptime	365832
@@ -7041,7 +7041,7 @@ y	an	ao	bo	a	b	c
 c	丌下	下下	三下	丌书	下书
 y	an	ao	bo	a	b	c
 >key	1
-=		an ma	0	0	1	1	0	16	0	1		66	0	-1	0	0	-1	0	0
+=		an ma'	0	0	1	1	0	16	0	1		66	0	-1	0	0	-1	0	0
 c	丌下	下下	三下	丌书	下书
 y	an	ao	bo	a	b	c
 @uptime	372140
@@ -7187,7 +7187,7 @@ y	ba	ca	a	b	c
 c	世丑	世𠜎	世亰	世人	世亸
 y	ba	ca	a	b	c
 >key	1
-=		ba yi	0	0	1	1	0	15	0	1		76	0	-1	0	0	-1	0	0
+=		ba yi'	0	0	1	1	0	15	0	1		76	0	-1	0	0	-1	0	0
 c	世丑	世𠜎	世亰	世人	世亸
 y	ba	ca	a	b	c
 >key	4
@@ -7591,7 +7591,7 @@ y	xi	xia	zha	zi	yi	w	x	y	z
 c	亶	亵	丑下	亸	亻丌
 y	xian	xiao	zhan	zhao	xia	zha	zi	yi	xi	w	x	y	z
 >key	1
-=		xian	0	0	1	1	0	26	0	1		12	0	-1	0	0	-1	0	0
+=		xian'	0	0	1	1	0	26	0	1		12	0	-1	0	0	-1	0	0
 c	亶	亵	丑下	亸	亻丌
 y	xian	xiao	zhan	zhao	xia	zha	zi	yi	xi	w	x	y	z
 >key	9
@@ -7821,7 +7821,7 @@ c	下	丌	三	丑	一乵
 y	an	ao	bo	a	b	c
 @uptime	412011
 >key	1
-=		an	0	0	1	1	0	17	0	1		30	0	-1	0	0	-1	0	0
+=		an'	0	0	1	1	0	17	0	1		30	0	-1	0	0	-1	0	0
 c	下	丌	三	丑	一乵
 y	an	ao	bo	a	b	c
 @uptime	412051
@@ -8059,7 +8059,7 @@ c	世	丒	且	专	丁一
 y	ba	ca	a	b	c
 @uptime	426839
 >key	1
-=		ba	0	0	1	1	0	12	0	1		50	0	-1	0	0	-1	0	0
+=		ba'	0	0	1	1	0	12	0	1		50	0	-1	0	0	-1	0	0
 c	世	丒	且	专	丁一
 y	ba	ca	a	b	c
 @uptime	427651
@@ -8160,7 +8160,7 @@ y	g	h
 c	ao义丿	ao丿丿	ao义之	ao义乀	ao乀丿
 y	g	h
 >key	1
-=		ao'h ge	0	0	0	1	0	5	0	1		65	0	-1	0	0	-1	0	0
+=		ao'h ge'	0	0	0	1	0	5	0	1		65	0	-1	0	0	-1	0	0
 c	ao义丿	ao丿丿	ao义之	ao义乀	ao乀丿
 y	g	h
 @uptime	433347
@@ -8236,7 +8236,7 @@ y	an	ao	bo	a	b	c
 c	丌乧亶	三乧亶	下乧亶	丌下亶	下下亶
 y	an	ao	bo	a	b	c
 >key	1
-=		an ma xian	0	0	1	1	0	16	0	1		68	0	-1	0	0	-1	0	0
+=		an ma xian'	0	0	1	1	0	16	0	1		68	0	-1	0	0	-1	0	0
 c	丌乧亶	三乧亶	下乧亶	丌下亶	下下亶
 y	an	ao	bo	a	b	c
 >key	5
@@ -8403,7 +8403,7 @@ y	a	b	c
 c	世	丒	且	专	丁一
 y	ba	ca	a	b	c
 >key	1
-=		ba	0	0	1	1	0	12	0	1		81	0	-1	0	0	-1	0	0
+=		ba'	0	0	1	1	0	12	0	1		81	0	-1	0	0	-1	0	0
 c	世	丒	且	专	丁一
 y	ba	ca	a	b	c
 @uptime	448590
@@ -8465,7 +8465,7 @@ y	ba	ca	a	b	c
 c	世丑丿亶	世丑丿亵	世丑丿亸	世丑丿丑下	世丑丿亰丌
 y	ba	ca	a	b	c
 >key	1
-=		ba'yi ge xian	0	0	1	1	0	20	0	1		81	0	-1	0	0	-1	0	0
+=		ba'yi ge xian'	0	0	1	1	0	20	0	1		81	0	-1	0	0	-1	0	0
 c	世丑丿亶	世丑丿亵	世丑丿亸	世丑丿丑下	世丑丿亰丌
 y	ba	ca	a	b	c
 >key	4
@@ -8986,7 +8986,7 @@ y	xi	zhai	xia	zha	zi	yi	w	x	y	z
 c	丑丈丑	亼丈丑	亻丈丑	𠜎丈丑	亰丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 >key	1
-=		yi ai ang	0	0	1	1	0	18	0	1		31	0	-1	0	0	-1	0	0
+=		yi ai ang'	0	0	1	1	0	18	0	1		31	0	-1	0	0	-1	0	0
 c	丑丈丑	亼丈丑	亻丈丑	𠜎丈丑	亰丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 @uptime	478565
@@ -9092,7 +9092,7 @@ c	丑丿世	丐丿世	丑丿丒	丐乀世	丐之世
 y	ang	an	ao	bo	a	b	c
 @uptime	484635
 >key	1
-=		ang ge le	0	0	1	1	0	21	0	1		36	0	-1	0	0	-1	0	0
+=		ang ge le'	0	0	1	1	0	21	0	1		36	0	-1	0	0	-1	0	0
 c	丑丿世	丐丿世	丑丿丒	丐乀世	丐之世
 y	ang	an	ao	bo	a	b	c
 >key	5
@@ -9246,7 +9246,7 @@ c	丑	丐	丏	上	与
 y	ang	an	ao	bo	a	b	c
 @uptime	492623
 >key	1
-=		ang	0	0	1	1	0	16	0	1		47	0	-1	0	0	-1	0	0
+=		ang'	0	0	1	1	0	16	0	1		47	0	-1	0	0	-1	0	0
 c	丑	丐	丏	上	与
 y	ang	an	ao	bo	a	b	c
 >key	4
@@ -9478,7 +9478,7 @@ c	liang乲	liang买乃	liang乵义	liang乵乂	liang乵之
 y	ni	mi	o	m	n
 @uptime	505651
 >key	1
-=		liang'ni	0	0	0	1	0	5	0	1		68	0	-1	0	0	-1	0	0
+=		liang'ni'	0	0	0	1	0	5	0	1		68	0	-1	0	0	-1	0	0
 c	liang乲	liang买乃	liang乵义	liang乵乂	liang乵之
 y	ni	mi	o	m	n
 >key	9
@@ -9569,7 +9569,7 @@ c	丑	人	亼	亰	亻
 y	yi	zi	xi	w	x	y	z
 @uptime	510396
 >key	1
-=		yi	0	0	1	1	0	28	0	1		79	0	-1	0	0	-1	0	0
+=		yi'	0	0	1	1	0	28	0	1		79	0	-1	0	0	-1	0	0
 c	丑	人	亼	亰	亻
 y	yi	zi	xi	w	x	y	z
 >key	2
@@ -9690,7 +9690,7 @@ y	yi	zi	xi	w	x	y	z
 c	亳丄	丑一	丑丁	亼一	亼七
 y	xi	zi	yi	w	x	y	z
 >bs
-=		yi	0	0	1	1	0	28	0	1		87	0	-1	0	0	-1	0	0
+=		yi'	0	0	1	1	0	28	0	1		87	0	-1	0	0	-1	0	0
 c	丑	人	亼	亰	亻
 y	yi	zi	xi	w	x	y	z
 ?passedon
@@ -9699,7 +9699,7 @@ y	yi	zi	xi	w	x	y	z
 c	亳丄	丑一	丑丁	丑七	丑丑
 y	xi	zi	yi	w	x	y	z
 >bs
-=		yi	0	0	1	1	0	28	0	1		89	0	-1	0	0	-1	0	0
+=		yi'	0	0	1	1	0	28	0	1		89	0	-1	0	0	-1	0	0
 c	丑	人	亼	亰	亻
 y	yi	zi	xi	w	x	y	z
 >key	2
@@ -10226,7 +10226,7 @@ y	lve	jue	ju	ku	lu	lv	j	k	l
 c	习亭	习京	习七	乡亭	乙亭
 y	lve	jue	ju	ku	lu	lv	j	k	l
 >key	1
-=		lve wo	0	0	1	1	0	12	0	1		53	0	-1	0	0	-1	0	0
+=		lve wo'	0	0	1	1	0	12	0	1		53	0	-1	0	0	-1	0	0
 c	习亭	习京	习七	乡亭	乙亭
 y	lve	jue	ju	ku	lu	lv	j	k	l
 @uptime	545065
@@ -10297,7 +10297,7 @@ y	a	b	c
 c	下	丌	三	丑	一乵
 y	an	ao	bo	a	b	c
 >key	1
-=		an	0	0	1	1	0	17	0	1		61	0	-1	0	0	-1	0	0
+=		an'	0	0	1	1	0	17	0	1		61	0	-1	0	0	-1	0	0
 c	下	丌	三	丑	一乵
 y	an	ao	bo	a	b	c
 @uptime	549967
@@ -10312,7 +10312,7 @@ c	三下	丌下	下下	三书	三乬丄
 y	an	ao	bo	a	b	c
 @uptime	551383
 >key	1
-=		an'ma	0	0	1	1	0	22	0	1		61	0	-1	0	0	-1	0	0
+=		an'ma'	0	0	1	1	0	22	0	1		61	0	-1	0	0	-1	0	0
 c	三下	丌下	下下	三书	三乬丄
 y	an	ao	bo	a	b	c
 @uptime	551555
@@ -10344,7 +10344,7 @@ y	an	ao	bo	a	b	c
 c	三乧亶	丌乧亶	下乧亶	三下亶	丌下亶
 y	an	ao	bo	a	b	c
 >key	1
-=		an'ma'xian	0	0	1	1	0	22	0	1		61	0	-1	0	0	-1	0	0
+=		an'ma'xian'	0	0	1	1	0	22	0	1		61	0	-1	0	0	-1	0	0
 c	三乧亶	丌乧亶	下乧亶	三下亶	丌下亶
 y	an	ao	bo	a	b	c
 @uptime	552978
@@ -10762,7 +10762,7 @@ c	丑	亼	人	亰	亻
 y	yi	zi	xi	w	x	y	z
 @uptime	574588
 >key	1
-=		yi	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
+=		yi'	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑	亼	人	亰	亻
 y	yi	zi	xi	w	x	y	z
 @uptime	575151
@@ -11381,7 +11381,7 @@ y	lve	jue	ju	ku	lu	lv	j	k	l
 c	习亭	习京	习七	乡亭	乡京
 y	wo	yo	w	x	y	z
 >key	1
-=		lve'wo	0	0	1	1	0	9	0	1		54	0	-1	0	0	-1	0	0
+=		lve'wo'	0	0	1	1	0	9	0	1		54	0	-1	0	0	-1	0	0
 c	习亭	习京	习七	乡亭	乡京
 y	wo	yo	w	x	y	z
 @uptime	606254
@@ -11409,7 +11409,7 @@ c	世	丒	且	专	一一
 y	ba	ca	a	b	c
 @uptime	606861
 >key	1
-=		ba	0	0	1	1	0	12	0	1		57	0	-1	0	0	-1	0	0
+=		ba'	0	0	1	1	0	12	0	1		57	0	-1	0	0	-1	0	0
 c	世	丒	且	专	一一
 y	ba	ca	a	b	c
 >key	9
@@ -11467,7 +11467,7 @@ y	a	b	c
 c	世	丒	且	专	一一
 y	ba	ca	a	b	c
 >key	1
-=		ba	0	0	1	1	0	12	0	1		64	0	-1	0	0	-1	0	0
+=		ba'	0	0	1	1	0	12	0	1		64	0	-1	0	0	-1	0	0
 c	世	丒	且	专	一一
 y	ba	ca	a	b	c
 >key	9
@@ -11481,7 +11481,7 @@ c	世丑	丒丑	世𠜎	世亰	世人
 y	ba	ca	a	b	c
 @uptime	608924
 >key	1
-=		ba'yi	0	0	1	1	0	15	0	1		64	0	-1	0	0	-1	0	0
+=		ba'yi'	0	0	1	1	0	15	0	1		64	0	-1	0	0	-1	0	0
 c	世丑	丒丑	世𠜎	世亰	世人
 y	ba	ca	a	b	c
 @uptime	609196
@@ -11498,6 +11498,83 @@ y	ba	ca	a	b	c
 >select	0
 =	世丑丿		0	0	0	1	0	0	0	0		65	0	-1	0	0	-1	0	0
 ?passedon
+@new
+>key	6
+=		o	0	0	1	1	0	24	0	1		1	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨
+y	o	m	n
+>key	4
+=		n g	0	0	1	1	0	14	0	1		2	0	-1	0	0	-1	0	0
+c	买乃	乲	乱	乵义	乵乂
+y	ni	mi	o	m	n
+>key	1
+=		n g'	0	0	1	1	0	14	0	1		2	0	-1	0	0	-1	0	0
+c	买乃	乲	乱	乵义	乵乂
+y	ni	mi	o	m	n
+>key	1
+=		n g'	0	0	1	1	0	14	0	1		2	0	-1	0	0	-1	0	0
+c	买乃	乲	乱	乵义	乵乂
+y	ni	mi	o	m	n
+>bs
+=		n g	0	0	1	1	0	14	0	1		2	0	-1	0	0	-1	0	0
+c	买乃	乲	乱	乵义	乵乂
+y	ni	mi	o	m	n
+>bs
+=		o	0	0	1	1	0	24	0	1		3	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨
+y	o	m	n
+>syllable	0	-1
+=		o	0	0	0	1	0	1	0	1		4	0	-1	0	0	-1	0	0
+c	乵
+>key	4
+=		o'h	0	0	1	1	0	7	0	1		5	0	-1	0	0	-1	0	0
+c	乵义	乵乂	乵之	乵丿	乵乀
+y	g	h
+>key	2
+=		o'ha	0	0	1	1	0	6	0	1		6	0	-1	0	0	-1	0	0
+c	乵义	乵乇	乵么	乵乊	乵与
+y	ga	ha	g	h
+>bs
+=		o'h	0	0	1	1	0	7	0	1		7	0	-1	0	0	-1	0	0
+c	乵义	乵乂	乵之	乵丿	乵乀
+y	g	h
+>bs
+=		o	0	0	0	1	0	1	0	1		8	0	-1	0	0	-1	0	0
+c	乵
+>bs
+=		o	0	0	1	1	0	24	0	1		9	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨
+y	o	m	n
+@new
+>key	6
+=		o	0	0	1	1	0	24	0	1		1	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨
+y	o	m	n
+>key	4
+=		n g	0	0	1	1	0	14	0	1		2	0	-1	0	0	-1	0	0
+c	买乃	乲	乱	乵义	乵乂
+y	ni	mi	o	m	n
+>syllable	0	-1
+=		ni	0	0	0	1	0	1	0	1		3	0	-1	0	0	-1	0	0
+c	乲
+>key	1
+=		ni'	0	0	0	1	0	1	0	1		3	0	-1	0	0	-1	0	0
+c	乲
+>key	1
+=		ni'	0	0	0	1	0	1	0	1		3	0	-1	0	0	-1	0	0
+c	乲
+>bs
+=		n g'	0	0	1	1	0	14	0	1		4	0	-1	0	0	-1	0	0
+c	买乃	乲	乱	乵义	乵乂
+y	ni	mi	o	m	n
+>bs
+=		n g	0	0	1	1	0	14	0	1		4	0	-1	0	0	-1	0	0
+c	买乃	乲	乱	乵义	乵乂
+y	ni	mi	o	m	n
+>bs
+=		o	0	0	1	1	0	24	0	1		5	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨
+y	o	m	n
 @keys	nine:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz
 @abbreviations	off
 @new
@@ -11624,7 +11701,7 @@ c	丑丈丑	亼丈丑	亻丈丑	人丈丑	亰丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 @uptime	619509
 >key	1
-=		yi ai ang	0	0	1	1	0	18	0	1		11	0	-1	0	0	-1	0	0
+=		yi ai ang'	0	0	1	1	0	18	0	1		11	0	-1	0	0	-1	0	0
 c	丑丈丑	亼丈丑	亻丈丑	人丈丑	亰丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 >key	7
@@ -11900,7 +11977,7 @@ c	义丑丿	乇丑丿	义丐乀	义丐丿	义丑之
 y	hao	gan	gao	han	ga	ha	g	h
 @uptime	634536
 >key	1
-=		hao ang ge	0	0	1	1	0	10	0	1		35	0	-1	0	0	-1	0	0
+=		hao ang ge'	0	0	1	1	0	10	0	1		35	0	-1	0	0	-1	0	0
 c	义丑丿	乇丑丿	义丐乀	义丐丿	义丑之
 y	hao	gan	gao	han	ga	ha	g	h
 @uptime	635216
@@ -12322,7 +12399,7 @@ c	e丼义之乘	e丼乀之乘	e主义之乘	e丼丿之乘	e丸义之乘
 y	er	e	d	f
 @uptime	665543
 >key	1
-=		e'er h h jue	0	0	0	1	0	5	0	1		75	0	-1	0	0	-1	0	0
+=		e'er h h jue'	0	0	0	1	0	5	0	1		75	0	-1	0	0	-1	0	0
 c	e丼义之乘	e丼乀之乘	e主义之乘	e丼丿之乘	e丸义之乘
 y	er	e	d	f
 @uptime	666009
@@ -12363,7 +12440,7 @@ c	e丼义之乘丼乵亵	e丼乀之乘丼乵亵	e主义之乘丼乵亵	e丼义�
 y	er	e	d	f
 @uptime	667605
 >key	1
-=		e'er h h jue'er o xian	0	0	0	1	0	5	0	1		75	0	-1	0	0	-1	0	0
+=		e'er h h jue'er o xian'	0	0	0	1	0	5	0	1		75	0	-1	0	0	-1	0	0
 c	e丼义之乘丼乵亵	e丼乀之乘丼乵亵	e主义之乘丼乵亵	e丼义之乘主乵亵	e丼丿之乘丼乵亵
 y	er	e	d	f
 >key	7
@@ -12390,7 +12467,7 @@ c	e丼义之乘丼乵亵亃	e丼义之乘丼乵亵于	e丼义之乘丼乵亵二	
 y	er	e	d	f
 @uptime	668726
 >bs
-=		e'er h h jue'er o xian	0	0	0	1	0	5	0	1		75	0	-1	0	0	-1	0	0
+=		e'er h h jue'er o xian'	0	0	0	1	0	5	0	1		75	0	-1	0	0	-1	0	0
 c	e丼义之乘丼乵亵	e丼乀之乘丼乵亵	e主义之乘丼乵亵	e丼义之乘主乵亵	e丼丿之乘丼乵亵
 y	er	e	d	f
 >bs
@@ -12424,7 +12501,7 @@ y	er	e	d	f
 c	e丼义之乘丯	e丼义之乘丰	e丼义之乘丶	e丼义之乘丬	e丼义之乘丫
 y	er	e	d	f
 >bs
-=		e'er h h jue	0	0	0	1	0	5	0	1		75	0	-1	0	0	-1	0	0
+=		e'er h h jue'	0	0	0	1	0	5	0	1		75	0	-1	0	0	-1	0	0
 c	e丼义之乘	e丼乀之乘	e主义之乘	e丼丿之乘	e丸义之乘
 y	er	e	d	f
 @uptime	669806
@@ -12615,7 +12692,7 @@ c	世丑丿义	一丑丿义	丗亰丿义	丗亰乀义	丗亰乂义
 y	a	b	c
 @uptime	678682
 >key	1
-=		一b yi ge hao	0	0	1	1	0	20	0	1		92	0	-1	0	0	-1	0	0
+=		一b yi ge hao'	0	0	1	1	0	20	0	1		92	0	-1	0	0	-1	0	0
 c	世丑丿义	一丑丿义	丗亰丿义	丗亰乀义	丗亰乂义
 y	a	b	c
 @uptime	678923
@@ -12632,7 +12709,7 @@ y	a	b	c
 c	世丑丿义乵亭	世丑丿义乵京	一丑丿义乵亭	丗亰丿义乵亭	一丑丿义乵京
 y	a	b	c
 >key	1
-=		一b yi ge hao'o wo	0	0	1	1	0	20	0	1		92	0	-1	0	0	-1	0	0
+=		一b yi ge hao'o wo'	0	0	1	1	0	20	0	1		92	0	-1	0	0	-1	0	0
 c	世丑丿义乵亭	世丑丿义乵京	一丑丿义乵亭	丗亰丿义乵亭	一丑丿义乵京
 y	a	b	c
 >key	5
@@ -13202,7 +13279,7 @@ y	yi	zi	xi	w	x	y	z
 c	丑乼	亼乼	𠜎乼	亰乼	人乼
 y	yi	zi	xi	w	x	y	z
 >key	1
-=		yi qu	0	0	1	1	0	18	0	1		56	0	-1	0	0	-1	0	0
+=		yi qu'	0	0	1	1	0	18	0	1		56	0	-1	0	0	-1	0	0
 c	丑乼	亼乼	𠜎乼	亰乼	人乼
 y	yi	zi	xi	w	x	y	z
 @uptime	710897
@@ -13431,7 +13508,7 @@ c	丑	亼	人	𠜎	亰
 y	yi	zi	xi	w	x	y	z
 @uptime	726833
 >key	1
-=		yi	0	0	1	1	0	28	0	1		72	0	-1	0	0	-1	0	0
+=		yi'	0	0	1	1	0	28	0	1		72	0	-1	0	0	-1	0	0
 c	丑	亼	人	𠜎	亰
 y	yi	zi	xi	w	x	y	z
 >key	2
@@ -14138,7 +14215,7 @@ y	ang	an	ao	bo	a	b	c
 c	丑丿	丐乀	丑之	丑乀	丐丿
 y	ang	an	ao	bo	a	b	c
 >key	1
-=		ang ge	0	0	1	1	0	21	0	1		30	0	-1	0	0	-1	0	0
+=		ang ge'	0	0	1	1	0	21	0	1		30	0	-1	0	0	-1	0	0
 c	丑丿	丐乀	丑之	丑乀	丐丿
 y	ang	an	ao	bo	a	b	c
 @uptime	768640
@@ -14209,7 +14286,7 @@ y	ang	an	ao	bo	a	b	c
 c	丑之乘	丐之乘	丑丿世	丑丿乓	丏之乘
 y	ang	an	ao	bo	a	b	c
 >bs
-=		ang ge	0	0	1	1	0	21	0	1		30	0	-1	0	0	-1	0	0
+=		ang ge'	0	0	1	1	0	21	0	1		30	0	-1	0	0	-1	0	0
 c	丑丿	丐乀	丑之	丑乀	丐丿
 y	ang	an	ao	bo	a	b	c
 @uptime	770982
@@ -14476,7 +14553,7 @@ c	亦	交	他们	亨	亩
 y	ta	t
 @uptime	782496
 >key	1
-=		ta	0	0	1	1	0	7	0	1		56	0	-1	0	0	-1	0	0
+=		ta'	0	0	1	1	0	7	0	1		56	0	-1	0	0	-1	0	0
 c	亦	交	他们	亨	亩
 y	ta	t
 >key	4
@@ -14810,7 +14887,7 @@ c	丑丿	丐乀	丐丿	丐之	上丿
 y	ang	an	ao	bo	a	b	c
 @uptime	800928
 >key	1
-=		ang ge	0	0	1	1	0	21	0	1		87	0	-1	0	0	-1	0	0
+=		ang ge'	0	0	1	1	0	21	0	1		87	0	-1	0	0	-1	0	0
 c	丑丿	丐乀	丐丿	丐之	上丿
 y	ang	an	ao	bo	a	b	c
 >key	5
@@ -15292,7 +15369,7 @@ c	丑丈丑	亼丈丑	𠜎丈丑	亻丈丑	人丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 @uptime	824875
 >key	1
-=		yi ai ang	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
+=		yi ai ang'	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
 c	丑丈丑	亼丈丑	𠜎丈丑	亻丈丑	人丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 @uptime	825515

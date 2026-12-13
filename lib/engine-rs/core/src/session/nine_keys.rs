@@ -271,6 +271,23 @@ impl NineKeys {
             .collect()
     }
 
+    /// `addedAt`: whether the separator at [at] is one a syllable taken put after itself, not one typed.
+    pub fn added_at(&self, at: usize) -> bool {
+        self.taken.iter().any(|t| t.added && t.at + t.put.len() == at)
+    }
+
+    /// `keepAdded`: the separator at [at] a syllable taken put after itself, kept as though typed (shown, and left
+    /// when the syllable is given back); whether there was one.
+    pub fn keep_added(&mut self, at: usize) -> bool {
+        match self.taken.iter_mut().find(|t| t.added && t.at + t.put.len() == at) {
+            Some(t) => {
+                t.added = false;
+                true
+            }
+            None => false,
+        }
+    }
+
     /// `anyTaken`.
     pub fn any_taken(&self) -> bool {
         !self.taken.is_empty()
