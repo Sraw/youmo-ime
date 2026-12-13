@@ -15,12 +15,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 上滑、下滑设成的一对符号（比如 `“”`、`（）`），长按列表里正好是一对的项，上屏后光标停在两个中间，和符号面板里点的一样：接着打右边的会跨过，紧接着退格一起删；上滑、下滑设成的单个左括号也会补上右边的。
 - 带刘海或挖孔的手机横过来时，键盘铺到刘海那一边的屏幕边上，不再在那边让出一条、露出后面的应用。
 - 从别的输入法切回来（或输入法的进程被系统结束后），键盘一出来就是原来的样子（比如乱序17、九键、五笔），不再先闪一下 26 键、空格上写「（不可用）」。
+- 九键左边一列、数字键盘的左列滑到一半停下时，自己对齐到整项，上下两头不再露半个；键盘高度变了也还从同一项开始。
 
 ### Fixes
 
 - A pair of marks set as a key's swipe (`“”`, `（）`), or an item of a long-press list that is a whole pair, goes in with the cursor between, as the symbol panel's does: the closing one typed next is stepped over, Backspace right after takes both; a swipe set to one opening bracket now adds its closer too.
 - On a phone with a notch or a hole in the screen turned sideways, the keyboard reaches the screen's edge on the notch's side instead of leaving a strip of the app showing there.
 - Coming back from another keyboard (or after the system ended the app's process), the keyboard shows its own layout (乱序17, the nine keys, 五笔) from the first frame, not 26 keys with 「（不可用）」 on the space bar for a moment.
+- The nine keys' left column and the number pad's come to rest on a whole item after a scroll, no half item at either end; a new keyboard height keeps the same item at the top.
 
 ---
 

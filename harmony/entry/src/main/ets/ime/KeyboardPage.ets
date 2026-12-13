@@ -9,7 +9,8 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
 import { CardHead, Engine, gridWidth, KeyList, KeyTap, KeyTouches, MenuLine, methodMenu, PopupFrame, PopupKeys, PopupOpen, SceneBarBase, SceneLayout, ScrollCell,
   SceneMeasurer, ScenePickerLook, SceneSize, SceneTheme, SceneWritten, ShiftRules, TouchAct, TouchKey, TouchLive, TouchPoint, scenePopup,
-  scenePopupKeys, symbolPopup, scenePreview, strokeKey, syllableKey, BoardSent, functionLongPress, keyStyle } from 'libyoumo_ohos.so';
+  scenePopupKeys, symbolPopup, scenePreview, strokeKey, syllableKey, BoardSent, functionLongPress, keyStyle,
+  scrollRestItem } from 'libyoumo_ohos.so';
 import { CandidateCard } from './CandidateCard';
 import { ClipboardBar, ClipboardPanel } from './ClipboardPanel';
 import { Ink } from './Ink';
@@ -65,6 +66,8 @@ const LAYOUTS: Map<string, string> = new Map([
 ]);
 const FRAGMENTS: string[] = ['grouped-bottom'];
 const NINE_SIDE_SHOW = 4;
+// a column's last bit of travel onto a whole item
+const COLUMN_REST_MS = 120;
 // the column menu's side for the nine keys' column
 const NINE_COLUMN = -1;
 const THEME_FRAME_MS = 100;
@@ -1933,6 +1936,7 @@ struct KeyboardPage {
     .height(at.bottom - at.top)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
+    .onScrollStop(() => this.columnRested(NINE_COLUMN, this.nineSideItems().length, NINE_SIDE_SHOW))
     .id('nine-side')
   }
 
@@ -2259,6 +2263,22 @@ struct KeyboardPage {
     .height(side.at.bottom - side.at.top)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
+    .onScrollStop(() => this.columnRested(at, side.cells.length, Math.max(1, side.show)))
+  }
+
+  // stopped between two items, an end showed half of one: on to the nearest whole one
+  private columnRested(side: number, count: number, show: number): void {
+    const at = this.columnAt(side);
+    if (at === undefined) {
+      return;
+    }
+    const h = (at.bottom - at.top) / show;
+    const scroller = this.columnScroller(side);
+    const now = scroller.currentOffset().yOffset;
+    const to = scrollRestItem(now, h, count, show) * h;
+    if (Math.abs(to - now) > 0.5) {
+      scroller.scrollTo({ xOffset: 0, yOffset: to, animation: { duration: COLUMN_REST_MS } });
+    }
   }
 
   // the nine keys' side column is NINE_COLUMN, the scene's scroll columns from 0

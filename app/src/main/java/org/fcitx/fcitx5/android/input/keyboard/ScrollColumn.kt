@@ -96,9 +96,56 @@ internal class ScrollColumn(
 
     private var itemSize = 0
 
+    private val scrolled: Int get() = view.scrollX + view.scrollY
+
+    // the item to bring to the top once laid out anew: a place is kept as an item, not as pixels of the old size
+    private var keptItem = -1
+
     private fun sized(w: Int, h: Int, padding: Int) {
+        if (itemSize > 0) keptItem = RustScrollTouch.restItem(scrolled.toFloat(), itemSize, shown.size, show)
         itemSize = ((if (vertical) h else w) - padding) / show
         for (i in 0 until items.childCount) items.getChildAt(i).layoutParams = itemParams()
+    }
+
+    private fun laidOut() {
+        if (keptItem < 0) return
+        scrollToItem(keptItem, smooth = false)
+        keptItem = -1
+    }
+
+    private fun scrollToItem(item: Int, smooth: Boolean) {
+        val to = item * itemSize
+        when (val v = view) {
+            is ScrollView -> if (smooth) v.smoothScrollTo(0, to) else v.scrollTo(0, to)
+            is HorizontalScrollView -> if (smooth) v.smoothScrollTo(to, 0) else v.scrollTo(to, 0)
+        }
+    }
+
+    private var held = false
+
+    // a drag or fling come to rest goes on to the nearest whole item: stopped between two, an end showed half of one
+    private val settle = Runnable {
+        if (held || itemSize <= 0) return@Runnable
+        val item = RustScrollTouch.restItem(scrolled.toFloat(), itemSize, shown.size, show)
+        if (item >= 0 && item * itemSize != scrolled) scrollToItem(item, smooth = true)
+    }
+
+    private fun settleLater() {
+        view.removeCallbacks(settle)
+        view.postDelayed(settle, SETTLE_MS)
+    }
+
+    private fun touched(action: Int) {
+        when (action) {
+            MotionEvent.ACTION_DOWN -> {
+                held = true
+                view.removeCallbacks(settle)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                held = false
+                settleLater()
+            }
+        }
     }
 
     private fun itemParams(): LinearLayout.LayoutParams {
@@ -117,6 +164,21 @@ internal class ScrollColumn(
                 sized(w, h, paddingTop + paddingBottom)
                 post { items.requestLayout() }
             }
+
+            override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+                super.onLayout(changed, l, t, r, b)
+                laidOut()
+            }
+
+            override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+                touched(ev.actionMasked)
+                return super.dispatchTouchEvent(ev)
+            }
+
+            override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+                super.onScrollChanged(l, t, oldl, oldt)
+                if (!held) settleLater()
+            }
         }.apply { isVerticalScrollBarEnabled = false }
     } else {
         object : HorizontalScrollView(context) {
@@ -124,6 +186,21 @@ internal class ScrollColumn(
                 super.onSizeChanged(w, h, oldw, oldh)
                 sized(w, h, paddingLeft + paddingRight)
                 post { items.requestLayout() }
+            }
+
+            override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+                super.onLayout(changed, l, t, r, b)
+                laidOut()
+            }
+
+            override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+                touched(ev.actionMasked)
+                return super.dispatchTouchEvent(ev)
+            }
+
+            override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+                super.onScrollChanged(l, t, oldl, oldt)
+                if (!held) settleLater()
             }
         }.apply { isHorizontalScrollBarEnabled = false }
     }.apply {
@@ -157,7 +234,10 @@ internal class ScrollColumn(
         if (list.toStart(changed)) toStart()
     }
 
-    fun toStart() = view.scrollTo(0, 0)
+    fun toStart() {
+        keptItem = -1
+        view.scrollTo(0, 0)
+    }
 
     // a press on the list replaced is cancelled: its pick would take what now sits there
     private fun cancelPress() {
@@ -254,6 +334,9 @@ internal class ScrollColumn(
         internal const val ITEM_TEXT_DP = 16f
 
         private const val FIRST_SIZE_DP = 40
+
+        // longer than a fling's frames apart: no scroll this long is its end
+        private const val SETTLE_MS = 80L
 
         private const val ICON_DP = 24
 

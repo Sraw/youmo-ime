@@ -106,6 +106,17 @@ pub fn item_at(at: f32, item_size: i32, count: usize) -> Option<usize> {
     Some((at / item_size as f32) as usize).filter(|i| *i < count)
 }
 
+/// The item a column comes to rest on, its first in view, `scrolled` px into `count` items of `item_size` with `show`
+/// in view: the nearest whole one, so neither end shows half an item, and a place kept as an item stays one when the
+/// items change size.
+pub fn rest_item(scrolled: f32, item_size: f32, count: usize, show: usize) -> usize {
+    if item_size.is_nan() || item_size <= 0.0 {
+        return 0;
+    }
+    // f32::max takes the number over a NaN
+    ((scrolled / item_size).round().max(0.0) as usize).min(count.saturating_sub(show))
+}
+
 /// A column's list read again.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ScrollRefresh {
@@ -133,5 +144,43 @@ impl ScrollRefresh {
     /// A list edited in place keeps its place.
     pub fn to_start(&self, changed: bool) -> bool {
         self.anew || self.typing && changed
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_column_rests_on_the_nearest_whole_item() {
+        // 56 px items, four in view of ten: the user's half-item stop (34 px up) goes to the next item
+        assert_eq!(rest_item(34.0, 56.0, 10, 4), 1);
+        assert_eq!(rest_item(27.0, 56.0, 10, 4), 0);
+        assert_eq!(rest_item(28.0, 56.0, 10, 4), 1);
+        assert_eq!(rest_item(3.0 * 56.0 + 20.0, 56.0, 10, 4), 3);
+    }
+
+    #[test]
+    fn neither_end_is_passed() {
+        assert_eq!(rest_item(-30.0, 56.0, 10, 4), 0);
+        // the last four in view: no further, though the view clamps a few px short of it
+        assert_eq!(rest_item(6.0 * 56.0 - 3.0, 56.0, 10, 4), 6);
+        assert_eq!(rest_item(900.0, 56.0, 10, 4), 6);
+        // fewer than fit: the start
+        assert_eq!(rest_item(10.0, 56.0, 3, 4), 0);
+    }
+
+    #[test]
+    fn a_place_kept_by_item_survives_a_new_size() {
+        let at = rest_item(2.0 * 56.0, 56.0, 10, 4);
+        assert_eq!(at as f32 * 48.0, 96.0);
+        assert_eq!(rest_item(at as f32 * 48.0, 48.0, 10, 4), 2);
+    }
+
+    #[test]
+    fn no_size_rests_at_the_start() {
+        assert_eq!(rest_item(100.0, 0.0, 10, 4), 0);
+        assert_eq!(rest_item(100.0, f32::NAN, 10, 4), 0);
+        assert_eq!(rest_item(f32::NAN, 56.0, 10, 4), 0);
     }
 }

@@ -100,6 +100,12 @@ pub fn scroll_menu_change(
     crate::scroll_menu::change(&opened, &now, &list, index, shows.as_deref(), &op, read_only)
 }
 
+/// The item a scroll column comes to rest on, its first in view: the nearest whole one.
+#[napi(catch_unwind)]
+pub fn scroll_rest_item(scrolled: f64, item_size: f64, count: u32, show: u32) -> u32 {
+    youmo_board::scroll_column::rest_item(scrolled as f32, item_size as f32, count as usize, show as usize) as u32
+}
+
 /// The change's undo on [now]; null where the list changed since.
 #[napi(catch_unwind)]
 pub fn scroll_menu_undone(now: String, list: String, before: String, after: String, read_only: bool) -> Option<String> {

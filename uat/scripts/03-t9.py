@@ -322,6 +322,32 @@ def t9101(d):
     return f"接着点 8：「{tapped}」；不点：「{stroked}」"
 
 
+@case("T9-102", base="B0-九键", visual=True)
+def t9102(d):
+    p = script("04-panels")
+    d.open_page("text")
+    seen = []
+    nodes = [n for _, n in p.column(d)]
+    size = max(n.b[3] - n.b[1] for n in nodes)
+    # at rest on the first item the next shows only in the bottom padding, which the column clips: that sliver is no half item
+    sliver = max((n.b[3] - n.b[1] for n in nodes if n.b[3] - n.b[1] < size - 3), default=0)
+    for items in (0.5, 2.5):
+        col = p.column_node(d)
+        x, y = (col.b[0] + col.b[2]) // 2, col.b[1] + (col.b[3] - col.b[1]) * 3 // 4
+        # past the touch slop at once (no long press), then slowly and held still before the lift (no fling)
+        to = y - int(size * items)
+        d.touch(("down", x, y), ("move", x, y - 40), *[st for i in range(1, 6) for st in (("sleep", 0.08), ("move", x, y - 40 + (to - y + 40) * i // 5))],
+                ("sleep", 0.3), ("up", x, to))
+        time.sleep(1.2)
+        col = p.column_node(d)
+        nodes = [n for _, n in p.column(d)]
+        cut = [(t, n.b[3] - n.b[1]) for t, n in p.column(d) if sliver + 3 < n.b[3] - n.b[1] < size - 3]
+        d.shot("kb", f"左列拖了 {items} 项后松手：上下两头都是整项，没有露半个")
+        seen.append(f"拖 {items} 项后最上一项从 {nodes[0].b[1] - col.b[1]} px 起，{len(nodes)} 项")
+        check(not cut, f"拖 {items} 项停下后有露半截的项 {cut}（整项 {size} px）")
+    return "；".join(seen)
+
+
 @case("T9-70", base="B0-九键", mutates="learn", visual=True, platforms="android,ios,harmony")
 def t970(d):
     return script("06-pinyin").latin_mix(d, t9, "9633474663", "474663", "96636546842678244326")

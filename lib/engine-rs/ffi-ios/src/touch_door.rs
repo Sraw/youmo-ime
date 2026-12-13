@@ -10,6 +10,7 @@ use youmo_board::notice_place::Frame;
 use youmo_board::popup_layout::PopupKeysSize;
 use youmo_board::popup_open::{KeysLayout, Listed, Popup, fixed};
 use youmo_board::posted::NEVER;
+use youmo_board::scroll_column::rest_item;
 use youmo_board::shortcut::KeyCommand;
 
 #[cfg(test)]
@@ -404,6 +405,12 @@ pub fn edit_menu() -> EditMenu {
         commands: edit_cells(&DONE).map(|c| c.key().to_string()).collect(),
         start: start.unwrap_or_default() as u32,
     }
+}
+
+/// The item a scroll column comes to rest on, its first in view: the nearest whole one ([rest_item]).
+#[uniffi::export]
+pub fn scroll_rest_item(scrolled: f32, item_size: f32, count: u32, show: u32) -> u32 {
+    rest_item(scrolled, item_size, count as usize, show as usize) as u32
 }
 
 /// 选输入法's cells, 更多… to come after them; [current] is not to be picked.
