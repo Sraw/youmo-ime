@@ -1,6 +1,6 @@
 // The settings a test build has, under Android's names and defaults (docs/settings.md); the keyboard reads them at
 // the next field it opens on.
-import { abilityAccessCtrl, common } from '@kit.AbilityKit';
+import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { ALWAYS_HANDLE, FLOATING_HANDLE } from '../common/StyleSettings';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -14,7 +14,7 @@ import {
   ABBREVIATIONS, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TYPOS,
   CLIPBOARD_PAGE, EngineOption, ENGLISH, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
-  PHRASES_PAGE, storedAs, KEY_LABELS, STROKE, STROKE_OFFERS, STROKE_ORDER, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
+  PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, STROKE, STROKE_OFFERS, STROKE_ORDER, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
 } from '../common/InputMethods';
 import { rareHeld } from '../common/RareChars';
 import { Restores } from '../common/Restores';
@@ -1041,12 +1041,12 @@ struct SettingsPage {
 
         this.section('语音输入')
         Row() {
-          this.row({ title: '允许使用麦克风', summary: '键盘里的语音输入要用；只在 App 里能允许' })
+          this.row({ title: '语音输入', summary: '语音包、怎么开始说话、句末句号、语音写法、麦克风权限' })
         }
         .width('100%')
         .padding({ top: 8, bottom: 8 })
-        .onClick(() => askMicrophone(this.getUIContext().getHostContext() as common.UIAbilityContext))
-        .id('settings-microphone')
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: VOICE_PAGE }))
+        .id('settings-voice')
 
         this.section('剪贴板')
         Row() {
@@ -1074,10 +1074,4 @@ struct SettingsPage {
     .height('100%')
     .align(Alignment.Top)
   }
-}
-
-// the keyboard records under the app's grant, which only the app can ask for
-function askMicrophone(context: common.UIAbilityContext): void {
-  abilityAccessCtrl.createAtManager().requestPermissionsFromUser(context, ['ohos.permission.MICROPHONE'])
-    .catch((e: Error) => hilog.warn(0x5970, 'youmo', 'microphone: %{public}s', JSON.stringify(e)));
 }

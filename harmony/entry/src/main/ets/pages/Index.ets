@@ -1,9 +1,13 @@
-// The app's home page: the text pack, how to turn the input method on, and fields to try it in.
+// The app's home page: the text pack, the voice pack, how to turn the input method on, and fields to try it in.
 import { common } from '@kit.AbilityKit';
 import { fileIo, picker, statfs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { PackImport, PackImported, packState } from 'libyoumo_ohos.so';
+import {
+  PackImport, PackImported, packState, voiceDelete, VoiceImport, VoiceImportDone, voicePackState, voiceReplacing, voiceSweep
+} from 'libyoumo_ohos.so';
+import { askMicrophone, micGranted } from '../common/Microphone';
 import { APP_IMPORTS, PackImports, PackRun } from '../common/PackImports';
+import { VOICE_IMPORTS, VoiceImports, VoiceRun } from '../common/VoiceImports';
 import { settleStopped, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { lookForPack, PACK_NAME, PackFound, PackGate, SystemPacks } from '../common/Packs';
 import { SettingsStore, ThemeChoice, Writer } from '../common/Settings';
@@ -27,6 +31,22 @@ class LibraryRun implements PackRun {
   }
 }
 
+class VoiceLibraryRun implements VoiceRun {
+  private readonly made: VoiceImport = new VoiceImport();
+
+  run(fd: number, offset: number, length: number, root: string, free: number): Promise<VoiceImportDone> {
+    return this.made.run(fd, offset, length, root, free);
+  }
+
+  progress(): number {
+    return this.made.progress();
+  }
+
+  cancel(): void {
+    this.made.cancel();
+  }
+}
+
 @Entry
 @ComponentV2
 struct Index {
@@ -36,6 +56,12 @@ struct Index {
   // a file is there, of use or not
   @Local there: boolean = false;
   @Local shared: boolean = true;
+  @Local voices: VoiceImports = VOICE_IMPORTS;
+  @Local voiceLine: string = '';
+  // a voice pack is there, of use or not
+  @Local voiceThere: boolean = false;
+  @Local voiceReady: boolean = false;
+  @Local micAllowed: boolean = true;
   private store: SettingsStore | undefined = undefined;
 
   aboutToAppear(): void {
@@ -44,6 +70,7 @@ struct Index {
     store.migrate().catch((e: Error) => hilog.warn(0x5970, 'youmo', 'data: %{public}s', e.message))
       .finally(() => {
         this.look();
+        this.sweepVoice();
         this.themeCrashed(store);
       });
   }
@@ -55,6 +82,113 @@ struct Index {
   @Monitor('imports.packs')
   packsChanged(): void {
     this.look();
+  }
+
+  @Monitor('voices.packs')
+  voicesChanged(): void {
+    this.lookVoice();
+  }
+
+  private voiceRoot(): string | undefined {
+    const store = this.store;
+    return store !== undefined && store.dataReady && store.shared ? store.dataFiles.path('.') : undefined;
+  }
+
+  // the generations an import replaced, at the app's start: a keyboard that read one let go of it at its next field
+  private sweepVoice(): void {
+    const root = this.voiceRoot();
+    if (root === undefined || this.voices.running) {
+      return;
+    }
+    try {
+      voiceSweep(root);
+    } catch (e) {
+      hilog.warn(0x5970, 'youmo', 'voice sweep: %{public}s', (e as Error).message);
+    }
+  }
+
+  private lookVoice(): void {
+    this.micAllowed = micGranted();
+    const root = this.voiceRoot();
+    if (root === undefined) {
+      this.voiceThere = false;
+      this.voiceReady = false;
+      this.voiceLine = this.store?.dataReady === true ? '这个安装包没有应用数据组，导入不了语音包' : '语音包现在读不了';
+      return;
+    }
+    try {
+      const s = voicePackState(root);
+      this.voiceLine = s.line;
+      this.voiceThere = s.state !== 'missing';
+      this.voiceReady = s.state === 'ready';
+    } catch (e) {
+      this.voiceLine = `语音包现在读不了：${(e as Error).message}`;
+    }
+  }
+
+  private confirmed(message: string): Promise<boolean> {
+    return new Promise<boolean>((done: (yes: boolean) => void) => {
+      this.getUIContext().showAlertDialog({
+        title: '替换语音包？',
+        message: message,
+        autoCancel: false,
+        primaryButton: { value: '取消', action: () => done(false) },
+        secondaryButton: { value: '替换', action: () => done(true) }
+      });
+    });
+  }
+
+  private async importVoice(): Promise<void> {
+    const store = this.store;
+    if (store === undefined || this.voices.running) {
+      return;
+    }
+    try {
+      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+      if (uris.length === 0) {
+        return;
+      }
+      if (!store.dataReady) {
+        await store.migrate();
+      }
+      const root = this.voiceRoot();
+      if (root === undefined) {
+        return;
+      }
+      const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
+      const asked = voiceReplacing(file.fd, 0, root);
+      if (asked.length > 0 && !await this.confirmed(asked)) {
+        fileIo.closeSync(file);
+        return;
+      }
+      await this.voices.start(new VoiceLibraryRun(), file.fd, () => fileIo.closeSync(file), root, statfs.getFreeSizeSync(root));
+    } catch (e) {
+      this.voices.said = `导入失败：${(e as Error).message}`;
+    }
+  }
+
+  private deleteVoice(): void {
+    this.getUIContext().showAlertDialog({
+      title: '删除语音包？',
+      message: '删除后语音输入用不了，要用时再导入。语音写法和语音设置都留着。',
+      primaryButton: { value: '取消', action: () => {} },
+      secondaryButton: {
+        value: '删除', fontColor: RED, action: () => {
+          const root = this.voiceRoot();
+          try {
+            if (root !== undefined) {
+              this.voices.delete(() => voiceDelete(root));
+            }
+          } catch (e) {
+            this.voices.said = `没能删除：${(e as Error).message}`;
+          }
+        }
+      }
+    });
+  }
+
+  private allowMicrophone(): void {
+    askMicrophone(this.context()).then(() => this.lookVoice());
   }
 
   private context(): common.UIAbilityContext {
@@ -72,6 +206,7 @@ struct Index {
   }
 
   private look(): void {
+    this.lookVoice();
     if (this.store === undefined || !this.store.dataReady) {
       this.state = '文字包现在读不了';
       return;
@@ -160,12 +295,38 @@ struct Index {
     }
   }
 
+  @Builder
+  voice() {
+    Text(this.voiceLine).fontSize(16).id('voice-pack-state')
+    if (this.voices.running) {
+      Progress({ value: this.voices.progress * 100, total: 100, type: ProgressType.Linear }).width('100%').id('voice-pack-progress')
+      Button('取消导入').onClick(() => this.voices.cancel()).id('voice-pack-cancel')
+    } else if (this.shared) {
+      Row({ space: 12 }) {
+        Button(this.voiceThere ? '替换语音包' : '导入语音包').onClick(() => {
+          this.importVoice();
+        }).id('voice-pack-import')
+        if (this.voiceThere) {
+          Button('删除').backgroundColor(GREY).onClick(() => this.deleteVoice()).id('voice-pack-delete')
+        }
+      }
+    }
+    // asked for here, once there is a pack to talk with: the keyboard cannot ask
+    if (this.voiceReady && !this.micAllowed) {
+      Button('允许使用麦克风').onClick(() => this.allowMicrophone()).id('voice-microphone')
+    }
+    if (this.voices.said.length > 0) {
+      Text(this.voices.said).fontSize(14).fontColor(GREY).id('voice-pack-said')
+    }
+  }
+
   build() {
     Scroll() {
       Column({ space: 16 }) {
         Text('幽默输入法').fontSize(28).fontWeight(FontWeight.Bold)
-        Text('鸿蒙测试版：拼音、双拼、五笔等码表、笔画和英文。').fontSize(16)
+        Text('鸿蒙测试版：拼音、双拼、五笔等码表、笔画、英文和语音输入。').fontSize(16)
         this.pack()
+        this.voice()
         Text('到「设置 → 系统 → 输入法」里打开幽默输入法，选「完整体验模式」，再选作当前输入法。')
           .fontSize(14)
           .fontColor(GREY)
