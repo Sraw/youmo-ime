@@ -218,19 +218,70 @@ class SwipeSlotsUatTest {
         assertEquals("光标到开头 on a letter key while typing: nothing", 5 to 5, h.selection())
     }
 
-    @Test
-    @Uat("KB-352")
-    fun inEnglishATappedLetterLeavesTheEditingSwipesBe() {
-        // the fake host reports nothing, as English typed as is does not
+    private fun english(): KeyboardHarness {
         val h = KeyboardHarness(TestThemes.PixelLight, im = KeyboardHarness.ENGLISH).also { made = it }.start()
         h.emit(HostEvent.InputMethodChanged(KeyboardHarness.ENGLISH))
         h.field.setText("hello")
         h.field.setSelection(5)
         h.idle()
-        h.tap(h.key("h"))
+        return h
+    }
+
+    // a tap with its place, as a finger's: only such a tap is a letter whose report is waited for
+    private fun KeyboardHarness.tapAt(label: String) {
+        val k = key(label)
+        touch(k, at(k), at(k, 0f, 0f, 16))
+    }
+
+    @Test
+    @Uat("KB-352")
+    fun inEnglishATappedLetterLeavesTheEditingSwipesBe() {
+        // the fake host reports no panel, as English typed as is does not: the keyboard's own word after the key tells
+        val h = english()
+        h.tapAt("h")
         h.idle()
+        assertTrue(h.api.calls.toString(), h.api.calls.any { "sendKey(key=h," in it })
         h.swipeDown("a")
         assertEquals("全选 straight after h", 0 to h.field.length(), h.selection())
+    }
+
+    @Test
+    @Uat("KB-352")
+    fun aLetterWhoseReportNeverComesGuardsOnlyAWhile() {
+        val h = english()
+        // the key's job held on the host's thread, and the word after it with it
+        h.api.keyDelay = { 5000L }
+        h.tapAt("h")
+        h.swipeDown("a")
+        assertEquals("said why", 1, internal.swipeGuardHintShown.getValue())
+        h.advance(500)
+        h.swipeDown("a")
+        h.advance(5000)
+        assertEquals("全选 half a second on, though no report came", 0 to h.field.length(), h.selection())
+        assertEquals("the first swipe ran nothing", 1, internal.swipeGuardHintShown.getValue())
+    }
+
+    @Test
+    @Uat("KB-350")
+    fun aSwipeDownInTheGraceIsGuardedToItsLiftThoughTheGraceEnds() {
+        val h = harness()
+        h.field.setText("hello")
+        h.field.setSelection(5)
+        h.idle()
+        h.typed("hao")
+        h.typed("")
+        h.advance(550)
+        val a = h.key("a")
+        val f = h.finger(a, h.at(a))
+        h.after(16)
+        f.move(h.at(a, 0f, a.height * 0.6f))
+        h.after(16)
+        f.move(h.at(a, 0f, a.height * 1.3f))
+        // past the 700 ms grace by the lift
+        h.after(250)
+        f.up(h.at(a, 0f, a.height * 1.3f))
+        h.idle()
+        assertEquals("全选 not run", 5 to 5, h.selection())
     }
 
     @Test
