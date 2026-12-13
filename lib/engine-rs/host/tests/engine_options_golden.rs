@@ -4,6 +4,14 @@
 //! `EngineOptionsGoldenTest`'s goldens, which `tools/fcitx-ini/gen.py` made from fcitx-config over `options.inc`
 //! and the Kotlin host is held to: a found file (`in.ini`), the pages saved on top (`steps.tsv`), fcitx's result
 //! (`fcitx.ini` with comments, `saved.ini` without).
+//!
+//! Two kinds of lines are not fcitx's. Options added after gen.py last ran over the whole set (StrokeSingles,
+//! Abbreviations, OfferWords and the like) were written into in.ini, saved.ini and pages.ini by hand; running gen.py
+//! now would drop them, as options.inc does not have them. And `pages/fcitx.ini` keeps `TopOnNext=True` written out
+//! where fcitx comments a default: a table group with AutoSelect=False and no TopOnNext reads as a file from before
+//! TopOnNext, which copies AutoSelect into it, so the host writes it whenever AutoSelect is not True. For the same
+//! reason the TopOnNext lines in saved.ini of `tables`, `group-path-in-key` and `pages` are the host's, not fcitx's:
+//! written out beside AutoSelect=False (False where copied from it, True where a page kept it apart).
 
 mod common;
 use common::unescape_golden;

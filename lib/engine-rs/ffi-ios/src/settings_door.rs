@@ -103,7 +103,8 @@ pub fn engine_options(stored: HashMap<String, SettingValue>) -> HashMap<String, 
         .filter(|d| d.store == Store::Engine && d.key != "ModelLevel" && d.platforms.contains(&IOS))
         .filter_map(|d| {
             let set = d.kind.accept(&stored.get(d.key)?.value())?;
-            if d.default.as_ref() == Some(&set) {
+            // a stored TopOnNext goes even as its default: without it the engine takes AutoSelect's value for it
+            if d.default.as_ref() == Some(&set) && !d.key.ends_with("/TopOnNext") {
                 return None;
             }
             let text = match set {
@@ -159,10 +160,19 @@ mod tests {
             ("WubiVersion".to_string(), text("2000")),
             ("ModelLevel".to_string(), text("High")),
             ("popup_on_key_press".to_string(), on(false)),
+            ("Wubi/AutoSelect".to_string(), on(false)),
+            ("Wubi/TopOnNext".to_string(), on(true)),
         ]);
         let mut told: Vec<(String, String)> = engine_options(stored).into_iter().collect();
         told.sort();
-        let expected = [("Fuzzy/L_N", "True"), ("PageSize", "5"), ("Prediction", "False"), ("ShuangpinProfile", "MS")];
+        let expected = [
+            ("Fuzzy/L_N", "True"),
+            ("PageSize", "5"),
+            ("Prediction", "False"),
+            ("ShuangpinProfile", "MS"),
+            ("Wubi/AutoSelect", "False"),
+            ("Wubi/TopOnNext", "True"),
+        ];
         assert_eq!(told, expected.map(|(k, v)| (k.to_string(), v.to_string())));
         assert!(setting_keys(true).iter().all(|k| k != "popup_on_key_press"));
         assert!(setting_keys(false).contains(&"popup_on_key_press".to_string()));

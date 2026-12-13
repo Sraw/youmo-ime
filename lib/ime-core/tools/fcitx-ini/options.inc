@@ -45,6 +45,7 @@ FCITX_CONFIG_ENUM_NAME_WITH_I18N(EngineOrderPolicy, N_("No"), N_("Freq"), N_("Fa
 // libime table's keys and texts; the engine orders by use alike for Freq and Fast
 #define ENGINE_TABLE_OPTIONS \
         Option<bool> autoSelect{this, "AutoSelect", _("Auto select candidate"), true}; \
+        Option<bool> topOnNext{this, "TopOnNext", _("Top on next"), true}; \
         Option<bool> hint{this, "Hint", _("Display Hint for word"), true}; \
         OptionWithAnnotation<EngineOrderPolicy, EngineOrderPolicyI18NAnnotation> orderPolicy{ \
                 this, "OrderPolicy", _("Order policy"), EngineOrderPolicy::No};

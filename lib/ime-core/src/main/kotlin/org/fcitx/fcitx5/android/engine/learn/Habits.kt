@@ -269,10 +269,10 @@ class LogHabits(private val log: () -> LearnLog, private val onError: (IOExcepti
             val counted = ArrayList<Pair<String, Int>>()
             for ((text, readings) in s.wordUses) {
                 val n = readings[""]?.sumFrom(from) ?: 0
-                if (n > 0 && text.length > 1) counted += text to n
+                if (n > 0 && text.codePointCount(0, text.length) > 1) counted += text to n
             }
             counted.sortWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
-            whole = counted.groupBy({ it.first.length }, { it.first })
+            whole = counted.groupBy({ it.first.codePointCount(0, it.first.length) }, { it.first })
         }
         return whole[length].orEmpty()
     }

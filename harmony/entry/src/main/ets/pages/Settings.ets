@@ -14,7 +14,7 @@ import {
   ABBREVIATIONS, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_MODES, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TYPOS,
   CLIPBOARD_PAGE, EngineOption, ENGLISH, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
-  topOnNextIn, topOnNextKept,
+  autoSelectPuts, topOnNextIn,
   PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, STROKE, STROKE_OFFERS, STROKE_ORDER, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
 } from '../common/InputMethods';
 import { rareHeld } from '../common/RareChars';
@@ -440,11 +440,9 @@ struct SettingsPage {
     Row() {
       this.row({ title: '打满码只有一个字时直接上屏', summary: '关掉后不自动上屏，等打下一码时再上屏' })
       Toggle({ type: ToggleType.Switch, isOn: optionIn(options, t.autoSelect) === 'True' })
+        // the page's options, not [options]: a builder's argument stays as it was when the page was built
         .onChange((now: boolean) => {
-          if (!topOnNextKept(options, t)) {
-            this.put(storedAs(t.topOnNext), topOnNextIn(options, t))
-          }
-          this.put(storedAs(t.autoSelect), now ? 'True' : 'False')
+          autoSelectPuts(this.s.options, t, now).forEach((p: string[]) => this.put(p[0], p[1]));
         })
         .id(`settings-${storedAs(t.autoSelect)}`)
     }

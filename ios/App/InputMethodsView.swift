@@ -152,7 +152,9 @@ private struct InputMethodSettings: View {
         let set = EngineOptions.set([top, auto], in: Shared.settings)
         let topShown = (set[top] ?? set[auto] ?? "True") != "False"
         Switch(title: "打满码只有一个字时直接上屏", note: "关掉后不自动上屏，等打下一码时再上屏", key: auto, fallback: true) { _ in
-            if EngineOptions.set([top], in: Shared.settings).isEmpty { Shared.settings?.set(topShown, forKey: top) }
+            // read now: a restore may have changed AutoSelect since this body was made
+            let now = EngineOptions.set([top, auto], in: Shared.settings)
+            if now[top] == nil { Shared.settings?.set((now[auto] ?? "True") != "False", forKey: top) }
         }
         Switch(title: "再按接不上的键时顶第一个上屏", note: "编码打满或下一个键接不上时，先把第一个候选上屏（顶字）", key: top, fallback: topShown)
         Switch(title: "显示编码提示", note: "在每个候选旁显示还要按的键", key: "\(t.group)/Hint", fallback: t.hint)

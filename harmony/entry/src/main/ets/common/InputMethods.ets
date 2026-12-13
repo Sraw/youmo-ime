@@ -204,6 +204,13 @@ export function topOnNextKept(options: string[][], t: TableSettings): boolean {
   return options.some((v: string[]) => v[0] === t.topOnNext.key);
 }
 
+/** What 直接上屏 turned [now] stores, [options] as they are at the change: 顶字 is set as shown first, when never set. */
+export function autoSelectPuts(options: string[][], t: TableSettings, now: boolean): string[][] {
+  const puts: string[][] = topOnNextKept(options, t) ? [] : [[storedAs(t.topOnNext), topOnNextIn(options, t)]];
+  puts.push([storedAs(t.autoSelect), now ? 'True' : 'False']);
+  return puts;
+}
+
 export function optionIn(options: string[][], o: EngineOption): string {
   return options.find((v: string[]) => v[0] === o.key)?.[1] ?? o.values[0];
 }
