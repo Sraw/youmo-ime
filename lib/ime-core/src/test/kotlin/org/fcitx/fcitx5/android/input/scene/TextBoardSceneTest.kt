@@ -176,7 +176,7 @@ class TextBoardSceneTest {
         assertTrue("full/q" in names && "fn/space" in names && "fn/return" in names)
         val firsts = mapOf("fn/comma" to "!", "t9/3" to null, "t9/4" to "hello")
         val m = SceneMarks.settings(slots, KeySwipe.Ways.Both, KeyMarks.At.BottomLeft, KeyMarks.At.Bottom, true, names, firsts)
-        assertEquals("two characters, then an ellipsis", MarkContent.Text("he…", "h…"), m.shortcuts["full/q:down"])
+        assertEquals("whole, two characters and an ellipsis where it has no room", MarkContent.Text("hello", "he…", MarkContent.Text.SIGN, named = true), m.shortcuts["full/q:down"])
         assertEquals("no first known: nothing", MarkContent.Empty, m.shortcuts["full/q:up"])
         assertEquals(MarkContent.Empty, m.shortcuts["full/a:down"])
         assertEquals(MarkContent.Icon("content-paste"), m.shortcuts["full/s:up"])

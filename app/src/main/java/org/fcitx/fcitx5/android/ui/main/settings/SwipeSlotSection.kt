@@ -165,7 +165,7 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
         // hidden with the keyboard on it: put away, or its keys type into it and pick the text again
         if (!textButton.isChecked) listOf(field, textLabel.field).forEach { it.letGoOfFocusedField() }
         textOnly.forEach { it.isVisible = textButton.isChecked }
-        textLabel.field.hint = typed().takeIf { it.isNotEmpty() }?.let(KeyMarkText::of)
+        textLabel.field.hint = typed().takeIf { it.isNotEmpty() }?.let(KeyMarkText::line)
         // greyed, not hidden, so the choices under it never move; a command with no name here (English's strokes) has its icon whatever
         asText.isEnabled = commandButton.isChecked && ctx.getString(KeyShortcutLooks.of(command).mark).isNotEmpty()
         val labelled = asText.isEnabled && asText.isChecked
@@ -198,7 +198,7 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
     private fun text(): SwipeSlot.Text? = field.text.toString().takeIf { it.isNotEmpty() }
         ?.let { SwipeSlot.Text.of(it, variables.isChecked, SwipeSlot.labelOf(textLabel.field.text.toString())) }
 
-    /** What the text types now: the key draws its first characters where it has no label. */
+    /** What the text types now: the key draws it where it has no label. */
     private fun typed(): String = field.text.toString().let { if (variables.isChecked) TextVariables.expand(it, Calendar.getInstance()) else it }
 
     private fun summed(name: String, label: String?) =
