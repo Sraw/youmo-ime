@@ -110,7 +110,7 @@ class InputMethodSettingsTest {
     }
 
     @Test
-    @Uat("ST-352")
+    @Uat("ST-353")
     fun theSharedOptionsAreOnTheSharedPageAlone() {
         val shared = listOf(
             AppPrefs.KEY_DRAWING, AppPrefs.STROKE_LIFT, AppPrefs.STROKE_PLAIN_KEYS, EngineSettings.STROKE_SINGLES, EngineSettings.STROKE_MODE, AppPrefs.AUTO_PAIRS, AppPrefs.CALCULATION_REPLACES_SUM, InputMethodSettings.ADDRESSES, AppPrefs.HANDWRITING_PAUSE,
