@@ -293,6 +293,7 @@ class KeyShortcutsHostTest {
 
     @Test
     fun vSwipedDownWhilePinyinIsTypedCommitsItThenPastes() {
+        typingUnguarded()
         start()
         appContext.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, "X"))
         type("nihao")
@@ -368,6 +369,7 @@ class KeyShortcutsHostTest {
     @Test
     @Uat("KB-116")
     fun selectToAnEdgeCommitsWhatIsTypedFirst() {
+        typingUnguarded()
         selectToEdgesOnQW()
         start("hi")
         type("nihao")
@@ -458,10 +460,14 @@ class KeyShortcutsHostTest {
         assertEquals("lifted, it stays", "5..7", selected())
     }
 
+    // with 打字时不触发编辑类滑动 on (the default) these swipes do nothing while typing: SwipeSlotsUatTest
+    private fun typingUnguarded() = prefs.set(AppPrefs.getInstance().keyboard.swipeGuardTyping, false)
+
     // the steps moved meanwhile are taken
     @Test
     @Uat("KB-69")
     fun swipeSelectCommitsWhatIsTypedFirst() {
+        typingUnguarded()
         swipeSelectOnQ()
         start()
         type("nihao")
@@ -485,6 +491,7 @@ class KeyShortcutsHostTest {
     // begun before the editor reports the commit: the field is still read, so the emoji is stepped over whole
     @Test
     fun swipeSelectRightAfterPinyinStillStepsOverAnEmojiWhole() {
+        typingUnguarded()
         swipeSelectOnQ()
         val family = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67"
         start(family)

@@ -713,13 +713,6 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         super.onDestroy()
     }
 
-    // 只从没有下滑命令的键起笔: a swipe down of a command or text keeps strokes off the key
-    private fun startsNoStroke(down: SwipeSlot): Boolean {
-        val keyboard = AppPrefs.getInstance().keyboard
-        return keyboard.strokePlainKeys.getValue() && keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter &&
-            keyboard.swipeDown.getValue() && (down is SwipeSlot.Command || down is SwipeSlot.Text)
-    }
-
     // none once [open] says the dialog is gone
     private fun notes(slotKey: String, sections: List<SwipeSlotSection>, open: () -> Boolean): Runnable {
         var asked = 0
@@ -730,11 +723,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             fates.request(ASK_EDITOR, s, { open() && n == asked }) { seen ->
                 val ctx = context ?: return@request
                 // the engine gives a fate to set ways only
-                sections.forEachIndexed { i, section ->
-                    val fate = SwipeFates.note(ctx, seen, slotKey, i == 0).takeIf { s.isSet(slotKey, i == 0) }
-                    val plain = ctx.getString(R.string.stroke_plain_keys_note).takeIf { i == 1 && startsNoStroke(s.resolve(slotKey, false)) }
-                    section.note(listOfNotNull(fate, plain).joinToString("\n").ifEmpty { null })
-                }
+                sections.forEachIndexed { i, section -> section.note(plainNoted(ctx, SwipeFates.note(ctx, seen, slotKey, i == 0).takeIf { s.isSet(slotKey, i == 0) }, i == 1 && startsNoStroke(s.resolve(slotKey, false)))) }
             }
         }
         sections.forEach { section ->
@@ -971,6 +960,16 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         )
     }
 }
+
+// 只从没有下滑命令的键起笔: a swipe down of a command or text keeps strokes off the key
+private fun startsNoStroke(down: SwipeSlot): Boolean {
+    val keyboard = AppPrefs.getInstance().keyboard
+    return keyboard.strokePlainKeys.getValue() && keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter &&
+        keyboard.swipeDown.getValue() && (down is SwipeSlot.Command || down is SwipeSlot.Text)
+}
+
+private fun plainNoted(ctx: Context, fate: String?, plain: Boolean) =
+    listOfNotNull(fate, ctx.getString(R.string.stroke_plain_keys_note).takeIf { plain }).joinToString("\n").ifEmpty { null }
 
 /** A card of no keys: its own view, glyph, badge and search rows, no 多选; each new one a row of the fragment's KEYLESS. */
 private abstract class KeylessCard(val page: KeyShortcutPages.Page, val row: String, @StringRes val title: Int, val glyphRows: Int) {

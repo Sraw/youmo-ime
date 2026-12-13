@@ -23,6 +23,7 @@ internal class KeySwipes(
     selectThreshold: Float,
     lineStep: Float,
     private val keyboard: Keyboard,
+    private val typing: KeyboardTyping? = null,
 ) {
     interface Keyboard {
         val inPasswordField: Boolean
@@ -38,11 +39,6 @@ internal class KeySwipes(
 
         fun lines(steps: Int): List<SpaceCursor.Line>
 
-        /** [def]'s key's swipes that edit do nothing now (打字时不触发编辑类滑动). */
-        fun swipeGuarded(def: SwipeKey): Boolean = false
-
-        /** A swipe the guard took. */
-        fun swipeSwallowed() {}
 
         fun marksChanged()
     }
@@ -64,7 +60,7 @@ internal class KeySwipes(
         override fun dismiss(key: KeyRef) = keyboard.onPopupAction(PopupAction.DismissAction(key))
         override fun popupChangeFocus(key: KeyRef, x: Float, y: Float) = keyboard.onPopupChangeFocus(key, x, y)
         override fun popupTrigger(key: KeyRef, cancelled: Boolean) = keyboard.onPopupTrigger(key, cancelled)
-    }, keyboard::swipeGuarded, keyboard::swipeSwallowed)
+    }, { typing?.guarded(it) == true }, { typing?.swallowed() })
 
     @Keep
     private val slotsListener = ManagedPreference.OnChangeListener<String> { _, _ -> showMarks() }

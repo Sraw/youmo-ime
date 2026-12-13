@@ -479,7 +479,7 @@
 - **JVM**：`InputMethodCommandsHostTest.theGlobesPickerOpensTheSystemsKeyboardSettings`（按钮在、点了发出 `Settings.ACTION_INPUT_METHOD_SETTINGS`，带 NEW_TASK，框收起）。设备截图见报告。
 
 ### KB-116 [P1] 快捷键「选中至文首」「选中至文尾」：从光标选到整个框的开头、结尾
-- **前提**：B0，**按键字符和快捷键** 里把 Q 的 **下滑** 设成命令 **选中至文首**，W 的 **下滑** 设成 **选中至文尾**。
+- **前提**：B0，**按键字符和快捷键** 里把 Q 的 **下滑** 设成命令 **选中至文首**，W 的 **下滑** 设成 **选中至文尾**；**按键 → 滑动** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音的那一步什么也不做，见 KB-351）。
 - **操作**：看命令列表。在测试台「多行」框（`multiline`）里写两行 `hello`、`world`，光标放在 `wo` 后面；Q 下滑。接着（选区还在）W 下滑。光标放到末尾，打拼音 `nihao`（不选候选），Q 下滑。再到测试页（WebView）的文字框打 `hello`，光标放在 `hel` 后面，Q 下滑，接着 W 下滑，按退格。再到测试台「终端」框（`terminal`）打 `ls`，Q 下滑。
 - **预期**：命令列表里「光标到结尾」后面是「选中至文首」「选中至文尾」。Q 下滑选中从开头到 `wo` 后面（跨过换行，选到整个框的开头，不只是这一行）；接着 W 下滑，原来离结尾远的那一端（开头）不动，一直选到末尾：整段都选中。打着拼音时先上屏「你好」，再从开头选到「你好」后面。框里除了上屏的「你好」没有别的变化，没打出 q、w。网页框里 Q 下滑选中 `hel`，W 下滑后整段选中，退格后框是空的。终端框里键盘上方的提示条说「这个输入框不能选中文字」，框里还是 `ls`，焦点还在终端框（什么键也没发）。
 - **JVM**：`KeyShortcutsHostTest.selectToStartAndToEndFromTheMiddleOfTheWholeField`、`selectToAnEdgeKeepsTheSelectionsFarEnd`（往两个方向选的选区）、`selectToAnEdgeCommitsWhatIsTypedFirst`、`aRawKeyFieldIsSentNothingAndToldSo`（终端这类 TYPE_NULL 的框什么键也不发，只提示）（真 `KotlinHost` + 真 `EditText`；`selectToAnEdgeAtItOrInAnEmptyFieldSelectsNothing`、`selectToEndReachesALongFieldsVeryEnd` 是已在边上、空框、3 万字的框），规则见 ime-core `SelectToEdgeTest`；设备上留作冒烟（真应用的输入框认不认 Shift+Ctrl+Home / End，终端框的提示条）。
@@ -527,7 +527,7 @@
 - **JVM**：`LetterCaseScreenshotTest`（全键盘总是大写、总是小写 + Shift 开、跟随 Shift 开；14 键、九键总是小写；英文不受影响；读屏文字不变；气泡）；keyboard-scene `LetterCaseRuleTest`、`ExpandTest.letterCaseSettingCasesTheLetterFacesOnly`、`aScreenReaderHearsTheLetterAsFollowingShiftShowsIt`（这三个在 `:lib:keyboard-scene:check` 里跑，`uat.py jvm` 不记录）。
 
 ### KB-69 [P1] 快捷键「滑选」：滑到后左右挪按字选，松手留着
-- **前提**：B0，上滑、下滑是默认，**按键字符和快捷键** 里把 Q 的 **上滑** 设成命令 **滑选**。
+- **前提**：B0，上滑、下滑是默认，**按键字符和快捷键** 里把 Q 的 **上滑** 设成命令 **滑选**；**按键 → 滑动** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音的那一步什么也不做，见 KB-351）。
 - **操作**：框里写 `hello world`，光标放在 `hello` 后面；Q 上滑过阈值不松手，往左挪约 3 个字的距离（约 30 dp），再往右挪到起点右边约 2 个字，松手。再清空框，打拼音 `nihao`（不选候选），Q 上滑不松手往左挪约 2 个字，松手。框里写 `a👨‍👩‍👧`，光标在末尾，Q 上滑不松手往左挪一个字，松手。看 Q 的键角和设置页的命令列表。
 - **预期**：Q 上滑过阈值轻振一下，键上方小框是「滑选」；往左挪选中 `llo`，往右挪选区缩回、越过光标后选中 ` w`（空格和 w），松手后仍选中 ` w`，框里还是 `hello world`，没有打出 q。打着拼音时先上屏「你好」，再选中「你好」。一家人的表情一次整个选中。Q 的右上角（上滑图标位置）画着滑选的图标，不再有小字 1；命令列表里「编辑菜单」后面是「滑选」。
 - **JVM**：`KeyShortcutsHostTest.swipeSelectSelectsFromTheCursorAsTheFingerMovesSideways`、`KeyShortcutsHostTest.swipeSelectCommitsWhatIsTypedFirst`、`KeyShortcutsHostTest.swipeSelectStepsOverAnEmojiWhole`（真 `KotlinHost` + 真 `EditText`）；规则（已有选中时接着选、上一次的起点、读不到框时按单位、上屏前挪的步数补上）见 ime-core `SwipeSelectionTest`，步数见 `SwipeStepsTest`；设备上 2026-11-10 在模拟器上手动看过一遍。

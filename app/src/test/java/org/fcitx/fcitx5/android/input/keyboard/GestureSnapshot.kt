@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
+import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -36,7 +37,11 @@ internal fun KeyboardHarness.sent(out: MutableList<String>, what: String) {
     out += "$what: " + api.calls.filter { it.startsWith("sendKey") || it.startsWith("commit") } +
         " field ${field.text}|${field.selectionStart},${field.selectionEnd}"
     api.calls.clear()
+    reported()
 }
+
+// the fake host types nothing, so says so as a real one does after each key: else each tap counts as typing
+internal fun KeyboardHarness.reported() = emit(HostEvent.InputPanel.EMPTY)
 
 /** Each of [ids] tapped, swiped up and down (space and ⌫ also sideways), long pressed where [held]: a line each. */
 internal fun KeyboardHarness.recordGestures(out: MutableList<String>, ids: List<String>, held: (String) -> Boolean, pressed: (String) -> Unit = {}) {

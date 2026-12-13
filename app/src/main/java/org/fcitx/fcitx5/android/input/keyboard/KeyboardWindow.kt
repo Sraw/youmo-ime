@@ -288,8 +288,8 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.keyActionListener = keyActionListener
             it.popupActionListener = popupActionListener
             it.say = { message, undo -> service.say(message, undo) }
-            it.tell = { message -> service.say(message) }
-            it.typingClock = typingClock
+            it.typingTouches.tell = { message -> service.say(message) }
+            it.typingTouches.clock = typingClock
             it.inPasswordField = service.inPasswordField
             it.address = address
             (it as? NumberKeyboard)?.locked = sticky.locked
