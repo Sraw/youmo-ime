@@ -151,6 +151,18 @@ pub fn grid_width(page: i32) -> i32 {
     expanded::list_width(page)
 }
 
+/// The expanded page's bar under the list and keys, the list's rows [row] px high.
+#[napi(catch_unwind)]
+pub fn filter_bar_height(row: i32) -> i32 {
+    expanded::filter_bar_height(row)
+}
+
+/// What that bar filters [im]'s candidates by: 0 none (no bar), 1 strokes, 2 tones and strokes.
+#[napi(catch_unwind)]
+pub fn filter_bar(im: String) -> i32 {
+    expanded::FilterBar::of(&im).code()
+}
+
 /// Which face the bar has (`idle`, `candidate`, `title`) and what its ⌄ does (`opens`, `closes`, `hidden`).
 #[napi]
 #[derive(Default)]

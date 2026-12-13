@@ -106,6 +106,10 @@ object EnvJson {
             tableLookUp = m.bool("tableLookUp", d.tableLookUp),
             pad = m.nullableString("pad", d.pad),
             underBackspaceOnTop = m.bool("underBackspaceOnTop", d.underBackspaceOnTop),
+            filterTones = m.bool("filterTones", d.filterTones),
+            filterKinds = m.bool("filterKinds", d.filterKinds),
+            filterSingles = m.bool("filterSingles", d.filterSingles),
+            filterStrokes = m.bool("filterStrokes", d.filterStrokes),
         ).also { m.done() }
     }
 

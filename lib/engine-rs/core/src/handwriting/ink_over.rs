@@ -238,6 +238,20 @@ impl<'d, S: Session> InkOver<'d, S> {
         s
     }
 
+    /// 展开候选's bar's [act], the session's under it: none while the handwriting shows its own candidates.
+    pub fn filter(&mut self, act: crate::stroke::FilterAct) -> Option<Snapshot>
+    where
+        S: crate::runtime::EngineSession,
+    {
+        if self.inking() {
+            return None;
+        }
+        let s = self.session.filter(act)?;
+        self.last_ink = false;
+        self.inner = Some(s.clone());
+        Some(s)
+    }
+
     fn ink_apply(&mut self, action: &Action) -> Snapshot {
         let s = self.hw_apply(action);
         self.inked = Some(s.clone());
@@ -299,6 +313,10 @@ impl<S: Session> Session for InkOver<'_, S> {
 
     fn ends_input(&self, c: u16) -> bool {
         self.session.ends_input(c)
+    }
+
+    fn tops(&self, c: u16) -> bool {
+        self.session.tops(c)
     }
 
     fn takes_every_character(&self) -> bool {

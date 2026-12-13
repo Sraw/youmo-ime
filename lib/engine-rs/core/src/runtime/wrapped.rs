@@ -10,7 +10,7 @@ use crate::handwriting::InkOver;
 use crate::learn::Commit;
 use crate::reading::WordReading;
 use crate::session::{Action, BlockScope, Choice, GlidePath, HandedBack, Offers, Session, Snapshot, Why};
-use crate::stroke::StrokeFilterSession;
+use crate::stroke::{FilterAct, StrokeFilterSession};
 use crate::text::Text;
 
 impl Session for Box<dyn EngineSession + '_> {
@@ -24,6 +24,10 @@ impl Session for Box<dyn EngineSession + '_> {
 
     fn ends_input(&self, c: u16) -> bool {
         (**self).ends_input(c)
+    }
+
+    fn tops(&self, c: u16) -> bool {
+        (**self).tops(c)
     }
 
     fn takes_every_character(&self) -> bool {
@@ -123,6 +127,10 @@ impl EngineSession for Box<dyn EngineSession + '_> {
     fn pieces(&self) -> Option<(i32, i32)> {
         (**self).pieces()
     }
+
+    fn filter(&mut self, act: FilterAct) -> Option<Snapshot> {
+        (**self).filter(act)
+    }
 }
 
 /// `innermost` sees through `InkOver`: a glide is its session's.
@@ -158,12 +166,20 @@ impl<S: EngineSession> EngineSession for InkOver<'_, S> {
     fn pieces(&self) -> Option<(i32, i32)> {
         self.handwriting_made().map(|h| (h.ended(), h.latest_piece()))
     }
+
+    fn filter(&mut self, act: FilterAct) -> Option<Snapshot> {
+        InkOver::filter(self, act)
+    }
 }
 
 /// `innermost` sees through `StrokeFilter` too.
 impl<S: EngineSession> EngineSession for StrokeFilterSession<'_, '_, S> {
     fn glide(&mut self, g: GlidePath) -> Option<Action> {
         self.session.glide(g)
+    }
+
+    fn filter(&mut self, act: FilterAct) -> Option<Snapshot> {
+        Some(self.filter_act(act))
     }
 }
 

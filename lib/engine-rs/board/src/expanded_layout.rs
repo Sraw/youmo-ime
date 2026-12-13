@@ -5,6 +5,7 @@
 //! `ExpandedCandidateLayout` and `GridExpandedCandidateWindow`).
 
 use crate::bar_layout::{Bar, Span};
+use youmo_engine::runtime::im;
 
 /// A column's, of the text's size: about three letters or one Chinese character.
 const EMS_PER_COLUMN: f64 = 1.5;
@@ -19,6 +20,46 @@ pub fn columns(landscape: bool) -> usize {
 /// The list's width, the keys' column (`expanded-side`) after it.
 pub fn list_width(page: i32) -> i32 {
     page - (page as f32 * KEYS_SHARE + 0.5) as i32
+}
+
+/// The bar under the list and the keys (`expanded-bottom`), of a row's height: lower, it is a row of small keys.
+const FILTER_BAR_SHARE: f32 = 0.8;
+
+/// The bar under the list and the keys, the list's rows [row] high: the list is the rest of the page.
+pub fn filter_bar_height(row: i32) -> i32 {
+    (row as f32 * FILTER_BAR_SHARE + 0.5) as i32
+}
+
+/// What the bar under the list filters the candidates by.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FilterBar {
+    /// No bar: English's words have neither strokes nor tones to filter by.
+    None,
+    /// Lone characters and strokes: a table, where no reading is typed to know a character's tone by.
+    Strokes,
+    /// Tones too, the key between them choosing: the pinyin kinds.
+    Tones,
+    /// Lone characters alone: 笔画, whose typed strokes already filter as the bar's would.
+    Singles,
+}
+
+impl FilterBar {
+    pub fn of(im: &str) -> FilterBar {
+        if im::filters_by_strokes(im) {
+            FilterBar::Tones
+        } else if im == im::STROKE {
+            FilterBar::Singles
+        } else if im::filters_candidates(im) {
+            FilterBar::Strokes
+        } else {
+            FilterBar::None
+        }
+    }
+
+    /// As the platforms pass it: 0 none, 1 strokes, 2 tones, 3 lone characters alone.
+    pub fn code(self) -> i32 {
+        self as i32
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -157,5 +198,23 @@ mod tests {
         assert_eq!([up(260), up(140), up(20), up(0)], [140, 20, 0, 0]);
         let none = Grid::of(&bar, 600, 6, &[]);
         assert_eq!((none.height(), none.pages(0, 140), none.paged(true, 0, 140)), (0, (false, false), 0));
+    }
+
+    #[test]
+    fn the_bar_filters_by_tones_where_pinyin_is_typed_by_strokes_elsewhere_and_not_in_english() {
+        assert_eq!(
+            [im::PINYIN, im::T9, im::SHUANGPIN, im::WUBI, im::STROKE, im::ENGLISH, ""].map(FilterBar::of),
+            [
+                FilterBar::Tones,
+                FilterBar::Tones,
+                FilterBar::Tones,
+                FilterBar::Strokes,
+                FilterBar::Singles,
+                FilterBar::None,
+                FilterBar::None
+            ]
+        );
+        assert_eq!([FilterBar::None, FilterBar::Strokes, FilterBar::Tones].map(FilterBar::code), [0, 1, 2]);
+        assert_eq!(filter_bar_height(45), 36);
     }
 }

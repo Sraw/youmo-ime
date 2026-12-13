@@ -269,22 +269,25 @@ class SettingsMenuUatTest {
         }
     }
 
-    private fun strokeFilterFindsFour(query: String, alias: String) {
+    private fun strokeFilterFindsFive(query: String, alias: String) {
         val found = results(query)
         assertEquals(
             found.toString(),
-            listOf(st.s(R.string.stroke_filter), st.s(R.string.stroke_lift), st.s(R.string.stroke_singles), st.s(R.string.search_stroke_commands)),
+            listOf(
+                st.s(R.string.stroke_filter), st.s(R.string.stroke_mode), st.s(R.string.stroke_lift), st.s(R.string.stroke_singles),
+                st.s(R.string.search_stroke_commands),
+            ),
             found.map { it.first },
         )
         assertTrue(found[0].second, found[0].second.lines().first().endsWith(" · " + st.s(R.string.search_is_choice)))
-        assertTrue(found[2].second, found[2].second.lines().first().endsWith(" · " + st.s(R.string.search_also_called, alias)))
-        assertTrue(found[3].second, found[3].second.lines().first().endsWith(" · " + st.s(R.string.search_is_command) + " · " + st.s(R.string.search_also_called, alias)))
+        assertTrue(found[3].second, found[3].second.lines().first().endsWith(" · " + st.s(R.string.search_also_called, alias)))
+        assertTrue(found[4].second, found[4].second.lines().first().endsWith(" · " + st.s(R.string.search_is_command) + " · " + st.s(R.string.search_also_called, alias)))
     }
 
     @Test
     @Uat("ST-156")
     fun searchingAChoiceOpensItsSetting() {
-        strokeFilterFindsFour("笔画筛选", "笔画筛选")
+        strokeFilterFindsFive("笔画筛选", "笔画筛选")
         val (key, via) = searchAndOpen(st.s(R.string.stroke_filter)) { st.s(R.string.search_is_choice) in it }
         assertTrue(route, "SharedInput" in route)
         assertEquals("pref:" + AppPrefs.KEY_DRAWING to null, key to via)
@@ -340,12 +343,12 @@ class SettingsMenuUatTest {
     @Test
     @Uat("ST-159")
     @Config(qualifiers = "zh-rTW-w393dp-h851dp-port-440dpi")
-    fun strokeFilterFindsTheSameFourInTraditionalChinese() = strokeFilterFindsFour("筆畫篩選", "筆畫篩選")
+    fun strokeFilterFindsTheSameFiveInTraditionalChinese() = strokeFilterFindsFive("筆畫篩選", "筆畫篩選")
 
     @Test
     @Uat("ST-159")
     @Config(qualifiers = "en-w393dp-h851dp-port-440dpi")
-    fun strokeFilterFindsTheSameFourInEnglish() = strokeFilterFindsFour("stroke filter", "stroke filter")
+    fun strokeFilterFindsTheSameFiveInEnglish() = strokeFilterFindsFive("stroke filter", "stroke filter")
 
     private fun flashedFor(query: String, title: String = query, under: (String) -> Boolean): View? {
         SearchHighlight.Hooks.flashed = null

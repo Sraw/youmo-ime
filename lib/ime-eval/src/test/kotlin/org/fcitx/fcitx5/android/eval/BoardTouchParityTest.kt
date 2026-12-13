@@ -13,7 +13,7 @@ import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch
 import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch.Action
 import org.fcitx.fcitx5.android.input.keyboard.HandwritingMode
 import org.fcitx.fcitx5.android.input.keyboard.KeySwipe
-import org.fcitx.fcitx5.android.input.keyboard.PageStrokeTouch
+import org.fcitx.fcitx5.android.input.keyboard.StrokeDraws
 import org.fcitx.fcitx5.android.input.keyboard.StrokeTapTrace
 import org.fcitx.fcitx5.android.scene.Box
 import org.fcitx.fcitx5.android.scene.Op
@@ -28,7 +28,7 @@ import kotlin.random.Random
 /**
  * The Rust golden files for a whole keyboard's touches and for writing on it (lib/engine-rs/parity/touch/): made-up
  * touches of several fingers, and the ones recorded on a device (app/src/test/resources/board), through
- * [GlideInputTouch], with what its keyboard was told; [InkPad], [PageStrokeTouch.Draws] and [HandwritingMode]. Floats
+ * [GlideInputTouch], with what its keyboard was told; [InkPad], [StrokeDraws] and [HandwritingMode]. Floats
  * are their bits. `-Pparity.record=true` writes them anew.
  * contract: read by lib/engine-rs/replay/src/board_touch.rs and scene/tests/written_keys.rs.
  */
@@ -368,21 +368,9 @@ class BoardTouchParityTest {
     private fun draws(line: String): String {
         val f = line.split(' ')
         val b = f.map { it == "1" }
-        val draws = PageStrokeTouch.Draws().apply {
-            chosen = b[0]
-            password = b[1]
-            address = b[2]
-            composing = b[3]
-            tempMode = b[4]
-            filters = b[5]
-            textPack = b[6]
-            recognizerLoadable = b[7]
-            handwritingOpen = b[8]
-            exploring = b[9]
-            im = f[11]
-        }
+        val keys = StrokeDraws.keys(b[0], b[1], b[2], b[3], b[4], f[11], b[5])
         val writes = HandwritingMode.writes(b[8], f[11], b[1], b[4], b[7], b[9])
-        return "${draws.keys} ${draws.on} ${HandwritingMode.offered(f[11], b[1])} $writes ${PageStrokeTouch.Hint.shows(draws.on, f[10].toInt())}"
+        return "$keys ${HandwritingMode.offered(f[11], b[1])} $writes"
     }
 
     private fun lookCases(random: Random): List<String> = List(256) { "fade ${Integer.toHexString((it shl 24) or random.nextInt(1 shl 24))}" } +

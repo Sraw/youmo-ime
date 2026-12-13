@@ -16,10 +16,11 @@ fn test_data(name: &str) -> String {
     panic!("no {name}")
 }
 
-const BOARDS: [&str; 13] = [
+const BOARDS: [&str; 14] = [
     "emoji-search",
     "emoji",
     "emoticon",
+    "expanded-bottom",
     "expanded-side",
     "k14",
     "k18",
@@ -514,6 +515,8 @@ fn the_features_table_is_the_readers() {
         ("backspace-top", test_data("expanded-side.xml")),
         ("zhuyin", own("zhuyin")),
         ("zhuyin nine", own("zhuyin-nine")),
+        ("expanded-bottom", test_data("expanded-bottom.xml")),
+        ("expanded-bottom action", with_row("<key id=\"fc\" kind=\"function\" label=\"×\" send=\"action:filter-clear\"/>", &q)),
     ];
     let mut named: Vec<&str> = samples.iter().map(|(s, _)| s.split(' ').next().unwrap()).collect();
     named.dedup();
@@ -526,7 +529,7 @@ fn the_features_table_is_the_readers() {
         let v = check::FEATURES.iter().find(|(f, _)| *f == feature).unwrap().1;
         assert_eq!(v, check::min_app(&layout), "{feature}");
     }
-    for id in BOARDS.iter().filter(|b| !["qwerty", "number", "expanded-side"].contains(b)) {
+    for id in BOARDS.iter().filter(|b| !["qwerty", "number", "expanded-side", "expanded-bottom"].contains(b)) {
         let l = reader::layout(&test_data(&format!("{id}.xml"))).or_null().unwrap();
         assert_eq!(check::BASE_VERSION, check::min_app(&l), "{id}");
     }
@@ -548,6 +551,34 @@ fn backspace_top_on_a_board_of_its_own_is_told_not_checked_as_on() {
     assert_eq!("0.7.0", r.min_app);
     assert!(check::features(&reader::layout(&nine).or_null().unwrap()).contains(&"backspace-top"));
     assert!(check_with(&own("nine"), true, "0.6.3").warnings.iter().all(|w| w.key != "backspace-top"));
+}
+
+#[test]
+fn the_bars_flags_and_actions_on_another_board_are_told() {
+    let nine = own("nine").replace("</keyboard>", "<row when=\"filter-tones\"><key id=\"t1\" label=\"ˉ\" send=\"action:tone-1\" width=\"90\"/></row>\n</keyboard>");
+    let r = check_with(&nine, true, "0.6.3");
+    assert!(r.errors.is_empty());
+    assert_eq!(
+        vec![found(0, "expanded-bottom", &[])],
+        r.warnings.iter().filter(|w| w.key == "expanded-bottom").cloned().collect::<Vec<_>>()
+    );
+    assert_eq!("0.7.3", r.min_app);
+    let pressed = with_row("<key id=\"fc\" kind=\"function\" label=\"×\" send=\"action:filter-clear\"/>", &own("nine"));
+    assert!(check_with(&pressed, true, "0.6.3").warnings.iter().any(|w| w.key == "expanded-bottom"));
+    assert!(check_with(&own("nine"), true, "0.6.3").warnings.iter().all(|w| w.key != "expanded-bottom"));
+}
+
+#[test]
+fn the_bar_is_checked_with_its_tones_and_with_its_strokes() {
+    let bar =
+        check::scenes(&reader::layout(&test_data("expanded-bottom.xml")).or_null().unwrap(), &["pinyin".into()], &[]);
+    let tones: Vec<&check::Scene> = bar.iter().filter(|s| s.name.ends_with(" tones")).collect();
+    let strokes: Vec<&check::Scene> = bar.iter().filter(|s| s.name.ends_with(" strokes")).collect();
+    assert!(!tones.is_empty() && tones.len() == strokes.len());
+    assert!(tones.iter().all(|s| s.env.input.filter_tones && s.env.input.filter_kinds && !s.env.input.filter_singles));
+    assert!(strokes.iter().all(|s| !s.env.input.filter_tones && s.env.input.filter_singles));
+    let qwerty = check::scenes(&reader::layout(&qwerty()).or_null().unwrap(), &["pinyin".into()], &[]);
+    assert!(qwerty.iter().all(|s| !s.env.input.filter_kinds));
 }
 
 #[test]

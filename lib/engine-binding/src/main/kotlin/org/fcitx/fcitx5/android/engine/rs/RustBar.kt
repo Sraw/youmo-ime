@@ -51,6 +51,20 @@ object RustBar {
     /** The expanded page's. */
     fun columns(landscape: Boolean): Int = if (TouchLibrary.loaded) columnsAcross(landscape) else 1
 
+    /** 展开候选's bar under the list and keys, the list's rows [row] px high. */
+    fun filterBarHeight(row: Int): Int = if (TouchLibrary.loaded) filterBarHeightOf(row) else row
+
+    /**
+     * What that bar filters [im]'s candidates by: [FILTER_NONE] (no bar), [FILTER_STROKES], [FILTER_TONES] (and strokes),
+     * [FILTER_SINGLES] (lone characters alone); 全/单 and × in each.
+     */
+    fun filterBar(im: String): Int = if (TouchLibrary.loaded) filterBarOf(im) else FILTER_NONE
+
+    const val FILTER_NONE = 0
+    const val FILTER_STROKES = 1
+    const val FILTER_TONES = 2
+    const val FILTER_SINGLES = 3
+
     /**
      * The columns of [columns] each word takes into [spans], the first from column [at]; [ems] the [n] words' widths, the
      * last only for the one before it unless the list [ends] there.
@@ -67,6 +81,8 @@ object RustBar {
     @Suppress("LongParameterList")
     @JvmStatic private external fun fit(sizes: IntArray, measured: Int, listed: Int, total: Int, width: Int, trailing: Int, least: Int, english: Boolean, fills: Boolean): Int
     @JvmStatic private external fun columnsAcross(landscape: Boolean): Int
+    @JvmStatic private external fun filterBarHeightOf(row: Int): Int
+    @JvmStatic private external fun filterBarOf(im: String): Int
     @Suppress("LongParameterList")
     @JvmStatic private external fun spans(columns: Int, at: Int, ems: FloatArray, n: Int, ends: Boolean, spans: IntArray)
 }

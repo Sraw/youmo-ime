@@ -424,23 +424,26 @@ class SettingsIndexTest {
         assertTrue(found.map { it.target }.toString(), found.any { it.target.key == EngineSettings.MODEL_LEVEL })
     }
 
-    private fun strokeFilterFindsFour(ctx: Context, query: String) {
+    private fun strokeFilterFindsFive(ctx: Context, query: String) {
         val found = SettingsSearch(SettingsIndex.build(ctx)).find(query)
         assertEquals(
             found.map { it.entry.id }.toString(),
-            listOf("value:${AppPrefs.KEY_DRAWING}=StrokeFilter", "pref:${AppPrefs.STROKE_LIFT}", "pref:${EngineSettings.STROKE_SINGLES}", SettingsIndex.STROKES),
+            listOf(
+                "value:${AppPrefs.KEY_DRAWING}=StrokeFilter", "pref:${EngineSettings.STROKE_MODE}", "pref:${AppPrefs.STROKE_LIFT}",
+                "pref:${EngineSettings.STROKE_SINGLES}", SettingsIndex.STROKES,
+            ),
             found.map { it.entry.id },
         )
-        assertEquals(listOf(null, null, query, query), found.map { it.alias?.lowercase() })
+        assertEquals(listOf(null, null, null, query, query), found.map { it.alias?.lowercase() })
     }
 
     @Test
     @Uat("ST-156", "ST-159")
-    fun strokeFilterFindsFourInEachLanguage() {
+    fun strokeFilterFindsFiveInEachLanguage() {
         assertRows(
-            "zh-CN: 笔画筛选" to { strokeFilterFindsFour(inLanguage("zh-CN"), "笔画筛选") },
-            "zh-TW: 筆畫篩選" to { strokeFilterFindsFour(inLanguage("zh-TW"), "筆畫篩選") },
-            "en: stroke filter" to { strokeFilterFindsFour(inLanguage("en"), "stroke filter") },
+            "zh-CN: 笔画筛选" to { strokeFilterFindsFive(inLanguage("zh-CN"), "笔画筛选") },
+            "zh-TW: 筆畫篩選" to { strokeFilterFindsFive(inLanguage("zh-TW"), "筆畫篩選") },
+            "en: stroke filter" to { strokeFilterFindsFive(inLanguage("en"), "stroke filter") },
         )
     }
 

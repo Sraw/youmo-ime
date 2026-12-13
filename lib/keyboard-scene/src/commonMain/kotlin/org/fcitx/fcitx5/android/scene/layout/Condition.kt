@@ -39,6 +39,7 @@ data class Condition(val anyOf: List<List<Term>>) {
         val FLAGS = setOf(
             "roots", "compact", "landscape", "split", "floating", "one-handed", "voice", "hold-voice", "lang-key",
             "composing", "looking-up", "table-lookup", "shifted", "caps-lock", "backspace-top",
+            "filter-tones", "filter-kinds", "filter-singles", "filter-strokes",
         )
 
         private val VALUE = Regex("[A-Za-z0-9_-]+")

@@ -80,7 +80,7 @@ for t in pixel material amoled-black; do
 done
 cp ../lib/keyboard-scene/src/commonMain/layouts/qwerty.xml \
   ../lib/keyboard-scene/src/commonMain/layouts/symbols.xml ../lib/keyboard-scene/src/commonMain/layouts/number.xml \
-  ../lib/keyboard-scene/src/commonMain/layouts/expanded-side.xml ../lib/keyboard-scene/src/commonMain/layouts/nine.xml \
+  ../lib/keyboard-scene/src/commonMain/layouts/expanded-side.xml ../lib/keyboard-scene/src/commonMain/layouts/expanded-bottom.xml ../lib/keyboard-scene/src/commonMain/layouts/nine.xml \
   ../lib/keyboard-scene/src/commonMain/layouts/luan17.xml ../lib/keyboard-scene/src/commonMain/layouts/k14.xml \
   ../lib/keyboard-scene/src/commonMain/layouts/k18.xml ../lib/keyboard-scene/src/commonMain/layouts/zhuyin.xml \
   ../lib/keyboard-scene/src/commonMain/layouts/zhuyin-nine.xml ../lib/keyboard-scene/src/commonMain/layouts/grouped-bottom.xml \

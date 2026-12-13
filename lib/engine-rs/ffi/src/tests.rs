@@ -183,6 +183,7 @@ fn rs_settings(s: &EngineSettings) -> RsSettings {
         english_suggest: s.english_suggest,
         candidate_reading: s.candidate_reading.key().to_uppercase(),
         stroke_singles: s.stroke_singles,
+        stroke_mode: s.stroke_mode.key().into(),
         wubi98: s.wubi98,
     }
 }

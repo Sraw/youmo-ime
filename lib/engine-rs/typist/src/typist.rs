@@ -28,6 +28,7 @@ use youmo_engine::runtime::settings::ModelLevel;
 use youmo_engine::runtime::shelf::{self, TABLE_DIR};
 use youmo_engine::runtime::{im, keyboard};
 use youmo_engine::session::Action;
+use youmo_engine::stroke::FilterAct;
 use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
 use youmo_engine::text::{lossy, u16s};
 use youmo_engine_ffi::{
@@ -188,11 +189,14 @@ pub enum Key {
     Right,
     /// 笔画筛选's, one of `hspnz`.
     Stroke(char),
+    /// 展开候选's bar's.
+    Filter(FilterAct),
 }
 
 impl Key {
     /// A key by the name the keyboard sends: a single character as itself, else `space`, `backspace`, `enter`,
-    /// `pageUp`, `pageDown`, `left`, `right`, `stroke:<h s p n z>`, or `keypad:<digit>` (as a key's list names it).
+    /// `pageUp`, `pageDown`, `left`, `right`, `stroke:<h s p n z>`, or `keypad:<digit>` (as a key's list names it);
+    /// 展开候选's bar's `filter:stroke:<h s p n z>`, `filter:tone:<1-4>`, `filter:singles:<on off>`, `filter:clear`.
     pub fn named(name: &str) -> Option<Key> {
         let mut chars = name.chars();
         if let (Some(c), None) = (chars.next(), chars.next()) {
@@ -205,6 +209,9 @@ impl Key {
         if let Some(stroke) = name.strip_prefix("stroke:") {
             let mut chars = stroke.chars();
             return chars.next().filter(|&c| "hspnz".contains(c) && chars.next().is_none()).map(Key::Stroke);
+        }
+        if let Some(act) = name.strip_prefix("filter:") {
+            return filter_named(act).map(Key::Filter);
         }
         match name {
             "space" => Some(Key::Space),
@@ -232,7 +239,30 @@ impl Key {
             Key::Left => KeySyms::LEFT,
             Key::Right => KeySyms::RIGHT,
             Key::Stroke(c) => KeySyms::from_unicode(keyboard::stroke_key(c as u16)),
+            Key::Filter(act) => KeySyms::from_unicode(keyboard::filter_key(act)),
         }
+    }
+}
+
+fn filter_named(name: &str) -> Option<FilterAct> {
+    let one = |s: &str| {
+        let mut chars = s.chars();
+        chars.next().filter(|_| chars.next().is_none())
+    };
+    if let Some(stroke) = name.strip_prefix("stroke:") {
+        return one(stroke).filter(|&c| "hspnz".contains(c)).map(|c| FilterAct::Stroke(c as u16));
+    }
+    if let Some(tone) = name.strip_prefix("tone:") {
+        return one(tone)
+            .and_then(|c| c.to_digit(10))
+            .filter(|&t| (1..=4).contains(&t))
+            .map(|t| FilterAct::Tone(t as i32));
+    }
+    match name {
+        "singles:on" => Some(FilterAct::Singles(true)),
+        "singles:off" => Some(FilterAct::Singles(false)),
+        "clear" => Some(FilterAct::Clear),
+        _ => None,
     }
 }
 
@@ -308,6 +338,8 @@ pub struct Reply {
     pub page_cursor: i32,
     /// The page asks to be laid out top to bottom (fcitx's layout hint: Unicode input's).
     pub vertical: bool,
+    /// 展开候选's bar: lone characters only, as the engine lists them.
+    pub singles_only: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

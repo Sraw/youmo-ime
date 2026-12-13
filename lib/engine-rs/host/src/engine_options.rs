@@ -13,6 +13,7 @@ use youmo_engine::runtime::settings::{
     self, EngineSettings, ModelLevel, Outcome, SCHEMES, STROKE_GROUP, TableSettings, XIAOHE,
 };
 use youmo_engine::runtime::shelf;
+use youmo_engine::stroke::StrokeMode;
 use youmo_engine::table::KeyLabels;
 
 /// `EngineOptions.PATH`.
@@ -38,6 +39,8 @@ pub const LATIN_WORDS: &str = "LatinWords";
 pub const ABBREVIATIONS: &str = "Abbreviations";
 pub const CANDIDATE_READING: &str = "CandidateReading";
 pub const STROKE_SINGLES: &str = "StrokeSingles";
+/// 笔画筛选方式; Kotlin's host has it too, its engine reads none.
+pub const STROKE_MODE: &str = "StrokeMode";
 pub const WUBI_VERSION: &str = "WubiVersion";
 pub const WUBI_86: &str = "86";
 pub const WUBI_98: &str = "98";
@@ -244,6 +247,11 @@ impl EngineOptions {
             Entry::Opt(opt(ABBREVIATIONS, Kind::Flag, TRUE)),
             Entry::Opt(opt(WUBI_VERSION, names(&[WUBI_86, WUBI_98]), WUBI_86)),
             Entry::Opt(opt(SHUANGPIN_UNPAIRED_SLIPS, Kind::Flag, FALSE)),
+            Entry::Opt(opt(
+                STROKE_MODE,
+                names(&[StrokeMode::Head, StrokeMode::PerChar].map(StrokeMode::key)),
+                StrokeMode::Head.key(),
+            )),
         ];
         let mut tables = Vec::new();
         for method in shelf::TABLES.iter().filter(|m| im::is_table(m.im)) {
@@ -431,6 +439,7 @@ impl EngineOptions {
             english_suggest: self.suggests_english(),
             candidate_reading: ReadingStyle::of(Some(self.value(CANDIDATE_READING))),
             stroke_singles: self.value(STROKE_SINGLES).parse().expect("a number read"),
+            stroke_mode: StrokeMode::of(self.value(STROKE_MODE)),
             wubi98: self.value(WUBI_VERSION) == WUBI_98,
             ..EngineSettings::default()
         }
@@ -500,6 +509,7 @@ impl EngineOptions {
                 ABBREVIATIONS,
                 CANDIDATE_READING,
                 STROKE_SINGLES,
+                STROKE_MODE,
                 FUZZY,
             ],
             // 简拼 read, not shown: it greys out unpaired slips
@@ -611,6 +621,8 @@ mod tests {
             assert_eq!(settings_of(&format!("StrokeSingles={v}\n")).stroke_singles, 2, "{v}");
         }
         assert_eq!(settings_of("StrokeSingles=0\n").stroke_singles, 0);
+        assert_eq!(settings_of("StrokeMode=PerChar\n").stroke_mode, StrokeMode::PerChar);
+        assert_eq!(settings_of("StrokeMode=Tail\n").stroke_mode, StrokeMode::Head);
         assert_eq!(loaded("CandidateReading=Ruby\n").get(CANDIDATE_READING), Some("Off"));
         assert_eq!(settings_of("CandidateReading=Zhuyin\n").candidate_reading, ReadingStyle::Zhuyin);
     }

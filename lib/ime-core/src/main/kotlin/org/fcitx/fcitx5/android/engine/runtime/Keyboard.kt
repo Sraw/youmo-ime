@@ -161,6 +161,8 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         AGAIN -> session.reread() ?: again(handled = true)
         // always handled: let through, the app would type its private-use character
         in STROKES -> session.apply(Action.Stroke(Strokes.KEYS[codePoint - STROKES.first])).copy(handled = true)
+        // the bar's filters are the Rust engine's alone (specs/rust-engine.md): here they change nothing, nor type
+        in FILTER_STROKES, in FILTER_TONES, FILTER_SINGLES_ON, FILTER_SINGLES_OFF, FILTER_CLEAR -> again(handled = true)
         LOOKUP -> session.apply(Action.LookUp)
         REMEMBER -> (payload as? Action.Remember ?: payload as? Action.Unremember ?: payload as? Action.OfferShown)?.let(session::apply) ?: again(handled = true)
         else -> null
@@ -363,6 +365,17 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
             require(i >= 0) { "stroke $stroke" }
             return STROKES.first + i
         }
+
+        /** 展开候选's bar, read by the Rust engine alone: a stroke to filter by, in [Strokes.KEYS]' order. */
+        val FILTER_STROKES = 0xF0120 until 0xF0120 + Strokes.KEYS.length
+
+        /** 展开候选's bar: a tone to filter by, 1–4. */
+        val FILTER_TONES = 0xF0128 until 0xF012C
+
+        /** 展开候选's bar: lone characters only, every candidate again, the strokes and tones dropped. */
+        const val FILTER_SINGLES_ON = 0xF012C
+        const val FILTER_SINGLES_OFF = 0xF012D
+        const val FILTER_CLEAR = 0xF012E
 
         /** The nine keys' characters for English ([Action.NineKey]; [nineKey]); a digit typed otherwise (hardware, number pad) stays a digit. */
         val NINE_DIGITS = 0xF0040 until 0xF0040 + 2 * DIGITS

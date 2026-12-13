@@ -116,11 +116,11 @@
 - **预期**：两项读出名字和当前的样式；横拿分体时单手读「未开」，双击后键盘变单手，焦点落在单手按钮上，读「已开」；斜箭头读「退出单手模式」；竖过来 ⋯ 里的单手读「未开」（竖屏那项没变）。
 - **设备**：真机手工听（读法各机型不同）；开关的状态和名字由 `KeyboardStyleUatTest.theBarsOneHandedWhereSplitNotWhereFloating`、AX-18 的测试覆盖。
 
-### AX-20 [P1] 读屏触摸浏览时，展开候选上不画笔画，双指拖照旧翻页
-- **前提**：真机，B0，另外笔画筛选；打开 TalkBack。
-- **操作**：打 shi，双击 ⌄ 展开候选；单指摸过几个候选；双指上下拖；双击一个候选。
-- **预期**：单指摸读出候选，不发笔画；双指拖翻页（TalkBack 把双指拖当成一根手指的拖动交给键盘，这时不当笔画）；双击选上候选。关掉 TalkBack 后照 PY-145 画笔画。
-- **JVM**：`StrokePageUatTest.aScreenReadersTouchExplorationDrawsNone`；ime-core `PageStrokeTouchTest.aPageDrawsAsTheKeysDoAndNotWhereTheyDoNot`；真机上手工试一遍。
+### AX-20 [P1] 读屏：展开候选底栏每个键读得出，双击起作用
+- **前提**：真机，B0；打开 TalkBack。
+- **操作**：打 shi，双击 ⌄ 展开候选；单指摸过底栏的每个键；双击 **全**、**调**、一声、×；双指上下拖候选。
+- **预期**：依次读「只列单字：关」「按声调筛选，点按改按笔画」「一声」「二声」「三声」「四声」「清空声调和笔画」；双击 **全** 后读「只列单字：开」，双击 **调** 后读「按笔画筛选，点按改按声调」、四个声调换成「横」「竖」…；双击一声筛候选；双指拖翻页。
+- **JVM**：`FilterBarUatTest.theBarsKeysFilterByToneStrokeAndLoneCharactersThePageStaying`（读屏念的名字）；真机上手工试一遍。
 
 ### AX-21 [P1] 读屏：分组卡两个节点挨着读，选择卡是单选，折叠卡读展开收起
 <!-- 061-settings-cards.md §2.8 -->

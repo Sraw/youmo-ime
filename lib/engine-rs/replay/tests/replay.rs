@@ -10,7 +10,7 @@ fn root() -> PathBuf {
 fn every_case_replays_as_its_golden_file() {
     let report = youmo_replay::check(&root(), None);
     let failed: Vec<&str> = report.lines().filter(|l| !l.ends_with("\tok")).collect();
-    assert_eq!(failed, ["replay 159 cases, 0 failed"], "{report}");
+    assert_eq!(failed, ["replay 163 cases, 0 failed"], "{report}");
 }
 
 #[test]

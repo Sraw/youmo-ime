@@ -1,7 +1,8 @@
 //! The typist on this machine over a real pack, as the keyboard drives it: `cargo run --release -p youmo-typist
 //! --example type -- <text.youmopack or dir> <keys>...`; each argument typed letter by letter, then space; `im=<name>`
 //! switches the input method, `<schema key>=<value>` sets that one setting, `toggle=<name>`
-//! turns a toggle over (`chttrans`), `quick` and `unicode` open those inputs for the next keys, `mem` prints this process's footprint (macOS).
+//! turns a toggle over (`chttrans`), `quick` and `unicode` open those inputs for the next keys, `mem` prints this process's footprint (macOS);
+//! `~<keys>` types them and no space, `filter:…` is 展开候选's bar's key (`filter:tone:4`, `filter:singles:on`), timed.
 
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -18,6 +19,17 @@ fn main() {
     println!("opened in {:?}", t0.elapsed());
     println!("methods {:?}, 98 {}", t.methods(), t.has_wubi98());
     for w in words {
+        if let Some(key) = Key::named(w).filter(|_| w.starts_with("filter:")) {
+            let t1 = Instant::now();
+            let r = t.key(key, true).unwrap();
+            let shown = &r.candidates[..r.candidates.len().min(8)];
+            println!("{w}: {} | {} shown {shown:?} in {:?}", r.preedit, r.candidates.len(), t1.elapsed());
+            let t1 = Instant::now();
+            let all = t.candidates(0, 100_000).unwrap().len();
+            println!("  all {all} kept in {:?}", t1.elapsed());
+            continue;
+        }
+        let (w, space) = w.strip_prefix('~').map_or((w.as_str(), true), |k| (k, false));
         if let Some((key, value)) = w.split_once('=') {
             match key {
                 "toggle" => {
@@ -49,8 +61,15 @@ fn main() {
         let per_key = t1.elapsed() / w.chars().count().max(1) as u32;
         if let Some(s) = shown {
             println!("{w}: {} | {:?} ({per_key:?} a key)", s.preedit, s.candidates);
+            if !space {
+                let all = t.candidates(0, 100_000).unwrap();
+                let lone: Vec<usize> = (0..all.len()).filter(|&i| all[i].chars().count() == 1).collect();
+                println!("  {} listed, {} lone, the last lone at {:?}", all.len(), lone.len(), lone.last());
+            }
         }
-        println!("  space commits {:?}", t.key(Key::Space, true).unwrap().commit);
+        if space {
+            println!("  space commits {:?}", t.key(Key::Space, true).unwrap().commit);
+        }
     }
     for line in t.take_logs() {
         println!("log: {line}");

@@ -252,7 +252,7 @@ class InputMethodSettingsScreenTest {
 
     // 笔画筛选灵敏度 shows while 笔画筛选 is chosen, 首页单字 then or while a swipe is a stroke, toggled as 在键上划 changes
     @Test
-    @Uat("ST-135")
+    @Uat("ST-135", "ST-352")
     fun theStrokeRowsAreThereWhileStrokesAreDrawn() {
         val keyboard = AppPrefs.getInstance().keyboard
         val swipes = AppPrefs.getInstance().internal.keySwipes
@@ -262,11 +262,12 @@ class InputMethodSettingsScreenTest {
             val drawing = page.findPreference<ListPreference>(AppPrefs.KEY_DRAWING)!!
             val lift = page.findPreference<ListPreference>(AppPrefs.STROKE_LIFT)!!
             val singles = page.findPreference<ListPreference>(EngineSettings.STROKE_SINGLES)!!
+            val mode = page.findPreference<ListPreference>(EngineSettings.STROKE_MODE)!!
             assertFalse(lift.isVisible)
-            assertFalse(singles.isVisible)
+            assertFalse(singles.isVisible || mode.isVisible)
             assertTrue(drawing.callChangeListener(KeyDrawing.StrokeFilter.name))
             assertTrue(lift.isVisible)
-            assertTrue(singles.isVisible)
+            assertTrue(singles.isVisible && mode.isVisible)
             assertEquals(listOf("High", "Medium", "Low"), lift.entryValues.map { it.toString() })
             assertEquals(StrokeLift.Medium.name, lift.value)
             assertEquals(listOf("0", "1", "2", "3", "4", "5"), singles.entryValues.map { it.toString() })
@@ -274,12 +275,13 @@ class InputMethodSettingsScreenTest {
             assertEquals("2", singles.value)
             assertTrue(drawing.callChangeListener(KeyDrawing.Off.name))
             assertFalse(lift.isVisible)
-            assertFalse(singles.isVisible)
+            assertFalse(singles.isVisible || mode.isVisible)
             // a key's swipe set to a stroke: 首页单字 reorders what it filters too
             swipes.setValue(SwipeSlots.Default.with("full/a", up = false, SwipeSlot.Command(KeyCommand.StrokeShu)).serialize())
             val again = create(InputMethodSettings.SHARED, mutableMapOf(EngineSettings.STROKE_SINGLES to "2"))
             assertFalse(again.findPreference<ListPreference>(AppPrefs.STROKE_LIFT)!!.isVisible)
             assertTrue(again.findPreference<ListPreference>(EngineSettings.STROKE_SINGLES)!!.isVisible)
+            assertTrue(again.findPreference<ListPreference>(EngineSettings.STROKE_MODE)!!.isVisible)
         } finally {
             keyboard.keyDrawing.setValue(KeyDrawing.Off)
             swipes.setValue("")

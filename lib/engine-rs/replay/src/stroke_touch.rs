@@ -2,7 +2,6 @@
 //! made-up touches and a device's recorded ones, a line for each script line. Floats are their bits.
 
 use youmo_board::glide::{GlideDown, GlideKeys, GlideTouch, Route, Ways, in_split_gap};
-use youmo_board::page_stroke::{self, PageLimits, PageStrokeTouch};
 use youmo_board::stroke_shape::classify;
 
 use crate::golden::words;
@@ -82,54 +81,6 @@ pub(crate) fn glide_touch(lines: &[&str]) -> Vec<String> {
         };
         let (gliding, shown, again) = (touch.gliding(), touch.shown(), touch.writes_again());
         format!("{result}\t{gliding} {shown} {again} {} {} {asked}", touch.pointer(), touch.points().len())
-    })
-}
-
-pub(crate) fn page_stroke(lines: &[&str]) -> Vec<String> {
-    let mut touch = PageStrokeTouch::default();
-    let mut now = 1000;
-    words(lines, |f| {
-        let n = |i: usize| f[i].parse::<f32>().unwrap();
-        let id = |i: usize| f[i].parse::<i32>().unwrap();
-        if matches!(f[0], "down" | "up" | "pup" | "move") {
-            now += f[f.len() - 1].parse::<i64>().unwrap();
-        }
-        let route = match f[0] {
-            "new" => {
-                touch = PageStrokeTouch::default();
-                None
-            }
-            "down" => {
-                let limits = PageLimits { start: n(4), lift: n(5), slop: n(6), long_press_ms: 300 };
-                Some(touch.down(id(1), n(2), n(3), now, limits))
-            }
-            "up" => Some(touch.up(n(1), n(2), now)),
-            "pup" => Some(touch.pointer_up(id(1), n(2), n(3), now)),
-            "cancel" => {
-                touch.cancel();
-                None
-            }
-            // another finger down holds, whatever the state
-            "other" => Some(page_stroke::Route::Hold),
-            "add" => {
-                touch.add(n(1), n(2));
-                None
-            }
-            "move" => Some(touch.moved(n(1), n(2), now)),
-            _ => panic!("{f:?}"),
-        };
-        let said = match route {
-            None => "-".into(),
-            Some(page_stroke::Route::List) => "LIST".into(),
-            Some(page_stroke::Route::Hold) => "HOLD".into(),
-            Some(page_stroke::Route::CancelList) => "CANCEL_LIST".into(),
-            Some(page_stroke::Route::Tap) => "TAP".into(),
-            Some(page_stroke::Route::None) => "NONE".into(),
-            Some(page_stroke::Route::Stroke(kind)) => format!("STROKE {kind}"),
-        };
-        let (x, y) = touch.down_at();
-        let (active, shown) = (touch.active(), touch.shown());
-        format!("{said}\t{active} {shown} {} {} {},{}", touch.pointer(), touch.points().len(), bits(x), bits(y))
     })
 }
 

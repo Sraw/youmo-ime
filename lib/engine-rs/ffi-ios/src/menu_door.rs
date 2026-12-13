@@ -81,6 +81,18 @@ pub fn expanded_columns(landscape: bool) -> u32 {
     expanded_layout::columns(landscape) as u32
 }
 
+/// The expanded page's bar under the list and keys, the list's rows [row] points high.
+#[uniffi::export]
+pub fn filter_bar_height(row: i32) -> i32 {
+    expanded_layout::filter_bar_height(row)
+}
+
+/// What that bar filters [im]'s candidates by: 0 none (no bar), 1 strokes, 2 tones and strokes.
+#[uniffi::export]
+pub fn filter_bar(im: String) -> i32 {
+    expanded_layout::FilterBar::of(&im).code()
+}
+
 /// How many of [columns] each expanded candidate takes, one after another; [ems]: each one's width in its text's size.
 #[uniffi::export]
 pub fn expanded_spans(columns: u32, ems: Vec<f32>) -> Vec<u32> {

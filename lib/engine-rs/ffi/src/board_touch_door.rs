@@ -1,6 +1,5 @@
 //! Touches across keys for Android, through plain JNI: a keyboard's (the board crate's `BoardTouch`, Kotlin's
-//! `RustBoardTouch`), 展开候选's strokes (`PageStrokeTouch`, `RustPageStroke`) and a scroll column's
-//! (`ScrollColumnTouch`, `RustScrollTouch`). A call back into Kotlin only reads; what a touch does is written down and
+//! `RustBoardTouch`) and a scroll column's (`ScrollColumnTouch`, `RustScrollTouch`). A call back into Kotlin only reads; what a touch does is written down and
 //! done by Kotlin once the call returned, so one that sends another touch finds the state settled. A move's numbers
 //! cross in arrays kept between calls.
 
@@ -12,7 +11,6 @@ use std::ffi::c_void;
 use std::sync::OnceLock;
 use youmo_board::board_touch::{Action, BoardTouch, Cell, Event, Ink, Out, Pointer, Port, Trace};
 use youmo_board::glide::Ways;
-use youmo_board::page_stroke::{PageLimits, PageStrokeTouch, Route};
 use youmo_board::posted::NEVER;
 use youmo_board::scroll_column::{ScrollColumnTouch, item_at, rest_item};
 use youmo_board::stroke_shape::classify;
@@ -414,136 +412,6 @@ unsafe extern "system" fn shape(env: *mut JNIEnv, _: jclass, path: jfloatArray) 
     }
 }
 
-#[derive(Default)]
-struct Page {
-    touch: PageStrokeTouch,
-    floats: Vec<f32>,
-}
-
-/// [handle]'s page, its route answered with whether the stroke shows (bit 3), the touch goes on (4), and from bit 5 the
-/// stroke's letter.
-///
-/// # Safety
-/// [env] the call's; [handle] a page's, which Kotlin releases once its object is no more; main thread only. Nothing in
-/// [f] calls back.
-unsafe fn page(env: *mut JNIEnv, handle: jlong, f: impl FnOnce(&mut Page) -> Route) -> jint {
-    // SAFETY: Box::into_raw's, alive as above, no other reference in use
-    let page = unsafe { &mut *(handle as usize as *mut Page) };
-    let told = || {
-        let route = match f(page) {
-            Route::List => 0,
-            Route::Hold => 1,
-            Route::CancelList => 2,
-            Route::Tap => 3,
-            Route::Stroke(kind) => 4 | (kind as jint) << 5,
-            Route::None => 5,
-        };
-        route | (page.touch.shown() as jint) << 3 | (page.touch.active() as jint) << 4
-    };
-    // SAFETY: the call's env
-    unsafe { guarded(env, 0, told) }
-}
-
-unsafe extern "system" fn page_make(_: *mut JNIEnv, _: jclass) -> jlong {
-    crate::error::hook_panics();
-    boxed(Page::default())
-}
-
-/// # Safety
-/// As [page].
-#[allow(clippy::too_many_arguments)]
-unsafe extern "system" fn page_down(
-    env: *mut JNIEnv,
-    _: jobject,
-    handle: jlong,
-    pointer: jint,
-    x: jfloat,
-    y: jfloat,
-    time: jlong,
-    start: jfloat,
-    lift: jfloat,
-    slop: jfloat,
-    long_press_ms: jlong,
-) -> jint {
-    let limits = PageLimits { start, lift, slop, long_press_ms };
-    // SAFETY: as above
-    unsafe { page(env, handle, |p| p.touch.down(pointer, x, y, time, limits)) }
-}
-
-/// [history]: the places before it, [n] numbers.
-///
-/// # Safety
-/// As [page]; [history] a live float[] of [n] at least.
-#[allow(clippy::too_many_arguments)]
-unsafe extern "system" fn page_move(
-    env: *mut JNIEnv,
-    _: jobject,
-    handle: jlong,
-    x: jfloat,
-    y: jfloat,
-    time: jlong,
-    history: jfloatArray,
-    n: jint,
-) -> jint {
-    let moved = |p: &mut Page| {
-        // SAFETY: as above
-        if n > 0 && unsafe { read(env, history, n as usize, &mut p.floats) } {
-            p.floats.as_chunks::<2>().0.iter().for_each(|at| p.touch.add(at[0], at[1]));
-        }
-        p.touch.moved(x, y, time)
-    };
-    // SAFETY: as above
-    unsafe { page(env, handle, moved) }
-}
-
-/// # Safety
-/// As [page].
-unsafe extern "system" fn page_pointer_up(
-    env: *mut JNIEnv,
-    _: jobject,
-    handle: jlong,
-    pointer: jint,
-    x: jfloat,
-    y: jfloat,
-    time: jlong,
-) -> jint {
-    // SAFETY: as above
-    unsafe { page(env, handle, |p| p.touch.pointer_up(pointer, x, y, time)) }
-}
-
-/// # Safety
-/// As [page].
-unsafe extern "system" fn page_up(
-    env: *mut JNIEnv,
-    _: jobject,
-    handle: jlong,
-    x: jfloat,
-    y: jfloat,
-    time: jlong,
-) -> jint {
-    // SAFETY: as above
-    unsafe { page(env, handle, |p| p.touch.up(x, y, time)) }
-}
-
-/// # Safety
-/// As [page].
-unsafe extern "system" fn page_cancel(env: *mut JNIEnv, _: jobject, handle: jlong) -> jint {
-    // SAFETY: as above
-    unsafe {
-        page(env, handle, |p| {
-            p.touch.cancel();
-            Route::None
-        })
-    }
-}
-
-/// # Safety
-/// As [page].
-unsafe extern "system" fn page_points(env: *mut JNIEnv, _: jobject, handle: jlong, into: jfloatArray) -> jint {
-    // SAFETY: as [page]
-    unsafe { guarded(env, 0, || write(env, (*(handle as usize as *const Page)).touch.points(), into)) }
-}
-
 // what is held is Kotlin's, which says whether it is there still
 type Column = ScrollColumnTouch<()>;
 
@@ -695,16 +563,6 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
         method(b"inGap\0", b"(JFF)Z\0", in_gap as *mut c_void),
         method(b"shape\0", b"([F)I\0", shape as *mut c_void),
     ];
-    let page = [
-        method(b"make\0", b"()J\0", page_make as *mut c_void),
-        method(b"release\0", b"(J)V\0", release::<Page> as *mut c_void),
-        method(b"down\0", b"(JIFFJFFFJ)I\0", page_down as *mut c_void),
-        method(b"move\0", b"(JFFJ[FI)I\0", page_move as *mut c_void),
-        method(b"pointerUp\0", b"(JIFFJ)I\0", page_pointer_up as *mut c_void),
-        method(b"up\0", b"(JFFJ)I\0", page_up as *mut c_void),
-        method(b"cancel\0", b"(J)I\0", page_cancel as *mut c_void),
-        method(b"points\0", b"(J[F)I\0", page_points as *mut c_void),
-    ];
     let column = [
         method(b"make\0", b"(I)J\0", column_make as *mut c_void),
         method(b"release\0", b"(J)V\0", release::<Column> as *mut c_void),
@@ -724,7 +582,6 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
         let Some(class) = bind(env, c"org/fcitx/fcitx5/android/engine/rs/RustBoardTouch", &board) else { return false };
         let Some(ids) = Ids::of(env, class) else { return false };
         let _ = IDS.set(ids);
-        bind(env, c"org/fcitx/fcitx5/android/engine/rs/RustPageStroke", &page).is_some()
-            && bind(env, c"org/fcitx/fcitx5/android/engine/rs/RustScrollTouch", &column).is_some()
+        bind(env, c"org/fcitx/fcitx5/android/engine/rs/RustScrollTouch", &column).is_some()
     }
 }

@@ -3,12 +3,71 @@
 
 use super::unicode::{is_ideographic, is_letter_or_digit};
 use super::{Mainland, Strokes};
+use crate::reading::{ReadingTable, ToneMark, WordReading};
 use std::collections::HashSet;
 
 /// The candidates of the input method 笔画筛选 filters, as its session lists them now.
 pub trait CandidateSource {
     /// `Session.candidates(from, count)`'s texts: fewer at the end of the list.
     fn candidates(&mut self, from: usize, count: usize) -> Vec<Vec<u16>>;
+
+    /// `Session.reading_of`: the [index]th's words as read now, for its tones; None where it has no reading.
+    fn reading_of(&mut self, _index: usize) -> Option<Vec<WordReading>> {
+        None
+    }
+}
+
+/// Whether a character's order starts with some strokes, where the mainland's order is not known: [`Strokes`].
+pub trait StrokeStarts {
+    fn starts_with(&self, c: u16, strokes: &[u16]) -> bool;
+}
+
+impl StrokeStarts for Strokes<'_> {
+    fn starts_with(&self, c: u16, strokes: &[u16]) -> bool {
+        Strokes::starts_with(self, c, strokes)
+    }
+}
+
+/// 笔画筛选方式: all the strokes drawn against the first character's order ([Head](Self::Head)), or the nth stroke
+/// against the nth character's first ([PerChar](Self::PerChar), 逐字).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum StrokeMode {
+    #[default]
+    Head,
+    PerChar,
+}
+
+impl StrokeMode {
+    pub fn key(self) -> &'static str {
+        match self {
+            StrokeMode::Head => "Head",
+            StrokeMode::PerChar => "PerChar",
+        }
+    }
+
+    /// Anything unknown is [Head](Self::Head).
+    pub fn of(key: &str) -> Self {
+        if key == StrokeMode::PerChar.key() { StrokeMode::PerChar } else { StrokeMode::Head }
+    }
+}
+
+/// The tones 展开候选's bar filters by, ˉ ˊ ˇ ˋ: no neutral one.
+pub const TONES: std::ops::RangeInclusive<i32> = 1..=4;
+const TONES_SHOWN: [char; 4] = ['ˉ', 'ˊ', 'ˇ', 'ˋ'];
+
+// what was chosen, in turn, so backspace takes back the last
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Chosen {
+    Stroke,
+    Tone,
+}
+
+// a candidate kept as far as it reaches: one of fewer characters than the strokes or tones a character each goes
+// after those of enough
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Tier {
+    Whole,
+    Short,
 }
 
 /// 笔画筛选, `StrokeFilter` of `engine/stroke/StrokeFilter.kt`: each stroke drawn keeps the candidates whose
@@ -16,17 +75,27 @@ pub trait CandidateSource {
 /// the source's order; an emoji or mark goes as the candidate before it went. The first [look_ahead] are looked
 /// through, asked a chunk at a time. The first kept stays first and the first [singles] lone characters come
 /// right after it. This is the filter's list; [`StrokeFilterSession`](super::StrokeFilterSession) is the session around it.
+///
+/// 展开候选's bar filters by more, all of it at once: tones (the nth the nth character's, by its reading now; a lone
+/// character by every tone of its syllable, a neutral one by any), lone characters only, and strokes 逐字
+/// ([`StrokeMode::PerChar`]). Kotlin's has none of these.
 pub struct StrokeFilter<'s, 'a> {
-    strokes: &'s Strokes<'a>,
+    strokes: Option<&'s (dyn StrokeStarts + 'a)>,
     mainland: &'s dyn Mainland,
     look_ahead: usize,
     singles: usize,
+    mode: StrokeMode,
+    tone_table: Option<&'s dyn ReadingTable>,
     drawn: Vec<u16>,
-    // each kept: its place in the source's list, and its text
+    tones: Vec<i32>,
+    singles_only: bool,
+    chosen: Vec<Chosen>,
+    // each kept: its place in the source's list, and its text; [short]'s come after all of [kept]
     kept: Vec<(usize, Vec<u16>)>,
+    short: Vec<(usize, Vec<u16>)>,
     scanned: usize,
     done: bool,
-    last_kept: bool,
+    last_kept: Option<Tier>,
     // the order shown, as indices into [kept]: the first and its marks, the lone characters moved up, then the rest
     order: Vec<usize>,
     moved: HashSet<usize>,
@@ -35,50 +104,123 @@ pub struct StrokeFilter<'s, 'a> {
 
 /// `LOOK_AHEAD`.
 pub const LOOK_AHEAD: usize = 2000;
+/// How far lone characters only look: past the look-ahead, as a table's one key lists over 20 000 (二笔 z 23 280,
+/// about 5 ms on the emulator), short of an imported table's hundreds of thousands.
+pub const SINGLES_LOOK_AHEAD: usize = 30_000;
 /// `SINGLES`: how many lone characters come right after the first kept, unless set otherwise.
 pub const SINGLES: usize = 2;
 const CHUNK: usize = 32;
 
 impl<'s, 'a> StrokeFilter<'s, 'a> {
-    pub fn new(strokes: &'s Strokes<'a>, mainland: &'s dyn Mainland, look_ahead: usize, singles: usize) -> Self {
+    pub fn new(
+        strokes: Option<&'s (dyn StrokeStarts + 'a)>,
+        mainland: &'s dyn Mainland,
+        look_ahead: usize,
+        singles: usize,
+    ) -> Self {
         StrokeFilter {
             strokes,
             mainland,
             look_ahead,
             singles,
+            mode: StrokeMode::Head,
+            tone_table: None,
             drawn: Vec::new(),
+            tones: Vec::new(),
+            singles_only: false,
+            chosen: Vec::new(),
             kept: Vec::new(),
+            short: Vec::new(),
             scanned: 0,
             done: false,
-            last_kept: false,
+            last_kept: None,
             order: Vec::new(),
             moved: HashSet::new(),
             rest_from: 0,
         }
     }
 
-    pub fn filtering(&self) -> bool {
-        !self.drawn.is_empty()
+    pub fn with_mode(mut self, mode: StrokeMode) -> Self {
+        self.mode = mode;
+        self
     }
 
-    /// A stroke drawn ([`Strokes::KEYS`]; any other does nothing): the list is made anew.
+    /// Tones read by [table]; without one a tone chosen does nothing.
+    pub fn with_tones(mut self, table: Option<&'s dyn ReadingTable>) -> Self {
+        self.tone_table = table;
+        self
+    }
+
+    pub fn filtering(&self) -> bool {
+        !self.drawn.is_empty() || !self.tones.is_empty() || self.singles_only
+    }
+
+    /// Whether it has strokes' data to filter by.
+    pub fn has_strokes(&self) -> bool {
+        self.strokes.is_some()
+    }
+
+    /// A stroke drawn ([`Strokes::KEYS`]; any other, or no strokes' data, does nothing): the list is made anew.
     pub fn stroke(&mut self, c: u16) {
-        if Strokes::KEYS.contains(&c) {
+        if Strokes::KEYS.contains(&c) && self.strokes.is_some() {
             self.drawn.push(c);
+            self.chosen.push(Chosen::Stroke);
             self.clear_kept();
         }
     }
 
-    /// Backspace: the last stroke taken back.
+    /// A tone chosen ([TONES]; any other, or no table to read tones by, does nothing): the list is made anew.
+    pub fn tone(&mut self, tone: i32) {
+        if TONES.contains(&tone) && self.tone_table.is_some() {
+            self.tones.push(tone);
+            self.chosen.push(Chosen::Tone);
+            self.clear_kept();
+        }
+    }
+
+    /// Lone characters only, or every candidate again.
+    pub fn set_singles_only(&mut self, on: bool) {
+        if self.singles_only != on {
+            self.singles_only = on;
+            self.clear_kept();
+        }
+    }
+
+    pub fn singles_only(&self) -> bool {
+        self.singles_only
+    }
+
+    /// Whether a stroke or tone is chosen, which backspace would take back.
+    pub fn chose(&self) -> bool {
+        !self.chosen.is_empty()
+    }
+
+    /// Backspace: the last stroke or tone taken back.
     pub fn erase(&mut self) {
-        self.drawn.pop();
+        match self.chosen.pop() {
+            Some(Chosen::Tone) => {
+                self.tones.pop();
+            }
+            _ => {
+                self.drawn.pop();
+            }
+        }
         self.clear_kept();
     }
 
-    /// The strokes dropped (`end`).
+    /// The strokes and tones dropped (`end`); lone characters only stays as it is.
     pub fn end(&mut self) {
         self.drawn.clear();
+        self.tones.clear();
+        self.chosen.clear();
         self.clear_kept();
+    }
+
+    /// How the strokes and tones chosen are shown after what is typed, empty for none.
+    pub fn shown(&self) -> String {
+        let mut out = Strokes::shown(&self.drawn);
+        out.extend(self.tones.iter().map(|&t| TONES_SHOWN[(t - 1) as usize]));
+        out
     }
 
     /// `refilter`'s part here: the list made anew for the strokes drawn, the source asked again.
@@ -98,9 +240,10 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
 
     fn clear_kept(&mut self) {
         self.kept.clear();
+        self.short.clear();
         self.scanned = 0;
         self.done = false;
-        self.last_kept = false;
+        self.last_kept = None;
         self.order.clear();
         self.moved.clear();
         self.rest_from = 0;
@@ -108,20 +251,36 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
 
     /// `keptAt`: the [i]th shown, and its place in the source's list.
     pub fn kept_at(&mut self, source: &mut dyn CandidateSource, i: usize) -> Option<(usize, &[u16])> {
-        let k = if self.singles == 0 {
+        let k = if !self.lifts() {
             self.in_order(source, i)?;
             i
         } else {
             while self.order.len() <= i && self.extend(source) {}
             *self.order.get(i)?
         };
-        let (at, text) = &self.kept[k];
+        let (at, text) = self.entry(k);
         Some((*at, text))
     }
 
     /// How many are kept, once the look-ahead is gone through; None before (`total`).
     pub fn total(&self) -> Option<usize> {
-        self.done.then_some(self.kept.len())
+        self.done.then_some(self.kept.len() + self.short.len())
+    }
+
+    // lone characters lifted ahead: none asked for, all of them lone already, or a character's stroke or tone
+    // past the first, which a lone character never reaches
+    fn lifts(&self) -> bool {
+        self.singles > 0 && !self.singles_only && self.per_char() <= 1
+    }
+
+    // how many characters the strokes and tones reach into a candidate
+    fn per_char(&self) -> usize {
+        let strokes = if self.mode == StrokeMode::PerChar { self.drawn.len() } else { 0 };
+        strokes.max(self.tones.len())
+    }
+
+    fn entry(&self, k: usize) -> &(usize, Vec<u16>) {
+        if k < self.kept.len() { &self.kept[k] } else { &self.short[k - self.kept.len()] }
     }
 
     fn extend(&mut self, source: &mut dyn CandidateSource) -> bool {
@@ -171,41 +330,95 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         next
     }
 
-    // the [i]th kept in the source's order, looking further through the source as needed
+    // the [i]th kept in the source's order, looking further through the source as needed; the short ones once
+    // the look-ahead is gone through
     fn in_order(&mut self, source: &mut dyn CandidateSource, i: usize) -> Option<&[u16]> {
+        // lone characters only look further: the session's lone characters come after its words, past the
+        // look-ahead where the words are many, and are told apart without a lookup
+        let look_ahead = if self.singles_only { SINGLES_LOOK_AHEAD.max(self.look_ahead) } else { self.look_ahead };
         while self.kept.len() <= i && !self.done {
-            let asked = CHUNK.min(self.look_ahead.saturating_sub(self.scanned));
+            let asked = CHUNK.min(look_ahead.saturating_sub(self.scanned));
             let chunk = if asked == 0 { Vec::new() } else { source.candidates(self.scanned, asked) };
             let got = chunk.len();
             for text in chunk {
-                let keep = self.keeps(&text);
-                if keep {
-                    self.kept.push((self.scanned, text));
+                let tier = self.tier(&text, self.scanned, source);
+                match tier {
+                    Some(Tier::Whole) => self.kept.push((self.scanned, text)),
+                    Some(Tier::Short) => self.short.push((self.scanned, text)),
+                    None => {}
                 }
-                self.last_kept = keep;
+                self.last_kept = tier;
                 self.scanned += 1;
             }
             if got < asked || asked == 0 {
                 self.done = true;
             }
         }
-        self.kept.get(i).map(|k| k.1.as_slice())
+        if i < self.kept.len() {
+            return Some(self.kept[i].1.as_slice());
+        }
+        if !self.done {
+            return None;
+        }
+        self.short.get(i - self.kept.len()).map(|k| k.1.as_slice())
     }
 
-    fn keeps(&self, text: &[u16]) -> bool {
+    fn tier(&self, text: &[u16], at: usize, source: &mut dyn CandidateSource) -> Option<Tier> {
         if text.is_empty() {
-            return false;
+            return None;
         }
-        // an emoji, a mark: it follows the word it is offered after
+        let chars = code_points(text);
+        if self.singles_only && !alone(text) {
+            return None;
+        }
+        // an emoji, a mark: it follows the word it is offered after, but has no tone to keep it by
         if mark(text) {
-            return self.last_kept;
+            return if self.tones.is_empty() { self.last_kept } else { None };
         }
-        let first = code_point_at(text, 0);
+        if !self.drawn.is_empty() && !self.strokes_fit(&chars) {
+            return None;
+        }
+        if !self.tones.is_empty() && !self.tones_fit(&chars, source.reading_of(at)?) {
+            return None;
+        }
+        Some(if chars.len() < self.per_char() { Tier::Short } else { Tier::Whole })
+    }
+
+    fn strokes_fit(&self, chars: &[i32]) -> bool {
+        match self.mode {
+            StrokeMode::Head => self.starts_with(chars[0], &self.drawn),
+            StrokeMode::PerChar => chars.iter().zip(&self.drawn).all(|(&c, &d)| self.starts_with(c, &[d])),
+        }
+    }
+
+    fn starts_with(&self, c: i32, strokes: &[u16]) -> bool {
         // the mainland's order alone where known: rime-stroke's others are mostly Taiwan's
-        if let Some(fits) = self.mainland.order_starts_with(first, &self.drawn) {
+        if let Some(fits) = self.mainland.order_starts_with(c, strokes) {
             return fits;
         }
-        first <= 0xFFFF && self.strokes.starts_with(first as u16, &self.drawn)
+        c <= 0xFFFF && self.strokes.is_some_and(|s| s.starts_with(c as u16, strokes))
+    }
+
+    // the nth tone the nth character's as read now; a lone character's any of its syllable's, a neutral or unknown
+    // one any
+    fn tones_fit(&self, chars: &[i32], words: Vec<WordReading>) -> bool {
+        let Some(table) = self.tone_table else { return true };
+        let lone = chars.len() == 1;
+        let mut read: Vec<(i32, i32, i32)> = Vec::new();
+        for w in &words {
+            let tones = table.tones(&w.text, &w.syllables, w.word).unwrap_or_default();
+            for (k, c) in w.text.chars().enumerate() {
+                let syllable = w.syllables.get(k).copied().unwrap_or(-1);
+                read.push((c as i32, syllable, tones.get(k).copied().unwrap_or(ToneMark::NONE)));
+            }
+        }
+        self.tones.iter().enumerate().all(|(k, &tone)| {
+            let Some(&(c, syllable, usual)) = read.get(k) else { return true };
+            if usual == ToneMark::NONE || usual == ToneMark::NEUTRAL || usual == tone {
+                return true;
+            }
+            lone && syllable >= 0 && table.allows(c, syllable, tone)
+        })
     }
 }
 
@@ -224,6 +437,17 @@ fn alone(text: &[u16]) -> bool {
     (if first >= 0x10000 { 2 } else { 1 }) == text.len() && is_ideographic(first)
 }
 
+fn code_points(text: &[u16]) -> Vec<i32> {
+    let mut out = Vec::new();
+    let mut at = 0;
+    while at < text.len() {
+        let c = code_point_at(text, at);
+        at += if c >= 0x10000 { 2 } else { 1 };
+        out.push(c);
+    }
+    out
+}
+
 /// `String.codePointAt`: a surrogate pair as one code point, a lone surrogate as itself.
 fn code_point_at(text: &[u16], at: usize) -> i32 {
     let c = text[at];
@@ -232,3 +456,6 @@ fn code_point_at(text: &[u16], at: usize) -> i32 {
     }
     c as i32
 }
+
+#[cfg(test)]
+mod tests;

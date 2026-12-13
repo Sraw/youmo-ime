@@ -21,6 +21,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.CandidateWord
+import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.core.ScriptedEngine
 import org.fcitx.fcitx5.android.core.keyboardOn
@@ -69,6 +70,7 @@ class BarUatTest {
         harness?.close()
         fcitx?.stop()
         home?.deleteRecursively()
+        EngineState.reset()
     }
 
     // the host answers on its thread, the bar is drawn on the main one
@@ -356,6 +358,8 @@ class BarUatTest {
     @Uat("TB-05")
     fun expandedCandidatesGridSelects() {
         val h = harness().start()
+        // typing, as the engine would say: the bar's keys drawn
+        EngineState.filterState.value = EngineState.FilterState(typing = true)
         h.candidates(*Array(60) { "字$it" })
         h.tap(h.described(h.service.getString(R.string.expand_candidates_list)))
         val grid = h.texts(h.inputView)

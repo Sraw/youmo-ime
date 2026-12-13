@@ -329,6 +329,18 @@ extern "system" fn columns(_: *mut JNIEnv, _: jclass, landscape: jboolean) -> ji
     expanded::columns(landscape != JNI_FALSE) as jint
 }
 
+extern "system" fn filter_bar_height(_: *mut JNIEnv, _: jclass, row: jint) -> jint {
+    expanded::filter_bar_height(row)
+}
+
+/// # Safety
+/// [env] the calling thread's, [im] a live String.
+unsafe extern "system" fn filter_bar(env: *mut JNIEnv, _: jclass, im: jstring) -> jint {
+    // SAFETY: as above
+    let im = unsafe { units(env, im) };
+    expanded::FilterBar::of(&String::from_utf16_lossy(&im)).code()
+}
+
 /// # Safety
 /// As [crate::touch_door::register].
 pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
@@ -344,6 +356,8 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
         method(b"padding\0", b"(I)I\0", padding_dp as *mut c_void),
         method(b"slot\0", b"(II)I\0", english_slot as *mut c_void),
         method(b"columnsAcross\0", b"(Z)I\0", columns as *mut c_void),
+        method(b"filterBarHeightOf\0", b"(I)I\0", filter_bar_height as *mut c_void),
+        method(b"filterBarOf\0", b"(Ljava/lang/String;)I\0", filter_bar as *mut c_void),
     ];
     // SAFETY: as above
     unsafe {

@@ -44,7 +44,9 @@ use crate::session::{
     PinyinSession, Session, Snapshot, UserSide, Why,
 };
 use crate::stroke::lookup::{self, StrokeLookup};
-use crate::stroke::{FILTER_LOOK_AHEAD, StrokeFilter, StrokeFilterSession, StrokeOptions, StrokeParts, StrokeSession};
+use crate::stroke::{
+    FILTER_LOOK_AHEAD, StrokeFilter, StrokeFilterSession, StrokeOptions, StrokeParts, StrokeSession, StrokeStarts,
+};
 use crate::table::{
     KeyLabels, SLIPS as TABLE_SLIPS, SavedPhrases, TableDictionary, TableLanguage, TableOptions, TableParts,
     TablePredictor, TableSession, TableUser,
@@ -222,8 +224,14 @@ fn made<'d>(
         _ => pinyin_family(im, s, parts).map(|p| over_pinyin(im, p, s, parts)),
     };
     let made = made.unwrap_or_else(|| Box::new(Unported { im: im.to_string(), learning: true }));
-    let made: Box<dyn EngineSession + 'd> =
-        if im::filters_by_strokes(im) { Box::new(stroke_filter(made, s, parts)) } else { made };
+    let made: Box<dyn EngineSession + 'd> = if im::filters_by_strokes(im) {
+        Box::new(stroke_filter(made, s, parts, true))
+    } else if im::filters_candidates(im) {
+        // the bar's filter alone: their keys draw no strokes, and 笔画's strokes are what it types
+        Box::new(stroke_filter(made, s, parts, false).without_key_strokes())
+    } else {
+        made
+    };
     Ok(if im::writes_on_keys(im) { Box::new(ink_over(made, s, parts)) } else { made })
 }
 
@@ -500,6 +508,10 @@ impl Session for MadeOnUse<'_> {
         self.session().ends_input(c)
     }
 
+    fn tops(&self, c: u16) -> bool {
+        self.session().tops(c)
+    }
+
     fn learning(&self) -> bool {
         self.learning
     }
@@ -614,17 +626,21 @@ pub(super) fn pinyin_of(assets: &EngineAssets<'_>, text: &[u16]) -> Option<Text>
     super::queries::pinyins_of(assets, &[text.to_vec()], false).remove(text).flatten()
 }
 
-// `StrokeFilter(it, assets::strokes, pageSize, singles) { charInfo.orderStartsWith }`
+// `StrokeFilter(it, assets::strokes, pageSize, singles) { charInfo.orderStartsWith }`; tones by the pinyin typed
 fn stroke_filter<'d>(
     made: Box<dyn EngineSession + 'd>,
     s: &EngineSettings,
     parts: &Parts<'d>,
+    reads_pinyin: bool,
 ) -> StrokeFilterSession<'d, 'd, Box<dyn EngineSession + 'd>> {
     let assets = &parts.assets;
     let mainland = assets.mainland();
     let singles = s.stroke_singles.max(0) as usize;
-    let filter = assets.strokes().map(|st| StrokeFilter::new(st, mainland, FILTER_LOOK_AHEAD, singles));
-    StrokeFilterSession::new(made, filter, s.page_size as usize)
+    let tones: Option<&'d dyn ReadingTable> = reads_pinyin.then_some(&assets.pinyin.tones);
+    let strokes: Option<&'d dyn StrokeStarts> = assets.strokes().map(|st| st as &dyn StrokeStarts);
+    let filter =
+        StrokeFilter::new(strokes, mainland, FILTER_LOOK_AHEAD, singles).with_mode(s.stroke_mode).with_tones(tones);
+    StrokeFilterSession::new(made, Some(filter), s.page_size as usize)
 }
 
 // `InkOver(it, ::handwritingSession)`: the user's model lent to the handwriting for each of its calls
@@ -1172,6 +1188,10 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
 
     fn ends_input(&self, c: u16) -> bool {
         self.session.ends_input(c)
+    }
+
+    fn tops(&self, c: u16) -> bool {
+        self.session.tops(c)
     }
 
     fn takes_every_character(&self) -> bool {

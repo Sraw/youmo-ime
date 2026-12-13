@@ -226,9 +226,10 @@ pub fn menu_icon(open: bool) -> String {
 }
 
 /// A board's layout [text] with the place of its panel: over the emoji boards' own keys, left of the expanded
-/// candidates' (Android lays these out in views). [backspace_top]: their ⌫ first, as on the board they opened from.
+/// candidates' (Android lays these out in views). [backspace_top]: their ⌫ first, as on the board they opened from;
+/// [bar]: the expanded candidates' bar's layout (`expanded-bottom`), a row under them all, none where empty.
 #[uniffi::export]
-pub fn panel_layout(board: String, text: String, backspace_top: bool) -> String {
+pub fn panel_layout(board: String, text: String, backspace_top: bool, bar: String) -> String {
     const SLOT: &str = r#"<slot id="grid" kind="symbol-grid""#;
     let over = |rows: u32| {
         text.replacen("<row>", &format!("<row height=\"{rows}\">{SLOT} width=\"fill\"/></row>\n  <row>"), 1)
@@ -246,10 +247,51 @@ pub fn panel_layout(board: String, text: String, backspace_top: bool) -> String 
             {
                 text.replace_range(from..from + len + "</row>".len(), "");
             }
-            text.replacen(kept, "<row>", 1).replacen("<row>", &format!("<row>{SLOT} width=\"17\" rows=\"4\"/>"), 1)
+            let text =
+                text.replacen(kept, "<row>", 1).replacen("<row>", &format!("<row>{SLOT} width=\"17\" rows=\"4\"/>"), 1);
+            match bar_row(&bar) {
+                Some(row) => text.replacen("</keyboard>", &format!("{row}\n</keyboard>"), 1),
+                None => text,
+            }
         }
         _ => text,
     }
+}
+
+/// The bar's first row in the side column's 20 columns, its keys' widths given, as low as Android's bar is to a row.
+fn bar_row(bar: &str) -> Option<String> {
+    let attr = |tag: &str, name: &str| {
+        let at = tag.find(&format!(" {name}=\""))? + name.len() + 3;
+        tag[at..].split('"').next().map(str::to_string)
+    };
+    let head = &bar[bar.find("<keyboard")?..];
+    let head = &head[..head.find('>')?];
+    let columns: f64 = attr(head, "columns").and_then(|c| c.parse().ok()).unwrap_or(10.0);
+    let defaults = bar.find("<defaults").map(|i| &bar[i..i + bar[i..].find('>').unwrap_or(0)]);
+    let width = defaults.and_then(|d| attr(d, "width")).unwrap_or_else(|| "1".into());
+    let from = bar.find("<row")?;
+    let inner = &bar[from + bar[from..].find('>')? + 1..from + bar[from..].find("</row>")?];
+    let scale = |w: &str| match w.parse::<f64>() {
+        Ok(n) => format!("{}", n * 20.0 / columns),
+        Err(_) => w.to_string(),
+    };
+    let mut row = String::new();
+    let mut rest = inner;
+    // a gap's width is scaled as a key's
+    while let Some(i) = ["<key", "<gap"].iter().filter_map(|t| rest.find(t)).min() {
+        row.push_str(&rest[..i]);
+        let end = i + rest[i..].find('>')?;
+        let (tag, closed) = rest[i..end].strip_suffix('/').map_or((&rest[i..end], ""), |t| (t, "/"));
+        match attr(tag, "width") {
+            Some(w) => row.push_str(&tag.replacen(&format!(" width=\"{w}\""), &format!(" width=\"{}\"", scale(&w)), 1)),
+            None => row.push_str(&format!("{tag} width=\"{}\"", scale(&width))),
+        }
+        row.push_str(closed);
+        rest = &rest[end..];
+    }
+    row.push_str(rest);
+    let height = youmo_board::expanded_layout::filter_bar_height(1000) as f64 / 1000.0;
+    Some(format!("<row height=\"{height}\">{row}</row>"))
 }
 
 /// What the scene has of a key, for [keys_speech]; [states] as the scene's bytes have them.
@@ -273,7 +315,7 @@ pub struct KeyWords {
 }
 
 // Android's strings (values-zh-rCN), by the names the layouts and the board crate ask for
-const WORDS: [(&str, &str); 24] = [
+const WORDS: [(&str, &str); 33] = [
     ("a11y_key_shift", "大小写"),
     ("a11y_state_shift_once", "仅下一个字母大写"),
     ("a11y_state_caps_lock", "大写锁定"),
@@ -298,6 +340,15 @@ const WORDS: [(&str, &str); 24] = [
     ("a11y_key_panel_lock_off", "锁定"),
     ("a11y_candidates_prev_page", "上一页候选词"),
     ("a11y_candidates_next_page", "更多候选词"),
+    ("a11y_filter_singles_off", "只列单字：关"),
+    ("a11y_filter_singles_on", "只列单字：开"),
+    ("a11y_filter_tones", "按声调筛选，点按改按笔画"),
+    ("a11y_filter_strokes", "按笔画筛选，点按改按声调"),
+    ("a11y_filter_tone_1", "一声"),
+    ("a11y_filter_tone_2", "二声"),
+    ("a11y_filter_tone_3", "三声"),
+    ("a11y_filter_tone_4", "四声"),
+    ("a11y_filter_clear", "清空声调和笔画"),
 ];
 
 /// What a screen reader says of each key.

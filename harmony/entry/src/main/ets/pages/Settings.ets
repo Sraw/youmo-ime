@@ -12,7 +12,7 @@ import { keyboardOf, keyboardsOf } from '../common/KeyboardChoices';
 import { afterScheme, CUSTOM, keyboardPuts, LayoutEntry, layoutsIn, LayoutWrite } from '../common/Layouts';
 import {
   ABBREVIATIONS, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
-  READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TYPOS,
+  READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_MODES, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TYPOS,
   CLIPBOARD_PAGE, EngineOption, ENGLISH, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
   PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, STROKE, STROKE_OFFERS, STROKE_ORDER, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
 } from '../common/InputMethods';
@@ -714,6 +714,8 @@ struct SettingsPage {
         if (this.s.drawing === DRAWS_STROKES) {
           this.optionRow({ title: '首页至少几个单字', summary: '画笔画后，紧跟在第一个候选后面放几个单字' }, STROKE_SINGLES, STROKE_SINGLE_COUNTS,
             optionIn(this.s.options, STROKE_SINGLES))
+          this.optionRow({ title: '笔画筛选方式', summary: '画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔' }, STROKE_MODE, STROKE_MODES,
+            optionIn(this.s.options, STROKE_MODE))
         }
         this.switchRow('括号和引号成对输入，光标停在中间', '', AUTO_PAIRS, this.s.autoPairs, true, false)
         Row() {

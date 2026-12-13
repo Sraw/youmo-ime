@@ -67,10 +67,6 @@ final class KeyboardPanels {
         expanded.fetch = { Typing.shared.candidates(from: $0, count: $1) }
         expanded.held = { [weak self] i, text in self?.hold(i, text, paged: false) }
         expanded.moved = { keys.statesChanged() }
-        expanded.strokes.draws = { [weak self] in self?.drawsStrokes() ?? false }
-        expanded.strokes.lift = { keys.touches.settings.strokeLift ?? 24 }
-        expanded.strokes.longPressMs = { keys.touches.settings.longPressMs }
-        expanded.strokes.stroked = { keys.gesture(.stroke($0)) }
         expanded.picked = { i, text in
             turn.run { if host.stays() { host.reply(Typing.shared.pickAt(i, text, learning: host.learning())) } }
         }
@@ -205,6 +201,15 @@ final class KeyboardPanels {
         switch name {
         case "action:page-up": expanded.page(down: false)
         case "action:page-down": expanded.page(down: true)
+        // drawn as the engine answers: a tap it does not take changes nothing
+        case "action:filter-singles": filter("singles:\(bar.shown.singlesOnly ? "off" : "on")")
+        case "action:filter-kind":
+            UserDefaults.standard.set(tonesShown ? Self.strokeKind : Self.toneKind, forKey: Self.filterKind)
+            keys.statesChanged()
+        case "action:filter-clear": filter("clear")
+        // the bar's own while the page is open; the stroke keyboard's strokes are typed
+        case _ where expanded.open && name.hasPrefix(Self.tone): filter("tone:" + name.dropFirst(Self.tone.count))
+        case _ where expanded.open && name.hasPrefix(Self.stroke): filter("stroke:" + name.dropFirst(Self.stroke.count))
         case ",", ".":
             guard emoji.board != nil else { return false }
             let mark = keys.punctuation[name] ?? name
@@ -231,6 +236,30 @@ final class KeyboardPanels {
 
     var states: [String: [String]] { expanded.states }
 
+    // MARK: the expanded page's bar
+
+    private static let tone = "action:tone-", stroke = "action:stroke-"
+    private static let filterKind = "expanded_filter_kind", toneKind = "Tone", strokeKind = "Stroke"
+
+    private var bars: Int32 { filterBar(im: Typing.shared.engineIm) }
+    private var tonesShown: Bool { UserDefaults.standard.string(forKey: Self.filterKind) != Self.strokeKind }
+
+    /// The bar's flags for the scene: which keys it shows and how; none while nothing is typed (联想).
+    var input: [String: Any] {
+        guard expanded.open else { return [:] }
+        let s = bar.shown
+        let kinds = bars == 2
+        return [
+            "composing": !s.preedit.isEmpty && !s.predicting, "filterKinds": kinds, "filterStrokes": bars != 3,
+            "filterTones": kinds && tonesShown, "filterSingles": s.singlesOnly,
+        ]
+    }
+
+    private func filter(_ act: String) {
+        keys.statesChanged()
+        turn.run { [host] in host.reply(Typing.shared.key("filter:" + act, touch: nil, learning: host.learning())) }
+    }
+
     /// The panel's view in the [frame] its [board] leaves it.
     func view(_ board: String, _ frame: CGRect, colors: [String: UInt32], landscape: Bool) -> UIView? {
         let look = PanelLook(colors: colors)
@@ -243,6 +272,8 @@ final class KeyboardPanels {
     // the candidates last shown: which list, and whether something was typed for it
     private var list: [UInt64] = []
     private var typed = false
+    // what the expanded page's bar was drawn for: typing, lone characters only
+    private var barShown: [Bool] = []
 
     /// As Android's windows take its events: told anew, the list closes a held candidate's menu and is read again from its
     /// start by ⌄'s page, which goes with the last candidate and, what is typed done, gives way to the keys though 联想 follows.
@@ -254,7 +285,14 @@ final class KeyboardPanels {
         list = s.list
         if anew { closeMenu() }
         guard expanded.open else { return }
-        if s.candidates.isEmpty || done { keys.board = under } else if anew { showExpanded() }
+        let shownBar = [!s.preedit.isEmpty && !s.predicting, s.singlesOnly]
+        if shownBar != barShown {
+            barShown = shownBar
+            keys.statesChanged()
+        }
+        expanded.nothingLeft(s.candidates.isEmpty && !s.preedit.isEmpty)
+        // filtered all away, pinyin typed still: the page stays, its bar or ⌫ takes the filter back
+        if done || s.candidates.isEmpty && (s.preedit.isEmpty || bars == 0) { keys.board = under } else if anew { showExpanded() }
     }
 
     private func update() {
@@ -512,26 +550,7 @@ final class KeyboardPanels {
         // ExpandedCandidateLayout: ⌫ first where the keyboard's is in its first row
         let top = keys.lettersAreCodes || under == "Number"
         showExpanded()
-        keys.board = top ? Self.expandedBoard + "Top" : Self.expandedBoard
-        strokeHint()
-    }
-
-    // read as a finger comes down; the keyboard under the page draws strokes where its keys do
-    private func drawsStrokes() -> Bool {
-        let t = keys.touches
-        return pageDraws(chosen: t.settings.strokeLift != nil, password: t.password, address: keys.method.field != "text",
-                         composing: keys.composing, tempMode: !bar.shown.aux.isEmpty, im: Typing.shared.engineIm,
-                         filters: t.filters && ["Text", "Nine", "Luan17"].contains(under), exploring: UIAccessibility.isVoiceOverRunning)
-    }
-
-    private static let hintsShown = "stroke_page_hint_shown"
-
-    // 「这里划笔画，翻页用右边 ↑↓」 the first times the page opens drawing them; not over a notice, whose 撤销 it would lapse
-    private func strokeHint() {
-        let shown = UserDefaults.standard.integer(forKey: Self.hintsShown)
-        guard bar.notice == nil, pageStrokeHint(draws: drawsStrokes(), shown: Int32(shown)) else { return }
-        host.say("这里划笔画，翻页用右边 ↑↓", nil)
-        UserDefaults.standard.set(shown + 1, forKey: Self.hintsShown)
+        keys.board = (top ? Self.expandedBoard + "Top" : Self.expandedBoard) + (bars == 0 ? "Plain" : "")
     }
 
     private func showExpanded() {

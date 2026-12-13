@@ -363,7 +363,7 @@ impl<'d> Runner<'d> {
                 };
                 let filter = self
                     .on("strokes")
-                    .then(|| StrokeFilter::new(self.d.strokes, orders, self.look_ahead, self.singles));
+                    .then(|| StrokeFilter::new(Some(self.d.strokes), orders, self.look_ahead, self.singles));
                 Made::Filter(Box::new(StrokeFilterSession::new(stroke, filter, self.page)))
             }
             "lookup" => Made::Lookup(Box::new(self.lookup())),

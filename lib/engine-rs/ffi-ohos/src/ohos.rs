@@ -99,6 +99,8 @@ pub struct KeyReply {
     /// A page's highlighted candidate, -1 for the whole list; [vertical]: the page laid out top to bottom.
     pub page_cursor: i32,
     pub vertical: bool,
+    /// 展开候选's bar: lone characters only, as the engine lists them.
+    pub singles_only: bool,
 }
 
 /// Where a finger pressed a typing key, in vp: [chars] what each of those keys types, [boxes] four numbers apiece
@@ -209,6 +211,7 @@ impl From<Reply> for KeyReply {
             add_phrase: r.add_phrase,
             page_cursor: r.page_cursor,
             vertical: r.vertical,
+            singles_only: r.singles_only,
         }
     }
 }

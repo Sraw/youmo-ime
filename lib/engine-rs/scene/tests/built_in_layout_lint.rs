@@ -145,11 +145,12 @@ fn mark_off_kept(k: &Written) -> bool {
 }
 
 // the keys out of the keys' model: a panel's own way about, 手写's 注, a table's 拼 lookup, the bar's number row, the
-// number pad's operators and marks, 表情搜索's letters; qwerty's ; and *
+// number pad's operators and marks, 表情搜索's letters, 展开候选's filters; qwerty's ; and *
 fn unnamed_kept(k: &Written) -> bool {
     k.address()
         || k.file == "number-row.xml"
         || k.file == "emoji-search.xml"
+        || k.file == "expanded-bottom.xml"
         || k.role_in(&["back", "lock", "reading", "lookup", "lookup-on"])
         || ["search", "emoji", "emoticon", "page-up", "page-down"].contains(&k.key.id.as_str())
         || (k.file == "number.xml" && !k.key.id.chars().any(char::is_alphanumeric))

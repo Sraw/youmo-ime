@@ -136,6 +136,47 @@ pub fn states() -> Vec<Shot> {
             light.clone(),
         ),
         (
+            "expanded-bottom-tones",
+            "expanded-bottom",
+            on("expanded-bottom", |e| {
+                e.input.composing = true;
+                e.input.filter_kinds = true;
+                e.input.filter_strokes = true;
+                e.input.filter_tones = true;
+            }),
+            light.clone(),
+        ),
+        (
+            "expanded-bottom-strokes-singles",
+            "expanded-bottom",
+            on("expanded-bottom", |e| {
+                e.input.composing = true;
+                e.input.filter_kinds = true;
+                e.input.filter_strokes = true;
+                e.input.filter_singles = true;
+            }),
+            light.clone(),
+        ),
+        (
+            "expanded-bottom-table",
+            "expanded-bottom",
+            on("expanded-bottom", |e| {
+                e.input.composing = true;
+                e.input.filter_strokes = true;
+            }),
+            light.clone(),
+        ),
+        (
+            "expanded-bottom-stroke",
+            "expanded-bottom",
+            on("expanded-bottom", |e| {
+                e.input.composing = true;
+                e.input.filter_singles = true;
+            }),
+            light.clone(),
+        ),
+        ("expanded-bottom-predicting", "expanded-bottom", on("expanded-bottom", |_| {}), light.clone()),
+        (
             "number-items-full",
             "number",
             on("number", |e| {

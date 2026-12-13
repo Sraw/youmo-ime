@@ -87,7 +87,6 @@ pub mod layouts;
 mod ohos;
 pub mod packs;
 #[cfg(target_env = "ohos")]
-mod page_stroke_door;
 #[cfg(test)]
 mod pairs_tests;
 pub mod pet;

@@ -10,7 +10,6 @@ import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch
 import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch.Action
 import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch.Out
 import org.fcitx.fcitx5.android.input.keyboard.KeySwipe
-import org.fcitx.fcitx5.android.input.keyboard.PageStrokeTouch
 import org.fcitx.fcitx5.android.input.keyboard.ScrollColumnTouch
 import org.fcitx.fcitx5.android.input.keyboard.StrokeShape
 import org.fcitx.fcitx5.android.input.keyboard.StrokeTapTrace
@@ -163,46 +162,6 @@ class RustBoardTouchTest {
             kotlin
         }
         for (what in listOf("stroked", "tap", "glided", "ink up", "ink cancel", "inside", "MOVE CANCEL_KEYS")) assertTrue(what, told.any { it.startsWith(what) })
-    }
-
-    @Test
-    fun `random strokes on the page go as Kotlin's`() {
-        val random = Random(5)
-        val kotlin = PageStrokeTouch()
-        val rust = RustPageStroke()
-        val routes = mutableSetOf<String>()
-        var now = 0L
-        var x = 0f
-        var y = 0f
-        repeat(20_000) { i ->
-            now += random.nextInt(0, 60)
-            x += random.nextInt(-12, 24)
-            y += random.nextInt(-12, 24)
-            val (a, b) = when (random.nextInt(14)) {
-                0, 1 -> {
-                    val id = random.nextInt(2)
-                    kotlin.down(id, x, y, now, 24f, 40f, 16f, 300) to rust.down(id, x, y, now, 24f, 40f, 16f, 300)
-                }
-                2 -> kotlin.up(x, y, now) to rust.up(x, y, now)
-                3 -> random.nextInt(2).let { kotlin.pointerUp(it, x, y, now) to rust.pointerUp(it, x, y, now) }
-                4 -> if (random.nextInt(4) > 0) null to null else kotlin.cancel().let { null } to rust.cancel().let { null }
-                else -> {
-                    repeat(random.nextInt(3)) {
-                        kotlin.add(x - it, y)
-                        rust.add(x - it, y)
-                    }
-                    kotlin.move(x, y, now) to rust.move(x, y, now)
-                }
-            }
-            rust.readPoints()
-            assertEquals(
-                "step $i",
-                listOf(a, kotlin.pointer, kotlin.active, kotlin.shown, if (a == PageStrokeTouch.Route.STROKE) kotlin.stroke else null, kotlin.points.take(kotlin.count)),
-                listOf(b, rust.pointer, rust.active, rust.shown, if (b == PageStrokeTouch.Route.STROKE) rust.stroke else null, rust.points.take(rust.count)),
-            )
-            routes += "$a"
-        }
-        assertEquals(PageStrokeTouch.Route.entries.map { "$it" }.toSet() + "null", routes)
     }
 
     @Test

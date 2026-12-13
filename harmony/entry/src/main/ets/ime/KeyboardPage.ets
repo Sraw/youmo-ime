@@ -10,12 +10,12 @@ import BuildProfile from 'BuildProfile';
 import { CardHead, Engine, gridWidth, KeyList, KeyTap, KeyTouches, MenuLine, methodMenu, sceneTyped, PopupFrame, PopupKeys, PopupOpen, SceneBarBase, SceneLayout, ScrollCell,
   SceneMeasurer, ScenePickerLook, SceneSize, SceneTheme, SceneWritten, ShiftRules, TouchAct, TouchKey, TouchLive, TouchPoint, scenePopup,
   scenePopupKeys, symbolPopup, scenePreview, strokeKey, syllableKey, BoardSent, functionLongPress, keyStyle,
-  scrollRestItem } from 'libyoumo_ohos.so';
+  scrollRestItem, filterBarHeight } from 'libyoumo_ohos.so';
 import { CandidateCard } from './CandidateCard';
 import { ClipboardBar, ClipboardPanel } from './ClipboardPanel';
 import { Ink } from './Ink';
 import { KeyFeedback } from './KeyFeedback';
-import { STROKE_PAGE, STROKE_PAGE_HINT, strokeHintDue } from './StrokePage';
+import { chooseTones, tonesChosen } from './FilterBar';
 import { cellCommit, filledIn, KeyResolvings, keysState, scrollShown } from './KeyResolvings';
 import { ColumnMenu, ColumnMenuView, runColumnMenu } from './ScrollMenu';
 import { ThemeSounds } from './ThemeSounds';
@@ -81,6 +81,10 @@ const ICONS = 'scene/youmo-engine-icons.json';
 const BAR_ICONS = 'scene/youmo-bar-icons.json';
 // the expanded candidates' side keys (page up and down, Backspace, Return), as Android's ExpandedCandidateLayout
 const SIDE = 'scene/expanded-side.xml';
+// and the bar of filters under them both
+const FILTER_BAR = 'scene/expanded-bottom.xml';
+const TONE = 'action:tone-';
+const STROKE = 'action:stroke-';
 // KeyState::ALL's index of Disabled: a faded key takes no touch
 const DISABLED = 4;
 // Android's ScrollColumn.ITEM_TEXT_DP
@@ -133,11 +137,15 @@ struct KeyboardPage {
   private typing: boolean = false;
 
   // the grid goes with what was typed (GridExpandedCandidateWindow.onPreeditEmptyStateUpdate), and with the last candidate
-  @Monitor('shown.candidates', 'shown.hints', 'shown.preedit', 'shown.predicting', 'shown.lead', 'shown.handwriting', 'shown.handwritingHere')
+  @Monitor('shown.candidates', 'shown.hints', 'shown.preedit', 'shown.predicting', 'shown.lead', 'shown.handwriting', 'shown.handwritingHere',
+    'shown.singlesOnly')
   candidatesChanged(): void {
     const typed = this.typing;
     this.typing = this.shown.preedit.length > 0;
-    if (typed && !this.typing || this.shown.candidates.length === 0) {
+    // the bar as the engine answers: its 单, no key while nothing is typed
+    this.buildFilters();
+    // filtered all away, pinyin typed still: the page stays, its bar or ⌫ takes the filter back
+    if (typed && !this.typing || this.shown.candidates.length === 0 && (!this.typing || this.filters === 0)) {
       this.expanded = false;
     }
     // the word held is gone with its list: 上屏 would pick nothing, or the same place of the next list. Not at each
@@ -176,6 +184,7 @@ struct KeyboardPage {
     CANDIDATES.expanded(this.expanded);
     if (!this.expanded) {
       this.sideFingers?.cancel();
+      this.filterFingers?.cancel();
     } else {
       Typing.ink?.wipe();
     }
@@ -201,20 +210,101 @@ struct KeyboardPage {
   private openGrid(): void {
     GRID.open(CANDIDATES.row?.cells.length ?? 0, gridWidth(this.pxWidth), this.landscape(), this.textWidth);
     this.gridPages = GRID.pages();
-    this.strokePage();
+    this.filters = Typing.filterBar();
     this.buildSide();
+    this.buildFilters();
   }
 
-  // PageStrokeTouch.Draws.on: where the keys under the page draw strokes, and no screen reader explores it
-  private strokePage(): void {
-    const lift = STROKED.includes(this.shownBoard()) ? Typing.strokeLift() : undefined;
-    STROKE_PAGE.draws = lift !== undefined && !TouchGuide.on();
-    STROKE_PAGE.lift = lift ?? 0;
-    STROKE_PAGE.longPressMs = Typing.keySettings().longPressMs;
-    STROKE_PAGE.done = (stroke: string) => this.inTurn('engine', () => Typing.key(`stroke:${stroke}`, ''));
+  // the bar's: what it filters by, 单, and whether tones show beside 调/笔 (strokes else)
+  @Local filters: number = 0;
+  private filterLayout: SceneLayout | undefined = undefined;
+  private readonly filterCtx: CanvasRenderingContext2D =
+    new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
+  private filterPainter: ScenePainter | undefined = undefined;
+  private filterScene: Scene | undefined = undefined;
+  private filterPressed: KeyNode | undefined = undefined;
+  private filterFingers: KeyFingers<KeyNode> | undefined = undefined;
+  private filterPxWidth: number = 0;
+  private filterPxHeight: number = 0;
+
+  private tonesShown(): boolean {
     const context = Typing.contextOf();
-    if (context !== undefined && strokeHintDue(context, STROKE_PAGE.draws)) {
-      Typing.tell(STROKE_PAGE_HINT);
+    return this.filters === 2 && (context === undefined || tonesChosen(context));
+  }
+
+  private buildFilters(): void {
+    const theme = this.theme;
+    const layout = this.filterLayout;
+    if (!this.expanded || this.filters === 0 || theme === undefined || layout === undefined || this.filterPxWidth <= 0 ||
+      this.filterPxHeight <= 0) {
+      return;
+    }
+    const env = new Env(this.filterPxWidth, this.filterPxHeight, this.getUIContext().vp2px(1), this.shown.dark, 'none',
+      '', false, undefined);
+    env.input.composing = this.typing && !this.shown.predicting;
+    env.input.filterKinds = this.filters === 2;
+    env.input.filterStrokes = this.filters !== 3;
+    env.input.filterTones = this.tonesShown();
+    env.input.filterSingles = this.shown.singlesOnly;
+    try {
+      const built = buildScene(theme, layout, JSON.stringify(env), this.measurer, (t: Lacking) => this.measure(t));
+      built.problems.forEach((p) => hilog.error(DOMAIN, TAG, 'filter bar refused: %{public}d %{public}s', p.line, p.message));
+      this.filterScene = built.scene;
+      const keys = built.scene?.keys ?? [];
+      this.filterFingers?.keys(keys, keys.map((k: KeyNode) => this.touchKey(k, '', undefined)));
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'filter bar: %{public}s', (e as Error).message);
+    }
+    this.speak();
+    this.drawFilters();
+  }
+
+  private drawFilters(): void {
+    const scene = this.filterScene;
+    const painter = this.filterPainter;
+    if (scene === undefined || painter === undefined) {
+      return;
+    }
+    painter.width = this.filterPxWidth;
+    painter.height = this.filterPxHeight;
+    this.filterCtx.clearRect(0, 0, this.filterPxWidth, this.filterPxHeight);
+    for (const k of scene.keys) {
+      painter.drawAll(k.ops(k === this.filterPressed));
+    }
+  }
+
+  // each to the engine as a key of the host's own: the filter is the session's
+  private filterAct(key: KeyNode, act: TouchAct): void {
+    switch (act.kind) {
+      case 'pressed':
+        this.filterPressed = act.n === 1 ? key : undefined;
+        break;
+      case 'feel':
+        KeyFeedback.press(key.sound, key.kind);
+        break;
+      case 'click': {
+        // by the key's action, as Android and iOS go: a theme's bar may name its keys otherwise
+        const send = key.actions.get('send') ?? '';
+        if (send === 'action:filter-kind') {
+          const context = Typing.contextOf();
+          if (context !== undefined) {
+            chooseTones(context, !this.tonesShown());
+          }
+          this.buildFilters();
+          break;
+        }
+        // 单 drawn as the engine answers: a tap it does not take changes nothing
+        const filter = send === 'action:filter-singles' ? `singles:${this.shown.singlesOnly ? 'off' : 'on'}` :
+          send === 'action:filter-clear' ? 'clear' :
+            send.startsWith(TONE) ? `tone:${send.substring(TONE.length)}` :
+              send.startsWith(STROKE) ? `stroke:${send.substring(STROKE.length)}` : '';
+        if (filter !== '') {
+          this.inTurn('engine', () => Typing.key(`filter:${filter}`, ''));
+        }
+        break;
+      }
+      default:
+        break;
     }
   }
 
@@ -297,12 +387,41 @@ struct KeyboardPage {
 
   @Builder
   expandedGrid() {
+    Column() {
+      this.expandedTop()
+      if (this.filters !== 0) {
+        Canvas(this.filterCtx)
+          .width('100%')
+          .height(`${filterBarHeight(CANDIDATES.row?.height ?? 0)}px`)
+          .onReady(() => this.buildFilters())
+          .onAreaChange((_old: Area, now: Area) => {
+            this.filterPxWidth = Math.round(this.getUIContext().vp2px(now.width as number));
+            this.filterPxHeight = Math.round(this.getUIContext().vp2px(now.height as number));
+            this.buildFilters();
+          })
+          .onTouch((event: TouchEvent) => this.touched(event, this.filterFingers))
+          .id('filter-bar')
+      }
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor(this.panelGround())
+  }
+
+  @Builder
+  expandedTop() {
     Row() {
       Stack() {
         ExpandedGrid({
           measure: this.textWidth, family: this.family, moved: () => this.gridScrolled(),
           held: (index: number, text: string) => this.held(index, text, false)
         })
+        // filtered all away, the page stays for the bar or ⌫ to take the filter back: said so, not a blank page
+        if (this.filters !== 0 && this.shown.preedit.length > 0 && this.shown.candidates.length === 0) {
+          Text('没有符合的候选')
+            .fontColor(this.color('altKeyText'))
+            .id('nothing-left')
+        }
       }
       .width(`${gridWidth(this.pxWidth)}px`)
       .height('100%')
@@ -318,8 +437,7 @@ struct KeyboardPage {
         .onTouch((event: TouchEvent) => this.touched(event, this.sideFingers))
     }
     .width('100%')
-    .height('100%')
-    .backgroundColor(this.panelGround())
+    .layoutWeight(1)
   }
 
   // over the keys, so none of them shows through
@@ -332,6 +450,7 @@ struct KeyboardPage {
     KEY_MOTION.clear();
     this.fingers?.cancel();
     this.sideFingers?.cancel();
+    this.filterFingers?.cancel();
   }
 
   // what a finger held is let go of, unacted: the field under it ended or changed
@@ -342,6 +461,7 @@ struct KeyboardPage {
   private letGoAll(): void {
     this.fingers?.cancel();
     this.sideFingers?.cancel();
+    this.filterFingers?.cancel();
     this.closePopup();
     this.expanded = false;
     this.picker = [];
@@ -479,9 +599,16 @@ struct KeyboardPage {
         this.keyAct(key, act);
       }
     };
+    const filters = side ? this.filterScene : undefined;
     try {
-      this.spokenKeys = spoken(this.spokenKeys, scene.keys, this.shownBoard() === 'Number',
+      const keys = spoken(this.spokenKeys, scene.keys, this.shownBoard() === 'Number',
         side ? this.pxWidth - this.sidePxWidth : 0, this.barPxHeight, click);
+      this.spokenKeys = filters === undefined || this.filters === 0 ? keys : keys.concat(spoken(this.spokenKeys, filters.keys,
+        false, 0, this.barPxHeight + this.sidePxHeight, (key: KeyNode): void => {
+          const b = key.bounds;
+          KeyFeedback.press(key.sound, key.kind);
+          this.filterAct(key, { key: 0, kind: 'click', x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, n: 0, text: '' });
+        }));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'speech: %{public}s', (e as Error).message);
     }
@@ -508,6 +635,7 @@ struct KeyboardPage {
       this.painter = new ScenePainter(this.ctx, icons, this.getUIContext().vp2px(1));
       this.popPainter = new ScenePainter(this.popCtx, icons, this.getUIContext().vp2px(1));
       this.sidePainter = new ScenePainter(this.sideCtx, icons, this.getUIContext().vp2px(1));
+      this.filterPainter = new ScenePainter(this.filterCtx, icons, this.getUIContext().vp2px(1));
       this.icons = icons;
       const bar = JSON.parse(textOf(res, BAR_ICONS)) as BarIconsFile;
       Object.keys(bar.toolbarFallback).forEach((k: string) => this.barOnly.set(k, bar.toolbarFallback[k]));
@@ -516,6 +644,7 @@ struct KeyboardPage {
       LAYOUTS.forEach((path: string, name: string) => this.layouts.set(name,
         new SceneLayout(isPanel(name) ? withPanel(name, textOf(res, path)) : textOf(res, path), fragments)));
       this.sideLayout = new SceneLayout(textOf(res, SIDE), fragments);
+      this.filterLayout = new SceneLayout(textOf(res, FILTER_BAR), fragments);
       this.board = this.shown.numberField ? 'Number' : 'Text';
       const density = this.getUIContext().vp2px(1);
       const live = (): TouchLive => this.live();
@@ -543,6 +672,15 @@ struct KeyboardPage {
       this.touches = new KeyTouches(density);
       this.fingers = new KeyFingers<KeyNode>(this.touches, new SystemTimers(), keys);
       this.sideFingers = new KeyFingers<KeyNode>(new KeyTouches(density), new SystemTimers(), side);
+      const filters: TouchDoors<KeyNode> = {
+        live: live,
+        act: (key: KeyNode, act: TouchAct) => this.filterAct(key, act),
+        board: () => {},
+        field: field,
+        failed: failed,
+        done: () => this.drawFilters()
+      };
+      this.filterFingers = new KeyFingers<KeyNode>(new KeyTouches(density), new SystemTimers(), filters);
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'scene: %{public}s %{public}s', (e as Error).message, (e as Error).stack);
     }
@@ -561,6 +699,7 @@ struct KeyboardPage {
     if (this.theme !== undefined && this.loadTheme()) {
       this.rebuild();
       this.buildSide();
+      this.buildFilters();
       this.drawInk();
     }
   }
@@ -2632,6 +2771,10 @@ class EnvInput {
   composing: boolean = false;
   field: string = 'text';
   pad: string | undefined = undefined;
+  filterKinds: boolean = false;
+  filterTones: boolean = false;
+  filterSingles: boolean = false;
+  filterStrokes: boolean = false;
 }
 
 class EnvTexts {

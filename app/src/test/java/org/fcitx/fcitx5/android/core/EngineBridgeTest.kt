@@ -668,7 +668,7 @@ class EngineBridgeTest {
             try {
                 EngineNotices.sayer = EngineNotices.Sayer { message, _ -> said += message; true }
                 fun answered(im: String, failure: Exception?) =
-                    org.fcitx.fcitx5.android.engine.rs.HostAnswered(im, failure != null, false, false, emptyList(), 0, emptyList(), failure)
+                    org.fcitx.fcitx5.android.engine.rs.HostAnswered(im, failure != null, false, false, emptyList(), 0, emptyList(), failure = failure)
                 val missing = org.fcitx.fcitx5.android.data.pack.PackUnavailableException(PackKind.TEXT, PackStatus.Missing)
                 bridge.followed(answered("mine", null))
                 bridge.followed(answered("mine", missing))

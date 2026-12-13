@@ -57,6 +57,7 @@ object LayoutTexts {
         "held-popups" to R.string.layout_finding_held_popups,
         "gap-look" to R.string.layout_finding_gap_look,
         "backspace-top" to R.string.layout_finding_backspace_top,
+        "expanded-bottom" to R.string.layout_finding_expanded_bottom,
         "pad-lacks" to R.string.layout_finding_full_lacks,
         "pad-letters" to R.string.layout_finding_pad_letters,
         "bottom-left" to R.string.layout_finding_bottom_left,
@@ -139,6 +140,7 @@ object LayoutTexts {
         "emoji-search" -> ctx.getString(R.string.layout_board_emoji_search)
         "expanded-side" -> ctx.getString(R.string.layout_board_expanded_side)
         "number-row" -> ctx.getString(R.string.layout_board_number_row)
+        "expanded-bottom" -> ctx.getString(R.string.layout_board_expanded_bottom)
         else -> b
     }
 

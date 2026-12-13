@@ -18,7 +18,7 @@
 #                                                    testBackup, testLearningBackups, testRevertAtOpenHeavy, testNoFullAccess), unit (the unit tests; in a list, with the others in one boot), or all (default),
 #                                                    testSpaceSlides, testBackspaceSwipes, testEditMenu, testKeySwipes, testStrokeFilter, testOverlappingTaps, testGlide, testEdgeKeysAnswerAtOnce,
 #                                                    testEnglishWebSent, testFieldNews, testClipboard, testClipboardPrivate, testClipboardFull, testClipboardRoom, testClipboardHuge, testQuickInput,
-#                                                    testPanelPages, testWordCard, testStrokePage, testCalculation, testUnicode, testUserKeyLists, testPairs, testAddresses, testNineLetters,
+#                                                    testPanelPages, testWordCard, testFilterBar, testCalculation, testUnicode, testUserKeyLists, testPairs, testAddresses, testNineLetters,
 #                                                    testTextEditing, testCursorArrows, testHabitsButtons, testFirstShowLoop, testPickerLoop, units (the unit tests)
 # SIM_NAME: the simulator, made if missing (default youmo-ios-test); another name for a run beside another worktree's.
 # UNIT=1: the unit tests too, in the same boot (always with all).

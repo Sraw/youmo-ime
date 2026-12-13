@@ -51,6 +51,8 @@ data class EngineSettings(
     val candidateReading: ReadingStyle = ReadingStyle.OFF,
     /** 首页单字: how many single characters a stroke moves right after the first candidate (StrokeFilter), 0 none. */
     val strokeSingles: Int = StrokeFilter.SINGLES,
+    /** 笔画筛选方式, [STROKE_HEAD] or [STROKE_PER_CHAR]: the Rust engine's to read; this one filters by the first character alone. */
+    val strokeMode: String = STROKE_HEAD,
     /** 五笔 and 五笔拼音 type with 98's tables: the config's [WUBI_VERSION], and the text pack having them (the app's to tell). */
     val wubi98: Boolean = false,
 ) {
@@ -85,6 +87,9 @@ data class EngineSettings(
         const val ABBREVIATIONS = "Abbreviations"
         const val CANDIDATE_READING = "CandidateReading"
         const val STROKE_SINGLES = "StrokeSingles"
+        const val STROKE_MODE = "StrokeMode"
+        const val STROKE_HEAD = "Head"
+        const val STROKE_PER_CHAR = "PerChar"
 
         /** 五笔's version, `86` or `98`, one for 五笔 and 五笔拼音. */
         const val WUBI_VERSION = "WubiVersion"

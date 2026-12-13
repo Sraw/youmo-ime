@@ -105,11 +105,11 @@ class BuiltInLayoutLintTest {
         // lock, search, the emoji and emoticon tabs, the candidates' pages), 手写's 注 (its long press a menu), a table's
         // 拼 lookup (one keyboard's, a table's own), the bar's number row (on the bar, no long press nor slots), the number
         // pad's operators and marks (no list, §5; named with the editor's page for them, 0.6.1), 表情搜索's letters (they
-        // spell a query, `<popup from="none"/>`);
+        // spell a query, `<popup from="none"/>`), 展开候选's filters (a bar's buttons, no long press nor slots);
         // qwerty's ; and * (双拼's ing and a table's extra code keys, shown for one scheme or table): not named in 060-keys-unify,
         // a list and slots of their own wait on the editor's pages showing them
         fun unnamedKept(k: Written): Boolean = k.address ||
-            k.file == "number-row.xml" || k.file == "emoji-search.xml" ||
+            k.file == "number-row.xml" || k.file == "emoji-search.xml" || k.file == "expanded-bottom.xml" ||
             k.attrs.role in setOf("back", "lock", "reading", "lookup", "lookup-on") ||
             k.key.id in setOf("search", "emoji", "emoticon", "page-up", "page-down") ||
             (k.file == "number.xml" && k.key.id.none { it.isLetterOrDigit() }) ||

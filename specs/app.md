@@ -739,7 +739,7 @@ the lift the path, in key widths over the letters, goes out as `KeyAction.GlideA
 `CommonKeyActionListener` hands to `HostApi.offerGlide` (the engine's side: specs/engine.md).
 What a touch on the keys is (a tap, a glide, a stroke and its shape, ink) is the board crate's `BoardTouch` through
 engine-binding's `RustBoardTouch` (`GlideInput` its platform side; `RustBoardTouch.strokeOf` reads a stroke's shape),
-and a stroke on 展开候选 its `PageStrokeTouch` through `RustPageStroke`; ime-core's `GlideGesture`, `GlideTouch`,
+ime-core's `GlideGesture`, `GlideTouch`,
 `GlideInputTouch` and `StrokeShape`, named below for the rules, are their oracle in tests.
 Glide is off in password, address (URL) and email fields (`BaseKeyboard.wordField`): a rule the
 owner set (2026-10-19), not a gap. A glide can only be read as a word of the lexicon and their text
@@ -756,7 +756,7 @@ else strokes if they were, else off (both on, which only a backup or a hand edit
 the two old keys dropped. The page's row is an `AppChoice` whose summary is the choice alone.
 `GlideInput` decides at the finger's down (`strokes`): the switch, a word field, pinyin typed (`BaseKeyboard.imTyping`, which
 `KeyboardWindow` sets from the preedit, not in a temporary mode: its panel alone has an aux line above) and a keyboard whose input method filters (`BaseKeyboard.drawsStrokes`:
-`PageStrokeTouch.Draws.keys` with `InputMethodCatalog.filtersByStrokes` of `keysIm`, the one shown, and `strokesDrawn`, on `TextKeyboard`, `T9Keyboard` and
+`StrokeDraws.keys` with `InputMethodCatalog.filtersByStrokes` of `keysIm`, the one shown, and `strokesDrawn`, on `TextKeyboard`, `T9Keyboard` and
 `GroupedKeyboard`, the 14 and 18 keys, which have no glide). `GlideGesture` starts it far sooner than
 a glide (`strokeDistance`, 12dp in any direction, `GlideInput.STROKE_START_DP`, before the long press): a
 竖 from the bottom row or a short 点 must be one before the key's swipe (36dp) is, so while pinyin
@@ -788,29 +788,17 @@ from where the letters are, so only the 26 keys split have it), passed to `Glide
 a tap there still does nothing, and a glide starts on a letter only. A stroke starts on the keys `BaseKeyboard.glideInput`'s
 `writesAlso` adds for 手写 too, Shift's but (`GlideInput.strokeKeys`, by the key's drawn cell, as the letters): `T9Keyboard`'s 1, the 3×3;
 a tap there that key's (the separator while typing), a glide never.
-展开候选's page draws strokes too (0.6.1, dev/design/061-stroke-on-candidate-page.md): its list is a
-`StrokePageRecyclerView`, which at each down asks `GridExpandedCandidateWindow.drawsStrokes` (ime-core
-`PageStrokeTouch.Draws`: `keys`, the rule `BaseKeyboard.drawsStrokes` draws the keys' strokes by, its values read
-from the service, the cached panel and preedit state, and whether the keyboard under the page draws them at all
-from `KeyboardWindow.filtersStrokes` (its `BaseKeyboard.strokesDrawn`, 注音's never); `on`, that and no 手写 writing on the keys, no touch exploration;
-none read past 在键上划 not 笔画筛选) and passes a finger's events through `PageStrokeTouch`
-in `dispatchTouchEvent`. While it draws, the list never intercepts or drags (paging by the column's ↑↓ alone); the
-cell gets the down (its press, its long press by 长按延迟); a move 12dp off before the long press cancels the cell
-and is a stroke, read in the list's pixels (equal axes, no key-height scaling) by `StrokeShape` and sent as the
-keys' stroke through `CommonKeyActionListener`. At the lift within the cell's touch slop the cell under the down is
-tapped (`KeyGesture.tap`) unless the adapter changed under the finger (a generation bumped by its observer, appends at
-the end aside); past the slop and short of 12dp, or a stroke short of 笔画筛选灵敏度, nothing. A second finger is
-swallowed till all are up. A mouse (its tool type), a trackpad's `CLASSIFICATION_TWO_FINGER_SWIPE` (34;
-`getClassification` is 29's), a wheel (generic motion, untouched) and a down while the list still scrolls are the
-list's as before. With no candidate left past the bar's the page stays while it draws strokes and the preedit is not
-empty (the offset collector reads `PreeditEmptyStateComponent.isEmpty` and `drawsStrokes`), so its ⌫ takes the stroke
-back; elsewhere it closes as ever. The first three times the page
-opens drawing (`PageStrokeTouch.Hint`, counted in the internal pref `stroke_page_hint_shown`, only once said)
-`GridExpandedCandidateWindow` says 「这里划笔画，翻页用右边 ↑↓」 in the [notice](#notices) (`BaseInputView.say`, docked above
-the bar, off the list; floating, beside the keyboard) for 2 s (`ms`; a said line's 1 s is too short for it), put away
-by a tap or typing as any line said; never with touch exploration, where the page draws none. Not over a notice
-holding an undo (`BaseInputView.holdsUndo`: a long press's 删除 or 屏蔽), whose act it would lapse: not said nor
-counted then, said at a later opening.
+展开候选's page has a bar of filters under its list and column (`ExpandedCandidateLayout.FilterBar`, the scene's
+`expanded-bottom` board, as high as `RustBar.filterBarHeight` of a list row; what it filters by `RustBar.filterBar` of
+the input method: tones and strokes for pinyin's, strokes alone for a table's, 全/单 and × alone for 笔画's, whose typed
+strokes already filter, none for English, no bar then).
+Its keys (全/单, 调/笔, ˉˊˇˋ or 一丨丿丶乛, ×) go to the engine as keys of the host's own (`Keyboard.FILTER_*`, U+F0120–
+U+F012E, through `CommonKeyActionListener`): the filter is the Rust engine's session's alone (specs/rust-engine.md),
+Kotlin's oracle swallowing them. The bar is drawn as the engine answers (`EngineState.filter`: typing and not 联想, 单
+from `Snapshot.singles_only`), so a key the engine does not take changes nothing on it and 联想 shows no key; 调 or 笔
+is the internal pref `expanded_filter_kind`. The list only scrolls, taps and long-presses. With no candidate left the
+page stays, saying 「没有符合的候选」, while the preedit is not empty and the input method has a bar, so the bar's × or
+the column's ⌫ takes the filter back. iOS and HarmonyOS read the same from the engine's reply (`singlesOnly`).
 
 Writing on the keys (the toolbar's 手写; designs 060-kbd-handwriting, 061-handwriting-toolbar) is `BaseKeyboard`'s,
 with the glide's touch (`GlideInput`): while `HandwritingMode.writes` (the toggle on, an input method that writes, not a

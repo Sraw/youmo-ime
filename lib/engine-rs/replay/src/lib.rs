@@ -56,7 +56,7 @@ pub const FILES: &[&str] = &[
 
 /// Each layer's cases: a missing golden file would otherwise shorten the run unnoticed.
 pub const CASES: &[(&str, usize)] =
-    &[("engine", 13), ("host", 32), ("scene", 79), ("editing", 13), ("touch", 10), ("bar", 12)];
+    &[("engine", 13), ("host", 32), ("scene", 84), ("editing", 13), ("touch", 9), ("bar", 12)];
 
 fn board_cases(layer: &str) -> Option<&'static [Case]> {
     match layer {

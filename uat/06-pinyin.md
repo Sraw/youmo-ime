@@ -762,37 +762,41 @@
 - **预期**：长按菜单是这个单字自己的（字卡、置顶、屏蔽都对着这个字，不是挪走的词）。置顶后这个字照规则排上来；屏蔽后不再出现，第二格换成下一个单字。翻页、再划一笔、⌫ 删笔画后候选照样对（⌫ 后回到划之前的样子）。
 - **JVM**：`StrokeFilterTest.aMovedCandidatesOffersPinBlockReasonAndCardAreOfItsOwnPlace`（ime-core：在第二格时 offers、置顶、取消置顶、屏蔽、为什么在这、读音、字卡查的都是这个字）、`StrokeFilterTest.theOrderIsMadeAgainAtEachStrokeAndBackspaceAndAPageTurnGoesOnFromIt`（翻页、再划一笔、⌫ 后顺序重排）；设备上不跑。
 
-### PY-145 [P1] 展开候选上画一笔：筛候选，这一页留着，上下拖不翻页
-- **前提**：B0，另外笔画筛选。
-- **操作**：打 shi，点 ⌄ 展开候选；在候选区中间往下划一竖（约 1 cm）；再在别的候选上划一横、一撇；然后手指从下往上拖过半页；点右边的 ↓、↑。
-- **预期**：每一笔编码行后面多一个笔画（`shi 丨一丿`），候选按笔画筛，这一页一直开着、留在第一页，划的时候候选区上画出线（和键上的一样颜色）；没有选上任何候选。往上拖不翻页、不发笔画也不选；↓ ↑ 照常翻页。
-- **再试**：**输入法 → 拼音 → 键盘** 依次换成 14 键、18 键、九键，各打 shi 展开候选划一竖：和全键盘一样筛、页留着；换成注音键盘（它的键上本来就不画笔画），展开候选往下划是照常拖着翻页，不发笔画。
-- **JVM**：`StrokePageUatTest.aStrokeDrawnOnThePageIsSentAndThePageStaysAndScrollsNot`、`thePageDrawsOverEachKeyboardAsItsKeysDo`（全键盘、14、18、九键画，注音不画，和键上一致）；手势的规则 ime-core `PageStrokeTouchTest`（`Draws` 各键盘的输入法、键和页同一条规则）；设备上不跑（线的样子和拖动翻页由这几条 JVM 测试查，没有设备脚本，也不在手工列表里）。
-- **iOS**：`ios/tools/sim-test.sh` 的 testStrokePage（展开页上画丿筛候选、不选不滚，再点照旧选）；`ffi-ios` 的 `page_stroke_door` 单测。
+### PY-145 [P1] 展开候选底栏：全/单、调/笔、声调、笔画、×
+- **前提**：B0（**在键上划** 关也行）。
+- **操作**：打 shi，点 ⌄ 展开候选，看表格下面那一排；点 ˋ；点 **调** 换成 **笔**，点 丿；点 **全**；点 ×；收起再展开；按 ⌫ 到拼音删完，再打 shi 展开。
+- **预期**：底栏从左到右 全、调、ˉ ˊ ˇ ˋ、×，比候选的一行矮一点，横跨整页（右边一列上面）。点 ˋ 编码行成 `shi ˋ`，只留四声的（是、事、市…），这一页留着；换 **笔** 后同一处是 一丨丿丶乛，下次展开还是笔；点 丿 再筛（`shi ˋ丿`）。点 **全** 变 **单**（画成回车键的颜色），只列单字；× 清掉声调和笔画、**单** 还在；收起再展开 **单** 还在；拼音删完再打，又是 **全**。候选区上下拖翻页，点候选上屏，长按弹菜单。
+- **再试**：打 changcheng 点 **单**：只列 chang 的字（长、常、场…）。打 chang 点 ˇ：「长」留着；点 × 再点 ˊ：「长」也留着（单字照所有声调）。打 yinhang 点 ˊ ˊ：「银行」在。打 de 点 ˉ：「的」留着（轻声哪个调都留）。设置 **笔画筛选方式** 选「逐字」，打 zhongguo 点 **笔**、丨 丨：「中国」在。
+- **JVM**：`FilterBarUatTest.theBarsKeysFilterByToneStrokeAndLoneCharactersThePageStaying`、`loneCharactersLastTillWhatIsTypedEndsTheKindChosenAfterIt`、`aTableHasStrokesAloneStrokeNoneAndEnglishNoBar`；筛的结果 typist `the_bar_lists_lone_characters_and_tones_till_the_input_ends` 等和 core `stroke/filter` 的测试（真数据的读音和笔顺）。
+- **设备**：`uat/tools/uat.py` 跑 shi ˋ、单、× 那几步。
+- **iOS**：`ios/tools/sim-test.sh` 的 testFilterBar（四声筛、× 后单只列单字、点照旧选）；`ffi-ios` 的 `the_expanded_page_has_the_bar_under_the_list_and_its_keys`。
 
-### PY-146 [P1] 展开候选上：点照旧选、长按照旧弹菜单；划一点或划短了什么也不发生
-- **前提**：同 PY-145；长按那几步 **长按延迟** 依次试三档。
-- **操作**：打 shi 展开候选，点一个候选；再打 shi 展开，按住一个候选稍微挪一点（约 1.5 mm）抬起；再按住一个候选往下划约 3 mm（不到灵敏度「中」的 4 mm）抬起；**笔画筛选灵敏度** 改成「高」再划同样的 3 mm。然后按住一个候选不动到菜单弹出，再往下划一点抬起；再快速往下划一竖（长按时间到之前划出 2 mm）。
-- **预期**：点的那个候选上屏。挪一点和划短了都什么也不发生：不选候选、不发笔画，这一页还开着。灵敏度「高」时 3 mm 算一笔。按住不动时，长按延迟到了就弹出这个候选的菜单（读音行、置顶等），之后再划不发笔画；快速划的是一笔，不弹菜单。三档延迟都一样。
-- **JVM**：`StrokePageUatTest.aTapPicksADriftOrAStrokeLiftedShortPicksNothing`、`aLongPressStillOpensTheCandidatesMenu`；ime-core `PageStrokeTouchTest.theLongPressComingFirstIsTheCellsFromThenOn`；设备上不跑。
+### PY-146 [P1] 展开候选上：拖着翻页、点照旧选、长按照旧弹菜单
+- **前提**：B0，**在键上划** 选笔画筛选。
+- **操作**：打 shi 展开候选，手指从下往上拖过半页；点一个候选；再打 shi 展开，长按一个候选。
+- **预期**：拖动翻页（0.7.3 起展开页上不再画笔画）；点的候选上屏；长按弹出这个候选的菜单。
+- **JVM**：`FilterBarUatTest.aDragTurnsTheListATapPicksAndALongPressOpensTheMenu`；设备上不跑。
 
-### PY-147 [P1] 展开候选的翻页提示：头 3 次出，提示条停 2 秒，不盖候选
-- **前提**：B0（清过数据：提示还没出过），另外笔画筛选。
-- **操作**：在键上划先选滑行输入，打 shi 展开候选；收起，在键上划改回笔画筛选，打 shi 展开（第 1 次）；收起再展开两次（第 2、3 次）；再收起展开（第 4 次）。
-- **预期**：滑行输入时不出提示。笔画筛选的第 1–3 次展开，键盘上方弹出提示条「这里划笔画，翻页用右边 ↑↓」（在候选栏上面，不盖展开的候选），约 2 秒后收起（比只说一句的 1 秒长；划一笔就收起）。第 4 次起不再出。展开时如果正显示着带「撤销」的提示条（比如刚长按删了一个词），这次不出提示、也不算一次（不顶掉那条，撤销照样能点），下次展开再出。没有设置项。开着 TalkBack 触摸浏览时这一页不画笔画（AX-20），提示也不出、不计数。
-- **JVM**：`StrokePageUatTest.theFirstThreePagesDrawingSayHowTheyTurn`（计数、只在笔画筛选时算、提示条在候选栏上面、2 秒）、`StrokePageUatTest.theHintGoesAsAStrokeIsDrawnAndIsCountedOnlyOnceSaid`（划一笔收起；键盘没显示、有带撤销的提示条时不出不计，撤销还能点）；ime-core `PageStrokeTouchTest.theHintShowsTheFirstThreeTimesAPageDraws`；设备上不跑。
-
-### PY-148 [P1] 键上不画笔画的时候，展开候选照旧拖着翻
+### PY-149 [P1] 展开候选上筛得一个不剩：这一页留着，× 或 ⌫ 撤回
 - **前提**：B0。
-- **操作**：分别在：**在键上划** 关、选滑行输入；笔画筛选但没打拼音（联想时展开）；笔画筛选、工具栏手写开着；快速输入里——展开候选，上下拖。再在笔画筛选、打着拼音时用鼠标拖、触控板双指滑、鼠标滚轮。
-- **预期**：前几种都和以前一样，拖着翻页，不发笔画。鼠标拖、触控板双指滑、滚轮也照旧翻页。
-- **JVM**：`StrokePageUatTest.whereTheKeysDrawNoStrokeThePageScrollsAsBefore`、`aMouseDragOrATrackpadSwipeDrawsNone`（鼠标、触控板往下拖不发竖；触控板那行只在 SDK 34 以上跑）；设备上不跑。
+- **操作**：打一个候选很少的拼音（如 nve），展开，点声调、笔画直到候选筛空；点 ×；再筛空，点右边的 ⌫；一直按 ⌫ 到拼音删完。
+- **预期**：筛空时这一页留着，候选的地方写着「没有符合的候选」；× 清掉全部、⌫ 撤回最后点的一个，候选回来、那句话没了；拼音删完时收起，回到键盘。
+- **JVM**：`FilterBarUatTest.filteredAllAwayThePageSaysSoAndStaysForTheBarOrBackspaceToTakeItBack`（那句话、× 发清空、⌫ 发退格）；筛的结果由 typist 测。
+- **设备**：`uat/tools/uat.py` 跑 nve ˊ ˊ 换 **笔** 丶 筛空、看那句话、× 撤回。
 
-### PY-149 [P1] 展开候选上筛得一个不剩：这一页留着，⌫ 撤回
-- **前提**：同 PY-145。
-- **操作**：打一个候选很少的拼音（如 nve），展开，画笔画直到候选筛空；点右边的 ⌫；一直按 ⌫ 到拼音删完。
-- **预期**：筛空时这一页留着，是空的（以前会收起）；⌫ 撤回最后一笔，候选回来；拼音删完时收起，回到键盘。
-- **JVM**：`StrokePageUatTest.aStrokeLeavingNoCandidateKeepsThePageAndItsBackspaceTakesItBack`。
+### PY-186 [P1] 上屏后的联想展开：底栏没有键
+- **前提**：B0。
+- **操作**：打 ni，按空格上屏，联想出来后点 ⌄ 展开；再打 hao 展开。
+- **预期**：联想的展开页底栏一个键都没有（没有可筛的，不会点了没反应）；打 hao 再展开，**全**、**调**、声调、× 都在。
+- **JVM**：`FilterBarUatTest.whileOfferingWhatComesNextTheBarHasNoKey`。
+- **设备**：`uat/tools/uat.py` 跑。
+- **iOS、鸿蒙**：同一份底栏（`composing` 为假时不画键），iOS `sim-test.sh` 的 testFilterBar 只测打字时。
+
+### PY-187 [P1] 键上画的笔画和底栏点的叠在一起；逐字时打词
+- **前提**：B0，**在键上划** 选笔画筛选。
+- **操作**：打 zhongguoren，在键上划一竖；点 ⌄ 展开，点 **调** 换成 **笔**，点 丨；收起。设置 **笔画筛选方式** 选「逐字」，回来打 zhongguoren，在键上划 丨，展开点 丨 丿。
+- **预期**：「首字笔顺」时键上的一竖和底栏的 丨 接着筛同一个字（编码行 `zhong guo ren 丨丨`，留下的第一个字都是 丨丨 起笔的）；收起再展开还是这样，⌫ 先撤底栏点的。「逐字」时三笔依次对三个字的第一笔，「中国人」留着。
+- **JVM**：typist `the_bar_lists_lone_characters_and_tones_till_the_input_ends` 等和 core `stroke/filter` 的逐字测试（`StrokeMode::PerChar`）；键上画和底栏进的是同一个筛选，设备上手工看。
 
 ### PY-157 [P1] 笔画把第一个筛出第一页后点候选：上屏的就是点的那个
 - **前提**：B0，另外笔画筛选。
@@ -993,7 +997,7 @@
 - **操作**：打 yinhang，长按「银行」；点第一行；点「行」；点最上面的「‹ 银行」；点 **上屏**。清空，打 yinhang，长按第二个候选，点第一行，点 **上屏**。清空，打 yinhang，点 ⌄ 展开，长按候选栏上没有的一个（多是单字），点第一行，点 **上屏**。
 - **预期**：菜单第一行是「银行　yín háng　›」，下面的菜单项照旧；点开是词卡（拼音、注音，银、行各一行）；点「行」是行的字卡，háng 在第一行（强调色），下面是部首、笔画、拆字、笔顺和 **复制「行」**；返回是词卡；上屏后框里是「银行」，菜单关了。后两次上屏的是长按的那个（第二个候选；展开页里的单字上屏后拼音行以它开头，剩下的拼音接着打），不是第一个。不学习的框里只有读音行和卡片，没有菜单项（脚本不测）。
 
-### PY-301 [P1] 鸿蒙：展开候选上画一笔：筛候选，这一页留着
-- **前提**：B0，鸿蒙，**按键手势** 选「笔画筛选」。
-- **操作**：打 shi，点 ⌄ 展开候选；在候选区中间往下划一竖；再点「是」。
-- **预期**：同 PY-145：拼音行后面多一个笔画，候选按笔画筛（「十」没了，「是」还在），这一页还开着，没有选上候选；划的时候候选区上画出线；上下拖不翻页（翻页用右边 ↑↓）。之后点候选照常上屏。头三次打开展开页时提示「这里划笔画，翻页用右边 ↑↓」。
+### PY-301 [P1] 鸿蒙：展开候选底栏点声调：筛候选，这一页留着
+- **前提**：B0，鸿蒙。
+- **操作**：打 shi，点 ⌄ 展开候选；点底栏的 ˋ；再点「是」。
+- **预期**：同 PY-145：拼音行后面多一个 ˋ，候选按声调筛（「十」没了，「是」还在），这一页还开着，没有选上候选；候选区上下拖翻页。之后点候选照常上屏。

@@ -9,7 +9,7 @@ import { common } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
   learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
-  quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch } from 'libyoumo_ohos.so';
+  quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -116,6 +116,8 @@ export class Shown {
   // a hardware keyboard's page: its highlighted candidate (-1 none), laid out top to bottom
   @Trace pageCursor: number = -1;
   @Trace vertical: boolean = false;
+  // 展开候选's bar: lone characters only, as the engine lists them
+  @Trace singlesOnly: boolean = false;
   // how many there are, those in candidates the first (-1: more, not counted)
   total: number = 0;
   // the one space takes, drawn as the first; -1 for none
@@ -1467,6 +1469,7 @@ export class Typing {
     Typing.shown.total = reply?.total ?? 0;
     Typing.shown.pageCursor = reply?.pageCursor ?? -1;
     Typing.shown.vertical = reply !== undefined && reply.vertical;
+    Typing.shown.singlesOnly = reply !== undefined && reply.singlesOnly;
     const lead = reply?.lead ?? -1;
     const leadIn = reply?.leadIn ?? 0;
     clearTimeout(Typing.leading);
@@ -2077,12 +2080,17 @@ export class Typing {
       Typing.engine.glides();
   }
 
+  /** What 展开候选's bar filters by (filterBar's 0 none, 1 strokes, 2 tones and strokes, 3 lone characters alone). */
+  static filterBar(): number {
+    return filterBar(Typing.engineIm);
+  }
+
   /** A word typed that strokes narrow (pinyin's, not English's): else a stroke command is nothing. */
   static filtersByStrokes(): boolean {
     return Typing.composing() && (Typing.engine?.filtersByStrokes() ?? false);
   }
 
-  /** How far a stroke goes before it is no tap, in dp; undefined where none is drawn now (PageStrokeTouch.Draws.keys). */
+  /** How far a stroke goes before it is no tap, in dp; undefined where none is drawn now (StrokeDraws.keys). */
   static strokeLift(): number | undefined {
     const s = Typing.settings;
     const on = s.drawing === DRAWS_STROKES && !Typing.plainField && !Typing.passwordField && Typing.composing() &&

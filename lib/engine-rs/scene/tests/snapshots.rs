@@ -276,6 +276,6 @@ fn the_facade_shots_read_and_draw_the_same() {
             Err(e) => failed.push(format!("{name}: {e}")),
         }
     }
-    assert_eq!(79, shots.len());
+    assert_eq!(84, shots.len());
     assert!(failed.is_empty(), "{failed:?}");
 }

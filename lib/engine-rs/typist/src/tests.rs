@@ -24,6 +24,7 @@ use youmo_engine::runtime::dump::{DumpBlobs, with_engines};
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::event;
 use youmo_engine::runtime::settings::EngineSettings;
+use youmo_engine::stroke::FilterAct;
 use youmo_engine::user::dictionary_format::Reason;
 use youmo_engine_ffi::{
     RsCandidateAct, RsCode, RsLearningOp, RsLearningResult, RsListedItem, RsNineKeys, RsOnCandidate, RsPlatformFacts,
@@ -1785,6 +1786,64 @@ fn a_stroke_by_name() {
 }
 
 #[test]
+fn the_bars_filter_by_name() {
+    assert_eq!(Key::named("filter:stroke:h"), Some(Key::Filter(FilterAct::Stroke(b'h' as u16))));
+    assert_eq!(Key::named("filter:tone:4"), Some(Key::Filter(FilterAct::Tone(4))));
+    assert_eq!(Key::named("filter:singles:on"), Some(Key::Filter(FilterAct::Singles(true))));
+    assert_eq!(Key::named("filter:singles:off"), Some(Key::Filter(FilterAct::Singles(false))));
+    assert_eq!(Key::named("filter:clear"), Some(Key::Filter(FilterAct::Clear)));
+    for bad in ["filter:tone:5", "filter:tone:0", "filter:stroke:a", "filter:singles", "filter:"] {
+        assert_eq!(Key::named(bad), None, "{bad}");
+    }
+}
+
+// 展开候选's bar on pinyin: lone characters for as long as the input, tones over them, backspace the last tone first
+#[test]
+fn the_bar_lists_lone_characters_and_tones_till_the_input_ends() {
+    let alone = |r: &Reply| !r.candidates.is_empty() && r.candidates.iter().all(|c| c.chars().count() == 1);
+    let mut t = Typist::open(&pack("filter-bar"), None, ZONE, NOW).unwrap();
+    let idle = t.key(Key::Filter(FilterAct::Singles(true)), true).unwrap();
+    assert!(idle.preedit.is_empty() && idle.candidates.is_empty() && !idle.singles_only, "{idle:?}");
+    let typing = typed(&mut t, "nihao");
+    assert!(!alone(&typing), "{typing:?}");
+    let singles = t.key(Key::Filter(FilterAct::Singles(true)), true).unwrap();
+    assert!(alone(&singles) && singles.preedit == typing.preedit && singles.singles_only, "{singles:?}");
+    let toned = t.key(Key::Filter(FilterAct::Tone(3)), true).unwrap();
+    assert!(toned.preedit.ends_with(" ˇ") && alone(&toned), "{toned:?}");
+    // the fixture has no readings, so none is dropped by tone here: core's filter tests hold which are
+    // the tone back, then pinyin's own backspace: lone characters stay
+    let back = t.key(Key::Backspace, true).unwrap();
+    assert_eq!((back.preedit.as_str(), back.candidates.clone()), (typing.preedit.as_str(), singles.candidates.clone()));
+    let shorter = t.key(Key::Backspace, true).unwrap();
+    assert!(shorter.preedit.len() < typing.preedit.len() && alone(&shorter), "{shorter:?}");
+    let all = t.key(Key::Filter(FilterAct::Singles(false)), true).unwrap();
+    assert!(!alone(&all) && !all.singles_only, "{all:?}");
+    t.key(Key::Filter(FilterAct::Singles(true)), true).unwrap();
+    // picks till the input ends (unlearned, so the order stays): the next starts with every candidate
+    let mut picked = t.pick_nth(0, false).unwrap();
+    while !picked.preedit.is_empty() {
+        // the fixture's lone characters may read less than a syllable, leaving none for the rest
+        if picked.candidates.is_empty() {
+            t.key(Key::Filter(FilterAct::Singles(false)), true).unwrap();
+        }
+        picked = t.pick_nth(0, false).unwrap();
+    }
+    let next = typed(&mut t, "nihao");
+    assert_eq!((next.candidates, next.singles_only), (typing.candidates, false));
+}
+
+#[test]
+fn the_bars_clear_drops_tones_and_keeps_lone_characters() {
+    let mut t = Typist::open(&pack("filter-clear"), None, ZONE, NOW).unwrap();
+    let typing = typed(&mut t, "hao");
+    let singles = t.key(Key::Filter(FilterAct::Singles(true)), true).unwrap();
+    t.key(Key::Filter(FilterAct::Tone(4)), true).unwrap();
+    t.key(Key::Filter(FilterAct::Tone(1)), true).unwrap();
+    let cleared = t.key(Key::Filter(FilterAct::Clear), true).unwrap();
+    assert_eq!((cleared.preedit, cleared.candidates), (typing.preedit, singles.candidates));
+}
+
+#[test]
 fn the_cursor_moves_in_what_is_typed() {
     let mut t = Typist::open(&pack("cursor"), None, ZONE, NOW).unwrap();
     let r = typed(&mut t, "nihao");
@@ -1836,4 +1895,26 @@ fn candidate_readings_come_one_per_character_while_asked_for() {
     assert!(r.readings[one].len() == 1 && r.readings[one][0].starts_with('h'), "{r:?}");
     let (words, readings) = t.candidates_read(0, 4).unwrap();
     assert_eq!((&words[..], &readings[..]), (&r.candidates[..4], &r.readings[..4]), "the expanded page's the same");
+}
+
+// 展开候选's bar on a table: a key past the code commits the first lone character shown, and the code it starts
+// lists every candidate again
+#[test]
+fn a_tables_top_commits_the_first_lone_character_and_the_next_code_lists_all() {
+    let mut t = Typist::open(&full_pack("filter-top", false), None, ZONE, NOW).unwrap();
+    t.set_method(im::WUBI, true).unwrap();
+    let alone = typed(&mut t, "k");
+    t.reset().unwrap();
+    let typing = typed(&mut t, "jk");
+    let singles = t.key(Key::Filter(FilterAct::Singles(true)), true).unwrap();
+    let first = singles.candidates[0].clone();
+    assert!(
+        first.chars().count() == 1 && first != typing.candidates[0] && singles.singles_only,
+        "{typing:?} {singles:?}"
+    );
+    let topped = t.key(Key::Char('k'), true).unwrap();
+    assert_eq!(
+        (topped.commit, topped.preedit, topped.candidates, topped.singles_only),
+        (first, alone.preedit, alone.candidates, false)
+    );
 }

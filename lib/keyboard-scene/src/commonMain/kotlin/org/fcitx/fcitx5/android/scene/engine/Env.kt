@@ -102,6 +102,14 @@ data class Env(
         "shifted" -> shift != Shift.None
         "caps-lock" -> shift == Shift.Lock
         "backspace-top" -> input.underBackspaceOnTop
+        else -> barFlag(name)
+    }
+
+    private fun barFlag(name: String): Boolean = when (name) {
+        "filter-tones" -> input.filterTones
+        "filter-kinds" -> input.filterKinds
+        "filter-singles" -> input.filterSingles
+        "filter-strokes" -> input.filterStrokes
         else -> false
     }
 
@@ -132,6 +140,14 @@ data class Input(
     val pad: String? = null,
     /** The keyboard 展开候选 opens over has ⌫ in its top row ([org.fcitx.fcitx5.android.scene.Scene.backspaceOnTop]). */
     val underBackspaceOnTop: Boolean = false,
+    /** 展开候选's bar: its tones shown, not its strokes. */
+    val filterTones: Boolean = false,
+    /** 展开候选's bar: tones and strokes both, so the key between them. */
+    val filterKinds: Boolean = false,
+    /** 展开候选's bar: lone characters only. */
+    val filterSingles: Boolean = false,
+    /** 展开候选's bar has strokes: not 笔画's, whose strokes are what is typed. */
+    val filterStrokes: Boolean = false,
 )
 
 /** What the layout's bindings read; [alts] by key name (`full/q`, `g14/qw`, `t9/2`), [other] by `name:arg`. */

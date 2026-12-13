@@ -8,7 +8,6 @@ import org.fcitx.fcitx5.android.input.board.BoardDump
 import org.fcitx.fcitx5.android.input.keyboard.GlideGesture
 import org.fcitx.fcitx5.android.input.keyboard.GlideTouch
 import org.fcitx.fcitx5.android.input.keyboard.KeySwipe
-import org.fcitx.fcitx5.android.input.keyboard.PageStrokeTouch
 import org.fcitx.fcitx5.android.input.keyboard.SplitGap
 import org.fcitx.fcitx5.android.input.keyboard.StrokeShape
 import org.junit.Rule
@@ -21,7 +20,7 @@ import kotlin.random.Random
 
 /**
  * The Rust board crate's golden files for glides and strokes (lib/engine-rs/parity/touch/): made-up touches, and the ones
- * recorded on a device (app/src/test/resources/board), through [GlideTouch], [PageStrokeTouch], [StrokeShape] and
+ * recorded on a device (app/src/test/resources/board), through [GlideTouch], [StrokeShape] and
  * [SplitGap], a line for each script line. Floats are their bits. `-Pparity.record=true` writes them anew.
  * contract: read by lib/engine-rs/replay/src/stroke_touch.rs.
  */
@@ -32,7 +31,6 @@ class StrokeTouchParityTest {
     @Test
     fun kotlinStrokesAsTheGoldenFilesSay() {
         check("glide-touch", glideCases(Random(SEED)) + recorded().flatMap(::recordedGlide)) { GlideRun()::line }
-        check("page-stroke", pageCases(Random(SEED + 1))) { PageRun()::line }
         check("stroke-shape", shapeCases(Random(SEED + 2)) + recorded().flatMap(::recordedShapes)) { ::shape }
         check("split-gap", gapCases(Random(SEED + 3))) { ::gap }
     }
@@ -138,56 +136,6 @@ class StrokeTouchParityTest {
                 else -> error(line)
             }
             return "$result\t${touch.gliding} ${touch.shown} ${touch.writesAgain} ${touch.pointer} ${touch.count} $asked"
-        }
-    }
-
-    private fun pageCases(random: Random): List<String> {
-        val lines = ArrayList<String>()
-        repeat(SCRIPTS) {
-            var x = 300f
-            var y = 300f
-            // mostly one way, as a stroke goes
-            val dx = random.nextInt(-12, 13)
-            val dy = random.nextInt(-12, 13)
-            lines += "new"
-            repeat(OPS) {
-                val ms = if (random.nextInt(20) == 0) 320 else random.nextInt(15)
-                x += dx + random.nextInt(-3, 4) * 0.75f
-                y += dy + random.nextInt(-3, 4) * 0.75f
-                lines += when (random.nextInt(20)) {
-                    0, 1 -> "down 0 $x $y 33.0 ${random.nextInt(2) * 44f} 22.0 $ms"
-                    2 -> "up $x $y $ms"
-                    3 -> "pup ${random.nextInt(2)} $x $y $ms"
-                    4 -> if (random.nextInt(3) == 0) "cancel" else "other"
-                    in 5..8 -> "add $x $y"
-                    else -> "move $x $y $ms"
-                }
-            }
-        }
-        return lines
-    }
-
-    private class PageRun {
-        private var touch = PageStrokeTouch()
-        private var now = 1000L
-
-        fun line(line: String): String {
-            val f = line.split(' ')
-            fun n(i: Int) = f[i].toFloat()
-            if (f[0] in setOf("down", "up", "pup", "move")) now += f.last().toLong()
-            val route: PageStrokeTouch.Route? = when (f[0]) {
-                "new" -> null.also { touch = PageStrokeTouch() }
-                "down" -> touch.down(f[1].toInt(), n(2), n(3), now, n(4), n(5), n(6), 300)
-                "up" -> touch.up(n(1), n(2), now)
-                "pup" -> touch.pointerUp(f[1].toInt(), n(2), n(3), now)
-                "cancel" -> null.also { touch.cancel() }
-                "other" -> touch.otherDown()
-                "add" -> null.also { touch.add(n(1), n(2)) }
-                "move" -> touch.move(n(1), n(2), now)
-                else -> error(line)
-            }
-            val said = if (route == PageStrokeTouch.Route.STROKE) "$route ${touch.stroke}" else "${route ?: "-"}"
-            return "$said\t${touch.active} ${touch.shown} ${touch.pointer} ${touch.count} ${bits(touch.downX)},${bits(touch.downY)}"
         }
     }
 

@@ -42,6 +42,8 @@ export interface KeyReply {
   /** A page's highlighted candidate, -1 for the whole list; vertical: the page laid out top to bottom. */
   pageCursor: number;
   vertical: boolean;
+  /** 展开候选's bar: lone characters only, as the engine lists them. */
+  singlesOnly: boolean;
 }
 
 /** code: what a table types it by; 笔画's is not to be shown. */
@@ -1167,6 +1169,10 @@ export class CandidateGrid {
 
 /** The expanded page's list in a page that wide, its keys after it. */
 export const gridWidth: (page: number) => number;
+/** The expanded page's bar under the list and keys, the list's rows row px high. */
+export const filterBarHeight: (row: number) => number;
+/** What that bar filters im's candidates by: 0 none (no bar), 1 strokes, 2 tones and strokes. */
+export const filterBar: (im: string) => number;
 
 /** Which face the bar has (idle, candidate, title) and what its ⌄ does (opens, closes, hidden). */
 export class BarFaces {
@@ -2615,29 +2621,6 @@ export interface SwipeVariableProblem {
 /** What a text with 使用变量 types at clock (yyyyMMddHHmmss, local); item: a long press's item, read as stored. */
 export function swipeVariablesNow(text: string, clock: number, item: boolean): SwipeVariables;
 
-/** What 展开候选's list does with a touch: list, hold, cancel-list, tap, stroke (of h s p n z in stroke) or none. */
-export interface PageRoute {
-  kind: string;
-  stroke: string;
-}
-
-/** 笔画筛选's strokes on 展开候选's list (board's PageStrokeTouch): one finger, in vp and milliseconds. */
-export class PageStroke {
-  constructor();
-  /** lift: 笔画筛选灵敏度 in vp; held longPressMs first, the cell's long press. */
-  down(x: number, y: number, time: number, lift: number, longPressMs: number): PageRoute;
-  add(x: number, y: number): void;
-  moved(x: number, y: number, time: number): PageRoute;
-  up(x: number, y: number, time: number): PageRoute;
-  cancel(): void;
-  shown(): boolean;
-  active(): boolean;
-  /** The trail, x and y in turn. */
-  points(): number[];
-}
-
-/** 「这里划笔画，翻页用右边 ↑↓」 is said: the page draws strokes and it was shown so many times before. */
-export function pageStrokeHint(draws: boolean, shown: number): boolean;
 /** A state's sheet of a theme's pet (pet_door.rs). */
 export interface PetSheet {
   name: string;

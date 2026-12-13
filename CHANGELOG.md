@@ -14,12 +14,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **在常用的两个输入法之间切换**：隔一会儿（1.5 秒以上）再按地球键，回到上一个用的输入法，像电脑的 Alt+Tab；紧接着再按，从开始的那个起按列表顺序往下换、跳过刚回到的那个，每个输入法都按得到。学五笔、双拼时和拼音来回切不用再绕过英文。滑动的 **切输入法**、长按空格轮换、实体键盘的 Ctrl+Shift 也一样，**选输入法** 滑出来时手指先对着它会换到的那个。在 **输入法** 页最上面的 **在常用的两个之间切换** 关掉就和以前一样。安卓、鸿蒙、iPhone 都有（[设置 · 输入法](docs/settings.md#输入法)）。
 - **鸿蒙版有语音输入了**：语音包（基础或增强，和安卓版同一个文件）在 App 首页导入、替换、删除，导入后在那一栏允许麦克风。点工具栏的麦克风说话，或按住空格说话、松开上屏、上滑取消；**设置 → 语音输入** 里有怎么开始说话、说话时暂停播放、句末句号和语音写法（单位写成符号、你定的「说法 → 写法」，可导入导出），语音写法跟着备份走，三个平台互相恢复。增强语音学到的这台手机的速度重开键盘后还记得。和安卓版不一样的地方见[鸿蒙版和 iPhone 版](docs/platforms.md)。
+- **展开候选的底栏**：点 ⌄ 展开候选后，表格下面一排键筛候选：**全/单**（只列第一个音节的单字）、**调/笔**（四个声调或五个笔画换着用）、声调或笔画、**×**（清掉）。点声调按读音筛，第一下对第一个字、第二下对第二个字；单字照它这个音节的所有声调算，轻声字哪个调都留着；声调、笔画、单字可以一起用。不用开笔画筛选就能用；码表只有笔画，笔画输入法只有 **全/单** 和 **×**，英文没有底栏；联想时底栏是空的，筛得一个不剩时写「没有符合的候选」。原来在展开的候选上画笔画去掉了，候选区上下拖就是翻页（[拼音](docs/pinyin.md#笔画筛选)）。
 
 ### 小改动
 
 - **输入法** 页：添加输入法时每个下面一行写着它是什么（「字形码，86 版或 98 版」这样），页面上写明列表顺序就是地球键的顺序。
 - 自己的布局也能从注音全键盘、注音九键改了：网页布局编辑器多了这两块底稿，导入后在 外观 → 布局 的字母键盘段里，**用在…** 拼音，拼音的 **键盘** 选它时按注音打；布局页也列出 App 自带的这两块。注音九键的分组不能改，只能挪位置、改大小、加别的键。
 - 主题：同一块 26 键能按输入法分开设，比如只给拼音的切换键换一张图，英文的不变。网页主题制作页的 **按键**、**字和图标** 多了一项 **输入法**（写成 `@im=pinyin qwerty/lang`），**画的图标** 旁的 **选一张图…** 给一个键单独换图；**环境** 的输入法多了五笔拼音、自然码、二笔、笔画。鸿蒙版、iPhone 版的键盘和安卓一样按码表名（`@im=wubi`）和各双拼方案（`@im=shuangpin`）选中主题样式。旧主题不用改（[主题格式 · 选择器](docs/theme-format.md#选择器)）。
+- 新设置 **笔画筛选方式**（**通用输入**）：「首字笔顺」照旧；「逐字（每字一笔）」时第一笔对第一个字的第一笔、第二笔对第二个字的第一笔，适合打词。
 
 - 剪贴板面板贴完不收起时（锁着，或关掉了「粘贴后回到键盘」），栏上多一个 ⏎：点一下换一行，连着贴的几条就各占一行。安卓上它总是换行，聊天框里也不会把贴的发出去；只有一行的输入框里没有它，解锁后也没有。iOS 上写着「换行」，只在回车本来就是换行的框里有（聊天框的回车是发送、搜索框是搜索，键盘只能送一个换行符，会被当成回车，所以这些框里没有）。鸿蒙上也写着「换行」，在能写几行的框里有。
 
@@ -40,12 +42,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **Switching between the two input methods in use**: 🌐 pressed after a pause (1.5 s or more) goes back to the input method used before, as Alt+Tab does; pressed again soon it goes on down the list from where it began, past the one it went back to, so every one is still reached. Learning Wubi or 双拼 beside pinyin no longer means going round English. A swipe's 切输入法, the space's long press set to go round, and a hardware keyboard's Ctrl+Shift do the same, and 选输入法 opens with the finger on where it would go. **在常用的两个之间切换** at the top of the **输入法** page turns it off. On Android, HarmonyOS and the iPhone ([设置 · 输入法](docs/settings.md#输入法)).
 - **Voice input on HarmonyOS**: the voice pack (basic or enhanced, the same file as Android's) is imported, replaced and deleted on the app's home page, where the microphone is then allowed. Tap the bar's microphone to talk, or hold the space, let go to type and slide up to cancel; **设置 → 语音输入** has how a talk starts, pausing playback, the closing full stop and the voice writing (units as symbols and your own rules, imported and exported), which backups carry between the three platforms. What the enhanced voice learns of the phone's speed is kept across restarts. Where it differs from Android: [鸿蒙版和 iPhone 版](docs/platforms.md).
+- **A filter bar under the expanded candidates**: 全/单 (single characters of the first syllable only), 调/笔 (tones or strokes), the four tones or five strokes, and × to clear. A tone filters by reading, the first tap the first character, the second the second; a single character by every tone of its syllable, a neutral one by any; tones, strokes and singles combine. Works without 笔画筛选; tables and 笔画 have strokes only, English no bar. Drawing strokes on the expanded page is gone: dragging it scrolls.
 
 ### Smaller changes
 
 - The **输入法** page: adding an input method shows a line under each saying what it is, and the page says its order is 🌐's.
 - Your own layouts can start from the zhuyin keyboards too: the web layout maker has the full zhuyin and the zhuyin nine keys as bases; once imported they are listed under the letter keyboards in Appearance → Layouts, and **Use for…** pinyin types zhuyin on them. The Layouts page lists the app's two as well. The zhuyin nine keys' groups stay as they are: keys can move, resize and be added.
 - Themes: the same 26 keys can look different per input method, say a picture on pinyin's switch key and English's as it was. The web theme maker's **按键** and **字和图标** have an **输入法** choice (written `@im=pinyin qwerty/lang`), and **选一张图…** beside **画的图标** gives one key a picture of its own; **环境** offers 五笔拼音, 自然码, 二笔 and 笔画 too. The HarmonyOS and iPhone keyboards pick theme styles by a table's name (`@im=wubi`) and by every 双拼 scheme (`@im=shuangpin`), as Android does. Old themes need no change ([主题格式 · 选择器](docs/theme-format.md#选择器)).
+- New setting **笔画筛选方式** (stroke filter mode): the first character's stroke order as before, or one stroke per character.
 
 - The clipboard panel, staying open after a paste (locked, or with "Back to the keyboard after pasting" off), has a ⏎ in its bar: a tap starts a new line, so pastes in a row go on lines of their own. On Android it always types a new line, never sending in a chat; a one-line field has none, nor an unlocked panel. On iOS it reads 换行 and shows only where Return is already a new line (a chat's Return sends and a search field's searches; a keyboard there can only send a newline, which they take as Return). On HarmonyOS it reads 换行 too, in fields of several lines.
 

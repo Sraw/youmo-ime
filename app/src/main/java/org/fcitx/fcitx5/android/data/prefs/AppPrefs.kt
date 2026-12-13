@@ -166,8 +166,8 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
          */
         val handwritingRetiredUnseen = string("handwriting_retired_unseen", "")
 
-        /** How often 展开候选 said its strokes are drawn there and its pages turned by ↑↓ (PageStrokeTouch.Hint). */
-        val strokePageHintShown = int("stroke_page_hint_shown", 0)
+        /** 展开候选's bar: tones ([FILTER_TONE]) or strokes ([FILTER_STROKE]) beside its 调/笔 key, as last chosen. */
+        val expandedFilterKind = string("expanded_filter_kind", FILTER_TONE)
 
         /** Whether 0.6.0's 键盘手写 (在键上划, now 关) is still to be told it is the toolbar's 手写 ([migrateKeyHandwriting]). */
         val keyHandwritingUnseen = bool("key_handwriting_unseen", false)
@@ -1129,11 +1129,15 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         const val SYMBOLS_PANEL_LAYOUT = "symbols_panel_layout"
         const val KEYBOARD_LAYOUTS_OFFERED = "keyboard_layouts_offered"
 
+        // expandedFilterKind's values, the settings schema's
+        const val FILTER_TONE = "Tone"
+        const val FILTER_STROKE = "Stroke"
+
         // 0.4's: English on the nine keys while 九键's 中/英 had brought it there, gone with the key (I1)
         private const val ENGLISH_ON_NINE_KEYS = "english_on_nine_keys"
         private val RETIRED = listOf(
             ENGLISH_ON_NINE_KEYS, "canvas_keyboard", "vivo_keypress_workaround", "expand_keypress_area", "voice_polish", "last_candidate_reading",
-            "rust_engine", "rust_engine_off_by_panics",
+            "rust_engine", "rust_engine_off_by_panics", "stroke_page_hint_shown",
         )
 
         // 0.5's swipe setting, and 0.5.1's that took its place

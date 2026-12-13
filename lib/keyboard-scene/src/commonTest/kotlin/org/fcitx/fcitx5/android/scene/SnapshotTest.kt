@@ -107,6 +107,17 @@ object Shots {
             Shot("symbols-locked", "symbols", on("symbols") { it.copy(states = mapOf("lock" to setOf(KeyState.Locked))) }),
             Shot("number-locked", "number", on("number") { it.copy(states = mapOf("lock" to setOf(KeyState.Locked))) }),
             Shot("expanded-side-backspace-top", "expanded-side", on("expanded-side") { it.copy(input = it.input.copy(underBackspaceOnTop = true)) }),
+            Shot(
+                "expanded-bottom-tones", "expanded-bottom",
+                on("expanded-bottom") { it.copy(input = it.input.copy(composing = true, filterKinds = true, filterStrokes = true, filterTones = true)) },
+            ),
+            Shot(
+                "expanded-bottom-strokes-singles", "expanded-bottom",
+                on("expanded-bottom") { it.copy(input = it.input.copy(composing = true, filterKinds = true, filterStrokes = true, filterSingles = true)) },
+            ),
+            Shot("expanded-bottom-table", "expanded-bottom", on("expanded-bottom") { it.copy(input = it.input.copy(composing = true, filterStrokes = true)) }),
+            Shot("expanded-bottom-stroke", "expanded-bottom", on("expanded-bottom") { it.copy(input = it.input.copy(composing = true, filterSingles = true)) }),
+            Shot("expanded-bottom-predicting", "expanded-bottom", on("expanded-bottom") { it }),
         ) +
             // the columns' items as the app passes them: drawn
             Shot("number-items-full", "number", on("number") { it.copy(input = it.input.copy(pad = "full"), scrollItems = scrollDefaults) }) +
