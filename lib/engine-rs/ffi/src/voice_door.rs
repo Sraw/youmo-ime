@@ -112,6 +112,8 @@ pub struct RsRunConfig {
     /// None: no field, every end as a one-line field's would be not; `VoiceEnd`'s OTHER.
     pub field: Option<RsVoiceField>,
     pub polish_hinted: Vec<RsPolishFailure>,
+    /// The voice pack is the enhanced one: what is said before its models are in is scored for its cuts.
+    pub enhanced: bool,
 }
 
 #[derive(Clone, Copy, Debug, uniffi::Enum)]
@@ -453,6 +455,7 @@ fn run_config(c: RsRunConfig) -> RunConfig {
         },
         field,
         polish_hinted: c.polish_hinted.into_iter().map(polish_failure).collect(),
+        enhanced: c.enhanced,
     }
 }
 
@@ -718,7 +721,14 @@ mod tests {
     }
 
     fn config() -> RsRunConfig {
-        RsRunConfig { as_it_goes: false, composes: true, end_mark: RsEndMark::Auto, field: None, polish_hinted: vec![] }
+        RsRunConfig {
+            as_it_goes: false,
+            composes: true,
+            end_mark: RsEndMark::Auto,
+            field: None,
+            polish_hinted: vec![],
+            enhanced: false,
+        }
     }
 
     fn write<T: Lower<UniFfiTag>>(v: T) -> Vec<u8> {

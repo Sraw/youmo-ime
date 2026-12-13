@@ -21,7 +21,6 @@ import org.fcitx.fcitx5.android.input.voice.VoicePolishStream
 import org.fcitx.fcitx5.android.input.voice.VoicePolishTags
 import org.fcitx.fcitx5.android.input.voice.VoiceTap
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting
-import org.fcitx.fcitx5.android.input.voice.funasr.FunNotice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -146,6 +145,7 @@ class VoiceTapUatTest : VoiceTapUat() {
     @Test
     fun hiddenThePolishHintIsKeptForATalkThatShowsIt() {
         allowMicrophone()
+        voice.polish = FakeRecognizer.KEEPING
         voice.finishRaw = true
         h.start(MULTI_LINE)
         tapMic()
@@ -156,6 +156,7 @@ class VoiceTapUatTest : VoiceTapUat() {
         assertTrue(text(), text().startsWith("你好"))
         assertFalse(shown().toString(), string(R.string.voice_polish_failed) in shown())
         h.start(MULTI_LINE)
+        voice.tagFails = true
         tapMic()
         voice.hearing("再见")
         tapMic()
@@ -324,11 +325,8 @@ class VoiceTapUatTest : VoiceTapUat() {
         h.advance(100)
         h.field.text.clear()
         h.idle()
-        voice.lagging = true
         voice.heard("很好")
         h.advance(100)
-        assertEquals("", text())
-        voice.lagging = false
         voice.hearing("我们")
         h.advance(100)
         assertEquals("很好我们", text())
@@ -349,19 +347,20 @@ class VoiceTapUatTest : VoiceTapUat() {
         h.advance(100)
         h.field.text.clear()
         h.idle()
-        voice.lagging = true
         tapMic()
         h.advance(100)
         assertEquals("", text())
         assertEquals(1, voice.closes)
     }
 
+    private val wait = "你等我一下我们一起去吃饭吧好不好"
+
     private fun polishDroppingUmMarkingLe() {
         val tags = VoicePolishTags(listOf("keep", "del"), listOf("", "，", "。"), listOf("none"))
         val tagger = VoicePolishStream.Tagger { w ->
             VoicePolishStream.Labels(IntArray(w.size) { if (w[it] == '嗯'.code) VoicePolishTags.DEL else VoicePolishTags.KEEP }, IntArray(w.size) { if (w[it] == '了'.code) 2 else 0 })
         }
-        voice.polish = { VoicePolishStream(tags, tagger, freezeAfter = 2, window = 8) }
+        voice.polish = tags to tagger
     }
 
     @Test
@@ -371,12 +370,14 @@ class VoiceTapUatTest : VoiceTapUat() {
         polishDroppingUmMarkingLe()
         h.start(MULTI_LINE)
         tapMic()
-        voice.heard("嗯我到了马上走")
+        // a character's labels freeze once 16 follow it
+        voice.heard("嗯我到了马上走$wait")
         h.advance(100)
-        assertEquals("我到了。马上走", text())
-        assertEquals(4 to 7, composing())
+        assertEquals("我到了。马上走$wait", text())
+        // typed up to the mark the tagger put after 了
+        assertEquals(4 to 7 + wait.length, composing())
         tapMic()
-        assertEquals("我到了。马上走。", text())
+        assertEquals("我到了。马上走$wait。", text())
         assertEquals(-1 to -1, composing())
         assertEquals(1, voice.closes)
     }
@@ -388,13 +389,13 @@ class VoiceTapUatTest : VoiceTapUat() {
         polishDroppingUmMarkingLe()
         h.start(MULTI_LINE)
         tapMic()
-        voice.heard("嗯我到了马上走")
+        voice.heard("嗯我到了马上走$wait")
         h.advance(100)
-        assertEquals("我到了。马上走", text())
+        assertEquals("我到了。马上走$wait", text())
         voice.finishRaw = true
         // the minute's quiet: the last recognition still runs
         h.advance(VoiceTap.QUIET_MS + 100)
-        assertEquals("我到了。马上走", text())
+        assertEquals("我到了。马上走$wait", text())
         assertEquals(-1 to -1, composing())
         assertEquals(1, voice.closes)
     }
@@ -558,6 +559,7 @@ class VoiceTapUatTest : VoiceTapUat() {
     @Test
     @Uat("VO-65")
     fun theTappedCardSaysLoadingTillTheModelsAreInAndKeepsANotice() {
+        voice.enhanced = true
         voice.warm = false
         allowMicrophone()
         h.start()
@@ -570,7 +572,7 @@ class VoiceTapUatTest : VoiceTapUat() {
         voice.loaded()
         h.advance(16)
         assertTrue(shown().toString(), string(R.string.voice_hold_listening) in shown())
-        voice.notice(FunNotice.HOT)
+        voice.hot()
         voice.silent()
         h.advance(16)
         assertTrue(shown().toString(), string(R.string.voice_fun_hot) in shown())
@@ -582,9 +584,9 @@ class VoiceTapUatTest : VoiceTapUat() {
     fun whatIsSaidIsWrittenByTheRulesTheListenerHandedOver() {
         allowMicrophone()
         h.start()
+        voice.writing = listOf(VoiceWriting.Rule("微信", "WeChat"))
         tapMic()
         h.advance(16)
-        voice.events.loaded(VoiceWriting(false, listOf(VoiceWriting.Rule("微信", "WeChat"))))
         voice.hearing("发微信")
         tapMic()
         assertEquals("发WeChat", text())

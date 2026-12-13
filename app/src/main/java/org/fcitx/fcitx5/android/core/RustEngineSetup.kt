@@ -41,7 +41,8 @@ object RustEngineSetup {
 
     private const val ROBOLECTRIC = "robolectric"
 
-    private val jni = Build.FINGERPRINT != ROBOLECTRIC
+    /** Pushes through plain JNI (the app's), not JNA (Robolectric's, whose sandboxes each load the library anew). */
+    internal val jni = Build.FINGERPRINT != ROBOLECTRIC
 
     init {
         // the about page's kernel: the one the engine runs

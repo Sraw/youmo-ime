@@ -4,17 +4,35 @@
  */
 package org.fcitx.fcitx5.android.input.voice
 
+import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import com.k2fsa.sherpa.onnx.OnlineRecognizer
 import com.k2fsa.sherpa.onnx.OnlineRecognizerResult
 import com.k2fsa.sherpa.onnx.OnlineStream
-import kotlinx.coroutines.runBlocking
+import org.fcitx.fcitx5.android.core.RustEngineSetup
+import org.fcitx.fcitx5.android.engine.rs.RsCalibration
+import org.fcitx.fcitx5.android.engine.rs.RsEndMark
+import org.fcitx.fcitx5.android.engine.rs.RsFunCall
+import org.fcitx.fcitx5.android.engine.rs.RsHeard
+import org.fcitx.fcitx5.android.engine.rs.RsLabels
+import org.fcitx.fcitx5.android.engine.rs.RsLoaded
+import org.fcitx.fcitx5.android.engine.rs.RsPolishFailure
+import org.fcitx.fcitx5.android.engine.rs.RsRunConfig
+import org.fcitx.fcitx5.android.engine.rs.RsSegment
+import org.fcitx.fcitx5.android.engine.rs.RsVadAnswer
+import org.fcitx.fcitx5.android.engine.rs.RsVadAsk
+import org.fcitx.fcitx5.android.engine.rs.RsVoiceEngine
+import org.fcitx.fcitx5.android.engine.rs.RsVoiceEvent
+import org.fcitx.fcitx5.android.engine.rs.RsVoiceOp
+import org.fcitx.fcitx5.android.engine.rs.RustVoiceRun
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** The packaged models through the streaming recognizer on a recording (an emulator has no microphone). Needs the basic voice pack. */
 class VoiceEngineTest {
@@ -23,13 +41,9 @@ class VoiceEngineTest {
 
     @Test
     fun aRecordingIsRecognizedAsItStreamsBothTimes() {
-        val texts = hear(VoiceHotwords.Words.NONE)
-        assertTrue(texts.toString(), texts.isNotEmpty())
+        val typed = hear(VoiceHotwords.Words.NONE)
         // the first syllable comes back 开饭, 开放 or 菜饭 as the chunk falls; accuracy is the eval sets' to measure.
         // No polish here, and digits are only the polish model's to write: the numbers stay as heard
-        val live = VoiceLive()
-        texts.forEach(live::closed)
-        val typed = live.finish().orEmpty()
         assertEquals(typed, 2, Regex("早上九点至下午五点").findAll(typed).count())
     }
 
@@ -58,9 +72,8 @@ class VoiceEngineTest {
     fun aBlockedWordStandingAloneIsNotWritten() {
         // blocked words are split char by char, so another hypothesis wins
         val blocked = hear(VoiceHotwords.Words(hotwords = "", blocked = "开 放")) { IntArray(it.length + 1) { i -> i } }
-        assertTrue(blocked.toString(), blocked.isNotEmpty())
-        assertTrue(blocked.toString(), blocked.none { "开放" in it })
-        assertTrue(blocked.toString(), blocked.all { "时间早上九点" in it || "时间早上9点" in it })
+        assertTrue(blocked, "开放" !in blocked)
+        assertTrue(blocked, "时间早上九点" in blocked || "时间早上9点" in blocked)
     }
 
     @Test
@@ -123,11 +136,9 @@ class VoiceEngineTest {
                     return FloatArray(texts.size) { if (texts[it] == last) 0f else -1000f }
                 }
             }
-            val text = runBlocking {
-                VoiceEngine.choose(heard, VoiceHotwords.Words.NONE, sure)
-            }
+            val text = typed(WavModels(recognizer, VoiceHotwords.Words.NONE, samples, endpoints = false), sure)
             assertTrue(asked.toString(), candidates.all { VoiceRerank.bare(it.text) in asked })
-            assertEquals(candidates.last().text, text)
+            assertTrue(text, text.startsWith(candidates.last().text))
         } finally {
             VoiceEngine.release()
         }
@@ -142,14 +153,102 @@ class VoiceEngineTest {
         }
     }
 
-    private fun hear(hotwords: VoiceHotwords.Words, split: (String) -> IntArray = { IntArray(0) }): List<String> {
+    /** The recording through the app's executor and the Rust run, segment by segment as it streams: what is typed. */
+    private fun hear(hotwords: VoiceHotwords.Words, split: (String) -> IntArray = { IntArray(0) }): String {
         val recognizer = (VoiceEngine.acquire() as VoiceEngine.Models.Xasr).recognizer
         try {
-            val segments = segments(recognizer, VoiceEngine.stream(recognizer, hotwords), wav("zh.wav"))
-            return runBlocking { segments.map { VoiceEngine.choose(it, hotwords, language(split)) } }
+            return typed(WavModels(recognizer, hotwords, wav("zh.wav"), endpoints = true), language(split))
         } finally {
             VoiceEngine.release()
         }
+    }
+
+    private fun typed(models: WavModels, language: VoiceChoice.Language): String {
+        val config = RsRunConfig(
+            asItGoes = false, composes = true, endMark = RsEndMark.AUTO, field = null,
+            polishHinted = listOf(RsPolishFailure.LOAD), enhanced = false,
+        )
+        val run = RustVoiceRun(config, VoiceRunLanguage(language), jni = RustEngineSetup.jni)
+        val typed = StringBuilder()
+        val done = CountDownLatch(1)
+        val out = object : VoiceListener.Out {
+            override fun apply(op: RsVoiceOp) {
+                when (op) {
+                    is RsVoiceOp.Commit -> typed.append(op.text)
+                    is RsVoiceOp.Stop -> done.countDown()
+                    else -> Unit
+                }
+            }
+
+            override fun interrupted() = Unit
+        }
+        try {
+            val listener = VoiceListener(run, models, out, timed = false)
+            listener.start(SystemClock.uptimeMillis())
+            listener.push(RsVoiceEvent.UserStop(models.now))
+            assertTrue("the talk ended", done.await(TALK_S, TimeUnit.SECONDS))
+        } finally {
+            run.close()
+        }
+        return typed.toString()
+    }
+
+    /**
+     * The recording for the microphone, the pack's base recognizer for the models. [endpoints] off: decoded whole at
+     * the lift, one segment, as [result] does.
+     */
+    private class WavModels(
+        private val recognizer: OnlineRecognizer,
+        private val words: VoiceHotwords.Words,
+        private val samples: FloatArray,
+        private val endpoints: Boolean,
+    ) : VoiceModels {
+        override val enhanced = false
+        private val decoding = XasrDecoding(recognizer, VoiceEngine.stream(recognizer, words))
+        var now = SystemClock.uptimeMillis()
+            private set
+
+        override fun load(sink: VoiceSink) = sink.loaded(
+            RsLoaded(
+                RsVoiceEngine.BASE, polish = null, funMarksStrip = false, units = false, writing = emptyList(),
+                homophones = null, blocked = words.blockedWords, held = words.held.toList(),
+                calibration = RsCalibration(0.0, 0.0, 0.0, 0),
+            ),
+        )
+
+        override fun startMicrophone(sink: VoiceSink) {
+            var i = 0
+            while (i < samples.size) {
+                val end = minOf(i + BLOCK, samples.size)
+                now += (end - i) * MS_PER_S / VoiceEngine.SAMPLE_RATE
+                sink.pcm(samples.copyOfRange(i, end), now)
+                i = end
+            }
+        }
+
+        override fun stopMicrophone() = Unit
+        override fun vad(asks: List<RsVadAsk>) = asks.map { RsVadAnswer(speech = true, odds = null) }
+
+        override fun feed(samples: FloatArray): List<RsVoiceEvent> {
+            if (endpoints) return decoding.feed(samples)
+            decoding.stream.acceptWaveform(samples, VoiceEngine.SAMPLE_RATE)
+            return emptyList()
+        }
+
+        override fun finish(padding: Int): List<RsVoiceEvent> {
+            if (endpoints) return decoding.finish(padding)
+            val stream = decoding.stream
+            stream.acceptWaveform(FloatArray(padding), VoiceEngine.SAMPLE_RATE)
+            stream.inputFinished()
+            while (recognizer.isReady(stream)) recognizer.decode(stream)
+            val r = recognizer.getResult(stream)
+            return listOf(RsVoiceEvent.Final(RsSegment(r.text, r.timestamps.firstOrNull()), RsHeard(r.nbest.toList(), r.nbestScores.toList(), r.text)))
+        }
+
+        override fun tag(text: IntArray): RsLabels? = null
+        override fun decodeFun(call: RsFunCall, sink: VoiceSink) = error("no enhanced voice here")
+        override fun abortFun() = Unit
+        override fun close(calibration: RsCalibration?) = decoding.stream.release()
     }
 
     /** Decoded whole as the listener's last segment: tail padded, input finished. */
@@ -165,33 +264,6 @@ class VoiceEngineTest {
         }
     }
 
-    /** Through the listener's own loop ([VoiceSegments]) so that loop is tested on the real recognizer. */
-    private fun segments(recognizer: OnlineRecognizer, stream: OnlineStream, samples: FloatArray): List<OnlineRecognizerResult> {
-        val out = mutableListOf<OnlineRecognizerResult>()
-        try {
-            val segment = VoiceSegments(
-                VoiceListener.Recognition(recognizer, stream),
-                VoiceEngine.SAMPLE_RATE,
-                choose = { result -> result.text.also { out += result } },
-                live = {},
-                closed = {},
-                VoiceQuiet(),
-            )
-            runBlocking {
-                var i = 0
-                while (i < samples.size) {
-                    val end = minOf(i + VoiceEngine.WINDOW, samples.size)
-                    segment.accept(samples.copyOfRange(i, end))
-                    i = end
-                }
-                segment.finish(FloatArray(VoiceEngine.TAIL_PADDING))
-            }
-        } finally {
-            stream.release()
-        }
-        return out
-    }
-
     private fun wav(name: String): FloatArray {
         val bytes = test.assets.open(name).use { it.readBytes() }
         val pcm = ByteBuffer.wrap(bytes, WAV_HEADER, bytes.size - WAV_HEADER).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
@@ -202,6 +274,9 @@ class VoiceEngineTest {
         private const val WAV_HEADER = 44
         // another graph is off by VoiceHotwords.SCORE a token
         private const val SAME_SCORE = 1e-3f
+        private const val BLOCK = 1600
+        private const val MS_PER_S = 1000L
+        private const val TALK_S = 60L
     }
 
     private fun language(split: (String) -> IntArray) = object : VoiceChoice.Language {

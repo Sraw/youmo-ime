@@ -15,6 +15,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.fcitx.fcitx5.android.engine.rs.RsFailure
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -32,34 +33,34 @@ class VoiceFailureUatTest {
 
     @After
     fun close() {
-        VoiceSession.listening = null
+        FakeRecognizer.uninstall()
     }
 
-    private class Row(val why: String, val failure: VoiceListener.Failure, val message: Int, val heardFirst: String?)
+    private class Row(val why: String, val failure: RsFailure, val message: Int, val heardFirst: String?)
 
     @Test
     @Uat("VO-39")
     fun eachFailureSaysItsOwnMessageAndWhatWasHeardIsTyped() = assertRows(
         listOf(
-            Row("the models not loading (no voice pack file read, memory out): nothing was heard, nothing typed", VoiceListener.Failure.NoModel, R.string.voice_no_model, null),
+            Row("the models not loading (no voice pack file read, memory out): nothing was heard, nothing typed", RsFailure.NO_MODEL, R.string.voice_no_model, null),
             Row(
                 "the microphone failing midway (taken by a call, a read's error): what was heard before it is typed, not lost",
-                VoiceListener.Failure.NoMicrophone, R.string.voice_no_microphone, "今天天气",
+                RsFailure.NO_MICROPHONE, R.string.voice_no_microphone, "今天天气",
             ),
             Row(
                 "the enhanced pack's runtime not loading (an x86_64 build): said so, not a crash nor the models' message",
-                VoiceListener.Failure.FunUnavailable, R.string.voice_fun_unavailable, null,
+                RsFailure.FUN_UNAVAILABLE, R.string.voice_fun_unavailable, null,
             ),
             Row(
                 "recognizing failing with the models in (voice-5): neither the models' message nor the microphone's, and what was heard is typed",
-                VoiceListener.Failure.Recognition, R.string.voice_recognition_failed, "今天天气",
+                RsFailure.RECOGNITION, R.string.voice_recognition_failed, "今天天气",
             ),
         ),
         { it.why },
     ) { row ->
         // a talk failed leaves its card and its session behind: a keyboard and recognizer each row
         val voice = FakeRecognizer()
-        VoiceSession.listening = { events, _ -> voice.also { v -> v.events = events } }
+        voice.install()
         KeyboardHarness().use { h ->
             fun shown(): List<String> = KeyboardHarness.all(h.service.window.window!!.decorView)
                 .filterIsInstance<TextView>().filter { h.shown(it) }.map { it.text.toString() }.toList()

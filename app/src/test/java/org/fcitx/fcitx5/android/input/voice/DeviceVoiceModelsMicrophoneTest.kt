@@ -8,10 +8,17 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.AudioRecord
 import android.os.Looper
-import android.os.SystemClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.engine.assertRows
+import org.fcitx.fcitx5.android.engine.rs.RsFailure
+import org.fcitx.fcitx5.android.engine.rs.RsFunResult
+import org.fcitx.fcitx5.android.engine.rs.RsLoaded
+import org.fcitx.fcitx5.android.engine.rs.RsTier
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
@@ -25,39 +32,54 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAudioRecord
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-/** The real [VoiceListener]'s microphone half over Robolectric's AudioRecord, the models never loaded; the recognizer's half has no JVM seam. */
+/** [DeviceVoiceModels]' microphone over Robolectric's AudioRecord, the models never loaded; what it tells is what the talk decides on. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
-class VoiceListenerMicrophoneTest {
+class DeviceVoiceModelsMicrophoneTest {
 
-    private val failures = ArrayList<VoiceListener.Failure>()
+    private val failures = CopyOnWriteArrayList<RsFailure>()
+    @Volatile
     private var interruptions = 0
+    @Volatile
+    private var reads = 0
 
-    private val events = object : VoiceListener.Events {
-        override fun loaded(writing: VoiceWriting) = Unit
-        override fun failed(why: VoiceListener.Failure) {
+    private val sink = object : VoiceSink {
+        override fun loading() = Unit
+        override fun loaded(loaded: RsLoaded) = Unit
+        override fun failed(why: RsFailure) {
             failures += why
         }
-        override fun ready() = Unit
-        override fun silent() = Unit
-        override fun heard(heard: VoiceLive.Heard) = Unit
-        override fun level(level: Float) = Unit
+        override fun pcm(samples: FloatArray, now: Long, framePosition: Long, nanoTime: Long) {
+            reads++
+        }
         override fun interrupted() {
             interruptions++
         }
+        override fun heat(tier: RsTier) = Unit
+        override fun funText(result: RsFunResult?, paced: Boolean) = Unit
+        override fun funFailed(e: Throwable) = Unit
     }
 
-    private val language = object : VoiceChoice.Language {
+    // the microphone's half never asks the engine
+    private val fcitx = object : HostConnection {
+        override fun <T> runImmediately(block: suspend HostApi.() -> T): T = error("not asked")
+        override suspend fun <T> runOnReady(block: suspend HostApi.() -> T): T = error("not asked")
+        override fun runIfReady(block: suspend HostApi.() -> Unit) = Unit
+        override val lifecycleScope = CoroutineScope(Dispatchers.Unconfined)
+    }
+
+    private val language = VoiceRunLanguage(object : VoiceChoice.Language {
         override suspend fun boundaries(texts: List<String>): Map<String, IntArray> = emptyMap()
         override suspend fun logProbs(texts: List<String>): FloatArray? = null
-    }
+    })
 
     private val audio = RuntimeEnvironment.getApplication().getSystemService(AudioManager::class.java)
 
-    private fun listener(audio: AudioManager? = null) = VoiceListener(events, { VoiceHotwords.Words.NONE }, language, audio) { VoiceWriting.NONE }
+    private fun models(audio: AudioManager? = null) = DeviceVoiceModels(fcitx, language, habits = true, units = false, audio = audio)
 
     /** [read] gets the size asked for. */
     private class Microphone(private val read: (Int) -> Int) : ShadowAudioRecord.AudioRecordSourceProvider {
@@ -80,22 +102,26 @@ class VoiceListenerMicrophoneTest {
         ShadowAudioRecord.clearSource()
     }
 
-    // stat'ed at each talk and read again once changed: not on the main thread, where the press is
-    @Test(timeout = 20_000)
-    fun theWritingRulesAreReadOffTheMainThread() {
-        val read = CountDownLatch(1)
-        var on: Thread? = null
-        val listener = VoiceListener(events, { VoiceHotwords.Words.NONE }, language) {
-            on = Thread.currentThread()
-            read.countDown()
-            VoiceWriting.NONE
+    private fun until(done: () -> Boolean) {
+        val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_S)
+        while (!done() && System.nanoTime() < until) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(POLL_MS)
         }
+    }
+
+    // each read told with its time, the talk's to cut into windows
+    @Test(timeout = 20_000)
+    fun eachReadIsTold() {
+        ShadowAudioRecord.setSourceProvider(Microphone { it })
+        val models = models()
         try {
-            listener.load()
-            assertTrue(read.await(10, TimeUnit.SECONDS))
-            assertNotSame(Looper.getMainLooper().thread, on)
+            models.startMicrophone(sink)
+            until { reads > 2 }
+            assertTrue(reads > 2)
+            assertEquals(emptyList<RsFailure>(), failures)
         } finally {
-            listener.close()
+            models.close(null)
         }
     }
 
@@ -111,81 +137,36 @@ class VoiceListenerMicrophoneTest {
             0
         }
         ShadowAudioRecord.setSourceProvider(microphone)
-        val listener = listener()
+        val models = models()
         try {
-            listener.start()
+            models.startMicrophone(sink)
             assertTrue("the microphone was not read", reading.await(WAIT_S, TimeUnit.SECONDS))
             val record = microphone.opened!!
             assertEquals(AudioRecord.RECORDSTATE_RECORDING, record.recordingState)
-            listener.close()
+            models.close(null)
             assertEquals(AudioRecord.RECORDSTATE_STOPPED, record.recordingState)
         } finally {
             letGo.countDown()
-            listener.close()
+            models.close(null)
         }
     }
 
-    // a read throwing was said as 语音识别出错; it is the microphone's
+    // a read throwing was said as 语音识别出错; it is the microphone's, and the talk decides whether it was in the tail
     @Test(timeout = 20_000)
     @Uat("VO-39")
-    fun aReadThrowingIsTheMicrophonesFailure() {
+    fun aReadThrowingIsTheMicrophoneLost() {
         ShadowAudioRecord.setSourceProvider(Microphone { throw IllegalStateException("the microphone taken away") })
-        val listener = listener()
+        val models = models()
         try {
-            listener.start()
-            val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_S)
-            while (failures.isEmpty() && System.nanoTime() < until) {
-                shadowOf(Looper.getMainLooper()).idle()
-                Thread.sleep(POLL_MS)
-            }
-            assertEquals(listOf(VoiceListener.Failure.NoMicrophone), failures)
+            models.startMicrophone(sink)
+            until { failures.isNotEmpty() }
+            assertEquals(listOf(RsFailure.MICROPHONE_LOST), failures)
         } finally {
-            listener.close()
+            models.close(null)
         }
     }
 
-    // a read throwing once the finger is lifted is no failure: what was said is in, typed as at the tail's end
-    @Test(timeout = 20_000)
-    @Uat("VO-39")
-    fun aReadThrowingOnceLiftedIsNoFailure() {
-        val reading = CountDownLatch(1)
-        val lifted = CountDownLatch(1)
-        val microphone = Microphone {
-            reading.countDown()
-            lifted.await(WAIT_S, TimeUnit.SECONDS)
-            throw IllegalStateException("the microphone taken away")
-        }
-        ShadowAudioRecord.setSourceProvider(microphone)
-        val listener = listener()
-        try {
-            listener.start()
-            assertTrue("the microphone was not read", reading.await(WAIT_S, TimeUnit.SECONDS))
-            val record = microphone.opened!!
-            listener.finish(SystemClock.uptimeMillis()) { _, _ -> }
-            lifted.countDown()
-            val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_S)
-            while (record.recordingState != AudioRecord.RECORDSTATE_STOPPED && System.nanoTime() < until) Thread.sleep(POLL_MS)
-            assertEquals(AudioRecord.RECORDSTATE_STOPPED, record.recordingState)
-            repeat(SETTLE_POLLS) {
-                shadowOf(Looper.getMainLooper()).idle()
-                Thread.sleep(POLL_MS)
-            }
-            assertEquals(emptyList<VoiceListener.Failure>(), failures)
-        } finally {
-            lifted.countDown()
-            listener.close()
-        }
-    }
-
-    private fun idleMainUntil(done: () -> Boolean) {
-        val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_S)
-        while (!done() && System.nanoTime() < until) {
-            shadowOf(Looper.getMainLooper()).idle()
-            Thread.sleep(POLL_MS)
-        }
-    }
-
-    private class End(val why: String, val end: (VoiceListener, CountDownLatch) -> Unit)
+    private class End(val why: String, val end: (DeviceVoiceModels, CountDownLatch) -> Unit)
 
     // the focus taken with the recording and given back however it ends, not held till the talk's text is in
     @Test(timeout = 60_000)
@@ -195,12 +176,12 @@ class VoiceListenerMicrophoneTest {
         var last: AudioFocusRequest? = null
         assertRows(
             listOf(
-                End("lifted: given back once the tail is recorded, before the text is recognized") { listener, let ->
-                    listener.finish(SystemClock.uptimeMillis()) { _, _ -> }
+                End("the tail recorded: given back as the talk stops the microphone, before the text is recognized") { models, let ->
+                    models.stopMicrophone()
                     let.countDown()
                 },
-                End("cancelled, the keyboard hidden or the field left: the talk closed, a read still blocked in the HAL") { listener, _ ->
-                    listener.close()
+                End("cancelled, the keyboard hidden or the field left: the talk closed, a read still blocked in the HAL") { models, _ ->
+                    models.close(null)
                 },
                 End("the microphone failing midway") { _, let ->
                     failing = true
@@ -219,14 +200,14 @@ class VoiceListenerMicrophoneTest {
                 size
             }
             ShadowAudioRecord.setSourceProvider(microphone)
-            val listener = listener(audio)
+            val models = models(audio)
             try {
-                listener.start()
+                models.startMicrophone(sink)
                 assertTrue("the microphone was not read", reading.await(WAIT_S, TimeUnit.SECONDS))
                 val taken = shadow.lastAudioFocusRequest?.audioFocusRequest
                 assertNotSame("not taken as the recording started", last, taken)
                 last = taken
-                row.end(listener, letGo)
+                row.end(models, letGo)
                 val record = microphone.opened!!
                 val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_S)
                 while (record.recordingState != AudioRecord.RECORDSTATE_STOPPED && System.nanoTime() < until) Thread.sleep(POLL_MS)
@@ -237,7 +218,7 @@ class VoiceListenerMicrophoneTest {
                 assertSame(taken, shadow.lastAbandonedAudioFocusRequest)
             } finally {
                 letGo.countDown()
-                listener.close()
+                models.close(null)
             }
         }
     }
@@ -255,14 +236,14 @@ class VoiceListenerMicrophoneTest {
             letGo.await(WAIT_S, TimeUnit.SECONDS)
             0
         })
-        val listener = listener(audio = null)
+        val models = models(audio = null)
         try {
-            listener.start()
+            models.startMicrophone(sink)
             assertTrue("the microphone was not read", reading.await(WAIT_S, TimeUnit.SECONDS))
             assertNull(shadowOf(audio).lastAudioFocusRequest)
         } finally {
             letGo.countDown()
-            listener.close()
+            models.close(null)
         }
     }
 
@@ -277,23 +258,21 @@ class VoiceListenerMicrophoneTest {
             letGo.await(WAIT_S, TimeUnit.SECONDS)
             0
         })
-        val listener = listener(audio)
+        val models = models(audio)
         try {
-            listener.start()
+            models.startMicrophone(sink)
             assertTrue("the microphone was not read", reading.await(WAIT_S, TimeUnit.SECONDS))
             shadowOf(audio).lastAudioFocusRequest.listener.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
-            idleMainUntil { interruptions > 0 }
+            until { interruptions > 0 }
             assertEquals(1, interruptions)
-            assertEquals(emptyList<VoiceListener.Failure>(), failures)
+            assertEquals(emptyList<RsFailure>(), failures)
         } finally {
             letGo.countDown()
-            listener.close()
+            models.close(null)
         }
     }
 
     private companion object {
-        // a failure is posted to the main thread right after the microphone's stop: well within these polls
-        const val SETTLE_POLLS = 20
         const val WAIT_S = 10L
         const val GIVEN_BACK_S = 2L
         const val POLL_MS = 10L

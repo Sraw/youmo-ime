@@ -292,6 +292,7 @@ class KotlinHost(
     override suspend fun voiceHomophones(words: List<UserWord>) = withContext(dispatcher) { bridge.engines.voiceHomophones(words) }
     override suspend fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>) =
         withContext(dispatcher) { bridge.engines.voicePick(homophones, text, before, blocked) }
+    override suspend fun voiceSet(homophones: VoiceHomophones) = withContext(dispatcher) { (bridge.engines as? RustEngines)?.voiceSet(homophones) }
     override suspend fun voiceStretches(texts: List<String>) = withContext(dispatcher) { bridge.engines.voiceStretches(texts) }
     override suspend fun rareHeld(texts: Collection<String>, keep: Boolean) = withContext(dispatcher) { bridge.engines.rareHeld(texts, keep) }
     override suspend fun rareGrid() = withContext(dispatcher) { bridge.engines.rareGrid() }

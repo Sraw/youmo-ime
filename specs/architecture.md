@@ -111,10 +111,11 @@ One process. Inside it:
   binding's `warmUp` door, a piece at a time, as does a commit's reading ahead, 2 ms at a time; both queued behind
   the keys (`EngineBridge.between`). Its library is loaded on `engine-preload` as the application starts, while the host starts.
   An engine that panicked opening is remade by a host restart from `engine-remake` (at most twice a process), as the restart waits for the host thread.
-- **Voice** (with the voice pack): the microphone reader on an IO thread (the capture thread: the gain, and silero
-  VAD's per-window reading that `VoiceQuiet` uses: the APK's v6.3 on a 150 Hz high-passed copy (`VoiceRead`), one model for both voice packs), the streaming recognizer and the polish tagger on `VoiceListener`'s
-  `decoder`, `Dispatchers.Default.limitedParallelism(1)` (one at a time on the shared pool, not a thread of its own),
-  handed the audio through a channel.
+- **Voice** (with the voice pack): the microphone reader on an IO thread (`DeviceVoiceModels`' capture, each block
+  pushed with its timestamp), `youmo-voice`'s `VoiceRun` pushed on `voice-run` (`VoiceListener`'s one thread, its
+  tasks in order): silero (both voice packs' model, the APK's v6.3), the streaming recognizer and the polish tagger
+  run there as the run's ops ask; Fun-ASR-Nano on `FunEngine.thread`, its answer pushed back; the UI's ops to the
+  main thread.
 - **`handwriting`** (`HandwritingRecognition`): the handwriting recognizers, one read at a time; a
   read made stale by a newer stroke is skipped. Its reading goes to the engine as a host job: a key
   (`Keyboard.INK`) carrying it (`EngineBridge.ink`, `KeyEvent.payload`), in order with the keys and

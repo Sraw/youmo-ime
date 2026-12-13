@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.CardReading
 import org.fcitx.fcitx5.android.engine.reading.CharCard
+import org.fcitx.fcitx5.android.engine.rs.RsVoiceSet
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
@@ -197,6 +198,9 @@ interface LexiconApi {
     suspend fun voiceHomophones(words: List<UserWord>): VoiceHomophones
 
     suspend fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>): String
+
+    /** [homophones] as the voice talk takes them; null where no Rust engine is (a test's), the talk then putting none in. */
+    suspend fun voiceSet(homophones: VoiceHomophones): RsVoiceSet? = null
 
     suspend fun voiceStretches(texts: List<String>)
 

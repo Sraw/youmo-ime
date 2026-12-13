@@ -36,7 +36,8 @@ What stays on each platform:
 - **The rest of `input/voice`**: what `Engines` reaches of it moved first (`VoiceEdits`, `VoiceHomophones`' table,
   candidates, pick, `promptWords` and `alwaysOnly`, `VoiceRerank`; the crate's `voice`). The rest moved into
   `youmo-voice` (below) for HarmonyOS, sans IO: the sound, the segments, choosing, the polish, the written form,
-  `funasr`'s talk and the talk's state as `VoiceRun`'s events and ops. Android still runs the Kotlin ones; the
+  `funasr`'s talk and the talk's state as `VoiceRun`'s events and ops. Android runs it too, with no Kotlin to fall
+  back to (ime-core's voice classes stay as the oracle in tests); the
   microphone, the recognizers, silero and the polish tagger stay native, run by each platform's executor, and the
   UI's state (`VoiceCardStatus`, `VoiceTap` and the rest) stays with the platform. What of it reads the user's
   words or the model asks `Engines` (`voiceHomophones`, `voicePick`, `voiceAlike`, `logProbs`), through the
@@ -189,6 +190,13 @@ What stays on each platform:
   (Android 10 to 13 in the app's own fields, on the stack of the edit) queued by `RustEditing.reported` and answered as
   it ends; a panic there is thrown with its trace and counted with the engine's, and the session's log lines go to
   `CoreLog`. A panic or a payload that does not read in `jni_door` answers `Panic`, counted; `doorStats` counts the doors and the time inside them.
+  `voice_door` binds `youmo-voice`'s `VoiceRun` for Android (engine-binding's `RustVoiceRun`): one talk's run behind a
+  mutex, the engine's answers through the `VoiceLanguage` callback (the app's `VoiceRunLanguage` over `Engines`),
+  the user's words as an `RsVoiceSet` the engine made; samples cross as little-endian bytes (`Samples`, a
+  `FloatArray` in Kotlin), and `push` goes through plain JNI (`VoiceDoor`, its first byte 0 for the ops, 1 for an
+  error) as every window of sound is pushed; a panic ends the run, every push after it refused. The app's
+  `VoiceListener` is its executor: it pushes on one thread, does the model ops (`VoiceModels`; the device's
+  `DeviceVoiceModels`, the JVM tests' `FakeRecognizer`) and hands the UI's ops to `VoiceSession` on the main thread.
   `scene` binds `scene` (below) for the app's keyboard, key cells and swipe-fates page, the only builder of their
   scenes (engine-binding's `RustScenes`; Kotlin's `SceneBuilder` stays for the popups and as the tests' oracle,
   `RustScenesTest`): a theme and a layout handed over once each as `ThemeWriter`'s/`LayoutWriter`'s text and read on
